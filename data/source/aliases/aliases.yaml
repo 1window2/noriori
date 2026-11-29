@@ -2694,7 +2694,6 @@
 - {"entity_type": "node", "id": "n_shichomae", "lang": "ja", "text": "横浜公園前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ja", "text": "本牧", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ja", "text": "本牧三渓園前", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_honmokusankeienshuten", "lang": "ja", "text": "本牧三渓園前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_negishi_ekimae", "lang": "ja", "text": "中根岸町二丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_puru_center_mae", "lang": "ja", "text": "中根岸町三丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_honjonakadori", "lang": "ja", "text": "代継橋", "kind": "old_title"}
@@ -2726,7 +2725,6 @@
 - {"entity_type": "node", "id": "n_otsuka_3_chome", "lang": "ja", "text": "大塚仲町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shin_otsuka_otsuka", "lang": "ja", "text": "大塚辻町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shinmachi_4_chome", "lang": "ja", "text": "市役所前", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_nishinohashi", "lang": "ja", "text": "田中町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hongo_2_chome", "lang": "ja", "text": "本郷一丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hongooiwake", "lang": "ja", "text": "本郷追分町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_mukogaoka_1_chome", "lang": "ja", "text": "蓬莱町", "kind": "old_title"}

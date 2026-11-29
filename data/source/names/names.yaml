@@ -52487,9 +52487,7 @@
 - {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ja", "text": "本牧", "source": "n05", "valid_to": "[1950-XX-XX..1951-XX-XX]", "kana": "ほんもく"}
 - {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ko", "text": "혼모쿠", "source": "rule", "valid_to": "[1950-XX-XX..1951-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "en", "text": "Hommoku", "source": "rule", "valid_to": "[1950-XX-XX..1951-XX-XX]"}
-- {"entity_type": "node", "id": "n_honmokusankeienshuten", "lang": "ja", "text": "本牧三渓園前", "source": "n05", "valid_to": "[1968-01-02..1969-12-31]", "kana": "ほんもくさんけいえんまえ"}
-- {"entity_type": "node", "id": "n_honmokusankeienshuten", "lang": "ko", "text": "혼모쿠산케이엔마에", "source": "rule", "valid_to": "[1968-01-02..1969-12-31]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_honmokusankeienshuten", "lang": "en", "text": "Hommokusankeien-mae", "source": "rule", "valid_to": "[1968-01-02..1969-12-31]"}
+- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ja", "text": "本牧三渓園前", "source": "n05", "valid_from": "[1950-XX-XX..1951-XX-XX]", "valid_to": "[1967-XX-XX..1968-XX-XX]"}
 - {"entity_type": "node", "id": "n_negishi_ekimae", "lang": "ja", "text": "中根岸町二丁目", "source": "n05", "valid_to": "[1964-XX-XX..1965-XX-XX]"}
 - {"entity_type": "node", "id": "n_puru_center_mae", "lang": "ja", "text": "中根岸町三丁目", "source": "n05", "valid_to": "[1964-XX-XX..1965-XX-XX]"}
 - {"entity_type": "node", "id": "n_honjonakadori", "lang": "ja", "text": "代継橋", "source": "wikipedia", "valid_from": "1953-11-09", "valid_to": "1959-04-01", "kana": "よつぎばし"}
@@ -52575,9 +52573,6 @@
 - {"entity_type": "node", "id": "n_shin_otsuka_otsuka", "lang": "ko", "text": "오츠카츠지마치", "source": "rule", "valid_to": "[1965-XX-XX..1966-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shin_otsuka_otsuka", "lang": "en", "text": "Otsukatsujimachi", "source": "rule", "valid_to": "[1965-XX-XX..1966-XX-XX]"}
 - {"entity_type": "node", "id": "n_shinmachi_4_chome", "lang": "ja", "text": "市役所前", "source": "wikipedia", "valid_to": "[1952-03-01..1970-12-31]"}
-- {"entity_type": "node", "id": "n_nishinohashi", "lang": "ja", "text": "田中町", "source": "wikipedia", "valid_to": "1951-04-21", "kana": "たなかまち"}
-- {"entity_type": "node", "id": "n_nishinohashi", "lang": "ko", "text": "타나카마치", "source": "rule", "valid_to": "1951-04-21", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_nishinohashi", "lang": "en", "text": "Tanakamachi", "source": "rule", "valid_to": "1951-04-21"}
 - {"entity_type": "node", "id": "n_hongo_2_chome", "lang": "ja", "text": "本郷一丁目", "source": "wikipedia", "valid_to": "1965-09-15", "kana": "ほんごういっちょうめ"}
 - {"entity_type": "node", "id": "n_hongo_2_chome", "lang": "ko", "text": "혼고잇초메", "source": "rule", "valid_to": "1965-09-15", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_hongo_2_chome", "lang": "en", "text": "Hongō 1-chome", "source": "rule", "valid_to": "1965-09-15"}

@@ -1640,9 +1640,9 @@
 - {"entity_type": "archive", "id": "a_iizaka_soneda_bijutsukantoshokanmae", "lang": "ja", "text": "兵庫田", "kana": "ひょうごだ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_iizaka_soneda_bijutsukantoshokanmae", "lang": "ko", "text": "효고다", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_iizaka_soneda_bijutsukantoshokanmae", "lang": "en", "text": "Hyogoda", "source": "rule"}
-- {"entity_type": "archive", "id": "a_iizaka_bijutsukantoshokanmae_iwashiroshimizu", "lang": "ja", "text": "道下", "kana": null, "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_iizaka_bijutsukantoshokanmae_iwashiroshimizu", "lang": "ko", "text": "道下", "source": "ja_as_is", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_iizaka_bijutsukantoshokanmae_iwashiroshimizu", "lang": "en", "text": "道下", "source": "ja_as_is"}
+- {"entity_type": "archive", "id": "a_iizaka_bijutsukantoshokanmae_iwashiroshimizu", "lang": "ja", "text": "道下", "kana": "みちのした", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_iizaka_bijutsukantoshokanmae_iwashiroshimizu", "lang": "ko", "text": "미치노시타", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_iizaka_bijutsukantoshokanmae_iwashiroshimizu", "lang": "en", "text": "Michinoshita", "source": "rule"}
 - {"entity_type": "archive", "id": "a_iizaka_kamimatsukawa_sasaya", "lang": "ja", "text": "成出", "kana": "なりで", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_iizaka_kamimatsukawa_sasaya", "lang": "ko", "text": "나리데", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_iizaka_kamimatsukawa_sasaya", "lang": "en", "text": "Naride", "source": "rule"}
@@ -1955,9 +1955,6 @@
 - {"entity_type": "archive", "id": "a_oonagata", "lang": "ja", "text": "大永田", "kana": "おおながた", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_oonagata", "lang": "ko", "text": "오나가타", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_oonagata", "lang": "en", "text": "Onagata", "source": "rule"}
-- {"entity_type": "archive", "id": "a_toyama_chiho_main_shin_uozu_kyoden_toyama_chiho", "lang": "ja", "text": "道下", "kana": null, "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_toyama_chiho_main_shin_uozu_kyoden_toyama_chiho", "lang": "ko", "text": "道下", "source": "ja_as_is", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_toyama_chiho_main_shin_uozu_kyoden_toyama_chiho", "lang": "en", "text": "道下", "source": "ja_as_is"}
 - {"entity_type": "archive", "id": "a_niagari", "lang": "ja", "text": "荷上", "kana": "にあがり", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_niagari", "lang": "ko", "text": "니아가리", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_niagari", "lang": "en", "text": "Niagari", "source": "rule"}
@@ -2360,6 +2357,9 @@
 - {"entity_type": "archive", "id": "a_aki_noichi_aki_furukawa_aki", "lang": "ja", "text": "遠山", "kana": "とおやま", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_aki_noichi_aki_furukawa_aki", "lang": "ko", "text": "토야마", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_aki_noichi_aki_furukawa_aki", "lang": "en", "text": "Toyama", "source": "rule"}
+- {"entity_type": "archive", "id": "a_tanakamachi", "lang": "ja", "text": "田中町", "kana": "たなかまち", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_tanakamachi", "lang": "ko", "text": "타나카마치", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_tanakamachi", "lang": "en", "text": "Tanakamachi", "source": "rule"}
 - {"entity_type": "archive", "id": "a_keioushinjuku", "lang": "ja", "text": "京王新宿", "kana": "けいおうしんじゅく", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_keioushinjuku", "lang": "ko", "text": "케이오신주쿠", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_keioushinjuku", "lang": "en", "text": "Keioshinjuku", "source": "rule"}
