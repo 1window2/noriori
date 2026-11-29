@@ -343,6 +343,7 @@
 - {"id": "n_shizu_keisei", "kind": "station", "group": "g_shizu_keisei", "pref": "12"}
 - {"id": "n_yukarigaoka_keisei", "kind": "station", "group": "g_yukarigaoka_keisei", "pref": "12"}
 - {"id": "n_keisei_usui", "kind": "station", "group": "g_keisei_usui", "pref": "12"}
+- {"id": "n_keisei_usui_old", "kind": "station", "group": "g_keisei_usui", "pref": "12", "export_name": "京成臼井【旧】"}
 - {"id": "n_kashimagawa", "kind": "station", "group": "g_kashimagawa", "pref": "12"}
 - {"id": "n_keisei_sakura", "kind": "station", "group": "g_keisei_sakura", "pref": "12"}
 - {"id": "n_osakura", "kind": "station", "group": "g_osakura", "pref": "12"}
@@ -1197,8 +1198,8 @@
 - {"id": "n_hashimashiyakushomae", "kind": "station", "group": "g_hashimashiyakushomae", "pref": "21"}
 - {"id": "n_egira", "kind": "station", "group": "g_egira", "pref": "21"}
 - {"id": "n_shin_hashima", "kind": "station", "group": "g_shin_hashima", "pref": "21"}
-- {"id": "n_yawataguchi", "kind": "station", "group": "g_yawataguchi", "pref": "23"}
 - {"id": "n_shirotori", "kind": "station", "group": "g_shirotori", "pref": "23"}
+- {"id": "n_yawataguchi", "kind": "station", "group": "g_yawataguchi", "pref": "20"}
 - {"id": "n_hachiman_toyokawa", "kind": "station", "group": "g_hachiman_toyokawa", "pref": "23"}
 - {"id": "n_ichida_meitetsu", "kind": "station", "group": "g_ichida", "pref": "20"}
 - {"id": "n_suwashimmichi", "kind": "station", "group": "g_suwashimmichi", "pref": "23"}
@@ -2548,7 +2549,8 @@
 - {"id": "n_sakaimatsu", "kind": "station", "group": "g_sakaimatsu", "pref": "2"}
 - {"id": "n_kuroishi_konan", "kind": "station", "group": "g_kuroishi_konan", "pref": "2"}
 - {"id": "n_owani", "kind": "station", "group": "g_owani", "pref": "2"}
-- {"id": "n_shukugawara_konan", "kind": "station", "group": "g_shukugawara_konan", "pref": "2"}
+- {"id": "n_shukugawara_konan_old", "kind": "station", "group": "g_shukugawara_konan_old", "pref": "2", "export_name": "宿川原【旧】"}
+- {"id": "n_shukugawara_konan", "kind": "station", "group": "g_shukugawara_konan_old", "pref": "2"}
 - {"id": "n_sabaishi", "kind": "station", "group": "g_sabaishi", "pref": "2"}
 - {"id": "n_ishikawa_pool_mae", "kind": "station", "group": "g_ishikawa_pool_mae", "pref": "2"}
 - {"id": "n_ishikawa_konan", "kind": "station", "group": "g_ishikawa_konan", "pref": "2"}

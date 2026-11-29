@@ -3238,10 +3238,10 @@
       "n_fukuchiyama_kyoto_tango_railway_willer_trains",
       "n_fukuchiyama"
      ],
-     "from": "[1988-07-16..1996-03-16]",
+     "from": "1988-07-16",
      "to": null,
      "src": "https://ja.wikipedia.org/w/index.php?title=%E4%BA%AC%E9%83%BD%E4%B8%B9%E5%BE%8C%E9%89%84%E9%81%93%E5%AE%AE%E7%A6%8F%E7%B7%9A&oldid=111379181",
-     "why": "福知山 宮福線↔福知山線: 宮福線 노선도 福知山駅 「JR西：福知山線 / 山陰本線」 접속(같은 역 선로 연결, U02. 宮福線→山陰本線 직통 행과 같은 날). 감사2 kinki_1-009 / 여객 직통: 위키 京都丹後鉄道宮福線 rev111379181 年表 1996-03-16 「新大阪駅発着の特急「文殊」「タンゴディスカバリー」…運転開始」(福知山線 경유). 1988 개업부터 1996 사이 福知山線 직통 근거는 못 찾아 시작을 범위로 둠 (9회차 L, 다른 노드 이어짐 여객 근거)"
+     "why": "福知山 宮福線↔福知山線: 시작 1988-07-16: NDL 공개 검색 스니펫 運輸界 41(9) 1988-09(중간) 「JR車の宮福鉄道乗り入れ…JR特急直通運転」 ; NDL 공개 검색 스니펫 新顔鉄道乗り歩き 1990(중간) 「宮福鉄道 異色特急が乗り入れ…開業日」 ; NDL 공개 검색 스니펫 全国鉄道事情大研究 1992(중간) 「直通不定期特急「エーデル丹後」」 (8회차 G) / 宮福線 노선도 福知山駅 「JR西：福知山線 / 山陰本線」 접속(같은 역 선로 연결, U02. 宮福線→山陰本線 직통 행과 같은 날). 감사2 kinki_1-009 / 여객 직통: 위키 京都丹後鉄道宮福線 rev111379181 年表 1996-03-16 「新大阪駅発着の特急「文殊」「タンゴディスカバリー」…運転開始」(福知山線 경유). 1988 개업부터 1996 사이 福知山線 직통 근거는 못 찾아 시작을 범위로 둠 (9회차 L, 다른 노드 이어짐 여객 근거)"
     },
     {
      "a": "l_ohata_line_shimokita",
@@ -3683,7 +3683,9 @@
     {"a": "l_takasaki_line_tobu", "b": "l_ikaho_line", "at": ["n_shibukawashinmachi", "n_shibukawashinmachi"], "from": "[1911-01-01..1914-12-31]", "to": "[1921-01-01..1922-12-31]", "src": "7회차 B_curves READY cross4:122(중간 둘) 「1914 伊香保 직통, 1922 중지」", "why": "7회차 B_curves READY cross4:122(중간 둘) 「1914 伊香保 직통, 1922 중지」 (8회차, 교차점 곡선)", "a_toward": "n_shibukawayotsukado", "b_side": "up", "reverse": false},
     {"a": "l_tsukiji_line", "b": "l_chiyodabashi_line", "at": ["n_kayabacho_tsukiji", "n_kayabacho_tsukiji"], "from": "1948-07-10", "to": "1971-03-18", "src": "7회차 B_curves READY cross4:132(중간 둘) 「茅場町分岐 1948-07-10」", "why": "7회차 B_curves READY cross4:132(중간 둘) 「茅場町分岐 1948-07-10」 (8회차, 교차점 곡선)", "a_toward": "n_shinkawa_1_chome", "b_side": "up", "reverse": false},
     {"a": "l_hankai_line_osaka_city", "b": "l_nishidotomboritennoji_line", "at": ["n_ashiharabashi_osaka_city", "n_ashiharabashi_osaka_city"], "from": "[1946-03-01..1946-04-30]", "to": "1968-10-01", "src": "7회차 B_curves READY cross4:38(중간 둘) 「기간 시작」", "why": "7회차 B_curves READY cross4:38(중간 둘) 「기간 시작」 (8회차, 교차점 곡선)", "a_toward": "n_tatebacho", "b_side": "down", "reverse": false},
-    {"a": "l_nishidotomboritennoji_line", "b": "l_kujokozu_line", "at": ["n_sakuragawa_2_chome", "n_sakuragawa_2_chome"], "from": "[1946-03-01..1959-12-31]", "to": "1968-10-01", "src": "7회차 B_curves READY cross4:89(중간 둘) 「31系統」", "why": "7회차 B_curves READY cross4:89(중간 둘) 「31系統」 ; 国土地理院 空中写真 MKK643X-C7-4 (1964-06-07, 400dpi 낱장, 무로그인) 직접 판독, 픽셀 2272,1718(중간) 「남–동 모서리 복선 곡선 뚜렷」 (8회차, 교차점 곡선)", "a_toward": "n_saiwaicho_1_chome", "b_side": "up", "reverse": false}
+    {"a": "l_nishidotomboritennoji_line", "b": "l_kujokozu_line", "at": ["n_sakuragawa_2_chome", "n_sakuragawa_2_chome"], "from": "[1946-03-01..1959-12-31]", "to": "1968-10-01", "src": "7회차 B_curves READY cross4:89(중간 둘) 「31系統」", "why": "7회차 B_curves READY cross4:89(중간 둘) 「31系統」 ; 国土地理院 空中写真 MKK643X-C7-4 (1964-06-07, 400dpi 낱장, 무로그인) 직접 판독, 픽셀 2272,1718(중간) 「남–동 모서리 복선 곡선 뚜렷」 (8회차, 교차점 곡선)", "a_toward": "n_saiwaicho_1_chome", "b_side": "up", "reverse": false},
+    {"a": "l_hanwa_line", "b": "l_kansai_main_line", "at": ["n_tennoji", "n_tennoji"], "from": "1989-07-22", "to": null, "src": "ja.wikipedia 天王寺駅 rev111863903", "why": "ja.wikipedia 天王寺駅 rev111863903(중간) 「7月20日 短絡線が完成。7月22日に供用開始[6]」 (8회차 G)", "a_toward": "n_shin_imamiya", "b_side": "up", "reverse": false},
+    {"a": "l_meguro_line", "b": "l_tokyu_tamagawa_line", "at": ["n_tamagawa_tokyu_railways", "n_tamagawa_tokyu_railways"], "from": "1923-03-11", "to": "2000-08-06", "a_route": "r_meguro_line_den_en_chofu_tamagawa_old", "src": "ja.wikipedia 田園調布駅 rev110928440 ; ja.wikipedia 東急目蒲線 rev110579750", "why": "[目蒲線 田園調布–多摩川園] railforum 停車場一覧(중간) 「目蒲線 田園調布 6.6 → 多摩川園 7.5 (0.9)」 ; ja.wikipedia 田園調布駅 rev110928440(중간) 「連絡線は2000年8月5日以前に目蒲線の営業列車が使用」 ; ja.wikipedia 東急目蒲線 rev110579750(중간) 「目黒 - 田園調布 - 蒲田間; 田園調布-多摩川：東横線複々線区間」 (8회차 G). 1923-03-11 目蒲線 개업, 2000-08-06 目黒線·東急多摩川線 분리로 이 칸은 東横線 복복선이 됨 — 目黒–蒲田 한 노선이라 곧게 이어짐", "reverse": false}
    ]
   },
   "JUNCTION_NOT": {
@@ -3877,7 +3879,8 @@
     {"line": "l_ryogokubashi_line", "other": "l_hondori_line", "at": "n_sudacho", "from": "1970-03-27", "to": "1971-03-18", "why": "ja.wikipedia 東京都電車 両国橋線 「小川町 - 須田町間廃止」 + sassy 연표 10 「1970-03-27 四谷三光町–須田町 廃(12系統), 両国橋線 남은 구간 須田町–錦糸堀 29系統」 + sassy 25系統 단축 뒤 그림 「西荒川–須田町(須田町 종점)」 (8회차 R3-006)"},
     {"line": "l_ryogokubashi_line", "other": "l_ueno_line", "at": "n_sudacho", "from": "1970-03-27", "to": "1972-11-12", "why": "ja.wikipedia 東京都電車 両国橋線 「小川町 - 須田町間廃止」 + sassy 연표 10 「1970-03-27 四谷三光町–須田町 廃(12系統), 両国橋線 남은 구간 須田町–錦糸堀 29系統」 + sassy 25系統 단축 뒤 그림 「西荒川–須田町(須田町 종점)」 (8회차 R3-006)"},
     {"line": "l_osaka_line", "other": "l_kashihara_line", "at": "n_yamato_yagi", "why": "NDL 전문 검색 스니펫 鉄道ピクトリアル 219(1969-01) 「昭和42年八木-新ノ口間に大阪線との連絡線を設け」 + NDL 전문 검색 스니펫 全国鉄道事情大研究 大阪都心部・奈良篇(1993) 「従来の線路を連絡線にした / 新ノ口…南側にも右に分かれる大阪線との連絡線」 + ja.wikipedia 近鉄橿原線 rev109329472 「1967年12月20日：新ノ口駅 - 大和八木駅間に大阪線伊勢中川方面との連絡線完成」 (8회차 R5-13) / 大阪線↔橿原線의 연결선은 大和八木 둘레 연락선 계통(八木·新ノ口 연락선)이 나타내므로 역에서 바로 가는 분기는 지움"},
-    {"line": "l_otsumachi_line", "other": "l_sakaemachi_line", "at": "n_sakae_nagoya_city", "why": "ja.wikipedia 栄町線 rev108442282(徳田1999)(중간) 「1960年代の段階では南北方向の路線との連絡線は存在しなかった」 ; mogref 名古屋市電系統図の52年 1949·1961(중간) 「그 회전 계통 없음」 ; 国土地理院 空中写真 MCB631-C4-8 (1963-06-01, 400dpi 낱장, 무로그인) 직접 판독, 픽셀 1456,1531(중간) 「모서리 곡선 안 보임」 (8회차, 교차점 곡선)"}
+    {"line": "l_otsumachi_line", "other": "l_sakaemachi_line", "at": "n_sakae_nagoya_city", "why": "ja.wikipedia 栄町線 rev108442282(徳田1999)(중간) 「1960年代の段階では南北方向の路線との連絡線は存在しなかった」 ; mogref 名古屋市電系統図の52年 1949·1961(중간) 「그 회전 계통 없음」 ; 国土地理院 空中写真 MCB631-C4-8 (1963-06-01, 400dpi 낱장, 무로그인) 직접 판독, 픽셀 1456,1531(중간) 「모서리 곡선 안 보임」 (8회차, 교차점 곡선)"},
+    {"line": "l_meguro_line", "other": "l_toyoko_line", "at": "n_tamagawa_tokyu_railways", "why": "目蒲線(1923~2000)은 多摩川園에서 東横線과 나란한 별개 복선으로 蒲田 쪽에 이어짐(ja.wikipedia 田園調布駅 rev110928440). 東横線과는 환승 (8회차 G)"}
     ]
   },
   "TRANSFER_NOT": {"설명": "계통 한정 환승 아님. 같은 노드를 두 계통이 함께 쓰는데 한쪽 계통만 인정 환승이 아닌 곳. 행 {route, node, other_line, why[, from, to]}. 그 계통의 그 노드 행에서 상대 노선으로 가는 환승 이음만 지운다(노드 쌍 hub_not은 모든 계통에 걸린다). 쓰이지 않는 행이 있으면 컴파일이 멈춘다 (5회차 2026-11-24)", "쓰는 곳": "tools/compile.py", "값": [

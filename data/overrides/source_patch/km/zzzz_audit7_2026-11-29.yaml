@@ -1,12 +1,12 @@
 # 7회차 km(2026-11-29). 연구 원자료 audit7/A_positions·E_positions2
 - {"patch": "replace", "edge": "e_001306", "km": 3.0, "source": "research_audit7", "why": "浦町–青森 1.2→3.0: 공식 停車場一覧 1934·1937·1966 모두 1.2+1.8(青森操車場). 1.2는 浦町–操車場 값 (7회차 2026-11-29)"}
-- {"patch": "replace", "edge": "e_012682", "km": 1.0, "source": "research_audit7", "why": "四方–打出: 打出 8.4→8.1(8.4는 打出濱 값) (7회차 2026-11-29)"}
-- {"patch": "replace", "edge": "e_012683", "km": 1.1, "source": "research_audit7", "why": "打出–本江 (7회차 2026-11-29)"}
-- {"patch": "replace", "edge": "e_012724", "km": 1.0, "source": "research_audit7", "why": "盛–猪川 2.0→1.0(1974 잡지 표 + N05 자리) (7회차 2026-11-29)"}
-- {"patch": "replace", "edge": "e_012725", "km": 2.3, "source": "research_audit7", "why": "猪川–長安寺 (7회차 2026-11-29)"}
-- {"patch": "replace", "edge": "e_014694", "km": 0.3, "source": "research_audit7", "why": "大阪駅前–阪急東口 0.1→0.3(1962 조사 376 m) (7회차 2026-11-29)"}
-- {"patch": "replace", "edge": "e_014695", "km": 0.7, "source": "research_audit7", "why": "阪急東口–中崎町 0.8→0.7(746 m) (7회차 2026-11-29)"}
-- {"patch": "replace", "edge": "e_014806", "km": 0.3, "source": "research_audit7", "why": "四つ橋–北堀江通一丁目 0.4→0.3(1962 조사) (7회차 2026-11-29)"}
-- {"patch": "replace", "edge": "e_014807", "km": 0.4, "source": "research_audit7", "why": "北堀江通一丁目–湊町駅前 0.3→0.4 (7회차 2026-11-29)"}
+- {"patch": "replace", "edge": "e_012684", "km": 1.0, "source": "research_audit7", "why": "四方–打出: 打出 8.4→8.1(8.4는 打出濱 값) (7회차 2026-11-29)"}
+- {"patch": "replace", "edge": "e_012685", "km": 1.1, "source": "research_audit7", "why": "打出–本江 (7회차 2026-11-29)"}
+- {"patch": "replace", "edge": "e_012726", "km": 1.0, "source": "research_audit7", "why": "盛–猪川 2.0→1.0(1974 잡지 표 + N05 자리) (7회차 2026-11-29)"}
+- {"patch": "replace", "edge": "e_012727", "km": 2.3, "source": "research_audit7", "why": "猪川–長安寺 (7회차 2026-11-29)"}
+- {"patch": "replace", "edge": "e_014696", "km": 0.3, "source": "research_audit7", "why": "大阪駅前–阪急東口 0.1→0.3(1962 조사 376 m) (7회차 2026-11-29)"}
+- {"patch": "replace", "edge": "e_014697", "km": 0.7, "source": "research_audit7", "why": "阪急東口–中崎町 0.8→0.7(746 m) (7회차 2026-11-29)"}
+- {"patch": "replace", "edge": "e_014808", "km": 0.3, "source": "research_audit7", "why": "四つ橋–北堀江通一丁目 0.4→0.3(1962 조사) (7회차 2026-11-29)"}
+- {"patch": "replace", "edge": "e_014809", "km": 0.4, "source": "research_audit7", "why": "北堀江通一丁目–湊町駅前 0.3→0.4 (7회차 2026-11-29)"}
 - {"patch": "replace", "edge": "e_000459", "km": 2.9, "source": "research_audit7", "why": "丸瀬布–伊奈牛 4.9→2.9: 앞뒤 값이 바뀜(승강장 사진 자리의 선로 투영) (7회차 2026-11-29)"}
 - {"patch": "replace", "edge": "e_000460", "km": 4.9, "source": "research_audit7", "why": "伊奈牛–瀬戸瀬 2.9→4.9 (7회차 2026-11-29)"}

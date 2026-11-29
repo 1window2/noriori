@@ -4839,6 +4839,7 @@
 - {"node": "n_shizu_keisei", "lat": 35.717406, "lon": 140.144982, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_yukarigaoka_keisei", "lat": 35.721801, "lon": 140.156354, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_keisei_usui", "lat": 35.730017, "lon": 140.180796, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
+- {"node": "n_keisei_usui_old", "lat": 35.73356, "lon": 140.18425, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_kashimagawa", "lat": 35.73006, "lon": 140.21465, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_keisei_sakura", "lat": 35.725205, "lon": 140.229633, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_osakura", "lat": 35.729908, "lon": 140.25079, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -5693,8 +5694,8 @@
 - {"node": "n_hashimashiyakushomae", "lat": 35.321924, "lon": 136.70003, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_egira", "lat": 35.31543, "lon": 136.699686, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_shin_hashima", "lat": 35.315471, "lon": 136.686582, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_yawataguchi", "lat": 34.83072, "lon": 137.33652, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_shirotori", "lat": 34.83025, "lon": 137.34094, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
+- {"node": "n_yawataguchi", "lat": 34.82943, "lon": 137.34867, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_hachiman_toyokawa", "lat": 34.82907, "lon": 137.35214, "quality": "precise", "source": "n02_2024", "checked": "2026-11-11", "why": "K37 chubu_3-002: 오늘 영업 역이 대략값(n02 이름 대조). N02 2024 名古屋鉄道 豊川線 「八幡」 승강장 선분 가운데"}
 - {"node": "n_ichida_meitetsu", "lat": 34.82854, "lon": 137.35718, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_suwashimmichi", "lat": 34.82594, "lon": 137.36486, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
@@ -7044,6 +7045,7 @@
 - {"node": "n_sakaimatsu", "lat": 40.648609, "lon": 140.575691, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_kuroishi_konan", "lat": 40.648342, "lon": 140.591045, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_owani", "lat": 40.52182, "lon": 140.566822, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
+- {"node": "n_shukugawara_konan_old", "lat": 40.52374, "lon": 140.55897, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_shukugawara_konan", "lat": 40.525153, "lon": 140.557559, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_sabaishi", "lat": 40.53561, "lon": 140.5527, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_ishikawa_pool_mae", "lat": 40.543292, "lon": 140.550278, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -7504,7 +7506,7 @@
 - {"node": "n_fukui_ekimae", "lat": 36.06173, "lon": 136.22137, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_fukui_fukui", "lat": 36.062111, "lon": 136.222139, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_jinaijoshikoko", "lat": 36.069319, "lon": 136.218058, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_matsumotodori", "lat": 36.07266, "lon": 136.21833, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
+- {"node": "n_matsumotodori", "lat": 36.07099, "lon": 136.21821, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_tawaramachi_fukui", "lat": 36.074735, "lon": 136.217595, "quality": "precise", "source": "n02_2024", "checked": "2026-11-09", "why": "sd 9942005 田原町(福井)은 여러 회사·종류 노선 묶음 행(えちぜん鉄道三国芦原線·福井鉄道福武線). 좌표는 다른 시설 쪽이라 자기 노선 점이 따로 있음. 바꿀 점: N02 2024 福井鉄道 福武線 「田原町」 승강장 선분 가운데, 지금 좌표에서 26 m"}
 - {"node": "n_fukui_echizen", "lat": 36.062057, "lon": 136.223516, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_shinfukui", "lat": 36.064722, "lon": 136.226667, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}

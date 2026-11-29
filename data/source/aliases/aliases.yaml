@@ -3361,6 +3361,10 @@
 - {"entity_type": "node", "id": "n_yubari_old_first", "lang": "ja", "text": "夕張【旧】", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_yachiyomachi_old", "lang": "ja", "text": "八千代町", "kind": "moved"}
 - {"entity_type": "node", "id": "n_yachiyomachi_old", "lang": "ja", "text": "八千代町【旧】", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_keisei_usui_old", "lang": "ja", "text": "京成臼井", "kind": "moved"}
+- {"entity_type": "node", "id": "n_keisei_usui_old", "lang": "ja", "text": "京成臼井【旧】", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_shukugawara_konan_old", "lang": "ja", "text": "宿川原", "kind": "moved"}
+- {"entity_type": "node", "id": "n_shukugawara_konan_old", "lang": "ja", "text": "宿川原【旧】", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_fudagi_old", "lang": "ja", "text": "札木", "kind": "moved"}
 - {"entity_type": "node", "id": "n_inaeicho", "lang": "ja", "text": "稲永町", "kind": "moved"}
 - {"entity_type": "node", "id": "n_keisei_chiba_old", "lang": "ja", "text": "京成千葉", "kind": "moved"}

@@ -17039,7 +17039,7 @@ null
 "kind": "hub",
 "a": "n_aoba_dori",
 "b": "n_aoba_dori_ichibancho",
-"normal": "같은 상대 환승은 화면마다 그 역에서 근거가 센 가까운 상대 노드로 잇는다(9회차 L 대표 역 규칙). 仙石線 あおば通 쪽은 같은 hub의 東西線 仙台(155 m)가 더 가깝고 센 근거라 그쪽으로 잇고, 東西線 青葉通一番町 쪽은 그 역의 손 환승 쌍(あおば通 575 m)이 가장 가까운 仙石線 노드다. 환승은 대칭 규칙(K122, 선로 연결) 대상이 아니다"
+"normal": "あおば通–青葉通一番町(575 m)은 환승이 아니다: 근거로 인용했던 ja.wikipedia あおば通駅·青葉通一番町駅 판(rev109767504·110868749)이 환승이라 적지 않음(8회차 G 2026-11-30, 환승 쌍을 뺌). 仙石線 あおば通은 같은 hub의 東西線 仙台와 잇는다"
 },
 {
 "id": "chugoku_shikoku_2-006",
@@ -17425,24 +17425,24 @@ null
 "round": 3,
 "cause": "G2",
 "kind": "linkstart",
-"basis": "宮福線→福知山線 이어짐 시작은 근거 범위 (10회차 G2 2026-11-16)",
+"basis": "宮福線→福知山線 이어짐 시작은 근거 범위 (10회차 G2 2026-11-16) / 시작 1988-07-16 확정: 『運輸界』 41(9) 1988-09 등 (8회차 G)",
 "route": "r_miyafuku_line",
 "node": "n_fukuchiyama_kyoto_tango_railway_willer_trains",
 "other_line": "l_fukuchiyama_line",
 "link_kind": "continue",
-"valid_from": "[1988-07-16..1996-03-16]"
+"valid_from": "1988-07-16"
 },
 {
 "id": "a4-kinki_2-006b",
 "round": 3,
 "cause": "G2",
 "kind": "linkstart",
-"basis": "福知山線→宮福線 이어짐 시작은 근거 범위 (10회차 G2 2026-11-16)",
+"basis": "福知山線→宮福線 이어짐 시작은 근거 범위 (10회차 G2 2026-11-16) / 시작 1988-07-16 확정: 『運輸界』 41(9) 1988-09 등 (8회차 G)",
 "route": "r_fukuchiyama_line",
 "node": "n_fukuchiyama",
 "other_line": "l_miyafuku_line",
 "link_kind": "continue",
-"valid_from": "[1988-07-16..1996-03-16]"
+"valid_from": "1988-07-16"
 },
 {
 "id": "a4-kinki_2-009",

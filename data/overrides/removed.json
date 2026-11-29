@@ -1100,6 +1100,7 @@
 "node:n_kokufumachi": "1950-01-01 전에 여객 영업이 끝난 정차뿐이라 열람 전용(a_kokufumachi)으로 옮김 (8회차 R4-035)",
 "node:n_keisatsushomae_alpico": "1950-01-01 전에 여객 영업이 끝난 정차뿐이라 열람 전용(a_keisatsushomae_alpico)으로 옮김 (8회차 R4-036)",
 "node:n_hinodecho_alpico": "1950-01-01 전에 여객 영업이 끝난 정차뿐이라 열람 전용(a_hinodecho_alpico)으로 옮김 (8회차 R4-037)",
-"group:g_yachiyomachi": "역 이전(moved.json): 옛 八千代町 노드와 지금 八千代町이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R8-22)",
+"group:g_shukugawara_konan": "역 이전(moved.json): 弘南 大鰐線 宿川原 옛 자리와 지금 宿川原이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 G)",
+ "group:g_yachiyomachi": "역 이전(moved.json): 옛 八千代町 노드와 지금 八千代町이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R8-22)",
 "hub:hub_koshinzuka": "庚申塚–西巣鴨 쌍을 뺌(hub_not, 西巣鴨의 환승은 新庚申塚뿐, 8회차 R3-008)"
 }

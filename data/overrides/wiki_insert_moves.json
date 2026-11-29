@@ -271,7 +271,7 @@
 "family": "pnagoya_railroad",
 "line": "瀬戸線",
 "name": "森下",
-"close": "[1956-01-01..1956-12-31]",
+"close": "1956-10-15",
 "open": "1915-06-16",
 "km": 4.4,
 "prev": "尼ヶ坂",
@@ -281,7 +281,7 @@
 "old": true,
 "id": "n_morishita_meitetsu_old",
 "new_node": "n_morishita_meitetsu",
-"moved": "[1956-01-01..1956-12-31]",
+"moved": "1956-10-15",
 "why": "수집 EB03_17419007(중간): 名鉄瀬戸線 r110713307: 「4.4*|森下駅 (I) -1956」 / 名鉄瀬戸線 r110713307: 「ST05 森下駅 (II) 1956-」"
 },
 {
@@ -796,7 +796,7 @@
 "family": "ptakamatsu_kotohira_electric_railroad",
 "line": "琴平線",
 "name": "一宮",
-"close": "1987-XX-XX",
+"close": "1987-04-07",
 "open": "1926-12-21",
 "km": 9.7,
 "prev": "仏生山",
@@ -806,7 +806,7 @@
 "old": true,
 "id": "n_ichinomiya_old",
 "new_node": "n_ichinomiya",
-"moved": "1987-XX-XX",
+"moved": "1987-04-07",
 "why": "수집 EB03_21434010(높음): 高松琴平電気鉄道琴平線 r111480091 노선도 「9.7|一宮駅|-1987」「10.0|一宮駅|1987-」"
 },
 {
@@ -1784,5 +1784,7 @@
 {"family": "jr", "line": "石北本線", "name": "柏陽", "close": "1992-10-01", "open": "1957-12-01", "km": 183.1, "prev": "北見", "prev_km": 181.0, "next": "柏陽", "next_km": 183.7, "old": true, "id": "n_hakuyo_old", "new_node": "n_hakuyo", "moved": "1992-10-01", "why": "위키 石北本線 rev110395242 1992-10-01 「柏陽駅を愛し野方に600 m移設」 + N05 1961–1991 점과 1992– 점 0.69 km (7회차 2026-11-29, R1-23)"},
 {"family": "jr", "line": "石勝線", "name": "夕張", "close": "1990-10-25", "open": "1985-10-13", "km": 16.9, "prev": "夕張", "prev_km": 16.1, "next": null, "next_km": null, "old": true, "id": "n_yubari_old", "new_node": "n_yubari", "moved": "1990-12-26", "terminal": "end", "edge_close": "1990-10-25", "why": "위키 石勝線 rev110939982 1990-12-26 「夕張駅を移設（3代目）…改キロ (-0.8 km)」 + N05 夕張 1985–1989 점 (7회차 2026-11-29, R1-02) / 1990-10-25부터 鹿ノ谷–夕張이 운휴였다가 12-26 새 자리로 열려, 옛 자리 칸과 정차는 마지막 운행 다음 날에 끝남", "edge_open": "1892-11-01"},
 {"family": "jr", "line": "石勝線", "name": "夕張", "close": "1985-10-13", "open": "1892-11-01", "km": 18.2, "prev": "夕張", "prev_km": 16.9, "next": null, "next_km": null, "old": true, "id": "n_yubari_old_first", "new_node": "n_yubari_old", "moved": "1985-10-13", "terminal": "end", "edge_close": "1985-10-13", "why": "위키 石勝線 rev110939982 「10月13日：夕張駅を移設（2代目）…鹿ノ谷駅 - 夕張駅間を改キロ (-1.3 km)」(1985) + N05 夕張 ~1984 점 (7회차 2026-11-29, R1-02)", "edge_open": "1892-11-01"},
-{"family": "pnagasaki_electric_tramway", "line": "本線", "name": "八千代町", "close": "1957-12-19", "open": "1915-11-16", "km": 4.3, "prev": "スタジアムシティサウス", "prev_km": 4.1, "next": "八千代町", "next_km": 4.4, "km_est": true, "old": true, "id": "n_yachiyomachi_old", "new_node": "n_yachiyomachi", "moved": "1957-12-19", "why": "N05 八千代町 EB03_22415016 1950–1956(32.755887, 129.868947)과 御船町 EB03_22415017 1957–1965는 다른 ID(약 148 m) + railforum 『昭和時代（0.1M～0.1km時代） 私鉄国鉄停車場一覧』 八千代町 ~1957.12.19 / 御船町 1957.12.19~1966.09.20 (독립 중간 둘, 8회차 R8-22)"}
+{"family": "pnagasaki_electric_tramway", "line": "本線", "name": "八千代町", "close": "1957-12-19", "open": "1915-11-16", "km": 4.3, "prev": "スタジアムシティサウス", "prev_km": 4.1, "next": "八千代町", "next_km": 4.4, "km_est": true, "old": true, "id": "n_yachiyomachi_old", "new_node": "n_yachiyomachi", "moved": "1957-12-19", "why": "N05 八千代町 EB03_22415016 1950–1956(32.755887, 129.868947)과 御船町 EB03_22415017 1957–1965는 다른 ID(약 148 m) + railforum 『昭和時代（0.1M～0.1km時代） 私鉄国鉄停車場一覧』 八千代町 ~1957.12.19 / 御船町 1957.12.19~1966.09.20 (독립 중간 둘, 8회차 R8-22)"},
+{"family": "pkeisei_electric_railway", "line": "本線", "name": "京成臼井", "close": "1978-10-01", "open": "1926-12-09", "km": 46.2, "prev": "京成臼井", "prev_km": 45.7, "next": "京成佐倉", "next_km": 51.0, "old": true, "id": "n_keisei_usui_old", "new_node": "n_keisei_usui", "moved": "1978-10-01", "why": "ja.wikipedia 京成臼井駅 rev111633279(중간) 「1978年10月1日 志津側へ約580m移転」 ; 국토수치정보 N05-24(중간) 「1950–1977 점」 ; 국토지리원 옛 항공사진 판독(중간) 「1974~78 사진 県道 건널목 佐倉 쪽 선로 위」 ; railforum 停車場一覧(중간) 「46.2→45.7」 (8회차 G)"},
+{"family": "pkonan_railway_company", "line": "大鰐線", "name": "宿川原", "close": "[2002-01-07..2002-01-17]", "open": "1952-01-26", "km": 0.7, "prev": "大鰐", "prev_km": 0.0, "next": "宿川原", "next_km": 0.9, "old": true, "id": "n_shukugawara_konan_old", "new_node": "n_shukugawara_konan", "moved": "[2002-01-07..2002-01-17]", "why": "ja.wikipedia 宿川原駅 rev111076416(중간) 「2002年1月7日：鯖石駅寄りへ200メートル移転」 ; railforum 停車場一覧(중간) 「0.7→0.9 2002.01.17」 ; 국토수치정보 N05-24(중간) 「1952–2001 점」 ; 국토지리원 옛 항공사진 판독(중간) 「1974~78 사진 강가 선로 위」 (8회차 G)"}
 ]

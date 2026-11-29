@@ -5,7 +5,7 @@
 "r_mikawa_line|n_kira_yoshida": ["1936-07-24", "2004-04-01"],
 "r_gamagori_line|n_kira_yoshida": ["1936-07-24", null],
 "r_tsuma_line|n_sadowara": ["1920-09-11", "1984-12-01"],
-"r_aizu_line_aizu|n_aizu_sanson_dojo": ["[2001-07-18..2001-07-19]", null],
+"r_aizu_line_aizu|n_aizu_sanson_dojo": ["2001-07-18", null],
 "r_iizaka_line|n_sakuramizu": [["1926-02-19", "1951-03-30"], ["1975-08-20", null]],
 "_근거": {
 "r_nagoya_main_line|n_meitetsu_gifu": "名古屋本線(名岐線)이 이 자리(各務原線 長住町)에 서기 시작한 날 1948-04-18: 新岐阜(初代)를 옮겨 통합. 鉄道停車場一覧 昭和12年版 NDL 1207554 코마 195(名岐線 新岐阜, 神田町)·205(各務原線 長住町, 昭和3.12.28, 접속 노선 없음)로 그 전엔 다른 역(높음) + ja.wikipedia 「名鉄岐阜駅」(중간) (flag8 2026-11-26)",
@@ -956,16 +956,7 @@ null,
 "1948-XX-XX",
 "2016-03-26"
 ],
-"r_muroran_main_line|n_kita_funaoka": [
-[
-null,
-"1948-07-01"
-],
-[
-"1987-04-01",
-null
-]
-],
+"r_muroran_main_line|n_kita_funaoka": [[null, "1948-07-01"], ["[1980-01-01..1982-04-01]", null]],
 "r_utashinai_line|n_monju": [
 "1946-11-01",
 "1988-04-25"
@@ -1132,10 +1123,7 @@ null
 "1999-06-11",
 null
 ],
-"r_mugi_line|n_tainohama": [
-"[1960-07-03..1964-07-11]",
-null
-],
+"r_mugi_line|n_tainohama": ["1960-07-03", null],
 "r_mikuni_awara_line|n_jinaigurandomae": [
 "1992-09-10",
 null
@@ -2160,7 +2148,7 @@ null,
 null,
 "1944-XX-XX"
 ],
-"r_gomen_line|n_hoeicho": [["1908-10-31", "[1943-01-01..1943-01-16]"], ["[1952-01-01..1952-07-01]", null]],
+"r_gomen_line|n_hoeicho": [["1908-10-31", "1943-01-16"], ["1952-07-01", null]],
 "r_gomen_line|n_dentetsu_terminal_building_mae": [
 [
 "1908-10-31",
@@ -2601,10 +2589,7 @@ null
 "r_yabe_line|n_hanamune": ["1958-02-01", "1985-04-01"],
 "r_yabe_line|n_kamahara": ["1958-02-01", "1985-04-01"],
 "r_yabe_line|n_imakoga": ["1958-02-01", "1985-04-01"],
-"r_gotemba_line|n_sagami_kaneko": [
-"1956-12-12",
-null
-],
+"r_gotemba_line|n_sagami_kaneko": ["1956-12-25", null],
 "r_banetsu_west_line|n_higashi_niitsu": ["1952-02-20", null],
 "r_nagaoka_line|n_teradomari_shindo": [
 "1932-04-01",
@@ -3361,10 +3346,7 @@ null
 "1908-06-01",
 null
 ],
-"r_muroran_main_line|n_itoi": [
-"1956-04-01",
-null
-],
+"r_muroran_main_line|n_itoi": ["[1951-01-01..1951-12-31]", null],
 "r_nemuro_main_line|n_yamabe": [
 "1901-04-01",
 "2024-04-01"
@@ -3858,7 +3840,7 @@ null
 "r_toyoma_line|n_asabe": ["1934-07-06", null],
 "r_toyoma_line|n_nishigo": ["1922-07-06", null],
 "r_ou_main_line|n_daigo": ["1950-11-01", null],
-"r_uetsu_main_line|n_kamihama": ["1951-XX-XX", null],
+"r_uetsu_main_line|n_kamihama": ["[1949-12-01..1951-04-01]", null],
 "r_uetsu_main_line|n_koiwagawa": ["1950-02-01", null],
 "r_toya_railway_line|n_nogijinjamae": ["1935-08-21", null],
 "r_toya_railway_line|n_daikomae": ["1934-08-17", null],
@@ -3885,9 +3867,24 @@ null
 "r_keio_line_shinsen_shinjuku_sasazuka|n_shinjuku_keio_new_line": ["1978-10-31", null],
 "r_kagoshima_main_line|n_nishi_yahata": [["[1949-01-20..1951-04-30]", "[1955-01-01..1955-10-31]"]],
 "r_akitashinai_line|n_omoteteppomachi": [["[1950-09-01..1955-12-31]", null]],
-"r_gomen_line|n_takasu_tosaden_kotsu": [["1910-10-15", "[1942-01-01..1942-07-29]"], ["[1952-01-01..1952-07-01]", null]],
+"r_gomen_line|n_takasu_tosaden_kotsu": [["1910-10-15", "1942-07-29"], ["1952-07-01", null]],
 "r_ino_line|n_ino_ekimae": [["1924-11-15", "[1944-01-01..1944-04-01]"], ["1958-02-13", null]],
 "r_ou_main_line|n_akaiwa": [["1910-10-13", "2012-12-01"], ["2013-03-26", "2013-12-01"], ["2014-03-26", "2014-12-01"], ["2015-03-26", "2015-12-01"], ["2016-03-26", "2016-12-01"]],
+"r_isesaki_line|n_kosuge": [["1924-10-01", "1945-07-31"], ["1950-11-15", null]],
+"r_wakayama_line|n_shimoisaka": [["1938-07-15", "[1941-08-10..1952-09-22]"], ["1952-09-23", null]],
+"r_wakayama_line|n_kii_ogura": [["1938-07-15", "[1941-08-10..1952-09-22]"], ["1952-09-23", null]],
+"r_gomen_line|n_ichijobashi": [["1911-01-27", "1942-07-29"], ["1952-10-15", null]],
+"r_gomen_line|n_nagasaki_tosaden_kotsu": [["1911-01-27", "1942-07-29"], ["1952-10-15", null]],
+"r_gomen_line|n_kako": [["1910-10-15", "1943-01-16"], ["[1949-02-22..1951-08-23]", null]],
+"r_gomen_line|n_gomennishimachi": [["1911-01-27", "1942-07-29"], ["1968-08-09", null]],
+"r_seikibashi_line|n_tamachi_okayama": [["1928-03-18", "[1945-06-29..1946-06-29]"], ["1954-08-11", null]],
+"r_first_phase_line|n_suizokukanguchi": [["1914-12-20", "[1928-07-01..1948-12-28]"], ["1956-05-10", null]],
+"r_shizuoka_shimizu_line|n_hiyoshicho": [["1908-12-09", "1945-06-XX"], ["1950-02-15", null]],
+"r_chikuho_electric_railroad|n_einomaru": ["[1956-03-21..1956-03-25]", null],
+"r_etsumi_nan_line_nagaragawa|n_minami_kodakara_onsen": ["[2002-04-04..2002-04-27]", null],
+"r_ou_main_line|n_tsurugata": ["1949-12-XX", null],
+"r_uetsu_main_line|n_imagawa": ["[1944-07-01..1982-12-31]", null],
+"r_takaoka_tramway_line|n_shinnomachi": ["1951-03-28", null],
 "r_ou_main_line|n_tsugaru_yunosawa": [["1949-06-01", "2018-12-01"], ["2019-04-01", "2019-12-01"], ["2020-04-01", "2020-12-01"], ["2021-04-01", "2021-12-01"], ["2022-04-01", "2022-12-01"], ["2023-04-01", "2023-12-01"], ["2024-04-01", "2024-12-01"], ["2025-04-01", "2025-12-01"], ["2026-04-01", null]],
 "r_ou_main_line|n_itaya": [["1899-05-15", "2023-01-10"], ["2023-03-27", "2024-01-10"], ["2024-03-27", "2024-12-01"], ["2025-03-27", null]],
 "r_tadami_line|n_kakinoki": ["1951-03-01", "2013-03-16"],
@@ -4023,6 +4020,24 @@ null
 "r_kitakyushu_line|n_kokura_ekimae": "N05 EB03_22425025 한 점에 小倉駅前(1950–)→室町(–1991), EB03_22425023 小倉駅前은 약 700 m 떨어진 다른 정류장 + railforum 『昭和時代（0.1M～0.1km時代） 私鉄国鉄停車場一覧』 小倉駅前 12.9 1911.06.05~1958 / 小倉駅前 12.3 1958~ (독립 중간 둘). 정류장 날짜는 해까지라 国鉄 小倉가 지금 자리로 옮긴 1958-03-01에 맞춤 (8회차, R8-30)",
 "r_shimabara_railway_line|n_chichibugaura_shimabara": "railforum 『昭和時代（0.1M～0.1km時代） 私鉄国鉄停車場一覧』 島原鉄道 秩父ヶ浦公園前 1932.11.15~1952.03.01> 44.4 + N05 EB03_22441026 秩父ヶ浦公園前 1950–1951 (독립 중간 둘). 같은 자리에 1964-04-08 中央高校前(지금 秩父が浦) 개업 (8회차, R8-29)",
 "r_ou_main_line|n_akaiwa": "정차 끝 2016-12-01(마지막 영업 2016-11-30). 겨울 전 열차 통과 공백: 2012-12-01부터 해마다 12-01~翌03-25(2012~2015 겨울 네 번) — 근거: data/imports/wiki 奥羽本線 rev111473148 2012-12-01 「冬季間（12月1日 - 翌年3月25日）限定で全列車通過駅」(JR 보도자료 20121115) ; 같은 문서 2017-03-04 「通年通過駅」…「2016年11月30日が実質的な最終営業日」(JR 보도자료 20161216) ; DESIGN §2.2 결과 기준 종료, decisions 1700(平津戸·大志田·浅岸와 같은 규칙) (7회차 2026-11-29, R1-09)",
+"r_isesaki_line|n_kosuge": "ja.wikipedia 小菅駅 rev110955758(중간) 「1945年7月31日：営業休止; 1950年11月15日：復活開設(鉄道省文書·1966年 停車場 인용)」 ; railforum 停車場一覧(중간) 「小菅 休止 1945.07.31–1950.11.15」 (8회차 G)",
+"r_wakayama_line|n_shimoisaka": "NDL 공개 검색 스니펫 鉄道公報 955号 1952-09-22 公示第313号(높음(공시)) 「昭和27年9月23日から…紀伊長田…下井阪…紀伊小倉」 ; NDL 공개 검색 스니펫 運輸界 5(10) 1952-10(중간) 「しもいさか(打田-下井坂間2.2キロ)…(27.9.22公示第313号)」 ; railforum 停車場一覧(중간) 「停止 1941.08.10–1952.09.23」 (8회차 G)",
+"r_wakayama_line|n_kii_ogura": "NDL 공개 검색 스니펫 鉄道公報 955号 公示第313号(높음(공시)) 「…紀伊小倉」 ; NDL 공개 검색 스니펫 運輸界 5(10) 1952-10(중간) 「紀伊小倉(紀伊小倉-布施屋間1.3キロ)」 ; railforum 停車場一覧(중간) 「停止 1941.08.10–1952.09.23」 (8회차 G)",
+"r_gomen_line|n_ichijobashi": "ja.wikipedia 一条橋停留場 rev108740698(중간) 「1942年7月29日：休止; 1952年10月15日：再開」 ; railforum 停車場一覧(중간) 「休止 1942.07.29–1952.10.15」 (8회차 G)",
+"r_gomen_line|n_nagasaki_tosaden_kotsu": "ja.wikipedia 長崎停留場 rev111813949(중간) 「1942年7月29日：休止; 1952年10月15日：再開」 ; railforum 停車場一覧(중간) 「休止 1942.07.29–1952.10.15」 (8회차 G)",
+"r_gomen_line|n_kako": "ja.wikipedia 鹿児停留場 rev110869191(중간) 「1943年1月16日：休止; 1949年2月22日：再開。復活認可日を1951年8月23日とする資料も」 ; railforum 停車場一覧(중간) 「休止 1943.01.16–1951.08.23」 (8회차 G)",
+"r_gomen_line|n_gomennishimachi": "ja.wikipedia 後免西町停留場 rev108740859(중간) 「1942年7月29日：休止; 1968年8月9日：移設の上再開」 ; railforum 停車場一覧(중간) 「後免西町通 休止 1942.07.29–1968.08.09」 (8회차 G)",
+"r_seikibashi_line|n_tamachi_okayama": "ja.wikipedia 田町停留場 rev110614590(중간) 「1946年6月29日 当駅は休止; 1954年8月11日 中鉄バス前停留場として復活」 ; railforum 停車場一覧(중간) 「休止 1946.06.26–1954.08.11」 ; 국토수치정보 N05-24(중간) 「市役所前 ~1953, 中鉄バス前 1954–」 (8회차 G)",
+"r_first_phase_line|n_suizokukanguchi": "ja.wikipedia 水族館口停留場 rev98957833(중간) 「1956年5月10日：県庁前停留場が設置される」 ; railforum 停車場一覧(중간) 「県庁前 休止 1948.12.28–1956.05.10」 (8회차 G)",
+"r_shizuoka_shimizu_line|n_hiyoshicho": "ja.wikipedia 日吉町駅 rev111103017(중간) 「1945年6月：廃止; 年月日不詳：日吉町駅として復活」 ; railforum 停車場一覧(중간) 「日吉町 1950.02.15–」 (8회차 G)",
+"r_gotemba_line|n_sagami_kaneko": "NDL 공개 검색 스니펫 運輸界 10(1) 1957-01(중간) 「12月25日から御殿場線に…上大井·松田間相模金子」 ; NDL 공개 검색 스니펫 鉄道ピクトリアル 67 1957-02(중간) 「12月25日御殿場線…相模金子駅…東山北駅を新設」 ; ja.wikipedia 相模金子駅 rev109932376(중간) 「1956年12月25日（公示第453号 1956年12月12日）」 ; railforum 停車場一覧(중간) 「1956.12.25」 (8회차 G)",
+"r_chikuho_electric_railroad|n_einomaru": "ja.wikipedia 永犬丸駅 rev111800788(중간) 「1956年3月25日：開業」 ; railforum 停車場一覧(중간) 「永犬丸 1956.03.21」 ; 국토수치정보 N05-24(중간) 「永犬丸 1956–」 (8회차 G)",
+"r_etsumi_nan_line_nagaragawa|n_minami_kodakara_onsen": "ja.wikipedia みなみ子宝温泉駅 rev107510681(중간) 「2002年4月27日…2002年4月4日開業と記載もある」 ; railforum 停車場一覧(중간) 「みなみ子宝温 2002.04.04」 (8회차 G)",
+"r_muroran_main_line|n_kita_funaoka": "ja.wikipedia 北舟岡駅 rev111516028(중간) 「遅くとも1982年までには仮乗降場として旅客…(『伊達市史』, 札幌鉄道管理局 停車場一覧表 1982-04-01)」 ; 국토수치정보 N05-24(중간) 「北舟岡 설치 1980, 1980–」 (8회차 G)",
+"r_ou_main_line|n_tsurugata": "NDL 공개 검색 스니펫 運輸界 3(1) 1950-01(중간) 「奧羽線東能代-富根間鶴形假…乘降場」 ; ja.wikipedia 鶴形駅 rev103958304(중간) 「1949年12月：仮乗降場として開業…5日に開通式[新聞]」 (8회차 G)",
+"r_uetsu_main_line|n_imagawa": "NDL 공개 검색 스니펫 国鉄全線各駅停車3 1984(중간) 「途中に今川仮乗降場がある(新津起点81キロ531メートル)」 ; NDL 공개 검색 스니펫 旅 1985-06(중간) 「羽越本線今川仮乗降場」 ; NDL 공개 검색 스니펫 鉄道の旅 全線全駅3 1982(중간) 「今川仮乗降場」 ; ja.wikipedia 今川駅 (新潟県) rev102293199(중간) 「1944年7月1日：今川信号場…その後特例として仮乗降場扱い」 (8회차 G)",
+"r_takaoka_tramway_line|n_shinnomachi": "railforum 停車場一覧(중간) 「能町 1951.03.28 → 新能町 1951.04.09」 ; 국토수치정보 N05-24(중간) 「新能町 설치 1951, 1951–」 ; ja.wikipedia 新能町停留場 rev106428258(중간) 「1948年4月10日 開設」 (8회차 G)",
+"r_mugi_line|n_tainohama": "ja.wikipedia 田井ノ浜駅 rev110752415(중간) 「1960年7月3日 臨時駅として開業」 ; railforum 停車場一覧(중간) 「仮乗 1960.07.03」 ; 국토수치정보 N05-24(중간) 「설치 1960」 (8회차 G)",
 "r_ou_main_line|n_tsugaru_yunosawa": "2018-12-01부터 해마다 12-01~翌03-31 전 열차 통과(겨울). 2026-12-01 뒤 겨울은 다음 판에서 확정 — 근거: ja.wikipedia 津軽湯の沢駅 rev111498493 「2018年12月1日：冬季通過駅となる」·奥羽本線 rev111473148 「12月1日 ‐ 翌年3月31日」(중간) ; JR東日本 2026-12판 時刻表(높음) 12/1부터의 시각표에서 정차 없음(11/20~30은 정차) (8회차 R1-21)",
 "r_ou_main_line|n_itaya": "2023-01-10~03-27, 2024-01-10~03-27, 2024-12-01~2025-03-27(그 뒤 겨울은 확인 필요) — 근거: data/imports/wiki 奥羽本線 rev111473148 2023-01-10·2024-01-10·2024-12-01 항목(JR 보도자료 20221209·20231207·20241031_s02) (7회차 2026-11-29, R1-11)",
 "r_ou_main_line|n_osawa_ou_main": "폐지가 아니라 전 열차 통과(재개·폐지 미정) → 羽前前波·高屋처럼 정차 행은 끝 없이 두고 stop_suspended 2024-12-01~, 화면 「운휴 2024~」. 겨울 공백 2023-01-10~2023-03-27, 2024-01-10~2024-03-27 — 근거: data/imports/wiki 奥羽本線 rev111473148 2024-12-01 「大沢駅が通年でそれぞれ全列車通過駅となる」(JR 보도자료 20241031_s01), 廃駅 목록에 大沢 없음 ; DESIGN 272행(전 열차 통과·재개 미정 정차 중단) (7회차 2026-11-29, R1-10)",

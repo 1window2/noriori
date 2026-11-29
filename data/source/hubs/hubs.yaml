@@ -580,6 +580,7 @@
 - {"id": "hub_keisei_takasago_hokuso", "nodes": ["n_keisei_takasago_hokuso", "n_keisei_takasago_keisei"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_katsutadai", "nodes": ["n_katsutadai", "n_toyo_katsutadai"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_yukarigaoka_keisei", "nodes": ["n_yukarigaoka_keisei", "n_yukarigaoka_yamaman"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_keisei_usui", "nodes": ["n_keisei_usui", "n_keisei_usui_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_oshiage_ekimae", "nodes": ["n_oshiage_ekimae", "n_oshiage_keisei", "n_oshiage_tobu", "n_oshiage_toei", "n_oshiage_tokyo_metro"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_chiba_chuo", "nodes": ["n_chiba_chuo", "n_yoshikawa_koen"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_chiba_newtown_chuo_hokuso", "nodes": ["n_chiba_newtown_chuo_hokuso", "n_chiba_newtown_chuo_keisei"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -866,6 +867,7 @@
 - {"id": "hub_minamiyakuin", "nodes": ["n_minamiyakuin", "n_yakuin_odori", "n_yakuin_odori_nishi_nippon"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_watanabe_dori", "nodes": ["n_watanabe_dori", "n_watanabe_dori_1_chome", "n_watanabe_dori_2_chome"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kuroishi", "nodes": ["n_kuroishi", "n_kuroishi_konan"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_shukugawara_konan", "nodes": ["n_shukugawara_konan", "n_shukugawara_konan_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_no", "nodes": ["n_no", "n_no_hokuriku_main"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_tsutsuishi", "nodes": ["n_tsutsuishi", "n_tsutsuishi_hokuriku_main"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_nadachi", "nodes": ["n_nadachi", "n_nadachi_hokuriku_main"], "source": ["station_database", "proximity_300m"], "verified": false}

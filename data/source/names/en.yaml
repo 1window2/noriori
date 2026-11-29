@@ -2868,6 +2868,9 @@
 - {"entity_type": "route", "id": "r_mukogaoka_yuen_monorail_line", "lang": "en", "text": "Mukogaoka-yuen~Mukogaoka-Yuen-Seimon", "source": "rule"}
 - {"entity_type": "route", "id": "r_kotohira_line_kotohira_sangu", "lang": "en", "text": "Zentsujiakamon-mae~Kotosankotohira", "source": "rule"}
 - {"entity_type": "route", "id": "r_minami_line_matobacho", "lang": "en", "text": "Matoba-cho~Hijiyama-shita", "source": "rule"}
+- {"entity_type": "route", "id": "r_meguro_line_den_en_chofu_tamagawa_old", "lang": "ja", "text": "田園調布～多摩川", "source": "rule"}
+- {"entity_type": "route", "id": "r_meguro_line_den_en_chofu_tamagawa_old", "lang": "ko", "text": "덴엔쵸후~타마가와", "source": "rule"}
+- {"entity_type": "route", "id": "r_meguro_line_den_en_chofu_tamagawa_old", "lang": "en", "text": "Den-en-chōfu~Tamagawa", "source": "rule"}
 - {"entity_type": "route", "id": "r_minomachi_line_gifu_yanagase_bairin_old", "lang": "ja", "text": "岐阜柳ヶ瀬～梅林", "source": "rule"}
 - {"entity_type": "route", "id": "r_minomachi_line_gifu_yanagase_bairin_old", "lang": "ko", "text": "기후야나가세~바이린", "source": "rule"}
 - {"entity_type": "route", "id": "r_minomachi_line_gifu_yanagase_bairin_old", "lang": "en", "text": "Gifu Yanagase~Bairin", "source": "rule"}

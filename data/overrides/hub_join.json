@@ -241,7 +241,6 @@
 "group": false,
 "why": "간접환승(徒歩連絡) B등급: 油阪(近鉄奈良線)–奈良(桜井線・関西本線) 494 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=109132443"
 },
-{"node": "n_aoba_dori", "with": "n_aoba_dori_ichibancho", "group": false, "why": "간접환승(徒歩連絡) B등급: あおば通(仙石線)–青葉通一番町(仙台市地下鉄東西線) 576 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=109767504 https://ja.wikipedia.org/w/index.php?oldid=110868749 노드 확인(仙石線 あおば通–東西線 青葉通一番町, 11회차 T1 K205)"},
 {
 "node": "n_arate",
 "with": "n_chikuho_nakama",

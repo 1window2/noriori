@@ -4676,7 +4676,10 @@ for r in PR:
             PAR[(a_,k_)][b_]=per_;PAR[(b_,k_)][a_]=per_
             continue
         wg=_gboth.get((frozenset((a_,b_)),frozenset(_grp(x) for x in k_)))
-        if not wg:err('parallel_unused',(a_,b_,sorted(k_)));continue
+        if not wg:
+            # 생성 도중 컴파일에는 보정으로 더한 옛 구간(目蒲線 田園調布–多摩川園)이 아직 없다
+            if not _nopatch:err('parallel_unused',(a_,b_,sorted(k_)))
+            continue
         per_=(min(x[0] for x in wg),max(x[1] for x in wg))
         for _,_,l1,k1,l2,k2 in wg:PAR[(l1,k1)][l2]=per_;PAR[(l2,k2)][l1]=per_
 _rs=collections.defaultdict(dict)

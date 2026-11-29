@@ -1175,6 +1175,7 @@
    "why": "ナゴヤドーム前矢田–砂田橋: ゆとりーとライン(고가 가이드웨이)과 名城線(지하)은 같은 길 위·아래를 따로 지나는 다른 시설. 2회차 종합 K09"
   },
 {"lines": ["l_nagoya_main_line", "l_mikawa_line"], "nodes": ["n_chiryu_signal", "n_mikawa_chiryu_meitetsu_mikawa_old"], "names": ["名古屋本線", "三河線", "知立信号場", "知立(2대, 지금 三河知立（旧）)"], "period": ["1950-09-17", "1959-04-01"], "parallel": false, "how": "separate", "why": "三河線 知立連絡線(1950-09-17~1959-04-01)은 三河線 쪽에서 따로 놓은 연락 선로로 知立信号場에서 名古屋本線에 합류(source_patch 知立連絡線 근거). 나뉜 역 규칙(split_period)으로 1959-04-01 전 名古屋本線도 2대 知立 한 노드에 서게 되어 생긴 후보 칸 (11회차 S1)"},
-{"lines": ["l_osaka_line", "l_yagi_connecting_line"], "nodes": ["n_yamato_yagi", "n_yamato_yagi_uehommachi_side"], "names": ["大阪線", "八木連絡線", "大和八木", "分岐点（大和八木）"], "period": ["1925-03-21", "1967-12-20"], "parallel": false, "how": "separate", "why": "近鉄 八木連絡線은 大和八木 서쪽 분기점(w′)에서 大阪線 본선과 갈라져 별도 선로로 八木西口 승강장에 든다(위키 大和八木駅 構内配線略図, 2026-11-19 조사). 같은 두 노드를 잇게 된 것은 끝 노드를 大和八木 노드로 합쳤기 때문(edge_insert, 2026-11-20)"}
+{"lines": ["l_osaka_line", "l_yagi_connecting_line"], "nodes": ["n_yamato_yagi", "n_yamato_yagi_uehommachi_side"], "names": ["大阪線", "八木連絡線", "大和八木", "分岐点（大和八木）"], "period": ["1925-03-21", "1967-12-20"], "parallel": false, "how": "separate", "why": "近鉄 八木連絡線은 大和八木 서쪽 분기점(w′)에서 大阪線 본선과 갈라져 별도 선로로 八木西口 승강장에 든다(위키 大和八木駅 構内配線略図, 2026-11-19 조사). 같은 두 노드를 잇게 된 것은 끝 노드를 大和八木 노드로 합쳤기 때문(edge_insert, 2026-11-20)"},
+{"lines": ["l_meguro_line", "l_toyoko_line"], "nodes": ["n_den_en_chofu", "n_tamagawa_tokyu_railways"], "names": ["東急目蒲線(지금 目黒線)", "東急東横線", "田園調布", "多摩川(多摩川園)"], "period": ["1926-02-14", "2000-08-06"], "parallel": true, "how": "adjacent", "why": "目蒲線과 東横線은 田園調布–多摩川園을 나란한 두 복선(線路別 복복선)으로 달렸고 2000-08-06 目蒲線 분리 뒤 그 선로가 東横線 복복선이 됨: ja.wikipedia 東急目蒲線 rev110579750 「田園調布-多摩川：東横線複々線区間」(중간) (8회차 G)"}
 ]
 }
