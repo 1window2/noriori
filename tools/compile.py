@@ -2697,16 +2697,20 @@ print('선형으로 고친 분기 방향',len(WARN['side_geo_fix']),'손 행과 
 _THTW=collections.defaultdict(set)
 for _x in _THR:
     for _a,_b,_m,_tw,_pv in ((_x['a'],_x['b'],_x['at'][1],_x.get('a_toward'),(_x.get('from'),_x.get('to') or 'ongoing')),(_x['b'],_x['a'],_x['at'][0],_x.get('b_toward'),(_x.get('from'),_x.get('to') or 'ongoing'))):
-        for t_ in ([_tw] if isinstance(_tw,str) else (_tw or [])):_THTW[(_b,_a,_m)].add((t_,_pv))
-_n_tw=0
+        for t_ in ([_tw] if isinstance(_tw,str) else (_tw or [])):_THTW[(_b,_a,_m)].add((t_,_pv,_x.get('reverse') is False))
+_n_tw=0;_n_nr=0
 for _j in junctions:
     if _j.get('side') or _j.get('_own_toward') or not _j.get('at'):continue
     _jv=list(_j.get('valid') or [None,'ongoing'])
+    # 선형(side_geo)으로 방향이 안 갈린 행에서, 근거 행이 진행 방향을 바꾸지 않는다고 밝힌 직통(reverse: false)은 방면 역이 뒤의 기간·역 좌표 각도보다 앞선다. 기간이 이 행과 똑같을 때만이다
+    # (十字街 宝来・谷地頭線→本線: 1992년까지 末広町 쪽, 지금은 魚市場通 쪽. 6회차 2026-11-29)
+    _nr=sorted({t_ for t_,pv_,nr_ in _THTW.get((_j['line'],_j['other'],_j['at']),()) if nr_ and list(pv_)==_jv})
+    if _nr:_j['_own_toward']=set(_nr);_n_nr+=1;continue
     # 기간이 이 행과 똑같은 근거 행의 방면이 먼저다(十字街: 1913–1992 末広町 쪽, –현재 魚市場通 쪽). 없으면 기간이 겹치는 행
     _c=_THTW.get((_j['line'],_j['other'],_j['at']),())
-    _t=sorted({t_ for t_,pv_ in _c if list(pv_)==_jv}) or sorted({t_ for t_,pv_ in _c if _lo(pv_[0])<_lo(_jv[1],True) and _lo(_jv[0])<_lo(pv_[1],True)})
+    _t=sorted({t_ for t_,pv_,_ in _c if list(pv_)==_jv}) or sorted({t_ for t_,pv_,_ in _c if _lo(pv_[0])<_lo(_jv[1],True) and _lo(_jv[0])<_lo(pv_[1],True)})
     if _t:_j['_thtw']=set(_t);_n_tw+=1
-print('방향 빈 행에 쓸 근거 표 방면이 있는 분기',_n_tw)
+print('방향 빈 행에 쓸 근거 표 방면이 있는 분기',_n_tw,'되돌아가지 않는 근거로 정한 분기',_n_nr)
 def _tag_thtw(ls_,r,s,j):
     """방금 낸 분기 행에 근거 표 방면으로 정한 방향 후보를 붙인다(역 좌표 보충 뒤에도 비면 그때 쓴다)"""
     L0_=by_route[r['id']];i0_=_SIDX.get((r['id'],s['seq']))

@@ -44646,7 +44646,7 @@
 - {"entity_type": "node", "id": "n_shinminato", "lang": "ko", "text": "신미나토", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shinminato", "lang": "en", "text": "Shin-minato", "source": "official"}
 - {"entity_type": "node", "id": "n_matsubacho", "lang": "ja", "text": "松葉町", "source": "wikipedia+n05", "kana": "まつばちょう", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_shinzenimachi", "lang": "ja", "text": "新銭町", "source": "wikipedia+n05"}
+- {"entity_type": "node", "id": "n_shinzenimachi", "lang": "ja", "text": "新銭町", "source": "wikipedia+n05", "kana": "しんせんまち", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_fudagi_old", "lang": "ja", "text": "札木（旧）", "kana": "ふだぎ", "source": "wikipedia+n05", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_fudagi_old", "lang": "ko", "text": "후다기(구)", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_fudagi_old", "lang": "en", "text": "Fudagi (old)", "source": "rule"}
@@ -49596,6 +49596,9 @@
 - {"entity_type": "node", "id": "n_mizuho_undojo_nishi", "lang": "ja", "text": "瑞穂運動場", "source": "wikipedia", "valid_from": "1994-03-30", "valid_to": "2004-10-06", "kana": "みずほうんどうじょう"}
 - {"entity_type": "node", "id": "n_mizuho_undojo_nishi", "lang": "ko", "text": "미즈호운도조", "source": "rule", "valid_from": "1994-03-30", "valid_to": "2004-10-06", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_mizuho_undojo_nishi", "lang": "en", "text": "Mizuhoundojo", "source": "rule", "valid_from": "1994-03-30", "valid_to": "2004-10-06"}
+- {"entity_type": "node", "id": "n_karasuma_oike", "lang": "ja", "text": "御池", "source": "wikipedia", "valid_from": "1981-05-29", "valid_to": "1997-06-03", "kana": "おいけ"}
+- {"entity_type": "node", "id": "n_karasuma_oike", "lang": "ko", "text": "오이케", "source": "rule", "valid_from": "1981-05-29", "valid_to": "1997-06-03", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_karasuma_oike", "lang": "en", "text": "Oike", "source": "rule", "valid_from": "1981-05-29", "valid_to": "1997-06-03"}
 - {"entity_type": "node", "id": "n_kenchomae_kobe_city", "lang": "ja", "text": "山手", "source": "n05", "valid_to": "[1992-XX-XX..1993-XX-XX]", "kana": "やまて"}
 - {"entity_type": "node", "id": "n_kenchomae_kobe_city", "lang": "ko", "text": "야마테", "source": "rule", "valid_to": "[1992-XX-XX..1993-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kenchomae_kobe_city", "lang": "en", "text": "Yamate", "source": "rule", "valid_to": "[1992-XX-XX..1993-XX-XX]"}
@@ -52515,6 +52518,9 @@
 - {"entity_type": "node", "id": "n_taihei_3_chome", "lang": "ja", "text": "太平町三丁目", "source": "n05", "valid_to": "[1967-XX-XX..1968-XX-XX]", "kana": "たいへいちょうさんちょうめ"}
 - {"entity_type": "node", "id": "n_taihei_3_chome", "lang": "ko", "text": "타이헤이초산초메", "source": "rule", "valid_to": "[1967-XX-XX..1968-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_taihei_3_chome", "lang": "en", "text": "Taiheicho 3-chome", "source": "rule", "valid_to": "[1967-XX-XX..1968-XX-XX]"}
+- {"entity_type": "node", "id": "n_kinshicho_ekimae", "lang": "ja", "text": "錦糸堀", "source": "wikipedia", "line": "l_ishiwara_line", "valid_from": "1949-11-01", "valid_to": "[1960-02-01..1962-12-31]", "kana": "きんしぼり"}
+- {"entity_type": "node", "id": "n_kinshicho_ekimae", "lang": "ko", "text": "킨시보리", "source": "rule", "line": "l_ishiwara_line", "valid_from": "1949-11-01", "valid_to": "[1960-02-01..1962-12-31]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_kinshicho_ekimae", "lang": "en", "text": "Kinshibori", "source": "rule", "line": "l_ishiwara_line", "valid_from": "1949-11-01", "valid_to": "[1960-02-01..1962-12-31]"}
 - {"entity_type": "node", "id": "n_inaeicho_tsukiji_line_nagoya_city", "lang": "ja", "text": "西稲永", "source": "wikipedia", "valid_from": "[..1941-12-30]", "valid_to": "1956-09-15", "kana": "にしいなえ"}
 - {"entity_type": "node", "id": "n_inaeicho_tsukiji_line_nagoya_city", "lang": "ko", "text": "니시이나에", "source": "rule", "valid_from": "[..1941-12-30]", "valid_to": "1956-09-15", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_inaeicho_tsukiji_line_nagoya_city", "lang": "en", "text": "Nishiinae", "source": "rule", "valid_from": "[..1941-12-30]", "valid_to": "1956-09-15"}
@@ -53900,6 +53906,8 @@
 - {"entity_type": "node", "id": "n_funatsukiba", "lang": "ko", "text": "후나츠키바", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_matsubacho", "lang": "en", "text": "Matsubacho", "source": "rule"}
 - {"entity_type": "node", "id": "n_matsubacho", "lang": "ko", "text": "마츠바초", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_shinzenimachi", "lang": "en", "text": "Shinsemmachi", "source": "rule"}
+- {"entity_type": "node", "id": "n_shinzenimachi", "lang": "ko", "text": "신센마치", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_honshamae_toyohashi", "lang": "en", "text": "Honsha-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_honshamae_toyohashi", "lang": "ko", "text": "혼샤마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_otebashi_toyohashi", "lang": "en", "text": "Otebashi", "source": "rule"}
