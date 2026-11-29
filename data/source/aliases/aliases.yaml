@@ -1788,6 +1788,7 @@
 - {"entity_type": "node", "id": "n_matsue_shinjiko_onsen", "lang": "ja", "text": "北松江", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_matsue_shinjiko_onsen", "lang": "ja", "text": "松江温泉", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hamayamakoen_kitaguchi", "lang": "ja", "text": "鎗ヶ崎", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_hamayamakoen_kitaguchi", "lang": "ja", "text": "鑓ヶ崎", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_izumo_taisha_mae", "lang": "ja", "text": "大社神門", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_takamatsu_chikko", "lang": "ja", "text": "築港", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_takamatsu_chikko_old", "lang": "ja", "text": "築港", "kind": "old_title"}
@@ -3342,6 +3343,8 @@
 - {"entity_type": "node", "id": "n_hakuyo_old", "lang": "ja", "text": "柏陽【旧】", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_yubari_old", "lang": "ja", "text": "夕張", "kind": "moved"}
 - {"entity_type": "node", "id": "n_yubari_old", "lang": "ja", "text": "夕張【旧】", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_yubari_old_first", "lang": "ja", "text": "夕張", "kind": "moved"}
+- {"entity_type": "node", "id": "n_yubari_old_first", "lang": "ja", "text": "夕張【旧】", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_fudagi_old", "lang": "ja", "text": "札木", "kind": "moved"}
 - {"entity_type": "node", "id": "n_inaeicho", "lang": "ja", "text": "稲永町", "kind": "moved"}
 - {"entity_type": "node", "id": "n_keisei_chiba_old", "lang": "ja", "text": "京成千葉", "kind": "moved"}

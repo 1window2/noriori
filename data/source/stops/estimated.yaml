@@ -907,7 +907,6 @@
 - {"route": "r_ogikubo_line", "node": "n_sanshishikenjomae"}
 - {"route": "r_ogikubo_line", "node": "n_suginamikuyakushomae"}
 - {"route": "r_ogikubo_line", "node": "n_suginamishakomae"}
-- {"route": "r_oimachi_line", "node": "n_higashi_senzoku"}
 - {"route": "r_omiya_line", "node": "n_kujoomiya"}
 - {"route": "r_omiya_line", "node": "n_omiyabukkoji"}
 - {"route": "r_omiya_line", "node": "n_omiyagojo"}

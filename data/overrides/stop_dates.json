@@ -4023,7 +4023,15 @@ null
 "r_miyazakikotsu_line|n_hikojo": "飛行場前, 1954년 개업 → 이름 飛行場前, 시작 1954-XX-XX — 근거: N05 EB03_22438003 飛行場前 1954–1961 ; railforum 『私鉄・国鉄停車場一覧 昭和時代』(audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz p1907) 飛行場前 od 1954.--.--~1962.07.01 (7회차 2026-11-29, R8-32)",
 "r_yabe_line|n_hanamune": "1958-02-01 — 근거: ja.wikipedia 矢部線 rev107199945 「1958年（昭和33年）2月1日 地元請願駅の花宗・蒲原・今古賀の各駅を新設」 ; railforum 『私鉄・国鉄停車場一覧 昭和時代』(audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz p2520–2521) 花宗·蒲原 od 1958.02.01 (7회차 2026-11-29, R8-33)",
 "r_yabe_line|n_kamahara": "1958-02-01 — 근거: ja.wikipedia 矢部線 rev107199945 「1958年（昭和33年）2月1日 地元請願駅の花宗・蒲原・今古賀の各駅を新設」 ; railforum 『私鉄・国鉄停車場一覧 昭和時代』(audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz p2520–2521) 花宗·蒲原 od 1958.02.01 (7회차 2026-11-29, R8-33)",
-"r_yabe_line|n_imakoga": "1958-02-01 — 근거: ja.wikipedia 矢部線 rev107199945 「1958年（昭和33年）2月1日 地元請願駅の花宗・蒲原・今古賀の各駅を新設」 ; railforum 『私鉄・国鉄停車場一覧 昭和時代』(audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz p2520–2521) 花宗·蒲原 od 1958.02.01 (7회차 2026-11-29, R8-33)"
+"r_yabe_line|n_imakoga": "1958-02-01 — 근거: ja.wikipedia 矢部線 rev107199945 「1958年（昭和33年）2月1日 地元請願駅の花宗・蒲原・今古賀の各駅を新設」 ; railforum 『私鉄・国鉄停車場一覧 昭和時代』(audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz p2520–2521) 花宗·蒲原 od 1958.02.01 (7회차 2026-11-29, R8-33)",
+"r_koromo_line|n_yatsugi_koromo": "railforum 『昭和時代（0.1M～0.1km時代） 私鉄国鉄停車場一覧』 挙母: 八ツ木·百々 「旅客」 1941.06.01~1944.--.-- → 1948.05.16~ 「休止」(중간) + 위키 名鉄挙母線 rev96437285 「1969年4月5日 百々駅・八ツ木駅廃止」(名鉄이 1944년 휴지역을 한꺼번에 폐지한 날, 중간). 1944년 휴지 그대로 폐지라 정차 끝은 1944, legal_abolition 1969-04-05 (R4-004·005, 2026-11-29)",
+"r_koromo_line|n_dodo": "railforum 『昭和時代（0.1M～0.1km時代） 私鉄国鉄停車場一覧』 挙母: 八ツ木·百々 「旅客」 1941.06.01~1944.--.-- → 1948.05.16~ 「休止」(중간) + 위키 名鉄挙母線 rev96437285 「1969年4月5日 百々駅・八ツ木駅廃止」(名鉄이 1944년 휴지역을 한꺼번에 폐지한 날, 중간). 1944년 휴지 그대로 폐지라 정차 끝은 1944, legal_abolition 1969-04-05 (R4-004·005, 2026-11-29)",
+"r_muroran_main_line|n_jinyamachi": "위키 室蘭本線 rev110959208 1968-09-19 「黄金駅 - 陣屋町駅間を複線化」·1970-08-01 「陣屋町駅を旅客駅から貨物駅に変更」, N05 陣屋町 1968–1969 점 (R1-01, 2026-11-29)",
+"r_muroran_main_line_kogane_moto_wanishi|n_jinyamachi": "1968-09-19부터는 본선 행(r_muroran_main_line|n_jinyamachi)에 섬. 室蘭本線 陣屋町–本輪西의 새 선로는 1978-10-03 개업이지만, 같은 두 역 사이에 옛 선로와 새 선로가 나란한 칸은 이어 그리기가 아직 다루지 못해 1968~78년 본선이 끊긴다. 1968-09-19부터 새 칸 하나로 잇는다(1968-09-19~1978-10-02의 영업 km와 선형은 새 선로 값). 나란한 옛 칸(alt)으로 나누는 일은 audit7-open R1-01"
 },
-"r_sekisho_line_shin_yubari_yubari|n_yubari": ["1990-12-26", "2019-04-01"]
+"r_sekisho_line_shin_yubari_yubari|n_yubari": ["1990-12-26", "2019-04-01"],
+"r_koromo_line|n_yatsugi_koromo": ["1924-12-27", "1944-XX-XX"],
+"r_koromo_line|n_dodo": ["1924-12-27", "1944-XX-XX"],
+"r_muroran_main_line|n_jinyamachi": ["1968-09-19", "1970-08-01"],
+"r_muroran_main_line_kogane_moto_wanishi|n_jinyamachi": ["1950-12-01", "1968-09-19"]
 }

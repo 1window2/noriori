@@ -9274,6 +9274,7 @@
 - {"node": "n_shikanotani", "lat": 43.039447, "lon": 141.964476, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_yubari", "lat": 43.050926, "lon": 141.967472, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_yubari_old", "lat": 43.050926, "lon": 141.967472, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
+- {"node": "n_yubari_old_first", "lat": 43.050926, "lon": 141.967472, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_sakaemachi", "lat": 43.220806, "lon": 141.800056, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_kayano", "lat": 43.229389, "lon": 141.825556, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_mikasa", "lat": 43.240917, "lon": 141.878472, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}

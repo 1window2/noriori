@@ -2289,6 +2289,9 @@ for o_ in _oldm:
     if o_ in _ja and _ja[o_].endswith(OLDMARK['ja']):_ja[o_]=_ja[o_][:-len(OLDMARK['ja'])]
 # 끝 역 너머에 붙인 역 이전 옛 자리(wiki_insert_moves)는 계통 이름에 쓰지 않는다. 지금 끝 역 이름이다 (新豊橋～三河田原)
 _site={x['id']:x['new_node'] for x in INS if x.get('old') and x.get('_done') and x.get('terminal')}
+# 두 번 옮긴 역(夕張 18.2 → 16.9 → 16.1)은 지금 끝 역까지 따라간다
+for k_ in list(_site):
+    while _site[k_] in _site:_site[k_]=_site[_site[k_]]
 for r in routesout:
     f_,t_=_site.get(r['from'],r['from']),_site.get(r['to'],r['to'])
     if f_ in _ja and t_ in _ja:

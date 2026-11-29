@@ -242,6 +242,8 @@ def main():
     routes={x['id'] for x in names if x['entity_type']=='route'}
     # 끝 역 너머 역 이전 옛 자리는 계통 이름에 쓰지 않는다. 지금 끝 역이다 (gen_source와 같음)
     site={x['id']:x['new_node'] for f_ in glob.glob(os.path.join(ROOT,'data','overrides','wiki_insert_moves*.json')) for x in json.load(open(f_,encoding='utf-8')) if x.get('old') and x.get('terminal') and not x.get('hold')}
+    for k_ in list(site):
+        while site[k_] in site:site[k_]=site[site[k_]]
     # 컴파일이 만든 계통(지선 승격·숨은 끝 계통)은 생성기 이름 행이 없다. 같은 규칙으로 일본어·한국어·영어를 모두 단다 (2회차 종합 K14)
     base_={(x['id'],x['lang']):x['text'] for x in names if x['entity_type']=='node' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
     route_ja={x['id']:x['text'] for x in names if x['entity_type']=='route' and x['lang']=='ja'}

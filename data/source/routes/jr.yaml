@@ -11,7 +11,7 @@
 - {"id": "r_chitose_line_minami_chitose_new_chitose_airport", "line": "l_chitose_line", "role": "branch", "from": "n_minami_chitose", "to": "n_new_chitose_airport", "owned": true}
 - {"id": "r_chitose_line_naebo_kita_hiroshima", "line": "l_chitose_line", "role": "branch", "from": "n_naebo_old", "to": "n_kita_hiroshima", "owned": true}
 - {"id": "r_sekisho_line", "line": "l_sekisho_line", "role": "main", "from": "n_minami_chitose", "to": "n_shintoku"}
-- {"id": "r_sekisho_line_shin_yubari_yubari", "line": "l_sekisho_line", "role": "branch", "from": "n_shin_yubari", "to": "n_yubari_old", "owned": true}
+- {"id": "r_sekisho_line_shin_yubari_yubari", "line": "l_sekisho_line", "role": "branch", "from": "n_shin_yubari", "to": "n_yubari_old_first", "owned": true}
 - {"id": "r_muroran_main_line", "line": "l_muroran_main_line", "role": "main", "from": "n_oshamambe", "to": "n_iwamizawa"}
 - {"id": "r_muroran_main_line_higashi_muroran_muroran", "line": "l_muroran_main_line", "role": "branch", "from": "n_higashi_muroran", "to": "n_muroran_old", "owned": true}
 - {"id": "r_muroran_main_line_shibun_iwamizawa", "line": "l_muroran_main_line", "role": "branch", "from": "n_shibun", "to": "n_iwamizawa", "owned": true}
@@ -120,12 +120,12 @@
 - {"id": "r_tsugaru_line", "line": "l_tsugaru_line", "role": "main", "from": "n_aomori", "to": "n_minmaya"}
 - {"id": "r_uetsu_main_line", "line": "l_uetsu_main_line", "role": "main", "from": "n_niitsu", "to": "n_akita"}
 - {"id": "r_hakushin_line", "line": "l_hakushin_line", "role": "main", "from": "n_niigata", "to": "n_shibata", "hidden_stops": ["n_kami_nuttari"]}
-- {"id": "r_hakushin_line_higashi_niigata_nuttari", "line": "l_hakushin_line", "role": "branch", "from": "n_nuttari", "to": "n_niizaki", "owned": true, "also": ["e_002238", "e_002239", "e_002240"], "hidden_stops": ["n_higashi_niigata", "n_kami_nuttari"]}
+- {"id": "r_hakushin_line_higashi_niigata_nuttari", "line": "l_hakushin_line", "role": "branch", "from": "n_nuttari", "to": "n_niizaki", "owned": true, "also": ["e_002239", "e_002240", "e_002241"], "hidden_stops": ["n_higashi_niigata", "n_kami_nuttari"]}
 - {"id": "r_rikuu_east_line", "line": "l_rikuu_east_line", "role": "main", "from": "n_kogota", "to": "n_shinjo_ou_main"}
 - {"id": "r_rikuu_west_line", "line": "l_rikuu_west_line", "role": "main", "from": "n_shinjo_ou_main", "to": "n_amarume"}
 - {"id": "r_shinetsu_main_line", "line": "l_shinetsu_main_line", "role": "main", "from": "n_takasaki", "to": "n_niigata", "hidden_stops": ["n_chikuma", "n_kami_nuttari", "n_shinano_kokubunji", "n_tekuno_sakaki", "n_yashiro_koko_mae"]}
 - {"id": "r_shinetsu_main_line_yokogawa_karuizawa", "line": "l_shinetsu_main_line", "role": "branch", "from": "n_yokokawa", "to": "n_karuizawa", "owned": true}
-- {"id": "r_shinetsu_main_line_echigo_ishiyama_niigata_shinetsu_main", "line": "l_shinetsu_main_line", "role": "branch", "from": "n_kameda", "to": "n_niigata_old", "owned": true, "also": ["e_002371", "e_002372"], "hidden_stops": ["n_echigo_ishiyama", "n_kami_nuttari"]}
+- {"id": "r_shinetsu_main_line_echigo_ishiyama_niigata_shinetsu_main", "line": "l_shinetsu_main_line", "role": "branch", "from": "n_kameda", "to": "n_niigata_old", "owned": true, "also": ["e_002372", "e_002373"], "hidden_stops": ["n_echigo_ishiyama", "n_kami_nuttari"]}
 - {"id": "r_hokuriku_shinkansen", "line": "l_hokuriku_shinkansen", "role": "main", "from": "n_takasaki", "to": "n_tsuruga"}
 - {"id": "r_iiyama_line", "line": "l_iiyama_line", "role": "main", "from": "n_toyono_iiyama", "to": "n_echigo_kawaguchi"}
 - {"id": "r_echigo_line", "line": "l_echigo_line", "role": "main", "from": "n_kashiwazaki", "to": "n_niigata"}

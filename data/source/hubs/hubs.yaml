@@ -991,7 +991,7 @@
 - {"id": "hub_seikan_tunnel_museum", "nodes": ["n_seikan_tunnel_museum", "n_taikenkodo", "n_tappikaitei"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_shimizusawa", "nodes": ["n_shimizusawa", "n_shimizusawa_oyubari"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_shikanotani", "nodes": ["n_shikanotani", "n_shikanotani_yubari"], "source": ["station_database", "proximity_300m"], "verified": false}
-- {"id": "hub_yubari", "nodes": ["n_yubari", "n_yubari_old"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_yubari", "nodes": ["n_yubari", "n_yubari_old", "n_yubari_old_first"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_tomikawa", "nodes": ["n_tomikawa", "n_tomikawa_saru"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_ebishima", "nodes": ["n_ebishima", "n_ebishima_rumoi"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_rumoi", "nodes": ["n_rumoi", "n_rumoi_rumoi_main"], "source": ["station_database", "proximity_300m"], "verified": false}

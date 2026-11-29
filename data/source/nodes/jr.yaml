@@ -4973,6 +4973,7 @@
 - {"id": "n_shikanotani", "kind": "station", "group": "g_shikanotani", "pref": "1"}
 - {"id": "n_yubari", "kind": "station", "group": "g_yubari", "pref": "1"}
 - {"id": "n_yubari_old", "kind": "station", "group": "g_yubari", "pref": "1", "export_name": "夕張【旧】"}
+- {"id": "n_yubari_old_first", "kind": "station", "group": "g_yubari", "pref": "1", "export_name": "夕張【旧】"}
 - {"id": "n_sakaemachi", "kind": "station", "group": "g_sakaemachi", "pref": "1"}
 - {"id": "n_kayano", "kind": "station", "group": "g_kayano", "pref": "1"}
 - {"id": "n_mikasa", "kind": "station", "group": "g_mikasa", "pref": "1"}
