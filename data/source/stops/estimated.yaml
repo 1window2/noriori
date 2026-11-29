@@ -803,6 +803,7 @@
 - {"route": "r_nagao_line", "node": "n_gobogawa"}
 - {"route": "r_nagao_line_kawaramachi_takamatsu_kotohira_hayashimichi", "node": "n_gobogawa"}
 - {"route": "r_nagasaki_tram_main_line", "node": "n_sembacho"}
+- {"route": "r_nagasaki_tram_main_line", "node": "n_yachiyomachi_old"}
 - {"route": "r_naiku_line", "node": "n_furuichiguchi"}
 - {"route": "r_naiku_line", "node": "n_gekumae"}
 - {"route": "r_naiku_line", "node": "n_hommachi_mie"}

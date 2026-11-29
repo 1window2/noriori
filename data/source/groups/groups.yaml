@@ -721,6 +721,7 @@
 - {"id": "g_baro"}
 - {"id": "g_bashamichi"}
 - {"id": "g_bayside"}
+- {"id": "g_bazakaijomae"}
 - {"id": "g_befu_fukuoka_subway"}
 - {"id": "g_befu_sanyo"}
 - {"id": "g_befuguchi"}
@@ -13557,7 +13558,7 @@
 - {"id": "g_yachiyo_chuo"}
 - {"id": "g_yachiyo_midorigaoka"}
 - {"id": "g_yachiyodai"}
-- {"id": "g_yachiyomachi"}
+- {"id": "g_yachiyomachi_old"}
 - {"id": "g_yada"}
 - {"id": "g_yada_suihin"}
 - {"id": "g_yadacho_10_chome"}

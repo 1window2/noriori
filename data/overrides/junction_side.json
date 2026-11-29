@@ -5,7 +5,6 @@
 {"line": "l_kotoku_line", "other": "l_naruto_line", "at": "n_ikenotani", "side": "up", "why": "池谷는 V자 역으로 두 노선이 徳島 쪽에서 갈라진다. 徳島 방면 열차가 그대로 鳴門線에 들어간다. 위키 노선도에도 역 아래쪽에 분기가 있다 / 3회차 W1a(판 2026-11-15.1): 값이 side의 뜻과 반대로 적혀 있었음. side는 갈래 노선의 선로가 이 노선의 어느 쪽 이웃 방향으로 나란히 나가는가(그 반대쪽에서 오는 열차가 곧장 들어감)이고, 선형(geometry) 시작 방향으로 확인: 鳴門線 선로는 高徳線 板東(高松) 쪽과 나란히 나가므로 徳島 쪽(勝瑞)에서 오는 열차가 곧장 들어감 → up. chugoku_shikoku_2-001"},
 {"line": "l_katsuta_line", "other": "l_kashii_line", "at": "n_umi", "side": "up", "why": "香椎線은 新原 쪽(勝田線의 下宇美 쪽)에서 나란히 들어와 宇美에서 끝난다. 위키 노선도의 두 줄이 역 위쪽에서 온다"},
 {"line": "l_tokaido_main_line", "other": "l_musashino_line", "at": "n_tsurumi", "side": "up", "why": "武蔵野南線은 鶴見 북쪽 新鶴見信号場(川崎 쪽)에서 갈라진다"},
-{"line": "l_sasebo_line", "other": "l_omura_line", "at": "n_haiki", "side": "up", "why": "佐世保 쪽 열차가 그대로 大村線에 들어가고, 博多 쪽에서 오는 ハウステンボス 열차는 早岐에서 방향을 바꾼다"},
 {"line": "l_sanda_line", "other": "l_koen_toshi_line", "at": "n_yokoyama_kobe", "side": "up", "why": "公園都市線 열차는 三田에서 横山을 지나 그대로 들어간다"},
 {"line": "l_hakodate_main_line", "other": "l_hakodate_main_line", "at": "n_sunagawa", "side": "up", "why": "上砂川支線은 砂川 역 札幌·岩見沢 쪽(豊沼 쪽)에 붙어 있었다 (砂川駅 문서의 1976년 항공사진 설명)"},
 {"line": "l_isesaki_line", "other": "l_kameido_line", "at": "n_hikifune", "side": "up", "why": "亀戸線은 東向島 쪽 배선으로 이어진다 (曳舟駅 문서의 配線図와 のりば 설명) / 3회차 W1a(판 2026-11-15.1): 값이 side의 뜻과 반대로 적혀 있었음. side는 갈래 노선의 선로가 이 노선의 어느 쪽 이웃 방향으로 나란히 나가는가(그 반대쪽에서 오는 열차가 곧장 들어감)이고, 선형(geometry) 시작 방향으로 확인: 亀戸線 선로는 曳舟에서 とうきょうスカイツリー 쪽으로 나란히 나가고(선형 181°, 伊勢崎線 위쪽 칸 184°) 東向島 쪽 배선으로 이어지므로 東向島 쪽 열차가 곧장 들어감 → up"},

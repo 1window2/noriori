@@ -2959,6 +2959,9 @@
 - {"entity_type": "route", "id": "r_sotobo_line_soga_chiba_old", "lang": "ja", "text": "蘇我～千葉（旧）", "source": "rule"}
 - {"entity_type": "route", "id": "r_sotobo_line_soga_chiba_old", "lang": "ko", "text": "소가~치바(구)", "source": "rule"}
 - {"entity_type": "route", "id": "r_sotobo_line_soga_chiba_old", "lang": "en", "text": "Soga~Chiba (old)", "source": "rule"}
+- {"entity_type": "route", "id": "r_senseki_line_sendai_underground_old", "lang": "ja", "text": "仙台（旧）～仙台（旧）", "source": "rule"}
+- {"entity_type": "route", "id": "r_senseki_line_sendai_underground_old", "lang": "ko", "text": "센다이(구)~센다이(구)", "source": "rule"}
+- {"entity_type": "route", "id": "r_senseki_line_sendai_underground_old", "lang": "en", "text": "Sendai (old)~Sendai (old)", "source": "rule"}
 - {"entity_type": "route", "id": "r_keio_line_shinsen_shinjuku_sasazuka", "lang": "ja", "text": "新宿～笹塚", "source": "rule"}
 - {"entity_type": "route", "id": "r_keio_line_shinsen_shinjuku_sasazuka", "lang": "ko", "text": "신주쿠~사사즈카", "source": "rule"}
 - {"entity_type": "route", "id": "r_keio_line_shinsen_shinjuku_sasazuka", "lang": "en", "text": "Shinjuku~Sasazuka", "source": "rule"}

@@ -1841,6 +1841,7 @@
 - {"entity_type": "node", "id": "n_kamimachi_5_chome", "lang": "ja", "text": "本丁筋五丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_ujidanchimae", "lang": "ja", "text": "宇治学校前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_inoshogyomae", "lang": "ja", "text": "挟間橋", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_narutani", "lang": "ja", "text": "成谷", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_gomenmachi_tosaden_kotsu", "lang": "ja", "text": "後免", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_gomenmachi_tosaden_kotsu", "lang": "ja", "text": "後免町駅前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_gomenhigashimachi", "lang": "ja", "text": "後免東町通", "kind": "old_title"}
@@ -2311,7 +2312,6 @@
 - {"entity_type": "node", "id": "n_chichibugaura_shimabara", "lang": "ja", "text": "技術専門校前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_antoku", "lang": "ja", "text": "安中村", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_harajo", "lang": "ja", "text": "南有馬", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_shirahamakaisuiyokujomae", "lang": "ja", "text": "女学校前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nishisenrokujo", "lang": "ja", "text": "南6条", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nishisenkujoasahiyamakoendori", "lang": "ja", "text": "南9条", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nishisenkujoasahiyamakoendori", "lang": "ja", "text": "西線9条", "kind": "old_title"}
@@ -2470,6 +2470,7 @@
 - {"entity_type": "node", "id": "n_enshu_kando", "lang": "ja", "text": "神戸村", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shin_sagara", "lang": "ja", "text": "相良新", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hamaokacho", "lang": "ja", "text": "池新田", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_shin_fukuroi", "lang": "ja", "text": "袋井駅前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_chofu_sanyo", "lang": "ja", "text": "長府駅前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_sambyakume", "lang": "ja", "text": "岬之町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_irieguchi", "lang": "ja", "text": "入江下", "kind": "old_title"}
@@ -2535,8 +2536,10 @@
 - {"entity_type": "node", "id": "n_uchiide", "lang": "ja", "text": "富山飛行場前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_dainikokomae", "lang": "ja", "text": "女学校前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_norinkokomae", "lang": "ja", "text": "釜無川", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_kai_iino", "lang": "ja", "text": "飯野", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_komakokomae", "lang": "ja", "text": "小笠原新田", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kai_oi", "lang": "ja", "text": "大井", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_kaiaoyagi", "lang": "ja", "text": "青柳", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hakusanmae", "lang": "ja", "text": "県庁前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nanaho", "lang": "ja", "text": "越後山王", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_yonagoshi", "lang": "ja", "text": "米子町", "kind": "old_title"}
@@ -2556,7 +2559,9 @@
 - {"entity_type": "node", "id": "n_2_chome", "lang": "ja", "text": "東旭川市街", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kinuta_hommura", "lang": "ja", "text": "砧", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_higashihachimantai", "lang": "ja", "text": "屋敷台", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_shiminkaikammae", "lang": "ja", "text": "深志公園前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_jidoshagakkomae", "lang": "ja", "text": "大学裏", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_asama_onsen", "lang": "ja", "text": "浅間", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_ogotoonsen", "lang": "ja", "text": "雄琴", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_omimaiko", "lang": "ja", "text": "雄松", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_takashimacho", "lang": "ja", "text": "大溝", "kind": "old_title"}
@@ -2584,6 +2589,7 @@
 - {"entity_type": "node", "id": "n_kamitomino_3_chome", "lang": "ja", "text": "上富野", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kamitomino_1_chome", "lang": "ja", "text": "富野", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_komemachi", "lang": "ja", "text": "大坂町九丁目", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_muromachi", "lang": "ja", "text": "小倉駅前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_tatemachi_nishi_nippon", "lang": "ja", "text": "田町裏", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shikadaigakumae", "lang": "ja", "text": "運動場前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_yuemmaebasueigyosho", "lang": "ja", "text": "到津車庫前", "kind": "old_title"}
@@ -2602,6 +2608,9 @@
 - {"entity_type": "node", "id": "n_amusement_park", "lang": "ja", "text": "多摩湖ホテル前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_amusement_park", "lang": "ja", "text": "西武遊園地", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_motorijinjamae", "lang": "ja", "text": "公園下", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_hirosawa", "lang": "ja", "text": "普済寺口", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_nagori", "lang": "ja", "text": "中学校前", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_ikegawa", "lang": "ja", "text": "犀ヶ崖", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hanshimpakumae", "lang": "ja", "text": "甲子園阪神パーク前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_daigakushita", "lang": "ja", "text": "三島学校下", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_gionmachi", "lang": "ja", "text": "博多駅前", "kind": "old_title"}
@@ -2636,6 +2645,7 @@
 - {"entity_type": "node", "id": "n_shogunno", "lang": "ja", "text": "遊園地", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_jieitaimae_akita_city", "lang": "ja", "text": "保安隊前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nakadori_3_chome", "lang": "ja", "text": "堺橋労働会館前", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_hiroohashi", "lang": "ja", "text": "弥生", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_tsukumo_kure_city_transportation_bureau", "lang": "ja", "text": "一門前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_gengahashi", "lang": "ja", "text": "源ヶ橋", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_naniwacho", "lang": "ja", "text": "栄町", "kind": "old_title"}
@@ -2716,6 +2726,7 @@
 - {"entity_type": "node", "id": "n_otsuka_3_chome", "lang": "ja", "text": "大塚仲町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shin_otsuka_otsuka", "lang": "ja", "text": "大塚辻町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shinmachi_4_chome", "lang": "ja", "text": "市役所前", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_nishinohashi", "lang": "ja", "text": "田中町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hongo_2_chome", "lang": "ja", "text": "本郷一丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hongooiwake", "lang": "ja", "text": "本郷追分町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_mukogaoka_1_chome", "lang": "ja", "text": "蓬莱町", "kind": "old_title"}
@@ -2957,9 +2968,12 @@
 - {"entity_type": "node", "id": "n_echizemmachi", "lang": "ja", "text": "郵便局前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_daigakumae_toyama_chiho", "lang": "ja", "text": "五福", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nishitetsuguraundohoterumae", "lang": "ja", "text": "西鉄本社前", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_nishitetsuguraundohoterumae", "lang": "ja", "text": "万町", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_nishitetsuguraundohoterumae", "lang": "ja", "text": "天神二丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_daimyo_2_chome", "lang": "ja", "text": "大名町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_otemon", "lang": "ja", "text": "下ノ橋", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_arato_1_chome", "lang": "ja", "text": "衛戍病院前", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_arato_1_chome", "lang": "ja", "text": "荒戸町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nishijin_nishi_nippon", "lang": "ja", "text": "西新町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_muromibashi", "lang": "ja", "text": "西ノ庄", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_okunodo", "lang": "ja", "text": "奥堂町", "kind": "old_title"}
@@ -3345,6 +3359,8 @@
 - {"entity_type": "node", "id": "n_yubari_old", "lang": "ja", "text": "夕張【旧】", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_yubari_old_first", "lang": "ja", "text": "夕張", "kind": "moved"}
 - {"entity_type": "node", "id": "n_yubari_old_first", "lang": "ja", "text": "夕張【旧】", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_yachiyomachi_old", "lang": "ja", "text": "八千代町", "kind": "moved"}
+- {"entity_type": "node", "id": "n_yachiyomachi_old", "lang": "ja", "text": "八千代町【旧】", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_fudagi_old", "lang": "ja", "text": "札木", "kind": "moved"}
 - {"entity_type": "node", "id": "n_inaeicho", "lang": "ja", "text": "稲永町", "kind": "moved"}
 - {"entity_type": "node", "id": "n_keisei_chiba_old", "lang": "ja", "text": "京成千葉", "kind": "moved"}

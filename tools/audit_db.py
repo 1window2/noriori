@@ -1628,6 +1628,16 @@ for L,rs in LROUTES.items():
         if ov:rows.append((ln(L),nn(X),nn(Y),'함께 영업',ov[0][0],ov[0][1],sorted(comp)[0],path[0]))
 put('K19 옛 선로와 새 선로가 같은 날 함께 영업(이설 이중 영업)',rows,30)
 def ALLN(x):return {strip_old(r_[0]) for r_ in NROWS.get(('node',x,'ja'),[])}
+# 두 번 옮긴 역(仙石線 仙台 지하 → 지상 → 지금 지하)은 이전 쌍이 사슬로 이어진다
+_mvn=collections.defaultdict(set)
+for f_ in MOVED:
+    for x_ in f_:_mvn[x_]|=f_
+def moved_chain(x,y):
+    seen,q_={x},[x]
+    while q_:
+        for z_ in _mvn.get(q_.pop(),()):
+            if z_ not in seen:seen.add(z_);q_.append(z_)
+    return y in seen
 rows=[]
 for rid,s in rstop.items():
     if not s:continue
@@ -1637,7 +1647,7 @@ for rid,s in rstop.items():
         for q in LROUTES[L]:
             if q==rid:continue
             for y in RNODES.get(q,()):
-                if y!=x and y in pos and ALLN(x)&ALLN(y) and hav(pos[x],pos[y])<.2 and frozenset((x,y)) not in MOVED:rows.append((rid,q,nn(x),x,y,round(hav(pos[x],pos[y])*1000)))
+                if y!=x and y in pos and ALLN(x)&ALLN(y) and hav(pos[x],pos[y])<.2 and not moved_chain(x,y):rows.append((rid,q,nn(x),x,y,round(hav(pos[x],pos[y])*1000)))
 put('K19 같은 노선 다른 계통에 같은 이름·200m 안 노드 둘(이전 쌍 없음)',sorted(set(rows)),30)
 rows=[]
 for rid,s in rstop.items():

@@ -1,29 +1,5 @@
 [
 {
-"why": "名古屋市電 押切線 那古野町–菊井町. 那古野町 정류장이 1943년쯤 휴지되고 1951-06-10 재개(n05_fix stop_open, 名古屋市電押切線 revid 108442217). 那古野町은 이 노선의 막다른 끝이라 정류장이 없던 동안 이 칸은 여객이 탈 수 없었음. 그 기간을 운휴로 둠 (날짜별 도달성 검사, 2026-11-05)",
-"add": {
-"date": "194X-XX-XX",
-"type": "suspend",
-"line": "l_oshikiri_line",
-"edges": [
-"n_nagonocho..n_kikuicho"
-],
-"source": "hand"
-}
-},
-{
-"why": "위와 같은 칸의 재개",
-"add": {
-"date": "1951-06-10",
-"type": "resume",
-"line": "l_oshikiri_line",
-"edges": [
-"n_nagonocho..n_kikuicho"
-],
-"source": "hand"
-}
-},
-{
 "why": "長野電鉄 屋代線 屋代–松代 1994-07-29~10-11 전면 운휴·버스 대행 (n05_fix 「長野電鉄 河東線」 note, 위키 長野電鉄河東線)",
 "add": {
 "date": "1994-07-29",
@@ -20920,9 +20896,9 @@
 "date": "2020-04-01",
 "type": "transfer",
 "edges": [
-"e_010826",
 "e_010827",
-"e_010828"
+"e_010828",
+"e_010829"
 ],
 "source": "wikipedia",
 "from": {
@@ -20960,7 +20936,6 @@
 "date": "2020-04-01",
 "type": "transfer",
 "edges": [
-"e_011257",
 "e_011258",
 "e_011259",
 "e_011260",
@@ -20970,7 +20945,8 @@
 "e_011264",
 "e_011265",
 "e_011266",
-"e_011267"
+"e_011267",
+"e_011268"
 ],
 "source": "wikipedia",
 "from": {
@@ -20989,8 +20965,8 @@
 "date": "2020-04-01",
 "type": "transfer",
 "edges": [
-"e_011268",
-"e_011269"
+"e_011269",
+"e_011270"
 ],
 "source": "wikipedia",
 "from": {
@@ -23310,5 +23286,9 @@
 {"why": "近鉄 生駒鋼索線 山上線 宝山寺–生駒山上 전시 휴지. DB 지금: 전시 운휴 없음(1929-03-27부터 계속 open). 근거: 近畿日本鉄道 공식 「生駒ケーブル」 年表 https://www.kintetsu.co.jp/senden/ikoma_cable/about/ 「1944年 物資供給のため宝山寺2号線撤去。山上線は海軍専用使用。宝山寺1号線のみ営業を継続。」(사업자 공식, 높음 — 해) + 『鉄道ピクトリアル』1992-12(NDL 3294701, 공개 검색 스니펫, 중간) k53 近鉄 성립(1944-06-01) 당시 노선 그림 「宝山寺－生駒山上***(休止中)」(성립 때 이미 휴지 → 상한 1944-06-01) + 위키 近鉄生駒鋼索線 rev111398121 「1944年2月11日：山上線が不要不急線として休止」(『近畿日本鉄道100年のあゆみ』 인용, 중간). → 1944 휴지는 높음, 1944-06-01 이전은 높음+중간. 날 02-11은 위키 하나라 범위 [1944-01-01..1944-06-01]로 둠 (audit5 r4 2026-11-25) / 날 확정 02-11: 近畿日本鉄道 보도자료 https://www.atpress.ne.jp/news/277835 「1944年2月11日 生駒山上に海軍基地が設置され全線運輸営業休止」(사업자, 원문 확인, 높음) + 위키 같은 판. 山上線 칸만 걸음(宝山寺1号線은 공식 年表 「営業を継続」과 엇갈려 두지 않음) (6회차 2026-11-29, 원자료 audit6/N_external)", "add": {"date": "1944-02-11", "type": "suspend", "line": "l_ikoma_cable_line", "edges": ["n_hozanji..n_umeyashiki_kintetsu", "n_umeyashiki_kintetsu..n_kasumigaoka_kintetsu", "n_kasumigaoka_kintetsu..n_ikoma_sanjo"], "source": "hand"}, "_group": "main"},
 {"why": "위와 같은 칸의 재개. 近鉄 공식 年表 「1945年 山上線が復活。」(높음 — 해) + 위키 같은 판 「1945年8月1日：山上線の運行再開」(중간 하나 — 날). 날은 범위 안 후보로만 적고 해 범위로 둠 (audit5 r4 2026-11-25) / 날 확정: 같은 보도자료 「1945年8月1日 宝山寺1号線、山上線営業再開」(사업자, 높음) + 위키 (6회차 2026-11-29, 원자료 audit6/N_external)", "add": {"date": "1945-08-01", "type": "resume", "line": "l_ikoma_cable_line", "edges": ["n_hozanji..n_umeyashiki_kintetsu", "n_umeyashiki_kintetsu..n_kasumigaoka_kintetsu", "n_kasumigaoka_kintetsu..n_ikoma_sanjo"], "source": "hand"}, "_group": "main"},
 {"why": "名古屋市電 築港線 築地口–名古屋港 폐지일 1969-02-02 → 1969-02-20: 『名古屋市営交通百年史』 年表 「昭和44年2.20 市電 日比野～名古屋港間（4.7㎞）…廃止」(사업자 공식, 원문 확인, 높음), 港区 공식 연표 2月20日, 위키 名港線·名古屋市電 2月20日. 위키 築港線만 2月2日 (6회차 2026-11-29, 원자료 audit6/N_external) audit6/M_successor", "match": {"date": "1969-02-02", "type": "close", "line": "l_chikko_line_nagoya_city", "edges": ["n_tsukiji_guchi..n_nagoyako"]}, "set": {"date": "1969-02-20", "legal_abolition": "1969-02-20"}},
-{"why": "室蘭本線 陣屋町–本輪西의 새 선로는 1978-10-03 개업이지만, 같은 두 역 사이에 옛 선로와 새 선로가 나란한 칸은 이어 그리기가 아직 다루지 못해 1968~78년 본선이 끊긴다. 1968-09-19부터 새 칸 하나로 잇는다(1968-09-19~1978-10-02의 영업 km와 선형은 새 선로 값). 나란한 옛 칸(alt)으로 나누는 일은 audit7-open R1-01", "match": {"date": "1978-10-03", "type": "close", "line": "l_muroran_main_line", "route": "r_muroran_main_line_kogane_moto_wanishi"}, "set": {"date": "1968-09-19", "legal_abolition": "1968-09-19"}}
+{"why": "室蘭本線 陣屋町–本輪西의 새 선로는 1978-10-03 개업이지만, 같은 두 역 사이에 옛 선로와 새 선로가 나란한 칸은 이어 그리기가 아직 다루지 못해 1968~78년 본선이 끊긴다. 1968-09-19부터 새 칸 하나로 잇는다(1968-09-19~1978-10-02의 영업 km와 선형은 새 선로 값). 나란한 옛 칸(alt)으로 나누는 일은 audit7-open R1-01", "match": {"date": "1978-10-03", "type": "close", "line": "l_muroran_main_line", "route": "r_muroran_main_line_kogane_moto_wanishi"}, "set": {"date": "1968-09-19", "legal_abolition": "1968-09-19"}},
+{"why": "横浜市電 l_namamugi_line 폐지일은 마지막 운행 1966-07-31의 다음 날: railforum 停車場一覧 昭和 「生麦線·中央市場線 끝 1966.08.01」 / NDL 공개 스니펫 『横浜市電の時代』 1998 「昭和41年8月1日の生麦線の生麦-洲崎神社前間」 / NDL 공개 스니펫 鉄道ピクトリアル 1968-11 「昭和41年7月31日限りで生麦線·中央市場線」 (8회차 R3-019)", "match": {"date": "1966-07-31", "type": "close", "line": "l_namamugi_line"}, "set": {"date": "1966-08-01", "legal_abolition": "1966-08-01"}},
+{"why": "横浜市電 l_chuoichiba_line 폐지일은 마지막 운행 1966-07-31의 다음 날: railforum 停車場一覧 昭和 「生麦線·中央市場線 끝 1966.08.01」 / NDL 공개 스니펫 『横浜市電の時代』 1998 「昭和41年8月1日の生麦線の生麦-洲崎神社前間」 / NDL 공개 스니펫 鉄道ピクトリアル 1968-11 「昭和41年7月31日限りで生麦線·中央市場線」 (8회차 R3-019)", "match": {"date": "1966-07-31", "type": "close", "line": "l_chuoichiba_line"}, "set": {"date": "1966-08-01", "legal_abolition": "1966-08-01"}},
+{"why": "越美北線 美山–九頭竜湖 2026-08-30 호우 운휴: JR西日本 보도자료 2026-09-25 「美山～九頭竜湖駅間は、8/30より…10/5始発からの運転再開を目指して」 / NHK 2026-10-05 「JR九頭竜線が5日、およそ1か月ぶりに全線で運転を再開」 (8회차 R4-003)", "add": {"date": "2026-08-30", "type": "suspend", "line": "l_etsumi_hoku_line", "edges": ["n_miyama..n_kuzuryuko"], "source": "hand"}},
+{"why": "위 운휴의 재개: JR西日本 보도자료 2026-09-25 「美山～九頭竜湖駅間は、8/30より…10/5始発からの運転再開を目指して」 / NHK 2026-10-05 「JR九頭竜線が5日、およそ1か月ぶりに全線で運転を再開」", "add": {"date": "2026-10-05", "type": "resume", "line": "l_etsumi_hoku_line", "edges": ["n_miyama..n_kuzuryuko"], "source": "hand"}}
 ]

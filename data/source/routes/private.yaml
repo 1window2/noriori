@@ -314,7 +314,7 @@
 - {"id": "r_sakuramachi_branch_line", "line": "l_sakuramachi_branch_line", "role": "main", "from": "n_nagasaki_ekimae", "to": "n_shiyakusho"}
 - {"id": "r_sakuramachi_branch_line_sakuramachi_furumachi", "line": "l_sakuramachi_branch_line", "role": "branch", "from": "n_sakuramachi_nagasaki_tram", "to": "n_furumachi_nagasaki", "owned": true}
 - {"id": "r_oura_branch_line", "line": "l_oura_branch_line", "role": "main", "from": "n_shinchi_chukagai", "to": "n_ishibashi_nagasaki_tram"}
-- {"id": "r_oura_branch_line_sembacho_ourakaigandori", "line": "l_oura_branch_line", "role": "branch", "from": "n_sembacho", "to": "n_ourakaigandori", "owned": true, "also": ["e_010215"], "hidden_stops": ["n_medical_center"]}
+- {"id": "r_oura_branch_line_sembacho_ourakaigandori", "line": "l_oura_branch_line", "role": "branch", "from": "n_sembacho", "to": "n_ourakaigandori", "owned": true, "also": ["e_010216"], "hidden_stops": ["n_medical_center"]}
 - {"id": "r_hotarujaya_branch_line", "line": "l_hotarujaya_branch_line", "role": "main", "from": "n_nishihamanomachi", "to": "n_hotarujaya"}
 - {"id": "r_kikuchi_line", "line": "l_kikuchi_line", "role": "main", "from": "n_kami_kumamoto_kumamoto", "to": "n_miyoshi_kumamoto"}
 - {"id": "r_kikuchi_line_miyoshi_kikuchi", "line": "l_kikuchi_line", "role": "branch", "from": "n_miyoshi_kumamoto_old", "to": "n_kikuchi", "owned": true}
@@ -359,7 +359,7 @@
 - {"id": "r_choshi_electric_railway_line", "line": "l_choshi_electric_railway_line", "role": "main", "from": "n_choshi_choshi", "to": "n_tokawa_choshi"}
 - {"id": "r_isumi_line", "line": "l_isumi_line", "role": "main", "from": "n_ohara", "to": "n_kazusa_nakano_isumi"}
 - {"id": "r_hokuso_line", "line": "l_hokuso_line", "role": "main", "from": "n_keisei_takasago_hokuso", "to": "n_inba_nihon_idai_hokuso"}
-- {"id": "r_hokuso_line_kita_hatsutomi_hokuso_nishi_shiroi", "line": "l_hokuso_line", "role": "branch", "from": "n_kita_hatsutomi_hokuso", "to": "n_nishi_shiroi", "owned": true, "also": ["e_010498"], "hidden_stops": ["n_shin_kamagaya_hokuso"]}
+- {"id": "r_hokuso_line_kita_hatsutomi_hokuso_nishi_shiroi", "line": "l_hokuso_line", "role": "branch", "from": "n_kita_hatsutomi_hokuso", "to": "n_nishi_shiroi", "owned": true, "also": ["e_010499"], "hidden_stops": ["n_shin_kamagaya_hokuso"]}
 - {"id": "r_shibayama_railway_line", "line": "l_shibayama_railway_line", "role": "main", "from": "n_higashi_narita_shibayama", "to": "n_shibayama_chiyoda"}
 - {"id": "r_rinkai_line", "line": "l_rinkai_line", "role": "main", "from": "n_shin_kiba_tokyo_waterfront_area_rapid_transit", "to": "n_osaki_tokyo_waterfront_area_rapid_transit"}
 - {"id": "r_minatomirai_line", "line": "l_minatomirai_line", "role": "main", "from": "n_yokohama_yokohama_minatomirai", "to": "n_motomachi_chukagai"}

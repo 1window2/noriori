@@ -3804,7 +3804,8 @@
 - {"id": "n_morimachi", "kind": "station", "group": "g_morimachi", "pref": "42"}
 - {"id": "n_stadium_city_north", "kind": "station", "group": "g_stadium_city_north", "pref": "42"}
 - {"id": "n_stadium_city_south", "kind": "station", "group": "g_stadium_city_south", "pref": "42"}
-- {"id": "n_yachiyomachi", "kind": "station", "group": "g_yachiyomachi", "pref": "42"}
+- {"id": "n_yachiyomachi_old", "kind": "station", "group": "g_yachiyomachi_old", "pref": "42", "export_name": "八千代町【旧】"}
+- {"id": "n_yachiyomachi", "kind": "station", "group": "g_yachiyomachi_old", "pref": "42"}
 - {"id": "n_nagasaki_ekimae", "kind": "station", "group": "g_nagasaki_ekimae", "pref": "42"}
 - {"id": "n_gotomachi", "kind": "station", "group": "g_gotomachi", "pref": "42"}
 - {"id": "n_ohato", "kind": "station", "group": "g_ohato", "pref": "42"}
@@ -8472,6 +8473,7 @@
 - {"id": "n_owariyabashi", "kind": "station", "group": "g_owariyabashi", "pref": "14"}
 - {"id": "n_nihonodorikenchomae", "kind": "station", "group": "g_nihonodorikenchomae", "pref": "14"}
 - {"id": "n_satsumacho", "kind": "station", "group": "g_satsumacho", "pref": "14"}
+- {"id": "n_bazakaijomae", "kind": "station", "group": "g_bazakaijomae", "pref": "14"}
 - {"id": "n_ogimachi_hanazonobashi", "kind": "station", "group": "g_ogimachi_hanazonobashi", "pref": "14"}
 - {"id": "n_azumabashi", "kind": "station", "group": "g_azumabashi", "pref": "14"}
 - {"id": "n_miyoshibashi", "kind": "station", "group": "g_miyoshibashi", "pref": "14"}

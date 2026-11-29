@@ -1,0 +1,3 @@
+# 8회차에 넣은 정류장(N05·railforum 독립 중간 둘). 칸에 끼움은 edge_insert.json
+- {"patch": "add", "node": "n_fukaehama", "lat": 33.50833, "lon": 130.1227, "quality": "approx", "checked": "2026-11-30", "source": "n05", "why": "[深江浜] 국토수치정보 N05-24 「生の松原 1961, 深江浜 1959」 + railforum 停車場一覧 昭和 「生の松原(仮乗) 1961, 深江浜(仮乗) 1959.07.18」 (독립 중간 둘, 8회차 R8-35)"}
+- {"patch": "add", "node": "n_takamatsukaisuiyokujo", "lat": 31.4666, "lon": 131.15527, "quality": "approx", "checked": "2026-11-30", "source": "n05", "why": "[高松海水浴場] 국토수치정보 N05-24 「志布志線 高松海水浴場 1959–1959」 + railforum 停車場一覧 昭和 「仮乗 1959.07.12–1959.08.31」 (독립 중간 둘, 8회차 R8-36)"}

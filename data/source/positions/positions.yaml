@@ -8300,6 +8300,7 @@
 - {"node": "n_morimachi", "lat": 32.763965, "lon": 129.864557, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_stadium_city_north", "lat": 32.761475, "lon": 129.865801, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_stadium_city_south", "lat": 32.75783, "lon": 129.868913, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
+- {"node": "n_yachiyomachi_old", "lat": 32.75586, "lon": 129.87006, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_yachiyomachi", "lat": 32.754979, "lon": 129.870436, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_nagasaki_ekimae", "lat": 32.75238, "lon": 129.871874, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_gotomachi", "lat": 32.749411, "lon": 129.872217, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -13932,6 +13933,7 @@
 - {"node": "n_owariyabashi", "lat": 35.454331, "lon": 139.609328, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_nihonodorikenchomae", "lat": 35.446413, "lon": 139.643213, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_satsumacho", "lat": 35.445613, "lon": 139.64347, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
+- {"node": "n_bazakaijomae", "lat": 35.441149, "lon": 139.639835, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_ogimachi_hanazonobashi", "lat": 35.43866, "lon": 139.636094, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_azumabashi", "lat": 35.437012, "lon": 139.632878, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_miyoshibashi", "lat": 35.435435, "lon": 139.629344, "quality": "approx", "checked": "2026-11-20", "source": "n05"}

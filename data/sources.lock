@@ -1,6 +1,6 @@
 {"as_of": "2026-11-20", "tools": {"python": "3.9.6", "tippecanoe": "v2.79.0"}, "files": [
 {"path": "data/imports/baseline_v9.json", "size": 3494492, "sha256": "25fd3fd53648a40826351f6a873c47634d551f11a8e7704a0091bbed0d5081d8", "received": "2026-11-08", "url": null},
-{"path": "data/imports/id_map.json", "size": 1547665, "sha256": "9bcd9f2b9e72c904282ba581653b44090847cfa2e7bd10e53c639121b1c59e4e", "received": "2026-11-26", "url": null},
+{"path": "data/imports/id_map.json", "size": 1547708, "sha256": "165750c335733d1a7ed7dea5d976a2cd46360db82a5f372bc07a9d0f2ca9c6fb", "received": "2026-11-29", "url": null},
 {"path": "data/imports/glyphs/0-255.pbf", "size": 76580, "sha256": "ef1f38a3f1978591e846e9eaddf8a54f7047f546fc6aaed7872cc53151a5de78", "received": "2026-11-03", "url": "https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf"},
 {"path": "data/imports/glyphs/12288-12543.pbf", "size": 147462, "sha256": "6bbe541b57b43364b5b707686bd992898469e5d6f66e7be31828b2d2e6f5c4f7", "received": "2026-11-03", "url": "https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/12288-12543.pbf"},
 {"path": "data/imports/glyphs/19968-20223.pbf", "size": 192358, "sha256": "e1c87b549df7bb07b0bb19b52e379b10054872dcec5a86d824440371534060a4", "received": "2026-11-03", "url": "https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/19968-20223.pbf"},
@@ -132,7 +132,7 @@
 {"path": "data/imports/n02/stations_2024.json", "size": 1438433, "sha256": "9396e3c85c6dad011e7f9a9a80133183509f562953ff2d2598b598576ed2da35", "made_by": "tools/n02_stations.py"},
 {"path": "data/imports/n03/N03-20250101_GML.zip", "size": 632328477, "sha256": "df20ebf7193e445ef3846b41578068848bb1a79836151cc8c1ec6275cca984a5", "received": "2026-11-03", "url": "https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2025/N03-20250101_GML.zip"},
 {"path": "data/imports/n05/N05-24_GML.zip", "size": 33268725, "sha256": "84ce3d3d50ad56aa53970ef2907eab32a8b7d1a2cc894c164ff4107384dff24b", "received": "2026-11-03", "url": "https://nlftp.mlit.go.jp/ksj/gml/data/N05/N05-24/N05-24_GML.zip"},
-{"path": "data/imports/n05/lines.json", "size": 797408, "sha256": "4d47df8d0b38bbbcfce9361627d89d4b3b22275c7fec5873bdde22c9ee4a0922", "made_by": "tools/gen_n05.py"},
+{"path": "data/imports/n05/lines.json", "size": 797554, "sha256": "9bf7110ed53ad97c18c831d58149859d1b19666d9501ea7324f237cb7f7268dc", "made_by": "tools/gen_n05.py"},
 {"path": "data/imports/namuwiki/names_ko.json", "size": 671663, "sha256": "82232b3e8a40815c73e8f39263113fd5be117c990e3e8d6799306c2f011bf561", "received": "2026-11-01", "url": "https://huggingface.co/datasets/heegyu/namuwiki"},
 {"path": "data/imports/namuwiki/names_lines.json", "size": 47205, "sha256": "ac3341658466b7126216cea9e384169e196725e384ca40af769d4c3bdd8b0c8c", "received": "2026-11-01", "url": "https://huggingface.co/datasets/heegyu/namuwiki"},
 {"path": "data/imports/noritsubushi/lines.json", "size": 563646, "sha256": "65359132b69dd42b76fab3df178e8d9b3815e1d358414bc5c4d3818a7ec8b2b7", "received": "2026-11-01", "url": "https://www.noritsubushi.org/"},

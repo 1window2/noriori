@@ -959,6 +959,7 @@
 - {"id": "hub_aki_aki", "nodes": ["n_aki_aki", "n_kyujomae_tosa_kuroshio"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kami_ita", "nodes": ["n_kami_ita", "n_kamiita"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_chinzeibashi", "nodes": ["n_chinzeibashi", "n_higashihommachi", "n_idemitsu_art_museum"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_yachiyomachi", "nodes": ["n_yachiyomachi", "n_yachiyomachi_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_sakuramachi_nagasaki_old", "nodes": ["n_sakuramachi_nagasaki_old", "n_sakuramachi_nagasaki_tram"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_saishun_iryo_center_mae", "nodes": ["n_saishun_iryo_center_mae", "n_saishun_iryo_center_mae_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_miyoshi_kumamoto", "nodes": ["n_miyoshi_kumamoto", "n_miyoshi_kumamoto_old"], "source": ["station_database", "proximity_300m"], "verified": false}

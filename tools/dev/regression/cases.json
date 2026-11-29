@@ -12395,12 +12395,12 @@ null
 },
 {
 "id": "chugoku_shikoku_1-002",
+"round": 3,
 "cause": "km",
-"kind": "edgekm",
-"a": "n_hatchobori_hiroden",
-"b": "n_jogakuinmae",
-"km": 0.4,
-"round": 3
+"kind": "stopkm",
+"route": "r_hakushima_line",
+"node": "n_jogakuinmae",
+"km": 0.4
 },
 {
 "id": "chugoku_shikoku_1-002",
@@ -16606,7 +16606,8 @@ null
 "node": "n_shirahamakaisuiyokujomae",
 "text": "女学校前",
 "kana": "じょがっこうまえ",
-"basis": "ja.wikipedia; 鉄道省 編『鉄道停車場一覧』昭和9年12月15日現在 https://dl.ndl.go.jp/pid/1212697/1/214 쪽 그림 판독"
+"basis": "ja.wikipedia; 鉄道省 編『鉄道停車場一覧』昭和9年12月15日現在 https://dl.ndl.go.jp/pid/1212697/1/214 쪽 그림 판독",
+"normal": "女学校前는 1942년에 폐지된 정류장이라 1973년에 새로 연 白浜海水浴場前의 옛 이름에서 뺌(railforum, 8회차 R8-28)"
 },
 {
 "id": "r10d3-09",
@@ -18183,7 +18184,7 @@ null
 {"id": "S3-RG-04", "round": 4, "cat": "through", "kind": "linkrow", "route": "r_nagoya_line", "node": "n_ise_nakagawa", "other_line": "l_osaka_line", "link_kind": "continue", "valid_from": "1959-11-19", "valid_to": "ongoing"},
 {"id": "S3-RG-04", "round": 4, "cat": "through", "kind": "linkrow", "route": "r_nagoya_line", "node": "n_ise_nakagawa", "other_line": "l_osaka_line", "link_kind": "transfer", "valid_from": "1938-12-07", "valid_to": "1959-11-19"},
 {"id": "S3-RG-04", "round": 4, "cat": "through", "kind": "linkrow", "route": "r_osaka_line", "node": "n_ise_nakagawa", "other_line": "l_nagoya_line", "link_kind": "transfer", "valid_from": "1938-12-07", "valid_to": "1959-11-19"},
-{"id": "S3-RG-05", "round": 4, "cat": "branch", "kind": "linkrow", "route": "r_chuo_main_line", "node": "n_shiojiri", "other_line": "l_shinonoi_line", "link_kind": "branch", "valid_from": "1909-12-01", "valid_to": "ongoing", "basis": "근거 표 기간으로 자른 선로 연결 토막은 자르기 전 기간으로 끝 역 시기를 봄(track_valid)"},
+{"id": "S3-RG-05", "round": 4, "cat": "branch", "kind": "linkrow", "route": "r_chuo_main_line", "node": "n_shiojiri", "other_line": "l_shinonoi_line", "link_kind": "branch", "valid_from": "1909-12-01", "valid_to": "1982-05-17", "basis": "근거 표 기간으로 자른 선로 연결 토막은 자르기 전 기간으로 끝 역 시기를 봄(track_valid)"},
 {"id": "S3-RG-06", "round": 4, "cat": "branch", "kind": "link", "route": "r_ou_main_line", "node": "n_tsuchizaki", "other_line": "l_akitako_line", "link_kind": "branch", "day": "1986-08-01", "next": "n_akita_hakumae", "basis": "1986 秋田港 무정차 때 土崎 분기는 확장 역 秋田博前으로"},
 {"id": "kinki_3-004", "round": 4, "cat": "freight", "kind": "link", "route": "r_wakayama_line_tainose_wakayama", "node": "n_wakayama", "other_line": "l_kisei_main_line", "link_kind": "continue", "day": "1965-06-01"},
 {"id": "kinki_3-004", "round": 4, "cat": "freight", "kind": "link", "route": "r_wakayama_line_tainose_wakayama", "node": "n_tainose", "day": "1975-06-01", "absent": true},

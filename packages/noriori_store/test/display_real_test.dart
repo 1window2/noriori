@@ -259,4 +259,16 @@ void main() {
       expect(stopAt(y2013, node).row.selectable, isFalse, reason: node);
     }
   }, skip: skip);
+  // 끝 이어짐의 반대 방향은 그때 다니는 정차만 환승이다 (8회차)
+  test('폐지된 역·구간은 반대 방향 환승의 다음 역이 아니다 (高松 高徳線, 水道町 水前寺線)', () async {
+    Future<List<String?>> lines(String route, String node, String other, String? raw) async => [
+          for (final g in stopAt(await screen(route, raw), node).transfers)
+            for (final i in g.items)
+              if (i.link.otherLineId == other) i.link.nextStop,
+        ];
+    expect(await lines('r_kotoku_line', 'n_takamatsu_kotoku', 'l_yosan_line', today), isEmpty);
+    expect(await lines('r_suizenji_line', 'n_suidocho', 'l_trunk_line', today), isEmpty);
+    // 지금도 다니는 반대 방향은 남는다 (唐津 唐津線 鬼塚·山本 방면, 사용자 결정 2026-11-23)
+    expect(await lines('r_chikuhi_line_meinohama_karatsu', 'n_karatsu', 'l_karatsu_line', today), isNotEmpty);
+  }, skip: skip);
 }

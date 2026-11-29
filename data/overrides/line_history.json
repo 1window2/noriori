@@ -1196,23 +1196,7 @@
 ],
 "why": "노선 옛 이름(결정 3)"
 },
-{
-"line": "l_nagahori_tsurumi_ryokuchi_line",
-"from_node": null,
-"to_node": null,
-"name_ja": "大阪市営地下鉄長堀鶴見緑地線",
-"kana": "おおさかしえいちかてつながほりつるみりょくちせん",
-"ko": "오사카 시영 지하철 나가호리츠루미료쿠치선",
-"en": "Osaka Municipal Subway Nagahori Tsurumi-ryokuchi Line",
-"operator": null,
-"valid_from": null,
-"valid_to": "2018-04-01",
-"kind": "name",
-"evidence": [
-"사업자 변경(결정 3): 2025-04-01 南海 합병, 2015-04-01 四日市あすなろう鉄道, 1980-12-01 阪堺電気軌道 분리, 2018-04-01 Osaka Metro 민영화"
-],
-"why": "노선 옛 이름(결정 3)"
-},
+{"line": "l_nagahori_tsurumi_ryokuchi_line", "from_node": null, "to_node": null, "name_ja": "大阪市営地下鉄長堀鶴見緑地線", "kana": "おおさかしえいちかてつながほりつるみりょくちせん", "ko": "오사카 시영 지하철 나가호리츠루미료쿠치선", "en": "Osaka Municipal Subway Nagahori Tsurumi-ryokuchi Line", "operator": null, "valid_from": "1996-12-11", "valid_to": "2018-04-01", "kind": "name", "evidence": ["사업자 변경(결정 3): 2025-04-01 南海 합병, 2015-04-01 四日市あすなろう鉄道, 1980-12-01 阪堺電気軌道 분리, 2018-04-01 Osaka Metro 민영화"], "why": "노선 옛 이름(결정 3)"},
 {
 "line": "l_imazatosuji_line",
 "from_node": null,
@@ -1307,5 +1291,12 @@
 {"line": "l_hokushin_line", "from_node": null, "to_node": null, "name_ja": "北神急行電鉄北神線", "kana": "ほくしんきゅうこうでんてつほくしんせん", "operator": "o_hokushin_kyuko_electric_railway", "valid_from": "1988-04-02", "valid_to": "2020-06-01", "kind": "name", "evidence": ["위키 神戸市営地下鉄北神線 rev111505310 「1988年4月2日に北神急行電鉄北神線として開業」", "DB edge_attr 1988-04-02~2020-06-01 o_hokushin_kyuko_electric_railway"], "why": "시대 이름. 7회차 2026-11-29 R5-17"},
 {"line": "l_tateyama_cable_car", "from_node": null, "to_node": null, "name_ja": "立山開発鉄道立山ケーブルカー", "kana": "たてやまかいはつてつどうたてやまけーぶるかー", "operator": "o_tateyama_kaihatsu_railway", "valid_from": "1954-08-13", "valid_to": "2005-10-01", "kind": "name", "evidence": ["위키 立山黒部貫光立山ケーブルカー rev106810241 「2005年に立山黒部貫光と合併するまでは立山開発鉄道が運営」"], "why": "시대 이름. 7회차 2026-11-29 R5-18"},
 {"line": "l_osaka_loop_line", "from_node": "n_tennoji", "to_node": "n_osaka", "name_ja": "城東線", "kana": "じょうとうせん", "operator": "o_japanese_national_railways", "valid_from": "1909-10-12", "valid_to": "1961-04-25", "kind": "name", "evidence": ["위키 大阪環状線 rev111466819 「国有鉄道線路名称制定により、天王寺駅 - 大阪駅間が城東線となる」", "docs/research/line_membership_candidates_2026-11-23.json 501행(EXTRA로 찾고 미반영)"], "why": "시대 이름. 7회차 2026-11-29 R6-036"},
-{"line": "l_sakurajima_line", "from_node": null, "to_node": null, "name_ja": "西成線", "kana": "にしなりせん", "operator": "o_japanese_national_railways", "valid_from": "1909-10-12", "valid_to": "1961-04-25", "kind": "name", "evidence": ["위키 桜島線 「大阪駅 - 天保山駅間が西成線に」·大阪環状線 1961-04-25 「西九条駅 - 桜島駅間は桜島線になる」"], "why": "시대 이름. 7회차 2026-11-29 R6-037"}
+{"line": "l_sakurajima_line", "from_node": null, "to_node": null, "name_ja": "西成線", "kana": "にしなりせん", "operator": "o_japanese_national_railways", "valid_from": "1909-10-12", "valid_to": "1961-04-25", "kind": "name", "evidence": ["위키 桜島線 「大阪駅 - 天保山駅間が西成線に」·大阪環状線 1961-04-25 「西九条駅 - 桜島駅間は桜島線になる」"], "why": "시대 이름. 7회차 2026-11-29 R6-037"},
+{"line": "l_kisei_main_line", "from_node": "n_taki_kisei_main", "to_node": "n_mikisato", "name_ja": "紀勢東線", "kana": "きせいとうせん", "operator": null, "valid_from": null, "valid_to": "1959-07-15", "kind": "name", "evidence": ["ja.wikipedia 紀勢本線 「多気駅 - 和歌山駅間が紀勢東線・中線・西線の3線」", "국토수치정보 N05-24 「路線名 紀勢東線 1950–1958, 紀勢西線 1950–1958」", "railforum 停車場一覧 昭和 「線名 紀勢東·紀勢西」"], "why": "시대 이름. 8회차 2026-11-30 R6-038"},
+{"line": "l_kisei_main_line", "from_node": "n_atashika", "to_node": "n_kiwa_kisei_main", "name_ja": "紀勢西線", "kana": "きせいさいせん", "operator": null, "valid_from": null, "valid_to": "1959-07-15", "kind": "name", "evidence": ["ja.wikipedia 紀勢本線 「多気駅 - 和歌山駅間が紀勢東線・中線・西線の3線」", "국토수치정보 N05-24 「路線名 紀勢東線 1950–1958, 紀勢西線 1950–1958」", "railforum 停車場一覧 昭和 「線名 紀勢東·紀勢西」"], "why": "시대 이름. 8회차 2026-11-30 R6-038"},
+{"line": "l_shigi_line", "from_node": null, "to_node": null, "name_ja": "近鉄東高安線", "kana": "きんてつひがしたかやすせん", "operator": null, "valid_from": "1948-07-01", "valid_to": "1957-03-21", "kind": "name", "evidence": ["ja.wikipedia 近鉄信貴線 「1948年7月1日：線名を東高安線に改称; 1957年3月21日 信貴線に戻す」", "railforum 停車場一覧 昭和 「線名 東高安 1948.07.01–1957.03.21」"], "why": "시대 이름. 8회차 2026-11-30 R6-039", "ko": "킨테츠 히가시타카야스선", "en": "Kintetsu Higashi-Takayasu Line"},
+{"line": "l_suzuka_line", "from_node": null, "to_node": null, "name_ja": "近鉄神戸線", "kana": "きんてつかんべせん", "operator": null, "valid_from": "1941-03-15", "valid_to": "1963-04-08", "kind": "name", "evidence": ["ja.wikipedia 近鉄鈴鹿線 「1963年4月8日 神戸線を鈴鹿線と改称」", "railforum 停車場一覧 昭和 「線名 神戸 ~1963.04.08, 鈴鹿 1963.04.08~」", "국토수치정보 N05-24 「路線名 神戸線 1950–1962, 鈴鹿線 1963–」"], "why": "시대 이름. 8회차 2026-11-30 R6-040", "ko": "킨테츠 칸베선", "en": "Kintetsu Kambe Line"},
+{"line": "l_nagahori_tsurumi_ryokuchi_line", "from_node": null, "to_node": null, "name_ja": "大阪市営地下鉄鶴見緑地線", "kana": "おおさかしえいちかてつつるみりょくちせん", "operator": null, "valid_from": "1990-03-20", "valid_to": "1996-12-11", "kind": "name", "evidence": ["ja.wikipedia Osaka Metro長堀鶴見緑地線 「鶴見緑地線という路線名で…1996年 長堀鶴見緑地線と改称」", "railforum 停車場一覧 平成 「７号（鶴見緑地線） 1990.03.20–1996.12.11」"], "why": "시대 이름. 8회차 2026-11-30 R6-041", "ko": "오사카 시영 지하철 츠루미료쿠치선", "en": "Osaka Municipal Subway Tsurumi-ryokuchi Line"},
+{"line": "l_nanko_port_town_line", "from_node": null, "to_node": null, "name_ja": "大阪市交通局南港ポートタウン線", "kana": "おおさかしこうつうきょくなんこうぽーとたうんせん", "operator": null, "valid_from": null, "valid_to": "2018-04-01", "kind": "name", "evidence": ["ja.wikipedia Osaka Metro南港ポートタウン線 「ニュートラムテクノポート線として1997年に開業; 大阪市交通局南港ポートタウン線として開業」", "railforum 停車場一覧 平成 「大阪港トランスポートシステム 南港・港区連絡 1997.12.18–2005.07.01」", "국토수치정보 N05-24 「南港ポートタウン線 大阪市 –2017, 大阪市高速電気軌道 2018–」"], "why": "시대 이름. 8회차 2026-11-30 R6-042", "ko": "오사카시 교통국 난코 포트타운선", "en": "Osaka Municipal Transportation Bureau Nanko Port Town Line"},
+{"line": "l_nishi_shigi_cable_line", "from_node": null, "to_node": null, "name_ja": "近鉄信貴鋼索線", "kana": "きんてつしぎこうさくせん", "operator": null, "valid_from": "1957-03-21", "valid_to": "1964-10-01", "kind": "name", "evidence": ["NDL 공개 스니펫 『生活文化史』26 (1994) 「この時に信貴鋼索線を西信貴鋼索線と改称する」", "ja.wikipedia 近鉄西信貴鋼索線 「1964年10月1日 当路線名も西信貴鋼索線と改称」", "railforum 停車場一覧 昭和 「信貴Ａ 1957.03.21–1964.10.01, 西信貴鋼索 1964.10.01~」"], "why": "시대 이름. 8회차 2026-11-30 R6-043", "ko": "킨테츠 시기 강삭선", "en": "Kintetsu Shigi Cable Line"}
 ]
