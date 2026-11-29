@@ -2121,7 +2121,7 @@ _lo=lambda v:'0000' if not v else v.strip('[]').split('..')[0] or '0000'
 _hi=lambda v:'9999' if v in(None,ON) else v.strip('[]').split('..')[-1]
 _BR=collections.defaultdict(list)
 for k in LINKS:
-    if k['kind']=='branch' and k['side']:_BR[k['route_id'],k['node'],k['other_line_id']].append(k)
+    if k['kind'] in('branch','continue') and k['side']:_BR[k['route_id'],k['node'],k['other_line_id']].append(k)
 rows=set()
 for k in LINKS:
     if k['kind']!='continue' or not k['next_stop_node'] or (k['other_node'] and k['other_node']!=k['node']):continue

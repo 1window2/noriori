@@ -2110,9 +2110,9 @@
 - {"entity_type": "route", "id": "r_hanshin_namba_line", "lang": "en", "text": "Amagasaki~Osaka-Namba", "source": "rule"}
 - {"entity_type": "route", "id": "r_mukogawa_line", "lang": "en", "text": "Mukogawa~Mukogawadanchi-Mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_kobe_kosoku_line_hanshin", "lang": "en", "text": "Motomachi~Nishidai", "source": "rule"}
-- {"entity_type": "route", "id": "r_tenjin_omuta_line", "lang": "en", "text": "Nishitetsu Fukuoka~Ōmuta", "source": "rule"}
+- {"entity_type": "route", "id": "r_tenjin_omuta_line", "lang": "en", "text": "Nishitetsu Fukuoka (Tenjin)~Ōmuta", "source": "rule"}
 - {"entity_type": "route", "id": "r_dazaifu_line", "lang": "en", "text": "Nishitetsu Futsukaichi~Dazaifu", "source": "rule"}
-- {"entity_type": "route", "id": "r_kaizuka_line", "lang": "en", "text": "Chidoribashi~Nishitetsu Shingu", "source": "rule"}
+- {"entity_type": "route", "id": "r_kaizuka_line", "lang": "en", "text": "Chidoribashi~Nishitetsu Shingū", "source": "rule"}
 - {"entity_type": "route", "id": "r_amagi_line_nishi_nippon", "lang": "en", "text": "Miyanojin~Amagi", "source": "rule"}
 - {"entity_type": "route", "id": "r_sanyo_main_line_sanyo", "lang": "en", "text": "Nishidai~Sanyo-Himeji", "source": "rule"}
 - {"entity_type": "route", "id": "r_aboshi_line", "lang": "en", "text": "Shikama~Sanyo-Aboshi", "source": "rule"}
@@ -2190,11 +2190,11 @@
 - {"entity_type": "route", "id": "r_ikawa_line", "lang": "en", "text": "Senzu~Ikawa", "source": "rule"}
 - {"entity_type": "route", "id": "r_atsumi_line", "lang": "en", "text": "Shintoyohashi~Mikawatahara", "source": "rule"}
 - {"entity_type": "route", "id": "r_azumada_main_line", "lang": "en", "text": "Ekimae~Akaiwaguchi", "source": "rule"}
-- {"entity_type": "route", "id": "r_azumada_main_line_azumadasakaue_azumada", "lang": "en", "text": "Azumadasakaue~Azumada (old)", "source": "rule"}
-- {"entity_type": "route", "id": "r_azumada_main_line_ihara_undo_koen_mae", "lang": "en", "text": "Ihara~Undo-Koen-mae", "source": "rule"}
+- {"entity_type": "route", "id": "r_azumada_main_line_azumadasakaue_azumada", "lang": "en", "text": "Azumada-sakaue~Azumada (old)", "source": "rule"}
+- {"entity_type": "route", "id": "r_azumada_main_line_ihara_undo_koen_mae", "lang": "en", "text": "Ihara~Undoukoen-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_azumada_main_line_ekimae_shimin_byoin_mae", "lang": "en", "text": "Ekimae~Shimin-Byoin-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_azumada_main_line_ekimae_shimmei", "lang": "en", "text": "Ekimae~Shimmei", "source": "rule"}
-- {"entity_type": "route", "id": "r_azumada_main_line_shimmei_toyohashi_shiyakushomae_toyohashi", "lang": "en", "text": "Shimmei~Shiyakusho-mae", "source": "rule"}
+- {"entity_type": "route", "id": "r_azumada_main_line_shimmei_toyohashi_shiyakushomae_toyohashi", "lang": "en", "text": "Shimmei~Shiyakusyo-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_sangi_line", "lang": "en", "text": "Sangi-Asake Signal~Nishi-Fujiwara", "source": "rule"}
 - {"entity_type": "route", "id": "r_kintetsu_connecting_line", "lang": "en", "text": "Sangi-Asake Signal~Kintetsu-Tomida", "source": "rule"}
 - {"entity_type": "route", "id": "r_hokusei_line", "lang": "en", "text": "Nishi-Kuwana~Ageki", "source": "rule"}
@@ -2278,7 +2278,7 @@
 - {"entity_type": "route", "id": "r_hotarujaya_branch_line", "lang": "en", "text": "Nishihamano-machi~Hotarujaya", "source": "rule"}
 - {"entity_type": "route", "id": "r_kikuchi_line", "lang": "en", "text": "Kamikumamoto~Miyoshi", "source": "rule"}
 - {"entity_type": "route", "id": "r_kikuchi_line_miyoshi_kikuchi", "lang": "en", "text": "Miyoshi (old)~Kikuchi", "source": "rule"}
-- {"entity_type": "route", "id": "r_kikuchi_line_kumamoto_kosen_mae_miyoshi", "lang": "en", "text": "Kumamoto-Kosen-mae~Miyoshi (old)", "source": "rule"}
+- {"entity_type": "route", "id": "r_kikuchi_line_kumamoto_kosen_mae_miyoshi", "lang": "en", "text": "Kumamotokousen-mae~Miyoshi (old)", "source": "rule"}
 - {"entity_type": "route", "id": "r_fujisaki_line", "lang": "en", "text": "Kita-Kumamoto~Fujisakigu-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_fujisaki_line_fujisakigu_mae_kami_kumamoto_kumamoto", "lang": "en", "text": "Fujisakigu-mae~Kamikumamoto", "source": "rule"}
 - {"entity_type": "route", "id": "r_chiba_urban_monorail_line_1", "lang": "en", "text": "Chibaminato~Kenchōmae", "source": "rule"}
@@ -2307,7 +2307,7 @@
 - {"entity_type": "route", "id": "r_rias_line", "lang": "en", "text": "Sakari~Kuji", "source": "rule"}
 - {"entity_type": "route", "id": "r_chokai_sanroku_line", "lang": "en", "text": "Ugo-Honjo~Yashima", "source": "rule"}
 - {"entity_type": "route", "id": "r_flower_nagai_line", "lang": "en", "text": "Akayu~Arato", "source": "rule"}
-- {"entity_type": "route", "id": "r_iizaka_line", "lang": "en", "text": "Fukushima~Iizaka Onsen", "source": "rule"}
+- {"entity_type": "route", "id": "r_iizaka_line", "lang": "en", "text": "Fukushima~Iizakaonsen", "source": "rule"}
 - {"entity_type": "route", "id": "r_hokuhoku_line", "lang": "en", "text": "Muikamachi~Saigata", "source": "rule"}
 - {"entity_type": "route", "id": "r_bessho_line", "lang": "en", "text": "Ueda~Bessho-Onsen", "source": "rule"}
 - {"entity_type": "route", "id": "r_kurobe_gorge_main_line", "lang": "en", "text": "Unazuki~Keyakidaira", "source": "rule"}
@@ -2408,7 +2408,7 @@
 - {"entity_type": "route", "id": "r_okinawa_urban_monorail_line", "lang": "en", "text": "Naha Airport~Tedako-Uranishi", "source": "rule"}
 - {"entity_type": "route", "id": "r_yukarigaoka_line", "lang": "en", "text": "Yukarigaoka~Koen", "source": "rule"}
 - {"entity_type": "route", "id": "r_kanazawa_seaside_line", "lang": "en", "text": "Shin-Sugita~Kanazawa-Hakkei", "source": "rule"}
-- {"entity_type": "route", "id": "r_astram_line", "lang": "en", "text": "Hondori~Koikikoen-mae", "source": "rule"}
+- {"entity_type": "route", "id": "r_astram_line", "lang": "en", "text": "Hondori~Koiki-koen-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_mount_tsukuba_cable_car", "lang": "en", "text": "Miyawaki~Tsukuba-sancho", "source": "rule"}
 - {"entity_type": "route", "id": "r_mitake_tozan_cable_car", "lang": "en", "text": "Takimoto~Mitakesan", "source": "rule"}
 - {"entity_type": "route", "id": "r_jukkokutoge_cable_car", "lang": "en", "text": "Jukkokutoge Sanroku~Jukkokutoge Sancho", "source": "rule"}
@@ -2416,7 +2416,7 @@
 - {"entity_type": "route", "id": "r_rokko_cable_line", "lang": "en", "text": "Rokko Cable Car Lower Station~Rokko Sanjo", "source": "rule"}
 - {"entity_type": "route", "id": "r_yakuri_cable", "lang": "en", "text": "Yakuri Tozan-guchi~Yakuri-Sanjo", "source": "rule"}
 - {"entity_type": "route", "id": "r_beppu_rakutenchi_cable_line", "lang": "en", "text": "Unsenji~Otobaru", "source": "rule"}
-- {"entity_type": "route", "id": "r_miyajidake_line", "lang": "en", "text": "Nishitetsu Shingu~Tsuyazaki", "source": "rule"}
+- {"entity_type": "route", "id": "r_miyajidake_line", "lang": "en", "text": "Nishitetsu Shingū~Tsuyazaki", "source": "rule"}
 - {"entity_type": "route", "id": "r_furusato_ginga_line", "lang": "en", "text": "Ikeda~Kitami", "source": "rule"}
 - {"entity_type": "route", "id": "r_kurihara_denen_railway_line", "lang": "en", "text": "Ishikoshi~Hosokura Mine Park-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_hitachi_electric_railway_line", "lang": "en", "text": "Johoku-Ota~Ayukawa", "source": "rule"}

@@ -949,7 +949,7 @@
 - {"kind": "line", "id": "a_ikeda_railway", "at": "n_azumi_oiwake", "closed": null, "source": "wikipedia:106391105"}
 - {"kind": "line", "id": "a_zenkojihakuba_electric_railway", "at": null, "closed": null, "source": "wikipedia:110652775"}
 - {"kind": "line", "id": "a_nunobiki_electric_railway", "at": "n_komoro", "closed": null, "source": "wikipedia:111353680"}
-- {"kind": "line", "id": "a_kitaena_railway_oi_line", "at": "n_ena", "closed": null, "source": "wikipedia:106421816"}
+- {"kind": "line", "id": "a_kitaena_railway_oi_line", "at": null, "closed": null, "source": "wikipedia:106421816"}
 - {"kind": "line", "id": "a_sakagawa_railway", "at": null, "closed": null, "source": "wikipedia:108735411"}
 - {"kind": "line", "id": "a_seino_railway_ichihashi_line", "at": "n_mino_akasaka", "closed": null, "source": "wikipedia:107727440"}
 - {"kind": "line", "id": "a_abe_railway", "at": "n_shizuoka", "closed": null, "source": "wikipedia:109940490"}

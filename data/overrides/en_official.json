@@ -48167,7 +48167,7 @@
    "en": "Bayside",
    "source": "https://commons.wikimedia.org/wiki/File:ベイサイド駅看板.jpg",
    "type": "sign",
-   "note": "ベイサイド・ステーション 역명판 「Bayside Station」 / 「Next: Tokyo DisneySea Station」, 촬영 2024-07-07. 일본어 이름이 ステーション까지라 Station도 남김(DB 이름에서 뺄지는 사람이 결정)",
+   "note": "ベイサイド・ステーション 역명판 「Bayside Station」 / 「Next: Tokyo DisneySea Station」, 촬영 2024-07-07. 일본어 이름이 ステーション까지라 Station도 남김(DB 이름에서 뺄지는 사람이 결정) / 일본어 공식 이름도 ステーション까지라 역명판 꼴 Station은 별칭(고르기 규칙)",
    "forms": [
     "Bayside Station",
     "Bayside"
@@ -48177,7 +48177,7 @@
    "en": "Tokyo DisneySea",
    "source": "https://commons.wikimedia.org/wiki/File:ベイサイド駅看板.jpg",
    "type": "sign",
-   "note": "ベイサイド・ステーション 역명판 「Bayside Station」 / 「Next: Tokyo DisneySea Station」, 촬영 2024-07-07. 일본어 이름이 ステーション까지라 Station도 남김(DB 이름에서 뺄지는 사람이 결정)",
+   "note": "ベイサイド・ステーション 역명판 「Bayside Station」 / 「Next: Tokyo DisneySea Station」, 촬영 2024-07-07. 일본어 이름이 ステーション까지라 Station도 남김(DB 이름에서 뺄지는 사람이 결정) / 일본어 공식 이름도 ステーション까지라 역명판 꼴 Station은 별칭(고르기 규칙)",
    "forms": [
     "Tokyo DisneySea Station",
     "Tokyo DisneySea"
@@ -48385,7 +48385,7 @@
    "en": "Tokyo Disneyland",
    "source": "https://commons.wikimedia.org/wiki/File:Disney_Resort_Line_Tokyo_Disneyland_Station_(54926821274).jpg",
    "type": "sign",
-   "note": "東京ディズニーランド・ステーション 역명판 「Tokyo Disneyland Station」, 촬영 2025-11-16. Station 처리 같음",
+   "note": "東京ディズニーランド・ステーション 역명판 「Tokyo Disneyland Station」, 촬영 2025-11-16. Station 처리 같음 / 일본어 공식 이름도 ステーション까지라 역명판 꼴 Station은 별칭(고르기 규칙)",
    "forms": [
     "Tokyo Disneyland Station",
     "Tokyo Disneyland"
@@ -48489,7 +48489,7 @@
    "en": "Resort Gateway",
    "source": "https://commons.wikimedia.org/wiki/File:リゾートゲート看板.jpg",
    "type": "sign",
-   "note": "リゾートゲートウェイ・ステーション 역명판 「Resort Gateway Station」, 촬영 2024-07-07. Station 처리 같음",
+   "note": "リゾートゲートウェイ・ステーション 역명판 「Resort Gateway Station」, 촬영 2024-07-07. Station 처리 같음 / 일본어 공식 이름도 ステーション까지라 역명판 꼴 Station은 별칭(고르기 규칙)",
    "forms": [
     "Resort Gateway Station",
     "Resort Gateway"
@@ -48530,6 +48530,70 @@
    "source": "https://commons.wikimedia.org/wiki/File:Zendoji_Station_Sign.jpg",
    "type": "sign",
    "note": "善導寺駅 역명판 ZENDŌJI / 이웃 CHIKUGO-KUSANO, 촬영 2018-03-11; 모두 대문자. 御井駅 판의 ZENDŌUJI는 오식으로 봄"
+  },
+  "n_hakenomiya": {
+   "en": "Hakenomiya",
+   "source": "https://api.gtfs-data.jp 공개 데이터 kumamotodentetsu feed(발행자 熊本電鉄, 사본 audit5/en_names/evidence/gtfs/kumamotodentetsu.zip)",
+   "type": "company",
+   "note": "회사가 발행한 공개 데이터(GTFS translations.txt, en). 5회차는 GTFS를 낮은 품질로 보고 안 썼으나 회사의 유일한 영어 표기; 역명판은 가나만(Commons 21장 확인)"
+  },
+  "n_ikeda_kumamoto": {
+   "en": "Ikeda",
+   "source": "https://api.gtfs-data.jp 공개 데이터 kumamotodentetsu feed(발행자 熊本電鉄, 사본 audit5/en_names/evidence/gtfs/kumamotodentetsu.zip)",
+   "type": "company",
+   "note": "회사가 발행한 공개 데이터(GTFS translations.txt, en). 5회차는 GTFS를 낮은 품질로 보고 안 썼으나 회사의 유일한 영어 표기; 역명판은 가나만(Commons 21장 확인)"
+  },
+  "n_kamei": {
+   "en": "Kamei",
+   "source": "https://api.gtfs-data.jp 공개 데이터 kumamotodentetsu feed(발행자 熊本電鉄, 사본 audit5/en_names/evidence/gtfs/kumamotodentetsu.zip)",
+   "type": "company",
+   "note": "회사가 발행한 공개 데이터(GTFS translations.txt, en). 5회차는 GTFS를 낮은 품질로 보고 안 썼으나 회사의 유일한 영어 표기; 역명판은 가나만(Commons 21장 확인)"
+  },
+  "n_kuroishi_kumamoto": {
+   "en": "Kuroishi",
+   "source": "https://api.gtfs-data.jp 공개 데이터 kumamotodentetsu feed(발행자 熊本電鉄, 사본 audit5/en_names/evidence/gtfs/kumamotodentetsu.zip)",
+   "type": "company",
+   "note": "회사가 발행한 공개 데이터(GTFS translations.txt, en). 5회차는 GTFS를 낮은 품질로 보고 안 썼으나 회사의 유일한 영어 표기; 역명판은 가나만(Commons 21장 확인)"
+  },
+  "n_mitsuishi_kumamoto": {
+   "en": "Mitsuishi",
+   "source": "https://api.gtfs-data.jp 공개 데이터 kumamotodentetsu feed(발행자 熊本電鉄, 사본 audit5/en_names/evidence/gtfs/kumamotodentetsu.zip)",
+   "type": "company",
+   "note": "회사가 발행한 공개 데이터(GTFS translations.txt, en). 5회차는 GTFS를 낮은 품질로 보고 안 썼으나 회사의 유일한 영어 표기; 역명판은 가나만(Commons 21장 확인)"
+  },
+  "n_tsuboigawakoen": {
+   "en": "Tsuboigawakoen",
+   "source": "https://api.gtfs-data.jp 공개 데이터 kumamotodentetsu feed(발행자 熊本電鉄, 사본 audit5/en_names/evidence/gtfs/kumamotodentetsu.zip)",
+   "type": "company",
+   "note": "회사가 발행한 공개 데이터(GTFS translations.txt, en). 5회차는 GTFS를 낮은 품질로 보고 안 썼으나 회사의 유일한 영어 표기; 역명판은 가나만(Commons 21장 확인)"
+  },
+  "n_uchigoshi": {
+   "en": "Uchigoshi",
+   "source": "https://api.gtfs-data.jp 공개 데이터 kumamotodentetsu feed(발행자 熊本電鉄, 사본 audit5/en_names/evidence/gtfs/kumamotodentetsu.zip)",
+   "type": "company",
+   "note": "회사가 발행한 공개 데이터(GTFS translations.txt, en). 5회차는 GTFS를 낮은 품질로 보고 안 썼으나 회사의 유일한 영어 표기; 역명판은 가나만(Commons 21장 확인)"
+  },
+  "n_tsugaru_goshogawara": {
+   "en": "Tsugaru-Goshogawara",
+   "source": "https://tsutetsu.com/ (つがるフリーパス 영어 안내 쪽)",
+   "type": "company",
+   "note": "회사 영어 안내 「Tsugaru Railway (Tsugaru-Goshogawara – Kanagi section)」; 역명판(2014-09-14, File:140914_Tsugaru_Goshogawara_Station_Goshogawara_Aomori_pref_Japan04s3.jpg 계열)은 TUGARU GOSYOGAWARA",
+   "forms": [
+    "Tsugaru-Goshogawara",
+    "Tugaru Gosyogawara"
+   ]
+  },
+  "n_oyama_cable": {
+   "en": "Oyama-Cable",
+   "source": "https://odakyu-global.com/passes/tanzawa-oyama/",
+   "type": "company",
+   "note": "회사 사이트의 「English site」 링크가 가는 小田急 영어 페이지(같은 그룹) 「connects Oyama-Cable Station and Afuri-jinja Station」"
+  },
+  "n_afurijinja": {
+   "en": "Afuri-jinja",
+   "source": "https://odakyu-global.com/passes/tanzawa-oyama/",
+   "type": "company",
+   "note": "회사 사이트의 「English site」 링크가 가는 小田急 영어 페이지(같은 그룹) 「connects Oyama-Cable Station and Afuri-jinja Station」"
   }
  },
  "aliases": {

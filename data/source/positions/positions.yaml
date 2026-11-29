@@ -1512,7 +1512,7 @@
 - {"node": "n_akaiwa", "lat": 37.80567, "lon": 140.335545, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_itaya", "lat": 37.811627, "lon": 140.268815, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_toge", "lat": 37.811935, "lon": 140.236041, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_osawa_ou_main", "lat": 37.83655, "lon": 140.20068, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
+- {"node": "n_osawa_ou_main", "lat": 37.839775, "lon": 140.19801, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_sekine", "lat": 37.864592, "lon": 140.146284, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_yonezawa", "lat": 37.909478, "lon": 140.128209, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_oitama", "lat": 37.954093, "lon": 140.142496, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
