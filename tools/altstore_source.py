@@ -9,10 +9,11 @@ import sys,os,json,re
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 META=json.load(open(os.path.join(ROOT,'distribution','altstore','meta.json'),encoding='utf-8'))
 IPA=re.compile(r'^noriori-(\d+\.\d+\.\d+)-b(\d+)\.ipa$')
-def versions(releases):
+def versions(releases,pre=False):
+    # 소스에는 정식 릴리스만 넣는다. 빌드 번호 검사(--check-build)는 시험판(pre-release) IPA도 센다
     o=[]
     for r in releases:
-        if r.get('draft') or r.get('prerelease'):continue
+        if r.get('draft') or (r.get('prerelease') and not pre):continue
         for a in r.get('assets',[]):
             m=IPA.match(a['name'])
             if not m:continue
@@ -33,7 +34,7 @@ def load(path):
 if __name__=='__main__':
     if sys.argv[1]=='--check-build':
         build,tag=int(sys.argv[2]),sys.argv[3]
-        prev=[int(v['buildVersion']) for v in versions([r for r in load(sys.argv[4]) if r.get('tag_name')!=tag])]
+        prev=[int(v['buildVersion']) for v in versions([r for r in load(sys.argv[4]) if r.get('tag_name')!=tag],pre=True)]
         if prev and build<=max(prev):raise SystemExit(f'빌드 번호 {build}가 앞선 IPA의 {max(prev)}보다 크지 않습니다')
         print('빌드 번호',build,'앞선 최대',max(prev) if prev else None);sys.exit(0)
     out=source(load(sys.argv[1]))

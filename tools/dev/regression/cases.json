@@ -18933,6 +18933,18 @@ null
 "valid_to": "1948-04-18",
 "line": null,
 "note": "flag8 2026-11-26"
-}
+},
+{"id": "r6-side-01", "round": 6, "cause": null, "kind": "link_raw", "route": "r_tokaido_main_line", "node": "n_fuji", "other_line": "l_minobu_line", "link_kind": "branch", "day": "2000-01-01", "side": "down", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)"},
+{"id": "r6-side-02", "round": 6, "cause": null, "kind": "link_raw", "route": "r_tokaido_main_line", "node": "n_fuji", "other_line": "l_minobu_line", "link_kind": "branch", "day": "1960-01-01", "side": "up", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)"},
+{"id": "r6-side-03", "round": 6, "cause": null, "kind": "link_raw", "route": "r_tsurumi_line", "node": "n_musashi_shiraishi", "other_line": "l_tsurumi_line", "link_kind": "branch", "day": "2020-01-01", "side": "down", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)", "other_route": "r_tsurumi_line_musashi_shiraishi_okawa"},
+{"id": "r6-side-04", "round": 6, "cause": null, "kind": "link_raw", "route": "r_ishiyama_sakamoto_line", "node": "n_biwako_hamaotsu", "other_line": "l_keishin_line", "link_kind": "branch", "day": "2020-01-01", "side": "down", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)"},
+{"id": "r6-side-05", "round": 6, "cause": null, "kind": "link_raw", "route": "r_odawara_line", "node": "n_shin_matsuda", "other_line": "l_matsuda_connecting_line", "link_kind": "branch", "day": "2020-01-01", "side": "down", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)"},
+{"id": "r6-side-06", "round": 6, "cause": null, "kind": "link_raw", "route": "r_nambu_line", "node": "n_fuchu_hommachi", "other_line": "l_musashino_line", "link_kind": "branch", "day": "2020-01-01", "side": "up", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)", "other_route": "r_musashino_south_line"},
+{"id": "r6-side-07", "round": 6, "cause": null, "kind": "link_raw", "route": "r_nambu_line", "node": "n_fuchu_hommachi", "other_line": "l_musashino_line", "link_kind": "branch", "day": "2020-01-01", "side": "down", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)"},
+{"id": "r6-side-08", "round": 6, "cause": null, "kind": "link_raw", "route": "r_hakodate_main_line", "node": "n_kutchan", "other_line": "l_iburi_line", "link_kind": "branch", "day": "1980-01-01", "side": "down", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)"},
+{"id": "r6-side-09", "round": 6, "cause": null, "kind": "link_raw", "route": "r_soya_main_line", "node": "n_horonobe", "other_line": "l_haboro_line", "link_kind": "branch", "day": "1980-01-01", "side": "down", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)"},
+{"id": "r6-side-10", "round": 6, "cause": null, "kind": "link_raw", "route": "r_uetsu_main_line", "node": "n_shibata", "other_line": "l_akatani_line", "link_kind": "branch", "day": "1980-01-01", "side": "down", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)"},
+{"id": "r6-side-11", "round": 6, "cause": null, "kind": "link_raw", "route": "r_nayoro_main_line", "node": "n_okoppe", "other_line": "l_kohin_south_line", "link_kind": "branch", "day": "1980-01-01", "side": "down", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)"},
+{"id": "r6-side-12", "round": 6, "cause": null, "kind": "link_raw", "route": "r_nanao_line_noto", "node": "n_anamizu", "other_line": "l_noto_line_noto", "link_kind": "branch", "day": "1995-01-01", "side": "down", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)"}
 ]
 }
