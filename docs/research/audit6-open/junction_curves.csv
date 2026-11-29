@@ -1,4 +1,4 @@
-key,"current_evidence(C1=one source, UNRESOLVED=none)",junction (stop: line A -> line B),side,what would settle it
+key,"current_evidence(C1=one source, UNRESOLVED=none)",junction (stop: line A -> line B),"curve_toward (up/dn neighbour of line B that A runs straight into)",what would settle it
 cross4:24,UNRESOLVED,数寄屋橋 土橋線→築地線,-,신청 자료 열람(아래) 또는 교차점 배선도 원본(『鉄道史料』·사사·『鉄道ピクトリアル』 특집) 공개본
 cross4:25,UNRESOLVED,千石一丁目 動坂線→巣鴨線,-,신청 자료 열람(아래) 또는 교차점 배선도 원본(『鉄道史料』·사사·『鉄道ピクトリアル』 특집) 공개본
 cross4:34,UNRESOLVED,千石一丁目 護国寺線→巣鴨線,-,신청 자료 열람(아래) 또는 교차점 배선도 원본(『鉄道史料』·사사·『鉄道ピクトリアル』 특집) 공개본
@@ -57,7 +57,6 @@ cross4:81,C1,電気ビル前 富山軌道線宮下線→軌道線本線,up,"교�
 cross4:128,UNRESOLVED,西町 富山軌道線東部線→軌道線本線,-,"교차점 배선도·계통도 원본 공개본, 같은 시기 사진(곡선 레일)"
 cross4:13,C1,上水戸 水浜線→茨城線,dn,"교차점 배선도·계통도 원본 공개본, 같은 시기 사진(곡선 레일)"
 cross4:17,UNRESOLVED,新栄町 葵町線→栄町線,-,"교차점 배선도·계통도 원본 공개본, 같은 시기 사진(곡선 레일)"
-cross4:19,C1,栄 熱田線→栄町線,up,"교차점 배선도·계통도 원본 공개본, 같은 시기 사진(곡선 레일)"
 cross4:32,UNRESOLVED,徹明町 美濃町線→岐阜市内線,-,"교차점 배선도·계통도 원본 공개본, 같은 시기 사진(곡선 레일)"
 cross4:35,UNRESOLVED,明道町 行幸線→上江川線,-,"교차점 배선도·계통도 원본 공개본, 같은 시기 사진(곡선 레일)"
 cross4:57,UNRESOLVED,水主町 水主町延長線→下江川線,-,"교차점 배선도·계통도 원본 공개본, 같은 시기 사진(곡선 레일)"

@@ -128,6 +128,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # 시험판(pre-release)은 소스에 넣지 않는다. latest/download 주소도 시험판을 가리키지 않는다
+          if [ "$(gh release view "$GITHUB_REF_NAME" --json isPrerelease -q .isPrerelease)" = true ]; then echo "시험판이라 소스를 만들지 않음"; exit 0; fi
           gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --slurp > releases.json
           python3 -I tools/altstore_source.py releases.json altstore.json
           gh release upload "$GITHUB_REF_NAME" altstore.json --clobber

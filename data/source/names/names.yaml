@@ -24698,7 +24698,7 @@
 - {"entity_type": "node", "id": "n_fujitana", "lang": "en", "text": "Fujitana", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_nakaizumi", "lang": "ja", "text": "中泉", "kana": "なかいずみ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_nakaizumi", "lang": "ko", "text": "나카이즈미", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_nakaizumi", "lang": "en", "text": "Nakaizumi", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_nakaizumi", "lang": "en", "text": "Nakaizumi", "source": "official"}
 - {"entity_type": "node", "id": "n_ichiba_heisei_chikuho", "lang": "ja", "text": "市場", "kana": "いちば", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_ichiba_heisei_chikuho", "lang": "ko", "text": "이치바", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ichiba_heisei_chikuho", "lang": "en", "text": "Ichiba", "source": "official"}
@@ -24716,28 +24716,28 @@
 - {"entity_type": "node", "id": "n_kanada", "lang": "en", "text": "Kanada", "source": "official"}
 - {"entity_type": "node", "id": "n_kami_kanada", "lang": "ja", "text": "上金田", "kana": "かみかなだ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kami_kanada", "lang": "ko", "text": "카미카나다", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_kami_kanada", "lang": "en", "text": "Kamikanada", "source": "official"}
+- {"entity_type": "node", "id": "n_kami_kanada", "lang": "en", "text": "Kami-Kanada", "source": "official"}
 - {"entity_type": "node", "id": "n_hoshii", "lang": "ja", "text": "糒", "kana": "ほしい", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_hoshii", "lang": "ko", "text": "호시", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_hoshii", "lang": "en", "text": "Hoshii", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_hoshii", "lang": "en", "text": "Hoshii", "source": "official"}
 - {"entity_type": "node", "id": "n_tagawa_municipal_hospital", "lang": "ja", "text": "田川市立病院", "kana": "たがわしりつびょういん", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_tagawa_municipal_hospital", "lang": "ko", "text": "타가와시리츠뵤인", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_tagawa_municipal_hospital", "lang": "en", "text": "Tagawashiritsubyoin", "source": "rule"}
+- {"entity_type": "node", "id": "n_tagawa_municipal_hospital", "lang": "en", "text": "Tagawa Shiritsu Byoin", "source": "official"}
 - {"entity_type": "node", "id": "n_shimoita", "lang": "ja", "text": "下伊田", "kana": "しもいた", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_shimoita", "lang": "ko", "text": "시모이타", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_shimoita", "lang": "en", "text": "Shimoita", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_shimoita", "lang": "en", "text": "Shimo-Ita", "source": "official"}
 - {"entity_type": "node", "id": "n_buzen_okuma", "lang": "ja", "text": "豊前大熊", "kana": "ぶぜんおおくま", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_buzen_okuma", "lang": "ko", "text": "부젠오쿠마", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_buzen_okuma", "lang": "en", "text": "Buzen Okuma", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_buzen_okuma", "lang": "en", "text": "Buzen Okuma", "source": "official"}
 - {"entity_type": "node", "id": "n_matsuyama_heisei_chikuho", "lang": "ja", "text": "松山", "kana": "まつやま", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_matsuyama_heisei_chikuho", "lang": "ko", "text": "마츠야마", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_matsuyama_heisei_chikuho", "lang": "en", "text": "Matsuyama", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_matsuyama_heisei_chikuho", "lang": "en", "text": "Matsuyama", "source": "official"}
 - {"entity_type": "node", "id": "n_itoda", "lang": "ja", "text": "糸田", "kana": "いとだ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_itoda", "lang": "ko", "text": "이토다", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_itoda", "lang": "en", "text": "Itoda", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_itoda", "lang": "en", "text": "Itoda", "source": "official"}
 - {"entity_type": "node", "id": "n_oyabu", "lang": "ja", "text": "大藪", "kana": "おおやぶ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_oyabu", "lang": "ko", "text": "오야부", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_oyabu", "lang": "en", "text": "Oyabu", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_oyabu", "lang": "en", "text": "Oyabu", "source": "official"}
 - {"entity_type": "node", "id": "n_reiwa_costa_yukuhashi", "lang": "ja", "text": "令和コスタ行橋", "kana": "れいわこすたゆくはし", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_reiwa_costa_yukuhashi", "lang": "ko", "text": "레이와코스타유쿠하시", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_reiwa_costa_yukuhashi", "lang": "en", "text": "Reiwa-costa-yukuhashi", "source": "official"}
@@ -24755,16 +24755,16 @@
 - {"entity_type": "node", "id": "n_shin_toyotsu", "lang": "en", "text": "Shin-Toyotsu", "source": "official"}
 - {"entity_type": "node", "id": "n_higashi_saigawa_sanshiro", "lang": "ja", "text": "東犀川三四郎", "kana": "ひがしさいがわさんしろう", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_higashi_saigawa_sanshiro", "lang": "ko", "text": "히가시사이가와산시로", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_higashi_saigawa_sanshiro", "lang": "en", "text": "Higashisaigawa Sanshirou", "source": "official"}
+- {"entity_type": "node", "id": "n_higashi_saigawa_sanshiro", "lang": "en", "text": "Higashi-Saigawa Sanshiro", "source": "official"}
 - {"entity_type": "node", "id": "n_saigawa", "lang": "ja", "text": "犀川", "kana": "さいがわ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_saigawa", "lang": "ko", "text": "사이가와", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_saigawa", "lang": "en", "text": "Saigawa", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_saigawa", "lang": "en", "text": "Saigawa", "source": "official"}
 - {"entity_type": "node", "id": "n_sakiyama", "lang": "ja", "text": "崎山", "kana": "さきやま", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_sakiyama", "lang": "ko", "text": "사키야마", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_sakiyama", "lang": "en", "text": "Sakiyama", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_sakiyama", "lang": "en", "text": "Sakiyama", "source": "official"}
 - {"entity_type": "node", "id": "n_genjii_no_mori", "lang": "ja", "text": "源じいの森", "kana": "げんじいのもり", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_genjii_no_mori", "lang": "ko", "text": "겐지이노모리", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_genjii_no_mori", "lang": "en", "text": "Genjii No Mori", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_genjii_no_mori", "lang": "en", "text": "Genji no mori", "source": "official"}
 - {"entity_type": "node", "id": "n_yusubaru", "lang": "ja", "text": "油須原", "kana": "ゆすばる", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_yusubaru", "lang": "ko", "text": "유스바루", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_yusubaru", "lang": "en", "text": "Yusubaru", "source": "official"}
@@ -24776,13 +24776,13 @@
 - {"entity_type": "node", "id": "n_uchida", "lang": "en", "text": "Uchida", "source": "official"}
 - {"entity_type": "node", "id": "n_kakishita_onsen_guchi", "lang": "ja", "text": "柿下温泉口", "kana": "かきしたおんせんぐち", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kakishita_onsen_guchi", "lang": "ko", "text": "카키시타온센구치", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_kakishita_onsen_guchi", "lang": "en", "text": "Kakishita Onsen Guchi", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_kakishita_onsen_guchi", "lang": "en", "text": "Kakishita Onsenguchi", "source": "official"}
 - {"entity_type": "node", "id": "n_magarikane", "lang": "ja", "text": "勾金", "kana": "まがりかね", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_magarikane", "lang": "ko", "text": "마가리카네", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_magarikane", "lang": "en", "text": "Magarikane", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_magarikane", "lang": "en", "text": "Magarikane", "source": "official"}
 - {"entity_type": "node", "id": "n_kamiita", "lang": "ja", "text": "上伊田", "kana": "かみいた", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kamiita", "lang": "ko", "text": "카미이타", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_kamiita", "lang": "en", "text": "Kamiita", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_kamiita", "lang": "en", "text": "Kami-Ita", "source": "official"}
 - {"entity_type": "node", "id": "n_kyushu_railway_history_museum", "lang": "ja", "text": "九州鉄道記念館", "kana": "きゅうしゅうてつどうきねんかん", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kyushu_railway_history_museum", "lang": "ko", "text": "큐슈테츠도키넨칸", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kyushu_railway_history_museum", "lang": "en", "text": "Kyusyu Tetsudo Kinenkan", "source": "official"}
@@ -31907,43 +31907,43 @@
 - {"entity_type": "node", "id": "n_tokumaru", "lang": "en", "text": "Tokumaru", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_kurosaki_ekimae", "lang": "ja", "text": "黒崎駅前", "kana": "くろさきえきまえ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kurosaki_ekimae", "lang": "ko", "text": "쿠로사키에키마에", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_kurosaki_ekimae", "lang": "en", "text": "Kurosaki-ekimae", "source": "rule"}
+- {"entity_type": "node", "id": "n_kurosaki_ekimae", "lang": "en", "text": "Kurosaki-ekimae", "source": "official"}
 - {"entity_type": "node", "id": "n_nishi_kurosaki", "lang": "ja", "text": "西黒崎", "kana": "にしくろさき", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_nishi_kurosaki", "lang": "ko", "text": "니시쿠로사키", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nishi_kurosaki", "lang": "en", "text": "Nishi-Kurosaki", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_kumanishi", "lang": "ja", "text": "熊西", "kana": "くまにし", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kumanishi", "lang": "ko", "text": "쿠마니시", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_kumanishi", "lang": "en", "text": "Kumanishi", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_kumanishi", "lang": "en", "text": "Kumanishi", "source": "official"}
 - {"entity_type": "node", "id": "n_hagiwara_chikuho", "lang": "ja", "text": "萩原", "kana": "はぎわら", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_hagiwara_chikuho", "lang": "ko", "text": "하기와라", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_hagiwara_chikuho", "lang": "en", "text": "Hagiwara", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_hagiwara_chikuho", "lang": "en", "text": "Hagiwara", "source": "official"}
 - {"entity_type": "node", "id": "n_ano", "lang": "ja", "text": "穴生", "kana": "あのお", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_ano", "lang": "ko", "text": "아노", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ano", "lang": "en", "text": "Anō", "source": "official"}
 - {"entity_type": "node", "id": "n_morishita_chikuho", "lang": "ja", "text": "森下", "kana": "もりした", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_morishita_chikuho", "lang": "ko", "text": "모리시타", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_morishita_chikuho", "lang": "en", "text": "Morishita", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_morishita_chikuho", "lang": "en", "text": "Morishita", "source": "official"}
 - {"entity_type": "node", "id": "n_imaike_chikuho", "lang": "ja", "text": "今池", "kana": "いまいけ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_imaike_chikuho", "lang": "ko", "text": "이마이케", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_imaike_chikuho", "lang": "en", "text": "Imaike", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_imaike_chikuho", "lang": "en", "text": "Imaike", "source": "official"}
 - {"entity_type": "node", "id": "n_einomaru", "lang": "ja", "text": "永犬丸", "kana": "えいのまる", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_einomaru", "lang": "ko", "text": "에이노마루", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_einomaru", "lang": "en", "text": "Einomaru", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_einomaru", "lang": "en", "text": "Einomaru", "source": "official"}
 - {"entity_type": "node", "id": "n_sangamori", "lang": "ja", "text": "三ヶ森", "kana": "さんがもり", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_sangamori", "lang": "ko", "text": "산가모리", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_sangamori", "lang": "en", "text": "Sangamori", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_sangamori", "lang": "en", "text": "Sangamori", "source": "official"}
 - {"entity_type": "node", "id": "n_nishiyama_chikuho", "lang": "ja", "text": "西山", "kana": "にしやま", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_nishiyama_chikuho", "lang": "ko", "text": "니시야마", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_nishiyama_chikuho", "lang": "en", "text": "Nishiyama", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_nishiyama_chikuho", "lang": "en", "text": "Nishiyama", "source": "official"}
 - {"entity_type": "node", "id": "n_toritani", "lang": "ja", "text": "通谷", "kana": "とおりたに", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_toritani", "lang": "ko", "text": "토리타니", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_toritani", "lang": "en", "text": "Toritani", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_toritani", "lang": "en", "text": "Toritani", "source": "official"}
 - {"entity_type": "node", "id": "n_higashi_nakama", "lang": "ja", "text": "東中間", "kana": "ひがしなかま", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_higashi_nakama", "lang": "ko", "text": "히가시나카마", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_higashi_nakama", "lang": "en", "text": "Higashi-Nakama", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_higashi_nakama", "lang": "en", "text": "Higashi Nakama", "source": "official"}
 - {"entity_type": "node", "id": "n_chikuho_nakama", "lang": "ja", "text": "筑豊中間", "kana": "ちくほうなかま", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_chikuho_nakama", "lang": "ko", "text": "치쿠호나카마", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_chikuho_nakama", "lang": "en", "text": "Chikuho-Nakama", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_chikuho_nakama", "lang": "en", "text": "Chikuho Nakama", "source": "official"}
 - {"entity_type": "node", "id": "n_kibogaoka_kokomae", "lang": "ja", "text": "希望が丘高校前", "kana": "きぼうがおかこうこうまえ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kibogaoka_kokomae", "lang": "ko", "text": "키보가오카코코마에", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kibogaoka_kokomae", "lang": "en", "text": "Kibōgaoka-Kōkōmae", "source": "official"}
@@ -31955,13 +31955,13 @@
 - {"entity_type": "node", "id": "n_kusubashi", "lang": "en", "text": "Kusubashi", "source": "official"}
 - {"entity_type": "node", "id": "n_shin_koyanose", "lang": "ja", "text": "新木屋瀬", "kana": "しんこやのせ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_shin_koyanose", "lang": "ko", "text": "신코야노세", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_shin_koyanose", "lang": "en", "text": "Shin-Koyanose", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_shin_koyanose", "lang": "en", "text": "Shin Koyanose", "source": "official"}
 - {"entity_type": "node", "id": "n_koyanose", "lang": "ja", "text": "木屋瀬", "kana": "こやのせ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_koyanose", "lang": "ko", "text": "코야노세", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_koyanose", "lang": "en", "text": "Koyanose", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_koyanose", "lang": "en", "text": "Koyanose", "source": "official"}
 - {"entity_type": "node", "id": "n_ongano", "lang": "ja", "text": "遠賀野", "kana": "おんがの", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_ongano", "lang": "ko", "text": "온가노", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_ongano", "lang": "en", "text": "Ongano", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_ongano", "lang": "en", "text": "Ongano", "source": "official"}
 - {"entity_type": "node", "id": "n_ganda", "lang": "ja", "text": "感田", "kana": "がんだ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_ganda", "lang": "ko", "text": "간다", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ganda", "lang": "en", "text": "Ganda", "source": "official"}

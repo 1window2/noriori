@@ -2093,6 +2093,26 @@ _REP=json.load(open(os.path.join(B,'report.json'),encoding='utf-8')).get('warnin
 _JS={(x['line'],x['other'],x['at']) for x in json.load(open(os.path.join(ROOT,'data','overrides','junction_side.json'),encoding='utf-8'))}
 put('K53 손 분기 방향(junction_side)이 선형 시작 방향과 반대',[tuple(x) for x in _REP.get('side_geo_hand',[]) if tuple(x[:3]) in _JS],30)
 put('K53 근거 표 THROUGH 방향(*_side)이 선형과 다름(스위치백 직통 확인 목록)',[tuple(x) for x in _REP.get('side_geo_hand',[]) if tuple(x[:3]) not in _JS],30,lvl='warn')
+# K207 직통 근거 행(THROUGH)의 방면과 분기 방향이 어긋남 (6회차 2026-11-29). side는 위쪽 역에서 곧장 오면 down(DESIGN §2.9)이라, 진행 방향을 바꾸지 않는 직통이면 방면 역의 반대쪽이어야 한다.
+# 교차점 조사 두 번(5회차 crossing_hist, 6회차 B_cross)이 「곧게 이어지는 쪽」을 b_side에 그대로 적어 43행이 뒤집혀 있었다. 같은 기간 행만 견주고, 같은 기간에 두 방향이 다 있는 양쪽 곡선(呉服町)은 뺀다
+rows=[]
+def _twpos(b,at,tw):
+    s_=set()
+    for q in LROUTES.get(b,[]):
+        st_=[y['node_id'] for y in rstop.get(q,[])]
+        if at in st_ and tw in st_ and at!=tw:s_.add('up' if st_.index(tw)<st_.index(at) else 'down')
+    return s_
+for x in _TH:
+    if x.get('reverse'):continue
+    for a,b,nb_,tw in ((x['a'],x['b'],x['at'][1],x.get('a_toward')),(x['b'],x['a'],x['at'][0],x.get('b_toward'))):
+        if not tw:continue
+        p_=_twpos(b,nb_,tw)
+        if len(p_)!=1:continue
+        for sd,f_,t_ in m.execute('select side,valid_from,valid_to from junction where line_id=? and other_line_id=? and node_id=? and side is not null',(b,a,nb_)):
+            if sd in p_ and f_==x.get('from') and t_==(x.get('to') or ON):
+                if len({q[0] for q in m.execute('select side from junction where line_id=? and other_line_id=? and node_id=? and valid_from=? and valid_to=? and side is not null',(b,a,nb_,f_,t_))})==2:continue
+                rows.append((ln(a),ln(b),nn(nb_),nn(tw),sd,f_,t_))
+put('K207 직통 근거 행의 방면과 분기 방향이 같은 쪽(되돌아가지 않는 직통은 반대쪽이어야 함)',sorted(set(rows)),30)
 # K67 근거 표 직통이 상대 노선의 중간 역에서 이어지는데 방면(*_toward·*_side) 칸이 없음 (3회차 kinki_2-020 川西能勢口)
 _K67AMB={(x[0],x[1],x[2]) for x in _REP.get('through_dir_geo_ambiguous',[])}
 rows=[]
