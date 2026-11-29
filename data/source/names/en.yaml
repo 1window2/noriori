@@ -1845,7 +1845,7 @@
 - {"entity_type": "route", "id": "r_shimizuko_line", "lang": "en", "text": "Shimizu~Miho", "source": "rule"}
 - {"entity_type": "route", "id": "r_futamata_line", "lang": "en", "text": "Kakegawa~Shinjohara", "source": "rule"}
 - {"entity_type": "route", "id": "r_okata_line", "lang": "en", "text": "Okazaki~Shin-toyota", "source": "rule"}
-- {"entity_type": "route", "id": "r_tarumi_line", "lang": "en", "text": "Ōgaki~Komi", "source": "rule"}
+- {"entity_type": "route", "id": "r_tarumi_line", "lang": "en", "text": "Ōgaki~Kōmi", "source": "rule"}
 - {"entity_type": "route", "id": "r_sasayama_line", "lang": "en", "text": "Sasayamaguchi~Fukusumi", "source": "rule"}
 - {"entity_type": "route", "id": "r_mikuni_line", "lang": "en", "text": "Awaraonsen~Awara", "source": "rule"}
 - {"entity_type": "route", "id": "r_noto_line", "lang": "en", "text": "Anamizu~Takojima", "source": "rule"}
@@ -2166,7 +2166,7 @@
 - {"entity_type": "route", "id": "r_shinano_railway_line", "lang": "en", "text": "Karuizawa~Shinonoi", "source": "rule"}
 - {"entity_type": "route", "id": "r_kita_shinano_line", "lang": "en", "text": "Nagano~Myōkō-Kōgen", "source": "rule"}
 - {"entity_type": "route", "id": "r_shin_minatoko_line", "lang": "en", "text": "Koshinokata~Rokudōji", "source": "rule"}
-- {"entity_type": "route", "id": "r_takaoka_tramway_line", "lang": "en", "text": "Takaoka-eki~Rokudōji", "source": "rule"}
+- {"entity_type": "route", "id": "r_takaoka_tramway_line", "lang": "en", "text": "Takaoka Station~Rokudōji", "source": "rule"}
 - {"entity_type": "route", "id": "r_toyama_chiho_main_line", "lang": "en", "text": "Dentetsu-Toyama~Unazuki-Onsen", "source": "rule"}
 - {"entity_type": "route", "id": "r_tateyama_line", "lang": "en", "text": "Terada~Tateyama", "source": "rule"}
 - {"entity_type": "route", "id": "r_fujikoshi_line", "lang": "en", "text": "Inarimachi~Minami-Toyama", "source": "rule"}
@@ -2205,7 +2205,7 @@
 - {"entity_type": "route", "id": "r_katsuyama_eiheiji_line", "lang": "en", "text": "Fukui~Keifuku-Ono", "source": "rule"}
 - {"entity_type": "route", "id": "r_mikuni_awara_line", "lang": "en", "text": "Fukuiguchi~Mikuniminato", "source": "rule"}
 - {"entity_type": "route", "id": "r_ohmi_main_line", "lang": "en", "text": "Maibara~Kibukawa", "source": "rule"}
-- {"entity_type": "route", "id": "r_taga_line", "lang": "en", "text": "Takamiya~Tagataisha-mae", "source": "rule"}
+- {"entity_type": "route", "id": "r_taga_line", "lang": "en", "text": "Takamiya~Taga Taisha-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_yokaichi_line", "lang": "en", "text": "Yōkaichi~Ōmihachiman", "source": "rule"}
 - {"entity_type": "route", "id": "r_miyafuku_line", "lang": "en", "text": "Fukuchiyama~Miyazu", "source": "rule"}
 - {"entity_type": "route", "id": "r_miyazu_line_kyoto_tango_railway_willer_trains", "lang": "en", "text": "Nishi-Maizuru~Toyooka", "source": "rule"}
@@ -2232,12 +2232,12 @@
 - {"entity_type": "route", "id": "r_kobe_kosoku_line_kobe", "lang": "en", "text": "Shinkaichi~Minatogawa", "source": "rule"}
 - {"entity_type": "route", "id": "r_myoken_line", "lang": "en", "text": "Kawanishi-noseguchi~Myokenguchi", "source": "rule"}
 - {"entity_type": "route", "id": "r_nissei_line", "lang": "en", "text": "Yamashita~Nissei-chuo", "source": "rule"}
-- {"entity_type": "route", "id": "r_higashiyama_main_line", "lang": "en", "text": "Okayama-ekimae~Higashiyama-Okaden Chuggington Museum", "source": "rule"}
+- {"entity_type": "route", "id": "r_higashiyama_main_line", "lang": "en", "text": "Okayama-Ekimae~Higashiyama-Okaden Chuggington Museum", "source": "rule"}
 - {"entity_type": "route", "id": "r_seikibashi_line", "lang": "en", "text": "Yanagawa~Seikibashi", "source": "rule"}
 - {"entity_type": "route", "id": "r_hiroden_main_line", "lang": "en", "text": "Hiroshima Station~Hiroden-nishi-hiroshima", "source": "rule"}
 - {"entity_type": "route", "id": "r_hiroden_main_line_hiroshima_matobacho", "lang": "en", "text": "Hiroshima Station~Matoba-cho", "source": "rule"}
 - {"entity_type": "route", "id": "r_hiroden_main_line_tenmacho_hiroden_nishi_hiroshima", "lang": "en", "text": "Temma-cho~Hiroden-nishi-hiroshima", "source": "rule"}
-- {"entity_type": "route", "id": "r_ujina_line_hiroden", "lang": "en", "text": "Kamiyacho~Hiroshima-Port", "source": "rule"}
+- {"entity_type": "route", "id": "r_ujina_line_hiroden", "lang": "en", "text": "Kamiya-cho~Hiroshima-Port", "source": "rule"}
 - {"entity_type": "route", "id": "r_eba_line", "lang": "en", "text": "Dobashi~Eba", "source": "rule"}
 - {"entity_type": "route", "id": "r_yokogawa_line", "lang": "en", "text": "Tokaichi-machi~Yokogawa Station", "source": "rule"}
 - {"entity_type": "route", "id": "r_minami_line", "lang": "en", "text": "Inari-machi~Minami-machi rokuchome", "source": "rule"}
@@ -2350,7 +2350,7 @@
 - {"entity_type": "route", "id": "r_oyama_cable_line", "lang": "en", "text": "Oyama-Cable~Afuri-jinja", "source": "rule"}
 - {"entity_type": "route", "id": "r_sakamoto_cable", "lang": "en", "text": "Cable Sakamoto~Cable Enryakuji", "source": "rule"}
 - {"entity_type": "route", "id": "r_amanohashidate_cable_car", "lang": "en", "text": "Fuchu~Kasamatsu", "source": "rule"}
-- {"entity_type": "route", "id": "r_maya_cable_line", "lang": "en", "text": "Maya Cable~Niji", "source": "rule"}
+- {"entity_type": "route", "id": "r_maya_cable_line", "lang": "en", "text": "Maya Cable~Niji no Eki", "source": "rule"}
 - {"entity_type": "route", "id": "r_sarakurayama_cable_car", "lang": "en", "text": "Sanroku~Sanjo", "source": "rule"}
 - {"entity_type": "route", "id": "r_linimo", "lang": "en", "text": "Fujigaoka~Yakusa", "source": "rule"}
 - {"entity_type": "route", "id": "r_monkey_park_monorail", "lang": "en", "text": "Inuyama-yūen~Dobutsuen", "source": "rule"}
@@ -2377,7 +2377,7 @@
 - {"entity_type": "route", "id": "r_ir_ishikawa_railway_line", "lang": "en", "text": "Daishōji~Kurikara", "source": "rule"}
 - {"entity_type": "route", "id": "r_minato_line", "lang": "en", "text": "Katsuta~Ajigaura", "source": "rule"}
 - {"entity_type": "route", "id": "r_aizu_kinugawa_line", "lang": "en", "text": "Shin-fujiwara~Aizukogen-ozeguchi", "source": "rule"}
-- {"entity_type": "route", "id": "r_jomo_line", "lang": "en", "text": "Chuo-Maebashi~Nishi-Kiryu", "source": "rule"}
+- {"entity_type": "route", "id": "r_jomo_line", "lang": "en", "text": "Chuuoumaebashi~Nishi-Kiryu", "source": "rule"}
 - {"entity_type": "route", "id": "r_watarase_keikoku_line", "lang": "en", "text": "Kiryu~Matō", "source": "rule"}
 - {"entity_type": "route", "id": "r_saitama_rapid_railway_line", "lang": "en", "text": "Akabane-iwabuchi~Urawa-Misono", "source": "rule"}
 - {"entity_type": "route", "id": "r_kominato_railway_line", "lang": "en", "text": "GOI~Kazusanakano", "source": "rule"}
@@ -2394,9 +2394,9 @@
 - {"entity_type": "route", "id": "r_akechi_line_akechi", "lang": "en", "text": "Ena~Akechi", "source": "rule"}
 - {"entity_type": "route", "id": "r_hapi_line_fukui_line", "lang": "en", "text": "Tsuruga~Daishōji", "source": "rule"}
 - {"entity_type": "route", "id": "r_shigaraki_line_shigaraki_kohgen", "lang": "en", "text": "Kibukawa~Shigaraki", "source": "rule"}
-- {"entity_type": "route", "id": "r_mizuma_line", "lang": "en", "text": "Kaizuka~Mizuma Kannon", "source": "rule"}
+- {"entity_type": "route", "id": "r_mizuma_line", "lang": "en", "text": "Kaizuka~Mizumakannon", "source": "rule"}
 - {"entity_type": "route", "id": "r_kishigawa_line", "lang": "en", "text": "Wakayama~Kishi", "source": "rule"}
-- {"entity_type": "route", "id": "r_mizushima_main_line", "lang": "en", "text": "Kurashikishi~Mitsubishi-Jiko-mae", "source": "rule"}
+- {"entity_type": "route", "id": "r_mizushima_main_line", "lang": "en", "text": "Kurashikishi~Mitsubishijikômae", "source": "rule"}
 - {"entity_type": "route", "id": "r_nishikigawa_seiryu_line", "lang": "en", "text": "Kawanishi~Nishiki-Chō", "source": "rule"}
 - {"entity_type": "route", "id": "r_wakasa_line_wakasa", "lang": "en", "text": "Kōge~Wakasa", "source": "rule"}
 - {"entity_type": "route", "id": "r_chikuho_electric_railroad", "lang": "en", "text": "Kurosaki-ekimae~Chikuhō Nōgata", "source": "rule"}

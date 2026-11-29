@@ -510,7 +510,7 @@
    "line": "l_nagaoka_line",
    "route": "r_nagaoka_line",
    "after": "n_teradomarikaisuiyoku",
-   "before": "n_teradomari",
+   "before": "n_teradomari_nagaoka",
    "opened": "1928-07-26",
    "closed": "[1937-10-01..1949-03-31]",
    "km": 38.5,
@@ -2107,7 +2107,7 @@
   "opened": "1914-06-02",
   "dates_why": "{\"opened\": \"1914-06-02\"}: 鉄道停車場一覧 1926년판 https://dl.ndl.go.jp/pid/1020981/1/181 「下川手 … 厚見村 大正3.6.2」(높음) · 鉄道停車場一覧 1937년판 https://dl.ndl.go.jp/pid/1207554/1/195 「下川手 … 大正3.6.2」(높음) (가용) (dates_east final archdate:l_nagoya_main_line) (W4 F1 2026-11-12)"
  },
- "新岐阜@l_nagoya_main_line": {"closed": "1948-04-18", "closed_why": "名岐線 新岐阜(初代)는 1948-04-18 長住町(各務原線) 자리로 옮겨 통합: ja.wikipedia 「名鉄岐阜駅」·「名鉄各務原線」(『名古屋鉄道百年史』 980頁 인용)(중간) + railforum 연대별 停車場一覧(중간) 長住町 기록이 1948.04.18에 끝나고 新岐阜로 이어짐(중간). 鉄道停車場一覧 昭和12年版 NDL 1207554 코마 195·205에 두 역이 따로 있음(높음) (flag8 2026-11-26)", "opened": "1914-12-26", "dates_why": "{\"opened\": \"1914-12-26\"}: 鉄道停車場一覧 1934년판 https://dl.ndl.go.jp/pid/1212697/1/166 「(新岐阜) … 神田町十丁目 大正3.12.26」(높음) · 鉄道停車場一覧 1937년판 https://dl.ndl.go.jp/pid/1207554/1/195 「(新岐阜) … 大正3.12.26」(높음) (가용) (dates_east final archdate:l_nagoya_main_line) (W4 F1 2026-11-12)", "km": 99.8, "why": " / km: 鉄道停車場一覧 1937/1966 「apply 칸 값」 (8회차 F)"},
+ "新岐阜@l_nagoya_main_line": {"after": "n_hiroe", "closed": "1948-04-18", "closed_why": "名岐線 新岐阜(初代)는 1948-04-18 長住町(各務原線) 자리로 옮겨 통합: ja.wikipedia 「名鉄岐阜駅」·「名鉄各務原線」(『名古屋鉄道百年史』 980頁 인용)(중간) + railforum 연대별 停車場一覧(중간) 長住町 기록이 1948.04.18에 끝나고 新岐阜로 이어짐(중간). 鉄道停車場一覧 昭和12年版 NDL 1207554 코마 195·205에 두 역이 따로 있음(높음) (flag8 2026-11-26)", "opened": "1914-12-26", "dates_why": "{\"opened\": \"1914-12-26\"}: 鉄道停車場一覧 1934년판 https://dl.ndl.go.jp/pid/1212697/1/166 「(新岐阜) … 神田町十丁目 大正3.12.26」(높음) · 鉄道停車場一覧 1937년판 https://dl.ndl.go.jp/pid/1207554/1/195 「(新岐阜) … 大正3.12.26」(높음) (가용) (dates_east final archdate:l_nagoya_main_line) (W4 F1 2026-11-12)", "km": 99.8, "why": " / km: 鉄道停車場一覧 1937/1966 「apply 칸 값」 (8회차 F)"},
  "北@l_nan_etsu_line": {
   "opened": "1914-01-29",
   "dates_why": "{\"opened\": \"1914-01-29\"}: 鉄道停車場一覧 1917년판 https://dl.ndl.go.jp/pid/3461950/1/119 「北 … 大正3.1.29」(높음) · 鉄道停車場一覧 1926년판 https://dl.ndl.go.jp/pid/1020981/1/185 「北 … 大3.正1.29」(높음) · ja.wikipedia 福井鉄道南越線 https://ja.wikipedia.org/w/index.php?oldid=108683067 「官報 1914-02-07 によると途中駅として塚町駅・北駅もこの日(1月29日)開業」(중간) (가용) (dates_east final archdate:l_nan_etsu_line) (W4 F1 2026-11-12)"

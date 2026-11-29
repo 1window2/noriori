@@ -601,6 +601,8 @@ _XT=collections.defaultdict(set)
 for ev in events:
     if ev['type']=='transfer' and ev.get('from') and ev.get('to') and ev['from'].get('line')==ev['to'].get('line') and ev['from'].get('operator')!=ev['to'].get('operator'):
         _XT[(ev['from']['line'],ev['date'],ev['from']['operator'])].add(ev['to']['operator'])
+        # 구간만 넘긴 양도(立山開発鉄道 小見–粟巣野)는 나머지 칸이 그대로 옛 사업자다
+        if ev.get('section_only'):_XT[(ev['from']['line'],ev['date'],ev['from']['operator'])].add('section_only')
 _xtn=[]
 for (l_,d_,fo_),tos_ in sorted(_XT.items()):
     if len(tos_)!=1 or not re.fullmatch(r'\d{4}-\d\d-\d\d',d_ or ''):continue
@@ -2693,6 +2695,8 @@ for _j in list(junctions)+[x_ for v_ in list(jx.values()) for x_ in v_ if x_.get
     _sg=side_geo(_j['line'],_j['at'],_j['other'],_j.get('other_route'))
     if not _sg or _j.get('side')==_sg:continue
     if _j.get('_hand_side') or (_j['line'],_j['other'],_j['at']) in _THSIDE:
+        # 방향 없는 손 행이 그 역에서 끝나는 지선(唐津線 岸嶽 지선 山本)의 이음이면 본선 선형과 견주지 않는다
+        if not _j.get('side') and any(L_ and _j['at'] in (L_[0]['node_id'],L_[-1]['node_id']) for r_,L_ in by_route.items() if routes[r_]['line']==_j['line']):continue
         WARN['side_geo_hand'].append((_j['line'],_j['other'],_j['at'],_j.get('side'),_sg));continue
     if _j.get('side'):WARN['side_geo_fix'].append((_j['line'],_j['other'],_j['at'],_j.get('side'),_sg))
     _j['side']=_sg
@@ -4594,6 +4598,22 @@ for l_ in links:
     c_=[r_ for r_ in _RBL.get(l_['other_line_id'],()) if r_ not in _HID_R and t_ in _rn_[r_]]
     if len(c_)==1:l_['other_route_id']=c_[0];_orf+=1
 print('상대 계통 채움',_orf)
+# 같은 계통·자리·방면의 분기·이어짐 행이 기간이 겹치면 하나로 합친다(塩尻, 広島電鉄 十日市町). 정확한 날짜끼리만 (8회차)
+_lg=collections.defaultdict(list)
+for l_ in links:
+    if l_['kind'] in ('branch','continue'):_lg[tuple(l_[k_] for k_ in ('route_id','seq','other_line_id','other_route_id','kind','side','at_edge','other_node','next_stop_node','terminal_node','flow','flow_source'))].append(l_)
+_lgn=0;_lgd=set();_xd=lambda v_:'9999-12-31' if v_=='ongoing' else v_
+for v_ in _lg.values():
+    v_=[l_ for l_ in v_ if re.fullmatch(r'\d{4}-\d\d-\d\d',l_['valid_from'] or '') and re.fullmatch(r'\d{4}-\d\d-\d\d',_xd(l_['valid_to']) or '')]
+    v_.sort(key=lambda l_:(l_['valid_from'],_xd(l_['valid_to'])))
+    cur_=None
+    for l_ in v_:
+        if cur_ is not None and l_['valid_from']<_xd(cur_['valid_to']):
+            if _xd(l_['valid_to'])>_xd(cur_['valid_to']):cur_['valid_to']=l_['valid_to']
+            _lgd.add(id(l_));_lgn+=1
+        else:cur_=l_
+links[:]=[l_ for l_ in links if id(l_) not in _lgd]
+print('겹친 이음 행 합침',_lgn)
 # 기록하지 않는 버스 구간을 직통처럼 늘 보이는 끝 이어짐으로 둔다 (data/overrides/bus_through.json). 계통이 없는 표시용 노선이라 앱은 넘어가지 않는다
 BUS=json.load(open(os.path.join(ROOT,'data','overrides','bus_through.json'),encoding='utf-8'))
 for b_ in BUS:

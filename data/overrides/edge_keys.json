@@ -96,6 +96,8 @@
 "e_006401": "l_shinminato_line|n_nomachi|n_yoshihisa_shinminato",
 "e_006402": "l_shinminato_line|n_yoshihisa_shinminato|n_naka_fushiki_shinminato",
 "e_006403": "l_shinminato_line|n_naka_fushiki_shinminato|n_shinminato",
+"e_006478": "l_koizumi_line|n_ota_tobu|n_ryumai|route=r_koizumi_line_ota_higashi_koizumi",
+"e_006479": "l_koizumi_line|n_ryumai|n_higashi_koizumi|route=r_koizumi_line_ota_higashi_koizumi",
 "e_006648": "l_seibu_chichibu_line|n_yokoze|n_seibu_chichibu",
 "e_006679": "l_seibuen_line|n_higashi_murayama|n_seibuen",
 "e_006758": "l_keisei_main_line|n_komaino_junction|n_higashi_narita_keisei|route=r_keisei_main_line_keisei_narita_higashi_narita",

@@ -111,8 +111,6 @@
 - {"line": "l_ou_main_line", "other": "l_uetsu_main_line", "at": "n_akita", "source": "wikipedia:111473148", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_ou_main_line", "other": "l_oga_line", "at": "n_oiwake_oga", "source": "wikipedia:111473148", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_ou_main_line", "other": "l_gono_line", "at": "n_higashi_noshiro", "source": "wikipedia:111473148", "verified": false, "valid": [null, "ongoing"], "side": "up"}
-- {"line": "l_ou_main_line", "other": "l_gono_line", "at": "n_kawabe", "source": "wikipedia:111473148", "verified": false, "valid": [null, "1918-09-25"], "side": "up", "track_valid": [null, "ongoing"]}
-- {"line": "l_ou_main_line", "other": "l_gono_line", "at": "n_kawabe", "source": "ja.wikipedia 五能線 rev111472962 ; 선형(N02/N05) DB edge_shape 방위 직접 계산 ; skyticket リゾートしらかみ 안내", "verified": true, "valid": ["[1918-09-25..1986-11-01]", "ongoing"], "side": "up"}
 - {"line": "l_ou_main_line", "other": "l_kuroishi_line", "at": "n_kawabe", "source": "wikipedia:111473148", "verified": false, "valid": [null, "1984-11-01"], "side": "down"}
 - {"line": "l_ou_main_line", "other": "l_tsugaru_line", "at": "n_aomori", "source": "wikipedia:111473148", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_yonesaka_line", "other": "l_flower_nagai_line", "at": "n_imaizumi", "source": "wikipedia:111580713", "verified": false, "valid": [null, "ongoing"], "side": "up"}
@@ -300,10 +298,6 @@
 - {"line": "l_hitahikosan_line", "other": "l_gotoji_line", "at": "n_tagawa_gotoji", "source": "wikipedia:110324185", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_hitahikosan_line", "other": "l_kamiyamada_line", "at": "n_buzen_kawasaki", "source": "wikipedia:110324185", "verified": false, "valid": [null, "1988-09-01"], "side": "up"}
 - {"line": "l_nichinan_line", "other": "l_nippo_main_line", "at": "n_minami_miyazaki", "source": "wikipedia:111131181", "verified": false, "valid": [null, "ongoing"], "side": "down"}
-- {"line": "l_nichinan_line", "other": "l_miyazaki_kuko_line", "at": "n_tayoshi", "source": "wikipedia:111131181", "verified": false, "valid": [null, "2026-03-14"], "side": "down", "track_valid": [null, "ongoing"]}
-- {"line": "l_nichinan_line", "other": "l_miyazaki_kuko_line", "at": "n_tayoshi", "source": "乗りものニュース 615383(JR九州 2025-12-12 발표 보도) ; ja.wikipedia 宮崎空港線 rev111001852 ; 선형(N02/N05) DB edge_shape 방위 직접 계산", "verified": true, "valid": ["2026-03-14", "ongoing"], "side": "down"}
-- {"line": "l_miyazaki_kuko_line", "other": "l_nichinan_line", "at": "n_tayoshi", "source": "wikipedia:111001852", "verified": false, "valid": [null, "2026-03-14"], "side": "down", "track_valid": [null, "ongoing"]}
-- {"line": "l_miyazaki_kuko_line", "other": "l_nichinan_line", "at": "n_tayoshi", "source": "乗りものニュース 615383(JR九州 2025-12-12 발표 보도) ; ja.wikipedia 宮崎空港線 rev111001852 ; 선형(N02/N05) DB edge_shape 방위 직접 계산", "verified": true, "valid": ["2026-03-14", "ongoing"], "side": "down", "continue": true}
 - {"line": "l_kitto_line", "other": "l_hisatsu_line", "at": "n_yoshimatsu", "source": "wikipedia:111001666", "verified": false, "valid": [null, "1959-05-01"], "side": "up", "track_valid": [null, "ongoing"]}
 - {"line": "l_kitto_line", "other": "l_hisatsu_line", "at": "n_yoshimatsu", "source": "wikipedia:111001666", "verified": false, "valid": ["2000-03-11", "ongoing"], "side": "up", "track_valid": [null, "ongoing"]}
 - {"line": "l_kitto_line", "other": "l_hisatsu_line", "at": "n_yoshimatsu", "source": "ja.wikipedia 吉都線 rev111001666·肥薩線 rev111006182 ; 선형(N02/N05) DB edge_shape 방위 직접 계산 ; NDL 전문 검색 스니펫 鉄道ジャーナル 154(1979-12)", "verified": true, "valid": ["1959-05-01", "2000-03-11"], "side": "up", "continue": true}
@@ -326,8 +320,6 @@
 - {"line": "l_takasago_line", "other": "l_sanyo_main_line", "at": "n_kakogawa", "source": "wikipedia:108593374", "verified": false, "valid": [null, "1984-12-01"], "side": "up"}
 - {"line": "l_miki_line", "other": "l_kakogawa_line", "at": "n_yakujin", "source": "wikipedia:111315588", "verified": false, "valid": [null, "1985-04-01"], "side": "down"}
 - {"line": "l_gannichi_line", "other": "l_gantoku_line", "at": "n_kawanishi_gannichi", "source": "wikipedia:108908369", "verified": false, "valid": [null, "1987-07-25"], "side": "down"}
-- {"line": "l_miyazu_line", "other": "l_maizuru_line", "at": "n_nishi_maizuru", "source": "wikipedia:110081372", "verified": false, "valid": [null, "1950-01-01"], "side": "up", "track_valid": [null, "1990-04-01"]}
-- {"line": "l_miyazu_line", "other": "l_maizuru_line", "at": "n_nishi_maizuru", "source": "ja.wikipedia 宮福線 rev111379181·宮舞線 ; NDL 전문 검색 스니펫 全国鉄道事情大研究 京都・滋賀篇(1992) ; 선형(N02/N05) DB edge_shape 방위 직접 계산", "verified": true, "valid": ["[1950-01-01..1974-12-31]", "1990-04-01"], "side": "up", "continue": true}
 - {"line": "l_miyazu_line", "other": "l_miyafuku_line", "at": "n_miyazu", "source": "wikipedia:110081372", "verified": false, "valid": [null, "1990-04-01"], "side": "down"}
 - {"line": "l_sanko_line", "other": "l_geibi_line", "at": "n_miyoshi", "source": "wikipedia:111030960", "verified": false, "valid": [null, "2018-04-01"], "side": "up"}
 - {"line": "l_marumori_line", "other": "l_tohoku_main_line", "at": "n_tsukinoki", "source": "wikipedia:111170784", "verified": false, "valid": [null, "1986-07-01"], "side": "down"}
@@ -490,8 +482,6 @@
 - {"line": "l_kyoto_main_line", "other": "l_arashiyama_line", "at": "n_katsura", "source": "wikipedia:110983908", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_takarazuka_main_line", "other": "l_imazu_line", "at": "n_takarazuka_hankyu", "source": "wikipedia:109449986", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_minoo_line", "other": "l_takarazuka_main_line", "at": "n_ishibashi_handai_mae", "source": "wikipedia:109149519", "verified": false, "valid": [null, "ongoing"], "side": "down"}
-- {"line": "l_tenjin_omuta_line", "other": "l_dazaifu_line", "at": "n_nishitetsu_futsukaichi", "source": "wikipedia:111320592", "verified": false, "valid": [null, "1937-10-01"], "side": "up", "track_valid": [null, "ongoing"]}
-- {"line": "l_tenjin_omuta_line", "other": "l_dazaifu_line", "at": "n_nishitetsu_futsukaichi", "source": "ja.wikipedia 西鉄太宰府線 rev110448044 ; NDL 전문 검색 스니펫 鉄道ピクトリアル 292(1974-04) 西鉄 특집 ; NDL 전문 검색 스니펫 鉄道ピクトリアル 619(1996-04)", "verified": true, "valid": ["[1937-10-01..1974-04-30]", "ongoing"], "side": "up"}
 - {"line": "l_tenjin_omuta_line", "other": "l_okawa_line", "at": "n_daizenji", "source": "wikipedia:111320592", "verified": false, "valid": [null, "1937-10-01"], "side": "up"}
 - {"line": "l_amagi_line_nishi_nippon", "other": "l_tenjin_omuta_line", "at": "n_miyanojin", "source": "wikipedia:110327934", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_sanyo_main_line_sanyo", "other": "l_aboshi_line", "at": "n_shikama_sanyo", "source": "wikipedia:111474989", "verified": false, "valid": [null, "ongoing"], "side": "down"}
@@ -512,8 +502,6 @@
 - {"line": "l_miyazu_line_kyoto_tango_railway_willer_trains", "other": "l_maizuru_line", "at": "n_nishi_maizuru", "source": "wikipedia:110081372", "verified": false, "valid": [null, "1990-04-01"], "side": "up", "track_valid": [null, "ongoing"]}
 - {"line": "l_miyazu_line_kyoto_tango_railway_willer_trains", "other": "l_maizuru_line", "at": "n_nishi_maizuru", "source": "wikipedia:110081372", "verified": false, "valid": ["2008-03-15", "ongoing"], "side": "up", "track_valid": [null, "ongoing"]}
 - {"line": "l_miyazu_line_kyoto_tango_railway_willer_trains", "other": "l_maizuru_line", "at": "n_nishi_maizuru", "source": "ja.wikipedia 宮福線 rev111379181·宮舞線 ; NDL 전문 검색 스니펫 全国鉄道事情大研究 京都・滋賀篇(1992) ; 선형(N02/N05) DB edge_shape 방위 직접 계산", "verified": true, "valid": ["1990-04-01", "2008-03-15"], "side": "up", "continue": true}
-- {"line": "l_miyazu_line_kyoto_tango_railway_willer_trains", "other": "l_miyafuku_line", "at": "n_miyazu", "source": "wikipedia:110081372", "verified": false, "valid": [null, "1990-04-01"], "side": "down", "track_valid": [null, "ongoing"]}
-- {"line": "l_miyazu_line_kyoto_tango_railway_willer_trains", "other": "l_miyafuku_line", "at": "n_miyazu", "source": "NDL 전문 검색 스니펫 全国鉄道事情大研究 京都・滋賀篇(1992) ; ja.wikipedia 京都丹後鉄道宮福線 rev111379181 ; 선형(N02/N05) DB edge_shape 방위 직접 계산", "verified": true, "valid": ["[1990-04-01..1992-12-31]", "ongoing"], "side": "down"}
 - {"line": "l_kurama_line", "other": "l_eizan_main_line", "at": "n_takaragaike", "source": "wikipedia:110244512", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_arima_line", "other": "l_ao_line", "at": "n_suzurandai", "source": "wikipedia:111506322", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_arima_line", "other": "l_sanda_line", "at": "n_arimaguchi", "source": "wikipedia:111506322", "verified": false, "valid": [null, "ongoing"], "side": "down"}
@@ -706,8 +694,6 @@
 - {"line": "l_yamatomachi_line", "other": "l_chokan_line", "at": "n_shimonoseki_sanyo", "source": "derived", "verified": false, "valid": [null, "1969-10-30"], "continue": true}
 - {"line": "l_chuo_main_line", "other": "l_tokaido_main_line", "at": "n_nagoya", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_tokaido_main_line", "other": "l_chuo_main_line", "at": "n_nagoya", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_dazaifu_line", "other": "l_tenjin_omuta_line", "at": "n_nishitetsu_futsukaichi", "source": "derived", "verified": false, "valid": [null, "1937-10-01"], "continue": true, "track_valid": [null, "ongoing"]}
-- {"line": "l_dazaifu_line", "other": "l_tenjin_omuta_line", "at": "n_nishitetsu_futsukaichi", "source": "ja.wikipedia 西鉄太宰府線 rev110448044 ; NDL 전문 검색 스니펫 鉄道ピクトリアル 292(1974-04) 西鉄 특집 ; NDL 전문 검색 스니펫 鉄道ピクトリアル 619(1996-04)", "verified": true, "valid": ["[1937-10-01..1974-04-30]", "ongoing"], "continue": true}
 - {"line": "l_dobashi_line", "other": "l_muromachi_line", "at": "n_shintokiwabashi", "source": "derived", "verified": false, "valid": [null, "1968-03-31"], "continue": true}
 - {"line": "l_muromachi_line", "other": "l_dobashi_line", "at": "n_shintokiwabashi", "source": "derived", "verified": false, "valid": [null, "1968-03-31"], "side": "down"}
 - {"line": "l_dobashi_line", "other": "l_suidobashi_line", "at": "n_shintokiwabashi", "source": "derived", "verified": false, "valid": [null, "1968-03-31"], "continue": true}
@@ -837,8 +823,6 @@
 - {"line": "l_sambashi_line", "other": "l_gomen_line", "at": "n_harimayabashi", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_gono_line", "other": "l_ou_main_line", "at": "n_higashi_noshiro", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_kuroishi_line", "other": "l_gono_line", "at": "n_kawabe", "source": "derived", "verified": false, "valid": [null, "1984-11-01"], "continue": true}
-- {"line": "l_gono_line", "other": "l_ou_main_line", "at": "n_kawabe", "source": "derived", "verified": false, "valid": [null, "1918-09-25"], "continue": true, "track_valid": [null, "ongoing"]}
-- {"line": "l_gono_line", "other": "l_ou_main_line", "at": "n_kawabe", "source": "ja.wikipedia 五能線 rev111472962 ; 선형(N02/N05) DB edge_shape 방위 직접 계산 ; skyticket リゾートしらかみ 안내", "verified": true, "valid": ["[1918-09-25..1986-11-01]", "ongoing"], "continue": true}
 - {"line": "l_gose_line", "other": "l_minami_osaka_line", "at": "n_shakudo", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_gotanda_line", "other": "l_meguro_line_toei", "at": "n_seishokomae", "source": "derived", "verified": false, "valid": [null, "1967-12-10"], "continue": true}
 - {"line": "l_meguro_line_toei", "other": "l_gotanda_line", "at": "n_seishokomae", "source": "derived", "verified": false, "valid": [null, "1967-12-10"], "side": "down"}
@@ -913,8 +897,6 @@
 - {"line": "l_ou_main_line", "other": "l_hanawa_line", "at": "n_odate", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_hanazonobashi_line", "other": "l_honmachi_line_transportation_bureau_city_of_yokohama", "at": "n_nihonodorikenchomae", "source": "derived", "verified": false, "valid": [null, "1972-04-01"], "continue": true}
 - {"line": "l_honmachi_line_transportation_bureau_city_of_yokohama", "other": "l_hanazonobashi_line", "at": "n_nihonodorikenchomae", "source": "derived", "verified": false, "valid": [null, "1972-04-01"], "continue": true}
-- {"line": "l_hankai_line_osaka_city", "other": "l_nishidotomboritennoji_line", "at": "n_ashiharabashi_osaka_city", "source": "derived", "verified": false, "valid": [null, "1968-10-01"], "continue": true}
-- {"line": "l_nishidotomboritennoji_line", "other": "l_hankai_line_osaka_city", "at": "n_ashiharabashi_osaka_city", "source": "derived", "verified": false, "valid": [null, "1968-10-01"], "side": "down"}
 - {"line": "l_hanshin_main_line", "other": "l_kobe_kosoku_line_hanshin", "at": "n_motomachi_hanshin", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_kobe_kosoku_line_hanshin", "other": "l_hanshin_main_line", "at": "n_motomachi_hanshin", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_hanwa_freight_line", "other": "l_hanwa_line", "at": "n_sugimotocho", "source": "derived", "verified": false, "valid": [null, "1989-04-XX"], "continue": true}
@@ -1173,8 +1155,6 @@
 - {"line": "l_iwanai_line", "other": "l_hakodate_main_line", "at": "n_kozawa", "source": "derived", "verified": false, "valid": [null, "1985-07-01"], "continue": true}
 - {"line": "l_iwate_galaxy_railway_line", "other": "l_tohoku_main_line", "at": "n_metoki", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_tohoku_main_line", "other": "l_iwate_galaxy_railway_line", "at": "n_metoki", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
-- {"line": "l_izumibashi_line", "other": "l_shinohashi_line", "at": "n_suitengumae_toei", "source": "derived", "verified": false, "valid": [null, "1970-03-27"], "continue": true}
-- {"line": "l_shinohashi_line", "other": "l_izumibashi_line", "at": "n_suitengumae_toei", "source": "derived", "verified": false, "valid": [null, "1970-03-27"], "side": "up"}
 - {"line": "l_izumibashi_line", "other": "l_minowa_line", "at": "n_ueno_ekimae", "source": "derived", "verified": false, "valid": [null, "1969-10-26"], "continue": true}
 - {"line": "l_minowa_line", "other": "l_izumibashi_line", "at": "n_ueno_ekimae", "source": "derived", "verified": false, "valid": [null, "1969-10-26"], "continue": true}
 - {"line": "l_izumibashi_line", "other": "l_ueno_line", "at": "n_ueno_ekimae", "source": "derived", "verified": false, "valid": [null, "1970-03-27"], "continue": true}
@@ -1576,8 +1556,6 @@
 - {"line": "l_miyada_line", "other": "l_chikuho_main_line", "at": "n_katsuno", "source": "derived", "verified": false, "valid": [null, "1989-12-23"], "continue": true}
 - {"line": "l_miyada_line_freight", "other": "l_miyada_line", "at": "n_isomitsu", "source": "derived", "verified": false, "valid": [null, "1989-12-23"], "continue": true}
 - {"line": "l_miyada_line", "other": "l_miyada_line_freight", "at": "n_isomitsu", "source": "derived", "verified": false, "valid": [null, "1989-12-23"]}
-- {"line": "l_miyafuku_line", "other": "l_miyazu_line_kyoto_tango_railway_willer_trains", "at": "n_miyazu", "source": "derived", "verified": false, "valid": [null, "1990-04-01"], "continue": true, "track_valid": [null, "ongoing"]}
-- {"line": "l_miyafuku_line", "other": "l_miyazu_line_kyoto_tango_railway_willer_trains", "at": "n_miyazu", "source": "NDL 전문 검색 스니펫 全国鉄道事情大研究 京都・滋賀篇(1992) ; ja.wikipedia 京都丹後鉄道宮福線 rev111379181 ; 선형(N02/N05) DB edge_shape 방위 직접 계산", "verified": true, "valid": ["[1990-04-01..1992-12-31]", "ongoing"], "continue": true}
 - {"line": "l_miyako_line", "other": "l_rias_line", "at": "n_miyako", "source": "derived", "verified": false, "valid": [null, "1984-04-01"], "continue": true}
 - {"line": "l_rias_line", "other": "l_miyako_line", "at": "n_miyako", "source": "derived", "verified": false, "valid": [null, "1984-04-01"], "side": "down"}
 - {"line": "l_yamada_line", "other": "l_miyako_line", "at": "n_miyako", "source": "derived", "verified": false, "valid": [null, "1984-04-01"], "side": "up"}
@@ -1590,8 +1568,6 @@
 - {"line": "l_tramway_main_line", "other": "l_miyashita_line", "at": "n_denki_building_mae", "source": "derived", "verified": false, "valid": [null, "1964-11-08"], "side": "down"}
 - {"line": "l_miyashita_line", "other": "l_tobu_line", "at": "n_higashidenjigata", "source": "derived", "verified": false, "valid": [null, "1964-11-08"], "continue": true}
 - {"line": "l_tobu_line", "other": "l_miyashita_line", "at": "n_higashidenjigata", "source": "derived", "verified": false, "valid": [null, "1964-11-08"], "side": "down"}
-- {"line": "l_maizuru_line", "other": "l_miyazu_line", "at": "n_nishi_maizuru", "source": "derived", "verified": false, "valid": [null, "1950-01-01"], "side": "up", "track_valid": [null, "1990-04-01"]}
-- {"line": "l_maizuru_line", "other": "l_miyazu_line", "at": "n_nishi_maizuru", "source": "ja.wikipedia 宮福線 rev111379181·宮舞線 ; NDL 전문 검색 스니펫 全国鉄道事情大研究 京都・滋賀篇(1992) ; 선형(N02/N05) DB edge_shape 방위 직접 계산", "verified": true, "valid": ["[1950-01-01..1974-12-31]", "1990-04-01"], "side": "up", "continue": true}
 - {"line": "l_miyazu_line", "other": "l_sanin_main_line", "at": "n_toyooka", "source": "derived", "verified": false, "valid": [null, "1990-04-01"], "continue": true}
 - {"line": "l_sanin_main_line", "other": "l_miyazu_line", "at": "n_toyooka", "source": "derived", "verified": false, "valid": [null, "1990-04-01"], "side": "down"}
 - {"line": "l_maizuru_line", "other": "l_miyazu_line_kyoto_tango_railway_willer_trains", "at": "n_nishi_maizuru", "source": "derived", "verified": false, "valid": [null, "1990-04-01"], "side": "up", "track_valid": [null, "ongoing"]}
@@ -1729,8 +1705,6 @@
 - {"line": "l_nippo_main_line_freight", "other": "l_nippo_main_line", "at": "n_nishi_oita", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_nippo_main_line", "other": "l_nippo_main_line_freight", "at": "n_nishi_oita", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
 - {"line": "l_nishi_kyushu_line", "other": "l_sasebo_line", "at": "n_arita", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
-- {"line": "l_nishidotomboritennoji_line", "other": "l_kujokozu_line", "at": "n_sakuragawa_2_chome", "source": "derived", "verified": false, "valid": [null, "1968-10-01"], "continue": true}
-- {"line": "l_kujokozu_line", "other": "l_nishidotomboritennoji_line", "at": "n_sakuragawa_2_chome", "source": "derived", "verified": false, "valid": [null, "1968-10-01"], "side": "up"}
 - {"line": "l_nishidotomboritennoji_line", "other": "l_sakuragawanakanoshima_line", "at": "n_sakuragawa_2_chome", "source": "derived", "verified": false, "valid": [null, "1968-10-01"], "continue": true}
 - {"line": "l_sakuragawanakanoshima_line", "other": "l_nishidotomboritennoji_line", "at": "n_sakuragawa_2_chome", "source": "derived", "verified": false, "valid": [null, "1968-10-01"], "continue": true}
 - {"line": "l_nishidotomboritennoji_line", "other": "l_tennojiabeno_line", "at": "n_tennojisaimonmae", "source": "derived", "verified": false, "valid": [null, "1968-10-01"], "continue": true}
@@ -1838,8 +1812,6 @@
 - {"line": "l_tomizaka_line", "other": "l_otsuka_line", "at": "n_denzuinmae", "source": "derived", "verified": false, "valid": [null, "1971-03-18"], "side": "up"}
 - {"line": "l_otsuka_line", "other": "l_arakawa_line", "at": "n_otsuka_ekimae", "source": "derived", "verified": false, "valid": [null, "1971-03-18"], "continue": true}
 - {"line": "l_arakawa_line", "other": "l_otsuka_line", "at": "n_otsuka_ekimae", "source": "derived", "verified": false, "valid": [null, "1971-03-18"], "side": "down"}
-- {"line": "l_otsumachi_line", "other": "l_sakaemachi_line", "at": "n_sakae_nagoya_city", "source": "derived", "verified": false, "valid": [null, "1968-02-01"], "continue": true}
-- {"line": "l_sakaemachi_line", "other": "l_otsumachi_line", "at": "n_sakae_nagoya_city", "source": "derived", "verified": false, "valid": [null, "1968-02-01"], "side": "up"}
 - {"line": "l_ou_main_line", "other": "l_tohoku_main_line", "at": "n_aomori", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_tohoku_main_line", "other": "l_ou_main_line", "at": "n_aomori", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_ou_main_line", "other": "l_tohoku_main_line", "at": "n_fukushima_ou_main", "source": "derived", "verified": false, "valid": [null, "1991-11-03"], "continue": true}
@@ -2054,8 +2026,6 @@
 - {"line": "l_toko_line", "other": "l_takaokaencho_line", "at": "n_tsurumakoen", "source": "derived", "verified": false, "valid": [null, "1972-03-01"], "continue": true}
 - {"line": "l_sanyo_main_line", "other": "l_takasago_line", "at": "n_kakogawa", "source": "derived", "verified": false, "valid": [null, "1984-12-01"], "side": "up"}
 - {"line": "l_tohoku_main_line", "other": "l_takasaki_line", "at": "n_omiya", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
-- {"line": "l_takasaki_line_tobu", "other": "l_ikaho_line", "at": "n_shibukawashinmachi", "source": "derived", "verified": false, "valid": ["1910-09-24", "1953-07-01"], "continue": true}
-- {"line": "l_ikaho_line", "other": "l_takasaki_line_tobu", "at": "n_shibukawashinmachi", "source": "derived", "verified": false, "valid": ["1910-09-24", "1953-07-01"], "side": "down"}
 - {"line": "l_takashinohama_line", "other": "l_nankai_main_line", "at": "n_hagoromo", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_tokaido_main_line", "other": "l_takayama_main_line", "at": "n_gifu", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_takayama_main_line", "other": "l_ainokaze_toyama_railway_line", "at": "n_toyama", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
@@ -2216,8 +2186,6 @@
 - {"line": "l_tramway_main_line", "other": "l_tramway_toyama_city_center_line", "at": "n_nishicho", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_tramway_yasunoya_line", "other": "l_tramway_kureha_line", "at": "n_yasunoya", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_tramway_kureha_line", "other": "l_tramway_yasunoya_line", "at": "n_yasunoya", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
-- {"line": "l_tsukiji_line", "other": "l_chiyodabashi_line", "at": "n_kayabacho_tsukiji", "source": "derived", "verified": false, "valid": [null, "1971-03-18"], "continue": true}
-- {"line": "l_chiyodabashi_line", "other": "l_tsukiji_line", "at": "n_kayabacho_tsukiji", "source": "derived", "verified": false, "valid": [null, "1971-03-18"], "side": "up"}
 - {"line": "l_tsukiji_line_branch", "other": "l_tsukiji_line_nagoya_city", "at": "n_inaeicho_tsukiji_line_nagoya_city", "source": "derived", "verified": false, "valid": [null, "1971-12-01"], "continue": true}
 - {"line": "l_tsukiji_line_nagoya_city", "other": "l_tsukiji_line_branch", "at": "n_inaeicho_tsukiji_line_nagoya_city", "source": "derived", "verified": false, "valid": [null, "1971-12-01"], "side": "down"}
 - {"line": "l_tsukiji_line_nagoya_city", "other": "l_chikko_line_nagoya_city", "at": "n_tsukiji_guchi", "source": "derived", "verified": false, "valid": [null, "1971-12-01"], "continue": true}
@@ -2948,6 +2916,8 @@
 - {"line": "l_hanshin_main_line", "other": "l_mukogawa_line", "at": "n_mukogawa", "source": "https://ja.wikipedia.org/w/index.php?oldid=110949472", "verified": true, "valid": ["1985-04-13", "ongoing"], "side": "down"}
 - {"line": "l_tramway_toyama_station_north_south_link", "other": "l_tramway_branch_line", "at": "n_toyama_chiho_branch_junction", "source": "https://ja.wikipedia.org/w/index.php?oldid=109684687", "verified": true, "valid": ["2015-03-14", "ongoing"], "continue": true}
 - {"line": "l_tramway_branch_line", "other": "l_tramway_toyama_station_north_south_link", "at": "n_toyama_chiho_branch_junction", "source": "https://ja.wikipedia.org/w/index.php?oldid=109684687", "verified": true, "valid": ["2015-03-14", "ongoing"], "side": "up"}
+- {"line": "l_tramway_toyama_station_north_south_link", "other": "l_tramway_branch_line", "at": "n_toyama_chiho_branch_junction", "source": "https://ja.wikipedia.org/w/index.php?oldid=109684687", "verified": true, "valid": ["2015-03-14", "ongoing"], "continue": true}
+- {"line": "l_tramway_branch_line", "other": "l_tramway_toyama_station_north_south_link", "at": "n_toyama_chiho_branch_junction", "source": "https://ja.wikipedia.org/w/index.php?oldid=109684687", "verified": true, "valid": ["2015-03-14", "ongoing"], "side": "down"}
 - {"line": "l_itsukaichi_line", "other": "l_hachiko_line", "at": "n_haijima", "source": "https://ja.wikipedia.org/w/index.php?oldid=109751865; https://www.haisenryakuzu.net/documents/jr/east/itsukaichi/ver010/; https://www.haisenryakuzu.net/documents/jr/east/itsukaichi/", "verified": true, "valid": ["[1931-12-10..2012-09-30]", "ongoing"], "continue": true}
 - {"line": "l_hachiko_line", "other": "l_itsukaichi_line", "at": "n_haijima", "source": "https://ja.wikipedia.org/w/index.php?oldid=109751865; https://www.haisenryakuzu.net/documents/jr/east/itsukaichi/ver010/; https://www.haisenryakuzu.net/documents/jr/east/itsukaichi/", "verified": true, "valid": ["[1931-12-10..2012-09-30]", "ongoing"], "side": "down"}
 - {"line": "l_horai_yachigashira_line", "other": "l_hakodate_tram_main_line", "at": "n_jujigai", "source": "https://ja.wikipedia.org/w/index.php?oldid=111537183; https://ja.wikipedia.org/w/index.php?oldid=108306557; https://wakouji.sakura.ne.jp/hakodate/rosen2.htm; 『運転協会誌』31(6) 1989-06 (NDL 2868105); 『鉄道ピクトリアル』19(臨増) 1969-04 (NDL 3294356); 『鉄道ジャーナル』6(1) 1972-01 (NDL 3330108); 『鉄道ピクトリアル』30(臨増) 1980-12 (NDL 3294518)", "verified": true, "valid": ["1913-10-30", "1992-04-01"], "continue": true}
@@ -3058,8 +3028,8 @@
 - {"line": "l_kamiegawa_line", "other": "l_meidocho_line", "at": "n_meidocho", "source": "名古屋市交通局 運転系統図 1962-03 (tsushima-keibendo 스캔)", "verified": true, "valid": ["1923-01-05", "1971-02-01"], "side": "down", "continue": true}
 - {"line": "l_noto_line", "other": "l_nanao_line", "at": "n_anamizu", "source": "위키 のと鉄道七尾線 rev109555930 ; GSI ort_old10 z15·z16", "verified": true, "valid": ["1959-06-15", "1988-03-25"], "continue": true}
 - {"line": "l_nanao_line", "other": "l_noto_line", "at": "n_anamizu", "source": "위키 のと鉄道七尾線 rev109555930 ; GSI ort_old10 z15·z16", "verified": true, "valid": ["1959-06-15", "1988-03-25"], "side": "down", "continue": true}
-- {"line": "l_otsumachi_line", "other": "l_higashikataha_line", "at": "n_otsubashi", "source": "名古屋市交通局 運転系統図 1962-03 (tsushima-keibendo 스캔) ; 위키 名古屋市電高岳線 rev108244759", "verified": true, "valid": ["1924-07-20", "1968-02-01"], "continue": true}
-- {"line": "l_higashikataha_line", "other": "l_otsumachi_line", "at": "n_otsubashi", "source": "名古屋市交通局 運転系統図 1962-03 (tsushima-keibendo 스캔) ; 위키 名古屋市電高岳線 rev108244759", "verified": true, "valid": ["1924-07-20", "1968-02-01"], "side": "up", "continue": true}
+- {"line": "l_otsumachi_line", "other": "l_higashikataha_line", "at": "n_otsubashi", "source": "名古屋市交通局 運転系統図 1962-03 (tsushima-keibendo 스캔) ; 위키 名古屋市電高岳線 rev108244759", "verified": true, "valid": ["[1950-01-01..1950-10-31]", "1968-02-01"], "continue": true}
+- {"line": "l_higashikataha_line", "other": "l_otsumachi_line", "at": "n_otsubashi", "source": "名古屋市交通局 運転系統図 1962-03 (tsushima-keibendo 스캔) ; 위키 名古屋市電高岳線 rev108244759", "verified": true, "valid": ["[1950-01-01..1950-10-31]", "1968-02-01"], "side": "up", "continue": true}
 - {"line": "l_sakaemachi_line", "other": "l_sasashima_line", "at": "n_sasashimacho", "source": "NDL 13934688 idx19·idx47 ; 위키 名古屋市電葵町線 rev107979751", "verified": true, "valid": ["1937-04-16", "1971-02-01"], "continue": true}
 - {"line": "l_sasashima_line", "other": "l_sakaemachi_line", "at": "n_sasashimacho", "source": "NDL 13934688 idx19·idx47 ; 위키 名古屋市電葵町線 rev107979751", "verified": true, "valid": ["1937-04-16", "1971-02-01"], "side": "up", "continue": true}
 - {"line": "l_shimoegawa_line", "other": "l_sakaemachi_line", "at": "n_yanagibashi_oshikiri_line_yanagibashi_shimacho", "source": "NDL 13934688 idx36 ; 위키 名古屋市電葵町線 rev107979751", "verified": true, "valid": ["1911-06-24", "1971-02-01"], "continue": true}
@@ -3152,6 +3122,8 @@
 - {"line": "l_namari_line", "other": "l_hanamakionsen_line", "at": "n_nishihanamaki", "source": "ja.wikipedia 花巻電鉄 rev109665479 ; NDL 전문 검색 스니펫 鉄道ピクトリアル 212(1968-07) ; NDL 전문 검색 스니펫 鉄道ピクトリアル 230(1969-11) 사진 설명", "verified": true, "valid": ["1925-08-01", "1965-06-01"], "side": "down", "continue": true}
 - {"line": "l_hanamakionsen_line", "other": "l_namari_line", "at": "n_nishihanamaki", "source": "ja.wikipedia 花巻電鉄 rev109665479 ; NDL 전문 검색 스니펫 鉄道ピクトリアル 212(1968-07) ; NDL 전문 검색 스니펫 鉄道ピクトリアル 230(1969-11) 사진 설명", "verified": true, "valid": ["1925-08-01", "[1966-03-23..1968-07-31]"], "continue": true}
 - {"line": "l_namari_line", "other": "l_hanamakionsen_line", "at": "n_nishihanamaki", "source": "ja.wikipedia 花巻電鉄 rev109665479 ; NDL 전문 검색 스니펫 鉄道ピクトリアル 212(1968-07) ; NDL 전문 검색 스니펫 鉄道ピクトリアル 230(1969-11) 사진 설명", "verified": true, "valid": ["1925-08-01", "[1966-03-23..1968-07-31]"], "continue": true}
+- {"line": "l_gono_line", "other": "l_ou_main_line", "at": "n_kawabe", "source": "ja.wikipedia 五能線 rev111472962 ; 선형(N02/N05) DB edge_shape 방위 직접 계산 ; skyticket リゾートしらかみ 안내", "verified": true, "valid": ["[1918-09-25..1986-11-01]", "ongoing"], "continue": true}
+- {"line": "l_ou_main_line", "other": "l_gono_line", "at": "n_kawabe", "source": "ja.wikipedia 五能線 rev111472962 ; 선형(N02/N05) DB edge_shape 방위 직접 계산 ; skyticket リゾートしらかみ 안내", "verified": true, "valid": ["[1918-09-25..1986-11-01]", "ongoing"], "side": "up"}
 - {"line": "l_shinjuku_line_toden", "other": "l_ushigome_line", "at": "n_yotsuyamitsuke", "source": "ja.wikipedia 東京都電車 12系統 ; NDL 13971067 林順信 1998 스니펫(6회차 audit6/B_cross) ; sassy 都電運転系統図 12系統(단축 뒤 그림)·연표", "verified": true, "valid": ["1905-08-12", "1970-03-27"], "side": "up", "continue": true}
 - {"line": "l_ushigome_line", "other": "l_shinjuku_line_toden", "at": "n_yotsuyamitsuke", "source": "ja.wikipedia 東京都電車 12系統 ; NDL 13971067 林順信 1998 스니펫(6회차 audit6/B_cross) ; sassy 都電運転系統図 12系統(단축 뒤 그림)·연표", "verified": true, "valid": ["1905-08-12", "1970-03-27"], "continue": true}
 - {"line": "l_chiyodabashi_line", "other": "l_marunouchi_line_toei", "at": "n_marunouchi_1_chome", "source": "ja.wikipedia 東京都電車 28系統 ; NDL 13971067 林順信 1998 스니펫(6회차) ; sassy 연표 10", "verified": true, "valid": ["1921-03-31", "1969-10-26"], "side": "up", "continue": true}
@@ -3181,6 +3153,10 @@
 - {"line": "l_omiya_line", "other": "l_kujo_line", "at": "n_kujoomiya", "source": "京都市電気局 「電車運轉系統圖」 昭和12年12月現在 (NDL 1686709 コマ15) ; Trolley.Net 京都市電配線図 1968(성적조서 1959 바탕) ; Trolley.Net 「市電交差点の渡り線」", "verified": true, "valid": ["1937-05-07", "1972-01-23"], "side": "down", "continue": true}
 - {"line": "l_kyoto_line", "other": "l_keihan_main_line", "at": "n_tambabashi", "source": "ja.wikipedia 近鉄京都線 rev110958649·京阪宇治線 rev109938945 ; NDL 전문 검색 스니펫 鉄道ピクトリアル 553(1991-12) 사진 설명 ; NDL 전문 검색 스니펫 鉄道ピクトリアル 569(1992-12)", "verified": true, "valid": ["1947-04-01", "1968-12-20"], "side": "down", "continue": true}
 - {"line": "l_keihan_main_line", "other": "l_kyoto_line", "at": "n_tambabashi", "source": "ja.wikipedia 近鉄京都線 rev110958649·京阪宇治線 rev109938945 ; NDL 전문 검색 스니펫 鉄道ピクトリアル 553(1991-12) 사진 설명 ; NDL 전문 검색 스니펫 鉄道ピクトリアル 569(1992-12)", "verified": true, "valid": ["1947-04-01", "1968-12-20"], "other_route": "r_kyoto_line_fushimi_kintetsu_momoyamagoryo_mae", "side": "down", "continue": true}
+- {"line": "l_miyafuku_line", "other": "l_miyazu_line_kyoto_tango_railway_willer_trains", "at": "n_miyazu", "source": "NDL 전문 검색 스니펫 全国鉄道事情大研究 京都・滋賀篇(1992) ; ja.wikipedia 京都丹後鉄道宮福線 rev111379181 ; 선형(N02/N05) DB edge_shape 방위 직접 계산", "verified": true, "valid": ["[1990-04-01..1992-12-31]", "ongoing"], "continue": true}
+- {"line": "l_miyazu_line_kyoto_tango_railway_willer_trains", "other": "l_miyafuku_line", "at": "n_miyazu", "source": "NDL 전문 검색 스니펫 全国鉄道事情大研究 京都・滋賀篇(1992) ; ja.wikipedia 京都丹後鉄道宮福線 rev111379181 ; 선형(N02/N05) DB edge_shape 방위 직접 계산", "verified": true, "valid": ["[1990-04-01..1992-12-31]", "ongoing"], "side": "down"}
+- {"line": "l_miyazu_line", "other": "l_maizuru_line", "at": "n_nishi_maizuru", "source": "ja.wikipedia 宮福線 rev111379181·宮舞線 ; NDL 전문 검색 스니펫 全国鉄道事情大研究 京都・滋賀篇(1992) ; 선형(N02/N05) DB edge_shape 방위 직접 계산", "verified": true, "valid": ["[1950-01-01..1974-12-31]", "1990-04-01"], "continue": true}
+- {"line": "l_maizuru_line", "other": "l_miyazu_line", "at": "n_nishi_maizuru", "source": "ja.wikipedia 宮福線 rev111379181·宮舞線 ; NDL 전문 검색 스니펫 全国鉄道事情大研究 京都・滋賀篇(1992) ; 선형(N02/N05) DB edge_shape 방위 직접 계산", "verified": true, "valid": ["[1950-01-01..1974-12-31]", "1990-04-01"], "continue": true}
 - {"line": "l_jonan_line", "other": "l_honmachi_line", "at": "n_nishihoribata", "source": "ja.wikipedia 伊予鉄道本町線 rev111310023 ; NDL 전문 검색 스니펫 鉄道ピクトリアル 187(1966-08) ; NDL 전문 검색 스니펫 鉄道の旅 12(1982)", "verified": true, "valid": ["1948-07-01", "2018-03-01"], "continue": true}
 - {"line": "l_kannabe_line", "other": "l_ikasa_line", "at": "n_ibara_ikasa", "source": "ja.wikipedia 井笠鉄道神辺線 rev110826600 ; 地理院 ort_old10(1961–69) z17 직접 판독", "verified": true, "valid": ["1925-02-07", "1967-04-01"], "continue": true}
 - {"line": "l_ikasa_line", "other": "l_kannabe_line", "at": "n_ibara_ikasa", "source": "ja.wikipedia 井笠鉄道神辺線 rev110826600 ; 地理院 ort_old10(1961–69) z17 직접 판독", "verified": true, "valid": ["1925-02-07", "1967-04-01"], "continue": true}
@@ -3202,6 +3178,58 @@
 - {"line": "l_hohi_main_line", "other": "l_takamori_line_minami_aso", "at": "n_tateno", "source": "선형(N02/N05) DB edge_shape 방위 직접 계산 ; ja.wikipedia 南阿蘇鉄道高森線 rev110742911", "verified": true, "valid": ["2023-07-15", "ongoing"], "side": "down"}
 - {"line": "l_second_phase_line", "other": "l_first_phase_line", "at": "n_takamibaba", "source": "NDL 전문 검색 스니펫 鉄道ピクトリアル 223(1969-04) 鹿児島市 ; ja.wikipedia 鹿児島市交通局 rev111052650", "verified": true, "valid": ["[1915-12-17..1969-04-30]", "ongoing"], "continue": true}
 - {"line": "l_first_phase_line", "other": "l_second_phase_line", "at": "n_takamibaba", "source": "NDL 전문 검색 스니펫 鉄道ピクトリアル 223(1969-04) 鹿児島市 ; ja.wikipedia 鹿児島市交通局 rev111052650", "verified": true, "valid": ["[1915-12-17..1969-04-30]", "ongoing"], "side": "down"}
+- {"line": "l_miyazaki_kuko_line", "other": "l_nichinan_line", "at": "n_tayoshi", "source": "乗りものニュース 615383(JR九州 2025-12-12 발표 보도) ; ja.wikipedia 宮崎空港線 rev111001852 ; 선형(N02/N05) DB edge_shape 방위 직접 계산", "verified": true, "valid": ["2026-03-14", "ongoing"], "continue": true}
+- {"line": "l_nichinan_line", "other": "l_miyazaki_kuko_line", "at": "n_tayoshi", "source": "乗りものニュース 615383(JR九州 2025-12-12 발표 보도) ; ja.wikipedia 宮崎空港線 rev111001852 ; 선형(N02/N05) DB edge_shape 방위 직접 계산", "verified": true, "valid": ["2026-03-14", "ongoing"], "side": "down"}
+- {"line": "l_dazaifu_line", "other": "l_tenjin_omuta_line", "at": "n_nishitetsu_futsukaichi", "source": "ja.wikipedia 西鉄太宰府線 rev110448044 ; NDL 전문 검색 스니펫 鉄道ピクトリアル 292(1974-04) 西鉄 특집 ; NDL 전문 검색 스니펫 鉄道ピクトリアル 619(1996-04)", "verified": true, "valid": ["[1937-10-01..1974-04-30]", "ongoing"], "continue": true}
+- {"line": "l_tenjin_omuta_line", "other": "l_dazaifu_line", "at": "n_nishitetsu_futsukaichi", "source": "ja.wikipedia 西鉄太宰府線 rev110448044 ; NDL 전문 검색 스니펫 鉄道ピクトリアル 292(1974-04) 西鉄 특집 ; NDL 전문 검색 스니펫 鉄道ピクトリアル 619(1996-04)", "verified": true, "valid": ["[1937-10-01..1974-04-30]", "ongoing"], "side": "up"}
+- {"line": "l_yahiko_line", "other": "l_shinetsu_main_line", "at": "n_higashi_sanjo", "source": "자동 값(노선도)", "verified": true, "valid": ["1985-04-01", "ongoing"], "continue": true}
+- {"line": "l_shinetsu_main_line", "other": "l_yahiko_line", "at": "n_higashi_sanjo", "source": "자동 값(노선도)", "verified": true, "valid": ["1985-04-01", "ongoing"], "side": "up"}
+- {"line": "l_chikuhi_line", "other": "l_matsuura_line", "at": "n_imari", "source": "자동 값(노선도)", "verified": true, "valid": ["1944-04-13", "1988-04-01"], "continue": true}
+- {"line": "l_matsuura_line", "other": "l_chikuhi_line", "at": "n_imari", "source": "자동 값(노선도)", "verified": true, "valid": ["1944-04-13", "1988-04-01"], "side": "up", "continue": true}
+- {"line": "l_chikuhi_line", "other": "l_nishi_kyushu_line", "at": "n_imari", "source": "자동 값(노선도)", "verified": true, "valid": ["1988-04-01", "2002-03-01"], "continue": true}
+- {"line": "l_nishi_kyushu_line", "other": "l_chikuhi_line", "at": "n_imari", "source": "자동 값(노선도)", "verified": true, "valid": ["1988-04-01", "2002-03-01"], "side": "up", "continue": true}
+- {"line": "l_gono_line", "other": "l_ou_main_line", "at": "n_kawabe", "source": "자동 값(노선도)", "verified": true, "valid": ["1918-09-25", "ongoing"], "continue": true}
+- {"line": "l_ou_main_line", "other": "l_gono_line", "at": "n_kawabe", "source": "자동 값(노선도)", "verified": true, "valid": ["1918-09-25", "ongoing"], "side": "up"}
+- {"line": "l_shinanomachi_line", "other": "l_aoyama_line", "at": "n_kita_aoyama_1_chome", "source": "자동 값(노선도)", "verified": true, "valid": ["1906-03-03", "1963-10-01"], "continue": true}
+- {"line": "l_aoyama_line", "other": "l_shinanomachi_line", "at": "n_kita_aoyama_1_chome", "source": "자동 값(노선도)", "verified": true, "valid": ["1906-03-03", "1963-10-01"], "side": "down", "continue": true}
+- {"line": "l_tramway_yasunoya_line", "other": "l_tramway_branch_line", "at": "n_marunouchi_toyama_chiho", "source": "자동 값(노선도)", "verified": true, "valid": ["1952-08-15", "ongoing"], "continue": true}
+- {"line": "l_tramway_branch_line", "other": "l_tramway_yasunoya_line", "at": "n_marunouchi_toyama_chiho", "source": "자동 값(노선도)", "verified": true, "valid": ["1952-08-15", "ongoing"], "side": "down"}
+- {"line": "l_yamada_line", "other": "l_rias_line", "at": "n_miyako", "source": "자동 값(노선도)", "verified": true, "valid": ["2019-03-23", "ongoing"], "continue": true}
+- {"line": "l_rias_line", "other": "l_yamada_line", "at": "n_miyako", "source": "자동 값(노선도)", "verified": true, "valid": ["2019-03-23", "ongoing"], "side": "down"}
+- {"line": "l_miyafuku_line", "other": "l_miyazu_line_kyoto_tango_railway_willer_trains", "at": "n_miyazu", "source": "자동 값(노선도)", "verified": true, "valid": ["1990-04-01", "ongoing"], "continue": true}
+- {"line": "l_miyazu_line_kyoto_tango_railway_willer_trains", "other": "l_miyafuku_line", "at": "n_miyazu", "source": "자동 값(노선도)", "verified": true, "valid": ["1990-04-01", "ongoing"], "side": "down"}
+- {"line": "l_miyazu_line", "other": "l_maizuru_line", "at": "n_nishi_maizuru", "source": "자동 값(노선도)", "verified": true, "valid": ["1924-04-12", "1990-04-01"], "continue": true}
+- {"line": "l_maizuru_line", "other": "l_miyazu_line", "at": "n_nishi_maizuru", "source": "자동 값(노선도)", "verified": true, "valid": ["1924-04-12", "1990-04-01"], "continue": true}
+- {"line": "l_dazaifu_line", "other": "l_tenjin_omuta_line", "at": "n_nishitetsu_futsukaichi", "source": "자동 값(노선도)", "verified": true, "valid": ["1937-10-01", "ongoing"], "continue": true}
+- {"line": "l_tenjin_omuta_line", "other": "l_dazaifu_line", "at": "n_nishitetsu_futsukaichi", "source": "자동 값(노선도)", "verified": true, "valid": ["1937-10-01", "ongoing"], "side": "up"}
+- {"line": "l_sakuramachi_branch_line", "other": "l_hotarujaya_branch_line", "at": "n_shiyakusho", "source": "자동 값(노선도)", "verified": true, "valid": ["1954-03-01", "ongoing"], "continue": true}
+- {"line": "l_hotarujaya_branch_line", "other": "l_sakuramachi_branch_line", "at": "n_shiyakusho", "source": "자동 값(노선도)", "verified": true, "valid": ["1954-03-01", "ongoing"], "side": "up"}
+- {"line": "l_second_phase_line", "other": "l_first_phase_line", "at": "n_takamibaba", "source": "자동 값(노선도)", "verified": true, "valid": ["1915-12-17", "ongoing"], "continue": true}
+- {"line": "l_first_phase_line", "other": "l_second_phase_line", "at": "n_takamibaba", "source": "자동 값(노선도)", "verified": true, "valid": ["1915-12-17", "ongoing"], "side": "up"}
+- {"line": "l_takamori_line", "other": "l_hohi_main_line", "at": "n_tateno", "source": "자동 값(노선도)", "verified": true, "valid": ["1928-02-12", "1986-04-01"], "continue": true}
+- {"line": "l_hohi_main_line", "other": "l_takamori_line", "at": "n_tateno", "source": "자동 값(노선도)", "verified": true, "valid": ["1928-02-12", "1986-04-01"], "side": "up", "continue": true}
+- {"line": "l_takamori_line_minami_aso", "other": "l_hohi_main_line", "at": "n_tateno", "source": "자동 값(노선도)", "verified": true, "valid": ["2023-07-15", "ongoing"], "continue": true}
+- {"line": "l_hohi_main_line", "other": "l_takamori_line_minami_aso", "at": "n_tateno", "source": "자동 값(노선도)", "verified": true, "valid": ["2023-07-15", "ongoing"], "side": "up"}
+- {"line": "l_chikuhi_line", "other": "l_karatsu_line", "at": "n_yamamoto", "source": "자동 값(노선도)", "verified": true, "valid": ["1935-03-01", "ongoing"], "other_route": "r_karatsu_line", "continue": true}
+- {"line": "l_karatsu_line", "other": "l_chikuhi_line", "at": "n_yamamoto", "source": "자동 값(노선도)", "verified": true, "valid": ["1935-03-01", "ongoing"], "other_route": "r_chikuhi_line_yamamoto_imari", "side": "up", "continue": true}
+- {"line": "l_chikuhi_line", "other": "l_karatsu_line", "at": "n_yamamoto", "source": "자동 값(노선도)", "verified": true, "valid": ["1929-06-20", "1971-08-20"], "other_route": "r_karatsu_line_yamamoto_kishitake", "continue": true}
+- {"line": "l_karatsu_line", "other": "l_chikuhi_line", "at": "n_yamamoto", "source": "자동 값(노선도)", "verified": true, "valid": ["1929-06-20", "1971-08-20"], "other_route": "r_chikuhi_line_nijinomatsubara_yamamoto", "continue": true}
+- {"line": "l_miyazaki_kuko_line", "other": "l_nichinan_line", "at": "n_tayoshi", "source": "자동 값(노선도) ; ja.wikipedia 宮崎空港線 rev111001852", "verified": true, "valid": ["1996-07-18", "ongoing"], "continue": true}
+- {"line": "l_nichinan_line", "other": "l_miyazaki_kuko_line", "at": "n_tayoshi", "source": "자동 값(노선도) ; ja.wikipedia 宮崎空港線 rev111001852", "verified": true, "valid": ["1996-07-18", "ongoing"], "side": "down"}
+- {"line": "l_izumibashi_line", "other": "l_shinohashi_line", "at": "n_suitengumae_toei", "source": "東京市電気局『電気事業成績調書』昭和5年度末 電車運転系統表(높음) 「14 澁谷驛前–兩國 「赤坂見附、日比谷公園、築地、水天宮前」」", "verified": true, "valid": ["1904-05-15", "1970-03-27"], "continue": true}
+- {"line": "l_shinohashi_line", "other": "l_izumibashi_line", "at": "n_suitengumae_toei", "source": "東京市電気局『電気事業成績調書』昭和5年度末 電車運転系統表(높음) 「14 澁谷驛前–兩國 「赤坂見附、日比谷公園、築地、水天宮前」」", "verified": true, "valid": ["1904-05-15", "1970-03-27"], "side": "down", "continue": true}
+- {"line": "l_kakuozan_line", "other": "l_junkanhigashi_line", "at": "n_imaike_nagoya_city", "source": "名古屋市交通局『市営百年史』第2編第1章(높음) 「第５回国民体育大会…今池と大津橋の交差点に連絡線の新設を行い、都心と東南部住宅地との直通運転が可能」", "verified": true, "valid": ["[1950-01-01..1950-10-31]", "1967-02-01"], "side": "down", "continue": true}
+- {"line": "l_junkanhigashi_line", "other": "l_kakuozan_line", "at": "n_imaike_nagoya_city", "source": "名古屋市交通局『市営百年史』第2編第1章(높음) 「第５回国民体育大会…今池と大津橋の交差点に連絡線の新設を行い、都心と東南部住宅地との直通運転が可能」", "verified": true, "valid": ["[1950-01-01..1950-10-31]", "1967-02-01"], "side": "up", "continue": true}
+- {"line": "l_higashikataha_line", "other": "l_takaoka_line", "at": "n_higashikataha", "source": "ja.wikipedia 東片端線·高岳線(徳田1999)(중간) 「東片端線大津橋方面と高岳線清水口方面（北側）を結ぶ連絡線」", "verified": true, "valid": ["[1937-01-01..1949-12-31]", "1971-02-01"], "side": "down", "continue": true}
+- {"line": "l_takaoka_line", "other": "l_higashikataha_line", "at": "n_higashikataha", "source": "ja.wikipedia 東片端線·高岳線(徳田1999)(중간) 「東片端線大津橋方面と高岳線清水口方面（北側）を結ぶ連絡線」", "verified": true, "valid": ["[1937-01-01..1949-12-31]", "1971-02-01"], "side": "up", "continue": true}
+- {"line": "l_takasaki_line_tobu", "other": "l_ikaho_line", "at": "n_shibukawashinmachi", "source": "7회차 B_curves READY cross4:122(중간 둘) 「1914 伊香保 직통, 1922 중지」", "verified": true, "valid": ["[1911-01-01..1914-12-31]", "[1921-01-01..1922-12-31]"], "continue": true}
+- {"line": "l_ikaho_line", "other": "l_takasaki_line_tobu", "at": "n_shibukawashinmachi", "source": "7회차 B_curves READY cross4:122(중간 둘) 「1914 伊香保 직통, 1922 중지」", "verified": true, "valid": ["[1911-01-01..1914-12-31]", "[1921-01-01..1922-12-31]"], "side": "up", "continue": true}
+- {"line": "l_tsukiji_line", "other": "l_chiyodabashi_line", "at": "n_kayabacho_tsukiji", "source": "7회차 B_curves READY cross4:132(중간 둘) 「茅場町分岐 1948-07-10」", "verified": true, "valid": ["1948-07-10", "1971-03-18"], "continue": true}
+- {"line": "l_chiyodabashi_line", "other": "l_tsukiji_line", "at": "n_kayabacho_tsukiji", "source": "7회차 B_curves READY cross4:132(중간 둘) 「茅場町分岐 1948-07-10」", "verified": true, "valid": ["1948-07-10", "1971-03-18"], "side": "up", "continue": true}
+- {"line": "l_hankai_line_osaka_city", "other": "l_nishidotomboritennoji_line", "at": "n_ashiharabashi_osaka_city", "source": "7회차 B_curves READY cross4:38(중간 둘) 「기간 시작」", "verified": true, "valid": ["[1946-03-01..1946-04-30]", "1968-10-01"], "continue": true}
+- {"line": "l_nishidotomboritennoji_line", "other": "l_hankai_line_osaka_city", "at": "n_ashiharabashi_osaka_city", "source": "7회차 B_curves READY cross4:38(중간 둘) 「기간 시작」", "verified": true, "valid": ["[1946-03-01..1946-04-30]", "1968-10-01"], "side": "down", "continue": true}
+- {"line": "l_nishidotomboritennoji_line", "other": "l_kujokozu_line", "at": "n_sakuragawa_2_chome", "source": "7회차 B_curves READY cross4:89(중간 둘) 「31系統」", "verified": true, "valid": ["[1946-03-01..1959-12-31]", "1968-10-01"], "continue": true}
+- {"line": "l_kujokozu_line", "other": "l_nishidotomboritennoji_line", "at": "n_sakuragawa_2_chome", "source": "7회차 B_curves READY cross4:89(중간 둘) 「31系統」", "verified": true, "valid": ["[1946-03-01..1959-12-31]", "1968-10-01"], "side": "up", "continue": true}
 - {"line": "l_hakodate_main_line", "other": "l_hakodate_main_line", "other_route": "r_hakodate_main_line_sunagawa_kami_sunagawa", "at": "n_sunagawa", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_hakodate_main_line", "other": "l_hakodate_main_line", "other_route": "r_hakodate_main_line_bibai_minami_bibai", "at": "n_bibai", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_hakodate_main_line", "other": "l_hakodate_main_line", "other_route": "r_hakodate_main_line_onuma_mori", "at": "n_onuma", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}

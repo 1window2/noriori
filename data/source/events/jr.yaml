@@ -1896,7 +1896,7 @@
 - {"date": "1955-07-15", "type": "open_stop", "route": "r_shinetsu_main_line", "node": "n_kita_arai", "source": "wikipedia"}
 - {"date": "1921-08-15", "type": "open_stop", "route": "r_shinetsu_main_line", "node": "n_joetsumyoko_echigo_tokimeki", "source": "wikipedia"}
 - {"date": "1961-12-10", "type": "open_stop", "route": "r_shinetsu_main_line", "node": "n_minami_takada", "source": "wikipedia"}
-- {"date": "2002-XX-XX", "type": "close_stop", "route": "r_shinetsu_main_line", "node": "n_kasugayama_old", "source": "wikipedia"}
+- {"date": "2002-12-01", "type": "close_stop", "route": "r_shinetsu_main_line", "node": "n_kasugayama_old", "source": "wikipedia"}
 - {"date": "1928-10-26", "type": "open_stop", "route": "r_shinetsu_main_line", "node": "n_kasugayama_old", "source": "wikipedia"}
 - {"date": "1928-10-26", "type": "open_stop", "route": "r_shinetsu_main_line", "node": "n_kasugayama", "source": "wikipedia"}
 - {"date": "1902-07-01", "type": "open_stop", "route": "r_shinetsu_main_line", "node": "n_kuroi_shinetsu_main", "source": "wikipedia"}
