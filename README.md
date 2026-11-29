@@ -92,7 +92,7 @@ Where two stops or stations of the same name stood apart at the same time, we co
 - Whether the 鹿島臨海鉄道 大洗 through service ran after 1988
 - 秋田市電 新大工町線, September 1950 to February 1951: whether cars from 新大工町 ran on to 土崎 or to 県庁前 after the 県庁前 extension
 - Whether cars reversed and ran straight through at 名鉄 岩倉 (一宮線 and 岩倉支線, 1920–1964), 琴電 瓦町 (長尾線 to 琴平線, 1945–1951) and 豊橋 神明 (東田本線 to 柳生橋支線, 1946–1950)
-- 函館市電 十字街: which way the 宝来・谷地頭線 track faces today (the recorded services run toward 魚市場通, the map shape suggests the other side), and 東古市 (now 永平寺口): whether cars from 永平寺 and from 金津 reversed there to run on toward 福井.
+- 東古市 (now 永平寺口): whether cars from 永平寺 and from 金津 reversed there to run on toward 福井.
 - 上田交通 上田: whether the 別所線 and 真田傍陽線 tracks were connected inside the station (there was no through passenger service)
 - Stopping patterns of some services: 横須賀線 before 1980, 高崎線 before 1968, つばさ (1992), こまち and あさま (1997)
 - About 70 places where a closed branch or tram line met another line: which way the connecting curve faced, that is, toward which neighbouring stop cars could run straight on. About a third have one source and the rest have none. For 東京 the 電車運轉系統 tables in 東京市電気局『電気事業成績調書』 (NDL, public) list the main stops of each route and settle many of them; we have read only the 1932 table so far. Old route maps (運転系統図), track layouts and photos of the junctions are the most useful material.
