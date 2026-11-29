@@ -1470,8 +1470,6 @@
 - {"line": "l_kotobashi_line", "other": "l_komatsugawa_line", "at": "n_kinshibori", "source": "derived", "verified": false, "valid": [null, "1972-11-12"], "continue": true}
 - {"line": "l_komatsugawa_line", "other": "l_sarue_line", "at": "n_kinshibori", "source": "derived", "verified": false, "valid": [null, "1972-11-12"], "continue": true}
 - {"line": "l_sarue_line", "other": "l_komatsugawa_line", "at": "n_kinshibori", "source": "derived", "verified": false, "valid": [null, "1972-11-12"], "side": "down"}
-- {"line": "l_komatsugawa_line", "other": "l_ishiwara_line", "at": "n_kinshibori", "source": "derived", "verified": false, "valid": [null, "1971-03-18"], "continue": true}
-- {"line": "l_ishiwara_line", "other": "l_komatsugawa_line", "at": "n_kinshicho_ekimae", "source": "derived", "verified": false, "valid": [null, "1971-03-18"], "continue": true}
 - {"line": "l_kompoku_line", "other": "l_senmo_main_line", "at": "n_shiretoko_shari", "source": "derived", "verified": false, "valid": [null, "1970-12-01"], "continue": true}
 - {"line": "l_senmo_main_line", "other": "l_kompoku_line", "at": "n_shiretoko_shari", "source": "derived", "verified": false, "valid": [null, "1970-12-01"], "side": "up"}
 - {"line": "l_koromo_line", "other": "l_mikawa_line", "at": "n_uwagoromo", "source": "derived", "verified": false, "valid": [null, "1973-03-04"], "continue": true}
@@ -1479,8 +1477,6 @@
 - {"line": "l_kokudo_line", "other": "l_koshien_line", "at": "n_kamikoshien", "source": "derived", "verified": false, "valid": [null, "1975-05-06"], "side": "down"}
 - {"line": "l_kotobashi_line", "other": "l_sarue_line", "at": "n_kinshibori", "source": "derived", "verified": false, "valid": [null, "1972-11-12"], "continue": true}
 - {"line": "l_sarue_line", "other": "l_kotobashi_line", "at": "n_kinshibori", "source": "derived", "verified": false, "valid": [null, "1972-11-12"], "side": "up"}
-- {"line": "l_kotobashi_line", "other": "l_ishiwara_line", "at": "n_kinshibori", "source": "derived", "verified": false, "valid": [null, "1971-03-18"], "continue": true}
-- {"line": "l_ishiwara_line", "other": "l_kotobashi_line", "at": "n_kinshicho_ekimae", "source": "derived", "verified": false, "valid": [null, "1971-03-18"], "continue": true}
 - {"line": "l_kotobashi_line", "other": "l_ryogoku_station_spur_line", "at": "n_ryogoku_2_chome", "source": "derived", "verified": false, "valid": [null, "1968-03-31"], "continue": true}
 - {"line": "l_ryogoku_station_spur_line", "other": "l_kotobashi_line", "at": "n_ryogoku_2_chome", "source": "derived", "verified": false, "valid": [null, "1968-03-31"], "continue": true}
 - {"line": "l_kotoku_line", "other": "l_yosan_line", "at": "n_takamatsu_kotoku_old", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}

@@ -116,7 +116,12 @@ _JNOT0={(x_['line'],x_['other'],x_.get('at')) for x_ in json.load(open(os.path.j
 for _x in json.load(open(os.path.join(ROOT,'data','overrides','junction_side.json'),encoding='utf-8')):
     if any(k_ in _JNOT0 for k_ in ((_x['line'],_x['other'],_x['at']),(_x['other'],_x['line'],_x['at']),(_x['line'],_x['other'],None),(_x['other'],_x['line'],None))):
         WARN['junction_side_not'].append((_x['line'],_x['other'],_x['at']));continue
-    _hit=[j for j in junctions if (j['line'],j['other'],j.get('at'))==(_x['line'],_x['other'],_x['at'])]
+    # valid가 있으면 기간이 똑같은 연결 행에만 건다(같은 역·노선 쌍이 시기마다 다른 쪽으로 이어진 곳: 十字街). 맞는 행이 없으면 새로 만들지 않고 오류로 남긴다
+    _hit=[j for j in junctions if (j['line'],j['other'],j.get('at'))==(_x['line'],_x['other'],_x['at']) and ('valid' not in _x or list(j.get('valid') or [None,'ongoing'])==_x['valid'])]
+    if 'valid' in _x and not _hit:
+        # 생성 도중 컴파일(NORIORI_GEN)에는 근거 표 행이 아직 없을 수 있다
+        if not (os.environ.get('NORIORI_GEN') or os.environ.get('NORIORI_NEW_IDS')):raise SystemExit(f"junction_side: 기간이 맞는 연결 행이 없습니다 {_x['line']} {_x['other']} {_x['at']} {_x['valid']}")
+        continue
     # 위키에 분기 기록이 없는 연결은 사람이 확인한 값으로 만든다
     if not _hit:
         _hit=[dict(line=_x['line'],other=_x['other'],at=_x['at'],source='hand',verified=True,valid=[None,'ongoing'])]
@@ -2696,6 +2701,8 @@ print('선형으로 고친 분기 방향',len(WARN['side_geo_fix']),'손 행과 
 # 新栄町 公園線→栄町線 車道 쪽 곡선: 선형을 노선별 정류장 점으로 바로 그리자 십자 교차가 직각이 되어 방향이 비었음 (6회차 2026-11-28, 회귀 r5-xing2-45)
 _THTW=collections.defaultdict(set)
 for _x in _THR:
+    # 스위치백 직통이라고 밝힌 행은 쓰지 않는다: 되돌아 나가므로 갈래 선로가 방면 역과 같은 쪽에 있다
+    if _x.get('reverse') and _x.get('reverse') is not False:continue
     for _a,_b,_m,_tw,_pv in ((_x['a'],_x['b'],_x['at'][1],_x.get('a_toward'),(_x.get('from'),_x.get('to') or 'ongoing')),(_x['b'],_x['a'],_x['at'][0],_x.get('b_toward'),(_x.get('from'),_x.get('to') or 'ongoing'))):
         for t_ in ([_tw] if isinstance(_tw,str) else (_tw or [])):_THTW[(_b,_a,_m)].add((t_,_pv,_x.get('reverse') is False))
 _n_tw=0;_n_nr=0
@@ -2703,7 +2710,7 @@ for _j in junctions:
     if _j.get('side') or _j.get('_own_toward') or not _j.get('at'):continue
     _jv=list(_j.get('valid') or [None,'ongoing'])
     # 선형(side_geo)으로 방향이 안 갈린 행에서, 근거 행이 진행 방향을 바꾸지 않는다고 밝힌 직통(reverse: false)은 방면 역이 뒤의 기간·역 좌표 각도보다 앞선다. 기간이 이 행과 똑같을 때만이다
-    # (十字街 宝来・谷地頭線→本線: 1992년까지 末広町 쪽, 지금은 魚市場通 쪽. 6회차 2026-11-29)
+    # (西宮北口 今津線→神戸本線. 생성기가 좌표로 이미 방향을 적은 행(十字街)에는 걸리지 않아 junction_side로 둔다. 6회차 2026-11-29)
     _nr=sorted({t_ for t_,pv_,nr_ in _THTW.get((_j['line'],_j['other'],_j['at']),()) if nr_ and list(pv_)==_jv})
     if _nr:_j['_own_toward']=set(_nr);_n_nr+=1;continue
     # 기간이 이 행과 똑같은 근거 행의 방면이 먼저다(十字街: 1913–1992 末広町 쪽, –현재 魚市場通 쪽). 없으면 기간이 겹치는 행
