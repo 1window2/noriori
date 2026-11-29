@@ -35,14 +35,6 @@
 "source": "https://ja.wikipedia.org/w/index.php?oldid=109307217"
 },
 {
-"node": "n_kakinoki",
-"kind": "rinji",
-"from": "2013-03-16",
-"to": "2015-03-14",
-"name": "柿ノ木駅",
-"source": "https://ja.wikipedia.org/w/index.php?oldid=109307217"
-},
-{
 "node": "n_shinshihoro",
 "kind": "kari",
 "from": "1966-10-01",
@@ -98,14 +90,8 @@
 "name": "競輪場前駅",
 "source": "https://ja.wikipedia.org/w/index.php?oldid=111647780"
 },
-{
-"node": "n_kairakuen",
-"kind": "rinji",
-"from": "1925-02-02",
-"to": null,
-"name": "偕楽園駅",
-"source": "https://ja.wikipedia.org/w/index.php?oldid=108520338"
-},
+{"node": "n_kairakuen", "kind": "kari", "from": "1925-02-02", "to": "1969-10-01", "name": "偕楽園仮降車場", "source": "위키 常磐線 rev111451044 1967 「2月1日：（仮）公園下駅を（仮）偕楽園駅に改称」 + railforum 昭和 같은 날. 1969-10-01 臨時乗降場(stop_direction 근거) (7회차 2026-11-29, R2-010)"},
+{"node": "n_kairakuen", "kind": "rinji", "from": "1969-10-01", "to": null, "name": "偕楽園駅", "source": "https://ja.wikipedia.org/w/index.php?oldid=108520338"},
 {
 "node": "n_minamiuryu",
 "kind": "kari",
@@ -2905,7 +2891,7 @@
 {
 "node": "n_yoshiokakaitei",
 "kind": "rinji",
-"from": "2006-08-28",
+"from": "2006-03-18",
 "to": "2014-03-15",
 "name": "吉岡海底",
 "source": "https://ja.wikipedia.org/w/index.php?oldid=108950026"

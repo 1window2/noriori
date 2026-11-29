@@ -204,6 +204,7 @@ void main() {
       StopState.suspended: 'suspended',
       StopState.lineClosed: 'line_closed',
       StopState.noEdge: 'no_edge',
+      StopState.offSeason: 'off_season',
     };
     for (final row in rows) {
       final raw = row['date'] as String?;

@@ -588,6 +588,7 @@
 - {"id": "n_nakanobu_tokyu_railways", "kind": "station", "group": "g_nakanobu_tokyu_railways", "pref": "13"}
 - {"id": "n_ebaramachi", "kind": "station", "group": "g_ebaramachi", "pref": "13"}
 - {"id": "n_hatanodai", "kind": "station", "group": "g_hatanodai", "pref": "13"}
+- {"id": "n_higashi_senzoku", "kind": "station", "group": "g_higashi_senzoku", "pref": "13"}
 - {"id": "n_kita_senzoku", "kind": "station", "group": "g_kita_senzoku", "pref": "13"}
 - {"id": "n_midorigaoka_tokyu_railways", "kind": "station", "group": "g_midorigaoka_tokyu_railways", "pref": "13"}
 - {"id": "n_kuhombutsu", "kind": "station", "group": "g_kuhombutsu", "pref": "13"}

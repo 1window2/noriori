@@ -1,4 +1,5 @@
 [
 {"route": "r_rikuu_west_line", "node": "n_uzen_zennami", "from": "2022-05-14", "source": "ja.wikipedia 陸羽西線 oldid=111464997: 2022-05-14부터 운휴(전 구간), 年表 2026-01-16 「全線で運転を再開。ただし、利用者が極めて少ない羽前前波駅と高屋駅については、再開後は全列車通過」, 路線データ 주석 「廃止されるわけではないので駅数は変わりません」 → 폐지 아님·재개 미정의 정차 운휴(사용자 결정 2026-11-16: 全列車通過도 노드 기준으로는 운휴와 같다)"},
-{"route": "r_rikuu_west_line", "node": "n_takaya", "from": "2022-05-14", "source": "ja.wikipedia 陸羽西線 oldid=111464997 (羽前前波와 같은 근거)"}
+{"route": "r_rikuu_west_line", "node": "n_takaya", "from": "2022-05-14", "source": "ja.wikipedia 陸羽西線 oldid=111464997 (羽前前波와 같은 근거)"},
+{"route": "r_ou_main_line", "node": "n_osawa_ou_main", "from": "2024-12-01", "source": "ja.wikipedia 奥羽本線 oldid=111473148 2024-12-01 「大沢駅が通年でそれぞれ全列車通過駅となる」(JR東日本 보도자료 20241031_s02 인용). 廃駅 목록에 없음 → 폐지 미정의 통과(운휴) (7회차 2026-11-29, R1-10)"}
 ]

@@ -619,6 +619,7 @@ def renames(lines_):
             if a and b and nz(a)!=nz(b) and 2<=len(a)<=14 and not JUNK.search(a) and not JUNK.search(b) and not frag_(a) and not frag_(b):out.append((last,a,b))
     return out
 miss_old=[];bad_date=[]
+_ONF=json.load(open(os.path.join(ROOT,'data','overrides','old_names_fix.json'),encoding='utf-8'))
 def judge(d,a,b,cands,src):
     if not cands:return
     # 역 문서 연혁에 다른 역(이웃 역·같은 도시 역)의 개칭이 섞여 있으면(宇治駅 문서의 八幡市→石清水八幡宮) 그 문서 역의 개칭이 아니다
@@ -629,6 +630,8 @@ def judge(d,a,b,cands,src):
         p=pos.get(i)
         return [j for j in NAMEN.get(nz(a),()) if j not in cands and p and pos.get(j) and math.hypot((pos[j][0]-p[0])*111,(pos[j][1]-p[1])*91)<2 and any(nz(x)==nz(a) and vt for x,li,vf,vt in ALLJA[j])]
     if not hit and any(_near_(i) for i in cands):return
+    # 사람이 그 노드의 옛 이름이 아니라고 뺀 값(old_names_fix null: 福井駅前·本駅前은 노면 정류장 이름)은 빠진 것이 아니다 (7회차 2026-11-29)
+    if not hit and any(i+'|'+a in _ONF and _ONF[i+'|'+a] is None for i in cands):return
     if not hit and not any(nz(a) in {nz(z) for z in alias[i]} for i in cands):miss_old.append((src,d,a,b,tuple(sorted(cands)[:2])))
     elif hit and 'X' not in d and not any(vt==d for i,x,vt in hit) and all((vt or '').startswith('[') or 'X' in (vt or '') for i,x,vt in hit):bad_date.append((src,d,a,b,tuple(vt for _,_,vt in hit[:2])))
 for t,e in W.items():

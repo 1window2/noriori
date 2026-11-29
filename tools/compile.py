@@ -264,7 +264,7 @@ for e in edges.values():
     if e['id'] not in kms:err('edge_no_km',e['id'])
 # 칸 사이에 끼우는 노드·합치는 노드 (data/overrides/edge_insert.json, 5번 결정 junction-nodes-rule 2026-11-20).
 # insert: 본선 칸(edge) 위의 분기점을 그 칸에 끼운다. 칸을 a–node, node–b 둘로 나누고 노선(seed_line)·전용 계통(route_only)은 그대로,
-# km는 선형 위 투영 비율로 나눈다(공식 km가 아니므로 km 추정 표시). 사건(개업·폐지)은 역 사이 경로로 걸리므로 나눈 칸에도 그대로 걸린다.
+# km는 선형 위 투영 비율로 나눈다(공식 km가 아니므로 km 추정 표시. 행에 km가 있으면 그 값). 사건(개업·폐지)은 역 사이 경로로 걸리므로 나눈 칸에도 그대로 걸린다.
 # merge: 연락선 끝이 역 승강장에서 끝나면(西武 連絡線 御花畑, 近鉄 八木連絡線 八木西口=大和八木) 끝 노드를 그 역 노드로 합친다
 EDGE_INSERT=json.load(open(os.path.join(ROOT,'data','overrides','edge_insert.json'),encoding='utf-8'))['rows']
 _EI_GEO={};EI_EST=set();_MERGE_PT=[]
@@ -323,13 +323,14 @@ for x_ in EDGE_INSERT:
     if not g_ or not p_:err('edge_insert_no_geo',x_);continue
     d_,fr_,i_,(px_,py_)=_proj_frac(g_['coords'],(p_['lon'],p_['lat']))
     if d_>60:err('edge_insert_far',(n_,eid_,round(d_)))
-    k_=kms[eid_];ka_=dround(k_*fr_)
+    # 행에 공식 km(a–node)가 있으면 그 값을 쓰고 추정 표시를 하지 않는다
+    k_=kms[eid_];ka_=dround(k_*fr_) if x_.get('km') is None else dround(x_['km'])
     new_='e_0966%02d'%(len(_EI_GEO)//2+1)
     if new_ in edges:err('edge_insert_taken',new_);continue
     edges[new_]=dict(e_,id=new_,a=n_,b=e_['b']);e_['b']=n_
     kms[eid_]=ka_;kms[new_]=dround(k_-ka_)
     c_=g_['coords'];_EI_GEO[eid_]=dict(g_,coords=c_[:i_+1]+[[px_,py_]]);_EI_GEO[new_]=dict(g_,edge=new_,coords=[[px_,py_]]+c_[i_+1:])
-    EI_EST.add(n_)
+    if x_.get('km') is None:EI_EST.add(n_)
 print('칸에 끼운 노드',len(_EI_GEO)//2,'합친 노드',sum(1 for x_ in EDGE_INSERT if x_.get('merge')))
 # 합친 노드로 끝이 옮겨 간 칸은 선형 끝을 그 역 점까지 잇는다(西武 連絡線 끝 → 御花畑 역 점)
 _pos_mg={p_['node']:(p_['lon'],p_['lat']) for p_ in positions if p_.get('lat') is not None}

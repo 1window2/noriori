@@ -1722,7 +1722,7 @@ null
 "kind": "stop",
 "route": "r_sambashi_line",
 "node": "n_shioebashikitazume",
-"valid_from": "[..1928-08-10]",
+"valid_from": "1956-05-01",
 "valid_to": null
 },
 {
@@ -10038,7 +10038,7 @@ null
 "node": "n_oiwake_muroran_main",
 "other_line": "l_sekisho_line",
 "day": "1960-01-01",
-"term": "n_yubari"
+"term": "n_yubari_old_first"
 },
 {
 "id": "hokkaido_1-006",
@@ -16901,7 +16901,7 @@ null
 "link_kind": "branch",
 "day": "2026-11-16",
 "next": "n_higashi_murayama",
-"side": "up"
+"side": "down"
 },
 {
 "id": "kanto_1-007",
@@ -16915,7 +16915,7 @@ null
 "link_kind": "branch",
 "day": "2026-11-16",
 "next": "n_nishi_tokorozawa",
-"side": "down"
+"side": "up"
 },
 {
 "id": "kanto_1-009",
@@ -18497,7 +18497,7 @@ null
 {"id": "r5-jaw-01", "round": 5, "kind": "nodename", "node": "n_minmaya", "lang": "en", "text": "Mimmaya", "basis": "공식 영어 이름이 없는 역은 일본어 위키백과 정보칸 로마자가 Wikidata·규칙보다 앞선다(사용자 결정 2026-11-25): 「三厩駅」"},
 {"id": "r5-jaw-02", "round": 5, "kind": "nodename", "node": "n_onbara", "lang": "en", "text": "Ombara", "basis": "공식 영어 이름이 없는 역은 일본어 위키백과 정보칸 로마자가 Wikidata·규칙보다 앞선다(사용자 결정 2026-11-25): 「乙原駅 (島根県)」"},
 {"id": "r5-jaw-03", "round": 5, "kind": "nodename", "node": "n_shinmei_fukui", "lang": "en", "text": "Shimmei", "basis": "공식 영어 이름이 없는 역은 일본어 위키백과 정보칸 로마자가 Wikidata·규칙보다 앞선다(사용자 결정 2026-11-25): 「神明駅 (福井県)」"},
-{"id": "r5-jaw-04", "round": 5, "kind": "nodename", "node": "n_manba", "lang": "en", "text": "Mamba", "basis": "공식 영어 이름이 없는 역은 일본어 위키백과 정보칸 로마자가 Wikidata·규칙보다 앞선다(사용자 결정 2026-11-25): 「万場駅」"},
+{"id": "r5-jaw-04", "round": 5, "kind": "nodename", "node": "n_manba", "lang": "en", "text": "Manba", "basis": "공식 영어 이름이 없는 역은 일본어 위키백과 정보칸 로마자가 Wikidata·규칙보다 앞선다(사용자 결정 2026-11-25): 「万場駅」"},
 {"id": "r5-jaw-05", "round": 5, "kind": "nodename", "node": "n_tambaguchi_old", "lang": "en", "text": "Tambaguchi (old)", "basis": "공식 영어 이름이 없는 역은 일본어 위키백과 정보칸 로마자가 Wikidata·규칙보다 앞선다(사용자 결정 2026-11-25): 「丹波口駅」"},
 {"id": "r5-en-09", "round": 5, "kind": "nodename", "node": "n_shimabarako", "lang": "en", "text": "Shimabarako", "basis": "옛 이름 시절 역명판(島原外港, 2019 개칭 전)은 지금 이름의 공식 표기로 쓰지 않는다 (2026-11-25)"},
 {"id": "r5-r3-01", "round": 5, "kind": "link_raw", "route": "r_chikkokitakaigandori_line", "node": "n_sanjodori_4_chome", "other_line": "l_chikko_line_osaka_city", "link_kind": "continue", "next": "n_chifunebashi", "day": "1940-06-01", "basis": "5회차 3차 조사 반영(2026-11-25): 옛 평면 교차 3차 三条通四丁目 築港北海岸通線→築港線 직통(大阪市電 1959 계통도)"},
@@ -18945,6 +18945,9 @@ null
 {"id": "r6-side-09", "round": 6, "cause": null, "kind": "link_raw", "route": "r_soya_main_line", "node": "n_horonobe", "other_line": "l_haboro_line", "link_kind": "branch", "day": "1980-01-01", "side": "down", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)"},
 {"id": "r6-side-10", "round": 6, "cause": null, "kind": "link_raw", "route": "r_uetsu_main_line", "node": "n_shibata", "other_line": "l_akatani_line", "link_kind": "branch", "day": "1980-01-01", "side": "down", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)"},
 {"id": "r6-side-11", "round": 6, "cause": null, "kind": "link_raw", "route": "r_nayoro_main_line", "node": "n_okoppe", "other_line": "l_kohin_south_line", "link_kind": "branch", "day": "1980-01-01", "side": "down", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)"},
-{"id": "r6-side-12", "round": 6, "cause": null, "kind": "link_raw", "route": "r_nanao_line_noto", "node": "n_anamizu", "other_line": "l_noto_line_noto", "link_kind": "branch", "day": "1995-01-01", "side": "down", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)"}
+{"id": "r6-side-12", "round": 6, "cause": null, "kind": "link_raw", "route": "r_nanao_line_noto", "node": "n_anamizu", "other_line": "l_noto_line_noto", "link_kind": "branch", "day": "1995-01-01", "side": "down", "note": "분기 방향 뒤집힘 수정 2026-11-29 (감사 K207·K208)"},
+{"id": "audit7_R1-01a", "round": 7, "cause": null, "cat": "date", "kind": "stop", "route": "r_muroran_main_line", "node": "n_jinyamachi", "valid_from": "1968-09-19", "valid_to": "1970-08-01"},
+{"id": "audit7_R1-01b", "round": 7, "cause": null, "cat": "date", "kind": "stop", "route": "r_muroran_main_line_kogane_moto_wanishi", "node": "n_jinyamachi", "valid_from": "1950-12-01", "valid_to": "1968-09-19"},
+{"id": "audit7_R4-001", "round": 7, "cause": null, "cat": "missing_line", "kind": "link", "route": "r_minomachi_line_gifu_yanagase_bairin_old", "node": "n_bairin_meitetsu", "other_line": "l_minomachi_line", "link_kind": "continue", "day": "1950-02-01", "next": "n_kanazonocho_9_chome"}
 ]
 }

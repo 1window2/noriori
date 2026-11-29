@@ -83,6 +83,7 @@
   "o_tono_railway": {"ja": "東濃鉄道", "en": "Tono Railway", "why": "장음 규칙 위반, 鉄道 미번역. 회사 사이트가 UA를 막아 공식 영문 미확인. 값은 §9.1 규칙 결과다"}
 },
 "node": {
+  "n_taisanji_oyama_kanko": {"ja": "大山寺", "en": "Oyamadera", "why": "읽기 おおやまでら. 앞 값 Taisanji는 名鉄 大山寺와 섞인 것 (7회차 2026-11-29, F)"},
   "n_noune": {"ja": "長畝", "en": "Noune", "why": "Wikidata 라벨 「Nōne Station」의 장음 기호를 떼어 None이 됨. のうね는 の+うね(畝)라 장음이 아니다. 고친 en_rules WORD_START 畝 규칙 출력과 같음"},
   "n_matsue_english_garden_mae": {"ja": "松江イングリッシュガーデン前", "en": "Matsue English Garden-mae", "why": "외래어 규칙이 읽기 변환에 막혀 읽기를 이어 붙였음 (감사 A2-16). 시설 이름 Matsue English Garden"},
   "n_kanayaguchi": {"ja": "金屋口", "en": "Kanayaguchi", "why": "Wikidata 라벨이 훈령식(또는 오타)이라 헵번식으로 고침 (DESIGN §9.1)"},
@@ -94,7 +95,6 @@
   "n_playpia_shirahama": {"ja": "プレイピア白浜", "en": "Playpia Shirahama", "why": "외래어 プレイピア. 옛 역 이름 라벨이 남아 있었다"},
   "n_jukkokutoge_sancho": {"ja": "十国峠山頂", "en": "Jukkokutoge Sancho", "why": "읽기는 じゅっこく"},
   "n_jukkokutoge_sanroku": {"ja": "十国峠山麓", "en": "Jukkokutoge Sanroku", "why": "낱말 경계"},
-  "n_kumamoto_kosen_mae": {"ja": "熊本高専前", "en": "Kumamoto-Kosen-mae", "why": "붙여 쓴 낱말"},
   "n_mitsubishi_jiko_mae": {"ja": "三菱自工前", "en": "Mitsubishi-Jiko-mae", "why": "붙여 쓴 낱말"},
   "n_morizane_onsen": {"ja": "守実温泉", "en": "Morizane Onsen", "why": "붙여 쓴 낱말"},
   "n_oyubari_tanzan": {"ja": "大夕張炭山", "en": "Oyubari Tanzan", "why": "붙여 쓴 낱말"},
@@ -109,7 +109,6 @@
   "n_tsugaru_goshogawara": {"ja": "津軽五所川原", "en": "Tsugaru-Goshogawara", "why": "붙여 쓴 낱말"},
   "n_ueno_zoo_east_garden": {"ja": "上野動物園東園", "en": "Ueno-dobutsuen-higashien", "why": "낱말 경계. 번역형을 쓰지 않는다(사용자 결정 2026-11-24 영어 이름 원칙 3, 2026-11-25). 번역형은 검색 별칭"},
   "n_ueno_zoo_west_garden": {"ja": "上野動物園西園", "en": "Ueno-dobutsuen-nishien", "why": "낱말 경계, 짝과 맞춘다. 번역형을 쓰지 않는다(사용자 결정 2026-11-24 영어 이름 원칙 3, 2026-11-25). 번역형은 검색 별칭"},
-  "n_undo_koen_mae_toyohashi": {"ja": "運動公園前", "en": "Undo-Koen-mae", "why": "붙여 쓴 낱말"},
   "n_yakuri_sanjo": {"ja": "八栗山上", "en": "Yakuri-Sanjo", "why": "붙여 쓴 낱말"},
   "n_yakuri_tozan_guchi": {"ja": "八栗登山口", "en": "Yakuri Tozan-guchi", "why": "붙여 쓴 낱말"},
   "n_nishinisen": {"ja": "西二線", "en": "Nishinisen", "why": "根北線 仮乗降場(1958~1970). 기본 이름에 仮乗降場이 박혀 표시가 두 번 붙던 것 (재평가 ST4-02, 위키 根北線 106728356)"},

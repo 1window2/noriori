@@ -2069,7 +2069,7 @@
 - {"id": "g_hakusanue"}
 - {"id": "g_hakushima_hiroden"}
 - {"id": "g_hakuyacho"}
-- {"id": "g_hakuyo"}
+- {"id": "g_hakuyo_old"}
 - {"id": "g_hama"}
 - {"id": "g_hama_atsuma"}
 - {"id": "g_hama_isogo"}
@@ -2598,6 +2598,7 @@
 - {"id": "g_higashi_sano"}
 - {"id": "g_higashi_sapporo"}
 - {"id": "g_higashi_sendai"}
+- {"id": "g_higashi_senzoku"}
 - {"id": "g_higashi_shikagoe"}
 - {"id": "g_higashi_shimmachi"}
 - {"id": "g_higashi_shimotsui"}

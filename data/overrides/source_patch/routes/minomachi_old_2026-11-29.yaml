@@ -1,0 +1,2 @@
+# 美濃町線 1950-04-01 앞의 옛 시작 구간 岐阜柳ヶ瀬–梅林. 재생성으로 원본에 생기면 지움
+- {"patch": "add", "id": "r_minomachi_line_gifu_yanagase_bairin_old", "line": "l_minomachi_line", "role": "branch", "from": "n_gifu_yanagase", "to": "n_bairin_meitetsu", "owned": true, "old": true, "why": "[美濃町線 옛 岐阜柳ヶ瀬–梅林] 위키 名鉄美濃町線 rev108797585 年表 1950-04-01 「岐阜柳ヶ瀬 - 梅林間を廃止し、徹明町 - 梅林間の新線開業。…梅林駅移転」 + railforum 『昭和時代（0.1M～0.1km時代） 私鉄国鉄停車場一覧』 美濃町 1948.05.16~1950.04.01 岐阜柳ヶ瀬 0.0 · 梅林 0.9 · 薬専前 1.4(독립 중간 둘) (7회차 R4-001, 2026-11-29). 옛 梅林(I)의 자리는 25 m 안의 근거가 없어 지금 梅林과 한 노드로 둠"}

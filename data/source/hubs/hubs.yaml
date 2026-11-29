@@ -27,6 +27,7 @@
 - {"id": "hub_kita_nagayama", "nodes": ["n_kita_nagayama", "n_kita_nagayama_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_shibetsu", "nodes": ["n_shibetsu", "n_shibetsu_shibetsu_kido"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_chihoku", "nodes": ["n_chihoku", "n_chihoku_old"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_hakuyo", "nodes": ["n_hakuyo", "n_hakuyo_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_otemachi_toei", "nodes": ["n_otemachi_toei", "n_otemachi_tokyo_metro", "n_tokyo", "n_tokyo_tokyo_metro", "n_tokyoekimarunouchikitaguchi", "n_tokyoekimarunouchiminamiguchi"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_ginza", "nodes": ["n_ginza", "n_ginza_2_chome", "n_ginza_4_chome", "n_ginza_itchome", "n_hibiya_toei", "n_hibiya_tokyo_metro", "n_hibiyakoen", "n_higashi_ginza_toei", "n_higashi_ginza_tokyo_metro", "n_miharabashi", "n_sukiyabashi", "n_yurakubashi", "n_yurakucho", "n_yurakucho_tokyo_metro"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_shimbashi", "nodes": ["n_shimbashi", "n_shimbashi_toei", "n_shimbashi_tokyo_metro", "n_shimbashi_yurikamome", "n_shimbashi_yurikamome_old"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -990,6 +991,7 @@
 - {"id": "hub_seikan_tunnel_museum", "nodes": ["n_seikan_tunnel_museum", "n_taikenkodo", "n_tappikaitei"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_shimizusawa", "nodes": ["n_shimizusawa", "n_shimizusawa_oyubari"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_shikanotani", "nodes": ["n_shikanotani", "n_shikanotani_yubari"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_yubari", "nodes": ["n_yubari", "n_yubari_old", "n_yubari_old_first"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_tomikawa", "nodes": ["n_tomikawa", "n_tomikawa_saru"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_ebishima", "nodes": ["n_ebishima", "n_ebishima_rumoi"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_rumoi", "nodes": ["n_rumoi", "n_rumoi_rumoi_main"], "source": ["station_database", "proximity_300m"], "verified": false}
