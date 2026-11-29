@@ -56,8 +56,10 @@ void main() {
     // 옛 선형이 2011년에 끊기고 새 선형이 2016·2015년에 열렸다. 끊긴 해가 아니라 연 해다
     expect(per(await stitch('l_joban_line', '2011-03-01'), 'n_sakamoto_joban'), '2016~');
     expect(per(await stitch('l_senseki_line', '2011-03-01'), 'n_nobiru'), '2015~');
-    // 선형은 1978년에 생겼다. 옛 선형 일부가 1968년에 먼저 닫혀도 1968이 아니다
-    expect(per(await stitch('l_muroran_main_line', '1970-07-31'), 'n_sakimori'), '1978~');
+    // 옛 선형과 같은 날 갈아 끼웠다(黄金–崎守–陣屋町–本輪西). 그 뒤에는 이 선형이 본선이다
+    expect(per(await stitch('l_muroran_main_line', '1968-09-18'), 'n_sakimori'), '1968~');
+    final y1975 = await stitch('l_muroran_main_line', '1975-01-01');
+    expect(y1975.main.rows.map((r) => r.node), containsAllInOrder(['n_kogane', 'n_sakimori', 'n_moto_wanishi']));
     // 운휴했다 다시 연 선형은 처음 생긴 해(1928)가 아니라 다시 노선의 길이 된 해다
     expect(per(await stitch('l_kyoto_line', '1965-08-22'), 'n_kintetsu_tambabashi'), '1968~');
   });
