@@ -586,5 +586,10 @@ null,
 "n_kusatsuminami|中央魚市場前": ["中央魚市場前", "1951-09-01", "[1965-01-01..1979-10-31]"],
 "n_kusatsuminami|中央市場前": ["中央市場前", "[1965-01-01..1979-10-31]", "1979-11-01"],
 "n_shudaikyosochukomae|鈴峯女専前": ["鈴峯女専前", null, "[1950-04-01..1950-06-01]"],
-"n_sambashi_dori_1_chome_old|帯田": null
+"n_sambashi_dori_1_chome_old|帯田": null,
+"n_hiroshima|本駅前": null,
+"n_fukui|福井駅前": null,
+"n_fukui_echizen|福井駅前": null,
+"n_sendai_senseki|仙台東口": null,
+"n_itano|阿波大寺": ["板西", null, "1956-04-10"]
 }

@@ -32698,10 +32698,10 @@
    "type": "company"
   },
   "n_shiritsubyoinmae": {
-   "en": "Naha City Hospital",
-   "source": "https://commons.wikimedia.org/wiki/File:JP_%E6%97%A5%E6%9C%AC_Japan_%E6%B2%96%E7%B9%A9_OKINAWA_%E5%96%AE%E8%BB%8C%E9%9B%BB%E8%BB%8A_MonoRail_%E9%81%8A%E8%BB%8A%E6%B2%B3_tour_view_from_13_%E5%B8%82%E7%AB%8B%E9%86%AB%E9%99%A2%E5%89%8D%E7%AB%99_Naha_City_Hospital_Station_to_14_%E5%84%80%E4%BF%9D%E7%AB%99_Gibo_Station_0903am_in_January_2025_R12S_01.jpg",
-   "type": "sign",
-   "note": "공식 번역형 Naha City Hospital를 이름으로 올림(사용자 결정 2026-11-25), 옛 이름 Shiritsu byoin-mae는 별칭"
+   "en": "Shiritsu byoin-mae",
+   "source": "https://www.kotsu-city-kagoshima.jp/wp/wp-content/uploads/2026/08/0bfe6934a57be48b03c0f86880ed5312.pdf (en_names/evidence/web/kagoshima_tram_routes_en.pdf)",
+   "type": "company",
+   "note": "鹿児島市交通局 표기. 앞 값 Naha City Hospital은 沖縄 같은 이름 역의 역명판 사진이 잘못 들어온 것 (7회차 2026-11-29, R8-01)"
   },
   "n_shiritsutaiikukanmae": {
    "en": "Shiritsutaiikukan-mae",
@@ -48563,7 +48563,6 @@
   "n_ohorikoen": "Ohorikoen",
   "n_osaka_airport": "Osaka Airport",
   "n_saidaijicho_okayama_geijutsu_sozo_gekijo_harenowa_mae": "Saidaiji-cho",
-  "n_shiritsubyoinmae": "Shiritsu byoin-mae",
   "n_shiritsutaiikukanmae": "Shiritsutaiikukan-mae (City Gymnasium)",
   "n_tateyama_tateyama_kurobe_kanko": "Tateyama Station",
   "n_torokko_arashiyama": "Arasiyama",
