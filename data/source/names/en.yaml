@@ -2347,7 +2347,7 @@
 - {"entity_type": "route", "id": "r_guideway_bus_shidami_line", "lang": "en", "text": "Ozone~Obata Ryokuchi", "source": "rule"}
 - {"entity_type": "route", "id": "r_seikan_tunnel_tappi_shako_line", "lang": "en", "text": "Seikan Tunnel Kinenkan~Taikenkodo", "source": "rule"}
 - {"entity_type": "route", "id": "r_takao_tozan_cable_car", "lang": "en", "text": "Kiyotaki~Takaosan", "source": "rule"}
-- {"entity_type": "route", "id": "r_oyama_cable_line", "lang": "en", "text": "Ōyama Cable~Afurijinja", "source": "rule"}
+- {"entity_type": "route", "id": "r_oyama_cable_line", "lang": "en", "text": "Oyama-Cable~Afuri-jinja", "source": "rule"}
 - {"entity_type": "route", "id": "r_sakamoto_cable", "lang": "en", "text": "Cable Sakamoto~Cable Enryakuji", "source": "rule"}
 - {"entity_type": "route", "id": "r_amanohashidate_cable_car", "lang": "en", "text": "Fuchu~Kasamatsu", "source": "rule"}
 - {"entity_type": "route", "id": "r_maya_cable_line", "lang": "en", "text": "Maya Cable~Niji", "source": "rule"}

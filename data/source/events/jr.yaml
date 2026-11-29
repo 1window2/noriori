@@ -154,12 +154,15 @@
 - {"date": "1962-12-25", "type": "open_stop", "route": "r_sekisho_line", "node": "n_tomisato", "source": "wikipedia"}
 - {"date": "2004-03-13", "type": "close_stop", "route": "r_sekisho_line", "node": "n_kaede", "source": "hand"}
 - {"date": "1892-11-01", "type": "open", "operator": "o_japanese_national_railways", "line": "l_sekisho_line", "edges": ["n_shin_yubari..n_yubari"], "route": "r_sekisho_line_shin_yubari_yubari", "source": "noritsubushi"}
-- {"date": "1987-04-01", "type": "transfer", "edges": ["n_shin_yubari..n_yubari"], "from": {"operator": "o_japanese_national_railways", "line": "l_sekisho_line"}, "to": {"operator": "o_jr_hokkaido", "line": "l_sekisho_line"}, "route": "r_sekisho_line_shin_yubari_yubari", "source": "rule"}
+- {"date": "1985-10-13", "type": "open", "operator": "o_japanese_national_railways", "line": "l_sekisho_line", "edges": ["n_yubari..n_yubari_old"], "route": "r_sekisho_line_shin_yubari_yubari", "source": "hand"}
+- {"date": "1987-04-01", "type": "transfer", "edges": ["n_shin_yubari..n_yubari_old"], "from": {"operator": "o_japanese_national_railways", "line": "l_sekisho_line"}, "to": {"operator": "o_jr_hokkaido", "line": "l_sekisho_line"}, "route": "r_sekisho_line_shin_yubari_yubari", "source": "rule"}
 - {"date": "2019-04-01", "type": "close", "line": "l_sekisho_line", "edges": ["n_shin_yubari..n_yubari"], "reason": "abolished", "source": "noritsubushi", "route": "r_sekisho_line_shin_yubari_yubari"}
+- {"date": "1990-12-26", "type": "close", "line": "l_sekisho_line", "edges": ["n_yubari..n_yubari_old"], "reason": "abolished", "source": "noritsubushi", "route": "r_sekisho_line_shin_yubari_yubari"}
 - {"date": "1905-11-15", "type": "open_stop", "route": "r_sekisho_line_shin_yubari_yubari", "node": "n_numanosawa", "source": "wikipedia"}
 - {"date": "1962-12-25", "type": "open_stop", "route": "r_sekisho_line_shin_yubari_yubari", "node": "n_minami_shimizusawa", "source": "wikipedia"}
 - {"date": "1897-02-16", "type": "open_stop", "route": "r_sekisho_line_shin_yubari_yubari", "node": "n_shimizusawa", "source": "wikipedia"}
 - {"date": "1901-12-01", "type": "open_stop", "route": "r_sekisho_line_shin_yubari_yubari", "node": "n_shikanotani", "source": "wikipedia"}
+- {"date": "2019-04-01", "type": "close_stop", "route": "r_sekisho_line_shin_yubari_yubari", "node": "n_yubari_old", "source": "wikipedia"}
 - {"date": "1923-12-10", "type": "open", "operator": "o_japanese_national_railways", "line": "l_muroran_main_line", "edges": ["n_oshamambe..n_shizukari"], "source": "noritsubushi"}
 - {"date": "1928-09-10", "type": "open", "operator": "o_japanese_national_railways", "line": "l_muroran_main_line", "edges": ["n_shizukari..n_okishi"], "source": "noritsubushi"}
 - {"date": "1968-09-25", "type": "open", "operator": "o_japanese_national_railways", "line": "l_muroran_main_line", "edges": ["n_okishi..n_toyoura"], "source": "rule"}
@@ -440,6 +443,8 @@
 - {"date": "1967-XX-XX", "type": "close_stop", "route": "r_sekihoku_main_line", "node": "n_shimoainonai", "source": "wikipedia"}
 - {"date": "1950-XX-XX", "type": "open_stop", "route": "r_sekihoku_main_line", "node": "n_shimoainonai", "source": "wikipedia"}
 - {"date": "1986-11-01", "type": "open_stop", "route": "r_sekihoku_main_line", "node": "n_nishi_kitami", "source": "wikipedia"}
+- {"date": "1992-10-01", "type": "close_stop", "route": "r_sekihoku_main_line", "node": "n_hakuyo_old", "source": "wikipedia"}
+- {"date": "1957-12-01", "type": "open_stop", "route": "r_sekihoku_main_line", "node": "n_hakuyo_old", "source": "wikipedia"}
 - {"date": "1957-12-01", "type": "open_stop", "route": "r_sekihoku_main_line", "node": "n_hakuyo", "source": "wikipedia"}
 - {"date": "1986-11-01", "type": "open_stop", "route": "r_sekihoku_main_line", "node": "n_itoshino", "source": "wikipedia"}
 - {"date": "1958-XX-XX", "type": "close_stop", "route": "r_sekihoku_main_line", "node": "n_mino", "source": "wikipedia"}
