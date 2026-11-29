@@ -34,10 +34,8 @@ n_bungo_kiyokawa,豊後清川,ぶんごきよかわ,Bungo-Kiyokawa,wikidata,JR�
 n_bungo_miyoshi,豊後三芳,ぶんごみよし,Bungo-Miyoshi,wikidata,JR九州 久大本線
 n_bungo_nakagawa,豊後中川,ぶんごなかがわ,Bungo-Nakagawa,wikidata,JR九州 久大本線
 n_bungo_ogi,豊後荻,ぶんごおぎ,Bungo-Ogi,wikidata,JR九州 豊肥本線
-n_buzen_okuma,豊前大熊,ぶぜんおおくま,Buzen Okuma,wikidata,JR九州 糸田線 / 平成筑豊鉄道 平成筑豊鉄道糸田線
 n_chiku_center,地区センター,ちくせんたー,Chiku center,wikidata,山万 山万ユーカリが丘線
 n_chikugo_kusano,筑後草野,ちくごくさの,Chikugo-Kusano,wikidata,JR九州 久大本線
-n_chikuho_nakama,筑豊中間,ちくほうなかま,Chikuho-Nakama,wikidata,筑豊電気鉄道 筑豊電気鉄道
 n_chokoku_no_mori,彫刻の森,ちょうこくのもり,Chokoku-no-Mori,wikidata,小田急箱根 箱根登山鉄道鉄道線
 n_chokushi,勅旨,ちょくし,Chokushi,wikidata,JR西日本 信楽線 / 信楽高原鐵道 信楽高原鐵道信楽線
 n_chorakuji,長楽寺,ちょうらくじ,Chorakuji,wikidata,広島高速交通 広島高速交通広島新交通1号線
@@ -52,7 +50,6 @@ n_ebino_iino,えびの飯野,えびのいいの,Ebino Iino,wikidata,JR九州 吉
 n_ebino_uwae,えびの上江,えびのうわえ,Ebino Uwae,wikidata,JR九州 吉都線
 n_echigawa,愛知川,えちがわ,Echigawa,wikidata,近江鉄道 近江鉄道本線
 n_echigo_oshiage_hisuikaigan,えちご押上ひすい海岸,えちごおしあげひすいかいがん,Echigo-Oshiage-Hisuikaigan,wikidata,えちごトキめき鉄道 えちごトキめき鉄道日本海ひすいライン
-n_einomaru,永犬丸,えいのまる,Einomaru,wikidata,筑豊電気鉄道 筑豊電気鉄道
 n_ekimae,駅前,えきまえ,Ekimae,rule,豊橋鉄道 豊橋鉄道東田本線
 n_emukae_shikamachi,江迎鹿町,えむかえしかまち,Emukae-Shikamachi,wikidata,JR九州 松浦線 / 松浦鉄道 松浦鉄道西九州線
 n_fuchu_tango_kairiku_kotsu,府中,ふちゅう,Fuchu,wikidata,丹後海陸交通 丹後海陸交通天橋立鋼索鉄道
@@ -62,7 +59,6 @@ n_fukado,深戸,ふかど,Fukado,wikidata,日本国有鉄道 越美南線 / 長�
 n_fukui_mizushima_rinkai,福井,ふくい,Fukui,wikidata,水島臨海鉄道 水島臨海鉄道水島本線
 n_fukuno_nagaragawa,福野,ふくの,Fukuno,wikidata,日本国有鉄道 越美南線 / 長良川鉄道 長良川鉄道越美南線
 n_furuichi_hiroshima_rapid_transit,古市,ふるいち,Furuichi,wikidata,広島高速交通 広島高速交通広島新交通1号線
-n_genjii_no_mori,源じいの森,げんじいのもり,Genjii No Mori,wikidata,平成筑豊鉄道 平成筑豊鉄道田川線
 n_gion_shinbashi_kita,祇園新橋北,ぎおんしんばしきた,Gion-shinbashi-kita,wikipedia,広島高速交通 広島高速交通広島新交通1号線
 n_gokasho,五箇荘,ごかしょう,Gokasho,wikidata,近江鉄道 近江鉄道本線
 n_gonokomae,五農校前,ごのうこうまえ,Gonoko-mae,rule,津軽鉄道 津軽鉄道線
@@ -70,7 +66,6 @@ n_goryo,御領,ごりょう,Goryo,wikidata,JR九州 指宿枕崎線
 n_goryo_ibara,御領,ごりょう,Goryo,wikidata,井原鉄道 井原鉄道井原線
 n_gujo_yamato,郡上大和,ぐじょうやまと,Gujo-Yamato,wikidata,日本国有鉄道 越美南線 / 長良川鉄道 長良川鉄道越美南線
 n_gyokukeijimae,玉桂寺前,ぎょくけいじまえ,Gyokukeiji-mae,rule,信楽高原鐵道 信楽高原鐵道信楽線
-n_hagiwara_chikuho,萩原,はぎわら,Hagiwara,wikidata,筑豊電気鉄道 筑豊電気鉄道
 n_hakenomiya,八景水谷,はけのみや,Hakenomiya,wikidata,熊本電気鉄道 熊本電気鉄道菊池線
 n_hanamizuzaka,花水坂,はなみずざか,Hanamizuzaka,wikidata,福島交通 福島交通飯坂線
 n_hanando,花堂,はなんどう,Hanando,rule,福井鉄道 福井鉄道福武線
@@ -81,7 +76,6 @@ n_higashi_beppu,東別府,ひがしべっぷ,Higashi-Beppu,wikidata,JR九州 日
 n_higashi_hiroshima,東広島,ひがしひろしま,Higashi-Hiroshima,wikidata,JR西日本 山陽新幹線
 n_higashi_ishinden,東一身田,ひがしいしんでん,Higashi-Ishinden,wikidata,伊勢鉄道 伊勢鉄道伊勢線 / 日本国有鉄道 伊勢線
 n_higashi_menda,東免田,ひがしめんだ,Higashi-Menda,wikidata,JR九州 湯前線 / くま川鉄道 くま川鉄道湯前線
-n_higashi_nakama,東中間,ひがしなかま,Higashi-Nakama,wikidata,筑豊電気鉄道 筑豊電気鉄道
 n_higashi_nikkawa,東新川,ひがしにっかわ,Higashi-Nikkawa,wikidata,上毛電気鉄道 上毛電気鉄道上毛線
 n_higashi_ogaki,東大垣,ひがしおおがき,Higashi-Ogaki,wikidata,日本国有鉄道 樽見線 / 樽見鉄道 樽見鉄道樽見線
 n_higashi_tabira,東田平,ひがしたびら,Higashi-Tabira,wikidata,JR九州 松浦線 / 松浦鉄道 松浦鉄道西九州線
@@ -110,7 +104,6 @@ n_hon_isahaya,本諫早,ほんいさはや,Hon-Isahaya,wikidata,島原鉄道 島
 n_hondori_hiroshima_rapid_transit,本通,ほんどおり,Hondori,wikidata,広島高速交通 広島高速交通広島新交通1号線
 n_honkawachi,本川内,ほんかわち,Honkawachi,wikidata,JR九州 長崎本線
 n_honmutabe,本牟田部,ほんむたべ,Hon-Mutabe,wikipedia,JR九州 唐津線
-n_hoshii,糒,ほしい,Hoshii,wikidata,JR九州 伊田線 / 平成筑豊鉄道 平成筑豊鉄道伊田線
 n_hyuga_kutsukake,日向沓掛,ひゅうがくつかけ,Hyuga-Kutsukake,wikidata,JR九州 日豊本線
 n_hyuga_maeda,日向前田,ひゅうがまえだ,Hyuga Maeda,wikidata,JR九州 吉都線
 n_hyuga_nagai,日向長井,ひゅうがながい,Hyuga-Nagai,wikidata,JR九州 日豊本線
@@ -124,7 +117,6 @@ n_iizaka_onsen,飯坂温泉,いいざかおんせん,Iizaka Onsen,wikidata,福�
 n_ikeda_kumamoto,池田,いけだ,Ikeda,wikidata,熊本電気鉄道 熊本電気鉄道菊池線
 n_imabuku,今福,いまぶく,Imabuku,wikidata,JR九州 松浦線 / 松浦鉄道 松浦鉄道西九州線
 n_imaguma,今隈,いまぐま,Imaguma,wikidata,甘木鉄道 甘木鉄道甘木線
-n_imaike_chikuho,今池,いまいけ,Imaike,wikidata,筑豊電気鉄道 筑豊電気鉄道
 n_imazu,今津,いまづ,Imazu,wikidata,JR九州 日豊本線
 n_inaba_funaoka,因幡船岡,いなばふなおか,Inaba-Funaoka,wikidata,JR西日本 若桜線 / 若桜鉄道 若桜鉄道若桜線
 n_inako_iga,依那古,いなこ,Inako,wikidata,伊賀鉄道 伊賀鉄道伊賀線
@@ -136,7 +128,6 @@ n_isahayahigashikoukou,諫早東高校,いさはやひがしこうこう,Isahaya
 n_ishii_chizu_express,石井,いしい,Ishii,wikidata,智頭急行 智頭急行智頭線
 n_ishikaki,石垣,いしかき,Ishikaki,wikidata,JR九州 指宿枕崎線
 n_ishizai,石才,いしざい,Ishizai,wikidata,水間鉄道 水間鉄道水間線
-n_itoda,糸田,いとだ,Itoda,wikidata,JR九州 糸田線 / 平成筑豊鉄道 平成筑豊鉄道糸田線
 n_itonuki,糸貫,いとぬき,Itonuki,wikidata,日本国有鉄道 樽見線 / 樽見鉄道 樽見鉄道樽見線
 n_iwamura,岩村,いわむら,Iwamura,wikidata,日本国有鉄道 明知線 / 明知鉄道 明知鉄道明知線
 n_iwashiroshimizu,岩代清水,いわしろしみず,Iwashiroshimizu,wikidata,福島交通 福島交通飯坂線
@@ -164,11 +155,9 @@ n_kaimon,開聞,かいもん,Kaimon,wikidata,JR九州 指宿枕崎線
 n_kaizaki,海崎,かいざき,Kaizaki,wikidata,JR九州 日豊本線
 n_kaize_matsuura,皆瀬,かいぜ,Kaize,wikidata,JR九州 松浦線 / 松浦鉄道 松浦鉄道西九州線
 n_kaizuka_shiyakushomae,貝塚市役所前,かいづかしやくしょまえ,Kaizuka-shiyakusho-mae,rule,水間鉄道 水間鉄道水間線
-n_kakishita_onsen_guchi,柿下温泉口,かきしたおんせんぐち,Kakishita Onsen Guchi,wikidata,平成筑豊鉄道 平成筑豊鉄道田川線
 n_kamanohana,釜ノ鼻,かまのはな,Kamanohana,wikidata,島原鉄道 島原鉄道線
 n_kamei,亀井,かめい,Kamei,wikidata,熊本電気鉄道 熊本電気鉄道菊池線
 n_kami_ijuin,上伊集院,かみいじゅういん,Kami-Ijuin,wikidata,JR九州 鹿児島本線
-n_kamiita,上伊田,かみいた,Kamiita,wikidata,平成筑豊鉄道 平成筑豊鉄道田川線
 n_kamiizumi,上泉,かみいずみ,Kamiizumi,wikidata,上毛電気鉄道 上毛電気鉄道上毛線
 n_kamimanba,上万場,かみまんば,Kami-mamba,wikipedia,長良川鉄道 長良川鉄道越美南線
 n_kamimatsukawa,上松川,かみまつかわ,Kamimatsukawa,wikidata,福島交通 福島交通飯坂線
@@ -216,17 +205,14 @@ n_konohara_enshin,河野原円心,こうのはらえんしん,Konohara-Enshin,wi
 n_koritsubyoinmae,公立病院前,こうりつびょういんまえ,Koritsu-byoin-mae,rule,くま川鉄道 くま川鉄道湯前線
 n_kotobuki_fujikyu,寿,ことぶき,Kotobuki,wikidata,富士山麓電気鉄道 富士山麓電気鉄道大月線
 n_kouda,神田,こうだ,Kouda,wikidata,JR九州 松浦線 / 松浦鉄道 松浦鉄道西九州線
-n_koyanose,木屋瀬,こやのせ,Koyanose,wikidata,筑豊電気鉄道 筑豊電気鉄道
 n_koyoshi,子吉,こよし,Koyoshi,wikidata,日本国有鉄道 矢島線 / 由利高原鉄道 由利高原鉄道鳥海山ろく線
 n_kubara,久原,くばら,Kubara,wikidata,JR九州 松浦線 / 松浦鉄道 松浦鉄道西九州線
 n_kubiki,くびき,くびき,Kubiki,wikidata,北越急行 北越急行ほくほく線
 n_kubota_yuri_kogen,久保田,くぼた,Kubota,wikidata,由利高原鉄道 由利高原鉄道鳥海山ろく線
 n_kumamoto_kosen_mae,熊本高専前,くまもとこうせんまえ,Kumamoto-Kosen-mae,hand,熊本電気鉄道 熊本電気鉄道菊池線
-n_kumanishi,熊西,くまにし,Kumanishi,wikidata,筑豊電気鉄道 筑豊電気鉄道 / 西日本鉄道 西鉄北九州線
 n_kumanojo,隈之城,くまのじょう,Kumanojo,wikidata,JR九州 鹿児島本線
 n_kurogou,黒川,くろごう,Kurogou,wikidata,松浦鉄道 松浦鉄道西九州線
 n_kuroishi_kumamoto,黒石,くろいし,Kuroishi,wikidata,熊本電気鉄道 熊本電気鉄道菊池線
-n_kurosaki_ekimae,黒崎駅前,くろさきえきまえ,Kurosaki-ekimae,rule,筑豊電気鉄道 筑豊電気鉄道 / 西日本鉄道 西鉄北九州線
 n_kurosawa_yuri_kogen,黒沢,くろさわ,Kurosawa,wikidata,日本国有鉄道 矢島線 / 由利高原鉄道 由利高原鉄道鳥海山ろく線
 n_kusuku,楠久,くすく,Kusuku,wikidata,JR九州 松浦線 / 松浦鉄道 松浦鉄道西九州線
 n_kyobashi_okayama,京橋,きょうばし,Kyobashi,rule,岡山電気軌道 岡山電気軌道東山本線
@@ -236,7 +222,6 @@ n_kyuragi,厳木,きゅうらぎ,Kyuragi,wikidata,JR九州 唐津線
 n_maego,前郷,まえごう,Maego,wikidata,日本国有鉄道 矢島線 / 由利高原鉄道 由利高原鉄道鳥海山ろく線
 n_maehama,前浜,まえはま,Maehama,wikidata,松浦鉄道 松浦鉄道西九州線
 n_maehira_koen,前平公園,まえひらこうえん,Maehira-Koen,wikidata,長良川鉄道 長良川鉄道越美南線
-n_magarikane,勾金,まがりかね,Magarikane,wikidata,JR九州 田川線 / 平成筑豊鉄道 平成筑豊鉄道田川線
 n_magarisawa,曲沢,まがりさわ,Magarisawa,wikidata,由利高原鉄道 由利高原鉄道鳥海山ろく線
 n_manba,万場,まんば,Mamba,wikipedia,日本国有鉄道 越美南線 / 長良川鉄道 長良川鉄道越美南線
 n_mangatsuka,万ヶ塚,まんがつか,Mangatsuka,wikidata,JR九州 吉都線
@@ -246,7 +231,6 @@ n_maruyamashita,丸山下,まるやました,Maruyamashita,wikidata,上毛電気
 n_matsue_english_garden_mae,松江イングリッシュガーデン前,まつえいんぐりっしゅがーでんまえ,Matsue English Garden-mae,hand,一畑電気鉄道 一畑電車北松江線
 n_matsumori_nagaragawa,松森,まつもり,Matsumori,wikidata,長良川鉄道 長良川鉄道越美南線
 n_matsuo_shimabara,松尾,まつお,Matsuo,wikidata,島原鉄道 島原鉄道線
-n_matsuyama_heisei_chikuho,松山,まつやま,Matsuyama,wikidata,平成筑豊鉄道 平成筑豊鉄道糸田線
 n_matsuzaki_amagi,松崎,まつざき,Matsuzaki,wikidata,日本国有鉄道 甘木線 / 甘木鉄道 甘木鉄道甘木線
 n_maya_cable,摩耶ケーブル,まやけーぶる,Maya Cable,rule,こうべ未来都市機構 こうべ未来都市機構摩耶ケーブル線
 n_meotoishi,夫婦石,めおといし,Meotoishi,wikidata,JR九州 松浦線 / 松浦鉄道 松浦鉄道西九州線
@@ -283,7 +267,6 @@ n_mochibaru,餅原,もちばる,Mochibaru,wikidata,JR九州 日豊本線
 n_momonokawa,桃川,もものかわ,Momonokawa,wikidata,JR九州 筑肥線
 n_mori_mizuma,森,もり,Mori,wikidata,水間鉄道 水間鉄道水間線
 n_moriguchi_alpico_kotsu,森口,もりぐち,Moriguchi,wikidata,アルピコ交通 アルピコ交通上高地線
-n_morishita_chikuho,森下,もりした,Morishita,wikidata,筑豊電気鉄道 筑豊電気鉄道
 n_moriyama_shimabara,森山,もりやま,Moriyama,wikidata,島原鉄道 島原鉄道線
 n_motoyama_matsuura,本山,もとやま,Motoyama,wikidata,松浦鉄道 松浦鉄道西九州線
 n_mukuno,椋野,むくの,Mukuno,wikidata,JR西日本 岩日線 / 錦川鉄道 錦川鉄道錦川清流線
@@ -296,7 +279,6 @@ n_nagose,名越,なごせ,Nagose,wikidata,水間鉄道 水間鉄道水間線
 n_naguwa,南桑,なぐわ,Naguwa,wikidata,JR西日本 岩日線 / 錦川鉄道 錦川鉄道錦川清流線
 n_naka_taku,中多久,なかたく,Naka-Taku,wikidata,JR九州 唐津線
 n_nakahanda,中判田,なかはんだ,Nakahanda,wikidata,JR九州 豊肥本線
-n_nakaizumi,中泉,なかいずみ,Nakaizumi,wikidata,JR九州 伊田線 / 平成筑豊鉄道 平成筑豊鉄道伊田線
 n_nakasuji,中筋,なかすじ,Nakasuji,wikidata,広島高速交通 広島高速交通広島新交通1号線
 n_nakazato,中里,なかざと,Nakazato,wikidata,JR九州 松浦線 / 松浦鉄道 松浦鉄道西九州線
 n_nanjai,南蛇井,なんじゃい,Nanjai,wikidata,上信電鉄 上信電鉄上信線
@@ -336,7 +318,6 @@ n_nishitetsu_wataze,西鉄渡瀬,にしてつわたぜ,Nishitetsu-Wataze,wikidat
 n_nishitetsu_yanagawa,西鉄柳川,にしてつやながわ,Nishitetsu Yanagawa,wikidata,西日本鉄道 大牟田線
 n_nishitetsuchihaya,西鉄千早,にしてつちはや,Nishitetsuchihaya,rule,西日本鉄道 西鉄貝塚線
 n_nishitomii,西富井,にしとみい,Nishitomii,wikidata,水島臨海鉄道 水島臨海鉄道水島本線
-n_nishiyama_chikuho,西山,にしやま,Nishiyama,wikidata,筑豊電気鉄道 筑豊電気鉄道
 n_nishiyama_koen,西山公園,にしやまこうえん,Nishiyama-Koen,wikidata,福井鉄道 福井鉄道福武線
 n_no,能生,のう,No,wikidata,JR西日本 北陸本線 / えちごトキめき鉄道 えちごトキめき鉄道日本海ひすいライン
 n_nonaka,野中,のなか,Nonaka,wikidata,松浦鉄道 松浦鉄道西九州線
@@ -362,7 +343,6 @@ n_omachi_sasebo,大町,おおまち,Omachi,wikidata,JR九州 佐世保線
 n_omura,大村,おおむら,Omura,wikidata,JR九州 大村線
 n_onaka,大中,おおなか,Onaka,wikidata,日本国有鉄道 越美南線 / 長良川鉄道 長良川鉄道越美南線
 n_onbara_rakutenchi,乙原(ラクテンチ上),おとばる,Otobaru,hand,ラクテンチ ラクテンチ別府ラクテンチケーブル線
-n_ongano,遠賀野,おんがの,Ongano,wikidata,筑豊電気鉄道 筑豊電気鉄道
 n_oniwa,大庭,おおにわ,Oniwa,wikidata,アルピコ交通 アルピコ交通上高地線
 n_onizuka,鬼塚,おにづか,Onizuka,wikidata,JR九州 唐津線
 n_orimoto,折本,おりもと,Orimoto,wikidata,JR東日本 真岡線 / 真岡鐵道 真岡鐵道真岡線
@@ -370,7 +350,6 @@ n_oshima_nagaragawa,大島,おおしま,Oshima,wikidata,日本国有鉄道 越�
 n_osumi_yokogawa,大隅横川,おおすみよこがわ,Osumi-Yokogawa,wikidata,JR九州 肥薩線
 n_otaki_isumi,大多喜,おおたき,Otaki,wikidata,JR東日本 木原線 / いすみ鉄道 いすみ鉄道いすみ線
 n_oya_nagaragawa,大矢,おおや,Oya,wikidata,日本国有鉄道 越美南線 / 長良川鉄道 長良川鉄道越美南線
-n_oyabu,大藪,おおやぶ,Oyabu,wikidata,平成筑豊鉄道 平成筑豊鉄道糸田線
 n_oyama_cable,大山ケーブル,おおやまけーぶる,Ōyama Cable,rule,大山観光電鉄 大山観光電鉄大山鋼索線
 n_ozuka,大塚,おおづか,Ozuka,wikidata,広島高速交通 広島高速交通広島新交通1号線
 n_reikyukoentaiikukan,霊丘公園体育館,れいきゅうこうえんたいいくかん,Reikyukoentaiikukan,wikidata,島原鉄道 島原鉄道線
@@ -378,12 +357,9 @@ n_resort_gateway,リゾートゲートウェイ・ステーション,りぞー�
 n_sagarahanganjoji,相良藩願成寺,さがらはんがんじょうじ,Sagarahanganjoji,wikidata,JR九州 湯前線 / くま川鉄道 くま川鉄道湯前線
 n_sagaratoshima,相良十島,さがらとしま,Sagaratoshima,wikidata,くま川鉄道 くま川鉄道湯前線
 n_saidaijicho_okayama_geijutsu_sozo_gekijo_harenowa_mae,西大寺町・岡山芸術創造劇場ハレノワ前,さいだいじちょう・おかやまげいじゅつそうぞうげきじょうはれのわまえ,Saidaijicho-Okayama Geijutsu Sozo Gekijo Harenowa-mae,hand,岡山電気軌道 岡山電気軌道東山本線
-n_saigawa,犀川,さいがわ,Saigawa,wikidata,JR九州 田川線 / 平成筑豊鉄道 平成筑豊鉄道田川線
 n_saiwai,幸,さいわい,Saiwai,wikidata,島原鉄道 島原鉄道線
 n_sakae_mizushima_rinkai,栄,さかえ,Sakae,wikidata,水島臨海鉄道 水島臨海鉄道水島本線
-n_sakiyama,崎山,さきやま,Sakiyama,wikidata,JR九州 田川線 / 平成筑豊鉄道 平成筑豊鉄道田川線
 n_sakuragawa_ohmi,桜川,さくらがわ,Sakuragawa,wikidata,近江鉄道 近江鉄道本線
-n_sangamori,三ヶ森,さんがもり,Sangamori,wikidata,筑豊電気鉄道 筑豊電気鉄道
 n_sanjuhassha,三十八社,さんじゅうはっしゃ,Sanjuhassha,wikidata,福井鉄道 福井鉄道福武線
 n_sanmon,山門,さんもん,Sammon,wikipedia,鞍馬寺 鞍馬寺鞍馬山鋼索鉄道
 n_sari,佐里,さり,Sari,wikidata,JR九州 筑肥線
@@ -412,13 +388,11 @@ n_shikinosato,四季の郷,しきのさと,Shikinosato,wikidata,山形鉄道 山
 n_shimabara_funatsu,島原船津,しまばらふなつ,Shimabara-funatsu,wikidata,島原鉄道 島原鉄道線
 n_shimabarako,島原港,しまばらこう,Shimabarako,wikidata,島原鉄道 島原鉄道線
 n_shimodate_nikomae,下館二高前,しもだてにこうまえ,Shimodateniko-mae,rule,真岡鐵道 真岡鐵道真岡線
-n_shimoita,下伊田,しもいた,Shimoita,wikidata,平成筑豊鉄道 平成筑豊鉄道伊田線
 n_shimojima_alpico_kotsu,下島,しもじま,Shimojima,wikidata,アルピコ交通 アルピコ交通上高地線
 n_shimonii,下新,しもにい,Shimonii,wikidata,アルピコ交通 アルピコ交通上高地線
 n_shimonita,下仁田,しもにた,Shimonita,wikidata,上信電鉄 上信電鉄上信線
 n_shimoyoshida,下吉田,しもよしだ,Shimoyoshida,wikidata,富士山麓電気鉄道 富士山麓電気鉄道大月線
 n_shin_hakushima_hiroshima_rapid_transit,新白島,しんはくしま,Shin-Hakushima,wikidata,広島高速交通 広島高速交通広島新交通1号線
-n_shin_koyanose,新木屋瀬,しんこやのせ,Shin-Koyanose,wikidata,筑豊電気鉄道 筑豊電気鉄道
 n_shin_omura,新大村,しんおおむら,Shin-Omura,wikidata,JR九州 大村線 / JR九州 西九州新幹線
 n_shin_onomichi,新尾道,しんおのみち,Shin-Onomichi,wikidata,JR西日本 山陽新幹線
 n_shin_tamana,新玉名,しんたまな,Shin-Tamana,wikidata,JR九州 九州新幹線
@@ -443,7 +417,6 @@ n_sundome_nishi,サンドーム西,さんどーむにし,Sundome Nishi,wikidata,
 n_suwa_omura,諏訪,すわ,Suwa,wikidata,JR九州 大村線
 n_suzuka,鈴鹿,すずか,Suzuka,wikidata,伊勢鉄道 伊勢鉄道伊勢線 / 日本国有鉄道 伊勢線
 n_taga_taisha_mae,多賀大社前,たがたいしゃまえ,Tagataisha-mae,rule,近江鉄道 近江鉄道多賀線
-n_tagawa_municipal_hospital,田川市立病院,たがわしりつびょういん,Tagawashiritsubyoin,rule,平成筑豊鉄道 平成筑豊鉄道伊田線
 n_tahoto,多宝塔,たほうとう,Tahoto,rule,鞍馬寺 鞍馬寺鞍馬山鋼索鉄道
 n_taichonosato,泰澄の里,たいちょうのさと,Taichonosato,wikidata,福井鉄道 福井鉄道福武線
 n_taikenkodo,体験坑道,たいけんこうどう,Taikenkodo,rule,青函トンネル記念館 青函トンネル記念館青函トンネル竜飛斜坑線
@@ -486,7 +459,6 @@ n_tokyo_disneyland,東京ディズニーランド・ステーション,とうき
 n_tokyo_disneysea,東京ディズニーシー・ステーション,とうきょうでぃずにーしー・すてーしょん,Tokyo DisneySea,wikidata,舞浜リゾートライン 舞浜リゾートラインディズニーリゾートライン
 n_tomo,伴,とも,Tomo,wikidata,広島高速交通 広島高速交通広島新交通1号線
 n_tomo_chuo,伴中央,ともちゅうおう,Tomo-chuo,wikidata,広島高速交通 広島高速交通広島新交通1号線
-n_toritani,通谷,とおりたに,Toritani,wikidata,筑豊電気鉄道 筑豊電気鉄道
 n_torokko_arashiyama,トロッコ嵐山,とろっこあらしやま,Torokko Arashiyama,wikidata,嵯峨野観光鉄道 嵯峨野観光鉄道嵯峨野観光線
 n_tsuboigawakoen,坪井川公園,つぼいがわこうえん,Tsuboigawakoen,wikidata,熊本電気鉄道 熊本電気鉄道菊池線
 n_tsugaru_goshogawara,津軽五所川原,つがるごしょがわら,Tsugaru-Goshogawara,hand,津軽鉄道 津軽鉄道線

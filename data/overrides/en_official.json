@@ -977,9 +977,13 @@
   },
   "n_ano": {
    "en": "Anō",
-   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Ano_Station3.JPG",
+   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Ano_Station3.JPG ; https://www.chikutetsu.co.jp/station/",
    "type": "sign",
-   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; title-cased"
+   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; title-cased / 筑豊電気鉄道 各駅情報 표기 「Anoo」(2026-11-29). 공식 표기가 엇갈려 규칙으로 이름을 고름: 하이픈 > 장음 기호 > 띄어쓰기 없음, 나머지 꼴은 별칭",
+   "forms": [
+    "Anō",
+    "Anoo"
+   ]
   },
   "n_anoo": {
    "en": "Anoo",
@@ -2774,9 +2778,13 @@
   },
   "n_chikuho_nogata": {
    "en": "Chikuhō Nōgata",
-   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Station_name_plate_of_Chikuh%C5%8D-N%C5%8Dgata_Station_%28as_of_2001%29.jpg",
+   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Station_name_plate_of_Chikuh%C5%8D-N%C5%8Dgata_Station_%28as_of_2001%29.jpg ; https://www.chikutetsu.co.jp/station/",
    "type": "sign",
-   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; photo from 2001; title-cased"
+   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; photo from 2001; title-cased / 筑豊電気鉄道 各駅情報 표기 「Chikuho Nogata」(2026-11-29). 공식 표기가 엇갈려 규칙으로 이름을 고름: 하이픈 > 장음 기호 > 띄어쓰기 없음, 나머지 꼴은 별칭",
+   "forms": [
+    "Chikuhō Nōgata",
+    "Chikuho Nogata"
+   ]
   },
   "n_chikuni": {
    "en": "Chikuni",
@@ -4817,9 +4825,13 @@
   },
   "n_fureai_shoriki": {
    "en": "Fureai Syouriki",
-   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Fureai-Shoriki_Station_Sign.jpg",
+   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Fureai-Shoriki_Station_Sign.jpg ; https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
    "type": "sign",
-   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; title-cased"
+   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; title-cased / 平成筑豊鉄道 영어 시각표 표기 「Fureai Shoriki」(2026-11-29). 공식 표기가 엇갈리나 고르기 규칙으로는 갈리지 않아 역명판 꼴을 그대로 두고 나머지는 별칭",
+   "forms": [
+    "Fureai Syouriki",
+    "Fureai Shoriki"
+   ]
   },
   "n_furen": {
    "en": "Fūren",
@@ -15258,9 +15270,13 @@
   },
   "n_kibogaoka_kokomae": {
    "en": "Kibōgaoka-Kōkōmae",
-   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Kibogaokakoko-mae_Station_Sign_1.jpg",
+   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Kibogaokakoko-mae_Station_Sign_1.jpg ; https://www.chikutetsu.co.jp/station/",
    "type": "sign",
-   "note": "station name sign photo on Wikimedia Commons, romaji read from the image"
+   "note": "station name sign photo on Wikimedia Commons, romaji read from the image / 筑豊電気鉄道 各駅情報 표기 「Kibogaoka-Kokomae」(2026-11-29). 공식 표기가 엇갈려 규칙으로 이름을 고름: 하이픈 > 장음 기호 > 띄어쓰기 없음, 나머지 꼴은 별칭",
+   "forms": [
+    "Kibōgaoka-Kōkōmae",
+    "Kibogaoka-Kokomae"
+   ]
   },
   "n_kibukawa": {
    "en": "Kibukawa",
@@ -20478,9 +20494,13 @@
   },
   "n_minami_nogata_gotenguchi": {
    "en": "Minami-Nōgata Gotenguchi",
-   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Minami_Nogata_Gotenguchi_Station3.JPG",
+   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Minami_Nogata_Gotenguchi_Station3.JPG ; https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
    "type": "sign",
-   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; split over two lines; title-cased"
+   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; split over two lines; title-cased / 平成筑豊鉄道 영어 시각표 표기 「Minami-Nogata Gotenguchi」(2026-11-29). 공식 표기가 엇갈려 규칙으로 이름을 고름: 하이픈 > 장음 기호 > 띄어쓰기 없음, 나머지 꼴은 별칭",
+   "forms": [
+    "Minami-Nōgata Gotenguchi",
+    "Minami-Nogata Gotenguchi"
+   ]
   },
   "n_minami_odaka": {
    "en": "Minami-Ōdaka",
@@ -33920,13 +33940,23 @@
   },
   "n_tagawa_gotoji": {
    "en": "Tagawagotōji",
-   "source": "https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf",
-   "type": "company"
+   "source": "https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf ; https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
+   "type": "company",
+   "forms": [
+    "Tagawagotōji",
+    "Tagawa Gotoji"
+   ],
+   "note": "平成筑豊鉄道 영어 시각표 표기 「Tagawa Gotoji」(2026-11-29). 공식 표기가 엇갈려 규칙으로 이름을 고름: 하이픈 > 장음 기호 > 띄어쓰기 없음, 나머지 꼴은 별칭"
   },
   "n_tagawa_ita": {
    "en": "Tagawaita",
-   "source": "https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf",
-   "type": "company"
+   "source": "https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf ; https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
+   "type": "company",
+   "forms": [
+    "Tagawaita",
+    "Tagawa Ita"
+   ],
+   "note": "平成筑豊鉄道 영어 시각표 표기 「Tagawa Ita」(2026-11-29). 공식 표기가 엇갈려 규칙으로 이름을 고름: 하이픈 > 장음 기호 > 띄어쓰기 없음, 나머지 꼴은 별칭"
   },
   "n_tagi": {
    "en": "Tagi",
@@ -41082,10 +41112,14 @@
    "note": "neighbouring-station romaji printed on the station name sign of n_bungo_mori (same operator signage), read from the image: 'ERA'. All caps title-cased (case after hyphen lower-case, macrons kept). (audit5 r3_names 2026-11-25)"
   },
   "n_higashi_saigawa_sanshiro": {
-   "en": "Higashisaigawa Sanshirou",
-   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Shin-Toyotsu_Station_Sign.jpg",
+   "en": "Higashi-Saigawa Sanshiro",
+   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Shin-Toyotsu_Station_Sign.jpg ; https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
    "type": "sign",
-   "note": "neighbouring-station romaji printed on the station name sign of n_shin_toyotsu (same operator signage), read from the image: 'HIGASHISAIGAWA SANSHIROU'. All caps title-cased (case after hyphen lower-case, macrons kept). (audit5 r3_names 2026-11-25)"
+   "note": "neighbouring-station romaji printed on the station name sign of n_shin_toyotsu (same operator signage), read from the image: 'HIGASHISAIGAWA SANSHIROU'. All caps title-cased (case after hyphen lower-case, macrons kept). (audit5 r3_names 2026-11-25) / 平成筑豊鉄道 영어 시각표 표기 「Higashi-Saigawa Sanshiro」(2026-11-29). 공식 표기가 엇갈려 규칙으로 이름을 고름: 하이픈 > 장음 기호 > 띄어쓰기 없음, 나머지 꼴은 별칭",
+   "forms": [
+    "Higashisaigawa Sanshirou",
+    "Higashi-Saigawa Sanshiro"
+   ]
   },
   "n_nishi_urakami": {
    "en": "Nishiurakami",
@@ -46578,9 +46612,13 @@
   },
   "n_chikuho_katsuki": {
    "en": "Chikuhō-Katsuki",
-   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Kibogaokakoko-mae_Station_Sign_1.jpg",
+   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Kibogaokakoko-mae_Station_Sign_1.jpg ; https://www.chikutetsu.co.jp/station/",
    "type": "sign",
-   "note": "이웃 역(n_kibogaoka_kokomae) 역명판에 인쇄된 이 역 이름 「KIBŌGAOKA-KŌKŌMAE (Chikutetsu) sign next stop printed Chikuhō-Katsuki」, 촬영 2016-06-18. 모두 대문자는 첫 글자만 대문자 (6회차 audit6/D1_en 2026-11-27)"
+   "note": "이웃 역(n_kibogaoka_kokomae) 역명판에 인쇄된 이 역 이름 「KIBŌGAOKA-KŌKŌMAE (Chikutetsu) sign next stop printed Chikuhō-Katsuki」, 촬영 2016-06-18. 모두 대문자는 첫 글자만 대문자 (6회차 audit6/D1_en 2026-11-27) / 筑豊電気鉄道 各駅情報 표기 「Chikuho Katsuki」(2026-11-29). 공식 표기가 엇갈려 규칙으로 이름을 고름: 하이픈 > 장음 기호 > 띄어쓰기 없음, 나머지 꼴은 별칭",
+   "forms": [
+    "Chikuhō-Katsuki",
+    "Chikuho Katsuki"
+   ]
   },
   "n_nishi_ashikajima": {
    "en": "Nishiashikajima",
@@ -46649,10 +46687,14 @@
    "note": "이웃 역(n_kanada) 역명판에 인쇄된 이 역 이름 「KANADA (Heichiku) sign left neighbour HITOMI」, 촬영 2018-01-03; 다른 판 1장도 같음. 모두 대문자는 첫 글자만 대문자 (6회차 audit6/D1_en 2026-11-27)"
   },
   "n_kami_kanada": {
-   "en": "Kamikanada",
-   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Kanada_Station_Sign_(Ita_Line)_2.jpg",
+   "en": "Kami-Kanada",
+   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Kanada_Station_Sign_(Ita_Line)_2.jpg ; https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
    "type": "sign",
-   "note": "이웃 역(n_kanada) 역명판에 인쇄된 이 역 이름 「KANADA (Heichiku) sign right neighbour printed KAMIKANADA (one word)」, 촬영 2018-01-03. 모두 대문자는 첫 글자만 대문자 (6회차 audit6/D1_en 2026-11-27)"
+   "note": "이웃 역(n_kanada) 역명판에 인쇄된 이 역 이름 「KANADA (Heichiku) sign right neighbour printed KAMIKANADA (one word)」, 촬영 2018-01-03. 모두 대문자는 첫 글자만 대문자 (6회차 audit6/D1_en 2026-11-27) / 平成筑豊鉄道 영어 시각표 표기 「Kami-Kanada」(2026-11-29). 공식 표기가 엇갈려 규칙으로 이름을 고름: 하이픈 > 장음 기호 > 띄어쓰기 없음, 나머지 꼴은 별칭",
+   "forms": [
+    "Kamikanada",
+    "Kami-Kanada"
+   ]
   },
   "n_ichiba_heisei_chikuho": {
    "en": "Ichiba",
@@ -47038,6 +47080,174 @@
    "source": "trains.willer.co.jp/station/ 역 일람(2026-11-26) ; WILLER 영어 시간표",
    "type": "company",
    "note": "회사 역 일람(모두 대문자, 京丹後大宮은 장음 부호 ー를 하이픈으로 씀)과 영어 시간표가 엇갈림. 역명판 사진 없음. 공식 표기가 엇갈려(같은 회사 역명판·자료끼리) 규칙으로 이름을 고름: 하이픈 > 장음 기호 > 띄어쓰기 없음, 나머지 꼴은 별칭 (사용자 결정 2026-11-28; 6회차 audit6/D1_en·audit5/r4_low41)"
+  },
+  "n_buzen_okuma": {
+   "en": "Buzen Okuma",
+   "source": "https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
+   "type": "company",
+   "note": "平成筑豊鉄道 영어 시각표(회사 사이트 영어 쪽, 2018-03-17 개정판), 2026-11-29 열람"
+  },
+  "n_chikuho_nakama": {
+   "en": "Chikuho Nakama",
+   "source": "https://www.chikutetsu.co.jp/station/",
+   "type": "company",
+   "note": "筑豊電気鉄道 各駅情報(회사 사이트) 역마다 적힌 영어 이름(「Sta.」 빼고 옮김), 2026-11-29 열람"
+  },
+  "n_einomaru": {
+   "en": "Einomaru",
+   "source": "https://www.chikutetsu.co.jp/station/",
+   "type": "company",
+   "note": "筑豊電気鉄道 各駅情報(회사 사이트) 역마다 적힌 영어 이름(「Sta.」 빼고 옮김), 2026-11-29 열람"
+  },
+  "n_genjii_no_mori": {
+   "en": "Genji no mori",
+   "source": "https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
+   "type": "company",
+   "note": "平成筑豊鉄道 영어 시각표(회사 사이트 영어 쪽, 2018-03-17 개정판), 2026-11-29 열람"
+  },
+  "n_hagiwara_chikuho": {
+   "en": "Hagiwara",
+   "source": "https://www.chikutetsu.co.jp/station/",
+   "type": "company",
+   "note": "筑豊電気鉄道 各駅情報(회사 사이트) 역마다 적힌 영어 이름(「Sta.」 빼고 옮김), 2026-11-29 열람"
+  },
+  "n_higashi_nakama": {
+   "en": "Higashi Nakama",
+   "source": "https://www.chikutetsu.co.jp/station/",
+   "type": "company",
+   "note": "筑豊電気鉄道 各駅情報(회사 사이트) 역마다 적힌 영어 이름(「Sta.」 빼고 옮김), 2026-11-29 열람"
+  },
+  "n_hoshii": {
+   "en": "Hoshii",
+   "source": "https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
+   "type": "company",
+   "note": "平成筑豊鉄道 영어 시각표(회사 사이트 영어 쪽, 2018-03-17 개정판), 2026-11-29 열람"
+  },
+  "n_imaike_chikuho": {
+   "en": "Imaike",
+   "source": "https://www.chikutetsu.co.jp/station/",
+   "type": "company",
+   "note": "筑豊電気鉄道 各駅情報(회사 사이트) 역마다 적힌 영어 이름(「Sta.」 빼고 옮김), 2026-11-29 열람"
+  },
+  "n_itoda": {
+   "en": "Itoda",
+   "source": "https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
+   "type": "company",
+   "note": "平成筑豊鉄道 영어 시각표(회사 사이트 영어 쪽, 2018-03-17 개정판), 2026-11-29 열람"
+  },
+  "n_kakishita_onsen_guchi": {
+   "en": "Kakishita Onsenguchi",
+   "source": "https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
+   "type": "company",
+   "note": "平成筑豊鉄道 영어 시각표(회사 사이트 영어 쪽, 2018-03-17 개정판), 2026-11-29 열람"
+  },
+  "n_kamiita": {
+   "en": "Kami-Ita",
+   "source": "https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
+   "type": "company",
+   "note": "平成筑豊鉄道 영어 시각표(회사 사이트 영어 쪽, 2018-03-17 개정판), 2026-11-29 열람"
+  },
+  "n_koyanose": {
+   "en": "Koyanose",
+   "source": "https://www.chikutetsu.co.jp/station/",
+   "type": "company",
+   "note": "筑豊電気鉄道 各駅情報(회사 사이트) 역마다 적힌 영어 이름(「Sta.」 빼고 옮김), 2026-11-29 열람"
+  },
+  "n_kumanishi": {
+   "en": "Kumanishi",
+   "source": "https://www.chikutetsu.co.jp/station/",
+   "type": "company",
+   "note": "筑豊電気鉄道 各駅情報(회사 사이트) 역마다 적힌 영어 이름(「Sta.」 빼고 옮김), 2026-11-29 열람"
+  },
+  "n_kurosaki_ekimae": {
+   "en": "Kurosaki-ekimae",
+   "source": "https://www.chikutetsu.co.jp/station/",
+   "type": "company",
+   "note": "筑豊電気鉄道 各駅情報(회사 사이트) 역마다 적힌 영어 이름(「Sta.」 빼고 옮김), 2026-11-29 열람"
+  },
+  "n_magarikane": {
+   "en": "Magarikane",
+   "source": "https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
+   "type": "company",
+   "note": "平成筑豊鉄道 영어 시각표(회사 사이트 영어 쪽, 2018-03-17 개정판), 2026-11-29 열람"
+  },
+  "n_matsuyama_heisei_chikuho": {
+   "en": "Matsuyama",
+   "source": "https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
+   "type": "company",
+   "note": "平成筑豊鉄道 영어 시각표(회사 사이트 영어 쪽, 2018-03-17 개정판), 2026-11-29 열람"
+  },
+  "n_morishita_chikuho": {
+   "en": "Morishita",
+   "source": "https://www.chikutetsu.co.jp/station/",
+   "type": "company",
+   "note": "筑豊電気鉄道 各駅情報(회사 사이트) 역마다 적힌 영어 이름(「Sta.」 빼고 옮김), 2026-11-29 열람"
+  },
+  "n_nakaizumi": {
+   "en": "Nakaizumi",
+   "source": "https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
+   "type": "company",
+   "note": "平成筑豊鉄道 영어 시각표(회사 사이트 영어 쪽, 2018-03-17 개정판), 2026-11-29 열람"
+  },
+  "n_nishiyama_chikuho": {
+   "en": "Nishiyama",
+   "source": "https://www.chikutetsu.co.jp/station/",
+   "type": "company",
+   "note": "筑豊電気鉄道 各駅情報(회사 사이트) 역마다 적힌 영어 이름(「Sta.」 빼고 옮김), 2026-11-29 열람"
+  },
+  "n_ongano": {
+   "en": "Ongano",
+   "source": "https://www.chikutetsu.co.jp/station/",
+   "type": "company",
+   "note": "筑豊電気鉄道 各駅情報(회사 사이트) 역마다 적힌 영어 이름(「Sta.」 빼고 옮김), 2026-11-29 열람"
+  },
+  "n_oyabu": {
+   "en": "Oyabu",
+   "source": "https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
+   "type": "company",
+   "note": "平成筑豊鉄道 영어 시각표(회사 사이트 영어 쪽, 2018-03-17 개정판), 2026-11-29 열람"
+  },
+  "n_saigawa": {
+   "en": "Saigawa",
+   "source": "https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
+   "type": "company",
+   "note": "平成筑豊鉄道 영어 시각표(회사 사이트 영어 쪽, 2018-03-17 개정판), 2026-11-29 열람"
+  },
+  "n_sakiyama": {
+   "en": "Sakiyama",
+   "source": "https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
+   "type": "company",
+   "note": "平成筑豊鉄道 영어 시각표(회사 사이트 영어 쪽, 2018-03-17 개정판), 2026-11-29 열람"
+  },
+  "n_sangamori": {
+   "en": "Sangamori",
+   "source": "https://www.chikutetsu.co.jp/station/",
+   "type": "company",
+   "note": "筑豊電気鉄道 各駅情報(회사 사이트) 역마다 적힌 영어 이름(「Sta.」 빼고 옮김), 2026-11-29 열람"
+  },
+  "n_shimoita": {
+   "en": "Shimo-Ita",
+   "source": "https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
+   "type": "company",
+   "note": "平成筑豊鉄道 영어 시각표(회사 사이트 영어 쪽, 2018-03-17 개정판), 2026-11-29 열람"
+  },
+  "n_shin_koyanose": {
+   "en": "Shin Koyanose",
+   "source": "https://www.chikutetsu.co.jp/station/",
+   "type": "company",
+   "note": "筑豊電気鉄道 各駅情報(회사 사이트) 역마다 적힌 영어 이름(「Sta.」 빼고 옮김), 2026-11-29 열람"
+  },
+  "n_tagawa_municipal_hospital": {
+   "en": "Tagawa Shiritsu Byoin",
+   "source": "https://www.heichiku.net/wp-content/uploads/2018/11/timetable_d_n_en.pdf",
+   "type": "company",
+   "note": "平成筑豊鉄道 영어 시각표(회사 사이트 영어 쪽, 2018-03-17 개정판), 2026-11-29 열람"
+  },
+  "n_toritani": {
+   "en": "Toritani",
+   "source": "https://www.chikutetsu.co.jp/station/",
+   "type": "company",
+   "note": "筑豊電気鉄道 各駅情報(회사 사이트) 역마다 적힌 영어 이름(「Sta.」 빼고 옮김), 2026-11-29 열람"
   }
  },
  "aliases": {
@@ -47095,6 +47305,8 @@
   "n_kyotango_omiya": "Kyotango-Omiya",
   "n_yuhigaura_kitsu_onsen": "Yuhigaura-Kitsu-Onsen",
   "n_jinaijoshikoko": "Jin'aijoshikoko",
-  "n_izumo_science_center_park_town_mae": "Izumo Science Center Park Town-mae"
+  "n_izumo_science_center_park_town_mae": "Izumo Science Center Park Town-mae",
+  "n_fujitana": "Fujidana",
+  "n_tagawa_municipal_hospital": "Tagawa Municipal Hospital"
  }
 }
