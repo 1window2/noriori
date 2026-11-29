@@ -2135,8 +2135,8 @@
 - {"line": "l_tokaido_main_line", "other": "l_tokaido_main_line_freight", "at": "n_numazu", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
 - {"line": "l_toko_line", "other": "l_yagumahigashi_line", "at": "n_takatsuji", "source": "derived", "verified": false, "valid": [null, "1974-03-31"], "continue": true}
 - {"line": "l_yagumahigashi_line", "other": "l_toko_line", "at": "n_takatsuji", "source": "derived", "verified": false, "valid": [null, "1974-03-31"], "continue": true}
-- {"line": "l_tokyu_tamagawa_line", "other": "l_toyoko_line", "at": "n_tamagawa_tokyu_railways", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
-- {"line": "l_toyoko_line", "other": "l_tokyu_tamagawa_line", "at": "n_tamagawa_tokyu_railways", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
+- {"line": "l_tokyu_tamagawa_line", "other": "l_toyoko_line", "at": "n_tamagawa_tokyu_railways", "source": "derived", "verified": false, "valid": ["2000-08-06", "ongoing"], "continue": true}
+- {"line": "l_toyoko_line", "other": "l_tokyu_tamagawa_line", "at": "n_tamagawa_tokyu_railways", "source": "derived", "verified": false, "valid": ["2000-08-06", "ongoing"], "side": "down"}
 - {"line": "l_tomizaka_line", "other": "l_edogawa_line", "at": "n_omagari", "source": "derived", "verified": false, "valid": [null, "1968-09-29"], "continue": true}
 - {"line": "l_edogawa_line", "other": "l_tomizaka_line", "at": "n_omagari", "source": "derived", "verified": false, "valid": [null, "1968-09-29"], "side": "up"}
 - {"line": "l_toranomon_line", "other": "l_roppongi_line", "at": "n_kamiyacho", "source": "derived", "verified": false, "valid": [null, "1968-09-29"], "continue": true}

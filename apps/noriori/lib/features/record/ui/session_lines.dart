@@ -350,6 +350,8 @@ class _StopTile extends ConsumerWidget {
       // 운휴는 시작 해를 붙인다(폐역 「~해」와 짝). 역 정차만 운휴인 곳(全列車通過, 羽前前波)도 같다 (사용자 결정 2026-11-16)
       StopState.suspended => row.suspendedSince == null ? t.suspended : t.suspendedSince(year: row.suspendedSince!),
       StopState.offSeason => t.offSeason,
+      // 쉬었다가 다시 서는 역은 다시 서는 해를 적는다(전시 휴지 「1952~」, 겨울 통과 「2026~」)
+      StopState.closed when row.reopenYear != null => t.since(year: row.reopenYear!),
       StopState.closed || StopState.lineClosed || StopState.noEdge =>
         t.until(year: row.closeYear ?? '?'),
       // 이관으로 끝난 정차는 폐역이 아니라 구분선 한 줄로만 알린다 (DESIGN §8.0.1 B안)

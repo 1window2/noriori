@@ -140,6 +140,7 @@ final class SelectorRow {
     this.openYear,
     this.closeYear,
     this.suspendedSince,
+    this.reopenYear,
     this.handedTo,
     this.handedOn,
     this.closedOn,
@@ -187,6 +188,9 @@ final class SelectorRow {
 
   /// 운휴가 시작된 해(`운휴 2022~`). 그 날(날짜를 모르면 지금) 역 정차나 앞뒤 칸이 운휴일 때만 있다
   final String? suspendedSince;
+
+  /// 그날 쉬었다가 다시 서는 해(`1952~`). 정차 기간 사이의 공백(전시 휴지, 겨울 전 열차 통과)에 드는 날에만 있다
+  final String? reopenYear;
 
   /// 이 노선의 정차가 이관으로 끝났으면 이어받은 노선과 그 날 (DESIGN §8.0.1 이관 구간).
   /// 이 역의 `~연도`는 폐역이 아니라 이관이라 칩을 달지 않는다
@@ -259,6 +263,7 @@ final class SelectorRow {
         openYear: openYearAs ?? openYear,
         closeYear: clearClose ? null : (closeYearAs ?? closeYear),
         suspendedSince: suspendedSince,
+        reopenYear: reopenYear,
         handedTo: handedTo,
         handedOn: handedOn,
         closedOn: clearClose ? null : (closedOnAs ?? closedOn),
@@ -288,6 +293,7 @@ final class SelectorRow {
         openYear: openYear,
         closeYear: closeYear,
         suspendedSince: suspendedSince,
+        reopenYear: reopenYear,
         handedTo: handedTo,
         handedOn: handedOn,
         closedOn: closedOn,
@@ -434,6 +440,7 @@ final class SelectorBuilder {
             ? (handedTo == null ? _lastSelectYear(stop) : _laterCloseYear(route.lineId, stop.node, around)) ?? yearLabel(stop.period.toLo, stop.period.toHi)
             : null,
         suspendedSince: _suspendedSince(stop, around, day),
+        reopenYear: day == null || state != StopState.closed ? null : _reopenYear(stop, day),
         handedTo: handedTo,
         handedOn: handedTo == null ? null : ended,
         closedOn: ended,
@@ -483,6 +490,12 @@ final class SelectorBuilder {
       if (on) return span;
     }
     return null;
+  }
+
+  /// 그날이 정차 기간 사이의 공백이면 다시 서는 해. 그 공백을 「~?」로 보이지 않게 한다
+  String? _reopenYear(NetStop stop, DateSpan day) {
+    final gap = stopGapOn(day, stop);
+    return gap == null ? null : yearLabel(gap.toLo, gap.toHi);
   }
 
   /// 운휴가 시작된 해. 역 정차의 끝 없는 공백이 먼저고, 아니면 그 날 운휴인 앞뒤 칸의 운휴 시작 가운데 이른 것이다.

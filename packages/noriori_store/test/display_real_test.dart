@@ -271,4 +271,12 @@ void main() {
     // 지금도 다니는 반대 방향은 남는다 (唐津 唐津線 鬼塚·山本 방면, 사용자 결정 2026-11-23)
     expect(await lines('r_chikuhi_line_meinohama_karatsu', 'n_karatsu', 'l_karatsu_line', today), isNotEmpty);
   }, skip: skip);
+  // 쉬었다가 다시 서는 역은 다시 서는 해를 보인다. 「~?」가 아니다 (8회차)
+  test('정차 공백은 다시 서는 해 (津軽湯の沢 겨울 통과, 後免線 一条橋 전시 휴지)', () async {
+    final winter = stopAt(await screen('r_ou_main_line', '2026-01-15'), 'n_tsugaru_yunosawa').row;
+    expect((winter.state, winter.reopenYear, winter.selectable), (StopState.closed, '2026', false));
+    final war = stopAt(await screen('r_gomen_line', '1951-01-01'), 'n_ichijobashi').row;
+    expect((war.state, war.reopenYear, war.selectable), (StopState.closed, '1952', false));
+    expect(stopAt(await screen('r_ou_main_line', today), 'n_tsugaru_yunosawa').row.reopenYear, isNull);
+  }, skip: skip);
 }

@@ -36,8 +36,8 @@ These are facts we could not confirm from any public source. For now they are st
 
 Readings are never guessed. A name with no confirmed reading shows in kanji only.
 
-- About 50 names with no reading found at all, most of them old tram stops (札幌 and 仙台 市電 among them) and the 苫小牧製紙 (王子軽便鉄道) stops.
-- About 900 readings rest on a single source, the railforum station lists. One independent source (a timetable, company history or official station list) would confirm each of them.
+- About 40 names with no reading found at all, most of them old tram stops (札幌 and 仙台 市電 among them) and the 苫小牧製紙 (王子軽便鉄道) stops.
+- About 600 readings rest on a single source, the railforum station lists. One independent source (a timetable, company history or official station list) would confirm each of them.
 - About 15 more readings rest on one source other than railforum (長住町 and others), and six disagree with the reading of the place name (六角橋 and others).
 - The reading of 小野田港北口, a stop-level source for 新銭町 (しんせんまち rests on the place name), and the name of the 岩見沢 freight station in 1882–1885.
 </details>

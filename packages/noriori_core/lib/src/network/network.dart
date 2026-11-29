@@ -60,9 +60,15 @@ bool _spanCovers(NetPeriod period, String? day) {
 }
 
 /// 그 날짜 범위 전체가 정차 기간 사이 서지 않은 때에 드는가. 걸치기만 하면 거짓이다.
-bool inStopGap(DateSpan date, NetStop stop) => stop.gaps.any(
-      (gap) => date.lo.compareTo(gap.fromHi ?? DateSpan.maxDate) >= 0 && date.hi.compareTo(gap.toLo ?? '0000-01-01') < 0,
-    );
+bool inStopGap(DateSpan date, NetStop stop) => stopGapOn(date, stop) != null;
+
+/// 그 날짜 범위 전체가 드는 정차 공백.
+NetPeriod? stopGapOn(DateSpan date, NetStop stop) {
+  for (final gap in stop.gaps) {
+    if (date.lo.compareTo(gap.fromHi ?? DateSpan.maxDate) >= 0 && date.hi.compareTo(gap.toLo ?? '0000-01-01') < 0) return gap;
+  }
+  return null;
+}
 
 /// 하루 전 날짜. 기간의 끝은 첫 무효일이다.
 String dayBefore(String iso) {
