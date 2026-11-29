@@ -1398,6 +1398,7 @@
 - {"entity_type": "node", "id": "n_atsuta_jingu_nishi", "lang": "ja", "text": "神宮西", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_taiko_dori", "lang": "ja", "text": "中村区役所", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_mizuho_undojo_nishi", "lang": "ja", "text": "瑞穂運動場", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_karasuma_oike", "lang": "ja", "text": "御池", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kenchomae_kobe_city", "lang": "ja", "text": "山手", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_wadamisaki_kobe_city", "lang": "ja", "text": "和田崎町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kawaramachi_kumamoto_city", "lang": "ja", "text": "長六橋", "kind": "old_title"}
@@ -2721,6 +2722,7 @@
 - {"entity_type": "node", "id": "n_ishiwara_3_chome", "lang": "ja", "text": "石原町三丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_taihei_1_chome", "lang": "ja", "text": "太平町一丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_taihei_3_chome", "lang": "ja", "text": "太平町三丁目", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_kinshicho_ekimae", "lang": "ja", "text": "錦糸堀", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_inaeicho_tsukiji_line_nagoya_city", "lang": "ja", "text": "西稲永", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_ishinkokomae", "lang": "ja", "text": "西川町二丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nishiinaei", "lang": "ja", "text": "稲永新田", "kind": "old_title"}
