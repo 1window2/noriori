@@ -2,6 +2,7 @@ import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import 'line_stitch.dart';
 import 'network.dart';
+import 'network_data.dart';
 import 'selector.dart';
 
 /// 열람 전용 역 (DESIGN §4.5). 기록할 수 없고 자리만 보여 준다.
@@ -896,14 +897,33 @@ final class DisplayRules {
       final at = stops.indexWhere((st) => st.node == (link.otherNode ?? row.node));
       final next = stops.indexWhere((st) => st.node == link.nextStop);
       if (at <= 0 || at >= stops.length - 1 || next < 0 || next == at) continue;
-      final side = next > at ? stops.sublist(0, at).reversed : stops.sublist(at + 1);
-      final opposite = side.where((st) => st.isStop).firstOrNull;
-      if (opposite == null) continue;
+      final side = next > at ? stops.sublist(0, at).reversed.toList() : stops.sublist(at + 1);
+      // 반대 방향이 그때도 다녀야 한다: 끝나지 않은 이어짐은 보는 날, 끝난 이어짐은 그 이어짐이 있던 때로 본다.
+      // 폐지된 역·구간이 다음 역으로 나오지 않게 한다 (高松 高徳線의 高松（旧）, 水道町 幹線의 白川公園前)
+      bool runs(NetPeriod? p) {
+        final lo = item.gone ? link.validFromLo ?? '0000' : _day;
+        final hi = item.gone ? link.validToHi ?? DateSpan.maxDate : _day;
+        return (p?.fromLo ?? '0000').compareTo(hi) <= 0 && (p?.toHi ?? DateSpan.maxDate).compareTo(lo) > 0;
+      }
+
+      NetStop? opposite;
+      var from = stops[at].node;
+      for (final st in side) {
+        final edges = network.edgesBetween(route, from, st.node);
+        if (edges.isNotEmpty && !edges.any((e) => network.livesOf(e).any((l) => runs(l.period)))) break;
+        from = st.node;
+        if (st.isStop && runs(st.period)) {
+          opposite = st;
+          break;
+        }
+      }
+      final turn = opposite;
+      if (turn == null) continue;
       // 같은 때 그 반대 방향도 선로 줄(끝 이어짐·분기)로 이어지면 갈아탈 필요가 없다 (都電 三宅坂 半蔵門線 양방향). 끝난 옛 연결은 보지 않는다(山田線 宮古 2019 전 분기)
       bool sameTime(SelectorLink l) =>
           (l.validFromLo ?? '').compareTo(link.validToHi ?? DateSpan.maxDate) < 0 && (link.validFromLo ?? '').compareTo(l.validToHi ?? DateSpan.maxDate) < 0;
       if ([...row.links, for (final d in tracks) d.link]
-          .any((l) => (l.kind == 'continue' || l.kind == 'branch') && l.otherLineId == link.otherLineId && l.nextStop == opposite.node && sameTime(l))) {
+          .any((l) => (l.kind == 'continue' || l.kind == 'branch') && l.otherLineId == link.otherLineId && l.nextStop == turn.node && sameTime(l))) {
         continue;
       }
       all.add(DisplayLink(
@@ -916,7 +936,7 @@ final class DisplayRules {
           validToHi: link.validToHi,
           flow: 'through',
           otherNode: link.otherNode,
-          nextStop: opposite.node,
+          nextStop: turn.node,
         ),
         gone: item.gone,
         suspended: item.suspended,
