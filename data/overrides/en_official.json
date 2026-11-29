@@ -47248,6 +47248,1288 @@
    "source": "https://www.chikutetsu.co.jp/station/",
    "type": "company",
    "note": "筑豊電気鉄道 各駅情報(회사 사이트) 역마다 적힌 영어 이름(「Sta.」 빼고 옮김), 2026-11-29 열람"
+  },
+  "n_hondori_hiroshima_rapid_transit": {
+   "en": "Hondori",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_kencho_mae_hiroshima_rapid_transit": {
+   "en": "Kencho-mae",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_johoku": {
+   "en": "Johoku",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_shin_hakushima_hiroshima_rapid_transit": {
+   "en": "Shin-Hakushima",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_gion_shinbashi_kita": {
+   "en": "Gion-shinbashi-kita",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_nishihara": {
+   "en": "Nishihara",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_nakasuji": {
+   "en": "Nakasuji",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_furuichi_hiroshima_rapid_transit": {
+   "en": "Furuichi",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_omachi_hiroshima_rapid_transit": {
+   "en": "Omachi",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_bishamondai": {
+   "en": "Bishamondai",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_yasuhigashi": {
+   "en": "Yasuhigashi",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_kamiyasu": {
+   "en": "Kamiyasu",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_takatori_hiroshima_rapid_transit": {
+   "en": "Takatori",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_chorakuji": {
+   "en": "Chorakuji",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_tomo": {
+   "en": "Tomo",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_obara_hiroshima_rapid_transit": {
+   "en": "Obara",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_tomo_chuo": {
+   "en": "Tomo-chuo",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_ozuka": {
+   "en": "Ozuka",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_koiki_koen_mae": {
+   "en": "Koiki-koen-mae",
+   "source": "https://www.astramline.co.jp/Portals/0/images/station/route/rosenzu2025.jpg (web.archive.org 2026 사본, 공식 사이트 2026-11-21부터 공개 정지)",
+   "type": "company",
+   "note": "ASTRAMLINE Train Routes 2025판 노선도 이미지, 눈으로 읽음"
+  },
+  "n_hon_isahaya": {
+   "en": "Honisahaya",
+   "source": "https://commons.wikimedia.org/wiki/File:Isahaya_Station_Sign_(Shimabara_Railway).jpg",
+   "type": "sign",
+   "note": "島原鉄道 諫早駅 역명판에 실린 회사 노선도(Shimabara Railway Route map), 촬영 2017-01-06; 2019-10-01 개칭 없는 역만; 모두 대문자"
+  },
+  "n_saiwai": {
+   "en": "Saiwai",
+   "source": "https://commons.wikimedia.org/wiki/File:Isahaya_Station_Sign_(Shimabara_Railway).jpg",
+   "type": "sign",
+   "note": "島原鉄道 諫早駅 역명판에 실린 회사 노선도(Shimabara Railway Route map), 촬영 2017-01-06; 2019-10-01 개칭 없는 역만; 모두 대문자"
+  },
+  "n_kantakunosato": {
+   "en": "Kantakunosato",
+   "source": "https://commons.wikimedia.org/wiki/File:Isahaya_Station_Sign_(Shimabara_Railway).jpg",
+   "type": "sign",
+   "note": "島原鉄道 諫早駅 역명판에 실린 회사 노선도(Shimabara Railway Route map), 촬영 2017-01-06; 2019-10-01 개칭 없는 역만; 모두 대문자"
+  },
+  "n_moriyama_shimabara": {
+   "en": "Moriyama",
+   "source": "https://commons.wikimedia.org/wiki/File:Isahaya_Station_Sign_(Shimabara_Railway).jpg",
+   "type": "sign",
+   "note": "島原鉄道 諫早駅 역명판에 실린 회사 노선도(Shimabara Railway Route map), 촬영 2017-01-06; 2019-10-01 개칭 없는 역만; 모두 대문자"
+  },
+  "n_kamanohana": {
+   "en": "Kamanohana",
+   "source": "https://commons.wikimedia.org/wiki/File:Isahaya_Station_Sign_(Shimabara_Railway).jpg",
+   "type": "sign",
+   "note": "島原鉄道 諫早駅 역명판에 실린 회사 노선도(Shimabara Railway Route map), 촬영 2017-01-06; 2019-10-01 개칭 없는 역만; 모두 대문자"
+  },
+  "n_aino_shimabara": {
+   "en": "Aino",
+   "source": "https://commons.wikimedia.org/wiki/File:Isahaya_Station_Sign_(Shimabara_Railway).jpg",
+   "type": "sign",
+   "note": "島原鉄道 諫早駅 역명판에 실린 회사 노선도(Shimabara Railway Route map), 촬영 2017-01-06; 2019-10-01 개칭 없는 역만; 모두 대문자"
+  },
+  "n_abozaki": {
+   "en": "Abozaki",
+   "source": "https://commons.wikimedia.org/wiki/File:Isahaya_Station_Sign_(Shimabara_Railway).jpg",
+   "type": "sign",
+   "note": "島原鉄道 諫早駅 역명판에 실린 회사 노선도(Shimabara Railway Route map), 촬영 2017-01-06; 2019-10-01 개칭 없는 역만; 모두 대문자"
+  },
+  "n_azuma": {
+   "en": "Azuma",
+   "source": "https://commons.wikimedia.org/wiki/File:Isahaya_Station_Sign_(Shimabara_Railway).jpg",
+   "type": "sign",
+   "note": "島原鉄道 諫早駅 역명판에 실린 회사 노선도(Shimabara Railway Route map), 촬영 2017-01-06; 2019-10-01 개칭 없는 역만; 모두 대문자"
+  },
+  "n_kobe_shimabara": {
+   "en": "Kobe",
+   "source": "https://commons.wikimedia.org/wiki/File:Isahaya_Station_Sign_(Shimabara_Railway).jpg",
+   "type": "sign",
+   "note": "島原鉄道 諫早駅 역명판에 실린 회사 노선도(Shimabara Railway Route map), 촬영 2017-01-06; 2019-10-01 개칭 없는 역만; 모두 대문자"
+  },
+  "n_taishou": {
+   "en": "Taisho",
+   "source": "https://commons.wikimedia.org/wiki/File:Isahaya_Station_Sign_(Shimabara_Railway).jpg",
+   "type": "sign",
+   "note": "島原鉄道 諫早駅 역명판에 실린 회사 노선도(Shimabara Railway Route map), 촬영 2017-01-06; 2019-10-01 개칭 없는 역만; 모두 대문자"
+  },
+  "n_ohmisaki": {
+   "en": "Omisaki",
+   "source": "https://commons.wikimedia.org/wiki/File:Isahaya_Station_Sign_(Shimabara_Railway).jpg",
+   "type": "sign",
+   "note": "島原鉄道 諫早駅 역명판에 실린 회사 노선도(Shimabara Railway Route map), 촬영 2017-01-06; 2019-10-01 개칭 없는 역만; 모두 대문자"
+  },
+  "n_oya_nagaragawa": {
+   "en": "Oya",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_tokunaga": {
+   "en": "Tokunaga",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_minami_kodakara_onsen": {
+   "en": "Minami Kodakaraonsen",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_manba": {
+   "en": "Manba",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_kamono": {
+   "en": "Kamono",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_fukuno_nagaragawa": {
+   "en": "Fukuno",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_kamimanba": {
+   "en": "Kamimanba",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_fukado": {
+   "en": "Fukado",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_seki_shimouchi": {
+   "en": "Sekishimouchi",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_maehira_koen": {
+   "en": "Maehira Koen",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_seki_shiyakusho_mae": {
+   "en": "Sekishiyakusho Mae",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_mino_shirotori": {
+   "en": "Mino-shirotori",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_akaike_nagaragawa": {
+   "en": "Akaike",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_oshima_nagaragawa": {
+   "en": "Oshima",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_minoshi": {
+   "en": "Minoshi",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_minami_kariyasu": {
+   "en": "Minami-kariyasu",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_shirotori_kogen": {
+   "en": "Shirotori Kogen",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_yamada_nagaragawa": {
+   "en": "Yamada",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_matsumori_nagaragawa": {
+   "en": "Matsumori",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_gujo_yamato": {
+   "en": "Gujo-yamato",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_onaka": {
+   "en": "Onaka",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_yunohora_onsen_guchi": {
+   "en": "Yunohoraonsen Guchi",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_umeyama": {
+   "en": "Umeyama",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_seki_nagaragawa": {
+   "en": "Seki",
+   "source": "https://www.nagatetsu.co.jp/route/ (역 페이지 메뉴)",
+   "type": "company",
+   "note": "회사 역 페이지 메뉴의 로마자(모두 소문자); 낱말 첫 글자만 대문자, 하이픈 뒤는 인쇄대로 소문자"
+  },
+  "n_soneda": {
+   "en": "Soneda",
+   "source": "https://ii-den.jp/time/index.php",
+   "type": "company",
+   "note": "飯坂電車 공식 시각표의 노선 띠, 모두 대문자"
+  },
+  "n_bijutsukantoshokanmae": {
+   "en": "Bijutsukantoshokanmae",
+   "source": "https://ii-den.jp/time/index.php",
+   "type": "company",
+   "note": "飯坂電車 공식 시각표의 노선 띠, 모두 대문자"
+  },
+  "n_iwashiroshimizu": {
+   "en": "Iwashiroshimizu",
+   "source": "https://ii-den.jp/time/index.php",
+   "type": "company",
+   "note": "飯坂電車 공식 시각표의 노선 띠, 모두 대문자"
+  },
+  "n_izumi_fukushima_transportation": {
+   "en": "Izumi",
+   "source": "https://ii-den.jp/time/index.php",
+   "type": "company",
+   "note": "飯坂電車 공식 시각표의 노선 띠, 모두 대문자"
+  },
+  "n_kamimatsukawa": {
+   "en": "Kamimatsukawa",
+   "source": "https://ii-den.jp/time/index.php",
+   "type": "company",
+   "note": "飯坂電車 공식 시각표의 노선 띠, 모두 대문자"
+  },
+  "n_sasaya": {
+   "en": "Sasaya",
+   "source": "https://ii-den.jp/time/index.php",
+   "type": "company",
+   "note": "飯坂電車 공식 시각표의 노선 띠, 모두 대문자"
+  },
+  "n_hanamizuzaka": {
+   "en": "Hanamizuzaka",
+   "source": "https://ii-den.jp/time/index.php",
+   "type": "company",
+   "note": "飯坂電車 공식 시각표의 노선 띠, 모두 대문자"
+  },
+  "n_iizaka_onsen": {
+   "en": "Iizakaonsen",
+   "source": "https://ii-den.jp/time/index.php",
+   "type": "company",
+   "note": "飯坂電車 공식 시각표의 노선 띠, 모두 대문자"
+  },
+  "n_ekimae": {
+   "en": "Ekimae",
+   "source": "https://www.toyotetsu.com/shinaisen/timetable01.html ~ timetable14.html",
+   "type": "company",
+   "note": "豊鉄 市内線 정류장별 시각표 쪽의 영어 줄"
+  },
+  "n_azumadasakaue": {
+   "en": "Azumada-sakaue",
+   "source": "https://www.toyotetsu.com/shinaisen/timetable01.html ~ timetable14.html",
+   "type": "company",
+   "note": "豊鉄 市内線 정류장별 시각표 쪽의 영어 줄"
+  },
+  "n_azumada": {
+   "en": "Azumada",
+   "source": "https://www.toyotetsu.com/shinaisen/timetable01.html ~ timetable14.html",
+   "type": "company",
+   "note": "豊鉄 市内線 정류장별 시각표 쪽의 영어 줄"
+  },
+  "n_keirinjomae_toyohashi": {
+   "en": "Keirinjo-mae",
+   "source": "https://www.toyotetsu.com/shinaisen/timetable01.html ~ timetable14.html",
+   "type": "company",
+   "note": "豊鉄 市内線 정류장별 시각표 쪽의 영어 줄"
+  },
+  "n_ihara": {
+   "en": "Ihara",
+   "source": "https://www.toyotetsu.com/shinaisen/timetable01.html ~ timetable14.html",
+   "type": "company",
+   "note": "豊鉄 市内線 정류장별 시각표 쪽의 영어 줄"
+  },
+  "n_akaiwaguchi": {
+   "en": "Akaiwaguchi",
+   "source": "https://www.toyotetsu.com/shinaisen/timetable01.html ~ timetable14.html",
+   "type": "company",
+   "note": "豊鉄 市内線 정류장별 시각표 쪽의 영어 줄"
+  },
+  "n_undo_koen_mae_toyohashi": {
+   "en": "Undoukoen-mae",
+   "source": "https://www.toyotetsu.com/shinaisen/timetable01.html ~ timetable14.html",
+   "type": "company",
+   "note": "豊鉄 市内線 정류장별 시각표 쪽의 영어 줄"
+  },
+  "n_shiyakushomae_toyohashi": {
+   "en": "Shiyakusyo-mae",
+   "source": "https://www.toyotetsu.com/shinaisen/timetable01.html ~ timetable14.html",
+   "type": "company",
+   "note": "豊鉄 市内線 정류장별 시각표 쪽의 영어 줄"
+  },
+  "n_asahigaoka_ichibata": {
+   "en": "Asahigaoka",
+   "source": "https://railway.ichibata.co.jp/wp-content/media/tt_4_2025.pdf",
+   "type": "company",
+   "note": "Ichibata Electric Railway TIMETABLE(2025-04-01 개정) 영어판, 모두 대문자; 沿線 MAP(map.pdf)도 같은 꼴"
+  },
+  "n_inonada": {
+   "en": "Inonada",
+   "source": "https://railway.ichibata.co.jp/wp-content/media/tt_4_2025.pdf",
+   "type": "company",
+   "note": "Ichibata Electric Railway TIMETABLE(2025-04-01 개정) 영어판, 모두 대문자; 沿線 MAP(map.pdf)도 같은 꼴"
+  },
+  "n_matsue_english_garden_mae": {
+   "en": "Matsue English Garden-mae",
+   "source": "https://railway.ichibata.co.jp/wp-content/media/tt_4_2025.pdf",
+   "type": "company",
+   "note": "Ichibata Electric Railway TIMETABLE(2025-04-01 개정) 영어판, 모두 대문자; 沿線 MAP(map.pdf)도 같은 꼴"
+  },
+  "n_nagae": {
+   "en": "Nagae",
+   "source": "https://railway.ichibata.co.jp/wp-content/media/tt_4_2025.pdf",
+   "type": "company",
+   "note": "Ichibata Electric Railway TIMETABLE(2025-04-01 개정) 영어판, 모두 대문자; 沿線 MAP(map.pdf)도 같은 꼴"
+  },
+  "n_sono": {
+   "en": "Sono",
+   "source": "https://railway.ichibata.co.jp/wp-content/media/tt_4_2025.pdf",
+   "type": "company",
+   "note": "Ichibata Electric Railway TIMETABLE(2025-04-01 개정) 영어판, 모두 대문자; 沿線 MAP(map.pdf)도 같은 꼴"
+  },
+  "n_tsunomori": {
+   "en": "Tsunomori",
+   "source": "https://railway.ichibata.co.jp/wp-content/media/tt_4_2025.pdf",
+   "type": "company",
+   "note": "Ichibata Electric Railway TIMETABLE(2025-04-01 개정) 영어판, 모두 대문자; 沿線 MAP(map.pdf)도 같은 꼴"
+  },
+  "n_hokuhoku_oshima": {
+   "en": "Hokuhoku Oshima",
+   "source": "http://hokuhoku-line.jp/railroadmap.html (img/zu1-l.gif)",
+   "type": "company",
+   "note": "Hokuetsu Express 영어 사이트 Railroadmap 이미지; 영어 시각표 2026-03-14 개정 PDF도 있음"
+  },
+  "n_kubiki": {
+   "en": "Kubiki",
+   "source": "http://hokuhoku-line.jp/railroadmap.html (img/zu1-l.gif)",
+   "type": "company",
+   "note": "Hokuetsu Express 영어 사이트 Railroadmap 이미지; 영어 시각표 2026-03-14 개정 PDF도 있음"
+  },
+  "n_mushigawa_osugi": {
+   "en": "Mushigawaosugi",
+   "source": "http://hokuhoku-line.jp/railroadmap.html (img/zu1-l.gif)",
+   "type": "company",
+   "note": "Hokuetsu Express 영어 사이트 Railroadmap 이미지; 영어 시각표 2026-03-14 개정 PDF도 있음"
+  },
+  "n_oike_ikoi_no_mori": {
+   "en": "Oike Ikoinomori",
+   "source": "http://hokuhoku-line.jp/railroadmap.html (img/zu1-l.gif)",
+   "type": "company",
+   "note": "Hokuetsu Express 영어 사이트 Railroadmap 이미지; 영어 시각표 2026-03-14 개정 PDF도 있음"
+  },
+  "n_uragawara": {
+   "en": "Uragawara",
+   "source": "http://hokuhoku-line.jp/railroadmap.html (img/zu1-l.gif)",
+   "type": "company",
+   "note": "Hokuetsu Express 영어 사이트 Railroadmap 이미지; 영어 시각표 2026-03-14 개정 PDF도 있음"
+  },
+  "n_jono_kitakyushu_urban_monorail": {
+   "en": "Jono",
+   "source": "https://www.kitakyushu-monorail.co.jp/route/jouno.php, keibajyomae.php, kitagata.php",
+   "type": "company",
+   "note": "회사 역 페이지의 영어 역 이름"
+  },
+  "n_kitagata_kitakyushu_urban_monorail": {
+   "en": "Kitagata",
+   "source": "https://www.kitakyushu-monorail.co.jp/route/jouno.php, keibajyomae.php, kitagata.php",
+   "type": "company",
+   "note": "회사 역 페이지의 영어 역 이름"
+  },
+  "n_keibajomae_kitakyushu_urban_monorail": {
+   "en": "Keibajo-mae",
+   "source": "https://www.kitakyushu-monorail.co.jp/route/jouno.php, keibajyomae.php, kitagata.php",
+   "type": "company",
+   "note": "회사 역 페이지의 영어 역 이름"
+  },
+  "n_kawage": {
+   "en": "Kawage",
+   "source": "https://isetetu.co.jp/station/kawage/, suzuka/, higashi-ishinden/",
+   "type": "company",
+   "note": "회사 역 페이지 제목 아래 영어 줄(모두 소문자, class=english); 회사 공개 데이터(GTFS) 영어 Kawage·Suzuka·Higashi-ishinden과 같음"
+  },
+  "n_suzuka": {
+   "en": "Suzuka",
+   "source": "https://isetetu.co.jp/station/kawage/, suzuka/, higashi-ishinden/",
+   "type": "company",
+   "note": "회사 역 페이지 제목 아래 영어 줄(모두 소문자, class=english); 회사 공개 데이터(GTFS) 영어 Kawage·Suzuka·Higashi-ishinden과 같음"
+  },
+  "n_higashi_ishinden": {
+   "en": "Higashi-ishinden",
+   "source": "https://isetetu.co.jp/station/kawage/, suzuka/, higashi-ishinden/",
+   "type": "company",
+   "note": "회사 역 페이지 제목 아래 영어 줄(모두 소문자, class=english); 회사 공개 데이터(GTFS) 영어 Kawage·Suzuka·Higashi-ishinden과 같음"
+  },
+  "n_yamuramachi": {
+   "en": "Yamuramachi",
+   "source": "https://www.fujikyu-railway.jp/station/",
+   "type": "company",
+   "note": "회사 일본어판 역 일람의 로마자(영어판은 기계 번역이라 안 씀)"
+  },
+  "n_tokaichiba_fujikyu": {
+   "en": "Tokaichiba",
+   "source": "https://www.fujikyu-railway.jp/station/",
+   "type": "company",
+   "note": "회사 일본어판 역 일람의 로마자(영어판은 기계 번역이라 안 씀)"
+  },
+  "n_kotobuki_fujikyu": {
+   "en": "Kotobuki",
+   "source": "https://www.fujikyu-railway.jp/station/",
+   "type": "company",
+   "note": "회사 일본어판 역 일람의 로마자(영어판은 기계 번역이라 안 씀)"
+  },
+  "n_shimoyoshida": {
+   "en": "Shimoyoshida",
+   "source": "https://www.fujikyu-railway.jp/station/",
+   "type": "company",
+   "note": "회사 일본어판 역 일람의 로마자(영어판은 기계 번역이라 안 씀)"
+  },
+  "n_iibama": {
+   "en": "Iibama",
+   "source": "https://www.aketetsu.co.jp/station (images/railwaymap/railwaymap.png)",
+   "type": "company",
+   "note": "Akechi Railroad Route Map 이미지, 눈으로 읽음"
+  },
+  "n_iwamura": {
+   "en": "Iwamura",
+   "source": "https://www.aketetsu.co.jp/station (images/railwaymap/railwaymap.png)",
+   "type": "company",
+   "note": "Akechi Railroad Route Map 이미지, 눈으로 읽음"
+  },
+  "n_hanashiro_onsen": {
+   "en": "Hanashiroonsen",
+   "source": "https://www.aketetsu.co.jp/station (images/railwaymap/railwaymap.png)",
+   "type": "company",
+   "note": "Akechi Railroad Route Map 이미지, 눈으로 읽음"
+  },
+  "n_akechi_akechi": {
+   "en": "Akechi",
+   "source": "https://www.aketetsu.co.jp/station (images/railwaymap/railwaymap.png)",
+   "type": "company",
+   "note": "Akechi Railroad Route Map 이미지, 눈으로 읽음"
+  },
+  "n_nishidai_moka": {
+   "en": "Nishidai",
+   "source": "https://www.moka-railway.co.jp/pdf/hutsuunchin_20191001.pdf",
+   "type": "company",
+   "note": "보통 운임표(2019-10-01) 역 이름 아래 로마자"
+  },
+  "n_orimoto": {
+   "en": "Orimoto",
+   "source": "https://www.moka-railway.co.jp/pdf/hutsuunchin_20191001.pdf",
+   "type": "company",
+   "note": "보통 운임표(2019-10-01) 역 이름 아래 로마자"
+  },
+  "n_kitayama_moka": {
+   "en": "Kitayama",
+   "source": "https://www.moka-railway.co.jp/pdf/hutsuunchin_20191001.pdf",
+   "type": "company",
+   "note": "보통 운임표(2019-10-01) 역 이름 아래 로마자"
+  },
+  "n_kita": {
+   "en": "Kita",
+   "source": "https://trains.willer.co.jp/ticket/faretable/pdf/faretable201910.pdf",
+   "type": "company",
+   "note": "운임표 로마자(모두 대문자, 장음 기호 있음)"
+  },
+  "n_miyamura": {
+   "en": "Miyamura",
+   "source": "https://trains.willer.co.jp/ticket/faretable/pdf/faretable201910.pdf",
+   "type": "company",
+   "note": "운임표 로마자(모두 대문자, 장음 기호 있음)"
+  },
+  "n_oe_kyoto_tango_railway_willer_trains": {
+   "en": "Ōe",
+   "source": "https://trains.willer.co.jp/ticket/faretable/pdf/faretable201910.pdf",
+   "type": "company",
+   "note": "운임표 로마자(모두 대문자, 장음 기호 있음)"
+  },
+  "n_kiyotaki": {
+   "en": "Kiyotaki",
+   "source": "https://www.takaotozan.co.jp/course/img/course_map_english.pdf",
+   "type": "company",
+   "note": "영어 코스 지도 「Kiyotaki Stn」「Takaosan Stn」"
+  },
+  "n_takaosan": {
+   "en": "Takaosan",
+   "source": "https://www.takaotozan.co.jp/course/img/course_map_english.pdf",
+   "type": "company",
+   "note": "영어 코스 지도 「Kiyotaki Stn」「Takaosan Stn」"
+  },
+  "n_torokko_arashiyama": {
+   "en": "Torokko Arashiyama",
+   "source": "https://www.sagano-kanko.co.jp/en/",
+   "type": "company",
+   "note": "영어 사이트 「Torokko Arashiyama Station」"
+  },
+  "n_maya_cable": {
+   "en": "Maya Cable",
+   "source": "https://koberope.jp/en/ , https://koberope.jp/pdf/maya_map01_en_2504.pdf",
+   "type": "company",
+   "note": "영어 지도 「Maya Cable sta.」"
+  },
+  "n_fujitana": {
+   "en": "Fujitana",
+   "source": "https://www.heichiku.net/timetable-index/ , /timetable/station/rd/name/藤棚",
+   "type": "company",
+   "note": "회사 역 시각표 쪽의 Fujitana / FUJITANA (가나와 같음; 이웃 역명판의 Fujidana 꼴은 쓰지 않음)"
+  },
+  "n_tsutsui_aoimori": {
+   "en": "Tsutsui",
+   "source": "https://commons.wikimedia.org/wiki/File:Aomori_Station-name_signboard_(Platform_2).jpg",
+   "type": "sign",
+   "note": "青い森鉄道 青森駅 역명판 이웃 표기 Tsutsui, 촬영 2018-04-08"
+  },
+  "n_kagoshima": {
+   "en": "Kagoshima",
+   "source": "https://commons.wikimedia.org/wiki/File:Kagoshima_Station_Sign_2.jpg",
+   "type": "sign",
+   "note": "자기 역명판 KAGOSHIMA, 촬영 2018-05-05; 모두 대문자"
+  },
+  "n_osumi_yokogawa": {
+   "en": "Ōsumi-Yokogawa",
+   "source": "https://commons.wikimedia.org/wiki/File:Osumi_Yokogawa_Station3.JPG",
+   "type": "sign",
+   "note": "자기 역명판 ŌSUMI-YOKOGAWA, 이웃 UEMURA, 촬영 2012-12-07; 모두 대문자"
+  },
+  "n_uemura": {
+   "en": "Uemura",
+   "source": "https://commons.wikimedia.org/wiki/File:Osumi_Yokogawa_Station3.JPG",
+   "type": "sign",
+   "note": "자기 역명판 ŌSUMI-YOKOGAWA, 이웃 UEMURA, 촬영 2012-12-07; 모두 대문자"
+  },
+  "n_bungo_miyoshi": {
+   "en": "Bungo-Miyoshi",
+   "source": "https://commons.wikimedia.org/wiki/File:Hita_Station_Sign_2.jpg",
+   "type": "sign",
+   "note": "日田駅 역명판 이웃 표기 BUNGO-MIYOSHI, 촬영 2016-12-31; 모두 대문자"
+  },
+  "n_sugikawachi": {
+   "en": "Sugikawachi",
+   "source": "https://commons.wikimedia.org/wiki/File:Kyudai_main_line_20220910154835_(52650253506).jpg",
+   "type": "sign",
+   "note": "자기 역명판 SUGIKAWACHI, 촬영 2022-09-10; 모두 대문자"
+  },
+  "n_higashi_yamashiro": {
+   "en": "Higashiyamashiro",
+   "source": "https://commons.wikimedia.org/wiki/File:MR_Imari_Station3.JPG",
+   "type": "sign",
+   "note": "松浦鉄道 伊万里駅 역명판 이웃 표기 HIGASHIYAMASHIRO, 촬영 2014-03-20(2008년 자기 역명판도 있음); 모두 대문자"
+  },
+  "n_chokoku_no_mori": {
+   "en": "Chokokunomori",
+   "source": "https://commons.wikimedia.org/wiki/File:Hakone_20220423110119_(52267552963).jpg",
+   "type": "sign",
+   "note": "Odakyu Hakone 역명판 Chokokunomori, 촬영 2022-04-23; 회사 영어 교통 안내 PDF는 Chokoku nomori",
+   "forms": [
+    "Chokokunomori",
+    "Chokoku nomori"
+   ]
+  },
+  "n_ayukawa_yuri_kogen": {
+   "en": "Ayukawa",
+   "source": "https://commons.wikimedia.org/wiki/File:Platform_of_Ayukawa_Station.jpg",
+   "type": "sign",
+   "note": "鮎川駅 역명판 A YU KA WA / 이웃 KU RO SA WA, KO YO SHI(한 글자 밑 한 음절 배치), 촬영 2018-09-23; 모두 대문자"
+  },
+  "n_kurosawa_yuri_kogen": {
+   "en": "Kurosawa",
+   "source": "https://commons.wikimedia.org/wiki/File:Platform_of_Ayukawa_Station.jpg",
+   "type": "sign",
+   "note": "鮎川駅 역명판 A YU KA WA / 이웃 KU RO SA WA, KO YO SHI(한 글자 밑 한 음절 배치), 촬영 2018-09-23; 모두 대문자"
+  },
+  "n_koyoshi": {
+   "en": "Koyoshi",
+   "source": "https://commons.wikimedia.org/wiki/File:Platform_of_Ayukawa_Station.jpg",
+   "type": "sign",
+   "note": "鮎川駅 역명판 A YU KA WA / 이웃 KU RO SA WA, KO YO SHI(한 글자 밑 한 음절 배치), 촬영 2018-09-23; 모두 대문자"
+  },
+  "n_ibara": {
+   "en": "Ibara",
+   "source": "https://commons.wikimedia.org/wiki/File:Ibara_20200103102431_(50271540277).jpg",
+   "type": "sign",
+   "note": "자기 역명판 Ibara(자간 넓힘), 촬영 2020-01-03"
+  },
+  "n_goryo_ibara": {
+   "en": "Goryō",
+   "source": "https://commons.wikimedia.org/wiki/File:Ibara_20200103101304_(50271367436).jpg",
+   "type": "sign",
+   "note": "자기 역명판 Goryō(자간 넓힘), 촬영 2020-01-03"
+  },
+  "n_kase_tsugaru": {
+   "en": "Kase",
+   "source": "https://commons.wikimedia.org/wiki/File:Tsugaru_Railway_Kase_Station_ac_(2).jpg",
+   "type": "sign",
+   "note": "자기 역명판 KA SE(한 글자 밑 한 음절), 촬영 2025-07; 모두 대문자"
+  },
+  "n_kyuragi": {
+   "en": "Kyuragi",
+   "source": "https://commons.wikimedia.org/wiki/File:Water_Tower_and_Sign_of_Kyuragi_Station.jpg",
+   "type": "sign",
+   "note": "厳木駅 역명판 KYURAGI(장음 기호 없음) / 이웃 IWAYA, TA KU, 촬영 2016-08-07; 모두 대문자"
+  },
+  "n_iwaya": {
+   "en": "Iwaya",
+   "source": "https://commons.wikimedia.org/wiki/File:Water_Tower_and_Sign_of_Kyuragi_Station.jpg",
+   "type": "sign",
+   "note": "厳木駅 역명판 KYURAGI(장음 기호 없음) / 이웃 IWAYA, TA KU, 촬영 2016-08-07; 모두 대문자"
+  },
+  "n_taku": {
+   "en": "Taku",
+   "source": "https://commons.wikimedia.org/wiki/File:Water_Tower_and_Sign_of_Kyuragi_Station.jpg",
+   "type": "sign",
+   "note": "厳木駅 역명판 KYURAGI(장음 기호 없음) / 이웃 IWAYA, TA KU, 촬영 2016-08-07; 모두 대문자"
+  },
+  "n_nishi_ochi": {
+   "en": "Nishi-Ōchi",
+   "source": "https://commons.wikimedia.org/wiki/File:Nishi-Ouchi_Station_entry.jpg",
+   "type": "sign",
+   "note": "西相知駅 역명판 NISHI-ŌCHI / 이웃 SARI, HIZEN-KUBO, 촬영 2024-03-09; 모두 대문자"
+  },
+  "n_sari": {
+   "en": "Sari",
+   "source": "https://commons.wikimedia.org/wiki/File:Nishi-Ouchi_Station_entry.jpg",
+   "type": "sign",
+   "note": "西相知駅 역명판 NISHI-ŌCHI / 이웃 SARI, HIZEN-KUBO, 촬영 2024-03-09; 모두 대문자"
+  },
+  "n_hizen_kubo": {
+   "en": "Hizen-Kubo",
+   "source": "https://commons.wikimedia.org/wiki/File:Nishi-Ouchi_Station_entry.jpg",
+   "type": "sign",
+   "note": "西相知駅 역명판 NISHI-ŌCHI / 이웃 SARI, HIZEN-KUBO, 촬영 2024-03-09; 모두 대문자"
+  },
+  "n_nigatsuden": {
+   "en": "Nigatsuden",
+   "source": "https://commons.wikimedia.org/wiki/File:二月田02.jpg",
+   "type": "sign",
+   "note": "자기 역명판 NIGATSUDEN, 촬영 2017-02-25; 모두 대문자"
+  },
+  "n_daito": {
+   "en": "Daitō",
+   "source": "https://commons.wikimedia.org/wiki/File:Haiki_Station_Sign.jpg",
+   "type": "sign",
+   "note": "早岐駅 역명판 이웃 DAITŌ, 촬영 2014-12-30 (Haiki_Station_Sign_2.jpg 2019-01-03도 같음; 2008년 판도 같음); 모두 대문자"
+  },
+  "n_hiu": {
+   "en": "Hiu",
+   "source": "https://commons.wikimedia.org/wiki/File:Sasebo_Station_Sign_(JR)_3.jpg",
+   "type": "sign",
+   "note": "佐世保駅 역명판 이웃 HIU, 촬영 2019-01-03; 모두 대문자"
+  },
+  "n_nichinan": {
+   "en": "Nichinan",
+   "source": "https://commons.wikimedia.org/wiki/File:日南車站締結活動照片_頁面_01_影像_0001.jpg",
+   "type": "sign",
+   "note": "역사 정면 간판 NICHINAN STATION(STATION 뺌), 촬영 2023-11-01; 모두 대문자"
+  },
+  "n_kokenawa": {
+   "en": "Kokenawa",
+   "source": "https://www.chizukyu.co.jp/language/en/guide/kamigori/index.html",
+   "type": "company",
+   "note": "회사 영어판 쪽; 이웃 역명판(2008) 꼴은 Kounohara-Enshin"
+  },
+  "n_konohara_enshin": {
+   "en": "Konohara-Enshin",
+   "source": "https://www.chizukyu.co.jp/language/en/guide/kamigori/index.html",
+   "type": "company",
+   "note": "회사 영어판 쪽; 이웃 역명판(2008) 꼴은 Kounohara-Enshin",
+   "forms": [
+    "Konohara-Enshin",
+    "Kounohara-Enshin"
+   ]
+  },
+  "n_nishitetsu_fukuoka": {
+   "en": "Nishitetsu Fukuoka (Tenjin)",
+   "source": "https://www.nishitetsu.jp/en/sightseeing/ , /en/access/",
+   "type": "company",
+   "note": "회사 영어판 쪽 「Nishitetsu Fukuoka (Tenjin) Station」「Nishitetsu Yanagawa」"
+  },
+  "n_nishitetsu_yanagawa": {
+   "en": "Nishitetsu Yanagawa",
+   "source": "https://www.nishitetsu.jp/en/sightseeing/ , /en/access/",
+   "type": "company",
+   "note": "회사 영어판 쪽 「Nishitetsu Fukuoka (Tenjin) Station」「Nishitetsu Yanagawa」"
+  },
+  "n_kumanojo": {
+   "en": "Kumanojō",
+   "source": "https://commons.wikimedia.org/wiki/File:Sendai_Station_Sign_(Kagoshima_Main_Line).jpg",
+   "type": "sign",
+   "note": "川内駅(JR九州 鹿児島本線 홈) 역명판 이웃 KUMANOJŌ, 촬영 2017-03-20; 모두 대문자"
+  },
+  "n_nishitetsu_ginsui": {
+   "en": "Nishitetsu Ginsui",
+   "source": "https://commons.wikimedia.org/wiki/File:Shin-Sakaemachi_Station_Sign.jpg",
+   "type": "sign",
+   "note": "新栄町駅 역명판 이웃 표기, 촬영 2018-01-02"
+  },
+  "n_nishitetsu_wataze": {
+   "en": "Nishitetsu Wataze",
+   "source": "https://commons.wikimedia.org/wiki/File:Hiraki_Station_Sign.jpg",
+   "type": "sign",
+   "note": "開駅 역명판 이웃 표기, 촬영 2018-01-02"
+  },
+  "n_nishitetsu_nakashima": {
+   "en": "Nishitetsu Nakashima",
+   "source": "https://commons.wikimedia.org/wiki/File:Nishitetsu-Nakashima_Station_Sign.jpg",
+   "type": "sign",
+   "note": "자기 역명판, 촬영 2018-01-02"
+  },
+  "n_nishitetsu_hirao": {
+   "en": "Nishitetsu Hirao",
+   "source": "https://commons.wikimedia.org/wiki/File:Takamiya_Station-Ekimeihyo.jpg",
+   "type": "sign",
+   "note": "高宮駅 역명판 이웃 표기, 촬영 2026-09-22 (2016년 옛 판은 Hirao)"
+  },
+  "n_nishitetsu_gojo": {
+   "en": "Nishitetsu Gojō",
+   "source": "https://commons.wikimedia.org/wiki/File:Nishitetsu-Futsukaichi_Station_Sign_2.jpg",
+   "type": "sign",
+   "note": "西鉄二日市駅 역명판 이웃 Nishitetsu Gojō, 촬영 2017-02-18"
+  },
+  "n_nishitetsu_shingu": {
+   "en": "Nishitetsu Shingū",
+   "source": "https://commons.wikimedia.org/wiki/File:Mitoma_Station_Sign_2.jpg",
+   "type": "sign",
+   "note": "三苫駅 역명판 이웃 Nishitetsu Shingū, 촬영 2017-05-28"
+  },
+  "n_nishitetsuchihaya": {
+   "en": "Nishitetsu Chihaya",
+   "source": "https://commons.wikimedia.org/wiki/File:Kashii-Miyamae_Station_Sign_4.jpg",
+   "type": "sign",
+   "note": "香椎宮前駅 역명판 이웃 표기, 촬영 2017-02-24"
+  },
+  "n_higashi_hiroshima": {
+   "en": "Higashi-Hiroshima",
+   "source": "https://smart-ex.jp/en/product/plan/service/pdf/service_tokuteigaku_reserved.pdf",
+   "type": "company",
+   "note": "スマートEX 영어판 요금표(JR東海·JR西日本·JR九州 공동)"
+  },
+  "n_shin_onomichi": {
+   "en": "Shin-Onomichi",
+   "source": "https://smart-ex.jp/en/product/plan/service/pdf/service_tokuteigaku_reserved.pdf",
+   "type": "company",
+   "note": "スマートEX 영어판 요금표(JR東海·JR西日本·JR九州 공동)"
+  },
+  "n_shin_tamana": {
+   "en": "Shin-Tamana",
+   "source": "https://smart-ex.jp/en/product/plan/service/pdf/service_tokuteigaku_reserved.pdf",
+   "type": "company",
+   "note": "スマートEX 영어판 요금표(JR東海·JR西日本·JR九州 공동)"
+  },
+  "n_yonago_airport": {
+   "en": "Yonago-airport",
+   "source": "https://global.trafficinfo.westjr.co.jp/static/images/route_chugoku_detail.svg",
+   "type": "company",
+   "note": "JR西日本 영어 운행 정보 노선도 「Yonago-airport」"
+  },
+  "n_takahashi": {
+   "en": "Takahashi",
+   "source": "https://commons.wikimedia.org/wiki/File:Takeo-Onsen_Station_Sign.jpg",
+   "type": "sign",
+   "note": "武雄温泉駅 역명판 이웃 TAKAHASHI, 촬영 2017-04-29; 모두 대문자"
+  },
+  "n_nukumi": {
+   "en": "Nukumi",
+   "source": "https://commons.wikimedia.org/wiki/File:Nukumi_Station_20190201.jpg",
+   "type": "sign",
+   "note": "역 앞 간판 NUKUMI STATION(STATION 뺌), 촬영 2019-02-01; 모두 대문자"
+  },
+  "n_oda_misumi": {
+   "en": "Ōda",
+   "source": "https://commons.wikimedia.org/wiki/File:網田駅ホーム20210924-IMG_7000.jpg",
+   "type": "sign",
+   "note": "자기 역명판 ŌDA(자간 넓힘), 촬영 2021-09-24; 모두 대문자"
+  },
+  "n_odotsu": {
+   "en": "Ōdōtsu",
+   "source": "https://commons.wikimedia.org/wiki/File:Odotsu-STA_Platforms.jpg",
+   "type": "sign",
+   "note": "大堂津駅 역명판 ŌDŌTSU / 이웃 ABURATSU, 촬영 2023-05-13; 모두 대문자"
+  },
+  "n_aburatsu": {
+   "en": "Aburatsu",
+   "source": "https://commons.wikimedia.org/wiki/File:Odotsu-STA_Platforms.jpg",
+   "type": "sign",
+   "note": "大堂津駅 역명판 ŌDŌTSU / 이웃 ABURATSU, 촬영 2023-05-13; 모두 대문자"
+  },
+  "n_bayside": {
+   "en": "Bayside",
+   "source": "https://commons.wikimedia.org/wiki/File:ベイサイド駅看板.jpg",
+   "type": "sign",
+   "note": "ベイサイド・ステーション 역명판 「Bayside Station」 / 「Next: Tokyo DisneySea Station」, 촬영 2024-07-07. 일본어 이름이 ステーション까지라 Station도 남김(DB 이름에서 뺄지는 사람이 결정)",
+   "forms": [
+    "Bayside Station",
+    "Bayside"
+   ]
+  },
+  "n_tokyo_disneysea": {
+   "en": "Tokyo DisneySea",
+   "source": "https://commons.wikimedia.org/wiki/File:ベイサイド駅看板.jpg",
+   "type": "sign",
+   "note": "ベイサイド・ステーション 역명판 「Bayside Station」 / 「Next: Tokyo DisneySea Station」, 촬영 2024-07-07. 일본어 이름이 ステーション까지라 Station도 남김(DB 이름에서 뺄지는 사람이 결정)",
+   "forms": [
+    "Tokyo DisneySea Station",
+    "Tokyo DisneySea"
+   ]
+  },
+  "n_yazu_koko_mae": {
+   "en": "Yazukoukoumae",
+   "source": "https://wakatetsu.co.jp/station (img/station-*-sub-*.svg)",
+   "type": "company",
+   "note": "회사 沿線各駅情報 역 이름 아래 로마자 그림"
+  },
+  "n_inaba_funaoka": {
+   "en": "Inabafunaoka",
+   "source": "https://wakatetsu.co.jp/station (img/station-*-sub-*.svg)",
+   "type": "company",
+   "note": "회사 沿線各駅情報 역 이름 아래 로마자 그림"
+  },
+  "n_tokumaru": {
+   "en": "Tokumaru",
+   "source": "https://wakatetsu.co.jp/station (img/station-*-sub-*.svg)",
+   "type": "company",
+   "note": "회사 沿線各駅情報 역 이름 아래 로마자 그림"
+  },
+  "n_tampi": {
+   "en": "Tampi",
+   "source": "https://wakatetsu.co.jp/station (img/station-*-sub-*.svg)",
+   "type": "company",
+   "note": "회사 沿線各駅情報 역 이름 아래 로마자 그림"
+  },
+  "n_wakasa": {
+   "en": "Wakasa",
+   "source": "https://wakatetsu.co.jp/station (img/station-*-sub-*.svg)",
+   "type": "company",
+   "note": "회사 沿線各駅情報 역 이름 아래 로마자 그림"
+  },
+  "n_kita_gochi": {
+   "en": "Kitagouchi",
+   "source": "http://nishikigawa.com/stations/ (uploads/station/t_*.gif, m_headerimage-5-n.jpg)",
+   "type": "company",
+   "note": "회사 各駅紹介의 역명판식 이름 그림(괄호 안 로마자); 北河内는 Kitagouchi, 南河内는 Minamigochi로 인쇄가 다름(그대로)"
+  },
+  "n_minami_gochi": {
+   "en": "Minamigochi",
+   "source": "http://nishikigawa.com/stations/ (uploads/station/t_*.gif, m_headerimage-5-n.jpg)",
+   "type": "company",
+   "note": "회사 各駅紹介의 역명판식 이름 그림(괄호 안 로마자); 北河内는 Kitagouchi, 南河内는 Minamigochi로 인쇄가 다름(그대로)"
+  },
+  "n_kawayama": {
+   "en": "Kawayama",
+   "source": "http://nishikigawa.com/stations/ (uploads/station/t_*.gif, m_headerimage-5-n.jpg)",
+   "type": "company",
+   "note": "회사 各駅紹介의 역명판식 이름 그림(괄호 안 로마자); 北河内는 Kitagouchi, 南河内는 Minamigochi로 인쇄가 다름(그대로)"
+  },
+  "n_mukuno": {
+   "en": "Mukuno",
+   "source": "http://nishikigawa.com/stations/ (uploads/station/t_*.gif, m_headerimage-5-n.jpg)",
+   "type": "company",
+   "note": "회사 各駅紹介의 역명판식 이름 그림(괄호 안 로마자); 北河内는 Kitagouchi, 南河内는 Minamigochi로 인쇄가 다름(그대로)"
+  },
+  "n_naguwa": {
+   "en": "Naguwa",
+   "source": "http://nishikigawa.com/stations/ (uploads/station/t_*.gif, m_headerimage-5-n.jpg)",
+   "type": "company",
+   "note": "회사 各駅紹介의 역명판식 이름 그림(괄호 안 로마자); 北河内는 Kitagouchi, 南河内는 Minamigochi로 인쇄가 다름(그대로)"
+  },
+  "n_yukaba": {
+   "en": "Yukaba",
+   "source": "http://nishikigawa.com/stations/ (uploads/station/t_*.gif, m_headerimage-5-n.jpg)",
+   "type": "company",
+   "note": "회사 各駅紹介의 역명판식 이름 그림(괄호 안 로마자); 北河内는 Kitagouchi, 南河内는 Minamigochi로 인쇄가 다름(그대로)"
+  },
+  "n_yanaze": {
+   "en": "Yanaze",
+   "source": "http://nishikigawa.com/stations/ (uploads/station/t_*.gif, m_headerimage-5-n.jpg)",
+   "type": "company",
+   "note": "회사 各駅紹介의 역명판식 이름 그림(괄호 안 로마자); 北河内는 Kitagouchi, 南河内는 Minamigochi로 인쇄가 다름(그대로)"
+  },
+  "n_shuuchi_kasagami": {
+   "en": "Shuchi-kasagami",
+   "source": "http://nishikigawa.com/stations/ (uploads/station/t_*.gif, m_headerimage-5-n.jpg)",
+   "type": "company",
+   "note": "회사 各駅紹介의 역명판식 이름 그림(괄호 안 로마자); 北河内는 Kitagouchi, 南河内는 Minamigochi로 인쇄가 다름(그대로)"
+  },
+  "n_imaguma": {
+   "en": "Imaguma",
+   "source": "https://www.amatetsu.jp/time/img/imaguma.gif, matsuzaki.gif, nishitachiarai.gif",
+   "type": "company",
+   "note": "회사 시각표 쪽의 역명판식 이름 그림; 모두 대문자"
+  },
+  "n_matsuzaki_amagi": {
+   "en": "Matsuzaki",
+   "source": "https://www.amatetsu.jp/time/img/imaguma.gif, matsuzaki.gif, nishitachiarai.gif",
+   "type": "company",
+   "note": "회사 시각표 쪽의 역명판식 이름 그림; 모두 대문자"
+  },
+  "n_nishitachiarai": {
+   "en": "Nishitachiarai",
+   "source": "https://www.amatetsu.jp/time/img/imaguma.gif, matsuzaki.gif, nishitachiarai.gif",
+   "type": "company",
+   "note": "회사 시각표 쪽의 역명판식 이름 그림; 모두 대문자"
+  },
+  "n_hirokoji_iga": {
+   "en": "Hirokōji",
+   "source": "https://www.igatetsu.co.jp/?page_id=17 (datawp/rosenzu/<역>/images/*eki.jpg)",
+   "type": "company",
+   "note": "회사 路線図と駅 쪽에 실린 역사 정면 역 이름판 사진(「~ Station」의 Station 뺌); 모두 대문자"
+  },
+  "n_inako_iga": {
+   "en": "Inako",
+   "source": "https://www.igatetsu.co.jp/?page_id=17 (datawp/rosenzu/<역>/images/*eki.jpg)",
+   "type": "company",
+   "note": "회사 路線図と駅 쪽에 실린 역사 정면 역 이름판 사진(「~ Station」의 Station 뺌); 모두 대문자"
+  },
+  "n_kayamachi": {
+   "en": "Kayamachi",
+   "source": "https://www.igatetsu.co.jp/?page_id=17 (datawp/rosenzu/<역>/images/*eki.jpg)",
+   "type": "company",
+   "note": "회사 路線図と駅 쪽에 실린 역사 정면 역 이름판 사진(「~ Station」의 Station 뺌); 모두 대문자"
+  },
+  "n_maruyama_iga": {
+   "en": "Maruyama",
+   "source": "https://www.igatetsu.co.jp/?page_id=17 (datawp/rosenzu/<역>/images/*eki.jpg)",
+   "type": "company",
+   "note": "회사 路線図と駅 쪽에 실린 역사 정면 역 이름판 사진(「~ Station」의 Station 뺌); 모두 대문자"
+  },
+  "n_nishi_ote": {
+   "en": "Nishiōte",
+   "source": "https://www.igatetsu.co.jp/?page_id=17 (datawp/rosenzu/<역>/images/*eki.jpg)",
+   "type": "company",
+   "note": "회사 路線図と駅 쪽에 실린 역사 정면 역 이름판 사진(「~ Station」의 Station 뺌); 모두 대문자"
+  },
+  "n_shijuku": {
+   "en": "Shijuku",
+   "source": "https://www.igatetsu.co.jp/?page_id=17 (datawp/rosenzu/<역>/images/*eki.jpg)",
+   "type": "company",
+   "note": "회사 路線図と駅 쪽에 실린 역사 정면 역 이름판 사진(「~ Station」의 Station 뺌); 모두 대문자"
+  },
+  "n_uebayashi": {
+   "en": "Uebayashi",
+   "source": "https://www.igatetsu.co.jp/?page_id=17 (datawp/rosenzu/<역>/images/*eki.jpg)",
+   "type": "company",
+   "note": "회사 路線図と駅 쪽에 실린 역사 정면 역 이름판 사진(「~ Station」의 Station 뺌); 모두 대문자"
+  },
+  "n_joshu_fukushima": {
+   "en": "Jōshū-Fukushima",
+   "source": "https://www.joshin-dentetsu.co.jp/station/24/ ~ 33/ (uploads/2019/04/*-Image1-800x600-*.jpg)",
+   "type": "company",
+   "note": "회사 역 페이지에 실린 역사 이름판·역명판 사진(2019-04 올림); STATION 뺌; 모두 대문자인 것은 첫 글자만 대문자(하이픈 뒤는 인쇄 대소문자를 알 수 없음: JŌSHŪ-NIIYA, TAKASAKI-SHOKA-DAIGAKUMAE)"
+  },
+  "n_joshu_tomioka": {
+   "en": "Jōshū Tomioka",
+   "source": "https://www.joshin-dentetsu.co.jp/station/24/ ~ 33/ (uploads/2019/04/*-Image1-800x600-*.jpg)",
+   "type": "company",
+   "note": "회사 역 페이지에 실린 역사 이름판·역명판 사진(2019-04 올림); STATION 뺌; 모두 대문자인 것은 첫 글자만 대문자(하이픈 뒤는 인쇄 대소문자를 알 수 없음: JŌSHŪ-NIIYA, TAKASAKI-SHOKA-DAIGAKUMAE)"
+  },
+  "n_joshu_niiya": {
+   "en": "Jōshū-Niiya",
+   "source": "https://www.joshin-dentetsu.co.jp/station/24/ ~ 33/ (uploads/2019/04/*-Image1-800x600-*.jpg)",
+   "type": "company",
+   "note": "회사 역 페이지에 실린 역사 이름판·역명판 사진(2019-04 올림); STATION 뺌; 모두 대문자인 것은 첫 글자만 대문자(하이픈 뒤는 인쇄 대소문자를 알 수 없음: JŌSHŪ-NIIYA, TAKASAKI-SHOKA-DAIGAKUMAE)"
+  },
+  "n_kanohara": {
+   "en": "Kanohara",
+   "source": "https://www.joshin-dentetsu.co.jp/station/24/ ~ 33/ (uploads/2019/04/*-Image1-800x600-*.jpg)",
+   "type": "company",
+   "note": "회사 역 페이지에 실린 역사 이름판·역명판 사진(2019-04 올림); STATION 뺌; 모두 대문자인 것은 첫 글자만 대문자(하이픈 뒤는 인쇄 대소문자를 알 수 없음: JŌSHŪ-NIIYA, TAKASAKI-SHOKA-DAIGAKUMAE)"
+  },
+  "n_nishi_yamana": {
+   "en": "Nishiyamana",
+   "source": "https://www.joshin-dentetsu.co.jp/station/24/ ~ 33/ (uploads/2019/04/*-Image1-800x600-*.jpg)",
+   "type": "company",
+   "note": "회사 역 페이지에 실린 역사 이름판·역명판 사진(2019-04 올림); STATION 뺌; 모두 대문자인 것은 첫 글자만 대문자(하이픈 뒤는 인쇄 대소문자를 알 수 없음: JŌSHŪ-NIIYA, TAKASAKI-SHOKA-DAIGAKUMAE)"
+  },
+  "n_sendaira": {
+   "en": "Sendaira",
+   "source": "https://www.joshin-dentetsu.co.jp/station/24/ ~ 33/ (uploads/2019/04/*-Image1-800x600-*.jpg)",
+   "type": "company",
+   "note": "회사 역 페이지에 실린 역사 이름판·역명판 사진(2019-04 올림); STATION 뺌; 모두 대문자인 것은 첫 글자만 대문자(하이픈 뒤는 인쇄 대소문자를 알 수 없음: JŌSHŪ-NIIYA, TAKASAKI-SHOKA-DAIGAKUMAE)"
+  },
+  "n_shimonita": {
+   "en": "Shimonita",
+   "source": "https://www.joshin-dentetsu.co.jp/station/24/ ~ 33/ (uploads/2019/04/*-Image1-800x600-*.jpg)",
+   "type": "company",
+   "note": "회사 역 페이지에 실린 역사 이름판·역명판 사진(2019-04 올림); STATION 뺌; 모두 대문자인 것은 첫 글자만 대문자(하이픈 뒤는 인쇄 대소문자를 알 수 없음: JŌSHŪ-NIIYA, TAKASAKI-SHOKA-DAIGAKUMAE)"
+  },
+  "n_takasakishokadaigakumae": {
+   "en": "Takasaki-Shoka-Daigakumae",
+   "source": "https://www.joshin-dentetsu.co.jp/station/24/ ~ 33/ (uploads/2019/04/*-Image1-800x600-*.jpg)",
+   "type": "company",
+   "note": "회사 역 페이지에 실린 역사 이름판·역명판 사진(2019-04 올림); STATION 뺌; 모두 대문자인 것은 첫 글자만 대문자(하이픈 뒤는 인쇄 대소문자를 알 수 없음: JŌSHŪ-NIIYA, TAKASAKI-SHOKA-DAIGAKUMAE)"
+  },
+  "n_yamana": {
+   "en": "Yamana",
+   "source": "https://www.joshin-dentetsu.co.jp/station/24/ ~ 33/ (uploads/2019/04/*-Image1-800x600-*.jpg)",
+   "type": "company",
+   "note": "회사 역 페이지에 실린 역사 이름판·역명판 사진(2019-04 올림); STATION 뺌; 모두 대문자인 것은 첫 글자만 대문자(하이픈 뒤는 인쇄 대소문자를 알 수 없음: JŌSHŪ-NIIYA, TAKASAKI-SHOKA-DAIGAKUMAE)"
+  },
+  "n_yakushido_yuri_kogen": {
+   "en": "Yakushidō",
+   "source": "https://commons.wikimedia.org/wiki/File:JR_East_Ugo-Honjō_Station_Chokai-Sanroku_Line_Station_Main_sign.jpg",
+   "type": "sign",
+   "note": "羽後本荘駅(鳥海山ろく線 홈, JR東日本식 판) 이웃 Yakushidō, 촬영 2023-12-31"
+  },
+  "n_tokyo_disneyland": {
+   "en": "Tokyo Disneyland",
+   "source": "https://commons.wikimedia.org/wiki/File:Disney_Resort_Line_Tokyo_Disneyland_Station_(54926821274).jpg",
+   "type": "sign",
+   "note": "東京ディズニーランド・ステーション 역명판 「Tokyo Disneyland Station」, 촬영 2025-11-16. Station 처리 같음",
+   "forms": [
+    "Tokyo Disneyland Station",
+    "Tokyo Disneyland"
+   ]
+  },
+  "n_kyujomae_mizushima_rinkai": {
+   "en": "Kyujo-mae",
+   "source": "https://commons.wikimedia.org/wiki/File:KurashikishiStation.jpg",
+   "type": "sign",
+   "note": "倉敷市駅 역명판 이웃 Kyujo-mae, 촬영 2020-09-23"
+  },
+  "n_omachi_sasebo": {
+   "en": "Ōmachi",
+   "source": "https://commons.wikimedia.org/wiki/File:佐世保線北方駅_(48691454231).jpg",
+   "type": "sign",
+   "note": "北方駅 역명판 이웃 ŌMACHI, 촬영 2019-09-03; 모두 대문자"
+  },
+  "n_nanyo_shiyakusho": {
+   "en": "Nanyō-Shiyakusho",
+   "source": "https://commons.wikimedia.org/wiki/File:Yamagata-Railway_Akayu-STA_Name-sign.jpg",
+   "type": "sign",
+   "note": "山形鉄道 赤湯駅 역명판 이웃 NANYŌ-SHIYAKUSHO, 촬영 2026-10-18; 모두 대문자(하이픈 뒤 대소문자는 알 수 없음)"
+  },
+  "n_kumamoto_kosen_mae": {
+   "en": "Kumamotokousen-mae",
+   "source": "https://commons.wikimedia.org/wiki/File:Kumamoto_Electric_Railway_Saishun_Iryo_Center_mae_Station_2022-3.JPG",
+   "type": "sign",
+   "note": "再春医療センター前駅 역명판 이웃 Kumamotokousen-mae, 촬영 2022-10-10; 회사 공개 데이터(GTFS)는 Kumamotokosenmae",
+   "forms": [
+    "Kumamotokousen-mae",
+    "Kumamotokosenmae"
+   ]
+  },
+  "n_miyoshi_kumamoto": {
+   "en": "Miyoshi",
+   "source": "https://commons.wikimedia.org/wiki/File:Kumamoto_Electric_Railway_Saishun_Iryo_Center_mae_Station_2022-3.JPG",
+   "type": "sign",
+   "note": "再春医療センター前駅 역명판 이웃 Miyoshi, 촬영 2022-10-10(공개 데이터도 같음)"
+  },
+  "n_midaibashi": {
+   "en": "Midaibashi",
+   "source": "https://commons.wikimedia.org/wiki/File:Arita_Station_Sign_2.jpg",
+   "type": "sign",
+   "note": "有田駅(JR九州 관리, 공동 역) 역명판 이웃 MIDAIBASHI, 촬영 2017-04-29(같은 날 Arita_Station_Sign.jpg도 같음). 다른 회사 판이라 6회차는 C1로 둠"
+  },
+  "n_sekiyama": {
+   "en": "Sekiyama",
+   "source": "https://commons.wikimedia.org/wiki/File:Echigo_TOKImeki_Railway_Myoko_Hanauma_Line_Sekiyama_Station_Platform.jpg",
+   "type": "sign",
+   "note": "자기 역명판 Sekiyama, 촬영 2021-08-29"
+  },
+  "n_sounnosato_ebara": {
+   "en": "Sōun no sato Ebara",
+   "source": "https://commons.wikimedia.org/wiki/File:Ebara_sta._board.JPG",
+   "type": "sign",
+   "note": "자기 역명판 「Sōun no sato Ebara」(작은 글자+큰 글자), 촬영 2013-05-04"
+  },
+  "n_satsuma_itashiki": {
+   "en": "Satsuma-Itashiki",
+   "source": "https://commons.wikimedia.org/wiki/File:Satsumaitasikistation-20190316.jpg",
+   "type": "sign",
+   "note": "薩摩板敷駅 역명판 SATSUMA-ITASHIKI / 이웃 SHIRASAWA, 촬영 2019-03-16; 모두 대문자"
+  },
+  "n_shirasawa_ibusuki_makurazaki": {
+   "en": "Shirasawa",
+   "source": "https://commons.wikimedia.org/wiki/File:Satsumaitasikistation-20190316.jpg",
+   "type": "sign",
+   "note": "薩摩板敷駅 역명판 SATSUMA-ITASHIKI / 이웃 SHIRASAWA, 촬영 2019-03-16; 모두 대문자"
+  },
+  "n_seiho_koukou_mae": {
+   "en": "Seihō kōkō-mae",
+   "source": "https://commons.wikimedia.org/wiki/File:Sasebo_20200922175212_(50870153731).jpg",
+   "type": "sign",
+   "note": "佐々駅 역명판 이웃 Seihō kōkō-mae, 촬영 2020-09-22(옛 자기 판 2007은 SEIHO KOUKOU MAE)"
+  },
+  "n_shimonii": {
+   "en": "Shimonii",
+   "source": "https://www.alpico.co.jp/traffic/datas/files/2025/06/10/380da685feea398a0866c68b0f394c0e921e9b1a.pdf",
+   "type": "company",
+   "note": "Kamikochi Line Tourism Map(April 2025, 회사 영어판 上高地線沿線マップ)"
+  },
+  "n_oniwa": {
+   "en": "Oniwa",
+   "source": "https://www.alpico.co.jp/traffic/datas/files/2025/06/10/380da685feea398a0866c68b0f394c0e921e9b1a.pdf",
+   "type": "company",
+   "note": "Kamikochi Line Tourism Map(April 2025, 회사 영어판 上高地線沿線マップ)"
+  },
+  "n_moriguchi_alpico_kotsu": {
+   "en": "Moriguchi",
+   "source": "https://www.alpico.co.jp/traffic/datas/files/2025/06/10/380da685feea398a0866c68b0f394c0e921e9b1a.pdf",
+   "type": "company",
+   "note": "Kamikochi Line Tourism Map(April 2025, 회사 영어판 上高地線沿線マップ)"
+  },
+  "n_shimojima_alpico_kotsu": {
+   "en": "Shimojima",
+   "source": "https://www.alpico.co.jp/traffic/datas/files/2025/06/10/380da685feea398a0866c68b0f394c0e921e9b1a.pdf",
+   "type": "company",
+   "note": "Kamikochi Line Tourism Map(April 2025, 회사 영어판 上高地線沿線マップ)"
+  },
+  "n_resort_gateway": {
+   "en": "Resort Gateway",
+   "source": "https://commons.wikimedia.org/wiki/File:リゾートゲート看板.jpg",
+   "type": "sign",
+   "note": "リゾートゲートウェイ・ステーション 역명판 「Resort Gateway Station」, 촬영 2024-07-07. Station 처리 같음",
+   "forms": [
+    "Resort Gateway Station",
+    "Resort Gateway"
+   ]
+  },
+  "n_miyajima_boat_race": {
+   "en": "Miyajima boat race-jo",
+   "source": "https://www.hiroden.co.jp/train/route-guide/pdf/map-english.pdf",
+   "type": "company",
+   "note": "Hiroden Streetcar Map 영어판(2026-07-01) 「Miyajima boat race-jo」"
+  },
+  "n_yoshii_matsuura": {
+   "en": "Yoshii",
+   "source": "https://commons.wikimedia.org/wiki/File:Yoshii_stationpanel.jpeg",
+   "type": "sign",
+   "note": "松浦鉄道 吉井駅 역명판 YOSHII / 이웃 KOUDA, SENRYUGATAKI, 촬영 2024-04-13; 모두 대문자"
+  },
+  "n_kouda": {
+   "en": "Kouda",
+   "source": "https://commons.wikimedia.org/wiki/File:Yoshii_stationpanel.jpeg",
+   "type": "sign",
+   "note": "松浦鉄道 吉井駅 역명판 YOSHII / 이웃 KOUDA, SENRYUGATAKI, 촬영 2024-04-13; 모두 대문자"
+  },
+  "n_senryugataki": {
+   "en": "Senryugataki",
+   "source": "https://commons.wikimedia.org/wiki/File:Yoshii_stationpanel.jpeg",
+   "type": "sign",
+   "note": "松浦鉄道 吉井駅 역명판 YOSHII / 이웃 KOUDA, SENRYUGATAKI, 촬영 2024-04-13; 모두 대문자"
+  },
+  "n_zendoji": {
+   "en": "Zendōji",
+   "source": "https://commons.wikimedia.org/wiki/File:Zendoji_Station_Sign.jpg",
+   "type": "sign",
+   "note": "善導寺駅 역명판 ZENDŌJI / 이웃 CHIKUGO-KUSANO, 촬영 2018-03-11; 모두 대문자. 御井駅 판의 ZENDŌUJI는 오식으로 봄"
+  },
+  "n_chikugo_kusano": {
+   "en": "Chikugo-Kusano",
+   "source": "https://commons.wikimedia.org/wiki/File:Zendoji_Station_Sign.jpg",
+   "type": "sign",
+   "note": "善導寺駅 역명판 ZENDŌJI / 이웃 CHIKUGO-KUSANO, 촬영 2018-03-11; 모두 대문자. 御井駅 판의 ZENDŌUJI는 오식으로 봄"
   }
  },
  "aliases": {
