@@ -2441,6 +2441,8 @@ null,
 "n_ueno_1_chome": [["黒門町", null, "1965-09-15"]],
 "n_yushima_4_chome": [["春木町", null, "1965-09-15"]],
 "_근거_r7f": {
+"n_haneda_airport_terminal_3_tokyo_monorail": "羽田空港国際線ビル 끝 2020-03-14: 위키 羽田空港第3ターミナル駅 「3月14日：…両路線の駅名を…改称」 + N05 해 범위 + 같은 날 개칭한 第1ビル·第2ビル·京急 羽田空港第3ターミナル(이미 2020-03-14) (8회차 준비, R3-025)",
+"n_shin_fukuroi": "袋井駅前 끝 1956-01-01: railforum 『昭和時代（0.1M～0.1km時代）』 「~1956.01.01 袋井駅前」「1956.01.01~1962.09.20 新袋井」 + 위키 静岡鉄道秋葉線 「笠西村（後、袋井駅前→新袋井）」 + N05 해 범위 (8회차 준비, R4-014)",
 "n_nishisenrokujo": "南6条 끝 1958-11-15: railforum(D조) D_readings_dates/ready.json 「1958-11-15」 ; ja.wikipedia 西線6条停留場 rev 108278898 「1958年（昭和33年）11月15日 「西線6条」に改称[3]。」 (7회차 2026-11-29, D·F)",
 "n_nishisenjuichijo": "南11条 끝 1958-11-15: railforum(D조) D_readings_dates/ready.json 「1958-11-15」 ; ja.wikipedia 西線11条停留場 rev 108278893 「1958年（昭和33年）11月15日 「西線11条」に改称(옛 이름 南11条, 같은 문서 1931 줄)」 (7회차 2026-11-29, D·F)",
 "n_nishisenjuyojo": "南14条 끝 1958-11-15: railforum(D조) D_readings_dates/ready.json 「1958-11-15」 ; ja.wikipedia 西線14条停留場 rev 108278896 「1958年（昭和33年）11月15日 「西線14条」に改称。」 (7회차 2026-11-29, D·F)",
@@ -2562,5 +2564,7 @@ null,
 },
 "n_nikkohonkozaki": [["本幸崎", null, "1952-03-XX"]],
 "n_nikkokarako": [["辛幸", null, "1952-03-XX"]],
-"n_irieguchi": [["入江下", null, "[1952-01-01..1970-12-31]"]]
+"n_irieguchi": [["入江下", null, "[1952-01-01..1970-12-31]"]],
+"n_haneda_airport_terminal_3_tokyo_monorail": [["羽田空港国際線ビル", null, "2020-03-14"]],
+"n_shin_fukuroi": [["袋井駅前", null, "1956-01-01"]]
 }
