@@ -207,6 +207,13 @@ final class LaneStyle {
   final Color background;
 }
 
+/// 병주 선의 점. 현행 상대가 그 자리를 지나거나 거기서 역으로 꺾이면 끝난 상대의 흐린 점은 찍지 않는다
+/// (神戸高速線 新開地: 阪急이 꺾이는 자리를 山陽 ~2010의 흐린 점이 덮었다, 2026-11-30)
+List<LaneMark> laneDots(List<LaneMark> lanes) => [
+      for (final mark in lanes)
+        if (mark.role == LaneRole.stop && !(mark.gone && lanes.any((other) => !other.gone && other.lane == mark.lane))) mark,
+    ];
+
 /// 줄을 지나는 병주 선. 상대도 서는 역에는 작은 점, 상대의 기점·종점은 역 노드에서 꺾인다.
 void paintLanes(Canvas canvas, Size size, List<LaneMark> lanes, LaneStyle? style, double centerY) {
   if (style == null || lanes.isEmpty) return;
@@ -241,8 +248,7 @@ void paintLanes(Canvas canvas, Size size, List<LaneMark> lanes, LaneStyle? style
         );
     }
   }
-  for (final mark in ordered) {
-    if (mark.role != LaneRole.stop) continue;
+  for (final mark in laneDots(lanes)) {
     final at = Offset(laneX(mark.lane), y);
     canvas.drawCircle(at, 4, Paint()..color = style.background);
     canvas.drawCircle(at, 4, _stroke(mark.gone ? style.gone : style.color, 2));

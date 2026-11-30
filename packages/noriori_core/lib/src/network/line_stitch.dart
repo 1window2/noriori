@@ -96,6 +96,29 @@ final class StitchedLine {
 
   /// 고른 두 행 사이를 지나는 계통들 (계통마다 나눠 저장할 때 쓴다).
   Set<String> routesOf(Iterable<int> seqs) => {for (final s in seqs) ?origin[s]?.routeId};
+
+  /// 계통 [route]의 병주 토막을 이은 화면의 seq로 옮긴다. 이은 자리의 역은 앞 계통의 행이라 그 계통의 seq가 없다.
+  /// 그때는 본선 줄에서 같은 역의 행을 쓴다(東急目黒線 1996년 田園調布: 目黒線의 행이라 옛 다리 계통의 東横線 병주가 빠졌다, 2026-11-30).
+  /// 두 끝이 모두 남의 행이면 옮기지 않는다. 거꾸로 이은 계통은 들고 나는 쪽을 바꾼다
+  List<ParallelRun> parallelsOf(Network network, String route, Iterable<ParallelRun> runs) {
+    final own = {for (final MapEntry(key: n, value: o) in origin.entries) if (o.routeId == route) o.seq: n};
+    final nodeOf = {for (final stop in network.stops(route)) stop.seq: stop.node};
+    int? shared(int seq) {
+      final at = [for (final row in main.rows) if (row.node == nodeOf[seq]) row.seq];
+      return at.length == 1 ? at.single : null;
+    }
+
+    final out = <ParallelRun>[];
+    for (final run in runs) {
+      if (!own.containsKey(run.fromSeq) && !own.containsKey(run.toSeq)) continue;
+      int? seq(int old) => own[old] ?? shared(old);
+      final a = seq(run.fromSeq), b = seq(run.toSeq);
+      if (a == null || b == null) continue;
+      final stops = {for (final x in run.stopSeqs) ?seq(x)};
+      out.add(a <= b ? run.withSeqs(a, b, stops) : run.withSeqs(b, a, stops).turned());
+    }
+    return out;
+  }
 }
 
 typedef RouteScreen = RouteRows? Function(String routeId, DateSpan? date);

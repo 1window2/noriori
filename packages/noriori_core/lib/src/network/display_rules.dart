@@ -149,6 +149,22 @@ final class ParallelRun {
         validToHi: validToHi,
         same: same,
       );
+
+  /// 거꾸로 이은 계통의 병주. 들어오는 쪽과 나가는 쪽을 바꾼다
+  ParallelRun turned() => ParallelRun(
+        otherLineId: otherLineId,
+        fromSeq: fromSeq,
+        toSeq: toSeq,
+        otherRouteId: otherRouteId,
+        stopSeqs: stopSeqs,
+        inNext: outNext,
+        inTerminal: outTerminal,
+        outNext: inNext,
+        outTerminal: inTerminal,
+        validFromLo: validFromLo,
+        validToHi: validToHi,
+        same: same,
+      );
 }
 
 /// 병주 선이 그 줄에서 하는 일.

@@ -667,7 +667,6 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     final rows = [...visible, for (final f in stitched.folds) ...f.rows.rows];
     final tempWindows = await reader.tempWindows(chip);
     // 열람 전용 역은 이은 계통 것을 모두, 병주(행 seq를 쓴다)는 새 seq로 옮긴다
-    final seqOf = {for (final MapEntry(key: n, value: o) in stitched.origin.entries) (o.routeId, o.seq): n};
     final stops = <ArchiveStop>[];
     final parallels = <ParallelRun>[];
     for (final r in stitched.used) {
@@ -683,10 +682,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       for (final st in await reader.archiveStops(r)) {
         if (!stops.any((x) => x.id == st.id)) stops.add(shift == null || shift == 0 ? st : st.shifted(shift));
       }
-      for (final run in await reader.routeParallels(r)) {
-        final a = seqOf[(r, run.fromSeq)], b = seqOf[(r, run.toSeq)];
-        if (a != null && b != null) parallels.add(run.withSeqs(a, b, {for (final x in run.stopSeqs) ?seqOf[(r, x)]}));
-      }
+      parallels.addAll(stitched.parallelsOf(network, r, await reader.routeParallels(r)));
     }
     // 열람 전용 노선은 이 화면 계통(이관 구간을 채운 계통 포함)에서 갈라지던 것만 붙인다 (archive_branch, 5회차 2026-11-25)
     final branchRoutes = {for (final k in screens.keys) k.$1, for (final k in screens.keys) ...builder.handRoutes(k.$1)};

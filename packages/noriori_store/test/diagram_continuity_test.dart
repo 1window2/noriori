@@ -27,7 +27,7 @@ void main() {
   final masterFile = File('../../build/master.sqlite');
   final skip = masterFile.existsSync() ? null : '빌드가 없다';
   const today = '2026-11-30';
-  const dates = <String?>[null, today, '2005-06-15', '1995-12-15', '1987-06-15', '1975-06-15', '1960-06-15', '1951-06-15'];
+  const dates = <String?>[null, today, '2005-06-15', '1995-12-15', '1995-05-15', '1987-06-15', '1975-06-15', '1960-06-15', '1951-06-15'];
 
   test('분기 줄기와 병주 선이 이어진다', () async {
     final db = UserDb(openDirect(File(':memory:')));
@@ -86,6 +86,7 @@ void main() {
     }
     // 앱 화면처럼 같은 노선의 계통을 이어 붙이고 접힌 선형을 끼운 줄도 본다
     final todaySpan = DateSpan.parse(today);
+    final drawn = <(String, String, String)>{};
     for (final lineId in {for (final r in network.routes.values) r.lineId}) {
       final routes = network.routesOfLineMainFirst(lineId).toList();
       if (routes.isEmpty) continue;
@@ -105,12 +106,20 @@ void main() {
           }
         }
         final stitched = LineStitcher(network, today: todaySpan, screen: (r, d) => screens[(r, d?.lo)]).stitch(lineId, routes.first, date);
-        final seqOf = {for (final MapEntry(key: n, value: o) in stitched.origin.entries) (o.routeId, o.seq): n};
         final parallels = <ParallelRun>[];
         for (final r in stitched.used) {
-          for (final run in await reader.routeParallels(r)) {
-            final a = seqOf[(r, run.fromSeq)], b = seqOf[(r, run.toSeq)];
-            if (a != null && b != null) parallels.add(run.withSeqs(a, b, {for (final x in run.stopSeqs) ?seqOf[(r, x)]}));
+          parallels.addAll(stitched.parallelsOf(network, r, await reader.routeParallels(r)));
+        }
+        // 병주는 서로의 것이다. 본선 화면이나 갈래 칩 어디에서든 상대가 보여야 한다(目黒線 1996년에 東横線이 빠졌다, 2026-11-30)
+        if (date != null) {
+          bool live(ParallelRun run) => (run.validFromLo ?? '0000').compareTo(raw!) <= 0 && raw.compareTo(run.validToHi ?? DateSpan.maxDate) < 0;
+          for (final run in parallels.where(live)) {
+            drawn.add((lineId, run.otherLineId, raw!));
+          }
+          for (final r in routes.where((r) => !stitched.used.contains(r))) {
+            for (final run in (await reader.routeParallels(r)).where(live)) {
+              drawn.add((lineId, run.otherLineId, raw!));
+            }
           }
         }
         if (parallels.isEmpty || stitched.main.rows.isEmpty) continue;
@@ -139,6 +148,8 @@ void main() {
     // ignore: avoid_print
     print('병주 줄을 지나가는 분기 줄기 $past, 병주가 있는 화면의 접힌 줄 $folds, 끊김 ${broken.length}');
     expect(broken.take(40), isEmpty);
+    expect([for (final (a, b, day) in drawn) if (!drawn.contains((b, a, day))) '$day $b 화면에 $a 병주가 없음'], isEmpty);
+    expect(drawn, isNotEmpty);
     await db.close();
   }, skip: skip, timeout: const Timeout(Duration(minutes: 5)));
 }
