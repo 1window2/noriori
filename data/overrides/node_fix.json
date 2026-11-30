@@ -2619,5 +2619,10 @@
 "n_honmachi_6_chome": {"why": "영어 n/m: 역명판 사진 https://commons.wikimedia.org/wiki/File:本町六丁目停留場の名標.jpg 'Hommachi 6' + 伊予鉄 노선도 'Hommachi 6' (공식, 六丁目을 6으로 줄인 꼴이라 이름 전체로는 못 쓰나 本町의 m 표기는 공식). ja.wiki 정보칸도 'Hommachi 6'. → 규칙 이름을 Hommachi 6-chome으로 (audit5 r3_names 2026-11-25) / 그 뒤 사용자 결정(2026-11-26): 줄인 공식 표기 Hommachi 6을 이름으로 두고 풀어 쓴 꼴은 검색 별칭이라 손 영어 이름을 뺌(en_official 행)"},
 "n_honmyojiiriguchi": {"en": "Honmyojiiriguchi", "why": "영어 n/m: 역명판 사진 https://commons.wikimedia.org/wiki/File:Honmyoji_Temple_Entrance_Station2.JPG 'Honmyoji Temple Entrance' + 熊本市 영어 노선도 같은 꼴(공식, 번역형이라 이름은 별칭이나 本妙寺 부분 n 표기는 공식). ja.wiki 정보칸도 번역형. → 규칙 이름을 Honmyojiiriguchi로(n) (audit5 r3_names 2026-11-25)"},
 "n_onbara_rakutenchi": {"kana": "おとばる", "ko": "오토바루", "en": "Otobaru", "why": "읽기 고침(おんばら→おとばる): 지금 읽기는 auto:station_db가 JR 三江線 乙原(おんばら)에서 잘못 붙인 것. 근거: 別府ラクテンチ 공식 사이트 アクセス 페이지 https://rakutenchi.jp/access/ 「乙原（おとばる）ゲートからご入園の場合」(운영사, 역이 있는 곳 乙原의 읽기); ja.wikipedia 「別府ラクテンチケーブル線」 駅一覧 「雲泉寺（うんせんじ）駅 - 乙原（おとばる）駅」(중간, 역 이름 직접); 日本郵便 KEN_ALL 大分県別府市乙原 「オトバル」(중간). 위키: 「各駅に駅名が書かれたものはなく」 → 공식 로마자 없음, 영어 이름은 규칙(Otobaru)으로, n/m 문제도 사라짐 (audit5 r3_names 3차 2026-11-26) / 한국어 온바라·영어 Onbara도 JR 三江線 乙原 짝에서 빌린 값이라 새 읽기의 규칙 꼴로 고침 (5회차 2026-11-26)"},
-"n_taisanji_oyama_kanko": {"kana": "おおやまでら", "why": "읽기: ja.wikipedia 大山寺駅 (神奈川県) rev110078955 「大山寺駅（おおやまでらえき）」 + 神奈川県 観光 Visit Kanagawa. 앞 값 たいさんじ는 名鉄 大山寺와 섞인 것 (7회차 2026-11-29, F)"}
+"n_taisanji_oyama_kanko": {"kana": "おおやまでら", "why": "읽기: ja.wikipedia 大山寺駅 (神奈川県) rev110078955 「大山寺駅（おおやまでらえき）」 + 神奈川県 観光 Visit Kanagawa. 앞 값 たいさんじ는 名鉄 大山寺와 섞인 것 (7회차 2026-11-29, F)"},
+"n_izurodori": {"aliases": ["石燈籠通"], "why": "별칭 石燈籠通: 같은 이름의 다른 글자(사사 1958 いづろ通, 『駅と旅』 1980 石灯籠通) (8회차 R8 2026-12-01)"},
+"n_harimayabashi": {"aliases": ["播磨屋橋"], "why": "별칭 播磨屋橋: 같은 이름의 한자 표기(土佐電鉄八十八年史) (8회차 R8 2026-12-01)"},
+"n_iwane": {"aliases": ["巖根"], "why": "별칭 巖根: 巖은 巌의 옛 자체 (8회차 R8 2026-12-01)"},
+"n_kuronagi": {"aliases": ["後曳"], "why": "별칭 後曳: 1927 전용철도 통칭. 여객 개업 이듬해 1954 책에 이미 黒薙駅(railforum 1953.11.16~). 반대: 위키·北日本年鑑 1955–57 (8회차 R8 2026-12-01)"},
+"n_hakodate_arena_mae": {"ja": "アリーナ前", "kana": "ありーなまえ", "why": "函館市 공식 시각표·보도자료 2026-03-13의 정류장 이름 アリーナ前(2025-12-01부터) (8회차 R8 2026-12-01)"}
 }

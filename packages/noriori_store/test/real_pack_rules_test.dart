@@ -97,7 +97,9 @@ void main() {
     expect(km('l_kobe_kosoku_line_sanyo', '1975-06-01'), 7200);
     expect(km('l_kobe_kosoku_line_hankyu', today), 2800);
     // 닫혀 있던 해의 분모에 들지 않는다 (湯の川線 湯の川–湯の川温泉 1945~1959)
-    final yunokawa = network.data.units.where((u) => u.carryover).firstWhere((u) => network.unitOf('l_yunokawa_line', 'e_008556', carryover: true)?.n == u.n);
+    // 칸 번호는 빌드마다 바뀌므로 두 역으로 찾는다
+    final yunokawaEdge = network.edges.entries.firstWhere((e) => {e.value.from, e.value.to}.containsAll(['n_yunokawaonsen', 'n_yunokawa'])).key;
+    final yunokawa = network.data.units.where((u) => u.carryover).firstWhere((u) => network.unitOf('l_yunokawa_line', yunokawaEdge, carryover: true)?.n == u.n);
     expect(unitCounts(yunokawa, const BasisYear(1955), today: today), isFalse);
     expect(unitCounts(yunokawa, const BasisYear(1960), today: today), isTrue);
   }, skip: skip);

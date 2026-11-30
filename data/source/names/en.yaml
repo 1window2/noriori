@@ -2414,7 +2414,7 @@
 - {"entity_type": "route", "id": "r_jukkokutoge_cable_car", "lang": "en", "text": "Jukkoku pass foothills~Jukkoku pass summit", "source": "rule"}
 - {"entity_type": "route", "id": "r_kuramayama_cable_line", "lang": "en", "text": "San-mon~Taho-To", "source": "rule"}
 - {"entity_type": "route", "id": "r_rokko_cable_line", "lang": "en", "text": "Rokko Cable Car Lower Station~Rokko Sanjo", "source": "rule"}
-- {"entity_type": "route", "id": "r_yakuri_cable", "lang": "en", "text": "Yakuri Tozan-guchi~Yakuri-Sanjo", "source": "rule"}
+- {"entity_type": "route", "id": "r_yakuri_cable", "lang": "en", "text": "Yakuri Cablecar~Yakuri-Sanjo", "source": "rule"}
 - {"entity_type": "route", "id": "r_beppu_rakutenchi_cable_line", "lang": "en", "text": "Unsenji~Otobaru", "source": "rule"}
 - {"entity_type": "route", "id": "r_miyajidake_line", "lang": "en", "text": "Nishitetsu Shingū~Tsuyazaki", "source": "rule"}
 - {"entity_type": "route", "id": "r_furusato_ginga_line", "lang": "en", "text": "Ikeda~Kitami", "source": "rule"}

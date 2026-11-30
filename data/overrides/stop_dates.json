@@ -792,7 +792,7 @@ null
 "1951-03-01",
 null
 ],
-"r_kitakami_line|n_komatsukawa": ["[1950-07-25..1951-04-30]", null],
+"r_kitakami_line|n_komatsukawa": ["[1950-07-25..1950-10-01]", null],
 "r_chitose_line|n_osatsu": [
 "1958-03-01",
 null
@@ -956,7 +956,7 @@ null,
 "1948-XX-XX",
 "2016-03-26"
 ],
-"r_muroran_main_line|n_kita_funaoka": [[null, "1948-07-01"], ["[1980-01-01..1982-04-01]", null]],
+"r_muroran_main_line|n_kita_funaoka": [[null, "1948-07-01"], ["1980-10-01", null]],
 "r_utashinai_line|n_monju": [
 "1946-11-01",
 "1988-04-25"
@@ -1478,16 +1478,7 @@ null,
 "1935-10-06",
 "1985-11-25"
 ],
-"r_uchiko_line|n_niiya": [
-[
-"1920-05-01",
-"1985-11-25"
-],
-[
-"1986-03-03",
-null
-]
-],
+"r_uchiko_line|n_niiya": [["1983-09-01", "1985-11-25"], ["1986-03-03", null]],
 "r_uchiko_line|n_kitayama_uchiko": [
 [
 "1920-05-01",
@@ -3550,26 +3541,8 @@ null
 null
 ]
 ],
-"r_wakayama_line|n_kii_nagata": [
-[
-"1903-03-07",
-"[1941-08-10..1952-09-22]"
-],
-[
-"1952-09-23",
-null
-]
-],
-"r_ino_line|n_kamimachi_1_chome": [
-[
-"1906-10-09",
-"[1942-07-29..1952-06-30]"
-],
-[
-"1952-07-01",
-null
-]
-],
+"r_wakayama_line|n_kii_nagata": [["1903-03-07", "1941-08-10"], ["1952-09-23", null]],
+"r_ino_line|n_kamimachi_1_chome": [["1906-10-09", "1942-07-29"], ["1952-07-01", null]],
 "r_gomen_line|n_gomennakamachi": [["1911-01-27", "1944-06-01"], ["1952-07-01", null]],
 "r_aki_line|n_yanagare": [
 [
@@ -3721,36 +3694,9 @@ null
 null
 ]
 ],
-"r_tsugaru_railway_line|n_kawakura": [
-[
-"1932-04-24",
-"[1941-08-01..1955-10-19]"
-],
-[
-"1955-10-20",
-null
-]
-],
-"r_tsugaru_railway_line|n_fukoda": [
-[
-"1932-04-24",
-"[1943-04-01..1955-05-19]"
-],
-[
-"1955-05-20",
-null
-]
-],
-"r_tsugaru_railway_line|n_bishamon": [
-[
-"1931-07-15",
-"[1941-08-01..1955-05-19]"
-],
-[
-"[1955-05-20..1955-10-20]",
-null
-]
-],
+"r_tsugaru_railway_line|n_kawakura": [["1932-04-24", "[1941-08-01..1946-03-31]"], ["1955-10-20", null]],
+"r_tsugaru_railway_line|n_fukoda": [["1932-04-24", "[1943-04-01..1946-03-31]"], ["1955-05-20", null]],
+"r_tsugaru_railway_line|n_bishamon": [["1931-07-15", "[1941-08-01..1946-03-31]"], ["[1955-05-20..1955-10-20]", null]],
 "r_sotobo_line|n_hon_chiba": [
 "1958-02-01",
 null
@@ -3830,7 +3776,7 @@ null
 "r_hankai_line|n_hosoigawa": [["1911-12-01", "1944-XX-XX"], ["1955-03-30", null]],
 "r_hankai_line|n_terajicho": [["1912-03-05", "1944-XX-XX"], ["1955-03-30", null]],
 "r_hankai_line|n_yamatogawa": [["1911-12-01", "[1944-01-01..1953-12-31]"], ["1955-03-30", null]],
-"r_hankai_line|n_hanataguchi": [["1911-12-01", "1944-XX-XX"], ["[1945-01-01..1952-12-31]", null]],
+"r_hankai_line|n_hanataguchi": [["1911-12-01", "1944-XX-XX"], ["[1945-01-01..1951-12-31]", null]],
 "r_nara_line_kintetsu|n_higashi_hanazono": [["1929-11-22", "1944-XX-XX"], ["1950-12-10", null]],
 "r_kaikyo_line|n_tsugaruimabetsu": ["1988-03-13", "[2015-08-10..2015-08-11]"],
 "r_hachinohe_line|n_okuki": ["[1956-11-19..1956-12-10]", null],
@@ -3841,7 +3787,7 @@ null
 "r_toyoma_line|n_asabe": ["1934-07-06", null],
 "r_toyoma_line|n_nishigo": ["1922-07-06", null],
 "r_ou_main_line|n_daigo": ["1950-11-01", null],
-"r_uetsu_main_line|n_kamihama": ["[1949-12-01..1951-04-01]", null],
+"r_uetsu_main_line|n_kamihama": ["1949-12-XX", null],
 "r_uetsu_main_line|n_koiwagawa": ["1950-02-01", null],
 "r_toya_railway_line|n_nogijinjamae": ["1935-08-21", null],
 "r_toya_railway_line|n_daikomae": ["1934-08-17", null],
@@ -3872,8 +3818,8 @@ null
 "r_ino_line|n_ino_ekimae": [["1924-11-15", "[1944-01-01..1944-04-01]"], ["1958-02-13", null]],
 "r_ou_main_line|n_akaiwa": [["1910-10-13", "2012-12-01"], ["2013-03-26", "2013-12-01"], ["2014-03-26", "2014-12-01"], ["2015-03-26", "2015-12-01"], ["2016-03-26", "2016-12-01"]],
 "r_isesaki_line|n_kosuge": [["1924-10-01", "1945-07-31"], ["1950-11-15", null]],
-"r_wakayama_line|n_shimoisaka": [["1938-07-15", "[1941-08-10..1952-09-22]"], ["1952-09-23", null]],
-"r_wakayama_line|n_kii_ogura": [["1938-07-15", "[1941-08-10..1952-09-22]"], ["1952-09-23", null]],
+"r_wakayama_line|n_shimoisaka": [["1938-07-15", "1941-08-10"], ["1952-09-23", null]],
+"r_wakayama_line|n_kii_ogura": [["1938-07-15", "1941-08-10"], ["1952-09-23", null]],
 "r_gomen_line|n_ichijobashi": [["1911-01-27", "1942-07-29"], ["1952-10-15", null]],
 "r_gomen_line|n_nagasaki_tosaden_kotsu": [["1911-01-27", "1942-07-29"], ["1952-10-15", null]],
 "r_gomen_line|n_kako": [["1910-10-15", "1943-01-16"], ["[1949-02-22..1951-08-23]", null]],
@@ -3884,7 +3830,7 @@ null
 "r_chikuho_electric_railroad|n_einomaru": ["[1956-03-21..1956-03-25]", null],
 "r_etsumi_nan_line_nagaragawa|n_minami_kodakara_onsen": ["[2002-04-04..2002-04-27]", null],
 "r_ou_main_line|n_tsurugata": ["1949-12-XX", null],
-"r_uetsu_main_line|n_imagawa": ["[1944-07-01..1982-12-31]", null],
+"r_uetsu_main_line|n_imagawa": ["1949-04-01", null],
 "r_takaoka_tramway_line|n_shinnomachi": ["1951-03-28", null],
 "r_ou_main_line|n_tsugaru_yunosawa": [["1949-06-01", "2018-12-01"], ["2019-04-01", "2019-12-01"], ["2020-04-01", "2020-12-01"], ["2021-04-01", "2021-12-01"], ["2022-04-01", "2022-12-01"], ["2023-04-01", "2023-12-01"], ["2024-04-01", "2024-12-01"], ["2025-04-01", "2025-12-01"], ["2026-04-01", null]],
 "r_ou_main_line|n_itaya": [["1899-05-15", "2023-01-10"], ["2023-03-27", "2024-01-10"], ["2024-03-27", "2024-12-01"], ["2025-03-27", null]],
@@ -4200,5 +4146,20 @@ null
 "r_oedo_line|n_yoyogi_toei": ["2000-04-20", null],
 "r_oedo_line|n_kokuritsu_kyogijo": ["2000-04-20", null],
 "r_chokan_line|n_nagahama_sanyo": ["[1932-09-07..1950-12-31]", "[1951-04-21..1952-12-31]"],
-"r_chokan_line|n_kyoteijo": ["[1950-01-01..1969-10-30]", null]
+"r_chokan_line|n_kyoteijo": ["[1950-01-01..1969-10-30]", null],
+"r_yamahana_nishi_line|n_denshajigyoshomae": [["1931-11-20", "1941-12-01"], ["1954-08-15", "1965-08-01"], ["1974-05-01", null]],
+"r_yamahana_line|n_yamahanajukujo": [["1931-11-21", "1941-12-01"], ["1950-04-17", "1965-11-01"], ["1973-11-01", null]],
+"_근거_r8r7": {"r_yamahana_nishi_line|n_denshajigyoshomae": "ja.wikipedia 電車事業所前停留場 rev108278910 「1941年12月1日 廃止」「1954年8月15日再開業」「1965年8月1日 統合、廃止」「1974年5月1日再々開業」 + railforum 停車場一覧 廟塔前 1954.08.15–1965.08.01, 電車事業所前 1974.05.01 + N05 1954–1964, 1974– (8회차 R7)", "r_yamahana_line|n_yamahanajukujo": "ja.wikipedia 山鼻19条停留場 「1941年12月1日 廃止」「1950年4月17日再開業」「1965年11月1日 統合、廃止」「1973年11月1日再々開業」 + railforum 停車場一覧 1959.04.01–1965.11.01, 1973.11.01 + N05 1959–1964, 1973– (8회차 R7)",
+"r_uetsu_main_line|n_imagawa": "NDL 공개 스니펫 『旧国鉄・JR鉄道線廃止停車場一覧』(2000) pid 13944099 コマ128(중간) 「新潟鉄道管理局による客扱いは昭和24年4月1日より」 ; railforum 停車場一覧(중간) 「今川(信) 旅客 1949.04.01」 ; 鉄道公報 254号 寄附受領公告 「仮乘降場新設 受領 昭和二十五年一月二十六日 羽越線今川信号場」(높음). 반대: 受領이 1950-01이라 개설이 그 무렵일 여지 (8회차 R7 2026-12-01)",
+"r_muroran_main_line|n_kita_funaoka": "NDL 13944099 コマ159(중간) 「客扱いは昭和55年10月1日から行われている」 ; N05-24(중간) 1980– ; ja.wikipedia 室蘭本線 rev110959208 「1980年（月日不詳）」. 반대: railforum 1986(1982 실적과 어긋남) (8회차 R7 2026-12-01)",
+"r_uetsu_main_line|n_kamihama": "NDL 運輸界 3(1) 1950-01 pid 2204841(중간) 「上濱假乘降場の設置開業」 ; 象潟町史 1973·1996(중간) 「昭和二十四年」 ; NDL 13944099 コマ128(중간) 「時刻表では昭和25年11月号から掲載」. 반대: 위키 1951-04-01?·railforum 1951.04.01 (8회차 R7 2026-12-01)",
+"r_kitakami_line|n_komatsukawa": "NDL 13944099 コマ125(중간) 「列車運転時刻表(昭和25年10月1日改正)に仮乗降場としてすでに掲載」 ; ja.wikipedia 小松川駅 rev101674020(중간, 読売 1950-07-25). 반대: railforum 1951.03.01 (8회차 R7 2026-12-01)",
+"r_wakayama_line|n_kii_nagata": "NDL 13944099 コマ113이 옮겨 실은 鉄道公報 1941-08(높음) 「八月十日ヨリ当分ノ間…運輸営業ヲ当分停止 和歌山線紀伊長田,下井阪,紀伊小倉」 ; railforum(중간) 停止 1941.08.10–1952.09.23 (8회차 R7 2026-12-01)",
+"r_tsugaru_railway_line|n_bishamon": "鉄道停車場一覧 1946-03-31 現在 313쪽(높음, 쪽 그림) 津軽鉄道에 毘沙門·川倉·深郷田 없음 ; 위키(『金木郷土史』) 1941-08-01(川倉도)·1943-04-01(深郷田) ; railforum 1941.08.01·1943.04.01(川倉도 1943) (8회차 R7 2026-12-01)",
+"r_ino_line|n_kamimachi_1_chome": "ja.wikipedia 上町一丁目停留場 rev107035782(今尾 2009 계열, 중간) 「1942年7月29日：休止」 ; railforum(중간) 休止 1942.07.29–1952.07.01 ; 『土佐電鉄八十八年史』(높음, 끝) 「軌道休止中の…停留所を復活」. 같은 짝의 一条橋 등과 같이 봄 (8회차 R7 2026-12-01)",
+"r_hankai_line|n_hanataguchi": "위 끝 1951: 『堺市勢要覧』 1951年版 NDL 9527357(중간) 「南海鉄道阪堺線 … 花田口 …」 (8회차 R7 2026-12-01)",
+"r_mugi_line|n_tainohama": "臨時 시작 1960-07-03: NDL 13944099 コマ132(중간) 「昭和39年における開設記録のみを記載したもの」 ; 『愛媛の国鉄回想』 1989(중간) 「田井ノ浜に海水浴客のため臨時停車場」 ; 위키·N05 1960 (8회차 R7 2026-12-01)",
+"r_uchiko_line|n_niiya": "1983-09-01 이전(五郎 쪽으로 200 m, 新谷駅 rev110657166)으로 앞 기간은 옛 자리 n_niiya_old. 공백(1985-11-25~1986-03-03)은 앞 근거 그대로 (8회차 R7)",
+"r_hokuriku_main_line|n_sakata_hokuriku_main_old": "坂田 정차 시작 1954-08-01(_근거_r5stn)과 이전 1991-09-14 (8회차 R7)"},
+"r_hokuriku_main_line|n_sakata_hokuriku_main_old": ["1954-08-01", "1991-09-14"]
 }

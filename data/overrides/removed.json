@@ -1102,5 +1102,20 @@
 "node:n_hinodecho_alpico": "1950-01-01 전에 여객 영업이 끝난 정차뿐이라 열람 전용(a_hinodecho_alpico)으로 옮김 (8회차 R4-037)",
 "group:g_shukugawara_konan": "역 이전(moved.json): 弘南 大鰐線 宿川原 옛 자리와 지금 宿川原이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 G)",
  "group:g_yachiyomachi": "역 이전(moved.json): 옛 八千代町 노드와 지금 八千代町이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R8-22)",
-"hub:hub_koshinzuka": "庚申塚–西巣鴨 쌍을 뺌(hub_not, 西巣鴨의 환승은 新庚申塚뿐, 8회차 R3-008)"
+"hub:hub_koshinzuka": "庚申塚–西巣鴨 쌍을 뺌(hub_not, 西巣鴨의 환승은 新庚申塚뿐, 8회차 R3-008)",
+"group:g_ainosato_koen": "역 이전(moved.json): あいの里公園 옛 자리와 지금 あいの里公園이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R7)",
+"group:g_nozato": "역 이전(moved.json): 野里 옛 자리와 지금 野里이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R7)",
+"group:g_umetsubo": "역 이전(moved.json): 梅坪 옛 자리와 지금 梅坪이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R7)",
+"group:g_ayase": "역 이전(moved.json): 綾瀬 옛 자리와 지금 綾瀬이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R7)",
+"group:g_kanayagawa": "역 이전(moved.json): 金谷川 옛 자리와 지금 金谷川이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R7)",
+"group:g_matsunohama": "역 이전(moved.json): 松ノ浜 옛 자리와 지금 松ノ浜이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R7)",
+"group:g_minami_shinjuku": "역 이전(moved.json): 南新宿 옛 자리와 지금 南新宿이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R7)",
+"group:g_owari_yokosuka": "역 이전(moved.json): 尾張横須賀 옛 자리와 지금 尾張横須賀이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R7)",
+"group:g_azami": "역 이전(moved.json): 阿左美 옛 자리와 지금 阿左美이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R7)",
+"group:g_yakuriguchi": "역 이전(moved.json): 八栗口 옛 자리와 지금 八栗口이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R7)",
+"group:g_hayadori": "역 이전(moved.json): 早通 옛 자리와 지금 早通이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R7)",
+"group:g_yodo_keihan": "역 이전(moved.json): 淀 옛 자리와 지금 淀이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R7)",
+"group:g_koya_ryutetsu": "역 이전(moved.json): 幸谷 옛 자리와 지금 幸谷이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R7)",
+"group:g_owari_seto": "역 이전(moved.json): 尾張瀬戸 옛 자리와 지금 尾張瀬戸이 한 묶음이 되어 묶음 ID가 바뀜 (8회차 R7)",
+"hub:hub_makurazaki": "枕崎 이전(moved.json, 2006-05-01): 鹿児島交通과의 환승 묶음이 옛 자리로 다시 묶임(환승 쌍은 그대로) (8회차 R7)"
 }
