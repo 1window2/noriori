@@ -27187,7 +27187,7 @@
 - {"entity_type": "node", "id": "n_taragi", "lang": "en", "text": "Taragi", "source": "official"}
 - {"entity_type": "node", "id": "n_taragishorenji", "lang": "ja", "text": "多良木青蓮寺", "kana": "たらぎしょうれんじ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_taragishorenji", "lang": "ko", "text": "타라기쇼렌지", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_taragishorenji", "lang": "en", "text": "Taragishorenji", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_taragishorenji", "lang": "en", "text": "Taragishōrenji", "source": "official"}
 - {"entity_type": "node", "id": "n_yunomae", "lang": "ja", "text": "湯前", "kana": "ゆのまえ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_yunomae", "lang": "ko", "text": "유노마에", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_yunomae", "lang": "en", "text": "Yunomae", "source": "official"}
@@ -31291,7 +31291,7 @@
 - {"entity_type": "node", "id": "n_akasaka_jomo", "lang": "en", "text": "Akasaka", "source": "official"}
 - {"entity_type": "node", "id": "n_shinzo_kekkan_center", "lang": "ja", "text": "心臓血管センター", "kana": "しんぞうけっかんせんたー", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_shinzo_kekkan_center", "lang": "ko", "text": "신조켓칸센터", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_shinzo_kekkan_center", "lang": "en", "text": "Shinzo-Kekkan Center", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_shinzo_kekkan_center", "lang": "en", "text": "Sinzo-Kekkan Center", "source": "official"}
 - {"entity_type": "node", "id": "n_egi", "lang": "ja", "text": "江木", "kana": "えぎ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_egi", "lang": "ko", "text": "에기", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_egi", "lang": "en", "text": "Egi", "source": "official"}
@@ -31321,7 +31321,7 @@
 - {"entity_type": "node", "id": "n_nikkawa", "lang": "en", "text": "Nikkawa", "source": "official"}
 - {"entity_type": "node", "id": "n_higashi_nikkawa", "lang": "ja", "text": "東新川", "kana": "ひがしにっかわ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_higashi_nikkawa", "lang": "ko", "text": "히가시닛카와", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_higashi_nikkawa", "lang": "en", "text": "Higashi-Nikkawa", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_higashi_nikkawa", "lang": "en", "text": "Higashi-Nikkawa", "source": "official"}
 - {"entity_type": "node", "id": "n_akagi_jomo", "lang": "ja", "text": "赤城", "kana": "あかぎ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_akagi_jomo", "lang": "ko", "text": "아카기", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_akagi_jomo", "lang": "en", "text": "Akagi", "source": "official"}
@@ -32087,7 +32087,7 @@
 - {"entity_type": "node", "id": "n_koritsubyoinmae", "lang": "en", "text": "Kōritubyōinmae", "source": "official"}
 - {"entity_type": "node", "id": "n_shin_tsuruba", "lang": "ja", "text": "新鶴羽", "kana": "しんつるば", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_shin_tsuruba", "lang": "ko", "text": "신츠루바", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_shin_tsuruba", "lang": "en", "text": "Shin-tsuruba", "source": "official"}
+- {"entity_type": "node", "id": "n_shin_tsuruba", "lang": "en", "text": "Shinturuba", "source": "official"}
 - {"entity_type": "node", "id": "n_monorail_hamamatsucho", "lang": "ja", "text": "モノレール浜松町", "kana": "ものれーるはままつちょう", "source": "noritsubushi", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_monorail_hamamatsucho", "lang": "ko", "text": "모노레일하마마츠초", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_monorail_hamamatsucho", "lang": "en", "text": "Monorail Hamamatsucho", "source": "official"}
@@ -32347,7 +32347,7 @@
 - {"entity_type": "node", "id": "n_jukkokutoge_sancho", "lang": "en", "text": "Jukkoku pass summit", "source": "official"}
 - {"entity_type": "node", "id": "n_sanmon", "lang": "ja", "text": "山門", "kana": "さんもん", "source": "noritsubushi", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_sanmon", "lang": "ko", "text": "산몬", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_sanmon", "lang": "en", "text": "Sammon", "source": "wikipedia"}
+- {"entity_type": "node", "id": "n_sanmon", "lang": "en", "text": "San-mon", "source": "official"}
 - {"entity_type": "node", "id": "n_tahoto", "lang": "ja", "text": "多宝塔", "kana": "たほうとう", "source": "noritsubushi", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_tahoto", "lang": "ko", "text": "타호토", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_tahoto", "lang": "en", "text": "Taho-To", "source": "official"}

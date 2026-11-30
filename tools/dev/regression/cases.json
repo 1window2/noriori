@@ -18978,6 +18978,14 @@ null
 {"id": "r8-nm-c", "round": 8, "cause": null, "kind": "name", "node": "n_cable_hachimangu_sanjo", "text": "男山山上", "valid_from": "1957-01-01", "valid_to": "2019-10-01"},
 {"id": "r8-nm-d", "round": 8, "cause": null, "kind": "name", "node": "n_furitsudaigakumae", "text": "西京大学前", "valid_from": null, "valid_to": "1959-05-01"},
 {"id": "r8-ln-a", "round": 8, "cause": null, "kind": "reverse", "route": "r_gotoji_line", "node": "n_tagawa_gotoji", "other_line": "l_hitahikosan_line", "next": "n_tagawa_ita", "day": "2026-01-01", "reverse": true},
-{"id": "r8-ln-b", "round": 8, "cause": null, "kind": "reverse", "route": "r_gotoji_line", "node": "n_tagawa_gotoji", "other_line": "l_hitahikosan_line", "next": "n_ikejiri", "day": "2010-01-01", "reverse": false}
+{"id": "r8-ln-b", "round": 8, "cause": null, "kind": "reverse", "route": "r_gotoji_line", "node": "n_tagawa_gotoji", "other_line": "l_hitahikosan_line", "next": "n_ikejiri", "day": "2010-01-01", "reverse": false},
+{"id": "r8-rl-a", "round": 8, "cause": null, "kind": "nodename", "node": "n_shin_tsuruba", "lang": "en", "text": "Shinturuba"},
+{"id": "r8-rl-b", "round": 8, "cause": null, "kind": "nodename", "node": "n_taragishorenji", "lang": "en", "text": "Taragishōrenji"},
+{"id": "r8-rl-c", "round": 8, "cause": null, "kind": "nodename", "node": "n_shinzo_kekkan_center", "lang": "en", "text": "Sinzo-Kekkan Center"},
+{"id": "r8-rl-d", "round": 8, "cause": null, "kind": "nodename", "node": "n_higashi_nikkawa", "lang": "en", "text": "Higashi-Nikkawa"},
+{"id": "r8-rl-e", "round": 8, "cause": null, "kind": "nodename", "node": "n_sanmon", "lang": "en", "text": "San-mon"},
+{"id": "r8-rl-f", "round": 8, "cause": null, "kind": "edgekm", "a": "n_namikata", "b": "n_kuo", "km": 1.5},
+{"id": "r8-rl-g", "round": 8, "cause": null, "kind": "edgekm", "a": "n_kuo", "b": "n_onishi", "km": 2.6},
+{"id": "r8-rl-h", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kuo", "b": "n_onishi", "line": "l_yosan_line", "km": 2.7, "until": "1990-11-14"}
 ]
 }

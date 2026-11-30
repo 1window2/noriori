@@ -3702,7 +3702,7 @@
 - {"node": "n_imabari", "lat": 34.063765, "lon": 132.99408, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_hashihama", "lat": 34.098001, "lon": 132.968922, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_namikata", "lat": 34.095217, "lon": 132.942771, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_kuo", "lat": 34.09221, "lon": 132.93315, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
+- {"node": "n_kuo", "lat": 34.08795, "lon": 132.93124, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_onishi", "lat": 34.066128, "lon": 132.929345, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_iyo_kameoka", "lat": 34.053811, "lon": 132.874049, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_kikuma", "lat": 34.033404, "lon": 132.841111, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}

@@ -4269,8 +4269,8 @@
 - {"edge": "e_004268", "km": 3.3, "source": "noritsubushi"}
 - {"edge": "e_004269", "km": 4.7, "source": "noritsubushi"}
 - {"edge": "e_004270", "km": 2.7, "source": "noritsubushi"}
-- {"edge": "e_004271", "km": 1.0, "source": "noritsubushi+wikipedia"}
-- {"edge": "e_004272", "km": 3.1, "source": "noritsubushi+wikipedia"}
+- {"edge": "e_004271", "km": 1.5, "source": "noritsubushi+wikipedia"}
+- {"edge": "e_004272", "km": 2.6, "source": "noritsubushi+wikipedia"}
 - {"edge": "e_004273", "km": 5.5, "source": "noritsubushi"}
 - {"edge": "e_004274", "km": 4.0, "source": "noritsubushi"}
 - {"edge": "e_004275", "km": 4.7, "source": "noritsubushi"}

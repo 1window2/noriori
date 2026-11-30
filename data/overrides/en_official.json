@@ -41263,10 +41263,11 @@
    "note": "neighbouring-station romaji printed on the station name sign of n_shinsuya (same operator signage), read from the image: 'Suya'. All caps title-cased (case after hyphen lower-case, macrons kept). (audit5 r3_names 2026-11-25)"
   },
   "n_shin_tsuruba": {
-   "en": "Shin-tsuruba",
-   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Yunomae_station_sign_1.jpg",
+   "en": "Shinturuba",
+   "source": "https://ameblo.jp/asyoro-chiharu/entry-12981019891.html; https://ekimeihyo.net/e/kumatetsu/",
    "type": "sign",
-   "note": "neighbouring-station romaji printed on the station name sign of n_yunomae (same operator signage), read from the image: 'SHIN-TSURUBA'. All caps title-cased (case after hyphen lower-case, macrons kept). (audit5 r3_names 2026-11-25)"
+   "printed": "SHINTURUBA",
+   "note": "자기 역명판(역 번호 13, 2026-10)과 개칭 전 자기 판·이웃 판 둘이 모두 SHINTURUBA. 앞 값 Shin-tsuruba는 湯前 옛 판의 이웃 칸, 多良木青蓮寺 판의 이웃 칸은 SHINTSURUBA라 둘 다 별칭 (8회차 R2 2026-11-30)"
   },
   "n_tanagata": {
    "en": "Tanagata",
@@ -50275,6 +50276,34 @@
    "source": "https://www.pref.kumamoto.jp/uploaded/attachment/294683.pdf",
    "type": "guide",
    "note": "阿蘇地域観光推進協議会 영문 안내지(2025-10) 노선도. Wi-Fi 안내지(2021, 阿蘇地域振興デザインセンター)는 MINAMIASO SIRAKAWASUIGEN, 승강장 판은 SHIRAKAWASUIGEN만."
+  },
+  "n_taragishorenji": {
+   "en": "Taragishōrenji",
+   "source": "https://ameblo.jp/asyoro-chiharu/entry-12981019891.html; https://www.town.taragi.lg.jp/material/files/group/3/202610kouhoutaragi.pdf",
+   "type": "sign",
+   "printed": "TARAGISHŌRENJI",
+   "note": "2026-09-20 개칭 뒤 자기 역명판 근접 사진, Ō에 장음 기호. 이웃 판의 TARAGI SHORENJI는 별칭 (8회차 R2 2026-11-30)"
+  },
+  "n_shinzo_kekkan_center": {
+   "en": "Sinzo-Kekkan Center",
+   "source": "https://ameblo.jp/dostana/entry-12981589256.html; https://jomorailway.com/images/info/20261008info.pdf",
+   "type": "company",
+   "printed": "SINZO-KEKKAN CENTER",
+   "note": "中央前橋駅 路線案内看板(2026-10, 회사 알림으로 회사 것 확인)에 인쇄된 그대로. 역명판에는 로마자가 없음. 역 포스터 SHINZOKEKKAN CENTER 등은 별칭 (8회차 R2 2026-11-30)"
+  },
+  "n_higashi_nikkawa": {
+   "en": "Higashi-Nikkawa",
+   "source": "https://ameblo.jp/dostana/entry-12981589256.html; https://www.tsuguhi.jp/news/jomorailway-discoverthedelights/; https://tomodachiya221.livedoor.blog/archives/24822383.html",
+   "type": "company",
+   "printed": "HIGASHI-NIKKAWA",
+   "note": "中央前橋駅 路線案内看板(2026-10), 800形 차내 노선도 「Higashi-nikkawa」, 역 포스터 「HIGASHI NIKKAWA STATION」. 역명판에는 로마자가 없음 (8회차 R1·R2 2026-11-30)"
+  },
+  "n_sanmon": {
+   "en": "San-mon",
+   "source": "https://ameblo.jp/sevenforest77/entry-12850101573.html",
+   "type": "guide",
+   "printed": "CableCar (San-mon Sta)",
+   "note": "사업자(鞍馬寺) 입구 안내판. 京都市 영문 지도의 Kurama-Sanmon은 별칭 (8회차 R1 2026-11-30)"
   }
  },
  "aliases": {
@@ -50380,6 +50409,21 @@
    "Seikan Tunnel Museum"
   ],
   "n_mitsumata": "Mitumata",
-  "n_minamiaso_shirakawasuigen": "Shirakawasuigen"
+  "n_minamiaso_shirakawasuigen": "Shirakawasuigen",
+  "n_shin_tsuruba": [
+   "Shin-tsuruba",
+   "Shintsuruba"
+  ],
+  "n_taragishorenji": "Taragi Shorenji",
+  "n_shinzo_kekkan_center": [
+   "Shinzo-Kekkan Center",
+   "Shinzokekkan Center",
+   "Shinzōkekkan Center"
+  ],
+  "n_sanmon": [
+   "Kurama-Sanmon",
+   "Sammon"
+  ],
+  "n_kiryu_kyujo_mae": "Kiryukyujo-Mae"
  }
 }

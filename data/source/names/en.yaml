@@ -2412,7 +2412,7 @@
 - {"entity_type": "route", "id": "r_mount_tsukuba_cable_car", "lang": "en", "text": "Miyawaki~Tsukuba-sancho", "source": "rule"}
 - {"entity_type": "route", "id": "r_mitake_tozan_cable_car", "lang": "en", "text": "Takimoto~Mitakesan", "source": "rule"}
 - {"entity_type": "route", "id": "r_jukkokutoge_cable_car", "lang": "en", "text": "Jukkoku pass foothills~Jukkoku pass summit", "source": "rule"}
-- {"entity_type": "route", "id": "r_kuramayama_cable_line", "lang": "en", "text": "Sammon~Taho-To", "source": "rule"}
+- {"entity_type": "route", "id": "r_kuramayama_cable_line", "lang": "en", "text": "San-mon~Taho-To", "source": "rule"}
 - {"entity_type": "route", "id": "r_rokko_cable_line", "lang": "en", "text": "Rokko Cable Car Lower Station~Rokko Sanjo", "source": "rule"}
 - {"entity_type": "route", "id": "r_yakuri_cable", "lang": "en", "text": "Yakuri Tozan-guchi~Yakuri-Sanjo", "source": "rule"}
 - {"entity_type": "route", "id": "r_beppu_rakutenchi_cable_line", "lang": "en", "text": "Unsenji~Otobaru", "source": "rule"}
