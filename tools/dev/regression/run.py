@@ -309,6 +309,11 @@ def judge(c):
     if k=='parstart':
         v_=[f_ for (f_,) in m.execute('select valid_from_lo from route_parallel where route_id=? and other_line_id=?',(c['route'],c['other_line']))]
         return bool(v_) and min(f_ or '0000' for f_ in v_)==(c['valid_from'] or '0000')
+    # parend: 그날(day) 그 계통의 상대 노선(other_line) 병주 토막에서 들거나 나는 줄의 다음 역(next)과 끝 역(end)이 이 값이다
+    # (상대 계통을 이어 붙여 만든 경로가 이미 있던 끝 역을 바꾼 것을 잡는다, 2026-11-30)
+    if k=='parend':
+        rs=[r_ for r_ in m.execute('select in_next_stop,in_terminal,out_next_stop,out_terminal,valid_from_lo,valid_to_hi from route_parallel where route_id=? and other_line_id=?',(c['route'],c['other_line'])) if (r_[4] or '0000')<=c['day']<(r_[5] or '9999-12-31')]
+        return any((c['next'],c['end']) in ((r_[0],r_[1]),(r_[2],r_[3])) for r_ in rs)
     # archorder: 그 계통(route)의 열람 전용 역을 앱처럼 계통 순번(seq) 순으로 읽었을 때 이름(names)이 그 차례로 나온다 (같은 자리 순서, 2026-11-17 志度線 瓦町 앞)
     if k=='archorder':
         got=[r[1] for (i_,) in m.execute('select id from archive_stop where route_id=? order by seq is null,seq,rowid',(c['route'],)) for r in NM['archive',i_] if r[0]=='ja' and not r[3] and not r[4] and not r[5] and r[1] in c['names']]

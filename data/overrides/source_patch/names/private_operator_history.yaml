@@ -240,6 +240,15 @@
 - {"patch": "add", "entity_type": "operator", "id": "o_sobu_nagareyama_electric_railway", "lang": "ja", "text": "総武流山電鉄", "source": "hand"}
 - {"patch": "add", "entity_type": "operator", "id": "o_sobu_nagareyama_electric_railway", "lang": "ko", "text": "소부 나가레야마 전철", "source": "hand"}
 - {"patch": "add", "entity_type": "operator", "id": "o_sobu_nagareyama_electric_railway", "lang": "en", "text": "Sobu Nagareyama Electric Railway", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_kobe_rapid_transit_railway", "lang": "ja", "text": "神戸高速鉄道", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_kobe_rapid_transit_railway", "lang": "ko", "text": "고베 고속철도", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_kobe_rapid_transit_railway", "lang": "en", "text": "Kobe Rapid Transit Railway", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_kodomonokuni_kyokai", "lang": "ja", "text": "こどもの国協会", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_kodomonokuni_kyokai", "lang": "ko", "text": "코도모노쿠니 협회", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_kodomonokuni_kyokai", "lang": "en", "text": "Kodomonokuni Kyokai", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_housing_and_urban_development_corporation", "lang": "ja", "text": "住宅・都市整備公団", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_housing_and_urban_development_corporation", "lang": "ko", "text": "주택·도시정비공단", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_housing_and_urban_development_corporation", "lang": "en", "text": "Housing and Urban Development Corporation", "source": "hand"}
 - {"patch": "add", "entity_type": "operator", "id": "o_kobe_denki_tetsudo", "lang": "ja", "text": "神戸電気鉄道", "source": "hand"}
 - {"patch": "add", "entity_type": "operator", "id": "o_kobe_denki_tetsudo", "lang": "ko", "text": "고베 전기철도", "source": "hand"}
 - {"patch": "add", "entity_type": "operator", "id": "o_kobe_denki_tetsudo", "lang": "en", "text": "Kobe Denki Tetsudo", "source": "hand"}

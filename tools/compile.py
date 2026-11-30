@@ -548,7 +548,8 @@ for ev in events:
                 if old:
                     po=ops[old['operator_id']].get('category');no=ops[to['operator']].get('category')
                     car=newc() if (po=='jr' and no!='jr') else old['carryover_group']
-                    start(x,to['line'],to['operator'],d,old['lineage_id'],car,old['denominator_class'])
+                    # 제2종 면허로 회사마다 분모에 드는 이관(神戸高速線 1988-04-01)은 사건이 등급을 정한다 (docs/research/licensee-era-2026-11-30.md)
+                    start(x,to['line'],to['operator'],d,old['lineage_id'],car,ev.get('class') or old['denominator_class'])
                 else:
                     start(x,to['line'],to['operator'],d,None,None,ev.get('class'))
                 life_open(x,d)
@@ -1756,8 +1757,11 @@ for (c,k,x),rows in units.items():
     cls='normal' if any(a['denominator_class']=='normal' for a in rows) else rows[0]['denominator_class']
     # 여객 영업 이력이 없는 화물선(hidden)은 DB에만 둔다. 분모 단위가 없어 목록·요약에 나오지 않는다 (사용자 결정 2026-11-09)
     if cls=='hidden':continue
-    vf=min((lohi(a['valid_from'])[0] or '0000-00-00',a['valid_from'] or '') for a in rows)[1] or None
-    vt=max((lohi(a['valid_to'])[1] or '9999-12-30',a['valid_to'] or '') for a in rows)[1] or None
+    # 분모 안 단위의 기간은 분모 안인 행들의 기간이다. 분모 밖 행(1950 전에 끝난 영업, 임시 운행만 남은 때, 면허가 한 회사뿐이던 때의 겹친 구간)까지 이으면
+    # 닫혀 있거나 세지 않는 해의 연도 분모에 든다 (湯の川線 1950년대, 鹿島臨港線 1984~2005, 神戸高速線 1968~88, 2026-11-30)
+    in_=[a for a in rows if a['denominator_class']==cls]
+    vf=min((lohi(a['valid_from'])[0] or '0000-00-00',a['valid_from'] or '') for a in in_)[1] or None
+    vt=max((lohi(a['valid_to'])[1] or '9999-12-30',a['valid_to'] or '') for a in in_)[1] or None
     # 단위 km는 그 단위의 마지막 행(끝이 가장 늦은 행) 노선 시대의 km다(DESIGN §2.8 C 「역대 분모: 영업 중이면 지금, 끝난 단위는 종료 직전」).
     # 승계 끔의 국철·JR 단위는 그 시대 km(ERA), 국철→사철·사철 사이 이관이 한 단위에 섞이면 마지막 사업자 시기의 km다. 노선 시대 km가 없으면 칸 km(마지막 값)다.
     # 예전 규칙(끔 단위의 모든 행이 시대 km일 때만)은 한 승계 단위 안에서 사업자 시기별로 km가 다른 칸(弘南 黒石線 川部–前田屋敷)을 나타내지 못했다 (3회차 tohoku_1-001, 9회차 S)
@@ -4666,6 +4670,8 @@ for gk_,v in _gs.items():
                 _gboth[(L_,gk_)].append((max(x[1],y[1]),min(x[2],y[2]),x[0],x[3],y[0],y[3]))
                 if (L_,gk_) not in JUDGED_G and (L_,x[3]) not in JUDGED and (L_,y[3]) not in JUDGED:WARN['parallel_group_unjudged'].append((x[0],sorted(x[3]),y[0],sorted(y[3])))
 PAR=collections.defaultdict(dict)
+# 면허가 한 회사뿐이라 같은 노선인 기간 (one_license, 神戸高速鉄道 東西線 1968~88). 노선 쌍마다 하나다
+ONELIC={frozenset(r['lines']):tuple(r['one_license']) for r in PR if r.get('one_license')}
 for r in PR:
     if not r['parallel']:continue
     a_,b_=r['lines']
@@ -4688,67 +4694,151 @@ for s in stops:
     q[1]|=s['is_stop']
 STOPSEQ={rid:[(seq,v[0]) for seq,v in sorted(d.items()) if v[1]] for rid,d in _rs.items()}
 par_rows=[];_par1950=[];_par1950c=[]
+# 상대 노선이 정차역을 지나는 순서: 계통마다 하나, 그리고 같은 노선 계통이 이어진 곳(own route_link)을 이어 붙인 것 (계통, 정차역들, 순환, 이어 붙임?, 이어 붙인 계통들)
+_PST=collections.defaultdict(list)
+for x in stops:
+    if x['is_stop']:_PST[(x['route_id'],x['node_id'])].append((lohi(x['valid_from'])[0] or '0000','9999-12-31' if x['valid_to'] in (None,'ongoing') else (lohi(x['valid_to'])[0] or '9999-12-31')))
+_RL_=collections.defaultdict(list)
+for rid_,r_ in routes.items():_RL_[r_['line']].append(rid_)
+_OWNL=collections.defaultdict(list)
+for l_ in links:
+    if l_['kind'] in ('continue','branch') and l_.get('other_route_id') and routes[l_['route_id']]['line']==l_['other_line_id'] and l_.get('next_stop_node'):
+        _OWNL[l_['route_id'],l_['other_route_id']].append(l_)
+def _ppaths(p,lo,hi):
+    out=[]
+    for r_ in sorted(_RL_[p]):
+        ps=[n_ for _,n_ in STOPSEQ.get(r_,[])]
+        if len(ps)<2:continue
+        out.append((r_,ps,bool(routes[r_].get('closed')),False,(r_,)))
+        if routes[r_].get('closed'):continue
+        for m_ in sorted(_RL_[p]):
+            qs=[n_ for _,n_ in STOPSEQ.get(m_,[])]
+            if m_==r_ or len(qs)<2 or routes[m_].get('closed'):continue
+            for end_,body_ in ((ps[-1],ps),(ps[0],ps[::-1])):
+                k_=next((i_ for i_,n_ in enumerate(qs) if _grp(n_)==_grp(end_)),None)
+                if k_ is None:continue
+                for step_ in (1,-1):
+                    if not 0<=k_+step_<len(qs):continue
+                    tail_=qs[k_+step_:] if step_>0 else qs[:k_][::-1]
+                    if {_grp(n_) for n_ in tail_}&{_grp(n_) for n_ in body_}:continue
+                    if any(l_['next_stop_node'] in tail_ and (lohi(l_['valid_from'])[0] or '0000')<hi and lo<('9999' if l_['valid_to'] in (None,'ongoing') else (lohi(l_['valid_to'])[1] or '9999')) for l_ in _OWNL[r_,m_]):
+                        out.append((r_,body_+tail_,False,True,(r_,m_)))
+    return out
 for rid,d in _rs.items():
     line_=routes[rid]['line'];seq=sorted(d);node=[d[x][0] for x in seq]
     st=[i for i,x in enumerate(seq) if d[x][1]]
     runs=[]
-    for i,j in zip(st,st[1:]):
+    # 칸마다 함께 달린 기간이 다르면 기간을 잘라 그때 이어진 칸끼리 묶는다. 이어진 칸의 기간을 한데 좁히면 남은 기간이 사라졌다
+    # (阪急神戸高速線–阪神 高速神戸–新開地은 지금도 함께 쓰는데 新開地–西代와 묶여 2010년에 끝났다, 2026-11-30)
+    cells_=collections.defaultdict(list)
+    for c_,(i,j) in enumerate(zip(st,st[1:])):
         sub=[PAR.get((line_,frozenset((node[x],node[x+1]))),{}) for x in range(i,j)]
         for p in (set.intersection(*[set(s_) for s_ in sub]) if sub else ()):
             lo=max(s_[p][0] for s_ in sub);hi=min(s_[p][1] for s_ in sub)
-            last=next((u for u in runs if u['p']==p and u['b']==i),None)
-            if last:last.update(b=j,lo=max(last['lo'],lo),hi=min(last['hi'],hi))
-            else:runs.append(dict(p=p,a=i,b=j,lo=lo,hi=hi))
+            if lo<hi:cells_[p].append((c_,i,j,lo,hi))
+    for p,v_ in cells_.items():
+        ol_=ONELIC.get(frozenset((line_,p)))
+        cut_p=sorted({x_ for z_ in v_ for x_ in z_[3:]}|{x_ for x_ in (ol_ or ()) if any(z_[3]<x_<z_[4] for z_ in v_)})
+        spans_=[]
+        for d0_,d1_ in zip(cut_p,cut_p[1:]):
+            on_=sorted(z_ for z_ in v_ if z_[3]<=d0_ and d1_<=z_[4]);same_=bool(ol_ and ol_[0]<=d0_ and d1_<=ol_[1])
+            grp_=[]
+            for z_ in on_:
+                if grp_ and grp_[-1][0]==z_[0]-1:grp_[-1][0]=z_[0];grp_[-1][2]=z_[2]
+                else:grp_.append([z_[0],z_[1],z_[2]])
+            for _,a0_,b0_ in grp_:
+                prev_=next((u for u in spans_ if (u['a'],u['b'],u['hi'],u['same'])==(a0_,b0_,d0_,same_)),None)
+                if prev_:prev_['hi']=d1_
+                else:spans_.append(dict(p=p,a=a0_,b=b0_,lo=d0_,hi=d1_,same=same_))
+        runs+=spans_
     for u in runs:
-        na,nb=node[u['a']],node[u['b']]
-        # 상대 노선에서 두 끝 역을 정차역으로 지나는 계통. 바깥으로 이웃한 정차역과 그 방향 끝 역이 들고 나는 줄이 된다
-        # 사업자별로 노드가 나뉜 공용 선로는 상대 계통에서 같은 역 묶음(group)의 노드로 찾는다 (K09)
-        cand=[r_ for r_,s_ in STOPSEQ.items() if routes[r_]['line']==u['p'] and ({na,nb}<={n_ for _,n_ in s_} or {_grp(na),_grp(nb)}<={_grp(n_) for _,n_ in s_})]
-        cand.sort(key=lambda r_:(routes[r_].get('role')!='main',not {na,nb}<={n_ for _,n_ in STOPSEQ[r_]},r_))
-        prow=cand[0] if cand else None
-        ps=[n_ for _,n_ in STOPSEQ.get(prow,[])]
-        if prow and not {na,nb}<=set(ps):
-            na=next(n_ for n_ in ps if _grp(n_)==_grp(na));nb=next(n_ for n_ in ps if _grp(n_)==_grp(nb))
-        loop=bool(prow) and bool(routes[prow].get('closed'))
-        if loop and ps and ps[0]==ps[-1]:ps=ps[:-1]
-        # 다음 역·끝 역은 그 기간 상대 계통에 서는 역으로 고른다. 상대 계통 정차가 바뀌는 날마다 토막을 나눈다
-        # (井原線 清音 → 伯備線 다음 酒津(1962 폐지) → 倉敷, のと鉄道七尾線 끝 輪島(2001 폐지) → 穴水. 10회차 G1 chubu_2-009·chugoku_shikoku_1-012)
-        def _seg(ps_):
-            ia,ib=(ps_.index(na),ps_.index(nb)) if prow else (None,None)
-            # 순환 계통은 끝을 지나 반대쪽으로 이어지고, 방면 끝 역은 없다
-            dd=(1 if (ib-ia)%len(ps_)==1 else -1) if loop else (1 if prow and ib>ia else -1)
-            def nb_(at,step):
-                k2=at+step
-                if loop:return (ps_[k2%len(ps_)],None)
-                return (ps_[k2],ps_[-1] if step>0 else ps_[0]) if prow and 0<=k2<len(ps_) else (None,None)
-            return (nb_(ia,-dd) if prow else (None,None)),(nb_(ib,dd) if prow else (None,None))
+        NA_,NB_=node[u['a']],node[u['b']]
         lo_u=u['lo'] or '0000-01-01';hi_u=u['hi'] or '9999-12-31'
-        pr_=[x for x in stops if x['route_id']==prow and x['is_stop']] if prow else []
-        def _on_(x,d_):return (lohi(x['valid_from'])[0] or '0000')<=d_<('9999' if x['valid_to'] in (None,'ongoing') else (lohi(x['valid_to'])[0] or '9999'))
-        cut_=sorted({d_ for x in pr_ for d_ in ((lohi(x['valid_from'])[0] if x['valid_from'] else None),(None if x['valid_to'] in (None,'ongoing') else lohi(x['valid_to'])[0])) if d_ and lo_u<d_<hi_u})
-        segs_=[]
-        for d0_,d1_ in zip([lo_u]+cut_,cut_+[hi_u]):
-            on_={x['node_id'] for x in pr_ if _on_(x,d0_)}|{na,nb}
-            ps_d=[n_ for n_ in ps if n_ in on_] if prow else ps
-            v_=_seg(ps_d)
-            if segs_ and segs_[-1][2]==v_:segs_[-1][1]=d1_
-            else:segs_.append([d0_,d1_,v_])
-        pstop={_grp(n_) for n_ in ps}
-        # 뺀 1950 전 토막에 끊김 없이 이어진 첫 토막은 그 병주가 시작한 날부터다. 날짜 모름 화면이 이 시작을 적는다
-        # (阪神なんば線 大物 → 阪神本線 1928~, 1936 梅田 지하화로 나뉜 앞 토막을 빼면 「1936~」이 병주 시작처럼 읽혔다. 11회차 F1)
-        _c0=None
-        for d0_,d1_,(inn,out) in segs_:
-            # 1950 전에 끝난 병주 토막은 기록 범위 밖이라 두지 않는다(1950 전에 끝난 연결 행과 같다. 西野田線 1918–1932, 10회차 G1 kinki_3-007)
-            if d1_<'1950-01-01':
-                _par1950.append((rid,u['p'],d0_,d1_))
-                if _c0 is None:_c0=d0_
-                continue
-            if _c0 is not None:_par1950c.append((rid,u['p'],_c0,d0_));d0_=_c0;_c0=None
-            par_rows.append((rid,u['p'],prow,seq[u['a']],seq[u['b']],json.dumps([seq[x] for x in st if u['a']<=x<=u['b'] and _grp(node[x]) in pstop]),inn[0],inn[1],out[0],out[1],d0_ if d0_!='0000-01-01' else None,d1_ if d1_<'9999' else None))
+        paths_=_ppaths(u['p'],lo_u,hi_u)
+        def _has(ps_,x_,y_):return {x_,y_}<=set(ps_) or {_grp(x_),_grp(y_)}<={_grp(n_) for n_ in ps_}
+        def _rows(prow,ps,loop,a0_,b0_,own_):
+            """경로 ps가 이 계통 a0_~b0_를 함께 달릴 때 기간별 (시작, 끝, (들어오는 다음 역·끝 역), (나가는 다음 역·끝 역))"""
+            na,nb=node[a0_],node[b0_]
+            # 사업자별로 노드가 나뉜 공용 선로는 상대 계통에서 같은 역 묶음(group)의 노드로 찾는다 (K09)
+            if not {na,nb}<=set(ps):
+                na=next(n_ for n_ in ps if _grp(n_)==_grp(na));nb=next(n_ for n_ in ps if _grp(n_)==_grp(nb))
+            if loop and ps and ps[0]==ps[-1]:ps=ps[:-1]
+            # 다음 역·끝 역은 그 기간 상대 계통에 서는 역으로 고른다. 상대 계통 정차가 바뀌는 날마다 토막을 나눈다
+            # (井原線 清音 → 伯備線 다음 酒津(1962 폐지) → 倉敷, のと鉄道七尾線 끝 輪島(2001 폐지) → 穴水. 10회차 G1 chubu_2-009·chugoku_shikoku_1-012)
+            def _seg(ps_):
+                ia,ib=ps_.index(na),ps_.index(nb)
+                # 순환 계통은 끝을 지나 반대쪽으로 이어지고, 방면 끝 역은 없다
+                dd=(1 if (ib-ia)%len(ps_)==1 else -1) if loop else (1 if ib>ia else -1)
+                def nb_(at,step):
+                    k2=at+step
+                    if loop:return (ps_[k2%len(ps_)],None)
+                    return (ps_[k2],ps_[-1] if step>0 else ps_[0]) if 0<=k2<len(ps_) else (None,None)
+                return nb_(ia,-dd),nb_(ib,dd)
+            cut_=sorted({d_ for n_ in ps for q_ in own_ for f_,u_ in _PST[(q_,n_)] for d_ in (f_,u_) if lo_u<d_<hi_u})
+            segs_=[]
+            for d0_,d1_ in zip([lo_u]+cut_,cut_+[hi_u]):
+                ps_d=[n_ for n_ in ps if n_ in (na,nb) or any(f_<=d0_<u_ for q_ in own_ for f_,u_ in _PST[(q_,n_)])]
+                v_=_seg(ps_d)
+                if segs_ and segs_[-1][2]==v_:segs_[-1][1]=d1_
+                else:segs_.append([d0_,d1_,v_])
+            return segs_
+        # 상대 노선에서 두 끝 역을 정차역으로 지나는 계통. 바깥으로 이웃한 정차역과 그 방향 끝 역이 들고 나는 줄이 된다
+        cand=[x_ for x_ in paths_ if _has(x_[1],NA_,NB_)]
+        cand.sort(key=lambda x_:(x_[3],routes[x_[0]].get('role')!='main',not {NA_,NB_}<=set(x_[1]),x_[0]))
+        out_=[]
+        if cand:
+            prow,ps,loop,_,own_=cand[0]
+            segs_=_rows(prow,ps,loop,u['a'],u['b'],own_)
+            # 상대 계통이 그 역에서 끝나도 같은 노선의 다른 계통으로 이어지면 거기서 합류하거나 끝나는 것이 아니다(目蒲線 田園調布 → 奥沢, 2000년까지)
+            for x_ in cand[1:]:
+                if not x_[3] or prow not in x_[4]:continue
+                more_=_rows(x_[0],x_[1],x_[2],u['a'],u['b'],x_[4])
+                if len(segs_)==1 and (segs_[0][2][0][0] is None or segs_[0][2][1][0] is None):
+                    segs_=[[d0_,d1_,tuple(segs_[0][2][k_] if segs_[0][2][k_][0] else v_[k_] for k_ in (0,1))] for d0_,d1_,v_ in more_]
+            out_.append((prow,u['a'],u['b'],segs_,ps))
+        else:out_.append((None,u['a'],u['b'],[[lo_u,hi_u,((None,None),(None,None))]],[]))
+        # 병주 칸 안에서 상대의 다른 계통이 갈라져 나가는 곳(神戸高速線 高速神戸의 山陽 元町·三宮). 그 계통이 함께 달리는 칸까지를 토막 하나로 둔다
+        known_={_grp(v_[k_][0]) for _,_,_,sg_,_ in out_ for _,_,v_ in sg_ for k_ in (0,1) if v_[k_][0]}
+        inrun_={_grp(node[x]) for x in st if u['a']<=x<=u['b']}
+        for x_ in paths_:
+            idx_=[x for x in st if u['a']<=x<=u['b'] and _grp(node[x]) in {_grp(n_) for n_ in x_[1]}]
+            if len(idx_)<2 or x_[2]:continue
+            a2_,b2_=idx_[0],idx_[-1]
+            if (a2_,b2_)==(u['a'],u['b']) and (not x_[3] or out_[0][0]):continue
+            if idx_!=[x for x in st if a2_<=x<=b2_]:continue
+            sg_=_rows(x_[0],x_[1],x_[2],a2_,b2_,x_[4])
+            nx_={_grp(v_[k_][0]) for _,_,v_ in sg_ for k_ in (0,1) if v_[k_][0] and _grp(v_[k_][0]) not in inrun_}
+            if not nx_-known_:continue
+            # 토막의 안쪽 끝에서 나가는 것만 그 줄이다. 병주 토막의 바깥 끝은 이미 첫 토막이 그린다
+            known_|=nx_
+            if out_[0][0] is None and (a2_,b2_)==(u['a'],u['b']):out_[0]=(x_[0],a2_,b2_,sg_,x_[1])
+            else:out_.append((x_[0],a2_,b2_,sg_,x_[1]))
+        for prow,a3_,b3_,segs_,ps in out_:
+            pstop={_grp(n_) for n_ in ps}
+            # 뺀 1950 전 토막에 끊김 없이 이어진 첫 토막은 그 병주가 시작한 날부터다. 날짜 모름 화면이 이 시작을 적는다
+            # (阪神なんば線 大物 → 阪神本線 1928~, 1936 梅田 지하화로 나뉜 앞 토막을 빼면 「1936~」이 병주 시작처럼 읽혔다. 11회차 F1)
+            _c0=None
+            for d0_,d1_,(inn,out) in segs_:
+                # 1950 전에 끝난 병주 토막은 기록 범위 밖이라 두지 않는다(1950 전에 끝난 연결 행과 같다. 西野田線 1918–1932, 10회차 G1 kinki_3-007)
+                if d1_<'1950-01-01':
+                    _par1950.append((rid,u['p'],d0_,d1_))
+                    if _c0 is None:_c0=d0_
+                    continue
+                if _c0 is not None:_par1950c.append((rid,u['p'],_c0,d0_));d0_=_c0;_c0=None
+                par_rows.append((rid,u['p'],prow,seq[a3_],seq[b3_],json.dumps([seq[x] for x in st if a3_<=x<=b3_ and _grp(node[x]) in pstop]),inn[0],inn[1],out[0],out[1],d0_ if d0_!='0000-01-01' else None,d1_ if d1_<'9999' else None,int(u['same'])))
 # 행 순서를 고정한다. 상대 노선을 모은 집합의 순서가 빌드마다 달라 같은 칸 병주 줄의 바깥·안쪽 자리가 바뀌었다(京成本線 成田 成田線·成田空港線, 2026-11-17)
 # 같은 칸이면 먼저 시작한 병주가 앞(안쪽)이다
 par_rows.sort(key=lambda r_:(r_[0],r_[3],r_[4],r_[10] or '',r_[1],r_[11] or ''))
-t('route_parallel',['route_id','other_line_id','other_route_id','from_seq','to_seq','stop_seqs','in_next_stop','in_terminal','out_next_stop','out_terminal','valid_from_lo','valid_to_hi'],par_rows)
+t('route_parallel',['route_id','other_line_id','other_route_id','from_seq','to_seq','stop_seqs','in_next_stop','in_terminal','out_next_stop','out_terminal','valid_from_lo','valid_to_hi','same_licence'],par_rows)
+# 면허가 한 회사뿐이던 때, 그 역에서 분모 밖(extra)인 겹친 칸만 있는 노선. 그때 환승·분기에는 분모에 드는 노선만 적는다 (앱 Network.duplicateAt)
+_dup=collections.defaultdict(list)
+for a_ in attr:
+    for pair_,(f_,u_) in ONELIC.items():
+        if a_['line_id'] in pair_ and (lohi(a_['valid_from'])[0] or '0000')<u_ and f_<((lohi(a_['valid_to'])[0] or '9999') if a_['valid_to'] not in (None,'ongoing') else '9999'):
+            for n_ in (edges[a_['edge_id']]['a'],edges[a_['edge_id']]['b']):_dup[(a_['line_id'],n_,f_,u_)].append(a_['denominator_class'])
+_dupr=sorted(k_ for k_,v_ in _dup.items() if set(v_)=={'extra'})
+t('line_dup',['line_id','node_id','valid_from','valid_to'],_dupr)
+print('같은 면허 겹친 역',len(_dupr))
 print('병주 구간',len(par_rows),'1950 전에 끝나 뺀 토막',len(_par1950),'뺀 토막의 시작을 이어받은 첫 토막',len(_par1950c))
 # 옛 선로 칸: 계통 안 옛 선로(alt=old)와 옛 선형 계통(route old, 2번안 2026-11-23)의 칸. 계보(옛 칸 → 지금 칸)는 둘 다 같게 잇는다
 _isold=lambda e:e.get('alt')=='old' or bool(routes.get(e.get('route_only'),{}).get('old'))

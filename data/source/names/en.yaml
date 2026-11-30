@@ -2331,7 +2331,7 @@
 - {"entity_type": "route", "id": "r_yoro_line", "lang": "en", "text": "Kuwana~Ibi", "source": "rule"}
 - {"entity_type": "route", "id": "r_etsumi_nan_line_nagaragawa", "lang": "en", "text": "Mino-Ōta~Hokunou", "source": "rule"}
 - {"entity_type": "route", "id": "r_sagano_scenic_line", "lang": "en", "text": "Saga Torokko~Torokko Kameoka", "source": "rule"}
-- {"entity_type": "route", "id": "r_kishu_railway_line", "lang": "en", "text": "Gobō~Nishi-Gobo", "source": "rule"}
+- {"entity_type": "route", "id": "r_kishu_railway_line", "lang": "en", "text": "Gobō~Nishi Gobo", "source": "rule"}
 - {"entity_type": "route", "id": "r_hojo_line_hojo", "lang": "en", "text": "Ao~Hojomachi", "source": "rule"}
 - {"entity_type": "route", "id": "r_ibara_line", "lang": "en", "text": "Sōja~Kannabe", "source": "rule"}
 - {"entity_type": "route", "id": "r_chizu_express_line", "lang": "en", "text": "Kamigōri~Chizu", "source": "rule"}
@@ -2345,7 +2345,7 @@
 - {"entity_type": "route", "id": "r_new_shuttle", "lang": "en", "text": "Omiya~Uchijuku", "source": "rule"}
 - {"entity_type": "route", "id": "r_yurikamome_line", "lang": "en", "text": "Shimbashi~Toyosu", "source": "rule"}
 - {"entity_type": "route", "id": "r_guideway_bus_shidami_line", "lang": "en", "text": "Ozone~Obata Ryokuchi", "source": "rule"}
-- {"entity_type": "route", "id": "r_seikan_tunnel_tappi_shako_line", "lang": "en", "text": "Seikan Tunnel Kinenkan~Taikenkodo", "source": "rule"}
+- {"entity_type": "route", "id": "r_seikan_tunnel_tappi_shako_line", "lang": "en", "text": "Museum~Tunnel", "source": "rule"}
 - {"entity_type": "route", "id": "r_takao_tozan_cable_car", "lang": "en", "text": "Kiyotaki~Takaosan", "source": "rule"}
 - {"entity_type": "route", "id": "r_oyama_cable_line", "lang": "en", "text": "Oyama-Cable~Afuri-jinja", "source": "rule"}
 - {"entity_type": "route", "id": "r_sakamoto_cable", "lang": "en", "text": "Cable Sakamoto~Cable Enryakuji", "source": "rule"}
@@ -2406,13 +2406,13 @@
 - {"entity_type": "route", "id": "r_tokyo_monorail_haneda_airport_line", "lang": "en", "text": "Monorail Hamamatsucho~Haneda Airport Terminal 2", "source": "rule"}
 - {"entity_type": "route", "id": "r_enoshima_line_shonan_monorail", "lang": "en", "text": "Ofuna~Shonan-Enoshima", "source": "rule"}
 - {"entity_type": "route", "id": "r_okinawa_urban_monorail_line", "lang": "en", "text": "Naha Airport~Tedako-Uranishi", "source": "rule"}
-- {"entity_type": "route", "id": "r_yukarigaoka_line", "lang": "en", "text": "Yukarigaoka~Koen", "source": "rule"}
+- {"entity_type": "route", "id": "r_yukarigaoka_line", "lang": "en", "text": "Yukarigaoka~Kōen", "source": "rule"}
 - {"entity_type": "route", "id": "r_kanazawa_seaside_line", "lang": "en", "text": "Shin-Sugita~Kanazawa-Hakkei", "source": "rule"}
 - {"entity_type": "route", "id": "r_astram_line", "lang": "en", "text": "Hondori~Koiki-koen-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_mount_tsukuba_cable_car", "lang": "en", "text": "Miyawaki~Tsukuba-sancho", "source": "rule"}
 - {"entity_type": "route", "id": "r_mitake_tozan_cable_car", "lang": "en", "text": "Takimoto~Mitakesan", "source": "rule"}
-- {"entity_type": "route", "id": "r_jukkokutoge_cable_car", "lang": "en", "text": "Jukkokutoge Sanroku~Jukkokutoge Sancho", "source": "rule"}
-- {"entity_type": "route", "id": "r_kuramayama_cable_line", "lang": "en", "text": "Sammon~Tahoto", "source": "rule"}
+- {"entity_type": "route", "id": "r_jukkokutoge_cable_car", "lang": "en", "text": "Jukkoku pass foothills~Jukkoku pass summit", "source": "rule"}
+- {"entity_type": "route", "id": "r_kuramayama_cable_line", "lang": "en", "text": "Sammon~Taho-To", "source": "rule"}
 - {"entity_type": "route", "id": "r_rokko_cable_line", "lang": "en", "text": "Rokko Cable Car Lower Station~Rokko Sanjo", "source": "rule"}
 - {"entity_type": "route", "id": "r_yakuri_cable", "lang": "en", "text": "Yakuri Tozan-guchi~Yakuri-Sanjo", "source": "rule"}
 - {"entity_type": "route", "id": "r_beppu_rakutenchi_cable_line", "lang": "en", "text": "Unsenji~Otobaru", "source": "rule"}
@@ -2852,7 +2852,7 @@
 - {"entity_type": "route", "id": "r_miyashita_line", "lang": "en", "text": "Higashidenjigata~Denki-Biru-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_yamamuro_line", "lang": "en", "text": "Chukyoin-mae~Fujikoshi-ekimae", "source": "rule"}
 - {"entity_type": "route", "id": "r_kainan_line", "lang": "en", "text": "Nankaiwakayamashi-ekimae~Kainan-ekimae", "source": "rule"}
-- {"entity_type": "route", "id": "r_shimmachi_line", "lang": "en", "text": "Koen-mae~Kokutetsuwakayama-ekimae", "source": "rule"}
+- {"entity_type": "route", "id": "r_shimmachi_line", "lang": "en", "text": "Kōen-mae~Kokutetsuwakayama-ekimae", "source": "rule"}
 - {"entity_type": "route", "id": "r_wakaura_branch_line", "lang": "en", "text": "Wakauraguchi~Shinwakaura", "source": "rule"}
 - {"entity_type": "route", "id": "r_kantsu_line", "lang": "en", "text": "Kyudai-mae~Meinohama", "source": "rule"}
 - {"entity_type": "route", "id": "r_gofukumachi_line", "lang": "en", "text": "Gofukumachi~Giommachi", "source": "rule"}

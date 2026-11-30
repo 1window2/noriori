@@ -1196,5 +1196,6 @@
 {"old": "n_sendai_senseki_underground", "new": "n_sendai_senseki_old", "date": "1952-06-01", "note": "[仙石線 지하 仙台] 위키 仙石線 年表 1952-06-01 「地下区間の仙台駅 - 仙台東口駅間を休止」·09-26 「仙台駅 - 仙台東口駅間を廃止。仙台東口駅を仙台駅に改称」, 본문 「約200メートル東側の仙台東口駅近くの地上に仙台駅として移設」 + 停車場一覧 1937·1966(decisions 443행: 지하 仙台 0.0, 東七番丁→仙台東口 0.4) + N05 仙石線 仙台 점 1950–1951(38.261672, 140.881631)과 1952–1999 둘 (8회차, R1-04)"},
 {"old": "n_yachiyomachi_old", "new": "n_yachiyomachi", "renamed": true, "date": "1957-12-19", "note": "長崎電気軌道 銭座町–長崎駅前 경로 변경 때 八千代町을 御船町(지금 八千代町)으로 옮김 (8회차, R8-22)"},
 {"old": "n_keisei_usui_old", "new": "n_keisei_usui", "date": "1978-10-01", "note": "京成臼井 이전(옛 자리 46.2 km) (8회차 G)"},
-{"old": "n_shukugawara_konan_old", "new": "n_shukugawara_konan", "date": "[2002-01-07..2002-01-17]", "note": "弘南 大鰐線 宿川原 이전(옛 자리 0.7 km) (8회차 G)"}
+{"old": "n_shukugawara_konan_old", "new": "n_shukugawara_konan", "date": "[2002-01-07..2002-01-17]", "note": "弘南 大鰐線 宿川原 이전(옛 자리 0.7 km) (8회차 G)"},
+{"old": "n_ichinotsubo_tsugaru", "new": "n_gonokomae", "date": "1974-04-01", "note": "津軽鉄道 一野坪 → 五農校前 이전·개칭(옛 자리 2.8 km) (8회차 N 2026-11-30)"}
 ]

@@ -4840,7 +4840,7 @@
 - {"node": "n_yukarigaoka_keisei", "lat": 35.721801, "lon": 140.156354, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_keisei_usui", "lat": 35.730017, "lon": 140.180796, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_keisei_usui_old", "lat": 35.73356, "lon": 140.18425, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
-- {"node": "n_kashimagawa", "lat": 35.73006, "lon": 140.21465, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
+- {"node": "n_kashimagawa", "lat": 35.73223, "lon": 140.21267, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_keisei_sakura", "lat": 35.725205, "lon": 140.229633, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_osakura", "lat": 35.729908, "lon": 140.25079, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_keisei_shisui", "lat": 35.736867, "lon": 140.270132, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -8468,7 +8468,7 @@
 - {"node": "n_sabae", "lat": 35.943355, "lon": 136.188852, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_kita_sabae", "lat": 35.971496, "lon": 136.198452, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_odoro", "lat": 36.010546, "lon": 136.216519, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_kitafukui", "lat": 36.06494, "lon": 136.22628, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
+- {"node": "n_kitafukui", "lat": 36.08622, "lon": 136.23044, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_morita", "lat": 36.109381, "lon": 136.222516, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_harue", "lat": 36.129004, "lon": 136.228487, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_maruoka", "lat": 36.162595, "lon": 136.233502, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -10284,6 +10284,7 @@
 - {"node": "n_nishi_15_chome", "lat": 43.056312, "lon": 141.335149, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_tsugaru_goshogawara", "lat": 40.809684, "lon": 140.448489, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_togawa", "lat": 40.817526, "lon": 140.457044, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
+- {"node": "n_ichinotsubo_tsugaru", "lat": 40.81918, "lon": 140.47453, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_gonokomae", "lat": 40.821146, "lon": 140.478753, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_tsugaru_iizume", "lat": 40.829884, "lon": 140.479586, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_bishamon", "lat": 40.857903, "lon": 140.47778, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}

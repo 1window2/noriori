@@ -295,7 +295,6 @@
 - {"line": "l_hitahikosan_line", "other": "l_soeda_line", "at": "n_kawara", "source": "wikipedia:110324185", "verified": false, "valid": [null, "1985-04-01"], "side": "down"}
 - {"line": "l_hitahikosan_line", "other": "l_itoda_line_heisei_chikuho", "at": "n_tagawa_gotoji", "source": "wikipedia:110324185", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_hitahikosan_line", "other": "l_itoda_line", "at": "n_tagawa_gotoji", "source": "wikipedia:110324185", "verified": false, "valid": [null, "1989-10-01"], "side": "up"}
-- {"line": "l_hitahikosan_line", "other": "l_gotoji_line", "at": "n_tagawa_gotoji", "source": "wikipedia:110324185", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_hitahikosan_line", "other": "l_kamiyamada_line", "at": "n_buzen_kawasaki", "source": "wikipedia:110324185", "verified": false, "valid": [null, "1988-09-01"], "side": "up"}
 - {"line": "l_nichinan_line", "other": "l_nippo_main_line", "at": "n_minami_miyazaki", "source": "wikipedia:111131181", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_kitto_line", "other": "l_hisatsu_line", "at": "n_yoshimatsu", "source": "wikipedia:111001666", "verified": false, "valid": [null, "1959-05-01"], "side": "up", "track_valid": [null, "ongoing"]}
@@ -313,7 +312,6 @@
 - {"line": "l_gotoji_line", "other": "l_urushio_line", "at": "n_shimo_kamoo", "source": "wikipedia:111000479", "verified": false, "valid": [null, "1986-04-01"], "side": "up"}
 - {"line": "l_gotoji_line", "other": "l_itoda_line_heisei_chikuho", "at": "n_tagawa_gotoji", "source": "wikipedia:111000479", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_gotoji_line", "other": "l_itoda_line", "at": "n_tagawa_gotoji", "source": "wikipedia:111000479", "verified": false, "valid": [null, "1989-10-01"], "side": "down"}
-- {"line": "l_gotoji_line", "other": "l_hitahikosan_line", "at": "n_tagawa_gotoji", "source": "wikipedia:111000479", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_shimizuko_line", "other": "l_tokaido_main_line", "at": "n_shimizu", "source": "wikipedia:111589338", "verified": false, "valid": [null, "1984-04-01"], "side": "down"}
 - {"line": "l_etsumi_nan_line", "other": "l_taita_line", "at": "n_mino_ota", "source": "wikipedia:110660132", "verified": false, "valid": [null, "1986-12-11"], "side": "up"}
 - {"line": "l_etsumi_nan_line", "other": "l_takayama_main_line", "at": "n_mino_ota", "source": "wikipedia:110660132", "verified": false, "valid": [null, "1986-12-11"], "side": "down"}
@@ -2609,6 +2607,10 @@
 - {"line": "l_mikuni_awara_line", "other": "l_fukubu_line", "at": "n_tawaramachi_echizen", "source": "https://ja.wikipedia.org/w/index.php?title=%E7%94%B0%E5%8E%9F%E7%94%BA%E9%A7%85_%28%E7%A6%8F%E4%BA%95%E7%9C%8C%29&oldid=110422138", "verified": true, "valid": ["2016-03-27", "ongoing"], "side": "up"}
 - {"line": "l_nanao_line", "other": "l_nanao_line_noto", "at": "n_wakura_onsen", "source": "https://ja.wikipedia.org/w/index.php?title=%E5%92%8C%E5%80%89%E6%B8%A9%E6%B3%89%E9%A7%85&oldid=111443085", "verified": true, "valid": ["1991-09-01", "ongoing"], "continue": true}
 - {"line": "l_nanao_line_noto", "other": "l_nanao_line", "at": "n_wakura_onsen", "source": "https://ja.wikipedia.org/w/index.php?title=%E5%92%8C%E5%80%89%E6%B8%A9%E6%B3%89%E9%A7%85&oldid=111443085", "verified": true, "valid": ["1991-09-01", "ongoing"], "continue": true}
+- {"line": "l_gotoji_line", "other": "l_hitahikosan_line", "at": "n_tagawa_gotoji", "source": "https://ja.wikipedia.org/w/index.php?oldid=111000479", "verified": true, "valid": ["1926-07-15", "2025-03-15"], "continue": true}
+- {"line": "l_hitahikosan_line", "other": "l_gotoji_line", "at": "n_tagawa_gotoji", "source": "https://ja.wikipedia.org/w/index.php?oldid=111000479", "verified": true, "valid": ["1926-07-15", "2025-03-15"], "continue": true}
+- {"line": "l_gotoji_line", "other": "l_hitahikosan_line", "at": "n_tagawa_gotoji", "source": "https://ja.wikipedia.org/w/index.php?oldid=111000479", "verified": true, "valid": ["2018-03-17", "ongoing"], "continue": true}
+- {"line": "l_hitahikosan_line", "other": "l_gotoji_line", "at": "n_tagawa_gotoji", "source": "https://ja.wikipedia.org/w/index.php?oldid=111000479", "verified": true, "valid": ["2018-03-17", "ongoing"], "side": "down"}
 - {"line": "l_kobe_kosoku_line_hankyu", "other": "l_kobe_kosoku_line_hanshin", "at": "n_shinkaichi_hankyu", "source": "https://ja.wikipedia.org/w/index.php?title=%E6%96%B0%E9%96%8B%E5%9C%B0%E9%A7%85&oldid=111581306", "verified": true, "valid": ["1968-04-07", "2010-10-01"], "continue": true}
 - {"line": "l_kobe_kosoku_line_hanshin", "other": "l_kobe_kosoku_line_hankyu", "at": "n_shinkaichi_hanshin", "source": "https://ja.wikipedia.org/w/index.php?title=%E6%96%B0%E9%96%8B%E5%9C%B0%E9%A7%85&oldid=111581306", "verified": true, "valid": ["1968-04-07", "2010-10-01"], "continue": true}
 - {"line": "l_shido_line", "other": "l_nagao_line", "at": "n_kawaramachi_takamatsu_kotohira", "source": "https://ja.wikipedia.org/w/index.php?title=%E7%93%A6%E7%94%BA%E9%A7%85&oldid=111284977", "verified": true, "valid": ["1951-12-26", "1994-06-26"], "continue": true}

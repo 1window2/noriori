@@ -217,6 +217,16 @@ for rid_,L_ in m.execute('select id,line_id from route').fetchall():
     re_={r_[0] for r_ in m.execute('select edge_id from route_edge where route_id=?',(rid_,))}
     for x_,st_,est_ in (ss_[0],ss_[-1]):
         if st_ and est_ and x_ in _mk_nodes and len(_einc0[x_]&_line_e[L_])==1:U18E|={(L_,e) for e in _einc0[x_]&re_}
+# 면허가 한 회사뿐이던 때 같은 선로를 여러 노선으로 두면(神戸高速鉄道 東西線 1968~88) 한 노선의 칸만 분모 안이고 나머지는 extra다.
+# 같은 역 묶음 쌍을 잇는 다른 노선의 칸이 같은 사업자로 그 기간 내내 분모 안이어야 한다 (docs/research/licensee-era-2026-11-30.md)
+_grp0=dict(m.execute('select id,group_id from node'))
+_pair0=collections.defaultdict(set);_ends0={}
+for e_,a_,b_ in m.execute('select id,from_node,to_node from edge'):
+    k_=frozenset((_grp0.get(a_) or a_,_grp0.get(b_) or b_));_ends0[e_]=k_;_pair0[k_].add(e_)
+def _dup_lic(e,a):
+    return any(b['denominator_class']=='normal' and b['line_id']!=a['line_id'] and b['operator_id']==a['operator_id']
+               and (b['valid_from_lo'] or '')<=(a['valid_from_lo'] or '') and (b['valid_to_hi'] or '9999')>=(a['valid_to_hi'] or '9999')
+               for x_ in _pair0[_ends0[e]]-{e} for b in attr.get(x_,[]))
 rows=[]
 for e,v in attr.items():
     for a in v:
@@ -227,7 +237,7 @@ for e,v in attr.items():
         elif rc=='shinkansen' and cl!='normal' and not (pre_ and cl=='extra'):rows.append(('신칸센인데 분모 밖',ln(a['line_id']),e,cl))
         elif rc in('extra','hidden') and cl!=rc and not (pre_ and cl=='extra' and rc!='hidden'):rows.append((f'노선 {rc}인데 칸 {cl}',ln(a['line_id']),e))
         # 정식 여객 영업이 끝난(닫힌) 뒤의 임시 운행은 분모 밖이다(鹿島臨港線 2005-10-16 하루, 사용자 결정 2026-11-13: 정식 영업 기간만 분모 안)
-        elif rc not in('extra','hidden') and cl=='extra' and e in main_edges[a['line_id']] and (a['line_id'],e) not in U18E and not pre_ and not any(b['denominator_class']=='normal' and b['valid_to'] and b['valid_to']<=a['valid_from'] for b in v):rows.append(('normal 노선 본선 칸이 extra',ln(a['line_id']),e))
+        elif rc not in('extra','hidden') and cl=='extra' and e in main_edges[a['line_id']] and (a['line_id'],e) not in U18E and not pre_ and not _dup_lic(e,a) and not any(b['denominator_class']=='normal' and b['valid_to'] and b['valid_to']<=a['valid_from'] for b in v):rows.append(('normal 노선 본선 칸이 extra',ln(a['line_id']),e))
         elif rc not in('extra','hidden') and cl=='hidden':rows.append(('normal 노선 칸이 hidden',ln(a['line_id']),e))
 # 분모 단위의 등급은 그 단위 멤버십 중 normal이 하나라도 있으면 normal (compile.py unit_rows). hidden은 단위가 없어야 한다
 for c,key in(('on','lineage_id'),('off','carryover_group')):

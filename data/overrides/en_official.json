@@ -50100,6 +50100,181 @@
    "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
    "type": "sign",
    "note": "역명판 사진 — 자기 역명판 「ZOUSHUKU」 ; 역명판 사진 — 자기 역명판 「ZŌSYUKU」 (8회차)"
+  },
+  "n_jukkokutoge_sanroku": {
+   "en": "Jukkoku pass foothills",
+   "source": "https://ekimil.web.fc2.com/jukkokucable/jukkokutougesanroku.html; https://ekimil.web.fc2.com/jukkokucable/jukkokutougesanchou.html",
+   "type": "sign",
+   "note": "공식 번역형(富士急 이관 뒤 판). 앞 회차의 2026-05 사진 판도 같은 모양. 읽기 꼴은 별칭 (8회차 2026-11-30)"
+  },
+  "n_jukkokutoge_sancho": {
+   "en": "Jukkoku pass summit",
+   "source": "https://ekimil.web.fc2.com/jukkokucable/jukkokutougesanchou.html; https://ekimil.web.fc2.com/jukkokucable/jukkokutougesanroku.html",
+   "type": "sign",
+   "note": "공식 번역형 (8회차 2026-11-30)"
+  },
+  "n_tahoto": {
+   "en": "Taho-To",
+   "source": "https://ekimil.web.fc2.com/kuramadera/tahoto.html",
+   "type": "sign",
+   "printed": "TAHO-TO",
+   "note": "사업자(鞍馬寺)가 건 のりば 간판. 하이픈 있음, 장음 없음 (8회차 2026-11-30)"
+  },
+  "n_seiryu_miharashi": {
+   "en": "Seiryu-Miharashi",
+   "source": "https://nishikigawa.com/plan/seiryu-miharashi/; http://www.nishikigawa.org/contents/101.html",
+   "type": "company",
+   "note": "지금 값과 하이픈이 다름 (8회차 2026-11-30)"
+  },
+  "n_nishi_gobo": {
+   "en": "Nishi Gobo",
+   "source": "https://ekilog.hatenablog.com/entry/20240404; https://www.railwaystation.jp/ekisya/nishi-gobo.html",
+   "type": "sign",
+   "printed": "NISHI GOBO STATION",
+   "note": "승강장 판은 가나·한자만, 역사 입구에만 로마자 (8회차 2026-11-30)"
+  },
+  "n_shirousagi": {
+   "en": "Shirousagi",
+   "source": "https://munexpress.web.fc2.com/ymgtra/station/13/13.html; https://flower-liner.jp/yamatetsu_history/shirousagi/",
+   "type": "company",
+   "printed": "SHIROUSAGI",
+   "note": "새 판과 회사 글이 같아 SH / 다른 표기: 옛 판(회사 사진 2018-07-20)과 역 도장은 SIROUSAGI/Sirousagi (8회차 2026-11-30)"
+  },
+  "n_mitsumatsu_mizuma": {
+   "en": "Mitumatu",
+   "source": "https://station-train.main.jp/02-nonjr/02-6101-mizuma/0202-mizuma-mitsumatsu.html",
+   "type": "sign",
+   "note": "이웃은 Mikayamaguchi·Mori (8회차 2026-11-30)"
+  },
+  "n_nishi_yoshii": {
+   "en": "Nishiyoshii",
+   "source": "https://kaisatsugazo.net/nishiyoshii.html; https://kaisatsugazo.net/yoshii.html",
+   "type": "sign",
+   "printed": "NISHIYOSHII",
+   "note": " (8회차 2026-11-30)"
+  },
+  "n_yoshii_joshin": {
+   "en": "Yoshii",
+   "source": "https://kaisatsugazo.net/yoshii.html; https://kaisatsugazo.net/nishiyoshii.html",
+   "type": "sign",
+   "printed": "YOSHII",
+   "note": " (8회차 2026-11-30)"
+  },
+  "n_chiku_center": {
+   "en": "Chikucenter",
+   "source": "https://kaisatsugazo.net/51489210.html; https://town.yukarigaoka.jp/yukariline/station/",
+   "type": "sign",
+   "printed": "CHIKUCENTER STATION",
+   "note": "한 단어로 붙여 씀 (8회차 2026-11-30)"
+  },
+  "n_chugakko": {
+   "en": "Chūgakko",
+   "source": "https://town.yukarigaoka.jp/yukariline/station/",
+   "type": "company",
+   "printed": "CHŪGAKKO STATION",
+   "note": "Ū에만 장음 기호, 끝 O에는 없음(확대 확인) (8회차 2026-11-30)"
+  },
+  "n_ino_yamaman": {
+   "en": "Ino",
+   "source": "https://town.yukarigaoka.jp/yukariline/station/",
+   "type": "company",
+   "printed": "INO STATION",
+   "note": " (8회차 2026-11-30)"
+  },
+  "n_joto_jomo": {
+   "en": "Jōtō",
+   "source": "https://ekimeguri.com/lines/private-kanto/jomo/2.html; https://nkyk1111.hatenablog.com/entry/2023/09/19/212108",
+   "type": "sign",
+   "printed": "JŌTŌ STATION",
+   "note": "O 둘 다 장음 기호 (8회차 2026-11-30)"
+  },
+  "n_kasamatsu_tango_kairiku_kotsu": {
+   "en": "Kasamatsu",
+   "source": "https://www.tankai.jp/wp-content/uploads/2017/04/9f0f6fb51b8ce286f15cc3ec569faabc.pdf; https://www.tankai.jp/wp-content/uploads/2019/09/pamphlet_kankoguide.pdf",
+   "type": "company",
+   "printed": "Kasamatsu Station",
+   "note": "값은 지금과 같음, 근거만 공식으로 승격. 府中은 Fuchu Station (8회차 2026-11-30)"
+  },
+  "n_taikenkodo": {
+   "en": "Tunnel",
+   "source": "http://seikan-tunnel-museum.jp/en/img/info/time_schedule.png; http://seikan-tunnel-museum.jp/img/info/time_schedule.png",
+   "type": "company",
+   "printed": "Departure Tunnel / Arrival Tunnel",
+   "note": "공식 번역형. 현장 판(2019 사진)은 일본어만. 읽기 꼴은 별칭 (8회차 2026-11-30)"
+  },
+  "n_shimodate_nikomae": {
+   "en": "Simodatenikoumae",
+   "source": "https://ameblo.jp/ka2nn/entry-12615352783.html; https://www.moka-railway.co.jp/stations/shimodatenikoumae-station/",
+   "type": "sign",
+   "note": "앞 회차 후보 「Shimodate Nikomae」는 잘못 읽은 것: 운임표(2019-10)의 Shimodate는 下館 칸이고 二高前은 Nikomae(줄임)뿐. 판의 이웃은 Simodate·Orimoto (8회차 2026-11-30)"
+  },
+  "n_koen": {
+   "en": "Kōen",
+   "source": "https://town.yukarigaoka.jp/yukariline/station/",
+   "type": "sign",
+   "printed": "KŌEN STATION",
+   "note": "역 입구 간판(2026-06·2024-06 사진). O 위 기호가 작아 꼴은 같은 회사 간판(CHŪGAKKO)의 장음 기호로 읽음 (8회차 2026-11-30)"
+  },
+  "n_seikan_tunnel_museum": {
+   "en": "Museum",
+   "source": "http://seikan-tunnel-museum.jp/en/img/info/time_schedule.png",
+   "type": "company",
+   "printed": "Departure Museum / Arrival Museum",
+   "note": "사업자 영어 시각표. 같은 일본어 시각표의 記念館駅에 대응(体験坑道 = Tunnel). 일본어 이름 꼴은 별칭 (8회차 2026-11-30)"
+  },
+  "n_katakai_jomo": {
+   "en": "Katakai",
+   "source": "https://miajapan.sakura.ne.jp/maebashilivingguide/image/living/m_train_e.pdf; 鉄道停車場一覧(1946-03-31) 로마자 칸 https://dl.ndl.go.jp/pid/14369071 コマ386",
+   "type": "guide",
+   "note": "前橋市国際交流協会 영문 노선 그림(2004)과 정부 停車場一覧 로마자가 같음. 현장 역명판에는 로마자가 없음(8회차 2026-11-30)"
+  },
+  "n_kitahara": {
+   "en": "Kitahara",
+   "source": "https://miajapan.sakura.ne.jp/maebashilivingguide/image/living/m_train_e.pdf; 鉄道停車場一覧(1946-03-31) 로마자 칸 https://dl.ndl.go.jp/pid/14369071 コマ386",
+   "type": "guide",
+   "note": "前橋市国際交流協会 영문 노선 그림(2004)과 정부 停車場一覧 로마자가 같음. 현장 역명판에는 로마자가 없음(8회차 2026-11-30)"
+  },
+  "n_zen": {
+   "en": "Zen",
+   "source": "https://miajapan.sakura.ne.jp/maebashilivingguide/image/living/m_train_e.pdf; 鉄道停車場一覧(1946-03-31) 로마자 칸 https://dl.ndl.go.jp/pid/14369071 コマ386",
+   "type": "guide",
+   "note": "前橋市国際交流協会 영문 노선 그림(2004)과 정부 停車場一覧 로마자가 같음. 현장 역명판에는 로마자가 없음(8회차 2026-11-30)"
+  },
+  "n_maruyamashita": {
+   "en": "Maruyamashita",
+   "source": "https://www.city.kiryu.lg.jp/_res/projects/default_project/_page_/001/015/098/glt12.pdf; 鉄道停車場一覧(1946-03-31) 로마자 칸 https://dl.ndl.go.jp/pid/14369071 コマ387",
+   "type": "guide",
+   "note": "桐生市 영문 안내지 지도와 정부 停車場一覧 로마자(Maruyama-/shita, 칸 안 줄바꿈)가 같음. 현장 역명판에는 로마자가 없음(8회차 2026-11-30)"
+  },
+  "n_nishi_kiryu": {
+   "en": "Nishi-Kiryu",
+   "source": "https://www.city.kiryu.lg.jp/_res/projects/default_project/_page_/001/015/098/glt12.pdf; 鉄道停車場一覧(1946-03-31) 로마자 칸 https://dl.ndl.go.jp/pid/14369071 コマ387",
+   "type": "guide",
+   "note": "桐生市 영문 안내지 지도. 정부 停車場一覧은 장음 기호가 있는 Nishi-Kiryū. 현장 역명판에는 로마자가 없음(8회차 2026-11-30)"
+  },
+  "n_mitsumata": {
+   "en": "Mitsumata",
+   "source": "鉄道停車場一覧(1946-03-31) 로마자 칸 https://dl.ndl.go.jp/pid/14369071 コマ386; https://miajapan.sakura.ne.jp/maebashilivingguide/image/living/m_train_e.pdf",
+   "type": "guide",
+   "note": "정부 停車場一覧 로마자. 前橋市国際交流協会 영문 그림은 훈령식 Mitumata(별칭). 현장 역명판에는 로마자가 없음(8회차 2026-11-30)"
+  },
+  "n_nikkawa": {
+   "en": "Nikkawa",
+   "source": "鉄道停車場一覧(1946-03-31) 로마자 칸 https://dl.ndl.go.jp/pid/14369071 コマ386",
+   "type": "guide",
+   "note": "정부 停車場一覧 로마자. 기계 번역 안내의 Shinkawa는 물리침. 현장 역명판에는 로마자가 없음(8회차 2026-11-30)"
+  },
+  "n_tennojuku": {
+   "en": "Tennojuku",
+   "source": "https://www.city.kiryu.lg.jp/_res/projects/default_project/_page_/001/015/098/glt12.pdf",
+   "type": "guide",
+   "note": "桐生市 영문 안내지 지도. 정부 停車場一覧(1946)의 Tenōjiku는 같은 칸 읽기 てんわうじゆく와 안 맞아 조판 잘못. 현장 역명판에는 로마자가 없음(8회차 2026-11-30)"
+  },
+  "n_minamiaso_shirakawasuigen": {
+   "en": "Minamiaso Shirakawa Suigen",
+   "source": "https://www.pref.kumamoto.jp/uploaded/attachment/294683.pdf",
+   "type": "guide",
+   "note": "阿蘇地域観光推進協議会 영문 안내지(2025-10) 노선도. Wi-Fi 안내지(2021, 阿蘇地域振興デザインセンター)는 MINAMIASO SIRAKAWASUIGEN, 승강장 판은 SHIRAKAWASUIGEN만."
   }
  },
  "aliases": {
@@ -50182,6 +50357,29 @@
   "n_zoshuku": [
    "Zōsyuku",
    "Zoshuku"
-  ]
+  ],
+  "n_jukkokutoge_sanroku": "Jukkokutoge Sanroku",
+  "n_jukkokutoge_sancho": "Jukkokutoge Sancho",
+  "n_tahoto": "Tahoto",
+  "n_seiryu_miharashi": "Seiryu Miharashi",
+  "n_nishi_gobo": "Nishi-Gobo",
+  "n_shirousagi": "Sirousagi",
+  "n_mitsumatsu_mizuma": "Mitsumatsu",
+  "n_nishi_yoshii": "Nishi-Yoshii",
+  "n_chiku_center": "Chiku center",
+  "n_chugakko": "Chugakko",
+  "n_joto_jomo": "Joto",
+  "n_taikenkodo": "Taikenkodo",
+  "n_shimodate_nikomae": [
+   "Nikomae",
+   "Shimodateniko-mae"
+  ],
+  "n_koen": "Koen",
+  "n_seikan_tunnel_museum": [
+   "Seikan Tunnel Kinenkan",
+   "Seikan Tunnel Museum"
+  ],
+  "n_mitsumata": "Mitumata",
+  "n_minamiaso_shirakawasuigen": "Shirakawasuigen"
  }
 }

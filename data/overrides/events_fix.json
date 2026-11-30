@@ -6495,14 +6495,33 @@
 }
 },
 {
-"why": "こどもの国線: 1967-04-28 개업 구간의 당시 사업자는 東京急行電鉄 (위키 東急電鉄 111426988). 지금은 東急電鉄",
+"why": "こどもの国線: 1967-04-28~1987-04-01 면허 사업자는 こどもの国協会(東急는 운전 위탁). N05 こどもの国協会 1967~1986, 위키 東急こどもの国線 110889458 (§17 면허 사업자, docs/research/licensee-era-2026-11-30.md)",
 "match": {
 "date": "1967-04-28",
 "type": "open",
 "line": "l_kodomonokuni_line"
 },
 "set": {
-"operator": "o_tokyo_kyuko_electric_railway"
+"operator": "o_kodomonokuni_kyokai"
+}
+},
+{
+"why": "こどもの国線: 1987-04-01 東京急行電鉄 제2종 시작 (§17 면허 사업자, docs/research/licensee-era-2026-11-30.md)",
+"add": {
+"date": "1987-04-01",
+"type": "transfer",
+"edges": [
+"n_kodomonokuni_tokyu_railways..n_nagatsuta_tokyu_railways"
+],
+"source": "hand",
+"from": {
+"operator": "o_kodomonokuni_kyokai",
+"line": "l_kodomonokuni_line"
+},
+"to": {
+"operator": "o_tokyo_kyuko_electric_railway",
+"line": "l_kodomonokuni_line"
+}
 }
 },
 {
@@ -7643,32 +7662,169 @@
 }
 },
 {
-"why": "神戸高速線: 1968-04-07 개업 구간의 당시 사업자는 京阪神急行電鉄 (위키 阪急電鉄 111592743). 지금은 阪急電鉄",
+"why": "神戸高速線 阪急 쪽: 1968-04-07~1988-04-01 면허 사업자는 神戸高速鉄道. 東西線 7.2 km는 한 번만 세므로 高速神戸–西代는 阪神 쪽 칸이 맡고 이쪽은 그동안 분모 밖 (§17 면허 사업자, docs/research/licensee-era-2026-11-30.md)",
 "match": {
 "date": "1968-04-07",
 "type": "open",
 "line": "l_kobe_kosoku_line_hankyu"
 },
 "set": {
-"operator": "o_keihanshin_kyuko_electric_railway"
+"operator": "o_kobe_rapid_transit_railway",
+"edges": [
+"n_kobe_sannomiya_hankyu..n_kosoku_kobe_hankyu"
+]
 }
 },
 {
-"why": "神戸高速線: 1973-04-01 京阪神急行電鉄 → 阪急電鉄 (위키 阪急電鉄 111592743) (사명 변경)",
+"why": "위 구간의 나머지 高速神戸–西代 개업(분모 밖) (§17 면허 사업자, docs/research/licensee-era-2026-11-30.md)",
 "add": {
-"date": "1973-04-01",
+"date": "1968-04-07",
+"type": "open",
+"operator": "o_kobe_rapid_transit_railway",
+"line": "l_kobe_kosoku_line_hankyu",
+"edges": [
+"n_kosoku_kobe_hankyu..n_nishidai_hankyu"
+],
+"class": "extra",
+"source": "hand"
+}
+},
+{
+"why": "神戸高速線 阪急 쪽: 1988-04-01 阪急電鉄 제2종 시작 (§17 면허 사업자, docs/research/licensee-era-2026-11-30.md)",
+"add": {
+"date": "1988-04-01",
 "type": "transfer",
 "edges": [
-"n_kobe_sannomiya_hankyu..n_nishidai_hankyu"
+"n_kobe_sannomiya_hankyu..n_kosoku_kobe_hankyu"
 ],
-"source": "wikipedia",
+"source": "hand",
 "from": {
-"operator": "o_keihanshin_kyuko_electric_railway",
+"operator": "o_kobe_rapid_transit_railway",
 "line": "l_kobe_kosoku_line_hankyu"
 },
 "to": {
 "operator": "o_hankyu_corporation",
 "line": "l_kobe_kosoku_line_hankyu"
+}
+}
+},
+{
+"why": "神戸高速線 阪急 쪽 高速神戸–西代: 1988-04-01 阪急電鉄 제2종 시작(그날부터 분모 안) (§17 면허 사업자, docs/research/licensee-era-2026-11-30.md)",
+"add": {
+"date": "1988-04-01",
+"type": "transfer",
+"edges": [
+"n_kosoku_kobe_hankyu..n_nishidai_hankyu"
+],
+"source": "hand",
+"class": "normal",
+"from": {
+"operator": "o_kobe_rapid_transit_railway",
+"line": "l_kobe_kosoku_line_hankyu"
+},
+"to": {
+"operator": "o_hankyu_corporation",
+"line": "l_kobe_kosoku_line_hankyu"
+}
+}
+},
+{
+"why": "神戸高速線 阪神 쪽: 1968-04-07~1988-04-01 면허 사업자는 神戸高速鉄道 (§17 면허 사업자, docs/research/licensee-era-2026-11-30.md)",
+"match": {
+"date": "1968-04-07",
+"type": "open",
+"line": "l_kobe_kosoku_line_hanshin"
+},
+"set": {
+"operator": "o_kobe_rapid_transit_railway"
+}
+},
+{
+"why": "神戸高速線 阪神 쪽: 1988-04-01 阪神電気鉄道 제2종 시작 (§17 면허 사업자, docs/research/licensee-era-2026-11-30.md)",
+"add": {
+"date": "1988-04-01",
+"type": "transfer",
+"edges": [
+"n_motomachi_hanshin..n_nishidai_hanshin"
+],
+"source": "hand",
+"from": {
+"operator": "o_kobe_rapid_transit_railway",
+"line": "l_kobe_kosoku_line_hanshin"
+},
+"to": {
+"operator": "o_hanshin_electric_railway",
+"line": "l_kobe_kosoku_line_hanshin"
+}
+}
+},
+{
+"why": "神戸高速線 山陽 쪽 본선: 1968-04-07~1988-04-01 면허 사업자는 神戸高速鉄道. 같은 선로를 阪急·阪神 쪽 칸이 세므로 그동안 분모 밖 (§17 면허 사업자, docs/research/licensee-era-2026-11-30.md)",
+"match": {
+"date": "1968-04-07",
+"type": "open",
+"line": "l_kobe_kosoku_line_sanyo",
+"edges": [
+"n_nishidai_sanyo..n_sannomiya_sanyo"
+]
+},
+"set": {
+"operator": "o_kobe_rapid_transit_railway",
+"class": "extra"
+}
+},
+{
+"why": "神戸高速線 山陽 쪽 元町 갈래: 위와 같음 (§17 면허 사업자, docs/research/licensee-era-2026-11-30.md)",
+"match": {
+"date": "1968-04-07",
+"type": "open",
+"line": "l_kobe_kosoku_line_sanyo",
+"edges": [
+"n_kosoku_kobe_sanyo..n_motomachi_sanyo"
+]
+},
+"set": {
+"operator": "o_kobe_rapid_transit_railway",
+"class": "extra"
+}
+},
+{
+"why": "神戸高速線 山陽 쪽 본선: 1988-04-01 山陽電気鉄道 제2종 시작(그날부터 분모 안) (§17 면허 사업자, docs/research/licensee-era-2026-11-30.md)",
+"add": {
+"date": "1988-04-01",
+"type": "transfer",
+"edges": [
+"n_nishidai_sanyo..n_sannomiya_sanyo"
+],
+"source": "hand",
+"class": "normal",
+"from": {
+"operator": "o_kobe_rapid_transit_railway",
+"line": "l_kobe_kosoku_line_sanyo"
+},
+"to": {
+"operator": "o_sanyo_electric_railway",
+"line": "l_kobe_kosoku_line_sanyo"
+}
+}
+},
+{
+"why": "神戸高速線 山陽 쪽 元町 갈래: 1988-04-01 山陽電気鉄道 제2종 시작(그날부터 분모 안) (§17 면허 사업자, docs/research/licensee-era-2026-11-30.md)",
+"add": {
+"date": "1988-04-01",
+"type": "transfer",
+"edges": [
+"n_kosoku_kobe_sanyo..n_motomachi_sanyo"
+],
+"source": "hand",
+"class": "normal",
+"from": {
+"operator": "o_kobe_rapid_transit_railway",
+"line": "l_kobe_kosoku_line_sanyo"
+},
+"to": {
+"operator": "o_sanyo_electric_railway",
+"line": "l_kobe_kosoku_line_sanyo"
 }
 }
 },
@@ -8431,27 +8587,27 @@
 }
 },
 {
-"why": "神戸高速線: 1968-04-07 개업 구간의 당시 사업자는 神戸電気鉄道 (위키 神戸電鉄 111534108). 지금은 神戸電鉄. 1949-04-30부터 神戸電気鉄道",
+"why": "神戸高速線 神戸電鉄 쪽(南北線): 1968-04-07~1988-04-01 면허 사업자는 神戸高速鉄道 (§17 면허 사업자, docs/research/licensee-era-2026-11-30.md)",
 "match": {
 "date": "1968-04-07",
 "type": "open",
 "line": "l_kobe_kosoku_line_kobe"
 },
 "set": {
-"operator": "o_kobe_denki_tetsudo"
+"operator": "o_kobe_rapid_transit_railway"
 }
 },
 {
-"why": "神戸高速線: 1988-04-01 神戸電気鉄道 → 神戸電鉄 (위키 神戸電鉄 111534108) (사명 변경)",
+"why": "神戸高速線 神戸電鉄 쪽(南北線): 1988-04-01 神戸電鉄 제2종 시작(같은 날 神戸電気鉄道에서 사명 변경) (§17 면허 사업자, docs/research/licensee-era-2026-11-30.md)",
 "add": {
 "date": "1988-04-01",
 "type": "transfer",
 "edges": [
 "n_minatogawa..n_shinkaichi_kobe"
 ],
-"source": "wikipedia",
+"source": "hand",
 "from": {
-"operator": "o_kobe_denki_tetsudo",
+"operator": "o_kobe_rapid_transit_railway",
 "line": "l_kobe_kosoku_line_kobe"
 },
 "to": {
@@ -8863,14 +9019,33 @@
 }
 },
 {
-"why": "北総線: 1984-03-19 개업 구간의 당시 사업자는 北総開発鉄道 (위키 北総鉄道 110993753). 지금은 北総鉄道",
+"why": "北総線 小室–千葉ニュータウン中央: 1984-03-19~1988-04-01 면허 사업자는 住宅・都市整備公団(北総開発鉄道는 운영 수탁). 北総鉄道 회사 연혁 「住宅・都市整備公団千葉ニュータウン線開業」 (§17 면허 사업자, docs/research/licensee-era-2026-11-30.md)",
 "match": {
 "date": "1984-03-19",
 "type": "open",
 "line": "l_hokuso_line"
 },
 "set": {
-"operator": "o_hokuso_kaihatsu_railway"
+"operator": "o_housing_and_urban_development_corporation"
+}
+},
+{
+"why": "北総線 小室–千葉ニュータウン中央: 1988-04-01 北総開発鉄道 제2종 시작 (§17 면허 사업자, docs/research/licensee-era-2026-11-30.md)",
+"add": {
+"date": "1988-04-01",
+"type": "transfer",
+"edges": [
+"n_komuro..n_chiba_newtown_chuo_hokuso"
+],
+"source": "hand",
+"from": {
+"operator": "o_housing_and_urban_development_corporation",
+"line": "l_hokuso_line"
+},
+"to": {
+"operator": "o_hokuso_kaihatsu_railway",
+"line": "l_hokuso_line"
+}
 }
 },
 {
@@ -20937,7 +21112,6 @@
 "date": "2020-04-01",
 "type": "transfer",
 "edges": [
-"e_011260",
 "e_011261",
 "e_011262",
 "e_011263",
@@ -20947,7 +21121,8 @@
 "e_011267",
 "e_011268",
 "e_011269",
-"e_011270"
+"e_011270",
+"e_011271"
 ],
 "source": "wikipedia",
 "from": {
@@ -20966,8 +21141,8 @@
 "date": "2020-04-01",
 "type": "transfer",
 "edges": [
-"e_011271",
-"e_011272"
+"e_011272",
+"e_011273"
 ],
 "source": "wikipedia",
 "from": {

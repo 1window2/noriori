@@ -4897,6 +4897,7 @@
 - {"id": "n_nishi_15_chome", "kind": "station", "group": "g_nishi_15_chome", "pref": "1"}
 - {"id": "n_tsugaru_goshogawara", "kind": "station", "group": "g_tsugaru_goshogawara", "pref": "2"}
 - {"id": "n_togawa", "kind": "station", "group": "g_togawa", "pref": "2"}
+- {"id": "n_ichinotsubo_tsugaru", "kind": "station", "group": "g_ichinotsubo_tsugaru", "pref": "2"}
 - {"id": "n_gonokomae", "kind": "station", "group": "g_gonokomae", "pref": "2"}
 - {"id": "n_tsugaru_iizume", "kind": "station", "group": "g_tsugaru_iizume", "pref": "2"}
 - {"id": "n_bishamon", "kind": "station", "group": "g_bishamon", "pref": "2"}

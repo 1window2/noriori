@@ -3039,6 +3039,21 @@
 "kana": "こうべしとしせいびこうしゃ",
 "source": "jawiki 神戸住環境整備公社로 넘겨줌(옛 이름). 일반 읽기"
 },
+"operator:o_kobe_rapid_transit_railway": {
+"text": "神戸高速鉄道",
+"kana": "こうべこうそくてつどう",
+"source": "jawiki「神戸高速鉄道」revid 111099609 표제"
+},
+"operator:o_kodomonokuni_kyokai": {
+"text": "こどもの国協会",
+"kana": "こどものくにきょうかい",
+"source": "일반 읽기(こどもの国 역 읽기 + 協会)"
+},
+"operator:o_housing_and_urban_development_corporation": {
+"text": "住宅・都市整備公団",
+"kana": "じゅうたく・としせいびこうだん",
+"source": "일반 읽기"
+},
 "operator:o_kobe_denki_tetsudo": {
 "text": "神戸電気鉄道",
 "kana": "こうべでんきてつどう",

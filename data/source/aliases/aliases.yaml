@@ -1234,11 +1234,10 @@
 - {"entity_type": "node", "id": "n_momoyama_minamiguchi", "lang": "ja", "text": "御陵前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_obaku_keihan", "lang": "ja", "text": "黄檗山", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_jingu_marutamachi", "lang": "ja", "text": "丸太町", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_cable_hachimangu_guchi", "lang": "ja", "text": "八幡口", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_cable_hachimangu_guchi", "lang": "ja", "text": "男山", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_cable_hachimangu_guchi", "lang": "ja", "text": "八幡町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_cable_hachimangu_guchi", "lang": "ja", "text": "八幡市", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_cable_hachimangu_sanjo", "lang": "ja", "text": "八幡宮", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_cable_hachimangu_sanjo", "lang": "ja", "text": "男山", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_cable_hachimangu_sanjo", "lang": "ja", "text": "男山山上", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_keihan_yamashina", "lang": "ja", "text": "山科駅前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kamisakaemachi", "lang": "ja", "text": "長等公園下", "kind": "old_title"}
@@ -2230,7 +2229,6 @@
 - {"entity_type": "node", "id": "n_nishi_15_chome", "lang": "ja", "text": "交通局前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nishi_15_chome", "lang": "ja", "text": "医大病院前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_tsugaru_goshogawara", "lang": "ja", "text": "五所川原", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_gonokomae", "lang": "ja", "text": "一野坪", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nishi_takanosu", "lang": "ja", "text": "西ノ鷹巣", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_ichinosekirokujizoson", "lang": "ja", "text": "六地蔵尊", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shiyakushomae_nagano", "lang": "ja", "text": "錦町", "kind": "old_title"}
