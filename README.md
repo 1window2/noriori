@@ -25,7 +25,7 @@ An app for recording how much of Japan's railway network you have ridden. Pick t
 
 ## Data
 
-Line composition and ownership follow official sources (the MLIT railway handbook 鉄道要覧 and legal records). Track geometry comes from the National Land Numerical Information datasets (N02, N05), with a few sections traced from the GSI railway centerline. Station lists, dates, distances and readings are cross-checked against company histories, official statistics, the National Diet Library's digitised collections and Wikipedia. A fact is used only when one primary source or two independent secondary sources support it, and the source is kept with every corrected row. The one exception is readings found only in the railforum station lists, which are used and marked as resting on a single source (see below). Dates are actual service dates. When only a range is known, the range is stored as is.
+Line composition and ownership follow official sources (the MLIT railway handbook 鉄道要覧 and legal records). Track geometry comes from the National Land Numerical Information datasets (N02, N05), with a few sections traced from the GSI railway centerline. Station lists, dates, distances and readings are cross-checked against company histories, official statistics, the National Diet Library's digitised collections and Wikipedia. A fact is used only when 1 primary source or 2 independent secondary sources support it, and the source is kept with every corrected row. The only exception is readings found only in the railforum station lists, which are used and marked as resting on a single source (see below). Dates are actual service dates. When only a range is known, the range is stored as is.
 
 ## Help wanted
 
@@ -37,15 +37,15 @@ These are facts we could not confirm from any public source. For now they are st
 Readings are never guessed. A name with no confirmed reading shows in kanji only.
 
 - About 40 names with no reading found at all, most of them old tram stops (札幌 and 仙台 市電 among them) and the 苫小牧製紙 (王子軽便鉄道) stops.
-- About 600 readings rest on a single source, the railforum station lists. One independent source (a timetable, company history or official station list) would confirm each of them.
-- About 15 more readings rest on one source other than railforum (長住町 and others), and six disagree with the reading of the place name (六角橋 and others).
+- About 600 readings rest on a single source, the railforum station lists. 1 independent source (a timetable, company history or official station list) would confirm each of them.
+- About 15 more readings rest on 1 source other than railforum (長住町 and others), and 6 disagree with the reading of the place name (六角橋 and others).
 - The reading of 小野田港北口, a stop-level source for 新銭町 (しんせんまち rests on the place name), and the name of the 岩見沢 freight station in 1882–1885.
 </details>
 
 <details>
 <summary>Tram stop dates, existence and transfers (1940s–60s)</summary>
 
-- とさでん 城見町 suspension; 阪堺 five stops suspended in 1944 and reopened in 1955; 大阪市電 市岡元町五丁目 reopening; 阪神国道線 御幣島
+- とさでん 城見町 suspension; 阪堺 5 stops suspended in 1944 and reopened in 1955; 大阪市電 市岡元町五丁目 reopening; 阪神国道線 御幣島
 - Transfers: 嵐電 西院 to 京都市電 西大路四条; 大阪市電 浄正橋 to 福島 and 阿倍野橋
 - End dates or details for 神戸市電 高松, 京都市電 東寺道, 別大線 競輪場前, 岡崎市内線 地蔵堂, 水浜線 仲町, 秋田市電 連隊前 and 表鉄砲町, 名古屋市電 東起
 - 加越能 高岡軌道線: whether 新高岡 became 高岡駅前 in 1979 or in May 1980
@@ -56,12 +56,12 @@ Readings are never guessed. A name with no confirmed reading shows in kanji only
 <details>
 <summary>Stops with the same name</summary>
 
-Where two stops or stations of the same name stood apart at the same time, we count them as one station only if the operator treated them as one, or if they served as one interchange in front of the station. Distance alone does not decide it.
+Where 2 stops or stations of the same name stood apart at the same time, we count them as the same station only if the operator treated them as the same, or if they served as a single interchange in front of the station. Distance alone does not decide it.
 
 - 都電 錦糸町駅前: the exact date the north stop (石原線) changed its name from 錦糸堀 (between 1 February 1960 and the end of 1962).
-- 都電 新宿駅前: what the 1963 change from the "old" to the "new" 新宿駅前 on route 14 was (a single snippet; the two 新宿駅前 stops are already separate stations).
+- 都電 新宿駅前: what the 1963 change from the "old" to the "new" 新宿駅前 on route 14 was (a single snippet; the 2 新宿駅前 stops are already separate stations).
 - 東武 伊香保軌道線 高崎線 (高崎駅前–渋川) 九蔵町: where the stop stood. Its position is only interpolated, so the map draws a straight line to it for now.
-- 名古屋市電 大曽根: the exact position of the stop at the 大曽根 crossing (we have only an approximate one).
+- 名古屋市電 大曽根: the exact position of the stop at the 大曽根 crossing (we have only an approximate position).
 </details>
 
 <details>
@@ -77,7 +77,7 @@ Where two stops or stations of the same name stood apart at the same time, we co
 
 - 有田鉄道 明王寺 (opened 1935): closing date
 - 都電 高円寺線 新宿駅前–角筈一丁目 (0.3 km, suspended 1944): the exact section
-- 生駒鋼索線 宝山寺1号線: whether it carried passengers between 11 February 1944 and 1 August 1945 (two official texts disagree)
+- 生駒鋼索線 宝山寺1号線: whether it carried passengers between 11 February 1944 and 1 August 1945 (2 official texts disagree)
 - 関西本線 志紀: whether the suspension began in September or October 1947
 - 近鉄 名古屋線 霞ヶ浦 (the first station of that name): the year it became a regular station
 </details>
@@ -95,7 +95,7 @@ Where two stops or stations of the same name stood apart at the same time, we co
 - 東古市 (now 永平寺口): whether cars from 永平寺 and from 金津 reversed there to run on toward 福井.
 - 上田交通 上田: whether the 別所線 and 真田傍陽線 tracks were connected inside the station (there was no through passenger service)
 - Stopping patterns of some services: 横須賀線 before 1980, 高崎線 before 1968, つばさ (1992), こまち and あさま (1997)
-- About 70 places where a closed branch or tram line met another line: which way the connecting curve faced, that is, toward which neighbouring stop cars could run straight on. About a third have one source and the rest have none. For 東京 the 電車運轉系統 tables in 東京市電気局『電気事業成績調書』 (NDL, public) list the main stops of each route and settle many of them; we have read only the 1932 table so far. Old route maps (運転系統図), track layouts and photos of the junctions are the most useful material.
+- About 70 places where a closed branch or tram line met another line: which way the connecting curve faced, that is, toward which neighbouring stop cars could run straight on. About 1/3 have 1 source and the rest have none. For 東京 the 電車運轉系統 tables in 東京市電気局『電気事業成績調書』 (NDL, public) list the main stops of each route and settle many of them; we have read only the 1932 table so far. Old route maps (運転系統図), track layouts and photos of the junctions are the most useful material.
 </details>
 
 <details>
@@ -113,9 +113,9 @@ These records are open to the public but not online, so they can only be read by
 <details>
 <summary>English station names</summary>
 
-Station names follow each operator's official English spelling. Thirty-seven current stations still use a Wikidata label or a name generated by our romanisation rules because we have not found an official spelling. A photo of the station name sign, or an official English station list or route map, is enough.
+Station names follow each operator's official English spelling, or a local government's English map where the operator prints none. 6 current stations still use a Wikidata label or a name generated by our romanisation rules because we have not found an official spelling. A photo of the station name sign, or an official English station list or route map, is enough.
 
-- 上毛電気鉄道 11 stations, 山万 4, cable cars and tunnel lines 11, and one or two each on other small lines. The full list is in `docs/research/audit8-open.csv`.
+- 上毛電気鉄道 2 stations, 八栗ケーブル 2, and 1 each on 鞍馬山鋼索鉄道 and くま川鉄道. The full list is in `docs/research/audit8-open.csv`.
 - About 30 rest only on sign photos taken before 2010, so the spelling may have changed since.
 - About 50 closed stations where ん comes before b, m or p: whether the old official spelling used n or m (Honmachi or Hommachi) rests on a single source.
 </details>

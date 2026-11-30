@@ -1,6 +1,6 @@
 # Readings for names shown in kanji (device sweep 2026-11-26)
 
-The English device sweep showed about 50 on-screen names whose Korean and English fall back to the Japanese text (no reading). Two research passes looked for readings. Only readings with at least one good source (medium) were applied; readings that rest only on the ordinary reading of the words were not, and stay in the round-6 backlog.
+The English device sweep showed about 50 on-screen names whose Korean and English fall back to the Japanese text (no reading). 2 research passes looked for readings. Only readings with at least 1 good source (medium) were applied; readings that rest only on the ordinary reading of the words were not, and stay in the round-6 backlog.
 
 ## Applied
 
@@ -24,7 +24,7 @@ The English device sweep showed about 50 on-screen names whose Korean and Englis
 
 ## Checked, unchanged
 
-- 再春医療センター前 English stays "SaishunIryoCenter-mae": two station sign photos (Wikimedia Commons, Category:Saishun_Iryo_Center_mae_Station, including the post-2022 sign) show that exact form.
+- 再春医療センター前 English stays "SaishunIryoCenter-mae": 2 station sign photos (Wikimedia Commons, Category:Saishun_Iryo_Center_mae_Station, including the post-2022 sign) show that exact form.
 - 岩見沢FS: FS is フラグステーション (flag station), per the 幌内線 article legend and 幌内鉄道 history (1884-08-15).
 
 ## Not applied (round 6)
