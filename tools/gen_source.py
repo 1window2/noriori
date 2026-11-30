@@ -2195,6 +2195,16 @@ for x in names:
 # 일본어 지금 이름에 읽기가 있는데(node_fix 등으로 나중에 확정) 한국어·영어 기본 행이 없으면 그 읽기로 규칙 행을 단다.
 # 노드를 만들 때(위) 읽기가 없어 빠졌던 것이다. 없으면 compile이 일본어 표기 그대로(ja_as_is)로 채워 읽기가 있는데도 영어가 「JR松山駅前」이 된다
 # (9회차 이름 열쇠 읽기 빌림 금지 뒤 15노드 퇴행: JR松山駅前·松山市駅·船小屋 등, 10회차 G1 chugoku_shikoku_2-005). 영어 공식 표기(en_fix)는 바로 아래 fix_nodes가 얹는다
+# 읽기를 node_fix로 고친 역의 규칙 한국어는 고친 읽기로 다시 만든다(旭川追分 あさひがわ인데 아사히카와, アリーナ前인데 하코다테아레나마에, 8회차 2026-12-01)
+_jk={x['id']:(x['text'],x['kana']) for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to') and x.get('kana')}
+_kore=0
+for x in names:
+    if x['entity_type']!='node' or x['lang']!='ko' or x.get('line') or x.get('valid_from') or x.get('valid_to') or x.get('source') not in ('rule','estimated'):continue
+    f_=NFIX.get(x['id']) or {}
+    if not f_.get('kana') or f_.get('ko') or x['id'] not in _jk or re.search(r'[（(]|信号|乗降場$|停車場$|駅$|ドリームランド',_jk[x['id']][0]):continue
+    t_=ko.station(kata2hira(_jk[x['id']][1]),_jk[x['id']][0])
+    if t_ and t_!=x['text']:x['text']=t_;x['source']='rule';_kore+=1
+print('고친 읽기로 다시 만든 규칙 한국어',_kore)
 _hasb={(x['id'],x['lang']) for x in names if x['entity_type']=='node' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
 _kfill=collections.Counter()
 for x in list(names):
@@ -2216,6 +2226,7 @@ for i_,t_ in en_rules.fix_nodes(names):aliases.append(dict(entity_type='node',id
 OLDMARK={'ja':'（旧）','ko':'(구)','en':' (old)'}
 # 노드·언어별 지금 이름. 기간 있는 행은 이 글자와 같을 때만 （旧）를 단다(옛 자리로 옮겨 온 다른 이름의 옛 이름 행은 그대로)
 _bt={(x['id'],x['lang']):x['text'] for x in names if x['entity_type']=='node' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+_OFFEN=set(en_rules.load_official())
 NSLABEL={}
 for p in parts:
     for o in p.st:
@@ -2224,6 +2235,12 @@ JA_={x['id']:x['text'] for x in names if x['entity_type']=='node' and x['lang']=
 for mv in json.load(open(os.path.join(ROOT,'data','overrides','moved.json'),encoding='utf-8')):
     o_,n_=mv['old'],mv['new']
     if o_ not in nodes or JA_.get(o_)!=JA_.get(n_):continue
+    # 같은 역이 자리만 옮긴 것이므로, 옛 자리 자신의 공식 표기가 없으면 지금 역의 영어 표기를 쓴다(Koya (old) / Kōya처럼 갈리지 않게, 8회차 2026-12-01)
+    if o_ not in _OFFEN and nodes[o_].get('kana')==nodes.get(n_,{}).get('kana'):
+        e_=[y['text'] for y in names if y['entity_type']=='node' and y['id']==n_ and y['lang']=='en' and not y.get('line') and not y.get('valid_from') and not y.get('valid_to')]
+        if len(e_)==1:
+            for y in names:
+                if y['entity_type']=='node' and y['id']==o_ and y['lang']=='en' and not y.get('line') and not y.get('valid_from') and not y.get('valid_to'):y['text']=re.sub(r' \(old\)$','',e_[0])
     for x in names:
         if x['entity_type']=='node' and x['id']==o_ and x['lang'] in OLDMARK and not x.get('line') and not (x.get('valid_to') and _bt.get((o_,x['lang']))!=x['text']):
             if x['lang']=='ja':aliases.append(dict(entity_type='node',id=o_,lang='ja',text=x['text'],kind='moved'))

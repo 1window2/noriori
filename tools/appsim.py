@@ -1914,6 +1914,8 @@ def sweep(A, R):
         past = False
         # 범위로만 아는 시작(「1917-XX-XX」)은 그 범위의 첫날로 본다 (広電本線 観音町 → 옛 경로 1917–1960)
         vf_ = r["valid_from"]
+        if vf_ and vf_.startswith("["):
+            vf_ = vf_[1:-1].split("..")[0]
         if vf_ and re.fullmatch(r"\d{4}-(\d{2}|XX)-(\d{2}|XX)", vf_):
             vf_ = vf_.replace("XX", "01")
         if vf_ and re.fullmatch(r"\d{4}-\d{2}-\d{2}", vf_):

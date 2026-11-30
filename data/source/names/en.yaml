@@ -2737,7 +2737,7 @@
 - {"entity_type": "route", "id": "r_sembon_line", "lang": "en", "text": "Mibu-shako-mae~Sembonkitaoji", "source": "rule"}
 - {"entity_type": "route", "id": "r_omiya_line", "lang": "en", "text": "Mibu-shako-mae~Kujoomiya", "source": "rule"}
 - {"entity_type": "route", "id": "r_hachimammachi_line", "lang": "en", "text": "Daigaku-byoin-mae~Hachiman-jinja-mae", "source": "rule"}
-- {"entity_type": "route", "id": "r_haranomachi_line", "lang": "en", "text": "Kakyoin~Haranomachi-ekimae", "source": "rule"}
+- {"entity_type": "route", "id": "r_haranomachi_line", "lang": "en", "text": "Kakyoin~Haranomachi", "source": "rule"}
 - {"entity_type": "route", "id": "r_loop_line_sendai_city", "lang": "en", "text": "Sendai-ekimae~Kakyoin", "source": "rule"}
 - {"entity_type": "route", "id": "r_loop_line_kakyoin_sendai_ekimae", "lang": "en", "text": "Kakyoin~Sendai-ekimae", "source": "rule"}
 - {"entity_type": "route", "id": "r_kammachi_line", "lang": "en", "text": "Shiyakusho-mae~Shimizucho", "source": "rule"}

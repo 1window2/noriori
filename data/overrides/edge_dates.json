@@ -93,5 +93,10 @@
 "n_sakimori|n_jinyamachi": "1968-09-19",
 "n_jinyamachi|n_moto_wanishi": "1968-09-19",
 "n_shinjuku_toei|n_yoyogi_toei": "2000-04-20",
-"n_yoyogi_toei|n_kokuritsu_kyogijo": "2000-04-20"
+"n_yoyogi_toei|n_kokuritsu_kyogijo": "2000-04-20",
+"n_shin_sakaemachi|n_nishitetsusakaemachi": "1938-10-01",
+"n_sakai_nankai|n_sakai_nankai_old": "1888-05-15",
+"n_tambaguchi_old|n_tambaguchi": "1897-04-27",
+"n_ichinotorii|n_ichinotorii_old": "1913-04-13",
+"n_kami_yagi|n_kami_yagi_old": "1910-12-25"
 }

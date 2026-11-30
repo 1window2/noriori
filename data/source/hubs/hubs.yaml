@@ -98,7 +98,7 @@
 - {"id": "hub_zushi", "nodes": ["n_zushi", "n_zushihayama"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_keikyu_kurihama", "nodes": ["n_keikyu_kurihama", "n_kurihama"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_atsugi", "nodes": ["n_atsugi", "n_atsugi_odakyu"], "source": ["station_database", "proximity_300m"], "verified": false}
-- {"id": "hub_ebina", "nodes": ["n_ebina", "n_ebina_odakyu", "n_ebina_odakyu_old", "n_ebina_sotetsu"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_ebina", "nodes": ["n_ebina", "n_ebina_odakyu", "n_ebina_odakyu_old", "n_ebina_sotetsu", "n_ebina_sotetsu_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_ito", "nodes": ["n_ito", "n_ito_izukyu"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_higashi_nakano", "nodes": ["n_higashi_nakano", "n_higashi_nakano_toei"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_nakano", "nodes": ["n_nakano", "n_nakano_tokyo_metro"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -963,6 +963,7 @@
 - {"id": "hub_matsuyamachi", "nodes": ["n_matsuyamachi", "n_sueyoshibashi"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_gamo_4_chome", "nodes": ["n_gamo_4_chome", "n_gamocho_4_chome"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_tsuzumigataki", "nodes": ["n_tsuzumigataki", "n_tsuzumigataki_old"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_ichinotorii", "nodes": ["n_ichinotorii", "n_ichinotorii_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_yamashita_nose", "nodes": ["n_yamashita_nose", "n_yamashita_nose_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kaminocho_bancho", "nodes": ["n_kaminocho_bancho", "n_shiroshita_okayama"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_hondori_hiroden", "nodes": ["n_hondori_hiroden", "n_hondori_hiroshima_rapid_transit", "n_kamiyacho_hiroden", "n_kencho_mae_hiroshima_rapid_transit"], "source": ["station_database", "proximity_300m"], "verified": false}

@@ -608,7 +608,6 @@ null,
 "n_hyotan_yama_meitetsu|瓢山": "瓢簞山",
 "n_sambashi_dori_1_chome|帯田": null,
 "n_shirahamakaisuiyokujomae|女学校前": null,
-"n_honmokusankeienshuten|本牧三渓園前": null,
 "n_hamayamakoen_kitaguchi|鎗ヶ崎": null,
 "n_nagaokakyo|【西】神足": null,
 "n_nishi_15_chome|医大病院前": null,
@@ -619,5 +618,6 @@ null,
 "n_nishi_takanosu|西ノ鷹巣": null,
 "n_sekijujibyoinmae|病院前": null,
 "n_kuronagi|後曳": null,
-"n_shiodamachi|上本郷": ["上本郷", "1934-07-14", "1965-XX-XX"]
+"n_shiodamachi|上本郷": ["上本郷", "1934-07-14", "1965-XX-XX"],
+"n_hachiman_2_chome|八幡二丁目": null
 }

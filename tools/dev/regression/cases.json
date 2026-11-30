@@ -13912,7 +13912,8 @@ null
 "line": "l_myoken_line",
 "km": 1.3,
 "until": "1973-04-01",
-"round": 3
+"round": 3,
+"normal": "一の鳥居를 옛 자리(~1973-04-01)와 새 자리 노드로 나눠 平野–一の鳥居（旧） 1.3 km가 기간 km 행을 대신한다 (8회차 2026-12-01)"
 },
 {
 "id": "S-W3req5-namba",
@@ -19014,6 +19015,29 @@ null
 {"id": "r8-rn2-d", "round": 8, "cause": null, "kind": "name", "node": "n_hakodate_arena_mae", "text": "函館アリーナ前", "valid_from": "2016-03-01", "valid_to": "2025-12-01"},
 {"id": "r8-st-a", "round": 8, "cause": null, "kind": "stop", "route": "r_hokuriku_main_line", "node": "n_sakata_hokuriku_main_old", "valid_from": "1954-08-01", "valid_to": "1991-09-14"},
 {"id": "r8-st-b", "round": 8, "cause": null, "kind": "stop", "route": "r_osaka_line", "node": "n_onji_old", "valid_from": "1925-09-30", "valid_to": "1970-10-29"},
-{"id": "r8-st-c", "round": 8, "cause": null, "kind": "nodename", "node": "n_hakodate_arena_mae", "lang": "ja", "text": "アリーナ前"}
+{"id": "r8-st-c", "round": 8, "cause": null, "kind": "nodename", "node": "n_hakodate_arena_mae", "lang": "ja", "text": "アリーナ前"},
+{"id": "r8-mv-ichinotorii_old", "round": 8, "cause": null, "kind": "moved", "old": "n_ichinotorii_old", "new": "n_ichinotorii", "date": "1973-04-01"},
+{"id": "r8-mv-ebina_sotetsu_old", "round": 8, "cause": null, "kind": "moved", "old": "n_ebina_sotetsu_old", "new": "n_ebina_sotetsu", "date": "1973-12-21"},
+{"id": "r8-f-lk1", "round": 8, "cause": null, "kind": "link", "route": "r_kitto_line", "node": "n_yoshimatsu", "other_line": "l_hisatsu_line", "link_kind": "continue", "day": "1980-01-01", "next": "n_kurino"},
+{"id": "r8-f-lk2", "round": 8, "cause": null, "kind": "link", "route": "r_uji_line", "node": "n_chushojima", "other_line": "l_keihan_main_line", "link_kind": "continue", "day": "1990-01-01", "next": "n_yodo_keihan_old"},
+{"id": "r8-f-lk3", "round": 8, "cause": null, "kind": "link", "route": "r_oura_branch_line", "node": "n_shinchi_chukagai", "other_line": "l_nagasaki_tram_main_line", "link_kind": "continue", "day": "1980-01-01", "next": "n_nishihamanomachi"},
+{"id": "r8-f-lk4", "round": 8, "cause": null, "kind": "link", "route": "r_miyazu_line", "node": "n_nishi_maizuru", "other_line": "l_maizuru_line", "link_kind": "continue", "day": "1960-01-01", "next": "n_higashi_maizuru"},
+{"id": "r8-f-lk5", "round": 8, "cause": null, "kind": "link", "route": "r_dazaifu_line", "node": "n_nishitetsu_futsukaichi", "other_line": "l_tenjin_omuta_line", "link_kind": "continue", "day": "1960-01-01", "next": "n_asakuragaido"},
+{"id": "r8-f-lk6", "round": 8, "cause": null, "kind": "link", "route": "r_honmachi_line", "node": "n_nishihoribata", "other_line": "l_jonan_line", "link_kind": "continue", "day": "1980-01-01", "next": "n_minamihoribata"},
+{"id": "r8-f-lk7", "round": 8, "cause": null, "kind": "link", "route": "r_yamahana_nishi_line", "node": "n_nishi_15_chome", "other_line": "l_ichijo_line", "link_kind": "continue", "day": "1970-01-01", "next": "n_chuokuyakushomae"},
+{"id": "r8-f-lk8", "round": 8, "cause": null, "kind": "link", "route": "r_awazu_line", "node": "n_awazu_onsen", "other_line": "l_hokuriku_railroad_connecting_line", "link_kind": "continue", "day": "1960-01-01", "next": "n_araya_hokuriku"},
+{"id": "r8-f-gap2", "round": 8, "cause": null, "kind": "stopgap", "route": "r_kitagojo_line", "node": "n_chuoyubinkyokumae", "gap_from": "1952-11-01", "gap_to": "1959-11-10"},
+{"id": "r8-f-st1", "round": 8, "cause": null, "kind": "stop", "route": "r_ichijo_line", "node": "n_sapporoidaimae", "valid_from": "1921-12-28", "valid_to": "1973-04-01"},
+{"id": "r8-f-st2", "round": 8, "cause": null, "kind": "stop", "route": "r_hokuriku_railroad_connecting_line", "node": "n_araya_hokuriku", "valid_from": "1917-10-01", "valid_to": "1962-11-23"},
+{"id": "r8-f-st3", "round": 8, "cause": null, "kind": "stop", "route": "r_nagasaki_tram_main_line", "node": "n_yachiyomachi", "valid_from": "1957-12-19", "valid_to": "ongoing"},
+{"id": "r8-f-pref1", "round": 8, "cause": null, "kind": "pref", "node": "n_yawataguchi", "pref": "23"},
+{"id": "r8-f-en1", "round": 8, "cause": null, "kind": "nodename", "node": "n_nagoya_nagoya_city", "lang": "en", "text": "Nagoya"},
+{"id": "r8-f-kana1", "round": 8, "cause": null, "kind": "kana", "node": "n_nishitetsuguraundohoterumae", "text": "西鉄グランドホテル前", "kana": "にしてつぐらんどほてるまえ"},
+{"id": "r8-f-eo1", "round": 8, "cause": null, "kind": "edge_open", "a": "n_shin_sakaemachi", "b": "n_nishitetsusakaemachi", "date": "1938-10-01"},
+{"id": "r8-f-eo2", "round": 8, "cause": null, "kind": "edge_open", "a": "n_sakai_nankai", "b": "n_sakai_nankai_old", "date": "1888-05-15"},
+{"id": "r8-f-eo3", "round": 8, "cause": null, "kind": "edge_open", "a": "n_tambaguchi_old", "b": "n_tambaguchi", "date": "1897-04-27"},
+{"id": "r8-f-eo4", "round": 8, "cause": null, "kind": "edge_open", "a": "n_kami_yagi", "b": "n_kami_yagi_old", "date": "1910-12-25"},
+{"id": "r8-f-st4", "round": 8, "cause": null, "kind": "stop", "route": "r_myoken_line", "node": "n_ichinotorii_old", "valid_from": "1913-04-13", "valid_to": "1973-04-01"},
+{"id": "r8-f-eo5", "round": 8, "cause": null, "kind": "edge_open", "a": "n_ichinotorii", "b": "n_ichinotorii_old", "date": "1913-04-13"}
 ]
 }

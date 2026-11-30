@@ -337,7 +337,7 @@
 - {"entity_type": "node", "id": "n_ainosato_kyoikudai", "lang": "en", "text": "Ainosato-Kyōikudai", "source": "official"}
 - {"entity_type": "node", "id": "n_ainosato_koen_old", "lang": "ja", "text": "あいの里公園（旧）", "kana": "あいのさとこうえん", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_ainosato_koen_old", "lang": "ko", "text": "아이노사토코엔(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_ainosato_koen_old", "lang": "en", "text": "Ainosato-koen (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_ainosato_koen_old", "lang": "en", "text": "Ainosato-Kōen (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_ainosato_koen", "lang": "ja", "text": "あいの里公園", "kana": "あいのさとこうえん", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_ainosato_koen", "lang": "ko", "text": "아이노사토코엔", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ainosato_koen", "lang": "en", "text": "Ainosato-Kōen", "source": "official"}
@@ -1113,7 +1113,7 @@
 - {"entity_type": "node", "id": "n_kitami", "lang": "en", "text": "Kitami", "source": "official"}
 - {"entity_type": "node", "id": "n_hakuyo_old", "lang": "ja", "text": "柏陽（旧）", "kana": "はくよう", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_hakuyo_old", "lang": "ko", "text": "하쿠요(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_hakuyo_old", "lang": "en", "text": "Hakuyo (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_hakuyo_old", "lang": "en", "text": "Hakuyō (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_hakuyo", "lang": "ja", "text": "柏陽", "kana": "はくよう", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_hakuyo", "lang": "ko", "text": "하쿠요", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_hakuyo", "lang": "en", "text": "Hakuyō", "source": "official"}
@@ -9421,7 +9421,7 @@
 - {"entity_type": "node", "id": "n_kami_yagi", "lang": "en", "text": "Kamiyagi", "source": "official"}
 - {"entity_type": "node", "id": "n_kami_yagi_old", "lang": "ja", "text": "上八木（旧）", "kana": "かみやぎ", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kami_yagi_old", "lang": "ko", "text": "카미야기(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_kami_yagi_old", "lang": "en", "text": "Kami-Yagi (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_kami_yagi_old", "lang": "en", "text": "Kamiyagi (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_nakashima", "lang": "ja", "text": "中島", "kana": "なかしま", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_nakashima", "lang": "ko", "text": "나카시마", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nakashima", "lang": "en", "text": "Nakashima", "source": "official"}
@@ -12129,7 +12129,7 @@
 - {"entity_type": "node", "id": "n_umi_no_nakamichi", "lang": "en", "text": "Uminonakamichi", "source": "official"}
 - {"entity_type": "node", "id": "n_umi_no_nakamichi_old", "lang": "ja", "text": "海ノ中道（旧）", "kana": "うみのなかみち", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_umi_no_nakamichi_old", "lang": "ko", "text": "우미노나카미치(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_umi_no_nakamichi_old", "lang": "en", "text": "Umi-no-Nakamichi (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_umi_no_nakamichi_old", "lang": "en", "text": "Uminonakamichi (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_gannosu", "lang": "ja", "text": "雁ノ巣", "kana": "がんのす", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_gannosu", "lang": "ko", "text": "간노스", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_gannosu", "lang": "en", "text": "Gannosu", "source": "official"}
@@ -13720,7 +13720,7 @@
 - {"entity_type": "node", "id": "n_daishimae", "lang": "en", "text": "Daishimae", "source": "official"}
 - {"entity_type": "node", "id": "n_daishimae_old", "lang": "ja", "text": "大師前（旧）", "kana": "だいしまえ", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_daishimae_old", "lang": "ko", "text": "다이시마에(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_daishimae_old", "lang": "en", "text": "Daishi-mae (old)", "source": "rule"}
+- {"entity_type": "node", "id": "n_daishimae_old", "lang": "en", "text": "Daishimae (old)", "source": "rule"}
 - {"entity_type": "node", "id": "n_sammaibashi", "lang": "ja", "text": "三枚橋", "kana": "さんまいばし", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_sammaibashi", "lang": "ko", "text": "산마이바시", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_sammaibashi", "lang": "en", "text": "Sammaibashi", "source": "official"}
@@ -13889,7 +13889,7 @@
 - {"entity_type": "node", "id": "n_kinugawa_onsen", "lang": "en", "text": "Kinugawa-onsen", "source": "official"}
 - {"entity_type": "node", "id": "n_kinugawa_onsen_old", "lang": "ja", "text": "鬼怒川温泉（旧）", "kana": "きぬがわおんせん", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kinugawa_onsen_old", "lang": "ko", "text": "키누가와온센(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_kinugawa_onsen_old", "lang": "en", "text": "Kinugawa-Onsen (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_kinugawa_onsen_old", "lang": "en", "text": "Kinugawa-onsen (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_kinugawa_koen", "lang": "ja", "text": "鬼怒川公園", "kana": "きぬがわこうえん", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kinugawa_koen", "lang": "ko", "text": "키누가와코엔", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kinugawa_koen", "lang": "en", "text": "Kinugawa-koen", "source": "official"}
@@ -15590,7 +15590,7 @@
 - {"entity_type": "node", "id": "n_sugita_keikyu", "lang": "en", "text": "Sugita", "source": "official"}
 - {"entity_type": "node", "id": "n_keikyu_tomioka_old", "lang": "ja", "text": "京急富岡（旧）", "kana": "けいきゅうとみおか", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_keikyu_tomioka_old", "lang": "ko", "text": "케이큐토미오카(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_keikyu_tomioka_old", "lang": "en", "text": "Keikyu Tomioka (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_keikyu_tomioka_old", "lang": "en", "text": "Keikyū Tomioka (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_keikyu_tomioka", "lang": "ja", "text": "京急富岡", "kana": "けいきゅうとみおか", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_keikyu_tomioka", "lang": "ko", "text": "케이큐토미오카", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_keikyu_tomioka", "lang": "en", "text": "Keikyū Tomioka", "source": "official"}
@@ -15659,7 +15659,7 @@
 - {"entity_type": "node", "id": "n_minatocho", "lang": "en", "text": "Minatochō", "source": "official"}
 - {"entity_type": "node", "id": "n_minatocho_old", "lang": "ja", "text": "港町（旧）", "kana": "みなとちょう", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_minatocho_old", "lang": "ko", "text": "미나토쵸(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_minatocho_old", "lang": "en", "text": "Minatocho (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_minatocho_old", "lang": "en", "text": "Minatochō (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_suzukicho", "lang": "ja", "text": "鈴木町", "kana": "すずきちょう", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_suzukicho", "lang": "ko", "text": "스즈키쵸", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_suzukicho", "lang": "en", "text": "Suzukichō", "source": "official"}
@@ -15760,7 +15760,7 @@
 - {"entity_type": "node", "id": "n_sagami_otsuka", "lang": "en", "text": "Sagami-ōtsuka", "source": "official"}
 - {"entity_type": "node", "id": "n_sagami_otsuka_old", "lang": "ja", "text": "相模大塚（旧）", "kana": "さがみおおつか", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_sagami_otsuka_old", "lang": "ko", "text": "사가미오츠카(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_sagami_otsuka_old", "lang": "en", "text": "Sagami-Otsuka (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_sagami_otsuka_old", "lang": "en", "text": "Sagami-ōtsuka (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_sagamino", "lang": "ja", "text": "さがみ野", "kana": "さがみの", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_sagamino", "lang": "ko", "text": "사가미노", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_sagamino", "lang": "en", "text": "Sagamino", "source": "official"}
@@ -15770,6 +15770,9 @@
 - {"entity_type": "node", "id": "n_kashiwadai", "lang": "ja", "text": "かしわ台", "kana": "かしわだい", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kashiwadai", "lang": "ko", "text": "카시와다이", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kashiwadai", "lang": "en", "text": "Kashiwadai", "source": "official"}
+- {"entity_type": "node", "id": "n_ebina_sotetsu_old", "lang": "ja", "text": "海老名（旧）", "kana": "えびな", "source": "wikipedia", "reading_source": "auto:station_db"}
+- {"entity_type": "node", "id": "n_ebina_sotetsu_old", "lang": "ko", "text": "에비나(구)", "source": "namuwiki", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_ebina_sotetsu_old", "lang": "en", "text": "Ebina (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_ebina_sotetsu", "lang": "ja", "text": "海老名", "kana": "えびな", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_ebina_sotetsu", "lang": "ko", "text": "에비나", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ebina_sotetsu", "lang": "en", "text": "Ebina", "source": "official"}
@@ -16273,7 +16276,7 @@
 - {"entity_type": "node", "id": "n_higashi_okazaki", "lang": "en", "text": "Higashi Okazaki", "source": "official"}
 - {"entity_type": "node", "id": "n_okazakikoen_mae_old", "lang": "ja", "text": "岡崎公園前（旧）", "kana": "おかざきこうえんまえ", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_okazakikoen_mae_old", "lang": "ko", "text": "오카자키코엔마에(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_okazakikoen_mae_old", "lang": "en", "text": "Okazakikoen-mae (old)", "source": "rule"}
+- {"entity_type": "node", "id": "n_okazakikoen_mae_old", "lang": "en", "text": "Okazakikōen-mae (old)", "source": "rule"}
 - {"entity_type": "node", "id": "n_okazakikoen_mae", "lang": "ja", "text": "岡崎公園前", "kana": "おかざきこうえんまえ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_okazakikoen_mae", "lang": "ko", "text": "오카자키코엔마에", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_okazakikoen_mae", "lang": "en", "text": "Okazakikōen-mae", "source": "official"}
@@ -16512,7 +16515,7 @@
 - {"entity_type": "node", "id": "n_mikawa_chiryu_meitetsu_mikawa", "lang": "en", "text": "Mikawa Chiryū", "source": "official"}
 - {"entity_type": "node", "id": "n_mikawa_chiryu_meitetsu_mikawa_old", "lang": "ja", "text": "三河知立（旧）", "kana": "みかわちりゅう", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_mikawa_chiryu_meitetsu_mikawa_old", "lang": "ko", "text": "미카와치류(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_mikawa_chiryu_meitetsu_mikawa_old", "lang": "en", "text": "Mikawa Chiryu (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_mikawa_chiryu_meitetsu_mikawa_old", "lang": "en", "text": "Mikawa Chiryū (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_shigehara", "lang": "ja", "text": "重原", "kana": "しげはら", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_shigehara", "lang": "ko", "text": "시게하라", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shigehara", "lang": "en", "text": "Shigehara", "source": "official"}
@@ -16638,7 +16641,7 @@
 - {"entity_type": "node", "id": "n_otagawa", "lang": "en", "text": "Ōtagawa", "source": "official"}
 - {"entity_type": "node", "id": "n_owari_yokosuka_old", "lang": "ja", "text": "尾張横須賀（旧）", "kana": "おわりよこすか", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_owari_yokosuka_old", "lang": "ko", "text": "오와리요코스카(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_owari_yokosuka_old", "lang": "en", "text": "Owari-Yokosuka (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_owari_yokosuka_old", "lang": "en", "text": "Owari Yokosuka (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_owari_yokosuka", "lang": "ja", "text": "尾張横須賀", "kana": "おわりよこすか", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_owari_yokosuka", "lang": "ko", "text": "오와리요코스카", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_owari_yokosuka", "lang": "en", "text": "Owari Yokosuka", "source": "official"}
@@ -16686,7 +16689,7 @@
 - {"entity_type": "node", "id": "n_higashi_nagoyako", "lang": "en", "text": "Higashi Nagoyakō", "source": "official"}
 - {"entity_type": "node", "id": "n_higashi_nagoyako_old", "lang": "ja", "text": "東名古屋港（旧）", "kana": "ひがしなごやこう", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_higashi_nagoyako_old", "lang": "ko", "text": "히가시나고야코(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_higashi_nagoyako_old", "lang": "en", "text": "Higashi-Nagoyako (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_higashi_nagoyako_old", "lang": "en", "text": "Higashi Nagoyakō (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_takayokosuka", "lang": "ja", "text": "高横須賀", "kana": "たかよこすか", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_takayokosuka", "lang": "ko", "text": "타카요코스카", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_takayokosuka", "lang": "en", "text": "Takayokosuka", "source": "official"}
@@ -17938,7 +17941,7 @@
 - {"entity_type": "node", "id": "n_fushiya", "lang": "en", "text": "Fushiya", "source": "official"}
 - {"entity_type": "node", "id": "n_kintetsu_hatta_old", "lang": "ja", "text": "近鉄八田（旧）", "kana": "きんてつはった", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kintetsu_hatta_old", "lang": "ko", "text": "킨테츠핫타(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_kintetsu_hatta_old", "lang": "en", "text": "Kintetsu Hatta (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_kintetsu_hatta_old", "lang": "en", "text": "Kintetsu-Hatta (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_kintetsu_hatta", "lang": "ja", "text": "近鉄八田", "kana": "きんてつはった", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kintetsu_hatta", "lang": "ko", "text": "킨테츠핫타", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kintetsu_hatta", "lang": "en", "text": "Kintetsu-Hatta", "source": "official"}
@@ -18652,7 +18655,7 @@
 - {"entity_type": "node", "id": "n_karahashimae", "lang": "en", "text": "Karahashi-mae", "source": "official"}
 - {"entity_type": "node", "id": "n_keihan_ishiyama_old", "lang": "ja", "text": "京阪石山（旧）", "kana": "けいはんいしやま", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_keihan_ishiyama_old", "lang": "ko", "text": "케이한이시야마(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_keihan_ishiyama_old", "lang": "en", "text": "Keihan-Ishiyama (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_keihan_ishiyama_old", "lang": "en", "text": "Keihan-ishiyama (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_keihan_ishiyama", "lang": "ja", "text": "京阪石山", "kana": "けいはんいしやま", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_keihan_ishiyama", "lang": "ko", "text": "케이한이시야마", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_keihan_ishiyama", "lang": "en", "text": "Keihan-ishiyama", "source": "official"}
@@ -19164,7 +19167,7 @@
 - {"entity_type": "node", "id": "n_nishidai_hanshin", "lang": "en", "text": "Nishidai", "source": "official"}
 - {"entity_type": "node", "id": "n_nishitetsu_fukuoka_old", "lang": "ja", "text": "西鉄福岡（天神）（旧）", "kana": "にしてつふくおか", "source": "wikipedia", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_nishitetsu_fukuoka_old", "lang": "ko", "text": "니시테츠후쿠오카(텐진)(구)", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_nishitetsu_fukuoka_old", "lang": "en", "text": "Nishitetsu Fukuoka (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_nishitetsu_fukuoka_old", "lang": "en", "text": "Nishitetsu Fukuoka (Tenjin) (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_nishitetsu_fukuoka", "lang": "ja", "text": "西鉄福岡（天神）", "kana": "にしてつふくおか", "source": "noritsubushi", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_nishitetsu_fukuoka", "lang": "ko", "text": "니시테츠후쿠오카(텐진)", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nishitetsu_fukuoka", "lang": "en", "text": "Nishitetsu Fukuoka (Tenjin)", "source": "official"}
@@ -19757,7 +19760,7 @@
 - {"entity_type": "node", "id": "n_komabashakomae", "lang": "ko", "text": "코마바샤코마에", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_komabashakomae", "lang": "en", "text": "Komaba-Shako-Mae", "source": "official"}
 - {"entity_type": "node", "id": "n_hakodate_arena_mae", "lang": "ja", "text": "アリーナ前", "kana": "ありーなまえ", "source": "hand", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_hakodate_arena_mae", "lang": "ko", "text": "하코다테아레나마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_hakodate_arena_mae", "lang": "ko", "text": "아레나마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_hakodate_arena_mae", "lang": "en", "text": "Arena-mae", "source": "official"}
 - {"entity_type": "node", "id": "n_yunokawaonsen", "lang": "ja", "text": "湯の川温泉", "kana": "ゆのかわおんせん", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_yunokawaonsen", "lang": "ko", "text": "유노카와온센", "source": "namuwiki", "checked": "2026-11-20"}
@@ -20409,7 +20412,7 @@
 - {"entity_type": "node", "id": "n_kamejima", "lang": "en", "text": "Kamejima", "source": "official"}
 - {"entity_type": "node", "id": "n_nagoya_nagoya_city", "lang": "ja", "text": "名古屋", "kana": "なごや", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_nagoya_nagoya_city", "lang": "ko", "text": "나고야", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_nagoya_nagoya_city", "lang": "en", "text": "(Nagoya", "source": "official"}
+- {"entity_type": "node", "id": "n_nagoya_nagoya_city", "lang": "en", "text": "Nagoya", "source": "official"}
 - {"entity_type": "node", "id": "n_fushimi_nagoya_city", "lang": "ja", "text": "伏見", "kana": "ふしみ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_fushimi_nagoya_city", "lang": "ko", "text": "후시미", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_fushimi_nagoya_city", "lang": "en", "text": "Fushimi", "source": "official"}
@@ -22232,7 +22235,7 @@
 - {"entity_type": "node", "id": "n_ikawa", "lang": "en", "text": "Ikawa", "source": "official"}
 - {"entity_type": "node", "id": "n_shin_toyohashi_old", "lang": "ja", "text": "新豊橋（旧）", "kana": "しんとよはし", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_shin_toyohashi_old", "lang": "ko", "text": "신토요하시(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_shin_toyohashi_old", "lang": "en", "text": "Shin-Toyohashi (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_shin_toyohashi_old", "lang": "en", "text": "Shintoyohashi (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_shin_toyohashi", "lang": "ja", "text": "新豊橋", "kana": "しんとよはし", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_shin_toyohashi", "lang": "ko", "text": "신토요하시", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shin_toyohashi", "lang": "en", "text": "Shintoyohashi", "source": "official"}
@@ -23367,7 +23370,7 @@
 - {"entity_type": "node", "id": "n_hirabayashi_osaka_metro", "lang": "en", "text": "Hirabayashi", "source": "official"}
 - {"entity_type": "node", "id": "n_ebisucho_hankai_old", "lang": "ja", "text": "恵美須町（旧）", "kana": "えびすちょう", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_ebisucho_hankai_old", "lang": "ko", "text": "에비스쵸(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_ebisucho_hankai_old", "lang": "en", "text": "Ebisucho (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_ebisucho_hankai_old", "lang": "en", "text": "Ebisuchō (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_ebisucho_hankai", "lang": "ja", "text": "恵美須町", "kana": "えびすちょう", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_ebisucho_hankai", "lang": "ko", "text": "에비스쵸", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ebisucho_hankai", "lang": "en", "text": "Ebisuchō", "source": "official"}
@@ -23666,6 +23669,9 @@
 - {"entity_type": "node", "id": "n_ichinotorii", "lang": "ja", "text": "一の鳥居", "kana": "いちのとりい", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_ichinotorii", "lang": "ko", "text": "이치노토리이", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ichinotorii", "lang": "en", "text": "Ichinotorii", "source": "official"}
+- {"entity_type": "node", "id": "n_ichinotorii_old", "lang": "ja", "text": "一の鳥居（旧）", "kana": "いちのとりい", "source": "wikipedia", "reading_source": "auto:station_db"}
+- {"entity_type": "node", "id": "n_ichinotorii_old", "lang": "ko", "text": "이치노토리이(구)", "source": "namuwiki", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_ichinotorii_old", "lang": "en", "text": "Ichinotorii (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_uneno", "lang": "ja", "text": "畦野", "kana": "うねの", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_uneno", "lang": "ko", "text": "우네노", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_uneno", "lang": "en", "text": "Uneno", "source": "official"}
@@ -23851,13 +23857,13 @@
 - {"entity_type": "node", "id": "n_kaigandori", "lang": "en", "text": "Kaigan-dori", "source": "official"}
 - {"entity_type": "node", "id": "n_kaigandori_old", "lang": "ja", "text": "海岸通（旧）", "kana": "かいがんどおり", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kaigandori_old", "lang": "ko", "text": "카이간도리(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_kaigandori_old", "lang": "en", "text": "Kaigandori (old)", "source": "rule"}
+- {"entity_type": "node", "id": "n_kaigandori_old", "lang": "en", "text": "Kaigan-dori (old)", "source": "rule"}
 - {"entity_type": "node", "id": "n_motoujinaguchi", "lang": "ja", "text": "元宇品口", "kana": "もとうじなぐち", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_motoujinaguchi", "lang": "ko", "text": "모토우지나구치", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_motoujinaguchi", "lang": "en", "text": "Motoujina-guchi", "source": "official"}
 - {"entity_type": "node", "id": "n_hiroshimako_old", "lang": "ja", "text": "広島港（旧）", "kana": "ひろしまこう", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_hiroshimako_old", "lang": "ko", "text": "히로시마항(구)", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_hiroshimako_old", "lang": "en", "text": "Hiroshimako (old)", "source": "rule"}
+- {"entity_type": "node", "id": "n_hiroshimako_old", "lang": "en", "text": "Hiroshima-Port (old)", "source": "rule"}
 - {"entity_type": "node", "id": "n_hiroshimako", "lang": "ja", "text": "広島港", "kana": "ひろしまこう", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_hiroshimako", "lang": "ko", "text": "히로시마항", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_hiroshimako", "lang": "en", "text": "Hiroshima-Port", "source": "official"}
@@ -23953,7 +23959,7 @@
 - {"entity_type": "node", "id": "n_hirodenitsukaichi", "lang": "en", "text": "Hiroden-itsukaichi", "source": "official"}
 - {"entity_type": "node", "id": "n_hirodenitsukaichi_old", "lang": "ja", "text": "広電五日市（旧）", "kana": "ひろでんいつかいち", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_hirodenitsukaichi_old", "lang": "ko", "text": "히로덴이츠카이치(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_hirodenitsukaichi_old", "lang": "en", "text": "Hiroden'itsukaichi (old)", "source": "rule"}
+- {"entity_type": "node", "id": "n_hirodenitsukaichi_old", "lang": "en", "text": "Hiroden-itsukaichi (old)", "source": "rule"}
 - {"entity_type": "node", "id": "n_saekikuyakushomae", "lang": "ja", "text": "佐伯区役所前", "kana": "さえきくやくしょまえ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_saekikuyakushomae", "lang": "ko", "text": "사에키쿠야쿠쇼마에", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_saekikuyakushomae", "lang": "en", "text": "Saeki-kuyakusho-mae", "source": "official"}
@@ -24079,7 +24085,7 @@
 - {"entity_type": "node", "id": "n_takamatsu_chikko", "lang": "en", "text": "Takamatsu-Chikko", "source": "official"}
 - {"entity_type": "node", "id": "n_takamatsu_chikko_old", "lang": "ja", "text": "高松築港（旧）", "kana": "たかまつちっこう", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_takamatsu_chikko_old", "lang": "ko", "text": "타카마츠칫코(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_takamatsu_chikko_old", "lang": "en", "text": "Takamatsu Chikko (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_takamatsu_chikko_old", "lang": "en", "text": "Takamatsu-Chikko (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_kataharamachi_takamatsu_kotohira", "lang": "ja", "text": "片原町", "kana": "かたはらまち", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kataharamachi_takamatsu_kotohira", "lang": "ko", "text": "카타하라마치", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kataharamachi_takamatsu_kotohira", "lang": "en", "text": "Kataharamachi", "source": "official"}
@@ -24958,7 +24964,7 @@
 - {"entity_type": "node", "id": "n_stadium_city_south", "lang": "en", "text": "Stadium City South", "source": "official"}
 - {"entity_type": "node", "id": "n_yachiyomachi_old", "lang": "ja", "text": "八千代町（旧）", "kana": "やちよまち", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_yachiyomachi_old", "lang": "ko", "text": "야치요마치(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_yachiyomachi_old", "lang": "en", "text": "Yachiyomachi (old)", "source": "rule"}
+- {"entity_type": "node", "id": "n_yachiyomachi_old", "lang": "en", "text": "Yachiyo-machi (old)", "source": "rule"}
 - {"entity_type": "node", "id": "n_yachiyomachi", "lang": "ja", "text": "八千代町", "kana": "やちよまち", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_yachiyomachi", "lang": "ko", "text": "야치요마치", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_yachiyomachi", "lang": "en", "text": "Yachiyo-machi", "source": "official"}
@@ -27340,7 +27346,7 @@
 - {"entity_type": "node", "id": "n_nishijin", "lang": "en", "text": "Nishijin", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_higashi_karatsu_old", "lang": "ja", "text": "東唐津（旧）", "kana": "ひがしからつ", "source": "noritsubushi", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_higashi_karatsu_old", "lang": "ko", "text": "히가시카라츠(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_higashi_karatsu_old", "lang": "en", "text": "Higashikaratsu (old)", "source": "rule"}
+- {"entity_type": "node", "id": "n_higashi_karatsu_old", "lang": "en", "text": "Higashi-Karatsu (old)", "source": "rule"}
 - {"entity_type": "node", "id": "n_kagami", "lang": "ja", "text": "鏡", "kana": "かがみ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kagami", "lang": "ko", "text": "카가미", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kagami", "lang": "en", "text": "Kagami", "source": "wikidata"}
@@ -29337,7 +29343,7 @@
 - {"entity_type": "node", "id": "n_kikuchi", "lang": "en", "text": "Kikuchi", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_saishun_iryo_center_mae_old", "lang": "ja", "text": "再春医療センター前（旧）", "kana": "さいしゅんいりょうせんたーまえ", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_saishun_iryo_center_mae_old", "lang": "ko", "text": "사이슌이료센터마에(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_saishun_iryo_center_mae_old", "lang": "en", "text": "Saishun'iryo Center-mae (old)", "source": "rule"}
+- {"entity_type": "node", "id": "n_saishun_iryo_center_mae_old", "lang": "en", "text": "SaishunIryoCenter-mae (old)", "source": "rule"}
 - {"entity_type": "node", "id": "n_higashi_takashima", "lang": "ja", "text": "東高島", "kana": "ひがしたかしま", "source": "noritsubushi", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_takashima_freight", "lang": "ja", "text": "高島", "source": "noritsubushi", "kana": "たかしま", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_tabata_signal", "lang": "ja", "text": "田端信号場", "source": "noritsubushi", "kana": "たばたしんごうじょう", "reading_source": "hand:node_fix"}
@@ -29489,7 +29495,7 @@
 - {"entity_type": "node", "id": "n_iizaka_onsen", "lang": "en", "text": "Iizakaonsen", "source": "official"}
 - {"entity_type": "node", "id": "n_iizaka_onsen_old", "lang": "ja", "text": "飯坂温泉（旧）", "kana": "いいざかおんせん", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_iizaka_onsen_old", "lang": "ko", "text": "이자카온센(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_iizaka_onsen_old", "lang": "en", "text": "Iizaka Onsen (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_iizaka_onsen_old", "lang": "en", "text": "Iizakaonsen (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_muikamachi_hokuetsu_express", "lang": "ja", "text": "六日町", "kana": "むいかまち", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_muikamachi_hokuetsu_express", "lang": "ko", "text": "무이카마치", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_muikamachi_hokuetsu_express", "lang": "en", "text": "Muikamachi", "source": "official"}
@@ -29537,7 +29543,7 @@
 - {"entity_type": "node", "id": "n_miyoshicho", "lang": "en", "text": "Miyoshicyo", "source": "official"}
 - {"entity_type": "node", "id": "n_miyoshicho_old", "lang": "ja", "text": "三好町（旧）", "kana": "みよしちょう", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_miyoshicho_old", "lang": "ko", "text": "미요시초(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_miyoshicho_old", "lang": "en", "text": "Miyoshicho (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_miyoshicho_old", "lang": "en", "text": "Miyoshicyo (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_akasakaue", "lang": "ja", "text": "赤坂上", "kana": "あかさかうえ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_akasakaue", "lang": "ko", "text": "아카사카우에", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_akasakaue", "lang": "en", "text": "Akasakaue", "source": "official"}
@@ -31534,7 +31540,7 @@
 - {"entity_type": "node", "id": "n_mabashi_ryutetsu", "lang": "en", "text": "Mabashi", "source": "official"}
 - {"entity_type": "node", "id": "n_koya_ryutetsu_old", "lang": "ja", "text": "幸谷（旧）", "kana": "こうや", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_koya_ryutetsu_old", "lang": "ko", "text": "코야(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_koya_ryutetsu_old", "lang": "en", "text": "Koya (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_koya_ryutetsu_old", "lang": "en", "text": "Kōya (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_koya_ryutetsu", "lang": "ja", "text": "幸谷", "kana": "こうや", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_koya_ryutetsu", "lang": "ko", "text": "코야", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_koya_ryutetsu", "lang": "en", "text": "Kōya", "source": "official"}
@@ -32366,7 +32372,7 @@
 - {"entity_type": "node", "id": "n_nojimakoen", "lang": "en", "text": "Nojimakōen", "source": "official"}
 - {"entity_type": "node", "id": "n_kanazawa_hakkei_yokohama_seaside_line_kanazawa_seaside_old", "lang": "ja", "text": "金沢八景（旧）", "kana": "かなざわはっけい", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kanazawa_hakkei_yokohama_seaside_line_kanazawa_seaside_old", "lang": "ko", "text": "카나자와핫케이(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_kanazawa_hakkei_yokohama_seaside_line_kanazawa_seaside_old", "lang": "en", "text": "Kanazawa-hakkei (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_kanazawa_hakkei_yokohama_seaside_line_kanazawa_seaside_old", "lang": "en", "text": "Kanazawa-Hakkei (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_kanazawa_hakkei_yokohama_seaside_line_kanazawa_seaside", "lang": "ja", "text": "金沢八景", "kana": "かなざわはっけい", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kanazawa_hakkei_yokohama_seaside_line_kanazawa_seaside", "lang": "ko", "text": "카나자와핫케이", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kanazawa_hakkei_yokohama_seaside_line_kanazawa_seaside", "lang": "en", "text": "Kanazawa-Hakkei", "source": "official"}
@@ -34176,7 +34182,7 @@
 - {"entity_type": "node", "id": "n_shintoyokawa", "lang": "ko", "text": "신토요카와", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shintoyokawa", "lang": "en", "text": "Shintoyokawa", "source": "rule"}
 - {"entity_type": "node", "id": "n_haida", "lang": "ja", "text": "拝田", "kana": "はいた", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_haida", "lang": "ko", "text": "하이다", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_haida", "lang": "ko", "text": "하이타", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_haida", "lang": "en", "text": "Haita", "source": "rule"}
 - {"entity_type": "node", "id": "n_mimatagawa", "lang": "ja", "text": "三又川", "kana": "みつまたがわ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_mimatagawa", "lang": "ko", "text": "미츠마타가와", "source": "rule", "checked": "2026-11-20"}
@@ -34196,7 +34202,7 @@
 - {"entity_type": "node", "id": "n_sannomaru", "lang": "en", "text": "Sannomaru", "source": "rule"}
 - {"entity_type": "node", "id": "n_nogami_tomo_railway", "lang": "ja", "text": "野上", "source": "wikipedia+n05", "kana": "のがみ", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_kusadoinari", "lang": "ja", "text": "草戸稲荷", "kana": "くさといなり", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_kusadoinari", "lang": "ko", "text": "쿠사도이나리", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_kusadoinari", "lang": "ko", "text": "쿠사토이나리", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kusadoinari", "lang": "en", "text": "Kusatoinari", "source": "rule"}
 - {"entity_type": "node", "id": "n_hanzaka", "lang": "ja", "text": "半坂", "kana": "はんざか", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_hanzaka", "lang": "ko", "text": "한자카", "source": "rule", "checked": "2026-11-20"}
@@ -34388,7 +34394,7 @@
 - {"entity_type": "node", "id": "n_shinobihiro", "lang": "ko", "text": "신오비히로", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shinobihiro", "lang": "en", "text": "Shin'obihiro", "source": "rule"}
 - {"entity_type": "node", "id": "n_myojokomae", "lang": "ja", "text": "明星校前", "kana": "めいせいこうまえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_myojokomae", "lang": "ko", "text": "묘조코마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_myojokomae", "lang": "ko", "text": "메이세이코마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_myojokomae", "lang": "en", "text": "Meiseiko-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_yonchumae", "lang": "ja", "text": "四中前", "kana": "よんちゅうまえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_yonchumae", "lang": "ko", "text": "욘츄마에", "source": "rule", "checked": "2026-11-20"}
@@ -34482,7 +34488,7 @@
 - {"entity_type": "node", "id": "n_yoshioka", "lang": "ko", "text": "요시오카", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_yoshioka", "lang": "en", "text": "Yoshioka", "source": "rule"}
 - {"entity_type": "node", "id": "n_owarawa", "lang": "ja", "text": "大童", "kana": "おおわら", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_owarawa", "lang": "ko", "text": "오와라와", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_owarawa", "lang": "ko", "text": "오와라", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_owarawa", "lang": "en", "text": "Owara", "source": "rule"}
 - {"entity_type": "node", "id": "n_ohira", "lang": "ja", "text": "大衡", "kana": "おおひら", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_ohira", "lang": "ko", "text": "오히라", "source": "rule", "checked": "2026-11-20"}
@@ -34682,7 +34688,7 @@
 - {"entity_type": "node", "id": "n_kusatsu_onsen", "lang": "ko", "text": "쿠사츠온센", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kusatsu_onsen", "lang": "en", "text": "Kusatsu-Onsen", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_saidaijiichi", "lang": "ja", "text": "西大寺市", "kana": "さいだいじし", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_saidaijiichi", "lang": "ko", "text": "사이다이지이치", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_saidaijiichi", "lang": "ko", "text": "사이다이지시", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_saidaijiichi", "lang": "en", "text": "Saidaijishi", "source": "rule"}
 - {"entity_type": "node", "id": "n_hirotani", "lang": "ja", "text": "広谷", "kana": "ひろたに", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_hirotani", "lang": "ko", "text": "히로타니", "source": "rule", "checked": "2026-11-20"}
@@ -34694,7 +34700,7 @@
 - {"entity_type": "node", "id": "n_nagatoshi_ryobi", "lang": "ko", "text": "나가토시", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nagatoshi_ryobi", "lang": "en", "text": "Nagatoshi", "source": "rule"}
 - {"entity_type": "node", "id": "n_saida_ryobi", "lang": "ja", "text": "財田", "kana": "さいでん", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_saida_ryobi", "lang": "ko", "text": "사이다", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_saida_ryobi", "lang": "ko", "text": "사이덴", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_saida_ryobi", "lang": "en", "text": "Saiden", "source": "rule"}
 - {"entity_type": "node", "id": "n_daishi", "lang": "ja", "text": "大師", "source": "wikipedia+n05", "kana": "だいし", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_fujiwara", "lang": "ja", "text": "藤原", "kana": "ふじわら", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
@@ -36800,7 +36806,7 @@
 - {"entity_type": "node", "id": "n_nonoichinishiguchi", "lang": "ko", "text": "노노이치니시구치", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nonoichinishiguchi", "lang": "en", "text": "Nonoichinishiguchi", "source": "rule"}
 - {"entity_type": "node", "id": "n_taiheiji", "lang": "ja", "text": "太平寺", "kana": "たへいじ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_taiheiji", "lang": "ko", "text": "타이헤이지", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_taiheiji", "lang": "ko", "text": "타헤이지", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_taiheiji", "lang": "en", "text": "Taheiji", "source": "rule"}
 - {"entity_type": "node", "id": "n_inari_shokin", "lang": "ja", "text": "稲荷", "source": "wikipedia+n05", "kana": "いなり", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_mikkaichi_shokin", "lang": "ja", "text": "三日市", "source": "wikipedia+n05", "kana": "みっかいち", "reading_source": "hand:node_fix"}
@@ -37423,7 +37429,7 @@
 - {"entity_type": "node", "id": "n_higashi_aoyama_niigata", "lang": "en", "text": "Higashiaoyama", "source": "hand"}
 - {"entity_type": "node", "id": "n_heijima_old", "lang": "ja", "text": "平島（旧）", "kana": "へいじま", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_heijima_old", "lang": "ko", "text": "헤이지마(구)", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_heijima_old", "lang": "en", "text": "Heizima (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_heijima_old", "lang": "en", "text": "Heijima (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_heijima", "lang": "ja", "text": "平島", "kana": "へいじま", "source": "wikipedia+n05", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_heijima", "lang": "ko", "text": "헤이지마", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_heijima", "lang": "en", "text": "Heijima", "source": "hand"}
@@ -37558,7 +37564,7 @@
 - {"entity_type": "node", "id": "n_kamuikotan", "lang": "en", "text": "Kamuikotan", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_waka_sennin_kitakami", "lang": "ja", "text": "和賀仙人（旧）", "kana": "わかせんにん", "source": "wikipedia+n05", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_waka_sennin_kitakami", "lang": "ko", "text": "와카센닌(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_waka_sennin_kitakami", "lang": "en", "text": "Waka-Sennin (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_waka_sennin_kitakami", "lang": "en", "text": "Wakasennin (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_oarasawa", "lang": "ja", "text": "大荒沢", "kana": "おおあらさわ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_oarasawa", "lang": "ko", "text": "오아라사와", "source": "hand", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_oarasawa", "lang": "en", "text": "Oarasawa", "source": "hand"}
@@ -37576,7 +37582,7 @@
 - {"entity_type": "node", "id": "n_ogiri", "lang": "en", "text": "Ogiri", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_no_hokuriku_main", "lang": "ja", "text": "能生（旧）", "kana": "のう", "source": "wikipedia+n05", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_no_hokuriku_main", "lang": "ko", "text": "노우(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_no_hokuriku_main", "lang": "en", "text": "No (old)", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_no_hokuriku_main", "lang": "en", "text": "Nō (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_tsutsuishi_hokuriku_main", "lang": "ja", "text": "筒石（旧）", "kana": "つついし", "source": "wikipedia+n05", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_tsutsuishi_hokuriku_main", "lang": "ko", "text": "츠츠이시(구)", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_tsutsuishi_hokuriku_main", "lang": "en", "text": "Tsutsuishi (old)", "source": "wikidata"}
@@ -37701,10 +37707,10 @@
 - {"entity_type": "node", "id": "n_nikkoohira", "lang": "ko", "text": "닛코오히라", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nikkoohira", "lang": "en", "text": "Nikkoohira", "source": "rule"}
 - {"entity_type": "node", "id": "n_nikkoojuki", "lang": "ja", "text": "日鉱大志生木", "kana": "にっこうおおじゅうき", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_nikkoojuki", "lang": "ko", "text": "닛코오슈키", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_nikkoojuki", "lang": "ko", "text": "닛코오주키", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nikkoojuki", "lang": "en", "text": "Nikkoojuki", "source": "rule"}
 - {"entity_type": "node", "id": "n_nikkokoshuki", "lang": "ja", "text": "日鉱小志生木", "kana": "にっこうこじゅうき", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_nikkokoshuki", "lang": "ko", "text": "닛코코슈키", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_nikkokoshuki", "lang": "ko", "text": "닛코코주키", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nikkokoshuki", "lang": "en", "text": "Nikkokojuki", "source": "rule"}
 - {"entity_type": "node", "id": "n_nikkokarako", "lang": "ja", "text": "日鉱辛幸", "kana": "にっこうからこう", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_nikkokarako", "lang": "ko", "text": "닛코카라코", "source": "rule", "checked": "2026-11-20"}
@@ -37791,10 +37797,10 @@
 - {"entity_type": "node", "id": "n_yojonijutchome", "lang": "ko", "text": "요조니줏초메", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_yojonijutchome", "lang": "en", "text": "Yojonijutchome", "source": "rule"}
 - {"entity_type": "node", "id": "n_ushubetsu", "lang": "ja", "text": "牛朱別", "kana": "うししゅべつ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_ushubetsu", "lang": "ko", "text": "우슈베츠", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_ushubetsu", "lang": "ko", "text": "우시슈베츠", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ushubetsu", "lang": "en", "text": "Ushishubetsu", "source": "rule"}
 - {"entity_type": "node", "id": "n_asahikawaoiwake", "lang": "ja", "text": "旭川追分", "kana": "あさひがわおいわけ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_asahikawaoiwake", "lang": "ko", "text": "아사히카와오이와케", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_asahikawaoiwake", "lang": "ko", "text": "아사히가와오이와케", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_asahikawaoiwake", "lang": "en", "text": "Asahigawaoiwake", "source": "rule"}
 - {"entity_type": "node", "id": "n_nigosen", "lang": "ja", "text": "二号線", "kana": "にごうせん", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_nigosen", "lang": "ko", "text": "니고센", "source": "rule", "checked": "2026-11-20"}
@@ -37816,15 +37822,15 @@
 - {"entity_type": "node", "id": "n_jugo", "lang": "ko", "text": "주고", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_jugo", "lang": "en", "text": "Jugo", "source": "rule"}
 - {"entity_type": "node", "id": "n_kyugo", "lang": "ja", "text": "九号", "kana": "くごう", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_kyugo", "lang": "ko", "text": "큐고", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_kyugo", "lang": "ko", "text": "쿠고", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kyugo", "lang": "en", "text": "Kugo", "source": "rule"}
 - {"entity_type": "node", "id": "n_nishikawa_asahikawa", "lang": "ja", "text": "西川", "source": "wikipedia+n05", "kana": "にしかわ", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_nishirokugo", "lang": "ja", "text": "西六号", "kana": "にしろくごう", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_nishirokugo", "lang": "ko", "text": "니시로쿠고", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nishirokugo", "lang": "en", "text": "Nishirokugo", "source": "rule"}
-- {"entity_type": "node", "id": "n_higashikawagakko", "lang": "ja", "text": "東川学校", "kana": "ひがしかわがっこう", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_higashikawagakko", "lang": "ko", "text": "히가시카와갓코", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_higashikawagakko", "lang": "en", "text": "Higashikawagakko", "source": "rule"}
+- {"entity_type": "node", "id": "n_higashikawagakko", "lang": "ja", "text": "東川学校前", "kana": "ひがしかわがっこうまえ", "source": "hand", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_higashikawagakko", "lang": "ko", "text": "히가시카와갓코마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_higashikawagakko", "lang": "en", "text": "Higashikawa-gakko-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_higashikawa", "lang": "ja", "text": "東川", "kana": "ひがしかわ", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_higashikawa", "lang": "ko", "text": "히가시카와", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_higashikawa", "lang": "en", "text": "Higashikawa", "source": "rule"}
@@ -37901,17 +37907,17 @@
 - {"entity_type": "node", "id": "n_irisawa", "lang": "ko", "text": "이리사와", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_irisawa", "lang": "en", "text": "Irisawa", "source": "rule"}
 - {"entity_type": "node", "id": "n_junizakaue", "lang": "ja", "text": "拾弐坂上", "kana": "じゅうにさかうえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_junizakaue", "lang": "ko", "text": "주니자카우에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_junizakaue", "lang": "ko", "text": "주니사카우에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_junizakaue", "lang": "en", "text": "Junisakaue", "source": "rule"}
 - {"entity_type": "node", "id": "n_okage", "lang": "ja", "text": "御蔭", "kana": "みかげ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_okage", "lang": "ko", "text": "오카게", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_okage", "lang": "ko", "text": "미카게", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_okage", "lang": "en", "text": "Mikage", "source": "rule"}
 - {"entity_type": "node", "id": "n_oriharashita", "lang": "ja", "text": "折原下", "kana": "おりはらした", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_oriharashita", "lang": "ko", "text": "오리하라시타", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_oriharashita", "lang": "en", "text": "Oriharashita", "source": "rule"}
 - {"entity_type": "node", "id": "n_ropponmatsu_ikaho", "lang": "ja", "text": "六本松", "source": "wikipedia+n05", "kana": "ろっぽんまつ", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_ohinataryoyoshomae", "lang": "ja", "text": "大日向療養所前", "kana": "おおひなたりょうようじょまえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_ohinataryoyoshomae", "lang": "ko", "text": "오히나타료요쇼마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_ohinataryoyoshomae", "lang": "ko", "text": "오히나타료요조마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ohinataryoyoshomae", "lang": "en", "text": "Ohinataryoyojo-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_hanareyama", "lang": "ja", "text": "離山", "kana": "はなれやま", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_hanareyama", "lang": "ko", "text": "하나레야마", "source": "rule", "checked": "2026-11-20"}
@@ -37928,10 +37934,10 @@
 - {"entity_type": "node", "id": "n_maebashi_ekimae", "lang": "en", "text": "Maebashi-ekimae", "source": "rule"}
 - {"entity_type": "node", "id": "n_shokokaigishomae_maebashi", "lang": "ja", "text": "商工会議所前", "source": "wikipedia+n05", "kana": "しょうこうかいぎしょまえ", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_kuruwamachi", "lang": "ja", "text": "曲輪町", "kana": "くるわちょう", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_kuruwamachi", "lang": "ko", "text": "쿠루와마치", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_kuruwamachi", "lang": "ko", "text": "쿠루와초", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kuruwamachi", "lang": "en", "text": "Kuruwacho", "source": "rule"}
 - {"entity_type": "node", "id": "n_tatsukawamachiiriguchi", "lang": "ja", "text": "立川町入口", "kana": "たてかわちょういりぐち", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_tatsukawamachiiriguchi", "lang": "ko", "text": "타츠카와마치이리구치", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_tatsukawamachiiriguchi", "lang": "ko", "text": "타테카와초이리구치", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_tatsukawamachiiriguchi", "lang": "en", "text": "Tatekawachoiriguchi", "source": "rule"}
 - {"entity_type": "node", "id": "n_iwagami", "lang": "ja", "text": "岩神", "kana": "いわがみ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_iwagami", "lang": "ko", "text": "이와가미", "source": "rule", "checked": "2026-11-20"}
@@ -37955,7 +37961,7 @@
 - {"entity_type": "node", "id": "n_aramaki", "lang": "en", "text": "Aramaki", "source": "rule"}
 - {"entity_type": "node", "id": "n_sekine_maebashi", "lang": "ja", "text": "関根", "source": "wikipedia+n05", "kana": "せきね", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_hokkesawabashi", "lang": "ja", "text": "法華沢橋", "kana": "ほっけざわばし", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_hokkesawabashi", "lang": "ko", "text": "홋케사와바시", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_hokkesawabashi", "lang": "ko", "text": "홋케자와바시", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_hokkesawabashi", "lang": "en", "text": "Hokkezawabashi", "source": "rule"}
 - {"entity_type": "node", "id": "n_taguchi", "lang": "ja", "text": "田口", "kana": "たぐち", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_taguchi", "lang": "ko", "text": "타구치", "source": "rule", "checked": "2026-11-20"}
@@ -37976,7 +37982,7 @@
 - {"entity_type": "node", "id": "n_takasaki_ekimae", "lang": "ko", "text": "타카사키에키마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_takasaki_ekimae", "lang": "en", "text": "Takasaki-ekimae", "source": "rule"}
 - {"entity_type": "node", "id": "n_shinmachikobanmae", "lang": "ja", "text": "新町交番前", "kana": "あらまちこうばんまえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_shinmachikobanmae", "lang": "ko", "text": "신마치코반마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_shinmachikobanmae", "lang": "ko", "text": "아라마치코반마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shinmachikobanmae", "lang": "en", "text": "Aramachikoban-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_otemachi", "lang": "ja", "text": "大手町", "kana": "おおてまち", "source": "wikipedia+n05", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_otemachi", "lang": "ko", "text": "오테마치", "source": "namuwiki", "checked": "2026-11-20"}
@@ -38003,7 +38009,7 @@
 - {"entity_type": "node", "id": "n_mitsudera", "lang": "ko", "text": "미츠데라", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_mitsudera", "lang": "en", "text": "Mitsudera", "source": "rule"}
 - {"entity_type": "node", "id": "n_munetaka", "lang": "ja", "text": "棟高", "kana": "むなだか", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_munetaka", "lang": "ko", "text": "무네타카", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_munetaka", "lang": "ko", "text": "무나다카", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_munetaka", "lang": "en", "text": "Munadaka", "source": "rule"}
 - {"entity_type": "node", "id": "n_kannonjiura", "lang": "ja", "text": "観音寺裏", "kana": "かんのんじうら", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_kannonjiura", "lang": "ko", "text": "칸논지우라", "source": "rule", "checked": "2026-11-20"}
@@ -38245,7 +38251,7 @@
 - {"entity_type": "node", "id": "n_honmyojiguchi", "lang": "ko", "text": "혼묘지구치", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_honmyojiguchi", "lang": "en", "text": "Hommyojiguchi", "source": "rule"}
 - {"entity_type": "node", "id": "n_marugametorimachi", "lang": "ja", "text": "丸亀通町", "kana": "まるがめとおりちょう", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_marugametorimachi", "lang": "ko", "text": "마루가메토리마치", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_marugametorimachi", "lang": "ko", "text": "마루가메토리초", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_marugametorimachi", "lang": "en", "text": "Marugametoricho", "source": "rule"}
 - {"entity_type": "node", "id": "n_kameyamakoenmae", "lang": "ja", "text": "亀山公園前", "kana": "かめやまこうえんまえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_kameyamakoenmae", "lang": "ko", "text": "카메야마코엔마에", "source": "rule", "checked": "2026-11-20"}
@@ -38254,10 +38260,10 @@
 - {"entity_type": "node", "id": "n_gurandomae", "lang": "ko", "text": "그랜드마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_gurandomae", "lang": "en", "text": "Gurando-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_nakafuhonshamae", "lang": "ja", "text": "中府本社前", "kana": "なかぶほんしゃまえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_nakafuhonshamae", "lang": "ko", "text": "나카후혼샤마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_nakafuhonshamae", "lang": "ko", "text": "나카부혼샤마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nakafuhonshamae", "lang": "en", "text": "Nakabuhonsha-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_banjin", "lang": "ja", "text": "番神", "kana": "ばんしん", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_banjin", "lang": "ko", "text": "반진", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_banjin", "lang": "ko", "text": "반신", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_banjin", "lang": "en", "text": "Banshin", "source": "rule"}
 - {"entity_type": "node", "id": "n_tamura_marugame", "lang": "ja", "text": "田村", "source": "wikipedia+n05", "kana": "たむら", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_minami", "lang": "ja", "text": "南", "kana": "みなみ", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
@@ -39257,7 +39263,7 @@
 - {"entity_type": "node", "id": "n_tosakicho", "lang": "ko", "text": "토사키초", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_tosakicho", "lang": "en", "text": "Tosakicho", "source": "rule"}
 - {"entity_type": "node", "id": "n_tosakiguchi", "lang": "ja", "text": "戸崎口", "kana": "とざきぐち", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_tosakiguchi", "lang": "ko", "text": "토사키구치", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_tosakiguchi", "lang": "ko", "text": "토자키구치", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_tosakiguchi", "lang": "en", "text": "Tozakiguchi", "source": "rule"}
 - {"entity_type": "node", "id": "n_kitabane", "lang": "ja", "text": "北羽根", "kana": "きたばね", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_kitabane", "lang": "ko", "text": "키타바네", "source": "rule", "checked": "2026-11-20"}
@@ -39352,7 +39358,7 @@
 - {"entity_type": "node", "id": "n_kudanue", "lang": "ko", "text": "쿠단우에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kudanue", "lang": "en", "text": "Kudan'ue", "source": "rule"}
 - {"entity_type": "node", "id": "n_iigura_1_chome", "lang": "ja", "text": "飯倉一丁目", "kana": "いいくらいっちょうめ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_iigura_1_chome", "lang": "ko", "text": "이구라잇초메", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_iigura_1_chome", "lang": "ko", "text": "이쿠라잇초메", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_iigura_1_chome", "lang": "en", "text": "Iikura 1-chome", "source": "rule"}
 - {"entity_type": "node", "id": "n_higashi_azabu_1_chome", "lang": "ja", "text": "東麻布一丁目", "kana": "ひがしあざぶいっちょうめ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_higashi_azabu_1_chome", "lang": "ko", "text": "히가시아자부잇초메", "source": "rule", "checked": "2026-11-20"}
@@ -39492,7 +39498,7 @@
 - {"entity_type": "node", "id": "n_minamiokajimacho", "lang": "ko", "text": "미나미오카지마초", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_minamiokajimacho", "lang": "en", "text": "Minamiokajimacho", "source": "rule"}
 - {"entity_type": "node", "id": "n_taiunbashidori", "lang": "ja", "text": "大運橋通", "kana": "だいうんばしどおり", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_taiunbashidori", "lang": "ko", "text": "타이운바시도리", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_taiunbashidori", "lang": "ko", "text": "다이운바시도리", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_taiunbashidori", "lang": "en", "text": "Daiumbashidori", "source": "rule"}
 - {"entity_type": "node", "id": "n_tsurumachishakomae", "lang": "ja", "text": "鶴町車庫前", "kana": "つるまちしゃこまえ", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_tsurumachishakomae", "lang": "ko", "text": "츠루마치샤코마에", "source": "rule", "checked": "2026-11-20"}
@@ -39647,7 +39653,7 @@
 - {"entity_type": "node", "id": "n_sakaemachi_ekimae", "lang": "ko", "text": "사카에마치에키마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_sakaemachi_ekimae", "lang": "en", "text": "Sakaemachi-ekimae", "source": "rule"}
 - {"entity_type": "node", "id": "n_ariakemachi", "lang": "ja", "text": "有明町", "kana": "ゆうめいちょう", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_ariakemachi", "lang": "ko", "text": "아리아케마치", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_ariakemachi", "lang": "ko", "text": "유메이초", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ariakemachi", "lang": "en", "text": "Yumeicho", "source": "rule"}
 - {"entity_type": "node", "id": "n_omuta_ekimae", "lang": "ja", "text": "大牟田駅前", "kana": "おおむたえきまえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_omuta_ekimae", "lang": "ko", "text": "오무타에키마에", "source": "rule", "checked": "2026-11-20"}
@@ -39657,7 +39663,7 @@
 - {"entity_type": "node", "id": "n_shiranuimachi", "lang": "en", "text": "Shiranuimachi", "source": "rule"}
 - {"entity_type": "node", "id": "n_shiritsubyoinmae_omutashinai", "lang": "ja", "text": "市立病院前", "source": "wikipedia+n05", "kana": "しりつびょういんまえ", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_shiroganemachi", "lang": "ja", "text": "白金町", "kana": "しろかねまち", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_shiroganemachi", "lang": "ko", "text": "시로가네마치", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_shiroganemachi", "lang": "ko", "text": "시로카네마치", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shiroganemachi", "lang": "en", "text": "Shirokanemachi", "source": "rule"}
 - {"entity_type": "node", "id": "n_suwabashi", "lang": "ja", "text": "諏訪橋", "kana": "すわばし", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_suwabashi", "lang": "ko", "text": "스와바시", "source": "rule", "checked": "2026-11-20"}
@@ -39681,7 +39687,7 @@
 - {"entity_type": "node", "id": "n_shiyakushomae_odawarashinai", "lang": "ja", "text": "市役所前", "source": "wikipedia+n05", "kana": "しやくしょまえ", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_saiwaicho_odawarashinai", "lang": "ja", "text": "幸町", "source": "wikipedia+n05", "kana": "さいわいちょう", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_miyukihama", "lang": "ja", "text": "御幸浜", "kana": "みゆきのはま", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_miyukihama", "lang": "ko", "text": "미유키하마", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_miyukihama", "lang": "ko", "text": "미유키노하마", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_miyukihama", "lang": "en", "text": "Miyukinohama", "source": "rule"}
 - {"entity_type": "node", "id": "n_hakoneguchi", "lang": "ja", "text": "箱根口", "kana": "はこねぐち", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_hakoneguchi", "lang": "ko", "text": "하코네구치", "source": "rule", "checked": "2026-11-20"}
@@ -39789,7 +39795,7 @@
 - {"entity_type": "node", "id": "n_hondori_15_chome", "lang": "en", "text": "Hondori 15-chome", "source": "rule"}
 - {"entity_type": "node", "id": "n_hatake_kure_city_transportation_bureau", "lang": "ja", "text": "畑", "source": "wikipedia+n05", "kana": "はた", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_kuregoshi", "lang": "ja", "text": "呉越", "kana": "くれごえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_kuregoshi", "lang": "ko", "text": "쿠레고시", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_kuregoshi", "lang": "ko", "text": "쿠레고에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kuregoshi", "lang": "en", "text": "Kuregoe", "source": "rule"}
 - {"entity_type": "node", "id": "n_nakahata_kure_city_transportation_bureau", "lang": "ja", "text": "中畑", "source": "wikipedia+n05", "kana": "なかはた", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_hara_kure_city_transportation_bureau", "lang": "ja", "text": "原", "source": "wikipedia+n05", "kana": "はら", "reading_source": "hand:node_fix"}
@@ -39820,7 +39826,7 @@
 - {"entity_type": "node", "id": "n_rinkoichibamae", "lang": "ko", "text": "린코이치바마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_rinkoichibamae", "lang": "en", "text": "Rinkoichiba-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_iwahi", "lang": "ja", "text": "岩樋", "kana": "いわい", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_iwahi", "lang": "ko", "text": "이와히", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_iwahi", "lang": "ko", "text": "이와이", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_iwahi", "lang": "en", "text": "Iwai", "source": "rule"}
 - {"entity_type": "node", "id": "n_tsukumo_kure_city_transportation_bureau", "lang": "ja", "text": "津久茂", "kana": "つくも", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_tsukumo_kure_city_transportation_bureau", "lang": "ko", "text": "츠쿠모", "source": "rule", "checked": "2026-11-20"}
@@ -39869,7 +39875,7 @@
 - {"entity_type": "node", "id": "n_otobashi_shimoegawa", "lang": "ko", "text": "오토바시", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_otobashi_shimoegawa", "lang": "en", "text": "Otobashi", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_yahatanishidori", "lang": "ja", "text": "八幡西通", "kana": "やわたにしどおり", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_yahatanishidori", "lang": "ko", "text": "야하타니시도리", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_yahatanishidori", "lang": "ko", "text": "야와타니시도리", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_yahatanishidori", "lang": "en", "text": "Yawatanishidori", "source": "rule"}
 - {"entity_type": "node", "id": "n_gonyoshi", "lang": "ja", "text": "五女子", "kana": "ごにょうし", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_gonyoshi", "lang": "ko", "text": "고뇨시", "source": "rule", "checked": "2026-11-20"}
@@ -40030,7 +40036,7 @@
 - {"entity_type": "node", "id": "n_asakayamadori", "lang": "ko", "text": "아사카야마도리", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_asakayamadori", "lang": "en", "text": "Asakayamadori", "source": "rule"}
 - {"entity_type": "node", "id": "n_sanposhakomae", "lang": "ja", "text": "三宝車庫前", "kana": "さんぼうしゃこまえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_sanposhakomae", "lang": "ko", "text": "산포샤코마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_sanposhakomae", "lang": "ko", "text": "산보샤코마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_sanposhakomae", "lang": "en", "text": "Sambo-shako-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_kitakoenmae", "lang": "ja", "text": "北公園前", "kana": "きたこうえんまえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_kitakoenmae", "lang": "ko", "text": "키타코엔마에", "source": "rule", "checked": "2026-11-20"}
@@ -40223,7 +40229,7 @@
 - {"entity_type": "node", "id": "n_higashi_watarida_3_chome", "lang": "ko", "text": "히가시와타리다산초메", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_higashi_watarida_3_chome", "lang": "en", "text": "Higashi-Watarida 3-chome", "source": "rule"}
 - {"entity_type": "node", "id": "n_nipponkokanmae", "lang": "ja", "text": "日本鋼管前", "kana": "にほんこうかんまえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_nipponkokanmae", "lang": "ko", "text": "닛폰코칸마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_nipponkokanmae", "lang": "ko", "text": "니혼코칸마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nipponkokanmae", "lang": "en", "text": "Nihonkokan-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_hamacho_3_chome", "lang": "ja", "text": "浜町三丁目", "kana": "はまちょうさんちょうめ", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_hamacho_3_chome", "lang": "ko", "text": "하마초산초메", "source": "rule", "checked": "2026-11-20"}
@@ -40239,7 +40245,7 @@
 - {"entity_type": "node", "id": "n_ikegamishinden", "lang": "ko", "text": "이케가미신덴", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ikegamishinden", "lang": "en", "text": "Ikegamishinden", "source": "rule"}
 - {"entity_type": "node", "id": "n_nipponkokanikegamiseimonmae", "lang": "ja", "text": "日本鋼管池上正門前", "kana": "にほんこうかんいけがみせいもんまえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_nipponkokanikegamiseimonmae", "lang": "ko", "text": "닛폰코칸이케가미세이몬마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_nipponkokanikegamiseimonmae", "lang": "ko", "text": "니혼코칸이케가미세이몬마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nipponkokanikegamiseimonmae", "lang": "en", "text": "Nihonkokan'ikegamiseimon-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_ikegamichumon", "lang": "ja", "text": "池上中門", "kana": "いけがみちゅうもん", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_ikegamichumon", "lang": "ko", "text": "이케가미츄몬", "source": "rule", "checked": "2026-11-20"}
@@ -40337,7 +40343,7 @@
 - {"entity_type": "node", "id": "n_shintokiwabashi", "lang": "ko", "text": "신토키와바시", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shintokiwabashi", "lang": "en", "text": "Shintokiwabashi", "source": "rule"}
 - {"entity_type": "node", "id": "n_nipponginkomae", "lang": "ja", "text": "日本銀行前", "kana": "にほんぎんこうまえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_nipponginkomae", "lang": "ko", "text": "닛폰긴코마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_nipponginkomae", "lang": "ko", "text": "니혼긴코마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nipponginkomae", "lang": "en", "text": "Nihonginko-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_gofukubashi", "lang": "ja", "text": "呉服橋", "kana": "ごふくばし", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_gofukubashi", "lang": "ko", "text": "고후쿠바시", "source": "rule", "checked": "2026-11-20"}
@@ -40419,7 +40425,7 @@
 - {"entity_type": "node", "id": "n_kamiyacho", "lang": "ko", "text": "카미야쵸", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kamiyacho", "lang": "en", "text": "Kamiyacho", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_iigurakatamachi", "lang": "ja", "text": "飯倉片町", "kana": "いいくらかたまち", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_iigurakatamachi", "lang": "ko", "text": "이구라카타마치", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_iigurakatamachi", "lang": "ko", "text": "이쿠라카타마치", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_iigurakatamachi", "lang": "en", "text": "Iikurakatamachi", "source": "rule"}
 - {"entity_type": "node", "id": "n_roppongi_5_chome", "lang": "ja", "text": "六本木五丁目", "kana": "ろっぽんぎごちょうめ", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_roppongi_5_chome", "lang": "ko", "text": "롯폰기고초메", "source": "rule", "checked": "2026-11-20"}
@@ -40461,7 +40467,7 @@
 - {"entity_type": "node", "id": "n_korinjimae", "lang": "ko", "text": "코린지마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_korinjimae", "lang": "en", "text": "Korinji-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_yonohashi", "lang": "ja", "text": "四ノ橋", "kana": "しのはし", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_yonohashi", "lang": "ko", "text": "요노하시", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_yonohashi", "lang": "ko", "text": "시노하시", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_yonohashi", "lang": "en", "text": "Shinohashi", "source": "rule"}
 - {"entity_type": "node", "id": "n_sannohashi", "lang": "ja", "text": "三ノ橋", "kana": "さんのはし", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_sannohashi", "lang": "ko", "text": "산노하시", "source": "rule", "checked": "2026-11-20"}
@@ -40593,9 +40599,9 @@
 - {"entity_type": "node", "id": "n_juniten", "lang": "ja", "text": "十二天", "kana": "じゅうにてん", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_juniten", "lang": "ko", "text": "주니텐", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_juniten", "lang": "en", "text": "Juniten", "source": "rule"}
-- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ja", "text": "大鳥中学校前", "kana": "おおとりちゅうがっこうまえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ko", "text": "오토리츄갓코마에", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "en", "text": "Otori-chugakko-mae", "source": "rule"}
+- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ja", "text": "本牧三渓園前", "kana": "ほんもくさんけいえんまえ", "source": "hand", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ko", "text": "혼모쿠산케이엔마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "en", "text": "Hommokusankeien-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_honmokusankeienshuten", "lang": "ja", "text": "本牧三渓園終点", "kana": "ほんもくさんけいえんしゅうてん", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_honmokusankeienshuten", "lang": "ko", "text": "혼모쿠산케이엔슈텐", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_honmokusankeienshuten", "lang": "en", "text": "Hommokusankeienshuten", "source": "rule"}
@@ -40757,7 +40763,7 @@
 - {"entity_type": "node", "id": "n_soengakkodori", "lang": "ko", "text": "소엔갓코도리", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_soengakkodori", "lang": "en", "text": "Soengakkodori", "source": "rule"}
 - {"entity_type": "node", "id": "n_chuoichibadori", "lang": "ja", "text": "中央市場通", "kana": "ちゅうおうしじょうどおり", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_chuoichibadori", "lang": "ko", "text": "츄오이치바도리", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_chuoichibadori", "lang": "ko", "text": "츄오시조도리", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_chuoichibadori", "lang": "en", "text": "Chuoshijodori", "source": "rule"}
 - {"entity_type": "node", "id": "n_komagata_2_chome", "lang": "ja", "text": "駒形二丁目", "kana": "こまがたにちょうめ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_komagata_2_chome", "lang": "ko", "text": "코마가타니초메", "source": "rule", "checked": "2026-11-20"}
@@ -40984,14 +40990,14 @@
 - {"entity_type": "node", "id": "n_koseishogakkomae", "lang": "ko", "text": "코세이쇼갓코마에", "source": "estimated", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_koseishogakkomae", "lang": "en", "text": "Kosei-shogakko-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_nishiinaei", "lang": "ja", "text": "西稲永", "kana": "にしいなえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_nishiinaei", "lang": "ko", "text": "니시이나에이", "source": "estimated", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_nishiinaei", "lang": "ko", "text": "니시이나에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nishiinaei", "lang": "en", "text": "Nishiinae", "source": "rule"}
 - {"entity_type": "node", "id": "n_atsuta_ekimae", "lang": "ja", "text": "熱田駅前", "kana": "あつたえきまえ", "source": "wikipedia+n05", "reading_source": "auto:n05_line"}
 - {"entity_type": "node", "id": "n_atsuta_ekimae", "lang": "ko", "text": "아츠타에키마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_atsuta_ekimae", "lang": "en", "text": "Atsuta-ekimae", "source": "rule"}
 - {"entity_type": "node", "id": "n_ayameike_chikko_line_nagoya_city", "lang": "ja", "text": "菖蒲池", "source": "wikipedia+n05", "kana": "しょうぶいけ", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_shiratoribashi", "lang": "ja", "text": "白鳥橋", "kana": "しろとりばし", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_shiratoribashi", "lang": "ko", "text": "시라토리바시", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_shiratoribashi", "lang": "ko", "text": "시로토리바시", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shiratoribashi", "lang": "en", "text": "Shirotoribashi", "source": "rule"}
 - {"entity_type": "node", "id": "n_funakata", "lang": "ja", "text": "船方", "kana": "ふなかた", "source": "wikipedia+n05", "reading_source": "auto:n05_line"}
 - {"entity_type": "node", "id": "n_funakata", "lang": "ko", "text": "후나카타", "source": "rule", "checked": "2026-11-20"}
@@ -41637,7 +41643,7 @@
 - {"entity_type": "node", "id": "n_mitejima_kokudo", "lang": "en", "text": "Mitejima", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_tsukuda", "lang": "ja", "text": "佃", "source": "wikipedia+n05", "kana": "つくだ", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_samondonobashi", "lang": "ja", "text": "左門殿橋", "kana": "さもんどばし", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_samondonobashi", "lang": "ko", "text": "사몬도노바시", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_samondonobashi", "lang": "ko", "text": "사몬도바시", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_samondonobashi", "lang": "en", "text": "Samondobashi", "source": "rule"}
 - {"entity_type": "node", "id": "n_kitakuise", "lang": "ja", "text": "北杭瀬", "kana": "きたくいせ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_kitakuise", "lang": "ko", "text": "키타쿠이세", "source": "rule", "checked": "2026-11-20"}
@@ -41721,7 +41727,7 @@
 - {"entity_type": "node", "id": "n_nakamikage", "lang": "ko", "text": "나카미카게", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nakamikage", "lang": "en", "text": "Nakamikage", "source": "rule"}
 - {"entity_type": "node", "id": "n_kamiishiya", "lang": "ja", "text": "上石屋", "kana": "うえいしや", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_kamiishiya", "lang": "ko", "text": "카미이시야", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_kamiishiya", "lang": "ko", "text": "우에이시야", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kamiishiya", "lang": "en", "text": "Ueishiya", "source": "rule"}
 - {"entity_type": "node", "id": "n_tokui", "lang": "ja", "text": "徳井", "kana": "とくい", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_tokui", "lang": "ko", "text": "토쿠이", "source": "rule", "checked": "2026-11-20"}
@@ -41815,7 +41821,7 @@
 - {"entity_type": "node", "id": "n_senbonmarutamachi", "lang": "ko", "text": "센본마루타마치", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_senbonmarutamachi", "lang": "en", "text": "Sembommarutamachi", "source": "rule"}
 - {"entity_type": "node", "id": "n_marutamachishichihonmatsu", "lang": "ja", "text": "丸太町七本松", "kana": "まるたまちななほんまつ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_marutamachishichihonmatsu", "lang": "ko", "text": "마루타마치시치혼마츠", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_marutamachishichihonmatsu", "lang": "ko", "text": "마루타마치나나혼마츠", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_marutamachishichihonmatsu", "lang": "en", "text": "Marutamachinanahommatsu", "source": "rule"}
 - {"entity_type": "node", "id": "n_marutamachionmaedori", "lang": "ja", "text": "丸太町御前通", "kana": "まるたまちおんまえどおり", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_marutamachionmaedori", "lang": "ko", "text": "마루타마치온마에도리", "source": "rule", "checked": "2026-11-20"}
@@ -41930,9 +41936,9 @@
 - {"entity_type": "node", "id": "n_hachiman_1_chome", "lang": "ja", "text": "八幡一丁目", "kana": "はちまんいっちょうめ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_hachiman_1_chome", "lang": "ko", "text": "하치만잇초메", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_hachiman_1_chome", "lang": "en", "text": "Hachiman 1-chome", "source": "rule"}
-- {"entity_type": "node", "id": "n_hachiman_2_chome", "lang": "ja", "text": "八幡二丁目", "kana": "はちまんにちょうめ", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
-- {"entity_type": "node", "id": "n_hachiman_2_chome", "lang": "ko", "text": "하치만니초메", "source": "estimated", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_hachiman_2_chome", "lang": "en", "text": "Hachiman 2-chome", "source": "rule"}
+- {"entity_type": "node", "id": "n_hachiman_2_chome", "lang": "ja", "text": "八幡三丁目", "kana": "はちまんさんちょうめ", "source": "hand", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_hachiman_2_chome", "lang": "ko", "text": "하치만산초메", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_hachiman_2_chome", "lang": "en", "text": "Hachiman 3-chome", "source": "rule"}
 - {"entity_type": "node", "id": "n_hachimanjinjamae", "lang": "ja", "text": "八幡神社前", "kana": "はちまんじんじゃまえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_hachimanjinjamae", "lang": "ko", "text": "하치만진자마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_hachimanjinjamae", "lang": "en", "text": "Hachiman-jinja-mae", "source": "rule"}
@@ -41960,9 +41966,9 @@
 - {"entity_type": "node", "id": "n_gorin_2_chome", "lang": "ja", "text": "五輪二丁目", "kana": "ごりんにちょうめ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_gorin_2_chome", "lang": "ko", "text": "고린니초메", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_gorin_2_chome", "lang": "en", "text": "Gorin 2-chome", "source": "rule"}
-- {"entity_type": "node", "id": "n_haranomachi_ekimae", "lang": "ja", "text": "原町駅前", "kana": "はらのまちえきまえ", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
-- {"entity_type": "node", "id": "n_haranomachi_ekimae", "lang": "ko", "text": "하라노마치에키마에", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_haranomachi_ekimae", "lang": "en", "text": "Haranomachi-ekimae", "source": "rule"}
+- {"entity_type": "node", "id": "n_haranomachi_ekimae", "lang": "ja", "text": "原の町", "kana": "はらのまち", "source": "hand", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_haranomachi_ekimae", "lang": "ko", "text": "하라노마치", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_haranomachi_ekimae", "lang": "en", "text": "Haranomachi", "source": "rule"}
 - {"entity_type": "node", "id": "n_sendai_ekimae", "lang": "ja", "text": "仙台駅前", "kana": "せんだいえきまえ", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_sendai_ekimae", "lang": "ko", "text": "센다이에키마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_sendai_ekimae", "lang": "en", "text": "Sendai-ekimae", "source": "rule"}
@@ -41975,9 +41981,9 @@
 - {"entity_type": "node", "id": "n_ichibanchoyubinkyokumae", "lang": "ja", "text": "一番町郵便局前", "kana": "いちばんちょうゆうびんきょくまえ", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_ichibanchoyubinkyokumae", "lang": "ko", "text": "이치반초유빈쿄쿠마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ichibanchoyubinkyokumae", "lang": "en", "text": "Ichibancho-yubinkyoku-mae", "source": "rule"}
-- {"entity_type": "node", "id": "n_kotosaibanshomae", "lang": "ja", "text": "高等裁判所前", "kana": "こうとうさいばんしょまえ", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
-- {"entity_type": "node", "id": "n_kotosaibanshomae", "lang": "ko", "text": "코토사이반쇼마에", "source": "estimated", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_kotosaibanshomae", "lang": "en", "text": "Kotosaibansho-mae", "source": "rule"}
+- {"entity_type": "node", "id": "n_kotosaibanshomae", "lang": "ja", "text": "裁判所前", "kana": "さいばんしょまえ", "source": "hand", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_kotosaibanshomae", "lang": "ko", "text": "사이반쇼마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_kotosaibanshomae", "lang": "en", "text": "Saibansho-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_katahiraitchomekensatsuchomae", "lang": "ja", "text": "片平一丁目検察庁前", "kana": "かたひらいっちょうめけんさつちょうまえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_katahiraitchomekensatsuchomae", "lang": "ko", "text": "카타히라잇초메켄사츠초마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_katahiraitchomekensatsuchomae", "lang": "en", "text": "Katahiraitchomekensatsucho-mae", "source": "rule"}
@@ -41987,7 +41993,7 @@
 - {"entity_type": "node", "id": "n_shiminkaikanmae_loop_line_sendai_city", "lang": "ja", "text": "市民会館前", "source": "wikipedia+n05", "kana": "しみんかいかんまえ", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_kotsukyokumae_loop_line_sendai_city", "lang": "ja", "text": "交通局前", "source": "wikipedia+n05", "kana": "こうつうきょくまえ", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_kimachidori_2_chome", "lang": "ja", "text": "木町通二丁目", "kana": "きまちとおりにちょうめ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_kimachidori_2_chome", "lang": "ko", "text": "키마치도리니초메", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_kimachidori_2_chome", "lang": "ko", "text": "키마치토리니초메", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kimachidori_2_chome", "lang": "en", "text": "Kimachitori 2-chome", "source": "rule"}
 - {"entity_type": "node", "id": "n_futsukamachi", "lang": "ja", "text": "二日町", "kana": "ふつかまち", "source": "wikipedia+n05", "reading_source": "auto:n05_line"}
 - {"entity_type": "node", "id": "n_futsukamachi", "lang": "ko", "text": "후츠카마치", "source": "rule", "checked": "2026-11-20"}
@@ -42636,9 +42642,9 @@
 - {"entity_type": "node", "id": "n_tenjinshita", "lang": "ja", "text": "天神下", "kana": "てんじんした", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_tenjinshita", "lang": "ko", "text": "텐진시타", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_tenjinshita", "lang": "en", "text": "Tenjinshita", "source": "rule"}
-- {"entity_type": "node", "id": "n_tomizakaue", "lang": "ja", "text": "富坂上", "kana": "とみざかうえ", "source": "wikipedia+n05", "reading_source": "auto:n05_line"}
-- {"entity_type": "node", "id": "n_tomizakaue", "lang": "ko", "text": "토미자카우에", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_tomizakaue", "lang": "en", "text": "Tomizakaue", "source": "rule"}
+- {"entity_type": "node", "id": "n_tomizakaue", "lang": "ja", "text": "富坂上", "kana": "とみさかうえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_tomizakaue", "lang": "ko", "text": "토미사카우에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_tomizakaue", "lang": "en", "text": "Tomisakaue", "source": "rule"}
 - {"entity_type": "node", "id": "n_higashi_ueno_1_chome", "lang": "ja", "text": "東上野一丁目", "kana": "ひがしうえのいっちょうめ", "source": "wikipedia+n05", "reading_source": "auto:n05_line"}
 - {"entity_type": "node", "id": "n_higashi_ueno_1_chome", "lang": "ko", "text": "히가시우에노잇초메", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_higashi_ueno_1_chome", "lang": "en", "text": "Higashi-Ueno 1-chome", "source": "rule"}
@@ -42693,9 +42699,9 @@
 - {"entity_type": "node", "id": "n_sengokucho", "lang": "ja", "text": "千石町", "kana": "せんごくちょう", "source": "wikipedia+n05", "reading_source": "auto:n05_line"}
 - {"entity_type": "node", "id": "n_sengokucho", "lang": "ko", "text": "센고쿠초", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_sengokucho", "lang": "en", "text": "Sengokucho", "source": "rule"}
-- {"entity_type": "node", "id": "n_toyosumibashi", "lang": "ja", "text": "豊住橋", "kana": "とよすみばし", "source": "wikipedia+n05", "reading_source": "auto:n05_line"}
-- {"entity_type": "node", "id": "n_toyosumibashi", "lang": "ko", "text": "토요스미바시", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_toyosumibashi", "lang": "en", "text": "Toyosumibashi", "source": "rule"}
+- {"entity_type": "node", "id": "n_toyosumibashi", "lang": "ja", "text": "豊住橋", "kana": "とよずみばし", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_toyosumibashi", "lang": "ko", "text": "토요즈미바시", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_toyosumibashi", "lang": "en", "text": "Toyozumibashi", "source": "rule"}
 - {"entity_type": "node", "id": "n_toyo_5_chome", "lang": "ja", "text": "東陽五丁目", "kana": "とうようごちょうめ", "source": "wikipedia+n05", "reading_source": "auto:n05_line"}
 - {"entity_type": "node", "id": "n_toyo_5_chome", "lang": "ko", "text": "토요고초메", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_toyo_5_chome", "lang": "en", "text": "Toyo 5-chome", "source": "rule"}
@@ -44177,9 +44183,9 @@
 - {"entity_type": "node", "id": "n_choseiemmae", "lang": "ja", "text": "長生園前", "kana": "ちょうせいえんまえ", "source": "wikipedia+n05", "reading_source": "auto:n05_line"}
 - {"entity_type": "node", "id": "n_choseiemmae", "lang": "ko", "text": "초세이엔마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_choseiemmae", "lang": "en", "text": "Choseien-mae", "source": "rule"}
-- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ja", "text": "札幌医大前", "kana": "さっぽろいだいまえ", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
-- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ko", "text": "삿포로이다이마에", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "en", "text": "Sapporoidai-mae", "source": "rule"}
+- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ja", "text": "医大病院前", "kana": "いだいびょういんまえ", "source": "hand", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ko", "text": "이다이뵤인마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "en", "text": "Idai-byoin-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_tsusankyokumae", "lang": "ja", "text": "通産局前", "kana": "つうさんきょくまえ", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_tsusankyokumae", "lang": "ko", "text": "츠산쿄쿠마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_tsusankyokumae", "lang": "en", "text": "Tsusankyoku-mae", "source": "rule"}
@@ -44231,12 +44237,12 @@
 - {"entity_type": "node", "id": "n_tetsudokanrikyokumae", "lang": "ja", "text": "鉄道管理局前", "kana": "てつどうかんりきょくまえ", "source": "wikipedia+n05", "reading_source": "auto:n05_line"}
 - {"entity_type": "node", "id": "n_tetsudokanrikyokumae", "lang": "ko", "text": "테츠도칸리쿄쿠마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_tetsudokanrikyokumae", "lang": "en", "text": "Tetsudokanrikyoku-mae", "source": "rule"}
-- {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "ja", "text": "五ツ橋", "kana": "いつつばし", "source": "wikipedia+n05", "reading_source": "auto:n05_line"}
-- {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "ko", "text": "이츠츠바시", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "en", "text": "Itsutsubashi", "source": "rule"}
-- {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ja", "text": "荒町日赤病院前", "kana": "あらまちにっせきびょういんまえ", "source": "wikipedia+n05", "reading_source": "auto:n05_line"}
-- {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ko", "text": "아라마치닛세키뵤인마에", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "en", "text": "Aramachinisseki-byoin-mae", "source": "rule"}
+- {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "ja", "text": "五橋電通局前", "kana": "いつつばしでんつうきょくまえ", "source": "hand", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "ko", "text": "이츠츠바시덴츠쿄쿠마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "en", "text": "Itsutsubashidentsukyoku-mae", "source": "rule"}
+- {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ja", "text": "日赤病院前", "kana": "にっせきびょういんまえ", "source": "hand", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ko", "text": "닛세키뵤인마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "en", "text": "Nisseki-byoin-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_ishigakimachi", "lang": "ja", "text": "石垣町", "kana": "いしがきまち", "source": "wikipedia+n05", "reading_source": "auto:n05_line"}
 - {"entity_type": "node", "id": "n_ishigakimachi", "lang": "ko", "text": "이시가키마치", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ishigakimachi", "lang": "en", "text": "Ishigakimachi", "source": "rule"}
@@ -44459,9 +44465,9 @@
 - {"entity_type": "node", "id": "n_kenchomae_nishi_nippon", "lang": "ja", "text": "県庁前", "kana": "けんちょうまえ", "source": "wikipedia+n05", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kenchomae_nishi_nippon", "lang": "ko", "text": "겐초마에", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kenchomae_nishi_nippon", "lang": "en", "text": "Kencho-mae", "source": "rule"}
-- {"entity_type": "node", "id": "n_nishitetsuguraundohoterumae", "lang": "ja", "text": "西鉄グランドホテル前", "kana": "にしてつぐらうんどほてるまえ", "source": "wikipedia+n05", "reading_source": "auto:station_db"}
-- {"entity_type": "node", "id": "n_nishitetsuguraundohoterumae", "lang": "ko", "text": "니시테츠구라운도호테루마에", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_nishitetsuguraundohoterumae", "lang": "en", "text": "Nishi-Tetsuguraundohoteru-mae", "source": "rule"}
+- {"entity_type": "node", "id": "n_nishitetsuguraundohoterumae", "lang": "ja", "text": "西鉄グランドホテル前", "kana": "にしてつぐらんどほてるまえ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_nishitetsuguraundohoterumae", "lang": "ko", "text": "니시테츠그랜드호텔마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_nishitetsuguraundohoterumae", "lang": "en", "text": "Nishitetsugurandohoteru-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_daimyo_2_chome", "lang": "ja", "text": "大名二丁目", "kana": "だいみょうにちょうめ", "source": "wikipedia+n05", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_daimyo_2_chome", "lang": "ko", "text": "다이묘니초메", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_daimyo_2_chome", "lang": "en", "text": "Daimyo 2-chome", "source": "rule"}
@@ -44754,7 +44760,7 @@
 - {"entity_type": "node", "id": "n_miyakomachi_hiroden", "lang": "ja", "text": "都町", "source": "wikipedia+n05", "kana": "みやこまち", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_fukushimacho_old", "lang": "ja", "text": "福島町（旧）", "kana": "ふくしまちょう", "source": "wikipedia+n05", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_fukushimacho_old", "lang": "ko", "text": "후쿠시마쵸(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_fukushimacho_old", "lang": "en", "text": "Fukushimacho (old)", "source": "rule"}
+- {"entity_type": "node", "id": "n_fukushimacho_old", "lang": "en", "text": "Fukushima-cho (old)", "source": "rule"}
 - {"entity_type": "node", "id": "n_keisei_chiba_old", "lang": "ja", "text": "京成千葉（旧）", "kana": "けいせいちば", "source": "wikipedia+n05", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_keisei_chiba_old", "lang": "ko", "text": "케이세이치바(구)", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_keisei_chiba_old", "lang": "en", "text": "Keisei Chiba (old)", "source": "wikidata"}
@@ -49347,7 +49353,9 @@
 - {"entity_type": "node", "id": "n_takaishi", "lang": "ja", "text": "高石町", "source": "wikipedia", "valid_to": "1966-12-01", "kana": "たかいしちょう"}
 - {"entity_type": "node", "id": "n_takaishi", "lang": "ko", "text": "타카이시초", "source": "rule", "valid_to": "1966-12-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_takaishi", "lang": "en", "text": "Takaishicho", "source": "rule", "valid_to": "1966-12-01"}
-- {"entity_type": "node", "id": "n_matsunohama_old", "lang": "ja", "text": "助松", "source": "wikipedia", "valid_to": "1960-12-15"}
+- {"entity_type": "node", "id": "n_matsunohama_old", "lang": "ja", "text": "助松", "source": "wikipedia", "valid_to": "1960-12-15", "kana": "すけまつ"}
+- {"entity_type": "node", "id": "n_matsunohama_old", "lang": "ko", "text": "스케마츠", "source": "rule", "valid_to": "1960-12-15", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_matsunohama_old", "lang": "en", "text": "Sukematsu", "source": "rule", "valid_to": "1960-12-15"}
 - {"entity_type": "node", "id": "n_matsunohama", "lang": "ja", "text": "助松", "source": "wikipedia", "valid_to": "1960-12-15", "kana": "すけまつ"}
 - {"entity_type": "node", "id": "n_matsunohama", "lang": "ko", "text": "스케마츠", "source": "rule", "valid_to": "1960-12-15", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_matsunohama", "lang": "en", "text": "Sukematsu", "source": "rule", "valid_to": "1960-12-15"}
@@ -50354,6 +50362,7 @@
 - {"entity_type": "node", "id": "n_ichinotorii", "lang": "ja", "text": "一ノ鳥居", "source": "wikipedia", "valid_to": "1973-04-01", "kana": "いちのとりい"}
 - {"entity_type": "node", "id": "n_ichinotorii", "lang": "ko", "text": "이치노토리이", "source": "rule", "valid_to": "1973-04-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ichinotorii", "lang": "en", "text": "Ichinotorii", "source": "rule", "valid_to": "1973-04-01"}
+- {"entity_type": "node", "id": "n_ichinotorii_old", "lang": "ja", "text": "一ノ鳥居", "source": "wikipedia", "valid_to": "1973-04-01"}
 - {"entity_type": "node", "id": "n_myokenguchi", "lang": "ja", "text": "妙見", "source": "wikipedia", "valid_to": "1965-04-01", "kana": "みょうけん"}
 - {"entity_type": "node", "id": "n_myokenguchi", "lang": "ko", "text": "묘켄", "source": "rule", "valid_to": "1965-04-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_myokenguchi", "lang": "en", "text": "Myoken", "source": "rule", "valid_to": "1965-04-01"}
@@ -50528,6 +50537,9 @@
 - {"entity_type": "node", "id": "n_kusatsu_hiroden", "lang": "ja", "text": "草津町", "source": "wikipedia", "valid_to": "1950-XX-XX", "kana": "くさつまち"}
 - {"entity_type": "node", "id": "n_kusatsu_hiroden", "lang": "ko", "text": "쿠사츠마치", "source": "rule", "valid_to": "1950-XX-XX", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kusatsu_hiroden", "lang": "en", "text": "Kusatsumachi", "source": "rule", "valid_to": "1950-XX-XX"}
+- {"entity_type": "node", "id": "n_kusatsu_hiroden", "lang": "ja", "text": "草津町", "source": "wikipedia", "valid_from": "1950-XX-XX", "valid_to": "[1953-01-01..1954-12-31]", "kana": "くさつまち"}
+- {"entity_type": "node", "id": "n_kusatsu_hiroden", "lang": "ko", "text": "쿠사츠마치", "source": "rule", "valid_from": "1950-XX-XX", "valid_to": "[1953-01-01..1954-12-31]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_kusatsu_hiroden", "lang": "en", "text": "Kusatsumachi", "source": "rule", "valid_from": "1950-XX-XX", "valid_to": "[1953-01-01..1954-12-31]"}
 - {"entity_type": "node", "id": "n_kusatsuminami", "lang": "ja", "text": "荒手", "source": "wikipedia", "valid_to": "1951-09-01", "kana": "あらて"}
 - {"entity_type": "node", "id": "n_kusatsuminami", "lang": "ko", "text": "아라테", "source": "hand", "valid_to": "1951-09-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kusatsuminami", "lang": "en", "text": "Arate", "source": "hand", "valid_to": "1951-09-01"}
@@ -50558,7 +50570,9 @@
 - {"entity_type": "node", "id": "n_hirodenitsukaichi", "lang": "ja", "text": "電車五日市", "source": "wikipedia", "valid_to": "1961-06-01", "kana": "でんしゃいつかいち"}
 - {"entity_type": "node", "id": "n_hirodenitsukaichi", "lang": "ko", "text": "덴샤이츠카이치", "source": "hand", "valid_to": "1961-06-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_hirodenitsukaichi", "lang": "en", "text": "Denshaitsukaichi", "source": "hand", "valid_to": "1961-06-01"}
-- {"entity_type": "node", "id": "n_hirodenitsukaichi_old", "lang": "ja", "text": "電車五日市", "source": "wikipedia", "valid_to": "1961-06-01"}
+- {"entity_type": "node", "id": "n_hirodenitsukaichi_old", "lang": "ja", "text": "電車五日市", "source": "wikipedia", "valid_to": "1961-06-01", "kana": "でんしゃいつかいち"}
+- {"entity_type": "node", "id": "n_hirodenitsukaichi_old", "lang": "ko", "text": "덴샤이츠카이치", "source": "rule", "valid_to": "1961-06-01", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_hirodenitsukaichi_old", "lang": "en", "text": "Denshaitsukaichi", "source": "rule", "valid_to": "1961-06-01"}
 - {"entity_type": "node", "id": "n_rakurakuen", "lang": "ja", "text": "楽々園遊園地", "source": "wikipedia", "valid_from": "1965-07-20", "valid_to": "1971-09-01", "kana": "らくらくえんゆうえんち"}
 - {"entity_type": "node", "id": "n_rakurakuen", "lang": "ko", "text": "라쿠라쿠엔유엔치", "source": "rule", "valid_from": "1965-07-20", "valid_to": "1971-09-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_rakurakuen", "lang": "en", "text": "Rakurakuen'yuenchi", "source": "rule", "valid_from": "1965-07-20", "valid_to": "1971-09-01"}
@@ -50822,9 +50836,9 @@
 - {"entity_type": "node", "id": "n_stadium_city_south", "lang": "ja", "text": "宝町", "source": "wikipedia", "valid_from": "1966-09-20", "valid_to": "2024-10-01", "kana": "たからまち"}
 - {"entity_type": "node", "id": "n_stadium_city_south", "lang": "ko", "text": "타카라마치", "source": "rule", "valid_from": "1966-09-20", "valid_to": "2024-10-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_stadium_city_south", "lang": "en", "text": "Takaramachi", "source": "rule", "valid_from": "1966-09-20", "valid_to": "2024-10-01"}
-- {"entity_type": "node", "id": "n_yachiyomachi", "lang": "ja", "text": "御船町", "source": "wikipedia", "valid_to": "1966-09-20", "kana": "みふねまち", "valid_from": "1957-12-19"}
-- {"entity_type": "node", "id": "n_yachiyomachi", "lang": "ko", "text": "미후네마치", "source": "rule", "valid_to": "1966-09-20", "checked": "2026-11-20", "valid_from": "1957-12-19"}
-- {"entity_type": "node", "id": "n_yachiyomachi", "lang": "en", "text": "Mifunemachi", "source": "rule", "valid_to": "1966-09-20", "valid_from": "1957-12-19"}
+- {"entity_type": "node", "id": "n_yachiyomachi", "lang": "ja", "text": "御船町", "source": "wikipedia", "valid_from": "1957-12-19", "valid_to": "1966-09-20", "kana": "みふねまち"}
+- {"entity_type": "node", "id": "n_yachiyomachi", "lang": "ko", "text": "미후네마치", "source": "rule", "valid_from": "1957-12-19", "valid_to": "1966-09-20", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_yachiyomachi", "lang": "en", "text": "Mifunemachi", "source": "rule", "valid_from": "1957-12-19", "valid_to": "1966-09-20"}
 - {"entity_type": "node", "id": "n_shinchi_chukagai", "lang": "ja", "text": "築町", "source": "wikipedia", "valid_to": "2018-08-01", "kana": "つきまち"}
 - {"entity_type": "node", "id": "n_shinchi_chukagai", "lang": "ko", "text": "츠키마치", "source": "rule", "valid_to": "2018-08-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shinchi_chukagai", "lang": "en", "text": "Tsukimachi", "source": "rule", "valid_to": "2018-08-01"}
@@ -51902,6 +51916,9 @@
 - {"entity_type": "node", "id": "n_mitsuizosenjomae", "lang": "ja", "text": "玉", "source": "wikipedia", "valid_to": "1955-10-01", "kana": "たま"}
 - {"entity_type": "node", "id": "n_mitsuizosenjomae", "lang": "ko", "text": "타마", "source": "rule", "valid_to": "1955-10-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_mitsuizosenjomae", "lang": "en", "text": "Tama", "source": "rule", "valid_to": "1955-10-01"}
+- {"entity_type": "node", "id": "n_morizane_onsen", "lang": "ja", "text": "守実", "source": "wikipedia", "valid_to": "[1956-01-01..1961-08-01]", "kana": "もりざね"}
+- {"entity_type": "node", "id": "n_morizane_onsen", "lang": "ko", "text": "모리자네", "source": "rule", "valid_to": "[1956-01-01..1961-08-01]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_morizane_onsen", "lang": "en", "text": "Morizane", "source": "rule", "valid_to": "[1956-01-01..1961-08-01]"}
 - {"entity_type": "node", "id": "n_kashitajinjamae", "lang": "ja", "text": "香下", "source": "n05", "valid_to": "[1950-XX-XX..1952-XX-XX]", "kana": "こうした"}
 - {"entity_type": "node", "id": "n_kashitajinjamae", "lang": "ko", "text": "코시타", "source": "rule", "valid_to": "[1950-XX-XX..1952-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kashitajinjamae", "lang": "en", "text": "Koshita", "source": "rule", "valid_to": "[1950-XX-XX..1952-XX-XX]"}
@@ -52316,7 +52333,7 @@
 - {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "en", "text": "Shin-Hakata-ekimae", "source": "rule", "line": "l_loop_line_nishitetsu", "valid_to": "1950-05-01"}
 - {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ja", "text": "西鉄博多駅前", "source": "wikipedia", "line": "l_loop_line_nishitetsu", "valid_from": "1950-05-01", "valid_to": "1954-03-05", "kana": "にしてつはかたえきまえ"}
 - {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "ko", "text": "니시테츠하카타에키마에", "source": "rule", "line": "l_loop_line_nishitetsu", "valid_from": "1950-05-01", "valid_to": "1954-03-05", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "en", "text": "Nishi-Tetsuhakata-ekimae", "source": "rule", "line": "l_loop_line_nishitetsu", "valid_from": "1950-05-01", "valid_to": "1954-03-05"}
+- {"entity_type": "node", "id": "n_chidoribashi_kaizuka", "lang": "en", "text": "Nishitetsuhakata-ekimae", "source": "rule", "line": "l_loop_line_nishitetsu", "valid_from": "1950-05-01", "valid_to": "1954-03-05"}
 - {"entity_type": "node", "id": "n_maidashi_3_chome", "lang": "ja", "text": "金平", "source": "wikipedia", "valid_to": "1975-11-02", "kana": "かねひら"}
 - {"entity_type": "node", "id": "n_maidashi_3_chome", "lang": "ko", "text": "카네히라", "source": "rule", "valid_to": "1975-11-02", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_maidashi_3_chome", "lang": "en", "text": "Kanehira", "source": "rule", "valid_to": "1975-11-02"}
@@ -52564,12 +52581,12 @@
 - {"entity_type": "node", "id": "n_minami_aoyama_1_chome", "lang": "ja", "text": "南町一丁目", "source": "wikipedia", "valid_to": "1967-03-01", "kana": "みなみちょういっちょうめ"}
 - {"entity_type": "node", "id": "n_minami_aoyama_1_chome", "lang": "ko", "text": "미나미초잇초메", "source": "rule", "valid_to": "1967-03-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_minami_aoyama_1_chome", "lang": "en", "text": "Minamicho 1-chome", "source": "rule", "valid_to": "1967-03-01"}
-- {"entity_type": "node", "id": "n_otsuka_6_chome", "lang": "ja", "text": "大塚五丁目", "source": "wikipedia", "valid_from": "1967-03-01", "valid_to": "[1967-XX-XX..1968-XX-XX]", "kana": "おおつかごちょうめ"}
-- {"entity_type": "node", "id": "n_otsuka_6_chome", "lang": "ko", "text": "오츠카고초메", "source": "rule", "valid_from": "1967-03-01", "valid_to": "[1967-XX-XX..1968-XX-XX]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_otsuka_6_chome", "lang": "en", "text": "Otsuka 5-chome", "source": "rule", "valid_from": "1967-03-01", "valid_to": "[1967-XX-XX..1968-XX-XX]"}
-- {"entity_type": "node", "id": "n_otsuka_6_chome", "lang": "ja", "text": "大塚坂下町", "source": "wikipedia", "valid_from": "[1967-XX-XX..1968-XX-XX]", "valid_to": "1967-03-01", "kana": "おおつかさかしたまち"}
-- {"entity_type": "node", "id": "n_otsuka_6_chome", "lang": "ko", "text": "오츠카사카시타마치", "source": "rule", "valid_from": "[1967-XX-XX..1968-XX-XX]", "valid_to": "1967-03-01", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_otsuka_6_chome", "lang": "en", "text": "Otsukasakashitamachi", "source": "rule", "valid_from": "[1967-XX-XX..1968-XX-XX]", "valid_to": "1967-03-01"}
+- {"entity_type": "node", "id": "n_otsuka_6_chome", "lang": "ja", "text": "大塚坂下町", "source": "wikipedia", "valid_to": "1967-03-01", "kana": "おおつかさかしたまち"}
+- {"entity_type": "node", "id": "n_otsuka_6_chome", "lang": "ko", "text": "오츠카사카시타마치", "source": "rule", "valid_to": "1967-03-01", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_otsuka_6_chome", "lang": "en", "text": "Otsukasakashitamachi", "source": "rule", "valid_to": "1967-03-01"}
+- {"entity_type": "node", "id": "n_otsuka_6_chome", "lang": "ja", "text": "大塚五丁目", "source": "wikipedia", "valid_from": "1967-03-01", "valid_to": "1968-05-15", "kana": "おおつかごちょうめ"}
+- {"entity_type": "node", "id": "n_otsuka_6_chome", "lang": "ko", "text": "오츠카고초메", "source": "rule", "valid_from": "1967-03-01", "valid_to": "1968-05-15", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_otsuka_6_chome", "lang": "en", "text": "Otsuka 5-chome", "source": "rule", "valid_from": "1967-03-01", "valid_to": "1968-05-15"}
 - {"entity_type": "node", "id": "n_higashi_ikebukuro_1_chome", "lang": "ja", "text": "日出町三丁目", "source": "wikipedia", "valid_to": "[1950-XX-XX..1966-XX-XX]", "kana": "ひのでちょうさんちょうめ"}
 - {"entity_type": "node", "id": "n_higashi_ikebukuro_1_chome", "lang": "ko", "text": "히노데초산초메", "source": "rule", "valid_to": "[1950-XX-XX..1966-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_higashi_ikebukuro_1_chome", "lang": "en", "text": "Hinodecho 3-chome", "source": "rule", "valid_to": "[1950-XX-XX..1966-XX-XX]"}
@@ -52577,10 +52594,19 @@
 - {"entity_type": "node", "id": "n_higashi_ikebukuro_1_chome", "lang": "ko", "text": "이케부쿠로히가시잇초메", "source": "rule", "valid_from": "[1950-XX-XX..1966-XX-XX]", "valid_to": "1967-03-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_higashi_ikebukuro_1_chome", "lang": "en", "text": "Ikebukurohigashi 1-chome", "source": "rule", "valid_from": "[1950-XX-XX..1966-XX-XX]", "valid_to": "1967-03-01"}
 - {"entity_type": "node", "id": "n_shichomae", "lang": "ja", "text": "横浜公園前", "source": "wikipedia", "valid_to": "1959-XX-XX"}
-- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ja", "text": "本牧", "source": "n05", "valid_to": "[1950-XX-XX..1951-XX-XX]", "kana": "ほんもく"}
-- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ko", "text": "혼모쿠", "source": "rule", "valid_to": "[1950-XX-XX..1951-XX-XX]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "en", "text": "Hommoku", "source": "rule", "valid_to": "[1950-XX-XX..1951-XX-XX]"}
-- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ja", "text": "本牧三渓園前", "source": "n05", "valid_from": "[1950-XX-XX..1951-XX-XX]", "valid_to": "[1967-XX-XX..1968-XX-XX]"}
+- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ja", "text": "本牧", "source": "wikipedia", "valid_to": "1951-06-01", "kana": "ほんもく"}
+- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ko", "text": "혼모쿠", "source": "rule", "valid_to": "1951-06-01", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "en", "text": "Hommoku", "source": "rule", "valid_to": "1951-06-01"}
+- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ja", "text": "本牧三渓園前", "source": "n05", "valid_from": "1951-06-01", "valid_to": "[1967-XX-XX..1968-XX-XX]"}
+- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ja", "text": "大鳥中学校前", "source": "wikipedia", "valid_from": "1968-09-01", "valid_to": "1969-06-01", "kana": "おおとりちゅうがっこうまえ"}
+- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ko", "text": "오토리츄갓코마에", "source": "rule", "valid_from": "1968-09-01", "valid_to": "1969-06-01", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "en", "text": "Otori-chugakko-mae", "source": "rule", "valid_from": "1968-09-01", "valid_to": "1969-06-01"}
+- {"entity_type": "node", "id": "n_honmokusankeienshuten", "lang": "ja", "text": "本牧三渓園前", "source": "wikipedia", "valid_from": "1968-09-01", "valid_to": "1969-06-01", "kana": "ほんもくさんけいえんまえ"}
+- {"entity_type": "node", "id": "n_honmokusankeienshuten", "lang": "ko", "text": "혼모쿠산케이엔마에", "source": "rule", "valid_from": "1968-09-01", "valid_to": "1969-06-01", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_honmokusankeienshuten", "lang": "en", "text": "Hommokusankeien-mae", "source": "rule", "valid_from": "1968-09-01", "valid_to": "1969-06-01"}
+- {"entity_type": "node", "id": "n_honmokusankeienshuten", "lang": "ja", "text": "本牧三渓園前終点", "source": "wikipedia", "valid_from": "1969-06-01", "valid_to": "1969-07-01", "kana": "ほんもくさんけいえんまえしゅうてん"}
+- {"entity_type": "node", "id": "n_honmokusankeienshuten", "lang": "ko", "text": "혼모쿠산케이엔마에슈텐", "source": "rule", "valid_from": "1969-06-01", "valid_to": "1969-07-01", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_honmokusankeienshuten", "lang": "en", "text": "Hommokusankeiemmaeshuten", "source": "rule", "valid_from": "1969-06-01", "valid_to": "1969-07-01"}
 - {"entity_type": "node", "id": "n_negishi_ekimae", "lang": "ja", "text": "中根岸町二丁目", "source": "n05", "valid_to": "[1964-XX-XX..1965-XX-XX]", "kana": "なかねぎしちょうにちょうめ"}
 - {"entity_type": "node", "id": "n_negishi_ekimae", "lang": "ko", "text": "나카네기시초니초메", "source": "rule", "valid_to": "[1964-XX-XX..1965-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_negishi_ekimae", "lang": "en", "text": "Nakanegishicho 2-chome", "source": "rule", "valid_to": "[1964-XX-XX..1965-XX-XX]"}
@@ -52617,12 +52643,12 @@
 - {"entity_type": "node", "id": "n_sengoku_1_chome", "lang": "ja", "text": "駕籠町", "source": "n05", "valid_to": "[1966-XX-XX..1967-XX-XX]", "kana": "かごまち"}
 - {"entity_type": "node", "id": "n_sengoku_1_chome", "lang": "ko", "text": "카고마치", "source": "rule", "valid_to": "[1966-XX-XX..1967-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_sengoku_1_chome", "lang": "en", "text": "Kagomachi", "source": "rule", "valid_to": "[1966-XX-XX..1967-XX-XX]"}
-- {"entity_type": "node", "id": "n_chuoyubinkyokumae", "lang": "ja", "text": "道庁西門通", "source": "wikipedia", "valid_to": "[1951-XX-XX..1959-XX-XX]", "kana": "どうちょうにしもんどおり"}
-- {"entity_type": "node", "id": "n_chuoyubinkyokumae", "lang": "ko", "text": "도초니시몬도리", "source": "rule", "valid_to": "[1951-XX-XX..1959-XX-XX]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_chuoyubinkyokumae", "lang": "en", "text": "Dochonishimondori", "source": "rule", "valid_to": "[1951-XX-XX..1959-XX-XX]"}
-- {"entity_type": "node", "id": "n_chuoyubinkyokumae", "lang": "ja", "text": "道庁裏門通", "source": "wikipedia", "valid_from": "[1951-XX-XX..1959-XX-XX]", "valid_to": "1961-09-06", "kana": "どうちょううらもんどおり"}
-- {"entity_type": "node", "id": "n_chuoyubinkyokumae", "lang": "ko", "text": "도초우라몬도리", "source": "rule", "valid_from": "[1951-XX-XX..1959-XX-XX]", "valid_to": "1961-09-06", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_chuoyubinkyokumae", "lang": "en", "text": "Dochouramondori", "source": "rule", "valid_from": "[1951-XX-XX..1959-XX-XX]", "valid_to": "1961-09-06"}
+- {"entity_type": "node", "id": "n_chuoyubinkyokumae", "lang": "ja", "text": "道庁西門通", "source": "wikipedia", "valid_to": "1952-11-01", "kana": "どうちょうにしもんどおり"}
+- {"entity_type": "node", "id": "n_chuoyubinkyokumae", "lang": "ko", "text": "도초니시몬도리", "source": "rule", "valid_to": "1952-11-01", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_chuoyubinkyokumae", "lang": "en", "text": "Dochonishimondori", "source": "rule", "valid_to": "1952-11-01"}
+- {"entity_type": "node", "id": "n_chuoyubinkyokumae", "lang": "ja", "text": "道庁裏門通", "source": "wikipedia", "valid_from": "1959-11-10", "valid_to": "1961-09-06", "kana": "どうちょううらもんどおり"}
+- {"entity_type": "node", "id": "n_chuoyubinkyokumae", "lang": "ko", "text": "도초우라몬도리", "source": "rule", "valid_from": "1959-11-10", "valid_to": "1961-09-06", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_chuoyubinkyokumae", "lang": "en", "text": "Dochouramondori", "source": "rule", "valid_from": "1959-11-10", "valid_to": "1961-09-06"}
 - {"entity_type": "node", "id": "n_kita_gojo_11_chome", "lang": "ja", "text": "北高校通", "source": "n05", "valid_to": "[1953-XX-XX..1954-XX-XX]", "kana": "きたこうこうどおり"}
 - {"entity_type": "node", "id": "n_kita_gojo_11_chome", "lang": "ko", "text": "키타코코도리", "source": "rule", "valid_to": "[1953-XX-XX..1954-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kita_gojo_11_chome", "lang": "en", "text": "Kitakokodori", "source": "rule", "valid_to": "[1953-XX-XX..1954-XX-XX]"}
@@ -52748,6 +52774,9 @@
 - {"entity_type": "node", "id": "n_isogo_sugita", "lang": "ja", "text": "磯子浜小学校前", "source": "wikipedia", "valid_to": "1964-01-25", "kana": "いそごはましょうがっこうまえ"}
 - {"entity_type": "node", "id": "n_isogo_sugita", "lang": "ko", "text": "이소고하마쇼갓코마에", "source": "rule", "valid_to": "1964-01-25", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_isogo_sugita", "lang": "en", "text": "Isogohama-shogakko-mae", "source": "rule", "valid_to": "1964-01-25"}
+- {"entity_type": "node", "id": "n_takigashira", "lang": "ja", "text": "交通局前", "source": "wikipedia", "valid_to": "1959-09-18", "kana": "こうつうきょくまえ"}
+- {"entity_type": "node", "id": "n_takigashira", "lang": "ko", "text": "코츠쿄쿠마에", "source": "rule", "valid_to": "1959-09-18", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_takigashira", "lang": "en", "text": "Kotsukyoku-mae", "source": "rule", "valid_to": "1959-09-18"}
 - {"entity_type": "node", "id": "n_chuooroshiurishijomae", "lang": "ja", "text": "八千代通", "source": "wikipedia", "valid_to": "1951-01-05", "kana": "やちよどおり"}
 - {"entity_type": "node", "id": "n_chuooroshiurishijomae", "lang": "ko", "text": "야치요도리", "source": "rule", "valid_to": "1951-01-05", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_chuooroshiurishijomae", "lang": "en", "text": "Yachiyodori", "source": "rule", "valid_to": "1951-01-05"}
@@ -52872,9 +52901,9 @@
 - {"entity_type": "node", "id": "n_hachiman_1_chome", "lang": "ja", "text": "八幡町一丁目", "source": "n05", "valid_to": "[1950-XX-XX..1975-XX-XX]", "kana": "はちまんまちいっちょうめ"}
 - {"entity_type": "node", "id": "n_hachiman_1_chome", "lang": "ko", "text": "하치만마치잇초메", "source": "rule", "valid_to": "[1950-XX-XX..1975-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_hachiman_1_chome", "lang": "en", "text": "Hachimammachi 1-chome", "source": "rule", "valid_to": "[1950-XX-XX..1975-XX-XX]"}
-- {"entity_type": "node", "id": "n_hachiman_2_chome", "lang": "ja", "text": "八幡町二丁目", "source": "wikipedia", "valid_to": "[1960-07-01..1976-03-31]", "kana": "はちまんまちにちょうめ"}
-- {"entity_type": "node", "id": "n_hachiman_2_chome", "lang": "ko", "text": "하치만마치니초메", "source": "rule", "valid_to": "[1960-07-01..1976-03-31]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_hachiman_2_chome", "lang": "en", "text": "Hachimammachi 2-chome", "source": "rule", "valid_to": "[1960-07-01..1976-03-31]"}
+- {"entity_type": "node", "id": "n_hachiman_2_chome", "lang": "ja", "text": "八幡町二丁目", "source": "wikipedia", "valid_to": "1970-05-XX", "kana": "はちまんまちにちょうめ"}
+- {"entity_type": "node", "id": "n_hachiman_2_chome", "lang": "ko", "text": "하치만마치니초메", "source": "rule", "valid_to": "1970-05-XX", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_hachiman_2_chome", "lang": "en", "text": "Hachimammachi 2-chome", "source": "rule", "valid_to": "1970-05-XX"}
 - {"entity_type": "node", "id": "n_hachimanjinjamae", "lang": "ja", "text": "滝前丁", "source": "wikipedia", "valid_to": "[1950-01-01..1960-07-31]", "kana": "たきまえちょう"}
 - {"entity_type": "node", "id": "n_hachimanjinjamae", "lang": "ko", "text": "타키마에초", "source": "rule", "valid_to": "[1950-01-01..1960-07-31]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_hachimanjinjamae", "lang": "en", "text": "Takimaecho", "source": "rule", "valid_to": "[1950-01-01..1960-07-31]"}
@@ -52905,6 +52934,9 @@
 - {"entity_type": "node", "id": "n_gorin_2_chome", "lang": "ja", "text": "鹿島通", "source": "wikipedia", "valid_to": "[1960-07-01..1976-03-31]", "kana": "かしまどおり"}
 - {"entity_type": "node", "id": "n_gorin_2_chome", "lang": "ko", "text": "카시마도리", "source": "rule", "valid_to": "[1960-07-01..1976-03-31]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_gorin_2_chome", "lang": "en", "text": "Kashimadori", "source": "rule", "valid_to": "[1960-07-01..1976-03-31]"}
+- {"entity_type": "node", "id": "n_haranomachi_ekimae", "lang": "ja", "text": "原町駅前", "source": "wikipedia", "valid_to": "1970-05-XX", "kana": "はらのまちえきまえ"}
+- {"entity_type": "node", "id": "n_haranomachi_ekimae", "lang": "ko", "text": "하라노마치에키마에", "source": "rule", "valid_to": "1970-05-XX", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_haranomachi_ekimae", "lang": "en", "text": "Haranomachi-ekimae", "source": "rule", "valid_to": "1970-05-XX"}
 - {"entity_type": "node", "id": "n_chuo_3_chome", "lang": "ja", "text": "東五番丁", "source": "n05", "valid_to": "[1950-XX-XX..1975-XX-XX]", "kana": "ひがしごばんちょう"}
 - {"entity_type": "node", "id": "n_chuo_3_chome", "lang": "ko", "text": "히가시고반초", "source": "rule", "valid_to": "[1950-XX-XX..1975-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_chuo_3_chome", "lang": "en", "text": "Higashigobancho", "source": "rule", "valid_to": "[1950-XX-XX..1975-XX-XX]"}
@@ -52920,9 +52952,12 @@
 - {"entity_type": "node", "id": "n_ichibanchoyubinkyokumae", "lang": "ja", "text": "東一番丁仙台郵便局前", "source": "wikipedia", "valid_from": "[1950-01-01..1960-07-31]", "valid_to": "[1960-07-01..1976-03-31]", "kana": "ひがしいちばんちょうせんだいゆうびんきょくまえ"}
 - {"entity_type": "node", "id": "n_ichibanchoyubinkyokumae", "lang": "ko", "text": "히가시이치반초센다이유빈쿄쿠마에", "source": "rule", "valid_from": "[1950-01-01..1960-07-31]", "valid_to": "[1960-07-01..1976-03-31]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ichibanchoyubinkyokumae", "lang": "en", "text": "Higashi-Ichibanchosendai-yubinkyoku-mae", "source": "rule", "valid_from": "[1950-01-01..1960-07-31]", "valid_to": "[1960-07-01..1976-03-31]"}
-- {"entity_type": "node", "id": "n_kotosaibanshomae", "lang": "ja", "text": "狐小路裁判所前", "source": "wikipedia", "valid_to": "[1960-07-01..1976-03-31]", "kana": "きつねこうじさいばんしょまえ"}
-- {"entity_type": "node", "id": "n_kotosaibanshomae", "lang": "ko", "text": "키츠네코지사이반쇼마에", "source": "rule", "valid_to": "[1960-07-01..1976-03-31]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_kotosaibanshomae", "lang": "en", "text": "Kitsunekojisaibansho-mae", "source": "rule", "valid_to": "[1960-07-01..1976-03-31]"}
+- {"entity_type": "node", "id": "n_kotosaibanshomae", "lang": "ja", "text": "狐小路裁判所前", "source": "wikipedia", "valid_to": "[1960-07-01..1970-05-31]", "kana": "きつねこうじさいばんしょまえ"}
+- {"entity_type": "node", "id": "n_kotosaibanshomae", "lang": "ko", "text": "키츠네코지사이반쇼마에", "source": "rule", "valid_to": "[1960-07-01..1970-05-31]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_kotosaibanshomae", "lang": "en", "text": "Kitsunekojisaibansho-mae", "source": "rule", "valid_to": "[1960-07-01..1970-05-31]"}
+- {"entity_type": "node", "id": "n_kotosaibanshomae", "lang": "ja", "text": "高等裁判所前", "source": "wikipedia", "valid_from": "[1960-07-01..1970-05-31]", "valid_to": "1970-05-XX", "kana": "こうとうさいばんしょまえ"}
+- {"entity_type": "node", "id": "n_kotosaibanshomae", "lang": "ko", "text": "코토사이반쇼마에", "source": "rule", "valid_from": "[1960-07-01..1970-05-31]", "valid_to": "1970-05-XX", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_kotosaibanshomae", "lang": "en", "text": "Kotosaibansho-mae", "source": "rule", "valid_from": "[1960-07-01..1970-05-31]", "valid_to": "1970-05-XX"}
 - {"entity_type": "node", "id": "n_katahiraitchomekensatsuchomae", "lang": "ja", "text": "片平丁", "source": "wikipedia", "valid_to": "[1950-01-01..1960-07-31]", "kana": "かたひらちょう"}
 - {"entity_type": "node", "id": "n_katahiraitchomekensatsuchomae", "lang": "ko", "text": "카타히라초", "source": "rule", "valid_to": "[1950-01-01..1960-07-31]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_katahiraitchomekensatsuchomae", "lang": "en", "text": "Katahiracho", "source": "rule", "valid_to": "[1950-01-01..1960-07-31]"}
@@ -52950,9 +52985,12 @@
 - {"entity_type": "node", "id": "n_kimachidori_2_chome", "lang": "ja", "text": "北鍛冶町", "source": "n05", "valid_to": "[1950-XX-XX..1975-XX-XX]", "kana": "きたかじまち"}
 - {"entity_type": "node", "id": "n_kimachidori_2_chome", "lang": "ko", "text": "키타카지마치", "source": "rule", "valid_to": "[1950-XX-XX..1975-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kimachidori_2_chome", "lang": "en", "text": "Kitakajimachi", "source": "rule", "valid_to": "[1950-XX-XX..1975-XX-XX]"}
-- {"entity_type": "node", "id": "n_futsukamachi", "lang": "ja", "text": "勾当台通北四番丁", "source": "n05", "valid_to": "[1950-XX-XX..1975-XX-XX]", "kana": "こうとうだいどおりきたよばんちょう"}
-- {"entity_type": "node", "id": "n_futsukamachi", "lang": "ko", "text": "코토다이도리키타요반초", "source": "rule", "valid_to": "[1950-XX-XX..1975-XX-XX]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_futsukamachi", "lang": "en", "text": "Kotodaidorikitayobancho", "source": "rule", "valid_to": "[1950-XX-XX..1975-XX-XX]"}
+- {"entity_type": "node", "id": "n_futsukamachi", "lang": "ja", "text": "勾当台通北四番丁", "source": "wikipedia", "valid_to": "1950-XX-XX", "kana": "こうとうだいどおりきたよばんちょう"}
+- {"entity_type": "node", "id": "n_futsukamachi", "lang": "ko", "text": "코토다이도리키타요반초", "source": "rule", "valid_to": "1950-XX-XX", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_futsukamachi", "lang": "en", "text": "Kotodaidorikitayobancho", "source": "rule", "valid_to": "1950-XX-XX"}
+- {"entity_type": "node", "id": "n_futsukamachi", "lang": "ja", "text": "北四番丁", "source": "wikipedia", "valid_from": "1950-XX-XX", "valid_to": "1970-05-XX", "kana": "きたよばんちょう"}
+- {"entity_type": "node", "id": "n_futsukamachi", "lang": "ko", "text": "키타요반쵸", "source": "rule", "valid_from": "1950-XX-XX", "valid_to": "1970-05-XX", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_futsukamachi", "lang": "en", "text": "Kitayobancho", "source": "rule", "valid_from": "1950-XX-XX", "valid_to": "1970-05-XX"}
 - {"entity_type": "node", "id": "n_reja_center_mae", "lang": "ja", "text": "レジャーセンター北警察署前", "source": "wikipedia", "valid_to": "[1960-07-01..1976-03-31]", "kana": "れじゃーせんたーきたけいさつしょまえ"}
 - {"entity_type": "node", "id": "n_reja_center_mae", "lang": "ko", "text": "레자센타키타케이사츠쇼마에", "source": "rule", "valid_to": "[1960-07-01..1976-03-31]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_reja_center_mae", "lang": "en", "text": "Rejasentakitakeisatsusho-mae", "source": "rule", "valid_to": "[1960-07-01..1976-03-31]"}
@@ -52971,9 +53009,9 @@
 - {"entity_type": "node", "id": "n_tamaeshogakkomae", "lang": "ja", "text": "伊敷", "source": "wikipedia", "valid_from": "1952-08-10", "valid_to": "1962-04-01", "kana": "いしき"}
 - {"entity_type": "node", "id": "n_tamaeshogakkomae", "lang": "ko", "text": "이시키", "source": "rule", "valid_from": "1952-08-10", "valid_to": "1962-04-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_tamaeshogakkomae", "lang": "en", "text": "Ishiki", "source": "rule", "valid_from": "1952-08-10", "valid_to": "1962-04-01"}
-- {"entity_type": "node", "id": "n_shimoishiki", "lang": "ja", "text": "国立病院前", "source": "wikipedia", "valid_to": "[1979-06-01..1984-06-01]", "kana": "こくりつびょういんまえ"}
-- {"entity_type": "node", "id": "n_shimoishiki", "lang": "ko", "text": "코쿠리츠뵤인마에", "source": "rule", "valid_to": "[1979-06-01..1984-06-01]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_shimoishiki", "lang": "en", "text": "Kokuritsu-byoin-mae", "source": "rule", "valid_to": "[1979-06-01..1984-06-01]"}
+- {"entity_type": "node", "id": "n_shimoishiki", "lang": "ja", "text": "国立病院前", "source": "wikipedia", "valid_from": "1962-04-01", "valid_to": "[1979-06-01..1984-06-01]", "kana": "こくりつびょういんまえ"}
+- {"entity_type": "node", "id": "n_shimoishiki", "lang": "ko", "text": "코쿠리츠뵤인마에", "source": "rule", "valid_from": "1962-04-01", "valid_to": "[1979-06-01..1984-06-01]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_shimoishiki", "lang": "en", "text": "Kokuritsu-byoin-mae", "source": "rule", "valid_from": "1962-04-01", "valid_to": "[1979-06-01..1984-06-01]"}
 - {"entity_type": "node", "id": "n_ishikicho", "lang": "ja", "text": "上伊敷", "source": "wikipedia", "valid_to": "1962-04-01", "kana": "かみいしき"}
 - {"entity_type": "node", "id": "n_ishikicho", "lang": "ko", "text": "카미이시키", "source": "rule", "valid_to": "1962-04-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ishikicho", "lang": "en", "text": "Kamiishiki", "source": "rule", "valid_to": "1962-04-01"}
@@ -53145,12 +53183,12 @@
 - {"entity_type": "node", "id": "n_kuramae_2_chome", "lang": "ja", "text": "蔵前三丁目", "source": "wikipedia", "valid_to": "1965-09-15", "kana": "くらまえさんちょうめ"}
 - {"entity_type": "node", "id": "n_kuramae_2_chome", "lang": "ko", "text": "쿠라마에산초메", "source": "rule", "valid_to": "1965-09-15", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kuramae_2_chome", "lang": "en", "text": "Kuramae 3-chome", "source": "rule", "valid_to": "1965-09-15"}
-- {"entity_type": "node", "id": "n_shitayajinjamae", "lang": "ja", "text": "東上野五丁目", "source": "n05", "valid_to": "[1966-XX-XX..1971-XX-XX]", "kana": "ひがしうえのごちょうめ"}
-- {"entity_type": "node", "id": "n_shitayajinjamae", "lang": "ko", "text": "히가시우에노고초메", "source": "rule", "valid_to": "[1966-XX-XX..1971-XX-XX]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_shitayajinjamae", "lang": "en", "text": "Higashi-Ueno 5-chome", "source": "rule", "valid_to": "[1966-XX-XX..1971-XX-XX]"}
-- {"entity_type": "node", "id": "n_shitayajinjamae", "lang": "ja", "text": "稲荷町", "source": "wikipedia", "valid_from": "[1966-XX-XX..1971-XX-XX]", "valid_to": "1966-06-15", "kana": "いなりちょう"}
-- {"entity_type": "node", "id": "n_shitayajinjamae", "lang": "ko", "text": "이나리초", "source": "rule", "valid_from": "[1966-XX-XX..1971-XX-XX]", "valid_to": "1966-06-15", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_shitayajinjamae", "lang": "en", "text": "Inaricho", "source": "rule", "valid_from": "[1966-XX-XX..1971-XX-XX]", "valid_to": "1966-06-15"}
+- {"entity_type": "node", "id": "n_shitayajinjamae", "lang": "ja", "text": "稲荷町", "source": "wikipedia", "valid_to": "1966-06-15", "kana": "いなりちょう"}
+- {"entity_type": "node", "id": "n_shitayajinjamae", "lang": "ko", "text": "이나리초", "source": "rule", "valid_to": "1966-06-15", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_shitayajinjamae", "lang": "en", "text": "Inaricho", "source": "rule", "valid_to": "1966-06-15"}
+- {"entity_type": "node", "id": "n_shitayajinjamae", "lang": "ja", "text": "東上野五丁目", "source": "wikipedia", "valid_from": "1966-06-15", "valid_to": "1967-XX-XX", "kana": "ひがしうえのごちょうめ"}
+- {"entity_type": "node", "id": "n_shitayajinjamae", "lang": "ko", "text": "히가시우에노고초메", "source": "rule", "valid_from": "1966-06-15", "valid_to": "1967-XX-XX", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_shitayajinjamae", "lang": "en", "text": "Higashi-Ueno 5-chome", "source": "rule", "valid_from": "1966-06-15", "valid_to": "1967-XX-XX"}
 - {"entity_type": "node", "id": "n_matsugaya_1_chome", "lang": "ja", "text": "清島町", "source": "wikipedia", "valid_to": "1966-06-15", "kana": "きよしまちょう"}
 - {"entity_type": "node", "id": "n_matsugaya_1_chome", "lang": "ko", "text": "키요시마초", "source": "rule", "valid_to": "1966-06-15", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_matsugaya_1_chome", "lang": "en", "text": "Kiyoshimacho", "source": "rule", "valid_to": "1966-06-15"}
@@ -53313,6 +53351,9 @@
 - {"entity_type": "node", "id": "n_aioicho_transportation_bureau_city_of_yokohama", "lang": "ja", "text": "太田町", "source": "n05", "valid_to": "[1953-XX-XX..1954-XX-XX]", "kana": "おおたまち"}
 - {"entity_type": "node", "id": "n_aioicho_transportation_bureau_city_of_yokohama", "lang": "ko", "text": "오타마치", "source": "rule", "valid_to": "[1953-XX-XX..1954-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_aioicho_transportation_bureau_city_of_yokohama", "lang": "en", "text": "Otamachi", "source": "rule", "valid_to": "[1953-XX-XX..1954-XX-XX]"}
+- {"entity_type": "node", "id": "n_shiyakushomae_kobe_city", "lang": "ja", "text": "東遊園前", "source": "wikipedia", "valid_to": "1957-09-04", "kana": "ひがしゆうえんまえ"}
+- {"entity_type": "node", "id": "n_shiyakushomae_kobe_city", "lang": "ko", "text": "히가시유엔마에", "source": "rule", "valid_to": "1957-09-04", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_shiyakushomae_kobe_city", "lang": "en", "text": "Higashi-Yuen-mae", "source": "rule", "valid_to": "1957-09-04"}
 - {"entity_type": "node", "id": "n_sumasuizokukammae", "lang": "ja", "text": "若宮町四丁目", "source": "wikipedia", "valid_to": "[1957-01-01..1957-12-31]", "kana": "わかみやちょうよんちょうめ"}
 - {"entity_type": "node", "id": "n_sumasuizokukammae", "lang": "ko", "text": "와카미야초욘초메", "source": "rule", "valid_to": "[1957-01-01..1957-12-31]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_sumasuizokukammae", "lang": "en", "text": "Wakamiyacho 4-chome", "source": "rule", "valid_to": "[1957-01-01..1957-12-31]"}
@@ -53331,9 +53372,12 @@
 - {"entity_type": "node", "id": "n_choseiemmae", "lang": "ja", "text": "西保健所前", "source": "wikipedia", "valid_from": "[1956-XX-XX..1957-XX-XX]", "valid_to": "[1963-XX-XX..1964-XX-XX]", "kana": "にしほけんじょまえ"}
 - {"entity_type": "node", "id": "n_choseiemmae", "lang": "ko", "text": "니시호켄조마에", "source": "rule", "valid_from": "[1956-XX-XX..1957-XX-XX]", "valid_to": "[1963-XX-XX..1964-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_choseiemmae", "lang": "en", "text": "Nishi-Hokenjo-mae", "source": "rule", "valid_from": "[1956-XX-XX..1957-XX-XX]", "valid_to": "[1963-XX-XX..1964-XX-XX]"}
-- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ja", "text": "医大病院前", "source": "wikipedia", "valid_to": "1955-12-16", "kana": "いだいびょういんまえ"}
-- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ko", "text": "이다이뵤인마에", "source": "rule", "valid_to": "1955-12-16", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "en", "text": "Idai-byoin-mae", "source": "rule", "valid_to": "1955-12-16"}
+- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ja", "text": "医大病院前", "source": "n05", "valid_to": "[1954-XX-XX..1955-XX-XX]", "kana": "いだいびょういんまえ"}
+- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ko", "text": "이다이뵤인마에", "source": "rule", "valid_to": "[1954-XX-XX..1955-XX-XX]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "en", "text": "Idai-byoin-mae", "source": "rule", "valid_to": "[1954-XX-XX..1955-XX-XX]"}
+- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ja", "text": "札幌医大前", "source": "wikipedia", "valid_from": "1955-12-16", "valid_to": "1965-08-01", "kana": "さっぽろいだいまえ"}
+- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ko", "text": "삿포로이다이마에", "source": "rule", "valid_from": "1955-12-16", "valid_to": "1965-08-01", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "en", "text": "Sapporoidai-mae", "source": "rule", "valid_from": "1955-12-16", "valid_to": "1965-08-01"}
 - {"entity_type": "node", "id": "n_choseiemmae_sapporo_transportation_service_promotion", "lang": "ja", "text": "西二十丁目", "source": "wikipedia", "valid_to": "[1956-XX-XX..1957-XX-XX]", "kana": "にしにじっちょうめ"}
 - {"entity_type": "node", "id": "n_choseiemmae_sapporo_transportation_service_promotion", "lang": "ko", "text": "니시니짓초메", "source": "rule", "valid_to": "[1956-XX-XX..1957-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_choseiemmae_sapporo_transportation_service_promotion", "lang": "en", "text": "Nishi 20-chome", "source": "rule", "valid_to": "[1956-XX-XX..1957-XX-XX]"}
@@ -53346,15 +53390,18 @@
 - {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "ja", "text": "五ッ橋通", "source": "wikipedia", "valid_to": "[1950-01-01..1960-07-31]", "kana": "いつつばしどおり"}
 - {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "ko", "text": "이츠츠바시도리", "source": "rule", "valid_to": "[1950-01-01..1960-07-31]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "en", "text": "Itsutsubashidori", "source": "rule", "valid_to": "[1950-01-01..1960-07-31]"}
-- {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "ja", "text": "五ッ橋通電通局前", "source": "wikipedia", "valid_from": "[1950-01-01..1960-07-31]", "valid_to": "[1960-07-01..1976-03-31]", "kana": "いつつばしどおりでんつうきょくまえ"}
-- {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "ko", "text": "이츠츠바시도리덴츠쿄쿠마에", "source": "rule", "valid_from": "[1950-01-01..1960-07-31]", "valid_to": "[1960-07-01..1976-03-31]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "en", "text": "Itsutsubashidoridentsukyoku-mae", "source": "rule", "valid_from": "[1950-01-01..1960-07-31]", "valid_to": "[1960-07-01..1976-03-31]"}
+- {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "ja", "text": "五ッ橋通電通局前", "source": "wikipedia", "valid_from": "[1950-01-01..1960-07-31]", "valid_to": "1970-05-XX", "kana": "いつつばしどおりでんつうきょくまえ"}
+- {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "ko", "text": "이츠츠바시도리덴츠쿄쿠마에", "source": "rule", "valid_from": "[1950-01-01..1960-07-31]", "valid_to": "1970-05-XX", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "en", "text": "Itsutsubashidoridentsukyoku-mae", "source": "rule", "valid_from": "[1950-01-01..1960-07-31]", "valid_to": "1970-05-XX"}
 - {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ja", "text": "日赤病院前", "source": "n05", "valid_to": "[1949-XX-XX..1975-XX-XX]", "kana": "にっせきびょういんまえ"}
 - {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ko", "text": "닛세키뵤인마에", "source": "rule", "valid_to": "[1949-XX-XX..1975-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "en", "text": "Nisseki-byoin-mae", "source": "rule", "valid_to": "[1949-XX-XX..1975-XX-XX]"}
-- {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ja", "text": "荒町", "source": "n05", "valid_from": "[1949-XX-XX..1975-XX-XX]", "valid_to": "[1950-XX-XX..1975-XX-XX]", "kana": "あらまち"}
-- {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ko", "text": "아라마치", "source": "rule", "valid_from": "[1949-XX-XX..1975-XX-XX]", "valid_to": "[1950-XX-XX..1975-XX-XX]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "en", "text": "Aramachi", "source": "rule", "valid_from": "[1949-XX-XX..1975-XX-XX]", "valid_to": "[1950-XX-XX..1975-XX-XX]"}
+- {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ja", "text": "荒町", "source": "wikipedia", "valid_from": "[1949-XX-XX..1975-XX-XX]", "valid_to": "1956-01-XX", "kana": "あらまち"}
+- {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ko", "text": "아라마치", "source": "rule", "valid_from": "[1949-XX-XX..1975-XX-XX]", "valid_to": "1956-01-XX", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "en", "text": "Aramachi", "source": "rule", "valid_from": "[1949-XX-XX..1975-XX-XX]", "valid_to": "1956-01-XX"}
+- {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ja", "text": "荒町日赤病院前", "source": "wikipedia", "valid_from": "1956-01-XX", "valid_to": "1970-05-XX", "kana": "あらまちにっせきびょういんまえ"}
+- {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ko", "text": "아라마치닛세키뵤인마에", "source": "rule", "valid_from": "1956-01-XX", "valid_to": "1970-05-XX", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "en", "text": "Aramachinisseki-byoin-mae", "source": "rule", "valid_from": "1956-01-XX", "valid_to": "1970-05-XX"}
 - {"entity_type": "node", "id": "n_funacho", "lang": "ja", "text": "舟丁南警察署前", "source": "wikipedia", "valid_from": "[1950-01-01..1960-07-31]", "valid_to": "[1960-07-01..1976-03-31]", "kana": "ふなちょうみなみけいさつしょまえ"}
 - {"entity_type": "node", "id": "n_funacho", "lang": "ko", "text": "후나초미나미케이사츠쇼마에", "source": "rule", "valid_from": "[1950-01-01..1960-07-31]", "valid_to": "[1960-07-01..1976-03-31]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_funacho", "lang": "en", "text": "Funachominamikeisatsusho-mae", "source": "rule", "valid_from": "[1950-01-01..1960-07-31]", "valid_to": "[1960-07-01..1976-03-31]"}
@@ -53367,6 +53414,9 @@
 - {"entity_type": "node", "id": "n_kitahachibanchojidosodanjomae", "lang": "ja", "text": "北八番丁", "source": "n05", "valid_to": "[1950-XX-XX..1968-XX-XX]", "kana": "きたはちばんちょう"}
 - {"entity_type": "node", "id": "n_kitahachibanchojidosodanjomae", "lang": "ko", "text": "키타하치반초", "source": "rule", "valid_to": "[1950-XX-XX..1968-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kitahachibanchojidosodanjomae", "lang": "en", "text": "Kitahachibancho", "source": "rule", "valid_to": "[1950-XX-XX..1968-XX-XX]"}
+- {"entity_type": "node", "id": "n_tsutsumidori", "lang": "ja", "text": "堤通北警察署前", "source": "wikipedia", "valid_from": "1966-XX-XX", "valid_to": "1967-12-XX", "kana": "つつみどおりきたけいさつしょまえ"}
+- {"entity_type": "node", "id": "n_tsutsumidori", "lang": "ko", "text": "츠츠미도리키타케이사츠쇼마에", "source": "rule", "valid_from": "1966-XX-XX", "valid_to": "1967-12-XX", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_tsutsumidori", "lang": "en", "text": "Tsutsumidorikitakeisatsusho-mae", "source": "rule", "valid_from": "1966-XX-XX", "valid_to": "1967-12-XX"}
 - {"entity_type": "node", "id": "n_kitashimmachi", "lang": "ja", "text": "上り立町", "source": "n05", "valid_to": "[1964-XX-XX..1965-XX-XX]", "kana": "あがりたてまち"}
 - {"entity_type": "node", "id": "n_kitashimmachi", "lang": "ko", "text": "아가리타테마치", "source": "rule", "valid_to": "[1964-XX-XX..1965-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kitashimmachi", "lang": "en", "text": "Agaritatemachi", "source": "rule", "valid_to": "[1964-XX-XX..1965-XX-XX]"}
@@ -53381,7 +53431,7 @@
 - {"entity_type": "node", "id": "n_daigakumae_toyama_chiho", "lang": "en", "text": "Gofuku", "source": "rule", "valid_to": "1954-03-20"}
 - {"entity_type": "node", "id": "n_nishitetsuguraundohoterumae", "lang": "ja", "text": "西鉄本社前", "source": "wikipedia", "valid_to": "1958-XX-XX", "kana": "にしてつほんしゃまえ"}
 - {"entity_type": "node", "id": "n_nishitetsuguraundohoterumae", "lang": "ko", "text": "니시테츠혼샤마에", "source": "rule", "valid_to": "1958-XX-XX", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_nishitetsuguraundohoterumae", "lang": "en", "text": "Nishi-Tetsuhonsha-mae", "source": "rule", "valid_to": "1958-XX-XX"}
+- {"entity_type": "node", "id": "n_nishitetsuguraundohoterumae", "lang": "en", "text": "Nishitetsuhonsha-mae", "source": "rule", "valid_to": "1958-XX-XX"}
 - {"entity_type": "node", "id": "n_nishitetsuguraundohoterumae", "lang": "ja", "text": "万町", "source": "wikipedia", "valid_from": "1958-XX-XX", "valid_to": "1964-XX-XX", "kana": "よろずまち"}
 - {"entity_type": "node", "id": "n_nishitetsuguraundohoterumae", "lang": "ko", "text": "요로즈마치", "source": "rule", "valid_from": "1958-XX-XX", "valid_to": "1964-XX-XX", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nishitetsuguraundohoterumae", "lang": "en", "text": "Yorozumachi", "source": "rule", "valid_from": "1958-XX-XX", "valid_to": "1964-XX-XX"}
@@ -53487,9 +53537,6 @@
 - {"entity_type": "node", "id": "n_saginoyuonsenmae_old", "lang": "ja", "text": "温泉前", "source": "wikipedia", "valid_to": "[1950-01-01..1952-12-31]", "kana": "おんせんまえ"}
 - {"entity_type": "node", "id": "n_saginoyuonsenmae_old", "lang": "ko", "text": "온센마에", "source": "rule", "valid_to": "[1950-01-01..1952-12-31]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_saginoyuonsenmae_old", "lang": "en", "text": "Onsen-mae", "source": "rule", "valid_to": "[1950-01-01..1952-12-31]"}
-- {"entity_type": "node", "id": "n_yachiyomachi_old", "lang": "ja", "text": "御船町", "source": "wikipedia", "valid_to": "1957-12-19", "kana": "みふねまち"}
-- {"entity_type": "node", "id": "n_yachiyomachi_old", "lang": "ko", "text": "미후네마치", "source": "rule", "valid_to": "1957-12-19", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_yachiyomachi_old", "lang": "en", "text": "Mifunemachi", "source": "rule", "valid_to": "1957-12-19"}
 - {"entity_type": "node", "id": "n_ainosato_koen_old", "lang": "ja", "text": "釜谷臼", "source": "n05", "valid_to": "1986-11-01", "kana": "かまやうす"}
 - {"entity_type": "node", "id": "n_ainosato_koen_old", "lang": "ko", "text": "카마야우스", "source": "rule", "valid_to": "1986-11-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ainosato_koen_old", "lang": "en", "text": "Kamayausu", "source": "rule", "valid_to": "1986-11-01"}
@@ -55982,7 +56029,7 @@
 - {"entity_type": "route", "id": "r_kusakaru_electric_railway_line", "lang": "ja", "text": "新軽井沢～草津温泉", "source": "rule"}
 - {"entity_type": "route", "id": "r_kusakaru_electric_railway_line", "lang": "ko", "text": "신카루이자와~쿠사츠온센", "source": "rule"}
 - {"entity_type": "route", "id": "r_saidaiji_railway_line", "lang": "ja", "text": "西大寺市～後楽園", "source": "rule"}
-- {"entity_type": "route", "id": "r_saidaiji_railway_line", "lang": "ko", "text": "사이다이지이치~코라쿠엔", "source": "rule"}
+- {"entity_type": "route", "id": "r_saidaiji_railway_line", "lang": "ko", "text": "사이다이지시~코라쿠엔", "source": "rule"}
 - {"entity_type": "route", "id": "r_nishimaruko_line", "lang": "ja", "text": "下之郷～西丸子", "source": "rule"}
 - {"entity_type": "route", "id": "r_nishimaruko_line", "lang": "ko", "text": "시모노고~니시마루코", "source": "rule"}
 - {"entity_type": "route", "id": "r_matsusaka_line", "lang": "ja", "text": "松阪～大石", "source": "rule"}
@@ -56162,7 +56209,7 @@
 - {"entity_type": "route", "id": "r_higashikawa_line", "lang": "ja", "text": "旭川四条～東川", "source": "rule"}
 - {"entity_type": "route", "id": "r_higashikawa_line", "lang": "ko", "text": "아사히카와요죠~히가시카와", "source": "rule"}
 - {"entity_type": "route", "id": "r_higashiasahikawa_line", "lang": "ja", "text": "旭川追分～旭山公園", "source": "rule"}
-- {"entity_type": "route", "id": "r_higashiasahikawa_line", "lang": "ko", "text": "아사히카와오이와케~아사히야마코엔", "source": "rule"}
+- {"entity_type": "route", "id": "r_higashiasahikawa_line", "lang": "ko", "text": "아사히가와오이와케~아사히야마코엔", "source": "rule"}
 - {"entity_type": "route", "id": "r_kinuta_line", "lang": "ja", "text": "二子玉川～砧本村", "source": "rule"}
 - {"entity_type": "route", "id": "r_kinuta_line", "lang": "ko", "text": "후타코타마가와~키누타혼무라", "source": "rule"}
 - {"entity_type": "route", "id": "r_ikaho_line", "lang": "ja", "text": "渋川駅前～伊香保", "source": "rule"}
@@ -56182,9 +56229,9 @@
 - {"entity_type": "route", "id": "r_saru_railway_line", "lang": "ja", "text": "富川～平取", "source": "rule"}
 - {"entity_type": "route", "id": "r_saru_railway_line", "lang": "ko", "text": "토미카와~히라토리", "source": "rule"}
 - {"entity_type": "route", "id": "r_marugame_line", "lang": "ja", "text": "丸亀通町～善通寺赤門前", "source": "rule"}
-- {"entity_type": "route", "id": "r_marugame_line", "lang": "ko", "text": "마루가메토리마치~젠츠지아카몬마에", "source": "rule"}
+- {"entity_type": "route", "id": "r_marugame_line", "lang": "ko", "text": "마루가메토리초~젠츠지아카몬마에", "source": "rule"}
 - {"entity_type": "route", "id": "r_sakaide_line", "lang": "ja", "text": "坂出駅前～丸亀通町", "source": "rule"}
-- {"entity_type": "route", "id": "r_sakaide_line", "lang": "ko", "text": "사카이데에키마에~마루가메토리마치", "source": "rule"}
+- {"entity_type": "route", "id": "r_sakaide_line", "lang": "ko", "text": "사카이데에키마에~마루가메토리초", "source": "rule"}
 - {"entity_type": "route", "id": "r_tadotsu_line", "lang": "ja", "text": "多度津桟橋通～善通寺赤門前", "source": "rule"}
 - {"entity_type": "route", "id": "r_tadotsu_line", "lang": "ko", "text": "타도츠잔교도리~젠츠지아카몬마에", "source": "rule"}
 - {"entity_type": "route", "id": "r_seiho_line", "lang": "ja", "text": "水落～織田", "source": "rule"}
@@ -56252,7 +56299,7 @@
 - {"entity_type": "route", "id": "r_bancho_line_toei", "lang": "ja", "text": "半蔵門～九段上", "source": "rule"}
 - {"entity_type": "route", "id": "r_bancho_line_toei", "lang": "ko", "text": "한조몬~쿠단우에", "source": "rule"}
 - {"entity_type": "route", "id": "r_fudanotsuji_line", "lang": "ja", "text": "飯倉一丁目～札ノ辻", "source": "rule"}
-- {"entity_type": "route", "id": "r_fudanotsuji_line", "lang": "ko", "text": "이구라잇초메~후다노츠지", "source": "rule"}
+- {"entity_type": "route", "id": "r_fudanotsuji_line", "lang": "ko", "text": "이쿠라잇초메~후다노츠지", "source": "rule"}
 - {"entity_type": "route", "id": "r_awajicho_line", "lang": "ja", "text": "淡路町～外神田三丁目", "source": "rule"}
 - {"entity_type": "route", "id": "r_awajicho_line", "lang": "ko", "text": "아와지초~소토칸다산초메", "source": "rule"}
 - {"entity_type": "route", "id": "r_kasumicho_line", "lang": "ja", "text": "溜池～南青山五丁目", "source": "rule"}
@@ -56264,9 +56311,9 @@
 - {"entity_type": "route", "id": "r_sangenyashinchitose_line", "lang": "ja", "text": "三軒家～新千歳町", "source": "rule"}
 - {"entity_type": "route", "id": "r_sangenyashinchitose_line", "lang": "ko", "text": "산겐야~신치토세초", "source": "rule"}
 - {"entity_type": "route", "id": "r_matsushimaminamiokajima_line", "lang": "ja", "text": "大正橋～大運橋通", "source": "rule"}
-- {"entity_type": "route", "id": "r_matsushimaminamiokajima_line", "lang": "ko", "text": "타이쇼바시~타이운바시도리", "source": "rule"}
+- {"entity_type": "route", "id": "r_matsushimaminamiokajima_line", "lang": "ko", "text": "타이쇼바시~다이운바시도리", "source": "rule"}
 - {"entity_type": "route", "id": "r_tsurumachi_line", "lang": "ja", "text": "鶴町車庫前～大運橋通", "source": "rule"}
-- {"entity_type": "route", "id": "r_tsurumachi_line", "lang": "ko", "text": "츠루마치샤코마에~타이운바시도리", "source": "rule"}
+- {"entity_type": "route", "id": "r_tsurumachi_line", "lang": "ko", "text": "츠루마치샤코마에~다이운바시도리", "source": "rule"}
 - {"entity_type": "route", "id": "r_soen_line", "lang": "ja", "text": "桑園駅通～桑園駅前", "source": "rule"}
 - {"entity_type": "route", "id": "r_soen_line", "lang": "ko", "text": "소엔에키도리~소엔에키마에", "source": "rule"}
 - {"entity_type": "route", "id": "r_chuoichiba_line", "lang": "ja", "text": "神奈川会館前～中央市場", "source": "rule"}
@@ -56374,7 +56421,7 @@
 - {"entity_type": "route", "id": "r_dozaka_line", "lang": "ja", "text": "上野公園～千石一丁目", "source": "rule"}
 - {"entity_type": "route", "id": "r_dozaka_line", "lang": "ko", "text": "우에노코엔~센고쿠잇초메", "source": "rule"}
 - {"entity_type": "route", "id": "r_kitagojo_line", "lang": "ja", "text": "札幌駅前～中央市場通", "source": "rule"}
-- {"entity_type": "route", "id": "r_kitagojo_line", "lang": "ko", "text": "삿포로에키마에~츄오이치바도리", "source": "rule"}
+- {"entity_type": "route", "id": "r_kitagojo_line", "lang": "ko", "text": "삿포로에키마에~츄오시조도리", "source": "rule"}
 - {"entity_type": "route", "id": "r_senju_line", "lang": "ja", "text": "駒形二丁目～南千住", "source": "rule"}
 - {"entity_type": "route", "id": "r_senju_line", "lang": "ko", "text": "코마가타니초메~미나미센쥬", "source": "rule"}
 - {"entity_type": "route", "id": "r_otsuka_line", "lang": "ja", "text": "伝通院前～大塚駅前", "source": "rule"}
@@ -56398,7 +56445,7 @@
 - {"entity_type": "route", "id": "r_tsukiji_line", "lang": "ja", "text": "日比谷公園～茅場町", "source": "rule"}
 - {"entity_type": "route", "id": "r_tsukiji_line", "lang": "ko", "text": "히비야코엔~카야바쵸", "source": "rule"}
 - {"entity_type": "route", "id": "r_tsukijisen_branch_line", "lang": "ja", "text": "稲永町～西稲永", "source": "rule"}
-- {"entity_type": "route", "id": "r_tsukijisen_branch_line", "lang": "ko", "text": "이나에이초~니시이나에이", "source": "rule"}
+- {"entity_type": "route", "id": "r_tsukijisen_branch_line", "lang": "ko", "text": "이나에이초~니시이나에", "source": "rule"}
 - {"entity_type": "route", "id": "r_chikko_line_nagoya_city", "lang": "ja", "text": "熱田駅前～名古屋港", "source": "rule"}
 - {"entity_type": "route", "id": "r_chikko_line_nagoya_city", "lang": "ko", "text": "아츠타에키마에~나고야항", "source": "rule"}
 - {"entity_type": "route", "id": "r_naebo_line", "lang": "ja", "text": "道庁前～苗穂駅前", "source": "rule"}
@@ -56489,8 +56536,8 @@
 - {"entity_type": "route", "id": "r_omiya_line", "lang": "ko", "text": "미부샤코마에~쿠조오미야", "source": "rule"}
 - {"entity_type": "route", "id": "r_hachimammachi_line", "lang": "ja", "text": "大学病院前～八幡神社前", "source": "rule"}
 - {"entity_type": "route", "id": "r_hachimammachi_line", "lang": "ko", "text": "다이가쿠뵤인마에~하치만진자마에", "source": "rule"}
-- {"entity_type": "route", "id": "r_haranomachi_line", "lang": "ja", "text": "花京院～原町駅前", "source": "rule"}
-- {"entity_type": "route", "id": "r_haranomachi_line", "lang": "ko", "text": "카쿄인~하라노마치에키마에", "source": "rule"}
+- {"entity_type": "route", "id": "r_haranomachi_line", "lang": "ja", "text": "花京院～原の町", "source": "rule"}
+- {"entity_type": "route", "id": "r_haranomachi_line", "lang": "ko", "text": "카쿄인~하라노마치", "source": "rule"}
 - {"entity_type": "route", "id": "r_loop_line_sendai_city", "lang": "ja", "text": "仙台駅前～花京院", "source": "rule"}
 - {"entity_type": "route", "id": "r_loop_line_sendai_city", "lang": "ko", "text": "센다이에키마에~카쿄인", "source": "rule"}
 - {"entity_type": "route", "id": "r_loop_line_kakyoin_sendai_ekimae", "lang": "ja", "text": "花京院～仙台駅前", "source": "rule"}
@@ -56774,7 +56821,7 @@
 - {"entity_type": "route", "id": "r_nishiyonchome_line_nishi_4_chome_mitsukoshimae", "lang": "ja", "text": "西4丁目～三越前", "source": "rule"}
 - {"entity_type": "route", "id": "r_nishiyonchome_line_nishi_4_chome_mitsukoshimae", "lang": "ko", "text": "니시4초메~미츠코시마에", "source": "rule"}
 - {"entity_type": "route", "id": "r_nishinijitchome_line", "lang": "ja", "text": "中央市場通～長生園前", "source": "rule"}
-- {"entity_type": "route", "id": "r_nishinijitchome_line", "lang": "ko", "text": "츄오이치바도리~초세이엔마에", "source": "rule"}
+- {"entity_type": "route", "id": "r_nishinijitchome_line", "lang": "ko", "text": "츄오시조도리~초세이엔마에", "source": "rule"}
 - {"entity_type": "route", "id": "r_shinonome_line", "lang": "ja", "text": "宝来町～松風町", "source": "rule"}
 - {"entity_type": "route", "id": "r_shinonome_line", "lang": "ko", "text": "호라이쵸~마츠카제쵸", "source": "rule"}
 - {"entity_type": "route", "id": "r_nagamachi_line", "lang": "ja", "text": "中央三丁目～長町駅前", "source": "rule"}

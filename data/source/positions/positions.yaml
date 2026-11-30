@@ -5261,6 +5261,7 @@
 - {"node": "n_sagamino", "lat": 35.471485, "lon": 139.429055, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_otsukahonmachi", "lat": 35.46852778, "lon": 139.4200556, "quality": "approx", "checked": "2026-11-20", "source": "wikidata"}
 - {"node": "n_kashiwadai", "lat": 35.466744, "lon": 139.415851, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
+- {"node": "n_ebina_sotetsu_old", "lat": 35.4554, "lon": 139.39437, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_ebina_sotetsu", "lat": 35.454282, "lon": 139.389328, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_minami_makigahara", "lat": 35.452522, "lon": 139.526344, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_ryokuentoshi", "lat": 35.439502, "lon": 139.521841, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -5685,7 +5686,7 @@
 - {"node": "n_aotsuka", "lat": 35.198674, "lon": 136.76708, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_shobata", "lat": 35.195143, "lon": 136.750082, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_fujinami_meitetsu", "lat": 35.188911, "lon": 136.738766, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_tsushimaguchi", "lat": 35.1819, "lon": 136.7338, "quality": "approx", "source": "wikipedia", "checked": "2026-11-12", "why": "근거 탐색 1회차 audit2:chubu_3-049: 名鉄津島線 津島口 仮乗降場(1959). 津島(35.17798,136.73100)에서 藤浪 쪽 선로 방향으로 약 500 m(名鉄資料館 「津島駅の約500m北」). 오차 ±150 m"}
+- {"node": "n_tsushimaguchi", "lat": 35.182972, "lon": 136.731944, "quality": "approx", "checked": "2026-11-20", "source": "wikidata"}
 - {"node": "n_tsushima", "lat": 35.177982, "lon": 136.730995, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_yatomi_meitetsu", "lat": 35.114026, "lon": 136.725664, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_yatomiguchi", "lat": 35.120694444, "lon": 136.713972222, "quality": "approx", "checked": "2026-11-20", "source": "wikidata"}
@@ -7899,6 +7900,7 @@
 - {"node": "n_tada_nose", "lat": 34.860815, "lon": 135.416497, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_hirano_nose", "lat": 34.868719, "lon": 135.417266, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_ichinotorii", "lat": 34.879599, "lon": 135.419888, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
+- {"node": "n_ichinotorii_old", "lat": 34.88015, "lon": 135.41953, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_uneno", "lat": 34.884954, "lon": 135.415594, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_yamashita_nose_old", "lat": 34.893107, "lon": 135.410686, "quality": "approx", "source": "n05", "checked": "2026-11-08", "why": "수집 EB03_19419012: 이전(1976-04-11) 전 옛 자리, N05 역 점 1950–1975"}
 - {"node": "n_yamashita_nose", "lat": 34.892926, "lon": 135.412172, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
@@ -12584,7 +12586,7 @@
 - {"node": "n_higashi_kokura", "lat": 33.88535, "lon": 130.89625, "quality": "approx", "source": "n05", "checked": "2026-11-12", "why": "W3 a644 audit2:kyushu_1-040: https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html (N05-24 Station2) 「鹿児島線 「東小倉」1985-1986 (33.88535,130.89625) EB03_22202004」 높음(국토수치정보, 정부); 東小倉 좌표를 N05 점으로 바꿈(지금 wikidata 점은 N05와 0.39km — 화물역 구내 중심으로 보임) (근거 등급 높음)"}
 - {"node": "n_matsushima_tohoku_main", "lat": 38.399937, "lon": 141.056283, "quality": "approx", "source": "n05", "checked": "2026-11-05"}
 - {"node": "n_namiuchi", "lat": 40.827889, "lon": 140.782306, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_uramachi", "lat": 40.821697, "lon": 140.755116, "quality": "approx", "source": "n05", "checked": "2026-11-11", "why": "tohoku_2-029: station_database 점이 옛 東北本線 선형에서 약 272 m. N05 東北線 「浦町」 1950–1967 점(EB03_12207191)"}
+- {"node": "n_uramachi", "lat": 40.819056, "lon": 140.754722, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_hizen_ikeno", "lat": 33.212278, "lon": 129.737444, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_yunoki_yunoki", "lat": 33.209885, "lon": 129.762226, "quality": "approx", "source": "n05", "checked": "2026-11-05"}
 - {"node": "n_nakanogo_yanagase", "lat": 35.543222, "lon": 136.205556, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}

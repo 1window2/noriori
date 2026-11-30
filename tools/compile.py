@@ -3697,7 +3697,22 @@ _JVR=collections.defaultdict(list)
 for j_ in junctions:
     v_=(j_.get('valid') or [None])
     if j_.get('at') and isinstance(v_[0],str) and v_[0].startswith('[') and not v_[0].startswith('[..'):_JVR[(j_['line'],j_['other'],j_['at'])].append((v_[0],v_[1] if len(v_)>1 else None))
+# 같은 쌍에 시작을 하루로 아는 근거 행이 있고 이 연결이 그 행의 방면이면 다른 방면의 범위 시작을 쓰지 않는다
+# (西鉄二日市 朝倉街道 쪽 1937-10-01, 西舞鶴 東舞鶴 쪽, 高見馬場 天文館通 쪽이 다른 방면의 범위로 덮이던 것, 8회차 2026-12-01)
+_JDF=collections.defaultdict(list)
+for j_ in junctions:
+    v_=(j_.get('valid') or [None])
+    if j_.get('at') and j_.get('verified') and isinstance(v_[0],str) and not v_[0].startswith('['):_JDF[(j_['line'],j_['other'],j_['at'])].append(j_)
+def _jdef(l_):
+    f_=str(l_['valid_from'])
+    for j_ in _JDF.get((routes[l_['route_id']]['line'],l_['other_line_id'],(l_.get('_s') or {}).get('node_id')),()):
+        v_=j_.get('valid') or [None,'ongoing']
+        if f_.startswith('[') or not ((lohi(v_[0])[0] or '0000')<=f_<(lohi(v_[1])[1] if v_[1] not in (None,'ongoing') else '9999-12-31')):continue
+        if l_['kind']=='continue' and l_.get('next_stop_node') in (j_.get('_toward') or ()):return True
+        if l_['kind']=='branch' and j_.get('side') and j_.get('side')==l_.get('side'):return True
+    return False
 def _jrow(l_):
+    if _jdef(l_):return None
     f_=str(l_['valid_from'])
     for a_,b_ in _JVR.get((routes[l_['route_id']]['line'],l_['other_line_id'],(l_.get('_s') or {}).get('node_id')),()):
         if f_==a_:return a_,b_
@@ -4602,6 +4617,20 @@ for l_ in links:
     c_=[r_ for r_ in _RBL.get(l_['other_line_id'],()) if r_ not in _HID_R and t_ in _rn_[r_]]
     if len(c_)==1:l_['other_route_id']=c_[0];_orf+=1
 print('상대 계통 채움',_orf)
+# 근거 표 THROUGH가 어느 계통의 이어짐인지 적은 방면(a_route·b_route)은 같은 노선의 다른 계통에 붙이지 않는다
+# (山本: 虹ノ松原 쪽 筑肥線은 相知·岸嶽 쪽, 伊万里 쪽 筑肥線은 鬼塚 쪽만 곧게 이어진다. 세 방면이 두 계통에 모두 붙던 것, 8회차 2026-12-01)
+_OWNR=collections.defaultdict(lambda:collections.defaultdict(set))
+for _x in _THR:
+    for _a,_b,_n,_rt,_tw in ((_x['a'],_x['b'],_x['at'][0],_x.get('a_route'),_x.get('a_toward')),(_x['b'],_x['a'],_x['at'][1],_x.get('b_route'),_x.get('b_toward'))):
+        for t_ in ([_tw] if isinstance(_tw,str) else (_tw or [])):_OWNR[(_a,_b,_n)][t_].add(_rt)
+_ownd=0;_kp=[]
+for l_ in links:
+    w_=_OWNR.get((routes[l_['route_id']]['line'],l_['other_line_id'],(l_.get('_s') or {}).get('node_id')),{}).get(l_.get('next_stop_node')) if l_['kind']=='continue' else None
+    if w_ and None not in w_ and l_['route_id'] not in w_:
+        _ownd+=1;WARN['through_own_route'].append((l_['route_id'],l_['other_line_id'],l_.get('next_stop_node'),l_['valid_from']));continue
+    _kp.append(l_)
+links[:]=_kp
+print('근거 표의 다른 계통 방면이라 뺀 이어짐',_ownd)
 # 같은 계통·자리·방면의 분기·이어짐 행이 기간이 겹치면 하나로 합친다(塩尻, 広島電鉄 十日市町). 정확한 날짜끼리만 (8회차)
 _lg=collections.defaultdict(list)
 for l_ in links:
@@ -5610,8 +5639,9 @@ for e_,rs_ in sorted(_life_of.items()):
     f_,u_=_span(rs_)
     # 기간 km가 있으면 지금 km 행은 마지막 바뀐 날부터다 (9회차 S)
     if KMPER.get(e_):
-        for l_,pf_,pu_,v_ in sorted(KMPER[e_],key=lambda z:z[2]):_kmp.append((e_,l_)+per(0,pf_ or f_)[:2]+(pu_,lohi(pu_)[1],round(v_*1000),'km_era_period'))
-        f_=max(z[2] for z in KMPER[e_])
+        for l_,pf_,pu_,v_ in sorted(KMPER[e_],key=lambda z:lohi(z[2])[1]):_kmp.append((e_,l_)+per(0,pf_ or f_)[:2]+(pu_,lohi(pu_)[1],round(v_*1000),'km_era_period'))
+        # 범위 날짜([1966..1976])는 글자 비교로 크기를 잴 수 없다 (8회차 2026-12-01, 花山–大池 두 시기가 겹침)
+        f_=max((z[2] for z in KMPER[e_]),key=lambda z:lohi(z)[1])
     _kmp.append((e_,None)+per(0,f_)[:2]+(u_,lohi(u_)[1],round(kms[e_]*1000),'edge_km'))
 for (l_,e_),v_ in sorted(ERA.items()):
     rs_=[a for a in _ATTR_OF[e_] if a['line_id']==l_] or _life_of[e_]

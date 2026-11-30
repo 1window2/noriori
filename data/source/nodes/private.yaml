@@ -749,6 +749,7 @@
 - {"id": "n_sagamino", "kind": "station", "group": "g_sagamino", "pref": "14"}
 - {"id": "n_otsukahonmachi", "kind": "station", "group": "g_otsukahonmachi", "pref": "14"}
 - {"id": "n_kashiwadai", "kind": "station", "group": "g_kashiwadai", "pref": "14"}
+- {"id": "n_ebina_sotetsu_old", "kind": "station", "group": "g_ebina", "pref": "14", "export_name": "海老名【旧】"}
 - {"id": "n_ebina_sotetsu", "kind": "station", "group": "g_ebina", "pref": "14"}
 - {"id": "n_minami_makigahara", "kind": "station", "group": "g_minami_makigahara", "pref": "14"}
 - {"id": "n_ryokuentoshi", "kind": "station", "group": "g_ryokuentoshi", "pref": "14"}
@@ -3387,6 +3388,7 @@
 - {"id": "n_tada_nose", "kind": "station", "group": "g_tada_nose", "pref": "28"}
 - {"id": "n_hirano_nose", "kind": "station", "group": "g_hirano_nose", "pref": "28"}
 - {"id": "n_ichinotorii", "kind": "station", "group": "g_ichinotorii", "pref": "28"}
+- {"id": "n_ichinotorii_old", "kind": "station", "group": "g_ichinotorii", "pref": "28", "export_name": "一の鳥居【旧】"}
 - {"id": "n_uneno", "kind": "station", "group": "g_uneno", "pref": "28"}
 - {"id": "n_yamashita_nose_old", "kind": "station", "group": "g_yamashita_nose_old", "pref": "28", "export_name": "山下【旧】"}
 - {"id": "n_yamashita_nose", "kind": "station", "group": "g_yamashita_nose_old", "pref": "28"}

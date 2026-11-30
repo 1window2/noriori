@@ -178,5 +178,7 @@
 {"node": "n_hatagaoka", "with": "n_hatanodai", "why": "ja.wikipedia 東急池上線 rev110728994 「大井町線との交点には長らく連絡駅を設けていなかった」 + NDL 전문 검색 스니펫 地形図でたどる鉄道史 東日本編(2000) 「交差する場所に接続駅はできなかった」 + NDL 전문 검색 스니펫 鉄道線路のはなし(1997) 「合併後のかなり後の時点で、現在」 (8회차 R3-002)"},
 {"node": "n_narita_airport_terminal_1", "with": "n_higashi_narita_keisei", "why": "成田空港(제1터미널)–東成田 494 m: 걸어서 잇는 지하 통로는 空港第2ビル–東成田뿐. 좌표를 승강장으로 고쳐(8회차 E) 같은 hub의 거리 안에 들어온 쌍이라 뺌"},
 {"node": "n_narita_airport_terminal_1", "with": "n_higashi_narita_shibayama", "why": "成田空港(제1터미널)–東成田 494 m: 걸어서 잇는 지하 통로는 空港第2ビル–東成田뿐. 좌표를 승강장으로 고쳐(8회차 E) 같은 hub의 거리 안에 들어온 쌍이라 뺌"},
-{"node": "n_narita_airport_terminal_1_keisei", "with": "n_higashi_narita_shibayama", "why": "成田空港(제1터미널)–東成田 494 m: 걸어서 잇는 지하 통로는 空港第2ビル–東成田뿐. 좌표를 승강장으로 고쳐(8회차 E) 같은 hub의 거리 안에 들어온 쌍이라 뺌"}
+{"node": "n_narita_airport_terminal_1_keisei", "with": "n_higashi_narita_shibayama", "why": "成田空港(제1터미널)–東成田 494 m: 걸어서 잇는 지하 통로는 空港第2ビル–東成田뿐. 좌표를 승강장으로 고쳐(8회차 E) 같은 hub의 거리 안에 들어온 쌍이라 뺌"},
+{"node": "n_shimonoseki", "with": "n_suisankaikan", "why": "大和町線의 山陽本線 환승은 下関駅 정류장(n_shimonoseki_sanyo) 하나. 현행 下関 좌표를 N02로 옮기며 150 m 규칙에 걸린 가짜 환승(1954-04-28~1969-10-30), 환승은 거리로 정하지 않음 (8회차 2026-12-01)"},
+{"node": "n_shimonoseki", "with": "n_gyokyomae", "why": "大和町線의 山陽本線 환승은 下関駅 정류장(n_shimonoseki_sanyo) 하나. 현행 下関 좌표를 N02로 옮기며 150 m 규칙에 걸린 가짜 환승(1954-04-28~1969-10-30), 환승은 거리로 정하지 않음 (8회차 2026-12-01)"}
 ]

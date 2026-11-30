@@ -132,7 +132,8 @@ def place(ja,kana,known):
     if (ja,kana) in known:return known[(ja,kana)]
     for mark,read,en in PREFIX:
         rest=ja[len(mark):];tail=kana[len(read):]
-        if ja.startswith(mark) and kana.startswith(read) and len(rest)>=2 and rest[0] not in 'ヶケノの':
+        # 회사 약칭 西鉄는 방위가 아니다 (西鉄本社前 → Nishitetsuhonsha-mae)
+        if ja.startswith(mark) and kana.startswith(read) and len(rest)>=2 and rest[0] not in 'ヶケノの' and not ja.startswith('西鉄'):
             return f"{en}-{known.get((rest,tail)) or station_reading(tail,rest)}"
     return station_reading(kana,ja)
 

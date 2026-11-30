@@ -1372,7 +1372,10 @@ for (t,i,l),v in NROWS.items():
     for x,k,src,li,vf,vt in v:
         if vt and not li and b and src in('n05','wikipedia+n05') and x==b[0]:rows.add((i,x,vf,vt,src))
 RN05=OVR('renames_n05.json')
+# 손 개칭(renames_hand)이 있는 역은 생성기가 손 행만 쓴다(8회차 2026-12-01)
+_RHK=set(OVR('renames_hand.json'))
 for i,v in RN05.items():
+    if i in _RHK:continue
     b=base('node',i,'ja')
     for r_ in v:
         if b and r_[0]==b[0]:rows.add((i,r_[0],r_[1],r_[2],'renames_n05.json'))
@@ -2204,6 +2207,8 @@ for g_,ns_ in _GN.items():
             if f_ in HUBNOT:rows2.append((g_,nn(a),a,nn(b),b))
             if f_ in MOVED:continue
             if any(r1==r2 and must(p,q) for r1,p in SP.get(a,[]) for r2,q in SP.get(b,[])):rows.append((g_,nn(a),a,nn(b),b))
+            # 두 회사가 함께 쓰던 한 역의 옛 자리(海老名 小田急·相鉄 1941~73, 같은 점)는 한 묶음이 맞다
+            if a in pos and b in pos and hav(pos[a],pos[b])<.05:continue
             if a in MVOLD and b in MVOLD and MVOLD[a]!=MVOLD[b] and any(must(p,q) for _,p in SP.get(a,[]) for _,q in SP.get(b,[])):rows3.append((g_,nn(a),a,nn(b),b))
     live=[x for x in ns_ if SP.get(x)]
     par={x:x for x in live}
@@ -2752,7 +2757,8 @@ for j_ in JN:
     if lo_==hi_:continue
     for k in LINKS:
         if k['kind'] not in ('branch','continue') or k['other_line_id']!=j_['other_line_id'] or k['route_id'] not in routes or routes[k['route_id']]['line_id']!=j_['line_id'] or not k.get('node') or G_(k['node'])!=G_(j_['node_id']):continue
-        if k['valid_from']==lo_:rows.append((k['route_id'],nn(k['node']),ln(j_['other_line_id']),f_,k['valid_from']))
+        # 같은 쌍·같은 역에 시작을 하루로 아는 근거 행이 있으면 다른 방면의 범위로 재지 않는다(compile _jdef, 8회차 2026-12-01)
+        if k['valid_from']==lo_ and not any(q_['line_id']==j_['line_id'] and q_['other_line_id']==j_['other_line_id'] and G_(q_['node_id'])==G_(j_['node_id']) and q_['verified'] and lohi(q_['valid_from'] or '')[0]==lohi(q_['valid_from'] or '')[1] and lohi(q_['valid_from'] or '')[0] and lohi(q_['valid_from'])[0]<=lo_ for q_ in JN):rows.append((k['route_id'],nn(k['node']),ln(j_['other_line_id']),f_,k['valid_from']))
 put('K177 선로 연결 근거 시작이 범위인데 계통 이음 시작이 범위 첫날로 확정',rows,30)
 # K190·K191 나뉜 역 (사용자 결정 2026-11-16, 11회차 S1). 한 역이 나중에 둘로 나뉘면 나뉘기 전 기간은 한 노드다(data/overrides/split_period.json)
 _SP190=json.load(open(os.path.join(ROOT,'data','overrides','split_period.json'),encoding='utf-8'))

@@ -5387,9 +5387,9 @@
 "source": "names.sqlite node kana: n_tsuruga=つるが; n_daishoji_ir_ishikawa=だいしょうじ"
 },
 "route:r_haranomachi_line": {
-"text": "花京院～原町駅前",
-"kana": "かきょういん～はらのまちえきまえ",
-"source": "names.sqlite node kana: n_kakyoin=かきょういん; n_haranomachi_ekimae=はらのまちえきまえ"
+"text": "花京院～原の町",
+"kana": "かきょういん～はらのまち",
+"source": "names.sqlite node kana: n_kakyoin=かきょういん; n_haranomachi_ekimae=はらのまち"
 },
 "route:r_harutake_line": {
 "text": "辛島町～南熊本駅前",

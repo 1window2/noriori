@@ -4520,5 +4520,20 @@
 "n_toyota_mobility_toyama_g_square_gofuku_mae|富山トヨペット本社前（五福末広町）": {"kana": "とやまとよぺっとほんしゃまえ", "source": "railforum+지명(괄호 부분): railforum 『私鉄・国鉄停車場一覧 平成時代』 PDF(아카이브 r5/out_misc/dl/rf_period/heisei.pdf) 통번 平成 p.148 「富山トヨペット本社前(五福末広町) とやまとよぺっとほんしゃまえ(ごふくすえひろちょう)」 ; 日本郵便 KEN_ALL / 주소 베이스 레지스트리(Geolonia v2) 지명 「富山市五福末広町 ゴフクスエヒロチョウ」 (7회차 2026-11-29, D·F)"},
 "n_ueno_zoo_west_garden|分園": {"kana": "ぶんえん", "source": "railforum 단독: railforum 『私鉄・国鉄停車場一覧 昭和時代』 PDF(아카이브 r5/out_misc/dl/rf_period/showa.pdf) 통번 21621 「上野動物園分園 うえのどうぶつえんぶんえん ~1985.04.02」 (7회차 2026-11-29, D·F)"},
 "n_shogunno|遊園地": {"kana": "ゆうえんち", "source": "railforum 단독: railforum 『私鉄・国鉄停車場一覧 昭和時代』 PDF(아카이브 r5/out_misc/dl/rf_period/showa.pdf) 통번 4803 「遊園地前 ゆうえんちまえ ~1950.12.19 (1934 무렵 向山遊園地)」 (7회차 2026-11-29, D·F)"},
-"n_nanabancho|三番道": {"kana": "さんばんみち", "source": "이름 고침(위키+railforum) / 읽기는 railforum: railforum 『私鉄・国鉄停車場一覧 昭和時代』 PDF(아카이브 r5/out_misc/dl/rf_period/showa.pdf) 통번 39698 「三番道 さんばんみち 1937.03.11~1955.10.01 → 七番町」 ; ja.wikipedia 名古屋市電 data/imports/wiki 「1955年10月1日: 二番道を六番町六丁目、三番道を七番町に改称」 (7회차 2026-11-29, D·F)"}
+"n_nanabancho|三番道": {"kana": "さんばんみち", "source": "이름 고침(위키+railforum) / 읽기는 railforum: railforum 『私鉄・国鉄停車場一覧 昭和時代』 PDF(아카이브 r5/out_misc/dl/rf_period/showa.pdf) 통번 39698 「三番道 さんばんみち 1937.03.11~1955.10.01 → 七番町」 ; ja.wikipedia 名古屋市電 data/imports/wiki 「1955年10月1日: 二番道を六番町六丁目、三番道を七番町に改称」 (7회차 2026-11-29, D·F)"},
+"n_otorichugakkomae|大鳥中学校前": {"kana": "おおとりちゅうがっこうまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
+"n_honmokusankeienshuten|本牧三渓園前終点": {"kana": "ほんもくさんけいえんまえしゅうてん", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
+"n_sapporoidaimae|札幌医大前": {"kana": "さっぽろいだいまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
+"n_aramachinissekibyoimmae|荒町日赤病院前": {"kana": "あらまちにっせきびょういんまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
+"n_kotosaibanshomae|高等裁判所前": {"kana": "こうとうさいばんしょまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
+"n_haranomachi_ekimae|原町駅前": {"kana": "はらのまちえきまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
+"n_futsukamachi|北四番丁": {"kana": "きたよばんちょう", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
+"n_tsutsumidori|堤通北警察署前": {"kana": "つつみどおりきたけいさつしょまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
+"n_takigashira|交通局前": {"kana": "こうつうきょくまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
+"n_shiyakushomae_kobe_city|東遊園前": {"kana": "ひがしゆうえんまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
+"n_morizane_onsen|守実": {"kana": "もりざね", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
+"n_matsunohama_old|助松": {"kana": "すけまつ", "source": "railforum 停車場一覧 / 나누기 전 노드의 읽기 (8회차 2026-12-01)"},
+"n_hirodenitsukaichi_old|電車五日市": {"kana": "でんしゃいつかいち", "source": "railforum 停車場一覧 / 나누기 전 노드의 읽기 (8회차 2026-12-01)"},
+"n_ichinotorii_old|一ノ鳥居": {"kana": "いちのとりい", "source": "railforum 『昭和時代』 기간 목록 텍스트 77458행 「一の鳥居 いちのとりい」 1955.05.01~1913.04.13 이웃 平野·畦野; railforum 『昭和時代』 기간 목록 텍스트 77529행 「一の鳥居 いちのとりい」 1977.12.27~1978.10.01 이웃 平野·畦野; ja.wikipedia 「一の鳥居駅」 rev 107830893 「鳥居駅から改称[1]。 |  テンプレートを表示 |    一の鳥居駅（いちのとりいえき）は、兵庫県川西市東畦」 (이웃 平野·畦野·지금 역 문서); ja.wikipedia 「一の鳥居駅」 rev 107830893 「称<ref name=\"zeneki\"/>。 }}  '''一の鳥居駅'''（いちのとりいえき）は、[[兵庫県]][」 (이웃 平野·畦野·지금 역 문서) (9회차 R 2026-11-16)"},
+"n_hakodate_arena_mae|函館アリーナ前": {"kana": "はこだてありーなまえ", "source": "앞 판 지금 이름의 읽기(アリーナ前 ありーなまえ 앞에 函館) (8회차 2026-12-01)"}
 }
