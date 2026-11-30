@@ -401,6 +401,21 @@ final class Network {
           if (attr.lineId == lineId) attr,
       ];
 
+  late final Map<String, List<NetLineDup>> _dups = () {
+    final out = <String, List<NetLineDup>>{};
+    for (final dup in data.lineDups) {
+      (out['${dup.lineId}\u0000${dup.node}'] ??= []).add(dup);
+    }
+    return out;
+  }();
+
+  /// 그날 그 노선이 그 역에서 다른 노선과 같은 면허 구간뿐인가 (환승·분기에 적지 않는다, 神戸高速線 1968~88).
+  bool duplicateAt(String? lineId, String node, String day) =>
+      lineId != null &&
+      _dups.isNotEmpty &&
+      (_dups['$lineId\u0000$node'] ?? const <NetLineDup>[])
+          .any((dup) => dup.from.compareTo(day) <= 0 && day.compareTo(dup.to) < 0);
+
   /// 그날 노선을 맡은 회사들. 오이토선처럼 둘일 수 있다. 맡은 회사가 없으면 마지막 회사 하나다.
   List<String> operatorsOn(String lineId, DateSpan? date) {
     final running = <String>{};

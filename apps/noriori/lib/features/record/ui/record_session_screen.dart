@@ -138,7 +138,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     final unsure = known && state.rows.any((row) => row.state == StopState.maybe);
     final shownLine = controller.shownLine;
     final day = raw == null ? today : DateSpan.parse(raw).lo;
-    final (units, _) = lineUnits(network, shownLine, day, carryover: ref.watch(carryoverProvider));
+    final (units, _) = lineUnits(network, shownLine, day, carryover: ref.watch(carryoverProvider), running: true);
     final lineMeters = units.fold(0, (sum, unit) => sum + unit.meters);
     final lineScore = ref.watch(scoreTableProvider(const BasisCurrent())).value?.byLine[shownLine];
     final stuck = state.rows.isNotEmpty && !state.rows.any((row) => row.selectable);

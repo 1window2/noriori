@@ -241,7 +241,7 @@ void paintLanes(Canvas canvas, Size size, List<LaneMark> lanes, LaneStyle? style
         );
     }
   }
-  for (final mark in lanes) {
+  for (final mark in ordered) {
     if (mark.role != LaneRole.stop) continue;
     final at = Offset(laneX(mark.lane), y);
     canvas.drawCircle(at, 4, Paint()..color = style.background);
@@ -440,6 +440,7 @@ class BranchPainter extends CustomPainter {
     required this.centerY,
     this.fromTrunk = false,
     this.parallel,
+    this.stemPast,
     this.endThrough,
     this.lanes = const [],
     this.laneStyle,
@@ -458,6 +459,9 @@ class BranchPainter extends CustomPainter {
 
   /// 병주 상대가 들고 나는 줄이면 그 병주 선의 자리. 곡선이 그 선에서 나온다.
   final int? parallel;
+
+  /// 병주 줄 바깥의 분기로 가는 줄기가 이 줄을 지나가면 그 색이다.
+  final Color? stemPast;
   final List<LaneMark> lanes;
   final LaneStyle? laneStyle;
 
@@ -493,12 +497,19 @@ class BranchPainter extends CustomPainter {
     final r = SelectorRuler.curve;
     final q = SelectorRuler.node;
     final y = centerY;
-    paintLanes(canvas, size, lanes, laneStyle, y);
     final lane = parallel;
+    // 흐린(끝난) 상대의 갈래는 현행 병주 선보다 먼저 그려 덮지 않는다 (高速神戸 山陽 ~2010이 阪神 선을 덮었다, 2026-11-30)
+    if (lane == null || color != goneColor) paintLanes(canvas, size, lanes, laneStyle, y);
     if (lane != null) {
       final lx = laneX(lane);
+      final past = stemPast;
+      if (past != null) canvas.drawLine(Offset(sx, 0), Offset(sx, size.height), _stroke(past, 2.5));
       // 바깥 줄로 가는 다른 병주 상대는 같은 병주 선을 그대로 지나간다(병주 선은 겹치는 칸에서 하나다, 사용자 결정 2026-11-20)
-      if (stacked) canvas.drawLine(Offset(lx, 0), Offset(lx, size.height), _stroke(through, 2.5));
+      void throughLine() {
+        if (stacked) canvas.drawLine(Offset(lx, 0), Offset(lx, size.height), _stroke(through, 2.5));
+      }
+
+      if (color != goneColor) throughLine();
       final path = up
           ? (Path()
             ..moveTo(q - 5, y)
@@ -511,6 +522,10 @@ class BranchPainter extends CustomPainter {
             ..arcToPoint(Offset(lx + r, y), radius: Radius.circular(r), clockwise: false)
             ..lineTo(q - 5, y));
       canvas.drawPath(path, _stroke(color, 2.5));
+      if (color == goneColor) {
+        throughLine();
+        paintLanes(canvas, size, lanes, laneStyle, y);
+      }
       canvas.drawCircle(Offset(q, y), 5, Paint()..color = background);
       canvas.drawCircle(Offset(q, y), 5, _stroke(color, 1.5));
       return;
@@ -565,6 +580,7 @@ class BranchPainter extends CustomPainter {
       old.through != through ||
       old.centerY != centerY ||
       old.parallel != parallel ||
+      old.stemPast != stemPast ||
       old.lanes.length != lanes.length;
 }
 

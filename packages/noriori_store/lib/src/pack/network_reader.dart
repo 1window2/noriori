@@ -54,6 +54,9 @@ final class NetworkReader {
     final members = hasPeriod
         ? await _rows("SELECT line_id, member_line_id, from_node, to_node, valid_from, valid_to FROM master.line_period WHERE kind = 'member' AND member_line_id IS NOT NULL AND member_line_id != ''")
         : const <QueryRow>[];
+    // 같은 면허 구간을 다른 노선으로도 둔 역. 이 표가 없는 옛 판이면 없다 (2026-11-30)
+    final hasDup = (await _rows("SELECT 1 FROM master.sqlite_master WHERE type = 'table' AND name = 'line_dup'")).isNotEmpty;
+    final dups = hasDup ? await _rows('SELECT line_id, node_id, valid_from, valid_to FROM master.line_dup') : const <QueryRow>[];
     // 정차 기간 사이 서지 않은 때. 이 표가 없는 옛 판이면 없다
     final hasGap = (await _rows("SELECT 1 FROM master.sqlite_master WHERE type = 'table' AND name = 'route_stop_gap'")).isNotEmpty;
     final gapsOf = <String, List<NetPeriod>>{};
@@ -239,6 +242,10 @@ final class NetworkReader {
             validFrom: row.readNullable<String>('valid_from')?.nullIfEmpty,
             validTo: row.readNullable<String>('valid_to')?.nullIfEmpty,
           ),
+      ],
+      lineDups: [
+        for (final row in dups)
+          NetLineDup(lineId: row.read('line_id'), node: row.read('node_id'), from: row.read('valid_from'), to: row.read('valid_to')),
       ],
       eraMeters: {
         for (final row in era) '${row.read<String>('line_id')}\u0000${row.read<String>('edge_id')}': row.read<int>('m'),

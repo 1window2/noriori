@@ -127,6 +127,9 @@ final class RecordSessionState {
 
   bool get isTemporary => tempWindows.isNotEmpty;
 
+  /// 화면의 날(범위면 첫날). 날짜를 고르지 않았으면 null
+  String? get day => dateInput == null ? null : DateSpan.parse(dateInput!).lo;
+
   /// 이 노선의 계통 가운데 임시 운행만 있는 것(칩의 「임시」 표시)
   final Set<String> tempRoutes;
 

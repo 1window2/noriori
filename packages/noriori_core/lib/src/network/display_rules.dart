@@ -113,12 +113,17 @@ final class ParallelRun {
     this.outTerminal,
     this.validFromLo,
     this.validToHi,
+    this.same = false,
   });
 
   final String otherLineId;
   final String? otherRouteId;
   final int fromSeq;
   final int toSeq;
+
+  /// 면허가 한 회사뿐이던 때의 같은 노선이다(神戸高速鉄道 東西線 1968~88을 阪急·阪神·山陽 쪽 노선으로 나눠 둔 것).
+  /// 두 노선이 나란한 것이 아니므로 가는 선을 그리지 않고, 갈라지는 쪽만 줄기에서 나가는 분기로 그린다 (사용자 지적 2026-11-30)
+  final bool same;
 
   /// 상대 노선도 서는 역의 순번. 가는 선 위에 작은 점을 찍는다.
   final Set<int> stopSeqs;
@@ -142,6 +147,7 @@ final class ParallelRun {
         outTerminal: outTerminal,
         validFromLo: validFromLo,
         validToHi: validToHi,
+        same: same,
       );
 }
 
@@ -231,6 +237,7 @@ final class BranchLine extends SelectorLine {
     this.throughGone = false,
     this.archive,
     this.parallel,
+    this.stemPast,
     this.endThrough,
     super.lanes,
   });
@@ -257,6 +264,10 @@ final class BranchLine extends SelectorLine {
 
   /// 병주 상대가 이 줄에서 들어오거나 나간다. 곡선이 그 자리의 병주 선에서 나온다.
   final int? parallel;
+
+  /// 병주 줄 바깥에 같은 쪽 분기가 더 있어 분기 줄기가 이 줄을 지나간다. 값은 그 분기들이 모두 폐선인가다.
+  /// 없으면 역에서 나온 줄기가 병주 줄에서 끊겼다(山陽 神戸高速線 高速神戸, 사용자 지적 2026-11-30)
+  final bool? stemPast;
 }
 
 /// 줄기 끝에서 이어지는 노선. 위쪽 끝이면 [up]이다.
@@ -398,6 +409,9 @@ final class NoticeLine extends SelectorLine {
 
   /// 폐지 구간이면 폐지 해, 개업 전 구간이면 개업 해다. 모르면 '?'
   final String? year;
+
+  NoticeLine withLanes(List<LaneMark> lanes) =>
+      NoticeLine(kind: kind, top: top, bottom: bottom, lineId: lineId, on: on, year: year, at: at, anyDate: anyDate, lanes: lanes);
 }
 
 /// 그날 다니지 않던 같은 노선 선형 하나 (DESIGN §8.3). 붙는 역 줄 바로 아래(위로 붙으면 바로 위)에 놓인다.
@@ -483,17 +497,53 @@ final class DisplayRules {
   final Network network;
   final String today;
 
-  late final Map<String, Set<String>> _companies = () {
+  /// 노선마다 맡은 회사와 기간. JR 여섯 회사와 국철은 하나다.
+  late final Map<String, List<(String, NetPeriod)>> _companies = () {
     final jr = {
       for (final row in network.data.operators)
         if (row.category == 'jr') row.id,
     };
-    final byLine = <String, Set<String>>{};
+    final byLine = <String, List<(String, NetPeriod)>>{};
     for (final attr in network.data.attrs) {
-      (byLine[attr.lineId] ??= {}).add(jr.contains(attr.operatorId) ? 'jr' : attr.operatorId);
+      (byLine[attr.lineId] ??= []).add((jr.contains(attr.operatorId) ? 'jr' : attr.operatorId, attr.period));
     }
     return byLine;
   }();
+
+  /// 그날 그 노선을 맡은 회사들. 그날 맡은 회사가 없으면(폐선) 마지막 회사들이다.
+  /// 한때 같은 회사였던 노선(神戸高速鉄道 시절의 阪急·阪神 神戸高速線, 近鉄 시절의 養老線)을 지금도 같은 회사로 보지 않는다 (2026-11-30)
+  Set<String> _companiesOn(String? line, String? day) {
+    final rows = _companies[line];
+    if (rows == null) return const {};
+    final at = day ?? today;
+    final running = {
+      for (final (company, period) in rows)
+        if ((period.fromLo ?? '0000').compareTo(at) <= 0 && at.compareTo(period.toHi ?? DateSpan.maxDate) < 0) company,
+    };
+    if (running.isNotEmpty) return running;
+    var end = '';
+    for (final (_, period) in rows) {
+      final to = period.toHi ?? DateSpan.maxDate;
+      if (to.compareTo(end) > 0) end = to;
+    }
+    return {
+      for (final (company, period) in rows)
+        if ((period.toHi ?? DateSpan.maxDate) == end) company,
+    };
+  }
+
+  /// 회사를 견줄 날. 그 노선이 화면의 날에 없으면(폐선) 그 노선의 마지막 날이다.
+  /// 폐선이 속했던 회사의 노선은 그 뒤 다른 회사가 됐어도 앞에 둔다 (花岡線–小坂線 同和鉱業, 平野線–上町線 南海)
+  String _companyDay(String line) {
+    final rows = _companies[line] ?? const <(String, NetPeriod)>[];
+    var end = '';
+    for (final (_, period) in rows) {
+      final to = period.toHi ?? DateSpan.maxDate;
+      if (to.compareTo(end) > 0) end = to;
+    }
+    if (end.isEmpty || _day.compareTo(end) < 0) return _day;
+    return DateTime.parse('${end}T00:00:00Z').subtract(const Duration(days: 1)).toIso8601String().substring(0, 10);
+  }
 
   late final Map<String, Set<String>> _lineages = () {
     final byLine = <String, Set<String>>{};
@@ -516,12 +566,13 @@ final class DisplayRules {
     return x != null && y != null && x.intersection(y).isNotEmpty;
   }
 
-  /// 같은 회사인가. 회사 판정은 이름이 아니라 `operator_id`다 (DESIGN §8.1).
-  bool sameCompany(String? a, String? b) =>
-      (_companies[a] ?? const <String>{}).intersection(_companies[b] ?? const <String>{}).isNotEmpty;
+  /// 그날([day], 없으면 오늘) 같은 회사인가. 회사 판정은 이름이 아니라 `operator_id`다 (DESIGN §8.1).
+  bool sameCompany(String? a, String? b, {String? day}) =>
+      _companiesOn(a, day).intersection(_companiesOn(b, day)).isNotEmpty;
 
   /// JR 노선인가. JR 노선 이름에는 회사 앞머리가 없다 (도카이도 본선·도카이도 신칸센).
-  bool isJr(String? line) => (_companies[line] ?? const <String>{}).contains('jr');
+  /// 화면의 노선 이름은 지금 이름이라 오늘 회사로 본다
+  bool isJr(String? line) => _companiesOn(line, null).contains('jr');
 
   /// 그날 있던 연결이라도 상대 노선이 그 역에서 오늘 영업하지 않으면 폐선 색이다.
   /// 끝난 날은 이 노선과의 연결이 끝난 날이 아니라 상대 계통의 그 역 정차가 끝난 날이다.
@@ -529,6 +580,9 @@ final class DisplayRules {
   /// 연결·병주가 「없어졌는가」를 가르는 날. 날짜를 고른 화면은 그 날(범위의 첫날), 아니면 오늘이다.
   /// 예전에는 늘 오늘이라, 1990년 名鉄岐阜市内線처럼 지금은 없는 노선을 그 시절로 보면 그날 영업한 연결도 흐리게 「~2005」로 나왔다 (2026-11-18)
   String? _viewDay;
+
+  /// 그리는 동안 그 화면의 노선
+  String? _viewLine;
   String get _day => _viewDay ?? today;
 
   /// 연결 기간이 화면의 날(_day)을 덮는가
@@ -744,7 +798,8 @@ final class DisplayRules {
         if (link.kind == kind &&
             (archive || !early(link)) &&
             (options.showClosed || !undated || !_gone(link, onDate: true, node: row.node, row: row)) &&
-            !skip.contains('${row.seq}\u0000${link.otherLineId}'))
+            !skip.contains('${row.seq}\u0000${link.otherLineId}') &&
+            (link.otherLineId == _viewLine || !network.duplicateAt(link.otherLineId, link.otherNode ?? row.node, _day)))
           _display(link, early(link) || _gone(link, onDate: true, node: row.node, row: row), row.node),
       // 임시 운행 계통의 운행일 연결은 폐역·폐선 표시를 꺼도 보인다(끝난 연결이 아니다)
       for (final link in row.goneLinks)
@@ -859,9 +914,13 @@ final class DisplayRules {
 
   /// 같은 회사 → 현행 → 폐선. JR 각사는 하나로 본다 (DESIGN §8.1).
   List<DisplayLink> _ordered(List<DisplayLink> items, String lineId) {
-    final mine = _companies[lineId] ?? const <String>{};
+    final day = _companyDay(lineId);
     int rank(DisplayLink item) {
-      final same = (_companies[item.link.otherLineId] ?? const <String>{}).intersection(mine);
+      // 둘 다 있던 마지막 날의 회사로 견준다
+      final other = item.link.otherLineId;
+      final end = other == null ? day : _companyDay(other);
+      final at = end.compareTo(day) < 0 ? end : day;
+      final same = _companiesOn(other, at).intersection(_companiesOn(lineId, at));
       return (same.isEmpty ? 2 : 0) + (item.gone ? 1 : 0);
     }
 
@@ -1028,6 +1087,7 @@ final class DisplayRules {
   }) {
     // 그리는 동안만 그 화면의 날을 기준으로 삼는다. 끝나면 오늘로 되돌려 다른 호출(환승 캡슐 등)에 남지 않게 한다
     _viewDay = date?.lo;
+    _viewLine = lineId;
     _tempWindows = tempWindows;
     _tempRoutes = tempRoutes;
     try {
@@ -1048,6 +1108,7 @@ final class DisplayRules {
       );
     } finally {
       _viewDay = null;
+      _viewLine = null;
       _tempWindows = const [];
       _tempRoutes = const {};
     }
@@ -1149,6 +1210,7 @@ final class DisplayRules {
     // 그 칸 역에서 상대와의 연결이 토막보다 늦게 끝나면 그 연결이 대신한다(西野田線 1932년 병주 끝, 1964년까지 환승).
     // 겹치는 토막은 줄기에서 바깥으로 한 칸씩 비켜 선다
     final runs = <_Run>[];
+    final sames = <_Run>[];
     for (final run in _oneRunPerSpan(parallels, date)) {
       final from = rows.indexWhere((row) => row.seq == run.fromSeq);
       final to = rows.indexWhere((row) => row.seq == run.toSeq);
@@ -1164,10 +1226,16 @@ final class DisplayRules {
       }
       // 병주 상대가 여럿이어도 겹치는 칸은 선 하나로 그린다. 들고 나는 곳에서 각자 갈라진다(분기 여럿이 줄기 하나를 함께 쓰는 것과 같다).
       // 칸마다 자리를 나누면 京成本線 空港第2ビル–成田空港처럼 같은 칸을 달리는 상대(成田線·成田空港線)가 나란한 선 두 개로 보였다 (사용자 결정 2026-11-20)
+      if (run.same) {
+        if (!gone) sames.add(_Run(run, from, to, 0, gone: false));
+        continue;
+      }
       runs.add(_Run(run, from, to, 0, gone: gone));
     }
+    // 같은 상대의 지금 토막과 겹치는 끝난 토막은 그리지 않는다. 들고 나는 줄이 두 번 나온다(阪急神戸高速線 高速神戸의 阪神 ~2010, 지금은 新開地까지)
+    runs.removeWhere((run) => run.gone && runs.any((other) => !other.gone && other.run.otherLineId == run.run.otherLineId && other.from < run.to && run.from < other.to));
     final skip = {
-      for (final run in runs)
+      for (final run in [...runs, ...sames])
         for (var at = run.from; at <= run.to; at++) '${rows[at].seq}\u0000${run.run.otherLineId}',
     };
     final open = <_Run>[];
@@ -1235,6 +1303,8 @@ final class DisplayRules {
       final inner = [
         ...branches,
         if (!topEnd && !bottomEnd) ...continues,
+        // 같은 면허의 갈래는 줄기에서 나가는 분기다. 이 노선 자신의 갈래와 같은 쪽이면(山陽 쪽 高速神戸–元町) 한 번만 그린다
+        ..._sameBranches(sames, index, row, lineId),
       ];
       final ups = inner.where((item) => item.link.side == 'up' && !item.link.midway).toList();
       final downs = inner.where((item) => item.link.side != 'up' && !item.link.midway).toList();
@@ -1316,6 +1386,7 @@ final class DisplayRules {
           stemGone: midIn.take(at + 1).every((other) => other.gone),
           throughGone: midIn.take(at).every((other) => other.gone),
           parallel: run.lane,
+          stemPast: ups.isEmpty ? null : ups.every((other) => other.gone),
           lanes: pass(),
         ));
         open.add(run);
@@ -1371,6 +1442,7 @@ final class DisplayRules {
           stemGone: midOut.skip(at).every((other) => other.gone),
           throughGone: midOut.skip(at + 1).every((other) => other.gone),
           parallel: run.lane,
+          stemPast: downs.isEmpty && old.isEmpty ? null : downs.every((other) => other.gone),
           lanes: pass(run),
         ));
         open.remove(run);
@@ -1613,10 +1685,20 @@ final class DisplayRules {
     // 뒤에서부터 넣어 앞 자리 번호가 밀리지 않게 한다. 같은 자리면 먼저 시작한 괄호의 안내가 위다
     notices.sort((a, b) => b.$1.compareTo(a.$1));
     for (final (index, notice) in notices) {
-      body.insert(index, notice);
+      body.insert(index, notice.withLanes(index == 0 ? const [] : lanesBelow(body[index - 1])));
     }
     return body;
   }
+
+  /// [line] 아래로 나가는 병주 선. 그 아래에 끼우는 줄(안내 상자·접힌 줄)이 이 선들을 그대로 지나가게 한다.
+  /// 안내 상자가 병주 선을 넘겨받지 않아 그 높이만큼 선이 끊겼다 (神戸高速線 1995·날짜 모름, 2026-11-30)
+  static List<LaneMark> lanesBelow(SelectorLine line) => [
+        for (final mark in line.lanes)
+          if (mark.role != LaneRole.endNode) LaneMark(mark.lane, LaneRole.pass, gone: mark.gone),
+        // 위로 들어오는 상대는 그 줄에서부터 아래로 이어진다
+        if (line case BranchLine(:final parallel?, up: true, :final item)) LaneMark(parallel, LaneRole.pass, gone: item.gone),
+        if (line case EndLine(:final parallel?, up: true, :final items)) LaneMark(parallel, LaneRole.pass, gone: items.every((item) => item.gone)),
+      ];
 
   /// 끝 이어짐 줄은 자기 역에 붙어 있어야 점선 줄기가 이어진다. 역과 끝 이어짐 사이에는 그 역의 분기·끝 이어짐 줄만 두고,
   /// 그 사이에 낀 구분선·이관 띠·열람 전용 줄은 맨 바깥 끝 이어짐 너머로 보낸다 (사용자 결정 2026-11-09, 사례가 아니라 규칙으로)
@@ -1807,6 +1889,7 @@ final class DisplayRules {
         for (var more = true; more;) {
           more = false;
           for (final run in group) {
+            if (run.same != last.same) continue;
             if (startOf(run).compareTo(from) < 0 && endOf(run).compareTo(from) >= 0) {
               from = startOf(run);
               more = true;
@@ -1835,6 +1918,7 @@ final class DisplayRules {
         outTerminal: last.outTerminal,
         validFromLo: run.validFromLo,
         validToHi: last.validToHi,
+        same: last.same,
       );
 
   /// 열람 전용 노선 줄. 이을 노선이 없어 빈 연결을 단다.
@@ -1870,6 +1954,29 @@ final class DisplayRules {
       );
 
   /// 병주 상대가 들고 나는 줄의 연결. 누르면 그 노선으로 넘어간다.
+  /// 같은 면허의 갈래. 여러 노선으로 나눠 둔 같은 갈래는 분모에 드는 노선 하나만 남긴다(元町 쪽은 阪神, 三宮 쪽은 阪急)
+  List<DisplayLink> _sameBranches(List<_Run> sames, int index, SelectorRow row, String lineId) {
+    String group(String node) => network.data.nodeGroups[node] ?? node;
+    final out = <String, (_Run, bool, String)>{};
+    for (final run in sames) {
+      for (final (at, up, next) in [(run.from, true, run.run.inNext), (run.to, false, run.run.outNext)]) {
+        if (at != index || next == null || _ownWay(row, lineId, next)) continue;
+        final key = '$up\u0000${group(next)}';
+        final held = out[key];
+        if (held == null || (network.duplicateAt(held.$1.run.otherLineId, held.$3, _day) && !network.duplicateAt(run.run.otherLineId, next, _day))) {
+          out[key] = (run, up, next);
+        }
+      }
+    }
+    return [for (final (run, up, _) in out.values) _laneLink(run, row, up: up)];
+  }
+
+  /// 이 노선 자신의 갈래가 그 역에서 같은 쪽 역으로 나가는가
+  bool _ownWay(SelectorRow row, String lineId, String next) {
+    String group(String node) => network.data.nodeGroups[node] ?? node;
+    return row.links.any((link) => link.otherLineId == lineId && link.nextStop != null && group(link.nextStop!) == group(next));
+  }
+
   DisplayLink _laneLink(_Run run, SelectorRow row, {required bool up}) => DisplayLink(
         link: SelectorLink(
           seq: row.seq,

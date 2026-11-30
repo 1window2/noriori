@@ -126,6 +126,47 @@ void main() {
         archiveBranches: branches,
       );
 
+  test('같은 회사인지는 그날 맡은 회사로 본다', () {
+    // 神戸高速線: 1988-04-01까지 면허는 神戸高速鉄道 하나, 그 뒤는 회사마다 (§17 면허 사업자)
+    NetAttr attr(String line, String operator, String from, [String? to]) => NetAttr(
+          edgeId: 'e_$line',
+          lineId: line,
+          operatorId: operator,
+          lineageId: line,
+          carryoverGroup: line,
+          period: NetPeriod(fromLo: from, fromHi: from, toLo: to, toHi: to),
+        );
+    final kobe = DisplayRules(
+      Network(
+        NetworkData(
+          routes: const [],
+          edges: const [],
+          routeEdges: const [],
+          stops: const [],
+          attrs: [
+            attr('hankyu', 'kosoku', '1968-04-07', '1988-04-01'),
+            attr('hankyu', 'hankyu', '1988-04-01'),
+            attr('hanshin', 'kosoku', '1968-04-07', '1988-04-01'),
+            attr('hanshin', 'hanshin', '1988-04-01'),
+            attr('closed', 'kosoku', '1968-04-07', '1980-01-01'),
+          ],
+          lives: const [],
+          units: const [],
+          publicNodes: const {},
+          nodeGroups: const {},
+        ),
+      ),
+      today: '2026-11-30',
+    );
+    expect(kobe.sameCompany('hankyu', 'hanshin'), isFalse);
+    expect(kobe.sameCompany('hankyu', 'hanshin', day: '1988-03-31'), isTrue);
+    expect(kobe.sameCompany('hankyu', 'hanshin', day: '1988-04-01'), isFalse);
+    // 폐선은 마지막 회사로 본다
+    expect(kobe.sameCompany('closed', 'hankyu'), isFalse);
+    expect(kobe.sameCompany('closed', 'hankyu', day: '1985-01-01'), isTrue);
+    expect(kobe.sameCompany(null, 'hankyu'), isFalse);
+  });
+
   group('환승', () {
     test('세로선 모양이 같으면 한 점이고 번호는 묶음이 둘 이상일 때만 붙는다', () {
       final one = rules.transfers(
@@ -953,6 +994,57 @@ void main() {
       expect(middle.lanes.map((mark) => mark.lane).toSet(), {0});
       // 두 상대가 다 지나가는 줄도 자리는 하나다
       expect(middle.lanes.length, 2);
+    });
+
+    test('면허가 하나뿐이던 때의 같은 노선은 병주 선이 없고 갈래만 줄기에서 나간다 (東西線 1968~88)', () {
+      final rows = [
+        row(0, 'a', links: [link('transfer', 'private', seq: 0, flow: 'through')]),
+        row(1, 'b', links: [link('transfer', 'private', seq: 1, flow: 'through')]),
+        row(2, 'c'),
+      ];
+      const runs = [
+        ParallelRun(otherLineId: 'private', fromSeq: 1, toSeq: 2, stopSeqs: {1, 2}, inNext: 'x', inTerminal: 'y', validFromLo: '1968-04-07', validToHi: '1988-04-01', same: true),
+        ParallelRun(otherLineId: 'private', fromSeq: 1, toSeq: 2, stopSeqs: {1, 2}, inNext: 'x', inTerminal: 'y', validFromLo: '1988-04-01', validToHi: '2010-10-01'),
+      ];
+      final one = run(rows, runs, date: DateSpan.parse('1975-06-01'));
+      expect(one.whereType<StopLine>().every((line) => line.lanes.isEmpty), isTrue);
+      expect(one.whereType<StopLine>().toList()[1].transfers, isEmpty);
+      final branch = one.whereType<BranchLine>().single;
+      expect((branch.parallel, branch.up, branch.item.link.nextStop), (null, true, 'x'));
+      expect(one.whereType<StopLine>().toList()[1].branchUp, isTrue);
+      // 회사마다 면허가 있으면 병주 선이다
+      final two = run(rows, runs, date: DateSpan.parse('1995-12-01'));
+      expect(two.whereType<BranchLine>().single.parallel, 0);
+      expect(two.whereType<StopLine>().toList()[1].lanes, isNotEmpty);
+      // 이 노선 자신의 갈래와 같은 쪽이면 한 번만 그린다
+      final own = run(
+        [rows[0], row(1, 'b', links: [link('branch', 'me', seq: 1, side: 'up', next: 'x')]), rows[2]],
+        runs,
+        date: DateSpan.parse('1975-06-01'),
+      );
+      expect(own.whereType<BranchLine>().single.item.link.otherLineId, 'me');
+    });
+
+    test('병주 상대가 나가는 줄 바깥에 분기가 있으면 분기 줄기가 그 줄을 지나간다 (高速神戸, 사용자 지적 2026-11-30)', () {
+      final rows = [row(0, 'a'), row(1, 'b', links: [link('branch', 'other-jr', seq: 1, side: 'down', next: 'z')]), row(2, 'c')];
+      final out = run(rows, const [ParallelRun(otherLineId: 'private', fromSeq: 0, toSeq: 1, outNext: 'y')]);
+      final lines = out.whereType<BranchLine>().toList();
+      expect(lines.map((line) => line.stemPast), [false, null]);
+      final up = run(
+        [row(0, 'a'), row(1, 'b', links: [link('branch', 'other-jr', seq: 1, side: 'up', next: 'z')]), row(2, 'c')],
+        const [ParallelRun(otherLineId: 'private', fromSeq: 1, toSeq: 2, inNext: 'y')],
+      ).whereType<BranchLine>().toList();
+      expect(up.map((line) => line.stemPast), [null, false]);
+    });
+
+    test('같은 상대의 지금 토막이 있으면 그와 겹치는 끝난 토막은 그리지 않는다 (阪急神戸高速線 高速神戸)', () {
+      final rows = [row(0, 'a'), row(1, 'b'), row(2, 'c'), row(3, 'd')];
+      final out = run(rows, const [
+        ParallelRun(otherLineId: 'private', fromSeq: 1, toSeq: 3, inNext: 'x', validToHi: '2010-10-01'),
+        ParallelRun(otherLineId: 'private', fromSeq: 1, toSeq: 2, inNext: 'x', validFromLo: '2010-10-01'),
+      ], date: DateSpan.parse('2026-11-01'));
+      expect(out.whereType<BranchLine>().length, 1);
+      expect(out.whereType<BranchLine>().single.item.gone, isFalse);
     });
 
     test('같은 역으로 위에서 들어오는 상대 둘은 아래 줄이 위 줄로 가는 병주 선을 지나 보낸다', () {

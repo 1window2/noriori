@@ -302,6 +302,7 @@ final class NetworkData {
     this.oneWays = const [],
     this.stopDirections = const [],
     this.members = const [],
+    this.lineDups = const [],
     this.seasonOff = const [],
     this.seasonRules = const [],
   });
@@ -338,11 +339,25 @@ final class NetworkData {
   /// [NetMember.fromNode]·[NetMember.toNode]가 없으면 노선 전체다
   final List<NetMember> members;
 
+  /// 면허가 한 회사뿐이던 때 같은 선로를 다른 노선으로도 둔 역 (`line_dup`, 神戸高速線 1968~88).
+  /// 그때 그 역의 환승·분기에는 분모에 드는 노선만 적는다
+  final List<NetLineDup> lineDups;
+
   /// 계통 운행(해마다 정한 기간에만 다님)의 비시즌. 그 칸은 그날 탈 수 없다 (`season_off`, 사용자 결정 2026-11-24)
   final List<NetSeasonOff> seasonOff;
 
   /// 계절 운행 노선의 보통 운행 달(안내용).
   final List<NetSeasonRule> seasonRules;
+}
+
+/// 그 노선이 그 역에서 다른 노선과 같은 면허 구간뿐인 기간 하나.
+final class NetLineDup {
+  const NetLineDup({required this.lineId, required this.node, required this.from, required this.to});
+
+  final String lineId;
+  final String node;
+  final String from;
+  final String to;
 }
 
 /// 계절 운행 칸 하나의 비시즌 기간 하나.

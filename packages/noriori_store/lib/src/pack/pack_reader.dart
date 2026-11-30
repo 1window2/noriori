@@ -612,9 +612,11 @@ final class PackReader {
       "SELECT 1 FROM master.sqlite_master WHERE type = 'table' AND name = 'route_parallel'",
     ).get();
     if (has.isEmpty) return const [];
+    // 옛 팩에는 same_licence 칸이 없다 (2026-11-30)
+    final hasSame = await _hasColumn('route_parallel', 'same_licence');
     final rows = await _db.customSelect(
       'SELECT other_line_id, other_route_id, from_seq, to_seq, stop_seqs, in_next_stop, in_terminal, '
-      'out_next_stop, out_terminal, valid_from_lo, valid_to_hi '
+      'out_next_stop, out_terminal, valid_from_lo, valid_to_hi${hasSame ? ', same_licence' : ''} '
       'FROM master.route_parallel WHERE route_id = ? ORDER BY from_seq',
       variables: [Variable.withString(routeId)],
     ).get();
@@ -632,6 +634,7 @@ final class PackReader {
           outTerminal: row.readNullable('out_terminal'),
           validFromLo: row.readNullable('valid_from_lo'),
           validToHi: row.readNullable('valid_to_hi'),
+          same: hasSame && row.read<int>('same_licence') == 1,
         ),
     ];
   }
