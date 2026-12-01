@@ -41,14 +41,6 @@
    "printed": "FUJIEDAHOMMACHI",
    "note": "일본어 위키백과 「藤枝本町駅」 정보칸 로마자 'FUJIEDAHOMMACHI', 읽기 ふじえだほんまち 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
-  "n_gion_shinbashi_kita": {
-   "en": "Gion-shinbashi-kita",
-   "ja": "祇園新橋北",
-   "title": "祇園新橋北駅",
-   "revid": "110225348",
-   "printed": "Gion-shinbashi-kita",
-   "note": "일본어 위키백과 「祇園新橋北駅」 정보칸 로마자 'Gion-shinbashi-kita', 읽기 ぎおんしんばしきた 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
   "n_hachimanbaba": {
    "en": "Hachimanbaba",
    "ja": "八幡馬場",
@@ -104,14 +96,6 @@
    "revid": "87568993",
    "printed": "Honmyouji-doori",
    "note": "일본어 위키백과 「本妙寺通駅」 정보칸 로마자 'Honmyouji-doori', 읽기 ほんみょうじどおり 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
-  "n_honmutabe": {
-   "en": "Hon-Mutabe",
-   "ja": "本牟田部",
-   "title": "本牟田部駅",
-   "revid": "110336748",
-   "printed": "Hon-Mutabe",
-   "note": "일본어 위키백과 「本牟田部駅」 정보칸 로마자 'Hon-Mutabe', 읽기 ほんむたべ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
   "n_ikushumbetsu": {
    "en": "Ikushumbetsu",
@@ -177,14 +161,6 @@
    "printed": "Kami-Tombetsu",
    "note": "일본어 위키백과 「上頓別駅」 정보칸 로마자 'Kami-Tombetsu', 읽기 かみとんべつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
-  "n_kamimanba": {
-   "en": "Kami-mamba",
-   "ja": "上万場",
-   "title": "上万場駅",
-   "revid": "110080334",
-   "printed": "Kami-mamba",
-   "note": "일본어 위키백과 「上万場駅」 정보칸 로마자 'Kami-mamba', 읽기 かみまんば 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
   "n_kinpocho": {
    "en": "Kimpōchō",
    "ja": "金宝町",
@@ -232,14 +208,6 @@
    "revid": "109414417",
    "printed": "Kumbetsu",
    "note": "일본어 위키백과 「薫別駅」 정보칸 로마자 'Kumbetsu', 읽기 くんべつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
-  "n_manba": {
-   "en": "Mamba",
-   "ja": "万場",
-   "title": "万場駅",
-   "revid": "110912041",
-   "printed": "Mamba",
-   "note": "일본어 위키백과 「万場駅」 정보칸 로마자 'Mamba', 읽기 まんば 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
   "n_minami_dambara": {
    "en": "Minami-Dambara",
@@ -353,22 +321,6 @@
    "printed": "SAMBIEN",
    "note": "일본어 위키백과 「三美園駅」 정보칸 로마자 'SAMBIEN', 읽기 さんびえん 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
-  "n_sanda_honmachi": {
-   "en": "Sanda Hommachi",
-   "ja": "三田本町",
-   "title": "三田本町駅",
-   "revid": "110971917",
-   "printed": "SANDA HOMMACHI",
-   "note": "일본어 위키백과 「三田本町駅」 정보칸 로마자 'SANDA HOMMACHI', 읽기 さんだほんまち 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
-  "n_sanmon": {
-   "en": "Sammon",
-   "ja": "山門",
-   "title": "山門駅",
-   "revid": "110241738",
-   "printed": "Sammon",
-   "note": "일본어 위키백과 「山門駅」 정보칸 로마자 'Sammon', 읽기 さんもん 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
   "n_sanmyo": {
    "en": "Sammyo",
    "ja": "三明",
@@ -392,14 +344,6 @@
    "revid": "95654930",
    "printed": "Semmatsu",
    "note": "일본어 위키백과 「千松駅」 정보칸 로마자 'Semmatsu', 읽기 せんまつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
-  "n_senpukuji": {
-   "en": "Senpukuji",
-   "ja": "泉福寺",
-   "title": "泉福寺駅",
-   "revid": "110445555",
-   "printed": "Senpukuji",
-   "note": "일본어 위키백과 「泉福寺駅」 정보칸 로마자 'Senpukuji', 읽기 せんぷくじ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
   "n_shimbashi_yurikamome_old": {
    "en": "Shimbashi",
@@ -432,14 +376,6 @@
    "revid": "109380911",
    "printed": "Shimmei",
    "note": "일본어 위키백과 「神明駅 (北海道)」 정보칸 로마자 'Shimmei', 읽기 しんめい 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
-  "n_shinmei_fukui": {
-   "en": "Shimmei",
-   "ja": "神明",
-   "title": "神明駅 (福井県)",
-   "revid": "109939073",
-   "printed": "Shimmei",
-   "note": "일본어 위키백과 「神明駅 (福井県)」 정보칸 로마자 'Shimmei', 읽기 しんめい 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
   "n_shinmeiguchi": {
    "en": "Shinmeiguchi",
@@ -489,14 +425,6 @@
    "printed": "Tambaguchi",
    "note": "일본어 위키백과 「丹波口駅」 정보칸 로마자 'Tambaguchi', 읽기 たんばぐち 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
-  "n_tampi": {
-   "en": "Tampi",
-   "ja": "丹比",
-   "title": "丹比駅",
-   "revid": "98843705",
-   "printed": "Tampi",
-   "note": "일본어 위키백과 「丹比駅」 정보칸 로마자 'Tampi', 읽기 たんぴ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
   "n_temmabashi_keihan_old": {
    "en": "Temmabashi",
    "ja": "天満橋（旧）",
@@ -544,14 +472,6 @@
    "revid": "107840012",
    "printed": "Ensyu Shinmura",
    "note": "일본어 위키백과 「遠州新村駅」 정보칸 로마자 'Ensyu Shinmura', 읽기 えんしゅうしんむら 일치, 노선 이름 확인. 1차 n/m 위키 대조는 정보칸의 HTML 문자 참조(&#333; 등)를 못 풀어 놓쳤던 행(재해석). 폐지·옛 이름 행이므로 키는 node|이름 (audit5 r3_names 2026-11-25)"
-  },
-  "n_gembudo|(臨)玄武洞": {
-   "en": "Gembudō",
-   "ja": "(臨)玄武洞",
-   "title": "玄武洞駅",
-   "revid": "109190508",
-   "printed": "Gembudō",
-   "note": "일본어 위키백과 「玄武洞駅」 정보칸 로마자 'Gembudō', 읽기 げんぶどう 일치, 노선 이름 확인. 1차 n/m 위키 대조는 정보칸의 HTML 문자 참조(&#333; 등)를 못 풀어 놓쳤던 행(재해석). 폐지·옛 이름 행이므로 키는 node|이름 (audit5 r3_names 2026-11-25)"
   },
   "n_gotsuhommachi|江津本町": {
    "en": "Gōtsuhommachi",

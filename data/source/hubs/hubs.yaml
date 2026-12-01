@@ -29,6 +29,7 @@
 - {"id": "hub_kita_nagayama", "nodes": ["n_kita_nagayama", "n_kita_nagayama_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_shibetsu", "nodes": ["n_shibetsu", "n_shibetsu_shibetsu_kido"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_chihoku", "nodes": ["n_chihoku", "n_chihoku_old"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_minami_wakkanai", "nodes": ["n_minami_wakkanai", "n_minami_wakkanai_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_hakuyo", "nodes": ["n_hakuyo", "n_hakuyo_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_otemachi_toei", "nodes": ["n_otemachi_toei", "n_otemachi_tokyo_metro", "n_tokyo", "n_tokyo_tokyo_metro", "n_tokyoekimarunouchikitaguchi", "n_tokyoekimarunouchiminamiguchi"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_ginza", "nodes": ["n_ginza", "n_ginza_2_chome", "n_ginza_4_chome", "n_ginza_itchome", "n_hibiya_toei", "n_hibiya_tokyo_metro", "n_hibiyakoen", "n_higashi_ginza_toei", "n_higashi_ginza_tokyo_metro", "n_miharabashi", "n_sukiyabashi", "n_yurakubashi", "n_yurakucho", "n_yurakucho_tokyo_metro"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -198,6 +199,9 @@
 - {"id": "hub_nakayamajuku", "nodes": ["n_nakayamajuku", "n_nakayamajuku_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kawageta", "nodes": ["n_kawageta", "n_kawageta_bandai_express"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_gosen", "nodes": ["n_gosen", "n_gosen_kambara"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_akaiwa", "nodes": ["n_akaiwa", "n_akaiwa_old"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_itaya", "nodes": ["n_itaya", "n_itaya_old"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_toge", "nodes": ["n_toge", "n_toge_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_oishida", "nodes": ["n_oishida", "n_oishida_obanazawa"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_yuzawa", "nodes": ["n_yuzawa", "n_yuzawa_ugo_kotsu"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_akita", "nodes": ["n_akita", "n_akita_ekimae"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -261,7 +265,7 @@
 - {"id": "hub_kanaya", "nodes": ["n_kanaya", "n_kanaya_oigawa"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_fukuroi", "nodes": ["n_fukuroi", "n_shin_fukuroi"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_hamamatsu", "nodes": ["n_hamamatsu", "n_shin_hamamatsu"], "source": ["station_database", "proximity_300m"], "verified": false}
-- {"id": "hub_ekimae", "nodes": ["n_ekimae", "n_shin_toyohashi", "n_shin_toyohashi_old", "n_toyohashi", "n_toyohashi_meitetsu"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_ekimae", "nodes": ["n_ekimae", "n_shin_toyohashi", "n_toyohashi", "n_toyohashi_meitetsu"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_gamagori", "nodes": ["n_gamagori", "n_gamagori_meitetsu"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_gamagori_kyoteijo_mae", "nodes": ["n_gamagori_kyoteijo_mae", "n_hiroishi", "n_mikawa_shiotsu"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_okazaki", "nodes": ["n_okazaki", "n_okazaki_ekimae"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -285,6 +289,7 @@
 - {"id": "hub_hon_nagashino", "nodes": ["n_hon_nagashino", "n_hon_nagashino_taguchi"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_sakuma", "nodes": ["n_sakuma", "n_sakuma_iida"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_ichida", "nodes": ["n_ichida", "n_ichida_meitetsu"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_tagiri", "nodes": ["n_tagiri", "n_tagiri_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_shimojima", "nodes": ["n_shimojima", "n_shimojima_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_naka", "nodes": ["n_naka", "n_shin_naka"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kagamigahara", "nodes": ["n_kagamigahara", "n_meiden_kakamigahara"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -403,7 +408,7 @@
 - {"id": "hub_kasamatsu_7_chome", "nodes": ["n_kasamatsu_7_chome", "n_wadamisaki", "n_wadamisaki_kobe_city"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_shin_kobe", "nodes": ["n_shin_kobe", "n_shin_kobe_kobe_city"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_seiryu_shin_iwakuni", "nodes": ["n_seiryu_shin_iwakuni", "n_shin_iwakuni"], "source": ["station_database", "proximity_300m"], "verified": false}
-- {"id": "hub_heiwadori", "nodes": ["n_heiwadori", "n_kokura", "n_kokura_ekimae", "n_kokura_kitakyushu_urban_monorail", "n_uomachi"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_heiwadori", "nodes": ["n_heiwadori", "n_kokura", "n_kokura_ekimae", "n_kokura_kitakyushu_urban_monorail", "n_kokura_old", "n_uomachi"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_hakata", "nodes": ["n_hakata", "n_hakata_ekimae", "n_hakata_fukuoka_subway"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_ao", "nodes": ["n_ao", "n_ao_kobe"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_nozato", "nodes": ["n_nozato", "n_nozato_old"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -433,6 +438,8 @@
 - {"id": "hub_katabiranotsuji", "nodes": ["n_katabiranotsuji", "n_satsueishomae", "n_uzumasa"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_arashiyama_hankyu", "nodes": ["n_arashiyama_hankyu", "n_randensaga", "n_saga_arashiyama", "n_torokko_saga"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_torokko_kameoka", "nodes": ["n_torokko_kameoka", "n_umahori"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_namikawa", "nodes": ["n_namikawa", "n_namikawa_old"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_yoshitomi_sanin_main", "nodes": ["n_yoshitomi_sanin_main", "n_yoshitomi_sanin_main_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_arashima", "nodes": ["n_arashima", "n_arashima_ichibata"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_dentetsu_izumoshi", "nodes": ["n_dentetsu_izumoshi", "n_izumoshi", "n_izumoshi_ichibata"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_chizu", "nodes": ["n_chizu", "n_chizu_chizu_express"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -483,6 +490,7 @@
 - {"id": "hub_takamatsu_chikko", "nodes": ["n_takamatsu_chikko", "n_takamatsu_chikko_old", "n_takamatsu_kotoku", "n_takamatsu_kotoku_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_sakaide", "nodes": ["n_sakaide", "n_sakaide_ekimae"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_utazu", "nodes": ["n_utazu", "n_utazu_yosan"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_namikata", "nodes": ["n_namikata", "n_namikata_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_jr_matsuyama_ekimae", "nodes": ["n_jr_matsuyama_ekimae", "n_matsuyama"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_gunchu_port", "nodes": ["n_gunchu_port", "n_iyoshi"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_mukaibara", "nodes": ["n_mukaibara", "n_mukaibara_old"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -602,6 +610,7 @@
 - {"id": "hub_kita_hatsutomi", "nodes": ["n_kita_hatsutomi", "n_kita_hatsutomi_hokuso"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kita_narashino_keisei", "nodes": ["n_kita_narashino_keisei", "n_kita_narashino_toyo_rapid"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_shimo_takaido_keio", "nodes": ["n_shimo_takaido_keio", "n_shimo_takaido_tokyu_railways"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_chofu_keio", "nodes": ["n_chofu_keio", "n_chofu_keio_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_takahatafudo_keio", "nodes": ["n_takahatafudo_keio", "n_takahatafudo_tokyo_tama_intercity_monorail"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_keio_nagayama", "nodes": ["n_keio_nagayama", "n_odakyu_nagayama"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_keio_tama_center", "nodes": ["n_keio_tama_center", "n_odakyu_tama_center", "n_tama_center"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -743,8 +752,10 @@
 - {"id": "hub_higashi_aoyama", "nodes": ["n_higashi_aoyama", "n_higashi_aoyama_osaka"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kintetsu_nippombashi", "nodes": ["n_kintetsu_nippombashi", "n_nippombashi", "n_nippombashisuji_1_chome", "n_nippombashisuji_2_chome"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kintetsujiyamada_ekimae", "nodes": ["n_kintetsujiyamada_ekimae", "n_ujiyamada"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_ishikiri", "nodes": ["n_ishikiri", "n_ishikiri_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_ikoma", "nodes": ["n_ikoma", "n_torii_mae"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_nagata_kintetsu", "nodes": ["n_nagata_kintetsu", "n_nagata_osaka_metro"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_furuichi_kintetsu", "nodes": ["n_furuichi_kintetsu", "n_furuichi_kintetsu_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kawachinagano_kintetsu", "nodes": ["n_kawachinagano_kintetsu", "n_kawachinagano_nankai"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kujokintetsumae", "nodes": ["n_kujokintetsumae", "n_kujoomiya", "n_toji"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_takeda_kintetsu", "nodes": ["n_takeda_kintetsu", "n_takeda_kintetsu_old", "n_takeda_kyoto_city"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -830,6 +841,7 @@
 - {"id": "hub_chimorigawa", "nodes": ["n_chimorigawa", "n_sumadera"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_sumaura_koen", "nodes": ["n_sumaura_koen", "n_sumaura_koen_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_befu_sanyo", "nodes": ["n_befu_sanyo", "n_befuguchi"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_onoenomatsu", "nodes": ["n_onoenomatsu", "n_onoenomatsu_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_takasago_kitaguchi", "nodes": ["n_takasago_kitaguchi", "n_takasago_sanyo"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kameyama_bantan", "nodes": ["n_kameyama_bantan", "n_kameyama_sanyo"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_hosui_susukino", "nodes": ["n_hosui_susukino", "n_maruimae", "n_mitsukoshimae_sapporo_city", "n_nishi_4_chome", "n_nishi_4_chome_sapporo_city", "n_odori", "n_shochikuzamae", "n_susukino_sapporo_city", "n_susukino_sapporo_tsc", "n_takugimmae", "n_tanukikoji"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -894,6 +906,7 @@
 - {"id": "hub_no", "nodes": ["n_no", "n_no_hokuriku_main"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_tsutsuishi", "nodes": ["n_tsutsuishi", "n_tsutsuishi_hokuriku_main"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_nadachi", "nodes": ["n_nadachi", "n_nadachi_hokuriku_main"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_sekiyama", "nodes": ["n_sekiyama", "n_sekiyama_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kasugayama", "nodes": ["n_kasugayama", "n_kasugayama_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_dentetsuoya", "nodes": ["n_dentetsuoya", "n_oya_shinano"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_shinano_kokubunji", "nodes": ["n_shinano_kokubunji", "n_yokado"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -909,6 +922,7 @@
 - {"id": "hub_fujikoshi", "nodes": ["n_fujikoshi", "n_fujikoshi_ekimae"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_minami_toyama", "nodes": ["n_minami_toyama", "n_minami_toyama_ekimae"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_echizemmachi", "nodes": ["n_echizemmachi", "n_ote_mall"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_nanatsuya", "nodes": ["n_nanatsuya", "n_nanatsuya_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_nishi_kanazawa", "nodes": ["n_nishi_kanazawa", "n_shin_nishi_kanazawa"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_moriya_kanto", "nodes": ["n_moriya_kanto", "n_moriya_tsukuba_express"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_otago", "nodes": ["n_otago", "n_otago_joso_tsukuba"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -962,6 +976,7 @@
 - {"id": "hub_nishiohashi", "nodes": ["n_nishiohashi", "n_nishiohashi_osaka_city"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_matsuyamachi", "nodes": ["n_matsuyamachi", "n_sueyoshibashi"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_gamo_4_chome", "nodes": ["n_gamo_4_chome", "n_gamocho_4_chome"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_okaba", "nodes": ["n_okaba", "n_okaba_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_tsuzumigataki", "nodes": ["n_tsuzumigataki", "n_tsuzumigataki_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_ichinotorii", "nodes": ["n_ichinotorii", "n_ichinotorii_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_yamashita_nose", "nodes": ["n_yamashita_nose", "n_yamashita_nose_old"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -971,6 +986,8 @@
 - {"id": "hub_kaigandori", "nodes": ["n_kaigandori", "n_kaigandori_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_hiroshimako", "nodes": ["n_hiroshimako", "n_hiroshimako_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_ichinomiya", "nodes": ["n_ichinomiya", "n_ichinomiya_old"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_okada_takamatsu_kotohira", "nodes": ["n_okada_takamatsu_kotohira", "n_okada_takamatsu_kotohira_old"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_nishi_maeda_takamatsu_kotohira", "nodes": ["n_nishi_maeda_takamatsu_kotohira", "n_nishi_maeda_takamatsu_kotohira_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_matsuyama_city_iyotetsu_gunchu", "nodes": ["n_matsuyama_city_iyotetsu_gunchu", "n_matsuyama_city_iyotetsu_hanazono"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_honmachi_1_chome", "nodes": ["n_honmachi_1_chome", "n_nishihoribata"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_gomenmachi_tosa_kuroshio", "nodes": ["n_gomenmachi_tosa_kuroshio", "n_gomenmachi_tosaden_kotsu"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -1029,6 +1046,7 @@
 - {"id": "hub_shimanokoshi", "nodes": ["n_shimanokoshi", "n_shimanokoshi_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_iizaka_onsen", "nodes": ["n_iizaka_onsen", "n_iizaka_onsen_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_miyoshicho", "nodes": ["n_miyoshicho", "n_miyoshicho_old"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_uedahara", "nodes": ["n_uedahara", "n_uedahara_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_shimonogo", "nodes": ["n_shimonogo", "n_shimonogo_nishimaruko"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kami_kumagaya_chichibu", "nodes": ["n_kami_kumagaya_chichibu", "n_kami_kumagaya_tobu"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_ariake_yurikamome", "nodes": ["n_ariake_yurikamome", "n_kokusai_tenjijo"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -1036,6 +1054,7 @@
 - {"id": "hub_shin_takashima", "nodes": ["n_shin_takashima", "n_takashima_ekimae"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_bashamichi", "nodes": ["n_bashamichi", "n_bashamichi_hommoku", "n_honmachi_4_chome_transportation_bureau_city_of_yokohama"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_honmachi_1_chome_transportation_bureau_city_of_yokohama", "nodes": ["n_honmachi_1_chome_transportation_bureau_city_of_yokohama", "n_nihon_odori", "n_nihonodorikenchomae", "n_satsumacho"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_enshu_shibamoto", "nodes": ["n_enshu_shibamoto", "n_enshu_shibamoto_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_komoto", "nodes": ["n_komoto", "n_komoto_nagoya_rinkai_rapid_transit"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_arako", "nodes": ["n_arako", "n_arako_shimonoishiki"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_inaei", "nodes": ["n_inaei", "n_isshucho"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -1052,11 +1071,13 @@
 - {"id": "hub_yakusa_aichi_loop", "nodes": ["n_yakusa_aichi_loop", "n_yakusa_aichi_rapid_transit"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_hobara", "nodes": ["n_hobara", "n_hobara_fukushima"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_yanagawa_abukuma_express", "nodes": ["n_yanagawa_abukuma_express", "n_yanagawa_fukushima"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_kogane_joshi", "nodes": ["n_kogane_joshi", "n_kogane_joshi_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_enoshima", "nodes": ["n_enoshima", "n_shonan_enoshima"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_okaji", "nodes": ["n_okaji", "n_okaji_okuyama"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kyujomae_mizushima_rinkai", "nodes": ["n_kyujomae_mizushima_rinkai", "n_kyujomae_mizushima_rinkai_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_nishitomii", "nodes": ["n_nishitomii", "n_nishitomii_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_koyanose", "nodes": ["n_koyanose", "n_koyanose_chikuho"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_chusetsu", "nodes": ["n_chusetsu", "n_chusetsu_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_osadakoen_oita_transportation_yabakei", "nodes": ["n_osadakoen_oita_transportation_yabakei", "n_osadakoen_oita_transportation_yabakei_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_hori_boseki", "nodes": ["n_hori_boseki", "n_hori_boseki_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_sakaecho", "nodes": ["n_sakaecho", "n_sakaecho_fukushima_rinkai"], "source": ["station_database", "proximity_300m"], "verified": false}

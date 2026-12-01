@@ -613,10 +613,13 @@ def onpath(o,p,cum):
 rows={};meta={};st=collections.Counter()
 # 1. 믿을 수 없는 노드가 낀 구간은 양쪽의 믿을 수 있는 노드 사이를 한 번에 찾아 km 비율로 자른다
 done_chain=set();CHAINFAIL=[]
+# 역 이전 옛 자리가 두 노선에 걸치면(調布·古市·小倉) 노선마다 따로 자른다(8회차 2026-12-02)
+_MVO={mv['old'] for mv in MOVED}
+def _dk(lid,n):return (lid,n) if n in _MVO else n
 for lid in sorted(byline):
     adj=byline[lid]
     for n in sorted(adj):
-        if (n not in WEAK and n not in SOFT) or len(adj[n])!=2 or n in done_chain:continue
+        if (n not in WEAK and n not in SOFT) or len(adj[n])!=2 or _dk(lid,n) in done_chain:continue
         seq=[n];es=[]
         for side in (0,1):
             e=adj[n][side];cur=n;walk=[];wn=[]
@@ -629,7 +632,7 @@ for lid in sorted(byline):
                 if len(walk)>40:break
             if side==0:es=walk[::-1];seq=wn[::-1]+[n]
             else:es=es+walk;seq=seq+wn
-        done_chain|=set(seq)
+        done_chain|={_dk(lid,x) for x in seq}
         if any(x in WEAK or x in SOFT for x in (seq[0],seq[-1])) or len(set(seq))!=len(seq):st['chain_open']+=1;continue
         A,B=lonlat(seq[0]),lonlat(seq[-1])
         if not A or not B:continue

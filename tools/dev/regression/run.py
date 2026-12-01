@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-# 회귀 대조: 전수 대조 1·2회차 지적 사례표(cases.json)를 빌드 결과와 맞춰 아직 남은 사례를 센다 (2회차 종합 K34)
+# 회귀 대조: 전수 대조 지적 사례표(cases.json)를 빌드 결과와 맞춰 아직 남은 사례를 센다 (2회차 종합 K34)
 # 쓰는 법: python3 -I tools/dev/regression/run.py [build 폴더]. 검사 사례는 build/audit.json·audit_ext.json을 읽으므로 감사 도구 뒤에 돌린다
 # 결과: build/regression.json. 마지막 줄이 합계다. NORIORI_AUDIT_STRICT=1이면 남은 사례가 하나라도 있을 때 실패한다
-import sys,os,json,sqlite3,collections,math
+import sys,os,json,re,sqlite3,collections,math
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
 from lib import lohi
@@ -326,6 +326,18 @@ for a,b,l,km in m.execute('select e.from_node,e.to_node,k.line_id,k.km from edge
 EKP=collections.defaultdict(list)
 for a,b,l,mm,u_ in m.execute("select e.from_node,e.to_node,p.line_id,p.m,p.valid_to from edge e join edge_km_period p on p.edge_id=e.id where p.source='km_era_period'"):EKP[frozenset((a,b)),l].append((mm/1000,u_))
 RFIRST={rt:x for rt,x in m.execute('select route_id,node_id from route_stop where seq=0')}
+# 사례가 가리키는 ID가 이 판에도 옛 ID(id_redirect)에도 없으면 판정이 늘 통과하거나 늘 실패한다. 노드를 나누거나 합칠 때 사례도 옮겼는지 본다.
+# 지운 노드를 보는 absent와 옛 묶음에서 빠진 열람 전용 ID를 적은 normal 사례는 뺀다
+_IDS=set(NODES)|{r[0] for t_ in('line','route','operator','edge','hub','archive_stop','archive_line','service') for r in m.execute(f'select id from {t_}')}
+_RED={r[0] for r in m.execute('select old_id from id_redirect')} if m.execute("select 1 from sqlite_master where name='id_redirect'").fetchone() else set()
+_IDP=re.compile(r'^(?:n|l|r|o|e|a)_[0-9a-z_]+$')
+def _strs(x):
+    if isinstance(x,str):yield x
+    elif isinstance(x,dict):
+        for v in x.values():yield from _strs(v)
+    elif isinstance(x,list):
+        for v in x:yield from _strs(v)
+GONE=sorted({(c['id'],c['kind'],x) for c in C if c['kind']!='absent' and not c.get('normal') for x in _strs(c) if _IDP.match(x) and x not in _IDS and x not in _RED})
 res=[];cnt=collections.Counter();by=collections.defaultdict(collections.Counter)
 for c in C:
     j=None if c.get('normal') else judge(c)
@@ -339,4 +351,5 @@ for k,v in sorted(by.items()):
 op=sum(v for (a,b),v in cnt.items() if b=='open')
 STRICT=os.environ.get('NORIORI_AUDIT_STRICT')=='1'
 print(f"회귀 대조 {len(C)}사례: 남음 {op} (1회차 {cnt[1,'open']}·2회차 {cnt[2,'open']}), 고쳐짐 {sum(v for (a,b),v in cnt.items() if b=='fixed')}, 판정 자료 없음 {sum(v for (a,b),v in cnt.items() if b=='skip')}, 규칙상 정상 {sum(v for (a,b),v in cnt.items() if b=='normal')} ({'엄격' if STRICT else '보고만'})")
-if STRICT and op:sys.exit(1)
+if GONE:print('없는 ID를 가리키는 사례',len(GONE),GONE[:8])
+if STRICT and (op or GONE):sys.exit(1)

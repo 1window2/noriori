@@ -13,7 +13,6 @@
 - {"node": "n_ishiki", "lat": 31.610843, "lon": 130.533819, "quality": "approx", "source": "n05", "checked": "2026-11-07", "why": "N05 伊敷線 伊敷 (yb 999)-1951 점"}
 - {"node": "n_tamazatomichi", "lat": 31.606767, "lon": 130.537905, "quality": "approx", "source": "n05", "checked": "2026-11-07", "why": "N05 伊敷線 玉里道 1950-1951 점"}
 - {"node": "n_rikuchuoishi", "lat": 39.303472, "lon": 140.820244, "quality": "approx", "source": "n05", "checked": "2026-11-07", "why": "N05 横黒線 陸中大石 1950–1961 점(1962 이전 전 자리)"}
-- {"node": "n_takaoka_manyosen", "lat": 36.741553, "lon": 137.015077, "quality": "approx", "source": "n05", "checked": "2026-11-07", "why": "万葉線 高岡駅 2014-03-29 駅ビル 이전 뒤 자리, N05 2014– 점. station_database 좌표는 옛 高岡駅前 자리"}
 - {"node": "n_hojomachi", "lat": 34.929136, "lon": 134.832168, "quality": "precise", "source": "n02_2024", "checked": "2026-11-11", "why": "N02 2024 北条鉄道 北条線 「北条町」 승강장 선분 가운데(N05 2001– 점과 같음). station_database 좌표는 선로에서 북쪽 약 70 m. 현행 역이라 precise (kinki_1-041)"}
 - {"node": "n_ofuna_dream", "lat": 35.356032, "lon": 139.530844, "quality": "approx", "source": "n05", "checked": "2026-11-07", "why": "N05 ドリームランド線 大船 1966-2001 점"}
 - {"node": "n_sakoshi_ako", "lat": 34.772757, "lon": 134.420265, "quality": "approx", "source": "n05", "checked": "2026-11-07", "why": "N05 赤穂鉄道 坂越 1950-1950 점"}

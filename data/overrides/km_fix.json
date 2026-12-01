@@ -9,24 +9,28 @@
 "a": "n_kameidosuijin",
 "b": "n_higashi_azuma",
 "km": 0.7,
+"source": "hand",
 "why": "위와 같다"
 },
 {
 "a": "n_higashi_azuma",
 "b": "n_omurai",
 "km": 0.6,
+"source": "hand",
 "why": "위와 같다"
 },
 {
 "a": "n_omurai",
 "b": "n_tenjin_kameido",
 "km": 0.1,
+"source": "hand",
 "why": "위와 같다. 小村井–曳舟 1.4를 옛 天神(曳舟 1.3, 1957 폐지, docs/research/insert-check-2026-11-06.md)에서 나눔"
 },
 {
 "a": "n_tenjin_kameido",
 "b": "n_hikifune",
 "km": 1.3,
+"source": "hand",
 "why": "위와 같다"
 },
 {
@@ -39,6 +43,7 @@
 "a": "n_kami_imari",
 "b": "n_imari",
 "km": 1.6,
+"source": "hand",
 "why": "위와 같다"
 },
 {
@@ -51,6 +56,7 @@
 "a": "n_tagawa_gotoji",
 "b": "n_funao",
 "km": 3.4,
+"source": "hand",
 "why": "위와 같다"
 },
 {
@@ -63,6 +69,7 @@
 "a": "n_tosa_shinjo",
 "b": "n_awa",
 "km": 3.0,
+"source": "hand",
 "why": "위와 같다"
 },
 {"a": "n_iwashimizu_hachimangu", "b": "n_yodo_keihan_old", "km": 3.2, "why": "京阪本線. 淀駅 고가화 이전을 반영. 위키백과 31.8, 35.3, 39.7. 실제 선로 3.50, 4.43 (8회차: 옛 자리 노드로 칸을 나눔)"},
@@ -71,6 +78,7 @@
 "a": "n_yodo_keihan",
 "b": "n_chushojima",
 "km": 4.4,
+"source": "hand",
 "why": "위와 같다"
 },
 {
@@ -83,6 +91,7 @@
 "a": "n_naebo_old",
 "b": "n_shiroishi_chitose",
 "km": 3.6,
+"source": "hand",
 "why": "위와 같다. 합은 그대로 / 2026-11-13: 옛 苗穂(288.5) 노드를 넣어 칸이 나뉨 — 옛 苗穂–白石 3.6(292.1−288.5)"
 },
 {
@@ -91,18 +100,20 @@
 "km": 4.0,
 "why": "鹿児島本線. 위키백과 千早 71.0, 箱崎 75.0, 吉塚 76.4. 실제 선로 4.05, 1.23"
 },
-{"a": "n_hakozaki", "b": "n_hakozaki_old", "km": 0.4, "why": "위와 같다 (8회차: 옛 자리 노드로 칸을 나눔)"},
-{"a": "n_hakozaki_old", "b": "n_yoshizuka", "km": 1.0, "why": "위와 같다 (8회차: 옛 자리 노드로 칸을 나눔)"},
+{"a": "n_hakozaki", "b": "n_hakozaki_old", "km": 0.4, "source": "hand", "why": "위와 같다 (8회차: 옛 자리 노드로 칸을 나눔)"},
+{"a": "n_hakozaki_old", "b": "n_yoshizuka", "km": 1.0, "source": "hand", "why": "위와 같다 (8회차: 옛 자리 노드로 칸을 나눔)"},
 {
 "a": "n_miyauchi_hiroden",
 "b": "n_ja_hiroshima_byoin_mae",
 "km": 0.5,
+"source": "hand",
 "why": "宮島線. 広島電鉄 공식 路線一覧 宮内 11.4, JA広島病院前 11.9, 地御前 12.3 (역 infobox 11.9). 표 값 11.8이 틀림. 합은 그대로"
 },
 {
 "a": "n_ja_hiroshima_byoin_mae",
 "b": "n_jigozen",
 "km": 0.4,
+"source": "hand",
 "why": "위와 같다"
 },
 {
@@ -115,6 +126,7 @@
 "a": "n_ekimae_odori",
 "b": "n_shinkawa_toyohashi",
 "km": 0.3,
+"source": "hand",
 "why": "위와 같다"
 },
 {"a": "n_kita_sukematsu", "b": "n_matsunohama_old", "km": 0.9, "why": "南海本線. 2012-08-04 下り線高架化로 松ノ浜 역 중심이 和歌山市 쪽으로 약 86m 옮겨 19.4→19.5 (交通新聞 2012-08-08). 위키백과 松ノ浜 19.5, 泉大津 20.4. 합은 그대로. 2012년 전 값(0.9, 1.0)은 넣지 않음 (8회차: 옛 자리 노드로 칸을 나눔)"},
@@ -123,6 +135,7 @@
 "a": "n_matsunohama",
 "b": "n_izumiotsu",
 "km": 0.9,
+"source": "hand",
 "why": "위와 같다"
 },
 {
@@ -135,24 +148,28 @@
 "a": "n_goten_yama",
 "b": "n_makino_keihan",
 "km": 2.0,
+"source": "hand",
 "why": "위와 같다"
 },
 {
 "a": "n_edamitsu",
 "b": "n_yahata_kagoshima_main",
 "km": 2.1,
+"source": "hand",
 "why": "鹿児島本線 옛 선로(1999-07-02 スペースワールド 경유 새 선로로 바뀌며 1.0 短縮). 옛 枝光–八幡 합 3.2 (새 선로 2.2). 칸별 값은 못 찾아 실제 선로 2.02, 1.11 비로 나눔"
 },
 {
 "a": "n_yahata_kagoshima_main",
 "b": "n_yahata",
 "km": 1.1,
+"source": "hand",
 "why": "위와 같다"
 },
 {
 "a": "n_hagoromo",
 "b": "n_kyarabashi",
 "km": 0.9,
+"source": "hand",
 "why": "南海高師浜線 지금 営業キロ 1.4(羽衣–伽羅橋 0.9, 伽羅橋–高師浜 0.5): 南海 鉄道事業 핸드북 2024·2025 キロ程表 「伽羅橋 0.9 高師浜 1.4」, 2025-03-26 보도자료 「高師浜線（羽衣駅～高師浜駅間（営業キロ程：1.4km））」. 2021-05-22 휴지 때 羽衣駅 고가 이설로 0.1km 줄어든 값(南海高師浜線 oldid=110185750). 이설 전 1.0/1.5는 기간 km 칸이 없어 넣지 않음(운행 재개 2024-04-06 뒤 기록은 이 값과 같음). 노리츠부시 표는 1.0/1.5 (3차 대조 r3 misc1, 2026-11-11)"
 },
 {
@@ -167,6 +184,7 @@
 "a": "n_nakamozundojomae",
 "b": "n_shirasagi",
 "km": 0.1,
+"source": "hand",
 "why": "위와 같다"
 },
 {
@@ -179,6 +197,7 @@
 "a": "n_shiozu",
 "b": "n_gamagori_meitetsu",
 "km": 1.8,
+"source": "hand",
 "why": "위와 같다"
 },
 {
@@ -191,30 +210,35 @@
 "a": "n_izaku",
 "b": "n_minami_fukiagehama",
 "km": 1.8,
+"source": "hand",
 "why": "위와 같다"
 },
 {
 "a": "n_ata",
 "b": "n_kaseda_kagoshima_kotsu",
 "km": 2.3,
+"source": "hand",
 "why": "위와 같다"
 },
 {
 "a": "n_kaseda_kagoshima_kotsu",
 "b": "n_kami_kaseda",
 "km": 2.0,
+"source": "hand",
 "why": "위와 같다"
 },
 {
 "a": "n_higo",
 "b": "n_tsunuki",
 "km": 1.6,
+"source": "hand",
 "why": "위와 같다"
 },
 {
 "a": "n_tsunuki",
 "b": "n_kami_tsunuki",
 "km": 2.3,
+"source": "hand",
 "why": "위와 같다"
 },
 {
@@ -275,12 +299,14 @@
 "a": "n_utazu_yosan",
 "b": "n_marugame",
 "km": 3.6,
+"source": "hand",
 "why": "予讃線 옛 宇多津(1897–1987-10-02 이전 전)–丸亀 3.6: 『鉄道停車場一覧』 1937(NDL pid 1207554)·1966(pid 1873236) 둘 다 驛間 3.6(쪽 그림, 높음 둘). DB 2.6은 지금 宇多津–丸亀 값 (R5-A p15 F, 2026-11-13)"
 },
 {
 "a": "n_naebo",
 "b": "n_naebo_old",
 "km": 0.3,
+"source": "hand",
 "why": "苗穂 이전(2018-11-17) 지금 자리 288.2–옛 자리 288.5 (2회차 후속 근거 조사 2026-11-13; r2out/follow)"
 },
 {
@@ -293,6 +319,7 @@
 "a": "n_kabayama",
 "b": "n_mutsu_sekine",
 "km": 2.7,
+"source": "hand",
 "why": "下北交通 大畑線 樺山–陸奥関根 2.7(같은 근거). 국철 시대 2.6은 km_era_hand (3회차 tohoku_2-001, 8회차 W1b)"
 },
 {
@@ -305,6 +332,7 @@
 "a": "n_miyashita_fukushima_rinkai",
 "b": "n_suisomae",
 "km": 0.8,
+"source": "hand",
 "why": "위와 같음. 宮下–水素前 0.7→0.8(水素前 누계는 그대로) (8회차 W2 2026-11-15; audit3 tohoku_1-012)"
 },
 {
@@ -323,128 +351,149 @@
 "a": "n_ebisucho_hiroden",
 "b": "n_hatchobori_hiroden",
 "km": 0.1,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_koamicho",
 "b": "n_tenmacho",
 "km": 0.4,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_kanonmachi",
 "b": "n_nishikanonmachi",
 "km": 0.2,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_fukushimacho",
 "b": "n_hiroden_nishi_hiroshima",
 "km": 0.7,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_shiyakushomae_hiroden",
 "b": "n_takanobashi",
 "km": 0.4,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_takanobashi",
 "b": "n_nissekibyoinmae",
 "km": 0.2,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_nissekibyoinmae",
 "b": "n_hirodenhonshamae",
 "km": 0.5,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_miyukibashi",
 "b": "n_minamimachi_6_chome",
 "km": 0.4,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_minamimachi_6_chome",
 "b": "n_hirodaifuzokugakkomae",
 "km": 0.4,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_ujina_3_chome",
 "b": "n_ujina_4_chome",
 "km": 0.4,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_ujina_4_chome",
 "b": "n_ujina_5_chome",
 "km": 0.3,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
-{"a": "n_kaigandori", "b": "n_kaigandori_old", "km": 0.1, "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15) (8회차: 옛 자리 노드로 칸을 나눔)"},
-{"a": "n_kaigandori_old", "b": "n_motoujinaguchi", "km": 0.3, "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15) (8회차: 옛 자리 노드로 칸을 나눔)"},
+{"a": "n_kaigandori", "b": "n_kaigandori_old", "km": 0.1, "source": "hand", "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15) (8회차: 옛 자리 노드로 칸을 나눔)"},
+{"a": "n_kaigandori_old", "b": "n_motoujinaguchi", "km": 0.3, "source": "hand", "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15) (8회차: 옛 자리 노드로 칸을 나눔)"},
 {
 "a": "n_funairikawaguchicho",
 "b": "n_funairiminami",
 "km": 0.6,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_funairiminami",
 "b": "n_eba",
 "km": 0.3,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_betsuinmae",
 "b": "n_yokogawa_1_chome",
 "km": 0.4,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_yokogawa_1_chome",
 "b": "n_yokogawa_hiroden",
 "km": 0.2,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_hatchobori_hiroden",
 "b": "n_jogakuinmae",
 "km": 0.4,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_jogakuinmae",
 "b": "n_shukkeienmae",
 "km": 0.3,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_shukkeienmae",
 "b": "n_kateisaibanshomae",
 "km": 0.2,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_kateisaibanshomae",
 "b": "n_hakushima_hiroden",
 "km": 0.3,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15)"
 },
 {
 "a": "n_ujina_5_chome",
 "b": "n_keirinjoiriguchi",
 "km": 0.1,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15) (宇品五丁目 4.7–海岸通 5.0 사이 0.3을 폐지 정류장 競輪場入口 앞뒤로 0.1·0.2 나눔, 추정)"
 },
 {
 "a": "n_keirinjoiriguchi",
 "b": "n_kaigandori",
 "km": 0.2,
+"source": "hand",
 "why": "広島電鉄 공식 「路線一覧・運行系統」 区間距離(https://www.hiroden.co.jp/train/route-guide/route-distance.html 2026-11-15 열람, 높음). 노리츠부시 표와 0.1 km씩 엇갈려 사업자 공표값으로(宮島線 JA広島病院前 선례, 같은 규칙으로 広電 전 노선 대조) (8회차 W3 2026-11-15) (宇品五丁目 4.7–海岸通 5.0 사이 0.3을 폐지 정류장 競輪場入口 앞뒤로 0.1·0.2 나눔, 추정)"
 },
 {
@@ -452,5 +501,8 @@
 "b": "n_maedayashiki",
 "km": 2.9,
 "why": "弘南鉄道 黒石線 川部–前田屋敷 2.9(위키 弘南鉄道黒石線 rev111125380 노선도 「2.9 前田屋敷」「6.2 黒石駅」, 年表 「弘南川部 - 弘南黒石間 (6.2 km) となる」). 1984-11-01 이관·渡り線 이설 뒤 마지막 공식 값. 국철 黒石線 시대 3.0은 km_era_hand (3회차 tohoku_1-001, 9회차 S 단위 km 규칙)"
-}
+},
+{"a": "n_hirau", "b": "n_yamashinagakkomae", "km": 0.5, "source": "hand", "why": "railforum 停車場一覧(showa) 山梨学校前 0.5 4.3; 下山梨 0.5 4.8; 山梨 1.3 6.1 (showa.txt:49138-49146·49263-49266) + 1962-08-07 국토지리원 사진 정합(279230, E_positions) 거리 계산 「平宇–학교 0.54, 학교–下山梨 0.40, –山梨 1.26km」 (8회차 2026-12-01)"},
+{"a": "n_yamashinagakkomae", "b": "n_shimoyamanashi", "km": 0.5, "source": "hand", "why": "railforum 停車場一覧(showa) 山梨学校前 0.5 4.3; 下山梨 0.5 4.8; 山梨 1.3 6.1 (showa.txt:49138-49146·49263-49266) + 1962-08-07 국토지리원 사진 정합(279230, E_positions) 거리 계산 「平宇–학교 0.54, 학교–下山梨 0.40, –山梨 1.26km」 (8회차 2026-12-01)"},
+{"a": "n_shimoyamanashi", "b": "n_yamanashi", "km": 1.3, "source": "hand", "why": "railforum 停車場一覧(showa) 山梨学校前 0.5 4.3; 下山梨 0.5 4.8; 山梨 1.3 6.1 (showa.txt:49138-49146·49263-49266) + 1962-08-07 국토지리원 사진 정합(279230, E_positions) 거리 계산 「平宇–학교 0.54, 학교–下山梨 0.40, –山梨 1.26km」 (8회차 2026-12-01)"}
 ]

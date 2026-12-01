@@ -161,8 +161,8 @@
 - {"id": "g_akaike_meitetsu"}
 - {"id": "g_akaike_nagaragawa"}
 - {"id": "g_akaishi"}
-- {"id": "g_akaiwa"}
 - {"id": "g_akaiwa_kato"}
+- {"id": "g_akaiwa_old"}
 - {"id": "g_akaiwaguchi"}
 - {"id": "g_akaji"}
 - {"id": "g_akakura_onsen"}
@@ -571,8 +571,10 @@
 - {"id": "g_asukaicho"}
 - {"id": "g_asukayama"}
 - {"id": "g_asunarou_yokkaichi"}
+- {"id": "g_asunarou_yokkaichi_old"}
 - {"id": "g_asuwa"}
 - {"id": "g_asuwayamakoenguchi"}
+- {"id": "g_asuwayamakoenguchi_old"}
 - {"id": "g_ata"}
 - {"id": "g_atagashita"}
 - {"id": "g_atago"}
@@ -1044,7 +1046,7 @@
 - {"id": "g_chuoyubinkyokumae"}
 - {"id": "g_churui"}
 - {"id": "g_chusenji"}
-- {"id": "g_chusetsu"}
+- {"id": "g_chusetsu_old"}
 - {"id": "g_chushojima"}
 - {"id": "g_cosmosquare"}
 - {"id": "g_cross_bay_mae"}
@@ -3776,7 +3778,7 @@
 - {"id": "g_ishikawadai"}
 - {"id": "g_ishiki"}
 - {"id": "g_ishikicho"}
-- {"id": "g_ishikiri"}
+- {"id": "g_ishikiri_old"}
 - {"id": "g_ishikiribashi"}
 - {"id": "g_ishikiriyama"}
 - {"id": "g_ishikoshi"}
@@ -3851,7 +3853,7 @@
 - {"id": "g_itami"}
 - {"id": "g_itamochi"}
 - {"id": "g_itano"}
-- {"id": "g_itaya"}
+- {"id": "g_itaya_old"}
 - {"id": "g_itayado_sanyo"}
 - {"id": "g_itayanagi"}
 - {"id": "g_itchoda"}
@@ -4091,6 +4093,7 @@
 - {"id": "g_jina"}
 - {"id": "g_jinaigurandomae"}
 - {"id": "g_jinaijoshikoko"}
+- {"id": "g_jinaijoshikoko_old"}
 - {"id": "g_jinba"}
 - {"id": "g_jindai"}
 - {"id": "g_jindai_awaji"}
@@ -5850,7 +5853,7 @@
 - {"id": "g_kogamachi"}
 - {"id": "g_koganchaya"}
 - {"id": "g_kogane"}
-- {"id": "g_kogane_joshi"}
+- {"id": "g_kogane_joshi_old"}
 - {"id": "g_kogane_kintetsu"}
 - {"id": "g_koganecho"}
 - {"id": "g_koganei"}
@@ -8161,8 +8164,8 @@
 - {"id": "g_namie"}
 - {"id": "g_namihana"}
 - {"id": "g_namiita_kaigan"}
-- {"id": "g_namikata"}
-- {"id": "g_namikawa"}
+- {"id": "g_namikata_old"}
+- {"id": "g_namikawa_old"}
 - {"id": "g_namiki_chuo"}
 - {"id": "g_namiki_kita"}
 - {"id": "g_namikibashi"}
@@ -8510,7 +8513,7 @@
 - {"id": "g_nishi_kuwana_old"}
 - {"id": "g_nishi_kyogoku"}
 - {"id": "g_nishi_maeda"}
-- {"id": "g_nishi_maeda_takamatsu_kotohira"}
+- {"id": "g_nishi_maeda_takamatsu_kotohira_old"}
 - {"id": "g_nishi_magome"}
 - {"id": "g_nishi_maiko"}
 - {"id": "g_nishi_maizuru"}
@@ -9479,7 +9482,7 @@
 - {"id": "g_onoe_ise_line_kintetsu"}
 - {"id": "g_onoecho"}
 - {"id": "g_onoekokomae"}
-- {"id": "g_onoenomatsu"}
+- {"id": "g_onoenomatsu_old"}
 - {"id": "g_onogami"}
 - {"id": "g_onogami_onsen"}
 - {"id": "g_onogo"}
@@ -11129,7 +11132,7 @@
 - {"id": "g_shin_tosu"}
 - {"id": "g_shin_totsukawa"}
 - {"id": "g_shin_toyamaguchi"}
-- {"id": "g_shin_toyohashi_old"}
+- {"id": "g_shin_toyohashi"}
 - {"id": "g_shin_toyosu"}
 - {"id": "g_shin_toyota"}
 - {"id": "g_shin_toyotsu"}

@@ -514,12 +514,35 @@
    ],
    "nodes": [
     "n_kokura",
-    "n_nishi_kokura"
+    "n_kokura_old"
    ],
    "names": [
     "鹿児島本線",
     "日豊本線",
     "小倉",
+    "小倉(旧)"
+   ],
+   "period": [
+    "1958-03-01",
+    "1987-04-01"
+   ],
+   "parallel": true,
+   "how": "adjacent",
+   "why": "日豊本線 기점 小倉에서 옛 小倉 자리까지 鹿児島本線과 나란히(이중 등록)"
+  },
+  {
+   "lines": [
+    "l_kagoshima_main_line",
+    "l_nippo_main_line"
+   ],
+   "nodes": [
+    "n_kokura_old",
+    "n_nishi_kokura"
+   ],
+   "names": [
+    "鹿児島本線",
+    "日豊本線",
+    "小倉(旧)",
     "西小倉"
    ],
    "period": [
@@ -528,7 +551,7 @@
    ],
    "parallel": true,
    "how": "adjacent",
-   "why": "日豊本線 기점 小倉에서 西小倉까지 鹿児島本線과 나란히(이중 등록)"
+   "why": "日豊本線 기점 옛 小倉 자리(1958-03-01까지 기점)에서 西小倉까지 鹿児島本線과 나란히(이중 등록)"
   },
   {
    "lines": [
@@ -1904,6 +1927,9 @@
    "parallel": false,
    "how": "separate",
    "why": "志段味線은 고가 안내궤도, 名城線은 지하 (8회차 병주 전수 2026-11-30)"
-  }
- ]
+  },
+{"lines": ["l_minami_osaka_line", "l_nagano_line_kintetsu"], "nodes": ["n_furuichi_kintetsu", "n_furuichi_kintetsu_old"], "names": ["南大阪線", "長野線", "古市", "古市(旧)"], "period": ["1969-10-XX", null], "parallel": false, "how": "separate", "why": "역 이전 옛 자리 칸(0.2 km). 古市 구내 남쪽에서 갈리는 두 노선이 각자 선로라 병주로 그리지 않음 (8회차 2026-12-02)"},
+{"lines": ["l_keio_line", "l_sagamihara_line"], "nodes": ["n_chofu_keio", "n_chofu_keio_old"], "names": ["京王線", "相模原線", "調布", "調布(旧)"], "period": ["1953-12-10", null], "parallel": false, "how": "separate", "why": "역 이전 옛 자리 칸(0.2 km). 調布 서쪽에서 갈리는 두 노선이 각자 선로라 병주로 그리지 않음 (8회차 2026-12-02)"},
+{"lines": ["l_tempoku_line", "l_soya_main_line"], "nodes": ["n_minami_wakkanai", "n_minami_wakkanai_old"], "names": ["天北線", "宗谷本線", "南稚内", "南稚内(旧)"], "period": ["1924-06-25", "1952-11-06"], "parallel": false, "how": "separate", "why": "역 이전 옛 자리 칸(1.0 km). 두 노선이 따로 들어갔는지 한 선로였는지 근거가 없어 병주로 그리지 않음 (8회차 2026-12-02)"}
+]
 }

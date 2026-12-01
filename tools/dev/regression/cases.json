@@ -1,6 +1,6 @@
 {
-"설명": "전수 대조 1·2회차 지적의 회귀 대조표 (2회차 종합 K34). tools/dev/regression/run.py가 빌드 뒤 대조해 아직 남은 사례를 센다. kind: name·kana·nodename(이름 행), stop(정차 기간, 기간이 둘 이상이면 periods), moved(이전 쌍), mark(임시역 표식), hub·nohub·nogroup(환승 쌍·group), archive(열람 전용 역), edgekm(칸 km), linename·lineperiod(노선 이름), pos(좌표), absent(지운 노드), check(그 원인 검사가 대상을 더는 잡지 않음), nolink(그 역에서 두 노선 쌍 분기·끝 이어짐 없음, 손으로 바꾼 거짓 연결 지적). 「(…)」로 적힌 기대값은 자리표시라 그쪽은 판정하지 않는다. normal이 있는 사례는 규칙상 정상이라 세지 않는다. 의도적으로 고치지 않는 사례는 normal에 사유를 적는다. check 사례가 사용자 결정이 허용한 경고 검사(run.py RULE_OK)에만 걸리면 규칙상 정상이고 basis에 원문 대조 근거를 적는다",
-"만든_방법": "tools/dev/regression/make_cases.py (지적 파일과 그때 빌드의 audit.json·audit_ext.json으로 만든다)",
+"설명": "전수 대조 지적과 그 뒤 고친 것의 회귀 대조표. tools/dev/regression/run.py가 빌드 뒤 대조해 아직 남은 사례를 센다. 사례의 종류(kind)와 칸은 run.py judge()에 적혀 있다. 「(…)」로 적힌 기대값은 자리표시라 그쪽은 판정하지 않는다. normal이 있는 사례는 규칙상 정상이라 세지 않는다. 의도적으로 고치지 않는 사례는 normal에 사유를 적는다. same_as는 같은 내용이라 합친 지적 번호다. check 사례가 사용자 결정이 허용한 경고 검사(run.py RULE_OK)에만 걸리면 규칙상 정상으로 본다",
+"만든_방법": "1·2회차 사례는 그때의 지적과 감사 결과로 만들었고, 3회차부터는 고칠 때마다 손으로 더한다. 새 사례는 끝에 붙인다",
 "cases": [
 {
 "id": "chubu_1-03",
@@ -102,17 +102,6 @@
 "text": "射水市新湊庁舎前",
 "valid_to": "2016-10-11",
 "line": null
-},
-{
-"id": "chubu_3-030",
-"round": 2,
-"cause": "K11",
-"kind": "name",
-"node": "n_cross_bay_mae",
-"text": "西新湊",
-"valid_to": "2023-09-01",
-"line": null,
-"note_r3": "3회차 chubu_3-09: 위키 万葉線 年表 2023-09-01 개칭일로 끝을 정확히 함(8회차 W2)"
 },
 {
 "id": "chubu_3-032",
@@ -264,7 +253,7 @@
 "text": "北鹿島",
 "valid_to": "1994-03-12",
 "line": null,
-"normal": "北鹿島는 1994-03-12 전 여객 취급 없는 통과 경계(정차 없음, 3회차 kanto_2-001·002 확정 9회차 L)라 이 옛 이름이 화면에 나올 날이 없다. compile 규칙 「노드가 정차역이 되기 전에 끝난 옛 이름은 뺀다」"
+"was_normal": "北鹿島는 1994-03-12 전 여객 취급 없는 통과 경계(정차 없음, 3회차 kanto_2-001·002 확정 9회차 L)라 이 옛 이름이 화면에 나올 날이 없다. compile 규칙 「노드가 정차역이 되기 전에 끝난 옛 이름은 뺀다」"
 },
 {
 "id": "kanto_2-008",
@@ -355,7 +344,7 @@
 "text": "鶴舞町",
 "valid_to": "[1957-XX-XX..1958-XX-XX]",
 "line": null,
-"normal": "위키 정확일이 N05 연 범위보다 먼저(2회차 종합 K11 우선순위 위키 정확일 > 손 > N05 범위): 上総鶴舞駅 연혁 「1958年1月1日：上総鶴舞駅に改称」로 鶴舞町 끝 1958-01-01. 사례가 바란 [1957..1958]은 N05 범위"
+"was_normal": "위키 정확일이 N05 연 범위보다 먼저(2회차 종합 K11 우선순위 위키 정확일 > 손 > N05 범위): 上総鶴舞駅 연혁 「1958年1月1日：上総鶴舞駅に改称」로 鶴舞町 끝 1958-01-01. 사례가 바란 [1957..1958]은 N05 범위"
 },
 {
 "id": "kanto_2-029",
@@ -798,17 +787,8 @@
 "line": null
 },
 {
+"same_as": ["tohoku_2-011"],
 "id": "tohoku_1-014",
-"round": 2,
-"cause": "K11",
-"kind": "name",
-"node": "n_hachinohe",
-"text": "尻内",
-"valid_to": "1971-04-01",
-"line": null
-},
-{
-"id": "tohoku_2-011",
 "round": 2,
 "cause": "K11",
 "kind": "name",
@@ -1087,7 +1067,7 @@
 "text": "北鹿島",
 "valid_from": null,
 "valid_to": "1994-03-12",
-"normal": "北鹿島는 1994-03-12 전 여객 취급 없는 통과 경계(정차 없음, 3회차 kanto_2-001·002 확정 9회차 L)라 이 옛 이름이 화면에 나올 날이 없다. compile 규칙 「노드가 정차역이 되기 전에 끝난 옛 이름은 뺀다」"
+"was_normal": "北鹿島는 1994-03-12 전 여객 취급 없는 통과 경계(정차 없음, 3회차 kanto_2-001·002 확정 9회차 L)라 이 옛 이름이 화면에 나올 날이 없다. compile 규칙 「노드가 정차역이 되기 전에 끝난 옛 이름은 뺀다」"
 },
 {
 "id": "kanto_2-009",
@@ -1560,6 +1540,7 @@
 "valid_to": "1953-07-01"
 },
 {
+"note": "1966-05-31(노선 문서 연표)에서 1967-04-01로: 寺泊新道駅 rev102175393 「1967年4月1日：寺泊駅に改称」(読売新聞 1967-03-18 「寺泊駅」と改名 인용) (8회차 2026-12-02)",
 "id": "chubu_2-23",
 "round": 2,
 "cause": "K25",
@@ -1567,7 +1548,7 @@
 "node": "n_teradomari_shindo",
 "text": "寺泊新道",
 "valid_from": null,
-"valid_to": "1966-05-31"
+"valid_to": "1967-04-01"
 },
 {
 "id": "kanto_3-11",
@@ -1952,7 +1933,7 @@ null
 "node": "n_aizu_sanson_dojo",
 "valid_from": "2001-07-18",
 "valid_to": null,
-"normal": "개업일 근거가 엇갈림(위키 역 문서 07-19, 노선 문서 07-18, 会津鉄道 공식·NDL에 날짜 없음) → DB는 범위 [2001-07-18..2001-07-19] (7회차 근거 조사 2026-11-14; r7out/E)"
+"was_normal": "개업일 근거가 엇갈림(위키 역 문서 07-19, 노선 문서 07-18, 会津鉄道 공식·NDL에 날짜 없음) → DB는 범위 [2001-07-18..2001-07-19] (7회차 근거 조사 2026-11-14; r7out/E)"
 },
 {
 "id": "tohoku_1-017",
@@ -2020,7 +2001,7 @@ null
 "node": "n_akihamasaki",
 "valid_from": "1926-07-21",
 "valid_to": "1967-08-01",
-"normal": "狩留賀浜仮停車場은 n_karugahama_old(옛 자리 노드)로 따로 있음: 정차 [1928-07-10,194X)·[1952-XX,1967-08-01) rinji. 1952 재개는 위키 かるが浜駅 「接収解除に伴い…再開」. 1950 뒤 기간은 사례와 같음. 사례 node n_karugahama(1999~ JR かるが浜)는 다른 역 (6회차 근거 조사 2026-11-14; r6out/B)"
+"was_normal": "狩留賀浜仮停車場은 n_karugahama_old(옛 자리 노드)로 따로 있음: 정차 [1928-07-10,194X)·[1952-XX,1967-08-01) rinji. 1952 재개는 위키 かるが浜駅 「接収解除に伴い…再開」. 1950 뒤 기간은 사례와 같음. 사례 node n_karugahama(1999~ JR かるが浜)는 다른 역 (6회차 근거 조사 2026-11-14; r6out/B)"
 },
 {
 "id": "chugoku_shikoku_1-025",
@@ -2130,7 +2111,7 @@ null
 "new": "n_saishun_iryo_center_mae",
 "old": null,
 "date": "2022-10-10",
-"normal": "같은 자리(경계): 再春医療センター前 2022-10-10 이설(熊本電鉄 공식 보도)은 약 70 m, km 10.3→10.2 (6회차 근거 조사 2026-11-14; r6out/A2)"
+"was_normal": "같은 자리(경계): 再春医療センター前 2022-10-10 이설(熊本電鉄 공식 보도)은 약 70 m, km 10.3→10.2 (6회차 근거 조사 2026-11-14; r6out/A2)"
 },
 {
 "id": "chubu_1-02",
@@ -2149,7 +2130,7 @@ null
 "new": "n_owari_seto",
 "old": null,
 "date": "2001-XX-XX",
-"normal": "같은 자리(경계): 2001 尾張瀬戸 이전은 km 20.5→20.6(차 0.1), 승강장 가운데끼리 약 65 m. 地理院 옛 항공사진 판독, 해 2001 근거 둘·날은 위키 하나 (6회차 근거 조사 2026-11-14; r6out/A2)"
+"was_normal": "같은 자리(경계): 2001 尾張瀬戸 이전은 km 20.5→20.6(차 0.1), 승강장 가운데끼리 약 65 m. 地理院 옛 항공사진 판독, 해 2001 근거 둘·날은 위키 하나 (6회차 근거 조사 2026-11-14; r6out/A2)"
 },
 {
 "id": "chubu_3-044",
@@ -2582,7 +2563,7 @@ null
 "node": "n_kashima_soccer_stadium",
 "text": "北鹿島",
 "kana": "きたかしま",
-"normal": "北鹿島는 1994-03-12 전 여객 취급 없는 통과 경계(정차 없음, 3회차 kanto_2-001·002 확정 9회차 L)라 이 옛 이름이 화면에 나올 날이 없다. compile 규칙 「노드가 정차역이 되기 전에 끝난 옛 이름은 뺀다」"
+"was_normal": "北鹿島는 1994-03-12 전 여객 취급 없는 통과 경계(정차 없음, 3회차 kanto_2-001·002 확정 9회차 L)라 이 옛 이름이 화면에 나올 날이 없다. compile 규칙 「노드가 정차역이 되기 전에 끝난 옛 이름은 뺀다」"
 },
 {
 "id": "kanto_2-008",
@@ -2684,16 +2665,8 @@ null
 "kana": "りくちゅうおおいし"
 },
 {
+"same_as": ["tohoku_2-011"],
 "id": "tohoku_1-014",
-"round": 2,
-"cause": "K11",
-"kind": "kana",
-"node": "n_hachinohe",
-"text": "尻内",
-"kana": "しりうち"
-},
-{
-"id": "tohoku_2-011",
 "round": 2,
 "cause": "K11",
 "kind": "kana",
@@ -3416,6 +3389,7 @@ null
 ]
 },
 {
+"same_as": ["chubu_2-23"],
 "id": "chubu_1-014",
 "round": 1,
 "cause": null,
@@ -3472,6 +3446,7 @@ null
 "normal": "K13 확인 목록: 武生新(たけふしん)→たけふ新(たけふしん)은 읽기를 그대로 둔 표기 변경(2023-02-25). 위키 たけふ新駅 「武生新駅（たけふしんえき）として開業」. 1회차 지적(옛 이름 기간)은 고쳐짐 (6회차 근거 조사 2026-11-14; r6out/B)"
 },
 {
+"same_as": ["chubu_1-04"],
 "id": "chubu_1-031",
 "round": 1,
 "cause": null,
@@ -3578,6 +3553,7 @@ null
 ]
 },
 {
+"same_as": ["chubu_3-003", "chubu_3-004"],
 "id": "chubu_1-065",
 "round": 1,
 "cause": null,
@@ -3605,6 +3581,7 @@ null
 ]
 },
 {
+"same_as": ["chubu_2-016", "chubu_2-02", "chubu_3-050"],
 "id": "chubu_2-004",
 "round": 1,
 "cause": null,
@@ -3618,6 +3595,7 @@ null
 ]
 },
 {
+"same_as": ["chubu_3-008"],
 "id": "chubu_2-005",
 "round": 1,
 "cause": null,
@@ -3644,6 +3622,7 @@ null
 ]
 },
 {
+"same_as": ["chubu_3-009"],
 "id": "chubu_2-007",
 "round": 1,
 "cause": null,
@@ -3657,6 +3636,7 @@ null
 ]
 },
 {
+"same_as": ["chubu_3-032"],
 "id": "chubu_2-010",
 "round": 1,
 "cause": null,
@@ -3668,19 +3648,6 @@ null
 "checks": [
 "K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
 "K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
-]
-},
-{
-"id": "chubu_2-016",
-"round": 1,
-"cause": null,
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_minami_toyama"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
 ]
 },
 {
@@ -3877,6 +3844,7 @@ null
 ]
 },
 {
+"same_as": ["chubu_3-013"],
 "id": "chubu_3-009",
 "round": 1,
 "cause": null,
@@ -3903,6 +3871,7 @@ null
 ]
 },
 {
+"same_as": ["chubu_2-10"],
 "id": "chubu_3-012",
 "round": 1,
 "cause": null,
@@ -3942,6 +3911,7 @@ null
 ]
 },
 {
+"same_as": ["chubu_2-35"],
 "id": "chubu_3-027",
 "round": 1,
 "cause": null,
@@ -4090,6 +4060,7 @@ null
 "normal": "결정 7·U16: N05 1950 단년 점만 165m 다름, 이전 기록·km 변화 근거 없음 → 노드 하나. 1회차 지적(琴電高松 이름)은 고쳐짐 (6회차 근거 조사 2026-11-14; r6out/B)"
 },
 {
+"same_as": ["chugoku_shikoku_1-028"],
 "id": "chugoku_shikoku_1-036",
 "round": 1,
 "cause": null,
@@ -4103,6 +4074,7 @@ null
 ]
 },
 {
+"same_as": ["chugoku_shikoku_2-012", "chugoku_shikoku_2-B03"],
 "id": "chugoku_shikoku_2-004",
 "round": 1,
 "cause": null,
@@ -4116,6 +4088,7 @@ null
 ]
 },
 {
+"same_as": ["chugoku_shikoku_2-B05"],
 "id": "chugoku_shikoku_2-006",
 "round": 1,
 "cause": null,
@@ -4155,6 +4128,7 @@ null
 ]
 },
 {
+"same_as": ["chugoku_shikoku_2-014"],
 "id": "chugoku_shikoku_2-010",
 "round": 1,
 "cause": null,
@@ -4194,6 +4168,7 @@ null
 ]
 },
 {
+"same_as": ["chugoku_shikoku_2-B02"],
 "id": "chugoku_shikoku_2-037",
 "round": 1,
 "cause": null,
@@ -4207,6 +4182,7 @@ null
 ]
 },
 {
+"same_as": ["chugoku_shikoku_1-029"],
 "id": "chugoku_shikoku_2-038",
 "round": 1,
 "cause": null,
@@ -4275,6 +4251,7 @@ null
 "basis": "1회차 원문: 札幌市電 이어진 궤도는 분기·끝 이어짐 → 지금 すすきの 都心線↔山鼻線"
 },
 {
+"same_as": ["hokkaido_1-004"],
 "id": "hokkaido_1-018",
 "round": 1,
 "cause": null,
@@ -4328,6 +4305,7 @@ null
 "basis": "1회차 원문: 끝 이어짐 상대 노선 두 방면 → 지금 万字線↔室蘭本線 志文"
 },
 {
+"same_as": ["hokkaido_1-003"],
 "id": "hokkaido_1-032",
 "round": 1,
 "cause": null,
@@ -4354,6 +4332,7 @@ null
 ]
 },
 {
+"same_as": ["kanto_1-027"],
 "id": "kanto_1-016",
 "round": 1,
 "cause": null,
@@ -4382,6 +4361,7 @@ null
 ]
 },
 {
+"same_as": ["kanto_2-022"],
 "id": "kanto_1-034",
 "round": 1,
 "cause": null,
@@ -4395,6 +4375,7 @@ null
 ]
 },
 {
+"same_as": ["kanto_2-021"],
 "id": "kanto_1-035",
 "round": 1,
 "cause": null,
@@ -4408,6 +4389,7 @@ null
 ]
 },
 {
+"same_as": ["kanto_1-050"],
 "id": "kanto_1-049",
 "round": 1,
 "cause": null,
@@ -4421,19 +4403,7 @@ null
 ]
 },
 {
-"id": "kanto_1-050",
-"round": 1,
-"cause": null,
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_kawarayu_onsen"
-],
-"checks": [
-"K25 이전 쌍 확인 목록(좌표 거리·km 차 0.2km 넘게 다름, 새 노드 옛 이름 없음)"
-]
-},
-{
+"same_as": ["kanto_1-001"],
 "id": "kanto_1-053",
 "round": 1,
 "cause": null,
@@ -4447,6 +4417,7 @@ null
 ]
 },
 {
+"same_as": ["kanto_2-011", "kanto_3-07"],
 "id": "kanto_1-055",
 "round": 1,
 "cause": null,
@@ -4500,6 +4471,7 @@ null
 "normal": "K13 확인 목록: 千葉港駅은 개업 때부터 읽기 ちばみなと(위키 千葉みなと駅 「千葉港駅（ちばみなとえき）として開業」), 1992-03-14 표기만 千葉みなと로. 1회차 지적(千葉港 기간 이름)은 고쳐짐 (6회차 근거 조사 2026-11-14; r6out/B)"
 },
 {
+"same_as": ["kanto_2-038"],
 "id": "kanto_1-062",
 "round": 1,
 "cause": null,
@@ -4530,6 +4502,7 @@ null
 "basis": "1회차 원문: 鶴見線(별도 승강장)과 직접 이어지지 않음. 武蔵野南線↔東海道貨物線은 맞음"
 },
 {
+"same_as": ["kanto_2-040"],
 "id": "kanto_1-069",
 "round": 1,
 "cause": null,
@@ -4543,6 +4516,7 @@ null
 ]
 },
 {
+"same_as": ["kanto_2-041"],
 "id": "kanto_1-070",
 "round": 1,
 "cause": null,
@@ -4643,6 +4617,7 @@ null
 ]
 },
 {
+"same_as": ["kanto_3-06"],
 "id": "kanto_2-009",
 "round": 1,
 "cause": null,
@@ -4675,19 +4650,6 @@ null
 ]
 ],
 "basis": "1회차 원문: 川越線은 高崎線과 직접 이어지는 선로·직통 없음"
-},
-{
-"id": "kanto_2-011",
-"round": 1,
-"cause": null,
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_kuragano"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
 },
 {
 "id": "kanto_2-012",
@@ -4846,6 +4808,7 @@ null
 ]
 },
 {
+"same_as": ["kanto_3-011"],
 "id": "kanto_3-004",
 "round": 1,
 "cause": null,
@@ -4879,19 +4842,6 @@ null
 "kind": "check",
 "ids": [
 "n_kita_senju_tokyo_metro"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "kanto_3-011",
-"round": 1,
-"cause": null,
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_shibuya_tokyo_metro"
 ],
 "checks": [
 "K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
@@ -4937,6 +4887,7 @@ null
 ]
 },
 {
+"same_as": ["kanto_3-019", "kanto_1-037", "kanto_2-043"],
 "id": "kanto_3-015",
 "round": 1,
 "cause": null,
@@ -4950,6 +4901,7 @@ null
 ]
 },
 {
+"same_as": ["kanto_2-025"],
 "id": "kanto_3-016",
 "round": 1,
 "cause": null,
@@ -4986,19 +4938,6 @@ null
 ],
 "checks": [
 "K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
-]
-},
-{
-"id": "kanto_3-019",
-"round": 1,
-"cause": null,
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_futako_tamagawa"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
 ]
 },
 {
@@ -5082,6 +5021,7 @@ null
 ]
 },
 {
+"same_as": ["kanto_2-045"],
 "id": "kanto_4-005",
 "round": 1,
 "cause": null,
@@ -5108,6 +5048,7 @@ null
 ]
 },
 {
+"same_as": ["kanto_1-034"],
 "id": "kanto_4-014",
 "round": 1,
 "cause": null,
@@ -5121,6 +5062,7 @@ null
 ]
 },
 {
+"same_as": ["kinki_2-005"],
 "id": "kinki_1-012",
 "round": 1,
 "cause": null,
@@ -5134,6 +5076,7 @@ null
 ]
 },
 {
+"same_as": ["kinki_2-036"],
 "id": "kinki_1-013",
 "round": 1,
 "cause": null,
@@ -5186,6 +5129,7 @@ null
 ]
 },
 {
+"same_as": ["kinki_2-028"],
 "id": "kinki_1-020",
 "round": 1,
 "cause": null,
@@ -5215,6 +5159,7 @@ null
 "normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16) (岡場, kinki_3-034와 같은 역)"
 },
 {
+"same_as": ["kinki_2-013"],
 "id": "kinki_1-031",
 "round": 1,
 "cause": null,
@@ -5256,6 +5201,7 @@ null
 ]
 },
 {
+"same_as": ["kinki_2-022"],
 "id": "kinki_1-047",
 "round": 1,
 "cause": null,
@@ -5283,6 +5229,7 @@ null
 ]
 },
 {
+"same_as": ["kinki_2-023"],
 "id": "kinki_1-053",
 "round": 1,
 "cause": null,
@@ -5297,19 +5244,7 @@ null
 ]
 },
 {
-"id": "kinki_2-005",
-"round": 1,
-"cause": null,
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_kawarada"
-],
-"checks": [
-"K01 continue junction이 계통 끝 역 아님"
-]
-},
-{
+"same_as": ["kinki_2-019", "kinki_2-037"],
 "id": "kinki_2-006",
 "round": 1,
 "cause": null,
@@ -5365,6 +5300,7 @@ null
 "basis": "1회차 원문: 伊勢線 津 紀勢本線 분기 → 지금 伊勢線↔紀勢本線"
 },
 {
+"same_as": ["kinki_1-009"],
 "id": "kinki_2-014",
 "round": 1,
 "cause": null,
@@ -5378,6 +5314,7 @@ null
 ]
 },
 {
+"same_as": ["kinki_1-011"],
 "id": "kinki_2-015",
 "round": 1,
 "cause": null,
@@ -5391,6 +5328,7 @@ null
 ]
 },
 {
+"same_as": ["kinki_2-018"],
 "id": "kinki_2-017",
 "round": 1,
 "cause": null,
@@ -5405,47 +5343,8 @@ null
 ]
 },
 {
-"id": "kinki_2-018",
-"round": 1,
-"cause": null,
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_kyobashi"
-],
-"checks": [
-"K01 continue junction이 계통 끝 역 아님",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "kinki_2-019",
-"round": 1,
-"cause": null,
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_kizu"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
+"same_as": ["kinki_2-021"],
 "id": "kinki_2-020",
-"round": 1,
-"cause": null,
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_fukushima_osaka_loop"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "kinki_2-021",
 "round": 1,
 "cause": null,
 "cat": "branch",
@@ -5530,21 +5429,6 @@ null
 "basis": "1회차 원문: 宮津線 豊岡 山陰本線 끝 이어짐 → 지금 宮津線·京都丹後鉄道↔山陰本線"
 },
 {
-"id": "kinki_2-028",
-"round": 1,
-"cause": null,
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_kibukawa"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K02 근거 없는 이어짐(source=derived continue)"
-],
-"basis": "1회차 원문: 信楽線 貴生川 草津線 끝 이어짐 → 지금 信楽線↔草津線"
-},
-{
 "id": "kinki_2-030",
 "round": 1,
 "cause": null,
@@ -5598,6 +5482,7 @@ null
 ]
 },
 {
+"same_as": ["kinki_1-003"],
 "id": "kinki_2-045",
 "round": 1,
 "cause": null,
@@ -5611,6 +5496,7 @@ null
 ]
 },
 {
+"same_as": ["kinki_1-029"],
 "id": "kinki_2-048",
 "round": 1,
 "cause": null,
@@ -5650,6 +5536,7 @@ null
 ]
 },
 {
+"same_as": ["kinki_2-025"],
 "id": "kinki_3-015",
 "round": 1,
 "cause": null,
@@ -5676,6 +5563,7 @@ null
 ]
 },
 {
+"same_as": ["kinki_3-061"],
 "id": "kinki_3-026",
 "round": 1,
 "cause": null,
@@ -5765,7 +5653,7 @@ null
 "checks": [
 "K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
 ],
-"normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16) (須磨浦公園, kinki_3-042와 같은 역)"
+"was_normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16) (須磨浦公園, kinki_3-042와 같은 역)"
 },
 {
 "id": "kinki_4-011",
@@ -5825,6 +5713,7 @@ null
 ]
 },
 {
+"same_as": ["kinki_2-029"],
 "id": "kinki_4-028",
 "round": 1,
 "cause": null,
@@ -5883,6 +5772,7 @@ null
 "basis": "1회차 원문: 立野 高森線↔豊肥本線 → 지금 高森線↔豊肥本線"
 },
 {
+"same_as": ["kyushu_1-009"],
 "id": "kyushu_1-008",
 "round": 1,
 "cause": null,
@@ -5897,20 +5787,7 @@ null
 ]
 },
 {
-"id": "kyushu_1-009",
-"round": 1,
-"cause": null,
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_yatsushiro"
-],
-"checks": [
-"K01 continue junction이 계통 끝 역 아님",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
+"same_as": ["kyushu_2-007"],
 "id": "kyushu_1-011",
 "round": 1,
 "cause": null,
@@ -5924,6 +5801,7 @@ null
 ]
 },
 {
+"same_as": ["kyushu_2-004"],
 "id": "kyushu_1-012",
 "round": 1,
 "cause": null,
@@ -5937,19 +5815,7 @@ null
 ]
 },
 {
-"id": "kyushu_1-013",
-"round": 1,
-"cause": null,
-"cat": "duplicate",
-"kind": "check",
-"ids": [
-"n_kaseda_nansatsu"
-],
-"checks": [
-"K08 같은 사업자·같은 이름·100m 안 노드 둘(같은 group, 합칠 후보 U04)"
-]
-},
-{
+"same_as": ["kyushu_2-005"],
 "id": "kyushu_1-016",
 "round": 1,
 "cause": null,
@@ -5979,6 +5845,7 @@ null
 ]
 },
 {
+"same_as": ["kyushu_2-30"],
 "id": "kyushu_1-035",
 "round": 1,
 "cause": null,
@@ -6063,6 +5930,7 @@ null
 "normal": "N05 「防中」은 坊中의 오기. 노드에 坊中(ぼうちゅう) ~1961-03-20 있음(위키 阿蘇駅 「坊中駅（ぼうちゅうえき）として開業」「1961年3月20日：阿蘇駅に改称」) (6회차 근거 조사 2026-11-14; r6out/B)"
 },
 {
+"same_as": ["kyushu_1-020", "kyushu_2-31"],
 "id": "kyushu_1-051",
 "round": 1,
 "cause": null,
@@ -6077,6 +5945,7 @@ null
 ]
 },
 {
+"same_as": ["kyushu_1-017"],
 "id": "kyushu_1-052",
 "round": 1,
 "cause": null,
@@ -6116,35 +5985,7 @@ null
 ]
 },
 {
-"id": "kyushu_2-004",
-"round": 1,
-"cause": null,
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_jono"
-],
-"checks": [
-"K01 continue junction이 계통 끝 역 아님"
-]
-},
-{
-"id": "kyushu_2-005",
-"round": 1,
-"cause": null,
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_nobeoka"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K01 위키 노선도 선로 접속(ABZ·CONT) 행인데 그 노선과 선로 연결 없음",
-"K02 근거 없는 이어짐(source=derived continue)"
-],
-"basis": "1회차 원문: 延岡 日豊本線 분기·高千穂線 끝 이어짐 → 지금 高千穂線·高千穂鉄道↔日豊本線"
-},
-{
+"same_as": ["kyushu_2-21"],
 "id": "kyushu_2-006",
 "round": 1,
 "cause": null,
@@ -6156,19 +5997,6 @@ null
 "checks": [
 "K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
 "K01 위키 노선도 선로 접속(ABZ·CONT) 행인데 그 노선과 선로 연결 없음"
-]
-},
-{
-"id": "kyushu_2-007",
-"round": 1,
-"cause": null,
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_karatsu"
-],
-"checks": [
-"K01 continue junction이 계통 끝 역 아님"
 ]
 },
 {
@@ -6231,19 +6059,6 @@ null
 "K02 근거 없는 이어짐(source=derived continue)"
 ],
 "basis": "1회차 원문: 熊本·鹿児島 노면전차 분기 정류장 → 지금 辛島町 幹線·上熊本線·春竹線 연결"
-},
-{
-"id": "kyushu_2-015",
-"round": 1,
-"cause": null,
-"cat": "duplicate",
-"kind": "check",
-"ids": [
-"n_kurosaki_ekimae_nishi_nippon"
-],
-"checks": [
-"K08 같은 사업자·같은 이름·100m 안 노드 둘(같은 group, 합칠 후보 U04)"
-]
 },
 {
 "id": "kyushu_2-016",
@@ -6354,6 +6169,7 @@ null
 ]
 },
 {
+"same_as": ["kyushu_1-033"],
 "id": "kyushu_2-043",
 "round": 1,
 "cause": null,
@@ -6393,6 +6209,7 @@ null
 ]
 },
 {
+"same_as": ["tohoku_1-039"],
 "id": "tohoku_1-015",
 "round": 1,
 "cause": null,
@@ -6420,6 +6237,7 @@ null
 ]
 },
 {
+"same_as": ["tohoku_1-014", "tohoku_2-011"],
 "id": "tohoku_1-027",
 "round": 1,
 "cause": null,
@@ -6433,6 +6251,7 @@ null
 ]
 },
 {
+"same_as": ["tohoku_1-025"],
 "id": "tohoku_1-031",
 "round": 1,
 "cause": null,
@@ -6453,19 +6272,6 @@ null
 "kind": "check",
 "ids": [
 "n_teradomari"
-],
-"checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
-]
-},
-{
-"id": "chubu_1-04",
-"round": 2,
-"cause": "K11",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_hon_yoshiwara"
 ],
 "checks": [
 "K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
@@ -6513,6 +6319,7 @@ null
 ]
 },
 {
+"same_as": ["chubu_1-34"],
 "id": "chubu_1-08",
 "round": 2,
 "cause": "K14",
@@ -6555,6 +6362,7 @@ null
 ]
 },
 {
+"same_as": ["chubu_1-33"],
 "id": "chubu_1-13",
 "round": 2,
 "cause": "K13",
@@ -6607,6 +6415,7 @@ null
 ]
 },
 {
+"same_as": ["chubu_1-35"],
 "id": "chubu_1-26",
 "round": 2,
 "cause": "K08",
@@ -6643,60 +6452,6 @@ null
 ],
 "checks": [
 "K06 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음"
-]
-},
-{
-"id": "chubu_1-33",
-"round": 2,
-"cause": "K13",
-"cat": "monitor_gap",
-"kind": "check",
-"ids": [
-"n_awaraonsen_eiheiji"
-],
-"checks": [
-"K13 다른 글자 이름과 읽기가 같음(같은 노드·500m 안)"
-]
-},
-{
-"id": "chubu_1-34",
-"round": 2,
-"cause": "K14",
-"cat": "monitor_gap",
-"kind": "check",
-"ids": [
-"n_yunohora_onsen_guchi"
-],
-"checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 기간 없는 노선 전용 이름이 그 노선 영업 중의 옛 이름을 가림",
-"K14 노선 전용 이름 행에 kana·en 없음"
-]
-},
-{
-"id": "chubu_1-35",
-"round": 2,
-"cause": "K08",
-"cat": "monitor_gap",
-"kind": "check",
-"ids": [
-"n_yonejimaguchi_fushiki"
-],
-"checks": [
-"K08 같은 사업자·같은 이름·100m 안 노드 둘이 다른 group"
-]
-},
-{
-"id": "chubu_2-02",
-"round": 2,
-"cause": "K01",
-"cat": "through",
-"kind": "check",
-"ids": [
-"n_minami_toyama"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
 ]
 },
 {
@@ -6740,6 +6495,7 @@ null
 ]
 },
 {
+"same_as": ["chubu_3-015"],
 "id": "chubu_2-07",
 "round": 2,
 "cause": "K01",
@@ -6763,19 +6519,6 @@ null
 ],
 "checks": [
 "K01 근거 junction이 route_link 분기·이어짐으로 안 나옴",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "chubu_2-10",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_kanayama_nagoya_city"
-],
-"checks": [
 "K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
 ]
 },
@@ -6834,19 +6577,6 @@ null
 ]
 },
 {
-"id": "chubu_2-23",
-"round": 2,
-"cause": "K25",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_teradomari_shindo"
-],
-"checks": [
-"K25 같은 계통에 지금 이름이 같은 노드 둘(（旧） 없음)"
-]
-},
-{
 "id": "chubu_2-28",
 "round": 2,
 "cause": "K03",
@@ -6857,47 +6587,6 @@ null
 ],
 "checks": [
 "K03 link 기간 안에 끝 역이 폐역이 됨(행 나눔 없음)"
-]
-},
-{
-"id": "chubu_2-35",
-"round": 2,
-"cause": "K24",
-"cat": "station_list",
-"kind": "check",
-"ids": [
-"r_nishio_line"
-],
-"checks": [
-"K24 열람 전용 역 km가 앞뒤 역 km 범위 밖·순서 거꾸로"
-]
-},
-{
-"id": "chubu_3-003",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_shinonoi"
-],
-"checks": [
-"K01 continue junction이 계통 끝 역 아님",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "chubu_3-004",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_shinonoi"
-],
-"checks": [
-"K01 continue junction이 계통 끝 역 아님",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
 ]
 },
 {
@@ -6927,32 +6616,6 @@ null
 ]
 },
 {
-"id": "chubu_3-008",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_inarimachi_toyama_chiho"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "chubu_3-009",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_iwakuraji"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
 "id": "chubu_3-010",
 "round": 2,
 "cause": "K01",
@@ -6963,19 +6626,6 @@ null
 ],
 "checks": [
 "K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
-]
-},
-{
-"id": "chubu_3-011",
-"round": 2,
-"cause": "K08",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_shinkawa_yagyubashi_branch"
-],
-"checks": [
-"K08 같은 사업자·같은 이름·100m 안 노드 둘(같은 group, 합칠 후보 U04)"
 ]
 },
 {
@@ -6992,19 +6642,6 @@ null
 ]
 },
 {
-"id": "chubu_3-013",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_ko_meitetsu"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
 "id": "chubu_3-014",
 "round": 2,
 "cause": "K01",
@@ -7012,19 +6649,6 @@ null
 "kind": "check",
 "ids": [
 "n_oe_meitetsu"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "chubu_3-015",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_suzaka"
 ],
 "checks": [
 "K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
@@ -7068,20 +6692,6 @@ null
 ],
 "checks": [
 "K23 위키 노선도에 km가 있는 역이 DB에서 추정 km"
-]
-},
-{
-"id": "chubu_3-032",
-"round": 2,
-"cause": "K11",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_kamiyokoe"
-],
-"checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
 ]
 },
 {
@@ -7137,19 +6747,6 @@ null
 ]
 },
 {
-"id": "chubu_3-050",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_minami_toyama"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
 "id": "chugoku_shikoku_1-004",
 "round": 2,
 "cause": "K01",
@@ -7176,19 +6773,6 @@ null
 ]
 },
 {
-"id": "chugoku_shikoku_1-007",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_minamihoribata"
-],
-"checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
-]
-},
-{
 "id": "chugoku_shikoku_1-009",
 "round": 2,
 "cause": "K01",
@@ -7196,32 +6780,6 @@ null
 "kind": "check",
 "ids": [
 "n_kitagawa_ikasa"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "chugoku_shikoku_1-010",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_marugametorimachi"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "chugoku_shikoku_1-011",
-"round": 2,
-"cause": "K01",
-"cat": "through",
-"kind": "check",
-"ids": [
-"n_kaifu"
 ],
 "checks": [
 "K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
@@ -7334,33 +6892,6 @@ null
 ]
 },
 {
-"id": "chugoku_shikoku_1-028",
-"round": 2,
-"cause": "K17",
-"cat": "kana",
-"kind": "check",
-"ids": [
-"n_chofu_sanyo"
-],
-"checks": [
-"K17 이름 끝이 「駅」인데 읽기 끝이 えき 아님"
-]
-},
-{
-"id": "chugoku_shikoku_1-029",
-"round": 2,
-"cause": "K14",
-"cat": "ko_en",
-"kind": "check",
-"ids": [
-"n_seiryu_shin_iwakuni"
-],
-"checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 노선 전용 이름 행에 kana·en 없음"
-]
-},
-{
 "id": "chugoku_shikoku_1-030",
 "round": 2,
 "cause": "K24",
@@ -7440,33 +6971,7 @@ null
 "checks": [
 "K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
 ],
-"normal": "N05 단년 「堺橋労働会館前」은 다른 근거 없음(NDL 옛 글자 「勞働會館」 포함 9건, 위키 呉市電 정류장 목록에 없음). 이름에 넣지 않음 (chubu_1-050 선례) (7회차 근거 조사 2026-11-14; r7out/E)"
-},
-{
-"id": "chugoku_shikoku_2-012",
-"round": 2,
-"cause": "K01",
-"cat": "through",
-"kind": "check",
-"ids": [
-"n_niiya"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "chugoku_shikoku_2-014",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_wakai"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
+"was_normal": "N05 단년 「堺橋労働会館前」은 다른 근거 없음(NDL 옛 글자 「勞働會館」 포함 9건, 위키 呉市電 정류장 목록에 없음). 이름에 넣지 않음 (chubu_1-050 선례) (7회차 근거 조사 2026-11-14; r7out/E)"
 },
 {
 "id": "chugoku_shikoku_2-016",
@@ -7508,45 +7013,6 @@ null
 ]
 },
 {
-"id": "chugoku_shikoku_2-B02",
-"round": 2,
-"cause": "K11",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_ube"
-],
-"checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
-]
-},
-{
-"id": "chugoku_shikoku_2-B03",
-"round": 2,
-"cause": "K01",
-"cat": "through",
-"kind": "check",
-"ids": [
-"n_niiya"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "chugoku_shikoku_2-B05",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_goro"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
 "id": "chugoku_shikoku_2-B12",
 "round": 2,
 "cause": "K01",
@@ -7573,32 +7039,6 @@ null
 ]
 ],
 "basis": "2회차 원문: 山陰本線 京都 승강장에서 奈良線으로 곧장 이어지지 않음"
-},
-{
-"id": "hokkaido_1-003",
-"round": 2,
-"cause": "K01",
-"cat": "through",
-"kind": "check",
-"ids": [
-"n_engaru"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "hokkaido_1-004",
-"round": 2,
-"cause": "K01",
-"cat": "through",
-"kind": "check",
-"ids": [
-"n_jujigai"
-],
-"checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
-]
 },
 {
 "id": "hokkaido_1-006",
@@ -7653,32 +7093,6 @@ null
 ]
 },
 {
-"id": "kanto_1-001",
-"round": 2,
-"cause": "K19",
-"cat": "date",
-"kind": "check",
-"ids": [
-"n_godo_watarase_keikoku"
-],
-"checks": [
-"K19 같은 노선 다른 계통에 같은 이름·200m 안 노드 둘(이전 쌍 없음)"
-]
-},
-{
-"id": "kanto_1-002",
-"round": 2,
-"cause": "K19",
-"cat": "moved_station",
-"kind": "check",
-"ids": [
-"n_godo_ashio"
-],
-"checks": [
-"K19 같은 노선 다른 계통에 같은 이름·200m 안 노드 둘(이전 쌍 없음)"
-]
-},
-{
 "id": "kanto_1-003",
 "round": 2,
 "cause": "K14",
@@ -7718,20 +7132,8 @@ null
 ]
 },
 {
+"same_as": ["kanto_1-010"],
 "id": "kanto_1-007",
-"round": 2,
-"cause": "K12",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_honjo_azumabashi"
-],
-"checks": [
-"K12 옛 이름 기간이 그 노드 어떤 정차 기간과도 안 겹침"
-]
-},
-{
-"id": "kanto_1-010",
 "round": 2,
 "cause": "K12",
 "cat": "station_name",
@@ -7784,6 +7186,7 @@ null
 ]
 },
 {
+"same_as": ["kanto_3-18"],
 "id": "kanto_1-023",
 "round": 2,
 "cause": "K25",
@@ -7795,7 +7198,7 @@ null
 "checks": [
 "K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
 ],
-"normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16)"
+"was_normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16)"
 },
 {
 "id": "kanto_1-025",
@@ -7809,20 +7212,6 @@ null
 "checks": [
 "K24 같은 이름·km 열람 전용 역이 두 노선에",
 "K24 열람 전용 역 km가 앞뒤 역 km 범위 밖·순서 거꾸로"
-]
-},
-{
-"id": "kanto_1-027",
-"round": 2,
-"cause": "K18",
-"cat": "date",
-"kind": "check",
-"ids": [
-"n_shin_kamagaya_hokuso"
-],
-"checks": [
-"K18 정차 시작 해가 N05 역 개업 해(1950년 뒤)와 1년 넘게 다름",
-"K18 정차 시작이 N05 첫 해보다 2년 넘게 이름(한 노선 역, 손 근거 없음)"
 ]
 },
 {
@@ -7849,32 +7238,6 @@ null
 ],
 "checks": [
 "K01 continue junction이 계통 끝 역 아님"
-]
-},
-{
-"id": "kanto_1-034",
-"round": 2,
-"cause": "K17",
-"cat": "kana",
-"kind": "check",
-"ids": [
-"n_hodogaya_idogaya"
-],
-"checks": [
-"K17 이름 끝이 「駅」인데 읽기 끝이 えき 아님"
-]
-},
-{
-"id": "kanto_1-037",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_futako_tamagawa"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
 ]
 },
 {
@@ -8012,32 +7375,6 @@ null
 ]
 },
 {
-"id": "kanto_2-021",
-"round": 2,
-"cause": "K11",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_yorokeikoku"
-],
-"checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
-]
-},
-{
-"id": "kanto_2-022",
-"round": 2,
-"cause": "K11",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_kazusa_tsurumai"
-],
-"checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
-]
-},
-{
 "id": "kanto_2-024",
 "round": 2,
 "cause": "K02",
@@ -8051,19 +7388,6 @@ null
 ]
 ],
 "basis": "2회차 원문: 京葉線 東京 끝 이어짐 総武本線 없음"
-},
-{
-"id": "kanto_2-025",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_nakano_sakaue_tokyo_metro"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
 },
 {
 "id": "kanto_2-029",
@@ -8105,47 +7429,6 @@ null
 ]
 },
 {
-"id": "kanto_2-038",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_nishi_funabashi"
-],
-"checks": [
-"K01 continue junction이 계통 끝 역 아님",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K01 위키 노선도 선로 접속(ABZ·CONT) 행인데 그 노선과 선로 연결 없음"
-]
-},
-{
-"id": "kanto_2-040",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_yokohama"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "kanto_2-041",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_utsunomiya"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
 "id": "kanto_2-042",
 "round": 2,
 "cause": "K01",
@@ -8156,32 +7439,6 @@ null
 ],
 "checks": [
 "K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "kanto_2-043",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_futako_tamagawa"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "kanto_2-045",
-"round": 2,
-"cause": "K02",
-"cat": "false_transfer",
-"kind": "check",
-"ids": [
-"n_shinjuku_ekimae"
-],
-"checks": [
-"K02 근거 없는 이어짐(source=derived continue)"
 ]
 },
 {
@@ -8240,38 +7497,6 @@ null
 "basis": "2회차 원문: 総武快速線과 京葉線 東京 승강장은 선로가 이어지지 않음"
 },
 {
-"id": "kanto_3-06",
-"round": 2,
-"cause": "K02",
-"cat": "through",
-"kind": "nolink",
-"node": "n_tsurumi",
-"pairs": [
-[
-"l_tsurumi_line",
-"l_musashino_line"
-],
-[
-"l_tsurumi_line",
-"l_tokaido_main_line"
-]
-],
-"basis": "2회차 원문: 鶴見線 鶴見 승강장은 다른 선과 이어지지 않음"
-},
-{
-"id": "kanto_3-07",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_kuragano"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
 "id": "kanto_3-10",
 "round": 2,
 "cause": "K06",
@@ -8325,20 +7550,6 @@ null
 ]
 },
 {
-"id": "kanto_3-18",
-"round": 2,
-"cause": "K25",
-"cat": "moved_station",
-"kind": "check",
-"ids": [
-"n_hagiyama"
-],
-"checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
-],
-"normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16)"
-},
-{
 "id": "kanto_3-19",
 "round": 2,
 "cause": "K24",
@@ -8379,19 +7590,6 @@ null
 ]
 },
 {
-"id": "kinki_1-003",
-"round": 2,
-"cause": "K01",
-"cat": "through",
-"kind": "check",
-"ids": [
-"n_misasagi_keihan"
-],
-"checks": [
-"K01 continue junction이 계통 끝 역 아님"
-]
-},
-{
 "id": "kinki_1-004",
 "round": 2,
 "cause": "K25",
@@ -8418,32 +7616,6 @@ null
 ]
 },
 {
-"id": "kinki_1-009",
-"round": 2,
-"cause": "K01",
-"cat": "through",
-"kind": "check",
-"ids": [
-"n_fukuchiyama"
-],
-"checks": [
-"K01 continue junction이 계통 끝 역 아님"
-]
-},
-{
-"id": "kinki_1-011",
-"round": 2,
-"cause": "K26",
-"cat": "temp_stop",
-"kind": "check",
-"ids": [
-"n_amagasaki"
-],
-"checks": [
-"K26 위키 노선도 仮·臨 역에 임시역 표식 없음"
-]
-},
-{
 "id": "kinki_1-025",
 "round": 2,
 "cause": "K01",
@@ -8456,20 +7628,7 @@ null
 "K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음",
 "K01 위키 노선도 선로 접속(ABZ·CONT) 행인데 그 노선과 선로 연결 없음"
 ],
-"normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16) (岡場, kinki_3-034와 같은 역)"
-},
-{
-"id": "kinki_1-029",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_ninokuchi"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
+"was_normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16) (岡場, kinki_3-034와 같은 역)"
 },
 {
 "id": "kinki_1-039",
@@ -8522,20 +7681,6 @@ null
 ],
 "checks": [
 "K23 위키 노선도에 km가 있는 역이 DB에서 추정 km"
-]
-},
-{
-"id": "kinki_2-013",
-"round": 2,
-"cause": "K11",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_idakiso"
-],
-"checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 N05 옛 이름이 그 노드 지금 이름과 같음(뒤집힘)"
 ]
 },
 {
@@ -8606,46 +7751,6 @@ null
 ]
 },
 {
-"id": "kinki_2-022",
-"round": 2,
-"cause": "K11",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_cable_sanjo"
-],
-"checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
-]
-},
-{
-"id": "kinki_2-023",
-"round": 2,
-"cause": "K11",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_dome_mae_chiyozaki"
-],
-"checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
-]
-},
-{
-"id": "kinki_2-025",
-"round": 2,
-"cause": "K11",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_kintetsu_yatomi"
-],
-"checks": [
-"K11 같은 대상·노선 이름 행 기간이 겹침·길이 0·거꾸로"
-]
-},
-{
 "id": "kinki_2-026",
 "round": 2,
 "cause": "K11",
@@ -8656,19 +7761,6 @@ null
 ],
 "checks": [
 "K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
-]
-},
-{
-"id": "kinki_2-029",
-"round": 2,
-"cause": "K25",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_osaka_ekimae"
-],
-"checks": [
-"K25 같은 계통에 지금 이름이 같은 노드 둘(（旧） 없음)"
 ]
 },
 {
@@ -8697,32 +7789,6 @@ null
 ],
 "checks": [
 "K01 continue junction이 계통 끝 역 아님",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "kinki_2-036",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_miyazu"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "kinki_2-037",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_kizu"
-],
-"checks": [
 "K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
 ]
 },
@@ -8964,7 +8030,7 @@ null
 "checks": [
 "K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
 ],
-"normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16)"
+"was_normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16)"
 },
 {
 "id": "kinki_3-047",
@@ -9004,19 +8070,6 @@ null
 ],
 "checks": [
 "K17 이름 끝이 「駅」인데 읽기 끝이 えき 아님"
-]
-},
-{
-"id": "kinki_3-061",
-"round": 2,
-"cause": "K11",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_kaminogo"
-],
-"checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
 ]
 },
 {
@@ -9083,19 +8136,6 @@ null
 "checks": [
 "K01 근거 junction이 route_link 분기·이어짐으로 안 나옴",
 "K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "kyushu_1-005",
-"round": 2,
-"cause": "K08",
-"cat": "transfer",
-"kind": "check",
-"ids": [
-"n_kaseda_nansatsu"
-],
-"checks": [
-"K08 같은 사업자·같은 이름·100m 안 노드 둘(같은 group, 합칠 후보 U04)"
 ]
 },
 {
@@ -9177,33 +8217,6 @@ null
 ]
 },
 {
-"id": "kyushu_1-017",
-"round": 2,
-"cause": "K11",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_kagami"
-],
-"checks": [
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
-]
-},
-{
-"id": "kyushu_1-020",
-"round": 2,
-"cause": "K14",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_tagawa_ita"
-],
-"checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 노선 전용 이름 행에 kana·en 없음"
-]
-},
-{
 "id": "kyushu_1-025",
 "round": 2,
 "cause": "K11",
@@ -9232,6 +8245,7 @@ null
 ]
 },
 {
+"same_as": ["kyushu_2-36"],
 "id": "kyushu_1-032",
 "round": 2,
 "cause": "K01",
@@ -9239,19 +8253,6 @@ null
 "kind": "check",
 "ids": [
 "n_daimon_nishi_nippon"
-],
-"checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
-]
-},
-{
-"id": "kyushu_1-033",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_chuomachi"
 ],
 "checks": [
 "K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
@@ -9337,20 +8338,6 @@ null
 ]
 },
 {
-"id": "kyushu_2-21",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_oita"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K01 위키 노선도 선로 접속(ABZ·CONT) 행인데 그 노선과 선로 연결 없음"
-]
-},
-{
 "id": "kyushu_2-27",
 "round": 2,
 "cause": "K11",
@@ -9390,35 +8377,6 @@ null
 ]
 },
 {
-"id": "kyushu_2-30",
-"round": 2,
-"cause": "K14",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_shimabarako"
-],
-"checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 노선 전용 이름 행에 kana·en 없음",
-"K14 오늘 영업 노선의 기간 없는 노선 전용 이름이 지금 이름과 다름"
-]
-},
-{
-"id": "kyushu_2-31",
-"round": 2,
-"cause": "K14",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_tagawa_ita"
-],
-"checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 노선 전용 이름 행에 kana·en 없음"
-]
-},
-{
 "id": "kyushu_2-32",
 "round": 2,
 "cause": "K01",
@@ -9426,19 +8384,6 @@ null
 "kind": "check",
 "ids": [
 "n_suidocho"
-],
-"checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
-]
-},
-{
-"id": "kyushu_2-36",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_daimon_nishi_nippon"
 ],
 "checks": [
 "K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
@@ -9562,19 +8507,6 @@ null
 ]
 },
 {
-"id": "tohoku_1-014",
-"round": 2,
-"cause": "K11",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_hachinohe"
-],
-"checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
-]
-},
-{
 "id": "tohoku_1-020",
 "round": 2,
 "cause": "K11",
@@ -9603,19 +8535,6 @@ null
 ]
 },
 {
-"id": "tohoku_1-025",
-"round": 2,
-"cause": "K01",
-"cat": "branch",
-"kind": "check",
-"ids": [
-"n_koma"
-],
-"checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
 "id": "tohoku_1-034",
 "round": 2,
 "cause": "K26",
@@ -9626,20 +8545,6 @@ null
 ],
 "checks": [
 "K26 임시역 표식 기간이 그 노선 정차 기간 밖"
-]
-},
-{
-"id": "tohoku_1-039",
-"round": 2,
-"cause": "K25",
-"cat": "moved_station",
-"kind": "check",
-"ids": [
-"n_nakayamajuku"
-],
-"checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음",
-"K25 위키 노선도 이전 역(km 다른 두 행)에 이전 쌍 없음"
 ]
 },
 {
@@ -9692,19 +8597,6 @@ null
 ],
 "checks": [
 "K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
-]
-},
-{
-"id": "tohoku_2-011",
-"round": 2,
-"cause": "K11",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_hachinohe"
-],
-"checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
 ]
 },
 {
@@ -9954,7 +8846,7 @@ null
 "node": "n_kawaraishi_kure_city_transportation_bureau",
 "day": "1952-01-01",
 "absent": true,
-"normal": "노선 휴지 동안 휴지 구간 역은 정차로 둔다(DB 관례: 휴지는 칸 상태, 魚沼線·只見線 등 전 DB 같은 꼴). 川原石–西本通三丁目 1943-06-20~1954-07-10 휴지는 칸에 있고, 그 동안의 연결 행은 영업 기간 규칙(K56)이 자름. 기록 불가 표시는 앱이 칸 휴지로 함"
+"was_normal": "노선 휴지 동안 휴지 구간 역은 정차로 둔다(DB 관례: 휴지는 칸 상태, 魚沼線·只見線 등 전 DB 같은 꼴). 川原石–西本通三丁目 1943-06-20~1954-07-10 휴지는 칸에 있고, 그 동안의 연결 행은 영업 기간 규칙(K56)이 자름. 기록 불가 표시는 앱이 칸 휴지로 함"
 },
 {
 "id": "chugoku_shikoku_2-023",
@@ -10653,7 +9545,7 @@ null
 "route": "r_kikuchi_line_kumamoto_kosen_mae_miyoshi",
 "node": "n_kuroishi_kumamoto",
 "valid_to": null,
-"normal": "10회차 G1(4회차 kanto_1-009·kanto_2-011): 확장 행 기간은 그 계통 자기 행 기간 안이다(끝난 계통 화면의 다른 역 줄과 같은 뜻). 끝난 옛 계통 화면의 黒石은 그 계통 끝 해를 적는다(같은 화면 再春医療センター前 폐역2022와 같은 꼴). 8회차 늘이기를 되돌림"
+"was_normal": "10회차 G1(4회차 kanto_1-009·kanto_2-011): 확장 행 기간은 그 계통 자기 행 기간 안이다(끝난 계통 화면의 다른 역 줄과 같은 뜻). 끝난 옛 계통 화면의 黒石은 그 계통 끝 해를 적는다(같은 화면 再春医療センター前 폐역2022와 같은 꼴). 8회차 늘이기를 되돌림"
 },
 {
 "id": "kinki_3-005",
@@ -10726,7 +9618,7 @@ null
 "l_kobe_main_line"
 ]
 ],
-"normal": "선로 연결 있음: 위키 十三駅 rev110661048 「大阪梅田寄りに当駅で接続する各線の渡り線がある」, 神戸本線↔京都本線 직통 영업 열차(EXPO準急 1970, 嵐山線 직통 臨時 2008~). U02로 이어짐 유지, 방향은 선형으로 다시 정함"
+"was_normal": "선로 연결 있음: 위키 十三駅 rev110661048 「大阪梅田寄りに当駅で接続する各線の渡り線がある」, 神戸本線↔京都本線 직통 영업 열차(EXPO準急 1970, 嵐山線 직통 臨時 2008~). U02로 이어짐 유지, 방향은 선형으로 다시 정함"
 },
 {
 "id": "chubu_1-001",
@@ -10823,7 +9715,7 @@ null
 "ids": [],
 "checks": [
 "K38 같은 group 두 노드가 같은 계통에서 같은 날 함께 정차(다른 역)",
-"K43 열람 전용 역 중복(같은 계통·이름·km)",
+"K81 같은 계통 열람 전용 역 중복(같은 이름·같은 km)",
 "K40 옛 이름 기간 행이 지금 이름과 같음(글자·읽기 같음)"
 ]
 },
@@ -10834,7 +9726,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K43 열람 전용 역 중복(같은 계통·이름·km)"
+"K81 같은 계통 열람 전용 역 중복(같은 이름·같은 km)"
 ]
 },
 {
@@ -11065,6 +9957,7 @@ null
 "b": "n_hirocho_kumamoto_city"
 },
 {
+"same_as": ["kyushu_2-07"],
 "id": "kyushu_1-016",
 "round": 3,
 "cause": "W1b",
@@ -11107,14 +10000,6 @@ null
 "checks": [
 "K38 같은 group 두 노드가 같은 계통에서 같은 날 함께 정차(다른 역)"
 ]
-},
-{
-"id": "kyushu_2-07",
-"round": 3,
-"cause": "W1b",
-"kind": "nogroup",
-"a": "n_kyomachiguchi",
-"b": "n_kyomachiguchi_kumamoto_city"
 },
 {
 "id": "kyushu_2-10",
@@ -11222,6 +10107,7 @@ null
 "text": "후쿠시마 교통 이이자카토선"
 },
 {
+"same_as": ["tohoku_2-018"],
 "id": "tohoku_1-026",
 "round": 3,
 "cause": "W1b",
@@ -11236,13 +10122,6 @@ null
 "node": "n_nishikoen_hanamaki",
 "lang": "ja",
 "text": "西公園"
-},
-{
-"id": "tohoku_2-018",
-"round": 3,
-"cause": "W1b",
-"kind": "absent",
-"node": "n_nishikoen_sendai_city"
 },
 {
 "id": "tohoku_1-030",
@@ -11262,7 +10141,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K46 연결 행 시작 범위 상한이 끝보다 늦음",
+"K62 연결 시작 범위의 상한이 끝보다 늦음",
 "K45 이전 쌍인데 좌표 거리·km 차 모두 0.1km 이하(같은 자리)",
 "K16 같은 사업자 노선 이름의 머리 꼴이 섞임"
 ]
@@ -11351,7 +10230,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K40 같은 노드·같은 노선 한정·같은 글자 이름 행이 이어 붙음(앞 행 끝 = 뒤 행 시작)"
+"X40 같은 노드·같은 노선 한정·같은 글자 이름 행이 이어 붙음(앞 행 끝 = 뒤 행 시작)"
 ],
 "note": "加茂野口 n05 범위 행 + ***加茂野口 행 이어 붙음, 上本郷 두 행 이어 붙음",
 "data_hits": [
@@ -11366,7 +10245,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K41 위키 노선 문서 廃駅 절·노선도의 1949년까지 폐역(휴지 포함)이 열람 전용·노드 이름에 없음"
+"X41 위키 노선 문서 廃駅 절·노선도의 1949년까지 폐역(휴지 포함)이 열람 전용·노드 이름에 없음"
 ],
 "note": "東田本線 노선도의 1949년까지 폐역(西宿 등)이 열람 전용에 없음. 노선 ID는 그 노선 행이 모두 고쳐져야 빠짐",
 "data_hits": [
@@ -11396,7 +10275,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K42 위키 年表 「下り…新線経由、上り…旧線経由」인데 그 노선에 한 방향 칸(edge_one_way) 없음"
+"X42 위키 年表 「下り…新線経由、上り…旧線経由」인데 그 노선에 한 방향 칸(edge_one_way) 없음"
 ],
 "note": "1950-07-15·1950-08-26 下り新線経由·上り旧線経由",
 "data_hits": [
@@ -11422,7 +10301,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K43 위키 年表 역 開業·新設(1950년 뒤) 날짜가 그 노드 정차 시작·공백 끝에 없음"
+"X43 위키 年表 역 開業·新設(1950년 뒤) 날짜가 그 노드 정차 시작·공백 끝에 없음"
 ],
 "note": "市民病院前 1953-04-10, 末広町 2008-03-15(万葉線 年表), 庄川口 1952-08-15(역 문서 「新設」)",
 "data_hits": [
@@ -11438,7 +10317,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K44 위키 年表 구간 譲渡·移管(1950년 뒤) 날짜에 그 구간 칸 사업자·수명 경계가 없음"
+"X44 위키 年表 구간 譲渡·移管(1950년 뒤) 날짜에 그 구간 칸 사업자·수명 경계가 없음"
 ],
 "note": "小見–粟巣野 1954-04-01 立山開発鉄道, 1962-04-01 富山地方鉄道",
 "data_hits": [
@@ -11452,7 +10331,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K45 위키 年表 역 再開·営業再開·復活(1950년 뒤) 날짜가 정차 시작·공백 끝에 없음"
+"X45 위키 年表 역 再開·営業再開·復活(1950년 뒤) 날짜가 정차 시작·공백 끝에 없음"
 ],
 "note": "(1) 呉線 川原石 1940 休止 → 1958-08-01 営業再開, DB 정차 1999 시작",
 "data_hits": [
@@ -11481,7 +10360,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K46 km_fix(사업자 공식 키로) 노선이 있는 사업자의 다른 노선에서 위키 노선도 간격과 DB(=노리츠부시) 간격이 다름"
+"X46 km_fix(사업자 공식 키로) 노선이 있는 사업자의 다른 노선에서 위키 노선도 간격과 DB(=노리츠부시) 간격이 다름"
 ],
 "note": "(3) 広電: km_fix 노선과 다른 노선(노리츠부시 값) 섞임. 사업자 ID는 그 사업자 행이 모두 없어져야 빠짐",
 "data_hits": [
@@ -11495,7 +10374,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K47 위키 年表 「移転」과 「km短縮·延長·m移転」이 한 줄인 역에 이전 쌍(node_move) 없음"
+"X47 위키 年表 「移転」과 「km短縮·延長·m移転」이 한 줄인 역에 이전 쌍(node_move) 없음"
 ],
 "note": "下津井電鉄線 1987 「同年中に児島駅移転、0.2km短縮」 (노선에 이어지지 않은 문서를 역 이름 겹침으로 붙여 읽음)",
 "data_hits": [
@@ -11509,7 +10388,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K48 위키 年表 「旅客扱いなし」·「通過扱い」인 날에 그 역 정차 기간이 걸침"
+"X48 위키 年表 「旅客扱いなし」·「通過扱い」인 날에 그 역 정차 기간이 걸침"
 ],
 "note": "北鹿島 1978-07-25·1985-03-14 「北鹿島駅での旅客扱いはなし」",
 "data_hits": [
@@ -11523,7 +10402,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K45 위키 年表 역 再開·営業再開·復活(1950년 뒤) 날짜가 정차 시작·공백 끝에 없음"
+"X45 위키 年表 역 再開·営業再開·復活(1950년 뒤) 날짜가 정차 시작·공백 끝에 없음"
 ],
 "note": "阪堺線 1955-03-30 4정류장 再開, 花田口 「1952年までに」 再開",
 "data_hits": [
@@ -11541,7 +10420,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K49 위키 年表 仮停車場·仮乗降場 新設(1950년 뒤) 날짜가 정차 시작보다 이름"
+"X49 위키 年表 仮停車場·仮乗降場 新設(1950년 뒤) 날짜가 정차 시작보다 이름"
 ],
 "note": "(1) 奥洞海仮停車場 1953-11-06 新設, DB 정차 1962-11-01 시작",
 "data_hits": [
@@ -11555,7 +10434,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K49 위키 年表 仮·臨·信号場를 駅に改める·昇格한 날(1950년 뒤)에 끝나는 임시역 표식이 없음(그 전부터 정차)"
+"X49 위키 年表 仮·臨·信号場를 駅に改める·昇格한 날(1950년 뒤)에 끝나는 임시역 표식이 없음(그 전부터 정차)"
 ],
 "note": "(2) 駅に改める·昇格 날에 끝나는 임시역 표식 검사 존재 확인(奥洞海은 (1)이 먼저 고쳐져야 걸림)",
 "data_hits": []
@@ -11567,7 +10446,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K49 N05 첫 해(1950 바닥 제외)가 정차 시작 해보다 이르고 같은 이름·같은 사업자·60m 안"
+"X49 N05 첫 해(1950 바닥 제외)가 정차 시작 해보다 이르고 같은 이름·같은 사업자·60m 안"
 ],
 "note": "(3) N05 첫 해 < 정차 시작 해, 같은 이름·사업자·60m: 검사 존재 확인",
 "data_hits": []
@@ -11579,7 +10458,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K50 위키 年表 「…間で運転を再開」 날 뒤에도 그 구간 칸이 운휴(suspended)로 남음"
+"X50 위키 年表 「…間で運転を再開」 날 뒤에도 그 구간 칸이 운휴(suspended)로 남음"
 ],
 "note": "(3) 弘南線 2023-10-26 弘前–田んぼアート 운전 재개, DB 운휴 끝 2023-11-07",
 "data_hits": [
@@ -11593,7 +10472,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K51 위키 年表 社名変更(1950년 뒤)인데 회사 이름이 든 노선의 line_period 이름 행 경계가 없음"
+"X51 위키 年表 社名変更(1950년 뒤)인데 회사 이름이 든 노선의 line_period 이름 행 경계가 없음"
 ],
 "note": "(6) 社名変更 ↔ line_period 이름 행: 검사 존재 확인",
 "data_hits": []
@@ -11605,7 +10484,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K51 위키 年表 社名変更(1950년 뒤)인데 회사 이름이 든 노선의 line_period 이름 행 경계가 없음"
+"X51 위키 年表 社名変更(1950년 뒤)인데 회사 이름이 든 노선의 line_period 이름 행 경계가 없음"
 ],
 "note": "磐梯急行電鉄 1964-06-10·1967-08-01, 福島臨海 1967-04-01, くりはら 1955·1964·1969·1995, 雄勝線 1952-02-15. 花巻電鉄·小坂는 못 잡음",
 "data_hits": [
@@ -11726,10 +10605,12 @@ null
 "id": "chubu_1-010",
 "round": 3,
 "cause": null,
-"kind": "moved",
-"new": "n_shin_toyohashi",
-"old": "n_shin_toyohashi_old",
-"date": "[1972-04-01..1973-03-31]"
+"kind": "kmperiod",
+"a": "n_shin_toyohashi",
+"b": "n_yagyu_bashi",
+"line": "l_atsumi_line",
+"km": 1.1,
+"until": "[1972-04-01..1972-12-31]"
 },
 {
 "id": "chubu_1-011",
@@ -12337,7 +11218,7 @@ null
 "l_tsugaru_line"
 ],
 "checks": [],
-"normal": "蟹田–中小国은 海峡線 공용 선로라 정기 여객만 폐지(events_fix close_nrs 2022-08-04, suspended.json 津軽線 메모): 법적 폐지는 新中小国信号場–三厩만(東北運輸局 公示第125号). 같은 법적 폐지일을 주면 틀림"
+"was_normal": "蟹田–中小国은 海峡線 공용 선로라 정기 여객만 폐지(events_fix close_nrs 2022-08-04, suspended.json 津軽線 메모): 법적 폐지는 新中小国信号場–三厩만(東北運輸局 公示第125号). 같은 법적 폐지일을 주면 틀림"
 },
 {
 "id": "chubu_1-004",
@@ -12347,7 +11228,7 @@ null
 "new": "n_kodomonokuni_meitetsu",
 "old": "n_susaki_meitetsu",
 "date": "1974-10-10",
-"normal": "이전일 1974-10-10은 『名古屋鉄道百年史』 年表 「10.10洲崎駅蒲郡寄りに0.4km移設」(높음, moved.json 메모)로 확인. 위키 「1974年10月」과 맞음"
+"was_normal": "이전일 1974-10-10은 『名古屋鉄道百年史』 年表 「10.10洲崎駅蒲郡寄りに0.4km移設」(높음, moved.json 메모)로 확인. 위키 「1974年10月」과 맞음"
 },
 {
 "id": "chugoku_shikoku_1-001",
@@ -12496,22 +11377,13 @@ null
 "round": 3
 },
 {
-"id": "chugoku_shikoku_1-006",
-"cause": "K11",
-"kind": "name",
-"node": "n_kazurashimabashihigashizume",
-"text": "葛島東詰",
-"valid_to": "[2007-XX-XX..2008-XX-XX]",
-"round": 3
-},
-{
 "id": "chugoku_shikoku_1-007",
 "cause": "K11",
 "kind": "name",
 "node": "n_kusatsuminami",
 "text": "中央魚市場前",
 "valid_from": "1951-09-01",
-"valid_to": "[1965-01-01..1979-10-31]",
+"valid_to": "1979-11-01",
 "round": 3
 },
 {
@@ -12853,22 +11725,12 @@ null
 "round": 3
 },
 {
-"id": "kinki_2-009",
-"cause": "K03",
-"kind": "moved",
-"new": "n_ichinotorii",
-"old": null,
-"date": "1973-04-01",
-"normal": "一の鳥居(1973)·畦野(1974) 付け替え 이전은 N05 점 이동 약 100 m·70 m로 150 m 미만이라 노드 하나(결정 7·U15). 平野–一の鳥居 0.1 km 단축(1973-04-01)은 같은 노선의 기간 km 표가 없어 지금은 표현 못 함(남은 것) (8회차 W3 2026-11-15)",
-"round": 3
-},
-{
 "id": "kinki_2-011",
 "cause": "K35",
 "kind": "stop",
 "route": "r_nishinoda_line",
 "node": "n_tamagawacho_4_chome",
-"normal": "西野田線 玉川町三丁目–四丁目은 1932-04-25 非営業線化(회송), 1964-10-01은 법적 폐지(N05 legal 값). 실운행일 규칙으로 칸 끝 1932-04-25가 맞음(n05_fix 西野田線 note). 1950 뒤 같은 구간 여객은 野田線 칸(~1964-10-01) (8회차 W3 2026-11-15)",
+"was_normal": "西野田線 玉川町三丁目–四丁目은 1932-04-25 非営業線化(회송), 1964-10-01은 법적 폐지(N05 legal 값). 실운행일 규칙으로 칸 끝 1932-04-25가 맞음(n05_fix 西野田線 note). 1950 뒤 같은 구간 여객은 野田線 칸(~1964-10-01) (8회차 W3 2026-11-15)",
 "round": 3
 },
 {
@@ -12933,7 +11795,7 @@ null
 "kind": "nohub",
 "a": "n_sannomiyahankyumae",
 "b": "n_kobe_sannomiya_hanshin",
-"normal": "三宮阪急前–阪神 神戸三宮은 hub_not에 사유(阪神 환승은 三宮阪神前이 맡음, U05)가 이미 있음 (8회차 W3 2026-11-15)",
+"was_normal": "三宮阪急前–阪神 神戸三宮은 hub_not에 사유(阪神 환승은 三宮阪神前이 맡음, U05)가 이미 있음 (8회차 W3 2026-11-15)",
 "round": 3
 },
 {
@@ -13937,7 +12799,8 @@ null
 "until": "2003-03-29",
 "round": 3
 },
-{"id": "S-W3req5-kaigandori", "round": 8, "cause": null, "kind": "moved", "old": "n_kaigandori_old", "new": "n_kaigandori", "date": "2002-08-31"},
+{"same_as": ["r8-mv-kaigandori_old"],
+"id": "S-W3req5-kaigandori", "round": 8, "cause": null, "kind": "moved", "old": "n_kaigandori_old", "new": "n_kaigandori", "date": "2002-08-31"},
 {
 "id": "S-W3req3-yokohama-expo",
 "cause": "S16",
@@ -14071,6 +12934,7 @@ null
 ]
 },
 {
+"same_as": ["r9_R-003"],
 "id": "kyushu_1-005",
 "round": 3,
 "cause": null,
@@ -14906,15 +13770,6 @@ null
 "node": "n_keihin_zushi",
 "text": "京浜逗子",
 "kana": "けいひんずし"
-},
-{
-"id": "r9_R-003",
-"round": 3,
-"cause": "R9 읽기 수집",
-"kind": "kana",
-"node": "n_tonohama_kagoshima_main",
-"text": "唐浜",
-"kana": "からはま"
 },
 {
 "id": "r9_R-004",
@@ -16400,7 +15255,7 @@ null
 "route": "r_miyajima_line",
 "node": "n_hiroden_nishi_hiroshima",
 "km": 0.0,
-"normal": "U16: 営業キロ 변화 근거 없는 이전은 노드 하나(大篠津町·駅大通 선례), 10회차 D2 N05 연도별 점 대조"
+"was_normal": "U16: 営業キロ 변화 근거 없는 이전은 노드 하나(大篠津町·駅大通 선례), 10회차 D2 N05 연도별 점 대조"
 },
 {
 "id": "kinki_1-17",
@@ -16410,7 +15265,7 @@ null
 "route": "r_horikawa_line",
 "node": "n_kitano",
 "km": 6.4,
-"normal": "U16: 営業キロ 변화 근거 없는 이전은 노드 하나(大篠津町·駅大通 선례), 10회차 D2 N05 연도별 점 대조"
+"was_normal": "U16: 営業キロ 변화 근거 없는 이전은 노드 하나(大篠津町·駅大通 선례), 10회차 D2 N05 연도별 점 대조"
 },
 {
 "id": "chubu_1-006",
@@ -16420,7 +15275,7 @@ null
 "route": "r_azumada_main_line",
 "node": "n_ekimae",
 "km": 0.0,
-"normal": "U16: 営業キロ 변화 근거 없는 이전은 노드 하나(大篠津町·駅大通 선례), 10회차 D2 N05 연도별 점 대조"
+"was_normal": "U16: 営業キロ 변화 근거 없는 이전은 노드 하나(大篠津町·駅大通 선례), 10회차 D2 N05 연도별 점 대조"
 },
 {
 "id": "kanto_3-09",
@@ -16430,7 +15285,7 @@ null
 "route": "r_sotobo_line",
 "node": "n_oami",
 "km": 22.9,
-"normal": "U16: 営業キロ 변화 근거 없는 이전은 노드 하나(大篠津町·駅大通 선례), 10회차 D2 N05 연도별 점 대조; 東金線 改キロ 없음(위키), N05 大網 점 1950–9999 같음"
+"was_normal": "U16: 営業キロ 변화 근거 없는 이전은 노드 하나(大篠津町·駅大通 선례), 10회차 D2 N05 연도별 점 대조; 東金線 改キロ 없음(위키), N05 大網 점 1950–9999 같음"
 },
 {
 "id": "chugoku_shikoku_1-012",
@@ -16440,7 +15295,7 @@ null
 "route": "r_kita_matsue_line",
 "node": "n_ichibataguchi",
 "km": 17.6,
-"normal": "U17: 노리츠부시·위키 0.1 km 차이는 사업자 공표가 반박할 때만 바꿈(10회차 D2 재확인)"
+"was_normal": "U17: 노리츠부시·위키 0.1 km 차이는 사업자 공표가 반박할 때만 바꿈(10회차 D2 재확인)"
 },
 {
 "id": "chugoku_shikoku_1-012",
@@ -16450,7 +15305,7 @@ null
 "route": "r_jonan_line",
 "node": "n_minamihoribata",
 "km": 3.2,
-"normal": "U17: 노리츠부시·위키 0.1 km 차이는 사업자 공표가 반박할 때만 바꿈(10회차 D2 재확인)"
+"was_normal": "U17: 노리츠부시·위키 0.1 km 차이는 사업자 공표가 반박할 때만 바꿈(10회차 D2 재확인)"
 },
 {
 "id": "kyushu_2-08",
@@ -16460,7 +15315,7 @@ null
 "route": "r_nagasaki_tram_main_line",
 "node": "n_iwayabashi",
 "km": 1.0,
-"normal": "U17: 노리츠부시·위키 0.1 km 차이는 사업자 공표가 반박할 때만 바꿈(10회차 D2 재확인)"
+"was_normal": "U17: 노리츠부시·위키 0.1 km 차이는 사업자 공표가 반박할 때만 바꿈(10회차 D2 재확인)"
 },
 {
 "id": "kanto_1-012",
@@ -16470,7 +15325,7 @@ null
 "route": "r_arakawa_line",
 "node": "n_machiya_nichome",
 "km": 2.1,
-"normal": "U17: 노리츠부시·위키 0.1 km 차이는 사업자 공표가 반박할 때만 바꿈(10회차 D2 재확인)"
+"was_normal": "U17: 노리츠부시·위키 0.1 km 차이는 사업자 공표가 반박할 때만 바꿈(10회차 D2 재확인)"
 },
 {
 "id": "kanto_1-013",
@@ -16480,7 +15335,7 @@ null
 "route": "r_enoshima_electric_railway_line",
 "node": "n_kugenuma",
 "km": 8.2,
-"normal": "U17: 노리츠부시·위키 0.1 km 차이는 사업자 공표가 반박할 때만 바꿈(10회차 D2 재확인)"
+"was_normal": "U17: 노리츠부시·위키 0.1 km 차이는 사업자 공표가 반박할 때만 바꿈(10회차 D2 재확인)"
 },
 {
 "id": "kanto_1-014",
@@ -16490,7 +15345,7 @@ null
 "route": "r_joban_line",
 "node": "n_kairakuen",
 "km": 113.5,
-"normal": "U17: 노리츠부시·위키 0.1 km 차이는 사업자 공표가 반박할 때만 바꿈(10회차 D2 재확인)"
+"was_normal": "U17: 노리츠부시·위키 0.1 km 차이는 사업자 공표가 반박할 때만 바꿈(10회차 D2 재확인)"
 },
 {
 "id": "tohoku_2-015",
@@ -16500,7 +15355,7 @@ null
 "route": "r_senseki_line",
 "node": "n_tona",
 "km": 32.4,
-"normal": "U17: 노리츠부시·위키 0.1 km 차이는 사업자 공표가 반박할 때만 바꿈(10회차 D2 재확인)"
+"was_normal": "U17: 노리츠부시·위키 0.1 km 차이는 사업자 공표가 반박할 때만 바꿈(10회차 D2 재확인)"
 },
 {
 "id": "r10d3-01",
@@ -16614,6 +15469,7 @@ null
 "basis": "railforum 『昭和時代』 기간 목록 텍스트 71337행; railforum 『昭和時代』 기간 목록 텍스트 71528행; railforum 『昭和時代』 기간 목록 텍스트 72459행"
 },
 {
+"same_as": ["kinki_1-08"],
 "id": "r10d3-12",
 "round": 3,
 "cause": "D3",
@@ -16909,7 +15765,7 @@ null
 "cat": "status",
 "kind": "check",
 "checks": [
-"K173 확장 행 기간이 그 계통 자기 행 기간 밖"
+"K56 연결 기간이 양쪽 계통의 그 역 영업 기간(정차·칸 영업) 밖"
 ],
 "ids": [
 "r_hokuso_line_kita_hatsutomi_hokuso_nishi_shiroi"
@@ -16965,16 +15821,6 @@ null
 ]
 },
 {
-"id": "kinki_1-08",
-"round": 4,
-"cause": null,
-"cat": "kana",
-"kind": "kana",
-"node": "n_bessho_keihan",
-"text": "別所",
-"kana": "べっしょ"
-},
-{
 "id": "kinki_3-007",
 "round": 4,
 "cause": null,
@@ -17023,7 +15869,7 @@ null
 "kind": "nogroup",
 "a": "n_honmachi_1_chome",
 "b": "n_nishihoribata",
-"normal": "group은 시기 불변(같은 역 묶음 규칙): 2018년까지 西堀端의 本町線 のりば였어도 함께 영업한 서로 다른 정류장(城南線 西堀端·本町線 本町一丁目 계통)은 다른 group이고 hub 환승으로 잇는다(8회차 W1b 「함께 영업한 서로 다른 역은 다른 group」). 2018-03-01 전 本町線 쪽 이름 西堀端은 노선 한정 이름(renames_hand)으로 이미 보인다"
+"was_normal": "group은 시기 불변(같은 역 묶음 규칙): 2018년까지 西堀端의 本町線 のりば였어도 함께 영업한 서로 다른 정류장(城南線 西堀端·本町線 本町一丁目 계통)은 다른 group이고 hub 환승으로 잇는다(8회차 W1b 「함께 영업한 서로 다른 역은 다른 group」). 2018-03-01 전 本町線 쪽 이름 西堀端은 노선 한정 이름(renames_hand)으로 이미 보인다"
 },
 {
 "id": "a4-chubu_1-001",
@@ -18127,7 +16973,7 @@ null
 },
 {"id": "kinki_3-009", "round": 4, "cat": "through", "kind": "reverse", "route": "r_yunoyama_line", "node": "n_kintetsu_yokkaichi", "other_line": "l_nagoya_line", "day": "1968-06-01", "next": "n_kawaramachi_kintetsu", "reverse": true, "basis": "近鉄四日市 湯の山線→名古屋線 近鉄名古屋 직통은 방향 바꿈(1964-03-23~1971-12-08)"},
 {"id": "kinki_3-009", "round": 4, "cat": "through", "kind": "reverse", "route": "r_yunoyama_line", "node": "n_kintetsu_yokkaichi", "other_line": "l_nagoya_line", "day": "2000-06-01", "reverse": false, "basis": "근거 기간 밖은 선로 연결(곧은 남쪽) 그대로", "normal": "2안(사용자 결정 2026-11-19): 곧은 줄은 여객 직통 운전만. 湯の山線의 名古屋線·大阪線 직통 특급은 1997-03-18·1998-03-17 폐지(위키 近鉄湯の山線 rev108899897·湯の山温泉駅 rev111096375, 중간 둘)라 2000년에는 직통 없음(환승). 선로 연결만 남은 기간은 곧은 줄로 그리지 않는다 (13회차 T1)"},
-{"id": "kanto_2-006", "round": 4, "cat": "through", "kind": "reverse", "route": "r_nikko_line", "node": "n_utsunomiya", "other_line": "l_tohoku_main_line", "day": "1970-06-01", "reverse": false, "normal": "근거 부족: 宇都宮 折り返し 직통(上野–日光)은 鉄道ピクトリアル 1955-04·鉄道ジャーナル 1973-12·위키 日光線으로 있었으나 끝 날짜를 못 정해 켜지 않음. 木更津 久留里線 千葉 직통은 위키 하나(1968-07 폐지)뿐 (11회차 S3)"},
+{"id": "kanto_2-006", "round": 4, "cat": "through", "kind": "reverse", "route": "r_nikko_line", "node": "n_utsunomiya", "other_line": "l_tohoku_main_line", "day": "1970-06-01", "reverse": false, "was_normal": "근거 부족: 宇都宮 折り返し 직통(上野–日光)은 鉄道ピクトリアル 1955-04·鉄道ジャーナル 1973-12·위키 日光線으로 있었으나 끝 날짜를 못 정해 켜지 않음. 木更津 久留里線 千葉 직통은 위키 하나(1968-07 폐지)뿐 (11회차 S3)"},
 {"id": "S3-SB-01", "round": 4, "cat": "through", "kind": "reverse", "route": "r_otsuki_line", "node": "n_fujisan", "other_line": "l_kawaguchiko_line", "day": "2026-11-16", "reverse": true, "basis": "스위치백 직통 표식 (11회차 S3)"},
 {"id": "S3-SB-01", "round": 4, "cat": "through", "kind": "reverse", "route": "r_kawaguchiko_line", "node": "n_fujisan", "other_line": "l_otsuki_line", "day": "2026-11-16", "reverse": true, "basis": "스위치백 직통 표식 (11회차 S3)"},
 {"id": "S3-SB-02", "round": 4, "cat": "through", "kind": "reverse", "route": "r_tazawako_line", "node": "n_omagari_ou_main", "other_line": "l_ou_main_line", "day": "2026-11-16", "next": "n_jinguji", "reverse": true, "basis": "스위치백 직통 표식 (11회차 S3)"},
@@ -18278,6 +17124,7 @@ null
 {"id": "r5-en-03", "round": 5, "kind": "nodename", "node": "n_chuo_daigaku_meisei_daigaku", "lang": "en", "text": "Chuo-Daigaku-Meisei-Daigaku", "basis": "공식 표기의 가운뎃점 ·(U+00B7)도 ・처럼 하이픈 (5회차 역명판 사진 조사 반영 2026-11-25)"},
 {"id": "r5-en-04", "round": 5, "kind": "nodename", "node": "n_shimabara", "lang": "en", "text": "Shimabara", "basis": "한 글자에 한 음절씩 띄운 역명판 배치(SHIMA BARA)는 한 낱말 (5회차 역명판 사진 조사 반영 2026-11-25)"},
 {
+"same_as": ["r5-fix-05"],
 "id": "r5-en-05",
 "round": 5,
 "kind": "nodename",
@@ -18647,15 +17494,6 @@ null
 "basis": "5회차 하자 정리(2026-11-26): 나뉜 노드도 공식 영어 이름이 손 영어 이름보다 앞섬"
 },
 {
-"id": "r5-fix-05",
-"round": 5,
-"kind": "nodename",
-"node": "n_kyushu_railway_history_museum",
-"lang": "en",
-"text": "Kyusyu Tetsudo Kinenkan",
-"basis": "5회차 하자 정리(2026-11-26): 로마자 뒤에 괄호로 번역을 덧붙인 역명판은 로마자가 이름"
-},
-{
 "id": "r5-fix-06",
 "round": 5,
 "kind": "nodename",
@@ -18961,7 +17799,6 @@ null
 {"id": "r8-rl-f", "round": 8, "cause": null, "kind": "edgekm", "a": "n_namikata", "b": "n_kuo", "km": 1.5},
 {"id": "r8-rl-g", "round": 8, "cause": null, "kind": "edgekm", "a": "n_kuo", "b": "n_onishi", "km": 2.6},
 {"id": "r8-rl-h", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kuo", "b": "n_onishi", "line": "l_yosan_line", "km": 2.7, "until": "1990-11-14"},
-{"id": "r8-mv-kaigandori_old", "round": 8, "cause": null, "kind": "moved", "old": "n_kaigandori_old", "new": "n_kaigandori", "date": "2002-08-31"},
 {"id": "r8-mv-ainosato_koen_old", "round": 8, "cause": null, "kind": "moved", "old": "n_ainosato_koen_old", "new": "n_ainosato_koen", "date": "1986-11-01"},
 {"id": "r8-mv-nozato_old", "round": 8, "cause": null, "kind": "moved", "old": "n_nozato_old", "new": "n_nozato", "date": "1984-10-01"},
 {"id": "r8-mv-shichikenjaya_old", "round": 8, "cause": null, "kind": "moved", "old": "n_shichikenjaya_old", "new": "n_shichikenjaya", "date": "2008-03-15"},
@@ -19038,6 +17875,524 @@ null
 {"id": "r8-f-eo3", "round": 8, "cause": null, "kind": "edge_open", "a": "n_tambaguchi_old", "b": "n_tambaguchi", "date": "1897-04-27"},
 {"id": "r8-f-eo4", "round": 8, "cause": null, "kind": "edge_open", "a": "n_kami_yagi", "b": "n_kami_yagi_old", "date": "1910-12-25"},
 {"id": "r8-f-st4", "round": 8, "cause": null, "kind": "stop", "route": "r_myoken_line", "node": "n_ichinotorii_old", "valid_from": "1913-04-13", "valid_to": "1973-04-01"},
-{"id": "r8-f-eo5", "round": 8, "cause": null, "kind": "edge_open", "a": "n_ichinotorii", "b": "n_ichinotorii_old", "date": "1913-04-13"}
+{"id": "r8-f-eo5", "round": 8, "cause": null, "kind": "edge_open", "a": "n_ichinotorii", "b": "n_ichinotorii_old", "date": "1913-04-13"},
+{"id": "r8-rule-mark1", "round": 8, "cause": null, "kind": "mark", "node": "n_hakuyo_old", "mark": "kari", "valid_from": "1957-12-01", "valid_to": "1987-04-01", "basis": "역을 옛·새 노드로 나눈 뒤 표식이 새 노드에 남아 사라졌던 것"},
+{"id": "r8-rule-mark2", "round": 8, "cause": null, "kind": "mark", "node": "n_higashiyama_kintetsu_old", "mark": "rinji", "valid_from": "1927-09-21", "valid_to": "1951-09-10", "basis": "위와 같은 꼴(近鉄 生駒線 茸山 → 東山 옛 자리)"},
+{"id": "r8-rule-stop1", "round": 8, "cause": null, "kind": "stop", "route": "r_horikawa_line", "node": "n_nijojo_mae_kyoto_tram", "valid_from": "1953-07-15", "valid_to": null, "basis": "나눈 노드의 새 ID로 적은 정차 날짜가 버려지던 것"},
+{"id": "r8-rule-stop2", "round": 8, "cause": null, "kind": "stop", "route": "r_karasuma_line_kyoto_tram", "node": "n_karasuma_oike_kyoto_tram", "valid_from": "1954-06-01", "valid_to": "1974-04-01", "basis": "나눈 노드의 새 ID로 적은 정차 날짜가 버려지던 것"},
+{"id": "r8-rule-stop3", "round": 8, "cause": null, "kind": "stop", "route": "r_keio_line_shinjuku_sasazuka_old", "node": "n_hatagaya", "valid_from": "1913-11-11", "valid_to": "1978-10-31", "basis": "계통을 나눈 뒤 옛 계통 열쇠에 남아 쓰이지 않던 정차 시작"},
+{"id": "r8-rule-stop4", "round": 8, "cause": null, "kind": "stop", "route": "r_seto_line", "node": "n_morishita_meitetsu_old", "valid_from": "1915-06-16", "valid_to": "1956-10-15", "basis": "노드를 나눈 뒤 새 노드 열쇠에 남아 쓰이지 않던 정차 시작"},
+{"id": "r8-rule-stop5", "round": 8, "cause": null, "kind": "stop", "route": "r_nemuro_main_line", "node": "n_higashi_nemuro", "valid_from": "1961-02-01", "valid_to": "2025-03-15", "basis": "仮乗降場 표식 시작과 정차 시작을 맞춤"},
+{"id": "r8-rule-name1", "round": 8, "cause": null, "kind": "name", "node": "n_nagamachi_1_chome_sendai_tram", "text": "長町北町", "valid_from": "1936-01-16", "valid_to": "[1936-01-17..1942-12-31]", "line": null, "basis": "같은 이름을 두 시기에 쓴 나눈 노드의 앞 시기가 지워지던 것"},
+{"id": "r8-r9-001", "round": 8, "cause": null, "kind": "archive", "name": "秋葉前", "route": "r_atsuta_line", "after": "n_atsutajingumae"},
+{"id": "r8-r9-002", "round": 8, "cause": null, "kind": "archive", "name": "荒子川", "route": "r_tsukiji_line_nagoya_city", "after": "n_otebashi"},
+{"id": "r8-r9-003", "round": 8, "cause": null, "kind": "archive", "name": "新屋敷", "route": "r_enoshima_electric_railway_line", "after": "n_shonankaigankoen"},
+{"id": "r8-r9-004", "round": 8, "cause": null, "kind": "archive", "name": "朝日町", "route": "r_gifushinai_line", "after": "n_shiyakushomae_gifushinai"},
+{"id": "r8-r9-005", "round": 8, "cause": null, "kind": "archive", "name": "朝倉町通", "route": "r_sambashi_line", "after": "n_harimayabashi"},
+{"id": "r8-r9-006", "round": 8, "cause": null, "kind": "archive", "name": "別府", "route": "r_betsudai_line", "after": "n_hamawaki"},
+{"id": "r8-r9-007", "round": 8, "cause": null, "kind": "archive", "name": "琵琶小路", "route": "r_enoshima_electric_railway_line", "after": "n_kamakura_enoshima"},
+{"id": "r8-r9-008", "round": 8, "cause": null, "kind": "archive", "name": "牡丹園", "route": "r_tokoname_line", "after": "n_otagawa"},
+{"id": "r8-r9-009", "round": 8, "cause": null, "kind": "archive", "name": "紡績前", "route": "r_shimoegawa_line", "after": "n_hakkakudomae"},
+{"id": "r8-r9-010", "round": 8, "cause": null, "kind": "archive", "name": "茶臼山", "route": "r_tennojiabeno_line", "after": "n_tennojisaimonmae"},
+{"id": "r8-r9-011", "round": 8, "cause": null, "kind": "archive", "name": "主税町", "route": "r_takaoka_line", "after": "n_higashikataha"},
+{"id": "r8-r9-012", "round": 8, "cause": null, "kind": "archive", "name": "築町", "route": "r_omutashinai_line", "after": "n_sakaemachi_ekimae"},
+{"id": "r8-r9-013", "round": 8, "cause": null, "kind": "archive", "name": "千種通二丁目", "route": "r_junkanhigashi_line", "after": "n_imaike_nagoya_tram"},
+{"id": "r8-r9-014", "round": 8, "cause": null, "kind": "archive", "name": "長者町", "route": "r_sakaemachi_line", "after": "n_hirokojifushimi"},
+{"id": "r8-r9-015", "round": 8, "cause": null, "kind": "archive", "name": "長生炭鉱", "route": "r_ube_line", "after": "n_tokonami"},
+{"id": "r8-r9-016", "round": 8, "cause": null, "kind": "archive", "name": "中学校前", "route": "r_shin_minatoko_line", "after": "n_cross_bay_mae"},
+{"id": "r8-r9-017", "round": 8, "cause": null, "kind": "archive", "name": "中央市場前", "route": "r_oshikiri_line_yanagibashi_shimacho", "after": "n_yanagibashi_oshikiri_line_yanagibashi_shimacho"},
+{"id": "r8-r9-018", "round": 8, "cause": null, "kind": "archive", "name": "大寺", "route": "r_hokuriku_main_line", "after": "n_torahime"},
+{"id": "r8-r9-019", "round": 8, "cause": null, "kind": "archive", "name": "大工町（旧）", "route": "r_suihin_line", "after": "n_daikumachi"},
+{"id": "r8-r9-020", "round": 8, "cause": null, "kind": "archive", "name": "大物", "route": "r_fukuchiyama_line_tsukaguchi_amagasakiko", "after": "n_kinrakuji"},
+{"id": "r8-r9-021", "round": 8, "cause": null, "kind": "archive", "name": "大薬師", "route": "r_atsuta_line", "after": "n_sawakamicho"},
+{"id": "r8-r9-022", "round": 8, "cause": null, "kind": "archive", "name": "戎", "route": "r_tokaido_main_line", "after": "n_sakura_shukugawa"},
+{"id": "r8-r9-023", "round": 8, "cause": null, "kind": "archive", "name": "胡町", "route": "r_fukuen_line", "after": "n_fukuyama"},
+{"id": "r8-r9-024", "round": 8, "cause": null, "kind": "archive", "name": "恵美須町", "route": "r_sakuramachi_branch_line", "after": "n_nagasaki_ekimae"},
+{"id": "r8-r9-025", "round": 8, "cause": null, "kind": "archive", "name": "江ノ子島", "route": "r_utsubohommachi_line", "after": "n_kawaguchicho"},
+{"id": "r8-r9-026", "round": 8, "cause": null, "kind": "archive", "name": "姥ヶ谷", "route": "r_enoshima_electric_railway_line", "after": "n_inamuragasaki"},
+{"id": "r8-r9-027", "round": 8, "cause": null, "kind": "archive", "name": "札ノ辻", "route": "r_keishin_line", "after": "n_kamisakaemachi"},
+{"id": "r8-r9-028", "round": 8, "cause": null, "kind": "archive", "name": "藤ヶ谷", "route": "r_enoshima_electric_railway_line", "after": "n_kugenuma"},
+{"id": "r8-r9-029", "round": 8, "cause": null, "kind": "archive", "name": "藤原", "route": "r_gunchu_line", "after": "n_matsuyama_city_iyotetsu_gunchu"},
+{"id": "r8-r9-030", "round": 8, "cause": null, "kind": "archive", "name": "深日", "route": "r_nankai_main_line", "after": "n_misaki_koen_nankai"},
+{"id": "r8-r9-031", "round": 8, "cause": null, "kind": "archive", "name": "伏見町", "route": "r_sakaemachi_line", "after": "n_hirokojifushimi"},
+{"id": "r8-r9-032", "round": 8, "cause": null, "kind": "archive", "name": "学校裏", "route": "r_enoshima_electric_railway_line", "after": "n_kamakura_enoshima"},
+{"id": "r8-r9-033", "round": 8, "cause": null, "kind": "archive", "name": "権五郎社前", "route": "r_enoshima_electric_railway_line", "after": "n_hase_enoshima"},
+{"id": "r8-r9-034", "round": 8, "cause": null, "kind": "archive", "name": "娯楽園", "route": "r_seto_line_horikawa", "after": "n_honmachi_seto"},
+{"id": "r8-r9-035", "round": 8, "cause": null, "kind": "archive", "name": "神戸橋", "route": "r_enoshima_electric_railway_line", "after": "n_koshigoe"},
+{"id": "r8-r9-036", "round": 8, "cause": null, "kind": "archive", "name": "八軒屋", "route": "r_fukushima_line", "after": "n_kokubu"},
+{"id": "r8-r9-037", "round": 8, "cause": null, "kind": "archive", "name": "博覧会附属", "route": "r_kansai_main_line", "after": "n_tennoji"},
+{"id": "r8-r9-038", "round": 8, "cause": null, "kind": "archive", "name": "浜寺", "route": "r_hankai_line", "after": "n_hamadera_ekimae"},
+{"id": "r8-r9-039", "round": 8, "cause": null, "kind": "archive", "name": "浜須賀", "route": "r_enoshima_electric_railway_line", "after": "n_enoshima"},
+{"id": "r8-r9-040", "round": 8, "cause": null, "kind": "archive", "name": "花火", "route": "r_nishio_line", "after": "n_kami_yokosuka"},
+{"id": "r8-r9-041", "round": 8, "cause": null, "kind": "archive", "name": "原ノ台", "route": "r_enoshima_electric_railway_line", "after": "n_wadazuka"},
+{"id": "r8-r9-042", "round": 8, "cause": null, "kind": "archive", "name": "原尾島", "route": "r_saidaiji_railway_line", "after": "n_haraojima"},
+{"id": "r8-r9-043", "round": 8, "cause": null, "kind": "archive", "name": "蓮ケ池", "route": "r_nippo_main_line", "after": "n_hasugaike"},
+{"id": "r8-r9-044", "round": 8, "cause": null, "kind": "archive", "name": "平坂臨港", "route": "r_heisaka_branch_line", "after": "n_minatomae"},
+{"id": "r8-r9-045", "round": 8, "cause": null, "kind": "archive", "name": "碧電西尾口", "route": "r_nishio_line", "after": "n_sakuramachi_mae"},
+{"id": "r8-r9-046", "round": 8, "cause": null, "kind": "archive", "name": "変電所前", "route": "r_shimonoishiki_line", "after": "n_komoto"},
+{"id": "r8-r9-047", "round": 8, "cause": null, "kind": "archive", "name": "東府中（旧）", "route": "r_keio_line", "after": "n_higashi_fuchu"},
+{"id": "r8-r9-048", "round": 8, "cause": null, "kind": "archive", "name": "竪杉ノ町", "route": "r_higashikataha_line", "after": "n_higashisotoboricho"},
+{"id": "r8-r9-049", "round": 8, "cause": null, "kind": "archive", "name": "東渋海川", "route": "r_shinetsu_main_line", "after": "n_nagatori"},
+{"id": "r8-r9-050", "round": 8, "cause": null, "kind": "archive", "name": "東渡田五丁目", "route": "r_kawasakishiden", "after": "n_higashi_watarida_3_chome"},
+{"id": "r8-r9-051", "round": 8, "cause": null, "kind": "archive", "name": "日ノ出", "route": "r_kamaishi_line_ashigase_sennintoge_old", "after": "n_ashigase"},
+{"id": "r8-r9-052", "round": 8, "cause": null, "kind": "archive", "name": "平沼", "route": "r_tokaido_main_line", "after": "n_yokohama"},
+{"id": "r8-r9-053", "round": 8, "cause": null, "kind": "archive", "name": "稲荷大橋東詰", "route": "r_hiroden_main_line", "after": "n_inarimachi_hiroden"},
+{"id": "r8-r9-054", "round": 8, "cause": null, "kind": "archive", "name": "久屋", "route": "r_seto_line_horikawa", "after": "n_otsumachi_seto"},
+{"id": "r8-r9-055", "round": 8, "cause": null, "kind": "archive", "name": "久屋町", "route": "r_higashikataha_line", "after": "n_otsubashi"},
+{"id": "r8-r9-056", "round": 8, "cause": null, "kind": "archive", "name": "常陸大貫", "route": "r_tsukuba_line", "after": "n_hitachi_hojo"},
+{"id": "r8-r9-057", "round": 8, "cause": null, "kind": "archive", "name": "肥前黒石", "route": "r_usunoura_line", "after": "n_saza"},
+{"id": "r8-r9-058", "round": 8, "cause": null, "kind": "archive", "name": "本町七丁目口", "route": "r_karato_line", "after": "n_shinmachi_1_chome"},
+{"id": "r8-r9-059", "round": 8, "cause": null, "kind": "archive", "name": "本牟田部", "route": "r_chikuhi_line_yamamoto_imari", "after": "n_yamamoto"},
+{"id": "r8-r9-060", "round": 8, "cause": null, "kind": "archive", "name": "本七丁目", "route": "r_suihin_line", "after": "n_hon_5_chome"},
+{"id": "r8-r9-061", "round": 8, "cause": null, "kind": "archive", "name": "本社前", "route": "r_bancho_line", "after": "n_kaminocho_bancho"},
+{"id": "r8-r9-062", "round": 8, "cause": null, "kind": "archive", "name": "炮烙町", "route": "r_oshikiri_line", "after": "n_kikuidori_4_chome"},
+{"id": "r8-r9-063", "round": 8, "cause": null, "kind": "archive", "name": "市脇山", "route": "r_koya_line", "after": "n_miyukitsuji"},
+{"id": "r8-r9-064", "round": 8, "cause": null, "kind": "archive", "name": "池津", "route": "r_uonuma_line", "after": "n_katakai"},
+{"id": "r8-r9-065", "round": 8, "cause": null, "kind": "archive", "name": "稲葉山", "route": "r_kansai_main_line", "after": "n_sango_kansai_main"},
+{"id": "r8-r9-066", "round": 8, "cause": null, "kind": "archive", "name": "井ノ口", "route": "r_hokuriku_main_line", "after": "n_takatsuki_hokuriku_main"},
+{"id": "r8-r9-067", "round": 8, "cause": null, "kind": "archive", "name": "入間川水泳場", "route": "r_tojo_main_line", "after": "n_kawagoeshi"},
+{"id": "r8-r9-068", "round": 8, "cause": null, "kind": "archive", "name": "伊勢町", "route": "r_sakaemachi_line", "after": "n_hirokojihonmachi"},
+{"id": "r8-r9-069", "round": 8, "cause": null, "kind": "archive", "name": "岩ノ鼻", "route": "r_nikko_tramway_line", "after": "n_kiyotaki_nikko_tramway"},
+{"id": "r8-r9-070", "round": 8, "cause": null, "kind": "archive", "name": "岩代大久保", "route": "r_kawamata_line", "after": "n_iwashiro_iino"},
+{"id": "r8-r9-071", "round": 8, "cause": null, "kind": "archive", "name": "海道畑", "route": "r_hankai_line", "after": "n_funao_hankai"},
+{"id": "r8-r9-072", "round": 8, "cause": null, "kind": "archive", "name": "海水浴前", "route": "r_tsurumi_line", "after": "n_musashi_shiraishi"},
+{"id": "r8-r9-073", "round": 8, "cause": null, "kind": "archive", "name": "鎌崎", "route": "r_betsudai_line", "after": "n_betsuinmae_betsudai"},
+{"id": "r8-r9-074", "round": 8, "cause": null, "kind": "archive", "name": "亀瀬", "route": "r_kansai_main_line", "after": "n_sango_kansai_main"},
+{"id": "r8-r9-075", "round": 8, "cause": null, "kind": "archive", "name": "瓶屋橋", "route": "r_shimoegawa_line", "after": "n_yagumadori"},
+{"id": "r8-r9-076", "round": 8, "cause": null, "kind": "archive", "name": "亀山神社下", "route": "r_chokan_line", "after": "n_akamajingu"},
+{"id": "r8-r9-077", "round": 8, "cause": null, "kind": "archive", "name": "上舟入", "route": "r_eba_line", "after": "n_dobashi_hiroden"},
+{"id": "r8-r9-078", "round": 8, "cause": null, "kind": "archive", "name": "上中", "route": "r_nakamura_line_nagoya_city", "after": "n_kusubashi_nakamura_line_nagoya_city"},
+{"id": "r8-r9-079", "round": 8, "cause": null, "kind": "archive", "name": "金沢町", "route": "r_iwaicho_line", "after": "n_osu_iwaicho"},
+{"id": "r8-r9-080", "round": 8, "cause": null, "kind": "archive", "name": "観音前", "route": "r_nakamura_line_nagoya_city", "after": "n_taiko_dori_3_chome"},
+{"id": "r8-r9-081", "round": 8, "cause": null, "kind": "archive", "name": "神崎大橋", "route": "r_kokudo_line", "after": "n_mitejima_kokudo"},
+{"id": "r8-r9-082", "round": 8, "cause": null, "kind": "archive", "name": "仮湯野浜温泉", "route": "r_yunohama_line", "after": "n_nanakubo_shonai_kotsu"},
+{"id": "r8-r9-083", "round": 8, "cause": null, "kind": "archive", "name": "笠石前", "route": "r_toya_railway_line", "after": "n_kurobane"},
+{"id": "r8-r9-084", "round": 8, "cause": null, "kind": "archive", "name": "柏原（仮）", "route": "r_kansai_main_line", "after": "n_takaida"},
+{"id": "r8-r9-085", "round": 8, "cause": null, "kind": "archive", "name": "春日町", "route": "r_atsuta_line", "after": "n_kamimaezu_nagoya_tram"},
+{"id": "r8-r9-086", "round": 8, "cause": null, "kind": "archive", "name": "春日新田", "route": "r_shinetsu_main_line", "after": "n_naoetsu"},
+{"id": "r8-r9-087", "round": 8, "cause": null, "kind": "archive", "name": "川口", "route": "r_ishiyama_sakamoto_line", "after": "n_biwako_hamaotsu"},
+{"id": "r8-r9-088", "round": 8, "cause": null, "kind": "archive", "name": "競馬場前", "route": "r_kitagata_line", "after": "n_kitagata_1_chome"},
+{"id": "r8-r9-089", "round": 8, "cause": null, "kind": "archive", "name": "恵風園前", "route": "r_enoshima_electric_railway_line", "after": "n_kamakurakokomae"},
+{"id": "r8-r9-090", "round": 8, "cause": null, "kind": "archive", "name": "京浜神奈川（旧）", "route": "r_keikyu_main_line", "after": "n_kanagawa_keikyu"},
+{"id": "r8-r9-091", "round": 8, "cause": null, "kind": "archive", "name": "京成請地", "route": "r_oshiage_line", "after": "n_oshiage_keisei"},
+{"id": "r8-r9-092", "round": 8, "cause": null, "kind": "archive", "name": "県庁前", "route": "r_sakaemachi_line", "after": "n_buheicho"},
+{"id": "r8-r9-093", "round": 8, "cause": null, "kind": "archive", "name": "小林町", "route": "r_atsuta_line", "after": "n_akamondori"},
+{"id": "r8-r9-094", "round": 8, "cause": null, "kind": "archive", "name": "瘤観音", "route": "r_koizumi_line", "after": "n_shinozuka"},
+{"id": "r8-r9-095", "round": 8, "cause": null, "kind": "archive", "name": "小伊勢屋前", "route": "r_odawarashinai_line", "after": "n_saiwaicho_odawarashinai"},
+{"id": "r8-r9-096", "round": 8, "cause": null, "kind": "archive", "name": "国技館前", "route": "r_higashikataha_line", "after": "n_nagoyajo_nagoya_tram"},
+{"id": "r8-r9-097", "round": 8, "cause": null, "kind": "archive", "name": "小松原", "route": "r_kitano_line", "after": "n_kitano_hakubaicho"},
+{"id": "r8-r9-098", "round": 8, "cause": null, "kind": "archive", "name": "子持御前", "route": "r_onoda_line_suzumeda_nagato_motoyama", "after": "n_hamagochi"},
+{"id": "r8-r9-099", "round": 8, "cause": null, "kind": "archive", "name": "公園前", "route": "r_nakamura_line_nagoya_city", "after": "n_nakamura_koen_nagoya_tram"},
+{"id": "r8-r9-100", "round": 8, "cause": null, "kind": "archive", "name": "神代", "route": "r_sanyo_main_line", "after": "n_kojiro"},
+{"id": "r8-r9-101", "round": 8, "cause": null, "kind": "archive", "name": "庚申堂前", "route": "r_shinagawa_line", "after": "n_takanawakitamachi"},
+{"id": "r8-r9-102", "round": 8, "cause": null, "kind": "archive", "name": "興正寺前", "route": "r_yagoto_line", "after": "n_hanzobomae"},
+{"id": "r8-r9-103", "round": 8, "cause": null, "kind": "archive", "name": "小動", "route": "r_enoshima_electric_railway_line", "after": "n_kamakurakokomae"},
+{"id": "r8-r9-104", "round": 8, "cause": null, "kind": "archive", "name": "九条南通一丁目", "route": "r_chikko_line_osaka_city", "after": "n_kujominami_1_chome"},
+{"id": "r8-r9-105", "round": 8, "cause": null, "kind": "archive", "name": "鞍馬（仮）", "route": "r_kurama_line", "after": "n_kibuneguchi"},
+{"id": "r8-r9-106", "round": 8, "cause": null, "kind": "archive", "name": "蔵屋敷", "route": "r_enoshima_electric_railway_line", "after": "n_kamakura_enoshima"},
+{"id": "r8-r9-107", "round": 8, "cause": null, "kind": "archive", "name": "呉羽公園", "route": "r_tramway_kureha_line", "after": "n_daigakumae_toyama_chiho"},
+{"id": "r8-r9-108", "round": 8, "cause": null, "kind": "archive", "name": "黒木", "route": "r_kikuchi_line_miyoshi_kikuchi", "after": "n_tomi"},
+{"id": "r8-r9-109", "round": 8, "cause": null, "kind": "archive", "name": "桑名（仮）", "route": "r_kansai_main_line", "after": "n_kuwana"},
+{"id": "r8-r9-110", "round": 8, "cause": null, "kind": "archive", "name": "キャンプカー前", "route": "r_enoshima_electric_railway_line", "after": "n_inamuragasaki"},
+{"id": "r8-r9-111", "round": 8, "cause": null, "kind": "archive", "name": "万福寺前", "route": "r_enoshima_electric_railway_line", "after": "n_kamakurakokomae"},
+{"id": "r8-r9-112", "round": 8, "cause": null, "kind": "archive", "name": "目車", "route": "r_koizumi_line", "after": "n_tatebayashi"},
+{"id": "r8-r9-113", "round": 8, "cause": null, "kind": "archive", "name": "名鉄本社前", "route": "r_atsuta_line", "after": "n_atsuta_ekimae"},
+{"id": "r8-r9-114", "round": 8, "cause": null, "kind": "archive", "name": "道下", "route": "r_toyama_chiho_main_line", "after": "n_shin_uozu"},
+{"id": "r8-r9-115", "round": 8, "cause": null, "kind": "archive", "name": "緑ヶ丘運動場前", "route": "r_keishin_line", "after": "n_shinomiya"},
+{"id": "r8-r9-116", "round": 8, "cause": null, "kind": "archive", "name": "御影柳ノ川", "route": "r_kokudo_line", "after": "n_sumiyoshi_ekimae"},
+{"id": "r8-r9-117", "round": 8, "cause": null, "kind": "archive", "name": "三川町一丁目", "route": "r_omutashinai_line", "after": "n_suwabashi"},
+{"id": "r8-r9-118", "round": 8, "cause": null, "kind": "archive", "name": "三川町二丁目", "route": "r_omutashinai_line", "after": "n_suwabashi"},
+{"id": "r8-r9-119", "round": 8, "cause": null, "kind": "archive", "name": "南大津通", "route": "r_atsuta_line", "after": "n_sakae_nagoya_tram"},
+{"id": "r8-r9-120", "round": 8, "cause": null, "kind": "archive", "name": "南辰巳町", "route": "r_sakaemachi_line", "after": "n_shinsakae_machi_nagoya_tram"},
+{"id": "r8-r9-121", "round": 8, "cause": null, "kind": "archive", "name": "御園御門", "route": "r_gyoko_line", "after": "n_keiunbashi"},
+{"id": "r8-r9-122", "round": 8, "cause": null, "kind": "archive", "name": "三好町二丁目", "route": "r_bessho_line", "after": "n_shiroshita_ueda"},
+{"id": "r8-r9-123", "round": 8, "cause": null, "kind": "archive", "name": "森下", "route": "r_takaoka_line", "after": "n_tokugawacho"},
+{"id": "r8-r9-124", "round": 8, "cause": null, "kind": "archive", "name": "向島", "route": "r_oshiage_line", "after": "n_keisei_hikifune"},
+{"id": "r8-r9-125", "round": 8, "cause": null, "kind": "archive", "name": "武蔵小杉（旧）", "route": "r_nambu_line", "after": "n_musashi_kosugi"},
+{"id": "r8-r9-126", "round": 8, "cause": null, "kind": "archive", "name": "鍋屋町", "route": "r_takaoka_line", "after": "n_takaokacho"},
+{"id": "r8-r9-127", "round": 8, "cause": null, "kind": "archive", "name": "長田神社前", "route": "r_sanyo_main_line_sanyo_dentetsu_hyogo_nishidai_sanyo", "after": "n_dentetsu_hyogo"},
+{"id": "r8-r9-128", "round": 8, "cause": null, "kind": "archive", "name": "永山通", "route": "r_higashiasahikawa_line", "after": "n_atago_asahikawa"},
+{"id": "r8-r9-129", "round": 8, "cause": null, "kind": "archive", "name": "中田仮", "route": "r_tohoku_main_line", "after": "n_kurihashi_old"},
+{"id": "r8-r9-130", "round": 8, "cause": null, "kind": "archive", "name": "中川区役所前", "route": "r_shimonoishiki_line", "after": "n_ninyoshi"},
+{"id": "r8-r9-131", "round": 8, "cause": null, "kind": "archive", "name": "中島", "route": "r_higashiyama_main_line", "after": "n_kyobashi_okayama"},
+{"id": "r8-r9-132", "round": 8, "cause": null, "kind": "archive", "name": "中鱒沢", "route": "r_kamaishi_line", "after": "n_masuzawa"},
+{"id": "r8-r9-133", "round": 8, "cause": null, "kind": "archive", "name": "仲ノ町", "route": "r_chokan_line", "after": "n_innai_sanyo"},
+{"id": "r8-r9-134", "round": 8, "cause": null, "kind": "archive", "name": "中之町口", "route": "r_higashiyama_main_line", "after": "n_kaminocho_bancho"},
+{"id": "r8-r9-135", "round": 8, "cause": null, "kind": "archive", "name": "仲ノ町", "route": "r_sakaemachi_line", "after": "n_nayabashihigashi"},
+{"id": "r8-r9-136", "round": 8, "cause": null, "kind": "archive", "name": "中山下", "route": "r_higashiyama_main_line", "after": "n_yanagawa_okayama"},
+{"id": "r8-r9-137", "round": 8, "cause": null, "kind": "archive", "name": "南陽通八丁目", "route": "r_oe_line", "after": "n_nanyodori_6_chome"},
+{"id": "r8-r9-138", "round": 8, "cause": null, "kind": "archive", "name": "禰宜町", "route": "r_sakaemachi_line", "after": "n_sasashimacho"},
+{"id": "r8-r9-139", "round": 8, "cause": null, "kind": "archive", "name": "西府（旧）", "route": "r_nambu_line", "after": "n_nishifu"},
+{"id": "r8-r9-140", "round": 8, "cause": null, "kind": "archive", "name": "西浜町", "route": "r_nishidotomboritennoji_line", "after": "n_ashiharabashi_osaka_city"},
+{"id": "r8-r9-141", "round": 8, "cause": null, "kind": "archive", "name": "西一条", "route": "r_higashiasahikawa_line", "after": "n_bochimae"},
+{"id": "r8-r9-142", "round": 8, "cause": null, "kind": "archive", "name": "西宿", "route": "r_azumada_main_line_ekimae_shimmei", "after": "n_ekimae"},
+{"id": "r8-r9-143", "round": 8, "cause": null, "kind": "archive", "name": "西米野", "route": "r_nakamura_line_nagoya_city", "after": "n_taiko_dori_3_chome"},
+{"id": "r8-r9-144", "round": 8, "cause": null, "kind": "archive", "name": "西渋海川", "route": "r_shinetsu_main_line", "after": "n_nagatori"},
+{"id": "r8-r9-145", "round": 8, "cause": null, "kind": "archive", "name": "西四竈", "route": "r_sendai_railway_line", "after": "n_kamiichinoseki"},
+{"id": "r8-r9-146", "round": 8, "cause": null, "kind": "archive", "name": "西富山口", "route": "r_tramway_kureha_line", "after": "n_daigakumae_toyama_chiho"},
+{"id": "r8-r9-147", "round": 8, "cause": null, "kind": "archive", "name": "野田屋町", "route": "r_higashiyama_main_line", "after": "n_nishigawaryokudokoen"},
+{"id": "r8-r9-148", "round": 8, "cause": null, "kind": "archive", "name": "脳病院前", "route": "r_tramway_kureha_line", "after": "n_daigakumae_toyama_chiho"},
+{"id": "r8-r9-149", "round": 8, "cause": null, "kind": "archive", "name": "野沢仮", "route": "r_banetsu_west_line", "after": "n_onobori"},
+{"id": "r8-r9-150", "round": 8, "cause": null, "kind": "archive", "name": "御橋観音", "route": "r_sechibaru_line", "after": "n_yoshii_matsuura"},
+{"id": "r8-r9-151", "round": 8, "cause": null, "kind": "archive", "name": "追揚", "route": "r_enoshima_electric_railway_line", "after": "n_inamuragasaki"},
+{"id": "r8-r9-152", "round": 8, "cause": null, "kind": "archive", "name": "大宮", "route": "r_sanin_main_line", "after": "n_kyoto"},
+{"id": "r8-r9-153", "round": 8, "cause": null, "kind": "archive", "name": "大宮通", "route": "r_tokaido_main_line", "after": "n_kyoto"},
+{"id": "r8-r9-154", "round": 8, "cause": null, "kind": "archive", "name": "大境", "route": "r_enoshima_electric_railway_line", "after": "n_inamuragasaki"},
+{"id": "r8-r9-155", "round": 8, "cause": null, "kind": "archive", "name": "鴛鴨", "route": "r_koromo_line", "after": "n_toyotajidoshamae"},
+{"id": "r8-r9-156", "round": 8, "cause": null, "kind": "archive", "name": "數杷", "route": "r_oshikiri_line", "after": "n_kikuicho"},
+{"id": "r8-r9-157", "round": 8, "cause": null, "kind": "archive", "name": "音無橋", "route": "r_enoshima_electric_railway_line", "after": "n_inamuragasaki"},
+{"id": "r8-r9-158", "round": 8, "cause": null, "kind": "archive", "name": "陸軍病院前", "route": "r_karato_line", "after": "n_higashishimonoseki"},
+{"id": "r8-r9-159", "round": 8, "cause": null, "kind": "archive", "name": "療養所", "route": "r_onoda_line_suzumeda_nagato_motoyama", "after": "n_suzumeda"},
+{"id": "r8-r9-160", "round": 8, "cause": null, "kind": "archive", "name": "幸町通", "route": "r_nakamura_line_nagoya_city", "after": "n_omondori"},
+{"id": "r8-r9-161", "round": 8, "cause": null, "kind": "archive", "name": "幸三丁目", "route": "r_odawarashinai_line", "after": "n_miyukihama"},
+{"id": "r8-r9-162", "round": 8, "cause": null, "kind": "archive", "name": "境浜", "route": "r_sanyo_main_line_sanyo", "after": "n_sumaura_koen_old"},
+{"id": "r8-r9-163", "round": 8, "cause": null, "kind": "archive", "name": "堺町", "route": "r_ino_line", "after": "n_harimayabashi"},
+{"id": "r8-r9-164", "round": 8, "cause": null, "kind": "archive", "name": "桜馬場町", "route": "r_hotarujaya_branch_line", "after": "n_shindaikumachi"},
+{"id": "r8-r9-165", "round": 8, "cause": null, "kind": "archive", "name": "桜井戸", "route": "r_shizuoka_shimizu_line", "after": "n_ken_sogo_undojo"},
+{"id": "r8-r9-166", "round": 8, "cause": null, "kind": "archive", "name": "桜島", "route": "r_nishinodasakurajima_line", "after": "n_shimayabashi"},
+{"id": "r8-r9-167", "round": 8, "cause": null, "kind": "archive", "name": "競馬場仮停車場", "route": "r_sanin_main_line", "after": "n_masuda"},
+{"id": "r8-r9-168", "round": 8, "cause": null, "kind": "archive", "name": "鳥取仮停車場", "route": "r_sanin_main_line", "after": "n_tottori"},
+{"id": "r8-r9-169", "round": 8, "cause": null, "kind": "archive", "name": "三条通三丁目", "route": "r_chikko_line_osaka_city", "after": "n_chifunebashi"},
+{"id": "r8-r9-170", "round": 8, "cause": null, "kind": "archive", "name": "三条大橋", "route": "r_keishin_line", "after": "n_keishin_sanjo"},
+{"id": "r8-r9-171", "round": 8, "cause": null, "kind": "archive", "name": "竜野仮停車場", "route": "r_sanyo_main_line", "after": "n_aboshi"},
+{"id": "r8-r9-172", "round": 8, "cause": null, "kind": "archive", "name": "三石仮停車場", "route": "r_sanyo_main_line", "after": "n_kamigori"},
+{"id": "r8-r9-173", "round": 8, "cause": null, "kind": "archive", "name": "日置通八丁目", "route": "r_sasashima_line", "after": "n_rokutanshogakkomae"},
+{"id": "r8-r9-174", "round": 8, "cause": null, "kind": "archive", "name": "沢下町", "route": "r_yagumahigashi_line", "after": "n_sawakamicho"},
+{"id": "r8-r9-175", "round": 8, "cause": null, "kind": "archive", "name": "狭原", "route": "r_toya_railway_line", "after": "n_kurobane"},
+{"id": "r8-r9-176", "round": 8, "cause": null, "kind": "archive", "name": "清見寺", "route": "r_tokaido_main_line", "after": "n_okitsu"},
+{"id": "r8-r9-177", "round": 8, "cause": null, "kind": "archive", "name": "専売局前", "route": "r_atsuta_line", "after": "n_furusawacho"},
+{"id": "r8-r9-178", "round": 8, "cause": null, "kind": "archive", "name": "市庁通", "route": "r_first_phase_line", "after": "n_asahidori_kagoshima_city"},
+{"id": "r8-r9-179", "round": 8, "cause": null, "kind": "archive", "name": "四貫島町", "route": "r_nishinodasakurajima_line", "after": "n_shikanjimaodori_2_chome"},
+{"id": "r8-r9-180", "round": 8, "cause": null, "kind": "archive", "name": "新庄橋", "route": "r_kabe_line_yokogawa_aki_nagatsuka", "after": "n_mitaki_kabe"},
+{"id": "r8-r9-181", "round": 8, "cause": null, "kind": "archive", "name": "新湊東口", "route": "r_shin_minatoko_line", "after": "n_higashi_shinminato"},
+{"id": "r8-r9-182", "round": 8, "cause": null, "kind": "archive", "name": "新宮島", "route": "r_miyajima_line", "after": "n_jigozen"},
+{"id": "r8-r9-183", "round": 8, "cause": null, "kind": "archive", "name": "東雲町", "route": "r_atsuta_line", "after": "n_higashi_betsuin_nagoya_tram"},
+{"id": "r8-r9-184", "round": 8, "cause": null, "kind": "archive", "name": "塩小路", "route": "r_keihan_main_line", "after": "n_tofukuji_keihan"},
+{"id": "r8-r9-185", "round": 8, "cause": null, "kind": "archive", "name": "不知火町一丁目", "route": "r_omutashinai_line", "after": "n_omuta_ekimae"},
+{"id": "r8-r9-186", "round": 8, "cause": null, "kind": "archive", "name": "志多町", "route": "r_tramway_ho_line", "after": "n_sanmaibashi"},
+{"id": "r8-r9-187", "round": 8, "cause": null, "kind": "archive", "name": "招魂社前", "route": "r_tramway_kureha_line", "after": "n_gokokujinjamae_toyama_chiho"},
+{"id": "r8-r9-188", "round": 8, "cause": null, "kind": "archive", "name": "外堀", "route": "r_betsudai_line", "after": "n_oita_ekimae"},
+{"id": "r8-r9-189", "round": 8, "cause": null, "kind": "archive", "name": "外堀通四丁目", "route": "r_gyoko_line", "after": "n_keiunbashi"},
+{"id": "r8-r9-190", "round": 8, "cause": null, "kind": "archive", "name": "惣川", "route": "r_fukuchiyama_line", "after": "n_takarazuka"},
+{"id": "r8-r9-191", "round": 8, "cause": null, "kind": "archive", "name": "末広", "route": "r_tsurumi_line_asano_umi_shibaura", "after": "n_asano"},
+{"id": "r8-r9-192", "round": 8, "cause": null, "kind": "archive", "name": "筋違橋", "route": "r_odawarashinai_line", "after": "n_hakoneguchi"},
+{"id": "r8-r9-193", "round": 8, "cause": null, "kind": "archive", "name": "隅ノ浜", "route": "r_miyajima_line", "after": "n_rakurakuen"},
+{"id": "r8-r9-194", "round": 8, "cause": null, "kind": "archive", "name": "住吉町", "route": "r_sakaemachi_line", "after": "n_hirokojihonmachi"},
+{"id": "r8-r9-195", "round": 8, "cause": null, "kind": "archive", "name": "駿河町", "route": "r_takaoka_line", "after": "n_higashishinmachi"},
+{"id": "r8-r9-196", "round": 8, "cause": null, "kind": "archive", "name": "洲崎橋", "route": "r_shimoegawa_line", "after": "n_hakkakudomae"},
+{"id": "r8-r9-197", "round": 8, "cause": null, "kind": "archive", "name": "高尾", "route": "r_yunoki_line", "after": "n_hizen_ikeno"},
+{"id": "r8-r9-198", "round": 8, "cause": null, "kind": "archive", "name": "宝町", "route": "r_shinonome_line", "after": "n_horaicho"},
+{"id": "r8-r9-199", "round": 8, "cause": null, "kind": "archive", "name": "玉江橋", "route": "r_ishiki_line_shinshoin_ishiki_old_route", "after": "n_tamazatomichi"},
+{"id": "r8-r9-200", "round": 8, "cause": null, "kind": "archive", "name": "反町", "route": "r_keikyu_main_line", "after": "n_keikyu_higashi_kanagawa"},
+{"id": "r8-r9-201", "round": 8, "cause": null, "kind": "archive", "name": "龍ノ口", "route": "r_enoshima_electric_railway_line", "after": "n_koshigoe"},
+{"id": "r8-r9-202", "round": 8, "cause": null, "kind": "archive", "name": "寺町", "route": "r_sakaemachi_line", "after": "n_higashishinmachi"},
+{"id": "r8-r9-203", "round": 8, "cause": null, "kind": "archive", "name": "特科隊前", "route": "r_fukushima_line", "after": "n_itchoda"},
+{"id": "r8-r9-204", "round": 8, "cause": null, "kind": "archive", "name": "取引所前", "route": "r_higashiyama_main_line", "after": "n_okayama_ekimae"},
+{"id": "r8-r9-205", "round": 8, "cause": null, "kind": "archive", "name": "取引所前", "route": "r_karato_line", "after": "n_nishinohashi"},
+{"id": "r8-r9-206", "round": 8, "cause": null, "kind": "archive", "name": "東禅寺前", "route": "r_shinagawa_line", "after": "n_shinagawa_ekimae"},
+{"id": "r8-r9-207", "round": 8, "cause": null, "kind": "archive", "name": "津幡口", "route": "r_nanao_line", "after": "n_tsubata"},
+{"id": "r8-r9-208", "round": 8, "cause": null, "kind": "archive", "name": "築地学校前", "route": "r_tsukiji_line_nagoya_city", "after": "n_tsukiji_guchi_nagoya_tram"},
+{"id": "r8-r9-209", "round": 8, "cause": null, "kind": "archive", "name": "築三町二丁目", "route": "r_tsukiji_line_nagoya_city", "after": "n_tsukisancho"},
+{"id": "r8-r9-210", "round": 8, "cause": null, "kind": "archive", "name": "鶴岡仮", "route": "r_uetsu_main_line", "after": "n_tsuruoka"},
+{"id": "r8-r9-211", "round": 8, "cause": null, "kind": "archive", "name": "打出浜", "route": "r_toyamachitetsuimizu_line", "after": "n_uchiide"},
+{"id": "r8-r9-212", "round": 8, "cause": null, "kind": "archive", "name": "内屋敷", "route": "r_shimoegawa_line", "after": "n_yanagibashi_oshikiri_line_yanagibashi_shimacho"},
+{"id": "r8-r9-213", "round": 8, "cause": null, "kind": "archive", "name": "馬道", "route": "r_oshikiri_line", "after": "n_nagonocho"},
+{"id": "r8-r9-214", "round": 8, "cause": null, "kind": "archive", "name": "占部", "route": "r_fukuoka_line", "after": "n_fukuokacho"},
+{"id": "r8-r9-215", "round": 8, "cause": null, "kind": "archive", "name": "和合ノ浦", "route": "r_toyamachitetsuimizu_line", "after": "n_yokata"},
+{"id": "r8-r9-216", "round": 8, "cause": null, "kind": "archive", "name": "矢場地蔵前", "route": "r_atsuta_line", "after": "n_yabacho_nagoya_tram"},
+{"id": "r8-r9-217", "round": 8, "cause": null, "kind": "archive", "name": "八幡屋町", "route": "r_chikko_line_osaka_city", "after": "n_chifunebashi"},
+{"id": "r8-r9-218", "round": 8, "cause": null, "kind": "archive", "name": "八幡屋元町", "route": "r_chikko_line_osaka_city", "after": "n_shiritsundojomae"},
+{"id": "r8-r9-219", "round": 8, "cause": null, "kind": "archive", "name": "八幡屋堤防", "route": "r_chikko_line_osaka_city", "after": "n_shiritsundojomae"},
+{"id": "r8-r9-220", "round": 8, "cause": null, "kind": "archive", "name": "矢島町", "route": "r_gifushinai_line", "after": "n_inaba_dori"},
+{"id": "r8-r9-221", "round": 8, "cause": null, "kind": "archive", "name": "山本橋", "route": "r_enoshima_electric_railway_line", "after": "n_enoshima"},
+{"id": "r8-r9-222", "round": 8, "cause": null, "kind": "archive", "name": "大和川", "route": "r_nankai_main_line", "after": "n_suminoe"},
+{"id": "r8-r9-223", "round": 8, "cause": null, "kind": "archive", "name": "大和川（初代）", "route": "r_nankai_main_line", "after": "n_suminoe"},
+{"id": "r8-r9-224", "round": 8, "cause": null, "kind": "archive", "name": "柳原", "route": "r_hyogo_line", "after": "a_hyougoekiminamiguchi"},
+{"id": "r8-r9-225", "round": 8, "cause": null, "kind": "archive", "name": "安田", "route": "r_yagoto_line", "after": "n_yasudashakomae"},
+{"id": "r8-r9-226", "round": 8, "cause": null, "kind": "archive", "name": "八幡通", "route": "r_shimonoishiki_line", "after": "n_otobashi_shimoegawa"},
+{"id": "r8-r9-227", "round": 8, "cause": null, "kind": "archive", "name": "矢沢", "route": "r_enoshima_electric_railway_line", "after": "n_shichirigahama"},
+{"id": "r8-r9-228", "round": 8, "cause": null, "kind": "archive", "name": "横須賀口", "route": "r_nishio_line", "after": "n_kami_yokosuka"},
+{"id": "r8-r9-229", "round": 8, "cause": null, "kind": "archive", "name": "横田町", "route": "r_atsuta_line", "after": "n_takakura"},
+{"id": "r8-r9-230", "round": 8, "cause": null, "kind": "archive", "name": "蓬川", "route": "r_hanshin_main_line", "after": "n_deyashiki"},
+{"id": "r8-r9-231", "round": 8, "cause": null, "kind": "archive", "name": "吉津", "route": "r_fukuen_line", "after": "n_fukuyama"},
+{"id": "r8-r9-232", "round": 8, "cause": null, "kind": "stop", "route": "r_asanogawa_line", "node": "n_nanatsuya", "valid_from": "2001-03-28", "valid_to": "ongoing"},
+{"id": "r8-r9-233", "round": 8, "cause": null, "kind": "stop", "route": "r_asanogawa_line", "node": "n_nanatsuya_old", "valid_from": "1925-05-10", "valid_to": "2001-03-28"},
+{"id": "r8-r9-234", "round": 8, "cause": null, "kind": "stop", "route": "r_chikko_line_osaka_city", "node": "n_minatoshakomae_osaka_city", "valid_from": "1954-07-10", "valid_to": "1968-05-01"},
+{"id": "r8-r9-235", "round": 8, "cause": null, "kind": "stop", "route": "r_enshu_railway_line", "node": "n_enshu_shibamoto", "valid_from": "1990-12-01", "valid_to": "ongoing"},
+{"id": "r8-r9-236", "round": 8, "cause": null, "kind": "stop", "route": "r_enshu_railway_line", "node": "n_enshu_shibamoto_old", "valid_from": "1909-12-06", "valid_to": "1990-12-01"},
+{"id": "r8-r9-237", "round": 8, "cause": null, "kind": "stop", "route": "r_fushimi_line", "node": "n_fukakusashimokawaracho", "valid_from": "1958-06-01", "valid_to": "1970-04-01"},
+{"id": "r8-r9-238", "round": 8, "cause": null, "kind": "stop", "route": "r_hankai_line", "node": "n_hanataguchi", "valid_from": "[1945-01-01..1950-12-31]", "valid_to": "ongoing"},
+{"id": "r8-r9-239", "round": 8, "cause": null, "kind": "stop", "route": "r_hankai_line_osaka_city", "node": "n_zosenshodori", "valid_from": "1962-05-01", "valid_to": "1968-10-01"},
+{"id": "r8-r9-240", "round": 8, "cause": null, "kind": "stop", "route": "r_higashiyama_line_kyoto_city", "node": "n_higashiyamayasui", "valid_from": "1951-03-15", "valid_to": "1978-10-01"},
+{"id": "r8-r9-241", "round": 8, "cause": null, "kind": "stop", "route": "r_higashiyama_line_kyoto_city", "node": "n_kyotojinjamae", "valid_from": "1912-12-25", "valid_to": "[1951-03-15..1952-12-31]"},
+{"id": "r8-r9-242", "round": 8, "cause": null, "kind": "stop", "route": "r_higashiyama_line_kyoto_city", "node": "n_tanakaokubocho", "valid_from": "1957-10-01", "valid_to": "1978-10-01"},
+{"id": "r8-r9-243", "round": 8, "cause": null, "kind": "stop", "route": "r_horikawa_line", "node": "n_horikawashimochojamachi", "valid_from": "1954-06-01", "valid_to": "1961-08-01"},
+{"id": "r8-r9-244", "round": 8, "cause": null, "kind": "stop", "route": "r_horikawa_line", "node": "n_horikawatakoyakushi", "valid_from": "1957-10-01", "valid_to": "1961-08-01"},
+{"id": "r8-r9-245", "round": 8, "cause": null, "kind": "stop", "route": "r_horikawa_line", "node": "n_nijojo_mae_kyoto_tram", "valid_from": "1953-07-15", "valid_to": "1961-08-01"},
+{"id": "r8-r9-246", "round": 8, "cause": null, "kind": "stop", "route": "r_horikawa_line", "node": "n_nishinotoinbukkoji", "valid_from": "1954-06-01", "valid_to": "1961-08-01"},
+{"id": "r8-r9-247", "round": 8, "cause": null, "kind": "stop", "route": "r_horikawa_line", "node": "n_nishinotoingojo", "valid_from": "1954-06-01", "valid_to": "1961-08-01"},
+{"id": "r8-r9-248", "round": 8, "cause": null, "kind": "stop", "route": "r_horikawa_line", "node": "n_nishinotoinshomen", "valid_from": "1953-07-15", "valid_to": "1961-08-01"},
+{"id": "r8-r9-249", "round": 8, "cause": null, "kind": "stop", "route": "r_iida_line", "node": "n_tagiri", "valid_from": "1984-06-01", "valid_to": "ongoing"},
+{"id": "r8-r9-250", "round": 8, "cause": null, "kind": "stop", "route": "r_iida_line", "node": "n_tagiri_old", "valid_from": "1918-02-11", "valid_to": "1984-06-01"},
+{"id": "r8-r9-251", "round": 8, "cause": null, "kind": "stop", "route": "r_imadegawa_line", "node": "n_imadegawajofukuji", "valid_from": "1954-06-01", "valid_to": "1976-04-01"},
+{"id": "r8-r9-252", "round": 8, "cause": null, "kind": "stop", "route": "r_karasuma_line_kyoto_tram", "node": "n_karasuma_oike_kyoto_tram", "valid_from": "1954-06-01", "valid_to": "1974-04-01"},
+{"id": "r8-r9-253", "round": 8, "cause": null, "kind": "stop", "route": "r_karasuma_line_kyoto_tram", "node": "n_karasumabukkoji", "valid_from": "1954-06-01", "valid_to": "1963-06-20"},
+{"id": "r8-r9-254", "round": 8, "cause": null, "kind": "stop", "route": "r_karasuma_line_kyoto_tram", "node": "n_karasumashiokoji", "valid_from": "1912-06-11", "valid_to": "1952-08-01"},
+{"id": "r8-r9-255", "round": 8, "cause": null, "kind": "stop", "route": "r_karasuma_line_kyoto_tram", "node": "n_karasumatakoyakushi", "valid_from": "1954-06-01", "valid_to": "1963-06-20"},
+{"id": "r8-r9-256", "round": 8, "cause": null, "kind": "stop", "route": "r_karasuma_line_kyoto_tram", "node": "n_shimofusacho", "valid_from": "1954-06-01", "valid_to": "1974-04-01"},
+{"id": "r8-r9-257", "round": 8, "cause": null, "kind": "stop", "route": "r_keio_line_shinjuku_sasazuka_old", "node": "n_hatagaya", "valid_from": "1913-11-11", "valid_to": "1978-10-31"},
+{"id": "r8-r9-258", "round": 8, "cause": null, "kind": "stop", "route": "r_kitaoji_line", "node": "n_shimogamohigashihommachi", "valid_from": "1954-06-01", "valid_to": "1978-10-01"},
+{"id": "r8-r9-259", "round": 8, "cause": null, "kind": "stop", "route": "r_kitaoji_line", "node": "n_takanobashi_kyoto_city", "valid_from": "1957-10-01", "valid_to": "1978-10-01"},
+{"id": "r8-r9-260", "round": 8, "cause": null, "kind": "stop", "route": "r_kitaosaka_line", "node": "n_daininishimachi", "valid_from": "1914-08-19", "valid_to": "[1950-01-01..1952-12-31]"},
+{"id": "r8-r9-261", "round": 8, "cause": null, "kind": "stop", "route": "r_kitaosaka_line", "node": "n_kamiurae", "valid_from": "1914-08-19", "valid_to": "[1950-01-01..1952-12-31]"},
+{"id": "r8-r9-262", "round": 8, "cause": null, "kind": "stop", "route": "r_kitaosaka_line", "node": "n_shimosamban", "valid_from": "1914-08-19", "valid_to": "[1950-01-01..1952-12-31]"},
+{"id": "r8-r9-263", "round": 8, "cause": null, "kind": "stop", "route": "r_kokudo_line", "node": "n_higashinaniwa", "valid_from": "1929-04-03", "valid_to": "1944-XX-XX"},
+{"id": "r8-r9-264", "round": 8, "cause": null, "kind": "stop", "route": "r_kokudo_line", "node": "n_higashinaniwa", "valid_from": "[1950-01-01..1952-12-31]", "valid_to": "1975-05-06"},
+{"id": "r8-r9-265", "round": 8, "cause": null, "kind": "stop", "route": "r_kokudo_line", "node": "n_mitejima_kokudo", "valid_from": "[1955-01-01..1962-12-31]", "valid_to": "1975-05-06"},
+{"id": "r8-r9-266", "round": 8, "cause": null, "kind": "stop", "route": "r_kokudo_line", "node": "n_nakaebie", "valid_from": "[1927-07-01..1930-12-31]", "valid_to": "1944-XX-XX"},
+{"id": "r8-r9-267", "round": 8, "cause": null, "kind": "stop", "route": "r_kokudo_line", "node": "n_nakaebie", "valid_from": "[1950-01-01..1965-12-31]", "valid_to": "1975-05-06"},
+{"id": "r8-r9-268", "round": 8, "cause": null, "kind": "stop", "route": "r_kokudo_line", "node": "n_tsuto", "valid_from": "[1950-01-01..1969-12-31]", "valid_to": "1974-03-17"},
+{"id": "r8-r9-269", "round": 8, "cause": null, "kind": "stop", "route": "r_kujokozu_line", "node": "n_iwasakibashi", "valid_from": "1951-07-15", "valid_to": "1969-04-01"},
+{"id": "r8-r9-270", "round": 8, "cause": null, "kind": "stop", "route": "r_marutamachi_line", "node": "n_marutamachishinmichi", "valid_from": "1951-03-15", "valid_to": "1976-04-01"},
+{"id": "r8-r9-271", "round": 8, "cause": null, "kind": "stop", "route": "r_muromachi_line", "node": "n_honmachi_3_chome_toei", "valid_from": "1950-04-01", "valid_to": "1971-03-18"},
+{"id": "r8-r9-272", "round": 8, "cause": null, "kind": "stop", "route": "r_nagasaki_tram_main_line", "node": "n_showamachidori", "valid_from": "1960-05-08", "valid_to": "1998-05-07"},
+{"id": "r8-r9-273", "round": 8, "cause": null, "kind": "stop", "route": "r_narihira_line", "node": "n_komagatabashi", "valid_from": "1950-04-01", "valid_to": "1972-11-12"},
+{"id": "r8-r9-274", "round": 8, "cause": null, "kind": "stop", "route": "r_nemuro_main_line", "node": "n_higashi_nemuro", "valid_from": "1961-02-01", "valid_to": "2025-03-15"},
+{"id": "r8-r9-275", "round": 8, "cause": null, "kind": "stop", "route": "r_nishioji_line", "node": "n_nishiojishimodachiuri", "valid_from": "1957-10-01", "valid_to": "1978-10-01"},
+{"id": "r8-r9-276", "round": 8, "cause": null, "kind": "stop", "route": "r_nishioji_line", "node": "n_nishiojitakoyakushi", "valid_from": "1957-10-01", "valid_to": "1978-10-01"},
+{"id": "r8-r9-277", "round": 8, "cause": null, "kind": "stop", "route": "r_obihirobu_line", "node": "n_kiyokawanojomae", "valid_from": "1946-02-08", "valid_to": "1957-08-18"},
+{"id": "r8-r9-278", "round": 8, "cause": null, "kind": "stop", "route": "r_omiya_line", "node": "n_omiyabukkoji", "valid_from": "1957-10-21", "valid_to": "1963-06-20"},
+{"id": "r8-r9-279", "round": 8, "cause": null, "kind": "stop", "route": "r_omiya_line", "node": "n_omiyagojo", "valid_from": "1951-03-15", "valid_to": "1972-01-23"},
+{"id": "r8-r9-280", "round": 8, "cause": null, "kind": "stop", "route": "r_otsuka_line", "node": "n_kohinata_4_chome", "valid_from": "1950-04-01", "valid_to": "1971-03-18"},
+{"id": "r8-r9-281", "round": 8, "cause": null, "kind": "stop", "route": "r_ryomo_line", "node": "n_higashiisesaki", "valid_from": "1954-03-15", "valid_to": "1968-10-01"},
+{"id": "r8-r9-282", "round": 8, "cause": null, "kind": "stop", "route": "r_sakaisuji_line_osaka_city", "node": "n_kitahama_3_chome", "valid_from": "1953-11-20", "valid_to": "1968-05-01"},
+{"id": "r8-r9-283", "round": 8, "cause": null, "kind": "stop", "route": "r_sakaisuji_line_osaka_city", "node": "n_koraibashi", "valid_from": "1952-05-01", "valid_to": "1966-04-01"},
+{"id": "r8-r9-284", "round": 8, "cause": null, "kind": "stop", "route": "r_sakaisuji_line_osaka_city", "node": "n_nippombashisuji_2_chome", "valid_from": "1953-11-20", "valid_to": "1966-04-01"},
+{"id": "r8-r9-285", "round": 8, "cause": null, "kind": "stop", "route": "r_sakaisuji_line_osaka_city", "node": "n_shimizucho_osaka_city", "valid_from": "1951-07-15", "valid_to": "1966-04-01"},
+{"id": "r8-r9-286", "round": 8, "cause": null, "kind": "stop", "route": "r_sanin_main_line", "node": "n_namikawa", "valid_from": "1989-03-05", "valid_to": "ongoing"},
+{"id": "r8-r9-287", "round": 8, "cause": null, "kind": "stop", "route": "r_sanin_main_line", "node": "n_namikawa_old", "valid_from": "1935-07-20", "valid_to": "1989-03-05"},
+{"id": "r8-r9-288", "round": 8, "cause": null, "kind": "stop", "route": "r_sekihoku_main_line", "node": "n_shimoainonai", "valid_from": "1950-11-01", "valid_to": "1967-10-01"},
+{"id": "r8-r9-289", "round": 8, "cause": null, "kind": "stop", "route": "r_sembon_line", "node": "n_nishijinkyogoku", "valid_from": "1954-06-01", "valid_to": "1972-01-23"},
+{"id": "r8-r9-290", "round": 8, "cause": null, "kind": "stop", "route": "r_sembon_line", "node": "n_senbonjunibo", "valid_from": "1957-10-01", "valid_to": "1972-01-23"},
+{"id": "r8-r9-291", "round": 8, "cause": null, "kind": "stop", "route": "r_senseki_line", "node": "n_sendai_senseki_old", "valid_from": "1925-06-05", "valid_to": "2000-03-11"},
+{"id": "r8-r9-292", "round": 8, "cause": null, "kind": "stop", "route": "r_senseki_line_sendai_underground_old", "node": "n_sendai_senseki_old", "valid_from": "1925-06-05", "valid_to": "1952-06-01"},
+{"id": "r8-r9-293", "round": 8, "cause": null, "kind": "stop", "route": "r_seto_line", "node": "n_morishita_meitetsu_old", "valid_from": "1915-06-16", "valid_to": "1956-10-15"},
+{"id": "r8-r9-294", "round": 8, "cause": null, "kind": "stop", "route": "r_shichijo_line", "node": "n_shichijomibudori", "valid_from": "1951-03-14", "valid_to": "1977-10-01"},
+{"id": "r8-r9-295", "round": 8, "cause": null, "kind": "stop", "route": "r_shiriike_line", "node": "n_shiriikekitamachi", "valid_from": "1951-05-21", "valid_to": "1970-03-15"},
+{"id": "r8-r9-296", "round": 8, "cause": null, "kind": "stop", "route": "r_sonezakitemmabashisuji_line", "node": "n_kawachimachi", "valid_from": "1952-12-01", "valid_to": "1969-02-01"},
+{"id": "r8-r9-297", "round": 8, "cause": null, "kind": "stop", "route": "r_sonezakitemmabashisuji_line", "node": "n_kushincho_1_chome", "valid_from": "1952-05-01", "valid_to": "1964-10-01"},
+{"id": "r8-r9-298", "round": 8, "cause": null, "kind": "stop", "route": "r_soya_main_line", "node": "n_nishinagayama", "valid_from": "1955-12-02", "valid_to": "1967-11-01"},
+{"id": "r8-r9-299", "round": 8, "cause": null, "kind": "stop", "route": "r_sunamachi_line", "node": "n_kitasuna_2_chome", "valid_from": "1950-04-01", "valid_to": "1972-11-12"},
+{"id": "r8-r9-300", "round": 8, "cause": null, "kind": "stop", "route": "r_susaki_line", "node": "n_tomiokacho", "valid_from": "1950-04-01", "valid_to": "1972-11-12"},
+{"id": "r8-r9-301", "round": 8, "cause": null, "kind": "stop", "route": "r_takabashi_line", "node": "n_chitose_3_chome", "valid_from": "1950-04-01", "valid_to": "1972-11-12"},
+{"id": "r8-r9-302", "round": 8, "cause": null, "kind": "stop", "route": "r_takabashi_line", "node": "n_fukagawa_2_chome", "valid_from": "1950-11-01", "valid_to": "1972-11-12"},
+{"id": "r8-r9-303", "round": 8, "cause": null, "kind": "stop", "route": "r_takamatsu_line", "node": "n_takamatsu_kobe_city", "valid_from": "1928-11-19", "valid_to": "[1950-01-01..1952-12-31]"},
+{"id": "r8-r9-304", "round": 8, "cause": null, "kind": "stop", "route": "r_tameike_line", "node": "n_wakaba_1_chome", "valid_from": "1950-04-01", "valid_to": "1967-12-10"},
+{"id": "r8-r9-305", "round": 8, "cause": null, "kind": "stop", "route": "r_taniyama_line", "node": "n_korimoto_kagoshima_city", "valid_from": "1959-12-20", "valid_to": "ongoing"},
+{"id": "r8-r9-306", "round": 8, "cause": null, "kind": "stop", "route": "r_temmaimafuku_line", "node": "n_sakuranomiyabashi", "valid_from": "1952-05-01", "valid_to": "1969-02-01"},
+{"id": "r8-r9-307", "round": 8, "cause": null, "kind": "stop", "route": "r_tomizaka_line", "node": "n_tomizakaue", "valid_from": "1950-11-01", "valid_to": "1971-03-18"},
+{"id": "r8-r9-308", "round": 8, "cause": null, "kind": "stop", "route": "r_tsurumachi_line", "node": "n_shounbashi", "valid_from": "1951-05-15", "valid_to": "1967-08-01"},
+{"id": "r8-r9-309", "round": 8, "cause": null, "kind": "stop", "route": "r_tsurumachi_line", "node": "n_tsurumachi_1_chome", "valid_from": "1952-05-01", "valid_to": "1967-08-01"},
+{"id": "r8-r9-310", "round": 8, "cause": null, "kind": "stop", "route": "r_tsurumachi_line", "node": "n_tsurumachi_3_chome", "valid_from": "1957-11-01", "valid_to": "1967-08-01"},
+{"id": "r8-r9-311", "round": 8, "cause": null, "kind": "stop", "route": "r_umayabashi_line", "node": "n_higashi_ueno_1_chome", "valid_from": "1950-04-01", "valid_to": "1971-03-18"},
+{"id": "r8-r9-312", "round": 8, "cause": null, "kind": "stop", "route": "r_umayabashi_line", "node": "n_motoasakusa_3_chome", "valid_from": "1950-04-01", "valid_to": "1971-03-18"},
+{"id": "r8-r9-313", "round": 8, "cause": null, "kind": "stop", "route": "r_wada_line", "node": "n_takamatsu_kobe_city", "valid_from": "1924-04-01", "valid_to": "[1950-01-01..1952-12-31]"},
+{"id": "r8-r9-314", "round": 8, "cause": null, "kind": "stop", "route": "r_yosan_line", "node": "n_namikata", "valid_from": "1990-11-14", "valid_to": "ongoing"},
+{"id": "r8-r9-315", "round": 8, "cause": null, "kind": "stop", "route": "r_yosan_line", "node": "n_namikata_old", "valid_from": "1960-03-01", "valid_to": "1990-11-14"},
+{"id": "r8-r9-316", "round": 8, "cause": null, "kind": "name", "node": "n_amidaike", "text": "北堀江通四丁目", "valid_from": null, "valid_to": "1952-05-01", "line": null},
+{"id": "r8-r9-317", "round": 8, "cause": null, "kind": "name", "node": "n_arimamichi", "text": "多聞通六丁目", "valid_from": null, "valid_to": "[1950-01-01..1957-12-31]", "line": null},
+{"id": "r8-r9-318", "round": 8, "cause": null, "kind": "name", "node": "n_fukuharaguchi", "text": "多聞通八丁目", "valid_from": null, "valid_to": "[1950-01-01..1952-12-31]", "line": null},
+{"id": "r8-r9-319", "round": 8, "cause": null, "kind": "name", "node": "n_hakubaicho", "text": "北野白梅町", "valid_from": null, "valid_to": "1951-XX-XX", "line": null},
+{"id": "r8-r9-320", "round": 8, "cause": null, "kind": "name", "node": "n_hakuyo_old", "text": "柏陽（旧）仮乗降場", "valid_from": "1957-12-01", "valid_to": "1987-04-01", "line": "l_sekihoku_main_line"},
+{"id": "r8-r9-321", "round": 8, "cause": null, "kind": "name", "node": "n_higashi_kanda", "text": "家政高校前", "valid_from": "1956-12-01", "valid_to": "1970-05-01", "line": null},
+{"id": "r8-r9-322", "round": 8, "cause": null, "kind": "name", "node": "n_higashi_kanda", "text": "東神田", "valid_from": null, "valid_to": "1956-12-01", "line": null},
+{"id": "r8-r9-323", "round": 8, "cause": null, "kind": "name", "node": "n_higashi_nemuro", "text": "東根室仮乗降場", "valid_from": "1961-02-01", "valid_to": "1961-09-01", "line": "l_nemuro_main_line"},
+{"id": "r8-r9-324", "round": 8, "cause": null, "kind": "name", "node": "n_higashiyama_kintetsu_old", "text": "(臨)茸山", "valid_from": "1927-09-21", "valid_to": "1951-09-10", "line": "l_ikoma_line"},
+{"id": "r8-r9-325", "round": 8, "cause": null, "kind": "name", "node": "n_izumo_science_center_park_town_mae", "text": "今市上町", "valid_from": null, "valid_to": "[1951-01-01..1954-11-30]", "line": null},
+{"id": "r8-r9-326", "round": 8, "cause": null, "kind": "name", "node": "n_izumo_science_center_park_town_mae", "text": "大和紡前", "valid_from": "[1951-01-01..1954-11-30]", "valid_to": "2002-07-20", "line": null},
+{"id": "r8-r9-327", "round": 8, "cause": null, "kind": "name", "node": "n_kenchomae_tosaden_kotsu", "text": "本町上二丁目", "valid_from": "[1951-01-01..1952-12-31]", "valid_to": "[1952-03-01..1953-12-31]", "line": null},
+{"id": "r8-r9-328", "round": 8, "cause": null, "kind": "name", "node": "n_kenritsuamagasakikotogakkomae", "text": "尼崎中学校前", "valid_from": null, "valid_to": "[1950-01-01..1955-12-31]", "line": null},
+{"id": "r8-r9-329", "round": 8, "cause": null, "kind": "name", "node": "n_kenritsuamagasakikotogakkomae", "text": "尼崎商工会議所前", "valid_from": "[1950-01-01..1955-12-31]", "valid_to": "[1962-01-01..1969-12-31]", "line": null},
+{"id": "r8-r9-330", "round": 8, "cause": null, "kind": "name", "node": "n_kodomonokuni_meitetsu", "text": "洲崎", "valid_from": "1974-10-10", "valid_to": "1976-10-10", "line": null},
+{"id": "r8-r9-331", "round": 8, "cause": null, "kind": "name", "node": "n_koshiengobancho", "text": "甲子園六番町", "valid_from": null, "valid_to": "[1950-01-01..1957-12-31]", "line": null},
+{"id": "r8-r9-332", "round": 8, "cause": null, "kind": "name", "node": "n_koshiensambancho", "text": "甲子園五番町", "valid_from": null, "valid_to": "[1950-01-01..1957-12-31]", "line": null},
+{"id": "r8-r9-333", "round": 8, "cause": null, "kind": "name", "node": "n_kusatsu_hiroden", "text": "草津町", "valid_from": "1950-XX-XX", "valid_to": "[1952-03-01..1954-12-31]", "line": null},
+{"id": "r8-r9-334", "round": 8, "cause": null, "kind": "name", "node": "n_kusatsuminami", "text": "中央魚市場前", "valid_from": "1951-09-01", "valid_to": "1979-11-01", "line": null},
+{"id": "r8-r9-335", "round": 8, "cause": null, "kind": "name", "node": "n_nagamachi_1_chome_sendai_tram", "text": "長町北町", "valid_from": "1936-01-16", "valid_to": "[1936-01-17..1942-12-31]", "line": null},
+{"id": "r8-r9-336", "round": 8, "cause": null, "kind": "name", "node": "n_nakamikage", "text": "御影", "valid_from": null, "valid_to": "[1950-01-01..1952-12-31]", "line": null},
+{"id": "r8-r9-337", "round": 8, "cause": null, "kind": "name", "node": "n_namidabashi", "text": "郡元", "valid_from": null, "valid_to": "1959-10-01", "line": null},
+{"id": "r8-r9-338", "round": 8, "cause": null, "kind": "name", "node": "n_namikicho", "text": "岡南藤田", "valid_from": "1960-08-01", "valid_to": "1978-04-01", "line": null},
+{"id": "r8-r9-339", "round": 8, "cause": null, "kind": "name", "node": "n_nishinagayama", "text": "西永山仮乗降場", "valid_from": "1955-12-02", "valid_to": "1959-11-01", "line": "l_soya_main_line"},
+{"id": "r8-r9-340", "round": 8, "cause": null, "kind": "name", "node": "n_nishioyodo", "text": "浦江", "valid_from": null, "valid_to": "[1950-01-01..1952-12-31]", "line": null},
+{"id": "r8-r9-341", "round": 8, "cause": null, "kind": "name", "node": "n_nishioyodo", "text": "浦江北五丁目", "valid_from": "[1950-01-01..1952-12-31]", "valid_to": "[1950-01-01..1968-12-31]", "line": null},
+{"id": "r8-r9-342", "round": 8, "cause": null, "kind": "name", "node": "n_omachi_toyama_chiho", "text": "南小泉", "valid_from": "[1951-01-01..1952-12-31]", "valid_to": "[1960-03-20..1962-08-01]", "line": null},
+{"id": "r8-r9-343", "round": 8, "cause": null, "kind": "name", "node": "n_omachi_toyama_chiho", "text": "堀川大町", "valid_from": null, "valid_to": "[1951-01-01..1952-12-31]", "line": null},
+{"id": "r8-r9-344", "round": 8, "cause": null, "kind": "name", "node": "n_oyodo", "text": "北浦江", "valid_from": null, "valid_to": "[1950-01-01..1968-12-31]", "line": null},
+{"id": "r8-r9-345", "round": 8, "cause": null, "kind": "name", "node": "n_shiritsutaiikukanmae", "text": "体育館前", "valid_from": "1958-XX-XX", "valid_to": "[1969-04-01..1969-12-31]", "line": null},
+{"id": "r8-r9-346", "round": 8, "cause": null, "kind": "name", "node": "n_teradomari_shindo", "text": "寺泊新道", "valid_from": null, "valid_to": "1967-04-01", "line": null},
+{"id": "r8-r9-347", "round": 8, "cause": null, "kind": "name", "node": "n_tosabori_4_chome", "text": "江戸堀北通四丁目", "valid_from": null, "valid_to": "1961-06-01", "line": null},
+{"id": "r8-r9-348", "round": 8, "cause": null, "kind": "moved", "old": "n_enshu_shibamoto_old", "new": "n_enshu_shibamoto", "date": "1990-12-01"},
+{"id": "r8-r9-349", "round": 8, "cause": null, "kind": "moved", "old": "n_namikata_old", "new": "n_namikata", "date": "1990-11-14"},
+{"id": "r8-r9-350", "round": 8, "cause": null, "kind": "moved", "old": "n_namikawa_old", "new": "n_namikawa", "date": "1989-03-05"},
+{"id": "r8-r9-351", "round": 8, "cause": null, "kind": "moved", "old": "n_nanatsuya_old", "new": "n_nanatsuya", "date": "2001-03-28"},
+{"id": "r8-r9-352", "round": 8, "cause": null, "kind": "moved", "old": "n_tagiri_old", "new": "n_tagiri", "date": "1984-06-01"},
+{"id": "r8-r9-353", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_nobiru_old", "b": "n_rikuzen_ono", "line": "l_senseki_line", "km": 3.5, "until": "2000-03-11"},
+{"id": "r8-r9-354", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_yogo", "b": "n_omi_shiotsu", "line": "l_hokuriku_main_line", "km": 4.8, "until": "1969-10-01"},
+{"id": "r8-r9-355", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_omi_shiotsu", "b": "n_shin_hikida", "line": "l_hokuriku_main_line", "km": 7.9, "until": "1969-10-01"},
+{"id": "r8-r9-356", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_shin_hikida", "b": "n_tsuruga", "line": "l_hokuriku_main_line", "km": 6.6, "until": "1969-10-01"},
+{"id": "r8-r9-357", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_minami_imajo", "b": "n_imajo", "line": "l_hokuriku_main_line", "km": 2.7, "until": "1969-10-01"},
+{"id": "r8-r9-358", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_imajo", "b": "n_yunoo_hapi_line_fukui", "line": "l_hokuriku_main_line", "km": 3.7, "until": "1969-10-01"},
+{"id": "r8-r9-359", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_nanjo", "b": "n_oshio_hapi_line_fukui", "line": "l_hokuriku_main_line", "km": 4.6, "until": "1969-10-01"},
+{"id": "r8-r9-360", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_takefu", "b": "n_sabae", "line": "l_hokuriku_main_line", "km": 5.1, "until": "1969-10-01"},
+{"id": "r8-r9-361", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_sabae", "b": "n_kita_sabae", "line": "l_hokuriku_main_line", "km": 3.3, "until": "1969-10-01"},
+{"id": "r8-r9-362", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_odoro", "b": "n_echizen_hanando", "line": "l_hokuriku_main_line", "km": 3.1, "until": "1969-10-01"},
+{"id": "r8-r9-365", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_morita", "b": "n_harue", "line": "l_hokuriku_main_line", "km": 2.2, "until": "1969-10-01"},
+{"id": "r8-r9-366", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_harue", "b": "n_maruoka", "line": "l_hokuriku_main_line", "km": 3.8, "until": "1969-10-01"},
+{"id": "r8-r9-367", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kagaonsen", "b": "n_iburihashi", "line": "l_hokuriku_main_line", "km": 3.3, "until": "1969-10-01"},
+{"id": "r8-r9-368", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_iburihashi", "b": "n_awazu_ir_ishikawa", "line": "l_hokuriku_main_line", "km": 4.8, "until": "1969-10-01"},
+{"id": "r8-r9-369", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_nomineagari", "b": "n_komaiko", "line": "l_hokuriku_main_line", "km": 3.2, "until": "1969-10-01"},
+{"id": "r8-r9-370", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_komaiko", "b": "n_mikawa_ir_ishikawa", "line": "l_hokuriku_main_line", "km": 1.6, "until": "1969-10-01"},
+{"id": "r8-r9-371", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_matto", "b": "n_nonoichi_ir_ishikawa", "line": "l_hokuriku_main_line", "km": 3.4, "until": "1968-03-25"},
+{"id": "r8-r9-372", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_nonoichi_ir_ishikawa", "b": "n_nishi_kanazawa", "line": "l_hokuriku_main_line", "km": 2.4, "until": "1968-03-25"},
+{"id": "r8-r9-373", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_nonoichi_ir_ishikawa", "b": "n_nishi_kanazawa", "line": "l_hokuriku_main_line", "km": 2.5, "until": "1969-10-01"},
+{"id": "r8-r9-374", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_nishi_kanazawa", "b": "n_kanazawa", "line": "l_hokuriku_main_line", "km": 3.6, "until": "1969-10-01"},
+{"id": "r8-r9-375", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_higashi_kanazawa", "b": "n_morimoto", "line": "l_hokuriku_main_line", "km": 2.9, "until": "2002-10-21"},
+{"id": "r8-r9-376", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kurikara", "b": "n_isurugi", "line": "l_hokuriku_main_line", "km": 6.9, "until": "1969-10-01"},
+{"id": "r8-r9-377", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_isurugi", "b": "n_fukuoka", "line": "l_hokuriku_main_line", "km": 7.3, "until": "1969-10-01"},
+{"id": "r8-r9-378", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_namerikawa_ainokaze_toyama", "b": "n_higashi_namerikawa", "line": "l_hokuriku_main_line", "km": 3.4, "until": "1969-10-01"},
+{"id": "r8-r9-379", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_namerikawa_ainokaze_toyama", "b": "n_higashi_namerikawa", "line": "l_hokuriku_main_line", "km": 3.5, "until": "1964-11-20"},
+{"id": "r8-r9-380", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_higashi_namerikawa", "b": "n_uozu", "line": "l_hokuriku_main_line", "km": 4.9, "until": "1964-11-20"},
+{"id": "r8-r9-381", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_uozu", "b": "n_kurobe", "line": "l_hokuriku_main_line", "km": 6.4, "until": "1969-10-01"},
+{"id": "r8-r9-382", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_etchu_miyazaki", "b": "n_ichiburi", "line": "l_hokuriku_main_line", "km": 4.8, "until": "1969-10-01"},
+{"id": "r8-r9-383", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_ichiburi", "b": "n_oyashirazu", "line": "l_hokuriku_main_line", "km": 8.4, "until": "1969-10-01"},
+{"id": "r8-r9-384", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_omi_echigo_tokimeki", "b": "n_itoigawa", "line": "l_hokuriku_main_line", "km": 6.7, "until": "1969-10-01"},
+{"id": "r8-r9-385", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_arimagawa", "b": "n_tanihama", "line": "l_hokuriku_main_line", "km": 3.3, "until": "1969-10-01"},
+{"id": "r8-r9-386", "round": 8, "cause": null, "kind": "stopkm", "route": "r_sanin_main_line", "node": "n_yoshitomi_sanin_main_old", "km": 32.5},
+{"id": "r8-r9-387", "round": 8, "cause": null, "kind": "edgekm", "a": "n_yoshitomi_sanin_main_old", "b": "n_sonobe", "km": 1.7},
+{"id": "r8-r9-388", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_shimomatsu", "b": "n_higashi_kishiwada", "line": "l_hanwa_line", "km": 1.5, "until": "2017-10-22"},
+{"id": "r8-r9-389", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_higashi_kishiwada", "b": "n_higashi_kaizuka", "line": "l_hanwa_line", "km": 1.5, "until": "2017-10-22"},
+{"id": "r8-r9-390", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kuo", "b": "n_onishi", "line": "l_yosan_line", "km": 2.7, "until": "1990-11-14"},
+{"id": "r8-r9-391", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_iwate_okawa", "b": "n_asanai", "line": "l_iwaizumi_line", "km": 5.9, "until": "1972-02-06"},
+{"id": "r8-r9-394", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_narimasu", "b": "n_wakoshi_tobu", "line": "l_tojo_main_line", "km": 2.2, "until": "1987-05-16"},
+{"id": "r8-r9-395", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_asakadai", "b": "n_shiki_tobu", "line": "l_tojo_main_line", "km": 1.5, "until": "1987-05-16"},
+{"id": "r8-r9-396", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_shiki_tobu", "b": "n_yanasegawa", "line": "l_tojo_main_line", "km": 1.4, "until": "1987-05-16"},
+{"id": "r8-r9-397", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_shiraitodai", "b": "n_kyoteijo_mae", "line": "l_tamagawa_line", "km": 1.6, "until": "1950-11-01"},
+{"id": "r8-r9-398", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kyoteijo_mae", "b": "n_koremasa", "line": "l_tamagawa_line", "km": 0.9, "until": "1950-11-01"},
+{"id": "r8-r9-399", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_hatsudai", "b": "n_hatagaya", "line": "l_keio_line", "km": 0.9, "until": "1978-10-31"},
+{"id": "r8-r9-400", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_hatagaya", "b": "n_sasazuka", "line": "l_keio_line", "km": 1.0, "until": "1978-10-31"},
+{"id": "r8-r9-401", "round": 8, "cause": null, "kind": "stopkm", "route": "r_keio_line", "node": "n_chofu_keio_old", "km": 15.7},
+{"id": "r8-r9-402", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_chofu_keio_old", "b": "n_nishi_chofu", "line": "l_keio_line", "km": 1.2, "until": "1953-12-10"},
+{"id": "r8-r9-403", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_yurigaoka", "b": "n_shin_yurigaoka", "line": "l_odawara_line", "km": 1.1, "until": "1974-06-01"},
+{"id": "r8-r9-404", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_shin_yurigaoka", "b": "n_kakio", "line": "l_odawara_line", "km": 2.0, "until": "1974-06-01"},
+{"id": "r8-r9-405", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_machida_odakyu", "b": "n_sagami_ono", "line": "l_odawara_line", "km": 1.7, "until": "1997-12-28"},
+{"id": "r8-r9-406", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_sagami_ono_junction", "b": "n_odakyu_sagamihara", "line": "l_odawara_line", "km": 2.0, "until": "1997-12-28"},
+{"id": "r8-r9-409", "round": 8, "cause": null, "kind": "edgekm", "a": "n_furuichi_kintetsu_old", "b": "n_komagatani", "km": 1.5},
+{"id": "r8-r9-410", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_namba_nankai", "b": "n_imamiyaebisu", "line": "l_nankai_main_line", "km": 1.1, "until": "1980-11-21"},
+{"id": "r8-r9-413", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_sakai_nankai_old", "b": "n_ryujin", "line": "l_nankai_main_line", "km": 0.5, "until": "1955-04-21"},
+{"id": "r8-r9-414", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_mikanodai", "b": "n_chihayaguchi", "line": "l_koya_line", "km": 2.1, "until": "1995-09-01"},
+{"id": "r8-r9-415", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_chihayaguchi", "b": "n_amami", "line": "l_koya_line", "km": 1.9, "until": "1995-09-01"},
+{"id": "r8-r9-416", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_amami", "b": "n_kimitoge", "line": "l_koya_line", "km": 3.6, "until": "1995-09-01"},
+{"id": "r8-r9-417", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_rinkanden_entoshi", "b": "n_miyukitsuji", "line": "l_koya_line", "km": 2.1, "until": "1995-09-01"},
+{"id": "r8-r9-418", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_miyukitsuji", "b": "n_hashimoto_nankai", "line": "l_koya_line", "km": 2.9, "until": "1995-09-01"},
+{"id": "r8-r9-419", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kii_shimizu", "b": "n_kamuro", "line": "l_koya_line", "km": 2.7, "until": "1995-09-01"},
+{"id": "r8-r9-420", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kami_kosawa", "b": "n_kii_hosokawa", "line": "l_koya_line", "km": 3.1, "until": "1995-09-01"},
+{"id": "r8-r9-421", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kii_hosokawa", "b": "n_kii_kamiya", "line": "l_koya_line", "km": 2.3, "until": "1995-09-01"},
+{"id": "r8-r9-422", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kii_kamiya", "b": "n_gokurakubashi", "line": "l_koya_line", "km": 1.6, "until": "1995-09-01"},
+{"id": "r8-r9-423", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_chushojima", "b": "n_fushimi_momoyama", "line": "l_keihan_main_line", "km": 0.8, "until": "1970-11-01"},
+{"id": "r8-r9-424", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_chushojima", "b": "n_fushimi_momoyama", "line": "l_keihan_main_line", "km": 0.9, "until": "1963-04-16"},
+{"id": "r8-r9-425", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_fushimi_momoyama", "b": "n_tambabashi", "line": "l_keihan_main_line", "km": 0.7, "until": "1963-04-16"},
+{"id": "r8-r9-426", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_fushimi_momoyama", "b": "n_tambabashi", "line": "l_keihan_main_line", "km": 0.8, "until": "1970-11-01"},
+{"id": "r8-r9-427", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_tofukuji_keihan", "b": "n_shichijo", "line": "l_keihan_main_line", "km": 1.0, "until": "1987-05-24"},
+{"id": "r8-r9-428", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_shichijo", "b": "n_kiyomizu_gojo", "line": "l_keihan_main_line", "km": 0.6, "until": "1963-04-16"},
+{"id": "r8-r9-429", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_shichijo", "b": "n_kiyomizu_gojo", "line": "l_keihan_main_line", "km": 0.7, "until": "1987-05-24"},
+{"id": "r8-r9-430", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_shichijo", "b": "n_kiyomizu_gojo", "line": "l_keihan_main_line", "km": 0.8, "until": "1999-11-20"},
+{"id": "r8-r9-431", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kiyomizu_gojo", "b": "n_gion_shijo", "line": "l_keihan_main_line", "km": 1.0, "until": "1963-04-16"},
+{"id": "r8-r9-432", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kiyomizu_gojo", "b": "n_gion_shijo", "line": "l_keihan_main_line", "km": 0.8, "until": "1999-11-20"},
+{"id": "r8-r9-433", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kiyomizu_gojo", "b": "n_gion_shijo", "line": "l_keihan_main_line", "km": 0.9, "until": "1987-05-24"},
+{"id": "r8-r9-434", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_gion_shijo", "b": "n_sanjo_keihan_keihan_main", "line": "l_keihan_main_line", "km": 0.5, "until": "1987-05-24"},
+{"id": "r8-r9-435", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_shukugawara_konan", "b": "n_sabaishi", "line": "l_owani_line", "km": 1.4, "until": "2002-10-01"},
+{"id": "r8-r9-436", "round": 8, "cause": null, "kind": "edgekm", "a": "n_asunarou_yokkaichi_old", "b": "n_asunarou_yokkaichi", "km": 0.1},
+{"id": "r8-r9-437", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_tanigami_kobe", "b": "n_hanayama", "line": "l_arima_line", "km": 1.8, "until": "1965-12-01"},
+{"id": "r8-r9-438", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_hanayama", "b": "n_oike_kobe", "line": "l_arima_line", "km": 1.8, "until": "1965-12-01"},
+{"id": "r8-r9-439", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_hanayama", "b": "n_oike_kobe", "line": "l_arima_line", "km": 1.8, "until": "1988-03-27"},
+{"id": "r8-r9-440", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_hanayama", "b": "n_oike_kobe", "line": "l_arima_line", "km": 1.9, "until": "[1966-03-02..1976-11-30]"},
+{"id": "r8-r9-441", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_ichinotorii_old", "b": "n_uneno", "line": "l_myoken_line", "km": 0.7, "until": "1973-04-01"},
+{"id": "r8-r9-442", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_hiroshimako_old", "b": "n_hiroshimako", "line": "l_ujina_line_hiroden", "km": 0.2, "until": "2003-03-29"},
+{"id": "r8-r9-445", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_yachiyomachi", "b": "n_nagasaki_ekimae", "line": "l_nagasaki_tram_main_line", "km": 0.3, "until": "1999-03-16"},
+{"id": "r8-r9-446", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_yachiyomachi", "b": "n_nagasaki_ekimae", "line": "l_nagasaki_tram_main_line", "km": 0.5, "until": "[1995-02-01..1995-02-09]"},
+{"id": "r8-r9-447", "round": 8, "cause": null, "kind": "stopkm", "route": "r_bessho_line", "node": "n_uedahara_old", "km": 2.9},
+{"id": "r8-r9-448", "round": 8, "cause": null, "kind": "edgekm", "a": "n_uedahara_old", "b": "n_terashita", "km": 0.9},
+{"id": "r8-r9-449", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_entoku", "b": "n_shinshunakano", "line": "l_nagano_line_nagano", "km": 2.3, "until": "2025-12-01"},
+{"id": "r8-r9-450", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_shinshunakano", "b": "n_nakanomatsukawa", "line": "l_nagano_line_nagano", "km": 1.4, "until": "2025-12-01"},
+{"id": "r8-r9-451", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_shinano_takehara", "b": "n_yomase", "line": "l_nagano_line_nagano", "km": 1.1, "until": "2025-12-01"},
+{"id": "r8-r9-452", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_yomase", "b": "n_kamijo_nagano", "line": "l_nagano_line_nagano", "km": 1.4, "until": "2025-12-01"},
+{"id": "r8-r9-453", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kamijo_nagano", "b": "n_yudanaka", "line": "l_nagano_line_nagano", "km": 1.4, "until": "2025-12-01"},
+{"id": "r8-r9-454", "round": 8, "cause": null, "kind": "stopkm", "route": "r_nagareyama_line", "node": "n_kogane_joshi_old", "km": 2.5},
+{"id": "r8-r9-455", "round": 8, "cause": null, "kind": "edgekm", "a": "n_kogane_joshi_old", "b": "n_kogane_joshi", "km": 0.3},
+{"id": "r8-r9-456", "round": 8, "cause": null, "kind": "edgekm", "a": "n_chusetsu_old", "b": "n_chusetsu", "km": 0.4},
+{"id": "r8-r9-457", "round": 8, "cause": null, "kind": "link", "route": "r_uji_line", "node": "n_chushojima", "other_line": "l_keihan_main_line", "link_kind": "continue", "day": "1980-06-01", "next": "n_fushimi_momoyama", "basis": "三条 쪽 직통(되돌아감)"},
+{"id": "r8-r9-458", "round": 8, "cause": null, "kind": "hub", "a": "n_koga_kagoshima_main", "b": "n_nishitetsu_koga", "basis": "회사 머리 목록 하나(西鉄)"},
+{"id": "r8-r9-459", "round": 8, "cause": null, "kind": "hub", "a": "n_kyoto", "b": "n_kyotoekihachijoguchi", "basis": "출구 이름 꼬리 규칙"},
+{"id": "r8-r9-460", "round": 8, "cause": null, "kind": "absent", "node": "n_asahimachi_omuta", "basis": "기준일 전에 끝나 열람 전용이 된 역의 노드"},
+{"id": "r8-r13-mv-yoshitomi_sanin_main_old", "round": 8, "cause": null, "kind": "moved", "old": "n_yoshitomi_sanin_main_old", "new": "n_yoshitomi_sanin_main", "date": "1989-03-11"},
+{"id": "r8-r13-mv-kogane_joshi_old", "round": 8, "cause": null, "kind": "moved", "old": "n_kogane_joshi_old", "new": "n_kogane_joshi", "date": "1967-07-01"},
+{"id": "r8-r13-mv-asunarou_yokkaichi_old", "round": 8, "cause": null, "kind": "moved", "old": "n_asunarou_yokkaichi_old", "new": "n_asunarou_yokkaichi", "date": "1974-06-29"},
+{"id": "r8-r13-mv-chusetsu_old", "round": 8, "cause": null, "kind": "moved", "old": "n_chusetsu_old", "new": "n_chusetsu", "date": "1954-12-21"},
+{"id": "r8-r13-mv-minami_wakkanai_old", "round": 8, "cause": null, "kind": "moved", "old": "n_minami_wakkanai_old", "new": "n_minami_wakkanai", "date": "1952-11-06"},
+{"id": "r8-r13-mv-uedahara_old", "round": 8, "cause": null, "kind": "moved", "old": "n_uedahara_old", "new": "n_uedahara", "date": "1992-11-08"},
+{"id": "r8-r13-mv-jinaijoshikoko_old", "round": 8, "cause": null, "kind": "moved", "old": "n_jinaijoshikoko_old", "new": "n_jinaijoshikoko", "date": "1964-12-11"},
+{"id": "r8-r13-mv-asuwayamakoenguchi_old", "round": 8, "cause": null, "kind": "moved", "old": "n_asuwayamakoenguchi_old", "new": "n_asuwayamakoenguchi", "date": "1962-04-01"},
+{"id": "r8-r13-mv-chofu_keio_old", "round": 8, "cause": null, "kind": "moved", "old": "n_chofu_keio_old", "new": "n_chofu_keio", "date": "1953-12-10"},
+{"id": "r8-r13-mv-furuichi_kintetsu_old", "round": 8, "cause": null, "kind": "moved", "old": "n_furuichi_kintetsu_old", "new": "n_furuichi_kintetsu", "date": "1969-10-XX"},
+{"id": "r8-r13-mv-akaiwa_old", "round": 8, "cause": null, "kind": "moved", "old": "n_akaiwa_old", "new": "n_akaiwa", "date": "1990-03-10"},
+{"id": "r8-r13-mv-itaya_old", "round": 8, "cause": null, "kind": "moved", "old": "n_itaya_old", "new": "n_itaya", "date": "1990-09-01"},
+{"id": "r8-r13-mv-toge_old", "round": 8, "cause": null, "kind": "moved", "old": "n_toge_old", "new": "n_toge", "date": "1990-09-01"},
+{"id": "r8-r13-mv-sekiyama_old", "round": 8, "cause": null, "kind": "moved", "old": "n_sekiyama_old", "new": "n_sekiyama", "date": "1985-10-28"},
+{"id": "r8-r13-mv-kokura_old", "round": 8, "cause": null, "kind": "moved", "old": "n_kokura_old", "new": "n_kokura", "date": "1958-03-01"},
+{"id": "r8-r13-mv-ishikiri_old", "round": 8, "cause": null, "kind": "moved", "old": "n_ishikiri_old", "new": "n_ishikiri", "date": "1964-07-23"},
+{"id": "r8-r13-mv-nishi_maeda_takamatsu_kotohira_old", "round": 8, "cause": null, "kind": "moved", "old": "n_nishi_maeda_takamatsu_kotohira_old", "new": "n_nishi_maeda_takamatsu_kotohira", "date": "1963-06-21"},
+{"id": "r8-r13-mv-onoenomatsu_old", "round": 8, "cause": null, "kind": "moved", "old": "n_onoenomatsu_old", "new": "n_onoenomatsu", "date": "1965-07-23"},
+{"id": "r8-r13-mv-okaba_old", "round": 8, "cause": null, "kind": "moved", "old": "n_okaba_old", "new": "n_okaba", "date": "1985-11-16"},
+{"id": "r8-r13-mv-okada_takamatsu_kotohira_old", "round": 8, "cause": null, "kind": "moved", "old": "n_okada_takamatsu_kotohira_old", "new": "n_okada_takamatsu_kotohira", "date": "1991-04-20"},
+{"id": "r8-r13-km-20", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_akashi", "b": "n_nishi_akashi", "line": "l_sanyo_main_line", "km": 3.2, "until": "1961-06-15"},
+{"id": "r8-r13-km-21", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_akashi", "b": "n_nishi_akashi", "line": "l_sanyo_main_line", "km": 3.6, "until": "1964-07-01"},
+{"id": "r8-r13-km-22", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_nishi_akashi", "b": "n_okubo_sanyo_main", "line": "l_sanyo_main_line", "km": 3.2, "until": "1961-06-15"},
+{"id": "r8-r13-km-23", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_marugame", "b": "n_sanuki_shioya", "line": "l_yosan_line", "km": 1.4, "until": "1987-03-23"},
+{"id": "r8-r13-km-24", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_sanuki_shioya", "b": "n_tadotsu", "line": "l_yosan_line", "km": 2.8, "until": "1987-03-23"},
+{"id": "r8-r13-km-25", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_noda", "b": "n_nishikujo", "line": "l_osaka_loop_line", "km": 1.1, "until": "1961-04-25"},
+{"id": "r8-r13-km-26", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_noda", "b": "n_nishikujo", "line": "l_osaka_loop_line", "km": 1.0, "until": "1965-03-18"},
+{"id": "r8-r13-km-27", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_nishikujo", "b": "n_ajikawaguchi", "line": "l_sakurajima_line", "km": 2.3, "until": "1961-04-25"},
+{"id": "r8-r13-km-28", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_tosa_ikku", "b": "n_azono", "line": "l_dosan_line", "km": 1.8, "until": "[2001-01-27..2001-02-27]"},
+{"id": "r8-r13-km-29", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_azono", "b": "n_kochi_dosan", "line": "l_dosan_line", "km": 2.1, "until": "[2001-01-27..2001-02-27]"},
+{"id": "r8-r13-km-30", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_iwakura_eizan", "b": "n_kino_eizan", "line": "l_kurama_line", "km": 1.1, "until": "[1990-07-10..1990-09-28]"},
+{"id": "r8-r13-km-31", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kino_eizan", "b": "n_kyoto_seikadai_mae", "line": "l_kurama_line", "km": 0.7, "until": "[1990-07-10..1990-09-28]"},
+{"id": "r8-r13-km-32", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_jidosha_gakko_mae", "b": "n_saginomiya_enshu", "line": "l_enshu_railway_line", "km": 1.1, "until": "1972-10-01"},
+{"id": "r8-r13-km-33", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_jidosha_gakko_mae", "b": "n_saginomiya_enshu", "line": "l_enshu_railway_line", "km": 1.2, "until": "1985-12-01"},
+{"id": "r8-r13-km-34", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_saginomiya_enshu", "b": "n_enshushimmura", "line": "l_enshu_railway_line", "km": 0.6, "until": "1972-10-01"},
+{"id": "r8-r13-km-35", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_takamiya_nishi_nippon", "b": "n_ohashi_nishi_nippon", "line": "l_tenjin_omuta_line", "km": 1.8, "until": "1978-03-03"},
+{"id": "r8-r13-km-36", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_takamiya_nishi_nippon", "b": "n_ohashi_nishi_nippon", "line": "l_tenjin_omuta_line", "km": 1.5, "until": "1995-05-27"},
+{"id": "r8-r13-km-37", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_ohashi_nishi_nippon", "b": "n_ijiri", "line": "l_tenjin_omuta_line", "km": 1.4, "until": "1978-03-03"},
+{"id": "r8-r13-km-38", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_ohashi_nishi_nippon", "b": "n_ijiri", "line": "l_tenjin_omuta_line", "km": 1.7, "until": "1995-05-27"},
+{"id": "r8-r13-km-39", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kita_kume", "b": "n_kume", "line": "l_yokogawara_line", "km": 0.8, "until": "1981-08-10"},
+{"id": "r8-r13-km-40", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kume", "b": "n_takanoko", "line": "l_yokogawara_line", "km": 0.8, "until": "1981-08-10"},
+{"id": "r8-r13-km-41", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_hirai_iyotetsu", "b": "n_umenomoto", "line": "l_yokogawara_line", "km": 1.2, "until": "1981-08-10"},
+{"id": "r8-r13-km-42", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_umenomoto", "b": "n_ushibuchi_danchi", "line": "l_yokogawara_line", "km": 0.9, "until": "1981-08-10"},
+{"id": "r8-r13-km-43", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kaminogo", "b": "n_shima_isobe", "line": "l_shima_line", "km": 1.1, "until": "1970-03-01"},
+{"id": "r8-r13-km-44", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_shima_isobe", "b": "n_anagawa_kintetsu", "line": "l_shima_line", "km": 2.1, "until": "1970-03-01"},
+{"id": "r8-r13-km-45", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_shima_isobe", "b": "n_anagawa_kintetsu", "line": "l_shima_line", "km": 2.2, "until": "1993-09-21"},
+{"id": "r8-r13-km-umahori", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_umahori_old", "b": "n_kameoka", "line": "l_sanin_main_line", "km": 1.9, "until": "1963-07-20"},
+{"id": "r8-r13-km-toge", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_toge_old", "b": "n_osawa_ou_main", "line": "l_ou_main_line", "km": 5.2, "until": "1990-09-01"},
+{"id": "r8-r13-km-wakkanai", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_minami_wakkanai_old", "b": "n_wakkanai", "line": "l_soya_main_line", "km": 1.2, "until": "1952-11-06"},
+{"id": "r8-r13-shin_toyohashi", "round": 8, "cause": null, "kind": "absent", "node": "n_shin_toyohashi_old", "basis": "N05 점이 花田(操) 자리라 옛 노드를 없앰"},
+{"id": "r8-r13-muromachi", "round": 8, "cause": null, "kind": "hub", "a": "n_kokura_old", "b": "n_muromachi", "basis": "옛 小倉(~1958-03-01)와 室町"},
+{"id": "r8-r13-kusaezaka", "round": 8, "cause": null, "kind": "edgekm", "a": "n_ishikiri", "b": "n_kusaezaka", "km": 0.5},
+{"id": "r8-r13-shiojiri-up", "round": 8, "cause": null, "kind": "link_raw", "route": "r_chuo_main_line_okaya_shiojiri", "node": "n_shiojiri", "other_line": "l_shinonoi_line", "link_kind": "continue", "day": "1990-06-01", "side": "up", "absent": true, "basis": "r8f-B-03: 小野 쪽에서 오면 새 塩尻에서 곧장 松本 쪽"},
+{"id": "r8-r13-shiojiri-down", "round": 8, "cause": null, "kind": "link_raw", "route": "r_chuo_main_line_okaya_shiojiri", "node": "n_shiojiri", "other_line": "l_shinonoi_line", "link_kind": "continue", "day": "1990-06-01", "side": "down", "basis": "r8f-B-03"},
+{"id": "r8-r13-kokura-nippo", "round": 8, "cause": null, "kind": "link", "route": "r_nippo_main_line", "node": "n_kokura_old", "other_line": "l_kagoshima_main_line", "link_kind": "continue", "day": "1955-06-01", "next": "n_moji", "basis": "옛 小倉도 日豊本線의 끝"},
+{"id": "r8-r13-tempoku-new", "round": 8, "cause": null, "kind": "link", "route": "r_tempoku_line", "node": "n_minami_wakkanai", "other_line": "l_soya_main_line", "link_kind": "continue", "day": "1970-06-01", "next": "n_wakkanai", "basis": "이전 뒤 새 자리의 끝 이어짐"},
+{"id": "r8-r13-tempoku-old", "round": 8, "cause": null, "kind": "link", "route": "r_tempoku_line", "node": "n_minami_wakkanai_old", "other_line": "l_soya_main_line", "link_kind": "continue", "day": "1951-06-01", "next": "n_wakkanai", "basis": "옛 자리의 끝 이어짐"},
+{"id": "r8-r13-chofu-old", "round": 8, "cause": null, "kind": "link", "route": "r_sagamihara_line", "node": "n_chofu_keio_old", "other_line": "l_keio_line", "link_kind": "continue", "day": "1952-06-01", "basis": "옛 調布에서 갈라지던 多摩川支線"},
+{"id": "r8-r13-furuichi-old", "round": 8, "cause": null, "kind": "link", "route": "r_nagano_line_kintetsu", "node": "n_furuichi_kintetsu_old", "other_line": "l_minami_osaka_line", "link_kind": "continue", "day": "1960-06-01", "next": "n_domyoji", "basis": "옛 古市에서 시작하던 長野線"},
+{"id": "r8-r13-chusetsu-new", "round": 8, "cause": null, "kind": "link", "route": "r_ibi_line", "node": "n_chusetsu", "other_line": "l_gifushinai_line", "link_kind": "continue", "day": "1980-06-01", "next": "n_soden", "basis": "이전 뒤 새 자리의 끝 이어짐"}
 ]
 }

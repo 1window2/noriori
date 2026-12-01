@@ -12,10 +12,9 @@ from en_rules import hepburn,load_fix,fix_station
 import en_rules
 from lib import HT,source_on,_rows,ROOT as _ROOT
 
-# 운행 계통은 표가 짧아 손으로 적는다. 운행 계통 정의(services.json)에 en이 있으면 그것을 쓴다
-# 정의에서 빠진 옛 운행 계통 ID(湘南新宿ライン _ty·_ys 등)의 이름은 만들지 않는다
+# 운행 계통 영어 이름은 정의(services.json)의 en이다
 _sv=json.load(open(os.path.join(ROOT,'data','overrides','services.json'),encoding='utf-8'))
-SERVICES={k:v for k,v in HT['SERVICES'].items() if k in {s['id'] for s in _sv}}
+SERVICES={}
 for _s in _sv:
     # 범위의 en dash는 계통 이름처럼 ~로 쓴다 (Nara Line (Kyoto~Nara)). 영어 이름은 ASCII만이다
     if _s.get('en'):SERVICES[_s['id']]=_s['en'].replace('–','~').replace('—','~')

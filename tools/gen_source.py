@@ -65,8 +65,6 @@ for x in N5:
     for a,k in x.get('kana',{}).items():
         if 'node:'+a not in KANA:KANA['node:'+a]=k;KSRC['node:'+a]=('n05',set())
         if KSRC.get('node:'+a,('',))[0]=='n05' and kata2hira(KANA['node:'+a])==kata2hira(k):KSRC['node:'+a][1].add(x.get('cn') or '')
-_g=os.path.join(ROOT,'data','overrides','kana_est_report.json')
-GUESS=set(json.load(open(_g,encoding='utf-8')).get('guess',[])) if os.path.exists(_g) else set()
 OPKO=json.load(open(os.path.join(ROOT,'data','overrides','operators_ko.json'),encoding='utf-8')) if os.path.exists(os.path.join(ROOT,'data','overrides','operators_ko.json')) else {}
 SD=list(csv.DictReader(open(DB+'/station.csv',encoding='utf-8')))
 SL=list(csv.DictReader(open(DB+'/line.csv',encoding='utf-8')))
@@ -942,8 +940,8 @@ for p in parts:
             pa,pb=nodes[nid(a)]['pt'],nodes[nid(b)]['pt'];f=(o.km-a.km)/(b.km-a.km)
             nd['pt']=(round(pa[0]+(pb[0]-pa[0])*f,6),round(pa[1]+(pb[1]-pa[1])*f,6));nd['pt_src']='interpolated';nd['closed_sd']='1'
 # 도도부현이 비면 가장 가까운 역에서, 좌표도 없으면 같은 부품의 이웃 역에서 채운다. 이웃도 없는 독립 노선은 표로
-for k_,v_ in {'n_daikanbo':'16','n_murodo':'16','n_raiden':'16','n_kurobe_dam':'16','n_ogizawa':'20','n_ueno_zoo_east_garden':'13','n_ueno_zoo_west_garden':'13','n_seibu_chichibu_through':'11','n_seibu_chichibu_ohanabatake_side':'11','n_ise_nakagawa_uehommachi_side':'24','n_ise_nakagawa_nagoya_side':'24'}.items():
-    if k_ in nodes:nodes[k_]['pref']=v_;nodes[k_]['pref_src']='hand'
+for k_,v_ in HT['NODE_PREF'].items():
+    nodes[k_]['pref']=v_;nodes[k_]['pref_src']='hand'
 # 도도부현의 출처: station_database 주소(sd)와 손 값(hand)은 믿고, 그 밖은 빌린 값(borrow)이라 마지막에 좌표 폴리곤이 정한다.
 # 가장 가까운 노드에서 빌리면 해협 건너 다른 현 역을 집는다(長関線 4역이 門司 쪽 福岡, 2회차 종합 K29). 같은 부품의 이웃 역에서만 빌린다
 for n in nodes.values():
@@ -1076,7 +1074,6 @@ for lk,ps,ch in sorted(line_rel,key=lambda x:x[0][0]!='jr'):
         for a in c.alts:build_chain(a,l,alt='old',host=c)
 
 WS=json.load(open(os.path.join(IMP,'wiki','station.json'),encoding='utf-8'))
-COSHORT=HT['COSHORT']
 ws_stat=collections.Counter()
 PREF='北海道 青森県 岩手県 宮城県 秋田県 山形県 福島県 茨城県 栃木県 群馬県 埼玉県 千葉県 東京都 神奈川県 新潟県 富山県 石川県 福井県 山梨県 長野県 岐阜県 静岡県 愛知県 三重県 滋賀県 京都府 大阪府 兵庫県 奈良県 和歌山県 鳥取県 島根県 岡山県 広島県 山口県 徳島県 香川県 愛媛県 高知県 福岡県 佐賀県 長崎県 熊本県 大分県 宮崎県 鹿児島県 沖縄県'.split()
 ws_miss=[]
@@ -1109,7 +1106,7 @@ def ws_for(nd,q):
     def opm(b):
         s=b.get('ops') or ''
         if jr and re.search('旅客鉄道|国有鉄道|JR|鉄道省',s):return True
-        return any(x in s or COSHORT.get(x,'\0') in s or x[:3] in s for x in cns)
+        return any(x in s or x[:3] in s for x in cns)
     pref=nd.get('pref')
     pn=PREF[int(pref)-1] if pref and str(pref).isdigit() and 0<int(pref)<=47 else None
     ln=q.name
@@ -1507,7 +1504,7 @@ def named(y,T):
         if nm and ((len(nm)>=3 and nm in T) or any(nm+x in T for x in('駅','停留場','電停'))):return True
     return False
 def line_or_op(y,T):
-    return any(l and l in T for l in node_lines[y['id']]) or any(c and (c in T or c[:3] in T or COSHORT.get(c,'\0') in T) for c in y['cns'])
+    return any(l and l in T for l in node_lines[y['id']]) or any(c and (c in T or c[:3] in T) for c in y['cns'])
 evid=set()
 for (a,b),L in grid.items():
     near=[]
@@ -1668,7 +1665,7 @@ for n in nodes.values():
         hk=kata2hira(kana)
         v=ko.NW.get((n.get('sdname') or '')+'|'+hk) or ko.NW.get(re.sub(r'[（(].*?[)）]','',n['name']).strip()+'|'+hk) or ko.NW.get(n['nm']+'|'+hk)
         if v:t,src=v[0],v[1]
-        else:t=ko.station(hk,n['name']);src='estimated' if 'node:'+n['name'] in GUESS else 'rule'
+        else:t=ko.station(hk,n['name']);src='estimated' if n.get('_namekey') and KSRC.get(n['_namekey'],('',))[0]=='est' else 'rule'
         if n['name'].endswith('駅') and t.endswith('에키'):t=t[:-2]+'역'
     elif w.get('ko'):
         t=re.sub(r'\s*\(.*?\)\s*','',w['ko']);t=t[:-1] if t.endswith('역') else t;src='wikidata'
@@ -1749,8 +1746,6 @@ for i,l in linesout.items():
             if nm_.startswith(pj_) and len(nm_)>len(pj_):
                 nm_=nm_[len(pj_):]
                 if kn_ and kn_.startswith(pk_):kn_=kn_[len(pk_):]
-    # 공영 지하철도 사업자 이름(〇〇시 교통국) 대신 지하철 브랜드를 머리로 쓴다 (hand_tables SUBWAYKO)
-    if l['type']=='subway' and cn.get('name_ja') in HT['SUBWAYKO']:cko=HT['SUBWAYKO'][cn['name_ja']]
     same=bool(sdn) and znorm(l['name_ja'])!='' and (znorm(l['name_ja']) in znorm(sdn) or znorm(sdn) in znorm(l['name_ja'])) and l['rule_class']!='extra' and l['name_ja'] not in('本線','鋼索線','幹線')
     lk_=(cn.get('name_ja',''),l['name_ja'])
     if lk_ in LINEKO:t,src=LINEKO[lk_],'hand'
@@ -1822,7 +1817,7 @@ def _stem(t):return hashlib.md5(t.encode()).hexdigest()[:14]
 LDOC_RN={}
 for i,l in linesout.items():
     co_=ops.get(oid(l['family'][1:]),{}).get('name_ja','') if l['family']!='jr' else ''
-    for t in [re.sub(r'^JR','',re.sub(r'[（(].*?[)）]','',l['sd']).strip()) if l.get('sd') else None,l['name_ja'],COSHORT.get(co_,'')+l['name_ja'] if co_ else None,co_+l['name_ja'] if co_ else None]:
+    for t in [re.sub(r'^JR','',re.sub(r'[（(].*?[)）]','',l['sd']).strip()) if l.get('sd') else None,l['name_ja'],co_+l['name_ja'] if co_ else None]:
         if t and _stem(t) in RNL:LDOC_RN[i]=RNL[_stem(t)]['rows'];break
 node_lids=collections.defaultdict(set)
 for lk,ps,ch in line_rel:
@@ -2137,7 +2132,7 @@ print('같은 계통 다른 노드와 겹친 옛 이름 버림(N05)',len(_drop),
 print('같은 계통 다른 노드와 겹친 위키 옛 이름(확인 목록)',len(_conf_wiki),sorted(_conf_wiki,key=str)[:40])
 aliases=[dict(entity_type='node',id=k_,lang='ja',text=nodes[k_]['name'],kind='noritsubushi') for k_ in JAFIX]
 aliases+=old_alias
-for i_,v_ in {'l_rias_line':['北リアス線','南リアス線']}.items():
+for i_,v_ in HT['LINE_ALIAS'].items():
     for t_ in v_:aliases.append(dict(entity_type='line',id=i_,lang='ja',text=t_,kind='old_title'))
 # 감사에서 고친 값 (data/overrides/node_fix.json, line_fix.json)
 NFIX=json.load(open(os.path.join(ROOT,'data','overrides','node_fix.json'),encoding='utf-8'))
@@ -2203,7 +2198,8 @@ for x in names:
     f_=NFIX.get(x['id']) or {}
     if not f_.get('kana') or f_.get('ko') or x['id'] not in _jk or re.search(r'[（(]|信号|乗降場$|停車場$|駅$|ドリームランド',_jk[x['id']][0]):continue
     t_=ko.station(kata2hira(_jk[x['id']][1]),_jk[x['id']][0])
-    if t_ and t_!=x['text']:x['text']=t_;x['source']='rule';_kore+=1
+    # 확정 읽기(node_fix)와 같은 글자여도 추정 읽기로 만든 표시는 뗀다
+    if t_ and (t_!=x['text'] or x['source']=='estimated'):x['text']=t_;x['source']='rule';_kore+=1
 print('고친 읽기로 다시 만든 규칙 한국어',_kore)
 _hasb={(x['id'],x['lang']) for x in names if x['entity_type']=='node' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
 _kfill=collections.Counter()
@@ -2363,7 +2359,7 @@ for f in('jr','private'):
     for fx in json.load(open(os.path.join(ROOT,'data','overrides','km_fix.json'),encoding='utf-8')):
         hit=[e for e in edges.values() if {e['a'],e['b']}=={fx['a'],fx['b']}]
         if not hit and ONLY is None:raise SystemExit(f"km_fix.json 행에 맞는 edge가 없습니다: {fx['a']}–{fx['b']}")
-        for e in hit:km[e['id']]=fx['km'];kmsrc[e['id']]='wikipedia'
+        for e in hit:km[e['id']]=fx['km'];kmsrc[e['id']]=fx.get('source','wikipedia')
     dump(f'km/{f}.yaml',[dict(edge=e['id'],km=km[e['id']],source=kmsrc[e['id']]) for e in edges.values() if e['seed_line'] in ls],'edge별 영업km')
     dump(f'events/{f}.yaml',[e for fa,e in EV if fam(fa)==f],'사건')
 dump('groups/groups.yaml',[dict(id=g) for g in sorted(set(gids.values()))],'같은 역 묶음')

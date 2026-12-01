@@ -3,6 +3,7 @@
 import sys,os,json,sqlite3,collections
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+from rules import FLOOR,ovr,dhi
 # 원천 대조 값(audit_ext, gen_report, n_totals)은 로컬에만 있다. 없으면 그 줄을 빼고 알린다
 OUT=sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'docs','db-status.md')
 def opt(p):
@@ -40,7 +41,8 @@ pos=ver['위치']
 # 행은 (선 유무, 출처, 수)다. 출처 열이 생기기 전 판은 (선 유무, 수)였다
 geo=collections.Counter()
 for row in ver['선형 있는 edge']:geo[row[0] or 'none']+=row[-1]
-curgeo=rep.get('geometry_rate')
+wcnt=rep.get('warning_counts') or {k:len(v) for k,v in (rep.get('warnings') or {}).items()}
+GSRC={'n02':'N02','n05':'N05','osm':'OSM','hand':'손으로 확인한 경로','rule':'규칙 직선(나뉜 역 같은 km 점)',None:'선 없음'}
 last=one('select count(*) from edge_life where last_service is not null')
 reason=dict(m.execute('select close_reason,count(*) from edge_life where close_reason is not null group by 1'))
 out=f"""# noriori DB 현황
@@ -59,9 +61,14 @@ out=f"""# noriori DB 현황
 | 사건 | {rep['events']} |
 | 계통 위 역 행 | {rep['route_stop']} |
 | 이어짐·분기·환승 링크 | {rep['route_link']} (이어짐 {one("select count(*) from route_link where kind='continue'")}, 분기 {one("select count(*) from route_link where kind='branch'")}, 환승 {one("select count(*) from route_link where kind='transfer'")}) |
+| 흐름을 모르는 환승 링크(flow unknown) / 방향 없는 분기 | {one("select count(*) from route_link where kind='transfer' and flow='unknown'")} / {one("select count(*) from route_link where kind='branch' and side is null")} |
 | 환승 묶음 | {rep['hubs']} |
 | 분기 지점 | {rep['junctions']} |
 | 열람 전용 | 역 {one('select count(*) from archive_stop')}, 노선 {one('select count(*) from archive_line')} |
+| 역 이전 쌍(node_move) | {one('select count(*) from node_move')} |
+| 나뉜 역(station_split) / 나눈 노드(node_split) | {one('select count(*) from station_split')} / {len(ovr('node_split.json'))} |
+| 승계 켬일 때만 보이는 행(구선로 이음 / 폐역 정차) | {one('select count(*) from route_link_carryover')} / {one('select count(*) from route_stop_carryover')} |
+| 도도부현 경계를 넘는 구간 | {one('select count(*) from (select edge_id from edge_pref group by 1 having count(*)>1)')} (선형이 없어 반씩 나눈 것 {one('select count(distinct edge_id) from edge_pref where approx=1')}) |
 
 ## 구축 단계별 현행 km
 
@@ -93,7 +100,7 @@ out+=f"""
 | 사업자별 현행 km, 노리츠부시 표 대조 | {f'{len(nt)}개 중 불일치 {len(bad)}' if nt else SKIP} |
 | 컴파일 구조 검사 오류 | {sum(rep['errors'].values()) if rep['errors'] else 0} |
 | 해결 못 한 시드 항목 | {len(gen['pending']) if gen else SKIP} |
-| 계통 km 경고 | {f"{len((rep.get('warnings') or {}).get('route_km',[]))}건 (폐선 계통, 이관 뒤 구간의 km를 현행값으로 쓰면서 생긴 0.5km 이내 차이)" if nt else SKIP} |
+| 계통 km 경고 | {f"{wcnt.get('route_km',0)}건 (폐선 계통, 이관 뒤 구간의 km를 현행값으로 쓰면서 생긴 0.5km 이내 차이)" if nt else SKIP} |
 | 역 간격, 위키 노선도 대조 | {f"{wk['pairs']}쌍 중 {wk['ok']}쌍 일치 ({wk['rate']*100:.1f}%, 0.25km 기준)" if wk else SKIP} |
 | 현행 역 이름, station_database 대조 | {f"우리 {nm_['db']}, 원자료 {nm_['sd']}, 공통 {nm_['both']}" if nm_ else SKIP} |
 | JR→타사 이관 | {f"{len(gen['transfers'])}건" if gen else SKIP} |
@@ -113,29 +120,26 @@ out+=f"""
 | 위치 미확인 구간 표식(선이 없는 폐지 구간, §7.3) | {one('select count(*) from map_marker')} |
 | 노선 지도 표시 / 기록 가능 (coverage, §2.11) | {one("select count(*) from coverage where grade='지도 표시'") if 'coverage' in TABLES else '-'} / {one("select count(*) from coverage where grade!='지도 표시'") if 'coverage' in TABLES else '-'} |
 
-선형은 N02 2005~2024판에서 만들고, N02에 없는 구간은 OSM 선형을 `rail-osm.pmtiles`로 따로 냅니다. 위 수는 N02 선형만 셉니다.
+선형은 N02 2005~2024판과 N05에서 만들고, 없는 구간은 OSM 선형을 `rail-osm.pmtiles`로 따로 냅니다. 위 수는 모든 출처를 셉니다.
 
+| 선형 출처 | edge | km |
+|---|---|---|
+"""
+for s_,c_,k_ in m.execute('select geometry_source,count(*),sum(km) from edge e join edge_km k on k.edge_id=e.id group by 1 order by 2 desc'):out+=f'| {GSRC.get(s_,s_)} | {c_} | {km(k_)} |\n'
+out+=f"""
 ## 날짜
 
 | 항목 | 값 |
 |---|---|
-| 개업일 없는 구간 행 | {ver['날짜 없는 개업 edge']} / {rep['attr']} (대부분 옛 사철) |
-| 폐지일 없는 폐역 | {ver['날짜 없는 폐역']} / {ver['폐역']} |
+| 시작이 범위·해·달인 구간 행 | {one("select count(*) from edge_attr where valid_from_lo<>valid_from_hi")} / {rep['attr']} |
+| 끝이 범위·해·달인 폐역 정차 | {one("select count(*) from route_stop where is_stop=1 and valid_to<>'ongoing' and valid_to_lo<>valid_to_hi")} / {ver['폐역']} |
 | 기준일 전 여객 종료 edge | {ver['기준일 이전 폐지 edge']} (여객 영업은 끝났지만 법적 폐지가 기준일 뒤라 수록) |
 | 마지막 운행일이 따로 있는 edge | {last} |
 | 폐지 사유 | 폐지 {reason.get('abolished',0)}, BRT {reason.get('brt',0)}, 정기 영업 없음 {reason.get('no_regular_service',0)}, 이설 {reason.get('relocated',0)} |
 
 ## 사람이 정한 값 (`data/overrides/`)
 
-| 파일 | 내용 |
-|---|---|
-| `lines_ko.json`, `lines_kana.json` | 원자료 이름과 공식 노선명이 다른 노선의 한글 이름과 읽기 |
-| `kana.json`, `kana_est.json` | 역 읽기. `kana_est.json`의 일부는 한자로 추정한 값이고 한글 이름 출처가 `estimated`로 표시됩니다 ({est}건) |
-| `operators_ko.json`, `names_ko.json` | 사업자와 개별 역의 한글 이름 |
-| `services.json` | 운행 계통 {one('select count(*) from service')}개 |
-| `old_hand.json`, `old_history.json` | 문서에서 옮긴 옛 노선과 구간별 이력 |
-
-코드 안의 표: 3섹 개명 대응(`RENAME`), BRT 첫날(`BRTDAY`), 재해 뒤 마지막 운행일(`SVC`), 앞선 사업자(`OPHIST`), 열람 전용 폐지일(`ARCH_CLOSE`).
+파일마다 읽는 곳과 뜻은 [data/README.md](../data/README.md)에 있습니다. 한자로 추정한 읽기(`kana_est.json`, 한글 이름 출처 `estimated`)는 {est}건, 운행 계통은 {one('select count(*) from service')}개입니다.
 
 ## 알려진 한계
 
@@ -147,10 +151,10 @@ out+=f"""
 - **열람 전용 폐선**: 역 목록·순서·km를 확정하지 못한 노선은 열람 전용이라 기록할 수 없습니다.
 - **나무위키**: 한글 이름은 나무위키 표제어 표기를 출처로 씁니다. 표제어 표기만 사실로 취급하고 출처를 표기합니다.
 - **1950년 이전 역 개업일**: 일부는 신호장·화물 개설일이 남아 있습니다. 탑승 기준일 전이라 기록과 통계에는 영향이 없고 연도 표시만 다를 수 있습니다.
-- **구간 km 이력**: `edge_km`은 구간당 한 값입니다. 3섹으로 넘어간 구간은 국철 시기 표의 km와 역 사이가 0.2~1km 다를 수 있습니다 (노선 합계는 같음). 승계 끔 역대 분모가 조금 달라집니다.
-- **역명 이력**: 역 문서 연혁에서 자동으로 뽑았습니다 ({n.execute("select count(*) from name where valid_to is not null").fetchone()[0]}행). 사철 문서 일부는 빠졌습니다. 한글 표기가 없는 옛 이름은 현행 한글로 보입니다.
-- **불통 이력**: 지금 끊긴 구간 {one("select count(distinct edge_id) from edge_life where status='suspended' and valid_to='ongoing'")}개 edge와 동일본 대지진, 2010년대 호우 등 주요 장기 불통만 넣었습니다. 몇 달 이내의 불통은 없습니다.
-- **기준일 뒤 폐지인데 열람 전용**: {one("select count(*) from archive_line where closed>='1950-01-01'")}개 노선은 km를 못 구해 기록할 수 없습니다.
+- **구간 km 이력**: 노선 시대 km는 `edge_km_era`({one('select count(*) from edge_km_era')}행), 날짜로 바뀐 공식 km는 `edge_km_period`({one("select count(*) from edge_km_period where source='km_era_period'")}행)에 있습니다. 앱은 노선 시대 km만 쓰고 날짜별 km는 아직 쓰지 않습니다.
+- **역명 이력**: 역 문서 연혁, N05, 손 개칭(`renames_hand.json`)에서 왔습니다 ({n.execute("select count(*) from name where valid_to is not null").fetchone()[0]}행). 사철 문서 일부는 빠졌습니다. 읽기를 모르는 옛 이름은 지금 이름과 옛 표기를 함께 보입니다.
+- **불통 이력**: 지금 끊긴 구간 {one("select count(distinct edge_id) from edge_life where status='suspended' and valid_to='ongoing'")}개 edge를 포함해 30일 이상 닫힌 불통을 넣었습니다(DESIGN §17). 30일이 안 되는 불통은 없습니다.
+- **기준일 뒤 폐지인데 열람 전용**: {sum(1 for (c_,) in m.execute('select closed from archive_line where closed is not null') if dhi(c_)>FLOOR)}개 노선은 km를 못 구해 기록할 수 없습니다.
 
 ## 다시 만들기
 

@@ -472,16 +472,6 @@
    "src": "https://ja.wikipedia.org/w/index.php?title=%E6%9D%B1%E4%BA%AC%E9%83%BD%E9%9B%BB%E8%BB%8A&oldid=110874184 運転系統表"
   },
   {
-   "at": "n_yotsuyamitsuke",
-   "x": "l_shinjuku_line_toden",
-   "y": "l_ushigome_line",
-   "x_toward": "n_yotsuya_sanchome_toei",
-   "y_toward": "n_ichigayamitsuke",
-   "system": "10系統",
-   "why": "都電 10系統: 四谷三丁目 -（l_shinjuku_line_toden）- 四谷見附 -（l_ushigome_line）- 市ヶ谷見附",
-   "src": "https://ja.wikipedia.org/w/index.php?title=%E6%9D%B1%E4%BA%AC%E9%83%BD%E9%9B%BB%E8%BB%8A&oldid=110874184 運転系統表"
-  },
-  {
    "at": "n_ichigayamitsuke",
    "x": "l_ushigome_line",
    "y": "l_ichigaya_line",
@@ -519,16 +509,6 @@
    "y_toward": "n_tsukishima_toden",
    "system": "11系統",
    "why": "都電 11系統: 日比谷公園 -（l_tsukiji_line）- 築地 -（l_kachidokibashi_line）- 月島",
-   "src": "https://ja.wikipedia.org/w/index.php?title=%E6%9D%B1%E4%BA%AC%E9%83%BD%E9%9B%BB%E8%BB%8A&oldid=110874184 運転系統表"
-  },
-  {
-   "at": "n_yotsuyamitsuke",
-   "x": "l_shinjuku_line_toden",
-   "y": "l_ushigome_line",
-   "x_toward": "n_shinjuku_ekimae",
-   "y_toward": "n_ichigayamitsuke",
-   "system": "12系統",
-   "why": "都電 12系統: 新宿駅前 -（l_shinjuku_line_toden）- 四谷見附 -（l_ushigome_line）- 市ヶ谷見附",
    "src": "https://ja.wikipedia.org/w/index.php?title=%E6%9D%B1%E4%BA%AC%E9%83%BD%E9%9B%BB%E8%BB%8A&oldid=110874184 運転系統表"
   },
   {
@@ -1009,16 +989,6 @@
    "y_toward": "n_marunouchi_1_chome",
    "system": "28系統",
    "why": "都電 28系統: 東陽公園前 -（l_susaki_line）- 永代橋 -（l_chiyodabashi_line）- 丸ノ内一丁目",
-   "src": "https://ja.wikipedia.org/w/index.php?title=%E6%9D%B1%E4%BA%AC%E9%83%BD%E9%9B%BB%E8%BB%8A&oldid=110874184 運転系統表"
-  },
-  {
-   "at": "n_marunouchi_1_chome",
-   "x": "l_chiyodabashi_line",
-   "y": "l_marunouchi_line_toei",
-   "x_toward": "n_eitaibashi",
-   "y_toward": "n_tochomae_toei",
-   "system": "28系統",
-   "why": "都電 28系統: 永代橋 -（l_chiyodabashi_line）- 丸ノ内一丁目 -（l_marunouchi_line_toei）- 都庁前",
    "src": "https://ja.wikipedia.org/w/index.php?title=%E6%9D%B1%E4%BA%AC%E9%83%BD%E9%9B%BB%E8%BB%8A&oldid=110874184 運転系統表"
   },
   {

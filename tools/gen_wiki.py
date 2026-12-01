@@ -90,6 +90,7 @@ for k_ in load('km'):
 _rkm={};_rid={r['id']:r for r in routes}
 _epair=collections.defaultdict(list)
 for e in edges:_epair[frozenset((e['a'],e['b']))].append(e)
+_MVNEW={mv['old']:mv['new'] for mv in json.load(open(os.path.join(ROOT,'data','overrides','moved.json'),encoding='utf-8'))}
 def rkm(rid):
     """계통의 노드별 누적 영업km. 컴파일의 계통 km 축과 같게 잰다(compile.py route_rank): 본선 계통은 그 노선의 지금 칸(옛 선로 alt old 빼고,
     다른 계통 전용 칸 빼고)으로 km 최단 거리, 옛 선로 역은 그 뒤에 옛 칸으로. 지선·옛 경로 계통은 그 계통 칸만. 경로를 칸 수로 고르면
@@ -122,6 +123,10 @@ def rkm(rid):
                         if nd<o.get(m,1e12) and m not in fixed:o[m]=nd;heapq.heappush(pq,(nd,m))
             relax(False,set());relax(True,set(o))
             # 칸 km를 몰라 닿지 못한 노드는 값이 없다. 쓰는 쪽이 앞뒤 역 둘 다 값이 있을 때만 환산한다
+            # 기점 너머 옛 자리(moved.json: 高松（旧）·忠節（旧））는 음수 km이고 지금 기점이 0이다(compile.py와 같은 축, 8회차 2026-12-02)
+            q_=sorted(o,key=lambda n:round(o[n],3));k_=0
+            while k_<len(q_) and q_[k_] in _MVNEW:k_+=1
+            if 0<k_<len(q_) and q_[k_] in {_MVNEW[n] for n in q_[:k_]}:b_=o[q_[k_]];o={n:v-b_ for n,v in o.items()}
         _rkm[rid]=o
     return _rkm[rid]
 st_line=collections.defaultdict(set)
@@ -756,7 +761,7 @@ TH=[];TH_SKIP=[]
 # (최종 DB의 n_monzen_nakacho_toden처럼 손 표 작성자가 보는 ID를 그대로 쓸 수 있게, 5회차 옛 평면 교차 2차 2026-11-25)
 _SPLIT_NEW={x_['new_id']:(x_['node'],set(x_['move_lines'])) for x_ in json.load(open(os.path.join(ROOT,'data','overrides','node_split.json'),encoding='utf-8'))}
 for x_ in HT.get('THROUGH',[]):
-    for p_,q_,n_,rr_,sd_ in ((x_['a'],x_['b'],x_['at'][0],x_.get('b_route'),x_.get('a_side')),(x_['b'],x_['a'],x_['at'][1],x_.get('a_route'),x_.get('b_side'))):
+    for p_,q_,n_,rr_,sd_,ow_ in ((x_['a'],x_['b'],x_['at'][0],x_.get('b_route'),x_.get('a_side'),x_.get('a_own')),(x_['b'],x_['a'],x_['at'][1],x_.get('a_route'),x_.get('b_side'),x_.get('b_own'))):
         if n_ not in nodes and n_ in _SPLIT_NEW:
             if p_ not in _SPLIT_NEW[n_][1]:raise SystemExit(f'THROUGH 행이 나뉜 노드의 옮길 노선이 아닌 노선에 걸렸습니다: {p_} {n_}')
             n_=_SPLIT_NEW[n_][0]
@@ -766,6 +771,8 @@ for x_ in HT.get('THROUGH',[]):
         j=dict(line=p_,other=q_,at=n_,source=x_.get('src') or 'hand',verified=True,valid=[x_.get('from'),x_.get('to') or 'ongoing'],continue_=True)
         if rr_:j['other_route']=rr_
         if sd_:j['side']=sd_
+        # 이 행이 걸리는 자기 쪽 계통(a_own·b_own). 같은 역에 서는 같은 노선의 다른 계통에는 걸리지 않는다(塩尻: 洗馬·みどり湖 쪽 행이 小野 쪽 계통에 걸리지 않게, 8회차 2026-12-02)
+        if ow_:j['own_route']=ow_
         # 여객 직통 기간만 적은 행(passenger_only): 선로 연결은 기간 밖에도 자동 판정대로 남는다(11회차 S3)
         if x_.get('passenger_only'):j['_po']=True
         TH.append(j)

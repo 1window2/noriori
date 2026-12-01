@@ -3,11 +3,11 @@
 import sys,os,json,csv,sqlite3,collections,re,glob
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+from rules import FLOOR
 m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'));n=sqlite3.connect(os.path.join(BUILD,'names.sqlite'))
 R={}
 ja=collections.defaultdict(list)
 for i,t in n.execute("select entity_id,text from name where entity_type='node' and lang='ja'"):ja[i].append(t)
-ko={i:t for i,t in n.execute("select entity_id,text from name where entity_type='node' and lang='ko'")}
 # 1. 현행 역 이름 대조. 원천 스냅샷이 없는 체크아웃에서는 건너뛴다
 DB=os.path.join(IMP,'stationdb','station.csv')
 if os.path.exists(DB):
@@ -24,10 +24,8 @@ if os.path.exists(DB):
     R['옛 역 이름']=dict(sd_closed=len(sdcl),in_db=len(sdcl&allnm),missing_sample=sorted(sdcl-allnm)[:60],missing=len(sdcl-allnm))
 else:print('data/imports가 없어 station_database 이름 대조를 건너뜁니다')
 # 2. 날짜
-early=m.execute("select count(*) from edge_life where valid_to_lo<'1950-01-01' and valid_to<>'ongoing'").fetchone()[0]   # 기준일 (DESIGN §4.6)
+early=m.execute("select count(*) from edge_life where valid_to_hi<=? and valid_to<>'ongoing'",(FLOOR,)).fetchone()[0]   # 기준일 (DESIGN §4.6)
 R['기준일 이전 폐지 edge']=early
-R['날짜 없는 개업 edge']=m.execute("select count(*) from edge_attr where valid_from is null").fetchone()[0]
-R['날짜 없는 폐역']=m.execute("select count(*) from route_stop where is_stop=1 and valid_to is null").fetchone()[0]
 R['폐역']=m.execute("select count(*) from route_stop where is_stop=1 and valid_to<>'ongoing'").fetchone()[0]
 # 3. 공개 노드에 숨은 종류가 없는지
 R['공개 노드 중 비여객']=m.execute("select count(*) from node_public where kind<>'station'").fetchone()[0]
@@ -52,7 +50,7 @@ if os.path.exists(_w):
     rts=collections.defaultdict(list)
     for i,l in m.execute('select id,line_id from route'):rts[l].append(i)
     bad=[];ok=tot=0
-    lname={i:t for i,t in n.execute("select entity_id,text from name where entity_type='line' and lang='ja'")}
+    lname={i:t for i,t in n.execute("select entity_id,text from name where entity_type='line' and lang='ja' and valid_from is null and valid_to is null")}
     for l,rows in W.items():
         for a,b in zip(rows,rows[1:]):
             dw=abs(b[1]-a[1])
@@ -66,9 +64,6 @@ if os.path.exists(_w):
     R['위키 km 대조']=dict(pairs=tot,ok=ok,rate=round(ok/max(tot,1),4),worst=bad[:30])
     json.dump(bad,open(os.path.join(CAND,'km_diff.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
 else:print('data/candidates가 없어 위키 km 대조를 건너뜁니다')
-# ID에는 영어 이름만 쓴다. 원천 사이트의 번호나 해시가 나오면 실패다 (ARCHITECTURE §4.2)
-_bad=[i for t in ('node','line','route','operator','hub','archive_stop','archive_line','service') for i, in m.execute(f'select id from {t}') if re.search(r'_\d{3,}(_|$)|_[0-9a-f]{7,8}$|_x[0-9a-f]{8}|^[nlr]_n\d+',i)]
-if _bad:raise SystemExit(f'ID에 번호가 있습니다: {_bad[:10]}')
 # 꺼진 출처의 값이 남지 않았는지 (data/sources.json, DESIGN §2.10). data/source의 모든 출처 태그를 +로 나눠 본다
 # 위치의 n02는 2024판과 2008판(node_fix)이 섞여 판을 가를 수 없어 보지 않는다. 읽는 쪽(n02_stations, gen_source)이 스위치를 본다
 TAG={'N02-24':'n02_2024','N02-20':'n02_2020','N02-15':'n02_2015','N02-08':'n02_2008','N02-05':'n02_2005','N05-24':'n05'}

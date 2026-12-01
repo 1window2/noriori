@@ -308,3 +308,7 @@
 - {"patch": "add", "entity_type": "operator", "id": "o_yakuri_tozan_railway", "lang": "ja", "text": "八栗登山鉄道", "source": "hand"}
 - {"patch": "add", "entity_type": "operator", "id": "o_yakuri_tozan_railway", "lang": "ko", "text": "야쿠리 등산철도", "source": "hand"}
 - {"patch": "add", "entity_type": "operator", "id": "o_yakuri_tozan_railway", "lang": "en", "text": "Yakuri Tozan Railway", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_seika_kogyo", "lang": "ko", "text": "세이카 광업", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_seika_kogyo", "lang": "en", "text": "Seika Mining", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_besshi_kogyo", "lang": "ko", "text": "벳시 광업", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_besshi_kogyo", "lang": "en", "text": "Besshi Mining", "source": "hand"}

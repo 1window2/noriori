@@ -1,9 +1,4 @@
 {
-"n_aikawa_hankyu|吹田": {
-"kana": "すいた",
-"ko": "스이타",
-"en": "Suita"
-},
 "n_aikawa_hankyu|吹田町": {
 "kana": "すいたまち",
 "ko": "스이타마치",
@@ -55,6 +50,11 @@
 "en": "Ashikagamachi"
 },
 "n_asunarou_yokkaichi|近畿日本四日市": {
+"kana": "きんきにっぽんよっかいち",
+"ko": "킨키닛폰욧카이치",
+"en": "Kinkinippon'yokkaichi"
+},
+"n_asunarou_yokkaichi_old|近畿日本四日市": {
 "kana": "きんきにっぽんよっかいち",
 "ko": "킨키닛폰욧카이치",
 "en": "Kinkinippon'yokkaichi"
@@ -248,11 +248,6 @@
 "kana": "ごめんまちえきまえ",
 "ko": "고멘마치에키마에",
 "en": "Gomemmachi-Ekimae"
-},
-"n_gonokomae|一野坪": {
-"kana": "いちのつぼ",
-"ko": "이치노츠보",
-"en": "Ichinotsubo"
 },
 "n_goyu|本御油": {
 "kana": "もとごゆ",
@@ -685,11 +680,6 @@
 "ko": "이케다",
 "en": "Ikeda"
 },
-"n_kawanishi_kokutetsumae|池田駅前": {
-"kana": "いけだえきまえ",
-"ko": "이케다에키마에",
-"en": "Ikeda-Ekimae"
-},
 "n_kawayu_onsen|川湯": {
 "kana": "かわゆ",
 "ko": "카와유",
@@ -750,11 +740,6 @@
 "ko": "아키츠노",
 "en": "Akitsuno"
 },
-"n_kintetsu_gose|南和御所町": {
-"kana": "なんわごせまち",
-"ko": "난와고세마치",
-"en": "Nanwagosemachi"
-},
 "n_kintetsu_hatta|参急八田": {
 "kana": "さんきゅうはった",
 "ko": "산큐핫타",
@@ -765,11 +750,6 @@
 "ko": "킨키닛폰핫타",
 "en": "Kinkinipponhatta"
 },
-"n_kintetsu_hatta|関急八田": {
-"kana": "かんきゅうはった",
-"ko": "칸큐핫타",
-"en": "Kankyuhatta"
-},
 "n_kintetsu_kanie|参急蟹江": {
 "kana": "さんきゅうかにえ",
 "ko": "산큐카니에",
@@ -779,11 +759,6 @@
 "kana": "きんきにっぽんかにえ",
 "ko": "킨키닛폰카니에",
 "en": "Kinkinipponkanie"
-},
-"n_kintetsu_kanie|関急蟹江": {
-"kana": "かんきゅうかにえ",
-"ko": "칸큐카니에",
-"en": "Kankyukanie"
 },
 "n_kintetsu_shimoda|下田": {
 "kana": "しもだ",
@@ -969,11 +944,6 @@
 "kana": "にしくわな",
 "ko": "니시쿠와나",
 "en": "Nishikuwana"
-},
-"n_matsue_english_garden_mae|C.ティファニー庭園美術館前": {
-"kana": "しーてぃふぁにーていえんびじゅつかんまえ",
-"ko": "C.티파니테이엔비주츠칸마에",
-"en": "C. Tiffany Teien Bijutsukan-mae"
 },
 "n_meiden_akasaka|愛電赤坂": {
 "kana": "あいでんあかさか",
@@ -1205,11 +1175,6 @@
 "ko": "나미이타",
 "en": "Namiita"
 },
-"n_naruto_naruto|ゑびす前": {
-"kana": "えびすまえ",
-"ko": "에비스마에",
-"en": "Ebisumae"
-},
 "n_nawa_meitetsu|名和村": {
 "kana": "なわむら",
 "ko": "나와무라",
@@ -1396,11 +1361,6 @@
 "ko": "이나다타마가와",
 "en": "Inadatamagawa"
 },
-"n_nonoichi_hokuriku|野々市連絡": {
-"kana": "ののいちれんらく",
-"ko": "노노이치렌라쿠",
-"en": "Nonoichirenraku"
-},
 "n_nukajutaku_mae|大額": {
 "kana": "おおぬか",
 "ko": "오누카",
@@ -1525,11 +1485,6 @@
 "kana": "しんみなと",
 "ko": "신미나토",
 "en": "Shimminato"
-},
-"n_rokumanji|六萬寺": {
-"kana": "ろくまんじ",
-"ko": "로쿠만지",
-"en": "Rokumanji"
 },
 "n_rokumanji|牟礼": {
 "kana": "むれ",
@@ -1710,11 +1665,6 @@
 "kana": "たかとく",
 "ko": "타카토쿠",
 "en": "Takatoku"
-},
-"n_shin_tokorozawa_shinjuku_line_seibu|所沢御幸町": {
-"kana": "ところざわみゆきちょう",
-"ko": "토코로자와미유키초",
-"en": "Tokorozawamiyukicho"
 },
 "n_shinano_kawada|町川田": {
 "kana": "まちかわだ",
@@ -2076,6 +2026,5 @@
 "ko": "카리타",
 "en": "Karita"
 },
-"n_kodomonokuni_meitetsu|洲崎": {"kana": "すさき", "ko": "스사키", "en": "Susaki"},
 "n_tofugaura_kaigan|十府ヶ浦": {"kana": "とふがうら", "ko": "토후가우라", "en": "Tofugaura", "why": "읽기는 같은 지명 정식역 十府ヶ浦海岸(とふがうらかいがん, 노드 지금 이름 읽기)의 앞부분, 한국어·영어도 지금 이름(토후가우라카이간·Tofugaura-Kaigan)의 앞부분 (5회차 데이터 정리 2026-11-23; audit5 tohoku_2-011)"}
 }

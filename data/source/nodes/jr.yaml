@@ -333,6 +333,7 @@
 - {"id": "n_yuchi", "kind": "station", "group": "g_yuchi", "pref": "1"}
 - {"id": "n_bakkai", "kind": "station", "group": "g_bakkai", "pref": "1"}
 - {"id": "n_minami_wakkanai", "kind": "station", "group": "g_minami_wakkanai", "pref": "1"}
+- {"id": "n_minami_wakkanai_old", "kind": "station", "group": "g_minami_wakkanai", "pref": "1", "export_name": "南稚内【旧】"}
 - {"id": "n_wakkanai", "kind": "station", "group": "g_wakkanai", "pref": "1"}
 - {"id": "n_minami_nagayama", "kind": "station", "group": "g_minami_nagayama", "pref": "1"}
 - {"id": "n_higashi_asahikawa", "kind": "station", "group": "g_higashi_asahikawa", "pref": "1"}
@@ -1516,9 +1517,12 @@
 - {"id": "n_yabukami", "kind": "station", "group": "g_yabukami", "pref": "15"}
 - {"id": "n_sasakino", "kind": "station", "group": "g_sasakino", "pref": "7"}
 - {"id": "n_niwasaka", "kind": "station", "group": "g_niwasaka", "pref": "7"}
-- {"id": "n_akaiwa", "kind": "station", "group": "g_akaiwa", "pref": "7"}
-- {"id": "n_itaya", "kind": "station", "group": "g_itaya", "pref": "6"}
+- {"id": "n_akaiwa_old", "kind": "station", "group": "g_akaiwa_old", "pref": "7", "export_name": "赤岩【旧】"}
+- {"id": "n_akaiwa", "kind": "station", "group": "g_akaiwa_old", "pref": "7"}
+- {"id": "n_itaya_old", "kind": "station", "group": "g_itaya_old", "pref": "6", "export_name": "板谷【旧】"}
+- {"id": "n_itaya", "kind": "station", "group": "g_itaya_old", "pref": "6"}
 - {"id": "n_toge", "kind": "station", "group": "g_toge", "pref": "6"}
+- {"id": "n_toge_old", "kind": "station", "group": "g_toge", "pref": "6", "export_name": "峠【旧】"}
 - {"id": "n_osawa_ou_main", "kind": "station", "group": "g_osawa_ou_main", "pref": "6"}
 - {"id": "n_sekine", "kind": "station", "group": "g_sekine", "pref": "6"}
 - {"id": "n_yonezawa", "kind": "station", "group": "g_yonezawa", "pref": "6"}
@@ -2309,6 +2313,7 @@
 - {"id": "n_ina_hongo", "kind": "station", "group": "g_ina_hongo", "pref": "20"}
 - {"id": "n_iijima", "kind": "station", "group": "g_iijima", "pref": "20"}
 - {"id": "n_tagiri", "kind": "station", "group": "g_tagiri", "pref": "20"}
+- {"id": "n_tagiri_old", "kind": "station", "group": "g_tagiri", "pref": "20", "export_name": "田切【旧】"}
 - {"id": "n_ina_fukuoka", "kind": "station", "group": "g_ina_fukuoka", "pref": "20"}
 - {"id": "n_komachiya", "kind": "station", "group": "g_komachiya", "pref": "20"}
 - {"id": "n_komagane", "kind": "station", "group": "g_komagane", "pref": "20"}
@@ -3231,10 +3236,12 @@
 - {"id": "n_hozukyo", "kind": "station", "group": "g_hozukyo", "pref": "26"}
 - {"id": "n_umahori", "kind": "station", "group": "g_umahori", "pref": "26"}
 - {"id": "n_kameoka", "kind": "station", "group": "g_kameoka", "pref": "26"}
-- {"id": "n_namikawa", "kind": "station", "group": "g_namikawa", "pref": "26"}
+- {"id": "n_namikawa_old", "kind": "station", "group": "g_namikawa_old", "pref": "26", "export_name": "並河【旧】"}
+- {"id": "n_namikawa", "kind": "station", "group": "g_namikawa_old", "pref": "26"}
 - {"id": "n_chiyokawa", "kind": "station", "group": "g_chiyokawa", "pref": "26"}
 - {"id": "n_yagi", "kind": "station", "group": "g_yagi", "pref": "26"}
 - {"id": "n_yoshitomi_sanin_main", "kind": "station", "group": "g_yoshitomi_sanin_main", "pref": "26"}
+- {"id": "n_yoshitomi_sanin_main_old", "kind": "station", "group": "g_yoshitomi_sanin_main", "pref": "26", "export_name": "吉富【旧】"}
 - {"id": "n_sonobe", "kind": "station", "group": "g_sonobe", "pref": "26"}
 - {"id": "n_funaoka_sanin_main", "kind": "station", "group": "g_funaoka_sanin_main", "pref": "26"}
 - {"id": "n_hiyoshi", "kind": "station", "group": "g_hiyoshi", "pref": "26"}
@@ -3712,7 +3719,8 @@
 - {"id": "n_iyo_tomita", "kind": "station", "group": "g_iyo_tomita", "pref": "38"}
 - {"id": "n_imabari", "kind": "station", "group": "g_imabari", "pref": "38"}
 - {"id": "n_hashihama", "kind": "station", "group": "g_hashihama", "pref": "38"}
-- {"id": "n_namikata", "kind": "station", "group": "g_namikata", "pref": "38"}
+- {"id": "n_namikata_old", "kind": "station", "group": "g_namikata_old", "pref": "38", "export_name": "波方【旧】"}
+- {"id": "n_namikata", "kind": "station", "group": "g_namikata_old", "pref": "38"}
 - {"id": "n_kuo", "kind": "station", "group": "g_kuo", "pref": "38"}
 - {"id": "n_onishi", "kind": "station", "group": "g_onishi", "pref": "38"}
 - {"id": "n_iyo_kameoka", "kind": "station", "group": "g_iyo_kameoka", "pref": "38"}
@@ -3939,6 +3947,7 @@
 - {"id": "n_moji", "kind": "station", "group": "g_moji", "pref": "40"}
 - {"id": "n_mojiko", "kind": "station", "group": "g_mojiko", "pref": "40"}
 - {"id": "n_komorie", "kind": "station", "group": "g_komorie", "pref": "40"}
+- {"id": "n_kokura_old", "kind": "station", "group": "g_kokura", "pref": "40", "export_name": "小倉【旧】"}
 - {"id": "n_nishi_kokura", "kind": "station", "group": "g_nishi_kokura", "pref": "40"}
 - {"id": "n_kyushukodaimae", "kind": "station", "group": "g_kyushukodaimae", "pref": "40"}
 - {"id": "n_tobata", "kind": "station", "group": "g_tobata", "pref": "40"}
@@ -4723,6 +4732,7 @@
 - {"id": "n_akatani", "kind": "station", "group": "g_akatani", "pref": "15"}
 - {"id": "n_higashi_akatani", "kind": "station", "group": "g_higashi_akatani", "pref": "15"}
 - {"id": "n_kumanotaira", "kind": "station", "group": "g_kumanotaira", "pref": "10"}
+- {"id": "n_sekiyama_old", "kind": "station", "group": "g_sekiyama", "pref": "15", "export_name": "関山【旧】"}
 - {"id": "n_kasugayama_old", "kind": "station", "group": "g_kasugayama", "pref": "15", "export_name": "春日山【旧】"}
 - {"id": "n_katakai", "kind": "station", "group": "g_katakai", "pref": "15"}
 - {"id": "n_takanashi", "kind": "station", "group": "g_takanashi", "pref": "15"}

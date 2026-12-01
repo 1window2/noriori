@@ -42,23 +42,6 @@ def links(n):
             t=m.a.get('title') or ''
             if t and not re.match(r'^(ファイル|File|Help|Wikipedia|テンプレート|Template):',t) and '存在しないページ' not in t and not imgs(m):o.append(t)
     return o
-def main_table(root):
-    best=None;bc=0
-    for t in walk(root):
-        if t.t=='table':
-            c=len(imgs(t))
-            if c>=bc:best=t;bc=c   # innermost tie wins
-    return best,bc
-
-def leaf_rows(table):
-    out=[]
-    for tr in walk(table):
-        if tr.t!='tr':continue
-        if any(q.t=='tr' for q in walk(tr) if q is not tr):continue
-        tds=[c for c in tr.c if isinstance(c,N) and c.t in('td','th')]
-        if not tds:continue
-        out.append(tds)
-    return out
 ICON=re.compile(r'BSicon_(.*?)\.svg')
 def icon_name(img):
     m=ICON.search(img.a.get('src',''))

@@ -513,12 +513,6 @@
 "note": "八田駅 移転. 옛 자리 노드는 wiki_insert_moves.json. 수집 EB03_17208002(중간): 関西本線 r110839616: 「八田駅が高架化され、名古屋方面に0.5km移転」"
 },
 {
-"old": "n_shin_toyohashi_old",
-"new": "n_shin_toyohashi",
-"date": "[1972-04-01..1973-03-31]",
-"note": "新豊橋駅 移転. 옛 자리 노드는 wiki_insert_moves.json. 수집 EB03_17418001(중간): station.json 新豊橋駅 hist: 「移転、0.1km短縮」 / 이전일 범위: 위키 豊橋鉄道渥美線 rev111550386 年表 「1972年度（昭和47年度） 新豊橋駅付近、0.1km短縮」(今尾恵介 2008 인용) → 1972 회계연도 (8회차 W2 2026-11-15; audit3 chubu_1-010)"
-},
-{
 "old": "n_morishita_meitetsu_old",
 "new": "n_morishita_meitetsu",
 "date": "1956-10-15",
@@ -1193,7 +1187,6 @@
 {"old": "n_hakuyo_old", "new": "n_hakuyo", "date": "1992-10-01", "note": "柏陽駅 愛し野方에 600 m 移設 (7회차 2026-11-29, R1-23)"},
 {"old": "n_yubari_old", "new": "n_yubari", "date": "1990-12-26", "note": "夕張駅(3代目) 移設, 鹿ノ谷–夕張 -0.8 km (7회차 2026-11-29, R1-02)"},
 {"old": "n_yubari_old_first", "new": "n_yubari_old", "date": "1985-10-13", "note": "夕張駅(2代目) 移設, 鹿ノ谷–夕張 -1.3 km (7회차 2026-11-29, R1-02)"},
-{"old": "n_sendai_senseki_underground", "new": "n_sendai_senseki_old", "date": "1952-06-01", "note": "[仙石線 지하 仙台] 위키 仙石線 年表 1952-06-01 「地下区間の仙台駅 - 仙台東口駅間を休止」·09-26 「仙台駅 - 仙台東口駅間を廃止。仙台東口駅を仙台駅に改称」, 본문 「約200メートル東側の仙台東口駅近くの地上に仙台駅として移設」 + 停車場一覧 1937·1966(decisions 443행: 지하 仙台 0.0, 東七番丁→仙台東口 0.4) + N05 仙石線 仙台 점 1950–1951(38.261672, 140.881631)과 1952–1999 둘 (8회차, R1-04)"},
 {"old": "n_yachiyomachi_old", "new": "n_yachiyomachi", "renamed": true, "date": "1957-12-19", "note": "長崎電気軌道 銭座町–長崎駅前 경로 변경 때 八千代町을 御船町(지금 八千代町)으로 옮김 (8회차, R8-22)"},
 {"old": "n_keisei_usui_old", "new": "n_keisei_usui", "date": "1978-10-01", "note": "京成臼井 이전(옛 자리 46.2 km) (8회차 G)"},
 {"old": "n_shukugawara_konan_old", "new": "n_shukugawara_konan", "date": "[2002-01-07..2002-01-17]", "note": "弘南 大鰐線 宿川原 이전(옛 자리 0.7 km) (8회차 G)"},
@@ -1234,5 +1227,30 @@
 {"old": "n_ebisucho_hankai_old", "new": "n_ebisucho_hankai", "date": "2020-02-01", "note": "恵美須町 이전(옛 자리 -0.1 km) (8회차 R7)", "km_change": "営業キロ가 바뀐 이전(옛 자리 -0.1 km, 지금 0.0 km). 근거: 恵美須町–新今宮駅前: 국철 『停車場一覧 昭和41年3月現在』 NDL pid 1873236 「恵美須町 .0 / 今池 1.0」 + ja.wikipedia 恵美須町駅(저장소 캐시 station.json) 「2020年（令和2年）2月1日：阪堺線のホームを100メートル南へ移設」"},
 {"old": "n_owari_seto_old", "new": "n_owari_seto", "date": "2001-04-14", "note": "尾張瀬戸 이전(옛 자리 20.5 km) (8회차 R7)", "km_change": "営業キロ가 바뀐 이전(옛 자리 20.5 km, 지금 20.6 km). 근거: ja.wikipedia 尾張瀬戸駅 rev110586728(중간) 「2001年4月14日 - 駅舎東方移転」 ; railforum 停車場一覧(중간) 「1.1→1.2 2002.04.01」 ; 국토수치정보 N05-24(중간) 「2001년에 점 이동」"},
 {"old": "n_ichinotorii_old", "new": "n_ichinotorii", "date": "1973-04-01", "note": "一の鳥居 이전(옛 자리 6.5 km) (8회차)", "km_change": "能勢電鉄 妙見線 平野–一の鳥居 1973-04-01 新線 切替えで 0.1 km 短縮(1.3→1.2): 위키 能勢電鉄妙見線 rev110790216 「平野 - 一の鳥居間を新線に切替え、0.1km短縮」(중간) + 一の鳥居駅 rev107830893 「現在地に移転の上」·N05 一ノ鳥居 1950–1972 → 一の鳥居 1973– 101 m(중간, 독립) (W3 요청 5, 9회차 S) (옛 자리 노드, 8회차 2026-12-01)"},
-{"old": "n_ebina_sotetsu_old", "new": "n_ebina_sotetsu", "date": "1973-12-21", "note": "海老名 이전(옛 자리 24.3 km) (8회차)", "km_change": "大塚本町–海老名: 국철 『停車場一覧 昭和41年3月現在』 NDL pid 1873236 「大塚本町 1.9 21.3 / (相模国分 23.8) / 海老名 0.5 24.3」 + ja.wikipedia 海老名駅(저장소 캐시 station.json) 「1973年（昭和48年）12月21日：南西方向に300メートル延伸し、駅を現在地に移転。」 + railforum 停車場一覧 昭和·平成(로컬 txt) 「그 날짜에 km 값이 바뀜」 / 사이 역이 열리기 전이라 두 역 사이 합만 공식이고 "}
+{"old": "n_ebina_sotetsu_old", "new": "n_ebina_sotetsu", "date": "1973-12-21", "note": "海老名 이전(옛 자리 24.3 km) (8회차)", "km_change": "大塚本町–海老名: 국철 『停車場一覧 昭和41年3月現在』 NDL pid 1873236 「大塚本町 1.9 21.3 / (相模国分 23.8) / 海老名 0.5 24.3」 + ja.wikipedia 海老名駅(저장소 캐시 station.json) 「1973年（昭和48年）12月21日：南西方向に300メートル延伸し、駅を現在地に移転。」 + railforum 停車場一覧 昭和·平成(로컬 txt) 「그 날짜에 km 값이 바뀜」 / 사이 역이 열리기 전이라 두 역 사이 합만 공식이고 "},
+{"old": "n_namikawa_old", "new": "n_namikawa", "date": "1989-03-05", "note": "並河 이전(옛 자리 23.2 km) (8회차 2026-12-01)", "km_change": "営業キロ가 바뀐 이전(옛 자리 23.2 km). 근거: 국철 『停車場一覧 昭和41年』 NDL 1873236 「並河 3.0 … 千代川 2.0」 + ja.wikipedia 山陰本線 1989-03-05 ; 옛 자리 좌표 국토지리원 공중사진 판독(연구 자료 디스크 audit8/R9_photo) 옛 역사 터 공원과 1975 역앞 공터. 앞 판독과 12 m, 추정 오차 25 m (8회차 2026-12-01)"},
+{"old": "n_namikata_old", "new": "n_namikata", "date": "1990-11-14", "note": "波方 이전(옛 자리 152.2 km) (8회차 2026-12-01)", "km_change": "営業キロ가 바뀐 이전(옛 자리 152.2 km). 근거: 국철 『停車場一覧 昭和41年』 NDL 1873236 「波止浜→波方 2.6」 + ja.wikipedia 1990-11-14 ; 옛 자리 좌표 국토지리원 공중사진 판독(연구 자료 디스크 audit8/R9_photo) 승강장 띠. 지금 노드에서 102 m(위키 100 m), 추정 오차 20 m (8회차 2026-12-01)"},
+{"old": "n_tagiri_old", "new": "n_tagiri", "date": "1984-06-01", "note": "田切 이전(옛 자리 160.2 km) (8회차 2026-12-01)", "km_change": "営業キロ가 바뀐 이전(옛 자리 160.2 km). 근거: 국철 『停車場一覧 昭和41年』 NDL 1873236 「飯島→田切 2.3, 田切→伊那福岡 2.7」 + ja.wikipedia 飯田線 「1984年6月1日：田切駅が豊橋方…移転」 ; 옛 자리 좌표 국토지리원 공중사진 판독(연구 자료 디스크 audit8/R9_photo) 승강장 띠(북쪽 끝은 그늘). 지금 노드에서 74 m, 추정 오차 25 m (8회차 2026-12-01)"},
+{"old": "n_enshu_shibamoto_old", "new": "n_enshu_shibamoto", "date": "1990-12-01", "note": "遠州芝本 이전(옛 자리 15.1 km) (8회차 2026-12-01)", "km_change": "営業キロ가 바뀐 이전(옛 자리 15.1 km). 근거: ja.wikipedia 遠州芝本駅 「南方約110m」(1990-12-01) + railforum 遠州小林–遠州芝本 1.8→1.7, 遠州芝本–岩水寺 1.2→1.3 ; 옛 자리 좌표 국토지리원 공중사진 판독(연구 자료 디스크 audit8/R9_photo) 1983 낱장(정합 1.9 m) 승강장 띠. 지금 승강장 가운데에서 100 m, 추정 오차 20 m (8회차 2026-12-01)"},
+{"old": "n_nanatsuya_old", "new": "n_nanatsuya", "date": "2001-03-28", "note": "七ツ屋 이전(옛 자리 0.7 km) (8회차 2026-12-01)", "km_change": "営業キロ가 바뀐 이전(옛 자리 0.7 km). 근거: ja.wikipedia 七ツ屋駅 「0.1km北鉄金沢方へ移転」(2001-03-28) + railforum 北鉄金沢–七ツ屋 0.7→0.6, 七ツ屋–上諸江 0.8→0.9 ; 옛 자리 좌표 국토지리원 공중사진 판독(연구 자료 디스크 audit8/R9_photo) 1997 낱장·gazo1 승강장 띠, 지금 자리에서 64 m, 추정 오차 20 m (8회차 2026-12-01)"},
+{"old": "n_yoshitomi_sanin_main_old", "new": "n_yoshitomi_sanin_main", "date": "1989-03-11", "note": "吉富 이전(옛 자리 32.5 km) (8회차 2026-12-02)"},
+{"old": "n_kogane_joshi_old", "new": "n_kogane_joshi", "date": "1967-07-01", "note": "小金城趾 이전(옛 자리 2.5 km) (8회차 2026-12-02)"},
+{"old": "n_asunarou_yokkaichi_old", "new": "n_asunarou_yokkaichi", "date": "1974-06-29", "note": "内部線 近鉄四日市 이전(0.1 km 단축) (8회차 2026-12-02)", "km_change": "赤堀 1.1 → 1.0 km: ja.wikipedia 四日市あすなろう鉄道内部線 「1974年6月29日：内部線の近鉄四日市駅が移設、0.1 km短縮」(중간) + railforum 停車場一覧(중간)"},
+{"old": "n_chusetsu_old", "new": "n_chusetsu", "date": "1954-12-21", "note": "揖斐線 忠節 이전(옛 자리는 지금 기점 너머 0.4 km) (8회차 2026-12-02)"},
+{"old": "n_minami_wakkanai_old", "new": "n_minami_wakkanai", "date": "1952-11-06", "note": "南稚内 이전(옛 자리 257.7 km) (8회차 2026-12-02)"},
+{"old": "n_uedahara_old", "new": "n_uedahara", "date": "1992-11-08", "note": "上田原 이전(옛 자리 2.9 km) (8회차 2026-12-02)"},
+{"old": "n_jinaijoshikoko_old", "new": "n_jinaijoshikoko", "date": "1964-12-11", "note": "裁判所前(지금 仁愛女子高校) 이전(大名町에서 0.4→0.6 km) (8회차 2026-12-02)"},
+{"old": "n_asuwayamakoenguchi_old", "new": "n_asuwayamakoenguchi", "date": "1962-04-01", "note": "毛矢町 → 公園口 이전·개칭(옛 자리 19.0 km) (8회차 2026-12-02)"},
+{"old": "n_chofu_keio_old", "new": "n_chofu_keio", "date": "1953-12-10", "note": "調布 이전(옛 자리 15.7 km) (8회차 2026-12-02)"},
+{"old": "n_furuichi_kintetsu_old", "new": "n_furuichi_kintetsu", "date": "1969-10-XX", "note": "古市 이전(옛 자리 18.5 km, 営業キロ 개정은 1970-10-05) (8회차 2026-12-02)"},
+{"old": "n_akaiwa_old", "new": "n_akaiwa", "date": "1990-03-10", "note": "赤岩 이전(스위치백 폐지) (8회차 2026-12-02)"},
+{"old": "n_itaya_old", "new": "n_itaya", "date": "1990-09-01", "note": "板谷 이전(스위치백 폐지) (8회차 2026-12-02)"},
+{"old": "n_toge_old", "new": "n_toge", "date": "1990-09-01", "note": "峠 이전(스위치백 폐지) (8회차 2026-12-02)"},
+{"old": "n_sekiyama_old", "new": "n_sekiyama", "date": "1985-10-28", "note": "関山 이전(스위치백 폐지, 옛 자리 161.1 km) (8회차 2026-12-02)", "km_official": "営業キロ 161.1 → 159.5(국철 『停車場一覧 昭和41年3月現在』 NDL pid 1873236, railforum): 스위치백에 들고 나는 거리가 든 값이라 좌표 거리 0.46 km보다 큼. 옛 자리는 N05·지금 사진의 구내 자리"},
+{"old": "n_kokura_old", "new": "n_kokura", "date": "1958-03-01", "note": "小倉 이전(옛 자리 11.7 km) (8회차 2026-12-02)"},
+{"old": "n_ishikiri_old", "new": "n_ishikiri", "date": "1964-07-23", "note": "石切 이전(옛 자리 9.8 km) (8회차 2026-12-02)"},
+{"old": "n_nishi_maeda_takamatsu_kotohira_old", "new": "n_nishi_maeda_takamatsu_kotohira", "date": "1963-06-21", "note": "西前田 이전(옛 자리 6.9 km) (8회차 2026-12-02)"},
+{"old": "n_onoenomatsu_old", "new": "n_onoenomatsu", "date": "1965-07-23", "note": "尾上の松 이전(옛 자리는 浜の宮에서 1.1 km) (8회차 2026-12-02)"},
+{"old": "n_okaba_old", "new": "n_okaba", "date": "1985-11-16", "note": "岡場 이전(옛 자리 3.5 km) (8회차 2026-12-02)"},
+{"old": "n_okada_takamatsu_kotohira_old", "new": "n_okada_takamatsu_kotohira", "date": "1991-04-20", "note": "岡田 이전(옛 자리 27.4 km) (8회차 2026-12-02)"}
 ]

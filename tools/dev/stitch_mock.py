@@ -247,9 +247,6 @@ def walk(r2items, a_node, b_node=None, same=False, fwd=None):
     lo = (kb + 1) if kb is not None else 0
     return [flip(x) for x in reversed(r2items[lo:ka]) if keep(x)]
 
-def rebase(rows, km_a, km_a2, sign):
-    return [dict(x, km=None if x['km'] is None else round(km_a + sign * abs(x['km'] - km_a2), 1)) if x['t'] == 's' else x for x in rows]
-
 def fold_meta(rows, kind):
     st = [r for r in rows if r['t'] == 's']
     oy, cy = period(st)

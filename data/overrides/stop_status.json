@@ -565,14 +565,6 @@
 "source": "https://ja.wikipedia.org/w/index.php?oldid=110940479"
 },
 {
-"node": "n_jokoji",
-"kind": "rinji",
-"from": "1920-08-15",
-"to": "1924-01-01",
-"name": "定光寺駅",
-"source": "https://ja.wikipedia.org/w/index.php?oldid=110104978"
-},
-{
 "node": "n_higashi_kiyokawa",
 "kind": "rinji",
 "from": "1978-10-02",
@@ -1078,7 +1070,7 @@
 "source": "https://ja.wikipedia.org/w/index.php?oldid=107939633"
 },
 {
-"node": "n_higashiyama_kintetsu",
+"node": "n_higashiyama_kintetsu_old",
 "kind": "rinji",
 "from": "1927-09-21",
 "to": "1951-09-10",
@@ -1132,14 +1124,6 @@
 "to": "2025-11-15",
 "name": "秋田港駅",
 "source": "https://ja.wikipedia.org/w/index.php?oldid=110465722"
-},
-{
-"node": "n_osawanomachiyakiyama",
-"kind": "rinji",
-"from": "1918-06-01",
-"to": "1926-07-12",
-"name": "大沢野町八木山駅",
-"source": "https://ja.wikipedia.org/w/index.php?oldid=98556855"
 },
 {
 "node": "n_kadomatsu",
@@ -1228,14 +1212,6 @@
 "to": "1970-09-14",
 "name": "万国博西口駅",
 "source": "https://ja.wikipedia.org/w/index.php?oldid=110537799"
-},
-{
-"node": "n_ashidaki",
-"kind": "rinji",
-"from": "1937-04-01",
-"to": "1944-06-01",
-"name": "足滝駅",
-"source": "https://ja.wikipedia.org/w/index.php?oldid=111532280"
 },
 {
 "node": "n_fuchu_usaka",
@@ -1364,14 +1340,6 @@
 "to": "1987-04-01",
 "name": "長谷駅",
 "source": "https://ja.wikipedia.org/w/index.php?oldid=111175155"
-},
-{
-"node": "n_musashi_koganei",
-"kind": "kari",
-"from": "1924-04-04",
-"to": "1926-01-15",
-"name": "武蔵小金井駅",
-"source": "https://ja.wikipedia.org/w/index.php?oldid=111638396"
 },
 {
 "node": "n_kokokei",
@@ -1687,14 +1655,6 @@
 "source": "https://ja.wikipedia.org/w/index.php?oldid=110549092"
 },
 {
-"node": "n_hakuba_oike",
-"kind": "kari",
-"from": "1947-12-01",
-"to": "1948-09-25",
-"name": "白馬大池駅",
-"source": "https://ja.wikipedia.org/w/index.php?oldid=111031401"
-},
-{
 "node": "n_chikuni",
 "kind": "kari",
 "from": "1961-12-23",
@@ -1959,14 +1919,6 @@
 "source": "https://ja.wikipedia.org/w/index.php?oldid=109393299"
 },
 {
-"node": "n_sakimori",
-"kind": "kari",
-"from": "1955-11-01",
-"to": "1968-09-19",
-"name": "崎守駅",
-"source": "https://ja.wikipedia.org/w/index.php?oldid=109393596"
-},
-{
 "node": "n_kaguraoka",
 "kind": "kari",
 "from": "1957-12-01",
@@ -2016,22 +1968,6 @@
 "source": "https://ja.wikipedia.org/w/index.php?oldid=111179209"
 },
 {"node": "n_yamagishi", "kind": "kari", "from": "1951-01-10", "to": "1952-02-10", "name": "山岸仮停車場", "source": "https://ja.wikipedia.org/w/index.php?oldid=108250509"},
-{
-"node": "n_higashihama",
-"kind": "kari",
-"from": "1949-07-01",
-"to": "1950-01-01",
-"name": "東浜駅",
-"source": "https://ja.wikipedia.org/w/index.php?oldid=111037349"
-},
-{
-"node": "n_oiwa",
-"kind": "kari",
-"from": "1949-07-01",
-"to": "1950-01-01",
-"name": "大岩駅",
-"source": "https://ja.wikipedia.org/w/index.php?oldid=111059467"
-},
 {
 "node": "n_horonai_sumiyoshi",
 "kind": "kari",
@@ -2247,14 +2183,6 @@
 "to": "1960-12-26",
 "name": "歌神駅",
 "source": "https://ja.wikipedia.org/w/index.php?oldid=110117877"
-},
-{
-"node": "n_yamatsuriyama",
-"kind": "kari",
-"from": "1932-04-02",
-"to": "1937-03-27",
-"name": "矢祭山駅",
-"source": "https://ja.wikipedia.org/w/index.php?oldid=109689178"
 },
 {
 "node": "n_naka_suda",
@@ -2505,7 +2433,7 @@
 "source": "https://ja.wikipedia.org/w/index.php?oldid=109454508"
 },
 {
-"node": "n_hakuyo",
+"node": "n_hakuyo_old",
 "kind": "kari",
 "from": "1957-12-01",
 "to": "1987-04-01",
@@ -2791,38 +2719,6 @@
 "to": "1968-09-19",
 "name": "崎守町",
 "source": "https://ja.wikipedia.org/w/index.php?oldid=109393596"
-},
-{
-"node": "n_higashifuren",
-"kind": "kari",
-"from": "XXXX-XX-XX",
-"to": "1956-09-20",
-"name": "東風連",
-"source": "https://ja.wikipedia.org/w/index.php?oldid=110917514"
-},
-{
-"node": "n_onne",
-"kind": "kari",
-"from": "XXXX-XX-XX",
-"to": "1956-09-20",
-"name": "恩根",
-"source": "https://ja.wikipedia.org/w/index.php?oldid=109440989"
-},
-{
-"node": "n_higashioiwake",
-"kind": "kari",
-"from": "1948-XX-XX",
-"to": "1965-03-01",
-"name": "小安平",
-"source": "https://ja.wikipedia.org/w/index.php?oldid=111578142"
-},
-{
-"node": "n_kita_funaoka",
-"kind": "rinji",
-"from": "1944-10-01",
-"to": "1948-07-01",
-"name": "北舟岡",
-"source": "https://ja.wikipedia.org/w/index.php?oldid=111516028"
 },
 {
 "node": "n_monju",
@@ -3596,10 +3492,10 @@
 {
 "node": "n_nishinagayama",
 "kind": "kari",
-"from": "1955-XX-XX",
+"from": "1955-12-02",
 "to": "1959-11-01",
 "name": "西永山仮乗降場",
-"source": "1966 停車場一覧 역 승격일과 DB 첫 정차(仮乗降場 개설) 차이, 위키 역 문서 (R6-G 3회차 2026-11-13)"
+"source": "1966 停車場一覧 역 승격일과 DB 첫 정차(仮乗降場 개설) 차이, 위키 역 문서 (R6-G 3회차 2026-11-13); 시작일 ja.wikipedia 西永山駅 + railforum 1955.12.02 (8회차 2026-12-01)"
 },
 {
 "node": "n_amagasaki",
@@ -3636,7 +3532,6 @@
 "source": "ja.wikipedia 長崎本線 노선도 「（仮）横島駅 1952-1969」·年表 「7月5日 【仮停車場新設】横島」「7月1日 【仮停車場廃止】横島」(중간). 仮停車場은 kari(결정 104) (3회차 kyushu_2-13, 8회차 W1b)"
 },
 {"node": "n_sodeshi_shizuoka", "kind": "kari", "from": "1926-07-03", "to": "1969-10-01", "name": "袖師仮停車場", "source": "https://ja.wikipedia.org/w/index.php?oldid=111445893 (年表 1926-07-03 「袖師仮停車場が開業」, 1969-10-01 「袖師仮停車場を（臨）袖師駅に変更」; 8회차 W2 audit3 chubu_3-15)"},
-{"node": "n_sodeshi_shizuoka", "kind": "rinji", "from": "1969-10-01", "to": "1971-10-01", "name": "袖師駅", "source": "https://ja.wikipedia.org/w/index.php?oldid=111445893 (1971-10-01 「（臨）袖師駅が廃止」; 8회차 W2 audit3 chubu_3-15)"},
 {"node": "n_yuzawa_kusakaru", "kind": "rinji", "from": "1936-07-10", "to": "1960-04-25", "name": "湯沢駅", "source": "https://ja.wikipedia.org/w/index.php?oldid=109946491 (「1936年7月10日 湯沢駅開業。夏期のみ営業の臨時駅」, 노선도 「1936-1959? 臨時駅」; 끝은 노선 폐지일; 8회차 W2 audit3 kanto_2-011)"},
 {"node": "n_okudokai", "kind": "kari", "from": "1953-11-06", "to": "1962-11-01", "name": "奥洞海仮停車場", "route": "r_chikuho_main_line", "source": "위키 筑豊本線 年表 「1953年11月6日：奥洞海仮停車場を新設」「1962年11月1日：奥洞海仮停車場を駅に改める」 + N05 筑豊線 奥洞海 1953–(중간 둘). 仮停車場은 kari로 통일(결정 104) (8회차 W3 2026-11-15)"},
 {"node": "n_katao_sa", "kind": "rinji", "from": "1925-07-15", "to": "[1950-01-02..]", "name": "片男佐", "source": "西鉄 宮地岳線 (臨)片男佐: 위키 西鉄貝塚線 연표 「1925年7月15日 新香椎（現在の西鉄香椎） - 和白間に（臨）片男佐駅開業。廃止日不明」(중간) + N05 EB03_22419013 片男佐 1950–(끝 해 미상)(중간, 독립). N05 점이 西鉄香椎–香椎花園前 사이라 그 사이, km 추정. 폐지 1950 뒤 미상(범위). 臨時駅이라 영업한 해 전체가 기록 가능(DESIGN §9.1.2) (8회차 W3 2026-11-15)"},

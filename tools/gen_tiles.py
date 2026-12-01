@@ -313,7 +313,11 @@ if os.path.exists(PACK):os.remove(PACK)
 tmp=PACK+'.tmp';shutil.copy(os.path.join(BUILD,'master.sqlite'),tmp)
 db=sqlite3.connect(tmp)
 # 재설계 1단계 표는 앱이 읽기 시작할 때 판에 넣는다 (docs/redesign.md)
-for t in ('edge_shape','junction','denominator','pack_meta','edge_km_period','route_stop_period','hub_pair','track_link','line_gauge'):db.execute('drop table '+t)
+for t in ('edge_shape','junction','denominator','pack_meta','route_stop_period','hub_pair','track_link','line_gauge'):db.execute('drop table '+t)
+# 기간 km는 지금 km(노선 시대 km가 있으면 그 값)와 다른 행이 하나라도 있는 칸의 행을 모두 앱에 넣는다. 다른 행만 남기면 값이 돌아온 뒤에 끝난 노선의
+# 「종료 직전 km」(Network._ownedBefore)가 그 앞 값이 된다. 앱은 탑승일 거리에 쓰고, 행이 없는 칸은 지금 값이다 (사용자 결정 2026-12-01)
+db.execute('''delete from edge_km_period where edge_id not in (select p.edge_id from edge_km_period p left join edge_km_era r on r.edge_id=p.edge_id and r.line_id=p.line_id
+ left join edge_km k on k.edge_id=p.edge_id where p.m is not coalesce(r.m,k.m))''')
 # 여객 영업 이력이 없는 화물선(rule_class hidden)은 DB에만 둔다(사용자 결정 2026-11-09). 앱 판에서는 그 노선·계통·칸·전용 노드를 뺀다.
 # 분모 단위·정차·이음이 없어도 칸 수명(edge_life)이 남으면 변경 소식·위치 미확인 표식에 나오기 때문이다 (9회차 F)
 _tabs={r_[0] for r_ in db.execute("select name from sqlite_master where type='table'")}

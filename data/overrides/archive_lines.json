@@ -52,10 +52,6 @@
   "a_tokyutamagawa_line": "l_tamagawa_line_tokyu_railways"
  },
  "closed": {
-  "a_akagitozan_railway": {
-   "date": "1968-06-01",
-   "why": "DB 1979-10-01은 회사(赤城山ロープウェイ) 합병 해산일. 赤城登山鉄道 문서: 1967-11-05 休止, 1968-06-01 廃止"
-  },
   "a_oguchi_line": {
    "date": "1948-01-21",
    "why": "열람 전용 전수 조사(r3 arch 2026-11-08): 위키 노선 문서의 폐지일. N05 묶음의 흐린 연도(谷町線·梅田空心町線은 大阪市 묶음 마지막 해 2018)를 바로잡음 / 1950 전 여객 운행 끝 ja.wikipedia「三重電気鉄道松阪線」 https://ja.wikipedia.org/w/index.php?oldid=107260639 「1948年（昭和23年）1月21日 - 大口線を休止 / 1958年（昭和33年）12月3日 - 大口線廃止」(중간) · 『日本の地方鉄道網形成史』(1990) p61-69 13321735 「三重交通大口線・神都線の営業廃止 … 「大口線営業休止期間延長申請に関する問合せについて回答」(『20年のあゆみ』73頁」(중간) (열람 전용 2회차 조사 2026-11-13; r2out/archive)",
@@ -371,7 +367,6 @@
   "a_yodo_yoshinobu_matsumaru": "吉野는 吉野生의 옛 이름(1933-08-01 이전·개칭, km 같아 결정 7로 노드 하나). n_yoshinobu 옛 이름 행(renames_hand)으로 옮김 — W3 km_d archkm:l_yodo_line: https://dl.ndl.go.jp/pid/2958441/1/7 「鐵道省告示第三百三十號 … 松丸吉野生間 二粁六分 / 出目松丸間 三粁五分」 높음; https://ja.wikipedia.org/wiki/吉野生駅 (oldid 110694394) 「1933年8月1日：宇和島鉄道国有化。同時に移転し、吉野生駅に改称」 중간; https://dl.ndl.go.jp/pid/1020981/1/228 「松丸 14.3 / 吉野 1.6 15.9 (哩)」 높음 (근거 등급 높음)",
   "a_kariyashin": "刈谷新는 名鉄 刈谷의 옛 이름(1927-11-10 移転統合, km 같아 결정 7로 노드 하나). n_kariya_meitetsu 옛 이름 행(renames_hand)으로 옮김 — W3 km_d archkm:l_mikawa_line: https://dl.ndl.go.jp/pid/3461950/1/114 「知立 .0 / (刈谷新) かりやしん 2.5 2.5 / 刈谷町 1.0 3.5 (哩)」 높음; https://dl.ndl.go.jp/pid/1020981/1/175 「刈谷新 2.5 15.4 / 刈谷町 1.0 16.4」 높음; ja.wikipedia 名鉄三河線 rev111573127(캐시) 「刈谷町（現在の刈谷市）、刈谷新（現在の刈谷）」 중간 (근거 등급 높음)",
   "a_shintsushima": "新津島는 津島의 옛 역(1931-10-25 尾西線 津島에 통합, km 같아 결정 7로 노드 하나). n_tsushima 옛 이름 행(renames_hand)으로 옮김 — W3 km_d archkm:l_tsushima_line: https://dl.ndl.go.jp/pid/3461950/1/116 「藤浪 .8 7.8 / 津島口 .6 8.4 / 新津島 .4 8.8 (哩)」 높음; https://dl.ndl.go.jp/pid/1020981/1/179 「藤浪 .8 7.8 / 津島口 .6 8.4 / 新津島 .4 8.8」 높음; ja.wikipedia 名鉄津島線 rev110064748(캐시) 「1931年10月25日：新津島駅を尾西線の津島駅に統合」 중간 (근거 등급 높음)",
-  "a_suwa": "内部線 노선도의 諏訪는 近鉄 諏訪(n_suwa_kintetsu)의 중복 — W3 km_d archkm:l_utsube_line: https://dl.ndl.go.jp/pid/3461950/1/123 「四日市市 .0 3.7 / 諏訪前 .5 .5 3.2 / 南濱田 .6 1.1 / 赤堀 .3 1.4 / 日永 .5 1.9 (哩)」 높음; https://dl.ndl.go.jp/pid/1020981/1/193 「四日市市 .0 / 諏訪前 .5 .5 / 南濱田 .7 1.2 / 赤堀 .3 1.5 / (日永) .4 1.9」 높음 (근거 등급 높음)",
   "a_kada_kinokawa": "加太線 노선도의 北島는 北島支線 기록 노드 n_kitajima의 중복 — W3 km_d archkm:l_kada_line: https://dl.ndl.go.jp/pid/1207554/1/228 「和歌山口 .0 / 北島 .8 .8 / 島橋 1.5 2.3」 높음; build/master.sqlite r_kitajima_branch_line 「和歌山市 0.0 / 北島 0.8 (1912-06-16~1966-12-01)」 높음 (근거 등급 높음)",
   "a_nishio_minami_anjo_hekikai_furui_fourth": "西尾線 노선도의 西尾鉄道 岡崎線 역. 名鉄福岡線 기록 노드 n_hashiramachi(r_fukuoka_line 0.6)가 이미 있음 — W3 km_d archkm:l_nishio_line: build/names.sqlite 「n_hashiramachi 柱町 / n_higashiwakamatsu 東若松 / n_nishiwakamatsu 西若松 / n_fukuokacho 福岡町(옛 이름…」 높음 (근거 등급 높음)",
   "a_nishio_minami_anjo_hekikai_furui_third": "西尾線 노선도의 西尾鉄道 岡崎線 역. 名鉄福岡線 기록 노드 n_higashiwakamatsu(1.0)가 이미 있음 — W3 km_d archkm:l_nishio_line: build/names.sqlite 「n_hashiramachi 柱町 / n_higashiwakamatsu 東若松 / n_nishiwakamatsu 西若松 / n_fukuokacho 福岡町(옛 이름…」 높음 (근거 등급 높음)",
@@ -396,7 +391,6 @@
   "a_kamitsutsui": "上筒井는 阪急上筒井線(西灘–上筒井) 끝 역(阪急神戸本線 rev111135883 「西灘駅 - 上筒井駅間は上筒井線」). 본선 역이 아니고 열람 전용 노선 a_hankyukamitsutsui_line이 이미 있음",
   "a_tabiishi": "旅石는 香椎線 旅石支線의 화물역(勝田線 rev111030903 노선도 exKBSTe 「旅石駅 -1960」). 勝田線 역이 아니고 화물역은 수록 안 함(§2.4)",
   "a_morito": "森戸는 川砂利 積出用 화물 전용역(越生線 문서). 여객역이 아님(§2.4)",
-  "a_shiokouji": "塩小路는 1910~1918 여객역 뒤 화물역: 京阪本線 rev111466840 廃駅 「塩小路駅…1918年12月1日旅客営業廃止、1955年6月25日廃止」(중간 하나). 여객 시기 근거가 문서 하나라 아직 뺌 — 두 번째 근거가 나오면 이 drop_stop을 지우고 stop_closed 1918-12-01로 되살린다 (5회차 2026-11-23; audit5 kinki_1-11·ms-074)",
   "a_nagoya_main_kasamatsu_meitetsu": "笠松口(~1942)는 竹鼻線 역(맞는 행 a_kasamatsuguchi_takehana, 笠松–西笠松 0.3)이 名古屋本線 문서(rev110530063) 노선도에서 복사된 중복. 앞뒤 역이 둘 다 笠松였음",
   "a_nishio_minami_anjo_hekikai_furui": "岡崎新은 이미 노드 n_okazaki_ekimae(岡崎駅前, 옛 이름 岡崎新 ~1951)로 들어 있음(名鉄西尾線 rev110631706 「岡崎新駅（岡崎駅前駅）」). 西尾線 南安城–碧海古井 사이 km 0.0 행은 중복",
   "a_doudounishiguchi": "洞道西口(~1884)는 옛 柳ヶ瀬 경유선 역(맞는 행 a_doudounishiguchi_yanagase, 柳ヶ瀬線 문서). 北陸本線 rev111217659 노선도 ex 열에서 읽혀 1957 신선(近江塩津–新疋田) 사이에 붙은 중복",
@@ -494,7 +488,8 @@
    "date": "1958-01-10",
    "why": "名鉄各務原線 rev 111435319 「1月10日：安良田駅（休止中）廃止」(1958) (수집 stations_west1 EB03_17448002)"
   },
-"a_kanbe": {"date": "1944-06-05", "legal_abolition": "1977-XX-XX", "why": "위키 豊橋鉄道渥美線 rev111550386 年表 「1944年6月5日 …神戸駅（初代）休止」, 「1977年 休止中の町畑駅、空池駅、天白駅、神戸駅（初代）廃止」(중간) (8회차 W2 2026-11-15; audit3 chubu_1-011)"}
+"a_kanbe": {"date": "1944-06-05", "legal_abolition": "1977-XX-XX", "why": "위키 豊橋鉄道渥美線 rev111550386 年表 「1944年6月5日 …神戸駅（初代）休止」, 「1977年 休止中の町畑駅、空池駅、天白駅、神戸駅（初代）廃止」(중간) (8회차 W2 2026-11-15; audit3 chubu_1-011)"},
+"a_shiokouji": {"date": "1918-12-01", "legal_abolition": "1955-06-25", "why": "위키 京阪本線 rev111466840 「塩小路駅 1918年12月1日旅客営業廃止、1955年6月25日廃止」(중간) + railforum 明治·大正時代 「塩小路 しおこうじ 停留 旅客 1910.04.15 … 1918.11.30」(중간, 독립; 끝 하루 차이는 마지막 날/다음 날) → 여객 시기 근거 둘이라 drop_stop을 거둠 (8회차 2026-12-01)"}
 },
  "line_at": {
   "a_keage_line": {"node": "n_higashiyamaniomon", "why": "京都市電蹴上線 oldid=106296811 「東山仁王門と蹴上の間」「接続路線 京都市電東山線 - 東山仁王門」(중간) + 京都市電 oldid=111408161 年表 「蹴上線 仁王門 - 岡崎圓勝寺町開業」(중간) (12회차 M R6 2026-11-19)"},
@@ -595,7 +590,8 @@
   "a_nakaichiba": {"date": "1920-09-23", "why": "ja.wikipedia 「中市場駅」 oldid=111030107 開業年月日(중간) (폐역 전수 대조 2026-11-20)"},
   "a_shagushi": {"date": "1913-07-15", "why": "ja.wikipedia 「社宮祠駅」 oldid=111029925 開業年月日(중간) (폐역 전수 대조 2026-11-20)"},
   "a_murozono": {"date": "1913-08-02", "why": "ja.wikipedia 「室園駅」 oldid=110496404 開業年月日(중간) (폐역 전수 대조 2026-11-20)"},
-  "a_noda_funabashi_tobu": {"date": "1929-12-25", "why": "総武鉄道 海神線 船橋–海神 開業: 『官報』第908号 1930-01-11 「地方鉄道運輸開始」(NDL 2957375 コマ11 직접 판독, 높음) + 総武鉄道海神線 oldid=111030070 年表(중간) (12회차 M R6 2026-11-19)"}
+  "a_noda_funabashi_tobu": {"date": "1929-12-25", "why": "総武鉄道 海神線 船橋–海神 開業: 『官報』第908号 1930-01-11 「地方鉄道運輸開始」(NDL 2957375 コマ11 직접 판독, 높음) + 総武鉄道海神線 oldid=111030070 年表(중간) (12회차 M R6 2026-11-19)"},
+"a_shiokouji": {"date": "1910-04-15", "why": "railforum 明治時代 「塩小路 しおこうじ 1910.04.15」(중간) + 위키 京阪本線(개업 때 역, 중간) (8회차 2026-12-01)"}
  },
  "line_opened": {
   "a_keage_line": {
