@@ -1,3 +1,9 @@
+import '../date/date_span.dart';
+
+/// 계통 순서대로 가는 방향과 거꾸로 가는 방향.
+const seqUp = 'seq_up';
+const seqDown = 'seq_down';
+
 /// 데이터 팩의 선로망을 그대로 옮긴 값. store가 읽어 넘기고 core는 계산만 한다.
 final class NetRoute {
   const NetRoute({
@@ -125,6 +131,9 @@ final class NetPeriod {
   final String? fromHi;
   final String? toLo;
   final String? toHi;
+
+  /// 끝이 있는가. 끝나지 않은 기간은 끝이 없거나 가장 늦은 날이다
+  bool get ended => toHi != null && toHi!.compareTo(DateSpan.maxDate) < 0;
 }
 
 final class NetStop {
@@ -154,7 +163,7 @@ final class NetStop {
   /// 정차 기간 사이 서지 않은 때 (印場 1944~1995). from이 서지 않기 시작한 날, to가 다시 선 날이다.
   final List<NetPeriod> gaps;
 
-  /// 営業キロ를 몰라 선 위 위치로 추정한 km다. 계산에만 쓰고 화면은 `? km` (DESIGN §4.5).
+  /// 営業キロ를 몰라 선 위 위치로 추정한 km다. 화면은 `54.1? km` (DESIGN §4.5).
   final bool kmEstimated;
 
   /// 끝 노드로 고를 수 있는데 이 계통이 서지 않는 기간과 그날 노드의 정체 (route_stop_select, 5번 결정 2026-11-21).
@@ -226,6 +235,10 @@ final class NetStopDirection {
   /// `alight`면 내리기만(출발역으로 못 고름), `board`면 타기만이다. 없으면 둘 다다 (仮降車場, DESIGN §8 한 방향 정차).
   final String? use;
   final NetPeriod period;
+
+  /// [direction] 열차에 이 역에서 타거나([departing]) 내릴 수 없는가. 내리기만 하는 역(仮降車場)은 출발역이 될 수 없다
+  bool refuses(String direction, {required bool departing}) =>
+      direction != this.direction || use == (departing ? 'alight' : 'board');
 }
 
 /// 완주율의 단위 하나 (DESIGN §3.1).
@@ -305,6 +318,7 @@ final class NetworkData {
     this.lineDups = const [],
     this.seasonOff = const [],
     this.seasonRules = const [],
+    this.kmPeriods = const [],
   });
 
   final List<NetRoute> routes;
@@ -348,6 +362,22 @@ final class NetworkData {
 
   /// 계절 운행 노선의 보통 운행 달(안내용).
   final List<NetSeasonRule> seasonRules;
+
+  /// 営業キロ가 바뀐 구간의 기간 km (`edge_km_period`, DESIGN §2.8 C). 바뀐 적 없는 구간은 없다.
+  final List<NetKmPeriod> kmPeriods;
+}
+
+/// 구간의 기간 km 하나. [from] 이상 [to] 미만이고, [lineId]가 있으면 그 노선의 것이다.
+final class NetKmPeriod {
+  const NetKmPeriod({required this.edgeId, required this.meters, this.lineId, this.from, this.to});
+
+  final String edgeId;
+  final String? lineId;
+  final String? from;
+  final String? to;
+  final int meters;
+
+  bool on(String day) => (from == null || from!.compareTo(day) <= 0) && (to == null || day.compareTo(to!) < 0);
 }
 
 /// 그 노선이 그 역에서 다른 노선과 같은 면허 구간뿐인 기간 하나.

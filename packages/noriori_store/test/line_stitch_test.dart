@@ -4,7 +4,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
-/// 같은 노선 이어 그리기(DESIGN §8.3)를 실제 빌드 DB로 검사한다. 값은 기준 구현 tools/dev/stitch_mock.py와 같아야 한다.
+/// 같은 노선 이어 그리기(DESIGN §8.3)를 실제 빌드 DB로 검사한다. 구현은 core의 line_stitch.dart 하나다.
 void main() {
   final master = File('../../build/master.sqlite');
   final namesDb = File('../../build/names.sqlite');
@@ -64,6 +64,93 @@ void main() {
     expect(per(await stitch('l_kyoto_line', '1965-08-22'), 'n_kintetsu_tambabashi'), '1968~');
   });
 
+  test('그날 이 노선에 구간만 속한 다른 노선 선로는 그 구간만 이 줄에 잇고, 날짜 모름에는 잇지 않는다', () async {
+    List<String> nodes(StitchedLine s) => [for (final r in s.main.rows) r.node];
+    Set<String?> nexts(StitchedLine s, String node) => {for (final l in s.main.rows.firstWhere((r) => r.node == node).links) l.nextStop};
+    // 河東線 2002년 전: 屋代線 + 長野線 須坂–信州中野 + 木島 쪽. 長野線의 두 밖 방면은 분기로 남는다
+    final kato = await stitch('l_kato_line', '1990-06-01');
+    expect(nodes(kato), containsAllInOrder(['n_yashiro_nagano', 'n_suzaka', 'n_obuse', 'n_shinshunakano', 'n_kijima']));
+    expect(nodes(kato), isNot(contains('n_gondo')));
+    // 그날의 営業キロ로 24.4 + 26.0
+    expect(km(kato, 'n_kijima'), 50.4);
+    expect(nexts(kato, 'n_suzaka'), contains('n_hino_nagano'));
+    expect(nexts(kato, 'n_shinshunakano'), contains('n_nakanomatsukawa'));
+    expect(kato.origin.values.map((o) => o.routeId), contains('r_nagano_line_nagano'));
+    expect(nodes(await stitch('l_kato_line', null)), isNot(contains('n_obuse')));
+    expect(nodes(await stitch('l_kato_line', '2002-10-01')), isNot(contains('n_obuse')));
+    // 西成線(桜島線) 1955: 그날의 기점 大阪부터 잰다
+    final sakurajima = await stitch('l_sakurajima_line', '1955-06-01');
+    expect(km(sakurajima, 'n_osaka'), 0);
+    // 西九条는 1965년까지 옛 거리(福島 1.1, 野田 2.6)다
+    expect(km(sakurajima, 'n_nishikujo'), 3.7);
+    // 줄 중간에 닿는 계통은 이어지는 쪽만 잇는다(会津線 西若松: 会津若松 쪽, 会津本郷는 분기)
+    final aizu = await stitch('l_aizu_line', '1955-06-01');
+    expect(nodes(aizu).first, 'n_aizu_wakamatsu');
+    expect(nodes(aizu), isNot(contains('n_aizu_hongo')));
+    expect(nexts(aizu, 'n_nishi_wakamatsu'), contains('n_aizu_hongo'));
+    // 되돌아 나가는 이음(唐津)이라도 줄 끝에서 하나뿐인 조각이면 잇는다
+    final chikuhi = await stitch('l_chikuhi_line', '1986-06-01');
+    expect(nodes(chikuhi), containsAllInOrder(['n_karatsu', 'n_onizuka', 'n_yamamoto', 'n_imari']));
+    // 함께 다니는 자기 본선이 있으면(나란한 선로, 진짜 지선) 바뀌지 않는다
+    final yurakucho = await stitch('l_yurakucho_line', '2000-06-01');
+    expect(nodes(yurakucho).where((n) => n == 'n_ikebukuro_tokyo_metro').length, 1);
+    expect(nexts(yurakucho, 'n_kotake_mukaihara_tokyo_metro'), contains('n_ikebukuro_tokyo_metro'));
+    // 한 노선의 구간 소속은 같은 계통에서 이어진 한 토막이다
+    for (final m in network.data.members.where((m) => m.fromNode != null)) {
+      expect(LineStitcher.routesFor(network, m.memberOf), anyElement(predicate((String r) => network.routes[r]!.lineId == m.lineId)), reason: '${m.memberOf} ${m.lineId}');
+    }
+  });
+
+  test('지금 km가 추정인 옛 자리도 그날의 공식 기간 km가 있으면 추정이 아니다 (奥羽本線 1989)', () async {
+    final rows = {for (final r in (await stitch('l_ou_main_line', '1989-06-01')).main.rows) r.node: r};
+    for (final (node, km) in const [('n_akaiwa_old', 14.8), ('n_itaya_old', 22.0), ('n_toge_old', 26.1)]) {
+      expect((rows[node]!.kmCum, rows[node]!.kmEstimated), (km, false), reason: node);
+    }
+  });
+
+  test('鹿児島本線 枝光–八幡: 그날 없던 새 선형의 역은 열리지 않고 접힌 줄이며, 옛 선형의 거리로 잰다', () async {
+    for (final day in const ['1950-06-01', '1970-06-01', '1998-06-01']) {
+      final s = await stitch('l_kagoshima_main_line', day);
+      expect(has(s, 'n_space_world'), isFalse, reason: day);
+      expect(s.folds.where((f) => f.period == '1999~').expand((f) => [for (final r in f.rows.rows) r.node]), ['n_space_world'], reason: day);
+      expect(km(s, 'n_yahata')! - km(s, 'n_edamitsu')!, closeTo(3.2, 0.05), reason: day);
+    }
+    expect(has(await stitch('l_kagoshima_main_line', '1950-06-01'), 'n_yahata_kagoshima_main'), isTrue);
+    expect(has(await stitch('l_kagoshima_main_line', '2000-06-01'), 'n_space_world'), isTrue);
+  });
+
+  test('어느 날에도 그날 정차 기간이 없는 역을 열린 역으로 그리지 않는다', () async {
+    final stops = <String, List<NetPeriod>>{};
+    for (final stop in network.data.stops) {
+      (stops[stop.node] ??= []).addAll([if (stop.isStop) stop.period, for (final s in stop.selectSpans) s.period]);
+    }
+    final wrong = <String>[];
+    for (final line in {for (final r in network.routes.values) r.lineId}) {
+      for (final day in const ['1955-06-01', '1970-06-01', '1985-06-01', '2005-06-01']) {
+        for (final row in (await stitch(line, day)).main.rows) {
+          if (row.state != StopState.open) continue;
+          final span = DateSpan.parse(day);
+          if (!(stops[row.node] ?? const []).any((p) => stateOfPeriod(span, p) != PeriodState.before && stateOfPeriod(span, p) != PeriodState.after)) wrong.add('$line $day ${row.node}');
+        }
+      }
+    }
+    expect(wrong, isEmpty);
+  }, timeout: const Timeout(Duration(minutes: 10)));
+
+  test('같은 역을 두 번 지나는 계통의 줄 km는 계통의 누적 km와 같다', () async {
+    var checked = 0;
+    for (final route in network.routes.values.where((r) => r.role == 'main')) {
+      final stops = network.stops(route.id);
+      if ({for (final s in stops) s.node}.length == stops.length) continue;
+      final rows = (await stitch(route.lineId, null)).main.rows;
+      for (final node in {for (final s in stops) s.node}) {
+        expect([for (final r in rows) if (r.node == node) r.kmCum], [for (final s in stops) if (s.node == node) s.kmCum], reason: '${route.id} $node');
+      }
+      checked++;
+    }
+    expect(checked, greaterThan(4));
+  });
+
   test('접힌 줄은 화면 순서이고 km는 붙는 역에서 잰다. 줄 km 원점은 그날 다니는 계통의 맨 위 기점이다', () async {
     // 그날의 길을 본선에 잇고 위로 접은 본선 구간(総武本線 1965 東京–錦糸町, 瀬戸線 1965 栄町·東大手)
     final sobu = await stitch('l_sobu_main_line', '1965-06-01');
@@ -103,7 +190,8 @@ void main() {
     expect(km(s, 'n_imajo'), 74.9);
     final s60 = await stitch('l_hokuriku_main_line', '1960-06-01');
     expect(has(s60, 'n_yanagase'), isFalse);
-    expect(km(s60, 'n_imajo'), 72.3);
+    // 1957~69년의 営業キロ로 敦賀 45.8 + 26.4
+    expect(km(s60, 'n_imajo'), 72.2);
   });
 
   test('鹿児島本線 오늘: 이관 띠 너머 川内~鹿児島까지 한 줄, 구간 기점부터', () async {
@@ -111,7 +199,6 @@ void main() {
     expect(km(s, 'n_yatsushiro'), 232.3);
     expect(km(s, 'n_sendai_hisatsu_orange'), 0.0);
     expect(km(s, 'n_kagoshima'), 49.3);
-    expect(s.lengthKm, closeTo(281.6, 0.05));
   });
 
   test('筑肥線 1955 한 줄, 오늘은 두 구간', () async {

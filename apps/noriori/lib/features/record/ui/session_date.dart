@@ -69,10 +69,7 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
 
   void _apply() {
     try {
-      final value = parseDateInput(_field.text);
-      if (value != null && DateSpan.parse(value).lo.compareTo(widget.today) > 0) {
-        throw const FormatException('앞날이다');
-      }
+      final value = parseRideInput(_field.text, today: widget.today);
       Navigator.pop(context, DateAnswer(value));
     } on FormatException {
       setState(() => _bad = true);
@@ -82,11 +79,14 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
   Future<void> _pick() async {
     final now = DateTime.parse(widget.today);
     final raw = widget.current;
+    // 달력은 기준일의 해부터다. 그보다 이른 날짜는 날짜 모름이라 고를 것이 없다 (DESIGN §4.6)
+    final first = DateTime(floorYear);
+    final at = raw == null ? now : DateTime.parse(DateSpan.parse(raw).lo);
     final picked = await showDatePicker(
       context: context,
-      firstDate: DateTime(1872),
+      firstDate: first,
       lastDate: now,
-      initialDate: raw == null ? now : DateTime.parse(DateSpan.parse(raw).lo),
+      initialDate: at.isBefore(first) ? first : at,
     );
     if (picked == null) return;
     final mm = '${picked.month}'.padLeft(2, '0');

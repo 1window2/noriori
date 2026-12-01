@@ -8,15 +8,9 @@ import 'package:test/test.dart';
 /// - 역과 그 역의 분기 줄 사이에는 줄기를 이어 그리는 줄만 있어야 한다.
 /// - 이웃한 두 줄은 위 줄에서 아래로 나가는 병주 선과 아래 줄로 위에서 들어오는 병주 선이 같아야 한다(안내 상자·접힌 줄 포함).
 Iterable<String> laneBreaks(List<SelectorLine> lines) sync* {
-  Set<int> into(SelectorLine line) => {
-        for (final mark in line.lanes)
-          if (mark.role != LaneRole.startNode) mark.lane,
-        if (line case BranchLine(:final parallel?, up: false)) parallel,
-        if (line case EndLine(:final parallel?, up: false)) parallel,
-      };
   for (var i = 0; i + 1 < lines.length; i++) {
-    final from = {for (final mark in DisplayRules.lanesBelow(lines[i])) mark.lane}, to = into(lines[i + 1]);
-    if (from.length != to.length || !from.containsAll(to)) {
+    final from = DisplayRules.lanesBelow(lines[i]).isNotEmpty, to = DisplayRules.lanesInto(lines[i + 1]).isNotEmpty;
+    if (from != to) {
       final at = [for (final line in lines.take(i + 1)) if (line is StopLine) line.row.node].lastOrNull;
       yield '${at ?? '맨 위'} ${lines[i].runtimeType}→${lines[i + 1].runtimeType} 병주 선 $from→$to';
     }
@@ -66,7 +60,7 @@ void main() {
         String at(String what, SelectorRow row) => '$routeId ${raw ?? '날짜 모름'} ${row.node} $what';
         for (final (i, line) in lines.indexed) {
           if (line is BranchLine && line.stemPast != null) past++;
-          if (line is! BranchLine || line.parallel != null || line.item.link.midway) continue;
+          if (line is! BranchLine || line.parallel || line.item.link.midway) continue;
           final step = line.up ? 1 : -1;
           for (var k = i + step; k >= 0 && k < lines.length; k += step) {
             final mid = lines[k];
@@ -77,77 +71,49 @@ void main() {
             }
             final carries = mid is BranchLine &&
                 mid.up == line.up &&
-                (mid.parallel == null ? mid.stacked && !mid.item.link.midway : mid.stemPast != null);
+                (mid.parallel ? mid.stemPast != null : mid.stacked && !mid.item.link.midway);
             if (!carries) broken.add(at('분기 줄기가 ${mid.runtimeType}에서 끊김', line.at));
           }
         }
         broken.addAll(laneBreaks(lines).map((what) => '$routeId ${raw ?? '날짜 모름'} $what'));
       }
     }
-    // 앱 화면처럼 같은 노선의 계통을 이어 붙이고 접힌 선형을 끼운 줄도 본다
-    final todaySpan = DateSpan.parse(today);
+    // 앱 화면(같은 노선의 계통을 이어 붙이고 접힌 선형을 끼운 줄)과 칩마다의 화면도 본다
+    final screens = SessionScreenBuilder(network, reader, rules);
     final drawn = <(String, String, String)>{};
+    final crowded = <String>[];
     for (final lineId in {for (final r in network.routes.values) r.lineId}) {
-      final routes = network.routesOfLineMainFirst(lineId).toList();
-      if (routes.isEmpty) continue;
       for (final raw in dates) {
         final date = raw == null ? null : DateSpan.parse(raw);
-        final screens = <(String, String?), RouteRows>{};
-        for (final r in routes) {
-          for (final d in {date, null}) {
-            final shown = rules.visible(builder.build(r, d, links: await reader.routeLinks(r)), options);
-            screens[(r, d?.lo)] = RouteRows(
-              routeId: r,
-              rows: shown,
-              openGaps: builder.openBetween(r, shown, d),
-              sectionGaps: d == null ? builder.openBetween(r, shown, todaySpan, offSeasonOpen: true) : builder.openBetween(r, shown, d),
-              sectionEnds: builder.sectionEnds(r, shown, todaySpan, date: d),
-            );
-          }
-        }
-        final stitched = LineStitcher(network, today: todaySpan, screen: (r, d) => screens[(r, d?.lo)]).stitch(lineId, routes.first, date);
-        final parallels = <ParallelRun>[];
-        for (final r in stitched.used) {
-          parallels.addAll(stitched.parallelsOf(network, r, await reader.routeParallels(r)));
-        }
-        // 병주는 서로의 것이다. 본선 화면이나 갈래 칩 어디에서든 상대가 보여야 한다(目黒線 1996년에 東横線이 빠졌다, 2026-11-30)
-        if (date != null) {
-          bool live(ParallelRun run) => (run.validFromLo ?? '0000').compareTo(raw!) <= 0 && raw.compareTo(run.validToHi ?? DateSpan.maxDate) < 0;
-          for (final run in parallels.where(live)) {
-            drawn.add((lineId, run.otherLineId, raw!));
-          }
-          for (final r in routes.where((r) => !stitched.used.contains(r))) {
-            for (final run in (await reader.routeParallels(r)).where(live)) {
+        bool live(ParallelRun run) => (run.validFromLo ?? '0000').compareTo(raw!) <= 0 && raw.compareTo(run.validToHi ?? DateSpan.maxDate) < 0;
+        final main = await screens.build(lineId, date: date, options: options);
+        for (final chip in [main.mainRoute, ...main.chips]) {
+          final screen = chip == main.mainRoute ? main : await screens.build(lineId, routeId: chip, date: date, options: options);
+          // 병주는 서로의 것이다. 본선 화면이나 갈래 칩 어디에서든 상대가 보여야 한다(目黒線 1996년에 東横線이 빠졌다, 2026-11-30)
+          if (date != null) {
+            for (final run in screen.parallels.where(live)) {
               drawn.add((lineId, run.otherLineId, raw!));
             }
           }
+          if (screen.parallels.isEmpty) continue;
+          final lines = screen.lines;
+          folds += lines.whereType<FoldLine>().length;
+          broken.addAll(laneBreaks(lines).map((what) => '$lineId $chip ${raw ?? '날짜 모름'} $what'));
+          // 돌아오는 접힌 선형이 옆을 지나는 역에 병주 점이 있으면 캡슐 끝과 그 선이 같은 자리라 겹친다
+          for (final fold in lines.whereType<FoldLine>().where((f) => f.fold.rejoin != null)) {
+            for (final stop in lines.whereType<StopLine>()) {
+              if (stop.row.seq > fold.fold.anchor && stop.row.seq <= fold.fold.rejoin! && stop.lanes.any((mark) => mark.role != LaneRole.pass)) {
+                crowded.add('$lineId ${raw ?? '날짜 모름'} ${stop.row.node}');
+              }
+            }
+          }
         }
-        if (parallels.isEmpty || stitched.main.rows.isEmpty) continue;
-        final lines = withFolds(
-          rules.lines(
-            lineId: lineId,
-            rows: stitched.main.rows,
-            openGaps: stitched.main.openGaps,
-            options: options,
-            sectionGaps: stitched.main.sectionGaps,
-            sectionEnds: stitched.main.sectionEnds,
-            undated: date == null,
-            parallels: parallels,
-            date: date,
-            shownLineId: network.lineOnDate(routes.first, date),
-          ),
-          [
-            for (final f in stitched.folds)
-              FoldLine(fold: f, at: stitched.main.rows.firstWhere((row) => row.seq == f.anchor), lines: const []),
-          ],
-        );
-        folds += lines.whereType<FoldLine>().length;
-        broken.addAll(laneBreaks(lines).map((what) => '$lineId 이은 화면 ${raw ?? '날짜 모름'} $what'));
       }
     }
     // ignore: avoid_print
     print('병주 줄을 지나가는 분기 줄기 $past, 병주가 있는 화면의 접힌 줄 $folds, 끊김 ${broken.length}');
     expect(broken.take(40), isEmpty);
+    expect(crowded, isEmpty, reason: '접힌 선형과 병주 점이 겹침');
     expect([for (final (a, b, day) in drawn) if (!drawn.contains((b, a, day))) '$day $b 화면에 $a 병주가 없음'], isEmpty);
     expect(drawn, isNotEmpty);
     await db.close();

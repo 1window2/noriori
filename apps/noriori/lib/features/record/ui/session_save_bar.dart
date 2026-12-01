@@ -205,7 +205,7 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
                           Text(
                             [
                               for (final part in state.split)
-                                '${ref.read(nameBookProvider).lines[part.lineId] ?? part.lineId} ${kmLabel(part.meters)} km',
+                                '${ref.watch(nameBookOnProvider(state.day)).lines[part.lineId] ?? part.lineId} ${kmLabel(part.meters)} km',
                             ].join(' · '),
                             style: text.bodySmall,
                           ),

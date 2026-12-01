@@ -1287,7 +1287,7 @@ void main() {
         expect(piece.dateInput, '2024-05-05');
         expect(piece.note, '메모');
       }
-      expect(find.textContaining('기록 1건을 고쳤습니다'), findsOneWidget);
+      expect(find.textContaining('기록 1건 수정'), findsOneWidget);
       await tester.tap(find.text('되돌리기'));
       await settle(tester);
       final back = (await tester.runAsync(rig.rides))!.where((r) => !r.isDeleted).toList();

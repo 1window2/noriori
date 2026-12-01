@@ -15,7 +15,6 @@ void main() {
     final network = Network(await NetworkReader(db).read());
     final reader = PackReader(db);
     final today = Platform.environment['RENDER_TODAY'] ?? '2026-11-22';
-    final todaySpan = DateSpan.parse(today);
     final names = {
       for (final row in await db.customSelect("SELECT entity_id, text FROM names.name WHERE lang='ja' AND (valid_to IS NULL OR valid_to='' OR valid_to='ongoing') AND valid_from IS NULL").get())
         row.read<String>('entity_id'): row.read<String>('text'),
@@ -30,54 +29,14 @@ void main() {
     final dates = [today, ...(Platform.environment['RENDER_DATES'] ?? '').split(',').where((d) => d.isNotEmpty), null];
     Directory(out!).createSync(recursive: true);
     const options = DisplayOptions();
-    final rules = DisplayRules(network, today: today);
-    final builder = SelectorBuilder(network);
+    final screens = SessionScreenBuilder(network, reader, DisplayRules(network, today: today));
     for (final lineId in lines) {
       final buf = StringBuffer('# $lineId\n');
-      final screens = <(String, String?), RouteRows>{};
-      for (final r in LineStitcher.routesFor(network, lineId)) {
-        for (final d in {...dates.map((x) => x == null ? null : DateSpan.parse(x)), todaySpan}) {
-          final all = builder.fillHanded(r, builder.build(r, d, links: await reader.routeLinks(r)), d,
-              links: {for (final o in builder.handRoutes(r)) o: await reader.routeLinks(o)});
-          final shown = rules.visible(all, options);
-          screens[(r, d?.lo)] = RouteRows(
-            routeId: r,
-            rows: shown,
-            openGaps: builder.openBetween(r, shown, d),
-            sectionGaps: d == null ? builder.openBetween(r, shown, todaySpan, offSeasonOpen: true) : builder.openBetween(r, shown, d),
-            sectionEnds: builder.sectionEnds(r, shown, todaySpan, date: d),
-          );
-        }
-      }
       for (final raw in dates) {
-        final date = raw == null ? null : DateSpan.parse(raw);
-        final stitcher = LineStitcher(network, today: todaySpan, screen: (r, d) => screens[(r, d?.lo)]);
-        final main = network.routesOfLineMainFirst(lineId).first;
-        final s = stitcher.stitch(lineId, main, date);
-        shownNames = await reader.nodeNames(
-            {for (final r in s.main.rows) r.node, for (final f in s.folds) for (final r in f.rows.rows) r.node}.toList(),
-            lineId: lineId,
-            date: raw,
-            languages: const ['ja']);
-        final chips = [for (final r in network.routesOfLineMainFirst(lineId)) if (r != main && !s.used.contains(r)) r];
-        buf.writeln('\n## 날짜 ${raw ?? '모름'} 길이 ${s.lengthKm.toStringAsFixed(1)} 칩 ${chips.join(',')}');
-        List<SelectorLine> linesOf(RouteRows rr) => rules.lines(
-              lineId: lineId,
-              rows: rr.rows,
-              openGaps: rr.openGaps,
-              options: options,
-              closedRoute: false,
-              archiveStops: const [],
-              archiveBranches: const [],
-              sectionGaps: rr.sectionGaps,
-              sectionEnds: rr.sectionEnds,
-              undated: date == null,
-              date: date,
-              shownLineId: network.lineOnDate(main, date),
-            );
-        final all = withFolds(linesOf(s.main), [
-          for (final f in s.folds) FoldLine(fold: f, at: s.main.rows.firstWhere((r) => r.seq == f.anchor), lines: foldInner(linesOf(f.frame ?? f.rows), period: f.period, edges: {f.anchor, ?f.rejoin})),
-        ]);
+        final screen = await screens.build(lineId, date: raw == null ? null : DateSpan.parse(raw), options: options);
+        final SessionScreen(stitched: s, lines: all) = screen;
+        shownNames = await reader.nodeNames([for (final r in screen.rows) r.node], lineId: lineId, date: raw, languages: const ['ja']);
+        buf.writeln('\n## 날짜 ${raw ?? '모름'} 칩 ${screen.chips.join(',')}');
         void dump(List<SelectorLine> ls, String pad) {
           for (final l in ls) {
             switch (l) {
@@ -94,10 +53,6 @@ void main() {
                   return hit.isEmpty ? '?' : nm(hit.first.row.node);
                 }
                 buf.writeln('$pad  [ 괄호 ${kind.name} ${a(top)}~${a(bottom)} ${year ?? ''} ${lineId ?? ''}');
-              case SectionLine(:final year, :final opens):
-                buf.writeln('$pad  - - - 구분선 ${opens ?? year ?? ''}');
-              case TransferLine(:final lineId, :final on):
-                buf.writeln('$pad  = = = 이관 $lineId $on');
               case ArchiveLine(:final stop):
                 buf.writeln('$pad  ○ 열람전용 ${stop.id}');
               case FoldLine(:final fold, :final lines):

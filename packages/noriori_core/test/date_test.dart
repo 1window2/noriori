@@ -138,4 +138,25 @@ void main() {
     }
     expect(DateSpan.parse('198X-XX-XX').lo, '1980-01-01');
   });
+
+  test('기준일에 끝난 것은 그 전에 있던 것이다', () {
+    expect(endsBeforeFloor('1950-01-01'), isTrue);
+    expect(endsBeforeFloor('1950-01-02'), isFalse);
+    expect(endsBeforeFloor(null), isFalse);
+  });
+
+  test('하루 전 날짜', () {
+    expect(dayBefore('1987-04-01'), '1987-03-31');
+    expect(dayBefore('1988-03-01'), '1988-02-29');
+  });
+
+  test('다음 해 1월 1일에서 끝나는 범위는 그 해 안이다', () {
+    expect(sameYear('1949-09-01', '1950-01-01'), isTrue);
+    expect(sameYear('1949-09-01', '1950-01-02'), isFalse);
+  });
+
+  test('앞날 탑승일은 받지 않는다', () {
+    expect(parseRideInput('2026-12-01', today: '2026-12-01'), '2026-12-01');
+    expect(() => parseRideInput('2026-12-02', today: '2026-12-01'), throwsFormatException);
+  });
 }

@@ -10,7 +10,10 @@ extension on String {
 }
 
 final class NetworkReader {
-  const NetworkReader(this._db);
+  const NetworkReader(this._db, {this.periodKm = true});
+
+  /// 기간 km를 읽는가. 빌드의 시뮬레이터(appsim)처럼 지금·노선 시대 km만 쓰려면 끈다
+  final bool periodKm;
 
   final UserDb _db;
 
@@ -133,7 +136,25 @@ final class NetworkReader {
         for (final row in await _rows('SELECT line_id, route_id, from_month, to_month FROM master.season_rule'))
           NetSeasonRule(lineId: row.read('line_id'), routeId: row.readNullable('route_id'), fromMonth: row.read('from_month'), toMonth: row.read('to_month')),
     ];
+    // 営業キロ가 바뀐 구간(지금 km와 다른 행이 있는 칸)의 기간 km 전부. 이 표가 없는 팩은 지금 km만 쓴다 (DESIGN §2.8 C)
+    final kmPeriods = [
+      if (periodKm && await has('edge_km_period'))
+        for (final row in await _rows(
+          'SELECT edge_id, line_id, valid_from_lo, valid_to_hi, m FROM master.edge_km_period '
+          'WHERE edge_id IN (SELECT p.edge_id FROM master.edge_km_period p '
+          '${hasEra ? 'LEFT JOIN master.edge_km_era r ON r.edge_id = p.edge_id AND r.line_id = p.line_id ' : ''}'
+          'LEFT JOIN master.edge_km k ON k.edge_id = p.edge_id WHERE p.m IS NOT ${hasEra ? 'coalesce(r.m, k.m)' : 'k.m'}) ORDER BY rowid',
+        ))
+          NetKmPeriod(
+            edgeId: row.read('edge_id'),
+            lineId: row.readNullable<String>('line_id')?.nullIfEmpty,
+            from: row.readNullable('valid_from_lo'),
+            to: row.readNullable('valid_to_hi'),
+            meters: row.read('m'),
+          ),
+    ];
     return NetworkData(
+      kmPeriods: kmPeriods,
       seasonOff: seasonOff,
       seasonRules: seasonRules,
       services: await _services(services),

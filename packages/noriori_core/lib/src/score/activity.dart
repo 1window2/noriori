@@ -35,11 +35,11 @@ int? yearOf(String? date) {
   return year == span.hi.substring(0, 4) ? int.parse(year) : null;
 }
 
-/// 처음 기록한 해부터 [lastYear]까지. 기록이 없는 해도 빈 막대로 둔다.
+/// [metersOf]는 그해 그 구간의 길이다(DESIGN §2.8 C). 처음 기록한 해부터 [lastYear]까지. 기록이 없는 해도 빈 막대로 둔다.
 List<YearStat> yearlyStats(
   Iterable<RideDay> rides, {
   required Map<int, int> edgeYears,
-  required Map<int, int> edgeMeters,
+  required int Function(int edge, int year) metersOf,
   required int lastYear,
 }) {
   final km = <int, int>{};
@@ -52,7 +52,7 @@ List<YearStat> yearlyStats(
   }
   final fresh = <int, int>{};
   for (final MapEntry(key: edge, value: year) in edgeYears.entries) {
-    fresh[year] = (fresh[year] ?? 0) + (edgeMeters[edge] ?? 0);
+    fresh[year] = (fresh[year] ?? 0) + metersOf(edge, year);
   }
   if (km.isEmpty) return const [];
   final first = km.keys.reduce((a, b) => a < b ? a : b);

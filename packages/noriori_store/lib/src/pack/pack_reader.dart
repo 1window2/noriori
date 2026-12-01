@@ -17,7 +17,6 @@ final class PackSummary {
   final int lines;
 }
 
-/// 검색 결과 하나.
 /// 열람 전용 항목의 자리 (검색에서 그 노선 화면으로 갈 때).
 final class ArchivePlace {
   const ArchivePlace({this.routeId, this.node});
@@ -26,6 +25,7 @@ final class ArchivePlace {
   final String? node;
 }
 
+/// 검색 결과 하나.
 final class SearchHit {
   const SearchHit({required this.kind, required this.id});
 
@@ -36,11 +36,30 @@ final class SearchHit {
 
 /// 판이 바뀌지 않는 세션 동안 메모리에 두는 이름. 역 이름은 필요할 때 읽는다.
 final class NameBook {
-  const NameBook({required this.lines, required this.routes, required this.operators});
+  const NameBook({required this.lines, required this.routes, required this.operators, this.lineRows = const {}, this.languages = const []});
 
   final Map<String, String> lines;
   final Map<String, String> routes;
   final Map<String, String> operators;
+
+  /// 이름이 바뀐 노선의 언어별 이름 행(기간 포함).
+  final Map<String, Map<String, List<NameRow>>> lineRows;
+  final List<String> languages;
+
+  /// 그날의 노선 이름(桜島線 ~1961-04-25 西成線, 東京メトロ銀座線 ~2004-04-01 営団銀座線). 날짜 모름이면 지금 이름이다.
+  /// 역 이름과 같은 방식으로 고른다 (docs/redesign.md §4 결정 3)
+  NameBook on(String? day) {
+    if (day == null || lineRows.isEmpty) return this;
+    return NameBook(
+      lines: {
+        ...lines,
+        for (final MapEntry(key: id, value: rows) in lineRows.entries)
+          id: ?languages.map((lang) => pickName(rows[lang] ?? const [], date: day)).nonNulls.firstOrNull,
+      },
+      routes: routes,
+      operators: operators,
+    );
+  }
 }
 
 /// 데이터 팩을 읽는 쿼리. 앱 코드는 `node`가 아니라 `node_public`을 읽는다.
@@ -88,28 +107,54 @@ final class PackReader {
           for (final MapEntry(:key, :value) in (byKind[kind] ?? const {}).entries)
             key: _first(value) ?? key,
         };
-    return NameBook(lines: pick('line'), routes: pick('route'), operators: pick('operator'));
+    final changed = await _db.customSelect(
+      "SELECT DISTINCT entity_id FROM names.name WHERE entity_type = 'line' AND line_id IS NULL "
+      'AND (valid_from IS NOT NULL OR valid_to IS NOT NULL)',
+    ).get();
+    return NameBook(
+      lines: pick('line'),
+      routes: pick('route'),
+      operators: pick('operator'),
+      lineRows: await _nameRows('line', [for (final row in changed) row.read('entity_id')]),
+      languages: languages,
+    );
   }
 
   /// 가져오기가 쓰는 일본어 이름과 별칭. 자주 쓰지 않아 세션에 들고 있지 않는다.
   Future<ImportNames> importNames() async {
     final rows = await _db.customSelect(
       "SELECT entity_type, entity_id, text FROM names.name WHERE lang = 'ja' "
-      "AND entity_type IN ('route', 'line', 'node', 'service') "
+      "AND entity_type IN ('route', 'line', 'node', 'service', 'operator') "
       'UNION ALL SELECT entity_type, entity_id, text FROM names.alias '
-      "WHERE entity_type IN ('route', 'line', 'node', 'service')",
+      "WHERE entity_type IN ('route', 'line', 'node', 'service', 'operator')",
     ).get();
     final byKind = <String, Map<String, Set<String>>>{};
     for (final row in rows) {
       final kind = byKind[row.read<String>('entity_type')] ??= {};
-      (kind[importKey(row.read('text'))] ??= {}).add(row.read('entity_id'));
+      final text = row.read<String>('text');
+      final keys = row.read<String>('entity_type') == 'node' ? importIndexKeys(text) : [importKey(text)];
+      for (final key in keys) {
+        (kind[key] ??= {}).add(row.read('entity_id'));
+      }
+    }
+    for (final row in await _db.customSelect('SELECT id, export_name FROM master.node WHERE export_name IS NOT NULL').get()) {
+      for (final key in importIndexKeys(row.read('export_name'))) {
+        ((byKind['node'] ??= {})[key] ??= {}).add(row.read('id'));
+      }
+    }
+    final routeStations = <String, Map<String, String>>{};
+    // 계통 한정 이름(尼崎港線의 尼崎仮乗降場)도 그 계통에서 받는다
+    if (await _hasNames('name_route')) {
+      for (final row in await _db
+          .customSelect("SELECT route_id, text, entity_id FROM names.name_route WHERE lang = 'ja' AND entity_type = 'node'")
+          .get()) {
+        for (final key in importIndexKeys(row.read('text'))) {
+          (routeStations[row.read<String>('route_id')] ??= {})[key] = row.read('entity_id');
+        }
+      }
     }
     // 계통 한정 역 대응 표는 2026-11-24.5판부터 있다. 옛 판에는 없다
-    final routeStations = <String, Map<String, String>>{};
-    final hasTable = await _db
-        .customSelect("SELECT 1 FROM names.sqlite_master WHERE type = 'table' AND name = 'import_station'")
-        .getSingleOrNull();
-    if (hasTable != null) {
+    if (await _hasNames('import_station')) {
       for (final row in await _db.customSelect('SELECT route_id, text, node_id FROM names.import_station').get()) {
         (routeStations[row.read<String>('route_id')] ??= {})[importKey(row.read('text'))] = row.read('node_id');
       }
@@ -119,9 +164,16 @@ final class PackReader {
       lines: byKind['line'] ?? const {},
       nodes: byKind['node'] ?? const {},
       services: byKind['service'] ?? const {},
+      operators: byKind['operator'] ?? const {},
       routeStations: routeStations,
     );
   }
+
+  Future<bool> _hasNames(String table) async =>
+      await _db
+          .customSelect("SELECT 1 FROM names.sqlite_master WHERE type = 'table' AND name = ?", variables: [Variable(table)])
+          .getSingleOrNull() !=
+      null;
 
   /// 내보내기가 쓰는 일본어 공식명. `export_name`이 있으면 그것을 쓴다: 숨은 노드, 역 이전의 옛 역 (DESIGN §10.3).
   Future<ExportNames> exportNames() async {
@@ -139,27 +191,49 @@ final class PackReader {
             key: pickName(value) ?? value.first.text,
         };
     final nodes = plain('node');
+    final exported = <String>{};
     for (final row in await _db
         .customSelect('SELECT id, export_name FROM master.node WHERE export_name IS NOT NULL')
         .get()) {
       nodes[row.read('id')] = row.read('export_name');
+      exported.add(row.read('id'));
     }
+    // 대응표의 이름은 먼저 적힌 것을 쓴다
     final aliases = await _db.customSelect(
-      'SELECT entity_id, text FROM names.alias '
-      "WHERE entity_type = 'route' AND kind = 'noritsubushi' ORDER BY text",
+      'SELECT entity_type, entity_id, text FROM names.alias '
+      "WHERE entity_type IN ('route', 'service', 'node') AND kind = 'noritsubushi' ORDER BY rowid",
     ).get();
+    Map<String, List<String>> aliasOf(String type) {
+      final out = <String, List<String>>{};
+      for (final row in aliases) {
+        if (row.read<String>('entity_type') == type) (out[row.read<String>('entity_id')] ??= []).add(row.read('text'));
+      }
+      return out;
+    }
+
     // 일본어 표시 이름(広島電鉄本線)이 공식명(本線)과 다르면 공식명은 official 별칭에 있다. 내보내기는 공식명이다
     final lines = plain('line');
     for (final row in await _db
-        .customSelect("SELECT entity_id, text FROM names.alias WHERE entity_type = 'line' AND kind = 'official'")
+        .customSelect("SELECT entity_id, text FROM names.alias WHERE entity_type = 'line' AND kind = 'official' AND lang = 'ja'")
         .get()) {
       lines[row.read('entity_id')] = row.read('text');
     }
+    // 노선 이름과 다른 이름(대응표의 梅田貨物線 (東海道本線))이 있으면 그것이 노리츠부시의 노선이다. 나머지는 우리 노선 이름으로 만든 별칭이다
+    final lineOf = {
+      for (final row in await _db.customSelect('SELECT id, line_id FROM master.route').get())
+        row.read<String>('id'): row.read<String>('line_id'),
+    };
+    bool own(String text, String route) => text.split(' ').first == lines[lineOf[route]];
+    final routeNames = {
+      for (final MapEntry(:key, :value) in aliasOf('route').entries)
+        key: [
+          ...value.where((text) => !own(text, key)),
+          ...value.where((text) => own(text, key) && text.contains('(')),
+          ...value.where((text) => own(text, key) && !text.contains('(')),
+        ],
+    };
     final routeStations = <String, Map<String, String>>{};
-    final hasTable = await _db
-        .customSelect("SELECT 1 FROM names.sqlite_master WHERE type = 'table' AND name = 'import_station'")
-        .getSingleOrNull();
-    if (hasTable != null) {
+    if (await _hasNames('import_station')) {
       for (final row in await _db.customSelect('SELECT route_id, text, node_id FROM names.import_station').get()) {
         (routeStations[row.read<String>('route_id')] ??= {})[row.read('node_id')] = row.read('text');
       }
@@ -168,7 +242,14 @@ final class PackReader {
       operators: plain('operator'),
       lines: lines,
       nodes: nodes,
-      routes: {for (final row in aliases.reversed) row.read<String>('entity_id'): row.read('text')},
+      routes: {for (final MapEntry(:key, :value) in routeNames.entries) key: value.first},
+      routeNames: routeNames,
+      services: {for (final MapEntry(:key, :value) in aliasOf('service').entries) key: value.first},
+      nodeRows: grouped['node'] ?? const {},
+      nodeAliases: {
+        for (final MapEntry(:key, :value) in aliasOf('node').entries)
+          if (value.length == 1 && !exported.contains(key) && !value.single.contains(RegExp('[(（【／]'))) key: value.single,
+      },
       routeStations: routeStations,
     );
   }
@@ -209,6 +290,12 @@ final class PackReader {
       "EXCEPT SELECT line_id FROM master.edge_attr WHERE edge_id IN (SELECT id FROM master.edge WHERE geometry_quality <> 'none')",
     ).get();
     return {for (final row in rows) row.read<String>('line_id')};
+  }
+
+  /// 역 → 환승역 배치의 ID(타일의 `sh`). 배치가 없는 역은 빠진다 (DESIGN §7.5)
+  Future<Map<String, String>> stationHubs() async {
+    final rows = await _db.customSelect('SELECT DISTINCT node_id, hub_id FROM master.station_platform').get();
+    return {for (final row in rows) row.read<String>('node_id'): row.read<String>('hub_id')};
   }
 
   /// 역 좌표의 범위. 좌표가 없는 역은 뺀다.
@@ -734,7 +821,6 @@ final class PackReader {
     ];
   }
 
-  /// 열람 전용 항목의 이름.
   /// 열람 전용 항목이 놓인 자리. 역이면 그 계통과 앞 역, 노선이면 갈라지는 역이다.
   Future<Map<String, ArchivePlace>> archivePlaces(Iterable<String> ids) async {
     final list = ids.toSet().toList();
@@ -761,7 +847,7 @@ final class PackReader {
     return out;
   }
 
-  /// [languages]를 주면 그 언어 순서로 고른다(감사 렌더는 일본어판과 같은 `['ja']`, 10회차 G1 chubu_2-011)
+  /// 열람 전용 항목의 이름. [languages]를 주면 그 언어 순서로 고른다(감사 렌더는 일본어판과 같은 `['ja']`, 10회차 G1 chubu_2-011)
   Future<Map<String, String>> archiveNames(Iterable<String> ids, {List<String>? languages}) async {
     final list = ids.toSet().toList();
     final grouped = await _nameRows('archive', list);

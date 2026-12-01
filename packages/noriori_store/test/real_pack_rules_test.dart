@@ -76,6 +76,20 @@ void main() {
     expect(tree.categories.fold<int>(0, (sum, c) => sum + c.score.denMeters), table.total.denMeters);
   }, skip: skip);
 
+  test('변경 소식은 한 달·한 해 안의 범위를 하루로 굳히지 않는다', () {
+    bool within(String? lo, String? hi) => lo != null && hi != null && lo != hi && sameYear(lo, hi);
+    final news = networkNews(network, today);
+    final hardened = [
+      for (final item in news)
+        if (item.kind == NewsKind.stationClosed && !item.date.contains('X'))
+          if ([for (final s in network.data.stops) if (s.node == item.node && s.period.toLo == item.date) s.period] case final periods
+              when periods.isNotEmpty && periods.every((p) => within(p.toLo, p.toHi)))
+            item.key,
+    ];
+    expect(hardened, isEmpty);
+    expect(news.where((item) => item.date.contains('X')), isNotEmpty);
+  }, skip: skip);
+
   test('면허가 한 회사뿐이던 때의 神戸高速線은 연도 분모에 한 번만 든다 (docs/research/licensee-era-2026-11-30.md)', () {
     ScoreTable year(int y) => scoreTable(network, hits: const {}, basis: BasisYear(y), carryover: true, today: today);
     // 東西線 7.2 km(阪神 元町–西代 5.0 + 阪急 三宮–高速神戸 2.2) + 南北線 0.4 km

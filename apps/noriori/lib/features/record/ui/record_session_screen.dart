@@ -112,7 +112,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     });
     final state = ref.watch(recordSessionProvider);
     final controller = ref.read(recordSessionProvider.notifier);
-    final book = ref.watch(nameBookProvider);
+    final book = ref.watch(nameBookOnProvider(state.day));
     final network = ref.watch(networkProvider);
     final t = context.t.session;
     final text = Theme.of(context).textTheme;
@@ -128,7 +128,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
         : SelectorBuilder(network).riddenBetween(routeId, state.visible, ridden);
     final raw = state.dateInput;
     // 기준일보다 이른 날짜는 입력해도 날짜 모름이다. 칩이 바로 그렇게 보여 준다 (DESIGN §4.6)
-    final known = raw != null && normalizeRideDate(DateSpan.parse(raw)) != null;
+    final known = raw != null && state.date != null;
     final dateChip = !known
         ? t.dateUnknown
         : (raw == today
@@ -137,21 +137,24 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     // 범위 날짜는 그날 있었는지 모르는 역이 생긴다. 칩이 먼저 알린다 (DESIGN §5.4)
     final unsure = known && state.rows.any((row) => row.state == StopState.maybe);
     final shownLine = controller.shownLine;
-    final day = raw == null ? today : DateSpan.parse(raw).lo;
+    final day = state.day ?? today;
     final (units, _) = lineUnits(network, shownLine, day, carryover: ref.watch(carryoverProvider), running: true);
-    final lineMeters = units.fold(0, (sum, unit) => sum + unit.meters);
+    // 머리의 길이는 그날의 영업 거리다 (DESIGN §2.8 C)
+    final lineMeters = state.date == null
+        ? units.fold(0, (sum, unit) => sum + unit.meters)
+        : network.metersOf(units.map((unit) => unit.edgeId), lineId: shownLine, date: state.date);
     final lineScore = ref.watch(scoreTableProvider(const BasisCurrent())).value?.byLine[shownLine];
     final stuck = state.rows.isNotEmpty && !state.rows.any((row) => row.selectable);
     final query = _query;
     final searching = query != null && query.isNotEmpty;
-    // 임시 운행만 있는 계통은 폐지·운휴 구분선을 그리지 않는다. 정식 개업·폐지가 없고 탭 아래 안내가 알린다 (사용자 결정 2026-11-19)
+    // 임시 운행만 있는 계통은 폐지·운휴 괄호를 그리지 않는다. 정식 개업·폐지가 없고 탭 아래 안내가 알린다 (사용자 결정 2026-11-19)
     final lines = searching
         ? [
             for (final line in state.lines)
               if (line is StopLine && _matches(state, line.row.node, query)) line,
           ]
         : state.isTemporary
-            ? [for (final line in state.lines) if (line is! SectionLine && line is! NoticeLine) line]
+            ? [for (final line in state.lines) if (line is! NoticeLine) line]
             : state.lines;
     final trunk = TrunkStyle(state, gaps, tokens, scroll: _lines);
     final layout = layoutFolds(lines, _openFolds, trunk, state, tokens,
@@ -165,11 +168,10 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
             }));
     final shown = searching ? lines : layout.lines;
     _shown = shown;
-    final brightness = Theme.of(context).brightness;
     // 괄호는 검색 중에는 그리지 않는다(역만 추린 목록이라 범위가 없다). 접힌 선형 안의 괄호는 그 선형 줄끼리만 잇는다
-    final brackets = searching ? null : bracketPieces(shown, tokens, brightness, only: (notice) => !layout.ctx.containsKey(notice));
+    final brackets = searching ? null : bracketPieces(shown, tokens, only: (notice) => !layout.ctx.containsKey(notice));
     // 접힌 선형의 괄호는 본선과 접힌 선형 사이에 따로 그린다 (DESIGN §8.3)
-    final folded = searching ? const <SelectorLine, ({List<BracketPiece> pieces, double? nodeY, double reach})>{} : foldBrackets(shown, lines, (kind) => noticeColors(kind, tokens, brightness).bracket);
+    final folded = searching ? const <SelectorLine, ({List<BracketPiece> pieces, double? nodeY, double reach})>{} : foldBrackets(shown, lines, (kind) => noticeTone(kind, tokens).bracket);
     // 머리글 폭 계산: 뒤로 단추(56) + 제목 + 날짜 칩 + 단추 둘(48×2) + 끝 여백(4). 글자 배율을 그대로 반영해 잰다
     final scaler = MediaQuery.textScalerOf(context);
     double measure(String value, TextStyle? style) => (TextPainter(
@@ -428,7 +430,7 @@ class _DisplayBar extends ConsumerWidget {
 }
 
 /// 임시 운행만 있는 계통의 안내 한 줄과 운행일 칩. 칩을 누르면 그날로 바꾼다.
-/// 아래 끝 이어짐 점선과 붙지 않게 아래를 띄운다 (사용자 결정 2026-11-19, 목업 5판)
+/// 아래 끝 이어짐 선과 붙지 않게 아래를 띄운다 (사용자 결정 2026-11-19, 목업 5판)
 class _TempNotice extends StatelessWidget {
   const _TempNotice({required this.state, required this.onDay});
 
@@ -440,9 +442,9 @@ class _TempNotice extends StatelessWidget {
     final t = context.t.session;
     final text = Theme.of(context).textTheme;
     final tokens = context.tokens;
-    final day = state.dateInput == null ? null : DateSpan.parse(state.dateInput!).lo;
+    final day = state.day;
     String label(({String from, String to}) w) {
-      final last = DateTime.parse(w.to).subtract(const Duration(days: 1)).toIso8601String().substring(0, 10);
+      final last = dayBefore(w.to);
       return last == w.from ? dateText(context.t, w.from) : '${dateText(context.t, w.from)}–${dateText(context.t, last)}';
     }
 

@@ -110,11 +110,7 @@ class _FormState extends ConsumerState<_Form> {
   Future<void> _save() async {
     final String? date;
     try {
-      date = parseDateInput(_date.text);
-      final today = ref.read(todayProvider);
-      if (date != null && DateSpan.parse(date).lo.compareTo(today) > 0) {
-        throw const FormatException('앞날이다');
-      }
+      date = parseRideInput(_date.text, today: ref.read(todayProvider));
     } on FormatException {
       setState(() => _badDate = true);
       return;

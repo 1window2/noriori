@@ -6,6 +6,17 @@ const floorDate = '1950-01-01';
 /// 기준일의 해. 연도별 완주율과 지도의 연도 막대가 여기서 시작한다.
 const floorYear = 1950;
 
+/// 끝난 날(첫 무효일의 상한)이 기준일 이전인가. 1950-01-01에 끝났으면 마지막 날은 1949-12-31이다.
+bool endsBeforeFloor(String? toHi) => toHi != null && toHi.compareTo(floorDate) <= 0;
+
+/// 하루 전 날짜. 기간의 끝은 첫 무효일이다.
+String dayBefore(String iso) {
+  final day = DateTime.parse('${iso}T00:00:00Z').subtract(const Duration(days: 1));
+  final mm = '${day.month}'.padLeft(2, '0');
+  final dd = '${day.day}'.padLeft(2, '0');
+  return '${'${day.year}'.padLeft(4, '0')}-$mm-$dd';
+}
+
 /// 기간에 대한 날짜의 상태. 범위 날짜는 겹치면 탈 수 있고, 다 들어가야 [yes]다.
 enum PeriodState { yes, maybe, before, after, unknown }
 
@@ -57,13 +68,17 @@ int millisToNextJstDay(int utcMillis) {
 /// 해가 정해지면 `2017`, 연대까지만 알면 `201?`, 모르면 `?` (DESIGN §8).
 String yearLabel(String? lo, String? hi) {
   if (lo == null || hi == null) return '?';
-  // 범위가 다음 해 1월 1일에서 끝나면 그 해 안이다. 1월 1일 하루 가능성으로 연도를 버리지 않는다
-  // (DESIGN §5.4 「1월 1일 폐지 가능성 하나로 빼지 않음」. 열람 전용 武田 [1949-09-01..1950-01-01] → 1949, 10회차 G1 kanto_2-014)
-  final loYear = int.tryParse(lo.substring(0, 4));
-  if (loYear != null && hi == '${(loYear + 1).toString().padLeft(4, '0')}-01-01' && lo != hi) return lo.substring(0, 4);
-  if (lo.substring(0, 4) == hi.substring(0, 4)) return lo.substring(0, 4);
+  if (sameYear(lo, hi)) return lo.substring(0, 4);
   if (lo.substring(0, 3) == hi.substring(0, 3)) return '${lo.substring(0, 3)}?';
   return '?';
+}
+
+/// 범위가 한 해 안인가. 다음 해 1월 1일에서 끝나도 그 해 안이다. 1월 1일 하루 가능성으로 연도를 버리지 않는다
+/// (DESIGN §5.4 「1월 1일 폐지 가능성 하나로 빼지 않음」. 열람 전용 武田 [1949-09-01..1950-01-01] → 1949)
+bool sameYear(String lo, String hi) {
+  if (lo.substring(0, 4) == hi.substring(0, 4)) return true;
+  final year = int.tryParse(lo.substring(0, 4));
+  return year != null && hi == '${(year + 1).toString().padLeft(4, '0')}-01-01';
 }
 
 /// 파일에서 읽은 날짜. 입력란과 같은 규칙으로 고치고, 읽을 수 없으면 [FormatException].
@@ -100,6 +115,13 @@ String? parseDateInput(String text) {
   final date = DateTime.utc(year, month, day);
   if (date.month != month || date.day != day) throw FormatException('없는 날짜다', text);
   return '${parts.first}-$mm-${'$day'.padLeft(2, '0')}';
+}
+
+/// 사용자가 쓴 탑승일. [parseDateInput]에 더해 [today] 뒤의 날은 받지 않는다.
+String? parseRideInput(String text, {required String today}) {
+  final value = parseDateInput(text);
+  if (value != null && DateSpan.parse(value).lo.compareTo(today) > 0) throw FormatException('앞날이다', text);
+  return value;
 }
 
 /// 화면에 보이는 날짜. 저장은 EDTF이고 사용자는 사람의 글로 본다.

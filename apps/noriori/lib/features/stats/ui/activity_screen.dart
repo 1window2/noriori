@@ -93,7 +93,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                     null => null,
                     // 탄 역이나 내린 역의 km가 추정값이면 숫자 뒤에 `?`를 붙인다(54.1? km, DESIGN §4.5)
                     final km10 => Text(
-                        '${kmLabelOf(km10 * 100, estimated: network.kmEstimatedBetween(ride.lineId, ride.fromNode, ride.toNode))} km'),
+                        '${kmLabelOf(km10 * 100, estimated: network.kmEstimatedBetween(ride.lineId, ride.fromNode, ride.toNode, date: ride.date == null ? null : DateSpan.parse(ride.date!)))} km'),
                   },
                   onTap: () => context.push('/record/${ride.rideId.value}'),
                 ),

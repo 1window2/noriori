@@ -166,7 +166,7 @@ class _ClosedList extends ConsumerWidget {
                   ].join(' · '),
                 ),
                 trailing: Text(
-                  network.kmEstimatedBetween(ride.lineId, ride.from, ride.to) ? '? km' : '${kmLabel(ride.meters)} km',
+                  '${kmLabelOf(ride.meters, estimated: network.kmEstimatedBetween(ride.lineId, ride.from, ride.to))} km',
                 ),
                 onTap: () => context.push('/line/${ride.lineId}'),
               ),

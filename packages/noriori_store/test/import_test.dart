@@ -65,11 +65,17 @@ void main() {
         "('node', 'n_a', 'ko', '센다가야'), ('line', 'l_a', 'ja', '中央本線')");
     names.execute("INSERT INTO alias VALUES ('route', 'r_a', 'ja', '中央本線 (神田-代々木)', 'noritsubushi')");
     names.close();
+    final master = s3.sqlite3.open('${dir.path}/master.sqlite');
+    master.execute('CREATE TABLE node(id, export_name)');
+    master.execute("INSERT INTO node VALUES ('n_b', '[枇杷島分岐点]'), ('n_c', NULL)");
+    master.close();
     final db = UserDb(openDirect(File(':memory:')));
     addTearDown(db.close);
     await db.customStatement("ATTACH 'file:${dir.path}/names.sqlite?mode=ro' AS names");
+    await db.customStatement("ATTACH 'file:${dir.path}/master.sqlite?mode=ro' AS master");
     final got = await PackReader(db).importNames();
     expect(got.nodes[importKey('千駄ケ谷')], {'n_a'});
+    expect(got.nodes[importKey('[枇杷島分岐点]')], {'n_b'});
     expect(got.nodes.containsKey(importKey('센다가야')), isFalse);
     expect(got.lines[importKey('中央本線')], {'l_a'});
     expect(got.routes[importKey('中央本線 (神田-代々木)')], {'r_a'});

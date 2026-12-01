@@ -8,7 +8,6 @@ import '../score/scorer.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'ride_interpreter.dart';
-import 'route_resolver.dart';
 
 /// 세로 노선도의 역 하나.
 final class DiagramStop {
@@ -44,9 +43,10 @@ final class DiagramSection {
     required this.edges,
     required this.units,
     required this.meters,
-    required this.gone,
     required this.ridden,
     this.closed = false,
+    this.suspended = false,
+    this.endYear,
     this.held = true,
   });
 
@@ -56,11 +56,19 @@ final class DiagramSection {
   final List<String> edges;
   final Set<int> units;
   final int meters;
-  final bool gone;
   final bool ridden;
 
   /// 폐지되어 다시 탈 수 없다. 운휴는 언젠가 다시 달리므로 들지 않는다.
   final bool closed;
+
+  /// 폐지는 아니고 오늘 남은 칸이 모두 운휴다. 계절 운행의 비시즌은 운휴도 폐지도 아니다 (DESIGN §3.2).
+  final bool suspended;
+
+  /// [closed]면 폐지 해. 구간 수명에서 읽는다(역의 폐역 해가 아니다, [Network.sectionEnd]). 모르면 '?'
+  final String? endYear;
+
+  /// 오늘 탈 수 없는 구간. 폐선 색으로 그린다.
+  bool get gone => closed || suspended;
 
   /// 오늘 이 노선이 맡은 구간이다. 이관한 구간은 다른 노선의 분모에 든다.
   final bool held;
@@ -140,10 +148,12 @@ LineDiagram lineDiagram(
         to: stops[at + 1].node,
         edges: cell,
         units: units,
-        meters: network.metersOf(live.isEmpty ? cell : live),
-        gone: !cell.any((e) => network.lifeOn(e, day) == LifeState.open),
+        // 이 노선 시대의 길이다. 이관 때 km가 바뀐 칸은 앞 노선에서 옛 km다
+        meters: network.metersOf(live.isEmpty ? cell : live, lineId: lineId),
         ridden: (live.isEmpty ? units : liveUnits).any(hits.containsKey),
         closed: live.isEmpty,
+        suspended: live.isNotEmpty && live.every((edge) => network.lifeOn(edge, day) == LifeState.suspended),
+        endYear: live.isEmpty ? _endYear(network, lineId, cell) : null,
         held: held,
       ));
     }
@@ -173,6 +183,11 @@ LineDiagram lineDiagram(
     routes: diagrams,
     selfScore: Score(numMeters: done, denMeters: total, numUnits: doneUnits, denUnits: seen.length),
   );
+}
+
+String _endYear(Network network, String lineId, List<String> cell) {
+  final end = network.sectionEnd(cell, lineId);
+  return end == null ? '?' : yearLabel(end.toLo, end.toHi);
 }
 
 /// 계통 하나의 표시 역과 칸. 칸마다 지나는 구간이고 표시 역 앞의 숨은 노드까지 한 칸에 든다.
@@ -233,9 +248,7 @@ DiagramStop _diagramStop(Network network, String lineId, String routeId, NetStop
       kmCum: stop.kmCum,
       kmEstimated: stop.kmEstimated,
       gone: const {PeriodState.after, PeriodState.before}.contains(stateOfPeriod(day, stop.period)),
-      closeYear: stop.period.toHi == null || stop.period.toHi == DateSpan.maxDate
-          ? null
-          : yearLabel(stop.period.toLo, stop.period.toHi),
+      closeYear: stop.period.ended ? yearLabel(stop.period.toLo, stop.period.toHi) : null,
       others: [
         for (final other in network.routesAt(stop.node))
           if (other != routeId && network.routes[other]!.lineId == lineId) other,
@@ -326,9 +339,10 @@ List<DiagramSection> joinSections(Iterable<DiagramSection> sections) {
       edges: [...tail.edges, ...section.edges],
       units: {...tail.units, ...section.units},
       meters: tail.meters + section.meters,
-      gone: tail.gone && section.gone,
       ridden: tail.ridden || section.ridden,
       closed: tail.closed && section.closed,
+      suspended: tail.gone && section.gone && !(tail.closed && section.closed),
+      endYear: tail.endYear == section.endYear ? tail.endYear : null,
       held: tail.held || section.held,
     );
   }

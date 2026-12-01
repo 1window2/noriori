@@ -20,6 +20,20 @@ void main() {
     expect(book.lines['l_uemachi_line'], '阪堺電気軌道上町線');
   }, skip: skip);
 
+  test('날짜를 고르면 그날의 노선 이름이다', () async {
+    final db = UserDb(openDirect(File(':memory:')));
+    await db.customStatement("ATTACH 'file:${master.absolute.path}?mode=ro&immutable=1' AS master");
+    await db.customStatement("ATTACH 'file:${names.absolute.path}?mode=ro&immutable=1' AS names");
+    final book = await PackReader(db, languages: const ['ja']).nameBook();
+    await db.close();
+    expect(book.on('1955-06-01').lines['l_sakurajima_line'], '西成線');
+    expect(book.on('1961-04-25').lines['l_sakurajima_line'], '桜島線');
+    expect(book.on('2000-06-01').lines['l_ginza_line'], '営団銀座線');
+    expect(book.on('2010-06-01').lines['l_ginza_line'], book.lines['l_ginza_line']);
+    expect(book.on('1955-06-01').lines['l_tokaido_main_line'], book.lines['l_tokaido_main_line']);
+    expect(identical(book.on(null), book), isTrue);
+  }, skip: skip);
+
   test('일본어판 역 읽기는 한자가 섞인 이름에만 단다 (가나뿐인 이름은 읽기가 이름 그대로)', () async {
     final db = UserDb(openDirect(File(':memory:')));
     await db.customStatement("ATTACH 'file:${master.absolute.path}?mode=ro&immutable=1' AS master");

@@ -466,21 +466,19 @@ void main() {
       expect(out.whereType<BranchLine>(), isEmpty);
     });
 
-    // 끝 역 너머 폐지 구간이 한 역뿐이면 구분선 없이 그 역 줄에 폐지 해를 보인다 (사용자 결정 2026-11-18, 京王線 東八王子·宗谷本線 稚内桟橋)
-    test('끝 역 너머 폐역이 한 역뿐이면 구분선 없이 괄호로 묶고 그 역의 폐지 해를 보인다', () {
+    // 끝 역 너머 폐지 구간이 한 역뿐이면 그 역 줄에 폐지 해를 보인다 (사용자 결정 2026-11-18, 京王線 東八王子·宗谷本線 稚内桟橋)
+    test('끝 역 너머 폐역이 한 역뿐이면 괄호로 묶고 그 역의 폐지 해를 보인다', () {
       final bottom = lines(
         [row(0, 'a'), row(1, 'b'), row(2, 'c', closeYear: '1963')],
         open: const [true, false],
       );
-      expect(bottom.whereType<SectionLine>(), isEmpty);
-      // 구분선은 없고, 한 역뿐인 폐지 구간도 괄호로는 묶는다 (사용자 확인 2026-11-19)
+      // 한 역뿐인 폐지 구간도 괄호로 묶는다 (사용자 확인 2026-11-19)
       expect(spans(bottom), [(NoticeKind.closed, 'b', 'c', '1963')]);
       expect(bottom.whereType<StopLine>().firstWhere((l) => l.row.node == 'c').quiet, isFalse);
       final top = lines(
         [row(0, 'z', closeYear: '1950'), row(1, 'a'), row(2, 'b')],
         open: const [false, true],
       );
-      expect(top.whereType<SectionLine>(), isEmpty);
       expect(spans(top), [(NoticeKind.closed, 'z', 'a', '1950')]);
       expect(top.whereType<StopLine>().firstWhere((l) => l.row.node == 'z').quiet, isFalse);
     });
@@ -491,7 +489,6 @@ void main() {
         open: const [true, false, false],
       );
       expect(spans(out), [(NoticeKind.closed, 'b', 'd', '2020')]);
-      expect(out.whereType<SectionLine>(), isEmpty);
       final b = out.indexWhere((line) => line is StopLine && line.row.node == 'b');
       expect(out[b + 1], isA<NoticeLine>());
     });
@@ -559,7 +556,6 @@ void main() {
       expect(out.indexWhere((line) => line is NoticeLine), out.indexWhere((line) => line is StopLine) + 1);
     });
 
-    // 사용자 결정 2026-11-19: 다른 노선(끝 이어짐) 줄 안쪽에 구분선을 두고, 점선 줄기가 그 줄을 지나간다 (2026-11-09 「바깥」 결정을 대신함)
     test('첫 구간이 폐지여도 끝 이어짐 줄은 첫 역 바로 위이고 안내는 첫 역 아래다 (肥前吉井)', () {
       final out = lines(
         [
@@ -589,7 +585,7 @@ void main() {
       expect(spans(out), [(NoticeKind.closed, 'a', 'b', '2016')]);
     });
 
-    test('끝 구간이 폐지여도 아래로 이어지는 노선이 없으면 닫는 구분선이 없다 (白糠線 北進)', () {
+    test('끝 구간이 폐지고 아래로 이어지는 노선이 없으면 끝 역이 마지막 줄이다 (白糠線 北進)', () {
       final out = lines(
         [
           row(0, 'a', closeYear: '1983'),
@@ -597,8 +593,8 @@ void main() {
         ],
         open: const [false],
       );
-      final stop = out.lastIndexWhere((line) => line is StopLine);
-      expect(out.skip(stop + 1).whereType<SectionLine>(), isEmpty);
+      expect(out.last, isA<StopLine>());
+      expect(spans(out), [(NoticeKind.closed, 'a', 'b', '1983')]);
     });
 
     test('안내 줄은 역과 그 역의 끝 이어짐 사이에 끼지 않는다', () {
@@ -649,11 +645,11 @@ void main() {
       km: null,
     );
 
-    test('끝역 뒤에 놓이고, 한 역뿐이면 구분선을 두지 않는다', () {
+    test('끝역 뒤에 놓이고, 한 역뿐이면 괄호로 묶지 않는다', () {
       final out = lines([row(0, 'a'), row(1, 'z')], stops: const [pier]);
       expect(out.last, isA<ArchiveLine>());
       expect((out.last as ArchiveLine).gap, 1);
-      expect(out.whereType<SectionLine>(), isEmpty);
+      expect(spans(out), isEmpty);
     });
 
     test('끝역 뒤 여러 역 묶음은 끝 역부터 묶음 끝까지 폐지 괄호이고 안내는 끝 역 바로 아래다', () {
@@ -733,7 +729,7 @@ void main() {
     final rules = DisplayRules(companies(), today: '2026-01-01');
     const options = DisplayOptions();
 
-    test('폐지 단계마다 구분선을 두고 같은 해에 폐역된 역은 연도를 또 적지 않는다', () {
+    test('폐지 단계마다 괄호를 두고 같은 해에 폐역된 역은 연도를 또 적지 않는다', () {
       final rows = [
         row(0, 'a'),
         row(1, 'b', closeYear: '1990', state: StopState.closed, selectable: false),
@@ -751,7 +747,7 @@ void main() {
       expect(stops[2].quiet, isTrue);
     });
 
-    test('날짜를 모르면 줄기는 그대로 두고 구분선만 오늘 기준으로 그린다', () {
+    test('날짜를 모르면 줄기는 그대로 두고 괄호만 오늘 기준으로 그린다', () {
       final rows = [row(0, 'a'), row(1, 'b', closeYear: '1990', state: StopState.unknown), row(2, 'c', closeYear: '1990', state: StopState.unknown)];
       final lines = rules.lines(
         lineId: 'l',
@@ -786,7 +782,7 @@ void main() {
       expect(end.at.node, 'b');
     });
 
-    test('끝에 분기와 끝 이어짐이 함께 있으면 분기 줄을 줄기 점선이 곧게 지나간다 (倶利伽羅)', () {
+    test('끝에 분기와 끝 이어짐이 함께 있으면 분기 줄을 이어짐 선이 곧게 지나간다 (倶利伽羅)', () {
       final rows = [
         row(0, 'a'),
         row(1, 'b', links: [
@@ -796,7 +792,7 @@ void main() {
       ];
       final lines = rules.lines(lineId: 'l', rows: rows, openGaps: const [true], options: options, undated: true);
       final branch = lines.whereType<BranchLine>().single;
-      expect(branch.endThrough, isFalse, reason: '이어짐이 현행이라 점선은 현행색');
+      expect(branch.endThrough, isFalse, reason: '이어짐이 현행이라 선은 현행색');
       final end = lines.whereType<EndLine>().single;
       expect(lines.indexOf(branch), lessThan(lines.indexOf(end)));
     });
@@ -917,13 +913,15 @@ void main() {
       final stops = out.whereType<StopLine>().toList();
       expect(stops[1].transfers, isEmpty);
       expect(stops[2].transfers, isEmpty);
-      final par = out.whereType<BranchLine>().where((line) => line.parallel != null).toList();
+      final par = out.whereType<BranchLine>().where((line) => line.parallel).toList();
       expect(par.map((line) => line.up), [true, false]);
       expect(par.map((line) => line.item.link.nextStop), ['x', 'y']);
       expect(stops[1].lanes.single.role, LaneRole.stop);
       expect(stops[2].lanes.single.role, LaneRole.stop);
       expect(stops[0].lanes, isEmpty);
       expect(stops[3].lanes, isEmpty);
+      // 들고 나는 줄이 있으면 이름표가 없다
+      expect(stops.every((stop) => stop.laneEnds.isEmpty), isTrue);
     });
 
     test('상대의 기점·종점이면 역 노드에서 나오고 들어간다', () {
@@ -933,6 +931,9 @@ void main() {
       expect(stops[1].lanes.single.role, LaneRole.startNode);
       expect(stops[2].lanes.single.role, LaneRole.endNode);
       expect(out.whereType<BranchLine>(), isEmpty);
+      // 꺾여 닫히는 두 역에만 이름표가 있다 (사용자 결정 2026-12-01)
+      expect([for (final stop in stops) [for (final end in stop.laneEnds) end.start]], [<bool>[], [true], [false], <bool>[]]);
+      expect(stops[1].laneEnds.single.item.link.otherLineId, 'private');
     });
 
     test('끝 너머에서 들어오면 끝 이어짐 줄이고, 직통 이어짐은 그 바깥에 그대로 남는다 (B′, 끝 줄 3안)', () {
@@ -949,7 +950,7 @@ void main() {
       ]);
       final ends = out.whereType<EndLine>().toList();
       expect(ends.map((line) => line.items.single.link.otherLineId), ['other-jr', 'private']);
-      expect(ends.last.parallel, 0);
+      expect(ends.last.parallel, isTrue);
       expect(ends.last.trunkThrough, isTrue);
       expect(out.indexOf(ends.last), lessThan(out.indexWhere((line) => line is StopLine)));
     });
@@ -991,8 +992,7 @@ void main() {
         ParallelRun(otherLineId: 'other-jr', fromSeq: 1, toSeq: 3),
       ]);
       final middle = out.whereType<StopLine>().toList()[2];
-      expect(middle.lanes.map((mark) => mark.lane).toSet(), {0});
-      // 두 상대가 다 지나가는 줄도 자리는 하나다
+      // 선은 하나이고 상대마다 표시 하나다
       expect(middle.lanes.length, 2);
     });
 
@@ -1010,11 +1010,11 @@ void main() {
       expect(one.whereType<StopLine>().every((line) => line.lanes.isEmpty), isTrue);
       expect(one.whereType<StopLine>().toList()[1].transfers, isEmpty);
       final branch = one.whereType<BranchLine>().single;
-      expect((branch.parallel, branch.up, branch.item.link.nextStop), (null, true, 'x'));
+      expect((branch.parallel, branch.up, branch.item.link.nextStop), (false, true, 'x'));
       expect(one.whereType<StopLine>().toList()[1].branchUp, isTrue);
       // 회사마다 면허가 있으면 병주 선이다
       final two = run(rows, runs, date: DateSpan.parse('1995-12-01'));
-      expect(two.whereType<BranchLine>().single.parallel, 0);
+      expect(two.whereType<BranchLine>().single.parallel, isTrue);
       expect(two.whereType<StopLine>().toList()[1].lanes, isNotEmpty);
       // 이 노선 자신의 갈래와 같은 쪽이면 한 번만 그린다
       final own = run(
@@ -1053,84 +1053,218 @@ void main() {
         ParallelRun(otherLineId: 'jr', fromSeq: 1, toSeq: 2, inNext: 'x', inTerminal: 'x'),
         ParallelRun(otherLineId: 'access', fromSeq: 1, toSeq: 2, inNext: 'y', inTerminal: 'y'),
       ]);
-      final ins = out.whereType<BranchLine>().where((line) => line.parallel != null).toList();
+      final ins = out.whereType<BranchLine>().where((line) => line.parallel).toList();
       expect(ins.length, 2);
-      expect(ins.map((line) => line.parallel).toSet(), {0});
       expect([for (final line in ins) line.stacked], [false, true]);
     });
   });
 
-  group('이관 구간 (DESIGN §8.0.1 B안)', () {
-    StopLine stop(int i, SelectorRow r) => StopLine(index: i, row: r, transfers: const [], branchUp: false, branchDown: false, small: false);
+  group('병주 끝 이름표 (사용자 결정 2026-12-01)', () {
+    // 상대 노선 p: 계통 rp의 x–a–b, 이 노선 me는 a–b–c를 지난다
+    Network net({String? pEnd, List<NetLife>? lives}) {
+      NetPeriod from(String lo, [String? to]) => NetPeriod(fromLo: lo, fromHi: lo, toLo: to ?? DateSpan.maxDate, toHi: to ?? DateSpan.maxDate);
+      return Network(NetworkData(
+        routes: const [NetRoute(id: 'rp', lineId: 'p', role: 'main', fromNode: 'a', toNode: 'b', closed: false)],
+        edges: const [NetEdge(id: 'ab', n: 1, from: 'a', to: 'b', meters: 1000)],
+        routeEdges: const [NetRouteEdge(routeId: 'rp', seq: 1, edgeId: 'ab')],
+        stops: [
+          for (final (i, node) in ['a', 'b'].indexed)
+            NetStop(routeId: 'rp', seq: i + 1, node: node, kmCum: i.toDouble(), isStop: true, period: from('1950-01-01', pEnd)),
+        ],
+        attrs: [
+          NetAttr(edgeId: 'ab', lineId: 'p', operatorId: 'o', lineageId: 'p', carryoverGroup: 'p', period: from('1950-01-01', pEnd)),
+        ],
+        lives: lives ?? [NetLife(edgeId: 'ab', suspended: false, period: from('1950-01-01'))],
+        units: const [],
+        publicNodes: const {'a', 'b', 'c'},
+        nodeGroups: const {},
+        operators: const [NetOperator(id: 'o', category: 'major')],
+      ));
+    }
+
+    SelectorLink next(String line, {int seq = 2, String? from, String? to}) => link('continue', line, seq: seq, from: from, to: to);
+    List<LaneEnd> ends(Network network, List<SelectorLink> links, {String? date, ParallelRun? run, List<SelectorRow>? rows}) => [
+          for (final stop in DisplayRules(network, today: '2026-11-02').lines(
+            lineId: 'me',
+            rows: rows ?? [row(0, 'a'), row(1, 'b'), row(2, 'c')],
+            openGaps: const [true, true],
+            options: all,
+            parallels: [run ?? const ParallelRun(otherLineId: 'p', otherRouteId: 'rp', fromSeq: 0, toSeq: 1, inNext: 'x')],
+            partnerLinks: {'rp': links},
+            date: date == null ? null : DateSpan.parse(date),
+            undated: date == null,
+          ).whereType<StopLine>())
+            ...stop.laneEnds,
+        ];
+    String names(LaneEnd end) => [for (final link in end.nexts) link.otherLineId].join(' ');
+
+    test('이어짐이 없으면 종점이다. 위에서 시작해도 같다', () {
+      final bottom = ends(net(), const [], date: '2026-11-02').single;
+      expect((bottom.start, bottom.terminus, bottom.nexts.length), (false, true, 0));
+      final top = ends(net(), const [], date: '2026-11-02', run: const ParallelRun(otherLineId: 'p', otherRouteId: 'rp', fromSeq: 0, toSeq: 1, outNext: 'x')).single;
+      expect((top.start, top.terminus), (true, true));
+    });
+
+    test('그날 그 역의 이어짐을 적는다. 여럿이면 모두, 다른 역·다른 날의 것은 아니다', () {
+      final one = ends(net(), [next('q'), next('old', to: '2000-01-01'), next('far', seq: 1)], date: '2026-11-02').single;
+      expect((names(one), one.terminus), ('q', false));
+      expect(names(ends(net(), [next('q'), next('old', to: '2000-01-01')], date: '1990-06-01').single), 'q old');
+      // 날짜 모름은 오늘이다
+      expect(names(ends(net(), [next('q'), next('old', to: '2000-01-01')]).single), 'q');
+    });
+
+    test('이 화면의 노선으로만 이어지면 종점이고, 같은 노선의 다른 계통으로 이어지면 종점이라 적지 않는다', () {
+      final me = ends(net(), [next('me')], date: '2026-11-02').single;
+      expect((names(me), me.terminus), ('', true));
+      expect(names(ends(net(), [next('me'), next('q')], date: '2026-11-02').single), 'q');
+      final on = ends(net(), [next('p')], date: '2026-11-02').single;
+      expect((on.nexts.length, on.goesOn, on.terminus), (0, true, false));
+    });
+
+    test('끝난 상대는 병주가 끝난 날 전날의 이어짐이고 끝난 해를 적는다', () {
+      const run = ParallelRun(otherLineId: 'p', otherRouteId: 'rp', fromSeq: 0, toSeq: 1, inNext: 'x', validToHi: '2010-10-01');
+      final rows = [
+        row(0, 'a', gone: [link('transfer', 'p', seq: 0, to: '2010-10-01')]),
+        row(1, 'b', gone: [link('transfer', 'p', seq: 1, to: '2010-10-01')]),
+        row(2, 'c'),
+      ];
+      final end = ends(net(pEnd: '2010-10-01', lives: const []), [next('q', to: '2010-10-01'), next('r', from: '2010-10-01')], date: '2026-11-02', run: run, rows: rows).single;
+      expect((names(end), end.item.gone, end.ownEnded, end.faded, end.item.link.validToHi), ('q', true, false, true, '2010-10-01'));
+    });
+
+    test('상대는 그 칸을 다니고 이 노선이 접은 것이면 끝난 해를 적지 않는다 (阪急 西代의 阪神)', () {
+      const run = ParallelRun(otherLineId: 'p', otherRouteId: 'rp', fromSeq: 0, toSeq: 1, inNext: 'x', validToHi: '2010-10-01');
+      final rows = [
+        row(0, 'a', gone: [link('transfer', 'p', seq: 0, to: '2010-10-01')]),
+        row(1, 'b', gone: [link('transfer', 'p', seq: 1, to: '2010-10-01')]),
+        row(2, 'c'),
+      ];
+      final end = ends(net(), [next('q', to: '2010-10-01'), next('r', from: '2010-10-01')], date: '2026-11-02', run: run, rows: rows).single;
+      expect((names(end), end.item.gone, end.ownEnded, end.faded, end.item.link.validToHi), ('r', false, true, true, null));
+    });
+
+    test('운휴 상대는 운휴에 들어가기 전날의 이어짐이다', () {
+      const lives = [
+        NetLife(edgeId: 'ab', suspended: false, period: NetPeriod(fromLo: '1950-01-01', fromHi: '1950-01-01', toLo: '1995-01-17', toHi: '1995-01-17')),
+        NetLife(edgeId: 'ab', suspended: true, period: NetPeriod(fromLo: '1995-01-17', fromHi: '1995-01-17', toLo: '1995-08-13', toHi: '1995-08-13')),
+        NetLife(edgeId: 'ab', suspended: false, period: NetPeriod(fromLo: '1995-08-13', fromHi: '1995-08-13', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate)),
+      ];
+      final end = ends(net(lives: lives), [next('q', to: '1995-01-17'), next('q', from: '1995-08-13')], date: '1995-05-15').single;
+      expect((names(end), end.item.gone, end.item.suspended), ('q', true, true));
+    });
+
+    test('둘 이상이 함께 닫혀도 노선마다 하나이고, 같은 노선의 두 갈래는 한 번이다', () {
+      final out = [
+        for (final stop in DisplayRules(net(), today: '2026-11-02').lines(
+          lineId: 'me',
+          rows: [row(0, 'a'), row(1, 'b'), row(2, 'c')],
+          openGaps: const [true, true],
+          options: all,
+          parallels: const [
+            ParallelRun(otherLineId: 'p', otherRouteId: 'rp', fromSeq: 0, toSeq: 1, inNext: 'x'),
+            ParallelRun(otherLineId: 'p', otherRouteId: 'rp', fromSeq: 0, toSeq: 1, inNext: 'y', validFromLo: '1960-01-01'),
+            ParallelRun(otherLineId: 'private', fromSeq: 0, toSeq: 1, inNext: 'z'),
+          ],
+          partnerLinks: {'rp': [next('q')], 'other': const []},
+          date: DateSpan.parse('2026-11-02'),
+        ).whereType<StopLine>())
+          ...stop.laneEnds,
+      ];
+      expect([for (final end in out) end.item.link.otherLineId], ['p', 'private']);
+    });
+  });
+
+  group('이관 구간 괄호 (DESIGN §8.0.1)', () {
     SelectorRow hand(int seq, String to, String on, {bool saved = true}) =>
         row(seq, 'n$seq', closeYear: on.substring(0, 4), savedAs: saved ? to : null, handedTo: to, handedOn: on);
+    List<(NoticeKind, String, String, String?)> brackets(List<SelectorRow> rows, {bool undated = false, DateSpan? date}) => spans(rules.lines(
+          lineId: 'l_me',
+          rows: rows,
+          openGaps: List.filled(rows.length - 1, true),
+          options: all,
+          undated: undated,
+          date: date,
+        ));
 
-    test('단계마다 구분선 하나, 돌아오는 곳에도 하나', () {
-      final out = DisplayRules.handOver([
-        stop(0, row(1, 'a')),
-        stop(1, hand(2, 'l_x', '2024-03-16')),
-        stop(2, hand(3, 'l_x', '2024-03-16')),
-        stop(3, hand(4, 'l_y', '2015-03-14')),
-        stop(4, row(5, 'b')),
-      ], lineId: 'l_me');
-      final hands = out.whereType<TransferLine>().toList();
-      expect([for (final h in hands) (h.lineId, h.on, h.back)], [
-        ('l_x', '2024-03-16', false),
-        ('l_y', '2015-03-14', false),
-        ('l_me', '2015-03-14', true),
-      ]);
-      expect(out.indexOf(hands.first), 1);
+    test('넘어간 단계마다 괄호 하나이고 돌아오면 닫힌다', () {
+      expect(
+        brackets([row(1, 'a'), hand(2, 'l_x', '2024-03-16'), hand(3, 'l_x', '2024-03-16'), hand(4, 'l_y', '2015-03-14'), row(5, 'b')]),
+        [(NoticeKind.hand, 'a', 'n4', 'l_x'), (NoticeKind.hand, 'n4', 'b', 'l_y')],
+      );
     });
 
-    test('이관 전 날짜면 구분선이 없고, 날짜를 모르면 있다', () {
-      final rows = [stop(0, row(1, 'a')), stop(1, hand(2, 'l_x', '2024-03-16', saved: false))];
-      expect(DisplayRules.handOver(rows, lineId: 'l_me').whereType<TransferLine>(), isEmpty);
-      expect(DisplayRules.handOver(rows, lineId: 'l_me', undated: true).whereType<TransferLine>(), hasLength(1));
+    test('이관 전 날짜면 괄호가 없고, 날짜를 모르면 있다', () {
+      final rows = [row(1, 'a'), hand(2, 'l_x', '2024-03-16', saved: false)];
+      expect(brackets(rows, date: DateSpan.parse('2020-05-01')), isEmpty);
+      expect(brackets(rows, undated: true), [(NoticeKind.hand, 'a', 'n2', 'l_x')]);
     });
 
-    test('노선 전체가 넘어가면 머리 띠 하나, 폐지 구분선과 같은 자리면 합친다', () {
-      final whole = DisplayRules.handOver([
-        stop(0, hand(1, 'l_x', '1988-04-01')),
-        stop(1, hand(2, 'l_x', '1988-04-01')),
-      ], lineId: 'l_me');
-      expect(whole.first, isA<TransferLine>().having((h) => h.whole, 'whole', true));
-      final merged = DisplayRules.handOver([
-        stop(0, row(1, 'a')),
-        const SectionLine(gap: 0, year: '1997'),
-        stop(1, hand(2, 'l_x', '1997-10-01')),
-        stop(2, row(3, 'b')),
-      ], lineId: 'l_me');
-      expect(merged.whereType<SectionLine>(), isEmpty);
-      expect(merged.whereType<TransferLine>().first.closedYear, '1997');
+    test('노선 전체가 넘어가도 괄호 하나다 (二俣線, 사용자 결정 2026-12-01)', () {
+      expect(brackets([hand(1, 'l_x', '1988-04-01'), hand(2, 'l_x', '1988-04-01')]), [(NoticeKind.hand, 'n1', 'n2', 'l_x')]);
     });
 
     test('이관일 뒤 날짜면 이어받은 노선이 그날 서지 않아도 이관 구간이다 (湯前線 川村, 高千穂線)', () {
-      final out = DisplayRules.handOver([
-        stop(0, hand(1, 'l_x', '1989-10-01')),
-        stop(1, hand(2, 'l_x', '1989-10-01', saved: false)),
-        stop(2, hand(3, 'l_x', '1989-10-01')),
-      ], lineId: 'l_me', date: DateSpan.parse('2026-11-11'));
-      expect([for (final h in out.whereType<TransferLine>()) (h.whole, h.back)], [(true, false)]);
+      expect(
+        brackets([hand(1, 'l_x', '1989-10-01'), hand(2, 'l_x', '1989-10-01', saved: false), hand(3, 'l_x', '1989-10-01')], date: DateSpan.parse('2026-11-11')),
+        [(NoticeKind.hand, 'n1', 'n3', 'l_x')],
+      );
       expect(DisplayRules.bandOf(hand(2, 'l_x', '1989-10-01', saved: false), date: DateSpan.parse('1980-01-01')), isNull);
     });
 
-    test('이관 전·이관 날에 폐역된 역은 날짜를 몰라도 구간을 끊지 않는다', () {
-      for (final (closedOn, undated) in [('1968-07-21', false), ('1968-07-21', true), ('2010-12-04', true)]) {
-        final out = DisplayRules.handOver([
-          stop(0, row(1, 'a')),
-          stop(1, hand(2, 'l_x', '2010-12-04')),
-          stop(2, row(3, 'old', closeYear: closedOn.substring(0, 4), closedOn: closedOn, state: StopState.unknown)),
-          stop(3, hand(4, 'l_x', '2010-12-04')),
-        ], lineId: 'l_me', undated: undated);
-        expect(out.whereType<TransferLine>(), hasLength(1), reason: '$closedOn $undated');
+    test('이관 전에 폐역된 역은 구간을 끊지 않는다 (野内（旧）, 北福井)', () {
+      for (final undated in [false, true]) {
+        expect(
+          brackets([
+            row(1, 'a'),
+            hand(2, 'l_x', '2010-12-04'),
+            row(3, 'old', closeYear: '1968', closedOn: '1968-07-21', state: StopState.unknown),
+            hand(4, 'l_x', '2010-12-04'),
+          ], undated: undated),
+          [(NoticeKind.hand, 'a', 'n4', 'l_x')],
+          reason: '$undated',
+        );
       }
-      // 이관 뒤에 폐역된 역은 이어받은 회사 역이 아니라 이 노선으로 돌아온 것이다
-      final later = DisplayRules.handOver([
-        stop(0, hand(1, 'l_x', '2010-12-04')),
-        stop(1, row(2, 'later', closeYear: '2012', closedOn: '2012-04-01', state: StopState.closed)),
-        stop(2, hand(3, 'l_x', '2010-12-04')),
-      ], lineId: 'l_me');
-      expect(later.whereType<TransferLine>(), hasLength(3));
+    });
+
+    test('안내는 괄호 맨 위 역 아래이고 접힌 줄에도 병주 선을 넘긴다', () {
+      final out = rules.lines(
+        lineId: 'me',
+        rows: [row(0, 'a'), row(1, 'b'), row(2, 'c')],
+        openGaps: const [true, true],
+        options: all,
+        parallels: const [ParallelRun(otherLineId: 'private', fromSeq: 0, toSeq: 2)],
+      );
+      final frame = RouteRows(routeId: 'r', rows: [row(9, 'x')], openGaps: const [], sectionGaps: const [], sectionEnds: const []);
+      final fold = FoldLine(fold: StitchFold(anchor: 1, up: false, rows: frame, period: '', count: 2), at: row(1, 'b'), lines: const []);
+      final drawn = withFolds(out, [fold]).whereType<FoldLine>().single;
+      expect(drawn.lanes.single.role, LaneRole.pass);
+    });
+  });
+
+  group('범위 날짜 (DESIGN §5.4)', () {
+    test('범위와 겹치는 연결은 있고, 겹치지 않으면 없다', () {
+      final rows = [
+        row(0, 'a', links: [
+          link('transfer', 'private', seq: 0, flow: 'through', from: '1987-04-01'),
+          link('transfer', 'other-jr', seq: 0, flow: 'through', to: '1987-03-01'),
+        ], gone: [link('transfer', 'later', seq: 0, flow: 'through', from: '1988-01-01')]),
+        row(1, 'b'),
+      ];
+      final out = rules.lines(lineId: 'me', rows: rows, openGaps: const [true], options: all, date: DateSpan.parse('1987-XX-XX'));
+      final items = [for (final g in out.whereType<StopLine>().first.transfers) ...g.items];
+      expect({for (final item in items) item.link.otherLineId: item.gone}, {'private': false, 'other-jr': false});
+    });
+
+    test('병주 토막도 범위와 겹치면 그린다', () {
+      final out = rules.lines(
+        lineId: 'me',
+        rows: [row(0, 'a'), row(1, 'b')],
+        openGaps: const [true],
+        options: all,
+        date: DateSpan.parse('1988-XX-XX'),
+        parallels: const [ParallelRun(otherLineId: 'private', fromSeq: 0, toSeq: 1, validFromLo: '1988-04-01')],
+      );
+      expect(out.whereType<StopLine>().first.lanes.single.gone, isFalse);
     });
   });
 
@@ -1290,9 +1424,9 @@ void main() {
         final out = rules.lines(lineId: 'me', rows: rows, openGaps: const [true, true], options: all, parallels: runs, date: date);
         final ends = [
           for (final l in out.whereType<EndLine>())
-            if (l.parallel != null) ...l.items.map((i) => i.link.terminal),
+            if (l.parallel) ...l.items.map((i) => i.link.terminal),
           for (final l in out.whereType<BranchLine>())
-            if (l.parallel != null) l.item.link.terminal,
+            if (l.parallel) l.item.link.terminal,
         ];
         expect(ends, [want], reason: '$date');
       }
@@ -1316,10 +1450,10 @@ void main() {
         final out = rules.lines(lineId: 'me', rows: rows, openGaps: const [true, true], options: all, parallels: runs, date: date);
         final got = {
           for (final l in out.whereType<EndLine>())
-            if (l.parallel != null)
+            if (l.parallel)
               for (final i in l.items) i.link.otherLineId!: (i.link.terminal!, i.link.validFromLo!),
           for (final l in out.whereType<BranchLine>())
-            if (l.parallel != null) l.item.link.otherLineId!: (l.item.link.terminal!, l.item.link.validFromLo!),
+            if (l.parallel) l.item.link.otherLineId!: (l.item.link.terminal!, l.item.link.validFromLo!),
         };
         expect(got, want, reason: '$date');
       }

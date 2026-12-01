@@ -107,6 +107,68 @@ void main() {
       expect(file.rides.last.dateInput, '2020-03-04');
     });
 
+    Ride legs(List<(String, String)> parts, {String? service}) => Ride(
+          rideId: const RideId('r1'),
+          datasetVersion: 'e',
+          createdAt: 5,
+          updatedAt: 6,
+          deviceId: 'd',
+          fromAlighted: false,
+          serviceId: service == null ? null : ServiceId(service),
+          legs: [
+            for (final (index, (from, to)) in parts.indexed)
+              RideLeg(
+                seq: index,
+                lineId: const LineId('l'),
+                routeId: const RouteId('r'),
+                fromNode: NodeId(from),
+                toNode: NodeId(to),
+                lineLabel: '',
+                fromLabel: '',
+                toLabel: '',
+              ),
+          ],
+        );
+
+    test('대응표의 운행 계통으로 탄 기록은 회사와 노선이 바뀌어도 한 행이고, 대응표에 없으면 나뉜다', () {
+      const mapped = ExportNames(
+        operators: {'east': '東社', 'west': '西社'},
+        lines: {'l': '試験線'},
+        routes: {},
+        nodes: {'a': '甲', 'b': '乙', 'c': '丙'},
+        services: {'s': '直通線 (9号線)'},
+      );
+      final ride = legs([('a', 'b'), ('b', 'c')], service: 's');
+      final rows = CsvExporter(network(), mapped).rows(ride);
+      expect([for (final r in rows) (r.line, r.from, r.to)], [('直通線 (9号線)', '甲', '丙')]);
+      expect(rows.single.meters, exporter.rows(ride).fold(0, (sum, r) => sum + r.meters));
+      expect(exporter.rows(ride), hasLength(2));
+      // 되돌아간 구간은 합치지 않는다
+      expect(CsvExporter(network(), mapped).rows(legs([('a', 'b'), ('b', 'a')], service: 's')), hasLength(2));
+    });
+
+    test('회사가 다른 구간과 되돌아간 구간은 합치지 않는다', () {
+      expect(exporter.rows(legs([('a', 'b'), ('b', 'c')])), hasLength(2)); // 회사가 다르다
+      final one = CsvExporter(network(), const ExportNames(operators: {}, lines: {}, routes: {}, nodes: {}));
+      expect(one.rows(legs([('a', 'b'), ('b', 'a')])), hasLength(2));
+    });
+
+    test('역은 그 구간에서 마지막으로 선 날의 이름, 괄호가 구간인 노선명은 그 구간 안에서만 쓴다', () {
+      const dated = ExportNames(
+        operators: {},
+        lines: {'l': '試験線'},
+        routes: {'r': '試験線'},
+        routeNames: {
+          'r': ['試験線 (甲-乙)', '試験線'],
+        },
+        nodes: {'a': '甲', 'b': '乙', 'c': '丙'},
+        nodeAliases: {'c': '丙（別）'},
+      );
+      final out = CsvExporter(network(), dated);
+      expect([for (final r in out.rows(legs([('a', 'b')]))) (r.line, r.from, r.to)], [('試験線 (甲-乙)', '甲', '乙')]);
+      expect([for (final r in out.rows(legs([('b', 'c')]))) (r.line, r.to)], [('試験線', '丙（別）')]);
+    });
+
     test('연도만 아는 날짜는 코멘트 끝에 남긴다', () {
       final rows = exporter.rows(ride(date: '2015-XX-XX', note: '메모'));
       expect(rows.first.date, '0000-00-00');

@@ -71,11 +71,11 @@ void main() {
                 }
               case BranchLine(:final item, :final archive, :final parallel):
                 if (archive == null) shown.add(item.link);
-                if (parallel != null) count('병주 ${item.link.side == 'up' ? '들어옴' : '나감'}');
+                if (parallel) count('병주 ${item.link.side == 'up' ? '들어옴' : '나감'}');
                 shown.addAll(item.before);
                 if (item.link.midway) count('역 사이 분기');
               case EndLine(:final items, :final up, :final parallel):
-                if (parallel != null) count('병주 끝 이어짐 ${up ? '위' : '아래'}');
+                if (parallel) count('병주 끝 이어짐 ${up ? '위' : '아래'}');
                 for (final item in items) {
                   shown.add(item.link);
                   shown.addAll(item.before);
@@ -84,10 +84,6 @@ void main() {
                 if (items.length > 1) count('끝 이어짐 두 방면');
               case ArchiveLine():
                 count('열람 전용 역');
-              case SectionLine():
-                count('폐지 구분선');
-              case TransferLine():
-                count('이관 구분선');
               case NoticeLine(:final kind):
                 count('괄호 ${kind.name}');
             }

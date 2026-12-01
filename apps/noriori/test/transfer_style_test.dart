@@ -35,6 +35,19 @@ void main() {
     expect(indexOf(hubNameLayer), greaterThan(indexOf(hubNodeLayer)));
   });
 
+  test('환승역 층도 해·승차만·단독 보기·폐역 이름을 따른다', () {
+    expect(transferFilter(showClosed: true, hubs: const {'sh_b', 'sh_a'}), anyElement(equals(['match', ['get', 'sh'], ['sh_a', 'sh_b'], true, false])));
+    // 승차만에서 탄 환승역이 없으면 아무것도 남지 않고, 간접 환승선은 늘 끈다
+    for (final filter in [transferFilter(showClosed: true, hubs: const {}), transferFilter(showClosed: true, hubs: const {'sh_a'}, walk: true)]) {
+      expect(filter, anyElement(equals(['==', ['get', 'closed'], -1])));
+    }
+    expect(transferFilter(showClosed: true, names: true), anyElement(equals(['any', ['!=', ['get', 'closed'], 1], ['>=', ['zoom'], 13]])));
+    final name = layers[indexOf(hubNameLayer)];
+    expect(name['filter'], equals(transferFilter(showClosed: true, names: true)));
+    expect((name['paint'] as Map)['text-opacity'], isNotNull);
+    expect((layers[indexOf(hubSteppedLayer)]['paint'] as Map)['circle-opacity'], isNotNull);
+  });
+
   test('환승역 배치에 들어간 역(sh)은 기존 역 점과 이름에서 빠진다', () {
     expect(stationFilter(closed: false), anyElement(equals(['!', ['has', 'sh']])));
     expect(stationNameFilter(showClosed: true), anyElement(equals(['!', ['has', 'sh']])));

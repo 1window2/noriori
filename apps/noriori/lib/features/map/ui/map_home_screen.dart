@@ -243,6 +243,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (map == null || _painter == null) return;
     final solo = ref.read(soloLineProvider);
     final ridden = solo?.groups ?? (_onlyRidden ? _riddenGroups() : null);
+    final hubs = solo == null && _onlyRidden ? await _riddenHubs() : null;
     final year = _year;
     // 옛 철도망을 보는 중이면 폐선을 끈 설정보다 그해의 모습이 먼저다
     final showClosed = year != null || ref.read(displayOptionsProvider).showClosed;
@@ -258,8 +259,19 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await map.setLayerVisibility('$stationNameLayer$suffix', _showNames);
     }
     for (final id in transferLayers) {
-      await map.setFilter(id, transferFilter(showClosed: showClosed, year: year, soloNodes: solo?.nodes, walk: id == walkLayer));
+      await map.setFilter(
+        id,
+        transferFilter(
+          showClosed: showClosed,
+          year: year,
+          soloNodes: solo?.nodes,
+          hubs: hubs,
+          walk: id == walkLayer,
+          names: id == hubNameLayer,
+        ),
+      );
     }
+    await map.setLayerVisibility(hubNameLayer, _showNames);
     await _applyMarkers(map, solo, showClosed);
     await _applyHeat(map);
     final marks = ref.read(stationMarksProvider);
@@ -267,13 +279,15 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     Set<int> shown(Set<int> groups) => year != null
         ? const {}
         : (solo == null ? groups : groups.intersection(solo.groups));
+    Set<String> shownNodes(Set<String> nodes) =>
+        year != null ? const {} : (solo == null ? nodes : nodes.intersection(solo.nodes));
     for (final suffix in _suffixes) {
       await map.setFilter('$stationPassedLayer$suffix', markFilter(shown(marks.passed), showClosed: showClosed));
       await map.setFilter('$stationSteppedLayer$suffix', markFilter(shown(marks.stepped), showClosed: showClosed));
       if (suffix.isEmpty) {
         for (final (passed, stepped) in const [(hubPassedLayer, hubSteppedLayer), (platformPassedLayer, platformSteppedLayer)]) {
-          await map.setFilter(passed, transferMarkFilter(marks.passedNodes, showClosed: showClosed));
-          await map.setFilter(stepped, transferMarkFilter(marks.steppedNodes, showClosed: showClosed));
+          await map.setFilter(passed, transferMarkFilter(shownNodes(marks.passedNodes), showClosed: showClosed));
+          await map.setFilter(stepped, transferMarkFilter(shownNodes(marks.steppedNodes), showClosed: showClosed));
         }
       }
       await map.setFilter('$stationLayer$suffix', stationFilter(closed: false, ridden: ridden, year: year));
@@ -325,6 +339,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       for (final node in ref.read(riddenNodesProvider).value ?? const <String>{})
         ?data.groupNumbers[data.nodeGroups[node]],
     };
+  }
+
+  /// 탄 역이 든 환승역.
+  Future<Set<String>> _riddenHubs() async {
+    final hubs = await ref.read(packReaderProvider).stationHubs();
+    return {for (final node in ref.read(riddenNodesProvider).value ?? const <String>{}) ?hubs[node]};
   }
 
   /// 탄 구간의 표식은 빨강이다. 승차만 볼 때는 탄 것만 남긴다.

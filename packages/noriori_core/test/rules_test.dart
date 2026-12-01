@@ -359,7 +359,7 @@ void main() {
       final stats = yearlyStats(
         rides,
         edgeYears: const {1: 2024, 2: 2026},
-        edgeMeters: const {1: 1000, 2: 500},
+        metersOf: (edge, year) => const {1: 1000, 2: 500}[edge] ?? 0,
         lastYear: 2026,
       );
       expect(stats.map((stat) => stat.year), [2024, 2025, 2026]);
@@ -404,7 +404,7 @@ void main() {
       RideDay(date: '2016-01-02', km10: 40, exact: true),
       RideDay(date: null, km10: 50),
     ];
-    final years = yearlyStats(rides, edgeYears: const {}, edgeMeters: const {}, lastYear: 2016);
+    final years = yearlyStats(rides, edgeYears: const {}, metersOf: (edge, year) => 0, lastYear: 2016);
     expect([for (final year in years) (year.year, year.km10, year.rides)], [(2015, 50, 2), (2016, 40, 1)]);
     expect(undatedRides(rides), 2);
     expect(yearOf('198X-XX-XX'), isNull);

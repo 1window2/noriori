@@ -13,6 +13,7 @@ Map<int, Score> prefScores(
   for (final row in network.data.edgePrefs) {
     (byEdge[row.edgeId] ??= []).add((row.pref, row.meters));
   }
+  final lengthOf = basisMeters(network, basis);
   final num = <int, int>{};
   final den = <int, int>{};
   final numUnits = <int, int>{};
@@ -20,7 +21,10 @@ Map<int, Score> prefScores(
   for (final unit in network.data.units) {
     if (unit.carryover != carryover || !unitCounts(unit, basis, today: today)) continue;
     final hit = hits.containsKey(unit.n) && hitCounts(hits[unit.n], basis);
-    for (final (pref, meters) in byEdge[unit.edgeId] ?? const <(int, int)>[]) {
+    // 특정 연도는 그해의 길이를 도도부현 몫대로 나눈다
+    final length = lengthOf?.call(unit) ?? unit.meters;
+    for (final (pref, share) in byEdge[unit.edgeId] ?? const <(int, int)>[]) {
+      final meters = length == unit.meters || unit.meters == 0 ? share : (share * length / unit.meters).round();
       den[pref] = (den[pref] ?? 0) + meters;
       denUnits[pref] = (denUnits[pref] ?? 0) + 1;
       if (hit) {

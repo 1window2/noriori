@@ -43,6 +43,11 @@ final nameBookProvider = Provider<NameBook>(
   (ref) => ref.watch(nameBooksProvider)[ref.watch(languageProvider)]!,
 );
 
+/// 그날의 노선 이름으로 바꾼 이름.
+final nameBookOnProvider = Provider.family<NameBook, String?>(
+  (ref, day) => ref.watch(nameBookProvider).on(day),
+);
+
 /// 지금 세션의 데이터 판.
 final editionProvider = Provider<String>(
   (ref) => throw UnimplementedError('시작 결과로 덮어쓴다'),
@@ -243,7 +248,6 @@ final visitsProvider = StreamProvider<List<VisitSummary>>(
   (ref) => ref.watch(recordQueriesProvider).watchVisits(),
 );
 
-/// 승하차한 역.
 /// 완주에서 빠진 기록의 합계 (DESIGN §2.8). `partial`은 남은 구간만 센다.
 final reviewProvider = StreamProvider<({int rides, int meters})>((ref) {
   final interpreter = RideInterpreter(ref.watch(networkProvider));
@@ -265,6 +269,7 @@ final reviewProvider = StreamProvider<({int rides, int meters})>((ref) {
   });
 });
 
+/// 승하차한 역.
 final alightedNodesProvider = StreamProvider<Set<String>>(
   (ref) => ref.watch(recordQueriesProvider).watchAlightedNodes(),
 );
