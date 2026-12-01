@@ -28,7 +28,7 @@ jobs:
     needs: data
     uses: ./.github/workflows/android.yml
 
-  # private 저장소에서는 macOS 실행 시간이 10배로 차감되어 main push에서만 돈다. 저장소가 공개되면 PR에서도 돈다
+  # 비공개 포크에서는 macOS 실행 시간이 10배로 차감되어 PR에서 돌지 않는다
   ios:
     needs: data
     if: github.event_name == 'push' || !github.event.repository.private

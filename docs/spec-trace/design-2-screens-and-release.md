@@ -874,7 +874,7 @@
 | 704 | v0.42 L1822 | 데이터 라이선스: 선형은 N02 원 조건 | 구현됨 | - | `data/source/geometry/LICENSE.md` |
 | 705 | v0.42 L1825 | 공개 저장소에 `data/source`를 넣음 | 구현됨 | D | 공개 저장소 `1window2/noriori`에 `data/source`가 있음 (2026-11-26). 2026-11-27 재판정 |
 | 706 | v0.42 L1862 | 운전 계통 수량 v1.0은 30~50개 추정 | 부분 | D | `master.service` 17행 |
-| 707 | L1819 | 앱 아이콘: 전면 안 적용, 다른 후보는 지움 (v0.50) | 구현됨 | - | `apps/noriori/icon/front.svg`·`front-foreground.svg`·`front.background`로 Android `mipmap-*/ic_launcher*.png`와 iOS `AppIcon.appiconset`을 다시 만듦 (커밋 c3a7116, `tools/gen_icons.sh`) |
+| 707 | L1819 | 앱 아이콘: 전면 안 적용, 다른 후보는 지움 (v0.50) | 구현됨 | - | `apps/noriori/icon/front.svg`·`front-foreground.svg`·`front.background`로 Android `mipmap-*/ic_launcher*.png`와 iOS `AppIcon.appiconset`을 다시 만듦 (`tools/gen_icons.sh`) |
 | 708 | v0.42 L1863 | 근사 처리 3건: 東田本線 駅前, 옛 羽田駅, 菊池線 黒石 연장은 가까운 현재 노드로 | 구현됨 | - | `docs/db-build-log.md`:144, 데이터에 반영. 菊池線 黒石은 그 줄에 없고 §17에만 있음 |
 | 709 | v0.42 L1868 | 뒤집힌 제안: 영업km가 없으면 실측 대신 NULL과 `?` | 구현됨 | - | lines:267 |
 | 710 | v0.42 L1869 | 뒤집힌 제안: 역 방문 4단계 대신 3상태 | 구현됨 | - | marks:22 |

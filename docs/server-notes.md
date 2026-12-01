@@ -114,6 +114,8 @@ Dart `shelf` + SQLite. 서버도 Dart인 이유는 슬롯 타입을 앱과 공�
 
 ### 5.7 지금 준비할 것과 안 할 것
 
+> v0.4까지의 안입니다. 지금 앱에 넣은 것은 ARCHITECTURE §5가 기준이고, 아래 첫 표의 HLC·`change_seq`·`ride_exclusion`·`SyncPort`는 없습니다.
+
 | 지금 앱에 넣음 | 이유 |
 |---|---|
 | 사용자 기록 ID를 UUIDv7로 | 기기끼리 충돌 없음 |
