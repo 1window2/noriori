@@ -57140,6 +57140,21 @@
 - {"entity_type": "line", "id": "l_iizaka_line", "lang": "ja", "text": "福島交通飯坂西線", "kana": "ふくしまこうつういいざかにしせん", "source": "line_history", "valid_from": "1962-07-12", "valid_to": "1971-04-12"}
 - {"entity_type": "line", "id": "l_iizaka_line", "lang": "ko", "text": "후쿠시마 교통 이자카니시선", "source": "line_history", "valid_from": "1962-07-12", "valid_to": "1971-04-12"}
 - {"entity_type": "line", "id": "l_iizaka_line", "lang": "en", "text": "Fukushima Kotsu Iizaka-Nishi Line", "source": "line_history", "valid_from": "1962-07-12", "valid_to": "1971-04-12"}
+- {"entity_type": "line", "id": "l_owani_line", "lang": "ja", "text": "弘前電気鉄道", "kana": "ひろさきでんきてつどう", "source": "line_history", "valid_from": "1952-01-26", "valid_to": "1970-10-01"}
+- {"entity_type": "line", "id": "l_owani_line", "lang": "ko", "text": "히로사키 전기철도", "source": "line_history", "valid_from": "1952-01-26", "valid_to": "1970-10-01"}
+- {"entity_type": "line", "id": "l_owani_line", "lang": "en", "text": "Hirosaki Electric Railway", "source": "line_history", "valid_from": "1952-01-26", "valid_to": "1970-10-01"}
+- {"entity_type": "line", "id": "l_sarakurayama_cable_car", "lang": "ja", "text": "帆柱ケーブル", "kana": "ほばしらけーぶる", "source": "line_history", "valid_from": "1957-11-12", "valid_to": "2015-04-01"}
+- {"entity_type": "line", "id": "l_sarakurayama_cable_car", "lang": "ko", "text": "호바시라 케이블", "source": "line_history", "valid_from": "1957-11-12", "valid_to": "2015-04-01"}
+- {"entity_type": "line", "id": "l_sarakurayama_cable_car", "lang": "en", "text": "Hobashira Cable", "source": "line_history", "valid_from": "1957-11-12", "valid_to": "2015-04-01"}
+- {"entity_type": "line", "id": "l_beppu_rakutenchi_cable_line", "lang": "ja", "text": "別府鋼索鉄道", "kana": "べっぷこうさくてつどう", "source": "line_history", "valid_from": "1929-09-21", "valid_to": "1954-12-20"}
+- {"entity_type": "line", "id": "l_beppu_rakutenchi_cable_line", "lang": "ko", "text": "벳푸 강삭철도", "source": "line_history", "valid_from": "1929-09-21", "valid_to": "1954-12-20"}
+- {"entity_type": "line", "id": "l_beppu_rakutenchi_cable_line", "lang": "en", "text": "Beppu Cable Railway", "source": "line_history", "valid_from": "1929-09-21", "valid_to": "1954-12-20"}
+- {"entity_type": "line", "id": "l_maya_cable_line", "lang": "ja", "text": "摩耶鋼索鉄道", "kana": "まやこうさくてつどう", "source": "line_history", "valid_from": "1925-01-06", "valid_to": "1975-10-29"}
+- {"entity_type": "line", "id": "l_maya_cable_line", "lang": "ko", "text": "마야 강삭철도", "source": "line_history", "valid_from": "1925-01-06", "valid_to": "1975-10-29"}
+- {"entity_type": "line", "id": "l_maya_cable_line", "lang": "en", "text": "Maya Cable Railway", "source": "line_history", "valid_from": "1925-01-06", "valid_to": "1975-10-29"}
+- {"entity_type": "line", "id": "l_rokko_cable_line", "lang": "ja", "text": "六甲越有馬鉄道", "kana": "ろっこうごえありまてつどう", "source": "line_history", "valid_from": "1932-03-10", "valid_to": "1975-10-29"}
+- {"entity_type": "line", "id": "l_rokko_cable_line", "lang": "ko", "text": "롯코고에 아리마 철도", "source": "line_history", "valid_from": "1932-03-10", "valid_to": "1975-10-29"}
+- {"entity_type": "line", "id": "l_rokko_cable_line", "lang": "en", "text": "Rokkogoe Arima Railway", "source": "line_history", "valid_from": "1932-03-10", "valid_to": "1975-10-29"}
 - {"entity_type": "service", "id": "s_ueno_tokyo", "lang": "ja", "text": "上野東京ライン", "source": "hand"}
 - {"entity_type": "service", "id": "s_ueno_tokyo", "lang": "ko", "text": "우에노도쿄라인", "source": "hand"}
 - {"entity_type": "service", "id": "s_shonan_shinjuku", "lang": "ja", "text": "湘南新宿ライン", "source": "hand"}
