@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/widgets/marquee_text.dart';
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
@@ -120,7 +121,8 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(state.title),
+        // 긴 계통 이름은 날짜 칩을 밀어내지 않고 흘려 보인다 (사용자 결정 2026-12-02)
+        title: MarqueeText(state.title),
         actions: [
           SessionDateChip(label: dateChip, onTap: () => _editDate(raw)),
           const SizedBox(width: 8),

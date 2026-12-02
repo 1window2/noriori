@@ -6,7 +6,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
-import '../../../app/widgets/app_bar_title.dart';
+import '../../../app/widgets/marquee_text.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_session_controller.dart';
@@ -38,6 +38,8 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     return state.nameOf(node).toLowerCase().contains(want) || (state.japanese[node] ?? '').contains(want);
   }
   final _lines = ScrollController();
+  // 머리글의 노선 이름과 회사 줄은 같은 박자로 흐른다
+  final _marquee = MarqueeGroup();
 
   /// 펼친 접힌 줄 (DESIGN §8.3). 다른 노선에서 접힌 줄 안의 역으로 넘어오면 저절로 펼친다
   final _openFolds = <String>{};
@@ -195,30 +197,28 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
             den: kmLabel(lineScore.denMeters),
             percent: percentLabel(lineScore),
           ).replaceAll(' ', '\u00a0');
-    // 제목뿐 아니라 회사·km 줄이 칩 옆에 다 들어가지 않아도 칩을 내린다. 회사 이름이 「JR東…」로 잘리던 것 (기기 순회 2026-11-26)
-    final chipDown = query == null &&
-        (measure(book.lines[shownLine] ?? '', titleStyle) > titleRoom ||
-            // 머리글 제목 자리의 글은 머리글 기본 글꼴(titleTextStyle) 위에 bodySmall을 덧입힌 꼴이라 같은 꼴로 잰다. 글꼴 대체로 생기는 몇 px 차이는 여유로 둔다
-            measure(t.meta(operator: controller.operatorName, km: kmText), titleStyle?.merge(text.bodySmall) ?? text.bodySmall) + 6 > titleRoom);
-    // 칩을 내렸으면 제목은 칩 자리까지 쓴다. 그래도 넘치면 두 줄로 접고 머리글을 키운다
-    final titleFit = query != null
-        ? (lines: 1, toolbarHeight: null, style: titleStyle)
-        : fitAppBarTitle(context, book.lines[shownLine] ?? '', titleStyle,
-            chipDown ? MediaQuery.sizeOf(context).width - 56 - 48 * 2 - 4 : titleRoom);
-    // 칩을 내리고도 회사·km 줄이 제목 폭에 안 들어가면(영어 「Japanese National Railways · 751.0 km」, 큰 글자) 회사 이름을 말줄임하지 않고 두 줄로 접는다.
-    // 늘어난 줄 높이만큼 머리글을 키운다 (기기 순회 2026-11-26)
-    final metaText = t.meta(operator: controller.operatorName, km: kmText);
-    final metaRoom = chipDown ? MediaQuery.sizeOf(context).width - 56 - 48 * 2 - 4 : titleRoom;
+    // 머리글은 줄을 바꾸지 않는다. 넘치는 노선 이름·회사 줄은 흘려 보인다(MarqueeText).
+    // 큰 글자에서 노선 이름이나 회사 줄이 칩 옆에 다 들어가지 않으면 오른쪽 단추 둘을 위로 올리고 그 아래에 날짜 칩을 둔다.
+    // 보통·작은 글자는 늘 한 줄이다. 칩을 머리글 아래 줄로 내리거나 제목을 두 줄로 접던 것은 없앴다 (사용자 결정 2026-12-02)
+    final big = scaler.scale(1) > 1.0;
+    final title = book.lines[shownLine] ?? '';
+    // 노선 이름 칸이 빈 시기는 제목이 사업자 이름이다. 회사 줄에 같은 이름을 되풀이하지 않고 거리만 적는다 (A안 2026-12-02)
+    final metaText = title == controller.operatorName ? kmText : t.meta(operator: controller.operatorName, km: kmText);
+    // 머리글 제목 자리의 글은 머리글 기본 글꼴(titleTextStyle) 위에 bodySmall을 덧입힌 꼴이라 같은 꼴로 잰다. 글꼴 대체로 생기는 몇 px 차이는 여유로 둔다
     final metaStyle = titleStyle?.merge(text.bodySmall) ?? text.bodySmall;
-    final metaWrap = query == null && measure(metaText, metaStyle) + 6 > metaRoom;
-    final metaExtra = !metaWrap
-        ? 0.0
-        : (TextPainter(text: TextSpan(text: metaText, style: metaStyle), textDirection: TextDirection.ltr, textScaler: scaler, locale: Localizations.maybeLocaleOf(context), maxLines: 2)
-                  ..layout(maxWidth: metaRoom))
-                .height -
-            (TextPainter(text: TextSpan(text: metaText, style: metaStyle), textDirection: TextDirection.ltr, textScaler: scaler, locale: Localizations.maybeLocaleOf(context), maxLines: 1)..layout()).height;
-    final toolbarHeight = titleFit.toolbarHeight == null && metaExtra == 0 ? null : (titleFit.toolbarHeight ?? kToolbarHeight) + metaExtra;
-    final chipRowHeight = scaler.scale((text.labelMedium?.fontSize ?? 12) * 1.5) + 12 + 8;
+    final stack = big && query == null && (measure(title, titleStyle) > titleRoom || measure(metaText, metaStyle) + 6 > titleRoom);
+    double lineHeight(String value, TextStyle? style) => (TextPainter(
+          text: TextSpan(text: value, style: style),
+          textDirection: TextDirection.ltr,
+          textScaler: scaler,
+          locale: Localizations.maybeLocaleOf(context),
+          maxLines: 1,
+        )..layout())
+        .height;
+    final chipHeight = scaler.scale((text.labelMedium?.fontSize ?? 12) * 1.5) + 12;
+    final toolbarHeight = !big || query != null
+        ? null
+        : [kToolbarHeight, lineHeight(title, titleStyle) + lineHeight(metaText, metaStyle) + 16, if (stack) 40 + chipHeight + 12].reduce((a, b) => a > b ? a : b);
     final dateChipWidget = SessionDateChip(label: chipLabel, onTap: () => _editDate(controller, raw));
     return PopScope(
       // 분기로 넘어왔으면 뒤로 가기는 직전 노선이다
@@ -231,18 +231,6 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
         appBar: AppBar(
           titleSpacing: 0,
           toolbarHeight: toolbarHeight,
-          // 노선 이름이 날짜 칩 옆에 다 들어가지 않으면(긴 영어 이름·큰 글자) 날짜 칩을 머리글 아래 줄로 내린다.
-          // 들어가면 지금 배치 그대로다 (사용자 결정 2026-11-24 글자 크기 상한과 함께, 세 언어·글자 단계 시험)
-          bottom: chipDown
-              ? PreferredSize(
-                  preferredSize: Size.fromHeight(chipRowHeight),
-                  // 칩은 제목 시작선(뒤로 단추 폭 56)에 맞춘다. 칩 안의 Center가 폭을 다 차지하지 않게 Row에 넣는다
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(56, 0, 12, 8),
-                    child: Row(children: [dateChipWidget]),
-                  ),
-                )
-              : null,
           title: query != null
               ? TextField(
                   autofocus: true,
@@ -254,48 +242,51 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(book.lines[shownLine] ?? '', maxLines: titleFit.lines, overflow: TextOverflow.ellipsis, style: titleFit.style),
-                    // 회사 이름이 길면 글자를 줄이지 않고 회사 이름만 말줄임한다. km·진행률은 끝까지 보인다.
-                    // 통째로 줄이면 「Tokyo Metropolitan Bureau of Transportation」이 읽을 수 없게 작아졌다 (실화면 2026-11-19)
-                    if (metaWrap)
-                      Text(metaText, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.bodySmall)
-                    else
-                    Builder(builder: (context) {
-                      final parts = t.meta(operator: '\u0000', km: kmText).split('\u0000');
-                      // km 쪽은 줄 폭을 넘지 않게만 막고(아주 좁으면 그것도 말줄임), 남는 폭을 회사 이름이 쓴다
-                      return LayoutBuilder(
-                        builder: (context, box) => Row(
-                          children: [
-                            if (parts.first.isNotEmpty)
-                              Flexible(child: Text(parts.first, maxLines: 1, overflow: TextOverflow.ellipsis, textWidthBasis: TextWidthBasis.longestLine, style: text.bodySmall)),
-                            // 말줄임한 글은 실제 폭만 차지한다(textWidthBasis). 기본(부모 폭)이면 못 넣은 글자 자리만큼 「JR…  · 565.4 km」처럼 벌어진다
-                            Flexible(
-                              child: Text(controller.operatorName,
-                                  maxLines: 1, overflow: TextOverflow.ellipsis, textWidthBasis: TextWidthBasis.longestLine, style: text.bodySmall),
-                            ),
-                            ConstrainedBox(
-                              constraints: BoxConstraints(maxWidth: box.maxWidth),
-                              child: Text(parts.last, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.bodySmall),
-                            ),
-                          ],
-                        ),
-                      );
-                    }),
+                    MarqueeText(title, style: titleStyle, group: _marquee),
+                    MarqueeText(metaText, style: text.bodySmall, group: _marquee),
                   ],
                 ),
           actions: [
-            if (!chipDown) dateChipWidget,
-            IconButton(
-              tooltip: context.t.lineDetail.open,
-              icon: const Icon(Icons.info_outline),
-              onPressed: () => context.push('/line/$shownLine'),
-            ),
-            IconButton(
-              tooltip: t.findStop,
-              icon: Icon(query == null ? Icons.search : Icons.close),
-              onPressed: () => setState(() => _query = query == null ? '' : null),
-            ),
-            const SizedBox(width: 4),
+            if (!stack) dateChipWidget,
+            if (stack)
+              Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Row(mainAxisSize: MainAxisSize.min, children: [
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: context.t.lineDetail.open,
+                        icon: const Icon(Icons.info_outline),
+                        onPressed: () => context.push('/line/$shownLine'),
+                      ),
+                      IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: t.findStop,
+                        icon: const Icon(Icons.search),
+                        onPressed: () => setState(() => _query = ''),
+                      ),
+                    ]),
+                    const SizedBox(height: 4),
+                    dateChipWidget,
+                  ],
+                ),
+              )
+            else ...[
+              IconButton(
+                tooltip: context.t.lineDetail.open,
+                icon: const Icon(Icons.info_outline),
+                onPressed: () => context.push('/line/$shownLine'),
+              ),
+              IconButton(
+                tooltip: t.findStop,
+                icon: Icon(query == null ? Icons.search : Icons.close),
+                onPressed: () => setState(() => _query = query == null ? '' : null),
+              ),
+              const SizedBox(width: 4),
+            ],
           ],
         ),
         body: Column(
