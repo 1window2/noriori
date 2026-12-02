@@ -84,8 +84,10 @@ void _layoutCheck(WidgetTester tester, String name) {
       rect = rect.expandToInclude(b.toRect());
     }
     rect = rect.shift(origin);
-    // 스크롤 목록 안의 글은 그 목록 창 안에 보이는 부분만 본다(머리글 밑으로 지나간 줄은 가려져 있다)
+    // 스크롤 목록 안의 글은 그 목록 창 안에 보이는 부분만 본다(머리글 밑으로 지나간 줄은 가려져 있다).
+    // 잘라 그리는 상자(머리글의 흘림 글) 안의 글도 잘린 안쪽만 본다
     for (RenderObject? x = r.parent; x != null; x = x.parent) {
+      if (x is RenderClipRect && x.hasSize) rect = rect.intersect(x.localToGlobal(Offset.zero) & x.size);
       if (x is RenderViewportBase && x.hasSize) {
         rect = rect.intersect(x.localToGlobal(Offset.zero) & x.size);
         break;
