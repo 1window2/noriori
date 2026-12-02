@@ -15076,10 +15076,9 @@ null
 "route": "r_abukuma_express_line",
 "node": "n_fukushima_abukuma_express",
 "day": "2010-06-01",
-"basis": "福島 阿武隈急行↔東北本線 상호 직통은 2004-03-13 폐지",
+"basis": "福島 阿武隈急行↔東北本線 상호 직통은 2004-03-13 폐지. 2026-12-02 기준 변경(DESIGN §2.9 끝에서 이어짐의 기간): 阿武急은 矢野目信号場까지 東北本線 선로를 달려 직통 폐지 뒤에도 선로 접속(R10_track)",
 "other_line": "l_tohoku_main_line",
-"link_kind": "continue",
-"absent": true
+"link_kind": "continue"
 },
 {
 "id": "kinki_2-001",
@@ -17096,7 +17095,7 @@ null
 {"id": "R12-K04", "round": 5, "cause": "borrowed_reading", "kind": "kana", "node": "n_kobe_sannomiya_hankyu", "text": "神戸三宮", "kana": "こうべさんのみや", "basis": "12회차 사용자 지적 2026-11-18: 확인할 수 없는 Wikidata 항목까지 버리면 현행역이 읽기를 잃었던 것. 다른 곳으로 드러난 항목만 버림"},
 {"id": "R12-K05", "round": 5, "cause": "borrowed_reading", "kind": "kana", "node": "n_hachiman_toyokawa", "text": "八幡", "kana": "やわた", "basis": "12회차 2026-11-18: 名鉄豊川線 八幡 읽기가 같은 이름 다른 역의 はちまん이었음. jawiki 정보칸 やわた + Wikidata 야와타역"},
 {"id": "R12-K06", "round": 5, "cause": "borrowed_reading", "kind": "kana", "node": "n_shirousagi_nagai", "text": "白兎", "kana": "はくと", "basis": "12회차 2026-11-18: 山陰本線 白兎仮停車場(鳥取)의 しろうさぎ는 山形 長井線 白兎駅 읽기를 빌린 것이었다. 국철 『停車場一覧』 1966년판·鉄道省 1934년판 「はくと」(높음, R7)"},
-{"id": "r4c-kanto_3-001", "round": 4, "cause": "D1", "cat": "through", "kind": "link", "route": "r_tojo_main_line", "node": "n_yorii_tobu", "day": "1992-03-30", "link_kind": "continue", "other_line": "l_chichibu_main_line", "absent": true, "basis": "寄居 東上線→秩父 직통은 1992-03-29 마지막 운행, 3-30부터 환승"},
+{"id": "r4c-kanto_3-001", "round": 4, "cause": "D1", "cat": "through", "kind": "link", "route": "r_tojo_main_line", "node": "n_yorii_tobu", "day": "1992-03-30", "link_kind": "continue", "other_line": "l_chichibu_main_line", "basis": "寄居 東上線→秩父 직통은 1992-03-29 마지막 운행, 3-30부터 환승 / 2026-12-02 기준 변경(DESIGN §2.9 끝에서 이어짐의 기간): 직통 열차가 끝나도 선로가 이어진 동안은 이어짐. 직통 폐지 뒤에도 東上線 차량 회송에 秩父線 경유(R10_track)"},
 {"id": "r4c-kanto_3-001b", "round": 4, "cause": "D1", "cat": "through", "kind": "link", "route": "r_tojo_main_line", "node": "n_yorii_tobu", "day": "1992-03-29", "link_kind": "continue", "other_line": "l_chichibu_main_line", "basis": "寄居 직통 마지막 운행일"},
 {"id": "r4c-chubu_2-001", "round": 4, "cause": "D1", "cat": "through", "kind": "link", "route": "r_oigawa_main_line", "node": "n_kanaya_oigawa", "day": "1970-06-01", "link_kind": "continue", "next": "n_kikugawa", "absent": true, "basis": "金谷 浜松(菊川) 방면 직통은 快速 すまた 1973-10-07부터"},
 {"id": "r4c-chubu_2-001b", "round": 4, "cause": "D1", "cat": "through", "kind": "link", "route": "r_oigawa_main_line", "node": "n_kanaya_oigawa", "day": "1975-06-01", "link_kind": "continue", "next": "n_kikugawa", "basis": "金谷 すまた(浜松–千頭) 1973–1984"},
@@ -17118,7 +17117,7 @@ null
 {"id": "r5-saikyo-04", "round": 5, "kind": "link_raw", "route": "r_kawagoe_line", "node": "n_omiya", "other_route": "r_tohoku_main_line_akabane_omiya", "link_kind": "continue", "day": "2026-11-15", "basis": "5회차 결정 5·6(2026-11-24): 1985-09-30 埼京線 개업부터 赤羽線·川越線 끝 이어짐은 東北本線 赤羽–大宮 계통으로만. 계통 한정 JUNCTION_NOT이 노선 단위 행에 걸리지 않던 생성기 오류(2026-11-25 화면 대조)"},
 {"id": "r5-saikyo-05", "round": 5, "kind": "link_raw", "route": "r_kawagoe_line", "node": "n_omiya", "other_route": "r_tohoku_main_line", "link_kind": "continue", "day": "1980-01-01", "basis": "5회차 결정 5·6(2026-11-24): 1985-09-30 埼京線 개업부터 赤羽線·川越線 끝 이어짐은 東北本線 赤羽–大宮 계통으로만. 계통 한정 JUNCTION_NOT이 노선 단위 행에 걸리지 않던 생성기 오류(2026-11-25 화면 대조). 1985 전에는 본선 계통 그대로"},
 {"id": "r5-akita-01", "round": 5, "kind": "link_raw", "route": "r_akita_nairiku_line", "node": "n_takanosu_akita_nairiku_jukan", "other_line": "l_ou_main_line", "link_kind": "continue", "day": "2007-04-25", "basis": "5회차 결정 14(2026-11-24): 秋田内陸 AN-8900 奥羽本線 직통을 확인한 해의 봄 창으로. 같은 역·노선 쌍 근거 행이 여럿일 때 마지막 행 범위로 모든 해를 재 빠뜨리던 compile 오류(2026-11-25 화면 대조)"},
-{"id": "r5-akita-02", "round": 5, "kind": "link_raw", "route": "r_akita_nairiku_line", "node": "n_takanosu_akita_nairiku_jukan", "other_line": "l_ou_main_line", "link_kind": "continue", "from": "[2000-04-01..2000-05-31]", "basis": "5회차 결정 14(2026-11-24): 秋田内陸 AN-8900 奥羽本線 직통을 확인한 해의 봄 창으로. 같은 역·노선 쌍 근거 행이 여럿일 때 마지막 행 범위로 모든 해를 재 빠뜨리던 compile 오류(2026-11-25 화면 대조). 날짜를 모르는 해는 4~5월 범위 창"},
+{"id": "r5-akita-02", "round": 5, "kind": "link_raw", "route": "r_akita_nairiku_line", "node": "n_takanosu_akita_nairiku_jukan", "other_line": "l_ou_main_line", "link_kind": "continue", "basis": "5회차 결정 14(2026-11-24): 秋田内陸 AN-8900 奥羽本線 직통을 확인한 해의 봄 창으로. 같은 역·노선 쌍 근거 행이 여럿일 때 마지막 행 범위로 모든 해를 재 빠뜨리던 compile 오류(2026-11-25 화면 대조). 날짜를 모르는 해는 4~5월 범위 창 / 2026-12-02 기준 변경(DESIGN §2.9 끝에서 이어짐의 기간): 직통 열차가 끝나도 선로가 이어진 동안은 이어짐. 봄 창 밖(2001-08)도 레일이 이어져 이어짐(R10_track)", "day": "2001-08-01"},
 {"id": "r5-en-01", "round": 5, "kind": "nodename", "node": "n_dogokoen", "lang": "en", "text": "Dogo Park", "basis": "번역형(Dogo Park)은 별칭, 이름은 로마자 꼴(사용자 결정 2026-11-24 영어 이름 원칙 3) (5회차 역명판 사진 조사 반영 2026-11-25) → 공식 번역형은 이름, 일본어 읽기 꼴은 검색 별칭(사용자 결정 2026-11-25가 바꿈)"},
 {"id": "r5-en-02", "round": 5, "kind": "nodename", "node": "n_saishun_iryo_center_mae", "lang": "en", "text": "SaishunIryoCenter-mae", "basis": "역명판 사진 표기 그대로(공식 우선), 옛 en_fix Wikidata 라벨보다 앞섬 (5회차 역명판 사진 조사 반영 2026-11-25)"},
 {"id": "r5-en-03", "round": 5, "kind": "nodename", "node": "n_chuo_daigaku_meisei_daigaku", "lang": "en", "text": "Chuo-Daigaku-Meisei-Daigaku", "basis": "공식 표기의 가운뎃점 ·(U+00B7)도 ・처럼 하이픈 (5회차 역명판 사진 조사 반영 2026-11-25)"},
@@ -18393,6 +18392,19 @@ null
 {"id": "r8-r13-tempoku-old", "round": 8, "cause": null, "kind": "link", "route": "r_tempoku_line", "node": "n_minami_wakkanai_old", "other_line": "l_soya_main_line", "link_kind": "continue", "day": "1951-06-01", "next": "n_wakkanai", "basis": "옛 자리의 끝 이어짐"},
 {"id": "r8-r13-chofu-old", "round": 8, "cause": null, "kind": "link", "route": "r_sagamihara_line", "node": "n_chofu_keio_old", "other_line": "l_keio_line", "link_kind": "continue", "day": "1952-06-01", "basis": "옛 調布에서 갈라지던 多摩川支線"},
 {"id": "r8-r13-furuichi-old", "round": 8, "cause": null, "kind": "link", "route": "r_nagano_line_kintetsu", "node": "n_furuichi_kintetsu_old", "other_line": "l_minami_osaka_line", "link_kind": "continue", "day": "1960-06-01", "next": "n_domyoji", "basis": "옛 古市에서 시작하던 長野線"},
-{"id": "r8-r13-chusetsu-new", "round": 8, "cause": null, "kind": "link", "route": "r_ibi_line", "node": "n_chusetsu", "other_line": "l_gifushinai_line", "link_kind": "continue", "day": "1980-06-01", "next": "n_soden", "basis": "이전 뒤 새 자리의 끝 이어짐"}
+{"id": "r8-r13-chusetsu-new", "round": 8, "cause": null, "kind": "link", "route": "r_ibi_line", "node": "n_chusetsu", "other_line": "l_gifushinai_line", "link_kind": "continue", "day": "1980-06-01", "next": "n_soden", "basis": "이전 뒤 새 자리의 끝 이어짐"},
+{"id": "r8-ovr16-kaifu-2008", "round": 8, "cause": null, "kind": "link_raw", "route": "r_mugi_line", "node": "n_kaifu", "other_line": "l_asato_line", "link_kind": "continue", "day": "2008-06-01", "basis": "직통 열차가 없던 때도 선로가 이어져 끝 이어짐(DESIGN §2.9 2026-12-02)"},
+{"id": "r8-ovr16-kaifu-2019", "round": 8, "cause": null, "kind": "link_raw", "route": "r_mugi_line", "node": "n_kaifu", "other_line": "l_asato_line", "link_kind": "continue", "day": "2019-06-01", "basis": "DMV 공사(2020-07-18) 전까지 선로가 이어짐"},
+{"id": "r8-ovr16-kira-2020", "round": 8, "cause": null, "kind": "link_raw", "route": "r_nishio_line", "node": "n_kira_yoshida", "other_line": "l_gamagori_line", "link_kind": "continue", "day": "2020-01-01", "basis": "2008 계통 분단 뒤에도 선로는 이어진 채(위키 吉良吉田駅)"},
+{"id": "r8-ovr16-tokyo-1978", "round": 8, "cause": null, "kind": "link_raw", "route": "r_sobu_main_line", "node": "n_tokyo", "other_line": "l_tokaido_main_line", "link_kind": "continue", "day": "1978-06-01", "basis": "1976-10-01 東海道本線 線路増(東京–品川 지하선)으로 総武快速 직통"},
+{"id": "r8-ovr16-tokyo-1974", "round": 8, "cause": null, "kind": "link_raw", "route": "r_sobu_main_line", "node": "n_tokyo", "other_line": "l_tokaido_main_line", "link_kind": "continue", "day": "1974-06-01", "absent": true, "basis": "1972–1976 東京 지하 승강장은 막다른 끝(이을 선로가 영업 전)"},
+{"id": "r8-ovr16-yokkaichi-2010", "round": 8, "cause": null, "kind": "link_raw", "route": "r_yunoyama_line", "node": "n_kintetsu_yokkaichi", "other_line": "l_nagoya_line", "link_kind": "continue", "day": "2010-01-01", "basis": "정기 직통이 끝난 1998 뒤에도 선로가 이어짐(DESIGN §2.9 2026-12-02)"},
+{"id": "r8-r10-naka-meguro-2015", "round": 8, "cause": null, "kind": "link_raw", "route": "r_hibiya_line", "node": "n_naka_meguro_tokyo_metro", "other_line": "l_toyoko_line", "link_kind": "continue", "day": "2015-06-01", "basis": "직통 폐지(2013) 뒤에도 渡り線이 남음 (DESIGN §2.9 2026-12-02)"},
+{"id": "r8-r10-wakayamashi-2000", "round": 8, "cause": null, "kind": "link_raw", "route": "r_kisei_main_line", "node": "n_wakayamashi", "other_line": "l_nankai_main_line", "link_kind": "continue", "day": "2000-06-01", "basis": "きのくに 폐지 뒤에도 渡り線 현존 (DESIGN §2.9 2026-12-02)"},
+{"id": "r8-r10-ishinomaki-2014", "round": 8, "cause": null, "kind": "link_raw", "route": "r_senseki_line", "node": "n_ishinomaki", "other_line": "l_ishinomaki_line", "link_kind": "continue", "day": "2014-06-01", "basis": "石巻港 화물 機回し로 두 선 선로 접속 (DESIGN §2.9 2026-12-02)"},
+{"id": "r8-r10-katsuta-2015", "round": 8, "cause": null, "kind": "link_raw", "route": "r_minato_line", "node": "n_katsuta_hitachinaka_seaside", "other_line": "l_joban_line", "link_kind": "continue", "day": "2015-06-01", "basis": "渡り線은 2022년도 철거까지 (DESIGN §2.9 2026-12-02)"},
+{"id": "r8-r10-akagi-2020", "round": 8, "cause": null, "kind": "link_raw", "route": "r_kiryu_line", "node": "n_akagi_tobu", "other_line": "l_jomo_line", "link_kind": "continue", "day": "2020-06-01", "basis": "지금도 구내에서 선로 접속 (DESIGN §2.9 2026-12-02)"},
+{"id": "r8-r10-katsuta-2024", "round": 8, "cause": null, "kind": "link_raw", "route": "r_minato_line", "node": "n_katsuta_hitachinaka_seaside", "other_line": "l_joban_line", "link_kind": "continue", "day": "2024-06-01", "absent": true, "basis": "渡り線 2022년도 철거 뒤 환승"},
+{"id": "r8-r10-haneda-name", "round": 8, "cause": null, "kind": "lineperiod", "line": "l_tokyo_monorail_haneda_airport_line", "name": "日立運輸東京モノレール羽田線", "valid_from": "1967-11-01", "basis": "日立運輸 시대 노선 이름 羽田線"}
 ]
 }

@@ -57125,6 +57125,21 @@
 - {"entity_type": "line", "id": "l_tokyu_tamagawa_line", "lang": "ja", "text": "東急目蒲線", "kana": "とうきゅうめかません", "source": "line_history", "valid_from": "1923-11-01", "valid_to": "2000-08-06"}
 - {"entity_type": "line", "id": "l_tokyu_tamagawa_line", "lang": "ko", "text": "도큐 메카마선", "source": "line_history", "valid_from": "1923-11-01", "valid_to": "2000-08-06"}
 - {"entity_type": "line", "id": "l_tokyu_tamagawa_line", "lang": "en", "text": "Tokyu Mekama Line", "source": "line_history", "valid_from": "1923-11-01", "valid_to": "2000-08-06"}
+- {"entity_type": "line", "id": "l_tokyo_monorail_haneda_airport_line", "lang": "ja", "text": "東京モノレール羽田線", "kana": "とうきょうものれーるはねだせん", "source": "line_history", "valid_from": "1964-09-17", "valid_to": "1967-11-01"}
+- {"entity_type": "line", "id": "l_tokyo_monorail_haneda_airport_line", "lang": "ko", "text": "도쿄 모노레일 하네다선", "source": "line_history", "valid_from": "1964-09-17", "valid_to": "1967-11-01"}
+- {"entity_type": "line", "id": "l_tokyo_monorail_haneda_airport_line", "lang": "en", "text": "Tokyo Monorail Haneda Line", "source": "line_history", "valid_from": "1964-09-17", "valid_to": "1967-11-01"}
+- {"entity_type": "line", "id": "l_tokyo_monorail_haneda_airport_line", "lang": "ja", "text": "日立運輸東京モノレール羽田線", "kana": "ひたちうんゆとうきょうものれーるはねだせん", "source": "line_history", "valid_from": "1967-11-01", "valid_to": "1981-05-01"}
+- {"entity_type": "line", "id": "l_tokyo_monorail_haneda_airport_line", "lang": "ko", "text": "히타치 운수 도쿄 모노레일 하네다선", "source": "line_history", "valid_from": "1967-11-01", "valid_to": "1981-05-01"}
+- {"entity_type": "line", "id": "l_tokyo_monorail_haneda_airport_line", "lang": "en", "text": "Hitachi Unyu Tokyo Monorail Haneda Line", "source": "line_history", "valid_from": "1967-11-01", "valid_to": "1981-05-01"}
+- {"entity_type": "line", "id": "l_tokyo_monorail_haneda_airport_line", "lang": "ja", "text": "東京モノレール羽田線", "kana": "とうきょうものれーるはねだせん", "source": "line_history", "valid_from": "1981-05-01", "valid_to": "2010-10-21"}
+- {"entity_type": "line", "id": "l_tokyo_monorail_haneda_airport_line", "lang": "ko", "text": "도쿄 모노레일 하네다선", "source": "line_history", "valid_from": "1981-05-01", "valid_to": "2010-10-21"}
+- {"entity_type": "line", "id": "l_tokyo_monorail_haneda_airport_line", "lang": "en", "text": "Tokyo Monorail Haneda Line", "source": "line_history", "valid_from": "1981-05-01", "valid_to": "2010-10-21"}
+- {"entity_type": "line", "id": "l_iizaka_line", "lang": "ja", "text": "福島電気鉄道飯坂西線", "kana": "ふくしまでんきてつどういいざかにしせん", "source": "line_history", "valid_from": "[1927-09-20..1927-10-01]", "valid_to": "1962-07-12"}
+- {"entity_type": "line", "id": "l_iizaka_line", "lang": "ko", "text": "후쿠시마 전기철도 이자카니시선", "source": "line_history", "valid_from": "[1927-09-20..1927-10-01]", "valid_to": "1962-07-12"}
+- {"entity_type": "line", "id": "l_iizaka_line", "lang": "en", "text": "Fukushima Electric Railway Iizaka-Nishi Line", "source": "line_history", "valid_from": "[1927-09-20..1927-10-01]", "valid_to": "1962-07-12"}
+- {"entity_type": "line", "id": "l_iizaka_line", "lang": "ja", "text": "福島交通飯坂西線", "kana": "ふくしまこうつういいざかにしせん", "source": "line_history", "valid_from": "1962-07-12", "valid_to": "1971-04-12"}
+- {"entity_type": "line", "id": "l_iizaka_line", "lang": "ko", "text": "후쿠시마 교통 이자카니시선", "source": "line_history", "valid_from": "1962-07-12", "valid_to": "1971-04-12"}
+- {"entity_type": "line", "id": "l_iizaka_line", "lang": "en", "text": "Fukushima Kotsu Iizaka-Nishi Line", "source": "line_history", "valid_from": "1962-07-12", "valid_to": "1971-04-12"}
 - {"entity_type": "service", "id": "s_ueno_tokyo", "lang": "ja", "text": "上野東京ライン", "source": "hand"}
 - {"entity_type": "service", "id": "s_ueno_tokyo", "lang": "ko", "text": "우에노도쿄라인", "source": "hand"}
 - {"entity_type": "service", "id": "s_shonan_shinjuku", "lang": "ja", "text": "湘南新宿ライン", "source": "hand"}

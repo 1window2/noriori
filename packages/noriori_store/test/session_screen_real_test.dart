@@ -68,8 +68,9 @@ void main() {
     expect(await ends('l_hakubi_line', today, 'n_soja'), ['이바라 철도 이바라선 › 키비선']);
   }, skip: skip);
 
-  test('한큐 오늘: 산노미야의 산요는 끝난 해를, 니시다이의 한신은 한큐가 접은 것이라 해 없이 적는다', () async {
-    expect(await ends('l_kobe_kosoku_line_hankyu', today, 'n_kobe_sannomiya_hankyu'), ['산요 전철 고베 고속선 종점 ~2010']);
+  // 산노미야: 1998~2010은 직통 열차가 없어도 한 벌 선로라 한큐 고베 본선으로 이어진다 (DESIGN §2.9 끝에서 이어짐의 기간, 2026-12-02)
+  test('한큐 오늘: 산노미야의 산요는 끝난 해까지 한큐로 잇고, 니시다이의 한신은 한큐가 접은 것이라 해 없이 적는다', () async {
+    expect(await ends('l_kobe_kosoku_line_hankyu', today, 'n_kobe_sannomiya_hankyu'), ['산요 전철 고베 고속선 › 한큐 고베 본선 ~2010']);
     expect(await ends('l_kobe_kosoku_line_hankyu', today, 'n_nishidai_hankyu'),
         unorderedEquals(['한신 고베 고속선 › 산요 전기철도 본선', '산요 전철 고베 고속선 › 산요 전기철도 본선 ~2010']));
     expect(await ends('l_kobe_kosoku_line_hankyu', '1995-05-15', 'n_nishidai_hankyu'),

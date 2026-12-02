@@ -96,7 +96,7 @@
   "n_tokadai_higashi": {"ja": "桃花台東", "en": "Tokadai-Higashi", "why": "붙여 쓴 낱말"},
   "n_ueno_zoo_east_garden": {"ja": "上野動物園東園", "en": "Ueno-dobutsuen-higashien", "why": "낱말 경계. 번역형을 쓰지 않는다(사용자 결정 2026-11-24 영어 이름 원칙 3, 2026-11-25). 번역형은 검색 별칭"},
   "n_ueno_zoo_west_garden": {"ja": "上野動物園西園", "en": "Ueno-dobutsuen-nishien", "why": "낱말 경계, 짝과 맞춘다. 번역형을 쓰지 않는다(사용자 결정 2026-11-24 영어 이름 원칙 3, 2026-11-25). 번역형은 검색 별칭"},
-  "n_yakuri_sanjo": {"ja": "八栗山上", "en": "Yakuri-Sanjo", "why": "붙여 쓴 낱말"},
+  "n_yakuri_sanjo": {"ja": "八栗山上", "en": "Yakuri-Sanjo", "why": "붙여 쓴 낱말. 공식 영어 표기를 찾지 못해(高松市 다국어 해설, 観光庁 다국어 DB, Tourism Shikoku, JNTO 등 새 길 9개, 모두 노선 이름 「Yakuri Cable Line」만) 규칙 로마자를 유지 (사용자 결정 2026-12-02, 연구 원자료 R10_now)"},
   "n_shintomi": {"ja": "新富", "en": "Shintomi", "why": "新富 しんとみ (재평가 ST4-04)"},
   "n_kaminagase": {"ja": "上長瀬", "en": "Kami-Nagase", "why": "上長瀬 かみながせ. 下長瀬 라벨이 붙어 있었음 (재평가 ST4-04)"},
   "n_kinuta_hommura": {"ja": "砧本村", "en": "Kinuta-hommura", "why": "위키데이터 분류 문서 라벨 「Category:…」이 들어감 (재평가 ST4-04)"},
