@@ -89,9 +89,22 @@ class _MarqueeTextState extends State<MarqueeText> with SingleTickerProviderStat
           locale: Localizations.maybeLocaleOf(context),
           maxLines: 1,
         )..layout();
-        final overflow = still || !box.maxWidth.isFinite ? 0.0 : painter.width - box.maxWidth;
+        final over = still || !box.maxWidth.isFinite ? 0.0 : painter.width - box.maxWidth;
+        // 몇 px만 넘치면 흘려도 가장자리 흐림에 첫 글자만 잘려 보인다. 폭의 6% 안이면 흘리지 않고 눈에 띄지 않게 줄여 맞춘다 (흘림 시험 2026-12-03)
+        final squeeze = over > 0 && painter.width <= box.maxWidth * 1.06;
+        final overflow = squeeze ? 0.0 : over;
         // 그리는 중에 애니메이션 값을 바꾸면 듣는 위젯이 그리는 도중 다시 그려 달라고 한다. 다음 프레임 앞에서 바꾼다
         if ((overflow - _overflow).abs() >= 0.5) WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? _setOverflow(overflow) : null);
+        if (squeeze) {
+          return SizedBox(
+            width: box.maxWidth,
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(widget.text, maxLines: 1, softWrap: false, style: widget.style),
+            ),
+          );
+        }
         if (overflow <= 0) {
           return Text(widget.text, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis, style: widget.style);
         }

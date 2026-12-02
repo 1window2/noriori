@@ -19,6 +19,30 @@ void main() {
     expect(find.descendant(of: find.byType(MarqueeText), matching: find.byType(Transform)), findsNothing);
   });
 
+  testWidgets('조금만 넘치는 글은 흘리지 않고 줄여 맞춘다', (tester) async {
+    const text = 'Hanshin Electric Railway';
+    final painter = TextPainter(
+      text: const TextSpan(text: text, style: TextStyle(fontSize: 14)),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Center(
+            child: SizedBox(
+              width: painter.width - 4,
+              child: const MarqueeText(text, style: TextStyle(fontSize: 14)),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(seconds: 5));
+    expect(find.descendant(of: find.byType(MarqueeText), matching: find.byType(Transform)), findsNothing);
+    expect(find.descendant(of: find.byType(MarqueeText), matching: find.byType(FittedBox)), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('넘치는 글은 처음을 보여 준 뒤 끝까지 흐르고, 멈췄다가 처음으로 돌아간다', (tester) async {
     await tester.pumpWidget(_box(80, 'Japanese National Railways Kagoshima Main Line'));
     await tester.pump();
