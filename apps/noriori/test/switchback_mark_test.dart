@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/features/record/ui/one_way_bubble.dart';
+import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/record/ui/switchback_mark.dart';
 import 'package:noriori/i18n/strings.g.dart';
 

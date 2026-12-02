@@ -22918,7 +22918,7 @@
    "type": "company"
   },
   "n_nagoya_nagoya_city": {
-   "en": "(Nagoya",
+   "en": "Nagoya",
    "source": "https://www.kotsu.city.nagoya.jp/rp/Jassets/pdf/lang/city_bus_subway_guide.pdf",
    "type": "company"
   },
@@ -41263,10 +41263,11 @@
    "note": "neighbouring-station romaji printed on the station name sign of n_shinsuya (same operator signage), read from the image: 'Suya'. All caps title-cased (case after hyphen lower-case, macrons kept). (audit5 r3_names 2026-11-25)"
   },
   "n_shin_tsuruba": {
-   "en": "Shin-tsuruba",
-   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Yunomae_station_sign_1.jpg",
+   "en": "Shinturuba",
+   "source": "https://ameblo.jp/asyoro-chiharu/entry-12981019891.html; https://ekimeihyo.net/e/kumatetsu/",
    "type": "sign",
-   "note": "neighbouring-station romaji printed on the station name sign of n_yunomae (same operator signage), read from the image: 'SHIN-TSURUBA'. All caps title-cased (case after hyphen lower-case, macrons kept). (audit5 r3_names 2026-11-25)"
+   "printed": "SHINTURUBA",
+   "note": "자기 역명판(역 번호 13, 2026-10)과 개칭 전 자기 판·이웃 판 둘이 모두 SHINTURUBA. 앞 값 Shin-tsuruba는 湯前 옛 판의 이웃 칸, 多良木青蓮寺 판의 이웃 칸은 SHINTSURUBA라 둘 다 별칭 (8회차 R2 2026-11-30)"
   },
   "n_tanagata": {
    "en": "Tanagata",
@@ -48594,6 +48595,1722 @@
    "source": "https://odakyu-global.com/passes/tanzawa-oyama/",
    "type": "company",
    "note": "회사 사이트의 「English site」 링크가 가는 小田急 영어 페이지(같은 그룹) 「connects Oyama-Cable Station and Afuri-jinja Station」"
+  },
+  "n_akasaka_jomo": {
+   "en": "Akasaka",
+   "source": "https://commons.wikimedia.org/wiki/File:Joden-Akasaka-station-entrance-20100907.jpg",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「AKASAKA STATION」 (8회차)"
+  },
+  "n_amatsu": {
+   "en": "Amatsu",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Amatsu」 ; 역명판 사진 — 자기 역명판 「AMATSU」 (8회차)"
+  },
+  "n_aoidake": {
+   "en": "Aoidake",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Aoidake」 ; 역명판 사진 — 자기 역명판 「AOIDAKE」 (8회차)"
+  },
+  "n_arato": {
+   "en": "Arato",
+   "source": "https://ekimeihyo.net/e/yamagata/",
+   "type": "company",
+   "note": "山形鉄道 공개 데이터(GTFS, 발행자 山形鉄道株式会社, 2026-03) stop_headsign en 「arato」 「Arato」 ; 역명판 사진 — 자기 역명판 「ARATO」 (8회차)"
+  },
+  "n_araya_jomo": {
+   "en": "Araya",
+   "source": "https://commons.wikimedia.org/wiki/File:Joden-Araya-station-entrance-20100907.jpg",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「ARAYA STATION」 (8회차)"
+  },
+  "n_ariakeyue": {
+   "en": "Ariakeyue",
+   "source": "https://en.shimatetsu.co.jp/area/",
+   "type": "company",
+   "note": "島原鉄道 영어 사이트 Station Information(web.archive.org 2023-24 사본; 지금은 인증서 불일치) 「Ariakeyue」 ; 역명판 사진 — 자기 역명판 「ARIAKEYUE」 (8회차)"
+  },
+  "n_asagiri_kumagawa": {
+   "en": "Asagiri",
+   "source": "https://ekimeihyo.net/e/kumatetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「ASAGIRI」 (8회차)"
+  },
+  "n_asahi_otsuka": {
+   "en": "Asahi Otsuka",
+   "source": "https://www.ohmitetudo.co.jp/railway/file/railway_ohmirail2day-chirashii.pdf",
+   "type": "company",
+   "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Asahi Otsuka」 ; 역명판 사진 — 자기 역명판 「Asahi-Ōtsuka」 (8회차)"
+  },
+  "n_asahino": {
+   "en": "Asahino",
+   "source": "https://www.ohmitetudo.co.jp/railway/file/railway_ohmirail2day-chirashii.pdf",
+   "type": "company",
+   "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Asahino」 ; 역명판 사진 — 자기 역명판 「Asahino」 (8회차)"
+  },
+  "n_ashino_koen": {
+   "en": "Ashinokouen",
+   "source": "https://ekimeihyo.net/e/tsutetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「ASHINOKOUEN」 (8회차)"
+  },
+  "n_aso_shimodajo": {
+   "en": "Aso-Shimodajyō",
+   "source": "https://soramichi.sakura.ne.jp/rail/minami-aso/takamori-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「ASO-SHIMODAJYŌ」 (8회차)"
+  },
+  "n_aso_shirakawa": {
+   "en": "Aso-Shirakawa",
+   "source": "https://soramichi.sakura.ne.jp/rail/minami-aso/takamori-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「ASO-SHIRAKAWA」 (8회차)"
+  },
+  "n_ayame_koen": {
+   "en": "Ayame-Kouen",
+   "source": "https://ekimeihyo.net/e/yamagata/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「AYAME-KOUEN」 (8회차)"
+  },
+  "n_azamui": {
+   "en": "Azamui",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Azamui」 ; 역명판 사진 — 자기 역명판 「AZAMUI」 (8회차)"
+  },
+  "n_bell_mae": {
+   "en": "Bell-mae",
+   "source": "https://ekimeihyo.net/e/fukutetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Bell-mae」 (8회차)"
+  },
+  "n_bitchu_kurese": {
+   "en": "Bitchū Kurese",
+   "source": "https://ticket.jorudan.co.jp/ibara-railway/ja/file/Jorudan_routemap_Ibara-railway.pdf",
+   "type": "company",
+   "note": "井原鉄道 Super Holiday Pass Route map(조르단 티켓 사이트에 실린 회사 노선도, 그림 판독) 「Bitchū Kurese」 ; 역명판 사진 — 자기 역명판 「Bitchū kurese」 (8회차)"
+  },
+  "n_bungo_kiyokawa": {
+   "en": "Bungo-Kiyokawa",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Bungo-Kiyokawa」 ; 역명판 사진 — 자기 역명판 「BUNGOKIYOKAWA」 (8회차)"
+  },
+  "n_bungo_nakagawa": {
+   "en": "Bungo-Nakagawa",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Bungo-Nakagawa」 ; 역명판 사진 — 자기 역명판 「BUNGO-NAKAGAWA」 (8회차)"
+  },
+  "n_bungo_ogi": {
+   "en": "Bungo-Ogi",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Bungo-Ogi」 ; 역명판 사진 — 자기 역명판 「BUNGO-OGI」 (8회차)"
+  },
+  "n_chokushi": {
+   "en": "Chokushi",
+   "source": "https://koka-skr.co.jp/news/wp-content/uploads/2025/09/d9eac36f18bcb49da88c3cea87ba0506.pdf",
+   "type": "company",
+   "note": "信楽高原鐵道 たぬきっぷ PDF(2025-09) 「Chokushi」 ; 역명판 사진 — 자기 역명판 「CHOKUSHI」 (8회차)"
+  },
+  "n_choyo": {
+   "en": "Chōyō",
+   "source": "https://soramichi.sakura.ne.jp/rail/minami-aso/takamori-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「CHŌYŌ」 (8회차)"
+  },
+  "n_chuo_maebashi": {
+   "en": "Chuuoumaebashi",
+   "source": "https://ekimeihyo.net/e/jomo/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「CHUUOUMAEBASHI」 (8회차)"
+  },
+  "n_daigaku_mae": {
+   "en": "Daigaku-mae",
+   "source": "https://www.ohmitetudo.co.jp/railway/file/railway_ohmirail2day-chirashii.pdf",
+   "type": "company",
+   "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Daigaku-mae」 ; 역명판 사진 — 자기 역명판 「Daigaku-mae」 (8회차)"
+  },
+  "n_ebata": {
+   "en": "Ebata",
+   "source": "https://ekimeihyo.net/e/fukutetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Ebata」 (8회차)"
+  },
+  "n_ebino": {
+   "en": "Ebino",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Ebino」 ; 역명판 사진 — 자기 역명판 「EBINO」 (8회차)"
+  },
+  "n_ebino_iino": {
+   "en": "Ebino-Iino",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Ebino-Iino」 ; 역명판 사진 — 자기 역명판 「EBINOIINO」 (8회차)"
+  },
+  "n_ebino_uwae": {
+   "en": "Ebino-Uwae",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Ebino-Uwae」 ; 역명판 사진 — 자기 역명판 「EBINO-UWAE」 (8회차)"
+  },
+  "n_echigawa": {
+   "en": "Echigawa",
+   "source": "https://www.ohmitetudo.co.jp/railway/file/railway_ohmirail2day-chirashii.pdf",
+   "type": "company",
+   "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Echigawa」 ; 역명판 사진 — 자기 역명판 「Echigawa」 (8회차)"
+  },
+  "n_echigo_oshiage_hisuikaigan": {
+   "en": "Echigo-Oshiage-Hisuikaigan",
+   "source": "https://ekimeihyo.net/e/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Echigo-Oshiage-Hisuikaigan」 (8회차)"
+  },
+  "n_emukae_shikamachi": {
+   "en": "Emukae Shikamachi",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「EMUKAE SHIKAMACHI」 ; 역명판 사진 — 자기 역명판 「EMUKAESHIKAMACHI」 (8회차)"
+  },
+  "n_fuchu_tango_kairiku_kotsu": {
+   "en": "Fuchu",
+   "source": "https://kyotoside.jp/entry/20180822/",
+   "type": "sign",
+   "note": "역사 간판 「FUCHU Station」(2018) 「Fuchu」 (8회차)"
+  },
+  "n_fujiyamashita": {
+   "en": "Fujiyamashita",
+   "source": "https://commons.wikimedia.org/wiki/File:Joden-Fujiyamashita-station-entrance-20100907.jpg",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「FUJIYAMASHITA STAT…」 (8회차)"
+  },
+  "n_fukui_mizushima_rinkai": {
+   "en": "Fukui",
+   "source": "https://ekimeihyo.net/e/mizushima/",
+   "type": "sign",
+   "note": "역명판 사진 — 이웃 역 판의 표기(浦田) 「FUKUI」 (8회차)"
+  },
+  "n_gokasho": {
+   "en": "Gokasho",
+   "source": "https://www.ohmitetudo.co.jp/railway/file/railway_ohmirail2day-chirashii.pdf",
+   "type": "company",
+   "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Gokasho」 ; 역명판 사진 — 자기 역명판 「Gokashō」 (8회차)"
+  },
+  "n_gonokomae": {
+   "en": "Go Nou Kou Mae",
+   "source": "https://ekimeihyo.net/e/tsutetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「GO NOU KOU MAE」 (8회차)"
+  },
+  "n_goryo": {
+   "en": "Goryō",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Goryō」 ; 역명판 사진 — 자기 역명판 「goryō」 (8회차)"
+  },
+  "n_gyokukeijimae": {
+   "en": "Gyokukeijimae",
+   "source": "https://koka-skr.co.jp/news/wp-content/uploads/2025/09/d9eac36f18bcb49da88c3cea87ba0506.pdf",
+   "type": "company",
+   "note": "信楽高原鐵道 たぬきっぷ PDF(2025-09) 「Gyokukeijimae」 ; 역명판 사진 — 자기 역명판 「GYOKUKEIJIMAE」 (8회차)"
+  },
+  "n_hanando": {
+   "en": "Hanando",
+   "source": "https://ekimeihyo.net/e/fukutetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Hanando」 (8회차)"
+  },
+  "n_hidariishi": {
+   "en": "Hidariishi",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「HIDARIISHI」 ; 역명판 사진 — 자기 역명판 「HIDARIISHI」 (8회차)"
+  },
+  "n_hido": {
+   "en": "Hido",
+   "source": "https://ekimeihyo.net/e/iga/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「HIDO」 (8회차)"
+  },
+  "n_higashi_beppu": {
+   "en": "Higashi-Beppu",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Higashi-Beppu」 ; 역명판 사진 — 자기 역명판 「HIGASHIBEPPU」 (8회차)"
+  },
+  "n_higashi_menda": {
+   "en": "Higashimenda",
+   "source": "https://kumagawa-rail.com/station-info/",
+   "type": "sign",
+   "note": "역명판 사진 — 이웃 역 판의 표기(公立病院前) 「HIGASHIMENDA」 (8회차)"
+  },
+  "n_higashi_ogaki": {
+   "en": "Higashi Ōgaki",
+   "source": "https://ekimeihyo.net/e/tarumi/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「HIGASHI ŌGAKI」 (8회차)"
+  },
+  "n_higashi_tabira": {
+   "en": "Higashitabira",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「HIGASHITABIRA」 ; 역명판 사진 — 자기 역명판 「HIGASHITABIRA」 (8회차)"
+  },
+  "n_higashi_takasaki": {
+   "en": "Higashi-Takasaki",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Higashi-Takasaki」 ; 역명판 사진 — 이웃 역 판의 표기(万ヶ塚) 「HIGASHITAKASAKI」 (8회차)"
+  },
+  "n_higashi_tsuno": {
+   "en": "Higashi-Tsuno",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Higashi-Tsuno」 ; 역명판 사진 — 자기 역명판 「HIGASHI-TSUNO」 (8회차)"
+  },
+  "n_higashichuocho": {
+   "en": "Higashi-chuocho",
+   "source": "https://ekimeihyo.net/e/okaden/seikibashi.php",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Higashi-chuocho Sta.」 (8회차)"
+  },
+  "n_higashisono": {
+   "en": "Higashisono",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Higashisono」 ; 역명판 사진 — 자기 역명판 「HIGASHISONO」 (8회차)"
+  },
+  "n_higashiyama_okaden_chuggington_museum": {
+   "en": "Higashiyama-Okaden Chuggington Museum",
+   "source": "https://ekimeihyo.net/e/okaden/higashiyama.php",
+   "type": "sign",
+   "note": "「Higashiyama・Okaden Chuggington Museum Sta.」 「Higashiyama-Okaden Chuggington Museum」 (8회차)"
+  },
+  "n_higoshi_jomo": {
+   "en": "Higosi",
+   "source": "https://commons.wikimedia.org/wiki/File:Joden-Higoshi-station-entrance-20100907.jpg",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「HIGOSI STATION」 (8회차)"
+  },
+  "n_hikiji": {
+   "en": "Hikiji",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Hikiji」 ; 역명판 사진 — 자기 역명판 「HIKIJI」 (8회차)"
+  },
+  "n_hikone_serikawa": {
+   "en": "Hikone-Serikawa",
+   "source": "https://www.ohmitetudo.co.jp/railway/file/railway_ohmirail2day-chirashii.pdf",
+   "type": "company",
+   "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Hikone-Serikawa」 ; 역명판 사진 — 자기 역명판 「Hikone-Serikawa」 (8회차)"
+  },
+  "n_hikoneguchi": {
+   "en": "Hikoneguchi",
+   "source": "https://www.ohmitetudo.co.jp/railway/file/railway_ohmirail2day-chirashii.pdf",
+   "type": "company",
+   "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Hikoneguchi」 ; 역명판 사진 — 자기 역명판 「Hikoneguchi」 (8회차)"
+  },
+  "n_hinata": {
+   "en": "Hinata",
+   "source": "https://ekimeihyo.net/e/tarumi/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「HINATA」 (8회차)"
+  },
+  "n_hirosaki_gakuindai_mae": {
+   "en": "Hirosakigakuindaimae",
+   "source": "https://ekimeihyo.net/e/konan/owani.php",
+   "type": "company",
+   "note": "弘南鉄道 공개 데이터(GTFS, 발행자 弘南鉄道株式会社, 弘前市가 올림) stop_name 「Hirosakigakuindaimae」 ; 역명판 사진 — 자기 역명판 「HIROSAKIGAKUINDAIMAE」 (8회차)"
+  },
+  "n_hirowara": {
+   "en": "Hirowara",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Hirowara」 ; 역명판 사진 — 자기 역명판 「HIROWARA」 (8회차)"
+  },
+  "n_hizen_nagano": {
+   "en": "Hizen-Nagano",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Hizen-Nagano」 ; 역명판 사진 — 자기 역명판 「HIZEN-NAGANO」 (8회차)"
+  },
+  "n_hizen_shiroishi": {
+   "en": "Hizen-Shiroishi",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Hizen-Shiroishi」 ; 역명판 사진 — 자기 역명판 「HIZEN-SHIROISHI」 (8회차)"
+  },
+  "n_hojomachi": {
+   "en": "Hojomachi",
+   "source": "https://ekimeihyo.net/e/hojo/",
+   "type": "company",
+   "note": "北条鉄道 노선도 그림 rosen_houjyo_e.png(두 줄 Hojo/machi, 7회차 판독); 역명판이 한 낱말임을 확인 「Hojomachi」 ; 역명판 사진 — 자기 역명판 「HŌJŌMACHI」 (8회차)"
+  },
+  "n_honkawachi": {
+   "en": "Honkawachi",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Honkawachi」 ; 역명판 사진 — 자기 역명판 「HONKAWACHI」 (8회차)"
+  },
+  "n_honmutabe": {
+   "en": "Hon-Mutabe",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Hon-Mutabe」 ; 새 역명판 HON-MUTABE(2024-12-09) 「Hon-Mutabe」 (8회차)"
+  },
+  "n_hyuga_kutsukake": {
+   "en": "Hyūga-Kutsukake",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Hyūga-Kutsukake」 ; 역명판 사진 — 자기 역명판 「HYŪGA-KUTSUKAKE」 (8회차)"
+  },
+  "n_hyuga_maeda": {
+   "en": "Hyūga-Maeda",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Hyūga-Maeda」 ; 역명판 사진 — 자기 역명판 「HYŪGA-MAEDA」 (8회차)"
+  },
+  "n_hyuga_nagai": {
+   "en": "Hyūga-Nagai",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Hyūga-Nagai」 ; 역명판 사진 — 이웃 역 판의 표기(北川) 「HYŪGA-NAGAI」 (8회차)"
+  },
+  "n_hyuga_sumiyoshi": {
+   "en": "Hyūga-Sumiyoshi",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Hyūga-Sumiyoshi」 ; 역명판 사진 — 자기 역명판 「HYŪGA-SUMIYOSHI」 (8회차)"
+  },
+  "n_ichibu_kumagawa": {
+   "en": "Ichibu",
+   "source": "https://ekimeihyo.net/e/kumatetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「ICHIBU」 (8회차)"
+  },
+  "n_iehisa": {
+   "en": "Iehisa",
+   "source": "https://ekimeihyo.net/e/fukutetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Iehisa」 (8회차)"
+  },
+  "n_imabuku": {
+   "en": "Imabuku",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Imabuku」 ; 역명판 사진 — 이웃 역 판의 표기(鷹島口) 「Imabuku」 (8회차)"
+  },
+  "n_imazu": {
+   "en": "Imazu",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Imazu」 ; 역명판 사진 — 자기 역명판 「IMAZU」 (8회차)"
+  },
+  "n_inotsuki": {
+   "en": "Inotsuki",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「INOTSUKI」 ; 역명판 사진 — 자기 역명판 「INOTSUKI」 (8회차)"
+  },
+  "n_inukai": {
+   "en": "Inukai",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Inukai」 ; 역명판 사진 — 자기 역명판 「INUKAI」 (8회차)"
+  },
+  "n_isahayahigashikoukou": {
+   "en": "Isahayahigashikoko",
+   "source": "https://en.shimatetsu.co.jp/area/",
+   "type": "company",
+   "note": "島原鉄道 영어 사이트 Station Information(web.archive.org 2023-24 사본; 지금은 인증서 불일치) 「Isahayahigashikoko」 (8회차)"
+  },
+  "n_ishii_chizu_express": {
+   "en": "Ishii",
+   "source": "https://www.chizukyu.co.jp/chizukyu/syaryou_eki/eki/ishii/",
+   "type": "company",
+   "note": "智頭急行 石井駅 쪽 「Ishii」 ; 역명판 사진 — 자기 역명판 「Ishii」 (8회차)"
+  },
+  "n_ishikaki": {
+   "en": "Ishikaki",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Ishikaki」 ; 역명판 사진 — 자기 역명판 「ishikaki」 (8회차)"
+  },
+  "n_ishizai": {
+   "en": "Ishizai",
+   "source": "https://ekimeihyo.net/e/suitetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Ishizai」 (8회차)"
+  },
+  "n_itonuki": {
+   "en": "Itonuki",
+   "source": "https://ekimeihyo.net/e/tarumi/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「ITONUKI」 (8회차)"
+  },
+  "n_izue": {
+   "en": "Izue",
+   "source": "https://ticket.jorudan.co.jp/ibara-railway/ja/file/Jorudan_routemap_Ibara-railway.pdf",
+   "type": "company",
+   "note": "井原鉄道 Super Holiday Pass Route map(조르단 티켓 사이트에 실린 회사 노선도, 그림 판독) 「Izue」 ; 역명판 사진 — 자기 역명판 「Izue」 (8회차)"
+  },
+  "n_jina": {
+   "en": "Jina",
+   "source": "https://daitetsu.jp/eng/ft_timetable",
+   "type": "company",
+   "note": "大井川鐵道 영어 시각표 「Jina」 ; 역명판 사진 — 자기 역명판 「JI NA」 (8회차)"
+  },
+  "n_joshidai": {
+   "en": "Joshidai",
+   "source": "https://ekimeihyo.kurikomisan.com/kanto/yamaman/yukarigaoka/joshidai.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「JOSHIDAI STATION」 (8회차)"
+  },
+  "n_joshu_ichinomiya": {
+   "en": "Jōshū-Ichinomiya",
+   "source": "https://ekimeihyo.net/e/",
+   "type": "sign",
+   "note": "역명판 사진 — 이웃 역 판의 표기(上州七日市) 「JŌSHŪ-ICHINOMIYA」 (8회차)"
+  },
+  "n_joshu_nanokaichi": {
+   "en": "Jōshū-Nanokaichi",
+   "source": "https://ekimeihyo.net/e/joshin/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「JŌSHŪ-NANOKAICHI」 (8회차)"
+  },
+  "n_jukujo": {
+   "en": "Jūkujō",
+   "source": "https://ekimeihyo.net/e/tarumi/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「JŪKUJŌ」 (8회차)"
+  },
+  "n_kadotayashiki": {
+   "en": "Kadotayashiki",
+   "source": "https://ekimeihyo.net/e/okaden/higashiyama.php",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Kadotayashiki Sta.」 (8회차)"
+  },
+  "n_kaiji": {
+   "en": "Kaiji",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Kaiji」 ; 역명판 사진 — 자기 역명판 「KAIJI」 (8회차)"
+  },
+  "n_kaimon": {
+   "en": "Kaimon",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Kaimon」 ; 역명판 사진 — 자기 역명판 「kaimon」 (8회차)"
+  },
+  "n_kaizaki": {
+   "en": "Kaizaki",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Kaizaki」 ; 역명판 사진 — 자기 역명판 「KAIZAKI」 (8회차)"
+  },
+  "n_kaize_matsuura": {
+   "en": "Kaize",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「KAIZE」 ; 역명판 사진 — 자기 역명판 「KAIZE」 (8회차)"
+  },
+  "n_kaizuka_shiyakushomae": {
+   "en": "Kaizuka shiyakusyomae",
+   "source": "https://ekimeihyo.net/e/suitetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Kaizuka shiyakusyomae」 (8회차)"
+  },
+  "n_kami_ijuin": {
+   "en": "Kami-Ijūin",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Kami-Ijūin」 ; 역명판 사진 — 자기 역명판 「KAMI-IJŪIN」 (8회차)"
+  },
+  "n_kamiizumi": {
+   "en": "Kamiizumi",
+   "source": "https://commons.wikimedia.org/wiki/File:Joden-Kami-izumi-station-entrance-20100907.jpg",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「KAMIIZUMI STATION」 (8회차)"
+  },
+  "n_kamiyacho_hiroden": {
+   "en": "Kamiya-cho",
+   "source": "https://www.hiroden.co.jp/en/s-schedules.html",
+   "type": "company",
+   "note": "広島電鉄 영어 노선 쪽 「Hiroshima Sta. - (Kamiya-cho) - …」 「Kamiya-cho」 (8회차)"
+  },
+  "n_kannabe_ibara": {
+   "en": "Kannabe",
+   "source": "https://ticket.jorudan.co.jp/ibara-railway/ja/file/Jorudan_routemap_Ibara-railway.pdf",
+   "type": "company",
+   "note": "井原鉄道 Super Holiday Pass Route map(조르단 티켓 사이트에 실린 회사 노선도, 그림 판독) 「Kannabe」 ; 역명판 사진 — 자기 역명판 「Kannabe」 (8회차)"
+  },
+  "n_kariu": {
+   "en": "Kariu",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Kariu」 ; 역명판 사진 — 자기 역명판 「KARIU」 (8회차)"
+  },
+  "n_kase_minami_aso": {
+   "en": "Kase",
+   "source": "https://soramichi.sakura.ne.jp/rail/minami-aso/takamori-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 이웃 역 판의 표기(阿蘇下田城) 「KASE」 (8회차)"
+  },
+  "n_kasukawa": {
+   "en": "Kasukawa",
+   "source": "https://ekimeihyo.net/e/jomo/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「KASUKAWA」 (8회차)"
+  },
+  "n_kawabe_no_mori": {
+   "en": "Kawabe-no-mori",
+   "source": "https://www.ohmitetudo.co.jp/railway/file/railway_ohmirail2day-chirashii.pdf",
+   "type": "company",
+   "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Kawabe-no-mori」 ; 역명판 사진 — 이웃 역 판의 표기(五箇荘) 「Kawabenomori」 (8회차)"
+  },
+  "n_kawaminami": {
+   "en": "Kawaminami",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Kawaminami」 ; 高鍋駅 판 이웃 표기 KAWAMINAMI 「Kawaminami」 (8회차)"
+  },
+  "n_kibana": {
+   "en": "Kibana",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Kibana」 ; 역명판 사진 — 자기 역명판 「KIBANA」 (8회차)"
+  },
+  "n_kinoe": {
+   "en": "Kinoe",
+   "source": "https://ekimeihyo.net/e/kumatetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「KINOE」 (8회차)"
+  },
+  "n_kitagawa": {
+   "en": "Kitagawa",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Kitagawa」 ; 역명판 사진 — 자기 역명판 「KITAGAWA」 (8회차)"
+  },
+  "n_kobashi": {
+   "en": "Kobashi",
+   "source": "https://ekimeihyo.net/e/okaden/higashiyama.php",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「KOBASHI」 (8회차)"
+  },
+  "n_kobayashi_kitto": {
+   "en": "Kobayashi",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Kobayashi」 ; 역명판 사진 — 자기 역명판 「KOBAYASHI」 (8회차)"
+  },
+  "n_koginosato": {
+   "en": "Koginosato",
+   "source": "https://ekimeihyo.net/e/suitetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Koginosato」 (8회차)"
+  },
+  "n_kohjiro": {
+   "en": "Kojiro",
+   "source": "https://en.shimatetsu.co.jp/area/",
+   "type": "company",
+   "note": "島原鉄道 영어 사이트 Station Information(web.archive.org 2023-24 사본; 지금은 인증서 불일치) 「Kojiro」 ; 역명판 사진 — 자기 역명판 「KŌJIRO」 (8회차)"
+  },
+  "n_komanaki": {
+   "en": "Komanaki",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Komanaki」 ; 역명판 사진 — 자기 역명판 「KOMANAKI」 (8회차)"
+  },
+  "n_komi_tarumi": {
+   "en": "Kōmi",
+   "source": "https://ekimeihyo.net/e/",
+   "type": "sign",
+   "note": "역명판 사진 — 이웃 역 판의 표기(谷汲口) 「KŌMI」 (8회차)"
+  },
+  "n_komoriutanosato_takaya": {
+   "en": "Komoriuta no sato Takaya",
+   "source": "https://ticket.jorudan.co.jp/ibara-railway/ja/file/Jorudan_routemap_Ibara-railway.pdf",
+   "type": "company",
+   "note": "井原鉄道 Super Holiday Pass Route map(조르단 티켓 사이트에 실린 회사 노선도, 그림 판독) 「Komoriuta no sato Takaya」 ; 역명판 사진 — 자기 역명판 「Komoriuta no sato Takaya」 (8회차)"
+  },
+  "n_koritsubyoinmae": {
+   "en": "Kōritubyōinmae",
+   "source": "https://kumagawa-rail.com/station-info/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「KōRITUBYōINMAE」 (8회차)"
+  },
+  "n_kubara": {
+   "en": "Kubara",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Kubara」 ; 역명판 사진 — 자기 역명판 「KUBARA」 (8회차)"
+  },
+  "n_kubota_yuri_kogen": {
+   "en": "Kubota",
+   "source": "https://www.obako5.com/鉄道の魅力/ギャラリー/動画館/",
+   "type": "company",
+   "note": "由利高原鉄道 動画館 쪽 「Kubota」 ; 역명판 사진 — 자기 역명판 「KUBOTA」 (8회차)"
+  },
+  "n_kurogou": {
+   "en": "Kurogou",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「KUROGOU」 ; 역명판 사진 — 이웃 역 판의 표기(蔵宿) 「KUROGOU」 (8회차)"
+  },
+  "n_kusuku": {
+   "en": "Kusuku",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Kusuku」 ; 역명판 사진 — 자기 역명판 「KUSUKU」 (8회차)"
+  },
+  "n_kyomachi_onsen": {
+   "en": "Kyōmachi-onsen",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Kyōmachi-onsen」 ; 역명판 사진 — 자기 역명판 「KYŌMACHI-ONSEN」 (8회차)"
+  },
+  "n_maego": {
+   "en": "Maego",
+   "source": "https://www.obako5.com/鉄道の魅力/ギャラリー/動画館/",
+   "type": "company",
+   "note": "由利高原鉄道 動画館 쪽 「Maego」 ; 역명판 사진 — 자기 역명판 「MAEGŌ」 (8회차)"
+  },
+  "n_maehama": {
+   "en": "Maehama",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「MAEHAMA」 ; 역명판 사진 — 이웃 역 판의 표기(鷹島口) 「Maehama」 (8회차)"
+  },
+  "n_magarisawa": {
+   "en": "Magarisawa",
+   "source": "https://www.obako5.com/鉄道の魅力/ギャラリー/動画館/",
+   "type": "company",
+   "note": "由利高原鉄道 動画館 쪽 「Magarisawa」 (8회차)"
+  },
+  "n_mangatsuka": {
+   "en": "Mangatsuka",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Mangatsuka」 ; 역명판 사진 — 자기 역명판 「MANGATSUKA」 (8회차)"
+  },
+  "n_maniwa": {
+   "en": "Maniwa",
+   "source": "https://ekimeihyo.net/e/joshin/",
+   "type": "sign",
+   "note": "MANIWA(西山名 역 문틀 이웃 표기) 「Maniwa」 (8회차)"
+  },
+  "n_matsuo_shimabara": {
+   "en": "Matsuo",
+   "source": "https://en.shimatetsu.co.jp/area/",
+   "type": "company",
+   "note": "島原鉄道 영어 사이트 Station Information(web.archive.org 2023-24 사본; 지금은 인증서 불일치) 「Matsuo」 (8회차)"
+  },
+  "n_meotoishi": {
+   "en": "Meotoishi",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「MEOTOISHI」 ; 역명판 사진 — 이웃 역 판의 표기(山谷) 「Meotoishi」 (8회차)"
+  },
+  "n_miemachi": {
+   "en": "Miemachi",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Miemachi」 ; 역명판 사진 — 자기 역명판 「MIEMACHI」 (8회차)"
+  },
+  "n_miharashidai": {
+   "en": "Miharashidai",
+   "source": "https://soramichi.sakura.ne.jp/rail/minami-aso/takamori-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「MIHARASHIDAI」 (8회차)"
+  },
+  "n_mikekado": {
+   "en": "Mikekado",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Mikekado」 ; 역명판 사진 — 자기 역명판 「MIKEKADO」 (8회차)"
+  },
+  "n_mikeyamaguchi": {
+   "en": "Mikeyamaguchi",
+   "source": "https://ekimeihyo.net/e/suitetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Mikeyamaguchi」 (8회차)"
+  },
+  "n_mikuriya_matsuura": {
+   "en": "Mikuriya",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「MIKURIYA」 ; 역명판 사진 — 자기 역명판 「MIKURIYA」 (8회차)"
+  },
+  "n_mimitsu": {
+   "en": "Mimitsu",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Mimitsu」 ; 역명판 사진 — 이웃 역 판의 표기(東都農) 「MIMITSU」 (8회차)"
+  },
+  "n_minakuchi": {
+   "en": "Minakuchi",
+   "source": "https://www.ohmitetudo.co.jp/railway/file/railway_ohmirail2day-chirashii.pdf",
+   "type": "company",
+   "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Minakuchi」 ; 역명판 사진 — 자기 역명판 「Minakuchi」 (8회차)"
+  },
+  "n_minakuchi_ishibashi": {
+   "en": "Minakuchi Ishibashi",
+   "source": "https://www.ohmitetudo.co.jp/railway/file/railway_ohmirail2day-chirashii.pdf",
+   "type": "company",
+   "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Minakuchi Ishibashi」 ; 역명판 사진 — 자기 역명판 「Minakuchi-Ishibashi」 (8회차)"
+  },
+  "n_minakuchi_jonan": {
+   "en": "Minakuchi Jonan",
+   "source": "https://www.ohmitetudo.co.jp/railway/file/railway_ohmirail2day-chirashii.pdf",
+   "type": "company",
+   "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Minakuchi Jonan」 ; 역명판 사진 — 자기 역명판 「Minakuchi-Jōnan」 (8회차)"
+  },
+  "n_minakuchi_matsuo": {
+   "en": "Minakuchi Matsuo",
+   "source": "https://www.ohmitetudo.co.jp/railway/file/railway_ohmirail2day-chirashii.pdf",
+   "type": "company",
+   "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Minakuchi Matsuo」 ; 역명판 사진 — 자기 역명판 「Minakuchi-Matsuo」 (8회차)"
+  },
+  "n_minami_hyuga": {
+   "en": "Minami-Hyūga",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Minami-Hyūga」 ; 역명판 사진 — 자기 역명판 「MINAMI-HYUGA?」 (8회차)"
+  },
+  "n_mitani_ibara": {
+   "en": "Mitani",
+   "source": "https://ticket.jorudan.co.jp/ibara-railway/ja/file/Jorudan_routemap_Ibara-railway.pdf",
+   "type": "company",
+   "note": "井原鉄道 Super Holiday Pass Route map(조르단 티켓 사이트에 실린 회사 노선도, 그림 판독) 「Mitani」 ; 역명판 사진 — 자기 역명판 「Mitani」 (8회차)"
+  },
+  "n_mitsubishi_jiko_mae": {
+   "en": "Mitsubishijikômae",
+   "source": "https://ekimeihyo.net/e/mizushima/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「MITSUBISHIJIKÔMAE」 (8회차)"
+  },
+  "n_mizuma_kannon": {
+   "en": "Mizumakannon",
+   "source": "https://ekimeihyo.net/e/suitetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Mizumakannon」 (8회차)"
+  },
+  "n_mizunarikawa": {
+   "en": "Mizunarikawa",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Mizunarikawa」 ; 역명판 사진 — 자기 역명판 「MIZUNARIKAWA」 (8회차)"
+  },
+  "n_mizuochi": {
+   "en": "Mizuochi",
+   "source": "https://ekimeihyo.net/e/fukutetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Mizuochi」 (8회차)"
+  },
+  "n_mochibaru": {
+   "en": "Mochibaru",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Mochibaru」 ; 역명판 사진 — 자기 역명판 「MOCHIBARU」 (8회차)"
+  },
+  "n_momonokawa": {
+   "en": "Momonokawa",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Momonokawa」 ; 역명판 사진 — 자기 역명판 「MOMONOKAWA」 (8회차)"
+  },
+  "n_mori_mizuma": {
+   "en": "Mori",
+   "source": "https://ekimeihyo.net/e/suitetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Mori」 (8회차)"
+  },
+  "n_motoyama_matsuura": {
+   "en": "Motoyama",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「MOTOYAMA」 ; 역명판 사진 — 자기 역명판 「MOTOYAMA」 (8회차)"
+  },
+  "n_nabera": {
+   "en": "Nabera",
+   "source": "https://ekimeihyo.net/e/tarumi/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「NABERA」 (8회차)"
+  },
+  "n_nagatanino": {
+   "en": "Nagatanino",
+   "source": "https://www.ohmitetudo.co.jp/railway/file/railway_ohmirail2day-chirashii.pdf",
+   "type": "company",
+   "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Nagatanino」 ; 역명판 사진 — 자기 역명판 「Nagatanino」 (8회차)"
+  },
+  "n_nagayo": {
+   "en": "Nagayo",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Nagayo」 ; 역명판 사진 — 자기 역명판 「NAGAYO」 (8회차)"
+  },
+  "n_nagose": {
+   "en": "Nagose",
+   "source": "https://ekimeihyo.net/e/suitetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Nagose」 (8회차)"
+  },
+  "n_naka_taku": {
+   "en": "Naka-Taku",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Naka-Taku」 ; 多久駅 판 이웃 표기 NAKA-TAKU 「Naka-Taku」 (8회차)"
+  },
+  "n_nakahanda": {
+   "en": "Naka-Handa",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Naka-Handa」 ; 역명판 사진 — 자기 역명판 「NAKA-HANDA」 (8회차)"
+  },
+  "n_nakazato": {
+   "en": "Nakazato",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「NAKAZATO」 ; 역명판 사진 — 이웃 역 판의 표기(皆瀬) 「NAKAZATO」 (8회차)"
+  },
+  "n_nanjai": {
+   "en": "Nanjai",
+   "source": "https://ekimeihyo.net/e/joshin/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「NANJAI」 (8회차)"
+  },
+  "n_naokawa": {
+   "en": "Naokawa",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Naokawa」 ; 역명판 사진 — 자기 역명판 「NAOKAWA」 (8회차)"
+  },
+  "n_naruishi": {
+   "en": "Naruishi",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「NARUISHI」 ; 역명판 사진 — 이웃 역 판의 표기(楠久) 「NARUISHI」 (8회차)"
+  },
+  "n_nihongi": {
+   "en": "Nihongi",
+   "source": "https://ekimeihyo.net/e/tokimeki/myokohaneuma.php",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Nihongi」 (8회차)"
+  },
+  "n_niisato": {
+   "en": "Niisato",
+   "source": "https://ekimeihyo.net/e/jomo/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「NIISATO」 (8회차)"
+  },
+  "n_nijino": {
+   "en": "Niji no Eki",
+   "source": "https://koberope.jp/en/maya/price",
+   "type": "company",
+   "note": "摩耶ケーブル 영어 쪽 「Niji no Eki Station / Sta.」 「Niji no Eki」 ; 역명판 사진 — 자기 역명판 「NIJINOEKI」 (8회차)"
+  },
+  "n_nishi_arita": {
+   "en": "Nishiarita",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「NISHIARITA」 ; 역명판 사진 — 이웃 역 판의 표기(蔵宿) 「NISHIARITA」 (8회차)"
+  },
+  "n_nishi_kobayashi": {
+   "en": "Nishi-Kobayashi",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Nishi-Kobayashi」 ; 역명판 사진 — 자기 역명판 「NISHIKOBAYASHI」 (8회차)"
+  },
+  "n_nishi_sabae": {
+   "en": "Nishi-Sabae",
+   "source": "https://ekimeihyo.net/e/fukutetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Nishi-Sabae」 (8회차)"
+  },
+  "n_nishi_tomioka": {
+   "en": "Nishitomioka",
+   "source": "https://ekimeihyo.net/e/joshin/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「NISHITOMIOKA」 (8회차)"
+  },
+  "n_nishigawaryokudokoen": {
+   "en": "Nishigawa Ryokudokoen",
+   "source": "https://ekimeihyo.net/e/okaden/higashiyama.php",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Nishigawa Ryokudokoen Sta.」 (8회차)"
+  },
+  "n_nishikoba": {
+   "en": "Nishikoba",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「NISHIKOBA」 ; 역명판 사진 — 이웃 역 판의 표기(東田平) 「NISHIKOBA」 (8회차)"
+  },
+  "n_nishitakisawa": {
+   "en": "Nishitakisawa",
+   "source": "https://www.obako5.com/鉄道の魅力/ギャラリー/動画館/",
+   "type": "company",
+   "note": "由利高原鉄道 動画館 쪽 「Nishitakisawa」 ; 역명판 사진 — 자기 역명판 「NISHITAKISAWA」 (8회차)"
+  },
+  "n_nishitetsu_ogori": {
+   "en": "Nishitetsu Ogōri",
+   "source": "https://ekimeihyo.net/e/nishitetsu/tenjinomuta.php",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Nishitetsu Ogōri」 (8회차)"
+  },
+  "n_nishitomii": {
+   "en": "Nishitomii",
+   "source": "https://ekimeihyo.net/e/mizushima/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「NISHITOMII」 (8회차)"
+  },
+  "n_nishiyama_koen": {
+   "en": "Nishiyama-Koen",
+   "source": "https://ekimeihyo.net/e/fukutetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Nishiyama-Koen」 (8회차)"
+  },
+  "n_no": {
+   "en": "Nō",
+   "source": "https://ekimeihyo.net/e/tokimeki/nihonkaihisui.php",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Nō」 (8회차)"
+  },
+  "n_nonaka": {
+   "en": "Nonaka",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「NONAKA」 ; 역명판 사진 — 이웃 역 판의 표기(左石) 「NONAKA」 (8회차)"
+  },
+  "n_obi": {
+   "en": "Obi",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Obi」 ; 역명판 사진 — 자기 역명판 「OBI」 (8회차)"
+  },
+  "n_ochi": {
+   "en": "Ōchi",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Ōchi」 ; 새 역명판 ŌCHI(2024-12-09) 옛 판 OUCHI 「Ōchi」 (8회차)"
+  },
+  "n_oda_ibara": {
+   "en": "Oda",
+   "source": "https://ticket.jorudan.co.jp/ibara-railway/ja/file/Jorudan_routemap_Ibara-railway.pdf",
+   "type": "company",
+   "note": "井原鉄道 Super Holiday Pass Route map(조르단 티켓 사이트에 실린 회사 노선도, 그림 판독) 「Oda」 ; 역명판 사진 — 자기 역명판 「Oda」 (8회차)"
+  },
+  "n_ogata_hohi_main": {
+   "en": "Ogata",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Ogata」 ; 역명판 사진 — 자기 역명판 「OGATA」 (8회차)"
+  },
+  "n_ogi_matsuura": {
+   "en": "Ōgi",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「ŌGI」 ; 역명판 사진 — 이웃 역 판의 표기(山谷) 「Ōgi」 (8회차)"
+  },
+  "n_ogo": {
+   "en": "Oogo",
+   "source": "https://ekimeihyo.net/e/jomo/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「OOGO」 (8회차)"
+  },
+  "n_oita_daigaku_mae": {
+   "en": "Oita-Daigaku-mae",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Oita-Daigaku-mae」 ; 역명판 사진 — 자기 역명판 「ŌITADAIGAKUMAE」 (8회차)"
+  },
+  "n_okadome_kofuku": {
+   "en": "Okadomekofuku",
+   "source": "https://ekimeihyo.net/e/kumatetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 이웃 역 판의 표기(あさぎり) 「OKADOMEKOFUKU」 (8회차)"
+  },
+  "n_okawano": {
+   "en": "Ōkawano",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Ōkawano」 ; 역명판 사진 — 자기 역명판 「ŌKAWANO」 (8회차)"
+  },
+  "n_okayama_ekimae": {
+   "en": "Okayama-Ekimae",
+   "source": "https://okayama-kido.co.jp/tram/wp-content/uploads/8.tamachi_ekimae_20251201.pdf",
+   "type": "company",
+   "note": "岡山電気軌道 공개 데이터(GTFS) Okayama-Ekimae, 전차 시각표 「BOUND FOR OKAYAMA-EKIMAE」 「Okayama-Ekimae」 ; 역명판 사진 — 자기 역명판 「Okayama Ekimae Sta.」 (8회차)"
+  },
+  "n_omura": {
+   "en": "Ōmura",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Ōmura」 ; 역명판 ŌMURA(2021-12-14) 「Ōmura」 (8회차)"
+  },
+  "n_onizuka": {
+   "en": "Onizuka",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Onizuka」 ; 새 역명판 ONIZUKA(2024-12-09) 「Onizuka」 (8회차)"
+  },
+  "n_otaki_isumi": {
+   "en": "Ōtaki",
+   "source": "https://ekimeihyo.net/e/isumi/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Ōtaki」 (8회차)"
+  },
+  "n_reikyukoentaiikukan": {
+   "en": "Reikyukoentaiikukan",
+   "source": "https://en.shimatetsu.co.jp/area/",
+   "type": "company",
+   "note": "島原鉄道 영어 사이트 Station Information(web.archive.org 2023-24 사본; 지금은 인증서 불일치) 「Reikyukoentaiikukan」 (8회차)"
+  },
+  "n_sagarahanganjoji": {
+   "en": "Sagarahanganjoji",
+   "source": "https://ekimeihyo.net/e/kumatetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「SAGARAHANGANJOJI」 (8회차)"
+  },
+  "n_sagaratoshima": {
+   "en": "Sagaratoshima",
+   "source": "https://kumagawa-rail.com/station-info/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「SAGARATOSHIMA」 (8회차)"
+  },
+  "n_saidaijicho_okayama_geijutsu_sozo_gekijo_harenowa_mae": {
+   "en": "Saidaiji-cho Okayama Performing Art Theatre, Harenowa-mae",
+   "source": "http://okayama-kido.co.jp/korakuen/wp-content/uploads/2025/07/areamap_en.pdf",
+   "type": "company",
+   "note": "岡山電気軌道 영어 area map(2025-07, 세 줄 그림 글자) 「Saidaiji-cho Okayama Performing Art Theatre, Harenowa-mae」 (8회차)"
+  },
+  "n_sakae_mizushima_rinkai": {
+   "en": "Sakae",
+   "source": "https://ekimeihyo.net/e/mizushima/",
+   "type": "sign",
+   "note": "역명판 사진 — 이웃 역 판의 표기(弥生) 「Sakae」 (8회차)"
+  },
+  "n_sakuragawa_ohmi": {
+   "en": "Sakuragawa",
+   "source": "https://www.ohmitetudo.co.jp/railway/file/railway_ohmirail2day-chirashii.pdf",
+   "type": "company",
+   "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Sakuragawa」 ; 역명판 사진 — 자기 역명판 「Sakuragawa」 (8회차)"
+  },
+  "n_sanjuhassha": {
+   "en": "Sanjuhassha",
+   "source": "https://ekimeihyo.net/e/fukutetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Sanjuhassha」 (8회차)"
+  },
+  "n_sato": {
+   "en": "Sato",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「SATO」 ; 역명판 사진 — 이웃 역 판의 표기(楠久) 「SATO」 (8회차)"
+  },
+  "n_satsuma_imaizumi": {
+   "en": "Satsuma-Imaizumi",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Satsuma-Imaizumi」 ; 역명판 사진 — 자기 역명판 「SATSUMA-IMAIZUMI」 (8회차)"
+  },
+  "n_satsuma_matsumoto": {
+   "en": "Satsuma-Matsumoto",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Satsuma-Matsumoto」 ; 역명판 사진 — 자기 역명판 「SATSUMA-MATSUMOTO」 (8회차)"
+  },
+  "n_screen": {
+   "en": "Screen",
+   "source": "https://www.ohmitetudo.co.jp/railway/file/railway_ohmirail2day-chirashii.pdf",
+   "type": "company",
+   "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Screen」 ; 역명판 사진 — 자기 역명판 「Screen」 (8회차)"
+  },
+  "n_sechigo": {
+   "en": "Sechigo",
+   "source": "https://ekimeihyo.net/e/suitetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Sechigo」 (8회차)"
+  },
+  "n_seikibashi": {
+   "en": "Seikibashi",
+   "source": "https://okayama-kido.co.jp/tram/wp-content/uploads/6.okayamaekimae_seikibashi_20251201.pdf,",
+   "type": "company",
+   "note": "岡山電気軌道 전차 시각표 「BOUND FOR SEIKIBASHI」 GTFS Seikibashi 「Seikibashi」 ; 역명판 사진 — 자기 역명판 「Seikibashi Sta.」 (8회차)"
+  },
+  "n_sekijujimae": {
+   "en": "Sekijuji-mae",
+   "source": "https://ekimeihyo.net/e/fukutetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Sekijuji-mae」 (8회차)"
+  },
+  "n_senpukuji": {
+   "en": "Senpukuji",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「SENPUKUJI」 ; 역명판 사진 — 이웃 역 판의 표기(山の田) 「SENPUKUJI」 (8회차)"
+  },
+  "n_shikido": {
+   "en": "Shikido",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Shikido」 ; 역명판 사진 — 자기 역명판 「SHIKIDO」 (8회차)"
+  },
+  "n_shikinosato": {
+   "en": "Shikinosato",
+   "source": "https://ekimeihyo.net/e/yamagata/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「SHIKINOSATO」 (8회차)"
+  },
+  "n_shimabara_funatsu": {
+   "en": "Shimabarafunatsu",
+   "source": "https://en.shimatetsu.co.jp/area/",
+   "type": "company",
+   "note": "島原鉄道 영어 사이트 Station Information(web.archive.org 2023-24 사본; 지금은 인증서 불일치) 「Shimabarafunatsu」 (8회차)"
+  },
+  "n_shimabarako": {
+   "en": "Shimabara-ko",
+   "source": "https://en.shimatetsu.co.jp/area/",
+   "type": "company",
+   "note": "島原鉄道 영어 사이트 Station Information(web.archive.org 2023-24 사본; 지금은 인증서 불일치) 「Shimabara-ko」 (8회차)"
+  },
+  "n_shin_omura": {
+   "en": "Shin-Ōmura",
+   "source": "https://soramichi.sakura.ne.jp/rail/jr-kyushu/OMURA-LINE/11_suwa.html",
+   "type": "sign",
+   "note": "諏訪駅 새 판(2022-10-08)·嬉野温泉駅 판의 이웃 표기 SHIN-ŌMURA 「Shin-Ōmura」 (8회차)"
+  },
+  "n_shinmei_fukui": {
+   "en": "Shinmei",
+   "source": "https://ekimeihyo.net/e/fukutetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Shinmei」 (8회차)"
+  },
+  "n_shinsaidaijichosuji": {
+   "en": "Shinsaidaiji-cho-suji",
+   "source": "https://ekimeihyo.net/e/okaden/seikibashi.php",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Shinsaidaiji-cho-suji Sta.」 (8회차)"
+  },
+  "n_shiromigaoka": {
+   "en": "Shiromigaoka",
+   "source": "https://ekimeihyo.net/e/isumi/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Shiromigaoka」 (8회차)"
+  },
+  "n_shitanoe": {
+   "en": "Shitanoe",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Shitanoe」 ; 역명판 사진 — 자기 역명판 「SHITANOE」 (8회차)"
+  },
+  "n_shokokaigishomae": {
+   "en": "Shokokaigisho-mae",
+   "source": "https://ekimeihyo.net/e/fukutetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Shokokaigisho-mae」 (8회차)"
+  },
+  "n_shonai": {
+   "en": "Shōnai",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Shōnai」 ; 역명판 사진 — 자기 역명판 「SHŌNAI」 (8회차)"
+  },
+  "n_sugao": {
+   "en": "Sugao",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Sugao」 ; 역명판 사진 — 자기 역명판 「SUGAO」 (8회차)"
+  },
+  "n_sundome_nishi": {
+   "en": "Sundome-nishi",
+   "source": "https://ekimeihyo.net/e/fukutetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 이웃 역 판의 표기(家久) 「Sundome-nishi」 (8회차)"
+  },
+  "n_suwa_omura": {
+   "en": "Suwa",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Suwa」 ; 역명판 SUWA(2022-10-08) 「Suwa」 (8회차)"
+  },
+  "n_taga_taisha_mae": {
+   "en": "Taga Taisha-mae",
+   "source": "https://www.ohmitetudo.co.jp/railway/file/railway_ohmirail2day-chirashii.pdf",
+   "type": "company",
+   "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Taga Taisha-mae」 ; 역명판 사진 — 자기 역명판 「Tagataisha-mae」 (8회차)"
+  },
+  "n_taichonosato": {
+   "en": "Taichonosato",
+   "source": "https://ekimeihyo.net/e/fukutetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 이웃 역 판의 표기(三十八社) 「Taichonosato」 (8회차)"
+  },
+  "n_tainohama": {
+   "en": "Tainohama",
+   "source": "https://www.jr-shikoku.co.jp/global/en/trainbus/st_number.html",
+   "type": "company",
+   "note": "JR四国 영어 역 번호 쪽 「Tainohama」 ; 역명판 사진 — 자기 역명판 「Tainohama」 (8회차)"
+  },
+  "n_taira": {
+   "en": "Taira",
+   "source": "https://en.shimatetsu.co.jp/area/",
+   "type": "company",
+   "note": "島原鉄道 영어 사이트 Station Information(web.archive.org 2023-24 사본; 지금은 인증서 불일치) 「Taira」 ; 역명판 사진 — 자기 역명판 「TAIRA」 (8회차)"
+  },
+  "n_taisanji_oyama_kanko": {
+   "en": "Oyama-dera",
+   "source": "https://ekimeihyo.net/e/oyamakanko/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「OYAMA-DERA」 (8회차)"
+  },
+  "n_takaharu": {
+   "en": "Takaharu",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Takaharu」 ; 역명판 사진 — 자기 역명판 「TAKAHARU」 (8회차)"
+  },
+  "n_takaiwa_matsuura": {
+   "en": "Takaiwa",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「TAKAIWA」 ; 역명판 사진 — 이웃 역 판의 표기(江迎鹿町) 「TAKAIWA」 (8회차)"
+  },
+  "n_takamori": {
+   "en": "Takamori",
+   "source": "https://soramichi.sakura.ne.jp/rail/minami-aso/takamori-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Takamori」 (8회차)"
+  },
+  "n_takao_tarumi": {
+   "en": "Takao",
+   "source": "https://ekimeihyo.net/e/tarumi/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「TAKAO」 (8회차)"
+  },
+  "n_takaoka_manyosen": {
+   "en": "Takaoka Station",
+   "source": "https://ekimeihyo.net/e/manyosen/takaokakido.php",
+   "type": "company",
+   "note": "万葉線 공개 데이터(GTFS, 발행자 万葉線株式会社, 2026-08-25판) stop_name 「Takaoka Station」 ; 역명판 사진 — 자기 역명판 「Takaoka Station」 (8회차)"
+  },
+  "n_takasaki_shinden": {
+   "en": "Takasakishinden",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Takasakishinden」 ; 역명판 사진 — 이웃 역 판의 표기(日向前田) 「TAKASAKISHINDEN」 (8회차)"
+  },
+  "n_takashimaguchi": {
+   "en": "Takashimaguchi",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Takashimaguchi」 ; 역명판 사진 — 자기 역명판 「Takashimaguchi」 (8회차)"
+  },
+  "n_takashina": {
+   "en": "Takashina",
+   "source": "https://ekimeihyo.net/e/tarumi/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「TAKASHINA」 (8회차)"
+  },
+  "n_takefu_shin": {
+   "en": "Takefu-shin",
+   "source": "http://www.kukanzeneki.net/all/fukutetu/21f2.html",
+   "type": "sign",
+   "note": "역명판 Takefu-shin(2023-02-23) 「Takefu-shin」 (8회차)"
+  },
+  "n_takenaka": {
+   "en": "Takenaka",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Takenaka」 ; 역명판 사진 — 자기 역명판 「TAKENAKA」 (8회차)"
+  },
+  "n_takimizu": {
+   "en": "Takimizu",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Takimizu」 ; 역명판 사진 — 자기 역명판 「TAKIMIZU」 (8회차)"
+  },
+  "n_tamachi_okayama": {
+   "en": "Tamachi",
+   "source": "https://ekimeihyo.net/e/okaden/seikibashi.php",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Tamachi / Kawasaki Medical School General Medical Center-mae」 (8회차)"
+  },
+  "n_tanigashira": {
+   "en": "Tanigashira",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Tanigashira」 ; 역명판 사진 — 자기 역명판 「TANIGASHIRA」 (8회차)"
+  },
+  "n_tanigumi_guchi": {
+   "en": "Tanigumi Guchi",
+   "source": "https://ekimeihyo.net/e/tarumi/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「TANIGUMI GUCHI」 (8회차)"
+  },
+  "n_tano": {
+   "en": "Tano",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Tano」 ; 역명판 사진 — 자기 역명판 「TANO」 (8회차)"
+  },
+  "n_tanokuchi": {
+   "en": "Tanokuchi",
+   "source": "https://ekimeihyo.net/e/daitetsu/oigawa.php",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「TANOKUCHI」 (8회차)"
+  },
+  "n_taragi": {
+   "en": "Taragi",
+   "source": "https://kumagawa-rail.com/station-info/",
+   "type": "sign",
+   "note": "역명판 사진 — 이웃 역 판의 표기(公立病院前) 「TARAGI」 (8회차)"
+  },
+  "n_tatsuruhama": {
+   "en": "Tatsuruhama",
+   "source": "https://nototetsu.jp/station/tatsuruhama/",
+   "type": "company",
+   "note": "のと鉄道 역 안내 (운임표는 TATSURUHAMA) 「Tatsuruhama」 (8회차)"
+  },
+  "n_tobanaka": {
+   "en": "Tobanaka",
+   "source": "https://ekimeihyo.net/e/fukutetsu/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Tobanaka」 (8회차)"
+  },
+  "n_tokiwa_mizushima_rinkai": {
+   "en": "Tokiwa",
+   "source": "https://ekimeihyo.net/e/mizushima/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「TOKIWA」 (8회차)"
+  },
+  "n_uchinoda": {
+   "en": "Uchinoda",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Uchinoda」 ; 역명판 사진 — 자기 역명판 「UCHINODA」 (8회차)"
+  },
+  "n_uchiumi": {
+   "en": "Uchiumi",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Uchiumi」 ; 역명판 사진 — 자기 역명판 「UCHIUMI」 (8회차)"
+  },
+  "n_urada": {
+   "en": "Urada",
+   "source": "https://ekimeihyo.net/e/mizushima/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「URADA」 (8회차)"
+  },
+  "n_ureshino_onsen": {
+   "en": "Ureshino-Onsen",
+   "source": "https://soramichi.sakura.ne.jp/rail/jr-kyushu/NISHI-KYUSHU-SHINKANSEN/92_ureshino-onsen.html",
+   "type": "sign",
+   "note": "역명판 URESHINO-ONSEN(2022) 「Ureshino-Onsen」 (8회차)"
+  },
+  "n_uzen_narita": {
+   "en": "Uzen-Narita",
+   "source": "https://ekimeihyo.net/e/yamagata/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「UZEN-NARITA」 (8회차)"
+  },
+  "n_yakage": {
+   "en": "Yakage",
+   "source": "https://ticket.jorudan.co.jp/ibara-railway/ja/file/Jorudan_routemap_Ibara-railway.pdf",
+   "type": "company",
+   "note": "井原鉄道 Super Holiday Pass Route map(조르단 티켓 사이트에 실린 회사 노선도, 그림 판독) 「Yakage」 ; 역명판 사진 — 자기 역명판 「Yakage」 (8회차)"
+  },
+  "n_yamadani": {
+   "en": "Yamadani",
+   "source": "https://ekimeihyo.net/e/mr/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「Yamadani」 (8회차)"
+  },
+  "n_yamamoto": {
+   "en": "Yamamoto",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Yamamoto」 ; 역명판 사진 — 자기 역명판 「YAMAMOTO」 (8회차)"
+  },
+  "n_yamanokuchi": {
+   "en": "Yamanokuchi",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Yamanokuchi」 ; 역명판 사진 — 자기 역명판 「YAMANOKUCHI」 (8회차)"
+  },
+  "n_yamanota": {
+   "en": "Yamanota",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「YAMANOTA」 ; 역명판 사진 — 자기 역명판 「YAMANOTA」 (8회차)"
+  },
+  "n_yayoi_mizushima_rinkai": {
+   "en": "Yayoi",
+   "source": "https://ekimeihyo.net/e/mizushima/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「YAYOI」 (8회차)"
+  },
+  "n_yokoya": {
+   "en": "Yokoya",
+   "source": "https://ekimeihyo.net/e/tarumi/",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「YOKOYA」 (8회차)"
+  },
+  "n_yoshio": {
+   "en": "Yoshio",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Yoshio」 ; 역명판 사진 — 자기 역명판 「YOSHIO」 (8회차)"
+  },
+  "n_yoshizawa": {
+   "en": "Yoshizawa",
+   "source": "https://www.obako5.com/鉄道の魅力/ギャラリー/動画館/",
+   "type": "company",
+   "note": "由利高原鉄道 動画館 쪽 「Yoshizawa」 ; 역명판 사진 — 자기 역명판 「YOSHIZAWA」 (8회차)"
+  },
+  "n_yumemino": {
+   "en": "Yumemino",
+   "source": "https://www.kantetsu.co.jp/en/ad",
+   "type": "company",
+   "note": "関東鉄道 영어 쪽 「Yumemino」 ; 역명판 사진 — 자기 역명판 「Yumemino」 (8회차)"
+  },
+  "n_yuno": {
+   "en": "Yuno",
+   "source": "https://ticket.jorudan.co.jp/ibara-railway/ja/file/Jorudan_routemap_Ibara-railway.pdf",
+   "type": "company",
+   "note": "井原鉄道 Super Holiday Pass Route map(조르단 티켓 사이트에 실린 회사 노선도, 그림 판독) 「Yuno」 ; 역명판 사진 — 자기 역명판 「Yuno」 (8회차)"
+  },
+  "n_yunohira": {
+   "en": "Yunohira",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Yunohira」 ; 역명판 사진 — 자기 역명판 「YUNOHIRA」 (8회차)"
+  },
+  "n_zaikoji": {
+   "en": "Zaikōji",
+   "source": "https://archive.org/details/jrkyushu_routemap_en20170901",
+   "type": "company",
+   "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Zaikōji」 ; 日向市駅 판 이웃 표기 ZAIKŌJI 「Zaikōji」 (8회차)"
+  },
+  "n_zoshuku": {
+   "en": "Zoushuku",
+   "source": "https://soramichi.sakura.ne.jp/rail/matsuura/nishi-kyushu-line.html",
+   "type": "sign",
+   "note": "역명판 사진 — 자기 역명판 「ZOUSHUKU」 ; 역명판 사진 — 자기 역명판 「ZŌSYUKU」 (8회차)"
+  },
+  "n_jukkokutoge_sanroku": {
+   "en": "Jukkoku pass foothills",
+   "source": "https://ekimil.web.fc2.com/jukkokucable/jukkokutougesanroku.html; https://ekimil.web.fc2.com/jukkokucable/jukkokutougesanchou.html",
+   "type": "sign",
+   "note": "공식 번역형(富士急 이관 뒤 판). 앞 회차의 2026-05 사진 판도 같은 모양. 읽기 꼴은 별칭 (8회차 2026-11-30)"
+  },
+  "n_jukkokutoge_sancho": {
+   "en": "Jukkoku pass summit",
+   "source": "https://ekimil.web.fc2.com/jukkokucable/jukkokutougesanchou.html; https://ekimil.web.fc2.com/jukkokucable/jukkokutougesanroku.html",
+   "type": "sign",
+   "note": "공식 번역형 (8회차 2026-11-30)"
+  },
+  "n_tahoto": {
+   "en": "Taho-To",
+   "source": "https://ekimil.web.fc2.com/kuramadera/tahoto.html",
+   "type": "sign",
+   "printed": "TAHO-TO",
+   "note": "사업자(鞍馬寺)가 건 のりば 간판. 하이픈 있음, 장음 없음 (8회차 2026-11-30)"
+  },
+  "n_seiryu_miharashi": {
+   "en": "Seiryu-Miharashi",
+   "source": "https://nishikigawa.com/plan/seiryu-miharashi/; http://www.nishikigawa.org/contents/101.html",
+   "type": "company",
+   "note": "지금 값과 하이픈이 다름 (8회차 2026-11-30)"
+  },
+  "n_nishi_gobo": {
+   "en": "Nishi Gobo",
+   "source": "https://ekilog.hatenablog.com/entry/20240404; https://www.railwaystation.jp/ekisya/nishi-gobo.html",
+   "type": "sign",
+   "printed": "NISHI GOBO STATION",
+   "note": "승강장 판은 가나·한자만, 역사 입구에만 로마자 (8회차 2026-11-30)"
+  },
+  "n_shirousagi": {
+   "en": "Shirousagi",
+   "source": "https://munexpress.web.fc2.com/ymgtra/station/13/13.html; https://flower-liner.jp/yamatetsu_history/shirousagi/",
+   "type": "company",
+   "printed": "SHIROUSAGI",
+   "note": "새 판과 회사 글이 같아 SH / 다른 표기: 옛 판(회사 사진 2018-07-20)과 역 도장은 SIROUSAGI/Sirousagi (8회차 2026-11-30)"
+  },
+  "n_mitsumatsu_mizuma": {
+   "en": "Mitumatu",
+   "source": "https://station-train.main.jp/02-nonjr/02-6101-mizuma/0202-mizuma-mitsumatsu.html",
+   "type": "sign",
+   "note": "이웃은 Mikayamaguchi·Mori (8회차 2026-11-30)"
+  },
+  "n_nishi_yoshii": {
+   "en": "Nishiyoshii",
+   "source": "https://kaisatsugazo.net/nishiyoshii.html; https://kaisatsugazo.net/yoshii.html",
+   "type": "sign",
+   "printed": "NISHIYOSHII",
+   "note": " (8회차 2026-11-30)"
+  },
+  "n_yoshii_joshin": {
+   "en": "Yoshii",
+   "source": "https://kaisatsugazo.net/yoshii.html; https://kaisatsugazo.net/nishiyoshii.html",
+   "type": "sign",
+   "printed": "YOSHII",
+   "note": " (8회차 2026-11-30)"
+  },
+  "n_chiku_center": {
+   "en": "Chikucenter",
+   "source": "https://kaisatsugazo.net/51489210.html; https://town.yukarigaoka.jp/yukariline/station/",
+   "type": "sign",
+   "printed": "CHIKUCENTER STATION",
+   "note": "한 단어로 붙여 씀 (8회차 2026-11-30)"
+  },
+  "n_chugakko": {
+   "en": "Chūgakko",
+   "source": "https://town.yukarigaoka.jp/yukariline/station/",
+   "type": "company",
+   "printed": "CHŪGAKKO STATION",
+   "note": "Ū에만 장음 기호, 끝 O에는 없음(확대 확인) (8회차 2026-11-30)"
+  },
+  "n_ino_yamaman": {
+   "en": "Ino",
+   "source": "https://town.yukarigaoka.jp/yukariline/station/",
+   "type": "company",
+   "printed": "INO STATION",
+   "note": " (8회차 2026-11-30)"
+  },
+  "n_joto_jomo": {
+   "en": "Jōtō",
+   "source": "https://ekimeguri.com/lines/private-kanto/jomo/2.html; https://nkyk1111.hatenablog.com/entry/2023/09/19/212108",
+   "type": "sign",
+   "printed": "JŌTŌ STATION",
+   "note": "O 둘 다 장음 기호 (8회차 2026-11-30)"
+  },
+  "n_kasamatsu_tango_kairiku_kotsu": {
+   "en": "Kasamatsu",
+   "source": "https://www.tankai.jp/wp-content/uploads/2017/04/9f0f6fb51b8ce286f15cc3ec569faabc.pdf; https://www.tankai.jp/wp-content/uploads/2019/09/pamphlet_kankoguide.pdf",
+   "type": "company",
+   "printed": "Kasamatsu Station",
+   "note": "값은 지금과 같음, 근거만 공식으로 승격. 府中은 Fuchu Station (8회차 2026-11-30)"
+  },
+  "n_taikenkodo": {
+   "en": "Tunnel",
+   "source": "http://seikan-tunnel-museum.jp/en/img/info/time_schedule.png; http://seikan-tunnel-museum.jp/img/info/time_schedule.png",
+   "type": "company",
+   "printed": "Departure Tunnel / Arrival Tunnel",
+   "note": "공식 번역형. 현장 판(2019 사진)은 일본어만. 읽기 꼴은 별칭 (8회차 2026-11-30)"
+  },
+  "n_shimodate_nikomae": {
+   "en": "Simodatenikoumae",
+   "source": "https://ameblo.jp/ka2nn/entry-12615352783.html; https://www.moka-railway.co.jp/stations/shimodatenikoumae-station/",
+   "type": "sign",
+   "note": "앞 회차 후보 「Shimodate Nikomae」는 잘못 읽은 것: 운임표(2019-10)의 Shimodate는 下館 칸이고 二高前은 Nikomae(줄임)뿐. 판의 이웃은 Simodate·Orimoto (8회차 2026-11-30)"
+  },
+  "n_koen": {
+   "en": "Kōen",
+   "source": "https://town.yukarigaoka.jp/yukariline/station/",
+   "type": "sign",
+   "printed": "KŌEN STATION",
+   "note": "역 입구 간판(2026-06·2024-06 사진). O 위 기호가 작아 꼴은 같은 회사 간판(CHŪGAKKO)의 장음 기호로 읽음 (8회차 2026-11-30)"
+  },
+  "n_seikan_tunnel_museum": {
+   "en": "Museum",
+   "source": "http://seikan-tunnel-museum.jp/en/img/info/time_schedule.png",
+   "type": "company",
+   "printed": "Departure Museum / Arrival Museum",
+   "note": "사업자 영어 시각표. 같은 일본어 시각표의 記念館駅에 대응(体験坑道 = Tunnel). 일본어 이름 꼴은 별칭 (8회차 2026-11-30)"
+  },
+  "n_katakai_jomo": {
+   "en": "Katakai",
+   "source": "https://miajapan.sakura.ne.jp/maebashilivingguide/image/living/m_train_e.pdf; 鉄道停車場一覧(1946-03-31) 로마자 칸 https://dl.ndl.go.jp/pid/14369071 コマ386",
+   "type": "guide",
+   "note": "前橋市国際交流協会 영문 노선 그림(2004)과 정부 停車場一覧 로마자가 같음. 현장 역명판에는 로마자가 없음(8회차 2026-11-30)"
+  },
+  "n_kitahara": {
+   "en": "Kitahara",
+   "source": "https://miajapan.sakura.ne.jp/maebashilivingguide/image/living/m_train_e.pdf; 鉄道停車場一覧(1946-03-31) 로마자 칸 https://dl.ndl.go.jp/pid/14369071 コマ386",
+   "type": "guide",
+   "note": "前橋市国際交流協会 영문 노선 그림(2004)과 정부 停車場一覧 로마자가 같음. 현장 역명판에는 로마자가 없음(8회차 2026-11-30)"
+  },
+  "n_zen": {
+   "en": "Zen",
+   "source": "https://miajapan.sakura.ne.jp/maebashilivingguide/image/living/m_train_e.pdf; 鉄道停車場一覧(1946-03-31) 로마자 칸 https://dl.ndl.go.jp/pid/14369071 コマ386",
+   "type": "guide",
+   "note": "前橋市国際交流協会 영문 노선 그림(2004)과 정부 停車場一覧 로마자가 같음. 현장 역명판에는 로마자가 없음(8회차 2026-11-30)"
+  },
+  "n_maruyamashita": {
+   "en": "Maruyamashita",
+   "source": "https://www.city.kiryu.lg.jp/_res/projects/default_project/_page_/001/015/098/glt12.pdf; 鉄道停車場一覧(1946-03-31) 로마자 칸 https://dl.ndl.go.jp/pid/14369071 コマ387",
+   "type": "guide",
+   "note": "桐生市 영문 안내지 지도와 정부 停車場一覧 로마자(Maruyama-/shita, 칸 안 줄바꿈)가 같음. 현장 역명판에는 로마자가 없음(8회차 2026-11-30)"
+  },
+  "n_nishi_kiryu": {
+   "en": "Nishi-Kiryu",
+   "source": "https://www.city.kiryu.lg.jp/_res/projects/default_project/_page_/001/015/098/glt12.pdf; 鉄道停車場一覧(1946-03-31) 로마자 칸 https://dl.ndl.go.jp/pid/14369071 コマ387",
+   "type": "guide",
+   "note": "桐生市 영문 안내지 지도. 정부 停車場一覧은 장음 기호가 있는 Nishi-Kiryū. 현장 역명판에는 로마자가 없음(8회차 2026-11-30)"
+  },
+  "n_mitsumata": {
+   "en": "Mitsumata",
+   "source": "鉄道停車場一覧(1946-03-31) 로마자 칸 https://dl.ndl.go.jp/pid/14369071 コマ386; https://miajapan.sakura.ne.jp/maebashilivingguide/image/living/m_train_e.pdf",
+   "type": "guide",
+   "note": "정부 停車場一覧 로마자. 前橋市国際交流協会 영문 그림은 훈령식 Mitumata(별칭). 현장 역명판에는 로마자가 없음(8회차 2026-11-30)"
+  },
+  "n_nikkawa": {
+   "en": "Nikkawa",
+   "source": "鉄道停車場一覧(1946-03-31) 로마자 칸 https://dl.ndl.go.jp/pid/14369071 コマ386",
+   "type": "guide",
+   "note": "정부 停車場一覧 로마자. 기계 번역 안내의 Shinkawa는 물리침. 현장 역명판에는 로마자가 없음(8회차 2026-11-30)"
+  },
+  "n_tennojuku": {
+   "en": "Tennojuku",
+   "source": "https://www.city.kiryu.lg.jp/_res/projects/default_project/_page_/001/015/098/glt12.pdf",
+   "type": "guide",
+   "note": "桐生市 영문 안내지 지도. 정부 停車場一覧(1946)의 Tenōjiku는 같은 칸 읽기 てんわうじゆく와 안 맞아 조판 잘못. 현장 역명판에는 로마자가 없음(8회차 2026-11-30)"
+  },
+  "n_minamiaso_shirakawasuigen": {
+   "en": "Minamiaso Shirakawa Suigen",
+   "source": "https://www.pref.kumamoto.jp/uploaded/attachment/294683.pdf",
+   "type": "guide",
+   "note": "阿蘇地域観光推進協議会 영문 안내지(2025-10) 노선도. Wi-Fi 안내지(2021, 阿蘇地域振興デザインセンター)는 MINAMIASO SIRAKAWASUIGEN, 승강장 판은 SHIRAKAWASUIGEN만."
+  },
+  "n_taragishorenji": {
+   "en": "Taragishōrenji",
+   "source": "https://ameblo.jp/asyoro-chiharu/entry-12981019891.html; https://www.town.taragi.lg.jp/material/files/group/3/202610kouhoutaragi.pdf",
+   "type": "sign",
+   "printed": "TARAGISHŌRENJI",
+   "note": "2026-09-20 개칭 뒤 자기 역명판 근접 사진, Ō에 장음 기호. 이웃 판의 TARAGI SHORENJI는 별칭 (8회차 R2 2026-11-30)"
+  },
+  "n_shinzo_kekkan_center": {
+   "en": "Sinzo-Kekkan Center",
+   "source": "https://ameblo.jp/dostana/entry-12981589256.html; https://jomorailway.com/images/info/20261008info.pdf",
+   "type": "company",
+   "printed": "SINZO-KEKKAN CENTER",
+   "note": "中央前橋駅 路線案内看板(2026-10, 회사 알림으로 회사 것 확인)에 인쇄된 그대로. 역명판에는 로마자가 없음. 역 포스터 SHINZOKEKKAN CENTER 등은 별칭 (8회차 R2 2026-11-30)"
+  },
+  "n_higashi_nikkawa": {
+   "en": "Higashi-Nikkawa",
+   "source": "https://ameblo.jp/dostana/entry-12981589256.html; https://www.tsuguhi.jp/news/jomorailway-discoverthedelights/; https://tomodachiya221.livedoor.blog/archives/24822383.html",
+   "type": "company",
+   "printed": "HIGASHI-NIKKAWA",
+   "note": "中央前橋駅 路線案内看板(2026-10), 800形 차내 노선도 「Higashi-nikkawa」, 역 포스터 「HIGASHI NIKKAWA STATION」. 역명판에는 로마자가 없음 (8회차 R1·R2 2026-11-30)"
+  },
+  "n_sanmon": {
+   "en": "San-mon",
+   "source": "https://ameblo.jp/sevenforest77/entry-12850101573.html",
+   "type": "guide",
+   "printed": "CableCar (San-mon Sta)",
+   "note": "사업자(鞍馬寺) 입구 안내판. 京都市 영문 지도의 Kurama-Sanmon은 별칭 (8회차 R1 2026-11-30)"
+  },
+  "n_yakuri_tozan_guchi": {
+   "en": "Yakuri Cablecar",
+   "source": "역사 간판 사진(R5·R6_relay/evidence); 琴電 영문 책자 2024-03(R6_relay/evidence)",
+   "type": "sign",
+   "printed": "Yakuri cablecar station",
+   "note": "역사 간판 「Yakuri cablecar station」, 琴電 KOTODEN Guide 2024-03 「Yakuri Cable Car Station」. 공식 번역형을 이름으로(사용자 결정 2026-11-25), 규칙 로마자 Yakuri Tozan-guchi는 별칭. 琴電 2016판은 Yakuri trailhead (8회차 R6 2026-12-01)"
   }
  },
  "aliases": {
@@ -48626,7 +50343,10 @@
   "n_nishitetsuchihaya": "Chihaya",
   "n_ohorikoen": "Ohorikoen",
   "n_osaka_airport": "Osaka Airport",
-  "n_saidaijicho_okayama_geijutsu_sozo_gekijo_harenowa_mae": "Saidaiji-cho",
+  "n_saidaijicho_okayama_geijutsu_sozo_gekijo_harenowa_mae": [
+   "Saidaiji-cho",
+   "Saidaijicho-Okayama Geijutsu Sozo Gekijo Harenowa-mae"
+  ],
   "n_shiritsutaiikukanmae": "Shiritsutaiikukan-mae (City Gymnasium)",
   "n_tateyama_tateyama_kurobe_kanko": "Tateyama Station",
   "n_torokko_arashiyama": "Arasiyama",
@@ -48652,6 +50372,70 @@
   "n_jinaijoshikoko": "Jin'aijoshikoko",
   "n_izumo_science_center_park_town_mae": "Izumo Science Center Park Town-mae",
   "n_fujitana": "Fujidana",
-  "n_tagawa_municipal_hospital": "Tagawa Municipal Hospital"
+  "n_tagawa_municipal_hospital": "Tagawa Municipal Hospital",
+  "n_ashino_koen": "Ashino-Koen",
+  "n_aso_shimodajo": "Aso-Shimodajo",
+  "n_ayame_koen": "Ayame-Koen",
+  "n_chuo_maebashi": "Chuo-Maebashi",
+  "n_gonokomae": "Gonoko-mae",
+  "n_higoshi_jomo": "Higoshi",
+  "n_isahayahigashikoukou": "Isahayahigashikoukou",
+  "n_kaizuka_shiyakushomae": "Kaizuka-shiyakusho-mae",
+  "n_kohjiro": "Kohjiro",
+  "n_koritsubyoinmae": "Koritsu-byoin-mae",
+  "n_nijino": "Niji",
+  "n_ogo": [
+   "Ōgo",
+   "Ogo"
+  ],
+  "n_shinmei_fukui": "Shimmei",
+  "n_takaoka_manyosen": "Takaoka-eki",
+  "n_zoshuku": [
+   "Zōsyuku",
+   "Zoshuku"
+  ],
+  "n_jukkokutoge_sanroku": "Jukkokutoge Sanroku",
+  "n_jukkokutoge_sancho": "Jukkokutoge Sancho",
+  "n_tahoto": "Tahoto",
+  "n_seiryu_miharashi": "Seiryu Miharashi",
+  "n_nishi_gobo": "Nishi-Gobo",
+  "n_shirousagi": "Sirousagi",
+  "n_mitsumatsu_mizuma": "Mitsumatsu",
+  "n_nishi_yoshii": "Nishi-Yoshii",
+  "n_chiku_center": "Chiku center",
+  "n_chugakko": "Chugakko",
+  "n_joto_jomo": "Joto",
+  "n_taikenkodo": "Taikenkodo",
+  "n_shimodate_nikomae": [
+   "Nikomae",
+   "Shimodateniko-mae"
+  ],
+  "n_koen": "Koen",
+  "n_seikan_tunnel_museum": [
+   "Seikan Tunnel Kinenkan",
+   "Seikan Tunnel Museum"
+  ],
+  "n_mitsumata": "Mitumata",
+  "n_minamiaso_shirakawasuigen": "Shirakawasuigen",
+  "n_shin_tsuruba": [
+   "Shin-tsuruba",
+   "Shintsuruba"
+  ],
+  "n_taragishorenji": "Taragi Shorenji",
+  "n_shinzo_kekkan_center": [
+   "Shinzo-Kekkan Center",
+   "Shinzokekkan Center",
+   "Shinzōkekkan Center"
+  ],
+  "n_sanmon": [
+   "Kurama-Sanmon",
+   "Sammon"
+  ],
+  "n_kiryu_kyujo_mae": "Kiryukyujo-Mae",
+  "n_yakuri_tozan_guchi": [
+   "Yakuri Tozan-guchi",
+   "Yakuri Cable Car",
+   "Yakuri Trailhead"
+  ]
  }
 }

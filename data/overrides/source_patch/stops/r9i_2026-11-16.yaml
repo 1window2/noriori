@@ -2,3 +2,4 @@
 - {"patch": "add", "route": "r_miike_railway_tamana_line", "node": "n_ohira_miike", "why": "[三池鉄道 玉名線] 역별 営業キロ 원문 없음 — 1970 지형도 선로 길이 비율 추정(km_est)"}
 - {"patch": "add", "route": "r_miike_railway_tamana_line", "node": "n_kunai_miike", "why": "[三池鉄道 玉名線] 역별 営業キロ 원문 없음 — 1970 지형도 선로 길이 비율 추정(km_est)"}
 - {"patch": "add", "route": "r_miike_railway_tamana_line", "node": "n_otani_miike", "why": "[三池鉄道 玉名線] 역별 営業キロ 원문 없음 — 1970 지형도 선로 길이 비율 추정(km_est)"}
+- {"patch": "add", "route": "r_hanazonobashi_line", "node": "n_bazakaijomae", "why": "[横浜市電 花園橋線] バザー会場前(臨, 1951) km 0.8은 앞뒤(花園橋 0.6?·扇町 1.1?)가 추정이라 추정 표시. railforum 축은 0.7 (8회차 2026-12-01)"}

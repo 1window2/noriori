@@ -3039,6 +3039,21 @@
 "kana": "こうべしとしせいびこうしゃ",
 "source": "jawiki 神戸住環境整備公社로 넘겨줌(옛 이름). 일반 읽기"
 },
+"operator:o_kobe_rapid_transit_railway": {
+"text": "神戸高速鉄道",
+"kana": "こうべこうそくてつどう",
+"source": "jawiki「神戸高速鉄道」revid 111099609 표제"
+},
+"operator:o_kodomonokuni_kyokai": {
+"text": "こどもの国協会",
+"kana": "こどものくにきょうかい",
+"source": "일반 읽기(こどもの国 역 읽기 + 協会)"
+},
+"operator:o_housing_and_urban_development_corporation": {
+"text": "住宅・都市整備公団",
+"kana": "じゅうたく・としせいびこうだん",
+"source": "일반 읽기"
+},
 "operator:o_kobe_denki_tetsudo": {
 "text": "神戸電気鉄道",
 "kana": "こうべでんきてつどう",
@@ -4234,20 +4249,10 @@
 "kana": "しんふじわら～あいづこうげんおぜぐち",
 "source": "names.sqlite node kana: n_shin_fujiwara_yagan=しんふじわら; n_aizukogen_ozeguchi_yagan=あいづこうげんおぜぐち"
 },
-"route:r_aizu_line": {
-"text": "西若松～会津高原尾瀬口",
-"kana": "にしわかまつ～あいづこうげんおぜぐち",
-"source": "names.sqlite node kana: n_nishi_wakamatsu=にしわかまつ; n_aizukogen_ozeguchi_aizu=あいづこうげんおぜぐち"
-},
 "route:r_aizu_line_aizu": {
 "text": "西若松～会津高原尾瀬口",
 "kana": "にしわかまつ～あいづこうげんおぜぐち",
 "source": "names.sqlite node kana: n_nishi_wakamatsu=にしわかまつ; n_aizukogen_ozeguchi_aizu=あいづこうげんおぜぐち"
-},
-"route:r_aizu_line_ashinomaki_onsen_yunokami_onsen": {
-"text": "芦ノ牧温泉～湯野上温泉",
-"kana": "あしのまきおんせん～ゆのかみおんせん",
-"source": "names.sqlite node kana: n_ashinomaki_onsen=あしのまきおんせん; n_yunokami_onsen=ゆのかみおんせん"
 },
 "route:r_akabane_line": {
 "text": "池袋～赤羽",
@@ -4268,11 +4273,6 @@
 "text": "新発田～東赤谷",
 "kana": "しばた～ひがしあかたに",
 "source": "names.sqlite node kana: n_shibata=しばた; n_higashi_akatani=ひがしあかたに"
-},
-"route:r_akechi_line": {
-"text": "恵那～明智",
-"kana": "えな～あけち",
-"source": "names.sqlite node kana: n_ena=えな; n_akechi_akechi=あけち"
 },
 "route:r_akechi_line_akechi": {
 "text": "恵那～明智",
@@ -4349,11 +4349,6 @@
 "kana": "ふちゅう～かさまつ",
 "source": "names.sqlite node kana: n_fuchu_tango_kairiku_kotsu=ふちゅう; n_kasamatsu_tango_kairiku_kotsu=かさまつ"
 },
-"route:r_aniai_line": {
-"text": "鷹巣～比立内",
-"kana": "たかのす～ひたちない",
-"source": "names.sqlite node kana: n_takanosu_akita_nairiku_jukan=たかのす; n_hitachinai=ひたちない"
-},
 "route:r_ao_line": {
 "text": "鈴蘭台～粟生",
 "kana": "すずらんだい～あお",
@@ -4429,20 +4424,10 @@
 "kana": "ほくてつかなざわ～あわがさきかいがん",
 "source": "names.sqlite node kana: n_hokutetsu_kanazawa=ほくてつかなざわ; n_awagasaki_kaigan=あわがさきかいがん"
 },
-"route:r_asato_line": {
-"text": "阿波海南～甲浦",
-"kana": "あわかいなん～かんのうら",
-"source": "names.sqlite node kana: n_awa_kainan=あわかいなん; n_kannoura_asa_seaside_asato=かんのうら"
-},
 "route:r_ashio_line": {
 "text": "桐生～間藤",
 "kana": "きりゅう～まとう",
 "source": "names.sqlite node kana: n_kiryu=きりゅう; n_mato=まとう"
-},
-"route:r_ashio_line_godo_ashio_sori": {
-"text": "神土～沢入",
-"kana": "ごうど～そうり",
-"source": "names.sqlite node kana: n_godo_ashio=ごうど; n_sori=そうり"
 },
 "route:r_ashiya_line": {
 "text": "遠賀川～芦屋乗降場",
@@ -5176,11 +5161,6 @@
 "kana": "めいどうちょう～なごやじょう",
 "source": "names.sqlite node kana: n_meidocho=めいどうちょう; n_nagoyajo=なごやじょう"
 },
-"route:r_haboro_line": {
-"text": "留萌～幌延",
-"kana": "るもい～ほろのべ",
-"source": "names.sqlite node kana: n_rumoi_rumoi_main=るもい; n_horonobe=ほろのべ"
-},
 "route:r_haborotanko_railway_line": {
 "text": "築別～築別炭砿",
 "kana": "ちくべつ～ちくべつたんこう",
@@ -5372,9 +5352,9 @@
 "source": "names.sqlite node kana: n_tsuruga=つるが; n_daishoji_ir_ishikawa=だいしょうじ"
 },
 "route:r_haranomachi_line": {
-"text": "花京院～原町駅前",
-"kana": "かきょういん～はらのまちえきまえ",
-"source": "names.sqlite node kana: n_kakyoin=かきょういん; n_haranomachi_ekimae=はらのまちえきまえ"
+"text": "花京院～原の町",
+"kana": "かきょういん～はらのまち",
+"source": "names.sqlite node kana: n_kakyoin=かきょういん; n_haranomachi_ekimae=はらのまち"
 },
 "route:r_harutake_line": {
 "text": "辛島町～南熊本駅前",
@@ -5725,11 +5705,6 @@
 "text": "米子市～法勝寺",
 "kana": "よなごし～ほっしょうじ",
 "source": "names.sqlite node kana: n_yonagoshi=よなごし; n_hosshoji=ほっしょうじ"
-},
-"route:r_hotarujaya_branch_line": {
-"text": "西浜町～蛍茶屋",
-"kana": "にしはまのまち～ほたるぢゃや",
-"source": "names.sqlite node kana: n_nishihamanomachi=にしはまのまち; n_hotarujaya=ほたるぢゃや"
 },
 "route:r_hyogo_line": {
 "text": "楠公前～築島",
@@ -6241,11 +6216,6 @@
 "kana": "ちどりばし～にしてつしんぐう",
 "source": "names.sqlite node kana: n_chidoribashi_kaizuka=ちどりばし; n_nishitetsu_shingu=にしてつしんぐう"
 },
-"route:r_kajiya_line": {
-"text": "西脇市～鍛冶屋",
-"kana": "にしわきし～かじや",
-"source": "names.sqlite node kana: n_nishiwakishi=にしわきし; n_kajiya=かじや"
-},
 "route:r_kajiyabara_line": {
 "text": "板野～鍛冶屋原",
 "kana": "いたの～かじやばら",
@@ -6320,11 +6290,6 @@
 "text": "松本～島々",
 "kana": "まつもと～しましま",
 "source": "names.sqlite node kana: n_matsumoto_alpico_kotsu=まつもと; n_shimashima=しましま"
-},
-"route:r_kamioka_line": {
-"text": "猪谷～奥飛騨温泉口",
-"kana": "いのたに～おくひだおんせんぐち",
-"source": "names.sqlite node kana: n_inotani=いのたに; n_okuhida_onsenguchi=おくひだおんせんぐち"
 },
 "route:r_kamioka_line_kamioka": {
 "text": "猪谷～奥飛騨温泉口",
@@ -6666,11 +6631,6 @@
 "kana": "しもいまいち～しんふじわら",
 "source": "names.sqlite node kana: n_shimo_imaichi=しもいまいち; n_shin_fujiwara_tobu=しんふじわら"
 },
-"route:r_kinuta_line": {
-"text": "二子玉川～砧本村",
-"kana": "ふたこたまがわ～きぬたほんむら",
-"source": "names.sqlite node kana: n_futako_tamagawa=ふたこたまがわ; n_kinuta_hommura=きぬたほんむら"
-},
 "route:r_kiridoshi_line": {
 "text": "文京区役所前～上野広小路",
 "kana": "ぶんきょうくやくしょまえ～うえのひろこうじ",
@@ -6770,11 +6730,6 @@
 "text": "野田～天神橋筋六丁目",
 "kana": "のだ～てんじんばしすじろくちょうめ",
 "source": "names.sqlite node kana: n_noda_hanshin=のだ; n_tenjimbashisuji_6_chome=てんじんばしすじろくちょうめ"
-},
-"route:r_kitasendai_line": {
-"text": "二日町～北仙台駅前",
-"kana": "ふつかまち～きたせんだいえきまえ",
-"source": "names.sqlite node kana: n_futsukamachi=ふつかまち; n_kita_sendai_ekimae=きたせんだいえきまえ"
 },
 "route:r_kitasenju_line": {
 "text": "千住大橋～千住四丁目",
@@ -6920,11 +6875,6 @@
 "text": "五井～上総中野",
 "kana": "ごい～かずさなかの",
 "source": "names.sqlite node kana: n_goi_kominato=ごい; n_kazusa_nakano_kominato=かずさなかの"
-},
-"route:r_kompoku_line": {
-"text": "知床斜里～越川",
-"kana": "しれとこしゃり～こしかわ",
-"source": "names.sqlite node kana: n_shiretoko_shari=しれとこしゃり; n_koshikawa=こしかわ"
 },
 "route:r_konan_line": {
 "text": "弘前～黒石",
@@ -7231,11 +7181,6 @@
 "kana": "まるのうちいっちょうめ～とちょうまえ",
 "source": "names.sqlite node kana: n_marunouchi_1_chome=まるのうちいっちょうめ; n_tochomae_toei=とちょうまえ"
 },
-"route:r_maruoka_line": {
-"text": "本丸岡～西長田ゆりの里",
-"kana": "ほんまるおか～にしながたゆりのさと",
-"source": "names.sqlite node kana: n_hon_maruoka=ほんまるおか; n_nishinagata_yurinosato=にしながたゆりのさと (西長田 노드 합친 뒤 계통 끝 이름, 8회차 W1b)"
-},
 "route:r_marutamachi_line": {
 "text": "天王町～円町",
 "kana": "てんのうちょう～えんまち",
@@ -7345,11 +7290,6 @@
 "text": "福井口～三国港",
 "kana": "ふくいぐち～みくにみなと",
 "source": "names.sqlite node kana: n_fukuiguchi=ふくいぐち; n_mikuni_minato=みくにみなと"
-},
-"route:r_mikuni_line": {
-"text": "芦原温泉～芦原",
-"kana": "あわらおんせん～あしはら",
-"source": "names.sqlite node kana: n_awaraonsen=あわらおんせん; n_ashihara=あしはら"
 },
 "route:r_minami_line": {
 "text": "稲荷町～皆実町六丁目",
@@ -7541,11 +7481,6 @@
 "kana": "いぬやまゆうえん～どうぶつえん",
 "source": "names.sqlite node kana: n_inuyama_yuen=いぬやまゆうえん; n_dobutsuen=どうぶつえん"
 },
-"route:r_morimatsu_line": {
-"text": "いよ立花～森松",
-"kana": "いよたちばな～もりまつ",
-"source": "names.sqlite node kana: n_iyo_tachibana=いよたちばな; n_morimatsu=もりまつ"
-},
 "route:r_morinomiyamidoribashi_line": {
 "text": "森の宮東の町～緑橋",
 "kana": "もりのみやひがしのちょう～みどりばし",
@@ -7670,11 +7605,6 @@
 "text": "長野～湯田中",
 "kana": "ながの～ゆだなか",
 "source": "names.sqlite node kana: n_nagano_nagano=ながの; n_yudanaka=ゆだなか"
-},
-"route:r_naganohara_line": {
-"text": "長野原草津口～太子",
-"kana": "ながのはらくさつぐち～おおし",
-"source": "names.sqlite node kana: n_naganohara_kusatsuguchi=ながのはらくさつぐち; n_oshi=おおし"
 },
 "route:r_nagao_line": {
 "text": "瓦町～長尾",
@@ -8286,20 +8216,10 @@
 "kana": "なはくうこう～てだこうらにし",
 "source": "names.sqlite node kana: n_naha_airport=なはくうこう; n_tedako_uranishi=てだこうらにし"
 },
-"route:r_okoshi_line": {
-"text": "名鉄一宮～起",
-"kana": "めいてついちのみや～おこし",
-"source": "names.sqlite node kana: n_meitetsu_ichinomiya=めいてついちのみや; n_okoshi=おこし"
-},
 "route:r_okuromon_line": {
 "text": "上前津～大須",
 "kana": "かみまえづ～おおす",
 "source": "names.sqlite node kana: n_kamimaezu=かみまえづ; n_osu_iwaicho=おおす"
-},
-"route:r_okuyama_line": {
-"text": "遠州病院～奥山",
-"kana": "えんしゅうびょういん～おくやま",
-"source": "names.sqlite node kana: n_enshu_byoin=えんしゅうびょういん; n_okuyama=おくやま"
 },
 "route:r_ome_line": {
 "text": "立川～奥多摩",
@@ -8811,11 +8731,6 @@
 "kana": "にしところざわ～せいぶきゅうじょうまえ",
 "source": "names.sqlite node kana: n_nishi_tokorozawa=にしところざわ; n_seibu_kyujo_mae=せいぶきゅうじょうまえ"
 },
-"route:r_sechibaru_line": {
-"text": "吉井～世知原",
-"kana": "よしい～せちばる",
-"source": "names.sqlite node kana: n_yoshii_matsuura=よしい; n_sechibaru=せちばる"
-},
 "route:r_second_phase_line": {
 "text": "高見馬場～鹿児島中央駅前",
 "kana": "たかみばば～かごしまちゅうおうえきまえ",
@@ -9150,11 +9065,6 @@
 "text": "半蔵門～新宿駅前",
 "kana": "はんぞうもん～しんじゅくえきまえ",
 "source": "names.sqlite node kana: n_hanzomon_bancho_line_toei=はんぞうもん; n_shinjuku_ekimae=しんじゅくえきまえ"
-},
-"route:r_shinjuku_line_toei": {
-"text": "新宿～本八幡",
-"kana": "しんじゅく～もとやわた",
-"source": "names.sqlite node kana: n_shinjuku_toei=しんじゅく; n_motoyawata_toei=もとやわた"
 },
 "route:r_shinkin_line": {
 "text": "小岩～金町",
@@ -9546,11 +9456,6 @@
 "kana": "むさしさかい～これまさ",
 "source": "names.sqlite node kana: n_musashi_sakai_seibu=むさしさかい; n_koremasa=これまさ"
 },
-"route:r_tamagawa_line_tokyu_railways": {
-"text": "渋谷～二子玉川",
-"kana": "しぶや～ふたこたまがわ",
-"source": "names.sqlite node kana: n_shibuya_tokyu_railways=しぶや; n_futako_tamagawa=ふたこたまがわ"
-},
 "route:r_tamako_line": {
 "text": "国分寺～多摩湖",
 "kana": "こくぶんじ～たまこ",
@@ -9605,11 +9510,6 @@
 "text": "武之橋～谷山",
 "kana": "たけのはし～たにやま",
 "source": "names.sqlite node kana: n_takenohashi=たけのはし; n_taniyama_kagoshima_city=たにやま"
-},
-"route:r_tarumi_line": {
-"text": "大垣～神海",
-"kana": "おおがき～こうみ",
-"source": "names.sqlite node kana: n_ogaki=おおがき; n_komi_tarumi=こうみ"
 },
 "route:r_tarumi_line_tarumi": {
 "text": "大垣～樽見",
@@ -9932,11 +9832,6 @@
 "kana": "とやま～いわせはま",
 "source": "names.sqlite node kana: n_toyama=とやま; n_iwasehama=いわせはま"
 },
-"route:r_toyamako_line_toyama_chiho": {
-"text": "富山～岩瀬浜",
-"kana": "とやま～いわせはま",
-"source": "names.sqlite node kana: n_toyama=とやま; n_iwasehama=いわせはま"
-},
 "route:r_toyo_rapid_railway_line": {
 "text": "西船橋～東葉勝田台",
 "kana": "にしふなばし～とうようかつただい",
@@ -10016,11 +9911,6 @@
 "text": "丸の内～西町",
 "kana": "まるのうち～にしちょう",
 "source": "names.sqlite node kana: n_marunouchi_toyama_chiho=まるのうち; n_nishicho=にしちょう"
-},
-"route:r_tramway_toyama_station_north_south_link": {
-"text": "支線接続点～富山",
-"kana": "しせんせつぞくてん～とやま",
-"source": "names.sqlite node kana: hand「支線接続点」=しせんせつぞくてん; n_toyama=とやま"
 },
 "route:r_tramway_yasunoya_line": {
 "text": "丸の内～安野屋",
@@ -10467,11 +10357,6 @@
 "kana": "あけち～やおつ",
 "source": "names.sqlite node kana: n_akechi_meitetsu=あけち; n_yaotsu=やおつ"
 },
-"route:r_yashima_line": {
-"text": "羽後本荘～矢島",
-"kana": "うごほんじょう～やしま",
-"source": "names.sqlite node kana: n_ugo_honjo=うごほんじょう; n_yashima_yuri_kogen=やしま"
-},
 "route:r_yashiro_line": {
 "text": "屋代～須坂",
 "kana": "やしろ～すざか",
@@ -10547,11 +10432,6 @@
 "kana": "にしうめだ～すみのえこうえん",
 "source": "names.sqlite node kana: n_nishi_umeda=にしうめだ; n_suminoekoen=すみのえこうえん"
 },
-"route:r_yubari_line_noborikawa_branch": {
-"text": "新夕張～登川",
-"kana": "しんゆうばり～のぼりかわ",
-"source": "names.sqlite node kana: n_shin_yubari=しんゆうばり; n_noborikawa=のぼりかわ"
-},
 "route:r_yubari_railway_line": {
 "text": "野幌～夕張本町",
 "kana": "のっぽろ～ゆうばりほんちょう",
@@ -10591,11 +10471,6 @@
 "text": "左石～柚木",
 "kana": "ひだりいし～ゆのき",
 "source": "names.sqlite node kana: n_hidariishi=ひだりいし; n_yunoki_yunoki=ゆのき"
-},
-"route:r_yunomae_line": {
-"text": "人吉温泉～湯前",
-"kana": "ひとよしおんせん～ゆのまえ",
-"source": "names.sqlite node kana: n_hitoyoshi_onsen=ひとよしおんせん; n_yunomae=ゆのまえ"
 },
 "route:r_yunomae_line_kumagawa": {
 "text": "人吉温泉～湯前",

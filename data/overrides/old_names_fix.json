@@ -1,40 +1,20 @@
 {
-"この時麻里布": null,
+"n_cable_hachimangu_sanjo|男山": null,
+"n_cable_hachimangu_guchi|八幡口": null,
+"n_shichirigahama|行合": ["行合", "1915-10-18", "[1944-06-20..1946-12-31]"],
+"n_gonokomae|一野坪": null,
+"n_kyoteijo_mae|常久": ["常久", null, "1954-05-01"],
 "n_nishi_iwakuni|岩国": [
 "岩国",
 "1929-04-05",
 "1942-04-01"
 ],
-"その後平尾": [
-"平尾",
-"1924-04-12",
-"1939-07-01"
-],
-"n_nishitetsu_hirao|八幡": null,
 "合わせて荒手": "荒手",
-"同社の田辺": "田辺",
-"松森町駅が": "松森町",
-"従来地は屋島グランド前": [
-"屋島登山口",
-"1929-04-21",
-"1950-04-16"
-],
-"愛知電気鉄道が大野": "大野",
-"愛知電気鉄道有松線有松裏": "有松裏",
-"温泉電軌の塚谷": "塚谷",
-"省線三日市駅に隣接する三日市": "三日市",
-"飯坂電車の仏坂上": "仏坂上",
-"飯坂電車の明神町": "明神町",
-"飯坂電車の清水役場前": "清水役場前",
 "n_kuroishi|駅名も弘南黒石": null,
 "駅名も弘南黒石": "弘南黒石",
 "終着": "北多磨",
-"九州鉄道柳河": "柳河",
-"大夕張炭礦専用鉄道二股": "二股",
 "下野軌道下滝": "下滝",
 "下野軌道大谷向今市": "大谷向今市",
-"北勢鉄道大山田": "大山田",
-"鉄道省宇部": "宇部",
 "初代和歌山港": "和歌山港",
 "青谷梅林仮": "青谷梅林",
 "n_hashimashiyakushomae|竹鼻": [
@@ -47,11 +27,6 @@
 "横川駅前",
 null,
 "2001-11-01"
-],
-"n_rokumanji|六萬寺": [
-"六萬寺",
-"1911-11-18",
-"1949-10-09"
 ],
 "n_hanno_nagaragawa|木野": [
 "木尾",
@@ -88,11 +63,6 @@ null,
 null,
 "1957-04-01"
 ],
-"n_gomenmachi_tosaden_kotsu|後免町駅前": [
-"後免町駅前",
-"1925-02-21",
-"1974-07-26"
-],
 "n_saginoyuonsenmae|温泉前": [
 "温泉前",
 null,
@@ -102,11 +72,6 @@ null,
 "正明市",
 null,
 "1962-11-01"
-],
-"n_kawarayu_onsen_old|川原湯": [
-"川原湯",
-null,
-"1991-12-01"
 ],
 "n_todenzoshigaya|雑司ヶ谷": [
 "雑司ヶ谷",
@@ -306,11 +271,6 @@ null,
 null,
 "1970-03-01"
 ],
-"n_gionmachi|馬場新町": [
-"馬場新町",
-"1964-07-01",
-"1964-12-07"
-],
 "n_stadium_city_south|宝町": [
 "宝町",
 null,
@@ -326,11 +286,6 @@ null,
 "1957-11-12",
 "1985-04-13"
 ],
-"n_seikogakuimmae|本社前": [
-"車庫前",
-null,
-"1962-07-12"
-],
 "n_hachirogata_akita_chuo|一日市": [
 "一日市",
 null,
@@ -343,10 +298,6 @@ null,
 ],
 "n_shin_fukuroi|杜袋井": null,
 "n_nagoyajo_nagoya_tram|市役所": null,
-"n_shinmachiguchi|女学校前": null,
-"n_ujina|宇品終点": null,
-"n_honjo_azumabashi|吾妻橋二丁目": null,
-"n_amusement_park|武蔵境": null,
 "n_amusement_park|多摩湖ホテル前": [
 "多摩湖ホテル前",
 null,
@@ -357,7 +308,6 @@ null,
 "1963-07-01",
 "1979-03-25"
 ],
-"n_kawabe|弘南川部": null,
 "n_yunohora_onsen_guchi|板取口": [
 "板取口",
 "1926-07-15",
@@ -389,11 +339,6 @@ null,
 null,
 "1953-07-01"
 ],
-"n_teradomari_shindo|寺泊新道": [
-"寺泊新道",
-null,
-"1966-05-31"
-],
 "n_shin_tokorozawa_shinjuku_line_seibu|所沢御幸町": null,
 "n_shin_tokorozawa_shinjuku_line_seibu|北所沢": [
 "北所沢",
@@ -403,15 +348,29 @@ null,
 "n_teradomari_nagaoka|大河津": null,
 "n_teradomari_nagaoka|寺泊新道": null,
 "n_matsushima_tohoku_main|新松島": null,
+"n_misotenjinmae|味噌天神": null,
+"n_izumo_science_center_park_town_mae|今市上町": ["今市上町", null, "[1951-01-01..1954-11-30]"],
+"n_izumo_science_center_park_town_mae|大和紡前": ["大和紡前", "[1951-01-01..1954-11-30]", "2002-07-20"],
+"n_kazurashimabashihigashizume|葛島東詰": null,
+"n_kenchodori|県庁通": null,
+"n_yasunoya|安野屋町": null,
+"n_yubinkyokumae|岡山郵便局前": null,
 "_근거": {
+"n_kazurashimabashihigashizume|葛島東詰": "鉄道ジャーナル 1971-08·全国私鉄カタログ 1980·PHP 2008 「葛島橋東詰」, 1995·2003 「葛島東詰」 — 1971~2003 두 쓰기가 함께라 날짜가 있는 개칭이 아님. 검색 별칭 (8회차 2026-12-01)",
+"n_kenchodori|県庁通": "1994 『そこにレールがあったから』·1999 鉄道ジャーナル·2000 『日本列島桜紀行』에 이미 「県庁通り」 — 글자 차이라 별칭 (8회차 2026-12-01)",
+"n_yasunoya|安野屋町": "『富山地方鉄道五十年史』 1943 정류장 목록·『三十年のあゆみ』 1960 「安野屋」(社史). 安野屋町은 1980까지 병용이라 별칭 (8회차 2026-12-01)",
+"n_yubinkyokumae|岡山郵便局前": "歴史評論 1956-03·1969 「郵便局前」, 1957~62 「岡山郵便局前」 — 병용이라 별칭 (8회차 2026-12-01)",
+"n_misotenjinmae|味噌天神": "1945~49 상급학교 안내 「市電味噌天神前下車」(NDL 1461122·11035463·10297300·1161106) — 1950 전에 이미 味噌天神前이고 1961·62에도 味噌天神이 섞여 나옴. 날짜가 있는 개칭이 아니라 검색 별칭으로 (8회차 2026-12-01)",
+"n_izumo_science_center_park_town_mae|今市上町": "『出雲市誌』1951(NDL 3029391) 「停留所は出雲今市·今市上町·大津町·武志」 + 1932·34 안내서 「今市上町停留所」 + 위키·N05. railforum 出雲上町은 반대 근거 (8회차 2026-12-01)",
+"n_izumo_science_center_park_town_mae|大和紡前": "『市政』1954-11(NDL 2711329) 「大和紡前で降りる」·日本現勢 昭和31·32 「出雲今市·大和紡前·川跡」 — 1954-11에는 이미 大和紡前 (8회차 2026-12-01)",
+"n_kusatsuminami|中央魚市場前": "広島市統計書 第1回(昭和54年版, NDL 10262436) 「草津 中央魚市場前 荒手車庫前」·第2回(10262437) 「草津南(旧中央魚市場前)」·第3回(10262438) — 市 공식 통계 셋이 草津南의 바로 앞 이름을 中央魚市場前으로 적음. 中央市場前(위키·N05·railforum)은 빼고 검색 별칭 (8회차 2026-12-01)",
 "n_nishigahara_1_chome|上中里町": "W3 names_c n05ren:n_nishigahara_1_chome:上中里: https://dl.ndl.go.jp/pid/1692315/1/172 「飛鳥山 / 一里塚 / 西ヶ原二 / 上中里 / 霜降橋 (第2表 港区→北区 머리칸)」 높음; https://dl.ndl.go.jp/pid/1697381/1/100 「飛鳥山 / 一里塚 / 西ヶ原二丁目 / 西ヶ原一丁目 / 霜降橋 / 駒込駅前」 높음; https://dl.ndl.go.jp/pid/1086060/1/62 「都電 … 上中里」 중간 (근거 등급 높음)",
-"n_namidabashi|新川": "W3 names_c n05ren:n_namidabashi:郡元: https://ja.wikipedia.org/w/index.php?oldid=108208777 「1959年（昭和34年）10月1日：新川停留場に改名。1967年（昭和42年）1月1日：涙橋停留場に改名 (출전 『日本鉄道旅行地図帳』12号 p.51)」 중간; https://ja.wikipedia.org/w/index.php?oldid=111571323 「1959年9月30日まで隣の涙橋停留場が郡元を名乗っていた (출전 『鹿児島市電が走る街 今昔』)」 중간; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「谷山線 郡元 1950–1958 / 新川 1959–1966 / 涙橋 1967– (같은 좌표)」 중간 (근거 등급 중간×3)",
 "n_ujina_5_chome|4丁目": "W3 names_c n05ren:n_ujina_5_chome:宇品4丁目: https://ja.wikipedia.org/w/index.php?oldid=110400079 「1950年12月1日：再開業。1960年3月30日：宇品四丁目停留場に改称。1968年9月1日：宇品五丁目停留場に改称 (출전 『日本鉄道旅行地図帳』11 38頁・『広電が走る街…」 중간; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「宇品線 4丁目 1950–1959 / 宇品4丁目 1960–1967 / 宇品五丁目 1968– (같은 좌표)」 중간 (근거 등급 중간×2)",
 "n_shiroshita_okayama|表町入口": "W3 names_c n05ren:n_shiroshita_okayama:上之町: https://ja.wikipedia.org/w/index.php?oldid=110644921 「1968年6月1日：上之町停留場として再度復活。1970年10月17日：表町入口停留場に改称。1985年7月1日：100m起点方に移設、城下停留場に改称」 중간; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「東山本線 上之町 1968–1969 / 表町入口 1970–1984 / 城下 1985– (4m)」 중간 (근거 등급 중간×2)",
 "n_chuokuyakushomae|交通局前": "W3 names_c n05ren:n_chuokuyakushomae:西11丁目: https://ja.wikipedia.org/w/index.php?oldid=108278837 「1918年8月12日「西11丁目」開業。1949年7月8日「交通局前」。1958年7月1日 交通局移転に伴い「西11丁目」に再改称。1962年6月1日「消防局前」。1972年4月…」 중간; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「1条線 交通局前 1950–1957 / 西11丁目 1958–1961 / 消防局前 1962–1971 (94m)」 중간 (근거 등급 중간×2)",
 "n_chuokuyakushomae|消防局前": "W3 names_c n05ren:n_chuokuyakushomae:西11丁目: https://ja.wikipedia.org/w/index.php?oldid=108278837 「1918年8月12日「西11丁目」開業。1949年7月8日「交通局前」。1958年7月1日 交通局移転に伴い「西11丁目」に再改称。1962年6月1日「消防局前」。1972年4月…」 중간; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「1条線 交通局前 1950–1957 / 西11丁目 1958–1961 / 消防局前 1962–1971 (94m)」 중간 (근거 등급 중간×2)",
 "n_shiyakushomae_kagoshima_city|桟橋通": "W3 names_c oldname:n_shiyakushomae_kagoshima_city:市庁通: https://ja.wikipedia.org/wiki/鹿児島市電第一期線 「市庁通停留場 - 1923年までに名山堀停留場として開業…1939年までに市庁通停留場に改称、廃止時期不明」 중간; https://ja.wikipedia.org/w/index.php?oldid=110270896 「1921年頃：桟橋通停留場に改称 … 1956年5月19日：市役所前停留場に改称 (『日本鉄道旅行地図帳 12』p.51)」 중간; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「第一期線 市庁通 1950–999 (市役所前과 130m); 上町線 桟橋通 1950–1955 → 市役所前 1956–」 중간 (근거 등급 중간×3)",
-"n_koshiengobancho|甲子園六番町": "W3 names_c n05ren:n_koshiengobancho:甲子園三番町: https://dl.ndl.go.jp/pid/1873236/1/214 「上甲子園・浜甲子園間 … 上甲子園 .0 / KOSHIEN-SAMBANCHO 0.5 0.5 / KOSHIEN-GOBANCHO 0.5 1.0 / (甲子園) 0.4 1…」 높음 (근거 등급 높음)",
+"n_koshiengobancho|甲子園六番町": "W3 names_c n05ren:n_koshiengobancho:甲子園三番町: https://dl.ndl.go.jp/pid/1873236/1/214 「上甲子園・浜甲子園間 … 上甲子園 .0 / KOSHIEN-SAMBANCHO 0.5 0.5 / KOSHIEN-GOBANCHO 0.5 1.0 / (甲子園) 0.4 1…」 높음 (근거 등급 높음) / 1966년 표는 이미 바뀐 뒤(KOSHIEN-GOBANCHO)일 뿐 옛 이름을 부정하지 않음: railforum 1949-06-01판 「甲子園六番町 1.0」·昭和 「六番町 –1957.--.--< → 五番町」, N05 같은 점 六番町(1950–)→五番町. 되살리고 끝을 1957 이전으로 (8회차 2026-12-01)",
 "n_kenchomae_akita_city|新国道": "W3 names_c n05ren:n_omachi_2_chome:県庁前: https://ja.wikipedia.org/w/index.php?oldid=108630770 「1959年 … 月不明 - 県庁前停留所を大町二丁目停留所に、体育館前停留所を県庁前停留所に改称 (출전 「写真帖 秋田の路面電車」p.9)」 중간; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「秋田市 県庁前 1950–1958 → 大町二丁目 1959–1965」 중간; 1959년 한 개칭 사건(県庁前→大町二丁目과 함께 이 정류장이 県庁前이 됨)이라 N05 「新国道 →1958」 끝을 1959년 범위로 맞춤 (근거 등급 중간×2) / 8회차 W2(2026-11-15, audit3 tohoku_1-009): 新国道 끝은 위키 秋田市電 停留所一覧 「新国道→1954年8月1日スポーツセンター前→12月11日体育館前→県庁前」의 1954-08-01. 1959는 体育館前→県庁前 개칭(renames_hand)",
 "n_ujina_4_chome|七丁目": "W3 ja.wikipedia 宇品四丁目停留場(로컬 캐시 station.json) 「1935年12月27日 … 七丁目停留場として開業 / 1960年3月30日：宇品七丁目停留場に改称 / 1968年9月1日：宇品四丁目停留場に改称」 중간; N05 宇品線 七丁目 –1959 / 宇品7丁目 1960–1967 / 宇品四丁目 1968– 중간 (근거 등급 중간×2). 이웃 宇品五丁目(옛 宇品四丁目 1960-03-30~1968-09-01)과 같은 날 개칭",
 "n_ujina_4_chome|宇品7丁目": "W3 ja.wikipedia 宇品四丁目停留場(로컬 캐시 station.json) 「1935年12月27日 … 七丁目停留場として開業 / 1960年3月30日：宇品七丁目停留場に改称 / 1968年9月1日：宇品四丁目停留場に改称」 중간; N05 宇品線 七丁目 –1959 / 宇品7丁目 1960–1967 / 宇品四丁目 1968– 중간 (근거 등급 중간×2). 이웃 宇品五丁目(옛 宇品四丁目 1960-03-30~1968-09-01)과 같은 날 개칭",
@@ -427,7 +386,6 @@ null,
 "n_keihan_otsukyo|皇子山": "京阪 石山坂本線 京阪大津京: 皇子山 1946-03-01~2018-03-17 (1966 停車場一覧 사철편 NDL pid 1873236 쪽 그림 확인 높음 + 위키 역 문서 중간, R6-H 2026-11-12)",
 "n_higashi_mukojima|隣接して京成玉ノ井": "東武 東向島: 玉ノ井 1924-10-01~1987-12-21(위키 문장 조각 「隣接して京成玉ノ井」을 이름으로 읽음) (1966 停車場一覧 사철편 NDL pid 1873236 쪽 그림 확인 높음 + 위키 역 문서 중간, R6-H 2026-11-12)",
 "n_kintetsu_hatta|関急八田": "八田 이전 쌍에서 옛 자리(n_kintetsu_hatta_old)로 옮겨 가는 행. 1944-06-01~1970-03-01 이름은 近畿日本八田(옛 자리 행으로 고침), 関急八田는 1944 전이라 기간 행이 아님 (1966 停車場一覧 사철편, R6-H 2026-11-12)",
-"n_biwako_hamaotsu|浜大津東口": "浜大津東口는 石坂線 역 이름(1957-03-20~1981-04-12)이고 石坂線 역은 처음부터 지금 자리(びわ湖浜大津 노드): N05 EB03_19407012 같은 점 1950–2017·위키 京阪京津線 노선도 주 「石山坂本線は当初より現在地」. 京津線 역(1946–1981 浜大津(2), n_hamaotsu)과 뒤바뀌어 있던 것을 되돌림 (R6-L 2026-11-13 → 10회차 G2 kinki_1-02)",
 "n_yakusa_aichi_loop|万博八草": "万博八草 2004-10-10~2005-10-01: 위키 八草駅·『運転協会誌』 2005-03·09 스니펫(중간 셋) (2회차 audit 근거 조사 2026-11-13; r2out/audit)",
 "n_oga_oga_old|船川": "船川 → 男鹿 1968-04-01: 1966 停車場一覧에 船川(높음, 하한)·N05 [1967..1968]·위키 1968-04-01(중간 둘) (2회차 audit 근거 조사 2026-11-13; r2out/audit)",
 "n_konan_kusatsu|対して深川駅から甲南": "위키 문장 조각을 옛 이름 深川(1890-02-19~1956-04-10)으로: 1934 停車場一覧(높음)·『甲南町史』 스니펫 (2회차 audit 근거 조사 2026-11-13; r2out/audit)",
@@ -435,24 +393,18 @@ null,
 "n_kotoden_yashima|屋島グランド前": "屋島登山口(이 자리) 1929-04-21~1950-04-16: 1934·1937 停車場一覧(높음 둘). 屋島グランド前는 옛 자리의 이름 (2회차 audit 근거 조사 2026-11-13; r2out/audit)",
 "従来地は屋島グランド前": "屋島登山口는 이 자리에서 1929-04-21부터(1925-08-01~1929-04-21은 옛 자리) (2회차 audit 근거 조사 2026-11-13; r2out/audit)",
 "n_matsushima_2_chome|松嶋四丁目": "표기 松島四丁目: 1927·1934·1937 停車場一覧(높음 셋) (2회차 audit 근거 조사 2026-11-13; r2out/audit)",
-"n_kanda_nippo_main|苅田": "苅田(かりた) 1918-10-16~1959-10-01: 위키 苅田駅·1934·1966 停車場一覧(높음) (2회차 audit 근거 조사 2026-11-13; r2out/audit)",
-"n_nagamachi_1_chome_sendai_tram|長町北町": "長町北町는 1942년 전까지: 『仙臺 : 産業と觀光』 昭和17年版·『鉄道ピクトリアル』 1962 스니펫(중간 둘) (2회차 audit 근거 조사 2026-11-13; r2out/audit)",
 "n_ikebukuro_tokyo_metro|てきた同": "위키 문장 조각(이름 아님) (2회차 후속 근거 조사 2026-11-13; r2out/follow)",
 "n_kyusendo|大阪間": "오자: 大坂間(官報 1947-02-25 運輸省告示第38号, 높음) (2회차 후속 근거 조사 2026-11-13; r2out/follow)",
 "n_takefu_shin|武生新": "위키 연표 파싱이 2010–2023 이름을 武生新로 잘못 둠 — 武生新은 2010-03-25까지, 그 뒤는 越前武生(renames_hand) (2회차 후속 근거 조사 2026-11-13; r2out/follow)",
-"n_susaki_meitetsu|洲崎": "지금 이름과 같은 글자의 옛 이름 행(폐역 뒤 날짜)은 중복 (3회차 근거 조사 2026-11-13; r3out/audit)",
 "n_ekimae_4_chome|人参町": "N05의 人参町은 동네 이름: 1970·1975 자료(『さよならチンチン電車』 등, 중간 둘)는 이 정류장을 駅前四丁目로 부름 (3회차 근거 조사 2026-11-13; r3out/audit)",
-"n_kodomonokuni_meitetsu|洲崎": "[名鉄蒲郡線 洲崎(2代)] 『名古屋鉄道百年史』(1994) 年表 「10.10洲崎駅蒲郡寄りに0.4km移設 … 10.28…「愛知こどもの国」開園」(NDL pid 13098851 コマ540), 역 목록 「昭和19休止 / 昭和27.10.1移転・復活」·年表 「…洲崎・神明社駅再開」(コマ516)(중간·社史), 『まるごと名鉄ぶらり沿線の旅』(1998) 「10月10日洲崎駅、蒲郡寄りに0.4km移設」, 『鉄道ピクトリアル』1975-02 「洲崎駅を現在位置から380m蒲郡…」(중간) (5회차 패치 2026-11-13; r3out/dates·r4out). 위키 こどもの国駅 (愛知県) 연혁 「1976年10月10日 - こどもの国駅に改称」은 이전(1974-10-10, 社史 年表 같은 쪽에 愛知こどもの国 開園 1974-10-28)과 어긋나는 오기로 봄(『運転協会誌』2013-06 「洲崎駅として営業していた駅を,愛知こどもの国の開園に…」). 洲崎 이름은 이전 쌍 옛 노드 n_susaki_meitetsu(2代) 몫이라 こどもの国 노드의 이 행을 지움(남기면 이전일에서 갈려 n_susaki_meitetsu에 지금 이름과 같은 중복 행이 생김)"
+"n_hamayamakoen_kitaguchi|鎗ヶ崎": "N05 표기. 鑓ヶ崎와 같은 이름 (8회차 R7)",
+"n_nagaokakyo|【西】神足": "예약 표기, 역 이름 아님 (8회차 R7)",
+"n_nishi_15_chome|医大病院前": "N05가 1965 통합된 이웃 정류장 이름을 적음 (8회차 R7)"
 },
 "n_nishigahara_1_chome|上中里町": [
 "上中里",
 null,
 "[1960-09-20..1961-11-17]"
-],
-"n_namidabashi|新川": [
-"新川",
-"1959-10-01",
-"1967-01-01"
 ],
 "n_ujina_5_chome|4丁目": [
 "四丁目",
@@ -479,7 +431,7 @@ null,
 null,
 "1956-05-19"
 ],
-"n_koshiengobancho|甲子園六番町": null,
+"n_koshiengobancho|甲子園六番町": ["甲子園六番町", null, "[1950-01-01..1957-12-31]"],
 "n_kenchomae_akita_city|新国道": ["新国道", null, "1954-08-01"],
 "n_ujina_4_chome|七丁目": [
 "七丁目",
@@ -562,16 +514,6 @@ null,
 "1950-04-16"
 ],
 "n_matsushima_2_chome|松嶋四丁目": "松島四丁目",
-"n_kanda_nippo_main|苅田": [
-"苅田",
-"1918-10-16",
-"1959-10-01"
-],
-"n_nagamachi_1_chome_sendai_tram|長町北町": [
-"長町北町",
-"1936-01-16",
-"[1936-01-17..1942-12-31]"
-],
 "n_ikebukuro_tokyo_metro|てきた同": null,
 "n_kyusendo|大阪間": "大坂間",
 "n_takefu_shin|武生新": [
@@ -579,12 +521,10 @@ null,
 null,
 "2010-03-25"
 ],
-"n_susaki_meitetsu|洲崎": null,
 "n_ekimae_4_chome|人参町": null,
-"n_kodomonokuni_meitetsu|洲崎": null,
 "n_hida_kamioka|飛驒船津": null,
-"n_kusatsuminami|中央魚市場前": ["中央魚市場前", "1951-09-01", "[1965-01-01..1979-10-31]"],
-"n_kusatsuminami|中央市場前": ["中央市場前", "[1965-01-01..1979-10-31]", "1979-11-01"],
+"n_kusatsuminami|中央魚市場前": ["中央魚市場前", "1951-09-01", "1979-11-01"],
+"n_kusatsuminami|中央市場前": null,
 "n_shudaikyosochukomae|鈴峯女専前": ["鈴峯女専前", null, "[1950-04-01..1950-06-01]"],
 "n_sambashi_dori_1_chome_old|帯田": null,
 "n_hiroshima|本駅前": null,
@@ -598,5 +538,15 @@ null,
 "n_asahimachi|朝日チエン前": "朝日チエン会社前",
 "n_higashiishikawa|金毘羅前": "金比羅前",
 "n_hyotan_yama_meitetsu|瓢山": "瓢簞山",
-"n_sambashi_dori_1_chome|帯田": null
+"n_sambashi_dori_1_chome|帯田": null,
+"n_hamayamakoen_kitaguchi|鎗ヶ崎": null,
+"n_nagaokakyo|【西】神足": null,
+"n_nishi_15_chome|医大病院前": null,
+"n_kawaramachi_kumamoto_city|長六橋": null,
+"n_izurodori|石燈籠通": null,
+"n_iwane|巖根": null,
+"n_nishi_takanosu|西ノ鷹巣": null,
+"n_sekijujibyoinmae|病院前": null,
+"n_kuronagi|後曳": null,
+"n_shiodamachi|上本郷": ["上本郷", "1934-07-14", "1965-XX-XX"]
 }

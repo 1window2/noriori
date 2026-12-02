@@ -29,7 +29,7 @@ from lib import AS_OF  # noqa: E402
 
 # 판의 기준일. 시험의 "오늘"은 판과 같이 움직인다
 TODAY = AS_OF
-FLOOR = "1950-01-01"   # §4.6 기준일
+from rules import FLOOR   # §4.6 기준일 (as_of.json floor_date)
 MAXD = "9999-12-31"
 
 
@@ -170,8 +170,7 @@ class App:
                 self._sel[(r["route_id"], r["seq"])].append(dict(r))
         for r in self.db.execute("SELECT * FROM route_stop ORDER BY route_id,seq"):
             self._picks[r["route_id"]].append(dict(r))
-            if not 0:
-                self._stops[r["route_id"]].append(dict(r))
+            self._stops[r["route_id"]].append(dict(r))
         # 한 방향 운행 칸과 한 방향 정차 (DESIGN §8). 앱 Network.passable·stopDirectionOf와 같다
         self._one_way = collections.defaultdict(list)
         self._one_way_routes = set()
@@ -1094,11 +1093,6 @@ class App:
                             row["km_on_date"] = row["km_on_date"]
         return rows
 
-    def archive_rows(self, route_id):
-        """열람 전용 역: 항상 선택 불가."""
-        return [dict(r) for r in self.db.execute("SELECT * FROM archive_stop WHERE route_id=? ORDER BY seq IS NULL, seq, rowid", (route_id,))]
-
-
 # ============================================================ 시나리오 ====
 class Report:
     def __init__(self, only=None):
@@ -1113,10 +1107,6 @@ class Report:
 
 def approx(a, b, tol=0.05):
     return a is not None and abs(a - b) <= tol
-
-
-def pick_names(rows, only_sel=True):
-    return [r["name"] for r in rows if r["selectable"] or not only_sel]
 
 
 def scenarios(A, R):
@@ -1776,7 +1766,7 @@ def sweep(A, R):
             continue
         x = A.expand_any(rid, p["node"], q["node"], d)
         stat[x["status"] + (":" + x.get("reason", "") if x.get("reason") else "")] += 1
-        if x["status"] == "ok" and d is not None and not A.routes[rid]["closed"] and not 0 and not 0:
+        if x["status"] == "ok" and d is not None and not A.routes[rid]["closed"]:
             if p["km_on_date"] is not None and q["km_on_date"] is not None and abs(abs(p["km_on_date"] - q["km_on_date"]) - x["km"]) > 0.11:
                 bad.append((rid, d, p["name"], q["name"], x["km"], p["km_on_date"], q["km_on_date"]))
         if x["status"] == "invalid" and x.get("reason") == "no-path-ever":
@@ -1914,6 +1904,8 @@ def sweep(A, R):
         past = False
         # 범위로만 아는 시작(「1917-XX-XX」)은 그 범위의 첫날로 본다 (広電本線 観音町 → 옛 경로 1917–1960)
         vf_ = r["valid_from"]
+        if vf_ and vf_.startswith("["):
+            vf_ = vf_[1:-1].split("..")[0]
         if vf_ and re.fullmatch(r"\d{4}-(\d{2}|XX)-(\d{2}|XX)", vf_):
             vf_ = vf_.replace("XX", "01")
         if vf_ and re.fullmatch(r"\d{4}-\d{2}-\d{2}", vf_):
@@ -2100,7 +2092,6 @@ DESIGN_14_1 = {
     "closed_section": "line_id from_node to_node km abolished last_service map_visible",
     "denominator": "scope basis carryover valid_from valid_to km unit_count",
     "denominator_unit": "unit_key carryover km class certainty valid_from valid_to",
-    "id_redirect": "entity_type old_id context_line new_ids dataset_version",
     "coverage": "line_id period grade",
 }
 DESIGN_14_2 = {

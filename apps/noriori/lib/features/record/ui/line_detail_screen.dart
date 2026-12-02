@@ -249,11 +249,17 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
                 final at = index ~/ 2;
                 if (index.isOdd) {
                   final section = route.sections[at];
-                  final starts = section.gone && (at == 0 || !route.sections[at - 1].gone);
+                  // 폐지 단계나 운휴가 시작되는 칸에만 적는다
+                  final before = at == 0 ? null : route.sections[at - 1];
+                  final starts = section.gone && (before == null || before.closed != section.closed || before.suspended != section.suspended || before.endYear != section.endYear);
                   return _SectionRow(
                     key: _sectionKeys[at] ??= GlobalKey(),
                     section: section,
-                    closedYear: starts ? route.stops[at + 1].closeYear ?? '?' : null,
+                    note: !starts
+                        ? null
+                        : section.suspended
+                            ? context.t.session.suspendedSection
+                            : closedNote(context, section.endYear ?? '?'),
                     from: names[route.sections[at].from] ?? '',
                     to: names[route.sections[at].to] ?? '',
                     picked: lo != null && at >= lo && at <= hi!,
@@ -532,7 +538,7 @@ class _SectionRow extends StatelessWidget {
   const _SectionRow({
     super.key,
     required this.section,
-    this.closedYear,
+    this.note,
     required this.from,
     required this.to,
     required this.picked,
@@ -541,8 +547,8 @@ class _SectionRow extends StatelessWidget {
 
   final DiagramSection section;
 
-  /// 폐지 구간이 여기서 시작하면 그 연도다 (DESIGN §8).
-  final String? closedYear;
+  /// 폐지·운휴 구간이 여기서 시작하면 그 글이다 (DESIGN §8).
+  final String? note;
   final String from;
   final String to;
   final bool picked;
@@ -562,7 +568,7 @@ class _SectionRow extends StatelessWidget {
           color: picked ? tokens.lineRiddenSoft : Colors.transparent,
           // 글이 길면(영어·큰 글자) 줄을 늘려 두 줄로 쓴다. 줄기는 줄 높이를 따라간다 (세 언어 전수 점검 2026-11-12)
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40),
+            constraints: const BoxConstraints(minHeight: 48),
             child: IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -581,7 +587,7 @@ class _SectionRow extends StatelessWidget {
                         child: Text(
                           [
                             '${kmLabel(section.meters)} km',
-                            if (closedYear != null) closedNote(context, closedYear!),
+                            ?note,
                           ].join(' · '),
                           style: text.labelSmall?.copyWith(
                             color: tokens.textMuted,

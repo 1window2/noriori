@@ -1,6 +1,7 @@
 import '../date/date_span.dart';
 import 'display_rules.dart';
 import 'network.dart';
+import 'network_data.dart';
 import 'selector.dart';
 
 /// 한 계통의 그날 선택기 행과 행 사이 상태 (선택기 계산 그대로, DESIGN §8.0.1).
@@ -29,8 +30,6 @@ final class StitchFold {
     required this.up,
     required this.rows,
     required this.period,
-    required this.next,
-    required this.last,
     required this.count,
     this.rejoin,
     this.dead = false,
@@ -53,8 +52,6 @@ final class StitchFold {
 
   /// 「~1983」「1957~」.
   final String period;
-  final String next;
-  final String last;
   final int count;
 
   /// 날짜 모름인데 품은 구간이 폐지돼 함께 죽었다 (고를 수 없다).
@@ -74,7 +71,6 @@ final class StitchedLine {
     required this.folds,
     required this.origin,
     required this.used,
-    required this.lengthKm,
     required this.foreignKm,
   });
 
@@ -88,14 +84,31 @@ final class StitchedLine {
   /// 이 줄에 쓴 계통 (칩에서 빠진다).
   final Set<String> used;
 
-  /// 이 노선 구간 길이의 합 (제목).
-  final double lengthKm;
-
   /// km가 이어받은 노선의 km인 행(이관 띠 안)의 새 seq. 흐리게 적는다.
   final Set<int> foreignKm;
 
-  /// 고른 두 행 사이를 지나는 계통들 (계통마다 나눠 저장할 때 쓴다).
-  Set<String> routesOf(Iterable<int> seqs) => {for (final s in seqs) ?origin[s]?.routeId};
+  /// 계통 [route]의 병주 토막을 이은 화면의 seq로 옮긴다. 이은 자리의 역은 앞 계통의 행이라 그 계통의 seq가 없다.
+  /// 그때는 본선 줄에서 같은 역의 행을 쓴다(東急目黒線 1996년 田園調布: 目黒線의 행이라 옛 다리 계통의 東横線 병주가 빠졌다, 2026-11-30).
+  /// 두 끝이 모두 남의 행이면 옮기지 않는다. 거꾸로 이은 계통은 들고 나는 쪽을 바꾼다
+  List<ParallelRun> parallelsOf(Network network, String route, Iterable<ParallelRun> runs) {
+    final own = {for (final MapEntry(key: n, value: o) in origin.entries) if (o.routeId == route) o.seq: n};
+    final nodeOf = {for (final stop in network.stops(route)) stop.seq: stop.node};
+    int? shared(int seq) {
+      final at = [for (final row in main.rows) if (row.node == nodeOf[seq]) row.seq];
+      return at.length == 1 ? at.single : null;
+    }
+
+    final out = <ParallelRun>[];
+    for (final run in runs) {
+      if (!own.containsKey(run.fromSeq) && !own.containsKey(run.toSeq)) continue;
+      int? seq(int old) => own[old] ?? shared(old);
+      final a = seq(run.fromSeq), b = seq(run.toSeq);
+      if (a == null || b == null) continue;
+      final stops = {for (final x in run.stopSeqs) ?seq(x)};
+      out.add(a <= b ? run.withSeqs(a, b, stops) : run.withSeqs(b, a, stops).turned());
+    }
+    return out;
+  }
 }
 
 typedef RouteScreen = RouteRows? Function(String routeId, DateSpan? date);
@@ -122,13 +135,14 @@ final class LineStitcher {
       _Stitch(this, lineId, mainRoute, date, exclude).run();
 
   /// 이 노선의 계통과, 한때 이 노선에 속했던 다른 노선 계통 (`line_period` member, 例 柳ヶ瀬線 = 北陸本線 ~1957).
-  /// 구간만 속했던 것(唐津線 山本–唐津 = 筑肥線 1983~1987)은 아직 넣지 않는다
-  static List<String> routesFor(Network network, String lineId) => [
+  /// 구간만 속했던 계통(唐津線 山本–唐津 = 筑肥線 1983~1987)도 든다
+  static List<String> routesFor(Network network, String lineId) => {
         ...network.routesOfLineMainFirst(lineId),
         for (final m in network.data.members)
-          if (m.memberOf == lineId && m.fromNode == null)
-            for (final r in network.routesOfLine(m.lineId)) r,
-      ];
+          if (m.memberOf == lineId)
+            for (final r in network.routesOfLine(m.lineId))
+              if (m.fromNode == null || _seqs(network, r, m) != null) r,
+      }.toList();
 
   /// 그날 이 노선의 조각인 계통. 날짜 모름이면 한때라도 속했던 계통 모두다
   static List<String> routesOn(Network network, String lineId, DateSpan? date) => [
@@ -136,7 +150,57 @@ final class LineStitcher {
         for (final m in network.data.members)
           if (m.memberOf == lineId && m.fromNode == null && (date == null || m.on(date.lo)))
             for (final r in network.routesOfLine(m.lineId)) r,
+        ...piecesOn(network, lineId, date).keys,
       ];
+
+  /// 그날 이 노선에 구간만 속한 다른 노선 계통과 그 구간(계통의 seq). 이어진 구간은 하나로 합친다(只見線 5구간 = 会津線 ~1971).
+  /// 날짜 모름에는 없다: 그 구간은 지금 다른 노선이고 그 노선 화면에서 고른다 (DESIGN §8.3)
+  static Map<String, LinePiece> piecesOn(Network network, String lineId, DateSpan? date) {
+    if (date == null) return const {};
+    final out = <String, LinePiece>{};
+    for (final m in network.data.members) {
+      if (m.memberOf != lineId || m.fromNode == null || !m.on(date.lo)) continue;
+      // 이 노선 계통이 그 구간을 이미 지나면 조각이 아니다(徳島線 佃–阿波池田 자기 칸, 有楽町線 小竹向原–池袋 나란한 선로)
+      if (network.routesOfLine(lineId).any((r) => _seqs(network, r, m) != null)) continue;
+      for (final r in network.routesOfLine(m.lineId)) {
+        final at = _seqs(network, r, m);
+        if (at == null) continue;
+        final p = LinePiece(from: at.$1, to: at.$2, until: m.validTo);
+        final had = out[r];
+        out[r] = had == null ? p : had.joined(p);
+      }
+    }
+    return out;
+  }
+
+  static (int, int)? _seqs(Network network, String route, NetMember m) {
+    int? a, b;
+    for (final stop in network.stops(route)) {
+      if (stop.node == m.fromNode) a ??= stop.seq;
+      if (stop.node == m.toNode) b = stop.seq;
+    }
+    if (a == null || b == null) return null;
+    return a <= b ? (a, b) : (b, a);
+  }
+}
+
+/// 다른 노선 계통에서 그날 이 노선에 속한 구간.
+final class LinePiece {
+  const LinePiece({required this.from, required this.to, this.until});
+
+  final int from;
+  final int to;
+
+  /// 속한 기간이 끝난 날.
+  final String? until;
+
+  bool has(int seq) => from <= seq && seq <= to;
+
+  LinePiece joined(LinePiece other) => LinePiece(
+        from: from < other.from ? from : other.from,
+        to: to > other.to ? to : other.to,
+        until: until == null || other.until == null ? null : (until!.compareTo(other.until!) >= 0 ? until : other.until),
+      );
 }
 
 bool _open(SelectorRow r) => r.state == StopState.open || r.state == StopState.maybe || r.state == StopState.unknown;
@@ -177,15 +241,44 @@ final class _Stitch {
 
   Network get net => s.network;
 
-  RouteRows? rows(String r) => _member(r, s.screen(r, date));
-  RouteRows? undated(String r) => _member(r, s.screen(r, null));
-  RouteRows? todays(String r) => s.screen(r, s.today);
+  RouteRows? rows(String r) => _member(r, _piece(r, s.screen(r, date)));
+  RouteRows? undated(String r) => _member(r, _piece(r, s.screen(r, null)));
+  RouteRows? todays(String r) => _piece(r, s.screen(r, s.today));
+
+  /// 구간만 속한 계통은 그 구간의 행만 이 노선의 조각이다
+  late final Map<String, LinePiece> pieces = LineStitcher.piecesOn(s.network, lineId, date);
+  final _pieceCache = <String, RouteRows?>{};
+  RouteRows? _piece(String r, RouteRows? rr) {
+    final p = pieces[r];
+    if (p == null || rr == null) return rr;
+    return _pieceCache.putIfAbsent('$r\u0000${identityHashCode(rr)}', () {
+      final a = rr.rows.indexWhere((x) => p.has(x.seq)), b = rr.rows.lastIndexWhere((x) => p.has(x.seq));
+      if (a < 0) return null;
+      List<T> cut<T>(List<T> g) => g.sublist(a < g.length ? a : g.length, b < g.length ? b : g.length);
+      return RouteRows(
+        routeId: r,
+        rows: rr.rows.sublist(a, b + 1),
+        openGaps: cut(rr.openGaps),
+        sectionGaps: cut(rr.sectionGaps),
+        sectionEnds: cut(rr.sectionEnds),
+      );
+    });
+  }
+
+  /// 그 링크가 이 노선의 조각으로 가는가. 구간만 속한 계통이면 다음 역이 그 구간 안이어야 한다(須坂에서 長野線 日野 방면은 河東線이 아니다)
+  bool _toPiece(SelectorLink l) {
+    final p = pieces[l.otherRouteId];
+    if (p == null || l.nextStop == null) return true;
+    return net.stops(l.otherRouteId!).any((x) => x.node == l.nextStop && p.has(x.seq));
+  }
 
   /// 한때 이 노선에 속했던 계통은 그 기간의 모습이다: 나뉜 뒤에 생긴 역은 이 노선 역이었던 적이 없고, 그 뒤 폐역은 나뉜 해로 본다
   late final Map<String, String> _until = {
     for (final m in s.network.data.members)
       if (m.memberOf == lineId && m.fromNode == null && m.validTo != null)
         for (final r in s.network.routesOfLine(m.lineId)) r: m.validTo!.substring(0, 4),
+    for (final MapEntry(key: r, value: p) in pieces.entries)
+      if (p.until != null) r: p.until!.substring(0, 4),
   };
   late final Map<String, String> _untilDay = {
     for (final m in s.network.data.members)
@@ -196,6 +289,8 @@ final class _Stitch {
   RouteRows? _member(String r, RouteRows? rr) {
     final until = _until[r];
     if (until == null || rr == null) return rr;
+    // 구간만 속했던 계통의 역·칸은 나뉜 뒤에도 이어져 폐지 해를 자르지 않는다
+    final piece = pieces.containsKey(r);
     return _memberCache.putIfAbsent('$r\u0000${identityHashCode(rr)}', () {
       final keep = <int>[for (var k = 0; k < rr.rows.length; k++) if ((rr.rows[k].openYear ?? '0000').compareTo(until) < 0) k];
       List<T> gaps<T>(List<T> g) => [for (var i = 0; i + 1 < keep.length; i++) if (keep[i] < g.length) g[keep[i]]];
@@ -203,14 +298,14 @@ final class _Stitch {
         routeId: r,
         rows: [
           for (final k in keep)
-            if (rr.rows[k].closeYear case final c? when c.compareTo(until) > 0) rr.rows[k].copy(closeYearAs: until, closedOnAs: _untilDay[r]) else rr.rows[k],
+            if (rr.rows[k].closeYear case final c? when !piece && c.compareTo(until) > 0) rr.rows[k].copy(closeYearAs: until, closedOnAs: _untilDay[r]) else rr.rows[k],
         ],
         openGaps: gaps(rr.openGaps),
         sectionGaps: gaps(rr.sectionGaps),
         // 칸의 폐지 해도 이 노선의 조각으로서 끝난 해(나뉜 해)로 자른다
         sectionEnds: [
           for (final e in gaps(rr.sectionEnds))
-            if (e.year case final y? when y.compareTo(until) > 0) SectionEnd(year: until, suspended: false, opens: e.opens) else e,
+            if (e.year case final y? when !piece && y.compareTo(until) > 0) SectionEnd(year: until, suspended: false, opens: e.opens) else e,
         ],
       );
     });
@@ -233,7 +328,7 @@ final class _Stitch {
   int idx(String node) => items.indexWhere((x) => x.node == node);
 
   Iterable<SelectorLink> sameLineLinks(SelectorRow row) => [...row.links, ...row.goneLinks]
-      .where((l) => (l.kind == 'branch' || l.kind == 'continue') && l.otherRouteId != null && lineRoutes.contains(l.otherRouteId));
+      .where((l) => (l.kind == 'branch' || l.kind == 'continue') && l.otherRouteId != null && lineRoutes.contains(l.otherRouteId) && _toPiece(l));
 
   /// 링크가 가리키는 계통. 같은 노선이면 그 계통이고, 링크에 계통이 없으면 다음 역이 있는 계통이다
   String? r2Of(SelectorLink l) {
@@ -265,7 +360,7 @@ final class _Stitch {
   /// 행을 거꾸로 놓는다. 거꾸로 읽은 행의 분기 자리·환승 흐름도 뒤집는다 (두 번 뒤집으면 원래대로다)
   List<_R> rev(List<_R> list) => [
         for (final x in list.reversed)
-          _R(x.row.withLinksBoth([for (final l in x.row.links) l.flipped()], [for (final l in x.row.goneLinks) l.flipped()]), x.route),
+          _R(x.row.copy(links: [for (final l in x.row.links) l.flipped()], goneLinks: [for (final l in x.row.goneLinks) l.flipped()]), x.route),
       ];
 
   /// 그 링크 줄이 역 위쪽인가. 끝 이어짐은 줄의 첫 역이면 위쪽이다
@@ -341,6 +436,23 @@ final class _Stitch {
     return [];
   }
 
+  /// [r2]의 한쪽 끝만 본선 줄과 만나고, 그날 행에서 빠진 다른 쪽 끝 역이 본선 줄에 있으며 거기까지 칸이 그날 살아 있으면 그 두 역
+  ({String near, String far})? _hiddenEnd(String r2, List<SelectorRow> rs, Set<String> mn) {
+    if (date == null || rs.length < 2 || pieces.containsKey(r2)) return null;
+    final all = [for (final st in net.stops(r2)) st.node];
+    if (!mn.contains(all.first) || !mn.contains(all.last)) return null;
+    final shared = [for (final x in rs) if (mn.contains(x.node)) x.node];
+    if (shared.length != 1) return null;
+    final atStart = rs.first.node == all.first && shared.single == all.first;
+    if (!atStart && !(rs.last.node == all.last && shared.single == all.last)) return null;
+    final path = atStart ? all.sublist(all.indexOf(rs.last.node)) : all.sublist(0, all.indexOf(rs.first.node) + 1);
+    for (var k = 0; k + 1 < path.length; k++) {
+      final es = net.edgesBetween(r2, path[k], path[k + 1]);
+      if (es.isEmpty || es.any((e) => const {LifeState.before, LifeState.closed}.contains(net.lifeOn(e, date)))) return null;
+    }
+    return (near: atStart ? all.first : all.last, far: atStart ? all.last : all.first);
+  }
+
   SelectorRow _closed(SelectorRow r) => r.copy(state: _open(r) ? StopState.closed : r.state, selectable: false);
 
   void zeroOwn(String r2) {
@@ -353,15 +465,33 @@ final class _Stitch {
     final betweenOpen = [for (var k = lo + 1; k < hi; k++) items[k]].any((x) => _open(x.row));
     if (!(date != null && ends.length >= 2 && rs.every(_open) && !liveToday(r2) && !betweenOpen)) return;
     final byNode = {for (final x in rs) x.node: x};
+    // 본선 줄에만 있는 역(그날 아직 없던 새 선형의 역, 鹿児島本線 1970 スペースワールド)은 그 구간의 다른 시기 선형으로 접는다
+    final kept = <_R>[items[lo]];
+    var run = <_R>[];
     for (var k = lo + 1; k <= hi; k++) {
-      final src = byNode[items[k].node] ?? items[k].row;
-      items[k] = _R(src.copy(state: StopState.open, selectable: true, clearClose: true), r2);
+      final src = byNode[items[k].node];
+      if (src == null) {
+        run.add(items[k]);
+        continue;
+      }
+      if (run.isNotEmpty) {
+        folds.add(_Fold(
+          anchor: kept.last,
+          up: false,
+          rows: [for (final x in run) _R(x.row.copy(selectable: false), x.route)],
+          rejoin: items[k].node,
+          period: periodBuilt([kept.last.node, for (final x in run) x.node, items[k].node], const [], run),
+        ));
+        run = [];
+      }
+      kept.add(_R(src.copy(state: StopState.open, selectable: true, clearClose: true), r2));
     }
+    items = [...items.sublist(0, lo), ...kept, ...items.sublist(hi + 1)];
   }
 
   StitchedLine run() {
     final main = rows(mainRoute);
-    if (main == null) return const StitchedLine(main: RouteRows(routeId: '', rows: [], openGaps: [], sectionGaps: [], sectionEnds: []), folds: [], origin: {}, used: {}, lengthKm: 0, foreignKm: {});
+    if (main == null) return const StitchedLine(main: RouteRows(routeId: '', rows: [], openGaps: [], sectionGaps: [], sectionEnds: []), folds: [], origin: {}, used: {}, foreignKm: {});
     used.add(mainRoute);
     items = [for (final r in main.rows) _R(r, mainRoute)];
     for (var guard = 0; guard < 60; guard++) {
@@ -400,7 +530,9 @@ final class _Stitch {
         zeroOwn(r2);
         continue;
       }
-      final bypass = sh.contains(0) && sh.contains(r2rows.length - 1) && r2rows.length > 2;
+      var bypass = sh.contains(0) && sh.contains(r2rows.length - 1) && r2rows.length > 2;
+      // 그 선형의 끝 역이 그날 아직 없거나 이미 끝나 행에서 빠졌어도, 선로가 본선 줄의 그 역까지 이어지면 같은 우회다(鹿児島本線 1950 枝光–八幡（旧）–1955년에 생긴 八幡)
+      final farEnd = bypass ? null : _hiddenEnd(r2, r2rows, mn);
       late String a;
       String? b;
       late int ia;
@@ -418,12 +550,27 @@ final class _Stitch {
         }
         own = walk(r2, a, b: b);
         region = [for (var k = ia + 1; k < ib; k++) k];
+      } else if (farEnd != null) {
+        bypass = true;
+        a = farEnd.near;
+        b = farEnd.far;
+        ia = idx(a);
+        ib = idx(b);
+        own = walk(r2, a);
+        if (ia > ib) {
+          (a, b) = (b, a);
+          (ia, ib) = (ib, ia);
+          own = rev(own);
+        }
+        region = [for (var k = ia + 1; k < ib; k++) k];
       } else {
         final jr = sh.last < r2rows.length - 1 ? sh.last : sh.first;
         a = r2rows[jr].node;
         ia = idx(a);
         ib = ia;
-        own = walk(r2, a, forward: jr == sh.last && jr < r2rows.length - 1);
+        // 구간만 속한 계통이 줄의 역을 지나가면 링크의 다음 역이 있는 쪽이다(会津線 西若松: 会津若松 쪽)
+        final nk = pieces.containsKey(r2) && jr > 0 && jr < r2rows.length - 1 ? r2rows.indexWhere((x) => x.node == link!.nextStop) : -1;
+        own = walk(r2, a, forward: nk >= 0 ? nk > jr : jr == sh.last && jr < r2rows.length - 1);
         final up = upOf(at, link);
         region = up ? [for (var k = 0; k < ia; k++) k] : [for (var k = ia + 1; k < items.length; k++) k];
       }
@@ -488,7 +635,8 @@ final class _Stitch {
         for (final r in lineRoutes)
           if (free(r))
             if ((date == null ? todays(r) : rows(r))?.rows case final rs?
-                when rs.isNotEmpty && rs.first.node == t.node && rs.take(2).every((x) => x.state != StopState.beforeOpen) && !rs.skip(1).any((x) => have.contains(x.node)))
+                when rs.isNotEmpty && rs.first.node == t.node && rs.take(2).every((x) => x.state != StopState.beforeOpen) && !rs.skip(1).any((x) => have.contains(x.node)) ||
+                    pieces.containsKey(r) && rs.length > 1 && rs.last.node == t.node && rs.every((x) => x.state != StopState.beforeOpen) && !rs.take(rs.length - 1).any((x) => have.contains(x.node)))
               r,
       ];
       if (cand.length != 1) break;
@@ -504,9 +652,18 @@ final class _Stitch {
     }
     if (exclude.isEmpty) s.claimed.addAll(used.difference({mainRoute}));
     // 그날 이 줄에 쓴 계통으로 가는 같은 노선 링크는 지운다
-    bool keep(SelectorLink l) => !used.contains(l.otherRouteId) || l.kind == 'transfer';
+    // 구간만 속한 계통은 이 줄에 그린 쪽으로 가는 링크만 지운다
+    final drawn = {
+      for (final x in items) '${x.route}\u0000${x.node}',
+      for (final f in folds)
+        for (final x in f.rows) '${x.route}\u0000${x.node}',
+    };
+    bool keep(SelectorLink l) =>
+        l.kind == 'transfer' ||
+        !used.contains(l.otherRouteId) ||
+        (pieces.containsKey(l.otherRouteId) && !drawn.contains('${l.otherRouteId}\u0000${l.nextStop}'));
     for (final x in items) {
-      x.row = x.row.withLinksBoth([for (final l in x.row.links) if (keep(l)) l], [for (final l in x.row.goneLinks) if (keep(l)) l]);
+      x.row = x.row.copy(links: [for (final l in x.row.links) if (keep(l)) l], goneLinks: [for (final l in x.row.goneLinks) if (keep(l)) l]);
     }
     // 접힌 선형 안에는 같은 노선 다른 계통으로 가는 이어짐을 그리지 않는다. 그 계통은 본선 줄이거나 다른 접힌 줄·칩이다
     // 본선 줄에 같은 노선·같은 다음 역 이어짐이 이미 있으면 접힌 선형에서 또 그리지 않는다 (筑肥線 博多（旧）의 鹿児島本線 吉塚 방면)
@@ -519,7 +676,7 @@ final class _Stitch {
         l.kind == 'transfer' || (!lineRoutes.contains(l.otherRouteId) && !mainLinks.contains('${l.otherLineId}\u0000${l.nextStop}'));
     for (final f in folds) {
       for (final x in f.rows) {
-        x.row = x.row.withLinksBoth([for (final l in x.row.links) if (keepInFold(l)) l], [for (final l in x.row.goneLinks) if (keepInFold(l)) l]);
+        x.row = x.row.copy(links: [for (final l in x.row.links) if (keepInFold(l)) l], goneLinks: [for (final l in x.row.goneLinks) if (keepInFold(l)) l]);
       }
     }
     // 이관 표시가 붙은 역이라도 이은 같은 노선의 다른 계통에 그날 그 역이 자기 역(이관 표시 없음)으로 있으면 그 행을 쓴다.
@@ -535,7 +692,7 @@ final class _Stitch {
       for (final x in items)
         if (x.row.handedTo != null || x.row.savedAs != null)
           if ([for (final r in used) if (r != x.route) ownRow['${x.node}\u0000$r']].nonNulls.firstOrNull case final own?)
-            _R(own.$1.withLinksBoth(x.row.links, x.row.goneLinks), own.$2)
+            _R(own.$1.copy(links: x.row.links, goneLinks: x.row.goneLinks), own.$2)
           else
             x
         else
@@ -551,10 +708,68 @@ final class _Stitch {
       }
       items = [
         for (final x in items)
-          if (!_open(x.row) && openRow[x.node] != null) _R(openRow[x.node]!.$1.withLinksBoth(x.row.links, x.row.goneLinks), openRow[x.node]!.$2) else x,
+          if (!_open(x.row) && openRow[x.node] != null) _R(openRow[x.node]!.$1.copy(links: x.row.links, goneLinks: x.row.goneLinks), openRow[x.node]!.$2) else x,
       ];
     }
+    _pieceEnds();
     return _finish();
+  }
+
+  /// 구간만 속한 계통이 이 줄에 그리지 않은 쪽으로 그날 이어지면 그 이음을 단다(그 구간의 끝 역과 만나는 역).
+  /// 끝 역의 행은 그 계통의 것이라 자기 노선으로 가는 링크가 없고(桜島線 1955 大阪의 城東線, 河東線 1990 須坂의 長野線),
+  /// 만나는 역의 행은 같은 노선으로 이은 쪽 링크 하나만 갖는다(参宮線 1955 相可口의 紀勢東線)
+  void _pieceEnds() {
+    for (var k = 0; k < items.length; k++) {
+      for (final r in pieces.keys) {
+        if (!_open(items[k].row)) continue;
+        final near = [for (final j in [k - 1, k + 1]) if (j >= 0 && j < items.length && items[j].route == r) j];
+        if (items[k].route != r && near.isEmpty) continue;
+        final all = s.screen(r, date)?.rows ?? const <SelectorRow>[];
+        final gaps = s.screen(r, date)?.sectionGaps ?? const <bool>[];
+        int at(String node) => all.indexWhere((x) => x.node == node);
+        final here = at(items[k].node);
+        if (here < 0) continue;
+        // 줄에서 옆 역이 그 계통의 어느 쪽인가. 만나는 역의 행도 그 계통의 역이다(옆이 그 계통의 행일 때)
+        final drawn = <int, bool>{};
+        for (final j in [k - 1, k + 1]) {
+          if (j < 0 || j >= items.length || items[k].route != r && items[j].route != r) continue;
+          final i = at(items[j].node);
+          if (i >= 0 && i != here) drawn[i < here ? -1 : 1] = j > k;
+        }
+        for (final step in const [-1, 1]) {
+          if (drawn.containsKey(step)) continue;
+          SelectorRow? next, last;
+          for (var i = here + step; i >= 0 && i < all.length; i += step) {
+            final gap = step > 0 ? i - 1 : i;
+            if (gap < gaps.length && !gaps[gap]) break;
+            if (!_open(all[i])) continue;
+            next ??= all[i];
+            last = all[i];
+          }
+          final to = next?.node;
+          if (to == null || items[k].row.links.any((l) => l.otherRouteId == r && l.nextStop == to)) continue;
+          final edge = k == 0 || k == items.length - 1;
+          items[k] = _R(
+            items[k].row.copy(links: [
+              ...items[k].row.links,
+              SelectorLink(
+                seq: items[k].row.seq,
+                kind: edge ? 'continue' : 'branch',
+                otherLineId: net.lineOnDate(r, date),
+                otherRouteId: r,
+                validFromLo: null,
+                validToHi: null,
+                // 곧장 가는 쪽: 그 계통의 다른 쪽이 줄에서 아래면 위쪽 분기다
+                side: edge ? null : (drawn[-step] ?? false ? 'up' : 'down'),
+                nextStop: to,
+                terminal: last?.node,
+              ),
+            ]),
+            items[k].route,
+          );
+        }
+      }
+    }
   }
 
   // ---- 번호, 행 사이 상태, km ----
@@ -655,22 +870,11 @@ final class _Stitch {
         rows: pk,
         rejoin: rejoinIdx < 0 ? null : mainRows.rows[rejoinIdx].seq,
         period: f.period,
-        next: '',
-        last: '',
         count: pk.rows.length,
         dead: dead,
       ));
     }
-    // 제목 길이: 이 노선 구간 길이의 합 (띠 안 역은 빼고)
-    var length = 0.0;
-    final own = [
-      for (final r in mainRows.rows)
-        if (!foreign.contains(r.seq) && r.kmCum != null && (date == null || _open(r))) r.kmCum!,
-    ];
-    for (var k = 0; k + 1 < own.length; k++) {
-      if (own[k + 1] > own[k]) length += own[k + 1] - own[k];
-    }
-    return StitchedLine(main: mainRows, folds: out, origin: origin, used: used, lengthKm: length, foreignKm: foreign);
+    return StitchedLine(main: mainRows, folds: out, origin: origin, used: used, foreignKm: foreign);
   }
 
   /// 날짜 모름에서 접힌 줄을 품은 본선 칸이 오늘 폐지됐는가(흐리게 그린다. 고를 수 있는지는 바꾸지 않는다)
@@ -680,17 +884,32 @@ final class _Stitch {
     return !main.sectionGaps[k];
   }
 
+  final _shifts = <String, List<double>>{};
+
+  /// 그날의 누적 km와 지금 누적 km의 차. 날짜를 모르면 지금 km다 (DESIGN §2.8 C)
+  double _shift(String route, int at) => date == null ? 0 : (_shifts[route] ??= net.kmShift(route, date!))[at];
+
+  final _dated = <String, Set<int>>{};
+
+  bool _estAt(String route, int at, NetStop stop) =>
+      stop.kmEstimated && !(date != null && (_dated[route] ??= net.datedStops(route, date!)).contains(at));
+
+  double? _kmOf(String route, int at, NetStop stop) {
+    final km = stop.kmCum, by = km == null ? 0.0 : _shift(route, at);
+    return km == null || by == 0 ? km : double.parse((km + by).toStringAsFixed(3));
+  }
+
   ({double km, bool est})? _official(String route, String node) {
-    for (final st in net.stops(route)) {
-      if (st.node == node && st.kmCum != null) return (km: st.kmCum!, est: st.kmEstimated);
+    for (final (at, st) in net.stops(route).indexed) {
+      if (st.node == node && st.kmCum != null) return (km: _kmOf(route, at, st)!, est: _estAt(route, at, st));
     }
     return null;
   }
 
   ({double d, bool est})? _dist(_R a, _R b) {
     for (final r in {b.route, a.route, ...used}) {
-      final x = _official(r, a.node), y = _official(r, b.node);
-      if (x != null && y != null) return (d: (y.km - x.km).abs(), est: x.est || y.est);
+      final d = _distOn(r, a.node, b.node);
+      if (d != null) return d;
     }
     return null;
   }
@@ -707,8 +926,19 @@ final class _Stitch {
   }
 
   ({double d, bool est})? _distOn(String r, String a, String b) {
-    final x = _official(r, a), y = _official(r, b);
-    return x == null || y == null ? null : (d: (y.km - x.km).abs(), est: x.est || y.est);
+    final stops = net.stops(r);
+    List<int> at(String node) => [for (final (i, st) in stops.indexed) if (st.node == node && st.kmCum != null) i];
+    // 같은 역을 두 번 지나는 계통(大江戸線 都庁前, ユーカリが丘線 公園)은 위 역 다음에 처음 나오는 자리로 잰다. 없으면 가장 가까운 자리다
+    (int, int)? best;
+    int cost((int, int) p) => p.$2 > p.$1 ? p.$2 - p.$1 : stops.length + p.$1 - p.$2;
+    for (final i in at(a)) {
+      for (final j in at(b)) {
+        if (best == null || cost((i, j)) < cost(best)) best = (i, j);
+      }
+    }
+    if (best == null) return null;
+    final (i, j) = best;
+    return (d: (_kmOf(r, j, stops[j])! - _kmOf(r, i, stops[i])!).abs(), est: _estAt(r, i, stops[i]) || _estAt(r, j, stops[j]));
   }
 
   /// 그날의 영업거리 (결정 A): 그날 다닌 길의 구간 거리를 잇는다.
@@ -722,6 +952,11 @@ final class _Stitch {
     var o = list.indexWhere((x) => _official(x.route, x.node)?.km == 0 && liveRoute(x.route));
     // 기점 행이 없으면 그날 줄의 맨 위 역이 0이다(그날의 영업거리, DESIGN §8.3 km 결정 A). 그 역의 계통 중간 km(内子線 1965 内子（旧） 5.6)를 원점으로 쓰지 않는다
     var zeroAtTop = false;
+    // 줄 머리가 그날 이 노선에 속한 다른 노선 구간이면 거기가 그날의 기점이다(西成線 1955 大阪, 左沢線 1986 山形)
+    if (pieces.containsKey(list.first.route) && _open(list.first.row)) {
+      o = 0;
+      zeroAtTop = true;
+    }
     if (o < 0) {
       o = list.indexWhere((x) => _official(x.route, x.node) != null && liveRoute(x.route));
       zeroAtTop = o >= 0;
@@ -821,16 +1056,16 @@ final class _Stitch {
     final day = date ?? s.today;
     for (final r in net.routesAt(x.node)) {
       if (net.routes[r]?.lineId != line) continue;
-      for (final st in net.stops(r)) {
+      for (final (at, st) in net.stops(r).indexed) {
         final p = st.period;
         final on = (p.fromLo == null || p.fromLo!.compareTo(day.hi) <= 0) && (p.toHi == null || day.lo.compareTo(p.toHi!) < 0);
-        if (st.node == x.node && st.kmCum != null && on) return st.kmCum;
+        if (st.node == x.node && st.kmCum != null && on) return _kmOf(r, at, st);
       }
     }
     // 그날 그 노선이 서지 않는 역(띠 안 폐역)은 그 노선 계통의 자리 km다
     for (final r in net.routesOfLine(line)) {
-      for (final st in net.stops(r)) {
-        if (st.node == x.node && st.kmCum != null) return st.kmCum;
+      for (final (at, st) in net.stops(r).indexed) {
+        if (st.node == x.node && st.kmCum != null) return _kmOf(r, at, st);
       }
     }
     return null;

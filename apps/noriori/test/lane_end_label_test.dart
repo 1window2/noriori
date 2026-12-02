@@ -1,0 +1,162 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noriori/app/session_providers.dart';
+import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/widgets/text_rules.dart';
+import 'package:noriori/features/record/controller/record_session_controller.dart';
+import 'package:noriori/features/record/ui/session_lines.dart';
+import 'package:noriori/features/record/ui/session_painters.dart';
+import 'package:noriori/i18n/strings.g.dart';
+import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_store/noriori_store.dart';
+
+const _empty = NetworkData(routes: [], edges: [], routeEdges: [], stops: [], attrs: [], lives: [], units: [], publicNodes: {}, nodeGroups: {});
+const _ko = {'a': '한신 고베 고속선', 'b': '한큐 고베 고속선', 'q': '산요 전기철도 본선', 'r': '한신 본선'};
+
+const _state = RecordSessionState(lineId: 'me', routeId: 'r', dateInput: '2026-11-01', names: {'n': '니시다이', 'm': '산요니시다이'});
+
+SelectorLink _link(String line, {String? node, String? to}) =>
+    SelectorLink(seq: 1, kind: 'transfer', otherLineId: line, otherRouteId: null, validFromLo: '1988-04-01', validToHi: to, otherNode: node);
+
+LaneEnd _end(String line, {List<String> nexts = const [], bool start = false, String? to, bool gone = false, bool suspended = false, String? node}) => LaneEnd(
+      DisplayLink(link: _link(line, to: to, node: node), gone: gone, suspended: suspended),
+      start: start,
+      nexts: [for (final next in nexts) _link(next)],
+      faded: gone,
+    );
+
+/// 병주 끝 이름표의 글과 줄바꿈, 폐지·운휴·개업 전 안내 상자 (DESIGN §8.1, 사용자 결정 2026-12-01).
+void main() {
+  Future<void> pump(WidgetTester tester, SelectorLine line, {double width = 360, double scale = 1, AppLocale locale = AppLocale.ko}) async {
+    tester.view.physicalSize = Size(width, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    LocaleSettings.setLocaleSync(locale);
+    final network = Network(_empty);
+    await tester.pumpWidget(ProviderScope(
+      overrides: [
+        networkProvider.overrideWithValue(network),
+        nameBookProvider.overrideWithValue(const NameBook(lines: _ko, routes: {}, operators: {})),
+        displayRulesProvider.overrideWithValue(DisplayRules(network, today: '2026-11-01')),
+        stationMarksProvider.overrideWithValue(const StationMarks()),
+        mapMarkersProvider.overrideWith((ref) => const <MapMarker>[]),
+        recordSessionProvider.overrideWithBuild((ref, notifier) => _state),
+      ],
+      child: TranslationProvider(
+        child: MaterialApp(
+          locale: locale.flutterLocale,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: appTheme(Brightness.light),
+          home: MediaQuery(
+            data: MediaQueryData(size: Size(width, 900), textScaler: TextScaler.linear(scale)),
+            child: Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) => SessionLineTile(
+                  line: line,
+                  next: null,
+                  trunk: TrunkStyle(ref.watch(recordSessionProvider), const [], context.tokens),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ));
+  }
+
+  StopLine stop(List<LaneEnd> ends) => StopLine(
+        index: 0,
+        row: const SelectorRow(seq: 1, node: 'n', state: StopState.open, selectable: true, kmCum: 0, links: []),
+        transfers: const [],
+        branchUp: false,
+        branchDown: false,
+        small: false,
+        laneEnds: ends,
+      );
+  String plain(String text) => text.replaceAll('\u2060', '').replaceAll('\u00A0', ' ');
+  List<String> shown(WidgetTester tester) => [for (final text in tester.widgetList<Text>(find.byType(Text))) plain(text.data ?? '')].where((t) => t.contains('선')).toList();
+
+  testWidgets('종점·이어짐·끝난 해·운휴를 노선마다 한 줄로 적고 위아래는 같은 글이다', (tester) async {
+    await pump(tester, stop([
+      _end('a', start: true),
+      _end('a'),
+      _end('b', nexts: ['q']),
+      _end('a', nexts: ['q', 'r'], to: '2010-10-01', gone: true),
+      _end('b', nexts: ['q'], gone: true, suspended: true),
+      _end('b', node: 'm'),
+    ]));
+    expect(shown(tester), [
+      '한신 고베 고속선 종점',
+      '한신 고베 고속선 종점',
+      '한큐 고베 고속선 › 산요 전기철도 본선',
+      '한신 고베 고속선 › 산요 전기철도 본선 · 한신 본선 ~2010',
+      '한큐 고베 고속선 › 산요 전기철도 본선 운휴 중',
+      '한큐 고베 고속선(산요니시다이) 종점',
+    ]);
+  });
+
+  testWidgets('화면 읽기', (tester) async {
+    await pump(tester, stop([_end('a'), _end('b', nexts: ['q'], to: '2010-10-01', gone: true)]));
+    final label = tester.getSemantics(find.byType(InkWell)).label;
+    expect(label, contains('한신 고베 고속선 종점'));
+    expect(label, contains('한큐 고베 고속선, 산요 전기철도 본선으로 이어짐 ~2010'));
+  });
+
+  for (final locale in AppLocale.values) {
+    testWidgets('좁은 폭·큰 글자에서도 이름과 「종점」이 갈라지지 않는다 (${locale.languageCode})', (tester) async {
+      for (final width in [320.0, 360.0]) {
+        for (final scale in [1.0, 1.4, 1.6]) {
+          await pump(tester, stop([_end('a', nexts: ['q']), _end('b')]), width: width, scale: scale, locale: locale);
+          expect(tester.takeException(), isNull);
+          final context = tester.element(find.byType(SessionLineTile));
+          final style = Theme.of(context).textTheme.bodySmall;
+          final room = width - SelectorRuler.textX - 12 - 18;
+          for (final text in tester.widgetList<Text>(find.byType(Text))) {
+            final data = text.data ?? '';
+            if (!plain(data).contains('선')) continue;
+            final painter = TextPainter(
+              text: TextSpan(text: data, style: style),
+              textDirection: TextDirection.ltr,
+              textScaler: TextScaler.linear(scale),
+            )..layout(maxWidth: room);
+            var at = 0;
+            for (final _ in painter.computeLineMetrics()) {
+              final line = painter.getLineBoundary(TextPosition(offset: at));
+              if (line.end >= data.length) break;
+              final left = plain(data.substring(0, line.end)).trimRight(), right = plain(data.substring(line.end)).trimLeft();
+              // 이름 하나가 줄보다 길 때만 이름 안에서 끊긴다
+              final fits = data.split(RegExp(' ?› ?|· ')).every((word) => textWidth(context, word, style) <= room);
+              if (fits) expect(left.endsWith('›') || left.endsWith('·') || right.startsWith('›'), isTrue, reason: '$width $scale $left | $right');
+              at = line.end;
+            }
+            painter.dispose();
+          }
+        }
+      }
+    });
+  }
+
+  testWidgets('폐지·운휴·개업 전 안내 상자는 제목 한 줄이고, 계절과 이관은 둘째 줄이 있다', (tester) async {
+    NoticeLine notice(NoticeKind kind) => NoticeLine(
+          kind: kind,
+          top: const BracketAnchor(seq: 1),
+          bottom: const BracketAnchor(seq: 2),
+          year: kind == NoticeKind.season ? '4-11' : '2010',
+          lineId: kind == NoticeKind.hand ? 'a' : null,
+          on: kind == NoticeKind.hand ? '2010-10-01' : null,
+        );
+    for (final (kind, lines) in [
+      (NoticeKind.closed, 1),
+      (NoticeKind.suspended, 1),
+      (NoticeKind.before, 1),
+      (NoticeKind.season, 2),
+      (NoticeKind.hand, 2),
+    ]) {
+      await pump(tester, notice(kind));
+      expect(find.byType(Text), findsNWidgets(lines), reason: kind.name);
+    }
+  });
+}

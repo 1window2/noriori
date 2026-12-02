@@ -33,6 +33,7 @@ final lineSearchProvider = FutureProvider.autoDispose.family<List<SearchRow>, St
   final reader = ref.watch(packReaderProvider);
   final network = ref.watch(networkProvider);
   final book = ref.watch(nameBookProvider);
+  final today = DateSpan.parse(ref.watch(todayProvider));
   final hits = await reader.search(text);
   final stationIds = [
     for (final hit in hits)
@@ -69,11 +70,9 @@ final lineSearchProvider = FutureProvider.autoDispose.family<List<SearchRow>, St
   for (final hit in hits) {
     switch (hit.kind) {
       case 'line':
-        final attrs = network.data.attrs.where((a) => a.lineId == hit.id);
-        final operatorId = attrs.isEmpty ? null : attrs.last.operatorId;
         rows.add(SearchRow(
           title: book.lines[hit.id] ?? hit.id,
-          subtitle: book.operators[operatorId] ?? '',
+          subtitle: [for (final id in network.operatorsOn(hit.id, today)) ?book.operators[id]].join(' · '),
           lineId: hit.id,
         ));
       case 'service':

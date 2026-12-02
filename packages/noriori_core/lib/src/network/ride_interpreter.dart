@@ -60,11 +60,13 @@ final class RideInterpreter implements RecordInterpreter {
     final legs = <LegDerived>[];
     final edges = <EdgeHit>[];
     final nodes = <String, NodeRole>{};
+    // 탑승 거리는 유효 날짜 범위의 끝 날 km다. 날짜 모름이면 지금 km다 (DESIGN §2.8 C)
+    final kmDay = dated == null ? null : DateSpan.parse(hi);
     var meters = 0;
     for (final (index, expansion) in expansions.indexed) {
-      // 구간마다 그날 노선의 길이다. 3섹 전환 때 km가 바뀐 구간은 국철·JR 날짜에 옛 km다
+      // 구간마다 그날 노선의 그날 길이다
       if (expansion.meters != null) {
-        meters += expansion.legs.fold(0, (sum, leg) => sum + network.metersOf(leg.edges, lineId: leg.lineId));
+        meters += expansion.legs.fold(0, (sum, leg) => sum + network.metersOf(leg.edges, lineId: leg.lineId, date: kmDay));
       }
       for (final leg in expansion.legs) {
         final seq = legs.length;
@@ -72,7 +74,7 @@ final class RideInterpreter implements RecordInterpreter {
           seq: seq,
           lineId: LineId(leg.lineId),
           routeId: RouteId(leg.routeId),
-          km10: km10(network.metersOf(leg.edges, lineId: leg.lineId)),
+          km10: km10(network.metersOf(leg.edges, lineId: leg.lineId, date: kmDay)),
         ));
         for (final edge in leg.edges) {
           edges.add(EdgeHit(

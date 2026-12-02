@@ -155,6 +155,25 @@ CsvRide one(String row) => parseNoritsubushiCsv(csv([row])).rides.single;
 void main() {
   final matcher = CsvMatcher(sample(), names);
 
+  test('역 이름의 표식·옛 이름·묶음을 규칙으로 읽는다 (DESIGN §10.2)', () {
+    Set<String> keys(String name) => importStationKeys(name).toSet();
+    Matcher has(String name) => contains(importKey(name));
+    expect(keys('*東山'), has('東山'));
+    expect(keys('[枇杷島分岐点]'), has('枇杷島分岐点'));
+    expect(keys('【旧】高岡駅前'), has('高岡駅前'));
+    expect(keys('興津(仮)'), has('興津'));
+    expect(keys('興津仮乗降場'), has('興津'));
+    expect(keys('(臨)偕楽園'), has('偕楽園'));
+    expect(keys('名古屋城（旧市役所）'), allOf(has('名古屋城'), has('市役所')));
+    expect(keys('とうきょうスカイツリー／押上'), allOf(has('とうきょうスカイツリー'), has('押上')));
+    expect(keys('〈貨〉東高島'), has('東高島'));
+    // 적힌 그대로가 먼저다
+    expect(importStationKeys('千里中央（仮）').first, importKey('千里中央（仮）'));
+    // 이름표에는 표식만 뗀 이름을 더 넣는다. 괄호 속 설명은 떼지 않는다
+    expect(importIndexKeys('苗穂【旧】'), has('苗穂'));
+    expect(importIndexKeys('西武秩父（影森方）'), [importKey('西武秩父（影森方）')]);
+  });
+
   group('글자', () {
     test('CP932 확장 글자와 반각 가나를 읽는다', () {
       expect(decodeCp932([0xED, 0x95, 0xEE, 0xE0, 0x87, 0x40, 0x81, 0x60]), '﨑髙①～');

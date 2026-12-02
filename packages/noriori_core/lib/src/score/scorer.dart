@@ -97,11 +97,14 @@ bool hitCounts(String? effectiveHi, ScoreBasis basis) => switch (basis) {
     };
 
 /// [hits]는 탄 단위 번호와 그 단위의 최소 `effective_hi`다. 분자는 분모의 부분집합이다 (불변식 3).
+///
+/// 길이는 지금 km(끝난 단위는 종료 직전)이고 분자와 분모가 같은 값을 쓴다. 특정 연도는 [meters]로 그해의 km를 준다 (DESIGN §2.8 C).
 Score computeScore({
   required Iterable<NetUnit> units,
   required Map<int, String?> hits,
   required ScoreBasis basis,
   required String today,
+  int Function(NetUnit unit)? meters,
 }) {
   var numMeters = 0;
   var denMeters = 0;
@@ -111,10 +114,11 @@ Score computeScore({
   for (final unit in units) {
     if (basis case BasisYear(:final year) when unitUndecided(unit, year)) undecided++;
     if (!unitCounts(unit, basis, today: today)) continue;
-    denMeters += unit.meters;
+    final length = meters?.call(unit) ?? unit.meters;
+    denMeters += length;
     denUnits++;
     if (hits.containsKey(unit.n) && hitCounts(hits[unit.n], basis)) {
-      numMeters += unit.meters;
+      numMeters += length;
       numUnits++;
     }
   }
@@ -126,6 +130,12 @@ Score computeScore({
     undecidedUnits: undecided,
   );
 }
+
+/// 기준에 맞는 단위 길이. 특정 연도만 그해의 km를 따로 쓴다 (DESIGN §2.8 C).
+int Function(NetUnit unit)? basisMeters(Network network, ScoreBasis basis) => switch (basis) {
+      BasisYear(:final year) => (unit) => network.unitMeters(unit, year),
+      _ => null,
+    };
 
 /// 전체와 노선별, 사업자별 완주율.
 final class ScoreTable {
@@ -175,7 +185,7 @@ ScoreTable scoreTable(
     (byOperator[attr.operatorId] ??= {}).add(unit);
   }
   Score of(Iterable<NetUnit> units) =>
-      computeScore(units: units, hits: hits, basis: basis, today: today);
+      computeScore(units: units, hits: hits, basis: basis, today: today, meters: basisMeters(network, basis));
   return ScoreTable(
     total: of(network.data.units.where((u) => u.carryover == carryover)),
     byLine: {for (final MapEntry(:key, :value) in byLine.entries) key: of(value)},

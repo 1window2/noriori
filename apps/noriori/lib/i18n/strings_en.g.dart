@@ -124,7 +124,7 @@ class _Translations$app$en implements Translations$app$ko {
 
 	// Translations
 	@override String get name => 'noriori';
-	@override String get loadFailed => 'Couldn\'t load this. Please reopen the app';
+	@override String get loadFailed => 'Couldn\'t load. Reopen the app';
 }
 
 // Path: tabs
@@ -148,15 +148,15 @@ class _Translations$start$en implements Translations$start$ko {
 
 	// Translations
 	@override String get loading => 'Getting ready';
-	@override String get updateTitle => 'Please update the app';
-	@override String get updateBody => 'Your rides were saved with a newer version of noriori. They\'re safe.';
+	@override String get updateTitle => 'App update needed';
+	@override String get updateBody => 'Rides saved by a newer app. They\'re safe';
 	@override String get retryTitle => 'Couldn\'t open your rides';
-	@override String get retryBody => 'Your rides are safe. Please try again in a moment.';
-	@override String get restoreTitle => 'Your ride data is corrupted';
-	@override String get restoreBody => 'We kept the corrupted file. You can restore your rides from a backup.';
+	@override String get retryBody => 'Your rides are safe. Try again in a moment';
+	@override String get restoreTitle => 'Ride data corrupted';
+	@override String get restoreBody => 'The corrupted file is kept. Restore from a backup';
 	@override String get retry => 'Try again';
 	@override String get noSpaceTitle => 'Not enough storage';
-	@override String get noSpaceBody => 'Your rides are safe. Free up some space and try again.';
+	@override String get noSpaceBody => 'Your rides are safe. Free up space and try again';
 	@override String get restoreAction => 'Restore';
 }
 
@@ -174,13 +174,13 @@ class _Translations$map$en implements Translations$map$ko {
 	@override String get names => 'Station names';
 	@override String get wholeJapan => 'Show all of Japan';
 	@override String get firstRide => 'Log your first ride';
-	@override String get firstRideHint => 'Pick a line and tap two stations';
+	@override String get firstRideHint => 'Pick a line and tap 2 stations';
 	@override String left({required Object km}) => '${km} km to go';
 	@override String get continueTitle => 'Continue riding';
 	@override String get onlyRidden => 'Ridden only';
 	@override String get sheetHandle => 'Show all lines in progress';
 	@override String get year => 'Year';
-	@override String get yearHint => 'Shows only what you had ridden by that year';
+	@override String get yearHint => 'Only sections ridden by that year';
 	@override String get heat => 'Prefectures';
 }
 
@@ -297,7 +297,7 @@ class _Translations$search$en implements Translations$search$ko {
 	// Translations
 	@override String get showOnMap => 'Show on map';
 	@override String get hint => 'Line or station name';
-	@override String get prompt => 'Find a line or station to start';
+	@override String get prompt => 'Search lines and stations';
 	@override String get none => 'No results';
 	@override String get archive => 'View only';
 }
@@ -329,7 +329,7 @@ class _Translations$session$en implements Translations$session$ko {
 	@override String get dateUnknownHint => 'Date unknown: stations from all eras, connections as they last were';
 	@override String get datePick => 'Pick from calendar';
 	@override String get dateToday => 'Today';
-	@override String get dateBad => 'Please check the date format';
+	@override String get dateBad => 'Invalid date';
 	@override String get apply => 'Apply';
 	@override String get cancel => 'Cancel';
 	@override String get main => 'Main line';
@@ -337,25 +337,22 @@ class _Translations$session$en implements Translations$session$ko {
 	@override String get tempTag => 'Special';
 	@override String get tempNotice => 'No regular passenger trains (special-train days only)';
 	@override String get tempPickDay => 'Pick a special-train day';
-	@override String get tempNoRun => 'No special train ran on this date. Tap a running day above';
+	@override String get tempNoRun => 'No special train on this date. Pick a running day above';
 	@override String get pickTo => 'Pick the arrival station';
 	@override String get save => 'Save ride';
 	@override String summary({required Object from, required Object to, required Object km}) => '${from} → ${to} · ${km} km';
-	@override String get noPath => 'No route found between these two stations';
+	@override String get noPath => 'No route';
 	@override late final _Translations$session$state$en state = _Translations$session$state$en._(_root);
 	@override String savedAs({required Object line}) => 'Part of ${line} on that date';
 	@override String movedTo({required Object name, required Object year}) => 'Moved to ${name} in ${year}';
 	@override String handSince({required Object line, required Object date}) => '${line} from ${date}';
 	@override String get handOpen => 'Open line ›';
-	@override String get handNote => 'Rides here are saved to that line';
-	@override String get noticeClosedSub => 'Only rides before then can be saved';
-	@override String get noticeSuspendedSub => 'Only rides before the suspension can be saved';
-	@override String noticeSeasonSub({required Object from, required Object to}) => 'Runs only ${from}–${to} each year. No service on this date';
-	@override String noticeSeasonAnySub({required Object from, required Object to}) => 'Runs only ${from}–${to} each year';
-	@override String get noticeBeforeSub => 'Rides from the opening day on can be saved';
-	@override String get chooseDirection => 'Which way did you ride?';
+	@override String get handNote => 'Saved to that line';
+	@override String noticeSeasonSub({required Object from, required Object to}) => 'Usually runs ${from}–${to} · No service on this date';
+	@override String noticeSeasonAnySub({required Object from, required Object to}) => 'Usually runs ${from}–${to}';
+	@override String get chooseDirection => 'Choose direction';
 	@override String directionKm({required Object km}) => '${km} km';
-	@override String get chooseRelocation => 'Which alignment did you ride?';
+	@override String get chooseRelocation => 'Choose alignment';
 	@override String relocationOption({required Object date, required Object km}) => 'As of ${date} · ${km} km';
 	@override String get dontKnow => 'Not sure';
 	@override String get today => 'Today';
@@ -364,9 +361,9 @@ class _Translations$session$en implements Translations$session$ko {
 	@override String fresh({required Object km}) => 'New: ${km} km';
 	@override String get noFresh => 'Already ridden';
 	@override String change({required Object before, required Object after}) => '${before} → ${after}';
-	@override String get nonePickable => 'No stations are available on this date. Try another date';
-	@override String get maybeHint => 'We couldn\'t confirm it was open on this date';
-	@override String get saveFailed => 'Couldn\'t save. Your rides haven\'t changed';
+	@override String get nonePickable => 'No stations on this date. Change the date';
+	@override String get maybeHint => 'Not confirmed open on this date';
+	@override String get saveFailed => 'Couldn\'t save. No changes made';
 	@override String spokenKm({required Object km}) => '${km} kilometers';
 	@override String spokenTransfer({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} transfer',
@@ -383,37 +380,40 @@ class _Translations$session$en implements Translations$session$ko {
 		other: '${n} stations',
 	);
 	@override String closedSection({required Object year}) => '~${year} closed';
+	@override String closedOffMap({required Object note}) => '${note} · not on map';
+	@override String closedPartOffMap({required Object note, required Object parts}) => '${note} · ${parts} not on map';
+	@override String stretch({required Object from, required Object to}) => '${from}–${to}';
 	@override String openedSection({required Object year}) => 'Opens in ${year}';
-	@override String archiveStop({required Object name, required Object year}) => '${name} closed in ${year} and can\'t be logged';
-	@override String archiveStopNow({required Object name, required Object year, required Object now}) => '${name} closed in ${year} and can\'t be logged. Now ${now} station';
-	@override String archiveStopNoYear({required Object name}) => '${name} is closed and can\'t be logged';
-	@override String archiveStopNowNoYear({required Object name, required Object now}) => '${name} is closed and can\'t be logged. Now ${now} station';
-	@override String archiveLine({required Object name}) => '${name} is a historic line and can\'t be logged';
+	@override String archiveStop({required Object name, required Object year}) => '${name}: closed in ${year}, can\'t be logged';
+	@override String archiveStopNow({required Object name, required Object year, required Object now}) => '${name}: closed in ${year}, can\'t be logged. Now ${now} station';
+	@override String archiveStopNoYear({required Object name}) => '${name}: closed, can\'t be logged';
+	@override String archiveStopNowNoYear({required Object name, required Object now}) => '${name}: closed, can\'t be logged. Now ${now} station';
+	@override String archiveLine({required Object name}) => '${name}: historic line, can\'t be logged';
 	@override String get from => 'From';
 	@override String get to => 'To';
-	@override String get whyClosed => 'This station wasn\'t open on that date';
-	@override String get whyViewSignal => 'This is a signal or junction, so a ride can\'t start or end here';
-	@override String get whyViewNoBoarding => 'This line doesn\'t stop here, so a ride can\'t start or end here';
-	@override String get whyViewStaff => 'This station doesn\'t serve passengers, so a ride can\'t start or end here';
+	@override String get whyClosed => 'Not open on this date';
+	@override String get whyViewSignal => 'Signal or junction: no boarding or alighting';
+	@override String get whyViewNoBoarding => 'This line doesn\'t stop here';
+	@override String get whyViewStaff => 'No passenger service here';
 	@override String get onlyDown => 'Down only';
 	@override String get onlyUp => 'Up only';
 	@override String get onlyOneWay => 'One way';
 	@override String get spokenOnlyDown => 'Down trains only';
 	@override String get spokenOnlyUp => 'Up trains only';
 	@override String get spokenOnlyOneWay => 'Trains in one direction only';
-	@override String stopDownTitle({required Object name}) => 'Only down trains stop at ${name}';
-	@override String stopUpTitle({required Object name}) => 'Only up trains stop at ${name}';
-	@override String stopOneWayTitle({required Object name}) => 'Trains stop at ${name} in one direction only';
-	@override String towardOnly({required Object name}) => 'You can only ride toward ${name}';
-	@override String get sectionTitle => 'Trains run one way on this section';
-	@override String get sectionDetail => 'No trains run in this direction';
-	@override String get aroundTitle => 'This loop runs one way';
-	@override String aroundDetail({required Object km}) => 'Counted the long way round: ${km} km';
+	@override String stopDownTitle({required Object name}) => '${name}: down trains only';
+	@override String stopUpTitle({required Object name}) => '${name}: up trains only';
+	@override String stopOneWayTitle({required Object name}) => '${name}: one direction only';
+	@override String towardOnly({required Object name}) => 'Boarding only toward ${name}';
+	@override String get sectionTitle => 'One-way section';
+	@override String get sectionDetail => 'No trains in this direction';
+	@override String get aroundTitle => 'One-way loop';
+	@override String aroundDetail({required Object km}) => 'Counted as ${km} km around the loop';
 	@override String get reverse => 'Reverse direction';
 	@override String get onlyAlight => 'Exit only';
-	@override String get alightTitle => 'Alighting-only stop';
-	@override String get alightDetail => 'You can only choose it as your arrival';
-	@override String get whySuspended => 'This section was suspended on that date';
+	@override String get alightTitle => 'Alighting-only station';
+	@override String get alightDetail => 'Arrival only';
+	@override String get whySuspended => 'Suspended on this date';
 	@override String bound({required Object names}) => 'For ${names}';
 	@override String spokenClosed({required Object year}) => 'Closed in ${year}';
 	@override String spokenSuspendedSince({required Object year}) => 'Suspended since ${year}';
@@ -422,17 +422,17 @@ class _Translations$session$en implements Translations$session$ko {
 	@override String get spokenPastKari => 'formerly a temporary stop';
 	@override String get spokenPastRinji => 'formerly a seasonal station';
 	@override String spokenBranch({required Object line, required Object next}) => '${line}, branch to ${next}';
-	@override String reverseNow({required Object line}) => 'Trains reverse here and run through to the ${line}';
-	@override String reverseUsed({required Object line}) => 'Trains used to reverse here and run through to the ${line}';
+	@override String reverseNow({required Object line}) => 'Reverses here, through to the ${line}';
+	@override String reverseUsed({required Object line}) => 'Used to reverse here, through to the ${line}';
 	@override String get spokenReverse => 'reverses direction';
 	@override String leaving({required Object name}) => 'From ${name}';
 	@override String progress({required Object num, required Object den, required Object percent}) => '${num} / ${den} km (${percent})';
-	@override String get leaveTitle => 'Your selection will be cleared';
-	@override String get leaveBody => 'If you switch lines, the stations you picked will be cleared.';
+	@override String get leaveTitle => 'Clear selection?';
+	@override String get leaveBody => 'Switching lines clears the stations you picked';
 	@override String get leave => 'Switch';
-	@override String get unridableTitle => 'This section couldn\'t be ridden on that date';
-	@override String get unridableSave => 'On that date the line was closed, not yet open or suspended, or trains didn\'t stop at the chosen station. The ride wasn\'t saved.';
-	@override String get unridableDate => 'On that date the line was closed, not yet open or suspended, or trains didn\'t stop at the chosen station. The date wasn\'t changed.';
+	@override String get unridableTitle => 'Not ridable on this date';
+	@override String get unridableSave => 'Closed, not yet open, suspended or not stopping. Not saved';
+	@override String get unridableDate => 'Closed, not yet open, suspended or not stopping. Date unchanged';
 	@override String get unridableOk => 'OK';
 	@override String get repick => 'Tap another station to start over';
 	@override String get closedUnknown => 'Closed section';
@@ -443,6 +443,10 @@ class _Translations$session$en implements Translations$session$ko {
 	@override String get spokenOpen => 'open';
 	@override String get spokenPassing => 'No boarding';
 	@override String get spokenRidden => 'ridden';
+	@override String get laneTerminus => 'terminus';
+	@override String spokenLaneNext({required Object line, required Object next}) => '${line}, continues to ${next}';
+	@override String spokenSince({required Object year}) => 'In service from ${year}';
+	@override String get spokenNotOpen => 'Not open yet';
 }
 
 // Path: data
@@ -452,30 +456,30 @@ class _Translations$data$en implements Translations$data$ko {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get osBackupLarge => 'Your records are over 20 MB and may not fit in Android cloud backup. Choose a backup folder';
+	@override String get osBackupLarge => 'Over 20 MB: may not fit in Android cloud backup. Choose a backup folder';
 	@override String get title => 'Backup and restore';
 	@override String get folder => 'Backup folder';
-	@override String get folderHint => 'Choose a location that stays after you uninstall the app';
+	@override String get folderHint => 'Choose a location that stays after uninstall';
 	@override String get folderNone => 'Not set';
-	@override String get insideApp => 'This folder is deleted when you uninstall the app. Choose another folder';
+	@override String get insideApp => 'Deleted with the app. Choose another folder';
 	@override String get lastBackup => 'Last backup';
 	@override String get never => 'Never';
-	@override String get lastFailed => 'The last attempt failed';
+	@override String get lastFailed => 'Last backup failed';
 	@override String get backupNow => 'Back up now';
 	@override String get restore => 'Restore';
-	@override String get restoreHint => 'Merges a backup file into your rides. If a ride is in both, the most recent edit is kept, so new rides are never lost.';
-	@override String get noFiles => 'No backup files in this folder';
+	@override String get restoreHint => 'Merges a backup into your rides. For duplicates, the latest edit is kept';
+	@override String get noFiles => 'No backup files';
 	@override String fileRows({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} ride',
 		other: '${n} rides',
 	);
-	@override String get fileTooNew => 'Update the app to read this file';
-	@override String get fileUnreadable => 'This file can\'t be read';
+	@override String get fileTooNew => 'App update needed';
+	@override String get fileUnreadable => 'Unreadable file';
 	@override String merged({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'Restored ${n} ride',
 		other: 'Restored ${n} rides',
 	);
-	@override String get refused => 'This file can\'t be restored';
+	@override String get refused => 'Can\'t be restored';
 	@override String get exportQuarantined => 'Export the corrupted file';
 	@override String get exportHint => 'Saves a copy to the backup folder';
 	@override String exported({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -485,15 +489,15 @@ class _Translations$data$en implements Translations$data$ko {
 	@override String get finish => 'Finish and open app';
 	@override late final _Translations$data$notice$en notice = _Translations$data$notice$en._(_root);
 	@override String get exportCompat => 'Export CSV (Noritsubushi format)';
-	@override String get exportCompatHint => 'Sends the same format as Noritsubushi';
+	@override String get exportCompatHint => 'Same format as Noritsubushi';
 	@override String get exportFull => 'Export CSV (full)';
-	@override String get exportFullHint => 'Sends everything, including routes and dates';
+	@override String get exportFullHint => 'Includes routes and dates';
 	@override String exportedUtf8({required Object name}) => 'Saved as UTF-8 because some characters aren\'t supported in Shift-JIS: ${name}';
-	@override String get exportFailed => 'Couldn\'t export';
+	@override String get exportFailed => 'Export failed';
 	@override String get exportBackup => 'Export backup file';
-	@override String get exportBackupHint => 'Sends all your rides as a single file';
+	@override String get exportBackupHint => 'All rides in a single file';
 	@override String get restoreFile => 'Restore from a file';
-	@override String get restoreFileHint => 'Choose a backup file you exported';
+	@override String get restoreFileHint => 'Choose an exported backup file';
 }
 
 // Path: importing
@@ -505,11 +509,11 @@ class _Translations$importing$en implements Translations$importing$ko {
 	// Translations
 	@override String get title => 'Import from Noritsubushi';
 	@override String get entryHint => 'Adds a downloaded CSV to your rides';
-	@override String get hint => 'Choose the CSV you downloaded from the bottom of Noritsubushi\'s record editing page. Both the plain and comment versions work.';
+	@override String get hint => 'Choose the CSV from the bottom of Noritsubushi\'s record editing page. Plain or with comments';
 	@override String get choose => 'Choose file';
-	@override String refused({required Object name}) => 'Not a Noritsubushi CSV: ${name}. Please choose another file.';
-	@override String get failed => 'Couldn\'t import. Your rides haven\'t changed.';
-	@override String get undone => 'Undone. You can pick the removed rides when you import again.';
+	@override String refused({required Object name}) => 'Not a Noritsubushi CSV: ${name}. Choose another file';
+	@override String get failed => 'Import failed. No changes made';
+	@override String get undone => 'Undone. Removed rides can be picked on the next import';
 	@override String get file => 'File';
 	@override String get fresh => 'New rides';
 	@override String rows({required Object count}) => '${count}';
@@ -520,17 +524,17 @@ class _Translations$importing$en implements Translations$importing$ko {
 		one: '${count} row with no matching line',
 		other: '${count} rows with no matching line',
 	);
-	@override String get missedHint => 'Kept as rides, but they don\'t count toward completion';
+	@override String get missedHint => 'Kept as rides, not counted toward completion';
 	@override String broken({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${count} row unreadable',
 		other: '${count} rows unreadable',
 	);
-	@override String get brokenHint => 'Malformed rows aren\'t imported';
+	@override String get brokenHint => 'Malformed, not imported';
 	@override String kmDiffers({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${count} row differs in distance',
 		other: '${count} rows differ in distance',
 	);
-	@override String get kmDiffersHint => 'The file\'s distance differs from the app\'s';
+	@override String get kmDiffersHint => 'File and app distances differ';
 	@override String kmDiffersRow({required Object raw, required Object km}) => '${raw} → app ${km} km';
 	@override String get nothing => 'No new rides to import';
 	@override String confirm({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -547,7 +551,7 @@ class _Translations$importing$en implements Translations$importing$ko {
 	);
 	@override String get close => 'Close';
 	@override String get undo => 'Undo';
-	@override String fullHint({required Object count}) => 'A full noriori export. Only rides you don\'t already have are added (${count} in the file).';
+	@override String fullHint({required Object count}) => 'Full noriori export. Adds only missing rides (${count} in the file)';
 	@override String merged({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'Added ${n} ride',
 		other: 'Added ${n} rides',
@@ -575,7 +579,7 @@ class _Translations$sources$en implements Translations$sources$ko {
 
 	// Translations
 	@override String get title => 'Data sources';
-	@override String get intro => 'Built from facts such as names, distances and dates gathered from several sources. noriori data is released under CC BY-SA 4.0. Track shapes follow the terms of each original source, and only the OSM track file is ODbL 1.0.';
+	@override String get intro => 'Facts such as names, distances and dates come from several sources. noriori data: CC BY-SA 4.0. Track shapes follow each source\'s terms; only the OSM track file is ODbL 1.0';
 	@override late final _Translations$sources$n02$en n02 = _Translations$sources$n02$en._(_root);
 	@override late final _Translations$sources$n05$en n05 = _Translations$sources$n05$en._(_root);
 	@override late final _Translations$sources$n03$en n03 = _Translations$sources$n03$en._(_root);
@@ -600,7 +604,7 @@ class _Translations$editRide$en implements Translations$editRide$ko {
 	// Translations
 	@override String get saved => 'Saved';
 	@override String get transfers => 'Changed trains here';
-	@override String get transfersHint => 'Pick the stations on this ride where you got off and changed';
+	@override String get transfersHint => 'Pick the stations where you changed';
 	@override String get title => 'Edit ride';
 	@override String get missing => 'Ride not found';
 	@override String get date => 'Ride date';
@@ -612,8 +616,8 @@ class _Translations$editRide$en implements Translations$editRide$ko {
 	@override String get toAlighted => 'Got off at the arrival station';
 	@override String get save => 'Save';
 	@override String get delete => 'Delete';
-	@override String get unridable => 'On that date the line was closed, not yet open or suspended, or trains didn\'t stop at the recorded station. Your ride hasn\'t changed.';
-	@override String get failed => 'Couldn\'t save. Your rides haven\'t changed';
+	@override String get unridable => 'Closed, not yet open, suspended or not stopping. No changes made';
+	@override String get failed => 'Couldn\'t save. No changes made';
 }
 
 // Path: lineDetail
@@ -628,11 +632,11 @@ class _Translations$lineDetail$en implements Translations$lineDetail$ko {
 	@override String get allTime => 'All time';
 	@override String km({required Object num, required Object den}) => '${num} / ${den} km';
 	@override String get completeCurrent => 'Completed (current)';
-	@override String get selfScore => 'Not counted in your totals. Progress is based on this line alone';
+	@override String get selfScore => 'Not in your totals. Progress is for this line alone';
 	@override String get open => 'Line details';
 	@override String get record => 'Log a ride on this line';
 	@override String get clear => 'Clear all rides on this line';
-	@override String get hint => 'Tap a section to mark it as ridden or not. Long-press and drag to change several at once. Tap a station dot to mark it as visited';
+	@override String get hint => 'Tap a section: ridden or not · Long-press and drag: several sections · Tap a station dot: visited or not';
 	@override String sectionRidden({required Object from, required Object to}) => '${from} to ${to}, ridden. Tap to clear';
 	@override String sectionOpen({required Object from, required Object to}) => '${from} to ${to}, not ridden. Tap to mark as ridden';
 	@override String stopNode({required Object name}) => 'Mark visit at ${name}';
@@ -642,13 +646,13 @@ class _Translations$lineDetail$en implements Translations$lineDetail$ko {
 	);
 	@override String get turnedOn => 'Marked as ridden';
 	@override String get restored => 'Ride restored';
-	@override String get blockedHidden => 'This ride would have to be split at a signal station or junction, so this section can\'t be cleared here. Edit the ride instead';
-	@override String get blockedPath => 'Removing this section would change the ride\'s route or date, so it can\'t be cleared here. Edit the ride instead';
-	@override String get blockedNoStop => 'This ride would have to be split at a station where trains in this direction don\'t stop, so this section can\'t be cleared here. Edit the ride instead';
-	@override String get blockedOn => 'This section can\'t be marked as ridden here. Log it from the station picker instead';
+	@override String get blockedHidden => 'Would split at a non-station. Edit the ride instead';
+	@override String get blockedPath => 'Would change the ride\'s route or date. Edit the ride instead';
+	@override String get blockedNoStop => 'Would split where trains don\'t stop. Edit the ride instead';
+	@override String get blockedOn => 'Can\'t be marked here. Log it from the station picker';
 	@override String get visitAdded => 'Marked as visited';
 	@override String get visitRemoved => 'Visit removed';
-	@override String get visitByRide => 'Marked because you boarded or got off here. Edit that ride to change it';
+	@override String get visitByRide => 'From a ride. Edit that ride to change it';
 	@override String get undo => 'Undo';
 	@override String joinsTo({required Object name}) => '${name} →';
 	@override String get visitDated => 'Visit date changed';
@@ -662,9 +666,9 @@ class _Translations$service$en implements Translations$service$ko {
 
 	// Translations
 	@override String get kind => 'Service';
-	@override String get none => 'This service didn\'t run on that date';
+	@override String get none => 'Not running on this date';
 	@override String get save => 'Save ride';
-	@override String get failed => 'This section can\'t be logged. Please check the date';
+	@override String get failed => 'Can\'t be logged. Check the date';
 }
 
 // Path: deleted
@@ -688,7 +692,7 @@ class _Translations$deleted$en implements Translations$deleted$ko {
 		one: 'Delete ${n} ride?',
 		other: 'Delete ${n} rides?',
 	);
-	@override String fileDeleteBody({required Object file}) => 'This deletes every ride imported from ${file}. You can bring them back from Deleted rides in Settings.';
+	@override String fileDeleteBody({required Object file}) => 'Deletes every ride imported from ${file}. Restore from Deleted rides in Settings';
 	@override String get fileDeleteConfirm => 'Delete';
 	@override String get fileDeleteCancel => 'Cancel';
 	@override String fileDeleted({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -724,7 +728,7 @@ class _Translations$collection$en implements Translations$collection$ko {
 	@override String stationGoal({required Object n}) => '${n} stations';
 	@override String get empty => 'Nothing yet';
 	@override String get closed => 'Closed';
-	@override String get closedEmpty => 'None of the sections you rode have closed';
+	@override String get closedEmpty => 'No ridden sections have closed';
 	@override String closedYear({required Object year}) => 'closed in ${year}';
 	@override String closedAfter({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} year after your ride',
@@ -770,7 +774,7 @@ class _Translations$remaining$en implements Translations$remaining$ko {
 	@override String get near => 'Nearby';
 	@override String get operators => 'By operator';
 	@override String get empty => 'No sections left';
-	@override String get nearDenied => 'Location isn\'t available. Turn it on in Settings';
+	@override String get nearDenied => 'Location unavailable. Turn it on in Settings';
 	@override String nearNone({required Object km}) => 'No unridden sections within ${km} km';
 	@override String nearAway({required Object km}) => '${km} km away';
 }
@@ -782,7 +786,7 @@ class _Translations$news$en implements Translations$news$ko {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'The rail network has changed';
+	@override String get title => 'Network changes';
 	@override String get history => 'Network changes';
 	@override String get ok => 'OK';
 	@override String lineOpened({required Object line, required Object km}) => '${line}: ${km} km opened';
@@ -793,8 +797,8 @@ class _Translations$news$en implements Translations$news$ko {
 		one: 'and ${n} more',
 		other: 'and ${n} more',
 	);
-	@override String lineReopened({required Object line, required Object km}) => '${line}: ${km} km opened, so the line is no longer complete';
-	@override String rideDistance({required Object line, required Object before, required Object after}) => '${line} ride changed from ${before} km to ${after} km';
+	@override String lineReopened({required Object line, required Object km}) => '${line}: ${km} km opened, no longer complete';
+	@override String rideDistance({required Object line, required Object before, required Object after}) => '${line} ride: ${before} km → ${after} km';
 	@override String rideReview({required Object line}) => 'Check your ${line} ride';
 }
 
@@ -806,12 +810,12 @@ class _Translations$journey$en implements Translations$journey$ko {
 
 	// Translations
 	@override String get title => 'Log several lines at once';
-	@override String get hint => 'Pick two stations. noriori finds a route, logs each line and groups them into a trip';
+	@override String get hint => 'Pick 2 stations to log the route as a trip';
 	@override String get from => 'From';
 	@override String get to => 'To';
 	@override String get choose => 'Choose';
 	@override String get save => 'Log';
-	@override String get none => 'No connecting route found';
+	@override String get none => 'No connecting route';
 	@override String get stationHint => 'Station name';
 	@override String saved({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'Saved ${n} ride',
@@ -833,7 +837,7 @@ class _Translations$years$en implements Translations$years$ko {
 	@override String get fresh => 'New sections';
 	@override String get busiest => 'Busiest year';
 	@override String get undated => 'No date';
-	@override String get undatedHint => 'Not included in the chart or calendar';
+	@override String get undatedHint => 'Not in the chart or calendar';
 	@override String get empty => 'No dated rides yet';
 	@override String get activityHint => 'Darker days had more rides';
 	@override String get noRides => 'No rides';
@@ -856,17 +860,17 @@ class _Translations$trip$en implements Translations$trip$ko {
 	@override String get save => 'Save';
 	@override String get rename => 'Rename';
 	@override String get dissolve => 'Ungroup trip';
-	@override String get dissolveHint => 'Removes the group. Your rides stay';
+	@override String get dissolveHint => 'Removes the group. Rides stay';
 	@override String get dissolved => 'Trip ungrouped';
 	@override String get made => 'Grouped into a trip';
 	@override String get empty => 'No trips yet';
-	@override String get emptyHint => 'Long-press rides in your log to group them into a trip';
+	@override String get emptyHint => 'Long-press rides to group them into a trip';
 	@override String rides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} ride',
 		other: '${n} rides',
 	);
 	@override String get delete => 'Delete trip and rides';
-	@override String get deleteHint => 'Also deletes the rides in this trip. You can undo for 5 seconds';
+	@override String get deleteHint => 'Also deletes its rides. Undo within 5 seconds';
 	@override String get deleted => 'Trip and rides deleted';
 }
 
@@ -883,8 +887,8 @@ class _Translations$mapSheet$en implements Translations$mapSheet$ko {
 	@override String get viewSection => 'View section';
 	@override String get unmapped => 'Not on map';
 	@override String get visited => 'I\'ve been to this station';
-	@override String get visitedHint => 'Doesn\'t count toward completion. It only fills in the dot on the map';
-	@override String get noVisits => 'No station visits yet. Tap a station on the map to add one';
+	@override String get visitedHint => 'Not counted toward completion. Fills the dot only';
+	@override String get noVisits => 'No station visits. Tap a station on the map to add one';
 	@override String get pickerLabel => 'Lines through this spot';
 	@override String get partlyClosed => 'Closed here';
 	@override String get closed => 'Closed line';
@@ -1019,12 +1023,12 @@ class _Translations$data$notice$en implements Translations$data$notice$ko {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get needsMerge => 'The backup folder has newer rides than this device. Please restore';
+	@override String get needsMerge => 'Newer rides in the backup folder. Restore needed';
 	@override String get failed => 'Automatic backup failed';
-	@override String get folderLost => 'Please choose the backup folder again';
-	@override String get unreadable => 'The backup folder has files that couldn\'t be read';
-	@override String get stale => 'Recent changes haven\'t been backed up in over a week';
-	@override String get noFolder => 'Choose a backup folder to protect your rides';
+	@override String get folderLost => 'Choose the backup folder again';
+	@override String get unreadable => 'Unreadable files in the backup folder';
+	@override String get stale => 'Recent changes not backed up for over a week';
+	@override String get noFolder => 'Choose a backup folder';
 }
 
 // Path: sources.n02
@@ -1144,7 +1148,7 @@ class _Translations$sources$others$en implements Translations$sources$others$ko 
 	// Translations
 	@override String get name => 'Other factual sources';
 	@override String get use => 'Operator publications (official English names and more), Public Transportation Open Data Center, public materials of the National Diet Library and the National Archives of Japan, Japan Post postal code data, station sign photos';
-	@override String get terms => 'Used as factual data. Each data row records its source, and the full list is in data/NOTICE.md in the repository';
+	@override String get terms => 'Used as factual data. Sources are recorded per data row; full list in data/NOTICE.md';
 }
 
 // Path: sources.openFreeMap
@@ -1192,21 +1196,21 @@ extension on TranslationsEn {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
 			'app.name' => 'noriori',
-			'app.loadFailed' => 'Couldn\'t load this. Please reopen the app',
+			'app.loadFailed' => 'Couldn\'t load. Reopen the app',
 			'tabs.map' => 'Map',
 			'tabs.record' => 'Log',
 			'tabs.stats' => 'Stats',
 			'tabs.settings' => 'Settings',
 			'start.loading' => 'Getting ready',
-			'start.updateTitle' => 'Please update the app',
-			'start.updateBody' => 'Your rides were saved with a newer version of noriori. They\'re safe.',
+			'start.updateTitle' => 'App update needed',
+			'start.updateBody' => 'Rides saved by a newer app. They\'re safe',
 			'start.retryTitle' => 'Couldn\'t open your rides',
-			'start.retryBody' => 'Your rides are safe. Please try again in a moment.',
-			'start.restoreTitle' => 'Your ride data is corrupted',
-			'start.restoreBody' => 'We kept the corrupted file. You can restore your rides from a backup.',
+			'start.retryBody' => 'Your rides are safe. Try again in a moment',
+			'start.restoreTitle' => 'Ride data corrupted',
+			'start.restoreBody' => 'The corrupted file is kept. Restore from a backup',
 			'start.retry' => 'Try again',
 			'start.noSpaceTitle' => 'Not enough storage',
-			'start.noSpaceBody' => 'Your rides are safe. Free up some space and try again.',
+			'start.noSpaceBody' => 'Your rides are safe. Free up space and try again',
 			'start.restoreAction' => 'Restore',
 			'map.soloOff' => 'Show all lines',
 			'map.add' => 'Add ride',
@@ -1215,13 +1219,13 @@ extension on TranslationsEn {
 			'map.names' => 'Station names',
 			'map.wholeJapan' => 'Show all of Japan',
 			'map.firstRide' => 'Log your first ride',
-			'map.firstRideHint' => 'Pick a line and tap two stations',
+			'map.firstRideHint' => 'Pick a line and tap 2 stations',
 			'map.left' => ({required Object km}) => '${km} km to go',
 			'map.continueTitle' => 'Continue riding',
 			'map.onlyRidden' => 'Ridden only',
 			'map.sheetHandle' => 'Show all lines in progress',
 			'map.year' => 'Year',
-			'map.yearHint' => 'Shows only what you had ridden by that year',
+			'map.yearHint' => 'Only sections ridden by that year',
 			'map.heat' => 'Prefectures',
 			'record.viaService' => ({required Object name}) => 'Via ${name}',
 			'record.empty' => 'No rides yet',
@@ -1311,7 +1315,7 @@ extension on TranslationsEn {
 			'settings.carryoverHint' => 'When off, sections transferred from JR count as new lines',
 			'search.showOnMap' => 'Show on map',
 			'search.hint' => 'Line or station name',
-			'search.prompt' => 'Find a line or station to start',
+			'search.prompt' => 'Search lines and stations',
 			'search.none' => 'No results',
 			'search.archive' => 'View only',
 			'session.laps' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} lap', other: '${n} laps', ), 
@@ -1325,7 +1329,7 @@ extension on TranslationsEn {
 			'session.dateUnknownHint' => 'Date unknown: stations from all eras, connections as they last were',
 			'session.datePick' => 'Pick from calendar',
 			'session.dateToday' => 'Today',
-			'session.dateBad' => 'Please check the date format',
+			'session.dateBad' => 'Invalid date',
 			'session.apply' => 'Apply',
 			'session.cancel' => 'Cancel',
 			'session.main' => 'Main line',
@@ -1333,11 +1337,11 @@ extension on TranslationsEn {
 			'session.tempTag' => 'Special',
 			'session.tempNotice' => 'No regular passenger trains (special-train days only)',
 			'session.tempPickDay' => 'Pick a special-train day',
-			'session.tempNoRun' => 'No special train ran on this date. Tap a running day above',
+			'session.tempNoRun' => 'No special train on this date. Pick a running day above',
 			'session.pickTo' => 'Pick the arrival station',
 			'session.save' => 'Save ride',
 			'session.summary' => ({required Object from, required Object to, required Object km}) => '${from} → ${to} · ${km} km',
-			'session.noPath' => 'No route found between these two stations',
+			'session.noPath' => 'No route',
 			'session.state.maybe' => '?',
 			'session.state.suspended' => 'Suspended',
 			'session.state.offSeason' => 'Off season',
@@ -1349,15 +1353,12 @@ extension on TranslationsEn {
 			'session.movedTo' => ({required Object name, required Object year}) => 'Moved to ${name} in ${year}',
 			'session.handSince' => ({required Object line, required Object date}) => '${line} from ${date}',
 			'session.handOpen' => 'Open line ›',
-			'session.handNote' => 'Rides here are saved to that line',
-			'session.noticeClosedSub' => 'Only rides before then can be saved',
-			'session.noticeSuspendedSub' => 'Only rides before the suspension can be saved',
-			'session.noticeSeasonSub' => ({required Object from, required Object to}) => 'Runs only ${from}–${to} each year. No service on this date',
-			'session.noticeSeasonAnySub' => ({required Object from, required Object to}) => 'Runs only ${from}–${to} each year',
-			'session.noticeBeforeSub' => 'Rides from the opening day on can be saved',
-			'session.chooseDirection' => 'Which way did you ride?',
+			'session.handNote' => 'Saved to that line',
+			'session.noticeSeasonSub' => ({required Object from, required Object to}) => 'Usually runs ${from}–${to} · No service on this date',
+			'session.noticeSeasonAnySub' => ({required Object from, required Object to}) => 'Usually runs ${from}–${to}',
+			'session.chooseDirection' => 'Choose direction',
 			'session.directionKm' => ({required Object km}) => '${km} km',
-			'session.chooseRelocation' => 'Which alignment did you ride?',
+			'session.chooseRelocation' => 'Choose alignment',
 			'session.relocationOption' => ({required Object date, required Object km}) => 'As of ${date} · ${km} km',
 			'session.dontKnow' => 'Not sure',
 			'session.today' => 'Today',
@@ -1366,9 +1367,9 @@ extension on TranslationsEn {
 			'session.fresh' => ({required Object km}) => 'New: ${km} km',
 			'session.noFresh' => 'Already ridden',
 			'session.change' => ({required Object before, required Object after}) => '${before} → ${after}',
-			'session.nonePickable' => 'No stations are available on this date. Try another date',
-			'session.maybeHint' => 'We couldn\'t confirm it was open on this date',
-			'session.saveFailed' => 'Couldn\'t save. Your rides haven\'t changed',
+			'session.nonePickable' => 'No stations on this date. Change the date',
+			'session.maybeHint' => 'Not confirmed open on this date',
+			'session.saveFailed' => 'Couldn\'t save. No changes made',
 			'session.spokenKm' => ({required Object km}) => '${km} kilometers',
 			'session.spokenTransfer' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} transfer', other: '${n} transfers', ), 
 			'session.spokenFrom' => 'Selected as departure',
@@ -1379,37 +1380,40 @@ extension on TranslationsEn {
 			'session.lap' => 'One full loop',
 			'session.stops' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} station', other: '${n} stations', ), 
 			'session.closedSection' => ({required Object year}) => '~${year} closed',
+			'session.closedOffMap' => ({required Object note}) => '${note} · not on map',
+			'session.closedPartOffMap' => ({required Object note, required Object parts}) => '${note} · ${parts} not on map',
+			'session.stretch' => ({required Object from, required Object to}) => '${from}–${to}',
 			'session.openedSection' => ({required Object year}) => 'Opens in ${year}',
-			'session.archiveStop' => ({required Object name, required Object year}) => '${name} closed in ${year} and can\'t be logged',
-			'session.archiveStopNow' => ({required Object name, required Object year, required Object now}) => '${name} closed in ${year} and can\'t be logged. Now ${now} station',
-			'session.archiveStopNoYear' => ({required Object name}) => '${name} is closed and can\'t be logged',
-			'session.archiveStopNowNoYear' => ({required Object name, required Object now}) => '${name} is closed and can\'t be logged. Now ${now} station',
-			'session.archiveLine' => ({required Object name}) => '${name} is a historic line and can\'t be logged',
+			'session.archiveStop' => ({required Object name, required Object year}) => '${name}: closed in ${year}, can\'t be logged',
+			'session.archiveStopNow' => ({required Object name, required Object year, required Object now}) => '${name}: closed in ${year}, can\'t be logged. Now ${now} station',
+			'session.archiveStopNoYear' => ({required Object name}) => '${name}: closed, can\'t be logged',
+			'session.archiveStopNowNoYear' => ({required Object name, required Object now}) => '${name}: closed, can\'t be logged. Now ${now} station',
+			'session.archiveLine' => ({required Object name}) => '${name}: historic line, can\'t be logged',
 			'session.from' => 'From',
 			'session.to' => 'To',
-			'session.whyClosed' => 'This station wasn\'t open on that date',
-			'session.whyViewSignal' => 'This is a signal or junction, so a ride can\'t start or end here',
-			'session.whyViewNoBoarding' => 'This line doesn\'t stop here, so a ride can\'t start or end here',
-			'session.whyViewStaff' => 'This station doesn\'t serve passengers, so a ride can\'t start or end here',
+			'session.whyClosed' => 'Not open on this date',
+			'session.whyViewSignal' => 'Signal or junction: no boarding or alighting',
+			'session.whyViewNoBoarding' => 'This line doesn\'t stop here',
+			'session.whyViewStaff' => 'No passenger service here',
 			'session.onlyDown' => 'Down only',
 			'session.onlyUp' => 'Up only',
 			'session.onlyOneWay' => 'One way',
 			'session.spokenOnlyDown' => 'Down trains only',
 			'session.spokenOnlyUp' => 'Up trains only',
 			'session.spokenOnlyOneWay' => 'Trains in one direction only',
-			'session.stopDownTitle' => ({required Object name}) => 'Only down trains stop at ${name}',
-			'session.stopUpTitle' => ({required Object name}) => 'Only up trains stop at ${name}',
-			'session.stopOneWayTitle' => ({required Object name}) => 'Trains stop at ${name} in one direction only',
-			'session.towardOnly' => ({required Object name}) => 'You can only ride toward ${name}',
-			'session.sectionTitle' => 'Trains run one way on this section',
-			'session.sectionDetail' => 'No trains run in this direction',
-			'session.aroundTitle' => 'This loop runs one way',
-			'session.aroundDetail' => ({required Object km}) => 'Counted the long way round: ${km} km',
+			'session.stopDownTitle' => ({required Object name}) => '${name}: down trains only',
+			'session.stopUpTitle' => ({required Object name}) => '${name}: up trains only',
+			'session.stopOneWayTitle' => ({required Object name}) => '${name}: one direction only',
+			'session.towardOnly' => ({required Object name}) => 'Boarding only toward ${name}',
+			'session.sectionTitle' => 'One-way section',
+			'session.sectionDetail' => 'No trains in this direction',
+			'session.aroundTitle' => 'One-way loop',
+			'session.aroundDetail' => ({required Object km}) => 'Counted as ${km} km around the loop',
 			'session.reverse' => 'Reverse direction',
 			'session.onlyAlight' => 'Exit only',
-			'session.alightTitle' => 'Alighting-only stop',
-			'session.alightDetail' => 'You can only choose it as your arrival',
-			'session.whySuspended' => 'This section was suspended on that date',
+			'session.alightTitle' => 'Alighting-only station',
+			'session.alightDetail' => 'Arrival only',
+			'session.whySuspended' => 'Suspended on this date',
 			'session.bound' => ({required Object names}) => 'For ${names}',
 			'session.spokenClosed' => ({required Object year}) => 'Closed in ${year}',
 			'session.spokenSuspendedSince' => ({required Object year}) => 'Suspended since ${year}',
@@ -1418,17 +1422,17 @@ extension on TranslationsEn {
 			'session.spokenPastKari' => 'formerly a temporary stop',
 			'session.spokenPastRinji' => 'formerly a seasonal station',
 			'session.spokenBranch' => ({required Object line, required Object next}) => '${line}, branch to ${next}',
-			'session.reverseNow' => ({required Object line}) => 'Trains reverse here and run through to the ${line}',
-			'session.reverseUsed' => ({required Object line}) => 'Trains used to reverse here and run through to the ${line}',
+			'session.reverseNow' => ({required Object line}) => 'Reverses here, through to the ${line}',
+			'session.reverseUsed' => ({required Object line}) => 'Used to reverse here, through to the ${line}',
 			'session.spokenReverse' => 'reverses direction',
 			'session.leaving' => ({required Object name}) => 'From ${name}',
 			'session.progress' => ({required Object num, required Object den, required Object percent}) => '${num} / ${den} km (${percent})',
-			'session.leaveTitle' => 'Your selection will be cleared',
-			'session.leaveBody' => 'If you switch lines, the stations you picked will be cleared.',
+			'session.leaveTitle' => 'Clear selection?',
+			'session.leaveBody' => 'Switching lines clears the stations you picked',
 			'session.leave' => 'Switch',
-			'session.unridableTitle' => 'This section couldn\'t be ridden on that date',
-			'session.unridableSave' => 'On that date the line was closed, not yet open or suspended, or trains didn\'t stop at the chosen station. The ride wasn\'t saved.',
-			'session.unridableDate' => 'On that date the line was closed, not yet open or suspended, or trains didn\'t stop at the chosen station. The date wasn\'t changed.',
+			'session.unridableTitle' => 'Not ridable on this date',
+			'session.unridableSave' => 'Closed, not yet open, suspended or not stopping. Not saved',
+			'session.unridableDate' => 'Closed, not yet open, suspended or not stopping. Date unchanged',
 			'session.unridableOk' => 'OK',
 			'session.repick' => 'Tap another station to start over',
 			'session.closedUnknown' => 'Closed section',
@@ -1439,51 +1443,55 @@ extension on TranslationsEn {
 			'session.spokenOpen' => 'open',
 			'session.spokenPassing' => 'No boarding',
 			'session.spokenRidden' => 'ridden',
-			'data.osBackupLarge' => 'Your records are over 20 MB and may not fit in Android cloud backup. Choose a backup folder',
+			'session.laneTerminus' => 'terminus',
+			'session.spokenLaneNext' => ({required Object line, required Object next}) => '${line}, continues to ${next}',
+			'session.spokenSince' => ({required Object year}) => 'In service from ${year}',
+			'session.spokenNotOpen' => 'Not open yet',
+			'data.osBackupLarge' => 'Over 20 MB: may not fit in Android cloud backup. Choose a backup folder',
 			'data.title' => 'Backup and restore',
 			'data.folder' => 'Backup folder',
-			'data.folderHint' => 'Choose a location that stays after you uninstall the app',
+			'data.folderHint' => 'Choose a location that stays after uninstall',
 			'data.folderNone' => 'Not set',
-			'data.insideApp' => 'This folder is deleted when you uninstall the app. Choose another folder',
+			'data.insideApp' => 'Deleted with the app. Choose another folder',
 			'data.lastBackup' => 'Last backup',
 			'data.never' => 'Never',
-			'data.lastFailed' => 'The last attempt failed',
+			'data.lastFailed' => 'Last backup failed',
 			'data.backupNow' => 'Back up now',
 			'data.restore' => 'Restore',
-			'data.restoreHint' => 'Merges a backup file into your rides. If a ride is in both, the most recent edit is kept, so new rides are never lost.',
-			'data.noFiles' => 'No backup files in this folder',
+			'data.restoreHint' => 'Merges a backup into your rides. For duplicates, the latest edit is kept',
+			'data.noFiles' => 'No backup files',
 			'data.fileRows' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride', other: '${n} rides', ), 
-			'data.fileTooNew' => 'Update the app to read this file',
-			'data.fileUnreadable' => 'This file can\'t be read',
+			'data.fileTooNew' => 'App update needed',
+			'data.fileUnreadable' => 'Unreadable file',
 			'data.merged' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Restored ${n} ride', other: 'Restored ${n} rides', ), 
-			'data.refused' => 'This file can\'t be restored',
+			'data.refused' => 'Can\'t be restored',
 			'data.exportQuarantined' => 'Export the corrupted file',
 			'data.exportHint' => 'Saves a copy to the backup folder',
 			'data.exported' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Exported ${n} file', other: 'Exported ${n} files', ), 
 			'data.finish' => 'Finish and open app',
-			'data.notice.needsMerge' => 'The backup folder has newer rides than this device. Please restore',
+			'data.notice.needsMerge' => 'Newer rides in the backup folder. Restore needed',
 			'data.notice.failed' => 'Automatic backup failed',
-			'data.notice.folderLost' => 'Please choose the backup folder again',
-			'data.notice.unreadable' => 'The backup folder has files that couldn\'t be read',
-			'data.notice.stale' => 'Recent changes haven\'t been backed up in over a week',
-			'data.notice.noFolder' => 'Choose a backup folder to protect your rides',
+			'data.notice.folderLost' => 'Choose the backup folder again',
+			'data.notice.unreadable' => 'Unreadable files in the backup folder',
+			'data.notice.stale' => 'Recent changes not backed up for over a week',
+			'data.notice.noFolder' => 'Choose a backup folder',
 			'data.exportCompat' => 'Export CSV (Noritsubushi format)',
-			'data.exportCompatHint' => 'Sends the same format as Noritsubushi',
+			'data.exportCompatHint' => 'Same format as Noritsubushi',
 			'data.exportFull' => 'Export CSV (full)',
-			'data.exportFullHint' => 'Sends everything, including routes and dates',
+			'data.exportFullHint' => 'Includes routes and dates',
 			'data.exportedUtf8' => ({required Object name}) => 'Saved as UTF-8 because some characters aren\'t supported in Shift-JIS: ${name}',
-			'data.exportFailed' => 'Couldn\'t export',
+			'data.exportFailed' => 'Export failed',
 			'data.exportBackup' => 'Export backup file',
-			'data.exportBackupHint' => 'Sends all your rides as a single file',
+			'data.exportBackupHint' => 'All rides in a single file',
 			'data.restoreFile' => 'Restore from a file',
-			'data.restoreFileHint' => 'Choose a backup file you exported',
+			'data.restoreFileHint' => 'Choose an exported backup file',
 			'importing.title' => 'Import from Noritsubushi',
 			'importing.entryHint' => 'Adds a downloaded CSV to your rides',
-			'importing.hint' => 'Choose the CSV you downloaded from the bottom of Noritsubushi\'s record editing page. Both the plain and comment versions work.',
+			'importing.hint' => 'Choose the CSV from the bottom of Noritsubushi\'s record editing page. Plain or with comments',
 			'importing.choose' => 'Choose file',
-			'importing.refused' => ({required Object name}) => 'Not a Noritsubushi CSV: ${name}. Please choose another file.',
-			'importing.failed' => 'Couldn\'t import. Your rides haven\'t changed.',
-			'importing.undone' => 'Undone. You can pick the removed rides when you import again.',
+			'importing.refused' => ({required Object name}) => 'Not a Noritsubushi CSV: ${name}. Choose another file',
+			'importing.failed' => 'Import failed. No changes made',
+			'importing.undone' => 'Undone. Removed rides can be picked on the next import',
 			'importing.file' => 'File',
 			'importing.fresh' => 'New rides',
 			'importing.rows' => ({required Object count}) => '${count}',
@@ -1491,11 +1499,11 @@ extension on TranslationsEn {
 			'importing.existing' => 'Already in your rides',
 			'importing.deleted' => 'Also restore deleted rides',
 			'importing.missed' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} row with no matching line', other: '${count} rows with no matching line', ), 
-			'importing.missedHint' => 'Kept as rides, but they don\'t count toward completion',
+			'importing.missedHint' => 'Kept as rides, not counted toward completion',
 			'importing.broken' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} row unreadable', other: '${count} rows unreadable', ), 
-			'importing.brokenHint' => 'Malformed rows aren\'t imported',
+			'importing.brokenHint' => 'Malformed, not imported',
 			'importing.kmDiffers' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} row differs in distance', other: '${count} rows differ in distance', ), 
-			'importing.kmDiffersHint' => 'The file\'s distance differs from the app\'s',
+			'importing.kmDiffersHint' => 'File and app distances differ',
 			'importing.kmDiffersRow' => ({required Object raw, required Object km}) => '${raw} → app ${km} km',
 			'importing.nothing' => 'No new rides to import',
 			'importing.confirm' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Import ${count} ride', other: 'Import ${count} rides', ), 
@@ -1503,14 +1511,14 @@ extension on TranslationsEn {
 			'importing.undated' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} row added without a date', other: '${count} rows added without a date', ), 
 			'importing.close' => 'Close',
 			'importing.undo' => 'Undo',
-			'importing.fullHint' => ({required Object count}) => 'A full noriori export. Only rides you don\'t already have are added (${count} in the file).',
+			'importing.fullHint' => ({required Object count}) => 'Full noriori export. Adds only missing rides (${count} in the file)',
 			'importing.merged' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Added ${n} ride', other: 'Added ${n} rides', ), 
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
 			'ticket.undo' => 'Undo',
 			'ticket.noDate' => 'Date unknown',
 			'sources.title' => 'Data sources',
-			'sources.intro' => 'Built from facts such as names, distances and dates gathered from several sources. noriori data is released under CC BY-SA 4.0. Track shapes follow the terms of each original source, and only the OSM track file is ODbL 1.0.',
+			'sources.intro' => 'Facts such as names, distances and dates come from several sources. noriori data: CC BY-SA 4.0. Track shapes follow each source\'s terms; only the OSM track file is ODbL 1.0',
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
 			'sources.n02.use' => 'Track geometry, station coordinate corrections',
 			'sources.n02.terms' => 'MLIT. CC BY 4.0 for editions from 2020; earlier editions under the 国土数値情報 terms of use. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
@@ -1540,7 +1548,7 @@ extension on TranslationsEn {
 			'sources.noritsubushi.terms' => 'Factual data only',
 			'sources.others.name' => 'Other factual sources',
 			'sources.others.use' => 'Operator publications (official English names and more), Public Transportation Open Data Center, public materials of the National Diet Library and the National Archives of Japan, Japan Post postal code data, station sign photos',
-			'sources.others.terms' => 'Used as factual data. Each data row records its source, and the full list is in data/NOTICE.md in the repository',
+			'sources.others.terms' => 'Used as factual data. Sources are recorded per data row; full list in data/NOTICE.md',
 			'sources.openFreeMap.name' => 'OpenFreeMap',
 			'sources.openFreeMap.use' => 'Base map',
 			'sources.openFreeMap.terms' => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap',
@@ -1552,7 +1560,7 @@ extension on TranslationsEn {
 			'sources.noto.terms' => 'SIL OFL 1.1. Full text in Open source licenses',
 			'editRide.saved' => 'Saved',
 			'editRide.transfers' => 'Changed trains here',
-			'editRide.transfersHint' => 'Pick the stations on this ride where you got off and changed',
+			'editRide.transfersHint' => 'Pick the stations where you changed',
 			'editRide.title' => 'Edit ride',
 			'editRide.missing' => 'Ride not found',
 			'editRide.date' => 'Ride date',
@@ -1564,38 +1572,38 @@ extension on TranslationsEn {
 			'editRide.toAlighted' => 'Got off at the arrival station',
 			'editRide.save' => 'Save',
 			'editRide.delete' => 'Delete',
-			'editRide.unridable' => 'On that date the line was closed, not yet open or suspended, or trains didn\'t stop at the recorded station. Your ride hasn\'t changed.',
-			'editRide.failed' => 'Couldn\'t save. Your rides haven\'t changed',
+			'editRide.unridable' => 'Closed, not yet open, suspended or not stopping. No changes made',
+			'editRide.failed' => 'Couldn\'t save. No changes made',
 			'lineDetail.soloMap' => 'Show only this line on the map',
 			'lineDetail.current' => 'Current',
 			'lineDetail.allTime' => 'All time',
 			'lineDetail.km' => ({required Object num, required Object den}) => '${num} / ${den} km',
 			'lineDetail.completeCurrent' => 'Completed (current)',
-			'lineDetail.selfScore' => 'Not counted in your totals. Progress is based on this line alone',
+			'lineDetail.selfScore' => 'Not in your totals. Progress is for this line alone',
 			'lineDetail.open' => 'Line details',
 			'lineDetail.record' => 'Log a ride on this line',
 			'lineDetail.clear' => 'Clear all rides on this line',
-			'lineDetail.hint' => 'Tap a section to mark it as ridden or not. Long-press and drag to change several at once. Tap a station dot to mark it as visited',
+			'lineDetail.hint' => 'Tap a section: ridden or not · Long-press and drag: several sections · Tap a station dot: visited or not',
 			'lineDetail.sectionRidden' => ({required Object from, required Object to}) => '${from} to ${to}, ridden. Tap to clear',
 			'lineDetail.sectionOpen' => ({required Object from, required Object to}) => '${from} to ${to}, not ridden. Tap to mark as ridden',
 			'lineDetail.stopNode' => ({required Object name}) => 'Mark visit at ${name}',
 			'lineDetail.turnedOff' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Updated ${n} ride', other: 'Updated ${n} rides', ), 
 			'lineDetail.turnedOn' => 'Marked as ridden',
 			'lineDetail.restored' => 'Ride restored',
-			'lineDetail.blockedHidden' => 'This ride would have to be split at a signal station or junction, so this section can\'t be cleared here. Edit the ride instead',
-			'lineDetail.blockedPath' => 'Removing this section would change the ride\'s route or date, so it can\'t be cleared here. Edit the ride instead',
-			'lineDetail.blockedNoStop' => 'This ride would have to be split at a station where trains in this direction don\'t stop, so this section can\'t be cleared here. Edit the ride instead',
-			'lineDetail.blockedOn' => 'This section can\'t be marked as ridden here. Log it from the station picker instead',
+			'lineDetail.blockedHidden' => 'Would split at a non-station. Edit the ride instead',
+			'lineDetail.blockedPath' => 'Would change the ride\'s route or date. Edit the ride instead',
+			'lineDetail.blockedNoStop' => 'Would split where trains don\'t stop. Edit the ride instead',
+			'lineDetail.blockedOn' => 'Can\'t be marked here. Log it from the station picker',
 			'lineDetail.visitAdded' => 'Marked as visited',
 			'lineDetail.visitRemoved' => 'Visit removed',
-			'lineDetail.visitByRide' => 'Marked because you boarded or got off here. Edit that ride to change it',
+			'lineDetail.visitByRide' => 'From a ride. Edit that ride to change it',
 			'lineDetail.undo' => 'Undo',
 			'lineDetail.joinsTo' => ({required Object name}) => '${name} →',
 			'lineDetail.visitDated' => 'Visit date changed',
 			'service.kind' => 'Service',
-			'service.none' => 'This service didn\'t run on that date',
+			'service.none' => 'Not running on this date',
 			'service.save' => 'Save ride',
-			'service.failed' => 'This section can\'t be logged. Please check the date',
+			'service.failed' => 'Can\'t be logged. Check the date',
 			'deleted.fileOldest' => 'Earlier imports',
 			'deleted.title' => 'Deleted rides',
 			'deleted.empty' => 'No deleted rides',
@@ -1604,7 +1612,7 @@ extension on TranslationsEn {
 			'deleted.fileRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride', other: '${n} rides', ), 
 			'deleted.fileDelete' => 'Delete all',
 			'deleted.fileDeleteTitle' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Delete ${n} ride?', other: 'Delete ${n} rides?', ), 
-			'deleted.fileDeleteBody' => ({required Object file}) => 'This deletes every ride imported from ${file}. You can bring them back from Deleted rides in Settings.',
+			'deleted.fileDeleteBody' => ({required Object file}) => 'Deletes every ride imported from ${file}. Restore from Deleted rides in Settings',
 			'deleted.fileDeleteConfirm' => 'Delete',
 			'deleted.fileDeleteCancel' => 'Cancel',
 			'deleted.fileDeleted' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Deleted ${n} ride', other: 'Deleted ${n} rides', ), 
@@ -1619,7 +1627,7 @@ extension on TranslationsEn {
 			'collection.stationGoal' => ({required Object n}) => '${n} stations',
 			'collection.empty' => 'Nothing yet',
 			'collection.closed' => 'Closed',
-			'collection.closedEmpty' => 'None of the sections you rode have closed',
+			'collection.closedEmpty' => 'No ridden sections have closed',
 			'collection.closedYear' => ({required Object year}) => 'closed in ${year}',
 			'collection.closedAfter' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} year after your ride', other: '${n} years after your ride', ), 
 			'collection.closedTotal' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} section you can no longer ride · ${km} km', other: '${n} sections you can no longer ride · ${km} km', ), 
@@ -1635,10 +1643,10 @@ extension on TranslationsEn {
 			'remaining.near' => 'Nearby',
 			'remaining.operators' => 'By operator',
 			'remaining.empty' => 'No sections left',
-			'remaining.nearDenied' => 'Location isn\'t available. Turn it on in Settings',
+			'remaining.nearDenied' => 'Location unavailable. Turn it on in Settings',
 			'remaining.nearNone' => ({required Object km}) => 'No unridden sections within ${km} km',
 			'remaining.nearAway' => ({required Object km}) => '${km} km away',
-			'news.title' => 'The rail network has changed',
+			'news.title' => 'Network changes',
 			'news.history' => 'Network changes',
 			'news.ok' => 'OK',
 			'news.lineOpened' => ({required Object line, required Object km}) => '${line}: ${km} km opened',
@@ -1646,16 +1654,16 @@ extension on TranslationsEn {
 			'news.stationOpened' => ({required Object station, required Object line}) => '${station} station opened (${line})',
 			'news.stationClosed' => ({required Object station, required Object line}) => '${station} station closed (${line})',
 			'news.more' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'and ${n} more', other: 'and ${n} more', ), 
-			'news.lineReopened' => ({required Object line, required Object km}) => '${line}: ${km} km opened, so the line is no longer complete',
-			'news.rideDistance' => ({required Object line, required Object before, required Object after}) => '${line} ride changed from ${before} km to ${after} km',
+			'news.lineReopened' => ({required Object line, required Object km}) => '${line}: ${km} km opened, no longer complete',
+			'news.rideDistance' => ({required Object line, required Object before, required Object after}) => '${line} ride: ${before} km → ${after} km',
 			'news.rideReview' => ({required Object line}) => 'Check your ${line} ride',
 			'journey.title' => 'Log several lines at once',
-			'journey.hint' => 'Pick two stations. noriori finds a route, logs each line and groups them into a trip',
+			'journey.hint' => 'Pick 2 stations to log the route as a trip',
 			'journey.from' => 'From',
 			'journey.to' => 'To',
 			'journey.choose' => 'Choose',
 			'journey.save' => 'Log',
-			'journey.none' => 'No connecting route found',
+			'journey.none' => 'No connecting route',
 			'journey.stationHint' => 'Station name',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Saved ${n} ride', other: 'Saved ${n} rides', ), 
 			'years.title' => 'By year',
@@ -1665,7 +1673,7 @@ extension on TranslationsEn {
 			'years.fresh' => 'New sections',
 			'years.busiest' => 'Busiest year',
 			'years.undated' => 'No date',
-			'years.undatedHint' => 'Not included in the chart or calendar',
+			'years.undatedHint' => 'Not in the chart or calendar',
 			'years.empty' => 'No dated rides yet',
 			'years.activityHint' => 'Darker days had more rides',
 			'years.noRides' => 'No rides',
@@ -1676,14 +1684,14 @@ extension on TranslationsEn {
 			'trip.save' => 'Save',
 			'trip.rename' => 'Rename',
 			'trip.dissolve' => 'Ungroup trip',
-			'trip.dissolveHint' => 'Removes the group. Your rides stay',
+			'trip.dissolveHint' => 'Removes the group. Rides stay',
 			'trip.dissolved' => 'Trip ungrouped',
 			'trip.made' => 'Grouped into a trip',
 			'trip.empty' => 'No trips yet',
-			'trip.emptyHint' => 'Long-press rides in your log to group them into a trip',
+			'trip.emptyHint' => 'Long-press rides to group them into a trip',
 			'trip.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride', other: '${n} rides', ), 
 			'trip.delete' => 'Delete trip and rides',
-			'trip.deleteHint' => 'Also deletes the rides in this trip. You can undo for 5 seconds',
+			'trip.deleteHint' => 'Also deletes its rides. Undo within 5 seconds',
 			'trip.deleted' => 'Trip and rides deleted',
 			'mapSheet.beyond' => 'Closed section beyond this station',
 			'mapSheet.unlocated' => 'Exact location unknown',
@@ -1691,20 +1699,20 @@ extension on TranslationsEn {
 			'mapSheet.viewSection' => 'View section',
 			'mapSheet.unmapped' => 'Not on map',
 			'mapSheet.visited' => 'I\'ve been to this station',
-			'mapSheet.visitedHint' => 'Doesn\'t count toward completion. It only fills in the dot on the map',
-			'mapSheet.noVisits' => 'No station visits yet. Tap a station on the map to add one',
+			'mapSheet.visitedHint' => 'Not counted toward completion. Fills the dot only',
+			'mapSheet.noVisits' => 'No station visits. Tap a station on the map to add one',
 			'mapSheet.pickerLabel' => 'Lines through this spot',
 			'mapSheet.partlyClosed' => 'Closed here',
 			'mapSheet.closed' => 'Closed line',
 			'prefNames.0' => 'Hokkaido',
 			'prefNames.1' => 'Aomori',
 			'prefNames.2' => 'Iwate',
+			_ => null,
+		} ?? switch (path) {
 			'prefNames.3' => 'Miyagi',
 			'prefNames.4' => 'Akita',
 			'prefNames.5' => 'Yamagata',
 			'prefNames.6' => 'Fukushima',
-			_ => null,
-		} ?? switch (path) {
 			'prefNames.7' => 'Ibaraki',
 			'prefNames.8' => 'Tochigi',
 			'prefNames.9' => 'Gunma',

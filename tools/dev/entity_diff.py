@@ -48,5 +48,14 @@ def main():
     nl=[x for x in sorted(set(old['name'])-set(new['name'])) if '|'.join(x.split('|')[:2]) in keep]
     print('이름 행 바뀜·빠짐',len(nl),nl[:6])
     print('사유 없이 빠진 것',bad)
+    # 사유표(removed.json)의 만료: 다시 생긴 실체나 기준판에 애초 없던 것의 행. 남겨 두면 그 실체가 정말 사라져도 조용히 넘어간다
+    stale=[]
+    for key in removed:
+        k,_,x=key.partition(':')
+        if k=='line_stop':
+            l,_,n=x.partition('|');o=n in old['line_stops'].get(l,[]);w=n in new['line_stops'].get(l,[])
+        else:o=x in old.get(k,[]);w=x in new.get(k,[])
+        if w or not o:stale.append(key)
+    print('만료된 사유',len(stale),stale[:8])
     sys.exit(1 if bad else 0)
 main()

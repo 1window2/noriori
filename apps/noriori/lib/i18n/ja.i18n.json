@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "noriori",
-    "loadFailed": "読み込めませんでした。アプリを開き直してください"
+    "loadFailed": "読み込み失敗・アプリの再起動が必要"
   },
   "tabs": {
     "map": "地図",
@@ -10,16 +10,16 @@
     "settings": "設定"
   },
   "start": {
-    "loading": "準備しています",
-    "updateTitle": "アプリを更新してください",
-    "updateBody": "記録はこのアプリより新しいバージョンで保存されています。記録はそのまま残っています。",
-    "retryTitle": "記録を開けませんでした",
-    "retryBody": "記録はそのまま残っています。しばらくしてからもう一度お試しください。",
-    "restoreTitle": "記録ファイルが破損しています",
-    "restoreBody": "破損したファイルは保管しました。バックアップファイルから復元できます。",
+    "loading": "準備中",
+    "updateTitle": "アプリの更新が必要",
+    "updateBody": "より新しいアプリで保存された記録。記録はそのまま保管中",
+    "retryTitle": "記録の読み込み失敗",
+    "retryBody": "記録は無事。しばらくしてから再試行",
+    "restoreTitle": "記録ファイルの破損",
+    "restoreBody": "破損ファイルは保管済。バックアップから復元可能",
     "retry": "再試行",
-    "noSpaceTitle": "空き容量が足りません",
-    "noSpaceBody": "記録はそのまま残っています。空き容量を確保してからもう一度お試しください。",
+    "noSpaceTitle": "空き容量不足",
+    "noSpaceBody": "記録は無事。空き容量の確保後に再試行",
     "restoreAction": "復元する"
   },
   "map": {
@@ -29,20 +29,20 @@
     "closed": "廃線",
     "names": "駅名",
     "wholeJapan": "全国を表示",
-    "firstRide": "最初の乗車を記録しましょう",
-    "firstRideHint": "路線を選んで2駅をタップするだけです",
+    "firstRide": "最初の乗車を記録",
+    "firstRideHint": "路線を選んで2駅をタップ",
     "left": "残り $km km",
     "continueTitle": "乗りつぶし中の路線",
     "onlyRidden": "乗車済のみ",
     "sheetHandle": "乗りつぶし中の路線一覧を開く",
     "year": "年",
-    "yearHint": "その年までに乗った区間だけ色が付きます",
+    "yearHint": "その年までの乗車区間のみ色表示",
     "heat": "都道府県"
   },
   "record": {
     "viaService": "$nameで乗車",
-    "empty": "まだ記録がありません",
-    "emptyHint": "路線一覧や検索から最初の乗車を記録しましょう",
+    "empty": "記録なし",
+    "emptyHint": "路線一覧や検索から最初の乗車を記録",
     "add": "記録を追加",
     "dateUnknown": "日付不明",
     "status": {
@@ -52,7 +52,7 @@
       "invalid": "要確認",
       "error": "計算失敗"
     },
-    "deleted": "記録を削除しました",
+    "deleted": "記録を削除済",
     "undo": "元に戻す",
     "delete": "削除",
     "km": "$km km",
@@ -89,14 +89,14 @@
       "complete": "完乗"
     },
     "lineSub": "$era · $num / $den km · $percent",
-    "filterEmpty": "該当する路線がありません",
+    "filterEmpty": "該当路線なし",
     "picked": "$count件選択",
     "pickAll": "すべて"
   },
   "stats": {
     "decade": "$year年代",
     "totalRidden": "累計乗車距離 $km km",
-    "empty": "記録を追加すると完乗率が表示されます",
+    "empty": "記録を追加すると完乗率を表示",
     "current": "現行",
     "allTime": "廃線含む",
     "ridden": "$num / $den km",
@@ -149,13 +149,13 @@
     "themeDark": "ダーク",
     "themeSystem": "システム設定",
     "carryover": "事業者変更時に記録を引き継ぐ",
-    "carryoverHint": "オフにするとJRから移管された区間を新しい路線として数えます"
+    "carryoverHint": "オフにするとJRから移管された区間は新路線として集計"
   },
   "search": {
     "showOnMap": "地図で見る",
     "hint": "路線名・駅名",
-    "prompt": "路線や駅を検索して始めましょう",
-    "none": "見つかりませんでした",
+    "prompt": "路線・駅を検索",
+    "none": "検索結果なし",
     "archive": "閲覧のみ"
   },
   "session": {
@@ -173,22 +173,22 @@
     "dateTitle": "乗車日",
     "dateHint": "2015, 2015-03, 2015-03-14, 198X",
     "dateUnknown": "日付不明",
-    "dateUnknownHint": "日付不明：駅は全期間、直通・乗換は最後の状態で表示します",
+    "dateUnknownHint": "日付不明・駅は全期間、直通・乗換は最後の状態",
     "datePick": "カレンダーから選ぶ",
     "dateToday": "今日",
-    "dateBad": "日付の形式を確認してください",
+    "dateBad": "日付の形式エラー",
     "apply": "適用",
     "cancel": "キャンセル",
     "main": "本線",
-    "pickFrom": "乗車駅を選んでください",
+    "pickFrom": "乗車駅を選択",
     "tempTag": "臨時",
     "tempNotice": "定期旅客列車なし（臨時列車の運行日のみ記録可）",
-    "tempPickDay": "臨時列車の運行日を選んでください",
-    "tempNoRun": "この日は臨時列車が走っていません。上の運行日を押してください",
-    "pickTo": "降車駅を選んでください",
+    "tempPickDay": "臨時列車の運行日を選択",
+    "tempNoRun": "この日は臨時列車なし・上の運行日を選択",
+    "pickTo": "降車駅を選択",
     "save": "記録する",
     "summary": "$from → $to · $km km",
-    "noPath": "この2駅の間の経路が見つかりませんでした",
+    "noPath": "経路なし",
     "state": {
       "maybe": "?",
       "suspended": "運休",
@@ -202,26 +202,23 @@
     "movedTo": "${year}年 ${name}へ移転",
     "handSince": "$dateから$line",
     "handOpen": "路線を見る ›",
-    "handNote": "この区間はその路線で記録されます",
-    "noticeClosedSub": "それより前の日付でのみ記録できます",
-    "noticeSuspendedSub": "運休前の日付でのみ記録できます",
-    "noticeSeasonSub": "例年$from月～$to月のみ運行。この日は運行していません",
-    "noticeSeasonAnySub": "例年$from月～$to月のみ運行",
-    "noticeBeforeSub": "開業後の日付で記録できます",
-    "chooseDirection": "どちら回りで乗りましたか？",
+    "handNote": "移管先の路線で記録",
+    "noticeSeasonSub": "例年$from月～$to月運行・この日は運休",
+    "noticeSeasonAnySub": "例年$from月～$to月運行",
+    "chooseDirection": "方向を選択",
     "directionKm": "$km km",
-    "chooseRelocation": "どの時期の線路でしたか？",
+    "chooseRelocation": "線路の時期を選択",
     "relocationOption": "$date時点 · $km km",
     "dontKnow": "わからない",
     "today": "今日",
     "findStop": "駅を検索",
     "meta": "$operator · $km",
     "fresh": "新規乗車 $km km",
-    "noFresh": "乗車済の区間です",
+    "noFresh": "乗車済の区間",
     "change": "$before → $after",
-    "nonePickable": "この日付に選べる駅がありません。乗車日を変えてみてください",
-    "maybeHint": "この日付に営業していたか確認できていません",
-    "saveFailed": "保存できませんでした。記録は変わっていません",
+    "nonePickable": "この日は選択可能な駅なし・乗車日の変更が必要",
+    "maybeHint": "この日の営業は未確認",
+    "saveFailed": "保存失敗・記録の変更なし",
     "spokenKm": "$kmキロメートル",
     "spokenTransfer": {
       "other": "乗換 $n路線"
@@ -236,37 +233,40 @@
       "other": "$n駅"
     },
     "closedSection": "~$year 廃止",
+    "closedOffMap": "$note・地図になし",
+    "closedPartOffMap": "$note・$parts 地図になし",
+    "stretch": "$from〜$to",
     "openedSection": "$year年開業",
-    "archiveStop": "$name（$year年廃止）は記録対象外です",
-    "archiveStopNow": "$name（$year年廃止）は記録対象外です。現在の$now駅の位置",
-    "archiveStopNoYear": "$name（廃止）は記録対象外です",
-    "archiveStopNowNoYear": "$name（廃止）は記録対象外です。現在の$now駅の位置",
-    "archiveLine": "$nameは記録対象外です",
+    "archiveStop": "$name: 廃止（$year年）・記録対象外",
+    "archiveStopNow": "$name: 廃止（$year年）・記録対象外・現$now駅の位置",
+    "archiveStopNoYear": "$name: 廃止・記録対象外",
+    "archiveStopNowNoYear": "$name: 廃止・記録対象外・現$now駅の位置",
+    "archiveLine": "$name: 過去の路線・記録対象外",
     "from": "乗車",
     "to": "降車",
-    "whyClosed": "その日付には営業していなかった駅です",
-    "whyViewSignal": "信号場・分岐点のため、ここで記録を始めたり終えたりできません",
-    "whyViewNoBoarding": "この路線はこの駅に止まらないため、ここで記録を始めたり終えたりできません",
-    "whyViewStaff": "旅客を扱わない駅のため、ここで記録を始めたり終えたりできません",
+    "whyClosed": "この日は営業していない駅",
+    "whyViewSignal": "信号場・分岐点：乗降不可",
+    "whyViewNoBoarding": "この路線の列車は通過：乗降不可",
+    "whyViewStaff": "旅客扱いなし：乗降不可",
     "onlyDown": "下りのみ",
     "onlyUp": "上りのみ",
     "onlyOneWay": "片方向のみ",
     "spokenOnlyDown": "下り列車のみ停車",
     "spokenOnlyUp": "上り列車のみ停車",
     "spokenOnlyOneWay": "片方向の列車のみ停車",
-    "stopDownTitle": "$nameには下り列車のみ停車します",
-    "stopUpTitle": "$nameには上り列車のみ停車します",
-    "stopOneWayTitle": "$nameには片方向の列車のみ停車します",
-    "towardOnly": "$name方面にのみ乗車できます",
-    "sectionTitle": "一方向にのみ運転する区間です",
-    "sectionDetail": "この方向には列車が走っていません",
-    "aroundTitle": "一方向にのみ回る区間です",
-    "aroundDetail": "回り道の$km kmとして数えます",
+    "stopDownTitle": "$name：下りのみ停車",
+    "stopUpTitle": "$name：上りのみ停車",
+    "stopOneWayTitle": "$name：片方向のみ停車",
+    "towardOnly": "$name方面のみ乗車可能",
+    "sectionTitle": "一方通行の区間",
+    "sectionDetail": "この方向の列車なし",
+    "aroundTitle": "一方通行の循環区間",
+    "aroundDetail": "循環距離$km kmで集計",
     "reverse": "方向を反転",
     "onlyAlight": "降車専用",
-    "alightTitle": "降車専用の駅です",
-    "alightDetail": "降車駅としてのみ選べます",
-    "whySuspended": "その日付には運休中の区間です",
+    "alightTitle": "降車専用駅",
+    "alightDetail": "降車駅としてのみ選択可能",
+    "whySuspended": "この日は運休中の区間",
     "bound": "$names\u2060方\u2060面",
     "spokenClosed": "$year年廃止",
     "spokenSuspendedSince": "$year年から運休",
@@ -275,19 +275,19 @@
     "spokenPastKari": "かつての仮乗降場",
     "spokenPastRinji": "かつての臨時駅",
     "spokenBranch": "$line、$next方面の分岐",
-    "reverseNow": "この駅で進行方向を変えて$lineへ直通します",
-    "reverseUsed": "この駅で進行方向を変えて$lineへ直通する列車がありました",
+    "reverseNow": "進行方向を変えて$lineへ直通",
+    "reverseUsed": "進行方向を変えて$lineへ直通（過去）",
     "spokenReverse": "スイッチバック",
     "leaving": "$nameから乗車",
     "progress": "$num / $den km ($percent)",
-    "leaveTitle": "選択が解除されます",
-    "leaveBody": "別の路線に移動すると、選択中の駅は解除されます。",
+    "leaveTitle": "選択中の駅を解除",
+    "leaveBody": "別の路線へ移動すると選択中の駅を解除",
     "leave": "移動する",
-    "unridableTitle": "その日付には乗れない区間です",
-    "unridableSave": "その日は廃止後か開業前、運休中だったか、選んだ駅に列車が停まっていませんでした。記録していません。",
-    "unridableDate": "その日は廃止後か開業前、運休中だったか、選んだ駅に列車が停まっていませんでした。乗車日は変更していません。",
+    "unridableTitle": "この日は乗車不可の区間",
+    "unridableSave": "廃止・開業前・運休または通過・記録なし",
+    "unridableDate": "廃止・開業前・運休または通過・乗車日の変更なし",
     "unridableOk": "OK",
-    "repick": "別の駅をタップすると選び直せます",
+    "repick": "別の駅をタップして選び直し",
     "closedUnknown": "廃止区間",
     "suspendedSection": "運休中",
     "seasonSection": "季節運行",
@@ -295,64 +295,68 @@
     "relocationNew": "新線 · $km km",
     "spokenOpen": "営業中",
     "spokenPassing": "旅客扱いなし",
-    "spokenRidden": "乗車済み"
+    "spokenRidden": "乗車済み",
+    "laneTerminus": "終点",
+    "spokenLaneNext": "$line、$nextへ続く",
+    "spokenSince": "$year年から営業",
+    "spokenNotOpen": "開業前"
   },
   "data": {
-    "osBackupLarge": "記録ファイルが20MBを超え、Androidのクラウドバックアップに含まれない場合があります。バックアップフォルダを選んでください",
+    "osBackupLarge": "記録ファイル20MB超・Androidのクラウドバックアップ対象外の可能性・バックアップフォルダの選択が必要",
     "title": "バックアップと復元",
     "folder": "バックアップフォルダ",
-    "folderHint": "アプリを削除しても残る場所を選んでください",
+    "folderHint": "アプリ削除後も残る場所を選択",
     "folderNone": "未選択",
-    "insideApp": "アプリを削除すると一緒に消える場所です。別のフォルダを選んでください",
+    "insideApp": "アプリ削除時に消える場所・別のフォルダを選択",
     "lastBackup": "最終バックアップ",
     "never": "なし",
-    "lastFailed": "前回のバックアップに失敗しました",
+    "lastFailed": "前回のバックアップ失敗",
     "backupNow": "今すぐバックアップ",
     "restore": "復元",
-    "restoreHint": "バックアップファイルを現在の記録に統合します。同じ記録は後から編集した方が残るので、新しい記録は消えません。",
-    "noFiles": "このフォルダにバックアップファイルがありません",
+    "restoreHint": "バックアップファイルを現在の記録に統合。同じ記録は後に編集した方を保持",
+    "noFiles": "バックアップファイルなし",
     "fileRows": {
       "other": "記録 $n件"
     },
-    "fileTooNew": "アプリを更新すると読み込めます",
-    "fileUnreadable": "読み込めないファイルです",
+    "fileTooNew": "アプリの更新が必要",
+    "fileUnreadable": "読み込めないファイル",
     "merged": {
-      "other": "$n件を取り込みました"
+      "other": "$n件を復元"
     },
-    "refused": "このファイルは復元できません",
+    "refused": "復元できないファイル",
     "exportQuarantined": "破損したファイルを書き出す",
-    "exportHint": "バックアップフォルダにコピーを保存します",
+    "exportHint": "バックアップフォルダにコピーを保存",
     "exported": {
-      "other": "$n個のファイルを書き出しました"
+      "other": "$n個のファイルを書き出し済"
     },
     "finish": "復元を完了して始める",
     "notice": {
-      "needsMerge": "バックアップフォルダにこの端末より新しい記録があります。復元してください",
-      "failed": "自動バックアップに失敗しました",
-      "folderLost": "バックアップフォルダを選び直してください",
-      "unreadable": "バックアップフォルダに読み込めないファイルがあります",
-      "stale": "変更した記録が1週間以上バックアップされていません",
-      "noFolder": "バックアップフォルダを選んで記録を守りましょう"
+      "needsMerge": "バックアップフォルダにより新しい記録あり・復元が必要",
+      "failed": "自動バックアップ失敗",
+      "folderLost": "バックアップフォルダの再選択が必要",
+      "unreadable": "バックアップフォルダに読み込めないファイルあり",
+      "stale": "最近の変更が1週間以上未バックアップ",
+      "noFolder": "バックアップフォルダの選択が必要"
     },
     "exportCompat": "CSV書き出し (乗りつぶしオンライン互換)",
-    "exportCompatHint": "乗りつぶしオンラインと同じ形式で送ります",
+    "exportCompatHint": "乗りつぶしオンラインと同じ形式",
     "exportFull": "CSV書き出し (完全版)",
-    "exportFullHint": "経路と日付まで含めて送ります",
-    "exportedUtf8": "シフトJISにない文字があるためUTF-8で保存しました: $name",
-    "exportFailed": "書き出せませんでした",
+    "exportFullHint": "経路・日付を含む",
+    "exportedUtf8": "シフトJISにない文字のためUTF-8で保存: $name",
+    "exportFailed": "書き出し失敗",
     "exportBackup": "バックアップを書き出す",
-    "exportBackupHint": "今の記録を1つのファイルにして送ります",
+    "exportBackupHint": "全記録を1つのファイルに書き出し",
     "restoreFile": "ファイルから復元",
-    "restoreFileHint": "書き出したバックアップを選びます"
+    "restoreFileHint": "書き出したバックアップを選択"
   },
   "importing": {
     "title": "乗りつぶしオンラインから取り込む",
-    "entryHint": "ダウンロードしたCSVを現在の記録に追加します",
-    "hint": "乗りつぶしオンラインの「登録した記録を編集する」画面の下部からダウンロードしたCSVファイルを選んでください。コメント付きのCSVも使えます。",
+    "entryHint": "ダウンロードしたCSVを現在の記録に追加",
+    "hint": "乗りつぶしオンライン「登録した記録を編集する」画面下部のCSVを選択。コメント付きも可",
     "choose": "ファイルを選ぶ",
-    "refused": "乗りつぶしオンラインのCSVではありません: $name。別のファイルを選んでください。",
-    "failed": "取り込めませんでした。記録は変わっていません。",
-    "undone": "元に戻しました。削除した記録は再度取り込むときに選べます。",
+    "refused": "乗りつぶしオンラインのCSVではないファイル: $name・別のファイルを選択",
+    "failed": "取り込み失敗・記録の変更なし",
+    "undone": "元に戻し済・削除した記録は再取り込み時に選択可能",
     "file": "ファイル",
     "fresh": "新しい記録",
     "rows": "$count件",
@@ -362,31 +366,31 @@
     "missed": {
       "other": "一致しなかった行 $count件"
     },
-    "missedHint": "記録としては残りますが完乗率には含まれません",
+    "missedHint": "記録に残り、完乗率の対象外",
     "broken": {
       "other": "読み込めなかった行 $count件"
     },
-    "brokenHint": "形式が崩れているため取り込みません",
+    "brokenHint": "形式エラーのため対象外",
     "kmDiffers": {
       "other": "距離が異なる行 $count件"
     },
-    "kmDiffersHint": "ファイルの距離とアプリの距離が異なります",
+    "kmDiffersHint": "ファイルとアプリの距離の差",
     "kmDiffersRow": "$raw → アプリ ${km}km",
-    "nothing": "新しく取り込む記録はありません",
+    "nothing": "新しく取り込む記録なし",
     "confirm": {
       "other": "$count件を取り込む"
     },
     "done": {
-      "other": "$count件を取り込みました"
+      "other": "$count件を取り込み済"
     },
     "undated": {
       "other": "日付不明で取り込んだ行 $count件"
     },
     "close": "閉じる",
     "undo": "元に戻す",
-    "fullHint": "noriori完全版です。記録$count件のうち、ないものだけを追加します。",
+    "fullHint": "noriori完全版・記録$count件のうち未登録分のみ追加",
     "merged": {
-      "other": "$n件を追加しました"
+      "other": "$n件を追加"
     }
   },
   "ticket": {
@@ -397,7 +401,7 @@
   },
   "sources": {
     "title": "データの出典",
-    "intro": "名称、距離、日付などの事実情報を複数の出典から集めて作成しました。norioriのデータはCC BY-SA 4.0で配布します。線路形状は下記の原資料の条件に従い、OSM線路ファイルのみODbL 1.0です。",
+    "intro": "名称・距離・日付などの事実情報を複数の出典から収集。norioriのデータはCC BY-SA 4.0。線路形状は下記の原資料の条件に従い、OSM線路ファイルのみODbL 1.0",
     "n02": {
       "name": "国土数値情報 鉄道データ (N02)",
       "use": "線路形状、駅座標の補正",
@@ -435,7 +439,7 @@
     },
     "namuwiki": {
       "name": "ナムウィキ",
-      "use": "韓国語の見出し表記。本文は使用しません",
+      "use": "韓国語の見出し表記。本文は不使用",
       "terms": "サイトライセンス CC BY-NC-SA 2.0 KR"
     },
     "noritsubushi": {
@@ -446,7 +450,7 @@
     "others": {
       "name": "その他の事実情報の出典",
       "use": "事業者の公式資料（英語駅名など）、公共交通オープンデータセンター、国立国会図書館・国立公文書館の公開資料、日本郵便の郵便番号データ、駅名標の写真",
-      "terms": "事実情報として使用。出典はデータの行ごとに記録し、一覧はリポジトリのdata/NOTICE.mdにあります"
+      "terms": "事実情報として使用。出典はデータの行ごとに記録、一覧はリポジトリのdata/NOTICE.md"
     },
     "openFreeMap": {
       "name": "OpenFreeMap",
@@ -461,15 +465,15 @@
     "noto": {
       "name": "Noto Sans, Noto Sans CJK",
       "use": "地図の駅名の文字",
-      "terms": "SIL OFL 1.1。全文はオープンソースライセンス画面にあります"
+      "terms": "SIL OFL 1.1。全文はオープンソースライセンス画面"
     }
   },
   "editRide": {
-    "saved": "修正しました",
+    "saved": "修正済",
     "transfers": "ここで乗り換えた",
-    "transfersHint": "通過した駅のうち、降りて乗り換えた駅を選びます",
+    "transfersHint": "通過駅のうち乗り換えた駅を選択",
     "title": "記録の編集",
-    "missing": "記録が見つかりませんでした",
+    "missing": "記録なし",
     "date": "乗車日",
     "times": "時刻",
     "train": "列車名",
@@ -479,8 +483,8 @@
     "toAlighted": "終点の駅で実際に降車した",
     "save": "保存",
     "delete": "削除",
-    "unridable": "その日は廃止後か開業前、運休中だったか、記録した駅に列車が停まっていませんでした。記録は変わっていません。",
-    "failed": "保存できませんでした。記録は変わっていません"
+    "unridable": "廃止・開業前・運休または通過・記録の変更なし",
+    "failed": "保存失敗・記録の変更なし"
   },
   "lineDetail": {
     "soloMap": "地図でこの路線だけ表示",
@@ -488,58 +492,58 @@
     "allTime": "廃止区間含む",
     "km": "$num / $den km",
     "completeCurrent": "完乗",
-    "selfScore": "全体の集計対象外の路線です。この路線の中だけで乗車率を計算します。",
+    "selfScore": "全体の集計対象外・この路線内のみで集計",
     "open": "路線詳細",
     "record": "この路線を記録する",
     "clear": "この路線の記録をすべて消す",
-    "hint": "区間をタップすると乗車済・未乗が切り替わります。長押ししたままなぞると複数の区間をまとめて切り替えられます。駅の丸をタップすると訪問済・未訪問が切り替わります。",
-    "sectionRidden": "$fromから$to、乗車済。タップすると未乗に戻します。",
-    "sectionOpen": "$fromから$to、未乗。タップすると乗車済にします。",
+    "hint": "区間をタップ：乗車表示の切替・長押ししてなぞる：複数区間の切替・駅の丸をタップ：訪問表示の切替",
+    "sectionRidden": "$from〜$to、乗車済。タップで解除",
+    "sectionOpen": "$from〜$to、未乗。タップで乗車済",
     "stopNode": "$nameの訪問を切り替える",
     "turnedOff": {
-      "other": "記録$n件を修正しました"
+      "other": "記録$n件を修正"
     },
-    "turnedOn": "乗車済にしました",
-    "restored": "消した記録を戻しました",
-    "blockedHidden": "信号場や分岐点で区切る必要があるため、ここでは消せません。記録を直接編集してください",
-    "blockedPath": "区切ると経路が変わるため消せません。記録を直接編集してください",
-    "blockedNoStop": "この方向の列車が停まらない駅で区切る必要があるため、ここでは消せません。記録を直接編集してください",
-    "blockedOn": "この区間はここでは乗車済にできません。駅の選択画面から記録してください。",
-    "visitAdded": "訪問済にしました",
-    "visitRemoved": "訪問を消しました",
-    "visitByRide": "乗降記録で塗られた駅です。記録を編集すると消せます",
+    "turnedOn": "乗車済に変更",
+    "restored": "記録を復元済",
+    "blockedHidden": "駅以外の地点で分割になるため解除不可・記録から編集",
+    "blockedPath": "残る記録の経路・日付が変わるため解除不可・記録から編集",
+    "blockedNoStop": "この方向の通過駅で分割になるため解除不可・記録から編集",
+    "blockedOn": "ここでは変更不可・駅の選択画面から記録",
+    "visitAdded": "訪問済に変更",
+    "visitRemoved": "訪問を削除済",
+    "visitByRide": "乗降記録による表示・記録から編集",
     "undo": "元に戻す",
     "joinsTo": "$name →",
-    "visitDated": "訪問日を変更しました"
+    "visitDated": "訪問日を変更済"
   },
   "service": {
     "kind": "運転系統",
-    "none": "その日付には運行していなかった運転系統です",
+    "none": "この日は運行していない運転系統",
     "save": "記録する",
-    "failed": "この区間は記録できません。日付を確認してください"
+    "failed": "記録できない区間・日付の確認が必要"
   },
   "deleted": {
     "fileOldest": "以前に取り込んだ記録",
     "title": "削除した記録",
-    "empty": "削除した記録はありません",
+    "empty": "削除した記録なし",
     "restore": "元に戻す",
-    "restored": "記録を戻しました",
+    "restored": "記録を復元済",
     "fileRides": {
       "other": "記録 $n件"
     },
     "fileDelete": "ファイルごと削除",
     "fileDeleteTitle": {
-      "other": "記録$n件を削除しますか？"
+      "other": "記録$n件を削除"
     },
-    "fileDeleteBody": "$fileから取り込んだ記録をすべて削除します。設定の「削除した記録」から元に戻せます。",
+    "fileDeleteBody": "$fileから取り込んだ記録をすべて削除。設定の「削除した記録」から復元可能",
     "fileDeleteConfirm": "削除",
     "fileDeleteCancel": "キャンセル",
     "fileDeleted": {
-      "other": "記録$n件を削除しました"
+      "other": "記録$n件を削除済"
     }
   },
   "complete": {
-    "credit": "norioriで記録しました",
+    "credit": "norioriで記録",
     "share": "共有する",
     "close": "閉じる"
   },
@@ -550,9 +554,9 @@
     "prefs": "都道府県",
     "stations": "駅",
     "stationGoal": "$n駅",
-    "empty": "まだありません",
+    "empty": "なし",
     "closed": "廃線",
-    "closedEmpty": "乗った区間に廃止されたものはありません",
+    "closedEmpty": "乗車区間に廃止区間なし",
     "closedYear": "$year年廃止",
     "closedAfter": {
       "other": "乗車の$n年後"
@@ -571,7 +575,7 @@
     "unknown": {
       "other": "都道府県不明の駅 $n駅"
     },
-    "empty": "訪問した駅はまだありません"
+    "empty": "訪問した駅なし"
   },
   "remaining": {
     "title": "未乗区間",
@@ -579,13 +583,13 @@
     "shortest": "もうすぐ完乗",
     "near": "近く",
     "operators": "事業者別",
-    "empty": "未乗区間はありません",
-    "nearDenied": "位置情報を利用できません。設定で許可してください",
-    "nearNone": "$km km以内に未乗区間はありません",
+    "empty": "未乗区間なし",
+    "nearDenied": "位置情報を利用不可・設定で許可が必要",
+    "nearNone": "$km km以内に未乗区間なし",
     "nearAway": "$km km"
   },
   "news": {
-    "title": "鉄道網が変わりました",
+    "title": "鉄道網の変更",
     "history": "鉄道網の変更履歴",
     "ok": "OK",
     "lineOpened": "$line $km km 開業",
@@ -595,21 +599,21 @@
     "more": {
       "other": "ほか$n件"
     },
-    "lineReopened": "$line $km km 開業。完乗が解除されました",
-    "rideDistance": "$lineの記録の距離が$before kmから$after kmに変わりました",
-    "rideReview": "$lineの記録を確認してください"
+    "lineReopened": "$line $km km 開業・完乗解除",
+    "rideDistance": "$lineの記録の距離：$before km → $after km",
+    "rideReview": "$lineの記録の確認が必要"
   },
   "journey": {
     "title": "複数路線をまとめて記録",
-    "hint": "2つの駅を選ぶと経路を探し、路線ごとに記録して旅程にまとめます",
+    "hint": "2駅を選ぶと経路を探して旅程として記録",
     "from": "出発",
     "to": "到着",
     "choose": "選ぶ",
     "save": "記録する",
-    "none": "つながる経路が見つかりません",
+    "none": "つながる経路なし",
     "stationHint": "駅名",
     "saved": {
-      "other": "$n件の記録を保存しました"
+      "other": "記録$n件を保存"
     }
   },
   "years": {
@@ -620,9 +624,9 @@
     "fresh": "新規区間",
     "busiest": "一番乗った年",
     "undated": "日付不明",
-    "undatedHint": "グラフとカレンダーには含まれません",
-    "empty": "日付のある記録がありません",
-    "activityHint": "色が濃い日ほど多く乗っています",
+    "undatedHint": "グラフ・カレンダーの対象外",
+    "empty": "日付のある記録なし",
+    "activityHint": "色が濃いほど乗車の多い日",
     "noRides": "記録なし",
     "rides": {
       "other": "$n件"
@@ -635,17 +639,17 @@
     "save": "保存",
     "rename": "名前を変更",
     "dissolve": "旅程を解除",
-    "dissolveHint": "まとまりだけを解除します。記録は残ります",
-    "dissolved": "旅程を解除しました",
-    "made": "旅程にまとめました",
-    "empty": "旅程はありません",
-    "emptyHint": "乗車記録を長押しして選ぶと、旅程にまとめられます",
+    "dissolveHint": "まとまりのみ解除・記録は維持",
+    "dissolved": "旅程を解除済",
+    "made": "旅程に統合済",
+    "empty": "旅程なし",
+    "emptyHint": "乗車記録を長押しして旅程に統合",
     "rides": {
       "other": "$n件"
     },
     "delete": "旅程と記録を削除",
-    "deleteHint": "旅程の記録も削除します。5秒以内なら元に戻せます",
-    "deleted": "旅程と記録を削除しました"
+    "deleteHint": "旅程の記録も削除・5秒以内は元に戻す操作が可能",
+    "deleted": "旅程と記録を削除済"
   },
   "mapSheet": {
     "beyond": "この駅の先の廃止区間",
@@ -654,8 +658,8 @@
     "viewSection": "区間を見る",
     "unmapped": "地図に表示なし",
     "visited": "この駅に行ったことがある",
-    "visitedHint": "完乗率には含まれず、地図の丸だけが塗られます",
-    "noVisits": "駅訪問の記録はありません。地図で駅をタップすると残せます。",
+    "visitedHint": "完乗率の対象外・地図の丸のみ表示",
+    "noVisits": "駅訪問の記録なし・地図の駅をタップして追加",
     "pickerLabel": "この場所を通る路線",
     "partlyClosed": "この区間は廃止",
     "closed": "廃線"

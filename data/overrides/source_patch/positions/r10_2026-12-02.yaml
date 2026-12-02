@@ -1,0 +1,1 @@
+- {"patch": "replace", "node": "n_irinaka", "lat": 35.1439, "lon": 136.95456, "quality": "precise", "checked": "2026-12-02", "source": "hand", "why": "いりなか 승강장 가운데: 地理院 지도 지하역 칸·ecomo(35.14393,136.95458, 2 m)·N02-24(7 m)가 한쪽, station_database 값은 선로 방향으로 약 90 m 남동. 鶴舞線 선로 위 (8회차 2026-12-02; 연구 원자료 R10_now)"}

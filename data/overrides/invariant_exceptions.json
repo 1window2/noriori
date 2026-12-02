@@ -1,5 +1,5 @@
 {
- "설명": "날짜별 도달성 검사(tools/invariants.py on_date)의 예외. 사실 데이터는 그대로 두고, 지금 모델로 그날 날짜를 붙여 넣을 수 없는 구간만 사유와 함께 적는다. 사용자 결정이 있어야 더한다",
+ "설명": "검사 예외. on_date는 날짜별 도달성 검사(tools/invariants.py), split_today·reading_near·km_long은 tools/audit_db.py가 읽는다. on_date: 사실 데이터는 그대로 두고, 지금 모델로 그날 날짜를 붙여 넣을 수 없는 구간만 사유와 함께 적는다. 사용자 결정이 있어야 더한다",
  "on_date": [
   {
    "line": "l_hokuriku_main_line",
@@ -44,5 +44,13 @@
    "line": "l_chichibu_railway_connecting_line",
    "why": "西武秩父 연락선 두 가닥(西武秩父線 쪽→御花畑방, 西武秩父→影森방)을 N02 조각대로 따로 둠. 두 가닥은 선로로 만나지 않음"
   }
+ ],
+ "reading_near": [
+  {"nodes": ["n_saiin", "n_sai"], "why": "西院: 阪急 さいいん, 京福 さい. 이웃한 두 역의 공식 읽기가 실제로 다르다"},
+  {"nodes": ["n_kohata", "n_kowata"], "why": "木幡: JR こはた, 京阪 こわた. 공식 읽기가 실제로 다르다"},
+  {"nodes": ["n_mikawa_toyota", "n_toyotajidoshamae"], "why": "三河豊田: 名鉄 挙母線 1937–1959(みかわとよだ, 1942 鉄道省 運賃算出表 높음)와 愛知環状鉄道 1976~(みかわとよた)는 시기가 겹치지 않는 다른 역"}
+ ],
+ "km_long": [
+  {"route": "r_kisuki_line", "a": "n_izumo_sakane", "b": "n_miinohara", "why": "木次線 三段スイッチバック. 노리츠부시 63.3→69.7(6.4 km), 직선 1.3 km"}
  ]
 }

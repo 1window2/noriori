@@ -32,7 +32,7 @@ class RideTile extends ConsumerWidget {
     final km = ride.km10;
     // 탄 역이나 내린 역의 km가 추정값이면 km 자리에 `?`를 보인다 (DESIGN §4.5)
     final network = ref.watch(networkProvider);
-    final estimated = network.kmEstimatedBetween(ride.lineId, ride.fromNode, ride.toNode);
+    final estimated = network.kmEstimatedBetween(ride.lineId, ride.fromNode, ride.toNode, date: ride.date == null ? null : DateSpan.parse(ride.date!));
     final raw = ride.shownDate;
     final text = Theme.of(context).textTheme;
     final parts = [

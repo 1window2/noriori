@@ -76,6 +76,48 @@ void main() {
     expect(tree.categories.fold<int>(0, (sum, c) => sum + c.score.denMeters), table.total.denMeters);
   }, skip: skip);
 
+  test('변경 소식은 한 달·한 해 안의 범위를 하루로 굳히지 않는다', () {
+    bool within(String? lo, String? hi) => lo != null && hi != null && lo != hi && sameYear(lo, hi);
+    final news = networkNews(network, today);
+    final hardened = [
+      for (final item in news)
+        if (item.kind == NewsKind.stationClosed && !item.date.contains('X'))
+          if ([for (final s in network.data.stops) if (s.node == item.node && s.period.toLo == item.date) s.period] case final periods
+              when periods.isNotEmpty && periods.every((p) => within(p.toLo, p.toHi)))
+            item.key,
+    ];
+    expect(hardened, isEmpty);
+    expect(news.where((item) => item.date.contains('X')), isNotEmpty);
+  }, skip: skip);
+
+  test('면허가 한 회사뿐이던 때의 神戸高速線은 연도 분모에 한 번만 든다 (docs/research/licensee-era-2026-11-30.md)', () {
+    ScoreTable year(int y) => scoreTable(network, hits: const {}, basis: BasisYear(y), carryover: true, today: today);
+    // 東西線 7.2 km(阪神 元町–西代 5.0 + 阪急 三宮–高速神戸 2.2) + 南北線 0.4 km
+    final kosoku = year(1975);
+    expect(kosoku.byOperator['o_kobe_rapid_transit_railway']?.denMeters, 7600);
+    expect(kosoku.byLine['l_kobe_kosoku_line_hankyu']?.denMeters, 2200);
+    expect(kosoku.byLine['l_kobe_kosoku_line_hanshin']?.denMeters, 5000);
+    expect(kosoku.byLine['l_kobe_kosoku_line_sanyo'], isNull);
+    // 제2종 면허가 나온 뒤에는 회사마다 센다
+    final second = year(2000);
+    expect(second.byOperator['o_kobe_rapid_transit_railway'], isNull);
+    expect(second.byLine['l_kobe_kosoku_line_hankyu']?.denMeters, 5700);
+    expect(second.byLine['l_kobe_kosoku_line_hanshin']?.denMeters, 5000);
+    expect(second.byLine['l_kobe_kosoku_line_sanyo']?.denMeters, 7200);
+    // 노선 화면 머리의 길이는 그날 영업 거리다
+    int km(String line, String day) => lineUnits(network, line, day, running: true).$1.fold(0, (sum, unit) => sum + unit.meters);
+    expect(km('l_kobe_kosoku_line_hankyu', '1975-06-01'), 5700);
+    expect(km('l_kobe_kosoku_line_hanshin', '1975-06-01'), 5000);
+    expect(km('l_kobe_kosoku_line_sanyo', '1975-06-01'), 7200);
+    expect(km('l_kobe_kosoku_line_hankyu', today), 2800);
+    // 닫혀 있던 해의 분모에 들지 않는다 (湯の川線 湯の川–湯の川温泉 1945~1959)
+    // 칸 번호는 빌드마다 바뀌므로 두 역으로 찾는다
+    final yunokawaEdge = network.edges.entries.firstWhere((e) => {e.value.from, e.value.to}.containsAll(['n_yunokawaonsen', 'n_yunokawa'])).key;
+    final yunokawa = network.data.units.where((u) => u.carryover).firstWhere((u) => network.unitOf('l_yunokawa_line', yunokawaEdge, carryover: true)?.n == u.n);
+    expect(unitCounts(yunokawa, const BasisYear(1955), today: today), isFalse);
+    expect(unitCounts(yunokawa, const BasisYear(1960), today: today), isTrue);
+  }, skip: skip);
+
   Ride ride(String route, String from, String to, String? date, {bool alighted = true}) => Ride(
         rideId: const RideId('r'),
         datasetVersion: 'e',

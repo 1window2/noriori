@@ -22,8 +22,6 @@ for s in csv.DictReader(open(os.path.join(IMP,'stationdb','station.csv'),encodin
 for s in csv.DictReader(open(os.path.join(IMP,'stationdb','line.csv'),encoding='utf-8')):
     if s['name_kana'] not in('','NULL'):sdk.setdefault('L'+znorm(conn.clean(s['name'])),s['name_kana'])
 NLN=json.load(open(os.path.join(IMP,'namuwiki','names_lines.json'),encoding='utf-8')) if source_on('namuwiki') else {}
-_g=os.path.join(ROOT,'data','overrides','kana_est_report.json')
-GUESS=set(json.load(open(_g,encoding='utf-8')).get('guess',[])) if os.path.exists(_g) else set()
 arch=load('archive')
 # 열람 전용 역의 이름 열쇠 읽기(위키 「X駅」 문서·station_database 이름 맞춤)도 그 이름의 어느 한 역 읽기다. 노드 규칙(gen_source namekey_ok)과 같이
 # ① 문서 역 정보칸의 사업자·노선이 그 열람 전용 역의 노선 사업자·노선 이름과 맞거나 ② 같은 이름의 노드·다른 열람 전용 역이 없거나
@@ -240,6 +238,10 @@ out=[];rows=[];drop=[];KA={};LATE=set();SPILL=set()
 # 열람 전용 역 읽기의 출처: row(_add 행)·fix(archive_fix 이름·이름@노선 행)·wiki·hand·est·sd(이름 열쇠). 감사 K104가 이름 열쇠 읽기를 다시 본다
 AKSRC={}
 TODAY=AS_OF
+def _est(a,n):
+    """이 행의 읽기가 추정 표(kana_est)에서 왔는가. 노선은 행 읽기·보정 읽기가 없을 때 이름 열쇠를 쓴다"""
+    if a['kind']=='stop':return AKSRC.get(a['id'])=='est'
+    return not (a.get('add_kana') or (FIX.get(n) or {}).get('kana')) and KSRC.get('line:'+n,('',))[0]=='est'
 for a in arch:
     n=a.get('name')
     t=None;kana=None;src='rule'
@@ -308,18 +310,18 @@ for a in arch:
     KA[a['id']]=kana or (a.get('add_kana') or (FIX.get(n) or {}).get('kana') or KANA.get('line:'+n) or KANA.get('node:'+n) or sdk.get('L'+znorm(n)) if a['kind']=='line' else None)
     # 열람 전용 노선의 일본어 행도 정한 읽기를 싣는다. 한국어 이름을 나무위키 제목에서 가져온 노선은 위에서 kana를 정하지 않아 읽기가 빠졌다(富内線, 5회차 2026-11-24)
     rows.append(dict(entity_type='archive',id=a['id'],lang='ja',text=n,kana=kana if a['kind']=='stop' else (kana or KA.get(a['id'])),source='wikipedia'))
-    rows.append(dict(entity_type='archive',id=a['id'],lang='ko',text=t,source='ja_as_is' if a.get('_noread') else ('estimated' if ('node:'+n in GUESS or 'line:'+n in GUESS) else src),checked=TODAY))
-    # 읽기 없는 행은 추정 읽기 목록(GUESS)에 이름이 있어도 한국어가 일본어 표기 그대로다(이름 열쇠 추정 읽기를 다른 곳 역 것이라 뺀 행, 13회차)
+    rows.append(dict(entity_type='archive',id=a['id'],lang='ko',text=t,source='ja_as_is' if a.get('_noread') else ('estimated' if _est(a,n) else src),checked=TODAY))
+    # 읽기 없는 행은 추정 읽기 표(kana_est)에 이름이 있어도 한국어가 일본어 표기 그대로다(이름 열쇠 추정 읽기를 다른 곳 역 것이라 뺀 행, 13회차)
     if a.get('_noread'):rows.append(dict(entity_type='archive',id=a['id'],lang='en',text=n,source='ja_as_is'))
     # 읽기가 있는 열람 전용 역은 노드와 같은 규칙(en_rules.station_reading, 장음 기호 없는 헵번)으로 영어 이름을 단다. 없으면 앱이 일본어 표기로 보여
     # 영어 화면에서 열람 전용 역 대부분이 한자로 나왔다(839 중 영어 241, 그중 215는 일본어 그대로. 2026-11-18 사용자 지적)
     elif a['kind']=='stop' and kana:
         hk_=kata2hira(kana);e_=en_rules.station_reading(hk_,n);e_=en_rules.fix_station(n,hk_,e_,{}) or e_
-        rows.append(dict(entity_type='archive',id=a['id'],lang='en',text=''.join(c for c in unicodedata.normalize('NFD',e_) if c!='\u0304'),source='estimated' if ('node:'+n in GUESS) else 'rule'))
+        rows.append(dict(entity_type='archive',id=a['id'],lang='en',text=''.join(c for c in unicodedata.normalize('NFD',e_) if c!='\u0304'),source='estimated' if _est(a,n) else 'rule'))
     # 열람 전용 노선도 읽기가 있으면 노선 영어 이름 규칙(gen_en_names.line_name)으로 단다. 노선 138개가 한국어만 있고 영어가 없었다 (2026-11-18 사용자 지적)
     elif a['kind']=='line' and KA.get(a['id']):
         e_=line_name(n,kata2hira(KA[a['id']]),en=True)
-        if e_:rows.append(dict(entity_type='archive',id=a['id'],lang='en',text=''.join(c for c in unicodedata.normalize('NFD',e_) if c!='\u0304'),source='estimated' if ('line:'+n in GUESS) else 'rule'))
+        if e_:rows.append(dict(entity_type='archive',id=a['id'],lang='en',text=''.join(c for c in unicodedata.normalize('NFD',e_) if c!='\u0304'),source='estimated' if _est(a,n) else 'rule'))
 # 열람 전용 ID는 영어 이름이다 (DESIGN §2.10). 읽기를 로마자로 옮기고, 겹치면 노선 이름, 그래도 겹치면 앞 역 이름을 붙인다
 # 「이름@노선」 열쇠는 위키 행·손 행·읽기 고르기 어디서든 한 번은 맞아야 한다
 _un=sorted(k for k in FIX if '@' in k and k not in _used)

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-# 회귀 대조: 전수 대조 1·2회차 지적 사례표(cases.json)를 빌드 결과와 맞춰 아직 남은 사례를 센다 (2회차 종합 K34)
+# 회귀 대조: 전수 대조 지적 사례표(cases.json)를 빌드 결과와 맞춰 아직 남은 사례를 센다 (2회차 종합 K34)
 # 쓰는 법: python3 -I tools/dev/regression/run.py [build 폴더]. 검사 사례는 build/audit.json·audit_ext.json을 읽으므로 감사 도구 뒤에 돌린다
 # 결과: build/regression.json. 마지막 줄이 합계다. NORIORI_AUDIT_STRICT=1이면 남은 사례가 하나라도 있을 때 실패한다
-import sys,os,json,sqlite3,collections,math
+import sys,os,json,re,sqlite3,collections,math
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
 from lib import lohi
@@ -130,7 +130,7 @@ def de(a,x):
     except ValueError:return False
     return bool(la and lx) and lx<=la and ha<=hx
 # 경고(warn) 단계 검사 가운데 사용자 결정이 허용한 꼴. 사례가 이 검사에만 걸려 있으면 규칙상 정상이다
-RULE_OK={'K02 근거 없는 이어짐(source=derived continue)':'U02 선로가 실제로 이어진 끝 역이면 정기 직통이 없어도 끝 이어짐으로 그린다(DESIGN §2.9 문자대로). '
+RULE_OK={'K02 근거 없는 이어짐(source=derived continue)':'U02 선로가 실제로 이어진 끝 역이면 정기 직통이 없어도 끝 이어짐으로 그린다(DESIGN §2.9 끝에서 이어짐의 기간, 2026-12-02). '
          '근거 칸 없는 이어짐(derived) 경고는 확인 목록이라 그것만으로는 결함이 아니다. '
          '국지 선로가 없는 끝 이어짐·입체 교차로 생긴 가짜 연결은 이 사유가 아니라 결정 D7·D8(2026-11-24)대로 근거로 판정하거나 환승으로 둔다'}
 def judge(c):
@@ -309,6 +309,11 @@ def judge(c):
     if k=='parstart':
         v_=[f_ for (f_,) in m.execute('select valid_from_lo from route_parallel where route_id=? and other_line_id=?',(c['route'],c['other_line']))]
         return bool(v_) and min(f_ or '0000' for f_ in v_)==(c['valid_from'] or '0000')
+    # parend: 그날(day) 그 계통의 상대 노선(other_line) 병주 토막에서 들거나 나는 줄의 다음 역(next)과 끝 역(end)이 이 값이다
+    # (상대 계통을 이어 붙여 만든 경로가 이미 있던 끝 역을 바꾼 것을 잡는다, 2026-11-30)
+    if k=='parend':
+        rs=[r_ for r_ in m.execute('select in_next_stop,in_terminal,out_next_stop,out_terminal,valid_from_lo,valid_to_hi from route_parallel where route_id=? and other_line_id=?',(c['route'],c['other_line'])) if (r_[4] or '0000')<=c['day']<(r_[5] or '9999-12-31')]
+        return any((c['next'],c['end']) in ((r_[0],r_[1]),(r_[2],r_[3])) for r_ in rs)
     # archorder: 그 계통(route)의 열람 전용 역을 앱처럼 계통 순번(seq) 순으로 읽었을 때 이름(names)이 그 차례로 나온다 (같은 자리 순서, 2026-11-17 志度線 瓦町 앞)
     if k=='archorder':
         got=[r[1] for (i_,) in m.execute('select id from archive_stop where route_id=? order by seq is null,seq,rowid',(c['route'],)) for r in NM['archive',i_] if r[0]=='ja' and not r[3] and not r[4] and not r[5] and r[1] in c['names']]
@@ -321,6 +326,18 @@ for a,b,l,km in m.execute('select e.from_node,e.to_node,k.line_id,k.km from edge
 EKP=collections.defaultdict(list)
 for a,b,l,mm,u_ in m.execute("select e.from_node,e.to_node,p.line_id,p.m,p.valid_to from edge e join edge_km_period p on p.edge_id=e.id where p.source='km_era_period'"):EKP[frozenset((a,b)),l].append((mm/1000,u_))
 RFIRST={rt:x for rt,x in m.execute('select route_id,node_id from route_stop where seq=0')}
+# 사례가 가리키는 ID가 이 판에도 옛 ID(id_redirect)에도 없으면 판정이 늘 통과하거나 늘 실패한다. 노드를 나누거나 합칠 때 사례도 옮겼는지 본다.
+# 지운 노드를 보는 absent와 옛 묶음에서 빠진 열람 전용 ID를 적은 normal 사례는 뺀다
+_IDS=set(NODES)|{r[0] for t_ in('line','route','operator','edge','hub','archive_stop','archive_line','service') for r in m.execute(f'select id from {t_}')}
+_RED={r[0] for r in m.execute('select old_id from id_redirect')} if m.execute("select 1 from sqlite_master where name='id_redirect'").fetchone() else set()
+_IDP=re.compile(r'^(?:n|l|r|o|e|a)_[0-9a-z_]+$')
+def _strs(x):
+    if isinstance(x,str):yield x
+    elif isinstance(x,dict):
+        for v in x.values():yield from _strs(v)
+    elif isinstance(x,list):
+        for v in x:yield from _strs(v)
+GONE=sorted({(c['id'],c['kind'],x) for c in C if c['kind']!='absent' and not c.get('normal') for x in _strs(c) if _IDP.match(x) and x not in _IDS and x not in _RED})
 res=[];cnt=collections.Counter();by=collections.defaultdict(collections.Counter)
 for c in C:
     j=None if c.get('normal') else judge(c)
@@ -334,4 +351,5 @@ for k,v in sorted(by.items()):
 op=sum(v for (a,b),v in cnt.items() if b=='open')
 STRICT=os.environ.get('NORIORI_AUDIT_STRICT')=='1'
 print(f"회귀 대조 {len(C)}사례: 남음 {op} (1회차 {cnt[1,'open']}·2회차 {cnt[2,'open']}), 고쳐짐 {sum(v for (a,b),v in cnt.items() if b=='fixed')}, 판정 자료 없음 {sum(v for (a,b),v in cnt.items() if b=='skip')}, 규칙상 정상 {sum(v for (a,b),v in cnt.items() if b=='normal')} ({'엄격' if STRICT else '보고만'})")
-if STRICT and op:sys.exit(1)
+if GONE:print('없는 ID를 가리키는 사례',len(GONE),GONE[:8])
+if STRICT and (op or GONE):sys.exit(1)

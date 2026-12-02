@@ -10,7 +10,10 @@ extension on String {
 }
 
 final class NetworkReader {
-  const NetworkReader(this._db);
+  const NetworkReader(this._db, {this.periodKm = true});
+
+  /// 기간 km를 읽는가. 빌드의 시뮬레이터(appsim)처럼 지금·노선 시대 km만 쓰려면 끈다
+  final bool periodKm;
 
   final UserDb _db;
 
@@ -54,6 +57,9 @@ final class NetworkReader {
     final members = hasPeriod
         ? await _rows("SELECT line_id, member_line_id, from_node, to_node, valid_from, valid_to FROM master.line_period WHERE kind = 'member' AND member_line_id IS NOT NULL AND member_line_id != ''")
         : const <QueryRow>[];
+    // 같은 면허 구간을 다른 노선으로도 둔 역. 이 표가 없는 옛 판이면 없다 (2026-11-30)
+    final hasDup = (await _rows("SELECT 1 FROM master.sqlite_master WHERE type = 'table' AND name = 'line_dup'")).isNotEmpty;
+    final dups = hasDup ? await _rows('SELECT line_id, node_id, valid_from, valid_to FROM master.line_dup') : const <QueryRow>[];
     // 정차 기간 사이 서지 않은 때. 이 표가 없는 옛 판이면 없다
     final hasGap = (await _rows("SELECT 1 FROM master.sqlite_master WHERE type = 'table' AND name = 'route_stop_gap'")).isNotEmpty;
     final gapsOf = <String, List<NetPeriod>>{};
@@ -130,7 +136,25 @@ final class NetworkReader {
         for (final row in await _rows('SELECT line_id, route_id, from_month, to_month FROM master.season_rule'))
           NetSeasonRule(lineId: row.read('line_id'), routeId: row.readNullable('route_id'), fromMonth: row.read('from_month'), toMonth: row.read('to_month')),
     ];
+    // 営業キロ가 바뀐 구간(지금 km와 다른 행이 있는 칸)의 기간 km 전부. 이 표가 없는 팩은 지금 km만 쓴다 (DESIGN §2.8 C)
+    final kmPeriods = [
+      if (periodKm && await has('edge_km_period'))
+        for (final row in await _rows(
+          'SELECT edge_id, line_id, valid_from_lo, valid_to_hi, m FROM master.edge_km_period '
+          'WHERE edge_id IN (SELECT p.edge_id FROM master.edge_km_period p '
+          '${hasEra ? 'LEFT JOIN master.edge_km_era r ON r.edge_id = p.edge_id AND r.line_id = p.line_id ' : ''}'
+          'LEFT JOIN master.edge_km k ON k.edge_id = p.edge_id WHERE p.m IS NOT ${hasEra ? 'coalesce(r.m, k.m)' : 'k.m'}) ORDER BY rowid',
+        ))
+          NetKmPeriod(
+            edgeId: row.read('edge_id'),
+            lineId: row.readNullable<String>('line_id')?.nullIfEmpty,
+            from: row.readNullable('valid_from_lo'),
+            to: row.readNullable('valid_to_hi'),
+            meters: row.read('m'),
+          ),
+    ];
     return NetworkData(
+      kmPeriods: kmPeriods,
       seasonOff: seasonOff,
       seasonRules: seasonRules,
       services: await _services(services),
@@ -239,6 +263,10 @@ final class NetworkReader {
             validFrom: row.readNullable<String>('valid_from')?.nullIfEmpty,
             validTo: row.readNullable<String>('valid_to')?.nullIfEmpty,
           ),
+      ],
+      lineDups: [
+        for (final row in dups)
+          NetLineDup(lineId: row.read('line_id'), node: row.read('node_id'), from: row.read('valid_from'), to: row.read('valid_to')),
       ],
       eraMeters: {
         for (final row in era) '${row.read<String>('line_id')}\u0000${row.read<String>('edge_id')}': row.read<int>('m'),

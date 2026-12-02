@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -33,6 +34,7 @@ final class FoldCtx {
     required this.trunk,
     required this.mainPass,
     required this.color,
+    this.lanes = const [],
   });
 
   final FoldLine fold;
@@ -41,6 +43,9 @@ final class FoldCtx {
   /// 그 자리를 지나가는 본선 줄기.
   final TrunkPiece? mainPass;
   final Color color;
+
+  /// 그 자리를 지나가는 병주 선.
+  final List<LaneMark> lanes;
 }
 
 /// 본선 줄 위에 더 그리는 것: 돌아오는 접힌 선형이 옆을 지나가거나(pass), 그 역으로 돌아온다(rejoin).
@@ -76,8 +81,8 @@ final class FoldLayout {
 /// 디버그 화면 대조용: 접힌 줄을 모두 펼친 채로 연다 (lib/app/debug_open.dart)
 bool debugOpenAllFolds = false;
 
-/// 접힌 선형 열쇠 (열고 닫음을 기억한다).
-String foldKey(FoldLine f) => '${f.fold.anchor}:${f.fold.up}:${f.fold.period}';
+/// 접힌 선형 열쇠 (열고 닫음을 기억한다). 줄의 순번은 날짜마다 달라 붙는 역과 선형의 첫 역으로 가린다.
+String foldKey(FoldLine f) => '${f.at.node}:${f.fold.up}:${f.fold.rows.routeId}:${f.fold.rows.rows.first.node}';
 
 Color foldColor(FoldLine f, AppTokens tokens) =>
     f.fold.rows.rows.any((row) => row.selectable)
@@ -121,8 +126,8 @@ FoldLayout layoutFolds(
       color: color,
       rejoins: f.rejoin != null,
     );
-    FoldCtx c(SelectorLine l, TrunkPiece? pass) =>
-        FoldCtx(fold: line, trunk: trunk, mainPass: pass, color: color);
+    FoldCtx c(SelectorLine l, TrunkPiece? pass, List<LaneMark> lanes) =>
+        FoldCtx(fold: line, trunk: trunk, mainPass: pass, color: color, lanes: lanes);
     final inner = line.lines;
     if (f.single) {
       d(anchorStop).single = (color: color, up: f.up);
@@ -135,7 +140,7 @@ FoldLayout layoutFolds(
     }
     // 접힌 줄 머리 쪽 본선 칸(아래로 붙으면 붙는 역 아래, 위로 붙으면 위)이 그 아래로 지나간다
     for (final l in inner) {
-      ctx[l] = c(l, main.gap(f.up ? anchorStop.index - 1 : anchorStop.index));
+      ctx[l] = c(l, main.gap(f.up ? anchorStop.index - 1 : anchorStop.index), line.lanes);
     }
     if (rejoinAt < 0) continue;
     // km 순서대로 본선 역 사이에 끼운다. 접힌 줄 안의 역 아닌 줄은 앞 역을 따라간다
@@ -160,7 +165,7 @@ FoldLayout layoutFolds(
       (before[target] ??= []).addAll(g);
       // 끼어든 자리(target 역 바로 위 칸)의 본선 줄기가 그 아래로 지나간다
       for (final l in g) {
-        ctx[l] = c(l, main.gap(target.index - 1));
+        ctx[l] = c(l, main.gap(target.index - 1), DisplayRules.lanesInto(target));
       }
     }
     inserts[line] = const [];
@@ -253,7 +258,11 @@ class FoldPainter extends CustomPainter {
     this.branchY,
     this.shiftOnly = false,
     this.padded = false,
+    this.laneStyle,
   });
+
+  /// 접힌 선형 줄 아래로 지나가는 병주 선의 색
+  final LaneStyle? laneStyle;
 
   /// 옮기기만 한다 (접힌 선형 안 줄의 괄호 겹그림)
   final bool shiftOnly;
@@ -294,9 +303,11 @@ class FoldPainter extends CustomPainter {
         canvas.save();
         canvas.translate(-foldTextShift, 0);
         paintTrunk(canvas, pass, 0, size.height);
+        paintLanes(canvas, size, c.lanes, laneStyle, centerY);
         canvas.restore();
       } else {
         paintTrunk(canvas, pass, 0, size.height);
+        paintLanes(canvas, size, c.lanes, laneStyle, centerY);
       }
       canvas.save();
       canvas.translate(padded ? foldShift - foldTextShift : foldShift, 0);
@@ -406,6 +417,7 @@ CustomPainter foldPaint(
     centerY: centerY,
     branchY: branchY,
     padded: c != null && foldPadded(line),
+    laneStyle: c == null ? null : laneStyleOf(context.tokens),
   );
 }
 
@@ -450,7 +462,8 @@ class FoldHeadTile extends ConsumerWidget {
       if (f.period.isNotEmpty) f.period,
       '${state.nameOf(near.node)} › ${state.nameOf(far.node)}',
     ].join('  ');
-    const centerY = 22.0;
+    // 줄이 한 줄이면 가운데다. 글이 접혀 줄이 높아져도 원은 첫 줄에 선다
+    final centerY = math.max(24.0, MediaQuery.textScalerOf(context).scale((text.bodyMedium?.fontSize ?? 14) * 1.3) / 2 + 12);
     // 같은 쪽 바깥에 같은 역·같은 방향의 분기·끝 이어짐 줄이 더 있을 때만 줄기를 잇는다. 접힌 선형 안의 줄은 따지지 않는다.
     // 다른 역에 붙은 줄(아래 역 新得에 위로 붙는 石勝線)이 바로 다음에 와도 이으면, 머리 아래로 막대가 끊긴 채 남았다 (根室本線 落合, 기기 순회 2026-11-26)
     final outer = f.up ? prev : next;
@@ -479,6 +492,8 @@ class FoldHeadTile extends ConsumerWidget {
               up: f.up,
               stacked: stacked,
               centerY: centerY,
+              lanes: line.lanes,
+              laneStyle: laneStyleOf(tokens),
             ),
             color: color,
             open: open,
@@ -486,7 +501,9 @@ class FoldHeadTile extends ConsumerWidget {
             up: f.up,
             centerY: centerY,
           ),
-          child: Padding(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
             padding: const EdgeInsets.fromLTRB(SelectorRuler.textX, 12, 12, 12),
             child: Text.rich(
               TextSpan(
@@ -510,6 +527,7 @@ class FoldHeadTile extends ConsumerWidget {
                 ],
               ),
             ),
+          ),
           ),
         ),
       ),
@@ -575,7 +593,7 @@ class FoldBracketOverlay extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(FoldBracketOverlay old) => old.pieces.length != pieces.length || old.nodeY != nodeY;
+  bool shouldRepaint(FoldBracketOverlay old) => true;
 }
 
 /// 접힌 선형마다 괄호 토막을 목록 줄에 나눈다. 괄호 끝이 붙는 역이면 머리 줄, 돌아오는 역이면 그 본선 역 줄에서 끝난다
@@ -600,7 +618,8 @@ Map<SelectorLine, ({List<BracketPiece> pieces, double? nodeY, double reach})> fo
   return {
     for (final MapEntry(key: line, value: pieces) in out.entries)
       line: switch (line) {
-        FoldLine() => (pieces: pieces, nodeY: pieces.any((p) => p.start) ? 27.0 : 17.0, reach: 6.0),
+        // 머리의 원 중심은 24다. 괄호는 원 가장자리(반지름 5)에서 시작하고 끝난다
+        FoldLine() => (pieces: pieces, nodeY: pieces.any((p) => p.start) ? 29.0 : 19.0, reach: 6.0),
         StopLine(:final row) when row.seq >= 0 && pieces.any((p) => p.end && !p.start) && !row.selectable => (pieces: pieces, nodeY: 20.0, reach: 6.5),
         StopLine(:final row) => (pieces: pieces, nodeY: row.selectable ? 24.0 : 20.0, reach: row.selectable ? 11.0 : 6.5),
         _ => (pieces: pieces, nodeY: null, reach: 6.0),

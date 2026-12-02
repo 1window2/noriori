@@ -1,7 +1,7 @@
 {
   "app": {
     "name": "noriori",
-    "loadFailed": "불러오지 못했습니다. 앱을 다시 열어 주세요"
+    "loadFailed": "불러오기 실패 · 앱 다시 열기 필요"
   },
   "tabs": {
     "map": "지도",
@@ -11,15 +11,15 @@
   },
   "start": {
     "loading": "준비하는 중",
-    "updateTitle": "앱을 업데이트해 주세요",
-    "updateBody": "기록이 이 앱보다 새로운 버전에서 저장되었습니다. 기록은 그대로 있습니다.",
-    "retryTitle": "기록을 열지 못했습니다",
-    "retryBody": "기록은 그대로 있습니다. 잠시 뒤 다시 시도해 주세요.",
-    "restoreTitle": "기록 파일이 손상되었습니다",
-    "restoreBody": "손상된 파일은 보관해 두었습니다. 백업 파일에서 복원할 수 있습니다.",
+    "updateTitle": "앱 업데이트 필요",
+    "updateBody": "더 새로운 앱에서 저장된 기록. 기록은 안전하게 보관 중",
+    "retryTitle": "기록 열기 실패",
+    "retryBody": "기록은 안전. 잠시 뒤 재시도",
+    "restoreTitle": "기록 파일 손상",
+    "restoreBody": "손상된 파일은 보관됨. 백업에서 복원 가능",
     "retry": "다시 시도",
-    "noSpaceTitle": "저장 공간이 부족합니다",
-    "noSpaceBody": "기록은 그대로 있습니다. 공간을 확보한 뒤 다시 시도해 주세요.",
+    "noSpaceTitle": "저장 공간 부족",
+    "noSpaceBody": "기록은 안전. 공간 확보 뒤 재시도",
     "restoreAction": "복원하기"
   },
   "map": {
@@ -29,20 +29,20 @@
     "closed": "폐선",
     "names": "역 이름",
     "wholeJapan": "전국 보기",
-    "firstRide": "첫 탑승을 기록해 보세요",
-    "firstRideHint": "노선을 고르고 두 역만 누르면 됩니다",
+    "firstRide": "첫 탑승 기록",
+    "firstRideHint": "노선 선택 후 역 2개 누르기",
     "left": "$km km 남음",
     "continueTitle": "이어서 타기",
     "onlyRidden": "승차만",
     "sheetHandle": "이어서 타기 목록 펼치기",
     "year": "연도",
-    "yearHint": "그해까지 탄 구간만 파랗게 보입니다",
+    "yearHint": "그해까지 탄 구간만 색 표시",
     "heat": "도도부현"
   },
   "record": {
     "viaService": "$name 탑승",
-    "empty": "아직 기록이 없습니다",
-    "emptyHint": "노선별 목록이나 검색에서 첫 탑승을 기록해 보세요",
+    "empty": "기록 없음",
+    "emptyHint": "노선별 목록이나 검색에서 첫 탑승 기록",
     "add": "기록 추가",
     "dateUnknown": "날짜 모름",
     "status": {
@@ -52,7 +52,7 @@
       "invalid": "확인 필요",
       "error": "계산 실패"
     },
-    "deleted": "기록을 삭제했습니다",
+    "deleted": "기록 삭제됨",
     "undo": "되돌리기",
     "delete": "삭제",
     "km": "$km km",
@@ -89,13 +89,13 @@
       "complete": "완주"
     },
     "lineSub": "$era · $num / $den km · $percent",
-    "filterEmpty": "해당하는 노선이 없습니다",
+    "filterEmpty": "해당 노선 없음",
     "picked": "$count건 선택",
     "pickAll": "모두 선택"
   },
   "stats": {
     "totalRidden": "누적 탑승 거리 $km km",
-    "empty": "기록을 추가하면 완주율이 보입니다",
+    "empty": "기록을 추가하면 완주율 표시",
     "current": "현재 노선",
     "allTime": "폐선 포함",
     "ridden": "$num / $den km",
@@ -149,13 +149,13 @@
     "themeSystem": "시스템 설정",
     "language": "언어",
     "carryover": "사업자 전환 시 기록 승계",
-    "carryoverHint": "끄면 JR에서 넘어간 구간은 새 노선으로 따로 셉니다"
+    "carryoverHint": "끄면 JR에서 이관된 구간은 새 노선으로 집계"
   },
   "search": {
     "showOnMap": "지도에서 보기",
     "hint": "노선이나 역 이름",
-    "prompt": "노선이나 역을 찾아 시작하세요",
-    "none": "검색 결과가 없습니다",
+    "prompt": "노선·역 검색",
+    "none": "검색 결과 없음",
     "archive": "열람 전용"
   },
   "session": {
@@ -173,22 +173,22 @@
     "dateTitle": "탑승일",
     "dateHint": "2015, 2015-03, 2015-03-14, 198X",
     "dateUnknown": "날짜 모름",
-    "dateUnknownHint": "날짜 모름: 역은 모든 시기, 직통·환승은 마지막 상태로 보여요",
+    "dateUnknownHint": "날짜 모름 · 역은 모든 시기, 직통·환승은 마지막 상태",
     "datePick": "달력에서 고르기",
     "dateToday": "오늘",
-    "dateBad": "날짜 형식을 확인해 주세요",
+    "dateBad": "날짜 형식 오류",
     "apply": "적용",
     "cancel": "취소",
     "main": "본선",
-    "pickFrom": "출발역을 고르세요",
+    "pickFrom": "출발역 선택",
     "tempTag": "임시",
     "tempNotice": "정기 여객 열차 미운행 구간(임시 열차 운행일만 기록 가능)",
-    "tempPickDay": "임시 열차 운행일을 고르세요",
-    "tempNoRun": "이 날짜에는 임시 열차가 다니지 않았습니다. 위의 운행일을 눌러 보세요",
-    "pickTo": "도착역을 고르세요",
+    "tempPickDay": "임시 열차 운행일 선택",
+    "tempNoRun": "해당일 임시 열차 없음 · 위의 운행일 선택",
+    "pickTo": "도착역 선택",
     "save": "기록하기",
     "summary": "$from → $to · $km km",
-    "noPath": "이 두 역 사이의 경로를 찾지 못했습니다",
+    "noPath": "경로 없음",
     "state": {
       "maybe": "?",
       "suspended": "운휴",
@@ -202,26 +202,23 @@
     "movedTo": "${year}년 ${name} 이전",
     "handSince": "$date부터 $line",
     "handOpen": "노선 보기 ›",
-    "handNote": "이 구간은 그 노선으로 기록돼요",
-    "noticeClosedSub": "그 전 날짜로만 기록할 수 있어요",
-    "noticeSuspendedSub": "운휴 전 날짜로만 기록할 수 있어요",
-    "noticeSeasonSub": "보통 $from월~$to월에만 다녀요. 이 날은 운행하지 않아요",
-    "noticeSeasonAnySub": "보통 $from월~$to월에만 다녀요",
-    "noticeBeforeSub": "개업한 뒤 날짜로 기록할 수 있어요",
-    "chooseDirection": "어느 쪽으로 탔나요?",
+    "handNote": "이관된 노선으로 기록",
+    "noticeSeasonSub": "보통 $from월~$to월 운행 · 해당일 운휴",
+    "noticeSeasonAnySub": "보통 $from월~$to월 운행",
+    "chooseDirection": "방향 선택",
     "directionKm": "$km km",
-    "chooseRelocation": "어느 시기의 선로였나요?",
+    "chooseRelocation": "선로 시기 선택",
     "relocationOption": "$date 기준 · $km km",
     "dontKnow": "모르겠음",
     "today": "오늘",
     "findStop": "역 찾기",
     "meta": "$operator · $km",
     "fresh": "새로 타는 구간 $km km",
-    "noFresh": "이미 탄 구간입니다",
+    "noFresh": "이미 탄 구간",
     "change": "$before → $after",
-    "nonePickable": "이 날짜에 고를 수 있는 역이 없습니다. 탑승일을 바꿔 보세요",
-    "maybeHint": "이 날짜에 운행했는지 확인되지 않았습니다",
-    "saveFailed": "저장하지 못했습니다. 기록은 바뀌지 않았습니다",
+    "nonePickable": "해당일 선택 가능한 역 없음 · 탑승일 변경 필요",
+    "maybeHint": "해당일 운행 여부 미확인",
+    "saveFailed": "저장 실패 · 기록 변경 없음",
     "spokenKm": "$km킬로미터",
     "spokenTransfer": {
       "other": "환승 $n개"
@@ -236,37 +233,40 @@
       "other": "$n개 역"
     },
     "closedSection": "~$year 폐지",
+    "closedOffMap": "$note · 지도에 없음",
+    "closedPartOffMap": "$note · $parts 지도에 없음",
+    "stretch": "$from~$to",
     "openedSection": "$year년 개업",
-    "archiveStop": "$name: 폐역($year). 기록할 수 없는 옛 역입니다",
-    "archiveStopNow": "$name: 폐역($year). 기록할 수 없는 옛 역입니다. 지금의 $now역 자리",
-    "archiveStopNoYear": "$name: 폐역. 기록할 수 없는 옛 역입니다",
-    "archiveStopNowNoYear": "$name: 폐역. 기록할 수 없는 옛 역입니다. 지금의 $now역 자리",
-    "archiveLine": "$name: 기록할 수 없는 옛 노선입니다",
+    "archiveStop": "$name: 폐역($year) · 기록 불가",
+    "archiveStopNow": "$name: 폐역($year) · 기록 불가 · 현 $now역 자리",
+    "archiveStopNoYear": "$name: 폐역 · 기록 불가",
+    "archiveStopNowNoYear": "$name: 폐역 · 기록 불가 · 현 $now역 자리",
+    "archiveLine": "$name: 옛 노선 · 기록 불가",
     "from": "출발",
     "to": "도착",
-    "whyClosed": "그 날짜에는 운영하지 않던 역입니다",
-    "whyViewSignal": "신호장·분기점이라 여기서 기록을 시작하거나 끝낼 수 없어요",
-    "whyViewNoBoarding": "이 노선은 이 역에 서지 않아 여기서 기록을 시작하거나 끝낼 수 없어요",
-    "whyViewStaff": "승객을 받지 않는 역이라 여기서 기록을 시작하거나 끝낼 수 없어요",
+    "whyClosed": "해당일 영업하지 않은 역",
+    "whyViewSignal": "신호장·분기점: 승하차 불가",
+    "whyViewNoBoarding": "이 노선 열차 미정차: 승하차 불가",
+    "whyViewStaff": "여객 미취급 역: 승하차 불가",
     "onlyDown": "하행만",
     "onlyUp": "상행만",
     "onlyOneWay": "한 방향만",
     "spokenOnlyDown": "하행 열차만 정차",
     "spokenOnlyUp": "상행 열차만 정차",
     "spokenOnlyOneWay": "한 방향 열차만 정차",
-    "stopDownTitle": "$name에는 하행 열차만 서요",
-    "stopUpTitle": "$name에는 상행 열차만 서요",
-    "stopOneWayTitle": "$name에는 한 방향 열차만 서요",
-    "towardOnly": "$name 방면으로만 탈 수 있어요",
-    "sectionTitle": "한 방향으로만 다니는 구간이에요",
-    "sectionDetail": "이 방향으로는 열차가 다니지 않아요",
-    "aroundTitle": "한 방향으로만 도는 구간이에요",
-    "aroundDetail": "돌아가는 길 $km km로 셉니다",
+    "stopDownTitle": "$name: 하행만 정차",
+    "stopUpTitle": "$name: 상행만 정차",
+    "stopOneWayTitle": "$name: 한 방향만 정차",
+    "towardOnly": "$name 방면만 승차 가능",
+    "sectionTitle": "단방향 구간",
+    "sectionDetail": "이 방향 열차 없음",
+    "aroundTitle": "단방향 순환 구간",
+    "aroundDetail": "순환 거리 $km km로 집계",
     "reverse": "방향 바꾸기",
     "onlyAlight": "하차전용",
-    "alightTitle": "하차전용 역이에요",
-    "alightDetail": "도착역으로만 고를 수 있어요",
-    "whySuspended": "그 날짜에는 운행이 중단된 구간입니다",
+    "alightTitle": "하차 전용역",
+    "alightDetail": "도착역으로만 선택 가능",
+    "whySuspended": "해당일 운휴 구간",
     "bound": "$names\u00a0방\u2060면",
     "spokenClosed": "$year년 폐지",
     "spokenSuspendedSince": "$year년부터 운휴",
@@ -275,19 +275,19 @@
     "spokenPastKari": "예전 가승강장",
     "spokenPastRinji": "예전 임시역",
     "spokenBranch": "$line, $next 분기",
-    "reverseNow": "이 역에서 진행 방향을 바꿔 $line 직통합니다",
-    "reverseUsed": "이 역에서 진행 방향을 바꿔 $line 직통하는 열차가 있었습니다",
+    "reverseNow": "진행 방향을 바꿔 $line 직통",
+    "reverseUsed": "진행 방향을 바꿔 $line 직통(과거)",
     "spokenReverse": "방향 바꿈",
     "leaving": "$name에서 출발",
     "progress": "$num / $den km ($percent)",
-    "leaveTitle": "고른 역이 사라집니다",
-    "leaveBody": "다른 노선으로 넘어가면 지금 고른 역은 지워집니다.",
+    "leaveTitle": "선택한 역 초기화",
+    "leaveBody": "다른 노선으로 이동하면 선택한 역이 해제됨",
     "leave": "넘어가기",
-    "unridableTitle": "그 날짜에는 탈 수 없는 구간입니다",
-    "unridableSave": "폐지 뒤나 개업 전, 운휴 중이었거나 고른 역에 열차가 서지 않던 날입니다. 기록하지 않았습니다.",
-    "unridableDate": "폐지 뒤나 개업 전, 운휴 중이었거나 고른 역에 열차가 서지 않던 날입니다. 탑승일은 그대로 둡니다.",
+    "unridableTitle": "해당일 탑승 불가 구간",
+    "unridableSave": "폐지·개업 전·운휴 또는 미정차 · 기록되지 않음",
+    "unridableDate": "폐지·개업 전·운휴 또는 미정차 · 탑승일 변경 없음",
     "unridableOk": "확인",
-    "repick": "다른 역을 누르면 처음부터 다시 고릅니다",
+    "repick": "다른 역을 누르면 처음부터 다시 선택",
     "closedUnknown": "폐지 구간",
     "suspendedSection": "운휴 중",
     "seasonSection": "계절 운행",
@@ -295,64 +295,68 @@
     "relocationNew": "새 선로 · $km km",
     "spokenOpen": "영업 중",
     "spokenPassing": "승하차 불가",
-    "spokenRidden": "탄 역"
+    "spokenRidden": "탄 역",
+    "laneTerminus": "종점",
+    "spokenLaneNext": "$line, $next 이어짐",
+    "spokenSince": "$year년부터 영업",
+    "spokenNotOpen": "아직 개업 전"
   },
   "data": {
-    "osBackupLarge": "기록 파일이 20MB를 넘어 Android 클라우드 백업에 들어가지 않을 수 있어요. 백업 폴더를 골라 두세요",
+    "osBackupLarge": "기록 파일 20MB 초과 · Android 클라우드 백업에서 제외될 수 있음 · 백업 폴더 선택 필요",
     "title": "백업과 복원",
     "folder": "백업 폴더",
-    "folderHint": "앱을 지워도 남는 곳을 고르세요",
+    "folderHint": "앱을 지워도 남는 위치 선택",
     "folderNone": "고르지 않음",
-    "insideApp": "앱을 지우면 함께 사라지는 위치입니다. 다른 폴더를 골라 주세요",
+    "insideApp": "앱 삭제 시 함께 사라지는 위치 · 다른 폴더 선택 필요",
     "lastBackup": "마지막 백업",
     "never": "없음",
-    "lastFailed": "마지막 백업에 실패했습니다",
+    "lastFailed": "마지막 백업 실패",
     "backupNow": "지금 백업",
     "restore": "복원",
-    "restoreHint": "백업 파일을 지금 기록에 합칩니다. 같은 기록은 더 늦게 고친 쪽이 남으므로 새 기록이 사라지지 않습니다.",
-    "noFiles": "이 폴더에 백업 파일이 없습니다",
+    "restoreHint": "백업 파일을 현재 기록에 병합. 같은 기록은 나중에 수정한 쪽 유지",
+    "noFiles": "백업 파일 없음",
     "fileRows": {
       "other": "기록 $n건"
     },
-    "fileTooNew": "앱을 업데이트해야 읽을 수 있습니다",
-    "fileUnreadable": "읽을 수 없는 파일입니다",
+    "fileTooNew": "앱 업데이트 필요",
+    "fileUnreadable": "읽을 수 없는 파일",
     "merged": {
-      "other": "$n건을 복원했습니다"
+      "other": "$n건 복원"
     },
-    "refused": "이 파일은 복원할 수 없습니다",
+    "refused": "복원 불가 파일",
     "exportQuarantined": "손상된 파일 내보내기",
-    "exportHint": "백업 폴더에 사본을 저장합니다",
+    "exportHint": "백업 폴더에 사본 저장",
     "exported": {
-      "other": "파일 $n개를 내보냈습니다"
+      "other": "파일 $n개 내보냄"
     },
     "finish": "복원을 마치고 시작",
     "notice": {
-      "needsMerge": "백업 폴더에 이 기기보다 새로운 기록이 있습니다. 복원해 주세요",
-      "failed": "자동 백업에 실패했습니다",
-      "folderLost": "백업 폴더를 다시 골라 주세요",
-      "unreadable": "백업 폴더에 읽지 못한 파일이 있습니다",
-      "stale": "바뀐 기록이 일주일 넘게 백업되지 않았습니다",
-      "noFolder": "백업 폴더를 골라 기록을 지켜 주세요"
+      "needsMerge": "백업 폴더에 더 새로운 기록 있음 · 복원 필요",
+      "failed": "자동 백업 실패",
+      "folderLost": "백업 폴더 다시 선택 필요",
+      "unreadable": "백업 폴더에 읽지 못한 파일 있음",
+      "stale": "최근 변경이 1주일 넘게 백업되지 않음",
+      "noFolder": "백업 폴더 선택 필요"
     },
     "exportCompat": "CSV 내보내기 (노리츠부시 호환)",
-    "exportCompatHint": "노리츠부시와 같은 형식으로 보냅니다",
+    "exportCompatHint": "노리츠부시와 같은 형식",
     "exportFull": "CSV 내보내기 (전체)",
-    "exportFullHint": "경로와 날짜까지 담아 보냅니다",
-    "exportedUtf8": "일본어 CSV 형식에 없는 글자가 있어 UTF-8로 저장했습니다: $name",
-    "exportFailed": "내보내지 못했습니다",
+    "exportFullHint": "경로·날짜 포함",
+    "exportedUtf8": "UTF-8로 저장(일본어 CSV에 없는 글자 포함): $name",
+    "exportFailed": "내보내기 실패",
     "exportBackup": "백업 파일 내보내기",
-    "exportBackupHint": "지금 기록을 파일 하나로 만들어 보냅니다",
+    "exportBackupHint": "모든 기록을 파일 하나로 내보내기",
     "restoreFile": "파일에서 복원",
-    "restoreFileHint": "내보낸 백업 파일을 직접 고릅니다"
+    "restoreFileHint": "내보낸 백업 파일 선택"
   },
   "importing": {
     "title": "노리츠부시 기록 가져오기",
-    "entryHint": "내려받은 CSV를 지금 기록에 더합니다",
-    "hint": "노리츠부시의 기록 편집 화면 아래에서 내려받은 CSV 파일을 고르세요. 일반판과 코멘트판 모두 됩니다.",
+    "entryHint": "내려받은 CSV를 현재 기록에 추가",
+    "hint": "노리츠부시 기록 편집 화면 하단에서 내려받은 CSV 선택. 일반판·코멘트판 모두 가능",
     "choose": "파일 고르기",
-    "refused": "노리츠부시 CSV가 아닙니다: $name. 다른 파일을 골라 주세요.",
-    "failed": "가져오지 못했습니다. 기록은 바뀌지 않았습니다.",
-    "undone": "되돌렸습니다. 지운 기록은 다시 가져올 때 고를 수 있습니다.",
+    "refused": "노리츠부시 CSV 아님: $name · 다른 파일 선택 필요",
+    "failed": "가져오기 실패 · 기록 변경 없음",
+    "undone": "되돌림 완료 · 삭제한 기록은 다시 가져올 때 선택 가능",
     "file": "파일",
     "fresh": "새 기록",
     "rows": "$count건",
@@ -362,31 +366,31 @@
     "missed": {
       "other": "노선을 찾지 못한 행 $count건"
     },
-    "missedHint": "기록으로 남기지만 완주율에는 들지 않습니다",
+    "missedHint": "기록에는 남고 완주율에서 제외",
     "broken": {
       "other": "읽지 못한 행 $count건"
     },
-    "brokenHint": "형식이 맞지 않아 가져오지 않습니다",
+    "brokenHint": "형식 오류로 제외",
     "kmDiffers": {
       "other": "거리가 다른 행 $count건"
     },
-    "kmDiffersHint": "파일의 거리와 앱의 거리가 다릅니다",
+    "kmDiffersHint": "파일과 앱의 거리 차이",
     "kmDiffersRow": "$raw → 앱 $km km",
-    "nothing": "새로 가져올 기록이 없습니다",
+    "nothing": "새로 가져올 기록 없음",
     "confirm": {
       "other": "$count건 가져오기"
     },
     "done": {
-      "other": "$count건을 가져왔습니다"
+      "other": "$count건 가져옴"
     },
     "undated": {
       "other": "날짜 모름으로 넣은 행 $count건"
     },
     "close": "닫기",
     "undo": "되돌리기",
-    "fullHint": "noriori 전체 내보내기 파일입니다. 기록 $count건 중 없는 것만 더합니다.",
+    "fullHint": "noriori 전체 내보내기 파일 · 기록 $count건 중 없는 것만 추가",
     "merged": {
-      "other": "$n건을 더했습니다"
+      "other": "$n건 추가"
     }
   },
   "ticket": {
@@ -397,7 +401,7 @@
   },
   "sources": {
     "title": "데이터 출처",
-    "intro": "이름, 거리, 날짜 같은 사실 정보를 여러 출처에서 모아 만들었습니다. noriori 데이터는 CC BY-SA 4.0으로 배포합니다. 선로 모양은 아래 원 자료의 조건을 따르고, OSM 선로 파일만 ODbL 1.0입니다.",
+    "intro": "이름·거리·날짜 등 사실 정보를 여러 출처에서 수집. noriori 데이터는 CC BY-SA 4.0. 선로 모양은 아래 원 자료의 조건을 따르며, OSM 선로 파일만 ODbL 1.0",
     "n02": {
       "name": "国土数値情報 鉄道データ (N02)",
       "use": "선로 모양, 역 좌표 교정",
@@ -446,7 +450,7 @@
     "others": {
       "name": "그 밖의 사실 근거",
       "use": "사업자 공식 자료(영어 역 이름 등), 公共交通オープンデータセンター, 국립국회도서관·국립공문서관 공개 자료, 日本郵便 우편번호 자료, 역명판 사진",
-      "terms": "사실 정보로 사용. 출처는 데이터 행마다 있고 전체 목록은 저장소의 data/NOTICE.md에 있습니다"
+      "terms": "사실 정보로 사용. 출처는 데이터 행마다 기록, 전체 목록은 저장소의 data/NOTICE.md"
     },
     "openFreeMap": {
       "name": "OpenFreeMap",
@@ -461,15 +465,15 @@
     "noto": {
       "name": "Noto Sans, Noto Sans CJK",
       "use": "지도의 역 이름 글자",
-      "terms": "SIL OFL 1.1. 전문은 오픈소스 라이선스 화면에 있습니다"
+      "terms": "SIL OFL 1.1. 전문은 오픈소스 라이선스 화면"
     }
   },
   "editRide": {
-    "saved": "고쳤습니다",
+    "saved": "수정됨",
     "transfers": "갈아탄 역",
-    "transfersHint": "지나간 역 중 내려서 갈아탄 역을 고릅니다",
+    "transfersHint": "지나간 역 중 갈아탄 역 선택",
     "title": "기록 수정",
-    "missing": "기록을 찾지 못했습니다",
+    "missing": "기록 없음",
     "date": "탑승일",
     "times": "시각",
     "train": "열차명",
@@ -479,8 +483,8 @@
     "toAlighted": "도착역에서 실제로 내렸음",
     "save": "저장",
     "delete": "삭제",
-    "unridable": "폐지 뒤나 개업 전, 운휴 중이었거나 기록한 역에 열차가 서지 않던 날입니다. 기록은 바뀌지 않았습니다.",
-    "failed": "저장하지 못했습니다. 기록은 바뀌지 않았습니다"
+    "unridable": "폐지·개업 전·운휴 또는 미정차 · 기록 변경 없음",
+    "failed": "저장 실패 · 기록 변경 없음"
   },
   "lineDetail": {
     "soloMap": "지도에서 이 노선만 보기",
@@ -488,58 +492,58 @@
     "allTime": "폐지 구간 포함",
     "km": "$num / $den km",
     "completeCurrent": "현재 구간 완주",
-    "selfScore": "전체 통계에 들어가지 않는 노선입니다. 이 노선의 거리만으로 진행률을 셉니다",
+    "selfScore": "전체 통계 제외 노선 · 이 노선 거리만으로 집계",
     "open": "노선 상세",
     "record": "이 노선 기록하기",
     "clear": "이 노선 탑승 기록 모두 지우기",
-    "hint": "구간을 누르면 탑승 표시가 바뀝니다. 길게 누른 뒤 끌면 여러 구간을 한 번에 바꿉니다. 역을 나타내는 점을 누르면 방문 표시가 바뀝니다",
-    "sectionRidden": "$from에서 $to까지, 탄 구간. 누르면 탑승 표시를 지웁니다",
-    "sectionOpen": "$from에서 $to까지, 안 탄 구간. 누르면 탑승으로 표시합니다",
+    "hint": "구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환",
+    "sectionRidden": "$from~$to, 탄 구간. 누르면 탑승 표시 해제",
+    "sectionOpen": "$from~$to, 안 탄 구간. 누르면 탑승 표시",
     "stopNode": "$name 방문 표시 바꾸기",
     "turnedOff": {
-      "other": "기록 $n건을 고쳤습니다"
+      "other": "기록 $n건 수정"
     },
-    "turnedOn": "탑승으로 표시했습니다",
-    "restored": "지운 기록을 되살렸습니다",
-    "blockedHidden": "역이 아닌 지점에서 기록을 나눠야 해서 여기서는 지울 수 없습니다. 기록을 직접 고쳐 주세요",
-    "blockedPath": "이 구간을 빼면 남은 기록의 경로나 날짜가 달라져서 지울 수 없습니다. 기록을 직접 고쳐 주세요",
-    "blockedNoStop": "이 방향 열차가 서지 않는 역에서 기록을 나눠야 해서 여기서는 지울 수 없습니다. 기록을 직접 고쳐 주세요",
-    "blockedOn": "이 구간은 여기서 탑승으로 표시할 수 없습니다. 출발역과 도착역을 골라 기록해 주세요",
-    "visitAdded": "방문으로 표시했습니다",
-    "visitRemoved": "방문을 지웠습니다",
-    "visitByRide": "타고 내린 기록으로 표시된 역입니다. 표시를 지우려면 기록을 고쳐 주세요",
+    "turnedOn": "탑승으로 표시됨",
+    "restored": "기록 복원됨",
+    "blockedHidden": "역이 아닌 지점에서 나뉘어 해제 불가 · 기록에서 직접 수정",
+    "blockedPath": "남은 기록의 경로·날짜가 달라져 해제 불가 · 기록에서 직접 수정",
+    "blockedNoStop": "이 방향 미정차역에서 나뉘어 해제 불가 · 기록에서 직접 수정",
+    "blockedOn": "여기서는 표시 불가 · 역 선택 화면에서 기록",
+    "visitAdded": "방문으로 표시됨",
+    "visitRemoved": "방문 삭제됨",
+    "visitByRide": "승하차 기록으로 표시된 역 · 기록에서 직접 수정",
     "undo": "되돌리기",
     "joinsTo": "$name →",
-    "visitDated": "방문일을 바꿨습니다"
+    "visitDated": "방문일 변경됨"
   },
   "service": {
     "kind": "운행 계통",
-    "none": "그 날짜에 운행하지 않던 운행 계통입니다",
+    "none": "해당일 운행하지 않은 운행 계통",
     "save": "기록하기",
-    "failed": "이 구간은 기록할 수 없습니다. 날짜를 확인해 주세요"
+    "failed": "기록할 수 없는 구간 · 날짜 확인 필요"
   },
   "deleted": {
     "fileOldest": "예전에 가져온 기록",
     "title": "삭제한 기록",
-    "empty": "삭제한 기록이 없습니다",
+    "empty": "삭제한 기록 없음",
     "restore": "되살리기",
-    "restored": "기록을 되살렸습니다",
+    "restored": "기록 복원됨",
     "fileRides": {
       "other": "기록 $n건"
     },
     "fileDelete": "이 파일 기록 모두 지우기",
     "fileDeleteTitle": {
-      "other": "기록 $n건을 지울까요?"
+      "other": "기록 $n건 삭제"
     },
-    "fileDeleteBody": "$file에서 가져온 기록을 모두 지웁니다. 설정의 삭제한 기록에서 되살릴 수 있습니다.",
+    "fileDeleteBody": "$file에서 가져온 기록 모두 삭제. 설정의 삭제한 기록에서 복원 가능",
     "fileDeleteConfirm": "삭제",
     "fileDeleteCancel": "취소",
     "fileDeleted": {
-      "other": "기록 $n건을 지웠습니다"
+      "other": "기록 $n건 삭제됨"
     }
   },
   "complete": {
-    "credit": "noriori로 기록했습니다",
+    "credit": "noriori로 기록",
     "share": "공유하기",
     "close": "닫기"
   },
@@ -550,9 +554,9 @@
     "prefs": "도도부현",
     "stations": "역",
     "stationGoal": "역 $n곳",
-    "empty": "아직 없습니다",
+    "empty": "없음",
     "closed": "폐선",
-    "closedEmpty": "탄 구간 중 폐지된 곳이 없습니다",
+    "closedEmpty": "탄 구간 중 폐지 구간 없음",
     "closedYear": "$year년 폐지",
     "closedAfter": {
       "other": "탄 지 $n년 뒤"
@@ -571,7 +575,7 @@
     "unknown": {
       "other": "도도부현을 모르는 역 $n곳"
     },
-    "empty": "아직 방문한 역이 없습니다"
+    "empty": "방문한 역 없음"
   },
   "remaining": {
     "title": "남은 구간",
@@ -579,13 +583,13 @@
     "shortest": "곧 완주",
     "near": "가까운 곳",
     "operators": "회사별",
-    "empty": "남은 구간이 없습니다",
-    "nearDenied": "위치를 쓸 수 없습니다. 설정에서 위치 권한을 켜 주세요",
-    "nearNone": "$km km 안에 남은 구간이 없습니다",
+    "empty": "남은 구간 없음",
+    "nearDenied": "위치 사용 불가 · 설정에서 권한 허용 필요",
+    "nearNone": "$km km 안에 남은 구간 없음",
     "nearAway": "$km km"
   },
   "news": {
-    "title": "철도망이 바뀌었습니다",
+    "title": "철도망 변경",
     "history": "철도망 변경 내역",
     "ok": "확인",
     "lineOpened": "$line $km km 개업",
@@ -595,21 +599,21 @@
     "more": {
       "other": "그 밖에 $n건"
     },
-    "lineReopened": "$line $km km 개업. 완주가 풀렸습니다",
-    "rideDistance": "$line 기록 거리가 $before km에서 $after km로 바뀌었습니다",
-    "rideReview": "$line 기록을 확인해 주세요"
+    "lineReopened": "$line $km km 개업 · 완주 해제",
+    "rideDistance": "$line 기록 거리: $before km → $after km",
+    "rideReview": "$line 기록 확인 필요"
   },
   "journey": {
     "title": "여러 노선 한 번에 기록",
-    "hint": "출발역과 도착역을 고르면 경로를 찾아 노선마다 기록하고 여정으로 묶습니다",
+    "hint": "출발역과 도착역을 고르면 경로를 찾아 여정으로 기록",
     "from": "출발",
     "to": "도착",
     "choose": "고르기",
     "save": "기록하기",
-    "none": "이어지는 경로를 찾지 못했습니다",
+    "none": "이어지는 경로 없음",
     "stationHint": "역 이름",
     "saved": {
-      "other": "기록 $n건을 저장했습니다"
+      "other": "기록 $n건 저장"
     }
   },
   "years": {
@@ -620,9 +624,9 @@
     "fresh": "새 구간",
     "busiest": "가장 많이 탄 해",
     "undated": "날짜 모름",
-    "undatedHint": "그래프와 캘린더에는 들지 않습니다",
-    "empty": "날짜가 있는 기록이 없습니다",
-    "activityHint": "색이 진할수록 많이 탄 날입니다",
+    "undatedHint": "그래프·캘린더에서 제외",
+    "empty": "날짜가 있는 기록 없음",
+    "activityHint": "색이 진할수록 많이 탄 날",
     "noRides": "기록 없음",
     "rides": {
       "other": "$n건"
@@ -635,17 +639,17 @@
     "save": "저장",
     "rename": "이름 바꾸기",
     "dissolve": "여정 풀기",
-    "dissolveHint": "묶음만 없앱니다. 기록은 남습니다",
-    "dissolved": "여정을 풀었습니다",
-    "made": "여정으로 묶었습니다",
-    "empty": "여정이 없습니다",
-    "emptyHint": "탑승 기록을 길게 눌러 고른 뒤 여정으로 묶을 수 있습니다",
+    "dissolveHint": "묶음만 해제 · 기록은 유지",
+    "dissolved": "여정 해제됨",
+    "made": "여정으로 묶음",
+    "empty": "여정 없음",
+    "emptyHint": "탑승 기록을 길게 눌러 여정으로 묶기",
     "rides": {
       "other": "기록 $n건"
     },
     "delete": "여정과 기록 삭제",
-    "deleteHint": "여정에 묶인 기록까지 지웁니다. 5초 안에 되돌릴 수 있습니다",
-    "deleted": "여정과 기록을 지웠습니다"
+    "deleteHint": "여정의 기록도 삭제 · 5초 안에 되돌리기 가능",
+    "deleted": "여정과 기록 삭제됨"
   },
   "mapSheet": {
     "beyond": "이 역 너머 폐지 구간",
@@ -654,8 +658,8 @@
     "viewSection": "구간 보기",
     "unmapped": "지도에 없음",
     "visited": "이 역에 가 봤음",
-    "visitedHint": "완주율에는 들지 않고 지도의 점만 칠합니다",
-    "noVisits": "역 방문 기록이 없습니다. 지도에서 역을 눌러 남길 수 있습니다",
+    "visitedHint": "완주율 제외 · 지도의 점만 표시",
+    "noVisits": "역 방문 기록 없음 · 지도에서 역을 눌러 추가",
     "pickerLabel": "이 자리를 지나는 노선",
     "partlyClosed": "이 구간 폐지",
     "closed": "폐선"

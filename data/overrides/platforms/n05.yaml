@@ -148,7 +148,6 @@
 - {"node": "n_chiba_newtown_chuo_keisei", "lat": 35.800202, "lon": 140.116199, "source": "n05", "n05_line": "成田空港線", "n05_operator": "京成電鉄", "years": [2010, 9999]}
 - {"node": "n_chidoribashi", "lat": 34.685375, "lon": 135.457765, "source": "n05", "n05_line": "阪神なんば線", "n05_operator": "阪神電気鉄道", "years": [2009, 9999]}
 - {"node": "n_chidoribashi_kaizuka", "lat": 33.604683, "lon": 130.410456, "source": "n05", "n05_line": "循環線", "n05_operator": "西日本鉄道", "years": [1963, 1978]}
-- {"node": "n_chidoribashi_loop_line_hakatachikkomae_chidoribashi", "lat": 33.604683, "lon": 130.410456, "source": "n05", "n05_line": "循環線", "n05_operator": "西日本鉄道", "years": [1963, 1978]}
 - {"node": "n_chidoribashi_osaka_city", "lat": 34.68508, "lon": 135.458832, "source": "n05", "n05_line": "西野田桜島線", "n05_operator": "大阪市", "years": [1950, 1968]}
 - {"node": "n_chihaya", "lat": 33.64941, "lon": 130.44068, "source": "n05", "n05_line": "鹿児島線", "n05_operator": "九州旅客鉄道（旧国鉄）", "years": [2003, 9999]}
 - {"node": "n_chikatetsu_akatsuka", "lat": 35.769981, "lon": 139.644, "source": "n05", "n05_line": "8号線有楽町線", "n05_operator": "東京地下鉄", "years": [2004, 9999]}
@@ -311,7 +310,6 @@
 - {"node": "n_hakata_ekimae", "lat": 33.593151, "lon": 130.415165, "source": "n05", "n05_line": "循環線", "n05_operator": "西日本鉄道", "years": [1950, 9999]}
 - {"node": "n_hakata_fukuoka_subway", "lat": 33.590075, "lon": 130.420745, "source": "n05", "n05_line": "1号線(空港線)", "n05_operator": "福岡市", "years": [1985, 9999]}
 - {"node": "n_hakatachikkomae", "lat": 33.604421, "lon": 130.40753, "source": "n05", "n05_line": "循環線", "n05_operator": "西日本鉄道", "years": [1950, 1978]}
-- {"node": "n_hakatachikkomae_loop_line_hakatachikkomae_chidoribashi", "lat": 33.604421, "lon": 130.40753, "source": "n05", "n05_line": "循環線", "n05_operator": "西日本鉄道", "years": [1950, 1978]}
 - {"node": "n_hakodate", "lat": 41.773982, "lon": 140.726488, "source": "n05", "n05_line": "函館線", "n05_operator": "北海道旅客鉄道（旧国鉄）", "years": [1950, 9999]}
 - {"node": "n_hakodate_ekimae", "lat": 41.772315, "lon": 140.72797, "source": "n05", "n05_line": "大森線", "n05_operator": "函館市", "years": [1950, 9999]}
 - {"node": "n_hakozaki", "lat": 33.618025, "lon": 130.42655, "source": "n05", "n05_line": "鹿児島線", "n05_operator": "九州旅客鉄道（旧国鉄）", "years": [2004, 9999]}
@@ -572,7 +570,6 @@
 - {"node": "n_iwaya_hanshin", "lat": 34.7042, "lon": 135.21849, "source": "n05", "n05_line": "本線", "n05_operator": "阪神電気鉄道", "years": [1950, 9999]}
 - {"node": "n_iyo_tachibana", "lat": 33.827825, "lon": 132.772955, "source": "n05", "n05_line": "横河原線", "n05_operator": "伊予鉄道", "years": [1995, 9999]}
 - {"node": "n_iyoshi", "lat": 33.75556, "lon": 132.702605, "source": "n05", "n05_line": "予讃線", "n05_operator": "四国旅客鉄道（旧国鉄）", "years": [1988, 9999]}
-- {"node": "n_iyotachibana", "lat": 33.827825, "lon": 132.772955, "source": "n05", "n05_line": "森松線", "n05_operator": "伊予鉄道", "years": [1950, 1964]}
 - {"node": "n_izumi", "lat": 36.956228, "lon": 140.8551, "source": "n05", "n05_line": "福島臨海鉄道", "n05_operator": "福島臨海鉄道", "years": [1967, 1971]}
 - {"node": "n_izumi_joban", "lat": 36.955575, "lon": 140.854085, "source": "n05", "n05_line": "常磐線", "n05_operator": "東日本旅客鉄道（旧国鉄）", "years": [1950, 9999]}
 - {"node": "n_izumoshi", "lat": 35.360621, "lon": 132.756004, "source": "n05", "n05_line": "山陰線", "n05_operator": "西日本旅客鉄道（旧国鉄）", "years": [1957, 9999], "lines": {"l_sanin_main_line": [35.360621, 132.756004, "山陰線"], "l_taisha_line": [35.361145, 132.757805, "大社線"]}}
@@ -918,7 +915,6 @@
 - {"node": "n_kurihashi", "lat": 36.135715, "lon": 139.694035, "source": "n05", "n05_line": "東北線", "n05_operator": "東日本旅客鉄道（旧国鉄）", "years": [1951, 9999]}
 - {"node": "n_kurihashi_tobu", "lat": 36.137855, "lon": 139.694025, "source": "n05", "n05_line": "日光線", "n05_operator": "東武鉄道", "years": [1950, 9999]}
 - {"node": "n_kuriyama", "lat": 43.05816, "lon": 141.7756, "source": "n05", "n05_line": "室蘭線", "n05_operator": "北海道旅客鉄道（旧国鉄）", "years": [1950, 9999]}
-- {"node": "n_kuriyama_", "lat": 43.05816, "lon": 141.7756, "source": "n05", "n05_line": "夕張鉄道", "n05_operator": "夕張鉄道", "years": [1950, 1972]}
 - {"node": "n_kurobe_unazukionsen", "lat": 36.874064, "lon": 137.481126, "source": "n05", "n05_line": "北陸新幹線", "n05_operator": "西日本旅客鉄道（旧国鉄）", "years": [2015, 9999]}
 - {"node": "n_kuroi_shinetsu_main", "lat": 37.184244, "lon": 138.268357, "source": "n05", "n05_line": "信越線", "n05_operator": "東日本旅客鉄道（旧国鉄）", "years": [1950, 9999]}
 - {"node": "n_kuroishi", "lat": 40.648345, "lon": 140.591025, "source": "n05", "n05_line": "黒石線", "n05_operator": "日本国有鉄道", "years": [1950, 1983]}
@@ -1270,7 +1266,6 @@
 - {"node": "n_nonai_aoimori_aoimori_railway", "lat": 40.846079, "lon": 140.816896, "source": "n05", "n05_line": "青い森鉄道線", "n05_operator": "青い森鉄道", "years": [2011, 9999]}
 - {"node": "n_nonai_aoimori_aoimori_railway_old", "lat": 40.857961, "lon": 140.825375, "source": "n05", "n05_line": "青い森鉄道線", "n05_operator": "青い森鉄道", "years": [2010, 2010]}
 - {"node": "n_nopporo", "lat": 43.09262, "lon": 141.529805, "source": "n05", "n05_line": "函館線", "n05_operator": "北海道旅客鉄道（旧国鉄）", "years": [1950, 9999]}
-- {"node": "n_nopporo_", "lat": 43.09262, "lon": 141.529805, "source": "n05", "n05_line": "夕張鉄道", "n05_operator": "夕張鉄道", "years": [1950, 1972]}
 - {"node": "n_nukabira", "lat": 43.365774, "lon": 143.198503, "source": "n05", "n05_line": "士幌線", "n05_operator": "日本国有鉄道", "years": [1955, 1986]}
 - {"node": "n_nukabira_shihoro", "lat": 43.365774, "lon": 143.198503, "source": "n05", "n05_line": "士幌線", "n05_operator": "日本国有鉄道", "years": [1955, 1986]}
 - {"node": "n_numazu", "lat": 35.103033, "lon": 138.860556, "source": "n05", "n05_line": "東海道線", "n05_operator": "東海旅客鉄道（旧国鉄）", "years": [1950, 9999], "lines": {"l_gotemba_line": [35.10329, 138.859655, "御殿場線"], "l_tokaido_main_line": [35.103033, 138.860556, "東海道線"]}}
@@ -1558,7 +1553,6 @@
 - {"node": "n_shikama", "lat": 34.798968, "lon": 134.665313, "source": "n05", "n05_line": "播但線", "n05_operator": "西日本旅客鉄道（旧国鉄）", "years": [1950, 1985]}
 - {"node": "n_shikama_sanyo", "lat": 34.79971, "lon": 134.675465, "source": "n05", "n05_line": "網干線", "n05_operator": "山陽電気鉄道", "years": [1991, 9999]}
 - {"node": "n_shikanotani", "lat": 43.03938, "lon": 141.964725, "source": "n05", "n05_line": "石勝線", "n05_operator": "北海道旅客鉄道（旧国鉄）", "years": [1981, 2018]}
-- {"node": "n_shikanotani_", "lat": 43.040351, "lon": 141.964391, "source": "n05", "n05_line": "夕張鉄道", "n05_operator": "夕張鉄道", "years": [1950, 1970]}
 - {"node": "n_shimbashi", "lat": 35.666205, "lon": 139.75873, "source": "n05", "n05_line": "東海道線", "n05_operator": "東日本旅客鉄道（旧国鉄）", "years": [1950, 9999]}
 - {"node": "n_shimbashi_toei", "lat": 35.664887, "lon": 139.758987, "source": "n05", "n05_line": "1号線浅草線", "n05_operator": "東京都", "years": [1963, 9999]}
 - {"node": "n_shimbashi_tokyo_metro", "lat": 35.667384, "lon": 139.758512, "source": "n05", "n05_line": "3号線銀座線", "n05_operator": "東京地下鉄", "years": [2004, 9999]}
@@ -2118,7 +2112,6 @@
 - {"node": "n_yuzawa", "lat": 39.16358, "lon": 140.487045, "source": "n05", "n05_line": "奥羽線", "n05_operator": "東日本旅客鉄道（旧国鉄）", "years": [1950, 9999]}
 - {"node": "n_yuzawa_ugo_kotsu", "lat": 39.163556, "lon": 140.485775, "source": "n05", "n05_line": "雄勝線", "n05_operator": "羽後交通", "years": [1952, 1972]}
 - {"node": "n_zeze", "lat": 34.999348, "lon": 135.880631, "source": "n05", "n05_line": "東海道線", "n05_operator": "西日本旅客鉄道（旧国鉄）", "years": [1950, 9999]}
-- {"node": "n_zeze_kojaku", "lat": 34.999721, "lon": 135.880338, "source": "n05", "n05_line": "江若鉄道", "n05_operator": "江若鉄道", "years": [1950, 1964]}
 - {"node": "n_zoshigaya", "lat": 35.7202, "lon": 139.714715, "source": "n05", "n05_line": "13号線副都心線", "n05_operator": "東京地下鉄", "years": [2008, 9999]}
 - {"node": "n_zushi", "lat": 35.297391, "lon": 139.57837, "source": "n05", "n05_line": "横須賀線", "n05_operator": "東日本旅客鉄道（旧国鉄）", "years": [1950, 9999]}
 - {"node": "n_zushihayama", "lat": 35.294291, "lon": 139.580518, "source": "n05", "n05_line": "逗子線", "n05_operator": "京浜急行電鉄", "years": [2020, 9999]}

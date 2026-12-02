@@ -4,16 +4,19 @@
 
 ## 데이터
 
-- **7회차(확인 회차)로 넘긴 것**: [audit6-wrapup-2026-11-28.md](research/audit6-wrapup-2026-11-28.md) 3절. 6회차까지 미룬 것을 한꺼번에 다뤘고, 7회차는 이상이 없는지 확인하는 회차다(사용자 2026-11-28).
-- **이전 회차 기록**: [audit5-backlog-2026-11-23.md](research/audit5-backlog-2026-11-23.md), [audit5-decisions-2026-11-24.md](research/audit5-decisions-2026-11-24.md), [audit5-n-m-undecided-2026-11-25.md](research/audit5-n-m-undecided-2026-11-25.md). 6회차가 다시 본 항목은 6회차 마무리 문서가 앞선다.
-- **근거 부족**: 공개 자료로 풀지 못한 사실은 README의 Help wanted에 모은다. 신청이 필요한 자료도 거기에 둔다.
+- **남은 지적**: [audit8-open.csv](research/audit8-open.csv)(1~8회차를 모은 목록 하나). 정리는 [audit8-wrapup-2026-11-30.md](research/audit8-wrapup-2026-11-30.md)에 있고, 그 앞 회차 문서는 기록입니다.
+- **근거 부족**: 공개 자료로 풀지 못한 사실은 README의 Help wanted에 모읍니다.
+- **나무위키 본수집**: 현행 역부터 실제 문서 제목 확인, 읽기 충돌 5건은 사람 확인 (DESIGN §9.2).
 - **생성기 정리**: 재생성으로 원본에 생긴 보정 행(`data/overrides/source_patch`, `events_fix.json`)을 지운다. 보정 행의 `why`가 「재생성으로 원본에 생기면 지움」이라고 적은 행이 대상이다(6회차: 원본과 출처까지 같아진 km 한 행을 지움, 위키 판 번호를 가진 행은 출처를 위해 남김).
-- **동결**: audit·회귀 대조 0건 뒤 DB 전수 점검이 두 번 연속 이상 0건이면 DB·ID를 잠근다 (DESIGN §17). 실기기 시험은 그 뒤다.
+- **동결**: DESIGN §17 「동결」.
 
 ## 앱
 
 - Android 에뮬레이터 smoke 시험(`apps/noriori/integration_test/app_smoke_test.dart`), 실기기 성능 실측(DESIGN §12).
-- 환승역 지도: 실기기에서 줌·크기 확인 (DESIGN §7.5, §17).
+- 환승역 지도: 실기기에서 줌·크기 확인 (DESIGN §7.5).
+- 1.0.0 동결 때: 판 사이 기록·ID 보존 시험, redirect 표 (DESIGN §2.10).
+- CSV 가져오기: 수동 선택 화면, 중복 후보 표시, 일괄로 승하차로 바꾸기 (DESIGN §10.2).
+- manifest의 최소 앱 버전 (DESIGN §13).
 
 ## 공개 판
 

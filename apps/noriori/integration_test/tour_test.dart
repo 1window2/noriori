@@ -59,7 +59,7 @@ void main() {
   testWidgets('대표 노선의 지도·노선 상세·기록 화면을 차례로 띄운다', (tester) async {
     app.main();
     await _wait(tester, () => find.byType(MapHomeScreen).evaluate().isNotEmpty);
-    // 판이 바뀌면 뜨는 「철도망이 바뀌었습니다」 안내를 닫는다 (찍는 화면을 가리지 않게)
+    // 판이 바뀌면 뜨는 「철도망 변경」 안내를 닫는다 (찍는 화면을 가리지 않게)
     for (var i = 0; i < 25 && find.byType(Dialog).evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 200));
     }

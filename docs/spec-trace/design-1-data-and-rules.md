@@ -218,7 +218,7 @@
 | 108 | L210 | events → edge_attr·route_*·denominator | 구현됨 | CP:132~199, CP:322~359 |
 | 109 | L211 | km → denominator·closed_section | 구현됨 | CP:322~359, CP:629~634 |
 | 110 | L212 | 환승 후보 거리 300m | 문서 오류 | L792은 350m, 구현도 350m CP:456 `hav_km(a,b)<.35` |
-| 111 | L213 | geometry → 품질·출처·커버리지·도도부현 경계 km | 구현됨 | 품질·출처·커버리지 CP:596-604,656. 경계 km는 선형을 data/base/pref.geojson 경계로 잘라 나눔 CP:737-780 (커밋 81dcc93) |
+| 111 | L213 | geometry → 품질·출처·커버리지·도도부현 경계 km | 구현됨 | 품질·출처·커버리지 CP:596-604,656. 경계 km는 선형을 data/base/pref.geojson 경계로 잘라 나눔 CP:737-780 |
 | 112 | L214 | 파이프라인의 조인 키로 이름을 쓰지 않음 | 부분 | 이름 키가 남음: CP:451-456 HUBNOT·HUBX(일본어 이름 쌍), T/gen_wiki.py:202-224 NOCONT(노선 일본어 이름 쌍), T/gen_source.py:102,172 RENAME. 표는 data/overrides/hand_tables.json으로 옮겼으나 키는 여전히 이름 |
 | 113 | L215 | hubs·junctions → route_link | 구현됨 | CP:452~525 |
 | 114 | L216 | lineage → 이름 병기 | 구현됨 | pack lineage_id, C/network/display_rules.dart `_chained`, SL:549 |
@@ -493,7 +493,7 @@
 | # | 행 | 요구 | 판정 | 근거 |
 |---|---|---|---|---|
 | 290 | L517 | 도도부현 경계는 노드 없이 edge_pref에 도도부현별 km (v0.48) | 구현됨 | CP:737-780 edge_pref. 경계 구간 249개, 경계 노드 0 |
-| 291 | L518 | 경계 km를 선형으로 구해 값으로 저장 | 구현됨 | CP:737-780: N02·N05 선형을 도도부현 경계로 잘라 길이 비율로 나눔. 249구간 중 226구간이 선형 (커밋 81dcc93) |
+| 291 | L518 | 경계 km를 선형으로 구해 값으로 저장 | 구현됨 | CP:737-780: N02·N05 선형을 도도부현 경계로 잘라 길이 비율로 나눔. 249구간 중 226구간이 선형 |
 | 292 | L518 | 선형으로 못 구한 구간은 반씩 나누고 approx 표시 | 부분 | 반씩 나눔과 approx 열 있음 (23구간, pack approx 46행) CP:777-778. 앱이 approx를 읽지 않아 표시 없음 S/pack/network_reader.dart:48 |
 | 293 | L521 | 전체 지도는 어느 노선으로든 탔으면 파랑 | 구현됨 | MH:27, S/records/record_queries.dart `watchRiddenEdges` |
 | 294 | L522 | 미승 구간만 보기: (노선, 구간) 크레딧 기준. v0.41에서 `승차만` 보기로 바뀜 | 구현됨 | DESIGN v0.41 L526 `승차만` 보기가 이 기능을 대체. MH:141-146,161-167. 탄 선과 지나간 역만 남김 |
@@ -533,7 +533,7 @@
 | 313 | L552 | 등급은 기간별 행, rule_class 기본값, outside는 빌드 계산 | 구현됨 | CP:119, T/gen_source.py:928 |
 | 314 | L553 | 한 단위에 등급이 섞이면 기준별로 다르게 | 문서 오류 | 해당 사례 0건 (km_change, 등급 섞인 단위, 같은 edge 재개). 규칙은 있으나 팩에 대상 없음 |
 | 315 | L554 | 전 구간 분모 밖 노선은 전체 통계 제외 | 구현됨 | C/score/scorer.dart:62 |
-| 316 | L554 | 그 노선의 상세 화면은 노선 자체 km로 진행률 | 구현됨 | LD:278-292 분모 밖이면 selfScore, DG:185-199. 역 선택기 머리글 km 0.0과 `이미 탄 구간입니다` 오표시는 남음 RS:104-105, SB:153 |
+| 316 | L554 | 그 노선의 상세 화면은 노선 자체 km로 진행률 | 구현됨 | LD:278-292 분모 밖이면 selfScore, DG:185-199. 역 선택기 머리글 km 0.0과 `이미 탄 구간` 오표시는 남음 RS:104-105, SB:153 |
 | 317 | L555 | extra는 승차 km·승차율 제외 | 구현됨 | C/score/scorer.dart:63 |
 | 318 | L555 | extra도 누적 탑승 거리에 포함 | 구현됨 | `watchTotalKm10` |
 | 319 | L557 | 사철 목록 완성 시 normal로 옮기고 안내 | 대상 아님 | L557 "목록이 완성되면", L977 |
@@ -1027,7 +1027,7 @@ DESIGN 머리말 5~14행의 v0.48~v0.51 변경과 그 본문에서 생긴 요구
 | 670 | L947 | `? km`: 노선 상세의 역 km 자리 | 부분 | A/features/record/ui/line_detail_screen.dart:472. 화면은 목업 대조 전 (규칙 5) |
 | 671 | L947 | `? km`: 역 선택기의 역 km 자리 | 부분 | SL:194. 화면은 목업 대조 전 (규칙 5) |
 | 672 | L947 | `? km`: 기록 목록 RideTile의 승차 km | 부분 | A/features/record/ui/ride_tile.dart:35 (C/network/network.dart:156-160 `kmEstimatedOn`·`kmEstimatedBetween`). 화면은 목업 대조 전 (규칙 5) |
-| 673 | L947 | `? km`: 지도 표식 시트, 활동 캘린더, 폐선 컬렉션, 여러 노선 기록의 구간 km | 부분 | A/features/record/ui/map_sheets.dart:132, A/features/stats/ui/activity_screen.dart:95, A/features/stats/ui/collection_screen.dart:169, A/features/record/ui/journey_screen.dart:130 (커밋 28cd52d). 화면은 목업 대조 전 (규칙 5) |
+| 673 | L947 | `? km`: 지도 표식 시트, 활동 캘린더, 폐선 컬렉션, 여러 노선 기록의 구간 km | 부분 | A/features/record/ui/map_sheets.dart:132, A/features/stats/ui/activity_screen.dart:95, A/features/stats/ui/collection_screen.dart:169, A/features/record/ui/journey_screen.dart:130. 화면은 목업 대조 전 (규칙 5) |
 | 674 | L947 | `? km`: 저장 바의 승차 km | 부분 | SB:126, RC:125 `kmEstimated`. 화면은 목업 대조 전 (규칙 5) |
 | 675 | L947 | `? km`: 승차권의 승차 km | 부분 | A/features/record/ui/ride_ticket.dart:154. 화면은 목업 대조 전 (규칙 5) |
 | 676 | L948 | 좌표가 있으면 앞뒤 km를 아는 역 사이를 선 위 비율로 나눠 안쪽 계산에만 씀 | 구현됨 | T/gen_n05.py:543-550 |

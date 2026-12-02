@@ -60,16 +60,14 @@ bool _spanCovers(NetPeriod period, String? day) {
 }
 
 /// 그 날짜 범위 전체가 정차 기간 사이 서지 않은 때에 드는가. 걸치기만 하면 거짓이다.
-bool inStopGap(DateSpan date, NetStop stop) => stop.gaps.any(
-      (gap) => date.lo.compareTo(gap.fromHi ?? DateSpan.maxDate) >= 0 && date.hi.compareTo(gap.toLo ?? '0000-01-01') < 0,
-    );
+bool inStopGap(DateSpan date, NetStop stop) => stopGapOn(date, stop) != null;
 
-/// 하루 전 날짜. 기간의 끝은 첫 무효일이다.
-String dayBefore(String iso) {
-  final day = DateTime.parse('${iso}T00:00:00Z').subtract(const Duration(days: 1));
-  final mm = '${day.month}'.padLeft(2, '0');
-  final dd = '${day.day}'.padLeft(2, '0');
-  return '${'${day.year}'.padLeft(4, '0')}-$mm-$dd';
+/// 그 날짜 범위 전체가 드는 정차 공백.
+NetPeriod? stopGapOn(DateSpan date, NetStop stop) {
+  for (final gap in stop.gaps) {
+    if (date.lo.compareTo(gap.fromHi ?? DateSpan.maxDate) >= 0 && date.hi.compareTo(gap.toLo ?? '0000-01-01') < 0) return gap;
+  }
+  return null;
 }
 
 /// 판 하나의 선로망. 저장과 재해석이 같은 값을 본다.
@@ -208,7 +206,7 @@ final class Network {
         if (stop.node == node && stop.isStop) stop.period,
     ];
     if (life.isEmpty) return null;
-    for (final direction in const ['seq_up', 'seq_down']) {
+    for (final direction in const [seqUp, seqDown]) {
       final same = [for (final row in rows) if (row.direction == direction) row];
       if (same.isNotEmpty && _coversAll([for (final row in same) row.period], life)) return same.first;
     }
@@ -237,7 +235,7 @@ final class Network {
   late final Set<int> closedEdges = () {
     final open = {
       for (final life in data.lives)
-        if (life.period.toHi == null || life.period.toHi == DateSpan.maxDate) life.edgeId,
+        if (!life.period.ended) life.edgeId,
     };
     return {
       for (final edge in edges.values)
@@ -251,7 +249,7 @@ final class Network {
     return {
       for (final route in routes.keys)
         for (final stop in stops(route))
-          if (stop.isStop && (stop.period.toHi == null || stop.period.toHi == DateSpan.maxDate))
+          if (stop.isStop && !stop.period.ended)
             ?data.groupNumbers[data.nodeGroups[stop.node]],
     };
   }();
@@ -285,6 +283,13 @@ final class Network {
       final y = routes[b]!.role == 'main' ? 0 : 1;
       return x.compareTo(y);
     });
+
+  /// 노선의 본선 계통. 본선이 없으면 팩의 첫 계통이다.
+  String mainRouteOf(String lineId) {
+    final ids = routesOfLine(lineId);
+    return ids.firstWhere((id) => routes[id]!.role == 'main', orElse: () => ids.first);
+  }
+
   Set<String> routesAt(String node) => _stopRoutes[node] ?? const {};
 
   /// 계통 안에서 두 노드를 바로 잇는 구간. 방향은 보지 않고 계통의 순서를 따른다.
@@ -340,12 +345,20 @@ final class Network {
   /// 노선도에 그리는 역인가. 신호장과 분기점은 아니다.
   bool isShown(String node) => _shown.contains(node);
 
-  /// 이 노선에서 이 역의 km가 추정값인가. 그 역에서 타거나 내린 기록은 km를 `?`로 보인다 (DESIGN §4.5).
-  bool kmEstimatedOn(String? lineId, String? node) =>
-      lineId != null && node != null && _estimated.contains('$lineId|$node');
+  /// 이 노선에서 이 역의 km가 추정값인가. 그 역에서 타거나 내린 기록의 km는 숫자 뒤에 `?`를 붙인다 (DESIGN §4.5).
+  /// [date]를 주면 그날의 공식 기간 km로 잰 역은 추정이 아니다([datedStops]).
+  bool kmEstimatedOn(String? lineId, String? node, {DateSpan? date}) {
+    if (lineId == null || node == null || !_estimated.contains('$lineId|$node')) return false;
+    return date == null ||
+        !routes.values.where((r) => r.lineId == lineId).any((r) {
+          final at = stops(r.id).indexWhere((stop) => stop.node == node);
+          return at >= 0 && datedStops(r.id, date).contains(at);
+        });
+  }
+
   /// 양 끝 중 하나라도 km가 추정값인 구간. 화면의 km는 `?`다 (DESIGN §4.5).
-  bool kmEstimatedBetween(String? lineId, String? from, String? to) =>
-      kmEstimatedOn(lineId, from) || kmEstimatedOn(lineId, to);
+  bool kmEstimatedBetween(String? lineId, String? from, String? to, {DateSpan? date}) =>
+      kmEstimatedOn(lineId, from, date: date) || kmEstimatedOn(lineId, to, date: date);
   late final Set<String> _estimated = {
     for (final stop in data.stops)
       if (stop.kmEstimated) '${routes[stop.routeId]?.lineId}|${stop.node}',
@@ -353,11 +366,81 @@ final class Network {
 
   List<NetAttr> attrsOfEdge(String edge) => _attrs[edge] ?? const [];
 
-  /// 노선을 주면 그 노선 시대의 길이다. 3섹 전환 때 km가 바뀐 구간은 국철·JR 노선에서 옛 km다
-  int metersOf(Iterable<String> edgeIds, {String? lineId}) => edgeIds.fold(
-        0,
-        (sum, id) => sum + ((lineId == null ? null : data.eraMeters['$lineId\u0000$id']) ?? edges[id]!.meters),
-      );
+  /// 구간들의 길이. 노선을 주면 그 노선 시대의 길이다. 3섹 전환 때 km가 바뀐 구간은 국철·JR 노선에서 옛 km다.
+  ///
+  /// [date]를 주면 그날의 営業キロ다. 범위 날짜는 마지막 날로 본다(탑승 거리는 `effective_hi` 시점, DESIGN §2.8 C).
+  /// 날짜를 모르면 지금 km(끝난 노선이면 종료 직전)다
+  int metersOf(Iterable<String> edgeIds, {String? lineId, DateSpan? date}) =>
+      edgeIds.fold(0, (sum, id) => sum + _meters(id, lineId, date?.hi));
+
+  late final Map<String, List<NetKmPeriod>> _kmPeriods = () {
+    final out = <String, List<NetKmPeriod>>{};
+    for (final row in data.kmPeriods) {
+      (out[row.edgeId] ??= []).add(row);
+    }
+    return out;
+  }();
+
+  int _meters(String edge, String? lineId, String? day) {
+    final rows = day == null ? null : _kmPeriods[edge];
+    if (day != null && rows != null) {
+      final span = DateSpan.parse(day);
+      // 노선마다 다른 값이면 그 노선의 것(그 노선이 끝난 뒤면 종료 직전 값), 노선을 모르면 그날 그 구간을 가진 노선의 것이다
+      final owners = lineId != null
+          ? {lineId}
+          : {for (final attr in attrsOfEdge(edge)) if (stateOfPeriod(span, attr.period) == PeriodState.yes) attr.lineId};
+      final own = [for (final row in rows) if (row.lineId != null && owners.contains(row.lineId)) row];
+      final hit = own.where((row) => row.on(day)).firstOrNull ??
+          (lineId != null && _ownedBefore(edge, lineId, span) ? own.where((row) => row.to != null && row.to!.compareTo(day) <= 0).lastOrNull : null) ??
+          rows.where((row) => row.lineId == null && row.on(day)).firstOrNull;
+      if (hit != null) return hit.meters;
+    }
+    return (lineId == null ? null : data.eraMeters['$lineId\u0000$edge']) ?? edges[edge]!.meters;
+  }
+
+  /// 그 노선이 그 구간을 그날 전에 모두 내놓았는가.
+  bool _ownedBefore(String edge, String lineId, DateSpan day) {
+    final rows = attrsOf(edge, lineId);
+    return rows.isNotEmpty && rows.every((row) => stateOfPeriod(day, row.period) == PeriodState.after);
+  }
+
+  /// 계통의 역 순서마다 그날 누적 km에서 지금 누적 km([NetStop.kmCum])를 뺀 값(km). 기간 km가 바뀐 칸이 없으면 모두 0이다
+  List<double> kmShift(String routeId, DateSpan date) {
+    final line = routes[routeId]!.lineId;
+    final at = List.filled(stops(routeId).length, 0.0);
+    for (final span in hopSpans(routeId)) {
+      for (final edge in span.edges) {
+        if (!_kmPeriods.containsKey(edge)) continue;
+        if (const {LifeState.before, LifeState.closed}.contains(lifeOn(edge, date))) continue;
+        final delta = (_meters(edge, line, date.hi) - _meters(edge, line, null)) / 1000;
+        for (var i = span.hi; i < at.length; i++) {
+          at[i] += delta;
+        }
+      }
+    }
+    return at;
+  }
+
+  /// 그날의 공식 기간 km로 잰 칸(지금 km와 다른 값)에 닿은 역의 순번. 지금 km가 추정인 옛 자리(奥羽本線 赤岩（旧）)도 그날 거리는 추정이 아니다
+  Set<int> datedStops(String routeId, DateSpan date) {
+    final line = routes[routeId]!.lineId;
+    return {
+      for (final span in hopSpans(routeId))
+        if (span.edges.any((edge) =>
+            _kmPeriods.containsKey(edge) &&
+            !const {LifeState.before, LifeState.closed}.contains(lifeOn(edge, date)) &&
+            _meters(edge, line, date.hi) != _meters(edge, line, null))) ...[span.lo, span.hi],
+    };
+  }
+
+  /// 특정 연도 완주율의 단위 길이. 그해 마지막 영업일의 営業キロ다 (DESIGN §2.8 C). 기간 km가 없으면 지금 값이다
+  int unitMeters(NetUnit unit, int year) {
+    if (!_kmPeriods.containsKey(unit.edgeId)) return unit.meters;
+    var day = '$year-12-31';
+    final end = unit.dateHi;
+    if (end != null && end.compareTo(day) <= 0) day = dayBefore(end);
+    return _meters(unit.edgeId, null, day);
+  }
 
   LifeState lifeOn(String edge, DateSpan? date) {
     if (date == null) return LifeState.unknown;
@@ -383,17 +466,70 @@ final class Network {
   String? endOf(String edge) {
     String? end;
     for (final row in _life[edge] ?? const <NetLife>[]) {
-      final to = row.period.toHi;
-      if (to == null || to == DateSpan.maxDate) return null;
+      if (!row.period.ended) return null;
+      final to = row.period.toHi!;
       if (end == null || to.compareTo(end) > 0) end = to;
     }
     return end;
   }
 
+  /// 이 노선에서 [edges]가 끝난 기간: 칸의 수명과 이 노선 소속 가운데 가장 늦은 끝. [until]을 주면 그날까지 끝난 것만 본다.
+  /// 수명은 운휴 행까지다. 운휴인 채 폐지된 칸은 폐지 신고일이 끝이다(高千穂線 ~2007·~2008, 운휴 시작 2005가 아님).
+  /// 구간의 폐지 해는 역의 폐역 해로 짐작하지 않는다 (재설계 R11)
+  NetPeriod? sectionEnd(Iterable<String> edges, String lineId, {DateSpan? until}) {
+    NetPeriod? hit;
+    for (final edge in edges) {
+      for (final period in [...livesOf(edge).map((l) => l.period), ...attrsOf(edge, lineId).map((a) => a.period)]) {
+        if (!period.ended) continue;
+        if (until != null && (period.toLo ?? period.toHi!).compareTo(until.lo) > 0) continue;
+        if (hit == null || period.toHi!.compareTo(hit.toHi!) > 0) hit = period;
+      }
+    }
+    return hit;
+  }
+
+  /// 계통의 칸마다 역 순서에서 덮는 자리. 중간 노드를 건너뛰어 잇는 칸(桜島線 安治川口–桜島)은 여러 자리를 덮는다.
+  /// 같은 역이 두 번 나오면(순환·올가미) 가장 가까운 자리끼리다
+  List<({int lo, int hi, List<String> edges})> hopSpans(String routeId) => _hopSpans[routeId] ??= () {
+        final at = <String, List<int>>{};
+        for (final (i, stop) in stops(routeId).indexed) {
+          (at[stop.node] ??= []).add(i);
+        }
+        final out = <({int lo, int hi, List<String> edges})>[];
+        for (final pair in (_pairEdges[routeId] ??= _pairsOf(routeId)).entries) {
+          final [a, b] = pair.key.split('\u0000');
+          final spans = [
+            for (final i in at[a] ?? const <int>[])
+              for (final j in at[b] ?? const <int>[])
+                if (i != j) (lo: i < j ? i : j, hi: i < j ? j : i, edges: pair.value),
+          ];
+          if (spans.isEmpty) continue;
+          final near = spans.map((s) => s.hi - s.lo).reduce((x, y) => x < y ? x : y);
+          out.addAll(spans.where((s) => s.hi - s.lo == near));
+        }
+        return out;
+      }();
+  final Map<String, List<({int lo, int hi, List<String> edges})>> _hopSpans = {};
+
   List<NetAttr> attrsOf(String edge, String lineId) => [
         for (final attr in attrsOfEdge(edge))
           if (attr.lineId == lineId) attr,
       ];
+
+  late final Map<String, List<NetLineDup>> _dups = () {
+    final out = <String, List<NetLineDup>>{};
+    for (final dup in data.lineDups) {
+      (out['${dup.lineId}\u0000${dup.node}'] ??= []).add(dup);
+    }
+    return out;
+  }();
+
+  /// 그날(범위면 [day]부터 [dayEnd]까지 내내) 그 노선이 그 역에서 다른 노선과 같은 면허 구간뿐인가 (환승·분기에 적지 않는다, 神戸高速線 1968~88).
+  bool duplicateAt(String? lineId, String node, String day, [String? dayEnd]) =>
+      lineId != null &&
+      _dups.isNotEmpty &&
+      (_dups['$lineId\u0000$node'] ?? const <NetLineDup>[])
+          .any((dup) => dup.from.compareTo(day) <= 0 && (dayEnd ?? day).compareTo(dup.to) < 0);
 
   /// 그날 노선을 맡은 회사들. 오이토선처럼 둘일 수 있다. 맡은 회사가 없으면 마지막 회사 하나다.
   List<String> operatorsOn(String lineId, DateSpan? date) {

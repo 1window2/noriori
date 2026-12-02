@@ -211,6 +211,65 @@ void main() {
     expect(state.preview?.meters, meters);
   });
 
+  testWidgets('탑승일을 바꿔 줄의 순번이 바뀌어도 고른 역은 같은 역이다 (DESIGN §8.3)', skip: _skip != null, (tester) async {
+    // 町田은 날짜 모름에서 原町田 뒤로 밀려 순번이 바뀐다
+    final container = ProviderContainer(overrides: rig.overrides());
+    addTearDown(container.dispose);
+    final session = container.read(recordSessionProvider.notifier);
+    RecordSessionState state() => container.read(recordSessionProvider);
+    String nodeAt(int seq) => state().rows.firstWhere((row) => row.seq == seq).node;
+    SelectorRow at(String node) => state().rows.firstWhere((row) => row.node == node && row.selectable);
+    await tester.runAsync(() => session.open(lineId: 'l_yokohama_line'));
+    session.tap(at('n_higashi_kanagawa'));
+    session.tap(at('n_machida_yokohama'));
+    final before = state().to!.seq;
+    expect(await tester.runAsync(() => session.setDate(null)), isFalse);
+    expect(state().to!.seq, isNot(before));
+    expect((nodeAt(state().from!.seq), nodeAt(state().to!.seq)), ('n_higashi_kanagawa', 'n_machida_yokohama'));
+    expect(state().preview?.saved, isTrue);
+    // 그날 탈 수 없으면 받지 않고 고른 것과 날짜가 그대로다
+    expect(await tester.runAsync(() => session.setDate('1970-06-01')), isTrue);
+    expect((state().dateInput, nodeAt(state().to!.seq)), (null, 'n_machida_yokohama'));
+  });
+
+  testWidgets('기준일보다 이른 날짜의 화면은 날짜 모름과 같다 (DESIGN §8.0.1)', skip: _skip != null, (tester) async {
+    final container = ProviderContainer(overrides: rig.overrides());
+    addTearDown(container.dispose);
+    final session = container.read(recordSessionProvider.notifier);
+    String drawn() => [
+          for (final line in container.read(recordSessionProvider).lines)
+            switch (line) {
+              StopLine(:final row, :final transfers) => '${row.node} ${row.state.name} ${[for (final g in transfers) for (final i in g.items) '${i.link.otherLineId}${i.gone}']}',
+              BranchLine(:final item, :final up) => 'B$up ${item.link.otherLineId} ${item.gone}',
+              EndLine(:final items, :final up) => 'E$up ${[for (final i in items) '${i.link.otherLineId}${i.gone}']}',
+              NoticeLine(:final kind, :final year) => '[ ${kind.name} $year',
+              _ => '${line.runtimeType}',
+            },
+        ].join('\n');
+    for (final line in ['l_tokaido_main_line', 'l_kobe_kosoku_line_hankyu']) {
+      await tester.runAsync(() => session.open(lineId: line, dateUnknown: true));
+      final unknown = drawn();
+      await tester.runAsync(() => session.setDate('1949-05-05'));
+      expect(drawn(), unknown, reason: line);
+      expect(container.read(recordSessionProvider).dateInput, '1949-05-05');
+    }
+  });
+
+  testWidgets('접힌 줄 안의 역까지 몇 역인지는 붙는 역을 거쳐 센다 (DESIGN §8.3)', skip: _skip != null, (tester) async {
+    final container = ProviderContainer(overrides: rig.overrides());
+    addTearDown(container.dispose);
+    final session = container.read(recordSessionProvider.notifier);
+    await tester.runAsync(() => session.open(lineId: 'l_yokohama_line', dateUnknown: true));
+    RecordSessionState state() => container.read(recordSessionProvider);
+    final folds = state().lines.whereType<FoldLine>().where((f) => !f.fold.up && f.fold.rows.rows.any((row) => row.selectable)).toList();
+    if (folds.isEmpty) return;
+    final fold = folds.first;
+    final anchor = state().visible.indexWhere((row) => row.seq == fold.fold.anchor);
+    session.tap(state().visible[anchor]);
+    expect(state().stopsAway(fold.fold.rows.rows.firstWhere((row) => row.selectable)), 1);
+    expect(state().rowsBetween(fold.fold.anchor, fold.fold.rows.rows.last.seq).length, fold.fold.rows.rows.length + 1);
+  });
+
   testWidgets('연달아 연 노선은 마지막 노선의 줄만 남는다', skip: _skip != null, (tester) async {
     final container = ProviderContainer(overrides: rig.overrides());
     addTearDown(container.dispose);
@@ -280,10 +339,10 @@ void main() {
     );
     await tester.tap(find.text('기록하기'));
     await _frames(tester);
-    expect(find.text('어느 시기의 선로였나요?'), findsOneWidget);
+    expect(find.text('선로 시기 선택'), findsOneWidget);
     await tester.tapAt(const Offset(5, 5));
     await _frames(tester, 30);
-    expect(find.text('어느 시기의 선로였나요?'), findsNothing);
+    expect(find.text('선로 시기 선택'), findsNothing);
     expect(find.byType(RecordSessionScreen), findsOneWidget);
     expect((await tester.runAsync(rig.live))!.length, before);
   });
@@ -344,7 +403,7 @@ void main() {
     await tester.tap(find.text('기록하기'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await _frames(tester, 30);
-    expect(find.text('저장하지 못했습니다. 기록은 바뀌지 않았습니다'), findsOneWidget);
+    expect(find.text('저장 실패 · 기록 변경 없음'), findsOneWidget);
     expect(find.byType(RecordSessionScreen), findsOneWidget);
   });
 
@@ -442,7 +501,7 @@ void main() {
     await tester.tap(find.text('적용'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await _frames(tester, 20);
-    expect(find.text('그 날짜에는 탈 수 없는 구간입니다'), findsOneWidget);
+    expect(find.text('해당일 탑승 불가 구간'), findsOneWidget);
     expect(find.textContaining('1950'), findsNothing);
     final after = container.read(recordSessionProvider);
     expect(after.dateInput, isNull, reason: '원래 날짜를 지킨다');
@@ -451,7 +510,7 @@ void main() {
     expect(after.preview?.saved, isTrue);
     await tester.tap(find.widgetWithText(TextButton, '확인'));
     await _frames(tester, 40);
-    expect(find.text('그 날짜에는 탈 수 없는 구간입니다'), findsNothing);
+    expect(find.text('해당일 탑승 불가 구간'), findsNothing);
     // 기준일보다 이른 날짜는 기록 범위 밖이라 경고 없이 받는다
     final session = container.read(recordSessionProvider.notifier);
     expect(await tester.runAsync(() => session.setDate('1949-05-05')), isFalse);
@@ -494,7 +553,7 @@ void main() {
     await tester.tap(find.text('저장'));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
     await _frames(tester, 20);
-    expect(find.text('그 날짜에는 탈 수 없는 구간입니다'), findsOneWidget);
+    expect(find.text('해당일 탑승 불가 구간'), findsOneWidget);
     final kept = (await tester.runAsync(() => rig.session.records.ride(ride.rideId)))!;
     expect(kept.dateInput, isNull);
     expect(kept.updatedAt, ride.updatedAt);
@@ -698,7 +757,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(mark.first);
       await tester.pump();
-      final word = switch (locale) { AppLocale.ko => '진행 방향을 바꿔', AppLocale.en => 'Trains reverse here', AppLocale.ja => '進行方向を変えて' };
+      final word = switch (locale) { AppLocale.ko => '진행 방향을 바꿔', AppLocale.en => 'everse', AppLocale.ja => '進行方向を変えて' };
       expect(find.textContaining(word), findsOneWidget);
       expect(tester.takeException(), isNull);
       OneWayBubble.dismiss();

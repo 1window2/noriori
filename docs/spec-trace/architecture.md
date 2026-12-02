@@ -309,7 +309,7 @@
 | A:396 | Android 임시 이름으로 쓰고 이름 변경, 못 하면 바로 씀 | 구현됨 | BackupFolderChannel.kt:151-182 |
 | A:397 | 앱 안 폴더는 저장하지 않고 다른 폴더를 고르게 함 | 구현됨 | BackupFolderChannel.kt:89, AppDelegate.swift:210-215, data_settings_screen.dart:17 |
 | A:398 | OS 백업은 user.sqlite와 -wal만, 사진 제외 | 구현됨 | android res/xml/*.xml, bootstrap.dart excludeFromOsBackup |
-| A:398 | 20MB를 넘으면 설정에 안내 | 부분 | 판정 core/backup/backup_notice.dart:26 `osBackupTooLarge`, 크기 store/startup/cold_start.dart:31 `osBackupBytes`(user.sqlite + -wal), 안내 app/features/data/ui/data_settings_screen.dart:70-71 (Android만, 커밋 ada124d). 화면은 목업 대조 전 (규칙 5) |
+| A:398 | 20MB를 넘으면 설정에 안내 | 부분 | 판정 core/backup/backup_notice.dart:26 `osBackupTooLarge`, 크기 store/startup/cold_start.dart:31 `osBackupBytes`(user.sqlite + -wal), 안내 app/features/data/ui/data_settings_screen.dart:70-71 (Android만). 화면은 목업 대조 전 (규칙 5) |
 | A:399 | user_version이 앱보다 높으면 열지 않고 갱신 안내 | 구현됨 | user_db_decision.dart:62-63, blocked_start_screen.dart |
 | A:400 | 스키마 변경 전 VACUUM INTO, 캐시는 마이그레이션 없이 다시 만듦 | 구현됨 | user_db.dart:52-63 |
 | A:401 | 재설치 뒤 백업 폴더를 고르면 병합 복원을 먼저 물음 | 구현됨 | backup_controller.dart:107-114, backup_notice.dart |
@@ -443,7 +443,7 @@
 | A:665 | 멈춤 기준 3: 규칙을 끄면 시험 실패 | 구현됨 | T/mutate_dart.py 규칙 91개의 원본 문자열이 전부 지금 코드에 있음 (파일을 고치는 도구라 실행은 안 함, 문자열 대조만) |
 | A:666 | 멈춤 기준 4: 데이터 표본 오류 유형별 전수 집계 | 구현됨 | docs/audit-2026-11-01.md, audit_db.py |
 | A:667 | 멈춤 기준 5: 규칙으로 고친 결과를 규칙 밖에서 확인 | 구현됨 | audit_ext.py, verify.py |
-| A:677 | 뼈대 끝: 저장소 만들기와 CI 첫 실행 | 구현됨 | GitHub 저장소 1window2/noriori (README.md:3), CI 실행 결과로 고친 커밋 fda2867 "CI의 Android 빌드를 Java 21로 맞춤" |
+| A:677 | 뼈대 끝: 저장소 만들기와 CI 첫 실행 | 구현됨 | GitHub 저장소 1window2/noriori (README.md:3), CI 실행 결과로 고침 "CI의 Android 빌드를 Java 21로 맞춤" |
 | A:677 | 뼈대 끝: iOS 실기기 폴더 책갈피와 백그라운드 쓰기 | 부분 | 코드는 AppDelegate.swift:138-143,167-189. 실기기 확인 기록 없음, 사용자 기기 필요 |
 | A:678 | 데이터 선행: 住吉 중복 | 미구현 | 위 A:519 |
 | A:678 | 데이터 선행: node_move 배포 | 구현됨 | 위 A:520 |
@@ -709,7 +709,7 @@
 | dbs:100 | 한계: 폐선 선형, rail-osm.pmtiles 미생성 | 구현됨 | rail-osm.pmtiles 생성·앱 포함. docs/db-status.md:100 문구만 낡음 (T/status.py 재생성 필요) |
 | dbs:101 | 한계: 작은 기본 배경과 도도부현 경계선 없음 | 구현됨 | `base.pmtiles` |
 | dbs:102 | 한계: manifest ed25519 서명 비어 있음 | 미구현 | 서명 필드 자체가 없음 build/manifest.json. 문서는 "비어 있습니다" |
-| dbs:103 | 한계: 도도부현 경계 km 근사 | 부분 | 판 2026-11-05.2 빌드는 249구간 중 23구간만 반씩 (approx 46행, 커밋 81dcc93). 표시 구분 없음. db-status 문구는 status.py를 다시 돌려야 맞음 |
+| dbs:103 | 한계: 도도부현 경계 km 근사 | 부분 | 판 2026-11-05.2 빌드는 249구간 중 23구간만 반씩 (approx 46행). 표시 구분 없음. db-status 문구는 status.py를 다시 돌려야 맞음 |
 | dbs:104 | 한계: 운전 계통 17개만 | 구현됨 | service 17행 |
 | dbs:105 | 한계: 사철 사명 변경 이력 | 대상 아님 | 근거 dbs:105. 수록 범위를 명시한 한계 |
 | dbs:106 | 한계: 현행 노선의 옛 구간 이력 | 대상 아님 | 근거 dbs:106 |

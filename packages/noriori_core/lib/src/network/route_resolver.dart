@@ -2,9 +2,7 @@ import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../records/derived.dart';
 import 'network.dart';
-
-const seqUp = 'seq_up';
-const seqDown = 'seq_down';
+import 'network_data.dart';
 
 /// 왜 펼치지 못했는가. 화면의 안내와 재해석 판정이 이 값으로 갈린다.
 enum ExpandReason {
@@ -135,49 +133,21 @@ final class RouteResolver {
     bool askDirection = false,
   }) {
     final day = normalizeRideDate(date);
-    var result = expandAny(routeId, a, b,
-        date: day,
-        direction: direction,
-        asOf: asOf,
-        resolveUnknown: resolveUnknown,
-        askDirection: askDirection);
+    Expansion on(DateSpan? at) => expand(routeId, a, b,
+        date: at, direction: direction, asOf: asOf, resolveUnknown: resolveUnknown, askDirection: askDirection);
+    var result = on(day);
     var demoted = date != null && day == null;
     if (result.status == ResolveStatus.invalid &&
         day != null &&
         (result.reason == ExpandReason.noPathOnDate ||
             result.reason == ExpandReason.notClosedOnDate)) {
-      result = expandAny(routeId, a, b,
-          direction: direction,
-          asOf: asOf,
-          resolveUnknown: resolveUnknown,
-          askDirection: askDirection);
+      result = on(null);
       demoted = true;
     }
     return result.copyWith(demoted: demoted);
   }
 
   /// 선택기에서 고른 두 역을 펼친다. 계통 끝은 승하차 불가 끝 노드까지라 그 계통 안에서 펼친다 (5번 결정 2026-11-19).
-  Expansion expandAny(
-    String routeId,
-    String a,
-    String b, {
-    DateSpan? date,
-    String? direction,
-    DateSpan? asOf,
-    bool resolveUnknown = false,
-    bool askDirection = false,
-  }) {
-    Expansion plain(String x, String y) => expand(routeId, x, y,
-        date: date,
-        direction: direction,
-        asOf: asOf,
-        resolveUnknown: resolveUnknown,
-        askDirection: askDirection);
-    final route = network.routes[routeId];
-    if (route == null) return const Expansion(status: ResolveStatus.unknownRef);
-    return plain(a, b);
-  }
-
   Expansion expand(
     String routeId,
     String a,
@@ -258,11 +228,11 @@ final class RouteResolver {
           );
         }
       } else if (direction == null && route.closed && !askDirection) {
-        int length(String key) => network.metersOf(groups[key]!.first.map((h) => h.edge));
+        int length(String key) => network.metersOf(groups[key]!.first.map((h) => h.edge), date: day);
         keys = [_minBy(keys, length)]; // 기본은 짧은 쪽 (DESIGN §8)
       } else {
         final distances = [
-          for (final key in keys) network.metersOf(groups[key]!.first.map((h) => h.edge)),
+          for (final key in keys) network.metersOf(groups[key]!.first.map((h) => h.edge), date: day),
         ];
         if (resolveUnknown) {
           return _common(routeId, [for (final key in keys) ...groups[key]!], day, distances);
@@ -285,7 +255,7 @@ final class RouteResolver {
     if (chosen.length > 1) {
       if (resolveUnknown) {
         return _common(routeId, chosen, day, [
-          for (final path in chosen) network.metersOf(path.map((h) => h.edge)),
+          for (final path in chosen) network.metersOf(path.map((h) => h.edge), date: day),
         ]);
       }
       return Expansion(
@@ -307,8 +277,8 @@ final class RouteResolver {
     // 순환에서 방향을 정하지 않았는데 한 방향 운행이 짧은 쪽을 막았으면 돌아가는 길이다
     if (route.closed && direction == null && !listing && network.hasOneWay(routeId)) {
       final free = _simplePaths(a, b, usable);
-      final shortest = free.isEmpty ? null : free.map((p) => network.metersOf(p.map((h) => h.edge))).reduce((x, y) => x < y ? x : y);
-      if (shortest != null && shortest < network.metersOf(result.edges)) {
+      final shortest = free.isEmpty ? null : free.map((p) => network.metersOf(p.map((h) => h.edge), date: day)).reduce((x, y) => x < y ? x : y);
+      if (shortest != null && shortest < network.metersOf(result.edges, date: day)) {
         return Expansion(
           status: result.status,
           edges: result.edges,
@@ -336,12 +306,9 @@ final class RouteResolver {
   bool _refuses(String routeId, String a, String b, String direction, DateSpan? day) =>
       _refusesAt(routeId, a, direction, day, departing: true) || _refusesAt(routeId, b, direction, day, departing: false);
 
-  /// 그 역이 그 방향·그 쪽(출발 또는 도착)의 승하차를 받지 않는가. 내리기만 하는 역(仮降車場)은 출발역이 될 수 없다.
-  bool _refusesAt(String routeId, String node, String direction, DateSpan? day, {required bool departing}) {
-    final row = network.stopDirectionOf(routeId, node, day);
-    if (row == null) return false;
-    return row.direction != direction || (departing && row.use == 'alight') || (!departing && row.use == 'board');
-  }
+  /// 그 역이 그 방향·그 쪽(출발 또는 도착)의 승하차를 받지 않는가.
+  bool _refusesAt(String routeId, String node, String direction, DateSpan? day, {required bool departing}) =>
+      network.stopDirectionOf(routeId, node, day)?.refuses(direction, departing: departing) ?? false;
 
   /// 닫힌 계통 한 바퀴. 올가미는 고리 부분만 돈다 (DESIGN §2.8 G).
   Expansion lap(String routeId, String start, {DateSpan? date, String direction = seqUp}) {
@@ -378,7 +345,7 @@ final class RouteResolver {
       status: ResolveStatus.ok,
       edges: ordered,
       nodes: path,
-      meters: _legMeters(legs),
+      meters: _legMeters(legs, date),
       date: date,
       direction: direction,
       legs: legs,
@@ -460,7 +427,6 @@ final class RouteResolver {
     return best;
   }
 
-  /// 무향 다중 그래프에서 a→b 단순 경로.
   /// 경로의 칸이 모두 함께 있던 날이 있는가. 옛 선로와 새 선로를 섞은 고리 경로를 뺀다.
   bool _oneDay(List<_Hop> path) {
     var lo = '0000-01-01';
@@ -476,6 +442,7 @@ final class RouteResolver {
     return lo.compareTo(hi) < 0;
   }
 
+  /// 무향 다중 그래프에서 a→b 단순 경로.
   List<List<_Hop>> _simplePaths(
     String a,
     String b,
@@ -625,15 +592,15 @@ final class RouteResolver {
       edges: edges,
       nodes: [path.first.from, for (final hop in path) hop.to],
       legs: legs,
-      meters: _legMeters(legs),
+      meters: _legMeters(legs, date),
       date: date,
       direction: _direction(routeId, path),
     );
   }
 
-  /// 거리는 구간마다 그 노선의 km로 센다. 3섹 전환 전 노선은 국철 시대 km다 (DESIGN §2.8 E)
-  int _legMeters(List<ExpandedLeg> legs) =>
-      legs.fold(0, (sum, leg) => sum + network.metersOf(leg.edges, lineId: leg.lineId));
+  /// 거리는 구간마다 그 노선의 그날 km로 센다. 3섹 전환 전 노선은 국철 시대 km다 (DESIGN §2.8 C·E)
+  int _legMeters(List<ExpandedLeg> legs, DateSpan? date) =>
+      legs.fold(0, (sum, leg) => sum + network.metersOf(leg.edges, lineId: leg.lineId, date: date));
 
   /// 같은 노선 안에서 계통을 넘는다 (DESIGN §2.8 F). 지선 역에서 본선 역으로 가는 경우다.
   Expansion across(String lineId, String a, String b, {DateSpan? date}) =>
@@ -703,7 +670,7 @@ final class RouteResolver {
       edges: edges,
       nodes: [path.first.from, for (final hop in path) hop.to],
       legs: legs,
-      meters: _legMeters(legs),
+      meters: _legMeters(legs, day),
       date: day,
     );
   }

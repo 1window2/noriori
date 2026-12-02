@@ -77,7 +77,6 @@ def tomb(d):
     for t,col in (('route_edge','edge_id'),('edge_km','edge_id'),('edge_life','edge_id'),('edge_attr','edge_id'),('edge_pref','edge_id'),('denominator_unit','edge_id'),('edge','id')):
         d.execute(f"delete from {t} where {col}=?",(e2,))
     d.execute("delete from route_stop where route_id=? and node_id=?",(r,b));d.execute("delete from node where id=?",(b,))
-    d.execute("insert into id_redirect values('node',?,null,'[]','2027')",(b,))
 def transfer(d):
     """병행 재래선 이관: 札沼線 전 구간을 2026-10-01부터 새 3섹 노선으로. 같은 사슬, 새 carryover_group"""
     es=[e for e, in d.execute("select edge_id from route_edge where route_id='r_sassho_line'")]

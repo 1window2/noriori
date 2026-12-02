@@ -7,17 +7,29 @@ import 'package:noriori_core/noriori_core.dart';
 /// 왼쪽 그림 열의 자 (DESIGN §8.1). 글자는 [textX]부터 한 열이다.
 abstract final class SelectorRuler {
   static const trunkX = 76.0;
-  static const dotGap = 17.0;
-  /// 역 원 중심에서 가장 가까운 환승 점 중심까지. 역 원 테(반지름 8.5, 굵기 3.5)와 번호 점 테 사이가 점끼리와 같게 띄운다.
+  /// 환승 점끼리의 간격. 역 원 테(반지름 8.5, 굵기 3.5)와 점 테 사이(3.45)가 점 테끼리(3.4)와 같게 띄운다 (DESIGN §8.1)
+  static const dotGap = 16.0;
+  /// 역 원 중심에서 가장 가까운 환승 점 중심까지.
   /// 점 자리는 모든 줄에서 같아 환승 점이 하나인 줄도 같은 칸에 선다
   static const nodeGap = 20.0;
   /// 캡슐 끝의 반원은 끝 점과 같은 중심이다. 캡슐은 화면 끝에서 [edge] 이상 떨어진다
   static const capsuleRadius = 13.0;
+  /// 환승 점의 반지름과 테 굵기. 번호가 있는 것과 없는 것이 같다. 병주 점은 바로 옆을 지나는 분기 어깨에 닿지 않게 더 작다 (사용자 결정 2026-12-01)
+  static const dotRadius = 5.5;
+  static const laneDotRadius = 4.0;
+  static const dotWidth = 1.6;
+  /// 점 안의 번호와 글줄 번호의 글자 크기
+  static const numberSize = 8.7;
   static const edge = 8.0;
   static const stemX = 92.0;
   static const nodeX = 109.0;
   static const textX = 124.0;
   static const bend = 6.0;
+  /// 병주 점이 있는 역의 분기 어깨. 점에 닿지 않게 크게 휜다 (高速神戸·総社, 사용자 확정 2026-12-01)
+  static const laneBend = 10.0;
+  /// 병주 선의 자리 (DESIGN §8.1). 왼쪽 환승 점과 같은 간격으로 줄기 오른쪽에 선다. 상대가 여럿이어도 하나다.
+  /// 일반 분기 줄기(stemX)보다 4 바깥이라 둘이 한 역에서 함께 나와도 나란히 보인다
+  static const laneX = trunkX + nodeGap;
   static const openWidth = 7.0;
   static const closedWidth = 4.0;
 
@@ -119,7 +131,7 @@ final class BracketPiece {
 }
 
 /// 괄호 세로선 자리. 환승 점이 셋인 캡슐의 ①과 ② 사이 한가운데다
-const double bracketX = 30.5;
+const double bracketX = SelectorRuler.trunkX - SelectorRuler.nodeGap - SelectorRuler.dotGap * 1.5;
 
 /// 괄호를 그린다. [nodeY]가 있으면 그 줄의 역 노드 높이에 갈고리가 걸린다. 환승 캡슐이 괄호 자리까지 넓으면([pillLeft]) 갈고리는 캡슐 바로 아래·위에 걸리고,
 /// 괄호가 그 역을 지나기만 하면 캡슐 가까이에서 옅어졌다가 다시 진해진다. 한 역이 두 괄호의 끝과 시작이면 갈고리를 3씩 비킨다
@@ -186,17 +198,13 @@ class BracketOverlay extends CustomPainter {
   void paint(Canvas canvas, Size size) => paintBrackets(canvas, size, pieces, nodeY: nodeY, nodeReach: 4.5);
 
   @override
-  bool shouldRepaint(BracketOverlay old) => old.pieces.length != pieces.length || old.nodeY != nodeY;
+  bool shouldRepaint(BracketOverlay old) => true;
 }
 
 Paint _stroke(Color color, [double width = 2]) => Paint()
   ..color = color
   ..style = PaintingStyle.stroke
   ..strokeWidth = width;
-
-/// 병주 선의 자리 (DESIGN §8.1). 환승 캡슐 오른쪽 끝(줄기+13)과 점(반지름 4)이 닿지 않게 분기 어깨보다 4 바깥이고,
-/// 겹치는 토막은 분기 원(nodeX−5) 앞까지 6씩 더 비켜 선다
-double laneX(int lane) => SelectorRuler.stemX + 4 + 6.0 * lane;
 
 /// 병주 선의 색.
 final class LaneStyle {
@@ -207,46 +215,40 @@ final class LaneStyle {
   final Color background;
 }
 
-/// 줄을 지나는 병주 선. 상대도 서는 역에는 작은 점, 상대의 기점·종점은 역 노드에서 꺾인다.
+/// 병주 선의 점. 상대가 서는 역과 상대의 기점·종점에 찍는다. 현행 상대가 그 자리를 지나거나 서면 끝난 상대의 흐린 점은 찍지 않는다
+/// (神戸高速線 新開地: 阪急이 끝나는 자리를 山陽 ~2010의 흐린 점이 덮었다, 2026-11-30)
+List<LaneMark> laneDots(List<LaneMark> lanes) => [
+      for (final mark in lanes)
+        if (mark.role != LaneRole.pass && !(mark.gone && lanes.any((other) => !other.gone))) mark,
+    ];
+
+/// 줄을 지나는 병주 선. 상대의 기점·종점에서는 역 노드에서 점까지 짧게 이어지고 점에서 꺾인다 (사용자 결정 2026-12-01).
 void paintLanes(Canvas canvas, Size size, List<LaneMark> lanes, LaneStyle? style, double centerY) {
   if (style == null || lanes.isEmpty) return;
-  const x = SelectorRuler.trunkX;
-  const r = SelectorRuler.bend;
   final y = centerY;
   // 병주 선은 겹치는 칸에서 하나라 같은 자리에 여러 상대가 지날 수 있다. 흐린(끝난) 상대를 먼저 그려 현행 선이 위에 오게 한다
   final ordered = [...lanes.where((mark) => mark.gone), ...lanes.where((mark) => !mark.gone)];
   for (final mark in ordered) {
-    final lx = laneX(mark.lane);
+    const lx = SelectorRuler.laneX;
     final paint = _stroke(mark.gone ? style.gone : style.color, 2.5);
-    switch (mark.role) {
-      case LaneRole.pass || LaneRole.stop:
-        canvas.drawLine(Offset(lx, 0), Offset(lx, size.height), paint);
-      case LaneRole.startNode:
-        canvas.drawPath(
-          Path()
-            ..moveTo(x, y)
-            ..lineTo(lx - r, y)
-            ..arcToPoint(Offset(lx, y + r), radius: const Radius.circular(r))
-            ..lineTo(lx, size.height),
-          paint,
-        );
-      case LaneRole.endNode:
-        canvas.drawPath(
-          Path()
-            ..moveTo(lx, 0)
-            ..lineTo(lx, y - r)
-            ..arcToPoint(Offset(lx - r, y), radius: const Radius.circular(r))
-            ..lineTo(x, y),
-          paint,
-        );
+    final (from, to) = switch (mark.role) {
+      LaneRole.pass || LaneRole.stop => (mark.up ? 0.0 : y, mark.down ? size.height : y),
+      LaneRole.startNode => (y, size.height),
+      LaneRole.endNode => (0.0, y),
+    };
+    canvas.drawLine(Offset(lx, from), Offset(lx, to), paint);
+    if (mark.role == LaneRole.startNode || mark.role == LaneRole.endNode) {
+      canvas.drawLine(Offset(SelectorRuler.trunkX, y), Offset(lx, y), paint);
     }
   }
-  for (final mark in lanes) {
-    if (mark.role != LaneRole.stop) continue;
-    final at = Offset(laneX(mark.lane), y);
-    canvas.drawCircle(at, 4, Paint()..color = style.background);
-    canvas.drawCircle(at, 4, _stroke(mark.gone ? style.gone : style.color, 2));
+  for (final mark in laneDots(lanes)) {
+    _dot(canvas, Offset(SelectorRuler.laneX, y), SelectorRuler.laneDotRadius, mark.gone ? style.gone : style.color, style.background);
   }
+}
+
+void _dot(Canvas canvas, Offset at, double radius, Color color, Color background) {
+  canvas.drawCircle(at, radius, Paint()..color = background);
+  canvas.drawCircle(at, radius, _stroke(color, SelectorRuler.dotWidth));
 }
 
 /// 환승 점 하나.
@@ -257,6 +259,9 @@ final class TransferDot {
   final Color color;
   final int? number;
 }
+
+// 줄 그림은 다시 그릴지 따지지 않고 늘 다시 그린다. 그릴 값이 많아 하나라도 빠뜨리면 날짜를 바꿔도 옛 그림이 남고,
+// 목록은 보이는 줄만 만들므로 다시 그리는 값도 작다
 
 /// 역 줄의 그림. 줄기, 분기 어깨, 환승 캡슐, 역 원.
 class StopPainter extends CustomPainter {
@@ -273,6 +278,7 @@ class StopPainter extends CustomPainter {
     required this.selectColor,
     required this.dots,
     required this.capsule,
+    this.laneCapsule = false,
     this.stemUp,
     this.stemDown,
     this.lanes = const [],
@@ -288,7 +294,7 @@ class StopPainter extends CustomPainter {
   /// 이 역 줄을 지나거나 여기서 걸리는 괄호 (사용자 결정 2026-11-19)
   final List<BracketPiece> brackets;
 
-  /// 줄기가 다른 노선으로 이어지는 쪽의 색. 역 노드에서 줄 끝까지 실선이고, 바깥 끝 이어짐 줄에서 점선이 된다
+  /// 줄기가 다른 노선으로 이어지는 쪽의 색. 역 노드에서 줄 끝까지 실선이고, 바깥 끝 이어짐 줄에서 옅어진다
   final Color? endUp;
   final Color? endDown;
   final double centerY;
@@ -303,6 +309,10 @@ class StopPainter extends CustomPainter {
   final Color selectColor;
   final List<TransferDot> dots;
   final Color? capsule;
+
+  /// 병주 상대가 서는 역의 캡슐을 병주 점까지 오른쪽으로 늘린다. 병주도 환승이다 (사용자 결정 2026-12-01).
+  /// 폐역은 환승처럼 캡슐 없이 점만 찍는다
+  final bool laneCapsule;
   final Color? stemUp;
   final Color? stemDown;
 
@@ -317,37 +327,30 @@ class StopPainter extends CustomPainter {
     if (eu != null && above == null) canvas.drawLine(const Offset(x, 0), Offset(x, y), _stroke(eu, 2.5));
     final ed = endDown;
     if (ed != null && below == null) canvas.drawLine(Offset(x, y), Offset(x, size.height), _stroke(ed, 2.5));
+    final box = capsuleAt(y);
+    if (box != null) {
+      const round = Radius.circular(SelectorRuler.capsuleRadius);
+      canvas.drawRRect(RRect.fromRectAndRadius(box, round), _stroke(_capsuleColor!, 1.5));
+    }
     final sx = SelectorRuler.stem;
-    final r = SelectorRuler.curve;
     // 끝 역 너머로 줄기가 이어지면(폐지 구간·열람 전용 줄) 끝 이어짐은 분기처럼 어깨로 비켜 나간다
     final up = stemUp ?? (above != null ? eu : null);
-    if (up != null) {
-      canvas.drawPath(
-        Path()
-          ..moveTo(x, y)
-          ..lineTo(sx - r, y)
-          ..arcToPoint(Offset(sx, y - r), radius: Radius.circular(r), clockwise: false)
-          ..lineTo(sx, 0),
-        _stroke(up, 2.5),
-      );
-    }
+    final r = laneStyle != null && laneDots(lanes).isNotEmpty ? SelectorRuler.laneBend : SelectorRuler.curve;
+    void shoulder(Color color, double sign) => canvas.drawPath(
+          Path()
+            ..moveTo(x, y)
+            ..lineTo(sx - r, y)
+            ..arcToPoint(Offset(sx, y + sign * r), radius: Radius.circular(r), clockwise: sign > 0)
+            ..lineTo(sx, sign > 0 ? size.height : 0),
+          _stroke(color, 2.5),
+        );
+    if (up != null) shoulder(up, -1);
     final down = stemDown ?? (below != null ? ed : null);
-    if (down != null) {
-      canvas.drawPath(
-        Path()
-          ..moveTo(x, y)
-          ..lineTo(sx - r, y)
-          ..arcToPoint(Offset(sx, y + r), radius: Radius.circular(r))
-          ..lineTo(sx, size.height),
-        _stroke(down, 2.5),
-      );
-    }
+    if (down != null) shoulder(down, 1);
     paintLanes(canvas, size, lanes, laneStyle, y);
     final n = dots.length;
     if (n > 0) {
-      // 점이 많으면 간격을 줄여 캡슐이 화면 끝에 닿지 않게 한다
-      const room = x - SelectorRuler.nodeGap - SelectorRuler.capsuleRadius - SelectorRuler.edge;
-      final gap = n > 1 ? math.min(SelectorRuler.dotGap, room / (n - 1)) : 0.0;
+      final gap = _dotGap;
       double cxOf(int index) => x - SelectorRuler.nodeGap - gap * (n - 1 - index);
       for (final (index, dot) in dots.indexed) {
         final cx = cxOf(index);
@@ -366,36 +369,44 @@ class StopPainter extends CustomPainter {
         if (goesUp) leg(-1);
         if (goesDown) leg(1);
       }
-      const cr = SelectorRuler.capsuleRadius;
-      final left = cxOf(0) - cr;
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTRB(left, y - cr, x + cr, y + cr),
-          const Radius.circular(cr),
-        ),
-        _stroke(capsule ?? dots.first.color, 1.5),
-      );
       for (final (index, dot) in dots.indexed) {
-        final cx = cxOf(index);
-        final numbered = dot.number != null;
+        final at = Offset(cxOf(index), y);
         // 간격이 줄면 원도 줄여 이웃 원과 겹치지 않게 한다
-        final rd = numbered ? math.min(6.5, n > 1 ? gap / 2 - 1 : 6.5) : math.min(4.5, n > 1 ? gap / 2 - 1 : 4.5);
-        canvas.drawCircle(Offset(cx, y), rd, Paint()..color = background);
-        canvas.drawCircle(Offset(cx, y), rd, _stroke(dot.color, numbered ? 1.6 : 1));
-        if (numbered) _number(canvas, '${dot.number}', Offset(cx, y), dot.color, 9.5 * rd / 6.5);
+        final rd = math.min(SelectorRuler.dotRadius, n > 1 ? gap / 2 - 1 : SelectorRuler.dotRadius);
+        _dot(canvas, at, rd, dot.color, background);
+        if (dot.number != null) _number(canvas, '${dot.number}', at, dot.color, SelectorRuler.numberSize * rd / SelectorRuler.dotRadius);
       }
     }
     canvas.drawCircle(Offset(x, y), radius, Paint()..color = fill);
     canvas.drawCircle(Offset(x, y), radius, _stroke(ring, ringWidth));
     if (selected) canvas.drawCircle(Offset(x, y), 13, _stroke(selectColor));
-    double? pillLeft;
-    final count = dots.length;
-    if (count > 0) {
-      const room = x - SelectorRuler.nodeGap - SelectorRuler.capsuleRadius - SelectorRuler.edge;
-      final gap = count > 1 ? math.min(SelectorRuler.dotGap, room / (count - 1)) : 0.0;
-      pillLeft = x - SelectorRuler.nodeGap - gap * (count - 1) - SelectorRuler.capsuleRadius;
-    }
-    paintBrackets(canvas, size, brackets, nodeY: y, pillLeft: pillLeft, nodeReach: math.max(radius + ringWidth / 2, selected ? 14.0 : 0.0));
+    paintBrackets(canvas, size, brackets, nodeY: y, pillLeft: box?.left, nodeReach: math.max(radius + ringWidth / 2, selected ? 14.0 : 0.0));
+  }
+
+  /// 왼쪽 점끼리의 간격. 점이 많으면 줄여 캡슐이 화면 끝에 닿지 않게 한다
+  double get _dotGap {
+    const room = SelectorRuler.trunkX - SelectorRuler.nodeGap - SelectorRuler.capsuleRadius - SelectorRuler.edge;
+    return dots.length > 1 ? math.min(SelectorRuler.dotGap, room / (dots.length - 1)) : 0.0;
+  }
+
+  List<LaneMark> get _laneStops => laneCapsule && laneStyle != null ? laneDots(lanes) : const [];
+
+  /// 캡슐 자리. 왼쪽은 가장 먼 환승 점, 오른쪽은 병주 점까지 감싸고 없는 쪽은 역 원만 감싼다
+  Rect? capsuleAt(double y) {
+    final stops = _laneStops;
+    if (dots.isEmpty && stops.isEmpty) return null;
+    const x = SelectorRuler.trunkX, cr = SelectorRuler.capsuleRadius;
+    final left = dots.isEmpty ? x : x - SelectorRuler.nodeGap - _dotGap * (dots.length - 1);
+    final right = stops.isEmpty ? x : SelectorRuler.laneX;
+    return Rect.fromLTRB(left - cr, y - cr, right + cr, y + cr);
+  }
+
+  /// 어느 쪽이든 현행 환승이 하나라도 있으면 현행 색이다
+  Color? get _capsuleColor {
+    final stops = _laneStops;
+    if (stops.any((mark) => !mark.gone)) return laneStyle!.color;
+    if (dots.isNotEmpty) return capsule ?? dots.first.color;
+    return laneStyle!.gone;
   }
 
   void _number(Canvas canvas, String label, Offset at, Color color, double size) {
@@ -411,20 +422,7 @@ class StopPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(StopPainter old) =>
-      old.centerY != centerY ||
-      old.above?.color != above?.color ||
-      old.below?.color != below?.color ||
-      old.below?.oneWay != below?.oneWay ||
-      old.ring != ring ||
-      old.fill != fill ||
-      old.selected != selected ||
-      old.dots.length != dots.length ||
-      old.stemUp != stemUp ||
-      old.stemDown != stemDown ||
-      old.endUp != endUp ||
-      old.endDown != endDown ||
-      old.lanes.length != lanes.length;
+  bool shouldRepaint(StopPainter old) => true;
 }
 
 /// 분기 줄의 그림. 어깨에서 내려온 곡선이 작은 원으로 끝난다.
@@ -439,25 +437,25 @@ class BranchPainter extends CustomPainter {
     required this.stacked,
     required this.centerY,
     this.fromTrunk = false,
-    this.parallel,
+    this.parallel = false,
+    this.stemPast,
     this.endThrough,
     this.lanes = const [],
     this.laneStyle,
-    this.fromStop = true,
     this.goneColor,
   });
 
   /// 폐선 색. 이 색의 선을 먼저 그린다
   final Color? goneColor;
 
-  /// 역 바로 옆 줄이다 (EndPainter.fromStop과 같음).
-  final bool fromStop;
-
-  /// 끝 너머의 끝 이어짐으로 가는 줄기 점선의 색. 이 줄을 곧게 지나간다 (분기만 오른쪽으로 꺾음)
+  /// 끝 너머의 끝 이어짐으로 가는 줄기의 색. 이 줄을 곧게 지나간다 (분기만 오른쪽으로 꺾음)
   final Color? endThrough;
 
-  /// 병주 상대가 들고 나는 줄이면 그 병주 선의 자리. 곡선이 그 선에서 나온다.
-  final int? parallel;
+  /// 병주 상대가 들고 나는 줄이다. 곡선이 병주 선에서 나온다.
+  final bool parallel;
+
+  /// 병주 줄 바깥의 분기로 가는 줄기가 이 줄을 지나가면 그 색이다.
+  final Color? stemPast;
   final List<LaneMark> lanes;
   final LaneStyle? laneStyle;
 
@@ -483,7 +481,7 @@ class BranchPainter extends CustomPainter {
     _trunk(canvas, trunk, 0, size.height);
     final dots = endThrough;
     if (dots != null) {
-      // 줄기가 이 줄을 지나가면 끝 이어짐 점선은 분기 줄기 칸으로 비켜 선다 (EndPainter와 같음)
+      // 줄기가 이 줄을 지나가면 끝 이어짐 선은 분기 줄기 칸으로 비켜 선다 (EndPainter와 같음)
       final x = trunk == null ? SelectorRuler.trunkX : SelectorRuler.stem;
       // 끝 이어짐 줄은 점선이 아니라 노드에서 이어지는 실선이고 끝 줄에서만 옅어진다. 지나가는 줄도 같은 굵기의 실선이다
       // (사용자 결정 2026-11-19, 森의 渡島海岸鉄道 줄에서 점선이 남아 있었다 2026-11-20)
@@ -493,12 +491,18 @@ class BranchPainter extends CustomPainter {
     final r = SelectorRuler.curve;
     final q = SelectorRuler.node;
     final y = centerY;
-    paintLanes(canvas, size, lanes, laneStyle, y);
-    final lane = parallel;
-    if (lane != null) {
-      final lx = laneX(lane);
+    // 흐린(끝난) 상대의 갈래는 현행 병주 선보다 먼저 그려 덮지 않는다 (高速神戸 山陽 ~2010이 阪神 선을 덮었다, 2026-11-30)
+    if (!parallel || color != goneColor) paintLanes(canvas, size, lanes, laneStyle, y);
+    if (parallel) {
+      const lx = SelectorRuler.laneX;
+      final past = stemPast;
+      if (past != null) canvas.drawLine(Offset(sx, 0), Offset(sx, size.height), _stroke(past, 2.5));
       // 바깥 줄로 가는 다른 병주 상대는 같은 병주 선을 그대로 지나간다(병주 선은 겹치는 칸에서 하나다, 사용자 결정 2026-11-20)
-      if (stacked) canvas.drawLine(Offset(lx, 0), Offset(lx, size.height), _stroke(through, 2.5));
+      void throughLine() {
+        if (stacked) canvas.drawLine(const Offset(lx, 0), Offset(lx, size.height), _stroke(through, 2.5));
+      }
+
+      if (color != goneColor) throughLine();
       final path = up
           ? (Path()
             ..moveTo(q - 5, y)
@@ -511,6 +515,10 @@ class BranchPainter extends CustomPainter {
             ..arcToPoint(Offset(lx + r, y), radius: Radius.circular(r), clockwise: false)
             ..lineTo(q - 5, y));
       canvas.drawPath(path, _stroke(color, 2.5));
+      if (color == goneColor) {
+        throughLine();
+        paintLanes(canvas, size, lanes, laneStyle, y);
+      }
       canvas.drawCircle(Offset(q, y), 5, Paint()..color = background);
       canvas.drawCircle(Offset(q, y), 5, _stroke(color, 1.5));
       return;
@@ -556,53 +564,40 @@ class BranchPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(BranchPainter old) =>
-      old.fromStop != fromStop ||
-      old.endThrough != endThrough ||
-      old.trunk?.color != trunk?.color ||
-      old.color != color ||
-      old.stem != stem ||
-      old.through != through ||
-      old.centerY != centerY ||
-      old.parallel != parallel ||
-      old.lanes.length != lanes.length;
+  bool shouldRepaint(BranchPainter old) => true;
 }
 
-/// 줄기 끝에서 이어지는 점선.
-/// 여러 줄에 걸친 점선 한 줄기. 줄마다 빈틈으로 끝나고 다음 줄은 점선으로 시작해, 경계에서 점선이 붙거나 겹치지 않는다.
-/// 역에 붙은 첫 줄만 4를 비우고 시작한다. 간격은 줄 높이에 맞춰 7 언저리로 고르게 늘인다 (실화면 검수 2026-11-08, 和歌山)
+/// 줄기 끝에서 다른 노선으로 이어지는 선. 역에서 멀어질수록 옅어지고, 같은 끝의 노선이 여럿이면 줄마다 이어 맨 바깥 줄에서 다 옅어진다 (사용자 결정 2026-11-19)
 class EndPainter extends CustomPainter {
   const EndPainter({
     required this.color,
     required this.up,
-    this.parallel,
+    this.parallel = false,
     this.trunkThrough = false,
+    this.trunkColor,
     this.stackAt = 0,
     this.stackOf = 1,
     this.lanes = const [],
     this.laneStyle,
-    this.fromStop = true,
     this.trunk,
   });
 
   final Color color;
   final bool up;
 
-  /// 끝 역 너머로 이어지는 줄기 한 칸. 있으면 줄기를 곧게 긋고 끝 이어짐 점선은 분기 줄의 칸으로 비켜 선다
+  /// 끝 역 너머로 이어지는 줄기 한 칸. 있으면 줄기를 곧게 긋고 끝 이어짐 선은 분기 줄의 칸으로 비켜 선다
   final TrunkPiece? trunk;
 
-  /// 역 바로 옆 줄이다. 점선은 역 쪽 끝에서 4를 비우고 시작하고, 분기 줄 너머의 줄은 앞 줄의 박자를 이어 바로 시작한다.
-  final bool fromStop;
-
-  /// 같은 끝에 노선이 여럿이면 모든 줄에 점선을 줄 끝까지 이어 긋는다. [stackAt] 0이 역에 가장 가까운 줄이다 (A안)
+  /// 같은 끝에 노선이 여럿이면 모든 줄에 선을 줄 끝까지 이어 긋는다. [stackAt] 0이 역에 가장 가까운 줄이다 (A안)
   final int stackAt;
   final int stackOf;
 
-  /// 끝 너머에서 들고 나는 병주 상대면 그 병주 선의 자리. 점선이 그 선에서 꺾여 글씨로 간다(B′, 끝 줄 3안).
-  final int? parallel;
+  /// 끝 너머에서 들고 나는 병주 상대다. 병주 선을 곧게 내어 옅어지게 그린다(B′, 끝 줄 3안).
+  final bool parallel;
 
-  /// 바깥의 다른 끝 이어짐으로 가는 줄기 점선이 이 줄을 지나간다.
+  /// 바깥의 다른 끝 이어짐으로 가는 줄기가 이 줄을 지나간다.
   final bool trunkThrough;
+  final Color? trunkColor;
   final List<LaneMark> lanes;
   final LaneStyle? laneStyle;
 
@@ -612,17 +607,16 @@ class EndPainter extends CustomPainter {
     final x = trunk == null ? SelectorRuler.trunkX : SelectorRuler.stem;
     final y = size.height / 2;
     paintLanes(canvas, size, lanes, laneStyle, y);
-    final lane = parallel;
     Offset at(double d) => Offset(x, up ? size.height - d : d);
-    if (lane != null) {
+    if (parallel) {
       // 끝 너머로 이어지는 병주 상대(오사카 순환선 신이마미야 → 간사이 본선 텐노지)는 끝 이어짐이다. 이어지는 것은 그 병주 노선뿐이라
       // 병주 선만 곧게 내어 옅어지게 그리고, 이 계통의 줄기는 끝 역에서 끝난다. 줄기까지 내리면 두 노선이 따로 직통하는 것처럼 보였다
       // (사용자 지적 2026-11-21: 병주 선만 꺾여 길이가 달랐던 것 → 줄기도 내렸던 것 → 줄기는 내리지 않음). 바깥의 다른 끝 이어짐으로 가는 줄기는 그대로 긋는다
-      final lx = laneX(lane);
+      const lx = SelectorRuler.laneX;
       final len = math.min(size.height, 40.0);
       Offset lat(double d) => Offset(lx, up ? size.height - d : d);
       if (trunkThrough) {
-        canvas.drawLine(Offset(x, 0), Offset(x, size.height), _stroke(color, 2.5));
+        canvas.drawLine(Offset(x, 0), Offset(x, size.height), _stroke(trunkColor ?? color, 2.5));
       } else if (stackOf > 1) {
         _fadeLine(canvas, at(0), at(size.height), color, 2.5, a1: 1 - stackAt / stackOf, a2: 1 - (stackAt + 1) / stackOf);
       }
@@ -630,7 +624,6 @@ class EndPainter extends CustomPainter {
           a1: stackOf > 1 ? 1 - stackAt / stackOf : 1, a2: stackOf > 1 ? 1 - (stackAt + 1) / stackOf : 0);
       return;
     }
-    // 점선 대신 역에서 멀어질수록 옅어진다 (사용자 결정 2026-11-19). 같은 끝의 노선 여럿은 줄마다 이어 맨 바깥 줄에서 다 옅어진다
     if (stackOf > 1) {
       final a1 = 1 - stackAt / stackOf, a2 = 1 - (stackAt + 1) / stackOf;
       _fadeLine(canvas, at(0), at(size.height), color, 2.5, a1: a1, a2: a2);
@@ -641,44 +634,26 @@ class EndPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(EndPainter old) =>
-      old.color != color ||
-      old.trunk?.color != trunk?.color ||
-      old.fromStop != fromStop ||
-      old.up != up ||
-      old.parallel != parallel ||
-      old.stackAt != stackAt ||
-      old.stackOf != stackOf ||
-      old.lanes.length != lanes.length;
+  bool shouldRepaint(EndPainter old) => true;
 }
 
-/// 열람 전용 역과 경계 줄의 그림.
+/// 열람 전용 역과 안내 상자의 그림.
 class PlainPainter extends CustomPainter {
   const PlainPainter({
     required this.above,
     required this.below,
     this.node,
-    this.dash,
     this.centerY = 18,
     this.lanes = const [],
     this.laneStyle,
-    this.stem,
-    this.stemUp = true,
   });
 
   final List<LaneMark> lanes;
   final LaneStyle? laneStyle;
 
-  /// 끝 이어짐 안쪽 구분선 줄을 지나가는 점선 줄기의 색. [stemUp]이면 역이 아래(위쪽 끝 이어짐으로 간다).
-  /// 역 쪽 끝에서 4를 비우고, 줄 높이에 맞춰 박자를 조금 늘여 바깥 끝도 4를 비운다. 다음 끝 이어짐 줄은 박자를 이어 바로 시작해
-  /// 줄 경계에서 점이 겹치거나 벌어지지 않는다 (사용자 결정 2026-11-19)
-  final Color? stem;
-  final bool stemUp;
-
   final TrunkPiece? above;
   final TrunkPiece? below;
   final Color? node;
-  final Color? dash;
   final double centerY;
 
   @override
@@ -691,28 +666,8 @@ class PlainPainter extends CustomPainter {
       canvas.drawCircle(const Offset(SelectorRuler.trunkX, 0) + Offset(0, centerY), 4.5,
           Paint()..color = color);
     }
-    final through = stem;
-    if (through != null) {
-      const x = SelectorRuler.trunkX;
-      final length = size.height - 4;
-      final count = math.max(1, (length / 7).round());
-      final period = length / count;
-      final on = period * 3 / 7;
-      for (var i = 0; i < count; i++) {
-        final at = 4 + i * period;
-        final y = stemUp ? size.height - at : at;
-        canvas.drawLine(Offset(x, y), Offset(x, stemUp ? y - on : y + on), _stroke(through));
-      }
-    }
-    final line = dash;
-    if (line != null) {
-      for (var x = 20.0; x < size.width - 16; x += 8) {
-        canvas.drawLine(Offset(x, 0.5), Offset(x + 4, 0.5), _stroke(line, 1));
-      }
-    }
   }
 
   @override
-  bool shouldRepaint(PlainPainter old) =>
-      old.above?.color != above?.color || old.below?.color != below?.color || old.node != node || old.stem != stem || old.stemUp != stemUp;
+  bool shouldRepaint(PlainPainter old) => true;
 }

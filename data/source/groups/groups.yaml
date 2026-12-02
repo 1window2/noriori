@@ -77,7 +77,7 @@
 - {"id": "g_ainoki"}
 - {"id": "g_ainonai"}
 - {"id": "g_ainono"}
-- {"id": "g_ainosato_koen"}
+- {"id": "g_ainosato_koen_old"}
 - {"id": "g_ainosato_kyoikudai"}
 - {"id": "g_ainoura"}
 - {"id": "g_ainoya"}
@@ -161,8 +161,8 @@
 - {"id": "g_akaike_meitetsu"}
 - {"id": "g_akaike_nagaragawa"}
 - {"id": "g_akaishi"}
-- {"id": "g_akaiwa"}
 - {"id": "g_akaiwa_kato"}
+- {"id": "g_akaiwa_old"}
 - {"id": "g_akaiwaguchi"}
 - {"id": "g_akaji"}
 - {"id": "g_akakura_onsen"}
@@ -571,8 +571,10 @@
 - {"id": "g_asukaicho"}
 - {"id": "g_asukayama"}
 - {"id": "g_asunarou_yokkaichi"}
+- {"id": "g_asunarou_yokkaichi_old"}
 - {"id": "g_asuwa"}
 - {"id": "g_asuwayamakoenguchi"}
+- {"id": "g_asuwayamakoenguchi_old"}
 - {"id": "g_ata"}
 - {"id": "g_atagashita"}
 - {"id": "g_atago"}
@@ -652,7 +654,7 @@
 - {"id": "g_ayanocho"}
 - {"id": "g_ayaori"}
 - {"id": "g_ayaragi"}
-- {"id": "g_ayase"}
+- {"id": "g_ayase_old"}
 - {"id": "g_ayashi"}
 - {"id": "g_ayubuchi"}
 - {"id": "g_ayuchidori_1_chome"}
@@ -662,7 +664,7 @@
 - {"id": "g_azabu_juban_tokyo_metro"}
 - {"id": "g_azabunakanohashi"}
 - {"id": "g_azakami"}
-- {"id": "g_azami"}
+- {"id": "g_azami_old"}
 - {"id": "g_azamino_tokyu_railways"}
 - {"id": "g_azamui"}
 - {"id": "g_azanakamura"}
@@ -721,6 +723,7 @@
 - {"id": "g_baro"}
 - {"id": "g_bashamichi"}
 - {"id": "g_bayside"}
+- {"id": "g_bazakaijomae"}
 - {"id": "g_befu_fukuoka_subway"}
 - {"id": "g_befu_sanyo"}
 - {"id": "g_befuguchi"}
@@ -1043,7 +1046,7 @@
 - {"id": "g_chuoyubinkyokumae"}
 - {"id": "g_churui"}
 - {"id": "g_chusenji"}
-- {"id": "g_chusetsu"}
+- {"id": "g_chusetsu_old"}
 - {"id": "g_chushojima"}
 - {"id": "g_cosmosquare"}
 - {"id": "g_cross_bay_mae"}
@@ -2326,7 +2329,7 @@
 - {"id": "g_hattorigawa"}
 - {"id": "g_haya"}
 - {"id": "g_hayabusa"}
-- {"id": "g_hayadori"}
+- {"id": "g_hayadori_old"}
 - {"id": "g_hayaguchi"}
 - {"id": "g_hayahito"}
 - {"id": "g_hayahoshi"}
@@ -3379,6 +3382,7 @@
 - {"id": "g_ichinosekirokujizoson"}
 - {"id": "g_ichinotorii"}
 - {"id": "g_ichinotsubo"}
+- {"id": "g_ichinotsubo_tsugaru"}
 - {"id": "g_ichinowari"}
 - {"id": "g_ichinowatari"}
 - {"id": "g_ichinuno"}
@@ -3774,7 +3778,7 @@
 - {"id": "g_ishikawadai"}
 - {"id": "g_ishiki"}
 - {"id": "g_ishikicho"}
-- {"id": "g_ishikiri"}
+- {"id": "g_ishikiri_old"}
 - {"id": "g_ishikiribashi"}
 - {"id": "g_ishikiriyama"}
 - {"id": "g_ishikoshi"}
@@ -3849,7 +3853,7 @@
 - {"id": "g_itami"}
 - {"id": "g_itamochi"}
 - {"id": "g_itano"}
-- {"id": "g_itaya"}
+- {"id": "g_itaya_old"}
 - {"id": "g_itayado_sanyo"}
 - {"id": "g_itayanagi"}
 - {"id": "g_itchoda"}
@@ -4089,6 +4093,7 @@
 - {"id": "g_jina"}
 - {"id": "g_jinaigurandomae"}
 - {"id": "g_jinaijoshikoko"}
+- {"id": "g_jinaijoshikoko_old"}
 - {"id": "g_jinba"}
 - {"id": "g_jindai"}
 - {"id": "g_jindai_awaji"}
@@ -4709,7 +4714,7 @@
 - {"id": "g_kanatake"}
 - {"id": "g_kanaya"}
 - {"id": "g_kanaya_nagoya_guideway_bus"}
-- {"id": "g_kanayagawa"}
+- {"id": "g_kanayagawa_old"}
 - {"id": "g_kanayaguchi"}
 - {"id": "g_kanayama"}
 - {"id": "g_kanayama_chuo_main"}
@@ -5848,7 +5853,7 @@
 - {"id": "g_kogamachi"}
 - {"id": "g_koganchaya"}
 - {"id": "g_kogane"}
-- {"id": "g_kogane_joshi"}
+- {"id": "g_kogane_joshi_old"}
 - {"id": "g_kogane_kintetsu"}
 - {"id": "g_koganecho"}
 - {"id": "g_koganei"}
@@ -6183,7 +6188,7 @@
 - {"id": "g_kowaguchi"}
 - {"id": "g_kowakidani"}
 - {"id": "g_kowashozu"}
-- {"id": "g_koya_ryutetsu"}
+- {"id": "g_koya_ryutetsu_old"}
 - {"id": "g_koya_toei"}
 - {"id": "g_koyadai"}
 - {"id": "g_koyadaira"}
@@ -6807,7 +6812,7 @@
 - {"id": "g_matsunami"}
 - {"id": "g_matsuneshiri"}
 - {"id": "g_matsunobamba"}
-- {"id": "g_matsunohama"}
+- {"id": "g_matsunohama_old"}
 - {"id": "g_matsunoodera"}
 - {"id": "g_matsuo"}
 - {"id": "g_matsuo_hachimantai"}
@@ -7149,7 +7154,7 @@
 - {"id": "g_minami_shimotoppu"}
 - {"id": "g_minami_shinji"}
 - {"id": "g_minami_shinjo"}
-- {"id": "g_minami_shinjuku"}
+- {"id": "g_minami_shinjuku_old"}
 - {"id": "g_minami_shintoku"}
 - {"id": "g_minami_shisui"}
 - {"id": "g_minami_suita"}
@@ -8159,8 +8164,8 @@
 - {"id": "g_namie"}
 - {"id": "g_namihana"}
 - {"id": "g_namiita_kaigan"}
-- {"id": "g_namikata"}
-- {"id": "g_namikawa"}
+- {"id": "g_namikata_old"}
+- {"id": "g_namikawa_old"}
 - {"id": "g_namiki_chuo"}
 - {"id": "g_namiki_kita"}
 - {"id": "g_namikibashi"}
@@ -8508,7 +8513,7 @@
 - {"id": "g_nishi_kuwana_old"}
 - {"id": "g_nishi_kyogoku"}
 - {"id": "g_nishi_maeda"}
-- {"id": "g_nishi_maeda_takamatsu_kotohira"}
+- {"id": "g_nishi_maeda_takamatsu_kotohira_old"}
 - {"id": "g_nishi_magome"}
 - {"id": "g_nishi_maiko"}
 - {"id": "g_nishi_maizuru"}
@@ -8937,8 +8942,8 @@
 - {"id": "g_noya"}
 - {"id": "g_nozaki_katamachi"}
 - {"id": "g_nozaki_tohoku_main"}
-- {"id": "g_nozato"}
 - {"id": "g_nozato_kokudo"}
+- {"id": "g_nozato_old"}
 - {"id": "g_nozawa"}
 - {"id": "g_nozoe"}
 - {"id": "g_nozoki"}
@@ -9477,7 +9482,7 @@
 - {"id": "g_onoe_ise_line_kintetsu"}
 - {"id": "g_onoecho"}
 - {"id": "g_onoekokomae"}
-- {"id": "g_onoenomatsu"}
+- {"id": "g_onoenomatsu_old"}
 - {"id": "g_onogami"}
 - {"id": "g_onogami_onsen"}
 - {"id": "g_onogo"}
@@ -9720,8 +9725,8 @@
 - {"id": "g_owari_hoshinomiya"}
 - {"id": "g_owari_ichinomiya"}
 - {"id": "g_owari_morioka"}
-- {"id": "g_owari_seto"}
-- {"id": "g_owari_yokosuka"}
+- {"id": "g_owari_seto_old"}
+- {"id": "g_owari_yokosuka_old"}
 - {"id": "g_owarinakajima"}
 - {"id": "g_owarisanjo"}
 - {"id": "g_owariyabashi"}
@@ -11127,7 +11132,7 @@
 - {"id": "g_shin_tosu"}
 - {"id": "g_shin_totsukawa"}
 - {"id": "g_shin_toyamaguchi"}
-- {"id": "g_shin_toyohashi_old"}
+- {"id": "g_shin_toyohashi"}
 - {"id": "g_shin_toyosu"}
 - {"id": "g_shin_toyota"}
 - {"id": "g_shin_toyotsu"}
@@ -11584,7 +11589,7 @@
 - {"id": "g_shukkeienmae"}
 - {"id": "g_shukugawa"}
 - {"id": "g_shukugawara"}
-- {"id": "g_shukugawara_konan"}
+- {"id": "g_shukugawara_konan_old"}
 - {"id": "g_shukuin"}
 - {"id": "g_shukunohe"}
 - {"id": "g_shumarinai"}
@@ -13242,7 +13247,7 @@
 - {"id": "g_umenomoto"}
 - {"id": "g_umenotsuji"}
 - {"id": "g_umesato"}
-- {"id": "g_umetsubo"}
+- {"id": "g_umetsubo_old"}
 - {"id": "g_umeyama"}
 - {"id": "g_umeyashiki_keikyu"}
 - {"id": "g_umeyashiki_kintetsu"}
@@ -13557,7 +13562,7 @@
 - {"id": "g_yachiyo_chuo"}
 - {"id": "g_yachiyo_midorigaoka"}
 - {"id": "g_yachiyodai"}
-- {"id": "g_yachiyomachi"}
+- {"id": "g_yachiyomachi_old"}
 - {"id": "g_yada"}
 - {"id": "g_yada_suihin"}
 - {"id": "g_yadacho_10_chome"}
@@ -13626,7 +13631,7 @@
 - {"id": "g_yakuri_sanjo"}
 - {"id": "g_yakuri_shimmichi"}
 - {"id": "g_yakuri_tozan_guchi"}
-- {"id": "g_yakuriguchi"}
+- {"id": "g_yakuriguchi_old"}
 - {"id": "g_yakusa_aichi_rapid_transit"}
 - {"id": "g_yakushi"}
 - {"id": "g_yakushido_sendai_city"}
@@ -13852,7 +13857,7 @@
 - {"id": "g_yoda"}
 - {"id": "g_yoda_ueda_maruko"}
 - {"id": "g_yodo"}
-- {"id": "g_yodo_keihan"}
+- {"id": "g_yodo_keihan_old"}
 - {"id": "g_yodoe"}
 - {"id": "g_yodogawa"}
 - {"id": "g_yodogawa_osaka_city"}

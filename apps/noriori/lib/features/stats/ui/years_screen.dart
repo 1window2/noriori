@@ -41,11 +41,12 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
     final network = ref.watch(networkProvider);
     final today = ref.watch(todayProvider);
     final rides = ref.watch(rideDaysProvider).value ?? const <RideDay>[];
-    final edgeMeters = {for (final edge in network.edges.values) edge.n: edge.meters};
+    final edges = {for (final edge in network.edges.values) edge.n: edge.id};
     final stats = yearlyStats(
       rides,
       edgeYears: ref.watch(riddenYearsProvider).value ?? const {},
-      edgeMeters: edgeMeters,
+      // 그해 처음 탄 구간은 그해의 길이다
+      metersOf: (edge, year) => edges[edge] == null ? 0 : network.metersOf([edges[edge]!], date: DateSpan.parse('$year-12-31')),
       lastYear: int.parse(today.substring(0, 4)),
     );
     final shown = stats.length > 12 ? stats.sublist(stats.length - 12) : stats;

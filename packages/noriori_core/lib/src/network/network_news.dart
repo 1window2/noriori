@@ -1,3 +1,4 @@
+import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import 'network.dart';
 import 'network_data.dart';
@@ -37,17 +38,19 @@ int newsHash(String key) {
 final class _Span {
   _Span(this.from, this.to, this.firstLine, this.lastLine);
 
-  final String? from;
-  String? to;
+  /// 시작과 끝의 (하한, 상한). 모르거나 끝나지 않았으면 null이다
+  final (String, String?)? from;
+  (String, String?)? to;
   final String firstLine;
   String lastLine;
 }
 
 /// 날짜를 아는 만큼만 적는다. 범위가 한 달이면 「2024-01-XX」, 한 해면 「1973-XX-XX」 (DESIGN §8.0 날짜 꼴)
-String _precise(String lo, String? hi) {
+String _precise((String, String?) range) {
+  final (lo, hi) = range;
   if (hi == null || hi == lo || hi == DateSpan.maxDate) return lo;
   if (lo.substring(0, 7) == hi.substring(0, 7)) return '${lo.substring(0, 7)}-XX';
-  if (lo.substring(0, 4) == hi.substring(0, 4)) return '${lo.substring(0, 4)}-XX-XX';
+  if (sameYear(lo, hi)) return '${lo.substring(0, 4)}-XX-XX';
   return lo;
 }
 
@@ -56,23 +59,22 @@ List<_Span> _merge(Iterable<(NetPeriod, String)> rows) {
   final sorted = rows.toList()..sort((a, b) => key(a.$1).compareTo(key(b.$1)));
   final spans = <_Span>[];
   for (final (period, lineId) in sorted) {
-    final end = period.toHi == null || period.toHi == DateSpan.maxDate ? null : period.toLo;
-    final open = period.toHi == null || period.toHi == DateSpan.maxDate;
+    final end = period.ended && period.toLo != null ? (period.toLo!, period.toHi) : null;
     final tail = spans.isEmpty ? null : spans.last;
     final joined = tail != null &&
-        (tail.to == null || period.fromLo == null || period.fromLo!.compareTo(tail.to!) <= 0);
+        (tail.to == null || period.fromLo == null || period.fromLo!.compareTo(tail.to!.$2 ?? tail.to!.$1) <= 0);
     if (!joined) {
-      final from = period.fromLo == null ? null : _precise(period.fromLo!, period.fromHi);
-      spans.add(_Span(from, end == null ? null : _precise(end, period.toHi), lineId, lineId));
+      final from = period.fromLo == null ? null : (period.fromLo!, period.fromHi);
+      spans.add(_Span(from, end, lineId, lineId));
       continue;
     }
     if (tail.to == null) continue;
     // 마지막 노선은 영업을 가장 늦게까지 이어 간 노선이다. 먼저 끝난 노선이 뒤에 정렬돼도 덮어쓰지 않는다 (留萌 2023 폐역이 1987 폐지 羽幌線으로 나오던 것)
-    if (open) {
+    if (!period.ended) {
       tail.to = null;
       tail.lastLine = lineId;
-    } else if (end != null && end.compareTo(tail.to!) > 0) {
-      tail.to = _precise(end, period.toHi);
+    } else if (end != null && end.$1.compareTo(tail.to!.$1) > 0) {
+      tail.to = end;
       tail.lastLine = lineId;
     }
   }
@@ -103,8 +105,8 @@ List<NewsItem> networkNews(Network network, String today) {
     if (held == null || held.isEmpty) continue;
     final meters = network.edges[edge]?.meters ?? 0;
     for (final span in _merge([for (final period in periods) (period, held.first.lineId)])) {
-      if (span.from case final opened?) addLine(NewsKind.lineOpened, opened, held.first.lineId, meters);
-      if (span.to case final closed?) addLine(NewsKind.lineClosed, closed, held.last.lineId, meters);
+      if (span.from case final opened?) addLine(NewsKind.lineOpened, _precise(opened), held.first.lineId, meters);
+      if (span.to case final closed?) addLine(NewsKind.lineClosed, _precise(closed), held.last.lineId, meters);
     }
   }
   final stations = <String, NewsItem>{};
@@ -125,14 +127,15 @@ List<NewsItem> networkNews(Network network, String today) {
   for (final MapEntry(key: node, value: rows) in stops.entries) {
     for (final span in _merge(rows)) {
       if (span.from case final opened?) {
-        addStation(NewsKind.stationOpened, NewsKind.lineOpened, opened, span.firstLine, node);
+        addStation(NewsKind.stationOpened, NewsKind.lineOpened, _precise(opened), span.firstLine, node);
       }
       if (span.to case final closed?) {
-        addStation(NewsKind.stationClosed, NewsKind.lineClosed, closed, span.lastLine, node);
+        addStation(NewsKind.stationClosed, NewsKind.lineClosed, _precise(closed), span.lastLine, node);
       }
     }
   }
-  return [...lines.values, ...stations.values].where((item) => item.date.compareTo(today) <= 0).toList()
+  // 달·해까지만 아는 날은 그 첫날로 견준다. 글자 X로 견주면 올해 안 어느 날인 소식이 해가 바뀌어야 나왔다
+  return [...lines.values, ...stations.values].where((item) => item.date.replaceAll('XX', '01').compareTo(today) <= 0).toList()
     ..sort((a, b) {
       final date = b.date.compareTo(a.date);
       return date != 0 ? date : a.key.compareTo(b.key);

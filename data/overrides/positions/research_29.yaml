@@ -12,4 +12,3 @@
 - {"node": "n_teradomari_nagaoka", "lat": 37.633278, "lon": 138.7615, "quality": "approx", "source": "wikidata", "checked": "2026-11-05", "why": "Wikidata Q11457943 (初代 寺泊)"}
 - {"node": "n_shimacho", "lat": 35.174628, "lon": 136.889701, "quality": "approx", "source": "n05", "checked": "2026-11-05", "why": "N05 押切線·上江川線 갈림"}
 - {"node": "n_toyohira_8_chome", "lat": 43.048814, "lon": 141.375353, "quality": "approx", "source": "n05", "checked": "2026-11-05", "why": "N05 豊平線 豊平駅前"}
-- {"node": "n_higashi_kokura", "lat": 33.887719, "lon": 130.899389, "quality": "approx", "source": "wikidata", "checked": "2026-11-05", "why": "Wikidata Q5753650"}

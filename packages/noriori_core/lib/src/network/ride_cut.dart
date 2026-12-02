@@ -3,6 +3,7 @@ import '../ids.dart';
 import '../records/derived.dart';
 import '../records/record.dart';
 import 'network.dart';
+import 'network_data.dart';
 import 'ride_interpreter.dart';
 import 'route_resolver.dart';
 
@@ -219,6 +220,5 @@ bool _refuses(Network network, _Hop hop, String node, DateSpan? day, {required b
   final a = stops.indexWhere((stop) => stop.node == hop.from);
   final b = stops.indexWhere((stop) => stop.node == hop.to);
   if (a < 0 || b < 0 || a == b) return false;
-  final direction = b > a ? seqUp : seqDown;
-  return row.direction != direction || (departing && row.use == 'alight') || (!departing && row.use == 'board');
+  return row.refuses(b > a ? seqUp : seqDown, departing: departing);
 }

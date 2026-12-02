@@ -161,7 +161,6 @@
 - {"route": "r_fujisaki_line_fujisakigu_mae_kami_kumamoto_kumamoto", "node": "n_katoshamae"}
 - {"route": "r_fujisaki_line_fujisakigu_mae_kami_kumamoto_kumamoto", "node": "n_uchitsuboi"}
 - {"route": "r_fukubu_line", "node": "n_hommachidori"}
-- {"route": "r_fukubu_line_fukui_joshi_daimyomachi_tawaramachi", "node": "n_matsumotodori"}
 - {"route": "r_fukuchiyama_line_namaze_dojo", "node": "n_takedao_fukuchiyama"}
 - {"route": "r_fukushima_line", "node": "n_harayashiki"}
 - {"route": "r_fukushima_line", "node": "n_shimoyoshida_fukushima"}
@@ -803,6 +802,7 @@
 - {"route": "r_nagao_line", "node": "n_gobogawa"}
 - {"route": "r_nagao_line_kawaramachi_takamatsu_kotohira_hayashimichi", "node": "n_gobogawa"}
 - {"route": "r_nagasaki_tram_main_line", "node": "n_sembacho"}
+- {"route": "r_nagasaki_tram_main_line", "node": "n_yachiyomachi_old"}
 - {"route": "r_naiku_line", "node": "n_furuichiguchi"}
 - {"route": "r_naiku_line", "node": "n_gekumae"}
 - {"route": "r_naiku_line", "node": "n_hommachi_mie"}
@@ -930,6 +930,9 @@
 - {"route": "r_otsuka_line", "node": "n_otsuka_ekimae"}
 - {"route": "r_otsuka_line", "node": "n_otsukashakomae"}
 - {"route": "r_otsuka_line", "node": "n_shin_otsuka_otsuka"}
+- {"route": "r_ou_main_line", "node": "n_akaiwa_old"}
+- {"route": "r_ou_main_line", "node": "n_itaya_old"}
+- {"route": "r_ou_main_line", "node": "n_toge_old"}
 - {"route": "r_oura_branch_line", "node": "n_iriemachi"}
 - {"route": "r_oura_branch_line_sembacho_ourakaigandori", "node": "n_medical_center"}
 - {"route": "r_oura_branch_line_sembacho_ourakaigandori", "node": "n_suishibashi"}

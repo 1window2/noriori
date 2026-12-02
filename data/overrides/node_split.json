@@ -5,7 +5,6 @@
 "move_lines": ["l_toyamako_line_toyama_chiho", "l_tramway_toyama_station_north_south_link"],
 "new_id": "n_toyamaeki_toyama_chiho",
 "new_group": "g_toyama",
-"position": {"lat": 36.70161412, "lon": 137.21291026, "source": "n05"},
 "name_ja": "富山駅",
 "kana": "とやまえき",
 "ko": "도야마역",
@@ -31,7 +30,6 @@
 "move_lines": ["l_den_en_toshi_line"],
 "new_id": "n_sangen_jaya_den_en_toshi",
 "new_group": "g_sangen_jaya",
-"position": {"lat": 35.64336, "lon": 139.67107, "source": "n02_2024"},
 "name_ja": "三軒茶屋",
 "pref": "13",
 "why": "c1:n_sangen_jaya: 동시 영업했지만 다른 시설(노면 정류장 vs 역). 世田谷線(1925~ 현행, 가장 오래 존속)이 기존 ID 유지. 田園都市線 지하역(1977~)이 새 노드. 좌표 미정(노선 선형 위 추정 필요). group: 함께 영업한 기간이 있어 같은 group 유지(겹침 1977-04-07~9999-12-31). 근거: line.type: l_den_en_toshi_line=rail, l_setagaya_line=tram, l_tamagawa_line_tokyu_railways=tram"
@@ -163,10 +161,10 @@
 "move_lines": ["l_nagamachi_line"],
 "new_id": "n_nagamachi_1_chome_sendai_tram",
 "new_group": "g_nagamachi_1_chome_sendai_tram",
-"position": {"lat": 38.234932, "lon": 140.887924, "source": "n05"},
+"position": {"lat": 38.23492, "lon": 140.88764, "source": "hand"},
 "name_ja": "長町一丁目",
 "pref": "4",
-"why": "c1:n_nagamachi_1_chome: 동시 영업 없음(후계 역 공유). 지하철/철도 쪽이 현행(ongoing)이라 기존 ID 유지, 노면전차 쪽 새 노드. 좌표 N05 EB03_12304011(長町線), 지금 노드에서 105 m. group: 기존 노드·group 구성원과 영업 기간이 한 번도 겹치지 않음 → 새 group. 근거: line.type: l_nagamachi_line=tram, l_namboku_line_sendai_city=subway; N05 EB03_12304011 長町線 점이 현재 노드 좌표에서 105 m"
+"why": "좌표: 국토지리원 1975-09-25 낱장(1134840) 정합 1.3 m, 길 중심. N05와 같은 위도 25 m (8회차 R9_old 2026-12-01). c1:n_nagamachi_1_chome: 동시 영업 없음(후계 역 공유). 지하철/철도 쪽이 현행(ongoing)이라 기존 ID 유지, 노면전차 쪽 새 노드. 좌표 N05 EB03_12304011(長町線), 지금 노드에서 105 m. group: 기존 노드·group 구성원과 영업 기간이 한 번도 겹치지 않음 → 새 group. 근거: line.type: l_nagamachi_line=tram, l_namboku_line_sendai_city=subway; N05 EB03_12304011 長町線 점이 현재 노드 좌표에서 105 m"
 },
 {
 "node": "n_mita",
@@ -547,7 +545,6 @@
 "move_lines": ["l_nippori_toneri_liner"],
 "new_id": "n_kumanomae_nippori_toneri",
 "new_group": "g_kumanomae",
-"position": {"lat": 35.748245, "lon": 139.769925, "source": "n02_2024"},
 "name_ja": "熊野前",
 "pref": "13",
 "why": "c1:n_kumanomae: 동시 영업했지만 다른 시설(노면 정류장 vs 역). 荒川線 정류장(1913~)이 기존 ID 유지. 舎人ライナー(2008~, AGT 고가역)가 새 노드. 좌표 미정(노선 선형 위 추정 필요). group: 함께 영업한 기간이 있어 같은 group 유지(겹침 2008-03-30~9999-12-31). 근거: line.type: l_arakawa_line=tram, l_nippori_toneri_liner=agt"
@@ -613,7 +610,7 @@
 "move_lines": ["l_aoicho_line", "l_koen_line", "l_sakaemachi_line"],
 "new_id": "n_shinsakae_machi_nagoya_tram",
 "new_group": "g_shinsakae_machi",
-"position": {"lat": 35.169553, "lon": 136.920937, "source": "n05"},
+"position": {"lat": 35.16983, "lon": 136.92145, "source": "n05"},
 "name_ja": "新栄町",
 "pref": "23",
 "why": "c1:n_shinsakae_machi: 동시 영업했지만 다른 시설(노면 정류장 vs 역). 지하철/철도 쪽이 현행(ongoing)이라 기존 ID 유지, 노면전차 쪽 새 노드. 좌표 N05 EB03_17308011(栄町線), 지금 노드에서 140 m. group: 함께 영업한 기간이 있어 같은 group 유지(겹침 1960-06-15~1970-04-01). 근거: line.type: l_aoicho_line=tram, l_higashiyama_line=subway, l_koen_line=tram, l_sakaemachi_line=tram; N05 EB03_17308011 栄町線 점이 현재 노드 좌표에서 140 m"
@@ -987,7 +984,6 @@
 "move_lines": ["l_otemachi_line"],
 "new_id": "n_otemachi_ekimae_iyotetsu",
 "new_group": "g_otemachi_iyotetsu",
-"position": {"lat": 33.840315, "lon": 132.75547, "source": "n05"},
 "name_ja": "大手町",
 "pref": "38",
 "why": "c1:n_otemachi_iyotetsu: 동시 영업했지만 다른 시설(노면 정류장 vs 역). 지하철/철도 쪽이 현행(ongoing)이라 기존 ID 유지, 노면전차 쪽 새 노드. 좌표 N05 EB03_21414004(大手町線), 지금 노드에서 66 m. group: 함께 영업한 기간이 있어 같은 group 유지(겹침 1927-04-03~9999-12-31). 근거: line.type: l_otemachi_line=tram, l_takahama_line=rail; N05 EB03_21414004 大手町線 점이 현재 노드 좌표에서 66 m"
@@ -1049,7 +1045,7 @@
 "ko": "신주쿠에키마에",
 "en": "Shinjuku-ekimae",
 "pref": "13",
-"why": "같은 都電의 다른 정류장 둘: 高円寺線(杉並線, 1067 mm) 新宿駅前는 大ガード 서쪽 青梅街道 입구(1944 뒤), 新宿線(1372 mm) 新宿駅前는 大ガード 동쪽 靖国通り. 255 m, 국철 선로가 사이를 가르고 궤간이 달라 선로가 이어지지 않음. 근거: N05-24 노선별 「新宿駅前」 점 둘(高円寺線 35.693594,139.698536 = e_014404 끝, 新宿線 35.693648,139.701359 = e_014450 끝), 지리원 항공사진 ort_old10(1961–69), ja.wikipedia 都電杉並線 rev104579410 「1944年以降新宿大ガード手前まで後退」. ID: 두 정류장 사이 계승 자료가 없어 더 늦게까지 영업한 新宿線(1970) 쪽이 원 ID를 이음(東寺道 선례), 원 노드 좌표는 source_patch/positions로 新宿線 점. group: 255 m라 다른 역 (6회차 같은 이름 다른 정류장 규칙, 사용자 결정 2026-11-28, 설계 docs/research/audit6-same-name-stop-split-design.md) / group: 다른 역. 杉並線 新宿駅前은 大ガード 서쪽 角筈에 섰고 11~13系統으로 갈아탈 때는 동쪽 정류장까지 걸어야 했다(연선 주민 회상), 吉川文夫 『東京都電の時代』 「高架線を挟んで向こう側には…杉並線の新宿駅前」(NDL 스니펫), 공식 안내도 옮긴 표도 노선별로 따로 적음. 사업자가 한 정류장으로 다뤘다는 자료는 없다 (6회차 역 묶음 2차 판정 2026-11-28, 연구 원자료 audit6/I2_groups)"
+"why": "같은 都電의 다른 정류장 둘: 高円寺線(杉並線, 1067 mm) 新宿駅前는 大ガード 서쪽 青梅街道 입구(1944 뒤), 新宿線(1372 mm) 新宿駅前는 大ガード 동쪽 靖国通り. 255 m, 국철 선로가 사이를 가르고 궤간이 달라 선로가 이어지지 않음. 근거: N05-24 노선별 「新宿駅前」 점 둘(高円寺線 35.693594,139.698536 = e_014474 끝, 新宿線 35.693648,139.701359 = e_014520 끝), 지리원 항공사진 ort_old10(1961–69), ja.wikipedia 都電杉並線 rev104579410 「1944年以降新宿大ガード手前まで後退」. ID: 두 정류장 사이 계승 자료가 없어 더 늦게까지 영업한 新宿線(1970) 쪽이 원 ID를 이음(東寺道 선례), 원 노드 좌표는 source_patch/positions로 新宿線 점. group: 255 m라 다른 역 (6회차 같은 이름 다른 정류장 규칙, 사용자 결정 2026-11-28, 설계 docs/research/audit6-same-name-stop-split-design.md) / group: 다른 역. 杉並線 新宿駅前은 大ガード 서쪽 角筈에 섰고 11~13系統으로 갈아탈 때는 동쪽 정류장까지 걸어야 했다(연선 주민 회상), 吉川文夫 『東京都電の時代』 「高架線を挟んで向こう側には…杉並線の新宿駅前」(NDL 스니펫), 공식 안내도 옮긴 표도 노선별로 따로 적음. 사업자가 한 정류장으로 다뤘다는 자료는 없다 (6회차 역 묶음 2차 판정 2026-11-28, 연구 원자료 audit6/I2_groups)"
 },
 {
 "node": "n_noda_hanshin",

@@ -166,16 +166,10 @@ void main() {
               }
             case final BranchLine b:
               jl.add({'t': 'branch', 'at': b.at.node, 'atSeq': b.at.seq, 'up': b.up, if (b.archive != null) 'archive': b.archive!.id else 'item': dj(b.item)});
-              buf.writeln('  ${b.up ? '┌' : '└'} 분기${b.parallel == null ? '' : '(병주)'} ${b.archive == null ? dl(b.item) : '열람전용 ${archive[b.archive!.id] ?? b.archive!.id} ~${b.archive!.closedYear}'}');
+              buf.writeln('  ${b.up ? '┌' : '└'} 분기${b.parallel ? '(병주)' : ''} ${b.archive == null ? dl(b.item) : '열람전용 ${archive[b.archive!.id] ?? b.archive!.id} ~${b.archive!.closedYear}'}');
             case final EndLine e:
               jl.add({'t': 'end', 'at': e.at.node, 'atSeq': e.at.seq, 'up': e.up, 'items': [for (final i in e.items) dj(i)]});
-              buf.writeln('  ${e.up ? '▲' : '▼'} 끝이어짐${e.parallel == null ? '' : '(병주)'} ${e.items.map(dl).join(' · ')}');
-            case final SectionLine sec:
-              jl.add({'t': 'section', 'gap': sec.gap, 'year': sec.year, 'suspended': sec.suspended, if (sec.opens != null) 'opens': sec.opens});
-              buf.writeln('  - - - 구분선${sec.suspended ? ' 운휴 중' : sec.opens != null ? ' ${sec.opens} 개업' : sec.year == null ? '' : ' ~${sec.year} 폐지'}');
-            case final TransferLine h:
-              jl.add({'t': 'hand', 'line': h.lineId, 'on': h.on, 'at': h.at.node, 'atSeq': h.at.seq, 'whole': h.whole, 'back': h.back, 'closedYear': h.closedYear});
-              buf.writeln('  = = = 이관${h.whole ? '(노선 전체)' : ''}${h.back ? ' 돌아옴' : ''} ${ln(h.lineId)} ${h.on}${h.closedYear == null ? '' : ' +~${h.closedYear} 폐지'}');
+              buf.writeln('  ${e.up ? '▲' : '▼'} 끝이어짐${e.parallel ? '(병주)' : ''} ${e.items.map(dl).join(' · ')}');
             case final NoticeLine n:
               String anchor(BracketAnchor b) => switch (lines.firstWhere(b.matches, orElse: () => n)) {
                     StopLine(:final row) => row.node,

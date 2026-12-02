@@ -183,7 +183,7 @@ void main() {
       }
 
       await show(1);
-      expect(find.text('2건을 가져왔습니다'), findsOneWidget);
+      expect(find.text('2건 가져옴'), findsOneWidget);
       expect(find.text('날짜 모름으로 넣은 행 1건'), findsOneWidget);
       expect(find.textContaining('1950'), findsNothing);
       await show(0);
@@ -207,8 +207,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('이 파일 기록 모두 지우기'));
       await tester.pumpAndSettle();
-      expect(find.text('기록 2건을 지울까요?'), findsOneWidget);
-      expect(find.textContaining('a.csv에서 가져온 기록을 모두 지웁니다'), findsOneWidget);
+      expect(find.text('기록 2건 삭제'), findsOneWidget);
+      expect(find.textContaining('a.csv에서 가져온 기록 모두 삭제'), findsOneWidget);
       final delete = tester.widget<FilledButton>(find.widgetWithText(FilledButton, '삭제'));
       final context = tester.element(find.text('삭제'));
       expect(delete.style?.backgroundColor?.resolve({}), Theme.of(context).colorScheme.error);
@@ -228,7 +228,7 @@ void main() {
         ]),
       );
       await tester.pumpAndSettle();
-      expect(find.text('새로 가져올 기록이 없습니다'), findsOneWidget);
+      expect(find.text('새로 가져올 기록 없음'), findsOneWidget);
       final button = tester.widget<FilledButton>(find.byType(FilledButton));
       expect(button.onPressed, isNull);
     });
@@ -240,7 +240,7 @@ void main() {
         ]),
       );
       await tester.pumpAndSettle();
-      expect(find.text('가져오지 못했습니다. 기록은 바뀌지 않았습니다.'), findsOneWidget);
+      expect(find.text('가져오기 실패 · 기록 변경 없음'), findsOneWidget);
       expect(find.byType(FilledButton), findsOneWidget);
     });
 
@@ -630,7 +630,7 @@ void main() {
       ]),
     );
     await tester.pumpAndSettle();
-    expect(find.text('아직 기록이 없습니다'), findsOneWidget);
+    expect(find.text('기록 없음'), findsOneWidget);
   });
 
   testWidgets('기록 목록은 확인이 필요한 기록을 숨기지 않는다', (tester) async {
@@ -696,7 +696,7 @@ void main() {
       _app(BlockedStartScreen.noSpace(reason: 'ENOSPC', onAction: () => retried++), const []),
     );
     await tester.pumpAndSettle();
-    expect(find.text('저장 공간이 부족합니다'), findsOneWidget);
+    expect(find.text('저장 공간 부족'), findsOneWidget);
     await tester.tap(find.text('다시 시도'));
     expect(retried, 1);
   });

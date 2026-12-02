@@ -1,0 +1,81 @@
+# -*- coding: utf-8 -*-
+# 감사·점검 도구가 함께 쓰는 규칙 값. 생성기·컴파일과 같은 뜻이어야 하는 값은 여기 하나에 둔다
+import json,os,re,math,unicodedata
+from lib import ROOT,lohi
+_AS=json.load(open(os.path.join(ROOT,'data','overrides','as_of.json'),encoding='utf-8'))
+# 기록 기준일 (DESIGN §4.6). 판 정보(as_of.json)의 floor_date
+FLOOR=_AS.get('floor_date') or '1950-01-01'
+MAXD='9999-12-31'
+
+# ---- 보정 파일
+_OVR={}
+def ovr(f):
+    """data/overrides의 JSON 하나. 한 번만 읽는다"""
+    if f not in _OVR:_OVR[f]=json.load(open(os.path.join(ROOT,'data','overrides',f),encoding='utf-8'))
+    return _OVR[f]
+
+# ---- 날짜. 범위([A..B])·달·해 날짜는 글자로 크기를 잴 수 없다. 반드시 lohi로 읽는다
+def dlo(v,empty='0000-01-01'):
+    """가장 이른 날. 빈 값은 열린 시작"""
+    return empty if v is None else lohi(v)[0]
+def dhi(v):
+    """가장 늦은 날. 빈 값과 ongoing은 열린 끝"""
+    return MAXD if v in (None,'ongoing') else lohi(v)[1]
+def ivl(f,t):
+    """EDTF 기간 (시작 가장 이른 날, 시작 가장 늦은 날, 끝 가장 이른 날, 끝 가장 늦은 날). 빈 쪽은 열린 끝. 읽을 수 없으면 None"""
+    try:
+        a=lohi(f) if f else ('0000-01-01','0000-01-01');b=lohi(t) if t else (MAXD,MAXD)
+    except ValueError:return None
+    return (a[0],a[1],b[0],b[1])
+def may(p,q):
+    """두 기간이 겹칠 수 있는가"""
+    return bool(p and q) and p[0]<q[3] and q[0]<p[3]
+def must(p,q):
+    """두 기간이 확실히 겹치는가"""
+    return bool(p and q) and p[1]<q[2] and q[1]<p[2]
+def ended_before_floor(to):
+    """기록 기준일 전에 끝났는가 (끝날은 그날부터 없음)"""
+    return dhi(to)<=FLOOR
+
+# ---- 선로 방식 묶음 (compile _SYSCLS와 같은 뜻, DESIGN §2.9). 철도·지하철·노면전차는 같은 바퀴·레일 방식이라 궤간이 같으면 이어질 수 있다
+SYSCLS={'rail':'rail','subway':'rail','tram':'rail','third_rail':'third_rail','agt':'agt','monorail':'monorail','maglev':'maglev','linear':'linear','cable':'cable','rubber_guided':'rubber_guided','guideway_bus':'guideway_bus','trolley':'trolley','bus':'bus'}
+def turn_limit(type_a,type_b):
+    """이어짐으로 보는 가장 작은 선형 각(도). 노면전차끼리는 길모퉁이에서 꺾여 이어지므로 되돌아가는 각만 뺀다 (compile sharp_c와 같은 값)"""
+    return 30 if type_a==type_b=='tram' else 75
+
+# ---- 이름. 글자만 다른 같은 이름(이체자)과 역 꼬리
+VARIANTS=(('ヶ','ケ'),('ヵ','ケ'),('ｹ','ケ'),('之','ノ'),('の','ノ'),('﨑','崎'),('髙','高'),('塚','塚'),('槇','槙'),('渕','淵'),('澤','沢'),('濱','浜'),('瀧','滝'),('條','条'),('龍','竜'),('驛','駅'),('國','国'),('會','会'),('櫻','桜'),('廣','広'),('德','徳'),('諌','諫'),('萠','萌'),('祗','祇'),('嶋','島'))
+def variants(s):
+    """표기 차이만 있는 글자를 하나로"""
+    s=unicodedata.normalize('NFKC',s or '')
+    for a,b in VARIANTS:s=s.replace(a,b)
+    return s
+STOP_TAIL=re.compile(r'(仮乗降場|臨時乗降場|仮停車場|仮停留場|臨時駅|仮駅|乗降場|停留場|停留所|停車場|電停|信号場|信号所|駅)$')
+# 임시역 표식 이름(stop_status name)의 꼬리
+MARK_TAIL=re.compile(r'(.+?)(仮乗降場|臨時乗降場|乗降場|仮停車場|仮駅|臨時駅)')
+
+# ---- 거리
+def dist_m(lat1,lon1,lat2,lon2):
+    """두 점 사이 거리(m)"""
+    p1,l1,p2,l2=map(math.radians,(lat1,lon1,lat2,lon2))
+    h=math.sin((p2-p1)/2)**2+math.cos(p1)*math.cos(p2)*math.sin((l2-l1)/2)**2
+    return 6371000*2*math.asin(math.sqrt(h))
+# 같은 역·환승 문턱(m). same_group: 다른 사업자인데 이름만 같은 묶음, name: 이름·역 문서 근거 환승, near: 근거 없이 가까움 (compile hub_rule과 같은 값)
+NEAR={'same_group':400,'name':500,'near':150}
+
+# ---- 선로 연결 없음 판정 (hand_tables JUNCTION_NOT·NOCONT)
+def junction_not(tables,group=lambda x:x):
+    """(묶음, 노선, 노선) → 연결 없음 기간들 [(시작, 끝)]. 노선 단위 행만이다(계통 한정 행은 그 계통의 연결에만 건다)"""
+    out={}
+    for x in (tables.get('JUNCTION_NOT') or {}).get('값',[]):
+        if not x.get('line') or not x.get('other') or x.get('route') or x.get('other_route'):continue
+        for a,b in ((x['line'],x['other']),(x['other'],x['line'])):
+            out.setdefault((group(x.get('at')),a,b),[]).append((dlo(x.get('from')),dhi(x.get('to'))))
+    return out
+def covers(spans,f,t):
+    """기간들이 [f, t)를 빈틈없이 덮는가"""
+    cur=f
+    for a,b in sorted(spans):
+        if a>cur:break
+        cur=max(cur,b)
+    return cur>=t

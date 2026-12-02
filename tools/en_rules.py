@@ -2,7 +2,7 @@
 # 영어 이름의 공용 규칙 (DESIGN §9.1). gen_source.py(역)와 gen_en_names.py(노선·사업자)가 함께 쓴다.
 # 사람이 정한 값은 data/overrides/en_fix.json이다. 규칙으로 안 되는 이름만 넣고 항목마다 이유를 적는다.
 import json,os,re,unicodedata
-from lib import ROMA,ROOT,kata2hira,romaji
+from lib import HT,ROMA,ROOT,kata2hira,romaji
 
 def load_fix():
     return json.load(open(os.path.join(ROOT,'data','overrides','en_fix.json'),encoding='utf-8'))
@@ -132,7 +132,8 @@ def place(ja,kana,known):
     if (ja,kana) in known:return known[(ja,kana)]
     for mark,read,en in PREFIX:
         rest=ja[len(mark):];tail=kana[len(read):]
-        if ja.startswith(mark) and kana.startswith(read) and len(rest)>=2 and rest[0] not in 'ヶケノの':
+        # 회사 머리(西鉄)는 방위가 아니다 (西鉄本社前 → Nishitetsuhonsha-mae)
+        if ja.startswith(mark) and kana.startswith(read) and len(rest)>=2 and rest[0] not in 'ヶケノの' and not ja.startswith(tuple(HT['STATION_HEAD'])):
             return f"{en}-{known.get((rest,tail)) or station_reading(tail,rest)}"
     return station_reading(kana,ja)
 
@@ -260,6 +261,9 @@ def fix_nodes(names):
         if x['source']=='rule' and kana.get(x['id']):x['text']=station_reading(kana[x['id']],plainja(ja[x['id']]))
     # 현행 역의 공식 영어 이름(회사 자료·역명판 사진)이 가장 앞선다. 다른 역 이름의 낱말 경계 바탕(known)으로도 쓴다 (사용자 결정 2026-11-24)
     official=load_official()
+    # 공식이 있는 노드의 손 표기·위키 로마자는 쓰이지 않는다. 남아 있으면 어느 쪽이 맞는지 사람이 본다
+    dead=sorted((set(nodefix)|set(load_jawiki()))&set(official))
+    if dead:raise SystemExit(f'en_official에 있는 노드가 en_fix·en_jawiki에도 있습니다: {dead}')
     # 열쇠는 노드(지금 이름) 또는 「노드|일본어 이름」(그 이름일 때만: 폐역의 마지막 이름·기간 있는 옛 이름, 옛 공식 역 일람 로마자 5회차 r3)
     def _named(tab,i,j):
         for k_ in (i+'|'+(j or ''),i+'|'+plainja(j or '')):

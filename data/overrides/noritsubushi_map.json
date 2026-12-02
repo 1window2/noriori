@@ -142,6 +142,21 @@
   "田端貨物線": {
    "route": "r_tabata_freight_line",
    "why": "괄호 없는 이름"
+  },
+  "新金線 (総武本線)": {
+   "route": "r_shinkin_line",
+   "why": "노리츠부시 별도 노선 → 모선의 지선 계통(여객 운행 2016-08-27~2022-02-23)"
+  },
+  "新金線": {
+   "route": "r_shinkin_line",
+   "why": "괄호 없는 이름"
+  },
+  "秩父鉄道連絡線 (長瀞方面)": {
+   "route": "r_chichibu_railway_connecting_line",
+   "stations": {
+    "西武秩父（御花畑方）": "n_ohanabatake"
+   },
+   "why": "노리츠부시 끝 역 「西武秩父（御花畑方）」 0.2km = 우리 계통의 御花畑"
   }
  }
 }

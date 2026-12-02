@@ -28,18 +28,11 @@ Future<NewsData> _named(Ref ref, List<NewsItem> items, List<RideChange> changes)
   for (final item in items) {
     final node = item.node;
     if (node == null || names.containsKey(node)) continue;
-    final day = item.kind == NewsKind.stationClosed ? _dayBefore(item.date) : item.date;
+    final day = item.kind == NewsKind.stationClosed && DateTime.tryParse(item.date) != null ? dayBefore(item.date) : item.date;
     final got = await reader.nodeNames([node], lineId: item.lineId, date: day);
     names[node] = got[node] ?? (await reader.nodeNames([node]))[node] ?? node;
   }
   return NewsData(items: items, changes: changes, names: names);
-}
-
-String _dayBefore(String date) {
-  final parsed = DateTime.tryParse(date);
-  if (parsed == null) return date;
-  final d = parsed.subtract(const Duration(days: 1));
-  return '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 }
 
 /// 지금까지의 소식 전체. 설정의 변경 내역이 쓴다. 최근 200건만 보인다.

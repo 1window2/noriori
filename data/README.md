@@ -49,6 +49,35 @@ python3 -I tools/status.py
 | `overrides/line_gauge.json` | 노선(또는 `from_node`–`to_node` 구간)의 궤간·선로 방식 기간(`gauge` mm, `system`, `valid_from`, `valid_to`, `evidence`, `why`). `gen_source.py`가 노선 행의 `gauge`로 넘기고 `compile.py`가 `line_gauge` 표로 내며 선로 이음 판정에 쓴다(궤간이나 방식 묶음이 다르면 분기·끝 이어짐을 내지 않음, 그 역에 걸리는 구간 행이 노선 전체 행보다 앞섬). `system`은 rail·tram·third_rail·agt·monorail·linear·maglev·cable·rubber_guided·guideway_bus·trolley·bus. 없는 노선을 가리키면 생성이 멈춘다 |
 | `overrides/renames_hand.json` | 손 개칭 `노드 → [[옛 이름, 시작, 끝(, 노선)]]`. 4번째 원소가 있으면 그 노선에서만 쓴 기간 이름(노선별 이름 행)이 된다 |
 
+## 보정 파일 목록
+
+`overrides/`의 모든 파일입니다. 「컴파일」은 `compile.py`만 읽는 것(바로 반영), 「생성」은 생성기가 읽어 `source/`를 다시 만들어야 반영되는 것, 「둘 다」는 양쪽이 읽는 것입니다. 파일 안에 `설명`이 있으면 그 글이 칸의 기준입니다.
+
+| 파일 | 단계 | 내용 |
+|---|---|---|
+| `source_patch/` | 컴파일 | 모듈별 보정 행(add·replace·drop). 생성기가 만들었어야 할 행 (`positions`는 선형 생성도 읽음) |
+| `edge_dates.json`, `stop_dates.json`, `stop_suspended.json`, `stop_direction.json`, `one_way.json`, `seasons.json` | 컴파일 | 구간 시작일, 역 기간, 끝 없는 정차 중단, 한 방향 정차·운행, 계절 운행 |
+| `hub_join.json`, `hub_not.json`, `hub_split.json` | 컴파일 | 환승 쌍과 같은 역 묶음의 손 판정 |
+| `junction_side.json`, `extend.json`, `tram_systems.json`, `parallel_runs.json`, `bus_through.json` | 컴파일 | 분기 방향, 끝 이어짐 방면, 노면전차 계통표, 병주 판정, 버스 구간 |
+| `km_confirmed.json`, `km_era.json`, `km_era_hand.json`, `km_era_period.json` | 컴파일 | 확정 km(「?」를 뗌), 노선별 시대 km(생성 표·손 행), 기간 km |
+| `kana_fix.json`, `lines_en.json`, `archive_lines.json`, `archive_node.json`, `service_aliases.json`, `noritsubushi_map.json` | 컴파일 | 읽기 고침, 노선 영어 이름, 열람 전용 노선, 열람 전용 역과 기존 노드 잇기, 운행 계통 별칭, 노리츠부시 대응표 |
+| `as_of.json`, `hand_tables.json`, `id_rename.json`, `events_fix.json`, `suspended.json` | 둘 다 | 기준일과 판과 기록 기준일(`floor_date`), 손 표 묶음(`THROUGH`·`JUNCTION_NOT`·`NOCONT`·`RENAME`·`LINETYPE` 등), 공개 ID 개명·합침, 사건 고침, 불통 |
+| `moved.json`, `split_period.json`, `node_split.json`, `node_identity.json`, `node_fix.json`, `edge_insert.json`, `stop_status.json`, `hub_pairs.json`, `line_gauge.json` | 둘 다 | 역 이전, 나뉜 역, 같은 이름의 다른 시설, 끝 노드의 정체, 노드 값, 칸에 끼우는 노드, 仮·臨 기간, 환승 쌍, 궤간 |
+| `kana.json`, `lines_ja.json`, `line_history.json`, `old_names_fix.json`, `old_names_kana.json`, `renames_hand.json`, `renames_n05.json`, `en_official.json`, `services.json` | 둘 다 | 읽기, 노선 일본어 이름, 노선 이름·사업자·소속 기간, 옛 이름과 읽기, 개칭(손·N05), 공식 영어, 운행 계통 |
+| `km_fix.json`, `line_fix.json`, `official_lines.json`, `lines_kana.json`, `lines_ko.json`, `names_ko.json`, `operators_ko.json`, `kana_est.json`, `old_names.json` | 생성 | 칸 거리, 노선 값, 공식 노선 구성, 이름과 읽기, 추정 읽기, 옛 이름 |
+| `en_jawiki.json`, `en_fix.json`, `wikidata_labels.json`, `kanji_readings.json` | 생성 | 영어 이름: 일본어 위키, 손 보정, Wikidata 라벨, 장음 경계용 한자별 읽기 |
+| `old_hand.json`, `old_history.json`, `n05_fix.json`, `wiki_insert.json`, `wiki_insert_moves.json`, `wiki_insert_reviewed.json`, `wiki_insert_stations.json`, `archive_fix.json` | 생성 | 옛 폐선의 노선·구간 이력, N05 손 대조, 끼워 넣는 옛 역과 옛 자리, 열람 전용 역 |
+| `closed_geometry.json`, `osm_manual.json`, `edge_keys.json` | 생성 | 폐선 경로, OSM 손 선형, 번호 옮김 열쇠 |
+| `map_join.json`, `geometry_exceptions.json`, `invariant_exceptions.json`, `missing_reviewed.json`, `same_stop_confirmed.json`, `removed.json` | 타일·검사 | 지도 선 끝 잇기, 선형·도달성 검사 예외, 빠진 역 판정, 한 정류장 확인, 지운 실체의 사유 |
+| `freight_hidden.json`, `kana_evidence.json` | 도구·기록 | 화물 전용 구간(`tools/dev/freight_hidden.py`가 `source_patch`로 펼침), 읽기의 근거 기록 |
+| `geometry/`, `positions/`, `platforms/` | 둘 다 | 조사한 선형, 좌표, 승강장 자리 |
+
+**보정 행의 열쇠와 우선순위**
+- 나눈 노드(`node_split` new_id): `stop_dates`·`edge_dates`·`km_fix`는 나누기 전 ID, `renames_hand`·`old_names_*`·`node_fix`·`km_confirmed`·`stop_status`는 나눈 뒤 ID로 적습니다. 좌표는 `node_split`의 `position`(또는 `source_patch` add) 하나입니다.
+- `moved`·`stop_status`·`line_history`·`node_identity`는 생성기도 읽으므로 고치면 생성부터 다시 돌립니다.
+- km: 노리츠부시 표 < `km_fix`(노드 쌍) < `source_patch/km`(칸) < `edge_insert` 나눔. 시대는 `km_era`(노선 시대, 손 행 `km_era_hand`가 이김) → `km_era_period`(날짜). `km_confirmed`는 추정 표시 「?」만 뗍니다.
+- 재생성·규칙으로 맞아져 결과를 바꾸지 않는 행은 지웁니다. 지운 행과 근거는 `docs/research/audit8-removed-override-rows-2026-12-02.json`에 있습니다.
+
 ## 앱에 팩 넣기
 
 ```bash
@@ -60,7 +89,7 @@ bash tools/sync_pack.sh
 
 ## 기준일
 
-`overrides/as_of.json`의 `as_of`가 판의 기준일입니다. 현행 분모, 이름의 `checked`, `manifest.json`의 `edition`이 이 값을 씁니다. 실행한 날은 팩 값에 영향을 주지 않습니다. 새 판을 낼 때 손으로 올립니다. 앱은 `edition`을 비교해 판을 고르므로 데이터를 바꿨으면 올려야 합니다.
+`overrides/as_of.json`의 `as_of`가 기준일이고(현행 분모, 이름의 `checked`), `edition`이 판 번호입니다(`manifest.json`). 실행한 날은 팩 값에 영향을 주지 않습니다. 내용이 바뀌면 `edition`을, 기준일을 옮길 때만 `as_of`를 손으로 올립니다. 앱은 `edition`을 비교해 판을 고르므로 데이터를 바꿨으면 올려야 합니다 (ARCHITECTURE §4.5).
 
 ## 원천을 새로 받을 때
 

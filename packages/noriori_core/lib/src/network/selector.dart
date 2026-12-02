@@ -58,14 +58,21 @@ final class SelectorLink {
   final List<ReverseSpan> reverseSpans;
 
   /// 계통을 거꾸로 읽을 때의 연결: 분기 자리(위·아래)와 환승 흐름(위·아래)이 뒤집힌다 (같은 노선 이어 그리기, DESIGN §8.3)
-  SelectorLink flipped() {
-    String? swap(String? v) => switch (v) {
-          'up' => 'down',
-          'down' => 'up',
-          _ => v,
-        };
+  SelectorLink flipped() => _copy(flip: true);
+
+  /// 순번만 바꾼 연결 (이관 구간을 이어받은 노선의 연결로 채울 때)
+  SelectorLink at(int seq) => _copy(seq: seq);
+
+  SelectorLink _copy({int? seq, bool flip = false}) {
+    String? turn(String? v) => !flip
+        ? v
+        : switch (v) {
+            'up' => 'down',
+            'down' => 'up',
+            _ => v,
+          };
     return SelectorLink(
-      seq: seq,
+      seq: seq ?? this.seq,
       kind: kind,
       otherLineId: otherLineId,
       otherRouteId: otherRouteId,
@@ -73,8 +80,8 @@ final class SelectorLink {
       validToHi: validToHi,
       validFromHi: validFromHi,
       validToLo: validToLo,
-      side: swap(side),
-      flow: swap(flow),
+      side: turn(side),
+      flow: turn(flow),
       otherNode: otherNode,
       nextStop: nextStop,
       terminal: terminal,
@@ -113,10 +120,7 @@ String? endedLinkNameDay(SelectorLink link, DateSpan? date) {
   final end = link.validToHi;
   if (end == null || end == DateSpan.maxDate) return null;
   if (date != null && date.lo.compareTo(end) < 0) return null;
-  final parts = end.split('-').map(int.tryParse).toList();
-  if (parts.length != 3 || parts.contains(null)) return null;
-  final day = DateTime.utc(parts[0]!, parts[1]!, parts[2]!).subtract(const Duration(days: 1));
-  return day.toIso8601String().substring(0, 10);
+  return DateTime.tryParse(end) == null ? null : dayBefore(end);
 }
 
 /// 끝난 연결 줄 상대 역 이름을 이름 표에 둘 때의 열쇠. 노드 ID와 겹치지 않는다
@@ -140,6 +144,7 @@ final class SelectorRow {
     this.openYear,
     this.closeYear,
     this.suspendedSince,
+    this.reopenYear,
     this.handedTo,
     this.handedOn,
     this.closedOn,
@@ -171,7 +176,7 @@ final class SelectorRow {
   final bool viewOnly;
   final double? kmCum;
 
-  /// km가 추정값이라 화면은 `? km` (DESIGN §4.5).
+  /// km가 추정값이라 화면은 `54.1?` (DESIGN §4.5).
   final bool kmEstimated;
   final List<SelectorLink> links;
 
@@ -188,6 +193,9 @@ final class SelectorRow {
   /// 운휴가 시작된 해(`운휴 2022~`). 그 날(날짜를 모르면 지금) 역 정차나 앞뒤 칸이 운휴일 때만 있다
   final String? suspendedSince;
 
+  /// 그날 쉬었다가 다시 서는 해(`1952~`). 정차 기간 사이의 공백(전시 휴지, 겨울 전 열차 통과)에 드는 날에만 있다
+  final String? reopenYear;
+
   /// 이 노선의 정차가 이관으로 끝났으면 이어받은 노선과 그 날 (DESIGN §8.0.1 이관 구간).
   /// 이 역의 `~연도`는 폐역이 아니라 이관이라 칩을 달지 않는다
   final String? handedTo;
@@ -200,6 +208,10 @@ final class SelectorRow {
   /// 지금 역인가. 폐역이 아니거나, 이관됐어도 이어받은 노선이 아직 선다 (DESIGN §8.0.1 이관 구간, §8 구분선)
   bool get current => closeYear == null || (handedTo != null && !handedEnded);
 
+  /// 환승 캡슐과 병주 캡슐을 그리는 역인가. 날짜를 골랐으면([dated]) 그날 서는 역이고, 모르면 지금 서는 역이다.
+  /// 그날 서던 역은 나중에 폐역됐어도 그린다 (DESIGN §8.1, 사용자 결정 2026-12-01)
+  bool capsuled({required bool dated}) => (selectable || viewOnly) && (dated || closeYear == null || handedTo != null);
+
   /// 이 노선의 정차가 끝난 날(범위면 이른 끝). 이관 전에 폐역됐는지 가린다.
   final String? closedOn;
 
@@ -210,7 +222,6 @@ final class SelectorRow {
   /// 정차가 기록 하한(1950-01-01) 전에 모두 끝났다. 열람 전용 역처럼 꽉 찬 점으로 그리고 고를 수 없다 (사용자 결정 2026-11-08)
   final bool beforeFloor;
 
-  /// 같은 행에 연결만 바꾼 것 (숨긴 경계점 행의 끝 이어짐을 옮겨 붙일 때)
   /// 그날 화면에서 숨긴 행(옮긴 역의 옛 자리·새 자리, 아직 없던 경계점) 중 이 행 바로 뒤에 있던 것의 노드.
   /// 그 노드에 붙은 열람 전용 역을 이 행 뒤 자리에 놓는다(大師線 港町（旧） 뒤 久根崎, 2026-11-21)
   final List<String> hiddenAfter;
@@ -218,18 +229,7 @@ final class SelectorRow {
   /// 첫 행 앞에서 숨긴 행의 노드. 그 노드에 붙은 열람 전용 역은 첫 행 위 자리다
   final List<String> hiddenAbove;
 
-  SelectorRow withLinks(List<SelectorLink> links) => _withLinks(links, goneLinks);
-
-  SelectorRow withHidden({List<String>? after, List<String>? above}) =>
-      _withLinks(links, goneLinks, hiddenAfter: after, hiddenAbove: above);
-
-  /// km만 바꾼 행 (지선·옛 경로 계통을 그날 첫 행에서 잴 때)
-  SelectorRow withKm(double? km) => _withLinks(links, goneLinks, km: km);
-
-  /// 지금 연결과 그날 없던 연결을 함께 바꾼 행 (같은 노선 이어 그리기에서 이은 계통으로 가는 링크를 지울 때, DESIGN §8.3)
-  SelectorRow withLinksBoth(List<SelectorLink> links, List<SelectorLink> goneLinks) => _withLinks(links, goneLinks);
-
-  /// 같은 노선 이어 그리기(DESIGN §8.3)에서 행을 옮겨 쓸 때 바꾸는 값들.
+  /// 일부만 바꾼 행. 이어 그리기(DESIGN §8.3)·이관 구간 채우기·숨긴 행 옮기기가 쓴다
   SelectorRow copy({
     int? seq,
     StopState? state,
@@ -241,6 +241,10 @@ final class SelectorRow {
     String? closeYearAs,
     String? closedOnAs,
     String? openYearAs,
+    List<SelectorLink>? links,
+    List<SelectorLink>? goneLinks,
+    List<String>? hiddenAfter,
+    List<String>? hiddenAbove,
   }) =>
       SelectorRow(
         seq: seq ?? this.seq,
@@ -252,45 +256,17 @@ final class SelectorRow {
         staffOnly: staffOnly,
         viewOnly: viewOnly,
         kmCum: clearKm ? null : (kmCum ?? this.kmCum),
-        links: links,
+        links: links ?? this.links,
         kmEstimated: kmEstimated ?? this.kmEstimated,
-        goneLinks: goneLinks,
+        goneLinks: goneLinks ?? this.goneLinks,
         savedAs: savedAs,
         openYear: openYearAs ?? openYear,
         closeYear: clearClose ? null : (closeYearAs ?? closeYear),
         suspendedSince: suspendedSince,
+        reopenYear: reopenYear,
         handedTo: handedTo,
         handedOn: handedOn,
         closedOn: clearClose ? null : (closedOnAs ?? closedOn),
-        handedOnly: handedOnly,
-        beforeFloor: beforeFloor,
-        handedEnded: handedEnded,
-        hiddenAfter: hiddenAfter,
-        hiddenAbove: hiddenAbove,
-      );
-
-  SelectorRow _withLinks(List<SelectorLink> links, List<SelectorLink> goneLinks,
-          {double? km, List<String>? hiddenAfter, List<String>? hiddenAbove}) =>
-      SelectorRow(
-        seq: seq,
-        node: node,
-        state: state,
-        selectable: selectable,
-        passing: passing,
-        noBoarding: noBoarding,
-        staffOnly: staffOnly,
-        viewOnly: viewOnly,
-        kmCum: km ?? kmCum,
-        links: links,
-        kmEstimated: kmEstimated,
-        goneLinks: goneLinks,
-        savedAs: savedAs,
-        openYear: openYear,
-        closeYear: closeYear,
-        suspendedSince: suspendedSince,
-        handedTo: handedTo,
-        handedOn: handedOn,
-        closedOn: closedOn,
         handedOnly: handedOnly,
         beforeFloor: beforeFloor,
         handedEnded: handedEnded,
@@ -403,7 +379,7 @@ final class SelectorBuilder {
       }
       // 정차가 끝난 날 이 역이 다른 노선(같은 사슬)에 서면 폐역이 아니라 이관이다.
       // 그 전날 이 노선 것이 아니었던 칸이면 앞 노선 시절에 끝난 역이다 (ふるさと銀河線의 釧北)
-      final ended = _ended(stop.period) ? stop.period.toLo : null;
+      final ended = stop.period.ended ? stop.period.toLo : null;
       final handedTo = ended == null || !_ownedUntil(route.lineId, around, ended)
           ? null
           : _earlierLine(route.lineId, stop.node, around, DateSpan.parse(ended));
@@ -430,30 +406,31 @@ final class SelectorBuilder {
         // 이관된 역을 이어받은 노선도 닫았으면 끝난 해는 이어받은 노선에서 닫힌 해다. 이관된 해를 적으면
         // 「~2001 폐지」 괄호 안 역이 「~1985」로 보였다 (北条線 北条町（旧）, 七尾線 能登三井, 실화면 2026-11-19)
         // 정차가 끝났어도 지금도 고를 수 있으면(격하된 신호장) 끝난 해가 없다
-        closeYear: _ended(stop.period) && _spanOn(stop, null) == null
+        closeYear: stop.period.ended && _spanOn(stop, null) == null
             ? (handedTo == null ? _lastSelectYear(stop) : _laterCloseYear(route.lineId, stop.node, around)) ?? yearLabel(stop.period.toLo, stop.period.toHi)
             : null,
         suspendedSince: _suspendedSince(stop, around, day),
+        reopenYear: day == null || state != StopState.closed ? null : _reopenYear(stop, day),
         handedTo: handedTo,
         handedOn: handedTo == null ? null : ended,
         closedOn: ended,
-        beforeFloor: stop.period.toHi != null && stop.period.toHi!.compareTo(floorDate) < 0,
+        beforeFloor: endsBeforeFloor(stop.period.toHi),
         handedEnded: handedTo != null && !_servedLater(route.lineId, stop.node, around),
       ));
     }
     // 맨 끝 경계점 행을 숨겼으면 그 끝 이어짐은 마지막 행에 붙인다
-    if (carry.isNotEmpty && rows.isNotEmpty) rows[rows.length - 1] = rows.last.withLinks([...rows.last.links, ...carry.splice()]);
+    if (carry.isNotEmpty && rows.isNotEmpty) rows[rows.length - 1] = rows.last.copy(links: [...rows.last.links, ...carry.splice()]);
     for (final MapEntry(:key, :value) in hiddenAfter.entries) {
-      rows[key] = rows[key].withHidden(after: value);
+      rows[key] = rows[key].copy(hiddenAfter: value);
     }
-    if (hiddenAbove.isNotEmpty && rows.isNotEmpty) rows[0] = rows[0].withHidden(above: hiddenAbove);
+    if (hiddenAbove.isNotEmpty && rows.isNotEmpty) rows[0] = rows[0].copy(hiddenAbove: hiddenAbove);
     // 지선·옛 경로 계통의 km는 그 계통 안의 위치다. 그날 기점이 앞 역으로 바뀌었으면(그날 없던 끝 역 대신 붙인 앞 역, 키쿠치선 구선 1995 전 쿠로이시)
     // 그날 첫 행에서 잰다 (사용자 결정 2026-11-21)
     final base = route.role == 'branch' && rows.isNotEmpty ? rows.first.kmCum : null;
     if (base != null && base < 0) {
       for (var i = 0; i < rows.length; i++) {
         final km = rows[i].kmCum;
-        if (km != null) rows[i] = rows[i].withKm(double.parse((km - base).toStringAsFixed(3)));
+        if (km != null) rows[i] = rows[i].copy(kmCum: double.parse((km - base).toStringAsFixed(3)));
       }
     }
     return rows;
@@ -463,32 +440,39 @@ final class SelectorBuilder {
   String? _lastSelectYear(NetStop stop) {
     NetPeriod? last;
     for (final span in stop.selectSpans) {
-      if (span.style == 'none' || span.style == 'moved' || span.period.toHi == null || span.period.toHi!.compareTo(DateSpan.maxDate) >= 0) continue;
+      if (span.style == 'none' || span.style == 'moved' || !span.period.ended) continue;
       if ((span.period.toLo ?? '').compareTo(stop.period.toLo ?? '') <= 0) continue;
       if (last == null || span.period.toLo!.compareTo(last.toLo!) > 0) last = span.period;
     }
     return last == null ? null : yearLabel(last.toLo, last.toHi);
   }
 
-  /// 그날(날짜를 모르면 지금 상태) 그 행을 서지 않고 고를 수 있는 기간. 없으면 고를 수 없다
+  /// 그날 이 행이 옮긴 역의 다른 자리인가
   bool _movedOn(NetStop stop, DateSpan day) => stop.selectSpans.any(
       (span) => span.style == 'moved' && const [PeriodState.yes, PeriodState.maybe].contains(stateOfPeriod(day, span.period)));
 
+  /// 그날(날짜를 모르면 지금 상태) 그 행을 서지 않고 고를 수 있는 기간. 없으면 고를 수 없다
   NetSelectSpan? _spanOn(NetStop stop, DateSpan? day) {
     for (final span in stop.selectSpans) {
       if (span.style == 'moved') continue;
       final on = day == null
-          ? span.period.toHi == null || span.period.toHi!.compareTo(DateSpan.maxDate) >= 0
+          ? !span.period.ended
           : const [PeriodState.yes, PeriodState.maybe].contains(stateOfPeriod(day, span.period));
       if (on) return span;
     }
     return null;
   }
 
+  /// 그날이 정차 기간 사이의 공백이면 다시 서는 해. 그 공백을 「~?」로 보이지 않게 한다
+  String? _reopenYear(NetStop stop, DateSpan day) {
+    final gap = stopGapOn(day, stop);
+    return gap == null ? null : yearLabel(gap.toLo, gap.toHi);
+  }
+
   /// 운휴가 시작된 해. 역 정차의 끝 없는 공백이 먼저고, 아니면 그 날 운휴인 앞뒤 칸의 운휴 시작 가운데 이른 것이다.
   /// 날짜를 모르면 지금(끝 없는 운휴 행) 기준이다
   String? _suspendedSince(NetStop stop, List<String> around, DateSpan? day) {
-    if (_ended(stop.period) && day == null) return null;
+    if (stop.period.ended && day == null) return null;
     final gap = openStopGap(day, stop);
     if (gap != null) return yearLabel(gap.fromLo, gap.fromHi);
     NetPeriod? first;
@@ -496,7 +480,7 @@ final class SelectorBuilder {
       for (final life in network.livesOf(edge)) {
         if (!life.suspended) continue;
         final on = day == null
-            ? life.period.toHi == null || life.period.toHi!.compareTo(DateSpan.maxDate) >= 0
+            ? !life.period.ended
             : stateOfPeriod(day, life.period) == PeriodState.yes;
         if (!on) continue;
         if (first == null || (life.period.fromLo ?? '').compareTo(first.fromLo ?? '') < 0) first = life.period;
@@ -583,7 +567,7 @@ final class SelectorBuilder {
         links: const [],
         savedAs: savedAs,
         openYear: yearLabel(at.period.fromLo, at.period.fromHi),
-        closeYear: _ended(at.period) ? yearLabel(at.period.toLo, at.period.toHi) : null,
+        closeYear: at.period.ended ? yearLabel(at.period.toLo, at.period.toHi) : null,
         handedTo: key!.$1,
         handedOn: key.$2,
         handedOnly: true,
@@ -630,7 +614,7 @@ final class SelectorBuilder {
           if (link.otherLineId != line &&
               !band.contains(link.otherLineId) &&
               seen.add('${link.kind}\u0000${place(link)}\u0000${link.validFromLo}\u0000${link.side}\u0000${link.flow}'))
-            _moved(link, row.seq),
+            link.at(row.seq),
     ];
     // 같은 자리의 연결은 이어받은 노선 것이 대신한다. 다만 이 노선 시대의 선로 연결(이어짐·분기)은 이어받은 노선 쪽에 선로 연결이 없으면 남긴다.
     // 이어받은 노선의 환승만으로 덮으면 이관 전 선로 연결이 화면에서 사라진다 (二俣線 新所原 東海道本線 1936–1987 이어짐, 10회차 G1 chubu_1-014·S12)
@@ -646,26 +630,8 @@ final class SelectorBuilder {
     for (final link in [...theirs, ...mine]) {
       (day == null || _linkOn(link, day) ? on : gone).add(link);
     }
-    return row._withLinks(on, gone);
+    return row.copy(links: on, goneLinks: gone);
   }
-
-  SelectorLink _moved(SelectorLink link, int seq) => SelectorLink(
-        seq: seq,
-        kind: link.kind,
-        otherLineId: link.otherLineId,
-        otherRouteId: link.otherRouteId,
-        validFromLo: link.validFromLo,
-        validToHi: link.validToHi,
-        validFromHi: link.validFromHi,
-        validToLo: link.validToLo,
-        side: link.side,
-        flow: link.flow,
-        otherNode: link.otherNode,
-        nextStop: link.nextStop,
-        terminal: link.terminal,
-        midway: link.midway,
-        reverseSpans: link.reverseSpans,
-      );
 
   /// 그날이 이관된 날 뒤다. 이어받은 노선이 그날 서지 않아도 그 구간은 이관 구간이다 (DESIGN §8.0.1 구분선은 이관일 이후면 둔다)
   static bool _handedBy(DateSpan day, String on) => day.lo.compareTo(on) >= 0;
@@ -685,7 +651,7 @@ final class SelectorBuilder {
   /// 이 구간에서 이 노선이 끝난 뒤 같은 사슬로 이어받은 노선들. 이 노선이 아직 달리면 없다.
   Set<String> _successors(String line, String edge) {
     final mine = network.attrsOf(edge, line);
-    if (mine.isEmpty || !mine.every((attr) => _ended(attr.period))) return const {};
+    if (mine.isEmpty || !mine.every((attr) => attr.period.ended)) return const {};
     final end = _lastEnd(mine);
     final lineages = {for (final attr in mine) attr.lineageId};
     return {
@@ -709,7 +675,7 @@ final class SelectorBuilder {
           if (attr.lineId != line && lineages.contains(attr.lineageId)) attr.lineId,
     };
     return later.any((other) => network.routesOfLine(other).any((routeId) =>
-        network.stops(routeId).any((stop) => stop.isStop && stop.node == node && !_ended(stop.period))));
+        network.stops(routeId).any((stop) => stop.isStop && stop.node == node && !stop.period.ended)));
   }
 
   /// 같은 사슬의 뒤 노선들에서 그 역이 마지막으로 끝난 해. 뒤 노선 어디서든 아직 서면 null이다
@@ -728,7 +694,7 @@ final class SelectorBuilder {
       for (final routeId in network.routesOfLine(other)) {
         for (final stop in network.stops(routeId)) {
           if (!stop.isStop || stop.node != node) continue;
-          if (!_ended(stop.period)) return null;
+          if (!stop.period.ended) return null;
           if (last == null || stop.period.toHi!.compareTo(last.toHi!) > 0) last = stop.period;
         }
       }
@@ -780,7 +746,7 @@ final class SelectorBuilder {
 
   /// 그날(날짜를 모르면 마지막 상태) 이 역에 이 계통이 서는가.
   bool _stopsOn(NetStop stop, DateSpan? day) {
-    if (day == null) return !_ended(stop.period);
+    if (day == null) return !stop.period.ended;
     if (inStopGap(day, stop)) return false;
     return const [PeriodState.yes, PeriodState.maybe].contains(stateOfPeriod(day, stop.period));
   }
@@ -788,12 +754,7 @@ final class SelectorBuilder {
   /// 그날(날짜를 모르면 지금) 이 노드에 닿는 칸 하나라도 탈 수 있는가.
   bool _ridable(String routeId, List<String> around, DateSpan? day) {
     if (day != null) return around.any((edge) => network.edgeUsable(routeId, edge, day).ridable);
-    return around.any((edge) => network.livesOf(edge).any((life) => !life.suspended && (life.period.toHi == null || life.period.toHi!.compareTo(DateSpan.maxDate) >= 0)));
-  }
-
-  bool _ended(NetPeriod period) {
-    final end = period.toHi;
-    return end != null && end.compareTo(DateSpan.maxDate) < 0;
+    return around.any((edge) => network.livesOf(edge).any((life) => !life.suspended && !life.period.ended));
   }
 
   /// 행과 다음 행 사이가 그날 영업했는가. 날짜를 모르면 모두 1단계다 (DESIGN §8 상태표).
@@ -825,10 +786,8 @@ final class SelectorBuilder {
       for (var i = 0; i + 1 < rows.length; i++)
         () {
           final edges = <String>{
-            for (var at = 0; at < stops.length; at++)
-              if (stops[at].seq >= rows[i].seq && stops[at].seq < rows[i + 1].seq)
-                for (var to = at + 1; to < stops.length && to <= at + 4 && stops[to].seq <= rows[i + 1].seq; to++)
-                  ...network.edgesBetween(routeId, stops[at].node, stops[to].node),
+            for (final span in network.hopSpans(routeId))
+              if (stops[span.lo].seq >= rows[i].seq && stops[span.lo].seq < rows[i + 1].seq && stops[span.hi].seq <= rows[i + 1].seq) ...span.edges,
           };
           // 그 화면 날짜의 상태다. 날짜를 고르면 그날 운휴인지, 폐지는 그날까지 끝난 수명만 본다(운휴 뒤 재개한 칸이 그날 「폐지」로 보이지 않게).
           // 날짜 모름은 오늘 상태와 마지막 끝이다
@@ -842,20 +801,8 @@ final class SelectorBuilder {
                   (date != null ? edges.every((edge) => network.lifeOn(edge, date) == LifeState.offSeason) : edges.every(liveToday))
               ? '${rule.fromMonth}-${rule.toMonth}'
               : null;
-          String? lo, hi;
-          for (final edge in edges) {
-            NetPeriod? last;
-            // 수명은 운휴 행까지다. 운휴인 채 폐지된 칸은 폐지 신고일이 끝이다(高千穂線 ~2007·~2008. 운휴 시작 2005가 아님, 감사 2회차 K33).
-            // 이 노선 소속은 보통 폐지일까지라 같은 해가 나오고, 이관 뒤에 운휴·폐지된 칸만 달라진다
-            for (final period in [...network.livesOf(edge).map((l) => l.period), ...network.attrsOf(edge, lineId).map((a) => a.period)]) {
-              final to = period.toHi;
-              if (to == null || to.compareTo(DateSpan.maxDate) >= 0) continue;
-              if (date != null && (period.toLo ?? to).compareTo(date.lo) > 0) continue;
-              if (last == null || to.compareTo(last.toHi!) > 0) last = period;
-            }
-            if (last == null) continue;
-            if (hi == null || last.toHi!.compareTo(hi) > 0) (lo, hi) = (last.toLo, last.toHi);
-          }
+          // 칸마다 가장 늦은 끝 가운데 가장 늦은 것
+          final end = network.sectionEnd(edges, lineId, until: date);
           String? opens;
           // 개업 전: 그날 칸이 아직 없거나, 칸은 있어도 이 노선이 아직 그 칸을 쓰기 전이다(井原鉄道 総社–清音 1999~, のと鉄道 七尾–和倉温泉 1991~)
           bool lineBefore(String edge) {
@@ -873,7 +820,7 @@ final class SelectorBuilder {
             }
             if (first != null) opens = yearLabel(first, firstHi ?? first);
           }
-          return SectionEnd(year: hi == null ? null : yearLabel(lo, hi), suspended: suspended, opens: opens, season: season);
+          return SectionEnd(year: end == null ? null : yearLabel(end.toLo, end.toHi), suspended: suspended, opens: opens, season: season);
         }(),
     ];
   }
@@ -886,8 +833,7 @@ final class SelectorBuilder {
         last: false,
       );
 
-  /// 계통 순서의 이웃 역 사이마다 [ok]한 칸이 덮는지 본다. 옛 선형과 새 선형의 역이 km 순으로 섞인 계통(常磐線 新地~山下)은
-  /// 그날의 칸이 몇 역 건너 이어지므로, 세 역 안에서 이어지는 칸이 그 사이를 덮으면 이어진 것이다
+  /// 계통 순서의 이웃 역 사이마다 [ok]한 칸이 덮는지 본다. 중간 노드를 건너뛰어 잇는 칸은 그 사이를 모두 덮는다
   /// 사이에 이 계통의 역이 없는 칸(확장 행 사이)은 [empty]가 정하고, 없으면 끊긴 칸이다
   List<bool> _between(
     String routeId,
@@ -898,12 +844,10 @@ final class SelectorBuilder {
   }) {
     final stops = network.stops(routeId);
     final covered = List.filled(stops.length, false);
-    for (var at = 0; at + 1 < stops.length; at++) {
-      for (var to = at + 1; to < stops.length && to <= at + 4; to++) {
-        if (!ok(network.edgesBetween(routeId, stops[at].node, stops[to].node))) continue;
-        for (var k = at; k < to; k++) {
-          covered[k] = true;
-        }
+    for (final span in network.hopSpans(routeId)) {
+      if (!ok(span.edges)) continue;
+      for (var k = span.lo; k < span.hi; k++) {
+        covered[k] = true;
       }
     }
     return [

@@ -1,5 +1,4 @@
 # 전수 대조 2회차 wave 3 좌표 (근거 탐색 반영). 옛 역은 国土数値情報 鉄道時系列(N05) 2024판의 그 시기 역 점(非商用 조건, 출처를 끄면 빠짐)
-- {"node": "n_tsushimaguchi", "lat": 35.1819, "lon": 136.7338, "quality": "approx", "source": "wikipedia", "checked": "2026-11-12", "why": "근거 탐색 1회차 audit2:chubu_3-049: 名鉄津島線 津島口 仮乗降場(1959). 津島(35.17798,136.73100)에서 藤浪 쪽 선로 방향으로 약 500 m(名鉄資料館 「津島駅の約500m北」). 오차 ±150 m"}
 - {"node": "n_zuidohigashiguchi", "lat": 34.89784, "lon": 135.4285, "quality": "approx", "source": "n05", "checked": "2026-11-12", "why": "근거 탐색 2회차: 能勢電鉄妙見線 「隧道東口」 N05 1950– 점"}
 - {"node": "n_nagasuna", "lat": 35.42091, "lon": 133.34877, "quality": "approx", "source": "n05", "checked": "2026-11-12", "why": "근거 탐색 2회차: 法勝寺電鉄線 「長砂」 N05 1950– 점"}
 - {"node": "n_minamiuryu", "lat": 43.631411, "lon": 141.872228, "quality": "approx", "source": "n05", "checked": "2026-11-12", "why": "근거 탐색 5회차: 보간 좌표 대신 N05 Station2 EB03_11225034 札沼線 「南雨竜」 1956–1971 점(지금 값과 251 m)"}

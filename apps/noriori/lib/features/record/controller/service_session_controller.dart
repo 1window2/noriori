@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
@@ -131,12 +133,6 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
   Future<void> open(String serviceId) async {
     final service = _network.data.services.firstWhere((s) => s.id == serviceId);
     final title = (await ref.read(packReaderProvider).serviceNames([serviceId]))[serviceId] ?? serviceId;
-    // 날짜를 바꾸면 판이 바뀔 수 있어 모든 판의 역 이름을 함께 읽는다
-    final nodes = {
-      for (final edition in service.editions)
-        for (final stop in _splitter.stops(service, null, edition: edition)) stop.node,
-    };
-    final names = await ref.read(packReaderProvider).nodeNames(nodes);
     // 기본 날짜는 노선과 같다: 오늘 운행하는 계통이면 오늘, 끝난 계통이면 날짜 모름 (長野新幹線)
     final today = ref.read(todayProvider);
     final current = _splitter.edition(service, normalizeRideDate(DateSpan.parse(today))) != null;
@@ -144,10 +140,43 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       service: service,
       title: title,
       dateInput: current ? today : null,
-      names: names,
-      lines: ref.read(nameBookProvider).lines,
+      names: await _namesOn(service, current ? normalizeRideDate(DateSpan.parse(today)) : null),
     );
     _applyDate();
+  }
+
+  /// 그날의 역 이름. 날짜를 바꾸면 판이 바뀔 수 있어 모든 판의 역을 함께 읽는다
+  Future<Map<String, String>> _namesOn(NetService service, DateSpan? date) => ref.read(packReaderProvider).nodeNames({
+        for (final edition in service.editions)
+          for (final stop in _splitter.stops(service, null, edition: edition)) stop.node,
+      }, date: date?.lo);
+
+  /// 날짜를 바꾼 뒤 그날의 역 이름으로 바꾼다.
+  Future<void> _rename() async {
+    final service = state.service!, input = state.dateInput;
+    final names = await _namesOn(service, _date);
+    if (!ref.mounted || state.service != service || state.dateInput != input) return;
+    final s = state;
+    state = ServiceSessionState(
+      service: s.service,
+      title: s.title,
+      dateInput: s.dateInput,
+      edition: s.edition,
+      all: s.all,
+      stops: s.stops,
+      open: s.open,
+      names: names,
+      lines: s.lines,
+      from: s.from,
+      to: s.to,
+      up: s.up,
+      ways: s.ways,
+      laps: s.laps,
+      path: s.path,
+      legs: s.legs,
+      summary: s.summary,
+      meters: s.meters,
+    );
   }
 
   /// 탑승일의 판으로 행을 다시 만들고 그날 고를 수 있는 역을 정한다. 판이 같으면 행은 그대로다.
@@ -167,7 +196,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       stops: same ? current.stops : [for (final stop in all) if (stop.halts) stop],
       open: _splitter.openOn(service, _date),
       names: current.names,
-      lines: current.lines,
+      lines: ref.read(nameBookOnProvider(_date?.lo)).lines,
     );
   }
 
@@ -198,6 +227,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       lines: current.lines,
     );
     _applyDate();
+    unawaited(_rename());
     if (current.from == null) return false;
     // 판이 바뀌면 행이 새로 만들어지므로 고른 역을 새 행의 같은 역으로 옮긴다
     final from = _carry(current.from!, current.stops);

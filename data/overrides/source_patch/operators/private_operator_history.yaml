@@ -78,6 +78,9 @@
 - {"patch": "add", "id": "o_nagareyama_electric_railway", "name_ja": "流山電気鉄道", "category": "general_private"}
 - {"patch": "add", "id": "o_nagareyama_dentetsu", "name_ja": "流山電鉄", "category": "general_private"}
 - {"patch": "add", "id": "o_sobu_nagareyama_electric_railway", "name_ja": "総武流山電鉄", "category": "general_private"}
+- {"patch": "add", "id": "o_kobe_rapid_transit_railway", "name_ja": "神戸高速鉄道", "category": "semi_major_private"}
+- {"patch": "add", "id": "o_kodomonokuni_kyokai", "name_ja": "こどもの国協会", "category": "general_private"}
+- {"patch": "add", "id": "o_housing_and_urban_development_corporation", "name_ja": "住宅・都市整備公団", "category": "public"}
 - {"patch": "add", "id": "o_kobe_denki_tetsudo", "name_ja": "神戸電気鉄道", "category": "general_private"}
 - {"patch": "add", "id": "o_nose_electric_tramway", "name_ja": "能勢電気軌道", "category": "general_private"}
 - {"patch": "add", "id": "o_toyohashi_kotsu", "name_ja": "豊橋交通", "category": "general_private"}

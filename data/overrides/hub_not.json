@@ -1,21 +1,6 @@
 [
 
 {
-"node": "n_akihabara",
-"with": "n_iwamotocho_toden",
-"why": "c4:hub_akihabara(+c1:n_iwamotocho 분리 뒤 노면 쪽): 都電 岩本町(~1972)은 414 m, 같은 노선 이웃 秋葉原駅東口가 秋葉原 앞 정류장. 秋葉原駅 乗換의 岩本町는 都営新宿線(n_iwamotocho, 그대로 둠)"
-},
-{
-"node": "n_akihabara_tokyo_metro",
-"with": "n_iwamotocho_toden",
-"why": "c4:hub_akihabara(+c1:n_iwamotocho 분리 뒤 노면 쪽): 위와 같음"
-},
-{
-"node": "n_hon_kawagoe",
-"with": "n_kawagoe_tobu",
-"why": "c4:hub_hon_kawagoe: 774 m. 本川越의 東武 환승은 같은 노선 이웃 川越市"
-},
-{
 "node": "n_kameido",
 "with": "n_suijinmori",
 "why": "c4:hub_kameido: 都電 水神森(147 m)의 같은 노선 이웃 亀戸駅前(1917~1972)이 亀戸 앞 정류장"
@@ -76,19 +61,9 @@
 "why": "c4:hub_fudosommae: 같은 노선 이웃 都電 門前仲町이 地下鉄 門前仲町 앞"
 },
 {
-"node": "n_hosui_susukino",
-"with": "n_nishi_4_chome",
-"why": "c4:hub_hosui_susukino: 591 m. 東豊線 이웃 大通가 西4丁目의 환승 (audit hokkaido_1-021)"
-},
-{
 "node": "n_nishi_4_chome",
 "with": "n_susukino_sapporo_city",
 "why": "c4:hub_hosui_susukino(+c1:n_susukino_sapporo_city 분리 뒤 지하철 쪽): 361 m. 市電 이웃 すすきの 정류장이 地下鉄 すすきの의 환승"
-},
-{
-"node": "n_nishi_4_chome",
-"with": "n_susukino_sapporo_tram",
-"why": "c4:hub_hosui_susukino(+분리 뒤 옛 市電 すすきの): 같은 市電 정류장 사이 361 m, 환승 아님"
 },
 {
 "node": "n_nishi_4_chome_sapporo_city",
@@ -131,32 +106,6 @@
 "why": "c4:hub_fujisakigu_mae: 市電 広町(1954~1970)의 같은 노선 이웃 市電 藤崎宮前이 電鉄 藤崎宮前 앞"
 },
 {
-"node": "n_fujisakigumae",
-"with": "n_hirocho",
-"why": "c4:hub_fujisakigu_mae: 電鉄 広町(~1954)의 같은 노선 이웃 電鉄 藤崎宮前이 市電 藤崎宮前 앞"
-},
-{
-"node": "n_awajicho_awajicho",
-"with": "n_ochanomizu",
-"why": "都電 淡路町–御茶ノ水 514m, 新御茶ノ水를 사이에 둔 사슬일 뿐 직접 환승 아님 (감사2 kanto_3-09)"
-},
-{
-"node": "n_awajicho_awajicho",
-"with": "n_ochanomizu_toei",
-"why": "698m 사슬 (감사2 kanto_3-09)"
-},
-
-{
-"node": "n_arashiyama_hankyu",
-"with": "n_randensaga",
-"why": "阪急嵐山–嵐電嵯峨 680 m. 역 문서 乗換 칸(doc) 근거뿐이고 500 m를 넘음. 嵐電嵐山(656 m)을 hub_split으로 뗀 것과 같은 기준 (사용자 판단 U01, 감사2 kinki_1-040)"
-},
-{
-"node": "n_ryogoku_toden",
-"with": "n_ryogoku",
-"why": "都電 両国(両国橋 서쪽, 日本橋 쪽)은 隅田川 건너 JR 両国와 537m — 이름만 같음. 감사2 kanto_3-08 (hub_split 대신: 나눈 노드라 hub_not으로)"
-},
-{
 "node": "n_tsuchizaki_akita_city",
 "with": "n_tsuchizaki",
 "why": "秋田市電 土崎는 奥羽本線 土崎駅에서 약 900 m 남쪽의 별개 역(이름은 마을 土崎港町에서 옴). 공식 연락 근거 없음: ja.wikipedia 秋田市電 rev 108630770 「奥羽本線の土崎駅から約900mほど南に離れた別駅」, 『秋田市商工人名録』大正13年 NDL pid 919335 p127 광고 「秋田市より土崎港へ往復」(중간) (환승 조사 R5 2026-11-12)"
@@ -172,5 +121,12 @@
 {"node": "n_mikawa_kusu", "with": "n_heisakaguchi", "why": "名鉄平坂支線 平坂口의 三河線 환승 상대는 三河平坂(약 450 m)뿐. 三河楠(약 690 m)은 환승 아님: 위키 名鉄平坂支線 rev110635441 「三河線の駅は三河平坂駅で、平坂口駅の北東約450m」, 노선도 「平坂口駅／左：三河平坂駅」 (8회차 W2 2026-11-15; audit3 chubu_2-11)"},
 {"node": "n_takasago_takasago", "with": "n_takasago_sanyo", "why": "국철 高砂線 高砂–山陽 高砂(486 m)은 같은 이름 근거였으나 그 시기 山陽 역 이름은 電鉄高砂(~1991)라 이름 근거가 맞지 않음. 실제 연락은 高砂北口–電鉄高砂(이미 있음, 위키 高砂線 노선도). 같은 이름 판정을 그날 이름으로 하는 규칙은 생성기 요청 (8회차 W3 2026-11-15)"},
 {"node": "n_shinjuku_toei", "with": "n_shinjuku_tokyo_metro", "why": "都営 新宿(大江戸線·新宿線)–丸ノ内線 新宿은 인정 환승 아님: 都営 「新宿駅」 乗り換え案内 「JR山手線、中央・総武線（各駅停車）、中央線快速、埼京線、湘南新宿ライン / 京王線 / 小田急線」(Wayback 20261102233111 https://www.kotsu.metro.tokyo.jp/subway/stations/shinjuku.html) 丸ノ内 없음; 都営 「新宿西口駅」 乗り換え案内 「東京メトロ丸ノ内線（新宿）… 京王線（新宿） 小田急線（新宿） 西武新宿線（西武新宿）」(Wayback 20260906131005) (丸ノ内는 新宿西口에서); 위키 新宿駅 oldid=111745257 丸ノ内線 칸 乗換 「新宿西口駅（都営地下鉄大江戸線）」「※都営地下鉄新宿線は連絡運輸の対象外」; 위키 京王新線 oldid=111094481 각주 「新宿駅での東京地下鉄および西武鉄道との接続業務は、都営地下鉄では行っていない」(중간) (5회차 新宿 조사 2026-11-24)"},
-{"node": "n_seibu_shinjuku", "with": "n_shinjuku_toei", "why": "西武新宿–都営 新宿(大江戸線·新宿線)은 인정 환승 아님: 都営 「新宿駅」 乗り換え案内 「JR山手線、中央・総武線（各駅停車）、中央線快速、埼京線、湘南新宿ライン / 京王線 / 小田急線」(Wayback 20261102233111 https://www.kotsu.metro.tokyo.jp/subway/stations/shinjuku.html) 西武 없음; 都営 「新宿西口駅」 乗り換え案内 「東京メトロ丸ノ内線（新宿）… 京王線（新宿） 小田急線（新宿） 西武新宿線（西武新宿）」(Wayback 20260906131005) (西武는 新宿西口에서); 위키 西武新宿駅 칸(連絡運輸 실시 노선만) 「丸ノ内線・新宿駅」「大江戸線・新宿西口駅」; 위키 新宿駅 oldid=111745257 西武新宿駅 항 「都営地下鉄新宿線・大江戸線を除き、他線の新宿駅とも定期券における連絡運輸」(西武–都営新宿線 연락은 新宿西口·中井 경유); 위키 京王新線 oldid=111094481 각주 「新宿駅での東京地下鉄および西武鉄道との接続業務は、都営地下鉄では行っていない」(중간). 西武 「他社乗換路線」의 都営新宿線(역 이름 없음)은 한쪽 안내라 뺌. hub_join #133 대신 (5회차 新宿 조사 2026-11-24)"}
+{"node": "n_koshinzuka", "with": "n_nishi_sugamo", "why": "都営三田線 西巣鴨의 환승은 新庚申塚이고 庚申塚은 아님(위키 都営地下鉄三田線 「西巣鴨 乗換: 都電荒川線（新庚申塚停留場：SA 20）」). 448 m 근접과 「庚申塚」 글자 맞춤으로 생긴 쌍 (8회차 R3-008)"},
+{"node": "n_hatagaoka", "with": "n_higashi_senzoku", "why": "ja.wikipedia 東急池上線 rev110728994 「大井町線との交点には長らく連絡駅を設けていなかった」 + NDL 전문 검색 스니펫 地形図でたどる鉄道史 東日本編(2000) 「交差する場所に接続駅はできなかった」 + NDL 전문 검색 스니펫 鉄道線路のはなし(1997) 「合併後のかなり後の時点で、現在」 (8회차 R3-002)"},
+{"node": "n_hatagaoka", "with": "n_hatanodai", "why": "ja.wikipedia 東急池上線 rev110728994 「大井町線との交点には長らく連絡駅を設けていなかった」 + NDL 전문 검색 스니펫 地形図でたどる鉄道史 東日本編(2000) 「交差する場所に接続駅はできなかった」 + NDL 전문 검색 스니펫 鉄道線路のはなし(1997) 「合併後のかなり後の時点で、現在」 (8회차 R3-002)"},
+{"node": "n_narita_airport_terminal_1", "with": "n_higashi_narita_keisei", "why": "成田空港(제1터미널)–東成田 494 m: 걸어서 잇는 지하 통로는 空港第2ビル–東成田뿐. 좌표를 승강장으로 고쳐(8회차 E) 같은 hub의 거리 안에 들어온 쌍이라 뺌"},
+{"node": "n_narita_airport_terminal_1", "with": "n_higashi_narita_shibayama", "why": "成田空港(제1터미널)–東成田 494 m: 걸어서 잇는 지하 통로는 空港第2ビル–東成田뿐. 좌표를 승강장으로 고쳐(8회차 E) 같은 hub의 거리 안에 들어온 쌍이라 뺌"},
+{"node": "n_narita_airport_terminal_1_keisei", "with": "n_higashi_narita_shibayama", "why": "成田空港(제1터미널)–東成田 494 m: 걸어서 잇는 지하 통로는 空港第2ビル–東成田뿐. 좌표를 승강장으로 고쳐(8회차 E) 같은 hub의 거리 안에 들어온 쌍이라 뺌"},
+{"node": "n_shimonoseki", "with": "n_suisankaikan", "why": "大和町線의 山陽本線 환승은 下関駅 정류장(n_shimonoseki_sanyo) 하나. 현행 下関 좌표를 N02로 옮기며 150 m 규칙에 걸린 가짜 환승(1954-04-28~1969-10-30), 환승은 거리로 정하지 않음 (8회차 2026-12-01)"},
+{"node": "n_shimonoseki", "with": "n_gyokyomae", "why": "大和町線의 山陽本線 환승은 下関駅 정류장(n_shimonoseki_sanyo) 하나. 현행 下関 좌표를 N02로 옮기며 150 m 규칙에 걸린 가짜 환승(1954-04-28~1969-10-30), 환승은 거리로 정하지 않음 (8회차 2026-12-01)"}
 ]

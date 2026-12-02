@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'one_way_bubble.dart';
 
-/// 끝 역 이어짐 점선 왼쪽의 스위치백 직통 표식 (사용자 확정 디자인, 11회차 S3).
+/// 끝 이어짐 선 왼쪽의 스위치백 직통 표식 (사용자 확정 디자인, 11회차 S3).
 ///
 /// 둥근 네모 테 안에 두 다리가 꼭대기에서 만나는 ∧ 모양이다. 왼쪽 다리 꼭대기와 오른쪽 다리 끝에 화살촉이 있어
 /// 올라갔다가 방향을 바꿔 내려가는 길을 그린다. 방향과 상관없이 한 모양이고, 글자 배율에 맞춰 커진다.
@@ -112,12 +112,4 @@ class SwitchbackMark extends StatelessWidget {
       ),
     );
   }
-}
-
-/// 노선 이름에 한국어 조사 「으로/로」를 붙인다. 받침이 없거나 ㄹ 받침이면 「로」, 한글로 끝나지 않으면 「(으)로」
-String withKoreanRo(String name) {
-  final code = name.isEmpty ? 0 : name.codeUnitAt(name.length - 1);
-  if (code < 0xAC00 || code > 0xD7A3) return '$name(으)로';
-  final tail = (code - 0xAC00) % 28;
-  return '$name${tail == 0 || tail == 8 ? '로' : '으로'}';
 }

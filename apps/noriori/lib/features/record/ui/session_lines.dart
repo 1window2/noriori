@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
@@ -6,6 +8,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/long_word.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_session_controller.dart';
 import 'fold_view.dart';
@@ -32,8 +35,8 @@ class TrunkStyle {
   /// 그 자리(첫 역 앞 -1, 끝 역 뒤 = 마지막 역 번호)에 열람 전용 역이 있는가
   bool archiveAt(int gap) => state.lines.any((line) => line is ArchiveLine && line.gap == gap);
 
-  /// 첫 역 앞·끝 역 뒤에는 역 사이 칸이 없다. 그 자리에 열람 전용 역이 있으면 사이 줄(끝 이어짐·구분선)도 폐지 구간 줄기로 잇는다.
-  /// 비워 두면 줄기가 구분선에서 끊겨 열람 전용 역 묶음이 노선과 떨어져 보였다 (志度線 瓦町 앞, 2026-11-18 사용자 지적)
+  /// 첫 역 앞·끝 역 뒤에는 역 사이 칸이 없다. 그 자리에 열람 전용 역이 있으면 사이 줄(끝 이어짐)도 폐지 구간 줄기로 잇는다.
+  /// 비워 두면 줄기가 끊겨 열람 전용 역 묶음이 노선과 떨어져 보였다 (志度線 瓦町 앞, 2026-11-18 사용자 지적)
   TrunkPiece? beyond(int gap) => (gap < 0 || gap >= state.visible.length - 1) && archiveAt(gap) ? tail : null;
 
   TrunkPiece? gap(int gap) {
@@ -69,53 +72,24 @@ Set<int> handedGaps(List<SelectorLine> lines) {
   return out;
 }
 
-/// 괄호와 안내 상자의 색. 이관은 바탕색에 가까운 베이지, 폐지는 붉은 계열, 운휴는 누런 계열, 개업 전은 회색이다 (사용자 결정 2026-11-19)
-({Color bracket, Color box, Color title, Color body}) noticeColors(NoticeKind kind, AppTokens tokens, Brightness brightness) {
-  final dark = brightness == Brightness.dark;
-  return switch (kind) {
-    NoticeKind.hand => (
-        bracket: tokens.textMuted,
-        box: dark ? const Color(0xFF2B2F36) : const Color(0xFFEDE6D8),
-        title: tokens.text,
-        body: tokens.textMuted,
-      ),
-    NoticeKind.closed => (
-        bracket: dark ? const Color(0xFFD98A80) : const Color(0xFFB9675B),
-        box: dark ? const Color(0xFF3A2624) : const Color(0xFFF6E2DD),
-        title: dark ? const Color(0xFFFFB3A8) : const Color(0xFF8E3324),
-        body: dark ? const Color(0xFFD9A59D) : const Color(0xFF7E4A41),
-      ),
-    NoticeKind.suspended => (
-        bracket: dark ? const Color(0xFFD1A85A) : const Color(0xFFA9802F),
-        box: dark ? const Color(0xFF3A3220) : const Color(0xFFF4EBD5),
-        title: dark ? const Color(0xFFF0CF8A) : const Color(0xFF7A5512),
-        body: dark ? const Color(0xFFCDB487) : const Color(0xFF6E5A35),
-      ),
-    NoticeKind.before => (
-        bracket: tokens.textClosed,
-        box: dark ? const Color(0xFF2A2E33) : const Color(0xFFECEAE4),
-        title: tokens.text,
-        body: tokens.textMuted,
-      ),
-    // 계절 운행의 비시즌은 녹색 계열이다(폐지·운휴와 구분, 사용자 결정 2026-11-24)
-    NoticeKind.season => (
-        bracket: dark ? const Color(0xFF7FBF8E) : const Color(0xFF3F8A55),
-        box: dark ? const Color(0xFF1F3326) : const Color(0xFFE1F0E4),
-        title: dark ? const Color(0xFFA8DDB4) : const Color(0xFF235C33),
-        body: dark ? const Color(0xFF9CC4A6) : const Color(0xFF3E6A4A),
-      ),
-  };
-}
+/// 괄호와 안내 상자의 색 (DESIGN §7.1, 사용자 결정 2026-11-19·11-24)
+NoticeTone noticeTone(NoticeKind kind, AppTokens tokens) => switch (kind) {
+      NoticeKind.hand => tokens.noticeHand,
+      NoticeKind.closed => tokens.noticeClosed,
+      NoticeKind.suspended => tokens.noticeSuspended,
+      NoticeKind.before => tokens.noticeBefore,
+      NoticeKind.season => tokens.noticeSeason,
+    };
 
 /// 줄마다 걸리는 괄호 토막. 안내 줄이 가리키는 맨 위 줄부터 맨 아래 줄까지다
-List<List<BracketPiece>> bracketPieces(List<SelectorLine> lines, AppTokens tokens, Brightness brightness, {bool Function(NoticeLine notice)? only}) {
+List<List<BracketPiece>> bracketPieces(List<SelectorLine> lines, AppTokens tokens, {bool Function(NoticeLine notice)? only}) {
   final out = List.generate(lines.length, (_) => <BracketPiece>[]);
   for (final notice in lines.whereType<NoticeLine>()) {
     if (only != null && !only(notice)) continue;
     final top = lines.indexWhere(notice.top.matches);
     final bottom = lines.indexWhere(notice.bottom.matches);
     if (top < 0 || bottom <= top) continue;
-    final color = noticeColors(notice.kind, tokens, brightness).bracket;
+    final color = noticeTone(notice.kind, tokens).bracket;
     for (var i = top; i <= bottom; i++) {
       out[i].add(BracketPiece(color: color, start: i == top, end: i == bottom));
     }
@@ -205,8 +179,6 @@ class SessionLineTile extends StatelessWidget {
   final SelectorLine? prev;
   final SelectorLine? next;
 
-  /// 역 바로 옆 줄인지. 위로 가는 줄은 아래 이웃이, 아래로 가는 줄은 위 이웃이 역이다
-  bool _fromStop(bool up) => (up ? next : prev) is StopLine;
   final TrunkStyle trunk;
 
   @override
@@ -232,20 +204,14 @@ class SessionLineTile extends StatelessWidget {
             above: trunk.gap(stop.index - 1) ?? (stop.index == 0 && prev is ArchiveLine ? trunk.tail : trunk.beyond(stop.index - 1)),
             below: trunk.gap(stop.index) ?? (next is ArchiveLine ? trunk.tail : trunk.beyond(stop.index)),
           ),
-        final BranchLine branch => _BranchTile(line: branch, trunk: trunk.gap(branch.gap) ?? trunk.beyond(branch.gap), fromStop: _fromStop(branch.up)),
-        final EndLine end => _EndTile(line: end, fromStop: _fromStop(end.up), trunk: trunk.gap(end.gap) ?? trunk.beyond(end.gap)),
+        final BranchLine branch => _BranchTile(line: branch, trunk: trunk.gap(branch.gap) ?? trunk.beyond(branch.gap)),
+        final EndLine end => _EndTile(line: end, trunk: trunk.gap(end.gap) ?? trunk.beyond(end.gap)),
         final ArchiveLine archive => _ArchiveTile(
             line: archive,
             // 첫 역 앞(-1)의 열람 전용 역은 위로 잇는 것이 없고 아래 첫 역으로 이어진다 (10회차 G1 chugoku_shikoku_2-003)
             above: archive.gap < 0 ? (prev is ArchiveLine ? trunk.tail : null) : trunk.gap(archive.gap) ?? trunk.tail,
             below: archive.gap < 0 ? trunk.tail : trunk.gap(archive.gap) ?? (next is ArchiveLine ? trunk.tail : null),
           ),
-        // 열람 전용 역 묶음 바깥(맨 위) 구분선은 줄기를 긋지 않는다. 묶음과 역 사이 구분선만 잇는다
-        final SectionLine section => _SectionTile(
-            line: section,
-            trunk: trunk.gap(section.gap) ?? (prev is ArchiveLine || (next is ArchiveLine && prev != null) ? trunk.beyond(section.gap) : null),
-          ),
-        final TransferLine hand => _HandTile(line: hand, trunk: trunk.gap(hand.gap)),
         final NoticeLine notice => _NoticeTile(line: notice, prev: prev, trunk: trunk),
         final FoldLine fold => FoldHeadTile(line: fold, trunk: trunk.gap(_anchorIndex(fold)), next: next, prev: prev),
       };
@@ -334,38 +300,56 @@ class _StopTile extends ConsumerWidget {
     );
   }
 
-  /// 체크박스의 상태표대로 글자 하나를 고른다 (DESIGN §8 탑승일 상태표).
-  String? _note(BuildContext context) {
-    final t = context.t.session.state;
+  /// 역의 상태를 적는 글과 읽는 글 (DESIGN §8 탑승일 상태표, §8.1 접근성). 적을 것이 없으면 [note]가 null이고, 읽기는 늘 있다
+  ({String? note, String spoken}) _stateText(BuildContext context, {required bool temp}) {
+    final session = context.t.session;
+    final t = session.state;
     final row = line.row;
-    // 구분선과 같은 해에 폐역된 역은 그 줄에 연도가 있다. 더 일찍 폐역된 역에만 적는다
-    if (line.quiet) return null;
-    // 역은 있으나 그날 이 계통이 서지 않는 끝 노드: 보통 역 모양에 「승하차 불가」 (결정 A 추천안, 2026-11-21)
-    if (row.noBoarding) return context.t.session.spokenPassing;
-    // 그날 신호장·분기점으로 지나는 행(회색)은 역 정차가 끝난 해를 붙이지 않는다. 신호장이 없어지면 그때 폐지 해가 붙는다
-    if (row.passing) return null;
-    return switch (row.state) {
-      StopState.maybe => t.maybe,
-      StopState.beforeOpen => t.since(year: row.openYear ?? '?'),
-      // 운휴는 시작 해를 붙인다(폐역 「~해」와 짝). 역 정차만 운휴인 곳(全列車通過, 羽前前波)도 같다 (사용자 결정 2026-11-16)
-      StopState.suspended => row.suspendedSince == null ? t.suspended : t.suspendedSince(year: row.suspendedSince!),
-      StopState.offSeason => t.offSeason,
-      StopState.closed || StopState.lineClosed || StopState.noEdge =>
-        t.until(year: row.closeYear ?? '?'),
-      // 이관으로 끝난 정차는 폐역이 아니라 구분선 한 줄로만 알린다 (DESIGN §8.0.1 B안)
-      StopState.open => row.closeYear == null || row.handedTo != null ? null : t.until(year: row.closeYear!),
-      // 날짜를 모르면 탈 수는 있어도 그날 있었는지 모른다. 물음표는 해에 붙인다(~1962?, 사용자 결정 2026-11-12)
-      // 날짜를 모를 때 지금 운휴 중인 역은 「운휴 2022~」다
-      StopState.unknown => row.closeYear == null || row.handedTo != null
-          ? (row.closeYear == null && row.suspendedSince != null ? t.suspendedSince(year: row.suspendedSince!) : null)
-          : '${t.until(year: row.closeYear!)}${t.maybe}',
+    final closed = row.handedTo == null ? row.closeYear : null;
+    ({String? note, String spoken}) since(String? year) =>
+        (note: t.since(year: year ?? '?'), spoken: year == null || year == '?' ? session.spokenNotOpen : session.spokenSince(year: year));
+    ({String? note, String spoken}) until(String? year) =>
+        (note: t.until(year: year ?? '?'), spoken: year == null || year == '?' ? session.closedUnknown : session.spokenClosed(year: year));
+    ({String? note, String spoken}) suspended(String? year) => year == null
+        ? (note: t.suspended, spoken: t.suspended)
+        : (note: t.suspendedSince(year: year), spoken: session.spokenSuspendedSince(year: year));
+    final out = switch (row) {
+      // 임시 운행만 있는 계통은 끝난 해·운휴를 어느 날에도 붙이지 않는다 (사용자 결정 2026-11-19)
+      _ when temp => (note: null, spoken: session.spokenOpen),
+      // 역은 있으나 그날 이 계통이 서지 않는 끝 노드: 보통 역 모양에 「승하차 불가」 (결정 A 추천안, 2026-11-21)
+      SelectorRow(noBoarding: true) => (note: session.spokenPassing, spoken: session.spokenPassing),
+      // 그날 신호장·분기점으로 지나는 행(회색)은 역 정차가 끝난 해를 붙이지 않는다. 신호장이 없어지면 그때 폐지 해가 붙는다
+      SelectorRow(passing: true) => (note: null, spoken: session.spokenPassing),
+      _ => switch (row.state) {
+          StopState.maybe => (note: t.maybe, spoken: closed == null ? session.spokenOpen : session.spokenClosed(year: closed)),
+          StopState.beforeOpen => since(row.openYear),
+          // 운휴는 시작 해를 붙인다(폐역 「~해」와 짝). 역 정차만 운휴인 곳(全列車通過, 羽前前波)도 같다 (사용자 결정 2026-11-16)
+          StopState.suspended => suspended(row.suspendedSince),
+          StopState.offSeason => (note: t.offSeason, spoken: t.offSeason),
+          // 쉬었다가 다시 서는 역은 다시 서는 해를 적는다(전시 휴지 「1952~」, 겨울 통과 「2026~」)
+          StopState.closed when row.reopenYear != null => since(row.reopenYear),
+          StopState.closed || StopState.lineClosed || StopState.noEdge => until(row.closeYear),
+          // 이관으로 끝난 정차는 폐역이 아니라 괄호로만 알린다 (DESIGN §8.0.1 B안)
+          StopState.open => closed == null
+              ? (note: null, spoken: session.spokenOpen)
+              : (note: t.until(year: closed), spoken: '${session.spokenOpen}, ${session.spokenClosed(year: closed)}'),
+          // 날짜를 모르면 탈 수는 있어도 그날 있었는지 모른다. 물음표는 해에 붙인다(~1962?, 사용자 결정 2026-11-12). 해가 「195?」처럼 이미 물음표로 끝나면 겹쳐 붙이지 않는다
+          // 날짜를 모를 때 지금 운휴 중인 역은 「운휴 2022~」다
+          StopState.unknown => closed != null
+              ? (note: '${t.until(year: closed)}${closed.endsWith('?') ? '' : t.maybe}', spoken: session.spokenClosed(year: closed))
+              : row.closeYear == null && row.suspendedSince != null
+                  ? suspended(row.suspendedSince)
+                  : (note: null, spoken: session.spokenOpen),
+        },
     };
+    // 괄호와 같은 해에 폐역된 역은 괄호 안내에 해가 있다. 더 일찍 폐역된 역에만 적는다
+    return line.quiet ? (note: null, spoken: out.spoken) : out;
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(recordSessionProvider);
-    final book = ref.watch(nameBookProvider);
+    final book = ref.watch(nameBookOnProvider(state.day));
     final t = context.t.session;
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
@@ -390,7 +374,8 @@ class _StopTile extends ConsumerWidget {
     final lineHeight = scaler.scale((baseStyle?.fontSize ?? 16) * (baseStyle?.height ?? 1.3));
     final top = ((rowHeight - lineHeight) / 2).clamp(2.0, 24.0);
     final centerY = top + lineHeight / 2;
-    final note = temp ? null : _note(context);
+    final status = _stateText(context, temp: temp);
+    final note = status.note;
     final name = state.nameOf(row.node);
     // 그날 한 방향 열차만 서는 역은 이름 뒤에 화살표 칩을 붙인다 (DESIGN §8 한 방향 정차, 사용자 결정 2026-11-12)
     final oneWay = state.stopDirections[row.seq];
@@ -414,13 +399,17 @@ class _StopTile extends ConsumerWidget {
       'rinji' => (label: t.pastRinji, spoken: t.spokenPastRinji),
       _ => null,
     };
-    // 営業キロ를 몰라 위치로 추정한 역은 km 대신 `?` (DESIGN §4.5)
-    final km = row.kmEstimated ? null : row.kmCum;
+    // 営業キロ를 몰라 추정한 역은 숫자 뒤에 `?` (54.1?, DESIGN §4.5)
+    final km = row.kmCum;
+    final kmText = km == null ? '?' : '${km.toStringAsFixed(1)}${row.kmEstimated ? '?' : ''}';
     // 이관 구간의 역은 구분선이 저장 노선을 알린다. 줄마다 적지 않는다 (DESIGN §8.0.1 B안)
-    final saved = row.handedTo != null ? null : row.savedAs;
+    // 제목이 이미 그 노선이면(이관된 노선의 옛 날짜 화면) 줄마다 되풀이하지 않는다
+    final other = row.handedTo != null ? null : row.savedAs;
+    final saved = other != null && other != ref.watch(recordSessionProvider.notifier).shownLine ? other : null;
     final returns = line.returnsTo;
-    // 폐역의 환승은 캡슐 없이 글자로만 적는다. 날짜를 몰라도 같다 (DESIGN §8.1)
-    final onTransfers = !tier3 && (row.closeYear == null || row.handedTo != null) && line.transfers.isNotEmpty;
+    // 그날 서지 않는 역의 환승·병주는 캡슐 없이 적는다 (DESIGN §8.1)
+    final capsuled = row.capsuled(dated: state.date != null);
+    final onTransfers = capsuled && line.transfers.isNotEmpty;
     // 1950년 전에 정차가 끝난 역은 열람 전용 역과 같은 꽉 찬 작은 점이다 (사용자 결정 2026-11-08)
     final archived = row.beforeFloor;
     final circle = archived ? 3.5 : (tier3 && !fade ? 4.5 : 8.5);
@@ -434,22 +423,17 @@ class _StopTile extends ConsumerWidget {
       name,
       ?past?.spoken,
       if (oneWay != null)
-        switch (oneWay.label) {
-          'down' => t.spokenOnlyDown,
-          'up' => t.spokenOnlyUp,
+        switch (oneWay) {
+          NetStopDirection(use: 'alight') => t.onlyAlight,
+          NetStopDirection(label: 'down') => t.spokenOnlyDown,
+          NetStopDirection(label: 'up') => t.spokenOnlyUp,
           _ => t.spokenOnlyOneWay,
         },
       if (km != null) t.spokenKm(km: km.toStringAsFixed(1)),
-      if (!temp && row.closeYear != null && row.handedTo == null)
-        t.spokenClosed(year: row.closeYear!)
-      else if (row.passing || row.noBoarding)
-        t.spokenPassing
-      else if (row.suspendedSince != null && (row.state == StopState.suspended || row.state == StopState.unknown))
-        t.spokenSuspendedSince(year: row.suspendedSince!)
-      else
-        t.spokenOpen,
+      status.spoken,
       if (mark != StationMark.none) t.spokenRidden,
       if (count > 0) t.spokenTransfer(n: count),
+      for (final end in line.laneEnds) _laneEndSpoken(context, end, state, book.lines, name),
       if (row.seq == state.from?.seq) t.spokenFrom else if (row.seq == state.to?.seq) t.spokenTo,
     ].join(', ');
     // 이름 오른쪽의 작은 글자들. 이름 첫 줄에 맞춰 조금 내린다
@@ -507,6 +491,7 @@ class _StopTile extends ConsumerWidget {
             capsule: line.transfers.every((group) => group.gone)
                 ? tokens.selectorGone
                 : tokens.lineUnridden,
+            laneCapsule: capsuled,
             stemUp: line.branchUp
                 ? (line.branchUpGone ? tokens.selectorGone : tokens.lineUnridden)
                 : foldShoulder(context, line, up: true),
@@ -594,7 +579,7 @@ class _StopTile extends ConsumerWidget {
                         ),
                       ),
                     side(
-                      km?.toStringAsFixed(1) ?? '?',
+                      kmText,
                       text.bodySmall?.copyWith(
                         // 이관 띠 안 역의 km는 이어받은 노선의 km라 흐리게 적는다 (DESIGN §8.3)
                         color: tier3 || state.foreignKm.contains(row.seq) ? tokens.textClosed : tokens.textMuted,
@@ -614,17 +599,20 @@ class _StopTile extends ConsumerWidget {
                     t.movedTo(year: moved.year, name: koDirectional(context, moved.name)),
                     style: text.bodySmall?.copyWith(color: tier3 ? tokens.textClosed : tokens.textMuted),
                   ),
+                if (line.laneEnds.isNotEmpty) _LaneEnds(stop: name, ends: line.laneEnds, state: state, lines: book.lines),
                 // 처음 역으로 돌아온 끝 행은 같은 역이라 글을 붙이지 않는다 (사용자 결정 2026-11-12)
                 if (returns == null && line.transfers.isNotEmpty)
                   _Transfers(
+                    indent: line.laneEnds.isEmpty ? 0 : 18,
                     stop: name,
                     groups: line.transfers,
+                    drawn: {for (final end in line.laneEnds) if (!end.item.gone) book.lines[end.item.link.otherLineId] ?? ''},
                     state: state,
                     lines: book.lines,
-                    sameCompany: ref.watch(displayRulesProvider).sameCompany,
+                    sameCompany: (a, b) => ref.watch(displayRulesProvider).sameCompany(a, b, day: state.day),
                     isJr: ref.watch(displayRulesProvider).isJr,
                   ),
-                SizedBox(height: line.transfers.isEmpty ? top : 6),
+                SizedBox(height: line.transfers.isEmpty && line.laneEnds.isEmpty ? top : 6),
               ],
             ),
           ),
@@ -634,14 +622,148 @@ class _StopTile extends ConsumerWidget {
   }
 }
 
+/// 연결의 상대 역 이름. 같은 이름이거나 없으면 빈 글이다 (DESIGN §8.1 다른 이름 역)
+String _linkStation(SelectorLink link, RecordSessionState state, String stop) {
+  final other = link.otherNode == null ? '' : state.linkNameOf(link, link.otherNode!);
+  return other == stop ? '' : other;
+}
+
+/// 연결 뒤의 끝난 해·운휴 중. 임시 운행만 있는 계통은 붙이지 않는다
+String? _itemTail(BuildContext context, DisplayLink item, RecordSessionState state, {bool chained = false}) =>
+    state.isTemporary ? null : _tail(context, item.link, gone: item.gone, chained: chained, suspended: item.suspended);
+
+/// 병주 끝 이름표의 상대 노선 이름(다른 이름 역이면 괄호)과 이어지는 노선 이름들
+(String, List<String>) _laneEndNames(LaneEnd end, RecordSessionState state, Map<String, String> lines, String stop) {
+  final link = end.item.link;
+  final station = _linkStation(link, state, stop);
+  final name = lines[link.otherLineId] ?? link.otherLineId ?? '';
+  return (
+    _Entry(name, station, null, gone: false, lineId: link.otherLineId).text,
+    // 그날 이름이 같은 노선으로 이어지면(2000년까지의 目蒲線: 지금의 目黒線과 多摩川線) 이름을 한 번만 적는다
+    [for (final next in end.nexts) lines[next.otherLineId] ?? next.otherLineId ?? '']..removeWhere((next) => next == name),
+  );
+}
+
+/// 병주 끝 이름표를 읽는 글: 「○○선 종점」, 「○○선, △△선으로 이어짐」과 끝난 해
+String _laneEndSpoken(BuildContext context, LaneEnd end, RecordSessionState state, Map<String, String> lines, String stop) {
+  final t = context.t.session;
+  final (name, nexts) = _laneEndNames(end, state, lines, stop);
+  return [
+    nexts.isNotEmpty
+        ? t.spokenLaneNext(line: name, next: koDirectional(context, nexts.join(', ')))
+        : end.terminus
+            ? '$name ${t.laneTerminus}'
+            : name,
+    ?_itemTail(context, end.item, state),
+  ].join(' ');
+}
+
+/// 병주 선이 역으로 꺾여 닫히는 상대의 이름표. 환승 목록 위에 두고 왼쪽 그림과 같은 모양의 표식을 단다 (DESIGN §8.1).
+/// 상대가 거기서 끝나면 「○○선 종점」, 다른 노선으로 이어지면 「○○선 › △△선」이다. 위아래는 표식이 보여 준다.
+/// 둘 이상이 함께 닫혀도 노선마다 한 줄이다 (사용자 결정 2026-12-01)
+class _LaneEnds extends StatelessWidget {
+  const _LaneEnds({required this.stop, required this.ends, required this.state, required this.lines});
+
+  final String stop;
+  final List<LaneEnd> ends;
+  final RecordSessionState state;
+  final Map<String, String> lines;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final style = Theme.of(context).textTheme.bodySmall;
+    return LayoutBuilder(builder: (context, box) {
+      final labels = <(LaneEnd, String)>[];
+      for (final end in ends) {
+        final label = _label(context, end, style, box.maxWidth - 18);
+        // 그날 이름이 같은 노선은 한 줄이다
+        if (!labels.any((x) => x.$1.start == end.start && x.$2 == label)) labels.add((end, label));
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 1,
+        children: [
+          for (final (end, label) in labels)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                SizedBox(
+                  width: 14,
+                  height: 16,
+                  child: CustomPaint(painter: _HookPainter(start: end.start, color: end.faded ? tokens.selectorGone : tokens.lineUnridden)),
+                ),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: style?.copyWith(color: end.item.gone && !state.isTemporary ? tokens.textClosed : tokens.textMuted),
+                  ),
+                ),
+              ],
+            ),
+        ],
+      );
+    });
+  }
+
+  /// 줄은 「›」 앞뒤와 「·」 뒤에서만 바뀐다. 맨 뒤 이름에 「종점」과 끝난 해를 붙여 떨어지지 않게 한다
+  String _label(BuildContext context, LaneEnd end, TextStyle? style, double room) {
+    final (name, nexts) = _laneEndNames(end, state, lines, stop);
+    final words = [name, ...nexts];
+    words.last = [words.last, if (end.terminus) context.t.session.laneTerminus, ?_itemTail(context, end.item, state)].join(' ');
+    final parts = [
+      for (final word in words)
+        // 한 줄에 드는 이름만 이름 안에서 끊지 않는다
+        if (textWidth(context, word, style) <= room) keepTogether(word) else word,
+    ];
+    return [parts.first, if (parts.length > 1) parts.skip(1).join('\u00A0· ')].join(' › ');
+  }
+}
+
+/// 병주 선이 역으로 꺾이는 모양을 그대로 줄인 표식
+class _HookPainter extends CustomPainter {
+  const _HookPainter({required this.start, required this.color});
+
+  final bool start;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    const x = 11.5;
+    final y = start ? 5.0 : 11.0;
+    canvas.drawCircle(Offset(3.6, y), 2.6, paint..strokeWidth = 1.6);
+    canvas.drawPath(
+      Path()
+        ..moveTo(6.6, y)
+        ..lineTo(x - 3, y)
+        ..quadraticBezierTo(x, y, x, y + (start ? 3 : -3))
+        ..lineTo(x, start ? 12.5 : 3.5),
+      paint..strokeWidth = 1.8,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_HookPainter old) => old.start != start || old.color != color;
+}
+
 /// 글자 한 조각. 같은 역의 같은 회사 노선은 한 조각으로 묶는다.
 final class _Entry {
-  _Entry(this.name, this.station, this.tail, {required this.gone, required this.lineId}) : first = name;
+  _Entry(this.name, this.station, this.tail, {required this.gone, required this.lineId})
+      : first = name,
+        names = {name};
 
   String name;
 
   /// 묶기 전 첫 노선 이름. 회사 앞머리를 비교한다.
   final String first;
+
+  /// 한 줄에 모은 노선 이름(앞머리를 떼기 전)
+  final Set<String> names;
   final String? lineId;
   final String station;
   final String? tail;
@@ -650,19 +772,79 @@ final class _Entry {
   String get text => '$name${station.isEmpty ? '' : '($station)'}${tail == null ? '' : ' $tail'}';
 }
 
+/// 같은 역의 같은 회사 노선을 묶은 글 조각들. 이관 앞 노선이 있는 것은 따로 적으므로 뺀다
+List<_Entry> _entriesOf(
+  BuildContext context,
+  Iterable<DisplayLink> items, {
+  required String stop,
+  required RecordSessionState state,
+  required Map<String, String> lines,
+  required bool Function(String? a, String? b) sameCompany,
+  required bool Function(String? line) isJr,
+  bool tails = true,
+}) {
+  final out = <_Entry>[];
+  for (final item in items) {
+    if (item.before.isNotEmpty) continue;
+    final link = item.link;
+    final station = _linkStation(link, state, stop);
+    final name = lines[link.otherLineId] ?? link.otherLineId ?? '';
+    final tail = tails ? _itemTail(context, item, state) : null;
+    final gone = item.gone && !state.isTemporary;
+    // 그날 이름이 같은 노선(1988년까지 면허 보유자가 한 회사이던 神戸高速鉄道東西線의 세 노선)은 한 번만 적는다
+    if (out.any((e) => e.station == station && e.gone == gone && e.tail == tail && e.names.contains(name))) continue;
+    _Entry? same;
+    for (final entry in out) {
+      if (station.isNotEmpty &&
+          !item.gone &&
+          !entry.gone &&
+          entry.station == station &&
+          sameCompany(entry.lineId, link.otherLineId)) {
+        same = entry;
+      }
+    }
+    if (same != null) {
+      // 앞 노선과 같은 회사 앞머리(낱말 단위)는 한 번만 적는다. 「고베 전철 아리마선·고베 고속선」
+      same.name = '${same.name}·${isJr(link.otherLineId) ? name : _withoutPrefix(name, same.first)}';
+      same.names.add(name);
+    } else {
+      out.add(_Entry(name, station, tail, gone: gone, lineId: link.otherLineId));
+    }
+  }
+  return out;
+}
+
+/// [first]와 낱말 단위로 겹치는 앞부분을 뗀다. 남는 것이 없으면 그대로다.
+String _withoutPrefix(String name, String first) {
+  final a = name.split(' ');
+  final b = first.split(' ');
+  var n = 0;
+  while (n < a.length - 1 && n < b.length - 1 && a[n] == b[n]) {
+    n++;
+  }
+  return a.sublist(n).join(' ');
+}
+
 /// 역 이름 아래의 환승 목록. 묶음이 둘 이상이면 번호를 붙인다 (DESIGN §8.1).
 class _Transfers extends StatelessWidget {
   const _Transfers({
+    this.indent = 0,
     required this.stop,
     required this.groups,
+    this.drawn = const {},
     required this.state,
     required this.lines,
     required this.sameCompany,
     required this.isJr,
   });
 
+  /// 병주 끝 이름표가 있는 역에서 번호 없는 환승 글을 그 글과 맞춘다
+  final double indent;
   final String stop;
   final List<TransferGroup> groups;
+
+  /// 병주 끝 이름표에 이미 적은 노선 이름. 이름이 같은 다른 노선은 되풀이하지 않는다
+  final Set<String> drawn;
   final RecordSessionState state;
   final Map<String, String> lines;
   final bool Function(String? a, String? b) sameCompany;
@@ -670,54 +852,11 @@ class _Transfers extends StatelessWidget {
 
   /// 다른 이름 역이면 괄호로 적는다 (DESIGN §8.1).
   String _station(SelectorLink link) {
-    final other = link.otherNode == null ? '' : state.linkNameOf(link, link.otherNode!);
-    return other == stop || other.isEmpty ? '' : '($other)';
+    final other = _linkStation(link, state, stop);
+    return other.isEmpty ? '' : '($other)';
   }
 
   String _lineName(String? id) => lines[id] ?? id ?? '';
-
-  List<_Entry> _entries(BuildContext context, TransferGroup group) {
-    final out = <_Entry>[];
-    for (final item in group.items) {
-      if (item.before.isNotEmpty) continue;
-      final link = item.link;
-      final other = link.otherNode == null ? '' : state.linkNameOf(link, link.otherNode!);
-      final station = other == stop ? '' : other;
-      final name = _lineName(link.otherLineId);
-      _Entry? same;
-      for (final entry in out) {
-        if (station.isNotEmpty &&
-            !item.gone &&
-            !entry.gone &&
-            entry.station == station &&
-            sameCompany(entry.lineId, link.otherLineId)) {
-          same = entry;
-        }
-      }
-      if (same != null) {
-        // 앞 노선과 같은 회사 앞머리(낱말 단위)는 한 번만 적는다. 「고베 전철 아리마선·고베 고속선」
-        same.name = '${same.name}·${isJr(link.otherLineId) ? name : _withoutPrefix(name, same.first)}';
-      } else {
-        out.add(
-          state.isTemporary
-              ? _Entry(name, station, null, gone: false, lineId: link.otherLineId)
-              : _Entry(name, station, _tail(context, link, gone: item.gone, suspended: item.suspended), gone: item.gone, lineId: link.otherLineId),
-        );
-      }
-    }
-    return out;
-  }
-
-  /// [first]와 낱말 단위로 겹치는 앞부분을 뗀다. 남는 것이 없으면 그대로다.
-  static String _withoutPrefix(String name, String first) {
-    final a = name.split(' ');
-    final b = first.split(' ');
-    var n = 0;
-    while (n < a.length - 1 && n < b.length - 1 && a[n] == b[n]) {
-      n++;
-    }
-    return a.sublist(n).join(' ');
-  }
 
   InlineSpan _span(List<_Entry> entries, BuildContext context) {
     final tokens = context.tokens;
@@ -760,13 +899,14 @@ class _Transfers extends StatelessWidget {
           ),
         );
       }
-      final entries = _entries(context, group);
+      final entries = _entriesOf(context, group.items, stop: stop, state: state, lines: lines, sameCompany: sameCompany, isJr: isJr)
+        ..removeWhere((e) => !e.gone && e.station.isEmpty && e.names.length == 1 && drawn.contains(e.first));
       if (entries.isEmpty) continue;
       final body = Text.rich(_span(entries, context));
       final number = group.number;
       children.add(
         number == null
-            ? body
+            ? Padding(padding: EdgeInsets.only(left: indent), child: body)
             : Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: 4,
@@ -798,25 +938,24 @@ class _NumberMark extends StatelessWidget {
     final color = gone ? tokens.selectorGone : tokens.lineUnridden;
     // 왼쪽 그림의 번호와 같은 크기로 둔다. 원 안의 숫자는 글자 배율을 따르지 않는다
     return MediaQuery.withNoTextScaling(child: Container(
-      width: 14,
-      height: 14,
-      margin: const EdgeInsets.only(top: 1),
+      width: SelectorRuler.dotRadius * 2 + SelectorRuler.dotWidth,
+      height: SelectorRuler.dotRadius * 2 + SelectorRuler.dotWidth,
+      margin: const EdgeInsets.only(top: 1.5),
       alignment: Alignment.center,
-      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: color, width: 1.4)),
+      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: color, width: SelectorRuler.dotWidth)),
       child: Text(
         '$number',
-        style: TextStyle(fontSize: 9.5, height: 1, fontWeight: FontWeight.w700, color: color),
+        style: TextStyle(fontSize: SelectorRuler.numberSize, height: 1, fontWeight: FontWeight.w700, color: color),
       ),
     ));
   }
 }
 
 class _BranchTile extends ConsumerWidget {
-  const _BranchTile({required this.line, required this.trunk, required this.fromStop});
+  const _BranchTile({required this.line, required this.trunk});
 
   final BranchLine line;
   final TrunkPiece? trunk;
-  final bool fromStop;
 
   void _say(ScaffoldMessengerState messenger, String message) =>
       messenger.showSnackBar(SnackBar(content: Text(message), persist: false));
@@ -835,7 +974,7 @@ class _BranchTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(recordSessionProvider);
-    final book = ref.watch(nameBookProvider);
+    final book = ref.watch(nameBookOnProvider(state.day));
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final item = line.item;
@@ -851,7 +990,7 @@ class _BranchTile extends ConsumerWidget {
     final other = link.otherNode == null ? '' : state.linkNameOf(link, link.otherNode!);
     final station = other.isEmpty || other == at ? '' : '($other)';
     final tail = archive != null ? context.t.session.state.until(year: archive.closedYear) : _tail(context, link, gone: item.gone, suspended: item.suspended);
-    final color = item.gone ? tokens.selectorGoneText : tokens.textMuted;
+    final color = item.gone ? tokens.textClosed : tokens.textMuted;
     // 옛 이름 줄의 높이는 글자 크기를 따른다. 그림의 곡선 위치가 이 값을 쓴다
     // 옛 이름은 노선 이름과 같은 크기로 적는다(위아래 줄 글자 크기가 달라 보이던 것, 실화면 2026-11-19)
     final oldHeight = MediaQuery.textScalerOf(context).scale(19);
@@ -873,7 +1012,6 @@ class _BranchTile extends ConsumerWidget {
             background: tokens.surface,
             up: line.up,
             stacked: line.stacked,
-            fromStop: fromStop,
             endThrough: switch (line.endThrough) {
               null => null,
               true => tokens.selectorGone,
@@ -882,6 +1020,11 @@ class _BranchTile extends ConsumerWidget {
             centerY: centerY,
             fromTrunk: link.midway,
             parallel: line.parallel,
+            stemPast: switch (line.stemPast) {
+              null => null,
+              true => tokens.selectorGone,
+              false => tokens.lineUnridden,
+            },
             lanes: line.lanes,
             laneStyle: laneStyleOf(tokens),
           ), centerY: centerY, branchY: centerY),
@@ -898,7 +1041,7 @@ class _BranchTile extends ConsumerWidget {
                       height: oldHeight,
                       child: Text(
                         '${book.lines[old.otherLineId] ?? ''} ${_tail(context, old, gone: true) ?? ''}',
-                        style: text.bodyMedium?.copyWith(fontSize: 13, color: tokens.selectorGoneText),
+                        style: text.bodyMedium?.copyWith(fontSize: 13, color: tokens.textClosed),
                       ),
                     ),
                   Row(
@@ -933,16 +1076,15 @@ class _BranchTile extends ConsumerWidget {
 }
 
 class _EndTile extends ConsumerWidget {
-  const _EndTile({required this.line, required this.fromStop, required this.trunk});
+  const _EndTile({required this.line, required this.trunk});
 
   final EndLine line;
-  final bool fromStop;
   final TrunkPiece? trunk;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(recordSessionProvider);
-    final book = ref.watch(nameBookProvider);
+    final book = ref.watch(nameBookOnProvider(state.day));
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final first = line.items.first.link;
@@ -957,16 +1099,16 @@ class _EndTile extends ConsumerWidget {
     final session = ref.read(recordSessionProvider.notifier);
     // 임시 운행만 있는 계통의 끝 이어짐(직통)은 상대 노선이 살아 있으면 어느 날에도 살아 있게 그린다 (사용자 결정 2026-11-19)
     final gone = !state.isTemporary && line.items.every((item) => item.gone);
-    final color = gone ? tokens.selectorGoneText : tokens.textMuted;
+    final color = gone ? tokens.textClosed : tokens.textMuted;
     // 끝난 이어짐은 분기 줄처럼 끝난 해를 붙인다 (실화면 검수 2026-11-08, 川内의 宮之城線)
     final tail = gone ? _tail(context, first, gone: true, suspended: line.items.first.suspended) : null;
-    // 그날(날짜 모름이면 어느 때든) 진행 방향을 바꿔 들어가는 직통(스위치백)이 있던 끝 이어짐이면 점선 왼쪽에 표식을 둔다.
+    // 그날(날짜 모름이면 어느 때든) 진행 방향을 바꿔 들어가는 직통(스위치백)이 있던 끝 이어짐이면 선 왼쪽에 표식을 둔다.
     // 문구는 걸리는 표식 기간이 모두 끝났으면 「있었습니다」다 (11회차 S3)
-    final date = state.dateInput == null ? null : DateSpan.parse(state.dateInput!);
+    final date = state.date;
     final reverse = [for (final item in line.items) ?reverseOn(item.link, date)];
     final t = context.t.session;
     // 한국어 문구는 조사까지 노선 이름에 붙여 넘긴다(「도호쿠 본선으로」·「모노레일로」)
-    final toLine = context.t.$meta.locale == AppLocale.ko ? withKoreanRo(name) : name;
+    final toLine = koDirectional(context, name);
     final mark = reverse.isEmpty
         ? null
         : SwitchbackMark(
@@ -987,15 +1129,14 @@ class _EndTile extends ConsumerWidget {
           up: line.up,
           parallel: line.parallel,
           trunkThrough: line.trunkThrough,
+          trunkColor: line.trunkGone && !state.isTemporary ? tokens.selectorGone : tokens.lineUnridden,
           stackAt: line.stackAt,
           stackOf: line.stackOf,
-          fromStop: fromStop,
           trunk: trunk,
           lanes: line.lanes,
           laneStyle: laneStyleOf(tokens),
         )),
         child: ConstrainedBox(
-          // 같은 끝의 노선이 여럿이면 목록처럼 촘촘히 쌓는다 (A안)
           // 같은 끝의 직통이 여럿이면 줄마다 속이 찬 번호를 붙이고, 번호 옆 스위치백 표식과 헷갈리지 않게 줄 간격을 넉넉히 둔다 (사용자 결정 2026-11-19)
           constraints: const BoxConstraints(minHeight: 48),
           child: line.stackOf > 1
@@ -1012,7 +1153,7 @@ class _EndTile extends ConsumerWidget {
                           width: 18,
                           height: 18,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(shape: BoxShape.circle, color: gone ? tokens.selectorGoneText : tokens.textMuted),
+                          decoration: BoxDecoration(shape: BoxShape.circle, color: gone ? tokens.textClosed : tokens.textMuted),
                           // 원 크기가 고정이라 숫자도 글자 크기 설정을 따르지 않는다(환승 캡슐 번호와 같다). 큰 글자에서 숫자가 원 밖으로 잘렸다 (실화면 2026-11-19)
                           child: Text(
                             '${line.stackAt + 1}',
@@ -1030,7 +1171,7 @@ class _EndTile extends ConsumerWidget {
       ),
     );
     if (mark == null) return tile;
-    // 표식 오른쪽 끝은 점선에서 6 떨어진다. 눌림 영역은 표식과 같은 중심이다
+    // 표식 오른쪽 끝은 이어짐 선에서 6 떨어진다. 눌림 영역은 표식과 같은 중심이다
     final dash = trunk == null ? SelectorRuler.trunkX : SelectorRuler.stemX;
     final hit = SwitchbackMark.hitOf(context);
     final center = dash - 6 - SwitchbackMark.sideOf(context) / 2;
@@ -1059,7 +1200,7 @@ class _EndTile extends ConsumerWidget {
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(
                         '${lineNames[old.otherLineId] ?? old.otherLineId ?? ''}  ${_tail(context, old, gone: true) ?? ''}',
-                        style: text.bodyMedium?.copyWith(fontSize: 13, color: tokens.selectorGoneText),
+                        style: text.bodyMedium?.copyWith(fontSize: 13, color: tokens.textClosed),
                       ),
                     ),
                   // 폭이 모자라면 방면 역·노선 이름을 말줄임하고 끝난 해는 끝까지 보인다 (실화면 2026-11-19)
@@ -1189,76 +1330,6 @@ class _ArchiveTile extends ConsumerWidget {
   }
 }
 
-/// 폐지 구간의 경계. 점선 구분선 바로 아래에 해를 적는다.
-class _SectionTile extends ConsumerWidget {
-  const _SectionTile({required this.line, required this.trunk});
-
-  final SectionLine line;
-  final TrunkPiece? trunk;
-
-  /// 이 구간이 위치 미확인이면 지도에 없다고 알린다 (DESIGN §8.1).
-  bool _unlocated(WidgetRef ref) {
-    final state = ref.watch(recordSessionProvider);
-    final rows = state.visible;
-    final gap = line.gap;
-    if (gap < 0 || gap + 1 >= rows.length) return false;
-    final ends = {rows[gap].node, rows[gap + 1].node};
-    final markers = ref.watch(mapMarkersProvider).value ?? const <MapMarker>[];
-    return markers.any((m) => m.lineId == state.lineId && ends.contains(m.anchorNode));
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final text = Theme.of(context).textTheme;
-    final year = line.year;
-    final unlocated = _unlocated(ref);
-    return CustomPaint(
-      painter: foldPaint(context, line, PlainPainter(
-        above: trunk,
-        below: trunk,
-        dash: tokens.textClosed,
-        lanes: line.lanes,
-        laneStyle: laneStyleOf(tokens),
-        stem: switch (line.stem) { null => null, true => tokens.selectorGone, false => tokens.lineUnridden },
-        stemUp: line.gap < 0,
-      )),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(SelectorRuler.textX, 4, 12, 4),
-        child: SizedBox(
-          width: double.infinity,
-          child: year == null
-              ? const SizedBox(height: 16)
-              : Row(
-                  spacing: 6,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        line.suspended
-                            ? context.t.session.suspendedSection
-                            : line.opens != null
-                                ? context.t.session.openedSection(year: line.opens!)
-                                : closedNote(context, year),
-                        style: text.bodySmall?.copyWith(color: tokens.textClosed),
-                      ),
-                    ),
-                    if (unlocated) ...[
-                      Icon(Icons.location_off_outlined, size: 14, color: tokens.textClosed),
-                      Flexible(
-                        child: Text(
-                          context.t.mapSheet.unmapped,
-                          style: text.bodySmall?.copyWith(color: tokens.textClosed),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-        ),
-      ),
-    );
-  }
-}
-
 /// `2024-03-16` → `2024.3.16`. 모르는 자리는 뺀다.
 String handDate(String raw) {
   final parts = raw.split('-');
@@ -1269,85 +1340,6 @@ String handDate(String raw) {
     out.add('$n');
   }
   return out.join('.');
-}
-
-/// 이관 구간의 경계 (DESIGN §8.0.1 B안). 폐지 구분선과 같은 점선 아래에 한 번만 넘어간 노선과 날을 적는다.
-/// 노선 전체가 넘어갔으면 노선 머리의 띠다
-class _HandTile extends ConsumerWidget {
-  const _HandTile({required this.line, required this.trunk});
-
-  final TransferLine line;
-  final TrunkPiece? trunk;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final text = Theme.of(context).textTheme;
-    final t = context.t.session;
-    final book = ref.watch(nameBookProvider);
-    final session = ref.read(recordSessionProvider.notifier);
-    // 돌아오는 곳은 글 없이 점선만 둔다. 점선 구간을 지나면 다시 이 노선인 것이 보인다 (사용자 결정 2026-11-08)
-    if (line.back) {
-      return _SectionTile(line: SectionLine(gap: line.gap, year: line.closedYear, lanes: line.lanes), trunk: trunk);
-    }
-    final name = book.lines[line.lineId] ?? line.lineId;
-    final label = t.handSince(date: handDate(line.on), line: name);
-    final open = session.canOpen(line.lineId);
-    Future<void> go() async {
-      if (await confirmLeave(context, ref)) await session.jumpToLine(line.lineId, line.at.node);
-    }
-
-    final body = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: 2,
-      children: [
-        if (line.closedYear case final year?)
-          Text(closedNote(context, year), style: text.bodySmall?.copyWith(color: tokens.textClosed)),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 8,
-          children: [
-            Expanded(
-              child: Text(label, style: text.bodySmall?.copyWith(color: tokens.text, fontWeight: FontWeight.w600)),
-            ),
-            if (open)
-              Text(t.handOpen, style: text.bodySmall?.copyWith(color: tokens.lineRidden)),
-          ],
-        ),
-        Text(t.handNote, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
-      ],
-    );
-    if (line.whole) {
-      return InkWell(
-        onTap: open ? go : null,
-        child: Container(
-          margin: const EdgeInsets.fromLTRB(12, 2, 12, 8),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            border: Border.all(color: tokens.hairline),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: body,
-        ),
-      );
-    }
-    return InkWell(
-      onTap: open ? go : null,
-      child: CustomPaint(
-        painter: foldPaint(context, line, PlainPainter(
-          above: trunk,
-          below: trunk,
-          dash: tokens.textClosed,
-          lanes: line.lanes,
-          laneStyle: laneStyleOf(tokens),
-        )),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(SelectorRuler.textX, 9, 12, 10),
-          child: SizedBox(width: double.infinity, child: body),
-        ),
-      ),
-    );
-  }
 }
 
 /// 이름 뒤의 한 방향 정차 칩. 화살표는 화면의 위아래, 글은 상·하행 이름이다. 하차전용은 화살표 없이 글만이다 (DESIGN §8 한 방향 정차).
@@ -1392,7 +1384,6 @@ class _OneWayChip extends StatelessWidget {
   }
 }
 
-/// [tail]이 [head] 마지막 줄의 남은 자리에 통째로 들어가는가. 화면과 같은 글자 배율로 잰다.
 /// 기록할 수 없는 폐역 줄과 열람 전용 역 줄의 이름은 같은 글자다. 예전에는 역 줄 16px·열람 전용 줄 14px로 갈려
 /// 한 노선 일람에서 폐역 글씨 크기가 제각각이었다 (西鉄 甘木線 将軍梅前·富安, 사용자 지적 2026-11-18)
 TextStyle? closedNameStyle(TextTheme text, AppTokens tokens) =>
@@ -1427,15 +1418,7 @@ TextStyle? japaneseStyle(TextStyle? base) {
   );
 }
 
-/// 한국어판에서 이름 뒤 방향 조사(로/으로). 끝 글자에 받침이 있고 ㄹ이 아니면 「으로」다(신주쿠역으로·니가타로). 다른 언어는 이름 그대로
-String koDirectional(BuildContext context, String name) {
-  if (Localizations.localeOf(context).languageCode != 'ko' || name.isEmpty) return name;
-  final c = name.codeUnitAt(name.length - 1);
-  if (c < 0xAC00 || c > 0xD7A3) return '$name(으)로';
-  final jong = (c - 0xAC00) % 28;
-  return jong == 0 || jong == 8 ? '$name로' : '$name으로';
-}
-
+/// [tail]이 [head] 마지막 줄의 남은 자리에 통째로 들어가는가. 화면과 같은 글자 배율로 잰다.
 bool _fitsAfter(BuildContext context, InlineSpan head, InlineSpan tail, double width, {double extra = 0}) {
   TextPainter paint(InlineSpan span, double max) => TextPainter(
         text: span,
@@ -1454,7 +1437,7 @@ bool _fitsAfter(BuildContext context, InlineSpan head, InlineSpan tail, double w
 }
 
 /// 괄호 맨 위 역 바로 아래의 안내 상자 (사용자 결정 2026-11-19). 이관이면 넘어간 날과 노선, 「노선 보기」, 그 노선으로 기록된다는 말을,
-/// 폐지·운휴·개업 전이면 그 해와 기록할 수 있는 날짜를 적는다. 줄기는 상자 왼쪽으로 그대로 지나간다
+/// 폐지·운휴·개업 전이면 그 해 한 줄만 적는다 (사용자 지시 2026-12-01). 줄기는 상자 왼쪽으로 그대로 지나간다
 class _NoticeTile extends ConsumerWidget {
   const _NoticeTile({required this.line, required this.prev, required this.trunk});
 
@@ -1462,28 +1445,64 @@ class _NoticeTile extends ConsumerWidget {
   final SelectorLine? prev;
   final TrunkStyle trunk;
 
+  /// 괄호 안에서 위치를 몰라 지도에 그리지 못한 구간들(위 역, 아래 역). 이어진 것은 합친다. 괄호 전체면 빈 짝 하나다
+  List<(String, String)?> _unlocated(WidgetRef ref) {
+    final style = trunk;
+    final rows = style is FoldTrunk ? (style.fold.fold.frame ?? style.fold.fold.rows).rows : style.state.visible;
+    final top = line.top.seq == null ? -1 : rows.indexWhere((row) => row.seq == line.top.seq);
+    final bottom = line.bottom.seq == null ? -1 : rows.indexWhere((row) => row.seq == line.bottom.seq);
+    if (top < 0 || bottom < top) return const [];
+    int at(String node) => rows.indexWhere((row) => row.node == node, top);
+    final found = <(int, int)>{
+      for (final m in ref.watch(mapMarkersProvider).value ?? const <MapMarker>[])
+        if (m.lineId == style.state.lineId)
+          if ((at(m.anchorNode), at(m.toNode)) case (final a, final b) when a >= 0 && b >= 0 && a <= bottom && b <= bottom) (math.min(a, b), math.max(a, b)),
+    }.toList()
+      ..sort((a, b) => a.$1.compareTo(b.$1));
+    final merged = <(int, int)>[];
+    for (final part in found) {
+      if (merged.isNotEmpty && part.$1 <= merged.last.$2) {
+        merged.last = (merged.last.$1, math.max(merged.last.$2, part.$2));
+      } else {
+        merged.add(part);
+      }
+    }
+    return [
+      for (final (a, b) in merged)
+        if (a == top && b == bottom) null else (rows[a].node, rows[b].node),
+    ];
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final t = context.t.session;
-    final colors = noticeColors(line.kind, tokens, Theme.of(context).brightness);
-    final book = ref.watch(nameBookProvider);
+    final colors = noticeTone(line.kind, tokens);
+    final book = ref.watch(nameBookOnProvider(ref.watch(recordSessionProvider.select((s) => s.day))));
     final session = ref.read(recordSessionProvider.notifier);
     final lineId = line.lineId;
     final year = line.year ?? '?';
     final title = switch (line.kind) {
       NoticeKind.hand => t.handSince(date: handDate(line.on ?? ''), line: book.lines[lineId] ?? lineId ?? ''),
-      NoticeKind.closed => closedNote(context, year),
+      // 지도에 선형이 없는 폐지 구간이면 함께 적는다 (DESIGN §8.0.1, §7.3)
+      NoticeKind.closed => () {
+          final note = closedNote(context, year), parts = _unlocated(ref);
+          if (parts.isEmpty) return note;
+          if (parts.contains(null)) return t.closedOffMap(note: note);
+          final state = trunk.state;
+          return t.closedPartOffMap(
+            note: note,
+            parts: [for (final (from, to) in parts.nonNulls) t.stretch(from: state.nameOf(from), to: state.nameOf(to))].join(', '),
+          );
+        }(),
       NoticeKind.suspended => line.year == null ? t.suspendedSection : t.state.suspendedSince(year: line.year!),
       NoticeKind.before => t.openedSection(year: year),
       NoticeKind.season => t.seasonSection,
     };
     final body = switch (line.kind) {
       NoticeKind.hand => t.handNote,
-      NoticeKind.closed => t.noticeClosedSub,
-      NoticeKind.suspended => t.noticeSuspendedSub,
-      NoticeKind.before => t.noticeBeforeSub,
+      NoticeKind.closed || NoticeKind.suspended || NoticeKind.before => null,
       NoticeKind.season => () {
           final months = year.split('-');
           String month(String m) {
@@ -1545,7 +1564,7 @@ class _NoticeTile extends ConsumerWidget {
                     if (open) Text(t.handOpen, style: text.bodySmall?.copyWith(color: tokens.lineRidden)),
                   ],
                 ),
-                Text(body, style: text.bodySmall?.copyWith(color: colors.body)),
+                if (body != null) Text(body, style: text.bodySmall?.copyWith(color: colors.body)),
               ],
             ),
           ),

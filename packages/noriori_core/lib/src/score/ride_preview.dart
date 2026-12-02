@@ -21,7 +21,9 @@ final class RidePreview {
 }
 
 /// 그 노선의 단위. 현행이 있으면 현행, 다 폐지된 노선이면 폐지 구간이다.
-(Set<NetUnit>, ScoreBasis) lineUnits(Network network, String lineId, String today, {bool carryover = true}) {
+/// [running]이면 그날 영업한 칸을 분모 기간과 상관없이 센다. 노선 화면 머리의 길이는 그날 영업 거리다
+/// (阪急 神戸高速線 1975년은 高速神戸–西代를 阪神 쪽 칸이 분모로 세지만 노선 길이는 5.7 km, docs/research/licensee-era-2026-11-30.md)
+(Set<NetUnit>, ScoreBasis) lineUnits(Network network, String lineId, String today, {bool carryover = true, bool running = false}) {
   final day = DateSpan.parse(today);
   final current = <NetUnit>{};
   final closed = <NetUnit>{};
@@ -30,7 +32,7 @@ final class RidePreview {
     final unit = network.unitOf(attr.lineId, attr.edgeId, carryover: carryover);
     if (unit == null || !unit.normal) continue;
     final open = stateOfPeriod(day, attr.period) == PeriodState.yes &&
-        unitCounts(unit, const BasisCurrent(), today: today);
+        (running || unitCounts(unit, const BasisCurrent(), today: today));
     (open ? current : closed).add(unit);
   }
   if (current.isNotEmpty) return (current, const BasisCurrent());

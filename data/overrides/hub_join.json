@@ -96,12 +96,6 @@
 "group": true
 },
 {
-"node": "n_minatomachi_ekimae",
-"with": "n_jr_namba",
-"group": false,
-"why": "c4m:n_jr_namba|n_minatomachi_ekimae: 市電 湊町駅前(1908~1969)–国鉄 湊町(현 JR難波) 256 m, 같은 이름(湊町/湊町駅前)·동시 영업. 노면전차와 철도라 group 아님"
-},
-{
 "node": "n_nishitetsu_kashii",
 "with": "n_kashii",
 "group": false,
@@ -174,12 +168,6 @@
 "why": "newlines NL-06: 屋島ケーブル 屋島登山口 「接続する他の交通機関 … 志度線琴電屋島駅」, 약 0.32 km (屋島登山鉄道屋島ケーブル oldid=108130797)"
 },
 {
-"node": "n_tsugaruimabetsu",
-"with": "n_okutsugaru_imabetsu",
-"group": true,
-"why": "x:tsugaruimabetsu: station.json 奥津軽いまべつ駅 연혁이 「津軽今別駅（つがるいまべつえき）開業」(1988)으로 시작하는 같은 역 → 같은 group (audit tohoku_1-026). 두 노드는 영업이 안 겹쳐 hub 쌍은 남지 않음"
-},
-{
 "node": "n_sannomiya_sanyo",
 "with": "n_kobe_sannomiya_hankyu",
 "group": true,
@@ -241,7 +229,6 @@
 "group": false,
 "why": "간접환승(徒歩連絡) B등급: 油阪(近鉄奈良線)–奈良(桜井線・関西本線) 494 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=109132443"
 },
-{"node": "n_aoba_dori", "with": "n_aoba_dori_ichibancho", "group": false, "why": "간접환승(徒歩連絡) B등급: あおば通(仙石線)–青葉通一番町(仙台市地下鉄東西線) 576 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=109767504 https://ja.wikipedia.org/w/index.php?oldid=110868749 노드 확인(仙石線 あおば通–東西線 青葉通一番町, 11회차 T1 K205)"},
 {
 "node": "n_arate",
 "with": "n_chikuho_nakama",
@@ -278,8 +265,10 @@
 "group": false,
 "why": "간접환승(徒歩連絡) B등급: 藤崎台(京成松戸線)–津田沼(総武本線) 554 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111686800 https://ja.wikipedia.org/w/index.php?oldid=111602176"
 },
-{"node": "n_funabashi", "with": "n_higashi_kaijin", "group": false, "why": "간접환승(徒歩連絡) B등급: 船橋(総武本線)–東海神(東葉高速鉄道東葉高速線) 596 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111547435 노드 확인(JR 船橋–東葉高速 東海神, 11회차 T1 K205)"},
-{"node": "n_funabashi_tobu", "with": "n_higashi_kaijin", "group": false, "why": "간접환승(徒歩連絡) B등급: 船橋(東武野田線)–東海神(東葉高速鉄道東葉高速線) 596 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111547435 https://ja.wikipedia.org/w/index.php?oldid=109673788 노드 확인(東武 船橋–東葉高速 東海神, 11회차 T1 K205)"},
+{"node": "n_funabashi", "with": "n_higashi_kaijin", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) B등급: 船橋(総武本線)–東海神(東葉高速鉄道東葉高速線) 596 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111547435 노드 확인(JR 船橋–東葉高速 東海神, 11회차 T1 K205)"},
+{"node": "n_funabashi_tobu", "with": "n_higashi_kaijin", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) B등급: 船橋(東武野田線)–東海神(東葉高速鉄道東葉高速線) 596 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111547435 https://ja.wikipedia.org/w/index.php?oldid=109673788 노드 확인(東武 船橋–東葉高速 東海神, 11회차 T1 K205)"},
 {
 "node": "n_fushimi_inari",
 "with": "n_inari_inari",
@@ -328,8 +317,10 @@
 "group": false,
 "why": "간접환승(徒歩連絡) B등급: 本千葉(外房線)–県庁前(千葉都市モノレール1号線) 326 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111579215"
 },
-{"node": "n_jr_fujinomori", "with": "n_sumizome", "group": false, "why": "간접환승(徒歩連絡) A등급: JR藤森(奈良線)–墨染(京阪本線) 599 m. 근거 https://eki.jr-odekake.net/transfer?id=0621616 https://ja.wikipedia.org/w/index.php?oldid=109521116 노드 확인(JR 奈良線 JR藤森–京阪 墨染, 11회차 T1 K205)"},
-{"node": "n_jr_ogura", "with": "n_ogura", "group": false, "why": "간접환승(徒歩連絡) A등급: JR小倉(奈良線)–小倉(近鉄京都線) 571 m. 근거 https://eki.jr-odekake.net/transfer?id=0621617 https://ja.wikipedia.org/w/index.php?oldid=111644167 노드 확인(JR 奈良線 JR小倉–近鉄 小倉, 11회차 T1 K205)"},
+{"node": "n_jr_fujinomori", "with": "n_sumizome", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) A등급: JR藤森(奈良線)–墨染(京阪本線) 599 m. 근거 https://eki.jr-odekake.net/transfer?id=0621616 https://ja.wikipedia.org/w/index.php?oldid=109521116 노드 확인(JR 奈良線 JR藤森–京阪 墨染, 11회차 T1 K205)"},
+{"node": "n_jr_ogura", "with": "n_ogura", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) A등급: JR小倉(奈良線)–小倉(近鉄京都線) 571 m. 근거 https://eki.jr-odekake.net/transfer?id=0621617 https://ja.wikipedia.org/w/index.php?oldid=111644167 노드 확인(JR 奈良線 JR小倉–近鉄 小倉, 11회차 T1 K205)"},
 {
 "node": "n_kamiyacho_hiroden",
 "with": "n_kencho_mae_hiroshima_rapid_transit",
@@ -366,51 +357,24 @@
 "group": false,
 "why": "간접환승(徒歩連絡) A등급: 北新地(JR東西線)–大阪梅田(阪神本線) 350 m. 근거 https://eki.jr-odekake.net/transfer?id=0612303 https://ja.wikipedia.org/w/index.php?oldid=111323665"
 },
-{"node": "n_kitashinchi", "with": "n_watanabebashi", "group": false, "why": "간접환승(徒歩連絡) A등급: 北新地(JR東西線)–渡辺橋(京阪中之島線) 512 m. 근거 https://www.keihan.co.jp/traffic/station/interchange/osaka.html https://ja.wikipedia.org/w/index.php?oldid=111323665 노드 확인(京阪 안내 「北新地駅 徒歩（約12分） KH 53 渡辺橋」, 11회차 T1 K205)"},
-{
-"node": "n_kokufumachi",
-"with": "n_matsumoto",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 国府町(浅間線)–松本(大糸線・篠ノ井線) 455 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=108041314"
-},
-{
-"node": "n_kokufumachi",
-"with": "n_matsumoto_alpico_kotsu",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 国府町(浅間線)–松本(アルピコ交通上高地線) 455 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=108041314"
-},
+{"node": "n_kitashinchi", "with": "n_watanabebashi", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) A등급: 北新地(JR東西線)–渡辺橋(京阪中之島線) 512 m. 근거 https://www.keihan.co.jp/traffic/station/interchange/osaka.html https://ja.wikipedia.org/w/index.php?oldid=111323665 노드 확인(京阪 안내 「北新地駅 徒歩（約12分） KH 53 渡辺橋」, 11회차 T1 K205)"},
 {
 "node": "n_komatsu_hokuriku",
 "with": "n_shin_komatsu",
 "group": false,
 "why": "간접환승(徒歩連絡) B등급: 小松(北陸鉄道小松線)–新小松(尾小屋鉄道線) 232 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=106808862"
 },
-{
-"node": "n_kosoku_nagata_hankyu",
-"with": "n_nagata_sanyo",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 高速長田(阪急神戸高速線)–長田(山陽電気鉄道本線) 116 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111597108 https://ja.wikipedia.org/w/index.php?oldid=110618950"
-},
-{
-"node": "n_kosoku_nagata_hanshin",
-"with": "n_nagata_sanyo",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 高速長田(阪神神戸高速線)–長田(山陽電気鉄道本線) 116 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111597108 https://ja.wikipedia.org/w/index.php?oldid=110618950"
-},
-{
-"node": "n_kosoku_nagata_sanyo",
-"with": "n_nagata_sanyo",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 高速長田(山陽電気鉄道神戸高速線)–長田(山陽電気鉄道本線) 116 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111597108 https://ja.wikipedia.org/w/index.php?oldid=110618950"
-},
-{"node": "n_kotoden_yashima", "with": "n_yashima", "group": false, "why": "간접환승(徒歩連絡) B등급: 琴電屋島(高松琴平電気鉄道志度線)–屋島(高徳線) 632 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=108130797 노드 확인(琴電 志度線 琴電屋島–JR 高徳線 屋島, 11회차 T1 K205)"},
+{"node": "n_kotoden_yashima", "with": "n_yashima", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) B등급: 琴電屋島(高松琴平電気鉄道志度線)–屋島(高徳線) 632 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=108130797 노드 확인(琴電 志度線 琴電屋島–JR 高徳線 屋島, 11회차 T1 K205)"},
 {
 "node": "n_kurobe_dam",
 "with": "n_kurobeko",
 "group": false,
 "why": "간접환승(徒歩連絡) B등급: 黒部ダム(関電トンネルトロリーバス)–黒部湖(立山黒部貫光立山ケーブルカー) 692 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111410764 https://ja.wikipedia.org/w/index.php?oldid=106482171"
 },
-{"node": "n_minami_tanabe", "with": "n_tanabe", "group": false, "why": "간접환승(徒歩連絡) A등급: 南田辺(阪和線)–田辺(Osaka Metro谷町線) 519 m. 근거 https://eki.jr-odekake.net/transfer?id=0621902 노드 확인(JR 阪和線 南田辺–谷町線 田辺, 11회차 T1 K205)"},
+{"node": "n_minami_tanabe", "with": "n_tanabe", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) A등급: 南田辺(阪和線)–田辺(Osaka Metro谷町線) 519 m. 근거 https://eki.jr-odekake.net/transfer?id=0621902 노드 확인(JR 阪和線 南田辺–谷町線 田辺, 11회차 T1 K205)"},
 {
 "node": "n_minatomachi",
 "with": "n_osaka_namba_kintetsu",
@@ -437,12 +401,6 @@
 },
 
 {
-"node": "n_oebashi_osaka_city",
-"with": "n_yodoyabashi_osaka_metro",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 大江橋(南北線 御堂筋支線/堺筋線)–淀屋橋(Osaka Metro御堂筋線) 234 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=108741102"
-},
-{
 "node": "n_onoe",
 "with": "n_onoenomatsu",
 "group": false,
@@ -466,7 +424,8 @@
 "group": false,
 "why": "간접환승(徒歩連絡) A등급: 大阪ビジネスパーク(Osaka Metro長堀鶴見緑地線)–大阪城北詰(JR東西線) 448 m. 근거 https://eki.jr-odekake.net/transfer?id=0612301"
 },
-{"node": "n_osaka_business_park", "with": "n_osakajokoen", "group": false, "why": "간접환승(徒歩連絡) A등급: 大阪ビジネスパーク(Osaka Metro長堀鶴見緑地線)–大阪城公園(大阪環状線) 591 m. 근거 https://eki.jr-odekake.net/transfer?id=0610515 노드 확인(長堀鶴見緑地線 大阪ビジネスパーク–環状線 大阪城公園, 11회차 T1 K205)"},
+{"node": "n_osaka_business_park", "with": "n_osakajokoen", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) A등급: 大阪ビジネスパーク(Osaka Metro長堀鶴見緑地線)–大阪城公園(大阪環状線) 591 m. 근거 https://eki.jr-odekake.net/transfer?id=0610515 노드 확인(長堀鶴見緑地線 大阪ビジネスパーク–環状線 大阪城公園, 11회차 T1 K205)"},
 {
 "node": "n_osaka_uehommachi",
 "with": "n_uehonmachi_6_chome",
@@ -626,20 +585,32 @@
 {"node": "n_ohamakitamachi", "with": "n_ryujin", "group": false, "why": "南海本線 노선도(위키 rev111120385): 龍神駅(-1955) 행에 HUB, 바로 위 「大浜北町停留場（阪堺電鉄）」 행. 168 m. 1955-04-21 龍神 폐지·堺 통합 전까지 (6회차 근거 조사 2026-11-14; r6out/B)"},
 {"node": "n_takanosu_akita_nairiku_jukan", "with": "n_takanosu", "group": true, "why": "국철 阿仁合線(1934-12-10~1986-11-01)의 鷹ノ巣는 奥羽本線 鷹ノ巣와 같은 국철의 같은 역. 1986-11-01 秋田内陸縦貫鉄道 이관 때 그 승강장이 鷹巣駅이 됨(같은 시설의 이관·개칭) → 같은 역 묶음 (DESIGN §2.8 B 같은 사업자 같은 역, 2회차 결정 U04, 8회차 W1b). 노드 합치기·선로 연결은 W1a 몫"},
 {"node": "n_dejima_osaka_city", "with": "n_minato", "group": false, "why": "大阪市電 阪堺線 出島–南海本線 湊 연락: 위키 大阪市電阪堺線 rev102558425 정류장 표(1959) 「出島 … 接続 南海電気鉄道：南海本線（湊駅）」, 약 0.2 km (8회차 W3 2026-11-15)"},
-{"node": "n_osaka_uehommachi", "with": "n_tanimachi_9_chome", "group": false, "why": "近鉄 大阪上本町–Osaka Metro 谷町九丁目 환승: 위키 近鉄難波線 rev111064764 노선도 「大阪上本町駅 （谷町九丁目駅）」, 역 표 「千日前線…谷町九丁目駅」(중간), 위키 大阪上本町駅 乗換 (8회차 W3 2026-11-15) 노드 확인(Osaka Metro 谷町九丁目 乗り換え路線 「近鉄線」, 11회차 T1 K205)"},
+{"node": "n_osaka_uehommachi", "with": "n_tanimachi_9_chome", "group": false, "node_checked": true,
+"why": "近鉄 大阪上本町–Osaka Metro 谷町九丁目 환승: 위키 近鉄難波線 rev111064764 노선도 「大阪上本町駅 （谷町九丁目駅）」, 역 표 「千日前線…谷町九丁目駅」(중간), 위키 大阪上本町駅 乗換 (8회차 W3 2026-11-15) 노드 확인(Osaka Metro 谷町九丁目 乗り換え路線 「近鉄線」, 11회차 T1 K205)"},
 {"node": "n_imaikecho", "with": "n_haginochaya", "group": false, "why": "南海 天王寺支線 今池町–南海本線 萩ノ茶屋 連絡(263 m): 위키 南海天王寺支線 r107049234 노선도 今池町·萩ノ茶屋 HUB 표식, 본문 「今池町駅と南海本線萩ノ茶屋駅間で乗り継ぐ際、運賃を通算する制度」 (8회차 W3 2026-11-15)"},
 {"node": "n_minatogawakoenhigashiguchi", "with": "n_minatogawa", "group": false, "why": "神戸市電 湊川公園東口–神戸電鉄 湊川(154 m): 위키 神戸市電山手・上沢線 r110718166 노선도 湊川公園東口 행에 「神鉄有馬線 湊川」 (8회차 W3 2026-11-15)"},
 {"node": "n_kotoden_kotohira", "with": "n_kotosankotohira", "group": false, "why": "琴電琴平–琴参琴平(206 m): 위키 琴平急行電鉄線 r110612553 노선도 琴電琴平·琴急琴平·琴参琴平 HUB 표식, 위키 琴平参宮電鉄 「琴電琴平、琴急琴平および琴参琴平」 연락 (8회차 W3 2026-11-15)"},
-{"node": "n_shichijo", "with": "n_kyoto", "group": false, "why": "간접환승(徒歩連絡) 사업자 공식: 京阪 「他社線からの乗換案内：京都エリア」 https://www.keihan.co.jp/traffic/station/interchange/kyoto.html 「JR京都駅 徒歩（約15分） KH 37 七条」, 1015 m. 노드 확인(JR 京都–京阪 七条. 같은 안내의 近鉄·地下鉄 京都는 七条와 잇지 않음) (11회차 T1 2026-11-17, 거리 무관 채택 사용자 결정 2026-11-16)"},
-{"node": "n_fukushima_hanshin", "with": "n_nakanoshima_keihan", "group": false, "why": "간접환승(徒歩連絡) 사업자 공식: 京阪 「他社線からの乗換案内：大阪エリア」 https://www.keihan.co.jp/traffic/station/interchange/osaka.html 「阪神電車 福島駅 徒歩（約15分） KH 54 中之島」, 634 m. 노드 확인(阪神 福島–京阪 中之島. JR 環状線 福島는 안내에 없음) (11회차 T1 2026-11-17)"},
-{"node": "n_higashi_umeda", "with": "n_osaka_umeda_hankyu", "group": false, "why": "간접환승(徒歩連絡) 사업자 공식: Osaka Metro 「東梅田｜Osaka Metro」 https://subway.osakametro.co.jp/station_guide/T/t20/index.php 乗り換え路線 「JR線 阪急線 阪神線」, 514 m. 노드 확인(阪急 역은 1 km 안에 大阪梅田 하나) (11회차 T1 2026-11-17)"},
-{"node": "n_nishi_umeda", "with": "n_osaka_umeda_hankyu", "group": false, "why": "간접환승(徒歩連絡) 사업자 공식: Osaka Metro 「西梅田｜Osaka Metro」 https://subway.osakametro.co.jp/station_guide/Y/y11/index.php 乗り換え路線 「JR線 阪急線 阪神線」, 692 m. 노드 확인(阪急 역은 1 km 안에 大阪梅田 하나) (11회차 T1 2026-11-17)"},
-{"node": "n_namba_osaka_metro", "with": "n_jr_namba", "group": false, "why": "간접환승(徒歩連絡) 사업자 공식: Osaka Metro 「なんば｜Osaka Metro」 https://subway.osakametro.co.jp/station_guide/M/m20/index.php 乗り換え路線 「JR線 阪神線 近鉄線 南海線」, 689 m. 노드 확인(JR 역은 1 km 안에 JR難波 하나) (11회차 T1 2026-11-17)"},
-{"node": "n_seibu_shinjuku", "with": "n_shinjuku", "group": false, "why": "간접환승(徒歩連絡) 사업자 공식: 西武鉄道 「西武新宿駅」 https://www.seiburailway.jp/railway/station/seibu-shinjuku/ 「他社乗換路線 JR埼京線 JR山手線 … 京王線 小田急線」, 727 m. 노드 확인(JR 新宿) (11회차 T1 2026-11-17)"},
-{"node": "n_seibu_shinjuku", "with": "n_shinjuku_keio", "group": false, "why": "간접환승(徒歩連絡) 사업자 공식: 西武鉄道 「西武新宿駅」 https://www.seiburailway.jp/railway/station/seibu-shinjuku/ 「他社乗換路線 … 京王線 小田急線」, 727 m. 노드 확인(京王 新宿) (11회차 T1 2026-11-17)"},
-{"node": "n_seibu_shinjuku", "with": "n_shinjuku_odakyu", "group": false, "why": "간접환승(徒歩連絡) 사업자 공식: 西武鉄道 「西武新宿駅」 https://www.seiburailway.jp/railway/station/seibu-shinjuku/ 「他社乗換路線 … 京王線 小田急線」, 727 m. 노드 확인(小田急 新宿) (11회차 T1 2026-11-17)"},
-{"node": "n_seibu_shinjuku", "with": "n_shinjuku_tokyo_metro", "group": false, "why": "간접환승(徒歩連絡) 사업자 공식: 西武鉄道 「西武新宿駅」 https://www.seiburailway.jp/railway/station/seibu-shinjuku/ 「他社乗換路線 … 東京メトロ丸ノ内線 都営新宿線 都営大江戸線」, 727 m. 노드 확인(丸ノ内線 新宿. 같은 안내의 다른 노선이 모두 新宿 역이고 副都心線은 없어 新宿三丁目로 보지 않음) (11회차 T1 2026-11-17)"},
-{"node": "n_hon_kawagoe", "with": "n_kawagoe", "group": false, "why": "간접환승(徒歩連絡) 사업자 공식: 西武鉄道 「本川越駅」 https://www.seiburailway.jp/railway/station/hon-kawagoe/ 「他社乗換路線 JR埼京線 JR川越線 東武東上線」, 774 m. 노드 확인(JR 川越. 東武東上線은 더 가까운 川越市 쌍이 있어 東武 川越 hub_not은 둠). 사용자 판단 U01의 hub_not 행(本川越–JR 川越) 뺌 (11회차 T1 2026-11-17)"},
-{"node": "n_hieizan_sakamoto", "with": "n_sakamoto_hieizanguchi", "group": false, "why": "기존 채택 쌍(묶음 손 근거) K205 확인: JR 湖西線 比叡山坂本–京阪 石山坂本線 坂本比叡山口 637 m, 노드 확인(두 역 모두 그 이름의 유일 노드) (11회차 T1 2026-11-17)"},
+{"node": "n_shichijo", "with": "n_kyoto", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) 사업자 공식: 京阪 「他社線からの乗換案内：京都エリア」 https://www.keihan.co.jp/traffic/station/interchange/kyoto.html 「JR京都駅 徒歩（約15分） KH 37 七条」, 1015 m. 노드 확인(JR 京都–京阪 七条. 같은 안내의 近鉄·地下鉄 京都는 七条와 잇지 않음) (11회차 T1 2026-11-17, 거리 무관 채택 사용자 결정 2026-11-16)"},
+{"node": "n_fukushima_hanshin", "with": "n_nakanoshima_keihan", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) 사업자 공식: 京阪 「他社線からの乗換案内：大阪エリア」 https://www.keihan.co.jp/traffic/station/interchange/osaka.html 「阪神電車 福島駅 徒歩（約15分） KH 54 中之島」, 634 m. 노드 확인(阪神 福島–京阪 中之島. JR 環状線 福島는 안내에 없음) (11회차 T1 2026-11-17)"},
+{"node": "n_higashi_umeda", "with": "n_osaka_umeda_hankyu", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) 사업자 공식: Osaka Metro 「東梅田｜Osaka Metro」 https://subway.osakametro.co.jp/station_guide/T/t20/index.php 乗り換え路線 「JR線 阪急線 阪神線」, 514 m. 노드 확인(阪急 역은 1 km 안에 大阪梅田 하나) (11회차 T1 2026-11-17)"},
+{"node": "n_nishi_umeda", "with": "n_osaka_umeda_hankyu", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) 사업자 공식: Osaka Metro 「西梅田｜Osaka Metro」 https://subway.osakametro.co.jp/station_guide/Y/y11/index.php 乗り換え路線 「JR線 阪急線 阪神線」, 692 m. 노드 확인(阪急 역은 1 km 안에 大阪梅田 하나) (11회차 T1 2026-11-17)"},
+{"node": "n_namba_osaka_metro", "with": "n_jr_namba", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) 사업자 공식: Osaka Metro 「なんば｜Osaka Metro」 https://subway.osakametro.co.jp/station_guide/M/m20/index.php 乗り換え路線 「JR線 阪神線 近鉄線 南海線」, 689 m. 노드 확인(JR 역은 1 km 안에 JR難波 하나) (11회차 T1 2026-11-17)"},
+{"node": "n_seibu_shinjuku", "with": "n_shinjuku", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) 사업자 공식: 西武鉄道 「西武新宿駅」 https://www.seiburailway.jp/railway/station/seibu-shinjuku/ 「他社乗換路線 JR埼京線 JR山手線 … 京王線 小田急線」, 727 m. 노드 확인(JR 新宿) (11회차 T1 2026-11-17)"},
+{"node": "n_seibu_shinjuku", "with": "n_shinjuku_keio", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) 사업자 공식: 西武鉄道 「西武新宿駅」 https://www.seiburailway.jp/railway/station/seibu-shinjuku/ 「他社乗換路線 … 京王線 小田急線」, 727 m. 노드 확인(京王 新宿) (11회차 T1 2026-11-17)"},
+{"node": "n_seibu_shinjuku", "with": "n_shinjuku_odakyu", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) 사업자 공식: 西武鉄道 「西武新宿駅」 https://www.seiburailway.jp/railway/station/seibu-shinjuku/ 「他社乗換路線 … 京王線 小田急線」, 727 m. 노드 확인(小田急 新宿) (11회차 T1 2026-11-17)"},
+{"node": "n_seibu_shinjuku", "with": "n_shinjuku_tokyo_metro", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) 사업자 공식: 西武鉄道 「西武新宿駅」 https://www.seiburailway.jp/railway/station/seibu-shinjuku/ 「他社乗換路線 … 東京メトロ丸ノ内線 都営新宿線 都営大江戸線」, 727 m. 노드 확인(丸ノ内線 新宿. 같은 안내의 다른 노선이 모두 新宿 역이고 副都心線은 없어 新宿三丁目로 보지 않음) (11회차 T1 2026-11-17)"},
+{"node": "n_hon_kawagoe", "with": "n_kawagoe", "group": false, "node_checked": true,
+"why": "간접환승(徒歩連絡) 사업자 공식: 西武鉄道 「本川越駅」 https://www.seiburailway.jp/railway/station/hon-kawagoe/ 「他社乗換路線 JR埼京線 JR川越線 東武東上線」, 774 m. 노드 확인(JR 川越. 東武東上線은 더 가까운 川越市 쌍이 있어 東武 川越 hub_not은 둠). 사용자 판단 U01의 hub_not 행(本川越–JR 川越) 뺌 (11회차 T1 2026-11-17)"},
+{"node": "n_hieizan_sakamoto", "with": "n_sakamoto_hieizanguchi", "group": false, "node_checked": true,
+"why": "기존 채택 쌍(묶음 손 근거) K205 확인: JR 湖西線 比叡山坂本–京阪 石山坂本線 坂本比叡山口 637 m, 노드 확인(두 역 모두 그 이름의 유일 노드) (11회차 T1 2026-11-17)"},
 {"node": "n_tomakomai_oji", "with": "n_tomakomai", "group": false, "why": "王子軽便鉄道(5회차 2026-11-24): 山線 苫小牧–国鉄 苫小牧 약 0.39 km. 「国鉄（当時）苫小牧駅の駅裏室蘭寄りにあった」, 노선도 HUB 기호, 1937-03-27 国鉄苫小牧駅構内에 積み替え용 専用線(ja.wikipedia 王子軽便鉄道 oldid=110434726). 다른 시설이라 group 아님"}
 ]

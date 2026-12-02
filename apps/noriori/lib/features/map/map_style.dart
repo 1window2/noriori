@@ -8,7 +8,7 @@ String _hex(Color color) =>
     '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
 /// 선 굵기. 미승은 얇게, 탄 선은 굵게 해서 탄 구간이 지도에서 먼저 보이게 한다.
-/// 폐선은 같은 값의 0.8배다.
+/// 탄 폐선은 탄 선의 0.8배이고, 안 탄 폐선은 따로 둔다([_closedUnridden]).
 List<Object> _width(List<num> widths, {double scale = 1}) => [
       'interpolate',
       ['linear'],
@@ -74,12 +74,19 @@ List<Object> yearFilter(int year) => [
 /// 옛 철도망을 보면 그해에 있던 것만 남긴다 (사용자 지시 2026-11-16)
 const transferLayers = [spokeLayer, walkLayer, platformLayer, hubNodeLayer, hubNameLayer];
 
+/// [hubs]를 주면(승차만) 그 환승역만 남기고 간접 환승선도 끈다. 빈 땅에 역이 떠 있으면 안 된다. [names]면 폐역 이름은 z13부터다 (DESIGN §7.2).
 /// [soloNodes]를 주면(노선 단독 보기) 그 노선의 노드가 든 환승역 점·승강장·연결선만 남기고, 간접 환승선(walk)은 끈다(walkLayer에서 [walk] 참).
 /// 단독 보기에서 다른 노선의 환승역 점과 주황 도보 연결이 남던 것 (赤羽線 지도의 王子·板橋 근처, 5회차 2026-11-26)
-List<Object> transferFilter({required bool showClosed, int? year, Set<String>? soloNodes, bool walk = false}) => [
+List<Object> transferFilter({required bool showClosed, int? year, Set<String>? soloNodes, Set<String>? hubs, bool walk = false, bool names = false}) => [
       'all',
       if (!showClosed) ['==', ['get', 'closed'], 0],
       if (year != null) ...yearFilter(year),
+      if (names) _closedNameZoom,
+      if (hubs != null)
+        if (walk || hubs.isEmpty)
+          ['==', ['get', 'closed'], -1]
+        else
+          ['match', ['get', 'sh'], hubs.toList()..sort(), true, false],
       if (soloNodes != null)
         if (walk || soloNodes.isEmpty)
           ['==', ['get', 'closed'], -1]
@@ -130,18 +137,16 @@ List<Object> transferMarkFilter(Set<String> nodes, {required bool showClosed}) =
 List<Object> markerFilter(Set<int> ids) =>
     ids.isEmpty ? ['==', ['get', 'm'], -1] : _matchInts('m', ids);
 
+/// 폐역 이름은 z13부터다 (DESIGN §7.2). 환승역 이름도 같다.
+const _closedNameZoom = ['any', ['!=', ['get', 'closed'], 1], ['>=', ['zoom'], 13]];
+
 /// 역 이름. 폐선을 끄면 폐역 이름도 함께 지운다.
 List<Object> stationNameFilter({required bool showClosed, Set<int>? ridden, int? year}) => [
       'all',
       ['!', ['has', 'sh']],
       if (year != null) ...yearFilter(year),
-      // 폐역 이름은 z13부터다 (DESIGN §7.2)
-      [
-        'case',
-        ['==', ['get', 'closed'], 1],
-        ['>=', ['zoom'], 13],
-        ['any', ['==', ['get', 'hub'], 1], ['>=', ['zoom'], 12]],
-      ],
+      _closedNameZoom,
+      ['any', ['==', ['get', 'closed'], 1], ['==', ['get', 'hub'], 1], ['>=', ['zoom'], 12]],
       if (!showClosed) ['==', ['get', 'closed'], 0],
       if (ridden != null)
         if (ridden.isEmpty) ['==', ['get', 'g'], -1] else _matchInts('g', ridden),
@@ -170,6 +175,17 @@ const _closedStationFade = [
   11.5,
   0,
   12,
+  1,
+];
+
+/// 환승역의 탄 표시는 통합 노드와 함께 나타난다. 타일의 표시 점에는 환승역 표시가 없어 따로 적는다.
+const _hubFade = [
+  'interpolate',
+  ['linear'],
+  ['zoom'],
+  8.5,
+  0,
+  9.5,
   1,
 ];
 
@@ -488,6 +504,7 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
                 : _hex(tokens.surface),
             'circle-stroke-color': ['case', ['==', ['get', 'closed'], 1], _hex(tokens.lineClosedRidden), _hex(tokens.lineRidden)],
             'circle-stroke-width': 1.5,
+            if (layer == 'hubmark') ...{'circle-opacity': _hubFade, 'circle-stroke-opacity': _hubFade},
           },
         },
       {
@@ -496,6 +513,7 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
         'source': 'rail',
         'source-layer': 'hubnode',
         'minzoom': 9.5,
+        'filter': transferFilter(showClosed: true, names: true),
         'layout': {
           'text-field': [
             'coalesce',
@@ -516,6 +534,7 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
             _hex(tokens.lineClosedUnridden),
             _hex(tokens.text),
           ],
+          'text-opacity': ['case', ['==', ['get', 'closed'], 1], 0.75, 1],
           'text-halo-color': _hex(tokens.land),
           'text-halo-width': 1.2,
         },

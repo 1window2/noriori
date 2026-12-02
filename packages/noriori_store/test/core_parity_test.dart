@@ -20,7 +20,7 @@ void main() {
     final db = UserDb(openDirect(File(':memory:')));
     final dir = masterFile.absolute.parent.path;
     await db.customStatement("ATTACH 'file:$dir/master.sqlite?mode=ro&immutable=1' AS master");
-    network = Network(await NetworkReader(db).read());
+    network = Network(await NetworkReader(db, periodKm: false).read());
     await db.close();
   });
 

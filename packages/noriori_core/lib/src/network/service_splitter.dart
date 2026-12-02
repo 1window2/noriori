@@ -1,3 +1,4 @@
+import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../ids.dart';
 import '../records/derived.dart';
@@ -81,8 +82,7 @@ final class ServiceSplitter {
   static DateSpan _lastDay(NetServiceEdition edition) {
     final to = edition.validTo;
     if (to == null || to == 'ongoing' || to == DateSpan.maxDate) return DateSpan.parse('9999-12-30');
-    final end = DateTime.parse('${to}T00:00:00Z').subtract(const Duration(days: 1));
-    return DateSpan.parse(end.toIso8601String().substring(0, 10));
+    return DateSpan.parse(dayBefore(to));
   }
 
   String? _laps(NetServicePart part) =>
@@ -101,7 +101,7 @@ final class ServiceSplitter {
       final expansion = _expansion(part, date, chosen);
       for (final (at, node) in expansion.nodes.indexed) {
         if (at > 0 && at <= expansion.edges.length) {
-          meters += network.edges[expansion.edges[at - 1]]!.meters;
+          meters += network.metersOf([expansion.edges[at - 1]], lineId: network.routes[part.routeId]!.lineId, date: date);
         }
         if (!network.isShown(node)) continue;
         if (stops.isNotEmpty && stops.last.node == node) continue;

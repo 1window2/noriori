@@ -133,7 +133,7 @@ void main() {
       _app(const MaterialApp(home: BlockedStartScreen.restoreOnly())),
     );
     await tester.pumpAndSettle();
-    expect(find.text('기록 파일이 손상되었습니다'), findsOneWidget);
+    expect(find.text('기록 파일 손상'), findsOneWidget);
     expect(find.textContaining('삭제'), findsNothing);
     expect(find.textContaining('초기화'), findsNothing);
   });

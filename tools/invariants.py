@@ -10,6 +10,8 @@ import collections,datetime,json,os,random,sys,time
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import appsim
 from appsim import App,FLOOR,MAXD
+from lib import lohi
+from rules import variants,dist_m,ovr
 
 _d={}
 FAIL=collections.Counter()   # 불변식 위반. 하나라도 있으면 실패로 끝난다
@@ -38,9 +40,6 @@ def picks(A,rid,d):
 def ride_hits(A,rid,a,b,d):
     """저장 흐름 그대로 펼쳐 (노선, edge)를 돌려준다. 물어볼 경로는 답을 전부 시도한다"""
     res=[]
-    if {a,b}&set([]):           # 끝 역 연장은 그 역의 계통으로 leg를 나눈다
-        x=A.expand_any(rid,a,b,appsim.normalize_date(d))
-        return set(A.ride_of(x,d)['edges']) if x['status']=='ok' else set()
     r=A.record(rid,a,b,d)
     if r['status']=='needs_input':
         if r.get('reason')=='relocated-parallel':
@@ -80,9 +79,7 @@ def reach(A):
                 calls+=1
                 if p['node']==q['node']:continue
                 h=ride_hits(A,rid,p['node'],q['node'],d) or widen(rows,i,lambda a,b:ride_hits(A,rid,a,b,d))
-                # 양 끝 연장 역이 둘 다 계통의 같은 끝으로 이어지면 이 계통의 승차가 아니다 (田端貨物線의 上中里·駒込). 앱도 경로 없음으로 막는다
-                ext=set([])
-                if not h and not ({p['node'],q['node']}<=ext and A.expand_any(rid,p['node'],q['node'],appsim.normalize_date(d)).get('reason')=='same-node'):bad[rid]+=1
+                if not h:bad[rid]+=1
                 hits|=h
     print(f'[도달성] 계통 {len(A.routes)}, 펼치기 {calls}회, {time.time()-t:.0f}초, 탈 수 있는 (노선, edge) {len(hits)}')
     if bad:print('  이웃 역인데 경로가 안 나오는 계통',len(bad),bad.most_common(8));FAIL['이웃 역 경로 없음']+=len(bad)
@@ -90,7 +87,7 @@ def reach(A):
     for c in ('on','off'):
         got={A.unit_of(l,e,c) for l,e in hits}
         nodes=[(k,u) for (k,cc),u in A.units.items() if cc==c]
-        for cls in ('normal','outside','extra'):
+        for cls in ('normal','extra'):
             all_=[(k,u) for k,u in nodes if u['class']==cls]
             miss=[(k,u) for k,u in all_ if k not in got]
             print(f'  승계 {c} {cls}: 단위 {len(all_)}, 못 채움 {len(miss)}, {sum(u["km"] for _,u in miss):.1f}km')
@@ -116,7 +113,7 @@ def on_date(A):
     # 여객 영업 이력이 없는 화물선(hidden)은 아예 기록할 수 없다 (9회차 F)
     extra={l for l,c in A.db.execute('select id,rule_class from line') if c in ('extra','hidden')}
     for rid in A.routes:
-        line=A.routes[rid]['line_id'];ext=set([])
+        line=A.routes[rid]['line_id']
         if line in extra:continue
         for d in dates_of(A,rid)+[FLOOR]:
             for _,e,_,_ in A.route_edges(rid):
@@ -125,10 +122,6 @@ def on_date(A):
             for i,(p,q) in enumerate(zip(rows,rows[1:])):
                 if p['node']==q['node']:continue
                 calls+=1
-                if {p['node'],q['node']}&ext:                # 끝 역 연장은 그 역의 계통으로 leg를 나눈다
-                    x=A.expand_any(rid,p['node'],q['node'],appsim.normalize_date(d))
-                    if x['status']=='ok':got|={(l,e,d) for l,e in A.ride_of(x,d)['edges']}
-                    continue
                 def hits(a,b):
                     out=set()
                     for w in (None,'seq_up','seq_down'):
@@ -145,7 +138,7 @@ def on_date(A):
         ed=A.edges[e];ends={ed['from_node'],ed['to_node']}
         for d in list(ds):
             for rid in A.routes:
-                if not ends&(set([])|{s['node_id'] for s in A._stops[rid]}):continue
+                if not ends&{s['node_id'] for s in A._stops[rid]}:continue
                 rows=picks(A,rid,d);ok=False
                 for p,q in zip(rows,rows[1:]):
                     if p['node']==q['node']:continue
@@ -194,7 +187,7 @@ def on_date(A):
             if ok:ds.remove(d)
         if not ds:del gaps[l,e]
     # 사유를 적은 예외 (data/overrides/invariant_exceptions.json, 사용자 결정)
-    EXC=json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','overrides','invariant_exceptions.json'),encoding='utf-8'))['on_date']
+    EXC=ovr('invariant_exceptions.json')['on_date']
     for x in EXC:
         if x.get('provisional'):print('  임시 예외',x['line'],x['a'],x['b'],x['from'],x['to'])
         for (l,e),ds in list(gaps.items()):
@@ -222,11 +215,17 @@ def sums(A):
 def phantoms(A):
     """한 계통에서 기간이 겹치고 1.5 km 안에 선 두 정차 노드가 이름(지금·옛 이름)을 함께 가지면 같은 역이 두 번 들어간 것이다.
     南海本線 住吉公園(住吉大社의 옛 이름이 따로 정차역이 됨) 같은 꼴을 막는다 (가짜 역 전수 검증 2026-11-09). 역 이전 쌍(node_move)은 뺀다"""
-    import math,re,unicodedata
-    def norm(t):return re.sub(r'（[^）]*）$','',unicodedata.normalize('NFKC',t or '')).replace('ヶ','ケ')
+    import re
+    # 괄호 꼬리는 NFKC로 반각이 된다
+    def norm(t):return re.sub(r'[（(][^）)]*[）)]$','',variants(t))
+    # 확실한 쪽만 본다: 시작은 가장 늦은 날, 끝은 가장 이른 날
     def lo(v,end=False):
-        if v in (None,'ongoing'):return '9999' if end else '0000'
-        return v.strip('[')[:10].replace('XX','01')
+        if v in (None,'ongoing'):return MAXD if end else '0000-00-00'
+        return lohi(v)[0 if end else 1]
+    # 빼는 기간(다른 이름이던 때, 서지 않던 때)은 넓은 쪽으로 본다: 시작은 가장 이른 날, 끝은 가장 늦은 날
+    def wide(v,end=False):
+        if v in (None,'ongoing'):return MAXD if end else '0000-00-00'
+        return lohi(v)[1 if end else 0]
     raw=collections.defaultdict(list)
     # 노선별 이름(그 노선에서만 쓰는 표기, 越美南線 시절 母野의 木尾)은 그 노선 계통에서만 본다
     for n,t,f,u,l in A.db.execute("select entity_id,text,valid_from,valid_to,line_id from nm.name where entity_type='node' and lang='ja'"):raw[n].append((norm(t),f,u,l))
@@ -234,18 +233,18 @@ def phantoms(A):
     # 기간 없는 지금 이름은 그 노드의 기간 있는 다른 이름이 쓰이던 때를 뺀 나머지에만 쓴다 (竹鼻: 1929~1951은 栄町)
     texts=collections.defaultdict(list)
     for n,rows in raw.items():
-        dated=sorted((lo(f),lo(u,True)) for t,f,u,l in rows if (f or u) and not l)
+        dated=sorted((wide(f),wide(u,True)) for t,f,u,l in rows if (f or u) and not l)
         for t,f,u,l in rows:
             if f or u or l:texts[n].append((t,lo(f),lo(u,True),l));continue
-            at='0000'
+            at='0000-00-00'
             for f2,u2 in dated:
                 if f2>at:texts[n].append((t,at,f2,None))
                 at=max(at,u2)
-            if at<'9999':texts[n].append((t,at,'9999',None))
+            if at<MAXD:texts[n].append((t,at,MAXD,None))
     pos={n:(la,lo) for n,la,lo in A.db.execute("select node_id,lat,lon from node_position where lat is not null")}
     moved={frozenset(x) for x in A.db.execute("select old_node,new_node from node_move")}
     gaps=collections.defaultdict(list)
-    for r_,n_,g0,g1 in A.db.execute("select route_id,node_id,gap_from,gap_to from route_stop_gap"):gaps[(r_,n_)].append((lo(g0),lo(g1,True)))
+    for r_,n_,g0,g1 in A.db.execute("select route_id,node_id,gap_from,gap_to from route_stop_gap"):gaps[(r_,n_)].append((wide(g0),wide(g1,True)))
     bad=[]
     for rid,st in A._stops.items():
         S=[x for x in st if x['is_stop']];ln=A.routes[rid]['line_id']
@@ -253,8 +252,7 @@ def phantoms(A):
             for b in S[i+1:]:
                 if a['node_id']==b['node_id'] or frozenset((a['node_id'],b['node_id'])) in moved:continue
                 if a['node_id'] not in pos or b['node_id'] not in pos:continue
-                (y1,x1),(y2,x2)=pos[a['node_id']],pos[b['node_id']]
-                if math.hypot((y1-y2)*111.2,(x1-x2)*111.2*math.cos(math.radians(y1)))>1.5:continue
+                if dist_m(*pos[a['node_id']],*pos[b['node_id']])>1500:continue
                 if not(lo(a['valid_from'])<lo(b['valid_to'],True) and lo(b['valid_from'])<lo(a['valid_to'],True)):continue
                 f0=max(lo(a['valid_from']),lo(b['valid_from']));u0=min(lo(a['valid_to'],True),lo(b['valid_to'],True))
                 # 정차 기간 사이 서지 않던 때(route_stop_gap)는 겹침이 아니다 (滋賀里 1945~1955 坂本方 400m 이설 동안 옛 자리 정차 없음)
@@ -291,7 +289,7 @@ def cuts(A,n=6000):
     for _ in range(n):
         rid=r.choice(routes);ds=dates_of(A,rid)
         d=r.choice(ds) if ds and r.random()<.7 else None
-        rows=[x for x in picks(A,rid,d) if not 0]
+        rows=picks(A,rid,d)
         if len(rows)<4:skip+=1;continue
         idx=sorted(r.sample(range(len(rows)),2))
         direction=r.choice(['seq_up','seq_down']) if A.routes[rid]['closed'] else None

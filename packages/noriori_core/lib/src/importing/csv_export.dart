@@ -5,10 +5,13 @@ import '../backup/backup_codec.dart';
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../ids.dart';
+import '../name/name_lookup.dart';
 import '../network/network.dart';
+import '../network/network_data.dart';
 import '../network/route_resolver.dart';
 import '../records/record.dart';
 import 'cp932.dart';
+import 'csv_import.dart';
 import 'noritsubushi_csv.dart';
 
 const _compatColumns = ['会社名', '路線名', '乗車開始駅', '乗車終了駅', '乗車キロ', '乗車日'];
@@ -46,6 +49,10 @@ final class ExportNames {
     required this.routes,
     required this.nodes,
     this.routeStations = const {},
+    this.nodeRows = const {},
+    this.nodeAliases = const {},
+    this.routeNames = const {},
+    this.services = const {},
   });
 
   final Map<String, String> operators;
@@ -57,6 +64,18 @@ final class ExportNames {
 
   /// 계통 한정 역 대응을 거꾸로 쓴 것: 계통 ID → 노드 ID → 노리츠부시 역 이름(가져오기 대응표 stations와 짝, 5회차 2026-11-24)
   final Map<String, Map<String, String>> routeStations;
+
+  /// 역의 기간·노선별 이름. 그 계통에서 마지막으로 영업한 날의 이름으로 적는다.
+  final Map<String, List<NameRow>> nodeRows;
+
+  /// 노리츠부시가 다르게 적는 역 이름(`難波`, `我孫子`).
+  final Map<String, String> nodeAliases;
+
+  /// 계통의 노리츠부시 노선명을 쓸 차례대로. 괄호가 구간이면(`根室本線 (新得～根室)`) 탄 구간이 드는 이름을 쓴다.
+  final Map<String, List<String>> routeNames;
+
+  /// 노리츠부시가 한 노선으로 적는 운행 계통의 이름(대응표). 그 운행 계통으로 탄 기록은 한 행이다.
+  final Map<String, String> services;
 }
 
 /// 호환판 한 행.
@@ -98,6 +117,37 @@ String _line(Iterable<Object?> cells) => '${cells.map(_cell).join(',')}\n';
 
 String _km(int meters) => (meters / 1000).toStringAsFixed(1);
 
+/// 호환판 한 행이 되는 구간.
+final class _Piece {
+  const _Piece(this.company, this.line, this.route, this.from, this.to, this.meters, this.day, this.edges, this.fromLabel, this.toLabel, {String? lastRoute})
+      : lastRoute = lastRoute ?? route;
+
+  final String company;
+  final String line;
+  final String route;
+
+  /// 합친 구간의 끝이 있는 계통.
+  final String lastRoute;
+  final String from;
+  final String to;
+  final int meters;
+  final String day;
+  final List<String> edges;
+  final String fromLabel;
+  final String toLabel;
+
+  /// 다음 구간이 이어지는 한 행인가. 되돌아간 구간은 합치지 않는다.
+  bool continues(_Piece next, {required bool service}) =>
+      edges.isNotEmpty &&
+      next.edges.isNotEmpty &&
+      day == next.day &&
+      (service || (to == next.from && company == next.company && line == next.line && route == next.route)) &&
+      !next.edges.any(edges.contains);
+
+  _Piece join(_Piece next) => _Piece(company, line, route, from, next.to, meters + next.meters, day, [...edges, ...next.edges], fromLabel, next.toLabel,
+      lastRoute: next.lastRoute);
+}
+
 final class CsvExporter {
   CsvExporter(this.network, this.names) : _resolver = RouteResolver(network);
 
@@ -119,10 +169,71 @@ final class CsvExporter {
     );
   }
 
-  String _lineName(String lineId, String routeId) =>
-      names.routes[routeId] ?? names.lines[lineId] ?? lineId;
+  /// 탄 구간의 노리츠부시 노선명. 괄호가 구간인 이름은 그 구간 안에서만 쓴다
+  /// 노리츠부시의 괄호는 반각이고 앞을 띈다.
+  String _lineName(String lineId, String routeId, String from, String to) =>
+      _nameOf(lineId, routeId, from, to).replaceAll(RegExp(' ?（'), ' (').replaceAll('）', ')');
+
+  String _nameOf(String lineId, String routeId, String from, String to) {
+    for (final name in names.routeNames[routeId] ?? const <String>[]) {
+      final span = _span(name, routeId);
+      if (span == null) return name;
+      final (lo, hi) = span;
+      if ([from, to].every((node) => _seqs(routeId, node).any((seq) => lo <= seq && seq <= hi))) return name;
+    }
+    return names.routes[routeId] ?? names.lines[lineId] ?? lineId;
+  }
+
+  Iterable<int> _seqs(String routeId, String node) =>
+      [for (final stop in network.stops(routeId)) if (stop.node == node) stop.seq];
+
+  /// 이름의 괄호가 그 계통의 두 역이면 그 사이의 순번.
+  (int, int)? _span(String name, String routeId) => _spans['$routeId\u0000$name'] ??= () {
+        final inner = RegExp(r'[(（]([^)）]*)[)）]$').firstMatch(name)?.group(1);
+        final ends = inner?.split(RegExp('[～〜・-]'));
+        if (ends == null || ends.length != 2) return null;
+        final seqs = [
+          for (final end in ends)
+            [
+              for (final stop in network.stops(routeId))
+                if (importStationKeys(_station(routeId, stop.node, '')).contains(importKey(end))) stop.seq,
+            ].firstOrNull,
+        ].nonNulls.toList()
+          ..sort();
+        return seqs.length == 2 ? (seqs.first, seqs.last) : null;
+      }();
+  final Map<String, (int, int)?> _spans = {};
 
   String _node(String id, String label) => names.nodes[id] ?? label;
+
+  /// 그 계통에서 노리츠부시가 쓰는 역 이름. 계통 한정 대응이 먼저이고, 다음은 그 노선이 그 구간에서 그 역에 선 마지막 날의 이름이다
+  /// (지금 서면 지금 이름, 끝난 구간은 끝난 때의 이름: 二俣線의 遠江二俣). 표기만 다른 역은 노리츠부시의 표기다.
+  String _station(String routeId, String id, String label, {String lineId = '', List<String> edges = const []}) {
+    final fixed = names.routeStations[routeId]?[id];
+    if (fixed != null) return fixed;
+    final last = _lastDay(routeId, id, lineId, edges);
+    final rows = names.nodeRows[id] ?? const [];
+    final then = last == null ? null : pickName(rows, lineId: network.routes[routeId]?.lineId, date: last);
+    // 노리츠부시는 仮乗降場을 `興津(仮)`로 적는다
+    return then == null || then == pickName(rows) ? names.nodeAliases[id] ?? _node(id, label) : then.replaceFirst(RegExp(r'仮乗降場$'), '(仮)');
+  }
+
+  /// 그 노선이 그 구간에서 그 역에 선 마지막 날. 지금도 서면 없다.
+  String? _lastDay(String routeId, String node, String lineId, List<String> edges) {
+    String? first(Iterable<String> days) => days.isEmpty ? null : days.reduce((a, b) => a.compareTo(b) < 0 ? a : b);
+    String? last(Iterable<NetPeriod> periods) =>
+        periods.isEmpty || periods.any((period) => !period.ended)
+            ? null
+            : periods.map((period) => period.toHi!).reduce((a, b) => a.compareTo(b) > 0 ? a : b);
+    final end = first([
+      ?last([for (final stop in network.stops(routeId)) if (stop.node == node) stop.period]),
+      for (final edge in edges) ...[
+        ?network.endOf(edge),
+        ?last([for (final attr in network.attrsOf(edge, lineId)) attr.period]),
+      ],
+    ]);
+    return end == null ? null : dayBefore(end);
+  }
 
   String _operatorOf(String edge, String lineId, DateSpan? date) {
     final rows = network.attrsOf(edge, lineId);
@@ -131,54 +242,75 @@ final class CsvExporter {
     return (attr ?? rows.last).operatorId;
   }
 
-  /// 호환판은 (사업자, 노선, 계통)마다 한 행이다.
+  /// 호환판은 (사업자, 노선, 계통)마다 한 행이다. 이어 탄 구간은 leg가 나뉘어도 한 행이고,
+  /// 노리츠부시가 한 노선으로 적는 운행 계통(대응표)으로 탄 기록은 통째로 한 행이다.
   List<CompatRow> rows(Ride ride) {
     final raw = ride.dateInput;
     final span = raw == null ? null : DateSpan.parse(raw);
-    final out = <CompatRow>[];
+    final service = ride.serviceId == null ? null : names.services[ride.serviceId!.value];
+    final pieces = <_Piece>[];
     for (final leg in ride.legs) {
       final expansion = _expand(ride, leg);
       final day = !expansion.demoted && span != null && span.isDay ? raw! : _noDate;
-      // 연도만 아는 날짜는 코멘트 끝에 원래 값을 덧붙인다
-      final kept = day == _noDate && raw != null ? dateLabel(raw, decade: (year) => '$year年代') : null;
-      final comment = [?ride.note, ?kept].join(' ');
-      CompatRow row(String company, String lineId, String from, String to, int meters) => CompatRow(
-            company: names.operators[company] ?? company,
-            line: _lineName(lineId, leg.routeId.value),
-            from: _node(from, leg.fromLabel),
-            to: _node(to, leg.toLabel),
-            meters: meters,
-            date: day,
-            comment: comment.isEmpty ? null : comment,
-          );
       if (!expansion.saved || expansion.edges.isEmpty) {
-        out.add(row('', leg.lineId.value, leg.fromNode.value, leg.toNode.value, 0));
+        pieces.add(_Piece('', leg.lineId.value, leg.routeId.value, leg.fromNode.value, leg.toNode.value, 0, day, const [], leg.fromLabel, leg.toLabel));
         continue;
       }
-      final lineOf = {
+      final ownerOf = {
         for (final part in expansion.legs)
-          for (final edge in part.edges) edge: part.lineId,
+          for (final edge in part.edges) edge: (part.lineId, part.routeId),
       };
+      (String, String) owner(String edge) => ownerOf[edge] ?? (leg.lineId.value, leg.routeId.value);
       final nodes = expansion.nodes;
       var start = 0;
       for (var i = 0; i < expansion.edges.length; i++) {
         final edge = expansion.edges[i];
-        final line = lineOf[edge] ?? leg.lineId.value;
+        final (line, route) = owner(edge);
         final company = _operatorOf(edge, line, expansion.date);
         final next = i + 1 < expansion.edges.length ? expansion.edges[i + 1] : null;
-        final sameNext = next != null &&
-            (lineOf[next] ?? leg.lineId.value) == line &&
-            _operatorOf(next, line, expansion.date) == company;
-        if (sameNext) continue;
-        final meters = network.metersOf(expansion.edges.sublist(start, i + 1), lineId: line);
-        // 한 바퀴처럼 노드 수가 다른 경로는 기록의 양 끝을 쓴다
-        final from = start < nodes.length ? nodes[start] : leg.fromNode.value;
-        final to = i + 1 < nodes.length ? nodes[i + 1] : leg.toNode.value;
-        out.add(row(company, line, from, to, meters));
+        if (next != null && owner(next) == (line, route) && _operatorOf(next, line, expansion.date) == company) continue;
+        final edges = expansion.edges.sublist(start, i + 1);
+        pieces.add(_Piece(
+          company,
+          line,
+          route,
+          // 한 바퀴처럼 노드 수가 다른 경로는 기록의 양 끝을 쓴다
+          start < nodes.length ? nodes[start] : leg.fromNode.value,
+          i + 1 < nodes.length ? nodes[i + 1] : leg.toNode.value,
+          network.metersOf(edges, lineId: line, date: expansion.date),
+          day,
+          edges,
+          leg.fromLabel,
+          leg.toLabel,
+        ));
         start = i + 1;
       }
     }
-    return out;
+    final out = <_Piece>[];
+    for (final piece in pieces) {
+      if (out.isNotEmpty && out.last.continues(piece, service: service != null)) {
+        out.add(out.removeLast().join(piece));
+      } else {
+        out.add(piece);
+      }
+    }
+    return [
+      for (final piece in out)
+        () {
+          // 연도만 아는 날짜는 코멘트 끝에 원래 값을 덧붙인다
+          final kept = piece.day == _noDate && raw != null ? dateLabel(raw, decade: (year) => '$year年代') : null;
+          final comment = [?ride.note, ?kept].join(' ');
+          return CompatRow(
+            company: names.operators[piece.company] ?? piece.company,
+            line: service ?? _lineName(piece.line, piece.route, piece.from, piece.to),
+            from: _station(piece.route, piece.from, piece.fromLabel, lineId: piece.line, edges: piece.edges),
+            to: _station(piece.lastRoute, piece.to, piece.toLabel, lineId: piece.line, edges: piece.edges),
+            meters: piece.meters,
+            date: piece.day,
+            comment: comment.isEmpty ? null : comment,
+          );
+        }(),
+    ];
   }
 
   String compat(Iterable<Ride> rides) {
@@ -220,9 +352,9 @@ final class CsvExporter {
         out.write(
           _line([
             names.operators[company] ?? company,
-            _lineName(leg.lineId.value, leg.routeId.value),
-            names.routeStations[leg.routeId.value]?[leg.fromNode.value] ?? _node(leg.fromNode.value, leg.fromLabel),
-            names.routeStations[leg.routeId.value]?[leg.toNode.value] ?? _node(leg.toNode.value, leg.toLabel),
+            _lineName(leg.lineId.value, leg.routeId.value, leg.fromNode.value, leg.toNode.value),
+            _station(leg.routeId.value, leg.fromNode.value, leg.fromLabel),
+            _station(leg.routeId.value, leg.toNode.value, leg.toLabel),
             _km(expansion.meters ?? 0),
             day,
             ride.note,
