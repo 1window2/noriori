@@ -144,6 +144,19 @@ def _reloc_ok(e,L):
     fr_,to_=m.execute('select from_node,to_node from edge where id=?',(e,)).fetchone()
     return any(lohi(L['valid_to'])[0] in _MVD.get(n_,()) for n_ in (fr_,to_))
 put('운휴 뒤 재개 없이 닫힘(운휴 시작으로 소급 안 됨)',[(e,ln(attr[e][0]['line_id']) if attr.get(e) else '',v[-1]['valid_from'],v[-1]['valid_to']) for e,v in LR.items() if v[-1]['status']=='suspended' and v[-1]['valid_to']!=ON and not _reloc_ok(e,v[-1])],30)
+# K221 이전 쌍의 틈 (9회차, 설계 audit9-relocation-during-suspension-design.md): 옛 자리의 승객 정차가 이전일보다 먼저 끝나면 그 사이 그 역이 일람에 없다.
+# 운휴 중 이설이면 컴파일이 옛 자리를 이전일까지 운휴로 잇는다. 운휴가 아닌 실제 틈(楓 1981)은 moved.json 행의 gap에 사유를 적은 쌍만이다. gap을 적었는데 틈이 없어도 오류다
+_gap221=[];_nogap221=[]
+for mv_ in OVR('moved.json'):
+    hi_=m.execute('select max(valid_to_hi) from route_stop where node_id=? and is_stop=1',(mv_['old'],)).fetchone()[0]
+    if hi_ is None:
+        if mv_.get('gap'):_nogap221.append((mv_['old'],mv_['new'],mv_['date'],'옛 자리에 승객 정차 행 없음'))
+        continue
+    gap_=hi_<lohi(mv_['date'])[0]
+    if gap_ and not mv_.get('gap'):_gap221.append((nn(mv_['old']),mv_['old'],mv_['new'],hi_,mv_['date']))
+    if mv_.get('gap') and not gap_:_nogap221.append((mv_['old'],mv_['new'],mv_['date'],hi_))
+put('K221 이전 쌍의 옛 자리 정차가 이전일보다 먼저 끝남(운휴 중 이설이면 이전일까지 운휴, 실제 틈이면 moved.json gap)',_gap221,30)
+put('K221 moved.json gap을 적었는데 틈이 없음',_nogap221,30)
 put('법적 폐지가 닫힌 날보다 늦은데 사유 abolished',[(e,ln(attr[e][0]['line_id']) if attr.get(e) else '',L['valid_to'],L['legal_abolition']) for e,L in life.items() if L['close_reason']=='abolished' and L['legal_abolition'] and L['valid_to']!=ON and (lohi(L['legal_abolition'])[0] or '')>(lohi(L['valid_to'])[1] or '9999')],30)
 put('폐지 사유 없는 폐지 edge',[e for e,L in life.items() if L['valid_to']!=ON and not L['close_reason']])
 put('현행 edge에 폐지 사유',[e for e,L in life.items() if L['valid_to']==ON and L['close_reason']])
@@ -531,6 +544,8 @@ for l,v in frag.items():
     live=[e for e in allp[l] if any((a['valid_from_hi'] or '0000')<=TODAY<a['valid_to_hi'] for a in attr[e] if a['line_id']==l)]
     if len({f(E[e][0]) for e in live})>1:rows.append((ln(l),v,'한 번도 이어진 적 없는 조각'))
 put('오늘 영업 구간이 끊긴 노선',rows,40)
+# 오늘 조각이 하나뿐인 노선의 split_today 예외는 쓰이지 않는 행이다(원인이 고쳐짐). 남겨 두면 새로 끊긴 것을 가린다 (9회차 B2-08)
+put('쓰이지 않는 예외 행(invariant_exceptions.json split_today)',[l for l in sorted(SPLIT_OK) if frag.get(l,{}).get(TODAY,1)<=1],20)
 # ---- 공개 노드와 이름
 pub={r[0] for r in m.execute('select id from node_public')}
 nm=collections.defaultdict(dict)
@@ -2099,11 +2114,12 @@ for rid,s in rstop.items():
         both=[(max(a,BASE),min(b,TODAY)) for a,b in both if max(a,BASE)<min(b,TODAY)]
         if not both:continue
         par_=[e2 for e2 in EINC[u]&EINC[v]]
-        op=_ivs_union([iv for e2 in par_ for iv in _open_iv(e2)]) if all(LR.get(e2) for e2 in par_) else None
+        # 운휴 기간은 뺀다: 운휴 중에는 정차 행이 이어지고 칸만 운휴인 것이 규칙이라(DESIGN §17) 어긋남이 아니다. 칸이 아예 없는 날만 남긴다 (9회차 B2-02: 1,593건 가운데 운휴 아닌 것만)
+        op=_ivs_union([iv for e2 in par_ for iv in _open_iv(e2)]+[((r['valid_from_lo'] or '0000-01-01'),(r['valid_to_hi'] or '9999-12-31') if r['valid_to']!=ON else '9999-12-31') for e2 in par_ for r in LR.get(e2,[]) if r['status']=='suspended']) if all(LR.get(e2) for e2 in par_) else None
         if op is None:continue
         un=[(c,d) for c,d in _ivs_minus(both,op) if _d(c) and _d(d) and (_d(d)-_d(c)).days>=2]
         if un:rows.append((rid,nn(u),nn(v),e,un[0]))
-put('K63 이웃 두 정차역이 함께 서는 날에 그 사이 칸이 영업하지 않음(병주 칸 없음, 확인 목록)',rows,30,lvl='warn')
+put('K63 이웃 두 정차역이 함께 서는 날에 그 사이 칸이 없음(운휴 제외, 병주 칸 없음, 확인 목록)',rows,60,lvl='warn')
 # compile _all_own과 다른 점: 소속 기간에 더해 칸이 영업 중인 날만 남은 칸으로 센다
 # K65 같은 노선 다른 계통으로의 분기인데 그 계통의 그날 남은 칸이 모두 이 계통 칸 (3회차 kanto_3-22 (1) 外房線 蘇我)
 rows=[]
@@ -3156,7 +3172,7 @@ put('K219 모든 열이 같은 행이 둘 이상인 표',rows,30)
 put('K219 seed_line이 그 칸 소속 행의 노선이 아님(소속 노선이 하나인 칸)',[(r_[0],r_[1],r_[2]) for r_ in m.execute("select e.id,e.seed_line,min(x.line_id) from edge e join edge_attr x on x.edge_id=e.id group by e.id having count(distinct x.line_id)=1 and e.seed_line!=min(x.line_id)")],20)
 put('K219 어느 칸·노선 이력에도 쓰이지 않는 사업자(확인 목록)',[r_[0] for r_ in m.execute("select id from operator where id not in (select operator_id from edge_attr where operator_id is not null) and id not in (select operator_id from line_period where operator_id is not null)")],20,lvl='warn')
 _ss219=collections.defaultdict(list)
-for r_ in m.execute('select route_id,seq,node_id,valid_from_lo,valid_to_hi,style from route_stop_select'):_ss219[r_[0],r_[1],r_[2]].append(tuple(r_)[3:])
+for r_ in m.execute('select route_id,seq,node_id,valid_from_hi,valid_to_lo,style from route_stop_select'):_ss219[r_[0],r_[1],r_[2]].append(tuple(r_)[3:])   # 확실히 겹칠 때만: 범위 날짜가 맞닿은 두 행은 겹침이 아니다
 put('K219 route_stop_select 한 행 자리에 기간이 겹치는 서로 다른 표시(확인 목록)',[(k_[0],k_[2],a_,b_) for k_,L_ in sorted(_ss219.items()) for i_,a_ in enumerate(L_) for b_ in L_[i_+1:] if a_[0]<b_[1] and b_[0]<a_[1] and a_[2]!=b_[2]],20,lvl='warn')
 # K220 보정 파일이 가리키는 ID가 원본·DB·개명 표 어디에도 없음 (DB-13). 적용 여부는 컴파일이 파일마다 본다(…_unused·…_unknown). 여기서는 값이 통째로 ID 꼴인 글자만 본다
 import glob as _glob

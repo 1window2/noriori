@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-# 감사·점검 도구가 함께 쓰는 규칙 값. 생성기·컴파일과 같은 뜻이어야 하는 값은 여기 하나에 둔다
+# 생성기·컴파일·감사·점검 도구가 함께 쓰는 규칙 값(기준일, 보정 파일 읽기, 거리 식, 문턱, 선로 방식 묶음). 같은 뜻이어야 하는 값은 여기 하나에만 둔다
+# (9회차 A12: compile·gen_wiki·gen_source·gen_n05도 여기 것을 쓴다. 도구마다 따로 식·리터럴을 두지 않는다)
 import json,os,re,math,unicodedata
 from lib import ROOT,lohi
 _AS=json.load(open(os.path.join(ROOT,'data','overrides','as_of.json'),encoding='utf-8'))
@@ -37,10 +38,10 @@ def ended_before_floor(to):
     """기록 기준일 전에 끝났는가 (끝날은 그날부터 없음)"""
     return dhi(to)<=FLOOR
 
-# ---- 선로 방식 묶음 (compile _SYSCLS와 같은 뜻, DESIGN §2.9). 철도·지하철·노면전차는 같은 바퀴·레일 방식이라 궤간이 같으면 이어질 수 있다
+# ---- 선로 방식 묶음 (compile·감사가 함께 읽는다, DESIGN §2.9). 철도·지하철·노면전차는 같은 바퀴·레일 방식이라 궤간이 같으면 이어질 수 있다
 SYSCLS={'rail':'rail','subway':'rail','tram':'rail','third_rail':'third_rail','agt':'agt','monorail':'monorail','maglev':'maglev','linear':'linear','cable':'cable','rubber_guided':'rubber_guided','guideway_bus':'guideway_bus','trolley':'trolley','bus':'bus'}
 def turn_limit(type_a,type_b):
-    """이어짐으로 보는 가장 작은 선형 각(도). 노면전차끼리는 길모퉁이에서 꺾여 이어지므로 되돌아가는 각만 뺀다 (compile sharp_c와 같은 값)"""
+    """이어짐으로 보는 가장 작은 선형 각(도). 노면전차끼리는 길모퉁이에서 꺾여 이어지므로 되돌아가는 각만 뺀다 (compile sharp_c·gen_wiki sharp가 이 함수를 부른다)"""
     return 30 if type_a==type_b=='tram' else 75
 
 # ---- 이름. 글자만 다른 같은 이름(이체자)과 역 꼬리
@@ -60,7 +61,12 @@ def dist_m(lat1,lon1,lat2,lon2):
     p1,l1,p2,l2=map(math.radians,(lat1,lon1,lat2,lon2))
     h=math.sin((p2-p1)/2)**2+math.cos(p1)*math.cos(p2)*math.sin((l2-l1)/2)**2
     return 6371000*2*math.asin(math.sqrt(h))
-# 같은 역·환승 문턱(m). same_group: 다른 사업자인데 이름만 같은 묶음, name: 이름·역 문서 근거 환승, near: 근거 없이 가까움 (compile hub_rule과 같은 값)
+# 위도 1도의 길이(m). dist_m과 같은 지구 반지름
+M_PER_DEG=6371000*math.pi/180
+def plane(lat):
+    """그 위도에서 (경도 1도, 위도 1도)의 길이(m). 가까운 점들을 평면에 놓고 선분 투영·수선 거리를 잴 때만 쓴다(두 점 거리는 dist_m)"""
+    return (M_PER_DEG*math.cos(math.radians(lat)),M_PER_DEG)
+# 같은 역·환승 문턱(m). same_group: 다른 사업자인데 이름만 같은 묶음, name: 이름·역 문서 근거 환승, near: 근거 없이 가까움 (compile hub_rule·_far가 이 값을 읽는다)
 NEAR={'same_group':400,'name':500,'near':150}
 
 # ---- 선로 연결 없음 판정 (hand_tables JUNCTION_NOT·NOCONT)

@@ -188,14 +188,23 @@ def on_date(A):
         if not ds:del gaps[l,e]
     # 사유를 적은 예외 (data/overrides/invariant_exceptions.json, 사용자 결정)
     EXC=ovr('invariant_exceptions.json')['on_date']
+    unused=[]
     for x in EXC:
         if x.get('provisional'):print('  임시 예외',x['line'],x['a'],x['b'],x['from'],x['to'])
+        hit=0
         for (l,e),ds in list(gaps.items()):
             ed=A.edges[e]
             if l==x['line'] and {ed['from_node'],ed['to_node']}=={x['a'],x['b']}:
+                hit+=sum(1 for d in ds if x['from']<=d<=x['to'])
                 ds=[d for d in ds if not x['from']<=d<=x['to']]
                 if ds:gaps[l,e]=ds
                 else:del gaps[l,e]
+        # 걸리는 날이 하나도 없는 예외 행은 원인이 고쳐진 것이다. 남겨 두면 같은 구간의 새 회귀를 가리므로 지워야 한다 (9회차 B2-08)
+        # 쓰이지 않는 까닭을 아직 못 가린 행은 unused(조사 대기 사유)를 적어 둔다. unused를 적었는데 걸리는 날이 생기면 그것도 오류다(칸을 뗄 것)
+        if bool(hit)==bool(x.get('unused')):unused.append((x['line'],x['a'],x['b'],x['from'],x['to'],'걸리는 날 없음' if not hit else 'unused인데 걸리는 날 있음'))
+    if unused:
+        for u in unused:print('  쓰이지 않는 예외 행(invariant_exceptions.json on_date에서 지우거나 unused 사유를 적을 것)',*u)
+        FAIL['쓰이지 않는 on_date 예외 행']+=len(unused)
     print(f'[날짜별 도달성] 펼치기 {calls}회, {time.time()-t:.0f}초, 그날 날짜로 못 넣는 (노선, edge) {len(gaps)}, {sum(A.km[e] for _,e in gaps):.1f}km')
     if gaps:FAIL['그날 날짜로 못 넣는 구간']+=len(gaps)
     return gaps

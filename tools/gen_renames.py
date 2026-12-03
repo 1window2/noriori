@@ -167,9 +167,11 @@ json.dump(out,open(os.path.join(CAND,'renames.json'),'w',encoding='utf-8'),ensur
 LD=re.compile(r'^[*#:\s]*'+D)
 MD=re.compile(r'^[*#:\s]*(\d{1,2})月(?:\s*(\d{1,2})日)?')
 lines_out={}
+# 깨진 캐시(쓰다 끊긴 gz)를 조용히 건너뛰면 그 노선 문서의 개칭 이력이 오류 없이 빠진다. 하나라도 못 읽으면 멈춘다 (9회차 B2-13, gen_wiki·gen_n05·gen_old와 같게)
+_badcache=[]
 for f in sorted(glob.glob(os.path.join(IMP,'wiki','*.json.gz'))):
     try:d_=json.load(gzip.open(f,'rt',encoding='utf-8'))
-    except (OSError,ValueError):continue
+    except (OSError,ValueError,EOFError) as e_:_badcache.append((os.path.basename(f),type(e_).__name__));continue
     wt=d_.get('wikitext') or ''
     # 歴史·沿革·年表 절마다 (같은 깊이 이상의 다음 절에서 끝낸다). 年表가 歴史 아래 하위 절이거나 따로 있는 문서가 다 있다
     body=''
@@ -192,3 +194,4 @@ for f in sorted(glob.glob(os.path.join(IMP,'wiki','*.json.gz'))):
     if rows:lines_out[os.path.basename(f)[:14]]=dict(title=d_.get('title'),rows=rows)
 json.dump(lines_out,open(os.path.join(CAND,'renames_lines.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
 print('역명 변경 문서',len(out),'행',sum(len(v) for v in out.values()),'이어지지 않아 뺌',skip,'노선 문서',len(lines_out),'쌍',sum(len(v['rows']) for v in lines_out.values()),dict(stat))
+if _badcache:raise SystemExit(f'읽지 못한 위키 캐시 {len(_badcache)}개(다시 받을 것): {_badcache[:10]}')

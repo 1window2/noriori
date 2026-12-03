@@ -761,7 +761,7 @@
 | R:64 | wiki_kana.py | 구현됨 | tools/wiki_kana.py |
 | R:69 | 같은 sha256의 받은 날 유지 | 구현됨 | tools/lock_sources.py |
 | R:69 | 옛 역 후보는 candidates/wiki_insert.json, 계속 쓰려면 overrides/로 | 구현됨 | data/candidates/wiki_insert.json, data/overrides/wiki_insert.json |
-| R:69 | audit_check.py가 감사 항목을 DB에서 재확인 | 구현됨 | tools/audit_check.py |
+| R:69 | 감사 항목을 DB에서 재확인 | 구현됨 | tools/audit_db.py, tools/dev/regression/run.py (audit_check.py는 9회차에 지움) |
 | R:77 | source 값 noritsubushi | 구현됨 | names.name.source |
 | R:78 | source 값 wikipedia, wikipedia:<revid> | 구현됨 | 같음 |
 | R:79 | source 값 station_database | 구현됨 | 같음 |

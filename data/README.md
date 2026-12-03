@@ -21,7 +21,7 @@ python3 -I tools/status.py
 - `imports/`가 있으면: 옛 폐선(station_database, N05 교차 검증) → 시드 생성 → 위키 대조 → 시드 재생성(옛 역 삽입) → 위키 대조 → 판 기록 → 컴파일 → 선형 → 컴파일 → 타일 → 검증 → 선형 검사
 - `imports/`가 없으면 (깨끗한 체크아웃): 생성을 건너뛴다고 알리고 저장소의 `source/`를 컴파일하고 검증합니다. 원천이 필요한 대조는 건너뜁니다. `candidates/`도 없어도 됩니다.
 
-결과는 `build/master.sqlite`, `build/names.sqlite`, `build/rail.pmtiles`, `build/rail-osm.pmtiles`, `build/base.pmtiles`, `build/glyph-*.pbf`, `build/pack-master.sqlite`(앱이 읽지 않는 표를 뺀 배포판), `build/manifest.json`, `build/report.json`, `build/verify.json`, `build/check_geometry.json`입니다. 타일·글리프·`pack-master.sqlite`·`manifest.json`은 tippecanoe가 있어야 만들어집니다. 없으면 그렇게 알리고 넘어갑니다. 쓴 판은 `sources.lock`에 있습니다.
+결과는 `build/master.sqlite`, `build/names.sqlite`, `build/rail.pmtiles`, `build/rail-osm.pmtiles`, `build/base.pmtiles`, `build/glyph-*.pbf`, `build/pack-master.sqlite`(앱이 읽는 표만 넣은 배포판. 허용 목록은 `tools/gen_tiles.py` `PACK_TABLES`), `build/manifest.json`, `build/report.json`, `build/verify.json`, `build/check_geometry.json`입니다. 타일·글리프·`pack-master.sqlite`·`manifest.json`은 tippecanoe가 있어야 만들어집니다. 없으면 그렇게 알리고 넘어갑니다. 쓴 판은 `sources.lock`에 있습니다.
 
 `tools/check_geometry.py`는 현행 구간의 선형 없음, 길이 비율, 끝점과 역의 거리, 이웃 끝 간격, 역과 선로의 거리, 되돌아가는 꺾임을 재고 기준을 넘으면 실패합니다. 예외는 `overrides/geometry_exceptions.json`에 사유와 함께 적은 것만 허용하고, 쓰이지 않게 된 예외도 실패로 봅니다.
 
@@ -126,7 +126,7 @@ python3 -I tools/osm_fetch.py                                    # OSM 선로. O
 python3 -I tools/osm_fetch.py railbed                            # OSM 폐선 노반. 철도 태그 없이 길로 그려진 것 (○○線廃線跡, 자전거길)
 ```
 
-받은 뒤 `bash tools/all.sh`를 돌리면 `sources.lock`이 갱신됩니다. 같은 sha256의 받은 날은 유지합니다. 위키 노선도에서 새로 나온 옛 역 후보는 `candidates/wiki_insert.json`에 쌓이고, 계속 쓰려면 `overrides/wiki_insert.json`으로 옮깁니다. `tools/audit_check.py`는 감사 항목을 DB에서 다시 확인합니다.
+받은 뒤 `bash tools/all.sh`를 돌리면 `sources.lock`이 갱신됩니다. 같은 sha256의 받은 날은 유지합니다. 위키 노선도에서 새로 나온 옛 역 후보는 `candidates/wiki_insert.json`에 쌓이고, 계속 쓰려면 `overrides/wiki_insert.json`으로 옮깁니다. 감사 지적이 고쳐졌는지는 `tools/audit_db.py`와 `tools/dev/regression/run.py`(회귀 사례)가 다시 확인합니다.
 
 ## 출처 표시
 

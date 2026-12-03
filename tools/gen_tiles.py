@@ -307,13 +307,21 @@ for x in os.listdir(BUILD):
 # 역 이름에 쓰는 글자의 글리프를 앱에 넣는다. 지도 엔진이 한글도 글리프 파일로 그린다 (tools/gen_glyphs.py)
 GLYPHS=sorted(os.listdir(os.path.join(BASE,'glyphs')))
 for x in GLYPHS:shutil.copy(os.path.join(BASE,'glyphs',x),os.path.join(BUILD,x))
-# 앱이 읽지 않는 표는 판에서 뺀다. 도구와 시험은 build/master.sqlite를 그대로 본다 (설계 §14.1)
+# 팩에는 앱이 읽는 표만 넣는다(허용 목록, 9회차 A08). 도구와 시험은 build/master.sqlite를 그대로 본다 (DESIGN §14.1, ARCHITECTURE §4.3)
+# 목록의 원천은 앱 코드다: packages/noriori_core·noriori_store가 SQL에서 읽는 표(master.<표>)와 pack_contract_test.dart의 계약 목록. 앱이 새 표를 읽기 시작하면 여기에 더한다.
+# 컴파일이 새 표를 만들어도 여기 없으면 팩에 들어가지 않는다. 목록에 있는데 DB에 없는 표는 오류다. pack_meta(판·기준일·기록 하한)는 앱이 읽을 값이라 남긴다
+PACK_TABLES=('archive_branch','archive_line','archive_node_link','archive_stop','bus_section','closed_section','denominator_unit','edge','edge_attr','edge_km','edge_km_era',
+ 'edge_km_period','edge_life','edge_one_way','edge_pref','line','line_dup','line_period','map_marker','node','node_move','node_position','operator','pack_meta','route','route_edge',
+ 'route_link','route_link_carryover','route_link_reverse','route_parallel','route_stop','route_stop_carryover','route_stop_gap','route_stop_select','route_temp_window','season_off',
+ 'season_rule','service','service_edition','service_part','service_stop','station_group','station_platform','stop_direction')
 PACK=os.path.join(BUILD,'pack-master.sqlite')
 if os.path.exists(PACK):os.remove(PACK)
 tmp=PACK+'.tmp';shutil.copy(os.path.join(BUILD,'master.sqlite'),tmp)
 db=sqlite3.connect(tmp)
-# 재설계 1단계 표는 앱이 읽기 시작할 때 판에 넣는다 (docs/redesign.md)
-for t in ('edge_shape','junction','denominator','pack_meta','route_stop_period','hub_pair','track_link','line_gauge'):db.execute('drop table '+t)
+_all=[r_[0] for r_ in db.execute("select name from sqlite_master where type='table'")]
+_miss=sorted(set(PACK_TABLES)-set(_all))
+if _miss:raise SystemExit(f'팩 허용 목록의 표가 DB에 없습니다: {_miss}')
+for t in sorted(set(_all)-set(PACK_TABLES)):db.execute(f'drop table "{t}"')
 # 기간 km는 지금 km(노선 시대 km가 있으면 그 값)와 다른 행이 하나라도 있는 칸의 행을 모두 앱에 넣는다. 다른 행만 남기면 값이 돌아온 뒤에 끝난 노선의
 # 「종료 직전 km」(Network._ownedBefore)가 그 앞 값이 된다. 앱은 탑승일 거리에 쓰고, 행이 없는 칸은 지금 값이다 (사용자 결정 2026-12-01)
 db.execute('''delete from edge_km_period where edge_id not in (select p.edge_id from edge_km_period p left join edge_km_era r on r.edge_id=p.edge_id and r.line_id=p.line_id

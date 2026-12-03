@@ -1538,8 +1538,8 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 **데이터 처리** (구조는 ARCHITECTURE §3.4)
 - 구간을 탭해 켤 때 되살릴 조각이 없으면 그 구간만 있는 날짜 없는 기록이 만들어짐. 나중에 날짜를 넣을 수 있음. 끝은 승하차가 아니라 통과로 침 (§2.8 M)
 - 기록의 구간을 끄면 **기록에서 그 구간을 잘라 냄** (`소엔→토베츠`에서 `A→B`를 끄면 `소엔→A`, `B→토베츠` 두 기록). 새 ID 외에는 날짜, 메모, 여정, 열차명, 차번, 가져온 출처, 만든 날이 양쪽에 그대로. 남는 구간이 없으면 삭제 표시
-- 끈 뒤 5초 안에는 되돌리기로 원래대로 돌아감. 끈 구간은 삭제 표시 조각으로 남아 그 뒤에도 날짜째 되살릴 수 있고, 같은 구간을 다시 켜면 그 조각이 살아남
-- 삭제는 삭제 표시라서 복원할 수 있음. 설정의 `삭제한 기록`에서 되살림
+- 끈 뒤 5초 안에는 되돌리기로 원래대로 돌아감. 끈 구간은 삭제 표시 조각으로 남아 그 뒤에도 30일 동안 날짜째 되살릴 수 있고, 같은 구간을 다시 켜면 그 조각이 살아남
+- 삭제는 삭제 표시라서 복원할 수 있음. 설정의 `삭제한 기록`에서 되살림. 되살릴 수 있는 기간은 삭제 뒤 30일이고 화면이 이 기간을 알림. 그 뒤에는 내용을 비운 표시만 남고 365일 뒤에는 표시도 지움 (ARCHITECTURE §3.1, 사용자 결정 2026-12-03)
 - 일괄 전환은 전부 되거나 하나도 안 됨. 덮는 기록 중 하나라도 숨은 노드에서 끊어야 하면 아무것도 고치지 않고 안내함
 - 노선 상세의 진입점: 역 선택기 제목의 정보 버튼, 지도 노선 시트의 정보 버튼, 통계의 노선 줄. 기존의 `노선을 누르면 역 선택기`는 유지
 
@@ -1853,13 +1853,13 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 ### 14.1 master.sqlite (읽기 전용)
 **v1에 없는 것**: `lineage_stage`, `route_edge`·`node_position`·`hub_member`·`coverage`·`denominator`의 기간 열, `denominator`의 승계 끔 현행·연도 행. 앱은 `edge_life`·`edge_attr`로 날짜를 판정하고 `denominator_unit`을 합산합니다. 필요해지면 스키마 판을 올려 넣습니다.
 
-**배포 팩**(`pack-master.sqlite`)은 앱이 읽지 않는 표(`edge_shape`, `junction`, `denominator`, `pack_meta`, `route_stop_period`, `hub_pair`, `track_link`, `line_gauge`)와 `rule_class: hidden` 노선의 행을 뺍니다. 기준은 `tools/gen_tiles.py`입니다. 정수 키 `n`과 정수 미터 `m`은 판 안에서만 유효하고 사용자 기록에 저장하지 않습니다 (ARCHITECTURE §4.2). `edge_km_period`는 지금 km와 다른 행이 하나라도 있는 칸의 행을 모두 넣습니다(§2.8 C).
+**배포 팩**(`pack-master.sqlite`)은 앱이 읽는 표만 넣고(허용 목록 `tools/gen_tiles.py` `PACK_TABLES`, 목록은 ARCHITECTURE §4.3) `rule_class: hidden` 노선의 행을 뺍니다. 팩에 없는 표: `coverage`, `denominator`, `edge_link`, `edge_shape`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. `pack_meta`는 팩에 있습니다. 정수 키 `n`과 정수 미터 `m`은 판 안에서만 유효하고 사용자 기록에 저장하지 않습니다 (ARCHITECTURE §4.2). `edge_km_period`는 지금 km와 다른 행이 하나라도 있는 칸의 행을 모두 넣습니다(§2.8 C).
 
 | 테이블 | 열 |
 |---|---|
 | `node` | id, kind(station/signal/junction/freight), group_id, pref, export_name?(CSV 내보내기 이름: 숨은 노드 §2.4, 역 이전의 옛 역 §10.3). 도도부현 경계에는 노드를 두지 않음 (`edge_pref`, §2.8 K) |
 | `station_group` | id, n(정수 키) — 같은 역 묶음 (§2.8 B) |
-| `hub` / `hub_member` | id, source, verified / hub_id, node_id — 걸어서 갈아탈 수 있는 역 묶음 (§2.9) |
+| `hub` / `hub_member` (배포 제외) | id, source, verified / hub_id, node_id — 걸어서 갈아탈 수 있는 역 묶음 (§2.9) |
 | `junction` (배포 제외) | line_id, other_line_id, other_route_id?, node_id?, edge_id?, side?(up/down), is_continue, valid_from·to(두 노선이 그 역에 칸을 둔 기간의 교집합 안: 적지 않은 시작은 늦은 쪽 시작, 끝은 이른 쪽 끝. 적은 끝도 칸 수명을 넘지 않음), source, verified (§2.9) |
 | `archive_stop` | id, line_id, route_id, archive_line_id?, seq?, after_id, before_id?, opened, closed, legal_abolition?, km?, source, node_id? — 열람 전용 역 (§4.5). node_id는 같은 자리이거나 분명히 계승한 기존 노드(근거 있는 행만, 표시·연결에만 씀, docs/research/audit5-archive-node-link-design.md). 기록 노선 위의 역은 route_id, 열람 전용 노선 위의 역은 archive_line_id와 순서 seq(이때 route_id는 비고 after/before는 이웃 노드나 같은 열람 전용 노선의 역). seq는 route_id가 있는지로 뜻이 갈린다: 열람 전용 노선의 역이면 그 열람 전용 노선 안의 역 순서(손 표 값), 계통 위의 역이면 그 계통 진행 방향 순번(1부터, 계통마다)이고 앱은 같은 자리(두 정차 사이·첫 역 앞·끝 역 뒤)의 여러 역을 이 순서로 놓는다(순번이 없는 옛 팩은 km 순). 같은 자리 안 순서는 ① 둘 다 km가 있으면 km ② 같은 노선 위키 노선도의 행 순서(손 행도 같은 이름 행이 있으면 그 자리) ③ 그 밖은 넣은 순서다 (compile.py, 감사 K206). 휴지 뒤 재개 없이 폐지된 역은 closed = 휴지 시작(마지막 운행 다음 날), legal_abolition = 법적 폐지일 (§2.2). after와 before 사이에 다른 역이 끼어 있으면(옛 자리로 나뉜 역, 뒤에 생긴 역) km로 그 역을 지난 자리를 after로 둔다 |
 | `archive_line` | id, line_id, at_node, opened, closed, legal_abolition?, source — 열람 전용 노선 (§4.5). closed는 archive_stop과 같은 규칙 |
@@ -1867,7 +1867,7 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `archive_branch` | archive_line_id, route_id — 열람 전용 노선을 갈라지게 그리는 계통. at_node를 지나는 재래선 계통 가운데 그 역 정차 기간이 열람 전용 노선의 영업 기간과 겹칠 수 있는 계통만이다(신칸센 제외, §8.1). 겹치는 계통이 없으면 그 역의 재래선 계통 모두. 앱은 화면 계통(이관 구간을 채운 계통 포함)에 걸린 행만 붙인다 (5회차 화면 대조 2026-11-25: 西武大宮線이 東北新幹線에서 갈라지는 것처럼 보이던 일) |
 | `node_position` | node_id, lat, lon, quality(precise/approx/none), checked, source — **지도 전용**. 기간 열 없음. 선로 위 km가 바뀐 역 이전은 새 노드이고, 높이만 바뀐 이동은 마지막 좌표 하나 (§2.2) |
 | `node_move` | old_node, new_node, moved_on — 선로 위 km가 바뀐 역 이전의 옛·새 노드 (`data/overrides/moved.json`). 화면의 이전 안내와 이력 검사에 씀. |
-| `station_split` | node_a, node_b, valid_from, valid_to, edge_id, source — 나뉜 역(`data/overrides/split_period.json`, 사용자 결정 2026-11-16). 나뉘기 전 [valid_from, valid_to) 동안 node_b 자리의 정차는 node_a다. edge_id는 node_b의 노선 선로에 넣은 같은 km 점(0 km) 칸(없으면 NULL). |
+| `station_split` (배포 제외) | node_a, node_b, valid_from, valid_to, edge_id, source — 나뉜 역(`data/overrides/split_period.json`, 사용자 결정 2026-11-16). 나뉘기 전 [valid_from, valid_to) 동안 node_b 자리의 정차는 node_a다. edge_id는 node_b의 노선 선로에 넣은 같은 km 점(0 km) 칸(없으면 NULL). |
 | `node_public` (뷰) | 한 번이라도 정차역이었던 노드만. **앱은 이것만 사용** |
 | `route` | id, line_id, role(main/branch), from_node, to_node(계통 정의의 끝. 옛 자리·옛 끝 역이 그 바깥에 붙은 계통은 가장 바깥 행과 다름: 감사 K215 확인 목록), via_nodes, closed, closed_from?, map_coverage(full/partial/none, §2.11) |
 | `route_edge` | 파생: route_id, seq, edge_id — 계통의 구간 |
@@ -1883,7 +1883,7 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `edge_km_period` | edge_id, line_id, valid_from·to, m, source — 기간 km. 앱은 지금 km와 다른 행이 있는 칸의 행을 모두 읽음(배포 팩도 그 칸만 담음) (§2.8 C) |
 | `edge_pref` | edge_id, pref, km, approx — 도도부현별 km (§2.8 K) |
 | `edge_attr` | edge_id, line_id, operator_id, **lineage_id**(NOT NULL), **carryover_group**(파생, 승계 끔 단위), **denominator_class**(normal/outside/extra/hidden. hidden은 여객 영업 이력이 없는 화물선으로 분모 단위를 만들지 않음, §1.4), valid_from·to(+lo/hi) — **집계 멤버십**. `open`·`transfer`에서 컴파일. 한 행 = "이 노선이 이 구간을 집계함". 한 edge에 여러 행 가능 |
-| `edge_link` | edge_id, successor_edge_id, kind(relocate 새 자리 선로가 이어받음 / reroute 이어받는 칸이 다른 경로) |
+| `edge_link` (배포 제외) | edge_id, successor_edge_id, kind(relocate 새 자리 선로가 이어받음 / reroute 이어받는 칸이 다른 경로) |
 | `edge_shape` (배포 제외) | edge_id, polyline(encoded) — 탑승 오버레이 후보 B용. A를 채택해 팩에서 뺌 (ARCHITECTURE §2.6) |
 | `service` / `service_edition` / `service_part` / `service_stop` | 운행 계통 id, closed, valid_from·to(첫 판 시작~마지막 판 끝) / service_id, edition(판 번호, 시작일 순), valid_from·to(+lo/hi), all_stops(1이면 정차역을 적지 않아 경로의 모든 역) / service_id, edition, seq, route_id, from_node, to_node / service_id, edition, seq, node_id(그 판의 정차역. 같은 역의 옛 자리·새 자리(이전 쌍)나 같은 묶음의 다른 노드가 판 기간에 그 계통에 서면 함께 둠: 앱은 이 집합에 없는 노드를 서지 않는 역으로 그림) — 입력 편의용 (§2.7). 운행 계통 별칭은 `search`에 노선·운행 계통 항목으로만 들어감 |
 | `line` / `operator` | id, type(rail/subway/tram/monorail/agt/maglev/guideway_bus/cable/trolley, 표시용 bus. 지하철 사업자의 철도 노선은 subway, 손 표 `hand_tables` TRAMCO·TRAMCO_CLOSED·SUBWAYCO·LINETYPE), rule_class(normal/shinkansen/extra/hidden, 표시용 bus 노선은 NULL, `denominator_class`의 기본값. hidden은 DB에만 두는 화물선, §1.4) / id, category (§2.5) |
@@ -1897,16 +1897,16 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `edge_one_way` / `stop_direction` | 한 방향 운행 칸 / 한 방향 정차·하차전용 역 (§8.0.1) |
 | `season_off` / `season_rule` | 계절 운행의 비시즌 기간(노선·계통·칸) / 보통 운행하는 달 (§3.2) |
 | `bus_section` | line_id, pattern, seq, stop_ja, valid_from·to(끝은 다른 표처럼 마지막 운행 다음 날. 원본 `bus_through.json`의 until은 마지막 운행일) — 버스 구간 직통의 정류장 (§8.1) |
-| `platform` | node_id, lat, lon, source — 노선별 승강장 자리 (§7.5) |
-| `station_hub` / `station_platform` | id, lat, lon, kind, clusters / hub_id, cluster_id, node_id, line_id, lat, lon — 통합 노드와 연결선 (§7.5) |
+| `platform` (배포 제외) | node_id, lat, lon, source — 노선별 승강장 자리 (§7.5) |
+| `station_hub`(배포 제외) / `station_platform` | id, lat, lon, kind, clusters / hub_id, cluster_id, node_id, line_id, lat, lon — 통합 노드와 연결선 (§7.5) |
 | `line_period` | line_id, from_node?, to_node?, kind, name_ja?, kana?, operator_id?, member_line_id?, valid_from·to, source — 노선 이름·사업자·소속의 기간. 노선 수명(그 노선 소속 칸의 처음~끝) 밖의 행은 내지 않음 |
 | `line_dup` | line_id, node_id, valid_from·to — 면허가 한 회사뿐이던 때 환승·분기 목록에서 빼는 겹친 노선 (§8.1 병주) |
-| `pack_meta` (배포 제외) | key, value — 판, 기준일, 기록 하한 |
+| `pack_meta` | key, value — 판, 기준일, 기록 하한 |
 | `closed_section` | 파생: line_id, from_node, to_node, km, abolished, last_service, map_visible (§2.11) |
 | `map_marker` | 파생: id, anchor_node, bearing, line_id, to_node, km, abolished, edges — 위치 미확인 표식 (§7.3). 선형이 없는 폐지 구간에만 만듦. 지금 수는 `docs/db-status.md` |
 | `denominator` (배포 제외) | 파생: scope(all/노선), basis(current/alltime/연도), carryover(on/off), km, unit_count — 합산 검사용. `normal`만 |
 | `denominator_unit` | 파생: n, unit_key, carryover(on/off), edge_id, km, m, class(normal/outside/extra), valid_from·to, date_lo, date_hi, certainty(certain/unknown) — 단위별 km·등급. 분자와 결합 |
-| `coverage` | 파생: line_id, grade(`지도 표시`/`기록 가능`), routes(계통별 map_coverage) — 노선별 수록 등급 (§4.1) |
+| `coverage` (배포 제외) | 파생: line_id, grade(`지도 표시`/`기록 가능`), routes(계통별 map_coverage) — 노선별 수록 등급 (§4.1) |
 
 ### 14.2 names.sqlite (읽기 전용, ATTACH)
 | 테이블 | 주요 컬럼 |

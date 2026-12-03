@@ -59,6 +59,29 @@ _two+=[('공식이 있는 영어',k,'node_fix') for k,v in _ov('node_fix.json').
 _jp,_jj={frozenset(x) for x in _ov('hub_pairs.json')},{frozenset((x['node'],x['with'])) for x in _ov('hub_join.json')}
 _jn,_js={frozenset((x['node'],x['with'])) for x in _ov('hub_not.json')},{frozenset((x['node'],x['from'])) for x in _ov('hub_split.json')}
 _two+=[('환승 손 표 겹침',sorted(x),'') for x in sorted((_jp&_jj)|((_jp|_jj)&_jn)|(_jj&_js),key=sorted)]
+# 역 이전 사실은 wiki_insert_moves.json(옛 자리 노드를 끼우는 행의 new_node·moved)과 moved.json(old·new·date) 두 곳에 있다. 한쪽만 고치면 옛 자리 노드와 이전 쌍이 어긋난다.
+# new_node가 있는 끼우기 행은 moved.json에 같은 쌍이 있어야 하고(moved 칸을 적었으면 날짜도 같게), 이전 쌍이 아니면 not_moved에 사유를 적는다 (9회차 B2-10)
+_mvp={(x['old'],x['new']):x['date'] for x in _ov('moved.json')}
+for x in _ov('wiki_insert_moves.json'):
+    if not isinstance(x,dict) or not x.get('new_node'):continue
+    k=(x['id'],x['new_node'])
+    if x.get('not_moved'):
+        if k in _mvp or x.get('moved'):_two.append(('이전 쌍 아님(not_moved)인데 moved.json·moved 칸에 있음',*k))
+    elif k not in _mvp:_two.append(('끼우기 행의 이전 쌍이 moved.json에 없음(이전 쌍이 아니면 not_moved 사유)',*k))
+    elif x.get('moved') and x['moved']!=_mvp[k]:_two.append(('이전일이 두 파일에서 다름',k[0],f"{x['moved']} / {_mvp[k]}"))
+# 나눈 노드(node_split new_id)는 컴파일이 나누기 전에 읽는 보정에 적으면 조용히 빗나간다(그 시점에는 그 ID의 노드가 없다). 이 파일들에는 원 노드를 적는다 (9회차 B2-03).
+# 나눈 뒤에 읽거나 새 ID를 원 노드로 되돌려 읽는 파일(stop_dates·edge_dates·hand_tables JUNCTION_NOT·hub_join·extend)은 대상이 아니다
+def _ids_in(x,o):
+    if isinstance(x,str):o.update(y for y in re.split(r'\||\.\.',x) if y in _new)
+    elif isinstance(x,dict):
+        for k_,v_ in x.items():
+            if k_ in ('why','note','source','evidence','basis','설명','km_change','gap','not_moved'):continue
+            _ids_in(k_,o);_ids_in(v_,o)
+    elif isinstance(x,list):
+        for y in x:_ids_in(y,o)
+for f_ in ('moved.json','stop_status.json','stop_suspended.json','node_identity.json','junction_side.json','line_gauge.json','wiki_insert_moves.json','split_period.json','edge_insert.json','km_era_period.json','events_fix.json','hub_split.json'):
+    o_=set();_ids_in(_ov(f_),o_)
+    _two+=[('나누기 전에 읽는 보정에 나눈 새 ID(원 노드를 적을 것)',f_,k) for k in sorted(o_)]
 if _two:
     for x in _two[:20]:print('두 곳에 적힘',*x)
     sys.exit(f'한 값을 두 보정 파일이 줍니다: {len(_two)}')
