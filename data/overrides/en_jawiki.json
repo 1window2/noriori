@@ -25,14 +25,6 @@
    "printed": "Daikanbo",
    "note": "일본어 위키백과 「大観峰駅」 정보칸 로마자 'Daikanbo', 읽기 だいかんぼう 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
-  "n_embetsu": {
-   "en": "Embetsu",
-   "ja": "遠別",
-   "title": "遠別駅",
-   "revid": "109463688",
-   "printed": "Embetsu",
-   "note": "일본어 위키백과 「遠別駅」 정보칸 로마자 'Embetsu', 읽기 えんべつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
   "n_fujiedahommachi": {
    "en": "Fujiedahommachi",
    "ja": "藤枝本町",
@@ -49,14 +41,6 @@
    "printed": "HACHIMANBABA",
    "note": "일본어 위키백과 「八幡馬場駅」 정보칸 로마자 'HACHIMANBABA', 읽기 はちまんばば 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
-  "n_hama_tombetsu": {
-   "en": "Hama-Tombetsu",
-   "ja": "浜頓別",
-   "title": "浜頓別駅",
-   "revid": "102555313",
-   "printed": "Hama-Tombetsu",
-   "note": "일본어 위키백과 「浜頓別駅」 정보칸 로마자 'Hama-Tombetsu', 읽기 はまとんべつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
   "n_harutakeshinmichi": {
    "en": "Harutake-Shinmichi",
    "ja": "春竹新道",
@@ -64,14 +48,6 @@
    "revid": "100249833",
    "printed": "Harutake-Shinmichi",
    "note": "일본어 위키백과 「春竹新道駅」 정보칸 로마자 'Harutake-Shinmichi', 읽기 はるたけしんみち 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
-  "n_hidaka_mombetsu": {
-   "en": "Hidaka-Mombetsu",
-   "ja": "日高門別",
-   "title": "日高門別駅",
-   "revid": "109535145",
-   "printed": "Hidaka-Mombetsu",
-   "note": "일본어 위키백과 「日高門別駅」 정보칸 로마자 'Hidaka-Mombetsu', 읽기 ひだかもんべつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
   "n_hombetsu": {
    "en": "Hombetsu",
@@ -105,14 +81,6 @@
    "printed": "Ikushumbetsu",
    "note": "일본어 위키백과 「幾春別駅」 정보칸 로마자 'Ikushumbetsu', 읽기 いくしゅんべつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
-  "n_inbara": {
-   "en": "Imbara",
-   "ja": "因原",
-   "title": "因原駅",
-   "revid": "103623324",
-   "printed": "Imbara",
-   "note": "일본어 위키백과 「因原駅」 정보칸 로마자 'Imbara', 읽기 いんばら 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
   "n_ippommatsu": {
    "en": "Ipponmatsu",
    "ja": "一本松",
@@ -129,14 +97,6 @@
    "printed": "Ippommatsu",
    "note": "일본어 위키백과 「一本松駅 (北海道紋別市)」 정보칸 로마자 'Ippommatsu', 읽기 いっぽんまつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
-  "n_kambetsu": {
-   "en": "Kambetsu",
-   "ja": "寒別",
-   "title": "寒別駅",
-   "revid": "109817494",
-   "printed": "Kambetsu",
-   "note": "일본어 위키백과 「寒別駅」 정보칸 로마자 'Kambetsu', 읽기 かんべつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
   "n_kami_sammiya": {
    "en": "Kami-Sammiya",
    "ja": "上三宮",
@@ -144,22 +104,6 @@
    "revid": "109675900",
    "printed": "Kami-Sammiya",
    "note": "일본어 위키백과 「上三宮駅」 정보칸 로마자 'Kami-Sammiya', 읽기 かみさんみや 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
-  "n_kami_shumbetsu": {
-   "en": "Kami-Shumbetsu",
-   "ja": "上春別",
-   "title": "上春別駅",
-   "revid": "109450056",
-   "printed": "Kami-Shumbetsu",
-   "note": "일본어 위키백과 「上春別駅」 정보칸 로마자 'Kami-Shumbetsu', 읽기 かみしゅんべつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
-  "n_kami_tombetsu": {
-   "en": "Kami-Tombetsu",
-   "ja": "上頓別",
-   "title": "上頓別駅",
-   "revid": "109455587",
-   "printed": "Kami-Tombetsu",
-   "note": "일본어 위키백과 「上頓別駅」 정보칸 로마자 'Kami-Tombetsu', 읽기 かみとんべつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
   "n_kinpocho": {
    "en": "Kimpōchō",
@@ -233,30 +177,6 @@
    "printed": "Mimmaya",
    "note": "일본어 위키백과 「三厩駅」 정보칸 로마자 'Mimmaya', 읽기 みんまや 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
-  "n_mombetsu": {
-   "en": "Mombetsu",
-   "ja": "紋別",
-   "title": "紋別駅",
-   "revid": "109475104",
-   "printed": "Mombetsu",
-   "note": "일본어 위키백과 「紋別駅」 정보칸 로마자 'Mombetsu', 읽기 もんべつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
-  "n_momponai": {
-   "en": "Momponai",
-   "ja": "紋穂内",
-   "title": "紋穂内駅",
-   "revid": "109450900",
-   "printed": "Momponai",
-   "note": "일본어 위키백과 「紋穂内駅」 정보칸 로마자 'Momponai', 읽기 もんぽない 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
-  "n_moto_mombetsu": {
-   "en": "Moto-Mombetsu",
-   "ja": "元紋別",
-   "title": "元紋別駅",
-   "revid": "109475161",
-   "printed": "Moto-Mombetsu",
-   "note": "일본어 위키백과 「元紋別駅」 정보칸 로마자 'Moto-Mombetsu', 읽기 もともんべつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
   "n_nagasawashinmachi": {
    "en": "Nagasawashinmachi",
    "ja": "長沢新町",
@@ -264,14 +184,6 @@
    "revid": "101440898",
    "printed": "NAGASAWASHINMACHI",
    "note": "일본어 위키백과 「長沢新町駅」 정보칸 로마자 'NAGASAWASHINMACHI', 읽기 ながさわしんまち 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
-  "n_naka_tombetsu": {
-   "en": "Naka-Tombetsu",
-   "ja": "中頓別",
-   "title": "中頓別駅",
-   "revid": "110048114",
-   "printed": "Naka-Tombetsu",
-   "note": "일본어 위키백과 「中頓別駅」 정보칸 로마자 'Naka-Tombetsu', 읽기 なかとんべつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
   "n_namporo": {
    "en": "Namporo",
@@ -281,14 +193,6 @@
    "printed": "Namporo",
    "note": "일본어 위키백과 「南幌駅」 정보칸 로마자 'Namporo', 읽기 なんぽろ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
-  "n_nishi_shumbetsu": {
-   "en": "Nishi-Shumbetsu",
-   "ja": "西春別",
-   "title": "西春別駅",
-   "revid": "110085865",
-   "printed": "Nishi-Shumbetsu",
-   "note": "일본어 위키백과 「西春別駅」 정보칸 로마자 'Nishi-Shumbetsu', 읽기 にししゅんべつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
   "n_okambara": {
    "en": "Ōkambara",
    "ja": "大蒲原",
@@ -296,14 +200,6 @@
    "revid": "110092809",
    "printed": "Ōkambara",
    "note": "일본어 위키백과 「大蒲原駅」 정보칸 로마자 'Ōkambara', 읽기 おおかんばら 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
-  "n_onbara": {
-   "en": "Ombara",
-   "ja": "乙原",
-   "title": "乙原駅 (島根県)",
-   "revid": "105405447",
-   "printed": "Ombara",
-   "note": "일본어 위키백과 「乙原駅 (島根県)」 정보칸 로마자 'Ombara', 읽기 おんばら 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
   "n_sammoji": {
    "en": "Sammoji",
@@ -329,14 +225,6 @@
    "printed": "Sammyo",
    "note": "일본어 위키백과 「三明駅」 정보칸 로마자 'Sammyo', 읽기 さんみょう 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
-  "n_sembiri": {
-   "en": "Sembiri",
-   "ja": "仙美里",
-   "title": "仙美里駅",
-   "revid": "109937048",
-   "printed": "Sembiri",
-   "note": "일본어 위키백과 「仙美里駅」 정보칸 로마자 'Sembiri', 읽기 せんびり 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
   "n_senmatsu": {
    "en": "Semmatsu",
    "ja": "千松",
@@ -361,14 +249,6 @@
    "printed": "Shimbo",
    "note": "일본어 위키백과 「新保駅」 정보칸 로마자 'Shimbo', 읽기 しんぼ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
-  "n_shimo_tombetsu": {
-   "en": "Shimo-Tombetsu",
-   "ja": "下頓別",
-   "title": "下頓別駅",
-   "revid": "109456129",
-   "printed": "Shimo-Tombetsu",
-   "note": "일본어 위키백과 「下頓別駅」 정보칸 로마자 'Shimo-Tombetsu', 읽기 しもとんべつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
   "n_shinmei": {
    "en": "Shimmei",
    "ja": "神明",
@@ -392,14 +272,6 @@
    "revid": "109463553",
    "printed": "Shosambetsu",
    "note": "일본어 위키백과 「初山別駅」 정보칸 로마자 'Shosambetsu', 읽기 しょさんべつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
-  "n_shumbetsu": {
-   "en": "Shumbetsu",
-   "ja": "春別",
-   "title": "春別駅",
-   "revid": "109450328",
-   "printed": "Shumbetsu",
-   "note": "일본어 위키백과 「春別駅」 정보칸 로마자 'Shumbetsu', 읽기 しゅんべつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
   "n_shumonbetsu": {
    "en": "Shumombetsu",
@@ -513,14 +385,6 @@
    "printed": "Sambashidori 1-chome",
    "note": "일본어 위키백과 「桟橋通一丁目駅」 정보칸 로마자 'Sambashidori 1-chome', 읽기 さんばしどおりいっちょうめ 일치, 노선 이름 확인. 1차 n/m 위키 대조는 정보칸의 HTML 문자 참조(&#333; 등)를 못 풀어 놓쳤던 행(재해석). 폐지·옛 이름 행이므로 키는 node|이름 (audit5 r3_names 2026-11-25)"
   },
-  "n_sho_tombetsu|小頓別": {
-   "en": "Shō-Tombetsu",
-   "ja": "小頓別",
-   "title": "小頓別駅",
-   "revid": "109455449",
-   "printed": "Shō-Tombetsu",
-   "note": "일본어 위키백과 「小頓別駅」 정보칸 로마자 'Shō-Tombetsu', 읽기 しょうとんべつ 일치, 노선 이름 확인. 1차 n/m 위키 대조는 정보칸의 HTML 문자 참조(&#333; 등)를 못 풀어 놓쳤던 행(재해석). 폐지·옛 이름 행이므로 키는 node|이름 (audit5 r3_names 2026-11-25)"
-  },
   "n_yuemmaebasueigyosho|遊園前バス営業所": {
    "en": "Yūenmaebasueigyousho",
    "ja": "遊園前バス営業所",
@@ -600,6 +464,14 @@
    "revid": "109457517",
    "printed": "Tombetsu",
    "note": "일본어 위키백과 「頓別仮乗降場」 정보칸 로마자 'Tombetsu', 읽기 とんべつ 일치, 노선 이름 확인. 1차 대조가 「X駅/X停留場/X電停」 제목만 봐서 놓친 「X仮乗降場」 제목 문서. 폐지·옛 이름 행 키 node|이름 (audit5 r3_names 2026-11-25)"
+  },
+  "n_dome_mae_chiyozaki|大阪ドーム前千代崎": {
+   "en": "Osaka Dome-mae Chiyozaki",
+   "ja": "大阪ドーム前千代崎",
+   "title": "en.wikipedia Dome-mae Chiyozaki Station",
+   "revid": "1369193498",
+   "printed": "Osaka Dome-mae Chiyozaki",
+   "note": "영어 위키백과 「Dome-mae Chiyozaki Station」 정보칸 「Former names: Osaka Dome-mae Chiyozaki (until 2006)」(중간 하나) + 현행 공식 꼴 Dome-mae Chiyozaki(en_official)에 Osaka를 붙인 꼴. 1997-08-29~2006-12-24 옛 이름 행 키 node|이름. 지금까지 값 「Osaka Dome Maechiyozaki」는 규칙이 前을 뒤 낱말에 붙인 것. 당시 역명판 사진은 못 봄 (9회차 2026-12-03 DB-08, 연구 원자료 audit9/R5_dbfacts evidence/enwiki_dome_mae_chiyozaki.html)"
   }
  }
 }

@@ -8835,7 +8835,7 @@
 - {"node": "n_rikuzenyokoyama", "lat": 38.631019, "lon": 141.354201, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_rikuzentogura", "lat": 38.64775, "lon": 141.43335, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_shizugawa", "lat": 38.67892, "lon": 141.44313, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
-- {"node": "n_shizuhama", "lat": 38.691889, "lon": 141.489623, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
+- {"node": "n_shizuhama", "lat": 38.69044, "lon": 141.48688, "quality": "approx", "checked": "2026-11-20", "source": "hand"}
 - {"node": "n_utatsu", "lat": 38.718293, "lon": 141.519751, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_rikuzenminato", "lat": 38.739198, "lon": 141.531026, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_kurauchi", "lat": 38.753577, "lon": 141.525006, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}

@@ -22295,7 +22295,7 @@
 }
 },
 {
-"why": "和歌山軌道 和歌浦口–和歌浦 1909-01-23: 1925 軌道一覧·1966 停車場一覧(높음 둘), 1943의 01-13은 오식 (R21 심층 재조사 2026-11-13; r5/out_misc/r21/unresolved_deep.json)",
+"why": "和歌山軌道 和歌浦口–和歌浦 1909-01-23: 1925 軌道一覧·1966 停車場一覧(높음 둘), 1943의 01-13은 오식 (R21 심층 재조사 2026-11-13; r5/out_misc/r21/unresolved_deep.json) / 1961-11-01 전 사업자는 和歌山電気軌道(南海電鉄 ハンドブック2025 沿革図 「和歌山電気軌道 1940.10設立 … 1961.11 合併」 + ja.wikipedia 和歌山電気軌道 「1961年（昭和36年）11月1日に南海電気鉄道に合併」, 9회차 DB-03, 연구 원자료 audit9/R5_dbfacts)",
 "match": {
 "date": "1909-XX-XX",
 "type": "open",
@@ -22305,11 +22305,12 @@
 ]
 },
 "set": {
-"date": "1909-01-23"
+"date": "1909-01-23",
+"operator": "o_wakayama_electric_tramway"
 }
 },
 {
-"why": "和歌山軌道 和歌浦–紀三井寺(旭橋 경유) [1909-11-23..1909-11-25]: 鉄道院年報·1966은 11-23, 1925·1943 一覧은 11-25로 둘씩 갈림 (R21 심층 재조사 2026-11-13; r5/out_misc/r21/unresolved_deep.json)",
+"why": "和歌山軌道 和歌浦–紀三井寺(旭橋 경유) [1909-11-23..1909-11-25]: 鉄道院年報·1966은 11-23, 1925·1943 一覧은 11-25로 둘씩 갈림 (R21 심층 재조사 2026-11-13; r5/out_misc/r21/unresolved_deep.json) / 1961-11-01 전 사업자는 和歌山電気軌道(南海電鉄 ハンドブック2025 沿革図 「和歌山電気軌道 1940.10設立 … 1961.11 合併」 + ja.wikipedia 和歌山電気軌道 「1961年（昭和36年）11月1日に南海電気鉄道に合併」, 9회차 DB-03, 연구 원자료 audit9/R5_dbfacts)",
 "match": {
 "date": "1909-11-XX",
 "type": "open",
@@ -22319,11 +22320,12 @@
 ]
 },
 "set": {
-"date": "[1909-11-23..1909-11-25]"
+"date": "[1909-11-23..1909-11-25]",
+"operator": "o_wakayama_electric_tramway"
 }
 },
 {
-"why": "和歌山軌道 南海和歌山市駅前–市役所前(宇治·本町·京橋·公園前) [1909-02-11..1909-02-12]: 鉄道院年報·1966은 02-11, 1925·1943 一覧은 02-12 (R21 심층 재조사 2026-11-13; r5/out_misc/r21/unresolved_deep.json)",
+"why": "和歌山軌道 南海和歌山市駅前–市役所前(宇治·本町·京橋·公園前) [1909-02-11..1909-02-12]: 鉄道院年報·1966은 02-11, 1925·1943 一覧은 02-12 (R21 심층 재조사 2026-11-13; r5/out_misc/r21/unresolved_deep.json) / 1961-11-01 전 사업자는 和歌山電気軌道(南海電鉄 ハンドブック2025 沿革図 「和歌山電気軌道 1940.10設立 … 1961.11 合併」 + ja.wikipedia 和歌山電気軌道 「1961年（昭和36年）11月1日に南海電気鉄道に合併」, 9회차 DB-03, 연구 원자료 audit9/R5_dbfacts)",
 "match": {
 "date": "1909-02-XX",
 "type": "open",
@@ -22333,7 +22335,8 @@
 ]
 },
 "set": {
-"date": "[1909-02-11..1909-02-12]"
+"date": "[1909-02-11..1909-02-12]",
+"operator": "o_wakayama_electric_tramway"
 }
 },
 {
@@ -23393,5 +23396,63 @@
 {"why": "위와 같음 (8회차, F_oldrounds)", "match": {"date": "1907-04-01", "type": "open", "line": "l_tamagawa_line_tokyu_railways"}, "set": {"operator": "o_tokyo_kyuko_electric_railway"}},
 {"why": "浅間線은 1964-04-01 폐지라 2011-04-01 생긴 アルピコ交通이 아니라 松本電気鉄道(上高地線과 같은 사업자 ID) (8회차, F_oldrounds)", "match": {"date": "1924-04-19", "type": "open", "line": "l_asama_line"}, "set": {"operator": "o_matsumoto_electric_railway"}},
 {"why": "内部線: 옛 四日市(近鉄四日市) 자리 칸 1956-09-23 개업의 당시 사업자는 三重交通 (위키 四日市あすなろう鉄道内部線 110826270) (8회차 2026-12-02)", "match": {"date": "1956-09-23", "type": "open", "line": "l_utsube_line", "edges": ["n_asunarou_yokkaichi_old..n_asunarou_yokkaichi"]}, "set": {"operator": "o_mie_kotsu"}},
-{"why": "相模原線: 調布 새 자리–옛 자리 칸 1953-12-10 개업의 당시 사업자는 京王帝都電鉄 (위키 京王線 111519832) (8회차 2026-12-02)", "match": {"date": "1953-12-10", "type": "open", "line": "l_sagamihara_line"}, "set": {"operator": "o_keio_teito_electric_railway"}}
+{"why": "相模原線: 調布 새 자리–옛 자리 칸 1953-12-10 개업의 당시 사업자는 京王帝都電鉄 (위키 京王線 111519832) (8회차 2026-12-02)", "match": {"date": "1953-12-10", "type": "open", "line": "l_sagamihara_line"}, "set": {"operator": "o_keio_teito_electric_railway"}},
+{
+"why": "越美南線 木尾(지금 母野)–深戸 12.4 km 台風12号 불통·버스 연락 1960-08-13~1961-04-01: ja.wikipedia 長良川鉄道越美南線 rev110660132 「1960年8月13日 美濃市駅 - 北濃駅間（台風12号のため第二・第四長良川橋梁が流失）」「8月20日 美濃市駅 - 木尾駅間運行再開」「1961年4月1日 全線で運行再開」(중간, 曽根 26호 인용) + 『鉄道ピクトリアル』 11(5) 1961-05 소식란(NDL 3294257 스니펫) 「バス連絡をしていた木尾-深戸間12.4キロは…直通運転が4月1日から開始」(중간, 다른 계통). 그때 木尾는 지금 母野(1956-12-20~1986-12-11 이름, 26.1 km)이고 深戸 38.5 km라 12.4 km가 맞음. 美濃市–木尾(08-20 재개)는 30일 안이라 넣지 않음. 深戸 북쪽의 재개일과 美濃白鳥–北濃(1961-04-01 뒤에도 불통이라는 자료 있음)은 근거가 모자라 넣지 않음(미해결로 남김). 연구 원자료 audit9/R4_rest R4-043 (9회차 2026-12-03)",
+"add": {
+"date": "1960-08-13",
+"type": "suspend",
+"line": "l_etsumi_nan_line",
+"edges": [
+"n_hanno_nagaragawa..n_fukado"
+],
+"source": "hand"
+}
+},
+{
+"why": "위와 같은 구간의 재개(1961-04-01 美濃太田–美濃白鳥 직통 재개)",
+"add": {
+"date": "1961-04-01",
+"type": "resume",
+"line": "l_etsumi_nan_line",
+"edges": [
+"n_hanno_nagaragawa..n_fukado"
+],
+"source": "hand"
+}
+},
+{
+"why": "都電 両国駅引込線 東両国二丁目–両国駅前 0.4 km 전시 휴지 [1943-03-09..1943-07-01]~1952-04-01: ぽこぺん都電館 都電史年表(交通局 자료 편집) 「昭和18年3月9日から休止」「昭27.4.1 再 東両国二丁目 両国駅前 0.4 戦時中の休止区間の復活」(중간) + railforum 停車場一覧 昭和 両国駅 「1943.07.01–1952.04.01 休止 / 1952.04.01–1968.03.31 旅客」(중간, 다른 계통). 휴지 시작은 두 자료가 갈려 범위(1950 전이라 확정), 재개 1952-04-01은 두 계통 일치. 연구 원자료 audit9/R4_rest R3-012·audit8/R9_old/kanto (9회차 2026-12-03)",
+"add": {
+"date": "[1943-03-09..1943-07-01]",
+"type": "suspend",
+"line": "l_ryogoku_station_spur_line",
+"edges": [
+"n_ryogoku_2_chome..n_ryogoku_ekimae"
+],
+"source": "hand"
+}
+},
+{
+"why": "위와 같은 구간의 재개",
+"add": {
+"date": "1952-04-01",
+"type": "resume",
+"line": "l_ryogoku_station_spur_line",
+"edges": [
+"n_ryogoku_2_chome..n_ryogoku_ekimae"
+],
+"source": "hand"
+}
+},
+{"why": "和歌山軌道線: 1961-11-01 전 사업자는 和歌山電気軌道(南海電鉄 ハンドブック2025 沿革図 「和歌山電気軌道 1940.10設立 … 1961.11 合併」 + ja.wikipedia 和歌山電気軌道 「1961年（昭和36年）11月1日に南海電気鉄道に合併」). 1950년 전 회사 변경은 기록 범위 밖이라 1950년 시점 회사로 둠 (9회차 DB-03, 연구 원자료 audit9/R5_dbfacts)", "match": {"date": "1909-01-23", "type": "open", "line": "l_kainan_line", "edges": ["n_shiyakushomae_nankai..n_wakauraguchi"]}, "set": {"operator": "o_wakayama_electric_tramway"}},
+{"why": "和歌山軌道線: 1961-11-01 전 사업자는 和歌山電気軌道(南海電鉄 ハンドブック2025 沿革図 「和歌山電気軌道 1940.10設立 … 1961.11 合併」 + ja.wikipedia 和歌山電気軌道 「1961年（昭和36年）11月1日に南海電気鉄道に合併」). 1950년 전 회사 변경은 기록 범위 밖이라 1950년 시점 회사로 둠 (9회차 DB-03, 연구 원자료 audit9/R5_dbfacts)", "match": {"date": "1911-11-03", "type": "open", "line": "l_kainan_line", "edges": ["n_kimiidera_nankai..n_kotonoura"]}, "set": {"operator": "o_wakayama_electric_tramway"}},
+{"why": "和歌山軌道線: 1961-11-01 전 사업자는 和歌山電気軌道(南海電鉄 ハンドブック2025 沿革図 「和歌山電気軌道 1940.10設立 … 1961.11 合併」 + ja.wikipedia 和歌山電気軌道 「1961年（昭和36年）11月1日に南海電気鉄道に合併」). 1950년 전 회사 변경은 기록 범위 밖이라 1950년 시점 회사로 둠 (9회차 DB-03, 연구 원자료 audit9/R5_dbfacts)", "match": {"date": "1912-04-18", "type": "open", "line": "l_kainan_line", "edges": ["n_kotonoura..n_kuroe_nankai"]}, "set": {"operator": "o_wakayama_electric_tramway"}},
+{"why": "和歌山軌道線: 1961-11-01 전 사업자는 和歌山電気軌道(南海電鉄 ハンドブック2025 沿革図 「和歌山電気軌道 1940.10設立 … 1961.11 合併」 + ja.wikipedia 和歌山電気軌道 「1961年（昭和36年）11月1日に南海電気鉄道に合併」). 1950년 전 회사 변경은 기록 범위 밖이라 1950년 시점 회사로 둠 (9회차 DB-03, 연구 원자료 audit9/R5_dbfacts)", "match": {"date": "1918-06-21", "type": "open", "line": "l_kainan_line", "edges": ["n_kuroe_nankai..n_higashihama_nankai"]}, "set": {"operator": "o_wakayama_electric_tramway"}},
+{"why": "和歌山軌道線: 1961-11-01 전 사업자는 和歌山電気軌道(南海電鉄 ハンドブック2025 沿革図 「和歌山電気軌道 1940.10設立 … 1961.11 合併」 + ja.wikipedia 和歌山電気軌道 「1961年（昭和36年）11月1日に南海電気鉄道に合併」). 1950년 전 회사 변경은 기록 범위 밖이라 1950년 시점 회사로 둠 (9회차 DB-03, 연구 원자료 audit9/R5_dbfacts)", "match": {"date": "1929-06-01", "type": "open", "line": "l_kainan_line", "edges": ["n_higashihama_nankai..n_kainan_ekimae"]}, "set": {"operator": "o_wakayama_electric_tramway"}},
+{"why": "和歌山軌道線: 1961-11-01 전 사업자는 和歌山電気軌道(南海電鉄 ハンドブック2025 沿革図 「和歌山電気軌道 1940.10設立 … 1961.11 合併」 + ja.wikipedia 和歌山電気軌道 「1961年（昭和36年）11月1日に南海電気鉄道に合併」). 1950년 전 회사 변경은 기록 범위 밖이라 1950년 시점 회사로 둠 (9회차 DB-03, 연구 원자료 audit9/R5_dbfacts)", "match": {"date": "1930-06-16", "type": "open", "line": "l_shimmachi_line", "edges": ["n_koemmae..n_kokutetsuwakayama_ekimae"]}, "set": {"operator": "o_wakayama_electric_tramway"}},
+{"why": "和歌山軌道線: 1961-11-01 전 사업자는 和歌山電気軌道(南海電鉄 ハンドブック2025 沿革図 「和歌山電気軌道 1940.10設立 … 1961.11 合併」 + ja.wikipedia 和歌山電気軌道 「1961年（昭和36年）11月1日に南海電気鉄道に合併」). 1950년 전 회사 변경은 기록 범위 밖이라 1950년 시점 회사로 둠 (9회차 DB-03, 연구 원자료 audit9/R5_dbfacts)", "match": {"date": "1913-10-02", "type": "open", "line": "l_wakaura_branch_line", "edges": ["n_wakauraguchi..n_shinwakaura"]}, "set": {"operator": "o_wakayama_electric_tramway"}},
+{"why": "和歌山軌道線: 1961-11-01 전 사업자는 和歌山電気軌道(南海電鉄 ハンドブック2025 沿革図 「和歌山電気軌道 1940.10設立 … 1961.11 合併」 + ja.wikipedia 和歌山電気軌道 「1961年（昭和36年）11月1日に南海電気鉄道に合併」). 1961-11-01 和歌山電気軌道 → 南海電気鉄道 (9회차 DB-03, 연구 원자료 audit9/R5_dbfacts)", "add": {"date": "1961-11-01", "type": "transfer", "edges": ["n_nankaiwakayamashi_ekimae..n_kainan_ekimae"], "source": "hand", "from": {"operator": "o_wakayama_electric_tramway", "line": "l_kainan_line"}, "to": {"operator": "o_nankai_electric_railway", "line": "l_kainan_line"}}},
+{"why": "和歌山軌道線: 1961-11-01 전 사업자는 和歌山電気軌道(南海電鉄 ハンドブック2025 沿革図 「和歌山電気軌道 1940.10設立 … 1961.11 合併」 + ja.wikipedia 和歌山電気軌道 「1961年（昭和36年）11月1日に南海電気鉄道に合併」). 1961-11-01 和歌山電気軌道 → 南海電気鉄道 (9회차 DB-03, 연구 원자료 audit9/R5_dbfacts)", "add": {"date": "1961-11-01", "type": "transfer", "edges": ["n_koemmae..n_kokutetsuwakayama_ekimae"], "source": "hand", "from": {"operator": "o_wakayama_electric_tramway", "line": "l_shimmachi_line"}, "to": {"operator": "o_nankai_electric_railway", "line": "l_shimmachi_line"}}},
+{"why": "和歌山軌道線: 1961-11-01 전 사업자는 和歌山電気軌道(南海電鉄 ハンドブック2025 沿革図 「和歌山電気軌道 1940.10設立 … 1961.11 合併」 + ja.wikipedia 和歌山電気軌道 「1961年（昭和36年）11月1日に南海電気鉄道に合併」). 1961-11-01 和歌山電気軌道 → 南海電気鉄道 (9회차 DB-03, 연구 원자료 audit9/R5_dbfacts)", "add": {"date": "1961-11-01", "type": "transfer", "edges": ["n_wakauraguchi..n_shinwakaura"], "source": "hand", "from": {"operator": "o_wakayama_electric_tramway", "line": "l_wakaura_branch_line"}, "to": {"operator": "o_nankai_electric_railway", "line": "l_wakaura_branch_line"}}}
 ]

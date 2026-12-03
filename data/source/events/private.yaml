@@ -2166,7 +2166,7 @@
 - {"date": "1921-06-17", "type": "open", "operator": "o_ueda_electric_railway", "line": "l_bessho_line", "edges": ["n_shiroshita_ueda..n_bessho_onsen"], "source": "noritsubushi"}
 - {"date": "2019-10-12", "type": "suspend", "line": "l_bessho_line", "edges": ["n_ueda_ueda..n_shiroshita_ueda"], "source": "hand"}
 - {"date": "2021-03-28", "type": "resume", "line": "l_bessho_line", "edges": ["n_ueda_ueda..n_shiroshita_ueda"], "source": "hand"}
-- {"date": "[1946-04-01..1952-03-01]", "type": "close_stop", "route": "r_bessho_line", "node": "n_miyoshicho_old", "source": "wikipedia"}
+- {"date": "[1948-04-01..1952-03-01]", "type": "close_stop", "route": "r_bessho_line", "node": "n_miyoshicho_old", "source": "wikipedia"}
 - {"date": "1932-09-21", "type": "open_stop", "route": "r_bessho_line", "node": "n_akasakaue", "source": "wikipedia"}
 - {"date": "1992-11-08", "type": "close_stop", "route": "r_bessho_line", "node": "n_uedahara_old", "source": "wikipedia"}
 - {"date": "1934-07-14", "type": "open_stop", "route": "r_bessho_line", "node": "n_shiodamachi", "source": "wikipedia"}

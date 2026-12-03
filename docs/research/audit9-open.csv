@@ -1,15 +1,10 @@
 ﻿bundle,scope,id,target,line,db_now,candidate,need
 A 공식 영어,옛,n_osawa_ou_main,大沢,,Osawa,,역명판·회사 자료
-A 공식 영어,옛,n_bampakuchuo:万博中央,万博中央,常磐線,Bampakuchuo,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_bampakuchuo:(臨)万博中央,(臨)万博中央,常磐線,Bampakuchuo (seasonal),,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_cross_bay_mae:射水市新湊庁舎前,射水市新湊庁舎前,加越能鉄道新湊港線,Imizushishimminatochosha-mae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_cross_bay_mae:新湊市役所前,新湊市役所前,加越能鉄道新湊港線,Shimminato-shiyakusho-mae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_hommachidori:本町通り,本町通り,福井鉄道福武線,Hommachidori,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_kita_kembuchi:北剣淵仮乗降場,北剣淵仮乗降場,宗谷本線,Kita-Kembuchi (temp.),"AMS L506 1:250k (medium, partial): Kembuchi 剣淵 (station is 北剣淵) -> m",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_kita_kembuchi:北剣淵,北剣淵,宗谷本線,Kita-Kembuchi,"AMS L506 1:250k (medium, partial): Kembuchi 剣淵 (station is 北剣淵) -> m",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_kitabamba:北馬場,北馬場,京急本線,Kitabamba,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_matsue_english_garden_mae:ルイス・C.ティファニー庭園美術館前,ルイス・C.ティファニー庭園美術館前,一畑電気鉄道北松江線,Ruisushitifaniteiembijutsukan-mae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_momponai:紋穂内,紋穂内,宗谷本線,Momponai,"AMS L506 1:250k sheet nl54-11 (1955-56, medium): place label ""Momponai 紋穂内"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_sambashi_dori_1_chome_old:桟橋通一丁目（旧）,桟橋通一丁目（旧）,土佐電気鉄道桟橋線,Sambashi-dori 1-chome (old),,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_sembacho:千馬町,千馬町,長崎電気軌道大浦支線/長崎電気軌道本線,Sembacho,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_shimmei_toyohashi:神明,神明,豊橋交通柳生橋支線/豊橋鉄道東田本線,Shimmei,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
@@ -17,28 +12,14 @@ A 공식 영어,옛,n_shogunbaimae:将軍梅前,将軍梅前,西鉄甘木線,Sho
 A 공식 영어,옛,n_suwashimmichi:新道,新道,名鉄豊川線,Shimmichi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_suwashimmichi:諏訪新道信号場,諏訪新道信号場,名鉄豊川線,Suwashimmichi Signal,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_temmabashi_keihan_old:天満橋（旧）,天満橋（旧）,京阪本線,Temmabashi (old),"OGEA III 1913 index ""Temma-bashi 164"" (Osaka bridge) (m). Bridge name, not the stop.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_tenmaku:天幕,天幕,石北本線,Temmaku,"AMS L506 1:250k sheet nk54-3 (1955-56, medium): place label ""Temmaku 天幕"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_uchinada_old:粟ヶ崎遊園前,粟ヶ崎遊園前,北陸鉄道浅野川線,Awagasakiyuemmae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_asahishinbunshikyokumae:朝日新聞支局前,朝日新聞支局前,札幌市電苗穂線,Asahishimbunshikyoku-mae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_ajigawagembeewatashi:安治川源兵衛渡,安治川源兵衛渡,大阪市電松島安治川線,Ajigawagembeewatashi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_atsutatenmacho:熱田伝馬町,熱田伝馬町,名古屋市電熱田線,Atsutatemmacho,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_ippommatsu_kyoto_city:一本松,一本松,京都市電河原町線,Ippommatsu,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_ippommatsu_nayoro_main:一本松仮乗降場,一本松仮乗降場,名寄本線,Ippommatsu (temp.),,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_shoko_center_iriguchi:井口病院前,井口病院前,広島電鉄宮島線,Inokuchibyoimmae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_imadegawashimmachi:今出川新町,今出川新町,京都市電今出川線,Imadegawashimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_uehommachi_1_chome:上本町一丁目,上本町一丁目,大阪市電大手前上本町線,Uehommachi 1-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_uehonmachi_9_chome:上本町九丁目,上本町九丁目,大阪市電上本町線,Uehommachi 9-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_uehonmachi_2_chome:上本町二丁目,上本町二丁目,大阪市電上本町線/大阪市電大手前上本町線/大阪市電玉造線,Uehommachi 2-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_uehonmachi_8_chome:上本町八丁目,上本町八丁目,大阪市電上本町線,Uehommachi 8-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_uehonmachi_4_chome:上本町四丁目,上本町四丁目,大阪市電上本町線,Uehommachi 4-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_uehonmachi_6_chome:上本町六丁目,上本町六丁目,大阪市電上本町下味原町線/大阪市電上本町線/大阪市電九条高津線,Uehommachi 6-chome,"Terry 1927/28 ""Uehon-machi, 6-chome / Roku-chome"" (n) vs OGEA II 1914 ""Ue-Hommachi"" (m). Place-level.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_uembetsu:(臨)雨煙別,(臨)雨煙別,深名線,Uembetsu (seasonal),"AMS L506 1:250k sheet nl54-11 (1955-56, medium): place label ""Uembetsu / Uembetsu-gawa"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_uembetsu:雨煙別,雨煙別,深名線,Uembetsu,"AMS L506 1:250k sheet nl54-11 (1955-56, medium): place label ""Uembetsu / Uembetsu-gawa"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_utazushinmachi:宇多津新町,宇多津新町,琴平参宮電鉄坂出線,Utazushimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_uchihonmachi_1_chome:内本町一丁目,内本町一丁目,大阪市電靱本町線,Uchihommachi 1-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_uchihonmachi_2_chome:内本町二丁目,内本町二丁目,大阪市電靱本町線,Uchihommachi 2-chome,"OGEA II 1914 ""Uchi-Hommachi, Higashi-ku"" (m). Place-level.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_utsubohonmachi:靱本町,靱本町,大阪市電靱本町線,Utsubohommachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_utsubohonmachi_4_chome:靱本町四丁目,靱本町四丁目,大阪市電靱本町線,Utsubohommachi 4-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_utsubohonmachi_4_chome:茂左衛門橋,茂左衛門橋,大阪市電靱本町線,Mozaemombashi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_umedashimmichi:梅田新道,梅田新道,大阪市電南北線/大阪市電曽根崎天満橋筋線/大阪市電福島曽根崎線,Umedashimmichi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_edamitsuhommachi:枝光本町,枝光本町,西鉄枝光線,Edamitsuhommachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
@@ -46,7 +27,6 @@ A 공식 영어,옛,n_edamitsuhommachi:北本町,北本町,西鉄枝光線,Kitah
 A 공식 영어,옛,n_emmachi_marutamachi:円町,円町,京都市電丸太町線/京都市電西大路線,Emmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_emmachi_marutamachi:西ノ京円町,西ノ京円町,京都市電丸太町線/京都市電西大路線,Nishinokyoemmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_akasaka:延命寺,延命寺,西鉄北九州線,Emmeiji,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_keifuku_ono:大野三番,大野三番,京福電気鉄道勝山永平寺線,Onosamban,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_haraojima:岡山練馬場,岡山練馬場,西大寺鉄道線,Okayamarembajo,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_saginoyuonsenmae_old:温泉前（旧）,温泉前（旧）,島根鉄道広瀬線,Onsemmae (old),,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_katanoshimmachi:片野新町,片野新町,西鉄北方線,Katanoshimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
@@ -57,7 +37,6 @@ A 공식 영어,옛,n_sanbashishakomae:岸壁通,岸壁通,土佐電気鉄道桟
 A 공식 영어,옛,n_ganmichi:雁道,雁道,名古屋市電東郊線,Gammichi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_kitaojishimmachi:北大路新町,北大路新町,京都市電北大路線,Kitaojishimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_kitashimmachi:北新町,北新町,富山地方鉄道富山軌道線東部線,Kitashimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_kitatombetsu:北頓別仮乗降場,北頓別仮乗降場,天北線,Kitatombetsu (temp.),,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_kitarokubanchodempakanrikyokumae:北六番丁電波監理局前,北六番丁電波監理局前,仙台市電北仙台線,Kita-Rokubanchodempakanrikyoku-mae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_kinuta_hommura:砧本村,砧本村,東急砧線,Kinuta-hommura,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_kintetsu_tambabashi:近畿日本丹波橋,近畿日本丹波橋,奈良電気鉄道京都線,Kinkinippontambabashi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
@@ -76,10 +55,8 @@ A 공식 영어,옛,n_genbo:玄保,玄保,静岡鉄道駿遠線,Genbo,,당시 �
 A 공식 영어,옛,n_koshiensambancho:甲子園三番町,甲子園三番町,阪神甲子園線,Koshiensambancho,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_hanshimpakumae:甲子園阪神パーク前,甲子園阪神パーク前,阪神甲子園線,Koshienhanshimpaku-mae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_hanshimpakumae:阪神パーク前,阪神パーク前,阪神甲子園線,Hanshimpaku-mae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_koseibyoimmae:厚生病院前仮乗降場,厚生病院前仮乗降場,名寄本線,Kosei-byoin-mae (temp.),,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_konan_shimpo:岡南新保,岡南新保,岡山臨港鉄道線,Konan-Shimpo,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_konan_shimpo:臨港新保,臨港新保,岡山臨港鉄道線,Rinkoshimbo,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_kodemmacho_toei:小伝馬町,小伝馬町,都電和泉橋線/都電室町線,Kodemmacho,"OGEA III 1913 address ""Kodemma-cho, Nihombashi-ku"" (m). Place-level.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_kompira:金比羅,金比羅,山陽電気軌道幡生線,Kompira,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_gomenmachi_tosaden_kotsu:後免町駅前,後免町駅前,土佐電気鉄道後免線,Gomemmachi-Ekimae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_sakura_hommachi_1_chome:桜本町一丁目,桜本町一丁目,名古屋市電笠寺線,Sakura-hommachi 1-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
@@ -97,13 +74,10 @@ A 공식 영어,옛,n_shibukawashinmachi:渋川新町,渋川新町,東武伊香�
 A 공식 영어,옛,n_shiminbyoinmae_kagashima:市民病院前,市民病院前,名鉄鏡島線,Shimimbyoimmae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_shimogamohigashihommachi:下鴨東本町,下鴨東本町,京都市電北大路線,Shimogamohigashihommachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_shimosamban:下三番,下三番,阪神北大阪線,Shimosamban,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_shumonbetsu:朱文別仮乗降場,朱文別仮乗降場,留萌本線,Shumombetsu (temp.),,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_shounbashi:昌運橋,昌運橋,大阪市電鶴町線,Shoumbashi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_shotenbashi:聖天橋,聖天橋,横浜市電杉田線,Shotembashi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_sho_tombetsu:小頓別,小頓別,天北線,Sho-Tombetsu,"AMS L506 1:250k sheet nl54-11 (1955-56, medium): place label ""Sho-tombetsu 小頓別"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_shinkanbashi:新上橋,新上橋,鹿児島市電伊敷線,Shinkambashi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_shindenbashi:新田橋,新田橋,名鉄岡崎市内線,Shindembashi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_shimbashi_5_chome:新橋五丁目,新橋五丁目,都電金杉線,Shimbashi 5-chome,"OGEA III / Terry: ""Shimbashi"" (JGR station / district, m). District name only.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_kitagata_1_chome:新町,新町,西鉄北方線,Shimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_shimmachi:新町,新町,東急玉川線,Shimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_shimmachi_nishi_nippon:新町,新町,西鉄北九州線,Shimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
@@ -113,13 +87,10 @@ A 공식 영어,옛,n_shimmachibashi:新町橋,新町橋,大阪市電南北線,S
 A 공식 영어,옛,n_shinmachi_4_chome:新町四丁目,新町四丁目,山陽電気軌道唐戸線,Shimmachi 4-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_shinmatsusaka:新松阪,新松阪,近鉄伊勢線,Shimmatsusaka,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_shimmitsuke:新見附,新見附,都電牛込線,Shimmitsuke,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_mino_meitetsu:新美濃町,新美濃町,名鉄美濃町線,Shimminomachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_shinmeisha:神明社,神明社,名鉄岡崎市内線,Shimmeisha,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_shinmeichoshakomae:神明町車庫前,神明町車庫前,都電動坂線,Shinmeichō-shako-mae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_shinmeimae:神明前,神明前,花巻温泉電鉄鉛線,Shimmei-mae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_jikkenbashi:十間橋,十間橋,都電業平線,Jikkembashi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_jinba:陣馬,陣馬,東武高崎線,Jimba,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_suijinmori:水神森,水神森,都電小松川線/都電砂町線,Suijimmori,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_seinambu:西南部,西南部,山陽電気軌道長関線,Seinambu,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_senoekyokumae:瀬上本町,瀬上本町,福島交通飯坂東線,Senouehommachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_senbaikoshamae:専売公社前,専売公社前,大分交通別大線,Sembaikosha-mae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
@@ -132,47 +103,25 @@ A 공식 영어,옛,n_senbondemizu:千本出水,千本出水,京都市電千本�
 A 공식 영어,옛,n_senbonnakadachiuri:千本中立売,千本中立売,京都市電千本線/京都市電堀川線,Sembonnakadachiuri,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_senbonmarutamachi:千本丸太町,千本丸太町,京都市電丸太町線/京都市電千本線,Sembommarutamachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_sempoku:釧北仮乗降場,釧北仮乗降場,北海道ちほく高原鉄道ふるさと銀河線/池北線,Sempoku (temp.),,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_senmatsu:千松仮乗降場,千松仮乗降場,羽幌線,Semmatsu (temp.),"AMS L506 1:250k sheet nl54-11 (1955-56, medium): place label ""Semmatsu (place label on Haboro line, south of Toyohama)"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_senmatsu:千松,千松,羽幌線,Semmatsu,"AMS L506 1:250k sheet nl54-11 (1955-56, medium): place label ""Semmatsu (place label on Haboro line, south of Toyohama)"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_tadotsusanbashidori:多度津桟橋通,多度津桟橋通,琴平参宮電鉄多度津線,Tadotsusambashidori,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_tenri_kintetsu_old:丹波市,丹波市,近鉄天理線,Tamba-Ichi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_tambabashi_kyoto_city:丹波橋,丹波橋,京都市電伏見線,Tambabashi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_tammachi_rokkakubashi:反町,反町,横浜市電六角橋線,Tammachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_taiunbashidori:大運橋通,大運橋通,大阪市電松島南恩加島線/大阪市電鶴町線,Daiumbashidori,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_danbara_1_chome:段原大畑町,段原大畑町,広島電鉄循環線/広島電鉄皆実線,Dambaraohatacho,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_chuosanbashidori:中央桟橋通,中央桟橋通,呉市電市内線,Chuosambashidori,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_tenjimbashi_osaka_city:天神橋,天神橋,大阪市電今橋天満橋筋線/大阪市電北浜線,Tenjimbashi,"OGEA II 1914: ""Tenjin-bashi (Pl. Q 5) an iron bridge"" (n, hyphenated); bridge name, not the stop.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_tenjinbashi:天神橋,天神橋,横浜市電磯子線,Tenjimbashi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_tenjimbashisuji_5_chome:天神橋筋五丁目,天神橋筋五丁目,大阪市電天神橋西筋線,Tenjimbashisuji 5-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_tenjimbashisuji_7_chome:天神橋筋七丁目,天神橋筋七丁目,大阪市電長柄橋筋線,Tenjimbashisuji 7-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_tenjimbashisuji_4_chome:天神橋筋四丁目,天神橋筋四丁目,大阪市電天神橋西筋線,Tenjimbashisuji 4-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_tenjimbashisuji_6_chome:天神橋筋六丁目,天神橋筋六丁目,阪神北大阪線,Tenjimbashisuji 6-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_tenjimbashisuji_6_chome_osaka_city:天神橋筋六丁目,天神橋筋六丁目,大阪市電天神橋西筋線/大阪市電梅田善源寺町線/大阪市電長柄橋筋線,Tenjimbashisuji 6-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_tenpaku:天白,天白,近鉄伊勢線,Tempaku,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_tempozansambashi:天保山桟橋,天保山桟橋,大阪市電築港北海岸通線,Tempozansambashi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_tempokuzakae:天北栄仮乗降場,天北栄仮乗降場,天北線,Tempokuzakae (temp.),,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_temmabashi:天満橋,天満橋,大阪市電今橋天満橋筋線/大阪市電天満橋善源寺町線/大阪市電曽根崎天満橋筋線,Temmabashi,"OGEA III 1913 index ""Temma-bashi 164"" (Osaka bridge) (m). Bridge name, not the stop.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_kuhonjikosaten:電報局前,電報局前,熊本市電水前寺線,Dempokyoku-mae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_tojinmachi_nishi_nippon:唐人町,唐人町,西鉄貫通線,Tojinmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_shin_otaki:徳舜瞥,徳舜瞥,胆振線,Tokushumbetsu,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_tonbetsu:頓別仮乗降場,頓別仮乗降場,興浜北線,Tombetsu (temp.),,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_dotombori:道頓堀,道頓堀,大阪市電堺筋線,Dotombori,"OGEA II 1914 ""Dotombori"" (m, street); Pocket Guide to Japan 1935 ""Dotonbori"" (n). Place-level only.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_nagarahonmachi:長良本町,長良本町,名古屋市電下之一色線,Nagarahommachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_nagoya_kyujo_seimonmae:ナゴヤ球場正門前,ナゴヤ球場正門前,名古屋港線,Nagoyakyujoseimommae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_nagoya_kyujo_seimonmae:(臨)ナゴヤ球場正門前,(臨)ナゴヤ球場正門前,名古屋港線,Nagoyakyujoseimommae (seasonal),,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_namba_ekimae:難波駅前,難波駅前,大阪市電南北線,Namba-ekimae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_namba_osaka_metro:難波元町,難波元町,大阪市営地下鉄千日前線/大阪市営地下鉄四つ橋線/大阪市営地下鉄御堂筋線,Nambamotomachi,"OGEA II 1914 address ""Namba Moto-machi Nichome"" (m). Place-level.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_hakusan_5_chome:南部原町,南部原町,都電巣鴨線,Nambuharamachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_nishi_shimbashi_1_chome:西新橋一丁目,西新橋一丁目,都電三田線/都電蓬莱橋線,Nishi-Shimbashi 1-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_nishi_shimbashi_3_chome:西新橋三丁目,西新橋三丁目,都電三田線,Nishi-Shimbashi 3-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_nishijin_nishi_nippon:西新町,西新町,西鉄城南線/西鉄貫通線,Nishijimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_nishinotoinbukkoji:西洞院仏光寺,西洞院仏光寺,京都市電堀川線,Nishinotoimbukkoji,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_nishinotoinmatsubara:西洞院松原,西洞院松原,京都市電堀川線,Nishinotoimmatsubara,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_nippombashisuji_1_chome:日本橋筋一丁目,日本橋筋一丁目,大阪市電九条高津線/大阪市電堺筋線,Nippombashisuji 1-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_nippombashisuji_5_chome:日本橋筋五丁目,日本橋筋五丁目,大阪市電南北線,Nippombashisuji 5-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_nippombashisuji_3_chome:日本橋筋三丁目,日本橋筋三丁目,大阪市電南北線/大阪市電堺筋線,Nippombashisuji 3-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_nippombashisuji_2_chome:日本橋筋二丁目,日本橋筋二丁目,大阪市電堺筋線,Nippombashisuji 2-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_nippombashisuji_4_chome:日本橋筋四丁目,日本橋筋四丁目,大阪市電南北線,Nippombashisuji 4-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_rokuban_cho_6_chome:二番道,二番道,名古屋市電野立築地口線,Nibammichi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_hachiman_1_chome:八幡町一丁目,八幡町一丁目,仙台市電八幡町線,Hachimammachi 1-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_hachiman_2_chome:八幡町二丁目,八幡町二丁目,仙台市電八幡町線,Hachimammachi 2-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
@@ -182,26 +131,15 @@ A 공식 영어,옛,n_higashihommachi:東本町,東本町,西鉄北九州線,Hig
 A 공식 영어,옛,n_hyakumamben:百万遍,百万遍,京都市電今出川線/京都市電東山線,Hyakumamben,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_hirokojihonmachi:広小路本町,広小路本町,名古屋市電栄町線,Hirokojihommachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_hiroden_miyajimaguchi:広電宮島,広電宮島,広島電鉄宮島線,Hirodemmiyajima,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_fukujinbashi:福神橋,福神橋,都電業平線,Fukujimbashi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_nagarekawadori:別府桟橋,別府桟橋,大分交通別大線,Beppusambashi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_hondensambancho:本田三番町,本田三番町,大阪市電九条中之島線,Hondensambancho,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_honmataga:本俣賀仮乗降場,本俣賀仮乗降場,山口線,Hommataga (temp.),,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_hommachi_alpico:本町,本町,浅間線,Hommachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_hommachi_mie:本町（外宮前）,本町（外宮前）,内宮線,Hommachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_honmachi:本町,本町,仙台鉄道線,Hommachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_honmachi_gifushinai:本町,本町,名鉄岐阜市内線,Hommachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_honmachi_okazakishinai:本町,本町,名鉄岡崎市内線,Hommachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_honmachi_1_chome_osaka_city:本町一丁目,本町一丁目,大阪市電靱本町線,Honmachi 1-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_kenchomae_tosaden_kotsu:本町上二丁目,本町上二丁目,土佐電気鉄道伊野線,Hommachikami 2-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_honmachi_3_chome_nankai:本町三丁目,本町三丁目,南海和歌山軌道線海南線,Honmachi 3-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_honmachi_3_chome_osaka_city:本町三丁目,本町三丁目,大阪市電靱本町線,Honmachi 3-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_honmachi_2_chome_nankai:本町二丁目,本町二丁目,南海和歌山軌道線海南線,Honmachi 2-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_honmachi_2_chome_osaka_city:本町二丁目,本町二丁目,大阪市電堺筋線/大阪市電靱本町線,Honmachi 2-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_honmachi_2_chome_takasaki_line_tobu:本町二丁目,本町二丁目,東武高崎線,Honmachi 2-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_honmachi_4_chome_nankai:本町四丁目,本町四丁目,南海和歌山軌道線海南線,Honmachi 4-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_honmachi_4_chome_osaka_city:本町四丁目,本町四丁目,大阪市電靱本町線,Honmachi 4-chome,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_kyukan_iryo_center_mae:本丸会館前,本丸会館前,加越能鉄道高岡軌道線,Hommarukaikan-mae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_hommyo:本明,本明,栃尾電鉄栃尾線,Hommyo,"AMS nj54-9 label ""Hommyo"" on Tochio line (m).",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_honmyojiguchi:本妙寺口,本妙寺口,熊本電気鉄道藤崎線,Hommyojiguchi,"Terry 1914-28: temple ""Hommyo-ji ... not far from the station"" (Kumamoto) (m). Temple name only.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_hommura:本村,本村,荒尾市営電気鉄道,Hommura,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_otorichugakkomae:本牧,本牧,横浜市電本牧線,Hommoku,"OGEA III 1913 (official JGR guide, but not the tram operator -> medium): ""Electric Tramway runs between Kanagawa and Hommoku""; fares ""to Hommoku-machi"" (m).",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
@@ -220,58 +158,31 @@ A 공식 영어,옛,n_minami_hiragishi:霊園前,霊園前,札幌市営地下鉄
 A 공식 영어,옛,n_ropponmatsu_ikaho:六本松,六本松,東武伊香保線,Roppommatsu,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_ropponmatsu_nishi_nippon:六本松,六本松,西鉄城南線,Ropponmatsu,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_wataridashinmachi:渡田新町,渡田新町,川崎市電,Wataridashimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_inbara:因原,因原,三江線,Imbara,"AMS ni53-5 label ""Imbara 因原"" on Sanko line (m).",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_embetsu:遠別,遠別,羽幌線,Embetsu,"AMS L506 1:250k sheet nl54-11 (1955-56, medium): place label ""Embetsu 遠別"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_okambara:大蒲原,大蒲原,蒲原鉄道線,Ōkambara,"AMS nj54-9 label ""Kami-okambara"" next to 大蒲原 on Kambara Tetsudo (m, partial).",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_onbara:乙原,乙原,三江線,Ombara,"AMS ni53-1 label ""Ombara 乙原"" on Sanko line (m).",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_kami_shumbetsu:上春別,上春別,標津線,Kami-Shumbetsu,"AMS L506 1:250k sheet nk55-1 (1955-56, medium): place label ""Kami-shumbetsu 上春別"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_kami_tombetsu:上頓別,上頓別,天北線,Kami-Tombetsu,"AMS L506 1:250k sheet nl54-11 (1955-56, medium): place label ""Kami-tombetsu 上頓別"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_kambetsu:寒別,寒別,胆振線,Kambetsu,"AMS L506 1:250k sheet nk54-5 (1955-56, medium): place label ""Kambetsu 寒別"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_kotambetsu:古丹別,古丹別,羽幌線,Kotambetsu,"AMS L506 1:250k sheet nl54-11 (1955-56, medium): place label ""Kotambetsu 古丹別"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_shimo_tombetsu:下頓別,下頓別,天北線,Shimo-Tombetsu,"AMS L506 1:250k sheet nl54-8 (1955-56, medium): place label ""Shimo-tombetsu 下頓別"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_shumbetsu:春別,春別,標津線,Shumbetsu,"AMS L506 1:250k (medium, partial): Shumbetsu-gawa, Naka-shumbetsu 中春別 (river/place only) -> m",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_shosambetsu:初山別,初山別,羽幌線,Shosambetsu,"AMS L506 1:250k sheet nl54-11 (1955-56, medium): place label ""Shosambetsu 初山別"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_sembiri:仙美里,仙美里,北海道ちほく高原鉄道ふるさと銀河線/池北線,Sembiri,"AMS L506 1:250k sheet nk54-3 (1955-56, medium): place label ""Sembiri 仙美里"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_naka_tombetsu:中頓別,中頓別,天北線,Naka-Tombetsu,"AMS L506 1:250k sheet nl54-11 (1955-56, medium): place label ""Naka-tombetsu 中頓別"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_namporo:南幌,南幌,北海道炭礦汽船夕張鉄道線,Namporo,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_nishi_shumbetsu:西春別,西春別,標津線,Nishi-Shumbetsu,"AMS L506 1:250k sheet nk55-1 (1955-56, medium): place label ""Nishi-shumbetsu 西春別"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_hama_tombetsu:浜頓別,浜頓別,天北線/興浜北線,Hama-Tombetsu,"AMS L506 1:250k sheet nl54-8 (1955-56, medium): place label ""Hama-tombetsu 浜頓別"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_hidaka_mombetsu:日高門別,日高門別,日高本線,Hidaka-Mombetsu,"AMS L506 1:250k (medium, partial): Mombetsu 門別 (town; station is 日高門別) -> m",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,n_fujiedahommachi:藤枝本町,藤枝本町,静岡鉄道駿遠線,Fujiedahommachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_minmaya:三厩,三厩,津軽線,Mimmaya,"AMS L506 1:250k sheet nk54-8 (1955-56, medium): place label ""Mimmaya 三厩 / MIMMAYA WAN"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_moto_mombetsu:元紋別,元紋別,名寄本線,Moto-Mombetsu,"AMS L506 1:250k sheet nl54-12 (1955-56, medium): place label ""Moto-mombetsu 元紋別"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,n_mombetsu:紋別,紋別,名寄本線,Mombetsu,"AMS L506 1:250k sheet nl54-12 (1955-56, medium): place label ""MOMBETSU 紋別"" -> m. Place label at station town, no second independent source.",당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_shokin_nonoichi_hokuriku_third:泉新町,泉新町,北陸鉄道松金線,Izumishimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,a_ipponmatsu:一本松,一本松,添田線,Ippommatsu,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_kaimonbashi:海門橋,海門橋,茨城交通水浜線,Kaimombashi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_kitagata_mihagino_katano_nishi_nippon:片野本町,片野本町,西鉄北方線,Katanohommachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_kamishinmachi:上新町,上新町,名鉄小牧線,Kamishimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_kanbe:神戸,神戸,名鉄渥美線,Kambe,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_samban_railway:三蟠鉄道,三蟠鉄道,,Samban Railway,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,a_sanbyakuninmachi:三百人町,三百人町,東北本線,Sambyakunimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,a_shinbashiekikitaguchi:新橋駅北口,新橋駅北口,都電土橋線,Shimbashi-eki-kitaguchi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_iida_ina_shimmachi_miyaki:新町,新町,飯田線,Shimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_shinmachi:新町,新町,名鉄揖斐線,Shimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_shinmachi_keio:新町,新町,京王線,Shimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_jukkenbashidoori:十間橋通,十間橋通,東武亀戸線,Jukkembashidori,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,a_kibi_kibitsu_bitchu_takamatsu:常昌院プール前,常昌院プール前,吉備線,Joshoimpuru-mae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_joujimashinmachi:城島新町,城島新町,西鉄大川線,Jojimashimmachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_jinmugoryoumae:神武御陵前,神武御陵前,近鉄橿原線,Jimmugoryo-mae,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,a_matsuura_hidariishi_senpukuji:泉福寺（旧）,泉福寺（旧）,松浦線,Sempukuji,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_tsunboishi:聾石,聾石,名鉄瀬戸線,Tsumboishi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_tenjinbashi:天神橋,天神橋,京王線,Tenjimbashi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_tenpaku:天白,天白,名鉄渥美線,Tempaku,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,a_tenmachou:伝馬町,伝馬町,名鉄常滑線,Temmacho,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_toujinbouguchi:東尋坊口,東尋坊口,京福電気鉄道三国芦原線,Tojimboguchi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_nanbukoremasa:南武是政,南武是政,南武線,Nambukoremasa,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,a_higashidanbara:東段原,東段原,宇品線,Higashidambara,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 A 공식 영어,옛,a_onoda_minami_onoda_minami_nakagawa:本町,本町,小野田線,Hommachi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
-A 공식 영어,옛,a_wakkanaisanbashi:稚内桟橋,稚内桟橋,宗谷本線,Wakkanaisambashi,,당시 사업자 로마자(역명판 사진·영문 안내·停車場一覧 로마자 판). 없으면 규칙 m이 최종
 G 보류,옛,F-h-sai,"嵐電 西院↔京都市電 西大路四条, 浄正橋·阿倍野橋·西院 환승",,지금 값 유지,西大路四条–西院·阿倍野橋–天王寺는 DB에 있음. 남은 것은 浄正橋–福島뿐,사업자 환승 안내(1945~1978 路線図 乗換 표시)
 G 보류,옛,F-h-shimabara,"島原鉄道→大村線 佐世保 직통, 駿豆線 大垣 「するが」",,지금 값 유지,,1958~1980 時刻表 島原鉄道·駿豆線 면
 G 보류,옛,F-h-azumada,豊橋 東田本線 1950-07~10 한 방향·札木（旧）,,한 방향 행 없음,,『豊橋鉄道50年史』
 G 보류,옛,R2-016#稲荷前,"{'稲荷前': {'km': 1.2, 'to': '1952-08-08'}}",,,"{""稲荷前"": {""km"": 1.2, ""to"": ""1952-08-08""}}",둘째 근거
-G 보류,옛,R3-012,"{'section': '東両国二丁目–両国駅前', 'suspended': '1943-07-01~1952-04-01'}",,,"{""section"": ""東両国二丁目–両国駅前"", ""suspended"": ""1943-07-01~1952-04-01""}",둘째 근거
 G 보류,옛,R3-013,"{'section': '大曲–伝通院前', 'suspended': '[..1945-05-25]~1952-05-01'}",,,"{""section"": ""大曲–伝通院前"", ""suspended"": ""[..1945-05-25]~1952-05-01""}",둘째 근거
 G 보류,옛,R3-014,"{'nodes': ['南中島', '門倉'], 'suspended': '1944-10~', 'legal_abolition': '1957-04-26'}",,,"{""nodes"": [""南中島"", ""門倉""], ""suspended"": ""1944-10~"", ""legal_abolition"": ""1957-04-26""}",둘째 근거
 G 보류,옛,R4-025,"{'諸江倉庫前': {'km': 1.6, 'to': '[1952-03-01..]'}}",,,"{""諸江倉庫前"": {""km"": 1.6, ""to"": ""[1952-03-01..]""}}",둘째 근거
@@ -313,16 +224,13 @@ G 보류,옛,main:鹿島臨海 大洗 臨時 1988 뒤,main:鹿島臨海 大洗 �
 G 보류,옛,main:秋田市電 新大工町 1950-09~1951-02 직통 방면,main:秋田市電 新大工町 1950-09~1951-02 직통 방면,,audit6 A_history items.json의 db_now,,"『秋田市史』 交通 편, 『回想・秋田市電』"
 G 보류,옛,stops:阪堺 大和川 1944 휴지,stops:阪堺 大和川 1944 휴지,,audit6 A_history items.json의 db_now,,"『住吉区史』 원문, 南海 사사 『南海電気鉄道百年史』, 1950년대 時刻表"
 G 보류,옛,stops:神戸市電 高松町 여객 끝,stops:神戸市電 高松町 여객 끝,,audit6 A_history items.json의 db_now,"{""to"": ""[1950-01-01..1952-12-31]""}",『神戸市交通局100年史』 07–10chapter PDF를 사람이 브라우저로 열어 停留所 연표 확인
-G 보류,옛,stops:山口線 周防下郷·矢原 仮乗降場 1953-03-15,stops:山口線 周防下郷·矢原 仮乗降場 1953-03-15,,audit6 A_history items.json의 db_now,,"広島鉄道管理局 사사, 1953-03 官報 告示"
 G 보류,옛,stops:화물 지선 京都市場·瑞穂·北旭川·新生,stops:화물 지선 京都市場·瑞穂·北旭川·新生,,audit6 A_history items.json의 db_now,,1978-03 官報 日本国有鉄道 공시(新生 廃止)
 G 보류,옛,stops:新潟港 1950 뒤 실제 여객,stops:新潟港 1950 뒤 실제 여객,,audit6 A_history items.json의 db_now,,1950년대 時刻表 上野–新潟 급행 편성
 G 보류,옛,backlog:安良田町 1944 휴지 날짜·1958 재개 이설,backlog:安良田町 1944 휴지 날짜·1958 재개 이설,,audit6 A_history items.json의 db_now,,"1958 名鉄 公告·岐阜市史, 1950년대 지형도"
-G 보류,옛,backlog:霞ヶ浦(初代) 정식 역 해,backlog:霞ヶ浦(初代) 정식 역 해,,audit6 A_history items.json의 db_now,,"『鉄道停車場一覧』 昭和9年판(T34) 伊勢電 쪽에 霞ヶ浦가 臨時 표시 없이 있는지(1934 전 정식 여부), 1929–1931 官報 地方鉄道 停車場 설치 공고"
 G 보류,옛,services:横須賀線 1980 전 정차(新橋·品川·横浜·鶴見 통과),services:横須賀線 1980 전 정차(新橋·品川·横浜·鶴見 통과),,audit6 A_history items.json의 db_now,,1960–70년대 『時刻表』 横須賀線 면
 G 보류,옛,services:つばさ 1992 宇都宮·郡山 / こまち 1997 / あさま 1997 熊谷·2004 本庄早稲田,services:つばさ 1992 宇都宮·郡山 / こまち 1997 / あさま 1997 熊谷·2004 本庄早稲田,,audit6 A_history items.json의 db_now,,"사람이 브라우저로 jreast 2003-12 보도자료 PDF 확인, 1992-07·1997-03·1997-10 『JR時刻表』"
 G 보류,옛,services:長崎電気軌道 1~5号系統 시작일,services:長崎電気軌道 1~5号系統 시작일,,audit6 A_history items.json의 db_now,,『長崎電気軌道100年史』(2015)
 G 보류,옛,services:高崎線 1968 전 上野·尾久·赤羽,services:高崎線 1968 전 上野·尾久·赤羽,,audit6 A_history items.json의 db_now,,1960년대 時刻表 高崎線 면
-G 보류,옛,services:きのくに線 1988-03-13,services:きのくに線 1988-03-13,,audit6 A_history items.json의 db_now,,『運輸界』 1988-04·05 JR西日本 線区愛称 기사(海の中道線처럼 같은 잡지에 실렸을 가능성)
 G 보류,옛,services:近鉄奈良線 今里 1956 전,services:近鉄奈良線 今里 1956 전,,audit6 A_history items.json의 db_now,,"『大軌·参急·関急 時刻表』, 『近畿日本鉄道50年のあゆみ』"
 G 보류,옛,services:鹿児島 2系統 1985-10-01,services:鹿児島 2系統 1985-10-01,,audit6 A_history items.json의 db_now,,『鹿児島市交通局六十年史』류
 G 보류,옛,switchback:上田交通 上田(別所線↔真田傍陽線 1927–1972),switchback:上田交通 上田(別所線↔真田傍陽線 1927–1972),,audit6 A_history items.json의 db_now,,"『上田丸子電鉄』(宮田道一 등) 운행 서술, 1950–60년대 時刻表 上田丸子電鉄 면"
@@ -338,7 +246,6 @@ C 날짜·정류장,옛,好間炭鉱専用鉄道好間線,好間炭鉱専用鉄�
 C 날짜·정류장,옛,c1|n_ebisucho_hiroden|流川,流川→流川町(広島電鉄本線),,[1959-XX-XX..1960-XX-XX],"{""date"": ""1960-03-30""}",반대 근거를 물리칠 하나(사업자 연표)
 C 날짜·정류장,옛,c1|n_echizemmachi|郵便局前,郵便局前→越前町(富山地方鉄道富山軌道線支線),,[1951-XX-XX..1952-XX-XX],"{""date"": ""1952-08-15""}",반대 근거를 물리칠 하나(사업자 연표)
 C 날짜·정류장,옛,c1|n_matobacho|的場,的場→的場町(広島電鉄循環線/広島電鉄本線),,[1959-XX-XX..1960-XX-XX],"{""date"": ""1960-03-30""}",반대 근거를 물리칠 하나(사업자 연표)
-C 날짜·정류장,옛,date|富山 安野屋線 개통,富山軌道線 安野屋線 개통,,audit7_F 참조,"{""date"": ""[1952-08-05..1952-08-15]""}",地鉄 사사
 C 날짜·정류장,옛,stops:환승 浄正橋↔福島·阿倍野橋,stops:환승 浄正橋↔福島·阿倍野橋,,audit6 A_history items.json의 db_now,{},大阪市交通局 옛 路線図
 C 날짜·정류장,옛,R4-010#1969,豊橋鉄道 駅前 1969 이설,,없음,"{""moved"": ""[1969-03-03..1969-05-15]""}",사진 판독(E)·豊橋鉄道 연표
 C 날짜·정류장,옛,R2-017,"{""node"": ""n_myojimmae"", ""name"": ""明神町(1927-08-15~1967-09-16)""}",,M1 items 참조,"{""node"": ""n_myojimmae"", ""name"": ""明神町(1927-08-15~1967-09-16)""}",M1 note의 자료(사업자 사사 등)
@@ -349,7 +256,6 @@ D 교차점 곡선,옛,cross4:110 北青山一丁目 信濃町線→青山線,,,
 D 교차점 곡선,옛,cross4:45 須田町 本通線→両国橋線,,,l_ryogokubashi_line 화면 須田町 l_hondori_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
 D 교차점 곡선,옛,cross4:138 須田町 上野線→両国橋線,,,l_ryogokubashi_line 화면 須田町 l_ueno_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
 D 교차점 곡선,옛,cross4:46 虎ノ門 蓬莱橋線→虎ノ門線,,,l_toranomon_line 화면 虎ノ門 l_horaibashi_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
-D 교차점 곡선,옛,cross4:58 新橋 金杉線→蓬莱橋線,,,l_horaibashi_line 화면 新橋 l_kanasugi_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
 D 교차점 곡선,옛,cross4:62 上野広小路 切通線→上野線,,,l_ueno_line 화면 上野広小路 l_kiridoshi_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
 D 교차점 곡선,옛,cross4:139 上野広小路 厩橋線→上野線,,,l_ueno_line 화면 上野広小路 l_umayabashi_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
 D 교차점 곡선,옛,cross4:71 浅草橋 蔵前線→両国橋線,,,l_ryogokubashi_line 화면 浅草橋 l_kuramae_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
@@ -363,11 +269,9 @@ D 교차점 곡선,옛,cross4:115 新常盤橋 水道橋線→室町線,,,l_muro
 D 교차점 곡선,옛,cross4:123 四谷見附 溜池線→都電新宿線,,,l_shinjuku_line_toden 화면 四谷見附 l_tameike_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
 D 교차점 곡선,옛,cross4:133 門前仲町 月島線→洲崎線,,,l_susaki_line 화면 門前仲町 l_tsukishima_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
 D 교차점 곡선,옛,cross4:114 桑園駅通 桑園線→北5条線,,,l_kitagojo_line 화면 桑園駅通 l_soen_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
-D 교차점 곡선,옛,cross4:29 梅田新道 福島曽根崎線→南北線,,,l_namboku_line 화면 梅田新道 l_fukushimasonezaki_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
 D 교차점 곡선,옛,cross4:69 寺田町 百済線→霞町玉造線,,,l_kasumichotamatsukuri_line 화면 寺田町 l_kudara_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
 D 교차점 곡선,옛,cross4:127 寺田町 天王寺大道線→霞町玉造線,,,l_kasumichotamatsukuri_line 화면 寺田町 l_tennojidaido_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
 D 교차점 곡선,옛,cross4:137 上本町六丁目 上本町下味原町線→上本町線,,,l_uehommachi_line 화면 上本町六丁目 l_uehommachishimoajiharacho_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
-D 교차점 곡선,옛,cross4:87 楠公前 楠公東門線→栄町本線,,,l_sakaemachi_main_line 화면 楠公前 l_nankohigashimon_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
 D 교차점 곡선,옛,cross4:140 西大路四条 梅津線→西大路線,,,l_nishioji_line 화면 西大路四条 l_umezu_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
 D 교차점 곡선,옛,cross4:128 西町 富山軌道線東部線→軌道線本線,,,l_tramway_main_line 화면 西町 l_tobu_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
 D 교차점 곡선,옛,cross4:109 尾頭橋 下之一色線→下江川線,,,l_shimoegawa_line 화면 尾頭橋 l_shimonoishiki_line derived,,교차점 배선도(鉄道史料·交通局 軌道線路図) 또는 그 회전을 적은 계통표
@@ -416,7 +320,6 @@ E 자리,옛,名鉄 加納(安良田町) 옛 자리,,,없음,"[35.404075, 136.76
 E 자리,옛,伊那電 下島（旧）,,,없음,,1920년대 지형도
 E 자리,옛,都電 志村坂上,,,"35.776687,139.694326","{""survey"": [35.775299, 139.695997], ""photo"": [35.7757, 139.6955]}",안전지대
 E 자리,옛,名古屋市電 東別院,,,"35.149601,136.903945(길 동쪽 25 m)","[35.1496, 136.90365]",정류장 km 표
-E 자리,옛,気仙沼線 清水浜,,,"38.691889,141.489623(BRT)","{""A"": [38.690974, 141.487974], ""N05"": [38.690375, 141.486815]}",승강장
 E 자리,옛,上田 두 승강장 연락선,,,직통 없음(그대로),,1:8000급 구내 사진
 E 자리,옛,猪川 개업일,,,1950-10-21,"{""opened"": ""1951-12-21""}",둘째 근거(날짜 묶음)
 E 자리,옛,池北線 釧北,,,"43.6248,143.60374","[43.618719, 143.624492]",운행 중 사진을 손 기준점으로 정합해 승강장 판독
@@ -621,7 +524,6 @@ B 읽기,옛,node_fix|n_rinkoichibamae,臨港市場前,呉市交通局 呉市電
 B 읽기,옛,node_fix|n_sekijujibyoinshita,赤十字病院下,東京都交通局 都電広尾線,,,판단 하나: 이름 전체가 보통 낱말·숫자인 정류장은 사전 읽기(전국 같은 이름 읽기)를 둘째 근거로 셀지
 B 읽기,옛,node_fix|n_shimizubashi,清水橋,四日市あすなろう鉄道 四日市あすなろう鉄道八王子線,,,둘째 근거(향토사·사사·옛 지도·지명 사전 가운데 하나)
 B 읽기,옛,node_fix|n_shindenbashi,新田橋,名古屋鉄道 名鉄岡崎市内線,,,판단 하나: 이름 전체가 보통 낱말·숫자인 정류장은 사전 읽기(전국 같은 이름 읽기)를 둘째 근거로 셀지
-B 읽기,옛,node_fix|n_shinmeisha,神明社,名古屋鉄道 名鉄岡崎市内線,,,둘째 근거(향토사·사사·옛 지도·지명 사전 가운데 하나)
 B 읽기,옛,node_fix|n_shiroganemachi,白金町,西日本鉄道 西鉄大牟田市内線,,,정류장·역 자체의 읽기를 적은 당시 자료(사업자 노선도·사사·역명판·운임표) 하나
 B 읽기,옛,node_fix|n_shoko,曙光,羽幌炭礦鉄道 羽幌炭礦鉄道線,,,둘째 근거(향토사·사사·옛 지도·지명 사전 가운데 하나)
 B 읽기,옛,node_fix|n_suzukijima,鈴木島,静岡鉄道 静岡鉄道清水市内線,,,둘째 근거(향토사·사사·옛 지도·지명 사전 가운데 하나)
@@ -635,7 +537,6 @@ B 읽기,옛,node_fix|n_tosakiguchi,戸崎口,名古屋鉄道 名鉄岡崎市内
 B 읽기,옛,node_fix|n_usuisangyomae,臼井産業前,伊豆箱根鉄道 伊豆箱根鉄道軌道線,,,둘째 근거(향토사·사사·옛 지도·지명 사전 가운데 하나)
 B 읽기,옛,node_fix|n_yahatanishidori,八幡西通,名古屋市交通局 名古屋市電下之一色線,,,정류장·역 자체의 읽기를 적은 당시 자료(사업자 노선도·사사·역명판·운임표) 하나
 B 읽기,옛,node_fix|n_yobikomae,予備校前,札幌市交通局 札幌市電北5条線,,,판단 하나: 이름 전체가 보통 낱말·숫자인 정류장은 사전 읽기(전국 같은 이름 읽기)를 둘째 근거로 셀지
-B 읽기,옛,node_fix|n_yonchumae,四中前,十勝鉄道 十勝鉄道帯広部線,,,판단 하나: 이름 전체가 보통 낱말·숫자인 정류장은 사전 읽기(전국 같은 이름 읽기)를 둘째 근거로 셀지
 B 읽기,옛,node_fix|n_daido_okayama,大道,岡山電気軌道 岡山電気軌道東山本線,,,판단 하나: 이름 전체가 보통 낱말·숫자인 정류장은 사전 읽기(전국 같은 이름 읽기)를 둘째 근거로 셀지
 B 읽기,옛,node_fix|n_daishi_maebashi,大師,東武鉄道 東武前橋線,,,둘째 근거(향토사·사사·옛 지도·지명 사전 가운데 하나)
 B 읽기,옛,node_fix|n_higashicho_shokin,東町,北陸鉄道 北陸鉄道松金線,,,판단 하나: 이름 전체가 보통 낱말·숫자인 정류장은 사전 읽기(전국 같은 이름 읽기)를 둘째 근거로 셀지
@@ -734,7 +635,6 @@ B 읽기,옛,archive_fix|井堰,井堰,西鉄甘木線,,,정류장·역 자체�
 B 읽기,옛,archive_fix|岩戸前,岩戸前,名鉄美濃町線,,,정류장·역 자체의 읽기를 적은 당시 자료(사업자 노선도·사사·역명판·운임표) 하나
 B 읽기,옛,archive_fix|鯉段,鯉段,西鉄甘木線,,,둘째 근거(향토사·사사·옛 지도·지명 사전 가운데 하나)
 B 읽기,옛,archive_fix|大橋堀,大橋堀,京阪石山坂本線,,,둘째 근거(향토사·사사·옛 지도·지명 사전 가운데 하나)
-B 읽기,옛,archive_fix|天狗山,天狗山,北陸鉄道能美線,,,둘째 근거(향토사·사사·옛 지도·지명 사전 가운데 하나)
 B 읽기,옛,archive_fix|富安,富安,西鉄甘木線,,,둘째 근거(향토사·사사·옛 지도·지명 사전 가운데 하나)
 B 읽기,옛,archive_fix|高平山,高平山,静岡鉄道秋葉線,,,둘째 근거(향토사·사사·옛 지도·지명 사전 가운데 하나)
 B 읽기,옛,archive_fix|渕ノ上,渕ノ上,西鉄甘木線,,,둘째 근거(향토사·사사·옛 지도·지명 사전 가운데 하나)
@@ -795,32 +695,20 @@ G 옛 자리,현행,move|n_osawa,奥羽本線 大沢 1990-09-01 이전,,노드 �
 H 옛 영업 거리,현행,F-km-r_keisei_main_line:n_keisei_usui,京成本線 鹿島川 仮駅의 자리,,49.2 km(佐倉에서 1.8 km),,승강장 사진(『京成電鉄100年の歩み』 108쪽)
 I 여러 해 날짜,현행,d:n_omachi,大町(堀川大町) 다시 선 날과 개칭(堀川大町→南小泉→大町),富山地鉄 軌道線本線,이름 南小泉→大町 [1960-03-20..1962-08-01],,재개일·개칭일. 이름은 R8에서 [1950-05..1952]·[1957-06..1962]까지
 I 여러 해 날짜,현행,d:n_oike,大池 km 1.8→1.7,神鉄 有馬線,[1966-03-02..1976-11-30],,역별 거리 표(1966~76)
-I 여러 해 날짜,현행,d:n_miyoshicho,三好町 이전과 城下–上田原 km,上田電鉄 別所線,[1946-04-01..1952-03-01],,이전일
 I 여러 해 날짜,현행,d:n_hanataguchi,花田口 다시 선 날,阪堺 阪堺線,[1945-01-01..1950-12-31],,재개일
 I 여러 해 날짜,현행,d:n_yamatogawa,大和川 휴지 시작(휴지 자체가 의심),阪堺 阪堺線,[1944-01-01..1953-12-31],,"堺市勢要覧 昭和27·28은 大和川을 영업 역으로 실음, 위키·住吉区史는 1953 폐지 상태"
 I 여러 해 날짜,현행,d:n_kako,鹿児 다시 선 날,とさでん 後免線,[1949-02-22..1951-08-23],1949-02-22,1951-08-23은 認可日로 보이나 확정 근거 없음
-I 여러 해 날짜,현행,d:n_shin_toyohashi,新豊橋 기간 km 끝,豊橋鉄道 渥美線,"노드 하나, 1.1 km ~[1972-04-01..1973-03-31]",,0.1 km 준 날(railforum·위키 1972년도)
 I 여러 해 날짜,현행,d:e_uchinada,内灘–粟ヶ崎海岸 다시 연 해(여름만),北陸鉄道 浅野川線,[1950-07-01..1952-08-31],,"railforum 1950.07.01, 위키 1952"
 J 개칭일,현행,nm:n_danbara_1_chome,段原一丁目 옛 이름,,大畑町 ~[1968-XX-XX..1969-XX-XX],,개칭한 해. 열어 본 자료는 연구 자료 디스크 audit8/R8_names_links/notes.md
 J 개칭일,현행,nm:n_gurando_dori,グランド通 옛 이름,,乗出 ~[1951-XX-XX..1952-XX-XX],,개칭한 해. 열어 본 자료는 연구 자료 디스크 audit8/R8_names_links/notes.md
 J 개칭일,현행,nm:n_kasugacho,春日町 옛 이름,,春日二丁目 ~[1952-03-01..1955-12-31],,개칭한 해. 열어 본 자료는 연구 자료 디스크 audit8/R8_names_links/notes.md
 J 개칭일,현행,nm:n_motoujinaguchi,元宇品口 옛 이름,,向宇品 ~[1950-12-01..1962-08-31],,개칭한 해. 열어 본 자료는 연구 자료 디스크 audit8/R8_names_links/notes.md
 J 개칭일,현행,nm:n_shikinochugakkomae,志貴野中学校前 옛 이름,,向野 ~[1959-04-01..1963-12-31],,개칭한 해. 열어 본 자료는 연구 자료 디스크 audit8/R8_names_links/notes.md
-K 직통·이음 시작·끝,현행,ln:n_haijima,拝島 五日市線↔八高線,,시작 [1959-06-10..2012-09-30] / 시작 [1971-02-01..2012-09-30],,"열차가 이어 다닌(선로가 이어진) 해. 근거는 hand_tables.json, 찾은 길은 audit8/R8_names_links/notes.md"
-K 직통·이음 시작·끝,현행,ln:n_orio,折尾 筑豊本線↔鹿児島本線,,시작 [1961-10-01..1988-03-13],,"열차가 이어 다닌(선로가 이어진) 해. 근거는 hand_tables.json, 찾은 길은 audit8/R8_names_links/notes.md"
-K 직통·이음 시작·끝,현행,ln:n_kuwana_kintetsu,桑名 近鉄名古屋線↔養老鉄道養老線,,시작 [1950-01-01..1959-09-25],,"열차가 이어 다닌(선로가 이어진) 해. 근거는 hand_tables.json, 찾은 길은 audit8/R8_names_links/notes.md"
-K 직통·이음 시작·끝,현행,ln:n_sumiyoshi_hankai,住吉 阪堺電気軌道上町線↔阪堺電気軌道阪堺線,,시작 [1955-03-30..1976-07-01],,"열차가 이어 다닌(선로가 이어진) 해. 근거는 hand_tables.json, 찾은 길은 audit8/R8_names_links/notes.md"
 K 직통·이음 시작·끝,현행,ln:n_shinchi_chukagai,新地中華街 長崎電気軌道大浦支線↔長崎電気軌道本線,,시작 [1966-01-01..1969-04-30],선로 기준 [1961-10-05..1969-04-30] (R10_past),"열차가 이어 다닌(선로가 이어진) 해. 근거는 hand_tables.json, 찾은 길은 audit8/R8_names_links/notes.md"
 K 직통·이음 시작·끝,현행,ln:n_shiyakusho,市役所 長崎電気軌道桜町支線↔長崎電気軌道蛍茶屋支線,,시작 [1954-03-01..1990-08-03],,"열차가 이어 다닌(선로가 이어진) 해. 근거는 hand_tables.json, 찾은 길은 audit8/R8_names_links/notes.md"
 G 옛 자리,현행,mv:塩尻,塩尻 옛 자리,,노드 하나(옛 km 기간은 있음),,"구조 결정: 西線 옛 4.3 km > 새 4.2 km라 본선 축 하나에 옛 자리를 놓을 자리가 없음. 좌표 36.110261, 137.951724 확정"
-G 옛 자리,현행,mv:広島港,広島港 옛 자리,,노드 하나(옛 km 기간은 있음),0.3 km 권고: 사진·N05 옛 3대 점에서 지금 점까지 약 198 m (R10_past). 반대: 위키 「100m延伸」,거리 0.3(railforum·사진) ↔ 0.4(위키) 가운데 하나를 고를 근거
-G 옛 자리,현행,mv:競艇場前,競艇場前 옛 자리,,노드 하나(옛 km 기간은 있음),,25 m 안 좌표 근거
-N 재점검,현행,r8f-B-21,東武宇都宮 1959 km,l_utsunomiya_line,南宇都宮–東武宇都宮 2.2 (모든 시기),"1959-11-28 전 2.3(24.4→24.3), 자리 이전",자리 이전 좌표
-N 재점검,현행,r8f-B-06,本町通り km,l_fukubu_line,"本町通り 19.3 km 추정(公園口에서 0.4, 大名町에서 0.3)","19.4 km(公園口 0.5, 市役所前 0.2)",거리 근거 둘째
-N 재점검,현행,r8f-B-07,公園口·毛矢町,l_fukubu_line,옛 자리를 노드로 나눔. 毛矢町 읽기 けやまち,けやちょう,읽기 근거 하나
 N 재점검,현행,r8f-B-25,ぷらっとモール 臨時,l_fukubu_line,없음,臨時 정류장 2001-10-12~2001-10-28(福井駅前 쪽 0.4 km),수록할 臨時인지(공식 영업 근거)
 N 재점검,현행,r8f-B-28,名古屋 広井町線 다음 역,l_chuo_main_line,名古屋에서 広井町線 환승의 다음 역 那古野町 1943-03-18~1972-03-01,1951-06-10 전에는 那古野町이 서지 않으므로 다음 역은 菊井町(押切線 이음과 같게),다음 역이 아직 안 선 때의 다음 역 규칙
-N 재점검,현행,r8f-D-026,草津町 끝,l_miyajima_line,草津町 ~[1952-03..1954],"[1954-11-06..1954-12-31] (『鉄道公報』1954-11-06 운임표에 아직 草津町, R10_past). 공보가 늦게 고쳤을 수 있음",날짜 근거
 N 재점검,현행,r8f-D-033,折尾·桜川二丁目 이음 범위,l_chikuho_main_line,"시작이 범위인 이어짐의 두 화면 범위가 다름: 折尾 筑豊本線 쪽 [1961-10-01..1988-03-13]·鹿児島本線 쪽 1988-03-13(그 앞 中間 방면 행 없음), 桜川二丁目 九条高津線 쪽 [1953-11-20..1959-12-31]·西道頓堀天王寺線 쪽 [1950-05-15..1959-12-31], 中書島 宇治線 쪽 [1963-04-16..1965","같은 근거 행(折尾 [1893-06-30..1988-03-13], 桜川二丁目 [1946-03-01..1959-12-31])의 범위를 양쪽에 같게. 다음 정차역이 바뀌는 날에서 토막을 나누되 앞 토막도 남김",양쪽 화면 범위를 같게
 N 재점검,현행,r8f-D-034,八千代町 4.3/4.4 km,l_nagasaki_tram_main_line,노드 하나. 기간 km 1957-12-19~·1995-02~·1999-03-16~ 넣음,4.3 또는 4.4,옛 자리 두 곳의 25 m 좌표
 N 재점검,옛,r8f-C-04,明道町 이어짐 방면,l_meidocho_line,"明道町線 明道町 끝 이어짐: 上江川線 다음 六句町(북, 끝 浄心町) 1923-01-05~1971-02-01",上江川線 남쪽(志摩町 자리 지나 押切線 泥江町·柳橋) 방면. 六句町 쪽은 곡선 없음,교차점 곡선 근거
@@ -850,22 +738,107 @@ L 노면전차–철도 선로 연결,옛,k01:n_yagyu_bashi,柳生橋 柳生橋�
 L 노면전차–철도 선로 연결,옛,k01:n_shin_shizuoka,新静岡 静岡市内線–静岡清水線 (1946-12-27 직통 끝 뒤),静岡鉄道,이음 없음(환승),,배선 근거(선로가 이어졌는지). 평면 교차·차고 공용만으로는 이음이라 하지 않음
 G 옛 자리,옛,mv:馬堀 1963~1989,馬堀 1963-07-20~1989-03-05 자리,JR西日本 山陰本線,1963 앞 자리의 점을 1989까지 씀,공식 거리로 약 0.2 km 다름,25 m 안 좌표 근거
 O 그날 노선 이름,현행,era:l_beppu_rakutenchi_cable_line,ラクテンチ別府ラクテンチケーブル線,ラクテンチ別府ラクテンチケーブル線,옛 사업자 시대에도 지금 이름,別府鋼索鉄道 시대(~1954)는 사업자 이름만 넣음(A안 2026-12-02),別府国際観光 시대의 이름 칸이 채워진 해(1994년도판 무렵)와 그 뒤·岡本製作所 시대 이름
-O 그날 노선 이름,옛,era:l_bibai_railway_line,三菱鉱業美唄鉄道線,三菱鉱業美唄鉄道線,옛 사업자 시대에도 지금 이름,美唄鉄道 ~1950-04-25,그 시대의 노선 이름(당시 사업자 자료·위키). 사업자 이름만 바꿔 쓰면 안 되는 예: 関東鉄道 때의 鹿島鉄道線은 鉾田線
 O 그날 노선 이름,현행,era:l_gakunan_railway_line,岳南電車岳南鉄道線,岳南電車岳南鉄道線,옛 사업자 시대에도 지금 이름,"지금 이름은 岳南鉄道線으로 확인(富士市 「岳南電車（岳南鉄道線）」, 연구 원자료 R10_now/evidence/web/fuji_r8_gakunan.pdf). A안: 이름 칸이 빈 ~2006년도는 「岳南鉄道」만",이름 칸이 채워진 날(2007년도판 무렵)
 O 그날 노선 이름,옛,era:l_hosshoji_electric_railway_line,日ノ丸自動車法勝寺電鉄線,日ノ丸自動車法勝寺電鉄線,옛 사업자 시대에도 지금 이름,山陰中央鉄道 ~1953-09-15,그 시대의 노선 이름(당시 사업자 자료·위키). 사업자 이름만 바꿔 쓰면 안 되는 예: 関東鉄道 때의 鹿島鉄道線은 鉾田線
 O 그날 노선 이름,현행,era:l_joshin_line,上信電鉄上信線,上信電鉄上信線,옛 사업자 시대에도 지금 이름,A안: 이름 칸이 빈 시기는 「上信電気鉄道」만,"이름 칸이 채워진 날(1951년 무렵, railforum)"
 O 그날 노선 이름,현행,era:l_kanazawa_seaside_line,横浜シーサイドライン金沢シーサイドライン,横浜シーサイドライン金沢シーサイドライン,옛 사업자 시대에도 지금 이름,"金沢シーサイド線(鉄道要覧 平成13年度版까지) → 金沢シーサイドライン, 바뀐 날 [2001-04-01..2003-03-31] (R10_now)",바뀐 날을 한 해 안으로(平成14年度 鉄道要覧·사업자 자료)
 O 그날 노선 이름,옛,era:l_kashima_railway_line,鹿島鉄道線,鹿島鉄道線,옛 사업자 시대에도 지금 이름,鹿島参宮鉄道 ~1965-06-01 / 関東鉄道 ~1979-04-01,그 시대의 노선 이름(당시 사업자 자료·위키). 사업자 이름만 바꿔 쓰면 안 되는 예: 関東鉄道 때의 鹿島鉄道線은 鉾田線
-O 그날 노선 이름,옛,era:l_katakami_railway,同和鉱業片上鉄道線,同和鉱業片上鉄道線,옛 사업자 시대에도 지금 이름,片上鉄道 ~1950-06-20 / 藤田興業 ~1957-08-01,그 시대의 노선 이름(당시 사업자 자료·위키). 사업자 이름만 바꿔 쓰면 안 되는 예: 関東鉄道 때의 鹿島鉄道線은 鉾田線
-O 그날 노선 이름,옛,era:l_kosaka_line,小坂製錬小坂線,小坂製錬小坂線,옛 사업자 시대에도 지금 이름,小坂鉄道 ~1958-02-01 / 同和鉱業 ~1989-10-01,그 시대의 노선 이름(당시 사업자 자료·위키). 사업자 이름만 바꿔 쓰면 안 되는 예: 関東鉄道 때의 鹿島鉄道線은 鉾田線
-O 그날 노선 이름,옛,era:l_kurihara_denen_railway_line,くりはら田園鉄道線,くりはら田園鉄道線,옛 사업자 시대에도 지금 이름,栗原鉄道 ~1955-11-29 / 宮城中央交通 ~1969-02-25 / 栗原電鉄 ~1995-04-01,그 시대의 노선 이름(당시 사업자 자료·위키). 사업자 이름만 바꿔 쓰면 안 되는 예: 関東鉄道 때의 鹿島鉄道線은 鉾田線
 O 그날 노선 이름,현행,era:l_maya_cable_line,こうべ未来都市機構摩耶ケーブル線,こうべ未来都市機構摩耶ケーブル線,옛 사업자 시대에도 지금 이름,摩耶鋼索鉄道 시대(~1975)는 사업자 이름만 넣음(A안 2026-12-02),六甲摩耶鉄道 시대 이름 칸이 채워진 해(1990년도판 무렵)와 2000년 뒤 사업자들 시대 이름
-O 그날 노선 이름,옛,era:l_mitsui_ashibetsu_railway,三井芦別鉄道,三井芦別鉄道,옛 사업자 시대에도 지금 이름,三井鉱山 ~1960-10-01,그 시대의 노선 이름(당시 사업자 자료·위키). 사업자 이름만 바꿔 쓰면 안 되는 예: 関東鉄道 때의 鹿島鉄道線은 鉾田線
 O 그날 노선 이름,옛,era:l_myokennomori_cable,能勢電鉄妙見の森ケーブル,能勢電鉄妙見の森ケーブル,옛 사업자 시대에도 지금 이름,能勢電気軌道 ~1978-10-01,그 시대의 노선 이름(당시 사업자 자료·위키). 사업자 이름만 바꿔 쓰면 안 되는 예: 関東鉄道 때의 鹿島鉄道線은 鉾田線
 O 그날 노선 이름,옛,era:l_oyubari_railway,三菱石炭鉱業大夕張鉄道線,三菱石炭鉱業大夕張鉄道線,옛 사업자 시대에도 지금 이름,三菱鉱業 ~1969-10-01 / 三菱大夕張炭礦 ~1973-12-15,그 시대의 노선 이름(당시 사업자 자료·위키). 사업자 이름만 바꿔 쓰면 안 되는 예: 関東鉄道 때의 鹿島鉄道線은 鉾田線
 O 그날 노선 이름,현행,era:l_rokko_cable_line,神戸六甲鉄道六甲ケーブル線,神戸六甲鉄道六甲ケーブル線,옛 사업자 시대에도 지금 이름,六甲越有馬鉄道 시대(~1975)는 사업자 이름만 넣음(A안 2026-12-02),六甲摩耶鉄道 시대 이름 칸이 채워진 해(1990년도판 무렵)와 六甲山観光 시대 이름
-O 그날 노선 이름,옛,era:l_tamano_municipal_electric_railway,玉野市営電気鉄道,玉野市営電気鉄道,옛 사업자 시대에도 지금 이름,備南電気鉄道 ~1956-03-24,그 시대의 노선 이름(당시 사업자 자료·위키). 사업자 이름만 바꿔 쓰면 안 되는 예: 関東鉄道 때의 鹿島鉄道線은 鉾田線
-O 그날 노선 이름,옛,era:l_yubetsu_railway,雄別鉄道,雄別鉄道,옛 사업자 시대에도 지금 이름,雄別炭礦鉄道 ~1959-09-01,그 시대의 노선 이름(당시 사업자 자료·위키). 사업자 이름만 바꿔 쓰면 안 되는 예: 関東鉄道 때의 鹿島鉄道線은 鉾田線
 O 그날 노선 이름,옛,era:l_hanamakionsen_line,花巻電鉄花巻温泉線,花巻電鉄花巻温泉線,옛 사업자 시대에도 지금 이름,花巻温泉電鉄 ~1953-06-01 / 花巻電鉄 ~1971-02-24,그 시대의 노선 이름(당시 사업자 자료·위키). 사업자 이름만 바꿔 쓰면 안 되는 예: 関東鉄道 때의 鹿島鉄道線은 鉾田線
-O 그날 노선 이름,현행,line-name:l_hanshin_namba_line,"阪神なんば線 옛 노선 이름(伝法線 1924~1964, 西大阪線 1964~2009)",阪神なんば線,line_period 이름 행 없음 → 1957·1969 화면이 지금 이름,伝法線·西大阪線,"개칭일 근거(위키·요람 선명 칸) 확인, 노선 전체 개칭 빈틈을 일괄 점검(8회차 시뮬레이터 시험 2026-12-03에서 발견)"
-O 그날 노선 이름,현행,line-name:l_kaizuka_line,西鉄貝塚線 옛 노선 이름(宮地岳線 ~2007),西鉄貝塚線,line_period 이름 행 없음 → 1950 화면이 지금 이름,宮地岳線,"개칭일 근거 확인, 같은 묶음으로 노선 전체 개칭(사철 중심) 누락을 전수 점검"
+J 개칭일,현행,r9n-minmaya-reading,三厩 읽기 변경,津軽線,읽기 みんまや 한 행(기간 없음),1991-03-16 みうまや → みんまや(위키백과 三厩駅),읽기 변경 날의 둘째 근거(JR東日本 자료·官報·당시 시각표). 확정되면 1991-03-16 전 읽기 みうまや를 기간 행으로(이름 글자는 같고 읽기만 다른 행의 꼴은 설계 확인)
+N 재점검,옛,r9n-shinmeisha-names,神明社·神明社前·神明町 이름 이력,名鉄岡崎市内線,"지금 이름 神明町(1952-10-01~, railforum)·옛 이름 神明社. 손 영어 Shinmeicho·Shinmeisha(source_patch)","공식 일람 1934·1937은 「神明社前 しんめいしやまへ」, 위키 노선 일람(폐지 때)은 神明社, railforum은 1952-10-01 神明町 개칭","이름 셋의 기간(神明社前이 정식 이름이던 때, 神明町 개칭의 둘째 근거). 확정 뒤 손 영어 2행도 규칙 꼴 Shimmeicho·Shimmeisha로"
+F 1~5회차 잔여,옛,r9n-myoken-cable-1944-1960,妙見ケーブル 1944~1960 폐지 상태,能勢電鉄妙見の森ケーブル,"칸 기간 1925-08-01~(끊김 없음), 사업자 能勢電気軌道 1925~1978","1944-02-11 妙見鋼索鉄道 下部線·上部線 폐지(不要不急線), 1960-04-22 能勢電気軌道가 下部線만 재개업(위키 + NDL 스니펫 能勢電鉄 1993, 중간 2계통)",칸의 영업 기간을 1944-02-11에서 끊고 1960-04-22 재개로(사실 담당). line_history에는 妙見鋼索鉄道 시대 행을 넣어 둠
+N 재점검,옛,r9n-tenri-kintetsu-old-identity,n_tenri_kintetsu_old 노드의 정체,近鉄天理線,"이름 天理（旧）, 옛 이름 丹波市(~1963-05-25)·天理市(1963-05-25~)",이름 이력이 국철 桜井線 丹波市와 같음. 앞 회차는 「大軌 丹波市」로 보고 국철 일람 행을 걸지 않았음,"이 노드가 近鉄(大軌) 天理 옛 자리인지 국철 옛 자리인지, 近鉄 역에 丹波市·天理市 이름 행이 맞는지. 영어 Tambaichi(공식 일람 桜井線 행)는 9회차에 걸어 둠"
+O 그날 노선 이름,옛,r9n-E06-heitan,近鉄生駒線 平坦線 → 生駒線,近鉄生駒線,規則 행 信貴生駒電鉄生駒線 1922~1964,"平坦線 ~[1961-04-01..1962-12-31](요람 1961년도판~N05 1962, 중간 2계통)","바뀐 날 범위가 한 해를 넘어 반영 보류. 날을 한 해 안으로 좁힐 근거(信貴生駒電鉄·近鉄 사사, 1961~62 시각표)"
+O 그날 노선 이름,현행,r9n-E11-enokuchi,とさでん交通駅前線 江ノ口線·江の口線,とさでん交通駅前線,規則 행 土佐電気鉄道駅前線 1928~2014,"江ノ口線(~1951 표기)·江の口線(1954~1968년도), 사사 「駅前線(江ノ口線とも呼ばれていた)」",표기 바뀐 때(ノ→の)와 두 이름이 함께 쓰인 때. 「土佐電鉄八十八年史」 등
+O 그날 노선 이름,현행,r9n-E16-ryugasaki-hyoki,関東鉄道竜ヶ崎線 龍崎線 표기,関東鉄道竜ヶ崎線,"鹿島参宮鉄道竜ヶ崎線 1944-05-13~1965-06-01(손 행, 지금 값 유지)","龍崎線 ~1954(railforum 하나), 그 뒤 竜ヶ崎線",표기가 바뀐 해의 둘째 근거
+O 그날 노선 이름,옛,r9n-O01c-hokota,鹿島鉄道 鉾田線 끝,鹿島鉄道線,1979-04-01 뒤는 지금 이름 鹿島鉄道線,鹿島鉄道鉾田線 1979-04-01~[1988-04-01..1989-12-31](요람 1988년도판·N05 1989),바뀐 날 범위가 한 해를 넘어 반영 보류. 한 해 안으로 좁힐 근거
+O 그날 노선 이름,옛,r9n-O11b-myoken-end,能勢電鉄妙見ケーブル 끝 날,能勢電鉄妙見の森ケーブル,1978-10-01 뒤는 지금 이름,能勢電鉄妙見ケーブル 1978-10-01~2013-03-16(끝 날은 위키 하나),2013-03-16 개칭의 둘째 근거(能勢電鉄 2013년 보도 자료)
+B 읽기,옛,r9n-michinoshita-iizaka,道下 읽기(飯坂線),福島交通飯坂線,읽기 없음(이름 열쇠 道下 みちした가 같은 이름 둘이라 안 붙음),railforum みちのした(福島市 1927.09.20~1935) ↔ 8회차 이름 열쇠 みちした(ABR 福島市 道下 ミチシタ + 地理院 注記),어느 읽기를 「道下@l_iizaka_line」 열쇠로 넣을지. 정류장 당시 자료
+B 읽기,옛,r9n-keibajo-kari-sanin,競馬場仮停車場 읽기,山陰本線,읽기 없음,railforum 「競馬場仮停車場 けいばじょう」(이름 꼬리 仮停車場의 읽기가 없어 잘린 읽기),"이름을 競馬場 + 仮 표식으로 둘지, 읽기를 けいばじょうかりていしゃじょう로 둘지"
+A 공식 영어,옛,r9n-jawiki-n-form-jnr,국철 仮乗降場의 위키 정보칸 n 꼴,天北線,"天北栄 Tenpoku-Zakae(en_jawiki, 위키 정보칸)",R3_text 판정은 국철 규정(鉄道掲示規程)대로 m: Tempokuzakae,"국철·JR 역인데 en_jawiki 값이 n 꼴인 행을 규정 m으로 바꿀지(天北栄 말고도 있는지 전수), 하이픈 꼴은 어느 쪽인지"
+9회차 DB 점검,옛,DB-04-jidosharenraku,"{""archive_stop"": ""a_jidousharenraku"", ""is_station"": true, ""name_ja"": ""自動車連絡"", ""kana"": ""じどうしゃれんらく"", ""opened"": ""1935-09-01"", ""closed"": ""[1946-01-01..1952-03-01]"", ""km"": ""寺井西口 0.4 / 本寺井 0.4(新寺井 기점 3.3)"", ""status"": ""여객 정차 끝 1946 이후(때 모름) → 휴지 → 1952-03-01 이후 폐지""}",,,,"역이 맞음(BHF, 駅 旅客). 수록 범위 구멍 후보(가능성 낮음). 다음 길: 石川県統計書 1949~1952 地方鉄道 停車場 수, 北陸鉄道 社史(五十年史) 역 표, 1950·1951 時刻表 能美線 쪽"
+9회차 DB 점검,옛,DB-04-takeda,"{""archive_stop"": ""a_takeda_kashima"", ""closed"": ""1943-12-02"", ""legal_abolition"": ""1957-04-26"", ""db_now"": ""[1949-09-01..1950-01-01]""}",,[1949-09-01..1950-01-01],,휴지→폐지라 마지막 운행 다음 날 1943-12-02로 소급(1950 전이라 닫힘 기준 충족). 근거는 railforum 한 계통뿐이라 held. 적어도 hi는 1949-12-31로 내려 기준일을 걸치지 않게 할 수 있음
+9회차 DB 점검,옛,DB-04-egawashomae,"{""archive_stop"": ""a_egawashomae"", ""closed"": ""1943-XX-XX"", ""legal_abolition"": ""1956-12-20"", ""db_now"": ""[1942-04-01..1950-01-01]""}",,[1942-04-01..1950-01-01],,"휴지 1943 → 폐지 1956-12-20(노선 폐지와 같은 날)이라 끝은 1943년 안. 한 계통뿐이라 held, hi는 1949-12-31로"
+9회차 DB 점검,옛,DB-04-izuo2,"{""archive_stop"": ""a_izuomenocho_2_chome"", ""existence"": ""의심"", ""db_now"": ""1927-11-28~[1927-11-29..1950-01-01]""}",,1927-11-28~[1927-11-29..1950-01-01],,"정류장 자체가 실재했는지부터 불명. 열람 전용에서 빼거나 「존재 불명」 표시. 적어도 hi는 1949-12-31. 다음 길: 大阪市交通局 『大阪市電廃止の歩み』 정류장 표, 1930년대 大阪市電 案内図 사진"
+9회차 DB 점검,옛,DB-06-a_hanshin_main_nishinomiya_hanshin_old_koroen,"{""name_ja"": ""戎"", ""kana_candidate"": ""えびす"", ""opened"": ""(1905~06) 04-21"", ""closed"": ""1907-02-20(DB) ↔ 위키 駅一覧 주 1901-02-20(오식으로 보임)""}",,,,西宮神社(えびす) 앞 역이라 えびす가 유력. 다음 길: 『阪神電気鉄道八十年史』 역 변천 표
+9회차 DB 점검,옛,DB-06-a_higashikataha_higashisotoboricho_higashikataha,"{""name_ja_db"": ""竪杉ノ町"", ""name_ja_wiki"": ""堅杉ノ町"", ""kana_candidates"": [""たてすぎのちょう(名古屋 옛 町名 竪杉町)"", ""かやすぎのまち(railforum, 堅杉ノ町)""]}",,,,"名古屋 東区의 옛 町名은 竪杉町(たてすぎのちょう). 町名 자료로 글자·읽기를 함께 확정할 것(名古屋市 町名 변천 자료, 角川地名大辞典 23)"
+9회차 DB 점검,옛,DB-06-a_oshikiri_kikuicho_kikuidori_4_chome,"{""name_ja"": ""數杷"", ""kana"": null}",,,,"글자부터 불명(千歳町–藪下町 사이). 1912년 앞 名古屋電気鉄道 정류장 표(『名古屋鉄道社史』 부록, 1910년대 市街図)로"
+9회차 DB 점검,옛,DB-06-kari-teishajo,"{""entities"": {""a_sanin_main_tottori_koyama"": [""鳥取仮停車場"", ""とっとり""], ""a_sanyo_main_aboshi_tatsuno_sanyo_main"": [""竜野仮停車場"", ""たつの""], ""a_sanyo_main_kamigori_mitsuishi"": [""三石仮停車場"", ""みついし""], ""a_tokaido_main_yui_okitsu"": [""興津川"", ""おきつがわ""]}, ""rule"": ""仮停車場 이름은 본 역(鳥取·竜野·三石) 읽기 + かりていしゃじょう""}",,,,당시 읽기를 직접 적은 자료는 못 찾음. 지명 읽기는 약한 근거라 held(읽기 자체는 다툼 없음)
+9회차 DB 점검,옛,DB-06-rest,"{""entities"": {""a_suihin_oarai_suihin_old"": [""湊"", ""みなと?""], ""a_hiroden_main_inarimachi_hiroden_kanayamacho"": [""稲荷大橋東詰"", ""いなりおおはしひがしづめ?""]}}",,,,"railforum 파싱본에서 이름 일치 행 없음(茨城 湊, 広島 稲荷大橋). 다음 길: showa.txt에서 水浜線·広電 本線 쪽을 쪽 단위로 훑기(이름 칸이 다음 줄로 넘어간 행), 茨城交通水浜線 위키 역 표"
+9회차 DB 점검,옛,DB-08-enshushimmura,"{""node"": ""n_enshushimmura"", ""en_now"": ""Ensyu Shinmura(ja 위키 정보칸)"", ""en_rule"": ""Enshu-Shimmura"", ""kana"": ""えんしゅうしんむら""}",,,,읽기는 다툼 없음. 영어는 「공식이 있었는가」 문제라 R3_text 기준으로 판정(역명판 사진이 없으면 규칙 로마자 Enshu-Shimmura). 다른 遠州鉄道 폐역 영어와 꼴 통일 필요(DB에 Enshu-Magome·Enshuhamamatsu가 섞임)
+9회차 DB 점검,옛,DB-12-gauge-null,"{""null_rows"": 48, ""판정"": ""45행은 궤간이 없는 방식(agt 10, monorail 18, rubber_guided 3, maglev 2, guideway_bus 3, trolley 2 …)이라 NULL이 맞음 → 검사에서 system이 rail·tram·cable일 때만 NULL을 오류로"", ""rail_null"": {""l_dazaifu_line(~1927-09-24)"": ""914 mm(馬車鉄道·蒸気 시대)""}, ""cable_null"": [""l_genmyo_yuen_romance_car"", ""l_noroshiyam",,,,太宰府線 914 mm는 1950 전 값이고 위키 하나. 여관·유원지 케이블 6노선의 궤간은 자료 없음(私鉄統計年報의 軌間 칸이 다음 길)
+9회차 DB 점검,옛,DB-17-fudagi-old-end,"{""edges"": [""e_009420 神明–札木(옛)"", ""e_009421 札木(옛)–市役所前""], ""db_now"": ""끝 1950-07-15"", ""candidate"": ""1951-10-30(上り만 옛 大手通 선로로 계속 운행, 한쪽 방향)"", ""stop"": ""n_fudagi_old 上り 정차 ~1951-10-30""}",,끝 1950-07-15,,"위키대로면 옛 선로는 1950-07-15~1951-10-30 上り 전용(edge_one_way)으로 살아 있어야 함. 같은 꼴의 駅前–神明 옛 선로(広小路通)는 DB가 이미 1950-10-20까지 살려 둠 → 神明–市役所前만 어긋남. 다음 길: 『豊橋鉄道50年史』 연표, 豊橋市史"
+9회차 DB 점검,옛,DB-15-kagashima,"{""edges"": [""e_012076 弘法口–鏡島 0.3 km / 선형 853 m""], ""관찰"": ""弘法口→西鏡島 합은 맞음(직선 1312 m ↔ 1.3 km). N05의 鏡島 점(추정 표시 없음)이 km로 본 港 자리(35.407877,136.711113)와 65 m"", ""가설"": [""N05 좌표가 한 칸씩 서쪽으로 밀림(鏡島·港 좌표 틀림)"", ""1954-09-10 연장 때 옛 종점 鏡島(1924~1944)와 다른 자리에 鏡島가 생김(이전) → km가 시대별로 다름""]}",,,,"다음 길: 1961~64 공중사진(ort_old10)으로 鏡島 종점 자리, 『名古屋鉄道百年史』 鏡島線 연장 구간 거리"
+9회차 DB 점검,옛,DB-15-marugame,"{""edges"": [""e_013027 亀山公園前–グランド前 0.3 km / 선형 784 m""], ""관찰"": ""通町→中府本社前 합은 맞음(1517 m ↔ 1.5 km). 亀山公園前이 260 m 북, グランド前이 207 m 남으로 어긋남"", ""km_site"": {""n_kameyamakoenmae"": [34.286416, 133.795366], ""n_gurandomae"": [34.283856, 133.796791]}}",,,,亀山公園(丸亀城) 문 자리와 대조하면 풀림. 사진 판독 대상
+9회차 DB 점검,옛,DB-15-sumitomo,"{""nodes"": [""n_kuroishi_sumitomo(좌표 없음)""], ""edges"": [""e_092009"", ""e_092010""]}",,,,"別子鉱山鉄道 黒石은 좌표 근거 없음(山根 33.92344,133.29991 · 端出場 33.901444,133.3095 사이). 이번에 못 봄"
+9회차 DB 점검,옛,DB-18-ogikubo,"{""edge"": ""e_014492 荻窪駅前–荻窪(옛, 남쪽 출구)"", ""db_now"": ""[1955-06-01..1956-06-30]"", ""narrowed"": ""[1956-01-29..1956-06-30]"", ""why"": ""1956년이라는 자료 4(위키 1956-01-29, railforum 1956.06.01, すぎなみ区政60年 1956-06, 杉並風土記 昭和31年) ↔ 1955-06-01은 책 1권(『都電が走った街今昔2』)뿐""}",,[1955-06-01..1956-06-30],,"반대 근거 1건이 남아 held로 두지만, 서로 다른 계통 3개가 1956년이라 「한 해 안」 기준은 충족 — [1956-01-29..1956-06-30]으로 좁혀 닫을 수 있음"
+9회차 DB 점검,옛,DB-18-shindaikumachi,"{""edge"": ""e_013519 表鉄砲町 分岐–新大工町"", ""db_now"": ""[1951-02-07..1959-04-01]"", ""candidates"": [""1955-04-01(『写真帖 秋田の路面電車』 p.11 본문·연표 昭和30 「新大工町線は廃止」)"", ""1959-04-01(秋田市 都市計画年表, シュタットバーン9号 표, railforum; 『写真帖』 연표 昭和34 「新大工町停留所は三月三十一日限りで廃止」)""], ""reading"": ""여객 영업은 1955-03-31까지, 그 뒤 1959-03-31까지는 차고(交通局·新大工町) 출입선으",,[1951-02-07..1959-04-01],,"새로 찾은 것은 위키 주석의 1955-04-01 후보(앞 why에 없음). 다음 길: 広報あきた 1955-03~04·1959-03~04호(秋田市 누리집 공개 PDF, 위키가 No.46·No.118을 인용), 私鉄統計年報 FY1955~58 秋田市 営業キロ(7.3인지 7.8인지)"
+9회차 DB 점검,옛,DB-18-shibetsu,"{""edges"": ""e_012691~e_012700(10칸)"", ""db_now"": ""[1955-04-01..1956-04-01]"", ""판정"": ""회계연도 1955 안(높음 둘: FY1954 여객 522명, FY1956 여객 「—」) — 달력으로는 두 해에 걸침. 새 근거 없음""}",,[1955-04-01..1956-04-01],,FY1955판 私鉄統計年報(NDL 비공개)가 유일한 길이라 앞 회차가 사용자 경로로 넘김. 회계연도 한 해 안을 「한 해 안」으로 칠지는 사용자 결정 사항(武蔵野競技場線 [1953-04-02..1954-04-01]·玄妙遊園 [1968-04-01..1969-03-31]도 같은 꼴 — 18칸 가운데 12칸)
+9회차 DB 점검,옛,DB-18-tsukiji,"{""edges"": ""e_013939~e_013942 弁天裏–下之一色 (재개일)"", ""db_now"": ""[1959-09-28..1960-09-20]"", ""새 근거"": ""없음""}",,[1959-09-28..1960-09-20],,"WebSearch 2회로 재개일을 적은 자료 못 찾음. 排水 79일(1959-12 중순)까지는 재개가 어려웠다는 정황뿐 — 하한을 1959-12로 올릴 근거로는 약함(弁天裏 서쪽은 中川区라 침수 기간이 다름). 다음 길: 名古屋市 『伊勢湾台風災害誌』(1961) 交通局 장, 『市営五十年史』 연표, 広報なごや 1959-10~1960-03"
+9회차 DB 점검,옛,DB-04-shinkawaramachi,"{""archive_stop"": ""a_shinkawaramachi"", ""db_now"": ""[1949-06-01..1950-12-31]"", ""관찰"": ""railforum 「旅客 –1950.--.--<」 뒤 같은 자리가 「点 非扱」(1950<–1970.05<), N05는 1950~ 있음""}",,[1949-06-01..1950-12-31],,"수록 범위 구멍 후보(1950년 몇 달). 다음 길: 仙台市交通局 『仙台市交通事業五十年史』 정류장 변천, 1950년 仙台市電 路線図"
+9회차 DB 점검,옛,DB-08-showamachi,"{""node"": ""n_showamachi"", ""kana"": ""しょうわちょう(그대로)"", ""en"": ""Showacho"", ""ko"": ""쇼와초(그대로)"", ""why"": ""영어 Showamachi는 wikidata 꼬리표(名古屋臨海鉄道 昭和町駅 しょうわまち일 가능성)라 이 정류장(名古屋市電 大江線 1961~1974)의 것이 아님 → 폐선 규칙 로마자""}",,,,"정류장 끝이 DB 1974-03-31 ↔ railforum 1974.02.16(따로 볼 것) / railforum 한 계통뿐이라 held(읽기는 지금 값 그대로, 영어만 규칙값 Showacho 후보). 둘째 길: 名古屋市 町名 읽기(港区昭和町), 名古屋市電 大江線 정류장 안내"
+G 보류,옛,R4-043b,越美南線 1960 台風: 深戸–美濃白鳥·美濃白鳥–北濃 재개일,l_etsumi_nan_line,木尾(母野)–深戸만 1960-08-13~1961-04-01 운휴,"深戸 북쪽은 따로 다님, 美濃白鳥–北濃은 1961-04-01 뒤에도 불통(日本の鉄道 第3)","国鉄線·運輸と経済 1961-05~12 日誌, 白鳥町史"
+G 옛 자리,현행,mv:広島港#2대,広島港 2대 자리(1951~1967) km,l_ujina_line_hiroden,"5.6(元宇品口 0.2), 1967 연장 0.1",위키 年表 「1967 0.2km延長」이면 5.5,1967 전 宇品線 전체 営業キロ가 실린 책
+I 여러 해 날짜,현행,d:n_miyoshicho,三好町 이전,上田電鉄 別所線,[1948-04-01..1952-03-01],1948-10-20 아래 끝은 1/50000 낱장이라 못 올림,"上田市誌, 件名 1951-11-05"
+K 직통·이음 시작·끝,현행,fact6:浜大津,浜大津 1957-07-15 뒤 스위치백 연락,l_keishin_line,continue 1946-05-10~1981-04-12,1957-07-15부터 스위치백(위키 하나) → 여객 직통이 이어졌으면 reverse 표식,鉄路五十年 본문
+N 재점검,현행,fact4b:本町通り,本町通り 下り 통과(편방향),l_fukubu_line,양방향,1971년 下り 전차 통과(ピクトリアル 1971-09 하나),둘째 근거와 기간
+G 옛 자리,현행,mv:馬堀,馬堀 1963-07-20~1989-03-05 자리,l_sanin_main_line,"n_umahori_old 한 노드(35.01013,135.59944)","35.00981,135.60189(오차 15 m)",노드 나눔 결정(need_design.md)
+C 날짜·정류장,옛,date|富山 安野屋線 개통,富山軌道線 安野屋線 개통,,1952-08-15(私鉄統計年報),1952-08-05(五十年史),높음끼리 갈림: 年報 쪽 그림 재확인
+C 날짜·정류장,옛,d:n_asakusa_toden,都電 吾妻橋線 浅草 정차 시작,,[1908-04-12..1929-09-24],위키 1908-04-12 ↔ railforum 1921-03-26·1929-09-24,東京市電 路線 연혁
+C 날짜·정류장,옛,d:n_azumabashi_1_chome#narihira,都電 業平線 吾妻橋一丁目 정차 시작,,1907-04-18,railforum 開業 1929-09-12,1930 전 계통도
+G 옛 자리,옛,mv:仙台 仙石線 1952,仙石線 仙台(지하)→仙台東口 자리 이전 쌍,l_senseki_line,이전 쌍 없음,n_sendai_senseki_underground → n_sendai_senseki_old 1952-06-01,두 자리 25 m 좌표 근거
+E 자리,옛,DB-15-coord-wrong,皇后崎·自動車学校·十勝稲田·農場前 좌표,,N05 駅位置推定(500~1400 m 틀림),km 지점 추정(오차 100~150 m),사진 판독 25 m
+G 보류,옛,DB-14-kaede,楓 1981-07-01~10-01 틈,l_sekisho_line,"옛 폐지 1981-07-01, 새 개업 1981-10-01",틈은 사실(조사자 판정),확인만
+P 근거 미상,현행,prov:stop_dates.json:현행,stop_dates.json 근거 없는 행 5건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: n_nunohara; n_nishikinohama; r_hakubi_line|n_nunohara; n_yokoiso; n_kasose"
+P 근거 미상,옛,prov:stop_dates.json:옛,stop_dates.json 근거 없는 행 12건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: n_mino; n_nishiakae; n_saginoyu; r_hanazonobashi_line|n_chitosebashi; r_kuboyama_line|n_fujidanacho; r_kuboyama_line|n_sakainotani; r_kuboyama_line|n_kuboyama; r_kuboyama_line|n_kasumigaoka; r_obihirobu_line|n_shinobihiro; r_higashinodakasugaecho_line|n_higashi_nodamachi_9_chome; r_temmabashizengenjicho_line|n_higashi_nodamachi_9_chome; n_chiyorichoshakomae"
+P 근거 미상,옛,prov:renames_hand.json:옛,renames_hand.json 근거 없는 행 1건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: n_toyohira_8_chome|豊平駅前"
+P 근거 미상,현행,prov:old_names_fix.json:현행,old_names_fix.json 근거 없는 행 20건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: n_cable_hachimangu_sanjo|男山; n_cable_hachimangu_guchi|八幡口; n_gonokomae|一野坪; n_hiroshima|広島駅前; n_funabashikeibajo|船橋競馬場前; n_aikawa_hankyu|吹田; n_otemachi_ekimae_iyotetsu|江戸町; n_shin_tokorozawa_shinjuku_line_seibu|所沢御幸町; n_nakashima|休止中の安芸中島; n_hiroshima|本駅前; n_higashi_ikebukuro_yonchome|日出二丁目; n_fukaboricho|深堀競輪場通; n_hyotan_yama_meitetsu|瓢山; n_sambashi_dori_1_chome|帯田; n_kawaramachi_kumamoto_city|長六橋; n_izurodori|石燈籠通; n_iwane|巖根; n_nishi_takanosu|西ノ鷹巣; n_sekijujibyoinmae|病院前; n_kuronagi|後曳"
+P 근거 미상,옛,prov:old_names_fix.json:옛,old_names_fix.json 근거 없는 행 7건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: n_kuroishi|駅名も弘南黒石; n_teradomari_nagaoka|大河津; n_teradomari_nagaoka|寺泊新道; n_sambashi_dori_1_chome_old|帯田; n_nanabancho|三番町; n_asahimachi|朝日チエン前; n_higashiishikawa|金毘羅前"
+P 근거 미상,현행,prov:edge_dates.json:현행,edge_dates.json 근거 없는 행 2건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: n_shibun|n_iwamizawa; n_enshu_byoin|n_hachiman"
+P 근거 미상,옛,prov:edge_dates.json:옛,edge_dates.json 근거 없는 행 3건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: n_fujidanacho|n_sakainotani; n_sakainotani|n_kuboyama; n_kuboyama|n_kasumigaoka"
+P 근거 미상,현행,prov:lines_kana.json:현행,lines_kana.json 근거 없는 행 4건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,근거 조사(노선 문서 캐시 첫 문단·본문 괄호 읽기·wiki/kana.json·kana_fix에서는 못 찾음). 행: 多摩都市モノレール|多摩都市モノレール線; 四日市あすなろう鉄道|八王子線; 伊賀鉄道|伊賀線; 東京モノレール|東京モノレール羽田空港線
+P 근거 미상,옛,prov:lines_kana.json:옛,lines_kana.json 근거 없는 행 34건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,근거 조사(노선 문서 캐시 첫 문단·본문 괄호 읽기·wiki/kana.json·kana_fix에서는 못 찾음). 행: |長野原線; |秋田港線; 横浜市交通局|4号線; 大阪モノレール|国際文化公園都市線; 高尾登山電鉄|ケーブルカー; 立山黒部貫光|無軌条電車; 関西電力|無軌条電車; 札幌市交通事業振興公社|一条線; 札幌市交通事業振興公社|山鼻西線; 札幌市交通事業振興公社|山鼻線; 札幌市交通事業振興公社|都心線; 横浜シーサイドライン|金沢シーサイド線; … 나머지 22건은 _baseline.json
+P 근거 미상,현행,prov:old_names.json:현행,old_names.json 근거 없는 행 44건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,근거 조사(old_names_kana·kana_evidence·역 문서 연혁·railforum 기간 목록·조사 기록에서는 못 찾음). 행: n_asaka_tobu|膝折; n_ashikagashi|足利町; n_azumi_oiwake|アルプス追分; n_daiyamuko|大谷向今市; n_enshu_kobayashi|新原; n_enshu_nishigasaki|西ヶ崎; n_enshu_shibamoto|芝本; n_fujikyu_highland|ハイランド; n_fujisakigu_mae|北千反畑; n_haneda_airport_terminal_1|羽田空港第1ビル; n_haneda_airport_terminal_2|羽田空港第2ビル; n_hikuma|島ノ郷; n_hirai_iyotetsu|平井河原; n_hirosaki_higashikomae|松森町; n_ichinohe|一ノ戸; n_inuboh|燈台前; n_iohji_mae|仏坂上; n_ise_matsumoto|松本村; n_iwasehama|岩瀬港; n_iwato|馬寄; n_izu_nagaoka|南條; n_izumo_science_center_park_town_mae|今市上町; n_joshu_nanokaichi|七日市; n_miki_kobe|三木福有橋; n_minatocho|コロムビア前; n_moriyama_jieitai_mae|二十軒家; n_musashi_koyama|小山; n_niita|熟田; n_nirayama|北條; n_nishi_nasuno|那須; n_omama|大間々町; n_otomaru|粟田; n_owari_asahi|新居; n_saginomiya_enshu|共同; n_sannohe|三ノ戸; n_sanyojogakuenmae|山陽女学園; n_sekishi|松木; n_shibata_meitetsu|星崎; n_suzurandai_nishiguchi|小部西口; n_suzurandai_nishiguchi|鈴蘭ダンスホール前; n_takadashi|高田町; n_wakae_iwata|若江; n_yamashiro_aodani|青谷梅林; n_yokogawa_hiroden|横川駅前
+P 근거 미상,옛,prov:old_names.json:옛,old_names.json 근거 없는 행 4건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,근거 조사(old_names_kana·kana_evidence·역 문서 연혁·railforum 기간 목록·조사 기록에서는 못 찾음). 행: n_mikawa_ogihara|荻原; n_shinano_kawada|町川田; n_shiyakushomae_gifushinai|八ツ寺町; n_towadashi|三本木
+P 근거 미상,현행,prov:node_fix.json:현행,node_fix.json 근거 없는 행 10건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: n_nishitetsu_fukuoka; n_higashiyama_okaden_chuggington_museum; n_haneda_airport_terminal_3_keikyu; n_haneda_airport_terminal_3_tokyo_monorail; n_airport_terminal_2; n_airport_terminal_2_keisei; n_ja_hiroshima_byoin_mae; n_seikan_tunnel_museum; n_niisato; n_yamato_yagi"
+P 근거 미상,옛,prov:node_fix.json:옛,node_fix.json 근거 없는 행 16건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: n_nirebara; n_gomi; n_shimo_umi; n_shikone; n_higashi_asamai; n_higo_fukagawa; n_satsuma_fuke; n_osumi_fukuyama; n_nozuka; n_yatetsukakisaka; n_fukubuguchi; n_jokojimae; … 나머지 4건은 _baseline.json"
+P 근거 미상,현행,prov:kana.json:현행,kana.json 근거 없는 행 3건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,근거 조사(형제 파일(kana_evidence·kana_fix)·역 문서 캐시 よみがな·wiki/kana.json·station_database name_kana·Wikidata 읽기·railforum 기간 목록·조사 기록에서는 못 찾음). 행: node:東山・おかでんチャギントンミュージアム駅; node:十国峠山頂; node:雲泉寺(ラクテンチ下)
+P 근거 미상,옛,prov:kana.json:옛,kana.json 근거 없는 행 78건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,근거 조사(형제 파일(kana_evidence·kana_fix)·역 문서 캐시 よみがな·wiki/kana.json·station_database name_kana·Wikidata 읽기·railforum 기간 목록·조사 기록에서는 못 찾음). 행: node:筑前蓑島; node:日之影; node:川向; node:競輪場入口; node:大井田; node:袋地乗降場; node:宝沢乗降場; node:南水落; line:神岡鉄道線; line:士別軌道線; line:大沼電鉄線; line:根室拓殖鉄道線; … 나머지 66건은 _baseline.json
+P 근거 미상,현행,prov:suspended.json:현행,suspended.json 근거 없는 행 2건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: 小湊鉄道線|里見|上総中野|2026-09-20; 小湊鉄道線|上総牛久|里見|2026-09-21"
+P 근거 미상,현행,prov:hub_pairs.json:현행,hub_pairs.json 근거 없는 행 13건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: n_keihan_otsukyo|n_otsukyo; n_oshiage_keisei|n_tokyo_skytree; n_oshiage_toei|n_tokyo_skytree; n_oshiage_tokyo_metro|n_tokyo_skytree; n_awaji|n_jr_awaji; n_keisei_ueno|n_ueno_okachimachi; n_rokujizo|n_rokujizo_kyoto_city; n_tawaramoto|n_nishi_tawaramoto; n_ginza|n_hibiya_toei; n_ginza|n_yurakucho; n_ginza|n_yurakucho_tokyo_metro; n_hondori_hiroden|n_kencho_mae_hiroshima_rapid_transit; n_dentetsu_toyama|n_toyamaeki_toyama_chiho"
+P 근거 미상,옛,prov:hub_pairs.json:옛,hub_pairs.json 근거 없는 행 8건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: n_maebashi|n_maebashi_ekimae; n_kanayama_chuo_main|n_kanayamabashi_atsuta; n_tokyoekimarunouchikitaguchi|n_tokyo; n_nagamachishishomae|n_nagamachi_sennan; n_hanamaki|n_chuohanamaki; n_dentetsu_toyama|n_toyamaekikita; n_shin_karuizawa|n_karuizawa; n_keihin_zushi|n_zushi"
+P 근거 미상,현행,prov:extend.json:현행,extend.json 근거 없는 행 2건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: r_enoshima_line_odakyu; r_inuyama_line"
+P 근거 미상,옛,prov:extend.json:옛,extend.json 근거 없는 행 7건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: r_hoppo_freight_line; r_kokudo_line_kobe_city; r_hobara_line; r_hiroicho_line; r_yokohama_rinko_line; r_hokuso_line_kita_hatsutomi_hokuso_nishi_shiroi; r_hiroden_main_line_tenmacho_hiroden_nishi_hiroshima"
+P 근거 미상,현행,prov:en_official.json:현행,en_official.json 근거 없는 행 17건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: aliases/n_daigakubyoin; aliases/n_genbaku_dome_mae; aliases/n_hasumachi; aliases/n_kenritsutaiikukanmae; aliases/n_shiritsutaiikukanmae; aliases/n_tateyama_tateyama_kurobe_kanko; aliases/n_shiyakusho_mae_chiba_urban_monorail; aliases/n_sakashitamachi; aliases/n_gonokomae; aliases/n_takaoka_manyosen; aliases/n_nishi_gobo; aliases/n_chugakko; aliases/n_joto_jomo; aliases/n_taikenkodo; aliases/n_koen; aliases/n_taragishorenji; aliases/n_kiryu_kyujo_mae"
+P 근거 미상,현행,prov:km_era.json:현행,km_era.json 근거 없는 행 3건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: r_kitakyushu_line|n_kurosaki_ekimae|n_kurosakishakomae; r_kagoshima_main_line|n_izumi_hisatsu_orange|n_nishi_izumi; r_kagoshima_main_line|n_nishi_izumi|n_takaono"
+P 근거 미상,옛,prov:wiki_insert.json:옛,wiki_insert.json 근거 없는 행 2건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: psagami_railway|本線|大塚本町; phanshin_electric_railway|本線|西宮東口"
+P 근거 미상,옛,prov:archive_fix.json:옛,archive_fix.json 근거 없는 행 1건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: 大分市"
+P 근거 미상,옛,prov:archive_lines.json:옛,archive_lines.json 근거 없는 행 14건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: drop/a_ikasa_railway_kannabe_line; drop/a_tobunikkokosaku_railway_line; drop/a_akagitozan_railway; drop/a_ikahokeburu_railway; drop/a_izuhakone_railway_komagatake_cable_line; drop/a_yashimatozan_railway_yashimakeburu; drop/a_sumitomokinzokukozankabu_railway; drop/a_akitarinkai_railway_line; drop/a_odakyumukogaokayuen_monorail; drop/a_miekotsushinto_line; drop/a_ikasa_railway_yakage_line; drop/a_nisengonennihonkokusaihakurankaikyokaiaichikyuhaku_line; … 나머지 2건은 _baseline.json"
+P 근거 미상,옛,prov:missing_reviewed.json:옛,missing_reviewed.json 근거 없는 행 1건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: archive_line_map/熊本市|百貫石線"
+P 근거 미상,옛,prov:hand_tables.json:옛,hand_tables.json 근거 없는 행 8건,,값은 있고 근거 칸·곁 근거 없음(data/overrides/provenance/_baseline.json),,"근거 조사(역 문서 캐시·노선 문서 캐시·station_database·N05·railforum 기간 목록·조사 기록(docs, 연구 원자료 구조화 결과)에서는 못 찾음). 행: STOPCLOSE/楓; STOPCLOSE/富山駅北; STOPCLOSE/甲浦; OPENFIX/天塩炭礦鉄道線; OPENFIX/磐梯急行電鉄線; OPENFIX/岡山臨港鉄道線; OPENFIX/ドリームランド線; ARCH_CLOSE/名鉄平坂支線"
+P 근거 미상,현행,prov-part:stop_dates.json:현행,stop_dates.json 값 일부만 근거가 있는 행 31건(근거 글 머리 「(부분)」),,근거 글에 미확인 값이 적혀 있음,,"남은 값의 근거 조사. 행(미확인 값): r_ujina_line_hiroden|n_keirinjoiriguchi (시작 [1950-01-01..1995-12-31]); r_seto_line_horikawa|n_ozone_meitetsu (끝 1978-08-20); r_seto_line_horikawa|n_hyotan_yama_meitetsu (끝 1978-08-20); r_seto_line_horikawa|n_asahi_mae (끝 1978-08-20); r_seto_line_horikawa|n_shin_seto (끝 1978-08-20); r_toyokawa_line|n_shirotori (시작 1945-02-18); r_rias_line|n_tofugaura_kaigan (시작2 [1987-06-01..1987-08-31], 끝2 [1987-07-01..1987-09-30], 시작3 [1988-06-01..1988-08-31], 끝3 [1988-07-01..1988-09-30], 시작4 [1989-06-01..1989-08-31], 끝4 [1989-07-01..1989-09-30], 시작5 [1990-06-01..1990-08-31], 끝5 [1990-07-01..1990-09-30], 시작6 [1991-06-01..1991-08-31], 끝6 [1991-07-01..1991-09-30], 시작7 [1992-06-01..1992-08-31], 끝7 [1992-07-01..1992-09-30], 시작8 [1993-06-01..1993-08-31], 끝8 [1993-07-01..1993-09-30], 시작9 [1994-06-01..1994-08-31], 끝9 [1994-07-01..1994-09-30]); r_rias_line|n_shirahamakaigan (끝 1992-XX-XX); r_sanin_main_line|n_ryokkafeaumekoji (끝 1994-11-21); r_kure_line|n_karugahama_old (끝1 194X-XX-XX, 시작2 1952-XX-XX); r_komaki_line|n_komakiguchi (끝1 [1944-01-01..1944-12-31]); r_komaki_line|n_komakihara_meitetsu (끝1 [1944-01-01..1944-12-31]); r_komaki_line|n_tagata_jinja_mae (끝1 [1944-01-01..1944-12-31]); r_nishio_line|n_hekikai_furui (끝1 [1944-01-01..1944-12-31]); r_nishio_line|n_kamaya_meitetsu (끝1 [1944-01-01..1944-12-31]); r_toyokawa_line|n_ichida_meitetsu (시작 1945-02-18); r_honmachi_line|n_honmachi_3_chome (끝1 1946-08-19); r_ino_line|n_kitayamaguchi (시작 1907-11-07); r_ino_line|n_shiozaki_ino (시작 1907-11-07); r_inogashira_line|n_todaimae_inogashira (시작 1933-08-01); r_inogashira_line|n_komaba_inogashira (시작 1933-08-01); r_horaibashi_line|n_shiodome_toei (끝 1961-04-01); r_senri_line|n_kadancho (시작 1921-10-26); r_nankai_main_line|n_ryujin (시작 1897-10-01); r_gamagori_line|n_miyazakiguchi (끝 1944-XX-XX); r_minami_osaka_line|n_donzurubo (끝 [1952-01-01..1962-12-31]); r_tokaido_main_line|n_sodeshi_shizuoka (끝 [1963-08-XX..1963-09-XX]); r_takehana_line|n_egira (끝1 [1944-01-01..1944-12-31]); r_hiroden_main_line|n_kanonmachi (끝1 1942-05-XX); r_tsushima_line|n_tsushimaguchi (끝1 1944-XX-XX); r_nagasaki_tram_main_line|n_yachiyomachi_old (시작2 [1947-12-01..1947-12-31])"
+P 근거 미상,옛,prov-part:stop_dates.json:옛,stop_dates.json 값 일부만 근거가 있는 행 18건(근거 글 머리 「(부분)」),,근거 글에 미확인 값이 적혀 있음,,"남은 값의 근거 조사. 행(미확인 값): r_hanazonobashi_line|n_satsumacho (끝 1972-04-01); r_hanazonobashi_line|n_hanazonobashi (시작 1927-03-30); r_hanazonobashi_line|n_mutsumibashi (시작 1928-06-16); r_kuboyama_line|n_hamamatsucho_kuboyama (끝 1969-10-01); r_kuboyama_line|n_hatsunecho (끝 1969-10-01); r_tanigumi_line|n_kurono_nishiguchi (끝 [1944-01-01..1944-12-31]); r_tanigumi_line|n_hachiojizaka (끝 [1944-01-01..1944-12-31]); r_aki_line|n_nissho (시작 [1944-01-01..1944-12-31]); r_suihin_line|n_itchumae (끝 1965-06-11); r_suihin_line|n_izumicho_1_chome (끝 1965-06-11); r_fukuoka_line|n_okazaki_ekimae (시작1 1911-10-30); r_fukuoka_line|n_hashiramachi (시작1 1911-10-30, 끝2 1962-06-17); … 나머지 6건은 곁 파일·행 안 근거의 「미확인」"
+P 근거 미상,옛,prov-part:renames_hand.json:옛,renames_hand.json 값 일부만 근거가 있는 행 1건(근거 글 머리 「(부분)」),,근거 글에 미확인 값이 적혀 있음,,남은 값의 근거 조사. 행(미확인 값): n_inaeicho_tsukiji_line_nagoya_city|西稲永 (개칭 전 시작 [..1941-12-30])
+P 근거 미상,현행,prov-part:old_names_fix.json:현행,old_names_fix.json 값 일부만 근거가 있는 행 1건(근거 글 머리 「(부분)」),,근거 글에 미확인 값이 적혀 있음,,남은 값의 근거 조사. 행(미확인 값): n_otomaru|粟田 (개칭 [1963-01-01..1963-04-10])
+P 근거 미상,현행,prov-part:suspended.json:현행,suspended.json 값 일부만 근거가 있는 행 2건(근거 글 머리 「(부분)」),,근거 글에 미확인 값이 적혀 있음,,남은 값의 근거 조사. 행(미확인 값): 鉄道線|小田急箱根|箱根湯本|強羅|2019-10-12 (재개 2020-07-23); 軌道線呉羽線|富山地方鉄道|トヨタモビリティ富山Gスクエア五福前（五福末広町）|富山大学前|1945-01-10 (불통 시작 1945-01-10)
+P 근거 미상,옛,prov-part:suspended.json:옛,suspended.json 값 일부만 근거가 있는 행 2건(근거 글 머리 「(부분)」),,근거 글에 미확인 값이 적혀 있음,,남은 값의 근거 조사. 행(미확인 값): 本線|黒部峡谷鉄道|猫又|欅平|2024-01-01 (불통 시작 2024-01-01); 妙見の森ケーブル|能勢電鉄|黒川|ケーブル山上|1944-02-11 (불통 시작 1944-02-11)
+P 근거 미상,현행,prov-part:node_fix.json:현행,node_fix.json 값 일부만 근거가 있는 행 9건(근거 글 머리 「(부분)」),,근거 글에 미확인 값이 적혀 있음,,남은 값의 근거 조사. 행(미확인 값): n_hitoyoshi (ko); n_hitoyoshi_onsen (ko); n_jukkokutoge_sanroku (ko); n_jukkokutoge_sancho (ko); n_tsukubasancho (ko); n_oyama_cable (ko); n_jr_matsuyama_ekimae (ja); n_matsuyama_city_iyotetsu_hanazono (ko); n_sai (ko)
+P 근거 미상,옛,prov-part:node_fix.json:옛,node_fix.json 값 일부만 근거가 있는 행 18건(근거 글 머리 「(부분)」),,근거 글에 미확인 값이 적혀 있음,,"남은 값의 근거 조사. 행(미확인 값): n_playpia_shirahama (ko); n_echigootsu (ko); n_fukawatase (ko); n_kanayamabashi (ko); n_funagoya (ko); n_tsugaruimabetsu (ko); n_higashifuruichi (ko); n_takaoka_ekimae (ko); n_fukui_ekimae (ko); n_okushirataki (ko, en); n_kamikoshi (ko, en); n_nakakoshi (ko); … 나머지 6건은 곁 파일·행 안 근거의 「미확인」"
+P 근거 미상,현행,prov-part:en_official.json:현행,en_official.json 값 일부만 근거가 있는 행 3건(근거 글 머리 「(부분)」),,근거 글에 미확인 값이 적혀 있음,,남은 값의 근거 조사. 행(미확인 값): aliases/n_ogo (Ogo); aliases/n_zoshuku (Zoshuku); aliases/n_yakuri_tozan_guchi (Yakuri Trailhead)
+P 근거 미상,옛,prov-part:wiki_insert.json:옛,wiki_insert.json 값 일부만 근거가 있는 행 11건(근거 글 머리 「(부분)」),,근거 글에 미확인 값이 적혀 있음,,"남은 값의 근거 조사. 행(미확인 값): pnagoya_railroad|名古屋本線|金山橋 (km 64.1); pnagoya_railroad|名古屋本線|境川 (km 97.1); pnagoya_railroad|蒲郡線|宮崎口 (km 1.7); pnagoya_railroad|蒲郡線|洲崎 (km 8.5, 폐지 1974); pnagoya_railroad|犬山線|平田橋 (km 3.8); pnagoya_railroad|豊川線|市田 (km 3.0); pkintetsu_railway|南大阪線|応神御陵前 (km 14.8); pkintetsu_railway|南大阪線|誉田八幡 (km 17.8); pkintetsu_railway|南大阪線|屯鶴峰 (km 24.9); pkintetsu_railway|長野線|旭ヶ岡 (km 4.0); phankyu_corporation|千里線|万国博西口 (km 11.9)"
+P 근거 미상,현행,prov-conflict:node_fix.json:n_nishitetsu_fukuoka,node_fix.json n_nishitetsu_fukuoka,,"""にしてつふくおか(てんじん)""","""ふくおか(てんじん)""",근거와 값이 다름: station_database 西鉄福岡（天神）(西鉄天神大牟田線) name_kana(같은 현) (같은 이름·같은 현 문서)
+P 근거 미상,옛,prov-conflict:lines_ja.json:l_akiu_line,lines_ja.json l_akiu_line,,"""仙南交通秋保線""","""秋保電気鉄道""",근거와 값이 다름: docs/research/ja-display-2026-11-07.json display (뒤 회차에서 고친 값일 수 있음)
+P 근거 미상,현행,prov-conflict:lines_ja.json:l_miyazu_line_kyoto_tango_railway_willer_trains,lines_ja.json l_miyazu_line_kyoto_tango_railway_willer_trains,,"""京都丹後鉄道宮津線""","""北近畿タンゴ鉄道宮津線""",근거와 값이 다름: docs/research/ja-display-2026-11-07.json display (뒤 회차에서 고친 값일 수 있음)
+P 근거 미상,옛,prov-conflict:lines_ja.json:l_toyoma_line,lines_ja.json l_toyoma_line,,"""宮城バス登米線""","""仙北鉄道登米線""",근거와 값이 다름: docs/research/ja-display-2026-11-07.json display (뒤 회차에서 고친 값일 수 있음)
+P 근거 미상,옛,prov-conflict:lines_en.json:l_akiu_line,lines_en.json l_akiu_line,,"""Sennan Kotsu Akiu Line""","""Akiu Electric Railway""",근거와 값이 다름: docs/research/en-display-2026-11-07.json en_new (뒤 회차에서 고친 값일 수 있음)
+P 근거 미상,현행,prov-conflict:lines_en.json:l_miyazu_line_kyoto_tango_railway_willer_trains,lines_en.json l_miyazu_line_kyoto_tango_railway_willer_trains,,"""Kyoto Tango Railway Miyazu Line""","""Kitakinki Tango Railway Miyazu Line""",근거와 값이 다름: docs/research/en-display-2026-11-07.json en_new (뒤 회차에서 고친 값일 수 있음)
+P 근거 미상,옛,prov-conflict:lines_en.json:l_toyoma_line,lines_en.json l_toyoma_line,,"""Miyagi Bus Toyoma Line""","""Sempoku Railway Toyoma Line""",근거와 값이 다름: docs/research/en-display-2026-11-07.json en_new (뒤 회차에서 고친 값일 수 있음)
+P 근거 미상,현행,prov-conflict:renames_n05.json:n_aso_hohi_main|坊中,renames_n05.json n_aso_hohi_main|坊中,,"[""坊中"", null, ""[1960-XX-XX..1961-XX-XX]""]","[[""防中"", ""1950"", ""1960""], [""阿蘇"", ""1961"", ""9999""]]",근거와 값이 다름: N05-24 EB03_22217018 (행이 스스로 든 근거의 표기·해와 다름); DB 표기는 ja.wikipedia 「阿蘇駅」에 나옴
+P 근거 미상,현행,prov-conflict:renames_n05.json:n_kita_koshigaya|武州大沢,renames_n05.json n_kita_koshigaya|武州大沢,,"[""武州大沢"", null, ""[1955-XX-XX..1956-XX-XX]""]","[[""北越谷"", ""1956"", ""9999""], [""武洲大沢"", ""1950"", ""1955""]]",근거와 값이 다름: N05-24 EB03_13418024 (행이 스스로 든 근거의 표기·해와 다름); DB 표기는 ja.wikipedia 「北越谷駅」에 나옴
+P 근거 미상,현행,prov-conflict:renames_n05.json:n_kuronagi|後曳,renames_n05.json n_kuronagi|後曳,,"[""後曳"", ""1953-11-16"", ""[1958-01-01..1971-12-31]""]","[[""黒薙"", ""999"", ""9999""], [""後曳"", ""1953"", ""999""]]",근거와 값이 다름: N05-24 EB03_16450004 (행이 스스로 든 근거의 표기·해와 다름); DB 표기는 ja.wikipedia 「黒薙駅」에 나옴
+P 근거 미상,현행,prov-conflict:renames_n05.json:n_matsuura|志佐,renames_n05.json n_matsuura|志佐,,"[""志佐"", null, ""[1958-XX-XX..1959-XX-XX]""]","[[""志差"", ""1950"", ""1958""], [""松浦"", ""1959"", ""1987""], [""松浦"", ""1988"", ""9999""]]",근거와 값이 다름: N05-24 EB03_22509025 (행이 스스로 든 근거의 표기·해와 다름)
+P 근거 미상,현행,prov-conflict:renames_n05.json:n_misawa_aoimori|古間木,renames_n05.json n_misawa_aoimori|古間木,,"[""古間木"", null, ""[1960-XX-XX..1961-XX-XX]""]","[[""三沢"", ""2010"", ""9999""], [""三沢"", ""1961"", ""2009""], [""小間木"", ""1950"", ""1960""]]",근거와 값이 다름: N05-24 EB03_12207171 (행이 스스로 든 근거의 표기·해와 다름); DB 표기는 ja.wikipedia 「三沢駅 (青森県)」에 나옴

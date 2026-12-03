@@ -1334,14 +1334,21 @@ for i in pub:
 put('K06 「X駅前」 정류장이 500m 안 X역과 환승 쌍 없음',rows,30,lvl='warn')
 put('K06 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음',sorted(rows2,key=lambda x:x[4]),40,lvl='warn')
 rows=[]
+# 큰 역에서 같은 이름의 다른 사업자 승강장이 실제로 400m 넘게 떨어진 쌍(공식 환승역)은 invariant_exceptions.json group_far에 노드 쌍과 사유로 적는다.
+# 좌표를 승강장 값으로 고치면 드러난다(9회차: 新宿 丸ノ内線↔京王新線, 浅草 都営↔東武·メトロ). 쓰이지 않는 행은 오류다
+GFAR_OK={frozenset(x['nodes']) for x in OVR('invariant_exceptions.json').get('group_far',[])};_gfar_used=set()
 for gid,v in GR.items():
     p=[x for x in v if x in pos and pos[x][2]=='precise']
     for i_ in range(len(p)):
         for j_ in range(i_):
             a,b=p[i_],p[j_];d=hav(pos[a],pos[b])
             if frozenset((a,b)) in MOVED:continue
+            if d<=1 and frozenset((a,b)) in GFAR_OK:
+                if d>.4:_gfar_used.add(frozenset((a,b)))
+                continue
             if d>1 or (d>.4 and not NOP[a]&NOP[b] and strip_old(bj(a))==strip_old(bj(b))):rows.append((gid,nn(a),a,nn(b),b,round(d*1000)))
 put('K07 group 안 먼 쌍(1km 초과, 또는 400m 초과·다른 사업자·이름만 같음)',sorted(set(rows),key=lambda x:-x[5]),30)
+put('쓰이지 않는 예외 행(invariant_exceptions group_far)',[sorted(f_) for f_ in GFAR_OK-_gfar_used])
 rows=[]
 for f,v in HP.items():
     a,b=sorted(f)

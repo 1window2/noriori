@@ -2,42 +2,50 @@
 "n_aikawa_hankyu|吹田町": {
 "kana": "すいたまち",
 "ko": "스이타마치",
-"en": "Suitamachi"
+"en": "Suitamachi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1403 「吹田町 すいたまち」 大阪大阪市東淀川 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「すいたまち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_aira_osumi|姶良": {
 "kana": "あいら",
 "ko": "아이라",
-"en": "Aira"
+"en": "Aira",
+"why": "ja.wikipedia 「姶良駅」 정보 상자 よみがな 「あいら」 + station_database station.csv 姶良(JR日豊本線(佐伯～鹿児島中央)) name_kana 「あいら」 + railforum 기간 목록(昭和) p1908 「姶良 あいら」 鹿児肝属郡吾平町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「あいら」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_akaji|あかじ": {
 "kana": "あかじ",
 "ko": "아카지",
-"en": "Akaji"
+"en": "Akaji",
+"why": "railforum 기간 목록(平成) p354 「あかじ あかじ」 福岡鞍手郡小竹町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「あかぢ駅」 歴史 「1990年（平成2年）10月1日：あかじ駅として開業。」 〔중간; 대조: 읽기 「あかじ」 일치(railforum·wiki_hist, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_akechi_akechi|明知": {
 "kana": "あけち",
 "ko": "아케치",
-"en": "Akechi"
+"en": "Akechi",
+"why": "railforum 기간 목록(昭和) p2087 「明知(多治見)(多治見) あけち」 岐阜恵那郡明智町/阜多治見市/阜多治見市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「明智駅 (岐阜県恵那市)」 첫 문장 읽기 「あけちえき」(wiki/kana.json이 이 이름에 맞춰 둔 문서, 제목 표기는 다름) 〔중간; 대조: 읽기 「あけち」 일치(railforum·wiki_kana, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_aki_yaguchi|矢口": {
 "kana": "やぐち",
 "ko": "야구치",
-"en": "Yaguchi"
+"en": "Yaguchi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1640 「矢口 やぐち」 広島安佐郡高陽町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「やぐち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_anan|阿波富岡": {
 "kana": "あわとみおか",
 "ko": "아와토미오카",
-"en": "Awatomioka"
+"en": "Awatomioka",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1675 「阿波富岡 あわとみおか」 徳島阿南市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「あわとみおか」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_arimatsu|有松裏": {
 "kana": "ありまつうら",
 "ko": "아리마츠우라",
-"en": "Arimatsuura"
+"en": "Arimatsuura",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1016 「有松裏 ありまつうら」 愛知名古屋市緑区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ありまつうら」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_arisugawa|嵯峨野": {
 "kana": "さがの",
 "ko": "사가노",
-"en": "Sagano"
+"en": "Sagano",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1259 「嵯峨野 さがの」 京都京都市右京区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「さがの」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_asaka_tobu|膝折": {
 "kana": "ひざおり",
@@ -52,32 +60,38 @@
 "n_asunarou_yokkaichi|近畿日本四日市": {
 "kana": "きんきにっぽんよっかいち",
 "ko": "킨키닛폰욧카이치",
-"en": "Kinkinippon'yokkaichi"
+"en": "Kinkinippon'yokkaichi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1192 「近畿日本四日市 きんきにっぽんよっかいち」 三重四日市市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きんきにっぽんよっかいち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_asunarou_yokkaichi_old|近畿日本四日市": {
 "kana": "きんきにっぽんよっかいち",
 "ko": "킨키닛폰욧카이치",
-"en": "Kinkinippon'yokkaichi"
+"en": "Kinkinippon'yokkaichi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1192 「近畿日本四日市 きんきにっぽんよっかいち」 三重四日市市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きんきにっぽんよっかいち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_asuwayamakoenguchi|公園口": {
 "kana": "こうえんぐち",
 "ko": "코엔구치",
-"en": "Koenguchi"
+"en": "Koenguchi",
+"why": "railforum 기간 목록(昭和) p840 「公園口 こうえんぐち」 福井福井市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「足羽山公園口駅」 歴史 「1962年（昭和37年）4月1日：木田四ツ辻（現在の商工会議所前駅）方に100m移転し、駅名を公園口駅（こうえんぐちえき）に改称。」 + station_database station.csv 公園口(茨城交通水浜線) name_kana 「こうえんぐち」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「こうえんぐち」 일치(railforum·stationdb·wiki_hist, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_asuwayamakoenguchi|毛矢町": {
-"kana": "けやまち",
-"ko": "케야마치",
-"en": "Keyamachi"
+"kana": "けやちょう",
+"ko": "케야초",
+"en": "Keyacho",
+"why": "읽기 けやちょう(9회차 r8f-B-07, けやまち는 별칭 — node_fix n_asuwayamakoenguchi_old와 같은 판정): 『鉄道ピクトリアル』 255호(1971-09) 福井鉄道 역 일람표 「毛矢町 けやちょう」·『日本都市地図要覧』 1966 福井 지도 「けやちょう」·停車場一覧 1953·55(railforum 계통) — 정류장이 있던 때 자료 셋. 반대: 위키 「けやまちえき」(川島 2010·朝日 2011, 후대 책). 앞 근거: ja.wikipedia 「足羽山公園口駅」 歴史 「1933年（昭和8年）10月15日：福武電気鉄道の福井新駅（現・赤十字前駅） - 福井駅前駅（現・福井駅停留場）開業に伴い、毛矢町駅（けやま…」 〔중간; 대조: 읽기 「けやまち」 일치(wiki_hist) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_awa_kawabata|川端": {
 "kana": "かわばた",
 "ko": "카와바타",
-"en": "Kawabata"
+"en": "Kawabata",
+"why": "railforum 기간 목록(昭和) p1674 「川端 かわばた」 徳島板野郡板野町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q123049679 川端駅 읽기 「かわばたえき」 + ja.wikipedia 「川端駅」 정보 상자 よみがな 「かわばた」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「かわばた」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_ayukawa_yuri_kogen|羽後鮎川": {
 "kana": "うごあゆかわ",
 "ko": "우고아유카와",
-"en": "Ugoayukawa"
+"en": "Ugoayukawa",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2394 「羽後鮎川 うごあゆかわ」 秋田由利郡由利町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「うごあゆかわ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_azumi_oiwake|アルプス追分": {
 "kana": "あるぷすおいわけ",
@@ -87,52 +101,62 @@
 "n_biwako_hamaotsu|浜大津": {
 "kana": "はまおおつ",
 "ko": "하마오츠",
-"en": "Hamaotsu"
+"en": "Hamaotsu",
+"why": "railforum 기간 목록(昭和) p1206 「浜大津 はまおおつ」 滋賀大津市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「びわ湖浜大津駅」 歴史 「4月3日：江若鉄道の新浜大津駅（しんはまおおつえき）が開業。」 〔중간; 대조: 읽기 「はまおおつ」 일치(railforum·wiki_hist, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_buzen_zenkoji|四日市": {
 "kana": "よっかいち",
 "ko": "욧카이치",
-"en": "Yokkaichi"
+"en": "Yokkaichi",
+"why": "ja.wikipedia 「四日市駅」 정보 상자 よみがな 「よっかいち」 + Wikidata Q5358995 四日市駅 읽기 「よっかいちえき」 + station_database station.csv 四日市(JR関西本線(名古屋～亀山)) name_kana 「よっかいち」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「よっかいち」 일치(stationdb·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_cable_hachimangu_guchi|男山": {
 "kana": "おとこやま",
 "ko": "오토코야마",
-"en": "Otokoyama"
+"en": "Otokoyama",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1220 「男山 おとこやま」 京都綴喜郡八幡町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「おとこやま」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_chikkocho|和歌山港": {
 "kana": "わかやまこう",
 "ko": "와카야마항",
-"en": "Wakayamako"
+"en": "Wakayamako",
+"why": "ja.wikipedia 「和歌山港駅」 정보 상자 よみがな 「わかやまこう」 + station_database station.csv 和歌山港(南海和歌山港線) name_kana 「わかやまこう」 + railforum 기간 목록(昭和) p1358 「和歌山港 わかやまこう」 和歌和歌山市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「わかやまこう」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_chikuzen_miyada|桐野": {
 "kana": "きりの",
 "ko": "키리노",
-"en": "Kirino"
+"en": "Kirino",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2609 「桐野(磯光) きりの」 福岡鞍手郡宮田町/福岡鞍手郡宮田町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きりの」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_chitose_konan|津軽千年": {
 "kana": "つがるちとせ",
 "ko": "츠가루치토세",
-"en": "Tsugaruchitose"
+"en": "Tsugaruchitose",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p89 「津軽千年 つがるちとせ」 青森弘前市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「つがるちとせ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_daigakumae_ueda|本州大学前": {
 "kana": "ほんしゅうだいがくまえ",
 "ko": "혼슈다이가쿠마에",
-"en": "Honshudaigakumae"
+"en": "Honshudaigakumae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p867 「本州大学前 ほんしゅうだいがくまえ」 長野小県郡塩田町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ほんしゅうだいがくまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_daisenji|上滝公園下": {
 "kana": "かみだきこうえんした",
 "ko": "카미다키코엔시타",
-"en": "Kamidakikoenshita"
+"en": "Kamidakikoenshita",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p755 「上滝公園下 かみだきこうえんした」 富山上新川郡大山 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かみだきこうえんした」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_daisenji|大川寺公園": {
 "kana": "だいせんじこうえん",
 "ko": "다이센지코엔",
-"en": "Daisenjikoen"
+"en": "Daisenjikoen",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p755 「大川寺公園 だいせんじこうえん」 富山上新川郡大山 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「だいせんじこうえん」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_daisenji|大川寺遊園": {
 "kana": "だいせんじゆうえん",
 "ko": "다이센지유엔",
-"en": "Daisenjiyuen"
+"en": "Daisenjiyuen",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p755 「大川寺遊園(岩峅寺) だいせんじゆうえん」 富山上新川郡大山/富山中新川郡立山 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「だいせんじゆうえん」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_daiyamuko|大谷向今市": {
 "kana": "だいやむこういまいち",
@@ -142,17 +166,20 @@
 "n_ebisu_kobe|久留美": {
 "kana": "くるみ",
 "ko": "쿠루미",
-"en": "Kurumi"
+"en": "Kurumi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1538 「久留美 くるみ」 兵庫三木市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「くるみ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_echizen_takehara|市荒川": {
 "kana": "いちあらかわ",
 "ko": "이치아라카와",
-"en": "Ichiarakawa"
+"en": "Ichiarakawa",
+"why": "kana_evidence.json 「node:市荒川」: railforum 『昭和時代』 기간 목록 텍스트 43041행 「いちあらかわ」(중간); 鉄道省『鉄道停車場一覧』大正15年 https://dl.ndl.go.jp/pid/1020981/1/186 (lab OCR) 「いちあらかわ」(높음); 鉄道省『鉄道停車場一覧』昭和12年 https://dl.nd… + railforum 기간 목록(昭和) p825 「市荒川 いちあらかわ」 福井吉田郡上志比 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「越前竹原駅」 歴史 「1914年（大正3年）2月11日：京都電燈越前電気鉄道の市荒川駅（いちあらかわえき）として開業。」 〔중간; 대조: 읽기 「いちあらかわ」 일치(kana_evidence·railforum·wiki_hist, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_enoshima|片瀬": {
 "kana": "かたせ",
 "ko": "카타세",
-"en": "Katase"
+"en": "Katase",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p705 「片瀬 かたせ」 神奈藤沢市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かたせ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_enshu_kobayashi|新原": {
 "kana": "しんばら",
@@ -162,7 +189,8 @@
 "n_enshu_komatsu|小松": {
 "kana": "こまつ",
 "ko": "코마츠",
-"en": "Komatsu"
+"en": "Komatsu",
+"why": "ja.wikipedia 「小松駅」 정보 상자 よみがな 「こまつ」 + Wikidata Q5359990 小松駅 읽기 「こまつえき」 + station_database station.csv 小松(北陸新幹線·IRいしかわ鉄道線·北陸鉄道小松線) name_kana 「こまつ」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「こまつ」 일치(stationdb·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_enshu_nishigasaki|西ヶ崎": {
 "kana": "にしがさき",
@@ -177,7 +205,8 @@
 "n_fuchu|府中町": {
 "kana": "ふちゅうまち",
 "ko": "후츄마치",
-"en": "Fuchumachi"
+"en": "Fuchumachi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1628 「府中町(神辺) ふちゅうまち」 広島府中市/広島深安郡神辺町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ふちゅうまち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_fujikyu_highland|ハイランド": {
 "kana": "はいらんど",
@@ -187,12 +216,14 @@
 "n_fujimatsu|今川": {
 "kana": "いまがわ",
 "ko": "이마가와",
-"en": "Imagawa"
+"en": "Imagawa",
+"why": "railforum 기간 목록(昭和) p1016 「今川 いまがわ」 愛知刈谷市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q6002049 今川駅 읽기 「いまがわえき」 + ja.wikipedia 「今川駅 (大阪府)」 정보 상자 よみがな 「いまがわ」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「いまがわ」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_fujinomori|師団前": {
 "kana": "しだんまえ",
 "ko": "시단마에",
-"en": "Shidammae"
+"en": "Shidammae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1376 「師団前 しだんまえ」 京都京都市伏見区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しだんまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_fujisakigu_mae|北千反畑": {
 "kana": "きたせんだんばた",
@@ -202,72 +233,86 @@
 "n_fushimi_inari|稲荷神社前": {
 "kana": "いなりじんじゃまえ",
 "ko": "이나리진자마에",
-"en": "Inarijinjamae"
+"en": "Inarijinjamae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1378 「稲荷神社前 いなりじんじゃまえ」 京都京都市伏見区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いなりじんじゃまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_fushimi_momoyama|伏見": {
 "kana": "ふしみ",
 "ko": "후시미",
-"en": "Fushimi"
+"en": "Fushimi",
+"why": "ja.wikipedia 「伏見駅 (京都府)」 정보 상자 よみがな 「ふしみ」 + station_database station.csv 伏見(京都)(近鉄京都線) name_kana 「ふしみ」 + railforum 기간 목록(昭和) p1218 「伏見 ふしみ」 京都京都市伏見区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ふしみ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_fuso|下野": {
 "kana": "しもの",
 "ko": "시모노",
-"en": "Shimono"
+"en": "Shimono",
+"why": "railforum 기간 목록(昭和) p986 「下野 しもの」 愛知丹羽郡扶桑町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「下野駅」 정보 상자 よみがな 「しもの」 [다른 현의 같은 이름] + station_database station.csv 下野(北陸鉄道金名線) name_kana 「しもの」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「しもの」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_fuso|高雄": {
 "kana": "たかお",
 "ko": "타카오",
-"en": "Takao"
+"en": "Takao",
+"why": "(낮음) 근거 중간 하나: railforum 기간 목록(昭和) p2610 「高雄(幸袋)(川津) たかお」 福岡飯塚市/岡飯塚市/福岡飯塚市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) [다른 현의 같은 이름] 〔낮음; 대조: 읽기 「たかお」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_gakugei_daigaku|碑文谷": {
 "kana": "ひもんや",
 "ko": "히몬야",
-"en": "Himon'ya"
+"en": "Himon'ya",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p463 「碑文谷 ひもんや」 東京目黒区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ひもんや」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_gakugei_daigaku|第一師範": {
 "kana": "だいいちしはん",
 "ko": "다이이치시한",
-"en": "Daiichishihan"
+"en": "Daiichishihan",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p434 「第一師範 だいいちしはん」 東京目黒区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「だいいちしはん」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_gakugei_daigaku|青山師範": {
 "kana": "あおやましはん",
 "ko": "아오야마시한",
-"en": "Aoyamashihan"
+"en": "Aoyamashihan",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p427 「青山師範 あおやましはん」 東京目黒区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「あおやましはん」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_gohyakukoku|立山町": {
 "kana": "たてやままち",
 "ko": "타테야마마치",
-"en": "Tateyamamachi"
+"en": "Tateyamamachi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p754 「立山町 たてやままち」 富山中新川郡立山 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「たてやままち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_gokaku|五和": {
 "kana": "ごか",
 "ko": "고카",
-"en": "Goka"
+"en": "Goka",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p961 「五和 ごか」 静岡榛原郡金谷町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ごか」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_gomenmachi_tosaden_kotsu|後免町駅前": {
 "kana": "ごめんまちえきまえ",
 "ko": "고멘마치에키마에",
-"en": "Gomemmachi-Ekimae"
+"en": "Gomemmachi-Ekimae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1734 「後免町駅前 ごめんまちえきまえ」 高知南国市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ごめんまちえきまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_goyu|本御油": {
 "kana": "もとごゆ",
 "ko": "모토고유",
-"en": "Motogoyu"
+"en": "Motogoyu",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1017 「本御油 もとごゆ」 愛知豊川市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「もとごゆ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hachiman|遠州八幡": {
 "kana": "えんしゅうはちまん",
 "ko": "엔슈하치만",
-"en": "Enshuhachiman"
+"en": "Enshuhachiman",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p976 「遠州八幡 えんしゅうはちまん」 静岡浜松市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「えんしゅうはちまん」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hamayoshida|吉田": {
 "kana": "よしだ",
 "ko": "요시다",
-"en": "Yoshida"
+"en": "Yoshida",
+"why": "Wikidata Q8056004 吉田駅 읽기 「よしだえき」 + ja.wikipedia 「西鉄福島線」 rev106808416 본문 「吉田（よしだ）」 + ja.wikipedia 「吉田駅 (新潟県)」 歴史 「1913年（大正2年）4月20日：出雲崎 - 地蔵堂間が開通に際し、駅名を西吉田駅（にしよしだえき）に改称。」 〔중간; 대조: 읽기 「よしだ」 일치(wiki_hist·wiki_text·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_haneda_airport_terminal_1|羽田空港": {
 "kana": "はねだくうこう",
 "ko": "하네다공항",
-"en": "Haneda Airport"
+"en": "Haneda Airport",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p483 「羽田空港 はねだくうこう」 東京大田区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「はねだくうこう」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_haneda_airport_terminal_1|羽田空港第1ビル": {
 "kana": "はねだくうこうだいいちびる",
@@ -282,67 +327,80 @@
 "n_hashimashiyakushomae|竹鼻": {
 "kana": "たけはな",
 "ko": "타케하나",
-"en": "Takehana"
+"en": "Takehana",
+"why": "ja.wikipedia 「竹鼻駅」 정보 상자 よみがな 「たけはな」 + station_database station.csv 竹鼻(名鉄竹鼻線) name_kana 「たけはな」 + railforum 기간 목록(昭和) p925 「竹鼻 たけはな」 岐阜羽島市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「たけはな」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hashimashiyakushomae|羽島": {
 "kana": "はしま",
 "ko": "하시마",
-"en": "Hashima"
+"en": "Hashima",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1066 「羽島 はしま」 岐阜羽島市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「はしま」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hashimashiyakushomae|西竹鼻": {
 "kana": "にしたけはな",
 "ko": "니시타케하나",
-"en": "Nishitakehana"
+"en": "Nishitakehana",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1065 「西竹鼻 にしたけはな」 岐阜羽島市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「にしたけはな」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hatsushiba|西村": {
 "kana": "にしむら",
 "ko": "니시무라",
-"en": "Nishimura"
+"en": "Nishimura",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1345 「西村 にしむら」 大阪堺市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「にしむら」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hatsutomi|鎌ヶ谷初富": {
 "kana": "かまがやはつとみ",
 "ko": "카마가야하츠토미",
-"en": "Kamagayahatsutomi"
+"en": "Kamagayahatsutomi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p263 「鎌ヶ谷初富 かまがやはつとみ」 千葉東葛飾郡鎌ケ/町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かまがやはつとみ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_heiwadai_ryutetsu|赤城": {
 "kana": "あかぎ",
 "ko": "아카기",
-"en": "Akagi"
+"en": "Akagi",
+"why": "railforum 기간 목록(昭和) p259 「赤城 あかぎ」 千葉流山市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q4700146 赤城駅 읽기 「あかぎえき」 + ja.wikipedia 「赤城駅」 정보 상자 よみがな 「あかぎ」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「あかぎ」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_heiwadai_ryutetsu|赤城台": {
 "kana": "あかぎだい",
 "ko": "아카기다이",
-"en": "Akagidai"
+"en": "Akagidai",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p259 「赤城台 あかぎだい」 千葉流山市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「あかぎだい」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_higashi_agano|虎秀": {
 "kana": "こしゅう",
 "ko": "코슈",
-"en": "Koshu"
+"en": "Koshu",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p323 「虎秀 こしゅう」 埼玉飯能市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「こしゅう」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_higashi_ainonai|東相ノ内": {
 "kana": "ひがしあいのない",
 "ko": "히가시아이노나이",
-"en": "Higashiainonai"
+"en": "Higashiainonai",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2709 「東相ノ内(野付牛)(北見)(新旭川) ひがしあいのない」 北海北見市/北海北見市/北海北見市/北海旭川市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ひがしあいのない」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_higashi_fushimi|上保谷": {
 "kana": "かみほうや",
 "ko": "카미호야",
-"en": "Kamihoya"
+"en": "Kamihoya",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p318 「上保谷 かみほうや」 東京保谷市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かみほうや」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_higashi_kishiwada|阪和岸和田": {
 "kana": "はんわきしわだ",
 "ko": "한와키시와다",
-"en": "Hanwakishiwada"
+"en": "Hanwakishiwada",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1497 「阪和岸和田 はんわきしわだ」 大阪岸和田市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「はんわきしわだ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_higashi_nagoyako|西六号": {
 "kana": "にしろくごう",
 "ko": "니시로쿠고",
-"en": "Nishirokugo"
+"en": "Nishirokugo",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1106 「西六号 にしろくごう」 愛知名古屋市港区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「にしろくごう」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_higashi_shiogama|東塩竈": {
 "kana": "ひがししおがま",
 "ko": "히가시시오가마",
-"en": "Higashishiogama"
+"en": "Higashishiogama",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2318 「東塩竈 ひがししおがま」 宮城塩竈市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ひがししおがま」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hikuma|島ノ郷": {
 "kana": "しまのごう",
@@ -352,12 +410,14 @@
 "n_hikuma|遠州島ノ郷": {
 "kana": "えんしゅうしまのごう",
 "ko": "엔슈시마노고",
-"en": "Enshushimanogo"
+"en": "Enshushimanogo",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p972 「遠州島ノ郷 えんしゅうしまのごう」 静岡浜松市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「えんしゅうしまのごう」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hikuma|遠州曳馬": {
 "kana": "えんしゅうひくま",
 "ko": "엔슈히쿠마",
-"en": "Enshuhikuma"
+"en": "Enshuhikuma",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p976 「遠州曳馬 えんしゅうひくま」 静岡浜松市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「えんしゅうひくま」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hirai_iyotetsu|平井河原": {
 "kana": "ひらいがわら",
@@ -367,47 +427,56 @@
 "n_hirano_fukushima_transportation|明神町": {
 "kana": "みょうじんまち",
 "ko": "묘진마치",
-"en": "Myojimmachi"
+"en": "Myojimmachi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p157 「明神町 みょうじんまち」 福島福島市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「みょうじんまち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hiroden_miyajimaguchi|広電宮島": {
 "kana": "ひろでんみやじま",
 "ko": "히로덴미야지마",
-"en": "Hirodemmiyajima"
+"en": "Hirodemmiyajima",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1657 「広電宮島 ひろでんみやじま」 広島佐伯郡大野町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ひろでんみやじま」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hirodenajina|田尻": {
 "kana": "たじり",
 "ko": "타지리",
-"en": "Tajiri"
+"en": "Tajiri",
+"why": "railforum 기간 목록(昭和) p1657 「田尻 たじり」 広島佐伯郡廿日市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q899148 田尻駅 읽기 「たじりえき」 + ja.wikipedia 「田尻駅」 정보 상자 よみがな 「たじり」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「たじり」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hirodenhatsukaichi|廿日市町": {
 "kana": "はつかいちまち",
 "ko": "하츠카이치마치",
-"en": "Hatsukaichimachi"
+"en": "Hatsukaichimachi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1654 「廿日市町 はつかいちまち」 広島佐伯郡廿日市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「はつかいちまち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hirodenhatsukaichi|電車廿日市": {
 "kana": "でんしゃはつかいち",
 "ko": "덴샤하츠카이치",
-"en": "Denshahatsukaichi"
+"en": "Denshahatsukaichi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1654 「電車廿日市 でんしゃはつかいち」 広島佐伯郡廿日市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「でんしゃはつかいち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hirodenitsukaichi|五日市町": {
 "kana": "いつかいちまち",
 "ko": "이츠카이치마치",
-"en": "Itsukaichimachi"
+"en": "Itsukaichimachi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1654 「五日市町 いつかいちまち」 広島佐伯郡五日市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いつかいちまち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hirodenitsukaichi|電車五日市": {
 "kana": "でんしゃいつかいち",
 "ko": "덴샤이츠카이치",
-"en": "Denshaitsukaichi"
+"en": "Denshaitsukaichi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1654 「電車五日市 でんしゃいつかいち」 広島佐伯郡五日市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「でんしゃいつかいち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hirosaki_gakuindai_mae|西弘前": {
 "kana": "にしひろさき",
 "ko": "니시히로사키",
-"en": "Nishihirosaki"
+"en": "Nishihirosaki",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p89 「西弘前 にしひろさき」 青森弘前市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「にしひろさき」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hirosaki_higashikomae|東工業高前": {
 "kana": "ひがしこうぎょうこうまえ",
 "ko": "히가시코교코마에",
-"en": "Higashikogyokomae"
+"en": "Higashikogyokomae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p88 「東工業高前 ひがしこうぎょうこうまえ」 青森弘前市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ひがしこうぎょうこうまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hirosaki_higashikomae|松森町": {
 "kana": "まつもりまち",
@@ -417,37 +486,44 @@
 "n_hiroshima_hiroden|広島駅前": {
 "kana": "ひろしまえきまえ",
 "ko": "히로시마에키마에",
-"en": "Hiroshima-Ekimae"
+"en": "Hiroshima-Ekimae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1645 「広島駅前 ひろしまえきまえ」 広島広島市/広島市南区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ひろしまえきまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hitachi_aoyagi|青柳": {
 "kana": "あおやぎ",
 "ko": "아오야기",
-"en": "Aoyagi"
+"en": "Aoyagi",
+"why": "railforum 기간 목록(昭和) p184 「青柳 あおやぎ」 茨城勝田市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q844053 青柳駅 읽기 「あおやぎえき」 + ja.wikipedia 「青柳駅」 정보 상자 よみがな 「あおやぎ」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「あおやぎ」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hitachi_ota|太田": {
 "kana": "おおた",
 "ko": "오타",
-"en": "Ota"
+"en": "Ota",
+"why": "railforum 기간 목록(昭和) p184 「太田(上菅谷) おおた」 茨城常陸太田市/茨城那珂郡那珂町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q8081729 太田駅 읽기 「おおたえき」 + ja.wikipedia 「太田駅 (群馬県)」 정보 상자 よみがな 「おおた」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「おおた」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hodogaya|程ヶ谷": {
 "kana": "ほどがや",
 "ko": "호도가야",
-"en": "Hodogaya"
+"en": "Hodogaya",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1927 「程ヶ谷 ほどがや」 神奈横浜市保土ケ/区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ほどがや」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hon_shiogama|本塩竈": {
 "kana": "ほんしおがま",
 "ko": "혼시오가마",
-"en": "Honshiogama"
+"en": "Honshiogama",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2318 「本塩竈 ほんしおがま」 宮城塩竈市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ほんしおがま」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_hosokura_mine_park_mae|細倉": {
 "kana": "ほそくら",
 "ko": "호소쿠라",
-"en": "Hosokura"
+"en": "Hosokura",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p112 「細倉 ほそくら」 宮城栗原郡鶯沢町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ほそくら」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_ichiba_kobe|電鉄市場": {
 "kana": "でんてついちば",
 "ko": "덴테츠이치바",
-"en": "Dentetsuichiba"
+"en": "Dentetsuichiba",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1533 「電鉄市場 でんてついちば」 兵庫小野市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「でんてついちば」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_ichinohe|一ノ戸": {
 "kana": "いちのへ",
@@ -457,12 +533,14 @@
 "n_ichitsubo|椿宮": {
 "kana": "つばきのみや",
 "ko": "츠바키노미야",
-"en": "Tsubakinomiya"
+"en": "Tsubakinomiya",
+"why": "railforum 기간 목록(昭和) p2455 「椿宮(仮乗) つばきのみや」 愛媛松山市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「市坪駅」 歴史 「1933年（昭和8年）1月21日：当駅付近に椿宮仮乗降場（つばきのみやかりじょうこうじょう）が椿宮大祭に限って開設。当初棒線駅。以降、毎年開…」 〔중간; 대조: 읽기 「つばきのみや」 일치(railforum·wiki_hist, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_inokashira_koen|井ノ頭公園": {
 "kana": "いのかしらこうえん",
 "ko": "이노카시라코엔",
-"en": "Inokashirakoen"
+"en": "Inokashirakoen",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p391 「井ノ頭公園 いのかしらこうえん」 東京三鷹市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いのかしらこうえん」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_inuboh|燈台前": {
 "kana": "とうだいまえ",
@@ -472,7 +550,8 @@
 "n_inuyama_yuen|犬山橋": {
 "kana": "いぬやまばし",
 "ko": "이누야마바시",
-"en": "Inuyamabashi"
+"en": "Inuyamabashi",
+"why": "(낮음) 근거 중간 하나: railforum 기간 목록(昭和) p986 「犬山橋 いぬやまばし」 知犬山市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) [다른 현의 같은 이름] 〔낮음; 대조: 읽기 「いぬやまばし」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_iohji_mae|仏坂上": {
 "kana": "ほとけざかうえ",
@@ -487,12 +566,14 @@
 "n_ise_nakahara|参急中原": {
 "kana": "さんきゅうなかはら",
 "ko": "산큐나카하라",
-"en": "Sankyunakahara"
+"en": "Sankyunakahara",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1569 「参急中原 さんきゅうなかはら」 三重一志郡嬉野町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「さんきゅうなかはら」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_ishikawa_konan|新石川": {
 "kana": "しんいしかわ",
 "ko": "신이시카와",
-"en": "Shin'ishikawa"
+"en": "Shin'ishikawa",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p89 「新石川 しんいしかわ」 青森弘前市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しんいしかわ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_iwasehama|岩瀬港": {
 "kana": "いわせみなと",
@@ -502,22 +583,26 @@
 "n_iwashiroshimizu|清水役場前": {
 "kana": "しみずやくばまえ",
 "ko": "시미즈야쿠바마에",
-"en": "Shimizuyakubamae"
+"en": "Shimizuyakubamae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p163 「清水役場前 しみずやくばまえ」 福島福島市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しみずやくばまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_iwata_tokaido_main|新中泉": {
 "kana": "しんなかいずみ",
 "ko": "신나카이즈미",
-"en": "Shinnakaizumi"
+"en": "Shinnakaizumi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p969 「新中泉 しんなかいずみ」 静岡磐田市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しんなかいずみ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_iwate_futsukamachi|二日町": {
 "kana": "ふつかまち",
 "ko": "후츠카마치",
-"en": "Futsukamachi"
+"en": "Futsukamachi",
+"why": "ja.wikipedia 「二日町停留場」 첫 문장 읽기 「ふつかまちていりゅうじょう」(wiki/kana.json) + ja.wikipedia 「白鳥高原駅」 歴史 「1955年（昭和30年）8月1日：国鉄越美南線の二日町駅（ふつかまちえき）として新設。旅客のみ取扱う無人駅。」 + railforum 기간 목록(昭和) p128 「二日町 ふつかまち」 宮城仙台市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) [다른 현의 같은 이름] 〔중간; 대조: 읽기 「ふつかまち」 일치(railforum·wiki_hist·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_iwate_kawaguchi|川口": {
 "kana": "かわぐち",
 "ko": "카와구치",
-"en": "Kawaguchi"
+"en": "Kawaguchi",
+"why": "railforum 기간 목록(昭和) p2254 「川口 かわぐち」 岩手岩手郡岩手町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q735498 川口駅 읽기 「かわぐちえき」 + ja.wikipedia 「川口駅」 歴史 「1910年（明治43年）9月10日：川口町駅（かわぐちまちえき）として開業。」 〔중간; 대조: 읽기 「かわぐち」 일치(railforum·wiki_hist·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_iwato|馬寄": {
 "kana": "まより",
@@ -527,7 +612,8 @@
 "n_iyo_tachibana|伊予立花": {
 "kana": "いよたちばな",
 "ko": "이요타치바나",
-"en": "Iyotachibana"
+"en": "Iyotachibana",
+"why": "station_database station.csv 伊予立花(伊予鉄道森松線) name_kana 「いよたちばな」 + railforum 기간 목록(昭和) p1702 「伊予立花 いよたちばな」 愛媛松山市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いよたちばな」 일치(railforum·stationdb, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_iyo_tachibana|立花": {
 "kana": "たちばな",
@@ -543,12 +629,14 @@
 "n_izumiotsu|大津": {
 "kana": "おおつ",
 "ko": "오츠",
-"en": "Otsu"
+"en": "Otsu",
+"why": "railforum 기간 목록(昭和) p1342 「大津 おおつ」 大阪泉大津市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q1042976 大津駅 읽기 「おおつえき」 + ja.wikipedia 「大津駅」 정보 상자 よみがな 「おおつ」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「おおつ」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_izumo_jinzai|出雲大社口": {
 "kana": "いずもたいしゃぐち",
 "ko": "이즈모타이샤구치",
-"en": "Izumotaishaguchi"
+"en": "Izumotaishaguchi",
+"why": "근거 중간 하나: railforum 기간 목록(平成) p566 「出雲大社口 いずもたいしゃぐち」 島根出雲市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いずもたいしゃぐち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_izumo_science_center_park_town_mae|今市上町": {
 "kana": "いまいちかみまち",
@@ -558,32 +646,38 @@
 "n_izumo_science_center_park_town_mae|大和紡前": {
 "kana": "だいわぼうまえ",
 "ko": "다이와보마에",
-"en": "Daiwabomae"
+"en": "Daiwabomae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1603 「大和紡前 だいわぼうまえ」 島根出雲市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「だいわぼうまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_jatco_mae|日産前": {
 "kana": "にっさんまえ",
 "ko": "닛산마에",
-"en": "Nissammae"
+"en": "Nissammae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p937 「日産前 にっさんまえ」 静岡富士市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「にっさんまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_jidosha_gakko_mae|遠州市場": {
 "kana": "えんしゅういちば",
 "ko": "엔슈이치바",
-"en": "Enshuichiba"
+"en": "Enshuichiba",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p972 「遠州市場 えんしゅういちば」 静岡浜松市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「えんしゅういちば」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_jinaijoshikoko|裁判所前": {
 "kana": "さいばんしょまえ",
 "ko": "사이반쇼마에",
-"en": "Saibanshomae"
+"en": "Saibanshomae",
+"why": "railforum 기간 목록(昭和) p840 「裁判所前 さいばんしょまえ」 福井福井市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「裁判所前駅」 첫 문장 읽기 「さいばんしょまええき」(wiki/kana.json) + ja.wikipedia 「山梨交通電車線」 rev109167468 본문 「*裁判所前駅（さいばんしょまえ）」 〔중간; 대조: 읽기 「さいばんしょまえ」 일치(railforum·wiki_station·wiki_text, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_jingu_marutamachi|丸太町": {
 "kana": "まるたまち",
 "ko": "마루타마치",
-"en": "Marutamachi"
+"en": "Marutamachi",
+"why": "ja.wikipedia 「丸太町駅」 정보 상자 よみがな 「まるたまち」 + station_database station.csv 丸太町(京都市営地下鉄烏丸線) name_kana 「まるたまち」 + railforum 기간 목록(昭和) p1258 「丸太町 まるたまち」 京都京都市中京区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「まるたまち」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_joshu_ichinomiya|一ノ宮": {
 "kana": "いちのみや",
 "ko": "이치노미야",
-"en": "Ichinomiya"
+"en": "Ichinomiya",
+"why": "ja.wikipedia 「新下関駅」 歴史 「1901年（明治34年）5月27日：山陽鉄道 厚狭駅 - 馬関駅（現・下関駅）間延伸と同時に、一ノ宮駅（いちのみやえき）として開設。旅客・貨…」 + railforum 기간 목록(昭和) p1083 「一ノ宮 いちのみや」 愛知一宮市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) [다른 현의 같은 이름] 〔중간; 대조: 읽기 「いちのみや」 일치(railforum·wiki_hist, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_joshu_nanokaichi|七日市": {
 "kana": "なのかいち",
@@ -593,397 +687,476 @@
 "n_joshu_tomioka|富岡": {
 "kana": "とみおか",
 "ko": "토미오카",
-"en": "Tomioka"
+"en": "Tomioka",
+"why": "Wikidata Q7818925 富岡駅 읽기 「とみおかえき」 + ja.wikipedia 「富岡駅」 정보 상자 よみがな 「とみおか」 [다른 현의 같은 이름] + station_database station.csv 富岡(JR常磐線(いわき～仙台)) name_kana 「とみおか」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「とみおか」 일치(stationdb·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kagaiwauchi|岩内": {
 "kana": "いわうち",
 "ko": "이와우치",
-"en": "Iwauchi"
+"en": "Iwauchi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p788 「岩内 いわうち」 石川能美郡辰口町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いわうち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kami_kumamoto|池田": {
 "kana": "いけだ",
 "ko": "이케다",
-"en": "Ikeda"
+"en": "Ikeda",
+"why": "ja.wikipedia 「池田駅 (熊本県)」 정보 상자 よみがな 「いけだ」 + station_database station.csv 池田(熊本)(熊本電鉄上熊本線) name_kana 「いけだ」 + railforum 기간 목록(昭和) p1873 「池田 いけだ」 熊本熊本市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いけだ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kamijima|遠州上島": {
 "kana": "えんしゅうかみじま",
 "ko": "엔슈카미지마",
-"en": "Enshukamijima"
+"en": "Enshukamijima",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p972 「遠州上島 えんしゅうかみじま」 静岡浜松市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「えんしゅうかみじま」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kamisakaemachi|長等公園下": {
 "kana": "ながらこうえんした",
 "ko": "나가라코엔시타",
-"en": "Nagarakoenshita"
+"en": "Nagarakoenshita",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1211 「長等公園下 ながらこうえんした」 滋賀大津市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ながらこうえんした」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kanaya_nagoya_guideway_bus|守山市民病院": {
 "kana": "もりやましみんびょういん",
 "ko": "모리야마시민뵤인",
-"en": "Moriyamashimimbyoin"
+"en": "Moriyamashimimbyoin",
+"why": "근거 중간 하나: railforum 기간 목록(平成) p210 「守山市民病院 もりやましみんびょういん」 愛知名古屋市守山区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「もりやましみんびょういん」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kanazonocho_9_chome|二軒屋": {
 "kana": "にけんや",
 "ko": "니켄야",
-"en": "Niken'ya"
+"en": "Niken'ya",
+"why": "railforum 기간 목록(昭和) p907 「二軒屋 にけんや」 岐阜岐阜市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q10880415 二軒屋駅 읽기 「にけんやえき」 + ja.wikipedia 「二軒屋駅」 정보 상자 よみがな 「にけんや」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「にけんや」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kanazonocho_9_chome|薬大前": {
 "kana": "やくだいまえ",
 "ko": "야쿠다이마에",
-"en": "Yakudaimae"
+"en": "Yakudaimae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p919 「薬大前 やくだいまえ」 岐阜岐阜市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「やくだいまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kanazonocho_9_chome|薬専前": {
 "kana": "やくせんまえ",
 "ko": "야쿠센마에",
-"en": "Yakusemmae"
+"en": "Yakusemmae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p912 「薬専前 やくせんまえ」 岐阜岐阜市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「やくせんまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kariyashi|刈谷町": {
 "kana": "かりやまち",
 "ko": "카리야마치",
-"en": "Kariyamachi"
+"en": "Kariyamachi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1024 「刈谷町 かりやまち」 愛知刈谷市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かりやまち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kasumigaoka_sanyo|歌敷山": {
 "kana": "うたしきやま",
 "ko": "우타시키야마",
-"en": "Utashikiyama"
+"en": "Utashikiyama",
+"why": "kana_evidence.json 「node:歌敷山」: railforum 『昭和時代』 기간 목록 텍스트 79913행 「うたしきやま」(중간) / railforum 『昭和時代』 기간 목록 텍스트 79913행 「うたしきやま」(중간); 日本郵便 郵便番号データ(KEN_ALL) 町域読み 兵庫県神戸市垂水区歌敷山 「ウタシキヤマ」(중간(현행 지명 읽기)) + railforum 기간 목록(昭和) p1539 「歌敷山 うたしきやま」 兵庫神戸市垂水区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「霞ヶ丘駅 (兵庫県)」 歴史 「1917年（大正6年）4月12日：兵庫電気軌道の歌敷山駅（うたしきやまえき）が、同線の塩屋（現・山陽塩屋） - 明石（初代）間延伸時に開業。…」 〔중간; 대조: 읽기 「うたしきやま」 일치(kana_evidence·railforum·wiki_hist, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kasumigaseki_tobu|的場": {
 "kana": "まとば",
 "ko": "마토바",
-"en": "Matoba"
+"en": "Matoba",
+"why": "ja.wikipedia 「的場駅」 정보 상자 よみがな 「まとば」 + station_database station.csv 的場(JR川越線) name_kana 「まとば」 + railforum 기간 목록(昭和) p310 「的場 まとば」 埼玉川越市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「まとば」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kawachi_amami|天美車庫前": {
 "kana": "あまみしゃこまえ",
 "ko": "아마미샤코마에",
-"en": "Amamishakomae"
+"en": "Amamishakomae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1339 「天美車庫前 あまみしゃこまえ」 大阪松原市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「あまみしゃこまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kawachi_hanazono|大軌花園": {
 "kana": "だいきはなぞの",
 "ko": "다이키하나조노",
-"en": "Daikihanazono"
+"en": "Daikihanazono",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1268 「大軌花園 だいきはなぞの」 大阪東大阪市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「だいきはなぞの」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kawachi_hanazono|花園": {
 "kana": "はなぞの",
 "ko": "하나조노",
-"en": "Hanazono"
+"en": "Hanazono",
+"why": "railforum 기간 목록(昭和) p1268 「花園 はなぞの」 大阪東大阪市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q1044135 花園駅 읽기 「はなぞのえき」 + ja.wikipedia 「花園駅 (香川県)」 rev110890242 본문 「花園駅（はなぞの）」 〔중간; 대조: 읽기 「はなぞの」 일치(railforum·wiki_text·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kawachi_kosaka|大軌小阪": {
 "kana": "だいきこさか",
 "ko": "다이키코사카",
-"en": "Daikikosaka"
+"en": "Daikikosaka",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1268 「大軌小阪 だいきこさか」 大阪東大阪市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「だいきこさか」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kawachi_kosaka|小阪": {
 "kana": "こさか",
 "ko": "코사카",
-"en": "Kosaka"
+"en": "Kosaka",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1268 「小阪 こさか」 大阪東大阪市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「こさか」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kawanishi_ikeda|池田": {
 "kana": "いけだ",
 "ko": "이케다",
-"en": "Ikeda"
+"en": "Ikeda",
+"why": "railforum 기간 목록(昭和) p2004 「池田 いけだ」 兵庫川西市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「池田駅 (北海道)」 정보 상자 よみがな 「いけだ」 + Wikidata Q866156 池田駅 읽기 「いけだえき」 〔중간; 대조: 읽기 「いけだ」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kawayu_onsen|川湯": {
 "kana": "かわゆ",
 "ko": "카와유",
-"en": "Kawayu"
+"en": "Kawayu",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2687 「川湯(厚床) かわゆ」 北海川上郡弟子屈/北海野付郡別海村 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かわゆ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kazusa_ichinomiya|一ノ宮": {
 "kana": "いちのみや",
 "ko": "이치노미야",
-"en": "Ichinomiya"
+"en": "Ichinomiya",
+"why": "ja.wikipedia 「新下関駅」 歴史 「1901年（明治34年）5月27日：山陽鉄道 厚狭駅 - 馬関駅（現・下関駅）間延伸と同時に、一ノ宮駅（いちのみやえき）として開設。旅客・貨…」 + railforum 기간 목록(昭和) p1083 「一ノ宮 いちのみや」 愛知一宮市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) [다른 현의 같은 이름] 〔중간; 대조: 읽기 「いちのみや」 일치(railforum·wiki_hist, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kazusa_yamada|養老川": {
 "kana": "ようろうがわ",
 "ko": "요로가와",
-"en": "Yorogawa"
+"en": "Yorogawa",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p276 「養老川 ようろうがわ」 千葉市原市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ようろうがわ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_keikyu_nagasawa|京浜長沢": {
 "kana": "けいひんながさわ",
 "ko": "케이힌나가사와",
-"en": "Keihinnagasawa"
+"en": "Keihinnagasawa",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p486 「京浜長沢 けいひんながさわ」 神奈横須賀市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「けいひんながさわ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_keisei_hikifune|曳舟": {
 "kana": "ひきふね",
 "ko": "히키후네",
-"en": "Hikifune"
+"en": "Hikifune",
+"why": "ja.wikipedia 「曳舟駅」 정보 상자 よみがな 「ひきふね」 + station_database station.csv 曳舟(東武伊勢崎線·東武亀戸線) name_kana 「ひきふね」 + railforum 기간 목록(昭和) p280 「曳舟 ひきふね」 東京墨田区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ひきふね」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_keisei_inage|稲毛": {
 "kana": "いなげ",
 "ko": "이나게",
-"en": "Inage"
+"en": "Inage",
+"why": "ja.wikipedia 「稲毛駅」 정보 상자 よみがな 「いなげ」 + station_database station.csv 稲毛(JR中央・総武線·JR総武本線) name_kana 「いなげ」 + railforum 기간 목록(昭和) p359 「稲毛 いなげ」 千葉千葉市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いなげ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_keisei_kanamachi|金町": {
 "kana": "かなまち",
 "ko": "카나마치",
-"en": "Kanamachi"
+"en": "Kanamachi",
+"why": "ja.wikipedia 「金町駅」 정보 상자 よみがな 「かなまち」 + station_database station.csv 金町(JR常磐線(上野～取手)) name_kana 「かなまち」 + railforum 기간 목록(昭和) p359 「金町 かなまち」 東京葛飾区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かなまち」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_keisei_makuhari|幕張": {
 "kana": "まくはり",
 "ko": "마쿠하리",
-"en": "Makuhari"
+"en": "Makuhari",
+"why": "ja.wikipedia 「幕張駅」 정보 상자 よみがな 「まくはり」 + station_database station.csv 幕張(JR中央・総武線) name_kana 「まくはり」 + railforum 기간 목록(昭和) p359 「幕張 まくはり」 千葉千葉市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「まくはり」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_keisei_tateishi|立石": {
 "kana": "たていし",
 "ko": "타테이시",
-"en": "Tateishi"
+"en": "Tateishi",
+"why": "railforum 기간 목록(昭和) p353 「立石 たていし」 東京葛飾区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q5360312 立石駅 읽기 「たていしえき」 + ja.wikipedia 「立石駅」 정보 상자 よみがな 「たていし」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「たていし」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kii_hosokawa|細川": {
 "kana": "ほそかわ",
 "ko": "호소카와",
-"en": "Hosokawa"
+"en": "Hosokawa",
+"why": "railforum 기간 목록(昭和) p1348 「細川 ほそかわ」 和歌伊都郡高野町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「細川駅 (愛知県)」 정보 상자 よみがな 「ほそかわ」 [다른 현의 같은 이름] + station_database station.csv 細川(名鉄拳母線) name_kana 「ほそかわ」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「ほそかわ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kii_kamiya|神谷": {
 "kana": "かみや",
 "ko": "카미야",
-"en": "Kamiya"
+"en": "Kamiya",
+"why": "railforum 기간 목록(昭和) p1348 「神谷 かみや」 和歌伊都郡高野町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「神谷駅」 정보 상자 よみがな 「かみや」 [다른 현의 같은 이름] + station_database station.csv 神谷(岳南線) name_kana 「かみや」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「かみや」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kii_sano|秋津野": {
 "kana": "あきつの",
 "ko": "아키츠노",
-"en": "Akitsuno"
+"en": "Akitsuno",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2206 「秋津野 あきつの」 和歌新宮市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「あきつの」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kintetsu_hatta|参急八田": {
 "kana": "さんきゅうはった",
 "ko": "산큐핫타",
-"en": "Sankyuhatta"
+"en": "Sankyuhatta",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1574 「参急八田 さんきゅうはった」 愛知名古屋市中村 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「さんきゅうはった」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kintetsu_hatta|近畿日本八田": {
 "kana": "きんきにっぽんはった",
 "ko": "킨키닛폰핫타",
-"en": "Kinkinipponhatta"
+"en": "Kinkinipponhatta",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1312 「近畿日本八田 きんきにっぽんはった」 愛知名古屋市中村 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きんきにっぽんはった」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kintetsu_kanie|参急蟹江": {
 "kana": "さんきゅうかにえ",
 "ko": "산큐카니에",
-"en": "Sankyukanie"
+"en": "Sankyukanie",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1574 「参急蟹江 さんきゅうかにえ」 愛知海部郡蟹江町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「さんきゅうかにえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kintetsu_kanie|近畿日本蟹江": {
 "kana": "きんきにっぽんかにえ",
 "ko": "킨키닛폰카니에",
-"en": "Kinkinipponkanie"
+"en": "Kinkinipponkanie",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1312 「近畿日本蟹江 きんきにっぽんかにえ」 愛知海部郡蟹江町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きんきにっぽんかにえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kintetsu_shimoda|下田": {
 "kana": "しもだ",
 "ko": "시모다",
-"en": "Shimoda"
+"en": "Shimoda",
+"why": "railforum 기간 목록(昭和) p1271 「下田 しもだ」 奈良北葛城郡香芝 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q5357199 下田駅 읽기 「しもだえき」 + ja.wikipedia 「下田駅」 歴史 「: 毎年11月には「日本一のおいらせ鮭まつり」が開催されていた。鮭まつりは旧下田町で1985年に始まった（2005年までは「しもだ鮭まつり」…」 〔중간; 대조: 읽기 「しもだ」 일치(railforum·wiki_hist·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kintetsu_yao|八尾": {
 "kana": "やお",
 "ko": "야오",
-"en": "Yao"
+"en": "Yao",
+"why": "ja.wikipedia 「八尾駅」 정보 상자 よみがな 「やお」 + station_database station.csv 八尾(JR関西本線(大和路線)(加茂～ＪＲ難波)) name_kana 「やお」 + railforum 기간 목록(昭和) p1270 「八尾 やお」 大阪八尾市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「やお」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kintetsu_yao|大軌八尾": {
 "kana": "だいきやお",
 "ko": "다이키야오",
-"en": "Daikiyao"
+"en": "Daikiyao",
+"why": "(낮음) 근거 중간 하나: railforum 기간 목록(昭和) p1272 「大軌八尾 だいきやお」 阪八尾市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) [다른 현의 같은 이름] 〔낮음; 대조: 읽기 「だいきやお」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kintetsu_yatomi|関急弥富": {
 "kana": "かんきゅうやとみ",
 "ko": "칸큐야토미",
-"en": "Kankyuyatomi"
+"en": "Kankyuyatomi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1163 「関急弥富 かんきゅうやとみ」 愛知海部郡弥富町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かんきゅうやとみ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kinugawa_onsen|下滝": {
 "kana": "しもたき",
 "ko": "시모타키",
-"en": "Shimotaki"
+"en": "Shimotaki",
+"why": "Wikidata Q1043138 下滝駅 읽기 「しもたきえき」 + ja.wikipedia 「下滝駅」 정보 상자 よみがな 「しもたき」 [다른 현의 같은 이름] + station_database station.csv 下滝(JR福知山線(篠山口～福知山)) name_kana 「しもたき」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「しもたき」 일치(stationdb·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kinugawa_onsen|大滝": {
 "kana": "おおたき",
 "ko": "오타키",
-"en": "Otaki"
+"en": "Otaki",
+"why": "railforum 기간 목록(昭和) p216 「大滝 おおたき」 栃木塩谷郡藤原町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q8081754 大滝駅 읽기 「おおたきえき」 + ja.wikipedia 「大滝駅」 정보 상자 よみがな 「おおたき」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「おおたき」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kita_hosono|おかめ前": {
 "kana": "おかめまえ",
 "ko": "오카메마에",
-"en": "Okamemae"
+"en": "Okamemae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p882 「おかめ前 おかめまえ」 長野北安曇郡松川 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「おかめまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kitagata_chitosemachi|千歳町": {
 "kana": "ちとせまち",
 "ko": "치토세마치",
-"en": "Chitosemachi"
+"en": "Chitosemachi",
+"why": "(낮음) ja.wikipedia 「千歳町停留場 (長崎県)」 정보 상자 よみがな 「ちとせまち」 [다른 현의 같은 이름] + station_database station.csv 千歳町(長崎)(長崎電軌１系統·長崎電軌３系統) name_kana 「ちとせまち」 [다른 현의 같은 이름] + railforum 기간 목록(平成) p362 「千歳町 ちとせまち」 長崎長崎市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) [다른 현의 같은 이름] 〔낮음; 대조: 읽기 「ちとせまち」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kitagata_higashiguchi|森町": {
 "kana": "もりまち",
 "ko": "모리마치",
-"en": "Morimachi"
+"en": "Morimachi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p909 「森町 もりまち」 岐阜本巣郡北方町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「もりまち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kitagawachi|赤河内": {
 "kana": "あかがわち",
 "ko": "아카가와치",
-"en": "Akagawachi"
+"en": "Akagawachi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2479 「赤河内 あかがわち」 徳島海部郡日和佐 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「あかがわち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kitamachi|若宮": {
 "kana": "わかみや",
 "ko": "와카미야",
-"en": "Wakamiya"
+"en": "Wakamiya",
+"why": "railforum 기간 목록(昭和) p783 「若宮 わかみや」 石川金沢市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「若宮駅」 첫 문장 읽기 「わかみやえき」(wiki/kana.json) + Wikidata Q7960796 若宮駅 읽기 「わかみやえき」 〔중간; 대조: 읽기 「わかみや」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kitasui|東門": {
 "kana": "とうもん",
 "ko": "토몬",
-"en": "Tomon"
+"en": "Tomon",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2183 「東門 とうもん」 京都舞鶴市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「とうもん」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kitsunegasaki|上原": {
 "kana": "うわはら",
 "ko": "우와하라",
-"en": "Uwahara"
+"en": "Uwahara",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p946 「上原 うわはら」 静岡清水市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「うわはら」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kitsunegasaki|狐ヶ崎ヤングランド前": {
 "kana": "きつねがさきやんぐらんどまえ",
 "ko": "키츠네가사키영랜드마에",
-"en": "Kitsunegasaki Young Land-mae"
+"en": "Kitsunegasaki Young Land-mae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p954 「狐ヶ崎ヤングランド前 きつねがさきやんぐらんどまえ」 静岡清水市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きつねがさきやんぐらんどまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kitsunegasaki|遊園前": {
 "kana": "ゆうえんまえ",
 "ko": "유엔마에",
-"en": "Yuemmae"
+"en": "Yuemmae",
+"why": "railforum 기간 목록(昭和) p949 「遊園前 ゆうえんまえ」 静岡清水市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「西鉄北九州線」 rev111195863 본문 「遊園前（ゆうえんまえ）」 + station_database station.csv 遊園前(西鉄北九州線) name_kana 「ゆうえんまえ」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「ゆうえんまえ」 일치(railforum·stationdb·wiki_text, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kiwa_kisei_main|和歌山": {
 "kana": "わかやま",
 "ko": "와카야마",
-"en": "Wakayama"
+"en": "Wakayama",
+"why": "ja.wikipedia 「和歌山駅」 정보 상자 よみがな 「わかやま」 + station_database station.csv 和歌山(JR阪和線(天王寺～和歌山)·JR和歌山線·JR紀勢本線(きのくに線)(新宮～和歌山)·JR紀勢本線(和歌山～和歌山市)·わかやま電鉄貴志川線) name_kana 「わかやま」 + railforum 기간 목록(昭和) p1364 「和歌山 わかやま」 和歌和歌山市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「わかやま」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kizu_kobe|電鉄木津": {
 "kana": "でんてつきづ",
 "ko": "덴테츠키즈",
-"en": "Dentetsukizu"
+"en": "Dentetsukizu",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1533 「電鉄木津 でんてつきづ」 兵庫神戸市垂水区/神戸市西区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「でんてつきづ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_koboke|西宇": {
 "kana": "にしう",
 "ko": "니시우",
-"en": "Nishiu"
+"en": "Nishiu",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2484 「西宇 にしう」 徳島三好郡山城町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「にしう」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kojima_shimotsui|味野": {
 "kana": "あじの",
 "ko": "아지노",
-"en": "Ajino"
+"en": "Ajino",
+"why": "railforum 기간 목록(昭和) p1621 「味野 あじの」 岡山倉敷市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「児島駅 (下津井電鉄)」 歴史 「1913年（大正2年）11月11日：味野町駅（あじのまち）として開業（下津井電鉄線茶屋町 - 味野町間の開業と同時）。」 〔중간; 대조: 읽기 「あじの」 일치(railforum·wiki_hist, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_konan_meitetsu|古知野": {
 "kana": "こちの",
 "ko": "코치노",
-"en": "Kochino"
+"en": "Kochino",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p986 「古知野 こちの」 愛知江南市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「こちの」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_korien|香里": {
 "kana": "こうり",
 "ko": "코리",
-"en": "Kori"
+"en": "Kori",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1375 「香里 こうり」 大阪寝屋川市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「こうり」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kosagoe|小佐越前": {
 "kana": "こさごえまえ",
 "ko": "코사고에마에",
-"en": "Kosagoemae"
+"en": "Kosagoemae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p215 「小佐越前 こさごえまえ」 栃木塩谷郡藤原町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「こさごえまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_koshigoe|谷戸": {
 "kana": "やと",
 "ko": "야토",
-"en": "Yato"
+"en": "Yato",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p705 「谷戸 やと」 神奈鎌倉市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「やと」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kotoden_kotohira|琴平": {
 "kana": "ことひら",
 "ko": "코토히라",
-"en": "Kotohira"
+"en": "Kotohira",
+"why": "ja.wikipedia 「琴平駅」 정보 상자 よみがな 「ことひら」 + station_database station.csv 琴平(JR土讃線) name_kana 「ことひら」 + railforum 기간 목록(昭和) p1680 「琴平 ことひら」 香川仲多度郡琴平 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ことひら」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kotoden_yashima|屋島登山口": {
 "kana": "やしまとざんぐち",
 "ko": "야시마토잔구치",
-"en": "Yashimatozanguchi"
+"en": "Yashimatozanguchi",
+"why": "old_names_kana.json 「n_kotoden_yashima|屋島登山口」: 『鐵道停車場一覽』 昭和9·12年(높음) (2회차 audit 근거 조사 2026-11-13; r2out/audit) + railforum 기간 목록(昭和) p1676 「屋島登山口 やしまとざんぐち」 香川高松市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「屋島登山口駅」 첫 문장 읽기 「やしまとざんぐちえき」(wiki/kana.json) 〔중간; 대조: 읽기 「やしまとざんぐち」 일치(old_names_kana·railforum·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kumanishi|貞元": {
 "kana": "さだもと",
 "ko": "사다모토",
-"en": "Sadamoto"
+"en": "Sadamoto",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1786 「貞元 さだもと」 福岡北九州市八幡 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「さだもと」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kurihara_tamachi|田町": {
 "kana": "たまち",
 "ko": "타마치",
-"en": "Tamachi"
+"en": "Tamachi",
+"why": "railforum 기간 목록(昭和) p112 「田町 たまち」 宮城栗原郡栗駒町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q801510 田町駅 읽기 「たまちえき」 + ja.wikipedia 「田町駅」 정보 상자 よみがな 「たまち」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「たまち」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kurikoma|岩ヶ崎": {
 "kana": "いわがさき",
 "ko": "이와가사키",
-"en": "Iwagasaki"
+"en": "Iwagasaki",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p110 「岩ヶ崎 いわがさき」 宮城栗原郡栗駒町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いわがさき」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kurobe|三日市": {
 "kana": "みっかいち",
 "ko": "밋카이치",
-"en": "Mikkaichi"
+"en": "Mikkaichi",
+"why": "railforum 기간 목록(昭和) p741 「三日市 みっかいち」 富山黒部市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q6849914 三日市駅 읽기 「みっかいちえき」 + ja.wikipedia 「黒部駅」 歴史 「1910年（明治43年）4月16日：国有鉄道北陸本線の魚津駅 - 泊駅間延伸に伴い、三日市駅（みっかいちえき）として開業する。」 〔중간; 대조: 읽기 「みっかいち」 일치(railforum·wiki_hist·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kuroishi_konan|弘南黒石": {
 "kana": "こうなんくろいし",
 "ko": "코난쿠로이시",
-"en": "Konankuroishi"
+"en": "Konankuroishi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p87 「弘南黒石 こうなんくろいし」 青森黒石市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「こうなんくろいし」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kusatsuminami|中央魚市場前": {
 "kana": "ちゅうおううおいちばまえ",
 "ko": "츄오우오이치바마에",
-"en": "Chuouoichibamae"
+"en": "Chuouoichibamae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1655 「中央魚市場前 ちゅうおううおいちばまえ」 広島広島市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ちゅうおううおいちばまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kusatsuminami|荒手": {
 "kana": "あらて",
 "ko": "아라테",
-"en": "Arate"
+"en": "Arate",
+"why": "railforum 기간 목록(昭和) p1653 「荒手 あらて」 広島広島市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「西鉄北九州線」 rev111195863 본문 「荒手（あらて）」 + station_database station.csv 荒手(西鉄枝光線) name_kana 「あらて」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「あらて」 일치(railforum·stationdb·wiki_text, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kyotanabe|田辺": {
 "kana": "たなべ",
 "ko": "타나베",
-"en": "Tanabe"
+"en": "Tanabe",
+"why": "railforum 기간 목록(昭和) p2212 「田辺 たなべ」 京都綴喜郡田辺町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q135203 田辺駅 읽기 「たなべえき」 + ja.wikipedia 「田辺駅」 정보 상자 よみがな 「たなべ」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「たなべ」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kyoteijo_mae|常久": {
 "kana": "つねひさ",
 "ko": "츠네히사",
-"en": "Tsunehisa"
+"en": "Tsunehisa",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p344 「常久 つねひさ」 東京府中市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「つねひさ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kyoto_kawaramachi|河原町": {
 "kana": "かわらまち",
 "ko": "카와라마치",
-"en": "Kawaramachi"
+"en": "Kawaramachi",
+"why": "railforum 기간 목록(昭和) p1410 「河原町 かわらまち」 京都京都市下京区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「河原町駅」 첫 문장 읽기 「かわらまちえき」(wiki/kana.json) + station_database station.csv 河原町(宮城)(仙台市営地下鉄南北線) name_kana 「かわらまち」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「かわらまち」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_machikata|兼平": {
 "kana": "かねひら",
 "ko": "카네히라",
-"en": "Kanehira"
+"en": "Kanehira",
+"why": "kana_evidence.json 「node:兼平」: railforum 『昭和時代』 기간 목록 텍스트 52076행 「かねひら」(중간); 鉄道省『鉄道停車場一覧』大正15年 https://dl.ndl.go.jp/pid/1020981/1/180 (lab OCR) 「かねひら」(높음); 鉄道省『鉄道停車場一覧』昭和12年 https://dl.ndl.go… + railforum 기간 목록(昭和) p988 「兼平 かねひら」 愛知海部郡佐織町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かねひら」 일치(kana_evidence·railforum, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_masuo_kintetsu|西桑名": {
 "kana": "にしくわな",
 "ko": "니시쿠와나",
-"en": "Nishikuwana"
+"en": "Nishikuwana",
+"why": "ja.wikipedia 「西桑名駅」 정보 상자 よみがな 「にしくわな」 + station_database station.csv 西桑名(三岐鉄道北勢線·近鉄北勢線) name_kana 「にしくわな」 + railforum 기간 목록(昭和) p1164 「西桑名 にしくわな」 三重桑名市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「にしくわな」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_meiden_akasaka|愛電赤坂": {
 "kana": "あいでんあかさか",
 "ko": "아이덴아카사카",
-"en": "Aiden'akasaka"
+"en": "Aiden'akasaka",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1105 「愛電赤坂 あいでんあかさか」 愛知宝飯郡音羽町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「あいでんあかさか」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_meiden_nagasawa|愛電長沢": {
 "kana": "あいでんながさわ",
 "ko": "아이덴나가사와",
-"en": "Aidennagasawa"
+"en": "Aidennagasawa",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1105 「愛電長沢 あいでんながさわ」 愛知宝飯郡音羽町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「あいでんながさわ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_meiden_yamanaka|愛電山中": {
 "kana": "あいでんやまなか",
 "ko": "아이덴야마나카",
-"en": "Aiden'yamanaka"
+"en": "Aiden'yamanaka",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1105 「愛電山中 あいでんやまなか」 愛知岡崎市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「あいでんやまなか」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_meitetsu_nagoya|新名古屋": {
 "kana": "しんなごや",
 "ko": "신나고야",
-"en": "Shinnagoya"
+"en": "Shinnagoya",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1009 「新名古屋 しんなごや」 愛知名古屋市中村 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しんなごや」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_midori_dai|工学部前": {
 "kana": "こうがくぶまえ",
 "ko": "코가쿠부마에",
-"en": "Kogakubumae"
+"en": "Kogakubumae",
+"why": "railforum 기간 목록(昭和) p369 「工学部前 こうがくぶまえ」 千葉千葉市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「工学部前停留場」 정보 상자 よみがな 「こうがくぶまえ」 [다른 현의 같은 이름] + station_database station.csv 工学部前(鹿児島市電２系統) name_kana 「こうがくぶまえ」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「こうがくぶまえ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_midori_dai|帝大工学部前": {
 "kana": "ていだいこうがくぶまえ",
 "ko": "테이다이코가쿠부마에",
-"en": "Teidaikogakubumae"
+"en": "Teidaikogakubumae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p360 「帝大工学部前 ていだいこうがくぶまえ」 千葉千葉市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ていだいこうがくぶまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_midori_dai|浜海岸": {
 "kana": "はまかいがん",
 "ko": "하마카이간",
-"en": "Hamakaigan"
+"en": "Hamakaigan",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p360 「浜海岸 はまかいがん」 千葉千葉市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「はまかいがん」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_midori_dai|黒砂": {
 "kana": "くろすな",
 "ko": "쿠로스나",
-"en": "Kurosuna"
+"en": "Kurosuna",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p369 「黒砂 くろすな」 千葉千葉市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「くろすな」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_mikawa_ogihara|荻原": {
 "kana": "おぎはら",
@@ -993,7 +1166,8 @@
 "n_mikawa_tahara|田原": {
 "kana": "たはら",
 "ko": "타하라",
-"en": "Tahara"
+"en": "Tahara",
+"why": "Wikidata Q7675412 田原駅 읽기 「たはらえき」 + ja.wikipedia 「田原駅」 정보 상자 よみがな 「たはら」 [다른 현의 같은 이름] + station_database station.csv 田原(北条鉄道·北条線) name_kana 「たはら」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「たはら」 일치(stationdb·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_miki_kobe|三木福有橋": {
 "kana": "みきふくありばし",
@@ -1003,62 +1177,74 @@
 "n_miki_kobe|電鉄三木": {
 "kana": "でんてつみき",
 "ko": "덴테츠미키",
-"en": "Dentetsumiki"
+"en": "Dentetsumiki",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1534 「電鉄三木 でんてつみき」 兵庫三木市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「でんてつみき」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_miki_uenomaru|三木東口": {
 "kana": "みきひがしぐち",
 "ko": "미키히가시구치",
-"en": "Mikihigashiguchi"
+"en": "Mikihigashiguchi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1538 「三木東口 みきひがしぐち」 兵庫三木市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「みきひがしぐち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_miki_uenomaru|上の丸": {
 "kana": "うえのまる",
 "ko": "우에노마루",
-"en": "Uenomaru"
+"en": "Uenomaru",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1528 「上の丸 うえのまる」 兵庫三木市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「うえのまる」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_minami_fukiagehama|入来": {
 "kana": "いりき",
 "ko": "이리키",
-"en": "Iriki"
+"en": "Iriki",
+"why": "ja.wikipedia 「入来駅」 정보 상자 よみがな 「いりき」 + station_database station.csv 入来(宮之城線) name_kana 「いりき」 + railforum 기간 목록(昭和) p2528 「入来 いりき」 鹿児薩摩郡入来町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いりき」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_minami_fukiagehama|入来ノ浜": {
 "kana": "いりきのはま",
 "ko": "이리키노하마",
-"en": "Irikinohama"
+"en": "Irikinohama",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1916 「入来ノ浜 いりきのはま」 鹿児日置郡吹上町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いりきのはま」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_minami_hiragishi|霊園前": {
 "kana": "れいえんまえ",
 "ko": "레이엔마에",
-"en": "Reiemmae"
+"en": "Reiemmae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p62 「霊園前 れいえんまえ」 北海札幌市/札幌市豊平区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「れいえんまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_minami_nakagawa|中川町": {
 "kana": "なかがわまち",
 "ko": "나카가와마치",
-"en": "Nakagawamachi"
+"en": "Nakagawamachi",
+"why": "(낮음) 근거 중간 하나: railforum 기간 목록(昭和) p1852 「中川町 なかがわまち」 長崎長崎市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) [다른 현의 같은 이름] 〔낮음; 대조: 읽기 「なかがわまち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_minami_oyubari|二股": {
 "kana": "ふたまた",
 "ko": "후타마타",
-"en": "Futamata"
+"en": "Futamata",
+"why": "ja.wikipedia 「二股駅」 정보 상자 よみがな 「ふたまた」 + station_database station.csv 二股(JR函館本線(長万部～小樽)) name_kana 「ふたまた」 + railforum 기간 목록(昭和) p2619 「二股 ふたまた」 北海山越郡長万部 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ふたまた」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_minami_sakae|病院前": {
 "kana": "びょういんまえ",
 "ko": "뵤인마에",
-"en": "Byoimmae"
+"en": "Byoimmae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1023 「病院前 びょういんまえ」 愛知豊橋市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「びょういんまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_minami_sakae|陸軍病院前": {
 "kana": "りくぐんびょういんまえ",
 "ko": "리쿠군뵤인마에",
-"en": "Rikugumbyoimmae"
+"en": "Rikugumbyoimmae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1023 「陸軍病院前 りくぐんびょういんまえ」 愛知豊橋市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「りくぐんびょういんまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_minami_sakaide|常陸酒出": {
 "kana": "ひたちさかいで",
 "ko": "히타치사카이데",
-"en": "Hitachisakaide"
+"en": "Hitachisakaide",
+"why": "railforum 기간 목록(昭和) p2291 「常陸酒出 ひたちさかいで」 茨城那珂郡那珂町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「南酒出駅」 歴史 「1935年（昭和10年）9月1日：国有鉄道の常陸酒出駅（ひたちさかいでえき）として開業。旅客のみ取扱い。」 〔중간; 대조: 읽기 「ひたちさかいで」 일치(railforum·wiki_hist, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_minami_takasaki|下和田": {
 "kana": "しもわだ",
 "ko": "시모와다",
-"en": "Shimowada"
+"en": "Shimowada",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p238 「下和田 しもわだ」 群馬高崎市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しもわだ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_minatocho|コロムビア前": {
 "kana": "ころむびあまえ",
@@ -1068,42 +1254,50 @@
 "n_misono_chuo_koen|北浜": {
 "kana": "きたはま",
 "ko": "키타하마",
-"en": "Kitahama"
+"en": "Kitahama",
+"why": "railforum 기간 목록(昭和) p977 「北浜 きたはま」 静岡浜北市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「北浜駅 (大阪府)」 정보 상자 よみがな 「きたはま」 + Wikidata Q1042837 北浜駅 읽기 「きたはまえき」 〔중간; 대조: 읽기 「きたはま」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_misono_chuo_koen|北浜中学校前": {
 "kana": "きたはまちゅうがっこうまえ",
 "ko": "키타하마츄갓코마에",
-"en": "Kitahamachugakkomae"
+"en": "Kitahamachugakkomae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p979 「北浜中学校前 きたはまちゅうがっこうまえ」 静岡浜北市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きたはまちゅうがっこうまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_mitsukuchi_hokuriku_nomi|三口": {
 "kana": "みつくち",
 "ko": "미츠쿠치",
-"en": "Mitsukuchi"
+"en": "Mitsukuchi",
+"why": "ja.wikipedia 「三口駅」 정보 상자 よみがな 「みつくち」 + station_database station.csv 三口(北陸鉄道浅野川線) name_kana 「みつくち」 + railforum 기간 목록(昭和) p782 「三口 みつくち」 石川金沢市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「みつくち」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_mitsutoge|小沼": {
 "kana": "こぬま",
 "ko": "코누마",
-"en": "Konuma"
+"en": "Konuma",
+"why": "(낮음) 근거 중간 하나: railforum 기간 목록(昭和) p2616 「小沼(信) こぬま」 北海亀田郡七飯町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) [다른 현의 같은 이름] 〔낮음; 대조: 읽기 「こぬま」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_miyajima_boat_race|競艇場前": {
 "kana": "きょうていじょうまえ",
 "ko": "쿄테이조마에",
-"en": "Kyoteijomae"
+"en": "Kyoteijomae",
+"why": "railforum 기간 목록(昭和) p1657 「競艇場前(臨) きょうていじょうまえ」 広島佐伯郡大野町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q5368927 競艇場前駅 (東京都) 읽기 「きょうていじょうまええき」 + ja.wikipedia 「競艇場前駅 (東京都)」 정보 상자 よみがな 「きょうていじょうまえ」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「きょうていじょうまえ」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_miyajimaguchi|宮島": {
 "kana": "みやじま",
 "ko": "미야지마",
-"en": "Miyajima"
+"en": "Miyajima",
+"why": "railforum 기간 목록(昭和) p2092 「宮島 みやじま」 広島佐伯郡大野町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「宮島駅 (長野県)」 정보 상자 よみがな 「みやじま」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「みやじま」 일치(railforum·wiki_station, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_mizuno|今村": {
 "kana": "いまむら",
 "ko": "이마무라",
-"en": "Imamura"
+"en": "Imamura",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1017 「今村 いまむら」 愛知安城市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いまむら」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_moriguchishi|守口": {
 "kana": "もりぐち",
 "ko": "모리구치",
-"en": "Moriguchi"
+"en": "Moriguchi",
+"why": "ja.wikipedia 「守口駅」 정보 상자 よみがな 「もりぐち」 + station_database station.csv 守口(OsakaMetro谷町線) name_kana 「もりぐち」 + railforum 기간 목록(昭和) p1375 「守口 もりぐち」 大阪守口市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「もりぐち」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_moriyama_jieitai_mae|二十軒家": {
 "kana": "にじっけんや",
@@ -1113,27 +1307,32 @@
 "n_moriyama_jieitai_mae|守山市": {
 "kana": "もりやまし",
 "ko": "모리야마시",
-"en": "Moriyamashi"
+"en": "Moriyamashi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1057 「守山市 もりやまし」 愛知名古屋市守山 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「もりやまし」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_moriyama_jieitai_mae|守山町": {
 "kana": "もりやまちょう",
 "ko": "모리야마초",
-"en": "Moriyamacho"
+"en": "Moriyamacho",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1022 「守山町 もりやまちょう」 愛知名古屋市守山 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「もりやまちょう」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_moto_kasadera|笠寺": {
 "kana": "かさでら",
 "ko": "카사데라",
-"en": "Kasadera"
+"en": "Kasadera",
+"why": "ja.wikipedia 「笠寺駅」 정보 상자 よみがな 「かさでら」 + station_database station.csv 笠寺(JR東海道本線(浜松～岐阜)) name_kana 「かさでら」 + railforum 기간 목록(昭和) p1016 「笠寺 かさでら」 愛知名古屋市南区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かさでら」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_muda|吉野": {
 "kana": "よしの",
 "ko": "요시노",
-"en": "Yoshino"
+"en": "Yoshino",
+"why": "ja.wikipedia 「吉野駅 (奈良県)」 정보 상자 よみがな 「よしの」 + station_database station.csv 吉野(奈良)(近鉄吉野線) name_kana 「よしの」 + railforum 기간 목록(昭和) p1277 「吉野(山本)(大軌山本) よしの」 奈良吉野郡吉野町/大阪八尾市/大阪八尾市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「よしの」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_musashi_hikida|病院前": {
 "kana": "びょういんまえ",
 "ko": "뵤인마에",
-"en": "Byoimmae"
+"en": "Byoimmae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p649 「病院前 びょういんまえ」 東京西多摩郡秋多 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「びょういんまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_musashi_koyama|小山": {
 "kana": "こやま",
@@ -1143,62 +1342,74 @@
 "n_musashi_ranzan|菅谷": {
 "kana": "すがや",
 "ko": "스가야",
-"en": "Sugaya"
+"en": "Sugaya",
+"why": "railforum 기간 목록(昭和) p310 「菅谷 すがや」 埼玉比企郡嵐山町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q7635083 菅谷駅 읽기 「すがやえき」 + ja.wikipedia 「菅谷駅」 정보 상자 よみがな 「すがや」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「すがや」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_myorenji|妙蓮寺前": {
 "kana": "みょうれんじまえ",
 "ko": "묘렌지마에",
-"en": "Myorenjimae"
+"en": "Myorenjimae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p464 「妙蓮寺前 みょうれんじまえ」 神奈横浜市港北区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「みょうれんじまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_naganohara_kusatsuguchi|長野原": {
 "kana": "ながのはら",
 "ko": "나가노하라",
-"en": "Naganohara"
+"en": "Naganohara",
+"why": "railforum 기간 목록(昭和) p2303 「長野原 ながのはら」 群馬吾妻郡長野原 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「長野原草津口駅」 歴史 「1945年（昭和20年）1月2日：長野原線・渋川 - 当駅間開業の際に貨物駅として開設（日本鋼管群馬鉄山専用線・当駅 - 太子間も同時開業）…」 〔중간; 대조: 읽기 「ながのはら」 일치(railforum·wiki_hist, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nagato_nagasawa|長沢": {
 "kana": "ながさわ",
 "ko": "나가사와",
-"en": "Nagasawa"
+"en": "Nagasawa",
+"why": "railforum 기간 목록(昭和) p1665 「長沢 ながさわ」 山口宇部市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q2099810 長沢駅 읽기 「ながさわえき」 + ja.wikipedia 「向ヶ丘 (川崎市)」 rev109589821 본문 「長沢（ながさわ）」 〔중간; 대조: 읽기 「ながさわ」 일치(railforum·wiki_text·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nakamiyori_onsen|中三依": {
 "kana": "なかみより",
 "ko": "나카미요리",
-"en": "Nakamiyori"
+"en": "Nakamiyori",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p215 「中三依 なかみより」 栃木塩谷郡藤原町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「なかみより」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nakayamadera|中山": {
 "kana": "なかやま",
 "ko": "나카야마",
-"en": "Nakayama"
+"en": "Nakayama",
+"why": "railforum 기간 목록(昭和) p1390 「中山 なかやま」 兵庫宝塚市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q844670 中山駅 읽기 「なかやまえき」 + ja.wikipedia 「奥中山高原駅」 歴史 「1891年（明治24年）9月1日：日本鉄道の中山駅（なかやまえき）として開業。」 〔중간; 대조: 읽기 「なかやま」 일치(railforum·wiki_hist·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_namiita_kaigan|浪板": {
 "kana": "なみいた",
 "ko": "나미이타",
-"en": "Namiita"
+"en": "Namiita",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2335 「浪板 なみいた」 岩手上閉伊郡大槌 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「なみいた」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nawa_meitetsu|名和村": {
 "kana": "なわむら",
 "ko": "나와무라",
-"en": "Nawamura"
+"en": "Nawamura",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1015 「名和村 なわむら」 愛知知多郡上野町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「なわむら」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_neyagawashi|寝屋川": {
 "kana": "ねやがわ",
 "ko": "네야가와",
-"en": "Neyagawa"
+"en": "Neyagawa",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1375 「寝屋川 ねやがわ」 大阪寝屋川市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ねやがわ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nichizengu|秋月": {
 "kana": "あきづき",
 "ko": "아키즈키",
-"en": "Akizuki"
+"en": "Akizuki",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1587 「秋月 あきづき」 和歌和歌山市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「あきづき」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nihon_rhine_imawatari|今渡": {
 "kana": "いまわたり",
 "ko": "이마와타리",
-"en": "Imawatari"
+"en": "Imawatari",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p988 「今渡(犬山口) いまわたり」 岐阜可児郡可児町/愛知犬山市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いまわたり」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_niisato|武井": {
 "kana": "たけい",
 "ko": "타케이",
-"en": "Takei"
+"en": "Takei",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p225 「武井 たけい」 群馬勢多郡新里村 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「たけい」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_niita|熟田": {
 "kana": "じゅくだ",
@@ -1213,7 +1424,8 @@
 "n_nishi_iwakuni|岩国": {
 "kana": "いわくに",
 "ko": "이와쿠니",
-"en": "Iwakuni"
+"en": "Iwakuni",
+"why": "ja.wikipedia 「岩国駅」 정보 상자 よみがな 「いわくに」 + station_database station.csv 岩国(JR山陽本線(三原～岩国)·JR山陽本線(岩国～門司)·JR岩徳線) name_kana 「いわくに」 + railforum 기간 목록(昭和) p2092 「岩国 いわくに」 山口岩国市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いわくに」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishi_kuwana_old|大山田": {
 "kana": "おおやまだ",
@@ -1224,7 +1436,8 @@
 "n_nishi_kuwana|大山田": {
 "kana": "おおやまだ",
 "ko": "오야마다",
-"en": "Oyamada"
+"en": "Oyamada",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1164 「大山田 おおやまだ」 三重桑名市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「おおやまだ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishi_nasuno|那須": {
 "kana": "なす",
@@ -1234,162 +1447,194 @@
 "n_nishi_nobuto|千葉海岸": {
 "kana": "ちばかいがん",
 "ko": "치바카이간",
-"en": "Chibakaigan"
+"en": "Chibakaigan",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p360 「千葉海岸 ちばかいがん」 千葉千葉市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ちばかいがん」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishi_shiogama|西塩竈": {
 "kana": "にししおがま",
 "ko": "니시시오가마",
-"en": "Nishishiogama"
+"en": "Nishishiogama",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2318 「西塩竈 にししおがま」 宮城塩竈市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「にししおがま」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishinomiya|西ノ宮": {
 "kana": "にしのみや",
 "ko": "니시노미야",
-"en": "Nishinomiya"
+"en": "Nishinomiya",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1431 「西ノ宮 にしのみや」 兵庫西宮市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「にしのみや」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishiojisanjo|三条口": {
 "kana": "さんじょうぐち",
 "ko": "산조구치",
-"en": "Sanjoguchi"
+"en": "Sanjoguchi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1259 「三条口 さんじょうぐち」 京都京都市右京区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「さんじょうぐち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_fukuma|筑前福間": {
 "kana": "ちくぜんふくま",
 "ko": "치쿠젠후쿠마",
-"en": "Chikuzenfukuma"
+"en": "Chikuzenfukuma",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1778 「筑前福間 ちくぜんふくま」 福岡宗像郡福間町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ちくぜんふくま」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_ginsui|九鉄銀水": {
 "kana": "きゅうてつぎんすい",
 "ko": "큐테츠긴스이",
-"en": "Kyutetsuginsui"
+"en": "Kyutetsuginsui",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1765 「九鉄銀水 きゅうてつぎんすい」 福岡大牟田市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きゅうてつぎんすい」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_ginsui|銀水": {
 "kana": "ぎんすい",
 "ko": "긴스이",
-"en": "Ginsui"
+"en": "Ginsui",
+"why": "ja.wikipedia 「銀水駅」 정보 상자 よみがな 「ぎんすい」 + station_database station.csv 銀水(JR鹿児島本線(博多～八代)) name_kana 「ぎんすい」 + railforum 기간 목록(昭和) p1765 「銀水 ぎんすい」 福岡大牟田市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ぎんすい」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_gojo|五条": {
 "kana": "ごじょう",
 "ko": "고조",
-"en": "Gojo"
+"en": "Gojo",
+"why": "railforum 기간 목록(昭和) p1757 「五条 ごじょう」 福岡筑紫郡太宰府 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q3615545 五条駅 읽기 「ごじょうえき」 + ja.wikipedia 「五条駅 (京都府)」 정보 상자 よみがな 「ごじょう」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「ごじょう」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_hirao|九鉄平尾": {
 "kana": "きゅうてつひらお",
 "ko": "큐테츠히라오",
-"en": "Kyutetsuhirao"
+"en": "Kyutetsuhirao",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1765 「九鉄平尾 きゅうてつひらお」 福岡福岡市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きゅうてつひらお」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_hirao|平尾": {
 "kana": "ひらお",
 "ko": "히라오",
-"en": "Hirao"
+"en": "Hirao",
+"why": "railforum 기간 목록(昭和) p1745 「平尾 ひらお」 福岡福岡市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「平尾駅」 첫 문장 읽기 「ひらおえき」(wiki/kana.json) 〔중간; 대조: 읽기 「ひらお」 일치(railforum·wiki_station, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_kashii|新香椎": {
 "kana": "しんかしい",
 "ko": "신카시이",
-"en": "Shinkashii"
+"en": "Shinkashii",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1778 「新香椎 しんかしい」 福岡福岡市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しんかしい」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_koga|新古賀": {
 "kana": "しんこが",
 "ko": "신코가",
-"en": "Shinkoga"
+"en": "Shinkoga",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1778 「新古賀 しんこが」 福岡糟屋郡古賀町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しんこが」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_kurume|九鉄久留米": {
 "kana": "きゅうてつくるめ",
 "ko": "큐테츠쿠루메",
-"en": "Kyutetsukurume"
+"en": "Kyutetsukurume",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1766 「九鉄久留米 きゅうてつくるめ」 福岡久留米市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きゅうてつくるめ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_nakashima|中島": {
 "kana": "なかしま",
 "ko": "나카시마",
-"en": "Nakashima"
+"en": "Nakashima",
+"why": "railforum 기간 목록(昭和) p1765 「中島 なかしま」 福岡山門郡大和町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q6960325 中島駅 읽기 「なかしまえき」 + ja.wikipedia 「中島駅 (広島県)」 歴史 「1911年（明治44年）6月12日：大日本軌道広島支社線（当時）太田川橋（現・上八木駅） - 可部駅間延伸時に中島停留場（なかしまていりゅう…」 〔중간; 대조: 읽기 「なかしま」 일치(railforum·wiki_hist·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_nakashima|九鉄中島": {
 "kana": "きゅうてつなかしま",
 "ko": "큐테츠나카시마",
-"en": "Kyutetsunakashima"
+"en": "Kyutetsunakashima",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1765 「九鉄中島 きゅうてつなかしま」 福岡山門郡大和町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きゅうてつなかしま」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_ogori|九鉄小郡": {
 "kana": "きゅうてつおごおり",
 "ko": "큐테츠오고리",
-"en": "Kyutetsuogori"
+"en": "Kyutetsuogori",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1766 「九鉄小郡 きゅうてつおごおり」 福岡三井郡小郡町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きゅうてつおごおり」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_ogori|小郡": {
 "kana": "おごおり",
 "ko": "오고리",
-"en": "Ogori"
+"en": "Ogori",
+"why": "ja.wikipedia 「小郡駅」 정보 상자 よみがな 「おごおり」 + station_database station.csv 小郡(甘木鉄道·甘木線) name_kana 「おごおり」 + railforum 기간 목록(昭和) p1755 「小郡 おごおり」 福岡三井郡小郡町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「おごおり」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_wataze|九鉄渡瀬": {
 "kana": "きゅうてつわたぜ",
 "ko": "큐테츠와타제",
-"en": "Kyutetsuwataze"
+"en": "Kyutetsuwataze",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1765 「九鉄渡瀬 きゅうてつわたぜ」 福岡大牟田市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きゅうてつわたぜ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_wataze|渡瀬": {
 "kana": "わたぜ",
 "ko": "와타제",
-"en": "Wataze"
+"en": "Wataze",
+"why": "ja.wikipedia 「渡瀬駅 (福岡県)」 정보 상자 よみがな 「わたぜ」 + station_database station.csv 渡瀬(福岡)(JR鹿児島本線(博多～八代)) name_kana 「わたぜ」 + railforum 기간 목록(昭和) p1765 「渡瀬 わたぜ」 福岡大牟田市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「わたぜ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_yanagawa|九鉄柳河": {
 "kana": "きゅうてつやながわ",
 "ko": "큐테츠야나가와",
-"en": "Kyutetsuyanagawa"
+"en": "Kyutetsuyanagawa",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1764 「九鉄柳河 きゅうてつやながわ」 福岡山門郡三橋町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きゅうてつやながわ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_yanagawa|柳河": {
 "kana": "やながわ",
 "ko": "야나가와",
-"en": "Yanagawa"
+"en": "Yanagawa",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1764 「柳河 やながわ」 福岡山門郡三橋町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「やながわ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nishitetsu_yanagawa|西鉄柳河": {
 "kana": "にしてつやながわ",
 "ko": "니시테츠야나가와",
-"en": "Nishitetsuyanagawa"
+"en": "Nishitetsuyanagawa",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1773 「西鉄柳河 にしてつやながわ」 福岡山門郡三橋町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「にしてつやながわ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_noborito_odakyu|登戸多摩川": {
 "kana": "のぼりとたまがわ",
 "ko": "노보리토타마가와",
-"en": "Noboritotamagawa"
+"en": "Noboritotamagawa",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p403 「登戸多摩川 のぼりとたまがわ」 神奈川崎市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「のぼりとたまがわ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_noborito_odakyu|稲田多摩川": {
 "kana": "いなだたまがわ",
 "ko": "이나다타마가와",
-"en": "Inadatamagawa"
+"en": "Inadatamagawa",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p394 「稲田多摩川 いなだたまがわ」 神奈川崎市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いなだたまがわ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_noborito|登戸多摩川": {
 "kana": "のぼりとたまがわ",
 "ko": "노보리토타마가와",
-"en": "Noboritotamagawa"
+"en": "Noboritotamagawa",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p403 「登戸多摩川 のぼりとたまがわ」 神奈川崎市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「のぼりとたまがわ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_noborito|稲田多摩川": {
 "kana": "いなだたまがわ",
 "ko": "이나다타마가와",
-"en": "Inadatamagawa"
+"en": "Inadatamagawa",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p394 「稲田多摩川 いなだたまがわ」 神奈川崎市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いなだたまがわ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_nukajutaku_mae|大額": {
 "kana": "おおぬか",
 "ko": "오누카",
-"en": "Onuka"
+"en": "Onuka",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p787 「大額 おおぬか」 石川金沢市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「おおぬか」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_oizumi_gakuen|東大泉": {
 "kana": "ひがしおおいずみ",
 "ko": "히가시오이즈미",
-"en": "Higashioizumi"
+"en": "Higashioizumi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p320 「東大泉 ひがしおおいずみ」 東京練馬区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ひがしおおいずみ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_oizumihigashi|大泉": {
 "kana": "おおいずみ",
 "ko": "오이즈미",
-"en": "Oizumi"
+"en": "Oizumi",
+"why": "ja.wikipedia 「大泉駅 (三重県)」 정보 상자 よみがな 「おおいずみ」 + station_database station.csv 大泉(三重)(三岐鉄道北勢線) name_kana 「おおいずみ」 + railforum 기간 목록(昭和) p1165 「大泉 おおいずみ」 三重員弁郡員弁町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「おおいずみ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_ojingoryomae|御陵前": {
 "kana": "ごりょうまえ",
 "ko": "고료마에",
-"en": "Goryomae"
+"en": "Goryomae",
+"why": "station_database station.csv 御陵前(阪堺電軌阪堺線) name_kana 「ごりょうまえ」 + railforum 기간 목록(昭和) p1339 「御陵前 ごりょうまえ」 大阪藤井寺市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ごりょうまえ」 일치(railforum·stationdb, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_okazakikoen_mae|西岡崎": {
 "kana": "にしおかざき",
 "ko": "니시오카자키",
-"en": "Nishiokazaki"
+"en": "Nishiokazaki",
+"why": "ja.wikipedia 「西岡崎駅」 정보 상자 よみがな 「にしおかざき」 + station_database station.csv 西岡崎(JR東海道本線(浜松～岐阜)) name_kana 「にしおかざき」 + railforum 기간 목록(昭和) p1017 「西岡崎 にしおかざき」 愛知岡崎市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「にしおかざき」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_okurayama_tokyu_railways|太尾": {
 "kana": "ふとお",
 "ko": "후토오",
-"en": "Futoo"
+"en": "Futoo",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p464 「太尾 ふとお」 神奈横浜市港北区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ふとお」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_omama|大間々町": {
 "kana": "おおままちょう",
@@ -1399,52 +1644,62 @@
 "n_omiya_hankyu|京阪京都": {
 "kana": "けいはんきょうと",
 "ko": "케이한쿄토",
-"en": "Keihankyoto"
+"en": "Keihankyoto",
+"why": "(낮음) 근거 중간 하나: railforum 기간 목록(昭和) p1405 「京阪京都 けいはんきょうと」 都京都市中京区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) [다른 현의 같은 이름] 〔낮음; 대조: 읽기 「けいはんきょうと」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_omi|長篠": {
 "kana": "ながしの",
 "ko": "나가시노",
-"en": "Nagashino"
+"en": "Nagashino",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1090 「長篠(吉田) ながしの」 愛知新城市/愛知豊橋市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ながしの」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_ono_kobe|電鉄小野": {
 "kana": "でんてつおの",
 "ko": "덴테츠오노",
-"en": "Dentetsuono"
+"en": "Dentetsuono",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1534 「電鉄小野 でんてつおの」 兵庫小野市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「でんてつおの」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_onomachi_meitetsu|大野": {
 "kana": "おおの",
 "ko": "오노",
-"en": "Ono"
+"en": "Ono",
+"why": "Wikidata Q8081664 大野駅 읽기 「おおのえき」 + ja.wikipedia 「大野駅」 정보 상자 よみがな 「おおの」 [다른 현의 같은 이름] + station_database station.csv 大野(JR常磐線(いわき～仙台)) name_kana 「おおの」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「おおの」 일치(stationdb·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_orihata|西宮内": {
 "kana": "にしみやうち",
 "ko": "니시미야우치",
-"en": "Nishimiyauchi"
+"en": "Nishimiyauchi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2372 「西宮内 にしみやうち」 山形南陽市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「にしみやうち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_osaka_umeda_hankyu|梅田": {
 "kana": "うめだ",
 "ko": "우메다",
-"en": "Umeda"
+"en": "Umeda",
+"why": "ja.wikipedia 「梅田駅 (Osaka Metro)」 정보 상자 よみがな 「うめだ」 + station_database station.csv 梅田(OsakaMetro御堂筋線) name_kana 「うめだ」 + railforum 기간 목록(昭和) p1390 「梅田 うめだ」 大阪大阪市北区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「うめだ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_osaka_umeda_hanshin|梅田": {
 "kana": "うめだ",
 "ko": "우메다",
-"en": "Umeda"
+"en": "Umeda",
+"why": "ja.wikipedia 「梅田駅 (Osaka Metro)」 정보 상자 よみがな 「うめだ」 + station_database station.csv 梅田(OsakaMetro御堂筋線) name_kana 「うめだ」 + railforum 기간 목록(昭和) p1390 「梅田 うめだ」 大阪大阪市北区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「うめだ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_osakasayamashi|狭山遊園前": {
 "kana": "さやまゆうえんまえ",
 "ko": "사야마유엔마에",
-"en": "Sayamayuemmae"
+"en": "Sayamayuemmae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1360 「狭山遊園前 さやまゆうえんまえ」 大阪南河内郡狭山 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「さやまゆうえんまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_osumi_koyama|高山": {
 "kana": "こうやま",
 "ko": "코야마",
-"en": "Koyama"
+"en": "Koyama",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1908 「高山 こうやま」 鹿児肝属郡高山町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「こうやま」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_osumi_takasu|高須": {
 "kana": "たかす",
 "ko": "타카스",
-"en": "Takasu"
+"en": "Takasu",
+"why": "railforum 기간 목록(昭和) p1908 「高須 たかす」 鹿児鹿屋市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q7677411 高須停留場 읽기 「たかすていりゅうじょう」 + ja.wikipedia 「高須駅」 정보 상자 よみがな 「たかす」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「たかす」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_otomaru|粟田": {
 "kana": "あわた",
@@ -1454,17 +1709,20 @@
 "n_otsu_shiyakusho_mae|兵営前": {
 "kana": "へいえいまえ",
 "ko": "헤이에이마에",
-"en": "Heieimae"
+"en": "Heieimae",
+"why": "(낮음) 근거 중간 하나: railforum 기간 목록(昭和) p192 「兵営前 へいえいまえ」 茨城水戸市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) [다른 현의 같은 이름] 〔낮음; 대조: 읽기 「へいえいまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_otsu_shiyakusho_mae|別所": {
 "kana": "べっしょ",
 "ko": "벳쇼",
-"en": "Bessho"
+"en": "Bessho",
+"why": "ja.wikipedia 「別所駅」 첫 문장 읽기 「べっしょえき」(wiki/kana.json) + ja.wikipedia 「大津市役所前駅」 歴史 「1940年（昭和15年）11月10日：別所駅（べっしょえき）に改称。」 + station_database station.csv 別所(三木線·三木線(国鉄)) name_kana 「べっしょ」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「べっしょ」 일치(stationdb·wiki_hist·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_owani|弘南大鰐": {
 "kana": "こうなんおおわに",
 "ko": "코난오와니",
-"en": "Konan'owani"
+"en": "Konan'owani",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p89 「弘南大鰐 こうなんおおわに」 青森南津軽郡大鰐 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「こうなんおおわに」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_owari_asahi|新居": {
 "kana": "あらい",
@@ -1474,32 +1732,38 @@
 "n_owari_asahi|旭新居": {
 "kana": "あさひあらい",
 "ko": "아사히아라이",
-"en": "Asahiarai"
+"en": "Asahiarai",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1022 「旭新居 あさひあらい」 愛知東春日井郡旭 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「あさひあらい」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_owari_ichinomiya|尾張一ノ宮": {
 "kana": "おわりいちのみや",
 "ko": "오와리이치노미야",
-"en": "Owariichinomiya"
+"en": "Owariichinomiya",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1944 「尾張一ノ宮 おわりいちのみや」 愛知一宮市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「おわりいちのみや」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_rokudoji|新湊": {
 "kana": "しんみなと",
 "ko": "신미나토",
-"en": "Shimminato"
+"en": "Shimminato",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p776 「新湊 しんみなと」 富山新湊市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しんみなと」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_rokumanji|牟礼": {
 "kana": "むれ",
 "ko": "무레",
-"en": "Mure"
+"en": "Mure",
+"why": "railforum 기간 목록(昭和) p1686 「牟礼 むれ」 香川木田郡牟礼町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q5356170 牟礼駅 읽기 「むれえき」 + ja.wikipedia 「牟礼駅」 정보 상자 よみがな 「むれ」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「むれ」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_ryoanji|竜安寺道": {
 "kana": "りょうあんじみち",
 "ko": "료안지미치",
-"en": "Ryoanjimichi"
+"en": "Ryoanjimichi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1260 「竜安寺道 りょうあんじみち」 京都京都市右京区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「りょうあんじみち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_saga_arashiyama|嵯峨": {
 "kana": "さが",
 "ko": "사가",
-"en": "Saga"
+"en": "Saga",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2167 「嵯峨 さが」 京都京都市右京区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「さが」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_saginomiya_enshu|共同": {
 "kana": "きょうどう",
@@ -1509,27 +1773,32 @@
 "n_saginomiya_enshu|遠州共同": {
 "kana": "えんしゅうきょうどう",
 "ko": "엔슈쿄도",
-"en": "Enshukyodo"
+"en": "Enshukyodo",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p972 「遠州共同 えんしゅうきょうどう」 静岡浜松市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「えんしゅうきょうどう」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_saishun_iryo_center_mae|再春荘前": {
 "kana": "さいしゅんそうまえ",
 "ko": "사이슌소마에",
-"en": "Saishunsomae"
+"en": "Saishunsomae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1874 「再春荘前 さいしゅんそうまえ」 熊本菊池郡西合志 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「さいしゅんそうまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_sakuramachi_mae|中学前": {
 "kana": "ちゅうがくまえ",
 "ko": "츄가쿠마에",
-"en": "Chugakumae"
+"en": "Chugakumae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1020 「中学前 ちゅうがくまえ」 愛知西尾市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ちゅうがくまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_sanno_meitetsu|ナゴヤ球場前": {
 "kana": "なごやきゅうじょうまえ",
 "ko": "나고야큐조마에",
-"en": "Nagoyakyujomae"
+"en": "Nagoyakyujomae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1034 「ナゴヤ球場前 なごやきゅうじょうまえ」 愛知名古屋市中川 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「なごやきゅうじょうまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_sanno_meitetsu|中日球場前": {
 "kana": "ちゅうにちきゅうじょうまえ",
 "ko": "츄니치큐조마에",
-"en": "Chunichikyujomae"
+"en": "Chunichikyujomae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1034 「中日球場前 ちゅうにちきゅうじょうまえ」 愛知名古屋市中川 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ちゅうにちきゅうじょうまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_sannohe|三ノ戸": {
 "kana": "さんのへ",
@@ -1539,17 +1808,20 @@
 "n_sanoshi|佐野町": {
 "kana": "さのまち",
 "ko": "사노마치",
-"en": "Sanomachi"
+"en": "Sanomachi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p289 「佐野町 さのまち」 栃木佐野市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「さのまち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_sanyo_aboshi|電鉄網干": {
 "kana": "でんてつあぼし",
 "ko": "덴테츠아보시",
-"en": "Dentetsuaboshi"
+"en": "Dentetsuaboshi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1549 「電鉄網干 でんてつあぼし」 兵庫姫路市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「でんてつあぼし」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_sanyojogakuenmae|山陽女子大前": {
 "kana": "さんようじょしだいまえ",
 "ko": "산요조시다이마에",
-"en": "San'yojoshidaimae"
+"en": "San'yojoshidaimae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1656 「山陽女子大前 さんようじょしだいまえ」 広島佐伯郡廿日市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「さんようじょしだいまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_sanyojogakuenmae|山陽女学園": {
 "kana": "さんようじょがくえん",
@@ -1559,32 +1831,38 @@
 "n_sanzenseishimae|松原": {
 "kana": "まつばら",
 "ko": "마츠바라",
-"en": "Matsubara"
+"en": "Matsubara",
+"why": "railforum 기간 목록(昭和) p783 「松原 まつばら」 石川金沢市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「松原駅」 첫 문장 읽기 「まつばらえき」(wiki/kana.json) + Wikidata Q6788018 松原駅 읽기 「まつばらえき」 〔중간; 대조: 읽기 「まつばら」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_sattsuru|札鶴": {
 "kana": "さっつる",
 "ko": "삿츠루",
-"en": "Sattsuru"
+"en": "Sattsuru",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2719 「札鶴 さっつる」 北海斜里郡清里町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「さっつる」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_sayamagaoka|三ヶ島村": {
 "kana": "みかじまむら",
 "ko": "미카지마무라",
-"en": "Mikajimamura"
+"en": "Mikajimamura",
+"why": "railforum 기간 목록(昭和) p320 「三ヶ島村 みかじまむら」 埼玉所沢市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「狭山ヶ丘駅」 歴史 「9月1日：三ヶ島村駅（みかじまむらえき）に改称。」 〔중간; 대조: 읽기 「みかじまむら」 일치(railforum·wiki_hist, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_seibijo|羽田整備場": {
 "kana": "はねだせいびじょう",
 "ko": "하네다세이비조",
-"en": "Hanedaseibijo"
+"en": "Hanedaseibijo",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p643 「羽田整備場 はねだせいびじょう」 東京大田区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「はねだせいびじょう」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_seiwa_onsen|下政和": {
 "kana": "しもせいわ",
 "ko": "시모세이와",
-"en": "Shimoseiwa"
+"en": "Shimoseiwa",
+"why": "old_names_kana.json 「n_seiwa_onsen|下政和」: ja.wikipedia 深名線 rev111317864 노선도·연표 「下政和仮乗降場」, DB 기존 행 下政和 しもせいわ(wikipedia) — 옛 자리 노드 n_shimo_seiwa 이름 읽기 (10회차 D2) + railforum 기간 목록(昭和) p2646 「下政和(仮乗) しもせいわ」 北海雨竜郡幌加内 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しもせいわ」 일치(old_names_kana·railforum, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_sekime_takadono|関目": {
 "kana": "せきめ",
 "ko": "세키메",
-"en": "Sekime"
+"en": "Sekime",
+"why": "ja.wikipedia 「関目駅」 정보 상자 よみがな 「せきめ」 + station_database station.csv 関目(京阪本線) name_kana 「せきめ」 + railforum 기간 목록(昭和) p1374 「関目 せきめ」 大阪大阪市城東区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「せきめ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_sekishi|松木": {
 "kana": "まつき",
@@ -1594,27 +1872,32 @@
 "n_sekishi|遠州松木": {
 "kana": "えんしゅうまつき",
 "ko": "엔슈마츠키",
-"en": "Enshumatsuki"
+"en": "Enshumatsuki",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p972 「遠州松木 えんしゅうまつき」 静岡浜松市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「えんしゅうまつき」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_sembayashi|森小路": {
 "kana": "もりしょうじ",
 "ko": "모리쇼지",
-"en": "Morishoji"
+"en": "Morishoji",
+"why": "ja.wikipedia 「森小路駅」 정보 상자 よみがな 「もりしょうじ」 + station_database station.csv 森小路(京阪本線) name_kana 「もりしょうじ」 + railforum 기간 목록(昭和) p1374 「森小路 もりしょうじ」 大阪大阪市旭区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「もりしょうじ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_sessokyo_onsen|川根長島": {
 "kana": "かわねながしま",
 "ko": "카와네나가시마",
-"en": "Kawanenagashima"
+"en": "Kawanenagashima",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p964 「川根長島 かわねながしま」 静岡榛原郡本川根 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かわねながしま」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_seto_shiyakusho_mae|追分": {
 "kana": "おいわけ",
 "ko": "오이와케",
-"en": "Oiwake"
+"en": "Oiwake",
+"why": "railforum 기간 목록(昭和) p998 「追分 おいわけ」 愛知犬山市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「追分駅」 첫 문장 읽기 「おいわけえき」(wiki/kana.json) + Wikidata Q7081568 追分駅 읽기 「おいわけえき」 〔중간; 대조: 읽기 「おいわけ」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shakujii_koen|石神井": {
 "kana": "しゃくじい",
 "ko": "샤쿠지이",
-"en": "Shakujii"
+"en": "Shakujii",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p320 「石神井 しゃくじい」 東京練馬区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しゃくじい」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shibata_meitetsu|星崎": {
 "kana": "ほしざき",
@@ -1624,47 +1907,56 @@
 "n_shichirigahama|田辺": {
 "kana": "たなべ",
 "ko": "타나베",
-"en": "Tanabe"
+"en": "Tanabe",
+"why": "Wikidata Q135203 田辺駅 읽기 「たなべえき」 + ja.wikipedia 「田辺駅」 정보 상자 よみがな 「たなべ」 [다른 현의 같은 이름] + station_database station.csv 田辺(OsakaMetro谷町線) name_kana 「たなべ」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「たなべ」 일치(stationdb·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shichirigahama|行合": {
 "kana": "ゆきあい",
 "ko": "유키아이",
-"en": "Yukiai"
+"en": "Yukiai",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p705 「行合 ゆきあい」 神奈鎌倉市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ゆきあい」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shigisanshita|信貴山口": {
 "kana": "しぎさんぐち",
 "ko": "시기산구치",
-"en": "Shigisanguchi"
+"en": "Shigisanguchi",
+"why": "railforum 기간 목록(昭和) p1564 「信貴山口 しぎさんぐち」 奈良生駒郡三郷町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q7496433 信貴山口駅 읽기 「しぎさんぐちえき」 + ja.wikipedia 「信貴山口駅」 정보 상자 よみがな 「しぎさんぐち」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「しぎさんぐち」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shikamachi|末吉": {
 "kana": "すえよし",
 "ko": "스에요시",
-"en": "Sueyoshi"
+"en": "Sueyoshi",
+"why": "railforum 기간 목록(昭和) p812 「末吉 すえよし」 石川羽咋郡志賀町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「末吉駅」 정보 상자 よみがな 「すえよし」 [다른 현의 같은 이름] + station_database station.csv 末吉(志布志線) name_kana 「すえよし」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「すえよし」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shikamura|四ヶ村": {
 "kana": "しかむら",
 "ko": "시카무라",
-"en": "Shikamura"
+"en": "Shikamura",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p197 「四ヶ村 しかむら」 茨城新治郡玉里村 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しかむら」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shima_ujinaga|大和": {
 "kana": "やまと",
 "ko": "야마토",
-"en": "Yamato"
+"en": "Yamato",
+"why": "railforum 기간 목록(昭和) p990 「大和 やまと」 愛知稲沢市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q1036368 大和駅 읽기 「やまとえき」 + ja.wikipedia 「大和駅 (神奈川県)」 정보 상자 よみがな 「やまと」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「やまと」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shin_kiyosu|西清洲": {
 "kana": "にしきよす",
 "ko": "니시키요스",
-"en": "Nishikiyosu"
+"en": "Nishikiyosu",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p995 「西清洲 にしきよす」 愛知西春日井郡清/町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「にしきよす」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shin_shimizu|清水相生町": {
 "kana": "しみずあいおいちょう",
 "ko": "시미즈아이오이초",
-"en": "Shimizuaioicho"
+"en": "Shimizuaioicho",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p949 「清水相生町 しみずあいおいちょう」 静岡清水市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しみずあいおいちょう」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shin_takatoku|高徳": {
 "kana": "たかとく",
 "ko": "타카토쿠",
-"en": "Takatoku"
+"en": "Takatoku",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p215 「高徳 たかとく」 栃木塩谷郡藤原町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「たかとく」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shinano_kawada|町川田": {
 "kana": "まちかわだ",
@@ -1674,42 +1966,50 @@
 "n_shintetsu_rokko|六甲北口": {
 "kana": "ろっこうきたぐち",
 "ko": "롯코키타구치",
-"en": "Rokkokitaguchi"
+"en": "Rokkokitaguchi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1526 「六甲北口 ろっこうきたぐち」 兵庫神戸市兵庫区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ろっこうきたぐち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shintetsu_rokko|六甲登山口": {
 "kana": "ろっこうとざんぐち",
 "ko": "롯코토잔구치",
-"en": "Rokkotozanguchi"
+"en": "Rokkotozanguchi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1526 「六甲登山口 ろっこうとざんぐち」 兵庫神戸市兵庫区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ろっこうとざんぐち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shintsukatani|塚谷": {
 "kana": "つかたに",
 "ko": "츠카타니",
-"en": "Tsukatani"
+"en": "Tsukatani",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p818 「塚谷 つかたに」 石川江沼郡山中町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「つかたに」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shiraitodai|北多磨": {
 "kana": "きたたま",
 "ko": "키타타마",
-"en": "Kitatama"
+"en": "Kitatama",
+"why": "railforum 기간 목록(昭和) p319 「北多磨 きたたま」 東京府中市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「白糸台駅」 歴史 「1917年（大正6年）10月22日：多摩鉄道の北多磨駅（きたたまえき）として開業。境（現・武蔵境） - 北多磨間の開業に伴い、終着駅として開…」 〔중간; 대조: 읽기 「きたたま」 일치(railforum·wiki_hist, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shiretoko_shari|斜里": {
 "kana": "しゃり",
 "ko": "샤리",
-"en": "Shari"
+"en": "Shari",
+"why": "kana_evidence.json 「node:斜里」: railforum 『昭和時代』 기간 목록 텍스트 145994행 「しゃり」(중간); 鉄道省『鉄道停車場一覧』昭和12年 https://dl.ndl.go.jp/pid/1207554/1/113 (lab OCR) 「しやり」(높음); 日本国有鉄道『停車場一覧』昭和41年3月 https://dl.ndl.… + railforum 기간 목록(昭和) p2716 「斜里 しゃり」 北海斜里郡斜里町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しゃり」 일치(kana_evidence·railforum, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shishiorikarakuwa|鹿折": {
 "kana": "ししおり",
 "ko": "시시오리",
-"en": "Shishiori"
+"en": "Shishiori",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2324 「鹿折 ししおり」 宮城気仙沼市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ししおり」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shitennoji_mae_yuhigaoka|四天王寺前": {
 "kana": "してんのうじまえ",
 "ko": "시텐노지마에",
-"en": "Shitennojimae"
+"en": "Shitennojimae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1489 「四天王寺前(天王寺) してんのうじまえ」 大阪大阪市天王寺/大阪大阪市天王寺 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「してんのうじまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shiyakushomae_gifushinai|今沢町": {
 "kana": "いまざわちょう",
 "ko": "이마자와초",
-"en": "Imazawacho"
+"en": "Imazawacho",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p916 「今沢町 いまざわちょう」 岐阜岐阜市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いまざわちょう」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shiyakushomae_gifushinai|八ツ寺町": {
 "kana": "やつでらまち",
@@ -1719,67 +2019,80 @@
 "n_shiyakushomae_gifushinai|裁判所前": {
 "kana": "さいばんしょまえ",
 "ko": "사이반쇼마에",
-"en": "Saibanshomae"
+"en": "Saibanshomae",
+"why": "railforum 기간 목록(昭和) p916 「裁判所前 さいばんしょまえ」 岐阜岐阜市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「裁判所前駅」 첫 문장 읽기 「さいばんしょまええき」(wiki/kana.json) + ja.wikipedia 「山梨交通電車線」 rev109167468 본문 「*裁判所前駅（さいばんしょまえ）」 〔중간; 대조: 읽기 「さいばんしょまえ」 일치(railforum·wiki_station·wiki_text, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shiyakushomae_gifushinai|郵便局前": {
 "kana": "ゆうびんきょくまえ",
 "ko": "유빈쿄쿠마에",
-"en": "Yubinkyokumae"
+"en": "Yubinkyokumae",
+"why": "kana_evidence.json 「node:郵便局前」: railforum 『昭和時代』 기간 목록 텍스트 49317행 「ゆうびんきょくまえ」(중간); railforum 『平成時代』 기간 목록 텍스트 21926행 「ゆうびんきょく」(중간(앞부분만)); railforum 『昭和時代』 기간 목록 텍스트 83642행 「ゆうびんきょ」(중간(앞부분만)); … + railforum 기간 목록(昭和) p906 「郵便局前 ゆうびんきょくまえ」 岐阜岐阜市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「山梨交通電車線」 rev109167468 본문 「*郵便局前駅（ゆうびんきょくまえ）」 〔중간; 대조: 읽기 「ゆうびんきょくまえ」 일치(kana_evidence·railforum·wiki_text, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shoko_center_iriguchi|井口病院前": {
 "kana": "いのくちびょういんまえ",
 "ko": "이노쿠치뵤인마에",
-"en": "Inokuchibyoimmae"
+"en": "Inokuchibyoimmae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1655 「井口病院前 いのくちびょういんまえ」 広島広島市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「いのくちびょういんまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shoko_center_iriguchi|荒手車庫前": {
 "kana": "あらてしゃこまえ",
 "ko": "아라테샤코마에",
-"en": "Arateshakomae"
+"en": "Arateshakomae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1655 「荒手車庫前 あらてしゃこまえ」 広島広島市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「あらてしゃこまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shudaikyosochukomae|修大附属鈴峯前": {
 "kana": "しゅうだいふぞくすずがみねまえ",
 "ko": "슈다이후조쿠스즈가미네마에",
-"en": "Shudaifuzokusuzugaminemae"
+"en": "Shudaifuzokusuzugaminemae",
+"why": "근거 중간 하나: railforum 기간 목록(平成) p325 「修大附属鈴峯前 しゅうだいふぞくすずがみねまえ」 広島広島市西区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しゅうだいふぞくすずがみねまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shudaikyosochukomae|実践女学校前": {
 "kana": "じっせんじょがっこうまえ",
 "ko": "짓센조갓코마에",
-"en": "Jissenjogakkomae"
+"en": "Jissenjogakkomae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1654 「実践女学校前 じっせんじょがっこうまえ」 広島広島市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「じっせんじょがっこうまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shudaikyosochukomae|鈴峯女子大前": {
 "kana": "すずがみねじょしだいまえ",
 "ko": "스즈가미네조시다이마에",
-"en": "Suzugaminejoshidaimae"
+"en": "Suzugaminejoshidaimae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1656 「鈴峯女子大前 すずがみねじょしだいまえ」 広島広島市/広島市西区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「すずがみねじょしだいまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_shudaikyosochukomae|鈴峯女専前": {
 "kana": "すずがみねじょせんまえ",
 "ko": "스즈가미네조센마에",
-"en": "Suzugaminejosemmae"
+"en": "Suzugaminejosemmae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1656 「鈴峯女専前 すずがみねじょせんまえ」 広島広島市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「すずがみねじょせんまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_sugihashi|鳥矢崎": {
 "kana": "とやさき",
 "ko": "토야사키",
-"en": "Toyasaki"
+"en": "Toyasaki",
+"why": "ja.wikipedia 「鳥矢崎駅」 정보 상자 よみがな 「とやさき」 + station_database station.csv 鳥矢崎(くりはら田園鉄道) name_kana 「とやさき」 + railforum 기간 목록(昭和) p110 「鳥矢崎 とやさき」 宮城栗原郡金成町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「とやさき」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_sukenobu|遠州助信": {
 "kana": "えんしゅうすけのぶ",
 "ko": "엔슈스케노부",
-"en": "Enshusukenobu"
+"en": "Enshusukenobu",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p972 「遠州助信 えんしゅうすけのぶ」 静岡浜松市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「えんしゅうすけのぶ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_sumikawa_jozankei|北茨木": {
 "kana": "きたいばらき",
 "ko": "키타이바라키",
-"en": "Kitaibaraki"
+"en": "Kitaibaraki",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p39 「北茨木 きたいばらき」 北海札幌市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きたいばらき」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_suwacho|市役所前": {
 "kana": "しやくしょまえ",
 "ko": "시야쿠쇼마에",
-"en": "Shiyakushomae"
+"en": "Shiyakushomae",
+"why": "ja.wikipedia 「市役所前停留場 (愛知県)」 정보 상자 よみがな 「しやくしょまえ」 + station_database station.csv 市役所前(愛知)(豊橋鉄道東田本線) name_kana 「しやくしょまえ」 + railforum 기간 목록(昭和) p1086 「市役所前(国府) しやくしょまえ」 愛知豊川市/愛知豊川市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しやくしょまえ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_suzukicho|味の素前": {
 "kana": "あじのもとまえ",
 "ko": "아지노모토마에",
-"en": "Ajinomotomae"
+"en": "Ajinomotomae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p449 「味の素前 あじのもとまえ」 神奈川崎市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「あじのもとまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_suzurandai_nishiguchi|小部西口": {
 "kana": "おうぶにしぐち",
@@ -1799,107 +2112,128 @@
 "n_takamatsu_chikko|築港": {
 "kana": "ちっこう",
 "ko": "칫코",
-"en": "Chikko"
+"en": "Chikko",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1691 「築港(仮) ちっこう」 香川高松市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ちっこう」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_takaoka_ekimae|地鉄高岡": {
 "kana": "ちてつたかおか",
 "ko": "치테츠타카오카",
-"en": "Chitetsutakaoka"
+"en": "Chitetsutakaoka",
+"why": "railforum 기간 목록(昭和) p771 「地鉄高岡 ちてつたかおか」 富山高岡市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「高岡駅」 歴史 「4月10日：富山地方鉄道高岡軌道線地鉄高岡 - 伏木港間開業。地鉄高岡停留場（ちてつたかおかていりゅうじょう）が開設。」 〔중간; 대조: 읽기 「ちてつたかおか」 일치(railforum·wiki_hist, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_takaoka_ekimae|新高岡": {
 "kana": "しんたかおか",
 "ko": "신타카오카",
-"en": "Shintakaoka"
+"en": "Shintakaoka",
+"why": "ja.wikipedia 「新高岡駅」 정보 상자 よみがな 「しんたかおか」 + station_database station.csv 新高岡(北陸新幹線·JR城端線) name_kana 「しんたかおか」 + railforum 기간 목록(昭和) p779 「新高岡 しんたかおか」 富山高岡市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しんたかおか」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_takehana|栄町": {
 "kana": "さかえまち",
 "ko": "사카에마치",
-"en": "Sakaemachi"
+"en": "Sakaemachi",
+"why": "railforum 기간 목록(昭和) p925 「栄町 さかえまち」 岐阜羽島市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q7402753 栄町駅 읽기 「さかえまちえき」 + ja.wikipedia 「鴻紋軌道」 rev102583980 본문 「栄町（さかえまち）」 〔중간; 대조: 읽기 「さかえまち」 일치(railforum·wiki_text·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tamba_takeda|竹田": {
 "kana": "たけだ",
 "ko": "타케다",
-"en": "Takeda"
+"en": "Takeda",
+"why": "ja.wikipedia 「竹田駅 (兵庫県)」 정보 상자 よみがな 「たけだ」 + station_database station.csv 竹田(兵庫)(JR播但線) name_kana 「たけだ」 + railforum 기간 목록(昭和) p2118 「竹田(和田山)(姫路) たけだ」 兵庫朝来郡和田山/兵庫朝来郡和田山/兵庫姫路市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「たけだ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tanabu|本田名部": {
 "kana": "ほんたなぶ",
 "ko": "혼타나부",
-"en": "Hontanabu"
+"en": "Hontanabu",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2344 「本田名部 ほんたなぶ」 青森むつ市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ほんたなぶ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tarobogu_mae|太郎坊": {
 "kana": "たろぼう",
 "ko": "타로보",
-"en": "Tarobo"
+"en": "Tarobo",
+"why": "railforum 기간 목록(昭和) p1203 「太郎坊 たろぼう」 滋賀八日市市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「太郎坊宮前駅」 歴史 「駅名標や近江鉄道の公式サイトでは「たろぼうぐうまえ」と表記されている。駅名は付近の阿賀神社の通称の「太郎坊宮」に由来するものであるが、阿賀神…」 〔중간; 대조: 읽기 「たろぼう」 일치(railforum·wiki_hist, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tatara_tobu|中野": {
 "kana": "なかの",
 "ko": "나카노",
-"en": "Nakano"
+"en": "Nakano",
+"why": "ja.wikipedia 「中野駅 (群馬県)」 정보 상자 よみがな 「なかの」 + station_database station.csv 中野(群馬)(わたらせ渓谷鐵道) name_kana 「なかの」 + railforum 기간 목록(昭和) p281 「中野 なかの」 群馬館林市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「なかの」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tatsunokuchi_onsen|辰口": {
 "kana": "たつのくち",
 "ko": "타츠노쿠치",
-"en": "Tatsunokuchi"
+"en": "Tatsunokuchi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p788 「辰口 たつのくち」 石川能美郡辰口町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「たつのくち」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tedori_onsen|上野": {
 "kana": "かみの",
 "ko": "카미노",
-"en": "Kamino"
+"en": "Kamino",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p810 「上野 かみの」 石川石川郡鳥越村 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かみの」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tenjimbashisuji_6_chome_hankyu|天神橋": {
 "kana": "てんじんばし",
 "ko": "텐진바시",
-"en": "Tenjimbashi"
+"en": "Tenjimbashi",
+"why": "railforum 기간 목록(昭和) p1403 「天神橋 てんじんばし」 大阪大阪市大淀区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「天神橋駅」 첫 문장 읽기 「てんじんばしえき」(wiki/kana.json) 〔중간; 대조: 읽기 「てんじんばし」 일치(railforum·wiki_station, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tenkubashi_tokyo_monorail|羽田": {
 "kana": "はねだ",
 "ko": "하네다",
-"en": "Haneda"
+"en": "Haneda",
+"why": "old_names_kana.json 「n_tenkubashi_tokyo_monorail|羽田」: build/master.sqlite node_move n_haneda_tokyo_monorail→n_tenkubashi_tokyo_monorail 1993-09-27; wiki 東京モノレール 「整備場駅 - 羽田空港駅間開業。整備場駅 - （旧）羽田駅廃止」 + railforum 기간 목록(昭和) p643 「羽田 はねだ」 東京大田区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「天空橋駅」 歴史 「1956年（昭和31年）4月20日 - 稲荷橋駅を穴守稲荷駅への改称と同時に、休止区間のうち穴守稲荷駅 - 羽田空港駅を復活させ、これに伴い…」 〔중간; 대조: 읽기 「はねだ」 일치(old_names_kana·railforum·wiki_hist, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tokachi_shimizu|清水": {
 "kana": "しみず",
 "ko": "시미즈",
-"en": "Shimizu"
+"en": "Shimizu",
+"why": "railforum 기간 목록(昭和) p10 「清水 しみず」 北海上川郡清水町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「清水駅 (静岡県)」 정보 상자 よみがな 「しみず」 + Wikidata Q180473 清水駅 읽기 「しみずえき」 〔중간; 대조: 읽기 「しみず」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tokiwadaira|金ヶ作": {
 "kana": "かねがさく",
 "ko": "카네가사쿠",
-"en": "Kanegasaku"
+"en": "Kanegasaku",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p263 「金ヶ作 かねがさく」 千葉松戸市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かねがさく」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tokyo_skytree|業平橋": {
 "kana": "なりひらばし",
 "ko": "나리히라바시",
-"en": "Narihirabashi"
+"en": "Narihirabashi",
+"why": "kana_evidence.json 「node:業平橋」: railforum 『昭和時代』 기간 목록 텍스트 26984행 「なりひらばし」(중간); 鉄道省『鉄道停車場一覧』昭和9年 https://dl.ndl.go.jp/pid/1212697/1/138 (lab OCR) 「なりひらばし」(높음); 鉄道省『鉄道停車場一覧』昭和12年 https://dl.ndl… + railforum 기간 목록(昭和) p282 「業平橋 なりひらばし」 東京墨田区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「なりひらばし」 일치(kana_evidence·railforum, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tonami|出町": {
 "kana": "でまち",
 "ko": "데마치",
-"en": "Demachi"
+"en": "Demachi",
+"why": "railforum 기간 목록(昭和) p2037 「出町 でまち」 富山砺波市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「砺波駅」 歴史 「1897年（明治30年）5月4日：中越鉄道の黒田仮停車場 - 福野駅間開業と同時に出町駅（でまちえき）として開業。旅客および貨物の取り扱いを…」 〔중간; 대조: 읽기 「でまち」 일치(railforum·wiki_hist, 서로 다른 계통 2) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tondabayashi_nishiguchi|学校前": {
 "kana": "がっこうまえ",
 "ko": "갓코마에",
-"en": "Gakkomae"
+"en": "Gakkomae",
+"why": "railforum 기간 목록(昭和) p1338 「学校前 がっこうまえ」 大阪富田林市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q11448249 学校前駅 읽기 「がっこうまええき」 + ja.wikipedia 「九十九里鉄道」 rev111042903 본문 「学校前駅（がっこうまえ）」 〔중간; 대조: 읽기 「がっこうまえ」 일치(railforum·wiki_text·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_toritsu_daigaku|府立高等": {
 "kana": "ふりつこうとう",
 "ko": "후리츠코토",
-"en": "Furitsukoto"
+"en": "Furitsukoto",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p427 「府立高等 ふりつこうとう」 東京目黒区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ふりつこうとう」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_toritsu_daigaku|柿ノ木坂": {
 "kana": "かきのきざか",
 "ko": "카키노키자카",
-"en": "Kakinokizaka"
+"en": "Kakinokizaka",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p463 「柿ノ木坂 かきのきざか」 東京目黒区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かきのきざか」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_toritsu_daigaku|都立高校": {
 "kana": "とりつこうこう",
 "ko": "토리츠코코",
-"en": "Toritsukoko"
+"en": "Toritsukoko",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p434 「都立高校 とりつこうこう」 東京目黒区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「とりつこうこう」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_toritsu_kasei|府立家政": {
 "kana": "ふりつかせい",
 "ko": "후리츠카세이",
-"en": "Furitsukasei"
+"en": "Furitsukasei",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p318 「府立家政 ふりつかせい」 東京中野区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ふりつかせい」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_towadashi|三本木": {
 "kana": "さんぼんぎ",
@@ -1909,52 +2243,62 @@
 "n_toyoake|阿野": {
 "kana": "あの",
 "ko": "아노",
-"en": "Ano"
+"en": "Ano",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1016 「阿野 あの」 愛知愛知郡豊明町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「あの」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tsunashima|綱島温泉": {
 "kana": "つなしまおんせん",
 "ko": "츠나시마온센",
-"en": "Tsunashimaonsen"
+"en": "Tsunashimaonsen",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p427 「綱島温泉 つなしまおんせん」 神奈横浜市港北区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「つなしまおんせん」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tsurumi_ono|工業学校前": {
 "kana": "こうぎょうがっこうまえ",
 "ko": "코교갓코마에",
-"en": "Kogyogakkomae"
+"en": "Kogyogakkomae",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p677 「工業学校前 こうぎょうがっこうまえ」 神奈横浜市鶴見区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「こうぎょうがっこうまえ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tsuzumigataki|皷ヶ滝": {
 "kana": "つづみがたき",
 "ko": "츠즈미가타키",
-"en": "Tsuzumigataki"
+"en": "Tsuzumigataki",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1500 「皷ヶ滝 つづみがたき」 兵庫川西市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「つづみがたき」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tsuzumigataki|皷滝": {
 "kana": "つづみがたき",
 "ko": "츠즈미가타키",
-"en": "Tsuzumigataki"
+"en": "Tsuzumigataki",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1500 「皷滝 つづみがたき」 兵庫川西市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「つづみがたき」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_ube_shinkawa|宇部": {
 "kana": "うべ",
 "ko": "우베",
-"en": "Ube"
+"en": "Ube",
+"why": "ja.wikipedia 「宇部駅」 정보 상자 よみがな 「うべ」 + station_database station.csv 宇部(JR山陽本線(岩国～門司)·JR宇部線·船木鉄道) name_kana 「うべ」 + railforum 기간 목록(昭和) p1663 「宇部 うべ」 山口宇部市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「うべ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_ugawa_yusenji|遊泉寺": {
 "kana": "ゆうせんじ",
 "ko": "유센지",
-"en": "Yusenji"
+"en": "Yusenji",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p817 「遊泉寺 ゆうせんじ」 石川小松市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ゆうせんじ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_uguisuzawa_kogyokoko_mae|駒場": {
 "kana": "こまば",
 "ko": "코마바",
-"en": "Komaba"
+"en": "Komaba",
+"why": "railforum 기간 목록(昭和) p112 「駒場 こまば」 宮城栗原郡鶯沢町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「駒場駅」 첫 문장 읽기 「こまばえき」(wiki/kana.json) + station_database station.csv 駒場(士幌線) name_kana 「こまば」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「こまば」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_unshu_hirata|平田市": {
 "kana": "ひらたし",
 "ko": "히라타시",
-"en": "Hiratashi"
+"en": "Hiratashi",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1604 「平田市 ひらたし」 島根平田市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ひらたし」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_ushibuchi|田窪": {
 "kana": "たのくぼ",
 "ko": "타노쿠보",
-"en": "Tanokubo"
+"en": "Tanokubo",
+"why": "ja.wikipedia 「田窪駅」 정보 상자 よみがな 「たのくぼ」 + station_database station.csv 田窪(伊予鉄道横河原線) name_kana 「たのくぼ」 + railforum 기간 목록(昭和) p1702 「田窪 たのくぼ」 愛媛温泉郡重信町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「たのくぼ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_wakae_iwata|若江": {
 "kana": "わかえ",
@@ -1964,7 +2308,8 @@
 "n_yamase|山崎": {
 "kana": "やまさき",
 "ko": "야마사키",
-"en": "Yamasaki"
+"en": "Yamasaki",
+"why": "Wikidata Q864227 山崎駅 읽기 「やまさきえき」 + ja.wikipedia 「山崎駅 (北海道)」 정보 상자 よみがな 「やまさき」 [다른 현의 같은 이름] + station_database station.csv 山崎(北海道)(JR函館本線(函館～長万部)) name_kana 「やまさき」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「やまさき」 일치(stationdb·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_yamashiro_aodani|青谷梅林": {
 "kana": "あおだにばいりん",
@@ -1974,7 +2319,8 @@
 "n_yanaizu_meitetsu|西柳津": {
 "kana": "にしやないづ",
 "ko": "니시야나이즈",
-"en": "Nishiyanaizu"
+"en": "Nishiyanaizu",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p925 「西柳津 にしやないづ」 岐阜羽島郡柳津町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「にしやないづ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_yokogawa_hiroden|横川駅前": {
 "kana": "よこがわえきまえ",
@@ -1984,47 +2330,56 @@
 "n_yoshiwara_gakunan_electric_train|鈴川": {
 "kana": "すずかわ",
 "ko": "스즈카와",
-"en": "Suzukawa"
+"en": "Suzukawa",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p937 「鈴川 すずかわ」 静岡富士市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「すずかわ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_yoshiwara|鈴川": {
 "kana": "すずかわ",
 "ko": "스즈카와",
-"en": "Suzukawa"
+"en": "Suzukawa",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p937 「鈴川 すずかわ」 静岡富士市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「すずかわ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_yufuin|北由布": {
 "kana": "きたゆふ",
 "ko": "키타유후",
-"en": "Kitayufu"
+"en": "Kitayufu",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2557 「北由布 きたゆふ」 大分大分郡湯布院 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きたゆふ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_yunoyama_onsen|湯ノ山": {
 "kana": "ゆのやま",
 "ko": "유노야마",
-"en": "Yunoyama"
+"en": "Yunoyama",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p1168 「湯ノ山 ゆのやま」 三重三重郡菰野町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ゆのやま」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_zushihayama|新逗子": {
 "kana": "しんずし",
 "ko": "신즈시",
-"en": "Shinzushi"
+"en": "Shinzushi",
+"why": "old_names_kana.json 「n_zushihayama|新逗子」: ja.wikipedia 逗子・葉山駅 (revid 111029995) + railforum 기간 목록(昭和) p485 「新逗子 しんずし」 神奈逗子市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「逗子・葉山駅」 歴史 「1985年（昭和60年）3月2日 - 輸送力増強により最大8両編成の列車に対応するため京浜逗子駅と逗子海岸駅を統合し、中間地点に新逗子駅（し…」 〔중간; 대조: 읽기 「しんずし」 일치(old_names_kana·railforum·wiki_hist, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_ube|西宇部": {
 "kana": "にしうべ",
 "ko": "니시우베",
-"en": "Nishi-Ube"
+"en": "Nishi-Ube",
+"why": "kana_evidence.json 「node:西宇部」: railforum 『昭和時代』 기간 목록 텍스트 110229행 「にしうべ」(중간); ja.wikipedia 宇部駅 rev 111323608 (역 문서 첫 문단) 「にしうべ」(중간) + railforum 기간 목록(昭和) p1663 「西宇部 にしうべ」 山口宇部市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「宇部駅」 歴史 「1943年（昭和18年）5月1日：宇部鉄道が国有化され、当駅を含む区間は宇部東線となる。同時に西宇部駅（にしうべえき）に改称、宇部東線の宇部…」 〔중간; 대조: 읽기 「にしうべ」 일치(kana_evidence·railforum·wiki_hist, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_omotesando|神宮前": {
 "kana": "じんぐうまえ",
 "ko": "진구마에",
-"en": "Jingumae"
+"en": "Jingumae",
+"why": "railforum 기간 목록(昭和) p488 「神宮前 じんぐうまえ」 東京港区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「表参道駅」 歴史 「1939年（昭和14年）9月16日：神宮前駅（じんぐうまええき）へ改称。」 + ja.wikipedia 「神宮前駅」 정보 상자 よみがな 「じんぐうまえ」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「じんぐうまえ」 일치(railforum·wiki_hist·wiki_station, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tsukumowan_ogi|能登小木": {
 "kana": "のとおぎ",
 "ko": "노토오기",
-"en": "Noto-Ogi"
+"en": "Noto-Ogi",
+"why": "old_names_kana.json 「n_tsukumowan_ogi|能登小木」: wikipedia:九十九湾小木駅 + railforum 기간 목록(昭和) p2036 「能登小木 のとおぎ」 石川珠洲郡内浦町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「九十九湾小木駅」 歴史 「1963年（昭和38年）10月1日：日本国有鉄道（国鉄）能登線の能登小木駅（のとおぎえき）として開業（業務委託駅）。」 〔중간; 대조: 읽기 「のとおぎ」 일치(old_names_kana·railforum·wiki_hist, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_kanda_nippo_main|苅田": {
 "kana": "かりた",
 "ko": "카리타",
-"en": "Karita"
+"en": "Karita",
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p2562 「苅田 かりた」 福岡京都郡苅田町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かりた」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_tofugaura_kaigan|十府ヶ浦": {"kana": "とふがうら", "ko": "토후가우라", "en": "Tofugaura", "why": "읽기는 같은 지명 정식역 十府ヶ浦海岸(とふがうらかいがん, 노드 지금 이름 읽기)의 앞부분, 한국어·영어도 지금 이름(토후가우라카이간·Tofugaura-Kaigan)의 앞부분 (5회차 데이터 정리 2026-11-23; audit5 tohoku_2-011)"}
 }

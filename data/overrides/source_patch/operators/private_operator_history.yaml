@@ -100,3 +100,7 @@
 - {"patch": "add", "id": "o_hobashira_cable", "name_ja": "帆柱ケーブル", "category": "cable"}
 - {"patch": "add", "id": "o_dream_kotsu", "name_ja": "ドリーム交通", "category": "general_private"}
 - {"patch": "add", "id": "o_yakuri_tozan_railway", "name_ja": "八栗登山鉄道", "category": "cable"}
+# 9회차 2026-12-03 R2_names fix(사업자 기간): line_history의 1950 전 사업자 시대 행이 가리키는 회사. 근거는 line_history 그 행의 evidence(위키 캐시 + railforum 기간 목록·NDL 스니펫, 중간 2계통)
+- {"patch": "add", "id": "o_chikuma_electric_railway", "name_ja": "筑摩電気鉄道", "category": "general_private"}
+- {"patch": "add", "id": "o_ryugasaki_railway", "name_ja": "竜崎鉄道", "category": "general_private"}
+- {"patch": "add", "id": "o_myoken_cable_railway", "name_ja": "妙見鋼索鉄道", "category": "cable"}

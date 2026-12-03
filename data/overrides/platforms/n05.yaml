@@ -630,7 +630,7 @@
 - {"node": "n_kami_kumamoto_kumamoto", "lat": 32.81856, "lon": 130.69981, "source": "n05", "n05_line": "菊池線", "n05_operator": "熊本電気鉄道", "years": [1950, 9999]}
 - {"node": "n_kami_kumamoto_kumamoto_city", "lat": 32.817427, "lon": 130.699447, "source": "n05", "n05_line": "上熊本線", "n05_operator": "熊本市", "years": [2019, 9999]}
 - {"node": "n_kami_nopporo", "lat": 43.016241, "lon": 141.487136, "source": "n05", "n05_line": "千歳線", "n05_operator": "北海道旅客鉄道（旧国鉄）", "years": [1973, 9999]}
-- {"node": "n_kami_nopporo_chitose", "lat": 43.016241, "lon": 141.487136, "source": "n05", "n05_line": "千歳線", "n05_operator": "北海道旅客鉄道（旧国鉄）", "years": [1973, 9999]}
+- {"node": "n_kami_nopporo_chitose", "lat": 43.024933, "lon": 141.477468, "source": "n05", "n05_line": "千歳線", "n05_operator": "北海道旅客鉄道（旧国鉄）", "years": [1950, 1972], "why": "옛 자리 노드(~1973-09-09)에 새 上野幌(1973~) 점이 붙어 있던 것을 N05-24 EB03_11224005의 1950–1972 점으로 고침 (9회차 DB-15)"}
 - {"node": "n_kami_otai_meitetsu", "lat": 35.2233, "lon": 136.877015, "source": "n05", "n05_line": "犬山線", "n05_operator": "名古屋鉄道", "years": [1991, 9999]}
 - {"node": "n_kami_otai_nagoya_city", "lat": 35.2233, "lon": 136.877015, "source": "n05", "n05_line": "3号線鶴舞線", "n05_operator": "名古屋市", "years": [1993, 9999]}
 - {"node": "n_kamigori", "lat": 34.866077, "lon": 134.353556, "source": "n05", "n05_line": "山陽線", "n05_operator": "西日本旅客鉄道（旧国鉄）", "years": [1950, 9999]}
@@ -2001,7 +2001,7 @@
 - {"node": "n_ushida_tobu", "lat": 35.744545, "lon": 139.81177, "source": "n05", "n05_line": "伊勢崎線", "n05_operator": "東武鉄道", "years": [1950, 9999]}
 - {"node": "n_usuki_ibusuki_makurazaki", "lat": 31.544165, "lon": 130.53632, "source": "n05", "n05_line": "指宿枕崎線", "n05_operator": "九州旅客鉄道（旧国鉄）", "years": [1986, 9999]}
 - {"node": "n_utazu", "lat": 34.30632, "lon": 133.81375, "source": "n05", "n05_line": "本四備讃線", "n05_operator": "四国旅客鉄道（旧国鉄）", "years": [1988, 9999]}
-- {"node": "n_utazu_yosan", "lat": 34.30632, "lon": 133.81375, "source": "n05", "n05_line": "予讃本線", "n05_operator": "四国旅客鉄道（旧国鉄）", "years": [1987, 1987]}
+- {"node": "n_utazu_yosan", "lat": 34.310942, "lon": 133.823679, "source": "n05", "n05_line": "予讃本線", "n05_operator": "四国旅客鉄道（旧国鉄）", "years": [1950, 1986], "why": "옛 자리 노드(~1987-10-02)에 새 宇多津(1987~) 점이 붙어 있던 것을 N05-24 EB03_21203011의 1950–1986 점으로 고침 (9회차 DB-15)"}
 - {"node": "n_utsubohonmachi_4_chome", "lat": 34.682892, "lon": 135.486258, "source": "db", "db_source": "interpolated", "how": "db"}
 - {"node": "n_utsunomiya", "lat": 36.559747, "lon": 139.898738, "source": "n05", "n05_line": "東北線", "n05_operator": "東日本旅客鉄道（旧国鉄）", "years": [1950, 9999], "lines": {"l_nikko_line": [36.559747, 139.898738, "日光線"], "l_tohoku_main_line": [36.559747, 139.898738, "東北線"], "l_tohoku_shinkansen": [36.55877, 139.89809, "東北新幹線"]}}
 - {"node": "n_utsunomiya_station_east", "lat": 36.559174, "lon": 139.899547, "source": "n05", "n05_line": "宇都宮芳賀ライトレール線", "n05_operator": "宇都宮ライトレール", "years": [2023, 9999]}
@@ -2079,7 +2079,7 @@
 - {"node": "n_yokote", "lat": 39.31028, "lon": 140.560435, "source": "n05", "n05_line": "奥羽線", "n05_operator": "東日本旅客鉄道（旧国鉄）", "years": [1950, 9999]}
 - {"node": "n_yokote_ugo_kotsu", "lat": 39.31028, "lon": 140.560435, "source": "n05", "n05_line": "横荘線", "n05_operator": "羽後交通", "years": [1952, 1970]}
 - {"node": "n_yonago_airport", "lat": 35.501987, "lon": 133.247889, "source": "n05", "n05_line": "境線", "n05_operator": "西日本旅客鉄道（旧国鉄）", "years": [2008, 9999]}
-- {"node": "n_yonejima", "lat": 36.772144, "lon": 137.038527, "source": "n05", "n05_line": "伏木線", "n05_operator": "富山地方鉄道", "years": [1950, 1950]}
+- {"node": "n_yonejima", "lat": 36.777465, "lon": 137.04046, "source": "n05", "n05_line": "伏木線", "n05_operator": "富山地方鉄道", "years": [1950, 1958], "why": "米島口(N05 EB03_16409001, 1950년 이름이 米島) 점이 붙어 있던 것을 伏木線 米島 EB03_16409002(–1958, 高岡軌道線 1959–1970도 같은 점) 점으로 고침 (9회차 DB-15)"}
 - {"node": "n_yonejimaguchi", "lat": 36.7718, "lon": 137.0384, "source": "db", "db_source": "n02", "how": "db"}
 - {"node": "n_yorii", "lat": 36.117855, "lon": 139.193525, "source": "n05", "n05_line": "八高線", "n05_operator": "東日本旅客鉄道（旧国鉄）", "years": [1950, 9999]}
 - {"node": "n_yorii_chichibu", "lat": 36.11756, "lon": 139.193585, "source": "n05", "n05_line": "秩父本線", "n05_operator": "秩父鉄道", "years": [1950, 9999]}

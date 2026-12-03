@@ -71,12 +71,33 @@ python3 -I tools/status.py
 | `map_join.json`, `geometry_exceptions.json`, `invariant_exceptions.json`, `missing_reviewed.json`, `same_stop_confirmed.json`, `removed.json` | 타일·검사 | 지도 선 끝 잇기, 선형·도달성 검사 예외, 빠진 역 판정, 한 정류장 확인, 지운 실체의 사유 |
 | `freight_hidden.json`, `kana_evidence.json` | 도구·기록 | 화물 전용 구간(`tools/dev/freight_hidden.py`가 `source_patch`로 펼침), 읽기의 근거 기록 |
 | `geometry/`, `positions/`, `platforms/` | 둘 다 | 조사한 선형, 좌표, 승강장 자리 |
+| `provenance/` | 검사 | 보정 행의 근거 글(곁 파일 `<파일 이름>`: 행 열쇠 → 근거 글)과 근거 미상 기준 목록 `_baseline.json`. 컴파일·생성은 읽지 않음 |
 
 **보정 행의 열쇠와 우선순위**
 - 나눈 노드(`node_split` new_id): `stop_dates`·`edge_dates`·`km_fix`는 나누기 전 ID, `renames_hand`·`old_names_*`·`node_fix`·`km_confirmed`·`stop_status`는 나눈 뒤 ID로 적습니다. 좌표는 `node_split`의 `position`(또는 `source_patch` add) 하나입니다.
 - `moved`·`stop_status`·`line_history`·`node_identity`는 생성기도 읽으므로 고치면 생성부터 다시 돌립니다.
 - km: 노리츠부시 표 < `km_fix`(노드 쌍) < `source_patch/km`(칸) < `edge_insert` 나눔. 시대는 `km_era`(노선 시대, 손 행 `km_era_hand`가 이김) → `km_era_period`(날짜). `km_confirmed`는 추정 표시 「?」만 뗍니다.
 - 재생성·규칙으로 맞아져 결과를 바꾸지 않는 행은 지웁니다. 지운 행과 근거는 `docs/research/audit8-removed-override-rows-2026-12-02.json`에 있습니다.
+
+**보정 행의 근거 자리** (`tools/check_override_keys.py`가 검사, 9회차 2026-12-03)
+- 사실을 고치는 보정 파일은 행마다 근거가 있어야 합니다. 행이 사전 꼴이면 행 안 칸(`why`·`source`·`note`·`evidence` 등 그 파일이 쓰는 이름), 값이 글자열·목록이라 칸을 둘 수 없으면 곁 파일 `overrides/provenance/<파일 이름>`(행 열쇠 → 근거 글)에 적습니다. `stop_dates`·`renames_hand`·`old_names_fix`의 파일 안 `_근거`, `kana.json`의 `kana_evidence.json`(읽기가 같을 때), 값이 곧 사유인 파일(`removed.json` 등)도 같은 자리로 봅니다.
+- 곁 파일의 행 열쇠는 그 파일의 열쇠 그대로입니다. 절이 있는 파일은 `절/열쇠`(`aliases/n_…`, `drop/a_…`, `LEGAL/手宮線`), 목록 파일은 내용으로 만듭니다(`hub_pairs` `a|b`, `km_era` `계통|a|b`, `suspended` `노선 열쇠|역|역|날짜`, `renames_hand` `노드|옛 이름(|노선)`).
+- 근거 글은 자료 이름·판·쪽·URL·revid를 적고, 연구 원자료는 「연구 원자료 audit9/provenance」처럼 상대 이름으로만 적습니다(절대 경로는 오류). 머리의 「(낮음)」「(자동 대조)」「(부분)」은 사람이 다시 볼 행이고 「근거 중간 하나」는 railforum 단독 읽기입니다.
+- 근거를 아직 못 찾은 옛 행은 `overrides/provenance/_baseline.json`(파일 → 행 열쇠)에만 남기고 줄여 갑니다. 여기 없는 행이 근거 없이 들어오거나, 목록의 행에 근거가 생겼거나 행이 없어졌는데 목록에 남았거나, 곁 파일에 보정 파일에 없는 열쇠가 있으면 검사가 멈춥니다. `hand_tables.json`은 날짜 표 9개(`LEGAL`·`STOPCLOSE`·`LINEOPEN`·`BRTDAY`·`LAST`·`SVC`·`OPENFIX`·`OPHIST`·`ARCH_CLOSE`)만 봅니다.
+- 컴파일과 생성은 `provenance/`를 읽지 않습니다. `remap_edges.py`만 보정 폴더 전체에서 구간 번호를 찾으므로 곁 파일에는 구간 번호(`e_` + 숫자 6자리)를 적지 않습니다.
+- 규칙·추정·번역으로 만든 표는 행마다가 아니라 파일 머리(`설명`)에 만든 규칙·도구·기준 문서를 적습니다. 값 사전이라 읽는 도구가 머리 열쇠를 건너뛰지 않는 파일은 아래 표가 머리 설명입니다. 설정·열쇠 파일(`as_of.json`, `edge_keys.json`)은 근거를 두지 않습니다. 새 보정 파일은 검사 도구의 갈래 표에 먼저 넣습니다.
+
+**머리 설명** (값 사전이라 파일 안에 설명 열쇠를 둘 수 없는 규칙·추정·번역 표)
+
+| 파일 | 만든 규칙·도구·기준 문서 |
+|---|---|
+| `kana_est.json` | 근거가 모자란 읽기(출처 `estimated`). 한자로 추정했거나 근거가 중간 하나뿐인 조사 값이고, 확정 규칙(높음 하나 또는 서로 독립인 중간 둘)을 넘으면 `kana.json`으로 옮긴다. 조사한 행의 근거는 `kana_evidence.json`과 `provenance/kana_est.json`에 있다 |
+| `lines_ja.json` | 노선의 일본어 표시 이름(사업자 머리 + 노선 이름, DESIGN §9.3). 기준 문서는 `docs/research/ja-display-2026-11-07.json`(노선마다 위키백과 문서 제목·revid·판정 방법)이고 뒤 회차 감사에서 고친 값이 섞여 있다 |
+| `lines_en.json` | 일본어 표시 이름과 같은 규칙으로 만든 영어 표시 이름(DESIGN §9.1). 기준 문서는 `docs/research/en-display-2026-11-07.json`이고 뒤 회차 감사에서 고친 값이 섞여 있다 |
+| `lines_ko.json` | 노선 한국어 이름 손 표(`사업자\|노선` → 이름). 나무위키에 노선 문서가 없거나 원자료 노선과 이름이 다를 때 사업자 짧은 이름 + 규칙 표기로 정한 값(DESIGN §9.3) |
+| `operators_ko.json` | 사업자 한국어 짧은 이름. 나무위키 제목과 같게 두고, 없으면 지명 음차·한자어 한국 한자음 규칙으로 정한 값(DESIGN §9.2~§9.3) |
+| `names_ko.json` | 역 한국어 표기 손 보정. 규칙 표기의 예외만 둔다(DESIGN §9.2, 출처 `hand`) |
+| `line_fix.json` | 감사에서 고친 노선·사업자 한국어 이름(ID → 이름). 규칙은 DESIGN §9.3 |
 
 ## 앱에 팩 넣기
 

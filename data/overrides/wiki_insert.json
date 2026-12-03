@@ -9,7 +9,8 @@
 "prev": "金山",
 "prev_km": 81.6,
 "next": "東鹿越",
-"next_km": 94.8
+"next_km": 94.8,
+"why": "ja.wikipedia 「根室本線」 rev110395326 노선도·역 목록 줄 「{{BS4|||exBHF|WFILL|O4=exSTR|88.4|''鹿越仮乗降場''<ref group=\"*\" name=\"鹿越\" />|1966-1986|}}」 〔중간; 대조: 같은 줄에서 일치: km 88.4, 폐지 1986, 개업 1966; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "jr",
@@ -21,7 +22,8 @@
 "prev": "佐久",
 "prev_km": 153.6,
 "next": "天塩中川",
-"next_km": 161.9
+"next_km": 161.9,
+"why": "ja.wikipedia 「宗谷本線」 rev111330293 노선도·역 목록 줄 「{{BS3||eBHF||158.2|''琴平駅 (北海道)|琴平駅''<ref group=\"*\" name=\"1955.12-1987.03\" />|1955-1990|}}」 〔중간; 대조: 같은 줄에서 일치: km 158.2, 폐지 1990, 개업 1955; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "jr",
@@ -33,7 +35,8 @@
 "prev": "天塩中川",
 "prev_km": 161.9,
 "next": "歌内",
-"next_km": 170.3
+"next_km": 170.3,
+"why": "ja.wikipedia 「宗谷本線」 rev111330293 노선도·역 목록 줄 「{{BS3||eBHF||165.8|''下中川駅''<ref group=\"*\" name=\"1955.12-1959.10\" />|1955-2001|}}」 〔중간; 대조: 같은 줄에서 일치: km 165.8, 폐지 2001, 개업 1955; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "jr",
@@ -45,7 +48,8 @@
 "prev": "糠南",
 "prev_km": 178.0,
 "next": "安牛",
-"next_km": 189.7
+"next_km": 189.7,
+"why": "ja.wikipedia 「宗谷本線」 rev111330293 노선도·역 목록 줄 「{{BS3||eBHF||181.5|''上雄信内駅''<ref group=\"*\" name=\"1956.05-1987.03\" />|1956-2001|}}」 〔중간; 대조: 같은 줄에서 일치: km 181.5, 폐지 2001, 개업 1956; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "jr",
@@ -57,7 +61,8 @@
 "prev": "徳満",
 "prev_km": 220.9,
 "next": "兜沼",
-"next_km": 230.9
+"next_km": 230.9,
+"why": "ja.wikipedia 「宗谷本線」 rev111330293 노선도·역 목록 줄 「{{BS3||eBHF||226.6|''芦川駅 (北海道)|芦川駅''|1926-2001|}}」 〔중간; 대조: 같은 줄에서 일치: km 226.6, 폐지 2001, 개업 1926; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "jr",
@@ -69,7 +74,8 @@
 "prev": "丸瀬布",
 "prev_km": 101.9,
 "next": "瀬戸瀬",
-"next_km": 109.7
+"next_km": 109.7,
+"why": "ja.wikipedia 「石北本線」 rev110395242 노선도·역 목록 줄 「{{BS3||eBHF|WASSER|106.8|''伊奈牛駅''<ref group=\"*\" name=\"1956-1987\" />|1956-1990|}}」 〔중간; 대조: 같은 줄에서 일치: km 106.8, 폐지 1990, 개업 1956; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "jr",
@@ -81,7 +87,8 @@
 "prev": "成瀬",
 "prev_km": 20.2,
 "next": "町田",
-"next_km": 22.9
+"next_km": 22.9,
+"why": "ja.wikipedia 「横浜線」 rev111382680 노선도·역 목록 줄 「{{BS2||O1=HUBrg|eBHF|O2=HUBeq|22.5|''原町田駅''|-1980|}}」 〔중간; 대조: 같은 줄에서 일치: km 22.5, 폐지 1980; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "jr",
@@ -93,7 +100,8 @@
 "prev": "足利",
 "prev_km": 38.2,
 "next": "山前",
-"next_km": 42.7
+"next_km": 42.7,
+"why": "ja.wikipedia 「両毛線」 rev111452524 노선도·역 목록 줄 「{{BS|eBHF|40.7|''三重駅 (栃木県)|三重駅''|-1984|}}」 〔중간; 대조: 같은 줄에서 일치: km 40.7, 폐지 1984; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "jr",
@@ -105,7 +113,8 @@
 "prev": "似内",
 "prev_km": 3.5,
 "next": "新花巻",
-"next_km": 6.4
+"next_km": 6.4,
+"why": "ja.wikipedia 「釜石線」 rev111465812 노선도·역 목록 줄 「{{BS5||||eBHF||6.0|''矢沢駅''|-1985|}}」 〔중간; 대조: 같은 줄에서 일치: km 6.0, 폐지 1985; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "jr",
@@ -117,7 +126,8 @@
 "prev": "竹野",
 "prev_km": 166.0,
 "next": "佐津",
-"next_km": 173.4
+"next_km": 173.4,
+"why": "ja.wikipedia 「山陰本線」 rev111452828 노선도·역 목록 줄 「{{BS2||eHST|167.4|''切浜海水浴場駅''|-1986}}」 〔중간; 대조: 같은 줄에서 일치: km 167.4, 폐지 1986; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "jr",
@@ -129,7 +139,8 @@
 "prev": "大篠津町",
 "prev_km": 11.1,
 "next": "米子空港",
-"next_km": 12.7
+"next_km": 12.7,
+"why": "ja.wikipedia 「境線」 rev110980094 노선도·역 목록 줄 「{{BS3|STR+1|exBHF|O2=STRc4||11.9|''米子空港駅|大篠津駅''|-2008|}}」 〔중간; 대조: 같은 줄에서 일치: km 11.9, 폐지 2008; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "jr",
@@ -141,7 +152,8 @@
 "prev": "田吉",
 "prev_km": 2.0,
 "next": "南方",
-"next_km": 4.2
+"next_km": 4.2,
+"why": "ja.wikipedia 「日南線」 rev111131181 노선도·역 목록 줄 「{{BS|eBHF|2.6|''食と緑博覧会駅''|-1990}}」 〔중간; 대조: 같은 줄에서 일치: km 2.6, 폐지 1990; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "jr",
@@ -153,7 +165,8 @@
 "prev": "神戸",
 "prev_km": 26.4,
 "next": "沢入",
-"next_km": 33.4
+"next_km": 33.4,
+"why": "ja.wikipedia 「わたらせ渓谷鐵道わたらせ渓谷線」 rev111124676 노선도·역 목록 줄 「{{BS5||WFILL|O2=exBHF|tSTRe|||30.3|''草木駅''|-1973|}}」 〔중간; 대조: 같은 줄에서 일치: km 30.3, 폐지 1973; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "jr",
@@ -165,7 +178,8 @@
 "prev": "新大滝",
 "prev_km": 35.0,
 "next": "御園",
-"next_km": 48.4
+"next_km": 48.4,
+"why": "ja.wikipedia 「胆振線」 rev110138348 노선도·역 목록 줄 「{{BS3|WASSER|exHST||43.7|''尾路遠仮乗降場''|-1985}}」 〔중간; 대조: 같은 줄에서 일치: km 43.7, 폐지 1985; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "jr",
@@ -177,7 +191,8 @@
 "prev": "幌糠",
 "prev_km": 34.5,
 "next": "藤山",
-"next_km": 40.0
+"next_km": 40.0,
+"why": "ja.wikipedia 「留萌本線」 rev111001720 노선도·역 목록 줄 「{{BS5||||exBHF|WSHI1l|37.3|''桜庭駅''<ref group=\"*\" name=\"1963-1987\" />|1963-1990|}}」 〔중간; 대조: 같은 줄에서 일치: km 37.3, 폐지 1990, 개업 1963; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "jr",
@@ -189,7 +204,8 @@
 "prev": "南本別",
 "prev_km": 23.5,
 "next": "本別",
-"next_km": 29.8
+"next_km": 29.8,
+"why": "ja.wikipedia 「北海道ちほく高原鉄道ふるさと銀河線」 rev111532351 노선도·역 목록 줄 「{{BS4||exBHF||WASSER|27.3|''岡女堂駅''|1995-2006|}}」 〔중간; 대조: 같은 줄에서 일치: km 27.3, 폐지 2006, 개업 1995; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "psagami_railway",
@@ -213,7 +229,8 @@
 "prev": "神宮前",
 "prev_km": 62.2,
 "next": "金山",
-"next_km": 64.4
+"next_km": 64.4,
+"why": "(부분) ja.wikipedia 「名鉄名古屋本線」 rev110530063 노선도·역 목록 줄 「* 1989年（平成元年）7月9日：金山橋駅を移転し金山駅に改称。」 〔중간; 대조: 같은 줄에서 일치: 폐지 1989 — 미확인: km 64.1; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "pnagoya_railroad",
@@ -225,7 +242,8 @@
 "prev": "岐南",
 "prev_km": 96.9,
 "next": "茶所",
-"next_km": 98.3
+"next_km": 98.3,
+"why": "(부분) ja.wikipedia 「名鉄名古屋本線」 rev110530063 노선도·역 목록 줄 「* 1980年（昭和55年）9月20日：境川駅を移転し岐南駅に改称。」 〔중간; 대조: 같은 줄에서 일치: 폐지 1980 — 미확인: km 97.1; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "pnagoya_railroad",
@@ -237,7 +255,8 @@
 "prev": "吉良吉田",
 "prev_km": 0.0,
 "next": "三河鳥羽",
-"next_km": 3.2
+"next_km": 3.2,
+"why": "(부분) ja.wikipedia 「名鉄蒲郡線」 rev110580493 노선도·역 목록 줄 「*宮崎口駅（吉良吉田駅 - 三河鳥羽駅間） - 1944年休止、1970年10月5日廃止」 〔중간; 대조: 같은 줄에서 일치: 폐지 1970 — 미확인: km 1.7; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "pnagoya_railroad",
@@ -249,7 +268,8 @@
 "prev": "東幡豆",
 "prev_km": 7.0,
 "next": "こどもの国",
-"next_km": 8.9
+"next_km": 8.9,
+"why": "(부분) ja.wikipedia 「名鉄蒲郡線」 rev110580493 노선도·역 목록 줄 「*1952年（昭和27年）10月1日：洲崎駅を移設、営業再開<ref name=\"IMAO-46\"/>。」 〔중간; 대조: 같은 줄에서 일치: 개업 1952 — 미확인: km 8.5, 폐지 1974; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "pnagoya_railroad",
@@ -261,7 +281,8 @@
 "prev": "上小田井",
 "prev_km": 3.5,
 "next": "西春",
-"next_km": 5.9
+"next_km": 5.9,
+"why": "(부분) ja.wikipedia 「名鉄犬山線」 rev111188095 노선도·역 목록 줄 「* 1991年（平成3年）10月27日：中小田井 - 上小田井間高架化が完成し平田橋駅を330m南に移転し上小田井駅に改称」 〔중간; 대조: 같은 줄에서 일치: 폐지 1991 — 미확인: km 3.8; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "pnagoya_railroad",
@@ -273,7 +294,8 @@
 "prev": "八幡",
 "prev_km": 2.5,
 "next": "諏訪町",
-"next_km": 4.4
+"next_km": 4.4,
+"why": "(부분) ja.wikipedia 「名鉄豊川線」 rev111504991 노선도·역 목록 줄 「* 1972年（昭和47年）6月1日：八幡口駅・市田駅・諏訪新道駅を廃止、新設の八幡駅に統合。八幡口駅・諏訪新道駅は信号場として存続{{Sfn|名古屋鉄道百年史|1994|p=10…」 〔중간; 대조: 같은 줄에서 일치: 폐지 1972 — 미확인: km 3.0; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "pkintetsu_railway",
@@ -285,7 +307,8 @@
 "prev": "藤井寺",
 "prev_km": 13.7,
 "next": "土師ノ里",
-"next_km": 15.6
+"next_km": 15.6,
+"why": "(부분) ja.wikipedia 「近鉄南大阪線」 rev111198142 노선도·역 목록 줄 「*1974年（昭和49年）7月20日：応神御陵前駅・誉田八幡駅・（臨）屯鶴峰駅廃止。」 〔중간; 대조: 같은 줄에서 일치: 폐지 1974 — 미확인: km 14.8; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "pkintetsu_railway",
@@ -297,7 +320,8 @@
 "prev": "道明寺",
 "prev_km": 16.3,
 "next": "古市",
-"next_km": 18.3
+"next_km": 18.3,
+"why": "(부분) ja.wikipedia 「近鉄南大阪線」 rev111198142 노선도·역 목록 줄 「*1974年（昭和49年）7月20日：応神御陵前駅・誉田八幡駅・（臨）屯鶴峰駅廃止。」 〔중간; 대조: 같은 줄에서 일치: 폐지 1974 — 미확인: km 17.8; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "pkintetsu_railway",
@@ -309,7 +333,8 @@
 "prev": "上ノ太子",
 "prev_km": 22.0,
 "next": "二上山",
-"next_km": 27.3
+"next_km": 27.3,
+"why": "(부분) ja.wikipedia 「近鉄南大阪線」 rev111198142 노선도·역 목록 줄 「*1974年（昭和49年）7月20日：応神御陵前駅・誉田八幡駅・（臨）屯鶴峰駅廃止。」 〔중간; 대조: 같은 줄에서 일치: 폐지 1974 — 미확인: km 24.9; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "pkintetsu_railway",
@@ -321,7 +346,8 @@
 "prev": "喜志",
 "prev_km": 3.4,
 "next": "富田林",
-"next_km": 5.7
+"next_km": 5.7,
+"why": "(부분) ja.wikipedia 「近鉄長野線」 rev110951420 노선도·역 목록 줄 「* 1974年（昭和49年）7月20日：喜志駅 - 富田林駅間の旭ヶ岡駅廃止。」 〔중간; 대조: 같은 줄에서 일치: 폐지 1974 — 미확인: km 4.0; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "pnankai_electric_railway",
@@ -333,7 +359,8 @@
 "prev": "岸里玉出",
 "prev_km": 3.9,
 "next": "粉浜",
-"next_km": 5.1
+"next_km": 5.1,
+"why": "ja.wikipedia 「南海本線」 rev111120385 노선도·역 목록 줄 「{{BS3|eBHF|||4.1|''岸里玉出駅|玉出駅''|-1993|}}」 〔중간; 대조: 같은 줄에서 일치: km 4.1, 폐지 1993; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "pkeihan_electric_railway",
@@ -345,7 +372,8 @@
 "prev": "西三荘",
 "prev_km": 9.4,
 "next": "門真市",
-"next_km": 10.1
+"next_km": 10.1,
+"why": "ja.wikipedia 「京阪本線」 rev111466840 노선도·역 목록 줄 「{{BS|eBHF|9.6|''門真駅''|-1975|}}」 〔중간; 대조: 같은 줄에서 일치: km 9.6, 폐지 1975; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "phankyu_corporation",
@@ -357,7 +385,8 @@
 "prev": "山田",
 "prev_km": 11.6,
 "next": "北千里",
-"next_km": 13.6
+"next_km": 13.6,
+"why": "(부분) ja.wikipedia 「阪急千里線」 rev109783576 노선도·역 목록 줄 「* 山田駅 (大阪府)|万国博西口駅（南千里駅 - 北千里駅間） - 日本万国博覧会会場最寄り駅として1969年11月10日から1970年9月14日まで営業した臨時駅」 〔중간; 대조: 같은 줄에서 일치: 폐지 1970, 개업 1969 — 미확인: km 11.9; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "phanshin_electric_railway",
@@ -381,7 +410,8 @@
 "prev": "新栄町",
 "prev_km": 73.7,
 "next": "大牟田",
-"next_km": 74.8
+"next_km": 74.8,
+"why": "ja.wikipedia 「西鉄天神大牟田線」 rev111320592 노선도·역 목록 줄 「{{BS3|eBHF|O1=HUBaq|STR|O2=HUBq|uexBHF|O3=HUBeq|73.9|''西鉄栄町駅''|-1970|}}」 〔중간; 대조: 같은 줄에서 일치: km 73.9, 폐지 1970; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "psangi_railway",
@@ -393,7 +423,8 @@
 "prev": "北勢中央公園口",
 "prev_km": 11.3,
 "next": "梅戸井",
-"next_km": 13.2
+"next_km": 13.2,
+"why": "ja.wikipedia 「三岐鉄道三岐線」 rev111510770 노선도·역 목록 줄 「{{BS3|eBHF|||11.4|''北勢中央公園口駅|大長駅''|-1997|}}」 〔중간; 대조: 같은 줄에서 일치: km 11.4, 폐지 1997; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "psangi_railway",
@@ -405,7 +436,8 @@
 "prev": "梅戸井",
 "prev_km": 13.2,
 "next": "大安",
-"next_km": 15.4
+"next_km": 15.4,
+"why": "ja.wikipedia 「三岐鉄道三岐線」 rev111510770 노선도·역 목록 줄 「{{BS3|eBHF|||15.3|''大安駅 (三重県)|大井田駅''|-1986|}}」 〔중간; 대조: 같은 줄에서 일치: km 15.3, 폐지 1986; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "psangi_railway",
@@ -417,7 +449,8 @@
 "prev": "在良",
 "prev_km": 4.1,
 "next": "星川",
-"next_km": 5.5
+"next_km": 5.5,
+"why": "ja.wikipedia 「三岐鉄道北勢線」 rev111413633 노선도·역 목록 줄 「{{BS4||||eBHF|5.0|''坂井橋駅''|-2005|}}」 〔중간; 대조: 같은 줄에서 일치: km 5.0, 폐지 2005; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "psangi_railway",
@@ -429,7 +462,8 @@
 "prev": "穴太",
 "prev_km": 8.0,
 "next": "東員",
-"next_km": 9.7
+"next_km": 9.7,
+"why": "ja.wikipedia 「三岐鉄道北勢線」 rev111413633 노선도·역 목록 줄 「{{BS4||||eBHF|9.1|''六把野駅''|-2005|}}」 〔중간; 대조: 같은 줄에서 일치: km 9.1, 폐지 2005; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "psangi_railway",
@@ -441,7 +475,8 @@
 "prev": "東員",
 "prev_km": 9.7,
 "next": "大泉",
-"next_km": 12.4
+"next_km": 12.4,
+"why": "ja.wikipedia 「三岐鉄道北勢線」 rev111413633 노선도·역 목록 줄 「{{BS4||||eBHF|12.1|''大泉東駅''|-2004|}}」 〔중간; 대조: 같은 줄에서 일치: km 12.1, 폐지 2004; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "psangi_railway",
@@ -453,7 +488,8 @@
 "prev": "大泉",
 "prev_km": 12.4,
 "next": "楚原",
-"next_km": 14.4
+"next_km": 14.4,
+"why": "ja.wikipedia 「三岐鉄道北勢線」 rev111413633 노선도·역 목록 줄 「{{BS4||||eBHF|12.9|''長宮駅''|-2004|}}」 〔중간; 대조: 같은 줄에서 일치: km 12.9, 폐지 2004; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "psangi_railway",
@@ -465,7 +501,8 @@
 "prev": "麻生田",
 "prev_km": 18.1,
 "next": "阿下喜",
-"next_km": 20.4
+"next_km": 20.4,
+"why": "ja.wikipedia 「三岐鉄道北勢線」 rev111413633 노선도·역 목록 줄 「{{BS4||||eBHF|19.0|''六石駅''|-2004|}}」 〔중간; 대조: 같은 줄에서 일치: km 19.0, 폐지 2004; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "psanriku_railway",
@@ -477,7 +514,8 @@
 "prev": "釜石",
 "prev_km": 36.6,
 "next": "宮古",
-"next_km": 92.0
+"next_km": 92.0,
+"why": "ja.wikipedia 「三陸鉄道リアス線」 rev111310120 노선도·역 목록 줄 「{{BS3||eBHF||63.3|''織笠駅''|(I) -2019|}}」 〔중간; 대조: 같은 줄에서 일치: km 63.3, 폐지 2019; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "pyoro_railway",
@@ -489,7 +527,8 @@
 "prev": "西大垣",
 "prev_km": 41.2,
 "next": "大垣",
-"next_km": 43.0
+"next_km": 43.0,
+"why": "ja.wikipedia 「養老鉄道養老線」 rev111579867 노선도·역 목록 줄 「{{BS3|||eBHF|42.2|''新室駅''| -1972|}}」 〔중간; 대조: 같은 줄에서 일치: km 42.2, 폐지 1972; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "pir_ishikawa_railway",
@@ -501,7 +540,8 @@
 "prev": "金沢",
 "prev_km": 46.4,
 "next": "倶利伽羅",
-"next_km": 64.2
+"next_km": 64.2,
+"why": "ja.wikipedia 「IRいしかわ鉄道線」 rev111392137 노선도·역 목록 줄 「{{BS5||STR|exBHF|STRc2|ABZg3|49.0|''東金沢駅''|{{BSsplit|(1) -2002|ファイル:BSicon exTRAM.svg|14px…」 〔중간; 대조: 같은 줄에서 일치: km 49.0, 폐지 2002; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "pnoto_railway",
@@ -513,7 +553,8 @@
 "prev": "穴水",
 "prev_km": 33.1,
 "next": "輪島",
-"next_km": 53.5
+"next_km": 53.5,
+"why": "ja.wikipedia 「のと鉄道七尾線」 rev109555930 노선도·역 목록 줄 「{{BS3||exBHF|WASSER|44.1|''能登三井駅''|1935 - 2001|}}」 〔중간; 대조: 같은 줄에서 일치: km 44.1, 폐지 2001, 개업 1935; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "pnoto_railway",
@@ -525,7 +566,8 @@
 "prev": "穴水",
 "prev_km": 33.1,
 "next": "輪島",
-"next_km": 53.5
+"next_km": 53.5,
+"why": "ja.wikipedia 「のと鉄道七尾線」 rev109555930 노선도·역 목록 줄 「{{BS3||exBHF|WASSER|49.1|''能登市ノ瀬駅''|1935 - 2001|}}」 〔중간; 대조: 같은 줄에서 일치: km 49.1, 폐지 2001, 개업 1935; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "pkumagawa_railroad",
@@ -537,7 +579,8 @@
 "prev": "人吉温泉",
 "prev_km": 0.0,
 "next": "湯前",
-"next_km": 24.8
+"next_km": 24.8,
+"why": "ja.wikipedia 「くま川鉄道湯前線」 rev111331037 노선도·역 목록 줄 「{{BS2||eBHF|4.4|''川村駅''|-2026|}}」 〔중간; 대조: 같은 줄에서 일치: km 4.4, 폐지 2026; 앞뒤 역 km(prev·next)는 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 {
 "family": "jr",

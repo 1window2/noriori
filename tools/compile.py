@@ -122,7 +122,10 @@ junctions=load('junctions')
 # 위키 노선도에서 방향을 잘못 읽은 분기를 사람이 확인해 고친다. 같은 역에 폐지된 옛 선로가 함께 그려진 곳에서 생긴다
 # 선로가 이어지지 않는다는 근거 행(hand_tables JUNCTION_NOT, 기간 없는 행)이 있는 (역, 노선 쌍)은 방향 손 행이 연결을 새로 만들지 않는다.
 # 방향 손 행은 연결이 있을 때의 그림 방향만 고친다 (勝田線·香椎線 宇美: 따로 떨어진 두 역 시설, 4회차 kyushu_1-004, 11회차 S2)
-_JNOT0={(x_['line'],x_['other'],x_.get('at')) for x_ in json.load(open(os.path.join(ROOT,'data','overrides','hand_tables.json'),encoding='utf-8'))['tables']['JUNCTION_NOT']['값'] if x_.get('line') and x_.get('other') and not x_.get('route') and not x_.get('from') and not x_.get('to')}
+# 손 표는 최종 DB의 ID로 적는다. 이 자리는 노드를 나누기(node_split) 전이라 방향 손 행(junction_side)의 역은 원 노드 ID다. 나눈 새 ID로 적힌 JUNCTION_NOT 행은
+# 원 노드로도 읽어 같은 (역, 노선 쌍)으로 맞춘다 (9회차: 新橋 都電 n_shimbashi_toden 金杉線↔蓬莱橋線 행이 방향 손 행을 못 막아 연결이 남음)
+_SPN0={x_['new_id']:x_['node'] for x_ in json.load(open(os.path.join(ROOT,'data','overrides','node_split.json'),encoding='utf-8'))}
+_JNOT0={(x_['line'],x_['other'],a_) for x_ in json.load(open(os.path.join(ROOT,'data','overrides','hand_tables.json'),encoding='utf-8'))['tables']['JUNCTION_NOT']['값'] if x_.get('line') and x_.get('other') and not x_.get('route') and not x_.get('from') and not x_.get('to') for a_ in {x_.get('at'),_SPN0.get(x_.get('at'),x_.get('at'))}}
 for _x in json.load(open(os.path.join(ROOT,'data','overrides','junction_side.json'),encoding='utf-8')):
     if any(k_ in _JNOT0 for k_ in ((_x['line'],_x['other'],_x['at']),(_x['other'],_x['line'],_x['at']),(_x['line'],_x['other'],None),(_x['other'],_x['line'],None))):
         WARN['junction_side_not'].append((_x['line'],_x['other'],_x['at']));continue
@@ -1125,6 +1128,10 @@ for s in stops:
 for k_,v_ in json.load(open(os.path.join(ROOT,'data','overrides','edge_dates.json'),encoding='utf-8')).items():
     x_=set(k_.split('|'))
     es=[e for e in edges.values() if {e['a'],e['b']}==x_]
+    # 손 표는 최종 DB의 ID로 적는다. 뒤에서 나뉘는 노드(node_split.json)의 새 ID는 여기서는 나누기 전 노드다(옮길 노선의 칸만. 9회차: 浅草 都電–吾妻橋一丁目)
+    if not es and any(n_ in _SPNEW for n_ in x_):
+        k_='|'.join(_SPNEW[n_][0] if n_ in _SPNEW else n_ for n_ in k_.split('|'));x_=set(k_.split('|'))
+        es=[e for e in edges.values() if {e['a'],e['b']}==x_ and e.get('line') in set().union(*[_SPNEW[n_][1] for n_ in _SPNEW if _SPNEW[n_][0] in x_])] or [e for e in edges.values() if {e['a'],e['b']}==x_]
     # 옛 선로(지선 계통·alt)가 같은 두 역을 바로 이으면 본선 쪽이다
     if len(es)>1:es=[e for e in es if not e.get('alt') and not e.get('route_only')]
     # 사이에 역이 새로 끼어들었으면(옛 자리 細倉, 新地中華街–メディカルセンター의 새 정류장) 두 역 사이 세 칸까지의 길에 같은 날을 준다
@@ -1397,7 +1404,10 @@ for rid_,r_ in sorted(routes.items()):
         k_=kms.get(e_['id'])
         km_=None if X_['km_cum'] is None or k_ is None else dround(X_['km_cum']-k_ if side_=='start' else X_['km_cum']+k_)
         vf_=yy_['valid_from'] if _lo(yy_['valid_from'])>f0_ else min((y['valid_from'] for y in L_),key=_lo)
-        row_=dict(route_id=rid_,seq=0,node_id=yy_['node_id'],km_cum=km_,is_stop=yy_['is_stop'],valid_from=vf_,valid_to=_fst0[x_],lead_until=_fst0[x_])
+        # 앞 역 행은 이 계통의 그 끝 행보다 오래가지 않는다. 끝 노드가 이 계통이 끝난 뒤에야 다른 계통에서 처음 서면(伊敷線 옛 선로 新照院: 옛 계통 끝 1952-08-10,
+        # 새 선로에서 [1952-08-10..1962-12-31]부터 정차) 앞 역 행이 계통 끝을 넘어 남았다 (9회차 DB-09)
+        lu_=X_['valid_to'] if X_['valid_to'] not in (None,'ongoing') and _lo(X_['valid_to'])<=_lo(_fst0[x_]) else _fst0[x_]
+        row_=dict(route_id=rid_,seq=0,node_id=yy_['node_id'],km_cum=km_,is_stop=yy_['is_stop'],valid_from=vf_,valid_to=lu_,lead_until=lu_)
         if side_=='start':
             for y in L_:y['seq']+=1
             row_['seq']=0;L_.insert(0,row_)
@@ -1405,11 +1415,11 @@ for rid_,r_ in sorted(routes.items()):
             row_['seq']=L_[-1]['seq']+1;L_.append(row_)
         stops.append(row_)
         route_edges[rid_]=list(route_edges.get(rid_,()))+[e_]
-        _LEAD_EIV[(rid_,e_['id'])]=(vf_,_fst0[x_])
+        _LEAD_EIV[(rid_,e_['id'])]=(vf_,lu_)
         # 그 기간 그 칸은 이 계통 몫이다. 칸을 빌려 준 같은 노선 계통에서는 그 기간 빼서 그쪽 끝도 앞 역이 되게 한다(키쿠치선 본선 1995 전 끝 쿠로이시)
         for rid3_ in [q_ for q_ in _byr0 if q_!=rid_ and routes[q_]['line']==r_['line'] and any(e3['id']==e_['id'] for e3 in route_edges.get(q_,()))]:
-            _LEAD_TAKE[(rid3_,e_['id'])]=(vf_,_fst0[x_]);_LEAD_BY[(rid3_,e_['id'])]=rid_
-        _lead_n+=1;WARN['lead_rows'].append((rid_,side_,x_,yy_['node_id'],vf_,_fst0[x_]))
+            _LEAD_TAKE[(rid3_,e_['id'])]=(vf_,lu_);_LEAD_BY[(rid3_,e_['id'])]=rid_
+        _lead_n+=1;WARN['lead_rows'].append((rid_,side_,x_,yy_['node_id'],vf_,lu_))
 print('그날 없던 끝 역 대신 앞 역을 기점으로',_lead_n,WARN['lead_rows'][:10])
 # 오늘 영업하는 계통의 km 원점은 공식 기점(오늘 서는 첫 공개 정차역)이다. 기점 쪽 구간이 폐지돼 원점이 폐역이면(石川線 白菊町, 京津線 京津三条,
 # 播但線 飾磨港) 첫 현행 정차역을 0.0으로 옮기고 폐지 구간은 음수 km로 둔다 (2회차 종합 K20). 원점이 숨은 분기점·신호장이거나 그 역의 선로가 아직 살아 있으면 그대로다

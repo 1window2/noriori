@@ -403,7 +403,15 @@
   "a_yokkaichi": "DB n_yokkaichi_kintetsu(四日市, 1922-03-01~1956-09-23, 名古屋線 seq 24)와 같은 역(1956 선형 변경 전 옛 四日市). 열람 전용 행 삭제. (열람 전용 2회차 조사 2026-11-13; r2out/archive)",
 "a_arata_kakamigahara": "各務原線 安良田 두 벌 중복: a_arata와 같은 이름·km·기간. a_arata만 남김 (8회차 W2 2026-11-15; audit3 chubu_2-17)",
   "a_sekisho_yubari_kaede": "石勝線 rev110939982 노선도의 夕張町丁未는 北炭 夕張炭礦 専用鉄道(新夕張–夕張丁未) 乗降場이 夕張–楓 사이로 잘못 붙은 행(같은 노선도의 高松·新清水沢 행과 같은 꼴, 앞 역 夕張가 石勝線 계통에 없음). 읽기 없는 역도 되살리는 규칙(사용자 결정 2026-11-16)으로 생겨 뺌 (9회차 N)",
-  "a_yubari_line_noborikawa_branch_shin_yubari_kaede_old": "夕張町丁未는 北炭 夕張炭礦 専用鉄道 乗降場. 이름이 같은 新夕張에 잘못 붙어 登川支線에 들어온 행(高松 행과 같은 꼴, 여객 営業キロ 없음). 읽기 없는 역도 되살리는 규칙(사용자 결정 2026-11-16)으로 생겨 뺌 (9회차 N)"
+  "a_yubari_line_noborikawa_branch_shin_yubari_kaede_old": "夕張町丁未는 北炭 夕張炭礦 専用鉄道 乗降場. 이름이 같은 新夕張에 잘못 붙어 登川支線에 들어온 행(高松 행과 같은 꼴, 여객 営業キロ 없음). 읽기 없는 역도 되살리는 규칙(사용자 결정 2026-11-16)으로 생겨 뺌 (9회차 N)",
+  "a_muroran_main_hayakita_abira": "위키 노선도(BS) 줄을 정차역으로 잘못 읽은 행(역 아이콘 BHF·HST가 아님): ja.wikipedia 室蘭本線 rev110959208 노선도 「早来鉄道 1922-1951」는 이어지는 노선 이름표(exSTRr). 早来鉄道는 열람 전용 노선 쪽에 둠 (9회차 DB-04, 연구 원자료 audit9/R5_dbfacts)",
+  "a_nemurotakushokutetsudou": "위키 노선도(BS) 줄을 정차역으로 잘못 읽은 행(역 아이콘 BHF·HST가 아님): ja.wikipedia 根室本線 rev110395326 노선도 「根室拓殖鉄道 1929-1959」는 이어지는 노선 이름표(exKHSTeq 줄의 노선 이름). 根室拓殖鉄道는 기록 노선 l_nemurotakushoku_railway_line이 따로 있음 (9회차 DB-04, 연구 원자료 audit9/R5_dbfacts)",
+  "a_yoro_kuwana_yoro_harima": "위키 노선도(BS) 줄을 정차역으로 잘못 읽은 행(역 아이콘 BHF·HST가 아님): ja.wikipedia 養老鉄道養老線 rev111579867 노선도 「桑名電軌 -1944」는 이어지는 노선 이름표(uexKBHFeq 줄의 노선 이름). 桑名電軌는 열람 전용 노선 a_kuwanadenki (9회차 DB-04, 연구 원자료 audit9/R5_dbfacts)",
+  "a_kure_akiaga_kure": "위키 노선도(BS) 줄을 정차역으로 잘못 읽은 행(역 아이콘 BHF·HST가 아님): ja.wikipedia Template:呉線路線図 「exKBSTeq 呉海軍工廠 -1945」는 전용 측선 끝(KBST), 여객 정차역 아님 (9회차 DB-04, 연구 원자료 audit9/R5_dbfacts)",
+  "a_kure_hiro_shin_hiro": "위키 노선도(BS) 줄을 정차역으로 잘못 읽은 행(역 아이콘 BHF·HST가 아님): ja.wikipedia Template:呉線路線図 「exKBSTe 廣海軍工廠 -1945」는 전용 측선 끝(KBST), 여객 정차역 아님 (9회차 DB-04, 연구 원자료 audit9/R5_dbfacts)",
+  "a_koya_kii_shimizu_kamuro": "위키 노선도(BS) 줄을 정차역으로 잘못 읽은 행(역 아이콘 BHF·HST가 아님): ja.wikipedia 南海高野線 rev110646583 노선도 「exKBSTaq 南馬場砂利採取場 -1955頃」는 자갈 채취 측선 끝(KBST), 여객 정차역 아님 (9회차 DB-04, 연구 원자료 audit9/R5_dbfacts)",
+  "a_ome_tachikawa_nishi_tachikawa_second": "위키 노선도(BS) 줄을 정차역으로 잘못 읽은 행(역 아이콘 BHF·HST가 아님): ja.wikipedia 青梅線 rev111440078 「貨物支線 立川駅 - 上古新田駅間…上古新田荷扱所が廃止」 — 화물 지선의 荷扱所, 여객 정차역 아님 (9회차 DB-04, 연구 원자료 audit9/R5_dbfacts)",
+  "a_shidahama": "磐越西線 노선도의 「志田浜乗車場 -1967」는 기록 노드 n_shidahama(志田浜 仮乗降場 1962-07-20~1967-08-21)와 같은 시설의 이중 수록: ja.wikipedia 磐越西線 rev111454759 연표 「7月20日：志田浜仮乗降場新設」「8月21日：志田浜仮乗降場廃止」(중간, 曽根 인용) (9회차 DB-04, 연구 원자료 audit9/R5_dbfacts)"
 },
  "stop_closed": {
   "a_keisei_main_hakubutsukan_dobutsuen_nippori_keisei": {"date": "1947-08-21", "legal_abolition": "1953-02-23", "why": "ja.wikipedia 「寛永寺坂駅」 oldid=110582440 역 문서 연혁(중간): 1945年（昭和20年）6月10日 - 営業休止。; 1947年（昭和22年）8月21日 - 休止。; 1946年（昭和21年）11月1日 - 営業再開。 마지막 휴지 1947-08-21, 폐지 1953-02-23 (폐역 전수 대조 2026-11-20)"},
