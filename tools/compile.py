@@ -1,6 +1,9 @@
 # -*- coding: utf-8 -*-
 # data/source를 컴파일해 build/master.sqlite, build/names.sqlite, build/report.json을 만든다
 import sys,os,json,sqlite3,collections,heapq,re,math
+# 컴파일은 나무위키 표(data/imports, 로컬에만 있음)를 읽지 않는다. ko 모듈은 적재할 때 이 값을 보므로 어떤 import보다 앞에서 한 번만 정한다
+# (imports가 있는 로컬과 없는 CI의 결과가 같아야 한다. 9회차 점검 A13)
+os.environ['NW_OFF']='1'
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from rules import FLOOR
@@ -1600,7 +1603,6 @@ for nd_,rows_ in _RNH.items():
         names.append(dict(entity_type='node',id=nd_,lang='ja',text=r_[0],source='hand',valid_from=r_[1],valid_to=r_[2],**({'kana':_kk} if _kk else {}),**_lk));_late+=1
         if _kk:
             # 나무위키 표(data/imports)는 깨끗한 체크아웃에 없다. 빌드마다 같은 이름이 나오게 규칙 표기만 쓴다(아래 계통 이름 채우기와 같음)
-            os.environ['NW_OFF']='1'
             import ko as _ko1,en_rules as _en1
             names.append(dict(entity_type='node',id=nd_,lang='ko',text=_ko1.station(_kk,r_[0]),source='rule',valid_from=r_[1],valid_to=r_[2],checked=TODAY,**_lk))
             _e1=_en1.station_reading(_kk,r_[0]);_e1=_en1.fix_station(r_[0],_kk,_e1,{}) or _e1
@@ -1616,7 +1618,6 @@ for y in list(names):
     _kk=_LATE_KANA.get(y['id']+'|'+y['text'])
     if not _kk:continue
     y['kana']=_kk;_okfill.append((y['id'],y['text']))
-    os.environ['NW_OFF']='1'
     import ko as _ko1,en_rules as _en1
     _lk={'line':y['line']} if y.get('line') else {}
     if (y['id'],'ko',y.get('line'),y.get('valid_from'),y.get('valid_to')) not in _kokey:
@@ -5844,7 +5845,6 @@ for st_ in (json.load(open(_ssp,encoding='utf-8')) if os.path.exists(_ssp) else 
                 elif _ok_ and not _ob_ and _MARK_FULL_KANA.get(st_['name'][len(own_):]):_ob_=_ok_;_ok_=_ok_+_MARK_FULL_KANA[st_['name'][len(own_):]]
                 for lang_,fmt_ in MARK[kd_].items():
                     if _ok_ and _ob_ and lang_!='ja':
-                        os.environ['NW_OFF']='1'
                         import ko as _ko2,en_rules as _en2
                         t_=fmt_.format(_ko2.station(_ob_,own_) if lang_=='ko' else (_en2.fix_station(own_,_ob_,_en2.station_reading(_ob_,own_),{}) or _en2.station_reading(_ob_,own_)))
                         out_names_.append(dict(entity_type='node',id=nd_,lang=lang_,text=t_,kana=None,source='rule',line=ln_,valid_from=a_,valid_to=None if b_=='9999-12-31' else b_,**({'route':ro_} if ro_ else {})))
@@ -5867,7 +5867,6 @@ for st_ in (json.load(open(_ssp,encoding='utf-8')) if os.path.exists(_ssp) else 
                     kana_=None;src_='ja_as_is' if base_.get('source')=='ja_as_is' else 'rule'
                     # 같은 글자 행의 읽기로 일본어 읽기가 생겼으면 한국어·영어도 그 읽기로 규칙 표기한다
                     if src_=='ja_as_is' and _bk_:
-                        os.environ['NW_OFF']='1'
                         import ko as _ko2,en_rules as _en2
                         _bt_=ja_['text']
                         base_=dict(text=_ko2.station(_bk_,_bt_) if lang_=='ko' else (_en2.fix_station(_bt_,_bk_,_en2.station_reading(_bk_,_bt_),{}) or _en2.station_reading(_bk_,_bt_)));src_='rule'
@@ -5925,7 +5924,6 @@ for lang_ in ('ko','en'):
 # 그래도 이름이 없는 계통은 끝 역이 숨은 노드(신호소·분기점·연결선 갈래)다. 계통 읽기(kana_fix.json)로 양쪽을 규칙 표기한다.
 # 같은 표기·같은 읽기의 공개 역 이름(나무위키·위키데이터)이 있으면 그 이름을 쓰고, 신호소·분기점 꼬리와 （○○方）·（通過） 주석은 번역한다
 # 나무위키 표(data/imports)는 깨끗한 체크아웃에 없다. 빌드마다 같은 이름이 나오게 규칙 표기만 쓴다
-os.environ['NW_OFF']='1'
 import ko as _ko,en_rules as _en
 _kf0=json.load(open(os.path.join(ROOT,'data','overrides','kana_fix.json'),encoding='utf-8'))
 _jk={}
