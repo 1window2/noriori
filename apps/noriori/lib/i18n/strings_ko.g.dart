@@ -1338,6 +1338,9 @@ class Translations$deleted$ko {
 	/// ko: '삭제한 기록 없음'
 	String get empty => '삭제한 기록 없음';
 
+	/// ko: '삭제 후 $days일간 복원 가능'
+	String keep({required Object days}) => '삭제 후 ${days}일간 복원 가능';
+
 	/// ko: '되살리기'
 	String get restore => '되살리기';
 
@@ -1357,8 +1360,8 @@ class Translations$deleted$ko {
 		other: '기록 ${n}건 삭제',
 	);
 
-	/// ko: '$file에서 가져온 기록 모두 삭제. 설정의 삭제한 기록에서 복원 가능'
-	String fileDeleteBody({required Object file}) => '${file}에서 가져온 기록 모두 삭제. 설정의 삭제한 기록에서 복원 가능';
+	/// ko: '$file에서 가져온 기록 모두 삭제. 설정의 삭제한 기록에서 $days일간 복원 가능'
+	String fileDeleteBody({required Object file, required Object days}) => '${file}에서 가져온 기록 모두 삭제. 설정의 삭제한 기록에서 ${days}일간 복원 가능';
 
 	/// ko: '삭제'
 	String get fileDeleteConfirm => '삭제';
@@ -2608,12 +2611,13 @@ extension on Translations {
 			'deleted.fileOldest' => '예전에 가져온 기록',
 			'deleted.title' => '삭제한 기록',
 			'deleted.empty' => '삭제한 기록 없음',
+			'deleted.keep' => ({required Object days}) => '삭제 후 ${days}일간 복원 가능',
 			'deleted.restore' => '되살리기',
 			'deleted.restored' => '기록 복원됨',
 			'deleted.fileRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건', ), 
 			'deleted.fileDelete' => '이 파일 기록 모두 지우기',
 			'deleted.fileDeleteTitle' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 삭제', ), 
-			'deleted.fileDeleteBody' => ({required Object file}) => '${file}에서 가져온 기록 모두 삭제. 설정의 삭제한 기록에서 복원 가능',
+			'deleted.fileDeleteBody' => ({required Object file, required Object days}) => '${file}에서 가져온 기록 모두 삭제. 설정의 삭제한 기록에서 ${days}일간 복원 가능',
 			'deleted.fileDeleteConfirm' => '삭제',
 			'deleted.fileDeleteCancel' => '취소',
 			'deleted.fileDeleted' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 삭제됨', ), 
@@ -2707,9 +2711,9 @@ extension on Translations {
 			'mapSheet.closed' => '폐선',
 			'prefNames.0' => '홋카이도',
 			'prefNames.1' => '아오모리',
-			'prefNames.2' => '이와테',
 			_ => null,
 		} ?? switch (path) {
+			'prefNames.2' => '이와테',
 			'prefNames.3' => '미야기',
 			'prefNames.4' => '아키타',
 			'prefNames.5' => '야마가타',

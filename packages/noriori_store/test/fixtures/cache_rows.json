@@ -1,0 +1,4345 @@
+{
+ "apply": {
+  "trip": [
+   {
+    "_rowid": 1,
+    "created_at": 1,
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "trip",
+    "note": null,
+    "title": "여행",
+    "updated_at": 1000
+   }
+  ],
+  "ride": [
+   {
+    "_rowid": 1,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2015-03-15",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "a",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1001
+   },
+   {
+    "_rowid": 2,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2019-XX-XX",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "b",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 3,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "c",
+    "import_raw": null,
+    "import_source": null,
+    "note": "깨짐",
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 4,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "d",
+    "import_raw": null,
+    "import_source": null,
+    "note": "모름",
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 5,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "e",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 6,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2020-01-02",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "t1",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": "trip",
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 7,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2020-01-03",
+    "deleted_at": 900,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "t2",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": "trip",
+    "updated_at": 1000
+   }
+  ],
+  "ride_leg": [
+   {
+    "_rowid": 3,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "b",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 4,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "b",
+    "route_id": "r_a",
+    "seq": 1,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 5,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "b",
+    "route_id": "r_a",
+    "seq": 2,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 6,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "b",
+    "route_id": "r_a",
+    "seq": 3,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 7,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "c",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 8,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "d",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 9,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 10,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 1,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 11,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 2,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 12,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t2",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 13,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   }
+  ],
+  "visit": [
+   {
+    "_rowid": 1,
+    "created_at": 1,
+    "date_input": "2015-03-14",
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "v1",
+    "node_explicit": 1,
+    "node_id": "n_v1",
+    "node_label": "v1",
+    "note": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 2,
+    "created_at": 1,
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "v2",
+    "node_explicit": 1,
+    "node_id": "n_v2",
+    "node_label": "v2",
+    "note": "깨짐",
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 3,
+    "created_at": 1,
+    "date_input": null,
+    "deleted_at": 900,
+    "device_id": "d",
+    "id": "v3",
+    "node_explicit": 1,
+    "node_id": "n_v3",
+    "node_label": "v3",
+    "note": null,
+    "updated_at": 1000
+   }
+  ],
+  "change_report": [],
+  "cache_state": [],
+  "ride_cache": [
+   {
+    "_rowid": 2,
+    "date": "2019-XX-XX",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2019-XX-XX",
+    "km10": 40,
+    "resolve_status": "partial",
+    "ride_id": "b"
+   },
+   {
+    "_rowid": 3,
+    "date": null,
+    "effective_hi": null,
+    "effective_lo": null,
+    "km10": null,
+    "resolve_status": "error",
+    "ride_id": "c"
+   },
+   {
+    "_rowid": 4,
+    "date": null,
+    "effective_hi": null,
+    "effective_lo": null,
+    "km10": null,
+    "resolve_status": "needs_input",
+    "ride_id": "d"
+   },
+   {
+    "_rowid": 5,
+    "date": null,
+    "effective_hi": null,
+    "effective_lo": null,
+    "km10": 0,
+    "resolve_status": "ok",
+    "ride_id": "e"
+   },
+   {
+    "_rowid": 6,
+    "date": "2020-01-02",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2020-01-02",
+    "km10": 30,
+    "resolve_status": "partial",
+    "ride_id": "t1"
+   },
+   {
+    "_rowid": 7,
+    "date": "2015-03-15",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2015-03-15",
+    "km10": 10,
+    "resolve_status": "ok",
+    "ride_id": "a"
+   }
+  ],
+  "ride_leg_cache": [
+   {
+    "_rowid": 3,
+    "km10": 10,
+    "line_id": "l_a",
+    "ride_id": "b",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 4,
+    "km10": 11,
+    "line_id": "l_a",
+    "ride_id": "b",
+    "route_id": "r_a",
+    "seq": 1
+   },
+   {
+    "_rowid": 5,
+    "km10": 12,
+    "line_id": "l_a",
+    "ride_id": "b",
+    "route_id": "r_a",
+    "seq": 2
+   },
+   {
+    "_rowid": 6,
+    "km10": 13,
+    "line_id": "l_a",
+    "ride_id": "b",
+    "route_id": "r_a",
+    "seq": 3
+   },
+   {
+    "_rowid": 7,
+    "km10": 10,
+    "line_id": "l_a",
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 8,
+    "km10": 11,
+    "line_id": "l_a",
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 1
+   },
+   {
+    "_rowid": 9,
+    "km10": 12,
+    "line_id": "l_a",
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 2
+   },
+   {
+    "_rowid": 10,
+    "km10": 10,
+    "line_id": "l_a",
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 0
+   }
+  ],
+  "ride_edge": [
+   {
+    "_rowid": 7,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "b",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 8,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "b",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 9,
+    "edge": 2,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "b",
+    "unit_off": 1,
+    "unit_on": 0
+   },
+   {
+    "_rowid": 10,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "b",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 11,
+    "edge": 2,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "b",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 12,
+    "edge": 3,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "b",
+    "unit_off": 1,
+    "unit_on": 0
+   },
+   {
+    "_rowid": 13,
+    "edge": 2,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 2,
+    "ride_id": "b",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 14,
+    "edge": 3,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 2,
+    "ride_id": "b",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 15,
+    "edge": 4,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 2,
+    "ride_id": "b",
+    "unit_off": 1,
+    "unit_on": 0
+   },
+   {
+    "_rowid": 16,
+    "edge": 3,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 3,
+    "ride_id": "b",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 17,
+    "edge": 4,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 3,
+    "ride_id": "b",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 18,
+    "edge": 5,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 3,
+    "ride_id": "b",
+    "unit_off": 1,
+    "unit_on": 0
+   },
+   {
+    "_rowid": 19,
+    "edge": 4,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "t1",
+    "unit_off": 1,
+    "unit_on": 0
+   },
+   {
+    "_rowid": 20,
+    "edge": 5,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "t1",
+    "unit_off": 2,
+    "unit_on": 1
+   },
+   {
+    "_rowid": 21,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "t1",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 22,
+    "edge": 5,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "t1",
+    "unit_off": 1,
+    "unit_on": 0
+   },
+   {
+    "_rowid": 23,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "t1",
+    "unit_off": 2,
+    "unit_on": 1
+   },
+   {
+    "_rowid": 24,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "t1",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 25,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 2,
+    "ride_id": "t1",
+    "unit_off": 1,
+    "unit_on": 0
+   },
+   {
+    "_rowid": 26,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 2,
+    "ride_id": "t1",
+    "unit_off": 2,
+    "unit_on": 1
+   },
+   {
+    "_rowid": 27,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 2,
+    "ride_id": "t1",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 28,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "a",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 29,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "a",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 30,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "a",
+    "unit_off": 5,
+    "unit_on": 4
+   }
+  ],
+  "ride_node": [
+   {
+    "_rowid": 5,
+    "node": "n_a",
+    "ride_id": "b",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 6,
+    "node": "n_p0",
+    "ride_id": "b",
+    "role": "passed"
+   },
+   {
+    "_rowid": 7,
+    "node": "n_p1",
+    "ride_id": "b",
+    "role": "passed"
+   },
+   {
+    "_rowid": 8,
+    "node": "n_p2",
+    "ride_id": "b",
+    "role": "passed"
+   },
+   {
+    "_rowid": 9,
+    "node": "n_p3",
+    "ride_id": "b",
+    "role": "passed"
+   },
+   {
+    "_rowid": 10,
+    "node": "n_b",
+    "ride_id": "b",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 11,
+    "node": "n_a",
+    "ride_id": "e",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 12,
+    "node": "n_b",
+    "ride_id": "e",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 13,
+    "node": "n_a",
+    "ride_id": "t1",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 14,
+    "node": "n_p0",
+    "ride_id": "t1",
+    "role": "passed"
+   },
+   {
+    "_rowid": 15,
+    "node": "n_p1",
+    "ride_id": "t1",
+    "role": "passed"
+   },
+   {
+    "_rowid": 16,
+    "node": "n_p2",
+    "ride_id": "t1",
+    "role": "passed"
+   },
+   {
+    "_rowid": 17,
+    "node": "n_b",
+    "ride_id": "t1",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 18,
+    "node": "n_a",
+    "ride_id": "a",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 19,
+    "node": "n_p0",
+    "ride_id": "a",
+    "role": "passed"
+   },
+   {
+    "_rowid": 20,
+    "node": "n_b",
+    "ride_id": "a",
+    "role": "alighted"
+   }
+  ],
+  "visit_cache": [
+   {
+    "_rowid": 1,
+    "date": "2015-03-14",
+    "group_id": "g_n_v1_10",
+    "visit_id": "v1"
+   },
+   {
+    "_rowid": 2,
+    "date": null,
+    "group_id": null,
+    "visit_id": "v2"
+   }
+  ]
+ },
+ "apply2": {
+  "trip": [
+   {
+    "_rowid": 1,
+    "created_at": 1,
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "trip",
+    "note": null,
+    "title": "여행",
+    "updated_at": 1000
+   }
+  ],
+  "ride": [
+   {
+    "_rowid": 1,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2015-03-15",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "a",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1001
+   },
+   {
+    "_rowid": 2,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2019-05-XX",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "b",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 3,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "c",
+    "import_raw": null,
+    "import_source": null,
+    "note": "깨짐",
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 4,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "d",
+    "import_raw": null,
+    "import_source": null,
+    "note": "모름",
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 5,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "e",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 6,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2020-01-02",
+    "deleted_at": 1500,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "t1",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": "trip",
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 7,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2020-01-03",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "t2",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": "trip",
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 8,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "f",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 2000
+   }
+  ],
+  "ride_leg": [
+   {
+    "_rowid": 7,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "c",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 8,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "d",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 13,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 14,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "b",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 15,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 16,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 1,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 17,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 2,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 18,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t2",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 19,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "f",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 20,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "f",
+    "route_id": "r_a",
+    "seq": 1,
+    "to_label": "B",
+    "to_node": "n_b"
+   }
+  ],
+  "visit": [
+   {
+    "_rowid": 1,
+    "created_at": 1,
+    "date_input": "2015-03-14",
+    "deleted_at": 1500,
+    "device_id": "d",
+    "id": "v1",
+    "node_explicit": 1,
+    "node_id": "n_v1",
+    "node_label": "v1",
+    "note": null,
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 2,
+    "created_at": 1,
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "v2",
+    "node_explicit": 1,
+    "node_id": "n_v2",
+    "node_label": "v2",
+    "note": "깨짐",
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 3,
+    "created_at": 1,
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "v3",
+    "node_explicit": 1,
+    "node_id": "n_v3",
+    "node_label": "v3",
+    "note": null,
+    "updated_at": 2000
+   }
+  ],
+  "change_report": [],
+  "cache_state": [],
+  "ride_cache": [
+   {
+    "_rowid": 3,
+    "date": null,
+    "effective_hi": null,
+    "effective_lo": null,
+    "km10": null,
+    "resolve_status": "error",
+    "ride_id": "c"
+   },
+   {
+    "_rowid": 4,
+    "date": null,
+    "effective_hi": null,
+    "effective_lo": null,
+    "km10": null,
+    "resolve_status": "needs_input",
+    "ride_id": "d"
+   },
+   {
+    "_rowid": 5,
+    "date": null,
+    "effective_hi": null,
+    "effective_lo": null,
+    "km10": 0,
+    "resolve_status": "ok",
+    "ride_id": "e"
+   },
+   {
+    "_rowid": 7,
+    "date": "2015-03-15",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2015-03-15",
+    "km10": 10,
+    "resolve_status": "ok",
+    "ride_id": "a"
+   },
+   {
+    "_rowid": 8,
+    "date": "2019-05-XX",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2019-05-XX",
+    "km10": 10,
+    "resolve_status": "ok",
+    "ride_id": "b"
+   },
+   {
+    "_rowid": 9,
+    "date": "2020-01-03",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2020-01-03",
+    "km10": 10,
+    "resolve_status": "ok",
+    "ride_id": "t2"
+   },
+   {
+    "_rowid": 10,
+    "date": null,
+    "effective_hi": null,
+    "effective_lo": null,
+    "km10": 20,
+    "resolve_status": "ok",
+    "ride_id": "f"
+   }
+  ],
+  "ride_leg_cache": [
+   {
+    "_rowid": 10,
+    "km10": 10,
+    "line_id": "l_a",
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 11,
+    "km10": 10,
+    "line_id": "l_a",
+    "ride_id": "b",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 12,
+    "km10": 10,
+    "line_id": "l_a",
+    "ride_id": "t2",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 13,
+    "km10": 10,
+    "line_id": "l_a",
+    "ride_id": "f",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 14,
+    "km10": 11,
+    "line_id": "l_a",
+    "ride_id": "f",
+    "route_id": "r_a",
+    "seq": 1
+   }
+  ],
+  "ride_edge": [
+   {
+    "_rowid": 28,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "a",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 29,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "a",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 30,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "a",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 31,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "b",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 32,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "b",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 33,
+    "edge": 2,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "b",
+    "unit_off": 1,
+    "unit_on": 0
+   },
+   {
+    "_rowid": 34,
+    "edge": 5,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "t2",
+    "unit_off": 2,
+    "unit_on": 1
+   },
+   {
+    "_rowid": 35,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "t2",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 36,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "t2",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 37,
+    "edge": 4,
+    "effective_hi": null,
+    "leg_seq": 0,
+    "ride_id": "f",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 38,
+    "edge": 5,
+    "effective_hi": null,
+    "leg_seq": 0,
+    "ride_id": "f",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 39,
+    "edge": 6,
+    "effective_hi": null,
+    "leg_seq": 0,
+    "ride_id": "f",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 40,
+    "edge": 5,
+    "effective_hi": null,
+    "leg_seq": 1,
+    "ride_id": "f",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 41,
+    "edge": 6,
+    "effective_hi": null,
+    "leg_seq": 1,
+    "ride_id": "f",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 42,
+    "edge": 0,
+    "effective_hi": null,
+    "leg_seq": 1,
+    "ride_id": "f",
+    "unit_off": 5,
+    "unit_on": 4
+   }
+  ],
+  "ride_node": [
+   {
+    "_rowid": 11,
+    "node": "n_a",
+    "ride_id": "e",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 12,
+    "node": "n_b",
+    "ride_id": "e",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 18,
+    "node": "n_a",
+    "ride_id": "a",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 19,
+    "node": "n_p0",
+    "ride_id": "a",
+    "role": "passed"
+   },
+   {
+    "_rowid": 20,
+    "node": "n_b",
+    "ride_id": "a",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 21,
+    "node": "n_a",
+    "ride_id": "b",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 22,
+    "node": "n_p0",
+    "ride_id": "b",
+    "role": "passed"
+   },
+   {
+    "_rowid": 23,
+    "node": "n_b",
+    "ride_id": "b",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 24,
+    "node": "n_a",
+    "ride_id": "t2",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 25,
+    "node": "n_p0",
+    "ride_id": "t2",
+    "role": "passed"
+   },
+   {
+    "_rowid": 26,
+    "node": "n_b",
+    "ride_id": "t2",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 27,
+    "node": "n_a",
+    "ride_id": "f",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 28,
+    "node": "n_p0",
+    "ride_id": "f",
+    "role": "passed"
+   },
+   {
+    "_rowid": 29,
+    "node": "n_p1",
+    "ride_id": "f",
+    "role": "passed"
+   },
+   {
+    "_rowid": 30,
+    "node": "n_b",
+    "ride_id": "f",
+    "role": "alighted"
+   }
+  ],
+  "visit_cache": [
+   {
+    "_rowid": 2,
+    "date": null,
+    "group_id": null,
+    "visit_id": "v2"
+   },
+   {
+    "_rowid": 3,
+    "date": null,
+    "group_id": "g_n_v3_10",
+    "visit_id": "v3"
+   }
+  ]
+ },
+ "merge_taken": 6,
+ "merge": {
+  "trip": [
+   {
+    "_rowid": 1,
+    "created_at": 1,
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "trip",
+    "note": null,
+    "title": "여행",
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 2,
+    "created_at": 5,
+    "deleted_at": null,
+    "device_id": "x",
+    "id": "trip2",
+    "note": null,
+    "title": "둘째",
+    "updated_at": 5
+   }
+  ],
+  "ride": [
+   {
+    "_rowid": 1,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2015-03-16",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "a",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 9000
+   },
+   {
+    "_rowid": 2,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2019-05-XX",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "b",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 3,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "c",
+    "import_raw": null,
+    "import_source": null,
+    "note": "깨짐",
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 4,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "d",
+    "import_raw": null,
+    "import_source": null,
+    "note": "모름",
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 5,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "e",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 6,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2020-01-02",
+    "deleted_at": 1500,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "t1",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": "trip",
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 7,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2020-01-03",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "t2",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": "trip",
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 8,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": 9000,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "f",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 9000
+   },
+   {
+    "_rowid": 9,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2021-01-01",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "g",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 50
+   }
+  ],
+  "ride_leg": [
+   {
+    "_rowid": 7,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "c",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 8,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "d",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 14,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "b",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 15,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 16,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 1,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 17,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 2,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 18,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t2",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 21,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 22,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 1,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 23,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 2,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 24,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "g",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 25,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "g",
+    "route_id": "r_a",
+    "seq": 1,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 26,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "f",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 27,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "f",
+    "route_id": "r_a",
+    "seq": 1,
+    "to_label": "B",
+    "to_node": "n_b"
+   }
+  ],
+  "visit": [
+   {
+    "_rowid": 1,
+    "created_at": 1,
+    "date_input": "2015-03-14",
+    "deleted_at": 1500,
+    "device_id": "d",
+    "id": "v1",
+    "node_explicit": 1,
+    "node_id": "n_v1",
+    "node_label": "v1",
+    "note": null,
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 2,
+    "created_at": 1,
+    "date_input": "2022-02-02",
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "v2",
+    "node_explicit": 1,
+    "node_id": "n_v2",
+    "node_label": "v2",
+    "note": null,
+    "updated_at": 9000
+   },
+   {
+    "_rowid": 3,
+    "created_at": 1,
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "v3",
+    "node_explicit": 1,
+    "node_id": "n_v3",
+    "node_label": "v3",
+    "note": null,
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 4,
+    "created_at": 1,
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "v4",
+    "node_explicit": 1,
+    "node_id": "n_v4",
+    "node_label": "v4",
+    "note": null,
+    "updated_at": 7
+   }
+  ],
+  "change_report": [],
+  "cache_state": [],
+  "ride_cache": [
+   {
+    "_rowid": 3,
+    "date": null,
+    "effective_hi": null,
+    "effective_lo": null,
+    "km10": null,
+    "resolve_status": "error",
+    "ride_id": "c"
+   },
+   {
+    "_rowid": 4,
+    "date": null,
+    "effective_hi": null,
+    "effective_lo": null,
+    "km10": null,
+    "resolve_status": "needs_input",
+    "ride_id": "d"
+   },
+   {
+    "_rowid": 5,
+    "date": null,
+    "effective_hi": null,
+    "effective_lo": null,
+    "km10": 0,
+    "resolve_status": "ok",
+    "ride_id": "e"
+   },
+   {
+    "_rowid": 8,
+    "date": "2019-05-XX",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2019-05-XX",
+    "km10": 10,
+    "resolve_status": "ok",
+    "ride_id": "b"
+   },
+   {
+    "_rowid": 9,
+    "date": "2020-01-03",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2020-01-03",
+    "km10": 10,
+    "resolve_status": "ok",
+    "ride_id": "t2"
+   },
+   {
+    "_rowid": 11,
+    "date": "2015-03-16",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2015-03-16",
+    "km10": 30,
+    "resolve_status": "partial",
+    "ride_id": "a"
+   },
+   {
+    "_rowid": 12,
+    "date": "2021-01-01",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2021-01-01",
+    "km10": 20,
+    "resolve_status": "ok",
+    "ride_id": "g"
+   }
+  ],
+  "ride_leg_cache": [
+   {
+    "_rowid": 11,
+    "km10": 10,
+    "line_id": "l_a",
+    "ride_id": "b",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 12,
+    "km10": 10,
+    "line_id": "l_a",
+    "ride_id": "t2",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 15,
+    "km10": 10,
+    "line_id": "l_a",
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 16,
+    "km10": 11,
+    "line_id": "l_a",
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 1
+   },
+   {
+    "_rowid": 17,
+    "km10": 12,
+    "line_id": "l_a",
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 2
+   },
+   {
+    "_rowid": 18,
+    "km10": 10,
+    "line_id": "l_a",
+    "ride_id": "g",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 19,
+    "km10": 11,
+    "line_id": "l_a",
+    "ride_id": "g",
+    "route_id": "r_a",
+    "seq": 1
+   }
+  ],
+  "ride_edge": [
+   {
+    "_rowid": 31,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "b",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 32,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "b",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 33,
+    "edge": 2,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "b",
+    "unit_off": 1,
+    "unit_on": 0
+   },
+   {
+    "_rowid": 34,
+    "edge": 5,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "t2",
+    "unit_off": 2,
+    "unit_on": 1
+   },
+   {
+    "_rowid": 35,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "t2",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 36,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "t2",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 43,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "a",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 44,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "a",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 45,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "a",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 46,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "a",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 47,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "a",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 48,
+    "edge": 2,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "a",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 49,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 2,
+    "ride_id": "a",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 50,
+    "edge": 2,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 2,
+    "ride_id": "a",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 51,
+    "edge": 3,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 2,
+    "ride_id": "a",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 52,
+    "edge": 5,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "g",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 53,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "g",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 54,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "g",
+    "unit_off": 1,
+    "unit_on": 0
+   },
+   {
+    "_rowid": 55,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "g",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 56,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "g",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 57,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "g",
+    "unit_off": 1,
+    "unit_on": 0
+   }
+  ],
+  "ride_node": [
+   {
+    "_rowid": 11,
+    "node": "n_a",
+    "ride_id": "e",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 12,
+    "node": "n_b",
+    "ride_id": "e",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 21,
+    "node": "n_a",
+    "ride_id": "b",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 22,
+    "node": "n_p0",
+    "ride_id": "b",
+    "role": "passed"
+   },
+   {
+    "_rowid": 23,
+    "node": "n_b",
+    "ride_id": "b",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 24,
+    "node": "n_a",
+    "ride_id": "t2",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 25,
+    "node": "n_p0",
+    "ride_id": "t2",
+    "role": "passed"
+   },
+   {
+    "_rowid": 26,
+    "node": "n_b",
+    "ride_id": "t2",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 31,
+    "node": "n_a",
+    "ride_id": "a",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 32,
+    "node": "n_p0",
+    "ride_id": "a",
+    "role": "passed"
+   },
+   {
+    "_rowid": 33,
+    "node": "n_p1",
+    "ride_id": "a",
+    "role": "passed"
+   },
+   {
+    "_rowid": 34,
+    "node": "n_p2",
+    "ride_id": "a",
+    "role": "passed"
+   },
+   {
+    "_rowid": 35,
+    "node": "n_b",
+    "ride_id": "a",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 36,
+    "node": "n_a",
+    "ride_id": "g",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 37,
+    "node": "n_p0",
+    "ride_id": "g",
+    "role": "passed"
+   },
+   {
+    "_rowid": 38,
+    "node": "n_p1",
+    "ride_id": "g",
+    "role": "passed"
+   },
+   {
+    "_rowid": 39,
+    "node": "n_b",
+    "ride_id": "g",
+    "role": "alighted"
+   }
+  ],
+  "visit_cache": [
+   {
+    "_rowid": 2,
+    "date": "2022-02-02",
+    "group_id": "g_n_v2_10",
+    "visit_id": "v2"
+   },
+   {
+    "_rowid": 3,
+    "date": null,
+    "group_id": "g_n_v3_10",
+    "visit_id": "v3"
+   },
+   {
+    "_rowid": 4,
+    "date": null,
+    "group_id": "g_n_v4_10",
+    "visit_id": "v4"
+   }
+  ]
+ },
+ "rebuild_first": {
+  "trip": [
+   {
+    "_rowid": 1,
+    "created_at": 1,
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "trip",
+    "note": null,
+    "title": "여행",
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 2,
+    "created_at": 5,
+    "deleted_at": null,
+    "device_id": "x",
+    "id": "trip2",
+    "note": null,
+    "title": "둘째",
+    "updated_at": 5
+   }
+  ],
+  "ride": [
+   {
+    "_rowid": 1,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2015-03-16",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "a",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 9000
+   },
+   {
+    "_rowid": 2,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2019-05-XX",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "b",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 3,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "c",
+    "import_raw": null,
+    "import_source": null,
+    "note": "깨짐",
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 4,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "d",
+    "import_raw": null,
+    "import_source": null,
+    "note": "모름",
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 5,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "e",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 6,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2020-01-02",
+    "deleted_at": 1500,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "t1",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": "trip",
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 7,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2020-01-03",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "t2",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": "trip",
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 8,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": 9000,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "f",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 9000
+   },
+   {
+    "_rowid": 9,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2021-01-01",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "g",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 50
+   }
+  ],
+  "ride_leg": [
+   {
+    "_rowid": 7,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "c",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 8,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "d",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 14,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "b",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 15,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 16,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 1,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 17,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 2,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 18,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t2",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 21,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 22,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 1,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 23,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 2,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 24,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "g",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 25,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "g",
+    "route_id": "r_a",
+    "seq": 1,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 26,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "f",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 27,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "f",
+    "route_id": "r_a",
+    "seq": 1,
+    "to_label": "B",
+    "to_node": "n_b"
+   }
+  ],
+  "visit": [
+   {
+    "_rowid": 1,
+    "created_at": 1,
+    "date_input": "2015-03-14",
+    "deleted_at": 1500,
+    "device_id": "d",
+    "id": "v1",
+    "node_explicit": 1,
+    "node_id": "n_v1",
+    "node_label": "v1",
+    "note": null,
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 2,
+    "created_at": 1,
+    "date_input": "2022-02-02",
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "v2",
+    "node_explicit": 1,
+    "node_id": "n_v2",
+    "node_label": "v2",
+    "note": null,
+    "updated_at": 9000
+   },
+   {
+    "_rowid": 3,
+    "created_at": 1,
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "v3",
+    "node_explicit": 1,
+    "node_id": "n_v3",
+    "node_label": "v3",
+    "note": null,
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 4,
+    "created_at": 1,
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "v4",
+    "node_explicit": 1,
+    "node_id": "n_v4",
+    "node_label": "v4",
+    "note": null,
+    "updated_at": 7
+   }
+  ],
+  "change_report": [],
+  "cache_state": [
+   {
+    "_rowid": 1,
+    "app_build": 1,
+    "edition": "e1",
+    "id": 1
+   }
+  ],
+  "ride_cache": [
+   {
+    "_rowid": 1,
+    "date": "2015-03-16",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2015-03-16",
+    "km10": 30,
+    "resolve_status": "partial",
+    "ride_id": "a"
+   },
+   {
+    "_rowid": 2,
+    "date": "2019-05-XX",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2019-05-XX",
+    "km10": 10,
+    "resolve_status": "ok",
+    "ride_id": "b"
+   },
+   {
+    "_rowid": 3,
+    "date": null,
+    "effective_hi": null,
+    "effective_lo": null,
+    "km10": null,
+    "resolve_status": "error",
+    "ride_id": "c"
+   },
+   {
+    "_rowid": 4,
+    "date": null,
+    "effective_hi": null,
+    "effective_lo": null,
+    "km10": null,
+    "resolve_status": "needs_input",
+    "ride_id": "d"
+   },
+   {
+    "_rowid": 5,
+    "date": null,
+    "effective_hi": null,
+    "effective_lo": null,
+    "km10": 0,
+    "resolve_status": "ok",
+    "ride_id": "e"
+   },
+   {
+    "_rowid": 6,
+    "date": "2020-01-03",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2020-01-03",
+    "km10": 10,
+    "resolve_status": "ok",
+    "ride_id": "t2"
+   },
+   {
+    "_rowid": 7,
+    "date": "2021-01-01",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2021-01-01",
+    "km10": 20,
+    "resolve_status": "ok",
+    "ride_id": "g"
+   }
+  ],
+  "ride_leg_cache": [
+   {
+    "_rowid": 1,
+    "km10": 10,
+    "line_id": "l_a",
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 2,
+    "km10": 11,
+    "line_id": "l_a",
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 1
+   },
+   {
+    "_rowid": 3,
+    "km10": 12,
+    "line_id": "l_a",
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 2
+   },
+   {
+    "_rowid": 4,
+    "km10": 10,
+    "line_id": "l_a",
+    "ride_id": "b",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 5,
+    "km10": 10,
+    "line_id": "l_a",
+    "ride_id": "t2",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 6,
+    "km10": 10,
+    "line_id": "l_a",
+    "ride_id": "g",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 7,
+    "km10": 11,
+    "line_id": "l_a",
+    "ride_id": "g",
+    "route_id": "r_a",
+    "seq": 1
+   }
+  ],
+  "ride_edge": [
+   {
+    "_rowid": 1,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "a",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 2,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "a",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 3,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "a",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 4,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "a",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 5,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "a",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 6,
+    "edge": 2,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "a",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 7,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 2,
+    "ride_id": "a",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 8,
+    "edge": 2,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 2,
+    "ride_id": "a",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 9,
+    "edge": 3,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 2,
+    "ride_id": "a",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 10,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "b",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 11,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "b",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 12,
+    "edge": 2,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "b",
+    "unit_off": 1,
+    "unit_on": 0
+   },
+   {
+    "_rowid": 13,
+    "edge": 5,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "t2",
+    "unit_off": 2,
+    "unit_on": 1
+   },
+   {
+    "_rowid": 14,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "t2",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 15,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "t2",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 16,
+    "edge": 5,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "g",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 17,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "g",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 18,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "g",
+    "unit_off": 1,
+    "unit_on": 0
+   },
+   {
+    "_rowid": 19,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "g",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 20,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "g",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 21,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "g",
+    "unit_off": 1,
+    "unit_on": 0
+   }
+  ],
+  "ride_node": [
+   {
+    "_rowid": 1,
+    "node": "n_a",
+    "ride_id": "a",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 2,
+    "node": "n_p0",
+    "ride_id": "a",
+    "role": "passed"
+   },
+   {
+    "_rowid": 3,
+    "node": "n_p1",
+    "ride_id": "a",
+    "role": "passed"
+   },
+   {
+    "_rowid": 4,
+    "node": "n_p2",
+    "ride_id": "a",
+    "role": "passed"
+   },
+   {
+    "_rowid": 5,
+    "node": "n_b",
+    "ride_id": "a",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 6,
+    "node": "n_a",
+    "ride_id": "b",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 7,
+    "node": "n_p0",
+    "ride_id": "b",
+    "role": "passed"
+   },
+   {
+    "_rowid": 8,
+    "node": "n_b",
+    "ride_id": "b",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 9,
+    "node": "n_a",
+    "ride_id": "e",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 10,
+    "node": "n_b",
+    "ride_id": "e",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 11,
+    "node": "n_a",
+    "ride_id": "t2",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 12,
+    "node": "n_p0",
+    "ride_id": "t2",
+    "role": "passed"
+   },
+   {
+    "_rowid": 13,
+    "node": "n_b",
+    "ride_id": "t2",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 14,
+    "node": "n_a",
+    "ride_id": "g",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 15,
+    "node": "n_p0",
+    "ride_id": "g",
+    "role": "passed"
+   },
+   {
+    "_rowid": 16,
+    "node": "n_p1",
+    "ride_id": "g",
+    "role": "passed"
+   },
+   {
+    "_rowid": 17,
+    "node": "n_b",
+    "ride_id": "g",
+    "role": "alighted"
+   }
+  ],
+  "visit_cache": [
+   {
+    "_rowid": 1,
+    "date": "2022-02-02",
+    "group_id": "g_n_v2_10",
+    "visit_id": "v2"
+   },
+   {
+    "_rowid": 2,
+    "date": null,
+    "group_id": "g_n_v3_10",
+    "visit_id": "v3"
+   },
+   {
+    "_rowid": 3,
+    "date": null,
+    "group_id": "g_n_v4_10",
+    "visit_id": "v4"
+   }
+  ]
+ },
+ "rebuild_changed": {
+  "trip": [
+   {
+    "_rowid": 1,
+    "created_at": 1,
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "trip",
+    "note": null,
+    "title": "여행",
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 2,
+    "created_at": 5,
+    "deleted_at": null,
+    "device_id": "x",
+    "id": "trip2",
+    "note": null,
+    "title": "둘째",
+    "updated_at": 5
+   }
+  ],
+  "ride": [
+   {
+    "_rowid": 1,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2015-03-16",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "a",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 9000
+   },
+   {
+    "_rowid": 2,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2019-05-XX",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "b",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 3,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "c",
+    "import_raw": null,
+    "import_source": null,
+    "note": "깨짐",
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 4,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "d",
+    "import_raw": null,
+    "import_source": null,
+    "note": "모름",
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 5,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "e",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 1000
+   },
+   {
+    "_rowid": 6,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2020-01-02",
+    "deleted_at": 1500,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "t1",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": "trip",
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 7,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2020-01-03",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "t2",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": "trip",
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 8,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": null,
+    "deleted_at": 9000,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "f",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 9000
+   },
+   {
+    "_rowid": 9,
+    "car_no": null,
+    "created_at": 1,
+    "dataset_version": "2026-11-02",
+    "date_input": "2021-01-01",
+    "deleted_at": null,
+    "device_id": "d",
+    "from_alighted": 1,
+    "id": "g",
+    "import_raw": null,
+    "import_source": null,
+    "note": null,
+    "service_id": null,
+    "times": null,
+    "to_alighted": 1,
+    "train_name": "はやぶさ3号",
+    "transfer_nodes": "[\"n_b\"]",
+    "trip_id": null,
+    "updated_at": 50
+   }
+  ],
+  "ride_leg": [
+   {
+    "_rowid": 7,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "c",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 8,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "d",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 14,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "b",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 15,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 16,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 1,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 17,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t1",
+    "route_id": "r_a",
+    "seq": 2,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 18,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "t2",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 21,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 22,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 1,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 23,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 2,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 24,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "g",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 25,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "g",
+    "route_id": "r_a",
+    "seq": 1,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 26,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "f",
+    "route_id": "r_a",
+    "seq": 0,
+    "to_label": "B",
+    "to_node": "n_b"
+   },
+   {
+    "_rowid": 27,
+    "direction": null,
+    "from_label": "A",
+    "from_node": "n_a",
+    "line_id": "l_a",
+    "line_label": "線",
+    "resolve_as_of": null,
+    "resolve_unknown": 0,
+    "ride_id": "f",
+    "route_id": "r_a",
+    "seq": 1,
+    "to_label": "B",
+    "to_node": "n_b"
+   }
+  ],
+  "visit": [
+   {
+    "_rowid": 1,
+    "created_at": 1,
+    "date_input": "2015-03-14",
+    "deleted_at": 1500,
+    "device_id": "d",
+    "id": "v1",
+    "node_explicit": 1,
+    "node_id": "n_v1",
+    "node_label": "v1",
+    "note": null,
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 2,
+    "created_at": 1,
+    "date_input": "2022-02-02",
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "v2",
+    "node_explicit": 1,
+    "node_id": "n_v2",
+    "node_label": "v2",
+    "note": null,
+    "updated_at": 9000
+   },
+   {
+    "_rowid": 3,
+    "created_at": 1,
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "v3",
+    "node_explicit": 1,
+    "node_id": "n_v3",
+    "node_label": "v3",
+    "note": null,
+    "updated_at": 2000
+   },
+   {
+    "_rowid": 4,
+    "created_at": 1,
+    "date_input": null,
+    "deleted_at": null,
+    "device_id": "d",
+    "id": "v4",
+    "node_explicit": 1,
+    "node_id": "n_v4",
+    "node_label": "v4",
+    "note": null,
+    "updated_at": 7
+   }
+  ],
+  "change_report": [
+   {
+    "_rowid": 1,
+    "body": "[{\"line\":\"l_a\",\"label\":\"線\",\"before\":30,\"after\":39},{\"line\":\"l_a\",\"label\":\"線\",\"before\":10,\"after\":13},{\"line\":\"l_a\",\"label\":\"線\",\"before\":10,\"after\":13},{\"line\":\"l_a\",\"label\":\"線\",\"before\":20,\"after\":26}]",
+    "created_at": 3000,
+    "deleted_at": null,
+    "device_id": "",
+    "edition": "e2",
+    "id": "change-e2-1",
+    "updated_at": 3000
+   }
+  ],
+  "cache_state": [
+   {
+    "_rowid": 1,
+    "app_build": 1,
+    "edition": "e2",
+    "id": 1
+   }
+  ],
+  "ride_cache": [
+   {
+    "_rowid": 1,
+    "date": "2015-03-16",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2015-03-16",
+    "km10": 39,
+    "resolve_status": "partial",
+    "ride_id": "a"
+   },
+   {
+    "_rowid": 2,
+    "date": "2019-05-XX",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2019-05-XX",
+    "km10": 13,
+    "resolve_status": "ok",
+    "ride_id": "b"
+   },
+   {
+    "_rowid": 3,
+    "date": null,
+    "effective_hi": null,
+    "effective_lo": null,
+    "km10": null,
+    "resolve_status": "error",
+    "ride_id": "c"
+   },
+   {
+    "_rowid": 4,
+    "date": null,
+    "effective_hi": null,
+    "effective_lo": null,
+    "km10": null,
+    "resolve_status": "needs_input",
+    "ride_id": "d"
+   },
+   {
+    "_rowid": 5,
+    "date": null,
+    "effective_hi": null,
+    "effective_lo": null,
+    "km10": 0,
+    "resolve_status": "ok",
+    "ride_id": "e"
+   },
+   {
+    "_rowid": 6,
+    "date": "2020-01-03",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2020-01-03",
+    "km10": 13,
+    "resolve_status": "ok",
+    "ride_id": "t2"
+   },
+   {
+    "_rowid": 7,
+    "date": "2021-01-01",
+    "effective_hi": "2026-12-03",
+    "effective_lo": "2021-01-01",
+    "km10": 26,
+    "resolve_status": "ok",
+    "ride_id": "g"
+   }
+  ],
+  "ride_leg_cache": [
+   {
+    "_rowid": 1,
+    "km10": 13,
+    "line_id": "l_a",
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 2,
+    "km10": 14,
+    "line_id": "l_a",
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 1
+   },
+   {
+    "_rowid": 3,
+    "km10": 15,
+    "line_id": "l_a",
+    "ride_id": "a",
+    "route_id": "r_a",
+    "seq": 2
+   },
+   {
+    "_rowid": 4,
+    "km10": 13,
+    "line_id": "l_a",
+    "ride_id": "b",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 5,
+    "km10": 13,
+    "line_id": "l_a",
+    "ride_id": "t2",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 6,
+    "km10": 13,
+    "line_id": "l_a",
+    "ride_id": "g",
+    "route_id": "r_a",
+    "seq": 0
+   },
+   {
+    "_rowid": 7,
+    "km10": 14,
+    "line_id": "l_a",
+    "ride_id": "g",
+    "route_id": "r_a",
+    "seq": 1
+   }
+  ],
+  "ride_edge": [
+   {
+    "_rowid": 1,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "a",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 2,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "a",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 3,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "a",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 4,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "a",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 5,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "a",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 6,
+    "edge": 2,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "a",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 7,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 2,
+    "ride_id": "a",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 8,
+    "edge": 2,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 2,
+    "ride_id": "a",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 9,
+    "edge": 3,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 2,
+    "ride_id": "a",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 10,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "b",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 11,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "b",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 12,
+    "edge": 2,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "b",
+    "unit_off": 1,
+    "unit_on": 0
+   },
+   {
+    "_rowid": 13,
+    "edge": 5,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "t2",
+    "unit_off": 2,
+    "unit_on": 1
+   },
+   {
+    "_rowid": 14,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "t2",
+    "unit_off": 3,
+    "unit_on": 2
+   },
+   {
+    "_rowid": 15,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "t2",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 16,
+    "edge": 5,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "g",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 17,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "g",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 18,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 0,
+    "ride_id": "g",
+    "unit_off": 1,
+    "unit_on": 0
+   },
+   {
+    "_rowid": 19,
+    "edge": 6,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "g",
+    "unit_off": 4,
+    "unit_on": 3
+   },
+   {
+    "_rowid": 20,
+    "edge": 0,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "g",
+    "unit_off": 5,
+    "unit_on": 4
+   },
+   {
+    "_rowid": 21,
+    "edge": 1,
+    "effective_hi": "2026-12-03",
+    "leg_seq": 1,
+    "ride_id": "g",
+    "unit_off": 1,
+    "unit_on": 0
+   }
+  ],
+  "ride_node": [
+   {
+    "_rowid": 1,
+    "node": "n_a",
+    "ride_id": "a",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 2,
+    "node": "n_p0",
+    "ride_id": "a",
+    "role": "passed"
+   },
+   {
+    "_rowid": 3,
+    "node": "n_p1",
+    "ride_id": "a",
+    "role": "passed"
+   },
+   {
+    "_rowid": 4,
+    "node": "n_p2",
+    "ride_id": "a",
+    "role": "passed"
+   },
+   {
+    "_rowid": 5,
+    "node": "n_b",
+    "ride_id": "a",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 6,
+    "node": "n_a",
+    "ride_id": "b",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 7,
+    "node": "n_p0",
+    "ride_id": "b",
+    "role": "passed"
+   },
+   {
+    "_rowid": 8,
+    "node": "n_b",
+    "ride_id": "b",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 9,
+    "node": "n_a",
+    "ride_id": "e",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 10,
+    "node": "n_b",
+    "ride_id": "e",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 11,
+    "node": "n_a",
+    "ride_id": "t2",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 12,
+    "node": "n_p0",
+    "ride_id": "t2",
+    "role": "passed"
+   },
+   {
+    "_rowid": 13,
+    "node": "n_b",
+    "ride_id": "t2",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 14,
+    "node": "n_a",
+    "ride_id": "g",
+    "role": "alighted"
+   },
+   {
+    "_rowid": 15,
+    "node": "n_p0",
+    "ride_id": "g",
+    "role": "passed"
+   },
+   {
+    "_rowid": 16,
+    "node": "n_p1",
+    "ride_id": "g",
+    "role": "passed"
+   },
+   {
+    "_rowid": 17,
+    "node": "n_b",
+    "ride_id": "g",
+    "role": "alighted"
+   }
+  ],
+  "visit_cache": [
+   {
+    "_rowid": 1,
+    "date": "2022-02-02",
+    "group_id": "g_n_v2_13",
+    "visit_id": "v2"
+   },
+   {
+    "_rowid": 2,
+    "date": null,
+    "group_id": "g_n_v3_13",
+    "visit_id": "v3"
+   },
+   {
+    "_rowid": 3,
+    "date": null,
+    "group_id": "g_n_v4_13",
+    "visit_id": "v4"
+   }
+  ]
+ }
+}

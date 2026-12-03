@@ -395,6 +395,12 @@ final class SaveFailed extends SaveOutcome {
   final ExpandReason? reason;
 }
 
+/// 노선 화면 머리의 길이를 재는 그날의 단위. 노선·날짜·승계가 같으면 같은 값이라 한 번만 구한다:
+/// 구하려면 팩의 구간 소속 행 전부를 훑는다. 화면이 역을 누를 때마다 다시 구하지 않는다.
+final lineUnitsProvider = Provider.autoDispose.family<Set<NetUnit>, ({String line, String day, bool carryover})>(
+  (ref, key) => lineUnits(ref.watch(networkProvider), key.line, key.day, carryover: key.carryover, running: true).$1,
+);
+
 final recordSessionProvider =
     NotifierProvider<RecordSessionController, RecordSessionState>(RecordSessionController.new);
 

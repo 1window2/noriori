@@ -29,29 +29,48 @@ final class RecordStore {
   final int Function() now;
 
   /// [change]를 저장하고 시각이 찍힌 변경을 돌려준다. 되돌리기는 이 반환값으로 만든다.
+  ///
+  /// 지금 시각은 표마다 한 번에 읽고 쓰기는 [writeChunk]행씩 batch로 보낸다. 수천 건 가져오기도
+  /// 변경 하나라 행마다 DB 격리를 오가면 그만큼 느려진다 (9회차 점검 A09).
   Future<Change> apply(Change change) => _db.transaction(() async {
         final at = now();
+        final stamps = await _stampsOf(change.after);
         final written = <UserRecord>[];
-        for (final row in change.after) {
-          final stamped = row.stamped(
-            nextStamp(now: at, previous: await _stampOf(row)),
-          );
-          await _write(stamped);
-          written.add(stamped);
+        for (var start = 0; start < change.after.length; start += writeChunk) {
+          await _db.batch((batch) {
+            for (final row in change.after.skip(start).take(writeChunk)) {
+              final stamped = row.stamped(nextStamp(now: at, previous: stamps.of(row)));
+              // 같은 행이 한 변경에 두 번 들어오면 뒤의 것이 앞의 것보다 뒤 시각을 받는다
+              stamps.put(stamped);
+              _write(batch, stamped);
+              written.add(stamped);
+            }
+          });
         }
         return Change(before: change.before, after: written);
       });
+
+  /// 한 batch에 싣는 행 수. 해석은 batch를 싣는 동안 부른 쪽 격리에서 돈다. 한 번에 다 실으면 그동안
+  /// 화면이 멈추고 보낼 문장이 메모리에 쌓인다. 묶음 사이에서 화면이 한 번씩 돈다.
+  static const writeChunk = 100;
 
   /// 병합 복원. 시각을 새로 찍지 않는다. 찍으면 옛 파일이 뒤따르는 새 파일을 이긴다.
   ///
   /// 들어온 행 수를 돌려준다. 전체가 한 트랜잭션이라 도중에 죽으면 없던 일이다.
   Future<int> merge(BackupContents contents) => _db.transaction(() async {
+        final all = contents.all.toList();
+        final stamps = await _stampsOf(all);
+        final at = now();
         var taken = 0;
-        for (final row in contents.all) {
-          if (incomingWins(local: await _stampOf(row), incoming: row.updatedAt)) {
-            await _write(row);
-            taken++;
-          }
+        for (var start = 0; start < all.length; start += writeChunk) {
+          await _db.batch((batch) {
+            for (final row in all.skip(start).take(writeChunk)) {
+              if (!incomingRowWins(local: stamps.of(row), incoming: row, now: at)) continue;
+              stamps.put(row);
+              _write(batch, row);
+              taken++;
+            }
+          });
         }
         for (final MapEntry(:key, :value) in contents.settings.entries) {
           if (!backedUpSettings.contains(key)) continue;
@@ -135,17 +154,34 @@ final class RecordStore {
     return [for (final row in rows) rideFromRow(row, byRide[row.id] ?? const [])];
   }
 
-  /// 삭제 표시된 기록. 구간 켜기가 되살릴 조각을 찾고, 삭제한 기록 화면이 보여 준다.
+  /// 되살릴 수 있는 삭제 기록(삭제 뒤 [restoreDays]일 안). 구간 켜기가 되살릴 조각을 찾고,
+  /// 삭제한 기록 화면이 보여 준다. 그보다 오래된 삭제 표시는 내용을 비우므로 내주지 않는다.
+  ///
+  /// 기록마다 구간을 따로 묻지 않고 한 번에 잇는다. 차례는 넣은 차례(rowid)로 못 박는다:
+  /// 인덱스를 타면 차례가 달라질 수 있다.
   Future<List<Ride>> deletedRides() async {
-    final rows = await (_db.select(_db.rideTable)..where((t) => t.deletedAt.isNotNull())).get();
-    return [
-      for (final row in rows) rideFromRow(row, await _legsOf(row.id)),
-    ];
+    final query = _db.select(_db.rideTable).join([
+      leftOuterJoin(_db.rideLegTable, _db.rideLegTable.rideId.equalsExp(_db.rideTable.id)),
+    ])
+      ..where(_db.rideTable.deletedAt.isBiggerThanValue(restoreCutoff(now())))
+      ..orderBy([OrderingTerm(expression: _db.rideTable.rowId), OrderingTerm(expression: _db.rideLegTable.seq)]);
+    final rides = <String, RideRow>{};
+    final legs = <String, List<RideLegRow>>{};
+    for (final row in await query.get()) {
+      final ride = row.readTable(_db.rideTable);
+      rides[ride.id] = ride;
+      final leg = row.readTableOrNull(_db.rideLegTable);
+      if (leg != null) (legs[ride.id] ??= []).add(leg);
+    }
+    return [for (final ride in rides.values) rideFromRow(ride, legs[ride.id] ?? const [])];
   }
 
-  /// 삭제 표시된 역 방문. 삭제한 기록 화면이 보여 준다.
+  /// 되살릴 수 있는 삭제된 역 방문. 삭제한 기록 화면이 보여 준다.
   Future<List<Visit>> deletedVisits() async {
-    final rows = await (_db.select(_db.visitTable)..where((t) => t.deletedAt.isNotNull())).get();
+    final rows = await (_db.select(_db.visitTable)
+          ..where((t) => t.deletedAt.isBiggerThanValue(restoreCutoff(now())))
+          ..orderBy([(t) => OrderingTerm(expression: t.rowId)]))
+        .get();
     return [for (final row in rows) visitFromRow(row)];
   }
 
@@ -154,47 +190,188 @@ final class RecordStore {
     return [for (final row in rows) visitFromRow(row)];
   }
 
-  Future<int?> _stampOf(UserRecord row) async {
-    final (TableInfo<Table, Object?> table, GeneratedColumn<String> id, GeneratedColumn<int> stamp) = switch (row) {
-      Ride() => (_db.rideTable, _db.rideTable.id, _db.rideTable.updatedAt),
-      Visit() => (_db.visitTable, _db.visitTable.id, _db.visitTable.updatedAt),
-      Trip() => (_db.tripTable, _db.tripTable.id, _db.tripTable.updatedAt),
-      ChangeNote() => (_db.changeReportTable, _db.changeReportTable.id, _db.changeReportTable.updatedAt),
-    };
-    final query = _db.selectOnly(table)
-      ..addColumns([stamp])
-      ..where(id.equals(row.id));
-    final result = await query.getSingleOrNull();
-    return result?.read(stamp);
+  /// 삭제한 기록을 보존 규칙대로 정리한다 (ARCHITECTURE §3.4). 한 트랜잭션이고 다시 돌려도 같다.
+  ///
+  /// - 삭제 뒤 [restoreDays]일이 지난 행은 내용을 비운다. 구간·메모·가져온 원문·이름을 지우고
+  ///   `id`, 시각 3개, `device_id`만 남긴다. `updated_at`은 건드리지 않는다: 사용자가 고친 것이
+  ///   아니고, 올리면 비운 표시가 다른 기기의 사본을 이겨 병합마다 서로 덮는다.
+  /// - 삭제 뒤 [tombstoneDays]일이 지난 행은 지운다.
+  ///
+  /// 정리할 것이 없으면 아무것도 쓰지 않는다. 화면이 보는 표가 괜히 다시 읽히지 않는다.
+  Future<TidyReport> tidy() => _db.transaction(() async {
+        final at = now();
+        final empty = Variable.withInt(restoreCutoff(at));
+        final drop = Variable.withInt(tombstoneCutoff(at));
+        Future<int> count(String sql, Variable<int> cutoff) async =>
+            (await _db.customSelect(sql, variables: [cutoff]).getSingle()).read<int>('n');
+
+        final dropped = await count(
+          'SELECT (SELECT count(*) FROM ride WHERE deleted_at <= ?1) + (SELECT count(*) FROM visit WHERE deleted_at <= ?1) '
+          '+ (SELECT count(*) FROM trip WHERE deleted_at <= ?1) AS n',
+          drop,
+        );
+        if (dropped > 0) {
+          const gone = '(SELECT id FROM ride WHERE deleted_at <= ?)';
+          // 삭제한 기록에는 캐시가 없지만, 남아 있으면 주인 없는 행이 되므로 함께 지운다
+          await _db.customUpdate('DELETE FROM ride_leg WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideLegTable});
+          await _db.customUpdate('DELETE FROM ride_cache WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideCacheTable});
+          await _db.customUpdate('DELETE FROM ride_leg_cache WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideLegCacheTable});
+          await _db.customUpdate('DELETE FROM ride_edge WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideEdgeTable});
+          await _db.customUpdate('DELETE FROM ride_node WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideNodeTable});
+          await _db.customUpdate(
+            'DELETE FROM visit_cache WHERE visit_id IN (SELECT id FROM visit WHERE deleted_at <= ?)',
+            variables: [drop],
+            updates: {_db.visitCacheTable},
+          );
+          await _db.customUpdate('DELETE FROM ride WHERE deleted_at <= ?', variables: [drop], updates: {_db.rideTable});
+          await _db.customUpdate('DELETE FROM visit WHERE deleted_at <= ?', variables: [drop], updates: {_db.visitTable});
+          await _db.customUpdate('DELETE FROM trip WHERE deleted_at <= ?', variables: [drop], updates: {_db.tripTable});
+        }
+
+        final emptied = await count(
+          'SELECT (SELECT count(*) FROM ride WHERE deleted_at <= ?1 AND $_rideHasContent) '
+          '+ (SELECT count(*) FROM visit WHERE deleted_at <= ?1 AND $_visitHasContent) '
+          '+ (SELECT count(*) FROM trip WHERE deleted_at <= ?1 AND $_tripHasContent) AS n',
+          empty,
+        );
+        if (emptied > 0) {
+          const old = '(SELECT id FROM ride WHERE deleted_at <= ?)';
+          await _db.customUpdate('DELETE FROM ride_leg WHERE ride_id IN $old', variables: [empty], updates: {_db.rideLegTable});
+          await _db.customUpdate('DELETE FROM ride_cache WHERE ride_id IN $old', variables: [empty], updates: {_db.rideCacheTable});
+          await _db.customUpdate('DELETE FROM ride_leg_cache WHERE ride_id IN $old', variables: [empty], updates: {_db.rideLegCacheTable});
+          await _db.customUpdate('DELETE FROM ride_edge WHERE ride_id IN $old', variables: [empty], updates: {_db.rideEdgeTable});
+          await _db.customUpdate('DELETE FROM ride_node WHERE ride_id IN $old', variables: [empty], updates: {_db.rideNodeTable});
+          await _db.customUpdate(
+            'DELETE FROM visit_cache WHERE visit_id IN (SELECT id FROM visit WHERE deleted_at <= ?)',
+            variables: [empty],
+            updates: {_db.visitCacheTable},
+          );
+          await _db.customUpdate(
+            'UPDATE ride SET trip_id = NULL, date_input = NULL, times = NULL, train_name = NULL, car_no = NULL, '
+            "note = NULL, service_id = NULL, transfer_nodes = '[]', from_alighted = 0, to_alighted = 0, "
+            "dataset_version = '', import_source = NULL, import_raw = NULL WHERE deleted_at <= ?",
+            variables: [empty],
+            updates: {_db.rideTable},
+          );
+          await _db.customUpdate(
+            "UPDATE visit SET node_id = '', node_label = '', node_explicit = 0, date_input = NULL, note = NULL "
+            'WHERE deleted_at <= ?',
+            variables: [empty],
+            updates: {_db.visitTable},
+          );
+          await _db.customUpdate(
+            "UPDATE trip SET title = '', note = NULL WHERE deleted_at <= ?",
+            variables: [empty],
+            updates: {_db.tripTable},
+          );
+        }
+        return TidyReport(emptied: emptied, dropped: dropped);
+      });
+
+  // 아직 비우지 않은 삭제 표시를 가리는 조건. 비운 행은 이 칸들이 모두 빈 값이다.
+  static const _rideHasContent = "(dataset_version <> '' OR trip_id IS NOT NULL OR date_input IS NOT NULL "
+      'OR times IS NOT NULL OR train_name IS NOT NULL OR car_no IS NOT NULL OR note IS NOT NULL '
+      "OR service_id IS NOT NULL OR transfer_nodes <> '[]' OR from_alighted <> 0 OR to_alighted <> 0 "
+      'OR import_source IS NOT NULL OR import_raw IS NOT NULL '
+      'OR EXISTS (SELECT 1 FROM ride_leg l WHERE l.ride_id = ride.id))';
+  static const _visitHasContent =
+      "(node_id <> '' OR node_label <> '' OR node_explicit <> 0 OR date_input IS NOT NULL OR note IS NOT NULL)";
+  static const _tripHasContent = "(title <> '' OR note IS NOT NULL)";
+
+  /// 지금 있는 행의 `updated_at`을 표마다 한 번에 읽는다.
+  Future<_Stamps> _stampsOf(Iterable<UserRecord> rows) async {
+    final stamps = _Stamps();
+    final wanted = <_Kind, Set<String>>{};
+    for (final row in rows) {
+      (wanted[_Kind.of(row)] ??= {}).add(row.id);
+    }
+    for (final MapEntry(key: kind, value: ids) in wanted.entries) {
+      final (TableInfo<Table, Object?> table, GeneratedColumn<String> id, GeneratedColumn<int> stamp) = switch (kind) {
+        _Kind.ride => (_db.rideTable, _db.rideTable.id, _db.rideTable.updatedAt),
+        _Kind.visit => (_db.visitTable, _db.visitTable.id, _db.visitTable.updatedAt),
+        _Kind.trip => (_db.tripTable, _db.tripTable.id, _db.tripTable.updatedAt),
+        _Kind.note => (_db.changeReportTable, _db.changeReportTable.id, _db.changeReportTable.updatedAt),
+      };
+      final list = ids.toList();
+      // SQLite는 한 문장의 변수 수에 한도가 있다
+      for (var start = 0; start < list.length; start += _stampChunk) {
+        final query = _db.selectOnly(table)
+          ..addColumns([id, stamp])
+          ..where(id.isIn(list.skip(start).take(_stampChunk)));
+        for (final result in await query.get()) {
+          stamps._set(kind, result.read(id)!, result.read(stamp)!);
+        }
+      }
+    }
+    return stamps;
   }
+
+  static const _stampChunk = 500;
 
   Future<List<RideLegRow>> _legsOf(String rideId) => (_db.select(_db.rideLegTable)
         ..where((t) => t.rideId.equals(rideId))
         ..orderBy([(t) => OrderingTerm(expression: t.seq)]))
       .get();
 
-  Future<void> _write(UserRecord row) => switch (row) {
-        Ride() => _writeRide(row),
-        Visit() => _writeVisit(row),
-        Trip() => _db.into(_db.tripTable).insertOnConflictUpdate(tripToRow(row)),
-        ChangeNote() => _db.into(_db.changeReportTable).insertOnConflictUpdate(noteToRow(row)),
+  void _write(Batch batch, UserRecord row) => switch (row) {
+        Ride() => _writeRide(batch, row),
+        Visit() => _writeVisit(batch, row),
+        Trip() => _upsert(batch, _db.tripTable, tripToRow(row)),
+        ChangeNote() => _upsert(batch, _db.changeReportTable, noteToRow(row)),
       };
 
-  Future<void> _writeRide(Ride ride) async {
-    await _db.into(_db.rideTable).insertOnConflictUpdate(rideToRow(ride));
-    await (_db.delete(_db.rideLegTable)..where((t) => t.rideId.equals(ride.id))).go();
-    await _db.batch(
-      (batch) => batch.insertAll(_db.rideLegTable, [
-        for (final leg in ride.legs) legToRow(ride.rideId, leg),
-      ]),
-    );
-    if (ride.isDeleted) return _caches.clearRide(ride.id);
-    await _caches.writeRide(ride.id, interpretRideIsolated(interpreter, ride));
+  void _upsert<T extends Table, D>(Batch batch, TableInfo<T, D> table, Insertable<D> row) =>
+      batch.insert(table, row, onConflict: DoUpdate((_) => row));
+
+  void _writeRide(Batch batch, Ride ride) {
+    _upsert(batch, _db.rideTable, rideToRow(ride));
+    batch.deleteWhere(_db.rideLegTable, (t) => t.rideId.equals(ride.id));
+    batch.insertAll(_db.rideLegTable, [
+      for (final leg in ride.legs) legToRow(ride.rideId, leg),
+    ]);
+    if (ride.isDeleted) return _caches.clearRide(batch, ride.id);
+    _caches.writeRide(batch, ride.id, interpretRideIsolated(interpreter, ride));
   }
 
-  Future<void> _writeVisit(Visit visit) async {
-    await _db.into(_db.visitTable).insertOnConflictUpdate(visitToRow(visit));
-    if (visit.isDeleted) return _caches.clearVisit(visit.id);
-    await _caches.writeVisit(visit.id, interpretVisitIsolated(interpreter, visit));
+  void _writeVisit(Batch batch, Visit visit) {
+    _upsert(batch, _db.visitTable, visitToRow(visit));
+    if (visit.isDeleted) return _caches.clearVisit(batch, visit.id);
+    _caches.writeVisit(batch, visit.id, interpretVisitIsolated(interpreter, visit));
   }
+}
+
+/// 정리 한 번의 결과.
+final class TidyReport {
+  const TidyReport({required this.emptied, required this.dropped});
+
+  /// 내용을 비운 삭제 표시 수.
+  final int emptied;
+
+  /// 지운 삭제 표시 수.
+  final int dropped;
+}
+
+/// ID는 표 안에서만 하나다. 시각은 표와 ID로 찾는다.
+enum _Kind {
+  ride,
+  visit,
+  trip,
+  note;
+
+  static _Kind of(UserRecord row) => switch (row) {
+        Ride() => ride,
+        Visit() => visit,
+        Trip() => trip,
+        ChangeNote() => note,
+      };
+}
+
+final class _Stamps {
+  final _byKind = <_Kind, Map<String, int>>{};
+
+  int? of(UserRecord row) => _byKind[_Kind.of(row)]?[row.id];
+
+  void put(UserRecord row) => _set(_Kind.of(row), row.id, row.updatedAt);
+
+  void _set(_Kind kind, String id, int stamp) => (_byKind[kind] ??= {})[id] = stamp;
 }

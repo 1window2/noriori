@@ -12,6 +12,7 @@ import '../features/data/ui/restore_screen.dart';
 import '../i18n/strings.g.dart';
 import 'bootstrap.dart';
 import 'debug_open.dart';
+import 'log.dart';
 import 'session_providers.dart';
 import 'theme/app_theme.dart';
 import 'router.dart';
@@ -72,7 +73,7 @@ class _StartGateState extends State<StartGate> {
 List<Override> _overrides(AppSession session, PackWorld world) => [
       sessionProvider.overrideWithValue(session),
       networkProvider.overrideWithValue(world.network),
-      nameBooksProvider.overrideWithValue(world.books),
+      initialNameBooksProvider.overrideWithValue(world.books),
       initialLanguageProvider.overrideWithValue(world.language),
       editionProvider.overrideWithValue(session.pack.edition),
       railTilesProvider.overrideWithValue(session.pack.railTiles),
@@ -206,6 +207,10 @@ class _LifecycleState extends ConsumerState<_Lifecycle> {
     ref.read(backupControllerProvider);
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => ref.read(sessionProvider).deleteUnusedPacks(),
+    );
+    // 첫 화면 뒤에 삭제한 기록을 정리한다. 실패해도 앱은 그대로 돌고 다음 시작이 다시 한다
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => ref.read(retentionProvider.future).then<void>((_) {}, onError: (Object error) => logFailure('삭제한 기록 정리 실패', error)),
     );
   }
 

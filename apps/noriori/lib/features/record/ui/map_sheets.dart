@@ -130,12 +130,6 @@ class StationSheet extends ConsumerWidget {
 }
 
 /// 위치 미확인 표식의 시트 (DESIGN §7.3).
-final _markerFactsProvider = FutureProvider.autoDispose.family<(Map<String, String>, int), MapMarker>((ref, marker) async {
-  final names = await ref.watch(packReaderProvider).nodeNames([marker.anchorNode, marker.toNode]);
-  final rides = await ref.watch(recordQueriesProvider).countRidesOn(marker.edges);
-  return (names, rides);
-});
-
 class MarkerSheet extends ConsumerWidget {
   const MarkerSheet({super.key, required this.marker});
 
@@ -145,7 +139,7 @@ class MarkerSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.mapSheet;
     final text = Theme.of(context).textTheme;
-    final facts = ref.watch(_markerFactsProvider(marker)).value;
+    final facts = ref.watch(markerFactsProvider(marker)).value;
     final names = facts?.$1 ?? const <String, String>{};
     final year = marker.abolished?.substring(0, 4);
     final line = ref.watch(nameBookProvider).lines[marker.lineId] ?? marker.lineId;

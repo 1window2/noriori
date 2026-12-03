@@ -661,6 +661,7 @@ class _Translations$deleted$ja implements Translations$deleted$ko {
 	@override String get fileOldest => '以前に取り込んだ記録';
 	@override String get title => '削除した記録';
 	@override String get empty => '削除した記録なし';
+	@override String keep({required Object days}) => '削除後${days}日間復元可能';
 	@override String get restore => '元に戻す';
 	@override String get restored => '記録を復元済';
 	@override String fileRides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
@@ -670,7 +671,7 @@ class _Translations$deleted$ja implements Translations$deleted$ko {
 	@override String fileDeleteTitle({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '記録${n}件を削除',
 	);
-	@override String fileDeleteBody({required Object file}) => '${file}から取り込んだ記録をすべて削除。設定の「削除した記録」から復元可能';
+	@override String fileDeleteBody({required Object file, required Object days}) => '${file}から取り込んだ記録をすべて削除。設定の「削除した記録」から${days}日間復元可能';
 	@override String get fileDeleteConfirm => '削除';
 	@override String get fileDeleteCancel => 'キャンセル';
 	@override String fileDeleted({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
@@ -1576,12 +1577,13 @@ extension on TranslationsJa {
 			'deleted.fileOldest' => '以前に取り込んだ記録',
 			'deleted.title' => '削除した記録',
 			'deleted.empty' => '削除した記録なし',
+			'deleted.keep' => ({required Object days}) => '削除後${days}日間復元可能',
 			'deleted.restore' => '元に戻す',
 			'deleted.restored' => '記録を復元済',
 			'deleted.fileRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録 ${n}件', ), 
 			'deleted.fileDelete' => 'ファイルごと削除',
 			'deleted.fileDeleteTitle' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を削除', ), 
-			'deleted.fileDeleteBody' => ({required Object file}) => '${file}から取り込んだ記録をすべて削除。設定の「削除した記録」から復元可能',
+			'deleted.fileDeleteBody' => ({required Object file, required Object days}) => '${file}から取り込んだ記録をすべて削除。設定の「削除した記録」から${days}日間復元可能',
 			'deleted.fileDeleteConfirm' => '削除',
 			'deleted.fileDeleteCancel' => 'キャンセル',
 			'deleted.fileDeleted' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を削除済', ), 
@@ -1675,9 +1677,9 @@ extension on TranslationsJa {
 			'mapSheet.closed' => '廃線',
 			'prefNames.0' => '北海道',
 			'prefNames.1' => '青森',
-			'prefNames.2' => '岩手',
 			_ => null,
 		} ?? switch (path) {
+			'prefNames.2' => '岩手',
 			'prefNames.3' => '宮城',
 			'prefNames.4' => '秋田',
 			'prefNames.5' => '山形',

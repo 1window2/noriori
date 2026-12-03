@@ -32,10 +32,17 @@ final class DeletedCommands {
   final Ref _ref;
 
   /// 여정째 지운 기록이면 여정도 함께 되살린다. 여정 없이 살아나면 묶음이 사라진다.
+  ///
+  /// 여정을 먼저 지워 되살릴 기간([restoreDays]일)이 지났거나 삭제 표시까지 지워졌으면 이름이 남아 있지
+  /// 않다. 그때는 기록만 여정 없이 되살린다.
   Future<Change> restore(UserRecord record) async {
     final records = _ref.read(sessionProvider).records;
+    final now = _ref.read(nowProvider)();
     final tripId = record is Ride ? record.tripId : null;
     final trip = tripId == null ? null : await records.trip(tripId);
+    if (record is Ride && tripId != null && (trip == null || (trip.isDeleted && !isRestorable(trip, now: now)))) {
+      return records.apply(Change(before: [record], after: [record.inTrip(null).withDeletedAt(null)]));
+    }
     final before = [record, if (trip != null && trip.isDeleted) trip];
     return records.apply(Change(before: before, after: [for (final r in before) r.withDeletedAt(null)]));
   }

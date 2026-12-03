@@ -23,8 +23,17 @@ Map<int, Score> prefScores(
     final hit = hits.containsKey(unit.n) && hitCounts(hits[unit.n], basis);
     // 특정 연도는 그해의 길이를 도도부현 몫대로 나눈다
     final length = lengthOf?.call(unit) ?? unit.meters;
-    for (final (pref, share) in byEdge[unit.edgeId] ?? const <(int, int)>[]) {
-      final meters = length == unit.meters || unit.meters == 0 ? share : (share * length / unit.meters).round();
+    // 현 몫은 그 칸의 지금 km를 나눈 값이다. 이 단위의 길이가 그 합과 다르면(특정 연도의 길이, 승계를 끈
+    // 단위의 그 시기 길이) 몫의 비율로 나누고 마지막 현이 나머지를 받는다. 그래야 현별 분모의 합이 전국 분모와 같다
+    // (9회차 앱 2차 점검 B12: 승계 끔·역대 기준에서 226단위, 4.4 km가 어긋났다)
+    final shares = byEdge[unit.edgeId] ?? const <(int, int)>[];
+    final shareTotal = shares.fold(0, (sum, row) => sum + row.$2);
+    var left = length;
+    for (final (at, (pref, share)) in shares.indexed) {
+      final meters = shareTotal == length || shareTotal == 0
+          ? share
+          : (at == shares.length - 1 ? (left < 0 ? 0 : left) : (share * length / shareTotal).round());
+      left -= meters;
       den[pref] = (den[pref] ?? 0) + meters;
       denUnits[pref] = (denUnits[pref] ?? 0) + 1;
       if (hit) {

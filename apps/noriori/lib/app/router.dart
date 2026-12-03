@@ -10,6 +10,7 @@ import '../features/data/ui/deleted_screen.dart';
 import '../features/data/ui/import_screen.dart';
 import '../features/data/ui/restore_screen.dart';
 import '../features/map/ui/map_home_screen.dart';
+import '../features/record/controller/record_list_controller.dart' show stationNameProvider;
 import '../features/record/ui/browse_screens.dart';
 import '../features/record/ui/continue_sheet.dart';
 import '../features/record/ui/line_detail_screen.dart';
@@ -95,12 +96,12 @@ class _Map extends ConsumerWidget {
   Future<void> _open(BuildContext context, WidgetRef ref, MapFeature feature) async {
     final node = feature.node;
     if (node != null) {
-      final names = await ref.read(packReaderProvider).nodeNames([node]);
+      final name = await ref.read(stationNameProvider)(node);
       if (!context.mounted) return;
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        builder: (context) => StationSheet(node: node, name: names[node] ?? node),
+        builder: (context) => StationSheet(node: node, name: name ?? node),
       );
       return;
     }

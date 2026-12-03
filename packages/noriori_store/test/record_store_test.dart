@@ -92,6 +92,25 @@ void main() {
     });
   });
 
+  test('삭제한 기록은 넣은 차례로, 구간은 차례 번호 순으로 한 번에 읽는다', () async {
+    await store.apply(
+      Change(
+        before: const [],
+        after: [
+          sampleRide('z', legs: 3, deletedAt: 5),
+          sampleRide('live', legs: 2),
+          sampleRide('a', legs: 0, deletedAt: 9),
+          sampleRide('m', legs: 1, deletedAt: 1),
+        ],
+      ),
+    );
+    final deleted = await store.deletedRides();
+    expect([for (final ride in deleted) ride.id], ['z', 'a', 'm']);
+    expect([for (final ride in deleted) ride.legs.map((leg) => leg.seq).toList()], [[0, 1, 2], <int>[], [0]]);
+    await store.apply(Change(before: const [], after: [sampleVisit('v2').withDeletedAt(3), sampleVisit('v1').withDeletedAt(8)]));
+    expect([for (final visit in await store.deletedVisits()) visit.id], ['v2', 'v1']);
+  });
+
   group('updated_at', () {
     test('시계가 되돌아가도 그 행에서는 앞으로만 간다', () async {
       await store.apply(insert(sampleRide('r')));

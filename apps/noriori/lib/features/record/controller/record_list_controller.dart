@@ -29,6 +29,19 @@ final rideStopsProvider = FutureProvider.autoDispose.family<Map<String, String>,
   return ref.watch(packReaderProvider).nodeNames(inside);
 });
 
+/// 위치 미확인 표식의 양 끝 역 이름과 그 구간을 지난 기록 수 (DESIGN §7.3).
+final markerFactsProvider = FutureProvider.autoDispose.family<(Map<String, String>, int), MapMarker>((ref, marker) async {
+  final names = await ref.watch(packReaderProvider).nodeNames([marker.anchorNode, marker.toNode]);
+  final rides = await ref.watch(recordQueriesProvider).countRidesOn(marker.edges);
+  return (names, rides);
+});
+
+/// 역 하나의 지금 언어 이름을 읽는 길. 지도에서 역을 눌러 시트를 열 때 쓴다.
+/// 화면과 라우터는 저장소 객체를 직접 들지 않는다 (ARCHITECTURE §2.2).
+final stationNameProvider = Provider<Future<String?> Function(String node)>(
+  (ref) => (node) async => (await ref.read(packReaderProvider).nodeNames([node]))[node],
+);
+
 final recordCommandsProvider = Provider<RecordCommands>(
   (ref) => RecordCommands(ref.watch(sessionProvider).records, ref.watch(nowProvider)),
 );

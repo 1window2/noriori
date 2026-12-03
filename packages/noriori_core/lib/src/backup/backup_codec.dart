@@ -3,6 +3,7 @@ import 'dart:convert';
 import '../date/date_rules.dart';
 import '../ids.dart';
 import '../records/record.dart';
+import '../records/retention.dart';
 import 'backup_envelope.dart';
 
 /// 백업에 들어가는 원본. 캐시는 다시 만들 수 있으므로 넣지 않는다.
@@ -270,12 +271,13 @@ Ride _rideFromJson(Map<String, Object?> json) => Ride(
       legs: _legs(json),
     );
 
-/// 구간 없는 기록은 앱이 만들지 않는다. 파일이 잘못된 것이다.
+/// 살아 있는 기록에 구간이 없으면 파일이 잘못된 것이다. 앱은 그런 기록을 만들지 않는다.
+/// 삭제 표시 행은 구간이 비어도 된다: 삭제 뒤 [restoreDays]일이 지나면 내용을 비운다 (형식 2).
 List<RideLeg> _legs(Map<String, Object?> json) {
   final legs = [
     for (final leg in json['legs']! as List<Object?>) _legFromJson(leg! as Map<String, Object?>),
   ];
-  if (legs.isEmpty) throw FormatException('구간이 없는 기록이다: ${json['id']}');
+  if (legs.isEmpty && json['deleted_at'] == null) throw FormatException('구간이 없는 기록이다: ${json['id']}');
   return legs;
 }
 

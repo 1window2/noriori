@@ -463,12 +463,16 @@ final class Network {
   List<NetLife> livesOf(String edge) => _life[edge] ?? const [];
 
   /// 구간이 끝난 날. 아직 있으면 없다.
-  String? endOf(String edge) {
-    String? end;
+  String? endOf(String edge) => endSpanOf(edge)?.hi;
+
+  /// 구간이 끝난 날의 범위(가장 늦게 끝난 수명 행의 것). 아직 있으면 없다.
+  /// 끝이 「196X년 어느 날」처럼 범위인 구간은 해를 하나로 말할 수 없다 ([yearLabel]).
+  ({String? lo, String hi})? endSpanOf(String edge) {
+    ({String? lo, String hi})? end;
     for (final row in _life[edge] ?? const <NetLife>[]) {
       if (!row.period.ended) return null;
       final to = row.period.toHi!;
-      if (end == null || to.compareTo(end) > 0) end = to;
+      if (end == null || to.compareTo(end.hi) > 0) end = (lo: row.period.toLo, hi: to);
     }
     return end;
   }

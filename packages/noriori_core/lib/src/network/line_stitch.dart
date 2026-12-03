@@ -1,4 +1,5 @@
 import '../date/date_span.dart';
+import '../limits.dart';
 import 'display_rules.dart';
 import 'network.dart';
 import 'network_data.dart';
@@ -226,6 +227,9 @@ final class _Fold {
 
 final class _Stitch {
   _Stitch(this.s, this.lineId, this.mainRoute, this.date, this.exclude);
+
+  /// 같은 노선 연결을 잇는 반복의 한도. 지금 가장 많은 노선이 50번대다. 닿으면 [LimitWatch]에 남는다.
+  static const _stitchLimit = 60;
 
   final LineStitcher s;
   final String lineId;
@@ -494,7 +498,8 @@ final class _Stitch {
     if (main == null) return const StitchedLine(main: RouteRows(routeId: '', rows: [], openGaps: [], sectionGaps: [], sectionEnds: []), folds: [], origin: {}, used: {}, foreignKm: {});
     used.add(mainRoute);
     items = [for (final r in main.rows) _R(r, mainRoute)];
-    for (var guard = 0; guard < 60; guard++) {
+    var unfinished = true;
+    for (var guard = 0; guard < _stitchLimit; guard++) {
       // 처리하지 않은 같은 노선 링크 하나
       _R? at;
       SelectorLink? link;
@@ -509,7 +514,10 @@ final class _Stitch {
         }
         if (link != null) break;
       }
-      if (link == null || at == null) break;
+      if (link == null || at == null) {
+        unfinished = false;
+        break;
+      }
       final r2 = r2Of(link);
       if (r2 == null) continue;
       final r2rows = rows(r2)!.rows;
@@ -626,6 +634,8 @@ final class _Stitch {
       final frows = [for (final x in [...own, ...tail]) _R(x.row.copy(selectable: date == null && x.row.selectable), x.route)];
       folds.add(_Fold(anchor: items[ia], up: up, rows: up ? rev(frows) : frows, rejoin: b, period: periodOld(own)));
     }
+    // 연결마다 반복 1번을 쓴다. 한도에 닿았으면 남은 계통이 본선에 이어지지 않은 채다
+    if (unfinished) LimitWatch.hit('이어 그리기: $lineId $mainRoute 반복 $_stitchLimit번으로 끝나지 않음');
     // 그날 열린 줄 끝에서 같은 노선 조각이 하나만 이어지면 한 줄이다 (둘 이상이면 갈라짐이라 칩)
     while (items.isNotEmpty) {
       final t = items.last;
@@ -799,6 +809,8 @@ final class _Stitch {
           }
         }
       }
+      // 두 역이 이웃한 칸으로 있는 계통이 없다. 한도가 아니라 정한 기본값이다: 그날 없던 새 선형의 역을 옛 선형 줄에
+      // 이어 붙인 자리(鹿児島本線 枝光–八幡（旧）–八幡, 1950)가 이 길을 타고, 영업 중인 칸으로 그린다
       return (open: true, section: true, end: const SectionEnd());
     }
 

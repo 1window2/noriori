@@ -681,6 +681,7 @@ class _Translations$deleted$en implements Translations$deleted$ko {
 	@override String get fileOldest => 'Earlier imports';
 	@override String get title => 'Deleted rides';
 	@override String get empty => 'No deleted rides';
+	@override String keep({required Object days}) => 'Restorable for ${days} days after deletion';
 	@override String get restore => 'Restore';
 	@override String get restored => 'Ride restored';
 	@override String fileRides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -692,7 +693,7 @@ class _Translations$deleted$en implements Translations$deleted$ko {
 		one: 'Delete ${n} ride?',
 		other: 'Delete ${n} rides?',
 	);
-	@override String fileDeleteBody({required Object file}) => 'Deletes every ride imported from ${file}. Restore from Deleted rides in Settings';
+	@override String fileDeleteBody({required Object file, required Object days}) => 'Deletes every ride imported from ${file}. Restore within ${days} days from Deleted rides in Settings';
 	@override String get fileDeleteConfirm => 'Delete';
 	@override String get fileDeleteCancel => 'Cancel';
 	@override String fileDeleted({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -1607,12 +1608,13 @@ extension on TranslationsEn {
 			'deleted.fileOldest' => 'Earlier imports',
 			'deleted.title' => 'Deleted rides',
 			'deleted.empty' => 'No deleted rides',
+			'deleted.keep' => ({required Object days}) => 'Restorable for ${days} days after deletion',
 			'deleted.restore' => 'Restore',
 			'deleted.restored' => 'Ride restored',
 			'deleted.fileRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride', other: '${n} rides', ), 
 			'deleted.fileDelete' => 'Delete all',
 			'deleted.fileDeleteTitle' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Delete ${n} ride?', other: 'Delete ${n} rides?', ), 
-			'deleted.fileDeleteBody' => ({required Object file}) => 'Deletes every ride imported from ${file}. Restore from Deleted rides in Settings',
+			'deleted.fileDeleteBody' => ({required Object file, required Object days}) => 'Deletes every ride imported from ${file}. Restore within ${days} days from Deleted rides in Settings',
 			'deleted.fileDeleteConfirm' => 'Delete',
 			'deleted.fileDeleteCancel' => 'Cancel',
 			'deleted.fileDeleted' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Deleted ${n} ride', other: 'Deleted ${n} rides', ), 
@@ -1706,9 +1708,9 @@ extension on TranslationsEn {
 			'mapSheet.closed' => 'Closed line',
 			'prefNames.0' => 'Hokkaido',
 			'prefNames.1' => 'Aomori',
-			'prefNames.2' => 'Iwate',
 			_ => null,
 		} ?? switch (path) {
+			'prefNames.2' => 'Iwate',
 			'prefNames.3' => 'Miyagi',
 			'prefNames.4' => 'Akita',
 			'prefNames.5' => 'Yamagata',

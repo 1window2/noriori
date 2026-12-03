@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
-import 'package:noriori_store/noriori_store.dart';
 
 import '../../../app/session_providers.dart';
 import '../platform/channel_file_pick.dart';
+import 'backup_controller.dart';
+import 'import_worker.dart';
 import '../../../app/log.dart';
 
 export 'package:noriori_core/noriori_core.dart'
@@ -97,13 +98,14 @@ class ImportController extends Notifier<ImportStep> {
       });
 
   /// 판단은 core가 한다. 여기서는 판의 이름과 지금 있는 기록을 건넨다.
+  /// 풀기·해석·경로 맞추기는 작업 격리에서 돈다 (import_worker.dart).
   Future<void> _read(String name, List<int> bytes) async {
     state = const ImportBusy();
-    final text = decodeCsvBytes(bytes);
-    if (isFullCsv(text)) {
+    final (:text, :full) = await decodeCsvOffMain(bytes);
+    if (full) {
       final deviceId = await ref.read(deviceIdProvider.future);
       try {
-        state = ImportFullReady(name, parseFullCsv(text, deviceId: deviceId));
+        state = ImportFullReady(name, await parseFullCsvOffMain(text, deviceId: deviceId));
       } on FormatException {
         state = ImportRefused(name);
       }
@@ -111,18 +113,18 @@ class ImportController extends Notifier<ImportStep> {
     }
     final CsvFile file;
     try {
-      file = parseNoritsubushiCsv(text);
+      file = await parseNoritsubushiCsvOffMain(text);
     } on FormatException {
       state = ImportRefused(name);
       return;
     }
     final names = await ref.read(packReaderProvider).importNames();
     final rides = await ref.read(sessionProvider).records.allRides();
-    final plan = planImport(
+    final plan = await planImportOffMain(
       file,
-      CsvMatcher(ref.read(networkProvider), names),
-      {for (final ride in rides) ride.rideId.value: ride.deletedAt != null},
-      idOf: uuidV5,
+      network: ref.read(networkProvider),
+      names: names,
+      known: {for (final ride in rides) ride.rideId.value: ride.deletedAt != null},
     );
     state = ImportReady(name, plan);
   }
@@ -133,6 +135,8 @@ class ImportController extends Notifier<ImportStep> {
     if (ready is! ImportFullReady) return Future.value();
     return _guard(() async {
       state = const ImportBusy();
+      // 전체판도 시각이 늦은 쪽이 이기는 병합이다. 백업 복원과 같이 직전 기록을 폴더에 남긴다
+      await ref.read(backupControllerProvider.notifier).premerge?.keep(ready.contents);
       state = ImportMerged(await ref.read(sessionProvider).records.merge(ready.contents));
     });
   }
@@ -147,86 +151,108 @@ class ImportController extends Notifier<ImportStep> {
   Future<void> _save(ImportReady ready, {required bool restoreDeleted}) async {
     state = const ImportBusy();
     final session = ref.read(sessionProvider);
-    final rows = ready.plan.ofState(ImportState.fresh);
+    final rows = ready.plan.ofState(ImportState.fresh).toList();
     final now = ref.read(nowProvider)();
     final deviceId = await ref.read(deviceIdProvider.future);
-    final rides = [
-      for (final row in rows)
-        await _ride(
-          row,
-          edition: session.pack.edition,
-          now: now,
-          deviceId: deviceId,
-          fileName: ready.fileName,
-        ),
-    ];
     // 되살리기는 삭제 표시만 푼다. 파일에서 다시 만들면 사용자가 고친 값이 덮인다 (DESIGN §10.2)
-    final deleted = [
-      if (restoreDeleted)
-        for (final row in ready.plan.ofState(ImportState.deleted)) (await session.records.ride(row.rideId))!,
-    ];
-    final change = await session.records.apply(
-      Change(before: deleted, after: [...rides, for (final ride in deleted) ride.withDeletedAt(null)]),
+    // 되살릴 기간이 지난 삭제 표시는 내용이 비어 있다. 그런 행은 파일에서 다시 만든다
+    final deleted = <Ride>[];
+    final unmarked = <Ride>[];
+    final remade = <ImportRow>[];
+    if (restoreDeleted) {
+      for (final row in ready.plan.ofState(ImportState.deleted)) {
+        final old = await session.records.ride(row.rideId);
+        if (old != null) deleted.add(old);
+        if (old != null && isRestorable(old, now: now)) {
+          unmarked.add(old.withMeta(updatedAt: old.updatedAt, deletedAt: null));
+        } else {
+          remade.add(row);
+        }
+      }
+    }
+    final rides = await _rides(
+      [...rows, ...remade],
+      edition: session.pack.edition,
+      now: now,
+      deviceId: deviceId,
+      fileName: ready.fileName,
     );
+    final change = await session.records.apply(Change(before: deleted, after: [...rides, ...unmarked]));
     state = ImportDone(change, undated: ready.plan.undated.length);
   }
 
-  Future<Ride> _ride(
-    ImportRow row, {
+  /// 행마다 기록을 만든다. 역 이름은 모든 행의 물음을 모아 한 번에 읽는다: 행마다 읽으면 행 수만큼
+  /// DB 격리를 오간 뒤에야 저장이 시작된다 (9회차 앱 2차 점검 B08).
+  Future<List<Ride>> _rides(
+    List<ImportRow> rows, {
     required String edition,
     required int now,
     required String deviceId,
     required String fileName,
   }) async {
-    final result = row.result;
-    var lineLabel = row.row.line;
-    var fromLabel = row.row.from;
-    var toLabel = row.row.to;
-    if (result is RowMatched) {
-      final labels = await ref.read(packReaderProvider).nodeNames(
-        [result.fromNode, result.toNode],
-        lineId: result.lineId,
-        date: row.row.dateInput == null ? null : DateSpan.parse(row.row.dateInput!).lo,
-      );
-      lineLabel = ref.read(nameBookProvider).lines[result.lineId] ?? lineLabel;
-      fromLabel = labels[result.fromNode] ?? fromLabel;
-      toLabel = labels[result.toNode] ?? toLabel;
-    }
-    // 운행 계통으로 펼친 행(노리츠부시 대응표)은 공식 구간마다 그 노선의 이름으로 적는다 (DESIGN §10.2)
-    List<RideLeg>? legs;
-    if (result is RowMatched && result.legs.isNotEmpty) {
-      legs = [];
+    String? dayOf(ImportRow row) => row.row.dateInput == null ? null : DateSpan.parse(row.row.dateInput!).lo;
+    // 물음의 차례: 맞춘 행마다 양 끝 역 1번, 이어서 운행 계통으로 펼친 구간마다 1번
+    final asks = <({Iterable<String> ids, String? lineId, String? date})>[];
+    for (final row in rows) {
+      final result = row.result;
+      if (result is! RowMatched) continue;
+      asks.add((ids: [result.fromNode, result.toNode], lineId: result.lineId, date: dayOf(row)));
       for (final leg in result.legs) {
-        final names = await ref.read(packReaderProvider).nodeNames(
-          [leg.fromNode.value, leg.toNode.value],
-          lineId: leg.lineId.value,
-          date: row.row.dateInput == null ? null : DateSpan.parse(row.row.dateInput!).lo,
-        );
-        legs.add(RideLeg(
-          seq: leg.seq,
-          lineId: leg.lineId,
-          routeId: leg.routeId,
-          fromNode: leg.fromNode,
-          toNode: leg.toNode,
-          direction: leg.direction,
-          resolveAsOf: leg.resolveAsOf,
-          lineLabel: ref.read(nameBookProvider).lines[leg.lineId.value] ?? leg.lineId.value,
-          fromLabel: names[leg.fromNode.value] ?? leg.fromNode.value,
-          toLabel: names[leg.toNode.value] ?? leg.toNode.value,
-        ));
+        asks.add((ids: [leg.fromNode.value, leg.toNode.value], lineId: leg.lineId.value, date: dayOf(row)));
       }
     }
-    return importedRide(
-      row,
-      edition: edition,
-      now: now,
-      deviceId: deviceId,
-      lineLabel: lineLabel,
-      fromLabel: fromLabel,
-      toLabel: toLabel,
-      fileName: fileName,
-      legs: legs,
-    );
+    final answers = (await ref.read(packReaderProvider).nodeNamesFor(asks)).iterator;
+    Map<String, String> next() => (answers..moveNext()).current;
+    final book = ref.read(nameBookProvider);
+    final rides = <Ride>[];
+    for (final row in rows) {
+      final result = row.result;
+      var lineLabel = row.row.line;
+      var fromLabel = row.row.from;
+      var toLabel = row.row.to;
+      // 운행 계통으로 펼친 행(노리츠부시 대응표)은 공식 구간마다 그 노선의 이름으로 적는다 (DESIGN §10.2)
+      List<RideLeg>? legs;
+      if (result is RowMatched) {
+        final labels = next();
+        lineLabel = book.lines[result.lineId] ?? lineLabel;
+        fromLabel = labels[result.fromNode] ?? fromLabel;
+        toLabel = labels[result.toNode] ?? toLabel;
+        if (result.legs.isNotEmpty) {
+          legs = [
+            for (final leg in result.legs)
+              () {
+                final names = next();
+                return RideLeg(
+                  seq: leg.seq,
+                  lineId: leg.lineId,
+                  routeId: leg.routeId,
+                  fromNode: leg.fromNode,
+                  toNode: leg.toNode,
+                  direction: leg.direction,
+                  resolveAsOf: leg.resolveAsOf,
+                  lineLabel: book.lines[leg.lineId.value] ?? leg.lineId.value,
+                  fromLabel: names[leg.fromNode.value] ?? leg.fromNode.value,
+                  toLabel: names[leg.toNode.value] ?? leg.toNode.value,
+                );
+              }(),
+          ];
+        }
+      }
+      rides.add(
+        importedRide(
+          row,
+          edition: edition,
+          now: now,
+          deviceId: deviceId,
+          lineLabel: lineLabel,
+          fromLabel: fromLabel,
+          toLabel: toLabel,
+          fileName: fileName,
+          legs: legs,
+        ),
+      );
+    }
+    return rides;
   }
 
   /// 되돌리기는 새 변경이다. 그 사이 나간 백업을 이긴다.

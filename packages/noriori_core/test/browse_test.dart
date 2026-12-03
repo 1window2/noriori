@@ -320,6 +320,46 @@ void main() {
       expect(scores[14]!.numMeters, 50);
     });
 
+    test('단위 길이가 현 몫의 합과 달라도 현별 분모의 합은 단위 길이와 같다', () {
+      // 현 몫은 지금 km(1,000 m)를 나눈 값이고, 승계를 끈 단위는 그 시기 길이(1,600 m·700 m)를 가진다
+      NetUnit off(int n, String edge, int meters) => NetUnit(
+            n: n,
+            key: 'k$n',
+            carryover: false,
+            edgeId: edge,
+            meters: meters,
+            normal: true,
+            dateLo: '1900-01-01',
+            dateHi: '9999-12-31',
+          );
+      final network = Network(
+        NetworkData(
+          routes: const [],
+          edges: const [],
+          routeEdges: const [],
+          stops: const [],
+          attrs: const [],
+          lives: const [],
+          publicNodes: const {},
+          nodeGroups: const {},
+          units: [off(1, 'x', 1600), off(2, 'y', 700), off(3, 'z', 500)],
+          edgePrefs: const [
+            NetEdgePref(edgeId: 'x', pref: 1, meters: 333),
+            NetEdgePref(edgeId: 'x', pref: 2, meters: 333),
+            NetEdgePref(edgeId: 'x', pref: 3, meters: 334),
+            NetEdgePref(edgeId: 'y', pref: 3, meters: 1000),
+            // 몫의 합이 길이와 같으면 몫 그대로다
+            NetEdgePref(edgeId: 'z', pref: 4, meters: 200),
+            NetEdgePref(edgeId: 'z', pref: 5, meters: 300),
+          ],
+        ),
+      );
+      final scores = prefScores(network, hits: const {1: null}, basis: const BasisAllTime(), today: today, carryover: false);
+      expect({for (final MapEntry(:key, :value) in scores.entries) key: value.denMeters}, {1: 533, 2: 533, 3: 534 + 700, 4: 200, 5: 300});
+      expect(scores.values.fold(0, (sum, score) => sum + score.denMeters), 1600 + 700 + 500);
+      expect(scores.values.fold(0, (sum, score) => sum + score.numMeters), 1600);
+    });
+
     test('이번 달에 처음 탄 km만 센다', () {
       final meters = newMetersSince(
         stripNetwork,

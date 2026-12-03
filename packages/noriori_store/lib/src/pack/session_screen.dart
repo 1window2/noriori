@@ -55,19 +55,22 @@ final class SessionScreenBuilder {
     final tempRoutes = await reader.tempRouteIds();
     // 같은 노선의 계통마다 그날·오늘·날짜 모름 행을 만들고 그날의 한 줄로 잇는다 (DESIGN §8.3)
     final screens = <(String, String?), RouteRows>{};
+    // 연결은 날짜와 무관하다. 계통마다 한 번만 읽어 그날·오늘·날짜 모름 화면이 함께 쓴다.
+    // 같은 계통을 이관 채우기와 병주 상대에서 또 물어도 다시 읽지 않는다 (9회차 앱 2차 점검 B01)
+    final linksRead = <(String, bool), Future<List<SelectorLink>>>{};
+    Future<List<SelectorLink>> linksOf(String route, {bool carryover = false}) =>
+        linksRead[(route, carryover)] ??= reader.routeLinks(route, carryover: carryover);
     for (final r in LineStitcher.routesFor(network, lineId)) {
+      final links = await linksOf(r, carryover: options.carryover);
+      final carryoverStops = options.carryover ? await reader.carryoverStops(r) : const <int, NetPeriod>{};
+      final handLinks = {for (final other in builder.handRoutes(r)) other: await linksOf(other)};
       for (final d in {date, today, null}) {
         // 이관 구간 안은 이어받은 노선의 그날 역·환승·분기로 채운다 (DESIGN §8.0.1 B안)
         final all = builder.fillHanded(
           r,
-          builder.build(
-            r,
-            d,
-            links: await reader.routeLinks(r, carryover: options.carryover),
-            carryoverStops: options.carryover ? await reader.carryoverStops(r) : const {},
-          ),
+          builder.build(r, d, links: links, carryoverStops: carryoverStops),
           d,
-          links: {for (final other in builder.handRoutes(r)) other: await reader.routeLinks(other)},
+          links: handLinks,
         );
         final shown = rules.visible(all, options);
         screens[(r, d?.raw)] = RouteRows(
@@ -122,7 +125,7 @@ final class SessionScreenBuilder {
     ];
     final partnerLinks = {
       for (final line in {for (final run in parallels) run.otherLineId})
-        for (final r in network.routesOfLine(line)) r: await reader.routeLinks(r, carryover: options.carryover),
+        for (final r in network.routesOfLine(line)) r: await linksOf(r, carryover: options.carryover),
     };
     List<SelectorLine> linesOf(RouteRows rr, {bool main = false}) => rules.lines(
           lineId: lineId,

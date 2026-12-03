@@ -13,6 +13,20 @@ typedef SchemaStep = Future<void> Function(UserDb db, Migrator migrator);
 /// `from`에서 `from + 1`로 올리는 단계들.
 const Map<int, SchemaStep> schemaSteps = {};
 
+/// 원본 표의 보조 인덱스 (ARCHITECTURE §3.8, 9회차 점검 A16).
+///
+/// 스키마 버전을 올리지 않고 열 때마다 `IF NOT EXISTS`로 만든다. 버전을 올리면 마이그레이션 사본과
+/// 백업 파일을 올리는 단계(`backupSteps`)가 함께 필요한데, 인덱스는 행을 바꾸지 않고 백업 형식에도 없다.
+/// 이미 깔린 DB에는 다음에 열 때 생기고, 있으면 아무 일도 하지 않는다.
+///
+/// `ride_deleted`는 삭제 표시된 행만 싣는다. 거의 모든 행이 NULL이라 전체 인덱스는
+/// `deleted_at IS NULL` 조회를 표 훑기보다 느린 길로 끌 수 있다.
+const recordIndexes = [
+  'CREATE INDEX IF NOT EXISTS ride_trip ON ride (trip_id)',
+  'CREATE INDEX IF NOT EXISTS visit_node ON visit (node_id)',
+  'CREATE INDEX IF NOT EXISTS ride_deleted ON ride (deleted_at) WHERE deleted_at IS NOT NULL',
+];
+
 @DriftDatabase(
   tables: [
     TripTable,
@@ -60,6 +74,11 @@ class UserDb extends _$UserDb {
           await _dropCaches(m);
           await _writeVersion(to);
         }),
+        beforeOpen: (_) async {
+          for (final statement in recordIndexes) {
+            await customStatement(statement);
+          }
+        },
       );
 
   Iterable<TableInfo<Table, dynamic>> get cacheTables => [

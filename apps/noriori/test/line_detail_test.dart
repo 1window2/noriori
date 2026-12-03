@@ -638,16 +638,28 @@ void main() {
         createdAt: 1,
         updatedAt: 1,
         deviceId: 'test',
-        deletedAt: 5,
+        deletedAt: DateTime.now().millisecondsSinceEpoch - 1000,
+      );
+      // 되살릴 기간(30일)이 지난 방문은 목록에 없다
+      final stale = Visit(
+        visitId: const VisitId('gone-long-ago'),
+        nodeId: a.legs.first.fromNode,
+        nodeLabel: a.legs.first.fromLabel,
+        nodeExplicit: true,
+        createdAt: 1,
+        updatedAt: 1,
+        deviceId: 'test',
+        deletedAt: DateTime.now().millisecondsSinceEpoch - (restoreDays + 1) * 24 * 60 * 60 * 1000,
       );
       final records = rig.session.records;
-      await records.apply(Change(before: const [], after: [a, b, visit]));
+      await records.apply(Change(before: const [], after: [a, b, visit, stale]));
       final trips = container.read(tripCommandsProvider);
       await trips.make('지운 여행', [a.rideId, b.rideId]);
       final trip = (await container.read(recordQueriesProvider).watchTrips().first).singleWhere((t) => t.title == '지운 여행');
       await trips.deleteWithRides(trip.tripId);
       final listed = await container.read(deletedRecordsProvider.future);
       expect(listed.whereType<Visit>().map((v) => v.visitId), contains(visit.visitId));
+      expect(listed.whereType<Visit>().map((v) => v.visitId), isNot(contains(stale.visitId)));
       expect(listed.whereType<Ride>().map((r) => r.rideId), containsAll([a.rideId, b.rideId]));
       final commands = container.read(deletedCommandsProvider);
       await commands.restore((await records.ride(a.rideId))!);
@@ -655,6 +667,20 @@ void main() {
       expect((await records.ride(a.rideId))!.isDeleted, isFalse);
       await commands.restore((await records.visit(visit.visitId))!);
       expect((await records.visit(visit.visitId))!.isDeleted, isFalse);
+      // 여정을 오래전에 지워 이름이 비워졌으면 기록만 여정 없이 되살린다
+      final old = DateTime.now().millisecondsSinceEpoch - (restoreDays + 5) * 24 * 60 * 60 * 1000;
+      final lost = Trip(tripId: const TripId('gone-trip'), title: '옛 여행', createdAt: 1, updatedAt: 1, deviceId: 'test', deletedAt: old);
+      final c = rig.ride('gone-c', lineId, 6, 8).inTrip(lost.tripId).withDeletedAt(DateTime.now().millisecondsSinceEpoch - 1000);
+      await records.apply(Change(before: const [], after: [lost, c]));
+      expect((await records.tidy()).emptied, greaterThanOrEqualTo(1));
+      expect((await records.trip(lost.tripId))!.title, isEmpty);
+      await commands.restore((await records.ride(const RideId('gone-c')))!);
+      final back = (await records.ride(const RideId('gone-c')))!;
+      expect(back.isDeleted, isFalse);
+      expect(back.tripId, isNull);
+      expect(back.legs, isNotEmpty);
+      expect((await records.trip(lost.tripId))!.isDeleted, isTrue, reason: '이름이 비워진 여정은 되살리지 않는다');
+      await records.apply(Change(before: [back], after: [back.withDeletedAt(99999999)]));
       final now = [await records.ride(a.rideId), await records.ride(b.rideId), await records.trip(trip.tripId), await records.visit(visit.visitId)];
       await records.apply(Change(before: [for (final r in now) r!], after: [for (final r in now) r!.withDeletedAt(99999999)]));
     });

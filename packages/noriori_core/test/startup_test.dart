@@ -6,8 +6,8 @@ const assets = PackCandidate(edition: '2026-11-02', schemaVersion: 1, fromAssets
 PackCandidate folder(String edition, {int schema = 1}) =>
     PackCandidate(edition: edition, schemaVersion: schema, fromAssets: false);
 
-BackupFileView file(String name, {bool readable = true, bool noop = true}) =>
-    BackupFileView(name: name, readable: readable, mergeChangesNothing: noop);
+BackupFileView file(String name, {bool readable = true, bool noop = true, bool premerge = false}) =>
+    BackupFileView(name: name, readable: readable, mergeChangesNothing: noop, premerge: premerge);
 
 void main() {
   group('choosePack', () {
@@ -99,6 +99,34 @@ void main() {
     });
 
     test('빈 폴더', () => expect(rotationVictims(const []), isEmpty));
+
+    test('병합 직전 스냅샷은 뒤이은 회전 3번 동안 지우지도 세지도 않는다', () {
+      final snap = file('snap', premerge: true);
+      // 스냅샷 뒤의 보통 파일 수가 겪은 회전 수다. 그동안 보통 파일은 그대로 3개가 남는다
+      expect(rotationVictims([file('a'), file('b'), file('c'), snap, file('d')]), ['a']);
+      expect(rotationVictims([file('b'), file('c'), snap, file('d'), file('e')]), ['b']);
+      expect(rotationVictims([file('c'), snap, file('d'), file('e'), file('f')]), ['c']);
+      // 4번째 회전부터는 보통 파일과 같다
+      expect(rotationVictims([snap, file('d'), file('e'), file('f'), file('g')]), ['snap', 'd']);
+    });
+
+    test('붙들 때가 지난 스냅샷도 더 새로운 값이 들었으면 지우지 않는다', () {
+      // 보통 파일과 같이 세므로(재설치 뒤의 옛 파일과 같다) 읽을 수 있는 파일은 3개가 남는다
+      final snap = file('snap', premerge: true, noop: false);
+      expect(rotationVictims([snap, file('d'), file('e'), file('f'), file('g')]), ['d', 'e']);
+    });
+
+    test('읽지 못한 파일은 스냅샷이 겪은 회전으로 세지 않는다', () {
+      final snap = file('snap', premerge: true);
+      final files = [snap, file('d'), file('cloud', readable: false, noop: false), file('e'), file('f')];
+      expect(rotationVictims(files), isEmpty);
+    });
+
+    test('스냅샷은 이름으로 알아본다', () {
+      expect(isPremergeBackup('noriori-1764700000000-premerge.json'), isTrue);
+      expect(isPremergeBackup('noriori-1764700000000.json'), isFalse);
+      expect(isPremergeBackup('other-premerge.json'), isFalse);
+    });
   });
 
   group('백업 머리말', () {

@@ -546,6 +546,7 @@
     "fileOldest": "Earlier imports",
     "title": "Deleted rides",
     "empty": "No deleted rides",
+    "keep": "Restorable for $days days after deletion",
     "restore": "Restore",
     "restored": "Ride restored",
     "fileRides": {
@@ -557,7 +558,7 @@
       "one": "Delete $n ride?",
       "other": "Delete $n rides?"
     },
-    "fileDeleteBody": "Deletes every ride imported from $file. Restore from Deleted rides in Settings",
+    "fileDeleteBody": "Deletes every ride imported from $file. Restore within $days days from Deleted rides in Settings",
     "fileDeleteConfirm": "Delete",
     "fileDeleteCancel": "Cancel",
     "fileDeleted": {

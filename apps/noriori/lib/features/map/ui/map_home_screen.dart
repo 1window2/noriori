@@ -9,10 +9,13 @@ import 'package:go_router/go_router.dart';
 import 'package:maplibre_gl/maplibre_gl.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/log.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../i18n/strings.g.dart';
+import '../controller/map_places.dart';
+import '../layer_memo.dart';
 import '../fit_camera.dart';
 import '../map_style.dart';
 
@@ -22,9 +25,10 @@ abstract interface class MapPaintPort {
 }
 
 final class _FilterPaint implements MapPaintPort {
-  const _FilterPaint(this._map, this._suffixes, this._closed);
+  const _FilterPaint(this._setFilter, this._suffixes, this._closed);
 
-  final MapLibreMapController _map;
+  /// 층의 필터를 바꾼다. 화면이 달라진 식만 보내도록 감싼 것을 준다.
+  final Future<void> Function(String layer, Object filter) _setFilter;
   final List<String> _suffixes;
   final Set<int> _closed;
 
@@ -34,8 +38,8 @@ final class _FilterPaint implements MapPaintPort {
     final closed = edges.intersection(_closed);
     final current = edges.difference(_closed);
     for (final suffix in _suffixes) {
-      await _map.setFilter('$riddenCurrentLayer$suffix', riddenFilter(current, closed: false));
-      await _map.setFilter('$riddenClosedLayer$suffix', riddenFilter(closed, closed: true));
+      await _setFilter('$riddenCurrentLayer$suffix', riddenFilter(current, closed: false));
+      await _setFilter('$riddenClosedLayer$suffix', riddenFilter(closed, closed: true));
     }
   }
 }
@@ -219,14 +223,30 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   Future<void> _flushMap() async {
     if (_flushing) return;
     _flushing = true;
-    while (_refreshing && mounted) {
-      final paint = _wantPaint;
-      _refreshing = false;
-      _wantPaint = false;
-      await (paint ? _repaint() : _applyLayers());
+    try {
+      while (_refreshing && mounted) {
+        final paint = _wantPaint;
+        _refreshing = false;
+        _wantPaint = false;
+        await (paint ? _repaint() : _applyLayers());
+      }
+    } on Object catch (error) {
+      // 스타일을 다시 싣는 동안처럼 플랫폼 호출이 던질 수 있다. 여기서 풀지 않으면 그 뒤의 갱신이
+      // 모두 맨 위에서 돌아가 앱을 다시 켤 때까지 지도가 멈춘다. 못 보낸 값은 다음 갱신이 다시 보낸다
+      logFailure('지도 갱신 실패', error);
+    } finally {
+      _flushing = false;
     }
-    _flushing = false;
   }
+
+  /// 층마다 마지막으로 보낸 값. 달라진 필터와 보임만 보낸다.
+  final _sent = LayerMemo();
+
+  Future<void> _setFilter(MapLibreMapController map, String layer, Object filter) =>
+      _sent.filter(layer, filter, () => map.setFilter(layer, filter));
+
+  Future<void> _setVisible(MapLibreMapController map, String layer, bool on) =>
+      _sent.visible(layer, on, () => map.setLayerVisibility(layer, on));
 
   Future<void> _repaint() async {
     final painter = _painter;
@@ -255,18 +275,19 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     // 옛 철도망을 보는 중이면 폐선을 끈 설정보다 그해의 모습이 먼저다
     final showClosed = year != null || ref.read(displayOptionsProvider).showClosed;
     for (final suffix in _suffixes) {
-      await map.setFilter('$railLayer$suffix', railFilter(closed: false, only: solo?.edges, year: year));
-      await map.setFilter('$railClosedLayer$suffix', railFilter(closed: true, only: solo?.edges, year: year));
-      await map.setFilter('$railSoloLayer$suffix', solo == null ? const ['==', ['get', 'n'], -1] : railFilter(closed: false, only: solo.edges, year: year));
-      await map.setLayerVisibility('$railLayer$suffix', !_onlyRidden);
-      await map.setLayerVisibility('$railSoloLayer$suffix', solo != null && !_onlyRidden);
-      await map.setLayerVisibility('$railClosedLayer$suffix', showClosed && !_onlyRidden);
-      await map.setLayerVisibility('$riddenClosedLayer$suffix', showClosed);
-      await map.setLayerVisibility('$stationClosedLayer$suffix', showClosed);
-      await map.setLayerVisibility('$stationNameLayer$suffix', _showNames);
+      await _setFilter(map, '$railLayer$suffix', railFilter(closed: false, only: solo?.edges, year: year));
+      await _setFilter(map, '$railClosedLayer$suffix', railFilter(closed: true, only: solo?.edges, year: year));
+      await _setFilter(map, '$railSoloLayer$suffix', solo == null ? const ['==', ['get', 'n'], -1] : railFilter(closed: false, only: solo.edges, year: year));
+      await _setVisible(map, '$railLayer$suffix', !_onlyRidden);
+      await _setVisible(map, '$railSoloLayer$suffix', solo != null && !_onlyRidden);
+      await _setVisible(map, '$railClosedLayer$suffix', showClosed && !_onlyRidden);
+      await _setVisible(map, '$riddenClosedLayer$suffix', showClosed);
+      await _setVisible(map, '$stationClosedLayer$suffix', showClosed);
+      await _setVisible(map, '$stationNameLayer$suffix', _showNames);
     }
     for (final id in transferLayers) {
-      await map.setFilter(
+      await _setFilter(
+        map,
         id,
         transferFilter(
           showClosed: showClosed,
@@ -278,7 +299,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         ),
       );
     }
-    await map.setLayerVisibility(hubNameLayer, _showNames);
+    await _setVisible(map, hubNameLayer, _showNames);
     await _applyMarkers(map, solo, showClosed);
     await _applyHeat(map);
     final marks = ref.read(stationMarksProvider);
@@ -289,17 +310,18 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     Set<String> shownNodes(Set<String> nodes) =>
         year != null ? const {} : (solo == null ? nodes : nodes.intersection(solo.nodes));
     for (final suffix in _suffixes) {
-      await map.setFilter('$stationPassedLayer$suffix', markFilter(shown(marks.passed), showClosed: showClosed));
-      await map.setFilter('$stationSteppedLayer$suffix', markFilter(shown(marks.stepped), showClosed: showClosed));
+      await _setFilter(map, '$stationPassedLayer$suffix', markFilter(shown(marks.passed), showClosed: showClosed));
+      await _setFilter(map, '$stationSteppedLayer$suffix', markFilter(shown(marks.stepped), showClosed: showClosed));
       if (suffix.isEmpty) {
         for (final (passed, stepped) in const [(hubPassedLayer, hubSteppedLayer), (platformPassedLayer, platformSteppedLayer)]) {
-          await map.setFilter(passed, transferMarkFilter(shownNodes(marks.passedNodes), showClosed: showClosed));
-          await map.setFilter(stepped, transferMarkFilter(shownNodes(marks.steppedNodes), showClosed: showClosed));
+          await _setFilter(map, passed, transferMarkFilter(shownNodes(marks.passedNodes), showClosed: showClosed));
+          await _setFilter(map, stepped, transferMarkFilter(shownNodes(marks.steppedNodes), showClosed: showClosed));
         }
       }
-      await map.setFilter('$stationLayer$suffix', stationFilter(closed: false, ridden: ridden, year: year));
-      await map.setFilter('$stationClosedLayer$suffix', stationFilter(closed: true, ridden: ridden, year: year));
-      await map.setFilter(
+      await _setFilter(map, '$stationLayer$suffix', stationFilter(closed: false, ridden: ridden, year: year));
+      await _setFilter(map, '$stationClosedLayer$suffix', stationFilter(closed: true, ridden: ridden, year: year));
+      await _setFilter(
+        map,
         '$stationNameLayer$suffix',
         stationNameFilter(showClosed: showClosed, ridden: ridden, year: year),
       );
@@ -319,7 +341,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       }
     }
     for (final (level, prefs) in levels.indexed) {
-      await map.setFilter('$heatLayer$level', heatFilter(prefs));
+      await _setFilter(map, '$heatLayer$level', heatFilter(prefs));
     }
   }
 
@@ -350,7 +372,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
 
   /// 탄 역이 든 환승역.
   Future<Set<String>> _riddenHubs() async {
-    final hubs = await ref.read(packReaderProvider).stationHubs();
+    final hubs = await ref.read(mapPlacesProvider).stationHubs();
     return {for (final node in ref.read(riddenNodesProvider).value ?? const <String>{}) ?hubs[node]};
   }
 
@@ -369,8 +391,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final rest = _onlyRidden ? const <int>{} : {for (final marker in markers) marker.id}.difference(hit);
     final visible = showClosed && _year == null;
     for (final suffix in _suffixes) {
-      await map.setFilter('$markerLayer$suffix', markerFilter(visible ? rest : const {}));
-      await map.setFilter('$markerRiddenLayer$suffix', markerFilter(visible ? hit : const {}));
+      await _setFilter(map, '$markerLayer$suffix', markerFilter(visible ? rest : const {}));
+      await _setFilter(map, '$markerRiddenLayer$suffix', markerFilter(visible ? hit : const {}));
     }
   }
 
@@ -426,7 +448,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   /// 고정 여백(위 160)은 큰 글자에서 칩 묶음보다 작아 끝 역이 단독 칩 밑에 숨었고, 지도가 다 자리 잡기 전에 맞추면
   /// 남쪽 끝이 시트 밑으로 빠졌다 (기기 순회 2026-11-26 大阪市電東野田沢上江町線)
   Future<void> _fitLine(SoloLine solo) async {
-    final box = await ref.read(packReaderProvider).boundsOf(solo.nodes);
+    final box = await ref.read(mapPlacesProvider).boundsOf(solo.nodes);
     if (box == null || !mounted) return;
     final size = _mapSize ?? MediaQuery.sizeOf(context);
     _fitSize = size;
@@ -462,7 +484,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       final off = math.log(want / width) / math.ln2;
       if (off.abs() < 0.02) return;
       await map.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(target: target, zoom: camera.zoom - off)));
-    } catch (_) {}
+    } on Object catch (error) {
+      // 배율 바로잡기는 덤이다. 지도가 닫혔거나 보이는 범위를 못 읽으면 첫 이동만으로 둔다
+      logFailure('지도 배율 바로잡기 실패', error);
+    }
   }
 
   /// 지도가 아직 준비되지 않았을 때 받은 역. 스타일이 다 올라오면 옮긴다
@@ -474,7 +499,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       _pendingFocus = node;
       return;
     }
-    final at = (await ref.read(packReaderProvider).nodePositions([node]))[node];
+    final at = await ref.read(mapPlacesProvider).positionOf(node);
     if (at == null || !mounted) return;
     _fitted = true;
     await _map?.animateCamera(CameraUpdate.newLatLngZoom(LatLng(at.$1, at.$2), 14));
@@ -573,7 +598,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
             }
           },
           onStyleLoadedCallback: () {
-            _painter = _FilterPaint(_map!, _suffixes, ref.read(networkProvider).closedEdges);
+            // 새 스타일의 층은 처음 값이다. 보낸 값을 잊고 모두 다시 보낸다
+            _sent.clear();
+            final map = _map!;
+            _painter = _FilterPaint((layer, filter) => _setFilter(map, layer, filter), _suffixes, ref.read(networkProvider).closedEdges);
             // 지도가 새로 만들어졌으면 이미 맡겨진 역부터 보인다
             final pending = _pendingFocus ?? (_fitted ? null : ref.read(mapFocusProvider)?.node);
             _pendingFocus = null;
@@ -583,7 +611,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
               _fitted = true;
               unawaited(_fitJapan());
             }
-            unawaited(_addMarkerImages().then((_) => _repaint()));
+            // 묶음 갱신으로 보낸다. 그사이 깨어난 스트림의 갱신과 겹쳐 돌지 않고 실패도 기록된다
+            unawaited(_addMarkerImages().then((_) => _refreshMap(paint: true)));
           },
         ),
         SafeArea(

@@ -4,6 +4,7 @@ library;
 export 'src/backup/auto_backup.dart';
 export 'src/backup/backup_folder.dart';
 export 'src/backup/backup_restore.dart';
+export 'src/backup/premerge_snapshot.dart';
 export 'src/db/connection.dart' show PackDatabases, openBackground, openDirect;
 export 'src/db/user_db.dart' show SchemaStep, UserDb, userSchemaVersion;
 export 'src/pack/network_reader.dart' show NetworkReader;
@@ -15,7 +16,7 @@ export 'src/pack/pack_reader.dart'
 export 'src/records/cache_rebuild.dart' show CacheRebuild;
 export 'src/records/content_id.dart';
 export 'src/records/record_queries.dart';
-export 'src/records/record_store.dart' show RecordStore, badgeSetting;
+export 'src/records/record_store.dart' show RecordStore, TidyReport, badgeSetting;
 export 'src/records/setting_store.dart';
 export 'src/startup/cold_start.dart';
 export 'src/startup/user_db_file.dart' show UserDbFile;

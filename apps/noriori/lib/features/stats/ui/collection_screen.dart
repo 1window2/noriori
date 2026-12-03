@@ -8,6 +8,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../i18n/strings.g.dart';
+import '../controller/collection_controller.dart';
 
 enum _Group { lines, operators, prefs, stations, closed }
 
@@ -107,28 +108,6 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
   }
 }
 
-/// 탔고 지금은 없어진 구간. 폐지일이 늦은 것부터 보여 준다.
-final _closedProvider = FutureProvider.autoDispose<(List<ClosedRide>, Map<String, String>)>((ref) async {
-  final network = ref.watch(networkProvider);
-  final hits = await ref.watch(unitHitsProvider.future);
-  final today = ref.watch(todayProvider);
-  final carryover = ref.watch(carryoverProvider);
-  final table = scoreTable(network, hits: hits, basis: const BasisAllTime(), carryover: carryover, today: today);
-  final lastYears = await ref.watch(recordQueriesProvider).lastRideYears(carryover: carryover);
-  final rides = closedRides(
-    network,
-    lines: startedLines(table),
-    hits: hits,
-    today: today,
-    lastYears: lastYears,
-    carryover: carryover,
-  );
-  final names = await ref.watch(packReaderProvider).nodeNames({
-    for (final ride in rides) ...[ride.from, ride.to],
-  });
-  return (rides, names);
-});
-
 class _ClosedList extends ConsumerWidget {
   const _ClosedList();
 
@@ -138,7 +117,7 @@ class _ClosedList extends ConsumerWidget {
     final book = ref.watch(nameBookProvider);
     final network = ref.watch(networkProvider);
     final text = Theme.of(context).textTheme;
-    return switch (ref.watch(_closedProvider)) {
+    return switch (ref.watch(closedRidesProvider)) {
       AsyncValue(hasValue: true, value: (final rides, _)?) when rides.isEmpty =>
         Center(child: Padding(padding: const EdgeInsets.all(32), child: Text(t.closedEmpty, textAlign: TextAlign.center))),
       AsyncValue(hasValue: true, value: (final rides, final names)?) => ListView(
@@ -161,7 +140,7 @@ class _ClosedList extends ConsumerWidget {
                 subtitle: Text(
                   [
                     '${names[ride.from] ?? ride.from} – ${names[ride.to] ?? ride.to}',
-                    if (ride.closeYear case final year?) t.closedYear(year: year),
+                    if (ride.closeLabel case final year?) t.closedYear(year: year),
                     if (ride.yearsBefore case final years? when years > 0) t.closedAfter(n: years),
                   ].join(' · '),
                 ),

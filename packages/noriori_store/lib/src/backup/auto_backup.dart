@@ -70,9 +70,11 @@ final class AutoBackup {
         continue;
       }
       if (file.contents.sameAs(contents)) heldAt = file.header.exportedAt;
-      final noop = mergeChangesNothing(fileStamps: file.contents.stamps, localStamps: local);
+      final noop = mergeChangesNothing(incoming: file.contents.all, localStamps: local, now: now());
       if (!noop) needsMerge.add(other);
-      views.add(BackupFileView(name: other, readable: true, mergeChangesNothing: noop));
+      views.add(
+        BackupFileView(name: other, readable: true, mergeChangesNothing: noop, premerge: isPremergeBackup(other)),
+      );
     }
     // 빈 DB는 재설치 직후일 수 있다. 복원을 묻기 전에 빈 파일을 쌓지 않는다.
     if (heldAt != null || contents.rowCount == 0) {

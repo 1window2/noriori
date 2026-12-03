@@ -34,10 +34,26 @@ final networkProvider = Provider<Network>(
   (ref) => throw UnimplementedError('시작 결과로 덮어쓴다'),
 );
 
-/// 언어별 이름. 시작할 때 세 벌을 읽어 둔다.
-final nameBooksProvider = Provider<Map<AppLocale, NameBook>>(
+/// 시작할 때 읽은 이름. 지금 언어 1벌이다.
+final initialNameBooksProvider = Provider<Map<AppLocale, NameBook>>(
   (ref) => throw UnimplementedError('시작 결과로 덮어쓴다'),
 );
+
+/// 읽어 둔 언어별 이름. 시작 때는 지금 언어만 읽고 나머지는 그 언어를 고를 때 읽는다:
+/// 쓰지 않는 2벌까지 읽으면 그만큼 첫 화면이 늦다 (9회차 점검 A10).
+final nameBooksProvider = NotifierProvider<NameBooks, Map<AppLocale, NameBook>>(NameBooks.new);
+
+class NameBooks extends Notifier<Map<AppLocale, NameBook>> {
+  @override
+  Map<AppLocale, NameBook> build() => ref.watch(initialNameBooksProvider);
+
+  /// [locale]의 이름이 없으면 팩에서 읽어 둔다.
+  Future<void> ensure(AppLocale locale) async {
+    if (state.containsKey(locale)) return;
+    final book = await PackReader(ref.read(sessionProvider).db, languages: nameLanguages(locale)).nameBook();
+    state = {...state, locale: book};
+  }
+}
 
 final nameBookProvider = Provider<NameBook>(
   (ref) => ref.watch(nameBooksProvider)[ref.watch(languageProvider)]!,
@@ -103,10 +119,18 @@ final initialLanguageProvider = Provider<AppLocale>((ref) => AppLocale.ko);
 final languageProvider = NotifierProvider<LanguageController, AppLocale>(LanguageController.new);
 
 class LanguageController extends Notifier<AppLocale> {
+  /// 마지막으로 고른 차례. 이름을 읽는 동안 다른 언어를 또 고르면 앞의 것은 버린다.
+  int _turn = 0;
+
   @override
   AppLocale build() => ref.watch(initialLanguageProvider);
 
+  /// 그 언어의 이름을 먼저 읽고 문구와 이름을 한 번에 바꾼다. 문구만 먼저 바뀌어 옛 언어의
+  /// 노선·회사 이름이 섞여 보이는 틈이 없다.
   Future<void> set(AppLocale next) async {
+    final turn = ++_turn;
+    await ref.read(nameBooksProvider.notifier).ensure(next);
+    if (turn != _turn) return;
     LocaleSettings.setLocaleSync(next);
     state = next;
     await SettingStore(ref.read(sessionProvider).db).write('language', next.languageCode);
@@ -200,6 +224,10 @@ final todayProvider = Provider<String>((ref) {
   ref.onDispose(midnight.cancel);
   return jstDate(now);
 });
+
+/// 삭제한 기록의 정리 (ARCHITECTURE §3.4). 세션에 한 번 돈다. 자동 백업은 이것이 끝난 뒤에 쓴다:
+/// 먼저 쓰면 비우기 전의 내용이 한 번 더 백업에 실린다.
+final retentionProvider = FutureProvider<TidyReport>((ref) => ref.watch(sessionProvider).records.tidy());
 
 final recordQueriesProvider = Provider<RecordQueries>(
   (ref) => RecordQueries(ref.watch(sessionProvider).db),
