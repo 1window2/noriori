@@ -419,5 +419,12 @@ void main() {
     expect(() => fileDate('2015-02-30'), throwsFormatException, reason: '달력에 없는 날');
     expect(() => fileDate('2015-02-29'), throwsFormatException, reason: '윤년이 아니다');
     expect(fileDate('2016-02-29'), '2016-02-29');
+    expect(fileDate('2015-03-XX'), '2015-03-XX');
+    expect(fileDate('2015-XX-XX'), '2015-XX-XX');
+    expect(fileDate('2015'), '2015-XX-XX');
+    // 선로 자료의 꼴은 기록의 날짜가 아니다
+    for (final raw in ['[2015-01-01..2016-12-31]', '19XX-XX-XX', 'ongoing', '2015-13-XX', '2015-00-XX', '[..2016-01-01]']) {
+      expect(() => fileDate(raw), throwsFormatException, reason: raw);
+    }
   });
 }

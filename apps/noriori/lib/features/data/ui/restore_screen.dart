@@ -7,6 +7,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/backup_controller.dart';
 import 'format.dart';
 import '../platform/channel_file_pick.dart';
+import '../../../app/log.dart';
 
 /// 복원. 병합만 있으므로 파일을 잘못 골라도 새 기록이 사라지지 않는다.
 ///
@@ -37,7 +38,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
       if (mounted) setState(() => _files = files);
     } on Object catch (e) {
       // 폴더 권한을 잃으면 목록을 읽지 못한다. 비어 있다고 보여 주지 않고 폴더를 다시 고르게 한다
-      debugPrint('백업 목록 실패: $e');
+      logFailure('백업 목록 실패', e);
       if (mounted) _say(context.t.data.notice.folderLost);
     }
   }
@@ -47,7 +48,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
     try {
       await job();
     } on Object catch (e) {
-      debugPrint('복원 실패: $e'); // 병합은 한 트랜잭션이라 기록은 그대로다
+      logFailure('복원 실패', e); // 병합은 한 트랜잭션이라 기록은 그대로다
       if (mounted) _say(context.t.data.refused);
     } finally {
       if (mounted) setState(() => _busy = false);

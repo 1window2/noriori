@@ -190,6 +190,7 @@ class _YearGridState extends State<_YearGrid> {
                     height: cell,
                     child: _Day(
                       key: ValueKey('day-${_key(first.add(Duration(days: offset)))}'),
+                      label: _key(first.add(Duration(days: offset))),
                       color: shade(activityLevel(widget.days[_key(first.add(Duration(days: offset)))])),
                       picked: _key(first.add(Duration(days: offset))) == widget.picked,
                       onTap: () => widget.onPick(_key(first.add(Duration(days: offset)))),
@@ -205,21 +206,28 @@ class _YearGridState extends State<_YearGrid> {
 }
 
 class _Day extends StatelessWidget {
-  const _Day({super.key, required this.color, required this.picked, required this.onTap});
+  const _Day({super.key, required this.label, required this.color, required this.picked, required this.onTap});
 
+  /// 화면 읽기가 읽는 날짜. 칸에는 글이 없다
+  final String label;
   final Color color;
   final bool picked;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(3),
-            border: picked ? Border.all(color: context.tokens.text, width: 1.5) : null,
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: picked,
+        label: label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(3),
+              border: picked ? Border.all(color: context.tokens.text, width: 1.5) : null,
+            ),
           ),
         ),
       );

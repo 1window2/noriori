@@ -204,6 +204,9 @@ void main() {
           attr('s', 'shared', operatorId: 'west'),
           attr('x', 'ended', operatorId: 'first', period: before2000),
           attr('y', 'ended', operatorId: 'second', period: before2000),
+          // 행 순서가 뒤여도 먼저 끝난 회사는 마지막 회사가 아니다
+          attr('p', 'moved', operatorId: 'later', period: before2000),
+          attr('q', 'moved', operatorId: 'earlier', period: const NetPeriod(fromLo: '1950-01-01', fromHi: '1950-01-01', toLo: '1980-01-01', toHi: '1980-01-01')),
         ],
         lives: const [],
         units: const [],
@@ -214,6 +217,7 @@ void main() {
     final today = day('2020-01-01');
     expect(owners.operatorsOn('shared', today), ['east', 'west']);
     expect(owners.operatorsOn('ended', today), ['second']);
+    expect(owners.operatorsOn('moved', today), ['later']);
     expect(owners.operatorsOn('none', today), isEmpty);
   });
 

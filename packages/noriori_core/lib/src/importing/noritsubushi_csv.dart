@@ -108,6 +108,17 @@ int? _meters(String text) {
   return km == null || !km.isFinite ? null : (km * 1000).round();
 }
 
+/// 표 계산 앱이 수식으로 읽는 첫 글자. 내보낼 때 이런 글 앞에 `'`를 붙이고 읽을 때 뗀다(보안 점검 2026-12-03)
+const _formulaStart = '=+-@\t\r';
+
+/// 글 칸이 수식으로 풀리지 않게 한다. 수는 그대로 둔다.
+String guardCsvCell(String text) =>
+    text.isNotEmpty && _formulaStart.contains(text[0]) && double.tryParse(text) == null ? "'$text" : text;
+
+/// [guardCsvCell]이 붙인 `'` 하나를 뗀다.
+String unguardCsvCell(String text) =>
+    text.length > 1 && text[0] == "'" && _formulaStart.contains(text[1]) ? text.substring(1) : text;
+
 final class _Record {
   const _Record(this.fields, this.raw, {this.open = false});
 
@@ -127,7 +138,7 @@ List<_Record> _records(String text) {
   var start = 0;
 
   void endRecord(int end, {bool open = false}) {
-    fields.add(field.toString());
+    fields.add(unguardCsvCell(field.toString()));
     field.clear();
     final raw = text.substring(start, end);
     if (raw.trim().isNotEmpty) records.add(_Record(fields, raw, open: open));
@@ -148,7 +159,7 @@ List<_Record> _records(String text) {
     } else if (char == '"' && field.isEmpty) {
       quoted = true; // 칸 처음이 아닌 따옴표는 글자다. `5"ゲージ` 같은 코멘트가 있다
     } else if (char == ',') {
-      fields.add(field.toString());
+      fields.add(unguardCsvCell(field.toString()));
       field.clear();
     } else if (char == '\n') {
       final crlf = i > start && text[i - 1] == '\r';

@@ -113,6 +113,16 @@ String _cell(Object? value) {
   return quote ? '"${text.replaceAll('"', '""')}"' : text;
 }
 
+/// 사람이 적었거나 가져온 파일에서 온 글 칸. 날짜·수·ID처럼 앱이 만든 칸에는 쓰지 않는다
+/// 만든 시각. 백업과 같은 범위만 받는다.
+int _created(String? text) {
+  final value = int.parse(text ?? '0');
+  if (value < 0 || value > maxRecordStamp) throw FormatException('시각이 범위 밖이다', text);
+  return value;
+}
+
+String? _text(String? value) => value == null ? null : guardCsvCell(value);
+
 String _line(Iterable<Object?> cells) => '${cells.map(_cell).join(',')}\n';
 
 String _km(int meters) => (meters / 1000).toStringAsFixed(1);
@@ -323,13 +333,13 @@ final class CsvExporter {
     for (final row in all) {
       out.write(
         _line([
-          row.company,
-          row.line,
-          row.from,
-          row.to,
+          _text(row.company),
+          _text(row.line),
+          _text(row.from),
+          _text(row.to),
           _km(row.meters),
           row.date,
-          if (comments) row.comment,
+          if (comments) _text(row.comment),
         ]),
       );
     }
@@ -351,13 +361,13 @@ final class CsvExporter {
             : _operatorOf(edge, leg.lineId.value, expansion.date);
         out.write(
           _line([
-            names.operators[company] ?? company,
-            _lineName(leg.lineId.value, leg.routeId.value, leg.fromNode.value, leg.toNode.value),
-            _station(leg.routeId.value, leg.fromNode.value, leg.fromLabel),
-            _station(leg.routeId.value, leg.toNode.value, leg.toLabel),
+            _text(names.operators[company] ?? company),
+            _text(_lineName(leg.lineId.value, leg.routeId.value, leg.fromNode.value, leg.toNode.value)),
+            _text(_station(leg.routeId.value, leg.fromNode.value, leg.fromLabel)),
+            _text(_station(leg.routeId.value, leg.toNode.value, leg.toLabel)),
             _km(expansion.meters ?? 0),
             day,
-            ride.note,
+            _text(ride.note),
             ride.rideId.value,
             leg.seq,
             'ride',
@@ -387,11 +397,11 @@ final class CsvExporter {
         _line([
           '',
           '',
-          _node(visit.nodeId.value, visit.nodeLabel),
+          _text(_node(visit.nodeId.value, visit.nodeLabel)),
           '',
           '',
           raw != null && DateSpan.parse(raw).isDay ? raw : _noDate,
-          visit.note,
+          _text(visit.note),
           visit.visitId.value,
           0,
           'visit',
@@ -453,7 +463,7 @@ BackupContents parseFullCsv(String text, {required String deviceId}) {
   for (final row in rows.skip(1)) {
     if (row.length != header.length) throw const FormatException('열 수가 다르다');
     final id = cell(row, 'ride_id') ?? (throw const FormatException('ride_id가 없다'));
-    final created = int.parse(cell(row, 'created_at') ?? '0');
+    final created = _created(cell(row, 'created_at'));
     if (cell(row, 'type') == 'visit') {
       visits.add(
         Visit(
@@ -493,8 +503,17 @@ BackupContents parseFullCsv(String text, {required String deviceId}) {
     rides: [
       for (final MapEntry(:key, :value) in legs.entries)
         () {
+          // 표 계산 앱에서 행을 정렬해 저장한 파일도 구간 순서는 leg_seq다. 겹치는 번호와 빈 ID는 파일이 잘못된 것이다(9회차 점검 A21)
+          value.sort((a, b) => a.$2.seq.compareTo(b.$2.seq));
+          for (var i = 0; i < value.length; i++) {
+            final leg = value[i].$2;
+            if (i > 0 && leg.seq == value[i - 1].$2.seq) throw FormatException('leg_seq가 겹친다: $key');
+            if (leg.lineId.value.isEmpty || leg.routeId.value.isEmpty || leg.fromNode.value.isEmpty || leg.toNode.value.isEmpty) {
+              throw FormatException('구간의 ID가 비었다: $key');
+            }
+          }
           final row = value.first.$1;
-          final created = int.parse(cell(row, 'created_at') ?? '0');
+          final created = _created(cell(row, 'created_at'));
           final transfers = cell(row, 'transfer_nodes');
           final service = cell(row, 'service_id');
           return Ride(

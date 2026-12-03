@@ -96,6 +96,28 @@ void main() {
       expect((await ready()).pack.edition, '2026-11-02');
     });
 
+    test('판 이름이 같아도 내용이 다른 폴더 판은 앱 자산으로 갈아 끼운다', () async {
+      final other = {...files, 'rail.pmtiles': Uint8List.fromList([...utf8.encode('PMTiles'), 3, 9, 9, 9])};
+      installPack(paths.datasets, other, edition: '2026-11-02');
+      final session = await ready();
+      expect(session.pack.edition, '2026-11-02');
+      expect(File(session.pack.railTiles).readAsBytesSync(), files['rail.pmtiles']);
+    });
+
+    test('폴더 이름과 판 이름이 다른 판은 지운다', () async {
+      installPack(paths.datasets, files, edition: '2027-01-01');
+      Directory(p.join(paths.datasets.path, '2027-01-01')).renameSync(p.join(paths.datasets.path, '2028-01-01'));
+      expect((await ready()).pack.edition, '2026-11-02');
+      expect(packFolders(), ['2026-11-02']);
+    });
+
+    test('서명 파일이 있는데 맞지 않는 판은 지운다', () async {
+      installPack(paths.datasets, files, edition: '2027-01-01');
+      File(p.join(paths.datasets.path, '2027-01-01', 'manifest.json.sig')).writeAsStringSync(base64.encode(List.filled(64, 7)));
+      expect((await ready()).pack.edition, '2026-11-02');
+      expect(packFolders(), ['2026-11-02']);
+    });
+
     test('매니페스트를 읽을 수 없는 폴더는 지운다', () async {
       Directory(p.join(paths.datasets.path, '2027-01-01')).createSync(recursive: true);
       expect((await ready()).pack.edition, '2026-11-02');

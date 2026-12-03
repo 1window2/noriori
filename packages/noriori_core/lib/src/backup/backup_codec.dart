@@ -177,9 +177,9 @@ ChangeNote _noteFromJson(Map<String, Object?> json) => ChangeNote(
       noteId: json['id']! as String,
       edition: json['edition']! as String,
       body: json['body']! as String,
-      createdAt: json['created_at']! as int,
-      updatedAt: json['updated_at']! as int,
-      deletedAt: json['deleted_at'] as int?,
+      createdAt: _stamp(json, 'created_at')!,
+      updatedAt: _stamp(json, 'updated_at')!,
+      deletedAt: _stamp(json, 'deleted_at', optional: true),
       deviceId: json['device_id']! as String,
     );
 
@@ -193,9 +193,9 @@ Trip _tripFromJson(Map<String, Object?> json) => Trip(
       tripId: TripId(json['id']! as String),
       title: json['title']! as String,
       note: json['note'] as String?,
-      createdAt: json['created_at']! as int,
-      updatedAt: json['updated_at']! as int,
-      deletedAt: json['deleted_at'] as int?,
+      createdAt: _stamp(json, 'created_at')!,
+      updatedAt: _stamp(json, 'updated_at')!,
+      deletedAt: _stamp(json, 'deleted_at', optional: true),
       deviceId: json['device_id']! as String,
     );
 
@@ -247,9 +247,9 @@ Map<String, Object?> _rideToJson(Ride ride) => {
 
 Ride _rideFromJson(Map<String, Object?> json) => Ride(
       rideId: RideId(json['id']! as String),
-      createdAt: json['created_at']! as int,
-      updatedAt: json['updated_at']! as int,
-      deletedAt: json['deleted_at'] as int?,
+      createdAt: _stamp(json, 'created_at')!,
+      updatedAt: _stamp(json, 'updated_at')!,
+      deletedAt: _stamp(json, 'deleted_at', optional: true),
       deviceId: json['device_id']! as String,
       tripId: _map(json['trip_id'], TripId.new),
       dateInput: fileDate(json['date_input'] as String?),
@@ -293,13 +293,25 @@ Visit _visitFromJson(Map<String, Object?> json) => Visit(
       nodeId: NodeId(json['node_id']! as String),
       nodeLabel: json['node_label']! as String,
       nodeExplicit: json['node_explicit']! as bool,
-      createdAt: json['created_at']! as int,
-      updatedAt: json['updated_at']! as int,
-      deletedAt: json['deleted_at'] as int?,
+      createdAt: _stamp(json, 'created_at')!,
+      updatedAt: _stamp(json, 'updated_at')!,
+      deletedAt: _stamp(json, 'deleted_at', optional: true),
       deviceId: json['device_id']! as String,
       dateInput: fileDate(json['date_input'] as String?),
       note: json['note'] as String?,
     );
+
+/// 시각 도장의 상한(9999-12-31, 밀리초). 병합은 도장이 큰 쪽이 이기고 수정은 도장에 1을 더한다.
+/// 음수나 터무니없이 큰 값이 든 파일은 우리 앱이 쓴 것이 아니다(보안 점검 2026-12-03)
+const maxRecordStamp = 253402300799999;
+
+int? _stamp(Map<String, Object?> json, String key, {bool optional = false}) {
+  final value = json[key];
+  if (value == null && optional) return null;
+  final stamp = value! as int;
+  if (stamp < 0 || stamp > maxRecordStamp) throw FormatException('시각이 범위 밖이다: ${json['id']} $key');
+  return stamp;
+}
 
 T? _map<T>(Object? value, T Function(String) wrap) =>
     value == null ? null : wrap(value as String);

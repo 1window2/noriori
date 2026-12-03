@@ -27,6 +27,39 @@ void main() {
     });
   });
 
+  group('매니페스트 꼴', () {
+    String manifest({String edition = '2026-12-03.1', String name = 'master.sqlite', String hash = '', int size = 1}) =>
+        jsonEncode({
+          'edition': edition,
+          'schema_version': 3,
+          'files': {
+            name: {'sha256': hash.isEmpty ? 'a' * 64 : hash, 'size': size},
+          },
+        });
+
+    test('보통 꼴은 읽는다', () {
+      final parsed = PackManifest.parse(manifest());
+      expect(parsed.edition, '2026-12-03.1');
+      expect(parsed.files['master.sqlite']!.size, 1);
+    });
+
+    test('경로를 벗어나는 판 이름·파일 이름은 거부한다', () {
+      for (final edition in ['../x', 'a/b', r'a\b', '', '.hidden', '2026..1', 'a' * 65]) {
+        expect(() => PackManifest.parse(manifest(edition: edition)), throwsFormatException, reason: edition);
+      }
+      for (final name in ['../master.sqlite', 'sub/master.sqlite', '/etc/passwd', '..', '.sig']) {
+        expect(() => PackManifest.parse(manifest(name: name)), throwsFormatException, reason: name);
+      }
+    });
+
+    test('해시 꼴과 크기 범위를 본다', () {
+      expect(() => PackManifest.parse(manifest(hash: 'xyz')), throwsFormatException);
+      expect(() => PackManifest.parse(manifest(hash: 'A' * 64)), throwsFormatException);
+      expect(() => PackManifest.parse(manifest(size: -1)), throwsFormatException);
+      expect(() => PackManifest.parse(manifest(size: PackManifest.maxFileSize + 1)), throwsFormatException);
+    });
+  });
+
   test('앱의 공개 키는 저장소 data/keys의 공개 키와 같다', () {
     // PEM 본문은 ed25519 SubjectPublicKeyInfo(DER 44바이트)이고 끝 32바이트가 원시 공개 키다
     final files = Directory('../../data/keys').listSync().whereType<File>().where((f) => f.path.endsWith('.pub.pem')).toList()

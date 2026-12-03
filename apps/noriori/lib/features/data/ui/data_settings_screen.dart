@@ -7,6 +7,7 @@ import '../controller/backup_controller.dart';
 import '../controller/export_controller.dart';
 import 'deleted_screen.dart';
 import 'format.dart';
+import '../../../app/log.dart';
 
 /// 백업과 복원 (ARCHITECTURE §2.3 `/settings/data`).
 class DataSettingsScreen extends ConsumerWidget {
@@ -28,7 +29,7 @@ class DataSettingsScreen extends ConsumerWidget {
       final done = await ref.read(exportCommandsProvider).export(kind);
       if (done.fellBack) messenger.showSnackBar(SnackBar(content: Text(t.exportedUtf8(name: done.name))));
     } on Object catch (error) {
-      debugPrint('내보내기 실패: $error');
+      logFailure('내보내기 실패', error);
       messenger.showSnackBar(SnackBar(content: Text(t.exportFailed)));
     }
   }
@@ -39,7 +40,7 @@ class DataSettingsScreen extends ConsumerWidget {
     try {
       await send();
     } on Object catch (error) {
-      debugPrint('내보내기 실패: $error');
+      logFailure('내보내기 실패', error);
       messenger.showSnackBar(SnackBar(content: Text(failed)));
     }
   }

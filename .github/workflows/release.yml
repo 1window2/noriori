@@ -6,8 +6,9 @@ on:
   push:
     tags: ['v*.*.*']
 
+# 쓰기 권한은 올리는 작업(publish)에만 준다. 빌드 작업은 남의 코드(액션, pub 패키지, tippecanoe)를 돌리므로 읽기만 (보안 점검 2026-12-03)
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   # 버전과 판 번호를 macOS 빌드 전에 본다
@@ -17,8 +18,9 @@ jobs:
       version: ${{ steps.ver.outputs.version }}
       build: ${{ steps.ver.outputs.build }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           fetch-depth: 0
       # 태그와 pubspec의 버전이 다르면 멈춘다. AltStore는 IPA 안의 버전으로 업데이트를 판단한다
       - id: ver
@@ -34,15 +36,15 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY/releases" --paginate --slurp > releases.json
           python3 -I tools/altstore_source.py --check-build "${{ steps.ver.outputs.build }}" "$GITHUB_REF_NAME" releases.json
-      # 직전 태그 뒤 데이터가 바뀌었는데 판 번호가 그대로면 앱이 새 팩을 받지 않는다
+      # 직전 태그 뒤 데이터나 팩을 만드는 도구가 바뀌었는데 판 번호가 그대로면 팩 내용만 바뀐 채 같은 판이 나간다
       - name: 판 번호
         run: |
           prev=$(git describe --tags --abbrev=0 --match 'v*.*.*' "$GITHUB_SHA^" 2>/dev/null || true)
           test -n "$prev" || { echo "앞선 태그 없음"; exit 0; }
-          if git diff --quiet "$prev" "$GITHUB_SHA" -- data/source data/overrides data/sources.json ':!data/overrides/as_of.json'; then exit 0; fi
+          if git diff --quiet "$prev" "$GITHUB_SHA" -- data/source data/overrides data/sources.json data/base tools/compile.py tools/gen_tiles.py tools/rules.py tools/lib.py tools/ko.py tools/en_rules.py tools/en_segment.py ':!data/overrides/as_of.json'; then exit 0; fi
           old=$(git show "$prev:data/overrides/as_of.json" | python3 -c 'import json,sys;print(json.load(sys.stdin)["edition"])')
           new=$(python3 -c 'import json;print(json.load(open("data/overrides/as_of.json"))["edition"])')
-          test "$old" != "$new" || { echo "$prev 뒤 데이터가 바뀌었는데 판이 $new 그대로입니다"; exit 1; }
+          test "$old" != "$new" || { echo "$prev 뒤 데이터나 팩을 만드는 도구가 바뀌었는데 판이 $new 그대로입니다"; exit 1; }
 
   data:
     uses: ./.github/workflows/data.yml
@@ -57,15 +59,17 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: noriori-data
-      - uses: subosito/flutter-action@v2
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2
         with:
           flutter-version: 3.47.1
           channel: stable
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
       - name: 릴리스 빌드 (서명 없음)
         working-directory: apps/noriori
         run: flutter build ios --release --no-codesign
@@ -76,7 +80,7 @@ jobs:
           mkdir Payload
           cp -R Runner.app Payload/
           zip -qry "noriori-${{ needs.check.outputs.version }}-b${{ needs.check.outputs.build }}.ipa" Payload
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: noriori-ipa
           path: apps/noriori/build/ios/iphoneos/noriori-*.ipa
@@ -92,11 +96,13 @@ jobs:
       id-token: write
       attestations: write
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: noriori-ipa
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: noriori-data
           path: data-artifact
@@ -106,7 +112,7 @@ jobs:
           ed=$(python3 -c 'import json;print(json.load(open("data-artifact/apps/noriori/assets/pack/manifest.json"))["edition"])')
           (cd data-artifact/apps/noriori/assets/pack && rm -f manifest.json.sig && zip -qrX "$GITHUB_WORKSPACE/noriori-pack-$ed.zip" .)
           cp data-artifact/apps/noriori/assets/pack/manifest.json manifest.json
-      - uses: actions/attest-build-provenance@v2
+      - uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
           subject-path: |
             noriori-*.ipa

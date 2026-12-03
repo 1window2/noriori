@@ -81,6 +81,11 @@ final class PackFolder {
     if (bundled.schemaVersion != supportedSchema) {
       throw PackUnavailable('앱 자산의 스키마가 ${bundled.schemaVersion}이다');
     }
+    // 판 이름이 같은데 내용(파일 해시)이 다른 폴더 판은 앱이 올라오며 팩이 바뀐 것이다. 앱 자산이 이기게 지운다.
+    // 그대로 두면 새 앱이 옛 내용의 팩을 계속 쓴다(9회차 점검 A22)
+    for (final pack in _installed()) {
+      if (pack.edition == bundled.edition && !pack.manifest.sameFiles(bundled)) pack.directory.deleteSync(recursive: true);
+    }
     // 폴더의 깨진 판을 하나씩 지워 나간다. 마지막에는 자산을 새로 복사한다.
     final attempts = _folders().length + 2;
     for (var attempt = 0; attempt < attempts; attempt++) {
@@ -93,7 +98,7 @@ final class PackFolder {
       final pack = choice.fromAssets
           ? await _copyFromAssets(bundled)
           : installed.firstWhere((pack) => pack.edition == choice.edition);
-      if (_isIntact(pack)) return pack;
+      if ((choice.fromAssets || await _folderTrusted(pack)) && _isIntact(pack)) return pack;
       pack.directory.deleteSync(recursive: true);
     }
     throw const PackUnavailable('앱 자산의 팩이 깨졌다');
@@ -136,6 +141,15 @@ final class PackFolder {
       }
     }
     return packs;
+  }
+
+  /// 폴더의 판을 고를 때마다 다시 본다: 폴더 이름이 판 이름과 같고, 서명 파일이 있으면 그 서명이 맞아야 한다.
+  /// 자산에서 복사한 뒤 매니페스트가 바뀐 판을 쓰지 않는다. 서명 없는 개발판은 그대로 쓴다(보안 점검 2026-12-03)
+  Future<bool> _folderTrusted(InstalledPack pack) async {
+    if (p.basename(pack.directory.path) != pack.edition) return false;
+    final signature = File(pack.file('${PackManifest.fileName}.sig'));
+    if (!signature.existsSync() || manifestPublicKeys.isEmpty) return true;
+    return manifestSignatureValid(File(pack.file(PackManifest.fileName)).readAsBytesSync(), signature.readAsStringSync());
   }
 
   /// 임시 폴더에 복사하고 해시를 확인한 뒤 이름을 바꾼다. 도중에 죽으면 다음 시작이 지운다.

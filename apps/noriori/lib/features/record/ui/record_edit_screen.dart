@@ -10,6 +10,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import 'session_date.dart' show showUnridable;
 import 'session_save_bar.dart' show relocationLabel;
+import '../../../app/log.dart';
 
 /// 기록 수정과 재해석 답변 (ARCHITECTURE §2.3 `/record/:rideId`).
 class RecordEditScreen extends ConsumerWidget {
@@ -164,7 +165,7 @@ class _FormState extends ConsumerState<_Form> {
         onUndo: () => commands.undo(change),
       );
     } on Object catch (error) {
-      debugPrint('수정 실패: $error');
+      logFailure('수정 실패', error);
       messenger.showSnackBar(SnackBar(content: Text(t.failed)));
       if (mounted) setState(() => _saving = false);
     }
@@ -180,7 +181,7 @@ class _FormState extends ConsumerState<_Form> {
     try {
       change = await commands.delete(widget.ride.rideId);
     } on Object catch (error) {
-      debugPrint('삭제 실패: $error');
+      logFailure('삭제 실패', error);
       messenger.showSnackBar(SnackBar(content: Text(context.t.editRide.failed)));
       if (mounted) setState(() => _saving = false);
       return;

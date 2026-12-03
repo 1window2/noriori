@@ -534,14 +534,15 @@ final class Network {
   /// 그날 노선을 맡은 회사들. 오이토선처럼 둘일 수 있다. 맡은 회사가 없으면 마지막 회사 하나다.
   List<String> operatorsOn(String lineId, DateSpan? date) {
     final running = <String>{};
-    String? last;
+    NetAttr? last;
     for (final attr in data.attrs) {
       if (attr.lineId != lineId) continue;
-      last = attr.operatorId;
+      // 표의 행 순서가 아니라 가장 늦게 끝나는 기간의 회사다 (北勢線: 近鉄이 아니라 三岐, 9회차 점검 A11)
+      if (last == null || (attr.period.toHi ?? DateSpan.maxDate).compareTo(last.period.toHi ?? DateSpan.maxDate) >= 0) last = attr;
       if (stateOfPeriod(date, attr.period) == PeriodState.yes) running.add(attr.operatorId);
     }
     if (running.isNotEmpty) return running.toList();
-    return [?last];
+    return [?last?.operatorId];
   }
 
   /// 그날의 (노선, 구간) 멤버십. 같은 사슬의 다른 노선까지 본다 (DESIGN §8).

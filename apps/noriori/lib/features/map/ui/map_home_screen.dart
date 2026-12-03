@@ -112,6 +112,13 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   bool _heatPainted = false;
 
   Timer? _refreshTimer;
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    super.dispose();
+  }
+
   bool _refreshing = false;
   bool _wantPaint = false;
   bool _flushing = false;
@@ -778,32 +785,35 @@ class _SearchBar extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final value = score;
-    return GestureDetector(
-      onTap: () => context.push('/search'),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
-        decoration: BoxDecoration(
-          color: tokens.paper,
-          borderRadius: BorderRadius.circular(999),
-          boxShadow: softShadow,
-        ),
-        child: Row(
-          spacing: 8,
-          children: [
-            Icon(Icons.search, size: 20, color: tokens.textMuted),
-            Expanded(
-              child: Text(label, style: text.bodyMedium?.copyWith(fontSize: 15, color: tokens.textMuted)),
-            ),
-            // 완주율은 지금 노선망 기준이라 「현재」 꼬리표를 붙이지 않는다. 사용자는 원래 지금 노선의 몇 %를 탔는지를 기대한다 (사용자 결정 2026-11-17)
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(color: tokens.text, borderRadius: BorderRadius.circular(999)),
-              child: Text(
-                value == null ? '–' : percentLabel(value),
-                style: text.titleSmall?.copyWith(fontSize: 15, color: tokens.surface),
+    return Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: () => context.push('/search'),
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
+          decoration: BoxDecoration(
+            color: tokens.paper,
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: softShadow,
+          ),
+          child: Row(
+            spacing: 8,
+            children: [
+              Icon(Icons.search, size: 20, color: tokens.textMuted),
+              Expanded(
+                child: Text(label, style: text.bodyMedium?.copyWith(fontSize: 15, color: tokens.textMuted)),
               ),
-            ),
-          ],
+              // 완주율은 지금 노선망 기준이라 「현재」 꼬리표를 붙이지 않는다. 사용자는 원래 지금 노선의 몇 %를 탔는지를 기대한다 (사용자 결정 2026-11-17)
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(color: tokens.text, borderRadius: BorderRadius.circular(999)),
+                child: Text(
+                  value == null ? '–' : percentLabel(value),
+                  style: text.titleSmall?.copyWith(fontSize: 15, color: tokens.surface),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

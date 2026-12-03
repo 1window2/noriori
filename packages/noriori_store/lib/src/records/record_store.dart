@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:noriori_core/noriori_core.dart';
 
@@ -5,12 +7,16 @@ import '../db/user_db.dart';
 import 'cache_writer.dart';
 import 'record_mapper.dart';
 
+/// 얻은 배지의 설정 키. 값은 배지 이름의 JSON 목록이다 (DESIGN §3.3).
+const badgeSetting = 'badges.earned';
+
+/// 백업에 넣는 설정. `device_id`와 폴더 주소처럼 기기에 묶인 값은 옮기지 않는다.
+/// 얻은 배지도 넣는다: 한 번 얻은 배지는 기기를 바꾸거나 복원해도 잃지 않는다(9회차 점검 A17).
+const backedUpSettings = ['theme', 'language', 'carryover', 'show_closed', 'show_archive', 'show_branches', badgeSetting];
+
 /// 사용자 기록을 쓰는 유일한 곳. 동기화가 끼어들 자리도 여기다.
 ///
 /// 원본 행과 그 기록의 캐시를 한 트랜잭션에 쓰므로 둘을 맞추는 절차가 따로 없다.
-/// 백업에 넣는 설정. `device_id`와 폴더 주소처럼 기기에 묶인 값은 옮기지 않는다.
-const backedUpSettings = ['theme', 'language', 'carryover', 'show_closed', 'show_archive', 'show_branches'];
-
 final class RecordStore {
   RecordStore(this._db, {required this.interpreter, required this.now})
       : _caches = CacheWriter(_db);
@@ -49,6 +55,10 @@ final class RecordStore {
         }
         for (final MapEntry(:key, :value) in contents.settings.entries) {
           if (!backedUpSettings.contains(key)) continue;
+          if (key == badgeSetting) {
+            await _mergeBadges(value);
+            continue;
+          }
           // 옛 파일이 지금 고른 설정을 덮지 않는다. 재설치 뒤처럼 빈 값만 채운다
           await _db.into(_db.settingTable).insert(
                 SettingTableCompanion.insert(key: key, value: value),
@@ -57,6 +67,25 @@ final class RecordStore {
         }
         return taken;
       });
+
+  /// 얻은 배지는 고른 설정이 아니라 쌓이는 것이라 두 쪽을 합친다. 읽을 수 없는 값은 버린다.
+  Future<void> _mergeBadges(String incoming) async {
+    Set<String> parse(String? raw) {
+      if (raw == null) return {};
+      try {
+        return {...(jsonDecode(raw) as List<Object?>).whereType<String>()};
+      } on Object {
+        return {};
+      }
+    }
+
+    final local = await (_db.select(_db.settingTable)..where((t) => t.key.equals(badgeSetting))).getSingleOrNull();
+    final merged = {...parse(local?.value), ...parse(incoming)};
+    if (merged.isEmpty || merged.length == parse(local?.value).length) return;
+    await _db.into(_db.settingTable).insertOnConflictUpdate(
+          SettingTableCompanion.insert(key: badgeSetting, value: jsonEncode(merged.toList()..sort())),
+        );
+  }
 
   /// 백업에 넣을 원본 전부. 한 읽기 트랜잭션이라 기록과 구간이 어긋나지 않는다.
   Future<BackupContents> snapshot() => _db.transaction(() async {

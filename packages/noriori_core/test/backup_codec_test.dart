@@ -237,6 +237,14 @@ void main() {
       expect(() => BackupFile.decode(file('어제')), throwsFormatException);
     });
 
+    test('시각 도장이 범위 밖이면 파일을 거부한다', () {
+      final good = file('2015-03-14');
+      expect(good.contains('"updated_at":1'), isTrue);
+      for (final bad in ['-1', '9223372036854775807', '${maxRecordStamp + 1}']) {
+        expect(() => BackupFile.decode(good.replaceFirst('"updated_at":1', '"updated_at":$bad')), throwsFormatException, reason: bad);
+      }
+    });
+
     test('구간 없는 기록은 파일을 거부한다', () {
       expect(() => BackupFile.decode(file('2015-03-14', legs: false)), throwsFormatException);
     });

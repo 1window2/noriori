@@ -185,6 +185,19 @@ void main() {
       expect(file.rides.first.comment, 'a,"b"');
     });
 
+    test('수식으로 읽힐 코멘트는 앞에 따옴표를 붙여 쓰고, 다시 읽으면 원래 글이다', () {
+      for (final note in ['=HYPERLINK("http://example.invalid","x")', '+1時間', '-', '@home']) {
+        final text = exporter.compat([ride(note: note)]);
+        expect(csvRows(text).last.last, note, reason: note);
+        expect(text.contains(",'${note[0]}") || text.contains(',"\'${note[0]}'), isTrue, reason: text);
+        expect(parseNoritsubushiCsv(text).rides.first.comment, note);
+      }
+      // 수와 보통 글은 그대로다
+      expect(guardCsvCell('-1.5'), '-1.5');
+      expect(guardCsvCell('메모'), '메모');
+      expect(unguardCsvCell("'70s"), "'70s");
+    });
+
     test('CP932로 쓰고 한글이 있으면 알린 뒤 UTF-8로 쓴다', () {
       final plain = compatBytes('甲,ｱ,a\n');
       expect(plain.fellBack, isFalse);
@@ -228,6 +241,28 @@ void main() {
       expect(got.createdAt, 5);
       expect(back.visits.single.nodeId.value, 'b');
       expect(back.visits.single.dateInput, '2020-XX-XX');
+    });
+
+    test('구간 행은 leg_seq 순서로 읽고, 겹치는 번호·빈 ID·범위 밖 날짜는 거부한다', () {
+      final text = exporter.full(BackupContents(trips: const [], rides: [ride(date: '2015-XX-XX')], visits: const []));
+      final lines = const LineSplitter().convert(text);
+      expect(lines, hasLength(2));
+      final header = lines.first.split(',');
+      final cells = lines[1].split(',');
+      String row({int seq = 0, String? route, String? date}) {
+        final out = [...cells];
+        out[header.indexOf('leg_seq')] = '$seq';
+        if (route != null) out[header.indexOf('route_id')] = route;
+        if (date != null) out[header.indexOf('date_input')] = date;
+        return out.join(',');
+      }
+
+      // 뒤 구간이 먼저 나온 파일
+      final swapped = parseFullCsv('${lines.first}\n${row(seq: 1)}\n${row()}\n', deviceId: 'me');
+      expect([for (final leg in swapped.rides.single.legs) leg.seq], [0, 1]);
+      expect(() => parseFullCsv('${lines.first}\n${row()}\n${row()}\n', deviceId: 'me'), throwsFormatException);
+      expect(() => parseFullCsv('${lines.first}\n${row(route: '')}\n', deviceId: 'me'), throwsFormatException);
+      expect(() => parseFullCsv('${lines.first}\n${row(date: '[2015-01-01..2016-01-01]')}\n', deviceId: 'me'), throwsFormatException);
     });
 
     test('BOM 붙은 UTF-8이다', () {

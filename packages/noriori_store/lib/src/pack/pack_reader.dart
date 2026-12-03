@@ -409,14 +409,9 @@ final class PackReader {
     return out;
   }
 
-  Future<bool> _hasNamesTable(String table) async =>
-      (await _db.customSelect("SELECT 1 FROM names.sqlite_master WHERE type = 'table' AND name = ?",
-              variables: [Variable.withString(table)]).get())
-          .isNotEmpty;
-
   /// 계통 한정 이름 행. 표가 없는 옛 판이면 비어 있다
   Future<Map<String, Map<String, List<NameRow>>>> _routeNameRows(String routeId, List<String> ids) async {
-    if (ids.isEmpty || !await _hasNamesTable('name_route')) return const {};
+    if (ids.isEmpty || !await _hasNames('name_route')) return const {};
     final rows = await _db.customSelect(
       'SELECT entity_id, lang, text, kana, line_id, valid_from, valid_to FROM names.name_route '
       "WHERE entity_type = 'node' AND route_id = ? AND entity_id IN (${List.filled(ids.length, '?').join(',')})",
@@ -436,9 +431,9 @@ final class PackReader {
   Future<Map<String, String>> pastTempMarks(Iterable<String> ids, String lineId, {String? routeId}) async {
     final list = ids.toSet().toList();
     if (list.isEmpty) return const {};
-    if (!await _hasNamesTable('stop_mark')) return const {};
+    if (!await _hasNames('stop_mark')) return const {};
     final marks = List.filled(list.length, '?').join(',');
-    final routed = routeId != null && await _hasNamesTable('stop_mark_route');
+    final routed = routeId != null && await _hasNames('stop_mark_route');
     final rows = await _db.customSelect(
       'SELECT node_id, kind, valid_from, valid_to FROM names.stop_mark '
       'WHERE line_id = ? AND node_id IN ($marks)'

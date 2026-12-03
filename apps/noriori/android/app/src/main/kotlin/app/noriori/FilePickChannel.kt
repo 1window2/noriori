@@ -46,10 +46,10 @@ class FilePickChannel(private val activity: Activity, messenger: BinaryMessenger
         if (resultCode != Activity.RESULT_OK || uri == null) return result.success(null)
         worker.execute {
             try {
-                val bytes = activity.contentResolver.openInputStream(uri)!!.use { it.readBytes() }
+                val bytes = activity.contentResolver.openInputStream(uri)!!.use { it.readLimited() }
                 val picked = mapOf("name" to displayName(uri), "bytes" to bytes)
                 main.post { result.success(picked) }
-            } catch (error: Throwable) { // 너무 큰 파일의 메모리 부족도 여기로 온다
+            } catch (error: Throwable) { // 한도를 넘는 파일과 메모리 부족도 여기로 온다
                 main.post { result.error("file_pick", error.message, null) }
             }
         }
@@ -62,4 +62,20 @@ class FilePickChannel(private val activity: Activity, messenger: BinaryMessenger
         }
         return uri.lastPathSegment ?: ""
     }
+}
+
+/** 밖에서 온 파일 하나를 읽는 한도. 기록 백업·CSV는 이보다 훨씬 작다 */
+internal const val MAX_OUTSIDE_FILE_BYTES = 64 * 1024 * 1024
+
+/** 한도까지만 읽는다. 넘으면 [java.io.IOException]. 크기를 알려 주지 않는 제공자도 있어 읽으면서 센다 */
+internal fun java.io.InputStream.readLimited(max: Int = MAX_OUTSIDE_FILE_BYTES): ByteArray {
+    val out = java.io.ByteArrayOutputStream()
+    val chunk = ByteArray(64 * 1024)
+    while (true) {
+        val n = read(chunk)
+        if (n < 0) break
+        if (out.size() + n > max) throw java.io.IOException("file too large")
+        out.write(chunk, 0, n)
+    }
+    return out.toByteArray()
 }

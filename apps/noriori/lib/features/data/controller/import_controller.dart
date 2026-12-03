@@ -1,10 +1,10 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
 import '../../../app/session_providers.dart';
 import '../platform/channel_file_pick.dart';
+import '../../../app/log.dart';
 
 export 'package:noriori_core/noriori_core.dart'
     show BackupContents, CsvRide, ImportPlan, ImportRow, ImportState, MissReason, RowMatched, RowMissed;
@@ -83,7 +83,7 @@ class ImportController extends Notifier<ImportStep> {
     try {
       await work();
     } on Object catch (error) {
-      debugPrint('가져오기 실패: $error');
+      logFailure('가져오기 실패', error);
       state = const ImportFailed();
     } finally {
       alive.close();

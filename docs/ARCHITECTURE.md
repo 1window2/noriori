@@ -482,6 +482,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 **끝낸 것**
 - 팩 스키마 2 (2026-11-02): 거리 정수화(`edge_km.m`, `denominator_unit.m`), 분모 기간(`date_lo`, `date_hi`), 정수 키(`edge.n`, `denominator_unit.n`, `station_group.n`), 인덱스(도도부현별 분모 2,164ms → 4.4ms), 검색 색인(`search`), 타일 필드(선로 `n`, `closed`, `fy`, `ty`, 역은 묶음 단위 `station` 레이어에 `g`, `hub`, `closed`, `fy`, `ty`, `node`, `ja`, `ko`, `en`).
+- 지금 팩 스키마는 3입니다(`tools/gen_tiles.py`의 `schema_version`과 `pack_reader.dart`의 `supportedPackSchema`가 같아야 함). 1.0.0 전에는 표를 더해도 값을 올리지 않고 앱과 팩을 함께 바꿉니다.
 - 현행 선형 공백: 현행 edge는 모두 선이 있습니다 (`check_geometry`가 검사, OSM 현행 구간 포함).
 - 폐지 구간 선형과 표식 표 `map_marker`: 선이 없는 폐지 구간에만 표식을 만듭니다. 수는 `docs/db-status.md`에 있습니다.
 - 빌드 날짜 고정: `data/overrides/as_of.json`의 `as_of`를 오늘 대신 씁니다.
@@ -525,7 +526,8 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 
 - **키**: ed25519 키 두 쌍. 하나를 잃어도 다른 하나로 서명할 수 있습니다. 개인 키는 저장소·CI 밖의 오프라인 보관 장소에만 두고, 공개 키는 `data/keys/manifest-ed25519-1.pub.pem`·`-2.pub.pem`과 앱 상수 `manifestPublicKeys`(`packages/noriori_store/lib/src/pack/pack_signature.dart`)에 같은 값으로 둡니다(`python3 -I tools/sign_manifest.py keys`로 대조).
 - **서명**: 팩과 매니페스트는 `Release` 워크플로가 만들고 빌드 증명을 붙여 올립니다. 개인 키는 CI에 두지 않으므로 서명만 로컬에서 붙입니다(`tools/release_pack.sh <태그>` → `tools/release_sign.py`). 서명은 매니페스트에 하고 매니페스트가 파일마다 해시를 적으므로, CI가 만든 팩 전체를 보증합니다. 서명 전에 ① 팩 묶음과 매니페스트의 빌드 증명(`gh attestation verify`), ② 파일마다 해시·크기, ③ 같은 커밋으로 이 기기에서 만든 DB와 표마다 행 내용이 같은지를 확인하고, 하나라도 어긋나면 서명하지 않습니다. CI와 이 기기의 팩은 SQLite·타일 바이트가 달라 파일 해시로는 비교할 수 없지만 내용은 같습니다(2026-11-28 확인). 빌드가 매니페스트를 새로 쓰면 옛 서명은 지워지고(`gen_tiles.py`), `tools/sync_pack.sh`는 `build/`에 서명이 있으면 지금 매니페스트와 맞는지 확인해 맞을 때만 앱 자산에 넣고 맞지 않으면 멈춥니다.
-- **앱**: 서명 파일이 있으면 공개 키 가운데 하나로 맞아야 그 판을 씁니다. 맞지 않으면 그 판을 쓰지 않습니다(`PackUnavailable`). 서명하지 않은 개발판은 그대로 씁니다.
+- **앱**: 서명 파일이 있으면 공개 키 가운데 하나로 맞아야 그 판을 씁니다. 맞지 않으면 그 판을 쓰지 않습니다(`PackUnavailable`). 서명하지 않은 개발판은 그대로 씁니다. 폴더에 깔린 판도 고를 때마다 폴더 이름이 판 이름과 같은지, 서명 파일이 있으면 그 서명이 맞는지 다시 봅니다. 매니페스트의 판 이름·파일 이름은 경로를 벗어나지 않는 꼴만, 해시는 16진 64자, 크기는 2 GiB까지만 받습니다(9회차 보안 점검 2026-12-03). **내려받기(P1)를 넣기 전에** 내려받은 판은 서명을 예외 없이 요구하고, 본 최고 판보다 낮은 판을 거부하게 해야 합니다(지금 CI가 만드는 IPA의 팩에는 서명이 없어 릴리스 빌드에서 서명을 필수로 할 수 없음).
+- **서명 전 대조**(`tools/release_sign.py`): 빌드 증명, 파일 해시·크기, 같은 커밋 로컬 빌드와 DB 표 내용·스키마 객체(표·뷰·트리거·인덱스 정의), 글리프 해시, 타일 피처 내용(`tippecanoe-decode`로 풀어 견줌. 좌표·각도 끝자리만 기종 차이로 달라도 됨: v0.1.0 b3에서 802,306줄 가운데 6줄).
 
 | 항목 | 내용 |
 |---|---|
@@ -586,7 +588,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 | 데이터 계약 | 새 판이 앱 가정을 지키는가 | `tools/appsim.py` 시나리오를 판 릴리스 절차(§4.4)에서 재실행. FAIL은 0건을 유지 |
 | 불변식 | 입력할 수 있는 기록만으로 모든 분모 단위를 채울 수 있는가, 그날 영업한 구간을 그날 날짜로 넣을 수 있는가, 크레딧이 분모 안에 있는가, 잘린 조각을 다시 펼치면 경로와 날짜가 같은가 | `tools/invariants.py`. 판 릴리스 절차에서 실행 |
 | 재해석 | 판이 바뀌어도 기록의 뜻 유지 | 전 노선 × 여러 날짜의 합성 기록을 옛 판과 새 판에서 비교. 판 릴리스 절차에서 실행 (도구 미완, `tools/repro/`) |
-| ID | 판 사이 ID 의미 유지 | `tools/check_ids.py`: `data/ids.lock`(동결 때 만듦)과 비교해 삭제·재사용·지문(노드 1km 이동, 이름 완전 변경, 계통의 노선 변경)·redirect 순환을 검사. `all.sh`에서 돎 (§4.2) |
+| ID | 판 사이 ID 의미 유지 | `tools/check_ids.py`: 1.0.0 전에는 ID의 꼴과 겹침만 봄(`all.sh`에서 돎). 동결 때 `data/ids.lock`을 만들고 그것과 비교해 삭제·재사용·지문(노드 1km 이동, 이름 완전 변경, 계통의 노선 변경)·redirect 순환 검사를 되살림 (§4.2) |
 | store | 마이그레이션, 쿼리 계획, `cutSection`이 경로 외 열을 전부 보존하는가, 더 새로운 `user_version` 백업을 거부하는가 | 옛 스키마 파일로 올리기 |
 | UI | 표시 규칙 | 행 단위 골든 이미지 |
 | 장애 | 저장·시작 중 강제 종료, 공간 부족 | 단계마다 끊고 재시작 |

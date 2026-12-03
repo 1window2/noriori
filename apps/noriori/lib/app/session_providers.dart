@@ -386,13 +386,11 @@ final scoreTableProvider = Provider.family<AsyncValue<ScoreTable>, ScoreBasis>(
       ),
 );
 
-const _badgeSetting = 'badges.earned';
-
 /// 지니는 현행 완주 배지 (DESIGN §3.3). 한 번 얻은 배지는 설정 표에 남겨 새 역이 생겨도 잃지 않는다.
 /// 설정 표는 백업에 들어가므로 복원해도 남는다.
 final heldBadgesProvider = FutureProvider<Set<String>>((ref) async {
   final store = SettingStore(ref.watch(sessionProvider).db);
-  final raw = await store.read(_badgeSetting);
+  final raw = await store.read(badgeSetting);
   final earned = raw == null ? <String>{} : {...(jsonDecode(raw) as List<dynamic>).cast<String>()};
   // 탄 기록을 읽기 전에는 판정하지 않는다. 빈 기록으로 판정하면 얻은 배지를 지운다
   final table = ref.watch(scoreTableProvider(const BasisCurrent())).value;
@@ -404,7 +402,7 @@ final heldBadgesProvider = FutureProvider<Set<String>>((ref) async {
     prefs: ref.watch(prefScoresProvider(const BasisCurrent())),
   );
   if (held.length != earned.length || !held.containsAll(earned)) {
-    await store.write(_badgeSetting, jsonEncode(held.toList()..sort()));
+    await store.write(badgeSetting, jsonEncode(held.toList()..sort()));
   }
   return held;
 });

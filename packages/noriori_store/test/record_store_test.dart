@@ -152,6 +152,22 @@ void main() {
     expect(rows.singleWhere((row) => row.key == 'theme').value, 'light');
   });
 
+  test('얻은 배지는 백업에 들어가고 병합하면 두 쪽을 합친다', () async {
+    await db.customStatement("""INSERT INTO setting (key, value) VALUES ('badges.earned', '["line:a","line:b"]')""");
+    expect((await store.snapshot()).settings[badgeSetting], '["line:a","line:b"]');
+    await store.merge(const BackupContents(trips: [], rides: [], visits: [], settings: {badgeSetting: '["line:c","line:a"]'}));
+    final rows = await db.select(db.settingTable).get();
+    expect(rows.singleWhere((row) => row.key == badgeSetting).value, '["line:a","line:b","line:c"]');
+    // 읽을 수 없는 값은 지금 것을 건드리지 않는다
+    await store.merge(const BackupContents(trips: [], rides: [], visits: [], settings: {badgeSetting: 'x'}));
+    expect((await db.select(db.settingTable).get()).singleWhere((row) => row.key == badgeSetting).value, '["line:a","line:b","line:c"]');
+  });
+
+  test('빈 기기에 복원하면 배지가 돌아온다', () async {
+    await store.merge(const BackupContents(trips: [], rides: [], visits: [], settings: {badgeSetting: '["line:a"]'}));
+    expect((await db.select(db.settingTable).get()).singleWhere((row) => row.key == badgeSetting).value, '["line:a"]');
+  });
+
   test('연대만 아는 기록이 처음 탄 해와 마지막 해를 막지 않는다', () async {
     final queries = RecordQueries(db);
     final ride = sampleRide('연대');

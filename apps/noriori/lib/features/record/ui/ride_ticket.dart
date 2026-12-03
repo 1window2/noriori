@@ -56,11 +56,21 @@ class _TicketDropState extends State<_TicketDrop> with SingleTickerProviderState
   late final _slide = AnimationController(vsync: this, duration: const Duration(milliseconds: 220));
   Timer? _timer;
 
+  bool _started = false;
+
   @override
   void initState() {
     super.initState();
     _slide.forward();
-    _timer = Timer(const Duration(seconds: 5), _leave);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    // 화면 읽기·스위치 제어를 쓰면 5초 안에 「되돌리기」를 찾아 누르기 어렵다. 스스로 닫지 않는다(9회차 점검 A20)
+    if (!MediaQuery.accessibleNavigationOf(context)) _timer = Timer(const Duration(seconds: 5), _leave);
   }
 
   Future<void> _leave() async {
@@ -177,16 +187,19 @@ class RideTicket extends StatelessWidget {
                           ),
                         ),
                       ],
-                      GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: onUndo,
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 16, bottom: 16, right: 16),
-                          child: Text(
-                            t.undo,
-                            style: text.labelMedium?.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: tokens.lineRidden,
+                      Semantics(
+                        button: true,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: onUndo,
+                          child: Padding(
+                            padding: const EdgeInsets.only(top: 16, bottom: 16, right: 16),
+                            child: Text(
+                              t.undo,
+                              style: text.labelMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: tokens.lineRidden,
+                              ),
                             ),
                           ),
                         ),
