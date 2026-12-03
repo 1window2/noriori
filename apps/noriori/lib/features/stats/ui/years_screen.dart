@@ -6,6 +6,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../i18n/strings.g.dart';
+import '../controller/stats_controller.dart';
 
 enum _Metric { distance, rides, fresh }
 
@@ -38,17 +39,9 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
   Widget build(BuildContext context) {
     final t = context.t.years;
     final text = Theme.of(context).textTheme;
-    final network = ref.watch(networkProvider);
-    final today = ref.watch(todayProvider);
     final rides = ref.watch(rideDaysProvider).value ?? const <RideDay>[];
-    final edges = {for (final edge in network.edges.values) edge.n: edge.id};
-    final stats = yearlyStats(
-      rides,
-      edgeYears: ref.watch(riddenYearsProvider).value ?? const {},
-      // 그해 처음 탄 구간은 그해의 길이다
-      metersOf: (edge, year) => edges[edge] == null ? 0 : network.metersOf([edges[edge]!], date: DateSpan.parse('$year-12-31')),
-      lastYear: int.parse(today.substring(0, 4)),
-    );
+    // 막대나 알약을 누를 때마다 다시 구하지 않는다
+    final stats = ref.watch(yearlyStatsProvider);
     final shown = stats.length > 12 ? stats.sublist(stats.length - 12) : stats;
     final current = shown.isEmpty
         ? null

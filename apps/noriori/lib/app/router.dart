@@ -108,11 +108,13 @@ class _Map extends ConsumerWidget {
     final marker = feature.marker;
     if (marker != null) {
       final markers = await ref.read(mapMarkersProvider.future);
-      if (!context.mounted) return;
+      // 타일의 표식이 이 판의 목록에 없으면(타일과 DB의 판이 어긋남) 열 것이 없다
+      final found = markers.where((m) => m.id == marker).firstOrNull;
+      if (found == null || !context.mounted) return;
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        builder: (context) => MarkerSheet(marker: markers.firstWhere((m) => m.id == marker)),
+        builder: (context) => MarkerSheet(marker: found),
       );
       return;
     }
@@ -150,6 +152,8 @@ StatefulShellBranch _tab(String path, Widget screen, {List<RouteBase> routes = c
 /// 분류 → 회사 → 노선. 탭 안에 있어 아래 탭이 보이고 스택이 유지된다.
 final _browse = GoRoute(
   path: 'browse/:era/:category',
+  // 주소의 시기가 아는 값이 아니면(손으로 만든 링크) 화면을 짓다 던지지 않고 기록 탭으로 돌린다. 아래 화면도 이 검사를 거친다
+  redirect: (context, state) => BrowseEra.values.asNameMap().containsKey(state.pathParameters['era']) ? null : '/record',
   builder: (context, state) => OperatorListScreen(
     era: BrowseEra.values.byName(state.pathParameters['era']!),
     category: state.pathParameters['category']!,

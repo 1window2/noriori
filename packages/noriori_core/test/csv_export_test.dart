@@ -208,6 +208,111 @@ void main() {
     });
   });
 
+  // 9회차 4차 점검 R4B-03: 못 맞춘 가져오기 행은 내보내도 파일의 글이 남고, 다시 가져오면 같은 ID다
+  group('펼치지 못한 기록', () {
+    const header = '会社名,路線名,乗車開始駅,乗車終了駅,乗車キロ,乗車日,コメント';
+    const matcherNames = ImportNames(routes: {}, lines: {'試験線': {'l'}}, nodes: {'甲': {'a'}, '乙': {'b'}, '丙': {'c'}});
+    final matcher = CsvMatcher(network(), matcherNames);
+    String idOf(String key) => 'id:${key.hashCode}';
+    ImportPlan plan(String text, [Map<String, bool> known = const {}]) => planImport(parseNoritsubushiCsv(text), matcher, known, idOf: idOf);
+
+    /// 가져오기 화면이 저장하는 꼴: 못 맞춘 행은 파일의 글이 이름표다.
+    Ride saved(ImportRow row) => importedRide(
+          row,
+          edition: 'e',
+          now: 9,
+          deviceId: 'd',
+          lineLabel: row.row.line,
+          fromLabel: row.row.from,
+          toLabel: row.row.to,
+          fileName: 'a.csv',
+        );
+
+    test('못 맞춘 행의 호환판은 파일의 6칸 그대로이고 다시 가져오면 같은 ID다', () {
+      const text = '$header\n謎鉄道,謎線 (支線),赤,青,12.3,2020-03-04,"a,b"\n謎鉄道,謎線 (支線),赤,青,12.3,0000-00-00,\n';
+      final first = plan(text);
+      expect(first.rows.map((row) => row.result), everyElement(isA<RowMissed>()));
+      final rides = [for (final row in first.rows) saved(row)];
+      expect(rides.first.legs.single.lineId.value, unmatchedRef);
+      final out = exporter.compat(rides);
+      expect(out, isNot(contains(unmatchedRef)));
+      final back = parseNoritsubushiCsv(out);
+      expect(back.broken, isEmpty);
+      expect(
+        [for (final row in back.rides) (row.company, row.line, row.from, row.to, row.meters, row.dateInput, row.comment)],
+        [('謎鉄道', '謎線 (支線)', '赤', '青', 12300, '2020-03-04', 'a,b'), ('謎鉄道', '謎線 (支線)', '赤', '青', 12300, null, null)],
+      );
+      final again = plan(out, {for (final ride in rides) ride.rideId.value: false});
+      expect(again.rows.map((row) => row.rideId), rides.map((ride) => ride.rideId));
+      expect(again.rows.map((row) => row.state), everyElement(ImportState.existing));
+    });
+
+    test('날짜와 코멘트는 원문이 아니라 앱에서 고친 값을 적는다', () {
+      final ride = saved(plan('$header\n謎鉄道,謎線,赤,青,12.3,2020-03-04,옛 메모\n').rows.single).edited(
+        dateInput: '2021-XX-XX',
+        times: null,
+        trainName: null,
+        carNo: null,
+        note: '고친 메모',
+        fromAlighted: false,
+        toAlighted: false,
+      );
+      final row = parseNoritsubushiCsv(exporter.compat([ride])).rides.single;
+      expect((row.line, row.dateInput, row.comment), ('謎線', null, '고친 메모 2021'));
+    });
+
+    test('못 맞춘 행의 전체판도 회사·노선·역·거리가 남고 다시 읽은 이름표가 같다', () {
+      final ride = saved(plan('$header\n謎鉄道,謎線,赤,青,12.3,2020-03-04,\n').rows.single);
+      final text = exporter.full(BackupContents(trips: const [], rides: [ride], visits: const []));
+      final cells = csvRows(text)[1];
+      expect(cells.take(6), ['謎鉄道', '謎線', '赤', '青', '12.3', '2020-03-04']);
+      final leg = parseFullCsv(text, deviceId: 'me').rides.single.legs.single;
+      expect((leg.lineId.value, leg.lineLabel, leg.fromLabel, leg.toLabel), (unmatchedRef, '謎線', '赤', '青'));
+    });
+
+    test('직접 저장한 기록의 노선·역 ID가 판에서 사라졌으면 저장할 때의 이름표를 적는다', () {
+      const gone = Ride(
+        rideId: RideId('g'),
+        datasetVersion: 'e',
+        createdAt: 5,
+        updatedAt: 6,
+        deviceId: 'd',
+        dateInput: '2020-03-04',
+        legs: [
+          RideLeg(seq: 0, lineId: LineId('l_gone'), routeId: RouteId('r_gone'), fromNode: NodeId('x'), toNode: NodeId('y'), lineLabel: '옛선', fromLabel: '가', toLabel: '나'),
+        ],
+      );
+      final compat = csvRows(exporter.compat([gone]))[1];
+      expect(compat.sublist(1, 4), ['옛선', '가', '나']);
+      final full = csvRows(exporter.full(const BackupContents(trips: [], rides: [gone], visits: [])))[1];
+      expect(full.sublist(1, 4), ['옛선', '가', '나']);
+      // 판이 아는 노선은 이름표가 아니라 판의 이름이다
+      expect(csvRows(exporter.compat([ride(date: '2020-03-04')]))[1][1], '試験線');
+    });
+
+    test('맞춘 뒤 판에서 구간이 사라진 가져온 기록도 원문 한 행으로 나간다', () {
+      final matched = plan('$header\n東社,試験線,甲,乙,1.2,2020-03-04,\n').rows.single;
+      expect(matched.result, isA<RowMatched>());
+      final ride = saved(matched);
+      // 지금 판에서는 판의 이름과 계산한 거리로 나간다
+      expect(csvRows(exporter.compat([ride]))[1].take(5), ['東社', '試験線', '甲', '乙', '1.2']);
+      final broken = Ride(
+        rideId: ride.rideId,
+        datasetVersion: 'e',
+        createdAt: 9,
+        updatedAt: 9,
+        deviceId: 'd',
+        dateInput: ride.dateInput,
+        importSource: ride.importSource,
+        importRaw: ride.importRaw,
+        legs: const [
+          RideLeg(seq: 0, lineId: LineId('l'), routeId: RouteId('r_gone'), fromNode: NodeId('a'), toNode: NodeId('b'), lineLabel: '시험선', fromLabel: '갑', toLabel: '을'),
+        ],
+      );
+      expect(csvRows(exporter.compat([broken]))[1].take(6), ['東社', '試験線', '甲', '乙', '1.2', '2020-03-04']);
+    });
+  });
+
   group('전체판', () {
     const visit = Visit(
       visitId: VisitId('v1'),
@@ -263,6 +368,32 @@ void main() {
       expect(() => parseFullCsv('${lines.first}\n${row()}\n${row()}\n', deviceId: 'me'), throwsFormatException);
       expect(() => parseFullCsv('${lines.first}\n${row(route: '')}\n', deviceId: 'me'), throwsFormatException);
       expect(() => parseFullCsv('${lines.first}\n${row(date: '[2015-01-01..2016-01-01]')}\n', deviceId: 'me'), throwsFormatException);
+    });
+
+    // 9회차 4차 점검 R4B-11
+    test('구간 칸의 꼴을 본다: 음수 leg_seq·모르는 direction·하루가 아닌 resolve_as_of·빈 방문 노드는 행 번호와 함께 거부한다', () {
+      final text = exporter.full(BackupContents(trips: const [], rides: [ride(date: '2015-XX-XX')], visits: const [visit]));
+      final lines = const LineSplitter().convert(text);
+      expect(lines, hasLength(3));
+      final header = lines.first.split(',');
+      String change(String line, String column, String value) {
+        final out = line.split(',');
+        out[header.indexOf(column)] = value;
+        return out.join(',');
+      }
+
+      String file({String? leg, String? visited}) => '${lines.first}\n${leg ?? lines[1]}\n${visited ?? lines[2]}\n';
+      Matcher refuses(String row) => throwsA(isA<FormatException>().having((e) => e.message, 'message', contains(row)));
+      // 고치지 않은 파일과 바른 값은 받는다
+      expect(parseFullCsv(file(), deviceId: 'me').rides.single.legs.single.direction, isNull);
+      final good = parseFullCsv(file(leg: change(change(lines[1], 'direction', seqDown), 'resolve_as_of', '1968-08-05')), deviceId: 'me');
+      expect((good.rides.single.legs.single.direction, good.rides.single.legs.single.resolveAsOf), (seqDown, '1968-08-05'));
+      expect(() => parseFullCsv(file(leg: change(lines[1], 'leg_seq', '-1')), deviceId: 'me'), refuses('2행'));
+      expect(() => parseFullCsv(file(leg: change(lines[1], 'direction', 'north')), deviceId: 'me'), refuses('2행'));
+      for (final bad in ['[1968-01-01..1969-01-01]', '1968-XX-XX', 'ongoing', '어제', '1968-02-30']) {
+        expect(() => parseFullCsv(file(leg: change(lines[1], 'resolve_as_of', bad)), deviceId: 'me'), refuses('2행'), reason: bad);
+      }
+      expect(() => parseFullCsv(file(visited: change(lines[2], 'node_id', '')), deviceId: 'me'), refuses('3행'));
     });
 
     test('BOM 붙은 UTF-8이다', () {

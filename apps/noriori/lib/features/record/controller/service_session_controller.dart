@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
-import 'record_session_controller.dart' show RideTicketData;
+import 'record_session_controller.dart' show RideTicketData, maxLaps;
 
 /// 운행 계통 입력의 상태. 한 줄 노선도에서 두 역을 고른다 (DESIGN §8).
 final class ServiceSessionState {
@@ -130,19 +130,31 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     return raw == null ? null : normalizeRideDate(DateSpan.parse(raw));
   }
 
-  Future<void> open(String serviceId) async {
-    final service = _network.data.services.firstWhere((s) => s.id == serviceId);
-    final title = (await ref.read(packReaderProvider).serviceNames([serviceId]))[serviceId] ?? serviceId;
+  /// 겹쳐 부른 열기 가운데 마지막 것만 상태를 채운다.
+  int _opens = 0;
+
+  /// 운행 계통을 연다. 이 판에 없는 ID면(낡은 링크) 거짓이고 화면이 닫는다.
+  /// 이름을 읽는 사이 화면을 떠났거나 다른 열기가 시작됐으면 상태를 건드리지 않는다(참: 닫을 일이 아니다).
+  Future<bool> open(String serviceId) async {
+    final service = _network.data.services.where((s) => s.id == serviceId).firstOrNull;
+    if (service == null) return false;
+    final run = ++_opens;
+    final reader = ref.read(packReaderProvider);
     // 기본 날짜는 노선과 같다: 오늘 운행하는 계통이면 오늘, 끝난 계통이면 날짜 모름 (長野新幹線)
     final today = ref.read(todayProvider);
     final current = _splitter.edition(service, normalizeRideDate(DateSpan.parse(today))) != null;
+    final title = (await reader.serviceNames([serviceId]))[serviceId] ?? serviceId;
+    if (!ref.mounted || run != _opens) return true;
+    final names = await _namesOn(service, current ? normalizeRideDate(DateSpan.parse(today)) : null);
+    if (!ref.mounted || run != _opens) return true;
     state = ServiceSessionState(
       service: service,
       title: title,
       dateInput: current ? today : null,
-      names: await _namesOn(service, current ? normalizeRideDate(DateSpan.parse(today)) : null),
+      names: names,
     );
     _applyDate();
+    return true;
   }
 
   /// 그날의 역 이름. 날짜를 바꾸면 판이 바뀔 수 있어 모든 판의 역을 함께 읽는다
@@ -150,6 +162,12 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         for (final edition in service.editions)
           for (final stop in _splitter.stops(service, null, edition: edition)) stop.node,
       }, date: date?.lo);
+
+  /// 날짜를 바꾼 뒤 도는 이름 읽기. 저장은 이것이 끝나기를 기다린다.
+  Future<void>? _renaming;
+
+  /// 날짜를 바꾼 뒤의 이름 읽기가 끝났다. 읽기가 없었으면 바로 끝난다.
+  Future<void> get renamed => _renaming ?? Future.value();
 
   /// 날짜를 바꾼 뒤 그날의 역 이름으로 바꾼다.
   Future<void> _rename() async {
@@ -177,6 +195,10 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       summary: s.summary,
       meters: s.meters,
     );
+    // 고른 구간의 이름표는 고르는 순간의 이름으로 구워진다. 날짜를 바꾸며 다시 고른 구간은 바꾸기 전 날짜의 이름을 달고 있으므로
+    // 그날 이름이 온 지금 다시 굽는다. 날짜를 먼저 바꾸고 고른 것과 같은 이름이 저장된다 (9회차 4차 점검 R4B-04)
+    final from = state.from, to = state.to;
+    if (from != null && to != null) _pick(from, to, state.up, state.laps);
   }
 
   /// 탑승일의 판으로 행을 다시 만들고 그날 고를 수 있는 역을 정한다. 판이 같으면 행은 그대로다.
@@ -227,7 +249,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       lines: current.lines,
     );
     _applyDate();
-    unawaited(_rename());
+    unawaited(_renaming = _rename());
     if (current.from == null) return false;
     // 판이 바뀌면 행이 새로 만들어지므로 고른 역을 새 행의 같은 역으로 옮긴다
     final from = _carry(current.from!, current.stops);
@@ -329,7 +351,16 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
   void setLaps(int laps) {
     final from = state.from;
     final to = state.to;
-    if (from != null && to != null) _pick(from, to, state.up, laps.clamp(1, 99));
+    if (from != null && to != null) _pick(from, to, state.up, laps.clamp(1, maxLaps));
+  }
+
+  /// 탄 역이나 내린 역의 km가 추정값이다. 승차 km는 숫자 뒤에 `?`를 붙인다 (DESIGN §4.5).
+  bool get kmEstimated {
+    final legs = state.legs;
+    if (legs == null || legs.isEmpty) return false;
+    final first = legs.first, last = legs.last;
+    return _network.kmEstimatedOn(first.lineId.value, first.fromNode.value, date: _date) ||
+        _network.kmEstimatedOn(last.lineId.value, last.toNode.value, date: _date);
   }
 
   void clear() => state = _with(state);
@@ -415,15 +446,21 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
   }
 
   Future<ServiceOutcome?> save() async {
+    // 날짜를 막 바꿨으면 그날 이름으로 이름표를 다시 구울 때까지 기다린다
+    await renamed;
+    if (!ref.mounted) return null;
     final legs = state.legs;
     if (legs == null) return null;
     final session = ref.read(sessionProvider);
     final now = ref.read(nowProvider)();
+    // 상태에서 읽을 것은 DB를 다녀오기 전에 읽는다
+    final service = state.service!, dateInput = state.dateInput, title = state.title, meters = state.meters ?? 0;
+    final estimated = kmEstimated;
     final ride = _splitter.ride(
-      state.service!,
+      service,
       legs,
       id: RideId(uuidV7(millis: now, randomBytes: secureRandomBytes())),
-      dateInput: state.dateInput,
+      dateInput: dateInput,
       datasetVersion: session.pack.edition,
       deviceId: await ref.read(deviceIdProvider.future),
       now: now,
@@ -448,11 +485,12 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     return ServiceSaved(
       change,
       ticket: RideTicketData(
-        lineName: state.title,
+        lineName: title,
         fromName: ride.legs.first.fromLabel,
         toName: ride.legs.last.toLabel,
-        dateInput: demoted ? null : state.dateInput,
-        meters: state.meters ?? 0,
+        dateInput: demoted ? null : dateInput,
+        meters: meters,
+        kmEstimated: estimated,
         before: preview.before,
         after: preview.after,
       ),

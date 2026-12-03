@@ -330,6 +330,9 @@ final class RecordSessionState {
       }.length;
 }
 
+/// 한 바퀴 기록의 바퀴 수 한도. 화면의 늘리기 단추는 여기서 꺼진다(조용히 잘리지 않는다).
+const maxLaps = 99;
+
 sealed class SaveOutcome {
   const SaveOutcome();
 }
@@ -389,6 +392,11 @@ final class SaveUnridable extends SaveOutcome {
   const SaveUnridable();
 }
 
+/// 노선·계통·날짜를 바꾸는 중이거나 앞선 저장이 끝나지 않았다. 받지 않았고 화면은 아무것도 하지 않는다.
+final class SaveBusy extends SaveOutcome {
+  const SaveBusy();
+}
+
 final class SaveFailed extends SaveOutcome {
   const SaveFailed(this.reason);
 
@@ -414,6 +422,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   @override
   RecordSessionState build() {
     // 체크박스를 바꾸면 줄이 달라지므로 고른 것을 푼다
+    // 전환 중이면 그 전환의 읽기는 버려지고(부른 쪽 뒤처리도 멈춘다) 이 읽기가 새 설정으로 줄을 채운다
     ref.listen(displayOptionsProvider, (_, next) {
       if (state.routeId == null) return;
       state = state.copyWith(clearPicks: true);
@@ -450,7 +459,8 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       routeId: route,
       dateInput: current && !dateUnknown ? today : null,
     );
-    await _refresh();
+    // 여는 일은 진행 중인 전환을 밀어낸다(다른 화면에서 다른 노선을 열었다). 밀려난 쪽은 뒤처리를 하지 않는다
+    if (!await _refresh()) return;
     _pickNode(fromNode);
     // 열람 전용을 찾아 왔으면 고르지 않고 그 자리로만 옮긴다
     if (focusNode != null) {
@@ -501,21 +511,22 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   /// 화면은 고른 역이 있으면 먼저 묻는다.
   Future<void> jumpTo(SelectorLink link, SelectorRow at) async {
     final lineId = link.otherLineId;
-    if (!canOpen(lineId)) return;
+    if (busy || !canOpen(lineId)) return;
     _trail.add((lineId: state.lineId!, routeId: state.routeId!, node: at.node));
     await _move(lineId!, link.otherRouteId ?? _mainRoute(lineId), at.node);
   }
 
   /// 이관 구간의 구분선에서 이어받은 노선으로 넘어간다 (DESIGN §8.0.1). [node] 역으로 스크롤한다.
   Future<void> jumpToLine(String lineId, String node) async {
-    if (!canOpen(lineId)) return;
+    if (busy || !canOpen(lineId)) return;
     _trail.add((lineId: state.lineId!, routeId: state.routeId!, node: node));
     await _move(lineId, _mainRoute(lineId), node);
   }
 
-  /// 넘어온 노선으로 돌아간다. 돌아갈 곳이 없으면 거짓이다.
+  /// 넘어온 노선으로 돌아간다. 돌아갈 곳이 없으면 거짓이다. 전환 중이면 받지 않고 그대로 둔다(참: 화면을 닫지 않는다).
   Future<bool> jumpBack() async {
     if (_trail.isEmpty) return false;
+    if (busy) return true;
     final back = _trail.removeLast();
     await _move(back.lineId, back.routeId, back.node);
     return true;
@@ -529,14 +540,17 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       dateInput: date,
       depth: _trail.length,
     );
-    await _refresh();
+    if (!await _refresh()) return;
     for (final row in state.rows) {
       if (row.node == node) state = state.copyWith(focus: row.seq);
     }
   }
 
   /// 계통 칩을 바꿔도 출발역을 유지한다 (DESIGN §8).
+  ///
+  /// 앞선 전환(날짜·계통·노선 바꾸기)이나 저장이 끝나지 않았으면 받지 않는다. 칩 연타가 낡은 줄 위에서 출발역을 옮기지 않게 한다.
   Future<void> selectRoute(String routeId) async {
+    if (busy) return;
     final node = state.from?.node;
     final name = node == null ? null : state.nameOf(node);
     state = RecordSessionState(
@@ -545,8 +559,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       dateInput: state.dateInput,
       depth: _trail.length,
     );
-    await _refresh();
-    if (node == null) return;
+    if (!await _refresh() || node == null) return;
     if (state.rows.any((row) => row.node == node && row.selectable)) return _pickNode(node);
     // 이 계통에 없는 출발역은 줄이 없어도 고른 채로 둔다. 도착역은 계통을 넘어 찾는다
     state = state.copyWith(names: {...state.names, node: name!});
@@ -557,7 +570,11 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   ///
   /// 고른 구간을 그날 탈 수 없으면 날짜 변경을 받지 않는다. 고른 역과 원래 날짜는 그대로다
   /// (DESIGN §8.0.1 탑승일, §2.8 J). 받지 않았으면 참이고 화면이 경고한다.
+  ///
+  /// 앞선 전환이나 저장이 끝나지 않았으면 아무것도 바꾸지 않고 거짓이다(경고할 일이 아니다).
+  /// 겹쳐 돌면 뒤처리가 옛 날짜의 줄과 새 날짜를 섞어 판정한다 (9회차 4차 점검 R4B-01).
   Future<bool> setDate(String? raw) async {
+    if (busy) return false;
     final previous = state.dateInput;
     final origin = state.origin;
     final from = state.from;
@@ -565,14 +582,15 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     final direction = state.direction;
     // 줄을 비우지 않는다. 비우면 DB를 다녀오는 사이에 목록이 맨 위로 돌아간다
     state = state.copyWith(dateInput: raw, clearDate: raw == null);
-    await _refresh();
+    // 다른 전환이 밀어냈으면(노선을 새로 열었거나 표시 설정이 바뀌었다) 그쪽이 상태를 맡는다
+    if (!await _refresh()) return false;
     final nextFrom = from == null ? null : _carry(from, origin);
     final nextTo = to == null ? null : _carry(to, origin);
     bool open(StopPick pick) => pick.seq == _carried || state.rows.any((row) => row.seq == pick.seq && row.selectable);
     final lost = [(from, nextFrom), (to, nextTo)].any((pick) => pick.$1 != null && (pick.$2 == null || !open(pick.$2!)));
     if (raw != null && (lost || (nextFrom != null && nextTo != null && _unridable(nextFrom, nextTo, direction)))) {
       state = state.copyWith(dateInput: previous, clearDate: previous == null);
-      await _refresh();
+      if (!await _refresh()) return false;
       _setPicks(from, to, direction: direction);
       return true;
     }
@@ -653,8 +671,29 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   /// 앞선 새로 읽기가 늦게 끝나 다른 노선의 줄을 덮지 않게 한다.
   int _generation = 0;
 
-  Future<void> _refresh() async {
+  /// 끝난(적용했거나 실패한) 마지막 세대. [_generation]과 다르면 줄을 읽는 중이다.
+  int _settled = 0;
+
+  /// 저장이 도는 중이다. 저장은 고른 역·날짜를 읽은 뒤 DB를 다녀온다.
+  bool _saving = false;
+
+  /// 줄을 다시 읽는 중이거나 저장하는 중이다. 이 동안 상태의 날짜·계통과 줄(rows)이 서로 다른 때의 것일 수 있어
+  /// 역 누르기·계통과 날짜 바꾸기·분기 넘어가기·저장을 받지 않는다. 노선 열기([open])만 받는다(앞선 전환을 밀어낸다).
+  bool get busy => _settled != _generation || _saving;
+
+  /// 줄을 다시 읽어 상태에 넣는다. 읽는 사이 다른 읽기가 시작됐으면 결과를 버리고 거짓이다.
+  /// 부른 쪽은 거짓이면 뒤처리(고른 역 옮기기·화면 옮기기)를 하지 않는다: 줄이 자기 것이 아니다.
+  Future<bool> _refresh() async {
     final generation = ++_generation;
+    try {
+      return await _read(generation);
+    } finally {
+      // 읽기가 실패해도 다음 누름은 받는다. 밀려난 읽기는 새 읽기가 끝날 때까지 풀지 않는다
+      if (generation == _generation) _settled = generation;
+    }
+  }
+
+  Future<bool> _read(int generation) async {
     final date = state.date;
     final reader = ref.read(packReaderProvider);
     final network = _network;
@@ -690,7 +729,6 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
           ?link.terminal,
         ],
     };
-    final names = {...await reader.nodeNames(ids, lineId: state.lineId, routeId: chip, date: date?.lo)};
     // 끝난 연결 줄의 상대 역은 그 연결이 끝난 날 전날, 상대 노선의 이름이다 (4회차 kyushu_2-007: 臼ノ浦線 「松浦線 다음 上佐々」)
     final endedIds = <(String?, String), Set<String>>{};
     // 병주 끝 이름표의 상대 역도 함께
@@ -702,46 +740,56 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
         (endedIds[(link.otherLineId, day)] ??= {}).addAll([?link.otherNode, ?link.nextStop, ?link.terminal]);
       }
     }
-    for (final MapEntry(key: (other, day), value: list) in endedIds.entries) {
-      final ended = await reader.nodeNames(list, lineId: other, date: day);
-      for (final MapEntry(key: node, value: name) in ended.entries) {
-        names[endedLinkNameKey(node, other, day)] = name;
-      }
-    }
-    final japanese = await reader.nodeNames(
-      rows.map((row) => row.node),
-      lineId: state.lineId,
-      routeId: chip,
-      date: date?.lo,
-      languages: const ['ja'],
-    );
-    final readings = reader.languages.first == 'ja'
-        ? await reader.nodeReadings(rows.map((row) => row.node), lineId: state.lineId, routeId: chip, date: date?.lo)
-        : const <String, String>{};
-    // 날짜를 모를 때만 작은 표식을 단다. 날짜가 있으면 그날 이름에 표시가 붙는다
-    final pastMarks = date == null && state.lineId != null
-        ? await reader.pastTempMarks(rows.map((row) => row.node), state.lineId!, routeId: chip)
-        : const <String, String>{};
+    final endedKeys = endedIds.keys.toList();
+    final japaneseUi = reader.languages.first == 'ja';
+    final rowNodes = [for (final row in rows) row.node];
     final archiveIds = [
       for (final stop in stops) stop.id,
       for (final branch in branches) branch.id,
     ];
-    final archiveNames = {
-      ...await reader.archiveNames([for (final id in archiveIds) if (!id.startsWith('link:')) id]),
-      ...await reader.archiveLinkLabels(archiveIds),
-    };
+    final plainIds = [for (final id in archiveIds) if (!id.startsWith('link:')) id];
     // 기존 노드와 이은 열람 전용 역은 누르면 「지금의 ○○」를 덧붙인다
     final nowNodes = {for (final stop in stops) if (stop.node != null) stop.id: stop.node!};
-    final nowNames = await reader.nodeNames(nowNodes.values);
+    const none = <String, String>{};
+    // 서로 기대지 않는 읽기는 한꺼번에 보낸다. 차례로 기다리면 읽기 수만큼 DB 격리를 오간다.
+    // 끝난 연결의 이름은 (상대 노선, 날)마다 따로 읽지 않고 한 문장으로 읽는다 (9회차 4차 점검 R4B-15)
+    final baseRead = reader.nodeNames(ids, lineId: state.lineId, routeId: chip, date: date?.lo);
+    final endedRead = reader.nodeNamesFor([for (final key in endedKeys) (ids: endedIds[key]!, lineId: key.$1, date: key.$2)]);
+    final japaneseRead = reader.nodeNames(rowNodes, lineId: state.lineId, routeId: chip, date: date?.lo, languages: const ['ja']);
+    final readingsRead = japaneseUi ? reader.nodeReadings(rowNodes, lineId: state.lineId, routeId: chip, date: date?.lo) : Future.value(none);
+    // 날짜를 모를 때만 작은 표식을 단다. 날짜가 있으면 그날 이름에 표시가 붙는다
+    final pastRead = date == null && state.lineId != null ? reader.pastTempMarks(rowNodes, state.lineId!, routeId: chip) : Future.value(none);
+    final plainRead = reader.archiveNames(plainIds);
+    final labelRead = reader.archiveLinkLabels(archiveIds);
+    final nowRead = reader.nodeNames(nowNodes.values);
+    final asideRead = japaneseUi ? reader.archiveReadings(plainIds) : reader.archiveNames(plainIds, languages: const ['ja']);
+    final movedRead = reader.movedNotes(rowNodes, lineId: state.lineId, date: date?.lo);
+    // 모두 끝나기를 기다린다. 하나가 실패하면 그 오류가 그대로 나가고 나머지 오류는 버려지지 않게 여기서 받는다
+    await Future.wait<void>([baseRead, endedRead, japaneseRead, readingsRead, pastRead, plainRead, labelRead, nowRead, asideRead, movedRead]);
+    final names = {...await baseRead};
+    for (final (at, found) in (await endedRead).indexed) {
+      final (other, day) = endedKeys[at];
+      for (final MapEntry(key: node, value: name) in found.entries) {
+        names[endedLinkNameKey(node, other, day)] = name;
+      }
+    }
+    final japanese = await japaneseRead;
+    final readings = await readingsRead;
+    final pastMarks = await pastRead;
+    final plainNames = await plainRead;
+    final linkLabels = await labelRead;
+    final nowNames = await nowRead;
+    final aside = await asideRead;
+    final movedNotes = await movedRead;
+    final archiveNames = {...plainNames, ...linkLabels};
     final archiveNow = {for (final MapEntry(key: id, value: node) in nowNodes.entries) id: nowNames[node] ?? node};
-    final plainIds = [for (final id in archiveIds) if (!id.startsWith('link:')) id];
-    final archiveAside = reader.languages.first == 'ja'
-        ? await reader.archiveReadings(plainIds)
+    // 다른 언어판은 현지 이름과 다른 일본어 이름만 곁에 단다. 일본어판은 읽기다
+    final archiveAside = japaneseUi
+        ? aside
         : {
-            for (final MapEntry(key: id, value: ja) in (await reader.archiveNames(plainIds, languages: const ['ja'])).entries)
+            for (final MapEntry(key: id, value: ja) in aside.entries)
               if (ja != archiveNames[id]) id: ja,
           };
-    final movedNotes = await reader.movedNotes(rows.map((row) => row.node), lineId: state.lineId, date: date?.lo);
     // 한 방향 정차역과 한 방향 칸 (DESIGN §8 한 방향 운행·한 방향 정차)
     String routeOf(SelectorRow row) => stitched.origin[row.seq]?.routeId ?? chip;
     final stopDirections = <int, NetStopDirection>{
@@ -754,7 +802,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
             ? network.oneWayBetween(routeOf(visible[at + 1]), visible[at].node, visible[at + 1].node, date)
             : null,
     ];
-    if (generation != _generation) return;
+    if (generation != _generation) return false;
     state = state.copyWith(
       rows: rows,
       visible: visible,
@@ -783,14 +831,17 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
           ? null
           : PickedPath.of(visible, state.preview!.nodes, all: rows),
     );
+    return true;
   }
 
   /// 첫 탭은 출발역, 두 번째 탭은 도착역이다. 범위가 있을 때 다시 탭하면 처음부터다.
   ///
   /// 한 방향 운행·정차 때문에 그 방향으로 갈 수 없으면 두 번째 탭을 받지 않고(출발역만 남음), 순환에서 돌아가는 길로
   /// 받았으면 그렇다고 알린다. 화면은 돌려준 값으로 말풍선을 띄운다 (DESIGN §8 한 방향 운행·한 방향 정차).
+  ///
+  /// 줄을 다시 읽는 중이거나 저장 중이면 받지 않는다([busy]). 화면의 줄이 곧 바뀌어 누른 순번이 다른 역이 될 수 있다.
   OneWayNote? tap(SelectorRow row) {
-    if (!row.selectable) return null;
+    if (busy || !row.selectable) return null;
     final from = state.from;
     final to = state.to;
     final pick = StopPick(row.seq, row.node);
@@ -818,18 +869,21 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
         case ExpandReason.stopDirection:
           _setPicks(from, null);
           final refused = state.stopDirections[row.seq] ?? state.stopDirections[from.seq];
-          final at = state.stopDirections.containsKey(row.seq) ? row : state.rows.firstWhere((item) => item.seq == from.seq);
+          // 누른 역이 한 방향 정차가 아니면 막힌 곳은 출발역이다. 넘겨받은 출발역은 이 계통에 줄이 없어 줄을 찾지 않고 노드로 적는다
+          final atFrom = !state.stopDirections.containsKey(row.seq);
           return OneWayNote.stop(
-            node: at.node,
+            node: atFrom ? from.node : row.node,
             label: refused?.label,
             down: refused?.direction == seqUp,
-            alight: refused?.use == 'alight' && at.seq == from.seq,
+            alight: refused?.use == 'alight' && atFrom,
             from: from,
             to: pick,
+            canReverse: from.seq != _carried,
           );
         case ExpandReason.oneWay:
           _setPicks(from, null);
-          return OneWayNote.section(down: pick.seq < from.seq, from: from, to: pick);
+          // 넘겨받은 출발역은 줄이 없어 뒤집어 고를 수 없다
+          return OneWayNote.section(down: pick.seq < from.seq, from: from, to: pick, canReverse: from.seq != _carried);
         default:
           if (preview?.around ?? false) {
             return OneWayNote.around(meters: preview!.meters ?? 0, down: preview.direction == seqUp, from: from, to: pick);
@@ -840,11 +894,16 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   }
 
   /// 말풍선의 `방향 바꾸기`. 출발과 도착을 뒤집어 고른다.
+  ///
+  /// 두 역의 줄이 지금 줄에 없으면(넘겨받은 출발역, 말풍선이 떠 있는 사이 날짜·계통이 바뀜) 고른 것을 그대로 둔다.
   OneWayNote? reverse(OneWayNote note) {
+    if (busy) return null;
+    SelectorRow? at(StopPick pick) => state.rows.where((row) => row.seq == pick.seq && row.node == pick.node).firstOrNull;
+    final from = at(note.to), to = at(note.from);
+    if (from == null || to == null) return null;
     _setPicks(null, null);
-    final rows = state.rows;
-    tap(rows.firstWhere((row) => row.seq == note.to.seq));
-    return tap(rows.firstWhere((row) => row.seq == note.from.seq));
+    tap(from);
+    return tap(to);
   }
 
   /// 순환에서 같은 역을 다시 누르면 해제와 한 바퀴 중에 고른다 (DESIGN §8).
@@ -853,14 +912,18 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
 
   void pickLap() {
     final from = state.from;
-    if (from != null) _setPicks(from, from);
+    if (from != null && !busy) _setPicks(from, from);
   }
 
-  /// 고른 것을 모두 푼다.
-  void clearPicks() => _setPicks(null, null);
+  /// 고른 것을 모두 푼다. 줄을 다시 읽는 중이면 받지 않는다: 읽기가 끝나면 전환이 읽기 전에 고른 역을 다시 세운다.
+  void clearPicks() {
+    if (!busy) _setPicks(null, null);
+  }
 
   /// 순환의 방향을 바꾼다.
-  void setDirection(String direction) => _setPicks(state.from, state.to, direction: direction);
+  void setDirection(String direction) {
+    if (!busy) _setPicks(state.from, state.to, direction: direction);
+  }
 
   void _setPicks(StopPick? from, StopPick? to, {String? direction}) {
     if (from == null) {
@@ -901,7 +964,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   }
 
   /// 두 바퀴 이상은 저장 화면의 횟수로 받는다 (DESIGN §8).
-  void setLaps(int laps) => state = state.copyWith(laps: laps.clamp(1, 99));
+  void setLaps(int laps) => state = state.copyWith(laps: laps.clamp(1, maxLaps));
 
   RidePreview? _preview(Expansion expansion) {
     if (!expansion.saved) return null;
@@ -1000,7 +1063,11 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
 
   /// 계통마다 한 구간으로 나눈다 (DESIGN §2.8 F).
   Future<List<RideLeg>> _acrossLegs(Expansion result) async {
+    // 상태는 DB를 다녀오기 전에 읽는다. 다녀온 뒤의 상태는 다른 노선일 수 있다
     final book = ref.read(nameBookOnProvider(state.day));
+    final date = _date;
+    final lineId = state.lineId;
+    final shown = shownLine;
     final names = await ref.read(packReaderProvider).nodeNames(result.nodes, date: state.day);
     return [
       for (final (seq, leg) in result.legs.indexed)
@@ -1011,10 +1078,10 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
           fromNode: NodeId(leg.from!),
           toNode: NodeId(leg.to!),
           direction: _network.routes[leg.routeId]!.closed
-              ? _resolver.record(leg.routeId, leg.from!, leg.to!, date: _date).direction
+              ? _resolver.record(leg.routeId, leg.from!, leg.to!, date: date).direction
               : null,
           // 이어받은 노선 구간은 그 노선 이름이다
-          lineLabel: book.lines[leg.lineId == state.lineId ? shownLine : leg.lineId] ?? leg.lineId,
+          lineLabel: book.lines[leg.lineId == lineId ? shown : leg.lineId] ?? leg.lineId,
           fromLabel: names[leg.from] ?? leg.from!,
           toLabel: names[leg.to] ?? leg.to!,
         ),
@@ -1022,11 +1089,24 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   }
 
   /// 저장 때 묻는 것이 있으면 묻는 값을 돌려준다. 답을 넣어 다시 부른다.
+  ///
+  /// 줄을 다시 읽는 중이거나 앞선 저장이 끝나지 않았으면 [SaveBusy]다. 저장이 도는 동안은 역 누르기와 전환을 받지 않는다:
+  /// 저장은 DB를 다녀오는 사이에도 고른 역·날짜가 그대로라고 본다 (9회차 4차 점검 R4B-01).
   Future<SaveOutcome> save({
     String? direction,
     String? asOf,
     bool resolveUnknown = false,
   }) async {
+    if (busy) return const SaveBusy();
+    _saving = true;
+    try {
+      return await _save(direction: direction, asOf: asOf, resolveUnknown: resolveUnknown);
+    } finally {
+      _saving = false;
+    }
+  }
+
+  Future<SaveOutcome> _save({String? direction, String? asOf, required bool resolveUnknown}) async {
     final from = state.from;
     final to = state.to;
     if (from == null || to == null) return const SaveFailed(null);
@@ -1054,38 +1134,48 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     final lineId = state.lineId!;
     final route = _pickRoute(from, to);
     final closed = _network.routes[route]!.closed;
-    final across = _isAcross(from, to) ? await _acrossLegs(result) : null;
+    // 상태에서 읽을 것은 DB를 다녀오기 전에 모두 읽는다. 노선 열기는 저장 중에도 받으므로 다녀온 뒤의 상태는 다른 노선일 수 있다
+    final dateInput = state.dateInput;
+    final laps = state.isLap ? state.laps : 1;
+    final kmEstimated = state.kmEstimated;
+    final fromAlighted = !_passes(from);
+    final toAlighted = !_passes(to);
+    final expected = _preview(result);
+    // 계통을 넘는 구간은 역 이름을 읽으러 DB를 다녀온다. 읽기 전의 상태 읽기는 여기서(부르는 순간) 끝난다
+    final legsRead = _isAcross(from, to)
+        ? _acrossLegs(result)
+        : Future.value([
+            for (var lap = 0; lap < laps; lap++)
+              RideLeg(
+                seq: lap,
+                lineId: LineId(_network.routes[route]!.lineId),
+                routeId: RouteId(route),
+                fromNode: NodeId(from.node),
+                toNode: NodeId(to.node),
+                // 닫힌 계통은 방향이 없으면 그 판의 짧은 쪽이다. 판이 바뀌어도 탄 쪽이 남아야 한다
+                direction: chosen ?? (closed ? result.direction : null),
+                resolveAsOf: asOf,
+                resolveUnknown: resolveUnknown,
+                // 기록에는 그날의 노선 이름을 남긴다 (DESIGN §8). 이관 구간 안만 탔으면 이어받은 노선이다
+                lineLabel: ref.read(nameBookOnProvider(state.day)).lines[_labelLine(result)] ?? lineId,
+                fromLabel: state.nameOf(from.node),
+                toLabel: state.nameOf(to.node),
+              ),
+          ]);
+    final legs = await legsRead;
     final ride = Ride(
       rideId: RideId(uuidV7(millis: now, randomBytes: secureRandomBytes())),
       datasetVersion: session.pack.edition,
       createdAt: now,
       updatedAt: now,
       deviceId: await ref.read(deviceIdProvider.future),
-      dateInput: state.dateInput,
-      fromAlighted: !_passes(from),
-      toAlighted: !_passes(to),
-      legs: across ?? [
-        for (var lap = 0; lap < (state.isLap ? state.laps : 1); lap++)
-          RideLeg(
-            seq: lap,
-            lineId: LineId(_network.routes[route]!.lineId),
-            routeId: RouteId(route),
-            fromNode: NodeId(from.node),
-            toNode: NodeId(to.node),
-            // 닫힌 계통은 방향이 없으면 그 판의 짧은 쪽이다. 판이 바뀌어도 탄 쪽이 남아야 한다
-            direction: chosen ?? (closed ? result.direction : null),
-            resolveAsOf: asOf,
-            resolveUnknown: resolveUnknown,
-            // 기록에는 그날의 노선 이름을 남긴다 (DESIGN §8). 이관 구간 안만 탔으면 이어받은 노선이다
-            lineLabel: ref.read(nameBookOnProvider(state.day)).lines[_labelLine(result)] ?? lineId,
-            fromLabel: state.nameOf(from.node),
-            toLabel: state.nameOf(to.node),
-          ),
-      ],
+      dateInput: dateInput,
+      fromAlighted: fromAlighted,
+      toAlighted: toAlighted,
+      legs: legs,
     );
     // 유효 범위가 비거나 고른 역에 그날 서지 않으면 저장하지 않는다
     if (RideInterpreter(_network).unridable(ride)) return const SaveUnridable();
-    final expected = _preview(result);
     final change = await session.records.apply(Change(before: const [], after: [ride]));
     return SaveDone(
       change,
@@ -1094,9 +1184,9 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
         fromName: ride.legs.first.fromLabel,
         toName: ride.legs.first.toLabel,
         // 기준일보다 이른 날짜는 설명 없이 날짜 모름이다 (DESIGN §4.6)
-        dateInput: result.demoted ? null : state.dateInput,
-        meters: (result.meters ?? 0) * (state.isLap ? state.laps : 1),
-        kmEstimated: state.kmEstimated,
+        dateInput: result.demoted ? null : dateInput,
+        meters: (result.meters ?? 0) * laps,
+        kmEstimated: kmEstimated,
         before: expected?.before,
         after: expected?.after,
       ),
@@ -1116,10 +1206,9 @@ final class OneWayNote {
     this.canReverse = true,
   })  : kind = OneWayKind.stop,
         meters = null;
-  const OneWayNote.section({required this.down, required this.from, required this.to})
+  const OneWayNote.section({required this.down, required this.from, required this.to, this.canReverse = true})
       : kind = OneWayKind.section,
         alight = false,
-        canReverse = true,
         node = null,
         label = null,
         meters = null;
@@ -1144,7 +1233,7 @@ final class OneWayNote {
   /// 하차전용 역(仮降車場)을 출발역으로 골랐다.
   final bool alight;
 
-  /// `방향 바꾸기`로 풀 수 있는가. 하차전용 역을 첫 탭으로 고른 때는 아니다.
+  /// `방향 바꾸기`로 풀 수 있는가. 하차전용 역을 첫 탭으로 고른 때와, 출발역을 다른 계통에서 넘겨받아 이 계통에 줄이 없을 때는 아니다.
   final bool canReverse;
 
   /// 순환에서 돌아가는 길로 센 거리.

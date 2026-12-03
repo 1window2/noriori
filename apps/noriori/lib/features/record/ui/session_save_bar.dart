@@ -231,7 +231,7 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
   }
 }
 
-/// 한 바퀴 기록의 바퀴 수. 하나 아래로는 줄지 않는다.
+/// 한 바퀴 기록의 바퀴 수. 하나 아래로는 줄지 않고 한도([maxLaps]) 위로는 늘지 않는다.
 class LapCounter extends StatelessWidget {
   const LapCounter({super.key, required this.laps, required this.onChanged});
 
@@ -252,7 +252,7 @@ class LapCounter extends StatelessWidget {
         IconButton(
           tooltip: t.lapMore,
           icon: const Icon(Icons.add),
-          onPressed: () => onChanged(laps + 1),
+          onPressed: laps < maxLaps ? () => onChanged(laps + 1) : null,
         ),
       ],
     );

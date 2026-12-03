@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../theme/app_theme.dart';
+import 'fit_within.dart';
 
 /// 노선을 실제 길이로 편 띠. 탄 자리에 칠한다 (DESIGN §1.5 가로 스트립).
 class LineStripBar extends StatelessWidget {
@@ -47,10 +48,10 @@ class _StripPainter extends CustomPainter {
     for (final segment in strip.segments) {
       final left = size.width * segment.from / total;
       final right = size.width * segment.to / total;
-      final width = (right - left).clamp(_minWidth, size.width);
+      final width = fitWithin(right - left, _minWidth, size.width);
       canvas.drawRRect(
         RRect.fromRectAndRadius(
-          Rect.fromLTWH(left.clamp(0, size.width - width), y - 4, width, 8),
+          Rect.fromLTWH(fitWithin(left, 0, size.width - width), y - 4, width, 8),
           const Radius.circular(2),
         ),
         paint,

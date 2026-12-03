@@ -41,6 +41,34 @@ void main() {
     expect(result.status, ResolveStatus.ok);
   }, skip: skip);
 
+  // 9회차 4차 점검 R4B-13: 읽는 차례는 팩을 만든 차례로 못 박았고, 그 차례는 한 구간 안에서 기간 순이다.
+  // 이 성질이 깨지면 「첫 행이 처음」에 기대는 코드가 조용히 달라진다. 기간의 처음·끝은 Network.attrAtEnd가 차례 없이 고른다
+  test('구간 소속 행은 한 구간 안에서 기간 순으로 읽히고, 처음·끝 행은 차례에 기대지 않고 같다', () {
+    final byEdge = <String, List<NetAttr>>{};
+    for (final attr in network.data.attrs) {
+      (byEdge[attr.edgeId] ??= []).add(attr);
+    }
+    expect(byEdge.length, greaterThan(10000));
+    final unordered = <String>[];
+    var checked = 0;
+    for (final MapEntry(key: edge, value: rows) in byEdge.entries) {
+      for (var i = 0; i + 1 < rows.length; i++) {
+        final from = (rows[i].period.fromLo ?? '').compareTo(rows[i + 1].period.fromLo ?? '');
+        final to = (rows[i].period.toHi ?? DateSpan.maxDate).compareTo(rows[i + 1].period.toHi ?? DateSpan.maxDate);
+        if (from > 0 || (from == 0 && to > 0)) unordered.add(edge);
+      }
+      if (rows.length < 2) continue;
+      checked++;
+      // 차례를 뒤집어 물어도 같은 행이다(기간이 똑같은 행이 있는 구간은 노선만 견준다)
+      for (final latest in const [true, false]) {
+        final a = Network.attrAtEnd(rows, latest: latest)!, b = Network.attrAtEnd(rows.reversed, latest: latest)!;
+        expect((a.period.fromLo, a.period.toHi), (b.period.fromLo, b.period.toHi), reason: edge);
+      }
+    }
+    expect(unordered, isEmpty);
+    expect(checked, greaterThan(5000));
+  }, skip: skip);
+
   test('역 시트는 묶음의 다른 node에 서는 노선도 모두 보여 준다', () {
     final lines = {
       for (final route in network.routesAtStation('n_sendai_sendai_city')) network.routes[route]!.lineId,

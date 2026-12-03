@@ -24,6 +24,7 @@ import 'package:noriori/features/record/ui/record_list_screen.dart';
 import 'package:noriori/features/record/ui/ride_ticket.dart';
 import 'package:noriori/features/record/ui/ride_tile.dart';
 import 'package:noriori/features/stats/ui/activity_screen.dart';
+import 'package:noriori/features/stats/controller/stats_controller.dart';
 import 'package:noriori/features/stats/controller/visits_controller.dart';
 import 'package:noriori/features/stats/ui/stats_screen.dart';
 import 'package:noriori/features/stats/ui/visits_screen.dart';
@@ -546,11 +547,56 @@ void main() {
       expect(find.text('기록 없음'), findsOneWidget);
     });
 
+    // 9회차 4차 점검 R4B-09
+    testWidgets('큰 글자에서도 달 이름 줄이 첫 요일 줄과 겹치지 않는다', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await open(tester, [ride('a', '2026-11-01')]);
+      // 2026-11-01은 일요일이라 맨 윗줄 칸이다
+      final top = tester.getTopLeft(find.byKey(const ValueKey('day-2026-11-01'))).dy;
+      final grid = find.ancestor(of: find.byKey(const ValueKey('day-2026-11-01')), matching: find.byType(Stack)).first;
+      final labels = find.descendant(of: grid, matching: find.byType(Text));
+      expect(labels, findsWidgets);
+      for (final label in labels.evaluate()) {
+        final box = label.renderObject! as RenderBox;
+        expect(box.localToGlobal(Offset(0, box.size.height)).dy, lessThanOrEqualTo(top), reason: (label.widget as Text).data);
+      }
+    });
+
     testWidgets('연도만 아는 기록은 칸에 찍지 않는다', (tester) async {
       await open(tester, [ride('a', '2026-06-30', input: '2026')]);
       expect(find.text('출발a → 도착a'), findsNothing);
       expect(find.text('기록 없음'), findsNothing);
     });
+  });
+
+  // 9회차 4차 점검 R4B-14: 화면이 다시 그려져도 입력이 그대로면 전 구간을 다시 훑지 않는다
+  test('연도별 숫자와 이번 달 새 거리는 입력이 그대로면 한 번만 구하고, 화면 안에서 구하던 값과 같다', () async {
+    const rides = [RideDay(date: '2024-05-01', km10: 12, exact: true), RideDay(date: '2026-11-01', km10: 30, exact: true), RideDay(date: null, km10: 5)];
+    final network = _network();
+    final container = ProviderContainer(
+      overrides: [
+        networkProvider.overrideWithValue(network),
+        todayProvider.overrideWithValue('2026-11-03'),
+        rideDaysProvider.overrideWithValue(const AsyncData(rides)),
+        riddenYearsProvider.overrideWith((ref) => Stream.value(const <int, int>{})),
+        unitHitsProvider.overrideWith((ref) => Stream.value(const <int, String?>{})),
+        undatedUnitsProvider.overrideWith((ref) => Stream.value(const <int>{})),
+        carryoverProvider.overrideWithValue(true),
+      ],
+    );
+    addTearDown(container.dispose);
+    final years = container.listen(yearlyStatsProvider, (_, _) {});
+    final month = container.listen(monthNewMetersProvider, (_, _) {});
+    await container.read(riddenYearsProvider.future);
+    await container.read(unitHitsProvider.future);
+    await container.read(undatedUnitsProvider.future);
+    final first = years.read();
+    expect(identical(years.read(), first), isTrue);
+    final direct = yearlyStats(rides, edgeYears: const {}, metersOf: (edge, year) => 0, lastYear: 2026);
+    expect([for (final stat in first) (stat.year, stat.km10, stat.rides, stat.newMeters)], [for (final stat in direct) (stat.year, stat.km10, stat.rides, stat.newMeters)]);
+    expect(first.map((stat) => stat.year), [2024, 2025, 2026]);
+    expect(month.read(), newMetersSince(network, hits: const {}, since: '2026-11-01', today: '2026-11-03', undated: const {}, carryover: true));
   });
 
   testWidgets('방문 역은 도도부현별로 많은 곳부터 보여 준다', (tester) async {

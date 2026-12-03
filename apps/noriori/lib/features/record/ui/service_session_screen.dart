@@ -34,7 +34,11 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
   @override
   void initState() {
     super.initState();
-    Future.microtask(() => ref.read(serviceSessionProvider.notifier).open(widget.serviceId));
+    Future.microtask(() async {
+      // 이 판에 없는 운행 계통이면(낡은 링크) 빈 화면에 머물지 않고 돌아간다
+      final found = await ref.read(serviceSessionProvider.notifier).open(widget.serviceId);
+      if (!found && mounted) context.pop();
+    });
   }
 
   Future<void> _editDate(String? current) async {
@@ -203,7 +207,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
                               (final from?, final to?, final meters?) => session.summary(
                                   from: state.nameOf(from.node),
                                   to: state.nameOf(to.node),
-                                  km: kmLabel(meters),
+                                  km: kmLabelOf(meters, estimated: controller.kmEstimated),
                                 ),
                               // 길이 둘 이상이라 저장 뒤 수정 화면에서 고른다
                               (final from?, final to?, null) when state.legs != null =>

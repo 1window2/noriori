@@ -203,7 +203,11 @@ class ImportController extends Notifier<ImportStep> {
     }
     final answers = (await ref.read(packReaderProvider).nodeNamesFor(asks)).iterator;
     Map<String, String> next() => (answers..moveNext()).current;
-    final book = ref.read(nameBookProvider);
+    // 노선 이름표는 역 이름과 같이 그날의 이름이다. 직접 저장한 기록과 같다 (DESIGN §8, 9회차 4차 점검 R4B-12).
+    // 그날 이름표는 날짜마다 한 번만 만든다
+    final today = ref.read(nameBookProvider);
+    final books = {null as String?: today};
+    Map<String, String> linesOn(ImportRow row) => (books[dayOf(row)] ??= today.on(dayOf(row))).lines;
     final rides = <Ride>[];
     for (final row in rows) {
       final result = row.result;
@@ -214,7 +218,8 @@ class ImportController extends Notifier<ImportStep> {
       List<RideLeg>? legs;
       if (result is RowMatched) {
         final labels = next();
-        lineLabel = book.lines[result.lineId] ?? lineLabel;
+        final lines = linesOn(row);
+        lineLabel = lines[result.lineId] ?? lineLabel;
         fromLabel = labels[result.fromNode] ?? fromLabel;
         toLabel = labels[result.toNode] ?? toLabel;
         if (result.legs.isNotEmpty) {
@@ -230,7 +235,7 @@ class ImportController extends Notifier<ImportStep> {
                   toNode: leg.toNode,
                   direction: leg.direction,
                   resolveAsOf: leg.resolveAsOf,
-                  lineLabel: book.lines[leg.lineId.value] ?? leg.lineId.value,
+                  lineLabel: lines[leg.lineId.value] ?? leg.lineId.value,
                   fromLabel: names[leg.fromNode.value] ?? leg.fromNode.value,
                   toLabel: names[leg.toNode.value] ?? leg.toNode.value,
                 );

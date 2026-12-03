@@ -285,6 +285,151 @@ void main() {
     expect(state.rows.every((row) => nodes.contains(row.node)), isTrue);
   });
 
+  // 9회차 4차 점검 R4B-01: 전환 한 건이 끝날 때까지 다음 전환·누름·저장을 받지 않는다
+  testWidgets('날짜를 바꾸는 사이의 누름·저장·날짜·계통 바꾸기는 받지 않는다', skip: _skip != null, (tester) async {
+    final container = ProviderContainer(overrides: rig.overrides());
+    addTearDown(container.dispose);
+    final session = container.read(recordSessionProvider.notifier);
+    RecordSessionState state() => container.read(recordSessionProvider);
+    SelectorRow at(String node) => state().rows.firstWhere((row) => row.node == node && row.selectable);
+    final saved = (await tester.runAsync(rig.live))!.length;
+    await tester.runAsync(() => session.open(lineId: 'l_yokohama_line'));
+    session.tap(at('n_higashi_kanagawa'));
+    session.tap(at('n_machida_yokohama'));
+    final today = state().dateInput;
+    final other = state().rows.firstWhere((row) => row.selectable && row.node != 'n_higashi_kanagawa' && row.node != 'n_machida_yokohama');
+    final route = state().routeId;
+    await tester.runAsync(() async {
+      // 기다리지 않고 부른다: 첫 날짜 바꾸기가 줄을 읽는 동안 나머지가 들어온다
+      final first = session.setDate(null);
+      expect(session.busy, isTrue);
+      expect(session.tap(other), isNull);
+      expect((state().from?.node, state().to?.node), ('n_higashi_kanagawa', 'n_machida_yokohama'), reason: '읽는 사이의 누름은 받지 않는다');
+      expect(await session.save(), isA<SaveBusy>());
+      // 그날 탈 수 없는 날짜지만 받지 않았을 뿐이라 경고(참)도 아니다
+      expect(await session.setDate('1970-06-01'), isFalse);
+      await session.selectRoute(route!);
+      session.setDirection(seqDown);
+      expect(await first, isFalse);
+    });
+    expect(session.busy, isFalse);
+    expect(state().dateInput, isNull, reason: '먼저 부른 날짜 바꾸기만 적용된다');
+    expect(state().dateInput, isNot(today));
+    String nodeAt(int seq) => state().rows.firstWhere((row) => row.seq == seq).node;
+    expect((nodeAt(state().from!.seq), nodeAt(state().to!.seq)), ('n_higashi_kanagawa', 'n_machida_yokohama'));
+    expect(state().direction, isNull);
+    expect(state().preview?.saved, isTrue);
+    expect(await tester.runAsync(rig.live), hasLength(saved), reason: '읽는 사이의 저장은 기록을 만들지 않는다');
+  });
+
+  testWidgets('계통 칩을 연달아 눌러도 먼저 누른 계통의 줄에 출발역이 선다', skip: _skip != null, (tester) async {
+    final network = rig.world.network;
+    final container = ProviderContainer(overrides: rig.overrides());
+    addTearDown(container.dispose);
+    final session = container.read(recordSessionProvider.notifier);
+    RecordSessionState state() => container.read(recordSessionProvider);
+    // 본선과 칩 계통이 함께 서는 역이 있는 첫 노선
+    String? chip, node;
+    for (final line in network.routes.values.map((route) => route.lineId).toSet().toList()..sort()) {
+      await tester.runAsync(() => session.open(lineId: line, dateUnknown: true));
+      for (final candidate in state().chips) {
+        final shared = {for (final stop in network.stops(candidate)) stop.node};
+        node = state().rows.where((row) => row.selectable && shared.contains(row.node)).firstOrNull?.node;
+        if (node != null) chip = candidate;
+        if (chip != null) break;
+      }
+      if (chip != null) break;
+    }
+    expect(chip, isNotNull);
+    final main = state().mainRoute!;
+    session.tap(state().rows.firstWhere((row) => row.node == node && row.selectable));
+    await tester.runAsync(() async {
+      final first = session.selectRoute(chip!);
+      // 첫 전환이 줄을 읽는 동안의 둘째 칩은 받지 않는다. 받으면 첫 전환의 뒤처리가 둘째 계통의 빈 줄 위에서 출발역을 「줄 없는 역」으로 둔다
+      await session.selectRoute(main);
+      await first;
+    });
+    expect(state().routeId, chip);
+    expect(state().from?.node, node);
+    final carried = state().rows.where((row) => row.node == node && row.selectable);
+    if (carried.isNotEmpty) {
+      expect(carried.map((row) => row.seq), contains(state().from!.seq), reason: '새 계통에 그 역 줄이 있으면 그 줄에 선다');
+    }
+    expect(session.busy, isFalse);
+  });
+
+  testWidgets('날짜를 바꾸는 사이 다른 노선을 열면 연 노선이 남고 날짜 바꾸기의 뒤처리는 돌지 않는다', skip: _skip != null, (tester) async {
+    final container = ProviderContainer(overrides: rig.overrides(today: '2026-11-02'));
+    addTearDown(container.dispose);
+    final session = container.read(recordSessionProvider.notifier);
+    RecordSessionState state() => container.read(recordSessionProvider);
+    SelectorRow at(String node) => state().rows.firstWhere((row) => row.node == node && row.selectable);
+    await tester.runAsync(() => session.open(lineId: 'l_yokohama_line', dateUnknown: true));
+    session.tap(at('n_higashi_kanagawa'));
+    session.tap(at('n_machida_yokohama'));
+    final yamanote = rig.line('야마노테선');
+    await tester.runAsync(() async {
+      final change = session.setDate('2020-01-01');
+      await session.open(lineId: yamanote);
+      // 밀려난 날짜 바꾸기는 받았다고도 거절했다고도 하지 않는다(경고 없음)
+      expect(await change, isFalse);
+    });
+    expect(state().lineId, yamanote);
+    // 뒤처리가 돌면 고른 역을 새 노선에서 못 찾아 「받지 않음」으로 보고 날짜를 옛 값(날짜 모름)으로 되돌린다
+    expect(state().dateInput, '2026-11-02');
+    expect(state().from, isNull);
+    expect(session.busy, isFalse);
+  });
+
+  // 9회차 4차 점검 R4B-02: 읽는 글을 따로 주는 줄도 화면 읽기로 실행할 수 있다
+  testWidgets('역 줄·날짜 칩은 화면 읽기의 누름 동작으로도 고를 수 있다', skip: _skip != null, (tester) async {
+    _phone(tester);
+    final handle = tester.ensureSemantics();
+    final container = await _session(tester, rig, rig.line('야마노테선'));
+    final session = container.read(recordSessionProvider.notifier);
+    session.clearPicks();
+    await _frames(tester, 3);
+    final state = container.read(recordSessionProvider);
+    final row = state.visible.firstWhere((row) => row.selectable);
+    final label = RegExp('^${RegExp.escape(state.nameOf(row.node))},');
+    final node = find.semantics.byLabel(label).first;
+    expect(node.evaluate().first.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    tester.semantics.tap(node);
+    await _frames(tester, 3);
+    expect(container.read(recordSessionProvider).from?.node, row.node);
+    // 날짜 칩
+    final chip = tester.getSemantics(find.byType(SessionDateChip));
+    expect(chip.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+    handle.dispose();
+  });
+
+  // 9회차 4차 점검 R4B-05: 임시 운행일 칩도 날짜 대화상자와 같이 거절을 알린다
+  testWidgets('임시 운행일 칩으로 바꾼 날짜가 받아들여지지 않으면 경고한다', skip: _skip != null, (tester) async {
+    _phone(tester);
+    final container = ProviderContainer(overrides: rig.overrides(today: '2026-11-02'));
+    addTearDown(container.dispose);
+    final session = container.read(recordSessionProvider.notifier);
+    RecordSessionState state() => container.read(recordSessionProvider);
+    SelectorRow at(String node) => state().rows.firstWhere((row) => row.node == node && row.selectable);
+    await tester.runAsync(() => session.open(lineId: 'l_yokohama_line', dateUnknown: true));
+    session.tap(at('n_higashi_kanagawa'));
+    session.tap(at('n_machida_yokohama'));
+    // 실제 임시 계통에는 칩끼리 거절되는 조합이 없어, 고른 구간을 탈 수 없는 날을 운행일 칩으로 세운다(칩이 타는 길은 같다)
+    // ignore: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
+    session.state = state().copyWith(tempWindows: [(from: '1970-06-01', to: '1970-06-02')]);
+    final router = _router(const Text('처음'));
+    await tester.pumpWidget(_app(router, container));
+    await _frames(tester, 3);
+    unawaited(router.push<void>('/record/session?back=1'));
+    await _frames(tester, 30);
+    await tester.tap(find.text('1970.6.1'));
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await _frames(tester, 20);
+    expect(find.text('해당일 탑승 불가 구간'), findsOneWidget);
+    expect(state().dateInput, isNull, reason: '원래 날짜를 지킨다');
+    expect((state().from?.node, state().to?.node), ('n_higashi_kanagawa', 'n_machida_yokohama'));
+  });
+
   testWidgets('역 묶음의 도도부현을 팩에서 읽는다', skip: _skip != null, (tester) async {
     await tester.runAsync(() async {
       final db = rig.session.db;

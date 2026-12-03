@@ -191,7 +191,7 @@ void main() {
       final leg = ride.legs.single;
       final names = await reader.nodeNames([leg.fromNode.value, leg.toNode.value], lineId: leg.lineId.value, date: '2015-03-14');
       expect((leg.fromLabel, leg.toLabel), (names[leg.fromNode.value], names[leg.toNode.value]));
-      expect(leg.lineLabel, book.lines[leg.lineId.value]);
+      expect(leg.lineLabel, book.on('2015-03-14').lines[leg.lineId.value], reason: '노선 이름표도 그날 이름이다');
     }
     final long = imported.first;
     final recent = imported.last;

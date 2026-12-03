@@ -94,12 +94,23 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
                 ? const _ClosedList()
                 : cells.isEmpty
                 ? Center(child: Text(t.empty))
-                : GridView.count(
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 8,
-                    crossAxisSpacing: 8,
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                    children: cells,
+                : LayoutBuilder(
+                    builder: (context, box) {
+                      // 칸은 정사각이되, 큰 글자에서는 이름 3줄과 퍼센트가 들어갈 만큼 높인다. 못 박으면 셋째 줄이 잘린다 (9회차 4차 점검 R4B-09)
+                      final text = Theme.of(context).textTheme;
+                      final scaler = MediaQuery.textScalerOf(context);
+                      double lineOf(TextStyle? style, double size) => scaler.scale((style?.fontSize ?? size) * (style?.height ?? 1.3));
+                      final side = (box.maxWidth - 16 * 2 - 8 * 2) / 3;
+                      final need = 8 * 2 + lineOf(text.bodySmall, 12) * 3 + 4 + lineOf(text.labelSmall, 11);
+                      return GridView.count(
+                        crossAxisCount: 3,
+                        mainAxisSpacing: 8,
+                        crossAxisSpacing: 8,
+                        childAspectRatio: side <= 0 || need <= side ? 1 : side / need,
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                        children: cells,
+                      );
+                    },
                   ),
           ),
         ],

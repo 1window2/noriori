@@ -159,4 +159,29 @@ void main() {
       expect(find.byType(Text), findsNWidgets(lines), reason: kind.name);
     }
   });
+
+  // 9회차 4차 점검 R4B-16
+  testWidgets('계절 운행의 달 이름은 번역 파일의 것이고, 해를 모르는 개업 전·날짜 없는 이관 안내는 빈 자리를 남기지 않는다', (tester) async {
+    NoticeLine notice(NoticeKind kind, {String? year, String? on}) => NoticeLine(
+          kind: kind,
+          top: const BracketAnchor(seq: 1),
+          bottom: const BracketAnchor(seq: 2),
+          year: year,
+          lineId: kind == NoticeKind.hand ? 'a' : null,
+          on: on,
+        );
+    for (final (locale, season) in [(AppLocale.ko, '보통 4월~11월 운행 · 해당일 운휴'), (AppLocale.en, 'Usually runs Apr–Nov · No service on this date'), (AppLocale.ja, '例年4月～11月運行・この日は運休')]) {
+      await pump(tester, notice(NoticeKind.season, year: '4-11'), locale: locale);
+      expect(find.text(season), findsOneWidget, reason: locale.languageCode);
+      final t = locale.buildSync().session;
+      await pump(tester, notice(NoticeKind.before, year: '?'), locale: locale);
+      expect(find.text(t.spokenNotOpen), findsOneWidget, reason: locale.languageCode);
+      expect(find.textContaining('?'), findsNothing, reason: '「?년 개업」으로 적지 않는다 (${locale.languageCode})');
+      await pump(tester, notice(NoticeKind.before, year: '2031'), locale: locale);
+      expect(find.text(t.openedSection(year: '2031')), findsOneWidget);
+    }
+    LocaleSettings.setLocaleSync(AppLocale.ko);
+    await pump(tester, notice(NoticeKind.hand));
+    expect(find.text('한신 고베 고속선'), findsOneWidget, reason: '날짜 자리가 빈 「부터 ○○선」이 아니다');
+  });
 }

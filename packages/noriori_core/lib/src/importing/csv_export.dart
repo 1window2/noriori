@@ -181,17 +181,43 @@ final class CsvExporter {
 
   /// 탄 구간의 노리츠부시 노선명. 괄호가 구간인 이름은 그 구간 안에서만 쓴다
   /// 노리츠부시의 괄호는 반각이고 앞을 띈다.
-  String _lineName(String lineId, String routeId, String from, String to) =>
-      _nameOf(lineId, routeId, from, to).replaceAll(RegExp(' ?（'), ' (').replaceAll('）', ')');
+  ///
+  /// 이 판이 모르는 노선·계통이면(못 맞춘 가져오기 행, 사라진 ID) 저장할 때의 이름표 [label]을 그대로 적는다.
+  /// 역 칸이 [_node]로 이름표에 내려가는 것과 같다. ID 글자(`unmatched`)를 노선 칸에 적지 않는다.
+  String _lineName(String lineId, String routeId, String from, String to, {String label = ''}) {
+    final known = _nameOf(lineId, routeId, from, to);
+    if (known == null) return label.isEmpty ? lineId : label;
+    return known.replaceAll(RegExp(' ?（'), ' (').replaceAll('）', ')');
+  }
 
-  String _nameOf(String lineId, String routeId, String from, String to) {
+  String? _nameOf(String lineId, String routeId, String from, String to) {
     for (final name in names.routeNames[routeId] ?? const <String>[]) {
       final span = _span(name, routeId);
       if (span == null) return name;
       final (lo, hi) = span;
       if ([from, to].every((node) => _seqs(routeId, node).any((seq) => lo <= seq && seq <= hi))) return name;
     }
-    return names.routes[routeId] ?? names.lines[lineId] ?? lineId;
+    return names.routes[routeId] ?? names.lines[lineId];
+  }
+
+  /// 노리츠부시에서 가져온 기록의 파일 원문 한 행에서 읽은 칸. 원문이 없거나 그 모양이 아니면 null이다.
+  ///
+  /// 펼치지 못한 가져온 기록은 이 칸을 그대로 내보낸다: 못 맞춘 행은 사용자가 나중에 손볼 행인데
+  /// 내보내기 한 번에 회사·노선·거리가 사라지면 안 되고, 다시 가져오면 같은 ID여야 한다([csvRideKey]의 재료가 이 글이다).
+  /// 날짜와 코멘트는 앱에서 고칠 수 있으므로 원문이 아니라 기록의 값을 쓴다.
+  ({String company, String line, String from, String to, int meters})? _rawCells(Ride ride) {
+    final raw = ride.importRaw;
+    if (raw == null || !(ride.importSource ?? '').startsWith(importSourceNoritsubushi)) return null;
+    final fields = csvRows(raw).firstOrNull;
+    if (fields == null || fields.length < _compatColumns.length || fields.take(4).any((field) => field.trim().isEmpty)) return null;
+    final km = double.tryParse(fields[4].trim());
+    return (
+      company: fields[0].trim(),
+      line: fields[1].trim(),
+      from: fields[2].trim(),
+      to: fields[3].trim(),
+      meters: km == null || !km.isFinite ? 0 : (km * 1000).round(),
+    );
   }
 
   Iterable<int> _seqs(String routeId, String node) =>
@@ -249,7 +275,8 @@ final class CsvExporter {
     final rows = network.attrsOf(edge, lineId);
     if (rows.isEmpty) return '';
     final (attr, _) = network.attrOn(edge, lineId, date);
-    return (attr ?? rows.last).operatorId;
+    // 그날의 회사를 모르면(날짜 모름 등) 그 구간을 마지막으로 맡은 회사다. 표의 마지막 행이 아니다
+    return (attr ?? Network.attrAtEnd(rows, latest: true)!).operatorId;
   }
 
   /// 호환판은 (사업자, 노선, 계통)마다 한 행이다. 이어 탄 구간은 leg가 나뉘어도 한 행이고,
@@ -259,10 +286,20 @@ final class CsvExporter {
     final span = raw == null ? null : DateSpan.parse(raw);
     final service = ride.serviceId == null ? null : names.services[ride.serviceId!.value];
     final pieces = <_Piece>[];
+    final cells = _rawCells(ride);
     for (final leg in ride.legs) {
       final expansion = _expand(ride, leg);
       final day = !expansion.demoted && span != null && span.isDay ? raw! : _noDate;
       if (!expansion.saved || expansion.edges.isEmpty) {
+        // 가져온 기록은 파일의 한 행이다. 펼치지 못한 구간이 있으면 구간으로 나누지 않고 그 행을 그대로 적는다
+        if (cells != null) {
+          final plain = span != null && span.isDay ? raw! : _noDate;
+          final kept = plain == _noDate && raw != null ? dateLabel(raw, decade: (year) => '$year年代') : null;
+          final comment = [?ride.note, ?kept].join(' ');
+          return [
+            CompatRow(company: cells.company, line: cells.line, from: cells.from, to: cells.to, meters: cells.meters, date: plain, comment: comment.isEmpty ? null : comment),
+          ];
+        }
         pieces.add(_Piece('', leg.lineId.value, leg.routeId.value, leg.fromNode.value, leg.toNode.value, 0, day, const [], leg.fromLabel, leg.toLabel));
         continue;
       }
@@ -304,6 +341,10 @@ final class CsvExporter {
         out.add(piece);
       }
     }
+    // 펼치지 못한 구간의 노선 칸에 적을 저장 이름표(구간 → 이름표). 펼친 구간은 판의 이름을 쓴다
+    final labels = {
+      for (final leg in ride.legs) (leg.lineId.value, leg.routeId.value): leg.lineLabel,
+    };
     return [
       for (final piece in out)
         () {
@@ -312,7 +353,7 @@ final class CsvExporter {
           final comment = [?ride.note, ?kept].join(' ');
           return CompatRow(
             company: names.operators[piece.company] ?? piece.company,
-            line: service ?? _lineName(piece.line, piece.route, piece.from, piece.to),
+            line: service ?? _lineName(piece.line, piece.route, piece.from, piece.to, label: labels[(piece.line, piece.route)] ?? ''),
             from: _station(piece.route, piece.from, piece.fromLabel, lineId: piece.line, edges: piece.edges),
             to: _station(piece.lastRoute, piece.to, piece.toLabel, lineId: piece.line, edges: piece.edges),
             meters: piece.meters,
@@ -359,13 +400,15 @@ final class CsvExporter {
         final company = edge == null
             ? ''
             : _operatorOf(edge, leg.lineId.value, expansion.date);
+        // 가져온 한 구간 기록을 펼치지 못하면 읽는 칸은 파일의 원문이다(호환판과 같다). 그 밖에는 판의 이름이고, 모르는 노선은 저장 이름표다
+        final cells = ride.legs.length == 1 && (!expansion.saved || expansion.edges.isEmpty) ? _rawCells(ride) : null;
         out.write(
           _line([
-            _text(names.operators[company] ?? company),
-            _text(_lineName(leg.lineId.value, leg.routeId.value, leg.fromNode.value, leg.toNode.value)),
-            _text(_station(leg.routeId.value, leg.fromNode.value, leg.fromLabel)),
-            _text(_station(leg.routeId.value, leg.toNode.value, leg.toLabel)),
-            _km(expansion.meters ?? 0),
+            _text(cells?.company ?? names.operators[company] ?? company),
+            _text(cells?.line ?? _lineName(leg.lineId.value, leg.routeId.value, leg.fromNode.value, leg.toNode.value, label: leg.lineLabel)),
+            _text(cells?.from ?? _station(leg.routeId.value, leg.fromNode.value, leg.fromLabel)),
+            _text(cells?.to ?? _station(leg.routeId.value, leg.toNode.value, leg.toLabel)),
+            _km(cells?.meters ?? expansion.meters ?? 0),
             day,
             _text(ride.note),
             ride.rideId.value,
@@ -460,15 +503,18 @@ BackupContents parseFullCsv(String text, {required String deviceId}) {
 
   final legs = <String, List<(List<String>, RideLeg)>>{};
   final visits = <Visit>[];
-  for (final row in rows.skip(1)) {
-    if (row.length != header.length) throw const FormatException('열 수가 다르다');
-    final id = cell(row, 'ride_id') ?? (throw const FormatException('ride_id가 없다'));
+  for (final (index, row) in rows.indexed.skip(1)) {
+    // 파일의 몇째 행인지(머리 행이 1). 손으로 고친 파일에서 틀린 행을 찾을 수 있게 오류에 적는다
+    final at = index + 1;
+    if (row.length != header.length) throw FormatException('열 수가 다르다: $at행');
+    final id = cell(row, 'ride_id') ?? (throw FormatException('ride_id가 없다: $at행'));
     final created = _created(cell(row, 'created_at'));
     if (cell(row, 'type') == 'visit') {
       visits.add(
         Visit(
           visitId: VisitId(id),
-          nodeId: NodeId(cell(row, 'node_id') ?? ''),
+          // 빈 노드의 방문은 어느 역인지 알 수 없다
+          nodeId: NodeId(cell(row, 'node_id') ?? (throw FormatException('방문의 node_id가 비었다: $at행'))),
           nodeLabel: cell(row, '乗車開始駅') ?? '',
           nodeExplicit: true,
           createdAt: created,
@@ -480,16 +526,29 @@ BackupContents parseFullCsv(String text, {required String deviceId}) {
       );
       continue;
     }
+    // 구간 칸도 날짜·ID와 같이 꼴을 본다: 차례 번호는 0 이상, 방향은 두 값, 경로 기준일은 하루 (9회차 4차 점검 R4B-11).
+    // 틀린 값을 그대로 넣으면 저장은 되고 뒤의 해석·내보내기가 그 값을 날짜로 읽다 던진다
+    final seq = int.parse(cell(row, 'leg_seq') ?? '0');
+    if (seq < 0) throw FormatException('leg_seq가 음수다: $at행');
+    final direction = cell(row, 'direction');
+    if (direction != null && direction != seqUp && direction != seqDown) throw FormatException('direction을 읽을 수 없다: $at행', direction);
+    final String? asOf;
+    try {
+      asOf = fileDate(cell(row, 'resolve_as_of'));
+    } on FormatException catch (error) {
+      throw FormatException('resolve_as_of를 읽을 수 없다: $at행', error.source);
+    }
+    if (asOf != null && !DateSpan.parse(asOf).isDay) throw FormatException('resolve_as_of가 하루가 아니다: $at행', asOf);
     (legs[id] ??= []).add((
       row,
       RideLeg(
-        seq: int.parse(cell(row, 'leg_seq') ?? '0'),
+        seq: seq,
         lineId: LineId(cell(row, 'line_id') ?? ''),
         routeId: RouteId(cell(row, 'route_id') ?? ''),
         fromNode: NodeId(cell(row, 'from_node') ?? ''),
         toNode: NodeId(cell(row, 'to_node') ?? ''),
-        direction: cell(row, 'direction'),
-        resolveAsOf: cell(row, 'resolve_as_of'),
+        direction: direction,
+        resolveAsOf: asOf,
         resolveUnknown: cell(row, 'resolve_unknown') == 'true',
         lineLabel: cell(row, '路線名') ?? '',
         fromLabel: cell(row, '乗車開始駅') ?? '',

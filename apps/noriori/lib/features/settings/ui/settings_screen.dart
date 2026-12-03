@@ -65,11 +65,13 @@ class SettingsScreen extends ConsumerWidget {
                 (bool next) =>
                     ref.read(displayOptionsProvider.notifier).update(showClosed: next),
               ),
+              // 옛 역·노선은 폐역·폐선 표시가 켜져 있을 때만 보인다. 꺼져 있으면 눌러도 효과가 없으므로 선택기의 막대와 같이 끈다
               (
                 context.t.settings.showArchive,
                 ref.watch(displayOptionsProvider).showArchive,
-                (bool next) =>
-                    ref.read(displayOptionsProvider.notifier).update(showArchive: next),
+                ref.watch(displayOptionsProvider).showClosed
+                    ? (bool next) => ref.read(displayOptionsProvider.notifier).update(showArchive: next)
+                    : null,
               ),
               (
                 context.t.settings.showBranches,

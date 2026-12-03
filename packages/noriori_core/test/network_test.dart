@@ -221,6 +221,82 @@ void main() {
     expect(owners.operatorsOn('none', today), isEmpty);
   });
 
+  // 9회차 4차 점검 R4B-13: 기간의 처음·끝을 묻는 곳은 표의 행 순서가 아니라 기간으로 고른다
+  group('기간의 처음·끝 행', () {
+    NetPeriod span(String from, String to) => NetPeriod(fromLo: from, fromHi: from, toLo: to, toHi: to);
+    NetAttr row(String line, String operator, String from, String to) => NetAttr(
+          edgeId: 'ab',
+          lineId: line,
+          operatorId: operator,
+          lineageId: 'lg',
+          carryoverGroup: 'c',
+          period: span(from, to),
+        );
+    // ab 칸: 국철 옛선(1950~1987) → 새선의 첫 회사(1987~2000) → 새선의 둘째 회사(2000~2010 폐지)
+    final inOrder = [
+      row('old', 'state', '1950-01-01', '1987-04-01'),
+      row('new', 'third', '1987-04-01', '2000-04-01'),
+      row('new', 'city', '2000-04-01', '2010-04-01'),
+    ];
+    Network net(List<NetAttr> attrs) => Network(
+          NetworkData(
+            routes: const [NetRoute(id: 'r', lineId: 'new', role: 'main', fromNode: 'a', toNode: 'b', closed: false)],
+            edges: const [NetEdge(id: 'ab', n: 1, from: 'a', to: 'b', meters: 1500)],
+            routeEdges: const [NetRouteEdge(routeId: 'r', seq: 0, edgeId: 'ab')],
+            stops: [stop('r', 0, 'a', period: span('1950-01-01', '2010-04-01')), stop('r', 1, 'b', period: span('1950-01-01', '2010-04-01'))],
+            attrs: attrs,
+            lives: [life('ab', period: span('1950-01-01', '2010-04-01'))],
+            units: const [],
+            publicNodes: const {'a', 'b'},
+            nodeGroups: const {},
+          ),
+        );
+    final orders = [
+      inOrder,
+      inOrder.reversed.toList(),
+      [inOrder[1], inOrder[2], inOrder[0]],
+      [inOrder[2], inOrder[0], inOrder[1]],
+    ];
+
+    test('끝 쪽은 끝이 가장 늦은 행, 처음 쪽은 시작이 가장 이른 행이다', () {
+      for (final rows in orders) {
+        expect(Network.attrAtEnd(rows, latest: true)?.operatorId, 'city');
+        expect(Network.attrAtEnd(rows, latest: false)?.operatorId, 'state');
+      }
+      expect(Network.attrAtEnd(const [], latest: true), isNull);
+      // 끝이 같으면 시작이 늦은 행, 시작이 같으면 끝이 이른 행
+      final sameEnd = [row('x', 'long', '1950-01-01', '2010-04-01'), row('x', 'short', '2000-04-01', '2010-04-01')];
+      expect(Network.attrAtEnd(sameEnd, latest: true)?.operatorId, 'short');
+      expect(Network.attrAtEnd(sameEnd.reversed, latest: true)?.operatorId, 'short');
+      final sameStart = [row('x', 'long', '1950-01-01', '2010-04-01'), row('x', 'short', '1950-01-01', '1960-04-01')];
+      expect(Network.attrAtEnd(sameStart, latest: false)?.operatorId, 'short');
+      expect(Network.attrAtEnd(sameStart.reversed, latest: false)?.operatorId, 'short');
+      // 끝을 모르는 행(끝 없음)은 가장 늦다
+      const open = NetAttr(edgeId: 'ab', lineId: 'x', operatorId: 'now', lineageId: 'lg', carryoverGroup: 'c', period: NetPeriod(fromLo: '1990-01-01', fromHi: '1990-01-01'));
+      expect(Network.attrAtEnd([open, ...inOrder], latest: true)?.operatorId, 'now');
+    });
+
+    test('표의 행 순서를 바꿔도 마지막 회사, 날짜 모름 내보내기의 회사, 변경 소식의 노선이 같다', () {
+      const names = ExportNames(operators: {'state': '国鉄', 'third': '三セク', 'city': '市営'}, lines: {'new': '新線', 'old': '旧線'}, routes: {}, nodes: {'a': '甲', 'b': '乙'});
+      const ride = Ride(
+        rideId: RideId('r1'),
+        datasetVersion: 'e',
+        createdAt: 1,
+        updatedAt: 1,
+        deviceId: 'd',
+        legs: [RideLeg(seq: 0, lineId: LineId('new'), routeId: RouteId('r'), fromNode: NodeId('a'), toNode: NodeId('b'), lineLabel: '', fromLabel: '', toLabel: '')],
+      );
+      for (final rows in orders) {
+        final network = net(rows);
+        expect(network.operatorsOn('new', day('2020-01-01')), ['city'], reason: '폐선은 마지막 회사');
+        // 날짜를 모르는 기록의 회사 칸은 그 구간을 마지막으로 맡은 회사다
+        expect(CsvExporter(network, names).rows(ride).single.company, '市営');
+        final news = [for (final item in networkNews(network, '2020-01-01')) if (item.node == null) (item.kind, item.date, item.lineId, item.meters)];
+        expect(news, unorderedEquals([(NewsKind.lineOpened, '1950-01-01', 'old', 1500), (NewsKind.lineClosed, '2010-04-01', 'new', 1500)]), reason: '신설은 처음 가진 노선, 폐지는 마지막으로 가진 노선');
+      }
+    });
+  });
+
   group('순환', () {
     test('기본은 짧은 쪽이다', () {
       final result = resolver.record('loop', 'x', 'z');

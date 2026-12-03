@@ -8,6 +8,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/long_word.dart';
+import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_session_controller.dart';
@@ -113,6 +114,9 @@ String? _tail(BuildContext context, SelectorLink link, {required bool gone, bool
   return gone && from != null ? t.since(year: from) : null;
 }
 
+/// 열람 전용 역·노선의 끝난 해 꼬리표 `~1968`. 해가 비어 있으면 모르는 해라 역 줄과 같이 `~?`다(`~`만 남기지 않는다).
+String _untilYear(BuildContext context, String year) => context.t.session.state.until(year: year.isEmpty ? '?' : year);
+
 /// 폐지 구간의 한 줄. 연도를 모르면 낱말만 적는다.
 String closedNote(BuildContext context, String year) {
   final t = context.t.session;
@@ -188,7 +192,7 @@ class SessionLineTile extends StatelessWidget {
     // 접힌 선형 안의 분기·끝 이어짐·안내 줄은 글자까지 통째로 선형 칸으로 옮긴다 (목업과 같다). 역 줄은 그림만 옮기고 글자는 본선 역과 같은 줄이다
     final padded = inFold && foldPadded(line);
     if (brackets.isNotEmpty && line is! StopLine) {
-      final overlay = BracketOverlay(brackets, nodeY: line is ArchiveLine ? 18 : null);
+      final overlay = BracketOverlay(brackets, nodeY: line is ArchiveLine ? PlainPainter.nodeY : null);
       tile = CustomPaint(foregroundPainter: inFold && !padded ? FoldPainter(overlay, ctx: null, centerY: 24, shiftOnly: true) : overlay, child: tile);
     }
     if (padded) tile = Padding(padding: const EdgeInsets.only(left: foldTextShift), child: tile);
@@ -350,6 +354,8 @@ class _StopTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(recordSessionProvider);
     final book = ref.watch(nameBookOnProvider(state.day));
+    // 구독은 build에서 한다. 자식이 나중에 부르는 콜백 안에서 watch하지 않는다
+    final rules = ref.watch(displayRulesProvider);
     final t = context.t.session;
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
@@ -363,17 +369,16 @@ class _StopTile extends ConsumerWidget {
     // 끝난 해·운휴 표시는 어느 날에도 붙이지 않는다 (사용자 결정 2026-11-19, 목업 5판)
     final temp = state.isTemporary;
     final fade = temp && tier3;
-    final rowHeight = line.small ? 32.0 : (tier3 && !fade ? 40.0 : 48.0);
+    // 줄 높이와 원 자리는 괄호 갈고리와 함께 쓰는 한 함수에서 온다
+    final geometry = stopRowGeometry(context, line, temporary: temp);
     final baseStyle = fade
         ? text.titleMedium?.copyWith(fontWeight: FontWeight.w500, color: tokens.textMuted)
         : tier3
         ? closedNameStyle(text, tokens)
         : text.titleMedium?.copyWith(fontWeight: end ? FontWeight.w700 : FontWeight.w500, color: tokens.text);
     final nameLocale = japaneseOnlyLocale(name0: state.nameOf(row.node));
-    final scaler = MediaQuery.textScalerOf(context);
-    final lineHeight = scaler.scale((baseStyle?.fontSize ?? 16) * (baseStyle?.height ?? 1.3));
-    final top = ((rowHeight - lineHeight) / 2).clamp(2.0, 24.0);
-    final centerY = top + lineHeight / 2;
+    final top = geometry.top;
+    final centerY = geometry.centerY;
     final status = _stateText(context, temp: temp);
     final note = status.note;
     final name = state.nameOf(row.node);
@@ -412,7 +417,7 @@ class _StopTile extends ConsumerWidget {
     final onTransfers = capsuled && line.transfers.isNotEmpty;
     // 1950년 전에 정차가 끝난 역은 열람 전용 역과 같은 꽉 찬 작은 점이다 (사용자 결정 2026-11-08)
     final archived = row.beforeFloor;
-    final circle = archived ? 3.5 : (tier3 && !fade ? 4.5 : 8.5);
+    final circle = archived ? 3.5 : (geometry.big ? 8.5 : 4.5);
     // 접힌 선형 안 역은 고를 수 있어도(날짜 모름) 분기선과 같은 짙은 회색 테다 (DESIGN §8.3)
     final inFold = FoldView.of(context)?.ctx.containsKey(line) ?? false;
     final ring = end || picked || mark != StationMark.none
@@ -441,15 +446,16 @@ class _StopTile extends ConsumerWidget {
           padding: const EdgeInsets.only(top: 3),
           child: Text(label, style: style),
         );
-    return Semantics(
+    // 고를 수 없는 역도 누르면 이유를 알린다. 화면 읽기의 실행도 같은 일을 한다
+    final onTap = row.selectable ? () => _tap(context, ref, state) : () => _whyNot(context, state);
+    return TapSemantics(
       container: true,
-      button: true,
       enabled: row.selectable,
       selected: picked,
       label: spoken,
-      excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
-        onTap: row.selectable ? () => _tap(context, ref, state) : () => _whyNot(context, state),
+        onTap: onTap,
         child: CustomPaint(
           painter: foldPaint(context, line, StopPainter(
             brackets: brackets,
@@ -609,8 +615,8 @@ class _StopTile extends ConsumerWidget {
                     drawn: {for (final end in line.laneEnds) if (!end.item.gone) book.lines[end.item.link.otherLineId] ?? ''},
                     state: state,
                     lines: book.lines,
-                    sameCompany: (a, b) => ref.watch(displayRulesProvider).sameCompany(a, b, day: state.day),
-                    isJr: ref.watch(displayRulesProvider).isJr,
+                    sameCompany: (a, b) => rules.sameCompany(a, b, day: state.day),
+                    isJr: rules.isJr,
                   ),
                 SizedBox(height: line.transfers.isEmpty && line.laneEnds.isEmpty ? top : 6),
               ],
@@ -989,19 +995,19 @@ class _BranchTile extends ConsumerWidget {
     final at = state.nameOf(line.at.node);
     final other = link.otherNode == null ? '' : state.linkNameOf(link, link.otherNode!);
     final station = other.isEmpty || other == at ? '' : '($other)';
-    final tail = archive != null ? context.t.session.state.until(year: archive.closedYear) : _tail(context, link, gone: item.gone, suspended: item.suspended);
+    final tail = archive != null ? _untilYear(context, archive.closedYear) : _tail(context, link, gone: item.gone, suspended: item.suspended);
     final color = item.gone ? tokens.textClosed : tokens.textMuted;
     // 옛 이름 줄의 높이는 글자 크기를 따른다. 그림의 곡선 위치가 이 값을 쓴다
     // 옛 이름은 노선 이름과 같은 크기로 적는다(위아래 줄 글자 크기가 달라 보이던 것, 실화면 2026-11-19)
     final oldHeight = MediaQuery.textScalerOf(context).scale(19);
     final centerY = 24.0 + item.before.length * oldHeight;
-    return Semantics(
+    void onTap() => _open(context, ref, name);
+    return TapSemantics(
       container: true,
-      button: true,
       label: context.t.session.spokenBranch(line: name, next: arrow ?? ''),
-      excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
-        onTap: () => _open(context, ref, name),
+        onTap: onTap,
         child: CustomPaint(
           painter: foldPaint(context, line, BranchPainter(
             goneColor: tokens.selectorGone,
@@ -1036,12 +1042,30 @@ class _BranchTile extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
+                  // 이 줄의 높이가 곡선 자리(centerY)를 정하므로 한 줄로 못 박는다. 좁은 폭에서 긴 노선 이름이 두 줄로 접혀
+                  // 아래 줄과 겹치지 않게 이름만 줄이고(…) 끝난 해는 남긴다 (9회차 4차 점검 R4B-09)
                   for (final old in item.before)
                     SizedBox(
                       height: oldHeight,
-                      child: Text(
-                        '${book.lines[old.otherLineId] ?? ''} ${_tail(context, old, gone: true) ?? ''}',
-                        style: text.bodyMedium?.copyWith(fontSize: 13, color: tokens.textClosed),
+                      child: Row(
+                        // 글자는 전처럼 줄 위쪽에 붙는다
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              book.lines[old.otherLineId] ?? '',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: text.bodyMedium?.copyWith(fontSize: 13, color: tokens.textClosed),
+                            ),
+                          ),
+                          Text(
+                            ' ${_tail(context, old, gone: true) ?? ''}',
+                            maxLines: 1,
+                            softWrap: false,
+                            style: text.bodyMedium?.copyWith(fontSize: 13, color: tokens.textClosed),
+                          ),
+                        ],
                       ),
                     ),
                   Row(
@@ -1261,7 +1285,7 @@ class _ArchiveTile extends ConsumerWidget {
     final stop = line.stop;
     final name = state.archiveNames[stop.id] ?? stop.id;
     final aside = state.archiveAside[stop.id];
-    final year = context.t.session.state.until(year: stop.closedYear);
+    final year = _untilYear(context, stop.closedYear);
     final now = state.archiveNow[stop.id];
     // 폐지 해를 모르면(「?」) 해 없는 문장을 쓴다. 「closed in ?」「（?年廃止）」로 보였다 (기기 순회 2026-11-26)
     final noYear = stop.closedYear.isEmpty || stop.closedYear == '?';
@@ -1384,6 +1408,22 @@ class _OneWayChip extends StatelessWidget {
   }
 }
 
+/// 역 줄의 줄 높이와 원 자리 (DESIGN §8.1). 역 줄 타일과 접힌 선형의 괄호 갈고리가 이 값 하나를 쓴다.
+/// 갈고리 쪽에 높이를 따로 적어 두면 줄 종류(보이기만 하는 행, 작은 줄, 임시 운행 계통의 흐린 줄)가 늘 때 어긋난다 (9회차 4차 점검 R4B-10).
+///
+/// 이름 글자는 어느 줄이나 titleMedium 크기다([closedNameStyle]). 원은 줄이 한 줄이면 가운데이고, 글자가 커 줄이 높아지면 첫 줄 가운데다.
+/// [big]은 큰 원(영업 역 크기)인가다. 기록할 수 없는 폐역의 작은 원은 아니다.
+({double height, double top, double centerY, bool big}) stopRowGeometry(BuildContext context, StopLine line, {required bool temporary}) {
+  final row = line.row;
+  final tier3 = !row.selectable && !row.viewOnly;
+  final small = tier3 && !temporary;
+  final height = line.small ? 32.0 : (small ? 40.0 : 48.0);
+  final style = Theme.of(context).textTheme.titleMedium;
+  final lineHeight = MediaQuery.textScalerOf(context).scale((style?.fontSize ?? 16) * (style?.height ?? 1.3));
+  final top = ((height - lineHeight) / 2).clamp(2.0, 24.0);
+  return (height: height, top: top, centerY: top + lineHeight / 2, big: !small);
+}
+
 /// 기록할 수 없는 폐역 줄과 열람 전용 역 줄의 이름은 같은 글자다. 예전에는 역 줄 16px·열람 전용 줄 14px로 갈려
 /// 한 노선 일람에서 폐역 글씨 크기가 제각각이었다 (西鉄 甘木線 将軍梅前·富安, 사용자 지적 2026-11-18)
 TextStyle? closedNameStyle(TextTheme text, AppTokens tokens) =>
@@ -1484,7 +1524,10 @@ class _NoticeTile extends ConsumerWidget {
     final lineId = line.lineId;
     final year = line.year ?? '?';
     final title = switch (line.kind) {
-      NoticeKind.hand => t.handSince(date: handDate(line.on ?? ''), line: book.lines[lineId] ?? lineId ?? ''),
+      // 이관 날짜가 없으면 날짜 자리를 비운 문장(「부터 ○○선」)이 아니라 노선 이름만 적는다
+      NoticeKind.hand => (line.on ?? '').isEmpty
+          ? book.lines[lineId] ?? lineId ?? ''
+          : t.handSince(date: handDate(line.on!), line: book.lines[lineId] ?? lineId ?? ''),
       // 지도에 선형이 없는 폐지 구간이면 함께 적는다 (DESIGN §8.0.1, §7.3)
       NoticeKind.closed => () {
           final note = closedNote(context, year), parts = _unlocated(ref);
@@ -1497,7 +1540,8 @@ class _NoticeTile extends ConsumerWidget {
           );
         }(),
       NoticeKind.suspended => line.year == null ? t.suspendedSection : t.state.suspendedSince(year: line.year!),
-      NoticeKind.before => t.openedSection(year: year),
+      // 개업 해를 모르면 「?년 개업」이 아니라 해 없는 글이다(폐지 쪽 closedNote와 같은 꼴)
+      NoticeKind.before => year == '?' ? t.spokenNotOpen : t.openedSection(year: year),
       NoticeKind.season => t.seasonSection,
     };
     final body = switch (line.kind) {
@@ -1505,10 +1549,10 @@ class _NoticeTile extends ConsumerWidget {
       NoticeKind.closed || NoticeKind.suspended || NoticeKind.before => null,
       NoticeKind.season => () {
           final months = year.split('-');
+          // 달 이름은 번역 파일의 것을 쓴다(영어는 Jan…, 한국어·일본어는 숫자). 코드에 영어 이름을 따로 두지 않는다
           String month(String m) {
             final n = int.tryParse(m) ?? 0;
-            if (Localizations.localeOf(context).languageCode != 'en' || n < 1 || n > 12) return m;
-            return const ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][n - 1];
+            return n < 1 || n > 12 ? m : context.t.date.months[n - 1];
           }
           return line.anyDate ? t.noticeSeasonAnySub(from: month(months.first), to: month(months.last)) : t.noticeSeasonSub(from: month(months.first), to: month(months.last));
         }(),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/widgets/tap_semantics.dart';
 import 'one_way_bubble.dart';
 
 /// 끝 이어짐 선 왼쪽의 스위치백 직통 표식 (사용자 확정 디자인, 11회차 S3).
@@ -92,17 +93,18 @@ class SwitchbackMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final side = sideOf(context);
     final hit = hitOf(context);
-    return Semantics(
-      button: true,
+    void onTap() {
+      final box = context.findRenderObject() as RenderBox?;
+      final x = box == null || !box.attached ? null : box.localToGlobal(Offset(hit / 2, 0)).dx;
+      OneWayBubble.show(context, title: message, detail: null, action: null, onAction: () {}, anchorX: x);
+    }
+
+    return TapSemantics(
       label: spoken,
-      excludeSemantics: true,
+      onTap: onTap,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () {
-          final box = context.findRenderObject() as RenderBox?;
-          final x = box == null || !box.attached ? null : box.localToGlobal(Offset(hit / 2, 0)).dx;
-          OneWayBubble.show(context, title: message, detail: null, action: null, onAction: () {}, anchorX: x);
-        },
+        onTap: onTap,
         child: SizedBox.square(
           dimension: hit,
           child: Center(

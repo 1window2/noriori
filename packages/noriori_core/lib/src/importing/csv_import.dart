@@ -270,8 +270,8 @@ final class CsvMatcher {
 
   int _loopMeters(List<ServiceStop> stops, ServiceStop from, ServiceStop to, bool up) {
     final round = stops.last.meters;
-    final forward = (to.meters - from.meters) % (round == 0 ? 1 : round);
-    final ahead = forward < 0 ? forward + round : forward;
+    // Dart의 %는 음수를 돌려주지 않는다
+    final ahead = (to.meters - from.meters) % (round == 0 ? 1 : round);
     return up ? ahead : round - ahead;
   }
 

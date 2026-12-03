@@ -643,10 +643,13 @@ class PlainPainter extends CustomPainter {
     required this.above,
     required this.below,
     this.node,
-    this.centerY = 18,
+    this.centerY = nodeY,
     this.lanes = const [],
     this.laneStyle,
   });
+
+  /// 열람 전용 역 줄의 원 높이. 그 줄에 걸리는 괄호 갈고리도 이 값을 쓴다.
+  static const nodeY = 18.0;
 
   final List<LaneMark> lanes;
   final LaneStyle? laneStyle;

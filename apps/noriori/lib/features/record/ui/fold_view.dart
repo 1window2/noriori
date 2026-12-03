@@ -10,6 +10,7 @@ import '../../../app/theme/tokens.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_session_controller.dart';
 import 'session_lines.dart';
@@ -462,8 +463,7 @@ class FoldHeadTile extends ConsumerWidget {
       if (f.period.isNotEmpty) f.period,
       '${state.nameOf(near.node)} › ${state.nameOf(far.node)}',
     ].join('  ');
-    // 줄이 한 줄이면 가운데다. 글이 접혀 줄이 높아져도 원은 첫 줄에 선다
-    final centerY = math.max(24.0, MediaQuery.textScalerOf(context).scale((text.bodyMedium?.fontSize ?? 14) * 1.3) / 2 + 12);
+    final centerY = foldHeadCenterY(context);
     // 같은 쪽 바깥에 같은 역·같은 방향의 분기·끝 이어짐 줄이 더 있을 때만 줄기를 잇는다. 접힌 선형 안의 줄은 따지지 않는다.
     // 다른 역에 붙은 줄(아래 역 新得에 위로 붙는 石勝線)이 바로 다음에 와도 이으면, 머리 아래로 막대가 끊긴 채 남았다 (根室本線 落合, 기기 순회 2026-11-26)
     final outer = f.up ? prev : next;
@@ -473,13 +473,13 @@ class FoldHeadTile extends ConsumerWidget {
       _ => false,
     };
     final stacked = sameAnchor && !(layout?.ctx.containsKey(outer) ?? false);
-    return Semantics(
-      button: true,
+    void onTap() => layout?.toggle(line);
+    return TapSemantics(
       expanded: open,
       label: '$label, ${t.foldStops(n: rows.length)}',
-      excludeSemantics: true,
+      onTap: onTap,
       child: InkWell(
-        onTap: () => layout?.toggle(line),
+        onTap: onTap,
         child: CustomPaint(
           painter: _FoldHeadPainter(
             BranchPainter(
@@ -596,12 +596,22 @@ class FoldBracketOverlay extends CustomPainter {
   bool shouldRepaint(FoldBracketOverlay old) => true;
 }
 
-/// 접힌 선형마다 괄호 토막을 목록 줄에 나눈다. 괄호 끝이 붙는 역이면 머리 줄, 돌아오는 역이면 그 본선 역 줄에서 끝난다
+/// 접힌 줄 머리의 원 높이. 줄이 한 줄이면 가운데다. 글이 접혀 줄이 높아져도 원은 첫 줄에 선다.
+/// 머리 타일과 괄호 갈고리([foldBrackets])가 함께 쓴다.
+double foldHeadCenterY(BuildContext context) =>
+    math.max(24.0, MediaQuery.textScalerOf(context).scale((Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) * 1.3) / 2 + 12);
+
+/// 접힌 선형마다 괄호 토막을 목록 줄에 나눈다. 괄호 끝이 붙는 역이면 머리 줄, 돌아오는 역이면 그 본선 역 줄에서 끝난다.
+///
+/// 갈고리가 걸리는 높이는 줄을 그리는 쪽의 값을 받는다: 머리는 [headY]([foldHeadCenterY]), 역 줄은 [stopNode]([stopRowGeometry]).
+/// 여기에 숫자로 따로 적으면 줄 높이가 바뀔 때 갈고리만 옛 자리에 남는다 (9회차 4차 점검 R4B-10)
 Map<SelectorLine, ({List<BracketPiece> pieces, double? nodeY, double reach})> foldBrackets(
   List<SelectorLine> shown,
   List<SelectorLine> lines,
-  Color Function(NoticeKind kind) colorOf,
-) {
+  Color Function(NoticeKind kind) colorOf, {
+  required double headY,
+  required ({double centerY, bool big}) Function(StopLine line) stopNode,
+}) {
   final out = LinkedHashMap<SelectorLine, List<BracketPiece>>.identity();
   for (final fold in lines.whereType<FoldLine>()) {
     for (final notice in fold.lines.whereType<NoticeLine>()) {
@@ -618,10 +628,13 @@ Map<SelectorLine, ({List<BracketPiece> pieces, double? nodeY, double reach})> fo
   return {
     for (final MapEntry(key: line, value: pieces) in out.entries)
       line: switch (line) {
-        // 머리의 원 중심은 24다. 괄호는 원 가장자리(반지름 5)에서 시작하고 끝난다
-        FoldLine() => (pieces: pieces, nodeY: pieces.any((p) => p.start) ? 29.0 : 19.0, reach: 6.0),
-        StopLine(:final row) when row.seq >= 0 && pieces.any((p) => p.end && !p.start) && !row.selectable => (pieces: pieces, nodeY: 20.0, reach: 6.5),
-        StopLine(:final row) => (pieces: pieces, nodeY: row.selectable ? 24.0 : 20.0, reach: row.selectable ? 11.0 : 6.5),
+        // 괄호는 머리의 원 가장자리(반지름 5)에서 시작하고 끝난다
+        FoldLine() => (pieces: pieces, nodeY: pieces.any((p) => p.start) ? headY + 5 : headY - 5, reach: 6.0),
+        // 역 줄은 원 높이에 걸고, 큰 원(영업 역 크기)이면 그만큼 물러선다
+        final StopLine stop => () {
+            final node = stopNode(stop);
+            return (pieces: pieces, nodeY: node.centerY, reach: node.big ? 11.0 : 6.5);
+          }(),
         _ => (pieces: pieces, nodeY: null, reach: 6.0),
       },
   };

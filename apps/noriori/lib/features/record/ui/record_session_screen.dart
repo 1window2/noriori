@@ -57,22 +57,28 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     });
   }
 
+  /// 지금 도는 옮기기의 번호. 새 옮기기가 시작되면 앞의 것은 그만둔다(둘이 번갈아 목록을 끌지 않는다).
+  int _revealRun = 0;
+
   /// 고른 역까지 옮긴다. 줄 높이가 제각각이라 그릴 때까지 다가간다.
   Future<void> _reveal(int seq) async {
+    final run = ++_revealRun;
     // 접힌 줄 안의 역이면 그 줄을 먼저 편다
     for (final line in ref.read(recordSessionProvider).lines) {
       if (line is FoldLine && line.lines.any((l) => l is StopLine && l.row.seq == seq) && _openFolds.add(foldKey(line))) {
         setState(() {});
         await WidgetsBinding.instance.endOfFrame;
+        // 한 프레임을 기다린 사이 화면을 떠났을 수 있다
+        if (!mounted || run != _revealRun) return;
       }
     }
     final lines = _shown;
     final target = lines.indexWhere((line) => line is StopLine && line.row.seq == seq);
     if (target < 0) return;
     setState(() => _focusLine = target);
-    for (var step = 0; step < 12; step++) {
+    for (var step = 0; step < _revealSteps; step++) {
       await WidgetsBinding.instance.endOfFrame;
-      if (!mounted || !_lines.hasClients) return;
+      if (!mounted || run != _revealRun || !_lines.hasClients) return;
       final found = _focusKey.currentContext;
       if (found != null) {
         await Scrollable.ensureVisible(found, alignment: 0.3);
@@ -81,7 +87,12 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
       final jump = (target - _lastBuilt) * 56.0;
       _lines.jumpTo((_lines.offset + jump).clamp(0.0, _lines.position.maxScrollExtent));
     }
+    // 다가가기를 다 쓰고도 그 줄을 그리지 못했다. 조용히 끝내지 않고 남긴다 (9회차 앱 2차 점검 B11과 같은 꼴)
+    LimitWatch.hit('역으로 옮기기: $_revealSteps번 안에 줄 $target을 그리지 못함');
   }
+
+  /// 옮기기가 다가가는 횟수의 한도. 닿으면 [LimitWatch]에 남는다.
+  static const _revealSteps = 12;
 
   @override
   void dispose() {
@@ -102,8 +113,13 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
       builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider)),
     );
     if (result == null) return;
-    // 고른 구간을 그날 탈 수 없으면 날짜를 바꾸지 않고 경고한다 (DESIGN §8.0.1 탑승일)
-    final refused = await controller.setDate(result.value);
+    await _setDate(controller, result.value);
+  }
+
+  /// 탑승일을 바꾼다. 고른 구간을 그날 탈 수 없으면 날짜를 바꾸지 않고 경고한다 (DESIGN §8.0.1 탑승일).
+  /// 날짜 칩의 대화상자와 임시 운행일 칩이 함께 쓴다: 어느 쪽으로 바꿔도 거절은 같은 경고로 알린다.
+  Future<void> _setDate(RecordSessionController controller, String? raw) async {
+    final refused = await controller.setDate(raw);
     if (refused && mounted) await showUnridable(context, context.t.session.unridableDate);
   }
 
@@ -184,7 +200,16 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     // 괄호는 검색 중에는 그리지 않는다(역만 추린 목록이라 범위가 없다). 접힌 선형 안의 괄호는 그 선형 줄끼리만 잇는다
     final brackets = searching ? null : bracketPieces(shown, tokens, only: (notice) => !layout.ctx.containsKey(notice));
     // 접힌 선형의 괄호는 본선과 접힌 선형 사이에 따로 그린다 (DESIGN §8.3)
-    final folded = searching ? const <SelectorLine, ({List<BracketPiece> pieces, double? nodeY, double reach})>{} : foldBrackets(shown, lines, (kind) => noticeTone(kind, tokens).bracket);
+    final folded = searching ? const <SelectorLine, ({List<BracketPiece> pieces, double? nodeY, double reach})>{} : foldBrackets(
+            shown,
+            lines,
+            (kind) => noticeTone(kind, tokens).bracket,
+            headY: foldHeadCenterY(context),
+            stopNode: (line) {
+              final geometry = stopRowGeometry(context, line, temporary: state.isTemporary);
+              return (centerY: geometry.centerY, big: geometry.big);
+            },
+          );
     // 머리글 폭 계산: 뒤로 단추(56) + 제목 + 날짜 칩 + 단추 둘(48×2) + 끝 여백(4). 글자 배율을 그대로 반영해 잰다
     final scaler = MediaQuery.textScalerOf(context);
     // 한 줄 글의 폭과 높이. 문단 객체는 잰 뒤 바로 돌려준다
@@ -318,7 +343,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
                 ],
               ),
             if (state.isTemporary)
-              _TempNotice(state: state, onDay: (day) => controller.setDate(day))
+              _TempNotice(state: state, onDay: (day) => _setDate(controller, day))
             else if (stuck)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
