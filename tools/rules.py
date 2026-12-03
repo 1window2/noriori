@@ -15,6 +15,27 @@ def ovr(f):
     if f not in _OVR:_OVR[f]=json.load(open(os.path.join(ROOT,'data','overrides',f),encoding='utf-8'))
     return _OVR[f]
 
+# ---- 읽기 추적 (9회차 규칙 정리 2026-12-04). 이름·읽기 손 표는 열쇠가 맞는 대상이 없어도 조용히 넘어가 쓰이지 않는 행이 쌓였다
+# (kana·kana_est·old_names·old_names_kana에 「이름이 DB에 없음」「읽기가 안 붙음」 행). 생성기·컴파일이 이 표들을 Traced로 감싸 값을 찾은 열쇠를 적고,
+# 끝에서 trace_dump로 data/candidates/override_read_<도구>.json에 낸다. audit_db가 생성을 돌린 빌드에서 모아 「한 번도 읽지 않은 열쇠」를 오류로 센다
+class Traced(dict):
+    """읽은 열쇠를 적는 사전. get·[]로 값을 찾은 열쇠만 적는다(돌며 읽기·통째 복사·in은 적지 않는다)"""
+    def __init__(self,*a,**k):
+        super().__init__(*a,**k);self.read=set()
+    def __getitem__(self,k):
+        v=super().__getitem__(k);self.read.add(k);return v
+    def get(self,k,d=None):
+        if dict.__contains__(self,k):
+            self.read.add(k);return dict.__getitem__(self,k)
+        return d
+def trace_dump(tool,read):
+    """read: {보정 파일 이름: 읽은 열쇠들}. 그 파일의 열쇠 꼴 그대로(글자열) 적는다"""
+    d=os.path.join(ROOT,'data','candidates');os.makedirs(d,exist_ok=True)
+    json.dump({f:sorted(v) for f,v in read.items()},open(os.path.join(d,f'override_read_{tool}.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
+# 읽기 추적으로 쓰임을 보는 표(파일 → 열쇠를 읽는 도구). 여기 있는 파일은 모든 열쇠가 적어도 한 도구에서 읽혀야 한다
+TRACED_FILES={'kana.json':('gen_source','gen_extra'),'kana_est.json':('gen_source','gen_extra'),'old_names.json':('gen_source',),'old_names_kana.json':('gen_source','compile'),
+              'lines_kana.json':('gen_source',),'lines_ko.json':('gen_source',),'operators_ko.json':('gen_source',),'names_ko.json':('gen_source',)}
+
 # ---- 날짜. 범위([A..B])·달·해 날짜는 글자로 크기를 잴 수 없다. 반드시 lohi로 읽는다
 def dlo(v,empty='0000-01-01'):
     """가장 이른 날. 빈 값은 열린 시작"""

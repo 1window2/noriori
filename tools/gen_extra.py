@@ -5,7 +5,8 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 import ko,conn,unicodedata,en_rules
 from gen_en_names import line_name
-KANA={}
+from rules import Traced,trace_dump
+KANA=Traced()
 # 이름 열쇠 읽기의 출처 (gen_source KSRC와 같은 뜻): ('wiki', 문서 제목)·('hand',)·('est',)
 KSRC={}
 for a,b in json.load(open(os.path.join(IMP,'wiki','kana.json'),encoding='utf-8')).items():
@@ -425,3 +426,5 @@ print('열람 전용',len(out),'이름 없어 뺌',len(drop),drop[:30])
 print('열람 전용 이름 열쇠 읽기 뺌(다른 역 읽기)',len(NAMEKEY_DROP_A))
 json.dump(sorted(NAMEKEY_DROP_A),open(os.path.join(CAND,'archive_namekey_drop.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
 json.dump(AKSRC,open(os.path.join(CAND,'archive_kana_src.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0,sort_keys=True)
+# 읽기 추적: 이름 열쇠 읽기 표에서 값을 찾은 열쇠 (rules.Traced)
+trace_dump('gen_extra',{'kana.json':[k for k in _kh if k in KANA.read],'kana_est.json':[k for k in _ke if k in KANA.read]})

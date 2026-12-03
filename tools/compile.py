@@ -6,7 +6,7 @@ import sys,os,json,sqlite3,collections,heapq,re,math
 os.environ['NW_OFF']='1'
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit
+from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump
 
 TODAY=AS_OF
 ERR=collections.defaultdict(list)
@@ -40,6 +40,9 @@ _EF=ovr('events_fix.json')
 def _ef_lines(x):return _fix_lines(x)|{(x.get('match') or {}).get('line')}-{None}
 _skipl={l_ for x in _EF if _fix_lines(x)-set(lines) or _fix_ops(x)-set(ops) for l_ in _ef_lines(x)} if _nopatch else set()
 _EFM={}
+# 보정 행이 더하거나 고친 사건(객체 → 그 행의 근거 글). 한 사건을 두 행이 고치면(match 글이 달라도, 앞 add 행을 뒤 match 행이 고쳐도) 사슬이라
+# 앞 행에 합친다. set이 찾은 사건의 값을 하나도 바꾸지 않으면 쓰이지 않는 행이다 (9회차 규칙 정리 2026-12-04: 사슬 11개를 합침)
+_EFOBJ={}
 for _x in _EF:
     if 'match' in _x:
         # 같은 사건을 두 행이 고치면 앞 값이 소리 없이 덮인다. 한 행으로 합친다
@@ -50,11 +53,17 @@ for _x in _EF:
     if 'add' in _x:
         _ev=_x['add']
         if any(all(e.get(k)==v for k,v in _ev.items() if k!='source') for e in events):err('events_fix_unused',_x['why'])
-        else:events.append(dict(_ev))
+        else:
+            _evn=dict(_ev);events.append(_evn);_EFOBJ[id(_evn)]=_x['why']
+            # 30일 안에 재개해 규칙이 지우는 운휴(아래 「운휴 수록 기준」)가 보정 행에서 온 것인지 알 수 있게 표시한다
+            if _evn.get('type')=='suspend':_evn['_ef']=_x['why'][:80]
     else:
         _hit=[e for e in events if all(e.get(k)==v for k,v in _x['match'].items())]
         if len(_hit)!=1:err('events_fix_unused' if not _hit else 'events_fix_ambiguous',_x['why'])
         else:
+            if id(_hit[0]) in _EFOBJ:err('events_fix_twice',(_EFOBJ[id(_hit[0])][:60],_x['why'][:60]))
+            elif all(_hit[0].get(k)==v for k,v in _x['set'].items()):err('events_fix_unused',_x['why'])
+            _EFOBJ[id(_hit[0])]=_x['why']
             # 노선 소속만 바꾸는 보정(徳島線 佃–阿波池田 1914 개통을 徳島本線으로)은 범위를 원래 노선의 선로(seed)로 찾는다. 선로 위치는 그대로다
             if 'line' in _x['set'] and _x['set']['line']!=_hit[0].get('line') and '_scope_line' not in _hit[0]:_hit[0]['_scope_line']=_hit[0].get('line')
             _hit[0].update(_x['set'])
@@ -224,6 +233,8 @@ aliases=load('aliases')
 # 공식 노선명은 official 별칭으로 남겨 찾기·가져오기·내보내기가 쓴다 (data/overrides/lines_ja.json, docs/research/ja-display-2026-11-07.md)
 for _x in names:
     if _x['entity_type']=='line' and _x['lang']=='ja' and not _x.get('line') and not _x.get('valid_to') and _x['id'] in LINES_JA:
+        # 표 값이 원래 이름과 같으면 표시 이름은 그대로이고 같은 글자의 official 별칭만 는다: 행을 지운다 (9회차 규칙 정리 2026-12-04: ja 8·en 7행)
+        if not _nopatch and LINES_JA[_x['id']]==_x['text']:err('lines_ja_same',_x['id'])
         aliases.append(dict(entity_type='line',id=_x['id'],lang='ja',text=_x['text'],kind='official'));_x['text']=LINES_JA[_x['id']]
 if not _nopatch:
     for _k in set(LINES_JA)-{x['id'] for x in names if x['entity_type']=='line'}:err('lines_ja_unknown',_k)
@@ -231,6 +242,7 @@ if not _nopatch:
 # (사용자 결정 2026-11-07, data/overrides/lines_en.json, docs/research/reaudit-2026-11-07.md D09·D10)
 for _x in names:
     if _x['entity_type']=='line' and _x['lang']=='en' and not _x.get('line') and not _x.get('valid_to') and _x['id'] in LINES_EN:
+        if not _nopatch and LINES_EN[_x['id']]==_x['text']:err('lines_en_same',_x['id'])
         aliases.append(dict(entity_type='line',id=_x['id'],lang='en',text=_x['text'],kind='official'));_x['text']=LINES_EN[_x['id']]
 if not _nopatch:
     for _k in set(LINES_EN)-{x['id'] for x in names if x['entity_type']=='line' and x['lang']=='en'}:err('lines_en_unknown',_k)
@@ -576,8 +588,8 @@ for ev in events:
             if r and r['status']=='suspended' and r['valid_from']==d:continue
             if r and r['status']=='suspended':NOOP['suspend'].append((x,d))
             # 연 날 바로 운휴면(梅田貨物線 吹田貨物ターミナル–新大阪: 여객 영업 없음) 길이 0 행을 남기지 않고 그 행을 운휴로 바꾼다
-            if r and r['valid_from']==d:r['status']='suspended';r['_short_ok']=ev.get('short_ok');continue
-            if r:r['valid_to']=d;live[x]=dict(r,valid_from=d,valid_to='ongoing',status='suspended',_short_ok=ev.get('short_ok'));life.append(live[x])
+            if r and r['valid_from']==d:r['status']='suspended';r['_short_ok']=ev.get('short_ok');r['_ef']=ev.get('_ef');continue
+            if r:r['valid_to']=d;live[x]=dict(r,valid_from=d,valid_to='ongoing',status='suspended',_short_ok=ev.get('short_ok'),_ef=ev.get('_ef'));life.append(live[x])
     elif t=='planned_close':
         # 확정된 미래 폐지일 (사용자 결정 2026-11-07). 오늘 상태는 그대로 두고 지금 수명 행에 법적 폐지 예정일만 적는다
         if d<=AS_OF:err('planned_close_past',ev)
@@ -635,6 +647,8 @@ for e_,v_ in _lby.items():
         p_=v_[i_-1] if i_>0 and v_[i_-1]['status']=='open' and v_[i_-1]['valid_to']==r_['valid_from'] else None
         keep_=p_ or r_
         WARN['short_suspension_dropped'].append((e_,r_['valid_from'],r_['valid_to'],d_))
+        # 손 보정(events_fix)으로 더한 운휴가 30일 규칙에 지워지면 그 suspend·resume 행은 결과에 닿지 않는다: 행을 지우거나, 남길 운휴면 short_ok(사유)를 적는다
+        if r_.get('_ef'):err('events_fix_short_suspension',(e_,r_['valid_from'],r_['valid_to'],d_,r_['_ef']))
         keep_.update(status='open',valid_to=n_['valid_to'],last_service=n_['last_service'],legal_abolition=n_['legal_abolition'],close_reason=n_['close_reason'])
         gone_=[n_]+([r_] if p_ else [])
         _drop|={id(x_) for x_ in gone_}
@@ -642,7 +656,7 @@ for e_,v_ in _lby.items():
         if any(live.get(e_) is x_ for x_ in gone_):live[e_]=keep_
         i_=max(i_-1,0)
 life=[r_ for r_ in life if id(r_) not in _drop]
-for r_ in life:r_.pop('_short_ok',None)
+for r_ in life:r_.pop('_short_ok',None);r_.pop('_ef',None)
 print('30일 안에 재개해 지운 운휴',len(WARN['short_suspension_dropped']),sorted({(x[1],x[2]) for x in WARN['short_suspension_dropped']}))
 # 운행을 다시 시작하지 않고 끝난 휴지 (DESIGN §2.2, 사용자 결정 122, 2026-11-12). 운휴(suspended) 뒤 재개 없이 닫힌 칸은 마지막 운행 다음 날(운휴 시작)로
 # 소급해 닫는다: 영업 행 끝 = 운휴 시작, last_service = 그 전날(이미 있으면 둠), legal_abolition = 원래 닫힌 날(이미 있으면 둠).
@@ -1663,7 +1677,7 @@ for x_ in ovr('node_split.json'):
 print('나눈 노드',len(SPLIT_OF))
 # 손 개칭의 노선 전용 행(4번째 원소) 가운데 노선이 컴파일 단계에서 생기는 것(사건 보정 이관으로 만드는 弘南 黒石線)은 생성기가 못 넣는다. 같은 글자·같은 노선 행이 없으면 여기서 더한다 (2회차 회귀 tohoku_1-015, 2026-11-13)
 _late=0
-_LATE_KANA={k:v['kana'] for k,v in ovr('old_names_kana.json').items() if v.get('kana')}
+_LATE_KANA=Traced({k:v['kana'] for k,v in ovr('old_names_kana.json').items() if v.get('kana')})
 for nd_,rows_ in _RNH.items():
     if nd_.startswith('_') or nd_ not in nodes or not isinstance(rows_,list):continue
     for r_ in rows_:
@@ -3639,6 +3653,16 @@ for rid,v in sorted(_EXT.items()):
                               n0_=len(links);add_link(o,A_,rid,'continue' if _oend(rid2,o,_rep_day(pd)) else 'branch',None,X if m!=X else None,nx,la,None,'end_through',pd,h);_xt3+=len(links)-n0_
                   if len(links)==n1_:WARN['ext_hint_trace'].append((rid,X,Y,rid2,'다음 역 없음',st2_,base[:2]))
 WARN['ext_hint_unused'].extend(_xmiss)
+# 방면 행(계통, 방면 역)이 이음을 하나도 만들지 못하면 쓰이지 않는 손 행이다. 후보 계통마다 남기는 trace·unused 경고는 다른 후보나 다른 끝 행이 이음을 만들어도
+# 남으므로, 여기서는 (계통, 방면 역)에 ext_hint_made가 하나도 없는 것만 오류로 센다 (9회차 규칙 정리 2026-12-04: 이미 이어짐 3행·방면 없음 1칸을 지움)
+_xmade={(x_[0],x_[2]) for x_ in WARN['ext_hint_made']}
+for rid,v in sorted(_EXT.items()):
+    if rid not in routes or rid in _HID_R:continue
+    for g_ in (v if isinstance(v,list) else [v]):
+        for side_ in ('start','end'):
+            for Y in g_.get(side_,()):
+                if (rid,SPLIT.get((routes[rid]['line'],Y),Y)) not in _xmade:
+                    err('ext_hint_dead',(rid,side_,Y,sorted({x_[4] for x_ in WARN['ext_hint_trace'] if x_[0]==rid and x_[2]==Y}) or '후보 계통 없음'))
 for rid,L in sorted(by_route.items()):
     if rid in _HID_R or len(L)<2:continue
     A_=routes[rid]['line']
@@ -5882,12 +5906,13 @@ for a_ in attr:
     else:
         if lo_<v_[0]:v_[0]=lo_
         if hi_>v_[1]:v_[1]=hi_;v_[2]=a_['valid_to']
-# 노선 수명 밖의 기간 행은 걸리는 날이 없는 죽은 행이라 내지 않는다(長野原線 太子 구간: 결과 기준으로 1970-11-01에 끝났는데 1971-03-07~의 吾妻線 소속 행, 9회차 DB-12)
+# 노선 수명 밖의 기간 행은 걸리는 날이 없는 죽은 행이라 내지 않는다(長野原線 太子 구간: 결과 기준으로 1970-11-01에 끝났는데 1971-03-07~의 吾妻線 소속 행, 9회차 DB-12).
+# 손 행(line_history.json)이 그러면 쓰이지 않는 보정 행이라 오류다: 행을 지우거나 기간을 고친다 (9회차 규칙 정리 2026-12-04)
 def _lp_live(r_):
     v_=_LSPAN.get(r_[0])
     if v_ is None:return True
     if (r_[8] and _sp_lo(r_[8])>=v_[1]) or (r_[9] not in (None,'ongoing') and _sp_hi(r_[9])<=v_[0]):
-        WARN['line_period_dead'].append((r_[0],r_[3],r_[4],r_[8],r_[9],v_[2]));return False
+        err('line_period_dead',(r_[0],r_[3],r_[4],r_[8],r_[9],v_[2]));return False
     return True
 _lp=[r_ for r_ in _lp if _lp_live(r_)]
 t('line_period',['line_id','from_node','to_node','kind','name_ja','kana','operator_id','member_line_id','valid_from','valid_to','source'],_lp)
@@ -6513,12 +6538,14 @@ rep=dict(today=TODAY,operators=len(ops),lines=len(lines),routes=len(routes),node
  relocation_overlap=[dict(edge=r_['edge_id'],close=r_['valid_to'],**r_['overlap']) for r_ in life if r_.get('overlap')],
  ok=not ERR,pref_split=dict(pref_split),operator_km={k:dround(v) for k,v in curop.items()},errors={k:len(v) for k,v in ERR.items()},error_samples={k:v[:12] for k,v in ERR.items()},warnings=dict(WARN),warning_counts={k:len(v) for k,v in WARN.items()})
 json.dump(rep,open(os.path.join(BUILD,'report.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
+# 읽기 추적: 「노드|이름」 읽기 표에서 값을 찾은 열쇠 (rules.Traced). 마지막 컴파일 것이 남는다
+trace_dump('compile',{'old_names_kana.json':_LATE_KANA.read})
 print({k:v for k,v in rep.items() if k not in('error_samples','operator_km')})
 # 검사 오류는 실패다 (DESIGN §2.6). 보고서를 쓴 뒤 멈춘다
 # 생성 중 컴파일(보정 행을 얹지 않음, 새 ID 모드는 노드가 내부 키)에서는 보정 행과 번호로 가리키는 사건 행이 맞지 않는다.
 # 이 종류는 마지막 컴파일에서 검사하므로 여기서는 알리기만 한다
 if _nopatch:
-    for k_ in ('transfer_no_from','route_no_path','edge_no_attr','parallel_unjudged','range_unresolved','service_stop_off_path','service_name_missing','service_name_ambiguous','service_route_missing','service_part_gap','hub_pairs_unused'):
+    for k_ in ('transfer_no_from','route_no_path','edge_no_attr','parallel_unjudged','range_unresolved','service_stop_off_path','service_name_missing','service_name_ambiguous','service_route_missing','service_part_gap','hub_pairs_unused','line_period_dead','ext_hint_dead','events_fix_short_suspension'):
         if k_ in ERR:print('생성 중 컴파일: 마지막 컴파일에서 검사',k_,len(ERR.pop(k_)))
 if ERR:
     # 어느 행인지 바로 보이게 종류마다 앞의 몇 개를 적는다

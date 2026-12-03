@@ -3322,6 +3322,22 @@ for i_,d_ in sorted(_rn213.items()):
         if len(px_)!=len(pj_):continue
         rows+=[(i_,j_,None,l2_,y_,'route') for j_,y_ in zip(pj_,px_) if _cjk213.search(y_) and j_ in _jk213[i_]]
 put('K213 읽기가 있는 이름인데 한국어·영어에 한자·가나가 남음(출처 무관, 계통 이름 토막 포함)',rows,30)
+# K226 이름·읽기 손 표의 한 번도 읽히지 않은 열쇠 (9회차 규칙 정리 2026-12-04, rules.Traced). 생성기·컴파일이 값을 찾은 열쇠를 data/candidates/override_read_<도구>.json에
+# 적는다. 어느 도구도 찾지 않은 열쇠는 맞는 대상이 없는 죽은 행이다(이름이 바뀌었거나 노드가 없어짐): 행을 지우고 근거는 docs/research로 옮긴다.
+# 생성을 돌린 빌드(tools/all.sh가 NORIORI_GEN_RAN을 세움)에서만 본다. 생성을 건너뛴 빌드에는 생성기의 읽기 기록이 없거나 옛 것이다
+from rules import TRACED_FILES as _TRF
+rows=[]
+if os.environ.get('NORIORI_GEN_RAN'):
+    for f_,tools_ in sorted(_TRF.items()):
+        read_=set()
+        for t_ in tools_:
+            p_=os.path.join(ROOT,'data','candidates',f'override_read_{t_}.json')
+            if not os.path.exists(p_):NODATA.append((f'K226 {f_}',os.path.relpath(p_,ROOT)));read_=None;break
+            read_|=set(json.load(open(p_,encoding='utf-8')).get(f_,[]))
+        if read_ is None:continue
+        d_=json.load(open(os.path.join(_OVD,f_),encoding='utf-8'))
+        rows+=[(f_,k_) for k_,v_ in d_.items() if k_ not in ('_','설명') and not k_.startswith('_근거') and k_ not in read_ and not (f_=='old_names_kana.json' and not v_.get('kana'))]
+put('K226 이름·읽기 손 표의 한 번도 읽히지 않은 열쇠(맞는 대상 없음: 행을 지우고 근거는 docs/research로)',rows,40)
 put('판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 # ---- 결과. 건수가 있는 항목만 찍고 마지막 줄에 단계별 합계를 낸다 (tools/all.sh가 그 줄만 보인다). 전에는 파일 가운데서 찍어 뒤 검사(K80~)가 목록에 없었다 (9회차 R4A-18)
 for v in R.values():v.setdefault('lvl','info')

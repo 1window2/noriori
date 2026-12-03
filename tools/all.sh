@@ -12,6 +12,8 @@ python3 -I tools/check_names.py
 if [ -z "$NORIORI_SKIP_GEN" ] && [ -f data/imports/noritsubushi/lines.json ]; then
   # 생성 도중에는 컴파일 단계 보정 행(data/overrides/source_patch)을 얹지 않는다 (tools/lib.py _patch)
   export NORIORI_GEN=1
+  # 이 빌드가 생성을 돌렸다는 표시. audit_db가 생성기의 읽기 기록(data/candidates/override_read_*.json)을 이 빌드 것으로 믿고 읽는다 (K226)
+  export NORIORI_GEN_RAN=1
   python3 -I tools/n02_stations.py
   python3 -I tools/gen_renames.py
   python3 -I tools/gen_old.py | cut -c1-200

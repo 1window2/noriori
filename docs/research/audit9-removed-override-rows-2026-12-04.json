@@ -1,0 +1,551 @@
+{
+ "_": "9회차 규칙 정리(2026-12-04)에서 지우거나 합친 보정 행의 원문. 절마다 파일 이름이고 행은 지울 때의 값 그대로다. 설명은 audit9-removed-override-rows.md 5절",
+ "source_patch(원본과 같은 replace)": [
+  {
+   "file": "edges/closures_2026-11-07.yaml",
+   "row": {
+    "patch": "replace",
+    "id": "e_008317",
+    "a": "n_kawanishi_noseguchi_hankyu",
+    "b": "n_hanayashiki",
+    "seed_line": "l_takarazuka_main_line",
+    "why": "[妙見線] 能勢電鉄妙見線 oldid=110790216, 川西国鉄前駅 oldid=104307594 「1981年12月20日 - 川西国鉄前 - 川西能勢口間が廃止」, 廃止区間 「川西国鉄前駅 (0.0 km) - 川西能勢口駅 (0.7 km)」, 本文 744m. 1917-09-02 池田駅前로 開業, 1965-04-01 改称. 이 역은 能勢電 역인데 원본이 阪急 宝塚本線 위에 두었음(station_database 역 맞춤 오류). 두 edge 번호를 다시 씀: e_008317는 阪急 川西能勢口–花屋敷로 합치고 能勢電 川西能勢口–川西国鉄前은 새 edge e_092015로 더함(2026-11-09 가짜 역 정리로 宝塚本線 끼우기가 끊김). 재생성으로 원본이 고쳐지면 지움"
+   }
+  },
+  {
+   "file": "km/r5_2026-11-23.yaml",
+   "row": {
+    "patch": "replace",
+    "edge": "e_012693",
+    "km": 2.7,
+    "source": "wikipedia:110659295",
+    "why": "[士別軌道] 九十九–中士別 2.7: 위키 士別軌道 rev110659295 노선도 「九十九 3.3」「中士別 6.0」(중간). 공식 粁程 아님 → 정차 km 추정 표시 유지(上士別–奥士別 research_29와 같은 출처) (5회차 데이터 정리 2026-11-23; audit5 hokkaido_1-006)"
+   }
+  },
+  {
+   "file": "names/private_operator_history.yaml",
+   "row": {
+    "patch": "replace",
+    "entity_type": "operator",
+    "id": "o_mt_rokko_cable_car_and_tourism_company",
+    "lang": "en",
+    "text": "Kobe Rokko Railway",
+    "source": "hand"
+   }
+  }
+ ],
+ "line_history.json(노선 수명 밖 행)": [
+  {
+   "line": "l_naganohara_line",
+   "from_node": null,
+   "to_node": null,
+   "name_ja": "吾妻線",
+   "kana": "あがつません",
+   "operator": null,
+   "valid_from": "1971-03-07",
+   "valid_to": "1971-05-01",
+   "kind": "member",
+   "member_line": "l_agatsuma_line",
+   "evidence": [
+    "ja.wikipedia 吾妻線 rev111606108 「営業時の路線名は長野原線であったが当区間休止時に当区間含め吾妻線に改称」"
+   ],
+   "why": "소속: l_agatsuma_line. 수집 lh-agatsuma-naganohara. 休止 중이던 長野原–太子가 1971-03-07 吾妻線으로 개칭된 뒤 1971-05-01 폐지"
+  }
+ ],
+ "extend.json(이음을 만들지 못한 방면 행)": [
+  {
+   "key": "r_oarai_kashima_line",
+   "row": {
+    "end": [
+     "n_kashima_jingu"
+    ],
+    "from": "1985-03-14",
+    "to": "1994-03-12",
+    "_why": "北鹿島 통과 경계(1994-03-12 전). 大洗鹿島線에서 鹿島線 鹿島神宮까지 이어 고름 (위키 鹿島線 rev111584634 年表 「ただし北鹿島駅での旅客扱いはなし」 1978·1985, 1994-03-12 旅客営業開始) (8회차 W2 2026-11-15, audit3 kanto_2-001·002)"
+   }
+  },
+  {
+   "key": "r_kashima_rinko_line",
+   "row": {
+    "start": [
+     "n_kashima_jingu"
+    ],
+    "from": "1978-07-25",
+    "to": "1983-12-01",
+    "_why": "鹿島臨港線 1978-07-25~1983-12-01 여객 영업은 鹿島神宮 - 北鹿島 - 鹿島港南 직통이고 北鹿島는 여객 취급 없는 통과 경계. 臨港線 첫 역 北鹿島 너머 鹿島線 鹿島神宮까지 이어 고름(2005-10-16 하루 臨時 영업 때는 北鹿島 정차) (위키 鹿島線 rev111584634 年表 1978-07-25 「ただし北鹿島駅での旅客扱いはなし」; 위키 鹿島臨港線 rev111260824) (9회차 L 2026-11-16, audit3 kanto_2-002)"
+   }
+  },
+  {
+   "key": "r_akitako_line",
+   "row": {
+    "end": [
+     "n_akita_hakumae"
+    ],
+    "from": "1986-07-18",
+    "to": "1986-08-25",
+    "_why": "1986 秋田博 アッキー号는 秋田港(무정차, 運転停車만)을 지나 秋田臨海鉄道 南線 秋田博前까지 갔다(鉄道ジャーナル 1986-10 「途中はノンストップ」, 11회차 R2-3). 秋田港 정차는 2017-08-03부터라 1986년 계통 끝 너머 秋田博前까지 이어 고름 (11회차 S3)"
+   }
+  },
+  {
+   "key": "r_hobara_line",
+   "row": {
+    "start": [
+     "n_seikogakuimmae"
+    ]
+   },
+   "note": "방면 둘 가운데 聖光学院前 쪽만 뺌(만든 이음 없음: 방면 없음)"
+  }
+ ],
+ "events_fix.json(30일 안에 재개해 규칙이 지우는 운휴 쌍)": [
+  {
+   "why": "阪急伊丹線 塚口–新伊丹 阪神・淡路大震災 운휴 (1995-01-17~1995-01-21). 阪急伊丹線 106807822 「1月21日：塚口駅 - 新伊丹駅間が運転再開」 (수집 X2-08). https://ja.wikipedia.org/w/index.php?oldid=106807822",
+   "add": {
+    "date": "1995-01-17",
+    "type": "suspend",
+    "line": "l_itami_line",
+    "edges": [
+     "n_tsukaguchi_hankyu..n_shin_itami"
+    ],
+    "source": "wikipedia"
+   }
+  },
+  {
+   "why": "위와 같은 구간의 재개",
+   "add": {
+    "date": "1995-01-21",
+    "type": "resume",
+    "line": "l_itami_line",
+    "edges": [
+     "n_tsukaguchi_hankyu..n_shin_itami"
+    ],
+    "source": "wikipedia"
+   }
+  },
+  {
+   "why": "内房線 長浦–木更津 令和8年 9月 호우 운휴 (2026-09-21~2026-10-05). 9-21부터 姉ケ崎–木更津 전체 운휴, 長浦–木更津은 10-05 재개 (수집 X2-20, 内房線 111685186 「長浦駅 - 木更津駅間の運転を再開」). https://ja.wikipedia.org/w/index.php?oldid=111685186",
+   "add": {
+    "date": "2026-09-21",
+    "type": "suspend",
+    "line": "l_uchibo_line",
+    "edges": [
+     "n_nagaura..n_kisarazu"
+    ],
+    "source": "wikipedia"
+   }
+  },
+  {
+   "why": "위와 같은 구간의 재개",
+   "add": {
+    "date": "2026-10-05",
+    "type": "resume",
+    "line": "l_uchibo_line",
+    "edges": [
+     "n_nagaura..n_kisarazu"
+    ],
+    "source": "wikipedia"
+   }
+  },
+  {
+   "why": "上田電鉄別所線 下之郷–別所温泉 令和元年東日本台風 全線運休 (2019-10-12~2019-10-15). 上田電鉄別所線 111375342 「10月15日：下之郷駅 - 別所温泉駅間で運転を再開」 (수집 chubu_2-031). https://ja.wikipedia.org/w/index.php?oldid=111375342",
+   "add": {
+    "date": "2019-10-12",
+    "type": "suspend",
+    "line": "l_bessho_line",
+    "edges": [
+     "n_shimonogo..n_bessho_onsen"
+    ],
+    "source": "wikipedia"
+   }
+  },
+  {
+   "why": "위와 같은 구간의 재개",
+   "add": {
+    "date": "2019-10-15",
+    "type": "resume",
+    "line": "l_bessho_line",
+    "edges": [
+     "n_shimonogo..n_bessho_onsen"
+    ],
+    "source": "wikipedia"
+   }
+  }
+ ],
+ "events_fix.json(앞 행에 합친 사슬 행)": [
+  {
+   "index": 524,
+   "row": {
+    "why": "紀州鉄道線: 1934-08-10 개업 구간의 당시 사업자는 御坊臨港鉄道 (위키 紀州鉄道線 111329127). 지금은 紀州鉄道. 1950년 전 회사 변경은 기록 범위 밖이라 1950년 시점 회사로 둠",
+    "match": {
+     "date": "1934-08-10",
+     "type": "open",
+     "line": "l_kishu_railway_line"
+    },
+    "set": {
+     "operator": "o_gobo_rinko_railway"
+    }
+   }
+  },
+  {
+   "index": 631,
+   "row": {
+    "why": "妙見線: 1917-09-02 개업 구간의 당시 사업자는 能勢電気軌道 (위키 能勢電鉄 111270221, 能勢電鉄妙見の森ケーブル 108922747). 지금은 能勢電鉄. 1950년 전 회사 변경은 기록 범위 밖이라 1950년 시점 회사로 둠",
+    "match": {
+     "date": "1917-09-02",
+     "type": "open",
+     "line": "l_myoken_line"
+    },
+    "set": {
+     "operator": "o_nose_electric_tramway"
+    }
+   }
+  },
+  {
+   "index": 1580,
+   "row": {
+    "why": "京王線 新宿–笹塚: 노리츠부시 표의 1963-04-01은 新宿 지하화(0.6 km) 날이다. 지금 新宿(西口) 기점은 1945-07-24부터이고 1953-07-10 専用軌道化·1963-04-01 지하화는 같은 역 사이 선형 변경이다 (위키 京王線 111519832 年表). 감사2 kanto_2-023 / 新線 칸과 같은 두 노드라 칸 ID로(5회차 2026-11-24)",
+    "match": {
+     "date": "1963-04-01",
+     "type": "open",
+     "line": "l_keio_line",
+     "edges": [
+      "n_shinjuku_keio..n_sasazuka"
+     ]
+    },
+    "set": {
+     "date": "1945-07-24",
+     "edges": [
+      "e_006843"
+     ]
+    }
+   }
+  },
+  {
+   "index": 1592,
+   "row": {
+    "why": "K19 병용 근거: 近鉄京都線 1967-03-29~1968-12-20 近鉄丹波橋 새 경로와 丹波橋(京阪) 경유 옛 경로 併用",
+    "match": {
+     "type": "close",
+     "line": "l_kyoto_line",
+     "date": "1968-12-20"
+    },
+    "set": {
+     "overlap": {
+      "from": "1967-03-29",
+      "kind": "병용",
+      "why": "특급·급행·준급은 近鉄丹波橋, 보통·京阪 직통은 丹波橋(京阪)를 1년 함께 씀",
+      "evidence": "wiki 近鉄京都線 年表 1967-03-29 「1年間は丹波橋駅・近鉄丹波橋駅の併用となる」, 1968-12-20 「伏見駅 - 丹波橋駅（京阪） - 桃山御陵前駅間廃止」"
+     }
+    }
+   }
+  },
+  {
+   "index": 1659,
+   "row": {
+    "why": "Osaka Metro中央線 阿波座–本町（仮） 개업 1964-10-31: 日本国有鉄道『停車場一覧』(1966-03, https://dl.ndl.go.jp/pid/1873236) 大阪市 4号線 「阿波座 5.9 / (本町) 6.8」(높음), 위키 Osaka Metro中央線 rev111464199 「1964年10月31日：弁天町駅 - 本町駅（仮）間（3.7 km）が開業」(중간). 생성 사건(표 값 阿波座～本町 1969-07-01)을 阿波座–本町（仮） 칸으로 좁히고 날짜를 고침 (근거 탐색 station_a b6a:hommachi_kari) (W4 F2 2026-11-12)",
+    "match": {
+     "date": "1969-07-01",
+     "type": "open",
+     "line": "l_osaka_metro_chuo_line",
+     "edges": [
+      "n_awaza..n_hommachi"
+     ]
+    },
+    "set": {
+     "date": "1964-10-31",
+     "edges": [
+      "n_awaza..n_hommachi_old"
+     ]
+    }
+   }
+  },
+  {
+   "index": 1668,
+   "row": {
+    "why": "札幌 一条線 앞 정류장~琴似街道 개업 1923-11-15: 一覧 인쇄값 1922-11-15는 연도 오식(앞 구간 1923-10-02), 연도별 鉄道統計資料로 일 보충. DB 연·월(위키 1923-11)은 맞음 (공식 대조 불일치 정리, 2026-11-12)",
+    "match": {
+     "date": "1923-11-XX",
+     "type": "open",
+     "line": "l_ichijo_line",
+     "edges": [
+      "n_choseiemmae_sapporo_transportation_service_promotion..n_kotonikaido"
+     ]
+    },
+    "set": {
+     "date": "1923-11-15",
+     "source": "ndl_ichiran+tokei"
+    }
+   }
+  },
+  {
+   "index": 1669,
+   "row": {
+    "why": "札幌 一条線 頓宮前~一条橋 개업 1925년 8월(위키 1925-01은 틀림). 일은 鉄道統計資料 7일·一覧 8일로 갈려 범위로 둠 (공식 대조 불일치 정리, 2026-11-12)",
+    "match": {
+     "date": "1925-01-XX",
+     "type": "open",
+     "line": "l_ichijo_line",
+     "edges": [
+      "n_tongumae..n_ichijobashi_sapporo_transportation_service_promotion"
+     ]
+    },
+    "set": {
+     "date": "[1925-08-07..1925-08-08]",
+     "source": "ndl_ichiran+tokei"
+    }
+   }
+  },
+  {
+   "index": 1674,
+   "row": {
+    "why": "札幌 一条線 医大病院前~西保健所前 1923-10-02: 『地方鉄道及軌道一覧』 昭和18年4月1日現在(NDL pid 1184231, 쪽 그림) コマ74 實施, 『鉄道統計資料』 大正12年度(pid 974248 コマ552) 「12.10.2」(높음 둘) (1943판 一覧 實施 대조, 2026-11-12)",
+    "match": {
+     "date": "1923-10-XX",
+     "type": "open",
+     "line": "l_ichijo_line",
+     "edges": [
+      "n_sapporoidaimae..n_choseiemmae_sapporo_transportation_service_promotion"
+     ]
+    },
+    "set": {
+     "date": "1923-10-02",
+     "source": "ndl_ichiran1943"
+    }
+   }
+  },
+  {
+   "index": 1678,
+   "row": {
+    "why": "l_ichijo_line n_kotonikaido..n_maruyama_koen_sapporo_transportation_service_promotion 개업 1924-05-03: 『地方鉄道及軌道一覧』 昭和18年(NDL pid 1184231) 實施 칸과 그 해 『大正13年度 統計資料』 개업 표가 일치(쪽 그림, 높음 둘). DB·위키 1924-05-XX (ichiran1943 행 23) (1943판 一覧 實施 대조, 2026-11-12)",
+    "match": {
+     "date": "1924-05-XX",
+     "type": "open",
+     "line": "l_ichijo_line",
+     "edges": [
+      "n_kotonikaido..n_maruyama_koen_sapporo_transportation_service_promotion"
+     ]
+    },
+    "set": {
+     "date": "1924-05-03",
+     "source": "ndl_ichiran1943+tokei"
+    }
+   }
+  },
+  {
+   "index": 1698,
+   "row": {
+    "why": "上野鉄道 上州福島~南蛇井 1897-07-02: 『地方鉄道及軌道一覧』 昭和18年(NDL pid 1184231) 認可·實施가 함께 적힌 행(높음) (1943판 一覧 實施 대조, 2026-11-12)",
+    "match": {
+     "date": "1897-07-07",
+     "type": "open",
+     "line": "l_joshin_line",
+     "edges": [
+      "n_joshu_fukushima..n_nanjai"
+     ]
+    },
+    "set": {
+     "date": "1897-07-02",
+     "source": "ndl_ichiran1943+tokei"
+    }
+   }
+  },
+  {
+   "index": 1699,
+   "row": {
+    "why": "上野鉄道 南蛇井~下仁田 1897-09-08: 『地方鉄道及軌道一覧』 昭和18年(NDL pid 1184231) 認可·實施가 함께 적힌 행(높음) (1943판 一覧 實施 대조, 2026-11-12)",
+    "match": {
+     "date": "1897-09-10",
+     "type": "open",
+     "line": "l_joshin_line",
+     "edges": [
+      "n_nanjai..n_shimonita"
+     ]
+    },
+    "set": {
+     "date": "1897-09-08",
+     "source": "ndl_ichiran1943+tokei"
+    }
+   }
+  },
+  {
+   "index": 1700,
+   "row": {
+    "why": "上野鉄道 高崎~上州福島 1897-05-05: 『地方鉄道及軌道一覧』 昭和18年(NDL pid 1184231) 認可·實施가 함께 적힌 행(높음). 같은 선 다른 두 구간(1897-07-02·09-08)과 같은 유형 (1943판 一覧 實施 대조, 2026-11-12)",
+    "match": {
+     "date": "1897-05-10",
+     "type": "open",
+     "line": "l_joshin_line",
+     "edges": [
+      "n_takasaki_joshin..n_joshu_fukushima"
+     ]
+    },
+    "set": {
+     "date": "1897-05-05",
+     "source": "ndl_ichiran1943"
+    }
+   }
+  },
+  {
+   "index": 1701,
+   "row": {
+    "why": "能勢電気軌道 一の鳥居~妙見口 1923-11-02: 『地方鉄道及軌道一覧』 昭和18年(NDL pid 1184231) 實施, 『鉄道統計資料 大正12年度』(pid 974248 コマ552) 「12.11.2」(높음 둘) (1943판 一覧 實施 대조, 2026-11-12)",
+    "match": {
+     "date": "1923-11-03",
+     "type": "open",
+     "line": "l_myoken_line",
+     "edges": [
+      "n_ichinotorii..n_myokenguchi"
+     ]
+    },
+    "set": {
+     "date": "1923-11-02",
+     "source": "ndl_ichiran1943"
+    }
+   }
+  },
+  {
+   "index": 1843,
+   "row": {
+    "why": "秋田市電 表鉄砲町 북쪽 0.3 km 분기점(railforum 昭和 쪽147 「分岐点 4.8 km」, 설계 docs/research/audit5-omoteteppomachi-junction-design.md, 5회차 2026-11-25): 新大工町線 폐지 구간도 分岐–新大工町",
+    "match": {
+     "type": "close",
+     "line": "l_shindaikumachi_line",
+     "edges": [
+      "n_omoteteppomachi..n_shindaikumachi_akita_city"
+     ]
+    },
+    "set": {
+     "edges": [
+      "n_omoteteppomachi_junction..n_shindaikumachi_akita_city"
+     ]
+    }
+   }
+  }
+ ],
+ "lines_ja.json(원래 이름과 같은 값)": [
+  {
+   "key": "l_yokohama_expo_rinko_line",
+   "value": "横浜博覧会臨港線"
+  },
+  {
+   "key": "l_yokohama_expo_hsst_line",
+   "value": "横浜博線"
+  },
+  {
+   "key": "l_yokohama_sk_line",
+   "value": "横浜SK"
+  },
+  {
+   "key": "l_osaka_expo_monorail",
+   "value": "万国博モノレール"
+  },
+  {
+   "key": "l_krt_line",
+   "value": "KRT線"
+  },
+  {
+   "key": "l_aichi_expo_line",
+   "value": "愛・地球博線"
+  },
+  {
+   "key": "l_yomiuriland_monorail",
+   "value": "よみうりランドモノレール"
+  },
+  {
+   "key": "l_yokatopia_guideway_bus",
+   "value": "よかトピアガイドウェイバス"
+  },
+  {
+   "key": "l_kamioka_railway_line",
+   "value": "神岡軌道",
+   "note": "source_patch/names를 얹은 원래 이름과 같음"
+  }
+ ],
+ "lines_en.json(원래 이름과 같은 값)": [
+  {
+   "key": "l_shimogawara_line",
+   "value": "Shimogawara Line"
+  },
+  {
+   "key": "l_noroshiyama_cable_car",
+   "value": "Noroshiyama Cable Car"
+  },
+  {
+   "key": "l_hyoe_ryokan_cable",
+   "value": "Hyoe Ryokan Cable"
+  },
+  {
+   "key": "l_shingu_kanko_lift_car",
+   "value": "Shingu Kanko Lift Car"
+  },
+  {
+   "key": "l_minoo_cable",
+   "value": "Minoo Cable"
+  },
+  {
+   "key": "l_kurobe_cable_car",
+   "value": "Kurobe Cable Car"
+  },
+  {
+   "key": "l_miike_railway_main_line",
+   "value": "Miike Railway Main Line"
+  }
+ ],
+ "old_names_kana.json(생성기·컴파일이 한 번도 찾지 않은 열쇠)": [
+  {
+   "key": "n_ujina|宇品終点",
+   "row": {
+    "kana": "うじなしゅうてん",
+    "source": "ja.wikipedia 広島港（宇品）停留場 (revid 110700972)"
+   }
+  },
+  {
+   "key": "n_yasunoya|安野屋町",
+   "row": {
+    "kana": "やすのやちょう",
+    "source": "ja.wikipedia 安野屋町 (revid 109435701) (신뢰도 중간: place)"
+   }
+  },
+  {
+   "key": "n_otemachi_ekimae_iyotetsu|江戸町",
+   "row": {
+    "kana": "えどまち",
+    "source": "鉄道省『鉄道停車場一覧』昭和12年10月1日現在 (NDL 1207554) 쪽 그림 238 https://dl.ndl.go.jp/pid/1207554/1/238"
+   }
+  },
+  {
+   "key": "n_kazurashimabashihigashizume|葛島東詰",
+   "row": {
+    "kana": "かずらしまひがしづめ",
+    "source": "근거 둘(8회차): railforum: railforum 『私鉄・国鉄停車場一覧1953.09.30』(railforum.jp/ftrain/public/dl/sk_teishajo/停車場一覧19530930.pdf) 「かずらしまひがしづめ」(葛島西詰/高須 사이); railforum 『平成時代』기간 목록(r5 추출 heisei.txt) 행22952 「かずらしまひがしづめ」(知寄町三丁目/葛島橋東詰 사이) (중간, 같은 사이트 목록은 하나로 셈) / 둘째 근거 못 찾음(method.md의 경로 전부 확인) (5회차 2026-11-23) / 둘째 근거: GTFS とさでん交通株式会社 空港連絡バス 정류장 읽기(ja-Hrkt) 「葛島 かづらしま」 「葛島 かずらしま (0.15 km)」 ; GTFS とさでん交通株式会社 路線バス 정류장 읽기(ja-Hrkt) 「葛島 かづらしま」 「葛島 かずらしま (0.15 km)」 (8회차 B)"
+   }
+  },
+  {
+   "key": "n_kenchodori|県庁通",
+   "row": {
+    "kana": "けんちょうどおり",
+    "source": "근거 중간 하나(railforum, 둘째 근거 못 찾음 — 5회차 사용자 결정으로 반영): railforum: railforum 『平成時代』기간 목록(r5 추출 heisei.txt) 행21872 「けんちょうどお」(城下/県庁通り 사이); railforum 『昭和時代』기간 목록(r5 추출 showa.txt) 행83513 「けんちょうどおり」(内山下/栄町口 사이) (중간, 같은 사이트 목록은 하나로 셈) / 둘째 근거 못 찾음(method.md의 경로 전부 확인) (5회차 2026-11-23)"
+   }
+  },
+  {
+   "key": "n_sakae_nagoya_tram|栄町",
+   "row": {
+    "kana": "さかえまち",
+    "source": "근거 중간 하나(railforum, 둘째 근거 못 찾음 — 5회차 사용자 결정으로 반영): railforum: railforum 『私鉄・国鉄停車場一覧1953.09.30』(railforum.jp/ftrain/public/dl/sk_teishajo/停車場一覧19530930.pdf) 「さかえまち」(押切町/南大津通 사이); railforum 『昭和時代』기간 목록(r5 추출 showa.txt) 행57986 「さかえまち」(押切町/栄 사이) (중간, 같은 사이트 목록은 하나로 셈) / 둘째 근거 못 찾음(method.md의 경로 전부 확인) (5회차 2026-11-23) / 둘째 근거(7회차 2026-11-29): 駅データ 현행 역 읽기(같은 자리) 「栄町 さかえまち」(駅データ 현행 역 읽기 n_sakaemachi_meitetsu 栄町 (0.29 km)) ; OpenStreetMap 로마자(교차로 표지·정류장) 「栄町 Sakaemachi」(OSM node/266083452 栄町 stop  Sakaemachi (0.29 km))"
+   }
+  },
+  {
+   "key": "n_yubinkyokumae|岡山郵便局前",
+   "row": {
+    "kana": "おかやまゆうびんきょくまえ",
+    "source": "근거 둘(8회차): railforum: railforum 『昭和時代』기간 목록(r5 추출 showa.txt) 행83617 「おかやまゆうびんきょくまえ」(東田町/郵便局前 사이) (중간, 같은 사이트 목록은 하나로 셈) / 둘째 근거 못 찾음(method.md의 경로 전부 확인) (5회차 2026-11-23) / 둘째 근거: Wikidata P1814 Q11472122 「岡山寺 おかやまじ」 「岡山 おかやま (0.28 km)」 ; 駅データ 역 읽기 「岡山駅前 おかやまえきまえ」 「岡山 おかやま (0.62 km)」 ; 駅データ 역 읽기 「郵便局前 ゆうびんきょくまえ」 「郵便局前 ゆうびんきょくまえ (0.0 km)」 ; GeoNames 7561199 「郵便局前駅 ゆうびんきょくまええき」 「郵便局前 ゆうびんきょくまえ (0.01 km)」 (8회차 B)"
+   }
+  },
+  {
+   "key": "n_misotenjinmae|味噌天神",
+   "row": {
+    "kana": "みそてんじん",
+    "source": "근거 둘(8회차): railforum: railforum 『昭和時代』기간 목록(r5 추출 showa.txt) 행97222 「みそてんじん」(味噌天神前/味噌天神 사이) (중간, 같은 사이트 목록은 하나로 셈) / 둘째 근거 못 찾음(method.md의 경로 전부 확인) (5회차 2026-11-23) / 둘째 근거: 駅データ 역 읽기 「味噌天神前 みそてんじんまえ」 「味噌天神 みそてんじん (0.0 km)」 ; GeoNames 7563198 「味噌天神前駅 みそてんじんまええき」 「味噌天神 みそてんじん (0.03 km)」 (8회차 B)"
+   }
+  }
+ ]
+}

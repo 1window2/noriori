@@ -303,7 +303,6 @@
 - {"patch": "add", "entity_type": "operator", "id": "o_dream_kotsu", "lang": "ja", "text": "ドリーム交通", "source": "hand"}
 - {"patch": "add", "entity_type": "operator", "id": "o_dream_kotsu", "lang": "ko", "text": "드림 교통", "source": "hand"}
 - {"patch": "add", "entity_type": "operator", "id": "o_dream_kotsu", "lang": "en", "text": "Dream Kotsu", "source": "hand"}
-- {"patch": "replace", "entity_type": "operator", "id": "o_mt_rokko_cable_car_and_tourism_company", "lang": "en", "text": "Kobe Rokko Railway", "source": "hand"}
 - {"patch": "replace", "entity_type": "line", "id": "l_odawarashinai_line", "lang": "ko", "text": "하코네 등산철도 오다와라 시내선", "source": "hand", "checked": "2026-11-07"}
 - {"patch": "add", "entity_type": "operator", "id": "o_yakuri_tozan_railway", "lang": "ja", "text": "八栗登山鉄道", "source": "hand"}
 - {"patch": "add", "entity_type": "operator", "id": "o_yakuri_tozan_railway", "lang": "ko", "text": "야쿠리 등산철도", "source": "hand"}

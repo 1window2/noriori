@@ -49,6 +49,9 @@ _ka,_ke,_kv=_ov('kana.json'),_ov('kana_est.json'),_ov('kana_evidence.json')
 _two+=[('읽기 두 표',k,'kana·kana_est') for k in sorted(set(_ka)&set(_ke))]
 _two+=[('확정인데 추정 표',k,'kana_evidence') for k,v in sorted(_kv.items()) if v.get('confirmed') and k in _ke]
 _two+=[('미확정인데 확정 표',k,'kana_evidence') for k,v in sorted(_kv.items()) if not v.get('confirmed') and k in _ka]
+# 근거 행은 읽기 행(kana.json·kana_est.json의 같은 열쇠) 곁에만 둔다. 읽기 행이 ID 열쇠 표로 옮겨 가거나 없어지면 근거 행은
+# docs/research/kana-evidence-archive.json으로 옮긴다(읽기 행 없는 근거 142행이 쌓여 있었다, 9회차 규칙 정리 2026-12-04)
+_two+=[('읽기 행 없는 근거 행(docs/research/kana-evidence-archive.json으로 옮길 것)',k,'kana_evidence') for k in sorted(_kv) if k not in _ka and k not in _ke]
 _rh,_of=_ov('renames_hand.json'),_ov('old_names_fix.json')
 _two+=[('옛 이름 두 파일',n,r[0]) for n,v in _rh.items() if not n.startswith('_') for r in v if n+'|'+r[0] in _of]
 _two+=[('같은 개칭 두 번',n,r) for n,v in _rh.items() if not n.startswith('_') for i,r in enumerate(v) if r in v[:i]]
@@ -59,16 +62,17 @@ _two+=[('공식이 있는 영어',k,'node_fix') for k,v in _ov('node_fix.json').
 _jp,_jj={frozenset(x) for x in _ov('hub_pairs.json')},{frozenset((x['node'],x['with'])) for x in _ov('hub_join.json')}
 _jn,_js={frozenset((x['node'],x['with'])) for x in _ov('hub_not.json')},{frozenset((x['node'],x['from'])) for x in _ov('hub_split.json')}
 _two+=[('환승 손 표 겹침',sorted(x),'') for x in sorted((_jp&_jj)|((_jp|_jj)&_jn)|(_jj&_js),key=sorted)]
-# 역 이전 사실은 wiki_insert_moves.json(옛 자리 노드를 끼우는 행의 new_node·moved)과 moved.json(old·new·date) 두 곳에 있다. 한쪽만 고치면 옛 자리 노드와 이전 쌍이 어긋난다.
-# new_node가 있는 끼우기 행은 moved.json에 같은 쌍이 있어야 하고(moved 칸을 적었으면 날짜도 같게), 이전 쌍이 아니면 not_moved에 사유를 적는다 (9회차 B2-10)
+# 역 이전 사실은 wiki_insert_moves.json(옛 자리 노드를 끼우는 행의 new_node)과 moved.json(old·new·date) 두 곳에 걸쳐 있다. 한쪽만 고치면 옛 자리 노드와 이전 쌍이 어긋난다.
+# new_node가 있는 끼우기 행은 moved.json에 같은 쌍이 있어야 하고, 이전 쌍이 아니면 not_moved에 사유를 적는다 (9회차 B2-10).
+# 이전일은 moved.json의 date 하나만 원천이다. 끼우기 행의 moved 칸은 읽는 코드가 없는 사본이라 185칸을 지웠고 다시 적으면 멈춘다 (9회차 규칙 정리 2026-12-04)
 _mvp={(x['old'],x['new']):x['date'] for x in _ov('moved.json')}
 for x in _ov('wiki_insert_moves.json'):
     if not isinstance(x,dict) or not x.get('new_node'):continue
     k=(x['id'],x['new_node'])
     if x.get('not_moved'):
-        if k in _mvp or x.get('moved'):_two.append(('이전 쌍 아님(not_moved)인데 moved.json·moved 칸에 있음',*k))
+        if k in _mvp:_two.append(('이전 쌍 아님(not_moved)인데 moved.json에 있음',*k))
     elif k not in _mvp:_two.append(('끼우기 행의 이전 쌍이 moved.json에 없음(이전 쌍이 아니면 not_moved 사유)',*k))
-    elif x.get('moved') and x['moved']!=_mvp[k]:_two.append(('이전일이 두 파일에서 다름',k[0],f"{x['moved']} / {_mvp[k]}"))
+    if 'moved' in x:_two.append(('끼우기 행의 moved 칸(이전일은 moved.json의 date에만 적을 것)',*k))
 # 나눈 노드(node_split new_id)는 컴파일이 나누기 전에 읽는 보정에 적으면 조용히 빗나간다(그 시점에는 그 ID의 노드가 없다). 이 파일들에는 원 노드를 적는다 (9회차 B2-03).
 # 나눈 뒤에 읽거나 새 ID를 원 노드로 되돌려 읽는 파일(stop_dates·edge_dates·hand_tables JUNCTION_NOT·hub_join·extend)은 대상이 아니다
 def _ids_in(x,o):

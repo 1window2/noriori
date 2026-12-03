@@ -361,6 +361,16 @@ def _strs(x):
     elif isinstance(x,list):
         for v in x:yield from _strs(v)
 GONE=sorted({(c['id'],c['kind'],x) for c in C if c['kind']!='absent' and not c.get('normal') for x in _strs(c) if _IDP.match(x) and x not in _IDS and x not in _RED})
+# 사례표에는 지금 지켜야 하는 판정만 둔다 (9회차 규칙 정리 2026-12-04). 판정 내용(kind와 대상·기대 값)이 같은 사례가 둘이면 같은 것을 두 번 판정하는 것이라
+# 하나로 합치고 지적 번호를 same_as에 적는다. normal 칸(규칙상 정상으로 닫은 사례)은 판정하지 않는 기록이라 docs/research/regression-cases-archive.json으로 옮긴다
+_META={'id','round','cause','cat','basis','note','note_r3','was_normal','same_as','normal'}
+def _ckey(c):return json.dumps({k:v for k,v in c.items() if k not in _META and not (c['kind'] in ('name','stop','moved','mark') and v is None)},ensure_ascii=False,sort_keys=True)
+_seen={};DUPC=[]
+for c in C:
+    k_=_ckey(c)
+    if k_ in _seen:DUPC.append((_seen[k_],c['id'],c['kind']))
+    else:_seen[k_]=c['id']
+NORMC=[c['id'] for c in C if c.get('normal')]
 res=[];cnt=collections.Counter();by=collections.defaultdict(collections.Counter)
 for c in C:
     j=None if c.get('normal') else judge(c)
@@ -380,7 +390,9 @@ tot=lambda s_:sum(v for (a,b),v in cnt.items() if b==s_)
 # 감시 중 사례 수의 기준(cases.json 감시_기준). 늘면 새 감시 사례가 확인 목록에 걸린 채 들어온 것이라 실패다. 줄면 기준을 내린다
 WATCH_MAX=json.load(open(os.path.join(HERE,'cases.json'),encoding='utf-8')).get('감시_기준',0)
 if GONE:print('없는 ID를 가리키는 사례',len(GONE),GONE[:8])
+if DUPC:print('판정 내용이 같은 사례(하나로 합치고 same_as에 번호를 적을 것)',len(DUPC),DUPC[:8])
+if NORMC:print('normal 칸이 있는 사례(docs/research/regression-cases-archive.json으로 옮길 것)',len(NORMC),NORMC[:8])
 if tot('skip'):print('판정 자료 없는 사례',[r['id'] for r in res if r['state']=='skip'][:8])
 if tot('watch')!=WATCH_MAX:print(f"감시 중 사례가 기준({WATCH_MAX})과 다름: {tot('watch')}",[r['id'] for r in res if r['state']=='watch'])
 print(f"회귀 대조 {len(C)}사례: 남음 {op} (1회차 {cnt[1,'open']}·2회차 {cnt[2,'open']}), 고쳐짐 {tot('fixed')}, 감시 중 {tot('watch')}(기준 {WATCH_MAX}), 화면 시험 몫 {tot('screen')}, 원자료 없음 {tot('noext')}, 판정 자료 없음 {tot('skip')}, 규칙상 정상 {tot('normal')} ({'엄격' if STRICT else '보고만'})")
-if STRICT and (op or GONE or tot('skip') or tot('watch')>WATCH_MAX):sys.exit(1)
+if STRICT and (op or GONE or DUPC or NORMC or tot('skip') or tot('watch')>WATCH_MAX):sys.exit(1)

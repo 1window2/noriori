@@ -69,7 +69,7 @@ python3 -I tools/status.py
 | `old_hand.json`, `old_history.json`, `n05_fix.json`, `wiki_insert.json`, `wiki_insert_moves.json`, `wiki_insert_reviewed.json`, `wiki_insert_stations.json`, `archive_fix.json` | 생성 | 옛 폐선의 노선·구간 이력, N05 손 대조, 끼워 넣는 옛 역과 옛 자리, 열람 전용 역 |
 | `closed_geometry.json`, `osm_manual.json`, `edge_keys.json` | 생성 | 폐선 경로, OSM 손 선형, 번호 옮김 열쇠 |
 | `map_join.json`, `geometry_exceptions.json`, `invariant_exceptions.json`, `missing_reviewed.json`, `same_stop_confirmed.json`, `removed.json` | 타일·검사 | 지도 선 끝 잇기, 선형·도달성 검사 예외, 빠진 역 판정, 한 정류장 확인, 지운 실체의 사유 |
-| `freight_hidden.json`, `kana_evidence.json` | 도구·기록 | 화물 전용 구간(`tools/dev/freight_hidden.py`가 `source_patch`로 펼침), 읽기의 근거 기록 |
+| `freight_hidden.json`, `kana_evidence.json` | 도구·기록 | 화물 전용 구간(`tools/dev/freight_hidden.py`가 `source_patch`로 펼침), 읽기의 근거 기록(읽기 행이 있는 열쇠만. 읽기 행이 없어진 근거는 `docs/research/kana-evidence-archive.json`) |
 | `geometry/`, `positions/`, `platforms/` | 둘 다 | 조사한 선형, 좌표, 승강장 자리 |
 | `provenance/` | 검사 | 보정 행의 근거 글(곁 파일 `<파일 이름>`: 행 열쇠 → 근거 글)과 근거 미상 기준 목록 `_baseline.json`. 컴파일·생성은 읽지 않음 |
 
@@ -84,6 +84,14 @@ python3 -I tools/status.py
 - 곁 파일의 행 열쇠는 그 파일의 열쇠 그대로입니다. 절이 있는 파일은 `절/열쇠`(`aliases/n_…`, `drop/a_…`, `LEGAL/手宮線`), 목록 파일은 내용으로 만듭니다(`hub_pairs` `a|b`, `km_era` `계통|a|b`, `suspended` `노선 열쇠|역|역|날짜`, `renames_hand` `노드|옛 이름(|노선)`).
 - 근거 글은 자료 이름·판·쪽·URL·revid를 적고, 연구 원자료는 「연구 원자료 audit9/provenance」처럼 상대 이름으로만 적습니다(절대 경로는 오류). 머리의 「(낮음)」「(자동 대조)」「(부분)」은 사람이 다시 볼 행이고 「근거 중간 하나」는 railforum 단독 읽기입니다.
 - 근거를 아직 못 찾은 옛 행은 `overrides/provenance/_baseline.json`(파일 → 행 열쇠)에만 남기고 줄여 갑니다. 여기 없는 행이 근거 없이 들어오거나, 목록의 행에 근거가 생겼거나 행이 없어졌는데 목록에 남았거나, 곁 파일에 보정 파일에 없는 열쇠가 있으면 검사가 멈춥니다. `hand_tables.json`은 날짜 표 9개(`LEGAL`·`STOPCLOSE`·`LINEOPEN`·`BRTDAY`·`LAST`·`SVC`·`OPENFIX`·`OPHIST`·`ARCH_CLOSE`)만 봅니다.
+- 쌓임 방지 검사(9회차 규칙 정리, 2026-12-04). 쓰이지 않는 행·겹친 행·사본 칸이 생기면 빌드가 멈춥니다. 예외 목록은 두지 않습니다.
+  - `tools/check_override_keys.py`: `kana_evidence.json`의 근거 행은 읽기 행(`kana.json`·`kana_est.json`의 같은 열쇠)이 있어야 합니다. 읽기 행이 옮겨 가거나 없어지면 근거 행은 `docs/research/kana-evidence-archive.json`으로 옮깁니다. `wiki_insert_moves.json`에는 `moved` 칸을 적지 않습니다(이전일의 원천은 `moved.json`의 `date`).
+  - `tools/lib.py`(`source_patch`): 원본 행과 글자까지 같은 `replace` 행은 멈춥니다(재생성으로 원본이 그 값이 됐으니 지움).
+  - `tools/compile.py`: 값을 하나도 바꾸지 않는 `events_fix` set 행(`events_fix_unused`), 한 사건을 두 `events_fix` 행이 고치는 사슬(`events_fix_twice`: 앞 행에 합침), 30일 안에 재개해 「운휴 수록 기준」이 통째로 지우는 `events_fix` 운휴(`events_fix_short_suspension`: 지우거나 `short_ok`에 사유), 이음을 하나도 만들지 못한 `extend.json` 방면 행(`ext_hint_dead`), 원래 이름과 같은 `lines_ja.json`·`lines_en.json` 값(`lines_ja_same`·`lines_en_same`), 노선 수명 밖의 `line_history.json` 기간 행(`line_period_dead`).
+  - `tools/audit_db.py` K226: 이름·읽기 손 표(`kana.json`·`kana_est.json`·`old_names.json`·`old_names_kana.json`·`lines_kana.json`·`lines_ko.json`·`operators_ko.json`·`names_ko.json`)의 열쇠는 생성기나 컴파일이 적어도 한 번 찾아야 합니다. 생성기·컴파일이 값을 찾은 열쇠를 `data/candidates/override_read_<도구>.json`에 적고(`tools/rules.py` `Traced`), 생성을 돌린 빌드에서 한 번도 찾지 않은 열쇠를 오류로 셉니다.
+  - `tools/dev/entity_diff.py`: `removed.json`의 만료된 사유 행(다시 생긴 실체, 기준판에 없던 것)은 실패입니다.
+  - `tools/dev/regression/run.py`: 회귀 사례표에 판정 내용이 같은 사례가 둘이거나 `normal` 칸이 있으면 실패입니다(같은 판정은 `same_as`로 합치고, 규칙상 정상으로 닫은 사례는 `docs/research/regression-cases-archive.json`으로 옮김).
+- 이름 열쇠 읽기 표(`kana.json`·`kana_est.json`의 `node:이름`·`line:이름`)의 읽기는 공개 ID 내부 키(`data/imports/id_map.json`의 열쇠)의 입력이기도 합니다. 값이 ID 열쇠 읽기(`node_fix.json` kana, `old_names_kana.json`)와 같아 보여도 지우면 `id_map`에 없는 ID가 생깁니다.
 - `source_patch/<모듈>/*.yaml`의 행도 손 보정이라 행마다 `why`가 있어야 합니다. `why` 없이 들어와 있던 행은 기준 목록에 행 지문(`source_patch/<모듈>/<파일>` → 행 내용 해시)으로 묶어 두었고, 새 행이나 고친 행은 `why`가 없으면 검사가 멈춥니다.
 - 보정 행의 칸 이름이 `tools/` 코드 어디에도 따옴표 글자로 나오지 않으면 읽는 코드가 없는 칸입니다. 지금까지의 칸은 기준 목록 `_unread_fields`(`파일:칸`)에 두었고 새 칸은 검사가 멈춥니다. 메모는 `_`로 시작하는 이름이나 `note` 칸에 적습니다.
 - 컴파일과 생성은 `provenance/`를 읽지 않습니다. `remap_edges.py`만 보정 폴더 전체에서 구간 번호를 찾으므로 곁 파일에는 구간 번호(`e_` + 숫자 6자리)를 적지 않습니다.

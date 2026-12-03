@@ -4,7 +4,7 @@
 import sys,os,re,json,csv,collections,math,shutil,unicodedata,datetime,glob
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane
+from rules import FLOOR,ovr,dist_m,plane,Traced,trace_dump
 from decimal import Decimal as _Dec,ROUND_HALF_UP as _HUP
 def dround(x,n=1):
     """km 반올림은 사사오입이다. float round()는 15.85를 15.8로 내린다(이진 표현·은행가 반올림). 6자리에서 float 잡음을 먼저 지운다"""
@@ -36,7 +36,7 @@ BRT={tuple(x) for x in HT['BRT']}
 LEGAL=HT['LEGAL']
 
 # ---- 원천 읽기
-KANA={}
+KANA=Traced()
 # 이름 열쇠 읽기의 출처: ('wiki', 문서 제목) · ('hand',) · ('est',) · ('n05', {사업자}). 위키 문서·N05 다른 노선 표의 읽기는 그 이름의 특정 역 읽기라
 # 같은 이름의 다른 역에 빌려 주면 안 된다 (3회차 kyushu_1-005 唐浜, 9회차 N)
 KSRC={}
@@ -46,7 +46,7 @@ for a,b in json.load(open(os.path.join(IMP,'wiki','kana.json'),encoding='utf-8')
     KANA[a]=re.sub(r'(えき|ていりゅうじょう|ていりゅうしょ|でんてい)$','',b['kana']);KSRC[a]=('wiki',t)
 # 추적하는 보정 파일은 있는지 묻지 않고 읽는다(없으면 멈춤). 감싸 두면 파일 이름이 바뀌거나 빠졌을 때 규칙이 소리 없이 꺼진다 (9회차 G3-19·B2-06)
 _kh=ovr('kana.json');KANA.update(_kh);KSRC.update({a:('hand',) for a in _kh})
-NAMEKO=ovr('names_ko.json')
+NAMEKO=Traced(ovr('names_ko.json'))
 _ke=ovr('kana_est.json');KANA.update(_ke);KSRC.update({a:('est',) for a in _ke})
 # N05 노선 표의 역 읽기는 그 노선 열쇠로 둔다. 이름 열쇠는 같은 글자에 읽기가 하나뿐일 때만 (平野町 ひらのまち·ひらのちょう, 2회차 종합 K13)
 N5ST={(x.get('cn') or '')+'|'+n5name(x['t']):x.get('kana',{}) for x in N5}
@@ -55,7 +55,7 @@ for x in N5:
     for a,k in x.get('kana',{}).items():_n5r[a].add(kata2hira(k))
 KANA_AMBIG={a for a,v in _n5r.items() if len(v)>1}
 # 공개 ID의 내부 키는 예전 읽기 순서로 만든다. 읽기를 고쳐도 ID가 바뀌면 안 된다 (ID 개명은 W3에서 리다이렉트와 함께)
-KANA_ID=dict(KANA)
+KANA_ID=Traced(KANA)
 for x in N5:
     for a,k in x.get('kana',{}).items():KANA_ID.setdefault('node:'+a,k)
 # 이름 열쇠 표는 그 노선 원문(N5ST_LK)이 없는 노드에만 쓴다. N05 노선 역은 위의 노선 열쇠가 먼저다
@@ -63,7 +63,7 @@ for x in N5:
     for a,k in x.get('kana',{}).items():
         if 'node:'+a not in KANA:KANA['node:'+a]=k;KSRC['node:'+a]=('n05',set())
         if KSRC.get('node:'+a,('',))[0]=='n05' and kata2hira(KANA['node:'+a])==kata2hira(k):KSRC['node:'+a][1].add(x.get('cn') or '')
-OPKO=ovr('operators_ko.json')
+OPKO=Traced(ovr('operators_ko.json'))
 SD=list(csv.DictReader(open(DB+'/station.csv',encoding='utf-8')))
 SL=list(csv.DictReader(open(DB+'/line.csv',encoding='utf-8')))
 REG=list(csv.DictReader(open(DB+'/register.csv',encoding='utf-8')))
@@ -123,7 +123,7 @@ for _r in ovr('id_rename.json')['rows']:
 OLD={v:k for k,v in PUB.items()};FAM=_ids['family'];FAM_OLD={v:k for k,v in FAM.items()}
 PRXN=HT['PRXN']
 PRX={}
-LINEKANA=ovr('lines_kana.json')
+LINEKANA=Traced(ovr('lines_kana.json'))
 # ---- 부품 파싱
 _co={}
 for x in N:
@@ -216,9 +216,9 @@ for x in N:
 # 사람이 확인한 끼우기만 쓴다(wiki_insert*.json, 담당별 파일 포함). 후보 파일(data/candidates/wiki_insert.json)은 보고서일 뿐이다.
 # 검토 안 된 후보를 그대로 끼웠더니 노선도 옆 칸(노면전차·화물선·다른 사철)의 역이 그 노선 역이 됐다 (가짜 역 전수 검증 2026-11-09: 南海本線 住吉公園 등 9건)
 INS=[x for f_ in sorted(glob.glob(os.path.join(ROOT,'data','overrides','wiki_insert*.json'))) for x in json.load(open(f_,encoding='utf-8'))]
-OLDNAMES0=ovr('old_names.json')
+OLDNAMES0=Traced(ovr('old_names.json'))
 NFIX0=ovr('node_fix.json')
-OLDKANA0={k:v['kana'] for k,v in ovr('old_names_kana.json').items() if v.get('kana')}
+OLDKANA0=Traced({k:v['kana'] for k,v in ovr('old_names_kana.json').items() if v.get('kana')})
 by_pl=collections.defaultdict(list)
 for x in INS:
     x['family']=FAM_OLD.get(x.get('family'),x.get('family'))
@@ -1734,7 +1734,7 @@ for n in nodes.values():
             e_=en_rules.station_reading(kk,lab);e_=en_rules.fix_station(lab,kk,e_,{}) or e_
             add('node',n['id'],'en',''.join(c for c in unicodedata.normalize('NFD',e_) if c!='\u0304'),source='rule',line=lid[lk_],_lab=lab)
 NLN=json.load(open(os.path.join(IMP,'namuwiki','names_lines.json'),encoding='utf-8')) if source_on('namuwiki') else {}
-LINEKO={tuple(k.split('|')):v for k,v in ovr('lines_ko.json').items()}
+LINEKO=Traced({tuple(k.split('|')):v for k,v in ovr('lines_ko.json').items()})
 opko={k:v['short_ko'] for k,v in ops.items() if v.get('short_ko')}
 for i,l in linesout.items():
     if l.get('kana'):l['kana']=re.sub('^じぇ[いえ]あーる','',l['kana'])
@@ -1792,9 +1792,9 @@ RNH=ovr('renames_hand.json')
 # N05 연도 기록의 개칭 (tools/n05_history.py, 재설계 2단계). 위키 개칭이 없는 것만 쓰고 날짜는 연도 범위
 RN05={k:[r[:3] for r in v] for k,v in ovr('renames_n05.json').items()}
 OLDFIX=ovr('old_names_fix.json')
-OLDNAMES=ovr('old_names.json')
+OLDNAMES=OLDNAMES0
 # 일본어 위키에 적힌 옛 역 이름의 읽기 (tools/old_name_kana.py). 한국어·영어 옛 이름을 이 읽기로 만든다
-OLDKANA={k:v['kana'] for k,v in ovr('old_names_kana.json').items() if v.get('kana')}
+OLDKANA=OLDKANA0
 # N05 손 대조 표(n05_fix.json)의 개칭 행 {name, kana, now}에 적힌 옛 이름 읽기. 위키 역 표에서 옮긴 읽기라 같은 표의 역 읽기(auto:n05_line)와 같은 근거다.
 # 옛 이름 행에 넘기지 않아 山王筋(→山王) 등 9곳이 읽기 없이 남았다 (5회차 신뢰도 전수 R1 2026-11-24). 같은 (옛 이름, 지금 이름)에 읽기가 갈리면 쓰지 않는다
 _N05K={}
@@ -2506,3 +2506,8 @@ for p in parts:
 json.dump({k:dround(v) for k,v in tot.items()},open(os.path.join(CAND,'n_totals.json'),'w',encoding='utf-8'),ensure_ascii=False)
 json.dump(NROUTE,open(os.path.join(CAND,'n_routes.json'),'w',encoding='utf-8'),ensure_ascii=False)   # 로컬 QA 전용. 사이트 내부 ID라 공개 데이터에 넣지 않는다
 print('nodes',len(nodes),'edges',len(edges),'routes',len(routesout),'events',len(EV),'hubs',len(hubs),'pending',len(pend))
+# 읽기 추적: 이름·읽기 손 표에서 값을 찾은 열쇠 (rules.Traced, audit_db가 모아 한 번도 읽지 않은 열쇠를 센다). 한 부분만 만드는 실행(ONLY)은 적지 않는다
+if not ONLY:
+    trace_dump('gen_source',{'kana.json':[k for k in _kh if k in KANA.read or k in KANA_ID.read],'kana_est.json':[k for k in _ke if k in KANA.read or k in KANA_ID.read],
+        'old_names.json':OLDNAMES0.read,'old_names_kana.json':OLDKANA0.read,'lines_kana.json':LINEKANA.read,'lines_ko.json':['|'.join(k) for k in LINEKO.read],
+        'operators_ko.json':OPKO.read,'names_ko.json':NAMEKO.read})

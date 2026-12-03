@@ -246,22 +246,6 @@
 "why": "수집 lh-agatsuma-naganohara. 1945-01-02 渋川–長野原 개업부터 1971-03-07 長野原–大前 개업·개칭까지 長野原線. 읽기는 DB 長野原線(노리츠부시)"
 },
 {
-"line": "l_naganohara_line",
-"from_node": null,
-"to_node": null,
-"name_ja": "吾妻線",
-"kana": "あがつません",
-"operator": null,
-"valid_from": "1971-03-07",
-"valid_to": "1971-05-01",
-"kind": "member",
-"member_line": "l_agatsuma_line",
-"evidence": [
-"ja.wikipedia 吾妻線 rev111606108 「営業時の路線名は長野原線であったが当区間休止時に当区間含め吾妻線に改称」"
-],
-"why": "소속: l_agatsuma_line. 수집 lh-agatsuma-naganohara. 休止 중이던 長野原–太子가 1971-03-07 吾妻線으로 개칭된 뒤 1971-05-01 폐지"
-},
-{
 "line": "l_joetsu_line",
 "from_node": "n_takasaki",
 "to_node": "n_shin_maebashi",
