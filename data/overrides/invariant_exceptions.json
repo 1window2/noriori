@@ -1,5 +1,5 @@
 {
- "설명": "검사 예외. on_date는 날짜별 도달성 검사(tools/invariants.py), split_today·reading_near·km_long은 tools/audit_db.py가 읽는다. on_date: 사실 데이터는 그대로 두고, 지금 모델로 그날 날짜를 붙여 넣을 수 없는 구간만 사유와 함께 적는다. 사용자 결정이 있어야 더한다",
+ "설명": "검사 예외. on_date는 날짜별 도달성 검사(tools/invariants.py), split_today·reading_near·km_long·start_after_end·gauge_current는 tools/audit_db.py가 읽는다(start_after_end·gauge_current는 사실 조사를 기다리는 행이라 값이 정해지면 지운다. 쓰이지 않으면 오류). on_date: 사실 데이터는 그대로 두고, 지금 모델로 그날 날짜를 붙여 넣을 수 없는 구간만 사유와 함께 적는다. 사용자 결정이 있어야 더한다",
  "on_date": [
   {
    "line": "l_hokuriku_main_line",
@@ -52,5 +52,14 @@
  ],
  "km_long": [
   {"route": "r_kisuki_line", "a": "n_izumo_sakane", "b": "n_miinohara", "why": "木次線 三段スイッチバック. 노리츠부시 63.3→69.7(6.4 km), 직선 1.3 km"}
+ ],
+ "start_after_end": [
+  {"table": "route_stop", "a": "r_ishiki_line_shinshoin_ishiki_old_route", "b": "n_shinshoin", "why": "조사 대기(9회차 DB-09): 伊敷線 옛 길의 新上橋·新照院 정차 끝·시작이 [1952-08-10..1962-12-31] 범위인데 구간 끝은 1952-08-10. 사실 조사로 날짜가 정해지면 이 행을 지운다"},
+  {"table": "route_stop", "a": "r_azumabashi_line", "b": "n_azumabashi_1_chome", "why": "조사 대기(9회차 DB-09): 吾妻橋一丁目 정차 시작이 [..1972-11-12]인데 끝은 1960-XX-XX. 개업일 조사로 시작이 정해지면 이 행을 지운다"},
+  {"table": "route_stop_period", "a": "r_azumabashi_line", "b": "n_azumabashi_1_chome", "why": "위 route_stop 행과 같은 정차의 토막"},
+  {"table": "name", "a": "node", "b": "n_aramachinissekibyoimmae", "why": "조사 대기(9회차 DB-09): 옛 이름 시작이 [1949-XX-XX..1975-XX-XX] 범위인데 끝은 1956-01-XX. 개칭일 조사로 시작이 정해지면 이 행을 지운다"}
+ ],
+ "gauge_current": [
+  {"line": "l_atsumi_line", "why": "조사 대기(9회차 DB-12): 渥美線 궤간 행의 끝이 [1970-XX-XX..1972-XX-XX]로 닫혀 지금 궤간 행이 없다. 조사자가 지금 궤간·바뀐 날을 주면 line_gauge.json에 넣고 이 행을 지운다"}
  ]
 }

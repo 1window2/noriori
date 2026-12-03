@@ -1859,7 +1859,7 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `node` | id, kind(station/signal/junction/freight), group_id, pref, export_name?(CSV 내보내기 이름: 숨은 노드 §2.4, 역 이전의 옛 역 §10.3). 도도부현 경계에는 노드를 두지 않음 (`edge_pref`, §2.8 K) |
 | `station_group` | id, n(정수 키) — 같은 역 묶음 (§2.8 B) |
 | `hub` / `hub_member` | id, source, verified / hub_id, node_id — 걸어서 갈아탈 수 있는 역 묶음 (§2.9) |
-| `junction` (배포 제외) | line_id, other_line_id, other_route_id?, node_id?, edge_id?, side?(up/down), is_continue, valid_from·to, source, verified (§2.9) |
+| `junction` (배포 제외) | line_id, other_line_id, other_route_id?, node_id?, edge_id?, side?(up/down), is_continue, valid_from·to(두 노선이 그 역에 칸을 둔 기간의 교집합 안: 적지 않은 시작은 늦은 쪽 시작, 끝은 이른 쪽 끝. 적은 끝도 칸 수명을 넘지 않음), source, verified (§2.9) |
 | `archive_stop` | id, line_id, route_id, archive_line_id?, seq?, after_id, before_id?, opened, closed, legal_abolition?, km?, source, node_id? — 열람 전용 역 (§4.5). node_id는 같은 자리이거나 분명히 계승한 기존 노드(근거 있는 행만, 표시·연결에만 씀, docs/research/audit5-archive-node-link-design.md). 기록 노선 위의 역은 route_id, 열람 전용 노선 위의 역은 archive_line_id와 순서 seq(이때 route_id는 비고 after/before는 이웃 노드나 같은 열람 전용 노선의 역). seq는 route_id가 있는지로 뜻이 갈린다: 열람 전용 노선의 역이면 그 열람 전용 노선 안의 역 순서(손 표 값), 계통 위의 역이면 그 계통 진행 방향 순번(1부터, 계통마다)이고 앱은 같은 자리(두 정차 사이·첫 역 앞·끝 역 뒤)의 여러 역을 이 순서로 놓는다(순번이 없는 옛 팩은 km 순). 같은 자리 안 순서는 ① 둘 다 km가 있으면 km ② 같은 노선 위키 노선도의 행 순서(손 행도 같은 이름 행이 있으면 그 자리) ③ 그 밖은 넣은 순서다 (compile.py, 감사 K206). 휴지 뒤 재개 없이 폐지된 역은 closed = 휴지 시작(마지막 운행 다음 날), legal_abolition = 법적 폐지일 (§2.2). after와 before 사이에 다른 역이 끼어 있으면(옛 자리로 나뉜 역, 뒤에 생긴 역) km로 그 역을 지난 자리를 after로 둔다 |
 | `archive_line` | id, line_id, at_node, opened, closed, legal_abolition?, source — 열람 전용 노선 (§4.5). closed는 archive_stop과 같은 규칙 |
 | `archive_node_link` | archive_id, node_id, route_id, valid_from, valid_to — 기존 노드와 이은 열람 전용 역이 그 노드의 계통과 운행 기간이 확실히 겹친 토막. 노드 줄에 열람 전용 노선 환승처럼 단다. 겹치지 않은 계승은 행이 없다 (5회차 2026-11-26) |
@@ -1868,7 +1868,7 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `node_move` | old_node, new_node, moved_on — 선로 위 km가 바뀐 역 이전의 옛·새 노드 (`data/overrides/moved.json`). 화면의 이전 안내와 이력 검사에 씀. |
 | `station_split` | node_a, node_b, valid_from, valid_to, edge_id, source — 나뉜 역(`data/overrides/split_period.json`, 사용자 결정 2026-11-16). 나뉘기 전 [valid_from, valid_to) 동안 node_b 자리의 정차는 node_a다. edge_id는 node_b의 노선 선로에 넣은 같은 km 점(0 km) 칸(없으면 NULL). |
 | `node_public` (뷰) | 한 번이라도 정차역이었던 노드만. **앱은 이것만 사용** |
-| `route` | id, line_id, role(main/branch), from_node, to_node, via_nodes, closed, closed_from?, map_coverage(full/partial/none, §2.11) |
+| `route` | id, line_id, role(main/branch), from_node, to_node(계통 정의의 끝. 옛 자리·옛 끝 역이 그 바깥에 붙은 계통은 가장 바깥 행과 다름: 감사 K215 확인 목록), via_nodes, closed, closed_from?, map_coverage(full/partial/none, §2.11) |
 | `route_edge` | 파생: route_id, seq, edge_id — 계통의 구간 |
 | `route_stop` | 파생: route_id, seq, node_id, km_cum, is_stop, is_end_point(어느 계통에서도 승객이 서지 않는 노드로, 어느 날 어느 계통의 끝인 행), valid_from·to(+lo/hi: 행(정차) 기간. 고를 수 있는 서지 않는 기간은 `route_stop_select`), km_estimated(営業キロ를 몰라 선 위 위치로 추정한 km. 화면은 `54.1? km`, §4.5). 키는 (route_id, seq, 기간) — 같은 역이 두 번 나와도 됨 |
 | `route_stop_select` | 파생: route_id, seq, node_id, valid_from·to(+lo/hi), style — 서지 않는 기간과 그날 노드 정체: signal·junction 회색, nostop 「승하차 불가」, none·moved 숨김. `_view`가 붙은 값(signal_view·junction_view·nostop_view·staff_view)은 보이기만 하고 고를 수 없음(§2.7). 앱이 고를 수 있는지 정하는 유일한 근거 (2026-11-21) |
@@ -1878,15 +1878,15 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `edge` | id, n(정수 키, 타일과 같음), from_node, to_node, seed_line, route_only?, geometry_quality(precise/none), geometry_source(§2.11, 선이 없으면 NULL) — 물리 선로 (§2.11) |
 | `edge_life` | edge_id, valid_from·to(+lo/hi), status(open/suspended), last_service, legal_abolition, close_reason(abolished/brt/relocated/no_regular_service) |
 | `edge_km` | edge_id, km, m(정수 미터) — 지금(마지막) 거리 |
-| `edge_km_era` | edge_id, line_id, km, m — 노선마다 다른 시대 km(3섹 전환 때 다시 정한 국철 시대 값) |
+| `edge_km_era` | edge_id, line_id, km, m — 노선마다 다른 시대 km(3섹 전환 때 다시 정한 국철 시대 값). 구간 값을 정수 m로 칸에 나눠(합 = 구간 값) m을 먼저 정하고 km = m/1000. 분모 단위(`denominator_unit`)의 km·m도 같은 값 |
 | `edge_km_period` | edge_id, line_id, valid_from·to, m, source — 기간 km. 앱은 지금 km와 다른 행이 있는 칸의 행을 모두 읽음(배포 팩도 그 칸만 담음) (§2.8 C) |
 | `edge_pref` | edge_id, pref, km, approx — 도도부현별 km (§2.8 K) |
 | `edge_attr` | edge_id, line_id, operator_id, **lineage_id**(NOT NULL), **carryover_group**(파생, 승계 끔 단위), **denominator_class**(normal/outside/extra/hidden. hidden은 여객 영업 이력이 없는 화물선으로 분모 단위를 만들지 않음, §1.4), valid_from·to(+lo/hi) — **집계 멤버십**. `open`·`transfer`에서 컴파일. 한 행 = "이 노선이 이 구간을 집계함". 한 edge에 여러 행 가능 |
 | `edge_link` | edge_id, successor_edge_id, kind(relocate 새 자리 선로가 이어받음 / reroute 이어받는 칸이 다른 경로) |
 | `edge_shape` (배포 제외) | edge_id, polyline(encoded) — 탑승 오버레이 후보 B용. A를 채택해 팩에서 뺌 (ARCHITECTURE §2.6) |
-| `service` / `service_edition` / `service_part` / `service_stop` | 운행 계통 id, closed, valid_from·to(첫 판 시작~마지막 판 끝) / service_id, edition(판 번호, 시작일 순), valid_from·to(+lo/hi), all_stops(1이면 정차역을 적지 않아 경로의 모든 역) / service_id, edition, seq, route_id, from_node, to_node / service_id, edition, seq, node_id(그 판의 정차역) — 입력 편의용 (§2.7). 운행 계통 별칭은 `search`에 노선·운행 계통 항목으로만 들어감 |
+| `service` / `service_edition` / `service_part` / `service_stop` | 운행 계통 id, closed, valid_from·to(첫 판 시작~마지막 판 끝) / service_id, edition(판 번호, 시작일 순), valid_from·to(+lo/hi), all_stops(1이면 정차역을 적지 않아 경로의 모든 역) / service_id, edition, seq, route_id, from_node, to_node / service_id, edition, seq, node_id(그 판의 정차역. 같은 역의 옛 자리·새 자리(이전 쌍)나 같은 묶음의 다른 노드가 판 기간에 그 계통에 서면 함께 둠: 앱은 이 집합에 없는 노드를 서지 않는 역으로 그림) — 입력 편의용 (§2.7). 운행 계통 별칭은 `search`에 노선·운행 계통 항목으로만 들어감 |
 | `line` / `operator` | id, type(rail/subway/tram/monorail/agt/maglev/guideway_bus/cable/trolley, 표시용 bus. 지하철 사업자의 철도 노선은 subway, 손 표 `hand_tables` TRAMCO·TRAMCO_CLOSED·SUBWAYCO·LINETYPE), rule_class(normal/shinkansen/extra/hidden, 표시용 bus 노선은 NULL, `denominator_class`의 기본값. hidden은 DB에만 두는 화물선, §1.4) / id, category (§2.5) |
-| `line_gauge` (배포 제외) | line_id, from_node?, to_node?(둘 다 없으면 노선 전체), gauge(mm, 궤도 없는 방식은 NULL), system(rail/tram/agt/monorail/linear/cable/guideway_bus/trolley), valid_from(NULL이면 노선 처음부터), valid_to, source — 궤간·선로 방식 기간 (§2.9, `data/overrides/line_gauge.json`) |
+| `line_gauge` (배포 제외) | line_id, from_node?, to_node?(둘 다 없으면 노선 전체), gauge(mm, 궤도 없는 방식은 NULL), system(rail/tram/agt/monorail/linear/cable/guideway_bus/trolley), valid_from(NULL이면 노선 처음부터), valid_to(적지 않으면 노선 수명까지: 끝난 노선은 마지막 칸이 끝난 날, 지금 노선은 ongoing), source — 궤간·선로 방식 기간 (§2.9, `data/overrides/line_gauge.json`) |
 | `hub_pair` (배포 제외) | hub_id, node_a, node_b, valid_from·to, overlap, basis(근거) — 채택한 환승 쌍. `hub`는 이 쌍의 연결 성분 (§2.12) |
 | `track_link` (배포 제외) | at_node, line_a, line_b, kind, valid_from·to, source — 선로 연결의 근거 행 |
 | `route_stop_gap` | route_id, seq, node_id, gap_from·to(+lo/hi) — 정차 기간 사이에 서지 않은 때(휴지, 전 열차 통과, 쉬었다가 다시 선 역) |
@@ -1895,10 +1895,10 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `route_temp_window` | route_id, valid_from·to — 임시 운행만 있는 계통의 운행일 |
 | `edge_one_way` / `stop_direction` | 한 방향 운행 칸 / 한 방향 정차·하차전용 역 (§8.0.1) |
 | `season_off` / `season_rule` | 계절 운행의 비시즌 기간(노선·계통·칸) / 보통 운행하는 달 (§3.2) |
-| `bus_section` | line_id, pattern, seq, stop_ja, valid_from·to — 버스 구간 직통의 정류장 (§8.1) |
+| `bus_section` | line_id, pattern, seq, stop_ja, valid_from·to(끝은 다른 표처럼 마지막 운행 다음 날. 원본 `bus_through.json`의 until은 마지막 운행일) — 버스 구간 직통의 정류장 (§8.1) |
 | `platform` | node_id, lat, lon, source — 노선별 승강장 자리 (§7.5) |
 | `station_hub` / `station_platform` | id, lat, lon, kind, clusters / hub_id, cluster_id, node_id, line_id, lat, lon — 통합 노드와 연결선 (§7.5) |
-| `line_period` | line_id, from_node?, to_node?, kind, name_ja?, kana?, operator_id?, member_line_id?, valid_from·to, source — 노선 이름·사업자·소속의 기간 |
+| `line_period` | line_id, from_node?, to_node?, kind, name_ja?, kana?, operator_id?, member_line_id?, valid_from·to, source — 노선 이름·사업자·소속의 기간. 노선 수명(그 노선 소속 칸의 처음~끝) 밖의 행은 내지 않음 |
 | `line_dup` | line_id, node_id, valid_from·to — 면허가 한 회사뿐이던 때 환승·분기 목록에서 빼는 겹친 노선 (§8.1 병주) |
 | `pack_meta` (배포 제외) | key, value — 판, 기준일, 기록 하한 |
 | `closed_section` | 파생: line_id, from_node, to_node, km, abolished, last_service, map_visible (§2.11) |

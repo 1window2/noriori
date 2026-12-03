@@ -2300,7 +2300,7 @@
 - {"entity_type": "route", "id": "r_unuma_connecting_line", "lang": "en", "text": "Shin Unuma~Unuma", "source": "rule"}
 - {"entity_type": "route", "id": "r_yagi_connecting_line", "lang": "en", "text": "Jct. (Yamato-Yagi)~Yamato-Yagi", "source": "rule"}
 - {"entity_type": "route", "id": "r_ninokuchi_connecting_line", "lang": "en", "text": "Jct. (Yamato-Yagi)~Ninokuchi", "source": "rule"}
-- {"entity_type": "route", "id": "r_nakagawa_connecting_line", "lang": "en", "text": "宮古 Jct.~黒田 Jct.", "source": "rule"}
+- {"entity_type": "route", "id": "r_nakagawa_connecting_line", "lang": "en", "text": "Miyako Jct.~Kuroda Jct.", "source": "rule"}
 - {"entity_type": "route", "id": "r_namboku_line_kita_osaka_kyuko", "lang": "en", "text": "Esaka~Minoh-kayano", "source": "rule"}
 - {"entity_type": "route", "id": "r_donan_isaribi_railway_line", "lang": "en", "text": "Goryōkaku~Kikonai", "source": "rule"}
 - {"entity_type": "route", "id": "r_aoimori_railway_line", "lang": "en", "text": "Metoki~Aomori", "source": "rule"}

@@ -315,6 +315,8 @@ def judge(c):
         rs=[r_ for r_ in m.execute('select in_next_stop,in_terminal,out_next_stop,out_terminal,valid_from_lo,valid_to_hi from route_parallel where route_id=? and other_line_id=?',(c['route'],c['other_line'])) if (r_[4] or '0000')<=c['day']<(r_[5] or '9999-12-31')]
         return any((c['next'],c['end']) in ((r_[0],r_[1]),(r_[2],r_[3])) for r_ in rs)
     # archorder: 그 계통(route)의 열람 전용 역을 앱처럼 계통 순번(seq) 순으로 읽었을 때 이름(names)이 그 차례로 나온다 (같은 자리 순서, 2026-11-17 志度線 瓦町 앞)
+    # 9회차 DB-02 새 판정. svcstop: 운행 계통(service)의 판(edition) 정차 목록에 그 노드(node)가 있음. 같은 역의 옛 자리·새 자리가 함께 들어야 이전 전 날짜에 통과로 그리지 않는다
+    if k=='svcstop':return (c['service'],c['edition'],c['node']) in SVST
     if k=='archorder':
         got=[r[1] for (i_,) in m.execute('select id from archive_stop where route_id=? order by seq is null,seq,rowid',(c['route'],)) for r in NM['archive',i_] if r[0]=='ja' and not r[3] and not r[4] and not r[5] and r[1] in c['names']]
         return got==c['names']
@@ -326,6 +328,7 @@ for a,b,l,km in m.execute('select e.from_node,e.to_node,k.line_id,k.km from edge
 EKP=collections.defaultdict(list)
 for a,b,l,mm,u_ in m.execute("select e.from_node,e.to_node,p.line_id,p.m,p.valid_to from edge e join edge_km_period p on p.edge_id=e.id where p.source='km_era_period'"):EKP[frozenset((a,b)),l].append((mm/1000,u_))
 RFIRST={rt:x for rt,x in m.execute('select route_id,node_id from route_stop where seq=0')}
+SVST={tuple(r_) for r_ in m.execute('select service_id,edition,node_id from service_stop')}
 # 사례가 가리키는 ID가 이 판에도 옛 ID(id_redirect)에도 없으면 판정이 늘 통과하거나 늘 실패한다. 노드를 나누거나 합칠 때 사례도 옮겼는지 본다.
 # 지운 노드를 보는 absent와 옛 묶음에서 빠진 열람 전용 ID를 적은 normal 사례는 뺀다
 _IDS=set(NODES)|{r[0] for t_ in('line','route','operator','edge','hub','archive_stop','archive_line','service') for r in m.execute(f'select id from {t_}')}

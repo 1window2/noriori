@@ -53672,10 +53672,10 @@
 - {"entity_type": "node", "id": "n_seibu_chichibu_through", "lang": "en", "text": "Jct. (Seibu-Chichibu)", "source": "hand"}
 - {"entity_type": "node", "id": "n_yamato_yagi_uehommachi_side", "lang": "ko", "text": "분기점(야마토야기)", "source": "hand"}
 - {"entity_type": "node", "id": "n_yamato_yagi_uehommachi_side", "lang": "en", "text": "Jct. (Yamato-Yagi)", "source": "hand"}
-- {"entity_type": "node", "id": "n_ise_nakagawa_uehommachi_side", "lang": "ko", "text": "宮古 분기점", "source": "hand"}
-- {"entity_type": "node", "id": "n_ise_nakagawa_uehommachi_side", "lang": "en", "text": "宮古 Jct.", "source": "hand"}
-- {"entity_type": "node", "id": "n_ise_nakagawa_nagoya_side", "lang": "ko", "text": "黒田 분기점", "source": "hand"}
-- {"entity_type": "node", "id": "n_ise_nakagawa_nagoya_side", "lang": "en", "text": "黒田 Jct.", "source": "hand"}
+- {"entity_type": "node", "id": "n_ise_nakagawa_uehommachi_side", "lang": "ko", "text": "미야코 분기점", "source": "hand"}
+- {"entity_type": "node", "id": "n_ise_nakagawa_uehommachi_side", "lang": "en", "text": "Miyako Jct.", "source": "hand"}
+- {"entity_type": "node", "id": "n_ise_nakagawa_nagoya_side", "lang": "ko", "text": "쿠로다 분기점", "source": "hand"}
+- {"entity_type": "node", "id": "n_ise_nakagawa_nagoya_side", "lang": "en", "text": "Kuroda Jct.", "source": "hand"}
 - {"entity_type": "node", "id": "n_kojo", "lang": "ko", "text": "코조", "source": "hand"}
 - {"entity_type": "node", "id": "n_kojo", "lang": "en", "text": "Kojo", "source": "hand"}
 - {"entity_type": "node", "id": "n_murodo", "lang": "ko", "text": "무로도", "source": "hand"}
@@ -55745,7 +55745,7 @@
 - {"entity_type": "route", "id": "r_ninokuchi_connecting_line", "lang": "ja", "text": "分岐点（大和八木）～新ノ口", "source": "rule"}
 - {"entity_type": "route", "id": "r_ninokuchi_connecting_line", "lang": "ko", "text": "분기점(야마토야기)~니노쿠치", "source": "rule"}
 - {"entity_type": "route", "id": "r_nakagawa_connecting_line", "lang": "ja", "text": "宮古分岐～黒田分岐", "source": "rule"}
-- {"entity_type": "route", "id": "r_nakagawa_connecting_line", "lang": "ko", "text": "宮古 분기점~黒田 분기점", "source": "rule"}
+- {"entity_type": "route", "id": "r_nakagawa_connecting_line", "lang": "ko", "text": "미야코 분기점~쿠로다 분기점", "source": "rule"}
 - {"entity_type": "route", "id": "r_namboku_line_kita_osaka_kyuko", "lang": "ja", "text": "江坂～箕面萱野", "source": "rule"}
 - {"entity_type": "route", "id": "r_namboku_line_kita_osaka_kyuko", "lang": "ko", "text": "에사카~미노오카야노", "source": "rule"}
 - {"entity_type": "route", "id": "r_donan_isaribi_railway_line", "lang": "ja", "text": "五稜郭～木古内", "source": "rule"}

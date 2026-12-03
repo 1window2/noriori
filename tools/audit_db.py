@@ -3024,6 +3024,180 @@ for nd_,ls_ in sorted(_stl.items()):
         rows.append((nd_,J('node',nd_),l_,round(dd_,3),oth_))
 put('K209 같은 이름 다른 정류장 의심(노면 노선 선형이 노드에서 150 m 넘고 다른 노선과 선로 연결 없음)',rows,30,lvl='warn')
 put('K209 쓰이지 않는 한 정류장 확인 행(same_stop_confirmed.json)',[k_ for k_ in _SSC if k_ not in _used],30)
+# ---- 9회차 DB 전수 조사(review_db)에서 나온 검사 (K210–K220). 표 사이 파생 일관성: 기존 검사가 한 표 안만 보던 자리
+# K210 시대 km: km 열과 m 열이 같은 값이어야 하고(1 m 어긋남), 분모 단위의 m는 그 칸의 지금 m나 시대 m 가운데 하나여야 한다 (DB-01)
+rows=[('edge_km_era',r_[0],r_[1],r_[2],r_[3]) for r_ in m.execute('select edge_id,line_id,km,m from edge_km_era') if abs(r_[2]*1000-r_[3])>=0.5]
+rows+=[('edge_km',r_[0],None,r_[1],r_[2]) for r_ in m.execute('select edge_id,km,m from edge_km') if abs(r_[1]*1000-r_[2])>=0.5]
+rows+=[('denominator_unit',r_[0],r_[1],r_[2],r_[3]) for r_ in m.execute('select edge_id,unit_key,km,m from denominator_unit') if abs(r_[2]*1000-r_[3])>=0.5]
+_m210=collections.defaultdict(set)
+for e_,v_ in m.execute('select edge_id,m from edge_km'):_m210[e_].add(v_)
+for e_,v_ in m.execute('select edge_id,m from edge_km_era'):_m210[e_].add(v_)
+rows+=[('단위 m이 칸의 지금·시대 m와 다름',r_[0],r_[1],r_[2],sorted(_m210[r_[0]])) for r_ in m.execute('select edge_id,unit_key,m from denominator_unit') if r_[2] not in _m210[r_[0]]]
+put('K210 km 열과 m 열이 다르거나 분모 단위 m이 칸의 지금·시대 m와 다름',rows,20)
+# K211·K212 운행 계통 판의 정차 목록 (DB-02). 앱은 판의 정차 집합에 없는 노드를 「서지 않음」으로 그린다.
+# K211: 정차 노드와 같은 역(같은 역 묶음, 이전 쌍)의 다른 노드가 판 기간에 그 판의 계통에 서면 그 노드도 목록에 있어야 한다(이전 전·뒤 날짜에 통과로 나오지 않게)
+# K212: 정차 노드는 그 판 부분(service_part)의 노선 계통 위에 있어야 한다(옛 선형 지선 계통 포함)
+_g211=dict(m.execute('select id,group_id from node'))
+_mv211={}
+def _r211(x_):
+    while _mv211.get(x_,x_)!=x_:x_=_mv211[x_]
+    return x_
+for a_,b_ in m.execute('select old_node,new_node from node_move'):
+    a_,b_=sorted((a_,b_));_mv211[_r211(a_)]=_r211(b_)
+def _same211(a_,b_):return a_!=b_ and ((_g211.get(a_) and _g211.get(a_)==_g211.get(b_)) or _r211(a_)==_r211(b_))
+_rl211=dict(m.execute('select id,line_id from route'))
+_rs211=collections.defaultdict(list)
+for r_,x_,f_,t_ in m.execute('select route_id,node_id,valid_from_lo,valid_to_hi from route_stop where is_stop=1'):_rs211[r_].append((x_,f_ or '0000-01-01',t_ or '9999-12-31'))
+_ln211=collections.defaultdict(set)
+for r_,x_ in m.execute('select route_id,node_id from route_stop'):_ln211[_rl211[r_]].add(x_)
+_pt211=collections.defaultdict(list)
+for s_,e_,r_ in m.execute('select service_id,edition,route_id from service_part order by service_id,edition,seq'):_pt211[s_,e_].append(r_)
+_st211=collections.defaultdict(list)
+for s_,e_,x_ in m.execute('select service_id,edition,node_id from service_stop order by service_id,edition,seq'):_st211[s_,e_].append(x_)
+rows=[];rows2=[]
+for s_,e_,f_,t_ in m.execute('select service_id,edition,valid_from_lo,valid_to_hi from service_edition where all_stops=0'):
+    S_=_st211[s_,e_];have_=set(S_);lo_=f_ or '0000-01-01';hi_=t_ or '9999-12-31'
+    for r_ in dict.fromkeys(_pt211[s_,e_]):
+        for y_,a_,b_ in _rs211[r_]:
+            if y_ in have_ or not (a_<hi_ and b_>lo_):continue
+            x_=next((x_ for x_ in S_ if _same211(x_,y_)),None)
+            if x_:rows.append((s_,e_,x_,y_,r_,a_,b_))
+    on_=set().union(*[_ln211[_rl211[r_]] for r_ in _pt211[s_,e_]]) if _pt211[s_,e_] else set()
+    rows2+=[(s_,e_,x_) for x_ in S_ if x_ not in on_]
+put('K211 운행 계통 판 정차 목록에 같은 역의 다른 노드(이전 쌍·같은 묶음)가 빠짐',sorted(set(rows)),30)
+put('K212 운행 계통 판 정차 노드가 그 판 부분의 노선 위에 없음',rows2,30)
+# K214 시작의 가장 늦은 날이 끝의 가장 늦은 날보다 늦은 기간 (DB-09). 한쪽씩의 lo≤hi 검사는 지나가지만 넓게 읽으면 기간이 뒤집힌다.
+# 사실 판단이 필요해 남겨 둔 행은 invariant_exceptions.json start_after_end에 사유와 함께 적는다
+_SAE={(x_['table'],x_['a'],x_['b']):x_['why'] for x_ in OVR('invariant_exceptions.json').get('start_after_end',[])};_sae_used=set()
+rows=[]
+for (t_,) in m.execute("select name from sqlite_master where type='table'").fetchall():
+    c_=[r_[1] for r_ in m.execute(f'pragma table_info("{t_}")')]
+    if 'valid_from_hi' not in c_ or 'valid_to_hi' not in c_:continue
+    for r_ in m.execute(f'select * from "{t_}" where valid_from_hi>valid_to_hi'):
+        k_=(t_,r_[0],r_['node_id'] if 'node_id' in c_ else r_[1])
+        if k_ in _SAE:_sae_used.add(k_);continue
+        rows.append((t_,r_[0],r_[1],r_[2],r_['valid_from'],r_['valid_to']))
+for t_,i_,lg_,x_,f_,to_ in n.execute('select entity_type,entity_id,lang,text,valid_from,valid_to from name where valid_from is not null and valid_to is not null'):
+    if dhi(f_)>dhi(to_):
+        k_=('name',t_,i_)
+        if k_ in _SAE:_sae_used.add(k_);continue
+        rows.append(('name',t_,i_,lg_,x_,f_,to_))
+put('K214 시작의 가장 늦은 날이 끝의 가장 늦은 날보다 늦은 기간',rows,30)
+put('쓰이지 않는 예외 행(invariant_exceptions start_after_end)',[list(k_) for k_ in set(_SAE)-_sae_used])
+# K215 계통 표의 두 끝(계통 정의의 끝)이 계통 위 역 행의 가장 바깥 행과 다른 계통 (DB-10, DESIGN §2.7). 옛 자리·옛 끝 역이 정의 바깥에 붙은 계통이라 확인 목록이다.
+# 표의 끝을 가장 바깥 행에서 내는 것은 하지 않는다(영어 계통 이름·지금 끝 역 판정이 이 열을 정의의 끝으로 읽는다, compile.py route 표 주석). 순환 계통은 뺀다
+_fl215={}
+for r_,q_,x_ in m.execute('select route_id,seq,node_id from route_stop order by route_id,seq'):_fl215.setdefault(r_,[x_,x_])[1]=x_
+put('K215 계통 표의 끝 노드가 계통 위 역 행의 가장 바깥 행과 다름(확인 목록)',[(r_['id'],r_['from_node'],r_['to_node'],_fl215[r_['id']]) for r_ in m.execute('select id,from_node,to_node,closed from route') if not r_['closed'] and r_['id'] in _fl215 and [r_['from_node'],r_['to_node']]!=_fl215[r_['id']]],20,lvl='warn')
+# 선로 연결은 운행 계통표 경계로 만든 행(source=tram_systems)만 본다. 계통 이음에서 온 행은 다른 이름 역(other_node)의 칸으로 이어진 날이 있어 계통 이음 검사가 본다
+# K216 연결 표(junction)·선로 연결(track_link)의 기간은 두 노선이 그 역(같은 역 묶음)에 칸을 둔 기간 안이다 (DB-11): 한쪽 노선 칸이 모두 끝난 뒤에도 ongoing이던 행,
+# 두 노선 칸이 있는데 시작이 「[..기준일]」이던 행
+_at216=collections.defaultdict(lambda:collections.defaultdict(list))
+for a_,b_,l_,f_,t_ in m.execute('select e.from_node,e.to_node,x.line_id,x.valid_from_lo,x.valid_to_hi from edge e join edge_attr x on x.edge_id=e.id'):
+    for x_ in (a_,b_):_at216[x_][l_].append((f_,t_))
+_gm216=collections.defaultdict(list)
+for x_,g_ in _g211.items():
+    if g_:_gm216[g_].append(x_)
+def _life216(at_,ls_):
+    """그 역과 같은 역 묶음의 노드에서 두 노선 칸의 (늦은 시작, 이른 끝). 칸을 찾은 노선이 없으면 None.
+    묶음 전체를 본다: 계통 이음으로 만든 선로 연결은 같은 묶음의 다른 노드 칸으로 이어진 날도 있다(伊予鉄 西堀端: 本町線 칸은 2018년부터 本町一丁目 노드)"""
+    ns_=[at_]+[x_ for x_ in (_gm216[_g211[at_]] if _g211.get(at_) else ()) if x_!=at_]
+    d_={l_:[v_ for x_ in ns_ for v_ in _at216[x_].get(l_,())] for l_ in ls_}
+    d_={l_:v_ for l_,v_ in d_.items() if v_}
+    if not d_:return None
+    return max(min(f_ for f_,_ in v_) for v_ in d_.values()),min(max(t_ for _,t_ in v_) for v_ in d_.values())
+rows=[]
+for t_,q_ in (('junction','select line_id,other_line_id,node_id,valid_from,valid_to from junction where node_id is not null'),('track_link',"select line_a,line_b,at_node,valid_from,valid_to from track_link where source='tram_systems'")):
+    for a_,b_,x_,f_,to_ in m.execute(q_):
+        v_=_life216(x_,(a_,b_))
+        if v_ is None:continue
+        if dhi(to_)>v_[1]:rows.append((t_,a_,b_,x_,f_,to_,'끝이 칸 수명 뒤',v_[1]))
+        elif str(f_).startswith('[..') and v_[0]>'0000-01-01' and to_ in (None,'ongoing'):rows.append((t_,a_,b_,x_,f_,to_,'시작 모름',v_[0]))
+put('K216 연결 표·선로 연결의 끝이 두 노선 칸 수명 뒤이거나, 칸이 있는데 시작이 기준일 전 모름',rows,30)
+# K217 노선 수명 밖의 기간 행 (DB-12): line_period 죽은 행, 끝난 노선에 끝없는 궤간 행. 지금 영업하는 노선은 끝없는 궤간 행이 있어야 한다(값을 조사 중인 노선은 예외 목록에 사유)
+_sp217={}
+for l_,f_,t_ in m.execute('select line_id,min(valid_from_lo),max(valid_to_hi) from edge_attr group by 1'):_sp217[l_]=(f_ or '0000-01-01',t_)
+rows=[]
+for l_,k_,nm_,f_,to_ in m.execute('select line_id,kind,name_ja,valid_from,valid_to from line_period'):
+    v_=_sp217.get(l_)
+    if v_ and ((f_ and dlo(f_)>=v_[1]) or (to_ not in (None,'ongoing') and dhi(to_)<=v_[0])):rows.append(('line_period',l_,k_,nm_,f_,to_,v_))
+_GOK={x_['line']:x_['why'] for x_ in OVR('invariant_exceptions.json').get('gauge_current',[])};_gok_used=set()
+_gon=collections.Counter(l_ for (l_,) in m.execute("select line_id from line_gauge where valid_to='ongoing'"))
+for l_,(f_,t_) in sorted(_sp217.items()):
+    if t_!='9999-12-31' and _gon[l_]:rows.append(('line_gauge 끝난 노선에 끝없는 궤간 행',l_,t_))
+    if t_=='9999-12-31' and not _gon[l_] and m.execute('select 1 from line_gauge where line_id=?',(l_,)).fetchone():
+        if l_ in _GOK:_gok_used.add(l_);continue
+        rows.append(('line_gauge 지금 노선에 끝없는 궤간 행 없음',l_,ln(l_)))
+put('K217 노선 수명 밖의 line_period 행, 노선 수명과 안 맞는 궤간 행',rows,30)
+put('쓰이지 않는 예외 행(invariant_exceptions gauge_current)',sorted(set(_GOK)-_gok_used))
+# K218 폐지 구간 표(closed_section)의 폐지일은 그 두 노드 사이 그 노선 칸의 소속 끝이나 법적 폐지일이다 (DB-16). 표에 칸 번호가 없어 같은 두 노드 사이 칸(옛 선·새 선)을 모두 본다
+_es218=collections.defaultdict(list)
+for i_,a_,b_ in m.execute('select id,from_node,to_node from edge'):_es218[frozenset((a_,b_))].append(i_)
+_ae218=collections.defaultdict(set)
+for e_,l_,t_ in m.execute('select edge_id,line_id,valid_to from edge_attr'):_ae218[e_,l_].add(t_)
+_le218=collections.defaultdict(set)
+for e_,t_,la_ in m.execute('select edge_id,valid_to,legal_abolition from edge_life'):_le218[e_]|={t_,la_}
+put('K218 폐지 구간 표의 폐지일이 그 칸의 소속 끝·법적 폐지일 어디에도 없음',[tuple(r_)[:5] for r_ in m.execute('select line_id,from_node,to_node,km,abolished from closed_section')
+    if not any(r_[4] in _ae218[e_,r_[0]] or (_ae218[e_,r_[0]] and r_[4] in _le218[e_]) for e_ in _es218[frozenset((r_[1],r_[2]))])],20)
+# K219 같은 행이 둘 이상인 표, 소속 행에 없는 seed_line (DB-17). 파생 표가 원표와 어긋난 자리
+rows=[]
+for db_,nm_ in ((m,'master'),(n,'names')):
+    for (t_,) in db_.execute("select name from sqlite_master where type='table' and name not like 'search%'").fetchall():
+        a_,b_=db_.execute(f'select count(*),(select count(*) from (select distinct * from "{t_}")) from "{t_}"').fetchone()
+        if a_!=b_:rows.append((nm_,t_,a_-b_))
+put('K219 모든 열이 같은 행이 둘 이상인 표',rows,30)
+put('K219 seed_line이 그 칸 소속 행의 노선이 아님(소속 노선이 하나인 칸)',[(r_[0],r_[1],r_[2]) for r_ in m.execute("select e.id,e.seed_line,min(x.line_id) from edge e join edge_attr x on x.edge_id=e.id group by e.id having count(distinct x.line_id)=1 and e.seed_line!=min(x.line_id)")],20)
+put('K219 어느 칸·노선 이력에도 쓰이지 않는 사업자(확인 목록)',[r_[0] for r_ in m.execute("select id from operator where id not in (select operator_id from edge_attr where operator_id is not null) and id not in (select operator_id from line_period where operator_id is not null)")],20,lvl='warn')
+_ss219=collections.defaultdict(list)
+for r_ in m.execute('select route_id,seq,node_id,valid_from_lo,valid_to_hi,style from route_stop_select'):_ss219[r_[0],r_[1],r_[2]].append(tuple(r_)[3:])
+put('K219 route_stop_select 한 행 자리에 기간이 겹치는 서로 다른 표시(확인 목록)',[(k_[0],k_[2],a_,b_) for k_,L_ in sorted(_ss219.items()) for i_,a_ in enumerate(L_) for b_ in L_[i_+1:] if a_[0]<b_[1] and b_[0]<a_[1] and a_[2]!=b_[2]],20,lvl='warn')
+# K220 보정 파일이 가리키는 ID가 원본·DB·개명 표 어디에도 없음 (DB-13). 적용 여부는 컴파일이 파일마다 본다(…_unused·…_unknown). 여기서는 값이 통째로 ID 꼴인 글자만 본다
+import glob as _glob
+from lib import load as _load220
+_ok220=set()
+for t_ in ('node','edge','line','operator','route','service','hub','station_group','archive_stop','archive_line'):_ok220|={r_[0] for r_ in m.execute(f'select id from {t_}')}
+for md_ in ('nodes','edges','lines','routes','operators'):
+    try:_ok220|={x_['id'] for x_ in _load220(md_) if isinstance(x_,dict) and x_.get('id')}
+    except Exception:pass
+def _walk220(x_,o_,skip_=('why','note','src','source','evidence','설명','쓰는 곳','basis','old','from_id','merge')):
+    if isinstance(x_,str):
+        for y_ in re.split(r'\||\.\.',x_):
+            if re.fullmatch(r'(?:n|l|r|o|s)_[0-9a-z_]+',y_):o_.add(y_)
+    elif isinstance(x_,dict):
+        for k_,v_ in x_.items():
+            if k_ in skip_ or k_.startswith('_'):continue
+            _walk220(k_,o_);_walk220(v_,o_)
+    elif isinstance(x_,list):
+        for y_ in x_:_walk220(y_,o_)
+_OVD=os.path.join(ROOT,'data','overrides')
+for f_ in ('id_rename.json','removed.json'):
+    for mt_ in re.finditer(r'(?:n|l|r|o|s|e|a)_[0-9a-z_]+',open(os.path.join(_OVD,f_),encoding='utf-8').read()):_ok220.add(mt_.group(0))
+rows=[]
+for p_ in sorted(_glob.glob(os.path.join(_OVD,'*.json'))):
+    f_=os.path.basename(p_)
+    # 개명·삭제 기록, ID 잠금 표, 위키 삽입 검토 기록(옛 ID를 남김)은 없는 ID를 적는 것이 일이다
+    if f_ in ('id_rename.json','removed.json','edge_keys.json','as_of.json','wiki_insert_reviewed.json','missing_reviewed.json','noritsubushi_map.json'):continue
+    o_=set();_walk220(json.load(open(p_,encoding='utf-8')),o_)
+    rows+=[(f_,i_) for i_ in sorted(o_-_ok220)]
+put('K220 보정 파일이 가리키는 ID가 원본·DB·개명 표 어디에도 없음',rows,40)
+# K213 읽기가 있는 이름인데 한국어·영어에 한자·가나가 남음 (DB-07). K170은 출처가 ja_as_is인 행만 봐서 손으로 적은 행(node_fix의 黒田分岐 「黒田 분기점」)과
+# 그 노드 이름으로 만든 계통 이름(「宮古 분기점~黒田 분기점」)을 지나쳤다. 계통 이름은 「～」로 나눈 토막마다, 같은 일본어 이름의 노드에 읽기가 있는데 그 토막에 한자·가나가 남았는지 본다
+_cjk213=re.compile(r'[\u3040-\u30ff\u4e00-\u9fff]')
+rows=[(i_,x_,k_,l2_,_k170b[(i_,l2_)][0],_k170b[(i_,l2_)][2]) for (i_,lg_),(x_,k_,s_) in _k170b.items() if lg_=='ja' and k_ for l2_ in ('ko','en') if (i_,l2_) in _k170b and _cjk213.search(_k170b[(i_,l2_)][0] or '')]
+# 그 계통 위 노드 가운데 읽기가 있는 일본어 이름. 화물 전용(숨은) 노선의 계통은 화면에 나오지 않아 뺀다
+_jk213=collections.defaultdict(set)
+for r_,x_ in m.execute("select distinct s.route_id,s.node_id from route_stop s join route r on r.id=s.route_id join line l on l.id=r.line_id where l.rule_class is not 'hidden'"):
+    v_=_k170b.get((x_,'ja'))
+    if v_ and v_[1]:_jk213[r_].add(v_[0])
+_rn213=collections.defaultdict(dict)
+for i_,lg_,x_ in n.execute("select entity_id,lang,text from name where entity_type='route' and line_id is null and valid_from is null and valid_to is null"):_rn213[i_][lg_]=x_
+for i_,d_ in sorted(_rn213.items()):
+    pj_=(d_.get('ja') or '').split('～')
+    for l2_ in ('ko','en'):
+        px_=(d_.get(l2_) or '').split('~')
+        if len(px_)!=len(pj_):continue
+        rows+=[(i_,j_,None,l2_,y_,'route') for j_,y_ in zip(pj_,px_) if _cjk213.search(y_) and j_ in _jk213[i_]]
+put('K213 읽기가 있는 이름인데 한국어·영어에 한자·가나가 남음(출처 무관, 계통 이름 토막 포함)',rows,30)
 json.dump(R,open(os.path.join(B,'audit.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0,default=str)
 err={k:v['n'] for k,v in R.items() if v['n'] and v['lvl']=='err'};warn={k:v['n'] for k,v in R.items() if v['n'] and v['lvl']=='warn'}
 STRICT=os.environ.get('NORIORI_AUDIT_STRICT')=='1'
