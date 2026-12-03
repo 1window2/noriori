@@ -13,9 +13,7 @@ for a,b in json.load(open(os.path.join(IMP,'wiki','kana.json'),encoding='utf-8')
     if znorm(nm)[:2] not in znorm(t):continue
     KANA[a]=re.sub(r'(えき|ていりゅうじょう|ていりゅうしょ|でんてい)$','',b['kana']);KSRC[a]=('wiki',t)
 _kh=json.load(open(os.path.join(ROOT,'data','overrides','kana.json'),encoding='utf-8'));KANA.update(_kh);KSRC.update({a:('hand',) for a in _kh})
-_e=os.path.join(ROOT,'data','overrides','kana_est.json')
-if os.path.exists(_e):
-    _ke=json.load(open(_e,encoding='utf-8'));KANA.update(_ke);KSRC.update({a:('est',) for a in _ke})
+_ke=json.load(open(os.path.join(ROOT,'data','overrides','kana_est.json'),encoding='utf-8'));KANA.update(_ke);KSRC.update({a:('est',) for a in _ke})
 sdk={}
 for s in csv.DictReader(open(os.path.join(IMP,'stationdb','station.csv'),encoding='utf-8')):
     if s['name_kana'] not in('','NULL'):sdk.setdefault(znorm(s['name']),s['name_kana'])

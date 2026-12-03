@@ -1,6 +1,8 @@
 {
 "설명": "전수 대조 지적과 그 뒤 고친 것의 회귀 대조표. tools/dev/regression/run.py가 빌드 뒤 대조해 아직 남은 사례를 센다. 사례의 종류(kind)와 칸은 run.py judge()에 적혀 있다. 「(…)」로 적힌 기대값은 자리표시라 그쪽은 판정하지 않는다. normal이 있는 사례는 규칙상 정상이라 세지 않는다. 의도적으로 고치지 않는 사례는 normal에 사유를 적는다. same_as는 같은 내용이라 합친 지적 번호다. check 사례가 사용자 결정이 허용한 경고 검사(run.py RULE_OK)에만 걸리면 규칙상 정상으로 본다",
 "만든_방법": "1·2회차 사례는 그때의 지적과 감사 결과로 만들었고, 3회차부터는 고칠 때마다 손으로 더한다. 새 사례는 끝에 붙인다",
+"감시_기준": 13,
+"감시_설명": "ids가 빈 check 사례(그 꼴을 잡는 검사가 생겼다는 감시 사례)가 경고·보고 단계 검사에 아직 걸려 있는 수. data_hits가 있으면 그 대상이 걸려 있을 때, 없으면 검사 건수가 0이 아닐 때 감시 중이다. run.py가 이 수를 넘으면 실패한다. 줄면 기준을 내린다 (9회차 A02)",
 "cases": [
 {
 "id": "chubu_1-03",
@@ -18617,6 +18619,152 @@ null
 {"id": "r9b-reloc-haneda", "round": 9, "cause": "DB-14", "kind": "stop", "route": "r_keikyu_airport_line_anamori_inari_haneda_airport_keikyu_old", "node": "n_haneda_airport_keikyu_old", "valid_from": "1956-04-20", "valid_to": "1993-04-01", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): (初代)羽田空港 정차 끝 = 이전일(운휴 시작일의 역 폐지 사건은 마지막 운행 다음 날)"},
 {"id": "r9b-reloc-kaede-gap", "round": 9, "cause": "DB-14", "kind": "stop", "route": "r_yubari_line_noborikawa_branch", "node": "n_kaede_old", "valid_from": "1907-05-16", "valid_to": "1981-07-01", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): 楓（旧）는 실제 틈(1981-07-01 지선 폐지 ~ 1981-10-01 石勝線 개업)이라 그대로. moved.json gap"},
 {"id": "r9b-reloc-joban", "round": 9, "cause": "DB-14", "kind": "edgelife", "a": "n_komagamine", "b": "n_shinchi_old", "valid_from": "2011-03-12", "valid_to": "2016-12-10", "status": "suspended", "close_reason": "relocated", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): 5회차부터 남기던 常磐線 옛 선로는 그대로"},
-{"id": "r9b-a12-eba-km", "round": 9, "cause": "A12", "kind": "stopkm", "route": "r_eba_line", "node": "n_funairihyakumedoro", "km": 0.3, "basis": "끼운 노드의 km는 선형 위 투영 비율로 나눈다. 축척을 rules.plane(그 위도의 경도 1도 길이)로 재면 土橋–舟入百米道路는 349.95 m라 0.3(옛 고정 91 km/도 식은 0.4). 9회차 A12"}
+{"id": "r9b-a12-eba-km", "round": 9, "cause": "A12", "kind": "stopkm", "route": "r_eba_line", "node": "n_funairihyakumedoro", "km": 0.3, "basis": "끼운 노드의 km는 선형 위 투영 비율로 나눈다. 축척을 rules.plane(그 위도의 경도 1도 길이)로 재면 土橋–舟入百米道路는 349.95 m라 0.3(옛 고정 91 km/도 식은 0.4). 9회차 A12"},
+{
+"id": "r9c-kmperiod-zero",
+"round": 9,
+"cause": "R4A-01",
+"kind": "check",
+"ids": [
+"e_006844",
+"e_006845",
+"e_008007"
+],
+"checks": [
+"K222 기간 형식·순서(모든 기간 표: 읽을 수 없음·시작≥끝·원문과 lo/hi 어긋남)"
+],
+"basis": "마지막 기간 km가 칸 수명 끝까지 가면 뒤의 지금 km 행(시작 = 끝)은 내지 않는다. 京王線 初台–幡ヶ谷–笹塚 옛 선(1978-10-31)·志摩線 白木–五知(1993-09-11)의 길이 0 edge_km_period 행 3개. 9회차 R4A-01"
+},
+{
+"id": "r9c-province-shinanobashi",
+"round": 9,
+"cause": "N04",
+"kind": "nodename",
+"node": "n_shinanobashi",
+"lang": "en",
+"text": "Shinanobashi",
+"basis": "국명 글자 뒤가 꼬리 한자 하나(橋·町·島·堀·川·山)면 국명 접두가 아니라 한 지명이다(전에는 Shinano-Bashi). 9회차 N04"
+},
+{
+"id": "r9c-province-tosabori",
+"round": 9,
+"cause": "N04",
+"kind": "nodename",
+"node": "n_tosabori_4_chome",
+"lang": "en",
+"text": "Tosabori 4-chome",
+"basis": "꼬리 한자 뒤에 丁目가 오면 국명 접두가 아니다(전에는 Tosa-Bori 4-chome). 9회차 N04"
+},
+{
+"id": "r9c-province-mikawashima",
+"round": 9,
+"cause": "N04",
+"kind": "nmrow",
+"etype": "node",
+"node": "n_arakawa_nichome",
+"lang": "en",
+"text": "Mikawashima",
+"valid_to": "1961-XX-XX",
+"basis": "옛 이름 三河島(~1961)도 같은 규칙(전에는 Mikawa-Shima). 9회차 N04"
+},
+{
+"id": "r9c-province-kept-tajiri",
+"round": 9,
+"cause": "N04",
+"kind": "nodename",
+"node": "n_ise_tajiri",
+"lang": "en",
+"text": "Ise-Tajiri",
+"basis": "나머지가 지명으로 시작하면 국명 접두로 뗀다(그대로여야 하는 행). 9회차 N04"
+},
+{
+"id": "r9c-province-kept-minato",
+"round": 9,
+"cause": "N04",
+"kind": "nodename",
+"node": "n_rikuzenminato",
+"lang": "en",
+"text": "Rikuzen-Minato",
+"basis": "나머지 한 글자가 꼬리 한자가 아니면(港·関·庄·椿) 국명 접두로 뗀다(그대로여야 하는 행). 9회차 N04"
+},
+{
+"id": "r9c-mae-matsumae",
+"round": 9,
+"cause": "N05",
+"kind": "nodename",
+"node": "n_matsumae",
+"lang": "en",
+"text": "Matsumae",
+"basis": "두 글자 「X前」은 지명이라 -mae로 나누지 않는다(전에는 Matsu-mae). 9회차 N05"
+},
+{
+"id": "r9c-mae-tomamae",
+"round": 9,
+"cause": "N05",
+"kind": "nodename",
+"node": "n_tomamae",
+"lang": "en",
+"text": "Tomamae",
+"basis": "두 글자 「X前」(전에는 Toma-mae). 9회차 N05"
+},
+{
+"id": "r9c-oldname-arena",
+"round": 9,
+"cause": "N01",
+"kind": "nmrow",
+"etype": "node",
+"node": "n_hakodate_arena_mae",
+"lang": "en",
+"text": "Hakodate Arena-mae",
+"valid_to": "2025-12-01",
+"basis": "기간 있는 옛 이름에 영어 규칙을 두 번 거치면 외래어가 읽기 로마자로 되돌아갔다(Hakodatearina-mae). 외래어 낱말이 든 이름은 읽기 로마자에서 다시 만든다. 9회차 N01"
+},
+{
+"id": "r9c-linepiece-horinouchi",
+"round": 9,
+"cause": "N09",
+"kind": "archname",
+"aid": "a_horinochi_tramway",
+"lang": "en",
+"text": "Horinouchi Tramway",
+"basis": "노선 이름 조각의 읽기에는 그 조각 글자를 넘긴다(전에는 이름 전체라 장음이 한자 경계를 넘어 줄어 Horinochi). ID는 그대로다. 9회차 N09"
+},
+{
+"id": "r9c-linename-hasumachi",
+"round": 9,
+"cause": "N11",
+"kind": "nmrow",
+"etype": "node",
+"node": "n_hasumachi",
+"lang": "en",
+"text": "Hasumachi",
+"line": "l_toyamako_line",
+"basis": "노선 전용 이름 蓮町의 영어는 읽기의 괄호 부역명을 뗀 뒤 만든다(전에는 Hasumachibabakinenkoemmae). 9회차 N11"
+},
+{
+"id": "r9c-handrename-source",
+"round": 9,
+"cause": "G3-04",
+"kind": "nmrow",
+"etype": "node",
+"node": "n_toyohira_8_chome",
+"lang": "ja",
+"text": "豊平駅前",
+"valid_to": "1969-11-01",
+"source": "hand",
+"basis": "손 개칭 표(renames_hand.json)에서 온 옛 이름의 출처는 hand다(전에는 wikipedia). 9회차 G3-04"
+},
+{
+"id": "r9c-oldname-sportscenter",
+"round": 9,
+"cause": "N01",
+"kind": "nmrow",
+"etype": "node",
+"node": "n_kenchomae_akita_city",
+"lang": "en",
+"text": "Sports Center-mae",
+"valid_to": "1954-12-11",
+"basis": "옛 이름 スポーツセンター前은 공식 이름 바탕(known)으로 나뉜 값 그대로여야 한다. 외래어 옛 이름 고침(N01)이 이 행을 Supotsu Center-mae로 바꾸지 않는다. 9회차 N01"
+}
 ]
 }

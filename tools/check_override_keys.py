@@ -206,6 +206,9 @@ def _side(name):
     p=os.path.join(_PD,name)
     return {k:v for k,v in json.load(open(p,encoding='utf-8')).items() if k!='_'} if os.path.exists(p) else {}
 _base={k:set(v) for k,v in json.load(open(os.path.join(_PD,'_baseline.json'),encoding='utf-8')).items() if k!='_'}
+# 기준 목록의 딸린 갈래: source_patch 행(열쇠 'source_patch/<모듈>/<파일>'), 읽는 코드가 없는 칸('_unread_fields')
+_base_sp={k:_base.pop(k) for k in [k for k in _base if k.startswith('source_patch/')]}
+_base_uf=_base.pop('_unread_fields',set())
 # 절대 경로(URL 안의 /home/ 은 빼고)와 구간 번호. 곁 파일의 구간 번호는 remap_edges.py가 보정으로 읽어 번호를 옮기므로 본 파일에 없는 번호를 적지 않는다
 _abs=re.compile(r'(?:(?<![\w.\-/:~])|(?<=file://))/(?:Users|Volumes|private|home)/')
 _eno=re.compile(r'(?<![A-Za-z0-9_])e_\d{6}(?!\d)')
@@ -234,6 +237,56 @@ for name in _names:
         _own=set(_eno.findall(open(os.path.join(ROOT,'data','overrides',name),encoding='utf-8').read()))
         _bad['곁 파일에 본 파일에 없는 구간 번호(remap_edges.py가 보정으로 읽음)']+=[(name,e) for e in sorted(set(_eno.findall(open(os.path.join(_PD,name),encoding='utf-8').read()))-_own)]
 _bad['기준 목록(_baseline.json)의 낡은 행(근거가 생겼거나 행이 없어짐: 목록에서 지울 것)']+=[(n,'파일이 없거나 (가)가 아님') for n in sorted(_base) if n not in _names or n in _NA+_DA]
+# ---- source_patch 행의 근거 칸 (9회차 O01). 원본과 같은 꼴로 얹는 보정 행(data/overrides/source_patch/<모듈>/*.yaml)도 손 보정이라 행마다 why가 있어야 한다.
+# 지금까지 why 없이 들어온 행은 기준 목록에 행 지문(파일#행 내용의 해시)으로 묶어 두고 새 행부터 막는다. 행을 고치면 지문이 바뀌므로 그때 why를 적어야 한다
+import hashlib
+_SPD=os.path.join(ROOT,'data','overrides','source_patch');_nsp=0;_seen_sp=collections.defaultdict(set)
+for _mod in sorted(os.listdir(_SPD)):
+    if not os.path.isdir(os.path.join(_SPD,_mod)):continue
+    for _f in sorted(os.listdir(os.path.join(_SPD,_mod))):
+        if not _f.endswith('.yaml'):continue
+        _k=f'source_patch/{_mod}/{_f}'
+        for _l in open(os.path.join(_SPD,_mod,_f),encoding='utf-8'):
+            if not _l.startswith('- '):continue
+            _x=json.loads(_l[2:]);_nsp+=1
+            if _x.get('patch') not in ('add','replace','drop'):_bad['source_patch 행의 patch 칸이 add·replace·drop이 아님'].append((_k,_l[:60]))
+            _w=_x.get('why')
+            if isinstance(_w,str) and len(_w)>=8:
+                if _abs.search(_w):_bad['근거 글에 절대 경로'].append((_k,_l[:60]))
+                continue
+            _h=hashlib.md5(json.dumps({a:b for a,b in _x.items() if a!='why'},ensure_ascii=False,sort_keys=True).encode()).hexdigest()[:10];_seen_sp[_k].add(_h)
+            if _h not in _base_sp.get(_k,set()):_bad['근거(why) 없는 새 source_patch 행(why를 적을 것)'].append((_k,_l[:80]))
+_bad['기준 목록(_baseline.json)의 낡은 행(근거가 생겼거나 행이 없어짐: 목록에서 지울 것)']+=[(k,h) for k,v in sorted(_base_sp.items()) for h in sorted(v-_seen_sp.get(k,set()))]
+# ---- 읽는 코드가 없는 칸 (9회차 O03). 보정 행의 칸 이름이 tools 코드 어디에도 따옴표 글자로 나오지 않으면 그 칸은 결과에 닿지 않는다(node_split keep_lines,
+# n05_fix stop_open_range 등). 근거·메모 칸은 뺀다. 지금까지의 38종은 기준 목록(_unread_fields)에 두고 새로 생기는 칸부터 막는다.
+# 열쇠의 반 이상이 ID·이름 꼴인 사전은 자료 값이 열쇠인 표라 건너뛰고 값만 본다
+_code=''.join(open(p,encoding='utf-8').read() for pat in ('*.py','dev/*.py','dev/regression/*.py') for p in sorted(glob.glob(os.path.join(ROOT,'tools',pat))) if os.path.basename(p)!='check_override_keys.py')
+_DOC={'why','note','source','src','evidence','basis','설명','쓰는 곳','_','url','ref','checked','revid','title','comment','memo','reason','hold_reason','verdict','item','sources','근거'}
+def _fields(x,path,acc):
+    if isinstance(x,dict):
+        ks=list(x)
+        if ks and sum(1 for k in ks if re.match(r'^(n|l|r|o|e|a|s|hub|g)_[0-9a-z_]+',k) or re.search(r'[^\x00-\x7f]|\|',k))>=len(ks)*0.5:
+            for v in x.values():_fields(v,path,acc)
+        else:
+            for k,v in x.items():
+                # 칸 이름은 소문자 식별자 꼴만(영어 이름·한자 같은 자료 값 열쇠는 칸이 아니다)
+                if re.fullmatch(r'[a-z][a-z0-9_]*',k):acc.add((path,k))
+                _fields(v,path+'.'+k if path else k,acc)
+    elif isinstance(x,list):
+        for v in x:_fields(v,path,acc)
+_uf=set()
+for name in _names:
+    if name in ('kanji_readings.json','wikidata_labels.json'):continue
+    d=_ov(name);acc=set()
+    if name=='hand_tables.json':
+        for t,v in d['tables'].items():
+            a2=set();_fields(v.get('값'),'',a2);acc|={(t+('.'+pa if pa else ''),k) for pa,k in a2}
+    else:_fields(d,'',acc)
+    for pa,k in acc:
+        if k in _DOC or k.startswith('_') or k.endswith(('_why','_note','_src','_source')) or '_why_' in k:continue
+        if ("'"+k+"'") not in _code and ('"'+k+'"') not in _code:_uf.add(f'{name}:{pa+"." if pa else ""}{k}')
+_bad['읽는 코드가 없는 새 칸(도구가 읽게 하거나 메모면 _로 시작하는 이름·note 칸으로)']+=sorted(_uf-_base_uf)
+_bad['기준 목록(_baseline.json)의 낡은 행(근거가 생겼거나 행이 없어짐: 목록에서 지울 것)']+=[('_unread_fields',k) for k in sorted(_base_uf-_uf)]
 _bad['곁 파일의 떠도는 행(보정 파일에 없는 열쇠)']+=[(os.path.basename(f),'보정 파일이 없음') for f in sorted(glob.glob(os.path.join(_PD,'*.json'))) if os.path.basename(f) not in _names+['_baseline.json']]
 _bad={k:list(dict.fromkeys(v)) for k,v in _bad.items() if v}
 if _bad:
@@ -241,4 +294,4 @@ if _bad:
         print(k,len(v))
         for x in v[:20]:print('  ',*x) if isinstance(x,tuple) else print('  ',x)
     sys.exit(f'보정 행의 근거 자리 검사에 걸렸습니다: {sum(len(v) for v in _bad.values())}')
-print(f'보정 행 근거: (가) {_nrow}행 모두 근거 있음(기준 목록에 남은 근거 미상 {sum(len(v) for v in _base.values())}행), (나) 머리 설명 {len(_NA)}개 파일')
+print(f'보정 행 근거: (가) {_nrow}행 모두 근거 있음(기준 목록에 남은 근거 미상 {sum(len(v) for v in _base.values())}행), (나) 머리 설명 {len(_NA)}개 파일, source_patch {_nsp}행(기준 목록의 why 없는 행 {sum(len(v) for v in _base_sp.values())}), 읽는 코드 없는 칸 {len(_base_uf)}종(기준 목록)')

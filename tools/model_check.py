@@ -23,6 +23,7 @@ RULES={
  'backup_verify':'새 백업을 다시 읽어 확인한 뒤 회전',
  'rotate_noop':'옛 백업은 병합해도 바뀌는 게 없을 때만 지움',
  'rotate_readable':'읽지 못한 백업은 지우지 않음',
+ 'premerge_hold':'병합 직전 스냅샷은 회전 3번 동안 지우지도 세지도 않음',
  'stamp_mono':'updated_at은 그 행에서 앞으로만 감',
  'undo_apply':'되돌리기도 새 변경으로 적용',
 }
@@ -47,7 +48,7 @@ class World:
     def __init__(s):
         s.d=Disk();s.rules=1;s.schema=1;s.asset=1;s.pack=None;s.intent={};s.vers={};s.ed=1
         s.uver=1;s.migbad=False;s.locked=False       # 앱의 user_version, 이 릴리스의 마이그레이션이 실패하는가, 복원 전용 화면
-        s.ext=[];s.backed={}                         # 앱을 지워도 남는 백업 폴더, 어떤 온전한 파일에 들어간 적 있는 값
+        s.ext=[];s.backed={};s.pre=[]                # 앱을 지워도 남는 백업 폴더, 어떤 온전한 파일에 들어간 적 있는 값, 지금까지 남긴 병합 직전 스냅샷
         s.claim={};s.clock=0;s.seq=0;s.gen=0;s.last=None;s.snaps=[]  # 마지막 백업이 약속한 내용, 기기 시계, 실제 입력 순서, 새 ID 세대, 되돌릴 변경, 수동 백업
     def snap(s):
         d=s.d;return copy.deepcopy(dict(rows=d.rows,cache=d.cache,key=d.key,uver=d.uver))
@@ -141,17 +142,30 @@ def autobackup(w,good=True):
     """쓰고, 다시 읽어 확인하고, 병합해도 바뀌는 게 없는 옛 파일만 지운다"""
     d=w.d
     if not d.folder:return
-    f=dict(rows=copy.deepcopy(d.rows),whole=good,avail=True);w.ext.append(f);yield
+    f=dict(rows=copy.deepcopy(d.rows),whole=good,avail=True);w.ext.append(f)
+    if good:
+        for x in w.ext[:-1]:
+            if x.get('pre'):x['after']+=1                # 그 스냅샷 뒤에 쓴 온전한 보통 백업 수(규칙과 따로 센다. 파일이 놓인 순간에 센다)
+    yield
     if not good and F.backup_verify:w.ext.remove(f);yield;return
     w.claim={k:r[1] for k,r in d.rows.items()}           # 설정 화면의 마지막 백업 시각이 약속하는 내용
     if good:
         for k,r in d.rows.items():w.backed[k]=max(w.backed.get(k,0),r[1])
     ok=lambda x:x['whole'] and x['avail']                # 앱이 아는 것은 지금 읽혔는지뿐이다
-    while sum(map(ok,w.ext))>3:
-        old=w.ext[:-1]
+    # 병합 직전 스냅샷은 뒤에 놓인 읽을 수 있는 보통 파일이 3개 이하인 동안 지우지도 세지도 않는다
+    # (packages/noriori_core/lib/src/backup/rotation.dart _heldPremerge·rotationVictims와 같은 규칙. 세면 그만큼 보통 백업이 먼저 밀려 나간다)
+    def held(i):
+        return F.premerge_hold and w.ext[i].get('pre') and sum(1 for y in w.ext[i+1:] if ok(y) and not y.get('pre'))<=3
+    cut=False
+    while sum(1 for i,x in enumerate(w.ext) if ok(x) and not held(i))>3:
+        old=[x for i,x in enumerate(w.ext[:-1]) if not held(i)]
         c=[x for x in old if ok(x) and merge_noop(w,x) or not ok(x) and not F.rotate_readable] if F.rotate_noop else old
         if not c:break
-        w.ext.remove(c[0]);yield
+        w.ext[:]=[x for x in w.ext if x is not c[0]];cut=True;yield
+    # 규칙과 따로 본다: 뒤에 쓴 보통 백업이 3개 이하인 스냅샷은 남아 있어야 하고, 그런 스냅샷을 세어 보통 백업을 3개 밑으로 밀어내면 안 된다
+    young=lambda x:x.get('pre') and x['after']<=3
+    assert all(any(s is x for x in w.ext) for s in w.pre if young(s)),'병합 직전 스냅샷을 일찍 지움'
+    assert not cut or sum(1 for x in w.ext if ok(x) and not young(x))>=3,'스냅샷을 세어 보통 백업이 밀려남'
 def reinstall(w):
     """앱 폴더가 통째로 사라지고 백업 폴더만 남는다. 같은 폴더를 골랐지만 복원은 아직 안 했다"""
     w.d=Disk();w.d.uver=w.uver;w.intent={};w.vers={};w.gen+=1;w.last=None
@@ -257,6 +271,9 @@ def run(seed):
             if good and r.random()<.5:src=r.choice(good)['rows']
             def job():
                 if F.merge_restore:
+                    # 병합 직전 스냅샷: 병합이 기록을 덮거나 삭제 표시로 바꿔도 되돌릴 사본을 백업 폴더에 남긴다
+                    if d.folder:
+                        ps=dict(rows=copy.deepcopy(d.rows),whole=True,avail=True,pre=True,after=0);w.ext.append(ps);w.pre.append(ps);yield
                     for x,row in src.items():
                         w.expect(x,row)
                         if x not in d.rows or row[1]>d.rows[x][1]:
@@ -291,10 +308,11 @@ def suite(n):
 
 if __name__=='__main__':
     if '--mutate' in sys.argv:
-        suite(1500);lost=[]
+        # 병합 직전 스냅샷이 백업 폴더에 끼면서 bump_delete 변이가 1,507번째 씨앗에서야 잡힌다. 씨앗 수를 3,000으로 둔다
+        suite(3000);lost=[]
         for k,text in RULES.items():
             F=Flags(k)
-            try:suite(1500);lost.append(k);print('  못 잡음',k,text)
+            try:suite(3000);lost.append(k);print('  못 잡음',k,text)
             except AssertionError as e:print('  잡음',k,'→',str(e)[:40])
         F=Flags();print('규칙',len(RULES),'못 잡음',len(lost));sys.exit(1 if lost else 0)
     n=int(sys.argv[1]) if len(sys.argv)>1 else 40000

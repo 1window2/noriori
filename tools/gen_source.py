@@ -44,13 +44,10 @@ for a,b in json.load(open(os.path.join(IMP,'wiki','kana.json'),encoding='utf-8')
     nm=a.split(':',1)[1];t=b['title']
     if znorm(nm)[:2] not in znorm(t):continue
     KANA[a]=re.sub(r'(えき|ていりゅうじょう|ていりゅうしょ|でんてい)$','',b['kana']);KSRC[a]=('wiki',t)
-_k=os.path.join(ROOT,'data','overrides','kana.json')
-if os.path.exists(_k):
-    _kh=json.load(open(_k,encoding='utf-8'));KANA.update(_kh);KSRC.update({a:('hand',) for a in _kh})
+# 추적하는 보정 파일은 있는지 묻지 않고 읽는다(없으면 멈춤). 감싸 두면 파일 이름이 바뀌거나 빠졌을 때 규칙이 소리 없이 꺼진다 (9회차 G3-19·B2-06)
+_kh=ovr('kana.json');KANA.update(_kh);KSRC.update({a:('hand',) for a in _kh})
 NAMEKO=ovr('names_ko.json')
-_e=os.path.join(ROOT,'data','overrides','kana_est.json')
-if os.path.exists(_e):
-    _ke=json.load(open(_e,encoding='utf-8'));KANA.update(_ke);KSRC.update({a:('est',) for a in _ke})
+_ke=ovr('kana_est.json');KANA.update(_ke);KSRC.update({a:('est',) for a in _ke})
 # N05 노선 표의 역 읽기는 그 노선 열쇠로 둔다. 이름 열쇠는 같은 글자에 읽기가 하나뿐일 때만 (平野町 ひらのまち·ひらのちょう, 2회차 종합 K13)
 N5ST={(x.get('cn') or '')+'|'+n5name(x['t']):x.get('kana',{}) for x in N5}
 _n5r=collections.defaultdict(set)
@@ -66,7 +63,7 @@ for x in N5:
     for a,k in x.get('kana',{}).items():
         if 'node:'+a not in KANA:KANA['node:'+a]=k;KSRC['node:'+a]=('n05',set())
         if KSRC.get('node:'+a,('',))[0]=='n05' and kata2hira(KANA['node:'+a])==kata2hira(k):KSRC['node:'+a][1].add(x.get('cn') or '')
-OPKO=ovr('operators_ko.json') if os.path.exists(os.path.join(ROOT,'data','overrides','operators_ko.json')) else {}
+OPKO=ovr('operators_ko.json')
 SD=list(csv.DictReader(open(DB+'/station.csv',encoding='utf-8')))
 SL=list(csv.DictReader(open(DB+'/line.csv',encoding='utf-8')))
 REG=list(csv.DictReader(open(DB+'/register.csv',encoding='utf-8')))
@@ -139,7 +136,7 @@ NOSD={tuple(x) for x in HT['NOSD']}
 POSFIX={k:(v['lat'],v['lon'],v['src'],v['pref']) for k,v in HT['POSFIX'].items()}
 LINEOPEN=HT['LINEOPEN']
 BYLINEKO=HT['BYLINEKO']
-SUSPENDED=ovr('suspended.json')
+SUSPENDED=ovr('suspended.json');_susp_used=set()
 JAFIX=HT['JAFIX']
 N02AL=HT['N02AL']
 STOPCLOSE=HT['STOPCLOSE']
@@ -296,7 +293,8 @@ for p in parts:
             if not x.get('hold') and not x.get('_done') and old_site(p,x):x['_done']=True;placed_old+=1
             continue
         nm=znorm(x['name'])
-        if any(o.nm==nm for o in p.st):continue
+        # 이미 그 부품에 있는 역도 「쓰인 행」이다(원본 표나 다른 보정이 먼저 넣음)
+        if any(o.nm==nm for o in p.st):x['_seen']=True;continue
         # 앞뒤 역은 지금 역으로 찾는다. 같은 이름 옛 자리(鎌倉【旧】)를 잡으면 끝 너머에 끼워진다
         a=next((o for o in p.st if o.nm==znorm(x['prev'] or '') and not o.old),None)
         b=next((o for o in p.st if o.nm==znorm(x['next'] or '') and not o.old),None)
@@ -319,10 +317,13 @@ for p in parts:
         # 읽기 근거가 없는 역은 행에 임시 공개 ID를 둔다. 화면 이름은 일본어 표기 그대로다 (명세 결정 6)
         if x.get('id'):o.force_id=x['id']
         o.skip_nb=bool(x.get('skip_neighbor_check'))
-        p.st.insert(pos,o);placed+=1
+        p.st.insert(pos,o);placed+=1;x['_seen']=True
 _miss={id(x):(x,why) for x,why in old_skip if not x.get('_done') and not x.get('hold')}
 print('옛 역 삽입',placed,'옛 자리',placed_old,'못 넣음',len(_miss))
 for x,why in _miss.values():print('  옛 자리 못 넣음',x['line'],x['name'],why)
+# 끼우는 행(old 아님)이 어느 부품에도 들어가지 않았으면 멈춘다: 앞뒤 역 이름이 부품에 없거나 km가 어긋난 죽은 행이다. 판정이 남은 행은 hold에 사유를 적는다 (9회차 G3-05)
+_dead=[(x['family'],x['line'],x['name'],x.get('prev'),x.get('next')) for v_ in by_pl.values() for x in v_ if not x.get('old') and not x.get('hold') and not x.get('_seen')]
+if _dead and ONLY is None:raise SystemExit(f'wiki_insert.json의 끼우는 행이 어느 노선에도 들어가지 않았습니다({len(_dead)}). 앞뒤 역 이름·km를 고치거나 행을 지우거나 hold에 사유를 적을 것: {_dead}')
 def want(p):
     if ONLY is None:return True
     if p.g=='jr':return f'jr{p.c}' in ONLY or 'jr' in ONLY
@@ -452,9 +453,13 @@ for p in parts:
             o.key=o.key+'#'+str(len(prevsame))
         find(o.key)
 # 두 표에 다른 이름으로 나오는 같은 역 (hand_tables SAME_NODE. 島原外港=島原港). 노선 이름을 |로 이으면 여러 노선의 같은 역이다 (三国線 金津=北陸本線 芦原温泉)
+_pn={p.name for p in parts}
 for nm_,a_,b_,_ in HT['SAME_NODE']:
     ks=[o.key for p in parts if p.name in nm_.split('|') for o in p.st if o.nm in(znorm(a_),znorm(b_)) and not o.hidden]
     for k_ in ks[1:]:union(ks[0],k_)
+    # 노선 이름 토막이 어느 부품 이름과도 안 맞거나 합칠 역이 둘이 안 되면 죽은 행이다. 조용히 지나가지 않는다 (9회차 G3-05)
+    _dp=[t_ for t_ in nm_.split('|') if t_ not in _pn]
+    if _dp and len(ks)<2 and ONLY is None:raise SystemExit(f'hand_tables SAME_NODE 행이 쓰이지 않습니다: {nm_} {a_}={b_} (없는 노선 이름 토막 {_dp}, 맞은 역 {len(ks)})')
 # 사업자별로 나뉜 공용 선로(hand_tables SHARED_TRACK, 2회차 결정 U03): 두 노선이 함께 쓰는 구간의 역은 한 노드, 칸은 물리 칸 하나(+노선·사업자마다 멤버십 행)다
 # (都営三田線·東京メトロ南北線 目黒–白金高輪, JR·のと鉄道 七尾–和倉温泉, JR 伯備線·井原鉄道 総社–清音, JR·南海 りんくうタウン–関西空港) (3회차 kanto_2-007, 8회차 W1b)
 for nm_,sts_,_ in HT.get('SHARED_TRACK',[]):
@@ -1386,6 +1391,7 @@ for lk,ps,ch in line_rel:
                 nms_={t_ for s_ in part.st for t_ in (s_.name,s_.nm,znorm(s_.name))}
                 for x in (SUSPENDED.get(part.name+'@old',[]) if alt or getattr(c,'oldalign',False) else SUSPENDED.get(part.name,[])+SUSPENDED.get(f'{part.name}|{part.cn}',[])+part.x_susp):
                     if not(({x[0],znorm(x[0])}&nms_) and ({x[1],znorm(x[1])}&nms_)):continue
+                    _susp_used.add(id(x))
                     for a,b,d in spans(c,part,[[f'{x[0]}～{x[1]}','0',x[2]]]):
                         o_={'route':rid} if owned else {}
                         EV.append((fam,dict(date=d,type='suspend',line=l,edges=spec(c,a,b-1,alt).split(','),source='hand',**o_)))
@@ -1713,6 +1719,8 @@ for n in nodes.values():
                 _bk=OLDKANA0.get(n['id']+'|'+_bs) or (NFIX0.get(n['id'],{}).get('kana') or n['kana'] if znorm(_bs)==znorm(n['name']) else None)
                 if _bk:kk=kata2hira(_bk).replace(' ','')+{'臨時乗降場':'りんじじょうこうじょう','仮乗降場':'かりじょうこうじょう','乗降場':'じょうこうじょう','仮停車場':'かりていしゃじょう'}[_mt.group(1)]
         if kk:kk=kata2hira(kk).replace(' ','')
+        # 읽기에 붙은 괄호 부역명은 이 노선 표기에 괄호가 없으면 여기서 뗀다. 뒤에서 떼면 영어가 부역명 읽기까지 붙여 만들어진다(蓮町 Hasumachibabakinenkoemmae, 9회차 N11)
+        if kk and not re.search('[（(]',lab):kk=re.sub(r'[（(].*?[)）]','',kk)
         if kk and lab.endswith('駅') and not kk.endswith('えき'):kk+='えき'
         add('node',n['id'],'ja',lab,source=n['by_src'][(lab,lk_)],line=lid[lk_],kana=kk,_lab=lab)
         if lab in BYLINEKO:add('node',n['id'],'ko',BYLINEKO[lab],source='hand',line=lid[lk_],checked=TODAY,_lab=lab)
@@ -1782,13 +1790,11 @@ _r=os.path.join(CAND,'renames.json')
 RN=json.load(open(_r,encoding='utf-8')) if os.path.exists(_r) else {}
 RNH=ovr('renames_hand.json')
 # N05 연도 기록의 개칭 (tools/n05_history.py, 재설계 2단계). 위키 개칭이 없는 것만 쓰고 날짜는 연도 범위
-_rn5=os.path.join(ROOT,'data','overrides','renames_n05.json')
-RN05={k:[r[:3] for r in v] for k,v in json.load(open(_rn5,encoding='utf-8')).items()} if os.path.exists(_rn5) else {}
+RN05={k:[r[:3] for r in v] for k,v in ovr('renames_n05.json').items()}
 OLDFIX=ovr('old_names_fix.json')
 OLDNAMES=ovr('old_names.json')
 # 일본어 위키에 적힌 옛 역 이름의 읽기 (tools/old_name_kana.py). 한국어·영어 옛 이름을 이 읽기로 만든다
-_ok=os.path.join(ROOT,'data','overrides','old_names_kana.json')
-OLDKANA={k:v['kana'] for k,v in json.load(open(_ok,encoding='utf-8')).items() if v.get('kana')} if os.path.exists(_ok) else {}
+OLDKANA={k:v['kana'] for k,v in ovr('old_names_kana.json').items() if v.get('kana')}
 # N05 손 대조 표(n05_fix.json)의 개칭 행 {name, kana, now}에 적힌 옛 이름 읽기. 위키 역 표에서 옮긴 읽기라 같은 표의 역 읽기(auto:n05_line)와 같은 근거다.
 # 옛 이름 행에 넘기지 않아 山王筋(→山王) 등 9곳이 읽기 없이 남았다 (5회차 신뢰도 전수 R1 2026-11-24). 같은 (옛 이름, 지금 이름)에 읽기가 갈리면 쓰지 않는다
 _N05K={}
@@ -1985,7 +1991,8 @@ for n in nodes.values():
             # 사람이 확인한 옛 이름의 읽기·한국어·영어 (data/overrides/old_names.json, 재평가 ST4-12). 한국어·영어 화면도 그 시절 이름을 보인다
             on_=OLDNAMES.get(n['id']+'|'+old)
             ok_=OLDKANA.get(n['id']+'|'+old) or N05OLDKANA.get((old,JAFIX.get(n['id'],n0)))
-            add('node',n['id'],'ja',old,source='n05' if t=='n05' else 'wikipedia',line=rl_,valid_from=f,valid_to=to,kana=on_['kana'] if on_ else ok_)
+            # 손 개칭 표(renames_hand.json)에서 온 옛 이름은 출처가 hand다. 전에는 n05가 아니면 모두 wikipedia로 나갔다 (9회차 G3-04)
+            add('node',n['id'],'ja',old,source=t if t in ('n05','hand') else 'wikipedia',line=rl_,valid_from=f,valid_to=to,kana=on_['kana'] if on_ else ok_)
             old_alias.append(dict(entity_type='node',id=n['id'],lang='ja',text=old,kind='old_title'))
             if on_:
                 add('node',n['id'],'ko',on_['ko'],source='hand',line=rl_,valid_from=f,valid_to=to,checked=TODAY)
@@ -2263,8 +2270,10 @@ for r_,ns_ in _rn.items():
         if x_ in JA_ and not JA_[x_].endswith('（旧）'):by_[JA_[x_]].append(x_)
     for t_,v_ in by_.items():
         if len(v_)!=2:continue
-        a_,b_=sorted(v_,key=lambda x_:_cs.get((r_,x_),'9999-99-99'))
-        if _cs.get((r_,a_),'9')<_cs.get((r_,b_),'9999-99-99'):_oldm.add(a_)
+        # 닫힌 날이 없는 쪽의 기본값은 정렬·비교 모두 같은 값으로 둔다. 전에는 정렬은 '9999-99-99'·비교는 '9'라 둘 다 안 닫힌 쌍이면 집합 순서로
+        # 먼저 나온 쪽에 （旧）가 붙을 수 있었다(실행마다 해시 씨앗이 달라 결과가 흔들림). 둘 다 끝나지 않았으면 가르지 않는다 (9회차 G3-08)
+        a_,b_=sorted(v_,key=lambda x_:(_cs.get((r_,x_),'9999-99-99'),x_))
+        if _cs.get((r_,a_),'9999-99-99')<_cs.get((r_,b_),'9999-99-99'):_oldm.add(a_)
 # 계통이 달라도 같은 노선에 지금 이름이 같은 역 둘이면 먼저 끝난 쪽이 옛 역이다(東北本線 山線의 옛 松島와 海線의 松島, 3회차 tohoku_2-013, 9회차 N).
 # 노선에서 끝난 날은 그 노선 모든 계통의 정차 폐지 가운데 늦은 날이다(한 계통이라도 아직 서면 끝나지 않음)
 _lnn=collections.defaultdict(lambda:collections.defaultdict(list))
@@ -2345,6 +2354,9 @@ for g_ in ovr('line_gauge.json')['rows']:
         continue
     linesout[g_['line']].setdefault('gauge',[]).append({k:v for k,v in dict(from_node=g_.get('from_node'),to_node=g_.get('to_node'),gauge=g_.get('gauge'),system=g_['system'],valid_from=g_.get('valid_from'),valid_to=g_.get('valid_to') or 'ongoing',source='; '.join(g_.get('evidence') or [])).items() if v is not None})
 # ---- 쓰기
+# 운휴 표(suspended.json)의 행은 어느 노선 부품에서든 한 번은 맞아야 한다. 노선 이름 열쇠나 역 이름이 부품에 없으면 조용히 건너뛰던 죽은 행이다 (9회차 G3-05)
+_sd=[(k_,x_[:3]) for k_,v_ in SUSPENDED.items() if isinstance(v_,list) for x_ in v_ if isinstance(x_,list) and id(x_) not in _susp_used]
+if _sd and ONLY is None:raise SystemExit(f'suspended.json의 행이 어느 노선에도 맞지 않습니다({len(_sd)}). 노선 이름 열쇠·역 이름을 고치거나 행을 지울 것: {_sd}')
 if os.path.isdir(SRC):shutil.rmtree(SRC)
 fam=lambda x:'jr' if x=='jr' else 'private'
 dump('operators/operators.yaml',[{k:v for k,v in o.items()} for o in ops.values()],'사업자')

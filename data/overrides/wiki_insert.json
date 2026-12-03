@@ -1022,7 +1022,8 @@
 "prev_km": 42.0,
 "next": "新正",
 "next_km": 40.7,
-"why": "1950~1969 폐지 옛 역. 노선도와 역 문서로 이 노선의 여객역임을 확인 (docs/research/insert-check-2026-11-06.md, WRONG_PLACE)"
+"why": "1950~1969 폐지 옛 역. 노선도와 역 문서로 이 노선의 여객역임을 확인 (docs/research/insert-check-2026-11-06.md, WRONG_PLACE)",
+"hold": "앞 역 諏訪(1956 전 옛 경로의 역)가 지금 名古屋線 표에 없어 어디에도 끼워지지 않는다. 옛 四日市·諏訪 경로를 넣을지는 사실 조사 뒤 결정(9회차 G3-05, docs/research/audit9-open.csv). 그때까지 끼우지 않는 행으로 둔다"
 },
 {
 "family": "pnankai_electric_railway",

@@ -572,7 +572,7 @@ def _parent_key(key):
     """손 대조 표에서 이 항목을 「부모 항목 + 공백 + 부제」로 품는 가장 긴 다른 항목(넣는 항목만). 없으면 None"""
     global _FIXK
     if _FIXK is None:
-        _F=json.load(open(FIXF,encoding='utf-8'))['lines'] if os.path.exists(FIXF) else {}
+        _F=json.load(open(FIXF,encoding='utf-8'))['lines']
         _FIXK={k for k,v in _F.items() if v.get('verdict','skip' if v.get('kind')=='skip' else 'ok')=='ok' and not v.get('join_at')}
     ps=[k for k in _FIXK if key.startswith(k+' ') and k!=key]
     return max(ps,key=len) if ps else None
@@ -664,7 +664,7 @@ def group_of(G,f):
     return next((x for x in G if x['names']==want),None) or next((x for x in G if any(n in x['names'] for n in want)),None)
 def apply_fix(G,GROUP,out,rep,CO):
     """손 대조 표를 자동 대조 결과 위에 얹는다. 표에 없는 노선은 자동 결과를 그대로 둔다"""
-    if not os.path.exists(FIXF):return out,rep
+    # 손 대조 표(n05_fix.json)는 추적 파일이라 없으면 멈춘다. 감싸 두면 손 대조 520노선이 소리 없이 빠진다 (9회차 G3-19)
     FIX=json.load(open(FIXF,encoding='utf-8'))['lines']
     # 2차 대조의 kind: line·join은 넣는 항목, skip은 넣지 않는 항목(판정 근거로만 남김)
     for f in FIX.values():f.setdefault('verdict','skip' if f.get('kind')=='skip' else 'ok')

@@ -1919,7 +1919,7 @@
 - {"entity_type": "route", "id": "r_urushio_line", "lang": "en", "text": "Shimo-Kamoo~Shimo-Yamada", "source": "rule"}
 - {"entity_type": "route", "id": "r_kamiyamada_line", "lang": "en", "text": "Iizuka~Buzen Kawasaki", "source": "rule"}
 - {"entity_type": "route", "id": "r_esashi_line", "lang": "en", "text": "Goryōkaku~Esashi", "source": "rule"}
-- {"entity_type": "route", "id": "r_matsumae_line", "lang": "en", "text": "Kikonai~Matsu-mae", "source": "rule"}
+- {"entity_type": "route", "id": "r_matsumae_line", "lang": "en", "text": "Kikonai~Matsumae", "source": "rule"}
 - {"entity_type": "route", "id": "r_kaikyo_line", "lang": "en", "text": "Naka-Oguni~Kikonai", "source": "rule"}
 - {"entity_type": "route", "id": "r_setana_line", "lang": "en", "text": "Kunnui~Setana", "source": "rule"}
 - {"entity_type": "route", "id": "r_horonai_line", "lang": "en", "text": "Iwamizawa~Horonai", "source": "rule"}
@@ -2494,7 +2494,7 @@
 - {"entity_type": "route", "id": "r_obihirobu_line_obihiroodori_branch", "lang": "en", "text": "Shin'obihiro~Obihiroodori", "source": "rule"}
 - {"entity_type": "route", "id": "r_yaita_line", "lang": "en", "text": "Shin-takatoku~Yaita", "source": "rule"}
 - {"entity_type": "route", "id": "r_sendai_railway_line", "lang": "en", "text": "Shakitasendai~Nishi-Furukawa", "source": "rule"}
-- {"entity_type": "route", "id": "r_heisaka_branch_line", "lang": "en", "text": "Nishio~Minato-mae", "source": "rule"}
+- {"entity_type": "route", "id": "r_heisaka_branch_line", "lang": "en", "text": "Nishio~Minatomae", "source": "rule"}
 - {"entity_type": "route", "id": "r_hirose_line", "lang": "en", "text": "Arashima~Izumohirose", "source": "rule"}
 - {"entity_type": "route", "id": "r_takatomi_line", "lang": "en", "text": "Nagarakitamachi~Takatomi", "source": "rule"}
 - {"entity_type": "route", "id": "r_kujukuri_railway_line", "lang": "en", "text": "Togane~Kazusa-Katakai", "source": "rule"}

@@ -100,7 +100,8 @@ def split_words_en(ja,kana):
                 kh,kt=k.split(reading,1)
                 jh,jt=j.split(token,1)
                 return go(jh,kh)+[english]+go(jt,kt)
-        return [titled(k,ja)]
+        # 조각 읽기에는 그 조각 글자를 넘긴다. 이름 전체를 넘기면 한자 정렬이 실패해 장음이 한자 경계를 넘어 줄었다(堀之内軌道 Horinochi → Horinouchi, 9회차 N09)
+        return [titled(k,j)]
     parts+=go(ja_left,kana_left)
     if tail_en:parts.append(tail_en)
     # 사명 꼬리와 노선 낱말이 겹치면(箱根登山鉄道鉄道線 → … Railway Railway Line) 바로 이어 같은 낱말은 하나만 둔다
@@ -220,7 +221,7 @@ def main():
             if len(parts)==2 and len(reads)==2 and parts[1].endswith('支線') and reads[1].endswith('しせん'):
                 # 본선 이름 뒤에 갈래를 적은 지선 (別大線 別府駅前支線 → Betsudai Line Beppu-Ekimae Branch)
                 base=parts[1][:-2];base_read=reads[1][:-3]
-                made=f"{line_name(parts[0],reads[0],en=True)} {fix_station(base,base_read,'',set()) or titled(base_read,base)} Branch"
+                made=f"{line_name(parts[0],reads[0],en=True)} {fix_station(base,base_read,'',{}) or titled(base_read,base)} Branch"
             elif len(parts)==2 and len(reads)==2 and (re.search('[–~]',parts[1]) or parts[1].endswith('旧線')):
                 # 본선 이름 뒤에 구간이나 옛 선로를 적은 계통 (循環線 花京院–仙台駅前 → Junkan Line (Kakyoin~Sendai-Ekimae), 清水市内線 西久保–袖師 旧線)
                 tail_ja=parts[1];tail_rd=reads[1];old=''
@@ -228,7 +229,7 @@ def main():
                     tail_ja=tail_ja[:-2].strip();tail_rd=re.sub(r'\s*きゅうせん$','',tail_rd).strip();old=' Old Route'
                 st=[x for x in re.split(r'[–~]',tail_ja) if x];rs=tail_rd.split(' ') if tail_rd else []
                 seg=''
-                if st and len(st)==len(rs):seg=' ('+'~'.join(fix_station(a,b,'',set()) or titled(b,a) for a,b in zip(st,rs))+')'
+                if st and len(st)==len(rs):seg=' ('+'~'.join(fix_station(a,b,'',{}) or titled(b,a) for a,b in zip(st,rs))+')'
                 made=f"{line_name(parts[0],reads[0],en=True)}{seg}{old}" if (seg or not st) else None
             else:made=line_name(text,read,en=True)
             # 일반명사만 남으면 어느 노선인지 모른다 (Keisei Main Line, Keikyu Airport Line)

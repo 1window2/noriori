@@ -934,7 +934,7 @@
 - {"entity_type": "archive", "id": "a_hamakawa", "lang": "en", "text": "Hamakawa", "source": "rule"}
 - {"entity_type": "archive", "id": "a_tosayama", "lang": "ja", "text": "土佐山", "kana": "とさやま", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_tosayama", "lang": "ko", "text": "토사야마", "source": "estimated", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_tosayama", "lang": "en", "text": "Tosa-Yama", "source": "estimated"}
+- {"entity_type": "archive", "id": "a_tosayama", "lang": "en", "text": "Tosayama", "source": "estimated"}
 - {"entity_type": "archive", "id": "a_suzugamori", "lang": "ja", "text": "鈴ヶ森", "kana": "すずがもり", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_suzugamori", "lang": "ko", "text": "스즈가모리", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_suzugamori", "lang": "en", "text": "Suzugamori", "source": "rule"}
@@ -1444,7 +1444,7 @@
 - {"entity_type": "archive", "id": "a_amagi_line_nishi_nippon_miyanojin_goromaru", "lang": "en", "text": "Keibajo-mae", "source": "rule"}
 - {"entity_type": "archive", "id": "a_chikugogawa", "lang": "ja", "text": "筑後川", "kana": "ちくごがわ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_chikugogawa", "lang": "ko", "text": "치쿠고가와", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_chikugogawa", "lang": "en", "text": "Chikugo-Gawa", "source": "rule"}
+- {"entity_type": "archive", "id": "a_chikugogawa", "lang": "en", "text": "Chikugogawa", "source": "rule"}
 - {"entity_type": "archive", "id": "a_amagi_line_nishi_nippon_miyanojin_fourth", "lang": "ja", "text": "渕ノ上", "kana": "ふちのうえ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_amagi_line_nishi_nippon_miyanojin_fourth", "lang": "ko", "text": "후치노우에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_amagi_line_nishi_nippon_miyanojin_fourth", "lang": "en", "text": "Fuchinoue", "source": "rule"}
@@ -2233,7 +2233,7 @@
 - {"entity_type": "archive", "id": "a_nakaichiba", "lang": "en", "text": "Nakaichiba", "source": "rule"}
 - {"entity_type": "archive", "id": "a_minomachiekimae", "lang": "ja", "text": "美濃町駅前", "kana": "みのまちえきまえ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_minomachiekimae", "lang": "ko", "text": "미노마치에키마에", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_minomachiekimae", "lang": "en", "text": "Mino-Machi-ekimae", "source": "rule"}
+- {"entity_type": "archive", "id": "a_minomachiekimae", "lang": "en", "text": "Minomachi-ekimae", "source": "rule"}
 - {"entity_type": "archive", "id": "a_hanada", "lang": "ja", "text": "花田", "kana": "はなだ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_hanada", "lang": "ko", "text": "하나다", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_hanada", "lang": "en", "text": "Hanada", "source": "rule"}
@@ -2779,7 +2779,7 @@
 - {"entity_type": "archive", "id": "a_shonan_tramway", "lang": "en", "text": "Shonan Tramway", "source": "rule"}
 - {"entity_type": "archive", "id": "a_horinochi_tramway", "lang": "ja", "text": "堀之内軌道", "kana": "ほりのうちきどう", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_horinochi_tramway", "lang": "ko", "text": "호리노우치 궤도", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_horinochi_tramway", "lang": "en", "text": "Horinochi Tramway", "source": "rule"}
+- {"entity_type": "archive", "id": "a_horinochi_tramway", "lang": "en", "text": "Horinouchi Tramway", "source": "rule"}
 - {"entity_type": "archive", "id": "a_tokiwadoori", "lang": "ja", "text": "常盤通", "kana": "ときわどおり", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_tokiwadoori", "lang": "ko", "text": "토키와도리", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_tokiwadoori", "lang": "en", "text": "Tokiwadori", "source": "rule"}
@@ -3178,7 +3178,7 @@
 - {"entity_type": "archive", "id": "a_sumiyoshichou", "lang": "en", "text": "Sumiyoshicho", "source": "rule"}
 - {"entity_type": "archive", "id": "a_isemachi", "lang": "ja", "text": "伊勢町", "kana": "いせまち", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_isemachi", "lang": "ko", "text": "이세마치", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_isemachi", "lang": "en", "text": "Ise-Machi", "source": "rule"}
+- {"entity_type": "archive", "id": "a_isemachi", "lang": "en", "text": "Isemachi", "source": "rule"}
 - {"entity_type": "archive", "id": "a_kenchoumae_sakaemachi", "lang": "ja", "text": "県庁前", "kana": "けんちょうまえ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_kenchoumae_sakaemachi", "lang": "ko", "text": "겐초마에", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_kenchoumae_sakaemachi", "lang": "en", "text": "Kencho-mae", "source": "rule"}

@@ -38,10 +38,6 @@
   "kana": "かりやしん",
   "why": "근거 중간 하나: railforum 기간 목록(昭和) p1111 「刈谷新 かりやしん」 愛知刈谷市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かりやしん」 일치(railforum) (이름 단위 대조)〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
  },
- "天理市": {
-  "kana": "てんりし",
-  "why": "근거 중간 하나: railforum 기간 목록(昭和) p2210 「天理市 てんりし」 奈良天理市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「てんりし」 일치(railforum) (이름 단위 대조)〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
- },
  "橿原神宮": {
   "kana": "かしはらじんぐう",
   "why": "(자동 대조) 연구 원자료 r7out/S/hand0/overrides/archive_fix.json 橿原神宮@l_minami_osaka_line 「개업 1929-03-29: 1212697/190 R(1935) 「橿原神宮 かしはらじんぐう .7 20.7 同同同 久米 昭和4.3.29」 위키 같음 (높음(쪽 그림 확인)) (dates_west arc」 〔높음; 대조: 읽기 「かしはらじんぐう」 일치(corpus) (이름 단위 대조)〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
@@ -49,10 +45,6 @@
  "富洲原": {
   "kana": "とみすはら",
   "why": "근거 중간 하나: railforum 기간 목록(昭和) p1172 「富洲原 とみすはら」 三重四日市市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「とみすはら」 일치(railforum) (이름 단위 대조)〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
- },
- "浜大津": {
-  "kana": "はまおおつ",
-  "why": "근거 중간 하나: railforum 기간 목록(昭和) p1206 「浜大津 はまおおつ」 滋賀大津市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「はまおおつ」 일치(railforum) (이름 단위 대조)〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
  },
  "_add": [
 {"name": "金蔵寺樫藪", "kana": "こんぞうじかしやぶ", "kind": "stop", "id": "a_konzojikashiyabu", "line": "l_marugame_line", "route": "r_marugame_line", "after": "n_haruda_marugame", "before": "n_konzoji_marugame", "opened": "1922-11-17", "closed": "[1927-12-20..1946-03-31]", "km": 4.2, "source": "railforum · railforum 停車場一覧", "why": "railforum 停車場一覧 「金蔵寺車庫前 1922.11.17→(1927.12.19)金蔵寺樫藪 –1946.03.31<」 + 국토수치정보 N05-24 「金蔵寺樫藪 설치 1922, 1950–끝 미상」 (8회차 C EB03_21424009)"},

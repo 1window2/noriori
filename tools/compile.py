@@ -5724,6 +5724,9 @@ for e_,rs_ in sorted(_life_of.items()):
         for l_,pf_,pu_,v_ in sorted(KMPER[e_],key=lambda z:lohi(z[2])[1]):_kmp.append((e_,l_)+per(0,pf_ or f_)[:2]+(pu_,lohi(pu_)[1],int(dround(v_*1000,0)),'km_era_period'))
         # 범위 날짜([1966..1976])는 글자 비교로 크기를 잴 수 없다 (8회차 2026-12-01, 花山–大池 두 시기가 겹침)
         f_=max((z[2] for z in KMPER[e_]),key=lambda z:lohi(z)[1])
+        # 마지막 기간 km가 칸 수명 끝까지 가면 그 뒤의 지금 km 행은 길이 0이라 어느 날에도 쓰이지 않는다. 내지 않는다
+        # (京王線 初台–幡ヶ谷–笹塚 옛 선 1978-10-31, 志摩線 白木–五知 1993-09-11: 9회차 R4A-01 감사 K222)
+        if u_!='ongoing' and lohi(f_)[1]>=lohi(u_)[1]:continue
     _kmp.append((e_,None)+per(0,f_)[:2]+(u_,lohi(u_)[1],int(dround(kms[e_]*1000,0)),'edge_km'))
 for (l_,e_),v_ in sorted(ERA.items()):
     rs_=[a for a in _ATTR_OF[e_] if a['line_id']==l_] or _life_of[e_]

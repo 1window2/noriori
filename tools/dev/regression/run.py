@@ -12,6 +12,8 @@ m=sqlite3.connect(os.path.join(B,'master.sqlite'));n=sqlite3.connect(os.path.joi
 NM=collections.defaultdict(list)
 for t,i,lg,x,k,li,vf,vt in n.execute('select entity_type,entity_id,lang,text,kana,line_id,valid_from,valid_to from name'):NM[t,i].append((lg,x,k,li,vf,vt))
 def base(t,i,lg):return next((r for r in NM[t,i] if r[0]==lg and not r[3] and not r[4] and not r[5]),None)
+# 이름 행의 출처 (nmrow 사례의 source 칸)
+NSRC={(t,i,lg,x,li,vf,vt):s for t,i,lg,x,li,vf,vt,s in n.execute('select entity_type,entity_id,lang,text,line_id,valid_from,valid_to,source from name')}
 NODES={r[0] for r in m.execute('select id from node')}
 GRP=dict(m.execute('select id,group_id from node').fetchall())
 SPR=collections.defaultdict(list)
@@ -20,8 +22,7 @@ MOVE=[tuple(r) for r in m.execute('select old_node,new_node,moved_on from node_m
 MARK=collections.defaultdict(list)
 for x,l,k,f_,t_ in n.execute('select node_id,line_id,kind,valid_from,valid_to from stop_mark'):MARK[x].append((k,f_,t_))
 # 계통 한정 표식(stop_mark_route)도 같은 표식이다 (尼崎港線 尼崎, 2026-11-14)
-if n.execute("select 1 from sqlite_master where name='stop_mark_route'").fetchone():
-    for x,k,f_,t_ in n.execute('select node_id,kind,valid_from,valid_to from stop_mark_route'):MARK[x].append((k,f_,t_))
+for x,k,f_,t_ in n.execute('select node_id,kind,valid_from,valid_to from stop_mark_route'):MARK[x].append((k,f_,t_))
 HP={frozenset((a,b)) for a,b in m.execute('select node_a,node_b from hub_pair')}
 ARCH=collections.defaultdict(list)
 ARCHD=collections.defaultdict(list)   # 일본어 이름 → [(계통, 개업, 폐지, km)] (5회차 flag8: 열람 전용 역 날짜 판정)
@@ -38,11 +39,14 @@ for rt,x,km in m.execute('select route_id,node_id,km_cum from route_stop'):SKM[r
 RLINE=dict(m.execute('select id,line_id from route').fetchall())
 EOP=collections.defaultdict(list)
 for a,b,l,o,f_,t_ in m.execute('select e.from_node,e.to_node,ea.line_id,ea.operator_id,ea.valid_from_lo,ea.valid_to_hi from edge e join edge_attr ea on ea.edge_id=e.id'):EOP[frozenset((a,b)),l].append((o,f_ or '0000',t_ or '9999'))
-CH={};CHK=set()
+# 감사 결과. audit.json은 늘 있어야 한다(없으면 멈춤). audit_ext.json은 원자료(data/imports)가 있는 체크아웃에서만 생긴다: 없으면 그 검사를 가리키는
+# 사례는 「원자료 없음」으로 따로 센다. CHN은 검사의 건수와 단계
+CH={};CHK=set();CHN={}
+NOEXT=not os.path.exists(os.path.join(B,'audit_ext.json'))
 for fn in('audit.json','audit_ext.json'):
     p=os.path.join(B,fn)
-    if os.path.exists(p):
-        for k,v in json.load(open(p,encoding='utf-8')).items():CH[k]=set(v.get('ids',[])) if v.get('n') else set();CHK.add(k)
+    if fn=='audit.json' or not NOEXT:
+        for k,v in json.load(open(p,encoding='utf-8')).items():CH[k]=set(v.get('ids',[])) if v.get('n') else set();CHK.add(k);CHN[k]=(v.get('n') or 0,v.get('lvl'))
 TL={frozenset((a,b,x)) for x,a,b in m.execute("select at_node,line_a,line_b from track_link where kind in ('continue','branch')")}
 # 계통 이음 행 (3회차 W1a: link 종류). (계통, 역 노드) → 행들
 LNK=collections.defaultdict(list)
@@ -142,6 +146,11 @@ def judge(c):
         closed_=bool(last_) and not any(r[2]=='ongoing' for r in SPR[c['node']]) and bool(c.get('valid_to')) and any(de(t_,c['valid_to']) for t_ in last_)
         return any(r[0]=='ja' and r[1]==c['text'] and (de(r[5],c.get('valid_to')) or (closed_ and r[5] in (None,'ongoing'))) and de(r[4],c.get('valid_from')) and (not c.get('line') or r[3]==c['line']) for r in NM['node',c['node']])
     if k=='kana':return any(r[0]=='ja' and r[1]==c['text'] and r[2]==c['kana'] for r in NM['node',c['node']])
+    # 9회차 3차 점검 새 판정. nmrow: 이름 표의 행 하나 {etype(node·line·route·archive·operator), node(그 개체 ID), lang, text, line?, valid_to?, source?}.
+    # 옛 이름·노선 한정 이름의 한국어·영어 글자와 출처를 본다(nodename은 지금 이름 행만). absent면 그 글자 행이 없어야 한다
+    if k=='nmrow':
+        hit=any(r[0]==c['lang'] and r[1]==c['text'] and ('line' not in c or r[3]==c['line']) and ('valid_to' not in c or r[5]==c['valid_to']) and ('source' not in c or NSRC.get((c['etype'],c['node'],r[0],r[1],r[3],r[4],r[5]))==c['source']) for r in NM[c['etype'],c['node']])
+        return not hit if c.get('absent') else hit
     if k=='nodename':
         b=base('node',c['node'],'ja' if c['lang']=='kana' else c['lang'])
         return bool(b) and (b[2] if c['lang']=='kana' else b[1])==c['text']
@@ -153,7 +162,8 @@ def judge(c):
         # 정차 기간이 둘 이상인 기대값(periods: [[시작, 끝], ...])은 기간마다 같은 정차 토막(route_stop_period)이 있어야 한다. 끝 null은 지금도 선다
         if c.get('periods'):
             return bool(v) and all(any(de(r[1],a) and (r[2]=='ongoing' if b is None else de(r[2],b)) for r in v) for a,b in c['periods'])
-        return bool(v) and any(de(r[1],c.get('valid_from')) for r in v) and any(de(r[2],c.get('valid_to')) for r in v)
+        # 시작과 끝은 같은 정차 토막에서 맞아야 한다(전에는 서로 다른 행에서 하나씩 맞아도 통과했다, 9회차 A06)
+        return any(de(r[1],c.get('valid_from')) and de(r[2],c.get('valid_to')) for r in v)
     if k=='moved':return any(w==c['new'] and de(d,c['date']) and (not c.get('old') or o==c['old']) for o,w,d in MOVE)
     if k=='mark':return any(kd==c['mark'] and de(f_,c.get('valid_from')) and de(t_,c.get('valid_to')) for kd,f_,t_ in MARK[c['node']])
     # 거짓 연결 지적: 그 역에서 두 노선 사이 분기·끝 이어짐(track_link)이 없어야 한다 (pairs: [[노선, 상대 노선], ...])
@@ -181,7 +191,10 @@ def judge(c):
     if k=='nogroup':return not(GRP.get(c['a']) and GRP.get(c['a'])==GRP.get(c['b']))
     # 12회차(2026-11-18): archname 열람 전용 행(역·노선)의 그 언어 이름 {aid, lang, text}, closeby 그 계통 정차 기간의 폐지 늦은 끝이 그날 이전 {route, node, by}
     if k=='archname':return any(r[0]==c['lang'] and r[1]==c['text'] for r in NM['archive',c['aid']])
-    if k=='closeby':return bool(SPR[c['node']]) and all(t_!='ongoing' and (lohi(t_)[1] or '9999')<=c['by'] for rt,f_,t_ in SPR[c['node']] if rt==c['route'])
+    # 그 계통의 정차 토막이 하나도 없으면 판정할 것이 없어 남음이다(all([])로 통과하지 않게, 9회차 R4A-13)
+    if k=='closeby':
+        v=[t_ for rt,f_,t_ in SPR[c['node']] if rt==c['route']]
+        return bool(v) and all(t_!='ongoing' and (lohi(t_)[1] or '9999')<=c['by'] for t_ in v)
     # archdates: 그 계통(route)의 그 이름(name) 열람 전용 역의 개업(opened?)·폐지(closed?)가 그 값이고, km가 비어야 하면 km_null
     if k=='archdates':
         return any(rt==c['route'] and ('opened' not in c or op==c['opened']) and ('closed' not in c or cl==c['closed']) and (not c.get('km_null') or km is None) for rt,op,cl,km in ARCHD[c['name']])
@@ -201,7 +214,15 @@ def judge(c):
     # 그날(date) 그 칸(a–b, 노선 line)의 사업자
     if k=='edgeop':return any(o==c['operator'] and f_<=c['date']<t_ for o,f_,t_ in EOP[frozenset((c['a'],c['b'])),c['line']])
     if k=='check':
-        if not all(h in CHK for h in c['checks']):return None
+        if not all(h in CHK for h in c['checks']):return 'NOEXT' if NOEXT else None
+        # ids가 빈 사례는 「그 꼴을 잡는 검사가 생겼다」는 감시 사례다. 전에는 건수와 상관없이 늘 고쳐짐이었다 (9회차 A02).
+        # 그때 걸리던 대상(data_hits)이 적혀 있으면 그것으로 판정하고, 없으면 검사 건수가 0일 때만 고쳐짐이다.
+        # 아직 걸리면: 오류 단계 검사는 남음, 경고·보고 단계(확인 목록)는 「감시 중」으로 따로 센다(기준 수 WATCH_MAX를 넘으면 실패)
+        if not c['ids']:
+            ids_=set(c.get('data_hits') or ())
+            hit=[h for h in c['checks'] if (ids_&CH[h] if ids_ else CHN[h][0])]
+            if not hit:return True
+            return False if any(CHN[h][1]=='err' for h in hit) else 'WATCH'
         hit=[h for h in c['checks'] if set(c['ids'])&CH[h]]
         if hit and all(h in RULE_OK for h in hit):return RULE_OK[hit[0]]+(f" ({c['basis']})" if c.get('basis') else '')
         return not hit
@@ -225,7 +246,8 @@ def judge(c):
         v=sorted(ELIFE[frozenset((c['a'],c['b']))],key=lambda r_:lohi(r_[0])[0] or '0000')
         return bool(v) and de(v[0][0],c['date'])
     # 계통 첫 역: {route, node} 확장 행을 뺀 순번 0 정차 노드
-    if k=='stopgap':return any(de(f_,c['gap_from']) and (t_==c.get('gap_to','ongoing') or de(t_,c.get('gap_to'))) for f_,t_ in SGAP[c['route'],c['node']])
+    # gap_to가 없는 사례는 끝 없는 공백(ongoing)만 맞다(전에는 de(t_, None)이 늘 참이라 기본값이 듣지 않았다, 9회차 R4A-13)
+    if k=='stopgap':return any(de(f_,c['gap_from']) and (t_=='ongoing' if c.get('gap_to') is None else de(t_,c['gap_to'])) for f_,t_ in SGAP[c['route'],c['node']])
     if k=='route_first':return RFIRST.get(c['route'])==c['node']
     # 열람 전용 중복 없음: {route?, name?} 같은 계통·같은 이름·같은 km 열람 전용 역이 둘 이상이면 남음
     if k=='archive_unique':
@@ -266,7 +288,7 @@ def judge(c):
     # 렌더는 빌드에 들지 않아 결과가 없거나 옛 판의 것이면 판정 자료 없음이다
     if k=='screen':
         p_=os.path.join(B,'screen_check.json')
-        if not os.path.exists(p_) or os.path.getmtime(p_)<os.path.getmtime(os.path.join(B,'master.sqlite')):return None
+        if not os.path.exists(p_) or os.path.getmtime(p_)<os.path.getmtime(os.path.join(B,'master.sqlite')):return 'SCREEN'
         S_=json.load(open(p_,encoding='utf-8'))
         hit=[h for h in c['checks'] if set(c['ids'])&set(S_.get(h,{}).get('ids',[]))]
         return not hit
@@ -283,23 +305,20 @@ def judge(c):
     # 11회차 S3 새 판정. linkrow: 그 계통 그 역에 상대 노선(other_line)·계통(other_route?)·종류(link_kind?)의 이음 행이 기간 그대로(valid_from, valid_to) 하나 있음.
     # 근거 표 행이 선로 연결 행을 자르거나 다른 계통이 끝 역 판정을 바꿔 시작·끝이 옮겨진 것을 잡는다(王寺 和歌山線 1972-03-15, 伊勢中川 1959-11-19~)
     if k=='linkrow':
-        if not any((not c.get('other_line') or r_[0]==c['other_line']) and (not c.get('other_route') or r_[1]==c['other_route']) and (not c.get('link_kind') or r_[2]==c['link_kind'])
-                   and r_[6]==c['valid_from'] and r_[7]==c['valid_to'] for r_ in LNK[c['route'],c['node']]):
-            # 옛 확장 노드의 연결은 상대 노선 계통의 끝 노드 행으로 옮겨 갔다(5번 결정 재구성)
-            # 다음 역이 바뀌는 날 나뉜 행(같은 상대·종류)은 이어 붙여 기간을 견준다 (白新線 大形 1957·東新潟 1958 개업)
-            for x_ in _alt_nodes(c):
-                iv_=sorted((r_[6],r_[7]) for r_ in LNK[c['route'],x_] if (not c.get('other_line') or r_[0]==c['other_line']) and (not c.get('other_route') or r_[1]==c['other_route']) and (not c.get('link_kind') or r_[2]==c['link_kind']))
-                mg_=[]
-                for a_,b_ in iv_:
-                    if mg_ and mg_[-1][1]==a_:mg_[-1]=(mg_[-1][0],b_)
-                    else:mg_.append((a_,b_))
-                if (c['valid_from'],c['valid_to']) in mg_:return True
-            return False
-        return any((not c.get('other_line') or r_[0]==c['other_line']) and (not c.get('other_route') or r_[1]==c['other_route']) and (not c.get('link_kind') or r_[2]==c['link_kind'])
-                   and r_[6]==c['valid_from'] and r_[7]==c['valid_to'] for r_ in LNK[c['route'],c['node']])
+        if any((not c.get('other_line') or r_[0]==c['other_line']) and (not c.get('other_route') or r_[1]==c['other_route']) and (not c.get('link_kind') or r_[2]==c['link_kind'])
+               and r_[6]==c['valid_from'] and r_[7]==c['valid_to'] for r_ in LNK[c['route'],c['node']]):return True
+        # 옛 확장 노드의 연결은 상대 노선 계통의 끝 노드 행으로 옮겨 갔다(5번 결정 재구성)
+        # 다음 역이 바뀌는 날 나뉜 행(같은 상대·종류)은 이어 붙여 기간을 견준다 (白新線 大形 1957·東新潟 1958 개업)
+        for x_ in _alt_nodes(c):
+            iv_=sorted((r_[6],r_[7]) for r_ in LNK[c['route'],x_] if (not c.get('other_line') or r_[0]==c['other_line']) and (not c.get('other_route') or r_[1]==c['other_route']) and (not c.get('link_kind') or r_[2]==c['link_kind']))
+            mg_=[]
+            for a_,b_ in iv_:
+                if mg_ and mg_[-1][1]==a_:mg_[-1]=(mg_[-1][0],b_)
+                else:mg_.append((a_,b_))
+            if (c['valid_from'],c['valid_to']) in mg_:return True
+        return False
     # 11회차 S3 새 판정. reverse: 그날(day) 그 계통 그 역의 끝 역 이어짐(continue, 상대 노선 other_line, 다음 역 next?)에 스위치백 표식 기간(route_link_reverse)이 걸림(reverse true) 또는 이어짐은 있고 표식이 없음(false)
     if k=='reverse':
-        if not m.execute("select 1 from sqlite_master where type='table' and name='route_link_reverse'").fetchone():return None
         rs=[r_ for r_ in m.execute("select l.seq,l.next_stop_node,l.valid_from,l.valid_to from route_link l join route_stop s on s.route_id=l.route_id and s.seq=l.seq where l.route_id=? and s.node_id=? and l.other_line_id=? and l.kind='continue'",(c['route'],c['node'],c['other_line']))
             if _on((r_[2],r_[3]),c['day']) and (not c.get('next') or r_[1]==c['next'])]
         hit=[r_ for r_ in rs if any(_on((f_,t_),c['day']) for f_,t_ in m.execute('select valid_from,valid_to from route_link_reverse where route_id=? and seq=? and other_line_id=? and next_stop_node is ?',(c['route'],r_[0],c['other_line'],r_[1])))]
@@ -332,6 +351,7 @@ SVST={tuple(r_) for r_ in m.execute('select service_id,edition,node_id from serv
 # 사례가 가리키는 ID가 이 판에도 옛 ID(id_redirect)에도 없으면 판정이 늘 통과하거나 늘 실패한다. 노드를 나누거나 합칠 때 사례도 옮겼는지 본다.
 # 지운 노드를 보는 absent와 옛 묶음에서 빠진 열람 전용 ID를 적은 normal 사례는 뺀다
 _IDS=set(NODES)|{r[0] for t_ in('line','route','operator','edge','hub','archive_stop','archive_line','service') for r in m.execute(f'select id from {t_}')}
+# id_redirect 표는 아직 컴파일이 내지 않는다(1.0.0 동결 점검표, ARCHITECTURE §7.3). 생기면 옛 ID 사례를 통과시킨다
 _RED={r[0] for r in m.execute('select old_id from id_redirect')} if m.execute("select 1 from sqlite_master where name='id_redirect'").fetchone() else set()
 _IDP=re.compile(r'^(?:n|l|r|o|e|a)_[0-9a-z_]+$')
 def _strs(x):
@@ -344,15 +364,23 @@ GONE=sorted({(c['id'],c['kind'],x) for c in C if c['kind']!='absent' and not c.g
 res=[];cnt=collections.Counter();by=collections.defaultdict(collections.Counter)
 for c in C:
     j=None if c.get('normal') else judge(c)
-    st='normal' if c.get('normal') or isinstance(j,str) else {True:'fixed',False:'open',None:'skip'}[j]
+    # 상태: fixed 고쳐짐, open 남음, normal 규칙상 정상, watch 감시 중(확인 목록 검사에 아직 걸림), screen 화면 시험 몫(렌더 결과가 이 판 것이 아님),
+    # noext 원자료 없음(audit_ext를 못 돌린 체크아웃), skip 판정 자료 없음(검사 제목이 사라짐 등: 엄격 모드에서 실패)
+    st='normal' if c.get('normal') else {'WATCH':'watch','SCREEN':'screen','NOEXT':'noext'}.get(j,'normal') if isinstance(j,str) else {True:'fixed',False:'open',None:'skip'}[j]
     cnt[c['round'],st]+=1;by[c.get('cause') or c.get('cat') or '-'][st]+=1
-    res.append(dict(c,state=st,**({'normal':j} if isinstance(j,str) else {})))
+    res.append(dict(c,state=st,**({'normal':j} if st=='normal' and isinstance(j,str) else {})))
 json.dump(dict(count={f'{a}회차 {b}':v for (a,b),v in sorted(cnt.items())},by_cause={k:dict(v) for k,v in sorted(by.items())},
-               open=[r for r in res if r['state']=='open'],normal=[r for r in res if r['state']=='normal']),open(os.path.join(B,'regression.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
+               open=[r for r in res if r['state']=='open'],normal=[r for r in res if r['state']=='normal'],watch=[r for r in res if r['state']=='watch'],
+               skip=[r for r in res if r['state']=='skip']),open(os.path.join(B,'regression.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
 for k,v in sorted(by.items()):
     if v['open']:print(k,dict(v))
 op=sum(v for (a,b),v in cnt.items() if b=='open')
 STRICT=os.environ.get('NORIORI_AUDIT_STRICT')=='1'
-print(f"회귀 대조 {len(C)}사례: 남음 {op} (1회차 {cnt[1,'open']}·2회차 {cnt[2,'open']}), 고쳐짐 {sum(v for (a,b),v in cnt.items() if b=='fixed')}, 판정 자료 없음 {sum(v for (a,b),v in cnt.items() if b=='skip')}, 규칙상 정상 {sum(v for (a,b),v in cnt.items() if b=='normal')} ({'엄격' if STRICT else '보고만'})")
+tot=lambda s_:sum(v for (a,b),v in cnt.items() if b==s_)
+# 감시 중 사례 수의 기준(cases.json 감시_기준). 늘면 새 감시 사례가 확인 목록에 걸린 채 들어온 것이라 실패다. 줄면 기준을 내린다
+WATCH_MAX=json.load(open(os.path.join(HERE,'cases.json'),encoding='utf-8')).get('감시_기준',0)
 if GONE:print('없는 ID를 가리키는 사례',len(GONE),GONE[:8])
-if STRICT and (op or GONE):sys.exit(1)
+if tot('skip'):print('판정 자료 없는 사례',[r['id'] for r in res if r['state']=='skip'][:8])
+if tot('watch')!=WATCH_MAX:print(f"감시 중 사례가 기준({WATCH_MAX})과 다름: {tot('watch')}",[r['id'] for r in res if r['state']=='watch'])
+print(f"회귀 대조 {len(C)}사례: 남음 {op} (1회차 {cnt[1,'open']}·2회차 {cnt[2,'open']}), 고쳐짐 {tot('fixed')}, 감시 중 {tot('watch')}(기준 {WATCH_MAX}), 화면 시험 몫 {tot('screen')}, 원자료 없음 {tot('noext')}, 판정 자료 없음 {tot('skip')}, 규칙상 정상 {tot('normal')} ({'엄격' if STRICT else '보고만'})")
+if STRICT and (op or GONE or tot('skip') or tot('watch')>WATCH_MAX):sys.exit(1)

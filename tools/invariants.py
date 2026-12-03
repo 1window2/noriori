@@ -213,7 +213,12 @@ def sums(A):
     d=A.db
     a={(r[0],r[1]):r[2] for r in d.execute("select carryover,class,round(sum(km),1) from denominator_unit group by 1,2")}
     print('[합계] 단위 합',a)
-    print('  denominator 역대',[tuple(x) for x in d.execute("select carryover,round(km,1),unit_count from denominator where basis='alltime' and scope in ('all','total','전체')").fetchall()[:4]])
+    dn=[tuple(x) for x in d.execute("select carryover,round(km,1),unit_count from denominator where basis='alltime' and scope='all'").fetchall()]
+    print('  denominator 역대',dn)
+    # 역대 분모 표 = normal 단위 합(km·단위 수). 전에는 찍기만 했다 (9회차 A01)
+    cnt={(r[0],r[1]):r[2] for r in d.execute("select carryover,class,count(*) from denominator_unit group by 1,2")}
+    bad=[x for x in dn if abs((a.get((x[0],'normal')) or 0)-x[1])>0.05 or cnt.get((x[0],'normal'))!=x[2]]
+    if bad or len(dn)!=2:print('  역대 분모 표가 단위 합과 다름',bad,len(dn));FAIL['역대 분모 표 ≠ 단위 합']+=len(bad) or 1
     bad=d.execute("""select e.edge_id,e.km,round(sum(p.km),1) from edge_km e left join edge_pref p on p.edge_id=e.edge_id
       group by 1 having sum(p.km) is null or abs(sum(p.km)-e.km)>0.11""").fetchall()
     print('  edge_pref 합이 km와 다른 구간',len(bad),bad[:5])

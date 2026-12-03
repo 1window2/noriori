@@ -22,13 +22,13 @@ M=[
  ('사본을 남김',STORE+'startup/cold_start.dart',"      file.copyBeforeMigration(fromVersion);\n",""),
  ('버전을 같은 트랜잭션에',STORE+'db/user_db.dart',"          await _dropCaches(m);\n          await _writeVersion(to);\n","          await _dropCaches(m);\n"),
  ('마이그레이션 때 캐시를 비움',STORE+'db/user_db.dart',"          await _dropCaches(m);\n",""),
- ('병합은 시각을 지킴',STORE+'records/record_store.dart',"            await _write(row);\n            taken++;","            await _write(row.stamped(now()));\n            taken++;"),
- ('삭제한 기록의 캐시 제거',STORE+'records/record_store.dart',"    if (ride.isDeleted) return _caches.clearRide(ride.id);\n",""),
- ('옛 구간 제거',STORE+'records/record_store.dart',"    await (_db.delete(_db.rideLegTable)..where((t) => t.rideId.equals(ride.id))).go();\n",""),
+ ('병합은 시각을 지킴',STORE+'records/record_store.dart',"              stamps.put(row);\n              _write(batch, row);","              stamps.put(row);\n              _write(batch, row.stamped(at));"),
+ ('삭제한 기록의 캐시 제거',STORE+'records/record_store.dart',"    if (ride.isDeleted) return _caches.clearRide(batch, ride.id);\n",""),
+ ('옛 구간 제거',STORE+'records/record_store.dart',"    batch.deleteWhere(_db.rideLegTable, (t) => t.rideId.equals(ride.id));\n",""),
  ('백업을 다시 읽어 확인',STORE+'backup/auto_backup.dart',"      if (await folder.read(name) == text) return true;\n      await folder.delete(name);\n      return false;\n","      return true;\n"),
  ('쓰지 못하면 지우지 않음',STORE+'backup/auto_backup.dart',"    if (!written) {\n","    if (false) {\n"),
  ('새 스키마 파일은 읽지 못함',STORE+'backup/auto_backup.dart',"      if (restorePath(header: header, appVersion: appUserVersion) == RestorePath.refuse) {\n        return null;\n      }\n",""),
- ('깨진 판은 버림',STORE+'pack/pack_folder.dart',"      if (_isIntact(pack)) return pack;\n      pack.directory.deleteSync(recursive: true);\n","      return pack;\n"),
+ ('깨진 판은 버림',STORE+'pack/pack_folder.dart',"      if ((choice.fromAssets || await _folderTrusted(pack)) && _isIntact(pack)) return pack;\n      pack.directory.deleteSync(recursive: true);\n","      return pack;\n"),
  ('자산 해시 확인',STORE+'pack/pack_folder.dart',"      if (sha256.convert(bytes).toString() != expected.sha256) {","      if (false) {"),
  ('분모는 normal 단위만',CORE+'score/scorer.dart',"  if (!unit.normal) return false;\n",""),
  ('연도 기준은 그해 말까지 끝난 기록',CORE+'score/scorer.dart',"effectiveHi != null && effectiveHi.compareTo('$year-12-31') <= 0","true"),
@@ -37,8 +37,8 @@ M=[
  ('그날 경로가 없으면 날짜 모름',CORE+'network/route_resolver.dart',"      demoted = true;\n",""),
  ('그날 노선으로 맞춤',CORE+'network/route_resolver.dart',"(byLine[_lineOn(edge, line, date)] ??= []).add(edge);","(byLine[line] ??= []).add(edge);"),
  ('영업 중단은 탈 수 없음',CORE+'network/network.dart',"LifeState.suspended => Usable.suspended,","LifeState.suspended => Usable.ok,"),
- ('이관 전 역은 앞 노선으로',CORE+'network/selector.dart',"if (savedAs != null) (state, selectable) = (StopState.open, true);",""),
- ('유효 범위는 승하차역까지',CORE+'network/ride_interpreter.dart',"if (stop.isStop && got.contains(stop.node)) cap(stop.period.toHi);",""),
+ ('이관 전 역은 앞 노선으로',CORE+'network/selector.dart',"if (savedAs != null) (state, selectable) = _savedState(savedAs, around, day);",""),
+ ('유효 범위는 승하차역까지',CORE+'network/ride_interpreter.dart',"      cap(_latestEnd(stops.map((stop) => stop.period)));\n",""),
  ('검색 가나 정규화',CORE+'name/name_lookup.dart',"if (code >= 0x30A1 && code <= 0x30F6) code -= 0x60;\n",""),
  ('바뀐 것이 없으면 쓰지 않음',STORE+'backup/auto_backup.dart',"      if (file.contents.sameAs(contents)) heldAt = file.header.exportedAt;\n",""),
  ('빈 DB는 쓰지 않음',STORE+'backup/auto_backup.dart',"if (heldAt != null || contents.rowCount == 0) {","if (heldAt != null) {"),
@@ -56,11 +56,11 @@ M=[
  ('100%는 다 탔을 때만',CORE+'score/score_format.dart',"  if (numerator >= denominator) return '100%';\n",""),
  ('이어진 구간은 합침',CORE+'score/line_strip.dart',"if (segments.isNotEmpty && segments.last.to == at) {","if (segments.isEmpty) {"),
  ('띠는 그 줄의 구간만',CORE+'score/line_strip.dart',"if (!line.edgeIds.contains(edge) || !seen.add(edge)) continue;","if (!seen.add(edge)) continue;"),
- ('숨은 역 사이도 다 타야',CORE+'network/selector.dart',"inside.isNotEmpty && inside.every((value) => value)","inside.any((value) => value)"),
+ ('숨은 역 사이도 다 타야',CORE+'network/selector.dart',"return inside.every((open) => open);","return inside.any((open) => open);"),
  ('이미 탄 구간은 새 구간이 아님',CORE+'score/ride_preview.dart',"if (unit != null && unit.normal && !hits.containsKey(unit.n)) fresh[unit.n] = unit;","if (unit != null) fresh[unit.n] = unit;"),
  ('현 경계는 나눠 셈',CORE+'score/pref_scores.dart',"den[pref] = (den[pref] ?? 0) + meters;","den[pref] = (den[pref] ?? 0) + unit.meters;"),
- ('곧 완주에 다 탄 노선 없음',CORE+'score/browse_tree.dart',"if (line.score.started && !line.score.complete) line,","if (line.score.started) line,"),
- ('순환 방향은 파일 거리로',CORE+'importing/csv_import.dart',"if (network.routes[routeId]!.closed && row.meters != null) {","if (network.routes[routeId]!.closed && row.meters == null) {"),
+ ('곧 완주에 다 탄 노선 없음',CORE+'score/browse_tree.dart',"if (!line.outside && line.score.started && !line.score.complete) line,","if (!line.outside && line.score.started) line,"),
+ ('순환 방향은 파일 거리로',CORE+'importing/csv_import.dart',"final ring = route.closed && row.meters != null;","final ring = route.closed && row.meters == null;"),
  ('가져온 끝은 통과',CORE+'importing/csv_import.dart',"    fromAlighted: false,\n    toAlighted: false,\n    importSource","    importSource"),
  ('지운 기록은 저절로 안 살아남',CORE+'importing/csv_import.dart',"true => ImportState.deleted,","true => ImportState.fresh,"),
  ('같은 행은 따로 센다',CORE+'importing/csv_import.dart',"final occurrence = seen[key] = (seen[key] ?? 0) + 1;","final occurrence = seen[key] = 1;"),
@@ -70,7 +70,7 @@ M=[
  ('CP932 뒤 바이트 표',CORE+'importing/cp932.dart',"if (byte >= 0x80 && byte <= 0xFC) return byte - 0x80 + 63;","if (byte >= 0x80 && byte <= 0xFC) return byte - 0x80 + 64;"),
  ('내용 ID는 판 5',STORE+'records/content_id.dart',"bytes[6] = 0x50 | (bytes[6] & 0x0f);","bytes[6] = 0x40 | (bytes[6] & 0x0f);"),
  ('맡은 회사를 모두 표시',CORE+'network/network.dart',"if (running.isNotEmpty) return running.toList();","if (running.isNotEmpty) return [running.first];"),
- ('끝난 노선은 마지막 회사',CORE+'network/network.dart',"      last = attr.operatorId;\n","      last ??= attr.operatorId;\n"),
+ ('끝난 노선은 마지막 회사',CORE+'network/network.dart',"return [?attrAtEnd(rows, latest: true)?.operatorId];","return [?attrAtEnd(rows, latest: false)?.operatorId];"),
  ('두 회사 노선은 하나로 셈',CORE+'score/browse_tree.dart',"int get lineCount => _byLine.length;","int get lineCount => lines.length;"),
  ('캐시 키 비교',STORE+'records/cache_rebuild.dart',"    if (state != null && state.edition == edition && state.appBuild == appBuild) {\n      return false;\n    }\n","    if (state != null) return false;\n"),
  ('-wal을 본체보다 먼저 옮김',STORE+'startup/user_db_file.dart',"sidecars = ['-wal', '-shm', '']","sidecars = ['', '-wal', '-shm']"),
@@ -84,18 +84,18 @@ M=[
  ('분모 밖은 저장 전 값에 없음',CORE+'score/ride_preview.dart',"unit != null && unit.normal && !hits","unit != null && !hits"),
  ('범위 날짜는 입력 노선 유지',CORE+'network/route_resolver.dart',"return mine ? line : attr.lineId;","return attr.lineId;"),
  ('범위 날짜는 연결과 겹침으로 판단',CORE+'network/selector.dart',"(from == null || from.compareTo(day.hi) <= 0)","(from == null || from.compareTo(day.lo) <= 0)"),
- ('유효 범위가 비면 날짜 모름',CORE+'network/ride_interpreter.dart',"if (dated != null && hi.compareTo(dated.lo) < 0) {","if (false) {"),
+ ('유효 범위가 비면 날짜 모름',CORE+'network/ride_interpreter.dart',"    if (dated != null && !_fits(ride, dated, expansions)) dated = null;\n",""),
  ('leg 경계는 통과',CORE+'network/ride_interpreter.dart',"final alighted = (first && ride.fromAlighted) ||","final alighted = at == path.length - 1 || (first && ride.fromAlighted) ||"),
  ('한 바퀴는 고른 역에서',CORE+'network/route_resolver.dart',"final at = nodes.indexOf(start);","final at = 0;"),
  ('한 바퀴는 방향을 따름',CORE+'network/route_resolver.dart',"if (direction != seqDown) return turned;","return turned;"),
  ('이번 달에서 날짜 모름 제외',CORE+'score/pref_scores.dart',"if (!hits.containsKey(unit.n) || undated.contains(unit.n)) continue;","if (!hits.containsKey(unit.n)) continue;"),
  ('없는 달은 형식 오류',CORE+'date/date_span.dart',"      if (int.parse(mm) case < 1 || > 12) throw FormatException('달이 아니다', raw);\n",""),
- ('환승 번호는 둘 이상일 때',CORE+'network/display_rules.dart',"number: kinds.length > 1 ? index + 1 : null,","number: index + 1,"),
- ('같은 회사 먼저',CORE+'network/display_rules.dart',"return (same.isEmpty ? 2 : 0) + (item.gone ? 1 : 0);","return item.gone ? 1 : 0;"),
- ('이어받은 노선은 이름만',CORE+'network/display_rules.dart',"      taken.addAll(earlier);\n",""),
- ('열람 전용은 체크박스를 따름',CORE+'network/display_rules.dart',"final archive = options.showClosed && options.showArchive;","const archive = true;"),
- ('폐역을 끄면 숨김',CORE+'network/display_rules.dart',"if (options.showClosed) return rows;","return rows;"),
- ('현행 분기 폐역은 남김',CORE+'network/display_rules.dart',"if (!_isGoneStop(row) || row.links.any((link) => link.kind == 'branch')) row,","if (!_isGoneStop(row)) row,"),
+ ('환승 번호는 둘 이상일 때',CORE+'network/display_rules.dart',"number: kinds.length > 1 ? flow.index + 1 : null,","number: flow.index + 1,"),
+ ('같은 회사 먼저',CORE+'network/display_rules.dart',"return (sameCompany(other, lineId, day: end.compareTo(day) < 0 ? end : day) ? 0 : 2) + (item.gone ? 1 : 0);","return item.gone ? 1 : 0;"),
+ ('이어받은 노선은 이름만',CORE+'network/display_rules.dart',"        ..addAll(earlier)\n        ..addAll(pieces);","        ..addAll(pieces);"),
+ ('열람 전용은 체크박스를 따름',CORE+'network/display_rules.dart',"    final archive = options.showClosed && options.showArchive;\n    bool early(SelectorLink link)","    const archive = true;\n    bool early(SelectorLink link)"),
+ ('폐역을 끄면 숨김',CORE+'network/display_rules.dart',"if ((options.showClosed || !_isGoneStop(row) || branch(row)) &&","if ((true) &&"),
+ ('현행 분기 폐역은 남김',CORE+'network/display_rules.dart',"(options.showClosed || !_isGoneStop(row) || branch(row))","(options.showClosed || !_isGoneStop(row))"),
  ('역 사이 분기는 어깨가 없음',CORE+'network/display_rules.dart',"final downs = inner.where((item) => item.link.side != 'up' && !item.link.midway).toList();","final downs = inner.where((item) => item.link.side != 'up').toList();"),
 ]
 def tests():
@@ -103,12 +103,21 @@ def tests():
         r=subprocess.run(['dart','test','-r','silent','-x','crash'],cwd=os.path.join(ROOT,pkg),capture_output=True,text=True)
         if r.returncode!=0:return False
     return True
-only=sys.argv[1:] 
+# 먼저 모든 규칙의 원본 문자열이 지금 코드에 꼭 한 번 있는지 본다. 하나라도 없거나 여러 번 나오면 시험을 돌리기 전에 실패한다:
+# 코드가 바뀌어 문자열이 사라진 규칙은 「못 잡음」이 아니라 이 도구가 낡은 것이다(전에는 91개 가운데 16개를 못 찾은 채 돌았다, 9회차).
+# --check면 이 대조만 하고 끝낸다(Dart 파일을 고치지 않는다)
+CHECK='--check' in sys.argv
+only=[a for a in sys.argv[1:] if a!='--check']
+gone=[(name,path,open(os.path.join(ROOT,path),encoding='utf-8').read().count(old) if os.path.exists(os.path.join(ROOT,path)) else -1) for name,path,old,new in M]
+gone=[x for x in gone if x[2]!=1]
+if gone:
+    for name,path,c in gone:print('  원본 문자열이 코드에',('없음' if c==0 else '파일 없음' if c<0 else f'{c}번 나옴'),name,path)
+    sys.exit(f'변이 규칙 {len(M)}개 가운데 {len(gone)}개의 원본 문자열이 지금 코드와 맞지 않습니다. tools/mutate_dart.py의 문자열을 고치세요')
+if CHECK:print('변이 규칙',len(M),'개의 원본 문자열이 모두 코드에 한 번씩 있음');sys.exit(0)
 lost=[]
 for name,path,old,new in M:
     if only and not any(o in name for o in only):continue
     full=os.path.join(ROOT,path);src=open(full,encoding='utf-8').read()
-    if src.count(old)<1:print('  찾지 못함',name);lost.append(name);continue
     open(full,'w',encoding='utf-8').write(src.replace(old,new,1))
     try:
         ok=tests()
