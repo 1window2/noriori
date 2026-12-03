@@ -29,8 +29,8 @@ void main() {
   test('탐침 뒤에서 읽는 표와 열이 실제 팩에 모두 있다', () {
     final m = sqlite3.open(master.path, mode: OpenMode.readOnly);
     final n = sqlite3.open(names.path, mode: OpenMode.readOnly);
-    addTearDown(m.dispose);
-    addTearDown(n.dispose);
+    addTearDown(m.close);
+    addTearDown(n.close);
     expect(masterTables.where((t) => !tablesOf(m).contains(t)), isEmpty, reason: 'master.sqlite에 없는 표');
     expect(namesTables.where((t) => !tablesOf(n).contains(t)), isEmpty, reason: 'names.sqlite에 없는 표');
     for (final MapEntry(key: table, value: column) in masterColumns.entries) {

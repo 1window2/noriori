@@ -171,7 +171,8 @@ python3 -I tools/status.py
 """
 if CHECK:
     old_=open(OUT,encoding='utf-8').read().splitlines() if os.path.exists(OUT) else []
-    diff_=sum(1 for a_,b_ in zip(old_,out.splitlines()) if a_!=b_)+abs(len(old_)-len(out.splitlines()))
+    # 원천(data/imports)이 없는 곳(깨끗한 체크아웃·CI)에서는 원천 대조 줄을 만들 수 없다. 그 줄은 견주지 않는다
+    diff_=sum(1 for a_,b_ in zip(old_,out.splitlines()) if a_!=b_ and SKIP not in b_)+abs(len(old_)-len(out.splitlines()))
     print('docs/db-status.md는 빌드 결과와 같습니다' if not diff_ else f'docs/db-status.md가 빌드 결과와 {diff_}줄 다릅니다. python3 -I tools/status.py로 다시 만드세요')
     sys.exit(0)
 os.makedirs(os.path.dirname(os.path.abspath(OUT)),exist_ok=True)
