@@ -6337,9 +6337,21 @@ print('끝난 노선 계통 이름을 마지막 날 이름으로',_rn)
 # 노선·회사·계통의 읽기 (data/overrides/kana_fix.json, 위키 첫 문장의 읽기). 표시 이름이 바뀌면 읽기도 다시 봐야 하므로 멈춘다
 _kf=ovr('kana_fix.json')
 _kh=set()
+# 계통 이름의 읽기 규칙 (docs/research/audit9-override-rules-design.md D1): 계통의 일본어 이름이 「시작 노드 이름～끝 노드 이름」이면 읽기는 「시작 노드 읽기～끝 노드 읽기」다.
+# kana_fix.json의 route 행이 있으면 그 값이 이긴다(이름 토막이 끝 노드 이름과 다른 계통, 계통 읽기와 노드 읽기가 다른 계통). 규칙 값과 같은 route 행은 멈춘다
+_rkn=0
 for x in names:
     k_=x['entity_type']+':'+x['id']
-    if x['lang']!='ja' or k_ not in _kf:continue
+    if x['lang']!='ja':continue
+    if x['entity_type']=='route' and not x.get('valid_from') and not x.get('valid_to') and x['id'] in routes and x['id'] not in _RRN:
+        a_,b_=routes[x['id']].get('from'),routes[x['id']].get('to')
+        rule_=f'{_cur_k[a_]}～{_cur_k[b_]}' if _cur_k.get(a_) and _cur_k.get(b_) and x['text']==f"{_cur_n.get((a_,'ja'))}～{_cur_n.get((b_,'ja'))}" else None
+        if k_ in _kf:
+            if not _nopatch and rule_ and _kf[k_]['text']==x['text'] and _kf[k_]['kana']==rule_:err('kana_fix_rule_same',k_)
+        elif rule_:
+            if x.get('kana')!=rule_:_rkn+=1
+            x['kana']=rule_;continue
+    if k_ not in _kf:continue
     # 끝난 노선 계통 이름을 마지막 날 이름으로 다시 이은 것은 그 옛 이름들의 읽기로 이미 읽기를 정했다
     if x['entity_type']=='route' and x['id'] in _RRN:_kh.add(k_);continue
     if _kf[k_]['text']==x['text']:x['kana']=_kf[k_]['kana'];_kh.add(k_);continue
@@ -6348,6 +6360,7 @@ for x in names:
     if _p and _p in PREFIX_KANA:x['kana']=PREFIX_KANA[_p]+_kf[k_]['kana'];_kh.add(k_)
 for k_ in sorted(set(_kf)-_kh):
     if not _nopatch:err('kana_fix_unused',(k_,_kf[k_]['text']))
+print('계통 이름 읽기를 끝 노드 읽기로',_rkn)
 db=sqlite3.connect(np_)
 WARN['line_last_name_no_kana']=_LLN_MISS
 WARN['line_last_name_collide']=_LLN_COL
