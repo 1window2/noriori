@@ -6,7 +6,7 @@ import sys,os,json,sqlite3,collections,heapq,re,math
 os.environ['NW_OFF']='1'
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump
+from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display
 
 TODAY=AS_OF
 ERR=collections.defaultdict(list)
@@ -43,6 +43,9 @@ _EFM={}
 # 보정 행이 더하거나 고친 사건(객체 → 그 행의 근거 글). 한 사건을 두 행이 고치면(match 글이 달라도, 앞 add 행을 뒤 match 행이 고쳐도) 사슬이라
 # 앞 행에 합친다. set이 찾은 사건의 값을 하나도 바꾸지 않으면 쓰이지 않는 행이다 (9회차 규칙 정리 2026-12-04: 사슬 11개를 합침)
 _EFOBJ={}
+# 개업 사건의 사업자 (아래 「개업 사건의 사업자 규칙」). _EFOP: 손 행이 사업자를 정한 개업 사건 → (손 행이 닿기 전 사업자, 그 행, 다른 칸도 바꿨는가).
+# _EFNEW: 손 행이 사업자와 함께 새로 만든 개업 사건(add 행, 다른 종류의 사건을 개업으로 바꾼 행). 규칙은 이 둘을 건드리지 않는다
+_EFOP={};_EFNEW=set()
 for _x in _EF:
     if 'match' in _x:
         # 같은 사건을 두 행이 고치면 앞 값이 소리 없이 덮인다. 한 행으로 합친다
@@ -52,21 +55,73 @@ for _x in _EF:
     if _nopatch and (_fix_lines(_x)-set(lines) or _fix_ops(_x)-set(ops) or _ef_lines(_x)&_skipl):continue
     if 'add' in _x:
         _ev=_x['add']
-        if any(all(e.get(k)==v for k,v in _ev.items() if k!='source') for e in events):err('events_fix_unused',_x['why'])
+        # 불통·재개는 사건 두 행이 아니라 불통 기간 표(suspended.json)의 기간 행 하나로 적는다 (아래 「불통 기간 표」)
+        if _ev.get('type') in ('suspend','resume'):err('events_fix_suspension',_x['why'][:80])
+        elif any(all(e.get(k)==v for k,v in _ev.items() if k!='source') for e in events):err('events_fix_unused',_x['why'])
         else:
             _evn=dict(_ev);events.append(_evn);_EFOBJ[id(_evn)]=_x['why']
-            # 30일 안에 재개해 규칙이 지우는 운휴(아래 「운휴 수록 기준」)가 보정 행에서 온 것인지 알 수 있게 표시한다
-            if _evn.get('type')=='suspend':_evn['_ef']=_x['why'][:80]
+            if _evn.get('type')=='open':_EFNEW.add(id(_evn))
     else:
         _hit=[e for e in events if all(e.get(k)==v for k,v in _x['match'].items())]
         if len(_hit)!=1:err('events_fix_unused' if not _hit else 'events_fix_ambiguous',_x['why'])
         else:
+            # 개업 사건의 사업자 칸은 규칙이 낸 값과 견주어야 쓰이는지 알 수 있다(원본 값으로 되돌려 고정하는 행이 있다). 판정을 규칙 자리로 미룬다
+            _opset=_hit[0].get('type')=='open' and 'operator' in _x['set']
             if id(_hit[0]) in _EFOBJ:err('events_fix_twice',(_EFOBJ[id(_hit[0])][:60],_x['why'][:60]))
-            elif all(_hit[0].get(k)==v for k,v in _x['set'].items()):err('events_fix_unused',_x['why'])
+            elif not _opset and all(_hit[0].get(k)==v for k,v in _x['set'].items()):err('events_fix_unused',_x['why'])
+            if _opset:_EFOP[id(_hit[0])]=(_hit[0].get('operator'),_x,any(_hit[0].get(k)!=v for k,v in _x['set'].items() if k!='operator'))
+            elif _x['set'].get('type')=='open' and 'operator' in _x['set']:_EFNEW.add(id(_hit[0]))
             _EFOBJ[id(_hit[0])]=_x['why']
             # 노선 소속만 바꾸는 보정(徳島線 佃–阿波池田 1914 개통을 徳島本線으로)은 범위를 원래 노선의 선로(seed)로 찾는다. 선로 위치는 그대로다
             if 'line' in _x['set'] and _x['set']['line']!=_hit[0].get('line') and '_scope_line' not in _hit[0]:_hit[0]['_scope_line']=_hit[0].get('line')
             _hit[0].update(_x['set'])
+# ---- 불통 기간 표 (data/overrides/suspended.json, 9회차 규칙 정리 2026-12-04, docs/research/audit9-override-rules-design.md D3)
+# 행 하나가 불통 한 기간(line, edges, from, to)이고 여기서 suspend 사건과 (to가 있으면) resume 사건으로 펼친다. 전에는 같은 사실을 events_fix.json의
+# suspend 행 + 「위와 같은 구간의 재개」 행 두 줄(464쌍)과, 원천 표의 이름으로 적어 생성기가 펼치던 옛 suspended.json 두 곳에 적었다.
+# 재개가 다른 노선 이름으로 일어나면(운휴 중 이관: 山田線 → リアス線, 牟岐線 → 阿佐東線, 広電 循環線) resume_line. 원천 표의 노선 행에 딸린 불통
+# (official_lines.json susp, n05_fix.json suspend)은 생성기가 그 노선 행과 함께 사건으로 낸다.
+# 생성 중 컴파일에서는 사건 보정과 같은 범위(없는 노선, _skipl)를 건너뛴다. 이미 있는 사건을 다시 내는 행은 멈춘다(원본이 그 불통을 갖게 됐으니 행을 지움)
+for _x in ovr('suspended.json')['rows']:
+    _ls={_x['line'],_x.get('resume_line')}-{None}
+    if _nopatch and (_ls-set(lines) or _ls&_skipl):continue
+    _b=dict(edges=list(_x['edges']),source=_x.get('source','hand'),**({'route':_x['route']} if _x.get('route') else {}))
+    _evs=[dict(date=_x['from'],type='suspend',line=_x['line'],**_b)]+([dict(date=_x['to'],type='resume',line=_x.get('resume_line') or _x['line'],**_b)] if _x.get('to') else [])
+    if _x.get('short_ok'):_evs[0]['short_ok']=_x['short_ok']
+    if any(all(e.get(k)==v for k,v in _ev.items() if k!='source') for _ev in _evs for e in events):err('suspended_dup',(_x['line'],_x['edges'][0],_x['from']));continue
+    # 30일 안에 재개해 규칙이 지우는 운휴(아래 「운휴 수록 기준」)가 표의 행에서 온 것인지 알 수 있게 표시한다
+    _evs[0]['_ef']=f"{_x['line']} {_x['edges'][0]} {_x['from']}"
+    events.extend(_evs)
+# ---- 개업 사건의 사업자 규칙 (9회차 규칙 정리 2026-12-04, docs/research/audit9-override-rules-design.md D2)
+# 노선 L의 개업 사건은, 그 날짜보다 뒤에 있는 L의 이관(from.line = L) 가운데 가장 이른 것의 from 사업자가 그 사건의 사업자다. 뒤에 이관이 없으면 원본 값 그대로다.
+# 왜: 원천 표(노리츠부시)는 노선마다 지금 회사만 알아 생성기가 모든 개업 사건에 지금 사업자를 적는다. 사명 변경·합병·양도는 이관 사건으로 따로 들어오고,
+# 이관은 「그날 from 사업자가 영업하던 칸」을 넘기므로 그 앞 개업의 사업자는 from이어야 한다(아니면 아래 transfer_no_from). 전에는 이관을 넣을 때마다
+# 앞 개업 사건을 한 행씩 from으로 고쳤다(「○○線: 1955-04-21 개업 구간의 당시 사업자는 新京成電鉄」 431행 + 다른 칸과 함께 22행). 값이 이관 행에 이미 있어 규칙으로 바꿨다.
+# 맞춰 본 자료: 그 453행의 값(행마다 위키 노선·회사 문서 revid가 근거)과 규칙 값이 사건 단위로 모두 같았다(접은 행의 원문: docs/research/audit9-folded-override-rows-2026-12-04.json).
+# 예외는 events_fix.json의 사업자 행이다(손 행이 닿은 사건은 손 값이 이긴다): 뒤에 이관이 없는 노선, 노선의 한 구간만 넘긴 이관(규칙은 노선 단위라 구간을 못 가른다).
+# 손 행의 사업자가 규칙이 낸 값(규칙이 정하지 않으면 원본 값)과 같으면 쓰이지 않는 행이라 멈춘다(쌓임 방지, 예외 목록 없음).
+# 생성 중 컴파일에서는 사건 보정과 같은 범위(_skipl, 사업자가 아직 없는 경우)를 건너뛰고 쓰임 판정은 마지막 컴파일에서만 한다
+def _day0(d_):
+    """사건 날짜의 가장 이른 날(없으면 맨 앞)"""
+    return lohi(d_)[0] or '0000-00-00'
+_TRF=collections.defaultdict(list)
+for _e in events:
+    if _e['type']=='transfer' and (_e.get('from') or {}).get('line') and _e['from'].get('operator'):_TRF[_e['from']['line']].append((_day0(_e.get('date')),_e['from']['operator']))
+_opr=0
+for _e in events:
+    if _e['type']!='open' or id(_e) in _EFNEW:continue
+    _c=[t_ for t_ in _TRF.get(_e.get('line'),()) if t_[0]>_day0(_e.get('date'))]
+    _p=None
+    if _c:
+        _m=min(t_[0] for t_ in _c);_o={t_[1] for t_ in _c if t_[0]==_m}
+        if len(_o)==1:_p=next(iter(_o))
+        else:WARN['open_operator_ambiguous'].append((_e.get('line'),_e.get('date'),sorted(_o)))
+    if _nopatch and (_e.get('line') in _skipl or _p not in ops):_p=None
+    if id(_e) in _EFOP:
+        _pre,_row,_oth=_EFOP[id(_e)]
+        if not _nopatch and _row['set']['operator']==(_p or _pre):err('events_fix_unused' if not _p and not _oth else 'events_fix_operator_rule',_row['why'][:80])
+        continue
+    if _p and _p!=_e.get('operator'):_e['operator']=_p;_opr+=1
+print('개업 사건의 사업자를 다음 이관의 from으로',_opr)
 positions=load('positions')
 hubs=load('hubs')
 # 이름만 같은 다른 역(根室 국철–根室拓殖)이나 옛 위치는 환승 묶음에서 뗀다 (data/overrides/hub_split.json).
@@ -225,10 +280,22 @@ for a_ in archive:
     if not sp_:continue
     if a_.get('closed') and not a_.get('legal_abolition') and a_['closed']!=sp_:a_['legal_abolition']=a_['closed']
     a_['closed']=sp_
-LINES_JA=ovr('lines_ja.json')
-LINES_EN=ovr('lines_en.json')
 names=load('names')
 aliases=load('aliases')
+# 노선 표시 이름 표는 「가족|종류」 머리와 노선 행을 한 사전으로 펴서 쓴다 (tools/rules.py line_display). 펼친 사전은 이름을 바꾸기 전의 원래 이름으로 만든다.
+# 머리로 나오는 값과 같은 노선 행은 쓰이지 않는 행이라 멈춘다(쌓임 방지). 맞는 노선이 없는 머리, 원래 이름이 여럿이라 못 펴는 노선도 멈춘다
+def _line_table(lang_):
+    raw_=collections.defaultdict(list)
+    for x in names:
+        if x['entity_type']=='line' and x['lang']==lang_ and not x.get('line') and not x.get('valid_to'):raw_[x['id']].append(x['text'])
+    t_,same_,dead_,amb_=line_display(lang_,{l_:(v_.get('family'),v_.get('type')) for l_,v_ in lines.items()},raw_)
+    if not _nopatch:
+        for l_ in same_:err(f'lines_{lang_}_rule_same',l_)
+        for k_ in dead_:err('line_prefix_unused',(lang_,k_))
+        for l_ in amb_:err('line_prefix_ambiguous',(lang_,l_))
+    return t_
+LINES_JA=_line_table('ja')
+LINES_EN=_line_table('en')
 # 일본어 표시 이름은 일본어 위키 문서 제목을 따른다 (広島電鉄本線, 都電荒川線, 札幌市電苗穂線. 사용자 결정 2026-11-07).
 # 공식 노선명은 official 별칭으로 남겨 찾기·가져오기·내보내기가 쓴다 (data/overrides/lines_ja.json, docs/research/ja-display-2026-11-07.md)
 for _x in names:
@@ -237,7 +304,7 @@ for _x in names:
         if not _nopatch and LINES_JA[_x['id']]==_x['text']:err('lines_ja_same',_x['id'])
         aliases.append(dict(entity_type='line',id=_x['id'],lang='ja',text=_x['text'],kind='official'));_x['text']=LINES_JA[_x['id']]
 if not _nopatch:
-    for _k in set(LINES_JA)-{x['id'] for x in names if x['entity_type']=='line'}:err('lines_ja_unknown',_k)
+    for _k in set(ovr('lines_ja.json')['lines'])-{x['id'] for x in names if x['entity_type']=='line'}:err('lines_ja_unknown',_k)
 # 영어 표시 이름은 공식 영문 사명 + 노선 (Sanyo Electric Railway Aboshi Line, Tokyo Metro Tozai Line). JR과 공식 영문에 회사가 없는 노선은 그대로
 # (사용자 결정 2026-11-07, data/overrides/lines_en.json, docs/research/reaudit-2026-11-07.md D09·D10)
 for _x in names:
@@ -245,7 +312,7 @@ for _x in names:
         if not _nopatch and LINES_EN[_x['id']]==_x['text']:err('lines_en_same',_x['id'])
         aliases.append(dict(entity_type='line',id=_x['id'],lang='en',text=_x['text'],kind='official'));_x['text']=LINES_EN[_x['id']]
 if not _nopatch:
-    for _k in set(LINES_EN)-{x['id'] for x in names if x['entity_type']=='line' and x['lang']=='en'}:err('lines_en_unknown',_k)
+    for _k in set(ovr('lines_en.json')['lines'])-{x['id'] for x in names if x['entity_type']=='line' and x['lang']=='en'}:err('lines_en_unknown',_k)
 # 같은 사업자(가족)·같은 종류(노면전차·지하철 등) 노선의 이름 머리를 하나로 맞춘다(2회차 결정 U08). 손 표(lines_ja·lines_en)가 「머리 + 생성 이름」 꼴로 바꾼 노선들의
 # 공통 머리(名古屋市電·横浜市電·都電·仙台市電·熊本市電·山陽電気軌道·阪神·東急·西鉄)를, 손 표가 없어 머리 없이 남은 같은 가족·종류 노선(笹島線·赤羽線·北仙台線·戸畑線)에도 붙인다.
 # 한국어는 생성기가 이미 사업자 머리를 붙인다 (3회차 chubu_3-19·kanto_1-016·tohoku_1-015·kyushu_2-14, 8회차 W1b)
@@ -647,8 +714,8 @@ for e_,v_ in _lby.items():
         p_=v_[i_-1] if i_>0 and v_[i_-1]['status']=='open' and v_[i_-1]['valid_to']==r_['valid_from'] else None
         keep_=p_ or r_
         WARN['short_suspension_dropped'].append((e_,r_['valid_from'],r_['valid_to'],d_))
-        # 손 보정(events_fix)으로 더한 운휴가 30일 규칙에 지워지면 그 suspend·resume 행은 결과에 닿지 않는다: 행을 지우거나, 남길 운휴면 short_ok(사유)를 적는다
-        if r_.get('_ef'):err('events_fix_short_suspension',(e_,r_['valid_from'],r_['valid_to'],d_,r_['_ef']))
+        # 불통 기간 표(suspended.json)의 행이 30일 규칙에 지워지면 그 행은 결과에 닿지 않는다: 행을 지우거나, 남길 운휴면 short_ok(사유)를 적는다
+        if r_.get('_ef'):err('suspended_short',(e_,r_['valid_from'],r_['valid_to'],d_,r_['_ef']))
         keep_.update(status='open',valid_to=n_['valid_to'],last_service=n_['last_service'],legal_abolition=n_['legal_abolition'],close_reason=n_['close_reason'])
         gone_=[n_]+([r_] if p_ else [])
         _drop|={id(x_) for x_ in gone_}
@@ -6545,7 +6612,7 @@ print({k:v for k,v in rep.items() if k not in('error_samples','operator_km')})
 # 생성 중 컴파일(보정 행을 얹지 않음, 새 ID 모드는 노드가 내부 키)에서는 보정 행과 번호로 가리키는 사건 행이 맞지 않는다.
 # 이 종류는 마지막 컴파일에서 검사하므로 여기서는 알리기만 한다
 if _nopatch:
-    for k_ in ('transfer_no_from','route_no_path','edge_no_attr','parallel_unjudged','range_unresolved','service_stop_off_path','service_name_missing','service_name_ambiguous','service_route_missing','service_part_gap','hub_pairs_unused','line_period_dead','ext_hint_dead','events_fix_short_suspension'):
+    for k_ in ('transfer_no_from','route_no_path','edge_no_attr','parallel_unjudged','range_unresolved','service_stop_off_path','service_name_missing','service_name_ambiguous','service_route_missing','service_part_gap','hub_pairs_unused','line_period_dead','ext_hint_dead','suspended_short'):
         if k_ in ERR:print('생성 중 컴파일: 마지막 컴파일에서 검사',k_,len(ERR.pop(k_)))
 if ERR:
     # 어느 행인지 바로 보이게 종류마다 앞의 몇 개를 적는다

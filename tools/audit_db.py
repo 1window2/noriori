@@ -173,7 +173,7 @@ for e,v in LR.items():
         # 폐지(사유 있는 닫힘) 뒤 다시 연 칸은 그 사이가 비어 있는 것이 맞다(鹿島臨港線 1983 여객 폐지 → 2005 하루 臨時, 사용자 결정 2026-11-13)
         if p['valid_to']!=q['valid_from'] and not p.get('close_reason'):rows.append((e,p['valid_to'],q['valid_from']))
 put('edge_life 행 불연속',rows)
-# 지금 운휴 중인 노선은 검토용 목록이다 (suspended.json·official_lines susp에서 옴). 건수가 동결 조건(감사 0건)을 막지 않게 정보로만 둔다.
+# 지금 운휴 중인 노선은 검토용 목록이다 (불통 기간 표 suspended.json·official_lines susp에서 옴). 건수가 동결 조건(감사 0건)을 막지 않게 정보로만 둔다.
 # 노선 이름은 지금 소속 행에서 읽는다 (첫 행은 옛 노선일 수 있다: 木原線 → いすみ線)
 R['현행 운휴 정보']=dict(n=0,sample=sorted({(ln(a['line_id']),LR[e][-1]['valid_from']) for e,L in life.items() if L['valid_to']==ON and L['status']=='suspended' for a in attr[e] if a['valid_to']==ON}))
 # ---- 분모 재계산
@@ -1862,7 +1862,7 @@ put('K35 한 줄 계통의 route_edge 순번이 경로 순서와 다름',rows,30
 put('K35 1950 전에 끝난 분모 normal 칸',sorted({(e,ln(a['line_id']),a['valid_to']) for e,v in attr.items() for a in v if a['denominator_class']=='normal' and (a['valid_to_hi'] or '9999')<=BASE}),30)
 # 운휴 수록 기준(DESIGN §17)은 30일 안에 재개한 운휴를 넣지 않는 것이다. 재개 없이 폐지·이관으로 끝난 운휴는 영업의 끝이라 길이를 보지 않는다
 # 짧아도 남길 운휴(suspend 사건의 short_ok, compile과 같은 규칙: 津島口仮乗降場 앞뒤처럼 닿을 정차가 없는 날)는 뺀다
-_SHOK={(v_['line'],v_['date']) for v_ in _load_src('events')+[dict(x_.get('match') or {},**(x_.get('add') or x_.get('set') or {})) for x_ in OVR('events_fix.json')] if v_.get('short_ok') and v_.get('type')=='suspend'}
+_SHOK={(v_['line'],v_['date']) for v_ in _load_src('events')+[dict(x_.get('match') or {},**(x_.get('add') or x_.get('set') or {})) for x_ in OVR('events_fix.json')] if v_.get('short_ok') and v_.get('type')=='suspend'}|{(x_['line'],x_['from']) for x_ in OVR('suspended.json')['rows'] if x_.get('short_ok')}
 rows=[]
 for e,v in LR.items():
     for x,y in zip(v,v[1:]):

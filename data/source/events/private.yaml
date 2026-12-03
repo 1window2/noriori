@@ -908,8 +908,6 @@
 - {"date": "2012-04-01", "type": "open_stop", "route": "r_nankai_main_line", "node": "n_wakayamadaigakumae", "source": "wikipedia"}
 - {"date": "1918-10-02", "type": "open", "operator": "o_nankai_electric_railway", "line": "l_takashinohama_line", "edges": ["n_hagoromo..n_kyarabashi"], "source": "noritsubushi"}
 - {"date": "1919-10-25", "type": "open", "operator": "o_nankai_electric_railway", "line": "l_takashinohama_line", "edges": ["n_kyarabashi..n_takashinohama"], "source": "noritsubushi"}
-- {"date": "2021-05-22", "type": "suspend", "line": "l_takashinohama_line", "edges": ["n_hagoromo..n_takashinohama"], "source": "hand"}
-- {"date": "2024-04-06", "type": "resume", "line": "l_takashinohama_line", "edges": ["n_hagoromo..n_takashinohama"], "source": "hand"}
 - {"date": "1994-06-15", "type": "open", "operator": "o_nankai_electric_railway", "line": "l_nankai_airport_line", "edges": ["e_008065", "e_004244"], "source": "noritsubushi"}
 - {"date": "1944-05-31", "type": "open", "operator": "o_nankai_electric_railway", "line": "l_tanagawa_line", "edges": ["n_misaki_koen_nankai..n_tanagawa"], "source": "noritsubushi"}
 - {"date": "1944-06-01", "type": "open_stop", "route": "r_tanagawa_line", "node": "n_fukecho", "source": "wikipedia"}
@@ -998,8 +996,6 @@
 - {"date": "1995-06-17", "type": "close_stop", "route": "r_uji_line", "node": "n_uji_keihan_old", "source": "wikipedia"}
 - {"date": "1989-10-05", "type": "open", "operator": "o_keihan_electric_railway", "line": "l_oto_line", "edges": ["n_sanjo_keihan_keihan_main..n_demachiyanagi_keihan"], "source": "noritsubushi"}
 - {"date": "1926-06-22", "type": "open", "operator": "o_keihan_electric_railway", "line": "l_iwashimizu_hachimangu_sando_cable", "edges": ["n_cable_hachimangu_guchi..n_cable_hachimangu_sanjo"], "source": "noritsubushi"}
-- {"date": "1944-02-11", "type": "suspend", "line": "l_iwashimizu_hachimangu_sando_cable", "edges": ["n_cable_hachimangu_guchi..n_cable_hachimangu_sanjo"], "source": "hand"}
-- {"date": "1955-12-03", "type": "resume", "line": "l_iwashimizu_hachimangu_sando_cable", "edges": ["n_cable_hachimangu_guchi..n_cable_hachimangu_sanjo"], "source": "hand"}
 - {"date": "1955-12-03", "type": "open_stop", "route": "r_iwashimizu_hachimangu_sando_cable", "node": "n_cable_hachimangu_guchi", "source": "wikipedia"}
 - {"date": "1955-12-03", "type": "open_stop", "route": "r_iwashimizu_hachimangu_sando_cable", "node": "n_cable_hachimangu_sanjo", "source": "wikipedia"}
 - {"date": "1912-08-15", "type": "open", "operator": "o_keihan_electric_railway", "line": "l_keishin_line", "edges": ["n_misasagi_keihan..n_otani_keihan"], "source": "noritsubushi"}
@@ -1416,8 +1412,6 @@
 - {"date": "1916-11-22", "type": "open", "operator": "o_toyama_chiho_railway", "line": "l_tramway_kureha_line", "edges": ["n_toyama_daigaku_mae..n_daigakumae_toyama_chiho"], "source": "wikipedia"}
 - {"date": "1952-08-05", "type": "close", "line": "l_tramway_kureha_line", "edges": ["n_hatagomachi..n_yasunoya"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1952-08-05"}
 - {"date": "1969-10-01", "type": "close", "line": "l_tramway_kureha_line", "edges": ["n_toyama_daigaku_mae..n_daigakumae_toyama_chiho"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1969-10-01"}
-- {"date": "1945-01-10", "type": "suspend", "line": "l_tramway_kureha_line", "edges": ["n_toyota_mobility_toyama_g_square_gofuku_mae..n_toyama_daigaku_mae"], "source": "hand"}
-- {"date": "1954-03-20", "type": "resume", "line": "l_tramway_kureha_line", "edges": ["n_toyota_mobility_toyama_g_square_gofuku_mae..n_toyama_daigaku_mae"], "source": "hand"}
 - {"date": "1945-01-10", "type": "suspend", "line": "l_tramway_kureha_line", "edges": ["n_toyama_daigaku_mae..n_daigakumae_toyama_chiho"], "source": "hand"}
 - {"date": "1954-03-20", "type": "resume", "line": "l_tramway_kureha_line", "edges": ["n_toyama_daigaku_mae..n_daigakumae_toyama_chiho"], "source": "hand"}
 - {"date": "[1976-01-01..1976-12-31]", "type": "close_stop", "route": "r_tramway_kureha_line", "node": "n_kogyo_koko_mae", "source": "wikipedia"}
@@ -1469,8 +1463,6 @@
 - {"date": "1901-01-01", "type": "open_stop", "route": "r_ryugasaki_line", "node": "n_ireji", "source": "wikipedia"}
 - {"date": "1957-XX-XX", "type": "close_stop", "route": "r_ryugasaki_line", "node": "n_kadokura", "source": "wikipedia"}
 - {"date": "1919-06-01", "type": "open", "operator": "o_odakyu_hakone", "line": "l_hakone_tozan_train", "edges": ["n_odawara_odakyu_hakone..n_gora"], "source": "noritsubushi"}
-- {"date": "2019-10-12", "type": "suspend", "line": "l_hakone_tozan_train", "edges": ["n_hakone_yumoto..n_gora"], "source": "hand"}
-- {"date": "2020-07-23", "type": "resume", "line": "l_hakone_tozan_train", "edges": ["n_hakone_yumoto..n_gora"], "source": "hand"}
 - {"date": "1927-04-01", "type": "open_stop", "route": "r_hakone_tozan_train", "node": "n_odawara_odakyu_hakone", "source": "wikipedia"}
 - {"date": "1935-10-01", "type": "open_stop", "route": "r_hakone_tozan_train", "node": "n_hakone_itabashi", "source": "wikipedia"}
 - {"date": "1935-10-01", "type": "open_stop", "route": "r_hakone_tozan_train", "node": "n_kazamatsuri", "source": "wikipedia"}
@@ -1507,7 +1499,6 @@
 - {"date": "1931-02-01", "type": "open", "operator": "o_oigawa_railway", "line": "l_oigawa_main_line", "edges": ["n_jina..n_shimoizumi"], "source": "noritsubushi"}
 - {"date": "1931-04-12", "type": "open", "operator": "o_oigawa_railway", "line": "l_oigawa_main_line", "edges": ["n_shimoizumi..n_aobe"], "source": "noritsubushi"}
 - {"date": "1931-12-01", "type": "open", "operator": "o_oigawa_railway", "line": "l_oigawa_main_line", "edges": ["n_aobe..n_senzu"], "source": "noritsubushi"}
-- {"date": "2022-09-24", "type": "suspend", "line": "l_oigawa_main_line", "edges": ["n_kawaneonsen_sasamado..n_senzu"], "source": "hand"}
 - {"date": "1965-09-16", "type": "open_stop", "route": "r_oigawa_main_line", "node": "n_daikancho", "source": "wikipedia"}
 - {"date": "1985-07-23", "type": "open_stop", "route": "r_oigawa_main_line", "node": "n_higiri", "source": "wikipedia"}
 - {"date": "2004-03-19", "type": "close_stop", "route": "r_oigawa_main_line", "node": "n_yokoka", "source": "wikipedia"}
@@ -1683,8 +1674,6 @@
 - {"date": "1928-12-01", "type": "open", "operator": "o_eizan_electric_railway", "line": "l_kurama_line", "edges": ["n_takaragaike..n_ichihara_eizan"], "source": "noritsubushi"}
 - {"date": "1929-10-20", "type": "open", "operator": "o_eizan_electric_railway", "line": "l_kurama_line", "edges": ["n_ichihara_eizan..n_kibuneguchi"], "source": "noritsubushi"}
 - {"date": "1929-12-20", "type": "open", "operator": "o_eizan_electric_railway", "line": "l_kurama_line", "edges": ["n_kibuneguchi..n_kurama"], "source": "noritsubushi"}
-- {"date": "2020-07-08", "type": "suspend", "line": "l_kurama_line", "edges": ["n_ichihara_eizan..n_kurama"], "source": "hand"}
-- {"date": "2021-09-18", "type": "resume", "line": "l_kurama_line", "edges": ["n_ichihara_eizan..n_kurama"], "source": "hand"}
 - {"date": "1989-09-21", "type": "open_stop", "route": "r_kurama_line", "node": "n_kyoto_seikadai_mae", "source": "wikipedia"}
 - {"date": "1910-03-25", "type": "open", "operator": "o_keifuku_electric_railroad", "line": "l_arashiyama_main_line", "edges": ["n_shijo_omiya..n_arashiyama_keifuku"], "source": "noritsubushi"}
 - {"date": "1971-07-11", "type": "close_stop", "route": "r_arashiyama_main_line", "node": "n_mibu_keifuku", "source": "wikipedia"}
@@ -2105,10 +2094,6 @@
 - {"date": "2010-10-01", "type": "close", "line": "l_kobe_kosoku_line_sanyo", "edges": ["n_kosoku_kobe_sanyo..n_motomachi_sanyo"], "reason": "abolished", "source": "noritsubushi", "route": "r_kobe_kosoku_line_sanyo_kosoku_kobe_motomachi"}
 - {"date": "1991-09-01", "type": "open", "operator": "o_noto_railway", "line": "l_nanao_line_noto", "edges": ["e_003304"], "source": "noritsubushi"}
 - {"date": "2001-04-01", "type": "close", "line": "l_nanao_line_noto", "edges": ["n_anamizu..n_wajima"], "reason": "abolished", "source": "noritsubushi"}
-- {"date": "2024-01-02", "type": "suspend", "line": "l_nanao_line_noto", "edges": ["e_003304", "e_003305", "e_003306", "e_003307"], "source": "hand"}
-- {"date": "2024-02-15", "type": "resume", "line": "l_nanao_line_noto", "edges": ["e_003304", "e_003305", "e_003306", "e_003307"], "source": "hand"}
-- {"date": "2024-01-02", "type": "suspend", "line": "l_nanao_line_noto", "edges": ["n_noto_nakajima..n_anamizu"], "source": "hand"}
-- {"date": "2024-04-06", "type": "resume", "line": "l_nanao_line_noto", "edges": ["n_noto_nakajima..n_anamizu"], "source": "hand"}
 - {"date": "2005-04-01", "type": "close", "line": "l_noto_line_noto", "edges": ["n_anamizu..n_takojima"], "reason": "abolished", "source": "noritsubushi"}
 - {"date": "1995-03-17", "type": "open_stop", "route": "r_noto_line_noto", "node": "n_shichimi", "source": "wikipedia"}
 - {"date": "1989-04-01", "type": "open", "operator": "o_seibu_railway", "line": "l_chichibu_railway_connecting_line", "edges": ["n_seibu_chichibu_through..n_seibu_chichibu_ohanabatake_side"], "source": "noritsubushi"}
@@ -2128,14 +2113,6 @@
 - {"date": "2014-03-15", "type": "open_stop", "route": "r_aoimori_railway_line", "node": "n_tsutsui_aoimori", "source": "wikipedia"}
 - {"date": "1984-04-01", "type": "open", "operator": "o_sanriku_railway", "line": "l_rias_line", "edges": ["n_yoshihama_sanriku..n_kamaishi"], "source": "noritsubushi"}
 - {"date": "1984-04-01", "type": "open", "operator": "o_sanriku_railway", "line": "l_rias_line", "edges": ["n_taro..n_fudai"], "source": "noritsubushi"}
-- {"date": "2011-03-12", "type": "suspend", "line": "l_rias_line", "edges": ["n_tanohata..n_rikuchu_noda"], "source": "hand"}
-- {"date": "2012-04-01", "type": "resume", "line": "l_rias_line", "edges": ["n_tanohata..n_rikuchu_noda"], "source": "hand"}
-- {"date": "2011-03-12", "type": "suspend", "line": "l_rias_line", "edges": ["n_iwaizumi_omoto..n_tanohata"], "source": "hand"}
-- {"date": "2014-04-06", "type": "resume", "line": "l_rias_line", "edges": ["n_iwaizumi_omoto..n_tanohata"], "source": "hand"}
-- {"date": "2011-03-12", "type": "suspend", "line": "l_rias_line", "edges": ["n_sakari..n_yoshihama_sanriku"], "source": "hand"}
-- {"date": "2013-04-03", "type": "resume", "line": "l_rias_line", "edges": ["n_sakari..n_yoshihama_sanriku"], "source": "hand"}
-- {"date": "2011-03-12", "type": "suspend", "line": "l_rias_line", "edges": ["n_yoshihama_sanriku..n_kamaishi"], "source": "hand"}
-- {"date": "2014-04-05", "type": "resume", "line": "l_rias_line", "edges": ["n_yoshihama_sanriku..n_kamaishi"], "source": "hand"}
 - {"date": "1992-XX-XX", "type": "close_stop", "route": "r_rias_line", "node": "n_shirahamakaigan", "source": "wikipedia"}
 - {"date": "1986-XX-XX", "type": "open_stop", "route": "r_rias_line", "node": "n_shirahamakaigan", "source": "wikipedia"}
 - {"date": "1985-10-16", "type": "open_stop", "route": "r_rias_line", "node": "n_koishihama", "source": "wikipedia"}
@@ -2164,15 +2141,11 @@
 - {"date": "1997-03-22", "type": "open", "operator": "o_hokuetsu_express", "line": "l_hokuhoku_line", "edges": ["n_muikamachi_hokuetsu_express..n_saigata_hokuetsu_express"], "source": "noritsubushi"}
 - {"date": "1924-08-15", "type": "open", "operator": "o_ueda_electric_railway", "line": "l_bessho_line", "edges": ["n_ueda_ueda..n_shiroshita_ueda"], "source": "noritsubushi"}
 - {"date": "1921-06-17", "type": "open", "operator": "o_ueda_electric_railway", "line": "l_bessho_line", "edges": ["n_shiroshita_ueda..n_bessho_onsen"], "source": "noritsubushi"}
-- {"date": "2019-10-12", "type": "suspend", "line": "l_bessho_line", "edges": ["n_ueda_ueda..n_shiroshita_ueda"], "source": "hand"}
-- {"date": "2021-03-28", "type": "resume", "line": "l_bessho_line", "edges": ["n_ueda_ueda..n_shiroshita_ueda"], "source": "hand"}
 - {"date": "[1948-04-01..1952-03-01]", "type": "close_stop", "route": "r_bessho_line", "node": "n_miyoshicho_old", "source": "wikipedia"}
 - {"date": "1932-09-21", "type": "open_stop", "route": "r_bessho_line", "node": "n_akasakaue", "source": "wikipedia"}
 - {"date": "1992-11-08", "type": "close_stop", "route": "r_bessho_line", "node": "n_uedahara_old", "source": "wikipedia"}
 - {"date": "1934-07-14", "type": "open_stop", "route": "r_bessho_line", "node": "n_shiodamachi", "source": "wikipedia"}
 - {"date": "1953-11-16", "type": "open", "operator": "o_kurobe_gorge_railway", "line": "l_kurobe_gorge_main_line", "edges": ["n_unazuki..n_keyakidaira"], "source": "noritsubushi"}
-- {"date": "2024-01-01", "type": "suspend", "line": "l_kurobe_gorge_main_line", "edges": ["n_nekomata..n_keyakidaira"], "source": "hand"}
-- {"date": "2026-10-01", "type": "resume", "line": "l_kurobe_gorge_main_line", "edges": ["n_nekomata..n_keyakidaira"], "source": "hand"}
 - {"date": "1985-03-14", "type": "open", "operator": "o_kashima_rinkai_railway", "line": "l_oarai_kashima_line", "edges": ["n_mito_kashima_rinkai..n_kashima_soccer_stadium_kashima_rinkai"], "source": "noritsubushi"}
 - {"date": "1990-11-18", "type": "open_stop", "route": "r_oarai_kashima_line", "node": "n_chojagahama_shiosai_hamanasu_koen_mae", "source": "wikipedia"}
 - {"date": "1992-03-14", "type": "open_stop", "route": "r_moka_line_moka", "node": "n_higuchi_moka", "source": "wikipedia"}
@@ -2221,7 +2194,6 @@
 - {"date": "1970-03-01", "type": "open_stop", "route": "r_choshi_electric_railway_line", "node": "n_nishi_ashikajima", "source": "wikipedia"}
 - {"date": "1931-06-21", "type": "open_stop", "route": "r_choshi_electric_railway_line", "node": "n_kimigahama", "source": "wikipedia"}
 - {"date": "1935-08-14", "type": "open_stop", "route": "r_choshi_electric_railway_line", "node": "n_inuboh", "source": "wikipedia"}
-- {"date": "2024-10-05", "type": "suspend", "line": "l_isumi_line", "edges": ["n_ohara..n_kazusa_nakano_isumi"], "source": "hand"}
 - {"date": "2008-08-09", "type": "open_stop", "route": "r_isumi_line", "node": "n_shiromigaoka", "source": "wikipedia"}
 - {"date": "1991-03-31", "type": "open", "operator": "o_hokuso_railway", "line": "l_hokuso_line", "edges": ["n_keisei_takasago_hokuso..n_shin_kamagaya_hokuso"], "source": "noritsubushi"}
 - {"date": "1979-03-09", "type": "open", "operator": "o_hokuso_railway", "line": "l_hokuso_line", "edges": ["n_shin_kamagaya_hokuso..n_komuro"], "source": "noritsubushi"}
@@ -2324,8 +2296,6 @@
 - {"date": "1932-11-15", "type": "open_stop", "route": "r_shimabara_railway_line", "node": "n_kamaga", "source": "wikipedia"}
 - {"date": "1932-11-15", "type": "open_stop", "route": "r_shimabara_railway_line", "node": "n_urada_kannon", "source": "wikipedia"}
 - {"date": "1932-11-15", "type": "open_stop", "route": "r_shimabara_railway_line", "node": "n_shirahamakaisuiyokujomae", "source": "wikipedia"}
-- {"date": "2016-04-15", "type": "suspend", "line": "l_takamori_line_minami_aso", "edges": ["n_tateno..n_nakamatsu"], "source": "hand"}
-- {"date": "2023-07-15", "type": "resume", "line": "l_takamori_line_minami_aso", "edges": ["n_tateno..n_nakamatsu"], "source": "hand"}
 - {"date": "1986-10-01", "type": "open_stop", "route": "r_takamori_line_minami_aso", "node": "n_kase_minami_aso", "source": "wikipedia"}
 - {"date": "1992-04-01", "type": "open_stop", "route": "r_takamori_line_minami_aso", "node": "n_minamiaso_mizu_no_umareru_sato_hakusui_kogen", "source": "wikipedia"}
 - {"date": "2012-03-17", "type": "open_stop", "route": "r_takamori_line_minami_aso", "node": "n_minamiaso_shirakawasuigen", "source": "wikipedia"}
@@ -2391,8 +2361,6 @@
 - {"date": "2006-12-01", "type": "close", "line": "l_kamioka_line_kamioka", "edges": ["n_inotani..n_okuhida_onsenguchi"], "reason": "abolished", "source": "noritsubushi"}
 - {"date": "1925-08-01", "type": "open", "operator": "o_nose_electric_railway", "line": "l_myokennomori_cable", "edges": ["n_kurokawa_nose..n_cable_sanjo"], "source": "noritsubushi"}
 - {"date": "2023-12-04", "type": "close", "line": "l_myokennomori_cable", "edges": ["n_kurokawa_nose..n_cable_sanjo"], "reason": "abolished", "source": "noritsubushi"}
-- {"date": "1944-02-11", "type": "suspend", "line": "l_myokennomori_cable", "edges": ["n_kurokawa_nose..n_cable_sanjo"], "source": "hand"}
-- {"date": "1960-04-22", "type": "resume", "line": "l_myokennomori_cable", "edges": ["n_kurokawa_nose..n_cable_sanjo"], "source": "hand"}
 - {"date": "1960-04-22", "type": "open_stop", "route": "r_myokennomori_cable", "node": "n_kurokawa_nose", "source": "wikipedia"}
 - {"date": "1960-04-22", "type": "open_stop", "route": "r_myokennomori_cable", "node": "n_cable_sanjo", "source": "wikipedia"}
 - {"date": "2005-09-06", "type": "suspend", "line": "l_takachiho_line_takachiho", "edges": ["n_nobeoka..n_makimine"], "source": "hand"}
@@ -2432,8 +2400,6 @@
 - {"date": "1989-04-01", "type": "open", "operator": "o_akita_nairiku_jukan_railway", "line": "l_akita_nairiku_line", "edges": ["n_hitachinai..n_matsuba"], "source": "noritsubushi"}
 - {"date": "1989-04-01", "type": "open_stop", "route": "r_akita_nairiku_line", "node": "n_nishi_takanosu", "source": "wikipedia"}
 - {"date": "1988-07-01", "type": "open", "operator": "o_abukuma_express", "line": "l_abukuma_express_line", "edges": ["n_fukushima_abukuma_express..n_marumori"], "source": "noritsubushi"}
-- {"date": "2019-10-12", "type": "suspend", "line": "l_abukuma_express_line", "edges": ["n_tomino..n_marumori"], "source": "hand"}
-- {"date": "2020-10-31", "type": "resume", "line": "l_abukuma_express_line", "edges": ["n_tomino..n_marumori"], "source": "hand"}
 - {"date": "2000-03-11", "type": "open_stop", "route": "r_abukuma_express_line", "node": "n_fukushima_gakuin_mae", "source": "wikipedia"}
 - {"date": "1995-08-10", "type": "open_stop", "route": "r_aizu_line_aizu", "node": "n_minami_wakamatsu", "source": "wikipedia"}
 - {"date": "2013-08-24", "type": "close_stop", "route": "r_aizu_line_aizu", "node": "n_ichinosekirokujizoson", "source": "wikidata"}
@@ -2488,8 +2454,6 @@
 - {"date": "1925-03-07", "type": "open", "operator": "o_kominato_railway", "line": "l_kominato_railway_line", "edges": ["n_goi_kominato..n_satomi"], "source": "noritsubushi"}
 - {"date": "1926-09-01", "type": "open", "operator": "o_kominato_railway", "line": "l_kominato_railway_line", "edges": ["n_satomi..n_tsukizaki"], "source": "noritsubushi"}
 - {"date": "1928-05-16", "type": "open", "operator": "o_kominato_railway", "line": "l_kominato_railway_line", "edges": ["n_tsukizaki..n_kazusa_nakano_kominato"], "source": "noritsubushi"}
-- {"date": "2026-09-20", "type": "suspend", "line": "l_kominato_railway_line", "edges": ["n_satomi..n_kazusa_nakano_kominato"], "source": "hand"}
-- {"date": "2026-09-21", "type": "suspend", "line": "l_kominato_railway_line", "edges": ["n_kazusa_ushiku..n_satomi"], "source": "hand"}
 - {"date": "1927-02-25", "type": "open_stop", "route": "r_kominato_railway_line", "node": "n_kazusa_murakami", "source": "wikipedia"}
 - {"date": "1932-11-20", "type": "open_stop", "route": "r_kominato_railway_line", "node": "n_kazusa_mitsumata", "source": "wikipedia"}
 - {"date": "1976-12-23", "type": "open_stop", "route": "r_kominato_railway_line", "node": "n_kofudai_kominato", "source": "wikipedia"}
@@ -2544,8 +2508,6 @@
 - {"date": "2008-12-25", "type": "open_stop", "route": "r_akechi_line_akechi", "node": "n_gokuraku", "source": "wikipedia"}
 - {"date": "1994-12-15", "type": "open_stop", "route": "r_akechi_line_akechi", "node": "n_noshi", "source": "wikipedia"}
 - {"date": "2026-03-14", "type": "open_stop", "route": "r_hapi_line_fukui_line", "node": "n_shikibu", "source": "wikipedia"}
-- {"date": "2013-09-15", "type": "suspend", "line": "l_shigaraki_line_shigaraki_kohgen", "edges": ["n_kibukawa..n_shigaraki"], "source": "hand"}
-- {"date": "2014-11-29", "type": "resume", "line": "l_shigaraki_line_shigaraki_kohgen", "edges": ["n_kibukawa..n_shigaraki"], "source": "hand"}
 - {"date": "1925-12-24", "type": "open", "operator": "o_mizuma_railway", "line": "l_mizuma_line", "edges": ["n_kaizuka_mizuma..n_nagose"], "source": "noritsubushi"}
 - {"date": "1926-01-30", "type": "open", "operator": "o_mizuma_railway", "line": "l_mizuma_line", "edges": ["n_nagose..n_mizuma_kannon"], "source": "noritsubushi"}
 - {"date": "1933-04-25", "type": "open_stop", "route": "r_mizuma_line", "node": "n_kaizuka_mizuma", "source": "wikipedia"}

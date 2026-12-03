@@ -83,7 +83,7 @@ def _ids_in(x,o):
             _ids_in(k_,o);_ids_in(v_,o)
     elif isinstance(x,list):
         for y in x:_ids_in(y,o)
-for f_ in ('moved.json','stop_status.json','stop_suspended.json','node_identity.json','junction_side.json','line_gauge.json','wiki_insert_moves.json','split_period.json','edge_insert.json','km_era_period.json','events_fix.json','hub_split.json'):
+for f_ in ('moved.json','stop_status.json','stop_suspended.json','node_identity.json','junction_side.json','line_gauge.json','wiki_insert_moves.json','split_period.json','edge_insert.json','km_era_period.json','events_fix.json','suspended.json','hub_split.json'):
     o_=set();_ids_in(_ov(f_),o_)
     _two+=[('나누기 전에 읽는 보정에 나눈 새 ID(원 노드를 적을 것)',f_,k) for k in sorted(o_)]
 if _two:
@@ -163,7 +163,7 @@ _ROWS={
  'edge_dates.json':_r_dict,'lines_kana.json':_r_dict,'old_names.json':_r_dict,'node_fix.json':_r_dict,
  'kana.json':lambda d:_r_dict(d,sib={k:v for k,v in _ov('kana_evidence.json').items() if v.get('kana')==d.get(k)}),
  'removed.json':lambda d:_r_dict(d,self_n=8),
- 'suspended.json':lambda d:((k+'|'+'|'.join(str(y) for y in x[:3]),None) for k,v in d.items() if k not in _HEAD for x in v),
+ 'suspended.json':lambda d:((x['line']+'|'+x['edges'][0]+'|'+x['from'],x.get('why')) for x in d['rows']),
  'hub_pairs.json':lambda d:(('|'.join(x[:2]),x[2] if len(x)>2 and isinstance(x[2],str) else None) for x in d),
  'extend.json':_r_extend,
  'en_official.json':lambda d:[('rows/'+k,_ev(v)) for k,v in d['rows'].items()]+[('aliases/'+k,None) for k in d['aliases']],

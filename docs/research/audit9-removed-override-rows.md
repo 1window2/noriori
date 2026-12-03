@@ -90,3 +90,21 @@
 - `removed.json` 25행(1950 전 정차뿐이라 열람 전용으로 옮긴 노드·関西電力 전용역): 분석은 「ID가 DB에 다시 있음」으로 봤으나 그 노드는 선로를 가르는 숨은 노드로만 남고 공개 노드 목록(node_public)에는 없다. 행을 지우면 실체 대조(entity_diff)가 사유 없이 빠진 노드 25개로 센다. 그대로 둠.
 - `km_era_period.json`의 km = km_now 6행: 어느 날짜의 km도 같지만 `edge_km_period` 행의 꼴(출처·노선 칸)이 달라져(4행 바뀜, 2행 빠짐) 그대로 둠.
 - 이름 열쇠 읽기 표(`kana.json`·`kana_est.json`)의 겹친 행: 읽기가 공개 ID 내부 키의 입력이라 지우면 `id_map`에 없는 ID가 생긴다(실험 빌드에서 확인). 구조를 바꾼 뒤에 다시 본다.
+
+## 6. 사례 행을 규칙으로 접은 행 (2026-12-04)
+
+같은 꼴로 쌓인 사례 행을 규칙으로 바꾸면서 보정 파일에서 뺀 행이다. 규칙·깨지는 가정·검증은 [audit9-override-rules-design.md](audit9-override-rules-design.md), 뺀 행의 원문(값과 근거 글)은 [audit9-folded-override-rows-2026-12-04.json](audit9-folded-override-rows-2026-12-04.json)에 묶음마다 그대로 있다. 묶음마다 전체 빌드로 전 표를 대조했다.
+
+| 묶음 | 파일 | 접은 행 | 규칙 | 옮긴 곳(JSON의 절) | 결과 |
+|---|---|---:|---|---|---|
+| D2 | `events_fix.json` 개업 사건의 사업자 고침 | 431행 + 22칸 | 노선의 개업 사건은 그 날짜 뒤 가장 이른 이관의 `from` 사업자(`tools/compile.py`) | `D2.removed`(431행), `D2.operator_key_removed`(다른 칸도 고치는 행에서 뗀 사업자 칸 22) | DB 0 |
+| D3 | `events_fix.json` suspend·resume add 행 | 964행 → 기간 491행 | 불통은 기간 행 하나(`suspended.json` `rows`), 컴파일이 사건으로 펼침 | `D3.events_fix_rows`(964행) | DB 0 |
+| D3 | 옛 `suspended.json`(이름 열쇠)과 곁 파일 | 54행 → 기간 52행 + `events_fix.json` add 4행 | 같은 표 | `D3.suspended_json`, `D3.suspended_json_provenance`(근거 글 52), `D3.events_fix_match_rows_converted`(4행의 옛 꼴) | DB 0. `data/source/events`에서 그 54행이 내던 suspend·resume 사건 94줄이 빠짐(컴파일이 표에서 펼침) |
+| D4 | `lines_ja.json` | 468행 → 머리 195 | 「가족\|종류」 머리 + 원래 이름(`tools/rules.py` `line_display`) | `D4.ja.removed`, `D4.ja.prefix` | DB 0 |
+| D4 | `lines_en.json` | 233행 → 머리 126 | 같은 규칙(사이에 빈칸) | `D4.en.removed`, `D4.en.prefix` | DB 0 |
+
+남긴 것과 넣지 않은 것:
+
+- D2: 손 값이 규칙 값과 다른 31행은 `events_fix.json`에 그대로 있다(뒤에 이관이 없는 노선 20, 구간 이관 10, 폐지 뒤 다른 회사가 다시 연 노선 1). 東田本線 駅前–市民病院前 개업은 규칙이 값을 바꾸는데 손 행이 없던 사건이라 같은 사건의 날짜 행에 사업자 칸을 더해 규칙을 넣기 전 값으로 고정했다.
+- D3: 京阪鋼索線·妙見の森ケーブル의 옛 `suspended.json` 2행은 「폐지 뒤 재개업의 공백을 휴지로 적은」 행이고 `events_fix.json`의 match 행 4개가 그 사건을 폐지·개업으로 바꾸고 있었다. 기간 표로 옮기지 않고 그 4행을 add 행(close·open)으로 바꿨다. 원천 표의 노선 행에 딸린 불통(`official_lines.json` `susp`, `n05_fix.json` `suspend`)은 그대로다.
+- D1(`kana_fix.json` route 1,186행 → 계통 읽기 규칙)은 넣지 않았다. 규칙을 넣으면 표에 행이 없어 읽기가 비어 있던 계통 90개에 읽기가 새로 생겨 값 차이 0을 지킬 수 없다(설계 글 D1).

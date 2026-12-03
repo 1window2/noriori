@@ -36,6 +36,30 @@ def trace_dump(tool,read):
 TRACED_FILES={'kana.json':('gen_source','gen_extra'),'kana_est.json':('gen_source','gen_extra'),'old_names.json':('gen_source',),'old_names_kana.json':('gen_source','compile'),
               'lines_kana.json':('gen_source',),'lines_ko.json':('gen_source',),'operators_ko.json':('gen_source',),'names_ko.json':('gen_source',)}
 
+# ---- 노선 표시 이름 표 (data/overrides/lines_ja.json·lines_en.json, 9회차 규칙 정리 2026-12-04, docs/research/audit9-override-rules-design.md D4)
+# 표는 「가족|종류」 묶음의 머리(prefix)와 노선마다 통째로 적은 이름(lines) 둘이다. 같은 가족·종류 노선은 사업자 머리가 같고 뒤는 원래 이름 그대로라
+# (山陽電気鉄道 + 網干線), 전에는 노선마다 「머리 + 원래 이름」을 통째로 적던 행(일본어 468, 영어 233)을 머리 195·126개로 줄였다. 새 노선이 그 묶음에 들어오면 같은 머리가 붙는다.
+# 맞춰 본 자료: 접기 전 표의 값(기준 문서 docs/research/ja-display-2026-11-07.json·en-display-2026-11-07.json)과 펼친 값이 노선마다 글자까지 같았다
+# (접은 행의 원문: docs/research/audit9-folded-override-rows-2026-12-04.json).
+# 컴파일(이름 바꾸기·머리 맞춤)과 생성기(노선 옛 이름이 지금 표시 이름과 같은지)가 같은 사전을 보도록 펼치기는 여기 하나에만 둔다
+def line_display(lang,fam,raw):
+    """표시 이름 표를 {노선 ID: 표시 이름}으로 편다. fam: {노선 ID: (가족, 종류)}, raw: {노선 ID: [기간 없는 지금 이름 행의 글자들]}.
+    돌려주는 것: (펼친 사전, 머리로 나오는 값과 같은 노선 행, 맞는 노선이 없는 머리, 원래 이름이 여럿이라 못 편 노선). 노선 행이 머리보다 앞선다"""
+    d=ovr(f'lines_{lang}.json');sep='' if lang=='ja' else ' '
+    out=dict(d['lines']);same=[];amb=[];hit=set()
+    for l,(f,t) in fam.items():
+        p=d['prefix'].get(f'{f}|{t}')
+        if p is None:continue
+        hit.add(f'{f}|{t}')
+        r=raw.get(l) or []
+        if len(r)!=1:
+            if len(r)>1 and l not in out:amb.append(l)
+            continue
+        v=p+sep+r[0]
+        if l not in out:out[l]=v
+        elif out[l]==v:same.append(l)
+    return out,same,sorted(set(d['prefix'])-hit),amb
+
 # ---- 날짜. 범위([A..B])·달·해 날짜는 글자로 크기를 잴 수 없다. 반드시 lohi로 읽는다
 def dlo(v,empty='0000-01-01'):
     """가장 이른 날. 빈 값은 열린 시작"""

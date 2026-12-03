@@ -4,7 +4,7 @@
 import sys,os,re,json,csv,collections,math,shutil,unicodedata,datetime,glob
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,Traced,trace_dump
+from rules import FLOOR,ovr,dist_m,plane,Traced,trace_dump,line_display
 from decimal import Decimal as _Dec,ROUND_HALF_UP as _HUP
 def dround(x,n=1):
     """km 반올림은 사사오입이다. float round()는 15.85를 15.8로 내린다(이진 표현·은행가 반올림). 6자리에서 float 잡음을 먼저 지운다"""
@@ -136,7 +136,6 @@ NOSD={tuple(x) for x in HT['NOSD']}
 POSFIX={k:(v['lat'],v['lon'],v['src'],v['pref']) for k,v in HT['POSFIX'].items()}
 LINEOPEN=HT['LINEOPEN']
 BYLINEKO=HT['BYLINEKO']
-SUSPENDED=ovr('suspended.json');_susp_used=set()
 JAFIX=HT['JAFIX']
 N02AL=HT['N02AL']
 STOPCLOSE=HT['STOPCLOSE']
@@ -159,7 +158,7 @@ for x in N:
     p=P();p.id=x['id'];p.g=x['g'];p.c=str(x['c']);p.cn=x.get('cn') or ''
     p.x_svc=x.get('svc') or [];p.x_legal=x.get('legal') or []
     p.n05pt=x.get('n05pt') or {};p.arch=x.get('arch') or [];p.jr=bool(x.get('jr'))
-    # N05 행의 휴지·재개 (gen_n05의 손 대조 표). suspended.json과 같은 모양 [a, b, 시작일, 메모, 재개일]
+    # N05 행의 휴지·재개 (gen_n05의 손 대조 표)와 공식 노선 구성 행의 불통(official_lines.json susp). [a, b, 시작일, 메모, 재개일]
     p.x_susp=x.get('susp') or []
     p.n05alt=False
     # 손 대조의 이음 행 (gen_n05 join). 지선 계통이 본선 선로를 같이 쓰는 칸은 사건을 내지 않는다
@@ -1389,9 +1388,10 @@ for lk,ps,ch in line_rel:
             # 지금 불통인 구간. 폐지 신고 전까지 현행으로 둔다 (§3.2)
             for part in c.parts:
                 nms_={t_ for s_ in part.st for t_ in (s_.name,s_.nm,znorm(s_.name))}
-                for x in (SUSPENDED.get(part.name+'@old',[]) if alt or getattr(c,'oldalign',False) else SUSPENDED.get(part.name,[])+SUSPENDED.get(f'{part.name}|{part.cn}',[])+part.x_susp):
+                # 노선 행에 딸린 불통(official_lines.json susp, n05_fix.json suspend)만 여기서 사건으로 낸다. 그 밖의 불통은 컴파일이 불통 기간 표
+                # (data/overrides/suspended.json)를 펼친다 (9회차 규칙 정리 2026-12-04)
+                for x in ([] if alt or getattr(c,'oldalign',False) else part.x_susp):
                     if not(({x[0],znorm(x[0])}&nms_) and ({x[1],znorm(x[1])}&nms_)):continue
-                    _susp_used.add(id(x))
                     for a,b,d in spans(c,part,[[f'{x[0]}～{x[1]}','0',x[2]]]):
                         o_={'route':rid} if owned else {}
                         EV.append((fam,dict(date=d,type='suspend',line=l,edges=spec(c,a,b-1,alt).split(','),source='hand',**o_)))
@@ -1890,7 +1890,7 @@ _SSE=collections.defaultdict(list)
 for st_ in ovr('stop_status.json'):
     if st_.get('to') and re.match(r'^\d{4}-\d\d-\d\d$',st_['to']):_SSE[st_['node']].append(st_['to'])
 # 컴파일이 사건 보정(events_fix.json)의 이관으로 만드는 노선(弘南 黒石線)도 노선 칸에 쓸 수 있다
-EF_LINES=set(re.findall(r'"line": "(l_[a-z0-9_]+)"',open(os.path.join(ROOT,'data','overrides','events_fix.json'),encoding='utf-8').read()))
+EF_LINES={l_ for f_ in ('events_fix.json','suspended.json') for l_ in re.findall(r'"line": "(l_[a-z0-9_]+)"',open(os.path.join(ROOT,'data','overrides',f_),encoding='utf-8').read())}
 rn_stat=collections.Counter()
 def _par(t):
     """이름의 괄호 부기 글자(（旧）는 뺌)"""
@@ -2323,7 +2323,10 @@ for r in routesout:
 # 읽기 규칙(ko)이 data/imports를 쓰므로 컴파일이 아니라 여기서 만든다
 _lcur={x['id']:x['text'] for x in names if x['entity_type']=='line' and x['lang']=='ja' and not x.get('valid_from') and not x.get('valid_to') and not x.get('line')}
 # 지금 표시 이름은 컴파일이 lines_ja.json으로 바꾼다. 그 이름과 같은 행도 날짜별 이름이 아니다
-_LJ=ovr('lines_ja.json')
+_lraw=collections.defaultdict(list)
+for x in names:
+    if x['entity_type']=='line' and x['lang']=='ja' and not x.get('line') and not x.get('valid_to'):_lraw[x['id']].append(x['text'])
+_LJ=line_display('ja',{l_:(FAM.get(v_['family'],v_['family']),v_.get('type')) for l_,v_ in linesout.items()},_lraw)[0]
 for x in ovr('line_history.json'):
     # 지금 이름과 같은 행(사업자 기간만 적은 札幌市電)은 날짜별 이름이 아니다. 읽기가 없는 행도 버리지 않고 한국어·영어를 일본어 표기 그대로(ja_as_is) 둔다 (2회차 종합 K15).
     # 행에 ko·en이 적혀 있으면 그 값이다(사업자 접두가 붙은 옛 이름은 읽기 규칙이 한 낱말로 붙여 쓴다)
@@ -2354,9 +2357,6 @@ for g_ in ovr('line_gauge.json')['rows']:
         continue
     linesout[g_['line']].setdefault('gauge',[]).append({k:v for k,v in dict(from_node=g_.get('from_node'),to_node=g_.get('to_node'),gauge=g_.get('gauge'),system=g_['system'],valid_from=g_.get('valid_from'),valid_to=g_.get('valid_to') or 'ongoing',source='; '.join(g_.get('evidence') or [])).items() if v is not None})
 # ---- 쓰기
-# 운휴 표(suspended.json)의 행은 어느 노선 부품에서든 한 번은 맞아야 한다. 노선 이름 열쇠나 역 이름이 부품에 없으면 조용히 건너뛰던 죽은 행이다 (9회차 G3-05)
-_sd=[(k_,x_[:3]) for k_,v_ in SUSPENDED.items() if isinstance(v_,list) for x_ in v_ if isinstance(x_,list) and id(x_) not in _susp_used]
-if _sd and ONLY is None:raise SystemExit(f'suspended.json의 행이 어느 노선에도 맞지 않습니다({len(_sd)}). 노선 이름 열쇠·역 이름을 고치거나 행을 지울 것: {_sd}')
 if os.path.isdir(SRC):shutil.rmtree(SRC)
 fam=lambda x:'jr' if x=='jr' else 'private'
 dump('operators/operators.yaml',[{k:v for k,v in o.items()} for o in ops.values()],'사업자')
