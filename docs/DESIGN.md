@@ -1847,14 +1847,24 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 
 ## 14. 데이터 모델 (컴파일 결과)
 
-스키마의 기준은 `tools/compile.py`가 만드는 `build/master.sqlite`(팩 스키마 2)입니다. 아래 표는 표마다 뜻을 적은 것이고, 열이 다르면 컴파일 결과가 맞습니다.
+스키마의 기준은 표 선언 `tools/schema.py`입니다(팩 스키마 4). 표·열·타입·NOT NULL·기본 키·색인·참조·팩에 넣는지를 한곳에 적고, `tools/compile.py`가 그 선언대로 `build/master.sqlite`·`build/names.sqlite`를 만듭니다. 선언에 없는 표·열을 쓰면 컴파일이 멈춥니다. 아래 표는 표마다 뜻을 적은 것이고, 열이 다르면 선언이 맞습니다. `python3 -I tools/schema.py --check`가 아래 표 목록과 선언의 표 이름이 같은지 봅니다.
 
-기간 열은 EDTF 원문(`valid_from`, `valid_to`)입니다. `ongoing`은 최댓값입니다. `route_stop`, `edge_life`, `edge_attr`는 원문 옆에 범위의 하한·상한(`*_lo`, `*_hi`)도 둡니다. `service_edition`도 원문 옆에 하한·상한을 둡니다. `route_link`, `junction`, `service`, `name`은 원문만 있습니다. `denominator_unit`의 범위는 `date_lo`, `date_hi`입니다.
+기간 표는 모두 같은 6열을 가집니다 (10회차, docs/research/audit10-schema-design.md §2.1).
+
+| 열 | 뜻 |
+|---|---|
+| `valid_from`, `valid_to` | EDTF 원문(하루·달·해·연대·범위). 표시와 근거용이고 판정에는 쓰지 않음. 열린 끝은 `ongoing`, 모르는 시작은 NULL |
+| `valid_from_lo`, `valid_from_hi` | 시작의 가장 이른 날·가장 늦은 날. NOT NULL. 모르는 시작은 둘 다 `0000-01-01` |
+| `valid_to_lo`, `valid_to_hi` | 끝(처음으로 유효하지 않은 날)의 가장 이른 날·가장 늦은 날. NOT NULL. 열린 끝은 둘 다 `9999-12-31` |
+
+4열은 `tools/lib.py`의 `per4` 하나가 만들고, 컴파일의 `t()`가 기간 표로 선언한 표에 붙입니다. 아래 표에서 「valid_from·to」는 이 6열을 뜻합니다. 하루짜리 날짜 열(`moved_on`, `abolished`, `last_service`, `legal_abolition`, `closed_from`)은 원문 + `_lo` + `_hi` 3열이고 모르면 셋 다 NULL입니다. 길이 0 기간(시작 = 끝)은 쓰지 않습니다(감사 K222).
+
+이름 DB의 `name`·`name_route`만 원문 NULL이 뜻을 가집니다: 둘 다 NULL이면 기간 없는 기본 행(지금 이름), 끝만 NULL이면 끝 모름. 기본 행의 4열은 같은 (개체, 언어, 노선 한정)에서 가장 늦게 끝난 기간 행의 끝을 시작으로 삼고 끝은 `9999-12-31`입니다(기간 행이 없으면 시작 `0000-01-01`).
 
 ### 14.1 master.sqlite (읽기 전용)
 **v1에 없는 것**: `lineage_stage`, `route_edge`·`node_position`·`hub_member`·`coverage`·`denominator`의 기간 열, `denominator`의 승계 끔 현행·연도 행. 앱은 `edge_life`·`edge_attr`로 날짜를 판정하고 `denominator_unit`을 합산합니다. 필요해지면 스키마 판을 올려 넣습니다.
 
-**배포 팩**(`pack-master.sqlite`)은 앱이 읽는 표만 넣고(허용 목록 `tools/gen_tiles.py` `PACK_TABLES`, 목록은 ARCHITECTURE §4.3) `rule_class: hidden` 노선의 행을 뺍니다. 팩에 없는 표: `coverage`, `denominator`, `edge_link`, `edge_shape`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. `pack_meta`는 팩에 있습니다. 정수 키 `n`과 정수 미터 `m`은 판 안에서만 유효하고 사용자 기록에 저장하지 않습니다 (ARCHITECTURE §4.2). `edge_km_period`는 지금 km와 다른 행이 하나라도 있는 칸의 행을 모두 넣습니다(§2.8 C).
+**배포 팩**(`pack-master.sqlite`)은 앱이 읽는 표와 열만 넣고(선언의 `pack=True` 표, 「-」 표시가 없는 열. `tools/gen_tiles.py`가 선언에서 읽음) `rule_class: hidden` 노선의 행을 뺍니다. 팩에 없는 표: `coverage`, `denominator`, `edge_link`, `edge_shape`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. `pack_meta`는 팩에 있습니다. 정수 키 `n`과 정수 미터 `m`은 판 안에서만 유효하고 사용자 기록에 저장하지 않습니다 (ARCHITECTURE §4.2). `edge_km_period`는 지금 km와 다른 행이 하나라도 있는 칸의 행을 모두 넣습니다(§2.8 C).
 
 | 테이블 | 열 |
 |---|---|
@@ -1862,9 +1872,9 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `station_group` | id, n(정수 키) — 같은 역 묶음 (§2.8 B) |
 | `hub` / `hub_member` (배포 제외) | id, source, verified / hub_id, node_id — 걸어서 갈아탈 수 있는 역 묶음 (§2.9) |
 | `junction` (배포 제외) | line_id, other_line_id, other_route_id?, node_id?, edge_id?, side?(up/down), is_continue, valid_from·to(두 노선이 그 역에 칸을 둔 기간의 교집합 안: 적지 않은 시작은 늦은 쪽 시작, 끝은 이른 쪽 끝. 적은 끝도 칸 수명을 넘지 않음), source, verified (§2.9) |
-| `archive_stop` | id, line_id, route_id, archive_line_id?, seq?, after_id, before_id?, opened, closed, legal_abolition?, km?, source, node_id? — 열람 전용 역 (§4.5). node_id는 같은 자리이거나 분명히 계승한 기존 노드(근거 있는 행만, 표시·연결에만 씀, docs/research/audit5-archive-node-link-design.md). 기록 노선 위의 역은 route_id, 열람 전용 노선 위의 역은 archive_line_id와 순서 seq(이때 route_id는 비고 after/before는 이웃 노드나 같은 열람 전용 노선의 역). seq는 route_id가 있는지로 뜻이 갈린다: 열람 전용 노선의 역이면 그 열람 전용 노선 안의 역 순서(손 표 값), 계통 위의 역이면 그 계통 진행 방향 순번(1부터, 계통마다)이고 앱은 같은 자리(두 정차 사이·첫 역 앞·끝 역 뒤)의 여러 역을 이 순서로 놓는다(순번이 없는 옛 팩은 km 순). 같은 자리 안 순서는 ① 둘 다 km가 있으면 km ② 같은 노선 위키 노선도의 행 순서(손 행도 같은 이름 행이 있으면 그 자리) ③ 그 밖은 넣은 순서다 (compile.py, 감사 K206). 휴지 뒤 재개 없이 폐지된 역은 closed = 휴지 시작(마지막 운행 다음 날), legal_abolition = 법적 폐지일 (§2.2). after와 before 사이에 다른 역이 끼어 있으면(옛 자리로 나뉜 역, 뒤에 생긴 역) km로 그 역을 지난 자리를 after로 둔다 |
-| `archive_line` | id, line_id, at_node, opened, closed, legal_abolition?, source — 열람 전용 노선 (§4.5). closed는 archive_stop과 같은 규칙 |
-| `archive_node_link` | archive_id, node_id, route_id, valid_from, valid_to — 기존 노드와 이은 열람 전용 역이 그 노드의 계통과 운행 기간이 확실히 겹친 토막. 노드 줄에 열람 전용 노선 환승처럼 단다. 겹치지 않은 계승은 행이 없다 (5회차 2026-11-26) |
+| `archive_stop` | id, line_id, route_id, archive_line_id?, seq?, after_id, before_id?, valid_from?(개업)·to(폐지), legal_abolition?, km?, source, node_id? — 열람 전용 역 (§4.5). node_id는 같은 자리이거나 분명히 계승한 기존 노드(근거 있는 행만, 표시·연결에만 씀, docs/research/audit5-archive-node-link-design.md). 기록 노선 위의 역은 route_id, 열람 전용 노선 위의 역은 archive_line_id와 순서 seq(이때 route_id는 비고 after/before는 이웃 노드나 같은 열람 전용 노선의 역). seq는 route_id가 있는지로 뜻이 갈린다: 열람 전용 노선의 역이면 그 열람 전용 노선 안의 역 순서(손 표 값), 계통 위의 역이면 그 계통 진행 방향 순번(1부터, 계통마다)이고 앱은 같은 자리(두 정차 사이·첫 역 앞·끝 역 뒤)의 여러 역을 이 순서로 놓는다(순번이 없는 옛 팩은 km 순). 같은 자리 안 순서는 ① 둘 다 km가 있으면 km ② 같은 노선 위키 노선도의 행 순서(손 행도 같은 이름 행이 있으면 그 자리) ③ 그 밖은 넣은 순서다 (compile.py, 감사 K206). 휴지 뒤 재개 없이 폐지된 역은 closed = 휴지 시작(마지막 운행 다음 날), legal_abolition = 법적 폐지일 (§2.2). after와 before 사이에 다른 역이 끼어 있으면(옛 자리로 나뉜 역, 뒤에 생긴 역) km로 그 역을 지난 자리를 after로 둔다 |
+| `archive_line` | id, line_id, at_node, valid_from?(개업)·to(폐지), legal_abolition?, source — 열람 전용 노선 (§4.5). 폐지 날짜는 archive_stop과 같은 규칙 |
+| `archive_node_link` | archive_id, node_id, route_id, valid_from·to — 기존 노드와 이은 열람 전용 역이 그 노드의 계통과 운행 기간이 확실히 겹친 토막. 노드 줄에 열람 전용 노선 환승처럼 단다. 겹치지 않은 계승은 행이 없다 (5회차 2026-11-26) |
 | `archive_branch` | archive_line_id, route_id — 열람 전용 노선을 갈라지게 그리는 계통. at_node를 지나는 재래선 계통 가운데 그 역 정차 기간이 열람 전용 노선의 영업 기간과 겹칠 수 있는 계통만이다(신칸센 제외, §8.1). 겹치는 계통이 없으면 그 역의 재래선 계통 모두. 앱은 화면 계통(이관 구간을 채운 계통 포함)에 걸린 행만 붙인다 (5회차 화면 대조 2026-11-25: 西武大宮線이 東北新幹線에서 갈라지는 것처럼 보이던 일) |
 | `node_position` | node_id, lat, lon, quality(precise/approx/none), checked, source — **지도 전용**. 기간 열 없음. 선로 위 km가 바뀐 역 이전은 새 노드이고, 높이만 바뀐 이동은 마지막 좌표 하나 (§2.2) |
 | `node_move` | old_node, new_node, moved_on — 선로 위 km가 바뀐 역 이전의 옛·새 노드 (`data/overrides/moved.json`). 화면의 이전 안내와 이력 검사에 씀. |
@@ -1872,27 +1882,27 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `node_public` (뷰) | 한 번이라도 정차역이었던 노드만. **앱은 이것만 사용** |
 | `route` | id, line_id, role(main/branch), from_node, to_node(계통 정의의 끝. 옛 자리·옛 끝 역이 그 바깥에 붙은 계통은 가장 바깥 행과 다름: 감사 K215 확인 목록), via_nodes, closed, closed_from?, map_coverage(full/partial/none, §2.11) |
 | `route_edge` | 파생: route_id, seq, edge_id — 계통의 구간 |
-| `route_stop` | 파생: route_id, seq, node_id, km_cum, is_stop, is_end_point(어느 계통에서도 승객이 서지 않는 노드로, 어느 날 어느 계통의 끝인 행), valid_from·to(+lo/hi: 행(정차) 기간. 고를 수 있는 서지 않는 기간은 `route_stop_select`), km_estimated(営業キロ를 몰라 선 위 위치로 추정한 km. 화면은 `54.1? km`, §4.5). 키는 (route_id, seq, 기간) — 같은 역이 두 번 나와도 됨 |
-| `route_stop_select` | 파생: route_id, seq, node_id, valid_from·to(+lo/hi), style — 서지 않는 기간과 그날 노드 정체: signal·junction 회색, nostop 「승하차 불가」, none·moved 숨김. `_view`가 붙은 값(signal_view·junction_view·nostop_view·staff_view)은 보이기만 하고 고를 수 없음(§2.7). 앱이 고를 수 있는지 정하는 유일한 근거 (2026-11-21) |
-| `route_parallel` | 파생: route_id, other_line_id, other_route_id, from_seq, to_seq, stop_seqs(상대도 서는 역 순번, JSON), in_next_stop·in_terminal(상대가 들어오는 쪽 이웃 정차역·방면 끝 역), out_next_stop·out_terminal, valid_from_lo, valid_to_hi, same_licence(면허가 한 회사뿐이던 기간) — 병주 토막 (§8.1). 판정은 `data/overrides/parallel_runs.json` |
+| `route_stop` | 파생: route_id, seq, node_id, km_cum, is_stop, is_end_point(어느 계통에서도 승객이 서지 않는 노드로, 어느 날 어느 계통의 끝인 행), valid_from·to(행(정차) 기간. 고를 수 있는 서지 않는 기간은 `route_stop_select`. 계통이 끝난 뒤 생긴 노드의 서지 않는 행은 계통 수명), km_estimated(営業キロ를 몰라 선 위 위치로 추정한 km. 화면은 `54.1? km`, §4.5). 키는 (route_id, seq, 기간) — 같은 역이 두 번 나와도 됨 |
+| `route_stop_select` | 파생: route_id, seq, node_id, valid_from·to, style — 서지 않는 기간과 그날 노드 정체: signal·junction 회색, nostop 「승하차 불가」, none·moved 숨김. `_view`가 붙은 값(signal_view·junction_view·nostop_view·staff_view)은 보이기만 하고 고를 수 없음(§2.7). 앱이 고를 수 있는지 정하는 유일한 근거 (2026-11-21) |
+| `route_parallel` | 파생: route_id, other_line_id, other_route_id, from_seq, to_seq, stop_seqs(상대도 서는 역 순번, JSON), in_next_stop·in_terminal(상대가 들어오는 쪽 이웃 정차역·방면 끝 역), out_next_stop·out_terminal, valid_from·to(원문은 날짜 계산으로 나온 하루. 시작 모름은 NULL), same_licence(면허가 한 회사뿐이던 기간) — 병주 토막 (§8.1). 판정은 `data/overrides/parallel_runs.json` |
 | `route_link` | 파생: route_id, seq, other_line_id, other_route_id?, kind(transfer/branch/continue), side?, at_edge, other_node?(다른 이름 역), next_stop_node?, terminal_node?, flow(through/up/down/unknown), flow_source(route/coord/hand/end_through, 비면 판정 없음), valid_from·to — 역 선택기의 표시용 (§2.9, §8.1). `at_edge`면 `seq`는 위쪽 역 |
 | `route_link_reverse` | 파생: route_id, seq, other_line_id, next_stop_node?, valid_from·to — 끝 역 이어짐(같은 계통·순번·상대 노선·다음 역의 continue 행)에서 열차가 진행 방향을 바꿔 상대 노선으로 들어가던 기간(스위치백 직통: 선형상 되돌아가는 각이거나 근거 표 THROUGH reverse 행, §8.1). 앱은 그날(날짜 모름이면 어느 때든) 이 기간이 걸리는 끝 이어짐 줄에 표식을 단다. 표가 없는 옛 판은 표식 없음 |
 | `edge` | id, n(정수 키, 타일과 같음), from_node, to_node, seed_line, route_only?, geometry_quality(precise/none), geometry_source(§2.11, 선이 없으면 NULL) — 물리 선로 (§2.11) |
-| `edge_life` | edge_id, valid_from·to(+lo/hi), status(open/suspended), last_service, legal_abolition, close_reason(abolished/brt/relocated/no_regular_service) |
+| `edge_life` | edge_id, valid_from·to, status(open/suspended), last_service, legal_abolition, close_reason(abolished/brt/relocated/no_regular_service) |
 | `edge_km` | edge_id, km, m(정수 미터) — 지금(마지막) 거리 |
 | `edge_km_era` | edge_id, line_id, km, m — 노선마다 다른 시대 km(3섹 전환 때 다시 정한 국철 시대 값). 구간 값을 정수 m로 칸에 나눠(합 = 구간 값) m을 먼저 정하고 km = m/1000. 분모 단위(`denominator_unit`)의 km·m도 같은 값 |
 | `edge_km_period` | edge_id, line_id, valid_from·to, m, source — 기간 km. 앱은 지금 km와 다른 행이 있는 칸의 행을 모두 읽음(배포 팩도 그 칸만 담음) (§2.8 C) |
 | `edge_pref` | edge_id, pref, km, approx — 도도부현별 km (§2.8 K) |
-| `edge_attr` | edge_id, line_id, operator_id, **lineage_id**(NOT NULL), **carryover_group**(파생, 승계 끔 단위), **denominator_class**(normal/outside/extra/hidden. hidden은 여객 영업 이력이 없는 화물선으로 분모 단위를 만들지 않음, §1.4), valid_from·to(+lo/hi) — **집계 멤버십**. `open`·`transfer`에서 컴파일. 한 행 = "이 노선이 이 구간을 집계함". 한 edge에 여러 행 가능 |
+| `edge_attr` | edge_id, line_id, operator_id, **lineage_id**(NOT NULL), **carryover_group**(파생, 승계 끔 단위), **denominator_class**(normal/outside/extra/hidden. hidden은 여객 영업 이력이 없는 화물선으로 분모 단위를 만들지 않음, §1.4), valid_from·to — **집계 멤버십**. `open`·`transfer`에서 컴파일. 한 행 = "이 노선이 이 구간을 집계함". 한 edge에 여러 행 가능 |
 | `edge_link` (배포 제외) | edge_id, successor_edge_id, kind(relocate 새 자리 선로가 이어받음 / reroute 이어받는 칸이 다른 경로) |
 | `edge_shape` (배포 제외) | edge_id, polyline(encoded) — 탑승 오버레이 후보 B용. A를 채택해 팩에서 뺌 (ARCHITECTURE §2.6) |
-| `service` / `service_edition` / `service_part` / `service_stop` | 운행 계통 id, closed, valid_from·to(첫 판 시작~마지막 판 끝) / service_id, edition(판 번호, 시작일 순), valid_from·to(+lo/hi), all_stops(1이면 정차역을 적지 않아 경로의 모든 역) / service_id, edition, seq, route_id, from_node, to_node / service_id, edition, seq, node_id(그 판의 정차역. 같은 역의 옛 자리·새 자리(이전 쌍)나 같은 묶음의 다른 노드가 판 기간에 그 계통에 서면 함께 둠: 앱은 이 집합에 없는 노드를 서지 않는 역으로 그림) — 입력 편의용 (§2.7). 운행 계통 별칭은 `search`에 노선·운행 계통 항목으로만 들어감 |
+| `service` / `service_edition` / `service_part` / `service_stop` | 운행 계통 id, closed, valid_from·to(첫 판 시작~마지막 판 끝) / service_id, edition(판 번호, 시작일 순), valid_from·to, all_stops(1이면 정차역을 적지 않아 경로의 모든 역) / service_id, edition, seq, route_id, from_node, to_node / service_id, edition, seq, node_id(그 판의 정차역. 같은 역의 옛 자리·새 자리(이전 쌍)나 같은 묶음의 다른 노드가 판 기간에 그 계통에 서면 함께 둠: 앱은 이 집합에 없는 노드를 서지 않는 역으로 그림) — 입력 편의용 (§2.7). 운행 계통 별칭은 `search`에 노선·운행 계통 항목으로만 들어감 |
 | `line` / `operator` | id, type(rail/subway/tram/monorail/agt/maglev/guideway_bus/cable/trolley, 표시용 bus. 지하철 사업자의 철도 노선은 subway, 손 표 `hand_tables` TRAMCO·TRAMCO_CLOSED·SUBWAYCO·LINETYPE), rule_class(normal/shinkansen/extra/hidden, 표시용 bus 노선은 NULL, `denominator_class`의 기본값. hidden은 DB에만 두는 화물선, §1.4) / id, category (§2.5) |
 | `line_gauge` (배포 제외) | line_id, from_node?, to_node?(둘 다 없으면 노선 전체), gauge(mm, 궤도 없는 방식은 NULL), system(rail/tram/agt/monorail/linear/cable/guideway_bus/trolley), valid_from(NULL이면 노선 처음부터), valid_to(적지 않으면 노선 수명까지: 끝난 노선은 마지막 칸이 끝난 날, 지금 노선은 ongoing), source — 궤간·선로 방식 기간 (§2.9, `data/overrides/line_gauge.json`) |
 | `hub_pair` (배포 제외) | hub_id, node_a, node_b, valid_from·to, overlap, basis(근거) — 채택한 환승 쌍. `hub`는 이 쌍의 연결 성분 (§2.12) |
 | `track_link` (배포 제외) | at_node, line_a, line_b, kind, valid_from·to, source — 선로 연결의 근거 행 |
-| `route_stop_gap` | route_id, seq, node_id, gap_from·to(+lo/hi) — 정차 기간 사이에 서지 않은 때(휴지, 전 열차 통과, 쉬었다가 다시 선 역) |
-| `route_stop_period` (배포 제외) | route_id, seq, node_id, kind, valid_from·to(+lo/hi) — 정차 기간을 종류별로 편 것(검사용) |
+| `route_stop_gap` | route_id, seq, node_id, valid_from·to(앞 정차 기간의 끝 ~ 다음 정차 기간의 시작. 끝 없는 공백은 ongoing) — 정차 기간 사이에 서지 않은 때(휴지, 전 열차 통과, 쉬었다가 다시 선 역) |
+| `route_stop_period` (배포 제외) | route_id, seq, node_id, kind, valid_from·to — 정차 기간을 종류별로 편 것(검사용) |
 | `route_stop_carryover` / `route_link_carryover` | 승계를 켰을 때만 3섹 화면에 보이는 국철 시대 폐역·구선로 (§2.8 E) |
 | `route_temp_window` | route_id, valid_from·to — 임시 운행만 있는 계통의 운행일 |
 | `edge_one_way` / `stop_direction` | 한 방향 운행 칸 / 한 방향 정차·하차전용 역 (§8.0.1) |
@@ -1902,18 +1912,22 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `station_hub`(배포 제외) / `station_platform` | id, lat, lon, kind, clusters / hub_id, cluster_id, node_id, line_id, lat, lon — 통합 노드와 연결선 (§7.5) |
 | `line_period` | line_id, from_node?, to_node?, kind, name_ja?, kana?, operator_id?, member_line_id?, valid_from·to, source — 노선 이름·사업자·소속의 기간. 노선 수명(그 노선 소속 칸의 처음~끝) 밖의 행은 내지 않음 |
 | `line_dup` | line_id, node_id, valid_from·to — 면허가 한 회사뿐이던 때 환승·분기 목록에서 빼는 겹친 노선 (§8.1 병주) |
-| `pack_meta` | key, value — 판, 기준일, 기록 하한 |
+| `pack_meta` | key, value — 판(edition), 기준일(as_of), 기록 하한(floor_date), 팩 스키마 판(schema_version), 이 팩을 읽는 가장 낮은 앱 빌드(min_app_build) |
+| `pack_contract` | table_name, column_name, type, required — 팩 계약: 그 파일에 든 표·열(뷰 포함)과 앱이 읽는 열(required = 1). 선언에서 만들고 master·names 두 파일에 각각 있음. 앱이 팩을 고를 때 한 번 읽어 필요한 표·열이 다 있는지 봄 |
 | `closed_section` | 파생: line_id, from_node, to_node, km, abolished, last_service, map_visible (§2.11) |
 | `map_marker` | 파생: id, anchor_node, bearing, line_id, to_node, km, abolished, edges — 위치 미확인 표식 (§7.3). 선형이 없는 폐지 구간에만 만듦. 지금 수는 `docs/db-status.md` |
 | `denominator` (배포 제외) | 파생: scope(all/노선), basis(current/alltime/연도), carryover(on/off), km, unit_count — 합산 검사용. `normal`만 |
-| `denominator_unit` | 파생: n, unit_key, carryover(on/off), edge_id, km, m, class(normal/outside/extra), valid_from·to, date_lo, date_hi, certainty(certain/unknown) — 단위별 km·등급. 분자와 결합 |
+| `denominator_unit` | 파생: n, unit_key, carryover(on/off), edge_id, km, m, class(normal/outside/extra), valid_from·to(옛 date_lo·date_hi는 valid_from_lo·valid_to_hi), certainty(certain/unknown) — 단위별 km·등급. 분자와 결합. n이 기본 키 |
 | `coverage` (배포 제외) | 파생: line_id, grade(`지도 표시`/`기록 가능`), routes(계통별 map_coverage) — 노선별 수록 등급 (§4.1) |
 
 ### 14.2 names.sqlite (읽기 전용, ATTACH)
 | 테이블 | 주요 컬럼 |
 |---|---|
-| `name` | entity_type(node/line/route/operator/service/archive), entity_id, lang, text, kana, source(§9.2), reading_source?, source_title?, checked, **line_id?**(노선별 이름, 원본 파일의 `line`), valid_from·to (정차역이었던 적 없는 노드는 없음. 계통 끝 노드는 예외로 세 언어 이름이 있음, §2.4·§2.7) |
+| `name` | entity_type(node/line/route/operator/service/archive), entity_id, lang, text, kana, source(§9.2), reading_source?, source_title?, checked, **line_id?**(노선별 이름, 원본 파일의 `line`), valid_from?·to?(원문 NULL이 뜻을 가짐, §14 머리말) (정차역이었던 적 없는 노드는 없음. 계통 끝 노드는 예외로 세 언어 이름이 있음, §2.4·§2.7) |
+| `name_route` | entity_type, entity_id, lang, text, kana, source, line_id, route_id, valid_from·to — 계통 한정 기간 이름(계통 한정 仮乗降場·臨時駅 표식의 이름). 앱은 계통 화면에서 `name`보다 먼저 봄 |
+| `stop_mark` / `stop_mark_route` | node_id, line_id, kind(kari/rinji), valid_from·to / node_id, line_id, route_id, kind, valid_from·to — 역·노선별(계통별) 仮乗降場·臨時駅 기간. 날짜 모름 화면의 표식 |
 | `alias` | entity_type, entity_id, lang, text, kind(old_title/noritsubushi/moved) — 검색과 CSV 변환용 (§10.2). `moved`는 역 이전의 옛 역의 원래 이름 (§2.2) |
+| `import_station` | route_id, text, node_id — 노리츠부시 대응표의 계통 한정 역 대응. 가져오기·내보내기에만 씀 (§10.2) |
 | `search` | 검색 색인. 한 글자 토큰 FTS (ARCHITECTURE §4.3) |
 
 이름 조회 순서: 노선 고유 + 날짜 > 노선 고유 > 기본 + 날짜 > 기본. 기록 표시의 기준일은 `effective_hi`입니다.

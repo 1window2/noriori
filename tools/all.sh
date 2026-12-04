@@ -7,6 +7,8 @@ cd "$(dirname "$0")/.."
 # 보정 파일 열쇠 겹침(뒤 값이 앞 값을 소리 없이 덮음)을 먼저 막는다
 python3 -I tools/check_override_keys.py
 python3 -I tools/check_names.py
+# 스키마 선언(tools/schema.py)에서 만드는 Dart 파일과 DESIGN의 표 목록이 선언과 같은지 본다. 다르면 여기서 멈춘다 (10회차 A06)
+python3 -I tools/schema.py --check
 # NORIORI_SKIP_GEN=1이면 생성 단계를 건너뛰고 지금 data/source로 컴파일부터 한다. 컴파일 단계에서만 읽는 보정(source_patch·stop_dates·hand_tables 등)만 바꿨을 때 쓴다.
 # 생성기가 읽는 보정(이름·읽기·역 삽입 등)을 바꿨으면 생성부터 돌린다
 if [ -z "$NORIORI_SKIP_GEN" ] && [ -f data/imports/noritsubushi/lines.json ]; then

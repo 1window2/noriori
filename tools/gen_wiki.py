@@ -3,7 +3,7 @@
 import sys,os,re,json,gzip,hashlib,collections,math,heapq
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-from rules import FLOOR,ovr,dist_m,turn_limit
+from rules import FLOOR,ovr,dist_m,turn_limit,fuzzy_date
 import wparse as w
 import conn
 os.environ['NW_OFF']='1'
@@ -201,14 +201,6 @@ def _nyday(y,mo,d,edge):
     if not y:return None
     v=y+'-'+(f'{int(mo):02d}' if mo else 'XX')+'-'+(f'{int(d):02d}' if d else 'XX')
     return v
-def _nyspan(head,y,mo,d):
-    """年表 머리말의 「以前」「以降」「頃」「-」을 범위로"""
-    v=_nyday(y,mo,d,None)
-    if re.search(r'以前|まで',head):return f'[..{y}-12-31]'
-    if re.search(r'以降',head):return f'[{y}-01-01..]'
-    m=re.search(r'(\d{4})年\s*[-–~～]\s*(\d{4})年頃',head)
-    if m:return f'[{m.group(1)}-01-01..{m.group(2)}-12-31]'
-    return v
 def noyear_dates(wt,name):
     """같은 문서에서 그 역의 개업·폐지(휴지)를 읽는다. 결과 dict(src, opened, closed, kind 'close'|'susp', legal, skip 이유, text)"""
     nm=re.escape(name)
@@ -272,7 +264,8 @@ def noyear_dates(wt,name):
             if not p:continue
             # 화물: 그 역 이름 앞의 （貨） 표지, 또는 (【駅廃止】 목록이 아닌) 문장의 貨物·信号
             if re.search(r'(?:（貨）|\(貨\))'+nm,sen) or ('【駅廃止】' not in sen and re.search(r'貨物|信号',sen)):found.append(dict(src='chron',text=sen[:200],skip='freight'));continue
-            v=_nyspan(head,y,mo,d)
+            # 年表 머리말의 「以前」「以降」「頃」「-」은 범위로 읽는다 (rules.fuzzy_date, 개칭 날짜와 같은 함수)
+            v=fuzzy_date(head,y,mo,d)
             found.append(dict(src='chron',text=(head+'：'+sen)[:200],kind='susp' if p.group(3)=='休止' else 'close',opened=None,closed=v,legal=None))
         # 그 역의 재개 서술(「X駅が営業再開」「X駅を再開」)
         if re.search(nm+_NYSUF+r'(?:（[^）]*）)?(?:が|を|も|は)?(?:営業|運転|旅客営業)?(?:再開|復活)',c):found.append(dict(src='chron',text=c[:200],skip='reopen'))

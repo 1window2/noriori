@@ -3,7 +3,7 @@
 import sqlite3,json,os,re,math,collections,csv,zipfile,unicodedata,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
-from rules import FLOOR,ovr as OVR,ivl,variants,turn_limit
+from rules import FLOOR,ovr as OVR,ivl,variants,turn_limit,fuzzy_date,FUZZY_TAIL
 # 빌드 폴더: 인자(audit_db·회귀 대조와 같게) > NORIORI_BUILD > build
 B=(sys.argv[1] if len(sys.argv)>1 else None) or os.environ.get('NORIORI_BUILD') or os.path.join(ROOT,'build')
 # 기록 기준일의 해. 리터럴 1950을 두지 않는다 (9회차 R4A-16)
@@ -438,7 +438,8 @@ def hist_items(wt,sec=HSEC):
             elif re.match(r'(?:頃|ごろ)',q_):d_=f'{y}-XX-XX'
             t=t[my.end():]
         elif mm and par:
-            py=re.search(r'\d{4}',par).group(0);mo,d=mm.groups();d_=f'{py}-{int(mo):02d}-{int(d):02d}' if d else f'{py}-{int(mo):02d}-XX'
+            # 월일 뒤의 「以前·以降·頃」은 생성기와 같은 함수로 범위로 읽는다(「2月14日以前」을 정확한 날로 읽지 않는다, 10회차 결정 3-5b)
+            py=re.search(r'\d{4}',par).group(0);mo,d=mm.groups();tl_=FUZZY_TAIL.match(t[mm.end():]);d_=fuzzy_date(tl_.group(0) if tl_ else '',py,mo,d)
             t=t[mm.end():]
         elif re.match(r'\s*[（(]?(?:月日不詳|日付不詳|日不詳)',t) and par:d_=re.search(r'\d{4}',par).group(0)+'-XX-XX'
         else:
@@ -480,7 +481,7 @@ for r_,x,f_,t_ in m.execute('select route_id,node_id,valid_from,valid_to from ro
     v=ivl(f_,t_)
     if v:RSP[routes[r_]['line_id'],x].append(v+(r_,))
 GAPS=collections.defaultdict(list)
-for r_,x,f_,t_ in m.execute('select route_id,node_id,gap_from,gap_to from route_stop_gap'):
+for r_,x,f_,t_ in m.execute('select route_id,node_id,valid_from,valid_to from route_stop_gap'):
     v=ivl(f_,t_)
     if v:GAPS[routes[r_]['line_id'],x].append(v+(r_,))
 def per_of(title,x):
@@ -664,11 +665,12 @@ def pairs_in(t):
             a=re.sub(r'^.*(?:駅が|駅は|駅も|、)','',a)
             if a and b and nz(a)!=nz(b) and not JUNK.search(a) and not JUNK.search(b):o.append((a,b,p.start()))
     return o
+def _isrange(v):return bool(v) and (v.startswith('[') or 'X' in v)
 def renames2(items,own=False):
     """年表 줄 → (정확한 날짜, 옛 이름 또는 None, 새 이름). own=True(역 문서)이면 옛 이름 없는 「駅名をY駅に改称」도 낸다"""
     out=[]
     for d,t,_ in items:
-        if not d or 'X' in d or d<FLOOR[:4]:continue
+        if not d or _isrange(d) or d<FLOOR[:4]:continue
         if re.search('改称|改名',t):
             out+=[(d,a,b) for a,b,_ in pairs_in(t)]
             for p in re.finditer(r'((?:'+PN+r'(?:駅|停留場)?、)+'+PN+r')(?:駅|停留場)?をそれぞれ((?:'+PN+r'(?:駅|停留場)?、)+'+PN+r')(?:駅|停留場)?に',t):
@@ -680,7 +682,6 @@ def renames2(items,own=False):
         for p in re.finditer(r'('+PN+r')(?:駅|停留場)を('+PN+r')(?:駅|停留場)として(?:営業)?(?:再開|開業|復活)',t):
             if nz(p.group(1))!=nz(p.group(2)):out.append((d,p.group(1),p.group(2)))
     return out
-def _isrange(v):return bool(v) and (v.startswith('[') or 'X' in v)
 def judge2(d,a,b,x,src):
     rows_=[(t_,vf,vt) for t_,li,vf,vt in ALLJA[x]]
     if not any(nz(t_)==nz(b) for t_,_,_ in rows_):return

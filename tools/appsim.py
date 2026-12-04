@@ -127,6 +127,7 @@ class App:
     def __init__(self, master=None, names=None, today=TODAY):
         master = master or os.path.join(SCRATCH, "build", "master.sqlite")
         names = names or os.path.join(SCRATCH, "build", "names.sqlite")
+        self.paths = {"master": master, "names": names}
         self.today = today
         self.db = sqlite3.connect(f"file:{master}?mode=ro&immutable=1", uri=True)
         self.db.execute(f"ATTACH DATABASE 'file:{names}?mode=ro&immutable=1' AS nm")
@@ -159,7 +160,7 @@ class App:
         self._stop_gaps = collections.defaultdict(list)
         self._gap_rows = collections.defaultdict(list)   # 끝 없는 공백 판정용 (앱 openStopGap)
         for r in self.db.execute("SELECT * FROM route_stop_gap"):
-            self._stop_gaps[(r["route_id"], r["seq"])].append((r["gap_from_hi"], r["gap_to_lo"]))
+            self._stop_gaps[(r["route_id"], r["seq"])].append((r["valid_from_hi"], r["valid_to_lo"]))
             self._gap_rows[(r["route_id"], r["seq"])].append(dict(r))
         # 승계 켬에서 이관 전에 폐역된 역의 정차 기간 (route_stop_carryover, 앱 SelectorBuilder carryoverStops)
         self._carry_stops = {(r["route_id"], r["seq"]): dict(r) for r in self.db.execute("SELECT * FROM route_stop_carryover")}
@@ -992,13 +993,13 @@ class App:
     def open_stop_gap(self, date, s):
         """끝 없는 정차 공백(재개 미정 정차 운휴)에 드는가 (앱 openStopGap). 공백이 시작될 때 승객 미취급 정식 역(staff 구간)이면 운휴가 아니다."""
         for g in self._gap_rows[(s["route_id"], s["seq"])]:
-            if g["gap_to_lo"] is not None and g["gap_to_lo"] < MAXD:
+            if g["valid_to_lo"] < MAXD:
                 continue
-            day = g["gap_from_lo"]
+            day = g["valid_from_lo"]
             if day is not None and any(x["style"].startswith("staff") and ((x["valid_from_hi"] or x["valid_from_lo"]) is None or (x["valid_from_hi"] or x["valid_from_lo"]) <= day)
                                        and ((x["valid_to_lo"] or x["valid_to_hi"]) is None or (x["valid_to_lo"] or x["valid_to_hi"]) > day) for x in self._sel.get((s["route_id"], s["seq"]), ())):
                 continue
-            if date is None or edtf_range(date)[0] >= (g["gap_from_hi"] or MAXD):
+            if date is None or edtf_range(date)[0] >= g["valid_from_hi"]:
                 return True
         return False
 
@@ -2067,10 +2068,10 @@ def sweep2(A, R):
     # S17b~e 앱(Dart) 선택기·펼치기와 맞춘 규칙 (9회차 R4A-03). 전에는 기준 구현에 없던 갈래다
     # b: 끝 없는 정차 공백(재개 미정 정차 운휴)은 그날 「운휴」다. 공백이 시작될 때 승객 미취급 정식 역(staff)이던 곳은 운휴가 아니다
     bad, seen = [], 0
-    for g in A.db.execute("SELECT * FROM route_stop_gap WHERE gap_to='ongoing'"):
+    for g in A.db.execute("SELECT * FROM route_stop_gap WHERE valid_to='ongoing'"):
         s = next(x for x in A._picks[g["route_id"]] if x["seq"] == g["seq"])
         staff = any(x["style"].startswith("staff") for x in A._sel.get((g["route_id"], g["seq"]), ()))
-        d = max(g["gap_from_hi"], T)
+        d = max(g["valid_from_hi"], T)
         row = next((q for q in A.picker(g["route_id"], d, include_hidden=True) if q["seq"] == g["seq"]), None)
         seen += 1
         if A.open_stop_gap(d, s) == staff or (not staff and (row is None or row["state"] != "suspended" or row["selectable"])):
@@ -2134,70 +2135,14 @@ def sweep2(A, R):
 
 
 # ============================================================= 스키마 비교 ==
-DESIGN_14_1 = {
-    "node": "id kind group_id pref export_name",
-    "station_group": "id",
-    "hub": "id",
-    "hub_member": "hub_id node_id valid_from valid_to source verified",
-    "junction": "id line_id other_line_id other_route_id node_id edge_id side continue valid_from valid_to source verified",
-    "lineage_stage": "lineage_id seq line_id from_node to_node valid_from valid_to",
-    "archive_stop": "id line_id route_id after_id before_id opened closed km source legal_abolition archive_line_id seq node_id",
-    "archive_line": "id line_id at_node opened closed source legal_abolition",
-    "archive_node_link": "archive_id node_id route_id valid_from valid_to",
-    "node_position": "node_id lat lon quality checked valid_from valid_to",
-    "node_public": "(view)",
-    "route": "id line_id role from_node to_node via_nodes closed closed_from map_coverage",
-    "route_edge": "route_id seq edge_id valid_from valid_to",
-    "route_stop": "route_id seq node_id km_cum is_stop is_end_point valid_from valid_to",
-    "route_link": "route_id seq other_line_id other_route_id kind side at_edge other_node next_stop_node terminal_node flow flow_source valid_from valid_to",
-    "route_link_reverse": "route_id seq other_line_id next_stop_node valid_from valid_to",
-    "edge": "id from_node to_node seed_line route_only geometry_quality geometry_source",
-    "edge_life": "edge_id valid_from valid_to status last_service legal_abolition close_reason",
-    "edge_km": "edge_id km valid_from valid_to",
-    "edge_attr": "id edge_id line_id operator_id lineage_id carryover_group denominator_class valid_from valid_to",
-    "service": "id closed valid_from valid_to",
-    "service_edition": "service_id edition valid_from valid_to all_stops",
-    "service_part": "service_id edition seq route_id from_node to_node",
-    "service_stop": "service_id edition seq node_id",
-    "edge_link": "edge_id successor_edge_id kind",
-    "line": "id type rule_class",
-    "operator": "id category",
-    "closed_section": "line_id from_node to_node km abolished last_service map_visible",
-    "denominator": "scope basis carryover valid_from valid_to km unit_count",
-    "denominator_unit": "unit_key carryover km class certainty valid_from valid_to",
-    "coverage": "line_id period grade",
-}
-DESIGN_14_2 = {
-    "name": "entity_type entity_id lang text kana source reading_source source_title checked line_id valid_from valid_to",
-    "alias": "entity_type entity_id lang text kind",
-    "search": "(fts)",
-}
-
-
 def schema_diff(A):
-    print("\n=== 스키마 차이 (§14.1, §14.2) ===")
+    """두 DB의 표·열·타입·색인·뷰가 스키마 선언(tools/schema.py)과 같은가. 어긋난 것의 목록을 돌려준다 (10회차 R4A-14: 손으로 적은 옛 설계 표와 견주던 것을 선언으로 바꿈)"""
+    import schema
     out = []
-    for db, design in (("main", DESIGN_14_1), ("nm", DESIGN_14_2)):
-        actual = {r[0]: r[1] for r in A.db.execute(f"SELECT name,type FROM {db}.sqlite_master WHERE type IN ('table','view')")}
-        for t, cols in design.items():
-            if t not in actual:
-                out.append((t, "테이블 없음", cols))
-                continue
-            if cols.startswith("("):
-                continue
-            real = [r[1] for r in A.db.execute(f"PRAGMA {db}.table_info('{t}')")]
-            miss = [c for c in cols.split() if c not in real]
-            ext = [c for c in real if c not in cols.split() and not c.endswith(("_lo", "_hi"))]
-            if miss or ext:
-                out.append((t, "컬럼 없음: " + " ".join(miss) if miss else "", ("설계에 없음: " + " ".join(ext)) if ext else ""))
-            has_period = "valid_from" in real
-            if has_period and "valid_from_lo" not in real:
-                out.append((t, "lo/hi 없음 (설계 §14 머리말)", ""))
-        for t in actual:
-            if t not in design and not t.startswith(("search_", "sqlite_")):
-                out.append((t, "설계에 없는 테이블", ""))
-    for row in out:
-        print("  ", row)
+    for name, path in A.paths.items():
+        db = sqlite3.connect(f"file:{path}?mode=ro&immutable=1", uri=True)
+        out += [(name,) + tuple(x) for x in schema.check_db(db, name)]
+        db.close()
     return out
 
 
@@ -2215,6 +2160,7 @@ def main():
         sweep(A, R)
         sweep2(A, R)
     diff = schema_diff(A)
+    R.add("S99", "두 DB의 표·열·타입·색인·뷰가 스키마 선언(tools/schema.py)과 같은가", "어긋남 0", f"{len(diff)}건 {diff[:6]}", not diff)
     c = collections.Counter(r["verdict"] for r in R.rows)
     print("\n=== 요약 ===", dict(c))
     for r in R.rows:

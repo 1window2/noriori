@@ -21,7 +21,7 @@ python3 -I tools/status.py
 - `imports/`가 있으면: 옛 폐선(station_database, N05 교차 검증) → 시드 생성 → 위키 대조 → 시드 재생성(옛 역 삽입) → 위키 대조 → 판 기록 → 컴파일 → 선형 → 컴파일 → 타일 → 검증 → 선형 검사
 - `imports/`가 없으면 (깨끗한 체크아웃): 생성을 건너뛴다고 알리고 저장소의 `source/`를 컴파일하고 검증합니다. 원천이 필요한 대조는 건너뜁니다. `candidates/`도 없어도 됩니다.
 
-결과는 `build/master.sqlite`, `build/names.sqlite`, `build/rail.pmtiles`, `build/rail-osm.pmtiles`, `build/base.pmtiles`, `build/glyph-*.pbf`, `build/pack-master.sqlite`(앱이 읽는 표만 넣은 배포판. 허용 목록은 `tools/gen_tiles.py` `PACK_TABLES`), `build/manifest.json`, `build/report.json`, `build/verify.json`, `build/check_geometry.json`입니다. 타일·글리프·`pack-master.sqlite`·`manifest.json`은 tippecanoe가 있어야 만들어집니다. 없으면 그렇게 알리고 넘어갑니다. 쓴 판은 `sources.lock`에 있습니다.
+결과는 `build/master.sqlite`, `build/names.sqlite`, `build/rail.pmtiles`, `build/rail-osm.pmtiles`, `build/base.pmtiles`, `build/glyph-*.pbf`, `build/pack-master.sqlite`(앱이 읽는 표와 열만 넣은 배포판. 넣는 표·열은 스키마 선언 `tools/schema.py`가 정함), `build/manifest.json`, `build/report.json`, `build/verify.json`, `build/check_geometry.json`입니다. 타일·글리프·`pack-master.sqlite`·`manifest.json`은 tippecanoe가 있어야 만들어집니다. 없으면 그렇게 알리고 넘어갑니다. 쓴 판은 `sources.lock`에 있습니다.
 
 `tools/check_geometry.py`는 현행 구간의 선형 없음, 길이 비율, 끝점과 역의 거리, 이웃 끝 간격, 역과 선로의 거리, 되돌아가는 꺾임을 재고 기준을 넘으면 실패합니다. 예외는 `overrides/geometry_exceptions.json`에 사유와 함께 적은 것만 허용하고, 쓰이지 않게 된 예외도 실패로 봅니다.
 
@@ -114,6 +114,24 @@ python3 -I tools/status.py
 | `operators_ko.json` | 사업자 한국어 짧은 이름. 나무위키 제목과 같게 두고, 없으면 지명 음차·한자어 한국 한자음 규칙으로 정한 값(DESIGN §9.2~§9.3) |
 | `names_ko.json` | 역 한국어 표기 손 보정. 규칙 표기의 예외만 둔다(DESIGN §9.2, 출처 `hand`) |
 | `line_fix.json` | 감사에서 고친 노선·사업자 한국어 이름(ID → 이름). 규칙은 DESIGN §9.3 |
+
+## 스키마 선언
+
+두 DB와 앱 팩의 표는 `tools/schema.py` 한 곳에 선언합니다(DESIGN §14). 표·열을 더하거나 바꿀 때는 여기부터 고칩니다.
+
+| 선언에 적는 것 | 쓰이는 곳 |
+|---|---|
+| 열 이름·타입(TEXT/INTEGER/REAL)·NOT NULL·기본 키·색인 | `compile.py`의 `t()`가 이대로 표를 만듦. 선언에 없는 표·열, 타입이 다른 값, 빈 값, 겹친 키는 컴파일 오류 |
+| 기간 표(`period=True`) | 원문 `valid_from`·`valid_to` 뒤에 `valid_from_lo`·`_hi`, `valid_to_lo`·`_hi` 4열을 `t()`가 붙임(`lib.per4`). 끝은 처음으로 유효하지 않은 날, 열린 끝 `9999-12-31`, 모르는 시작 `0000-01-01` |
+| 하루짜리 날짜 열(타입 `D`) | 원문 뒤에 `_lo`·`_hi` 2열(`lib.lohi`). 모르면 셋 다 NULL |
+| 참조(`>표`) | 컴파일 끝에 `schema.check_refs`가 가리키는 대상이 있는지 한 번에 봄 |
+| 팩에 넣는지(`pack=True`), 앱이 읽지 않는 열(`-`) | `gen_tiles.py`가 팩에 넣는 표·열, 팩 안의 `pack_contract` 표, Dart 생성 파일 `packages/noriori_store/lib/src/pack/pack_contract.g.dart` |
+| 팩 스키마 판(`PACK_SCHEMA`), 최소 앱 빌드(`MIN_APP_BUILD`) | `pack_meta`(`schema_version`, `min_app_build`), `manifest.json` |
+
+```bash
+python3 -I tools/schema.py --check   # 생성 파일과 DESIGN §14 표 목록이 선언과 같은지 (all.sh가 맨 앞에서 돌림)
+python3 -I tools/schema.py --write   # 선언을 고친 뒤 생성 파일을 다시 씀
+```
 
 ## 앱에 팩 넣기
 

@@ -967,10 +967,10 @@ def judged(x,a,b,f,t,ra=None,rb=None):
     for k_ in ((g_,ra,b),(g_,ra,rb),(g_,rb,a),(g_,rb,ra),(g_,a,rb),(g_,b,ra)):sp_+=JNOTR.get(k_,())
     return covers(sp_,f,t)
 HUBNOT={frozenset((x['node'],x['with'])) for x in OVR('hub_not.json')}
-MOVED={frozenset((a,b)) for a,b,_ in m.execute('select * from node_move')}
-MVOLD={a:b for a,b,_ in m.execute('select * from node_move')}
+MOVED={frozenset((a,b)) for a,b in m.execute('select old_node,new_node from node_move')}
+MVOLD={a:b for a,b in m.execute('select old_node,new_node from node_move')}
 HP=collections.defaultdict(list)
-for h_,a,b,f_,t_,o_,bs in m.execute('select * from hub_pair'):HP[frozenset((a,b))].append((h_,f_,t_,bs))
+for h_,a,b,f_,t_,o_,bs in m.execute('select hub_id,node_a,node_b,valid_from,valid_to,overlap,basis from hub_pair'):HP[frozenset((a,b))].append((h_,f_,t_,bs))
 # ---- 선로 연결 (K01~K05, K09, K10)
 # 계통의 끝은 계통 정의의 양 끝(from·to)과 정차 목록의 처음·끝이다(끝 너머에 옛 자리 역이 붙은 越後線 新潟)
 ends=collections.defaultdict(set)
@@ -1793,21 +1793,21 @@ for a in AS:
     if a['km'] is None or not a['route_id'] or not a['after_id'] or not a['before_id']:continue
     lo_,hi_=KM.get((a['route_id'],a['after_id'])),KM.get((a['route_id'],a['before_id']))
     if lo_ is None or hi_ is None:continue
-    lo_,hi_=min(lo_,hi_),max(lo_,hi_);p=ivl(a['opened'],a['closed'])
+    lo_,hi_=min(lo_,hi_),max(lo_,hi_);p=ivl(a['valid_from'],a['valid_to'])
     # 앞뒤 역의 이전 쌍 다른 쪽(江戸橋（旧）의 지금 江戸橋, 옛 浜大津의 びわ湖浜大津)은 같은 역의 다른 시기라 사이에 선 역이 아니다
     mid=[y for y in rstop[a['route_id']] if y['is_stop'] and y['km_cum'] is not None and lo_+.05<y['km_cum']<hi_-.05 and any(may(p,q) for q in nsp(y['node_id']))
          and frozenset((y['node_id'],a['after_id'])) not in MOVED and frozenset((y['node_id'],a['before_id'])) not in MOVED]
     if mid:rows.append((a['id'],a['route_id'],nn(a['after_id']),nn(a['before_id']),a['km'],len(mid),nn(mid[0]['node_id'])))
 put('K24 열람 전용 역 after·before가 이웃 역이 아님(그 시기 사이에 선 역이 있음)',rows,30)
 # 열람 전용의 모르는 날짜는 null이 규칙이다(DESIGN §4.5 「모르는 날짜와 km는 null, 화면에 ~?」). 채울 거리로만 센다
-put('K24 열람 전용 노선 폐지일 없음',[(r[0],AN.get(r[0])) for r in m.execute('select id from archive_line where closed is null')],30,lvl='warn')
+put('K24 열람 전용 노선 폐지일 없음',[(r[0],AN.get(r[0])) for r in m.execute('select id from archive_line where valid_to is null')],30,lvl='warn')
 put('K24 열람 전용 역 이름이 화물·신호장',[(a['id'],AN.get(a['id'])) for a in AS if re.search(r'貨物|信号|操車|分岐|専用',AN.get(a['id']) or '')],30,lvl='warn')
 # ---- 이전 (K25)
 rows=[];rows2=[]
 _REAL={(x['old'],x['new']) for x in OVR('moved.json') if x.get('realigned') or x.get('km_official')}
 # 이전과 같은 날 이름도 바뀐 쌍(moved.json renamed: 粟ヶ崎遊園前→内灘 등)은 「새 노드에 이전 뒤 옛 이름 없음」 확인 목록에서 뺀다 (6회차 2026-11-14)
 _RENAMED={(x['old'],x['new']) for x in OVR('moved.json') if x.get('renamed')}
-for o,w,d in m.execute('select * from node_move'):
+for o,w,d in m.execute('select old_node,new_node,moved_on from node_move'):
     # 이전 뒤 경로 변경으로 km 축이 바뀐 쌍(moved.json realigned, 八幡 1999)은 3배 규칙에서 뺀다 (3회차 근거 조사 2026-11-13)
     # 공식 営業キロ 차가 실제 이동 거리보다 큰 쌍(moved.json km_official: km 근거와 옛 자리 판독 좌표가 둘 다 있는 것, 今津 1993)도 뺀다 (6회차 2026-11-14)
     if (o,w) in _REAL:continue
@@ -2363,7 +2363,7 @@ rows=[]
 _RJ=collections.defaultdict(list)
 for x_,l_,k_,f_,t_ in n.execute("select node_id,line_id,kind,valid_from,valid_to from stop_mark where kind='rinji'"):_RJ[x_].append((f_,t_))
 _GP=collections.defaultdict(list)
-for r_ in m.execute('select route_id,node_id,gap_from,gap_to from route_stop_gap'):_GP[r_[1]].append(r_)
+for r_ in m.execute('select route_id,node_id,valid_from,valid_to from route_stop_gap'):_GP[r_[1]].append(r_)
 for x_,v_ in _RJ.items():
     for f_,t_ in v_:
         p_=ivl(f_,t_)
@@ -2689,8 +2689,8 @@ for rid_,v_ in allstop.items():
         if z_['is_stop']:_k171s[(routes[rid_]['line_id'],z_['node_id'])].append(ivl(z_['valid_from'],z_['valid_to']))
 rows=[]
 for r_ in m.execute('select * from route_parallel'):
-    r_=dict(r_);lo_=max(r_['valid_from_lo'] or '0000-01-01',BASE);hi_=min(r_['valid_to_hi'] or '9999-12-31',TODAY)
-    if (r_['valid_to_hi'] or '9999-12-31')<=BASE:rows.append((r_['route_id'],ln(r_['other_line_id']),'1950 전에 끝남',r_['valid_from_lo'],r_['valid_to_hi']));continue
+    r_=dict(r_);lo_=max(r_['valid_from_lo'],BASE);hi_=min(r_['valid_to_hi'],TODAY)
+    if r_['valid_to_hi']<=BASE:rows.append((r_['route_id'],ln(r_['other_line_id']),'1950 전에 끝남',r_['valid_from_lo'],r_['valid_to_hi']));continue
     if lo_>=hi_:continue
     for k_ in ('in_next_stop','in_terminal','out_next_stop','out_terminal'):
         x_=r_[k_]
@@ -2834,7 +2834,7 @@ rows=sorted(_k190.values())
 put('K190 같은 사업자·같은 이름·300 m 안 다른 노드가 이름이 같던 기간에 함께 섬(한 역이 나뉜 꼴 후보, split_period 확인 목록)',rows,40,lvl='warn')
 # K191 나뉜 역 행대로 DB가 됐는가: 그 기간 b가 서지 않고, a가 b의 노선에 서며, a–b 환승 쌍·환승 이음이 그 기간에 없다
 _gap191=collections.defaultdict(list)
-for r_,q_,nd_,a_,b_ in m.execute('select route_id,seq,node_id,gap_from,gap_to from route_stop_gap'):_gap191[(r_,q_)].append((a_,b_))
+for r_,q_,nd_,a_,b_ in m.execute('select route_id,seq,node_id,valid_from,valid_to from route_stop_gap'):_gap191[(r_,q_)].append((a_,b_))
 rows=[]
 for x_ in _SP190:
     if x_.get('normal'):continue
@@ -3126,7 +3126,7 @@ _st211=collections.defaultdict(list)
 for s_,e_,x_ in m.execute('select service_id,edition,node_id from service_stop order by service_id,edition,seq'):_st211[s_,e_].append(x_)
 rows=[];rows2=[]
 for s_,e_,f_,t_ in m.execute('select service_id,edition,valid_from_lo,valid_to_hi from service_edition where all_stops=0'):
-    S_=_st211[s_,e_];have_=set(S_);lo_=f_ or '0000-01-01';hi_=t_ or '9999-12-31'
+    S_=_st211[s_,e_];have_=set(S_);lo_=f_;hi_=t_
     for r_ in dict.fromkeys(_pt211[s_,e_]):
         for y_,a_,b_ in _rs211[r_]:
             if y_ in have_ or not (a_<hi_ and b_>lo_):continue
@@ -3154,27 +3154,55 @@ for t_,i_,lg_,x_,f_,to_ in n.execute('select entity_type,entity_id,lang,text,val
         rows.append(('name',t_,i_,lg_,x_,f_,to_))
 put('K214 시작의 가장 늦은 날이 끝의 가장 늦은 날보다 늦은 기간',rows,30)
 put('쓰이지 않는 예외 행(invariant_exceptions start_after_end)',[list(k_) for k_ in set(_SAE)-_sae_used])
-# K222 기간 형식·순서를 모든 기간 표에서 본다 (9회차 R4A-01). 앞의 「날짜 형식·순서」는 3표, K18은 7표만 봤고 나머지 기간 표 24개는 어느 검사도 보지 않았다.
-# 두 DB의 표를 모두 돌아 시작·끝 짝(valid_from/valid_to, opened/closed, gap_from/gap_to)이 있으면: 읽을 수 없는 값, 시작 = 끝(길이 0)이거나
-# 시작의 가장 이른 날 ≥ 끝의 가장 늦은 날(확실히 비거나 거꾸로), 원문과 _lo/_hi 열이 어긋남을 센다.
-# route_stop의 서지 않는 행(is_stop=0)은 기간이 「그 노드가 있던 때 ∩ 계통 수명」이라 계통이 끝난 뒤 생긴 노드는 길이 0이 된다. 그 꼴은 확인 목록으로 따로 둔다
-rows=[];rows0=[]
+# K222 기간 형식·순서를 모든 기간 표에서 본다 (9회차 R4A-01, 10회차 A05). 기간 표는 스키마 선언(tools/schema.py)의 period 표 전부고, 열 이름은 어느 표나 같다
+# (valid_from·valid_to 원문 + valid_from_lo·_hi, valid_to_lo·_hi). 하루짜리 날짜 열(선언의 D)은 원문 + _lo·_hi다. 세는 것: 읽을 수 없는 값, 시작 = 끝(길이 0)이거나
+# 시작의 가장 이른 날 ≥ 끝의 가장 늦은 날(확실히 비거나 거꾸로), 원문과 4열·2열이 어긋남(lib.per4·lohi로 다시 계산), 선언에 없는 기간 열.
+# 길이 0 기간은 어느 표에도 쓰지 않는다. 서지 않는 정차 행(is_stop=0)도 계통 수명으로 적으므로 예외가 없다 (10회차 결정 3-5a)
+import schema as _SC
+rows=[]
 for db_,nm_ in ((m,'master'),(n,'names')):
-    for (t_,) in db_.execute("select name from sqlite_master where type='table' and name not like 'search%' order by 1").fetchall():
-        c_=[r_[1] for r_ in db_.execute(f'pragma table_info("{t_}")')]
-        for f_,to_ in (('valid_from','valid_to'),('opened','closed'),('gap_from','gap_to')):
-            if f_ not in c_ or to_ not in c_:continue
-            for r_ in db_.execute(f'select * from "{t_}"'):
-                r_=dict(zip(c_,r_));a_,b_=r_[f_],r_[to_];k_=tuple(r_[x_] for x_ in c_[:3])
-                p_=ivl(a_,None if b_==ON else b_)
-                if p_ is None or (a_ or '').startswith('XXXX') or a_=='[..]' or b_=='[..]':rows.append((nm_,t_,'읽을 수 없음',a_,b_)+k_);continue
-                if (a_ and a_==b_) or (a_ and b_ and b_!=ON and p_[0]>=p_[3]):(rows0 if t_=='route_stop' and not r_['is_stop'] and a_==b_ else rows).append((nm_,t_,'시작≥끝',a_,b_)+k_)
-                for x_,v_ in ((f_,a_),(to_,b_)):
-                    if v_ is None or v_==ON:continue
-                    for s_,w_ in zip(('_lo','_hi'),lohi(v_)):
-                        if x_+s_ in c_ and r_[x_+s_]!=w_:rows.append((nm_,t_,x_+s_+' 어긋남',v_,r_[x_+s_])+k_)
+    for tb_ in _SC.tables(nm_):
+        t_=tb_.name
+        if tb_.fts:continue
+        if not tb_.period:
+            rows+=[(nm_,t_,'기간 표로 선언하지 않은 표의 기간 열',c_) for c_ in tb_.names if c_ in ('valid_from','valid_to')]
+        for r_ in (db_.execute(f'select * from "{t_}"') if tb_.period or tb_.dates else ()):
+            r_=dict(r_) if isinstance(r_,sqlite3.Row) else dict(zip(tb_.names,r_));k_=tuple(r_[x_] for x_ in tb_.names[:3])
+            for x_ in tb_.dates:
+                v_=r_[x_]
+                try:w_=lohi(v_)
+                except ValueError:rows.append((nm_,t_,'읽을 수 없음',x_,v_)+k_);continue
+                if (v_ or '').startswith('XXXX') or v_=='[..]':rows.append((nm_,t_,'읽을 수 없음',x_,v_)+k_)
+                elif (r_[x_+'_lo'],r_[x_+'_hi'])!=w_:rows.append((nm_,t_,x_+' 2열 어긋남',v_,r_[x_+'_lo'],r_[x_+'_hi'])+k_)
+            if not tb_.period:continue
+            a_,b_=r_['valid_from'],r_['valid_to'];p_=ivl(a_,b_)
+            if p_ is None or (a_ or '').startswith('XXXX') or a_=='[..]' or b_=='[..]':rows.append((nm_,t_,'읽을 수 없음',a_,b_)+k_);continue
+            if (a_ and a_==b_) or (a_ and b_ and b_!=ON and p_[0]>=p_[3]):rows.append((nm_,t_,'시작≥끝',a_,b_)+k_)
+            # 이름 DB의 기간 없는 기본 행은 4열이 같은 대상의 다른 행에서 정해진다(설계 §2.2). 그 행은 K228이 본다
+            if tb_.base and a_ is None and b_ is None:continue
+            if p_!=(r_['valid_from_lo'],r_['valid_from_hi'],r_['valid_to_lo'],r_['valid_to_hi']):rows.append((nm_,t_,'4열 어긋남',a_,b_,r_['valid_from_lo'],r_['valid_from_hi'],r_['valid_to_lo'],r_['valid_to_hi'])+k_)
 put('K222 기간 형식·순서(모든 기간 표: 읽을 수 없음·시작≥끝·원문과 lo/hi 어긋남)',rows,30)
-put('K222 서지 않는 정차 행(is_stop=0)의 길이 0 기간(계통이 끝난 뒤 생긴 노드, 확인 목록)',rows0,30,'warn')
+# K228 이름 DB의 「그날 이름」이 하나로 정해지는가 (10회차 A05, 설계 §2.2). 같은 대상(개체·언어·노선 한정, 계통 한정 표는 계통까지)의 행을 4열로 견준다.
+# 기간 없는 기본 행(지금 이름)의 시작은 그 대상에서 가장 늦게 끝난 기간 행의 끝이어야 한다(컴파일 t()가 채운 값을 여기서 다시 계산).
+# 두 행이 확실히 겹치면(한쪽의 가장 늦은 시작 < 다른 쪽의 가장 이른 끝이 서로 성립) 그날 이름이 둘이라 오류다.
+# 겹칠 수 있는 쌍 가운데 경계 날짜 범위를 함께 쓰는 잇닿은 행(앞 행의 끝 = 뒤 행의 시작)은 정상이고, 그 밖(범위 날짜가 이어진 사슬의 한 칸 건너, 끝 범위와 시작 날짜가 다른 꼴)은 확인 목록이다
+rows=[];rows2=[]
+for t_ in ('name','name_route'):
+    tb_=_SC.table('names',t_);_g227=collections.defaultdict(list)
+    for r_ in n.execute(f'select * from {t_}'):
+        r_=dict(zip(tb_.names,r_));_g227[tuple(r_[x_] for x_ in tb_.base)].append(r_)
+    for k_,v_ in _g227.items():
+        e_=max(((r_['valid_to_hi'],r_['valid_to_lo']) for r_ in v_ if not (r_['valid_from'] is None and r_['valid_to'] is None)),default=None)
+        for r_ in v_:
+            if r_['valid_from'] is None and r_['valid_to'] is None and (r_['valid_from_lo'],r_['valid_from_hi'],r_['valid_to_lo'],r_['valid_to_hi'])!=((e_[1],e_[0]) if e_ else ('0000-01-01','0000-01-01'))+('9999-12-31','9999-12-31'):
+                rows.append((t_,'기본 행의 4열이 규칙과 다름')+k_+(r_['text'],))
+        P_=[(r_,(r_['valid_from_lo'],r_['valid_from_hi'],r_['valid_to_lo'],r_['valid_to_hi'])) for r_ in v_]
+        for i_,(x_,p_) in enumerate(P_):
+            for y_,q_ in P_[i_+1:]:
+                if must(p_,q_):rows.append((t_,'확실히 겹침')+k_+(x_['text'],x_['valid_from'],x_['valid_to'],y_['text'],y_['valid_from'],y_['valid_to']))
+                elif may(p_,q_) and p_[2:]!=q_[:2] and q_[2:]!=p_[:2]:rows2.append((t_,)+k_+(x_['text'],x_['valid_from'],x_['valid_to'],y_['text'],y_['valid_from'],y_['valid_to']))
+put('K228 이름 기간 4열: 같은 대상의 두 행이 확실히 겹침, 기본 행의 4열이 규칙과 다름',rows,30)
+put('K228 이름 기간이 겹칠 수 있음(경계 범위를 함께 쓰는 잇닿은 행 제외, 확인 목록)',rows2,30,'warn')
 # K223 참조 무결성을 모든 표에서 본다 (9회차 R4A-15·B2-09). 앞의 「참조:」 35항목은 옛 표만 본다. 열 이름 규칙으로 가리키는 대상을 정한다:
 # node_id·…_node·node_a/b·병주 끝 역 → node, line_id·…line_id·line_a/b·seed_line → line, route_id·other_route_id·route_only → route, edge_id·successor_edge_id → edge,
 # operator_id·service_id, archive_line_id → archive_line, archive_id → archive_stop, hub_id → hub(station_platform은 station_hub). 이름 DB의 entity_id는 entity_type으로

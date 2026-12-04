@@ -157,7 +157,7 @@ out+=f"""
 - **구간 km 이력**: 노선 시대 km는 `edge_km_era`({one('select count(*) from edge_km_era')}행), 날짜로 바뀐 공식 km는 `edge_km_period`({one("select count(*) from edge_km_period where source='km_era_period'")}행)에 있습니다. 앱은 노선 시대 km만 쓰고 날짜별 km는 아직 쓰지 않습니다.
 - **역명 이력**: 역 문서 연혁, N05, 손 개칭(`renames_hand.json`)에서 왔습니다 ({n.execute("select count(*) from name where valid_to is not null").fetchone()[0]}행). 사철 문서 일부는 빠졌습니다. 읽기를 모르는 옛 이름은 지금 이름과 옛 표기를 함께 보입니다.
 - **불통 이력**: 지금 끊긴 구간 {one("select count(distinct edge_id) from edge_life where status='suspended' and valid_to='ongoing'")}개 edge를 포함해 30일 이상 닫힌 불통을 넣었습니다(DESIGN §17). 30일이 안 되는 불통은 없습니다.
-- **기준일 뒤 폐지인데 열람 전용**: {sum(1 for (c_,) in m.execute('select closed from archive_line where closed is not null') if dhi(c_)>FLOOR)}개 노선은 km를 못 구해 기록할 수 없습니다.
+- **기준일 뒤 폐지인데 열람 전용**: {sum(1 for (c_,) in m.execute('select valid_to from archive_line') if dhi(c_)>FLOOR)}개 노선은 km를 못 구해 기록할 수 없습니다.
 
 ## 다시 만들기
 

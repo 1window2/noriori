@@ -4,7 +4,7 @@
 import sys,os,re,json,csv,collections,math,shutil,unicodedata,datetime,glob
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,Traced,trace_dump,line_display
+from rules import FLOOR,ovr,dist_m,plane,Traced,trace_dump,line_display,date_key
 from decimal import Decimal as _Dec,ROUND_HALF_UP as _HUP
 def dround(x,n=1):
     """km 반올림은 사사오입이다. float round()는 15.85를 15.8로 내린다(이진 표현·은행가 반올림). 6자리에서 float 잡음을 먼저 지운다"""
@@ -1833,9 +1833,9 @@ for lk,ps,ch in line_rel:
                 if not getattr(s_,'ghost',False):node_lids[nid(s_)].add(lid[lk])
 def _lo(d):return lohi(d)[0] if d else None
 def _prec(d):
-    """날짜의 정밀도: 하루 0, 달 1, 해·범위 2, 없음 3"""
+    """날짜의 정밀도: 하루 0, 달 1, 해·범위 2, 한쪽이 열린 범위(「以前」「以降」) 2.5, 없음 3"""
     if not d:return 3
-    if d.startswith('['):return 2
+    if d.startswith('['):return 2.5 if d.startswith('[..') or d.endswith('..]') else 2
     return 0 if 'X' not in d else (1 if not d.endswith('XX-XX') else 2)
 def _near(a,b):
     """두 개칭 날짜가 같은 개칭으로 볼 만큼 가까운가 (N05 연 범위는 앞뒤 한 해 여유)"""
@@ -1845,14 +1845,16 @@ def _near(a,b):
 def rn_chain(cur,ev):
     """노선 문서 개칭 쌍에서 지금 이름부터 거슬러 이어지는 것만 고른다 (gen_renames.chain과 같은 규칙)"""
     opn=[(znorm(cur),'9999')];rows=[]
-    for d,a,b in sorted(ev,key=lambda x:x[0].replace('X','0'),reverse=True):
-        k=next((i for i,(nm,end) in enumerate(opn) if nm==znorm(b) and d.replace('X','0')<end),None)
+    for d,a,b in sorted(ev,key=lambda x:date_key(x[0]),reverse=True):
+        k=next((i for i,(nm,end) in enumerate(opn) if nm==znorm(b) and date_key(d)<end),None)
         if k is None:continue
-        opn.pop(k);rows.append([a,None,d]);opn.append((znorm(a),d.replace('X','0')))
-    rows.sort(key=lambda r:r[2].replace('X','0'))
+        opn.pop(k);rows.append([a,None,d]);opn.append((znorm(a),date_key(d)))
+    rows.sort(key=lambda r:date_key(r[2]))
     for i in range(1,len(rows)):rows[i][1]=rows[i-1][2]
     return rows
 SRC_RANK={'hand':0,'wiki':1,'n05':2};HAND_ROWS=set()
+# 기준일 전날
+_FLOOR_EVE=(datetime.date.fromisoformat(FLOOR)-datetime.timedelta(days=1)).isoformat()
 # 모든 노선에서 폐역인 노드의 마지막 정차 폐지일. 그 뒤 날짜의 위키·N05 개칭은 같은 이름을 이어받은 다른 역 것이다 (2회차 종합 K12)
 _allc=collections.defaultdict(lambda:True)
 for p in parts:
@@ -1904,6 +1906,10 @@ for n in nodes.values():
     # 후보: 역 문서 연혁(wiki), 그 역이 서는 노선 문서 年表(wiki), 손 개칭(hand), N05 연 범위(n05)
     cand=[('wiki',r) for t in pages if doc_about(n,t) for r in RN.get((WS[t] or {}).get('title') or t,[])]
     lev=[tuple(x) for l_ in sorted(node_lids[n['id']]) for x in LDOC_RN.get(l_,[])]
+    # 날짜를 모르는 개칭(年表의 「時期不詳」, 날짜 null)은 기간 행을 만들 수 없다. 지금 이름으로 바뀐 옛 이름만 검색 별칭으로 둔다 (10회차 결정 3-5b: 앞 줄의 해를 물려받지 않는다)
+    # 다른 출처가 그 옛 이름의 기간 행을 내면 별칭도 그 행이 낸다. 그 뒤에 없는 것만 더한다(아래 und_)
+    und_=[a_ for _,a_,b_ in lev if not _ and znorm(b_)==base and znorm(a_)!=base];na0_=len(old_alias)
+    lev=[x for x in lev if x[0]]
     if lev:cand+=[('wiki',r) for r in rn_chain(JAFIX.get(n['id'],n0),lev)]
     cand+=[('hand',r) for r in RNH.get(n['id'],[])]+[('n05',r) for r in RN05.get(n['id'],[])]
     rows=[];undated=[]
@@ -1965,6 +1971,16 @@ for n in nodes.values():
                 k['to']=f"[{d1_}..{lohi(k['to'])[1]}]" if d1_<=lohi(k['to'])[1] else None
                 rn_stat['range_after_open']+=1
         keep=[k for k in keep if k['to']]
+    # 끝이 열린 범위(「1985年以降」 = [1985-01-01..])는 그 노드가 폐역이면 마지막 정차 폐지일 전날(마지막 영업일에는 이미 새 이름이었다), 아니면 기준일에서 닫는다.
+    # 개칭은 이미 일어난 일이고 열린 끝은 「지금도 그 이름」과 구별되지 않는다 (10회차 결정 3-5b)
+    # 열린 끝의 시작이 기준일 전인 위키 옛 이름은 기준일 전날에서 닫는다: 기록 범위(기준일 뒤)에 그 이름이 쓰였다는 근거가 없어, 기준일 전에 끝난 위키 옛 이름처럼 검색 별칭이 된다(아래)
+    hi_=(datetime.date.fromisoformat(_ncl[n['id']])-datetime.timedelta(days=1)).isoformat() if n['id'] in _ncl else AS_OF
+    for k in keep:
+        if k['to'].endswith('..]'):
+            lo_=lohi(k['to'])[0];h_=min(hi_,_FLOOR_EVE) if k['src']=='wiki' and lo_<FLOOR else hi_
+            k['to']=f"[{lo_}..{h_}]" if lo_<=h_ else None
+            rn_stat['open_range_closed']+=1
+    keep=[k for k in keep if k['to']]
     # 같은 노드·같은 노선 칸의 옛 이름 기간이 겹치지 않게: 끝 날짜 순으로 앞 이름의 끝을 다음 이름의 시작으로 잇는다. 길이가 0이 되면 버린다
     out_=[]
     # 1950년 전에 끝난 위키 옛 이름은 검색 별칭만 되므로(아래) 기간 잇기에서 뺀다
@@ -2011,6 +2027,8 @@ for n in nodes.values():
                 # 역 이름 영어 규칙(駅前 -ekimae, 외래어)을 옛 이름에도 (博多駅前 Hakata-ekimae). 일본어 행에 읽기가 없으면 en_rules.fix_nodes가 못 고친다
                 e_=en_rules.station_reading(kk,old);e_=en_rules.fix_station(old,kk,e_,{}) or e_
                 add('node',n['id'],'en',e_,source='rule',line=rl_,valid_from=f,valid_to=to)
+    for a_ in dict.fromkeys(und_):
+        if not any(x_['text']==a_ for x_ in old_alias[na0_:]):old_alias.append(dict(entity_type='node',id=n['id'],lang='ja',text=a_,kind='old_title'));rn_stat['undated_alias']+=1
 print('옛 이름 행',dict(rn_stat),'노선 문서 年表',len(LDOC_RN))
 # 노선 전용 이름(노리츠부시 표의 그 노선 표기)이 그 노드의 이름 이력(지금 이름이나 기간 있는 옛 이름)에 같은 글자로 있으면 겹친 행이라 지운다 (2회차 종합 K14).
 # 노선 고유 행은 기본 행보다 앞서서(DESIGN §14.2) 기간 없이 남기면 그 노선 화면에서 노드의 다른 옛 이름을 가린다(宮津線 丹後山田가 野田川을, 八百津線 明智가 伏見口를).

@@ -1,0 +1,231 @@
+# -*- coding: utf-8 -*-
+# master.sqlite·names.sqlite와 앱 팩의 표 선언 하나 (docs/research/audit10-schema-design.md §2.1·§3.1).
+# 여기서 나오는 것: create table 문과 기간 4열·날짜 2열(compile.py t()), 참조 검사(check_refs), 팩 허용 목록과 복사하는 열(gen_tiles.py),
+# 팩 계약 표(pack_contract)·pack_meta의 스키마 판, Dart 생성 파일(pack_contract.g.dart), DESIGN §14.1·§14.2 표 목록 검사.
+# 표·열을 더하거나 바꾸면 여기부터 고친다. 선언에 없는 표·열을 쓰면 컴파일이 멈춘다.
+#   python3 -I tools/schema.py --check   생성 파일·문서가 선언과 같은지 본다(다르면 실패)
+#   python3 -I tools/schema.py --write   생성 파일을 다시 쓴다
+import os,re,sys,collections
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# 팩 스키마 판. 매니페스트·pack_meta·Dart 상수가 모두 이 값이다. 표·열이 바뀌면 올린다
+PACK_SCHEMA=4
+# 이 판의 팩을 읽을 수 있는 가장 낮은 앱 빌드 번호(pubspec의 + 뒤). 팩 스키마 판을 올리면 그 판을 읽는 첫 앱 빌드로 올린다
+MIN_APP_BUILD=4
+DART=os.path.join(ROOT,'packages','noriori_store','lib','src','pack','pack_contract.g.dart')
+_TYPE={'T':'TEXT','I':'INTEGER','R':'REAL','D':'TEXT'}
+Col=collections.namedtuple('Col','name type notnull pk ref read derived')
+class Table:
+    def __init__(self,name,db,cols,pack=False,period=False,base=None,pk=None,index=(),fts=None,unread=()):
+        self.name=name;self.db=db;self.pack=pack;self.period=period;self.base=base;self.index=tuple(index);self.fts=fts
+        self.cols=[];self.given=[];self.dates=[]
+        for c in cols.split():
+            m=re.fullmatch(r'(\w+):([TIRD])([*!-]*)(?:>(@?\w+))?',c)
+            if not m:raise SystemExit(f'schema: 열 선언을 읽을 수 없습니다 {name} {c}')
+            n,ty,fl,ref=m.groups();rd='-' not in fl
+            self.given.append(n);self.cols.append(Col(n,_TYPE[ty],'!' in fl or '*' in fl,'*' in fl,ref,rd,None))
+            # 기간 표의 원문 2열 뒤에는 4열, 하루짜리 날짜 열(D) 뒤에는 2열이 선다. 값은 t()가 lib.per4·lohi로 채운다
+            if period and n in ('valid_from','valid_to'):
+                self.cols+=[Col(n+x,'TEXT',True,False,None,True,n) for x in ('_lo','_hi')]
+            elif ty=='D':
+                self.dates.append(n);self.cols+=[Col(n+x,'TEXT','!' in fl,False,None,True,n) for x in ('_lo','_hi')]
+        # 따라 서는 열(4열·2열)만 읽지 않을 때는 unread에 그 이름을 적는다
+        for u in unread:
+            if u not in [c.name for c in self.cols]:raise SystemExit(f'schema: unread의 열이 선언에 없습니다 {name} {u}')
+        self.cols=[c._replace(read=False) if c.name in unread else c for c in self.cols]
+        if period and not {'valid_from','valid_to'}<=set(self.given):raise SystemExit(f'schema: 기간 표에 valid_from·valid_to가 없습니다 {name}')
+        self.pk=tuple(pk) if pk else tuple(c.name for c in self.cols if c.pk)
+        self.names=[c.name for c in self.cols]
+        for k in self.pk+tuple(x for ix in self.index for x in ix.split(',')):
+            if k not in self.names:raise SystemExit(f'schema: 키·색인의 열이 선언에 없습니다 {name} {k}')
+    def col(self,n):return next(c for c in self.cols if c.name==n)
+    def pack_cols(self):
+        """팩에 복사하는 열. master 팩은 앱이 읽는 열만 넣는다. 키·색인 열은 읽지 않아도 남긴다. names.sqlite는 통째로 가므로 모든 열이다"""
+        keep=set(self.pk)|{x for ix in self.index for x in ix.split(',')}
+        return [c for c in self.cols if c.read or c.name in keep or self.db=='names']
+    def ddl(self,strict=True,pack=False):
+        """create table 문. strict가 아니면 NOT NULL·기본 키를 걸지 않는다(생성 도중의 컴파일). pack이면 팩에 복사하는 열만"""
+        if self.fts:return f'CREATE VIRTUAL TABLE {self.name} USING {self.fts}'
+        cols=self.pack_cols() if pack else self.cols;one=len(self.pk)==1 and strict
+        d=[f'{c.name} {c.type}'+(' NOT NULL' if strict and c.notnull and not (one and c.name==self.pk[0] and c.type=='INTEGER') else '')+(' PRIMARY KEY' if one and c.name==self.pk[0] else '') for c in cols]
+        if strict and len(self.pk)>1:d.append(f'PRIMARY KEY ({", ".join(self.pk)})')
+        return f'CREATE TABLE {self.name} ({", ".join(d)})'
+    def index_ddl(self):
+        return ['CREATE INDEX ix_'+re.sub(r'\W+','_',f'{self.name}({ix})')+f' ON {self.name}({ix})' for ix in self.index]
+TABLES=collections.OrderedDict()
+def T(name,db,cols,**kw):
+    if (db,name) in TABLES:raise SystemExit(f'schema: 표를 두 번 선언했습니다 {db}.{name}')
+    TABLES[(db,name)]=Table(name,db,cols,**kw)
+def table(db,name):
+    t=TABLES.get((db,name))
+    if t is None:raise SystemExit(f'schema: 선언에 없는 표입니다 {db}.{name} (tools/schema.py에 먼저 선언합니다)')
+    return t
+def tables(db,pack=None):
+    return [t for t in TABLES.values() if t.db==db and (pack is None or t.pack==pack)]
+
+# ---- 열 선언: 이름:타입[표시][>가리키는 표]
+#   타입 T 글자, I 정수, R 실수, D 하루짜리 날짜(EDTF 원문. 뒤에 _lo·_hi 2열이 따라 선다. 모르면 셋 다 NULL)
+#   표시 * 기본 키, ! NOT NULL, - 앱이 읽지 않는 열(master 팩에서 뺀다)
+#   >표 = 이 열의 값은 그 표의 기본 키다(sqlite 제약이 아니라 컴파일 끝의 check_refs가 본다). >@entity_type = 가리키는 표를 그 행의 entity_type 열이 정한다
+# period=True: 기간 표. valid_from·valid_to(EDTF 원문) 뒤에 valid_from_lo·_hi, valid_to_lo·_hi가 선다(NOT NULL, lib.per4).
+#   원문의 열린 끝은 ongoing, 모르는 시작은 NULL이다. 이름 DB의 name·name_route만 원문 NULL/NULL이 「지금 이름」이고, base에 적은 열이 같은 행들 안에서 4열을 정한다(§2.2)
+# pack=True: 앱 팩에 넣는 표. index: 색인(열 목록)
+# -- master.sqlite
+T('operator','master','id:T* category:T!',pack=True)
+T('line','master','id:T* type:T! rule_class:T',pack=True)
+T('station_group','master','id:T* n:I!',pack=True)
+T('node','master','id:T* kind:T! group_id:T!>station_group pref:T! export_name:T',pack=True,index=['group_id'])
+T('hub','master','id:T* source:T! verified:I!')
+T('hub_member','master','hub_id:T!>hub node_id:T!>node',pk=('hub_id','node_id'))
+T('junction','master','line_id:T!>line other_line_id:T!>line other_route_id:T>route node_id:T!>node edge_id:T>edge side:T is_continue:I! valid_from:T! valid_to:T! source:T! verified:I!',period=True)
+T('node_position','master','node_id:T*>node lat:R lon:R quality:T! checked:T! source:T!',pack=True)
+T('platform','master','node_id:T*>node lat:R! lon:R! source:T!')
+T('station_hub','master','id:T* lat:R! lon:R! kind:T! clusters:I!')
+T('station_platform','master','hub_id:T!>station_hub cluster_id:T! node_id:T!>node line_id:T>line lat:R! lon:R!',pack=True)
+T('route_temp_window','master','route_id:T!>route valid_from:T! valid_to:T!',pack=True,period=True)
+T('route','master','id:T* line_id:T!>line role:T! from_node:T!>node to_node:T!>node via_nodes:T! closed:I! closed_from:D map_coverage:T!',pack=True,index=['line_id'])
+T('route_edge','master','route_id:T!>route seq:I! edge_id:T!>edge',pack=True,pk=('route_id','seq'),index=['edge_id'])
+T('route_stop','master','route_id:T!>route seq:I! node_id:T!>node km_cum:R! is_stop:I! is_end_point:I! valid_from:T! valid_to:T! km_estimated:I!',pack=True,period=True,index=['route_id,seq','node_id'])
+T('route_stop_select','master','route_id:T!>route seq:I! node_id:T!>node valid_from:T! valid_to:T! style:T!',pack=True,period=True)
+_LINK='route_id:T!>route seq:I! other_line_id:T!>line other_route_id:T>route kind:T! side:T at_edge:I! other_node:T>node next_stop_node:T>node terminal_node:T>node flow:T flow_source:T valid_from:T! valid_to:T!'
+T('route_link','master',_LINK,pack=True,period=True,index=['route_id,seq','other_line_id'])
+T('route_link_reverse','master','route_id:T!>route seq:I! other_line_id:T!>line next_stop_node:T>node valid_from:T! valid_to:T!',pack=True,period=True)
+T('route_parallel','master','route_id:T!>route other_line_id:T!>line other_route_id:T!>route from_seq:I! to_seq:I! stop_seqs:T! in_next_stop:T>node in_terminal:T>node out_next_stop:T>node out_terminal:T>node valid_from:T valid_to:T! same_licence:I!',pack=True,period=True)
+T('line_dup','master','line_id:T!>line node_id:T!>node valid_from:T! valid_to:T!',pack=True,period=True)
+T('edge_link','master','edge_id:T!>edge successor_edge_id:T!>edge kind:T!',pk=('edge_id','successor_edge_id'))
+T('edge','master','id:T* n:I! from_node:T!>node to_node:T!>node seed_line:T!>line route_only:T>route geometry_quality:T! geometry_source:T',pack=True,index=['n'])
+T('edge_life','master','edge_id:T!>edge valid_from:T! valid_to:T! status:T! last_service:D legal_abolition:D close_reason:T',pack=True,period=True,index=['edge_id'])
+T('season_off','master','line_id:T!>line route_id:T>route edge_id:T!>edge valid_from:T! valid_to:T!',pack=True,period=True)
+T('season_rule','master','line_id:T!>line route_id:T>route from_month:I! to_month:I! source:T!',pack=True)
+T('edge_km','master','edge_id:T*>edge km:R! m:I!',pack=True)
+T('edge_km_era','master','edge_id:T!>edge line_id:T!>line km:R! m:I!',pack=True,pk=('edge_id','line_id'))
+T('edge_attr','master','edge_id:T!>edge line_id:T!>line operator_id:T!>operator lineage_id:T! carryover_group:T! denominator_class:T! valid_from:T! valid_to:T!',pack=True,period=True,index=['edge_id','line_id'])
+T('bus_section','master','line_id:T!>line pattern:T! seq:I! stop_ja:T! valid_from:T! valid_to:T!',pack=True,period=True,pk=('line_id','pattern','seq'))
+T('route_link_carryover','master',_LINK,pack=True,period=True)
+T('route_stop_gap','master','route_id:T!>route seq:I! node_id:T!>node valid_from:T! valid_to:T!',pack=True,period=True)
+T('route_stop_carryover','master','route_id:T!>route seq:I! node_id:T!>node valid_from:T! valid_to:T!',pack=True,period=True)
+T('edge_one_way','master','route_id:T!>route edge_id:T!>edge from_node:T!>node to_node:T!>node valid_from:T! valid_to:T!',pack=True,period=True)
+T('stop_direction','master','route_id:T!>route node_id:T!>node direction:T! label:T! use:T valid_from:T! valid_to:T!',pack=True,period=True)
+T('service','master','id:T* closed:I! valid_from:T valid_to:T!',pack=True,period=True)
+T('service_edition','master','service_id:T!>service edition:I! valid_from:T valid_to:T! all_stops:I!',pack=True,period=True,pk=('service_id','edition'))
+T('service_part','master','service_id:T!>service edition:I! seq:I! route_id:T!>route from_node:T!>node to_node:T!>node',pack=True,pk=('service_id','edition','seq'))
+T('service_stop','master','service_id:T!>service edition:I! seq:I! node_id:T!>node',pack=True,pk=('service_id','edition','seq'))
+T('archive_stop','master','id:T* line_id:T>line route_id:T>route after_id:T before_id:T valid_from:T valid_to:T! km:R source:T! legal_abolition:D archive_line_id:T>archive_line seq:I! node_id:T>node',pack=True,period=True)
+T('archive_node_link','master','archive_id:T!>archive_stop node_id:T!>node route_id:T!>route valid_from:T! valid_to:T!',pack=True,period=True)
+T('archive_line','master','id:T* line_id:T>line at_node:T>node valid_from:T valid_to:T! source:T! legal_abolition:D',pack=True,period=True)
+T('archive_branch','master','archive_line_id:T!>archive_line route_id:T!>route',pack=True,pk=('archive_line_id','route_id'))
+T('denominator','master','scope:T! basis:T! carryover:T! km:R! unit_count:I',pk=('scope','basis','carryover'))
+T('denominator_unit','master','n:I* unit_key:T! carryover:T! edge_id:T!>edge km:R! m:I! class:T! valid_from:T! valid_to:T! certainty:T!',pack=True,period=True,index=['carryover,unit_key'])
+T('closed_section','master','line_id:T!>line from_node:T!>node to_node:T!>node km:R! abolished:D! last_service:D map_visible:I!',pack=True)
+T('map_marker','master','id:I* anchor_node:T!>node bearing:R! line_id:T!>line to_node:T!>node km:R! abolished:D! edges:T!',pack=True)
+T('edge_pref','master','edge_id:T!>edge pref:T! km:R! approx:I!',pack=True,pk=('edge_id','pref'))
+T('edge_shape','master','edge_id:T*>edge polyline:T!')
+T('coverage','master','line_id:T*>line grade:T! routes:T!')
+T('node_move','master','old_node:T!>node new_node:T!>node moved_on:D!',pack=True,pk=('old_node','new_node'))
+T('station_split','master','node_a:T!>node node_b:T!>node valid_from:T valid_to:T! edge_id:T>edge source:T!',period=True,pk=('node_a','node_b'))
+T('pack_meta','master','key:T* value:T!',pack=True)
+T('edge_km_period','master','edge_id:T!>edge line_id:T>line valid_from:T! valid_to:T! m:I! source:T!',pack=True,period=True)
+T('route_stop_period','master','route_id:T!>route seq:I! node_id:T!>node kind:T! valid_from:T! valid_to:T!',period=True)
+T('hub_pair','master','hub_id:T!>hub node_a:T!>node node_b:T!>node valid_from:T! valid_to:T! overlap:I! basis:T!',period=True)
+T('track_link','master','at_node:T!>node line_a:T!>line line_b:T!>line kind:T! valid_from:T! valid_to:T! source:T',period=True)
+T('line_period','master','line_id:T!>line from_node:T>node to_node:T>node kind:T! name_ja:T! kana:T operator_id:T>operator member_line_id:T>line valid_from:T valid_to:T! source:T!',pack=True,period=True)
+T('line_gauge','master','line_id:T!>line from_node:T>node to_node:T>node gauge:I system:T! valid_from:T valid_to:T! source:T!',period=True)
+# -- names.sqlite (앱 팩에 통째로 들어간다)
+T('name','names','entity_type:T! entity_id:T!>@entity_type lang:T! text:T! kana:T source:T! reading_source:T source_title:T checked:T line_id:T>line valid_from:T valid_to:T',pack=True,period=True,base=('entity_type','entity_id','lang','line_id'),index=['entity_type,entity_id'])
+T('stop_mark','names','node_id:T!>node line_id:T!>line kind:T! valid_from:T! valid_to:T!',pack=True,period=True)
+T('stop_mark_route','names','node_id:T!>node line_id:T!>line route_id:T!>route kind:T! valid_from:T! valid_to:T!',pack=True,period=True)
+T('name_route','names','entity_type:T! entity_id:T!>@entity_type lang:T! text:T! kana:T source:T! line_id:T!>line route_id:T!>route valid_from:T! valid_to:T',pack=True,period=True,base=('entity_type','entity_id','lang','line_id','route_id'))
+T('alias','names','entity_type:T! entity_id:T!>@entity_type lang:T! text:T! kind:T!',pack=True)
+T('import_station','names','route_id:T!>route text:T! node_id:T!>node',pack=True,pk=('route_id','text'))
+T('search','names','text:T entity_type:T entity_id:T',pack=True,fts='fts5(text,entity_type unindexed,entity_id unindexed,tokenize="unicode61 remove_diacritics 0")')
+# -- 팩 계약: 그 파일에 든 표·열. 앱이 팩을 고를 때 한 번 읽어 필요한 표·열이 모두 있는지 본다. required=1은 앱이 읽는 열이다
+for _db in ('master','names'):T('pack_contract',_db,'table_name:T! column_name:T! type:T! required:I!',pack=True,pk=('table_name','column_name'))
+# 뷰. 앱은 node 대신 node_public만 읽는다(한 번이라도 정차역이었던 노드)
+VIEWS={'master':{'node_public':('node','select * from node where id in (select node_id from route_stop where is_stop=1)')}}
+# entity_type 값 → 가리키는 표(이름 DB의 entity_id). archive는 열람 전용 역과 노선 둘 다다
+ENTITY={'node':('node',),'line':('line',),'route':('route',),'operator':('operator',),'service':('service',),'archive':('archive_stop','archive_line')}
+
+def contract_rows(db):
+    """pack_contract 행: 그 팩 파일에 든 (표, 열, 타입, 앱이 읽는가). 뷰는 바탕 표의 열 그대로다"""
+    rows=[]
+    for t in tables(db,pack=True):rows+=[(t.name,c.name,c.type,int(c.read)) for c in t.pack_cols()]
+    for v,(src,_) in VIEWS.get(db,{}).items():rows+=[(v,c.name,c.type,int(c.read)) for c in table(db,src).pack_cols()]
+    return sorted(rows)
+def pack_meta(edition,as_of,floor):
+    """pack_meta 행. 스키마 판과 최소 앱 빌드는 이 파일이 정한다"""
+    return [('edition',edition),('as_of',as_of),('floor_date',floor),('schema_version',str(PACK_SCHEMA)),('min_app_build',str(MIN_APP_BUILD))]
+
+def check_refs(master,names):
+    """선언한 참조 열(>표)의 값이 그 표의 기본 키에 있는지 두 DB에서 한 번에 본다. 돌려주는 것: [(DB, 표, 열, 없는 값)]"""
+    con={'master':master,'names':names};ids={}
+    def key(tn):
+        if tn not in ids:
+            t=table('master',tn);ids[tn]={r[0] for r in master.execute(f'select {t.pk[0]} from {tn}')}
+        return ids[tn]
+    bad=[]
+    for t in TABLES.values():
+        if t.fts:continue
+        for c in t.cols:
+            if not c.ref:continue
+            if c.ref.startswith('@'):
+                for et,v in con[t.db].execute(f'select distinct {c.ref[1:]},{c.name} from {t.name} where {c.name} is not null'):
+                    if et not in ENTITY or not any(v in key(x) for x in ENTITY[et]):bad.append((t.db,t.name,c.name,f'{et}:{v}'))
+            else:
+                bad+=[(t.db,t.name,c.name,v) for (v,) in con[t.db].execute(f'select distinct {c.name} from {t.name} where {c.name} is not null') if v not in key(c.ref)]
+    return bad
+def check_db(con,db,pack=False):
+    """DB 파일의 표·열·타입·뷰·색인이 선언과 같은지 본다(팩이면 팩 선언과). 돌려주는 것: 어긋난 것의 목록"""
+    bad=[];have={r[0]:r[1] for r in con.execute("select name,type from sqlite_master where name not like 'sqlite_%'")}
+    want={t.name:t for t in tables(db,pack=True if pack else None)}
+    shadow={n for n in have for t in want.values() if t.fts and n.startswith(t.name+'_')}
+    for n in sorted(set(have)-set(want)-shadow-set(VIEWS.get(db,{}))):
+        if have[n]!='index':bad.append(('선언에 없는 표',n))
+    for n,t in want.items():
+        if n not in have:bad.append(('없는 표',n));continue
+        got=[(r[1],r[2]) for r in con.execute(f'pragma table_info({n})')]
+        exp=[(c.name,'' if t.fts else c.type) for c in (t.pack_cols() if pack else t.cols)]
+        if got!=exp:bad.append(('열이 다름',n,[x for x in got if x not in exp],[x for x in exp if x not in got]))
+        for d in t.index_ddl():
+            if d.split()[2] not in have:bad.append(('없는 색인',d.split()[2]))
+    for v in VIEWS.get(db,{}):
+        if have.get(v)!='view':bad.append(('없는 뷰',v))
+    return bad
+
+# ---- Dart 생성 파일
+def dart():
+    def q(s):return "'"+s.replace('\\','\\\\').replace("'","\\'")+"'"
+    o=['// 팩 계약: 앱 팩의 스키마 판과 표·열 목록. tools/schema.py의 표 선언에서 만든다.','// 손으로 고치지 않는다. 선언을 고친 뒤 python3 -I tools/schema.py --write 로 다시 쓴다.','',
+       '/// 이 앱이 읽는 팩 스키마 판.',f'const packSchemaVersion = {PACK_SCHEMA};','']
+    for db,var,doc in (('master','packMasterTables','master.sqlite의 표(뷰 포함) → 앱이 읽는 열. 팩의 pack_contract에서 required = 1인 행과 같다.'),('names','packNamesTables','names.sqlite의 표 → 앱이 읽는 열.')):
+        by=collections.OrderedDict()
+        for tn,cn,_,rq in contract_rows(db):
+            if rq:by.setdefault(tn,[]).append(cn)
+        o+=[f'/// {doc}',f'const {var} = <String, List<String>>{{']
+        # 열은 선언 순서로 적는다
+        for tn in by:
+            src=VIEWS.get(db,{}).get(tn,(tn,))[0];order=[c.name for c in table(db,src).cols]
+            o.append(f"  {q(tn)}: [{', '.join(q(c) for c in sorted(by[tn],key=order.index))}],")
+        o+=['};','']
+    for db,var,doc in (('master','packMasterDdl','master.sqlite를 빈 채로 만드는 문(표, 색인, 뷰 차례). 시험용 빈 팩을 만들 때 쓴다.'),('names','packNamesDdl','names.sqlite를 빈 채로 만드는 문.')):
+        st=[]
+        for t in tables(db,pack=True):st+=[t.ddl(pack=True)]+t.index_ddl()
+        st+=[f'CREATE VIEW {v} AS {sql}' for v,(_,sql) in VIEWS.get(db,{}).items()]
+        o+=[f'/// {doc}',f'const {var} = <String>[']+[f'  {q(s)},' for s in st]+['];','']
+    return '\n'.join(o[:-1])+'\n'
+def design_tables():
+    """docs/DESIGN.md §14.1·§14.2의 표 목록에 적힌 표 이름(첫 칸의 `이름`)"""
+    out=set();on=False
+    for l in open(os.path.join(ROOT,'docs','DESIGN.md'),encoding='utf-8'):
+        if l.startswith('#'):on=l.startswith(('### 14.1','### 14.2'))
+        if on and l.startswith('| `'):out|=set(re.findall(r'`(\w+)`',l.split('|')[1]))
+    return out
+if __name__=='__main__':
+    if '--write' in sys.argv:
+        open(DART,'w',encoding='utf-8').write(dart());print('pack_contract.g.dart를 다시 씀')
+    bad=[]
+    if not os.path.exists(DART) or open(DART,encoding='utf-8').read()!=dart():bad.append('pack_contract.g.dart가 선언과 다릅니다. python3 -I tools/schema.py --write')
+    decl={t.name for t in TABLES.values()}|{v for d in VIEWS.values() for v in d};doc=design_tables()
+    if decl-doc:bad.append(f'DESIGN §14.1·§14.2 표 목록에 없는 표: {sorted(decl-doc)}')
+    if doc-decl:bad.append(f'DESIGN §14.1·§14.2 표 목록에만 있는 표: {sorted(doc-decl)}')
+    for b in bad:print('[실패]',b)
+    print(f'schema: 팩 스키마 판 {PACK_SCHEMA}, 표 master {len(tables("master"))}(팩 {len(tables("master",True))}) names {len(tables("names"))}, 어긋남 {len(bad)}')
+    sys.exit(1 if bad else 0)

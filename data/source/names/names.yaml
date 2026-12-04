@@ -50530,9 +50530,9 @@
 - {"entity_type": "node", "id": "n_minamimachi_6_chome", "lang": "ja", "text": "専売公社前", "source": "wikipedia", "valid_to": "1962-XX-XX", "kana": "せんばいこうしゃまえ"}
 - {"entity_type": "node", "id": "n_minamimachi_6_chome", "lang": "ko", "text": "센바이코샤마에", "source": "rule", "valid_to": "1962-XX-XX", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_minamimachi_6_chome", "lang": "en", "text": "Sembaikosha-mae", "source": "rule", "valid_to": "1962-XX-XX"}
-- {"entity_type": "node", "id": "n_minamimachi_6_chome", "lang": "ja", "text": "皆実町三丁目", "source": "wikipedia", "valid_from": "1962-XX-XX", "valid_to": "1971-05-01", "kana": "みなみまちさんちょうめ"}
-- {"entity_type": "node", "id": "n_minamimachi_6_chome", "lang": "ko", "text": "미나미마치산초메", "source": "rule", "valid_from": "1962-XX-XX", "valid_to": "1971-05-01", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_minamimachi_6_chome", "lang": "en", "text": "Minamimachi 3-chome", "source": "rule", "valid_from": "1962-XX-XX", "valid_to": "1971-05-01"}
+- {"entity_type": "node", "id": "n_minamimachi_6_chome", "lang": "ja", "text": "皆実町三丁目", "source": "wikipedia", "valid_from": "1962-XX-XX", "valid_to": "1971-05-XX", "kana": "みなみまちさんちょうめ"}
+- {"entity_type": "node", "id": "n_minamimachi_6_chome", "lang": "ko", "text": "미나미마치산초메", "source": "rule", "valid_from": "1962-XX-XX", "valid_to": "1971-05-XX", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_minamimachi_6_chome", "lang": "en", "text": "Minamimachi 3-chome", "source": "rule", "valid_from": "1962-XX-XX", "valid_to": "1971-05-XX"}
 - {"entity_type": "node", "id": "n_hirodaifuzokugakkomae", "lang": "ja", "text": "皆実分校前", "source": "hand", "valid_to": "1955-XX-XX", "kana": "みなみぶんこうまえ"}
 - {"entity_type": "node", "id": "n_hirodaifuzokugakkomae", "lang": "ko", "text": "미나미분코마에", "source": "rule", "valid_to": "1955-XX-XX", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_hirodaifuzokugakkomae", "lang": "en", "text": "Minamibunko-mae", "source": "rule", "valid_to": "1955-XX-XX"}
@@ -50627,15 +50627,15 @@
 - {"entity_type": "node", "id": "n_shoko_center_iriguchi", "lang": "ja", "text": "荒手車庫前", "source": "wikipedia", "valid_from": "1971-10-XX", "valid_to": "1979-11-01", "kana": "あらてしゃこまえ"}
 - {"entity_type": "node", "id": "n_shoko_center_iriguchi", "lang": "ko", "text": "아라테샤코마에", "source": "hand", "valid_from": "1971-10-XX", "valid_to": "1979-11-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shoko_center_iriguchi", "lang": "en", "text": "Arateshakomae", "source": "hand", "valid_from": "1971-10-XX", "valid_to": "1979-11-01"}
-- {"entity_type": "node", "id": "n_inokuchi_hiroden", "lang": "ja", "text": "井ノ口", "source": "wikipedia", "valid_to": "1965-XX-XX", "kana": "いのくち"}
-- {"entity_type": "node", "id": "n_inokuchi_hiroden", "lang": "ko", "text": "이노쿠치", "source": "rule", "valid_to": "1965-XX-XX", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_inokuchi_hiroden", "lang": "en", "text": "Inokuchi", "source": "rule", "valid_to": "1965-XX-XX"}
+- {"entity_type": "node", "id": "n_inokuchi_hiroden", "lang": "ja", "text": "井ノ口", "source": "wikipedia", "valid_to": "[1965-01-01..2026-11-20]", "kana": "いのくち"}
+- {"entity_type": "node", "id": "n_inokuchi_hiroden", "lang": "ko", "text": "이노쿠치", "source": "rule", "valid_to": "[1965-01-01..2026-11-20]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_inokuchi_hiroden", "lang": "en", "text": "Inokuchi", "source": "rule", "valid_to": "[1965-01-01..2026-11-20]"}
 - {"entity_type": "node", "id": "n_shudaikyosochukomae", "lang": "ja", "text": "鈴峯女専前", "source": "hand", "valid_to": "[1950-04-01..1950-06-01]", "kana": "すずがみねじょせんまえ"}
 - {"entity_type": "node", "id": "n_shudaikyosochukomae", "lang": "ko", "text": "스즈가미네조센마에", "source": "hand", "valid_to": "[1950-04-01..1950-06-01]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shudaikyosochukomae", "lang": "en", "text": "Suzugaminejosemmae", "source": "hand", "valid_to": "[1950-04-01..1950-06-01]"}
-- {"entity_type": "node", "id": "n_shudaikyosochukomae", "lang": "ja", "text": "鈴峯女子大前", "source": "wikipedia", "valid_from": "1950-04-01", "valid_to": "2015-04-01", "kana": "すずがみねじょしだいまえ"}
-- {"entity_type": "node", "id": "n_shudaikyosochukomae", "lang": "ko", "text": "스즈가미네조시다이마에", "source": "hand", "valid_from": "1950-04-01", "valid_to": "2015-04-01", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_shudaikyosochukomae", "lang": "en", "text": "Suzugaminejoshidaimae", "source": "hand", "valid_from": "1950-04-01", "valid_to": "2015-04-01"}
+- {"entity_type": "node", "id": "n_shudaikyosochukomae", "lang": "ja", "text": "鈴峯女子大前", "source": "wikipedia", "valid_from": "1950-06-01", "valid_to": "2015-04-01", "kana": "すずがみねじょしだいまえ"}
+- {"entity_type": "node", "id": "n_shudaikyosochukomae", "lang": "ko", "text": "스즈가미네조시다이마에", "source": "hand", "valid_from": "1950-06-01", "valid_to": "2015-04-01", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_shudaikyosochukomae", "lang": "en", "text": "Suzugaminejoshidaimae", "source": "hand", "valid_from": "1950-06-01", "valid_to": "2015-04-01"}
 - {"entity_type": "node", "id": "n_shudaikyosochukomae", "lang": "ja", "text": "修大附属鈴峯前", "source": "wikipedia", "valid_from": "2015-04-01", "valid_to": "2019-04-01", "kana": "しゅうだいふぞくすずがみねまえ"}
 - {"entity_type": "node", "id": "n_shudaikyosochukomae", "lang": "ko", "text": "슈다이후조쿠스즈가미네마에", "source": "hand", "valid_from": "2015-04-01", "valid_to": "2019-04-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shudaikyosochukomae", "lang": "en", "text": "Shudaifuzokusuzugaminemae", "source": "hand", "valid_from": "2015-04-01", "valid_to": "2019-04-01"}
@@ -51329,9 +51329,9 @@
 - {"entity_type": "node", "id": "n_shin_totsukawa", "lang": "ja", "text": "中徳富", "source": "wikipedia", "valid_to": "1953-11-03", "kana": "なかとっぷ"}
 - {"entity_type": "node", "id": "n_shin_totsukawa", "lang": "ko", "text": "나카톳푸", "source": "rule", "valid_to": "1953-11-03", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shin_totsukawa", "lang": "en", "text": "Nakatoppu", "source": "rule", "valid_to": "1953-11-03"}
-- {"entity_type": "node", "id": "n_horonai_sumiyoshi", "lang": "ja", "text": "住吉", "source": "wikipedia", "valid_from": "1950-01-20", "valid_to": "1951-02-14", "kana": "すみよし"}
-- {"entity_type": "node", "id": "n_horonai_sumiyoshi", "lang": "ko", "text": "스미요시", "source": "rule", "valid_from": "1950-01-20", "valid_to": "1951-02-14", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_horonai_sumiyoshi", "lang": "en", "text": "Sumiyoshi", "source": "rule", "valid_from": "1950-01-20", "valid_to": "1951-02-14"}
+- {"entity_type": "node", "id": "n_horonai_sumiyoshi", "lang": "ja", "text": "住吉", "source": "wikipedia", "valid_from": "1950-01-20", "valid_to": "[1950-01-21..1951-02-14]", "kana": "すみよし"}
+- {"entity_type": "node", "id": "n_horonai_sumiyoshi", "lang": "ko", "text": "스미요시", "source": "rule", "valid_from": "1950-01-20", "valid_to": "[1950-01-21..1951-02-14]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_horonai_sumiyoshi", "lang": "en", "text": "Sumiyoshi", "source": "rule", "valid_from": "1950-01-20", "valid_to": "[1950-01-21..1951-02-14]"}
 - {"entity_type": "node", "id": "n_shimo_seiwa", "lang": "ja", "text": "下政和", "source": "hand", "valid_to": "1961-12-01", "kana": "しもせいわ"}
 - {"entity_type": "node", "id": "n_shimo_seiwa", "lang": "ko", "text": "시모세이와", "source": "hand", "valid_to": "1961-12-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shimo_seiwa", "lang": "en", "text": "Shimoseiwa", "source": "hand", "valid_to": "1961-12-01"}
@@ -51727,9 +51727,9 @@
 - {"entity_type": "node", "id": "n_mikadodai", "lang": "ja", "text": "有度学校前", "source": "wikipedia", "valid_to": "1961-03-01", "kana": "うどがっこうまえ"}
 - {"entity_type": "node", "id": "n_mikadodai", "lang": "ko", "text": "우도갓코마에", "source": "rule", "valid_to": "1961-03-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_mikadodai", "lang": "en", "text": "Udo-gakko-mae", "source": "rule", "valid_to": "1961-03-01"}
-- {"entity_type": "node", "id": "n_kitsunegasaki", "lang": "ja", "text": "狐ヶ崎ヤングランド前", "source": "wikipedia", "valid_from": "1968-XX-XX", "valid_to": "1985-XX-XX", "kana": "きつねがさきやんぐらんどまえ"}
-- {"entity_type": "node", "id": "n_kitsunegasaki", "lang": "ko", "text": "키츠네가사키영랜드마에", "source": "hand", "valid_from": "1968-XX-XX", "valid_to": "1985-XX-XX", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_kitsunegasaki", "lang": "en", "text": "Kitsunegasaki Young Land-mae", "source": "hand", "valid_from": "1968-XX-XX", "valid_to": "1985-XX-XX"}
+- {"entity_type": "node", "id": "n_kitsunegasaki", "lang": "ja", "text": "狐ヶ崎ヤングランド前", "source": "wikipedia", "valid_from": "1968-XX-XX", "valid_to": "[1985-01-01..2026-11-20]", "kana": "きつねがさきやんぐらんどまえ"}
+- {"entity_type": "node", "id": "n_kitsunegasaki", "lang": "ko", "text": "키츠네가사키영랜드마에", "source": "hand", "valid_from": "1968-XX-XX", "valid_to": "[1985-01-01..2026-11-20]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_kitsunegasaki", "lang": "en", "text": "Kitsunegasaki Young Land-mae", "source": "hand", "valid_from": "1968-XX-XX", "valid_to": "[1985-01-01..2026-11-20]"}
 - {"entity_type": "node", "id": "n_shin_shimizu", "lang": "ja", "text": "清水相生町", "source": "wikipedia", "valid_to": "1954-10-01", "kana": "しみずあいおいちょう"}
 - {"entity_type": "node", "id": "n_shin_shimizu", "lang": "ko", "text": "시미즈아이오이초", "source": "hand", "valid_to": "1954-10-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shin_shimizu", "lang": "en", "text": "Shimizuaioicho", "source": "hand", "valid_to": "1954-10-01"}
@@ -51914,9 +51914,9 @@
 - {"entity_type": "node", "id": "n_einodaigakkomae", "lang": "ja", "text": "研修所前", "source": "hand", "valid_from": "[1964-XX-XX..1965-XX-XX]", "valid_to": "1980-04-01", "kana": "けんしゅうじょまえ"}
 - {"entity_type": "node", "id": "n_einodaigakkomae", "lang": "ko", "text": "켄슈조마에", "source": "rule", "valid_from": "[1964-XX-XX..1965-XX-XX]", "valid_to": "1980-04-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_einodaigakkomae", "lang": "en", "text": "Kenshujo-mae", "source": "rule", "valid_from": "[1964-XX-XX..1965-XX-XX]", "valid_to": "1980-04-01"}
-- {"entity_type": "node", "id": "n_moritabokujomae", "lang": "ja", "text": "膝森", "source": "wikipedia", "valid_from": "1964-04-11", "valid_to": "1970-XX-XX", "kana": "ひざもり"}
-- {"entity_type": "node", "id": "n_moritabokujomae", "lang": "ko", "text": "히자모리", "source": "rule", "valid_from": "1964-04-11", "valid_to": "1970-XX-XX", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_moritabokujomae", "lang": "en", "text": "Hizamori", "source": "rule", "valid_from": "1964-04-11", "valid_to": "1970-XX-XX"}
+- {"entity_type": "node", "id": "n_moritabokujomae", "lang": "ja", "text": "膝森", "source": "wikipedia", "valid_from": "1964-04-11", "valid_to": "[1964-04-12..1970-12-31]", "kana": "ひざもり"}
+- {"entity_type": "node", "id": "n_moritabokujomae", "lang": "ko", "text": "히자모리", "source": "rule", "valid_from": "1964-04-11", "valid_to": "[1964-04-12..1970-12-31]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_moritabokujomae", "lang": "en", "text": "Hizamori", "source": "rule", "valid_from": "1964-04-11", "valid_to": "[1964-04-12..1970-12-31]"}
 - {"entity_type": "node", "id": "n_nojomae", "lang": "ja", "text": "第二農場前", "source": "wikipedia", "valid_to": "1950-11-01", "kana": "だいにのうじょうまえ"}
 - {"entity_type": "node", "id": "n_nojomae", "lang": "ko", "text": "다이니노조마에", "source": "rule", "valid_to": "1950-11-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nojomae", "lang": "en", "text": "Daininojo-mae", "source": "rule", "valid_to": "1950-11-01"}
@@ -52068,9 +52068,9 @@
 - {"entity_type": "node", "id": "n_nishitetsuokawa", "lang": "ja", "text": "榎津", "source": "n05", "valid_to": "[1951-XX-XX..1952-XX-XX]", "kana": "えのきづ"}
 - {"entity_type": "node", "id": "n_nishitetsuokawa", "lang": "ko", "text": "에노키즈", "source": "rule", "valid_to": "[1951-XX-XX..1952-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nishitetsuokawa", "lang": "en", "text": "Enokizu", "source": "rule", "valid_to": "[1951-XX-XX..1952-XX-XX]"}
-- {"entity_type": "node", "id": "n_daikomae", "lang": "ja", "text": "成田山前", "source": "wikipedia", "valid_to": "1951-XX-XX", "kana": "なりたさんまえ"}
-- {"entity_type": "node", "id": "n_daikomae", "lang": "ko", "text": "나리타산마에", "source": "rule", "valid_to": "1951-XX-XX", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_daikomae", "lang": "en", "text": "Naritasan-mae", "source": "rule", "valid_to": "1951-XX-XX"}
+- {"entity_type": "node", "id": "n_daikomae", "lang": "ja", "text": "成田山前", "source": "wikipedia", "valid_to": "[1951-01-01..1968-12-15]", "kana": "なりたさんまえ"}
+- {"entity_type": "node", "id": "n_daikomae", "lang": "ko", "text": "나리타산마에", "source": "rule", "valid_to": "[1951-01-01..1968-12-15]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_daikomae", "lang": "en", "text": "Naritasan-mae", "source": "rule", "valid_to": "[1951-01-01..1968-12-15]"}
 - {"entity_type": "node", "id": "n_suisankokomae", "lang": "ja", "text": "下神白", "source": "n05", "valid_to": "[1962-XX-XX..1963-XX-XX]", "kana": "しもかじろ"}
 - {"entity_type": "node", "id": "n_suisankokomae", "lang": "ko", "text": "시모카지로", "source": "rule", "valid_to": "[1962-XX-XX..1963-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_suisankokomae", "lang": "en", "text": "Shimokajiro", "source": "rule", "valid_to": "[1962-XX-XX..1963-XX-XX]"}
@@ -52093,9 +52093,9 @@
 - {"entity_type": "node", "id": "n_maruko_kanebo", "lang": "ja", "text": "信濃丸子", "source": "hand", "valid_to": "1950-12-01", "kana": "しなのまるこ"}
 - {"entity_type": "node", "id": "n_maruko_kanebo", "lang": "ko", "text": "시나노마루코", "source": "rule", "valid_to": "1950-12-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_maruko_kanebo", "lang": "en", "text": "Shinano-Maruko", "source": "rule", "valid_to": "1950-12-01"}
-- {"entity_type": "node", "id": "n_kenritsushukeijomae", "lang": "ja", "text": "地蔵岱", "source": "wikipedia", "valid_to": "1960-XX-XX", "kana": "じぞうたい"}
-- {"entity_type": "node", "id": "n_kenritsushukeijomae", "lang": "ko", "text": "지조타이", "source": "rule", "valid_to": "1960-XX-XX", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_kenritsushukeijomae", "lang": "en", "text": "Jizotai", "source": "rule", "valid_to": "1960-XX-XX"}
+- {"entity_type": "node", "id": "n_kenritsushukeijomae", "lang": "ja", "text": "地蔵岱", "source": "n05", "valid_to": "[1950-XX-XX..1968-XX-XX]", "kana": "じぞうたい"}
+- {"entity_type": "node", "id": "n_kenritsushukeijomae", "lang": "ko", "text": "지조타이", "source": "rule", "valid_to": "[1950-XX-XX..1968-XX-XX]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_kenritsushukeijomae", "lang": "en", "text": "Jizotai", "source": "rule", "valid_to": "[1950-XX-XX..1968-XX-XX]"}
 - {"entity_type": "node", "id": "n_sumikawa_jozankei", "lang": "ja", "text": "北茨木", "source": "wikipedia", "valid_to": "1957-12-XX", "kana": "きたいばらき"}
 - {"entity_type": "node", "id": "n_sumikawa_jozankei", "lang": "ko", "text": "키타이바라키", "source": "hand", "valid_to": "1957-12-XX", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_sumikawa_jozankei", "lang": "en", "text": "Kitaibaraki", "source": "hand", "valid_to": "1957-12-XX"}

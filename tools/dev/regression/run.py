@@ -26,7 +26,7 @@ for x,k,f_,t_ in n.execute('select node_id,kind,valid_from,valid_to from stop_ma
 HP={frozenset((a,b)) for a,b in m.execute('select node_a,node_b from hub_pair')}
 ARCH=collections.defaultdict(list)
 ARCHD=collections.defaultdict(list)   # 일본어 이름 → [(계통, 개업, 폐지, km)] (5회차 flag8: 열람 전용 역 날짜 판정)
-for i,rt,a,b,km,op,cl in m.execute('select id,route_id,after_id,before_id,km,opened,closed from archive_stop'):
+for i,rt,a,b,km,op,cl in m.execute('select id,route_id,after_id,before_id,km,valid_from,valid_to from archive_stop'):
     for r in NM['archive',i]:
         if r[0]=='ja':ARCH[r[1]].append((rt,a,b,km));ARCHD[r[1]].append((rt,op,cl,km))
 EK=collections.defaultdict(list)
@@ -85,9 +85,9 @@ EXT=collections.defaultdict(set)
 for (rt_,n_) in XST:EXT[rt_].add(n_)
 XNEXT=collections.defaultdict(set)
 for rt_,nx_ in m.execute("select route_id,next_stop_node from route_link where kind='continue'"):XNEXT[rt_].add(nx_)
-# 정차 공백(route_stop_gap). 끝 없는 공백은 gap_to='ongoing'(재개 미정 정차 운휴, 11회차 시뮬레이터 시험: 합치기에서 되돌려진 것을 잡는다)
+# 정차 공백(route_stop_gap). 끝 없는 공백은 valid_to='ongoing'(사례의 gap_from·gap_to 칸이 이 표의 valid_from·valid_to다. 재개 미정 정차 운휴, 11회차 시뮬레이터 시험: 합치기에서 되돌려진 것을 잡는다)
 SGAP=collections.defaultdict(list)
-for r_ in m.execute('select route_id,node_id,gap_from,gap_to from route_stop_gap'):SGAP[r_[0],r_[1]].append((r_[2],r_[3]))
+for r_ in m.execute('select route_id,node_id,valid_from,valid_to from route_stop_gap'):SGAP[r_[0],r_[1]].append((r_[2],r_[3]))
 SDIR=collections.defaultdict(list)
 for r_ in m.execute('select route_id,node_id,direction,label,use,valid_from,valid_to from stop_direction'):SDIR[r_[0],r_[1]].append(r_[2:])
 def _on(v,day):
@@ -326,12 +326,12 @@ def judge(c):
     # 11회차 F1 새 판정. parstart: 그 계통의 상대 노선(other_line) 병주 토막 가운데 가장 이른 시작이 valid_from (날짜 모름 화면의 병주 시작,
     # 1950 전에 끝나 뺀 앞 토막의 시작을 첫 토막이 이어받음. 阪神なんば線 大物 1928, 日豊本線 小倉 1902)
     if k=='parstart':
-        v_=[f_ for (f_,) in m.execute('select valid_from_lo from route_parallel where route_id=? and other_line_id=?',(c['route'],c['other_line']))]
+        v_=[f_ for (f_,) in m.execute('select valid_from from route_parallel where route_id=? and other_line_id=?',(c['route'],c['other_line']))]
         return bool(v_) and min(f_ or '0000' for f_ in v_)==(c['valid_from'] or '0000')
     # parend: 그날(day) 그 계통의 상대 노선(other_line) 병주 토막에서 들거나 나는 줄의 다음 역(next)과 끝 역(end)이 이 값이다
     # (상대 계통을 이어 붙여 만든 경로가 이미 있던 끝 역을 바꾼 것을 잡는다, 2026-11-30)
     if k=='parend':
-        rs=[r_ for r_ in m.execute('select in_next_stop,in_terminal,out_next_stop,out_terminal,valid_from_lo,valid_to_hi from route_parallel where route_id=? and other_line_id=?',(c['route'],c['other_line'])) if (r_[4] or '0000')<=c['day']<(r_[5] or '9999-12-31')]
+        rs=[r_ for r_ in m.execute('select in_next_stop,in_terminal,out_next_stop,out_terminal,valid_from_lo,valid_to_hi from route_parallel where route_id=? and other_line_id=?',(c['route'],c['other_line'])) if r_[4]<=c['day']<r_[5]]
         return any((c['next'],c['end']) in ((r_[0],r_[1]),(r_[2],r_[3])) for r_ in rs)
     # archorder: 그 계통(route)의 열람 전용 역을 앱처럼 계통 순번(seq) 순으로 읽었을 때 이름(names)이 그 차례로 나온다 (같은 자리 순서, 2026-11-17 志度線 瓦町 앞)
     # 9회차 DB-02 새 판정. svcstop: 운행 계통(service)의 판(edition) 정차 목록에 그 노드(node)가 있음. 같은 역의 옛 자리·새 자리가 함께 들어야 이전 전 날짜에 통과로 그리지 않는다
