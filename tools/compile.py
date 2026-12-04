@@ -5983,6 +5983,14 @@ def _lp_live(r_):
     return True
 _lp=[r_ for r_ in _lp if _lp_live(r_)]
 t('line_period',['line_id','from_node','to_node','kind','name_ja','kana','operator_id','member_line_id','valid_from','valid_to','source'],_lp)
+# 어느 칸·노선 이력에도 쓰이지 않는 사업자는 내지 않는다 (9-2회차 사용자 결정 3-3, 2026-12-04). 원천 사건이 적은 사업자를 보정이 실제 사업자로 바꾸면
+# 원천 쪽 ID만 표에 남는다(筑豊鉄道 → 筑豊鉱業鉄道, ドリーム開発 → ドリーム交通, 京福電気鉄道(福井) → 京福電気鉄道, 大夕張鉄道 → 三菱鉱業). 이름·별칭도 함께 뺀다
+_op_used={r_[0] for r_ in db.execute('select operator_id from edge_attr where operator_id is not null union select operator_id from line_period where operator_id is not null')}
+_op_unused=sorted(set(ops)-_op_used)
+db.executemany('delete from operator where id=?',[(o_,) for o_ in _op_unused])
+names[:]=[x for x in names if not(x['entity_type']=='operator' and x['id'] in _op_unused)]
+aliases[:]=[x for x in aliases if not(x['entity_type']=='operator' and x['id'] in _op_unused)]
+print('쓰이지 않아 내지 않는 사업자',len(_op_unused),_op_unused)
 # 노선(또는 구간)의 궤간·선로 방식 기간 (data/overrides/line_gauge.json을 gen_source가 노선 행의 gauge로 넘김, 2회차 종합 W0·K02·K04).
 # 노드가 없으면 노선 전체다. 單線並列·三線軌条는 같은 구간에 행이 둘이다. 연결 판정에는 아직 쓰지 않는다
 _GSYS={'rail','tram','third_rail','agt','monorail','linear','maglev','cable','rubber_guided','guideway_bus','trolley','bus'}
@@ -6613,7 +6621,7 @@ db.execute("insert into search(search) values('optimize')")
 db.execute('create index ix_name_entity on name(entity_type,entity_id)')
 db.commit();db.close()
 
-rep=dict(today=TODAY,operators=len(ops),lines=len(lines),routes=len(routes),nodes=len(nodes),public_nodes=len(pub),edges=len(edges),events=len(events),attr=len(attr),route_stop=len(stops),route_link=len(links),hubs=len(hubs),junctions=len(junctions),archive=len(archive),
+rep=dict(today=TODAY,operators=len(ops)-len(_op_unused),lines=len(lines),routes=len(routes),nodes=len(nodes),public_nodes=len(pub),edges=len(edges),events=len(events),attr=len(attr),route_stop=len(stops),route_link=len(links),hubs=len(hubs),junctions=len(junctions),archive=len(archive),
  denominators={f"{d['basis']}:{d['carryover']}":d['km'] for d in denom if d['scope']=='all' and d['basis'] in('current','alltime')},
  relocation_overlap=[dict(edge=r_['edge_id'],close=r_['valid_to'],**r_['overlap']) for r_ in life if r_.get('overlap')],
  ok=not ERR,pref_split=dict(pref_split),operator_km={k:dround(v) for k,v in curop.items()},errors={k:len(v) for k,v in ERR.items()},error_samples={k:v[:12] for k,v in ERR.items()},warnings=dict(WARN),warning_counts={k:len(v) for k,v in WARN.items()})

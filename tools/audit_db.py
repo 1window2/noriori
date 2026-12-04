@@ -3266,7 +3266,9 @@ for db_,nm_ in ((m,'master'),(n,'names')):
         if a_!=b_:rows.append((nm_,t_,a_-b_))
 put('K219 모든 열이 같은 행이 둘 이상인 표',rows,30)
 put('K219 seed_line이 그 칸 소속 행의 노선이 아님(소속 노선이 하나인 칸)',[(r_[0],r_[1],r_[2]) for r_ in m.execute("select e.id,e.seed_line,min(x.line_id) from edge e join edge_attr x on x.edge_id=e.id group by e.id having count(distinct x.line_id)=1 and e.seed_line!=min(x.line_id)")],20)
-put('K219 어느 칸·노선 이력에도 쓰이지 않는 사업자(확인 목록)',[r_[0] for r_ in m.execute("select id from operator where id not in (select operator_id from edge_attr where operator_id is not null) and id not in (select operator_id from line_period where operator_id is not null)")],20,lvl='warn')
+put('K219 어느 칸·노선 이력에도 쓰이지 않는 사업자(compile이 내지 않음)',[r_[0] for r_ in m.execute("select id from operator where id not in (select operator_id from edge_attr where operator_id is not null) and id not in (select operator_id from line_period where operator_id is not null)")],20)
+# 한국어 노선 이름에만 가운뎃점이 있으면 두 노선을 한 문서로 다루는 자료의 제목이 그대로 들어온 것이다 (内子線 「요산선·우치코선」, 9-2회차 사용자 결정 2-11, 2026-12-04). 공식 이름 하나만 적는다
+put('K227 일본어 이름에는 없는 가운뎃점이 한국어 노선 이름에 있는 것',[(k_[0],k_[1],j_[0]) for k_ in n.execute("select entity_id,text,ifnull(valid_from,''),ifnull(valid_to,'') from name where entity_type='line' and lang='ko' and text like '%·%'") for j_ in n.execute("select text from name where entity_type='line' and lang='ja' and entity_id=? and ifnull(valid_from,'')=? and ifnull(valid_to,'')=?",(k_[0],k_[2],k_[3])) if '・' not in j_[0] and '･' not in j_[0]],20)
 _ss219=collections.defaultdict(list)
 for r_ in m.execute('select route_id,seq,node_id,valid_from_hi,valid_to_lo,style from route_stop_select'):_ss219[r_[0],r_[1],r_[2]].append(tuple(r_)[3:])   # 확실히 겹칠 때만: 범위 날짜가 맞닿은 두 행은 겹침이 아니다
 put('K219 route_stop_select 한 행 자리에 기간이 겹치는 서로 다른 표시(확인 목록)',[(k_[0],k_[2],a_,b_) for k_,L_ in sorted(_ss219.items()) for i_,a_ in enumerate(L_) for b_ in L_[i_+1:] if a_[0]<b_[1] and b_[0]<a_[1] and a_[2]!=b_[2]],20,lvl='warn')

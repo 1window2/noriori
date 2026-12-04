@@ -2449,11 +2449,6 @@
 "kana": "ちくほうこうぎょうてつどう",
 "source": "jawiki 筑豊鉄道 (2代)로 넘겨줌. 筑豊=ちくほう, 鉱業=こうぎょう"
 },
-"operator:o_chikuho_railway": {
-"text": "筑豊鉄道",
-"kana": "ちくほうてつどう",
-"source": "jawiki「筑豊鉄道」revid 110972727 lead 「筑豊鉄道（ちくほうてつどう…）」"
-},
 "operator:o_chizu_express": {
 "text": "智頭急行",
 "kana": "ちずきゅうこう",
@@ -2468,11 +2463,6 @@
 "text": "同和鉱業",
 "kana": "どうわこうぎょう",
 "source": "jawiki DOWAホールディングス lead 「（ドウワホールディングス）」, 옛 이름 同和鉱業"
-},
-"operator:o_dream_kaihatsu": {
-"text": "ドリーム開発",
-"kana": "どりーむかいはつ",
-"source": "jawiki「ドリーム開発」revid 111666645 lead 「ドリーム開発（どりーむかいはつ…）」"
 },
 "operator:o_dream_kotsu": {
 "text": "ドリーム交通",
@@ -2960,11 +2950,6 @@
 "source": "jawiki「加悦鉄道」revid 109295341 lead 「加悦鉄道（かやてつどう…）」"
 },
 "operator:o_keifuku_electric_railroad": {
-"text": "京福電気鉄道",
-"kana": "けいふくでんきてつどう",
-"source": "jawiki「京福電気鉄道」revid 111579232 lead 「京福電気鉄道（けいふくでんきてつどう…）」"
-},
-"operator:o_keifuku_electric_railroad_fukui": {
 "text": "京福電気鉄道",
 "kana": "けいふくでんきてつどう",
 "source": "jawiki「京福電気鉄道」revid 111579232 lead 「京福電気鉄道（けいふくでんきてつどう…）」"
@@ -3578,11 +3563,6 @@
 "text": "大山観光電鉄",
 "kana": "おおやまかんこうでんてつ",
 "source": "jawiki「大山観光電鉄」revid 108394562 lead 「大山観光電鉄（おおやまかんこうでんてつ…）」"
-},
-"operator:o_oyubari_railway": {
-"text": "大夕張鉄道",
-"kana": "おおゆうばりてつどう",
-"source": "jawiki 三菱石炭鉱業大夕張鉄道線 lead 「…大夕張鉄道線（みつびしせきたんこうぎょうおおゆうばりてつどうせん）」"
 },
 "operator:o_rakutenchi": {
 "text": "ラクテンチ",

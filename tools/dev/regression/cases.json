@@ -17840,6 +17840,90 @@ null
 "text": "Sports Center-mae",
 "valid_to": "1954-12-11",
 "basis": "옛 이름 スポーツセンター前은 공식 이름 바탕(known)으로 나뉜 값 그대로여야 한다. 외래어 옛 이름 고침(N01)이 이 행을 Supotsu Center-mae로 바꾸지 않는다. 9회차 N01"
+},
+{
+"id": "r92-azumada-op-ekimae",
+"round": 9,
+"cause": "D2-2",
+"kind": "edgeop",
+"a": "n_ekimae",
+"b": "n_ekimae_odori",
+"line": "l_azumada_main_line",
+"date": "1952-01-01",
+"operator": "o_toyohashi_kotsu",
+"basis": "9-2회차 사용자 결정 2-2(2026-12-04): 豊橋交通 → 豊橋鉄道 사명 변경은 1954-07-22. 그 전에 연 칸은 豊橋交通. 駅前–駅前大通 칸의 시작(1950-08-26)을 재생 뒤 날짜 고침이 아니라 개업 사건으로 적어야 이관이 이 칸에 닿는다"
+},
+{
+"id": "r92-azumada-op-ekimae-after",
+"round": 9,
+"cause": "D2-2",
+"kind": "edgeop",
+"a": "n_ekimae",
+"b": "n_ekimae_odori",
+"line": "l_azumada_main_line",
+"date": "1960-01-01",
+"operator": "o_toyohashi_railroad",
+"basis": "9-2회차 사용자 결정 2-2(2026-12-04): 豊橋交通 → 豊橋鉄道 사명 변경은 1954-07-22. 그 전에 연 칸은 豊橋交通"
+},
+{
+"id": "r92-azumada-op-shirokaizu",
+"round": 9,
+"cause": "D2-2",
+"kind": "edgeop",
+"a": "n_ekimae",
+"b": "n_shirokaizu",
+"line": "l_azumada_main_line",
+"date": "1954-01-01",
+"operator": "o_toyohashi_kotsu",
+"basis": "9-2회차 사용자 결정 2-2(2026-12-04): 豊橋交通 → 豊橋鉄道 사명 변경은 1954-07-22. 그 전에 연 칸은 豊橋交通. 駅前–市民病院前 [1952-10-05..1953-01-08] 개업"
+},
+{
+"id": "r92-azumada-op-shiminbyoin",
+"round": 9,
+"cause": "D2-2",
+"kind": "edgeop",
+"a": "n_shirokaizu",
+"b": "n_shiminbyoinmae_toyohashi",
+"line": "l_azumada_main_line",
+"date": "1960-01-01",
+"operator": "o_toyohashi_railroad",
+"basis": "9-2회차 사용자 결정 2-2(2026-12-04): 豊橋交通 → 豊橋鉄道 사명 변경은 1954-07-22. 그 전에 연 칸은 豊橋交通"
+},
+{
+"id": "r92-azumada-lp",
+"round": 9,
+"cause": "D2-2",
+"kind": "lineperiod",
+"line": "l_azumada_main_line",
+"name": "豊橋交通東田本線",
+"valid_from": "1925-07-14",
+"basis": "9-2회차 사용자 결정 2-2(2026-12-04): 豊橋交通 → 豊橋鉄道 사명 변경은 1954-07-22. 그 전에 연 칸은 豊橋交通. 모든 칸이 그 기간 豊橋交通이라 그날 노선 이름이 생긴다"
+},
+{
+"id": "r92-uchiko-ko",
+"round": 9,
+"cause": "D2-11",
+"kind": "linename",
+"line": "l_uchiko_line",
+"lang": "ko",
+"text": "우치코선",
+"basis": "9-2회차 사용자 결정 2-11(2026-12-04): 한국어 노선 이름은 공식 이름 하나(「요산선·우치코선」은 두 노선을 한 문서로 다루는 자료의 제목). 감사 K227"
+},
+{
+"id": "r92-unused-operators",
+"round": 9,
+"cause": "D3-3",
+"kind": "check",
+"ids": [
+"o_chikuho_mining_railway",
+"o_dream_kotsu",
+"o_keifuku_electric_railroad",
+"o_mitsubishi_mining"
+],
+"checks": [
+"K219 어느 칸·노선 이력에도 쓰이지 않는 사업자(compile이 내지 않음)"
+],
+"basis": "9-2회차 사용자 결정 3-3(2026-12-04): 어느 칸·노선 이력에도 쓰이지 않는 사업자는 사업자 표·이름 표에 내지 않는다. 빠진 4개(筑豊鉄道·ドリーム開発·京福電気鉄道(福井)·大夕張鉄道)의 노선은 여기 적은 실제 사업자가 가진다"
 }
 ]
 }
