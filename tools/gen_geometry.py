@@ -6,7 +6,6 @@ import sys,os,re,json,struct,zipfile,math,heapq,collections,gzip,sqlite3,glob
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 Z=os.path.join(IMP,'n02')
-OPN={'o_japanese_national_railways':['旅客鉄道'],'o_jr_hokkaido':['北海道旅客鉄道'],'o_jr_east':['東日本旅客鉄道'],'o_jr_central':['東海旅客鉄道'],'o_jr_west':['西日本旅客鉄道'],'o_jr_shikoku':['四国旅客鉄道'],'o_jr_kyushu':['九州旅客鉄道']}
 
 def read_shp(z,shp,dbf,enc):
     b=z.read(shp);d=z.read(dbf)

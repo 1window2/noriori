@@ -119,7 +119,6 @@ def owner(t,op):
     if t=='横荘線' or t.startswith('雄勝線'):co='羽後交通'
     else:co=re.sub(r'[（(→].*$','',op or '').strip() or re.sub(r'線$','',t)
     return co,'9'+hashlib.md5(co.encode()).hexdigest()[:6],t
-titles=[]
 for l in SL:
     if l['closed']!='1':continue
     cd=l['closed_date']
@@ -182,14 +181,6 @@ for t in olds:
     if TRAMRX.search(tt):rep['old_tram']+=1;continue
     rows=[(a,b) for a,b in rows_of(rec) if b is not None] or table_km(rec)
     if rows and sum(1 for a,b in rows if znorm(a) in Nnames)/len(rows)>=.6:rep['old_in_n']+=1;continue
-    if False:
-        base=rows[0][1];s2=[[a,dround(abs(b-base))] for a,b in rows]
-        if all(x[1]<y[1] for x,y in zip(s2,s2[1:])) and not any(x[0] in Nnames and False for x in s2):
-            co,c,t2=owner(t,i.get('op',''))
-            oh=[['区間','営業km','開業日'],[f"{rows[0][0]}～{rows[-1][0]}",str(s2[-1][1]),jd(i.get('open')) or '']]
-            ch=[['区間','営業km','廃止日'],[f"{rows[0][0]}～{rows[-1][0]}",str(s2[-1][1]),cd]]
-            out.append(dict(g='old',c=c,cn=co,id='oldw'+hashlib.md5(t.encode()).hexdigest()[:8],t=f'乗車区間の選択【{t2}】',h=[oh,ch],s=s2,sd=None,revid=rec.get('revid')))
-            rep['old_recordable']+=1;continue
     arch.append(dict(name=t,closed=cd,stations=[a for a,b in rows_of(rec)],km_missing=0,revid=rec.get('revid')))
     rep['old_archive']+=1
 # 손으로 확인한 노선과 부분 폐지
@@ -197,7 +188,6 @@ HAND=json.load(open(os.path.join(ROOT,'data','overrides','old_hand.json'),encodi
 for h in HAND:
     a,b=h['s'][0],h['s'][-1];km=str(b[1])
     out.append(dict(g=h['g'],c=h['c'],cn=h['cn'],id='oldh'+hashlib.md5(h['name'].encode()).hexdigest()[:8],t=f"乗車区間の選択【{h['name']}】",h=[[['区間','営業km','開業日'],[f'{a[0]}～{b[0]}',km,h.get('open','')]],[['区間','営業km','廃止日'],[f'{a[0]}～{b[0]}',km,h['close']]]],s=h['s'],sd=None,revid=None,src=dict.fromkeys(('km','stop','line','open','close','op'),'wikipedia')))
-hn={h['cn'][:2]+h['name'] for h in HAND}
 arch=[a for a in arch if not any(k in a['name'] for k in('京福電鉄永平寺線','京福電気鉄道永平寺線','名鉄田神線'))]
 # 구간별 이력. 기준일 전에 폐지된 구간은 뺀다
 HIST=json.load(open(os.path.join(ROOT,'data','overrides','old_history.json'),encoding='utf-8'))

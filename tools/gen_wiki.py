@@ -29,10 +29,9 @@ nodes={n['id']:n for n in _src_patch('nodes',load('nodes'))}
 names=load('names')
 # 노드의 대표 이름은 지금 이름(노선·기간 한정 아닌 행)이다. 이름 표의 첫 행을 쓰면 행 순서(직전 빌드 결과)에 따라 옛 이름이 대표가 되어
 # 같은 이름 두 노드(京津線 浜大津·びわ湖浜大津) 맞춤이 빌드마다 뒤집혔다 (5회차 2026-11-23)
-ja={};JA_ALL=collections.defaultdict(set);JA_LINE=collections.defaultdict(set)
+ja={};JA_LINE=collections.defaultdict(set)
 for x in names:
     if x['entity_type']!='node' or x['lang']!='ja':continue
-    JA_ALL[x['id']].add(x['text'])
     if x.get('line'):JA_LINE[(x['id'],x['line'])].add(x['text'])
     if not x.get('line') and not x.get('valid_from') and not x.get('valid_to'):ja.setdefault(x['id'],x['text'])
 for x in names:
@@ -294,7 +293,6 @@ ST=re.compile(r'^([^\s／：・（(]+?)(?:臨時乗降場|仮乗降場|仮停車
 # 노선도의 지금 역 자리 맞추기(posd·wiki_row)는 ST 그대로다(꼬리 없는 「浜大津」가 지금 역 자리로 잡혀 기존 열람 전용 앞 노드가 바뀌었다) (5회차 2026-11-23)
 ST2=re.compile(r'^([^\s／：・（(]+?)(?:電停留場|電停)?(?=\s|$|[（(])(?:\s*[（(].*?[)）])?(?:\s+(\d{4})?\s*[-–−~～]\s*(\d{4})?)?')
 def stmatch(t):return ST.match(t) or ST2.match(t)
-CLOSEDICON=re.compile(r'^(ex|x|e[A-Z]|ke|u?ex)')
 cache={};TXT={}
 for lid_,l in lines.items():
     t=conn.clean(l['sd']) if l.get('sd') else l['name_ja']

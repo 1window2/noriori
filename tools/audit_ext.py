@@ -94,7 +94,6 @@ for r in m.execute('select * from route_stop order by route_id,seq'):
     stops[r['route_id']].append(dict(r))
 line_routes=collections.defaultdict(list)
 for k,r in routes.items():line_routes[r['line_id']].append(k)
-kms=dict(m.execute('select edge_id,km from edge_km').fetchall())
 # ---- 1. 노리츠부시 현행 표: 역 순서와 km를 그대로 다시 찾는다
 NB=json.load(open(os.path.join(ROOT,'data/imports/noritsubushi/lines.json'),encoding='utf-8'))
 pair_db=collections.defaultdict(list)
@@ -130,7 +129,6 @@ for k,s in stops.items():
 all_names=set()
 for k,s in stops.items():
     for x in s:all_names|=names(x['node_id'])
-arch={nz(t) for t, in n.execute("select text from name where entity_type='archive' and lang='ja'")}|{nz(t) for t in dropped_ja()}
 miss=[];cur_but_closed=[]
 sdopen=collections.defaultdict(list)
 for s in SD:

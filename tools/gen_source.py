@@ -1819,7 +1819,6 @@ for lk,ps,ch in line_rel:
         for c in [c0]+list(c0.alts):
             for s_,_ in c.seq:
                 if not getattr(s_,'ghost',False):node_lids[nid(s_)].add(lid[lk])
-def _lo(d):return lohi(d)[0] if d else None
 def _prec(d):
     """날짜의 정밀도: 하루 0, 달 1, 해·범위 2, 한쪽이 열린 범위(「以前」「以降」) 2.5, 없음 3"""
     if not d:return 3

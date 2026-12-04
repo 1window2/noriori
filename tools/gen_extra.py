@@ -41,7 +41,6 @@ _POS={p['node']:(p['lat'],p['lon']) for p in load('positions') if p.get('lat') i
 _RL={r['id']:r.get('line') for r in load('routes')}
 _NLINE=collections.defaultdict(set)
 for x in load('stops'):_NLINE[x['node']].add(_RL.get(x['route']))
-def _km(p,q):return math.hypot((p[0]-q[0])*111.2,(p[1]-q[1])*111.2*math.cos(math.radians(p[0])))
 def _same_place_nm(a,nm):
     """같은 이름 노드가 그 열람 전용 역의 노선에 서거나 앞뒤 역에서 5 km 안이면 같은 곳의 같은 이름(옛 자리·옛 정류장)이다"""
     nb_=[_POS[x] for x in (a.get('after'),a.get('before')) if x in _POS]
@@ -217,7 +216,6 @@ for a in arch:
     for k_ in ('branch','branch_at','brow'):a.pop(k_,None)
 if BRANCH_KEEP:print('노선도 지선 역인데 맞는 열람 전용 노선이 없어 그대로 둔 행',len(BRANCH_KEEP),BRANCH_KEEP[:12])
 if nokana_arch:raise SystemExit(f'읽기가 없어 열람 전용 노선을 만들 수 없습니다 ({len(nokana_arch)}): {nokana_arch}. data/overrides/kana.json에 line: 읽기를 넣으세요')
-_ARCHN=collections.Counter(znorm(a.get('name') or '') for a in arch if a.get('kind')=='stop')
 _ARCHBY=collections.defaultdict(list)
 for a in arch:
     if a.get('kind')=='stop':_ARCHBY[znorm(a.get('name') or '')].append(a)

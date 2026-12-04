@@ -1673,7 +1673,6 @@ def scenarios(A, R):
     R.add("M1b", "같은 역의 한국어 노선 고유 이름", "加茂野口 → 카모노구치 계열", ko, ko != "카모노", "ja는 옛 이름인데 ko는 현행 이름을 복사")
     nm = A.name("n_saga_arashiyama", "l_sanin_main_line", "1980-06-01")
     R.add("M2", "山陰本線 嵯峨嵐山 1980 (1994 개명)", "嵯峨", nm, nm == "嵯峨", "name.valid_from/valid_to가 전 행 NULL. '날짜' 단계가 동작하지 않음")
-    nm = A.name("n_oomaenishi", None) if False else None
     z = A.db.execute("SELECT count(*) FROM nm.name WHERE valid_from IS NOT NULL OR valid_to IS NOT NULL").fetchone()[0]
     R.add("M3", "날짜 붙은 이름 행", "개명 역마다 1행 이상", f"{z}행", z > 0)
     nm = A.name("n_naganohara_kusatsuguchi", "l_naganohara_line"), A.name("n_naganohara_kusatsuguchi", "l_agatsuma_line")
