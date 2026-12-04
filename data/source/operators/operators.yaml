@@ -5,7 +5,7 @@
 - {"id": "o_jr_central", "name_ja": "JR東海", "category": "jr", "short_ko": "JR 도카이"}
 - {"id": "o_jr_west", "name_ja": "JR西日本", "category": "jr", "short_ko": "JR 서일본"}
 - {"id": "o_jr_shikoku", "name_ja": "JR四国", "category": "jr", "short_ko": "JR 시코쿠"}
-- {"id": "o_jr_kyushu", "name_ja": "JR九州", "category": "jr", "short_ko": "JR 큐슈"}
+- {"id": "o_jr_kyushu", "name_ja": "JR九州", "category": "jr", "short_ko": "JR 규슈"}
 - {"id": "o_tobu_railway", "name_ja": "東武鉄道", "category": "major_private"}
 - {"id": "o_seibu_railway", "name_ja": "西武鉄道", "category": "major_private"}
 - {"id": "o_keisei_electric_railway", "name_ja": "京成電鉄", "category": "major_private"}

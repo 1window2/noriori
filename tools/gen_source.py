@@ -31,7 +31,7 @@ N5KANA={(x.get('cn') or '')+'|'+n5name(x['t']):x['line_kana'] for x in N5 if x.g
 
 JRCO={1:'o_jr_hokkaido',2:'o_jr_east',3:'o_jr_central',4:'o_jr_west',5:'o_jr_shikoku',6:'o_jr_kyushu'}
 JRJA={'o_japanese_national_railways':'日本国有鉄道','o_jr_hokkaido':'JR北海道','o_jr_east':'JR東日本','o_jr_central':'JR東海','o_jr_west':'JR西日本','o_jr_shikoku':'JR四国','o_jr_kyushu':'JR九州'}
-JRKO={'o_japanese_national_railways':'국철','o_jr_hokkaido':'JR 홋카이도','o_jr_east':'JR 동일본','o_jr_central':'JR 도카이','o_jr_west':'JR 서일본','o_jr_shikoku':'JR 시코쿠','o_jr_kyushu':'JR 큐슈'}
+JRKO={'o_japanese_national_railways':'국철','o_jr_hokkaido':'JR 홋카이도','o_jr_east':'JR 동일본','o_jr_central':'JR 도카이','o_jr_west':'JR 서일본','o_jr_shikoku':'JR 시코쿠','o_jr_kyushu':'JR 규슈'}
 BRT={tuple(x) for x in HT['BRT']}
 LEGAL=HT['LEGAL']
 
@@ -851,6 +851,10 @@ for k,L in clusters.items():
     # 같은 이름 역을 가르지 못해 다른 역(山陽本線 열람 전용 遊園地前)에 번진다 (西武山口線 遊園地前, 2026-11-18)
     _ik=OLDKANA0.get(i+'|'+o_name.name)
     if _ik:nodes[i]['kana']=_ik;nodes[i].pop('_namekey',None);nodes[i].pop('_wdu',None);nodes[i]['_ksrc']='auto:id_key'
+    # 다른 근거에서 읽기를 못 얻은 노드는 노드 ID 열쇠 손 읽기(node_fix.json kana)를 쓴다. 일본어 행 읽기는 끝에서 node_fix로 바뀌는데 한국어 이름은
+    # 그 전의 노드 읽기로 만들어, 같은 읽기를 이름 열쇠 표(kana.json·kana_est.json)에 겹쳐 적어야 했다 (10회차 W4). 이미 읽기가 있는 노드는 그대로 둔다
+    _fk=NFIX0.get(i,{}).get('kana')
+    if _fk and not nodes[i]['kana']:nodes[i]['kana']=re.sub(r'〈.*?〉','',_fk);nodes[i].pop('_namekey',None);nodes[i].pop('_wdu',None);nodes[i]['_ksrc']='hand:node_fix'
     if not pt and n5pt:nodes[i].update(pt=n5pt,pt_src='n05',closed_sd='1')
     if kind!='station':nodes[i]['export_name']=('['+o0.name+']') if o0.hidden else o0.name
     n_of[k]=i
