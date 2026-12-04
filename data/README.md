@@ -162,7 +162,7 @@ python3 -I tools/osm_fetch.py                                    # OSM 선로. O
 python3 -I tools/osm_fetch.py railbed                            # OSM 폐선 노반. 철도 태그 없이 길로 그려진 것 (○○線廃線跡, 자전거길)
 ```
 
-받은 뒤 `bash tools/all.sh`를 돌리면 `sources.lock`이 갱신됩니다. 같은 sha256의 받은 날은 유지합니다. 위키 노선도에서 새로 나온 옛 역 후보는 `candidates/wiki_insert.json`에 쌓이고, 계속 쓰려면 `overrides/wiki_insert.json`으로 옮깁니다. 감사 지적이 고쳐졌는지는 `tools/audit_db.py`와 `tools/dev/regression/run.py`(회귀 사례)가 다시 확인합니다.
+받은 뒤 `python3 -I tools/lock_sources.py`로 잠금을 고쳐 적고 `bash tools/all.sh`를 돌립니다(`all.sh`는 생성 앞에서 스냅샷이 잠금과 같은지 보고, 다르면 멈춥니다. 생성 뒤에는 도구가 만든 파일의 지문까지 다시 적습니다). 같은 sha256의 받은 날은 유지합니다. 위키 노선도에서 새로 나온 옛 역 후보는 `candidates/wiki_insert.json`에 쌓이고, 계속 쓰려면 `overrides/wiki_insert.json`으로 옮깁니다. 감사 지적이 고쳐졌는지는 `tools/audit_db.py`와 `tools/dev/regression/run.py`(회귀 사례)가 다시 확인합니다.
 
 ## 출처 표시
 
