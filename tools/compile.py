@@ -6355,7 +6355,8 @@ for x in names:
         a_,b_=routes[x['id']].get('from'),routes[x['id']].get('to')
         rule_=f'{_cur_k[a_]}～{_cur_k[b_]}' if _cur_k.get(a_) and _cur_k.get(b_) and x['text']==f"{_cur_n.get((a_,'ja'))}～{_cur_n.get((b_,'ja'))}" else None
         if k_ in _kf:
-            if not _nopatch and rule_ and _kf[k_]['text']==x['text'] and _kf[k_]['kana']==rule_:err('kana_fix_rule_same',k_)
+            # 규칙이 낼 수 있는 이름(양 끝 역 이름을 이은 꼴)에는 행을 두지 않는다. 같은 값이면 군더더기, 다른 값이면 역 읽기와 맞서는 사본이다 (9-2회차 사용자 결정 2-1: 역 읽기를 고치면 계통 읽기도 따라간다)
+            if not _nopatch and rule_ and _kf[k_]['text']==x['text']:err('kana_fix_rule_same' if _kf[k_]['kana']==rule_ else 'kana_fix_rule_conflict',k_)
         elif rule_:
             if x.get('kana')!=rule_:_rkn+=1
             x['kana']=rule_;continue
