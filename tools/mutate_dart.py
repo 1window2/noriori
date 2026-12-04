@@ -98,10 +98,20 @@ M=[
  ('현행 분기 폐역은 남김',CORE+'network/display_rules.dart',"(options.showClosed || !_isGoneStop(row) || branch(row))","(options.showClosed || !_isGoneStop(row))"),
  ('역 사이 분기는 어깨가 없음',CORE+'network/display_rules.dart',"final downs = inner.where((item) => item.link.side != 'up' && !item.link.midway).toList();","final downs = inner.where((item) => item.link.side != 'up').toList();"),
 ]
+# 규칙을 깨뜨린 코드는 끝나지 않을 수 있다(동기 코드가 맴돌면 시험 러너의 제한 시간도 끊지 못한다). 꾸러미마다 제한 시간을 두고, 넘으면 그 프로세스 묶음을
+# 끝내고 「잡음(끝나지 않음)」으로 센다. 제한은 고치지 않은 코드에서 걸린 시간의 4배(적어도 120초)
+import signal,time
+LIMIT={}
 def tests():
+    """core·store 시험이 모두 통과하는가. 돌려주는 값: True 통과, False 실패, 'timeout' 제한 시간 넘음"""
     for pkg in ('packages/noriori_core','packages/noriori_store'):
-        r=subprocess.run(['dart','test','-r','silent','-x','crash'],cwd=os.path.join(ROOT,pkg),capture_output=True,text=True)
-        if r.returncode!=0:return False
+        t=time.time()
+        p=subprocess.Popen(['dart','test','-r','silent','-x','crash'],cwd=os.path.join(ROOT,pkg),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+        try:rc=p.wait(timeout=LIMIT.get(pkg))
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid,signal.SIGKILL);p.wait();return 'timeout'
+        if pkg not in LIMIT:LIMIT[pkg]=max(120,4*(time.time()-t))
+        if rc!=0:return False
     return True
 # 먼저 모든 규칙의 원본 문자열이 지금 코드에 꼭 한 번 있는지 본다. 하나라도 없거나 여러 번 나오면 시험을 돌리기 전에 실패한다:
 # 코드가 바뀌어 문자열이 사라진 규칙은 「못 잡음」이 아니라 이 도구가 낡은 것이다(전에는 91개 가운데 16개를 못 찾은 채 돌았다, 9회차).
@@ -115,7 +125,7 @@ if gone:
     sys.exit(f'변이 규칙 {len(M)}개 가운데 {len(gone)}개의 원본 문자열이 지금 코드와 맞지 않습니다. tools/mutate_dart.py의 문자열을 고치세요')
 if CHECK:print('변이 규칙',len(M),'개의 원본 문자열이 모두 코드에 한 번씩 있음');sys.exit(0)
 # 고치지 않은 코드에서 시험이 통과해야 한다. 이미 실패하는 상태면 어떤 변이든 「잡음」으로 나와 결과가 뜻이 없다(실제 팩이 없거나 앱이 그 판을 못 읽을 때) (10회차 FB3-4)
-if not tests():sys.exit('고치지 않은 코드에서 시험(core·store)이 실패합니다. 시험을 먼저 통과시킨 뒤 돌리세요')
+if tests() is not True:sys.exit('고치지 않은 코드에서 시험(core·store)이 실패합니다. 시험을 먼저 통과시킨 뒤 돌리세요')
 lost=[]
 for name,path,old,new in M:
     if only and not any(o in name for o in only):continue
@@ -125,7 +135,7 @@ for name,path,old,new in M:
         ok=tests()
     finally:
         open(full,'w',encoding='utf-8').write(src)
-    print('  못 잡음' if ok else '  잡음',name,flush=True)
-    if ok:lost.append(name)
+    print('  못 잡음' if ok is True else '  잡음(끝나지 않음)' if ok=='timeout' else '  잡음',name,flush=True)
+    if ok is True:lost.append(name)
 print('규칙',len(M),'못 잡음',len(lost),lost)
 sys.exit(1 if lost else 0)

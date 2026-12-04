@@ -522,6 +522,50 @@ void main() {
       expect(paths.userDb.existsSync(), isFalse);
     });
 
+    // 팩과 선로망을 읽은 뒤(캐시를 다시 만드는 단계)에 드러난 손상도 같은 길이다. 위 시험은 선로망을 읽는 단계만 본다
+    // (변이 시험 「세션 중 손상은 격리」가 이 단계에서 살아남았다, 10회차)
+    test('캐시를 다시 만드는 도중 기록 DB가 깨졌으면 격리로 간다', () async {
+      await seed();
+      final broken = ColdStart(
+        paths: paths,
+        assets: assets,
+        // 빌드가 달라 캐시를 다시 만든다. 선로망은 읽혔고 기록 표를 읽는 것은 그 단계가 처음이다
+        appBuild: 2,
+        interpreter: (_) async {
+          final bytes = paths.userDb.readAsBytesSync();
+          for (var at = 4096; at < bytes.length; at++) {
+            bytes[at] = 0xff;
+          }
+          paths.userDb.writeAsBytesSync(bytes);
+          return interpreter;
+        },
+        now: () => 1000,
+        connect: openDirect,
+        appUserVersion: 1,
+        steps: const {},
+      );
+      expect(await broken.run(), isA<StartRestoreOnly>());
+      expect(paths.userDb.existsSync(), isFalse);
+    });
+
+    test('캐시를 다시 만드는 도중 손상을 만나도 기록이 멀쩡하면 격리하지 않는다', () async {
+      await seed();
+      final broken = ColdStart(
+        paths: paths,
+        assets: assets,
+        appBuild: 2,
+        // 해석 결과가 달라져 바뀐 기록 보고를 쓴다. 그 자리가 시각을 묻는다
+        interpreter: (_) async => const _AllErrors(),
+        now: () => throw s3.SqliteException(extendedResultCode: 11, message: 'malformed'),
+        connect: openDirect,
+        appUserVersion: 1,
+        steps: const {},
+      );
+      expect(await broken.run(), isA<StartRetryLater>());
+      expect(paths.userDb.existsSync(), isTrue);
+      expect(paths.quarantine.existsSync(), isFalse);
+    });
+
     test('격리는 -wal을 본체보다 먼저 옮긴다', () {
       expect(UserDbFile.sidecars.first, '-wal');
       expect(UserDbFile.sidecars.last, '');
@@ -718,6 +762,16 @@ final class _FixedManifest implements PackAssets {
 }
 
 /// 두 번째 기록을 쓰다가 저장이 실패한다.
+final class _AllErrors implements RecordInterpreter {
+  const _AllErrors();
+
+  @override
+  RideDerived ride(Ride ride) => const RideDerived.error();
+
+  @override
+  VisitDerived visit(Visit visit) => const VisitDerived();
+}
+
 final class _FailOnSecond implements RecordInterpreter {
   int _calls = 0;
 
