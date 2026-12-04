@@ -114,6 +114,8 @@ if gone:
     for name,path,c in gone:print('  원본 문자열이 코드에',('없음' if c==0 else '파일 없음' if c<0 else f'{c}번 나옴'),name,path)
     sys.exit(f'변이 규칙 {len(M)}개 가운데 {len(gone)}개의 원본 문자열이 지금 코드와 맞지 않습니다. tools/mutate_dart.py의 문자열을 고치세요')
 if CHECK:print('변이 규칙',len(M),'개의 원본 문자열이 모두 코드에 한 번씩 있음');sys.exit(0)
+# 고치지 않은 코드에서 시험이 통과해야 한다. 이미 실패하는 상태면 어떤 변이든 「잡음」으로 나와 결과가 뜻이 없다(실제 팩이 없거나 앱이 그 판을 못 읽을 때) (10회차 FB3-4)
+if not tests():sys.exit('고치지 않은 코드에서 시험(core·store)이 실패합니다. 시험을 먼저 통과시킨 뒤 돌리세요')
 lost=[]
 for name,path,old,new in M:
     if only and not any(o in name for o in only):continue

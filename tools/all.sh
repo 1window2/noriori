@@ -16,6 +16,9 @@ if [ -z "$NORIORI_SKIP_GEN" ] && [ -f data/imports/noritsubushi/lines.json ]; th
   export NORIORI_GEN=1
   # 이 빌드가 생성을 돌렸다는 표시. audit_db가 생성기의 읽기 기록(data/candidates/override_read_*.json)을 이 빌드 것으로 믿고 읽는다 (K226)
   export NORIORI_GEN_RAN=1
+  # 원자료 스냅샷이 잠금(data/sources.lock)과 같은지 생성 앞에서 본다. 바뀌었거나 사라졌거나 새로 생긴 파일이 있으면 멈춘다.
+  # 일부러 새로 받은 것이면 python3 -I tools/lock_sources.py로 잠금을 먼저 고쳐 적는다 (10회차 S11)
+  python3 -I tools/lock_sources.py --check
   python3 -I tools/n02_stations.py
   python3 -I tools/gen_renames.py
   python3 -I tools/gen_old.py | cut -c1-200
@@ -38,10 +41,14 @@ if [ -z "$NORIORI_SKIP_GEN" ] && [ -f data/imports/noritsubushi/lines.json ]; th
   # gen_source가 data/source를 비우므로 영어 이름은 여기서 다시 만든다
   python3 -I tools/gen_en_names.py | tail -1 | cut -c1-200
   python3 -I tools/gen_geometry.py | tail -1 | cut -c1-400
+  # 무엇으로 data/source를 만들었는지 적는다. 생성 없이 도는 빌드(CI·NORIORI_SKIP_GEN)가 아래에서 대조한다 (10회차 A03)
+  python3 -I tools/gen_stamp.py --write
   unset NORIORI_GEN
 else
   if [ -n "$NORIORI_SKIP_GEN" ]; then echo 'NORIORI_SKIP_GEN: 생성 단계를 건너뛰고 지금 data/source를 컴파일하고 검증합니다'
   else echo 'data/imports가 없어 생성 단계를 건너뜁니다. data/source를 컴파일하고 검증만 합니다'; fi
+  # 생성을 돌리지 않으므로 저장소의 data/source가 마지막 생성 결과 그대로인지 지문으로 본다 (tools/gen_stamp.py)
+  python3 -I tools/gen_stamp.py --check
 fi
 python3 -I tools/compile.py | tail -1 | cut -c1-420
 if command -v tippecanoe >/dev/null; then
