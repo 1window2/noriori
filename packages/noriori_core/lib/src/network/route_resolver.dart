@@ -95,10 +95,10 @@ final class Expansion {
     return left < 0 ? 0 : left;
   }
 
-  Expansion copyWith({bool? demoted, List<int>? distances}) => Expansion(
+  Expansion copyWith({bool? demoted, List<int>? distances, List<String>? nodes}) => Expansion(
         status: status,
         edges: edges,
-        nodes: nodes,
+        nodes: nodes ?? this.nodes,
         legs: legs,
         meters: meters,
         date: date,
@@ -186,11 +186,9 @@ final class RouteResolver {
       return Expansion(status: ResolveStatus.invalid, date: day, reason: ExpandReason.oneWay);
     }
     // 날짜를 모르면 모든 칸이 함께 있던 날이 있는 경로만 남긴다. 그런 경로가 없으면(옛 자리 갈래와 새 선로 사이) 그대로 둔다 (appsim과 같음)
-    var dated = false;
     if (day == null) {
       final together = paths.where(_oneDay).toList();
       if (together.isNotEmpty) paths = together;
-      dated = together.isNotEmpty;
     }
     if (paths.isEmpty) {
       // 판에 없는 역은 데이터가 모르는 ID다. 길이 없는 것과 달리 판이 바뀌면 풀릴 수 있다 (DESIGN §2.8 상태표)
@@ -210,9 +208,11 @@ final class RouteResolver {
       (groups[path.map((h) => h.from).join('\u0000')] ??= []).add(path);
     }
     var keys = groups.keys.toList();
-    // 고리는 닫힌 계통에만 있다. 날짜를 모를 때 열린 계통에서 갈린 경로가 저마다 한날에 있던 길이면, 거치는 역이 달라도 옛·새 선형이다
-    // (실화면 검수 2026-11-08, 常磐線 相馬–浜吉田). 옛 자리와 새 자리 사이처럼 그런 길이 없으면 고를 시기가 없어 방향으로 묻는다
-    if (keys.length > 1 && !route.closed && dated) {
+    // 고리는 닫힌 계통에만 있다. 열린 계통에서 갈린 경로가 저마다 한날에 있던 길이면, 거치는 역이 달라도 옛·새 선형이다
+    // (실화면 검수 2026-11-08, 常磐線 相馬–浜吉田). 옛 자리와 새 자리 사이처럼 그런 길이 없으면 고를 시기가 없어 방향으로 묻는다.
+    // 날짜가 있어도 같다: 범위 날짜가 이설일에 걸쳐 옛·새 선형이 함께 남으면 방향이 아니라 선형을 묻는다
+    // (井川線 千頭–井川 「1990년」: 방향을 물어 뜻 없는 방향이 기록에 남았다. 9회차 앱 점검 B04)
+    if (keys.length > 1 && !route.closed && paths.every(_oneDay)) {
       groups[keys.first] = [for (final key in keys) ...groups[key]!];
       keys = [keys.first];
     }
@@ -393,6 +393,7 @@ final class RouteResolver {
     return alive;
   }
 
+  /// 그 두 역 사이의 선형들. 선형마다 처음 있던 날과 그날의 거리다.
   List<RelocationOption> relocationOptions(String routeId, String a, String b) {
     final dates = network.lifeDates(routeId).toSet().toList()..sort();
     final seen = <String, RelocationOption>{};
@@ -567,10 +568,14 @@ final class RouteResolver {
   }
 
   /// `모름`이라고 답한 구간. 어느 경로든 지나는 곳만 크레딧을 준다 (DESIGN §2.8 D).
+  /// 지나간 역도 같다: 모든 경로가 지나는 역만 적는다. 한쪽 선형에만 있는 역을 적으면 어느 길을 먼저 찾았는지에 따라
+  /// 타지 않았을 수 있는 역이 지나간 역으로 남는다 (井川線 새 선형의 역 4개, 9회차 앱 점검 B05)
   Expansion _common(String routeId, List<List<_Hop>> paths, DateSpan? day, List<int> distances) {
     final common = paths.first.map((h) => h.edge).toSet();
+    final shared = {paths.first.first.from, for (final hop in paths.first) hop.to};
     for (final path in paths.skip(1)) {
       common.retainAll(path.map((h) => h.edge));
+      shared.retainAll({path.first.from, for (final hop in path) hop.to});
     }
     return _result(
       routeId,
@@ -581,7 +586,10 @@ final class RouteResolver {
       day,
       ResolveStatus.partial,
       paths.first,
-    ).copyWith(distances: distances);
+    ).copyWith(distances: distances, nodes: [
+      for (final node in [paths.first.first.from, for (final hop in paths.first) hop.to])
+        if (shared.contains(node)) node,
+    ]);
   }
 
   Expansion _result(
@@ -613,33 +621,48 @@ final class RouteResolver {
 
   /// [routes]를 합친 그래프에서 펼치고 계통마다 나눈다. 같은 구간이 여러 계통에 있으면 뒤의 계통 것이다.
   /// 날짜 모름에서 이관 뒤 새 역을 고르면 이 계통 뒤에 이어받은 노선 계통을 두어 구간 안을 그 노선으로 나눈다 (DESIGN §8.0.1)
+  ///
+  /// 그날 길이 없을 때만 날짜 모름으로 내린다([record]와 같은 이유). 한 방향 운행이나 한 방향 정차로 막힌 것은
+  /// 날짜를 지운다고 탈 수 있게 되는 것이 아니라 그날 탈 수 없는 것이다 (9회차 앱 점검 B03)
   Expansion acrossRoutes(List<String> routes, String a, String b, {DateSpan? date}) {
     final day = network.rideDate(date);
     final result = _expandCross(a, b, day, routes);
-    if (result.status != ResolveStatus.invalid || day == null) {
+    if (day == null || result.status != ResolveStatus.invalid || result.reason != ExpandReason.noPathOnDate) {
       return result.copyWith(demoted: date != null && day == null);
     }
     return _expandCross(a, b, null, routes).copyWith(demoted: true);
   }
 
   /// 숨은 노드 경계 자동 분할 (DESIGN §2.8 F). 후보 계통을 합친 그래프에서 찾는다.
-  Expansion _expandCross(String a, String b, DateSpan? date, List<String> routeIds) {
-    final day = network.rideDate(date);
-    final links = <_Link>[];
+  ///
+  /// 날짜를 모르면 지금 있는 칸(끝나지 않은 수명 행이 있는 칸)만으로 먼저 찾는다: 지금의 길이다(기준 구현 appsim의 「오늘의 길」).
+  /// 그런 길이 없을 때(폐선, 옛 선형 계통)만 모든 시대의 칸을 합쳐 찾는다. 모든 시대를 먼저 합치면 함께 있던 적 없는
+  /// 옛 칸과 새 칸을 이은 지름길이 가장 짧은 길로 뽑힐 수 있다 (9회차 앱 점검 B03)
+  Expansion _expandCross(String a, String b, DateSpan? day, List<String> routeIds) {
     final owner = <String, String>{};
-    for (final routeId in routeIds) {
-      for (final hop in network.hops(routeId)) {
-        if (network.edgeUsable(routeId, hop.edge, day).ridable) {
+    List<_Link> linksOf({required bool openOnly}) {
+      final links = <_Link>[];
+      for (final routeId in routeIds) {
+        for (final hop in network.hops(routeId)) {
+          if (!network.edgeUsable(routeId, hop.edge, day).ridable) continue;
+          if (openOnly && network.closedEdges.contains(network.edges[hop.edge]!.n)) continue;
           links.add((edge: hop.edge, a: hop.a, b: hop.b));
           owner[hop.edge] = routeId;
         }
       }
+      return links;
     }
+
+    bool pass(String edge, String from, String to) => network.passable(owner[edge]!, edge, from, to, day);
     // 가장 짧은 길 하나만 쓴다. 계통 여럿을 합친 그래프는 고리가 많아 단순 경로를 다 훑으면 끝나지 않을 수 있다
-    final path = _shortestPath(a, b, links, pass: (edge, from, to) => network.passable(owner[edge]!, edge, from, to, day));
+    final now = day == null ? _shortestPath(a, b, linksOf(openOnly: true), pass: pass) : null;
+    final links = linksOf(openOnly: false);
+    final path = now ?? _shortestPath(a, b, links, pass: pass);
     if (path == null) {
-      final blocked = _shortestPath(a, b, links) != null;
-      return Expansion(status: ResolveStatus.invalid, reason: blocked ? ExpandReason.oneWay : null);
+      if (_shortestPath(a, b, links) != null) return Expansion(status: ResolveStatus.invalid, date: day, reason: ExpandReason.oneWay);
+      // 그날에만 없는 길인가, 어느 날에도 없는 길인가
+      final ever = day != null && _expandCross(a, b, null, routeIds).status == ResolveStatus.ok;
+      return Expansion(status: ResolveStatus.invalid, date: day, reason: ever ? ExpandReason.noPathOnDate : ExpandReason.noPathEver);
     }
     // 본선에서 지선을 거쳐 본선으로 돌아오면 세 구간이다. 지나간 순서대로 나눈다
     final pieces = <List<_Hop>>[];

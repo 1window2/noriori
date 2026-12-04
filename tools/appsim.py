@@ -701,11 +701,9 @@ class App:
         # 한 방향 칸 때문에만 길이 없으면 그 이유로 알린다 (앱과 같음)
         if not paths and self._simple_paths(route_id, a, b, use):
             return dict(status="invalid", edges=[], km=None, d=d, reason="one-way")
-        dated = False
         if d is None:
             # 모든 칸이 함께 있던 날이 있는 경로만 남긴다. 그런 경로가 하나도 없으면(옛 자리 갈래와 새 선로 사이 이웃 역) 그대로 둔다
             together = [p for p in paths if self._one_day(p)]
-            dated = bool(together)
             paths = together or paths
         if not paths:
             # 판에 없는 역은 데이터가 모르는 ID다. 길이 없는 것과 다르다 (앱 route_resolver: knowsNode → unknownRef, 9회차 R4A-03)
@@ -721,8 +719,9 @@ class App:
         for p in paths:
             groups[tuple(n for n, _, _ in p)].append(p)
         node_paths = list(groups)
-        # 고리는 닫힌 계통에만 있다. 날짜를 모를 때 열린 계통에서 갈린 경로가 저마다 한날에 있던 길이면 옛·새 선형이다 (앱 route_resolver와 같음)
-        if len(node_paths) > 1 and not self.routes[route_id]["closed"] and dated:
+        # 고리는 닫힌 계통에만 있다. 열린 계통에서 갈린 경로가 저마다 한날에 있던 길이면 옛·새 선형이다 (앱 route_resolver와 같음).
+        # 날짜가 있어도 같다: 범위 날짜가 이설일에 걸치면 방향이 아니라 선형을 묻는다 (井川線 千頭–井川 1990-XX-XX, 9회차 앱 점검 B04)
+        if len(node_paths) > 1 and not self.routes[route_id]["closed"] and all(self._one_day(p) for p in paths):
             groups[node_paths[0]] = [p for np in node_paths for p in groups[np]]
             node_paths = node_paths[:1]
         if len(node_paths) > 1:
@@ -736,11 +735,7 @@ class App:
                 node_paths.sort(key=lambda np: sum(self.km[e] for _, e, _ in groups[np][0]))
                 node_paths = node_paths[:1]      # 기본은 짧은 쪽 (§8)
             elif resolve_unknown:
-                ps = [p for np in node_paths for p in groups[np]]
-                common = set(e for _, e, _ in ps[0])
-                for p in ps[1:]:
-                    common &= set(e for _, e, _ in p)
-                return self._result(route_id, [e for _, e, _ in ps[0] if e in common], d, "partial", ps[0])
+                return self._common(route_id, [p for np in node_paths for p in groups[np]], d)
             else:
                 return dict(status="needs_input", edges=[], km=None, reason="ambiguous-path",
                             options=[round(sum(self.km[e] for _, e, _ in groups[np][0]), 1) for np in node_paths])
@@ -751,11 +746,7 @@ class App:
         chosen = groups[node_paths[0]]
         if len(chosen) > 1:
             if resolve_unknown:
-                common = set(e for _, e, _ in chosen[0])
-                for p in chosen[1:]:
-                    common &= set(e for _, e, _ in p)
-                es = [e for _, e, _ in chosen[0] if e in common]
-                return self._result(route_id, es, d, "partial", chosen[0])
+                return self._common(route_id, chosen, d)
             # 선형 목록을 만드는 중이면 다시 목록을 만들지 않는다 (앱과 같음, 무한 재귀 방지)
             return dict(status="needs_input", edges=[], km=None, reason="relocated-parallel",
                         options=[] if listing else self.relocation_options(route_id, a, b))
@@ -768,6 +759,18 @@ class App:
             free = self._simple_paths(route_id, a, b, use)
             if free and min(sum(self.km[e] for _, e, _ in p) for p in free) < sum(self.km[e] for e in r["edges"]) - 1e-9:
                 r["around"] = True
+        return r
+
+    def _common(self, route_id, paths, d):
+        """「모름」이라고 답한 구간: 어느 경로든 지나는 칸만 크레딧을 주고, 지나간 역도 모든 경로가 지나는 역만 적는다
+        (앱 RouteResolver._common과 같음. 한쪽 선형에만 있는 역을 적지 않는다, 9회차 앱 점검 B05)"""
+        common = set(e for _, e, _ in paths[0])
+        shared = set([paths[0][0][0]] + [m for _, _, m in paths[0]])
+        for p in paths[1:]:
+            common &= set(e for _, e, _ in p)
+            shared &= set([p[0][0]] + [m for _, _, m in p])
+        r = self._result(route_id, [e for _, e, _ in paths[0] if e in common], d, "partial", paths[0])
+        r["nodes"] = [n for n in r["nodes"] if n in shared]
         return r
 
     def _one_day(self, path):
