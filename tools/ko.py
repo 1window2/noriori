@@ -129,15 +129,17 @@ SINO=sorted((('循環','じゅんかん','순환'),('太平洋','たいへいよ
 # 나무위키에서 어두를 예사소리로 굳혀 쓰는 지명
 PLACE=(('東京','とうきょう','도쿄'),('京都','きょうと','교토'),('神戸','こうべ','고베'),('熊本','くまもと','구마모토'),('鹿児島','かごしま','가고시마'),('徳島','とくしま','도쿠시마'),('高知','こうち','고치'),('富山','とやま','도야마'),('栃木','とちぎ','도치기'),('東海','とうかい','도카이'),('東北','とうほく','도호쿠'),('九州','きゅうしゅう','규슈'))
 # 나무위키 > 위키데이터 > 규칙 순서로 만든 역 이름 표
-# 표는 재배포하지 않는 원천 스냅샷이라 data/imports에 둔다
+# 표는 재배포하지 않는 원천 스냅샷이라 data/imports에 둔다. 모듈을 불러오는 것만으로는 얹지 않는다(NW는 빈 표 = 규칙 표기만).
+# 표를 쓰는 생성기(gen_source.py, gen_extra.py)만 use_namuwiki()를 한 번 부른다. 컴파일과 그 밖의 도구는 부르지 않으므로 imports가 있는 로컬과 없는 CI의
+# 결과가 같다. 전에는 환경 변수 NW_OFF를 import 앞에서 정해 모듈 적재 동작을 바꿨다 (10회차 A13)
 NW={}
-_f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','imports','namuwiki','names_ko.json')
-# 출처 스위치에서 나무위키를 끄면 규칙 표기만 쓴다 (data/sources.json). Wikidata를 끄면 Wikidata 라벨로 고른 표기를 버린다
-# NW_OFF는 나무위키 표기가 필요 없는 생성기(gen_old, gen_wiki)가 스스로 켜는 내부 값이다
 from lib import source_on
-if not os.environ.get('NW_OFF') and source_on('namuwiki'):
+def use_namuwiki():
+    """나무위키·위키데이터로 고른 표기 표를 얹는다. 출처 스위치에서 나무위키를 끄면 규칙 표기만 쓰고, Wikidata를 끄면 Wikidata 라벨로 고른 표기를 버린다 (data/sources.json)"""
+    if not source_on('namuwiki'):return
+    f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','imports','namuwiki','names_ko.json')
     # 표의 'rule' 행은 예전 규칙으로 만든 값을 굳혀 둔 것이라 쓰지 않는다. 규칙을 고치면 다시 만들어진다 (地方事務所裏 치호지무쇼라, 雄鎮内 유우친나이)
-    NW={k:v for k,v in json.load(open(_f,encoding='utf-8')).items() if (source_on('wikidata') or 'wikidata' not in v[1]) and v[1]!='rule'}
+    NW.update({k:v for k,v in json.load(open(f,encoding='utf-8')).items() if (source_on('wikidata') or 'wikidata' not in v[1]) and v[1]!='rule'})
 def station(k,name='',sino=False):
     # 이름의 가타카나 구간은 표기 사전으로, 나머지는 읽기 규칙으로 옮긴다
     nm=re.sub(r'[（(].*?[)）]','',name)

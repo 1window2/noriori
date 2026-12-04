@@ -9,7 +9,6 @@ def dround(x,n=1):
     """km 반올림은 사사오입이다. float round()는 15.85를 15.8로 내린다(이진 표현·은행가 반올림). 6자리에서 float 잡음을 먼저 지운다"""
     return None if x is None else float(_Dec(repr(round(x,6))).quantize(_Dec(1).scaleb(-n),rounding=_HUP))
 import wparse as w
-os.environ['NW_OFF']='1'
 import conn
 # station_database로 자동으로 만드는 범위. 1950~1969 폐선은 N05와 교차 검증하는 tools/gen_n05.py로만 넣는다 (DESIGN §2.12, §4.6)
 CUT='1969-12-08'

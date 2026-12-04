@@ -1,9 +1,7 @@
 # -*- coding: utf-8 -*-
 # data/source를 컴파일해 build/master.sqlite, build/names.sqlite, build/report.json을 만든다
 import sys,os,json,sqlite3,collections,heapq,re,math
-# 컴파일은 나무위키 표(data/imports, 로컬에만 있음)를 읽지 않는다. ko 모듈은 적재할 때 이 값을 보므로 어떤 import보다 앞에서 한 번만 정한다
-# (imports가 있는 로컬과 없는 CI의 결과가 같아야 한다. 9회차 점검 A13)
-os.environ['NW_OFF']='1'
+# 컴파일은 나무위키 표(data/imports, 로컬에만 있음)를 읽지 않는다: ko.use_namuwiki()를 부르지 않는다 (imports가 있는 로컬과 없는 CI의 결과가 같아야 한다. A13)
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display

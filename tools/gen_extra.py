@@ -4,6 +4,7 @@ import sys,os,re,json,csv,collections,math
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 import ko,conn,unicodedata,en_rules
+ko.use_namuwiki()   # 한국어 표기에 나무위키·위키데이터 표를 쓴다 (tools/ko.py)
 from gen_en_names import line_name
 from rules import Traced,trace_dump
 KANA=Traced()

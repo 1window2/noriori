@@ -6,7 +6,6 @@ from lib import *
 from rules import FLOOR,ovr,dist_m,turn_limit,fuzzy_date
 import wparse as w
 import conn
-os.environ['NW_OFF']='1'
 from decimal import Decimal,ROUND_HALF_UP
 def dround(x,n=1):
     """km 반올림은 사사오입이다. float round()는 15.85를 15.8로 내린다(이진 표현·은행가 반올림). 6자리에서 float 잡음을 먼저 지운다"""
