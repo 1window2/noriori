@@ -368,4 +368,42 @@ void main() {
       expect(await folder.names(), isNot(contains(first)));
     });
   });
+
+  group('변경 내역 보관', () {
+    ChangeNote note(String id, int daysAgo, {int extra = 0}) => ChangeNote(
+          noteId: id,
+          edition: '2026-11-02',
+          body: '[]',
+          createdAt: _today - daysAgo * _day + extra,
+          updatedAt: 0,
+          deviceId: 'd',
+        );
+
+    test('만든 지 180일이 지난 변경 내역은 정리가 지우고 그보다 새것은 둔다', () async {
+      await save([note('old', 181), note('edge', keepDays), note('kept', keepDays, extra: 1), note('new', 3), sampleRide('r')]);
+      final report = await store.tidy();
+      expect((report.notes, report.emptied, report.dropped), (2, 0, 0));
+      expect([for (final row in await _rows(db, 'change_report')) row['id']], ['kept', 'new']);
+      expect((await store.snapshot()).changeNotes.map((n) => n.id), ['kept', 'new']);
+      // 다시 돌려도 같다
+      expect((await store.tidy()).notes, 0);
+      clock += 1;
+      expect((await store.tidy()).notes, 1);
+    });
+
+    test('지운 변경 내역은 옛 백업을 병합해도 되살아나지 않는다', () async {
+      await save([note('old', 100), note('new', 3)]);
+      final backup = await store.snapshot();
+      clock += 90 * _day;
+      expect((await store.tidy()).notes, 1);
+      expect(await store.merge(backup), 0);
+      expect([for (final row in await _rows(db, 'change_report')) row['id']], ['new']);
+      expect(mergeChangesNothing(incoming: backup.all, localStamps: (await store.snapshot()).stamps, now: clock), isTrue);
+
+      // 새 기기도 받지 않는다. 그보다 새 내역은 받는다
+      final other = RecordStore(open('other'), interpreter: StubInterpreter(), now: () => clock);
+      expect(await other.merge(backup), 1);
+      expect((await other.snapshot()).changeNotes.single.id, 'new');
+    });
+  });
 }

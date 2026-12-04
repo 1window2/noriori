@@ -316,6 +316,25 @@ void main() {
       expect(layers.firstWhere((l) => l['id'] == 'pref-border')['source'], 'japan');
     });
 
+    test('내장 배경이 없으면 온라인 지도로 넘어가지 않고 빈 바탕에 선로만 그린다', () {
+      final text = railStyle(tiles: '/x/rail.pmtiles', glyphs: '/x/glyph-{range}.pbf', tokens: AppTokens.light);
+      final style = jsonDecode(text) as Map<String, Object?>;
+      // 온라인 지도의 육지와 경계는 영토 표시 규칙과 어긋날 수 있다 (9회차 결정 4-7)
+      expect((style['sources']! as Map<String, Object?>).keys, ['rail']);
+      expect(text, isNot(contains('http')));
+      final layers = (style['layers']! as List<Object?>).cast<Map<String, Object?>>();
+      expect(layers.first['type'], 'background');
+      expect(layers.where((l) => l['id'] == 'water' || l['id'] == 'pref-border' || l['id'] == 'japan-land'), isEmpty);
+      expect({for (final layer in layers.skip(1)) layer['source']}, {'rail'});
+      // 내장 배경이 있을 때만 온라인 배경이 그 위에 호수와 강을 더한다
+      final bundled = jsonDecode(
+        railStyle(tiles: '/x/rail.pmtiles', baseTiles: '/x/base.pmtiles', glyphs: '/x/glyph-{range}.pbf', tokens: AppTokens.light),
+      ) as Map<String, Object?>;
+      expect((bundled['sources']! as Map<String, Object?>).keys, containsAll(['base', 'japan', 'rail']));
+      final water = (bundled['layers']! as List<Object?>).cast<Map<String, Object?>>().firstWhere((l) => l['id'] == 'water');
+      expect(water['source'], 'base');
+    });
+
     test('OSM 선에 맞춘 역과 표식도 같은 층으로 그린다', () {
       final style = jsonDecode(
         railStyle(tiles: '/x/rail.pmtiles', osmTiles: '/x/rail-osm.pmtiles', tokens: AppTokens.dark),

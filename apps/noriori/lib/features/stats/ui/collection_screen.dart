@@ -151,7 +151,11 @@ class _ClosedList extends ConsumerWidget {
                 subtitle: Text(
                   [
                     '${names[ride.from] ?? ride.from} – ${names[ride.to] ?? ride.to}',
-                    if (ride.closeLabel case final year?) t.closedYear(year: year),
+                    // 해를 모르면 「?년 폐지」가 아니라 모른다고 적는다. 연대만 알면 `196?` 그대로다
+                    if (ride.closeUnknown)
+                      t.closedUnknown
+                    else if (ride.closeLabel case final year?)
+                      t.closedYear(year: year),
                     if (ride.yearsBefore case final years? when years > 0) t.closedAfter(n: years),
                   ].join(' · '),
                 ),

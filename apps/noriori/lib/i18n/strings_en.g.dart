@@ -475,10 +475,6 @@ class _Translations$data$en implements Translations$data$ko {
 	);
 	@override String get fileTooNew => 'App update needed';
 	@override String get fileUnreadable => 'Unreadable file';
-	@override String merged({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'Restored ${n} ride',
-		other: 'Restored ${n} rides',
-	);
 	@override String get refused => 'Can\'t be restored';
 	@override String get exportQuarantined => 'Export the corrupted file';
 	@override String get exportHint => 'Saves a copy to the backup folder';
@@ -498,6 +494,27 @@ class _Translations$data$en implements Translations$data$ko {
 	@override String get exportBackupHint => 'All rides in a single file';
 	@override String get restoreFile => 'Restore from a file';
 	@override String get restoreFileHint => 'Choose an exported backup file';
+	@override late final _Translations$data$preview$en preview = _Translations$data$preview$en._(_root);
+	@override String get unsaved => 'Couldn\'t save the pre-merge copy. Nothing changed';
+	@override String get reverted => 'Reverted';
+	@override String get snapshots => 'Before merge';
+	@override String snapshotsHint({required Object days}) => 'Kept for ${days} days';
+	@override String get snapshotRevert => 'Revert to this';
+	@override String get delete => 'Delete';
+	@override String get deleteTitle => 'Delete permanently';
+	@override String deleteBody({required Object name}) => '${name}. Can\'t be undone';
+	@override String get salvage => 'Recover rides from this file';
+	@override String get salvageHint => 'Merges the rides that can still be read';
+	@override String salvaged({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Recovered ${n} ride',
+		other: 'Recovered ${n} rides',
+	);
+	@override String get salvageUnreadable => 'Some records unreadable';
+	@override String get salvageNone => 'Nothing to recover';
+	@override String get closedCopies => 'Kept corrupted files';
+	@override String closedCopiesHint({required Object days}) => 'Kept for ${days} days after closing';
+	@override String get salvageShort => 'Recover';
+	@override String get exportShort => 'Export';
 }
 
 // Path: importing
@@ -552,10 +569,6 @@ class _Translations$importing$en implements Translations$importing$ko {
 	@override String get close => 'Close';
 	@override String get undo => 'Undo';
 	@override String fullHint({required Object count}) => 'Full noriori export. Adds only missing rides (${count} in the file)';
-	@override String merged({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: 'Added ${n} ride',
-		other: 'Added ${n} rides',
-	);
 }
 
 // Path: ticket
@@ -731,6 +744,7 @@ class _Translations$collection$en implements Translations$collection$ko {
 	@override String get closed => 'Closed';
 	@override String get closedEmpty => 'No ridden sections have closed';
 	@override String closedYear({required Object year}) => 'closed in ${year}';
+	@override String get closedUnknown => 'Closing year unknown';
 	@override String closedAfter({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} year after your ride',
 		other: '${n} years after your ride',
@@ -789,6 +803,7 @@ class _Translations$news$en implements Translations$news$ko {
 	// Translations
 	@override String get title => 'Network changes';
 	@override String get history => 'Network changes';
+	@override String keep({required Object days}) => 'Ride changes: last ${days} days';
 	@override String get ok => 'OK';
 	@override String lineOpened({required Object line, required Object km}) => '${line}: ${km} km opened';
 	@override String lineClosed({required Object line, required Object km}) => '${line}: ${km} km closed';
@@ -1032,6 +1047,35 @@ class _Translations$data$notice$en implements Translations$data$notice$ko {
 	@override String get noFolder => 'Choose a backup folder';
 }
 
+// Path: data.preview
+class _Translations$data$preview$en implements Translations$data$preview$ko {
+	_Translations$data$preview$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Review before merging';
+	@override String get revertTitle => 'Review before reverting';
+	@override String get added => 'New';
+	@override String get changed => 'Changed';
+	@override String get deleted => 'Deleted';
+	@override String get revived => 'Restored';
+	@override String get merge => 'Merge';
+	@override String get revert => 'Revert';
+	@override String get cancel => 'Cancel';
+	@override String get date => 'Date';
+	@override String get line => 'Line';
+	@override String get from => 'From';
+	@override String get to => 'To';
+	@override String get station => 'Station';
+	@override String get distance => 'Distance';
+	@override String get name => 'Name';
+	@override String get other => 'Other details';
+	@override String change({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}';
+	@override String get noDate => 'No date';
+	@override String get none => 'No changes';
+}
+
 // Path: sources.n02
 class _Translations$sources$n02$en implements Translations$sources$n02$ko {
 	_Translations$sources$n02$en._(this._root);
@@ -1160,7 +1204,7 @@ class _Translations$sources$openFreeMap$en implements Translations$sources$openF
 
 	// Translations
 	@override String get name => 'OpenFreeMap';
-	@override String get use => 'Base map';
+	@override String get use => 'Lakes and rivers on the map (online)';
 	@override String get terms => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap';
 }
 
@@ -1464,7 +1508,6 @@ extension on TranslationsEn {
 			'data.fileRows' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride', other: '${n} rides', ), 
 			'data.fileTooNew' => 'App update needed',
 			'data.fileUnreadable' => 'Unreadable file',
-			'data.merged' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Restored ${n} ride', other: 'Restored ${n} rides', ), 
 			'data.refused' => 'Can\'t be restored',
 			'data.exportQuarantined' => 'Export the corrupted file',
 			'data.exportHint' => 'Saves a copy to the backup folder',
@@ -1486,6 +1529,43 @@ extension on TranslationsEn {
 			'data.exportBackupHint' => 'All rides in a single file',
 			'data.restoreFile' => 'Restore from a file',
 			'data.restoreFileHint' => 'Choose an exported backup file',
+			'data.preview.title' => 'Review before merging',
+			'data.preview.revertTitle' => 'Review before reverting',
+			'data.preview.added' => 'New',
+			'data.preview.changed' => 'Changed',
+			'data.preview.deleted' => 'Deleted',
+			'data.preview.revived' => 'Restored',
+			'data.preview.merge' => 'Merge',
+			'data.preview.revert' => 'Revert',
+			'data.preview.cancel' => 'Cancel',
+			'data.preview.date' => 'Date',
+			'data.preview.line' => 'Line',
+			'data.preview.from' => 'From',
+			'data.preview.to' => 'To',
+			'data.preview.station' => 'Station',
+			'data.preview.distance' => 'Distance',
+			'data.preview.name' => 'Name',
+			'data.preview.other' => 'Other details',
+			'data.preview.change' => ({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}',
+			'data.preview.noDate' => 'No date',
+			'data.preview.none' => 'No changes',
+			'data.unsaved' => 'Couldn\'t save the pre-merge copy. Nothing changed',
+			'data.reverted' => 'Reverted',
+			'data.snapshots' => 'Before merge',
+			'data.snapshotsHint' => ({required Object days}) => 'Kept for ${days} days',
+			'data.snapshotRevert' => 'Revert to this',
+			'data.delete' => 'Delete',
+			'data.deleteTitle' => 'Delete permanently',
+			'data.deleteBody' => ({required Object name}) => '${name}. Can\'t be undone',
+			'data.salvage' => 'Recover rides from this file',
+			'data.salvageHint' => 'Merges the rides that can still be read',
+			'data.salvaged' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Recovered ${n} ride', other: 'Recovered ${n} rides', ), 
+			'data.salvageUnreadable' => 'Some records unreadable',
+			'data.salvageNone' => 'Nothing to recover',
+			'data.closedCopies' => 'Kept corrupted files',
+			'data.closedCopiesHint' => ({required Object days}) => 'Kept for ${days} days after closing',
+			'data.salvageShort' => 'Recover',
+			'data.exportShort' => 'Export',
 			'importing.title' => 'Import from Noritsubushi',
 			'importing.entryHint' => 'Adds a downloaded CSV to your rides',
 			'importing.hint' => 'Choose the CSV from the bottom of Noritsubushi\'s record editing page. Plain or with comments',
@@ -1513,7 +1593,6 @@ extension on TranslationsEn {
 			'importing.close' => 'Close',
 			'importing.undo' => 'Undo',
 			'importing.fullHint' => ({required Object count}) => 'Full noriori export. Adds only missing rides (${count} in the file)',
-			'importing.merged' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Added ${n} ride', other: 'Added ${n} rides', ), 
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
 			'ticket.undo' => 'Undo',
@@ -1551,7 +1630,7 @@ extension on TranslationsEn {
 			'sources.others.use' => 'Operator publications (official English names and more), Public Transportation Open Data Center, public materials of the National Diet Library and the National Archives of Japan, Japan Post postal code data, station sign photos',
 			'sources.others.terms' => 'Used as factual data. Sources are recorded per data row; full list in data/NOTICE.md',
 			'sources.openFreeMap.name' => 'OpenFreeMap',
-			'sources.openFreeMap.use' => 'Base map',
+			'sources.openFreeMap.use' => 'Lakes and rivers on the map (online)',
 			'sources.openFreeMap.terms' => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap',
 			'sources.openStreetMap.name' => 'OpenStreetMap',
 			'sources.openStreetMap.use' => 'Track geometry missing from N02',
@@ -1631,6 +1710,7 @@ extension on TranslationsEn {
 			'collection.closed' => 'Closed',
 			'collection.closedEmpty' => 'No ridden sections have closed',
 			'collection.closedYear' => ({required Object year}) => 'closed in ${year}',
+			'collection.closedUnknown' => 'Closing year unknown',
 			'collection.closedAfter' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} year after your ride', other: '${n} years after your ride', ), 
 			'collection.closedTotal' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} section you can no longer ride · ${km} km', other: '${n} sections you can no longer ride · ${km} km', ), 
 			'visits.title' => 'Visited stations',
@@ -1650,6 +1730,7 @@ extension on TranslationsEn {
 			'remaining.nearAway' => ({required Object km}) => '${km} km away',
 			'news.title' => 'Network changes',
 			'news.history' => 'Network changes',
+			'news.keep' => ({required Object days}) => 'Ride changes: last ${days} days',
 			'news.ok' => 'OK',
 			'news.lineOpened' => ({required Object line, required Object km}) => '${line}: ${km} km opened',
 			'news.lineClosed' => ({required Object line, required Object km}) => '${line}: ${km} km closed',
@@ -1671,6 +1752,8 @@ extension on TranslationsEn {
 			'years.title' => 'By year',
 			'years.activity' => 'Activity',
 			'years.distance' => 'Distance',
+			_ => null,
+		} ?? switch (path) {
 			'years.count' => 'Rides',
 			'years.fresh' => 'New sections',
 			'years.busiest' => 'Busiest year',
@@ -1708,8 +1791,6 @@ extension on TranslationsEn {
 			'mapSheet.closed' => 'Closed line',
 			'prefNames.0' => 'Hokkaido',
 			'prefNames.1' => 'Aomori',
-			_ => null,
-		} ?? switch (path) {
 			'prefNames.2' => 'Iwate',
 			'prefNames.3' => 'Miyagi',
 			'prefNames.4' => 'Akita',

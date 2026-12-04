@@ -320,9 +320,6 @@
     },
     "fileTooNew": "앱 업데이트 필요",
     "fileUnreadable": "읽을 수 없는 파일",
-    "merged": {
-      "other": "$n건 복원"
-    },
     "refused": "복원 불가 파일",
     "exportQuarantined": "손상된 파일 내보내기",
     "exportHint": "백업 폴더에 사본 저장",
@@ -347,7 +344,48 @@
     "exportBackup": "백업 파일 내보내기",
     "exportBackupHint": "모든 기록을 파일 하나로 내보내기",
     "restoreFile": "파일에서 복원",
-    "restoreFileHint": "내보낸 백업 파일 선택"
+    "restoreFileHint": "내보낸 백업 파일 선택",
+    "preview": {
+      "title": "병합 전 확인",
+      "revertTitle": "되돌리기 전 확인",
+      "added": "추가",
+      "changed": "변경",
+      "deleted": "삭제",
+      "revived": "되살림",
+      "merge": "병합",
+      "revert": "되돌리기",
+      "cancel": "취소",
+      "date": "날짜",
+      "line": "노선",
+      "from": "출발역",
+      "to": "도착역",
+      "station": "역",
+      "distance": "거리",
+      "name": "이름",
+      "other": "그 밖의 내용",
+      "change": "$field: $before → $after",
+      "noDate": "날짜 모름",
+      "none": "바뀌는 기록 없음"
+    },
+    "unsaved": "병합 전 기록 저장 실패 · 기록 변경 없음",
+    "reverted": "되돌림 완료",
+    "snapshots": "병합 전 기록",
+    "snapshotsHint": "$days일간 보관",
+    "snapshotRevert": "이때로 되돌리기",
+    "delete": "삭제",
+    "deleteTitle": "완전히 삭제",
+    "deleteBody": "$name · 복구 불가",
+    "salvage": "이 파일에서 기록 살리기",
+    "salvageHint": "읽을 수 있는 기록만 현재 기록에 병합",
+    "salvaged": {
+      "other": "살린 기록 $n건"
+    },
+    "salvageUnreadable": "일부 기록 읽지 못함",
+    "salvageNone": "살릴 기록 없음",
+    "closedCopies": "보관 중인 손상 파일",
+    "closedCopiesHint": "닫은 뒤 $days일간 보관",
+    "salvageShort": "살리기",
+    "exportShort": "내보내기"
   },
   "importing": {
     "title": "노리츠부시 기록 가져오기",
@@ -388,10 +426,7 @@
     },
     "close": "닫기",
     "undo": "되돌리기",
-    "fullHint": "noriori 전체 내보내기 파일 · 기록 $count건 중 없는 것만 추가",
-    "merged": {
-      "other": "$n건 추가"
-    }
+    "fullHint": "noriori 전체 내보내기 파일 · 기록 $count건 중 없는 것만 추가"
   },
   "ticket": {
     "completeStamp": "完乗",
@@ -454,7 +489,7 @@
     },
     "openFreeMap": {
       "name": "OpenFreeMap",
-      "use": "배경 지도",
+      "use": "지도의 호수·강 (온라인)",
       "terms": "OpenFreeMap © OpenMapTiles. Data from OpenStreetMap"
     },
     "openStreetMap": {
@@ -559,6 +594,7 @@
     "closed": "폐선",
     "closedEmpty": "탄 구간 중 폐지 구간 없음",
     "closedYear": "$year년 폐지",
+    "closedUnknown": "폐지 연도 미상",
     "closedAfter": {
       "other": "탄 지 $n년 뒤"
     },
@@ -592,6 +628,7 @@
   "news": {
     "title": "철도망 변경",
     "history": "철도망 변경 내역",
+    "keep": "기록 변경 내역: 최근 $days일",
     "ok": "확인",
     "lineOpened": "$line $km km 개업",
     "lineClosed": "$line $km km 폐지",

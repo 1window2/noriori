@@ -330,10 +330,6 @@
     },
     "fileTooNew": "App update needed",
     "fileUnreadable": "Unreadable file",
-    "merged": {
-      "one": "Restored $n ride",
-      "other": "Restored $n rides"
-    },
     "refused": "Can't be restored",
     "exportQuarantined": "Export the corrupted file",
     "exportHint": "Saves a copy to the backup folder",
@@ -359,7 +355,49 @@
     "exportBackup": "Export backup file",
     "exportBackupHint": "All rides in a single file",
     "restoreFile": "Restore from a file",
-    "restoreFileHint": "Choose an exported backup file"
+    "restoreFileHint": "Choose an exported backup file",
+    "preview": {
+      "title": "Review before merging",
+      "revertTitle": "Review before reverting",
+      "added": "New",
+      "changed": "Changed",
+      "deleted": "Deleted",
+      "revived": "Restored",
+      "merge": "Merge",
+      "revert": "Revert",
+      "cancel": "Cancel",
+      "date": "Date",
+      "line": "Line",
+      "from": "From",
+      "to": "To",
+      "station": "Station",
+      "distance": "Distance",
+      "name": "Name",
+      "other": "Other details",
+      "change": "$field: $before → $after",
+      "noDate": "No date",
+      "none": "No changes"
+    },
+    "unsaved": "Couldn't save the pre-merge copy. Nothing changed",
+    "reverted": "Reverted",
+    "snapshots": "Before merge",
+    "snapshotsHint": "Kept for $days days",
+    "snapshotRevert": "Revert to this",
+    "delete": "Delete",
+    "deleteTitle": "Delete permanently",
+    "deleteBody": "$name. Can't be undone",
+    "salvage": "Recover rides from this file",
+    "salvageHint": "Merges the rides that can still be read",
+    "salvaged": {
+      "one": "Recovered $n ride",
+      "other": "Recovered $n rides"
+    },
+    "salvageUnreadable": "Some records unreadable",
+    "salvageNone": "Nothing to recover",
+    "closedCopies": "Kept corrupted files",
+    "closedCopiesHint": "Kept for $days days after closing",
+    "salvageShort": "Recover",
+    "exportShort": "Export"
   },
   "importing": {
     "title": "Import from Noritsubushi",
@@ -406,11 +444,7 @@
     },
     "close": "Close",
     "undo": "Undo",
-    "fullHint": "Full noriori export. Adds only missing rides ($count in the file)",
-    "merged": {
-      "one": "Added $n ride",
-      "other": "Added $n rides"
-    }
+    "fullHint": "Full noriori export. Adds only missing rides ($count in the file)"
   },
   "ticket": {
     "completeStamp": "完乗",
@@ -473,7 +507,7 @@
     },
     "openFreeMap": {
       "name": "OpenFreeMap",
-      "use": "Base map",
+      "use": "Lakes and rivers on the map (online)",
       "terms": "OpenFreeMap © OpenMapTiles. Data from OpenStreetMap"
     },
     "openStreetMap": {
@@ -582,6 +616,7 @@
     "closed": "Closed",
     "closedEmpty": "No ridden sections have closed",
     "closedYear": "closed in $year",
+    "closedUnknown": "Closing year unknown",
     "closedAfter": {
       "one": "$n year after your ride",
       "other": "$n years after your ride"
@@ -619,6 +654,7 @@
   "news": {
     "title": "Network changes",
     "history": "Network changes",
+    "keep": "Ride changes: last $days days",
     "ok": "OK",
     "lineOpened": "$line: $km km opened",
     "lineClosed": "$line: $km km closed",

@@ -5133,7 +5133,7 @@ def _sea_next(d_):
     return (_dtm.date.fromisoformat(d_)+_dtm.timedelta(days=1)).isoformat()
 def _sea_edtf(lo_,hi_):
     return lo_ if lo_==hi_ else f'[{lo_}..{hi_}]'
-_SEAOFF=[];_SEARULE=[]
+_SEAOFF=[];_SEARULE=[];_seaskip=0
 for x_ in _SEA:
     f0_=x_['from'];t0_=x_.get('to') or f'{int(AS_OF[:4])+2}-01-01'
     on_=[]
@@ -5180,13 +5180,17 @@ for x_ in _SEA:
             while prev_[v_]:u_,eid_=prev_[v_];sel_.add(eid_);v_=u_
         es_=sorted(sel_)
     if not es_:err('season_no_edges',x_['id']);continue
+    # 그 칸이 영업(open) 중인 기간과 겹치는 비시즌만 낸다. 재해 운휴 중의 겨울 운휴는 운휴 행이 이미 막고 있다 (黒部峡谷鉄道 2024~, 9-2회차 사용자 결정 3-12, 2026-12-04)
     for e_ in es_:
-        for a_,b_ in offs_:_SEAOFF.append((x_['line'],rid_,e_)+per('',a_)+per('',b_))
+        open_=[(lohi(r_['valid_from'])[0] or '0000',lohi(r_['valid_to'])[1] or '9999-12-31') for r_ in life if r_['edge_id']==e_ and r_.get('status')=='open']
+        for a_,b_ in offs_:
+            if not any(f_<lohi(b_)[1] and lohi(a_)[0]<t_ for f_,t_ in open_):_seaskip+=1;continue
+            _SEAOFF.append((x_['line'],rid_,e_)+per('',a_)+per('',b_))
     _SEARULE.append((x_['line'],rid_,x_['typical'][0],x_['typical'][1],x_.get('source')))
 t('season_off',['line_id','route_id','edge_id','valid_from','valid_from_lo','valid_from_hi','valid_to','valid_to_lo','valid_to_hi'],_SEAOFF)
 # 한 노선에 계절 운행 행이 여럿이면(시기별 행) 같은 대표 기간 행이 겹친다. 같은 행은 하나만 둔다 (9회차 DB-17)
 t('season_rule',['line_id','route_id','from_month','to_month','source'],list(dict.fromkeys(_SEARULE)))
-print('계절 운행 비시즌 행',len(_SEAOFF),'노선',len(_SEARULE))
+print('계절 운행 비시즌 행',len(_SEAOFF),'노선',len(_SEARULE),'운휴 중이라 내지 않음',_seaskip)
 t('edge_km',['edge_id','km','m'],[(k,v,int(dround(v*1000,0))) for k,v in kms.items()])
 t('edge_km_era',['edge_id','line_id','km','m'],[(e_,l_,int(dround(v*1000,0))/1000,int(dround(v*1000,0))) for (l_,e_),v in sorted(ERA.items())])
 t('edge_attr',['edge_id','line_id','operator_id','lineage_id','carryover_group','denominator_class','valid_from','valid_from_lo','valid_from_hi','valid_to','valid_to_lo','valid_to_hi'],[(a['edge_id'],a['line_id'],a['operator_id'],a['lineage_id'],a['carryover_group'],a['denominator_class'])+per(0,a['valid_from'])+per(0,a['valid_to']) for a in attr])

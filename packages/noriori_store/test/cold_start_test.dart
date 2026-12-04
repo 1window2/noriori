@@ -505,8 +505,14 @@ void main() {
         final session = (outcome as StartReady).session;
         addTearDown(session.close);
         expect(session.quarantined.map((f) => p.basename(f.path)), contains('user.sqlite'));
+        expect(session.openQuarantine.single.files.map((f) => p.basename(f.path)), contains('user.sqlite'));
+        expect(session.closedQuarantine, isEmpty);
         session.closeQuarantine();
         expect(session.quarantined, isEmpty);
+        expect(session.openQuarantine, isEmpty);
+        // 닫은 시각은 표식 파일로 남는다. 닫은 뒤 180일 동안 살리기·내보내기를 할 수 있다
+        expect(session.closedQuarantine.single.closedAt, 1000);
+        expect(session.dropExpiredQuarantine(), 0);
         await session.close();
 
         final next = await cold().run();

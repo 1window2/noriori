@@ -33,6 +33,7 @@ export 'src/records/ride_changes.dart';
 export 'src/records/change.dart';
 export 'src/records/derived.dart';
 export 'src/records/merge.dart';
+export 'src/records/merge_preview.dart';
 export 'src/records/retention.dart';
 export 'src/records/record.dart';
 export 'src/records/uuid.dart';

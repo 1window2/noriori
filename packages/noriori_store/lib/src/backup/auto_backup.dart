@@ -62,6 +62,12 @@ final class AutoBackup {
       final text = await _read(other);
       if (!isOurBackup(other, text)) continue;
       final file = _contentsOf(text);
+      // 병합 직전 스냅샷은 백업으로 치지 않는다. 회전이 지우지도 세지도 않고, 같은 내용이어도
+      // 보통 백업을 따로 쓰며, 병합을 묻지도 않는다 (ARCHITECTURE §3.7)
+      if (isPremergeBackup(other)) {
+        views.add(BackupFileView(name: other, readable: file != null, mergeChangesNothing: false, premerge: true));
+        continue;
+      }
       if (file == null) {
         unreadable.add(other);
         views.add(
@@ -73,7 +79,7 @@ final class AutoBackup {
       final noop = mergeChangesNothing(incoming: file.contents.all, localStamps: local, now: now());
       if (!noop) needsMerge.add(other);
       views.add(
-        BackupFileView(name: other, readable: true, mergeChangesNothing: noop, premerge: isPremergeBackup(other)),
+        BackupFileView(name: other, readable: true, mergeChangesNothing: noop),
       );
     }
     // 빈 DB는 재설치 직후일 수 있다. 복원을 묻기 전에 빈 파일을 쌓지 않는다.

@@ -7,6 +7,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' as s3;
 
+import '../backup/backup_folder.dart';
 import '../db/connection.dart';
 import '../db/user_db.dart';
 import '../pack/pack_folder.dart';
@@ -24,8 +25,11 @@ final class StorePaths {
   Directory get datasets => Directory(p.join(support.path, 'datasets'));
   Directory get quarantine => Directory(p.join(support.path, 'quarantine'));
 
+  /// 백업 폴더를 고르지 않은 기기가 병합 전 스냅샷을 두는 자리 (ARCHITECTURE §3.7).
+  Directory get premerge => Directory(p.join(support.path, 'premerge'));
+
   /// OS 백업에서 뺄 폴더 (ARCHITECTURE §3.1).
-  List<Directory> get outsideOsBackup => [datasets, quarantine];
+  List<Directory> get outsideOsBackup => [datasets, quarantine, premerge];
 
   /// OS 백업에 드는 크기. `user.sqlite`와 `-wal`의 합이다 (ARCHITECTURE §3.7).
   Future<int> osBackupBytes() async {
@@ -73,7 +77,7 @@ final class StartRestoreOnly extends StartOutcome {
 
 /// 한 세션. 세션 안에서 데이터 팩은 바뀌지 않는다 (불변식 4).
 final class AppSession {
-  AppSession._(this.db, this.pack, this.records, this.appBuild, this._packs, this._file);
+  AppSession._(this.db, this.pack, this.records, this.appBuild, this._packs, this._file, this._paths);
 
   final UserDb db;
   final InstalledPack pack;
@@ -81,12 +85,27 @@ final class AppSession {
   final int appBuild;
   final PackFolder _packs;
   final UserDbFile _file;
+  final StorePaths _paths;
 
   /// 복원 전용 화면이 내보내는 파일.
   List<File> get quarantined => _file.quarantined;
 
-  /// 복원을 마치고 화면을 닫았다. 파일은 지우지 않는다.
-  void closeQuarantine() => _file.closeQuarantine();
+  /// 아직 닫지 않은 격리 사본. 복원 전용 화면이 여기서 기록을 살린다.
+  List<QuarantineCopy> get openQuarantine => _file.openCopies;
+
+  /// 닫은 격리 사본. 설정의 데이터 화면이 살리기·내보내기·삭제를 둔다.
+  List<QuarantineCopy> get closedQuarantine => _file.closedCopies;
+
+  /// 복원을 마치고 화면을 닫았다. 파일은 지우지 않고 닫은 시각을 적는다.
+  void closeQuarantine() => _file.closeQuarantine(records.now());
+
+  void deleteClosedQuarantine(String name) => _file.deleteClosed(name);
+
+  /// 닫은 뒤 [keepDays]일이 지난 격리 사본을 지운다.
+  int dropExpiredQuarantine() => _file.dropExpiredClosed(records.now());
+
+  /// 앱 안의 스냅샷 자리. 백업 폴더를 고르지 않았을 때 쓴다.
+  LocalBackupFolder get premergeFolder => LocalBackupFolder(_paths.premerge);
 
   /// 6단계. 첫 화면이 뜬 뒤에 부른다.
   void deleteUnusedPacks() => _packs.deleteOthers(pack);
@@ -175,7 +194,7 @@ final class ColdStart {
     try {
       final records = RecordStore(db, interpreter: await interpreter(db), now: now);
       await CacheRebuild(db, records).runIfStale(edition: pack.edition, appBuild: appBuild);
-      return StartReady(AppSession._(db, pack, records, appBuild, packs, file));
+      return StartReady(AppSession._(db, pack, records, appBuild, packs, file, paths));
     } on Object catch (e) {
       await db.close();
       if (_isNoSpace(e)) return StartRetryLater('$e', noSpace: true);

@@ -9,6 +9,7 @@ import '../../../app/log.dart';
 
 export 'package:noriori_core/noriori_core.dart'
     show BackupContents, CsvRide, ImportPlan, ImportRow, ImportState, MissReason, RowMatched, RowMissed;
+export 'merge_offer.dart' show MergeOffer, MergePreview, SnapshotEntry;
 
 /// 가져오기의 단계 (DESIGN §10.2). 확인 전에는 아무것도 쓰지 않는다.
 sealed class ImportStep {
@@ -16,9 +17,12 @@ sealed class ImportStep {
 }
 
 final class ImportIdle extends ImportStep {
-  const ImportIdle({this.undone = false});
+  const ImportIdle({this.undone = false, this.reverted = false});
 
   final bool undone;
+
+  /// 전체판 병합을 되돌렸다.
+  final bool reverted;
 }
 
 final class ImportBusy extends ImportStep {
@@ -43,19 +47,25 @@ final class ImportReady extends ImportStep {
   final ImportPlan plan;
 }
 
-/// noriori 전체판. 이름을 다시 맞추지 않고 없는 기록만 병합한다.
+/// noriori 전체판. 이름을 다시 맞추지 않고 병합한다. 병합하면 달라지는 것을 먼저 보여 준다.
 final class ImportFullReady extends ImportStep {
-  const ImportFullReady(this.fileName, this.contents);
+  const ImportFullReady(this.fileName, this.offer);
 
   final String fileName;
-  final BackupContents contents;
+  final MergeOffer offer;
 }
 
-/// 전체판을 병합했다.
+/// 전체판을 병합했다. [snapshot]이 있으면 그것으로 되돌릴 수 있다.
 final class ImportMerged extends ImportStep {
-  const ImportMerged(this.count);
+  const ImportMerged(this.preview, {this.snapshot});
 
-  final int count;
+  final MergePreview preview;
+  final SnapshotEntry? snapshot;
+}
+
+/// 병합 전 기록을 남기지 못해 병합(되돌리기)하지 않았다. 기록은 그대로다.
+final class ImportUnsaved extends ImportStep {
+  const ImportUnsaved();
 }
 
 final class ImportDone extends ImportStep {
@@ -105,7 +115,8 @@ class ImportController extends Notifier<ImportStep> {
     if (full) {
       final deviceId = await ref.read(deviceIdProvider.future);
       try {
-        state = ImportFullReady(name, await parseFullCsvOffMain(text, deviceId: deviceId));
+        final contents = await parseFullCsvOffMain(text, deviceId: deviceId);
+        state = ImportFullReady(name, await ref.read(backupControllerProvider.notifier).offerContents(contents));
       } on FormatException {
         state = ImportRefused(name);
       }
@@ -129,15 +140,36 @@ class ImportController extends Notifier<ImportStep> {
     state = ImportReady(name, plan);
   }
 
-  /// 전체판은 병합이라 있는 기록을 건드리지 않는다.
+  /// 전체판도 시각이 늦은 쪽이 이기는 병합이다. 백업 복원과 같은 길로 직전 기록을 남기고 합친다.
+  /// 화면이 미리보기의 확인을 받은 뒤에 부른다.
   Future<void> confirmFull() {
     final ready = state;
     if (ready is! ImportFullReady) return Future.value();
     return _guard(() async {
       state = const ImportBusy();
-      // 전체판도 시각이 늦은 쪽이 이기는 병합이다. 백업 복원과 같이 직전 기록을 폴더에 남긴다
-      await ref.read(backupControllerProvider.notifier).premerge?.keep(ready.contents);
-      state = ImportMerged(await ref.read(sessionProvider).records.merge(ready.contents));
+      state = switch (await ref.read(backupControllerProvider.notifier).commit(ready.offer)) {
+        RestoreMerged(:final snapshot) => ImportMerged(ready.offer.preview, snapshot: snapshot),
+        RestoreUnsaved() => const ImportUnsaved(),
+        RestoreRefused() => const ImportFailed(),
+      };
+    });
+  }
+
+  /// 미리보기에서 취소했다. 쓴 것이 없다.
+  void cancelFull() {
+    if (state is ImportFullReady) state = const ImportIdle();
+  }
+
+  /// 방금 한 전체판 병합을 되돌린다. [offer]는 화면이 확인을 받은 되돌리기다.
+  Future<void> revertFull(MergeOffer offer) {
+    if (state is! ImportMerged) return Future.value();
+    return _guard(() async {
+      state = const ImportBusy();
+      state = switch (await ref.read(backupControllerProvider.notifier).commit(offer)) {
+        RestoreMerged() => const ImportIdle(reverted: true),
+        RestoreUnsaved() => const ImportUnsaved(),
+        RestoreRefused() => const ImportFailed(),
+      };
     });
   }
 

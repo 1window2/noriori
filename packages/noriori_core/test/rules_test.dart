@@ -379,6 +379,14 @@ void main() {
       expect(activityLevel(const DayActivity(rides: 5, km10: 1)), 3);
     });
 
+    test('폐지 해를 연대조차 모르는 폐선 기록만 「연도 미상」이다', () {
+      ClosedRide closed(String? label) => ClosedRide(lineId: 'l', from: 'a', to: 'b', meters: 1, closeYear: 1970, closeLabel: label);
+      expect(closed('?').closeUnknown, isTrue);
+      expect(closed('196?').closeUnknown, isFalse);
+      expect(closed('1970').closeUnknown, isFalse);
+      expect(closed(null).closeUnknown, isFalse);
+    });
+
     test('폐선 기록은 마지막으로 탄 뒤 몇 년 만에 없어졌는지 안다', () {
       const ride = ClosedRide(lineId: 'l', from: 'a', to: 'b', meters: 1, closeYear: 2026, lastYear: 2023);
       expect(ride.yearsBefore, 3);

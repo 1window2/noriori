@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drift/drift.dart';
 import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_core/noriori_core.dart' as core show previewMerge, previewRevert;
 
 import '../db/user_db.dart';
 import 'cache_writer.dart';
@@ -85,6 +86,35 @@ final class RecordStore {
               );
         }
         return taken;
+      });
+
+  /// [contents]를 병합하면 지금 기록에서 달라지는 것. 병합과 같은 판정이고 아무것도 쓰지 않는다.
+  ///
+  /// 안내일 뿐이다. 그 사이 기록이 바뀌어도 [merge]는 그때의 시각으로 다시 고른다.
+  Future<MergePreview> previewMerge(BackupContents contents) async => core.previewMerge(
+        local: await snapshot(),
+        incoming: contents,
+        now: now(),
+        interpreter: interpreter,
+      );
+
+  /// [to]로 되돌리면 지금 기록에서 달라지는 것. 아무것도 쓰지 않는다.
+  Future<MergePreview> previewRevert(BackupContents to) async => core.previewRevert(
+        local: await snapshot(),
+        snapshot: to,
+        now: now(),
+        interpreter: interpreter,
+      );
+
+  /// 스냅샷 [to]의 상태로 되돌린다. 통째로 바꾸지 않고 지금 시각으로 다시 쓴다 (ARCHITECTURE §3.7).
+  ///
+  /// 스냅샷에 있는 기록은 그 내용으로, 스냅샷에 없고 살아 있는 기록은 삭제 표시로 쓴다([revertRows]).
+  /// 모두 [apply]와 같이 `updated_at`을 지금으로 찍으므로, 잘못 합친 값이 든 백업을 다시 합쳐도
+  /// 되돌린 값이 이긴다. 쓴 행 수를 돌려준다. 한 트랜잭션이라 도중에 죽으면 없던 일이다.
+  Future<int> revertTo(BackupContents to) => _db.transaction(() async {
+        final rows = revertRows(local: await snapshot(), snapshot: to, now: now());
+        final change = await apply(Change(before: const [], after: rows));
+        return change.after.length;
       });
 
   /// 얻은 배지는 고른 설정이 아니라 쌓이는 것이라 두 쪽을 합친다. 읽을 수 없는 값은 버린다.
@@ -196,14 +226,26 @@ final class RecordStore {
   ///   `id`, 시각 3개, `device_id`만 남긴다. `updated_at`은 건드리지 않는다: 사용자가 고친 것이
   ///   아니고, 올리면 비운 표시가 다른 기기의 사본을 이겨 병합마다 서로 덮는다.
   /// - 삭제 뒤 [tombstoneDays]일이 지난 행은 지운다.
+  /// - 만든 지 [keepDays]일이 지난 변경 내역은 지운다. 삭제 표시를 두지 않는다: 병합이 그런 내역을
+  ///   받지 않으므로([incomingRowWins]) 옛 백업에서 되살아나지 않는다.
   ///
   /// 정리할 것이 없으면 아무것도 쓰지 않는다. 화면이 보는 표가 괜히 다시 읽히지 않는다.
   Future<TidyReport> tidy() => _db.transaction(() async {
         final at = now();
         final empty = Variable.withInt(restoreCutoff(at));
         final drop = Variable.withInt(tombstoneCutoff(at));
+        final old = Variable.withInt(keepCutoff(at));
         Future<int> count(String sql, Variable<int> cutoff) async =>
             (await _db.customSelect(sql, variables: [cutoff]).getSingle()).read<int>('n');
+
+        final notes = await count('SELECT count(*) AS n FROM change_report WHERE created_at <= ?1', old);
+        if (notes > 0) {
+          await _db.customUpdate(
+            'DELETE FROM change_report WHERE created_at <= ?',
+            variables: [old],
+            updates: {_db.changeReportTable},
+          );
+        }
 
         final dropped = await count(
           'SELECT (SELECT count(*) FROM ride WHERE deleted_at <= ?1) + (SELECT count(*) FROM visit WHERE deleted_at <= ?1) '
@@ -265,7 +307,7 @@ final class RecordStore {
             updates: {_db.tripTable},
           );
         }
-        return TidyReport(emptied: emptied, dropped: dropped);
+        return TidyReport(emptied: emptied, dropped: dropped, notes: notes);
       });
 
   // 아직 비우지 않은 삭제 표시를 가리는 조건. 비운 행은 이 칸들이 모두 빈 값이다.
@@ -342,13 +384,16 @@ final class RecordStore {
 
 /// 정리 한 번의 결과.
 final class TidyReport {
-  const TidyReport({required this.emptied, required this.dropped});
+  const TidyReport({required this.emptied, required this.dropped, this.notes = 0});
 
   /// 내용을 비운 삭제 표시 수.
   final int emptied;
 
   /// 지운 삭제 표시 수.
   final int dropped;
+
+  /// 지운 변경 내역 수.
+  final int notes;
 }
 
 /// ID는 표 안에서만 하나다. 시각은 표와 ID로 찾는다.

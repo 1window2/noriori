@@ -100,32 +100,47 @@ void main() {
 
     test('빈 폴더', () => expect(rotationVictims(const []), isEmpty));
 
-    test('병합 직전 스냅샷은 뒤이은 회전 3번 동안 지우지도 세지도 않는다', () {
+    test('병합 직전 스냅샷은 회전이 지우지도 세지도 않는다', () {
       final snap = file('snap', premerge: true);
-      // 스냅샷 뒤의 보통 파일 수가 겪은 회전 수다. 그동안 보통 파일은 그대로 3개가 남는다
+      // 스냅샷이 어디에 끼어 있든 보통 파일은 그대로 3개가 남는다
       expect(rotationVictims([file('a'), file('b'), file('c'), snap, file('d')]), ['a']);
-      expect(rotationVictims([file('b'), file('c'), snap, file('d'), file('e')]), ['b']);
       expect(rotationVictims([file('c'), snap, file('d'), file('e'), file('f')]), ['c']);
-      // 4번째 회전부터는 보통 파일과 같다
-      expect(rotationVictims([snap, file('d'), file('e'), file('f'), file('g')]), ['snap', 'd']);
+      // 회전을 몇 번 겪어도 같다. 스냅샷은 만든 뒤 180일에 따로 지운다
+      expect(rotationVictims([snap, file('d'), file('e'), file('f'), file('g')]), ['d']);
+      expect(rotationVictims([snap, for (var i = 0; i < 20; i++) file('f$i')]), [for (var i = 0; i < 17; i++) 'f$i']);
+      // 스냅샷뿐이면 지울 것이 없다
+      expect(rotationVictims([for (var i = 0; i < 9; i++) file('s$i', premerge: true)]), isEmpty);
     });
 
-    test('붙들 때가 지난 스냅샷도 더 새로운 값이 들었으면 지우지 않는다', () {
-      // 보통 파일과 같이 세므로(재설치 뒤의 옛 파일과 같다) 읽을 수 있는 파일은 3개가 남는다
-      final snap = file('snap', premerge: true, noop: false);
-      expect(rotationVictims([snap, file('d'), file('e'), file('f'), file('g')]), ['d', 'e']);
-    });
-
-    test('읽지 못한 파일은 스냅샷이 겪은 회전으로 세지 않는다', () {
-      final snap = file('snap', premerge: true);
-      final files = [snap, file('d'), file('cloud', readable: false, noop: false), file('e'), file('f')];
-      expect(rotationVictims(files), isEmpty);
+    test('더 새로운 값이 든 스냅샷과 읽지 못한 스냅샷도 지우지 않는다', () {
+      final newer = file('snap', premerge: true, noop: false);
+      expect(rotationVictims([newer, file('d'), file('e'), file('f'), file('g')]), ['d']);
+      final cloud = file('cloud', premerge: true, readable: false, noop: false);
+      expect(rotationVictims([cloud, file('d'), file('e'), file('f'), file('g')]), ['d']);
     });
 
     test('스냅샷은 이름으로 알아본다', () {
       expect(isPremergeBackup('noriori-1764700000000-premerge.json'), isTrue);
       expect(isPremergeBackup('noriori-1764700000000.json'), isFalse);
       expect(isPremergeBackup('other-premerge.json'), isFalse);
+      expect(premergeName(1764700000000), 'noriori-1764700000000-premerge.json');
+      expect(premergeTakenAt('noriori-1764700000000-premerge.json'), 1764700000000);
+      expect(premergeTakenAt('noriori-1764700000000.json'), isNull);
+      expect(premergeTakenAt('noriori-x-premerge.json'), isNull);
+    });
+
+    test('스냅샷은 만든 뒤 180일에 지운다. 시각을 모르는 이름은 지우지 않는다', () {
+      const day = 24 * 60 * 60 * 1000;
+      const now = 400 * day;
+      final names = [
+        premergeName(now - 181 * day),
+        premergeName(now - keepDays * day),
+        premergeName(now - keepDays * day + 1),
+        premergeName(now),
+        'noriori-x-premerge.json',
+        'noriori-${now - 300 * day}.json',
+      ];
+      expect(expiredSnapshots(names, now: now), [names[0], names[1]]);
     });
   });
 

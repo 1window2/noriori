@@ -465,9 +465,6 @@ class _Translations$data$ja implements Translations$data$ko {
 	);
 	@override String get fileTooNew => 'アプリの更新が必要';
 	@override String get fileUnreadable => '読み込めないファイル';
-	@override String merged({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
-		other: '${n}件を復元',
-	);
 	@override String get refused => '復元できないファイル';
 	@override String get exportQuarantined => '破損したファイルを書き出す';
 	@override String get exportHint => 'バックアップフォルダにコピーを保存';
@@ -486,6 +483,26 @@ class _Translations$data$ja implements Translations$data$ko {
 	@override String get exportBackupHint => '全記録を1つのファイルに書き出し';
 	@override String get restoreFile => 'ファイルから復元';
 	@override String get restoreFileHint => '書き出したバックアップを選択';
+	@override late final _Translations$data$preview$ja preview = _Translations$data$preview$ja._(_root);
+	@override String get unsaved => '統合前の記録を保存できず・記録は変更なし';
+	@override String get reverted => '元に戻し済';
+	@override String get snapshots => '統合前の記録';
+	@override String snapshotsHint({required Object days}) => '${days}日間保管';
+	@override String get snapshotRevert => 'この時点に戻す';
+	@override String get delete => '削除';
+	@override String get deleteTitle => '完全に削除';
+	@override String deleteBody({required Object name}) => '${name}・復元不可';
+	@override String get salvage => 'このファイルから記録を復旧';
+	@override String get salvageHint => '読み込める記録だけを現在の記録に統合';
+	@override String salvaged({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '復旧した記録 ${n}件',
+	);
+	@override String get salvageUnreadable => '一部の記録は読み込み不可';
+	@override String get salvageNone => '復旧できる記録なし';
+	@override String get closedCopies => '保管中の破損ファイル';
+	@override String closedCopiesHint({required Object days}) => '閉じてから${days}日間保管';
+	@override String get salvageShort => '復旧';
+	@override String get exportShort => '書き出し';
 }
 
 // Path: importing
@@ -534,9 +551,6 @@ class _Translations$importing$ja implements Translations$importing$ko {
 	@override String get close => '閉じる';
 	@override String get undo => '元に戻す';
 	@override String fullHint({required Object count}) => 'noriori完全版・記録${count}件のうち未登録分のみ追加';
-	@override String merged({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
-		other: '${n}件を追加',
-	);
 }
 
 // Path: ticket
@@ -708,6 +722,7 @@ class _Translations$collection$ja implements Translations$collection$ko {
 	@override String get closed => '廃線';
 	@override String get closedEmpty => '乗車区間に廃止区間なし';
 	@override String closedYear({required Object year}) => '${year}年廃止';
+	@override String get closedUnknown => '廃止年不明';
 	@override String closedAfter({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '乗車の${n}年後',
 	);
@@ -762,6 +777,7 @@ class _Translations$news$ja implements Translations$news$ko {
 	// Translations
 	@override String get title => '鉄道網の変更';
 	@override String get history => '鉄道網の変更履歴';
+	@override String keep({required Object days}) => '記録の変更履歴: 直近${days}日';
 	@override String get ok => 'OK';
 	@override String lineOpened({required Object line, required Object km}) => '${line} ${km} km 開業';
 	@override String lineClosed({required Object line, required Object km}) => '${line} ${km} km 廃止';
@@ -1001,6 +1017,35 @@ class _Translations$data$notice$ja implements Translations$data$notice$ko {
 	@override String get noFolder => 'バックアップフォルダの選択が必要';
 }
 
+// Path: data.preview
+class _Translations$data$preview$ja implements Translations$data$preview$ko {
+	_Translations$data$preview$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '統合前の確認';
+	@override String get revertTitle => '元に戻す前の確認';
+	@override String get added => '追加';
+	@override String get changed => '変更';
+	@override String get deleted => '削除';
+	@override String get revived => '復活';
+	@override String get merge => '統合';
+	@override String get revert => '元に戻す';
+	@override String get cancel => 'キャンセル';
+	@override String get date => '日付';
+	@override String get line => '路線';
+	@override String get from => '出発駅';
+	@override String get to => '到着駅';
+	@override String get station => '駅';
+	@override String get distance => '距離';
+	@override String get name => '名前';
+	@override String get other => 'その他の内容';
+	@override String change({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}';
+	@override String get noDate => '日付不明';
+	@override String get none => '変更される記録なし';
+}
+
 // Path: sources.n02
 class _Translations$sources$n02$ja implements Translations$sources$n02$ko {
 	_Translations$sources$n02$ja._(this._root);
@@ -1129,7 +1174,7 @@ class _Translations$sources$openFreeMap$ja implements Translations$sources$openF
 
 	// Translations
 	@override String get name => 'OpenFreeMap';
-	@override String get use => '背景地図';
+	@override String get use => '地図の湖・川 (オンライン)';
 	@override String get terms => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap';
 }
 
@@ -1433,7 +1478,6 @@ extension on TranslationsJa {
 			'data.fileRows' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録 ${n}件', ), 
 			'data.fileTooNew' => 'アプリの更新が必要',
 			'data.fileUnreadable' => '読み込めないファイル',
-			'data.merged' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}件を復元', ), 
 			'data.refused' => '復元できないファイル',
 			'data.exportQuarantined' => '破損したファイルを書き出す',
 			'data.exportHint' => 'バックアップフォルダにコピーを保存',
@@ -1455,6 +1499,43 @@ extension on TranslationsJa {
 			'data.exportBackupHint' => '全記録を1つのファイルに書き出し',
 			'data.restoreFile' => 'ファイルから復元',
 			'data.restoreFileHint' => '書き出したバックアップを選択',
+			'data.preview.title' => '統合前の確認',
+			'data.preview.revertTitle' => '元に戻す前の確認',
+			'data.preview.added' => '追加',
+			'data.preview.changed' => '変更',
+			'data.preview.deleted' => '削除',
+			'data.preview.revived' => '復活',
+			'data.preview.merge' => '統合',
+			'data.preview.revert' => '元に戻す',
+			'data.preview.cancel' => 'キャンセル',
+			'data.preview.date' => '日付',
+			'data.preview.line' => '路線',
+			'data.preview.from' => '出発駅',
+			'data.preview.to' => '到着駅',
+			'data.preview.station' => '駅',
+			'data.preview.distance' => '距離',
+			'data.preview.name' => '名前',
+			'data.preview.other' => 'その他の内容',
+			'data.preview.change' => ({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}',
+			'data.preview.noDate' => '日付不明',
+			'data.preview.none' => '変更される記録なし',
+			'data.unsaved' => '統合前の記録を保存できず・記録は変更なし',
+			'data.reverted' => '元に戻し済',
+			'data.snapshots' => '統合前の記録',
+			'data.snapshotsHint' => ({required Object days}) => '${days}日間保管',
+			'data.snapshotRevert' => 'この時点に戻す',
+			'data.delete' => '削除',
+			'data.deleteTitle' => '完全に削除',
+			'data.deleteBody' => ({required Object name}) => '${name}・復元不可',
+			'data.salvage' => 'このファイルから記録を復旧',
+			'data.salvageHint' => '読み込める記録だけを現在の記録に統合',
+			'data.salvaged' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '復旧した記録 ${n}件', ), 
+			'data.salvageUnreadable' => '一部の記録は読み込み不可',
+			'data.salvageNone' => '復旧できる記録なし',
+			'data.closedCopies' => '保管中の破損ファイル',
+			'data.closedCopiesHint' => ({required Object days}) => '閉じてから${days}日間保管',
+			'data.salvageShort' => '復旧',
+			'data.exportShort' => '書き出し',
 			'importing.title' => '乗りつぶしオンラインから取り込む',
 			'importing.entryHint' => 'ダウンロードしたCSVを現在の記録に追加',
 			'importing.hint' => '乗りつぶしオンライン「登録した記録を編集する」画面下部のCSVを選択。コメント付きも可',
@@ -1482,7 +1563,6 @@ extension on TranslationsJa {
 			'importing.close' => '閉じる',
 			'importing.undo' => '元に戻す',
 			'importing.fullHint' => ({required Object count}) => 'noriori完全版・記録${count}件のうち未登録分のみ追加',
-			'importing.merged' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}件を追加', ), 
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
 			'ticket.undo' => '元に戻す',
@@ -1520,7 +1600,7 @@ extension on TranslationsJa {
 			'sources.others.use' => '事業者の公式資料（英語駅名など）、公共交通オープンデータセンター、国立国会図書館・国立公文書館の公開資料、日本郵便の郵便番号データ、駅名標の写真',
 			'sources.others.terms' => '事実情報として使用。出典はデータの行ごとに記録、一覧はリポジトリのdata/NOTICE.md',
 			'sources.openFreeMap.name' => 'OpenFreeMap',
-			'sources.openFreeMap.use' => '背景地図',
+			'sources.openFreeMap.use' => '地図の湖・川 (オンライン)',
 			'sources.openFreeMap.terms' => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap',
 			'sources.openStreetMap.name' => 'OpenStreetMap',
 			'sources.openStreetMap.use' => 'N02にない線路形状',
@@ -1600,6 +1680,7 @@ extension on TranslationsJa {
 			'collection.closed' => '廃線',
 			'collection.closedEmpty' => '乗車区間に廃止区間なし',
 			'collection.closedYear' => ({required Object year}) => '${year}年廃止',
+			'collection.closedUnknown' => '廃止年不明',
 			'collection.closedAfter' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '乗車の${n}年後', ), 
 			'collection.closedTotal' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: 'もう乗れない区間 ${n}箇所 · ${km} km', ), 
 			'visits.title' => '訪問駅',
@@ -1619,6 +1700,7 @@ extension on TranslationsJa {
 			'remaining.nearAway' => ({required Object km}) => '${km} km',
 			'news.title' => '鉄道網の変更',
 			'news.history' => '鉄道網の変更履歴',
+			'news.keep' => ({required Object days}) => '記録の変更履歴: 直近${days}日',
 			'news.ok' => 'OK',
 			'news.lineOpened' => ({required Object line, required Object km}) => '${line} ${km} km 開業',
 			'news.lineClosed' => ({required Object line, required Object km}) => '${line} ${km} km 廃止',
@@ -1640,6 +1722,8 @@ extension on TranslationsJa {
 			'years.title' => '年別',
 			'years.activity' => 'アクティビティ',
 			'years.distance' => '距離',
+			_ => null,
+		} ?? switch (path) {
 			'years.count' => '記録数',
 			'years.fresh' => '新規区間',
 			'years.busiest' => '一番乗った年',
@@ -1677,8 +1761,6 @@ extension on TranslationsJa {
 			'mapSheet.closed' => '廃線',
 			'prefNames.0' => '北海道',
 			'prefNames.1' => '青森',
-			_ => null,
-		} ?? switch (path) {
 			'prefNames.2' => '岩手',
 			'prefNames.3' => '宮城',
 			'prefNames.4' => '秋田',

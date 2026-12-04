@@ -1064,6 +1064,9 @@ for src,it,tn,sx in DOCS:
 # 年表 역 사건 날짜와 정차 기간: 開業·新設 ↔ 정차 시작(chubu_3-06), 廃止 ↔ 정차 끝, 再開·営業再開·復活 ↔ 정차 시작·공백 끝(chugoku_shikoku_1-015 (1)·kinki_1-12)
 KARI_SFX=re.compile('仮|臨時')
 k43o=[];k43c=[];k45=[];k50a=[]
+_MVP=collections.defaultdict(set)
+for r_ in MOVED:
+    for y_ in r_:_MVP[y_]|=set(r_)-{y_}
 for src,d,nm,x,sfx,v,s,P,G in EVS:
     if not P or not d or dyear(d)<FY:continue
     starts=[(p[0],p[1]) for p in P]+[(g[2],g[3]) for g in G]
@@ -1080,7 +1083,9 @@ for src,d,nm,x,sfx,v,s,P,G in EVS:
         if KARI_SFX.search(sfx) and not SMK.get(x):continue
         if not any(dnear(d,a,b) for a,b in ends) and any(p[0]<lh_(d)[0] and p[3]>lh_(d)[1] for p in P):k43c.append((src,d,nm,v,x,sorted({p[2] for p in P})[:3],s))
     elif re.search('再開|復活',v):
-        if not any(dnear(d,a,b) for a,b in starts):k45.append((src,d,nm,v,x,sorted({p[0] for p in P})[:3],s))
+        # 역이 뒤에 옮겨 간 뒤의 노드(새 자리)에 걸린 연표는 옛 자리 노드의 정차 시작·공백 끝도 본다 (呉線 川原石 1958-08-01 営業再開은 川原石（旧）에 있음. 9-2회차 3-11, 2026-12-04)
+        st2=starts+[(p[0],p[1]) for y in _MVP.get(x,()) for p in NPER[y]]+[(g[2],g[3]) for y in _MVP.get(x,()) for g in NGAP[y]]
+        if not any(dnear(d,a,b) for a,b in st2):k45.append((src,d,nm,v,x,sorted({p[0] for p in P})[:3],s))
 # 年表 「仮停車場·仮乗降場·臨時駅·信号場を駅に改める/昇格/変更」: 그 전부터 정차했으면 그날 끝나는 임시역 표식이 있어야 한다 (kyushu_1-012 (2))
 PRM=re.compile(r'(?:[（(](?:臨|仮)[）)])?('+TOK+r'{1,15}?)(仮停車場|仮乗降場|臨時乗降場|臨時駅|信号場|信号所|駅)(?:[（(][^）)]*[）)])?(?:が|を|は)(?:正式な|常設の?)?(?:駅|常設駅)(?:に|と)(?:改める|改め|昇格|格上げ|変更|し|なる|なり)')
 k50b=[]

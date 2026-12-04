@@ -561,13 +561,19 @@ List<Map<String, Object>> _markers(String source, String suffix, AppTokens token
         },
     ];
 
-/// 온라인 배경. 시험 빌드는 닿지 않는 주소를 넣어 인터넷이 끊긴 지도를 확인한다.
+/// 온라인 배경. 내장 배경 위에 호수와 강만 더한다. 시험 빌드는 닿지 않는 주소를 넣어 인터넷이 끊긴 지도를 확인한다.
+///
+/// 내장 배경이 없을 때의 대역이 아니다: 온라인 지도의 육지와 경계는 영토 표시 규칙과 어긋날 수 있어
+/// 그때는 쓰지 않고 빈 바탕에 선로만 그린다 (9회차 결정 4-7).
 const _onlineBase = String.fromEnvironment(
   'NORIORI_ONLINE_BASE',
   defaultValue: 'https://tiles.openfreemap.org/planet',
 );
 
 /// 지도 스타일. 색은 토큰에서만 온다. 온라인 배경이 없어도 선로는 보인다 (ARCHITECTURE §2.6).
+///
+/// 육지와 도도부현 경계는 내장 배경([baseTiles])에서만 온다. 내장 배경이 없으면 온라인으로 넘어가지 않고
+/// 빈 바탕이다.
 String railStyle({
   required String tiles,
   String? osmTiles,
@@ -581,7 +587,7 @@ String railStyle({
           ? 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf'
           : 'file://$glyphs',
       'sources': {
-        'base': {'type': 'vector', 'url': _onlineBase},
+        if (baseTiles != null) 'base': {'type': 'vector', 'url': _onlineBase},
         'rail': {'type': 'vector', 'url': 'pmtiles://file://$tiles'},
         if (osmTiles != null)
           'rail-osm': {
@@ -617,34 +623,33 @@ String railStyle({
               'filter': heatFilter(const {}),
               'paint': {'fill-color': _hex(tokens.lineRidden), 'fill-opacity': opacity},
             },
-        ],
-        {
-          'id': 'water',
-          'type': 'fill',
-          'source': 'base',
-          'source-layer': 'water',
-          'paint': {'fill-color': _hex(tokens.water)},
-        },
-        {
-          'id': 'pref-border',
-          'type': 'line',
-          'source': baseTiles == null ? 'base' : 'japan',
-          'source-layer': baseTiles == null ? 'boundary' : 'border',
-          if (baseTiles == null) 'filter': ['==', ['get', 'admin_level'], 4],
-          'paint': {
-            'line-color': _hex(tokens.lineClosedUnridden),
-            'line-width': 0.6,
-            'line-opacity': [
-              'interpolate',
-              ['linear'],
-              ['zoom'],
-              3.5,
-              0.15,
-              6,
-              0.7,
-            ],
+          {
+            'id': 'water',
+            'type': 'fill',
+            'source': 'base',
+            'source-layer': 'water',
+            'paint': {'fill-color': _hex(tokens.water)},
           },
-        },
+          {
+            'id': 'pref-border',
+            'type': 'line',
+            'source': 'japan',
+            'source-layer': 'border',
+            'paint': {
+              'line-color': _hex(tokens.lineClosedUnridden),
+              'line-width': 0.6,
+              'line-opacity': [
+                'interpolate',
+                ['linear'],
+                ['zoom'],
+                3.5,
+                0.15,
+                6,
+                0.7,
+              ],
+            },
+          },
+        ],
         ..._spokes(tokens),
         ..._walks(tokens),
         ..._railLayers('rail', '', tokens),

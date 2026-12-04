@@ -118,10 +118,18 @@ class NewsHistoryScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(t.history)),
       body: switch (ref.watch(newsHistoryProvider)) {
+        // 맨 위 한 줄은 기록 변경 내역의 보관 기간이다. 그보다 오래된 내역은 정리가 지운다 (ARCHITECTURE §3.4)
         AsyncValue(hasValue: true, value: final data?) => ListView.separated(
-            itemCount: data.changes.length + data.items.length,
+            itemCount: data.changes.length + data.items.length + 1,
             separatorBuilder: (context, index) => const Divider(height: 1),
-            itemBuilder: (context, index) {
+            itemBuilder: (context, at) {
+              if (at == 0) {
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  child: Text(t.keep(days: keepDays), style: Theme.of(context).textTheme.bodySmall),
+                );
+              }
+              final index = at - 1;
               if (index < data.changes.length) {
                 return ListTile(title: Text(_changed(context, ref, data.changes[index])));
               }

@@ -666,9 +666,11 @@ put('공개 노드 kana 없음',[(i,base('node',i,'ja')[0]) for i in pub if base
 # 공식 영어 이름의 장음 기호(Shijō-Ōmiya)는 공식대로 둔다 (사용자 결정 2026-11-24). 그 밖의 비ASCII만 잡는다
 _MACRON=str.maketrans('','','āīūēōĀĪŪĒŌ')
 put('en에 비ASCII',[(i,x) for (t,i),v in nm.items() for x,k,s,*_ in v.get('en',[]) if shown('en',x,s) is not None and not shown('en',x,s).replace('·','').translate(_MACRON).isascii() and not _kj_ok(shown('en',x,s))])
-# 장음 기호는 공식 이름에만 둔다는 결정인데 위 검사는 출처를 가리지 않고 통과시킨다. 규칙 출처(rule) 행의 장음 기호는 공식 줄기를 빌린 행이라
-# 따로 확인 목록으로 센다(값을 어떻게 할지는 미결, 9회차 A05·N02)
-put('en 규칙 출처(rule) 행에 장음 기호(공식 줄기를 빌린 행, 확인 목록)',[(t,i,x,s) for (t,i),v in nm.items() if t in ('node','archive') for x,k,s,*_ in v.get('en',[]) if (s or '').startswith('rule') and x!=x.translate(_MACRON)],20,'warn')
+# 장음 기호는 공식 이름에만 둔다. 규칙 출처(rule) 행의 장음 기호는 공식 이름에 있는 낱말(빌린 줄기)일 때만 된다: 빌린 줄기는 공식 표기를 따른다
+# (9회차 A05·N02, 9-2회차 사용자 결정 3-6, 2026-12-04). 공식 이름 어디에도 없는 장음 낱말이 규칙 행에 있으면 오류다
+_mtok=lambda s_:[w_ for w_ in re.split(r'[\s\-~()·,./]+',s_) if w_ and w_!=w_.translate(_MACRON)]
+_MOFF={w_.lower() for (t,i),v in nm.items() if t in ('node','archive') for x,k,s,*_ in v.get('en',[]) if not (s or '').startswith('rule') for w_ in _mtok(x)}
+put('en 규칙 출처(rule) 행에 공식 이름에 없는 장음 낱말',[(t,i,x,s) for (t,i),v in nm.items() if t in ('node','archive') for x,k,s,*_ in v.get('en',[]) if (s or '').startswith('rule') and any(w_.lower() not in _MOFF for w_ in _mtok(x))],20)
 # 계통 이름도 화면에 나온다(PackReader.nameBook). 없으면 한국어·영어 화면에 일본어 계통 이름이 나온다 (끝 역이 신호장·분기점인 계통)
 put('계통 ko·en 이름 없음',[(i,l,J('route',i)) for (t,i),v in nm.items() if t=='route' for l in ('ko','en') if l not in v])
 put('en 빈 값',[(i,x) for (t,i),v in nm.items() for x,k,s,*_ in v.get('en',[]) if not x.strip()])
@@ -1379,6 +1381,18 @@ for gid,v in GR.items():
                 continue
             if d>1 or (d>.4 and not NOP[a]&NOP[b] and strip_old(bj(a))==strip_old(bj(b))):rows.append((gid,nn(a),a,nn(b),b,round(d*1000)))
 put('K07 group 안 먼 쌍(1km 초과, 또는 400m 초과·다른 사업자·이름만 같음)',sorted(set(rows),key=lambda x:-x[5]),30)
+# 추정 좌표가 낀 쌍은 위 검사 밖이다. 좌표 오차를 보아 문턱을 600 m로 두고 사람이 판정할 확인 목록으로 낸다 (9회차 B2-01, 9-2회차 사용자 결정 2-7, 2026-12-04)
+rows=[]
+for gid,v in GR.items():
+    p=[x for x in v if x in pos]
+    for i_ in range(len(p)):
+        for j_ in range(i_):
+            a,b=p[i_],p[j_]
+            if pos[a][2]=='precise' and pos[b][2]=='precise':continue
+            if frozenset((a,b)) in MOVED or frozenset((a,b)) in GFAR_OK:continue
+            d=hav(pos[a],pos[b])
+            if d>.6:rows.append((gid,nn(a),a,nn(b),b,round(d*1000)))
+put('K07 group 안 먼 쌍, 추정 좌표 포함(600m 초과, 확인 목록)',sorted(set(rows),key=lambda x:-x[5]),30,lvl='warn')
 put('쓰이지 않는 예외 행(invariant_exceptions group_far)',[sorted(f_) for f_ in GFAR_OK-_gfar_used])
 rows=[]
 for f,v in HP.items():
@@ -3197,12 +3211,12 @@ for e_,v_ in sorted(_P224.items()):
     rows+=[(e_,'수명 끝 바탕 행의 값이 edge_km과 다름',r_['m'],km[e_]) for r_ in v_ if r_['source']=='edge_km' and r_['valid_from']!=r_['valid_to'] and dhi(r_['valid_to'])==t_ and r_['m']!=round(km[e_]*1000)]
     rows+=[(e_,'층과 노선 칸이 안 맞음',r_['source'],r_['line_id']) for r_ in v_ if (r_['source']=='edge_km')!=(r_['line_id'] is None)]
 put('K224 기간 km 표(edge_km_period) 층 규칙: 바탕 층이 칸 수명을 덮고 겹치지 않음, 끝 행 값 = edge_km',rows,30)
-# K225 계절 운휴(season_off) 기간이 그 칸의 영업(open) 수명 밖 (9회차 R4A-15). 재해 운휴와 겹친 겨울 운휴(黒部峡谷 2024~)가 여기 걸린다: 확인 목록
+# K225 계절 운휴(season_off) 기간이 그 칸의 영업(open) 수명 밖 (9회차 R4A-15). 재해 운휴와 겹친 겨울 운휴(黒部峡谷 2024~)는 compile이 내지 않는다 (9-2회차 3-12)
 rows=[]
 for r_ in m.execute('select * from season_off'):
     r_=dict(r_);p_=ivl(r_['valid_from'],None if r_['valid_to']==ON else r_['valid_to'])
     if not any(l_['status']=='open' and may(p_,ivl(l_['valid_from'],None if l_['valid_to']==ON else l_['valid_to'])) for l_ in LR.get(r_['edge_id'],[])):rows.append((r_['line_id'],r_['edge_id'],r_['valid_from'],r_['valid_to']))
-put('K225 계절 운휴(season_off) 기간이 그 칸의 영업(open) 수명과 겹치지 않음(재해 운휴와 겹친 계절 운휴, 확인 목록)',rows,20,'warn')
+put('K225 계절 운휴(season_off) 기간이 그 칸의 영업(open) 수명과 겹치지 않음(compile이 내지 않음)',rows,20)
 # K215 계통 표의 두 끝(계통 정의의 끝)이 계통 위 역 행의 가장 바깥 행과 다른 계통 (DB-10, DESIGN §2.7). 옛 자리·옛 끝 역이 정의 바깥에 붙은 계통이라 확인 목록이다.
 # 표의 끝을 가장 바깥 행에서 내는 것은 하지 않는다(영어 계통 이름·지금 끝 역 판정이 이 열을 정의의 끝으로 읽는다, compile.py route 표 주석). 순환 계통은 뺀다
 _fl215={}
@@ -3349,3 +3363,19 @@ err={k:v['n'] for k,v in R.items() if v['n'] and v['lvl']=='err'};warn={k:v['n']
 STRICT=os.environ.get('NORIORI_AUDIT_STRICT')=='1'
 print(f"audit_db 오류 {len(err)}항목 {sum(err.values())}건, 경고 {len(warn)}항목 {sum(warn.values())}건 ({'엄격' if STRICT else '보고만'})")
 if STRICT and err:sys.exit(1)
+# 경고 기준선 (9회차 B2-19, 9-2회차 사용자 결정 3-10, 2026-12-04). 경고 항목의 건수를 tools/dev/audit_warn_baseline.json에 두고, 어느 항목이든 그보다 늘면 엄격 빌드가 멈춘다.
+# 늘어난 것이 맞는 변화면 까닭을 확인한 뒤 NORIORI_AUDIT_REBASE=1로 다시 적는다. 줄어든 항목은 알리기만 한다(기준선을 내려 적을 것).
+# 「판정 자료 없음」은 로컬 자료가 있고 없음에 따라 달라 세지 않는다
+_BASEP=os.path.join(os.path.dirname(os.path.abspath(__file__)),'dev','audit_warn_baseline.json')
+_wb={k:n for k,n in warn.items() if not k.startswith('판정 자료 없음')}
+if os.environ.get('NORIORI_AUDIT_REBASE')=='1':
+    json.dump({'설명':'audit_db 경고 항목별 건수의 기준선. 항목이 이 수보다 늘면 엄격 빌드가 멈춘다(tools/audit_db.py 끝). NORIORI_AUDIT_REBASE=1 python3 -I tools/audit_db.py로 다시 적는다','items':dict(sorted(_wb.items()))},open(_BASEP,'w',encoding='utf-8'),ensure_ascii=False,indent=0)
+    print('경고 기준선을 다시 적음',len(_wb),'항목',sum(_wb.values()),'건')
+elif os.path.exists(_BASEP):
+    _b0=json.load(open(_BASEP,encoding='utf-8'))['items']
+    _up={k:(_b0.get(k,0),n) for k,n in _wb.items() if n>_b0.get(k,0)}
+    _dn={k:(n0,_wb.get(k,0)) for k,n0 in _b0.items() if _wb.get(k,0)<n0}
+    if _dn:print('경고 기준선보다 줄어든 항목',len(_dn),json.dumps(_dn,ensure_ascii=False)[:600])
+    if _up:
+        print('[실패] 경고가 기준선보다 늘어난 항목' if STRICT else '경고가 기준선보다 늘어난 항목',len(_up),json.dumps(_up,ensure_ascii=False)[:1200])
+        if STRICT:sys.exit(1)

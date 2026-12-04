@@ -23,7 +23,7 @@ RULES={
  'backup_verify':'새 백업을 다시 읽어 확인한 뒤 회전',
  'rotate_noop':'옛 백업은 병합해도 바뀌는 게 없을 때만 지움',
  'rotate_readable':'읽지 못한 백업은 지우지 않음',
- 'premerge_hold':'병합 직전 스냅샷은 회전 3번 동안 지우지도 세지도 않음',
+ 'premerge_hold':'병합 직전 스냅샷은 회전이 지우지도 세지도 않음(180일 뒤 따로 정리)',
  'stamp_mono':'updated_at은 그 행에서 앞으로만 감',
  'undo_apply':'되돌리기도 새 변경으로 적용',
 }
@@ -152,10 +152,10 @@ def autobackup(w,good=True):
     if good:
         for k,r in d.rows.items():w.backed[k]=max(w.backed.get(k,0),r[1])
     ok=lambda x:x['whole'] and x['avail']                # 앱이 아는 것은 지금 읽혔는지뿐이다
-    # 병합 직전 스냅샷은 뒤에 놓인 읽을 수 있는 보통 파일이 3개 이하인 동안 지우지도 세지도 않는다
-    # (packages/noriori_core/lib/src/backup/rotation.dart _heldPremerge·rotationVictims와 같은 규칙. 세면 그만큼 보통 백업이 먼저 밀려 나간다)
+    # 병합 직전 스냅샷은 회전이 지우지도 세지도 않는다. 만든 뒤 180일에 따로 정리한다 (9-2회차 2026-12-04)
+    # (packages/noriori_core/lib/src/backup/rotation.dart rotationVictims와 같은 규칙. 세면 그만큼 보통 백업이 먼저 밀려 나간다)
     def held(i):
-        return F.premerge_hold and w.ext[i].get('pre') and sum(1 for y in w.ext[i+1:] if ok(y) and not y.get('pre'))<=3
+        return F.premerge_hold and w.ext[i].get('pre')
     cut=False
     while sum(1 for i,x in enumerate(w.ext) if ok(x) and not held(i))>3:
         old=[x for i,x in enumerate(w.ext[:-1]) if not held(i)]
