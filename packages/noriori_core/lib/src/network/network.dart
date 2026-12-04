@@ -90,16 +90,46 @@ final class Network {
     for (final row in data.stopDirections) {
       (_stopDirection['${row.routeId}\u0000${row.node}'] ??= []).add(row);
     }
+    // 비시즌 행은 기준 시점 해의 다음 해 말까지만 만들어져 있다. 그 마지막 해에도 비시즌이 있는 칸은 계절 운행이 이어지는 칸이고,
+    // 그 뒤 날짜는 보통 운행 달로 판정한다 (9회차 결정 3-10c)
+    final asOf = data.asOf;
+    final lastYear = asOf == null ? null : int.parse(asOf.substring(0, 4)) + 1;
+    _seasonEnd = lastYear == null ? null : '$lastYear-12-31';
     for (final row in data.seasonOff) {
       (_seasonOff[row.edge] ??= []).add(row.period);
+      if (lastYear == null || row.period.toHi.compareTo('$lastYear-01-01') <= 0) continue;
+      if (seasonRuleOf(row.lineId, routeId: row.routeId) case final rule?) _seasonLater[row.edge] = rule;
+    }
+    // 한 구간의 소속·수명 행은 기간 순이다. 읽어 온 차례(팩을 만든 차례)에 기대지 않고 여기서 세운다:
+    // 「그날 행」을 앞에서부터 찾는 곳들이 같은 답을 낸다. 전체 목록([NetworkData.attrs])의 차례는 팩에 든 차례 그대로이고
+    // 노선을 따라가는 순서라는 뜻으로 쓴다(그날의 회사들, 둘러보기) (4차 점검 R4B-13)
+    for (final rows in _attrs.values) {
+      sortByPeriod(rows, (attr) => attr.period);
+    }
+    for (final rows in _life.values) {
+      sortByPeriod(rows, (life) => life.period);
     }
   }
 
   final Map<String, List<NetPeriod>> _seasonOff = {};
 
+  /// 비시즌 행이 만들어져 있는 마지막 날(기준 시점 해의 다음 해 말). 기준 시점을 모르는 판은 null.
+  late final String? _seasonEnd;
+
+  /// 만들어진 범위의 마지막 해에도 비시즌이 있는 칸과 그 칸의 보통 운행 달.
+  final Map<String, NetSeasonRule> _seasonLater = {};
+
   /// 그날 그 칸이 계절 운행의 비시즌인가. 경계를 범위로만 아는 날은 비시즌이 아니다(「아마」로 남김).
-  bool offSeasonOn(String edge, DateSpan date) =>
-      (_seasonOff[edge] ?? const <NetPeriod>[]).any((period) => stateOfPeriod(date, period) == PeriodState.yes);
+  ///
+  /// 비시즌 행이 만들어진 범위를 넘는 날은 행이 없다. 계절 운행이 이어지는 칸이면 보통 운행 달(`season_rule`)로 본다:
+  /// 그 날짜가 드는 달이 모두 운행 달 밖일 때만 비시즌이다. 운행 달 안의 며칠(4월 15일 개시 같은)은 해마다 달라 알 수 없으니 영업으로 둔다.
+  bool offSeasonOn(String edge, DateSpan date) {
+    if ((_seasonOff[edge] ?? const <NetPeriod>[]).any((period) => stateOfPeriod(date, period) == PeriodState.yes)) return true;
+    final end = _seasonEnd;
+    final rule = _seasonLater[edge];
+    if (end == null || rule == null || date.lo.compareTo(end) <= 0) return false;
+    return rule.offMonths(date.lo, date.hi);
+  }
 
   /// 계절 운행 노선(계통)의 보통 운행 달. 없으면 계절 운행이 아니다.
   NetSeasonRule? seasonRuleOf(String lineId, {String? routeId}) {

@@ -39,18 +39,13 @@ NameRow? pickNameRow(Iterable<NameRow> rows, {String? lineId, String? date, requ
     }
     if (period != null && (date!.compareTo(period.fromLo) < 0 || date.compareTo(nameEndDay(period, floor: floor)) >= 0)) continue;
     final level = row.lineId != null ? (period != null ? 0 : 1) : (period != null ? 2 : 3);
-    final sooner = level == rank && period != null && _startsBefore(period, best!.period!);
+    final sooner = level == rank && period != null && comparePeriods(period, best!.period!) < 0;
     if (level < rank || sooner) {
       best = row;
       rank = level;
     }
   }
   return best;
-}
-
-bool _startsBefore(NetPeriod a, NetPeriod b) {
-  final from = a.fromLo.compareTo(b.fromLo);
-  return from != 0 ? from < 0 : a.toHi.compareTo(b.toHi) < 0;
 }
 
 /// 일본어판에서 이름 옆에 읽기를 다는가. 한자가 섞인 이름만 단다. 가나·로마자뿐인 이름은 읽기가 이름 그대로다

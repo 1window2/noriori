@@ -383,6 +383,24 @@ final class NetSeasonRule {
   final String? routeId;
   final int fromMonth;
   final int toMonth;
+
+  /// [month]월이 보통 운행하는 달인가.
+  bool runsIn(int month) => fromMonth <= toMonth ? month >= fromMonth && month <= toMonth : month >= fromMonth || month <= toMonth;
+
+  /// [lo]부터 [hi]까지(ISO 날짜)가 드는 달이 모두 운행 달 밖인가. 1년이 넘는 범위는 운행 달을 반드시 지나므로 아니다.
+  bool offMonths(String lo, String hi) {
+    var year = int.parse(lo.substring(0, 4)), month = int.parse(lo.substring(5, 7));
+    final lastYear = int.parse(hi.substring(0, 4)), lastMonth = int.parse(hi.substring(5, 7));
+    if ((lastYear - year) * 12 + lastMonth - month >= 12) return false;
+    while (true) {
+      if (runsIn(month)) return false;
+      if (year == lastYear && month == lastMonth) return true;
+      if (++month > 12) {
+        month = 1;
+        year++;
+      }
+    }
+  }
 }
 
 final class NetMember {

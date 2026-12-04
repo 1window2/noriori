@@ -85,6 +85,14 @@ Sure follows(NetPeriod a, NetPeriod b) {
   return _le(a.toLo, b.fromHi) && _le(b.fromLo, a.toHi) ? Sure.maybe : Sure.no;
 }
 
+/// [a]가 끝난 뒤(끝나는 날 포함)에 [b]가 시작하는가. 넓게 보아도 그러면 확실, 경계가 범위라 그럴 수 있으면 아마다.
+/// [follows]와 같이 끝이 없는 기간 뒤나 시작을 모르는 기간 앞은 아니다.
+Sure precedes(NetPeriod a, NetPeriod b) {
+  if (!a.ended || b.startUnknown) return Sure.no;
+  if (_le(a.toHi, b.fromLo)) return Sure.yes;
+  return _le(a.toLo, b.fromHi) ? Sure.maybe : Sure.no;
+}
+
 /// 두 기간이 겹치는가. 좁게 보아도 겹치면 확실, 넓게 보아야 겹치면 아마다.
 Sure overlap(NetPeriod a, NetPeriod b) {
   if (!(_lt(a.fromLo, b.toHi) && _lt(b.fromLo, a.toHi))) return Sure.no;
@@ -131,6 +139,25 @@ bool settledRange(String lo, String hi, {required String floor}) => sameYear(lo,
 /// 정해지지 않은 넓은 범위면 가장 이른 날부터 뒤 이름이다 (사용자 결정 2026-12-04).
 /// 「언제인지 모르지만 바뀐 것은 확실한」 이름이 기준일까지 옛 이름으로 보이지 않게 한다. 판정은 이 함수 한 곳이다.
 String nameEndDay(NetPeriod p, {required String floor}) => settledRange(p.toLo, p.toHi, floor: floor) ? p.toHi : p.toLo;
+
+/// 기간의 차례: 시작(가장 이른 날)이 이른 것이 먼저, 같으면 끝(가장 늦은 날)이 이른 것이 먼저다. 팩의 기간 표를 읽는 차례와 같다.
+int comparePeriods(NetPeriod a, NetPeriod b) {
+  final from = a.fromLo.compareTo(b.fromLo);
+  return from != 0 ? from : a.toHi.compareTo(b.toHi);
+}
+
+/// [rows]를 기간 순([comparePeriods])으로 세운다. 기간이 같은 행끼리는 들어온 차례 그대로다.
+void sortByPeriod<T>(List<T> rows, NetPeriod Function(T row) of) {
+  for (var i = 1; i < rows.length; i++) {
+    final row = rows[i];
+    var at = i - 1;
+    while (at >= 0 && comparePeriods(of(rows[at]), of(row)) > 0) {
+      rows[at + 1] = rows[at];
+      at--;
+    }
+    rows[at + 1] = row;
+  }
+}
 
 /// 두 날 가운데 이른 날·늦은 날.
 String earlier(String a, String b) => _le(a, b) ? a : b;

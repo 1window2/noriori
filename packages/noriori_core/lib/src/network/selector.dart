@@ -933,11 +933,7 @@ final class SelectorBuilder {
   }
 
   /// 범위 날짜는 기간과 겹치면 그린다. 그 범위 안 어느 날에는 이어져 있었다.
-  bool _linkOn(SelectorLink link, DateSpan day) {
-    final from = link.validFromLo;
-    final to = link.validToHi;
-    return (from == null || from.compareTo(day.hi) <= 0) && (to == null || day.lo.compareTo(to) < 0);
-  }
+  bool _linkOn(SelectorLink link, DateSpan day) => stateOfPeriod(day, link.period).possible;
 }
 
 /// 숨긴 경계점 행의 연결을 이웃한 끝 행으로 옮기기 위한 임시 목록

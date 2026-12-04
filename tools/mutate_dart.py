@@ -83,7 +83,7 @@ M=[
  ('복원 목록에도 다른 앱 파일 없음',STORE+'backup/backup_restore.dart',"if (isOurBackup(name, text)) found.add(_inspect(name, text));","found.add(_inspect(name, text));"),
  ('분모 밖은 저장 전 값에 없음',CORE+'score/ride_preview.dart',"unit != null && unit.normal && !hits","unit != null && !hits"),
  ('범위 날짜는 입력 노선 유지',CORE+'network/route_resolver.dart',"return mine ? line : attr.lineId;","return attr.lineId;"),
- ('범위 날짜는 연결과 겹침으로 판단',CORE+'network/selector.dart',"(from == null || from.compareTo(day.hi) <= 0)","(from == null || from.compareTo(day.lo) <= 0)"),
+ ('범위 날짜는 연결과 겹침으로 판단',CORE+'date/period.dart',"  if (_lt(hi, p.fromLo)) return PeriodState.before;","  if (_lt(lo, p.fromLo)) return PeriodState.before;"),
  ('유효 범위가 비면 날짜 모름',CORE+'network/ride_interpreter.dart',"    if (dated != null && !_fits(ride, dated, expansions)) dated = null;\n",""),
  ('leg 경계는 통과',CORE+'network/ride_interpreter.dart',"final alighted = (first && ride.fromAlighted) ||","final alighted = at == path.length - 1 || (first && ride.fromAlighted) ||"),
  ('한 바퀴는 고른 역에서',CORE+'network/route_resolver.dart',"final at = nodes.indexOf(start);","final at = 0;"),
