@@ -272,7 +272,8 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 | 서비스 | 입력 → 출력 | DESIGN 근거 |
 |---|---|---|
-| `date/date_rules.dart` (`normalizeRideDate`, `parseDateInput`, `stateOn`, `jstDate`, `floorDate`) | 날짜, 구간 → 저장 날짜, 그날의 영업 상태 | §4.6 |
+| `date/date_rules.dart` (`normalizeRideDate`, `parseDateInput`, `jstDate`) | 날짜 입력 → 저장 날짜. 기록 하한은 팩이 적은 값(`Network.floorDate`)이고 `defaultFloorDate`는 시험용 기본값 | §4.6 |
+| `date/period.dart` (`NetPeriod`, `stateOfPeriod`, `follows`, `precedes`, `overlap`, `ranInYear`, `nameEndDay`, `sortByPeriod`) | 기간 4칸(시작·끝의 가장 이른 날과 늦은 날)과 날짜 → 그날의 상태, 두 기간이 잇닿는가·겹치는가, 이름이 끝나는 날. 기간 판정은 이 파일 하나이고 다른 파일의 날짜 비교는 `tools/check_boundaries.py`의 허용 목록에 사유와 함께 둠 | §4.6, §5.4 |
 | `SelectorBuilder` | `Network`, 계통, 탑승일 → `SelectorRow` 목록 | §8 |
 | `RouteResolver` | 선택 두 개, 날짜 → `Expansion`. 숨은 노드에서 leg 분할, 순환·올가미의 방향과 한 바퀴 | §2.8 D, F, G |
 | `RideInterpreter` | 기록, `Network` → `RideDerived`. 그날의 `line_id`·`route_id` 맞추기, 유효 날짜 범위, 상태. 저장과 재해석이 같은 함수 | §2.8 J, N |
@@ -302,7 +303,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 해석 순서. 저장과 재해석이 **같은 순수 함수**입니다 (기준: `tools/appsim.py`의 `record`):
 
 1. `date_input`이 원본입니다. `date`는 계산 값입니다.
-2. 범위의 하한이 기준일(1950-01-01, `floorDate`)보다 이르면 기록 범위 밖이므로 날짜 없음으로 칩니다. 화면에 설명하지 않습니다.
+2. 범위의 하한이 기준일(팩의 `pack_meta.floor_date`, 지금 1950-01-01. 앱에서는 `Network.floorDate`)보다 이르면 기록 범위 밖이므로 날짜 없음으로 칩니다. 화면에 설명하지 않습니다.
 3. 그 날짜로 펼칩니다. 범위 날짜는 영업 기간과 겹치면 탈 수 있습니다. 그날 그 구간을 탈 수 없으면(폐지 뒤, 개업 전, 운휴, 정차하지 않는 역) 경우마다 다르게 처리합니다 (사용자 결정, 2026-11-04).
    - 저장, 기존 기록의 날짜 수정: 경고를 띄우고 저장하지 않습니다. 원래 값을 유지합니다. 조용히 날짜 모름으로 바꾸지 않습니다.
    - CSV 가져오기: 묻지 않고 날짜 없이 펼쳐 날짜 모름으로 넣습니다. `date_input`에는 파일의 날짜를 그대로 두고, 가져오기 결과에 기준일 이전 날짜의 행과 합쳐 `날짜 모름으로 넣은 행 n건`만 보여 줍니다. 기준일은 말하지 않습니다.
@@ -365,10 +366,14 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
     파일이 손상되어 열 수 없으면 quarantine/으로 옮기고 복원 전용 화면으로
     quarantine/에 파일이 있으면 사용자가 복원을 마치고 화면을 닫을 때까지 빈 DB로 넘어가지 않음
  1. .tmp-* 삭제
- 2. 앱 자산 팩과 datasets/의 팩 중 앱이 지원하는 스키마에서 가장 높은 판을 고름
-    판 순서는 §4.5 (compareEditions). 같은 판이면 이미 폴더에 있는 쪽
+ 2. 앱 자산 팩과 datasets/의 팩 중 앱이 지원하는 스키마이고 최소 앱 빌드가 이 앱 빌드 이하인 것에서 가장 높은 판을 고름
+    판 순서는 §4.5 (compareEditions). 같은 판이면 이미 폴더에 있는 쪽. 다만 폴더의 팩이 자산 팩과 판 이름은 같은데
+    내용(매니페스트의 파일 해시)이 다르면 자산 팩 쪽(개발 중에 같은 판 이름으로 다시 만든 팩)
     자산 팩이 뽑혔는데 폴더에 없으면 .tmp로 복사한 뒤 이름 변경
  3. 파일 크기와 헤더 확인. 깨졌으면 그 폴더를 지우고 2번으로
+ 3-1. 팩을 붙이고 계약 검사 한 번(checkPackContract): 계약 표(pack_contract)에 앱이 읽는 표·열이 모두 있는가,
+    pack_meta의 스키마 판·최소 앱 빌드·기준 시점·기록 하한. 어긋나거나 팩을 여는 중에 예외가 나면
+    그 팩 폴더를 한 번 버리고 2번으로(자산 팩으로 돌아감). 다시 실패하면 재시도 화면
  4. cache_state가 (판, 앱 빌드)와 다르면 전체 재해석. 한 트랜잭션, 진행 표시, 변경 내역 저장
  5. 화면
  6. 쓰지 않는 팩 폴더 삭제
@@ -382,7 +387,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 - **판은 앞으로만 갑니다.** 잘못 낸 판은 번호를 올린 고침 판으로 덮습니다. 철회와 이전 판 보관이 없습니다.
 - 재해석 결과가 같으면 조용히 넘기고, 다르면 변경 내역을 보여 줍니다. 비교는 옛 `ride_cache`로 하므로 이 표의 비교 열(상태, 날짜, km)은 바꾸지 않습니다. 사용자 스키마 변경이 캐시를 건드릴 때는 판 변경을 같은 릴리스에 넣지 않습니다.
 
-**데이터 내려받기 (P1)**: `manifest.json`과 `.sig`를 받아 서명 확인 → 스키마와 최소 앱 버전 확인 → `.tmp-<판>/`에 내려받기 → 해시 확인 → 이름 변경. 공간이 모자라면 시작하지 않습니다. 중단되면 다음에 처음부터 받습니다. 사용자가 누를 때만 받습니다.
+**데이터 내려받기 (P1)**: `manifest.json`과 `.sig`를 받아 서명 확인 → 스키마와 최소 앱 빌드(`min_app_build`) 확인 → `.tmp-<판>/`에 내려받기 → 해시 확인 → 이름 변경. 공간이 모자라면 시작하지 않습니다. 중단되면 다음에 처음부터 받습니다. 사용자가 누를 때만 받습니다.
 
 ### 3.7 백업과 복원
 
@@ -510,18 +515,22 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | 항목 | 내용 | 근거 |
 |---|---|---|
 | 住吉 중복 | `n_sumiyoshi_nagasaki_tram_akasako_branch`, `n_sumiyoshi_nagasaki_tram_nagasaki_tram_main`을 합칠지 | 같은 역이 두 노드 (DESIGN §2.8 B) |
-| 최소 앱 버전 | manifest의 최소 앱 버전은 미구현 | §4.5, §7.3 동결 점검표 4번 |
 
 **끝낸 것**
 - 팩 스키마 2 (2026-11-02): 거리 정수화(`edge_km.m`, `denominator_unit.m`), 분모 기간(`date_lo`, `date_hi`), 정수 키(`edge.n`, `denominator_unit.n`, `station_group.n`), 인덱스(도도부현별 분모 2,164ms → 4.4ms), 검색 색인(`search`), 타일 필드(선로 `n`, `closed`, `fy`, `ty`, 역은 묶음 단위 `station` 레이어에 `g`, `hub`, `closed`, `fy`, `ty`, `node`, `ja`, `ko`, `en`).
-- 지금 팩 스키마는 3입니다(`tools/gen_tiles.py`의 `schema_version`과 `pack_reader.dart`의 `supportedPackSchema`가 같아야 함). 1.0.0 전에는 표를 더해도 값을 올리지 않고 앱과 팩을 함께 바꿉니다.
+- 지금 팩 스키마는 4입니다(10회차, 2026-12-04). 선언은 `tools/schema.py` 한 곳(`PACK_SCHEMA`)이고 앱 쪽 값은 거기서 만든 `packages/noriori_store/lib/src/pack/pack_contract.g.dart`의 `packSchemaVersion`입니다(`python3 -I tools/schema.py --check`가 대조). 1.0.0 전에는 옛 스키마를 읽는 길을 두지 않고 앱과 팩을 함께 바꿉니다.
+- 스키마 4의 기간: 기간이 있는 표는 모두 `valid_from`·`valid_to`(EDTF 원문)와 `valid_from_lo`·`valid_from_hi`·`valid_to_lo`·`valid_to_hi`(빈 값 없음. 시작 모름은 `0000-01-01`, 영업 중은 `9999-12-31`)를 가집니다. 앱은 4칸을 `NetPeriod.fromRow`로만 읽고 판정은 `date/period.dart`의 함수로 합니다. 기간 표를 읽는 차례는 `ORDER BY valid_from_lo, valid_to_hi, rowid`입니다. `edge_attr`·`edge_life`·`denominator_unit`만 팩에 든 차례(`rowid`)로 읽습니다: 전체 목록의 차례가 노선을 따라가는 차례로 쓰이기 때문이고, 한 칸의 행들은 `Network`가 기간 순으로 다시 세웁니다(`sortByPeriod`).
+- 팩 계약: 팩은 자기가 가진 표·열을 `pack_contract`(표, 열, 타입, 필수)에, 판·기준 시점(`as_of`)·기록 하한(`floor_date`)·스키마 판·최소 앱 빌드를 `pack_meta`에 적습니다. 앱은 팩을 붙인 직후 한 번 검사하고(`checkPackContract`) 그 뒤로는 표나 열이 있는지 묻지 않고 읽습니다(탐침 0곳, `pack_contract_test.dart`가 지킴). 어긋난 팩은 「없는 자료」가 아니라 `PackUnavailable`입니다. 시험용 빈 팩은 같은 선언으로 만듭니다(`emptyPack()`, `packMasterDdl`·`packNamesDdl`).
+- 기준 시점과 기록 하한은 팩에서 읽습니다(`PackMeta` → `NetworkData.asOf`·`floorDate`). Dart 상수 `defaultFloorDate`는 손으로 만든 시험용 선로망의 기본값입니다(`check_boundaries.py`가 쓰는 곳을 지킴). `master.node`를 직접 읽는 곳은 내보내기 이름(`pack_export_names.dart`) 한 곳이고 나머지는 보기 `node_public`입니다.
+- 최소 앱 빌드: `manifest.json`과 `pack_meta`의 `min_app_build`(지금 4, `tools/schema.py` `MIN_APP_BUILD`). 앱 빌드가 이보다 낮으면 그 팩을 고르지 않고(`choosePack`), 붙인 뒤의 계약 검사도 같은 값을 다시 봅니다.
+- 불변식의 Dart판: `packages/noriori_store/test/invariants_real_test.dart`가 실제 팩과 앱의 코드(`RouteResolver`·`SelectorBuilder`·`Network`·`PackReader`)로 도달성(저장 흐름, 그날 날짜), 그날 서는 역과 이름, 기간 km(팩의 `edge_km_period` 행과 대조), 계통을 넘는 펼치기와 이설 구간의 답을 봅니다. 빌드의 `tools/invariants.py`는 파이썬으로 다시 짠 길(appsim)이라 앱 코드의 회귀를 보지 못합니다.
 - 현행 선형 공백: 현행 edge는 모두 선이 있습니다 (`check_geometry`가 검사, OSM 현행 구간 포함).
 - 폐지 구간 선형과 표식 표 `map_marker`: 선이 없는 폐지 구간에만 표식을 만듭니다. 수는 `docs/db-status.md`에 있습니다.
 - 빌드 날짜 고정: `data/overrides/as_of.json`의 `as_of`를 오늘 대신 씁니다.
-- 배포 정리: 배포 팩(`pack-master.sqlite`)에는 **앱이 읽는 표만** 넣습니다(허용 목록 `tools/gen_tiles.py` `PACK_TABLES`, 9회차 A08). 목록의 원천은 앱 코드입니다: `packages/noriori_core`·`noriori_store`가 SQL에서 읽는 표와 `pack_contract_test.dart`의 계약 목록. 컴파일이 새 표를 만들어도 목록에 없으면 팩에 들어가지 않고, 앱이 새 표를 읽기 시작하면 목록에 더합니다. 지금 44개:
-  `archive_branch`, `archive_line`, `archive_node_link`, `archive_stop`, `bus_section`, `closed_section`, `denominator_unit`, `edge`, `edge_attr`, `edge_km`, `edge_km_era`, `edge_km_period`, `edge_life`, `edge_one_way`, `edge_pref`, `line`, `line_dup`, `line_period`, `map_marker`, `node`, `node_move`, `node_position`, `operator`, `pack_meta`, `route`, `route_edge`, `route_link`, `route_link_carryover`, `route_link_reverse`, `route_parallel`, `route_stop`, `route_stop_carryover`, `route_stop_gap`, `route_stop_select`, `route_temp_window`, `season_off`, `season_rule`, `service`, `service_edition`, `service_part`, `service_stop`, `station_group`, `station_platform`, `stop_direction` (+ 보기 `node_public`).
-  `pack_meta`(판 `edition`, 기준일 `as_of`, 기록 하한 `floor_date`)는 팩에 남깁니다. 앱은 아직 이 표를 읽지 않고 기록 하한을 Dart 상수(`date_rules.dart` `floorDate`)로 갖고 있어, 앱이 팩에서 읽게 바꾸는 일이 남았습니다. 팩에 넣지 않는 표(`master.sqlite`에만): `coverage`, `denominator`, `edge_link`, `edge_shape`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. 안 읽는 열을 빼는 일은 하지 않았습니다 (DESIGN §14.1).
-- 운행 계통 판과 정차역 (2026-11-08, 스키마 판은 2 그대로): `service_edition`(판 기간, `all_stops`), `service_part.edition`, `service_stop`. `NetworkReader`는 `service_edition`이 없는 옛 팩을 정차역 없는 판 하나로 읽습니다(`route_stop_gap`과 같은 방식). 별칭(`data/overrides/service_aliases.json`)은 `search`에 노선·운행 계통 항목으로만 넣습니다 (DESIGN §2.7, §14.1).
+- 배포 정리: 배포 팩(`pack-master.sqlite`)에는 **앱이 읽는 표만** 넣습니다(허용 목록 `tools/gen_tiles.py` `PACK_TABLES`, 9회차 A08). 목록의 원천은 앱 코드입니다: `packages/noriori_core`·`noriori_store`가 SQL에서 읽는 표와 `pack_contract_test.dart`의 계약 목록. 컴파일이 새 표를 만들어도 목록에 없으면 팩에 들어가지 않고, 앱이 새 표를 읽기 시작하면 목록에 더합니다. 지금 45개:
+  `archive_branch`, `archive_line`, `archive_node_link`, `archive_stop`, `bus_section`, `closed_section`, `denominator_unit`, `edge`, `edge_attr`, `edge_km`, `edge_km_era`, `edge_km_period`, `edge_life`, `edge_one_way`, `edge_pref`, `line`, `line_dup`, `line_period`, `map_marker`, `node`, `node_move`, `node_position`, `operator`, `pack_contract`, `pack_meta`, `route`, `route_edge`, `route_link`, `route_link_carryover`, `route_link_reverse`, `route_parallel`, `route_stop`, `route_stop_carryover`, `route_stop_gap`, `route_stop_select`, `route_temp_window`, `season_off`, `season_rule`, `service`, `service_edition`, `service_part`, `service_stop`, `station_group`, `station_platform`, `stop_direction` (+ 보기 `node_public`).
+  `pack_meta`와 `pack_contract`는 팩에 남기고 앱이 읽습니다(위 「팩 계약」). 팩에 넣지 않는 표(`master.sqlite`에만): `coverage`, `denominator`, `edge_link`, `edge_shape`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. 안 읽는 열을 빼는 일은 하지 않았습니다 (DESIGN §14.1).
+- 운행 계통 판과 정차역 (2026-11-08, 스키마 판은 2 그대로): `service_edition`(판 기간, `all_stops`), `service_part.edition`, `service_stop`. 옛 팩을 읽는 길은 스키마 4에서 없앴습니다(표가 빠진 팩은 계약 검사에서 걸림). 별칭(`data/overrides/service_aliases.json`)은 `search`에 노선·운행 계통 항목으로만 넣습니다 (DESIGN §2.7, §14.1).
 - 저장소 정리: `proto/build` 의존 제거, 시나리오 시험은 `tools/appsim.py`.
 - 옛 선로 파일: OSM 폐선 선형을 별도 파일로 내는 일은 `rail-osm.pmtiles`로 끝났습니다.
 
@@ -567,7 +576,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 |---|---|
 | `edition` | `YYYY-MM-DD` 또는 같은 날의 고침 판 `YYYY-MM-DD.N` (지금 값은 `data/overrides/as_of.json`, 예: `2026-11-05.2`). 날짜를 먼저 비교하고, 같으면 N을 수로 비교합니다. N이 없으면 0입니다 (`compareEditions`). 문자열 순서로 비교하지 않습니다 |
 | `schema_version` | 정수. 앱은 자기가 지원하는 값과 같은 팩만 씁니다 |
-| 최소 앱 버전 | manifest에 둡니다. 미구현 |
+| `min_app_build` | 정수. 이 팩을 읽을 수 있는 가장 낮은 앱 빌드 번호. 앱 빌드가 이보다 낮으면 그 팩을 쓰지 않습니다 (`pack_meta`에도 같은 값) |
 | `files` | 파일마다 `sha256`, `size` |
 | 필수 파일 | `master.sqlite`(배포판은 `pack-master.sqlite`를 이 이름으로), `names.sqlite`, `rail.pmtiles`, `manifest.json` |
 | 선택 파일 | `rail-osm.pmtiles`, `base.pmtiles`, `glyph-*.pbf`. 형식상 선택이지만 배포하는 모든 팩(앱 자산, Releases)에 넣습니다. `rail-osm.pmtiles`가 빠지면 현행 5구간의 선이 사라집니다 |
@@ -685,7 +694,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 | 1 | `data/ids.lock` + 잠금 검사 | `tools/check_ids.py`는 ID의 꼴·겹침만 봄 | 노드·노선·계통·운행 계통·사업자·열람 전용 ID의 추가 전용 목록과 은퇴 목록을 만들고, `check_ids.py`가 삭제·재사용·지문(노드 1 km 이동, 이름 완전 변경, 계통의 노선 변경)·redirect 순환을 `all.sh`에서 실패로 잡음 (§4.2 검사 표) |
 | 2 | redirect 읽기 | 앱·빌드 모두 없음(8회차에 `id_redirect`를 걷어 냄) | 은퇴한 ID를 가리키는 기록을 앱이 읽을 때 새 ID로 옮겨 읽음(저장된 원본은 고치지 않음). 팩에 redirect 표, 계약 시험에 그 표 |
 | 3 | 판 사이 재해석 시험 | 없음(`tools/repro/`는 지금 판에서 돌지 않음) | 전 노선 × 여러 날짜의 합성 기록을 실제 팩 2개(옛 판·새 판)에서 펼쳐 뜻이 같은지 견주는 Dart 시험. 판 릴리스 절차(§4.4)에서 돎 |
-| 4 | manifest 최소 앱 빌드 | 없음(§4.3·§4.5) | `manifest.json`에 `min_app_build`, 앱이 자기 빌드보다 큰 값을 보면 팩을 받지 않고 앱 갱신 안내(`StartNeedsAppUpdate` 경로), 서명 대상에 포함 |
+| 4 | manifest 최소 앱 빌드 | 있음(10회차): `manifest.json`·`pack_meta`의 `min_app_build`, 앱은 자기 빌드보다 큰 값의 팩을 고르지 않고 자산 팩으로 돌아감(§3.6, §4.3). 매니페스트 안이라 서명 대상 | 내려받기(P1)에서 받지 않고 앱 갱신 안내(`StartNeedsAppUpdate` 경로) |
 
 함께 볼 것: `user.sqlite` 이관 단계(`schemaSteps`)는 1 → 2(외래 키, 2026-12-04) 한 번 쓰였고, 스키마 1의 표 정의를 시험(`user_schema_test.dart`)에 못 박아 「옛 스키마 파일로 올리기」의 기준으로 씁니다. 동결 판의 스키마도 같은 꼴로 남깁니다. 동결 절차(시드 동결 5단계)는 §4.2입니다.
 

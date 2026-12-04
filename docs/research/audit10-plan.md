@@ -97,3 +97,41 @@
 - `kana.json`의 「node:十国峠山頂」(じっこく)은 내부 키가 읽기에서 나와 고치면 ID가 바뀐다. W4에서 내부 키를 뗀 뒤 정리.
 - 地蔵岱 → 県立種鶏場前: 팩에 끝 범위가 없어 모든 날짜에 地蔵岱로 나온다(직전 판보다 나쁨). 컴파일 규칙 또는 개칭 날짜 근거가 필요.
 - W6의 나머지 몫은 손대지 않았다: 결정 2-3~2-13, 감시 12, 경고 49항목 가운데 하자 의심, why 없는 550행·읽는 코드 없는 41종, 나무위키 제목, 조사 held 28건.
+
+### W2 앱 쪽 스키마 (2026-12-04, fbb41deb와 그 뒤)
+
+한 일
+- 팩 읽기를 계약 위로: 스키마 4만 읽는다(`packSchemaVersion`은 `tools/schema.py`가 만든 `pack_contract.g.dart`의 값). 팩을 붙인 직후 `checkPackContract` 한 번(계약 표의 표·열, `pack_meta`의 스키마 판·최소 앱 빌드·기준 시점·기록 하한), 어긋나면 `PackUnavailable`. 표·열 탐침(`_hasTable`·`_hasColumn`·`_hasNames`·`sqlite_master`·`pragma_table_info`) 33줄과 NULL 대비 코드를 지웠다. 스키마 3을 읽는 길은 없다.
+- 기간 한 파일 `date/period.dart`: `NetPeriod`(4칸, `fromRow`만), `stateOfPeriod`·`stateOfSpan`·`stateOnDay`, `follows`·`precedes`·`overlap`, `coversAll`, `ranInYear`, `settledRange`·`nameEndDay`, `comparePeriods`·`sortByPeriod`. 선로망·선택기·화면 규칙·점수·소식의 그날 판정과 「끝 상한 == 시작 하한」을 이 함수로 돌렸다(R4B-21). 남은 날짜 비교는 `tools/check_boundaries.py`의 허용 목록에 파일마다 수와 사유로 적었다(21개 파일, `period.dart`는 제외).
+- 읽는 차례: 기간 표는 `ORDER BY valid_from_lo, valid_to_hi, rowid`. 순번이 뜻인 표는 순번으로(`route_link`는 `seq, extra, at`, `route_parallel`은 `from_seq, rowid`, 옛 갈래는 `id`). 「첫 등장 순서」에 기대던 한 칸의 소속·수명 행은 `Network`가 기간 순으로 세운다.
+- 그날 이름 규칙(사용자 결정 2026-12-04): 옛 이름의 끝이 범위일 때 한 해 안이거나 기준일 전에 끝나는 「정해진」 범위면 가장 늦은 날까지 옛 이름, 정해지지 않은 넓은 범위면 가장 이른 날부터 뒤 이름. 판정은 `nameEndDay` 한 곳.
+- 기준 시점·기록 하한을 팩에서(`PackMeta` → `NetworkData.asOf`·`floorDate`, 앱은 `floorYearProvider`). `defaultFloorDate`는 시험 기본값. `master.node` 읽기는 `pack_export_names.dart` 한 곳(경계 규칙 추가).
+- 팩 고르기: 매니페스트 `min_app_build`(S04)가 앱 빌드보다 크면 고르지 않음, 자산 팩과 판 이름이 같고 내용 해시가 다른 폴더 팩은 자산 팩 쪽(A22). 앱 빌드 `0.1.0+4`.
+- B06 나머지: 팩을 여는 중의 예외는 그 팩 폴더를 한 번 버리고 다시 고른다(계약 검사와 같은 길). 다시 실패하면 재시도 화면.
+- B03: 계통을 넘는 펼치기는 그날 길이 없을 때만 날짜 모름으로 내린다(한 방향 운행·정차로 막힌 날은 그대로 실패). 날짜 모름은 지금 있는 칸만으로 먼저 찾고, 없을 때만 모든 시대의 칸으로 찾는다. 실패 까닭을 `noPathOnDate`·`noPathEver`·`oneWay`로 가른다.
+- B04·B05(`route_resolver.dart` `expand()`·`_common`과 `tools/appsim.py`의 짝): 범위 날짜가 이설일에 걸치면 방향이 아니라 선형을 묻는다. 「모름」으로 답하면 두 선형이 함께 지나는 칸과 그 칸에 닿는 역만 남긴다. appsim은 `expand`의 합치기 조건(`dated` 변수 제거), `resolve_unknown` 두 갈래, 새 메서드 `_common`을 고쳤다(돌려 보지 못함, 문법만 확인. `core_parity_test`는 지금 기준 파일로 통과).
+- 결정 3-10c: 비시즌 행이 만들어진 범위(기준 시점 해의 다음 해 말) 뒤의 날은 보통 운행 달(`season_rule`)로 판정한다. 마지막 해에도 비시즌 행이 있는 칸에서, 그 날짜가 드는 달이 모두 운행 달 밖일 때만 비시즌이다.
+- 시험: `emptyPack()`(선언으로 만든 빈 팩)과 계약 시험 10개, 콜드 스타트의 팩 버리기 시험, core `period_test.dart`·`cross_route_test.dart`, 실제 팩 위의 불변식 `invariants_real_test.dart` 9개.
+- 이전 메모의 해 표기 고침: 범위 원문을 잘라 `[195`로 찍던 곳을 `yearLabel`로(`195?`).
+
+확인
+- core 448, store 284(+3 건너뜀), app 297(+15 건너뜀) 통과, 분석 지적 0. `check_boundaries.py` 위반 0, `mutate_dart.py --check` 91개 맞음(선택기의 범위 날짜 규칙은 `period.dart`로 옮긴 자리를 가리키게 고침, 변이를 시험이 잡음), `schema.py --check` 어긋남 0.
+- 실제 팩 불변식(판 2026-12-04.5): 이웃 역 쌍 78,452개가 저장 흐름으로 들어감, 그날 영업한 (노선, 칸, 날) 86,811개 가운데 그날 날짜로 못 넣는 것 0(다른 계통·이어서 넣은 것 38), 그날 열린 역 49,620개의 정차 기간·닿는 칸·이름 어긋남 0, 기간 km 행 15,845개(지금 km와 다른 값 404개)가 `Network`의 그날 거리와 같음, 계통 끝에서 끝까지 3,607개의 펼친 거리가 누적 km와 150 m 안, 계통을 넘는 쌍 5,828개 어긋남 0.
+- 직전 판 대조(d5c90f01 코드 + 판 .4 대 새 코드 + 판 .5, 전 노선 1,441개와 이어 그리기 129개 × 9개 날짜): 다른 파일 196개.
+  - 이름만 다른 (역, 날짜) 585개: 그날 이름 규칙으로 설명되는 (역, 옛 이름) 206묶음, 地蔵岱 7개(아래 남긴 것).
+  - 그 밖 51덩어리: W1의 정차 행(神明 10, 花園 11, メディカルセンター 10), 이전 메모 해 표기 13(`r_hirose_line` 2, `r_ogikubo_line` 10, `r_shimotsui_line` 1), R4B-21로 같은 범위 경계를 함께 쓰는 병주 토막이 합쳐진 것 7(`r_azumabashi_line`·`r_narihira_line`·`r_noto_line_hokuriku`·`r_takamatsu_line`·`r_wada_line`·`r_yashiro_line`).
+  - B03~B05·계절 운행·읽는 차례 고침 뒤에 다시 낸 덤프는 그 앞 덤프와 같다(화면 변화 0).
+- 그날 이름 규칙으로 바뀌는 이름 행은 일본어 기준 273행(역 271, 노선 2). 목록과 대조 출력은 연구 원자료 audit10/w2(`names_rule3_all.tsv`, `names_rule3_on_9_dates.tsv`, `other_diffs.txt`, `r4b21_follows_changes.diff`, `unread_columns.txt`).
+
+설계와 다르게 한 곳
+- `edge_attr`·`edge_life`·`denominator_unit`은 팩에 든 차례(`rowid`)로 읽는다. 전체 목록의 차례가 노선을 따라가는 차례로 14곳에서 쓰이기 때문이다. 한 칸 안의 차례는 `Network`가 기간 순으로 세운다.
+- 기간이 빈 이름 행(지금 이름)은 4칸으로 고르지 않고 맨 뒤 후보로 둔다: 첫 이름 행보다 앞선 날과 이름 행 사이의 빈 날에도 지금 이름이 나온다.
+- `precedes`를 더했다(설계에는 `follows`·`overlap`만).
+- `core_parity_test`의 `periodKm`은 꺼 둔 채다. appsim에 기간 km가 없고 기준 파일을 다시 만들 수 없어, 기간 km는 팩의 행과 직접 견준다(위 불변식).
+
+남긴 것
+- 地蔵岱 → 県立種鶏場前: 판 .5의 행이 `地蔵岱 1930-04-01 ~ (끝 없음)`이라 앱 규칙으로는 1930년 뒤 모든 날짜 화면이 地蔵岱다(직전 판은 1960년대부터 県立種鶏場前). 끝 범위가 팩에 있어야 풀린다(W1 남긴 것과 같은 항목, 컴파일 쪽·W6).
+- appsim에 짝이 없는 것: B03의 날짜 모름 규칙(`expand_line`은 「오늘의 길」 그대로), 그날 이름 규칙(appsim의 이름 고르기), 결정 3-10c. 빌드 검사가 그 차이를 밟는 날짜·경로를 쓰지 않아 지금은 드러나지 않는다.
+- 앱이 읽지 않는 팩 열(이름 대조로 뽑은 목록, 83열): 기간 원문 `valid_from`·`valid_to`(13개 표), 출처·점검 열(`source`·`checked`·`quality`·`flow_source`·`reading_source`·`source_title`·`geometry_source`), `legal_abolition`·`last_service` 3칸씩(`archive_line`·`archive_stop`·`edge_life`·`closed_section`), `route.closed_from` 3칸·`map_coverage`·`via_nodes`, `line_period.kana`·`name_ja`, `node.group_id`·`kind`·`pref`, `edge.route_only`·`seed_line`, `edge_attr.denominator_class`, `denominator_unit.certainty`, `edge_life.close_reason`, `edge_pref.approx`, `map_marker.abolished_lo`·`abolished_hi`·`bearing`, `station_platform.cluster_id`, `bus_section.pattern`·`stop_ja`, `line.rule_class`(시험만 읽음). 빼는 일은 하지 않았다.
+- 내려받기(P1)에서 최소 앱 빌드가 높은 팩을 받지 않고 앱 갱신을 안내하는 화면은 없다(내려받기 자체가 아직 없음).
+- 올가미 모양 계통(`r_port_island_line`·`r_yukarigaoka_line`)에서 고리 밖 역으로 한 바퀴를 펼치면 고리 부분만 나온다(DESIGN §2.8 G 그대로). 불변식 시험은 고리로 본다.
