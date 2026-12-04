@@ -456,7 +456,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 | 규칙 | 내용 |
 |---|---|
-| 원본 폴더 | 출처마다 `data/imports/<출처>/` (`noritsubushi`, `stationdb`, `wiki`, `wikidata`, `namuwiki`, `n02`, `n03`, `n05`, `osm`, `glyphs`). 공개하지 않는 내부 번호표 `id_map.json`만 바로 아래. git에 넣지 않습니다. 판, 받은 날, 해시는 `data/sources.lock` |
+| 원본 폴더 | 출처마다 `data/imports/<출처>/` (`noritsubushi`, `stationdb`, `wiki`, `wikidata`, `namuwiki`, `n02`, `n03`, `n05`, `osm`, `glyphs`). git에 넣지 않습니다. 판, 받은 날, 해시는 `data/sources.lock`. 공개 ID 표는 원천이 아니라 추적 파일 `data/ids/id_map.json` |
 | 값의 출처 | `data/source`의 값마다 `source` 태그를 둡니다 (예: km `noritsubushi`, 좌표 `station_database`·`n02`·`n05`·`wikidata`·`hand`). 이름의 `source`는 근거이고, 나무위키 제목이 있으면 규칙과 같아도 `namuwiki` |
 | 선형 | 출처별 파일 `data/source/geometry/n02.yaml`(N02 2020·2024판, CC BY 4.0), `n02_legacy.yaml`(2005·2008·2015판, 商用可), `n05.yaml`(N05 2024판, 非商用), `osm.yaml`(ODbL 1.0). 조건은 `geometry/LICENSE.md` |
 | 선형 고르기 | edge마다 하나: N02 최신 판부터 → OSM → N05. 폐선의 OSM 경로는 N05와 대조해 받아들이고(`overrides/closed_geometry.json`), 그래도 선이 없거나 끝이 역에서 300m 넘게 떨어지면 N05 (`data/README.md`) |
@@ -481,9 +481,19 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 **지금의 ID** (동결 전)
 
-`data/source`는 시드 생성기가 판마다 다시 씁니다. `gen_source.py`는 내부 키를 공개하지 않는 표 `data/imports/id_map.json`(내부 키 → 공개 이름)으로 바꿉니다. 그런데 그 표의 키는 `uid()`가 **선착순**으로 매기는 내부 키입니다 (같은 이름이면 `g_aino_2`, `g_asahi_3`처럼 뒤에 번호). 같은 이름 항목이 앞에 끼면 내부 키가 밀려 공개 ID가 다른 실체에 붙습니다. 생성이 멈추는 것은 표에 없는 키일 때뿐입니다. edge도 일련번호라 역 하나만 끼워도 번호가 밀립니다.
+`data/source`는 시드 생성기가 판마다 다시 씁니다. 공개 ID는 추적 파일 `data/ids/id_map.json`(내부 키 → 공개 ID)에서 옵니다. 내부 키는 원천 개체의 변하지 않는 열쇠입니다 (10회차 결정 3-1).
 
-표에 없는 새 항목이 생기면 `gen_source.py`가 멈춥니다. 새 노선을 넣을 때는 `NORIORI_NEW_IDS=1 bash tools/all.sh`로 내부 키를 그대로 낸 뒤 `tools/new_ids.py`가 영어 이름 ID를 표에 더합니다. 겹치면 회사 약칭, 노선 이름 순으로 붙이고, 그래도 겹치면 멈춥니다.
+| 종류 | 내부 키 |
+|---|---|
+| 노드 | 묶음 대표 열쇠: `s<station_database 번호>:<계열>`, station_database에 없는 역은 `x<계열>:<원천 표 이름>`, 옛 노선 표 역은 `o<계열>:<이름>` (같은 열쇠가 노선 안에 다시 나오면 `#n`, N05 점이 1.5 km 넘게 떨어지면 `@n`). 역 이전 옛 자리는 수집 행(`wiki_insert_moves.json`)의 `id`가 공개 ID라 표를 거치지 않음 |
+| 노선 | `<계열>\|<노선 이름>` |
+| 계통 | `<노선 열쇠>\|main`, 지선·옛 선로 계통은 `<노선 열쇠>\|<첫 부품 번호>` |
+| 사업자 | `o_<회사 코드>`, 계열은 `family` |
+| 열람 전용 | 생성기의 원천 열쇠(`a_` + 노선 이름·노선 ID와 역 이름의 해시) |
+
+읽기는 내부 키에 들지 않습니다. 읽기를 고쳐도, 같은 이름 항목이 앞에 끼어도 공개 ID는 그대로입니다. 예전에는 내부 키가 읽기 로마자와 선착순 번호(`_2`)라 읽기 행을 고치거나 빼면 ID가 바뀌었고, 열람 전용 ID는 직전 커밋의 `data/source`(`git show HEAD:`)에 기댔습니다. 같은 내부 키가 두 번 나오거나 두 내부 키가 같은 공개 ID를 받으면 생성이 멈춥니다. 표에 있지만 이번 빌드에 나오지 않는 옛 공개 ID는 `retired`에 두어 새 항목에 다시 주지 않습니다. edge는 일련번호라 역 하나만 끼워도 번호가 밀립니다.
+
+표에 없는 새 항목이 생기면 `gen_source.py`(노드·노선·계통·사업자)나 `gen_extra.py`(열람 전용)가 멈춥니다. 새 노선을 넣을 때는 `NORIORI_NEW_IDS=1 bash tools/all.sh`로 표에 없는 항목을 임시 ID(접두사 + `k` + 열쇠 해시, 열람 전용은 규칙 ID)로 낸 뒤 `tools/new_ids.py`가 영어 이름 ID를 표에 더합니다. 겹치면 회사 약칭, 노선 이름 순으로 붙이고, 그래도 겹치면 멈춥니다. 동결 전 개명(`data/overrides/id_rename.json`)은 표에 이미 들어 있고, 그 파일은 감사가 옛 ID를 옮겨 보는 데와 열람 전용 ID 재사용을 막는 데만 씁니다.
 
 **1.0.0 전 시험판(v0.x) 사이에는 ID와 기록을 맞추지 않습니다** (실제 사용자가 없음, 사용자 결정 2026-12-01). 아래는 1.0.0 동결 때부터입니다.
 
@@ -493,7 +503,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 1. ID 정리(열람 전용 해시 ID, 환승 묶음 해시 ID, `_b` 꼬리)는 2026-11-04에 끝났습니다.
 2. `gen_source.py`의 마지막 결과를 `data/source`로 확정합니다. 이후 ID는 이 파일에 고정되고 빌드가 새로 매기지 않습니다.
 3. `data/overrides`를 `data/source`에 흡수합니다.
-4. `gen_source.py`는 이후 `candidates/`에 차이만 제안합니다. `all.sh`는 시드 전용으로 남깁니다. `id_map.json`은 더 쓰지 않습니다.
+4. `gen_source.py`는 이후 `candidates/`에 차이만 제안합니다. `all.sh`는 시드 전용으로 남깁니다. `data/ids/id_map.json`은 동결 판(`ids.lock`)의 근거가 됩니다.
 5. `ids.lock`을 만듭니다. 노드, 노선, 계통, 운행 계통, 사업자, 열람 전용 ID의 추가 전용 목록과 은퇴 목록입니다. 역 묶음, 환승 묶음, 내부 ID는 사용자 기록에 저장하지 않으므로 넣지 않습니다.
 
 **검사**

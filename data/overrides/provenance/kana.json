@@ -358,5 +358,6 @@
 "node:工業高校前": "ja.wikipedia 「工業高校前駅」 정보 상자 よみがな 「こうぎょうこうこうまえ」 + station_database station.csv 工業高校前(十和田観光電鉄) name_kana 「こうぎょうこうこうまえ」 + railforum 기간 목록(昭和) p94 「工業高校前 こうぎょうこうこうまえ」 青森十和田市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「こうぎょうこうこうまえ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) (이름 단위 대조: 같은 이름의 다른 역 문서일 수 있음)〕",
 "node:上町三丁目": "근거 중간 하나: railforum 기간 목록(昭和) p1729 「上町三丁目 かみまちさんちょうめ」 高知高知市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かみまちさんちょうめ」 일치(railforum)〕",
 "node:川袋": "근거 중간 하나: railforum 기간 목록(昭和) p704 「川袋 かわぶくろ」 神奈藤沢市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かわぶくろ」 일치(railforum)〕",
-"node:バザー会場前": "근거 중간 하나: railforum 기간 목록(昭和) p683 「バザー会場前(臨) ばざーかいじょうまえ」 神奈横浜市中区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ばざーかいじょうまえ」 일치(railforum)〕"
+"node:バザー会場前": "근거 중간 하나: railforum 기간 목록(昭和) p683 「バザー会場前(臨) ばざーかいじょうまえ」 神奈横浜市中区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ばざーかいじょうまえ」 일치(railforum)〕",
+"node:十国峠山頂": "회사 누리집 jukkoku-cable.jp 'JUKKOKU PASS'·'JUKKOKUTOUGE' + ja.wikipedia 十国峠十国鋼索線 주석 'じっこくではない' (연구 원자료 audit10/R1_relay)"
 }

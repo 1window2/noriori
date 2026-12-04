@@ -1,16 +1,20 @@
 # -*- coding: utf-8 -*-
-# 새로 들어온 항목의 공개 ID를 영어 이름으로 매겨 data/imports/id_map.json에 더한다 (ARCHITECTURE §4.2)
-# 순서: NORIORI_NEW_IDS=1 bash tools/all.sh (내부 키를 그대로 냄) -> python3 -I tools/new_ids.py -> bash tools/all.sh
+# 새로 들어온 항목의 공개 ID를 영어 이름으로 매겨 data/ids/id_map.json(추적 파일)에 더한다 (ARCHITECTURE §4.2)
+# 순서: NORIORI_NEW_IDS=1 bash tools/all.sh (표에 없는 내부 키는 임시 ID로 냄) -> python3 -I tools/new_ids.py -> bash tools/all.sh
+# 표의 열쇠는 원천 개체의 변하지 않는 열쇠(내부 키)라 읽기를 고쳐도 공개 ID는 그대로다 (10회차 결정 3-1)
 # 규칙: 접두사 뒤에 영어 이름. 겹치면 회사 약칭, 그다음 노선 이름을 붙인다. 그래도 겹치면 멈추고 손으로 정한다. 숫자·해시·_b 꼬리는 쓰지 않는다
 import sys,os,re,json,collections,unicodedata
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-P=os.path.join(IMP,'id_map.json')
+P=os.path.join(ROOT,'data','ids','id_map.json')
 M=json.load(open(P,encoding='utf-8'))
-NEW=json.load(open(os.path.join(CAND,'new_ids.json'),encoding='utf-8'))
-# 손으로 정해 이미 표에 넣은 키는 건너뛴다
-NEW=[x for x in NEW if x not in M['ids']]
-if not NEW:print('새 ID 없음');sys.exit(0)
+# gen_source가 낸 임시 ID → [종류, 내부 키]. 손으로 정해 이미 표에 넣은 내부 키는 건너뛴다
+KEY={t:v for t,v in json.load(open(os.path.join(CAND,'new_ids.json'),encoding='utf-8')).items() if v[1] not in M[v[0]]}
+NEW=list(KEY)
+# gen_extra가 규칙으로 매긴 열람 전용 ID(원천 열쇠 → 공개 ID)는 그대로 표에 옮긴다
+_na=os.path.join(CAND,'new_archive_ids.json')
+NEWA={k:v for k,v in (json.load(open(_na,encoding='utf-8')) if os.path.exists(_na) else {}).items() if k not in M['archive']}
+if not NEW and not NEWA:print('새 ID 없음');sys.exit(0)
 def slug(s):
     s=unicodedata.normalize('NFKD',s or '').encode('ascii','ignore').decode().lower().replace("'",'').replace('&',' and ')
     return re.sub(r'[^a-z0-9]+','_',s).strip('_')
@@ -22,7 +26,7 @@ for r in load('names'):
 def short(s):
     for _ in range(2):s=re.sub(r'_(company|corporation|electric_railway|electric_railroad|railway|railroad|electric_tramway|tramway|kotsu|transportation|bus|smelting_and_refining|kaihatsu|denki_tetsudo)$','',s)
     return s
-taken=set(M['ids'].values())
+taken={v for m_ in M.values() if isinstance(m_,dict) for v in m_.values()}|set(M['retired'])
 lines={l['id']:l for l in load('lines')}
 ops={o['id']:o for o in load('operators')}
 routes={r['id']:r for r in load('routes')}
@@ -36,12 +40,12 @@ def put(k,cands):
     for c in cands:
         if c and c not in taken and IDOK.fullmatch(c):taken.add(c);out[k]=c;return
     bad.append((k,cands))
-PUBOPS={v for v in M['ids'].values() if v.startswith('o_')}
+PUBOPS=set(M['operator'].values())
 def fam_op(f):
     # 노선의 family가 이미 공개 꼴(posaka_municipal_transportation_bureau)이면 그 사업자 ID를 그대로 쓴다
-    o=(out.get('o_'+f[1:]) or M['ids'].get('o_'+f[1:]) or ('o_'+f[1:] if 'o_'+f[1:] in PUBOPS else None)) if f and f!='jr' else None
+    o=(out.get('o_'+f[1:]) or M['operator'].get('o_'+f[1:]) or ('o_'+f[1:] if 'o_'+f[1:] in PUBOPS else None)) if f and f!='jr' else None
     return o if o and short(o[2:]) else None
-def tail(i):return (out.get(i) or M['ids'].get(i) or i or '')[2:]
+def tail(i):return (out.get(i) or i or '')[2:]
 # 사업자 -> 노선 -> 역 -> 계통 순서. 뒤의 것이 앞의 이름을 쓴다
 for k in sorted(x for x in NEW if x.startswith('o_')):
     put(k,['o_'+slug(EN.get(('operator',k)))])
@@ -67,6 +71,9 @@ if bad or left:
     raise SystemExit(f'공개 ID를 정하지 못한 항목 {len(bad)}개 (남은 {len(left)}개). 이름 규칙에 맞게 손으로 정하세요')
 v=list(out.values())
 assert not [x for x in v if re.search(r'_9[0-9a-f]{6}|_\d{5}',x)],[x for x in v if re.search(r'_9[0-9a-f]{6}|_\d{5}',x)][:5]
-M['ids'].update(out);M['family'].update(fam)
+for t,p_ in out.items():M[KEY[t][0]][KEY[t][1]]=p_
+dupa=[v for v in NEWA.values() if v in taken]
+if dupa:raise SystemExit(f'열람 전용 ID가 표의 ID와 겹칩니다: {dupa[:20]}')
+M['archive'].update(NEWA);M['family'].update(fam)
 json.dump(M,open(P,'w',encoding='utf-8'),ensure_ascii=False,indent=0,sort_keys=True)
-print('새 ID',len(out),collections.Counter(x.split('_')[0] for x in out.values()),'예',v[:8])
+print('새 ID',len(out),'열람 전용',len(NEWA),collections.Counter(x.split('_')[0] for x in out.values()),'예',v[:8])

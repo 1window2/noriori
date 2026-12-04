@@ -2,7 +2,8 @@
 
 | 폴더·파일 | 내용 | 누가 쓰나 |
 |---|---|---|
-| `imports/` | 원천 스냅샷. 출처마다 폴더 하나 (`noritsubushi`, `stationdb`, `wiki`, `wikidata`, `namuwiki`, `n02`, `n03`, `n05`, `osm`, `glyphs`). 공개하지 않는 내부 번호표 `id_map.json`만 바로 아래에 있음. 재배포하지 않아 저장소에 없음 | 수집 도구 |
+| `imports/` | 원천 스냅샷. 출처마다 폴더 하나 (`noritsubushi`, `stationdb`, `wiki`, `wikidata`, `namuwiki`, `n02`, `n03`, `n05`, `osm`, `glyphs`). 재배포하지 않아 저장소에 없음 | 수집 도구 |
+| `ids/id_map.json` | 공개 ID 표(내부 키 → 공개 ID). 내부 키는 원천 개체의 변하지 않는 열쇠이고 읽기는 들지 않음(아래 「공개 ID」). 추적 파일 | `gen_source.py`·`gen_extra.py`가 읽고 `new_ids.py`가 더함 |
 | `candidates/` | 도구가 만든 후보와 보고서. 저장소에 없음 | 기계 |
 | `overrides/` | 사람이 정한 값 (읽기, 노선·사업자 한글 이름, 운전 계통, 옛 폐선 구간 이력, 끼워 넣을 옛 역 목록, 판의 기준일, 역 좌표, 선형 검사 예외). 생성기 안에 있던 손 보정 표는 `hand_tables.json`에 표마다 설명과 함께 있음 | 사람 |
 | `sources.json` | 출처 목록과 켜고 끄는 스위치. 끄고 다시 빌드하면 그 출처의 값이 빠짐. 필수 출처(노리츠부시, station_database, 위키백과)를 끄면 빌드가 멈춤 | 사람 |
@@ -91,7 +92,7 @@ python3 -I tools/status.py
   - `tools/audit_db.py` K226: 이름·읽기 손 표(`kana.json`·`kana_est.json`·`old_names.json`·`old_names_kana.json`·`lines_kana.json`·`lines_ko.json`·`operators_ko.json`·`names_ko.json`)의 열쇠는 생성기나 컴파일이 적어도 한 번 찾아야 합니다. 생성기·컴파일이 값을 찾은 열쇠를 `data/candidates/override_read_<도구>.json`에 적고(`tools/rules.py` `Traced`), 생성을 돌린 빌드에서 한 번도 찾지 않은 열쇠를 오류로 셉니다.
   - `tools/dev/entity_diff.py`: `removed.json`의 만료된 사유 행(다시 생긴 실체, 기준판에 없던 것)은 실패입니다.
   - `tools/dev/regression/run.py`: 회귀 사례표에 판정 내용이 같은 사례가 둘이거나 `normal` 칸이 있으면 실패입니다(같은 판정은 `same_as`로 합치고, 규칙상 정상으로 닫은 사례는 `docs/research/regression-cases-archive.json`으로 옮김).
-- 이름 열쇠 읽기 표(`kana.json`·`kana_est.json`의 `node:이름`·`line:이름`)의 읽기는 공개 ID 내부 키(`data/imports/id_map.json`의 열쇠)의 입력이기도 합니다. 값이 ID 열쇠 읽기(`node_fix.json` kana, `old_names_kana.json`)와 같아 보여도 지우면 `id_map`에 없는 ID가 생깁니다.
+- 이름 열쇠 읽기 표(`kana.json`·`kana_est.json`의 `node:이름`·`line:이름`)는 표시 읽기에만 쓰입니다. 공개 ID 내부 키에는 읽기가 들지 않아(10회차 결정 3-1) 읽기 행을 고치거나 지워도 ID는 그대로입니다. 같은 노드에 ID 열쇠 읽기(`node_fix.json` kana, `old_names_kana.json`)가 있으면 그쪽이 먼저라, 이름 열쇠 행은 같은 이름의 다른 노드·열람 전용 역·옛 이름에 쓰일 때만 남깁니다.
 - `source_patch/<모듈>/*.yaml`의 행도 손 보정이라 행마다 `why`가 있어야 합니다. `why` 없이 들어와 있던 행은 기준 목록에 행 지문(`source_patch/<모듈>/<파일>` → 행 내용 해시)으로 묶어 두었고, 새 행이나 고친 행은 `why`가 없으면 검사가 멈춥니다.
 - 보정 행의 칸 이름이 `tools/` 코드 어디에도 따옴표 글자로 나오지 않으면 읽는 코드가 없는 칸입니다. 지금까지의 칸은 기준 목록 `_unread_fields`(`파일:칸`)에 두었고 새 칸은 검사가 멈춥니다. 메모는 `_`로 시작하는 이름이나 `note` 칸에 적습니다.
 - 컴파일과 생성은 `provenance/`를 읽지 않습니다. `remap_edges.py`만 보정 폴더 전체에서 구간 번호를 찾으므로 곁 파일에는 구간 번호(`e_` + 숫자 6자리)를 적지 않습니다.
@@ -194,4 +195,4 @@ python3 -I tools/osm_fetch.py railbed                            # OSM 폐선 �
 4. `overrides/node_fix.json`의 `lat`, `lon`. 원천에 좌표가 없는 신호장, 연락선 분기, 옛 역입니다. `pos_src`에 출처, `pos_note`에 근거를 적습니다. 생성기가 만들지 않고 `overrides/source_patch/nodes`로 넣은 노드는 node_fix가 닿지 않으므로 같은 노드의 `source_patch/positions` 행에 좌표·`quality`·`source`를 적습니다(손 판독은 `hand`). node_fix의 `"kana": null`은 다른 이름에서 가져온 틀린 읽기를 지우라는 뜻이고, 그 읽기로 만든 한국어·영어 이름도 지워 일본어 표기 그대로(`ja_as_is`)가 됩니다.
 5. `gen_geometry.py`가 옮긴 값. 보간 좌표와 지금 서지 않는 옛 역은 N02 선로 위 km 지점으로, 역 이전(`overrides/moved.json`)의 옛 역은 이전 전 N02 판의 승강장으로 옮깁니다.
 
-공개 ID는 영어 이름입니다 (ARCHITECTURE §4.2). 새 노선을 넣어 표에 없는 ID가 생기면 `gen_source.py`가 멈춥니다. 그때는 `NORIORI_NEW_IDS=1 bash tools/all.sh`로 내부 키를 그대로 내고, `python3 -I tools/new_ids.py`로 영어 이름 ID를 `imports/id_map.json`에 더한 뒤 `bash tools/all.sh`를 다시 돌립니다. 시드를 동결할 때 `ids.lock`을 만듭니다. 계통별 표 km 대조는 `candidates/n_routes.json`이 있을 때만 `compile.py`가 합니다.
+공개 ID는 영어 이름입니다 (ARCHITECTURE §4.2). 표는 추적 파일 `ids/id_map.json`이고, 열쇠(내부 키)는 원천 개체의 변하지 않는 열쇠입니다: 노드는 묶음 대표 열쇠(`s<station_database 번호>:<계열>`, `x<계열>:<원천 표 이름>` 등), 노선은 `<계열>|<노선 이름>`, 계통은 `<노선 열쇠>|main` 또는 `|<첫 부품 번호>`, 사업자는 `o_<회사 코드>`, 열람 전용(`archive`)은 생성기의 원천 열쇠(`a_`+해시). 읽기는 열쇠에 들지 않아 읽기를 고쳐도 ID가 바뀌지 않습니다. 지금 빌드에 나오지 않는 옛 공개 ID는 `retired`에 두어 다시 주지 않습니다. 새 노선을 넣어 표에 없는 항목이 생기면 `gen_source.py`(열람 전용은 `gen_extra.py`)가 멈춥니다. 그때는 `NORIORI_NEW_IDS=1 bash tools/all.sh`로 임시 ID를 내고, `python3 -I tools/new_ids.py`로 영어 이름 ID를 `ids/id_map.json`에 더한 뒤 `bash tools/all.sh`를 다시 돌립니다. 시드를 동결할 때 `ids.lock`을 만듭니다. 계통별 표 km 대조는 `candidates/n_routes.json`이 있을 때만 `compile.py`가 합니다.
