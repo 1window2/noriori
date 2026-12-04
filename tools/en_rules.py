@@ -178,7 +178,7 @@ def ekiguchi(ja,kana,known):
 # 前 앞의 시설 낱말은 하이픈 소문자로 나눈다(Akado-shogakko-mae). 공식 이름 다수 꼴 (5회차 규칙 설계 2026-11-24)
 INST=sorted((('病院','びょういん','byoin'),('市役所','しやくしょ','shiyakusho'),('区役所','くやくしょ','kuyakusho'),('役所','やくしょ','yakusho'),
              ('小学校','しょうがっこう','shogakko'),('中学校','ちゅうがっこう','chugakko'),('学校','がっこう','gakko'),('高校','こうこう','koko'),
-             ('大学','だいがく','daigaku'),('車庫','しゃこ','shako'),('交差点','こうさてん','kosaten'),('神社','じんじゃ','jinja'),('郵便局','ゆうびんきょく','yubinkyoku')),
+             ('大学','だいがく','daigaku'),('車庫','しゃこ','shako'),('交差点','こうさてん','kosaten'),('神社','じんじゃ','jinja'),('郵便局','ゆうびんきょく','yubinkyoku'),('競技場','きょうぎじょう','kyogijo')),
             key=lambda t:len(t[0]),reverse=True)
 def mae(ja,kana,known):
     """〇〇前 정류장 → 「〇〇-mae」(앞에 하이픈이 있어도 붙인다, 공식 이름 16/28). 駅前는 ekimae가 먼저 다룬다"""

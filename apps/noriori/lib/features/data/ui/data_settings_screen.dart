@@ -7,6 +7,7 @@ import '../controller/backup_controller.dart';
 import '../controller/export_controller.dart';
 import 'deleted_screen.dart';
 import 'format.dart';
+import 'merge_preview_dialog.dart';
 import '../../../app/log.dart';
 
 /// 백업 파일 내보내기를 가리키는 표. CSV 2종은 [ExportKind]로 가린다.
@@ -116,8 +117,84 @@ class DataSettingsScreen extends ConsumerWidget {
             subtitle: Text(context.t.importing.entryHint),
             onTap: () => context.push('/settings/data/import'),
           ),
+          const ClosedCopiesSection(),
         ],
       ),
+    );
+  }
+}
+
+/// 닫은 격리 사본 (docs/research/audit9-2-app-retention-design.md §3.3). 복원 전용 화면을 닫은 뒤에도
+/// [keepDays]일 동안 여기서 기록을 살리거나 내보낼 수 있다. 없으면 아무것도 그리지 않는다.
+class ClosedCopiesSection extends ConsumerStatefulWidget {
+  const ClosedCopiesSection({super.key});
+
+  @override
+  ConsumerState<ClosedCopiesSection> createState() => _ClosedCopiesSectionState();
+}
+
+class _ClosedCopiesSectionState extends ConsumerState<ClosedCopiesSection> {
+  bool _busy = false;
+
+  /// [failed]는 실패했을 때 알릴 말이다. 없으면 기록만 남긴다(지우지 못한 사본은 목록에 그대로 남는다).
+  Future<void> _work(Future<void> Function() job, {String? failed}) async {
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      await job();
+    } on Object catch (error) {
+      logFailure('격리 사본 작업 실패', error);
+      if (failed != null) messenger.showSnackBar(SnackBar(content: Text(failed)));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _export(QuarantineCopy copy) {
+    final messenger = ScaffoldMessenger.of(context);
+    final t = context.t.data;
+    return _work(
+      () async {
+        final count = await ref.read(backupControllerProvider.notifier).exportCopies([copy]);
+        messenger.showSnackBar(SnackBar(content: Text(t.exported(n: count))));
+      },
+      failed: t.exportFailed,
+    );
+  }
+
+  Future<void> _delete(QuarantineCopy copy, String name) => _work(() async {
+        if (!await confirmDeleteForever(context, name)) return;
+        ref.read(backupControllerProvider.notifier).deleteClosedCopy(copy);
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    final copies = ref.watch(closedCopiesProvider);
+    if (copies.isEmpty) return const SizedBox.shrink();
+    final t = context.t.data;
+    final folder = ref.watch(backupControllerProvider).folder;
+    final writable = folder != null && folder.granted;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(height: 1),
+        KeptHeader(title: t.closedCopies, hint: t.closedCopiesHint(days: keepDays)),
+        for (final copy in copies)
+          () {
+            // 닫은 시각을 모르면(표식을 쓰기 전에 닫은 사본) 격리한 시각을 적는다
+            final at = copy.closedAt ?? copy.quarantinedAt;
+            final name = at == null ? copy.name : formatTime(at);
+            return KeptTile(
+              title: name,
+              subtitle: copy.files.map((f) => f.uri.pathSegments.last).join(', '),
+              actions: [
+                (t.salvageShort, _busy ? null : () => _work(() => salvageWithPreview(context, ref, [copy]))),
+                (t.exportShort, _busy || !writable ? null : () => _export(copy)),
+                (t.delete, _busy ? null : () => _delete(copy, name)),
+              ],
+            );
+          }(),
+      ],
     );
   }
 }

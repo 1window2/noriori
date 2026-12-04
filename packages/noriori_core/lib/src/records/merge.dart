@@ -10,7 +10,11 @@ bool incomingWins({required int? local, required int incoming}) =>
 /// 보존 기간이 지난 삭제 표시는 로컬에 없으면 받지 않는다. 로컬은 그 표시를 이미 지웠고,
 /// 받으면 정리가 다시 지울 뿐이다. 로컬에 그 행이 있으면 여느 행처럼 시각으로 가린다:
 /// 오래 꺼 둔 기기의 살아 있는 행은 늦게 온 삭제에도 져야 한다.
+///
+/// 보관 기간([keepDays]일)이 지난 변경 내역은 로컬에 있든 없든 받지 않는다. 정리가 지운 내역이
+/// 옛 백업에서 되살아나지 않는다.
 bool incomingRowWins({required int? local, required UserRecord incoming, required int now}) {
+  if (isExpiredNote(incoming, now: now)) return false;
   if (local == null && isExpiredTombstone(incoming, now: now)) return false;
   return incomingWins(local: local, incoming: incoming.updatedAt);
 }

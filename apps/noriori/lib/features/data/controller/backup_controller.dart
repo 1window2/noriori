@@ -9,10 +9,12 @@ import 'package:path_provider/path_provider.dart';
 import '../../../app/session_providers.dart';
 import '../platform/channel_backup_folder.dart';
 import '../../../app/log.dart';
+import 'merge_offer.dart';
 
-export 'package:noriori_core/noriori_core.dart' show BackupNotice;
+export 'package:noriori_core/noriori_core.dart' show BackupNotice, keepDays;
 export 'package:noriori_store/noriori_store.dart'
-    show BackupCandidate, CandidateState, RestoreMerged, RestoreOutcome, RestoreRefused;
+    show BackupCandidate, CandidateState, RestoreMerged, RestoreOutcome, RestoreRefused, RestoreUnsaved;
+export 'merge_offer.dart';
 
 /// Android 클라우드 백업의 한계에 가까운가 (ARCHITECTURE §3.7). iOS는 OS 백업을 보장으로 치지 않아 알리지 않는다
 final osBackupLargeProvider = FutureProvider.autoDispose<bool>((ref) async {
@@ -81,7 +83,7 @@ final backupNoticeProvider = Provider<BackupNotice?>((ref) {
 });
 
 /// 자동 백업을 앱에 잇는다. 무엇을 쓰고 지울지는 store의 `AutoBackup`이 정한다.
-final class BackupController extends Notifier<BackupState> {
+class BackupController extends Notifier<BackupState> {
   Future<void>? _running;
 
   @override
@@ -109,7 +111,23 @@ final class BackupController extends Notifier<BackupState> {
       lastAt: last == null ? null : int.parse(last),
       failed: failed == 'true',
     );
+    // 보관 기간이 지난 스냅샷과 닫은 격리 사본을 지운다. 세션에 한 번이고, 실패해도 다음 시작이 다시 한다
+    await tidyKept().then<void>((_) {}, onError: (Object error) => logFailure('보관 기간 정리 실패', error));
     if (folder != null && folder.granted) await run();
+  }
+
+  bool get _granted => state.folder?.granted ?? false;
+
+  /// 스냅샷이 놓일 수 있는 자리. 고른 폴더와 앱 안 폴더다.
+  PremergeShelf get _shelf => PremergeShelf([
+        if (_granted) ref.read(backupFolderProvider),
+        ref.read(sessionProvider).premergeFolder,
+      ]);
+
+  /// 만든(닫은) 뒤 [keepDays]일이 지난 병합 전 스냅샷과 닫은 격리 사본을 지운다.
+  Future<void> tidyKept() async {
+    ref.read(sessionProvider).dropExpiredQuarantine();
+    await _shelf.dropExpired(now: ref.read(nowProvider)());
   }
 
   /// 폴더를 고르면 바로 한 번 돈다. 재설치 뒤라면 여기서 병합 복원을 알게 된다.
@@ -166,13 +184,12 @@ final class BackupController extends Notifier<BackupState> {
     }
   }
 
-  /// 병합 직전 스냅샷을 쓰는 길 (ARCHITECTURE §3.7). 폴더를 고르지 않았거나 권한을 잃었으면 null이다.
-  PremergeSnapshot? get premerge {
-    final folder = state.folder;
-    if (folder == null || !folder.granted) return null;
+  /// 병합 직전 스냅샷을 쓰는 길 (ARCHITECTURE §3.7). 폴더를 골랐으면 그 폴더에, 고르지 않았거나
+  /// 권한을 잃었으면 앱 안 폴더에 쓴다. 스냅샷 없는 병합은 없다.
+  PremergeSnapshot get _premerge {
     final session = ref.read(sessionProvider);
     return PremergeSnapshot(
-      folder: ref.read(backupFolderProvider),
+      folder: _granted ? ref.read(backupFolderProvider) : session.premergeFolder,
       records: session.records,
       edition: session.pack.edition,
       appBuild: session.appBuild,
@@ -183,36 +200,85 @@ final class BackupController extends Notifier<BackupState> {
   BackupRestore get _restore => BackupRestore(
         folder: ref.read(backupFolderProvider),
         records: ref.read(sessionProvider).records,
-        premerge: premerge,
+        premerge: _premerge,
       );
 
   Future<List<BackupCandidate>> candidates() => _restore.candidates();
 
-  /// 폴더 밖에서 고른 백업 파일을 합친다.
-  Future<RestoreOutcome> restoreFile(String name, String text) async {
-    final outcome = await _restore.mergeText(name, text);
+  /// 폴더의 백업 파일을 병합하면 달라지는 것. 고를 수 없는 파일이면 null이다. 아무것도 쓰지 않는다.
+  Future<MergeOffer?> offer(String name) async {
+    final contents = (await _restore.read(name)).contents;
+    return contents == null ? null : offerContents(contents);
+  }
+
+  /// 폴더 밖에서 고른 백업 파일도 같다.
+  Future<MergeOffer?> offerFile(String name, String text) async {
+    final contents = _restore.readText(name, text).contents;
+    return contents == null ? null : offerContents(contents);
+  }
+
+  /// 전체판 CSV나 격리 사본에서 읽은 내용을 병합하면 달라지는 것.
+  Future<MergeOffer> offerContents(BackupContents contents) async {
+    final preview = await ref.read(sessionProvider).records.previewMerge(contents);
+    return MergeOffer(contents: contents, preview: preview, rows: await namePreviewRows(ref, preview));
+  }
+
+  /// 병합 전 스냅샷. 새것이 먼저다.
+  Future<List<SnapshotEntry>> snapshots() => _shelf.entries();
+
+  /// [entry]로 되돌리면 달라지는 것. 읽을 수 없는 스냅샷이면 null이다.
+  Future<MergeOffer?> offerRevert(SnapshotEntry entry) async {
+    final to = await _shelf.read(entry);
+    if (to == null) return null;
+    final preview = await ref.read(sessionProvider).records.previewRevert(to);
+    return MergeOffer(contents: to, preview: preview, rows: await namePreviewRows(ref, preview), revert: true);
+  }
+
+  Future<void> deleteSnapshot(SnapshotEntry entry) => _shelf.delete(entry);
+
+  /// 확인을 받은 병합(되돌리기)을 한다. 직전 기록을 스냅샷으로 남기지 못하면 하지 않는다.
+  /// 끝나면 자동 백업이 다시 돌아 안내를 지운다.
+  Future<RestoreOutcome> commit(MergeOffer offer) async {
+    final restore = _restore;
+    final outcome = offer.revert ? await restore.revertTo(offer.contents) : await restore.mergeContents(offer.contents);
     await run();
     return outcome;
   }
 
-  /// 병합한 뒤 다시 돌아 안내를 지운다.
-  Future<RestoreOutcome> restore(String name) async {
-    final outcome = await _restore.merge(name);
-    await run();
-    return outcome;
+  /// 격리 사본에서 읽을 수 있는 기록을 꺼내 병합 미리보기까지 만든다. 원본은 건드리지 않는다.
+  Future<({Salvaged salvaged, MergeOffer offer})> offerSalvage(List<QuarantineCopy> copies) async {
+    final salvaged = await salvageOffMain(copies);
+    return (salvaged: salvaged, offer: await offerContents(salvaged.contents));
   }
+
+  /// 아직 닫지 않은 격리 사본. 복원 전용 화면이 여기서 기록을 살린다.
+  List<QuarantineCopy> get openCopies => ref.read(sessionProvider).openQuarantine;
 
   /// 손상된 파일을 고른 폴더로 내보낸다. 사용자가 다른 도구로 살려 볼 수 있게 한다.
-  Future<int> exportQuarantined() async {
-    final session = ref.read(sessionProvider);
+  Future<int> exportQuarantined() => exportCopies(openCopies);
+
+  /// 닫은 격리 사본도 같은 이름 규칙으로 내보낸다.
+  Future<int> exportCopies(List<QuarantineCopy> copies) async {
     final folders = ref.read(backupFolderProvider);
     var count = 0;
-    for (final file in session.quarantined) {
-      final stamp = file.parent.uri.pathSegments.where((part) => part.isNotEmpty).last;
-      final name = file.uri.pathSegments.last;
-      await folders.writeBytes('quarantine-$stamp-$name', await file.readAsBytes());
-      count++;
+    for (final copy in copies) {
+      for (final file in copy.files) {
+        final name = file.uri.pathSegments.last;
+        await folders.writeBytes('quarantine-${copy.name}-$name', await file.readAsBytes());
+        count++;
+      }
     }
     return count;
   }
+
+  /// 닫은 격리 사본을 지운다. 되돌릴 수 없다.
+  void deleteClosedCopy(QuarantineCopy copy) {
+    ref.read(sessionProvider).deleteClosedQuarantine(copy.name);
+    ref.invalidate(closedCopiesProvider);
+  }
 }
+
+/// 닫은 격리 사본 (닫은 뒤 [keepDays]일 동안 둔다). 설정의 데이터 화면이 살리기·내보내기·삭제를 둔다.
+final closedCopiesProvider = Provider.autoDispose<List<QuarantineCopy>>(
+  (ref) => ref.watch(sessionProvider).closedQuarantine,
+);

@@ -942,11 +942,6 @@ class Translations$data$ko {
 	/// ko: '읽을 수 없는 파일'
 	String get fileUnreadable => '읽을 수 없는 파일';
 
-	/// ko: '(other) {$n건 복원}'
-	String merged({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
-		other: '${n}건 복원',
-	);
-
 	/// ko: '복원 불가 파일'
 	String get refused => '복원 불가 파일';
 
@@ -995,6 +990,61 @@ class Translations$data$ko {
 
 	/// ko: '내보낸 백업 파일 선택'
 	String get restoreFileHint => '내보낸 백업 파일 선택';
+
+	late final Translations$data$preview$ko preview = Translations$data$preview$ko._(_root);
+
+	/// ko: '병합 전 기록 저장 실패 · 기록 변경 없음'
+	String get unsaved => '병합 전 기록 저장 실패 · 기록 변경 없음';
+
+	/// ko: '되돌림 완료'
+	String get reverted => '되돌림 완료';
+
+	/// ko: '병합 전 기록'
+	String get snapshots => '병합 전 기록';
+
+	/// ko: '$days일간 보관'
+	String snapshotsHint({required Object days}) => '${days}일간 보관';
+
+	/// ko: '이때로 되돌리기'
+	String get snapshotRevert => '이때로 되돌리기';
+
+	/// ko: '삭제'
+	String get delete => '삭제';
+
+	/// ko: '완전히 삭제'
+	String get deleteTitle => '완전히 삭제';
+
+	/// ko: '$name · 복구 불가'
+	String deleteBody({required Object name}) => '${name} · 복구 불가';
+
+	/// ko: '이 파일에서 기록 살리기'
+	String get salvage => '이 파일에서 기록 살리기';
+
+	/// ko: '읽을 수 있는 기록만 현재 기록에 병합'
+	String get salvageHint => '읽을 수 있는 기록만 현재 기록에 병합';
+
+	/// ko: '(other) {살린 기록 $n건}'
+	String salvaged({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '살린 기록 ${n}건',
+	);
+
+	/// ko: '일부 기록 읽지 못함'
+	String get salvageUnreadable => '일부 기록 읽지 못함';
+
+	/// ko: '살릴 기록 없음'
+	String get salvageNone => '살릴 기록 없음';
+
+	/// ko: '보관 중인 손상 파일'
+	String get closedCopies => '보관 중인 손상 파일';
+
+	/// ko: '닫은 뒤 $days일간 보관'
+	String closedCopiesHint({required Object days}) => '닫은 뒤 ${days}일간 보관';
+
+	/// ko: '살리기'
+	String get salvageShort => '살리기';
+
+	/// ko: '내보내기'
+	String get exportShort => '내보내기';
 }
 
 // Path: importing
@@ -1097,11 +1147,6 @@ class Translations$importing$ko {
 
 	/// ko: 'noriori 전체 내보내기 파일 · 기록 $count건 중 없는 것만 추가'
 	String fullHint({required Object count}) => 'noriori 전체 내보내기 파일 · 기록 ${count}건 중 없는 것만 추가';
-
-	/// ko: '(other) {$n건 추가}'
-	String merged({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
-		other: '${n}건 추가',
-	);
 }
 
 // Path: ticket
@@ -1431,6 +1476,9 @@ class Translations$collection$ko {
 	/// ko: '$year년 폐지'
 	String closedYear({required Object year}) => '${year}년 폐지';
 
+	/// ko: '폐지 연도 미상'
+	String get closedUnknown => '폐지 연도 미상';
+
 	/// ko: '(other) {탄 지 $n년 뒤}'
 	String closedAfter({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
 		other: '탄 지 ${n}년 뒤',
@@ -1522,6 +1570,9 @@ class Translations$news$ko {
 
 	/// ko: '철도망 변경 내역'
 	String get history => '철도망 변경 내역';
+
+	/// ko: '기록 변경 내역: 최근 $days일'
+	String keep({required Object days}) => '기록 변경 내역: 최근 ${days}일';
 
 	/// ko: '확인'
 	String get ok => '확인';
@@ -1957,6 +2008,75 @@ class Translations$data$notice$ko {
 	String get noFolder => '백업 폴더 선택 필요';
 }
 
+// Path: data.preview
+class Translations$data$preview$ko {
+	Translations$data$preview$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: '병합 전 확인'
+	String get title => '병합 전 확인';
+
+	/// ko: '되돌리기 전 확인'
+	String get revertTitle => '되돌리기 전 확인';
+
+	/// ko: '추가'
+	String get added => '추가';
+
+	/// ko: '변경'
+	String get changed => '변경';
+
+	/// ko: '삭제'
+	String get deleted => '삭제';
+
+	/// ko: '되살림'
+	String get revived => '되살림';
+
+	/// ko: '병합'
+	String get merge => '병합';
+
+	/// ko: '되돌리기'
+	String get revert => '되돌리기';
+
+	/// ko: '취소'
+	String get cancel => '취소';
+
+	/// ko: '날짜'
+	String get date => '날짜';
+
+	/// ko: '노선'
+	String get line => '노선';
+
+	/// ko: '출발역'
+	String get from => '출발역';
+
+	/// ko: '도착역'
+	String get to => '도착역';
+
+	/// ko: '역'
+	String get station => '역';
+
+	/// ko: '거리'
+	String get distance => '거리';
+
+	/// ko: '이름'
+	String get name => '이름';
+
+	/// ko: '그 밖의 내용'
+	String get other => '그 밖의 내용';
+
+	/// ko: '$field: $before → $after'
+	String change({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}';
+
+	/// ko: '날짜 모름'
+	String get noDate => '날짜 모름';
+
+	/// ko: '바뀌는 기록 없음'
+	String get none => '바뀌는 기록 없음';
+}
+
 // Path: sources.n02
 class Translations$sources$n02$ko {
 	Translations$sources$n02$ko._(this._root);
@@ -2148,8 +2268,8 @@ class Translations$sources$openFreeMap$ko {
 	/// ko: 'OpenFreeMap'
 	String get name => 'OpenFreeMap';
 
-	/// ko: '배경 지도'
-	String get use => '배경 지도';
+	/// ko: '지도의 호수·강 (온라인)'
+	String get use => '지도의 호수·강 (온라인)';
 
 	/// ko: 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap'
 	String get terms => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap';
@@ -2467,7 +2587,6 @@ extension on Translations {
 			'data.fileRows' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건', ), 
 			'data.fileTooNew' => '앱 업데이트 필요',
 			'data.fileUnreadable' => '읽을 수 없는 파일',
-			'data.merged' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}건 복원', ), 
 			'data.refused' => '복원 불가 파일',
 			'data.exportQuarantined' => '손상된 파일 내보내기',
 			'data.exportHint' => '백업 폴더에 사본 저장',
@@ -2489,6 +2608,43 @@ extension on Translations {
 			'data.exportBackupHint' => '모든 기록을 파일 하나로 내보내기',
 			'data.restoreFile' => '파일에서 복원',
 			'data.restoreFileHint' => '내보낸 백업 파일 선택',
+			'data.preview.title' => '병합 전 확인',
+			'data.preview.revertTitle' => '되돌리기 전 확인',
+			'data.preview.added' => '추가',
+			'data.preview.changed' => '변경',
+			'data.preview.deleted' => '삭제',
+			'data.preview.revived' => '되살림',
+			'data.preview.merge' => '병합',
+			'data.preview.revert' => '되돌리기',
+			'data.preview.cancel' => '취소',
+			'data.preview.date' => '날짜',
+			'data.preview.line' => '노선',
+			'data.preview.from' => '출발역',
+			'data.preview.to' => '도착역',
+			'data.preview.station' => '역',
+			'data.preview.distance' => '거리',
+			'data.preview.name' => '이름',
+			'data.preview.other' => '그 밖의 내용',
+			'data.preview.change' => ({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}',
+			'data.preview.noDate' => '날짜 모름',
+			'data.preview.none' => '바뀌는 기록 없음',
+			'data.unsaved' => '병합 전 기록 저장 실패 · 기록 변경 없음',
+			'data.reverted' => '되돌림 완료',
+			'data.snapshots' => '병합 전 기록',
+			'data.snapshotsHint' => ({required Object days}) => '${days}일간 보관',
+			'data.snapshotRevert' => '이때로 되돌리기',
+			'data.delete' => '삭제',
+			'data.deleteTitle' => '완전히 삭제',
+			'data.deleteBody' => ({required Object name}) => '${name} · 복구 불가',
+			'data.salvage' => '이 파일에서 기록 살리기',
+			'data.salvageHint' => '읽을 수 있는 기록만 현재 기록에 병합',
+			'data.salvaged' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '살린 기록 ${n}건', ), 
+			'data.salvageUnreadable' => '일부 기록 읽지 못함',
+			'data.salvageNone' => '살릴 기록 없음',
+			'data.closedCopies' => '보관 중인 손상 파일',
+			'data.closedCopiesHint' => ({required Object days}) => '닫은 뒤 ${days}일간 보관',
+			'data.salvageShort' => '살리기',
+			'data.exportShort' => '내보내기',
 			'importing.title' => '노리츠부시 기록 가져오기',
 			'importing.entryHint' => '내려받은 CSV를 현재 기록에 추가',
 			'importing.hint' => '노리츠부시 기록 편집 화면 하단에서 내려받은 CSV 선택. 일반판·코멘트판 모두 가능',
@@ -2516,7 +2672,6 @@ extension on Translations {
 			'importing.close' => '닫기',
 			'importing.undo' => '되돌리기',
 			'importing.fullHint' => ({required Object count}) => 'noriori 전체 내보내기 파일 · 기록 ${count}건 중 없는 것만 추가',
-			'importing.merged' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}건 추가', ), 
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
 			'ticket.undo' => '되돌리기',
@@ -2554,7 +2709,7 @@ extension on Translations {
 			'sources.others.use' => '사업자 공식 자료(영어 역 이름 등), 公共交通オープンデータセンター, 국립국회도서관·국립공문서관 공개 자료, 日本郵便 우편번호 자료, 역명판 사진',
 			'sources.others.terms' => '사실 정보로 사용. 출처는 데이터 행마다 기록, 전체 목록은 저장소의 data/NOTICE.md',
 			'sources.openFreeMap.name' => 'OpenFreeMap',
-			'sources.openFreeMap.use' => '배경 지도',
+			'sources.openFreeMap.use' => '지도의 호수·강 (온라인)',
 			'sources.openFreeMap.terms' => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap',
 			'sources.openStreetMap.name' => 'OpenStreetMap',
 			'sources.openStreetMap.use' => 'N02에 없는 선로 모양',
@@ -2634,6 +2789,7 @@ extension on Translations {
 			'collection.closed' => '폐선',
 			'collection.closedEmpty' => '탄 구간 중 폐지 구간 없음',
 			'collection.closedYear' => ({required Object year}) => '${year}년 폐지',
+			'collection.closedUnknown' => '폐지 연도 미상',
 			'collection.closedAfter' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '탄 지 ${n}년 뒤', ), 
 			'collection.closedTotal' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '이제는 탈 수 없는 구간 ${n}곳 · ${km} km', ), 
 			'visits.title' => '방문 역',
@@ -2653,6 +2809,7 @@ extension on Translations {
 			'remaining.nearAway' => ({required Object km}) => '${km} km',
 			'news.title' => '철도망 변경',
 			'news.history' => '철도망 변경 내역',
+			'news.keep' => ({required Object days}) => '기록 변경 내역: 최근 ${days}일',
 			'news.ok' => '확인',
 			'news.lineOpened' => ({required Object line, required Object km}) => '${line} ${km} km 개업',
 			'news.lineClosed' => ({required Object line, required Object km}) => '${line} ${km} km 폐지',
@@ -2674,6 +2831,8 @@ extension on Translations {
 			'years.title' => '연도별',
 			'years.activity' => '활동',
 			'years.distance' => '거리',
+			_ => null,
+		} ?? switch (path) {
 			'years.count' => '기록 수',
 			'years.fresh' => '새 구간',
 			'years.busiest' => '가장 많이 탄 해',
@@ -2711,8 +2870,6 @@ extension on Translations {
 			'mapSheet.closed' => '폐선',
 			'prefNames.0' => '홋카이도',
 			'prefNames.1' => '아오모리',
-			_ => null,
-		} ?? switch (path) {
 			'prefNames.2' => '이와테',
 			'prefNames.3' => '미야기',
 			'prefNames.4' => '아키타',

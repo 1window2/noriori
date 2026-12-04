@@ -320,9 +320,6 @@
     },
     "fileTooNew": "アプリの更新が必要",
     "fileUnreadable": "読み込めないファイル",
-    "merged": {
-      "other": "$n件を復元"
-    },
     "refused": "復元できないファイル",
     "exportQuarantined": "破損したファイルを書き出す",
     "exportHint": "バックアップフォルダにコピーを保存",
@@ -347,7 +344,48 @@
     "exportBackup": "バックアップを書き出す",
     "exportBackupHint": "全記録を1つのファイルに書き出し",
     "restoreFile": "ファイルから復元",
-    "restoreFileHint": "書き出したバックアップを選択"
+    "restoreFileHint": "書き出したバックアップを選択",
+    "preview": {
+      "title": "統合前の確認",
+      "revertTitle": "元に戻す前の確認",
+      "added": "追加",
+      "changed": "変更",
+      "deleted": "削除",
+      "revived": "復活",
+      "merge": "統合",
+      "revert": "元に戻す",
+      "cancel": "キャンセル",
+      "date": "日付",
+      "line": "路線",
+      "from": "出発駅",
+      "to": "到着駅",
+      "station": "駅",
+      "distance": "距離",
+      "name": "名前",
+      "other": "その他の内容",
+      "change": "$field: $before → $after",
+      "noDate": "日付不明",
+      "none": "変更される記録なし"
+    },
+    "unsaved": "統合前の記録を保存できず・記録は変更なし",
+    "reverted": "元に戻し済",
+    "snapshots": "統合前の記録",
+    "snapshotsHint": "$days日間保管",
+    "snapshotRevert": "この時点に戻す",
+    "delete": "削除",
+    "deleteTitle": "完全に削除",
+    "deleteBody": "$name・復元不可",
+    "salvage": "このファイルから記録を復旧",
+    "salvageHint": "読み込める記録だけを現在の記録に統合",
+    "salvaged": {
+      "other": "復旧した記録 $n件"
+    },
+    "salvageUnreadable": "一部の記録は読み込み不可",
+    "salvageNone": "復旧できる記録なし",
+    "closedCopies": "保管中の破損ファイル",
+    "closedCopiesHint": "閉じてから$days日間保管",
+    "salvageShort": "復旧",
+    "exportShort": "書き出し"
   },
   "importing": {
     "title": "乗りつぶしオンラインから取り込む",
@@ -388,10 +426,7 @@
     },
     "close": "閉じる",
     "undo": "元に戻す",
-    "fullHint": "noriori完全版・記録$count件のうち未登録分のみ追加",
-    "merged": {
-      "other": "$n件を追加"
-    }
+    "fullHint": "noriori完全版・記録$count件のうち未登録分のみ追加"
   },
   "ticket": {
     "completeStamp": "完乗",
@@ -454,7 +489,7 @@
     },
     "openFreeMap": {
       "name": "OpenFreeMap",
-      "use": "背景地図",
+      "use": "地図の湖・川 (オンライン)",
       "terms": "OpenFreeMap © OpenMapTiles. Data from OpenStreetMap"
     },
     "openStreetMap": {
@@ -559,6 +594,7 @@
     "closed": "廃線",
     "closedEmpty": "乗車区間に廃止区間なし",
     "closedYear": "$year年廃止",
+    "closedUnknown": "廃止年不明",
     "closedAfter": {
       "other": "乗車の$n年後"
     },
@@ -592,6 +628,7 @@
   "news": {
     "title": "鉄道網の変更",
     "history": "鉄道網の変更履歴",
+    "keep": "記録の変更履歴: 直近$days日",
     "ok": "OK",
     "lineOpened": "$line $km km 開業",
     "lineClosed": "$line $km km 廃止",

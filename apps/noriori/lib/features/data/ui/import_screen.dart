@@ -4,7 +4,9 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../i18n/strings.g.dart';
+import '../controller/backup_controller.dart' show backupControllerProvider;
 import '../controller/import_controller.dart';
+import 'merge_preview_dialog.dart';
 
 /// 노리츠부시 CSV 가져오기. 확인을 누르기 전에는 아무것도 쓰지 않는다.
 class ImportScreen extends ConsumerWidget {
@@ -18,13 +20,15 @@ class ImportScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(t.title)),
       body: switch (step) {
         ImportBusy() => const Center(child: CircularProgressIndicator()),
+        ImportIdle(reverted: true) => _Pick(message: context.t.data.reverted),
         ImportIdle(:final undone) => _Pick(message: undone ? t.undone : t.hint),
         ImportRefused(:final fileName) => _Pick(message: t.refused(name: fileName)),
         ImportFailed() => _Pick(message: t.failed),
         ImportReady(:final fileName, :final plan) => _Review(fileName: fileName, plan: plan),
         ImportDone(:final count, :final undated) => _Finished(count: count, undated: undated),
-        ImportFullReady(:final fileName, :final contents) => _FullReview(fileName: fileName, rows: contents.rowCount),
-        ImportMerged(:final count) => _Pick(message: t.merged(n: count)),
+        ImportFullReady(:final fileName, :final offer) => _FullReview(fileName: fileName, offer: offer),
+        ImportMerged(:final preview, :final snapshot) => _Merged(preview: preview, snapshot: snapshot),
+        ImportUnsaved() => _Pick(message: context.t.data.unsaved),
       },
     );
   }
@@ -52,17 +56,25 @@ class _Pick extends ConsumerWidget {
       );
 }
 
-/// noriori 완전판 CSV. 행 수만 보여 주고 확인을 받는다.
+/// noriori 완전판 CSV. 병합하면 달라지는 건수를 보여 주고 확인을 받는다.
+/// 살아 있는 기록이 바뀌거나 지워지면 그 기록을 한 줄씩 보여 주는 창을 먼저 띄운다.
 class _FullReview extends ConsumerWidget {
-  const _FullReview({required this.fileName, required this.rows});
+  const _FullReview({required this.fileName, required this.offer});
 
   final String fileName;
-  final int rows;
+  final MergeOffer offer;
+
+  Future<void> _confirm(BuildContext context, WidgetRef ref) async {
+    final controller = ref.read(importControllerProvider.notifier);
+    if (offer.asksFirst && !await confirmMerge(context, offer)) return controller.cancelFull();
+    await controller.confirmFull();
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.importing;
-    return Padding(
+    final rows = offer.contents.rowCount;
+    return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -70,10 +82,51 @@ class _FullReview extends ConsumerWidget {
         children: [
           Text(fileName, style: Theme.of(context).textTheme.titleMedium),
           Text(t.fullHint(count: rows)),
+          Text(previewCounts(context.t, offer.preview)),
           FilledButton(
-            onPressed: ref.read(importControllerProvider.notifier).confirmFull,
-            child: Text(t.confirm(n: rows, count: countLabel(rows))),
+            onPressed: offer.preview.total == 0 ? null : () => _confirm(context, ref),
+            child: Text(context.t.data.preview.merge),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// 전체판을 병합한 뒤. 건수를 적고, 직전 기록이 스냅샷으로 남았으면 되돌릴 수 있다.
+class _Merged extends ConsumerWidget {
+  const _Merged({required this.preview, required this.snapshot});
+
+  final MergePreview preview;
+  final SnapshotEntry? snapshot;
+
+  Future<void> _undo(BuildContext context, WidgetRef ref, SnapshotEntry entry) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final unreadable = context.t.data.fileUnreadable;
+    final offer = await ref.read(backupControllerProvider.notifier).offerRevert(entry);
+    if (offer == null) {
+      messenger.showSnackBar(SnackBar(content: Text(unreadable)));
+      return;
+    }
+    if (!context.mounted || !await confirmMerge(context, offer)) return;
+    await ref.read(importControllerProvider.notifier).revertFull(offer);
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.importing;
+    final entry = snapshot;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          Text(previewCounts(context.t, preview), style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 8),
+          FilledButton(onPressed: () => context.pop(), child: Text(t.close)),
+          if (entry != null)
+            OutlinedButton(onPressed: () => _undo(context, ref, entry), child: Text(t.undo)),
         ],
       ),
     );

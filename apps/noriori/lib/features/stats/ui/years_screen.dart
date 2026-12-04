@@ -12,6 +12,12 @@ enum _Metric { distance, rides, fresh }
 
 const _minSlots = 6;
 
+/// 한 화면에 보이는 막대 수. 해가 이보다 많으면 가로로 민다.
+const _visibleSlots = 12;
+
+/// 막대 사이의 틈.
+const _barGap = 6.0;
+
 /// 연도별 그래프. 막대를 누르면 그해 숫자로 바뀐다.
 class YearsScreen extends ConsumerStatefulWidget {
   const YearsScreen({super.key});
@@ -42,11 +48,10 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
     final rides = ref.watch(rideDaysProvider).value ?? const <RideDay>[];
     // 막대나 알약을 누를 때마다 다시 구하지 않는다
     final stats = ref.watch(yearlyStatsProvider);
-    final shown = stats.length > 12 ? stats.sublist(stats.length - 12) : stats;
-    final current = shown.isEmpty
+    final current = stats.isEmpty
         ? null
-        : shown.firstWhere((stat) => stat.year == _picked, orElse: () => shown.last);
-    final top = shown.isEmpty ? 1 : shown.map(_value).reduce((a, b) => a > b ? a : b);
+        : stats.firstWhere((stat) => stat.year == _picked, orElse: () => stats.last);
+    final top = stats.isEmpty ? 1 : stats.map(_value).reduce((a, b) => a > b ? a : b);
     final busiest = stats.isEmpty ? null : stats.reduce((a, b) => b.km10 > a.km10 ? b : a);
     return Scaffold(
       appBar: AppBar(title: Text(t.title)),
@@ -80,22 +85,37 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
                   const SizedBox(height: 16),
                   SizedBox(
                     height: 180,
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      spacing: 6,
-                      children: [
-                        // 해가 적어도 막대 하나가 화면을 다 차지하지 않게 칸 수를 지킨다
-                        for (var slot = shown.length; slot < _minSlots; slot++) const Spacer(),
-                        for (final stat in shown)
-                          Expanded(
-                            child: _Bar(
-                              stat: stat,
-                              ratio: top == 0 ? 0 : _value(stat) / top,
-                              selected: stat.year == current.year,
-                              onTap: () => setState(() => _picked = stat.year),
-                            ),
-                          ),
-                      ],
+                    // 해가 많으면 모든 해를 가로로 밀어 본다. 처음에는 가장 최근 해가 보인다
+                    child: LayoutBuilder(
+                      builder: (context, box) {
+                        final scrolls = stats.length > _visibleSlots;
+                        final slot = (box.maxWidth - _barGap * (_visibleSlots - 1)) / _visibleSlots;
+                        final bars = Row(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          spacing: _barGap,
+                          children: [
+                            // 해가 적어도 막대 하나가 화면을 다 차지하지 않게 칸 수를 지킨다
+                            for (var i = stats.length; i < _minSlots; i++) const Spacer(),
+                            for (final stat in stats)
+                              () {
+                                final bar = _Bar(
+                                  stat: stat,
+                                  ratio: top == 0 ? 0 : _value(stat) / top,
+                                  selected: stat.year == current.year,
+                                  onTap: () => setState(() => _picked = stat.year),
+                                );
+                                return scrolls ? SizedBox(width: slot, child: bar) : Expanded(child: bar);
+                              }(),
+                          ],
+                        );
+                        if (!scrolls) return bars;
+                        return SingleChildScrollView(
+                          key: const ValueKey('years-scroll'),
+                          scrollDirection: Axis.horizontal,
+                          reverse: true,
+                          child: bars,
+                        );
+                      },
                     ),
                   ),
                 ],

@@ -98,10 +98,13 @@ PROVINCE=(('陸前','りくぜん','Rikuzen'),('陸中','りくちゅう','Rikuc
     ('豊前','ぶぜん','Buzen'),('豊後','ぶんご','Bungo'),('肥前','ひぜん','Hizen'),('肥後','ひご','Higo'),('日向','ひゅうが','Hyuga'),('大隅','おおすみ','Osumi'),('薩摩','さつま','Satsuma'))
 # 국명 글자 바로 뒤에 붙어 한 지명을 이루는 꼬리 한자. 伊勢町·信濃橋·三河島·越前堀·筑後川·伊勢山은 「국명+지명」이 아니라 그 이름 하나다
 _PV_TAIL='町橋堀島台屋野川山崎座口通'
+_PV_WHOLE=(('武蔵野','むさしの'),)
 def province(nm,k):
     """국명 접두와 나머지 (접두, 접두 읽기, 영어, 나머지 이름, 나머지 읽기).
     나머지가 꼬리 한자 하나뿐이거나(伊勢町·信濃橋·三河島), 꼬리 한자 뒤에 또 꼬리 한자·丁目·駅이 오면(尾張屋橋·三河台町·土佐堀四丁目·美濃町駅前)
     국명 접두가 아니라 한 지명이다. 나머지가 지명으로 시작하면(陸中野田·越後堀之内·丹後山田) 접두로 뗀다 (9회차 N04: 전에는 나머지 한 글자·꼬리 한자도 떼어 지명을 쪼갰다)"""
+    # 국명으로 시작하지만 그 자체가 한 지명인 이름은 떼지 않는다 (武蔵野競技場前 → Musashino-Kyogijo-mae. 9-2회차 사용자 결정 2-10, 2026-12-04)
+    if any(nm.startswith(j_) and hira(k).startswith(h_) for j_,h_ in _PV_WHOLE):return None
     for j,h,e in PROVINCE:
         if nm.startswith(j) and hira(k).startswith(h) and len(nm)-len(j)>=1 and len(k)-len(h)>=2 and nm[len(j)] not in 'ノの之ケヶ':
             r=nm[len(j):]

@@ -111,6 +111,9 @@ final class ClosedRide {
   /// 화면에 적는 폐지 해. 선택기와 같은 꼴이다([yearLabel]): `2017`, 연대만 알면 `196?`, 모르면 `?`.
   final String? closeLabel;
 
+  /// 폐지 해를 연대조차 모르는가. 화면은 해 대신 「폐지 연도 미상」이라고 적는다.
+  bool get closeUnknown => closeLabel == '?';
+
   /// 마지막으로 탄 해. 날짜 모름이면 없다.
   final int? lastYear;
 

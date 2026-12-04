@@ -5133,7 +5133,7 @@ def _sea_next(d_):
     return (_dtm.date.fromisoformat(d_)+_dtm.timedelta(days=1)).isoformat()
 def _sea_edtf(lo_,hi_):
     return lo_ if lo_==hi_ else f'[{lo_}..{hi_}]'
-_SEAOFF=[];_SEARULE=[]
+_SEAOFF=[];_SEARULE=[];_seaskip=0
 for x_ in _SEA:
     f0_=x_['from'];t0_=x_.get('to') or f'{int(AS_OF[:4])+2}-01-01'
     on_=[]
@@ -5180,13 +5180,17 @@ for x_ in _SEA:
             while prev_[v_]:u_,eid_=prev_[v_];sel_.add(eid_);v_=u_
         es_=sorted(sel_)
     if not es_:err('season_no_edges',x_['id']);continue
+    # 그 칸이 영업(open) 중인 기간과 겹치는 비시즌만 낸다. 재해 운휴 중의 겨울 운휴는 운휴 행이 이미 막고 있다 (黒部峡谷鉄道 2024~, 9-2회차 사용자 결정 3-12, 2026-12-04)
     for e_ in es_:
-        for a_,b_ in offs_:_SEAOFF.append((x_['line'],rid_,e_)+per('',a_)+per('',b_))
+        open_=[(lohi(r_['valid_from'])[0] or '0000',lohi(r_['valid_to'])[1] or '9999-12-31') for r_ in life if r_['edge_id']==e_ and r_.get('status')=='open']
+        for a_,b_ in offs_:
+            if not any(f_<lohi(b_)[1] and lohi(a_)[0]<t_ for f_,t_ in open_):_seaskip+=1;continue
+            _SEAOFF.append((x_['line'],rid_,e_)+per('',a_)+per('',b_))
     _SEARULE.append((x_['line'],rid_,x_['typical'][0],x_['typical'][1],x_.get('source')))
 t('season_off',['line_id','route_id','edge_id','valid_from','valid_from_lo','valid_from_hi','valid_to','valid_to_lo','valid_to_hi'],_SEAOFF)
 # 한 노선에 계절 운행 행이 여럿이면(시기별 행) 같은 대표 기간 행이 겹친다. 같은 행은 하나만 둔다 (9회차 DB-17)
 t('season_rule',['line_id','route_id','from_month','to_month','source'],list(dict.fromkeys(_SEARULE)))
-print('계절 운행 비시즌 행',len(_SEAOFF),'노선',len(_SEARULE))
+print('계절 운행 비시즌 행',len(_SEAOFF),'노선',len(_SEARULE),'운휴 중이라 내지 않음',_seaskip)
 t('edge_km',['edge_id','km','m'],[(k,v,int(dround(v*1000,0))) for k,v in kms.items()])
 t('edge_km_era',['edge_id','line_id','km','m'],[(e_,l_,int(dround(v*1000,0))/1000,int(dround(v*1000,0))) for (l_,e_),v in sorted(ERA.items())])
 t('edge_attr',['edge_id','line_id','operator_id','lineage_id','carryover_group','denominator_class','valid_from','valid_from_lo','valid_from_hi','valid_to','valid_to_lo','valid_to_hi'],[(a['edge_id'],a['line_id'],a['operator_id'],a['lineage_id'],a['carryover_group'],a['denominator_class'])+per(0,a['valid_from'])+per(0,a['valid_to']) for a in attr])
@@ -5983,6 +5987,14 @@ def _lp_live(r_):
     return True
 _lp=[r_ for r_ in _lp if _lp_live(r_)]
 t('line_period',['line_id','from_node','to_node','kind','name_ja','kana','operator_id','member_line_id','valid_from','valid_to','source'],_lp)
+# 어느 칸·노선 이력에도 쓰이지 않는 사업자는 내지 않는다 (9-2회차 사용자 결정 3-3, 2026-12-04). 원천 사건이 적은 사업자를 보정이 실제 사업자로 바꾸면
+# 원천 쪽 ID만 표에 남는다(筑豊鉄道 → 筑豊鉱業鉄道, ドリーム開発 → ドリーム交通, 京福電気鉄道(福井) → 京福電気鉄道, 大夕張鉄道 → 三菱鉱業). 이름·별칭도 함께 뺀다
+_op_used={r_[0] for r_ in db.execute('select operator_id from edge_attr where operator_id is not null union select operator_id from line_period where operator_id is not null')}
+_op_unused=sorted(set(ops)-_op_used)
+db.executemany('delete from operator where id=?',[(o_,) for o_ in _op_unused])
+names[:]=[x for x in names if not(x['entity_type']=='operator' and x['id'] in _op_unused)]
+aliases[:]=[x for x in aliases if not(x['entity_type']=='operator' and x['id'] in _op_unused)]
+print('쓰이지 않아 내지 않는 사업자',len(_op_unused),_op_unused)
 # 노선(또는 구간)의 궤간·선로 방식 기간 (data/overrides/line_gauge.json을 gen_source가 노선 행의 gauge로 넘김, 2회차 종합 W0·K02·K04).
 # 노드가 없으면 노선 전체다. 單線並列·三線軌条는 같은 구간에 행이 둘이다. 연결 판정에는 아직 쓰지 않는다
 _GSYS={'rail','tram','third_rail','agt','monorail','linear','maglev','cable','rubber_guided','guideway_bus','trolley','bus'}
@@ -6347,7 +6359,8 @@ for x in names:
         a_,b_=routes[x['id']].get('from'),routes[x['id']].get('to')
         rule_=f'{_cur_k[a_]}～{_cur_k[b_]}' if _cur_k.get(a_) and _cur_k.get(b_) and x['text']==f"{_cur_n.get((a_,'ja'))}～{_cur_n.get((b_,'ja'))}" else None
         if k_ in _kf:
-            if not _nopatch and rule_ and _kf[k_]['text']==x['text'] and _kf[k_]['kana']==rule_:err('kana_fix_rule_same',k_)
+            # 규칙이 낼 수 있는 이름(양 끝 역 이름을 이은 꼴)에는 행을 두지 않는다. 같은 값이면 군더더기, 다른 값이면 역 읽기와 맞서는 사본이다 (9-2회차 사용자 결정 2-1: 역 읽기를 고치면 계통 읽기도 따라간다)
+            if not _nopatch and rule_ and _kf[k_]['text']==x['text']:err('kana_fix_rule_same' if _kf[k_]['kana']==rule_ else 'kana_fix_rule_conflict',k_)
         elif rule_:
             if x.get('kana')!=rule_:_rkn+=1
             x['kana']=rule_;continue
@@ -6613,7 +6626,7 @@ db.execute("insert into search(search) values('optimize')")
 db.execute('create index ix_name_entity on name(entity_type,entity_id)')
 db.commit();db.close()
 
-rep=dict(today=TODAY,operators=len(ops),lines=len(lines),routes=len(routes),nodes=len(nodes),public_nodes=len(pub),edges=len(edges),events=len(events),attr=len(attr),route_stop=len(stops),route_link=len(links),hubs=len(hubs),junctions=len(junctions),archive=len(archive),
+rep=dict(today=TODAY,operators=len(ops)-len(_op_unused),lines=len(lines),routes=len(routes),nodes=len(nodes),public_nodes=len(pub),edges=len(edges),events=len(events),attr=len(attr),route_stop=len(stops),route_link=len(links),hubs=len(hubs),junctions=len(junctions),archive=len(archive),
  denominators={f"{d['basis']}:{d['carryover']}":d['km'] for d in denom if d['scope']=='all' and d['basis'] in('current','alltime')},
  relocation_overlap=[dict(edge=r_['edge_id'],close=r_['valid_to'],**r_['overlap']) for r_ in life if r_.get('overlap')],
  ok=not ERR,pref_split=dict(pref_split),operator_km={k:dround(v) for k,v in curop.items()},errors={k:len(v) for k,v in ERR.items()},error_samples={k:v[:12] for k,v in ERR.items()},warnings=dict(WARN),warning_counts={k:len(v) for k,v in WARN.items()})

@@ -19,5 +19,6 @@ export 'src/records/record_queries.dart';
 export 'src/records/record_store.dart' show RecordStore, TidyReport, badgeSetting;
 export 'src/records/setting_store.dart';
 export 'src/startup/cold_start.dart';
-export 'src/startup/user_db_file.dart' show UserDbFile;
+export 'src/startup/quarantine_salvage.dart';
+export 'src/startup/user_db_file.dart' show QuarantineCopy, UserDbFile;
 export 'src/pack/session_screen.dart';

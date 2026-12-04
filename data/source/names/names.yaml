@@ -37598,7 +37598,7 @@
 - {"entity_type": "node", "id": "n_tadachi_chuo_main", "lang": "en", "text": "Tadachi (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_musashinokyogijomae", "lang": "ja", "text": "武蔵野競技場前", "kana": "むさしのきょうぎじょうまえ", "source": "wikipedia+n05", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_musashinokyogijomae", "lang": "ko", "text": "무사시노쿄기조마에", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_musashinokyogijomae", "lang": "en", "text": "Musashi-Nokyogijo-mae", "source": "rule"}
+- {"entity_type": "node", "id": "n_musashinokyogijomae", "lang": "en", "text": "Musashino-kyogijo-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_tokyo_keibajo_mae", "lang": "ja", "text": "東京競馬場前", "kana": "とうきょうけいばじょうまえ", "source": "wikipedia+n05", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_tokyo_keibajo_mae", "lang": "ko", "text": "도쿄케이바죠마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_tokyo_keibajo_mae", "lang": "en", "text": "Tokyokeibajo-mae", "source": "rule"}
@@ -45134,7 +45134,7 @@
 - {"entity_type": "line", "id": "l_yosan_line", "lang": "ja", "text": "予讃線", "kana": "よさんせん", "source": "noritsubushi"}
 - {"entity_type": "line", "id": "l_yosan_line", "lang": "ko", "text": "요산선", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_uchiko_line", "lang": "ja", "text": "内子線", "kana": "うちこせん", "source": "noritsubushi"}
-- {"entity_type": "line", "id": "l_uchiko_line", "lang": "ko", "text": "요산선·우치코선", "source": "hand", "checked": "2026-11-20"}
+- {"entity_type": "line", "id": "l_uchiko_line", "lang": "ko", "text": "우치코선", "source": "hand", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_yodo_line", "lang": "ja", "text": "予土線", "kana": "よどせん", "source": "noritsubushi"}
 - {"entity_type": "line", "id": "l_yodo_line", "lang": "ko", "text": "요도선", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_kotoku_line", "lang": "ja", "text": "高徳線", "kana": "こうとくせん", "source": "noritsubushi"}
@@ -47660,7 +47660,7 @@
 - {"entity_type": "operator", "id": "o_mitsui_ashibetsu_railway", "lang": "ja", "text": "三井芦別鉄道", "source": "wikipedia"}
 - {"entity_type": "operator", "id": "o_mitsui_ashibetsu_railway", "lang": "ko", "text": "미츠이아시베츠 철도", "source": "hand"}
 - {"entity_type": "operator", "id": "o_oyubari_railway", "lang": "ja", "text": "大夕張鉄道", "source": "station_database"}
-- {"entity_type": "operator", "id": "o_oyubari_railway", "lang": "ko", "text": "오유바리 철도", "source": "hand"}
+- {"entity_type": "operator", "id": "o_oyubari_railway", "lang": "ko", "text": "미츠비시세키탄코교오유바리테츠도센", "source": "hand"}
 - {"entity_type": "operator", "id": "o_yubetsu_railway", "lang": "ja", "text": "雄別鉄道", "source": "station_database"}
 - {"entity_type": "operator", "id": "o_yubetsu_railway", "lang": "ko", "text": "유베츠 철도", "source": "hand"}
 - {"entity_type": "operator", "id": "o_rumoi_railway", "lang": "ja", "text": "留萠鉄道", "source": "station_database"}

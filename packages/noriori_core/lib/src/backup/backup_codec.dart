@@ -127,6 +127,34 @@ final class BackupFile {
     }
   }
 
+  /// 표마다, 행마다 따로 읽는다. 백업을 읽을 때와 같은 검사(형식·필수 칸)에 걸린 행만 버린다.
+  /// 격리한 `user.sqlite`에서 기록을 살릴 때 쓴다. [tables]의 꼴은 백업 파일의 `tables`와 같다.
+  static ({BackupContents contents, int dropped}) decodeRows(Map<String, List<Map<String, Object?>>> tables) {
+    var dropped = 0;
+    List<T> rows<T>(String name, T Function(Map<String, Object?>) read) {
+      final out = <T>[];
+      for (final row in tables[name] ?? const <Map<String, Object?>>[]) {
+        try {
+          out.add(read(row));
+        } on TypeError {
+          dropped++;
+        } on FormatException {
+          dropped++;
+        }
+      }
+      return out;
+    }
+
+    final contents = BackupContents(
+      trips: rows('trip', _tripFromJson),
+      rides: rows('ride', _rideFromJson),
+      visits: rows('visit', _visitFromJson),
+      changeNotes: rows('change_report', _noteFromJson),
+      settings: Map.fromEntries(rows('setting', (json) => MapEntry(json['key']! as String, json['value']! as String))),
+    );
+    return (contents: contents, dropped: dropped);
+  }
+
   static Map<String, Object?> _object(String text) {
     final Object? value = jsonDecode(text);
     if (value is! Map<String, Object?>) {
@@ -158,6 +186,20 @@ bool isOurBackup(String name, String? text) {
   } on FormatException {
     return false;
   }
+}
+
+/// 내용이 같은 행인가. `updated_at`만 다른 행은 같은 행이다. 병합 미리보기가 「바뀜」을 가린다.
+bool sameRecordContent(UserRecord a, UserRecord b) {
+  String text(UserRecord row) => jsonEncode(
+        switch (row) {
+          Ride() => _rideToJson(row),
+          Visit() => _visitToJson(row),
+          Trip() => _tripToJson(row),
+          ChangeNote() => _noteToJson(row),
+        }
+          ..remove('updated_at'),
+      );
+  return a.runtimeType == b.runtimeType && text(a) == text(b);
 }
 
 Map<String, Object?> _meta(UserRecord row) => {

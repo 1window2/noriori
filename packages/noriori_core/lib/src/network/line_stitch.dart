@@ -228,8 +228,23 @@ final class _Fold {
 final class _Stitch {
   _Stitch(this.s, this.lineId, this.mainRoute, this.date, this.exclude);
 
-  /// 같은 노선 연결을 잇는 반복의 한도. 지금 가장 많은 노선이 50번대다. 닿으면 [LimitWatch]에 남는다.
-  static const _stitchLimit = 60;
+  /// 같은 노선 연결을 잇는 반복의 한도. 반복 1번은 아직 안 본 연결 1개를 쓰므로, 이 노선 계통들의
+  /// 같은 노선 연결 수를 넘으면 끝나지 않는 것이다. 닿으면 [LimitWatch]에 남는다.
+  ///
+  /// 날짜가 있으면 날짜 모름의 행도 본선에 들어올 수 있어 함께 센다. 계통 수와 [_stitchSlack]은 여유다.
+  late final int _stitchLimit = () {
+    var links = 0;
+    for (final r in {mainRoute, ...lineRoutes}) {
+      for (final rr in [rows(r), if (date != null) undated(r)]) {
+        for (final row in rr?.rows ?? const <SelectorRow>[]) {
+          links += sameLineLinks(row).length;
+        }
+      }
+    }
+    return links + lineRoutes.length + _stitchSlack;
+  }();
+
+  static const _stitchSlack = 8;
 
   final LineStitcher s;
   final String lineId;

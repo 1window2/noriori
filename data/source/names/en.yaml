@@ -1955,7 +1955,7 @@
 - {"entity_type": "route", "id": "r_kompoku_line", "lang": "en", "text": "Shiretoko-Shari~Koshikawa", "source": "rule"}
 - {"entity_type": "route", "id": "r_yubari_line_noborikawa_branch", "lang": "en", "text": "Shin-Yūbari~Noborikawa", "source": "rule"}
 - {"entity_type": "route", "id": "r_ashiya_line", "lang": "en", "text": "Ongagawa~Ashiyajokojo", "source": "rule"}
-- {"entity_type": "route", "id": "r_chuohonsemmusashinokyogijo_line", "lang": "en", "text": "Mitaka~Musashi-Nokyogijo-mae", "source": "rule"}
+- {"entity_type": "route", "id": "r_chuohonsemmusashinokyogijo_line", "lang": "en", "text": "Mitaka~Musashino-kyogijo-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_shimogawara_line", "lang": "en", "text": "Kokubunji~Tokyokeibajo-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_shiogama_line", "lang": "en", "text": "Rikuzen-Sanno~Shiogama", "source": "rule"}
 - {"entity_type": "route", "id": "r_yunoki_line", "lang": "en", "text": "Hidariishi~Yunoki", "source": "rule"}

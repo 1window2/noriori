@@ -1,7 +1,7 @@
 {
 "설명": "전수 대조 지적과 그 뒤 고친 것의 회귀 대조표. tools/dev/regression/run.py가 빌드 뒤 대조해 아직 남은 사례를 센다. 사례의 종류(kind)와 칸은 run.py judge()에 적혀 있다. 「(…)」로 적힌 기대값은 자리표시라 그쪽은 판정하지 않는다. 이 표에는 지금 지켜야 하는 판정만 둔다: 규칙·결정이 바뀌어 규칙상 정상으로 닫은 사례는 여기에 normal 칸으로 두지 않고 사유와 함께 docs/research/regression-cases-archive.json(normal 절)으로 옮긴다. 판정 내용(kind와 대상·기대 값)이 같은 사례는 하나만 두고 합친 지적 번호를 same_as에 적는다(둘 다 run.py가 막는다). check 사례가 사용자 결정이 허용한 경고 검사(run.py RULE_OK)에만 걸리면 규칙상 정상으로 본다",
 "만든_방법": "1·2회차 사례는 그때의 지적과 감사 결과로 만들었고, 3회차부터는 고칠 때마다 손으로 더한다. 새 사례는 끝에 붙인다",
-"감시_기준": 13,
+"감시_기준": 12,
 "감시_설명": "ids가 빈 check 사례(그 꼴을 잡는 검사가 생겼다는 감시 사례)가 경고·보고 단계 검사에 아직 걸려 있는 수. data_hits가 있으면 그 대상이 걸려 있을 때, 없으면 검사 건수가 0이 아닐 때 감시 중이다. run.py가 이 수를 넘으면 실패한다. 줄면 기준을 내린다 (9회차 A02)",
 "cases": [
 {
@@ -17840,6 +17840,90 @@ null
 "text": "Sports Center-mae",
 "valid_to": "1954-12-11",
 "basis": "옛 이름 スポーツセンター前은 공식 이름 바탕(known)으로 나뉜 값 그대로여야 한다. 외래어 옛 이름 고침(N01)이 이 행을 Supotsu Center-mae로 바꾸지 않는다. 9회차 N01"
+},
+{
+"id": "r92-azumada-op-ekimae",
+"round": 9,
+"cause": "D2-2",
+"kind": "edgeop",
+"a": "n_ekimae",
+"b": "n_ekimae_odori",
+"line": "l_azumada_main_line",
+"date": "1952-01-01",
+"operator": "o_toyohashi_kotsu",
+"basis": "9-2회차 사용자 결정 2-2(2026-12-04): 豊橋交通 → 豊橋鉄道 사명 변경은 1954-07-22. 그 전에 연 칸은 豊橋交通. 駅前–駅前大通 칸의 시작(1950-08-26)을 재생 뒤 날짜 고침이 아니라 개업 사건으로 적어야 이관이 이 칸에 닿는다"
+},
+{
+"id": "r92-azumada-op-ekimae-after",
+"round": 9,
+"cause": "D2-2",
+"kind": "edgeop",
+"a": "n_ekimae",
+"b": "n_ekimae_odori",
+"line": "l_azumada_main_line",
+"date": "1960-01-01",
+"operator": "o_toyohashi_railroad",
+"basis": "9-2회차 사용자 결정 2-2(2026-12-04): 豊橋交通 → 豊橋鉄道 사명 변경은 1954-07-22. 그 전에 연 칸은 豊橋交通"
+},
+{
+"id": "r92-azumada-op-shirokaizu",
+"round": 9,
+"cause": "D2-2",
+"kind": "edgeop",
+"a": "n_ekimae",
+"b": "n_shirokaizu",
+"line": "l_azumada_main_line",
+"date": "1954-01-01",
+"operator": "o_toyohashi_kotsu",
+"basis": "9-2회차 사용자 결정 2-2(2026-12-04): 豊橋交通 → 豊橋鉄道 사명 변경은 1954-07-22. 그 전에 연 칸은 豊橋交通. 駅前–市民病院前 [1952-10-05..1953-01-08] 개업"
+},
+{
+"id": "r92-azumada-op-shiminbyoin",
+"round": 9,
+"cause": "D2-2",
+"kind": "edgeop",
+"a": "n_shirokaizu",
+"b": "n_shiminbyoinmae_toyohashi",
+"line": "l_azumada_main_line",
+"date": "1960-01-01",
+"operator": "o_toyohashi_railroad",
+"basis": "9-2회차 사용자 결정 2-2(2026-12-04): 豊橋交通 → 豊橋鉄道 사명 변경은 1954-07-22. 그 전에 연 칸은 豊橋交通"
+},
+{
+"id": "r92-azumada-lp",
+"round": 9,
+"cause": "D2-2",
+"kind": "lineperiod",
+"line": "l_azumada_main_line",
+"name": "豊橋交通東田本線",
+"valid_from": "1925-07-14",
+"basis": "9-2회차 사용자 결정 2-2(2026-12-04): 豊橋交通 → 豊橋鉄道 사명 변경은 1954-07-22. 그 전에 연 칸은 豊橋交通. 모든 칸이 그 기간 豊橋交通이라 그날 노선 이름이 생긴다"
+},
+{
+"id": "r92-uchiko-ko",
+"round": 9,
+"cause": "D2-11",
+"kind": "linename",
+"line": "l_uchiko_line",
+"lang": "ko",
+"text": "우치코선",
+"basis": "9-2회차 사용자 결정 2-11(2026-12-04): 한국어 노선 이름은 공식 이름 하나(「요산선·우치코선」은 두 노선을 한 문서로 다루는 자료의 제목). 감사 K227"
+},
+{
+"id": "r92-unused-operators",
+"round": 9,
+"cause": "D3-3",
+"kind": "check",
+"ids": [
+"o_chikuho_mining_railway",
+"o_dream_kotsu",
+"o_keifuku_electric_railroad",
+"o_mitsubishi_mining"
+],
+"checks": [
+"K219 어느 칸·노선 이력에도 쓰이지 않는 사업자(compile이 내지 않음)"
+],
+"basis": "9-2회차 사용자 결정 3-3(2026-12-04): 어느 칸·노선 이력에도 쓰이지 않는 사업자는 사업자 표·이름 표에 내지 않는다. 빠진 4개(筑豊鉄道·ドリーム開発·京福電気鉄道(福井)·大夕張鉄道)의 노선은 여기 적은 실제 사업자가 가진다"
 }
 ]
 }

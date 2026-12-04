@@ -1,0 +1,238 @@
+import '../backup/backup_codec.dart';
+import 'derived.dart';
+import 'merge.dart';
+import 'record.dart';
+import 'retention.dart';
+
+// 병합 미리보기와 되돌리기 (docs/research/audit9-2-app-retention-design.md §3.1, §3.2).
+// 병합과 같은 판정([incomingRowWins])으로 들어올 행을 고르고, 그 행들이 지금 기록을 어떻게 바꾸는지 나눈다.
+
+/// 병합이나 되돌리기가 기록 한 건에 하는 일.
+enum MergeEffect {
+  /// 로컬에 없던 기록이 들어온다.
+  added,
+
+  /// 살아 있는 기록의 내용이 달라진다.
+  changed,
+
+  /// 살아 있는 기록이 삭제 표시로 바뀐다.
+  deleted,
+
+  /// 삭제 표시였던 기록이 되살아난다.
+  revived,
+}
+
+/// 「바뀜」에서 달라지는 칸. [other]는 나머지 칸(메모·열차 이름 등)만 다를 때다.
+enum DiffField { date, line, from, to, distance, title, other }
+
+/// 바뀌거나 지워지는 기록 한 건. 이름은 화면이 그날 이름으로 푼다.
+final class RecordDiff {
+  const RecordDiff({
+    required this.effect,
+    required this.before,
+    required this.after,
+    this.fields = const [],
+    this.km10Before,
+    this.km10After,
+  });
+
+  /// [MergeEffect.changed]나 [MergeEffect.deleted]다.
+  final MergeEffect effect;
+
+  /// 지금 로컬의 행.
+  final UserRecord before;
+
+  /// 쓰고 난 뒤의 행.
+  final UserRecord after;
+
+  /// 달라지는 칸. 삭제면 비어 있다.
+  final List<DiffField> fields;
+
+  /// 거리(0.1 km). [DiffField.distance]일 때만 있다.
+  final int? km10Before;
+  final int? km10After;
+}
+
+/// 병합(되돌리기)이 지금 기록에 하는 일의 건수와, 확인을 받아야 하는 기록.
+final class MergePreview {
+  const MergePreview({
+    this.added = 0,
+    this.changed = 0,
+    this.deleted = 0,
+    this.revived = 0,
+    this.diffs = const [],
+  });
+
+  final int added;
+  final int changed;
+  final int deleted;
+  final int revived;
+
+  /// 「바뀜·삭제됨」 기록. 쓰는 차례대로다.
+  final List<RecordDiff> diffs;
+
+  /// 살아 있는 기록이 바뀌거나 지워지면 먼저 묻는다.
+  bool get asksFirst => changed + deleted > 0;
+
+  int get total => added + changed + deleted + revived;
+}
+
+/// ID는 표 안에서만 하나다.
+String _key(UserRecord row) => switch (row) {
+      Ride() => 'ride:${row.id}',
+      Visit() => 'visit:${row.id}',
+      Trip() => 'trip:${row.id}',
+      ChangeNote() => 'note:${row.id}',
+    };
+
+/// 사용자가 만든 기록. 변경 내역은 미리보기와 되돌리기에 들지 않는다.
+Iterable<UserRecord> _records(BackupContents contents) sync* {
+  yield* contents.trips;
+  yield* contents.rides;
+  yield* contents.visits;
+}
+
+/// [incoming]을 병합하면 [local]에서 달라지는 것. 병합과 같은 판정으로 들어올 행을 고른다.
+///
+/// [interpreter]를 주면 바뀌는 기록의 거리를 앞뒤로 견준다.
+MergePreview previewMerge({
+  required BackupContents local,
+  required BackupContents incoming,
+  required int now,
+  RecordInterpreter? interpreter,
+}) {
+  final stamps = {for (final row in local.all) _key(row): row.updatedAt};
+  final rows = <UserRecord>[];
+  for (final row in incoming.all) {
+    final key = _key(row);
+    if (!incomingRowWins(local: stamps[key], incoming: row, now: now)) continue;
+    stamps[key] = row.updatedAt;
+    rows.add(row);
+  }
+  return previewWrites(local: local, rows: rows, interpreter: interpreter);
+}
+
+/// [snapshot]으로 되돌릴 때 쓸 행. `updated_at`은 저장이 지금으로 찍는다.
+///
+/// - 스냅샷에 있는 기록은 스냅샷의 내용 그대로다. 삭제 표시도 그대로 옮긴다. 지금 내용이 스냅샷과 같은 기록은 쓰지 않는다.
+/// - 스냅샷에 없고 로컬에 살아 있는 기록은 지금 시각의 삭제 표시다.
+/// - 로컬에 없는, 보존 기간이 지난 삭제 표시는 병합과 같이 건너뛴다. 정리가 다시 지울 행이다.
+/// - 변경 내역은 건드리지 않는다. 판이 바뀌며 생긴 것이고 사용자가 고친 기록이 아니다.
+List<UserRecord> revertRows({
+  required BackupContents local,
+  required BackupContents snapshot,
+  required int now,
+}) {
+  final have = {for (final row in _records(local)) _key(row): row};
+  final kept = <String>{};
+  final rows = <UserRecord>[];
+  for (final row in _records(snapshot)) {
+    final key = _key(row);
+    if (!kept.add(key)) continue;
+    final mine = have[key];
+    if (mine == null && isExpiredTombstone(row, now: now)) continue;
+    // 지금도 같은 내용인 기록은 다시 쓰지 않는다. 시각까지 새로 찍으면 다른 기기에서 그 뒤에 고친 값을 이긴다
+    if (mine != null && sameRecordContent(mine, row)) continue;
+    rows.add(row);
+  }
+  for (final row in _records(local)) {
+    if (row.isDeleted || kept.contains(_key(row))) continue;
+    rows.add(row.withDeletedAt(now));
+  }
+  return rows;
+}
+
+/// [snapshot]으로 되돌리면 [local]에서 달라지는 것.
+MergePreview previewRevert({
+  required BackupContents local,
+  required BackupContents snapshot,
+  required int now,
+  RecordInterpreter? interpreter,
+}) =>
+    previewWrites(
+      local: local,
+      rows: revertRows(local: local, snapshot: snapshot, now: now),
+      interpreter: interpreter,
+    );
+
+/// [rows]를 쓰면 [local]에서 달라지는 것을 넷으로 나눈다. 내용이 같은 행과 변경 내역은 세지 않는다.
+MergePreview previewWrites({
+  required BackupContents local,
+  required Iterable<UserRecord> rows,
+  RecordInterpreter? interpreter,
+}) {
+  final have = {for (final row in _records(local)) _key(row): row};
+  // 같은 행이 두 번 오면 뒤의 것이 남는다
+  final writes = <String, UserRecord>{};
+  for (final row in rows) {
+    if (row is! ChangeNote) writes[_key(row)] = row;
+  }
+  var added = 0;
+  var revived = 0;
+  final diffs = <RecordDiff>[];
+  for (final MapEntry(:key, value: after) in writes.entries) {
+    final before = have[key];
+    if (before == null) {
+      if (!after.isDeleted) added++;
+    } else if (before.isDeleted) {
+      if (!after.isDeleted) revived++;
+    } else if (after.isDeleted) {
+      diffs.add(RecordDiff(effect: MergeEffect.deleted, before: before, after: after));
+    } else if (!sameRecordContent(before, after)) {
+      diffs.add(_changed(before, after, interpreter));
+    }
+  }
+  final deleted = diffs.where((diff) => diff.effect == MergeEffect.deleted).length;
+  return MergePreview(
+    added: added,
+    changed: diffs.length - deleted,
+    deleted: deleted,
+    revived: revived,
+    diffs: diffs,
+  );
+}
+
+RecordDiff _changed(UserRecord before, UserRecord after, RecordInterpreter? interpreter) {
+  final fields = <DiffField>[];
+  int? kmBefore;
+  int? kmAfter;
+  switch ((before, after)) {
+    case (final Ride b, final Ride a):
+      if (b.dateInput != a.dateInput) fields.add(DiffField.date);
+      if (!_sameLines(b, a)) fields.add(DiffField.line);
+      if (b.legs.firstOrNull?.fromNode != a.legs.firstOrNull?.fromNode) fields.add(DiffField.from);
+      if (b.legs.lastOrNull?.toNode != a.legs.lastOrNull?.toNode) fields.add(DiffField.to);
+      if (interpreter != null) {
+        final was = interpretRideIsolated(interpreter, b).km10;
+        final will = interpretRideIsolated(interpreter, a).km10;
+        if (was != will) {
+          fields.add(DiffField.distance);
+          kmBefore = was;
+          kmAfter = will;
+        }
+      }
+    case (final Visit b, final Visit a):
+      if (b.dateInput != a.dateInput) fields.add(DiffField.date);
+      if (b.nodeId != a.nodeId) fields.add(DiffField.from);
+    case (final Trip b, final Trip a):
+      if (b.title != a.title) fields.add(DiffField.title);
+    default:
+      break;
+  }
+  return RecordDiff(
+    effect: MergeEffect.changed,
+    before: before,
+    after: after,
+    fields: fields.isEmpty ? const [DiffField.other] : fields,
+    km10Before: kmBefore,
+    km10After: kmAfter,
+  );
+}
+
+bool _sameLines(Ride a, Ride b) {
+  if (a.legs.length != b.legs.length) return false;
+  for (var i = 0; i < a.legs.length; i++) {
+    if (a.legs[i].lineId != b.legs[i].lineId) return false;
+  }
+  return true;
+}
