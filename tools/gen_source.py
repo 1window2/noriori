@@ -44,7 +44,7 @@ KSRC={}
 for a,b in json.load(open(os.path.join(IMP,'wiki','kana.json'),encoding='utf-8')).items():
     nm=a.split(':',1)[1];t=b['title']
     if znorm(nm)[:2] not in znorm(t):continue
-    KANA[a]=re.sub(r'(えき|ていりゅうじょう|ていりゅうしょ|でんてい)$','',b['kana']);KSRC[a]=('wiki',t)
+    KANA[a]=kana_core(b['kana']);KSRC[a]=('wiki',t)
 # 추적하는 보정 파일은 있는지 묻지 않고 읽는다(없으면 멈춤). 감싸 두면 파일 이름이 바뀌거나 빠졌을 때 규칙이 소리 없이 꺼진다 (9회차 G3-19·B2-06)
 _kh=ovr('kana.json');KANA.update(_kh);KSRC.update({a:('hand',) for a in _kh})
 NAMEKO=Traced(ovr('names_ko.json'))
@@ -814,11 +814,11 @@ for k,L in clusters.items():
         _wk=[x for x in WD.get(o0.nm,[]) if x.get('kana') and _p0 and x.get('pt') and dist(_p0,x['pt'])<5]
         if not _wk:
             _wk=[x for x in WD.get(o0.nm,[]) if x.get('kana') and not (_p0 and x.get('pt'))]
-            if len({re.sub(r'(えき|エキ)$','',kata2hira(x['kana']).replace(' ','')) for x in _wk})>1:_wk=[]
+            if len({kana_core(x['kana']) for x in _wk})>1:_wk=[]
         kana=_wk[0]['kana'] if _wk else None
         _wdu=bool(kana) and not (_p0 and all(x.get('pt') for x in _wk) and all(dist(_p0,x['pt'])<5 for x in _wk))
         if kana:_ksrc='auto:wikidata_unverified' if _wdu else 'auto:wikidata_5km'
-        if kana:kana=re.sub(r'(えき|エキ|かりじょうこうじょう|しんごうじょう|ていりゅうじょう|じょうこうじょう)$','',kata2hira(kana).replace(' ',''))
+        if kana:kana=kana_core(kana)
     _nk=None
     if kana in(None,'','NULL'):
         kana=KANA.get('node:'+o0.name) or KANA.get('node:'+o0.nm)
@@ -1470,10 +1470,7 @@ def hf(x):
         hp[x]=hp[hp[x]];x=hp[x]
     return x
 # 같은 이름은 350m 안에서만, 이름이 다른 역은 역 문서의 乗換·接続路線 칸에 적힌 것만 묶는다. 같은 노선의 이웃 역은 묶지 않는다
-def xn(t):
-    t=unicodedata.normalize('NFKC',t or '')
-    for a_,b_ in (('ヶ','ケ'),('ヵ','ケ'),('之','ノ'),('﨑','崎'),('髙','高'),('澤','沢'),('濱','浜')):t=t.replace(a_,b_)
-    return t
+xn=variants
 node_lines=collections.defaultdict(set);adjpair=set()
 for p in parts:
     prev=None
@@ -1572,7 +1569,7 @@ hubs=[dict(id='hub_'+sorted(v)[0][2:],nodes=sorted(v),source=['station_database'
 #  ② 같은 이름 노드가 모두 5 km 안(같은 곳의 같은 역·정류장)이면 그 이름의 역은 이곳이다
 #  ③ 같은 이름 다른 노드가 있으면 5 km 안 같은 이름 역이 자기 근거(역 자료·그 노선 N05·위키데이터)로 같은 읽기일 때만 쓴다(노선 전용 이름 읽기의 5 km 규칙과 같음)
 #  그 밖은 다른 역의 읽기를 빌려 온 것이라 비운다. 손 조사 표(kana.json·kana_est.json)는 이름마다 근거를 따로 적은 것이라 그대로 둔다
-def _opc(t):return re.sub(r'株式会社|[（(].*?[)）]|\s','',unicodedata.normalize('NFKC',t or ''))
+_opc=opcore
 def _opm(ops,cns):
     a_=[_opc(y) for o in ops for y in re.split(r'<br\s*/?>|、|・',o) if len(_opc(y))>=2];b_=[_opc(c) for c in cns if len(_opc(c))>=2]
     return any(x==y or x in y or y in x for x in a_ for y in b_)
@@ -1638,7 +1635,7 @@ for n in nodes.values():
     for d_ in _WSN.get(n['nm'],[]):
         if _wcore(d_.get('title'))!=n['nm']:continue
         for b_ in d_['blocks']:
-            if b_.get('kana') and _opm([b_.get('ops','')],n['cns']):ks_.add(re.sub(r'(えき|ていりゅうじょう|ていりゅうしょ|でんてい)$','',kata2hira(b_['kana']).replace(' ','')))
+            if b_.get('kana') and _opm([b_.get('ops','')],n['cns']):ks_.add(kana_core(b_['kana']))
     if len(ks_)==1:
         n['kana']=ks_.pop();n['_ksrc']='auto:wiki_station_op';n.pop('_namekey',None);WIKI_OP_FILL.append((n['id'],n['name'],n['kana']))
 print('그 역 위키 문서(사업자 일치)로 채운 읽기',len(WIKI_OP_FILL),sorted(WIKI_OP_FILL)[:80])
@@ -2361,6 +2358,18 @@ for g_ in ovr('line_gauge.json')['rows']:
         if ONLY is None:raise SystemExit(f"line_gauge.json 행의 노선이 없습니다: {g_['line']}")
         continue
     linesout[g_['line']].setdefault('gauge',[]).append({k:v for k,v in dict(from_node=g_.get('from_node'),to_node=g_.get('to_node'),gauge=g_.get('gauge'),system=g_['system'],valid_from=g_.get('valid_from'),valid_to=g_.get('valid_to') or 'ongoing',source='; '.join(g_.get('evidence') or [])).items() if v is not None})
+# ---- 쓰기 전 검사. 입력만으로 할 수 있는 검사는 data/source를 지우기 전에 한다: 멈추면 반쯤 지워진 채 남는다 (10회차 G3-11)
+# 표가 틀린 구간(km_fix): 역이 끼어 쪼개진 구간의 행은 맞을 edge가 없다. 조용히 지나가면 틀린 표 값이 돌아오므로 멈춘다
+if ONLY is None:
+    _kmf=[fx for fx in ovr('km_fix.json') if not any({e['a'],e['b']}=={fx['a'],fx['b']} for e in edges.values())]
+    if _kmf:raise SystemExit(f"km_fix.json 행에 맞는 edge가 없습니다: {[(fx['a'],fx['b']) for fx in _kmf]}")
+# 운행 계통의 노선 이름이 계통으로 풀리는가(아래 운행 계통 쓰기와 같은 대응)
+_ali={}
+for a in aliases:
+    if a['entity_type']=='route':_ali.setdefault(a['text'],a['id'])
+for a in aliases:_ali.setdefault(a['text'],a['id'])
+_svbad=[(sv['id'],ed.get('from'),pt_[0]) for sv in ovr('services.json') for ed in (sv['editions'] if 'editions' in sv else [{'parts':sv['parts']}]) for pt_ in ed['parts'] if not (len(pt_)>3 and pt_[3]) and pt_[0] not in _ali]
+if _svbad:raise SystemExit(f'운행 계통 정의 오류(노선 이름): {_svbad}')
 # ---- 쓰기
 if os.path.isdir(SRC):shutil.rmtree(SRC)
 fam=lambda x:'jr' if x=='jr' else 'private'
@@ -2375,7 +2384,6 @@ for f in('jr','private'):
     # 역이 끼어 쪼개진 구간의 행은 맞을 edge가 없다. 조용히 지나가면 틀린 표 값이 돌아오므로 멈춘다
     for fx in ovr('km_fix.json'):
         hit=[e for e in edges.values() if {e['a'],e['b']}=={fx['a'],fx['b']}]
-        if not hit and ONLY is None:raise SystemExit(f"km_fix.json 행에 맞는 edge가 없습니다: {fx['a']}–{fx['b']}")
         for e in hit:km[e['id']]=fx['km'];kmsrc[e['id']]=fx.get('source','wikipedia')
     dump(f'km/{f}.yaml',[dict(edge=e['id'],km=km[e['id']],source=kmsrc[e['id']]) for e in edges.values() if e['seed_line'] in ls],'edge별 영업km')
     dump(f'events/{f}.yaml',[e for fa,e in EV if fam(fa)==f],'사건')

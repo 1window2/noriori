@@ -13,7 +13,7 @@ KSRC={}
 for a,b in json.load(open(os.path.join(IMP,'wiki','kana.json'),encoding='utf-8')).items():
     nm=a.split(':',1)[1];t=b['title']
     if znorm(nm)[:2] not in znorm(t):continue
-    KANA[a]=re.sub(r'(えき|ていりゅうじょう|ていりゅうしょ|でんてい)$','',b['kana']);KSRC[a]=('wiki',t)
+    KANA[a]=kana_core(b['kana']);KSRC[a]=('wiki',t)
 _kh=json.load(open(os.path.join(ROOT,'data','overrides','kana.json'),encoding='utf-8'));KANA.update(_kh);KSRC.update({a:('hand',) for a in _kh})
 _ke=json.load(open(os.path.join(ROOT,'data','overrides','kana_est.json'),encoding='utf-8'));KANA.update(_ke);KSRC.update({a:('est',) for a in _ke})
 sdk={}
@@ -45,7 +45,7 @@ def _same_place_nm(a,nm):
     """같은 이름 노드가 그 열람 전용 역의 노선에 서거나 앞뒤 역에서 5 km 안이면 같은 곳의 같은 이름(옛 자리·옛 정류장)이다"""
     nb_=[_POS[x] for x in (a.get('after'),a.get('before')) if x in _POS]
     return any(a.get('line') in _NLINE[m] or (m in _POS and any(_km(_POS[m],q)<5 for q in nb_)) for m in _NAMEN.get(nm,()))
-def _opc(t):return re.sub(r'株式会社|[（(].*?[)）]|\{\{.*?\}\}|\[\[|\]\]|\s','',unicodedata.normalize('NFKC',t or ''))
+_opc=opcore
 def _pm(xs,ys):
     a_=[_opc(y) for o in xs for y in re.split(r'<br\s*/?>|、|・|■|●',o or '') if len(_opc(y))>=2];b_=[_opc(c) for c in ys if len(_opc(c))>=2]
     return any(x==y or x in y or y in x for x in a_ for y in b_)

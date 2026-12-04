@@ -719,7 +719,7 @@ for e in edges:
 # 같은 이름 노선의 조각 중 폐지 직전 기간의 것만 쓴다. N05는 노선이 사업자를 바꿀 때도 기간을 끊어, 지금 선로의 옛 기록이 폐선처럼 보인다
 N05Z=os.path.join(IMP,'n05','N05-24_GML.zip')
 def ncore(x):
-    x=re.sub(r'[（(].*?[)）]','',x or '').replace('溪','渓').replace('萠','萌')
+    x=variants(re.sub(r'[（(].*?[)）]','',x or ''),no=True)
     for y in ('本線','電気鉄道','鉄道線','鉄道','電鉄','線','支線'):x=x.replace(y,'')
     return x
 # N05에서 다른 노선의 지선으로 기록된 노선

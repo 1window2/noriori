@@ -120,12 +120,12 @@ def turn_limit(type_a,type_b):
     return 30 if type_a==type_b=='tram' else 75
 
 # ---- 이름. 글자만 다른 같은 이름(이체자)과 역 꼬리
-VARIANTS=(('ヶ','ケ'),('ヵ','ケ'),('ｹ','ケ'),('之','ノ'),('の','ノ'),('﨑','崎'),('髙','高'),('塚','塚'),('槇','槙'),('渕','淵'),('澤','沢'),('濱','浜'),('瀧','滝'),('條','条'),('龍','竜'),('驛','駅'),('國','国'),('會','会'),('櫻','桜'),('廣','広'),('德','徳'),('諌','諫'),('萠','萌'),('祗','祇'),('嶋','島'))
+# 글자 대응 표와 함수는 lib의 한 벌이다 (10회차 G3-09)
+from lib import VARIANTS
+import lib as _lib
 def variants(s):
-    """표기 차이만 있는 글자를 하나로"""
-    s=unicodedata.normalize('NFKC',s or '')
-    for a,b in VARIANTS:s=s.replace(a,b)
-    return s
+    """표기 차이만 있는 글자를 하나로. 감사의 대조는 한 노선·한 역 안이라 「の」·「ノ」도 같게 본다 (lib.variants no=True)"""
+    return _lib.variants(s,no=True)
 STOP_TAIL=re.compile(r'(仮乗降場|臨時乗降場|仮停車場|仮停留場|臨時駅|仮駅|乗降場|停留場|停留所|停車場|電停|信号場|信号所|駅)$')
 # 임시역 표식 이름(stop_status name)의 꼬리
 MARK_TAIL=re.compile(r'(.+?)(仮乗降場|臨時乗降場|乗降場|仮停車場|仮駅|臨時駅)')

@@ -8,6 +8,7 @@
 import sys,os,re,json,gzip,hashlib,collections,math,zipfile
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+import lib as _lib
 from rules import FLOOR,dist_m,plane
 from decimal import Decimal as _Dec,ROUND_HALF_UP as _HUP
 def dround(x,n=1):
@@ -29,7 +30,7 @@ def sn(s):
     """역 이름 대조용. 괄호, 駅·停留場, 표의 표시 기호, 가나 표기 차이를 지운다"""
     s=re.sub(r'[（(].*?[)）]','',(s or '').strip().strip('*[]').replace('【旧】',''))
     s=re.sub(r'(駅|停留場|停留所|停車場|仮乗降場|乗降場|信号場)$','',s.strip())
-    s=znorm(s.replace('ヶ','ケ').replace('ヵ','カ').replace('之','ノ').replace('の','ノ')).translate(VARIANT)
+    s=znorm(_lib.variants(s,no=True))
     # 위키는 「相生町4丁目」, N05는 「相生町四丁目」처럼 숫자를 다르게 쓴다
     return re.sub(r'\d+',lambda m:kanji_num(int(m.group())),s)
 def kanji_num(n):
@@ -37,8 +38,6 @@ def kanji_num(n):
     if n<10:return d[n]
     if n<100:return ('' if n//10==1 else d[n//10])+'十'+(d[n%10] if n%10 else '')
     return ''.join(d[int(c)] for c in str(n))
-# 위키와 N05가 서로 다르게 쓰는 이체자 (藪波/薮波, 白旗城趾前/白旗城址前, 田峯/田峰, 舘合/館合)
-VARIANT=str.maketrans({'薮':'藪','址':'趾','峰':'峯','館':'舘','嶋':'島','嶌':'島','邊':'辺','邉':'辺','冨':'富','曾':'曽'})
 
 # ---- N05 노선 묶음. 같은 선로를 잇는 기록(사업자 교체, 개칭)을 하나로 본다
 ALLST=collections.defaultdict(list)   # 모든 N05 역. 이름 → 역들
