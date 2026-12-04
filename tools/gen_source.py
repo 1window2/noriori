@@ -106,21 +106,31 @@ def wdday(v):
 
 SIGNALISH=re.compile(r'(信号場|分岐点|信号所|貨物ターミナル|貨物駅|操車場|接続点)$')
 def prx_op(p):
-    return PUB.get(PRX[p.name],PRX[p.name]) if p.name in PRX else 'o_tokyu_railways'
-_ids=json.load(open(os.path.join(ROOT,'data','imports','id_map.json'),encoding='utf-8'))
-PUB=_ids['ids']
-# 동결 전 공개 ID 개명(data/overrides/id_rename.json rename 행, 2회차 결정 U12). id_map은 공개하지 않는 원천 표라 고치지 않고 여기서 바꾼다
-for _r in ovr('id_rename.json')['rows']:
-    # key: 구조를 바꿔 새로 생긴 내부 키(노선을 합친 계통 등)에 옛 공개 ID를 그대로 준다. 기록에 저장된 계통 ID가 살아 있게
-    if _r['kind']=='key':
-        for k_ in [k_ for k_,v_ in PUB.items() if v_==_r['new']]:del PUB[k_]
-        PUB[_r['key']]=_r['new'];continue
-    # 열람 전용 역(a_) 개명은 생성기 gen_extra가 읽기로 ID를 다시 매기고 컴파일이 id_redirect만 낸다 (9회차 N)
-    if _r['kind']!='rename' or _r['old'].startswith('a_'):continue
-    _ks=[k_ for k_,v_ in PUB.items() if v_==_r['old']]
-    if len(_ks)!=1 or _r['new'] in PUB.values():raise SystemExit(f"id_rename.json 행을 쓸 수 없습니다: {_r['old']} → {_r['new']}")
-    PUB[_ks[0]]=_r['new']
-OLD={v:k for k,v in PUB.items()};FAM=_ids['family'];FAM_OLD={v:k for k,v in FAM.items()}
+    return IDM['operator'].get(PRX[p.name],PRX[p.name]) if p.name in PRX else 'o_tokyu_railways'
+# 공개 ID 표(data/ids/id_map.json, 추적 파일). 열쇠는 원천 개체의 변하지 않는 열쇠(내부 키)다: 노드는 묶음 대표 열쇠(station_database 번호·
+# 원천 표 사업자+이름), 노선은 「계열|노선 이름」, 계통은 「노선 열쇠|main 또는 첫 부품 번호」, 사업자는 회사 코드. 읽기는 내부 키에 들지 않아
+# 읽기를 고쳐도 공개 ID가 바뀌지 않는다 (10회차 결정 3-1, audit10-schema-design §6)
+IDS_PATH=os.path.join(ROOT,'data','ids','id_map.json')
+# 옮김(한 번): 옛 내부 키(읽기 로마자) 표로 공개 ID를 매기면서 새 열쇠 → 공개 ID 짝을 data/candidates/id_migrate.json에 적는다
+MIGRATE=os.environ.get('NORIORI_ID_MIGRATE')=='1'
+if MIGRATE:
+    _ids=json.load(open(os.path.join(ROOT,'data','imports','id_map.json'),encoding='utf-8'))
+    PUB=_ids['ids']
+    for _r in ovr('id_rename.json')['rows']:
+        if _r['kind']=='key':
+            for k_ in [k_ for k_,v_ in PUB.items() if v_==_r['new']]:del PUB[k_]
+            PUB[_r['key']]=_r['new'];continue
+        if _r['kind']!='rename' or _r['old'].startswith('a_'):continue
+        _ks=[k_ for k_,v_ in PUB.items() if v_==_r['old']]
+        if len(_ks)!=1 or _r['new'] in PUB.values():raise SystemExit(f"id_rename.json 행을 쓸 수 없습니다: {_r['old']} → {_r['new']}")
+        PUB[_ks[0]]=_r['new']
+    OLD={v:k for k,v in PUB.items()};FAM=_ids['family']
+    IDM={'operator':{k:v for k,v in PUB.items() if k.startswith('o_')}}
+else:
+    IDM=json.load(open(IDS_PATH,encoding='utf-8'))
+    FAM=IDM['family']
+FAM_OLD={v:k for k,v in FAM.items()}
+MIG={}
 PRXN=HT['PRXN']
 PRX={}
 LINEKANA=Traced(ovr('lines_kana.json'))
@@ -664,25 +674,37 @@ for lk,ps in BASE.items():
     line_rel.append((lk,ps,chains))
 
 # ---- ID
-# 원천 표의 번호는 안에서만 쓰고 밖으로는 영어 이름 ID로 낸다 (ARCHITECTURE §4.2). 표는 공개하지 않는 data/imports/id_map.json이다
-NEW_IDS=os.environ.get('NORIORI_NEW_IDS')=='1';NEWK=set()
-used=set()
+# 원천 표의 번호는 안에서만 쓰고 밖으로는 영어 이름 ID로 낸다 (ARCHITECTURE §4.2). 표는 data/ids/id_map.json(내부 키 → 공개 ID)이다
+NEW_IDS=os.environ.get('NORIORI_NEW_IDS')=='1';NEWK={}
+used=set();_skeys=collections.defaultdict(set)
+def pid(kind,skey):
+    """내부 키 skey의 공개 ID. 같은 내부 키가 두 번 나오거나 두 내부 키가 같은 공개 ID를 받으면 멈춘다.
+    표에 없는 새 항목은 NORIORI_NEW_IDS=1일 때만 임시 ID(접두사+k+열쇠 해시)로 내고, tools/new_ids.py가 영어 이름 ID를 표에 더한다"""
+    if skey in _skeys[kind]:raise SystemExit(f'내부 키가 겹칩니다: {kind} {skey}')
+    _skeys[kind].add(skey)
+    p=IDM[kind].get(skey)
+    if p is None:
+        if not NEW_IDS:raise SystemExit(f'data/ids/id_map.json에 없는 {kind} 내부 키입니다: {skey}. 새 항목이면 NORIORI_NEW_IDS=1로 돌리고 tools/new_ids.py를 실행하세요')
+        p={'node':'n_','line':'l_','route':'r_'}[kind]+'k'+stable(kind,skey);NEWK[p]=[kind,skey]
+    if p in used:raise SystemExit(f'공개 ID가 겹칩니다: {p} ({kind} {skey})')
+    used.add(p);return p
 def uid(base):
     b=base;i=2
     while b in used:b=f'{base}_{i}';i+=1
     used.add(b)
-    # 표에 없는 새 항목이 옛 형식으로 나가거나 기존 공개 ID와 겹치지 않게 여기서 멈춘다.
-    # 새 노선을 넣을 때는 NORIORI_NEW_IDS=1로 한 번 돌려 내부 키를 그대로 내고, tools/new_ids.py가 영어 이름 ID를 표에 더한다
-    if b not in PUB:
-        if NEW_IDS:NEWK.add(b);return b
-        raise SystemExit(f'data/imports/id_map.json에 없는 ID입니다: {b}. 새 항목이면 NORIORI_NEW_IDS=1로 돌리고 tools/new_ids.py를 실행하세요')
+    if b not in PUB:raise SystemExit(f'옛 id_map에 없는 ID입니다: {b}')
     return PUB[b]
+def uid_mig(kind,skey,base):
+    """옮김 때만: 옛 내부 키로 공개 ID를 매기고 새 내부 키와 짝을 적는다"""
+    if skey in _skeys[kind]:raise SystemExit(f'내부 키가 겹칩니다: {kind} {skey}')
+    _skeys[kind].add(skey)
+    p=uid(base);MIG.setdefault(kind,{})[skey]=p;return p
 def oid(c):
     i=f'o_{c}'
-    if i not in PUB and c not in('','x'):
-        if NEW_IDS:NEWK.add(i);return i
-        raise SystemExit(f'data/imports/id_map.json에 없는 사업자 ID입니다: {i}')
-    return PUB.get(i,i)
+    if i not in IDM['operator'] and c not in('','x'):
+        if NEW_IDS:NEWK[i]=['operator',i];return i
+        raise SystemExit(f'data/ids/id_map.json에 없는 사업자 ID입니다: {i}')
+    return IDM['operator'].get(i,i)
 ops={};OPSRC={}
 # N05로 들어온 사업자는 회사 코드가 없어 분류를 손으로 둔다 (감사 SUC-006). 공영은 public, 모노레일만 운영한 곳은 monorail
 N05CAT={'大阪市交通局':'public','秋田市交通局':'public','呉市交通局':'public','川崎市交通局':'public','姫路市':'monorail','名古屋市交通局協力会':'monorail'}
@@ -761,15 +783,20 @@ def sd_line_for(ps):
         sc=sh/max(len(S),1)+.2*(znorm(ps[0].name) in znorm(l['name']))+.1*(sh/len(T))
         if sc>bs:bs=sc;best=l
     return best if bs>=.5 else None
+LSKEY={}
 for lk,ps,ch in line_rel:
     fam,name=lk
     s=sd_line_for(ps)
     sdn_=conn.clean(s['name']) if s else ''
     same_=bool(s) and (znorm(name) in znorm(sdn_) or znorm(sdn_) in znorm(name)) and name not in('本線','幹線','鋼索線')
     k=LINEKANA.get(ps[0].cn+'|'+name if fam!='jr' else '|'+name) or KANA.get('line:'+name) or kana_line.get(znorm(name)) or (s['name_kana'] if same_ and s['name_kana'] not in('','NULL') else None) or N5KANA.get(ps[0].cn+'|'+name)
-    base='l_'+(romaji(re.sub(r'^じぇいあーる','',k)) if k else 'n'+ps[0].id)
-    if fam!='jr':base+='_'+fam[1:]
-    i=uid(base);lid[lk]=i
+    _lsk=fam+'|'+name
+    if MIGRATE:
+        base='l_'+(romaji(re.sub(r'^じぇいあーる','',k)) if k else 'n'+ps[0].id)
+        if fam!='jr':base+='_'+fam[1:]
+        i=uid_mig('line',_lsk,base)
+    else:i=pid('line',_lsk)
+    lid[lk]=i;LSKEY[i]=_lsk
     # 노선 전체가 화물·연결선 표일 때만 노선이 분모 밖이다. 모선 아래 지선 계통으로 둔 표(route_extra)는 그 계통만 분모 밖이다
     rc='shinkansen' if '新幹線' in name else ('hidden' if all(getattr(q,'no_passenger',False) for q in ps) else 'extra' if all(q.g in('jrx','prx') for q in ps) else 'normal')
     linesout[i]=dict(id=i,name_ja=name,type=line_type(fam,name),rule_class=rc,kana=k,sd=s['name'] if s else None,family=fam)
@@ -854,7 +881,8 @@ for k,L in clusters.items():
     if forced:
         if forced in nodes or forced in used:raise SystemExit(f'옛 자리 ID가 겹칩니다: {forced}')
         i=forced;used.add(i)
-    else:i=uid('n_'+(r or 'x'+stable(k))+('' if L[0][1].family=='jr' else '_'+L[0][1].family[1:]))
+    elif MIGRATE:i=uid_mig('node',k,'n_'+(r or 'x'+stable(k))+('' if L[0][1].family=='jr' else '_'+L[0][1].family[1:]))
+    else:i=pid('node',k)
     hid=all(o.hidden for o in os_)
     kind='station'
     if hid or SIGNALISH.search(o0.name) or o0.kind:kind=o0.kind or ('signal' if '信号' in o0.name else ('freight' if '貨物' in o0.name else 'junction'))
@@ -1027,7 +1055,9 @@ def build_chain(c,l,alt=None,host=None):
     seq=c.seq
     c.lid=l
     if host is None:
-        rid=uid('r_'+OLD.get(l,l)[2:]+('' if c.role=='main' else '_'+(re.sub(r'\W+','',romaji(c.parts[0].paren or '')) or c.parts[0].id)))
+        _rsk=LSKEY[l]+'|'+('main' if c.role=='main' else c.parts[0].id)
+        if MIGRATE:rid=uid_mig('route',_rsk,'r_'+OLD.get(l,l)[2:]+('' if c.role=='main' else '_'+(re.sub(r'\W+','',romaji(c.parts[0].paren or '')) or c.parts[0].id)))
+        else:rid=pid('route',_rsk)
         c.rid=rid
     else:
         rid=host.rid;c.rid=rid
@@ -2516,7 +2546,8 @@ for lk,ps,chs in line_rel:
                 oa=next((o for o in p.st if o.label==a_),None);ob=next((o for o in p.st if o.label==b_),None)
                 if oa and ob:n05arch.append(dict(kind='stop',id='a_'+stable(lid[lk],nm_),line=lid[lk],route=c.rid,after=nid(oa),before=nid(ob),name=nm_,opened=None,closed=max([d for _,_,d in p.x_legal] or [None]),km=None,source='n05'))
 json.dump(n05arch,open(os.path.join(CAND,'n05_arch.json'),'w',encoding='utf-8'),ensure_ascii=False)
-json.dump(sorted(NEWK),open(os.path.join(CAND,'new_ids.json'),'w',encoding='utf-8'),ensure_ascii=False)
+json.dump(NEWK,open(os.path.join(CAND,'new_ids.json'),'w',encoding='utf-8'),ensure_ascii=False,sort_keys=True)
+if MIGRATE:json.dump(MIG,open(os.path.join(CAND,'id_migrate.json'),'w',encoding='utf-8'),ensure_ascii=False,sort_keys=True,indent=0)
 json.dump(dict(pending=pend,unresolved=unresolved,transfers=[(p.name,p.frm,p.to,q.cn,q.name,len(sh)) for p,q,sh in trans]),open(os.path.join(CAND,'gen_report.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
 tot=collections.Counter()
 for p in parts:
