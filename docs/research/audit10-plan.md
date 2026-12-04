@@ -104,7 +104,7 @@
 - 팩 읽기를 계약 위로: 스키마 4만 읽는다(`packSchemaVersion`은 `tools/schema.py`가 만든 `pack_contract.g.dart`의 값). 팩을 붙인 직후 `checkPackContract` 한 번(계약 표의 표·열, `pack_meta`의 스키마 판·최소 앱 빌드·기준 시점·기록 하한), 어긋나면 `PackUnavailable`. 표·열 탐침(`_hasTable`·`_hasColumn`·`_hasNames`·`sqlite_master`·`pragma_table_info`) 33줄과 NULL 대비 코드를 지웠다. 스키마 3을 읽는 길은 없다.
 - 기간 한 파일 `date/period.dart`: `NetPeriod`(4칸, `fromRow`만), `stateOfPeriod`·`stateOfSpan`·`stateOnDay`, `follows`·`precedes`·`overlap`, `coversAll`, `ranInYear`, `settledRange`·`nameEndDay`, `comparePeriods`·`sortByPeriod`. 선로망·선택기·화면 규칙·점수·소식의 그날 판정과 「끝 상한 == 시작 하한」을 이 함수로 돌렸다(R4B-21). 남은 날짜 비교는 `tools/check_boundaries.py`의 허용 목록에 파일마다 수와 사유로 적었다(21개 파일, `period.dart`는 제외).
 - 읽는 차례: 기간 표는 `ORDER BY valid_from_lo, valid_to_hi, rowid`. 순번이 뜻인 표는 순번으로(`route_link`는 `seq, extra, at`, `route_parallel`은 `from_seq, rowid`, 옛 갈래는 `id`). 「첫 등장 순서」에 기대던 한 칸의 소속·수명 행은 `Network`가 기간 순으로 세운다.
-- 그날 이름 규칙(사용자 결정 2026-12-04): 옛 이름의 끝이 범위일 때 한 해 안이거나 기준일 전에 끝나는 「정해진」 범위면 가장 늦은 날까지 옛 이름, 정해지지 않은 넓은 범위면 가장 이른 날부터 뒤 이름. 판정은 `nameEndDay` 한 곳.
+- 그날 이름 규칙(10회차 작업 중 정함 2026-12-04, 사용자 확인 전): 옛 이름의 끝이 범위일 때 한 해 안이거나 기준일 전에 끝나는 「정해진」 범위면 가장 늦은 날까지 옛 이름, 정해지지 않은 넓은 범위면 가장 이른 날부터 뒤 이름. 판정은 `nameEndDay` 한 곳.
 - 기준 시점·기록 하한을 팩에서(`PackMeta` → `NetworkData.asOf`·`floorDate`, 앱은 `floorYearProvider`). `defaultFloorDate`는 시험 기본값. `master.node` 읽기는 `pack_export_names.dart` 한 곳(경계 규칙 추가).
 - 팩 고르기: 매니페스트 `min_app_build`(S04)가 앱 빌드보다 크면 고르지 않음, 자산 팩과 판 이름이 같고 내용 해시가 다른 폴더 팩은 자산 팩 쪽(A22). 앱 빌드 `0.1.0+4`.
 - B06 나머지: 팩을 여는 중의 예외는 그 팩 폴더를 한 번 버리고 다시 고른다(계약 검사와 같은 길). 다시 실패하면 재시도 화면.
@@ -135,3 +135,19 @@
 - 앱이 읽지 않는 팩 열(이름 대조로 뽑은 목록, 83열): 기간 원문 `valid_from`·`valid_to`(13개 표), 출처·점검 열(`source`·`checked`·`quality`·`flow_source`·`reading_source`·`source_title`·`geometry_source`), `legal_abolition`·`last_service` 3칸씩(`archive_line`·`archive_stop`·`edge_life`·`closed_section`), `route.closed_from` 3칸·`map_coverage`·`via_nodes`, `line_period.kana`·`name_ja`, `node.group_id`·`kind`·`pref`, `edge.route_only`·`seed_line`, `edge_attr.denominator_class`, `denominator_unit.certainty`, `edge_life.close_reason`, `edge_pref.approx`, `map_marker.abolished_lo`·`abolished_hi`·`bearing`, `station_platform.cluster_id`, `bus_section.pattern`·`stop_ja`, `line.rule_class`(시험만 읽음). 빼는 일은 하지 않았다.
 - 내려받기(P1)에서 최소 앱 빌드가 높은 팩을 받지 않고 앱 갱신을 안내하는 화면은 없다(내려받기 자체가 아직 없음).
 - 올가미 모양 계통(`r_port_island_line`·`r_yukarigaoka_line`)에서 고리 밖 역으로 한 바퀴를 펼치면 고리 부분만 나온다(DESIGN §2.8 G 그대로). 불변식 시험은 고리로 본다.
+
+### 멈춘 자리 (2026-12-04 밤)
+
+사용자 지시로 W2·W6(조사 반영분)까지만 하고 멈췄다. 푸시·PR 없음.
+
+- 끝난 것: W1, W3, W2, W6의 조사 1·2차 결과 반영. 합친 뒤 판 2026-12-04.6으로 확인: 엄격 빌드 통과, appsim PASS 117·NOTE 9, core 448·store 285(+2 건너뜀)·app 297(+15 건너뜀), 경계·변이 규칙·스키마 검사 통과.
+- 하다 멈춘 것: W7. 갈래 `worktree-agent-a1aaf873af93f54b3`에 커밋 3개(감사 항목 열쇠를 짧은 코드로·건수 기준선, `NW_OFF` 대신 명시 호출, 보정 행 열쇠 한 곳·값 지문)와 미완성 임시 커밋 1개(로컬 CI 스크립트, 원자료 잠금 대조, 생성물 지문). 검토·전체 빌드 확인을 하지 않았고 `audit10`에 합치지 않았다. e915bfc9에서 갈라졌으므로 합칠 때 `tools/appsim.py`·`tools/mutate_dart.py`·`tools/dev/audit_warn_baseline.json`·`tools/dev/regression/cases.json`을 diff로 맞춘다.
+- 시작하지 않은 것: W4, W5, W8, W6의 나머지 몫, 마지막 전체 대조·세 언어 화면 시험(시뮬레이터)·로컬 CI·PR.
+- 사용자 확인이 필요한 것(작업 중 정한 것)
+  1. 그날 이름 규칙: 넓은 범위로 끝난 옛 이름은 범위의 가장 이른 날부터 뒤 이름. 10년 단위 끝(`196X`)도 여기 든다. 팩 전체 273행, 9개 날짜 화면에서 바뀐 것 206묶음(연구 원자료 audit10/w2/names_rule3_all.tsv, names_rule3_on_9_dates.tsv).
+  2. 「○月○日頃」은 그 달 범위로 읽음(2묶음).
+  3. 앱 최소 빌드 번호 4(0.1.0+4).
+  4. 福井 ぷらっとモール은 보관 정류장(일람 밖).
+  5. 地蔵岱 → 県立種鶏場前: 지금 판은 모든 날짜에 地蔵岱(직전 판보다 나쁨). 컴파일 규칙을 둘지, 개칭 날짜 근거를 찾을지.
+  6. appsim에 짝이 없는 Dart 규칙 3가지(B03의 날짜 모름 펼치기, 그날 이름 규칙, 계절 운행 대비)를 옮길지.
+  7. 화면으로 아직 보지 않은 것: W3의 좁은 화면 그림 정리와 `Wrap` 배치 2곳, W2의 이름·병주 토막 변화.
