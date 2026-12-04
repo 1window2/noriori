@@ -3419,6 +3419,23 @@ if os.environ.get('NORIORI_GEN_RAN'):
         d_=json.load(open(os.path.join(_OVD,f_),encoding='utf-8'))
         rows+=[(f_,k_) for k_,v_ in d_.items() if k_ not in ('_','설명') and not k_.startswith('_근거') and k_ not in read_ and not (f_=='old_names_kana.json' and not v_.get('kana'))]
 put('K226 이름·읽기 손 표의 한 번도 읽히지 않은 열쇠(맞는 대상 없음: 행을 지우고 근거는 docs/research로)',rows,40)
+# K229 이름 보정 행(data/overrides/source_patch/names의 add·replace)이 이름 DB 어디에도 없음 (10회차 O02). 넣었다고 믿는 옛 이름·기간 이름이 컴파일 도중
+# 빠져도(정차 기간 밖·겹침·대상 없음) 알리는 곳이 없었다. 행의 (개체, 언어, 노선 한정, 기간)이 name·name_route에 그대로 있어야 한다. 이름을 싣지 않는
+# 숨은 대상(공개 노드가 아닌 노드, 숨은 화물선)은 뺀다. 확인 목록: 행마다 빠진 까닭을 보고 살리거나 지운다
+import glob as _glob
+_NK={(t_,i_,l_,li_ or None,f_ or None,u_ or None) for t_,i_,l_,li_,f_,u_ in n.execute('select entity_type,entity_id,lang,line_id,valid_from,valid_to from name')}
+_NK|={(t_,i_,l_,li_ or None,f_ or None,u_ or None) for t_,i_,l_,li_,f_,u_ in n.execute('select entity_type,entity_id,lang,line_id,valid_from,valid_to from name_route')}
+_HIDL229={r_[0] for r_ in m.execute("select id from line where rule_class='hidden'")}
+rows=[]
+for f_ in sorted(_glob.glob(os.path.join(ROOT,'data','overrides','source_patch','names','*.yaml'))):
+    for l_ in open(f_,encoding='utf-8'):
+        if not l_.startswith('- '):continue
+        x_=json.loads(l_[2:])
+        if x_.get('patch') not in ('add','replace'):continue
+        if (x_['entity_type']=='node' and x_['id'] not in pub) or (x_['entity_type']=='line' and x_['id'] in _HIDL229):continue
+        if (x_['entity_type'],x_['id'],x_['lang'],x_.get('line') or None,x_.get('valid_from') or None,x_.get('valid_to') or None) not in _NK:
+            rows.append((x_['id'],x_['lang'],x_.get('text'),x_.get('line'),x_.get('valid_from'),x_.get('valid_to'),os.path.basename(f_)))
+put('K229 이름 보정 행(source_patch/names)이 이름 DB에 없음(쓰이지 않는 보정 행, 확인 목록)',rows,60,'warn')
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]

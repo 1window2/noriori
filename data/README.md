@@ -71,7 +71,7 @@ python3 -I tools/status.py
 | `map_join.json`, `geometry_exceptions.json`, `invariant_exceptions.json`, `missing_reviewed.json`, `same_stop_confirmed.json`, `removed.json` | 타일·검사 | 지도 선 끝 잇기, 선형·도달성 검사 예외, 빠진 역 판정, 한 정류장 확인, 지운 실체의 사유 |
 | `freight_hidden.json`, `kana_evidence.json` | 도구·기록 | 화물 전용 구간(`tools/dev/freight_hidden.py`가 `source_patch`로 펼침), 읽기의 근거 기록(읽기 행이 있는 열쇠만. 읽기 행이 없어진 근거는 `docs/research/kana-evidence-archive.json`) |
 | `geometry/`, `positions/`, `platforms/` | 둘 다 | 조사한 선형, 좌표, 승강장 자리 |
-| `provenance/` | 검사 | 보정 행의 근거 글(곁 파일 `<파일 이름>`: 행 열쇠 → 근거 글)과 근거 미상 기준 목록 `_baseline.json`. 컴파일·생성은 읽지 않음 |
+| `provenance/` | 검사 | 보정 행의 근거 글(곁 파일 `<파일 이름>`: 행 열쇠 → 근거 글), 곁 근거를 적을 때의 행 값 지문 `_stamps.json`, 근거 미상 기준 목록 `_baseline.json`. 컴파일·생성은 읽지 않음 |
 
 **보정 행의 열쇠와 우선순위**
 - 나눈 노드(`node_split` new_id): `stop_dates`·`edge_dates`·`km_fix`는 나누기 전 ID, `renames_hand`·`old_names_*`·`node_fix`·`km_confirmed`·`stop_status`는 나눈 뒤 ID로 적습니다. 좌표는 `node_split`의 `position`(또는 `source_patch` add) 하나입니다.
@@ -79,9 +79,11 @@ python3 -I tools/status.py
 - km: 노리츠부시 표 < `km_fix`(노드 쌍) < `source_patch/km`(칸) < `edge_insert` 나눔. 시대는 `km_era`(노선 시대, 손 행 `km_era_hand`가 이김) → `km_era_period`(날짜). `km_confirmed`는 추정 표시 「?」만 뗍니다.
 - 재생성·규칙으로 맞아져 결과를 바꾸지 않는 행은 지웁니다. 지운 행과 근거는 `docs/research/audit8-removed-override-rows-2026-12-02.json`에 있습니다.
 
-**보정 행의 근거 자리** (`tools/check_override_keys.py`가 검사, 9회차 2026-12-03)
+**보정 행의 근거 자리** (`tools/check_override_keys.py`가 검사, 9회차 2026-12-03. 행 열쇠와 갈래는 `tools/override_rows.py` 한 곳이 정함, 10회차)
 - 사실을 고치는 보정 파일은 행마다 근거가 있어야 합니다. 행이 사전 꼴이면 행 안 칸(`why`·`source`·`note`·`evidence` 등 그 파일이 쓰는 이름), 값이 글자열·목록이라 칸을 둘 수 없으면 곁 파일 `overrides/provenance/<파일 이름>`(행 열쇠 → 근거 글)에 적습니다. `stop_dates`·`renames_hand`·`old_names_fix`의 파일 안 `_근거`, `kana.json`의 `kana_evidence.json`(읽기가 같을 때), 값이 곧 사유인 파일(`removed.json` 등)도 같은 자리로 봅니다.
 - 곁 파일의 행 열쇠는 그 파일의 열쇠 그대로입니다. 절이 있는 파일은 `절/열쇠`(`aliases/n_…`, `drop/a_…`, `LEGAL/手宮線`), 목록 파일은 내용으로 만듭니다(`hub_pairs` `a|b`, `km_era` `계통|a|b`, `suspended` `노선|첫 칸 범위|from`, `renames_hand` `노드|옛 이름(|노선)`).
+- 곁 근거는 값과 묶입니다(10회차). 곁 파일에 근거를 적으면 `python3 -I tools/override_rows.py --stamp`가 그때의 행 값 지문을 `provenance/_stamps.json`에 적습니다. 값이 바뀌었는데 지문이 그대로면 검사가 멈춥니다: 근거가 새 값도 받치면 `--stamp --accept <파일> [열쇠]`, 아니면 근거를 고치거나 지웁니다. 구간 번호(`e_` + 숫자 6자리)는 다시 매겨질 수 있어 지문에서 뺍니다.
+- 파일 안 `_근거` 사전은 `python3 -I tools/override_rows.py --unify`가 곁 파일로 옮깁니다(근거 자리 하나로). 옮긴 뒤로는 파일 안 `_근거`를 검사가 받지 않습니다(`_stamps.json`의 `inline_ok`). 맞는 행이 없는 글은 `docs/research/override-evidence-archive.json`에 남깁니다.
 - 근거 글은 자료 이름·판·쪽·URL·revid를 적고, 연구 원자료는 「연구 원자료 audit9/provenance」처럼 상대 이름으로만 적습니다(절대 경로는 오류). 머리의 「(낮음)」「(자동 대조)」「(부분)」은 사람이 다시 볼 행이고 「근거 중간 하나」는 railforum 단독 읽기입니다.
 - 근거를 아직 못 찾은 옛 행은 `overrides/provenance/_baseline.json`(파일 → 행 열쇠)에만 남기고 줄여 갑니다. 여기 없는 행이 근거 없이 들어오거나, 목록의 행에 근거가 생겼거나 행이 없어졌는데 목록에 남았거나, 곁 파일에 보정 파일에 없는 열쇠가 있으면 검사가 멈춥니다. `hand_tables.json`은 날짜 표 9개(`LEGAL`·`STOPCLOSE`·`LINEOPEN`·`BRTDAY`·`LAST`·`SVC`·`OPENFIX`·`OPHIST`·`ARCH_CLOSE`)만 봅니다.
 - 쌓임 방지 검사(9회차 규칙 정리, 2026-12-04). 쓰이지 않는 행·겹친 행·사본 칸이 생기면 빌드가 멈춥니다. 예외 목록은 두지 않습니다.
@@ -95,7 +97,7 @@ python3 -I tools/status.py
 - `source_patch/<모듈>/*.yaml`의 행도 손 보정이라 행마다 `why`가 있어야 합니다. `why` 없이 들어와 있던 행은 기준 목록에 행 지문(`source_patch/<모듈>/<파일>` → 행 내용 해시)으로 묶어 두었고, 새 행이나 고친 행은 `why`가 없으면 검사가 멈춥니다.
 - 보정 행의 칸 이름이 `tools/` 코드 어디에도 따옴표 글자로 나오지 않으면 읽는 코드가 없는 칸입니다. 지금까지의 칸은 기준 목록 `_unread_fields`(`파일:칸`)에 두었고 새 칸은 검사가 멈춥니다. 메모는 `_`로 시작하는 이름이나 `note` 칸에 적습니다.
 - 컴파일과 생성은 `provenance/`를 읽지 않습니다. `remap_edges.py`만 보정 폴더 전체에서 구간 번호를 찾으므로 곁 파일에는 구간 번호(`e_` + 숫자 6자리)를 적지 않습니다.
-- 규칙·추정·번역으로 만든 표는 행마다가 아니라 파일 머리(`설명`)에 만든 규칙·도구·기준 문서를 적습니다. 값 사전이라 읽는 도구가 머리 열쇠를 건너뛰지 않는 파일은 아래 표가 머리 설명입니다. 설정·열쇠 파일(`as_of.json`, `edge_keys.json`)은 근거를 두지 않습니다. 새 보정 파일은 검사 도구의 갈래 표에 먼저 넣습니다.
+- 규칙·추정·번역으로 만든 표는 행마다가 아니라 파일 머리(`설명`)에 만든 규칙·도구·기준 문서를 적습니다. 값 사전이라 읽는 도구가 머리 열쇠를 건너뛰지 않는 파일은 아래 표가 머리 설명입니다. 설정·열쇠 파일(`as_of.json`, `edge_keys.json`)은 근거를 두지 않습니다. 새 보정 파일은 `tools/override_rows.py`의 갈래 표에 먼저 넣습니다.
 
 **사례 행 대신 규칙이 내는 값** (9회차 규칙 정리, 2026-12-04. 설계와 잰 수치: `docs/research/audit9-override-rules-design.md`, 접은 행의 원문: `docs/research/audit9-folded-override-rows-2026-12-04.json`)
 
