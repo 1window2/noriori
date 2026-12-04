@@ -107,7 +107,7 @@ out+=f"""
 | 역 간격, 위키 노선도 대조 | {f"{wk['pairs']}쌍 중 {wk['ok']}쌍 일치 ({wk['rate']*100:.1f}%, 0.25km 기준)" if wk else SKIP} |
 | 현행 역 이름, station_database 대조 | {f"우리 {nm_['db']}, 원자료 {nm_['sd']}, 공통 {nm_['both']}" if nm_ else SKIP} |
 | JR→타사 이관 | {f"{len(gen['transfers'])}건" if gen else SKIP} |
-| 오늘자 이웃 역 쌍, 노리츠부시 표 대조 | {f"{au['오늘 이웃 쌍, DB에만'].get('ok')}쌍 일치, 표에만 있는 {au['오늘 이웃 쌍, 표에만']['n']}쌍은 화물·연락선·기간 한정 별선" if au else SKIP} |
+| 오늘자 이웃 역 쌍, 노리츠부시 표 대조 | {f"{au['E12'].get('ok')}쌍 일치, 표에만 있는 {au['E13']['n']}쌍은 화물·연락선·기간 한정 별선" if au else SKIP} |
 
 감사 결과와 항목별 처리는 [research/](research/)의 회차별 문서에 있습니다. 규칙 검사는 `tools/audit_db.py`, 원자료 전수 대조는 `tools/audit_ext.py`입니다. 역 개업일과 폐지일은 역 문서의 `{{{{駅情報}}}}`를 우선으로 씁니다.
 

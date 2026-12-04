@@ -39,14 +39,17 @@ for rt,x,km in m.execute('select route_id,node_id,km_cum from route_stop'):SKM[r
 RLINE=dict(m.execute('select id,line_id from route').fetchall())
 EOP=collections.defaultdict(list)
 for a,b,l,o,f_,t_ in m.execute('select e.from_node,e.to_node,ea.line_id,ea.operator_id,ea.valid_from_lo,ea.valid_to_hi from edge e join edge_attr ea on ea.edge_id=e.id'):EOP[frozenset((a,b)),l].append((o,f_ or '0000',t_ or '9999'))
-# 감사 결과. audit.json은 늘 있어야 한다(없으면 멈춤). audit_ext.json은 원자료(data/imports)가 있는 체크아웃에서만 생긴다: 없으면 그 검사를 가리키는
+# 감사 결과(항목 열쇠 → ids·건수·단계. 사례의 checks는 이 열쇠다: 제목 글자가 아니라 K01a 같은 번호). audit.json은 늘 있어야 한다(없으면 멈춤). audit_ext.json은 원자료(data/imports)가 있는 체크아웃에서만 생긴다: 없으면 그 검사를 가리키는
 # 사례는 「원자료 없음」으로 따로 센다. CHN은 검사의 건수와 단계
 CH={};CHK=set();CHN={}
 NOEXT=not os.path.exists(os.path.join(B,'audit_ext.json'))
 for fn in('audit.json','audit_ext.json'):
     p=os.path.join(B,fn)
     if fn=='audit.json' or not NOEXT:
-        for k,v in json.load(open(p,encoding='utf-8')).items():CH[k]=set(v.get('ids',[])) if v.get('n') else set();CHK.add(k);CHN[k]=(v.get('n') or 0,v.get('lvl'))
+        for k,v in json.load(open(p,encoding='utf-8')).items():
+            # 항목 열쇠(K01a·E12…)는 두 감사 도구를 통틀어 하나여야 한다. 겹치면 사례가 어느 검사를 가리키는지 알 수 없다 (10회차 R4A-12)
+            if k in CHK:raise SystemExit(f'감사 항목 열쇠가 audit_db와 audit_ext에 겹칩니다: {k}')
+            CH[k]=set(v.get('ids',[])) if v.get('n') else set();CHK.add(k);CHN[k]=(v.get('n') or 0,v.get('lvl'))
 TL={frozenset((a,b,x)) for x,a,b in m.execute("select at_node,line_a,line_b from track_link where kind in ('continue','branch')")}
 # 계통 이음 행 (3회차 W1a: link 종류). (계통, 역 노드) → 행들
 LNK=collections.defaultdict(list)
@@ -134,7 +137,7 @@ def de(a,x):
     except ValueError:return False
     return bool(la and lx) and lx<=la and ha<=hx
 # 경고(warn) 단계 검사 가운데 사용자 결정이 허용한 꼴. 사례가 이 검사에만 걸려 있으면 규칙상 정상이다
-RULE_OK={'K02 근거 없는 이어짐(source=derived continue)':'U02 선로가 실제로 이어진 끝 역이면 정기 직통이 없어도 끝 이어짐으로 그린다(DESIGN §2.9 끝에서 이어짐의 기간, 2026-12-02). '
+RULE_OK={'K02c':'U02 선로가 실제로 이어진 끝 역이면 정기 직통이 없어도 끝 이어짐으로 그린다(DESIGN §2.9 끝에서 이어짐의 기간, 2026-12-02). '
          '근거 칸 없는 이어짐(derived) 경고는 확인 목록이라 그것만으로는 결함이 아니다. '
          '국지 선로가 없는 끝 이어짐·입체 교차로 생긴 가짜 연결은 이 사유가 아니라 결정 D7·D8(2026-11-24)대로 근거로 판정하거나 환승으로 둔다'}
 def judge(c):
@@ -375,7 +378,7 @@ res=[];cnt=collections.Counter();by=collections.defaultdict(collections.Counter)
 for c in C:
     j=None if c.get('normal') else judge(c)
     # 상태: fixed 고쳐짐, open 남음, normal 규칙상 정상, watch 감시 중(확인 목록 검사에 아직 걸림), screen 화면 시험 몫(렌더 결과가 이 판 것이 아님),
-    # noext 원자료 없음(audit_ext를 못 돌린 체크아웃), skip 판정 자료 없음(검사 제목이 사라짐 등: 엄격 모드에서 실패)
+    # noext 원자료 없음(audit_ext를 못 돌린 체크아웃), skip 판정 자료 없음(검사 열쇠가 사라짐 등: 엄격 모드에서 실패)
     st='normal' if c.get('normal') else {'WATCH':'watch','SCREEN':'screen','NOEXT':'noext'}.get(j,'normal') if isinstance(j,str) else {True:'fixed',False:'open',None:'skip'}[j]
     cnt[c['round'],st]+=1;by[c.get('cause') or c.get('cat') or '-'][st]+=1
     res.append(dict(c,state=st,**({'normal':j} if st=='normal' and isinstance(j,str) else {})))
