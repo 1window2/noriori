@@ -208,6 +208,8 @@ void main() {
           interpreter: (_) async => failing,
           now: () => 1000,
           connect: openDirect,
+          appUserVersion: 1,
+          steps: const {},
         ).run(),
         throwsA(anything),
       );

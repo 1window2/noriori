@@ -114,6 +114,81 @@ final class _Device {
 }
 
 void main() {
+  group('처음 보는 기기 (보안 점검 S06)', () {
+    Ride from(String id, String device, {int updatedAt = 10, int? deletedAt}) => Ride(
+          rideId: RideId(id),
+          legs: [leg('l_a', 'n_a', 'n_b')],
+          datasetVersion: 'e',
+          createdAt: 1,
+          updatedAt: updatedAt,
+          deviceId: device,
+          deletedAt: deletedAt,
+        );
+
+    test('기기 ID를 주지 않으면 세지 않는다', () {
+      final preview = previewMerge(local: contents(), incoming: contents(rides: [from('a', 'x')]), now: 1000);
+      expect(preview.unseenDevices, 0);
+      expect(preview.added, 1);
+    });
+
+    test('이 기기와, 지금 기록에 ID가 남은 기기는 아는 기기다', () {
+      final local = contents(rides: [from('mine', 'me'), from('old', 'phone1', deletedAt: 900)]);
+      final incoming = contents(rides: [from('a', 'me'), from('b', 'phone1'), from('c', 'me')]);
+      expect(previewMerge(local: local, incoming: incoming, now: 1000, ownDevice: 'me').unseenDevices, 0);
+      // 기록이 하나도 없는 새 설치도 자기 ID는 안다
+      expect(previewMerge(local: contents(), incoming: contents(rides: [from('a', 'me')]), now: 1000, ownDevice: 'me').unseenDevices, 0);
+    });
+
+    test('처음 보는 기기는 기기 수로 센다. 건수는 그대로다', () {
+      final local = contents(rides: [from('mine', 'me')]);
+      final incoming = contents(
+        rides: [from('a', 'x'), from('b', 'x'), from('c', 'y')],
+        visits: [visit('v')],
+        trips: [trip('t')],
+      );
+      final preview = previewMerge(local: local, incoming: incoming, now: 1000, ownDevice: 'me');
+      // 방문과 여정의 기기 'd'까지 3대
+      expect(preview.unseenDevices, 3);
+      expect((preview.added, preview.changed, preview.deleted, preview.revived), (5, 0, 0, 0));
+      expect(preview.asksFirst, isFalse, reason: '묻는 조건은 그대로다(바뀜·삭제가 있을 때)');
+    });
+
+    test('들어오지 않는 행의 기기는 세지 않는다', () {
+      const day = 24 * 60 * 60 * 1000;
+      final now = 1000 * day;
+      final local = contents(rides: [from('same', 'me', updatedAt: 50)]);
+      final incoming = contents(
+        rides: [
+          // 시각이 늦지 않아 지는 행
+          from('same', 'x', updatedAt: 50),
+          // 보존 기간이 지난 삭제 표시
+          from('gone', 'y', deletedAt: now - 400 * day),
+        ],
+        // 변경 내역은 사용자가 만든 기록이 아니다
+        notes: [note('n', createdAt: now - day)],
+      );
+      final preview = previewMerge(local: local, incoming: incoming, now: now, ownDevice: 'me');
+      expect(preview.unseenDevices, 0);
+      expect(preview.total, 0);
+    });
+
+    test('한 번 합친 기기는 그 뒤로 아는 기기다', () {
+      final device = _Device()..save(from('mine', 'me'));
+      final file = contents(rides: [from('a', 'x', updatedAt: 2000)]);
+      expect(previewMerge(local: device.snapshot, incoming: file, now: device.clock, ownDevice: 'me').unseenDevices, 1);
+      device.merge(file);
+      final next = contents(rides: [from('b', 'x', updatedAt: 3000)]);
+      expect(previewMerge(local: device.snapshot, incoming: next, now: device.clock, ownDevice: 'me').unseenDevices, 0);
+    });
+
+    test('ID가 빈 행은 세지 않는다', () {
+      expect(
+        unseenDeviceIds(local: contents(), rows: [from('a', ''), from('b', 'x')], ownDevice: 'me'),
+        {'x'},
+      );
+    });
+  });
+
   group('병합 미리보기', () {
     test('들어올 행을 새로 들어옴·바뀜·삭제됨·되살아남으로 나눈다', () {
       final local = contents(

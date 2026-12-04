@@ -58,11 +58,29 @@ final class StartNeedsAppUpdate extends StartOutcome {
   final int fileVersion;
 }
 
+/// 시작이 멈춘 단계 (ARCHITECTURE §3.6의 차례). 화면은 예외 원문 대신 이 분류를 짧은 코드로 보인다.
+enum StartStage {
+  /// `user.sqlite`를 열어 보지 못했다(권한·잠금 등. 손상은 격리로 간다).
+  userFile,
+
+  /// 스키마를 올리지 못했다. 파일은 그대로다.
+  migration,
+
+  /// 데이터 팩을 고르거나 복사하지 못했다.
+  pack,
+
+  /// 팩을 붙여 세션을 여는 중(선로망 읽기, 캐시 다시 만들기)에 멈췄다.
+  session,
+}
+
 /// 파일을 그대로 두었다. 다음 시작에 다시 시도한다.
 final class StartRetryLater extends StartOutcome {
-  const StartRetryLater(this.reason, {this.noSpace = false});
+  const StartRetryLater(this.reason, {required this.stage, this.noSpace = false});
 
+  /// 예외 원문. 번역되지 않은 글이라 화면은 「자세히」 안에만 둔다.
   final String reason;
+
+  final StartStage stage;
 
   /// 저장 공간이 모자랐다. 화면이 공간을 확보하라고 안내한다.
   final bool noSpace;
@@ -165,7 +183,7 @@ final class ColdStart {
       case UserDbAction.askAppUpdate:
         return StartNeedsAppUpdate((probe as UserDbReadable).userVersion);
       case UserDbAction.retryLater:
-        return StartRetryLater((probe as UserDbUnavailable).reason);
+        return StartRetryLater((probe as UserDbUnavailable).reason, stage: StartStage.userFile);
       case UserDbAction.holdRestoreOnly:
         return StartRestoreOnly(file.quarantined);
       case UserDbAction.quarantine:
@@ -187,7 +205,7 @@ final class ColdStart {
     try {
       pack = await packs.select();
     } on Object catch (e) {
-      if (_isNoSpace(e)) return StartRetryLater('$e', noSpace: true);
+      if (_isNoSpace(e)) return StartRetryLater('$e', stage: StartStage.pack, noSpace: true);
       rethrow;
     }
     final db = _open(connect(paths.userDb, pack: pack.databases));
@@ -197,11 +215,11 @@ final class ColdStart {
       return StartReady(AppSession._(db, pack, records, appBuild, packs, file, paths));
     } on Object catch (e) {
       await db.close();
-      if (_isNoSpace(e)) return StartRetryLater('$e', noSpace: true);
+      if (_isNoSpace(e)) return StartRetryLater('$e', stage: StartStage.session, noSpace: true);
       if (_isCorrupt(e)) {
         // 오류만으로는 어느 파일이 깨졌는지 모른다. 기록이 멀쩡하면 판을 버리고 자산에서 다시 고른다
         if (file.probe() is UserDbReadable) {
-          if (packReplaced) return StartRetryLater('$e');
+          if (packReplaced) return StartRetryLater('$e', stage: StartStage.session);
           packs.discard(pack);
           return _run(restoring: restoring, packReplaced: true);
         }
@@ -225,7 +243,7 @@ final class ColdStart {
       file.pruneCopies(keep: fromVersion);
       return null;
     } on Object catch (e) {
-      return StartRetryLater('$e', noSpace: _isNoSpace(e));
+      return StartRetryLater('$e', stage: StartStage.migration, noSpace: _isNoSpace(e));
     }
   }
 

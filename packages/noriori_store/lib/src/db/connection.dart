@@ -76,9 +76,12 @@ String _attachUri(String path) {
 }
 
 /// 연결마다 한 번 돈다. 쓰기는 사용자의 입력이므로 전원이 끊겨도 남도록 FULL을 쓴다.
+///
+/// 외래 키 검사는 SQLite에서 연결마다 켜야 한다. 선언만으로는 지켜지지 않는다.
 void configureConnection(s3.Database db, PackDatabases? pack) {
   db.execute('PRAGMA journal_mode = WAL');
   db.execute('PRAGMA synchronous = FULL');
+  db.execute('PRAGMA foreign_keys = ON');
   if (pack == null) return;
   db.execute("ATTACH DATABASE '${_attachUri(pack.master)}' AS master");
   db.execute("ATTACH DATABASE '${_attachUri(pack.names)}' AS names");

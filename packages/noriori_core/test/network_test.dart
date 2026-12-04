@@ -542,8 +542,12 @@ void main() {
       final waiting = interpreter.expansions(ride()).single;
       expect(waiting.distances, hasLength(2));
       expect(waiting.pendingMeters, greaterThan(0));
+      // 통계의 「확인 필요」 합계는 캐시에 실은 이 값을 읽는다
+      expect(open.pendingMeters, waiting.pendingMeters);
       final unknown = interpreter.ride(ride(unknown: true));
       expect(unknown.status, ResolveStatus.partial);
+      expect(unknown.pendingMeters, interpreter.expansions(ride(unknown: true)).single.pendingMeters);
+      expect(interpreter.ride(ride().answered((_) => true, direction: seqUp)).pendingMeters, 0);
       expect(interpreter.expansions(ride(unknown: true)).single.edges, isEmpty);
       expect(interpreter.ride(ride().answered((_) => true, direction: seqUp)).status, ResolveStatus.ok);
       expect(RouteResolver(network).record('loop', 'x', 'y').status, ResolveStatus.ok, reason: '저장 전 미리 보기는 짧은 쪽이다');

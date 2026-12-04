@@ -50,8 +50,10 @@ final class RideInterpreter implements RecordInterpreter {
     for (final expansion in expansions) {
       if (_order.indexOf(expansion.status) > _order.indexOf(status)) status = expansion.status;
     }
+    // 통계의 「확인 필요」 합계가 기록을 다시 펼치지 않게 캐시에 함께 싣는다 (9회차 점검 B09)
+    final pending = status == ResolveStatus.ok ? 0 : expansions.fold(0, (sum, e) => sum + e.pendingMeters);
     if (status != ResolveStatus.ok && status != ResolveStatus.partial) {
-      return RideDerived(status: status);
+      return RideDerived(status: status, pendingMeters: pending);
     }
     var dated = expansions.every((e) => !e.demoted) ? normalizeRideDate(input) : null;
     // 입력과 멤버십, 정차 기간의 교집합이 비면 날짜 모름이다 (DESIGN §2.8 J)
@@ -106,6 +108,7 @@ final class RideInterpreter implements RecordInterpreter {
       km10: km10(meters),
       effectiveLo: dated?.lo,
       effectiveHi: hi,
+      pendingMeters: pending,
       legs: legs,
       edges: edges,
       nodes: [

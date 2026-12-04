@@ -1,0 +1,464 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:drift/native.dart';
+import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_store/noriori_store.dart';
+import 'package:path/path.dart' as p;
+import 'package:sqlite3/sqlite3.dart' as s3;
+import 'package:test/test.dart';
+
+import 'support.dart';
+
+// 사용자 DB 스키마 2: 외래 키 2개와 `photo` 표 빼기 (docs/research/audit10-schema-design.md §5).
+
+/// 스키마 1의 원본 표. 0.1.0 b3까지의 앱이 만든 꼴 그대로 못 박아 둔다(캐시 표는 올릴 때 다시 만든다).
+const _schema1 = [
+  'CREATE TABLE "trip" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL, "updated_at" INTEGER NOT NULL, '
+      '"deleted_at" INTEGER NULL, "device_id" TEXT NOT NULL, "title" TEXT NOT NULL, "note" TEXT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "ride" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL, "updated_at" INTEGER NOT NULL, '
+      '"deleted_at" INTEGER NULL, "device_id" TEXT NOT NULL, "trip_id" TEXT NULL, "date_input" TEXT NULL, '
+      '"times" TEXT NULL, "train_name" TEXT NULL, "car_no" TEXT NULL, "note" TEXT NULL, "service_id" TEXT NULL, '
+      '"transfer_nodes" TEXT NOT NULL DEFAULT \'[]\', "from_alighted" INTEGER NOT NULL CHECK ("from_alighted" IN (0, 1)), '
+      '"to_alighted" INTEGER NOT NULL CHECK ("to_alighted" IN (0, 1)), "dataset_version" TEXT NOT NULL, '
+      '"import_source" TEXT NULL, "import_raw" TEXT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "ride_leg" ("ride_id" TEXT NOT NULL, "seq" INTEGER NOT NULL, "line_id" TEXT NOT NULL, '
+      '"route_id" TEXT NOT NULL, "from_node" TEXT NOT NULL, "to_node" TEXT NOT NULL, "direction" TEXT NULL, '
+      '"resolve_as_of" TEXT NULL, "resolve_unknown" INTEGER NOT NULL CHECK ("resolve_unknown" IN (0, 1)), '
+      '"line_label" TEXT NOT NULL, "from_label" TEXT NOT NULL, "to_label" TEXT NOT NULL, PRIMARY KEY ("ride_id", "seq"))',
+  'CREATE TABLE "visit" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL, "updated_at" INTEGER NOT NULL, '
+      '"deleted_at" INTEGER NULL, "device_id" TEXT NOT NULL, "node_id" TEXT NOT NULL, "node_label" TEXT NOT NULL, '
+      '"node_explicit" INTEGER NOT NULL CHECK ("node_explicit" IN (0, 1)), "date_input" TEXT NULL, "note" TEXT NULL, '
+      'PRIMARY KEY ("id"))',
+  'CREATE TABLE "photo" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL, "updated_at" INTEGER NOT NULL, '
+      '"deleted_at" INTEGER NULL, "device_id" TEXT NOT NULL, "owner_type" TEXT NOT NULL, "owner_id" TEXT NOT NULL, '
+      '"sha256" TEXT NOT NULL, "thumb_path" TEXT NULL, PRIMARY KEY ("id"))',
+  'CREATE TABLE "setting" ("key" TEXT NOT NULL, "value" TEXT NOT NULL, PRIMARY KEY ("key"))',
+  'CREATE TABLE "change_report" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL, "updated_at" INTEGER NOT NULL, '
+      '"deleted_at" INTEGER NULL, "device_id" TEXT NOT NULL, "edition" TEXT NOT NULL, "body" TEXT NOT NULL, '
+      'PRIMARY KEY ("id"))',
+  'CREATE TABLE "cache_state" ("id" INTEGER NOT NULL DEFAULT 1, "edition" TEXT NOT NULL, "app_build" INTEGER NOT NULL, '
+      'PRIMARY KEY ("id"))',
+  'CREATE TABLE "ride_cache" ("ride_id" TEXT NOT NULL, "resolve_status" TEXT NOT NULL, "date" TEXT NULL, '
+      '"km10" INTEGER NULL, "effective_lo" TEXT NULL, "effective_hi" TEXT NULL, PRIMARY KEY ("ride_id"))',
+  'CREATE INDEX ride_trip ON ride (trip_id)',
+  'CREATE INDEX visit_node ON visit (node_id)',
+  'CREATE INDEX ride_deleted ON ride (deleted_at) WHERE deleted_at IS NOT NULL',
+];
+
+const _legValues = "'l_a', 'r_a', 'n_a', 'n_b', NULL, NULL, 0, '線', 'A', 'B'";
+
+/// 스키마 1의 DB. 기록 3건(구간 2·1·1개), 없는 여정을 가리키는 기록, 기록 없는 구간을 넣는다.
+void _writeSchema1(File file) {
+  final db = s3.sqlite3.open(file.path);
+  for (final statement in _schema1) {
+    db.execute(statement);
+  }
+  db.execute("INSERT INTO trip VALUES ('t', 1, 10, NULL, 'd', '여정', '메모')");
+  db.execute("INSERT INTO trip VALUES ('t_gone', 1, 11, 500, 'd', '지운 여정', NULL)");
+  String ride(String id, String? trip, int stamp, {int? deleted}) =>
+      "INSERT INTO ride VALUES ('$id', 1, $stamp, ${deleted ?? 'NULL'}, 'd', ${trip == null ? 'NULL' : "'$trip'"}, "
+      "'2020-05-XX', '10:00', 'はやぶさ3号', '7', '메모 $id', NULL, '[\"n_b\"]', 1, 0, '2026-11-02', 'csv', '원문')";
+  db.execute(ride('r1', 't', 21));
+  db.execute(ride('r2', 't_nowhere', 22));
+  db.execute(ride('r3', 't_gone', 23, deleted: 600));
+  for (final (id, seq) in [('r1', 0), ('r1', 1), ('r2', 0), ('r3', 0), ('r_nowhere', 0)]) {
+    db.execute("INSERT INTO ride_leg VALUES ('$id', $seq, $_legValues)");
+  }
+  db.execute("INSERT INTO visit VALUES ('v', 1, 31, NULL, 'd', 'n_a', 'A', 1, '2021-01-02', NULL)");
+  db.execute("INSERT INTO photo VALUES ('p', 1, 1, NULL, 'd', 'ride', 'r1', 'ab', NULL)");
+  db.execute("INSERT INTO setting VALUES ('theme', 'dark'), ('device_id', '기기')");
+  db.execute("INSERT INTO change_report VALUES ('n', 900, 41, NULL, 'd', 'e', '[]')");
+  db.execute("INSERT INTO cache_state VALUES (1, '2026-11-02', 1)");
+  db.execute("INSERT INTO ride_cache VALUES ('r1', 'ok', '2020-05-XX', 2, NULL, NULL)");
+  db.execute('PRAGMA user_version = 1');
+  db.close();
+}
+
+Map<String, String?> _definitions(File file) {
+  final db = s3.sqlite3.open(file.path, mode: s3.OpenMode.readOnly);
+  try {
+    return {
+      for (final row in db.select(
+        "SELECT type || ' ' || name AS name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY 1",
+      ))
+        row['name'] as String: row['sql'] as String?,
+    };
+  } finally {
+    db.close();
+  }
+}
+
+void main() {
+  late Directory scratch;
+  late StorePaths paths;
+
+  setUp(() {
+    scratch = Directory.systemTemp.createTempSync('schema-test');
+    addTearDown(() => scratch.deleteSync(recursive: true));
+    paths = StorePaths(Directory(p.join(scratch.path, 'app')));
+  });
+
+  // 실제 버전과 실제 단계로 연다
+  ColdStart cold() => ColdStart(
+        paths: paths,
+        assets: MemoryAssets(packFiles(scratch), edition: '2026-11-02'),
+        appBuild: 1,
+        supportedPackSchema: 1,
+        interpreter: (_) async => StubInterpreter(),
+        now: () => 1000,
+        connect: openDirect,
+      );
+
+  Future<UserDb> open(String name) async {
+    final db = UserDb(openDirect(File(p.join(scratch.path, '$name.sqlite'))));
+    addTearDown(db.close);
+    return db;
+  }
+
+  Trip trip(String id, {int? deletedAt, int updatedAt = 0}) =>
+      Trip(tripId: TripId(id), title: '여정 $id', createdAt: 1, updatedAt: updatedAt, deletedAt: deletedAt, deviceId: 'd');
+
+  group('스키마 1에서 올리기', () {
+    test('버전 번호와 단계가 한 쌍이다', () {
+      expect(userSchemaVersion, 2);
+      expect(backupSteps.keys, [for (var from = 1; from < userSchemaVersion; from++) from]);
+    });
+
+    test('행은 그대로고 표의 꼴은 새로 만든 DB와 같다', () async {
+      paths.support.createSync(recursive: true);
+      _writeSchema1(paths.userDb);
+      final outcome = await cold().run();
+      final session = (outcome as StartReady).session;
+      final store = session.records;
+
+      final version = await session.db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), 2);
+      expect(File(p.join(paths.support.path, 'user.before-1.sqlite')).existsSync(), isTrue, reason: '올리기 전 사본');
+
+      final rides = {for (final ride in await store.allRides()) ride.id: ride};
+      expect(rides.keys, unorderedEquals(['r1', 'r2', 'r3']));
+      final r1 = rides['r1']!;
+      expect(r1.tripId, 't');
+      expect(r1.legs.map((leg) => leg.seq), [0, 1]);
+      expect(r1.legs.first.lineLabel, '線');
+      expect(
+        [r1.updatedAt, r1.dateInput, r1.times, r1.trainName, r1.carNo, r1.note, r1.importSource, r1.importRaw],
+        [21, '2020-05-XX', '10:00', 'はやぶさ3号', '7', '메모 r1', 'csv', '원문'],
+      );
+      expect(r1.transferNodes, ['n_b']);
+      expect([r1.fromAlighted, r1.toAlighted], [true, false]);
+      // 없는 여정을 가리키던 기록은 묶음만 풀린다. 시각은 그대로다
+      expect(rides['r2']!.tripId, isNull);
+      expect(rides['r2']!.updatedAt, 22);
+      expect(rides['r2']!.legs, hasLength(1));
+      // 삭제 표시인 여정도 행이 있으면 가리킬 수 있다
+      expect(rides['r3']!.tripId, 't_gone');
+      expect(rides['r3']!.deletedAt, 600);
+      final legs = await session.db.customSelect('SELECT ride_id FROM ride_leg ORDER BY ride_id, seq').get();
+      expect(legs.map((row) => row.read<String>('ride_id')), ['r1', 'r1', 'r2', 'r3'], reason: '기록 없는 구간은 버린다');
+
+      expect((await store.trip(const TripId('t')))!.note, '메모');
+      expect((await store.trip(const TripId('t_gone')))!.deletedAt, 500);
+      final visit = (await store.visit(const VisitId('v')))!;
+      expect([visit.updatedAt, visit.dateInput, visit.nodeExplicit], [31, '2021-01-02', true]);
+      expect((await store.snapshot()).changeNotes.single.updatedAt, 41);
+      expect(await SettingStore(session.db).read('device_id'), '기기');
+      expect(await session.db.select(session.db.rideCacheTable).get(), hasLength(2), reason: '캐시는 다시 만든다');
+      await session.close();
+
+      final fresh = File(p.join(scratch.path, 'fresh.sqlite'));
+      final db = UserDb(openDirect(fresh));
+      await db.customSelect('SELECT 1').get();
+      await db.close();
+      expect(_definitions(paths.userDb), _definitions(fresh));
+      expect(_definitions(fresh).keys, isNot(contains('table photo')));
+    });
+
+    test('올린 DB를 다시 열어도 같은 단계를 또 돌리지 않는다', () async {
+      paths.support.createSync(recursive: true);
+      _writeSchema1(paths.userDb);
+      await ((await cold().run()) as StartReady).session.close();
+      final before = _definitions(paths.userDb);
+      final session = ((await cold().run()) as StartReady).session;
+      addTearDown(session.close);
+      expect(await session.records.allRides(), hasLength(3));
+      expect(_definitions(paths.userDb), before);
+    });
+
+    test('옛 격리 사본도 같은 단계로 올려 살린다', () {
+      final dir = Directory(p.join(paths.quarantine.path, '1000'))..createSync(recursive: true);
+      final copy = File(p.join(dir.path, 'user.sqlite'));
+      _writeSchema1(copy);
+      final salvaged = const QuarantineSalvage().read([QuarantineCopy(name: '1000', files: [copy])]);
+      expect(salvaged.unreadable, isEmpty);
+      expect(salvaged.dropped, 0);
+      expect(salvaged.contents.rides.map((ride) => ride.id), unorderedEquals(['r1', 'r2', 'r3']));
+      expect(salvaged.contents.trips, hasLength(2));
+    });
+  });
+
+  group('외래 키', () {
+    Future<int> enforced(UserDb db) async =>
+        (await db.customSelect('PRAGMA foreign_keys').getSingle()).read<int>('foreign_keys');
+
+    test('어느 연결이든 켜져 있다', () async {
+      final direct = await open('direct');
+      expect(await enforced(direct), 1);
+      expect(await direct.transaction(() => enforced(direct)), 1);
+
+      final memory = UserDb(NativeDatabase.memory());
+      addTearDown(memory.close);
+      expect(await enforced(memory), 1);
+
+      // 쓰기 연결과 읽기 풀
+      final background = UserDb(openBackground(File(p.join(scratch.path, 'background.sqlite'))));
+      addTearDown(background.close);
+      expect(await enforced(background), 1);
+      expect(await background.transaction(() => enforced(background)), 1);
+      await expectLater(
+        background.customStatement("INSERT INTO ride_leg VALUES ('nowhere', 0, $_legValues)"),
+        throwsA(anything),
+      );
+    });
+
+    test('선언은 2개다', () async {
+      final db = await open('declared');
+      Future<List<String>> keys(String table) async => [
+            for (final row in await db.customSelect('PRAGMA foreign_key_list($table)').get())
+              '${row.read<String>('from')} → ${row.read<String>('table')}.${row.read<String>('to')} '
+                  '${row.read<String>('on_delete')}',
+          ];
+      expect(await keys('ride_leg'), ['ride_id → ride.id CASCADE']);
+      expect(await keys('ride'), ['trip_id → trip.id SET NULL']);
+      for (final table in ['trip', 'visit', 'setting', 'change_report']) {
+        expect(await keys(table), isEmpty);
+      }
+    });
+
+    test('기록을 지우면 구간이 함께 지워지고, 여정을 지우면 묶음만 풀린다', () async {
+      final db = await open('actions');
+      final store = RecordStore(db, interpreter: StubInterpreter(), now: () => 1000);
+      await store.apply(Change(before: const [], after: [trip('t'), sampleRide('r', legs: 2).inTrip(const TripId('t'))]));
+      final stamp = (await store.ride(const RideId('r')))!.updatedAt;
+      await db.customStatement("DELETE FROM trip WHERE id = 't'");
+      final loose = (await store.ride(const RideId('r')))!;
+      expect(loose.tripId, isNull);
+      expect(loose.updatedAt, stamp);
+      expect(loose.legs, hasLength(2));
+      await db.customStatement("DELETE FROM ride WHERE id = 'r'");
+      expect(await db.select(db.rideLegTable).get(), isEmpty);
+    });
+  });
+
+  group('쓰는 차례', () {
+    test('한 변경에서 기록이 여정보다 앞에 와도 여정을 먼저 쓴다', () async {
+      final db = await open('order');
+      final store = RecordStore(db, interpreter: StubInterpreter(), now: () => 1000);
+      final change = await store.apply(
+        Change(
+          before: const [],
+          after: [
+            sampleRide('r1').inTrip(const TripId('t')),
+            sampleVisit('v'),
+            trip('t'),
+            sampleRide('r2', legs: 3).inTrip(const TripId('t')),
+          ],
+        ),
+      );
+      expect(change.after.map((row) => row.id), ['t', 'r1', 'v', 'r2']);
+      expect((await store.ride(const RideId('r1')))!.tripId, 't');
+      expect((await store.ride(const RideId('r2')))!.legs, hasLength(3));
+      // 되돌리기도 같은 길이다
+      await store.apply(change.undo(now: 2000));
+      expect((await store.trip(const TripId('t')))!.isDeleted, isTrue);
+      expect((await store.ride(const RideId('r1')))!.isDeleted, isTrue);
+    });
+
+    test('가져오기 크기의 변경도 묶음 경계와 상관없이 들어간다', () async {
+      final db = await open('chunks');
+      final store = RecordStore(db, interpreter: StubInterpreter(), now: () => 1000);
+      final rides = [for (var i = 0; i < 250; i++) sampleRide('r$i').inTrip(TripId('t${i % 3}'))];
+      await store.apply(Change(before: const [], after: [...rides, for (var i = 0; i < 3; i++) trip('t$i')]));
+      final saved = await store.allRides();
+      expect(saved, hasLength(250));
+      expect(saved.every((ride) => ride.tripId != null && ride.legs.length == 1), isTrue);
+    });
+
+    test('없는 여정을 가리키는 기록은 묶음을 풀어 쓴다', () async {
+      final db = await open('dangling');
+      final store = RecordStore(db, interpreter: StubInterpreter(), now: () => 1000);
+      final change = await store.apply(Change(before: const [], after: [sampleRide('r').inTrip(const TripId('nowhere'))]));
+      expect((change.after.single as Ride).tripId, isNull);
+      expect((await store.ride(const RideId('r')))!.tripId, isNull);
+    });
+
+    test('병합: 보존 기간이 지나 받지 않는 여정의 기록은 묶음이 풀려 들어온다', () async {
+      const day = 24 * 60 * 60 * 1000;
+      const today = 800 * day;
+      final db = await open('merge');
+      final store = RecordStore(db, interpreter: StubInterpreter(), now: () => today);
+      final incoming = BackupContents(
+        // 기록이 여정보다 앞에 있는 파일
+        trips: [trip('t_live', updatedAt: 5), trip('t_old', deletedAt: today - 400 * day, updatedAt: 6)],
+        rides: [
+          sampleRide('a').inTrip(const TripId('t_live')).stamped(7) as Ride,
+          sampleRide('b', legs: 2).inTrip(const TripId('t_old')).stamped(8) as Ride,
+          sampleRide('c').inTrip(const TripId('t_missing')).stamped(9) as Ride,
+        ],
+        visits: const [],
+      );
+      expect(await store.merge(incoming), 4, reason: '지난 삭제 표시 1개만 받지 않는다');
+      expect(await store.trip(const TripId('t_old')), isNull);
+      expect((await store.ride(const RideId('a')))!.tripId, 't_live');
+      final b = (await store.ride(const RideId('b')))!;
+      expect([b.tripId, b.updatedAt, b.legs.length], [null, 8, 2]);
+      expect((await store.ride(const RideId('c')))!.tripId, isNull);
+      // 다시 합쳐도 바뀌는 것이 없다
+      expect(await store.merge(incoming), 0);
+      expect((await db.customSelect('PRAGMA foreign_key_check').get()), isEmpty);
+    });
+
+    test('되돌리기: 스냅샷의 여정과 기록을 함께 되살린다', () async {
+      final db = await open('revert');
+      var clock = 1000;
+      final store = RecordStore(db, interpreter: StubInterpreter(), now: () => clock);
+      await store.apply(Change(before: const [], after: [trip('t'), sampleRide('r', legs: 2).inTrip(const TripId('t'))]));
+      final snapshot = await store.snapshot();
+      clock = 2000;
+      final other = await open('revert-other');
+      final blank = RecordStore(other, interpreter: StubInterpreter(), now: () => clock);
+      expect(await blank.revertTo(snapshot), 2);
+      expect((await blank.ride(const RideId('r')))!.tripId, 't');
+      expect((await blank.ride(const RideId('r')))!.legs, hasLength(2));
+    });
+
+    test('정리: 삭제 표시인 여정을 지우면 살아 있는 기록은 묶음만 풀린다', () async {
+      const day = 24 * 60 * 60 * 1000;
+      var clock = 1000;
+      final db = await open('tidy');
+      final store = RecordStore(db, interpreter: StubInterpreter(), now: () => clock);
+      await store.apply(
+        Change(
+          before: const [],
+          after: [
+            trip('t'),
+            sampleRide('live', legs: 2).inTrip(const TripId('t')),
+            sampleRide('gone', legs: 2).inTrip(const TripId('t')),
+          ],
+        ),
+      );
+      final t = (await store.trip(const TripId('t')))!;
+      final gone = (await store.ride(const RideId('gone')))!;
+      await store.apply(Change(before: [t, gone], after: [t.withDeletedAt(clock), gone.withDeletedAt(clock)]));
+      final stamp = (await store.ride(const RideId('live')))!.updatedAt;
+
+      final seen = <List<String?>>[];
+      final watching = db.select(db.rideTable).watch().listen((rows) => seen.add([for (final row in rows) row.tripId]));
+      addTearDown(watching.cancel);
+      clock += 366 * day;
+      final report = await store.tidy();
+      expect(report.dropped, 2);
+      expect(await store.trip(const TripId('t')), isNull);
+      expect(await store.ride(const RideId('gone')), isNull);
+      final live = (await store.ride(const RideId('live')))!;
+      expect([live.tripId, live.updatedAt, live.legs.length], [null, stamp, 2]);
+      expect(await db.select(db.rideLegTable).get(), hasLength(2), reason: '지운 기록의 구간만 사라진다');
+      expect((await db.customSelect('PRAGMA foreign_key_check').get()), isEmpty);
+      await pumpEventQueue();
+      expect(seen.last, [null], reason: '기록을 보는 화면에 풀린 묶음이 전해진다');
+    });
+  });
+
+  group('옛 백업', () {
+    /// 스키마 1의 앱이 쓴 파일. `photo` 표가 있고 머리말의 버전이 1이다.
+    String backup1() => jsonEncode({
+          'kind': 'noriori-backup',
+          'format': 2,
+          'user_version': 1,
+          'edition': '2026-11-02',
+          'app_build': 3,
+          'exported_at': 500,
+          'tables': {
+            'trip': [
+              {'id': 't', 'created_at': 1, 'updated_at': 10, 'deleted_at': null, 'device_id': 'd', 'title': '여정', 'note': null},
+            ],
+            'ride': [
+              for (final (id, tripId) in [('r1', 't'), ('r2', 't_nowhere')])
+                {
+                  'id': id,
+                  'created_at': 1,
+                  'updated_at': 20,
+                  'deleted_at': null,
+                  'device_id': 'd',
+                  'trip_id': tripId,
+                  'date_input': '2020-05-XX',
+                  'times': null,
+                  'train_name': null,
+                  'car_no': null,
+                  'note': null,
+                  'service_id': null,
+                  'transfer_nodes': const <String>[],
+                  'from_alighted': true,
+                  'to_alighted': true,
+                  'dataset_version': '2026-11-02',
+                  'import_source': null,
+                  'import_raw': null,
+                  'legs': [
+                    {
+                      'seq': 0,
+                      'line_id': 'l_a',
+                      'route_id': 'r_a',
+                      'from_node': 'n_a',
+                      'to_node': 'n_b',
+                      'direction': null,
+                      'resolve_as_of': null,
+                      'resolve_unknown': false,
+                      'line_label': '線',
+                      'from_label': 'A',
+                      'to_label': 'B',
+                    },
+                  ],
+                },
+            ],
+            'visit': const <Object>[],
+            'setting': [
+              {'key': 'theme', 'value': 'dark'},
+            ],
+            'photo': const <Object>[],
+            'change_report': const <Object>[],
+          },
+        });
+
+    test('스키마 1의 백업은 올림 단계를 거쳐 병합된다', () async {
+      final db = await open('old-backup');
+      final store = RecordStore(db, interpreter: StubInterpreter(), now: () => 1000);
+      final folder = LocalBackupFolder(Directory(p.join(scratch.path, 'folder')));
+      await folder.write('noriori-500.json', backup1());
+      // 실제 버전과 실제 단계
+      final restore = BackupRestore(folder: folder, records: store);
+      final candidate = (await restore.candidates()).single;
+      expect([candidate.state, candidate.rowCount], [CandidateState.ready, 3]);
+      final outcome = await restore.merge('noriori-500.json');
+      expect((outcome as RestoreMerged).taken, 3);
+      expect((await store.ride(const RideId('r1')))!.tripId, 't');
+      expect((await store.ride(const RideId('r2')))!.tripId, isNull);
+      expect(await SettingStore(db).read('theme'), 'dark');
+      expect(((await restore.merge('noriori-500.json')) as RestoreMerged).taken, 0);
+    });
+
+    test('지금 쓰는 백업에는 photo 표가 없고 다시 읽힌다', () async {
+      final db = await open('new-backup');
+      final store = RecordStore(db, interpreter: StubInterpreter(), now: () => 1000);
+      await store.apply(Change(before: const [], after: [trip('t'), sampleRide('r').inTrip(const TripId('t'))]));
+      final folder = LocalBackupFolder(Directory(p.join(scratch.path, 'folder')));
+      await AutoBackup(folder: folder, records: store, edition: 'e', appBuild: 1, now: () => 2000).run();
+      final text = (await folder.read((await folder.names()).single))!;
+      final json = jsonDecode(text) as Map<String, Object?>;
+      expect(json['user_version'], userSchemaVersion);
+      expect((json['tables']! as Map<String, Object?>).keys, isNot(contains('photo')));
+      final back = BackupFile.decode(text, upgradeTo: userSchemaVersion);
+      expect(back.contents.sameAs(await store.snapshot()), isTrue);
+    });
+  });
+}

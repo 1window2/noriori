@@ -10,6 +10,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/summary_actions.dart';
+import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import '../controller/service_session_controller.dart';
@@ -274,7 +275,22 @@ class _StopRow extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final end = isFrom || isTo;
-    return InkWell(
+    // 역 선택기의 역 줄과 같은 차례로 읽는다. 그날 없는 역(흐린 글자)과 탄 역(원 색)은 색으로만 보이므로 글로 적고,
+    // 거리에는 단위를 붙인다 (9회차 점검 A20, 4차 점검 R4B-17)
+    final spoken = [
+      name,
+      session.spokenKm(km: (stop.meters / 1000).toStringAsFixed(1)),
+      open ? session.spokenOpen : session.whyClosed,
+      if (mark != StationMark.none) session.spokenRidden,
+      if (isFrom) session.spokenFrom else if (isTo) session.spokenTo,
+    ].join(', ');
+    return TapSemantics(
+      container: true,
+      enabled: open,
+      selected: end || passing,
+      label: spoken,
+      onTap: onTap,
+      child: InkWell(
       onTap: onTap,
       child: CustomPaint(
         painter: LineNodePainter(
@@ -328,6 +344,7 @@ class _StopRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

@@ -1,0 +1,107 @@
+import 'package:noriori_core/noriori_core.dart';
+import 'package:test/test.dart';
+
+// 경로 찾기 (DESIGN §6.1, 9회차 4차 점검 R4B-24).
+
+const _ongoing = NetPeriod(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+const _before2000 = NetPeriod(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2000-01-01', toHi: '2000-01-01');
+
+NetStop _stop(String routeId, int seq, String node) =>
+    NetStop(routeId: routeId, seq: seq, node: node, kmCum: null, isStop: true, period: _ongoing);
+
+NetAttr _attr(String edge, String line) =>
+    NetAttr(edgeId: edge, lineId: line, operatorId: 'o', lineageId: 'lg-$line', carryoverGroup: 'c-$line', period: _ongoing);
+
+/// 계통 one: p–q (1 km). 2000년 전에는 p→q 한 방향이다.
+/// 계통 alt: q–r–p (2 km + 2 km). 양쪽으로 다닌다.
+Network _network() => Network(
+      NetworkData(
+        routes: const [
+          NetRoute(id: 'one', lineId: 'l1', role: 'main', fromNode: 'p', toNode: 'q', closed: false),
+          NetRoute(id: 'alt', lineId: 'l2', role: 'main', fromNode: 'q', toNode: 'p', closed: false),
+        ],
+        edges: const [
+          NetEdge(id: 'pq', n: 1, from: 'p', to: 'q', meters: 1000),
+          NetEdge(id: 'qr', n: 2, from: 'q', to: 'r', meters: 2000),
+          NetEdge(id: 'rp', n: 3, from: 'r', to: 'p', meters: 2000),
+        ],
+        routeEdges: const [
+          NetRouteEdge(routeId: 'one', seq: 0, edgeId: 'pq'),
+          NetRouteEdge(routeId: 'alt', seq: 0, edgeId: 'qr'),
+          NetRouteEdge(routeId: 'alt', seq: 1, edgeId: 'rp'),
+        ],
+        stops: [_stop('one', 0, 'p'), _stop('one', 1, 'q'), _stop('alt', 0, 'q'), _stop('alt', 1, 'r'), _stop('alt', 2, 'p')],
+        attrs: [_attr('pq', 'l1'), _attr('qr', 'l2'), _attr('rp', 'l2')],
+        lives: [for (final e in const ['pq', 'qr', 'rp']) NetLife(edgeId: e, suspended: false, period: _ongoing)],
+        units: const [],
+        publicNodes: const {'p', 'q', 'r'},
+        nodeGroups: const {},
+        oneWays: const [NetOneWay(routeId: 'one', edgeId: 'pq', from: 'p', to: 'q', period: _before2000)],
+      ),
+    );
+
+void main() {
+  DateSpan day(String raw) => DateSpan.parse(raw);
+  List<String> routes(Journey? journey) => [for (final leg in journey?.legs ?? const <JourneyLeg>[]) leg.routeId];
+
+  test('한 방향 칸은 운행 방향으로는 그대로 지난다', () {
+    final journey = findJourney(_network(), 'p', 'q', date: day('1990-05-05'), today: '2026-12-04');
+    expect(routes(journey), ['one']);
+    expect(journey!.meters, 1000);
+  });
+
+  test('한 방향 칸을 거꾸로 지나는 길이 가장 짧아도 다른 길을 찾는다', () {
+    final network = _network();
+    // 고치기 전에는 가장 짧은 길(one을 거꾸로)을 고른 뒤 구간 확인에서 떨어져 경로 없음이었다
+    expect(RouteResolver(network).record('one', 'q', 'p', date: day('1990-05-05')).reason, ExpandReason.oneWay);
+    final journey = findJourney(network, 'q', 'p', date: day('1990-05-05'), today: '2026-12-04');
+    expect(routes(journey), ['alt']);
+    expect(journey!.meters, 4000);
+    expect((journey.legs.single.from, journey.legs.single.to), ('q', 'p'));
+  });
+
+  test('한 방향이 풀린 날에는 짧은 길로 간다', () {
+    final journey = findJourney(_network(), 'q', 'p', date: day('2010-05-05'), today: '2026-12-04');
+    expect(routes(journey), ['one']);
+    expect(journey!.meters, 1000);
+  });
+
+  test('날짜를 모르면 오늘의 망에서 찾는다', () {
+    expect(routes(findJourney(_network(), 'q', 'p', today: '2026-12-04')), ['one']);
+    expect(routes(findJourney(_network(), 'q', 'p', today: '1999-12-31')), ['alt']);
+  });
+
+  test('같은 선로망·같은 날의 이웃 표는 한 번만 만든다', () {
+    final network = _network();
+    final start = debugJourneyGraphBuilds;
+    for (var i = 0; i < 5; i++) {
+      findJourney(network, 'p', 'q', date: day('2010-05-05'), today: '2026-12-04');
+      findJourney(network, 'q', 'r', date: day('2010-05-05'), today: '2026-12-04');
+    }
+    expect(debugJourneyGraphBuilds - start, 1);
+    findJourney(network, 'p', 'q', date: day('1990-05-05'), today: '2026-12-04');
+    expect(debugJourneyGraphBuilds - start, 2, reason: '날이 다르면 표도 다르다');
+    findJourney(network, 'p', 'q', date: day('2010-05-05'), today: '2026-12-04');
+    expect(debugJourneyGraphBuilds - start, 2);
+    // 다른 선로망(다른 판)은 따로다
+    findJourney(_network(), 'p', 'q', date: day('2010-05-05'), today: '2026-12-04');
+    expect(debugJourneyGraphBuilds - start, 3);
+  });
+
+  test('기억하는 날 수를 넘으면 가장 오래 안 쓴 것부터 버린다', () {
+    final network = _network();
+    final start = debugJourneyGraphBuilds;
+    for (final date in ['2001-01-01', '2002-01-01', '2003-01-01', '2004-01-01']) {
+      findJourney(network, 'p', 'q', date: day(date), today: '2026-12-04');
+    }
+    expect(debugJourneyGraphBuilds - start, 4);
+    // 2001을 다시 써서 맨 뒤로 보낸 뒤 다섯째 날을 넣으면 2002가 밀려난다
+    findJourney(network, 'p', 'q', date: day('2001-01-01'), today: '2026-12-04');
+    findJourney(network, 'p', 'q', date: day('2005-01-01'), today: '2026-12-04');
+    expect(debugJourneyGraphBuilds - start, 5);
+    findJourney(network, 'p', 'q', date: day('2001-01-01'), today: '2026-12-04');
+    expect(debugJourneyGraphBuilds - start, 5);
+    findJourney(network, 'p', 'q', date: day('2002-01-01'), today: '2026-12-04');
+    expect(debugJourneyGraphBuilds - start, 6);
+  });
+}

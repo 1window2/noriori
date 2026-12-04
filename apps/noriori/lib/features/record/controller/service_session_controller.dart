@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
-import 'record_session_controller.dart' show RideTicketData, maxLaps;
+import 'record_session_controller.dart' show RideTicketData;
 
 /// 운행 계통 입력의 상태. 한 줄 노선도에서 두 역을 고른다 (DESIGN §8).
 final class ServiceSessionState {
@@ -273,17 +273,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
   bool _unridable() {
     final legs = state.legs;
     if (legs == null) return false;
-    return RideInterpreter(_network).unridable(
-      Ride(
-        rideId: const RideId('draft'),
-        legs: legs,
-        datasetVersion: '',
-        createdAt: 0,
-        updatedAt: 0,
-        deviceId: '',
-        dateInput: state.dateInput,
-      ),
-    );
+    return RideInterpreter(_network).unridable(Ride.draft(legs: legs, dateInput: state.dateInput));
   }
 
   ServiceSessionState _with(
@@ -351,7 +341,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
   void setLaps(int laps) {
     final from = state.from;
     final to = state.to;
-    if (from != null && to != null) _pick(from, to, state.up, laps.clamp(1, maxLaps));
+    if (from != null && to != null) _pick(from, to, state.up, clampLaps(laps));
   }
 
   /// 탄 역이나 내린 역의 km가 추정값이다. 승차 km는 숫자 뒤에 `?`를 붙인다 (DESIGN §4.5).
@@ -359,8 +349,14 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     final legs = state.legs;
     if (legs == null || legs.isEmpty) return false;
     final first = legs.first, last = legs.last;
-    return _network.kmEstimatedOn(first.lineId.value, first.fromNode.value, date: _date) ||
-        _network.kmEstimatedOn(last.lineId.value, last.toNode.value, date: _date);
+    return rideKmEstimated(
+      _network,
+      fromLine: first.lineId.value,
+      from: first.fromNode.value,
+      toLine: last.lineId.value,
+      to: last.toNode.value,
+      date: _date,
+    );
   }
 
   void clear() => state = _with(state);
@@ -379,17 +375,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
 
   RideDerived? _derive(List<RideLeg>? legs) {
     if (legs == null) return null;
-    final derived = RideInterpreter(_network).ride(
-      Ride(
-        rideId: const RideId('preview'),
-        legs: legs,
-        datasetVersion: '',
-        createdAt: 0,
-        updatedAt: 0,
-        deviceId: '',
-        dateInput: state.dateInput,
-      ),
-    );
+    final derived = RideInterpreter(_network).ride(Ride.draft(legs: legs, dateInput: state.dateInput));
     // 경로가 둘 이상이면 역 선택기처럼 저장하고 수정 화면에서 답한다 (DESIGN §2.8 상태표 needs_input)
     return derived.status == ResolveStatus.ok || derived.status == ResolveStatus.needsInput ? derived : null;
   }

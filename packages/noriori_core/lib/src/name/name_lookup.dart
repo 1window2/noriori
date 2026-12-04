@@ -73,6 +73,19 @@ String foldSearchText(String text) {
   return out.join(' ');
 }
 
+/// 화면 안 역 찾기 (DESIGN §8 역 찾기). [query]가 [names](지금 언어 이름, 일본어 이름, 읽기) 가운데 하나에 들어 있는가.
+///
+/// 색인 검색과 같은 정규화([foldSearchText])로 견준다. 대소문자, 히라가나·가타카나, 쵸/초를 같게 보고
+/// 빈칸과 가운뎃점은 무시한다. 일본어판에서 가나로 치면 읽기로 한자 이름을 찾는다.
+bool matchesStationQuery(String query, Iterable<String?> names) {
+  final want = foldSearchText(query);
+  if (want.isEmpty) return true;
+  for (final name in names) {
+    if (name != null && foldSearchText(name).contains(want)) return true;
+  }
+  return false;
+}
+
 const _koFold = {0xCD78: 0xCD08, 0xC8E0: 0xC870, 0xC96C: 0xC8FC, 0xCE04: 0xCD94, 0xCC60: 0xCC28, 0xC7C8: 0xC790}; // 쵸초 죠조 쥬주 츄추 챠차 쟈자
 
 /// FTS 검색어. 비면 null. 한 글자 토큰의 구로 찾는다.

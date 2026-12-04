@@ -95,7 +95,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
                     null => null,
                     // 탄 역이나 내린 역의 km가 추정값이면 숫자 뒤에 `?`를 붙인다(54.1? km, DESIGN §4.5)
                     final km10 => Text(
-                        '${kmLabelOf(km10 * 100, estimated: network.kmEstimatedBetween(ride.lineId, ride.fromNode, ride.toNode, date: ride.date == null ? null : DateSpan.parse(ride.date!)))} km'),
+                        '${kmLabelOf(km10 * 100, estimated: rideKmEstimated(network, fromLine: ride.lineId, from: ride.fromNode, toLine: ride.toLineId, to: ride.toNode, date: ride.date == null ? null : DateSpan.parse(ride.date!)))} km'),
                   },
                   onTap: () => context.push('/record/${ride.rideId.value}'),
                 ),
@@ -200,7 +200,11 @@ class _YearGridState extends State<_YearGrid> {
                     height: cell,
                     child: _Day(
                       key: ValueKey('day-$day'),
-                      label: day,
+                      // 탄 날은 건수와 거리도 읽는다. 진하기(색)만으로는 전해지지 않는다 (9회차 4차 점검 R4B-17)
+                      label: switch (widget.days[day]) {
+                        null => day,
+                        final ridden => '$day, ${t.years.rides(n: ridden.rides)} · ${kmLabel(ridden.km10 * 100)} km',
+                      },
                       color: shade(activityLevel(widget.days[day])),
                       picked: day == widget.picked,
                       onTap: () => widget.onPick(day),

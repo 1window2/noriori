@@ -15,12 +15,15 @@
     "updateBody": "Rides saved by a newer app. They're safe",
     "retryTitle": "Couldn't open your rides",
     "retryBody": "Your rides are safe. Try again in a moment",
+    "retryHint": "If it keeps failing, check for an app update",
     "restoreTitle": "Ride data corrupted",
     "restoreBody": "The corrupted file is kept. Restore from a backup",
     "retry": "Try again",
     "noSpaceTitle": "Not enough storage",
     "noSpaceBody": "Your rides are safe. Free up space and try again",
-    "restoreAction": "Restore"
+    "restoreAction": "Restore",
+    "details": "Details",
+    "errorCode": "Code $code"
   },
   "map": {
     "soloOff": "Show all lines",
@@ -354,6 +357,7 @@
     "exportFailed": "Export failed",
     "exportBackup": "Export backup file",
     "exportBackupHint": "All rides in a single file",
+    "exportBackupContains": "Before sharing: a backup file includes notes, deleted rides, imported CSV rows and a device identifier",
     "restoreFile": "Restore from a file",
     "restoreFileHint": "Choose an exported backup file",
     "preview": {
@@ -376,7 +380,8 @@
       "other": "Other details",
       "change": "$field: $before → $after",
       "noDate": "No date",
-      "none": "No changes"
+      "none": "No changes",
+      "unseenDevice": "Includes records from a device not seen before"
     },
     "unsaved": "Couldn't save the pre-merge copy. Nothing changed",
     "reverted": "Reverted",

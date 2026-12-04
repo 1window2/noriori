@@ -39,6 +39,7 @@ export 'src/records/record.dart';
 export 'src/records/uuid.dart';
 export 'src/score/activity.dart';
 export 'src/score/collection.dart';
+export 'src/score/km_estimate.dart';
 export 'src/score/browse_tree.dart';
 export 'src/score/line_strip.dart';
 export 'src/score/pref_scores.dart';

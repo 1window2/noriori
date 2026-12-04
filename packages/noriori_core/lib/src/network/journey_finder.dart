@@ -93,25 +93,73 @@ Journey? findJourney(Network network, String from, String to, {DateSpan? date, r
   return _search(network, from, to, DateSpan.parse(today), date) ?? _search(network, from, to, null, date);
 }
 
-Journey? _search(Network network, String from, String to, DateSpan? day, DateSpan? date) {
+/// 탐색 그래프. 역 묶음과, 역마다 지나는 계통의 이웃이다.
+final class _Graph {
+  _Graph(this.members, this.next);
+
+  /// 묶음 → 그 묶음의 노드.
+  final Map<String, List<String>> members;
+
+  /// 노드 → (계통, 건너편 노드, 거리). 그 방향으로 갈 수 있는 것만 든다.
+  final Map<String, List<(String routeId, String node, int meters)>> next;
+}
+
+/// 선로망마다 최근에 쓴 날의 그래프. 세션 안에서 선로망은 바뀌지 않으므로 같은 날이면 다시 만들지 않는다.
+/// 찾기 한 번이 전 계통의 칸을 훑지 않게 한다 (9회차 4차 점검 R4B-24).
+final _graphs = Expando<Map<String, _Graph>>('journey graphs');
+
+/// 기억해 두는 날 수. 날짜 모름 찾기가 오늘과 「모든 날」 둘을 쓴다.
+const _graphsKept = 4;
+
+/// 그래프를 새로 만든 횟수. 기억이 듣는지 시험이 본다.
+int debugJourneyGraphBuilds = 0;
+
+_Graph _graphOf(Network network, DateSpan? day) {
+  final kept = _graphs[network] ??= {};
+  final key = day == null ? '' : '${day.lo}\u0000${day.hi}';
+  final found = kept.remove(key);
+  if (found != null) {
+    // 방금 쓴 것을 맨 뒤로 옮긴다
+    kept[key] = found;
+    return found;
+  }
+  debugJourneyGraphBuilds++;
   final groups = network.data.nodeGroups;
   final members = <String, List<String>>{};
   for (final MapEntry(:key, :value) in groups.entries) {
     (members[value] ??= []).add(key);
   }
-  List<String> sameStation(String node) => members[groups[node]] ?? [node];
-  final goal = sameStation(to).toSet();
-  // 역마다 지나는 계통의 이웃
   final next = <String, List<(String routeId, String node, int meters)>>{};
   for (final route in network.routes.keys) {
+    final oneWay = network.hasOneWay(route);
     for (final hop in network.hops(route)) {
       final state = network.edgeUsable(route, hop.edge, day);
       if (state != Usable.ok && state != Usable.maybe) continue;
       final meters = network.edges[hop.edge]!.meters;
-      (next[hop.a] ??= []).add((route, hop.b, meters));
-      (next[hop.b] ??= []).add((route, hop.a, meters));
+      // 한 방향 칸은 그 방향으로만 잇는다. 양쪽으로 이으면 거꾸로 지나는 길이 가장 짧을 때 그 길을 고르고,
+      // 구간 확인에서 떨어져 다른 길이 있어도 「경로 없음」이 된다
+      if (!oneWay || network.passable(route, hop.edge, hop.a, hop.b, day)) {
+        (next[hop.a] ??= []).add((route, hop.b, meters));
+      }
+      if (!oneWay || network.passable(route, hop.edge, hop.b, hop.a, day)) {
+        (next[hop.b] ??= []).add((route, hop.a, meters));
+      }
     }
   }
+  final graph = _Graph(members, next);
+  kept[key] = graph;
+  while (kept.length > _graphsKept) {
+    kept.remove(kept.keys.first);
+  }
+  return graph;
+}
+
+Journey? _search(Network network, String from, String to, DateSpan? day, DateSpan? date) {
+  final groups = network.data.nodeGroups;
+  final graph = _graphOf(network, day);
+  final next = graph.next;
+  List<String> sameStation(String node) => graph.members[groups[node]] ?? [node];
+  final goal = sameStation(to).toSet();
   String key(String node, String route) => '$node\u0000$route';
   final best = <String, int>{};
   final back = <String, (String node, String route)>{};

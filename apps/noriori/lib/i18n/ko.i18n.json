@@ -15,12 +15,15 @@
     "updateBody": "더 새로운 앱에서 저장된 기록. 기록은 안전하게 보관 중",
     "retryTitle": "기록 열기 실패",
     "retryBody": "기록은 안전. 잠시 뒤 재시도",
+    "retryHint": "계속 실패하면 앱 업데이트 확인",
     "restoreTitle": "기록 파일 손상",
     "restoreBody": "손상된 파일은 보관됨. 백업에서 복원 가능",
     "retry": "다시 시도",
     "noSpaceTitle": "저장 공간 부족",
     "noSpaceBody": "기록은 안전. 공간 확보 뒤 재시도",
-    "restoreAction": "복원하기"
+    "restoreAction": "복원하기",
+    "details": "자세히",
+    "errorCode": "코드 $code"
   },
   "map": {
     "soloOff": "모든 노선 보기",
@@ -343,6 +346,7 @@
     "exportFailed": "내보내기 실패",
     "exportBackup": "백업 파일 내보내기",
     "exportBackupHint": "모든 기록을 파일 하나로 내보내기",
+    "exportBackupContains": "공유 전 확인: 백업 파일에는 메모·삭제한 기록·가져온 CSV 원문·기기 식별자 포함",
     "restoreFile": "파일에서 복원",
     "restoreFileHint": "내보낸 백업 파일 선택",
     "preview": {
@@ -365,7 +369,8 @@
       "other": "그 밖의 내용",
       "change": "$field: $before → $after",
       "noDate": "날짜 모름",
-      "none": "바뀌는 기록 없음"
+      "none": "바뀌는 기록 없음",
+      "unseenDevice": "처음 보는 기기의 기록 포함"
     },
     "unsaved": "병합 전 기록 저장 실패 · 기록 변경 없음",
     "reverted": "되돌림 완료",

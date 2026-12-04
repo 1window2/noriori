@@ -146,6 +146,13 @@ final class RideLeg {
       );
 }
 
+/// 한 바퀴 기록의 바퀴 수 한도. 구간을 이 수만큼 저장한다 (DESIGN §2.8 G).
+/// 화면의 늘리기 단추는 여기서 꺼진다(조용히 잘리지 않는다).
+const maxLaps = 99;
+
+/// 바퀴 수를 1~[maxLaps]로 맞춘다. 역 선택기와 운행 계통 입력이 함께 쓴다.
+int clampLaps(int laps) => laps < 1 ? 1 : (laps > maxLaps ? maxLaps : laps);
+
 final class Ride extends UserRecord {
   const Ride({
     required this.rideId,
@@ -168,6 +175,25 @@ final class Ride extends UserRecord {
     this.importSource,
     this.importRaw,
   });
+
+  /// 판정용 기록. 저장하지 않는다: 고른 구간을 그날 탈 수 있는지, 거리가 얼마인지 해석에 물을 때만 쓴다.
+  /// ID·시각·이름은 판정에 들지 않아 비워 둔다. 역 선택기와 운행 계통 입력이 함께 쓴다.
+  const Ride.draft({
+    required List<RideLeg> legs,
+    required String? dateInput,
+    bool fromAlighted = true,
+    bool toAlighted = true,
+  }) : this(
+          rideId: const RideId('draft'),
+          legs: legs,
+          datasetVersion: '',
+          createdAt: 0,
+          updatedAt: 0,
+          deviceId: '',
+          dateInput: dateInput,
+          fromAlighted: fromAlighted,
+          toAlighted: toAlighted,
+        );
 
   final RideId rideId;
   final TripId? tripId;

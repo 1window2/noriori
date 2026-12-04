@@ -376,6 +376,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 - 모든 단계는 다시 돌아도 같은 결과입니다. 어느 단계에서 죽어도 다음 시작이 처음부터 합니다. 마이그레이션과 4번은 트랜잭션이라 끝나지 않으면 없던 일입니다. 그래서 마이그레이션 버그는 고침 릴리스가 같은 파일을 다시 올리면 풀립니다. `PRAGMA user_version`도 같은 트랜잭션에서 씁니다 (drift 기본 동작은 따로 씀). 사본은 임시 이름으로 만들고, 남은 임시 파일은 먼저 지웁니다.
 - 복원 전용 화면은 JSON 복원, 격리 파일에서 기록 살리기, 격리 파일 내보내기를 함께 제공합니다 (§3.7).
+- 재시도 화면과 공간 부족 화면은 번역된 안내만 본문에 둡니다. 예외 원문은 번역되지 않은 글이라 「자세히」를 눌러야 보이고, 그 앞에 멈춘 단계의 분류 코드를 적습니다: S1 `user.sqlite` 열기, S2 마이그레이션, S3 팩 고르기·복사, S4 세션 열기(선로망 읽기·재해석), S9 분류하지 못한 예외(`StartStage`, `startCode`). 손상도 공간 부족도 아닌 예외는 S9로 재시도 화면에 갑니다. 재시도는 같은 길을 다시 가므로 안내에 「계속 실패하면 앱 업데이트 확인」을 함께 적습니다.
 - 세션 중에는 교체가 없습니다. 내려받기는 폴더에 넣는 것까지만 하고, 적용은 다음 시작입니다.
 - 앱 업데이트로 규칙이나 팩이 바뀌어도 같은 길입니다. OS 복원으로 폴더가 없어도 같은 길입니다.
 - **판은 앞으로만 갑니다.** 잘못 낸 판은 번호를 올린 고침 판으로 덮습니다. 철회와 이전 판 보관이 없습니다.
@@ -396,7 +397,9 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | 백업 형식 | 최상위에 `kind`(`noriori-backup`), `format`, `user_version`, `edition`, `app_build`, `exported_at`, `tables`. `format`은 2입니다(2026-12-03): 삭제 표시 행은 내용이 비어 있을 수 있고(기록은 구간 0개), 살아 있는 기록에 구간이 없으면 거부합니다. 형식 1 파일도 읽습니다. 파일은 이름이 아니라 이 머리말로 알아봅니다. 파일의 `user_version`이 앱보다 높으면 복원을 거부하고 앱 갱신을 안내. 더 낮으면 앱의 마이그레이션 순서대로 올려서 병합. 첫 공개 뒤에는 나간 파일을 고칠 수 없으므로 이 머리말은 고정 |
 | 변경 판단 | 폴더에 같은 내용(행 순서 무시)의 파일이 있으면 쓰지 않고 실패로 치지 않음. 시각은 그 파일의 값을 씀. 빈 DB는 쓰지 않음: 재설치 직후일 수 있고 복원을 묻는 것이 먼저임 |
 | 안내 | 지도 홈 안내의 우선순위는 병합 필요 > 실패 > 권한 소실 > 읽지 못한 파일 > 오래됨 > 폴더 없음. 바뀐 기록이 7일 넘게 백업되지 않으면 오래됨. 바뀐 것이 없으면 시간이 지나도 알리지 않음 (`backupNotice`) |
-| 옛 파일 | 표 단위 `backupSteps`로 앱 버전까지 올린 뒤 병합. 단계가 없으면 읽지 못한 파일. 스키마를 올릴 때 마이그레이션과 함께 추가함 |
+| 옛 파일 | 표 단위 `backupSteps`로 앱 버전까지 올린 뒤 병합. 단계가 없으면 읽지 못한 파일. 스키마를 올릴 때 마이그레이션(`schemaSteps`)과 한 쌍으로 추가함. 1 → 2(2026-12-04)는 쓰지 않던 `photo` 표를 뗌. 격리 사본에서 살릴 때도 같은 단계를 거침 |
+| 처음 보는 기기 | 들어올 기록을 만든 기기 가운데 이 기기가 처음 보는 기기(이 기기의 ID도, 지금 기록에 남은 ID도 아님)가 있으면 미리보기 창과 결과 안내에 한 줄로 알림(`unseenDeviceIds`). 남에게 받은 파일일 수 있음. 한 번 합친 기기는 그 뒤로 아는 기기. 재설치 뒤 자기 백업도 옛 설치의 ID라 처음 보는 기기임(기기 ID는 복원으로 옮기지 않음). 이 기기의 격리 사본에서 살린 기록과 되돌리기는 보지 않음. 묻는 조건(바뀜·삭제가 있을 때)은 그대로 |
+| 내보낸 백업의 내용 | 설정 > 데이터의 내보내기 아래에 백업 파일에 든 것(메모, 삭제한 기록, 가져온 CSV 원문, 기기 식별자)을 적어 둠. 공유용으로 빼는 것은 정하지 않음 |
 | 복원 전용 화면 | 격리를 둔 채 빈 `user.sqlite`와 팩으로 세션을 열어 병합함. 탭이 없음. 화면을 닫으면 격리 파일을 `quarantine/closed/`로 옮기고 닫은 시각을 표식 파일에 적음(파일 시각은 OS 복원에서 바뀌므로 믿지 않음). 닫은 뒤 180일에 지움. 닫기 전에 죽으면 복원한 행을 지키고 다시 이 화면. 같은 시각에 다시 격리해도 먼저 격리한 파일을 덮어쓰지 않음 |
 | 격리 사본에서 살리기 | 격리 폴더의 파일을 임시 폴더로 복사해 읽기 전용으로 엽니다. 원본은 건드리지 않습니다. 표마다, 행마다 따로 읽고, 읽다가 SQLite가 오류를 답하면 그 표의 남은 행만 건너뛰고 다음 표로 갑니다. 구간 표가 끊기면 구간이 다 오지 않은 기록은 살리지 않습니다. 읽은 행은 백업을 읽을 때와 같은 검사를 거쳐(`BackupFile.decodeRows`) 여느 백업처럼 미리보기와 스냅샷을 거쳐 병합합니다. 결과에 살린 기록 수와 끝까지 읽지 못한 표를 적습니다. 복원 전용 화면과, 설정 > 데이터의 닫은 격리 사본 목록(살리기·내보내기·삭제)에서 합니다 (`QuarantineSalvage`) |
 | 마이그레이션 사본 | 마지막 마이그레이션의 사본 하나만 둠. 그 앞의 사본은 지금 DB가 대신함 |
@@ -412,17 +415,20 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 이 표가 기준입니다. 사용자 기록의 ID는 UUIDv7, 가져온 행은 UUIDv5입니다. 공통 컬럼은 `id`, `created_at`, `updated_at`, `deleted_at`, `device_id`이고, `ride_leg`는 ride에 묶이며 `setting`은 자연키입니다. 시각은 UTC 밀리초입니다.
 
-원본 표의 보조 인덱스는 3개입니다: `ride(trip_id)`, `visit(node_id)`, 삭제 표시된 행만 싣는 `ride(deleted_at)`. 스키마 버전을 올리지 않고 DB를 열 때마다 `CREATE INDEX IF NOT EXISTS`로 만듭니다(`recordIndexes`). 인덱스는 행을 바꾸지 않고 백업 형식에도 없어서, 버전을 올려 마이그레이션 사본과 백업 올림 단계를 만들 까닭이 없습니다.
+스키마 버전(`user_version`)은 2입니다(2026-12-04). 1 → 2에서 외래 키 2개를 선언하고 쓰지 않던 `photo` 표를 뺐습니다. 이관 단계(`schemaSteps`)는 그 버전의 표 꼴을 SQL로 못 박아 적고, 백업 올림 단계(`backupSteps`)와 한 쌍으로 넣습니다.
+
+외래 키는 2개입니다: `ride_leg.ride_id → ride.id`(ON DELETE CASCADE), `ride.trip_id → trip.id`(ON DELETE SET NULL). SQLite는 선언만으로는 지키지 않으므로 연결마다 `PRAGMA foreign_keys = ON`을 켭니다(`configureConnection`과 `beforeOpen`). 쓰는 차례는 여정 → 기록 → 구간이고(`RecordStore`가 한 변경 안에서 여정을 앞에 둠), 지우는 차례는 그 거꾸로입니다. 없는 여정을 가리키는 기록(보존 기간이 지나 지운 여정의 기록이 옛 백업에서 올 때)은 묶음을 풀어 씁니다. 여정을 지울 때 외래 키가 하는 일과 같고 `updated_at`은 건드리지 않습니다. 이관하는 동안에는 검사를 끄고(표를 다시 만들 때 딸린 행이 지워지지 않게), 끝에 `PRAGMA foreign_key_check`로 어긋난 행이 없는지 본 뒤 커밋합니다.
+
+원본 표의 보조 인덱스는 3개입니다: `ride(trip_id)`, `visit(node_id)`, 삭제 표시된 행만 싣는 `ride(deleted_at)`. 스키마 버전과 따로 DB를 열 때마다 `CREATE INDEX IF NOT EXISTS`로 만듭니다(`recordIndexes`). 인덱스는 행을 바꾸지 않고 백업 형식에도 없습니다. 표를 다시 만드는 이관 단계 뒤에도 여기서 되살아납니다.
 
 **원본**
 
 | 테이블 | 주요 컬럼 |
 |---|---|
 | `trip` | title, note |
-| `ride` | trip_id?, date_input(입력 원문, 모르면 NULL), times?, train_name?, car_no?, note, service_id?(표시용), transfer_nodes[], from_alighted, to_alighted, dataset_version, import_source?, import_raw? |
-| `ride_leg` | ride_id, seq, line_id, route_id, from_node, to_node, direction?, resolve_as_of?, resolve_unknown, line_label, from_label, to_label |
+| `ride` | trip_id?(→ `trip.id`, 지우면 NULL), date_input(입력 원문, 모르면 NULL), times?, train_name?, car_no?, note, service_id?(표시용), transfer_nodes[], from_alighted, to_alighted, dataset_version, import_source?, import_raw? |
+| `ride_leg` | ride_id(→ `ride.id`, 지우면 함께 지움), seq, line_id, route_id, from_node, to_node, direction?, resolve_as_of?, resolve_unknown, line_label, from_label, to_label |
 | `visit` | node_id, node_label, node_explicit, date_input, note |
-| `photo` | owner_type, owner_id, sha256, thumb_path. 사진은 v1.0 밖이라 쓰지 않음. 표는 스키마에 남아 있음 |
 | `setting` | key, value |
 | `change_report` | 판 사이 변경 내역. 다시 만들 수 없으므로 원본 쪽에 둠 |
 
@@ -431,7 +437,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | 테이블 | 주요 컬럼 |
 |---|---|
 | `cache_state` | edition, app_build |
-| `ride_cache` | ride_id, resolve_status(ok/partial/needs_input/unknown_ref/invalid/error), date, km10, effective_lo·hi |
+| `ride_cache` | ride_id, resolve_status(ok/partial/needs_input/unknown_ref/invalid/error), date, km10, effective_lo·hi(유효 날짜 범위. 해 통계는 두 끝의 해가 같은 기록만 셈), pending_m(확인 필요 기록의 남은 거리. 통계가 SQL 합으로 읽음) |
 | `ride_leg_cache` | ride_id, seq, line_id, route_id, km10 |
 | `ride_edge` | edge, ride_id, leg_seq, unit_on, unit_off, effective_hi. 정수 키, `edge`, `(unit_on, effective_hi)`, `(unit_off, effective_hi)`에 인덱스 |
 | `ride_node` | node, ride_id, role(승하차/통과) |
@@ -681,7 +687,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 | 3 | 판 사이 재해석 시험 | 없음(`tools/repro/`는 지금 판에서 돌지 않음) | 전 노선 × 여러 날짜의 합성 기록을 실제 팩 2개(옛 판·새 판)에서 펼쳐 뜻이 같은지 견주는 Dart 시험. 판 릴리스 절차(§4.4)에서 돎 |
 | 4 | manifest 최소 앱 빌드 | 없음(§4.3·§4.5) | `manifest.json`에 `min_app_build`, 앱이 자기 빌드보다 큰 값을 보면 팩을 받지 않고 앱 갱신 안내(`StartNeedsAppUpdate` 경로), 서명 대상에 포함 |
 
-함께 볼 것: `user.sqlite` 이관 단계(`schemaSteps`)는 아직 한 번도 쓰이지 않았으므로, 동결 판의 스키마 파일을 시험 자산으로 남겨 「옛 스키마 파일로 올리기」 시험의 기준으로 씁니다. 동결 절차(시드 동결 5단계)는 §4.2입니다.
+함께 볼 것: `user.sqlite` 이관 단계(`schemaSteps`)는 1 → 2(외래 키, 2026-12-04) 한 번 쓰였고, 스키마 1의 표 정의를 시험(`user_schema_test.dart`)에 못 박아 「옛 스키마 파일로 올리기」의 기준으로 씁니다. 동결 판의 스키마도 같은 꼴로 남깁니다. 동결 절차(시드 동결 5단계)는 §4.2입니다.
 
 ## 8. 구현 순서
 

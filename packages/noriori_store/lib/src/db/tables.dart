@@ -29,7 +29,8 @@ class RideTable extends Table with RecordColumns {
   @override
   String get tableName => 'ride';
 
-  TextColumn get tripId => text().nullable()();
+  /// 여정을 지우면 묶음만 풀린다. `updated_at`은 그대로다: 사용자가 고친 것이 아니다.
+  TextColumn get tripId => text().nullable().references(TripTable, #id, onDelete: KeyAction.setNull)();
   TextColumn get dateInput => text().nullable()();
   TextColumn get times => text().nullable()();
   TextColumn get trainName => text().nullable()();
@@ -51,7 +52,8 @@ class RideLegTable extends Table {
   @override
   String get tableName => 'ride_leg';
 
-  TextColumn get rideId => text()();
+  /// 구간은 기록 없이 있을 수 없다.
+  TextColumn get rideId => text().references(RideTable, #id, onDelete: KeyAction.cascade)();
   IntColumn get seq => integer()();
   TextColumn get lineId => text()();
   TextColumn get routeId => text()();
@@ -78,17 +80,6 @@ class VisitTable extends Table with RecordColumns {
   BoolColumn get nodeExplicit => boolean()();
   TextColumn get dateInput => text().nullable()();
   TextColumn get note => text().nullable()();
-}
-
-@DataClassName('PhotoRow')
-class PhotoTable extends Table with RecordColumns {
-  @override
-  String get tableName => 'photo';
-
-  TextColumn get ownerType => text()();
-  TextColumn get ownerId => text()();
-  TextColumn get sha256 => text()();
-  TextColumn get thumbPath => text().nullable()();
 }
 
 @DataClassName('SettingRow')
@@ -137,8 +128,15 @@ class RideCacheTable extends Table {
   TextColumn get resolveStatus => text()();
   TextColumn get date => text().nullable()();
   IntColumn get km10 => integer().nullable()();
+
+  /// 유효 날짜 범위(DESIGN §2.8 J). 하한은 입력 날짜의 첫날이고 날짜 모름이면 NULL이다. 상한은 입력의
+  /// 끝날을 폐지일·정차 기간으로 줄인 날이고, 날짜 모름이면 등록일에서 줄인다. 해석하지 못한 기록은 둘 다 NULL이다.
+  /// 해 통계는 두 끝의 해가 같은 기록만 센다([RecordQueries.watchRiddenEdgeYears]).
   TextColumn get effectiveLo => text().nullable()();
   TextColumn get effectiveHi => text().nullable()();
+
+  /// 확인 필요 기록의 남은 거리(m). 통계가 SQL 합 한 문장으로 읽는다.
+  IntColumn get pendingM => integer().withDefault(const Constant(0))();
 
   @override
   Set<Column<Object>> get primaryKey => {rideId};

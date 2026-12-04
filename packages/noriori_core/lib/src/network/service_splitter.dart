@@ -258,6 +258,10 @@ final class ServiceSplitter {
   }
 
   /// 운행 계통으로 입력한 기록. 저장 뒤에는 평범한 기록이고 `service_id`는 표시용이다.
+  ///
+  /// 길이 둘 이상인 구간(`needs_input`)도 받는다. 역 선택기의 저장과 같은 규칙이다: 저장하고 수정 화면에서
+  /// 답한다 (DESIGN §2.8 상태표). 입력 화면이 그런 구간에서 저장 단추를 켜므로 여기서 거르면 저장이 늘 실패한다
+  /// (9회차 4차 점검 R4B-23). 펼치지 못하는 구간(`invalid`·`unknown_ref`)은 기록이 되지 않는다.
   Ride? ride(
     NetService service,
     List<RideLeg> legs, {
@@ -277,8 +281,8 @@ final class ServiceSplitter {
       dateInput: dateInput,
       serviceId: ServiceId(service.id),
     );
-    final derived = RideInterpreter(network).ride(ride);
-    return derived.status == ResolveStatus.ok ? ride : null;
+    final status = RideInterpreter(network).ride(ride).status;
+    return status == ResolveStatus.ok || status == ResolveStatus.needsInput ? ride : null;
   }
 }
 

@@ -200,4 +200,28 @@ void main() {
       expect(got.createdAt, 1);
     });
   });
+
+  test('바퀴 수는 1에서 한도까지다', () {
+    expect([clampLaps(-3), clampLaps(0), clampLaps(1), clampLaps(7), clampLaps(maxLaps), clampLaps(maxLaps + 1)], [1, 1, 1, 7, maxLaps, maxLaps]);
+    expect(maxLaps, 99);
+  });
+
+  test('판정용 기록은 구간·날짜·승하차만 싣고 나머지는 비어 있다', () {
+    const leg = RideLeg(
+      seq: 0,
+      lineId: LineId('l'),
+      routeId: RouteId('r'),
+      fromNode: NodeId('a'),
+      toNode: NodeId('b'),
+      lineLabel: '',
+      fromLabel: '',
+      toLabel: '',
+    );
+    const draft = Ride.draft(legs: [leg], dateInput: '2020-01-02', toAlighted: false);
+    expect(draft.legs.single.toNode, 'b');
+    expect(draft.dateInput, '2020-01-02');
+    expect([draft.fromAlighted, draft.toAlighted], [true, false]);
+    expect([draft.deviceId, draft.datasetVersion, draft.createdAt, draft.updatedAt], ['', '', 0, 0]);
+    expect([draft.tripId, draft.serviceId, draft.note, draft.deletedAt], everyElement(isNull));
+  });
 }

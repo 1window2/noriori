@@ -152,12 +152,15 @@ class _Translations$start$ja implements Translations$start$ko {
 	@override String get updateBody => 'より新しいアプリで保存された記録。記録はそのまま保管中';
 	@override String get retryTitle => '記録の読み込み失敗';
 	@override String get retryBody => '記録は無事。しばらくしてから再試行';
+	@override String get retryHint => '繰り返し失敗する場合はアプリの更新を確認';
 	@override String get restoreTitle => '記録ファイルの破損';
 	@override String get restoreBody => '破損ファイルは保管済。バックアップから復元可能';
 	@override String get retry => '再試行';
 	@override String get noSpaceTitle => '空き容量不足';
 	@override String get noSpaceBody => '記録は無事。空き容量の確保後に再試行';
 	@override String get restoreAction => '復元する';
+	@override String get details => '詳細';
+	@override String errorCode({required Object code}) => 'コード ${code}';
 }
 
 // Path: map
@@ -481,6 +484,7 @@ class _Translations$data$ja implements Translations$data$ko {
 	@override String get exportFailed => '書き出し失敗';
 	@override String get exportBackup => 'バックアップを書き出す';
 	@override String get exportBackupHint => '全記録を1つのファイルに書き出し';
+	@override String get exportBackupContains => '共有前に確認: バックアップにはメモ・削除した記録・取り込んだCSVの原文・端末識別子を含む';
 	@override String get restoreFile => 'ファイルから復元';
 	@override String get restoreFileHint => '書き出したバックアップを選択';
 	@override late final _Translations$data$preview$ja preview = _Translations$data$preview$ja._(_root);
@@ -1044,6 +1048,7 @@ class _Translations$data$preview$ja implements Translations$data$preview$ko {
 	@override String change({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}';
 	@override String get noDate => '日付不明';
 	@override String get none => '変更される記録なし';
+	@override String get unseenDevice => '初めて見る端末の記録を含む';
 }
 
 // Path: sources.n02
@@ -1221,12 +1226,15 @@ extension on TranslationsJa {
 			'start.updateBody' => 'より新しいアプリで保存された記録。記録はそのまま保管中',
 			'start.retryTitle' => '記録の読み込み失敗',
 			'start.retryBody' => '記録は無事。しばらくしてから再試行',
+			'start.retryHint' => '繰り返し失敗する場合はアプリの更新を確認',
 			'start.restoreTitle' => '記録ファイルの破損',
 			'start.restoreBody' => '破損ファイルは保管済。バックアップから復元可能',
 			'start.retry' => '再試行',
 			'start.noSpaceTitle' => '空き容量不足',
 			'start.noSpaceBody' => '記録は無事。空き容量の確保後に再試行',
 			'start.restoreAction' => '復元する',
+			'start.details' => '詳細',
+			'start.errorCode' => ({required Object code}) => 'コード ${code}',
 			'map.soloOff' => '全路線を表示',
 			'map.add' => '記録',
 			'map.search' => '路線・駅を検索',
@@ -1497,6 +1505,7 @@ extension on TranslationsJa {
 			'data.exportFailed' => '書き出し失敗',
 			'data.exportBackup' => 'バックアップを書き出す',
 			'data.exportBackupHint' => '全記録を1つのファイルに書き出し',
+			'data.exportBackupContains' => '共有前に確認: バックアップにはメモ・削除した記録・取り込んだCSVの原文・端末識別子を含む',
 			'data.restoreFile' => 'ファイルから復元',
 			'data.restoreFileHint' => '書き出したバックアップを選択',
 			'data.preview.title' => '統合前の確認',
@@ -1519,6 +1528,7 @@ extension on TranslationsJa {
 			'data.preview.change' => ({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}',
 			'data.preview.noDate' => '日付不明',
 			'data.preview.none' => '変更される記録なし',
+			'data.preview.unseenDevice' => '初めて見る端末の記録を含む',
 			'data.unsaved' => '統合前の記録を保存できず・記録は変更なし',
 			'data.reverted' => '元に戻し済',
 			'data.snapshots' => '統合前の記録',
@@ -1717,13 +1727,13 @@ extension on TranslationsJa {
 			'journey.choose' => '選ぶ',
 			'journey.save' => '記録する',
 			'journey.none' => 'つながる経路なし',
+			_ => null,
+		} ?? switch (path) {
 			'journey.stationHint' => '駅名',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を保存', ), 
 			'years.title' => '年別',
 			'years.activity' => 'アクティビティ',
 			'years.distance' => '距離',
-			_ => null,
-		} ?? switch (path) {
 			'years.count' => '記録数',
 			'years.fresh' => '新規区間',
 			'years.busiest' => '一番乗った年',

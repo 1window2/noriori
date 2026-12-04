@@ -61,12 +61,16 @@ final class MergePreview {
     this.deleted = 0,
     this.revived = 0,
     this.diffs = const [],
+    this.unseenDevices = 0,
   });
 
   final int added;
   final int changed;
   final int deleted;
   final int revived;
+
+  /// 들어올 기록을 만든 기기 가운데 이 기기가 처음 보는 기기의 수 ([unseenDeviceIds]). 0이 아니면 화면이 한 줄로 알린다.
+  final int unseenDevices;
 
   /// 「바뀜·삭제됨」 기록. 쓰는 차례대로다.
   final List<RecordDiff> diffs;
@@ -94,12 +98,14 @@ Iterable<UserRecord> _records(BackupContents contents) sync* {
 
 /// [incoming]을 병합하면 [local]에서 달라지는 것. 병합과 같은 판정으로 들어올 행을 고른다.
 ///
-/// [interpreter]를 주면 바뀌는 기록의 거리를 앞뒤로 견준다.
+/// [interpreter]를 주면 바뀌는 기록의 거리를 앞뒤로 견준다. [ownDevice](이 기기의 ID)를 주면 들어올 기록에
+/// 처음 보는 기기의 것이 있는지도 센다. 이 기기의 사본에서 살리는 기록처럼 남의 파일이 아닐 때는 주지 않는다.
 MergePreview previewMerge({
   required BackupContents local,
   required BackupContents incoming,
   required int now,
   RecordInterpreter? interpreter,
+  String? ownDevice,
 }) {
   final stamps = {for (final row in local.all) _key(row): row.updatedAt};
   final rows = <UserRecord>[];
@@ -109,7 +115,33 @@ MergePreview previewMerge({
     stamps[key] = row.updatedAt;
     rows.add(row);
   }
-  return previewWrites(local: local, rows: rows, interpreter: interpreter);
+  final preview = previewWrites(local: local, rows: rows, interpreter: interpreter);
+  if (ownDevice == null) return preview;
+  return MergePreview(
+    added: preview.added,
+    changed: preview.changed,
+    deleted: preview.deleted,
+    revived: preview.revived,
+    diffs: preview.diffs,
+    unseenDevices: unseenDeviceIds(local: local, rows: rows, ownDevice: ownDevice).length,
+  );
+}
+
+/// [rows](들어올 행)를 만든 기기 가운데 이 기기가 처음 보는 기기의 ID (보안 점검 S06).
+///
+/// 아는 기기는 이 기기([ownDevice])와, 지금 기록(삭제 표시 포함)에 ID가 남아 있는 기기다. 한 번 합친 기기는
+/// 그 뒤로 아는 기기다. 변경 내역은 사용자가 만든 기록이 아니라 보지 않고, ID가 빈 행도 세지 않는다.
+/// 재설치 뒤 자기 백업을 합칠 때도 옛 설치의 ID는 처음 보는 기기다: 기기 ID는 복원으로 옮기지 않는다.
+Set<String> unseenDeviceIds({
+  required BackupContents local,
+  required Iterable<UserRecord> rows,
+  required String ownDevice,
+}) {
+  final known = {ownDevice, for (final row in _records(local)) row.deviceId};
+  return {
+    for (final row in rows)
+      if (row is! ChangeNote && row.deviceId.isNotEmpty && !known.contains(row.deviceId)) row.deviceId,
+  };
 }
 
 /// [snapshot]으로 되돌릴 때 쓸 행. `updated_at`은 저장이 지금으로 찍는다.

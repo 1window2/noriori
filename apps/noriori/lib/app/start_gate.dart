@@ -28,14 +28,17 @@ class StartGate extends StatefulWidget {
 }
 
 class _StartGateState extends State<StartGate> {
-  late Future<AppStart> _start = widget.start();
+  late Future<AppStart> _start = _run();
 
   /// 복원 전용 화면을 닫기 전이다.
   bool _restoring = false;
 
+  /// 화면이 듣기 전에 끝난 실패가 「처리 안 된 오류」로 새지 않게 한다. 결과는 [FutureBuilder]가 받는다.
+  Future<AppStart> _run({bool restoring = false}) => widget.start(restoring: restoring)..ignore();
+
   void _again({bool restoring = false}) => setState(() {
         _restoring = restoring;
-        _start = widget.start(restoring: restoring);
+        _start = _run(restoring: restoring);
       });
 
   @override
@@ -44,7 +47,7 @@ class _StartGateState extends State<StartGate> {
         builder: (context, snapshot) => switch (snapshot) {
           AsyncSnapshot(connectionState: ConnectionState.waiting) => const _Bare(child: _Splash()),
           AsyncSnapshot(hasError: true, :final error) =>
-            _Bare(child: BlockedStartScreen.retry(reason: '$error', onAction: _again)),
+            _Bare(child: BlockedStartScreen.retry(reason: '$error', code: startCode(null), onAction: _again)),
           AsyncSnapshot(data: AppStart(outcome: StartReady(:final session), :final world?)) =>
             _restoring
                 ? _RestoreApp(
@@ -58,10 +61,10 @@ class _StartGateState extends State<StartGate> {
                 : _SessionApp(session: session, world: world),
           AsyncSnapshot(data: AppStart(outcome: StartNeedsAppUpdate())) =>
             const _Bare(child: BlockedStartScreen.update()),
-          AsyncSnapshot(data: AppStart(outcome: StartRetryLater(:final reason, noSpace: true))) =>
-            _Bare(child: BlockedStartScreen.noSpace(reason: reason, onAction: _again)),
-          AsyncSnapshot(data: AppStart(outcome: StartRetryLater(:final reason))) =>
-            _Bare(child: BlockedStartScreen.retry(reason: reason, onAction: _again)),
+          AsyncSnapshot(data: AppStart(outcome: StartRetryLater(:final reason, :final stage, noSpace: true))) =>
+            _Bare(child: BlockedStartScreen.noSpace(reason: reason, code: startCode(stage), onAction: _again)),
+          AsyncSnapshot(data: AppStart(outcome: StartRetryLater(:final reason, :final stage))) =>
+            _Bare(child: BlockedStartScreen.retry(reason: reason, code: startCode(stage), onAction: _again)),
           AsyncSnapshot(data: AppStart(outcome: StartRestoreOnly())) => _Bare(
               child: BlockedStartScreen.restoreOnly(onAction: () => _again(restoring: true)),
             ),
@@ -69,6 +72,18 @@ class _StartGateState extends State<StartGate> {
         },
       );
 }
+
+/// 시작이 멈춘 자리의 분류 코드. 화면은 예외 원문 대신 이것을 앞에 둔다.
+///
+/// 번호는 시작 차례다(ARCHITECTURE §3.6). 9는 분류하지 못한 예외다: 팩은 읽히지만 앱이 기대한 꼴이 아닐 때처럼
+/// 손상도 공간 부족도 아닌 오류가 세션을 여는 중에 그대로 올라온 것이다.
+String startCode(StartStage? stage) => switch (stage) {
+      StartStage.userFile => 'S1',
+      StartStage.migration => 'S2',
+      StartStage.pack => 'S3',
+      StartStage.session => 'S4',
+      null => 'S9',
+    };
 
 List<Override> _overrides(AppSession session, PackWorld world) => [
       sessionProvider.overrideWithValue(session),
