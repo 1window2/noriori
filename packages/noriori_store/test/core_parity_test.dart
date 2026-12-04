@@ -22,7 +22,8 @@ void main() {
     final db = UserDb(openDirect(File(':memory:')));
     final dir = masterFile.absolute.parent.path;
     await db.customStatement("ATTACH 'file:$dir/master.sqlite?mode=ro&immutable=1' AS master");
-    network = Network(await NetworkReader(db, periodKm: false).read());
+    // 기간 km도 함께 본다: 대조표가 그날 km로 거리를 적는다 (10회차 사용자 결정 6, tools/core_fixture.py)
+    network = Network(await NetworkReader(db).read());
     await db.close();
   });
 

@@ -17,11 +17,34 @@ def rec(rid,a,b,date):
     if r['status']=='invalid' and d is not None and r.get('reason') in('no-path-on-date','not-closed-on-date'):
         r=A.expand_any(rid,a,b,None);demoted=True
     return r,demoted
-# 거리는 구간마다 그 노선의 km다. 3섹 전환 전 노선은 국철 시대 km (DESIGN §2.8 E, 앱 RouteResolver와 같음)
+# 거리는 구간마다 그 노선의 그날 km다(앱 Network._meters와 같음, 10회차 사용자 결정 6에서 기간 km를 대조에 넣음).
+# 기간 km 행(edge_km_period)이 그날을 덮으면 그 값: 노선마다 다른 값이면 그 노선의 것(그 노선이 그 구간을 모두 내놓은 뒤면 끝난 행 가운데 가장 뒤 기간의 값),
+# 노선을 가리지 않는 행은 그다음. 없으면 3섹 전환 전 노선의 국철 시대 km(edge_km_era), 그것도 없으면 지금 km (DESIGN §2.8 E)
 ERA_M={(x['line_id'],x['edge_id']):x['m'] for x in A.db.execute('SELECT line_id,edge_id,m FROM edge_km_era')}
-def meters(r,rid):
+EDGE_M={x[0]:x[1] for x in A.db.execute('SELECT edge_id,m FROM edge_km')}
+KP={}
+for x in A.db.execute('SELECT edge_id,line_id,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi,m FROM edge_km_period ORDER BY valid_from_lo,valid_to_hi,rowid'):
+    KP.setdefault(x[0],[]).append(tuple(x)[1:])
+def _owned_before(edge,line,day):
+    rows=A.attrs_of(edge,line)
+    return bool(rows) and all(appsim.state_on(day,r['valid_from_lo'],r['valid_from_hi'],r['valid_to_lo'],r['valid_to_hi'])=='after' for r in rows)
+def edge_m(edge,line,day):
+    rows=KP.get(edge) if day else None
+    if rows:
+        on=lambda x:appsim.state_on(day,*x[1:5]) in ('yes','maybe')
+        own=[x for x in rows if x[0] is not None and x[0]==line]
+        hit=next((x for x in own if on(x)),None)
+        if hit is None and _owned_before(edge,line,day):
+            aft=[x for x in own if appsim.state_on(day,*x[1:5])=='after']
+            hit=aft[-1] if aft else None
+        if hit is None:hit=next((x for x in rows if x[0] is None and on(x)),None)
+        if hit is not None:return hit[5]
+    return ERA_M.get((line,edge),EDGE_M[edge])
+def meters(r,rid,day):
+    """펼친 결과의 거리(m). day는 그날(날짜 모름으로 내렸으면 None). 앱은 날짜 범위의 가장 늦은 날로 고른다"""
     legs=r.get('legs') or {A.routes[rid]['line_id']:r.get('edges',[])}
-    return sum(ERA_M[(l,e)]/1000 if (l,e) in ERA_M else A.km[e] for l,es in legs.items() for e in es)
+    d=None if day is None else appsim.edtf_range(day)[1]
+    return sum(edge_m(e,l,d) for l,es in legs.items() for e in es)
 DATES=[None,'1969-01-01','1970-XX-XX','1975-06-XX','1985-03-14','198X-XX-XX','1987-04-01','1990-07-01','2000-XX-XX','2005-10-01','2010-06-15','2015-03-14','2015-03-XX','2020-XX-XX','2026-11-01']
 out=[]
 for i in range(N):
@@ -31,8 +54,7 @@ for i in range(N):
     a,b=R.sample(st,2)
     date=R.choice(DATES)
     r,dem=rec(rid,a['node_id'],b['node_id'],date)
-    row=dict(route=rid,a=a['node_id'],b=b['node_id'],date=date,status=r['status'],edges=r.get('edges',[]),m=None if r.get('km') is None else meters(r,rid),demoted=dem,reason=r.get('reason'))
-    row['m']=None if row['m'] is None else round(row['m']*1000)
+    row=dict(route=rid,a=a['node_id'],b=b['node_id'],date=date,status=r['status'],edges=r.get('edges',[]),m=None if r.get('km') is None else meters(r,rid,None if dem else appsim.normalize_date(date)),demoted=dem,reason=r.get('reason'))
     if r.get('nodes'):row['nodes']=r['nodes']
     if r.get('direction'):row['direction']=r['direction']
     if r.get('line_km'):row['lines']=sorted(r['line_km'])
