@@ -471,8 +471,8 @@
 - {"entity_type": "archive", "id": "a_yosan_sanuki_shioya_tadotsu", "lang": "ko", "text": "나카츠", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_yosan_sanuki_shioya_tadotsu", "lang": "en", "text": "Nakatsu", "source": "rule"}
 - {"entity_type": "archive", "id": "a_tsubakinomiya", "lang": "ja", "text": "椿宮", "kana": "つばきのみや", "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_tsubakinomiya", "lang": "ko", "text": "츠바키노미야", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_tsubakinomiya", "lang": "en", "text": "Tsubakinomiya", "source": "rule"}
+- {"entity_type": "archive", "id": "a_tsubakinomiya", "lang": "ko", "text": "츠바키노미야", "source": "estimated", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_tsubakinomiya", "lang": "en", "text": "Tsubakinomiya", "source": "estimated"}
 - {"entity_type": "archive", "id": "a_nagahamamachi", "lang": "ja", "text": "長浜町", "kana": "ながはままち", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_nagahamamachi", "lang": "ko", "text": "나가하마마치", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_nagahamamachi", "lang": "en", "text": "Nagahamamachi", "source": "rule"}

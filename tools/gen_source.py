@@ -32,7 +32,7 @@ N5KANA={(x.get('cn') or '')+'|'+n5name(x['t']):x['line_kana'] for x in N5 if x.g
 
 JRCO={1:'o_jr_hokkaido',2:'o_jr_east',3:'o_jr_central',4:'o_jr_west',5:'o_jr_shikoku',6:'o_jr_kyushu'}
 JRJA={'o_japanese_national_railways':'日本国有鉄道','o_jr_hokkaido':'JR北海道','o_jr_east':'JR東日本','o_jr_central':'JR東海','o_jr_west':'JR西日本','o_jr_shikoku':'JR四国','o_jr_kyushu':'JR九州'}
-JRKO={'o_japanese_national_railways':'국철','o_jr_hokkaido':'JR 홋카이도','o_jr_east':'JR 동일본','o_jr_central':'JR 도카이','o_jr_west':'JR 서일본','o_jr_shikoku':'JR 시코쿠','o_jr_kyushu':'JR 큐슈'}
+JRKO={'o_japanese_national_railways':'국철','o_jr_hokkaido':'JR 홋카이도','o_jr_east':'JR 동일본','o_jr_central':'JR 도카이','o_jr_west':'JR 서일본','o_jr_shikoku':'JR 시코쿠','o_jr_kyushu':'JR 규슈'}
 BRT={tuple(x) for x in HT['BRT']}
 LEGAL=HT['LEGAL']
 
@@ -55,10 +55,6 @@ _n5r=collections.defaultdict(set)
 for x in N5:
     for a,k in x.get('kana',{}).items():_n5r[a].add(kata2hira(k))
 KANA_AMBIG={a for a,v in _n5r.items() if len(v)>1}
-# 공개 ID의 내부 키는 예전 읽기 순서로 만든다. 읽기를 고쳐도 ID가 바뀌면 안 된다 (ID 개명은 W3에서 리다이렉트와 함께)
-KANA_ID=Traced(KANA)
-for x in N5:
-    for a,k in x.get('kana',{}).items():KANA_ID.setdefault('node:'+a,k)
 # 이름 열쇠 표는 그 노선 원문(N5ST_LK)이 없는 노드에만 쓴다. N05 노선 역은 위의 노선 열쇠가 먼저다
 for x in N5:
     for a,k in x.get('kana',{}).items():
@@ -107,21 +103,14 @@ def wdday(v):
 
 SIGNALISH=re.compile(r'(信号場|分岐点|信号所|貨物ターミナル|貨物駅|操車場|接続点)$')
 def prx_op(p):
-    return PUB.get(PRX[p.name],PRX[p.name]) if p.name in PRX else 'o_tokyu_railways'
-_ids=json.load(open(os.path.join(ROOT,'data','imports','id_map.json'),encoding='utf-8'))
-PUB=_ids['ids']
-# 동결 전 공개 ID 개명(data/overrides/id_rename.json rename 행, 2회차 결정 U12). id_map은 공개하지 않는 원천 표라 고치지 않고 여기서 바꾼다
-for _r in ovr('id_rename.json')['rows']:
-    # key: 구조를 바꿔 새로 생긴 내부 키(노선을 합친 계통 등)에 옛 공개 ID를 그대로 준다. 기록에 저장된 계통 ID가 살아 있게
-    if _r['kind']=='key':
-        for k_ in [k_ for k_,v_ in PUB.items() if v_==_r['new']]:del PUB[k_]
-        PUB[_r['key']]=_r['new'];continue
-    # 열람 전용 역(a_) 개명은 생성기 gen_extra가 읽기로 ID를 다시 매기고 컴파일이 id_redirect만 낸다 (9회차 N)
-    if _r['kind']!='rename' or _r['old'].startswith('a_'):continue
-    _ks=[k_ for k_,v_ in PUB.items() if v_==_r['old']]
-    if len(_ks)!=1 or _r['new'] in PUB.values():raise SystemExit(f"id_rename.json 행을 쓸 수 없습니다: {_r['old']} → {_r['new']}")
-    PUB[_ks[0]]=_r['new']
-OLD={v:k for k,v in PUB.items()};FAM=_ids['family'];FAM_OLD={v:k for k,v in FAM.items()}
+    return IDM['operator'].get(PRX[p.name],PRX[p.name]) if p.name in PRX else 'o_tokyu_railways'
+# 공개 ID 표(data/ids/id_map.json, 추적 파일). 열쇠는 원천 개체의 변하지 않는 열쇠(내부 키)다: 노드는 묶음 대표 열쇠(station_database 번호·
+# 원천 표 사업자+이름), 노선은 「계열|노선 이름」, 계통은 「노선 열쇠|main 또는 첫 부품 번호」, 사업자는 회사 코드. 읽기는 내부 키에 들지 않아
+# 읽기를 고쳐도 공개 ID가 바뀌지 않는다 (10회차 결정 3-1, audit10-schema-design §6)
+IDS_PATH=os.path.join(ROOT,'data','ids','id_map.json')
+# 동결 전 공개 ID 개명(data/overrides/id_rename.json)은 이 표에 이미 들어 있다. 개명·합침 행은 감사(옛 ID 옮겨 보기)와 열람 전용 ID 재사용 막기에만 쓴다
+IDM=json.load(open(IDS_PATH,encoding='utf-8'))
+FAM=IDM['family'];FAM_OLD={v:k for k,v in FAM.items()}
 PRXN=HT['PRXN']
 PRX={}
 LINEKANA=Traced(ovr('lines_kana.json'))
@@ -665,25 +654,26 @@ for lk,ps in BASE.items():
     line_rel.append((lk,ps,chains))
 
 # ---- ID
-# 원천 표의 번호는 안에서만 쓰고 밖으로는 영어 이름 ID로 낸다 (ARCHITECTURE §4.2). 표는 공개하지 않는 data/imports/id_map.json이다
-NEW_IDS=os.environ.get('NORIORI_NEW_IDS')=='1';NEWK=set()
-used=set()
-def uid(base):
-    b=base;i=2
-    while b in used:b=f'{base}_{i}';i+=1
-    used.add(b)
-    # 표에 없는 새 항목이 옛 형식으로 나가거나 기존 공개 ID와 겹치지 않게 여기서 멈춘다.
-    # 새 노선을 넣을 때는 NORIORI_NEW_IDS=1로 한 번 돌려 내부 키를 그대로 내고, tools/new_ids.py가 영어 이름 ID를 표에 더한다
-    if b not in PUB:
-        if NEW_IDS:NEWK.add(b);return b
-        raise SystemExit(f'data/imports/id_map.json에 없는 ID입니다: {b}. 새 항목이면 NORIORI_NEW_IDS=1로 돌리고 tools/new_ids.py를 실행하세요')
-    return PUB[b]
+# 원천 표의 번호는 안에서만 쓰고 밖으로는 영어 이름 ID로 낸다 (ARCHITECTURE §4.2). 표는 data/ids/id_map.json(내부 키 → 공개 ID)이다
+NEW_IDS=os.environ.get('NORIORI_NEW_IDS')=='1';NEWK={}
+used=set();_skeys=collections.defaultdict(set)
+def pid(kind,skey):
+    """내부 키 skey의 공개 ID. 같은 내부 키가 두 번 나오거나 두 내부 키가 같은 공개 ID를 받으면 멈춘다.
+    표에 없는 새 항목은 NORIORI_NEW_IDS=1일 때만 임시 ID(접두사+k+열쇠 해시)로 내고, tools/new_ids.py가 영어 이름 ID를 표에 더한다"""
+    if skey in _skeys[kind]:raise SystemExit(f'내부 키가 겹칩니다: {kind} {skey}')
+    _skeys[kind].add(skey)
+    p=IDM[kind].get(skey)
+    if p is None:
+        if not NEW_IDS:raise SystemExit(f'data/ids/id_map.json에 없는 {kind} 내부 키입니다: {skey}. 새 항목이면 NORIORI_NEW_IDS=1로 돌리고 tools/new_ids.py를 실행하세요')
+        p={'node':'n_','line':'l_','route':'r_'}[kind]+'k'+stable(kind,skey);NEWK[p]=[kind,skey]
+    if p in used:raise SystemExit(f'공개 ID가 겹칩니다: {p} ({kind} {skey})')
+    used.add(p);return p
 def oid(c):
     i=f'o_{c}'
-    if i not in PUB and c not in('','x'):
-        if NEW_IDS:NEWK.add(i);return i
-        raise SystemExit(f'data/imports/id_map.json에 없는 사업자 ID입니다: {i}')
-    return PUB.get(i,i)
+    if i not in IDM['operator'] and c not in('','x'):
+        if NEW_IDS:NEWK[i]=['operator',i];return i
+        raise SystemExit(f'data/ids/id_map.json에 없는 사업자 ID입니다: {i}')
+    return IDM['operator'].get(i,i)
 ops={};OPSRC={}
 # N05로 들어온 사업자는 회사 코드가 없어 분류를 손으로 둔다 (감사 SUC-006). 공영은 public, 모노레일만 운영한 곳은 monorail
 N05CAT={'大阪市交通局':'public','秋田市交通局':'public','呉市交通局':'public','川崎市交通局':'public','姫路市':'monorail','名古屋市交通局協力会':'monorail'}
@@ -762,15 +752,15 @@ def sd_line_for(ps):
         sc=sh/max(len(S),1)+.2*(znorm(ps[0].name) in znorm(l['name']))+.1*(sh/len(T))
         if sc>bs:bs=sc;best=l
     return best if bs>=.5 else None
+LSKEY={}
 for lk,ps,ch in line_rel:
     fam,name=lk
     s=sd_line_for(ps)
     sdn_=conn.clean(s['name']) if s else ''
     same_=bool(s) and (znorm(name) in znorm(sdn_) or znorm(sdn_) in znorm(name)) and name not in('本線','幹線','鋼索線')
     k=LINEKANA.get(ps[0].cn+'|'+name if fam!='jr' else '|'+name) or KANA.get('line:'+name) or kana_line.get(znorm(name)) or (s['name_kana'] if same_ and s['name_kana'] not in('','NULL') else None) or N5KANA.get(ps[0].cn+'|'+name)
-    base='l_'+(romaji(re.sub(r'^じぇいあーる','',k)) if k else 'n'+ps[0].id)
-    if fam!='jr':base+='_'+fam[1:]
-    i=uid(base);lid[lk]=i
+    _lsk=fam+'|'+name
+    i=pid('line',_lsk);lid[lk]=i;LSKEY[i]=_lsk
     # 노선 전체가 화물·연결선 표일 때만 노선이 분모 밖이다. 모선 아래 지선 계통으로 둔 표(route_extra)는 그 계통만 분모 밖이다
     rc='shinkansen' if '新幹線' in name else ('hidden' if all(getattr(q,'no_passenger',False) for q in ps) else 'extra' if all(q.g in('jrx','prx') for q in ps) else 'normal')
     linesout[i]=dict(id=i,name_ja=name,type=line_type(fam,name),rule_class=rc,kana=k,sd=s['name'] if s else None,family=fam)
@@ -807,12 +797,6 @@ for k,L in clusters.items():
     # 이름의 출처. 위키에서 끼워 넣은 역은 위키, 같은 이름이 노리츠부시 표에도 있으면 표다
     stop_src=lambda o,q:'wikipedia' if hasattr(o,'wclose') else q.s['stop']
     name_src=min((stop_src(o,q) for o,q in L if o.name==o_name.name),key=lambda x:(x!='noritsubushi',x))
-    # 공개 ID 내부 키의 읽기: 예전 순서 그대로 (station_database → Wikidata 이름 → 이름 열쇠 표)
-    kana_id=(sd or {}).get('name_kana')
-    if kana_id in(None,'','NULL'):
-        kana_id=next((x.get('kana') for x in WD.get(o0.nm,[]) if x.get('kana')),None)
-        if kana_id:kana_id=re.sub(r'(えき|エキ|かりじょうこうじょう|しんごうじょう|ていりゅうじょう|じょうこうじょう)$','',kata2hira(kana_id).replace(' ',''))
-    if kana_id in(None,'','NULL'):kana_id=KANA_ID.get('node:'+o0.name) or KANA_ID.get('node:'+o0.nm)
     # 표시 읽기 (2회차 종합 K13): 그 역 자료(station_database) → 그 노선 원문(N05 노선 표의 그 노선 kana) → 5km 안 같은 이름 Wikidata → 이름 열쇠 표(읽기가 하나뿐일 때만).
     # 먼 곳의 같은 글자 역 읽기(今福 いまぶく·いまふく, 平野町 ひらのちょう·ひらのまち)가 섞이면 안 된다
     _wdu=False
@@ -846,16 +830,14 @@ for k,L in clusters.items():
         if kana in(None,'','NULL'):
             kana=OLDKANA0.get(_row['new_node']+'|'+o0.name)
             if kana:_ksrc='auto:old_site_id_key'
-        if kana_id in(None,'','NULL'):kana_id=OLDKANA0.get(_row['new_node']+'|'+o0.name)
     # 이름이 「駅」으로 끝나면 읽기도 えき로 끝난다(須磨駅 すまえき, 保土ヶ谷駅 ほどがやえき, 2회차 종합 K17). 한국어는 「역」, 영어는 -eki가 된다
     if kana not in(None,'','NULL') and o_name.name.endswith('駅') and not kata2hira(kana).endswith('えき'):kana=kata2hira(kana)+'えき'
-    r=romaji(kana_id) if kana_id else ''
-    # 역 이전 옛 자리는 수집 행이 정한 공개 ID를 그대로 쓴다. 다른 노드의 _2 꼬리를 밀지 않게 uid를 거치지 않는다
+    # 역 이전 옛 자리는 수집 행이 정한 공개 ID를 그대로 쓴다. id_map을 거치지 않는다
     forced=next((o.force_id for o in os_ if getattr(o,'force_id',None)),None)
     if forced:
         if forced in nodes or forced in used:raise SystemExit(f'옛 자리 ID가 겹칩니다: {forced}')
         i=forced;used.add(i)
-    else:i=uid('n_'+(r or 'x'+stable(k))+('' if L[0][1].family=='jr' else '_'+L[0][1].family[1:]))
+    else:i=pid('node',k)
     hid=all(o.hidden for o in os_)
     kind='station'
     if hid or SIGNALISH.search(o0.name) or o0.kind:kind=o0.kind or ('signal' if '信号' in o0.name else ('freight' if '貨物' in o0.name else 'junction'))
@@ -870,6 +852,10 @@ for k,L in clusters.items():
     # 같은 이름 역을 가르지 못해 다른 역(山陽本線 열람 전용 遊園地前)에 번진다 (西武山口線 遊園地前, 2026-11-18)
     _ik=OLDKANA0.get(i+'|'+o_name.name)
     if _ik:nodes[i]['kana']=_ik;nodes[i].pop('_namekey',None);nodes[i].pop('_wdu',None);nodes[i]['_ksrc']='auto:id_key'
+    # 다른 근거에서 읽기를 못 얻은 노드는 노드 ID 열쇠 손 읽기(node_fix.json kana)를 쓴다. 일본어 행 읽기는 끝에서 node_fix로 바뀌는데 한국어 이름은
+    # 그 전의 노드 읽기로 만들어, 같은 읽기를 이름 열쇠 표(kana.json·kana_est.json)에 겹쳐 적어야 했다 (10회차 W4). 이미 읽기가 있는 노드는 그대로 둔다
+    _fk=NFIX0.get(i,{}).get('kana')
+    if _fk and not nodes[i]['kana']:nodes[i]['kana']=re.sub(r'〈.*?〉','',_fk);nodes[i].pop('_namekey',None);nodes[i].pop('_wdu',None);nodes[i]['_ksrc']='hand:node_fix'
     if not pt and n5pt:nodes[i].update(pt=n5pt,pt_src='n05',closed_sd='1')
     if kind!='station':nodes[i]['export_name']=('['+o0.name+']') if o0.hidden else o0.name
     n_of[k]=i
@@ -1028,7 +1014,8 @@ def build_chain(c,l,alt=None,host=None):
     seq=c.seq
     c.lid=l
     if host is None:
-        rid=uid('r_'+OLD.get(l,l)[2:]+('' if c.role=='main' else '_'+(re.sub(r'\W+','',romaji(c.parts[0].paren or '')) or c.parts[0].id)))
+        _rsk=LSKEY[l]+'|'+('main' if c.role=='main' else c.parts[0].id)
+        rid=pid('route',_rsk)
         c.rid=rid
     else:
         rid=host.rid;c.rid=rid
@@ -2517,7 +2504,7 @@ for lk,ps,chs in line_rel:
                 oa=next((o for o in p.st if o.label==a_),None);ob=next((o for o in p.st if o.label==b_),None)
                 if oa and ob:n05arch.append(dict(kind='stop',id='a_'+stable(lid[lk],nm_),line=lid[lk],route=c.rid,after=nid(oa),before=nid(ob),name=nm_,opened=None,closed=max([d for _,_,d in p.x_legal] or [None]),km=None,source='n05'))
 json.dump(n05arch,open(os.path.join(CAND,'n05_arch.json'),'w',encoding='utf-8'),ensure_ascii=False)
-json.dump(sorted(NEWK),open(os.path.join(CAND,'new_ids.json'),'w',encoding='utf-8'),ensure_ascii=False)
+json.dump(NEWK,open(os.path.join(CAND,'new_ids.json'),'w',encoding='utf-8'),ensure_ascii=False,sort_keys=True)
 json.dump(dict(pending=pend,unresolved=unresolved,transfers=[(p.name,p.frm,p.to,q.cn,q.name,len(sh)) for p,q,sh in trans]),open(os.path.join(CAND,'gen_report.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
 tot=collections.Counter()
 for p in parts:
@@ -2527,6 +2514,6 @@ json.dump(NROUTE,open(os.path.join(CAND,'n_routes.json'),'w',encoding='utf-8'),e
 print('nodes',len(nodes),'edges',len(edges),'routes',len(routesout),'events',len(EV),'hubs',len(hubs),'pending',len(pend))
 # 읽기 추적: 이름·읽기 손 표에서 값을 찾은 열쇠 (rules.Traced, audit_db가 모아 한 번도 읽지 않은 열쇠를 센다). 한 부분만 만드는 실행(ONLY)은 적지 않는다
 if not ONLY:
-    trace_dump('gen_source',{'kana.json':[k for k in _kh if k in KANA.read or k in KANA_ID.read],'kana_est.json':[k for k in _ke if k in KANA.read or k in KANA_ID.read],
+    trace_dump('gen_source',{'kana.json':[k for k in _kh if k in KANA.read ],'kana_est.json':[k for k in _ke if k in KANA.read ],
         'old_names.json':OLDNAMES0.read,'old_names_kana.json':OLDKANA0.read,'lines_kana.json':LINEKANA.read,'lines_ko.json':['|'.join(k) for k in LINEKO.read],
         'operators_ko.json':OPKO.read,'names_ko.json':NAMEKO.read})

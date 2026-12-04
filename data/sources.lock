@@ -1,6 +1,5 @@
 {"as_of": "2026-11-20", "tools": {"python": "3.9.6", "tippecanoe": "v2.79.0"}, "files": [
 {"path": "data/imports/baseline_v9.json", "size": 3494492, "sha256": "25fd3fd53648a40826351f6a873c47634d551f11a8e7704a0091bbed0d5081d8", "received": "2026-11-08", "url": null},
-{"path": "data/imports/id_map.json", "size": 1547708, "sha256": "165750c335733d1a7ed7dea5d976a2cd46360db82a5f372bc07a9d0f2ca9c6fb", "received": "2026-11-29", "url": null},
 {"path": "data/imports/glyphs/0-255.pbf", "size": 76580, "sha256": "ef1f38a3f1978591e846e9eaddf8a54f7047f546fc6aaed7872cc53151a5de78", "received": "2026-11-03", "url": "https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/0-255.pbf"},
 {"path": "data/imports/glyphs/12288-12543.pbf", "size": 147462, "sha256": "6bbe541b57b43364b5b707686bd992898469e5d6f66e7be31828b2d2e6f5c4f7", "received": "2026-11-03", "url": "https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/12288-12543.pbf"},
 {"path": "data/imports/glyphs/19968-20223.pbf", "size": 192358, "sha256": "e1c87b549df7bb07b0bb19b52e379b10054872dcec5a86d824440371534060a4", "received": "2026-11-03", "url": "https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/19968-20223.pbf"},
