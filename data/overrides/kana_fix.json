@@ -756,8 +756,8 @@
 },
 "line:l_jukkokutoge_cable_car": {
 "text": "十国峠十国鋼索線",
-"kana": "じっこくとうげじゅっこくこうさくせん",
-"source": "jawiki 十国峠十国鋼索線 revid 111175436 lead 「十国鋼索線（じゅっこくこうさくせん）」; 회사 十国峠=じっこくとうげ(지명 읽기, 회사 공식 읽기 미확인)"
+"kana": "じゅっこくとうげじゅっこくこうさくせん",
+"source": "jawiki 十国峠十国鋼索線 revid 111175436 lead 「十国鋼索線（じゅっこくこうさくせん）」; 회사 十国峠=じゅっこくとうげ(회사 누리집 jukkoku-cable.jp 「JUKKOKU PASS」「JUKKOKUTOUGE」, 위키 주석 「じっこくではない。公式サイト…法人番号公表サイト参照」; 연구 원자료 audit10/R1_relay, 10회차 2026-12-04)"
 },
 "line:l_kachidokibashi_line": {
 "text": "都電勝鬨橋線",
@@ -2871,8 +2871,8 @@
 },
 "operator:o_jukkoku_pass": {
 "text": "十国峠",
-"kana": "じっこくとうげ",
-"source": "jawiki 十国峠十国鋼索線 lead에 회사 「十国峠株式会社」. 十国峠=じっこくとうげ (地名 jawiki 十国峠 확인 필요)"
+"kana": "じゅっこくとうげ",
+"source": "회사 누리집 jukkoku-cable.jp 「ABOUT JUKKOKU PASS」「JUKKOKUTOUGE」 + jawiki 十国峠十国鋼索線 주석 「じゅっこく(じっこくではない。公式サイト…法人番号公表サイト参照)」 (연구 원자료 audit10/R1_relay, 10회차 2026-12-04)"
 },
 "operator:o_kaetsuno_railway": {
 "text": "加越能鉄道",

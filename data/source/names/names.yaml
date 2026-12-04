@@ -48212,6 +48212,9 @@
 - {"entity_type": "node", "id": "n_shirakamidaketozanguchi", "lang": "ja", "text": "陸奥黒崎", "source": "n05", "valid_to": "2000-12-02", "kana": "むつくろさき"}
 - {"entity_type": "node", "id": "n_shirakamidaketozanguchi", "lang": "ko", "text": "무츠쿠로사키", "source": "rule", "valid_to": "2000-12-02", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shirakamidaketozanguchi", "lang": "en", "text": "Mutsu-Kurosaki", "source": "rule", "valid_to": "2000-12-02"}
+- {"entity_type": "node", "id": "n_minmaya", "lang": "ja", "text": "三厩", "source": "hand", "valid_to": "1991-03-16", "kana": "みうまや"}
+- {"entity_type": "node", "id": "n_minmaya", "lang": "ko", "text": "미우마야", "source": "hand", "valid_to": "1991-03-16", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_minmaya", "lang": "en", "text": "Miumaya", "source": "hand", "valid_to": "1991-03-16"}
 - {"entity_type": "node", "id": "n_tsukioka", "lang": "ja", "text": "天王新田", "source": "wikipedia", "valid_to": "1950-09-01", "kana": "てんのうしんでん"}
 - {"entity_type": "node", "id": "n_tsukioka", "lang": "ko", "text": "텐노신덴", "source": "rule", "valid_to": "1950-09-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_tsukioka", "lang": "en", "text": "Tennoshinden", "source": "rule", "valid_to": "1950-09-01"}
@@ -48832,6 +48835,9 @@
 - {"entity_type": "node", "id": "n_funabashikeibajo", "lang": "ja", "text": "京成花輪", "source": "wikipedia", "valid_to": "1950-07-05", "kana": "けいせいはなわ"}
 - {"entity_type": "node", "id": "n_funabashikeibajo", "lang": "ko", "text": "케이세이하나와", "source": "rule", "valid_to": "1950-07-05", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_funabashikeibajo", "lang": "en", "text": "Keiseihanawa", "source": "rule", "valid_to": "1950-07-05"}
+- {"entity_type": "node", "id": "n_funabashikeibajo", "lang": "ja", "text": "船橋競馬場前", "source": "hand", "valid_from": "1950-07-05", "valid_to": "1963-12-01", "kana": "ふなばしけいばじょうまえ"}
+- {"entity_type": "node", "id": "n_funabashikeibajo", "lang": "ko", "text": "후나바시케이바조마에", "source": "rule", "valid_from": "1950-07-05", "valid_to": "1963-12-01", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_funabashikeibajo", "lang": "en", "text": "Funabashi-Keibajo-mae", "source": "rule", "valid_from": "1950-07-05", "valid_to": "1963-12-01"}
 - {"entity_type": "node", "id": "n_funabashikeibajo", "lang": "ja", "text": "センター競馬場前", "source": "hand", "valid_from": "1963-12-01", "valid_to": "1987-04-01", "kana": "せんたーけいばじょうまえ"}
 - {"entity_type": "node", "id": "n_funabashikeibajo", "lang": "ko", "text": "센터케이바조마에", "source": "rule", "valid_from": "1963-12-01", "valid_to": "1987-04-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_funabashikeibajo", "lang": "en", "text": "Center Keibajo-mae", "source": "rule", "valid_from": "1963-12-01", "valid_to": "1987-04-01"}
@@ -50112,9 +50118,9 @@
 - {"entity_type": "node", "id": "n_nukajutaku_mae", "lang": "ja", "text": "大額", "source": "wikipedia", "valid_to": "1965-07-15", "kana": "おおぬか"}
 - {"entity_type": "node", "id": "n_nukajutaku_mae", "lang": "ko", "text": "오누카", "source": "hand", "valid_to": "1965-07-15", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nukajutaku_mae", "lang": "en", "text": "Onuka", "source": "hand", "valid_to": "1965-07-15"}
-- {"entity_type": "node", "id": "n_otomaru", "lang": "ja", "text": "粟田", "source": "hand", "valid_from": "1935-03-02", "valid_to": "[1963-01-01..1963-04-10]", "kana": "あわた"}
-- {"entity_type": "node", "id": "n_otomaru", "lang": "ko", "text": "아와타", "source": "hand", "valid_from": "1935-03-02", "valid_to": "[1963-01-01..1963-04-10]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_otomaru", "lang": "en", "text": "Awata", "source": "hand", "valid_from": "1935-03-02", "valid_to": "[1963-01-01..1963-04-10]"}
+- {"entity_type": "node", "id": "n_otomaru", "lang": "ja", "text": "粟田", "source": "hand", "valid_from": "1935-03-02", "valid_to": "[1963-01-01..1963-04-10]", "kana": "あわだ"}
+- {"entity_type": "node", "id": "n_otomaru", "lang": "ko", "text": "아와다", "source": "hand", "valid_from": "1935-03-02", "valid_to": "[1963-01-01..1963-04-10]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_otomaru", "lang": "en", "text": "Awada", "source": "hand", "valid_from": "1935-03-02", "valid_to": "[1963-01-01..1963-04-10]"}
 - {"entity_type": "node", "id": "n_chokoku_no_mori", "lang": "ja", "text": "二の平", "source": "hand", "valid_to": "1972-03-15", "kana": "にのたいら"}
 - {"entity_type": "node", "id": "n_chokoku_no_mori", "lang": "ko", "text": "니노타이라", "source": "rule", "valid_to": "1972-03-15", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_chokoku_no_mori", "lang": "en", "text": "Ninotaira", "source": "rule", "valid_to": "1972-03-15"}

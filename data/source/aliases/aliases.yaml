@@ -258,6 +258,7 @@
 - {"entity_type": "node", "id": "n_higashi_hachimori", "lang": "ja", "text": "八森", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hachimori", "lang": "ja", "text": "椿", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shirakamidaketozanguchi", "lang": "ja", "text": "陸奥黒崎", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_minmaya", "lang": "ja", "text": "三厩", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_tsukioka", "lang": "ja", "text": "天王新田", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_atsumi_onsen", "lang": "ja", "text": "温海", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_minamichokai", "lang": "ja", "text": "鳥海", "kind": "old_title"}
@@ -751,6 +752,7 @@
 - {"entity_type": "node", "id": "n_onigoe", "lang": "ja", "text": "中山鬼越", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_keisei_nishifuna", "lang": "ja", "text": "葛飾", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_funabashikeibajo", "lang": "ja", "text": "京成花輪", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_funabashikeibajo", "lang": "ja", "text": "船橋競馬場前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_funabashikeibajo", "lang": "ja", "text": "センター競馬場前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_yatsu_keisei", "lang": "ja", "text": "谷津海岸", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_yatsu_keisei", "lang": "ja", "text": "谷津遊園", "kind": "old_title"}

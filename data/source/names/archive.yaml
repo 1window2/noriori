@@ -2312,6 +2312,9 @@
 - {"entity_type": "archive", "id": "a_hirasawa", "lang": "ja", "text": "平沢", "kana": "ひらさわ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_hirasawa", "lang": "ko", "text": "히라사와", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_hirasawa", "lang": "en", "text": "Hirasawa", "source": "rule"}
+- {"entity_type": "archive", "id": "a_purattomoru", "lang": "ja", "text": "ぷらっとモール", "kana": "ぷらっともーる", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_purattomoru", "lang": "ko", "text": "푸랏토몰", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_purattomoru", "lang": "en", "text": "Puratto Mall", "source": "rule"}
 - {"entity_type": "archive", "id": "a_yagumahigashi_ikeuchicho_takatsuji", "lang": "ja", "text": "立石橋", "kana": null, "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_yagumahigashi_ikeuchicho_takatsuji", "lang": "ko", "text": "立石橋", "source": "ja_as_is", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_yagumahigashi_ikeuchicho_takatsuji", "lang": "en", "text": "立石橋", "source": "ja_as_is"}

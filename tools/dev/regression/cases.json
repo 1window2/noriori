@@ -17924,6 +17924,12 @@ null
 "K219 어느 칸·노선 이력에도 쓰이지 않는 사업자(compile이 내지 않음)"
 ],
 "basis": "9-2회차 사용자 결정 3-3(2026-12-04): 어느 칸·노선 이력에도 쓰이지 않는 사업자는 사업자 표·이름 표에 내지 않는다. 빠진 4개(筑豊鉄道·ドリーム開発·京福電気鉄道(福井)·大夕張鉄道)의 노선은 여기 적은 실제 사업자가 가진다"
-}
+},
+{"id": "r10-name-funabashikeibajomae", "round": 10, "cause": "R2 provenance", "kind": "name", "node": "n_funabashikeibajo", "text": "船橋競馬場前", "valid_from": "1950-07-05", "valid_to": "1963-12-01", "line": null, "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 당시 인쇄물 5종이 모두 「船橋競馬場前」. railforum만 「前」이 없어 뺐던 행을 되살림"},
+{"id": "r10-kana-funabashikeibajomae", "round": 10, "cause": "R2 provenance", "kind": "kana", "node": "n_funabashikeibajo", "text": "船橋競馬場前", "kana": "ふなばしけいばじょうまえ", "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 되살린 옛 이름에 읽기가 빠지면 영어·한국어가 「(then …)」 꼴이 된다"},
+{"id": "r10-name-minmaya-reading", "round": 10, "cause": "r9n-minmaya-reading", "kind": "nmrow", "etype": "node", "node": "n_minmaya", "lang": "en", "text": "Miumaya", "valid_to": "1991-03-16", "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 三厩의 읽기는 1991-03-16까지 みうまや(위키 三厩駅 + railforum 기간 목록)"},
+{"id": "r10-kana-awada", "round": 10, "cause": "R2 provenance", "kind": "kana", "node": "n_otomaru", "text": "粟田", "kana": "あわだ", "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 1937 鉄道停車場一覧 「粟田あはだ」 + railforum"},
+{"id": "r10-archive-plattomall", "round": 10, "cause": "r8f-B-25", "kind": "archive", "name": "ぷらっとモール", "route": "r_fukubu_line", "after": "n_fukui_joshi_daimyomachi", "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 福井 トランジットモール 社会実験의 臨時 정류장 2001-10-12~10-28(国交省 실시 결과 + 福井市 실험 일지)"},
+{"id": "r10-reverse-hamaotsu-1970", "round": 10, "cause": "fact6:浜大津", "kind": "reverse", "route": "r_keishin_line", "node": "n_hamaotsu", "other_line": "l_ishiyama_sakamoto_line", "next": "n_shimanoseki", "day": "1970-01-01", "reverse": true, "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 1957-07-15 뒤 京津線↔石山坂本線은 스위치백 직통(鉄道ジャーナル 1970-12 「ここで折返して石山寺まで直通」)"}
 ]
 }
