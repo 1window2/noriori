@@ -1,3 +1,4 @@
+import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../network/line_diagram.dart';
 import '../network/network.dart';
@@ -96,6 +97,7 @@ final class ClosedRide {
     required this.to,
     required this.meters,
     this.closeYear,
+    this.closeLabel,
     this.lastYear,
   });
 
@@ -103,15 +105,20 @@ final class ClosedRide {
   final String from;
   final String to;
   final int meters;
+  /// 폐지 해. 끝이 범위이면 그 상한의 해이고 순서를 매기는 데만 쓴다.
   final int? closeYear;
+
+  /// 화면에 적는 폐지 해. 선택기와 같은 꼴이다([yearLabel]): `2017`, 연대만 알면 `196?`, 모르면 `?`.
+  final String? closeLabel;
 
   /// 마지막으로 탄 해. 날짜 모름이면 없다.
   final int? lastYear;
 
-  /// 마지막으로 탄 뒤 폐지까지 지난 해.
+  /// 마지막으로 탄 뒤 폐지까지 지난 해. 폐지 해가 하나로 정해지지 않으면 없다.
   int? get yearsBefore {
     final closed = closeYear;
     final last = lastYear;
+    if (closeLabel != null && closeLabel != '$closed') return null;
     return closed == null || last == null || closed < last ? null : closed - last;
   }
 }
@@ -134,7 +141,10 @@ List<ClosedRide> closedRides(
     for (final route in diagram.routes) {
       for (final section in joinSections(route.sections.where((s) => s.ridden && s.closed))) {
         if (!seen.add('$lineId|${(section.edges.toList()..sort()).join(',')}')) continue;
-        final ends = section.edges.map(network.endOf).nonNulls.toList()..sort();
+        // 구간의 칸 가운데 가장 늦게 끝난 것이 그 구간의 폐지다
+        final ends = section.edges.map(network.endSpanOf).nonNulls.toList()..sort((a, b) => a.hi.compareTo(b.hi));
+        final label = ends.isEmpty ? null : yearLabel(ends.last.lo ?? ends.last.hi, ends.last.hi);
+        final exact = label == null ? null : int.tryParse(label);
         final years = section.units.map((unit) => lastYears[unit]).nonNulls;
         out.add(
           ClosedRide(
@@ -142,7 +152,9 @@ List<ClosedRide> closedRides(
             from: section.from,
             to: section.to,
             meters: section.meters,
-            closeYear: ends.isEmpty ? null : int.parse(ends.last.substring(0, 4)),
+            // 끝이 그해 안이면 그해다(다음 해 1월 1일에 끝나도 그해). 범위이면 상한의 해로 순서만 매긴다
+            closeYear: ends.isEmpty ? null : exact ?? int.parse(ends.last.hi.substring(0, 4)),
+            closeLabel: label,
             lastYear: years.isEmpty ? null : years.reduce((a, b) => a > b ? a : b),
           ),
         );

@@ -10,10 +10,17 @@ final class BackupHeader {
 
   /// 파일은 이름이 아니라 이 값으로 알아본다.
   static const formatName = 'noriori-backup';
-  static const currentFormat = 1;
+
+  /// 형식 2(2026-12-03): 삭제 표시 행은 내용이 비어 있을 수 있다(기록은 구간 0개, 역 방문은 빈 역,
+  /// 여정은 빈 제목). 형식 1만 아는 앱은 구간 없는 기록을 깨진 파일로 읽으므로 번호를 올려
+  /// 「앱 갱신」으로 안내하게 한다. 형식 1 파일은 그대로 읽는다.
+  static const currentFormat = 2;
 
   /// 자동 백업 파일 이름의 앞부분.
   static const namePrefix = 'noriori-';
+
+  /// 병합 직전에 남기는 스냅샷 이름의 끝 (`noriori-<시각>-premerge.json`).
+  static const premergeSuffix = '-premerge.json';
 
   final int format;
   final int userVersion;

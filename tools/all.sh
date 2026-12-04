@@ -12,14 +12,21 @@ python3 -I tools/check_names.py
 if [ -z "$NORIORI_SKIP_GEN" ] && [ -f data/imports/noritsubushi/lines.json ]; then
   # 생성 도중에는 컴파일 단계 보정 행(data/overrides/source_patch)을 얹지 않는다 (tools/lib.py _patch)
   export NORIORI_GEN=1
+  # 이 빌드가 생성을 돌렸다는 표시. audit_db가 생성기의 읽기 기록(data/candidates/override_read_*.json)을 이 빌드 것으로 믿고 읽는다 (K226)
+  export NORIORI_GEN_RAN=1
   python3 -I tools/n02_stations.py
   python3 -I tools/gen_renames.py
   python3 -I tools/gen_old.py | cut -c1-200
   python3 -I tools/gen_n05.py | cut -c1-300
   python3 -I tools/gen_source.py all | tail -2 | cut -c1-240
   python3 -I tools/gen_wiki.py | tail -2 | cut -c1-240
+  # gen_source ↔ gen_wiki는 서로의 결과(data/candidates/wiki_years.json)를 읽어 2번 돌리면 수렴한다고 본다. 2번째 gen_source가 읽은 값과 2번째 gen_wiki가 다시 낸 값이
+  # 다르면 수렴하지 않은 것이라 끝에서 실패로 센다 (9회차 B2-11)
+  _wy1=$(shasum -a 256 data/candidates/wiki_years.json 2>/dev/null | cut -d' ' -f1)
   python3 -I tools/gen_source.py all | tail -2 | cut -c1-240
   python3 -I tools/gen_wiki.py | tail -1 | cut -c1-240
+  _wy2=$(shasum -a 256 data/candidates/wiki_years.json 2>/dev/null | cut -d' ' -f1)
+  if [ "$_wy1" != "$_wy2" ]; then GEN_NOT_CONVERGED=1; echo '[실패] 생성 반복이 수렴하지 않았습니다: 2번째 gen_wiki의 wiki_years.json이 2번째 gen_source가 읽은 것과 다릅니다'; fi
   python3 -I tools/gen_extra.py | cut -c1-300
   # 오버라이드가 번호로 가리키는 edge를 새 번호로 옮긴다. 새 ID 모드에서는 노드 ID가 내부 키라 건너뛴다
   if [ -z "$NORIORI_NEW_IDS" ]; then python3 -I tools/remap_edges.py; fi
@@ -45,6 +52,7 @@ fi
 # 빌드를 고칠 때마다 첫 실패 하나씩만 드러나 전체 빌드를 거듭하지 않게 한다 (5회차 2026-11-24)
 mkdir -p build/logs
 FAILED=()
+if [ -n "$GEN_NOT_CONVERGED" ]; then FAILED+=("gen_converge"); fi
 check() {
   local name="$1"; shift
   if "$@" > "build/logs/$name.log" 2>&1; then tail -1 "build/logs/$name.log" | cut -c1-300
@@ -68,4 +76,6 @@ check audit_db python3 -I tools/audit_db.py
 # 원자료 대조는 data/imports의 로컬 캐시(위키·N05·노리츠부시·station_database)가 있을 때만 한다
 if [ -f data/imports/wiki/station.json ]; then check audit_ext python3 -I tools/audit_ext.py; fi
 check regression python3 -I tools/dev/regression/run.py
+# 현황 문서(docs/db-status.md)가 이 빌드와 같은지 알린다. 다르면 tools/status.py로 다시 만든다(실패로 세지 않는다: 원천 대조 값은 로컬에만 있다)
+python3 -I tools/status.py --check | tail -1
 if [ ${#FAILED[@]} -gt 0 ]; then echo "실패한 검사: ${FAILED[*]} (자세한 내용: build/logs/)"; exit 1; fi

@@ -17,7 +17,10 @@ final class OsFileShare implements FileShare {
   @override
   Future<void> share(String name, Uint8List bytes) async {
     final root = await getTemporaryDirectory();
-    final folder = await Directory('${root.path}/export').create(recursive: true);
+    final folder = Directory('${root.path}/export');
+    // 앞서 공유한 파일(기록 CSV·백업)을 캐시에 쌓아 두지 않는다. 받는 앱이 늦게 읽을 수 있어 이번 것은 다음 공유 때 지운다
+    if (folder.existsSync()) await folder.delete(recursive: true);
+    await folder.create(recursive: true);
     final file = File('${folder.path}/$name');
     await file.writeAsBytes(bytes, flush: true);
     await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));

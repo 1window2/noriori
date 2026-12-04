@@ -633,11 +633,13 @@
    "gauge": 1067,
    "system": "rail",
    "valid_from": null,
-   "valid_to": "[1970-XX-XX..1972-XX-XX]",
+   "valid_to": "ongoing",
    "evidence": [
-    "ja.wikipedia 豊橋鉄道渥美線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111550386 「軌間 1067 mm / 直流1,500 V, 架空電車線方式」(medium)"
+    "ja.wikipedia 豊橋鉄道渥美線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=111550386 「軌間 1067 mm / 直流1,500 V, 架空電車線方式」(medium)",
+    "名古屋鉄道(第160期) 有価証券報告書(설비 상황 线路·電路) https://www.meitetsu.co.jp/ir/reference/securities/__icsFiles/afieldfile/2024/06/27/yukashoken160.pdf 「豊橋鉄道 渥美線·豊橋市内線 軌間は全線1,067mm」(high)",
+    "railforum 停車場一覧 昭和·平成 軌間 칸 「1067DC … 高師 1940.09.01–1948.05.16」「1067DC 高師 1997.07.02」(medium)"
    ],
-   "why": ""
+   "why": "1924 渥美電鉄 개업 때부터 1067 mm, 개궤 없음(1997-07-02는 600 V→1500 V 승압뿐). 끝 [1970-XX-XX..1972-XX-XX]은 잘못 든 값이라 ongoing으로 (9회차 DB-12, 연구 원자료 audit9/R5_dbfacts)"
   },
   {
    "line": "l_atsuta_line",

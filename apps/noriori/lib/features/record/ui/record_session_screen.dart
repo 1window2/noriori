@@ -57,22 +57,28 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     });
   }
 
+  /// 지금 도는 옮기기의 번호. 새 옮기기가 시작되면 앞의 것은 그만둔다(둘이 번갈아 목록을 끌지 않는다).
+  int _revealRun = 0;
+
   /// 고른 역까지 옮긴다. 줄 높이가 제각각이라 그릴 때까지 다가간다.
   Future<void> _reveal(int seq) async {
+    final run = ++_revealRun;
     // 접힌 줄 안의 역이면 그 줄을 먼저 편다
     for (final line in ref.read(recordSessionProvider).lines) {
       if (line is FoldLine && line.lines.any((l) => l is StopLine && l.row.seq == seq) && _openFolds.add(foldKey(line))) {
         setState(() {});
         await WidgetsBinding.instance.endOfFrame;
+        // 한 프레임을 기다린 사이 화면을 떠났을 수 있다
+        if (!mounted || run != _revealRun) return;
       }
     }
     final lines = _shown;
     final target = lines.indexWhere((line) => line is StopLine && line.row.seq == seq);
     if (target < 0) return;
     setState(() => _focusLine = target);
-    for (var step = 0; step < 12; step++) {
+    for (var step = 0; step < _revealSteps; step++) {
       await WidgetsBinding.instance.endOfFrame;
-      if (!mounted || !_lines.hasClients) return;
+      if (!mounted || run != _revealRun || !_lines.hasClients) return;
       final found = _focusKey.currentContext;
       if (found != null) {
         await Scrollable.ensureVisible(found, alignment: 0.3);
@@ -81,7 +87,12 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
       final jump = (target - _lastBuilt) * 56.0;
       _lines.jumpTo((_lines.offset + jump).clamp(0.0, _lines.position.maxScrollExtent));
     }
+    // 다가가기를 다 쓰고도 그 줄을 그리지 못했다. 조용히 끝내지 않고 남긴다 (9회차 앱 2차 점검 B11과 같은 꼴)
+    LimitWatch.hit('역으로 옮기기: $_revealSteps번 안에 줄 $target을 그리지 못함');
   }
+
+  /// 옮기기가 다가가는 횟수의 한도. 닿으면 [LimitWatch]에 남는다.
+  static const _revealSteps = 12;
 
   @override
   void dispose() {
@@ -102,9 +113,27 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
       builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider)),
     );
     if (result == null) return;
-    // 고른 구간을 그날 탈 수 없으면 날짜를 바꾸지 않고 경고한다 (DESIGN §8.0.1 탑승일)
-    final refused = await controller.setDate(result.value);
+    await _setDate(controller, result.value);
+  }
+
+  /// 탑승일을 바꾼다. 고른 구간을 그날 탈 수 없으면 날짜를 바꾸지 않고 경고한다 (DESIGN §8.0.1 탑승일).
+  /// 날짜 칩의 대화상자와 임시 운행일 칩이 함께 쓴다: 어느 쪽으로 바꿔도 거절은 같은 경고로 알린다.
+  Future<void> _setDate(RecordSessionController controller, String? raw) async {
+    final refused = await controller.setDate(raw);
     if (refused && mounted) await showUnridable(context, context.t.session.unridableDate);
+  }
+
+  // 탄 칸 표시는 계통·보이는 행·탄 구간이 그대로면 같다. 검색 글자나 한 바퀴 수를 바꿀 때마다 다시 구하지 않는다
+  (Network, String, List<SelectorRow>, Set<int>)? _gapsKey;
+  List<bool> _gaps = const [];
+
+  List<bool> _gapsOf(Network network, String routeId, List<SelectorRow> rows, Set<int> ridden) {
+    final key = _gapsKey;
+    if (key == null || !identical(key.$1, network) || key.$2 != routeId || !identical(key.$3, rows) || !identical(key.$4, ridden)) {
+      _gaps = SelectorBuilder(network).riddenBetween(routeId, rows, ridden);
+      _gapsKey = (network, routeId, rows, ridden);
+    }
+    return _gaps;
   }
 
   @override
@@ -125,9 +154,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     final chosen = state.chips.contains(state.routeId) ? state.routeId : state.mainRoute ?? state.routeId;
     final ridden = ref.watch(riddenEdgesProvider).value ?? const <int>{};
     final routeId = state.routeId;
-    final gaps = routeId == null
-        ? const <bool>[]
-        : SelectorBuilder(network).riddenBetween(routeId, state.visible, ridden);
+    final gaps = routeId == null ? const <bool>[] : _gapsOf(network, routeId, state.visible, ridden);
     final raw = state.dateInput;
     // 기준일보다 이른 날짜는 입력해도 날짜 모름이다. 칩이 바로 그렇게 보여 준다 (DESIGN §4.6)
     final known = raw != null && state.date != null;
@@ -140,7 +167,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     final unsure = known && state.rows.any((row) => row.state == StopState.maybe);
     final shownLine = controller.shownLine;
     final day = state.day ?? today;
-    final (units, _) = lineUnits(network, shownLine, day, carryover: ref.watch(carryoverProvider), running: true);
+    final units = ref.watch(lineUnitsProvider((line: shownLine, day: day, carryover: ref.watch(carryoverProvider))));
     // 머리의 길이는 그날의 영업 거리다 (DESIGN §2.8 C)
     final lineMeters = state.date == null
         ? units.fold(0, (sum, unit) => sum + unit.meters)
@@ -173,20 +200,35 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     // 괄호는 검색 중에는 그리지 않는다(역만 추린 목록이라 범위가 없다). 접힌 선형 안의 괄호는 그 선형 줄끼리만 잇는다
     final brackets = searching ? null : bracketPieces(shown, tokens, only: (notice) => !layout.ctx.containsKey(notice));
     // 접힌 선형의 괄호는 본선과 접힌 선형 사이에 따로 그린다 (DESIGN §8.3)
-    final folded = searching ? const <SelectorLine, ({List<BracketPiece> pieces, double? nodeY, double reach})>{} : foldBrackets(shown, lines, (kind) => noticeTone(kind, tokens).bracket);
+    final folded = searching ? const <SelectorLine, ({List<BracketPiece> pieces, double? nodeY, double reach})>{} : foldBrackets(
+            shown,
+            lines,
+            (kind) => noticeTone(kind, tokens).bracket,
+            headY: foldHeadCenterY(context),
+            stopNode: (line) {
+              final geometry = stopRowGeometry(context, line, temporary: state.isTemporary);
+              return (centerY: geometry.centerY, big: geometry.big);
+            },
+          );
     // 머리글 폭 계산: 뒤로 단추(56) + 제목 + 날짜 칩 + 단추 둘(48×2) + 끝 여백(4). 글자 배율을 그대로 반영해 잰다
     final scaler = MediaQuery.textScalerOf(context);
-    double measure(String value, TextStyle? style) => (TextPainter(
-          text: TextSpan(text: value, style: style),
-          textDirection: TextDirection.ltr,
-          textScaler: scaler,
-          // 글자 언어를 넣어야 화면과 같은 글꼴로 잰다. 없으면 일본어 한자가 좁은 대체 글꼴로 재져 칩이 안 내려가고 「JR東…」로 잘렸다 (기기 순회 2026-11-26)
-          locale: Localizations.maybeLocaleOf(context),
-          maxLines: 1,
-        )..layout())
-        .width;
+    // 한 줄 글의 폭과 높이. 문단 객체는 잰 뒤 바로 돌려준다
+    Size sizeOf(String value, TextStyle? style) {
+      final painter = TextPainter(
+        text: TextSpan(text: value, style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: scaler,
+        // 글자 언어를 넣어야 화면과 같은 글꼴로 잰다. 없으면 일본어 한자가 좁은 대체 글꼴로 재져 칩이 안 내려가고 「JR東…」로 잘렸다 (기기 순회 2026-11-26)
+        locale: Localizations.maybeLocaleOf(context),
+        maxLines: 1,
+      )..layout();
+      final size = painter.size;
+      painter.dispose();
+      return size;
+    }
+
     final chipLabel = unsure ? '$dateChip ?' : dateChip;
-    final chipWidth = measure(chipLabel, text.labelMedium) + 12 + 8 + 2 + 16 + 2;
+    final chipWidth = sizeOf(chipLabel, text.labelMedium).width + 12 + 8 + 2 + 16 + 2;
     final titleStyle = Theme.of(context).appBarTheme.titleTextStyle ?? text.titleLarge;
     final titleRoom = MediaQuery.sizeOf(context).width - 56 - chipWidth - 48 * 2 - 4;
     // km 글은 숫자와 단위를 붙여 둔다. 회사·km 줄이 두 줄로 접힐 때 「1.7」과 「km」가 갈리던 것 (기기 순회 2026-11-27)
@@ -206,19 +248,15 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     final metaText = title == controller.operatorName ? kmText : t.meta(operator: controller.operatorName, km: kmText);
     // 머리글 제목 자리의 글은 머리글 기본 글꼴(titleTextStyle) 위에 bodySmall을 덧입힌 꼴이라 같은 꼴로 잰다. 글꼴 대체로 생기는 몇 px 차이는 여유로 둔다
     final metaStyle = titleStyle?.merge(text.bodySmall) ?? text.bodySmall;
-    final stack = big && query == null && (measure(title, titleStyle) > titleRoom || measure(metaText, metaStyle) + 6 > titleRoom);
-    double lineHeight(String value, TextStyle? style) => (TextPainter(
-          text: TextSpan(text: value, style: style),
-          textDirection: TextDirection.ltr,
-          textScaler: scaler,
-          locale: Localizations.maybeLocaleOf(context),
-          maxLines: 1,
-        )..layout())
-        .height;
+    // 큰 글자에서만 제목과 회사 줄을 잰다. 폭과 높이를 한 번에 재어 두 번 배치하지 않는다
+    final measured = big && query == null;
+    final titleSize = measured ? sizeOf(title, titleStyle) : Size.zero;
+    final metaSize = measured ? sizeOf(metaText, metaStyle) : Size.zero;
+    final stack = measured && (titleSize.width > titleRoom || metaSize.width + 6 > titleRoom);
     final chipHeight = scaler.scale((text.labelMedium?.fontSize ?? 12) * 1.5) + 12;
-    final toolbarHeight = !big || query != null
+    final toolbarHeight = !measured
         ? null
-        : [kToolbarHeight, lineHeight(title, titleStyle) + lineHeight(metaText, metaStyle) + 16, if (stack) 40 + chipHeight + 12].reduce((a, b) => a > b ? a : b);
+        : [kToolbarHeight, titleSize.height + metaSize.height + 16, if (stack) 40 + chipHeight + 12].reduce((a, b) => a > b ? a : b);
     final dateChipWidget = SessionDateChip(label: chipLabel, onTap: () => _editDate(controller, raw));
     return PopScope(
       // 분기로 넘어왔으면 뒤로 가기는 직전 노선이다
@@ -305,7 +343,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
                 ],
               ),
             if (state.isTemporary)
-              _TempNotice(state: state, onDay: (day) => controller.setDate(day))
+              _TempNotice(state: state, onDay: (day) => _setDate(controller, day))
             else if (stuck)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),

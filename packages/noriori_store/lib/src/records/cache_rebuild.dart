@@ -24,9 +24,10 @@ final class CacheRebuild {
     return true;
   }
 
-  Future<Map<String, RideOutcome>> _outcomes() async {
+  /// 원본 기록은 재해석 동안 바뀌지 않는다. 한 번 읽은 [rides]를 앞뒤 비교와 다시 쓰기가 함께 쓴다.
+  Future<Map<String, RideOutcome>> _outcomes(List<Ride> rides) async {
     final legs = {
-      for (final ride in await _records.allRides())
+      for (final ride in rides)
         if (!ride.isDeleted && ride.legs.isNotEmpty) ride.id: ride.legs.first,
     };
     final rows = await _db.select(_db.rideCacheTable).get();
@@ -44,8 +45,8 @@ final class CacheRebuild {
   }
 
   /// 데이터나 규칙이 바뀌어 달라진 기록을 남긴다. 옛 판은 곧 없어져 다시 만들 수 없다.
-  Future<void> _report(String edition, int appBuild, Map<String, RideOutcome> before) async {
-    final changes = diffRides(before, await _outcomes());
+  Future<void> _report(String edition, int appBuild, Map<String, RideOutcome> before, List<Ride> rides) async {
+    final changes = diffRides(before, await _outcomes(rides));
     if (changes.isEmpty) return;
     final now = _records.now();
     await _db.into(_db.changeReportTable).insert(
@@ -63,21 +64,36 @@ final class CacheRebuild {
 
   Future<void> _rebuild({required String edition, required int appBuild, required bool compare}) =>
       _db.transaction(() async {
-        final before = compare ? await _outcomes() : null;
+        final rides = [
+          for (final ride in await _records.allRides())
+            if (!ride.isDeleted) ride,
+        ];
+        final visits = [
+          for (final visit in await _records.allVisits())
+            if (!visit.isDeleted) visit,
+        ];
+        final before = compare ? await _outcomes(rides) : null;
         final caches = CacheWriter(_db);
         await caches.clearAll();
         final interpreter = _records.interpreter;
-        for (final ride in await _records.allRides()) {
-          if (ride.isDeleted) continue;
-          await caches.writeRide(ride.id, interpretRideIsolated(interpreter, ride));
+        // 방금 다 비웠으므로 기록마다 다시 지우지 않는다. 넣는 차례는 기록 차례 그대로다
+        for (var start = 0; start < rides.length; start += RecordStore.writeChunk) {
+          await _db.batch((batch) {
+            for (final ride in rides.skip(start).take(RecordStore.writeChunk)) {
+              caches.writeRide(batch, ride.id, interpretRideIsolated(interpreter, ride), emptied: true);
+            }
+          });
         }
-        for (final visit in await _records.allVisits()) {
-          if (visit.isDeleted) continue;
-          await caches.writeVisit(visit.id, interpretVisitIsolated(interpreter, visit));
+        for (var start = 0; start < visits.length; start += RecordStore.writeChunk) {
+          await _db.batch((batch) {
+            for (final visit in visits.skip(start).take(RecordStore.writeChunk)) {
+              caches.writeVisit(batch, visit.id, interpretVisitIsolated(interpreter, visit));
+            }
+          });
         }
         await _db.into(_db.cacheStateTable).insert(
               CacheStateTableCompanion.insert(edition: edition, appBuild: appBuild),
             );
-        if (before != null) await _report(edition, appBuild, before);
+        if (before != null) await _report(edition, appBuild, before, rides);
       });
 }

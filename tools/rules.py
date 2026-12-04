@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-# 감사·점검 도구가 함께 쓰는 규칙 값. 생성기·컴파일과 같은 뜻이어야 하는 값은 여기 하나에 둔다
+# 생성기·컴파일·감사·점검 도구가 함께 쓰는 규칙 값(기준일, 보정 파일 읽기, 거리 식, 문턱, 선로 방식 묶음). 같은 뜻이어야 하는 값은 여기 하나에만 둔다
+# (9회차 A12: compile·gen_wiki·gen_source·gen_n05도 여기 것을 쓴다. 도구마다 따로 식·리터럴을 두지 않는다)
 import json,os,re,math,unicodedata
 from lib import ROOT,lohi
 _AS=json.load(open(os.path.join(ROOT,'data','overrides','as_of.json'),encoding='utf-8'))
@@ -13,6 +14,51 @@ def ovr(f):
     """data/overrides의 JSON 하나. 한 번만 읽는다"""
     if f not in _OVR:_OVR[f]=json.load(open(os.path.join(ROOT,'data','overrides',f),encoding='utf-8'))
     return _OVR[f]
+
+# ---- 읽기 추적 (9회차 규칙 정리 2026-12-04). 이름·읽기 손 표는 열쇠가 맞는 대상이 없어도 조용히 넘어가 쓰이지 않는 행이 쌓였다
+# (kana·kana_est·old_names·old_names_kana에 「이름이 DB에 없음」「읽기가 안 붙음」 행). 생성기·컴파일이 이 표들을 Traced로 감싸 값을 찾은 열쇠를 적고,
+# 끝에서 trace_dump로 data/candidates/override_read_<도구>.json에 낸다. audit_db가 생성을 돌린 빌드에서 모아 「한 번도 읽지 않은 열쇠」를 오류로 센다
+class Traced(dict):
+    """읽은 열쇠를 적는 사전. get·[]로 값을 찾은 열쇠만 적는다(돌며 읽기·통째 복사·in은 적지 않는다)"""
+    def __init__(self,*a,**k):
+        super().__init__(*a,**k);self.read=set()
+    def __getitem__(self,k):
+        v=super().__getitem__(k);self.read.add(k);return v
+    def get(self,k,d=None):
+        if dict.__contains__(self,k):
+            self.read.add(k);return dict.__getitem__(self,k)
+        return d
+def trace_dump(tool,read):
+    """read: {보정 파일 이름: 읽은 열쇠들}. 그 파일의 열쇠 꼴 그대로(글자열) 적는다"""
+    d=os.path.join(ROOT,'data','candidates');os.makedirs(d,exist_ok=True)
+    json.dump({f:sorted(v) for f,v in read.items()},open(os.path.join(d,f'override_read_{tool}.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
+# 읽기 추적으로 쓰임을 보는 표(파일 → 열쇠를 읽는 도구). 여기 있는 파일은 모든 열쇠가 적어도 한 도구에서 읽혀야 한다
+TRACED_FILES={'kana.json':('gen_source','gen_extra'),'kana_est.json':('gen_source','gen_extra'),'old_names.json':('gen_source',),'old_names_kana.json':('gen_source','compile'),
+              'lines_kana.json':('gen_source',),'lines_ko.json':('gen_source',),'operators_ko.json':('gen_source',),'names_ko.json':('gen_source',)}
+
+# ---- 노선 표시 이름 표 (data/overrides/lines_ja.json·lines_en.json, 9회차 규칙 정리 2026-12-04, docs/research/audit9-override-rules-design.md D4)
+# 표는 「가족|종류」 묶음의 머리(prefix)와 노선마다 통째로 적은 이름(lines) 둘이다. 같은 가족·종류 노선은 사업자 머리가 같고 뒤는 원래 이름 그대로라
+# (山陽電気鉄道 + 網干線), 전에는 노선마다 「머리 + 원래 이름」을 통째로 적던 행(일본어 468, 영어 233)을 머리 195·126개로 줄였다. 새 노선이 그 묶음에 들어오면 같은 머리가 붙는다.
+# 맞춰 본 자료: 접기 전 표의 값(기준 문서 docs/research/ja-display-2026-11-07.json·en-display-2026-11-07.json)과 펼친 값이 노선마다 글자까지 같았다
+# (접은 행의 원문: docs/research/audit9-folded-override-rows-2026-12-04.json).
+# 컴파일(이름 바꾸기·머리 맞춤)과 생성기(노선 옛 이름이 지금 표시 이름과 같은지)가 같은 사전을 보도록 펼치기는 여기 하나에만 둔다
+def line_display(lang,fam,raw):
+    """표시 이름 표를 {노선 ID: 표시 이름}으로 편다. fam: {노선 ID: (가족, 종류)}, raw: {노선 ID: [기간 없는 지금 이름 행의 글자들]}.
+    돌려주는 것: (펼친 사전, 머리로 나오는 값과 같은 노선 행, 맞는 노선이 없는 머리, 원래 이름이 여럿이라 못 편 노선). 노선 행이 머리보다 앞선다"""
+    d=ovr(f'lines_{lang}.json');sep='' if lang=='ja' else ' '
+    out=dict(d['lines']);same=[];amb=[];hit=set()
+    for l,(f,t) in fam.items():
+        p=d['prefix'].get(f'{f}|{t}')
+        if p is None:continue
+        hit.add(f'{f}|{t}')
+        r=raw.get(l) or []
+        if len(r)!=1:
+            if len(r)>1 and l not in out:amb.append(l)
+            continue
+        v=p+sep+r[0]
+        if l not in out:out[l]=v
+        elif out[l]==v:same.append(l)
+    return out,same,sorted(set(d['prefix'])-hit),amb
 
 # ---- 날짜. 범위([A..B])·달·해 날짜는 글자로 크기를 잴 수 없다. 반드시 lohi로 읽는다
 def dlo(v,empty='0000-01-01'):
@@ -37,10 +83,10 @@ def ended_before_floor(to):
     """기록 기준일 전에 끝났는가 (끝날은 그날부터 없음)"""
     return dhi(to)<=FLOOR
 
-# ---- 선로 방식 묶음 (compile _SYSCLS와 같은 뜻, DESIGN §2.9). 철도·지하철·노면전차는 같은 바퀴·레일 방식이라 궤간이 같으면 이어질 수 있다
+# ---- 선로 방식 묶음 (compile·감사가 함께 읽는다, DESIGN §2.9). 철도·지하철·노면전차는 같은 바퀴·레일 방식이라 궤간이 같으면 이어질 수 있다
 SYSCLS={'rail':'rail','subway':'rail','tram':'rail','third_rail':'third_rail','agt':'agt','monorail':'monorail','maglev':'maglev','linear':'linear','cable':'cable','rubber_guided':'rubber_guided','guideway_bus':'guideway_bus','trolley':'trolley','bus':'bus'}
 def turn_limit(type_a,type_b):
-    """이어짐으로 보는 가장 작은 선형 각(도). 노면전차끼리는 길모퉁이에서 꺾여 이어지므로 되돌아가는 각만 뺀다 (compile sharp_c와 같은 값)"""
+    """이어짐으로 보는 가장 작은 선형 각(도). 노면전차끼리는 길모퉁이에서 꺾여 이어지므로 되돌아가는 각만 뺀다 (compile sharp_c·gen_wiki sharp가 이 함수를 부른다)"""
     return 30 if type_a==type_b=='tram' else 75
 
 # ---- 이름. 글자만 다른 같은 이름(이체자)과 역 꼬리
@@ -60,7 +106,12 @@ def dist_m(lat1,lon1,lat2,lon2):
     p1,l1,p2,l2=map(math.radians,(lat1,lon1,lat2,lon2))
     h=math.sin((p2-p1)/2)**2+math.cos(p1)*math.cos(p2)*math.sin((l2-l1)/2)**2
     return 6371000*2*math.asin(math.sqrt(h))
-# 같은 역·환승 문턱(m). same_group: 다른 사업자인데 이름만 같은 묶음, name: 이름·역 문서 근거 환승, near: 근거 없이 가까움 (compile hub_rule과 같은 값)
+# 위도 1도의 길이(m). dist_m과 같은 지구 반지름
+M_PER_DEG=6371000*math.pi/180
+def plane(lat):
+    """그 위도에서 (경도 1도, 위도 1도)의 길이(m). 가까운 점들을 평면에 놓고 선분 투영·수선 거리를 잴 때만 쓴다(두 점 거리는 dist_m)"""
+    return (M_PER_DEG*math.cos(math.radians(lat)),M_PER_DEG)
+# 같은 역·환승 문턱(m). same_group: 다른 사업자인데 이름만 같은 묶음, name: 이름·역 문서 근거 환승, near: 근거 없이 가까움 (compile hub_rule·_far가 이 값을 읽는다)
 NEAR={'same_group':400,'name':500,'near':150}
 
 # ---- 선로 연결 없음 판정 (hand_tables JUNCTION_NOT·NOCONT)

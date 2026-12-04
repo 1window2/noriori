@@ -57,7 +57,20 @@
 | 재시작 지도 준비 (`StartReady`까지) | 846~876ms | 같음. 이 가운데 선로망 읽기 668~696ms, 색인 29~37ms |
 | 첫 실행 (팩 복사 포함) | 2.49초 | 설치 뒤 한 번 |
 
-선로망 읽기는 DB 격리에서 돌고 그동안 화면은 시작 화면이므로 **작업 격리를 아직 만들지 않습니다.** 복잡도 규칙대로 기록이 많을 때 재서 예산을 넘으면 넣습니다. 60fps는 아직 재지 않았습니다. 저장 반영 시간은 §2.6에 있습니다.
+선로망 읽기의 쿼리는 DB 격리에서 돌고 그동안 화면은 시작 화면이므로 시작 쪽에는 **작업 격리를 아직 만들지 않습니다.** 복잡도 규칙대로 기록이 많을 때 재서 예산을 넘으면 넣습니다. 60fps는 아직 재지 않았습니다. 저장 반영 시간은 §2.6에 있습니다.
+
+9회차 점검(2026-12-03)에서 측정 없이도 분명한 것만 줄였습니다. 이 표의 수치는 그 전 값이고 실기기에서 다시 재지 않았습니다.
+
+- 이름표는 시작할 때 지금 언어 1벌만 읽고, 다른 언어는 설정에서 고를 때 읽습니다. 읽은 뒤에 문구와 이름을 함께 바꿉니다.
+- 원본과 캐시 쓰기는 100행씩 batch로 보냅니다(저장·가져오기·병합·전체 재해석 모두. 트랜잭션은 그대로 하나). 전체 재해석은 캐시 표를 한 번 비운 뒤 기록마다 다시 지우지 않습니다. 지금 시각(`updated_at`)은 행마다 묻지 않고 표마다 한 번에 읽습니다. 묶음 사이에서 화면이 한 번씩 돌아 진행 표시가 멈추지 않습니다.
+- 노선 화면(`SessionScreenBuilder`)은 계통의 연결 표를 계통마다 한 번만 읽습니다(그날·오늘·날짜 모름 화면이 함께 씀). 팩에 그 표·열이 있는지 묻는 답은 세션에 한 번만 읽어 둡니다(`PackReader`). 화면 결과는 전 노선 1,232개 × 날짜 4개에서 고치기 전과 같습니다.
+- CSV 가져오기 저장은 모든 행의 역 이름을 한 번에 읽습니다(`PackReader.nodeNamesFor`).
+- 지도는 층마다 마지막으로 보낸 필터·보임 값을 기억해 달라진 것만 플랫폼에 보냅니다(`LayerMemo`). 갱신 도중 예외가 나도 다음 갱신이 이어집니다.
+- 이어 그리기의 반복 한도(60번)와 단순 경로 한도(64개)에 닿으면 `LimitWatch`가 남기고 개발 중에는 멈춥니다. 실제 판의 전 노선이 닿지 않는 것을 시험이 봅니다. 선택기가 고른 역으로 목록을 옮기는 다가가기 한도(12번)도 같습니다.
+- 선택기의 줄 다시 읽기(`_refresh`)는 서로 기대지 않는 이름 읽기를 한꺼번에 보내고, 끝난 연결의 상대 역 이름은 한 문장으로 읽습니다(`nodeNamesFor`). 화면 상태는 앱 팩의 전 노선 1,208개 × 4(한국어 오늘·날짜 모름·1975-06-15, 일본어 날짜 모름)에서 고치기 전과 같습니다.
+- 기간 행 표(구간 소속·수명·단위)는 팩을 만든 차례(`ORDER BY rowid`)로 읽습니다. 기간의 처음·끝 행(마지막 회사, 폐지 소식의 노선, 날짜 모름 내보내기의 회사)은 표의 첫·마지막 행이 아니라 `Network.attrAtEnd`가 기간으로 고릅니다. 한 구간 안의 행이 기간 순인 것은 실제 판 시험이 봅니다.
+- 통계의 이번 달 새 거리와 연도별 숫자는 provider(`stats_controller.dart`)가 입력이 바뀔 때만 다시 구합니다.
+- CSV 가져오기의 풀기·해석·경로 맞추기는 `Isolate.run`으로 작업 격리에서 돕니다. 선로망과 이름표는 보낼 때 복사됩니다(이 맥에서 30~60ms, 3,040행 경로 맞추기 210~300ms. 폰 측정이 아닙니다).
 
 ## 1. 저장소 구조
 
@@ -109,7 +122,7 @@ noriori/
 | 실행 위치 | 맡는 일 |
 |---|---|
 | UI 격리 | 위젯, 행 높이 측정 (`TextPainter`는 여기서만 씀), 탑승일 변경 시 상태표 재적용. 선로망 `Network`를 메모리에 들고 경로 펼치기, 해석, 통계 계산 |
-| 작업 격리 | 아직 없음. 기록이 많을 때 재서 예산을 넘으면 `Network`, 재해석, CSV, 백업을 옮김 (§0.2) |
+| 작업 격리 | CSV 가져오기의 풀기·해석·경로 맞추기만 (`Isolate.run`, 끝나면 사라짐). 기록이 많을 때 재서 예산을 넘으면 `Network`, 재해석, 백업을 옮김 (§0.2) |
 | drift 연결 | 쓰기 1개 + 읽기 풀. 시작 때 선로망 읽기 |
 
 core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽어 넘기고 core는 계산만 합니다. 그래서 시나리오 시험이 DB 없이도 돕니다.
@@ -124,7 +137,7 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 | `settings` | 설정, 데이터 출처 |
 | `data` | 백업, 복원, CSV, 삭제한 기록, 변경 소식, 시작이 막혔을 때의 화면 |
 
-기능끼리 직접 import하지 않고 라우트와 공용 provider로만 만납니다. 지도와 기록 시트는 앱(`app/router.dart`)이 잇습니다. 경계는 `tools/check_boundaries.py`가 검사합니다.
+기능끼리 직접 import하지 않고 라우트와 공용 provider로만 만납니다. 지도와 기록 시트는 앱(`app/router.dart`)이 잇습니다. 화면과 라우터는 저장소 객체를 그대로 내주는 provider(`packReaderProvider`, `recordQueriesProvider`, `sessionProvider`)도 쓰지 않고, controller가 감싼 값만 봅니다. 경계는 `tools/check_boundaries.py`가 import와 이 세 이름으로 검사합니다.
 
 ### 2.3 화면과 라우트
 
@@ -156,6 +169,7 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 - 사용자 기록은 drift `watch`로 흐르되, 지도·통계 쪽은 묶어서 한 번만 다시 계산합니다.
 - **입력 상태는 `recordSessionProvider`(`RecordSessionController`, `RecordSessionState`) 하나가 소유합니다.** 분기 줄을 탭해 다른 노선으로 넘어가도 살아 있어야 하고(DESIGN §8), 5초 되돌리기도 앞 노선 선택을 복원해야 합니다. 화면별 `autoDispose` 상태로는 담을 수 없습니다.
 - 세션 안의 선택은 `from(route, seq, node)`, `to(route, seq, node)`입니다. 계통 칩을 바꿔도 출발역을 유지하고, 운행 계통 입력이면 `serviceId`를 듭니다.
+- 선택기의 전환(계통·날짜 바꾸기, 분기로 넘어가기)은 한 번에 하나입니다. 줄을 다시 읽는 동안과 저장하는 동안(`busy`)에는 역 누르기·다음 전환·저장을 받지 않습니다. 노선 열기만 앞선 전환을 밀어내고, 밀려난 전환은 뒤처리(고른 역 옮기기)를 하지 않습니다 (9회차 2026-12-03).
 - 설정은 `setting` 테이블이 원본이고 provider는 그 캐시입니다.
 
 ### 2.5 역 선택기
@@ -221,7 +235,7 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 | 통계 캐시 없음 | SQL은 탄 단위별 최소 `effective_hi`만 주고, 판정은 `scoreTable`(`score/scorer.dart`) 하나가 합니다. 분모 단위는 메모리의 `Network`에 있습니다 (§0.2) |
 | 행 하나의 실패 | 앱이 계산하지 못한 기록은 `ride_cache`에 `error`로 적고 나머지는 계속합니다 |
 | 공간 부족 | 저장 트랜잭션이 통째로 실패합니다. 화면에 알리고 입력 내용을 유지해 다시 저장할 수 있게 합니다. 조용히 빠지는 기록이 없습니다 |
-| 삭제 | 삭제 표시(`deleted_at`)입니다. 삭제된 기록의 캐시 행은 지웁니다 |
+| 삭제 | 삭제 표시(`deleted_at`)입니다. 삭제된 기록의 캐시 행은 지웁니다. 삭제 뒤 30일은 행을 온전히 두고(되살릴 수 있음), 그 뒤에는 내용을 비워 `id`·시각 3개·`device_id`만 남기며, 365일 뒤에는 행을 지웁니다. 비울 때 `updated_at`은 올리지 않습니다. 정리는 시작 뒤 세션에 한 번, 한 트랜잭션으로, 자동 백업을 쓰기 전에 돕니다 (`RecordStore.tidy`, 기간 값은 `core records/retention.dart`, 설계는 docs/research/audit9-tombstone-retention-design.md) |
 
 그 밖의 규칙:
 - **판 폴더는 불변입니다.** 파일을 덮어쓰지 않습니다.
@@ -308,7 +322,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 - 켜기는 그 구간과 정확히 같은 삭제 조각이 있으면 가장 최근 하나만 되살리고, 없으면 그 구간만 있는 날짜 없는 새 기록을 만듭니다.
 - 숨은 노드에서 끊어야 하면 안내만 합니다.
 
-**되돌리기**는 메모리의 `Change.before`로 **새 변경**을 만들어 `apply`를 지납니다. 그 사이 자동 백업이 나갔어도 복원에서 되돌린 결과가 이깁니다. 되돌림으로 없어지는 새 행은 삭제 표시입니다. 5초가 지나면 `Change.before`는 버리고, 그 뒤의 복구는 `삭제한 기록` 화면입니다.
+**되돌리기**는 메모리의 `Change.before`로 **새 변경**을 만들어 `apply`를 지납니다. 그 사이 자동 백업이 나갔어도 복원에서 되돌린 결과가 이깁니다. 되돌림으로 없어지는 새 행은 삭제 표시입니다. 5초가 지나면 `Change.before`는 버리고, 그 뒤의 복구는 `삭제한 기록` 화면입니다. 이 화면과 구간 켜기의 조각 되살리기는 삭제 뒤 30일 안의 기록만 다룹니다.
 
 ### 3.5 감사에서 넘어온 구현 규칙
 
@@ -369,8 +383,9 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 |---|---|
 | **자동 백업 파일 (P0)** | 사용자가 고른 위치(Android 저장소 접근, iOS 파일 앱 폴더)에 변경이 있으면 앱이 백그라운드로 갈 때 JSON을 씀. 새 파일을 다시 읽어 확인한 뒤에만 회전. 읽을 수 있는 파일 3개를 두고, 옛 파일은 **읽어서 병합해도 아무것도 안 바뀔 때만** 지움. 재설치나 OS 복원 뒤에는 옛 파일이 더 새로운 값을 갖고 있으므로 지우지 않고 병합 복원을 물음. 읽지 못한 파일(구름 자리표시자, 더 새로운 스키마, 깨진 파일)은 지우지 않고 지도 홈에 표시. 설정에 `마지막 백업 시각`, 오래됐거나 실패하면 지도 홈에 표시 |
 | 수동 백업 | 같은 JSON 파일을 사용자가 고른 곳으로 내보냄. 사진과 ZIP 묶음은 v1.0 밖 (DESIGN v0.45) |
-| 복원 | **병합만 있습니다.** 같은 ID는 `updated_at`이 늦은 쪽, 같으면 로컬, 없는 ID는 추가. 옛 파일을 잘못 골라도 새 기록이 사라지지 않습니다. 예외는 하나입니다: 로컬 행이 파일보다 옛것이고(OS 복원, 일부 복원) 시계가 그 사본보다 뒤처진 채 그 행을 고친 뒤 병합하면 그 행의 마지막 입력 1건이 집니다. 네 조건이 겹쳐야 하므로 받아들입니다. `user.sqlite`를 열 수 없을 때도 복원 전용 화면에서 같은 절차로 합니다 |
-| 백업 형식 | 최상위에 `kind`(`noriori-backup`), `format`, `user_version`, `edition`, `app_build`, `exported_at`, `tables`. 파일은 이름이 아니라 이 머리말로 알아봅니다. 파일의 `user_version`이 앱보다 높으면 복원을 거부하고 앱 갱신을 안내. 더 낮으면 앱의 마이그레이션 순서대로 올려서 병합. 첫 공개 뒤에는 나간 파일을 고칠 수 없으므로 이 머리말은 고정 |
+| 병합 직전 스냅샷 | 백업 복원과 전체판 CSV의 병합은 시작하기 전에 지금 기록을 고른 폴더에 `noriori-<시각>-premerge.json`으로 씁니다. 받은 파일이 시각을 속여 기록을 덮거나 삭제 표시로 바꿔도 되돌릴 사본이 남습니다. 회전은 이 파일을 뒤이은 3번 동안 지우지도 세지도 않고, 그 뒤로는 보통 파일로 다룹니다. 폴더를 고르지 않았거나, 빈 DB이거나, 병합해도 바뀔 기록이 없으면 쓰지 않습니다. 쓰지 못해도 병합은 합니다 |
+| 복원 | **병합만 있습니다.** 같은 ID는 `updated_at`이 늦은 쪽, 같으면 로컬, 없는 ID는 추가. 보존 기간(365일)이 지난 삭제 표시는 로컬에 없으면 받지 않습니다(`incomingRowWins`. 회전도 같은 판정). 삭제 표시를 지운 뒤에는 그보다 오래된 백업의 그 기록이 돌아올 수 있습니다. 옛 파일을 잘못 골라도 새 기록이 사라지지 않습니다. 예외는 하나입니다: 로컬 행이 파일보다 옛것이고(OS 복원, 일부 복원) 시계가 그 사본보다 뒤처진 채 그 행을 고친 뒤 병합하면 그 행의 마지막 입력 1건이 집니다. 네 조건이 겹쳐야 하므로 받아들입니다. `user.sqlite`를 열 수 없을 때도 복원 전용 화면에서 같은 절차로 합니다 |
+| 백업 형식 | 최상위에 `kind`(`noriori-backup`), `format`, `user_version`, `edition`, `app_build`, `exported_at`, `tables`. `format`은 2입니다(2026-12-03): 삭제 표시 행은 내용이 비어 있을 수 있고(기록은 구간 0개), 살아 있는 기록에 구간이 없으면 거부합니다. 형식 1 파일도 읽습니다. 파일은 이름이 아니라 이 머리말로 알아봅니다. 파일의 `user_version`이 앱보다 높으면 복원을 거부하고 앱 갱신을 안내. 더 낮으면 앱의 마이그레이션 순서대로 올려서 병합. 첫 공개 뒤에는 나간 파일을 고칠 수 없으므로 이 머리말은 고정 |
 | 변경 판단 | 폴더에 같은 내용(행 순서 무시)의 파일이 있으면 쓰지 않고 실패로 치지 않음. 시각은 그 파일의 값을 씀. 빈 DB는 쓰지 않음: 재설치 직후일 수 있고 복원을 묻는 것이 먼저임 |
 | 안내 | 지도 홈 안내의 우선순위는 병합 필요 > 실패 > 권한 소실 > 읽지 못한 파일 > 오래됨 > 폴더 없음. 바뀐 기록이 7일 넘게 백업되지 않으면 오래됨. 바뀐 것이 없으면 시간이 지나도 알리지 않음 (`backupNotice`) |
 | 옛 파일 | 표 단위 `backupSteps`로 앱 버전까지 올린 뒤 병합. 단계가 없으면 읽지 못한 파일. 스키마를 올릴 때 마이그레이션과 함께 추가함 |
@@ -387,6 +402,8 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 ### 3.8 user.sqlite 스키마
 
 이 표가 기준입니다. 사용자 기록의 ID는 UUIDv7, 가져온 행은 UUIDv5입니다. 공통 컬럼은 `id`, `created_at`, `updated_at`, `deleted_at`, `device_id`이고, `ride_leg`는 ride에 묶이며 `setting`은 자연키입니다. 시각은 UTC 밀리초입니다.
+
+원본 표의 보조 인덱스는 3개입니다: `ride(trip_id)`, `visit(node_id)`, 삭제 표시된 행만 싣는 `ride(deleted_at)`. 스키마 버전을 올리지 않고 DB를 열 때마다 `CREATE INDEX IF NOT EXISTS`로 만듭니다(`recordIndexes`). 인덱스는 행을 바꾸지 않고 백업 형식에도 없어서, 버전을 올려 마이그레이션 사본과 백업 올림 단계를 만들 까닭이 없습니다.
 
 **원본**
 
@@ -478,14 +495,17 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | 항목 | 내용 | 근거 |
 |---|---|---|
 | 住吉 중복 | `n_sumiyoshi_nagasaki_tram_akasako_branch`, `n_sumiyoshi_nagasaki_tram_nagasaki_tram_main`을 합칠지 | 같은 역이 두 노드 (DESIGN §2.8 B) |
-| 최소 앱 버전 | manifest의 최소 앱 버전은 미구현 | §4.5 |
+| 최소 앱 버전 | manifest의 최소 앱 버전은 미구현 | §4.5, §7.3 동결 점검표 4번 |
 
 **끝낸 것**
 - 팩 스키마 2 (2026-11-02): 거리 정수화(`edge_km.m`, `denominator_unit.m`), 분모 기간(`date_lo`, `date_hi`), 정수 키(`edge.n`, `denominator_unit.n`, `station_group.n`), 인덱스(도도부현별 분모 2,164ms → 4.4ms), 검색 색인(`search`), 타일 필드(선로 `n`, `closed`, `fy`, `ty`, 역은 묶음 단위 `station` 레이어에 `g`, `hub`, `closed`, `fy`, `ty`, `node`, `ja`, `ko`, `en`).
+- 지금 팩 스키마는 3입니다(`tools/gen_tiles.py`의 `schema_version`과 `pack_reader.dart`의 `supportedPackSchema`가 같아야 함). 1.0.0 전에는 표를 더해도 값을 올리지 않고 앱과 팩을 함께 바꿉니다.
 - 현행 선형 공백: 현행 edge는 모두 선이 있습니다 (`check_geometry`가 검사, OSM 현행 구간 포함).
 - 폐지 구간 선형과 표식 표 `map_marker`: 선이 없는 폐지 구간에만 표식을 만듭니다. 수는 `docs/db-status.md`에 있습니다.
 - 빌드 날짜 고정: `data/overrides/as_of.json`의 `as_of`를 오늘 대신 씁니다.
-- 배포 정리: 앱이 읽지 않는 표는 배포 팩에서 뺍니다 (DESIGN §14.1).
+- 배포 정리: 배포 팩(`pack-master.sqlite`)에는 **앱이 읽는 표만** 넣습니다(허용 목록 `tools/gen_tiles.py` `PACK_TABLES`, 9회차 A08). 목록의 원천은 앱 코드입니다: `packages/noriori_core`·`noriori_store`가 SQL에서 읽는 표와 `pack_contract_test.dart`의 계약 목록. 컴파일이 새 표를 만들어도 목록에 없으면 팩에 들어가지 않고, 앱이 새 표를 읽기 시작하면 목록에 더합니다. 지금 44개:
+  `archive_branch`, `archive_line`, `archive_node_link`, `archive_stop`, `bus_section`, `closed_section`, `denominator_unit`, `edge`, `edge_attr`, `edge_km`, `edge_km_era`, `edge_km_period`, `edge_life`, `edge_one_way`, `edge_pref`, `line`, `line_dup`, `line_period`, `map_marker`, `node`, `node_move`, `node_position`, `operator`, `pack_meta`, `route`, `route_edge`, `route_link`, `route_link_carryover`, `route_link_reverse`, `route_parallel`, `route_stop`, `route_stop_carryover`, `route_stop_gap`, `route_stop_select`, `route_temp_window`, `season_off`, `season_rule`, `service`, `service_edition`, `service_part`, `service_stop`, `station_group`, `station_platform`, `stop_direction` (+ 보기 `node_public`).
+  `pack_meta`(판 `edition`, 기준일 `as_of`, 기록 하한 `floor_date`)는 팩에 남깁니다. 앱은 아직 이 표를 읽지 않고 기록 하한을 Dart 상수(`date_rules.dart` `floorDate`)로 갖고 있어, 앱이 팩에서 읽게 바꾸는 일이 남았습니다. 팩에 넣지 않는 표(`master.sqlite`에만): `coverage`, `denominator`, `edge_link`, `edge_shape`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. 안 읽는 열을 빼는 일은 하지 않았습니다 (DESIGN §14.1).
 - 운행 계통 판과 정차역 (2026-11-08, 스키마 판은 2 그대로): `service_edition`(판 기간, `all_stops`), `service_part.edition`, `service_stop`. `NetworkReader`는 `service_edition`이 없는 옛 팩을 정차역 없는 판 하나로 읽습니다(`route_stop_gap`과 같은 방식). 별칭(`data/overrides/service_aliases.json`)은 `search`에 노선·운행 계통 항목으로만 넣습니다 (DESIGN §2.7, §14.1).
 - 저장소 정리: `proto/build` 의존 제거, 시나리오 시험은 `tools/appsim.py`.
 - 옛 선로 파일: OSM 폐선 선형을 별도 파일로 내는 일은 `rail-osm.pmtiles`로 끝났습니다.
@@ -525,7 +545,8 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 
 - **키**: ed25519 키 두 쌍. 하나를 잃어도 다른 하나로 서명할 수 있습니다. 개인 키는 저장소·CI 밖의 오프라인 보관 장소에만 두고, 공개 키는 `data/keys/manifest-ed25519-1.pub.pem`·`-2.pub.pem`과 앱 상수 `manifestPublicKeys`(`packages/noriori_store/lib/src/pack/pack_signature.dart`)에 같은 값으로 둡니다(`python3 -I tools/sign_manifest.py keys`로 대조).
 - **서명**: 팩과 매니페스트는 `Release` 워크플로가 만들고 빌드 증명을 붙여 올립니다. 개인 키는 CI에 두지 않으므로 서명만 로컬에서 붙입니다(`tools/release_pack.sh <태그>` → `tools/release_sign.py`). 서명은 매니페스트에 하고 매니페스트가 파일마다 해시를 적으므로, CI가 만든 팩 전체를 보증합니다. 서명 전에 ① 팩 묶음과 매니페스트의 빌드 증명(`gh attestation verify`), ② 파일마다 해시·크기, ③ 같은 커밋으로 이 기기에서 만든 DB와 표마다 행 내용이 같은지를 확인하고, 하나라도 어긋나면 서명하지 않습니다. CI와 이 기기의 팩은 SQLite·타일 바이트가 달라 파일 해시로는 비교할 수 없지만 내용은 같습니다(2026-11-28 확인). 빌드가 매니페스트를 새로 쓰면 옛 서명은 지워지고(`gen_tiles.py`), `tools/sync_pack.sh`는 `build/`에 서명이 있으면 지금 매니페스트와 맞는지 확인해 맞을 때만 앱 자산에 넣고 맞지 않으면 멈춥니다.
-- **앱**: 서명 파일이 있으면 공개 키 가운데 하나로 맞아야 그 판을 씁니다. 맞지 않으면 그 판을 쓰지 않습니다(`PackUnavailable`). 서명하지 않은 개발판은 그대로 씁니다.
+- **앱**: 서명 파일이 있으면 공개 키 가운데 하나로 맞아야 그 판을 씁니다. 맞지 않으면 그 판을 쓰지 않습니다(`PackUnavailable`). 서명하지 않은 개발판은 그대로 씁니다. 폴더에 깔린 판도 고를 때마다 폴더 이름이 판 이름과 같은지, 서명 파일이 있으면 그 서명이 맞는지 다시 봅니다. 매니페스트의 판 이름·파일 이름은 경로를 벗어나지 않는 꼴만, 해시는 16진 64자, 크기는 2 GiB까지만 받습니다(9회차 보안 점검 2026-12-03). **내려받기(P1)를 넣기 전에** 내려받은 판은 서명을 예외 없이 요구하고, 본 최고 판보다 낮은 판을 거부하게 해야 합니다(지금 CI가 만드는 IPA의 팩에는 서명이 없어 릴리스 빌드에서 서명을 필수로 할 수 없음).
+- **서명 전 대조**(`tools/release_sign.py`): 빌드 증명, 파일 해시·크기, 같은 커밋 로컬 빌드와 DB 표 내용·스키마 객체(표·뷰·트리거·인덱스 정의), 글리프 해시, 타일 피처 내용(`tippecanoe-decode`로 풀어 견줌. 좌표·각도 끝자리만 기종 차이로 달라도 됨: v0.1.0 b3에서 802,306줄 가운데 6줄).
 
 | 항목 | 내용 |
 |---|---|
@@ -585,12 +606,12 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 | core | 날짜, 경로, 상태표, 점수, `cutSection` | 표 기반 테스트. 앱 시나리오 이식 |
 | 데이터 계약 | 새 판이 앱 가정을 지키는가 | `tools/appsim.py` 시나리오를 판 릴리스 절차(§4.4)에서 재실행. FAIL은 0건을 유지 |
 | 불변식 | 입력할 수 있는 기록만으로 모든 분모 단위를 채울 수 있는가, 그날 영업한 구간을 그날 날짜로 넣을 수 있는가, 크레딧이 분모 안에 있는가, 잘린 조각을 다시 펼치면 경로와 날짜가 같은가 | `tools/invariants.py`. 판 릴리스 절차에서 실행 |
-| 재해석 | 판이 바뀌어도 기록의 뜻 유지 | 전 노선 × 여러 날짜의 합성 기록을 옛 판과 새 판에서 비교. 판 릴리스 절차에서 실행 (도구 미완, `tools/repro/`) |
-| ID | 판 사이 ID 의미 유지 | `tools/check_ids.py`: `data/ids.lock`(동결 때 만듦)과 비교해 삭제·재사용·지문(노드 1km 이동, 이름 완전 변경, 계통의 노선 변경)·redirect 순환을 검사. `all.sh`에서 돎 (§4.2) |
+| 재해석 | 판이 바뀌어도 기록의 뜻 유지 | 전 노선 × 여러 날짜의 합성 기록을 옛 판과 새 판에서 비교. 판 릴리스 절차에서 실행 (**미구현**: `tools/repro/`는 지금 판에서 돌지 않음. §7.3 동결 점검표 3번) |
+| ID | 판 사이 ID 의미 유지 | `tools/check_ids.py`: 1.0.0 전에는 ID의 꼴과 겹침만 봄(`all.sh`에서 돎). 동결 때 `data/ids.lock`을 만들고 그것과 비교해 삭제·재사용·지문(노드 1km 이동, 이름 완전 변경, 계통의 노선 변경)·redirect 순환 검사를 되살림 (§4.2) |
 | store | 마이그레이션, 쿼리 계획, `cutSection`이 경로 외 열을 전부 보존하는가, 더 새로운 `user_version` 백업을 거부하는가 | 옛 스키마 파일로 올리기 |
 | UI | 표시 규칙 | 행 단위 골든 이미지 |
 | 장애 | 저장·시작 중 강제 종료, 공간 부족 | 단계마다 끊고 재시작 |
-| 규칙 시험 | 실제 Dart 코드의 규칙 | `tools/mutate_dart.py`. 규칙을 하나씩 깨뜨려 core·store 시험이 실패하는지 확인. 규칙을 더하면 여기에도 더함 |
+| 규칙 시험 | 실제 Dart 코드의 규칙 | `tools/mutate_dart.py`. 규칙을 하나씩 깨뜨려 core·store 시험이 실패하는지 확인. 규칙을 더하면 여기에도 더함. 규칙마다 원본 문자열이 지금 코드에 꼭 한 번 있어야 하고, 하나라도 안 맞으면 시험 전에 실패(`--check`는 이 대조만 하고 코드를 고치지 않음) |
 | 규칙 모델 | §3의 로컬 규칙 자체. 재설치, OS 복원, 마이그레이션 실패, 파일 손상, 깨진 백업, 시계 변경, 되돌리기, 읽지 못하는 백업 포함 | `tools/model_check.py`. `--mutate`로 규칙을 하나씩 꺼서 시험이 실패하는지도 확인. 앱을 만든 뒤 같은 시나리오를 실제 store로 다시 돌림 |
 | 벤치마크 | §6 예산 | 중급 Android 실기기 |
 
@@ -625,7 +646,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 | 단계 | 항목 |
 |---|---|
 | 뼈대 끝 | CI 워크플로 첫 실행, iOS 실기기에서 폴더 책갈피와 백그라운드 쓰기 (사용자 기기 필요) |
-| 데이터 선행 | §4.3의 남은 일, 판 사이 재해석 도구 (`tools/repro/`가 시작점) |
+| 데이터 선행 | §4.3의 남은 일, 판 사이 재해석 도구 (`tools/repro/`가 시작점, §7.3) |
 | 백업 | `setting`·`change_report`를 백업에 포함. `setting`의 `device_id`는 복원으로 옮기지 않음 |
 | core | 완주율 표시는 내림 (99.5%가 100%로 보이지 않게), 조각 셋 이상, 이설일 경계의 대표 날짜, 재해석에서 방향 없는 닫힌 계통은 `needs_input`, 전체판 CSV의 `resolve_unknown`·`node_explicit`, UUIDv5 입력 열 명시 |
 
@@ -639,6 +660,19 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 | Android 폴더에 백그라운드 쓰기 | 17MB 쓰기와 재읽기 172ms, 강제 종료 뒤 권한 유지 (에뮬레이터) |
 | iOS 폴더 책갈피 | 선택, 저장, 재시작 뒤 복귀, 백그라운드 전환 때 쓰기 |
 | 재설치 | 파일 잔존, 권한 소실, 재선택 뒤 이전 파일 읽기 |
+
+### 7.3 1.0.0 동결 점검표
+
+1.0.0부터는 사용자 기록에 저장된 ID와 백업 형식이 계약입니다(v0.x 사이에는 맞추지 않음, §4.2). 아래 4가지가 **모두** 구현되고 시험으로 확인된 뒤에만 DB·ID를 동결합니다. 지금은 넷 다 미구현입니다(9회차 점검 A23, 2026-12-03).
+
+| # | 선행 조건 | 지금 | 끝난 것으로 보는 기준 |
+|---|---|---|---|
+| 1 | `data/ids.lock` + 잠금 검사 | `tools/check_ids.py`는 ID의 꼴·겹침만 봄 | 노드·노선·계통·운행 계통·사업자·열람 전용 ID의 추가 전용 목록과 은퇴 목록을 만들고, `check_ids.py`가 삭제·재사용·지문(노드 1 km 이동, 이름 완전 변경, 계통의 노선 변경)·redirect 순환을 `all.sh`에서 실패로 잡음 (§4.2 검사 표) |
+| 2 | redirect 읽기 | 앱·빌드 모두 없음(8회차에 `id_redirect`를 걷어 냄) | 은퇴한 ID를 가리키는 기록을 앱이 읽을 때 새 ID로 옮겨 읽음(저장된 원본은 고치지 않음). 팩에 redirect 표, 계약 시험에 그 표 |
+| 3 | 판 사이 재해석 시험 | 없음(`tools/repro/`는 지금 판에서 돌지 않음) | 전 노선 × 여러 날짜의 합성 기록을 실제 팩 2개(옛 판·새 판)에서 펼쳐 뜻이 같은지 견주는 Dart 시험. 판 릴리스 절차(§4.4)에서 돎 |
+| 4 | manifest 최소 앱 빌드 | 없음(§4.3·§4.5) | `manifest.json`에 `min_app_build`, 앱이 자기 빌드보다 큰 값을 보면 팩을 받지 않고 앱 갱신 안내(`StartNeedsAppUpdate` 경로), 서명 대상에 포함 |
+
+함께 볼 것: `user.sqlite` 이관 단계(`schemaSteps`)는 아직 한 번도 쓰이지 않았으므로, 동결 판의 스키마 파일을 시험 자산으로 남겨 「옛 스키마 파일로 올리기」 시험의 기준으로 씁니다. 동결 절차(시드 동결 5단계)는 §4.2입니다.
 
 ## 8. 구현 순서
 

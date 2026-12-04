@@ -58,10 +58,10 @@ class BackupFolderChannel(private val activity: Activity, messenger: BinaryMesse
             "read" -> background(result) {
                 try {
                     find(call.argument("name")!!)?.let { doc ->
-                        activity.contentResolver.openInputStream(doc)?.use { it.readBytes() }
+                        activity.contentResolver.openInputStream(doc)?.use { it.readLimited() }
                     }
-                } catch (_: Exception) {
-                    null // 구름 자리표시자도 여기로 온다. 읽지 못한 파일로 다룬다
+                } catch (_: Throwable) {
+                    null // 구름 자리표시자, 한도를 넘는 파일, 메모리 부족도 여기로 온다. 읽지 못한 파일로 다룬다
                 }
             }
             "write" -> background(result) {
@@ -114,7 +114,7 @@ class BackupFolderChannel(private val activity: Activity, messenger: BinaryMesse
             try {
                 val value = work()
                 main.post { result.success(value) }
-            } catch (e: Exception) {
+            } catch (e: Throwable) { // 메모리 부족(Error)이 실행기 스레드 밖으로 나가면 앱이 끝난다
                 main.post { result.error("backup_folder", e.toString(), null) }
             }
         }

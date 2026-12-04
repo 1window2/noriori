@@ -526,6 +526,7 @@
     "fileOldest": "以前に取り込んだ記録",
     "title": "削除した記録",
     "empty": "削除した記録なし",
+    "keep": "削除後$days日間復元可能",
     "restore": "元に戻す",
     "restored": "記録を復元済",
     "fileRides": {
@@ -535,7 +536,7 @@
     "fileDeleteTitle": {
       "other": "記録$n件を削除"
     },
-    "fileDeleteBody": "$fileから取り込んだ記録をすべて削除。設定の「削除した記録」から復元可能",
+    "fileDeleteBody": "$fileから取り込んだ記録をすべて削除。設定の「削除した記録」から$days日間復元可能",
     "fileDeleteConfirm": "削除",
     "fileDeleteCancel": "キャンセル",
     "fileDeleted": {

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -129,6 +131,8 @@ class _YearGrid extends StatefulWidget {
 class _YearGridState extends State<_YearGrid> {
   static const _shownWeeks = 13;
   static const _gap = 3.0;
+
+  /// 달 이름 줄의 가장 낮은 높이(글자 배율 1).
   static const _labelHeight = 18.0;
 
   ScrollController? _scroll;
@@ -147,6 +151,11 @@ class _YearGridState extends State<_YearGrid> {
     final tokens = context.tokens;
     final t = context.t;
     final labelStyle = Theme.of(context).textTheme.labelSmall?.copyWith(color: tokens.textMuted);
+    // 달 이름 줄은 글자 배율을 따라 높아진다. 18로 못 박으면 큰 글자에서 첫 요일 줄과 겹친다 (9회차 4차 점검 R4B-09)
+    final labelHeight = math.max(
+      _labelHeight,
+      MediaQuery.textScalerOf(context).scale((labelStyle?.fontSize ?? 11) * (labelStyle?.height ?? 1.3)) + 2,
+    );
     Color shade(int level) => switch (level) {
           1 => tokens.lineRiddenSoft,
           2 => tokens.lineRidden.withValues(alpha: 0.6),
@@ -173,7 +182,7 @@ class _YearGridState extends State<_YearGrid> {
           scrollDirection: Axis.horizontal,
           child: SizedBox(
             width: width,
-            height: _labelHeight + 7 * step - _gap,
+            height: labelHeight + 7 * step - _gap,
             child: Stack(
               children: [
                 for (var month = 1; month <= 12; month++)
@@ -182,17 +191,19 @@ class _YearGridState extends State<_YearGrid> {
                     left: week(DateTime.utc(widget.year, month).difference(first).inDays) * step,
                     child: Text(t.date.months[month - 1], style: labelStyle),
                   ),
-                for (var offset = 0; offset < count; offset++)
+                // 날짜 글자는 칸마다 한 번만 만든다
+                for (final (offset, day) in [for (var offset = 0; offset < count; offset++) _key(first.add(Duration(days: offset)))].indexed)
                   Positioned(
-                    top: _labelHeight + (lead + offset) % 7 * step,
+                    top: labelHeight + (lead + offset) % 7 * step,
                     left: week(offset) * step,
                     width: cell,
                     height: cell,
                     child: _Day(
-                      key: ValueKey('day-${_key(first.add(Duration(days: offset)))}'),
-                      color: shade(activityLevel(widget.days[_key(first.add(Duration(days: offset)))])),
-                      picked: _key(first.add(Duration(days: offset))) == widget.picked,
-                      onTap: () => widget.onPick(_key(first.add(Duration(days: offset)))),
+                      key: ValueKey('day-$day'),
+                      label: day,
+                      color: shade(activityLevel(widget.days[day])),
+                      picked: day == widget.picked,
+                      onTap: () => widget.onPick(day),
                     ),
                   ),
               ],
@@ -205,21 +216,28 @@ class _YearGridState extends State<_YearGrid> {
 }
 
 class _Day extends StatelessWidget {
-  const _Day({super.key, required this.color, required this.picked, required this.onTap});
+  const _Day({super.key, required this.label, required this.color, required this.picked, required this.onTap});
 
+  /// 화면 읽기가 읽는 날짜. 칸에는 글이 없다
+  final String label;
   final Color color;
   final bool picked;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(3),
-            border: picked ? Border.all(color: context.tokens.text, width: 1.5) : null,
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        selected: picked,
+        label: label,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(3),
+              border: picked ? Border.all(color: context.tokens.text, width: 1.5) : null,
+            ),
           ),
         ),
       );

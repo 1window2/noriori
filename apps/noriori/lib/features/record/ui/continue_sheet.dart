@@ -9,6 +9,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/line_strip_bar.dart';
+import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/browse_controller.dart';
 import '../controller/record_session_controller.dart';
@@ -108,10 +109,9 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Semantics(
-                  button: true,
+                TapSemantics(
                   label: t.sheetHandle,
-                  excludeSemantics: true,
+                  onTap: () => _toggle(rest),
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () => _toggle(rest),
@@ -138,10 +138,9 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
                           style: text.titleMedium?.copyWith(fontWeight: FontWeight.w700),
                         ),
                       ),
-                      Semantics(
-                        button: true,
+                      TapSemantics(
                         label: t.add,
-                        excludeSemantics: true,
+                        onTap: () => context.push('/search'),
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () => context.push('/search'),

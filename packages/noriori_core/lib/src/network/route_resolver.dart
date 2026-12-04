@@ -1,5 +1,6 @@
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../limits.dart';
 import '../records/derived.dart';
 import 'network.dart';
 import 'network_data.dart';
@@ -458,7 +459,11 @@ final class RouteResolver {
     final seen = <String>{a};
     final path = <_Hop>[];
     void walk(String node) {
-      if (results.length >= _pathLimit) return;
+      if (results.length >= _pathLimit) {
+        // 길이 더 있어도 그만 찾는다. 판정이 길 일부만 볼 수 있다
+        LimitWatch.hit('단순 경로: $a–$b 사이 길이 $_pathLimit개를 넘음');
+        return;
+      }
       if (node == b && path.isNotEmpty) {
         results.add(List.of(path));
         return;

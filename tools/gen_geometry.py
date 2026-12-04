@@ -262,7 +262,8 @@ def piece_class(t,closed,src,i):
             else:r=(0 if own else 1) if co=='a' else 3
         else:
             nn=n02_names(nm);name=bool(nn&ks);op=op_ok(t,co)
-            r=0 if name and op else (1 if op or (name and len(next(iter(nn)))>=4) else 2)
+            # nn은 이름 둘짜리 집합일 수 있다(5号線東西線 → 5号線·東西線). 먼저 나온 원소가 아니라 가장 긴 이름으로 본다(집합 순서에 기대지 않게, 9회차 G3-08)
+            r=0 if name and op else (1 if op or (name and max(len(x_) for x_ in nn)>=4) else 2)
         CC[k]=r
     return r
 GRID={}

@@ -303,7 +303,6 @@
 - {"patch": "add", "entity_type": "operator", "id": "o_dream_kotsu", "lang": "ja", "text": "ドリーム交通", "source": "hand"}
 - {"patch": "add", "entity_type": "operator", "id": "o_dream_kotsu", "lang": "ko", "text": "드림 교통", "source": "hand"}
 - {"patch": "add", "entity_type": "operator", "id": "o_dream_kotsu", "lang": "en", "text": "Dream Kotsu", "source": "hand"}
-- {"patch": "replace", "entity_type": "operator", "id": "o_mt_rokko_cable_car_and_tourism_company", "lang": "en", "text": "Kobe Rokko Railway", "source": "hand"}
 - {"patch": "replace", "entity_type": "line", "id": "l_odawarashinai_line", "lang": "ko", "text": "하코네 등산철도 오다와라 시내선", "source": "hand", "checked": "2026-11-07"}
 - {"patch": "add", "entity_type": "operator", "id": "o_yakuri_tozan_railway", "lang": "ja", "text": "八栗登山鉄道", "source": "hand"}
 - {"patch": "add", "entity_type": "operator", "id": "o_yakuri_tozan_railway", "lang": "ko", "text": "야쿠리 등산철도", "source": "hand"}
@@ -312,3 +311,13 @@
 - {"patch": "add", "entity_type": "operator", "id": "o_seika_kogyo", "lang": "en", "text": "Seika Mining", "source": "hand"}
 - {"patch": "add", "entity_type": "operator", "id": "o_besshi_kogyo", "lang": "ko", "text": "벳시 광업", "source": "hand"}
 - {"patch": "add", "entity_type": "operator", "id": "o_besshi_kogyo", "lang": "en", "text": "Besshi Mining", "source": "hand"}
+# 9회차 2026-12-03 R2_names fix(사업자 기간): 筑摩電気鉄道·竜崎鉄道·妙見鋼索鉄道. 한국어는 규칙(電気鉄道 전기철도, 鋼索鉄道 강삭철도), 영어는 읽기 헵번식 + Railway
+- {"patch": "add", "entity_type": "operator", "id": "o_chikuma_electric_railway", "lang": "ja", "text": "筑摩電気鉄道", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_chikuma_electric_railway", "lang": "ko", "text": "치쿠마 전기철도", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_chikuma_electric_railway", "lang": "en", "text": "Chikuma Electric Railway", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_ryugasaki_railway", "lang": "ja", "text": "竜崎鉄道", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_ryugasaki_railway", "lang": "ko", "text": "류가사키 철도", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_ryugasaki_railway", "lang": "en", "text": "Ryugasaki Railway", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_myoken_cable_railway", "lang": "ja", "text": "妙見鋼索鉄道", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_myoken_cable_railway", "lang": "ko", "text": "묘켄 강삭철도", "source": "hand"}
+- {"patch": "add", "entity_type": "operator", "id": "o_myoken_cable_railway", "lang": "en", "text": "Myoken Cable Railway", "source": "hand"}

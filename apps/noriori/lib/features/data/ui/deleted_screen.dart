@@ -32,12 +32,35 @@ class DeletedScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(t.title)),
       body: switch (records) {
-        AsyncValue(hasValue: true, value: final list?) when list.isEmpty => Center(child: Text(t.empty)),
+        AsyncValue(hasValue: true, value: final list?) when list.isEmpty => Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                spacing: 8,
+                children: [
+                  Text(t.empty),
+                  Text(
+                    t.keep(days: restoreDays),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        // 맨 위 한 줄은 되살릴 수 있는 기간이다. 기간이 지난 기록은 이 목록에 없다 (ARCHITECTURE §3.4)
         AsyncValue(hasValue: true, value: final list?) => ListView.separated(
-            itemCount: list.length,
+            itemCount: list.length + 1,
             separatorBuilder: (context, index) => const Divider(height: 1),
             itemBuilder: (context, index) {
-              final record = list[index];
+              if (index == 0) {
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  child: Text(t.keep(days: restoreDays), style: Theme.of(context).textTheme.bodySmall),
+                );
+              }
+              final record = list[index - 1];
               final (title, parts) = switch (record) {
                 Ride(:final legs, :final dateInput) => (
                     legs.isEmpty ? '' : legs.first.lineLabel,
@@ -78,7 +101,7 @@ class ImportedFilesSection extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: Text(t.fileDeleteTitle(n: rides.length)),
-        content: Text(t.fileDeleteBody(file: file)),
+        content: Text(t.fileDeleteBody(file: file, days: restoreDays)),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.fileDeleteCancel)),
           FilledButton(

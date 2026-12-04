@@ -7,6 +7,7 @@ import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/features/data/ui/blocked_start_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
+import 'package:noriori_core/noriori_core.dart' show DisplayOptions;
 
 Widget _app(Widget child) => TranslationProvider(child: child);
 
@@ -51,6 +52,65 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('2026-11-02'), findsOneWidget);
     expect(find.text('역 11,005곳 · 노선 766개'), findsOneWidget);
+  });
+
+  // 9회차 4차 점검 R4B-19: 주소의 시기가 아는 값이 아니면 화면을 짓다 던지지 않는다
+  testWidgets('모르는 시기의 분류 주소는 기록 탭으로 돌아간다', (tester) async {
+    final router = buildRouter(map: const Text('지도 자리'));
+    await tester.pumpWidget(
+      _app(
+        ProviderScope(
+          overrides: [
+            editionProvider.overrideWithValue('2026-11-02'),
+            packFactsProvider.overrideWith((ref) async => const PackFacts(stations: 1, lines: 1)),
+          ],
+          child: MaterialApp.router(theme: appTheme(Brightness.light), routerConfig: router),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    router.go('/record/browse/someday/jr');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/record');
+    router.go('/record/browse/someday/jr/o_x');
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    expect(router.routerDelegate.currentConfiguration.uri.path, '/record');
+  });
+
+  // 9회차 4차 점검 R4B-18: 옛 역·노선 표시는 폐역·폐선 표시가 꺼지면 선택기의 막대처럼 꺼진다
+  testWidgets('설정의 옛 역·노선 표시는 폐역·폐선 표시가 꺼져 있으면 누를 수 없다', (tester) async {
+    tester.view.physicalSize = const Size(800, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<void> open(DisplayOptions options) async {
+      await tester.pumpWidget(
+        _app(
+          ProviderScope(
+            key: ValueKey(options.showClosed),
+            overrides: [
+              editionProvider.overrideWithValue('2026-11-02'),
+              packFactsProvider.overrideWith((ref) async => const PackFacts(stations: 1, lines: 1)),
+              initialDisplayOptionsProvider.overrideWithValue(options),
+            ],
+            child: MaterialApp.router(theme: appTheme(Brightness.light), routerConfig: buildRouter(map: const Text('지도 자리'))),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('설정'));
+      await tester.pumpAndSettle();
+    }
+
+    final t = AppLocale.ko.buildSync().settings;
+    SwitchListTile tile(String title) => tester.widget<SwitchListTile>(find.widgetWithText(SwitchListTile, title));
+    await open(const DisplayOptions());
+    expect(tile(t.showArchive).onChanged, isNotNull);
+    await open(const DisplayOptions(showClosed: false));
+    expect(tile(t.showArchive).onChanged, isNull);
+    expect(tile(t.showClosed).onChanged, isNotNull);
+    expect(tile(t.showBranches).onChanged, isNotNull);
   });
 
   testWidgets('설정에서 테마를 고를 수 있고 앱에 적용된다', (tester) async {

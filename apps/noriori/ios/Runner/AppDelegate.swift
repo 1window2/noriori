@@ -53,7 +53,7 @@ final class FilePickChannel: NSObject, UIDocumentPickerDelegate {
     // 큰 파일도 화면을 멈추지 않게 읽기는 뒤에서 한다 (Android와 같음)
     DispatchQueue.global(qos: .userInitiated).async {
       do {
-        let data = try Data(contentsOf: url)
+        let data = try readLimited(url)
         DispatchQueue.main.async {
           result(["name": url.lastPathComponent, "bytes": FlutterStandardTypedData(bytes: data)])
         }
@@ -119,7 +119,7 @@ final class BackupFolderChannel: NSObject, UIDocumentPickerDelegate {
       let name = args?["name"] as? String ?? ""
       background(result) {
         // 내려받지 않은 구름 파일은 읽기가 실패한다. 읽지 못한 파일로 다룬다
-        let data = try? self.withFolder { try Data(contentsOf: $0.appendingPathComponent(name)) }
+        let data = try? self.withFolder { try readLimited($0.appendingPathComponent(name)) }
         return data.map { FlutterStandardTypedData(bytes: $0) } as Any
       }
     case "write":
@@ -231,4 +231,15 @@ final class BackupFolderChannel: NSObject, UIDocumentPickerDelegate {
     pending?(nil)
     pending = nil
   }
+}
+
+/// 밖에서 온 파일 하나를 읽는 한도. 기록 백업·CSV는 이보다 훨씬 작다 (Android와 같음)
+private let maxOutsideFileBytes = 64 * 1024 * 1024
+
+/// 한도를 넘는 파일은 읽지 않는다
+private func readLimited(_ url: URL) throws -> Data {
+  if let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > maxOutsideFileBytes {
+    throw CocoaError(.fileReadTooLarge)
+  }
+  return try Data(contentsOf: url)
 }

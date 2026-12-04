@@ -526,6 +526,7 @@
     "fileOldest": "예전에 가져온 기록",
     "title": "삭제한 기록",
     "empty": "삭제한 기록 없음",
+    "keep": "삭제 후 $days일간 복원 가능",
     "restore": "되살리기",
     "restored": "기록 복원됨",
     "fileRides": {
@@ -535,7 +536,7 @@
     "fileDeleteTitle": {
       "other": "기록 $n건 삭제"
     },
-    "fileDeleteBody": "$file에서 가져온 기록 모두 삭제. 설정의 삭제한 기록에서 복원 가능",
+    "fileDeleteBody": "$file에서 가져온 기록 모두 삭제. 설정의 삭제한 기록에서 $days일간 복원 가능",
     "fileDeleteConfirm": "삭제",
     "fileDeleteCancel": "취소",
     "fileDeleted": {

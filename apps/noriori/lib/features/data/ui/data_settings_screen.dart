@@ -7,6 +7,10 @@ import '../controller/backup_controller.dart';
 import '../controller/export_controller.dart';
 import 'deleted_screen.dart';
 import 'format.dart';
+import '../../../app/log.dart';
+
+/// 백업 파일 내보내기를 가리키는 표. CSV 2종은 [ExportKind]로 가린다.
+const _backupFile = 'backup';
 
 /// 백업과 복원 (ARCHITECTURE §2.3 `/settings/data`).
 class DataSettingsScreen extends ConsumerWidget {
@@ -25,21 +29,23 @@ class DataSettingsScreen extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final t = context.t.data;
     try {
-      final done = await ref.read(exportCommandsProvider).export(kind);
-      if (done.fellBack) messenger.showSnackBar(SnackBar(content: Text(t.exportedUtf8(name: done.name))));
+      await ref.read(exportBusyProvider.notifier).run(kind, () async {
+        final done = await ref.read(exportCommandsProvider).export(kind);
+        if (done.fellBack) messenger.showSnackBar(SnackBar(content: Text(t.exportedUtf8(name: done.name))));
+      });
     } on Object catch (error) {
-      debugPrint('내보내기 실패: $error');
+      logFailure('내보내기 실패', error);
       messenger.showSnackBar(SnackBar(content: Text(t.exportFailed)));
     }
   }
 
-  Future<void> _share(BuildContext context, Future<void> Function() send) async {
+  Future<void> _share(BuildContext context, WidgetRef ref, Future<void> Function() send) async {
     final messenger = ScaffoldMessenger.of(context);
     final failed = context.t.data.exportFailed;
     try {
-      await send();
+      await ref.read(exportBusyProvider.notifier).run(_backupFile, send);
     } on Object catch (error) {
-      debugPrint('내보내기 실패: $error');
+      logFailure('내보내기 실패', error);
       messenger.showSnackBar(SnackBar(content: Text(failed)));
     }
   }
@@ -51,6 +57,10 @@ class DataSettingsScreen extends ConsumerWidget {
     final t = context.t.data;
     final folder = state.folder;
     final last = state.lastAt;
+    // 내보내는 동안에는 세 단추를 끄고 누른 것에 돌림 표시를 둔다 (「지금 백업」과 같은 꼴)
+    final exporting = ref.watch(exportBusyProvider);
+    Widget? spinner(Object what) =>
+        exporting == what ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator()) : null;
     return Scaffold(
       appBar: AppBar(title: Text(t.title)),
       body: ListView(
@@ -85,7 +95,9 @@ class DataSettingsScreen extends ConsumerWidget {
           ListTile(
             title: Text(t.exportBackup),
             subtitle: Text(t.exportBackupHint),
-            onTap: () => _share(context, () => ref.read(exportCommandsProvider).exportBackup()),
+            enabled: exporting == null,
+            trailing: spinner(_backupFile),
+            onTap: () => _share(context, ref, () => ref.read(exportCommandsProvider).exportBackup()),
           ),
           for (final (kind, title, hint) in [
             (ExportKind.compat, t.exportCompat, t.exportCompatHint),
@@ -94,6 +106,8 @@ class DataSettingsScreen extends ConsumerWidget {
             ListTile(
               title: Text(title),
               subtitle: Text(hint),
+              enabled: exporting == null,
+              trailing: spinner(kind),
               onTap: () => _export(context, ref, kind),
             ),
           const ImportedFilesSection(),

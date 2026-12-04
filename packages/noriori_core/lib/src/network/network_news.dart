@@ -104,9 +104,12 @@ List<NewsItem> networkNews(Network network, String today) {
     final held = attrs[edge];
     if (held == null || held.isEmpty) continue;
     final meters = network.edges[edge]?.meters ?? 0;
-    for (final span in _merge([for (final period in periods) (period, held.first.lineId)])) {
-      if (span.from case final opened?) addLine(NewsKind.lineOpened, _precise(opened), held.first.lineId, meters);
-      if (span.to case final closed?) addLine(NewsKind.lineClosed, _precise(closed), held.last.lineId, meters);
+    // 신설은 그 칸을 처음 가진 노선, 폐지는 마지막으로 가진 노선의 소식이다. 표의 첫·마지막 행으로 고르지 않는다
+    final firstLine = Network.attrAtEnd(held, latest: false)!.lineId;
+    final lastLine = Network.attrAtEnd(held, latest: true)!.lineId;
+    for (final span in _merge([for (final period in periods) (period, firstLine)])) {
+      if (span.from case final opened?) addLine(NewsKind.lineOpened, _precise(opened), firstLine, meters);
+      if (span.to case final closed?) addLine(NewsKind.lineClosed, _precise(closed), lastLine, meters);
     }
   }
   final stations = <String, NewsItem>{};

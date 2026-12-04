@@ -5,7 +5,10 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from rules import FLOOR,ovr,dhi
 # 원천 대조 값(audit_ext, gen_report, n_totals)은 로컬에만 있다. 없으면 그 줄을 빼고 알린다
-OUT=sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'docs','db-status.md')
+# --check: 문서를 쓰지 않고 지금 문서가 빌드 결과와 같은지만 알린다(tools/all.sh 끝. 9회차 DB-19: 문서 수치가 판과 달라진 채 남았음)
+CHECK='--check' in sys.argv
+_args=[a_ for a_ in sys.argv[1:] if a_!='--check']
+OUT=_args[0] if _args else os.path.join(ROOT,'docs','db-status.md')
 def opt(p):
     return json.load(open(p,encoding='utf-8')) if os.path.exists(p) else None
 m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
@@ -166,6 +169,12 @@ python3 -I tools/audit_ext.py
 python3 -I tools/status.py
 ```
 """
+if CHECK:
+    old_=open(OUT,encoding='utf-8').read().splitlines() if os.path.exists(OUT) else []
+    # 원천(data/imports)이 없는 곳(깨끗한 체크아웃·CI)에서는 원천 대조 줄을 만들 수 없다. 그 줄은 견주지 않는다
+    diff_=sum(1 for a_,b_ in zip(old_,out.splitlines()) if a_!=b_ and SKIP not in b_)+abs(len(old_)-len(out.splitlines()))
+    print('docs/db-status.md는 빌드 결과와 같습니다' if not diff_ else f'docs/db-status.md가 빌드 결과와 {diff_}줄 다릅니다. python3 -I tools/status.py로 다시 만드세요')
+    sys.exit(0)
 os.makedirs(os.path.dirname(os.path.abspath(OUT)),exist_ok=True)
 open(OUT,'w',encoding='utf-8').write(out)
 print(rows,len(bad))

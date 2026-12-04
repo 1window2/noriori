@@ -12,6 +12,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_session_controller.dart';
 import 'ride_ticket.dart';
+import '../../../app/log.dart';
 
 /// 노선을 처음 완주하면 축하 카드를 띄운다. 닫기가 있고 흐름을 막지 않는다 (DESIGN §3.3).
 Future<void> showCompleteCard(BuildContext context, RideTicketData data) => showDialog<void>(
@@ -43,7 +44,7 @@ class _CompleteCardState extends ConsumerState<_CompleteCard> {
       image.dispose();
       await ref.read(fileShareProvider).share(name, bytes!.buffer.asUint8List());
     } on Object catch (error) {
-      debugPrint('공유 실패: $error');
+      logFailure('공유 실패', error);
       messenger.showSnackBar(SnackBar(content: Text(failed), persist: false));
     }
   }

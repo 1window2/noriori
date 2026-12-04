@@ -50311,6 +50311,183 @@
    "type": "sign",
    "printed": "Yakuri cablecar station",
    "note": "역사 간판 「Yakuri cablecar station」, 琴電 KOTODEN Guide 2024-03 「Yakuri Cable Car Station」. 공식 번역형을 이름으로(사용자 결정 2026-11-25), 규칙 로마자 Yakuri Tozan-guchi는 별칭. 琴電 2016판은 Yakuri trailhead (8회차 R6 2026-12-01)"
+  },
+  "n_momponai|紋穂内": {
+   "en": "Momponai",
+   "ja": "紋穂内",
+   "kana": "もんぽない",
+   "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/139 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/136",
+   "type": "official list",
+   "printed": "Momponai",
+   "evidence": "evidence/ndl/1025500_139.jpg(연구 원자료 audit9/R3_text, 쪽 그림 직접 판독)",
+   "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正10·15 두 판 모두 Momponai, JR 역명판 사진(ekimeihyo.net soya)도 Momponai. 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
+  },
+  "n_sho_tombetsu|小頓別": {
+   "en": "Shōtombetsu",
+   "ja": "小頓別",
+   "kana": "しょうとんべつ",
+   "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/139 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/136 ; 大正6年(1917) NDL https://dl.ndl.go.jp/pid/3461950/1/93",
+   "type": "official list",
+   "printed": "Shōtom-betsu(줄 바꿈)",
+   "evidence": "evidence/ndl/1025500_139.jpg(연구 원자료 audit9/R3_text, 쪽 그림 직접 판독)",
+   "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 3판 모두 한 낱말을 칸 너비 때문에 줄 바꿈한 「Shōtom / betsu」(이웃 上·中·下·浜頓別은 Kami-·Naka-·Shimo-·Hama- 뒤에서 끊음). 지금까지 값 Shō-Tombetsu(일본어 위키 정보칸)는 검색 별칭으로 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
+  },
+  "n_kami_tombetsu|上頓別": {
+   "en": "Kami-Tombetsu",
+   "ja": "上頓別",
+   "kana": "かみとんべつ",
+   "source": "鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/136 ; 鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/139",
+   "type": "official list",
+   "printed": "Kami-Tombetsu",
+   "evidence": "evidence/ndl/1025500_139.jpg(연구 원자료 audit9/R3_text, 쪽 그림 직접 판독)",
+   "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正10 「Kami- Tombetsu」, 大正15는 「Kmai Tombetsu」(Kami 오식, 쪽 그림 직접 판독). 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
+  },
+  "n_naka_tombetsu|中頓別": {
+   "en": "Naka-Tombetsu",
+   "ja": "中頓別",
+   "kana": "なかとんべつ",
+   "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/139 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/136",
+   "type": "official list",
+   "printed": "Naka-Tombetsu",
+   "evidence": "evidence/ndl/1025500_139.jpg(연구 원자료 audit9/R3_text, 쪽 그림 직접 판독)",
+   "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正6·10·15 세 판. 下頓別 역명판 사진의 이웃 표기도 NAKA-TOMBETSU. 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
+  },
+  "n_shimo_tombetsu|下頓別": {
+   "en": "Shimo-Tombetsu",
+   "ja": "下頓別",
+   "kana": "しもとんべつ",
+   "source": "鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/136 ; 역명판 사진 https://ekimeihyo.net/e/jrh/tempoku.php",
+   "type": "official list",
+   "printed": "Shimo-Tombetsu",
+   "evidence": "evidence/ndl/1025500_139.jpg(연구 원자료 audit9/R3_text, 쪽 그림 직접 판독)",
+   "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正10 「Shimo- Tombetsu」, 국철 역명판 사진 「SHIMO-TOMBETSU」(직접 판독, 연구 원자료 audit9/R3_text evidence/photo). 大正15 판 인쇄는 「Shimo-Tonbetsu」(같은 쪽에 Kmai 오식, 이웃 3역은 Tombetsu라 오식으로 봄). 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
+  },
+  "n_hama_tombetsu|浜頓別": {
+   "en": "Hama-Tombetsu",
+   "ja": "浜頓別",
+   "kana": "はまとんべつ",
+   "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/139 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/136",
+   "type": "official list",
+   "printed": "Hama-Tombetsu",
+   "evidence": "evidence/ndl/1025500_139.jpg(연구 원자료 audit9/R3_text, 쪽 그림 직접 판독)",
+   "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正10·15 두 판. 下頓別 역명판 사진의 이웃 표기도 HAMA-TOMBETSU. 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
+  },
+  "n_mombetsu|紋別": {
+   "en": "Mombetsu",
+   "ja": "紋別",
+   "kana": "もんべつ",
+   "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/141 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/137",
+   "type": "official list",
+   "printed": "Mombetsu",
+   "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正10·15 두 판(OCR 전문 연구 원자료 audit5/r3_names evidence/labfull). 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
+  },
+  "n_moto_mombetsu|元紋別": {
+   "en": "Moto-Mombetsu",
+   "ja": "元紋別",
+   "kana": "もともんべつ",
+   "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/141 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/137",
+   "type": "official list",
+   "printed": "Moto-Mombetsu",
+   "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正10·15 두 판(OCR 전문 연구 원자료 audit5/r3_names evidence/labfull). 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
+  },
+  "n_sembiri|仙美里": {
+   "en": "Sembiri",
+   "ja": "仙美里",
+   "kana": "せんびり",
+   "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/142 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/138 ; 大正6年(1917) NDL https://dl.ndl.go.jp/pid/3461950/1/94",
+   "type": "official list",
+   "printed": "Sembiri",
+   "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正6·10·15 세 판(OCR 전문 연구 원자료 audit5/r3_names evidence/labfull). 후계 十勝バス 지금 GTFS의 Senbiri는 다른 사업자의 지금 표기라 쓰지 않음. 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
+  },
+  "n_kambetsu|寒別": {
+   "en": "Kambetsu",
+   "ja": "寒別",
+   "kana": "かんべつ",
+   "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/133 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/130",
+   "type": "official list",
+   "printed": "Kambetsu",
+   "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正10·15 두 판(OCR 전문 연구 원자료 audit5/r3_names evidence/labfull). 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
+  },
+  "n_mino_meitetsu|新美濃町": {
+   "en": "Shim-Minomachi",
+   "ja": "新美濃町",
+   "kana": "しんみのまち",
+   "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/283 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/268",
+   "type": "official list",
+   "printed": "Shim-Minomachi",
+   "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸(美濃電気軌道 연대선), 높음. 大正10 「Shim Minomachi」, 大正15 「Shim- Minomachi」(OCR 전문 연구 원자료 audit5/r3_names evidence/labfull). 1954-10-01 전 옛 이름 행에 건다. 지금까지 값 Shimminomachi(규칙)는 검색 별칭으로 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
+  },
+  "n_tenri_kintetsu_old|丹波市": {
+   "en": "Tambaichi",
+   "ja": "丹波市",
+   "kana": "たんばいち",
+   "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1020981/1/84 ; 大正6年(1917) NDL https://dl.ndl.go.jp/pid/3461950/1/56",
+   "type": "official list",
+   "printed": "Tambaichi",
+   "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 桜井線 丹波市 행(n_tenri|丹波市와 같은 근거). 이 노드의 이름 이력(丹波市 ~1963-05-25, 天理市 1963-05-25~)이 국철 역 이력과 같아 같은 행을 건다(R3_text 판정). 지금까지 값 Tamba-Ichi(규칙이 丹波를 옛 국명 머리로 끊음)는 검색 별칭으로. 노드가 近鉄 쪽인지 국철 옛 자리인지는 미해결 목록에 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
+  },
+  "n_hidaka_mombetsu|日高門別": {
+   "en": "Hidaka-Mombetsu",
+   "ja": "日高門別",
+   "kana": "ひだかもんべつ",
+   "source": "역명판 사진 https://ekimeihyo.net/e/jrh/hidaka.php",
+   "type": "sign",
+   "printed": "Hidaka-mombetsu",
+   "note": "JR北海道 역명판 「Hidaka-mombetsu」. 하이픈 뒤 대문자는 JR北海道 노선도 꼴(Shin-Sapporo)에 맞춤. 사철(日高拓殖鉄道, ~1927) 시대 공식 일람의 Hitaka-Monbetsu는 옛 꼴이라 쓰지 않음. 값은 그대로이고 출처만 공식으로 올림 (9회차 2026-12-03 R3_text, 사진 직접 판독·사본은 연구 원자료 audit9/R3_text evidence/photo)"
+  },
+  "n_inbara|因原": {
+   "en": "Imbara",
+   "ja": "因原",
+   "kana": "いんばら",
+   "source": "역명판 사진 https://ekimeihyo.net/e/jrw/sanko.php",
+   "type": "sign",
+   "printed": "Imbara",
+   "note": "JR西日本 역명판 「いんばら Imbara」. 값은 그대로이고 출처만 공식으로 올림 (9회차 2026-12-03 R3_text, 사진 직접 판독·사본은 연구 원자료 audit9/R3_text evidence/photo)"
+  },
+  "n_onbara|乙原": {
+   "en": "Ombara",
+   "ja": "乙原",
+   "kana": "おんばら",
+   "source": "역명판 사진 https://ekimeihyo.net/e/jrw/sanko.php",
+   "type": "sign",
+   "printed": "Ombara",
+   "note": "JR西日本 역명판 「おんばら Ombara」. 값은 그대로이고 출처만 공식으로 올림 (9회차 2026-12-03 R3_text, 사진 직접 판독·사본은 연구 원자료 audit9/R3_text evidence/photo)"
+  },
+  "n_embetsu|遠別": {
+   "en": "Embetsu",
+   "ja": "遠別",
+   "kana": "えんべつ",
+   "source": "역명판 사진 https://ekimeihyo.net/e/jrh/haboro.php",
+   "type": "sign",
+   "printed": "EMBETSU",
+   "note": "국철 역명판(보존품) 「EMBETSU」. 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 공식으로 올림 (9회차 2026-12-03 R3_text, 사진 직접 판독·사본은 연구 원자료 audit9/R3_text evidence/photo)"
+  },
+  "n_shumbetsu|春別": {
+   "en": "Shumbetsu",
+   "ja": "春別",
+   "kana": "しゅんべつ",
+   "source": "역명판 사진 https://ekimeihyo.net/e/jrh/shibetsu.php",
+   "type": "sign",
+   "printed": "SHUMBETSU",
+   "note": "국철 역명판(보존·복원) 「SHUMBETSU」. 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 공식으로 올림 (9회차 2026-12-03 R3_text, 사진 직접 판독·사본은 연구 원자료 audit9/R3_text evidence/photo)"
+  },
+  "n_kami_shumbetsu|上春別": {
+   "en": "Kami-Shumbetsu",
+   "ja": "上春別",
+   "kana": "かみしゅんべつ",
+   "source": "역명판 사진 https://ekimeihyo.net/e/jrh/shibetsu.php",
+   "type": "sign",
+   "printed": "KAMI-SHUMBETSU",
+   "note": "국철 역명판(보존·복원) 「KAMI-SHUMBETSU」. 모두 대문자는 낱말 첫 글자만 대문자. 값은 그대로이고 출처만 공식으로 올림 (9회차 2026-12-03 R3_text, 사진 직접 판독·사본은 연구 원자료 audit9/R3_text evidence/photo)"
+  },
+  "n_nishi_shumbetsu|西春別": {
+   "en": "Nishi-Shumbetsu",
+   "ja": "西春別",
+   "kana": "にししゅんべつ",
+   "source": "역명판 사진 https://ekimeihyo.net/e/jrh/shibetsu.php",
+   "type": "sign",
+   "printed": "NISHI-SHUMBETSU",
+   "note": "국철 역명판(보존) 「NISHI-SHUMBETSU」. 모두 대문자는 낱말 첫 글자만 대문자. 값은 그대로이고 출처만 공식으로 올림 (9회차 2026-12-03 R3_text, 사진 직접 판독·사본은 연구 원자료 audit9/R3_text evidence/photo)"
   }
  },
  "aliases": {
@@ -50436,6 +50613,12 @@
    "Yakuri Tozan-guchi",
    "Yakuri Cable Car",
    "Yakuri Trailhead"
-  ]
+  ],
+  "n_sho_tombetsu": [
+   "Shō-Tombetsu",
+   "Sho-Tombetsu"
+  ],
+  "n_mino_meitetsu": "Shimminomachi",
+  "n_tenri_kintetsu_old": "Tamba-Ichi"
  }
 }

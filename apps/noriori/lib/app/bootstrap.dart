@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import '../features/data/platform/channel_backup_folder.dart';
 import '../i18n/strings.g.dart';
 import 'bundle_pack_assets.dart';
+import 'log.dart';
 import 'session_providers.dart';
 
 /// 세션 동안 바뀌지 않는, 팩에서 읽은 값 (불변식 4).
@@ -22,7 +23,7 @@ final class PackWorld {
 
   final Network network;
 
-  /// 언어별 이름.
+  /// 언어별 이름. 앱은 시작할 때 [language] 1벌만 읽고 나머지는 언어를 바꿀 때 읽는다.
   final Map<AppLocale, NameBook> books;
   final AppLocale language;
 
@@ -44,6 +45,8 @@ final class AppStart {
 ///
 /// [restoring]이면 격리 파일을 둔 채 복원 전용 화면이 쓸 세션을 연다.
 Future<AppStart> startApp({bool restoring = false}) async {
+  // core가 조용히 끝내던 한도(이어 그리기 반복, 단순 경로 개수)에 닿으면 남긴다
+  LimitWatch.onHit = (what) => logFailure('한도에 닿음', what);
   final support = await getApplicationSupportDirectory();
   final info = await PackageInfo.fromPlatform();
   final paths = StorePaths(Directory(support.path));
@@ -62,10 +65,8 @@ Future<AppStart> startApp({bool restoring = false}) async {
       LocaleSettings.setLocaleSync(language);
       world = PackWorld(
         network: network,
-        books: {
-          for (final locale in AppLocale.values)
-            locale: await PackReader(db, languages: nameLanguages(locale)).nameBook(),
-        },
+        // 쓰는 것은 지금 언어 1벌이다. 나머지는 언어를 바꿀 때 읽는다 (NameBooks.ensure)
+        books: {language: await PackReader(db, languages: nameLanguages(language)).nameBook()},
         language: language,
         options: await readDisplayOptions(SettingStore(db)),
         theme: await readThemeChoice(SettingStore(db)),

@@ -9,6 +9,7 @@ import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/remaining_controller.dart';
+import '../../../app/log.dart';
 
 enum _View { shortest, near, operators }
 
@@ -38,7 +39,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
     try {
       here = await ref.read(locationProvider).current();
     } on Object catch (error) {
-      debugPrint('위치 실패: $error');
+      logFailure('위치 실패', error);
     }
     if (!mounted) return;
     setState(() {

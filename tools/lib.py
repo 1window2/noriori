@@ -138,7 +138,7 @@ def _rows(d):
 # 선형은 원본에 없는 edge만 채우고, 좌표는 그 노드의 원본 값을 바꾼다. 출처를 끄면 빠진다 (DESIGN §2.10)
 _FILL={'geometry':('edge','source',{'N05-24':'n05'}),'positions':('node','source',{'n05':'n05'})}
 # 원본과 같은 형식의 보정 행 (data/overrides/source_patch/<모듈>.yaml). 생성기를 돌릴 수 없을 때 생성기가 만들었어야 할 행을 넣는다.
-# 행마다 "patch": "add"(그 키가 원본에 없어야 함), "replace"(있어야 함) 또는 "drop"(있어야 함, 그 행을 뺀다). 어긋나면 멈춘다: 재생성으로 원본에 생긴 행은 지우라는 뜻이다.
+# 행마다 "patch": "add"(그 키가 원본에 없어야 함), "replace"(있어야 하고 원본 행과 달라야 함) 또는 "drop"(있어야 함, 그 행을 뺀다). 어긋나면 멈춘다: 재생성으로 원본에 생긴 행은 지우라는 뜻이다.
 # 이름은 한 개체·언어에 노선별·기간별 행이 여럿이라 노선·기간까지 키로 본다(그래야 노선 전용 이름 행 하나만 더하거나 뺄 수 있다). drop은 생성기 표가 잘못 낸 행(노리츠부시 표 오기)을 뺄 때만 쓴다
 _PATCH_KEY={'operators':'id','groups':'id','edges':'id','nodes':'id','routes':'id','lines':'id','km':'edge','positions':'node','geometry':'edge','events':None,'names':('entity_type','id','lang','line','valid_from','valid_to'),'aliases':('entity_type','id','lang','text','kind'),'stops':None}
 def _patch(mod,r):
@@ -162,6 +162,8 @@ def _patch(mod,r):
             if key:added[k(x)]=len(r)-1
         elif op=='replace':
             if not key or (k(x) not in have and k(x) not in added):raise SystemExit(f'source_patch/{mod}: {k(x) if key else x}가 원본에 없습니다')
+            # 원본 행과 글자까지 같은 replace는 아무것도 바꾸지 않는다: 재생성으로 원본이 그 값이 됐으니 보정 행을 지운다 (9회차 규칙 정리 2026-12-04)
+            if k(x) in have and r[have[k(x)]]==x:raise SystemExit(f'source_patch/{mod}: {k(x)}의 replace 행이 원본 행과 같습니다. 보정 행을 지우세요')
             r[have[k(x)] if k(x) in have else added[k(x)]]=x
         elif op=='drop':
             if not key or k(x) not in have:raise SystemExit(f'source_patch/{mod}: 뺄 {k(x) if key else x}가 원본에 없습니다')

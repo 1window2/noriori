@@ -3135,6 +3135,7 @@
 - {"entity_type": "node", "id": "n_kenchodori", "lang": "ja", "text": "県庁通", "kind": "alias"}
 - {"entity_type": "node", "id": "n_yasunoya", "lang": "ja", "text": "安野屋町", "kind": "alias"}
 - {"entity_type": "node", "id": "n_yubinkyokumae", "lang": "ja", "text": "岡山郵便局前", "kind": "alias"}
+- {"entity_type": "node", "id": "n_asuwayamakoenguchi_old", "lang": "ja", "text": "けやまち", "kind": "alias"}
 - {"entity_type": "node", "id": "n_osaka", "lang": "ja", "text": "大阪（うめきた）", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_awa_kainan", "lang": "ja", "text": "阿波海南（モードインターチェンジ）", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_tokyo_skytree", "lang": "ja", "text": "とうきょうスカイツリー／押上", "kind": "noritsubushi"}

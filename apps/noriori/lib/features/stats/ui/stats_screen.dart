@@ -10,6 +10,7 @@ import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../i18n/strings.g.dart';
+import '../controller/stats_controller.dart';
 import 'pref_tile_map.dart';
 
 final _basisProvider = NotifierProvider<_Basis, ScoreBasis>(_Basis.new);
@@ -146,7 +147,6 @@ class _Body extends ConsumerWidget {
     final text = Theme.of(context).textTheme;
     final network = ref.watch(networkProvider);
     final book = ref.watch(nameBookProvider);
-    final today = ref.watch(todayProvider);
     final hits = ref.watch(unitHitsProvider).value ?? const <int, String?>{};
     final nodes = ref.watch(riddenNodesProvider).value ?? const <String>{};
     final total = data.total;
@@ -155,14 +155,7 @@ class _Body extends ConsumerWidget {
     final visited = stepped.length;
     final visitedClosed = stepped.difference(network.openGroups).length;
     final stations = {for (final node in nodes) network.data.nodeGroups[node] ?? node}.length;
-    final month = newMetersSince(
-      network,
-      hits: hits,
-      since: '${today.substring(0, 7)}-01',
-      today: today,
-      undated: ref.watch(undatedUnitsProvider).value ?? const {},
-      carryover: ref.watch(carryoverProvider),
-    );
+    final month = ref.watch(monthNewMetersProvider);
     final tree = ref.watch(browseTreeProvider(BrowseEra.current)).value;
     final nearly = basis is BasisCurrent ? tree?.nearlyComplete() ?? const <BrowseLine>[] : const <BrowseLine>[];
     final startedLines = data.byLine.values.where((s) => s.started).length;

@@ -638,16 +638,28 @@ void main() {
         createdAt: 1,
         updatedAt: 1,
         deviceId: 'test',
-        deletedAt: 5,
+        deletedAt: DateTime.now().millisecondsSinceEpoch - 1000,
+      );
+      // 되살릴 기간(30일)이 지난 방문은 목록에 없다
+      final stale = Visit(
+        visitId: const VisitId('gone-long-ago'),
+        nodeId: a.legs.first.fromNode,
+        nodeLabel: a.legs.first.fromLabel,
+        nodeExplicit: true,
+        createdAt: 1,
+        updatedAt: 1,
+        deviceId: 'test',
+        deletedAt: DateTime.now().millisecondsSinceEpoch - (restoreDays + 1) * 24 * 60 * 60 * 1000,
       );
       final records = rig.session.records;
-      await records.apply(Change(before: const [], after: [a, b, visit]));
+      await records.apply(Change(before: const [], after: [a, b, visit, stale]));
       final trips = container.read(tripCommandsProvider);
       await trips.make('지운 여행', [a.rideId, b.rideId]);
       final trip = (await container.read(recordQueriesProvider).watchTrips().first).singleWhere((t) => t.title == '지운 여행');
       await trips.deleteWithRides(trip.tripId);
       final listed = await container.read(deletedRecordsProvider.future);
       expect(listed.whereType<Visit>().map((v) => v.visitId), contains(visit.visitId));
+      expect(listed.whereType<Visit>().map((v) => v.visitId), isNot(contains(stale.visitId)));
       expect(listed.whereType<Ride>().map((r) => r.rideId), containsAll([a.rideId, b.rideId]));
       final commands = container.read(deletedCommandsProvider);
       await commands.restore((await records.ride(a.rideId))!);
@@ -655,6 +667,20 @@ void main() {
       expect((await records.ride(a.rideId))!.isDeleted, isFalse);
       await commands.restore((await records.visit(visit.visitId))!);
       expect((await records.visit(visit.visitId))!.isDeleted, isFalse);
+      // 여정을 오래전에 지워 이름이 비워졌으면 기록만 여정 없이 되살린다
+      final old = DateTime.now().millisecondsSinceEpoch - (restoreDays + 5) * 24 * 60 * 60 * 1000;
+      final lost = Trip(tripId: const TripId('gone-trip'), title: '옛 여행', createdAt: 1, updatedAt: 1, deviceId: 'test', deletedAt: old);
+      final c = rig.ride('gone-c', lineId, 6, 8).inTrip(lost.tripId).withDeletedAt(DateTime.now().millisecondsSinceEpoch - 1000);
+      await records.apply(Change(before: const [], after: [lost, c]));
+      expect((await records.tidy()).emptied, greaterThanOrEqualTo(1));
+      expect((await records.trip(lost.tripId))!.title, isEmpty);
+      await commands.restore((await records.ride(const RideId('gone-c')))!);
+      final back = (await records.ride(const RideId('gone-c')))!;
+      expect(back.isDeleted, isFalse);
+      expect(back.tripId, isNull);
+      expect(back.legs, isNotEmpty);
+      expect((await records.trip(lost.tripId))!.isDeleted, isTrue, reason: '이름이 비워진 여정은 되살리지 않는다');
+      await records.apply(Change(before: [back], after: [back.withDeletedAt(99999999)]));
       final now = [await records.ride(a.rideId), await records.ride(b.rideId), await records.trip(trip.tripId), await records.visit(visit.visitId)];
       await records.apply(Change(before: [for (final r in now) r!], after: [for (final r in now) r!.withDeletedAt(99999999)]));
     });
@@ -1173,6 +1199,97 @@ void main() {
     // 날짜 모름이면 지금 판이다
     notifier.setDate(null);
     expect(nodes(container.read(serviceSessionProvider).stops), hasLength(6));
+  });
+
+  // 9회차 4차 점검 R4B-04: 고른 뒤 날짜를 바꿔도 저장 이름표는 그날 이름이다
+  testWidgets('운행 계통: 구간을 고른 뒤 날짜를 바꿔도 날짜를 먼저 바꾼 것과 같은 이름으로 저장된다', skip: _skip != null, (tester) async {
+    // 中央線快速의 高尾는 1961년까지 浅川였다
+    const service = 's_chuo_rapid', day = '1960-01-01';
+    Future<(ServiceSessionState, Ride)> run({required bool dateFirst}) async {
+      final container = rig.container();
+      addTearDown(container.dispose);
+      final sub = container.listen(serviceSessionProvider, (_, _) {});
+      addTearDown(sub.close);
+      final notifier = container.read(serviceSessionProvider.notifier);
+      ServiceSessionState state() => container.read(serviceSessionProvider);
+      void pick() {
+        final open = state().stops.where((stop) => state().open.contains(stop.node)).toList();
+        notifier.tap(open.firstWhere((stop) => stop.node == 'n_tokyo'));
+        notifier.tap(open.firstWhere((stop) => stop.node == 'n_takao'));
+      }
+
+      return (await tester.runAsync(() async {
+        expect(await notifier.open(service), isTrue);
+        if (dateFirst) {
+          expect(notifier.setDate(day), isFalse);
+          await notifier.renamed;
+          pick();
+        } else {
+          pick();
+          expect(notifier.setDate(day), isFalse);
+        }
+        // 이름 읽기가 끝나기 전에 저장해도 그날 이름을 기다려 저장한다
+        final saved = (await notifier.save())! as ServiceSaved;
+        final ride = saved.change.after.single as Ride;
+        expect(saved.ticket.toName, ride.legs.last.toLabel);
+        await rig.session.records.apply(Change(before: [ride], after: [ride.withDeletedAt(9999999)]));
+        return (state(), ride);
+      }))!;
+    }
+
+    final (first, a) = await run(dateFirst: true);
+    final (second, b) = await run(dateFirst: false);
+    expect(a.legs.last.toLabel, first.nameOf('n_takao'));
+    expect(a.legs.last.toLabel, isNot('타카오'), reason: '1960년의 이름(浅川)이다');
+    expect([for (final leg in b.legs) (leg.lineLabel, leg.fromLabel, leg.toLabel)], [for (final leg in a.legs) (leg.lineLabel, leg.fromLabel, leg.toLabel)]);
+    expect(second.legs!.last.toLabel, a.legs.last.toLabel, reason: '화면의 구간도 그날 이름으로 다시 구워진다');
+  });
+
+  // 9회차 4차 점검 R4B-19
+  testWidgets('운행 계통: 이 판에 없는 ID는 던지지 않고 거짓이며, 추정 km 역에 닿는 승차권은 물음표를 단다', skip: _skip != null, (tester) async {
+    final container = rig.container();
+    addTearDown(container.dispose);
+    final sub = container.listen(serviceSessionProvider, (_, _) {});
+    addTearDown(sub.close);
+    final notifier = container.read(serviceSessionProvider.notifier);
+    ServiceSessionState state() => container.read(serviceSessionProvider);
+    expect(await tester.runAsync(() => notifier.open('s_없는_계통')), isFalse);
+    expect(state().service, isNull);
+    // 날짜 모름에서 추정 km 역에 서는 첫 운행 계통
+    final network = rig.network;
+    ServiceSaved? saved;
+    for (final service in network.data.services) {
+      await tester.runAsync(() async {
+        await notifier.open(service.id);
+        if (notifier.setDate(null)) return;
+        await notifier.renamed;
+      });
+      final open = state().stops.where((stop) => state().open.contains(stop.node)).toList();
+      final at = open.indexWhere((stop) => network.kmEstimatedOn(network.routes[stop.route]?.lineId, stop.node));
+      if (at < 0 || open.length < 2) continue;
+      // 정한 km 역끼리는 물음표가 없다
+      final exact = open.where((stop) => !network.kmEstimatedOn(network.routes[stop.route]?.lineId, stop.node)).toList();
+      notifier.tap(open[at]);
+      notifier.tap(at > 0 ? open[at - 1] : open[at + 1]);
+      if (state().legs == null || !notifier.kmEstimated) continue;
+      saved = (await tester.runAsync(notifier.save)) as ServiceSaved?;
+      if (saved == null) continue;
+      final ride = saved.change.after.single as Ride;
+      await tester.runAsync(() => rig.session.records.apply(Change(before: [ride], after: [ride.withDeletedAt(9999999)])));
+      if (exact.length >= 2) {
+        notifier.clear();
+        notifier.tap(exact[0]);
+        notifier.tap(exact[1]);
+        if (state().legs != null) expect(notifier.kmEstimated, isFalse, reason: service.id);
+      }
+      break;
+    }
+    if (saved == null) {
+      // ignore: avoid_print
+      print('추정 km 역에 서는 운행 계통이 이 판에 없다');
+      return;
+    }
+    expect(saved.ticket.kmEstimated, isTrue);
   });
 
   testWidgets('분기로 넘어가면 고른 역이 지워지고 뒤로 가면 직전 노선으로 돌아온다', skip: _skip != null, (tester) async {

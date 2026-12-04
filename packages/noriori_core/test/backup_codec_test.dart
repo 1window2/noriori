@@ -84,6 +84,58 @@ void main() {
     expect(() => BackupFile.decode(text.substring(0, text.length - 20)), throwsFormatException);
   });
 
+  test('내용을 비운 삭제 표시는 구간이 없어도 왕복한다', () {
+    const file = BackupFile(
+      header: header,
+      contents: BackupContents(
+        trips: [Trip(tripId: TripId('t'), title: '', createdAt: 1, updatedAt: 2, deletedAt: 3, deviceId: 'd')],
+        rides: [
+          Ride(
+            rideId: RideId('r'),
+            legs: [],
+            datasetVersion: '',
+            createdAt: 1,
+            updatedAt: 2,
+            deletedAt: 3,
+            deviceId: 'd',
+            fromAlighted: false,
+            toAlighted: false,
+          ),
+        ],
+        visits: [
+          Visit(visitId: VisitId('v'), nodeId: NodeId(''), nodeLabel: '', nodeExplicit: false, createdAt: 1, updatedAt: 2, deletedAt: 3, deviceId: 'd'),
+        ],
+      ),
+    );
+    final back = BackupFile.decode(file.encode());
+    expect(back.header.format, 2);
+    expect(back.contents.sameAs(file.contents), isTrue);
+    expect(back.contents.rides.single.legs, isEmpty);
+    expect(back.contents.rides.single.deletedAt, 3);
+  });
+
+  test('살아 있는 기록에 구간이 없으면 거부한다', () {
+    final text = const BackupFile(
+      header: header,
+      contents: BackupContents(
+        trips: [],
+        rides: [Ride(rideId: RideId('r'), legs: [], datasetVersion: 'e', createdAt: 1, updatedAt: 2, deviceId: 'd')],
+        visits: [],
+      ),
+    ).encode();
+    expect(() => BackupFile.decode(text), throwsFormatException);
+  });
+
+  test('형식 1 파일은 그대로 읽는다', () {
+    final text = const BackupFile(
+      header: BackupHeader(userVersion: 1, edition: 'e', appBuild: 1, exportedAt: 1, format: 1),
+      contents: BackupContents(trips: [], rides: [fullRide], visits: []),
+    ).encode();
+    expect(jsonDecode(text), containsPair('format', 1));
+    expect(BackupFile.decode(text).contents.rides.single.legs, hasLength(1));
+    expect(restorePath(header: BackupFile.decodeHeader(text), appVersion: 1), RestorePath.direct);
+  });
+
   test('다른 JSON은 거부한다', () {
     expect(() => BackupFile.decode('[]'), throwsFormatException);
     expect(() => BackupFile.decode('{"kind":"other"}'), throwsFormatException);
@@ -235,6 +287,14 @@ void main() {
 
     test('읽을 수 없는 날짜는 파일을 거부한다', () {
       expect(() => BackupFile.decode(file('어제')), throwsFormatException);
+    });
+
+    test('시각 도장이 범위 밖이면 파일을 거부한다', () {
+      final good = file('2015-03-14');
+      expect(good.contains('"updated_at":1'), isTrue);
+      for (final bad in ['-1', '9223372036854775807', '${maxRecordStamp + 1}']) {
+        expect(() => BackupFile.decode(good.replaceFirst('"updated_at":1', '"updated_at":$bad')), throwsFormatException, reason: bad);
+      }
     });
 
     test('구간 없는 기록은 파일을 거부한다', () {

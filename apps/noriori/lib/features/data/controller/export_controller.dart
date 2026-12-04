@@ -20,6 +20,27 @@ final class ExportDone {
 
 final exportCommandsProvider = Provider<ExportCommands>(ExportCommands.new);
 
+/// 내보내는 중인 것(없으면 null). 끝날 때까지 내보내기 단추가 다시 눌리지 않는다:
+/// 겹쳐 돌면 뒤의 것이 앞의 공유 파일을 지우고 공유 창을 또 띄운다.
+final exportBusyProvider = NotifierProvider<ExportBusy, Object?>(ExportBusy.new);
+
+final class ExportBusy extends Notifier<Object?> {
+  @override
+  Object? build() => null;
+
+  /// 이미 내보내는 중이면 [work]를 부르지 않고 false를 준다.
+  Future<bool> run(Object what, Future<void> Function() work) async {
+    if (state != null) return false;
+    state = what;
+    try {
+      await work();
+      return true;
+    } finally {
+      state = null;
+    }
+  }
+}
+
 /// CSV를 OS 공유 시트로 내보낸다 (DESIGN §10.3).
 final class ExportCommands {
   const ExportCommands(this._ref);

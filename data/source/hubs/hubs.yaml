@@ -217,7 +217,6 @@
 - {"id": "hub_tsuruoka", "nodes": ["n_tsuruoka", "n_tsuruoka_shonai_kotsu"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_hayadori", "nodes": ["n_hayadori", "n_hayadori_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_nishi_furukawa", "nodes": ["n_nishi_furukawa", "n_nishi_furukawa_sendai"], "source": ["station_database", "proximity_300m"], "verified": false}
-- {"id": "hub_iizuka_takasaki_line_tobu", "nodes": ["n_iizuka_takasaki_line_tobu", "n_kita_takasaki"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_matsuida", "nodes": ["n_matsuida", "n_matsuida_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_nagano", "nodes": ["n_nagano", "n_nagano_nagano"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kuroi_shinetsu_main", "nodes": ["n_kuroi_shinetsu_main", "n_shin_kuroi"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -779,7 +778,7 @@
 - {"id": "hub_hamadera_ekimae", "nodes": ["n_hamadera_ekimae", "n_hamaderakoen"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_matsunohama", "nodes": ["n_matsunohama", "n_matsunohama_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kaizuka_mizuma", "nodes": ["n_kaizuka_mizuma", "n_kaizuka_nankai", "n_umizuka"], "source": ["station_database", "proximity_300m"], "verified": false}
-- {"id": "hub_saiwaicho_1_chome", "nodes": ["n_saiwaicho_1_chome", "n_saiwaicho_4_chome", "n_sakuragawa_2_chome", "n_sakuragawa_hanshin", "n_sakuragawa_osaka_metro", "n_shiomibashi"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_saiwaicho_4_chome", "nodes": ["n_saiwaicho_4_chome", "n_sakuragawa_2_chome", "n_sakuragawa_hanshin", "n_sakuragawa_osaka_metro", "n_shiomibashi"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kitatsumori", "nodes": ["n_kitatsumori", "n_kizugawa"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_tsumori", "nodes": ["n_tsumori", "n_tsurumibashidori"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kaminoki", "nodes": ["n_kaminoki", "n_sumiyoshihigashi"], "source": ["station_database", "proximity_300m"], "verified": false}

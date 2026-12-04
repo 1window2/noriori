@@ -13,6 +13,11 @@ final journeyProvider = Provider.autoDispose
           today: ref.watch(todayProvider),
         ));
 
+/// 구간 양 끝 역의 이름.
+final legNamesProvider = FutureProvider.autoDispose.family<Map<String, String>, (String, String)>(
+  (ref, pair) => ref.watch(packReaderProvider).nodeNames([pair.$1, pair.$2]),
+);
+
 final journeyCommandsProvider = Provider<JourneyCommands>(JourneyCommands.new);
 
 /// 노선마다 한 건씩 저장하고 여정 하나로 묶는다 (DESIGN §6.1).

@@ -188,14 +188,23 @@ def on_date(A):
         if not ds:del gaps[l,e]
     # 사유를 적은 예외 (data/overrides/invariant_exceptions.json, 사용자 결정)
     EXC=ovr('invariant_exceptions.json')['on_date']
+    unused=[]
     for x in EXC:
         if x.get('provisional'):print('  임시 예외',x['line'],x['a'],x['b'],x['from'],x['to'])
+        hit=0
         for (l,e),ds in list(gaps.items()):
             ed=A.edges[e]
             if l==x['line'] and {ed['from_node'],ed['to_node']}=={x['a'],x['b']}:
+                hit+=sum(1 for d in ds if x['from']<=d<=x['to'])
                 ds=[d for d in ds if not x['from']<=d<=x['to']]
                 if ds:gaps[l,e]=ds
                 else:del gaps[l,e]
+        # 걸리는 날이 하나도 없는 예외 행은 원인이 고쳐진 것이다. 남겨 두면 같은 구간의 새 회귀를 가리므로 지워야 한다 (9회차 B2-08)
+        # 쓰이지 않는 까닭을 아직 못 가린 행은 unused(조사 대기 사유)를 적어 둔다. unused를 적었는데 걸리는 날이 생기면 그것도 오류다(칸을 뗄 것)
+        if bool(hit)==bool(x.get('unused')):unused.append((x['line'],x['a'],x['b'],x['from'],x['to'],'걸리는 날 없음' if not hit else 'unused인데 걸리는 날 있음'))
+    if unused:
+        for u in unused:print('  쓰이지 않는 예외 행(invariant_exceptions.json on_date에서 지우거나 unused 사유를 적을 것)',*u)
+        FAIL['쓰이지 않는 on_date 예외 행']+=len(unused)
     print(f'[날짜별 도달성] 펼치기 {calls}회, {time.time()-t:.0f}초, 그날 날짜로 못 넣는 (노선, edge) {len(gaps)}, {sum(A.km[e] for _,e in gaps):.1f}km')
     if gaps:FAIL['그날 날짜로 못 넣는 구간']+=len(gaps)
     return gaps
@@ -204,7 +213,12 @@ def sums(A):
     d=A.db
     a={(r[0],r[1]):r[2] for r in d.execute("select carryover,class,round(sum(km),1) from denominator_unit group by 1,2")}
     print('[합계] 단위 합',a)
-    print('  denominator 역대',[tuple(x) for x in d.execute("select carryover,round(km,1),unit_count from denominator where basis='alltime' and scope in ('all','total','전체')").fetchall()[:4]])
+    dn=[tuple(x) for x in d.execute("select carryover,round(km,1),unit_count from denominator where basis='alltime' and scope='all'").fetchall()]
+    print('  denominator 역대',dn)
+    # 역대 분모 표 = normal 단위 합(km·단위 수). 전에는 찍기만 했다 (9회차 A01)
+    cnt={(r[0],r[1]):r[2] for r in d.execute("select carryover,class,count(*) from denominator_unit group by 1,2")}
+    bad=[x for x in dn if abs((a.get((x[0],'normal')) or 0)-x[1])>0.05 or cnt.get((x[0],'normal'))!=x[2]]
+    if bad or len(dn)!=2:print('  역대 분모 표가 단위 합과 다름',bad,len(dn));FAIL['역대 분모 표 ≠ 단위 합']+=len(bad) or 1
     bad=d.execute("""select e.edge_id,e.km,round(sum(p.km),1) from edge_km e left join edge_pref p on p.edge_id=e.edge_id
       group by 1 having sum(p.km) is null or abs(sum(p.km)-e.km)>0.11""").fetchall()
     print('  edge_pref 합이 km와 다른 구간',len(bad),bad[:5])

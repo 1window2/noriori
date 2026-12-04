@@ -3,6 +3,7 @@
 import sys,os,re,json,gzip,hashlib,collections,math,heapq
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+from rules import FLOOR,ovr,dist_m,turn_limit
 import wparse as w
 import conn
 os.environ['NW_OFF']='1'
@@ -90,7 +91,7 @@ for k_ in load('km'):
 _rkm={};_rid={r['id']:r for r in routes}
 _epair=collections.defaultdict(list)
 for e in edges:_epair[frozenset((e['a'],e['b']))].append(e)
-_MVNEW={mv['old']:mv['new'] for mv in json.load(open(os.path.join(ROOT,'data','overrides','moved.json'),encoding='utf-8'))}
+_MVNEW={mv['old']:mv['new'] for mv in ovr('moved.json')}
 def rkm(rid):
     """계통의 노드별 누적 영업km. 컴파일의 계통 km 축과 같게 잰다(compile.py route_rank): 본선 계통은 그 노선의 지금 칸(옛 선로 alt old 빼고,
     다른 계통 전용 칸 빼고)으로 km 최단 거리, 옛 선로 역은 그 뒤에 옛 칸으로. 지선·옛 경로 계통은 그 계통 칸만. 경로를 칸 수로 고르면
@@ -134,11 +135,11 @@ for l,S in adj.items():
     for n in sorted(S):st_line[n].add(l)
 # compile이 끝 노드를 역 노드로 합치는 곳(edge_insert merge, 5번 결정): 합쳐질 노드에 닿는 노선은 합친 역 노드에 닿는다
 _MERGED_INTO={}
-for r_ in json.load(open(os.path.join(ROOT,'data','overrides','edge_insert.json'),encoding='utf-8'))['rows']:
+for r_ in ovr('edge_insert.json')['rows']:
     if r_.get('merge'):_MERGED_INTO.setdefault(r_['into'],set()).add(r_['merge'])
 # 나뉜 역(split_period): 나뉘기 전에는 b의 노선이 a에 섰다(伊予鉄 本町線 西堀端, 京津線 三条). 컴파일이 a에 정차를 옮기므로 여기서는 b로 닿는 노선도 a에 닿는 것으로 본다
 _SPLIT_B=collections.defaultdict(set)
-for x_ in json.load(open(os.path.join(ROOT,'data','overrides','split_period.json'),encoding='utf-8')):
+for x_ in ovr('split_period.json'):
     if x_.get('to'):_SPLIT_B[x_['a']].add(x_['b'])
 def _meets(l,x):
     """노선 l이 노드 x에 닿는가. 이관으로 칸 없이 계통만 받은 노선(弘南鉄道黒石線)은 계통 경로로 본다"""
@@ -157,12 +158,11 @@ pos_={p['node']:p for p in load('positions') if p.get('lat') is not None}
 name_nodes=collections.defaultdict(list)
 for x in names:
     if x['entity_type']=='node' and x['lang']=='ja':name_nodes[znorm(x['text'])].append(x['id'])
-_MVP={frozenset((mv['old'],mv['new'])) for mv in json.load(open(os.path.join(ROOT,'data','overrides','moved.json'),encoding='utf-8'))}
+_MVP={frozenset((mv['old'],mv['new'])) for mv in ovr('moved.json')}
 def near_ok(a,b):
-    import math
     p,q=pos_.get(a),pos_.get(b)
     if not p or not q:return False
-    return math.hypot((p['lat']-q['lat'])*111,(p['lon']-q['lon'])*91)<.9
+    return dist_m(p['lat'],p['lon'],q['lat'],q['lon'])<900
 pairs=set()
 # 노선 이름 → ID (이름이 같은 사철 노선은 같은 역을 지나는지로 가린다)
 by_ja=collections.defaultdict(list)
@@ -289,7 +289,7 @@ def noyear_dates(wt,name):
         if cl and not f.get('legal'):f['legal']=cl[-1]['closed'] if not str(cl[-1]['closed']).startswith('[') else None
         return f
     return dict(cl[0])
-NYH=json.load(open(os.path.join(ROOT,'data','overrides','archive_fix.json'),encoding='utf-8')).get('_noyear',{});NYH_USED=set()
+NYH=ovr('archive_fix.json').get('_noyear',{});NYH_USED=set()
 junc=[];arch=[];stat=collections.Counter();seen=set();ARCH_OUT=[];KARI=[];NOYEAR=[]
 # 노선별 노선도 행 위치: 지금 역 행(노드)과 역 꼴 행(이름). gen_extra가 같은 자리 열람 전용 역의 순서(wiki_row)를 정할 때 쓴다(손 행 _add 포함)
 WROWS={}
@@ -420,7 +420,7 @@ for lid_,l in lines.items():
                 c_=str(NYD['closed'])
                 hi_=c_[c_.index('..')+2:-1] if c_.startswith('[') else c_
                 if not hi_:why_='open_range'
-                elif hi_[:4]>='1950':why_='post1950'
+                elif hi_[:4]>=FLOOR[:4]:why_='post1950'
             if why_:
                 NOYEAR.append(dict(line=lid_,line_ja=l['name_ja'],name=nm_,open=y0,km=r['k'] or None,prev=ja.get(prevn),icons=icons,revid=rec['revid'],why=why_,found=NYD))
                 continue
@@ -635,10 +635,9 @@ def side_of(B,x,nA):
         if va and vu and vd:return 'up' if cosang(va,vu)>cosang(va,vd) else 'down'
     return None
 # 이 각보다 작으면 그 역에서 되돌아가는 것이라 직통으로 보지 않는다 (직통·환승 전수 점검 R2, 2026-11-09). 스위치백 직통은 THROUGH 표로 넣는다
-SHARP=75
 def sharp(a,b):
-    """노면전차끼리는 길모퉁이에서 직각으로 꺾여 이어지므로 되돌아가는 각(30° 미만)만 뺀다"""
-    return 30 if lines[a].get('type')==lines[b].get('type')=='tram' else SHARP
+    """이어짐으로 보는 가장 작은 선형 각 (rules.turn_limit: 노면전차끼리 30°, 그 밖 75°)"""
+    return turn_limit(lines[a].get('type'),lines[b].get('type'))
 # ── 손 판정 표. NOCONT: 같은 역에서 만나도 선로가 이어지지 않는 노선 ID 쌍(근거 없는 자동 후보와 노선도 이어짐 행을 지움).
 # JUNCTION_NOT: {line, other|other_route, at, why[, from, to]} 그 역의 그 쌍은 (그 기간에) 선로 연결 없음. 노선도·자동 행을 지운다.
 # 둘 다 한 번도 쓰이지 않은 행이 있으면 멈춘다(이름·ID 오타로 조용히 무시되는 일을 막음, 2회차 종합 K02)
@@ -651,15 +650,24 @@ def nocont(a,b):
     if k_ in NOCONT:NC_USED.add(k_);return True
     return False
 JNOT=HT.get('JUNCTION_NOT',[]);JN_USED=set()
+# 컴파일이 나누는 노드(node_split.json)의 새 ID로 적은 행은 여기서는 나누기 전 원 노드로 읽는다(THROUGH와 같은 규칙. 손 표는 최종 DB의 ID로 적는다.
+# 9회차: 新橋 都電 n_shimbashi_toden 행이 「노드 없음」으로 멈춤). 컴파일은 최종 ID로 그대로 읽는다
+_SPLIT_NEW={x_['new_id']:(x_['node'],set(x_['move_lines'])) for x_ in ovr('node_split.json')}
+def _jnot_at(x_):
+    n_=x_['at']
+    if n_ not in nodes and n_ in _SPLIT_NEW:
+        if x_['line'] not in _SPLIT_NEW[n_][1]:raise SystemExit(f"JUNCTION_NOT 행이 나뉜 노드의 옮길 노선이 아닌 노선에 걸렸습니다: {x_['line']} {n_}")
+        return _SPLIT_NEW[n_][0]
+    return n_
 for x_ in JNOT:
-    if x_['line'] not in lines or (x_.get('other') and x_['other'] not in lines) or x_['at'] not in nodes or not x_.get('why'):raise SystemExit(f'JUNCTION_NOT 행이 틀렸습니다: {x_}')
+    if x_['line'] not in lines or (x_.get('other') and x_['other'] not in lines) or _jnot_at(x_) not in nodes or not x_.get('why'):raise SystemExit(f'JUNCTION_NOT 행이 틀렸습니다: {x_}')
 _RLINE={r['id']:r['line'] for r in routes}
 def jnot_per(j):
     """j에 걸리는 JUNCTION_NOT 행들의 '연결 없음' 기간. 쌍의 양쪽 화면 행에 함께 건다"""
     out=[]
     for i_,x_ in enumerate(JNOT):
         # 계통 한정 행(route)은 compile이 그 계통의 연결에만 건다
-        if x_['at']!=j['at'] or x_.get('route'):continue
+        if _jnot_at(x_)!=j['at'] or x_.get('route'):continue
         # 계통 한정 상대(other_route) 행은 그 계통을 가리키는 행과, 계통을 정하지 않은 노선 단위 행(양쪽 화면)에 건다.
         # 노선 단위 행은 compile이 상대 노선의 계통으로 풀어 본선 계통에 붙인다(赤羽線 赤羽·川越線 大宮 → 東北本線 본선, 5회차 2026-11-25).
         # 다른 계통으로 가는 근거 직통은 THROUGH(b_route) 행이 따로 넣는다. 같은 노선 계통끼리 행(東北本線 赤羽)은 늘 계통을 가리키므로 해당 없음
@@ -759,7 +767,6 @@ junc=[j for j in junc if (lines[j['line']].get('rule_class')=='shinkansen')==(li
 TH=[];TH_SKIP=[]
 # 컴파일이 나누는 노드(node_split.json: 지하철역·노면 정류장)의 새 ID로 적은 행은 나누기 전 원 노드로 읽는다. 컴파일이 옮길 노선 쪽 기록을 새 노드로 다시 옮긴다
 # (최종 DB의 n_monzen_nakacho_toden처럼 손 표 작성자가 보는 ID를 그대로 쓸 수 있게, 5회차 옛 평면 교차 2차 2026-11-25)
-_SPLIT_NEW={x_['new_id']:(x_['node'],set(x_['move_lines'])) for x_ in json.load(open(os.path.join(ROOT,'data','overrides','node_split.json'),encoding='utf-8'))}
 for x_ in HT.get('THROUGH',[]):
     for p_,q_,n_,rr_,sd_,ow_ in ((x_['a'],x_['b'],x_['at'][0],x_.get('b_route'),x_.get('a_side'),x_.get('a_own')),(x_['b'],x_['a'],x_['at'][1],x_.get('a_route'),x_.get('b_side'),x_.get('b_own'))):
         if n_ not in nodes and n_ in _SPLIT_NEW:
@@ -897,7 +904,7 @@ junc=out
 # 멈추는 것은 이름·ID가 틀려 만나는 곳이 없는 행뿐이다
 NC_USED|={k_ for k_ in NOCONT if set.intersection(*[set(ladj[l_]) for l_ in k_])}
 # 계통 한정 상대 행은 실제로 걸린 것만 쓰인 것으로 센다(걸리지 않으면 아무 일도 하지 않으므로 멈춘다). 계통 한정 행(route)은 compile이 따로 센다
-JN_USED|={i_ for i_,x_ in enumerate(JNOT) if _meets(x_['line'],x_['at']) and (x_.get('route') or (not x_.get('other_route') and _meets(x_['other'],x_['at'])))}
+JN_USED|={i_ for i_,x_ in enumerate(JNOT) if _meets(x_['line'],_jnot_at(x_)) and (x_.get('route') or (not x_.get('other_route') and _meets(x_['other'],_jnot_at(x_))))}
 unused=[sorted(k_) for k_ in NOCONT if k_ not in NC_USED]+[JNOT[i_] for i_ in range(len(JNOT)) if i_ not in JN_USED]
 if unused:raise SystemExit(f'쓰이지 않은 NOCONT·JUNCTION_NOT 행: {unused}')
 os.makedirs(CAND,exist_ok=True)

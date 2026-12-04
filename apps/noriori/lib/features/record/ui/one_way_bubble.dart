@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/fit_within.dart';
 import 'session_painters.dart';
 
 /// 한 방향 운행·정차 때문에 고를 수 없을 때 누른 역 바로 옆에 붙는 말풍선 (DESIGN §8, 사용자 결정 2026-11-12).
@@ -44,11 +45,12 @@ abstract final class OneWayBubble {
     final origin = box.localToGlobal(Offset.zero);
     // 화면 아래쪽 역이면 위에 띄운다. 기록 막대에 가리지 않게
     final above = origin.dy + box.size.height > media.size.height * 0.6;
-    const width = 280.0;
+    // 폭은 280이되 화면이 그보다 좁으면(분할 화면, 화면 확대) 양옆 8씩 남기고 줄인다
+    final width = fitWithin(280, 0, media.size.width - 16);
     const tipX = 22.0;
-    final left = (anchorX == null ? SelectorRuler.textX - 18 : anchorX - tipX - 7).clamp(8.0, media.size.width - width - 8);
+    final left = fitWithin(anchorX == null ? SelectorRuler.textX - 18 : anchorX - tipX - 7, 8, media.size.width - width - 8);
     // 왼쪽 끝에 붙어 밀린 말풍선도 꼬리는 가리키는 자리에 둔다
-    final tipLeft = anchorX == null ? tipX : (anchorX - 7 - left).clamp(10.0, width - 24);
+    final tipLeft = anchorX == null ? fitWithin(tipX, 0, width - 24) : fitWithin(anchorX - 7 - left, 10, width - 24);
     final tip = Padding(
       padding: EdgeInsets.only(left: tipLeft),
       child: CustomPaint(size: const Size(14, 7), painter: _Tip(tokens.text, up: !above)),

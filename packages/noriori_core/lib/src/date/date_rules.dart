@@ -81,18 +81,22 @@ bool sameYear(String lo, String hi) {
   return year != null && hi == '${(year + 1).toString().padLeft(4, '0')}-01-01';
 }
 
+/// 입력란이 만드는 네 꼴: 하루, 달, 해, 연대.
+final _storedDate = RegExp(r'^(\d{4}-\d{2}-\d{2}|\d{4}-\d{2}-XX|\d{4}-XX-XX|\d{3}X-XX-XX)$');
+
 /// 파일에서 읽은 날짜. 입력란과 같은 규칙으로 고치고, 읽을 수 없으면 [FormatException].
 ///
 /// 날짜를 쓰는 곳은 많고 파일로 들어오는 입구는 적으므로 입구에서 막는다.
+/// 기록의 날짜는 입력란이 만드는 네 꼴뿐이다. 선로 자료가 쓰는 범위(`[A..B]`)·세기(`19XX`)·`ongoing`은
+/// [DateSpan]이 읽을 수 있어도 기록의 날짜가 아니다: 연도 쿼리와 날짜 표시가 네 꼴만 안다(9회차 점검 A01)
 String? fileDate(String? raw) {
   if (raw == null) return null;
-  try {
-    // EDTF 모양이어도 달력에 없는 날(2015-02-30)은 입력란처럼 받지 않는다
-    if (DateSpan.parse(raw).isDay) parseDateInput(raw);
+  if (_storedDate.hasMatch(raw)) {
+    // 꼴이 맞아도 달력에 없는 날(2015-02-30)과 달(2015-13)은 입력란처럼 받지 않는다
+    if (parseDateInput(raw.replaceAll('-XX', '').replaceFirst(RegExp(r'X$'), 'x')) != raw) throw FormatException('없는 날짜다', raw);
     return raw;
-  } on FormatException {
-    return parseDateInput(raw);
   }
+  return parseDateInput(raw);
 }
 
 /// 사용자가 쓴 날짜를 EDTF로. `2015`, `2015-03`, `2015-03-14`를 받고 비면 날짜 모름이다.

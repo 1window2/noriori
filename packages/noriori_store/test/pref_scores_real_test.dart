@@ -1,0 +1,46 @@
+import 'dart:io';
+
+import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_store/noriori_store.dart';
+import 'package:test/test.dart';
+
+// 도도부현별 분모의 합은 전국 분모와 같다 (9회차 앱 2차 점검 B12).
+// 현 몫은 지금 km를 나눈 값이라, 길이가 그와 다른 단위(승계 끔의 옛 시기 길이, 특정 연도의 길이)에서 합이 어긋났다.
+void main() {
+  final master = File('../../build/master.sqlite');
+  final skip = master.existsSync() ? null : '판이 없다';
+
+  test('기준 4가지 × 승계 켬·끔에서 현별 분모의 합이 단위 길이의 합과 같다', () async {
+    final db = UserDb(openDirect(File(':memory:')));
+    await db.customStatement("ATTACH 'file:${master.absolute.path}?mode=ro&immutable=1' AS master");
+    final network = Network(await NetworkReader(db).read());
+    await db.close();
+    const today = '2026-12-01';
+    final withPref = {for (final row in network.data.edgePrefs) row.edgeId};
+    for (final carryover in const [true, false]) {
+      for (final ScoreBasis basis in const [BasisCurrent(), BasisAllTime(), BasisYear(1990), BasisYear(1975)]) {
+        final lengthOf = basisMeters(network, basis);
+        var units = 0;
+        var hitUnits = 0;
+        final hits = <int, String?>{};
+        for (final unit in network.data.units) {
+          if (unit.carryover != carryover || !unitCounts(unit, basis, today: today)) continue;
+          // 현 몫이 없는 칸은 어느 현에도 들지 않는다. 지금 판에는 없다
+          expect(withPref, contains(unit.edgeId));
+          final length = lengthOf?.call(unit) ?? unit.meters;
+          units += length;
+          // 셋에 하나를 탄 것으로 친다. 분자도 같은 몫으로 나뉜다
+          if (unit.n % 3 == 0) {
+            hits[unit.n] = null;
+            if (hitCounts(null, basis)) hitUnits += length;
+          }
+        }
+        expect(units, greaterThan(20000000));
+        final prefs = prefScores(network, hits: hits, basis: basis, today: today, carryover: carryover);
+        expect(prefs.values.fold(0, (sum, score) => sum + score.denMeters), units, reason: '승계 $carryover, $basis 분모');
+        expect(prefs.values.fold(0, (sum, score) => sum + score.numMeters), hitUnits, reason: '승계 $carryover, $basis 분자');
+        expect(prefs.values.every((score) => score.denMeters >= 0 && score.numMeters <= score.denMeters), isTrue);
+      }
+    }
+  }, skip: skip);
+}

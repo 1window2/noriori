@@ -4,8 +4,9 @@
 # 서명하기 전에 셋을 확인하고 하나라도 어긋나면 서명하지 않는다:
 #   1. 릴리스의 팩 묶음과 매니페스트가 이 저장소 Release 워크플로가 만든 것이다(gh attestation verify).
 #   2. 팩 파일마다 해시·크기가 매니페스트와 같다.
-#   3. 같은 커밋으로 이 기기에서 만든 build/의 DB(pack-master.sqlite, names.sqlite)와 표마다 행 내용이 같다.
-#      CI와 이 기기의 팩은 SQLite·타일 바이트가 달라 파일 해시로는 비교할 수 없고, 내용은 같다(2026-11-28 확인).
+#   3. 같은 커밋으로 이 기기에서 만든 build/의 DB(pack-master.sqlite, names.sqlite)와 표마다 행 내용, 스키마 객체 정의가 같다.
+#      CI와 이 기기의 DB는 SQLite 판에 따라 바이트가 다를 수 있어 파일 해시가 아니라 내용으로 비교한다(2026-11-28 확인).
+#   4. 글리프는 로컬 빌드와 해시가 같고, 타일은 풀어서 견준 피처 내용이 같다(tippecanoe-decode).
 #   python3 -I tools/release_sign.py <태그> <개인 키.pem> [--upload] [--into-app]
 #     --upload    서명 파일을 그 릴리스에 올린다(공개 게시)
 #     --into-app  릴리스 팩과 서명을 앱 자산에 넣는다(이 기기에서 정식 APK를 만들 때 모든 배포물이 같은 팩을 쓰게)
@@ -36,6 +37,33 @@ def tables(db):
         for row in c.execute(f'select * from "{t}" order by '+','.join(f'"{x}"' for x in cols)):h.update(repr(row).encode());n+=1
         out[t]=(n,h.hexdigest())
     return out
+def objects(db):
+    # 표 내용만 보면 뷰·트리거·인덱스를 끼워 넣은 DB를 가리지 못한다. 스키마 객체의 정의 글도 같아야 한다(9회차 보안 점검). FTS 숨은 표는 위와 같은 까닭으로 뺀다
+    c=sqlite3.connect(f'file:{db}?mode=ro',uri=True);out=[]
+    for typ,name,tbl,sql in c.execute("select type,name,tbl_name,sql from sqlite_master where name not like 'sqlite_%' order by 1,2"):
+        if typ=='table' and name.endswith(('_data','_idx','_docsize','_config')) and c.execute("select 1 from sqlite_master where type='table' and name=? and lower(sql) like '%virtual table%fts5%'",(name.rsplit('_',1)[0],)).fetchone():continue
+        out.append((typ,name,tbl,sql))
+    return out
+def tiles_same(ours,theirs,tol=2e-4):
+    # 타일은 CI(리눅스)와 이 기기에서 바이트가 다르다. 풀어서 피처를 줄마다 견준다. 속성과 구조는 같아야 하고,
+    # 좌표·각도의 끝자리(기종에 따른 부동소수 차이, v0.1.0 b3에서 802,306줄 가운데 6줄)만 tol 안에서 달라도 된다. 돌려주는 것은 그렇게 다른 줄 수
+    import re,itertools
+    num=re.compile(rb'-?\d+\.\d+')
+    ps=[subprocess.Popen(['tippecanoe-decode',f],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL) for f in (ours,theirs)]
+    near=total=0;why=None
+    for x,y in itertools.zip_longest(ps[0].stdout,ps[1].stdout):
+        total+=1
+        if x==y:continue
+        if x is None or y is None:why='피처 수가 다름';break
+        if num.sub(b'#',x)!=num.sub(b'#',y):why=f'{total}째 줄의 속성·구조가 다름';break
+        if any(abs(float(p)-float(q))>tol for p,q in zip(num.findall(x),num.findall(y))):why=f'{total}째 줄의 좌표가 {tol} 넘게 다름';break
+        near+=1
+    for q in ps:
+        q.stdout.close();q.kill() if why else None;q.wait()
+    if not why and any(q.returncode for q in ps):why='tippecanoe-decode 실패'
+    if not why and near>max(20,total//1000):why=f'끝자리만 다른 줄이 너무 많음({near}/{total})'
+    if why:raise SystemExit(f'{os.path.basename(theirs)} 내용이 로컬 빌드와 다릅니다: {why}')
+    return near
 def main(a):
     if len(a)<2:raise SystemExit(open(__file__,encoding='utf-8').read().split('\nimport')[0])
     tag,key=a[0],a[1];upload='--upload' in a;into='--into-app' in a
@@ -66,9 +94,18 @@ def main(a):
         A,B=tables(os.path.join(ROOT,'build',ours)),tables(os.path.join(pk,theirs))
         bad=[t for t in sorted(set(A)|set(B)) if A.get(t)!=B.get(t)]
         if bad:raise SystemExit(f'{theirs} 내용이 로컬 빌드와 다른 표: {bad[:10]}')
+        A,B=objects(os.path.join(ROOT,'build',ours)),objects(os.path.join(pk,theirs))
+        if A!=B:raise SystemExit(f'{theirs} 스키마 객체(표·뷰·트리거·인덱스 정의)가 로컬 빌드와 다릅니다: {[x[:2] for x in sorted(set(A)^set(B))[:10]]}')
+    # DB 밖의 파일: 글리프는 저장소 파일의 복사라 바이트가 같아야 한다. 타일은 바이트가 다르면 풀어서 내용을 견준다(9회차 보안 점검)
+    names=set(m['files'])|set(local['files'])
+    diff=[n for n in sorted(names) if n not in('master.sqlite','names.sqlite') and (m['files'].get(n) or {}).get('sha256')!=(local['files'].get(n) or {}).get('sha256')]
+    hard=[n for n in diff if not n.endswith('.pmtiles') or n not in m['files'] or n not in local['files']]
+    if hard:raise SystemExit(f'팩 파일이 로컬 빌드와 다릅니다: {hard[:10]}')
+    if diff and not shutil.which('tippecanoe-decode'):raise SystemExit('tippecanoe-decode가 없어 타일 내용을 견줄 수 없습니다')
+    for n in diff:print(f'{n}: 바이트는 다르고 내용은 같음(끝자리만 다른 줄 {tiles_same(os.path.join(ROOT,"build",n),os.path.join(pk,n))})')
     # 서명하고 저장소 공개 키로 확인한다
     sign_manifest.sign(key,d)
-    print(f'서명함: {man}.sig (판 {m["edition"]}, 빌드 증명·해시·DB 내용 확인)')
+    print(f'서명함: {man}.sig (판 {m["edition"]}, 빌드 증명·해시·DB 내용·스키마·타일·글리프 확인)')
     if into:
         dst=os.path.join(ROOT,'apps','noriori','assets','pack');os.makedirs(dst,exist_ok=True)
         for f in glob.glob(os.path.join(dst,'*')):

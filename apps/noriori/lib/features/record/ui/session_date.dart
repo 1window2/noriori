@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
 
 /// 날짜는 큰 줄 대신 제목 옆의 칩이다.
@@ -15,10 +16,9 @@ class SessionDateChip extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
-    return Semantics(
-      button: true,
+    return TapSemantics(
       label: label,
-      excludeSemantics: true,
+      onTap: onTap,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,

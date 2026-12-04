@@ -1,9 +1,6 @@
 {
  "白山駅前@l_densha_line_niigata": {"kana": "はくさんえきまえ", "why": "읽기: 新潟交通 電車線 白山駅前은 越後線 白山駅(はくさん) 앞 정류장, 「X駅前」 합성 규칙 (6회차 2026-11-28, 「X駅前」 합성 규칙 사용자 결정)"},
 "下浦@l_amagi_line_nishi_nippon": {"kana": "しもうら", "why": "읽기 근거(중간 둘): 日本郵便 KEN_ALL 福岡県朝倉市下浦 シモウラ; NDL 스니펫 『人類史研究』 「甘木市下浦」 しもうら. 정류장 이름=지명 (6회차 audit6/C_names 2026-11-27)"},
- "早来鉄道": {"kana": "はやきたてつどう", "why": "읽기 근거(중간): ja.wikipedia あつまバス 「元は早来鉄道（はやきたてつどう）」 (기기 순회 2026-11-26)"},
- "呉海軍工廠": {"kana": "くれかいぐんこうしょう", "why": "읽기 근거(높음): ja.wikipedia 呉海軍工廠 첫 줄 읽기, 영어 Kure Naval Arsenal (기기 순회 2026-11-26)"},
- "廣海軍工廠": {"kana": "ひろかいぐんこうしょう", "why": "읽기 근거(중간): ja.wikipedia 広海軍工廠 첫 줄 읽기 (기기 순회 2026-11-26)"},
  "通外町": {"kana": "とおりほかまち", "why": "읽기 근거(높음): 久留米市 storysheet8_3.pdf 「⑯通外町 とおりほか まち」, itp.ne.jp 주소 slug torihokamachi (기기 순회 2026-11-26)"},
  "塩原電車": {"kana": "しおばらでんしゃ", "why": "읽기 근거(중간): ja.wikipedia 塩原電車 「塩原電車（しおばらでんしゃ）」 (기기 순회 2026-11-26)"},
  "濤々園前": {"kana": "とうとうえんまえ", "why": "읽기 근거(중간): ja.wikipedia 濤々園 「濤々園（とうとうえん）」, 그 유원지 앞 정류장 (기기 순회 2026-11-26)"},
@@ -19,34 +16,35 @@
   "why": "W3 km_d archkm:l_soya_main_line (稚内桟橋 259.4): ja.wikipedia 宗谷本線 rev111330293(캐시) 「1938年12月11日：稚内桟橋駅を開設（稚内港駅構内の仮乗降場扱い）」 중간; https://dl.ndl.go.jp/pid/1207554/1/110 「拔海 8.3 245.0 13.9 / (稚內) 12.7 257.7 1.2」 높음; https://dl.ndl.go.jp/pid/1149658 (p214) 「稚内等を經て稚内棧橋驛に至る二五八粁九の鐵道」 중간(NDL 스니펫); 稚内와 같은 km(구내) (근거 등급 높음)"
  },
  "梶栗": {
-  "kana": "かじくり"
+  "kana": "かじくり",
+  "why": "근거 중간 하나: railforum 기간 목록(昭和) p2182 「梶栗 かじくり」 山口下関市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かじくり」 일치(railforum) (이름 단위 대조)〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
  },
  "長浜町": {
-  "kana": "ながはままち"
+  "kana": "ながはままち",
+  "why": "근거 중간 하나: railforum 기간 목록(昭和) p1715 「長浜町 ながはままち」 愛媛喜多郡長浜町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ながはままち」 일치(railforum) (이름 단위 대조)〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
  },
  "大分市": {
   "kana": "おおいたし"
  },
  "島": {
-  "kana": "しま"
+  "kana": "しま",
+  "why": "근거 중간 하나: railforum 기간 목록(昭和) p990 「島 しま」 愛知稲沢市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しま」 일치(railforum) (이름 단위 대조)〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
  },
  "氏永": {
-  "kana": "うじなが"
+  "kana": "うじなが",
+  "why": "근거 중간 하나: railforum 기간 목록(昭和) p990 「氏永 うじなが」 愛知一宮市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「うじなが」 일치(railforum) (이름 단위 대조)〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
  },
  "刈谷新": {
-  "kana": "かりやしん"
- },
- "天理市": {
-  "kana": "てんりし"
+  "kana": "かりやしん",
+  "why": "근거 중간 하나: railforum 기간 목록(昭和) p1111 「刈谷新 かりやしん」 愛知刈谷市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「かりやしん」 일치(railforum) (이름 단위 대조)〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
  },
  "橿原神宮": {
-  "kana": "かしはらじんぐう"
+  "kana": "かしはらじんぐう",
+  "why": "(자동 대조) 연구 원자료 r7out/S/hand0/overrides/archive_fix.json 橿原神宮@l_minami_osaka_line 「개업 1929-03-29: 1212697/190 R(1935) 「橿原神宮 かしはらじんぐう .7 20.7 同同同 久米 昭和4.3.29」 위키 같음 (높음(쪽 그림 확인)) (dates_west arc」 〔높음; 대조: 읽기 「かしはらじんぐう」 일치(corpus) (이름 단위 대조)〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
  },
  "富洲原": {
-  "kana": "とみすはら"
- },
- "浜大津": {
-  "kana": "はまおおつ"
+  "kana": "とみすはら",
+  "why": "근거 중간 하나: railforum 기간 목록(昭和) p1172 「富洲原 とみすはら」 三重四日市市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「とみすはら」 일치(railforum) (이름 단위 대조)〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
  },
  "_add": [
 {"name": "金蔵寺樫藪", "kana": "こんぞうじかしやぶ", "kind": "stop", "id": "a_konzojikashiyabu", "line": "l_marugame_line", "route": "r_marugame_line", "after": "n_haruda_marugame", "before": "n_konzoji_marugame", "opened": "1922-11-17", "closed": "[1927-12-20..1946-03-31]", "km": 4.2, "source": "railforum · railforum 停車場一覧", "why": "railforum 停車場一覧 「金蔵寺車庫前 1922.11.17→(1927.12.19)金蔵寺樫藪 –1946.03.31<」 + 국토수치정보 N05-24 「金蔵寺樫藪 설치 1922, 1950–끝 미상」 (8회차 C EB03_21424009)"},
@@ -91,7 +89,7 @@
 {"name": "亀ノ瀬西口", "kana": "かめのせにしぐち", "kind": "stop", "id": "a_kamenosenishiguchi", "line": "l_kansai_main_line", "route": "r_kansai_main_line", "after": "n_sango_kansai_main", "before": "n_kawachi_katakami", "opened": "[1932-02-01..1932-02-20]", "closed": "1933-01-01", "km": 153.0, "source": "railforum · ja.wikipedia 関西本線", "why": "ja.wikipedia 関西本線 「1933年1月1日 亀ノ瀬東口・西口仮停車場・柏原仮乗降場が廃止」 + railforum 停車場一覧 昭和 「~1933.01.01」 (8회차 R5-35) / 읽기: railforum 읽기 칸"},
 {"name": "神奈川", "kana": "かながわ", "kind": "stop", "id": "a_kanagawa_jnr", "line": "l_tokaido_main_line", "route": "r_tokaido_main_line", "after": "n_higashi_kanagawa", "before": "n_yokohama", "opened": "1872-07-10", "closed": "1928-10-15", "km": null, "source": "railforum · ja.wikipedia 神奈川駅 (国鉄)", "why": "ja.wikipedia 神奈川駅 (国鉄) 「1928年10月15日 廃止」 + ja.wikipedia 平沼駅 (国鉄) 「1901年 - 1915年」 (8회차 R5-29)"},
 {"name": "興津川", "kana": null, "kind": "stop", "id": "a_okitsugawa", "line": "l_tokaido_main_line", "route": "r_tokaido_main_line", "after": "n_yui", "before": "n_okitsu", "opened": "1890-09-07", "closed": "1890-11-19", "km": null, "source": "ja.wikipedia 東海道本線", "why": "ja.wikipedia 東海道本線 年表 「9月7日 蒲原駅-興津駅間に興津川駅が開業 / 11月19日 廃止」(1890). 앞 근거 글은 神奈川駅 것을 잘못 복사 (8회차 2026-12-01)"},
-{"name": "霞ヶ浦", "kana": "かすみがうら", "kind": "stop", "id": "a_kasumigaura_shodai", "line": "l_nagoya_line", "route": "r_nagoya_line", "after": "n_kasumigaura", "before": "n_kintetsu_tomida_kintetsu", "opened": "1929-07-05", "closed": "1943-10-22", "km": null, "source": "https://dl.ndl.go.jp/pid/1207554 · railforum 停車場一覧", "why": "霞ヶ浦(初代): 鉄道停車場一覧 昭和12年版 NDL 1207554 코마 210 「霞ケ浦 9.5 … 昭和4.7.5」·羽津 10.2(높음). 1943-10-22 羽津(初代)와 함께 끝나고 羽津가 지금 자리로 옮김(railforum 1941·1944 목록, ja.wikipedia 「霞ヶ浦駅」, 중간 둘). 지금 霞ヶ浦 노드(1950 개칭)의 북쪽 0.2~0.5 km로 다른 자리라 노드와 잇지 않음. 정식 역이 된 해는 railforum 1929-10·위키 1931로 엇갈림. km는 공식 값 없어 비움. 읽기: 鉄道停車場一覧 昭和9年 NDL 1212697 「霞ケ浦かすみがうら」(높음) (flag8 2026-11-26)"},
+{"name": "霞ヶ浦", "kana": "かすみがうら", "kind": "stop", "id": "a_kasumigaura_shodai", "line": "l_nagoya_line", "route": "r_nagoya_line", "after": "n_kasumigaura", "before": "n_kintetsu_tomida_kintetsu", "opened": "1929-07-05", "closed": "1943-10-22", "km": null, "source": "https://dl.ndl.go.jp/pid/1207554 · railforum 停車場一覧", "why": "霞ヶ浦(初代): 鉄道停車場一覧 昭和12年版 NDL 1207554 코마 210 「霞ケ浦 9.5 … 昭和4.7.5」·羽津 10.2(높음). 1943-10-22 羽津(初代)와 함께 끝나고 羽津가 지금 자리로 옮김(railforum 1941·1944 목록, ja.wikipedia 「霞ヶ浦駅」, 중간 둘). 지금 霞ヶ浦 노드(1950 개칭)의 북쪽 0.2~0.5 km로 다른 자리라 노드와 잇지 않음. 정식 역이 된 해는 railforum 1929-10·위키 1931로 엇갈림. km는 공식 값 없어 비움. 읽기: 鉄道停車場一覧 昭和9年 NDL 1212697 「霞ケ浦かすみがうら」(높음) (flag8 2026-11-26) / 9회차: 鉄道停車場一覧 昭和9年판 伊勢電気鉄道 쪽(NDL 1212697 코마 180 배치 글) 「霞ケ浦 かすみがうら 1.7 9.5 羽津村 昭和4.7.5 非連帶」 — 임시 표시 없이 営業開始 昭和4.7.5로 실림(높음) → 정식 역이 된 때는 [1929-07-05..1934-12-31](1950 전이라 범위로 닫음. railforum 1929-10·ja 위키 1931은 범위 안, en 위키 1936-09-15는 물리침). 연구 원자료 audit9/R4_rest"},
   {"name": "豊沢", "kana": "とよさわ", "kind": "stop", "id": "a_toyosawa_toden", "line": null, "route": null, "after": null, "before": null, "opened": "[1913-04-27..1914-12-31]", "closed": "1944-05-04", "legal_abolition": "[1949-12-27..1950-03-31]", "km": null, "source": "sassy.la.coocan.jp/toden/stop/data/data84.html · stationname.com 東京市電気局/恵比寿線 · https://dl.ndl.go.jp/pid/2963431/1/2", "archive_line": "a_ebisu_line_toden", "seq": 1, "why": "恵比寿線 첫 정류장. sassy 停留場名変遷 ヱビス線(data84) 大3·大8·昭6·昭17 판 「天現寺橋–豊沢–(白金三光町)–恵比寿/伊達跡–長者丸」(중간) + stationname 東京市電気局 恵比寿線 駅名 「天現寺橋/豊沢 とよさわ/白金三光町/恵比寿/恵比寿長者丸」(중간) + 블로그 『雑司ヶ谷散人』第378回 「途中に豊沢、白金三光町、伊達跡の電停」(중간) — 서로 다른 중간 셋. 개업은 노선 개업(1913-04-27)과 sassy 대정3년 판 사이로 범위. km 근거 없음(구간 전체 1.159 km만 공식). 읽기: stationname(중간 하나). (audit5 不要不急 2026-11-25) / 법적 폐지 하한은 『官報』第6888号 1949-12-27 p322 運輸審議会 答申일(그 전 허가 불가) (5회차 不要不急 2026-11-25)"},
   {"name": "白金三光町", "kana": "しろかねさんこうちょう", "kind": "stop", "id": "a_shirokanesankocho_toden", "line": null, "route": null, "after": null, "before": null, "opened": "[1919-01-01..1931-12-31]", "closed": "1944-05-04", "legal_abolition": "[1949-12-27..1950-03-31]", "km": null, "source": "sassy.la.coocan.jp/toden/stop/data/data84.html · stationname.com 東京市電気局/恵比寿線 · https://dl.ndl.go.jp/pid/2963431/1/2", "archive_line": "a_ebisu_line_toden", "seq": 2, "why": "恵比寿線 정류장. sassy data84 대8 판 「-」(없음), 昭6·昭17 판 「白金三光町」(중간) + stationname 「？（年月日不詳）白金三光町駅開業」(중간) + 『雑司ヶ谷散人』(중간) + sassy 跡歩き 「この電停は開通後、昭和初期にできたようです」. 개업일 모름 → sassy 대8(1919)~昭6(1931) 판 사이 범위. 읽기 stationname 「しろかねさんこうちょう」(중간 하나). (audit5 不要不急 2026-11-25) / 법적 폐지 하한은 『官報』第6888号 1949-12-27 p322 運輸審議会 答申일(그 전 허가 불가) (5회차 不要不急 2026-11-25)"},
   {"name": "伊達跡", "kana": "だてあと", "kind": "stop", "id": "a_dateato_toden", "line": null, "route": null, "after": null, "before": null, "opened": "1913-04-27", "closed": "1944-05-04", "legal_abolition": "[1949-12-27..1950-03-31]", "km": null, "source": "sassy.la.coocan.jp/toden/stop/data/data84.html · stationname.com 東京市電気局/恵比寿線 · https://dl.ndl.go.jp/pid/2963431/1/2", "archive_line": "a_ebisu_line_toden", "seq": 3, "why": "1913-04-27 개업 때 종점 「恵比寿」, 1922-07-30 長者丸 연장 때 伊達跡로 개칭(stationname 「全線開業。恵比寿駅を伊達跡駅に駅名変更」, 위키 「天現寺橋 - 恵比寿（伊達跡）間開業」, sassy data84 대3·대8 「恵比寿」→昭6 「伊達跡」, 중간 셋). 이름 기간: 恵比寿(えびす) 1913-04-27~1922-07-30, 伊達跡 그 뒤. 읽기 stationname 「だてあと」. (audit5 不要不急 2026-11-25) / 법적 폐지 하한은 『官報』第6888号 1949-12-27 p322 運輸審議会 答申일(그 전 허가 불가) (5회차 不要不急 2026-11-25)"},
@@ -3536,7 +3534,7 @@
 "田崎": {"kana": "たさき", "why": "읽기: 『鉄道停車場一覧』昭和12年 https://dl.ndl.go.jp/pid/1207554 (로컬 OCR 1207554.txt) 「…おほすみのざと獨田崎たさき鹿屋かのや客下田崎しもたさ량島●眷…」 ; 『鉄道停車場一覧』昭和12年 https://dl.ndl.go.jp/pid/1207554 (로컬 OCR full_1207554.json) 「…おほすみのざと獨田崎たさき鹿屋かのや客下田崎しもたさ량島●眷…」 ; railforum『昭和時代』(r5 추출) 행98601 「田崎 たさき」(이웃 鹿屋) / 옛 추정 맞음 (5회차 신뢰도 전수 R2_out 2026-11-24)"},
 "田富": {"kana": "たどみ", "why": "읽기: 『鉄道停車場一覧』昭和12年 https://dl.ndl.go.jp/pid/1207554 コマ239 쪽 그림 「田富 たどみ」(이웃 新志免·宇美八幡, OCR은 「たごみ」; evidence/img/c1207554_239_tatomi.jpg) ; railforum『昭和時代』(r5 추출) 행92120 「田富 たどみ」(이웃 志免) / 옛 추정 틀림(たとみ) ; 쪽 그림으로 OCR 오독 확인 (5회차 신뢰도 전수 R2_out 2026-11-24)"},
 "手平": {"kana": "てびら", "why": "읽기: 근거 중간 하나(둘째 근거 못 찾음, 사용자 결정 2026-11-23 railforum 단독 규칙): railforum『昭和時代』(r5 추출) 행116785 「手平 てびら」(和歌山市, 이웃 宮前 ±10행) / 옛 추정 맞음 ; 이웃 역이 목록 ±8행 안에 없어 같은 도시·현 목록의 같은 이름으로 대조(노선 이름의 도시 또는 좌표로 현 확인) (5회차 신뢰도 전수 R2_out 2026-11-24) / 둘째 근거(7회차 2026-11-29): 주소 베이스 레지스트리(ABR, Geolonia v2 사본) 「手平 テビラ」(아드레스·베이스·레지스트리(Geolonia v2 사본) 和歌山県_和歌山市 手平 (0.59 km)) — 지명 근거"},
-"天狗山": {"kana": "てんぐやま", "why": "읽기: 근거 중간 하나(둘째 근거 못 찾음, 사용자 결정 2026-11-23 railforum 단독 규칙): railforum『私鉄・国鉄停車場一覧1953.09.30』 행7891 「天狗山 てんぐやま」(이웃 岩本) ; railforum『私鉄・国鉄停車場一覧1955.01.01』 행7920 「天狗山 てんぐやま」(이웃 岩本) ; railforum『停車場一覧1972.03.15』 행5334 「天狗山 てんぐやま」(이웃 岩本) ; railforum『停車場一覧1972.10.14』 행5046 「天狗山 てんぐやま」(이웃 岩本) ; railforum『昭和時代』(r5 추출) 행41004 「天狗山 てんぐやま」(이웃 岩本) ; railforum 1953(r5 추출) 행7891 「天狗山 てんぐやま」(이웃 岩本) / 옛 추정 맞음 (5회차 신뢰도 전수 R2_out 2026-11-24)"},
+"天狗山": {"kana": "てんぐやま", "why": "읽기: 근거 둘(9회차 2026-12-03 R3_text): 鉄道省『鉄道停車場一覧』昭和12(NDL https://dl.ndl.go.jp/pid/1207554/1/187) 能美電気鉄道 표 「岩本 いはもと / 天狗山 てんぐやま / 本鶴木 ほんつるぎ」(높음, 쪽 그림 직접 판독; 연구 원자료 audit9/R3_text evidence/ndl) ; railforum『私鉄・国鉄停車場一覧1953.09.30』 행7891 「天狗山 てんぐやま」(이웃 岩本) ; railforum『私鉄・国鉄停車場一覧1955.01.01』 행7920 「天狗山 てんぐやま」(이웃 岩本) ; railforum『停車場一覧1972.03.15』 행5334 「天狗山 てんぐやま」(이웃 岩本) ; railforum『停車場一覧1972.10.14』 행5046 「天狗山 てんぐやま」(이웃 岩本) ; railforum『昭和時代』(r5 추출) 행41004 「天狗山 てんぐやま」(이웃 岩本) ; railforum 1953(r5 추출) 행7891 「天狗山 てんぐやま」(이웃 岩本) / 옛 추정 맞음 (5회차 신뢰도 전수 R2_out 2026-11-24)"},
 "富安": {"kana": "とみやす", "why": "읽기: 근거 중간 하나(둘째 근거 못 찾음, 사용자 결정 2026-11-23 railforum 단독 규칙): railforum『昭和時代』(r5 추출) 행90767 「富安 とみやす」(이웃 古賀茶屋) / 옛 추정 맞음 (5회차 신뢰도 전수 R2_out 2026-11-24)"},
 "唐原": {"kana": "とうのはる", "why": "읽기: 근거 중간 하나(둘째 근거 못 찾음, 사용자 결정 2026-11-23 railforum 단독 규칙): railforum『昭和時代』(r5 추출) 행93692 「唐原 とうのはる」(이웃 和白) / 옛 추정 맞음 (5회차 신뢰도 전수 R2_out 2026-11-24) / 둘째 근거(7회차 2026-11-29): 주소 베이스 레지스트리(ABR, Geolonia v2 사본) 「唐原 トウノハル」(아드레스·베이스·레지스트리(Geolonia v2 사본) 福岡県_福岡市東区 唐原 (1.71 km)) ; GeoNames 「唐原 Tōnoharu」(GeoNames 9888215 Tōnoharu (P.PPL) (1.41 km)) — 지명 근거",
   "kana_why_r3": "5회차 r3: railforum 단독(근거 중간 하나) → 둘째 근거 공식 역 일람 확보, 「근거 중간 하나」 표시를 걷어도 됨: 鉄道省『鉄道停車場一覧』大正15年(1926) https://dl.ndl.go.jp/pid/1020981/1/217 (lab 전문 OCR, 좌표로 같은 행 확인) 「唐原 とうのはる」, 앞뒤 행에 이웃 和白 (높음) ; 鉄道省『鉄道停車場一覧』昭和2年(1927) https://dl.ndl.go.jp/pid/1025500/1/228 (lab 전문 OCR, 좌표로 같은 행 확인) 「唐原 とうのはる」, 앞뒤 행에 이웃 和白 (높음). 옛 가나 표기(ゐ·ゑ·を·ぢ·づ·やう 등)는 현대 표기와 같은 읽기 (audit5 r3_names 2026-11-25)"},
@@ -3562,7 +3560,6 @@
 "神宮東門": {"kana": "じんぐうひがしもん", "why": "읽기: 근거 중간 하나(둘째 근거 못 찾음, 사용자 결정 2026-11-23 railforum 단독 규칙): railforum 私鉄国鉄停車場一覧 1910年代·1920年代·1930年代·1940年代·大正時代·明治時代·昭和時代: 「神宮東門 じんぐうひがしもん」(이웃 熱田伝馬町) (칸 넘침 다음 줄 이어붙임) (5회차 신뢰도 전수 R3_out 2026-11-24) / 둘째 근거(7회차 2026-11-29): OpenStreetMap 카나 표기 「神宮東門 じんぐうひがしもん」(OSM node/1629912627 神宮東門 traffic_signals じんぐうひがしもん Jingū Higashimon (0.2 km))"},
 "沢上車庫前": {"kana": "さわかみしゃこまえ", "why": "읽기: 근거 둘(8회차): railforum 私鉄国鉄停車場一覧 1910年代·1920年代·1930年代·1950年代·大正時代·昭和時代: 「沢上車庫前 さわかみしゃこまえ」(이웃 高蔵) (칸 넘침 다음 줄 이어붙임) (5회차 신뢰도 전수 R3_out 2026-11-24) / 둘째 근거: 주소 베이스 레지스트리(디지털청, Geolonia v2 사본) 愛知県_名古屋市熱田区 「沢上 サワカミ」 「沢上 さわかみ (0.17 km)」 ; 주소 베이스 레지스트리(디지털청, Geolonia v2 사본) 愛知県_名古屋市熱田区 「沢上 サワカミ」 「沢上 さわかみ (0.17 km)」 (8회차 B)"},
 "木流": {"kana": "きながし", "why": "읽기: 근거 둘(8회차): railforum 私鉄国鉄停車場一覧 1910年代·大正時代·明治時代: 「木流 きながし」(목록 이웃 若松(=会津若松 옛 이름)) / DB 이웃 이름이 목록과 달라 자동 대조에서 빠졌던 것을 손으로 확인 (5회차 신뢰도 전수 R3_out 2026-11-24) / 둘째 근거: 주소 베이스 레지스트리(디지털청, Geolonia v2 사본) 福島県_会津若松市  「西木流 ニシキナガシ」 「木流 きながし (4.52 km)」 ; 주소 베이스 레지스트리(디지털청, Geolonia v2 사본) 福島県_会津若松市  「西木流 ニシキナガシ」 「木流 きながし (4.52 km)」 (8회차 B)"},
-"志田浜乗車場": {"kana": "しだはま", "why": "읽기: 근거 둘(8회차): railforum 私鉄国鉄停車場一覧 1960年代: 「志田浜乗車場 しだはま」(이웃 上戸) (5회차 신뢰도 전수 R3_out 2026-11-24) / 둘째 근거: 駅データ 「志田浜 しだはま」(같은 자리) 「志田浜 しだはま」 (8회차 B)"},
 "旗屋町": {"kana": "はたやちょう", "why": "읽기: 확정(5회차 R1 2026-11-24, 둘째 근거: railforum: railforum 『昭和時代』기간 목록(r5 추출 showa.txt) 행58110 「はたやちょう」(上前津/菖蒲池 사이) (중간, 같은 사이트 목록은 하나로 셈) / 『車内サービス研究』(電気公論社 1934) NDL https://dl.ndl.go.jp/pid/1224434/1/125 스니펫(送信 자료, 스니펫만 봄) 「ふなかた しろとりばし しろとりちよう はたやちよう」 — 名古屋 築港線): railforum 私鉄国鉄停車場一覧 1940年代: 「旗屋町 はたやちょう」(이웃 菖蒲池) (5회차 신뢰도 전수 R3_out 2026-11-24)"},
 "白鳥町": {"kana": "しらとりちょう", "why": "읽기: 근거 중간 하나(둘째 근거 못 찾음, 사용자 결정 2026-11-23 railforum 단독 규칙): railforum 私鉄国鉄停車場一覧 1910年代·1920年代·1930年代·大正時代·昭和時代: 「白鳥町 しらとりちょう」(이웃 白鳥橋) (칸 넘침 다음 줄 이어붙임) (5회차 신뢰도 전수 R3_out 2026-11-24)"},
 "新宿": {"kana": "しんしゅく", "why": "읽기: 근거 둘(8회차): railforum 私鉄国鉄停車場一覧 1910年代·1920年代·大正時代·明治時代: 「新宿 しんしゅく」(川崎市 행, 목록 이웃 六郷橋·川崎·八幡塚(京浜電気鉄道) — 横浜市電 新宿과 구별) / DB 이웃 이름이 목록과 달라 자동 대조에서 빠졌던 것을 손으로 확인 (5회차 신뢰도 전수 R3_out 2026-11-24) / 둘째 근거: Wikidata P1814 Q11437854 「大田区立新宿小学校 おおたくりつ しんしゅくしょうがっこう」 「大田区立新宿小学校 おおたくりつ しんしゅくしょうがっこう (3.01 km)」 ; Wikidata P1814 Q115299539 「新宿稲荷神社 しんしゅくいなりじんじゃ」 「新宿稲荷神社 しんしゅくいなりじんじゃ (3.05 km)」 (8회차 B)"},
@@ -3636,5 +3633,12 @@
 "塩小路@l_keihan_main_line": {"kana": "しおこうじ", "why": "읽기: railforum 明治·大正時代 停車場一覧 「塩小路 しおこうじ」(京都市東山区 행, 東福寺–七条 사이, 중간 하나) (8회차 2026-12-01)"},
 "橋本町@l_koya_line": {"kana": "はしもとちょう", "why": "읽기: railforum 大正時代 停車場一覧 「橋本町(臨) はしもとちょ(う) 1915.04.02」(중간) + Wikidata 伊都郡 橋本町 「はしもとちょう」(중간, 독립; 옛 자치체 이름) (8회차 2026-12-01)"},
 "海岸@l_keikyu_main_line": {"kana": "かいがん", "why": "읽기: 근거 둘: railforum 私鉄国鉄停車場一覧 meiji 「海岸 かいがん 停留 1901.02.01」(중간; 연구 자료 디스크 audit5/conf/R3_out/evidence/railforum/meiji.txt:3415) / 사전 「海岸」 읽기는 かいがん 하나(보통 낱말) (8회차 2026-12-01)"},
-"小倉町@l_nikko_line": {"kana": "おぐらちょう", "why": "읽기: 근거 중간 하나(둘째 근거 못 찾음, railforum 단독 규칙): railforum 私鉄国鉄停車場一覧 showa 「小倉町 おぐらちょう 下野電気鉄道 1929.07.07」(중간; 연구 자료 디스크 r5/out_misc/dl/rf_period/showa.txt:11188) (8회차 2026-12-01)"}
+"小倉町@l_nikko_line": {"kana": "おぐらちょう", "why": "읽기: 근거 중간 하나(둘째 근거 못 찾음, railforum 단독 규칙): railforum 私鉄国鉄停車場一覧 showa 「小倉町 おぐらちょう 下野電気鉄道 1929.07.07」(중간; 연구 자료 디스크 r5/out_misc/dl/rf_period/showa.txt:11188) (8회차 2026-12-01)"},
+"寺町@l_amagi_line_nishi_nippon": {"kana": "てらまち", "why": "읽기: 근거 중간 하나(둘째 근거 못 찾음, railforum 단독 규칙): railforum 私鉄国鉄停車場一覧 showa 「寺町 てらまち 福岡久留米市 ~1939」 (중간; 연구 원자료 audit7/D_readings_dates evidence/railforum_parsed showa p1756) (9회차 2026-12-03 DB-06)"},
+"中学校前@l_densha_line_niigata": {"kana": "ちゅうがっこうまえ", "why": "읽기: 근거 중간 하나(둘째 근거 못 찾음, railforum 단독 규칙): railforum 私鉄国鉄停車場一覧 showa 「中学校前 ちゅうがっこうまえ 新潟市 1935.06.27~1944.09.01」 (중간; 연구 원자료 audit7/D_readings_dates evidence/railforum_parsed showa p725·726) (9회차 2026-12-03 DB-06)"},
+"八幡@l_awaji_kotsu_line": {"kana": "やわた", "why": "읽기: 근거 중간 하나(둘째 근거 못 찾음, railforum 단독 규칙): railforum 私鉄国鉄停車場一覧 showa 「八幡 やわた 兵庫三原郡南淡町 ~1933.04」 (중간; 연구 원자료 audit7/D_readings_dates evidence/railforum_parsed showa p1562) (9회차 2026-12-03 DB-06)"},
+"東八事@l_yagoto_line": {"kana": "ひがしやごと", "why": "읽기: 근거 중간 하나(둘째 근거 못 찾음, railforum 단독 규칙): railforum 私鉄国鉄停車場一覧 showa 「東八事(共同墓地)(大久手) ひがしやごと(きょうどうぼち) 名古屋市 1929.06.01~1931.11.25」 (중간; 연구 원자료 audit7/D_readings_dates evidence/railforum_parsed showa p1160·1161) (9회차 2026-12-03 DB-06)"},
+"陸軍病院前@l_tramway_kureha_line": {"kana": "りくぐんびょういんまえ", "why": "읽기: 근거 중간 하나(둘째 근거 못 찾음, railforum 단독 규칙): railforum 私鉄国鉄停車場一覧 showa 「陸軍病院前 りくぐんびょういんまえ 富山市 1937.04.07~」 (중간; 연구 원자료 audit7/D_readings_dates evidence/railforum_parsed showa p767·769) (9회차 2026-12-03 DB-06)"},
+"日置通八丁目@l_sasashima_line": {"kana": "ひおきどおりはっちょうめ", "why": "읽기: 근거 중간 하나(둘째 근거 못 찾음, railforum 단독 규칙): railforum 私鉄国鉄停車場一覧 showa 「日置通八丁目 ひおきどおりはっちょうめ 名古屋市中村区 1940.05.28~1943」 (중간; 연구 원자료 audit7/D_readings_dates evidence/railforum_parsed showa p1147) (9회차 2026-12-03 DB-06)"},
+"姥ヶ谷@l_enoshima_electric_railway_line": {"kana": "うばがやつ", "why": "읽기: 근거 중간 하나(둘째 근거 못 찾음, railforum 단독 규칙): railforum 私鉄国鉄停車場一覧 showa 「姥ヶ谷 うばがやつ 鎌倉市 1928.07.01~1945.04.28」 (중간; 연구 원자료 audit7/D_readings_dates evidence/railforum_parsed showa p705·708·709) (9회차 2026-12-03 DB-06)"}
 }

@@ -182,7 +182,8 @@ INST=sorted((('病院','びょういん','byoin'),('市役所','しやくしょ'
             key=lambda t:len(t[0]),reverse=True)
 def mae(ja,kana,known):
     """〇〇前 정류장 → 「〇〇-mae」(앞에 하이픈이 있어도 붙인다, 공식 이름 16/28). 駅前는 ekimae가 먼저 다룬다"""
-    if len(ja)<2 or not ja.endswith('前') or not kana.endswith('まえ') or ja.endswith('駅前'):return None
+    # 두 글자 이름(松前·苫前·宮前)은 「X의 앞」이 아니라 지명이라 나누지 않는다. 공식 두 글자 이름도 붙여 쓴다(Omae·Yamamae·Kuramae) (9회차 N05)
+    if len(ja)<3 or not ja.endswith('前') or not kana.endswith('まえ') or ja.endswith('駅前'):return None
     bj,bk=ja[:-1],kana[:-2]
     # 이름 전체가 시설 낱말이면 나누지 않는다(市役所前 → Shiyakusho-mae, 大学前 → Daigaku-mae)
     if any(bj==wj and bk==wk for wj,wk,_ in INST):return f"{place(bj,bk,known)}-mae"
@@ -318,6 +319,10 @@ def fix_nodes(names):
         if x.get('source')!='rule':continue
         if j_ and k_:
             made=fix_station(j_,k_,x['text'],known,keep)
+            # 이 행은 생성 때 이미 한 번 규칙을 거쳤다. 외래어 낱말이 든 이름은 그때 영어 낱말(Arena·Center)이 됐는데, 그 글자로 다시 넣으면 외래어 규칙이
+            # 읽기 로마자를 못 찾아 넘기고 뒤 규칙(-mae)이 읽기 로마자로 덮는다(函館アリーナ前 → Hakodatearina-mae). 다시 만든 값에서 그 영어 낱말이 사라지면
+            # 생성 때 값(Hakodate Arena-mae)을 그대로 둔다. 낱말이 남는 값(スポーツセンター前 Sports Center-mae: 공식 이름 바탕으로 나뉨)은 다시 만든 값을 쓴다 (9회차 N01)
+            if made and any(KATAKANA[w].lower() in x['text'].lower() and KATAKANA[w].lower() not in made.lower() for w in KATA_WORDS if w in plainja(j_)):made=None
             if made:x['text']=made
     for x in rows:x.pop('_jawiki',None)
     return translated

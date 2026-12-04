@@ -59,23 +59,59 @@ void main() {
 
     test('파일의 모든 행이 로컬보다 늦지 않으면 무변경', () {
       expect(
-        mergeChangesNothing(fileStamps: {'a': 1, 'b': 2}, localStamps: {'a': 1, 'b': 3, 'c': 9}),
+        mergeChangesNothing(
+          incoming: [ride('a', updatedAt: 1), ride('b', updatedAt: 2)],
+          localStamps: {'a': 1, 'b': 3, 'c': 9},
+          now: 100,
+        ),
         isTrue,
       );
     });
 
     test('로컬에 없는 행이 있으면 변경', () {
-      expect(
-        mergeChangesNothing(fileStamps: {'a': 1}, localStamps: const {}),
-        isFalse,
-      );
+      expect(mergeChangesNothing(incoming: [ride('a', updatedAt: 1)], localStamps: const {}, now: 100), isFalse);
     });
 
     test('파일이 더 새로우면 변경', () {
-      expect(
-        mergeChangesNothing(fileStamps: {'a': 7}, localStamps: {'a': 5}),
-        isFalse,
-      );
+      expect(mergeChangesNothing(incoming: [ride('a', updatedAt: 7)], localStamps: {'a': 5}, now: 100), isFalse);
+    });
+  });
+
+  group('삭제한 기록의 보존', () {
+    const day = 24 * 60 * 60 * 1000;
+    const now = 1000 * day;
+
+    test('삭제 뒤 30일 동안만 되살릴 수 있다', () {
+      expect(restoreDays, 30);
+      expect(isRestorable(ride('r'), now: now), isFalse, reason: '지우지 않은 기록은 되살릴 것이 아니다');
+      expect(isRestorable(ride('r', deletedAt: now), now: now), isTrue);
+      expect(isRestorable(ride('r', deletedAt: now - 30 * day + 1), now: now), isTrue);
+      expect(isRestorable(ride('r', deletedAt: now - 30 * day), now: now), isFalse);
+      expect(restoreCutoff(now), now - 30 * day);
+    });
+
+    test('삭제 표시는 365일이 지나면 지워도 된다', () {
+      expect(tombstoneDays, 365);
+      expect(isExpiredTombstone(ride('r'), now: now), isFalse);
+      expect(isExpiredTombstone(ride('r', deletedAt: now - 365 * day + 1), now: now), isFalse);
+      expect(isExpiredTombstone(ride('r', deletedAt: now - 365 * day), now: now), isTrue);
+      expect(tombstoneCutoff(now), now - 365 * day);
+    });
+
+    test('기간이 지난 삭제 표시는 로컬에 없으면 받지 않는다', () {
+      final expired = ride('r', updatedAt: 50, deletedAt: now - 365 * day);
+      expect(incomingRowWins(local: null, incoming: expired, now: now), isFalse);
+      expect(mergeChangesNothing(incoming: [expired], localStamps: const {}, now: now), isTrue);
+      // 기간 안의 삭제 표시는 받는다. 옛 백업이 그 기록을 되살리지 못하게 막는 것이 이 행이다
+      final kept = ride('r', updatedAt: 50, deletedAt: now - 365 * day + 1);
+      expect(incomingRowWins(local: null, incoming: kept, now: now), isTrue);
+    });
+
+    test('로컬에 그 행이 살아 있으면 기간이 지난 삭제도 시각으로 가린다', () {
+      final expired = ride('r', updatedAt: 50, deletedAt: now - 400 * day);
+      expect(incomingRowWins(local: 40, incoming: expired, now: now), isTrue);
+      expect(incomingRowWins(local: 50, incoming: expired, now: now), isFalse);
+      expect(mergeChangesNothing(incoming: [expired], localStamps: {'r': 40}, now: now), isFalse);
     });
   });
 

@@ -62,6 +62,11 @@ final class NameBook {
   }
 }
 
+/// 팩에 그 표·열이 있는지 물은 답. 연결(세션)마다 한 번만 묻는다: 팩은 세션 동안 바뀌지 않는데
+/// 노선 화면 하나가 같은 물음을 계통 수의 몇 배만큼 되풀이했다 (9회차 앱 2차 점검 B01).
+/// 읽는 객체는 언어마다 새로 만들어지므로 답은 DB 객체에 매단다. 물음 자체를 없애는 일(팩 계약)은 따로다.
+final _probes = Expando<Map<String, bool>>('pack probes');
+
 /// 데이터 팩을 읽는 쿼리. 앱 코드는 `node`가 아니라 `node_public`을 읽는다.
 final class PackReader {
   const PackReader(this._db, {this.languages = koreanFirst});
@@ -169,11 +174,21 @@ final class PackReader {
     );
   }
 
-  Future<bool> _hasNames(String table) async =>
-      await _db
-          .customSelect("SELECT 1 FROM names.sqlite_master WHERE type = 'table' AND name = ?", variables: [Variable(table)])
-          .getSingleOrNull() !=
-      null;
+  /// 답(값)만 남긴다. 진행 중인 Future를 남기면 그 Future를 만든 쪽이 끝내 주지 않을 때 뒤의 물음이 모두 멈춘다.
+  /// 답이 오기 전에 겹친 물음은 한 번 더 묻고, 실패한 물음은 남지 않는다.
+  Future<bool> _probe(String key, Future<bool> Function() ask) async {
+    final asked = _probes[_db] ??= {};
+    return asked[key] ??= await ask();
+  }
+
+  Future<bool> _hasNames(String table) => _probe(
+        'names.$table',
+        () async =>
+            await _db
+                .customSelect("SELECT 1 FROM names.sqlite_master WHERE type = 'table' AND name = ?", variables: [Variable(table)])
+                .getSingleOrNull() !=
+            null,
+      );
 
   /// 내보내기가 쓰는 일본어 공식명. `export_name`이 있으면 그것을 쓴다: 숨은 노드, 역 이전의 옛 역 (DESIGN §10.3).
   Future<ExportNames> exportNames() async {
@@ -373,6 +388,28 @@ final class PackReader {
     };
   }
 
+  /// 여러 물음의 역 이름을 한 문장으로 읽는다. 답은 물음 차례대로이고, 물음마다 [nodeNames]를 부른 것과 같다.
+  /// CSV 가져오기가 행마다 이름을 따로 읽지 않게 한다 (9회차 앱 2차 점검 B08). 계통 한정 이름은 다루지 않는다.
+  Future<List<Map<String, String>>> nodeNamesFor(List<({Iterable<String> ids, String? lineId, String? date})> asks) async {
+    final all = {for (final ask in asks) ...ask.ids}.toList();
+    final grouped = <String, Map<String, List<NameRow>>>{};
+    // SQLite는 한 문장의 변수 수에 한도가 있다
+    for (var start = 0; start < all.length; start += 500) {
+      grouped.addAll(await _nameRows('node', all.sublist(start, start + 500 > all.length ? all.length : start + 500)));
+    }
+    return [
+      for (final ask in asks)
+        {
+          for (final id in ask.ids.toSet())
+            id: languages
+                    .map((lang) => pickName(grouped[id]?[lang] ?? const [], lineId: ask.lineId, date: ask.date))
+                    .nonNulls
+                    .firstOrNull ??
+                id,
+        },
+    ];
+  }
+
   /// 그날 일본어 역 이름의 읽기(히라가나). [nodeNames]가 고르는 일본어 행의 읽기이고, 한자가 섞인 이름만 넣는다.
   /// 읽기 근거가 없는 역(아주 옛 폐역 등)은 빠진다. 일본어판 노선 일람이 이름 옆에 단다. 지도에는 달지 않는다.
   Future<Map<String, String>> nodeReadings(
@@ -409,14 +446,9 @@ final class PackReader {
     return out;
   }
 
-  Future<bool> _hasNamesTable(String table) async =>
-      (await _db.customSelect("SELECT 1 FROM names.sqlite_master WHERE type = 'table' AND name = ?",
-              variables: [Variable.withString(table)]).get())
-          .isNotEmpty;
-
   /// 계통 한정 이름 행. 표가 없는 옛 판이면 비어 있다
   Future<Map<String, Map<String, List<NameRow>>>> _routeNameRows(String routeId, List<String> ids) async {
-    if (ids.isEmpty || !await _hasNamesTable('name_route')) return const {};
+    if (ids.isEmpty || !await _hasNames('name_route')) return const {};
     final rows = await _db.customSelect(
       'SELECT entity_id, lang, text, kana, line_id, valid_from, valid_to FROM names.name_route '
       "WHERE entity_type = 'node' AND route_id = ? AND entity_id IN (${List.filled(ids.length, '?').join(',')})",
@@ -436,9 +468,9 @@ final class PackReader {
   Future<Map<String, String>> pastTempMarks(Iterable<String> ids, String lineId, {String? routeId}) async {
     final list = ids.toSet().toList();
     if (list.isEmpty) return const {};
-    if (!await _hasNamesTable('stop_mark')) return const {};
+    if (!await _hasNames('stop_mark')) return const {};
     final marks = List.filled(list.length, '?').join(',');
-    final routed = routeId != null && await _hasNamesTable('stop_mark_route');
+    final routed = routeId != null && await _hasNames('stop_mark_route');
     final rows = await _db.customSelect(
       'SELECT node_id, kind, valid_from, valid_to FROM names.stop_mark '
       'WHERE line_id = ? AND node_id IN ($marks)'
@@ -669,11 +701,14 @@ final class PackReader {
     };
   }
 
-  Future<bool> _hasTable(String name) async => (await _db.customSelect(
-        "SELECT 1 FROM master.sqlite_master WHERE type = 'table' AND name = ?",
-        variables: [Variable.withString(name)],
-      ).get())
-          .isNotEmpty;
+  Future<bool> _hasTable(String name) => _probe(
+        'master.$name',
+        () async => (await _db.customSelect(
+          "SELECT 1 FROM master.sqlite_master WHERE type = 'table' AND name = ?",
+          variables: [Variable.withString(name)],
+        ).get())
+            .isNotEmpty,
+      );
 
   /// 승계 켬일 때 그 계통에서 정차역으로 보이는 국철 시대 폐역. 계통 순번 → 정차 기간 (DESIGN §2.9 E)
   Future<Map<int, NetPeriod>> carryoverStops(String routeId) async {
@@ -695,10 +730,7 @@ final class PackReader {
 
   /// 그 계통의 병주 토막 (DESIGN §8.1). 이 표가 없는 옛 판이면 없다.
   Future<List<ParallelRun>> routeParallels(String routeId) async {
-    final has = await _db.customSelect(
-      "SELECT 1 FROM master.sqlite_master WHERE type = 'table' AND name = 'route_parallel'",
-    ).get();
-    if (has.isEmpty) return const [];
+    if (!await _hasTable('route_parallel')) return const [];
     // 옛 팩에는 same_licence 칸이 없다 (2026-11-30)
     final hasSame = await _hasColumn('route_parallel', 'same_licence');
     final rows = await _db.customSelect(
@@ -785,11 +817,14 @@ final class PackReader {
     };
   }
 
-  Future<bool> _hasColumn(String table, String column) async => (await _db.customSelect(
-        "SELECT 1 FROM pragma_table_info(?, 'master') WHERE name = ?",
-        variables: [Variable.withString(table), Variable.withString(column)],
-      ).get())
-          .isNotEmpty;
+  Future<bool> _hasColumn(String table, String column) => _probe(
+        'master.$table.$column',
+        () async => (await _db.customSelect(
+          "SELECT 1 FROM pragma_table_info(?, 'master') WHERE name = ?",
+          variables: [Variable.withString(table), Variable.withString(column)],
+        ).get())
+            .isNotEmpty,
+      );
 
   /// 그 역들에서 갈라지던 열람 전용 노선.
   /// [routes]를 주면 그 계통들에서 갈라지던 것만 고른다(archive_branch: 그 역에 함께 있던 재래선 계통).

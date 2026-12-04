@@ -381,6 +381,126 @@ void main() {
     });
   });
 
+  group('병합 직전 스냅샷', () {
+    PremergeSnapshot snapshotOn(Device on) =>
+        PremergeSnapshot(folder: folder, records: on.store, edition: '2026-11-02', appBuild: 1, now: () => clock.value);
+
+    BackupRestore restoreOn(Device on, {bool withFolder = true}) =>
+        BackupRestore(folder: folder, records: on.store, premerge: withFolder ? snapshotOn(on) : null);
+
+    /// 같은 ID에 늦은 시각과 삭제 표시를 단 파일. 받은 파일이 시각을 속인 경우다.
+    Future<String> planted(Device on, {String name = 'noriori-0999.json'}) async {
+      final now = await on.store.snapshot();
+      final contents = BackupContents(
+        trips: const [],
+        rides: [
+          for (final ride in now.rides) ride.stamped(clock.value + 100000).withDeletedAt(clock.value + 100000) as Ride,
+        ],
+        visits: const [],
+      );
+      await folder.write(
+        name,
+        BackupFile(
+          header: BackupHeader(userVersion: 1, edition: 'e', appBuild: 1, exportedAt: clock.value),
+          contents: contents,
+        ).encode(),
+      );
+      return name;
+    }
+
+    Future<List<String>> snapshots() async => [
+          for (final name in await folder.names())
+            if (isPremergeBackup(name)) name,
+        ];
+
+    test('병합 전에 지금 기록을 폴더에 남긴다', () async {
+      await device.save(sampleRide('r', note: '내 기록'));
+      final name = await planted(device);
+      clock.value += 10;
+      final outcome = await restoreOn(device).merge(name) as RestoreMerged;
+      expect(outcome.taken, 1);
+      expect((await device.store.ride(const RideId('r')))!.isDeleted, isTrue);
+      expect(outcome.premerge, 'noriori-${clock.value}-premerge.json');
+      expect(await snapshots(), [outcome.premerge]);
+      final kept = BackupFile.decode((await folder.read(outcome.premerge!))!);
+      expect(kept.header.exportedAt, clock.value);
+      expect(kept.contents.rides.single.note, '내 기록');
+      expect(kept.contents.rides.single.isDeleted, isFalse);
+    });
+
+    test('회전은 스냅샷을 다음 3번 동안 지우지 않고 보통 파일 3개도 그대로 둔다', () async {
+      await device.save(sampleRide('r'));
+      for (var i = 0; i < 4; i++) {
+        await edited(device, i);
+      }
+      final name = await planted(device, name: 'noriori-1001.json');
+      clock.value += 10;
+      final outcome = await restoreOn(device).merge(name) as RestoreMerged;
+      final snapshot = outcome.premerge!;
+      Future<int> plain() async =>
+          (await folder.names()).where((n) => !isPremergeBackup(n) && n != name).length;
+      for (var i = 0; i < premergeHeldRotations; i++) {
+        final report = await edited(device, 100 + i);
+        expect(report.written, isTrue);
+        expect(report.deleted, isNot(contains(snapshot)));
+        expect(await snapshots(), [snapshot], reason: '${i + 1}번째 회전');
+        expect(await plain(), 3);
+      }
+      final report = await edited(device, 200);
+      expect(report.deleted, contains(snapshot));
+      expect(await snapshots(), isEmpty);
+      expect(await plain(), 3);
+    });
+
+    test('빈 DB, 바뀔 것이 없는 병합, 폴더가 없는 기기는 스냅샷을 쓰지 않는다', () async {
+      await device.save(sampleRide('r'));
+      await backup(device);
+      final name = (await folder.names()).single;
+      // 바뀔 것이 없다
+      expect(((await restoreOn(device).merge(name)) as RestoreMerged).premerge, isNull);
+      // 재설치 직후의 빈 DB는 지킬 기록이 없다
+      final next = reinstall('b');
+      final first = await restoreOn(next).merge(name) as RestoreMerged;
+      expect(first.taken, 1);
+      expect(first.premerge, isNull);
+      // 폴더를 고르지 않았다
+      final bad = await planted(next);
+      final merged = await restoreOn(next, withFolder: false).merge(bad) as RestoreMerged;
+      expect(merged.taken, 1);
+      expect(merged.premerge, isNull);
+      expect(await snapshots(), isEmpty);
+    });
+
+    test('스냅샷을 쓰지 못해도 병합은 하고 잘린 파일은 남기지 않는다', () async {
+      await device.save(sampleRide('r'));
+      final name = await planted(device);
+      folder.truncateWrites = true;
+      final outcome = await restoreOn(device).merge(name) as RestoreMerged;
+      expect(outcome.taken, 1);
+      expect(outcome.premerge, isNull);
+      expect(await snapshots(), isEmpty);
+      folder.truncateWrites = false;
+      await device.save(sampleRide('s'));
+      final again = await planted(device, name: 'noriori-0998.json');
+      folder.failWrites = true;
+      final second = await restoreOn(device).merge(again) as RestoreMerged;
+      expect(second.taken, greaterThan(0));
+      expect(second.premerge, isNull);
+    });
+
+    test('스냅샷은 자동 백업과 복원 목록에서 보통 백업 파일로 읽힌다', () async {
+      await device.save(sampleRide('r'));
+      final name = await planted(device);
+      clock.value += 10;
+      final outcome = await restoreOn(device).merge(name) as RestoreMerged;
+      final report = await backup(device);
+      expect(report.unreadable, isEmpty);
+      expect(report.needsMerge, isEmpty, reason: '스냅샷은 지금 기록보다 옛것이라 병합을 묻지 않는다');
+      final list = await restoreOn(device).candidates();
+      expect(list.singleWhere((c) => c.name == outcome.premerge).state, CandidateState.ready);
+    });
+  });
+
   group('병합', () {
     Future<BackupContents> fileOf(Device on) async => on.store.snapshot();
 

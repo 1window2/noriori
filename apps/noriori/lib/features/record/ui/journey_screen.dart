@@ -126,7 +126,7 @@ class _LegRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final names = ref.watch(_legNames((leg.from, leg.to))).value ?? const <String, String>{};
+    final names = ref.watch(legNamesProvider((leg.from, leg.to))).value ?? const <String, String>{};
     final estimated = ref.watch(networkProvider).kmEstimatedBetween(leg.lineId, leg.from, leg.to);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 24),
@@ -136,10 +136,6 @@ class _LegRow extends ConsumerWidget {
     );
   }
 }
-
-final _legNames = FutureProvider.autoDispose.family<Map<String, String>, (String, String)>(
-  (ref, pair) => ref.watch(packReaderProvider).nodeNames([pair.$1, pair.$2]),
-);
 
 class _StationPicker extends ConsumerStatefulWidget {
   const _StationPicker();

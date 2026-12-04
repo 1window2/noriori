@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
@@ -9,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../app/session_providers.dart';
 import '../platform/channel_backup_folder.dart';
+import '../../../app/log.dart';
 
 export 'package:noriori_core/noriori_core.dart' show BackupNotice;
 export 'package:noriori_store/noriori_store.dart'
@@ -98,7 +98,7 @@ final class BackupController extends Notifier<BackupState> {
       folder = await ref.read(backupFolderProvider).status();
     } on Object catch (e) {
       // 폴더 상태를 못 읽으면 백업이 도는지 알 수 없다. 지도 홈에 실패로 알린다
-      debugPrint('백업 폴더 상태 실패: $e');
+      logFailure('백업 폴더 상태 실패', e);
       state = const BackupState(failed: true);
       return;
     }
@@ -133,6 +133,8 @@ final class BackupController extends Notifier<BackupState> {
     state = state.copyWith(running: true);
     final now = ref.read(nowProvider);
     try {
+      // 삭제한 기록의 정리가 먼저다. 정리가 실패해도 백업은 쓴다
+      await ref.read(retentionProvider.future).then<void>((_) {}, onError: (Object error) => logFailure('삭제한 기록 정리 실패', error));
       final report = await folders.keepAlive(
         () => AutoBackup(
           folder: folders,
@@ -164,9 +166,24 @@ final class BackupController extends Notifier<BackupState> {
     }
   }
 
+  /// 병합 직전 스냅샷을 쓰는 길 (ARCHITECTURE §3.7). 폴더를 고르지 않았거나 권한을 잃었으면 null이다.
+  PremergeSnapshot? get premerge {
+    final folder = state.folder;
+    if (folder == null || !folder.granted) return null;
+    final session = ref.read(sessionProvider);
+    return PremergeSnapshot(
+      folder: ref.read(backupFolderProvider),
+      records: session.records,
+      edition: session.pack.edition,
+      appBuild: session.appBuild,
+      now: ref.read(nowProvider),
+    );
+  }
+
   BackupRestore get _restore => BackupRestore(
         folder: ref.read(backupFolderProvider),
         records: ref.read(sessionProvider).records,
+        premerge: premerge,
       );
 
   Future<List<BackupCandidate>> candidates() => _restore.candidates();

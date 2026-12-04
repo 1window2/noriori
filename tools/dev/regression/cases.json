@@ -1,6 +1,8 @@
 {
-"설명": "전수 대조 지적과 그 뒤 고친 것의 회귀 대조표. tools/dev/regression/run.py가 빌드 뒤 대조해 아직 남은 사례를 센다. 사례의 종류(kind)와 칸은 run.py judge()에 적혀 있다. 「(…)」로 적힌 기대값은 자리표시라 그쪽은 판정하지 않는다. normal이 있는 사례는 규칙상 정상이라 세지 않는다. 의도적으로 고치지 않는 사례는 normal에 사유를 적는다. same_as는 같은 내용이라 합친 지적 번호다. check 사례가 사용자 결정이 허용한 경고 검사(run.py RULE_OK)에만 걸리면 규칙상 정상으로 본다",
+"설명": "전수 대조 지적과 그 뒤 고친 것의 회귀 대조표. tools/dev/regression/run.py가 빌드 뒤 대조해 아직 남은 사례를 센다. 사례의 종류(kind)와 칸은 run.py judge()에 적혀 있다. 「(…)」로 적힌 기대값은 자리표시라 그쪽은 판정하지 않는다. 이 표에는 지금 지켜야 하는 판정만 둔다: 규칙·결정이 바뀌어 규칙상 정상으로 닫은 사례는 여기에 normal 칸으로 두지 않고 사유와 함께 docs/research/regression-cases-archive.json(normal 절)으로 옮긴다. 판정 내용(kind와 대상·기대 값)이 같은 사례는 하나만 두고 합친 지적 번호를 same_as에 적는다(둘 다 run.py가 막는다). check 사례가 사용자 결정이 허용한 경고 검사(run.py RULE_OK)에만 걸리면 규칙상 정상으로 본다",
 "만든_방법": "1·2회차 사례는 그때의 지적과 감사 결과로 만들었고, 3회차부터는 고칠 때마다 손으로 더한다. 새 사례는 끝에 붙인다",
+"감시_기준": 13,
+"감시_설명": "ids가 빈 check 사례(그 꼴을 잡는 검사가 생겼다는 감시 사례)가 경고·보고 단계 검사에 아직 걸려 있는 수. data_hits가 있으면 그 대상이 걸려 있을 때, 없으면 검사 건수가 0이 아닐 때 감시 중이다. run.py가 이 수를 넘으면 실패한다. 줄면 기준을 내린다 (9회차 A02)",
 "cases": [
 {
 "id": "chubu_1-03",
@@ -78,17 +80,6 @@
 "cause": "K11",
 "kind": "name",
 "node": "n_cross_bay_mae",
-"text": "西新湊",
-"valid_to": "2023-09-01",
-"line": null,
-"note_r3": "3회차 chubu_3-09: 위키 万葉線 年表 2023-09-01 개칭일로 끝을 정확히 함(8회차 W2)"
-},
-{
-"id": "chubu_3-030",
-"round": 2,
-"cause": "K11",
-"kind": "name",
-"node": "n_cross_bay_mae",
 "text": "新湊市役所前",
 "valid_to": "2005-11-01",
 "line": null
@@ -132,17 +123,6 @@
 "text": "江波口",
 "valid_to": "1963-XX-XX",
 "line": null
-},
-{
-"id": "chugoku_shikoku_1-019",
-"round": 2,
-"cause": "K11",
-"kind": "name",
-"node": "n_dentetsu_izumoshi",
-"text": "出雲市",
-"valid_to": "1964-04-01",
-"line": null,
-"normal": "1964-04-01 전 一畑 出雲市는 国鉄 出雲市와 共同駅이라 n_izumoshi(지금 이름 出雲市)에 서고 n_dentetsu_izumoshi에는 그 기간 이름 행이 없다 (나뉜 역 규칙 사용자 결정 2026-11-16, 11회차 S1)"
 },
 {
 "id": "chugoku_shikoku_1-020",
@@ -1539,17 +1519,7 @@
 "valid_from": null,
 "valid_to": "1953-07-01"
 },
-{
-"note": "1966-05-31(노선 문서 연표)에서 1967-04-01로: 寺泊新道駅 rev102175393 「1967年4月1日：寺泊駅に改称」(読売新聞 1967-03-18 「寺泊駅」と改名 인용) (8회차 2026-12-02)",
-"id": "chubu_2-23",
-"round": 2,
-"cause": "K25",
-"kind": "name",
-"node": "n_teradomari_shindo",
-"text": "寺泊新道",
-"valid_from": null,
-"valid_to": "1967-04-01"
-},
+{"note": "1966-05-31(노선 문서 연표)에서 1967-04-01로: 寺泊新道駅 rev102175393 「1967年4月1日：寺泊駅に改称」(読売新聞 1967-03-18 「寺泊駅」と改名 인용) (8회차 2026-12-02)", "id": "chubu_2-23", "round": 2, "cause": "K25", "kind": "name", "node": "n_teradomari_shindo", "text": "寺泊新道", "valid_from": null, "valid_to": "1967-04-01", "same_as": ["r8-r9-346"]},
 {
 "id": "kanto_3-11",
 "round": 2,
@@ -2004,17 +1974,6 @@ null
 "was_normal": "狩留賀浜仮停車場은 n_karugahama_old(옛 자리 노드)로 따로 있음: 정차 [1928-07-10,194X)·[1952-XX,1967-08-01) rinji. 1952 재개는 위키 かるが浜駅 「接収解除に伴い…再開」. 1950 뒤 기간은 사례와 같음. 사례 node n_karugahama(1999~ JR かるが浜)는 다른 역 (6회차 근거 조사 2026-11-14; r6out/B)"
 },
 {
-"id": "chugoku_shikoku_1-025",
-"round": 2,
-"cause": "K26",
-"kind": "stop",
-"route": null,
-"node": "n_karugahama",
-"valid_from": "1928-07-07",
-"valid_to": "1967-08-01",
-"normal": "狩留賀浜仮停車場은 n_karugahama_old(옛 자리 노드)로 따로 있음: 정차 [1928-07-10,194X)·[1952-XX,1967-08-01) rinji. 1952 재개는 위키 かるが浜駅 「接収解除に伴い…再開」. 1950 뒤 기간은 사례와 같음. 사례 node n_karugahama(1999~ JR かるが浜)는 다른 역 (6회차 근거 조사 2026-11-14; r6out/B)"
-},
-{
 "id": "chugoku_shikoku_1-026",
 "round": 2,
 "cause": "K26",
@@ -2063,17 +2022,6 @@ null
 "node": "n_shingakuji",
 "valid_from": "1908-07-28",
 "valid_to": "1967-08-01"
-},
-{
-"id": "tohoku_1-031",
-"round": 2,
-"cause": "K26",
-"kind": "stop",
-"route": null,
-"node": "n_mukai_noshiro",
-"valid_from": "1951-02-XX",
-"valid_to": null,
-"normal": "결정 93(B6a 판단 채택): 向能代仮乗降場 신설은 1949年2月(위키 五能線 年表 「1949年 2月：向能代仮乗降場を新設」, 출처 JR東日本秋田支社 五能線80周年 年表). 사례 기대값 1951-02는 2회차 지적 값이고 지금 정차·표식 1949-02-XX~1952-01-25가 근거 높은 값"
 },
 {
 "id": "tohoku_2-018",
@@ -2131,26 +2079,6 @@ null
 "old": null,
 "date": "2001-XX-XX",
 "was_normal": "같은 자리(경계): 2001 尾張瀬戸 이전은 km 20.5→20.6(차 0.1), 승강장 가운데끼리 약 65 m. 地理院 옛 항공사진 판독, 해 2001 근거 둘·날은 위키 하나 (6회차 근거 조사 2026-11-14; r6out/A2)"
-},
-{
-"id": "chubu_3-044",
-"round": 2,
-"cause": "K25",
-"kind": "moved",
-"new": "n_tokoname",
-"old": null,
-"date": "2002-XX-XX",
-"normal": "같은 자리 고가화: 常滑 1966 『停車場一覧』 29.3이 지금 km와 같고 옛 승강장이 지금 노드에서 50 m 안. 2002-01-26~2003-10-04 휴지는 DB에 있음 (6회차 근거 조사 2026-11-14; r6out/A2)"
-},
-{
-"id": "chubu_3-046",
-"round": 2,
-"cause": "K25",
-"kind": "moved",
-"new": "n_irinaka_yagoto",
-"old": null,
-"date": "1957-05-14",
-"normal": "같은 자리(경계): 杁中 1957-05-14 八事線 궤도 이설(『市営五十年史』)로 정류장이 약 90 m 옮김, 옛 km 문헌 없음. 노드 좌표를 이설 뒤 자리(N05 1957–1970)로 고침 (6회차 근거 조사 2026-11-14; r6out/A2)"
 },
 {
 "id": "chugoku_shikoku_1-023",
@@ -2234,16 +2162,6 @@ null
 "date": "1963-XX-XX"
 },
 {
-"id": "kinki_1-018",
-"round": 2,
-"cause": "K25",
-"kind": "moved",
-"new": "n_sanjo_keihan_keihan_main",
-"old": null,
-"date": "1987-XX-XX",
-"normal": "같은 자리 지하화: 京阪 三条 1987-05-24 지하화(근거 셋), 1966 『停車場一覧』 49.3이 지금과 같고 옛 승강장과 거리 약 60 m (6회차 근거 조사 2026-11-14; r6out/A2)"
-},
-{
 "id": "kinki_1-020",
 "round": 2,
 "cause": "K25",
@@ -2305,16 +2223,6 @@ null
 "new": "n_sakurambo_higashine",
 "old": null,
 "date": "1999-12-04"
-},
-{
-"id": "kanto_2-046",
-"round": 2,
-"cause": "K27",
-"kind": "moved",
-"new": "n_ogikubo_ekimae",
-"old": null,
-"date": "1956-01-29",
-"normal": "荻窪 → 荻窪駅前 이설 쌍은 있음. 이설일 자료 넷이 엇갈려(1955-06-01·1956·1956-06·1956-01-29) 범위 [1955-06-01..1956-06-30] (7회차 근거 조사 2026-11-14; r7out/E)"
 },
 {
 "id": "chugoku_shikoku_2-B06",
@@ -2438,17 +2346,6 @@ null
 "valid_to": "1985-09-16"
 },
 {
-"id": "kinki_1-011",
-"round": 2,
-"cause": "K26",
-"kind": "mark",
-"node": "n_amagasaki",
-"mark": "kari",
-"valid_from": "(尼崎港線 여객 시작)",
-"valid_to": "1981-04-01",
-"normal": "근거로 尼崎港線 계통 한정 표식이 둘로 나뉨: 神崎·尼崎乗降場 kari 1911-09-06~1969-04-30, 尼崎臨時乗降場 rinji 1969-04-30~1981-04-01 (위키 尼崎駅 연혁·『兵庫県統計書』 1927·『鉄道廃線跡を歩く 6』, stop_status route 행 → stop_mark_route). 사례표의 kari ~1981-04-01은 조사 전 어림 (2026-11-14)"
-},
-{
 "id": "kyushu_1-027",
 "round": 2,
 "cause": "K26",
@@ -2497,17 +2394,6 @@ null
 "mark": "kari",
 "valid_from": "1962-07-20",
 "valid_to": "1967-08-21"
-},
-{
-"id": "tohoku_1-031",
-"round": 2,
-"cause": "K26",
-"kind": "mark",
-"node": "n_mukai_noshiro",
-"mark": "kari",
-"valid_from": "1951-02-XX",
-"valid_to": "1952-01-25",
-"normal": "결정 93(B6a 판단 채택): 向能代仮乗降場 신설은 1949年2月(위키 五能線 年表 「1949年 2月：向能代仮乗降場を新設」, 출처 JR東日本秋田支社 五能線80周年 年表). 사례 기대값 1951-02는 2회차 지적 값이고 지금 정차·표식 1949-02-XX~1952-01-25가 근거 높은 값"
 },
 {
 "id": "tohoku_2-018",
@@ -2738,30 +2624,6 @@ null
 "kana": "あいづこうげん"
 },
 {
-"id": "chubu_1-17",
-"round": 2,
-"cause": "K24",
-"kind": "archive",
-"name": "洞道西口",
-"route": "r_yanagase_line",
-"after": "n_yanagase",
-"before": "n_tone",
-"km": null,
-"normal": "麻生口은 刀根–疋田 사이(위키 柳ヶ瀬線 r109665048 「麻生口駅：1884年廃止、刀根 - 疋田間」). DB after=n_tone·before=n_hikida가 맞고 사례의 after=洞道西口·before=刀根은 오기 (6회차 근거 조사 2026-11-14; r6out/B)"
-},
-{
-"id": "chubu_1-17",
-"round": 2,
-"cause": "K24",
-"kind": "archive",
-"name": "麻生口",
-"route": "r_yanagase_line",
-"after": "a_doudounishiguchi",
-"before": "n_tone",
-"km": null,
-"normal": "麻生口은 刀根–疋田 사이(위키 柳ヶ瀬線 r109665048 「麻生口駅：1884年廃止、刀根 - 疋田間」). DB after=n_tone·before=n_hikida가 맞고 사례의 after=洞道西口·before=刀根은 오기 (6회차 근거 조사 2026-11-14; r6out/B)"
-},
-{
 "id": "chubu_1-30",
 "round": 2,
 "cause": "K06",
@@ -2872,34 +2734,6 @@ null
 "kind": "hub",
 "a": "n_yonejimaguchi_fushiki",
 "b": "n_yonejimaguchi"
-},
-{
-"id": "chubu_3-011",
-"round": 2,
-"cause": "K08",
-"kind": "hub",
-"a": "n_shinkawa_yagyubashi_branch",
-"b": "n_shinkawa_toyohashi",
-"normal": "U04로 新川 노드를 하나로 합침(SAME_NODE, n_shinkawa_yagyubashi_branch → n_shinkawa_toyohashi). 같은 노드라 hub 쌍 대신 분기·끝 이어짐(1953-10-17~1976-03-07) (6회차 근거 조사 2026-11-14; r6out/B)"
-},
-{
-"id": "kyushu_1-005",
-"round": 2,
-"cause": "K08",
-"kind": "hub",
-"a": "n_kaseda_nansatsu",
-"b": "n_kaseda_kagoshima_kotsu",
-"normal": "U04로 加世田 노드를 하나로 합침(SAME_NODE, n_kaseda_nansatsu → n_kaseda_kagoshima_kotsu). 같은 노드라 hub 쌍 대신 분기·끝 이어짐(1916-10-22~1962-01-15) (6회차 근거 조사 2026-11-14; r6out/B)"
-},
-{
-"id": "kinki_1-004",
-"round": 2,
-"cause": "K25",
-"kind": "edgekm",
-"a": "n_hinooka",
-"b": "n_misasagi_keihan_old",
-"km": 0.4,
-"normal": "日ノ岡–御陵（旧） 0.4(1966 『停車場一覧』 높음)는 그 사이 1997년 지하 御陵 노드를 지나는 두 칸 0.2+0.2의 합과 같음. 그 노드는 1997 전 정차역이 아니라(route_stop_period 1997-10-12~) 옛 계통의 탈 수 있는 km는 0.4 그대로 (6회차 2026-11-14; r6out/A2)"
 },
 {
 "id": "kyushu_2-03",
@@ -3432,20 +3266,6 @@ null
 ]
 },
 {
-"id": "chubu_1-025",
-"round": 1,
-"cause": null,
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_takefu_shin"
-],
-"checks": [
-"K13 다른 글자 이름과 읽기가 같음(같은 노드·500m 안)"
-],
-"normal": "K13 확인 목록: 武生新(たけふしん)→たけふ新(たけふしん)은 읽기를 그대로 둔 표기 변경(2023-02-25). 위키 たけふ新駅 「武生新駅（たけふしんえき）として開業」. 1회차 지적(옛 이름 기간)은 고쳐짐 (6회차 근거 조사 2026-11-14; r6out/B)"
-},
-{
 "same_as": ["chubu_1-04"],
 "id": "chubu_1-031",
 "round": 1,
@@ -3510,20 +3330,6 @@ null
 "checks": [
 "K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
 ]
-},
-{
-"id": "chubu_1-050",
-"round": 1,
-"cause": null,
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_yonejimaguchi_fushiki"
-],
-"checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
-],
-"normal": "N05 1950 단년 표기 「米島」은 다른 근거 없음(위키 万葉線 연표·n05_history check 분류). 이름에 넣지 않음. 1회차 지적(이름·kana 엇갈림)은 고쳐짐 (6회차 근거 조사 2026-11-14; r6out/B)"
 },
 {
 "id": "chubu_1-052",
@@ -3734,20 +3540,6 @@ null
 ]
 },
 {
-"id": "chubu_2-060",
-"round": 1,
-"cause": null,
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_meitetsu_ichinomiya"
-],
-"checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
-],
-"normal": "결정 7·U16: 이전 기록·km 변화 근거 없는 N05 점 이동(161m, 1993/94) → 노드 하나. 1회차 지적(新一宮 이름)은 고쳐짐 (6회차 근거 조사 2026-11-14; r6out/B)"
-},
-{
 "id": "chubu_2-062",
 "round": 1,
 "cause": null,
@@ -3925,20 +3717,6 @@ null
 ]
 },
 {
-"id": "chubu_3-029",
-"round": 1,
-"cause": null,
-"cat": "moved_station",
-"kind": "check",
-"ids": [
-"n_inba"
-],
-"checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
-],
-"normal": "印場(I) 옛 자리는 1944 휴지~1969 폐지로 1950 뒤 영업 없음 → 옛 자리 노드·이전 쌍 대상 아님(1950 기준). 지금 印場은 1995-12-22 復活 (6회차 근거 조사 2026-11-14; r6out/B)"
-},
-{
 "id": "chubu_3-034",
 "round": 1,
 "cause": null,
@@ -4044,20 +3822,6 @@ null
 "checks": [
 "K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
 ]
-},
-{
-"id": "chugoku_shikoku_1-027",
-"round": 1,
-"cause": null,
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_kawaramachi_takamatsu_kotohira"
-],
-"checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
-],
-"normal": "결정 7·U16: N05 1950 단년 점만 165m 다름, 이전 기록·km 변화 근거 없음 → 노드 하나. 1회차 지적(琴電高松 이름)은 고쳐짐 (6회차 근거 조사 2026-11-14; r6out/B)"
 },
 {
 "same_as": ["chugoku_shikoku_1-028"],
@@ -4195,20 +3959,6 @@ null
 "K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
 "K14 노선 전용 이름 행에 kana·en 없음"
 ]
-},
-{
-"id": "hokkaido_1-002",
-"round": 1,
-"cause": null,
-"cat": "moved_station",
-"kind": "check",
-"ids": [
-"n_muroran"
-],
-"checks": [
-"K25 이전 쌍 확인 목록(좌표 거리·km 차 0.2km 넘게 다름, 새 노드 옛 이름 없음)"
-],
-"normal": "K25 확인 목록: 室蘭 1997 이전 km 8.1→7.0(노선도·改キロ -1.1, 높음). 3배 규칙 미달, 옛 자리 좌표는 n05 대략값. 1회차 지적(옛 노드·이전 쌍)은 고쳐짐 (6회차 근거 조사 2026-11-14; r6out/B)"
 },
 {
 "id": "hokkaido_1-003",
@@ -4457,20 +4207,6 @@ null
 ]
 },
 {
-"id": "kanto_1-060",
-"round": 1,
-"cause": null,
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_chiba_minato"
-],
-"checks": [
-"K13 다른 글자 이름과 읽기가 같음(같은 노드·500m 안)"
-],
-"normal": "K13 확인 목록: 千葉港駅은 개업 때부터 읽기 ちばみなと(위키 千葉みなと駅 「千葉港駅（ちばみなとえき）として開業」), 1992-03-14 표기만 千葉みなと로. 1회차 지적(千葉港 기간 이름)은 고쳐짐 (6회차 근거 조사 2026-11-14; r6out/B)"
-},
-{
 "same_as": ["kanto_2-038"],
 "id": "kanto_1-062",
 "round": 1,
@@ -4541,20 +4277,6 @@ null
 "checks": [
 "K37 역 점이 그 계통 선형에서 150m 넘게 떨어짐"
 ]
-},
-{
-"id": "kanto_1-072",
-"round": 1,
-"cause": null,
-"cat": "kana",
-"kind": "check",
-"ids": [
-"n_godo_watarase_keikoku"
-],
-"checks": [
-"K13 다른 글자 이름과 읽기가 같음(같은 노드·500m 안)"
-],
-"normal": "K13 확인 목록: 神土→神戸(1989-03-29)은 읽기 ごうど를 그대로 둔 글자 변경. 1966 『停車場一覧』 神土 ごうど(NDL 1873236), 위키 神戸駅 (群馬県) 읽기 ごうど. 1회차 지적(노선별 행 kana 없음)은 고쳐짐 (6회차 근거 조사 2026-11-14; r6out/B)"
 },
 {
 "id": "kanto_2-002",
@@ -5145,20 +4867,6 @@ null
 "basis": "1회차 원문: 信楽線 貴生川 草津線 끝 이어짐 → 지금 信楽線·信楽高原鐵道↔草津線"
 },
 {
-"id": "kinki_1-025",
-"round": 1,
-"cause": null,
-"cat": "moved_station",
-"kind": "check",
-"ids": [
-"n_okaba"
-],
-"checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
-],
-"normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16) (岡場, kinki_3-034와 같은 역)"
-},
-{
 "same_as": ["kinki_2-013"],
 "id": "kinki_1-031",
 "round": 1,
@@ -5641,20 +5349,7 @@ null
 "K25 이전 쌍 확인 목록(좌표 거리·km 차 0.2km 넘게 다름, 새 노드 옛 이름 없음)"
 ]
 },
-{
-"id": "kinki_4-006",
-"round": 1,
-"cause": null,
-"cat": "moved_station",
-"kind": "check",
-"ids": [
-"n_sumaura_koen"
-],
-"checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
-],
-"was_normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16) (須磨浦公園, kinki_3-042와 같은 역)"
-},
+{"id": "kinki_4-006", "round": 1, "cause": null, "cat": "moved_station", "kind": "check", "ids": ["n_sumaura_koen"], "checks": ["K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"], "was_normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16) (須磨浦公園, kinki_3-042와 같은 역)", "same_as": ["kinki_3-042"]},
 {
 "id": "kinki_4-011",
 "round": 1,
@@ -5914,20 +5609,6 @@ null
 "K14 기간 없는 노선 전용 이름이 그 노선 영업 중의 옛 이름을 가림",
 "K14 노선 전용 이름 행에 kana·en 없음"
 ]
-},
-{
-"id": "kyushu_1-049",
-"round": 1,
-"cause": null,
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_aso_hohi_main"
-],
-"checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
-],
-"normal": "N05 「防中」은 坊中의 오기. 노드에 坊中(ぼうちゅう) ~1961-03-20 있음(위키 阿蘇駅 「坊中駅（ぼうちゅうえき）として開業」「1961年3月20日：阿蘇駅に改称」) (6회차 근거 조사 2026-11-14; r6out/B)"
 },
 {
 "same_as": ["kyushu_1-020", "kyushu_2-31"],
@@ -6946,20 +6627,6 @@ null
 ]
 },
 {
-"id": "chugoku_shikoku_2-009",
-"round": 2,
-"cause": "K11",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_kurerikkyo"
-],
-"checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
-],
-"normal": "N05 新栄橋筋(1950–53)은 西本通六丁目–川原石 휴지 구간(1943-05-14~1954-07-10, 위키 呉市電)의 정류장이라 1950 뒤 영업 없음. 呉陸橋는 1954-07-10 새로 둔 정류장(DB 정차 1954-07-10~) (6회차 근거 조사 2026-11-14; r6out/B)"
-},
-{
 "id": "chugoku_shikoku_2-010",
 "round": 2,
 "cause": "K11",
@@ -7710,20 +7377,6 @@ null
 ]
 },
 {
-"id": "kinki_2-019",
-"round": 2,
-"cause": "K11",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_omiya_hankyu"
-],
-"checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
-],
-"normal": "N05 「京都」(1950–62)은 京阪神京都의 짧은 표기(위키 大宮駅 「京都駅（京阪神京都駅）に改称」). 노드에 京阪神京都 1943-10-01~1963-06-17 있음 (6회차 근거 조사 2026-11-14; r6out/B)"
-},
-{
 "id": "kinki_2-020",
 "round": 2,
 "cause": "K11",
@@ -7938,20 +7591,6 @@ null
 ]
 },
 {
-"id": "kinki_3-023",
-"round": 2,
-"cause": "K25",
-"cat": "moved_station",
-"kind": "check",
-"ids": [
-"n_sakura_kintetsu"
-],
-"checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
-],
-"normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16)"
-},
-{
 "id": "kinki_3-024",
 "round": 2,
 "cause": "K11",
@@ -7964,20 +7603,6 @@ null
 "K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
 "K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
 ]
-},
-{
-"id": "kinki_3-034",
-"round": 2,
-"cause": "K25",
-"cat": "moved_station",
-"kind": "check",
-"ids": [
-"n_okaba"
-],
-"checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
-],
-"normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16)"
 },
 {
 "id": "kinki_3-036",
@@ -8017,34 +7642,6 @@ null
 "checks": [
 "K24 열람 전용 역 km가 앞뒤 역 km 범위 밖·순서 거꾸로"
 ]
-},
-{
-"id": "kinki_3-042",
-"round": 2,
-"cause": "K25",
-"cat": "moved_station",
-"kind": "check",
-"ids": [
-"n_sumaura_koen"
-],
-"checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
-],
-"was_normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16)"
-},
-{
-"id": "kinki_3-047",
-"round": 2,
-"cause": "K25",
-"cat": "moved_station",
-"kind": "check",
-"ids": [
-"n_chikkocho"
-],
-"checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
-],
-"normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16)"
 },
 {
 "id": "kinki_3-052",
@@ -8505,21 +8102,6 @@ null
 "checks": [
 "K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
 ]
-},
-{
-"id": "tohoku_1-020",
-"round": 2,
-"cause": "K11",
-"cat": "station_name",
-"kind": "check",
-"ids": [
-"n_seikogakuimmae"
-],
-"checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 N05 옛 이름이 그 노드 지금 이름과 같음(뒤집힘)"
-],
-"normal": "N05 1950 단년 표기 「本社前」은 다른 근거 없음. 위키는 車庫前→聖光学院前(1962-07-12)만. 이름에 넣지 않음, 2회차 지적은 고쳐짐 (6회차 근거 조사 2026-11-14; r6out/B)"
 },
 {
 "id": "tohoku_1-023",
@@ -9199,20 +8781,6 @@ null
 "term": "n_kita_senri"
 },
 {
-"id": "kinki_2-019",
-"round": 3,
-"cause": null,
-"cat": "monitor_gap",
-"kind": "check",
-"ids": [
-"r_nishinoda_line"
-],
-"checks": [
-"K63 이웃 두 정차역이 함께 서는 날에 그 사이 칸이 영업하지 않음(병주 칸 없음, 확인 목록)"
-],
-"normal": "K50은 확인 목록(warn). 西野田線 玉川町三丁目–四丁目은 1932-04-25 비영업선화(n05_fix 근거)로 1950 뒤 두 토막 운행이 근거 있는 상태라 결함이 아님. 1964-10-01~1965-09-01 사이 남쪽 토막 운행 경로는 근거 엇갈림(위키 大阪市電 「1965-09-01 玉川町四丁目 - 川口町間廃止」)으로 W3 확인 몫"
-},
-{
 "id": "kinki_2-020",
 "round": 3,
 "cause": null,
@@ -9548,64 +9116,6 @@ null
 "was_normal": "10회차 G1(4회차 kanto_1-009·kanto_2-011): 확장 행 기간은 그 계통 자기 행 기간 안이다(끝난 계통 화면의 다른 역 줄과 같은 뜻). 끝난 옛 계통 화면의 黒石은 그 계통 끝 해를 적는다(같은 화면 再春医療センター前 폐역2022와 같은 꼴). 8회차 늘이기를 되돌림"
 },
 {
-"id": "kinki_3-005",
-"round": 3,
-"cause": null,
-"cat": "through",
-"kind": "nolink",
-"node": "n_wakayama",
-"pairs": [
-[
-"l_wakayama_line",
-"l_hanwa_line"
-]
-],
-"normal": "스위치백형 이어짐(사용자 결정 2026-11-12): 和歌山에서 阪和線과 和歌山線은 같은 북쪽으로 나가 역에서 방향을 바꾸지만 선로가 그 역에서 이어지므로 끝에서 이어짐(新潟·塩尻·青森·直江津과 같은 꼴, decisions 「스위치백형 이어짐」)"
-},
-{
-"id": "kinki_3-006",
-"round": 3,
-"cause": null,
-"cat": "through",
-"kind": "nolink",
-"node": "n_kakogawa",
-"pairs": [
-[
-"l_takasago_line",
-"l_kakogawa_line"
-]
-],
-"normal": "스위치백형 이어짐(사용자 결정 2026-11-12): 加古川에서 高砂線·加古川線은 같은 동쪽으로 나가지만 선로가 역에서 이어지므로 끝에서 이어짐"
-},
-{
-"id": "kinki_2-017",
-"round": 3,
-"cause": null,
-"cat": "through",
-"kind": "nolink",
-"node": "n_ise_nakagawa",
-"pairs": [
-[
-"l_nagoya_line",
-"l_osaka_line"
-]
-],
-"normal": "스위치백형 이어짐(사용자 결정 2026-11-12): 伊勢中川 구내에서 名古屋線과 大阪線 선로는 이어지고 방향만 바뀜. 직행 열차가 中川短絡線을 쓰는 것과 별개로 역에서의 이어짐은 규칙상 이어짐"
-},
-{
-"id": "kanto_3-20",
-"round": 3,
-"cause": null,
-"cat": "through",
-"kind": "link",
-"route": "r_sobu_main_line",
-"node": "n_tokyo",
-"other_line": "l_tokaido_main_line",
-"link_kind": "continue",
-"next": "n_yurakucho",
-"normal": "다음 역은 상대 노선 계통의 다음 정차역이다(DESIGN §2.9). 열차 종별(横須賀線 전차의 有楽町 통과)·선로별 승강장은 다루지 않으며 東海道本線은 한 계통"
-},
-{
 "id": "kinki_2-016",
 "round": 3,
 "cause": null,
@@ -9757,17 +9267,6 @@ null
 "mark": "kari",
 "valid_from": "1962-07-17",
 "valid_to": "1963-10-01"
-},
-{
-"id": "chugoku_shikoku_2-021",
-"round": 3,
-"cause": "W1b",
-"kind": "check",
-"ids": [],
-"checks": [
-"K45 이전 쌍인데 좌표 거리·km 차 모두 0.1km 이하(같은 자리)"
-],
-"normal": "境線 大篠津町 2008 활주로 우회는 営業キロ 그대로(2.1)라 결정 7·U16(km 같으면 노드 하나, 豊橋 駅大通 선례)대로 relocate·이전 쌍을 만들지 않는다. 지도 선형만 다름"
 },
 {
 "id": "hokkaido_1-012",
@@ -10574,15 +10073,6 @@ null
 "valid_to": "[1960-01-01..1965-12-31]"
 },
 {
-"id": "chubu_1-004",
-"round": 3,
-"cause": null,
-"kind": "name",
-"node": "n_kodomonokuni_meitetsu",
-"text": "洲崎",
-"valid_to": "1976-10-10"
-},
-{
 "id": "chubu_1-005",
 "round": 3,
 "cause": null,
@@ -10888,16 +10378,7 @@ null
 ]
 ]
 },
-{
-"id": "chubu_3-09",
-"round": 3,
-"cause": null,
-"kind": "name",
-"node": "n_cross_bay_mae",
-"text": "西新湊",
-"valid_from": "2016-10-11",
-"valid_to": "2023-09-01"
-},
+{"id": "chubu_3-09", "round": 3, "cause": null, "kind": "name", "node": "n_cross_bay_mae", "text": "西新湊", "valid_from": "2016-10-11", "valid_to": "2023-09-01", "same_as": ["chubu_3-030"]},
 {
 "id": "chubu_3-11",
 "round": 3,
@@ -11304,16 +10785,6 @@ null
 "round": 3
 },
 {
-"id": "chugoku_shikoku_1-004",
-"cause": "K11",
-"kind": "nodename",
-"node": "n_hiroden_nishi_hiroshima",
-"lang": "ja",
-"text": "広電西広島（己斐）",
-"normal": "현행 역 이름은 노리츠부시 표기를 따름(현행 이름 14곳의 괄호 부기도 모두 표 그대로, 廿日市市役所前(平良)도 표 그대로). 広電西広島는 표에 （己斐） 없음. 副駅名을 일괄로 붙이거나 떼는 규칙은 이름 생성 규칙 몫 (8회차 W3 2026-11-15)",
-"round": 3
-},
-{
 "id": "chugoku_shikoku_1-005",
 "cause": "K11",
 "kind": "name",
@@ -11376,16 +10847,7 @@ null
 "valid_to": "[1951-XX-XX..1952-XX-XX]",
 "round": 3
 },
-{
-"id": "chugoku_shikoku_1-007",
-"cause": "K11",
-"kind": "name",
-"node": "n_kusatsuminami",
-"text": "中央魚市場前",
-"valid_from": "1951-09-01",
-"valid_to": "1979-11-01",
-"round": 3
-},
+{"id": "chugoku_shikoku_1-007", "cause": "K11", "kind": "name", "node": "n_kusatsuminami", "text": "中央魚市場前", "valid_from": "1951-09-01", "valid_to": "1979-11-01", "round": 3, "same_as": ["r8-r9-334"]},
 {
 "id": "chugoku_shikoku_1-008",
 "cause": "K18",
@@ -11524,16 +10986,6 @@ null
 "route": "r_nagao_line",
 "node": "n_gobogawa",
 "valid_to": "[1954-01-01..1954-08-01]",
-"round": 3
-},
-{
-"id": "chugoku_shikoku_2-013",
-"cause": "K18",
-"kind": "stop",
-"route": "r_yashima_cable",
-"node": "n_yashima_sanjo",
-"valid_to": "2004-10-16",
-"normal": "마지막 정기 운행일 2004-10-15는 시운전 중 전기 고장으로 「終日事故運休」(위키 屋島登山鉄道屋島ケーブル r108130797, 四国新聞 2004-10-16 인용). 실제 마지막 운행 2004-10-14, valid_to 2004-10-15가 실운행일 규칙에 맞음 (8회차 W3 2026-11-15)",
 "round": 3
 },
 {
@@ -11734,33 +11186,12 @@ null
 "round": 3
 },
 {
-"id": "kinki_2-013",
-"cause": "K11",
-"kind": "name",
-"node": "n_kintetsu_tambabashi",
-"text": "丹波橋",
-"valid_from": "1967-03-29",
-"valid_to": "1968-12-20",
-"round": 3,
-"normal": "近鉄 전용 승강장 1967-03-29~1968-12-19는 丹波橋駅 한 역이라 그 기간 n_tambabashi(丹波橋)에 서고 n_kintetsu_tambabashi에는 그 기간 이름 행이 없다 (나뉜 역 규칙 사용자 결정 2026-11-16, 11회차 S1)"
-},
-{
 "id": "kinki_2-014",
 "cause": "K18",
 "kind": "stop",
 "route": "r_kitano_line_kitano_keifuku_kitano_hakubaicho",
 "node": "n_kitano_hakubaicho",
 "valid_from": "1943-10-01",
-"round": 3
-},
-{
-"id": "kinki_2-018",
-"cause": "K03",
-"kind": "moved",
-"new": "n_namba_nankai",
-"old": null,
-"date": "1980-XX-XX",
-"normal": "南海 難波 1980 이전은 N05 점 이동 약 86 m로 150 m 미만이라 노드 하나(결정 7·U15). 0.2 km 기간 km(難波→今宮戎 1.1 ~1980)은 같은 노선 기간 km 표가 없어 남은 것 (8회차 W3 2026-11-15)",
 "round": 3
 },
 {
@@ -12765,40 +12196,8 @@ null
 "km": 1.0,
 "round": 3
 },
-{
-"id": "S-W3req5-myoken",
-"cause": "S14",
-"kind": "kmperiod",
-"a": "n_hirano_nose",
-"b": "n_ichinotorii",
-"line": "l_myoken_line",
-"km": 1.3,
-"until": "1973-04-01",
-"round": 3,
-"normal": "一の鳥居를 옛 자리(~1973-04-01)와 새 자리 노드로 나눠 平野–一の鳥居（旧） 1.3 km가 기간 km 행을 대신한다 (8회차 2026-12-01)"
-},
-{
-"id": "S-W3req5-namba",
-"cause": "S14",
-"kind": "kmperiod",
-"a": "n_namba_nankai",
-"b": "n_imamiyaebisu",
-"line": "l_nankai_main_line",
-"km": 1.1,
-"until": "1980-11-21",
-"round": 3
-},
-{
-"id": "S-W3req5-hiroshimako",
-"cause": "S14",
-"kind": "kmperiod",
-"a": "n_hiroshimako_old",
-"b": "n_hiroshimako",
-"line": "l_ujina_line_hiroden",
-"km": 0.2,
-"until": "2003-03-29",
-"round": 3
-},
+{"id": "S-W3req5-namba", "cause": "S14", "kind": "kmperiod", "a": "n_namba_nankai", "b": "n_imamiyaebisu", "line": "l_nankai_main_line", "km": 1.1, "until": "1980-11-21", "round": 3, "same_as": ["r8-r9-410"]},
+{"id": "S-W3req5-hiroshimako", "cause": "S14", "kind": "kmperiod", "a": "n_hiroshimako_old", "b": "n_hiroshimako", "line": "l_ujina_line_hiroden", "km": 0.1, "until": "2003-03-29", "round": 3, "same_as": ["r8-r9-442", "r9f-hiroshimako-km"], "basis": "宇品線 2003 전 5.7 km(3대 자리는 元宇品口에서 0.3) (9회차 반영 facts 2026-12-03)"},
 {"same_as": ["r8-mv-kaigandori_old"],
 "id": "S-W3req5-kaigandori", "round": 8, "cause": null, "kind": "moved", "old": "n_kaigandori_old", "new": "n_kaigandori", "date": "2002-08-31"},
 {
@@ -13030,17 +12429,7 @@ null
 "K93 같은 노선 다른 계통에 지금 이름이 같은 노드 둘(（旧） 없음)"
 ]
 },
-{
-"id": "kinki_1-11",
-"round": 3,
-"cause": null,
-"cat": "station_name",
-"kind": "lineperiod",
-"line": "l_hachioji_line",
-"name": "三重交通八王子線",
-"valid_from": "1912-08-14",
-"basis": "사업자 시대 이름 규칙(8회차 W1b, 판 2026-11-15.1에서 이미 반영)"
-},
+{"id": "kinki_1-11", "round": 3, "cause": null, "cat": "station_name", "kind": "lineperiod", "line": "l_hachioji_line", "name": "三重交通三重線", "valid_from": "1944-02-11", "basis": "사업자 시대 이름 규칙(8회차 W1b, 판 2026-11-15.1에서 이미 반영) / 9회차: 三重交通 시대(1944-02-11~1964-02-01)의 그날 이름은 三重線(line_history 손 행, 위키·railforum 鉄道要覧 선명 칸)이라 규칙 이름 「三重交通八王子線 1912-08-14~」 기대를 고침. 1944 전(三重軌道·三重鉄道)은 이름 행 없음(1950 전)", "same_as": ["r9-names-lp-l_hachioji_line-三重交通三重線"]},
 {
 "id": "kinki_1-11",
 "round": 3,
@@ -13476,282 +12865,6 @@ null
 "after": null,
 "before": "n_kawaramachi_takamatsu_kotohira",
 "km": null
-},
-{
-"id": "M9-037",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K100 N05 역 기록(1950년 뒤)이 노드·열람 전용·수록 규칙·판정표 어디에도 없음"
-],
-"key": "EB03_11207019",
-"normal": "士幌線 糠平–十勝三股 버스 대행(1978–1987) 정류장 幌加温泉入口. 위키 士幌線 rev111468182 「駅・仮乗降場数：20（駅15、仮乗降場3、バス停2）」「糠平 - 十勝三股はバス代行」 → 철도 역 아님 (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-038",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K100 N05 역 기록(1950년 뒤)이 노드·열람 전용·수록 규칙·판정표 어디에도 없음"
-],
-"key": "EB03_11207017",
-"normal": "士幌線 糠平–十勝三股 버스 대행 정류장 スキー場入口(위키 士幌線 rev111468182 「バス停2」). 철도 역 아님 (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-039",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K100 N05 역 기록(1950년 뒤)이 노드·열람 전용·수록 규칙·판정표 어디에도 없음"
-],
-"key": "EB03_11404016",
-"normal": "雄別鉄道 大祥内(大詳内線)은 専用線: 위키 雄別鉄道 rev109063734 「大詳内線 … 大祥内砿まで2.7 km、旅客の便乗を許していた」. 便乗만 있는 전용선이라 수록 밖(DESIGN §4.1) (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-040",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K100 N05 역 기록(1950년 뒤)이 노드·열람 전용·수록 규칙·판정표 어디에도 없음"
-],
-"key": "EB03_14204033",
-"normal": "東浅川는 皇室 전용 乗降施設(위키 東浅川駅 rev111392333 「皇室専用駅」, 『停車場変遷大事典』 인용). 일반 여객 영업 없음 → 수록 밖 (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-041",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K100 N05 역 기록(1950년 뒤)이 노드·열람 전용·수록 규칙·판정표 어디에도 없음"
-],
-"key": "EB03_14424003",
-"normal": "N05 西武 山口線 上堰堤(1950)·山口(1951) 점은 ユネスコ村 노드(n_unesco_village, 0.41 km)와 같은 역(おとぎ線 끝 역의 옛 이름). 같은 ID에 多摩川線 多磨墓地前·多磨 기록이 섞인 N05 묶음 오류. 옛 이름 上堰堤·山口 반영 여부는 N 갈래 몫 (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-042",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K101 위키 노선도 폐역(1950년 뒤 폐지)이 DB·열람 전용·이웃 노선 역·판정표 어디에도 없음"
-],
-"key": "l_hokkaido_takushoku_railway_line|上士幌",
-"normal": "上士幌는 士幌線 역(n_kami_shihoro, 1987 폐지)으로 이미 있음. 北海道拓殖鉄道 노선도에 접속 역으로 그려진 것 (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-043",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K101 위키 노선도 폐역(1950년 뒤 폐지)이 DB·열람 전용·이웃 노선 역·판정표 어디에도 없음"
-],
-"key": "l_okuyama_line|東田町",
-"normal": "奥山線 東田町(-0.1, 1941–1958)은 1958년 遠州浜松과 합쳐 遠鉄浜松이 된 같은 역: DB 계통 첫 역 n_enshu_byoin이 1941년부터 정차(위키 遠州鉄道奥山線 rev111478140 「1941年…浜松側の起点を板屋町から東田町へ」「1958年…遠州浜松駅と東田町駅を統合して遠鉄浜松駅」). 0.1 km 이전·옛 이름 東田町은 S·N 갈래 확인 몫 (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-044",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K101 위키 노선도 폐역(1950년 뒤 폐지)이 DB·열람 전용·이웃 노선 역·판정표 어디에도 없음"
-],
-"key": "l_sekisho_line|真谷地",
-"normal": "真谷地는 北炭 真谷地 専用鉄道(登川支線 清水沢 쪽 炭鉱 전용선) 乗降場. 전용선이라 수록 밖(DESIGN §4.1) (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-045",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K101 위키 노선도 폐역(1950년 뒤 폐지)이 DB·열람 전용·이웃 노선 역·판정표 어디에도 없음"
-],
-"key": "l_yubari_line_noborikawa_branch|真谷地",
-"normal": "真谷地는 北炭 真谷地 専用鉄道 乗降場. 전용선이라 수록 밖(DESIGN §4.1) (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-046",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K101 위키 노선도 폐역(1950년 뒤 폐지)이 DB·열람 전용·이웃 노선 역·판정표 어디에도 없음"
-],
-"key": "l_sekisho_line|夕張町丁未",
-"normal": "夕張町丁未는 北炭 夕張炭礦 専用鉄道(新夕張–夕張丁未 4.2 km, 1927–1951) 끝: 위키 北海道炭礦汽船夕張鉄道線 rev110051170 「夕張炭礦専用鉄道」「中間の高松に乗降場…従業員輸送」. 같은 선 高松는 archive_lines drop_stop에서 이미 전용선으로 뺌 → 수록 밖 (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-047",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K101 위키 노선도 폐역(1950년 뒤 폐지)이 DB·열람 전용·이웃 노선 역·판정표 어디에도 없음"
-],
-"key": "l_yubari_line_noborikawa_branch|夕張町丁未",
-"normal": "北炭 夕張炭礦 専用鉄道 끝(위와 같음) → 수록 밖 (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-048",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K101 위키 노선도 폐역(1950년 뒤 폐지)이 DB·열람 전용·이웃 노선 역·판정표 어디에도 없음"
-],
-"key": "l_ube_line|上町",
-"normal": "宇部線 上町: 위키 宇部線 rev110993921 年表 「1931年7月21日：…中間に上町停留場が開業」「1937年10月1日：上町停留場が廃止」 → 노선도의 「-1952」는 오기. 1950 전 폐지라 기록 대상 아니고, 宇部新川–宇部港 지선 계통이 DB에 없어 열람 전용(K41 몫)으로 남김 (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-049",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K101 위키 노선도 폐역(1950년 뒤 폐지)이 DB·열람 전용·이웃 노선 역·판정표 어디에도 없음"
-],
-"key": "l_kisei_main_line|連絡口",
-"normal": "野上電気鉄道 連絡口는 日方駅 구내 별 승강장(위키 野上電気鉄道 rev111283740 「正式には日方駅構内の別ホーム扱いで運賃計算上は日方駅と同一」) → 따로 역이 아님 (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-050",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K101 위키 노선도 폐역(1950년 뒤 폐지)이 DB·열람 전용·이웃 노선 역·판정표 어디에도 없음"
-],
-"key": "l_nogami_electric_railway|連絡口",
-"normal": "連絡口는 日方駅 구내 취급(위키 野上電気鉄道 「日方駅構内扱い」) → 따로 역이 아님 (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-051",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K101 위키 노선도 폐역(1950년 뒤 폐지)이 DB·열람 전용·이웃 노선 역·판정표 어디에도 없음"
-],
-"key": "l_kotoku_line|高松桟橋",
-"normal": "高松桟橋는 高松駅 구내 취급(위키 予讃線 rev111002174 「高松桟橋駅 - 高松駅間が開業（高松駅構内扱い）」「高松駅移転。高松桟橋駅を高松駅に統合」) → 따로 영업 km 역이 아님 (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-052",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K101 위키 노선도 폐역(1950년 뒤 폐지)이 DB·열람 전용·이웃 노선 역·판정표 어디에도 없음"
-],
-"key": "l_yosan_line|高松桟橋",
-"normal": "高松桟橋는 高松駅 구내 취급(위와 같음) (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-053",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K100 N05 역 기록(1950년 뒤)이 노드·열람 전용·수록 규칙·판정표 어디에도 없음"
-],
-"key": "角田炭礦|角田炭礦",
-"normal": "角田炭礦 専用鉄道(北炭 夕張鉄道 쪽 炭鉱 전용선, 위키 北海道炭礦汽船夕張鉄道線 rev110051170 「角田炭鉱専用線」). 지방철도 면허 노선이 아니라 수록 밖(DESIGN §4.1 전용선) (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-054",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K100 N05 역 기록(1950년 뒤)이 노드·열람 전용·수록 규칙·판정표 어디에도 없음"
-],
-"key": "三井鉱山|三井鉱山奈井江",
-"normal": "三井鉱山 奈井江 専用鉄道(N05 사업자가 鉱山 회사, 노선 이름이 회사 전용선). 지방철도 면허 노선 목록에 없는 전용선이라 수록 밖(DESIGN §4.1; 明神電車 결정과 같은 꼴). 근거 중간 하나 — 4회차 전수 점검에서 鉄道要覧·私鉄統計 대조 권장 (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-055",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K100 N05 역 기록(1950년 뒤)이 노드·열람 전용·수록 규칙·판정표 어디에도 없음"
-],
-"key": "三菱鉱業|三菱鉱業茶志内炭礦",
-"normal": "三菱鉱業 茶志内炭礦 専用鉄道(坑口 乗降場). 전용선이라 수록 밖(DESIGN §4.1). 근거 중간 하나 (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-056",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K100 N05 역 기록(1950년 뒤)이 노드·열람 전용·수록 규칙·판정표 어디에도 없음"
-],
-"key": "明延鉱業|明神電車",
-"normal": "明神電車는 면허 없는 鉱山専用鉄道 → 수록 대상 밖(결정 554 「明神電車 수록 대상 밖」) (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-057",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K100 N05 역 기록(1950년 뒤)이 노드·열람 전용·수록 규칙·판정표 어디에도 없음"
-],
-"key": "三井三池港務所|本線",
-"normal": "三井三池港務所 鉄道(三池炭鉱 専用鉄道) 宮浦·四山. 지방철도 면허 노선이 아닌 전용 철도라 수록 밖(DESIGN §4.1) (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-058",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K100 N05 역 기록(1950년 뒤)이 노드·열람 전용·수록 규칙·판정표 어디에도 없음"
-],
-"key": "東日本旅客鉄道（旧国鉄）|大船渡線",
-"normal": "2011 지진 뒤 大船渡線 BRT 정류장(2013–). BRT는 수록 안 함(DESIGN §4.1) (9회차 M 2026-11-16)"
-},
-{
-"id": "M9-059",
-"round": 3,
-"cause": "K28",
-"kind": "check",
-"ids": [],
-"checks": [
-"K100 N05 역 기록(1950년 뒤)이 노드·열람 전용·수록 규칙·판정표 어디에도 없음"
-],
-"key": "東日本旅客鉄道（旧国鉄）|気仙沼線",
-"normal": "2011 지진 뒤 気仙沼線 BRT 정류장(2012–). BRT는 수록 안 함(DESIGN §4.1) (9회차 M 2026-11-16)"
 },
 {
 "id": "r9_R-001",
@@ -15427,17 +14540,6 @@ null
 "basis": "ja.wikipedia; 鉄道省 編纂『鉄道停車場一覧』昭和12年10月1日現在 https://dl.ndl.go.jp/pid/1207554/1/84 쪽 그림 판독"
 },
 {
-"id": "r10d3-08",
-"round": 3,
-"cause": "D3",
-"kind": "kana",
-"node": "n_shirahamakaisuiyokujomae",
-"text": "女学校前",
-"kana": "じょがっこうまえ",
-"basis": "ja.wikipedia; 鉄道省 編『鉄道停車場一覧』昭和9年12月15日現在 https://dl.ndl.go.jp/pid/1212697/1/214 쪽 그림 판독",
-"normal": "女学校前는 1942년에 폐지된 정류장이라 1973년에 새로 연 白浜海水浴場前의 옛 이름에서 뺌(railforum, 8회차 R8-28)"
-},
-{
 "id": "r10d3-09",
 "round": 3,
 "cause": "D3",
@@ -15849,16 +14951,6 @@ null
 "r_hojo_line",
 "r_kuroishi_line"
 ]
-},
-{
-"id": "tohoku_2-004",
-"round": 4,
-"cause": null,
-"cat": "transfer",
-"kind": "hub",
-"a": "n_aoba_dori",
-"b": "n_aoba_dori_ichibancho",
-"normal": "あおば通–青葉通一番町(575 m)은 환승이 아니다: 근거로 인용했던 ja.wikipedia あおば通駅·青葉通一番町駅 판(rev109767504·110868749)이 환승이라 적지 않음(8회차 G 2026-11-30, 환승 쌍을 뺌). 仙石線 あおば通은 같은 hub의 東西線 仙台와 잇는다"
 },
 {
 "id": "chugoku_shikoku_2-006",
@@ -16971,7 +16063,6 @@ null
 "cause": "S2"
 },
 {"id": "kinki_3-009", "round": 4, "cat": "through", "kind": "reverse", "route": "r_yunoyama_line", "node": "n_kintetsu_yokkaichi", "other_line": "l_nagoya_line", "day": "1968-06-01", "next": "n_kawaramachi_kintetsu", "reverse": true, "basis": "近鉄四日市 湯の山線→名古屋線 近鉄名古屋 직통은 방향 바꿈(1964-03-23~1971-12-08)"},
-{"id": "kinki_3-009", "round": 4, "cat": "through", "kind": "reverse", "route": "r_yunoyama_line", "node": "n_kintetsu_yokkaichi", "other_line": "l_nagoya_line", "day": "2000-06-01", "reverse": false, "basis": "근거 기간 밖은 선로 연결(곧은 남쪽) 그대로", "normal": "2안(사용자 결정 2026-11-19): 곧은 줄은 여객 직통 운전만. 湯の山線의 名古屋線·大阪線 직통 특급은 1997-03-18·1998-03-17 폐지(위키 近鉄湯の山線 rev108899897·湯の山温泉駅 rev111096375, 중간 둘)라 2000년에는 직통 없음(환승). 선로 연결만 남은 기간은 곧은 줄로 그리지 않는다 (13회차 T1)"},
 {"id": "kanto_2-006", "round": 4, "cat": "through", "kind": "reverse", "route": "r_nikko_line", "node": "n_utsunomiya", "other_line": "l_tohoku_main_line", "day": "1970-06-01", "reverse": false, "was_normal": "근거 부족: 宇都宮 折り返し 직통(上野–日光)은 鉄道ピクトリアル 1955-04·鉄道ジャーナル 1973-12·위키 日光線으로 있었으나 끝 날짜를 못 정해 켜지 않음. 木更津 久留里線 千葉 직통은 위키 하나(1968-07 폐지)뿐 (11회차 S3)"},
 {"id": "S3-SB-01", "round": 4, "cat": "through", "kind": "reverse", "route": "r_otsuki_line", "node": "n_fujisan", "other_line": "l_kawaguchiko_line", "day": "2026-11-16", "reverse": true, "basis": "스위치백 직통 표식 (11회차 S3)"},
 {"id": "S3-SB-01", "round": 4, "cat": "through", "kind": "reverse", "route": "r_kawaguchiko_line", "node": "n_fujisan", "other_line": "l_otsuki_line", "day": "2026-11-16", "reverse": true, "basis": "스위치백 직통 표식 (11회차 S3)"},
@@ -17316,7 +16407,7 @@ null
 {"id": "r5-war-06", "round": 5, "kind": "edgelife", "a": "n_fuchu_tango_kairiku_kotsu", "b": "n_kasamatsu_tango_kairiku_kotsu", "valid_to": "1944-02-11", "close_reason": "abolished", "basis": "5회차 전시 휴지·폐지 결과대로 일괄 기록(사용자 결정 2026-11-25): 天橋立 鋼索 1944 법적 폐지(官報 1944-03-31 彙報, 높음)"},
 {"id": "r5-war-07", "round": 5, "kind": "edgelife", "a": "n_cable_hachimangu_guchi", "b": "n_cable_hachimangu_sanjo", "valid_from": "1955-12-03", "basis": "5회차 전시 휴지·폐지 결과대로 일괄 기록(사용자 결정 2026-11-25): 男山 鋼索 1944 폐지 뒤 1955-12-03 재개업(『鉄道百年略史』 등)"},
 {"id": "r5-jaw-01", "round": 5, "kind": "nodename", "node": "n_minmaya", "lang": "en", "text": "Mimmaya", "basis": "공식 영어 이름이 없는 역은 일본어 위키백과 정보칸 로마자가 Wikidata·규칙보다 앞선다(사용자 결정 2026-11-25): 「三厩駅」"},
-{"id": "r5-jaw-02", "round": 5, "kind": "nodename", "node": "n_onbara", "lang": "en", "text": "Ombara", "basis": "공식 영어 이름이 없는 역은 일본어 위키백과 정보칸 로마자가 Wikidata·규칙보다 앞선다(사용자 결정 2026-11-25): 「乙原駅 (島根県)」"},
+{"id": "r5-jaw-02", "round": 5, "kind": "nodename", "node": "n_onbara", "lang": "en", "text": "Ombara", "basis": "공식 영어 이름이 없는 역은 일본어 위키백과 정보칸 로마자가 Wikidata·규칙보다 앞선다(사용자 결정 2026-11-25): 「乙原駅 (島根県)」", "same_as": ["r9-names-en-n_onbara"]},
 {"id": "r5-jaw-03", "round": 5, "kind": "nodename", "node": "n_shinmei_fukui", "lang": "en", "text": "Shinmei", "basis": "福井鉄道 신형 역명판 「Shinmei」(8회차 A) — 공식 표기가 위키 로마자보다 앞섬"},
 {"id": "r5-jaw-04", "round": 5, "kind": "nodename", "node": "n_manba", "lang": "en", "text": "Manba", "basis": "공식 영어 이름이 없는 역은 일본어 위키백과 정보칸 로마자가 Wikidata·규칙보다 앞선다(사용자 결정 2026-11-25): 「万場駅」"},
 {"id": "r5-jaw-05", "round": 5, "kind": "nodename", "node": "n_tambaguchi_old", "lang": "en", "text": "Tambaguchi (old)", "basis": "공식 영어 이름이 없는 역은 일본어 위키백과 정보칸 로마자가 Wikidata·규칙보다 앞선다(사용자 결정 2026-11-25): 「丹波口駅」"},
@@ -17797,7 +16888,7 @@ null
 {"id": "r8-rl-e", "round": 8, "cause": null, "kind": "nodename", "node": "n_sanmon", "lang": "en", "text": "San-mon"},
 {"id": "r8-rl-f", "round": 8, "cause": null, "kind": "edgekm", "a": "n_namikata", "b": "n_kuo", "km": 1.5},
 {"id": "r8-rl-g", "round": 8, "cause": null, "kind": "edgekm", "a": "n_kuo", "b": "n_onishi", "km": 2.6},
-{"id": "r8-rl-h", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kuo", "b": "n_onishi", "line": "l_yosan_line", "km": 2.7, "until": "1990-11-14"},
+{"id": "r8-rl-h", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kuo", "b": "n_onishi", "line": "l_yosan_line", "km": 2.7, "until": "1990-11-14", "same_as": ["r8-r9-390"]},
 {"id": "r8-mv-ainosato_koen_old", "round": 8, "cause": null, "kind": "moved", "old": "n_ainosato_koen_old", "new": "n_ainosato_koen", "date": "1986-11-01"},
 {"id": "r8-mv-nozato_old", "round": 8, "cause": null, "kind": "moved", "old": "n_nozato_old", "new": "n_nozato", "date": "1984-10-01"},
 {"id": "r8-mv-shichikenjaya_old", "round": 8, "cause": null, "kind": "moved", "old": "n_shichikenjaya_old", "new": "n_shichikenjaya", "date": "2008-03-15"},
@@ -17825,7 +16916,7 @@ null
 {"id": "r8-mv-hayadori_old", "round": 8, "cause": null, "kind": "moved", "old": "n_hayadori_old", "new": "n_hayadori", "date": "[1970-07-01..1970-10-01]"},
 {"id": "r8-mv-hirodenitsukaichi_old", "round": 8, "cause": null, "kind": "moved", "old": "n_hirodenitsukaichi_old", "new": "n_hirodenitsukaichi", "date": "1987-03-27"},
 {"id": "r8-mv-yodo_keihan_old", "round": 8, "cause": null, "kind": "moved", "old": "n_yodo_keihan_old", "new": "n_yodo_keihan", "date": "2011-05-28"},
-{"id": "r8-mv-miyoshicho_old", "round": 8, "cause": null, "kind": "moved", "old": "n_miyoshicho_old", "new": "n_miyoshicho", "date": "[1946-04-01..1952-03-01]"},
+{"id": "r8-mv-miyoshicho_old", "round": 8, "cause": null, "kind": "moved", "old": "n_miyoshicho_old", "new": "n_miyoshicho", "date": "[1948-04-01..1952-03-01]"},
 {"id": "r8-mv-koya_ryutetsu_old", "round": 8, "cause": null, "kind": "moved", "old": "n_koya_ryutetsu_old", "new": "n_koya_ryutetsu", "date": "1982-01-10"},
 {"id": "r8-mv-matsuida_old", "round": 8, "cause": null, "kind": "moved", "old": "n_matsuida_old", "new": "n_matsuida", "date": "1962-07-15"},
 {"id": "r8-mv-sakata_hokuriku_main_old", "round": 8, "cause": null, "kind": "moved", "old": "n_sakata_hokuriku_main_old", "new": "n_sakata_hokuriku_main", "date": "1991-09-14"},
@@ -17877,12 +16968,11 @@ null
 {"id": "r8-f-eo5", "round": 8, "cause": null, "kind": "edge_open", "a": "n_ichinotorii", "b": "n_ichinotorii_old", "date": "1913-04-13"},
 {"id": "r8-rule-mark1", "round": 8, "cause": null, "kind": "mark", "node": "n_hakuyo_old", "mark": "kari", "valid_from": "1957-12-01", "valid_to": "1987-04-01", "basis": "역을 옛·새 노드로 나눈 뒤 표식이 새 노드에 남아 사라졌던 것"},
 {"id": "r8-rule-mark2", "round": 8, "cause": null, "kind": "mark", "node": "n_higashiyama_kintetsu_old", "mark": "rinji", "valid_from": "1927-09-21", "valid_to": "1951-09-10", "basis": "위와 같은 꼴(近鉄 生駒線 茸山 → 東山 옛 자리)"},
-{"id": "r8-rule-stop1", "round": 8, "cause": null, "kind": "stop", "route": "r_horikawa_line", "node": "n_nijojo_mae_kyoto_tram", "valid_from": "1953-07-15", "valid_to": null, "basis": "나눈 노드의 새 ID로 적은 정차 날짜가 버려지던 것"},
-{"id": "r8-rule-stop2", "round": 8, "cause": null, "kind": "stop", "route": "r_karasuma_line_kyoto_tram", "node": "n_karasuma_oike_kyoto_tram", "valid_from": "1954-06-01", "valid_to": "1974-04-01", "basis": "나눈 노드의 새 ID로 적은 정차 날짜가 버려지던 것"},
-{"id": "r8-rule-stop3", "round": 8, "cause": null, "kind": "stop", "route": "r_keio_line_shinjuku_sasazuka_old", "node": "n_hatagaya", "valid_from": "1913-11-11", "valid_to": "1978-10-31", "basis": "계통을 나눈 뒤 옛 계통 열쇠에 남아 쓰이지 않던 정차 시작"},
-{"id": "r8-rule-stop4", "round": 8, "cause": null, "kind": "stop", "route": "r_seto_line", "node": "n_morishita_meitetsu_old", "valid_from": "1915-06-16", "valid_to": "1956-10-15", "basis": "노드를 나눈 뒤 새 노드 열쇠에 남아 쓰이지 않던 정차 시작"},
-{"id": "r8-rule-stop5", "round": 8, "cause": null, "kind": "stop", "route": "r_nemuro_main_line", "node": "n_higashi_nemuro", "valid_from": "1961-02-01", "valid_to": "2025-03-15", "basis": "仮乗降場 표식 시작과 정차 시작을 맞춤"},
-{"id": "r8-rule-name1", "round": 8, "cause": null, "kind": "name", "node": "n_nagamachi_1_chome_sendai_tram", "text": "長町北町", "valid_from": "1936-01-16", "valid_to": "[1936-01-17..1942-12-31]", "line": null, "basis": "같은 이름을 두 시기에 쓴 나눈 노드의 앞 시기가 지워지던 것"},
+{"id": "r8-rule-stop2", "round": 8, "cause": null, "kind": "stop", "route": "r_karasuma_line_kyoto_tram", "node": "n_karasuma_oike_kyoto_tram", "valid_from": "1954-06-01", "valid_to": "1974-04-01", "basis": "나눈 노드의 새 ID로 적은 정차 날짜가 버려지던 것", "same_as": ["r8-r9-252"]},
+{"id": "r8-rule-stop3", "round": 8, "cause": null, "kind": "stop", "route": "r_keio_line_shinjuku_sasazuka_old", "node": "n_hatagaya", "valid_from": "1913-11-11", "valid_to": "1978-10-31", "basis": "계통을 나눈 뒤 옛 계통 열쇠에 남아 쓰이지 않던 정차 시작", "same_as": ["r8-r9-257"]},
+{"id": "r8-rule-stop4", "round": 8, "cause": null, "kind": "stop", "route": "r_seto_line", "node": "n_morishita_meitetsu_old", "valid_from": "1915-06-16", "valid_to": "1956-10-15", "basis": "노드를 나눈 뒤 새 노드 열쇠에 남아 쓰이지 않던 정차 시작", "same_as": ["r8-r9-293"]},
+{"id": "r8-rule-stop5", "round": 8, "cause": null, "kind": "stop", "route": "r_nemuro_main_line", "node": "n_higashi_nemuro", "valid_from": "1961-02-01", "valid_to": "2025-03-15", "basis": "仮乗降場 표식 시작과 정차 시작을 맞춤", "same_as": ["r8-r9-274"]},
+{"id": "r8-rule-name1", "round": 8, "cause": null, "kind": "name", "node": "n_nagamachi_1_chome_sendai_tram", "text": "長町北町", "valid_from": "1936-01-16", "valid_to": "[1936-01-17..1942-12-31]", "line": null, "basis": "같은 이름을 두 시기에 쓴 나눈 노드의 앞 시기가 지워지던 것", "same_as": ["r8-r9-335"]},
 {"id": "r8-r9-001", "round": 8, "cause": null, "kind": "archive", "name": "秋葉前", "route": "r_atsuta_line", "after": "n_atsutajingumae"},
 {"id": "r8-r9-002", "round": 8, "cause": null, "kind": "archive", "name": "荒子川", "route": "r_tsukiji_line_nagoya_city", "after": "n_otebashi"},
 {"id": "r8-r9-003", "round": 8, "cause": null, "kind": "archive", "name": "新屋敷", "route": "r_enoshima_electric_railway_line", "after": "n_shonankaigankoen"},
@@ -18127,19 +17217,17 @@ null
 {"id": "r8-r9-242", "round": 8, "cause": null, "kind": "stop", "route": "r_higashiyama_line_kyoto_city", "node": "n_tanakaokubocho", "valid_from": "1957-10-01", "valid_to": "1978-10-01"},
 {"id": "r8-r9-243", "round": 8, "cause": null, "kind": "stop", "route": "r_horikawa_line", "node": "n_horikawashimochojamachi", "valid_from": "1954-06-01", "valid_to": "1961-08-01"},
 {"id": "r8-r9-244", "round": 8, "cause": null, "kind": "stop", "route": "r_horikawa_line", "node": "n_horikawatakoyakushi", "valid_from": "1957-10-01", "valid_to": "1961-08-01"},
-{"id": "r8-r9-245", "round": 8, "cause": null, "kind": "stop", "route": "r_horikawa_line", "node": "n_nijojo_mae_kyoto_tram", "valid_from": "1953-07-15", "valid_to": "1961-08-01"},
+{"id": "r8-r9-245", "round": 8, "cause": null, "kind": "stop", "route": "r_horikawa_line", "node": "n_nijojo_mae_kyoto_tram", "valid_from": "1953-07-15", "valid_to": "1961-08-01", "same_as": ["r8-rule-stop1"], "basis": "나눈 노드의 새 ID로 적은 정차 날짜가 버려지던 것"},
 {"id": "r8-r9-246", "round": 8, "cause": null, "kind": "stop", "route": "r_horikawa_line", "node": "n_nishinotoinbukkoji", "valid_from": "1954-06-01", "valid_to": "1961-08-01"},
 {"id": "r8-r9-247", "round": 8, "cause": null, "kind": "stop", "route": "r_horikawa_line", "node": "n_nishinotoingojo", "valid_from": "1954-06-01", "valid_to": "1961-08-01"},
 {"id": "r8-r9-248", "round": 8, "cause": null, "kind": "stop", "route": "r_horikawa_line", "node": "n_nishinotoinshomen", "valid_from": "1953-07-15", "valid_to": "1961-08-01"},
 {"id": "r8-r9-249", "round": 8, "cause": null, "kind": "stop", "route": "r_iida_line", "node": "n_tagiri", "valid_from": "1984-06-01", "valid_to": "ongoing"},
 {"id": "r8-r9-250", "round": 8, "cause": null, "kind": "stop", "route": "r_iida_line", "node": "n_tagiri_old", "valid_from": "1918-02-11", "valid_to": "1984-06-01"},
 {"id": "r8-r9-251", "round": 8, "cause": null, "kind": "stop", "route": "r_imadegawa_line", "node": "n_imadegawajofukuji", "valid_from": "1954-06-01", "valid_to": "1976-04-01"},
-{"id": "r8-r9-252", "round": 8, "cause": null, "kind": "stop", "route": "r_karasuma_line_kyoto_tram", "node": "n_karasuma_oike_kyoto_tram", "valid_from": "1954-06-01", "valid_to": "1974-04-01"},
 {"id": "r8-r9-253", "round": 8, "cause": null, "kind": "stop", "route": "r_karasuma_line_kyoto_tram", "node": "n_karasumabukkoji", "valid_from": "1954-06-01", "valid_to": "1963-06-20"},
 {"id": "r8-r9-254", "round": 8, "cause": null, "kind": "stop", "route": "r_karasuma_line_kyoto_tram", "node": "n_karasumashiokoji", "valid_from": "1912-06-11", "valid_to": "1952-08-01"},
 {"id": "r8-r9-255", "round": 8, "cause": null, "kind": "stop", "route": "r_karasuma_line_kyoto_tram", "node": "n_karasumatakoyakushi", "valid_from": "1954-06-01", "valid_to": "1963-06-20"},
 {"id": "r8-r9-256", "round": 8, "cause": null, "kind": "stop", "route": "r_karasuma_line_kyoto_tram", "node": "n_shimofusacho", "valid_from": "1954-06-01", "valid_to": "1974-04-01"},
-{"id": "r8-r9-257", "round": 8, "cause": null, "kind": "stop", "route": "r_keio_line_shinjuku_sasazuka_old", "node": "n_hatagaya", "valid_from": "1913-11-11", "valid_to": "1978-10-31"},
 {"id": "r8-r9-258", "round": 8, "cause": null, "kind": "stop", "route": "r_kitaoji_line", "node": "n_shimogamohigashihommachi", "valid_from": "1954-06-01", "valid_to": "1978-10-01"},
 {"id": "r8-r9-259", "round": 8, "cause": null, "kind": "stop", "route": "r_kitaoji_line", "node": "n_takanobashi_kyoto_city", "valid_from": "1957-10-01", "valid_to": "1978-10-01"},
 {"id": "r8-r9-260", "round": 8, "cause": null, "kind": "stop", "route": "r_kitaosaka_line", "node": "n_daininishimachi", "valid_from": "1914-08-19", "valid_to": "[1950-01-01..1952-12-31]"},
@@ -18156,7 +17244,6 @@ null
 {"id": "r8-r9-271", "round": 8, "cause": null, "kind": "stop", "route": "r_muromachi_line", "node": "n_honmachi_3_chome_toei", "valid_from": "1950-04-01", "valid_to": "1971-03-18"},
 {"id": "r8-r9-272", "round": 8, "cause": null, "kind": "stop", "route": "r_nagasaki_tram_main_line", "node": "n_showamachidori", "valid_from": "1960-05-08", "valid_to": "1998-05-07"},
 {"id": "r8-r9-273", "round": 8, "cause": null, "kind": "stop", "route": "r_narihira_line", "node": "n_komagatabashi", "valid_from": "1950-04-01", "valid_to": "1972-11-12"},
-{"id": "r8-r9-274", "round": 8, "cause": null, "kind": "stop", "route": "r_nemuro_main_line", "node": "n_higashi_nemuro", "valid_from": "1961-02-01", "valid_to": "2025-03-15"},
 {"id": "r8-r9-275", "round": 8, "cause": null, "kind": "stop", "route": "r_nishioji_line", "node": "n_nishiojishimodachiuri", "valid_from": "1957-10-01", "valid_to": "1978-10-01"},
 {"id": "r8-r9-276", "round": 8, "cause": null, "kind": "stop", "route": "r_nishioji_line", "node": "n_nishiojitakoyakushi", "valid_from": "1957-10-01", "valid_to": "1978-10-01"},
 {"id": "r8-r9-277", "round": 8, "cause": null, "kind": "stop", "route": "r_obihirobu_line", "node": "n_kiyokawanojomae", "valid_from": "1946-02-08", "valid_to": "1957-08-18"},
@@ -18175,7 +17262,6 @@ null
 {"id": "r8-r9-290", "round": 8, "cause": null, "kind": "stop", "route": "r_sembon_line", "node": "n_senbonjunibo", "valid_from": "1957-10-01", "valid_to": "1972-01-23"},
 {"id": "r8-r9-291", "round": 8, "cause": null, "kind": "stop", "route": "r_senseki_line", "node": "n_sendai_senseki_old", "valid_from": "1925-06-05", "valid_to": "2000-03-11"},
 {"id": "r8-r9-292", "round": 8, "cause": null, "kind": "stop", "route": "r_senseki_line_sendai_underground_old", "node": "n_sendai_senseki_old", "valid_from": "1925-06-05", "valid_to": "1952-06-01"},
-{"id": "r8-r9-293", "round": 8, "cause": null, "kind": "stop", "route": "r_seto_line", "node": "n_morishita_meitetsu_old", "valid_from": "1915-06-16", "valid_to": "1956-10-15"},
 {"id": "r8-r9-294", "round": 8, "cause": null, "kind": "stop", "route": "r_shichijo_line", "node": "n_shichijomibudori", "valid_from": "1951-03-14", "valid_to": "1977-10-01"},
 {"id": "r8-r9-295", "round": 8, "cause": null, "kind": "stop", "route": "r_shiriike_line", "node": "n_shiriikekitamachi", "valid_from": "1951-05-21", "valid_to": "1970-03-15"},
 {"id": "r8-r9-296", "round": 8, "cause": null, "kind": "stop", "route": "r_sonezakitemmabashisuji_line", "node": "n_kawachimachi", "valid_from": "1952-12-01", "valid_to": "1969-02-01"},
@@ -18212,12 +17298,10 @@ null
 {"id": "r8-r9-327", "round": 8, "cause": null, "kind": "name", "node": "n_kenchomae_tosaden_kotsu", "text": "本町上二丁目", "valid_from": "[1951-01-01..1952-12-31]", "valid_to": "[1952-03-01..1953-12-31]", "line": null},
 {"id": "r8-r9-328", "round": 8, "cause": null, "kind": "name", "node": "n_kenritsuamagasakikotogakkomae", "text": "尼崎中学校前", "valid_from": null, "valid_to": "[1950-01-01..1955-12-31]", "line": null},
 {"id": "r8-r9-329", "round": 8, "cause": null, "kind": "name", "node": "n_kenritsuamagasakikotogakkomae", "text": "尼崎商工会議所前", "valid_from": "[1950-01-01..1955-12-31]", "valid_to": "[1962-01-01..1969-12-31]", "line": null},
-{"id": "r8-r9-330", "round": 8, "cause": null, "kind": "name", "node": "n_kodomonokuni_meitetsu", "text": "洲崎", "valid_from": "1974-10-10", "valid_to": "1976-10-10", "line": null},
+{"id": "r8-r9-330", "round": 8, "cause": null, "kind": "name", "node": "n_kodomonokuni_meitetsu", "text": "洲崎", "valid_from": "1974-10-10", "valid_to": "1976-10-10", "line": null, "same_as": ["chubu_1-004"]},
 {"id": "r8-r9-331", "round": 8, "cause": null, "kind": "name", "node": "n_koshiengobancho", "text": "甲子園六番町", "valid_from": null, "valid_to": "[1950-01-01..1957-12-31]", "line": null},
 {"id": "r8-r9-332", "round": 8, "cause": null, "kind": "name", "node": "n_koshiensambancho", "text": "甲子園五番町", "valid_from": null, "valid_to": "[1950-01-01..1957-12-31]", "line": null},
 {"id": "r8-r9-333", "round": 8, "cause": null, "kind": "name", "node": "n_kusatsu_hiroden", "text": "草津町", "valid_from": "1950-XX-XX", "valid_to": "[1952-03-01..1954-12-31]", "line": null},
-{"id": "r8-r9-334", "round": 8, "cause": null, "kind": "name", "node": "n_kusatsuminami", "text": "中央魚市場前", "valid_from": "1951-09-01", "valid_to": "1979-11-01", "line": null},
-{"id": "r8-r9-335", "round": 8, "cause": null, "kind": "name", "node": "n_nagamachi_1_chome_sendai_tram", "text": "長町北町", "valid_from": "1936-01-16", "valid_to": "[1936-01-17..1942-12-31]", "line": null},
 {"id": "r8-r9-336", "round": 8, "cause": null, "kind": "name", "node": "n_nakamikage", "text": "御影", "valid_from": null, "valid_to": "[1950-01-01..1952-12-31]", "line": null},
 {"id": "r8-r9-337", "round": 8, "cause": null, "kind": "name", "node": "n_namidabashi", "text": "郡元", "valid_from": null, "valid_to": "1959-10-01", "line": null},
 {"id": "r8-r9-338", "round": 8, "cause": null, "kind": "name", "node": "n_namikicho", "text": "岡南藤田", "valid_from": "1960-08-01", "valid_to": "1978-04-01", "line": null},
@@ -18228,7 +17312,6 @@ null
 {"id": "r8-r9-343", "round": 8, "cause": null, "kind": "name", "node": "n_omachi_toyama_chiho", "text": "堀川大町", "valid_from": null, "valid_to": "[1951-01-01..1952-12-31]", "line": null},
 {"id": "r8-r9-344", "round": 8, "cause": null, "kind": "name", "node": "n_oyodo", "text": "北浦江", "valid_from": null, "valid_to": "[1950-01-01..1968-12-31]", "line": null},
 {"id": "r8-r9-345", "round": 8, "cause": null, "kind": "name", "node": "n_shiritsutaiikukanmae", "text": "体育館前", "valid_from": "1958-XX-XX", "valid_to": "[1969-04-01..1969-12-31]", "line": null},
-{"id": "r8-r9-346", "round": 8, "cause": null, "kind": "name", "node": "n_teradomari_shindo", "text": "寺泊新道", "valid_from": null, "valid_to": "1967-04-01", "line": null},
 {"id": "r8-r9-347", "round": 8, "cause": null, "kind": "name", "node": "n_tosabori_4_chome", "text": "江戸堀北通四丁目", "valid_from": null, "valid_to": "1961-06-01", "line": null},
 {"id": "r8-r9-348", "round": 8, "cause": null, "kind": "moved", "old": "n_enshu_shibamoto_old", "new": "n_enshu_shibamoto", "date": "1990-12-01"},
 {"id": "r8-r9-349", "round": 8, "cause": null, "kind": "moved", "old": "n_namikata_old", "new": "n_namikata", "date": "1990-11-14"},
@@ -18270,7 +17353,6 @@ null
 {"id": "r8-r9-387", "round": 8, "cause": null, "kind": "edgekm", "a": "n_yoshitomi_sanin_main_old", "b": "n_sonobe", "km": 1.7},
 {"id": "r8-r9-388", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_shimomatsu", "b": "n_higashi_kishiwada", "line": "l_hanwa_line", "km": 1.5, "until": "2017-10-22"},
 {"id": "r8-r9-389", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_higashi_kishiwada", "b": "n_higashi_kaizuka", "line": "l_hanwa_line", "km": 1.5, "until": "2017-10-22"},
-{"id": "r8-r9-390", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_kuo", "b": "n_onishi", "line": "l_yosan_line", "km": 2.7, "until": "1990-11-14"},
 {"id": "r8-r9-391", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_iwate_okawa", "b": "n_asanai", "line": "l_iwaizumi_line", "km": 5.9, "until": "1972-02-06"},
 {"id": "r8-r9-394", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_narimasu", "b": "n_wakoshi_tobu", "line": "l_tojo_main_line", "km": 2.2, "until": "1987-05-16"},
 {"id": "r8-r9-395", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_asakadai", "b": "n_shiki_tobu", "line": "l_tojo_main_line", "km": 1.5, "until": "1987-05-16"},
@@ -18286,7 +17368,6 @@ null
 {"id": "r8-r9-405", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_machida_odakyu", "b": "n_sagami_ono", "line": "l_odawara_line", "km": 1.7, "until": "1997-12-28"},
 {"id": "r8-r9-406", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_sagami_ono_junction", "b": "n_odakyu_sagamihara", "line": "l_odawara_line", "km": 2.0, "until": "1997-12-28"},
 {"id": "r8-r9-409", "round": 8, "cause": null, "kind": "edgekm", "a": "n_furuichi_kintetsu_old", "b": "n_komagatani", "km": 1.5},
-{"id": "r8-r9-410", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_namba_nankai", "b": "n_imamiyaebisu", "line": "l_nankai_main_line", "km": 1.1, "until": "1980-11-21"},
 {"id": "r8-r9-413", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_sakai_nankai_old", "b": "n_ryujin", "line": "l_nankai_main_line", "km": 0.5, "until": "1955-04-21"},
 {"id": "r8-r9-414", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_mikanodai", "b": "n_chihayaguchi", "line": "l_koya_line", "km": 2.1, "until": "1995-09-01"},
 {"id": "r8-r9-415", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_chihayaguchi", "b": "n_amami", "line": "l_koya_line", "km": 1.9, "until": "1995-09-01"},
@@ -18316,7 +17397,6 @@ null
 {"id": "r8-r9-439", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_hanayama", "b": "n_oike_kobe", "line": "l_arima_line", "km": 1.8, "until": "1988-03-27"},
 {"id": "r8-r9-440", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_hanayama", "b": "n_oike_kobe", "line": "l_arima_line", "km": 1.9, "until": "[1966-03-02..1976-11-30]"},
 {"id": "r8-r9-441", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_ichinotorii_old", "b": "n_uneno", "line": "l_myoken_line", "km": 0.7, "until": "1973-04-01"},
-{"id": "r8-r9-442", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_hiroshimako_old", "b": "n_hiroshimako", "line": "l_ujina_line_hiroden", "km": 0.2, "until": "2003-03-29"},
 {"id": "r8-r9-445", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_yachiyomachi", "b": "n_nagasaki_ekimae", "line": "l_nagasaki_tram_main_line", "km": 0.3, "until": "1999-03-16"},
 {"id": "r8-r9-446", "round": 8, "cause": null, "kind": "kmperiod", "a": "n_yachiyomachi", "b": "n_nagasaki_ekimae", "line": "l_nagasaki_tram_main_line", "km": 0.5, "until": "[1995-02-01..1995-02-09]"},
 {"id": "r8-r9-447", "round": 8, "cause": null, "kind": "stopkm", "route": "r_bessho_line", "node": "n_uedahara_old", "km": 2.9},
@@ -18408,6 +17488,358 @@ null
 {"id": "r8-r10-haneda-name", "round": 8, "cause": null, "kind": "lineperiod", "line": "l_tokyo_monorail_haneda_airport_line", "name": "日立運輸東京モノレール羽田線", "valid_from": "1967-11-01", "basis": "日立運輸 시대 노선 이름 羽田線"},
 {"id": "r8-r10s-yashiro-1990", "round": 8, "cause": null, "kind": "link_raw", "route": "r_yashiro_line", "node": "n_yashiro_nagano", "other_line": "l_shinetsu_main_line", "link_kind": "continue", "day": "1990-06-01", "absent": true, "basis": "1982 뒤 검사장 경유 연결만 있어 환승(DESIGN §2.9, R10_straight 2026-12-02)"},
 {"id": "r8-r10s-tomida-1970", "round": 8, "cause": null, "kind": "link_raw", "route": "r_sangi_line", "node": "n_tomida_sangi", "other_line": "l_kansai_main_line", "link_kind": "continue", "day": "1970-06-01", "absent": true, "basis": "着発線·측선을 거쳐 되돌아가는 연결이라 환승(R10_straight 2026-12-02)"},
-{"id": "r8-r10-irinaka-pos", "round": 8, "cause": null, "kind": "pos", "node": "n_irinaka", "lat": 35.1439, "lon": 136.95456, "basis": "地理院 지하역 칸·ecomo·N02가 같은 자리, station_database 점은 약 90 m 남동 (R10_now 2026-12-02)"}
+{"id": "r8-r10-irinaka-pos", "round": 8, "cause": null, "kind": "pos", "node": "n_irinaka", "lat": 35.1439, "lon": 136.95456, "basis": "地理院 지하역 칸·ecomo·N02가 같은 자리, station_database 점은 약 90 m 남동 (R10_now 2026-12-02)"},
+{"id": "r9-db01-era-m", "round": 9, "cause": "DB-01", "kind": "check", "ids": ["e_005241", "e_005242", "e_005548", "e_005549", "e_005639", "e_005640"], "checks": ["K210 km 열과 m 열이 다르거나 분모 단위 m이 칸의 지금·시대 m와 다름"], "basis": "시대 km를 정수 m로 한 번만 정함: km 열·m 열·분모 단위 m가 1 m씩 어긋나던 칸 (9회차 review_db DB-01)"},
+{"id": "r9-db02-moved-partner", "round": 9, "cause": "DB-02", "kind": "check", "ids": ["n_ayase_old", "n_chiba_old", "n_ishikiri_old", "n_nakamozu_nankai_old", "n_namikawa_old", "n_sakata_hokuriku_main_old", "n_takamatsu_kotoku_old", "n_yachiyomachi_old", "n_yodo_keihan_old", "n_yoshitomi_sanin_main_old"], "checks": ["K211 운행 계통 판 정차 목록에 같은 역의 다른 노드(이전 쌍·같은 묶음)가 빠짐"], "basis": "운행 계통 판 정차 목록이 이전 쌍의 한쪽 노드만 가져 이전 전 날짜에 그 역이 통과로 그려짐 (9회차 review_db DB-02)"},
+{"id": "r9-db02-chiba_old", "round": 9, "cause": "DB-02", "kind": "svcstop", "service": "s_chuo_sobu_local", "edition": 0, "node": "n_chiba_old", "basis": "総武緩行 千葉 1963-04-28 이전 전 자리 (9회차 review_db DB-02)"},
+{"id": "r9-db02-ayase_old", "round": 9, "cause": "DB-02", "kind": "svcstop", "service": "s_joban", "edition": 0, "node": "n_ayase_old", "basis": "常磐線 綾瀬 1968-02-01 이전 전 자리 (9회차 review_db DB-02)"},
+{"id": "r9-db02-ishikiri_old", "round": 9, "cause": "DB-02", "kind": "svcstop", "service": "s_kintetsu_nara", "edition": 0, "node": "n_ishikiri_old", "basis": "近鉄奈良線 石切 1964-07-23 이전 전 자리 (9회차 review_db DB-02)"},
+{"id": "r9-db02-yodo_keihan_old", "round": 9, "cause": "DB-02", "kind": "svcstop", "service": "s_keihan_main", "edition": 0, "node": "n_yodo_keihan_old", "basis": "京阪本線 淀 2011-05-28 이전 전 자리 (9회차 review_db DB-02)"},
+{"id": "r9-db02-nakamozu_nankai_old", "round": 9, "cause": "DB-02", "kind": "svcstop", "service": "s_nankai_koya", "edition": 0, "node": "n_nakamozu_nankai_old", "basis": "南海高野線 中百舌鳥 1970-11-23 이전 전 자리 (9회차 review_db DB-02)"},
+{"id": "r9-db09-season-start-hi", "round": 9, "cause": "DB-09", "kind": "check", "ids": ["l_eizan_cable"], "checks": ["K214 시작의 가장 늦은 날이 끝의 가장 늦은 날보다 늦은 기간"], "basis": "叡山ケーブル 비시즌 시작 범위의 상한이 다음 운행 시작을 넘던 19행: 시작 상한을 끝으로 자름 (9회차 review_db DB-09)"},
+{"id": "r9-db11-junction-life", "round": 9, "cause": "DB-11", "kind": "check", "ids": ["l_musashino_kyogijo_line", "l_hakata_rinko_line", "l_narihira_line"], "checks": ["K216 연결 표·선로 연결의 끝이 두 노선 칸 수명 뒤이거나, 칸이 있는데 시작이 기준일 전 모름"], "basis": "연결 표·선로 연결의 끝을 두 노선 칸 수명의 교집합으로: 폐지 노선에 ongoing으로 남던 행 (9회차 review_db DB-11)"},
+{"id": "r9-db12-line-life", "round": 9, "cause": "DB-12", "kind": "check", "ids": ["l_naganohara_line", "l_aizawa_line", "l_ogano_line"], "checks": ["K217 노선 수명 밖의 line_period 행, 노선 수명과 안 맞는 궤간 행"], "basis": "노선 수명 밖 line_period 행을 내지 않고 끝난 노선의 궤간 행을 노선 끝에서 닫음 (9회차 review_db DB-12)"},
+{"id": "r9-db16-closed-section", "round": 9, "cause": "DB-16", "kind": "check", "ids": ["l_matsudo_line", "l_kitagojo_line", "l_urushio_line"], "checks": ["K218 폐지 구간 표의 폐지일이 그 칸의 소속 끝·법적 폐지일 어디에도 없음"], "basis": "폐지 구간 표의 폐지일은 같은 두 노드 사이 그 노선 칸의 소속 끝·법적 폐지일. review_db DB-16의 10행은 두 노드 사이 칸이 둘인 곳을 한 칸으로 견준 오탐이었고 이 검사는 그 꼴을 지킨다"},
+{"id": "r9-db17-seed-line", "round": 9, "cause": "DB-17", "kind": "check", "ids": ["e_005280", "e_005281", "e_005282", "e_005283", "e_005284"], "checks": ["K219 seed_line이 그 칸 소속 행의 노선이 아님(소속 노선이 하나인 칸)"], "basis": "富山港線 富山駅–奥田中学校前 5칸의 seed_line을 소속 노선으로 냄 (9회차 review_db DB-17)"},
+{"id": "r9-db07-junction-names", "round": 9, "cause": "DB-07", "kind": "check", "ids": ["n_ise_nakagawa_nagoya_side", "n_ise_nakagawa_uehommachi_side", "r_nakagawa_connecting_line"], "checks": ["K213 읽기가 있는 이름인데 한국어·영어에 한자·가나가 남음(출처 무관, 계통 이름 토막 포함)"], "basis": "읽기가 있는 분기점 이름(黒田分岐·宮古分岐)과 中川短絡線 계통 이름의 한국어·영어를 읽기로 만듦 (9회차 review_db DB-07)"},
+{"id": "r9-names-lp-l_kamaishi_line-釜石西線", "cause": "R2_names", "kind": "lineperiod", "line": "l_kamaishi_line", "name": "釜石西線", "valid_from": "1944-10-11", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names J01a (높음 3 + 중간 1) / 1944-10-11 전은 釜石線(花巻–仙人峠)", "round": 9},
+{"id": "r9-names-lp-l_kamaishi_line-釜石東線", "cause": "R2_names", "kind": "lineperiod", "line": "l_kamaishi_line", "name": "釜石東線", "valid_from": "1944-10-11", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names J01b (높음 2 + 중간 2)", "round": 9},
+{"id": "r9-names-lp-l_naruto_line-撫養線", "cause": "R2_names", "kind": "lineperiod", "line": "l_naruto_line", "name": "撫養線", "valid_from": "1935-03-20", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names J02a (높음 1 + 중간 2)", "round": 9},
+{"id": "r9-names-lp-l_matsumae_line-福山線", "cause": "R2_names", "kind": "lineperiod", "line": "l_matsumae_line", "name": "福山線", "valid_from": "1937-10-12", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names J03 (높음 1 + 중간 2)", "round": 9},
+{"id": "r9-names-lp-l_yumo_line-湧網東線", "cause": "R2_names", "kind": "lineperiod", "line": "l_yumo_line", "name": "湧網東線", "valid_from": "1935-10-10", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names J04a (높음 1 + 중간 2) / 구간 끝은 1953년 당시 下佐呂間(지금 浜佐呂間)", "round": 9},
+{"id": "r9-names-lp-l_yumo_line-湧網西線", "cause": "R2_names", "kind": "lineperiod", "line": "l_yumo_line", "name": "湧網西線", "valid_from": "1935-10-20", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names J04b (높음 1 + 중간 1) / 구간 끝은 당시 中佐呂間(지금 佐呂間)", "round": 9},
+{"id": "r9-names-lp-l_sanko_line-三江北線", "cause": "R2_names", "kind": "lineperiod", "line": "l_sanko_line", "name": "三江北線", "valid_from": "1955-03-31", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names J05a (높음 2 + 중간 2) / 1955-03-31 전은 三江線(지금 이름과 같음)", "round": 9},
+{"id": "r9-names-lp-l_sanko_line-三江南線", "cause": "R2_names", "kind": "lineperiod", "line": "l_sanko_line", "name": "三江南線", "valid_from": "1955-03-31", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names J05b (높음 2 + 중간 1)", "round": 9},
+{"id": "r9-names-lp-l_oito_line-大糸南線", "cause": "R2_names", "kind": "lineperiod", "line": "l_oito_line", "name": "大糸南線", "valid_from": "1929-09-25", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names J06a (높음 1 + 중간 2) / 松本–信濃大町은 1937-06-01 국유화 뒤부터", "round": 9},
+{"id": "r9-names-lp-l_oito_line-大糸北線", "cause": "R2_names", "kind": "lineperiod", "line": "l_oito_line", "name": "大糸北線", "valid_from": "1934-11-14", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names J06b (중간 2계통)", "round": 9},
+{"id": "r9-names-lp-l_haboro_line-天塩線", "cause": "R2_names", "kind": "lineperiod", "line": "l_haboro_line", "name": "天塩線", "valid_from": "1935-06-30", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names J07 (중간 2계통) / 시작은 구간 개업일(幌延–天塩 1935-06-30 위키)", "round": 9},
+{"id": "r9-names-lp-l_chihoku_line-網走本線", "cause": "R2_names", "kind": "lineperiod", "line": "l_chihoku_line", "name": "網走本線", "valid_from": "1912-11-18", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names J08 (중간 3계통) / 石北本線 쪽 北見–網走는 이미 member 행 있음. 1912-11-18 전은 網走線", "round": 9},
+{"id": "r9-names-lp-l_sekihoku_main_line-石北線", "cause": "R2_names", "kind": "lineperiod", "line": "l_sekihoku_main_line", "name": "石北線", "valid_from": "1932-10-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names J09 (중간 2계통) / 1932-10-01 전은 石北西線(新旭川–中越)·石北東線(中越–遠軽)·湧別線(遠軽–北見), 위키", "round": 9},
+{"id": "r9-names-lp-l_tempoku_line-北見線", "cause": "R2_names", "kind": "lineperiod", "line": "l_tempoku_line", "name": "北見線", "valid_from": "1930-04-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names J10 (중간 3계통) / 그 전(宗谷線·宗谷本線)은 member 행 있음", "round": 9},
+{"id": "r9-names-lp-l_mine_line-美禰線", "cause": "R2_names", "kind": "lineperiod", "line": "l_mine_line", "name": "美禰線", "valid_from": "1924-03-23", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(표기만 다름). 9회차 2026-12-03 R2_names J11 (중간 3계통) / 한자 표기만 바뀜(읽기 같음)", "round": 9},
+{"id": "r9-names-lp-l_ibusuki_makurazaki_line-指宿線", "cause": "R2_names", "kind": "lineperiod", "line": "l_ibusuki_makurazaki_line", "name": "指宿線", "valid_from": "1930-12-07", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names J12 (높음 1 + 중간 2)", "round": 9},
+{"id": "r9-names-lp-l_dosan_line-土讃本線", "cause": "R2_names", "kind": "lineperiod", "line": "l_dosan_line", "name": "土讃本線", "valid_from": "1963-12-18", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names J13 (높음 1 + 중간 2) / 1987-04-01부터 사업자 JR四国. 끝 날은 위키(다른 3선과 같은 개정, N05 1988) / 사업", "round": 9},
+{"id": "r9-names-lp-l_yosan_line-予讃本線", "cause": "R2_names", "kind": "lineperiod", "line": "l_yosan_line", "name": "予讃本線", "valid_from": "1933-08-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names J14 (중간 2계통) / 1987-04-01부터 JR四国 / 사업자는 1987-04-01부터 JR四国이라 행의 사업자 칸은 비움", "round": 9},
+{"id": "r9-names-lp-l_kotoku_line-高徳本線", "cause": "R2_names", "kind": "lineperiod", "line": "l_kotoku_line", "name": "高徳本線", "valid_from": "1935-03-20", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names J15 (중간 2계통) / 1987-04-01부터 JR四国 / 사업자는 1987-04-01부터 JR四国이라 행의 사업자 칸은 비움", "round": 9},
+{"id": "r9-names-lp-l_tokushima_line-徳島本線", "cause": "R2_names", "kind": "lineperiod", "line": "l_tokushima_line", "name": "徳島本線", "valid_from": "1913-04-20", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names J16 (중간 2계통) / DB의 佐古–徳島 member 행은 이미 徳島本線 / 사업자는 1987-04-01부터 JR四国이라 행의 사업자 칸은", "round": 9},
+{"id": "r9-names-lp-l_kitakami_line-横黒線", "cause": "R2_names", "kind": "lineperiod", "line": "l_kitakami_line", "name": "横黒線", "valid_from": "1924-11-15", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names J17 (높음 1 + 중간 2) / 1924-11-15 전통 때 西横黒線을 東横黒線에 넣고 横黒線(위키). 그 전은 東横黒線·西横黒線", "round": 9},
+{"id": "r9-names-lp-l_tazawako_line-橋場線", "cause": "R2_names", "kind": "lineperiod", "line": "l_tazawako_line", "name": "橋場線", "valid_from": "1922-09-02", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names J18a (높음 1 + 중간 2) / 雫石–赤渕은 1964-09-10 개업", "round": 9},
+{"id": "r9-names-lp-l_tazawako_line-生保内線", "cause": "R2_names", "kind": "lineperiod", "line": "l_tazawako_line", "name": "生保内線", "valid_from": "1922-09-02", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names J18b (중간 2계통) / 田沢湖 역은 당시 生保内", "round": 9},
+{"id": "r9-names-lp-l_oga_line-船川線", "cause": "R2_names", "kind": "lineperiod", "line": "l_oga_line", "name": "船川線", "valid_from": "1922-09-02", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names J19 (높음 1 + 중간 1) / 1922-09-02 船川軽便線→船川線(위키 「【線名改称】船川線」)", "round": 9},
+{"id": "r9-names-lp-l_yodo_line-宇和島線", "cause": "R2_names", "kind": "lineperiod", "line": "l_yodo_line", "name": "宇和島線", "valid_from": "1933-08-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names J20 (중간 3계통)", "round": 9},
+{"id": "r9-names-lp-l_kesennuma_line-柳津線", "cause": "R2_names", "kind": "lineperiod", "line": "l_kesennuma_line", "name": "柳津線", "valid_from": "1968-10-24", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names J21 (중간 2계통)", "round": 9},
+{"id": "r9-names-lp-l_hanshin_namba_line-阪神伝法線", "cause": "R2_names", "kind": "lineperiod", "line": "l_hanshin_namba_line", "name": "阪神伝法線", "valid_from": "1924-01-20", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names P01a (중간 3계통)", "round": 9},
+{"id": "r9-names-lp-l_hanshin_namba_line-阪神西大阪線", "cause": "R2_names", "kind": "lineperiod", "line": "l_hanshin_namba_line", "name": "阪神西大阪線", "valid_from": "1964-05-20", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names P01b (중간 3계통)", "round": 9},
+{"id": "r9-names-lp-l_ikebukuro_line-西武武蔵野線", "cause": "R2_names", "kind": "lineperiod", "line": "l_ikebukuro_line", "name": "西武武蔵野線", "valid_from": "1946-11-15", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names P02 (중간 2계통) / 1945-09-22~1946-11-15는 西武農業鉄道 武蔵野線(railforum). 飯能–吾野 「吾野線」(railf", "round": 9},
+{"id": "r9-names-lp-l_haijima_line-西武上水線", "cause": "R2_names", "kind": "lineperiod", "line": "l_haijima_line", "name": "西武上水線", "valid_from": "1950-05-15", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names P03 (중간 3계통) / 小平–萩山–小川 구간이 上水線에 들어간 날(1962-09-01 무렵)은 위키 하나: 구간은 小川–玉川上水만 확정", "round": 9},
+{"id": "r9-names-lp-l_sayama_line-西武山口線", "cause": "R2_names", "kind": "lineperiod", "line": "l_sayama_line", "name": "西武山口線", "valid_from": "1946-11-15", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names P04 (중간 2계통) / 1944~1951 운휴. 1929-05-01~1945-09-22 武蔵野鉄道山口線(위키), 1945-09-22~194", "round": 9},
+{"id": "r9-names-lp-l_tamagawa_line-西武是政線", "cause": "R2_names", "kind": "lineperiod", "line": "l_tamagawa_line", "name": "西武是政線", "valid_from": "1927-08-30", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names P05 (중간 2계통) / DB는 武蔵境線 1952~1955만 있음. 위키의 要検証 표시는 날짜 대목", "round": 9},
+{"id": "r9-names-lp-l_seibuen_line-西武村山線", "cause": "R2_names", "kind": "lineperiod", "line": "l_seibuen_line", "name": "西武村山線", "valid_from": "1930-04-05", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names P06 (중간 2계통) / DB 수명은 1948-04-01(재개)부터. 新宿線 쪽 「村山線 ~1952-03-25」 손 행과 같은 이름", "round": 9},
+{"id": "r9-names-lp-l_sagamihara_line-京王多摩川支線", "cause": "R2_names", "kind": "lineperiod", "line": "l_sagamihara_line", "name": "京王多摩川支線", "valid_from": "1948-06-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names P07 (중간 2계통) / 1948-06-01 전 사업자(京王電気軌道·東京急行電鉄) 때 이름은 미확인 / 그때 노선은 調布–京王多摩川뿐이라 노", "round": 9},
+{"id": "r9-names-lp-l_setagaya_line-東急下高井戸線", "cause": "R2_names", "kind": "lineperiod", "line": "l_setagaya_line", "name": "東急下高井戸線", "valid_from": "1942-05-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names P08 (중간 3계통) / 요람 선명은 玉川線(지선). 안내 이름은 下高井戸線(위키·역명판). 1942-05-01 전은 東京横浜電鉄, 1938", "round": 9},
+{"id": "r9-names-lp-l_keihanna_line-近鉄東大阪線", "cause": "R2_names", "kind": "lineperiod", "line": "l_keihanna_line", "name": "近鉄東大阪線", "valid_from": "1986-10-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names P09 (중간 3계통)", "round": 9},
+{"id": "r9-names-lp-l_toyokawa_line-名鉄豊川市内線", "cause": "R2_names", "kind": "lineperiod", "line": "l_toyokawa_line", "name": "名鉄豊川市内線", "valid_from": "1945-02-18", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names P10 (중간 3계통) / 위키 문장의 출전은 名古屋鉄道百年史 p.992(직접 열지는 않음)", "round": 9},
+{"id": "r9-names-lp-l_monkey_park_monorail-名鉄ラインパークモノレール線", "cause": "R2_names", "kind": "lineperiod", "line": "l_monkey_park_monorail", "name": "名鉄ラインパークモノレール線", "valid_from": "1962-03-21", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names P11 (중간 2계통) / 바뀐 날은 달까지만", "round": 9},
+{"id": "r9-names-lp-l_enshu_railway_line-遠州鉄道二俣電車線", "cause": "R2_names", "kind": "lineperiod", "line": "l_enshu_railway_line", "name": "遠州鉄道二俣電車線", "valid_from": "1947-05-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names P12a (중간 2계통) / evidence/wiki/遠州鉄道鉄道線.html rev111841785", "round": 9},
+{"id": "r9-names-lp-l_toyama_chiho_main_line-富山地方鉄道黒部線", "cause": "R2_names", "kind": "lineperiod", "line": "l_toyama_chiho_main_line", "name": "富山地方鉄道黒部線", "valid_from": "1943-01-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names P13 (중간 2계통) / DB의 立山線·五百石線 행은 1969-04-01을 씀. 구간 시작 역(電鉄黒部=당시 電鉄桜井)은 위키 하나 / 엇갈림: 바뀐 ", "round": 9},
+{"id": "r9-names-lp-l_yamashiro_line-北陸鉄道動橋線", "cause": "R2_names", "kind": "lineperiod", "line": "l_yamashiro_line", "name": "北陸鉄道動橋線", "valid_from": null, "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names P14 (중간 3계통) / 1966·1967 여행 안내서가 이미 山代線이라 위키 1963-07-19를 받침. 連絡線(河南–宇和野)은 위키 하나라 뺌 / ", "round": 9},
+{"id": "r9-names-lp-l_rias_line-三陸鉄道北リアス線", "cause": "R2_names", "kind": "lineperiod", "line": "l_rias_line", "name": "三陸鉄道北リアス線", "valid_from": "1984-04-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names P16a (중간 3계통) / 鉄道要覧의 정식 이름은 지금도 구간마다 따로(위키). 2019-03-23은 안내 이름 통일일", "round": 9},
+{"id": "r9-names-lp-l_rias_line-三陸鉄道南リアス線", "cause": "R2_names", "kind": "lineperiod", "line": "l_rias_line", "name": "三陸鉄道南リアス線", "valid_from": "1984-04-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names P16b (중간 3계통)", "round": 9},
+{"id": "r9-names-lp-l_asakusa_line-都営地下鉄1号線", "cause": "R2_names", "kind": "lineperiod", "line": "l_asakusa_line", "name": "都営地下鉄1号線", "valid_from": "1960-12-04", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names P17 (중간 2계통) / DB의 三田線 「都営地下鉄6号線 ~1978-07-01」과 같은 날·같은 꼴", "round": 9},
+{"id": "r9-names-lp-l_oedo_line-都営地下鉄12号線", "cause": "R2_names", "kind": "lineperiod", "line": "l_oedo_line", "name": "都営地下鉄12号線", "valid_from": "1991-12-10", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names P18 (중간 2계통)", "round": 9},
+{"id": "r9-names-lp-l_dreamland_line-ドリーム交通モノレール大船線", "cause": "R2_names", "kind": "lineperiod", "line": "l_dreamland_line", "name": "ドリーム交通モノレール大船線", "valid_from": "1966-05-02", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names P19 (중간 2계통) / 위키 하나. NDL(モノレール大船線 ドリーム交通) 0건. 영업 기간 전체가 이 이름", "round": 9},
+{"id": "r9-names-lp-l_kiryu_line-東武相老線", "cause": "R2_names", "kind": "lineperiod", "line": "l_kiryu_line", "name": "東武相老線", "valid_from": null, "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names P20 (중간 2계통) / 끝은 요람 연도판(1971년도) 하나. 전후 안내 이름을 직접 본 자료는 없음(NDL 桐生線 1950~1971 0건", "round": 9},
+{"id": "r9-names-lp-l_katsuyama_eiheiji_line-京福電気鉄道越前本線", "cause": "R2_names", "kind": "lineperiod", "line": "l_katsuyama_eiheiji_line", "name": "京福電気鉄道越前本線", "valid_from": "1942-03-02", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names E01 (중간 4계통) / 지금 행을 바꿈 / DB 「京福電気鉄道勝山永平寺線 1914-02-11~2003-02-01」을 바꿈. 1942-03-", "round": 9},
+{"id": "r9-names-lp-l_kamikochi_line-松本電気鉄道島々線", "cause": "R2_names", "kind": "lineperiod", "line": "l_kamikochi_line", "name": "松本電気鉄道島々線", "valid_from": "1932-12-02", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names E02 (중간 3계통) / 지금 행을 바꿈 / DB 「松本電気鉄道上高地線 1921~2011」은 1955-04-01부터만 맞음. 1921-10-", "round": 9},
+{"id": "r9-names-lp-l_sanadasoehi_line-上田丸子電鉄菅平鹿沢線", "cause": "R2_names", "kind": "lineperiod", "line": "l_sanadasoehi_line", "name": "上田丸子電鉄菅平鹿沢線", "valid_from": "1943-10-21", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names E03a (중간 3계통) / 지금 행을 바꿈 / DB 「上田丸子電鉄真田傍陽線 1927~1969」을 바꿈. 1939-08-30~1943-10-2", "round": 9},
+{"id": "r9-names-lp-l_sanadasoehi_line-上田丸子電鉄真田傍陽線", "cause": "R2_names", "kind": "lineperiod", "line": "l_sanadasoehi_line", "name": "上田丸子電鉄真田傍陽線", "valid_from": "1960-04-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names E03b (중간 3계통) / 지금 행을 바꿈 / 안내 이름 기준(판단 답 c): 1968 「世界の鉄道」 노선표·「菅平」 기념지는 真田傍陽線. ", "round": 9},
+{"id": "r9-names-lp-l_ao_line-神戸電気鉄道三木線", "cause": "R2_names", "kind": "lineperiod", "line": "l_ao_line", "name": "神戸電気鉄道三木線", "valid_from": "1949-04-30", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names E05 (중간 2계통) / 지금 행을 바꿈 / DB 「神戸電気鉄道粟生線 1936~1988」. 1947-01-09~1949-04-30 神有三木電", "round": 9},
+{"id": "r9-names-lp-l_utsube_line-三重交通三重線", "cause": "R2_names", "kind": "lineperiod", "line": "l_utsube_line", "name": "三重交通三重線", "valid_from": "1944-02-11", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names E07a (중간 3계통) / 지금 행을 바꿈 / DB 「三重交通内部線」. l_hachioji_line·l_yunoyama_line도 같은 이름", "round": 9},
+{"id": "r9-names-lp-l_yunoyama_line-三重交通三重線", "cause": "R2_names", "kind": "lineperiod", "line": "l_yunoyama_line", "name": "三重交通三重線", "valid_from": "1944-02-11", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names E07c (중간 2계통) / 지금 행을 바꿈 / DB 「三重交通湯の山線」", "round": 9},
+{"id": "r9-names-lp-l_kyoto_line-奈良電気鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_kyoto_line", "name": "奈良電気鉄道", "valid_from": "1928-11-03", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 요람 노선 이름 칸이 빈 시기는 옛 사업자 이름만(사용자 결정 2026-12-02 A안). 9회차 2026-12-03 R2_names E08 (높음 1 + 중간 3) / 지금 행을 바꿈 / DB 「奈良電気鉄道京都線」", "round": 9},
+{"id": "r9-names-lp-l_nagareyama_line-総武流山電鉄総武流山線", "cause": "R2_names", "kind": "lineperiod", "line": "l_nagareyama_line", "name": "総武流山電鉄総武流山線", "valid_from": "1971-01-20", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names E14a (중간 3계통) / 지금 행을 바꿈 / DB 「総武流山電鉄流山線」. 요람 선명 칸은 1986년도판까지 비어 있었음(railforum)", "round": 9},
+{"id": "r9-names-lp-l_kashima_railway_line-鹿島参宮鉄道鉾田線", "cause": "R2_names", "kind": "lineperiod", "line": "l_kashima_railway_line", "name": "鹿島参宮鉄道鉾田線", "valid_from": "1944-05-13", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names O01a (중간 3계통) / 1924-06-08~1944-05-13은 요람 선명 칸 없음(竜崎鉄道 합병 전 단일 노선): A안 「鹿島参宮鉄道」", "round": 9},
+{"id": "r9-names-lp-l_kashima_railway_line-関東鉄道鉾田線", "cause": "R2_names", "kind": "lineperiod", "line": "l_kashima_railway_line", "name": "関東鉄道鉾田線", "valid_from": "1965-06-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names O01b (중간 3계통)", "round": 9},
+{"id": "r9-names-lp-l_bibai_railway_line-美唄鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_bibai_railway_line", "name": "美唄鉄道", "valid_from": "1914-11-05", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 요람 노선 이름 칸이 빈 시기는 옛 사업자 이름만(사용자 결정 2026-12-02 A안). 9회차 2026-12-03 R2_names O04 (중간 2계통) / A안: 사업자 이름만", "round": 9},
+{"id": "r9-names-lp-l_mitsui_ashibetsu_railway-三井鉱山芦別鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_mitsui_ashibetsu_railway", "name": "三井鉱山芦別鉄道", "valid_from": "1949-01-20", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names O08 (중간 2계통) / 1949-01-20 지방 철도가 됨(위키). 그 전은 전용 철도", "round": 9},
+{"id": "r9-names-lp-l_yubetsu_railway-雄別炭礦鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_yubetsu_railway", "name": "雄別炭礦鉄道", "valid_from": "1923-01-17", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 요람 노선 이름 칸이 빈 시기는 옛 사업자 이름만(사용자 결정 2026-12-02 A안). 9회차 2026-12-03 R2_names O09 (중간 2계통) / A안: 사업자 이름만. 끝 날은 DB 1959-09-0", "round": 9},
+{"id": "r9-names-lp-l_tamano_municipal_electric_railway-備南電気鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_tamano_municipal_electric_railway", "name": "備南電気鉄道", "valid_from": "1953-04-05", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 요람 노선 이름 칸이 빈 시기는 옛 사업자 이름만(사용자 결정 2026-12-02 A안). 9회차 2026-12-03 R2_names O10 (중간 2계통) / A안: 사업자 이름만", "round": 9},
+{"id": "r9-names-lp-l_arima_line-神戸電気鉄道神有線", "cause": "R2_names", "kind": "lineperiod", "line": "l_arima_line", "name": "神戸電気鉄道神有線", "valid_from": "1949-04-30", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names E04a (높음 2 + 중간 1) / 지금 행을 바꿈 / DB 「神戸電気鉄道有馬線 1928~1988」. 적어도 1952-04-10까지는 神有線", "round": 9},
+{"id": "r9-names-lp-l_nagaoka_line-長岡鉄道寺泊線", "cause": "R2_names", "kind": "lineperiod", "line": "l_nagaoka_line", "name": "長岡鉄道寺泊線", "valid_from": null, "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names E09a (중간 3계통) / 지금 행을 바꿈 / DB 「長岡鉄道長岡線」을 바꿈. 합병일은 DB 1960-10-01(railforum 10.20). 196", "round": 9},
+{"id": "r9-names-lp-l_nagaoka_line-長岡鉄道来迎寺線", "cause": "R2_names", "kind": "lineperiod", "line": "l_nagaoka_line", "name": "長岡鉄道来迎寺線", "valid_from": null, "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names E09b (중간 2계통) / 지금 행을 바꿈", "round": 9},
+{"id": "r9-names-lp-l_namari_line-花巻温泉電鉄西鉛線", "cause": "R2_names", "kind": "lineperiod", "line": "l_namari_line", "name": "花巻温泉電鉄西鉛線", "valid_from": "1947-06-05", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names E10a (중간 2계통) / 지금 행을 바꿈 / DB 「花巻温泉電鉄鉛線 1915~1953」. 1947-06-05 전 사업자는 花巻電気鉄道 등(", "round": 9},
+{"id": "r9-names-lp-l_namari_line-花巻電鉄西鉛線", "cause": "R2_names", "kind": "lineperiod", "line": "l_namari_line", "name": "花巻電鉄西鉛線", "valid_from": "1953-06-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names E10b (중간 2계통) / 1963년도판 뒤 요람·위키는 鉛線(DB 현재 이름). 폐지 때까지 西鉛線이라 부른 책이 하나 있음 / 엇갈림: ", "round": 9},
+{"id": "r9-names-lp-l_takaoka_tramway_line-富山地方鉄道伏木線", "cause": "R2_names", "kind": "lineperiod", "line": "l_takaoka_tramway_line", "name": "富山地方鉄道伏木線", "valid_from": "1948-04-10", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names E12a (중간 2계통) / 지금 행을 바꿈 / DB 「富山地方鉄道高岡軌道線」을 바꿈. 高岡軌道線 이름은 1959-04-01 加越能鉄道부터(railfor", "round": 9},
+{"id": "r9-names-lp-l_takaoka_tramway_line-富山地方鉄道新湊線", "cause": "R2_names", "kind": "lineperiod", "line": "l_takaoka_tramway_line", "name": "富山地方鉄道新湊線", "valid_from": "1951-04-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names E12b (중간 2계통) / 지금 행을 바꿈 / 六渡寺는 당시 新湊", "round": 9},
+{"id": "r9-names-lp-l_oyubari_railway-三菱鉱業大夕張鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_oyubari_railway", "name": "三菱鉱業大夕張鉄道", "valid_from": "1950-04-25", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names O03a (중간 2계통) / 위키는 1956-06-01부터 「…鉄道線」(하나). 1950-04-25 전(1939~)은 三菱鉱業 大夕張鉱業所의 ", "round": 9},
+{"id": "r9-names-lp-l_katakami_railway-片上鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_katakami_railway", "name": "片上鉄道", "valid_from": "1923-01-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 요람 노선 이름 칸이 빈 시기는 옛 사업자 이름만(사용자 결정 2026-12-02 A안). 9회차 2026-12-03 R2_names O06a (중간 2계통) / A안: 사업자 이름만", "round": 9},
+{"id": "r9-names-lp-l_katakami_railway-藤田興業片上鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_katakami_railway", "name": "藤田興業片上鉄道", "valid_from": "1950-06-20", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names O06b (중간 3계통) / 요람 선명 칸이 「片上鉄道」: 사업자+片上鉄道", "round": 9},
+{"id": "r9-names-lp-l_myokennomori_cable-能勢電気軌道妙見ケーブル", "cause": "R2_names", "kind": "lineperiod", "line": "l_myokennomori_cable", "name": "能勢電気軌道妙見ケーブル", "valid_from": "1960-04-22", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names O11a (중간 2계통) / 정식 이름은 鋼索線(N05도 鋼索線). 안내 이름 기준", "round": 9},
+{"id": "r9-names-lp-l_nagareyama_line-流山鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_nagareyama_line", "name": "流山鉄道", "valid_from": "1916-03-14", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(후보를 기간 행으로 품). 9회차 2026-12-03 R2_names E14b (중간 2계통) / 지금 행을 바꿈 / 후보 E14b를 행으로 푼 것. DB 「流山鉄道流山線」「流山電気鉄道流山線」「流山電鉄流山", "round": 9},
+{"id": "r9-names-lp-l_nagareyama_line-流山電気鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_nagareyama_line", "name": "流山電気鉄道", "valid_from": "1951-11-28", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(후보를 기간 행으로 품). 9회차 2026-12-03 R2_names E14b (중간 2계통) / 지금 행을 바꿈 / 후보 E14b를 행으로 푼 것. DB 「流山鉄道流山線」「流山電気鉄道流山線」「流山電鉄流山", "round": 9},
+{"id": "r9-names-lp-l_nagareyama_line-流山電鉄", "cause": "R2_names", "kind": "lineperiod", "line": "l_nagareyama_line", "name": "流山電鉄", "valid_from": "1967-06-20", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(후보를 기간 행으로 품). 9회차 2026-12-03 R2_names E14b (중간 2계통) / 지금 행을 바꿈 / 후보 E14b를 행으로 푼 것. DB 「流山鉄道流山線」「流山電気鉄道流山線」「流山電鉄流山", "round": 9},
+{"id": "r9-names-lp-l_kurihara_denen_railway_line-栗原鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_kurihara_denen_railway_line", "name": "栗原鉄道", "valid_from": "1942-01-08", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(후보를 기간 행으로 품). 9회차 2026-12-03 R2_names O02 (중간 3계통) / 후보 O02를 행으로 푼 것. A안: 栗原鉄道[~1955-11-29], 栗原電鉄[1955-11-29~1964", "round": 9},
+{"id": "r9-names-lp-l_kurihara_denen_railway_line-栗原電鉄", "cause": "R2_names", "kind": "lineperiod", "line": "l_kurihara_denen_railway_line", "name": "栗原電鉄", "valid_from": "1955-11-29", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(후보를 기간 행으로 품). 9회차 2026-12-03 R2_names O02 (중간 3계통) / 후보 O02를 행으로 푼 것. A안: 栗原鉄道[~1955-11-29], 栗原電鉄[1955-11-29~1964", "round": 9},
+{"id": "r9-names-lp-l_kurihara_denen_railway_line-宮城中央交通", "cause": "R2_names", "kind": "lineperiod", "line": "l_kurihara_denen_railway_line", "name": "宮城中央交通", "valid_from": "1964-06-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(후보를 기간 행으로 품). 9회차 2026-12-03 R2_names O02 (중간 3계통) / 후보 O02를 행으로 푼 것. A안: 栗原鉄道[~1955-11-29], 栗原電鉄[1955-11-29~1964", "round": 9},
+{"id": "r9-names-lp-l_kurihara_denen_railway_line-栗原電鉄線", "cause": "R2_names", "kind": "lineperiod", "line": "l_kurihara_denen_railway_line", "name": "栗原電鉄線", "valid_from": "1969-02-25", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(후보를 기간 행으로 품). 9회차 2026-12-03 R2_names O02 (중간 3계통) / 후보 O02를 행으로 푼 것. A안: 栗原鉄道[~1955-11-29], 栗原電鉄[1955-11-29~1964", "round": 9},
+{"id": "r9-names-lp-l_kosaka_line-小坂鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_kosaka_line", "name": "小坂鉄道", "valid_from": "1909-05-07", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(후보를 기간 행으로 품). 9회차 2026-12-03 R2_names O07 (중간 2계통) / 후보 O07를 행으로 푼 것. 小坂鉄道[1909-05-07~1951-04-05](A안) / 小坂鉄道小坂線[1", "round": 9},
+{"id": "r9-names-lp-l_kosaka_line-小坂鉄道小坂線", "cause": "R2_names", "kind": "lineperiod", "line": "l_kosaka_line", "name": "小坂鉄道小坂線", "valid_from": "1951-04-05", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(후보를 기간 행으로 품). 9회차 2026-12-03 R2_names O07 (중간 2계통) / 후보 O07를 행으로 푼 것. 小坂鉄道[1909-05-07~1951-04-05](A안) / 小坂鉄道小坂線[1", "round": 9},
+{"id": "r9-names-lp-l_kosaka_line-同和鉱業小坂線", "cause": "R2_names", "kind": "lineperiod", "line": "l_kosaka_line", "name": "同和鉱業小坂線", "valid_from": "1958-02-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(후보를 기간 행으로 품). 9회차 2026-12-03 R2_names O07 (중간 2계통) / 후보 O07를 행으로 푼 것. 小坂鉄道[1909-05-07~1951-04-05](A안) / 小坂鉄道小坂線[1", "round": 9},
+{"id": "r9-names-lp-l_kamikochi_line-松本電気鉄道上高地線", "cause": "R2_names", "kind": "lineperiod", "line": "l_kamikochi_line", "name": "松本電気鉄道上高地線", "valid_from": "1955-04-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(후보를 기간 행으로 품). 9회차 2026-12-03 R2_names E02 (중간 3계통) / 지금 행을 바꿈 / 후보 E02를 행으로 푼 것. DB 「松本電気鉄道上高地線 1921~2011」은 1955-", "round": 9},
+{"id": "r9-names-lp-l_ao_line-神戸電気鉄道粟生線", "cause": "R2_names", "kind": "lineperiod", "line": "l_ao_line", "name": "神戸電気鉄道粟生線", "valid_from": "1952-04-10", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(후보를 기간 행으로 품). 9회차 2026-12-03 R2_names E05 (중간 2계통) / 지금 행을 바꿈 / 후보 E05를 행으로 푼 것. DB 「神戸電気鉄道粟生線 1936~1988」. 1947-0", "round": 9},
+{"id": "r9-names-lp-l_hirose_line-島根鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_hirose_line", "name": "島根鉄道", "valid_from": "1928-07-24", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 요람 노선 이름 칸이 빈 시기는 옛 사업자 이름만(사용자 결정 2026-12-02 A안). 9회차 2026-12-03 R2_names Z01 (중간 1계통(선명 칸 빈칸)) / 지금 행을 바꿈 / A안(판단 답 b)", "round": 9},
+{"id": "r9-names-lp-l_tachikue_line-出雲鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_tachikue_line", "name": "出雲鉄道", "valid_from": "1932-12-12", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 요람 노선 이름 칸이 빈 시기는 옛 사업자 이름만(사용자 결정 2026-12-02 A안). 9회차 2026-12-03 R2_names Z01 (중간 1계통(선명 칸 빈칸)) / 지금 행을 바꿈 / A안(판단 답 b)", "round": 9},
+{"id": "r9-names-lp-l_taguchi_line-田口鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_taguchi_line", "name": "田口鉄道", "valid_from": "1929-05-22", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 요람 노선 이름 칸이 빈 시기는 옛 사업자 이름만(사용자 결정 2026-12-02 A안). 9회차 2026-12-03 R2_names Z01 (중간 1계통(선명 칸 빈칸)) / 지금 행을 바꿈 / A안(판단 답 b)", "round": 9},
+{"id": "r9-names-lp-l_tochio_line-栃尾鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_tochio_line", "name": "栃尾鉄道", "valid_from": "1915-02-14", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 요람 노선 이름 칸이 빈 시기는 옛 사업자 이름만(사용자 결정 2026-12-02 A안). 9회차 2026-12-03 R2_names Z01 (중간 1계통(선명 칸 빈칸)) / 지금 행을 바꿈 / A안(판단 답 b)", "round": 9},
+{"id": "r9-names-lp-l_tochio_line-栃尾電鉄", "cause": "R2_names", "kind": "lineperiod", "line": "l_tochio_line", "name": "栃尾電鉄", "valid_from": "1956-11-20", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 요람 노선 이름 칸이 빈 시기는 옛 사업자 이름만(사용자 결정 2026-12-02 A안). 9회차 2026-12-03 R2_names Z01 (중간 1계통(선명 칸 빈칸)) / 지금 행을 바꿈 / A안(판단 답 b)", "round": 9},
+{"id": "r9-names-lp-l_kishigawa_line-和歌山鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_kishigawa_line", "name": "和歌山鉄道", "valid_from": "1916-02-15", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 요람 노선 이름 칸이 빈 시기는 옛 사업자 이름만(사용자 결정 2026-12-02 A안). 9회차 2026-12-03 R2_names Z01 (중간 1계통(선명 칸 빈칸)) / 지금 행을 바꿈 / A안(판단 답 b)", "round": 9},
+{"id": "r9-names-lp-l_kishigawa_line-和歌山電気軌道", "cause": "R2_names", "kind": "lineperiod", "line": "l_kishigawa_line", "name": "和歌山電気軌道", "valid_from": "1957-11-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 요람 노선 이름 칸이 빈 시기는 옛 사업자 이름만(사용자 결정 2026-12-02 A안). 9회차 2026-12-03 R2_names Z01 (중간 1계통(선명 칸 빈칸)) / 지금 행을 바꿈 / A안(판단 답 b)", "round": 9},
+{"id": "r9-names-lp-l_mizushima_main_line-水島工業都市開発", "cause": "R2_names", "kind": "lineperiod", "line": "l_mizushima_main_line", "name": "水島工業都市開発", "valid_from": "1948-08-20", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 요람 노선 이름 칸이 빈 시기는 옛 사업자 이름만(사용자 결정 2026-12-02 A안). 9회차 2026-12-03 R2_names Z01 (중간 1계통(선명 칸 빈칸)) / 지금 행을 바꿈 / A안(판단 답 b)", "round": 9},
+{"id": "r9-names-lp-l_mizushima_main_line-倉敷市交通局", "cause": "R2_names", "kind": "lineperiod", "line": "l_mizushima_main_line", "name": "倉敷市交通局", "valid_from": "1952-04-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 요람 노선 이름 칸이 빈 시기는 옛 사업자 이름만(사용자 결정 2026-12-02 A안). 9회차 2026-12-03 R2_names Z01 (중간 1계통(선명 칸 빈칸)) / 지금 행을 바꿈 / A안(판단 답 b)", "round": 9},
+{"id": "r9-names-lp-l_makurazaki_line-南薩鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_makurazaki_line", "name": "南薩鉄道", "valid_from": "1914-04-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 요람 노선 이름 칸이 빈 시기는 옛 사업자 이름만(사용자 결정 2026-12-02 A안). 9회차 2026-12-03 R2_names Z01 (중간 1계통(선명 칸 빈칸)) / 지금 행을 바꿈 / A안(판단 답 b)", "round": 9},
+{"id": "r9-names-lp-l_makurazaki_line-南薩鉄道枕崎線", "cause": "R2_names", "kind": "lineperiod", "line": "l_makurazaki_line", "name": "南薩鉄道枕崎線", "valid_from": "1943-02-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(후보를 기간 행으로 품). 9회차 2026-12-03 R2_names Z01 (중간 1계통) / 지금 행을 바꿈 / 선명이 생긴 뒤 기간은 지금 rule 행 이름 그대로", "round": 9},
+{"id": "r9-names-lp-l_arima_line-神戸電気鉄道有馬線", "cause": "R2_names", "kind": "lineperiod", "line": "l_arima_line", "name": "神戸電気鉄道有馬線", "valid_from": "1952-04-10", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 지금 값 유지. 神有線 행(E04a)을 넣으면 규칙 행(rule:operator_era)이 그 사업자 시대에서 통째로 빠지므로, 1952-04-10 뒤는 지금 규칙 행 이름 그대로 손 행으로 둠. 1952~1973 ", "round": 9},
+{"id": "r9-names-lp-l_nagaoka_line-長岡鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_nagaoka_line", "name": "長岡鉄道", "valid_from": null, "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 長岡鉄道 시대는 선명이 寺泊線·来迎寺線 둘이라 노선 전체 이름은 사업자 이름만(A안과 같은 꼴), 구간 이름은 구간 행(E09a·E09b). 지금 규칙 행 「長岡鉄道長岡線」(長岡線은 1960-10-01 越後交通 뒤 ", "round": 9},
+{"id": "r9-names-lp-l_kamikochi_line-筑摩電気鉄道島々線", "cause": "R2_names", "kind": "lineperiod", "line": "l_kamikochi_line", "name": "筑摩電気鉄道島々線", "valid_from": "1921-10-02", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 사업자 기간(1932-12-02 전 筑摩鉄道·筑摩電気鉄道). 개업 때 회사 이름은 筑摩鉄道이고 筑摩電気鉄道로 바뀐 날은 미확인(1950 전)이라 한 행으로 둠. 칸의 사업자(edge_attr)는 관례대로 1950년 ", "round": 9},
+{"id": "r9-names-lp-l_ryugasaki_line-竜崎鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_ryugasaki_line", "name": "竜崎鉄道", "valid_from": "1900-08-14", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 사업자 기간(1944-05-13 전 竜崎鉄道). 단일 노선 회사라 이름은 사업자 이름만(A안). 칸의 사업자(edge_attr)는 관례대로 1950년 시점 회사 그대로. 9회차 2026-12-03 R2_names f", "round": 9},
+{"id": "r9-names-lp-l_ryugasaki_line-鹿島参宮鉄道竜ヶ崎線", "cause": "R2_names", "kind": "lineperiod", "line": "l_ryugasaki_line", "name": "鹿島参宮鉄道竜ヶ崎線", "valid_from": "1944-05-13", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 지금 값 유지. 竜崎鉄道 행을 넣으면 규칙 행이 통째로 빠지므로 1944-05-13 뒤는 지금 규칙 행 이름 그대로 손 행으로 둠. 1954년 전 표기 「龍崎線」은 바뀐 해가 railforum 하나라 보류(E16).", "round": 9},
+{"id": "r9-names-lp-l_myokennomori_cable-妙見鋼索鉄道", "cause": "R2_names", "kind": "lineperiod", "line": "l_myokennomori_cable", "name": "妙見鋼索鉄道", "valid_from": "1925-08-01", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 사업자 기간(1925-08-01~1944-02-11 妙見鋼索鉄道, 다른 회사). 이름은 사업자 이름만(A안). 1944-02-11~1960-04-22 폐지 상태는 칸 기간(사실 담당) 몫으로 미해결 목록에 올림. 9", "round": 9},
+{"id": "r9-db03-lp-l_kainan_line", "cause": "DB-03", "kind": "lineperiod", "line": "l_kainan_line", "name": "和歌山電気軌道海南線", "valid_from": "[1940-10-01..1940-11-30]", "basis": "9회차 반영(names) 2026-12-03: 和歌山電気軌道 시대 이름·기간(1940 설립~1961-11-01)", "round": 9},
+{"id": "r9-db03-lp-l_shimmachi_line", "cause": "DB-03", "kind": "lineperiod", "line": "l_shimmachi_line", "name": "和歌山電気軌道新町線", "valid_from": "[1940-10-01..1940-11-30]", "basis": "9회차 반영(names) 2026-12-03: 和歌山電気軌道 시대 이름·기간(1940 설립~1961-11-01)", "round": 9},
+{"id": "r9-db03-lp-l_wakaura_branch_line", "cause": "DB-03", "kind": "lineperiod", "line": "l_wakaura_branch_line", "name": "和歌山電気軌道和歌浦支線", "valid_from": "[1940-10-01..1940-11-30]", "basis": "9회차 반영(names) 2026-12-03: 和歌山電気軌道 시대 이름·기간(1940 설립~1961-11-01)", "round": 9},
+{"id": "r9-names-linename-l_honmachi_line", "cause": "en_m_rule", "kind": "linename", "line": "l_honmachi_line", "lang": "en", "text": "Iyotetsu Hommachi Line", "basis": "9회차 반영(names) 2026-12-03: 노선 영어: ん은 b·m·p 앞에서 m, 읽기(ほんちょう)와 맞춤", "round": 9},
+{"id": "r9-names-linename-l_honmachi_line_transportation_bureau_city_of_yokohama", "cause": "en_m_rule", "kind": "linename", "line": "l_honmachi_line_transportation_bureau_city_of_yokohama", "lang": "en", "text": "Yokohama City Tram Honcho Line", "basis": "9회차 반영(names) 2026-12-03: 노선 영어: ん은 b·m·p 앞에서 m, 읽기(ほんちょう)와 맞춤", "round": 9},
+{"id": "r9-names-linename-l_genmyo_yuen_romance_car", "cause": "en_m_rule", "kind": "linename", "line": "l_genmyo_yuen_romance_car", "lang": "en", "text": "Gemmyo Yuen Romance Car", "basis": "9회차 반영(names) 2026-12-03: 노선 영어: ん은 b·m·p 앞에서 m, 읽기(ほんちょう)와 맞춤", "round": 9},
+{"id": "r9-names-en-n_momponai", "cause": "R3_text", "kind": "nodename", "node": "n_momponai", "lang": "en", "text": "Momponai", "basis": "9회차 반영(names) 2026-12-03: 공식 영어(옛 공식 역 일람·역명판 사진)", "round": 9},
+{"id": "r9-names-en-n_sho_tombetsu", "cause": "R3_text", "kind": "nodename", "node": "n_sho_tombetsu", "lang": "en", "text": "Shōtombetsu", "basis": "9회차 반영(names) 2026-12-03: 공식 영어(옛 공식 역 일람·역명판 사진)", "round": 9},
+{"id": "r9-names-en-n_kami_tombetsu", "cause": "R3_text", "kind": "nodename", "node": "n_kami_tombetsu", "lang": "en", "text": "Kami-Tombetsu", "basis": "9회차 반영(names) 2026-12-03: 공식 영어(옛 공식 역 일람·역명판 사진)", "round": 9},
+{"id": "r9-names-en-n_naka_tombetsu", "cause": "R3_text", "kind": "nodename", "node": "n_naka_tombetsu", "lang": "en", "text": "Naka-Tombetsu", "basis": "9회차 반영(names) 2026-12-03: 공식 영어(옛 공식 역 일람·역명판 사진)", "round": 9},
+{"id": "r9-names-en-n_shimo_tombetsu", "cause": "R3_text", "kind": "nodename", "node": "n_shimo_tombetsu", "lang": "en", "text": "Shimo-Tombetsu", "basis": "9회차 반영(names) 2026-12-03: 공식 영어(옛 공식 역 일람·역명판 사진)", "round": 9},
+{"id": "r9-names-en-n_hama_tombetsu", "cause": "R3_text", "kind": "nodename", "node": "n_hama_tombetsu", "lang": "en", "text": "Hama-Tombetsu", "basis": "9회차 반영(names) 2026-12-03: 공식 영어(옛 공식 역 일람·역명판 사진)", "round": 9},
+{"id": "r9-names-en-n_mombetsu", "cause": "R3_text", "kind": "nodename", "node": "n_mombetsu", "lang": "en", "text": "Mombetsu", "basis": "9회차 반영(names) 2026-12-03: 공식 영어(옛 공식 역 일람·역명판 사진)", "round": 9},
+{"id": "r9-names-en-n_moto_mombetsu", "cause": "R3_text", "kind": "nodename", "node": "n_moto_mombetsu", "lang": "en", "text": "Moto-Mombetsu", "basis": "9회차 반영(names) 2026-12-03: 공식 영어(옛 공식 역 일람·역명판 사진)", "round": 9},
+{"id": "r9-names-en-n_sembiri", "cause": "R3_text", "kind": "nodename", "node": "n_sembiri", "lang": "en", "text": "Sembiri", "basis": "9회차 반영(names) 2026-12-03: 공식 영어(옛 공식 역 일람·역명판 사진)", "round": 9},
+{"id": "r9-names-en-n_kambetsu", "cause": "R3_text", "kind": "nodename", "node": "n_kambetsu", "lang": "en", "text": "Kambetsu", "basis": "9회차 반영(names) 2026-12-03: 공식 영어(옛 공식 역 일람·역명판 사진)", "round": 9},
+{"id": "r9-names-en-n_hidaka_mombetsu", "cause": "R3_text", "kind": "nodename", "node": "n_hidaka_mombetsu", "lang": "en", "text": "Hidaka-Mombetsu", "basis": "9회차 반영(names) 2026-12-03: 공식 영어(옛 공식 역 일람·역명판 사진)", "round": 9},
+{"id": "r9-names-en-n_inbara", "cause": "R3_text", "kind": "nodename", "node": "n_inbara", "lang": "en", "text": "Imbara", "basis": "9회차 반영(names) 2026-12-03: 공식 영어(옛 공식 역 일람·역명판 사진)", "round": 9},
+{"id": "r9-names-en-n_embetsu", "cause": "R3_text", "kind": "nodename", "node": "n_embetsu", "lang": "en", "text": "Embetsu", "basis": "9회차 반영(names) 2026-12-03: 공식 영어(옛 공식 역 일람·역명판 사진)", "round": 9},
+{"id": "r9-names-en-n_shumbetsu", "cause": "R3_text", "kind": "nodename", "node": "n_shumbetsu", "lang": "en", "text": "Shumbetsu", "basis": "9회차 반영(names) 2026-12-03: 공식 영어(옛 공식 역 일람·역명판 사진)", "round": 9},
+{"id": "r9-names-en-n_kami_shumbetsu", "cause": "R3_text", "kind": "nodename", "node": "n_kami_shumbetsu", "lang": "en", "text": "Kami-Shumbetsu", "basis": "9회차 반영(names) 2026-12-03: 공식 영어(옛 공식 역 일람·역명판 사진)", "round": 9},
+{"id": "r9-names-en-n_nishi_shumbetsu", "cause": "R3_text", "kind": "nodename", "node": "n_nishi_shumbetsu", "lang": "en", "text": "Nishi-Shumbetsu", "basis": "9회차 반영(names) 2026-12-03: 공식 영어(옛 공식 역 일람·역명판 사진)", "round": 9},
+{"id": "r9-names-en-n_honmachi_1_chome_osaka_city", "cause": "en_m_rule", "kind": "nodename", "node": "n_honmachi_1_chome_osaka_city", "lang": "en", "text": "Hommachi 1-chome", "basis": "9회차 반영(names) 2026-12-03: en_fix base 「本町|ほんまち → Honmachi」를 지워 규칙 m 꼴로", "round": 9},
+{"id": "r9-names-en-n_honmachi_2_chome_osaka_city", "cause": "en_m_rule", "kind": "nodename", "node": "n_honmachi_2_chome_osaka_city", "lang": "en", "text": "Hommachi 2-chome", "basis": "9회차 반영(names) 2026-12-03: en_fix base 「本町|ほんまち → Honmachi」를 지워 규칙 m 꼴로", "round": 9},
+{"id": "r9-names-en-n_honmachi_3_chome_osaka_city", "cause": "en_m_rule", "kind": "nodename", "node": "n_honmachi_3_chome_osaka_city", "lang": "en", "text": "Hommachi 3-chome", "basis": "9회차 반영(names) 2026-12-03: en_fix base 「本町|ほんまち → Honmachi」를 지워 규칙 m 꼴로", "round": 9},
+{"id": "r9-names-en-n_honmachi_4_chome_osaka_city", "cause": "en_m_rule", "kind": "nodename", "node": "n_honmachi_4_chome_osaka_city", "lang": "en", "text": "Hommachi 4-chome", "basis": "9회차 반영(names) 2026-12-03: en_fix base 「本町|ほんまち → Honmachi」를 지워 규칙 m 꼴로", "round": 9},
+{"id": "r9-names-en-n_honmachi_2_chome_nankai", "cause": "en_m_rule", "kind": "nodename", "node": "n_honmachi_2_chome_nankai", "lang": "en", "text": "Hommachi 2-chome", "basis": "9회차 반영(names) 2026-12-03: en_fix base 「本町|ほんまち → Honmachi」를 지워 규칙 m 꼴로", "round": 9},
+{"id": "r9-names-en-n_honmachi_3_chome_nankai", "cause": "en_m_rule", "kind": "nodename", "node": "n_honmachi_3_chome_nankai", "lang": "en", "text": "Hommachi 3-chome", "basis": "9회차 반영(names) 2026-12-03: en_fix base 「本町|ほんまち → Honmachi」를 지워 규칙 m 꼴로", "round": 9},
+{"id": "r9-names-en-n_honmachi_4_chome_nankai", "cause": "en_m_rule", "kind": "nodename", "node": "n_honmachi_4_chome_nankai", "lang": "en", "text": "Hommachi 4-chome", "basis": "9회차 반영(names) 2026-12-03: en_fix base 「本町|ほんまち → Honmachi」를 지워 규칙 m 꼴로", "round": 9},
+{"id": "r9-db08-hamaotsu-en", "cause": "DB-08", "kind": "nodename", "node": "n_biwako_hamaotsu_kojaku", "lang": "en", "text": "Hamaotsu", "basis": "9회차 반영(names) 2026-12-03: 江若鉄道 浜大津 영어(京阪 역의 지금 이름 라벨을 쓰지 않음)", "round": 9},
+{"id": "r9-db08-higoshi-kana", "cause": "DB-08", "kind": "kana", "node": "n_higoshi_echigo_kotsu", "text": "日越", "kana": "ひごし", "basis": "9회차 반영(names) 2026-12-03: 日越 읽기 ひごし", "round": 9},
+{"id": "r9-db08-higoshi-ko", "cause": "DB-08", "kind": "nodename", "node": "n_higoshi_echigo_kotsu", "lang": "ko", "text": "히고시", "basis": "9회차 반영(names) 2026-12-03: 日越 읽기 ひごし의 규칙 한국어", "round": 9},
+{"id": "r9-r8f-B-07-keyacho", "cause": "r8f-B-07", "kind": "kana", "node": "n_asuwayamakoenguchi_old", "text": "毛矢町", "kana": "けやちょう", "basis": "9회차 반영(names) 2026-12-03: 毛矢町 읽기 けやちょう(けやまち는 별칭)", "round": 9},
+{"id": "r9-r8f-B-07-keyacho-en", "cause": "r8f-B-07", "kind": "nodename", "node": "n_asuwayamakoenguchi_old", "lang": "en", "text": "Keyacho", "basis": "9회차 반영(names) 2026-12-03: 毛矢町 읽기 けやちょう의 규칙 영어", "note": "옛 자리 노드의 지금 이름이 毛矢町이라 (old) 꼬리 없이 Keyacho(빌드에서 확인)", "round": 9},
+{"id": "r9-db06-kana-n_myokenguchi", "cause": "DB-06", "kind": "kana", "node": "n_myokenguchi", "text": "能勢妙見口", "kana": "のせみょうけんぐち", "basis": "9회차 반영(names) 2026-12-03: 옛 이름 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-kana-n_ujina_2_chome", "cause": "DB-06", "kind": "kana", "node": "n_ujina_2_chome", "text": "女子大前", "kana": "じょしだいまえ", "basis": "9회차 반영(names) 2026-12-03: 옛 이름 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-kana-n_nakanohashidori", "cause": "DB-06", "kind": "kana", "node": "n_nakanohashidori", "text": "本町下一丁", "kana": "ほんまちしもいっちょう", "basis": "9회차 반영(names) 2026-12-03: 옛 이름 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-kana-n_gomenhigashimachi", "cause": "DB-06", "kind": "kana", "node": "n_gomenhigashimachi", "text": "後免東町通", "kana": "ごめんひがしまちどおり", "basis": "9회차 반영(names) 2026-12-03: 옛 이름 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-kana-n_nishi_15_chome", "cause": "DB-06", "kind": "kana", "node": "n_nishi_15_chome", "text": "交通局前", "kana": "こうつうきょくまえ", "basis": "9회차 반영(names) 2026-12-03: 옛 이름 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-kana-n_katayamazumotomachi", "cause": "DB-06", "kind": "kana", "node": "n_katayamazumotomachi", "text": "片山津本村", "kana": "かたやまづほんむら", "basis": "9회차 반영(names) 2026-12-03: 옛 이름 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-kana-n_maruko_kanebo", "cause": "DB-06", "kind": "kana", "node": "n_maruko_kanebo", "text": "信濃丸子", "kana": "しなのまるこ", "basis": "9회차 반영(names) 2026-12-03: 옛 이름 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-kana-n_shin_fukuroi", "cause": "DB-06", "kind": "kana", "node": "n_shin_fukuroi", "text": "袋井駅前", "kana": "ふくろいえきまえ", "basis": "9회차 반영(names) 2026-12-03: 옛 이름 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-kana-n_kai_oi", "cause": "DB-06", "kind": "kana", "node": "n_kai_oi", "text": "大井", "kana": "おおい", "basis": "9회차 반영(names) 2026-12-03: 옛 이름 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-kana-n_tsukumo_kure_city_transportation_bureau", "cause": "DB-06", "kind": "kana", "node": "n_tsukumo_kure_city_transportation_bureau", "text": "一門前", "kana": "いちもんまえ", "basis": "9회차 반영(names) 2026-12-03: 옛 이름 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-kana-n_shichomae", "cause": "DB-06", "kind": "kana", "node": "n_shichomae", "text": "横浜公園前", "kana": "よこはまこうえんまえ", "basis": "9회차 반영(names) 2026-12-03: 옛 이름 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-kana-n_ryugucho", "cause": "DB-06", "kind": "kana", "node": "n_ryugucho", "text": "東橋", "kana": "あずまばし", "basis": "9회차 반영(names) 2026-12-03: 옛 이름 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-archkana-l_amagi_line_nishi_nippon-寺町", "cause": "DB-06", "kind": "archkana", "route": "r_amagi_line_nishi_nippon", "name": "寺町", "kana": "てらまち", "basis": "9회차 반영(names) 2026-12-03: 열람 전용 역 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-archkana-l_densha_line_niigata-中学校前", "cause": "DB-06", "kind": "archkana", "route": "r_densha_line_niigata", "name": "中学校前", "kana": "ちゅうがっこうまえ", "basis": "9회차 반영(names) 2026-12-03: 열람 전용 역 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-archkana-l_awaji_kotsu_line-八幡", "cause": "DB-06", "kind": "archkana", "route": "r_awaji_kotsu_line", "name": "八幡", "kana": "やわた", "basis": "9회차 반영(names) 2026-12-03: 열람 전용 역 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-archkana-l_yagoto_line-東八事", "cause": "DB-06", "kind": "archkana", "route": "r_yagoto_line", "name": "東八事", "kana": "ひがしやごと", "basis": "9회차 반영(names) 2026-12-03: 열람 전용 역 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-archkana-l_tramway_kureha_line-陸軍病院前", "cause": "DB-06", "kind": "archkana", "route": "r_tramway_kureha_line", "name": "陸軍病院前", "kana": "りくぐんびょういんまえ", "basis": "9회차 반영(names) 2026-12-03: 열람 전용 역 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-archkana-l_sasashima_line-日置通八丁目", "cause": "DB-06", "kind": "archkana", "route": "r_sasashima_line", "name": "日置通八丁目", "kana": "ひおきどおりはっちょうめ", "basis": "9회차 반영(names) 2026-12-03: 열람 전용 역 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9-db06-archkana-l_enoshima_electric_railway_line-姥ヶ谷", "cause": "DB-06", "kind": "archkana", "route": "r_enoshima_electric_railway_line", "name": "姥ヶ谷", "kana": "うばがやつ", "basis": "9회차 반영(names) 2026-12-03: 열람 전용 역 읽기(근거 중간 하나, railforum)", "round": 9},
+{"id": "r9f-utsunomiya-km", "round": 9, "cause": "r8f-B-21", "kind": "kmperiod", "a": "n_minami_utsunomiya", "b": "n_tobu_utsunomiya", "line": "l_utsunomiya_line", "km": 2.3, "until": "1959-11-28", "basis": "東武宇都宮 1959-11-28 駅移転 0.1 km 短縮(24.4→24.3) (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-kuwana-start", "round": 9, "cause": "ln:n_kuwana_kintetsu", "kind": "link", "route": "r_yoro_line", "node": "n_kuwana_yoro", "other_line": "l_nagoya_line", "link_kind": "continue", "day": "1950-01-01", "next": "n_masuo_kintetsu", "basis": "桑名 養老線↔名古屋線 이음은 기준일(1950-01-01)에 이미 있음: 근거 표 시작 [1929-01-30..1929-11-13](junction 표 값). route_link 행의 시작은 다음 역·궤간 행이 바뀌는 날마다 나뉘고 기준일 앞 토막은 내지 않으므로(K03) 1950 전 시작 범위는 route_link가 아니라 junction에서 본다 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-haijima-nolink", "round": 9, "cause": "ln:n_haijima", "kind": "nolink", "node": "n_haijima", "pairs": [["l_itsukaichi_line", "l_hachiko_line"]], "basis": "拝島 五日市線↔八高線은 되돌아가는 연결이라 환승(주 담당 결정) (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-hommachidori-km", "round": 9, "cause": "r8f-B-06", "kind": "stopkm", "route": "r_fukubu_line", "node": "n_hommachidori", "km": 19.4, "basis": "本町通り 19.4 km(ピクトリアル 1971-09·ハンドブック 1997·railforum) (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-noarchive-hayakita", "round": 9, "cause": "DB-04", "kind": "noarchive", "name": "早来鉄道", "route": "r_muroran_main_line", "basis": "노선도 이름표를 역으로 읽은 행을 뺌 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-noarchive-kurekosho", "round": 9, "cause": "DB-04", "kind": "noarchive", "name": "呉海軍工廠", "route": "r_kure_line", "basis": "전용 측선 끝(KBST)을 역으로 읽은 행을 뺌 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-noarchive-shidahama", "round": 9, "cause": "DB-04", "kind": "noarchive", "name": "志田浜乗車場", "route": "r_banetsu_west_line", "basis": "기록 노드 n_shidahama와 이중 수록 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-ishiki-old-pass", "round": 9, "cause": "DB-09", "kind": "nostop", "route": "r_ishiki_line_shinshoin_ishiki_old_route", "node": "n_shinshoin", "day": "1951-06-01", "basis": "伊敷線 옛 선로의 新照院은 信号所(통과점) (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-ishiki-old-shinkanbashi", "round": 9, "cause": "DB-09", "kind": "closeby", "route": "r_ishiki_line_shinshoin_ishiki_old_route", "node": "n_shinkanbashi", "by": "1952-08-10", "basis": "옛 선로 계통의 新上橋 끝은 1952-08-10(이설일) (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-azumabashi1-stop", "round": 9, "cause": "DB-09", "kind": "stop", "route": "r_azumabashi_line", "node": "n_azumabashi_1_chome", "valid_from": "[1929-09-12..1929-09-24]", "valid_to": "1960-XX-XX", "basis": "吾妻橋線 쪽 吾妻橋一丁目 시작 범위 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-azumabashi-edge", "round": 9, "cause": "DB-09", "kind": "edge_open", "a": "n_asakusa_toden", "b": "n_azumabashi_1_chome", "date": "[1929-09-12..1929-09-24]", "basis": "浅草–吾妻橋一丁目 칸 개업 범위 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-fudagi-edge", "round": 9, "cause": "DB-17", "kind": "edge_open", "a": "n_shimmei_toyohashi", "b": "n_fudagi", "date": "1950-07-15", "basis": "神明–札木 새 선로 1950-07-15 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-pos-shinjuku-metro", "round": 9, "cause": "DB-15", "kind": "pos", "node": "n_shinjuku_tokyo_metro", "lat": 35.69246, "lon": 139.70068, "basis": "N02-24 丸ノ内線 新宿 승강장 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-pos-asakusa-toei", "round": 9, "cause": "DB-15", "kind": "pos", "node": "n_asakusa_toei", "lat": 35.70849, "lon": 139.79594, "basis": "N02-24 浅草線 浅草 승강장 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-pos-namba-metro", "round": 9, "cause": "DB-15", "kind": "pos", "node": "n_namba_osaka_metro", "lat": 34.666168, "lon": 135.500266, "basis": "N02-24 なんば 3노선 승강장 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-pos-kachigawa-johoku", "round": 9, "cause": "DB-15", "kind": "pos", "node": "n_kachigawa_tokai_kotsu", "lat": 35.22787, "lon": 136.95298, "basis": "N02-24 城北線 勝川 승강장 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-pos-shizuhama", "round": 9, "cause": "気仙沼線 清水浜", "kind": "pos", "node": "n_shizuhama", "lat": 38.69044, "lon": 141.48688, "basis": "철도 시대 역 자리(N05·위키 좌표 가운데) (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-etsuminan-1960", "round": 9, "cause": "R4-043", "kind": "edgelife", "a": "n_akaike_nagaragawa", "b": "n_fukado", "valid_from": "1960-08-13", "status": "suspended", "basis": "越美南線 木尾(지금 母野)–深戸 불통 1960-08-13~1961-04-01 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-ryogoku-1943", "round": 9, "cause": "R3-012", "kind": "edgelife", "a": "n_ryogoku_2_chome", "b": "n_ryogoku_ekimae", "valid_from": "[1943-03-09..1943-07-01]", "status": "suspended", "basis": "都電 両国駅引込線 전시 휴지~1952-04-01 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-suoshimogo-gap", "round": 9, "cause": "stops:周防下郷", "kind": "stopgap", "route": "r_yamaguchi_line", "node": "n_suo_shimogo", "gap_from": "1944-11-11", "gap_to": "1953-04-10", "basis": "周防下郷 여객 재개 1953-04-10(公示第111号) (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-yabara-gap", "round": 9, "cause": "stops:矢原", "kind": "stopgap", "route": "r_yamaguchi_line", "node": "n_yabara", "gap_from": "1944-11-11", "gap_to": "1953-04-10", "basis": "矢原 여객 재개 1953-04-10 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-shimbashi-nolink", "round": 9, "cause": "cross4:58", "kind": "nolink", "node": "n_shimbashi_toden", "pairs": [["l_kanasugi_line", "l_horaibashi_line"]], "basis": "新橋 金杉線↔蓬莱橋線 이음 없음 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-umedashimmichi-nolink", "round": 9, "cause": "cross4:29", "kind": "nolink", "node": "n_umedashimmichi", "pairs": [["l_fukushimasonezaki_line", "l_namboku_line"]], "basis": "梅田新道 福島曽根崎線↔南北線 환승만 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9f-nankomae-nolink", "round": 9, "cause": "cross4:87", "kind": "nolink", "node": "n_nankomae", "pairs": [["l_nankohigashimon_line", "l_sakaemachi_main_line"]], "basis": "楠公前 楠公東門線↔栄町本線 환승만 (9회차 반영 facts 2026-12-03)"},
+{"id": "r9b-reloc-nishihino", "round": 9, "cause": "DB-14", "kind": "edgelife", "a": "n_nishihino", "b": "n_nishihino_hachioji", "valid_from": "1974-07-25", "valid_to": "1976-04-01", "status": "suspended", "close_reason": "relocated", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): 西日野 1974-07-25 불통 → 1976-04-01 옮겨 복구, 옛 자리 칸은 그 사이 운휴"},
+{"id": "r9b-reloc-nishihino", "round": 9, "cause": "DB-14", "kind": "stop", "route": "r_hachioji_line", "node": "n_nishihino_hachioji", "valid_from": "1912-08-14", "valid_to": "1976-04-01", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): 西日野（旧） 정차 끝 = 이전일"},
+{"id": "r9b-reloc-nishihino-beyond", "round": 9, "cause": "DB-14", "kind": "edgelife", "a": "n_nishihino_hachioji", "b": "n_shimizubashi", "valid_to": "1974-07-25", "close_reason": "no_regular_service", "legal": "1976-04-01", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): 西日野（旧）–清水橋은 계승되지 않은 폐지 구간이라 운휴 시작으로 당겨 닫음"},
+{"id": "r9b-reloc-uchiko", "round": 9, "cause": "DB-14", "kind": "edgelife", "a": "n_ikazaki_uchiko", "b": "n_uchiko_uchiko", "valid_from": "1985-11-25", "valid_to": "1986-03-03", "status": "suspended", "close_reason": "relocated", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): 内子線 옛 선형 1985-11-25 버스 대행 → 1986-03-03 새 선로"},
+{"id": "r9b-reloc-uchiko", "round": 9, "cause": "DB-14", "kind": "stop", "route": "r_uchiko_line_kitayama_uchiko_uchiko_uchiko", "node": "n_uchiko_uchiko", "valid_from": "1920-05-01", "valid_to": "1986-03-03", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): 内子（旧） 정차 끝 = 이전일"},
+{"id": "r9b-reloc-uchiko", "round": 9, "cause": "DB-14", "kind": "stop", "route": "r_uchiko_line_kitayama_uchiko_uchiko_uchiko", "node": "n_ikazaki_uchiko", "valid_from": "1920-05-01", "valid_to": "1986-03-03", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): 五十崎（旧） 정차 끝 = 이전일"},
+{"id": "r9b-reloc-uchiko", "round": 9, "cause": "DB-14", "kind": "stop", "route": "r_uchiko_line_kitayama_uchiko_uchiko_uchiko", "node": "n_kitayama_uchiko", "valid_from": "1920-05-01", "valid_to": "1986-03-03", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): 喜多山의 옛 선형 계통 정차 끝도 옛 선로 끝(stop_dates 행)"},
+{"id": "r9b-reloc-yubari", "round": 9, "cause": "DB-14", "kind": "edgelife", "a": "n_yubari", "b": "n_yubari_old", "valid_from": "1990-10-25", "valid_to": "1990-12-26", "status": "suspended", "close_reason": "relocated", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): 夕張 1990-10-25 운휴 → 1990-12-26 3代目 자리(새 자리 쪽 칸의 운휴에서 옛 칸 운휴를 만듦)"},
+{"id": "r9b-reloc-yubari", "round": 9, "cause": "DB-14", "kind": "stop", "route": "r_sekisho_line_shin_yubari_yubari", "node": "n_yubari_old", "valid_from": "1985-10-13", "valid_to": "1990-12-26", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): 夕張（旧） 정차 끝 = 이전일"},
+{"id": "r9b-reloc-haneda", "round": 9, "cause": "DB-14", "kind": "edgelife", "a": "n_anamori_inari", "b": "n_haneda_airport_keikyu_old", "valid_from": "1991-01-16", "valid_to": "1993-04-01", "status": "suspended", "close_reason": "relocated", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): 京急 (初代)羽田空港 1991-01-16 휴지 → 1993-04-01 폐지·羽田(天空橋) 개업"},
+{"id": "r9b-reloc-haneda", "round": 9, "cause": "DB-14", "kind": "stop", "route": "r_keikyu_airport_line_anamori_inari_haneda_airport_keikyu_old", "node": "n_haneda_airport_keikyu_old", "valid_from": "1956-04-20", "valid_to": "1993-04-01", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): (初代)羽田空港 정차 끝 = 이전일(운휴 시작일의 역 폐지 사건은 마지막 운행 다음 날)"},
+{"id": "r9b-reloc-kaede-gap", "round": 9, "cause": "DB-14", "kind": "stop", "route": "r_yubari_line_noborikawa_branch", "node": "n_kaede_old", "valid_from": "1907-05-16", "valid_to": "1981-07-01", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): 楓（旧）는 실제 틈(1981-07-01 지선 폐지 ~ 1981-10-01 石勝線 개업)이라 그대로. moved.json gap"},
+{"id": "r9b-reloc-joban", "round": 9, "cause": "DB-14", "kind": "edgelife", "a": "n_komagamine", "b": "n_shinchi_old", "valid_from": "2011-03-12", "valid_to": "2016-12-10", "status": "suspended", "close_reason": "relocated", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): 5회차부터 남기던 常磐線 옛 선로는 그대로"},
+{"id": "r9b-a12-eba-km", "round": 9, "cause": "A12", "kind": "stopkm", "route": "r_eba_line", "node": "n_funairihyakumedoro", "km": 0.3, "basis": "끼운 노드의 km는 선형 위 투영 비율로 나눈다. 축척을 rules.plane(그 위도의 경도 1도 길이)로 재면 土橋–舟入百米道路는 349.95 m라 0.3(옛 고정 91 km/도 식은 0.4). 9회차 A12"},
+{
+"id": "r9c-kmperiod-zero",
+"round": 9,
+"cause": "R4A-01",
+"kind": "check",
+"ids": [
+"e_006844",
+"e_006845",
+"e_008007"
+],
+"checks": [
+"K222 기간 형식·순서(모든 기간 표: 읽을 수 없음·시작≥끝·원문과 lo/hi 어긋남)"
+],
+"basis": "마지막 기간 km가 칸 수명 끝까지 가면 뒤의 지금 km 행(시작 = 끝)은 내지 않는다. 京王線 初台–幡ヶ谷–笹塚 옛 선(1978-10-31)·志摩線 白木–五知(1993-09-11)의 길이 0 edge_km_period 행 3개. 9회차 R4A-01"
+},
+{
+"id": "r9c-province-shinanobashi",
+"round": 9,
+"cause": "N04",
+"kind": "nodename",
+"node": "n_shinanobashi",
+"lang": "en",
+"text": "Shinanobashi",
+"basis": "국명 글자 뒤가 꼬리 한자 하나(橋·町·島·堀·川·山)면 국명 접두가 아니라 한 지명이다(전에는 Shinano-Bashi). 9회차 N04"
+},
+{
+"id": "r9c-province-tosabori",
+"round": 9,
+"cause": "N04",
+"kind": "nodename",
+"node": "n_tosabori_4_chome",
+"lang": "en",
+"text": "Tosabori 4-chome",
+"basis": "꼬리 한자 뒤에 丁目가 오면 국명 접두가 아니다(전에는 Tosa-Bori 4-chome). 9회차 N04"
+},
+{
+"id": "r9c-province-mikawashima",
+"round": 9,
+"cause": "N04",
+"kind": "nmrow",
+"etype": "node",
+"node": "n_arakawa_nichome",
+"lang": "en",
+"text": "Mikawashima",
+"valid_to": "1961-XX-XX",
+"basis": "옛 이름 三河島(~1961)도 같은 규칙(전에는 Mikawa-Shima). 9회차 N04"
+},
+{
+"id": "r9c-province-kept-tajiri",
+"round": 9,
+"cause": "N04",
+"kind": "nodename",
+"node": "n_ise_tajiri",
+"lang": "en",
+"text": "Ise-Tajiri",
+"basis": "나머지가 지명으로 시작하면 국명 접두로 뗀다(그대로여야 하는 행). 9회차 N04"
+},
+{
+"id": "r9c-province-kept-minato",
+"round": 9,
+"cause": "N04",
+"kind": "nodename",
+"node": "n_rikuzenminato",
+"lang": "en",
+"text": "Rikuzen-Minato",
+"basis": "나머지 한 글자가 꼬리 한자가 아니면(港·関·庄·椿) 국명 접두로 뗀다(그대로여야 하는 행). 9회차 N04"
+},
+{
+"id": "r9c-mae-matsumae",
+"round": 9,
+"cause": "N05",
+"kind": "nodename",
+"node": "n_matsumae",
+"lang": "en",
+"text": "Matsumae",
+"basis": "두 글자 「X前」은 지명이라 -mae로 나누지 않는다(전에는 Matsu-mae). 9회차 N05"
+},
+{
+"id": "r9c-mae-tomamae",
+"round": 9,
+"cause": "N05",
+"kind": "nodename",
+"node": "n_tomamae",
+"lang": "en",
+"text": "Tomamae",
+"basis": "두 글자 「X前」(전에는 Toma-mae). 9회차 N05"
+},
+{
+"id": "r9c-oldname-arena",
+"round": 9,
+"cause": "N01",
+"kind": "nmrow",
+"etype": "node",
+"node": "n_hakodate_arena_mae",
+"lang": "en",
+"text": "Hakodate Arena-mae",
+"valid_to": "2025-12-01",
+"basis": "기간 있는 옛 이름에 영어 규칙을 두 번 거치면 외래어가 읽기 로마자로 되돌아갔다(Hakodatearina-mae). 외래어 낱말이 든 이름은 읽기 로마자에서 다시 만든다. 9회차 N01"
+},
+{
+"id": "r9c-linepiece-horinouchi",
+"round": 9,
+"cause": "N09",
+"kind": "archname",
+"aid": "a_horinochi_tramway",
+"lang": "en",
+"text": "Horinouchi Tramway",
+"basis": "노선 이름 조각의 읽기에는 그 조각 글자를 넘긴다(전에는 이름 전체라 장음이 한자 경계를 넘어 줄어 Horinochi). ID는 그대로다. 9회차 N09"
+},
+{
+"id": "r9c-linename-hasumachi",
+"round": 9,
+"cause": "N11",
+"kind": "nmrow",
+"etype": "node",
+"node": "n_hasumachi",
+"lang": "en",
+"text": "Hasumachi",
+"line": "l_toyamako_line",
+"basis": "노선 전용 이름 蓮町의 영어는 읽기의 괄호 부역명을 뗀 뒤 만든다(전에는 Hasumachibabakinenkoemmae). 9회차 N11"
+},
+{
+"id": "r9c-handrename-source",
+"round": 9,
+"cause": "G3-04",
+"kind": "nmrow",
+"etype": "node",
+"node": "n_toyohira_8_chome",
+"lang": "ja",
+"text": "豊平駅前",
+"valid_to": "1969-11-01",
+"source": "hand",
+"basis": "손 개칭 표(renames_hand.json)에서 온 옛 이름의 출처는 hand다(전에는 wikipedia). 9회차 G3-04"
+},
+{
+"id": "r9c-oldname-sportscenter",
+"round": 9,
+"cause": "N01",
+"kind": "nmrow",
+"etype": "node",
+"node": "n_kenchomae_akita_city",
+"lang": "en",
+"text": "Sports Center-mae",
+"valid_to": "1954-12-11",
+"basis": "옛 이름 スポーツセンター前은 공식 이름 바탕(known)으로 나뉜 값 그대로여야 한다. 외래어 옛 이름 고침(N01)이 이 행을 Supotsu Center-mae로 바꾸지 않는다. 9회차 N01"
+}
 ]
 }

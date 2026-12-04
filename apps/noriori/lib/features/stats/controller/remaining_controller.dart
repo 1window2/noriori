@@ -5,7 +5,7 @@ import '../../../app/session_providers.dart';
 
 /// 남은 구간 화면이 보는 값.
 final class RemainingData {
-  const RemainingData({required this.groups, required this.names, required this.positions, required this.all});
+  RemainingData({required this.groups, required this.names, required this.positions, required this.all});
 
   /// 탄 적 있는 노선의 남은 구간. 회사별로 묶었고 조금 남은 노선이 먼저다.
   final List<(String, List<RemainingSection>)> groups;
@@ -15,8 +15,8 @@ final class RemainingData {
   final Map<String, String> names;
   final Map<String, (double, double)> positions;
 
-  /// 회사를 가리지 않고 조금 남은 노선부터.
-  List<RemainingSection> get byShortest {
+  /// 회사를 가리지 않고 조금 남은 노선부터. 화면이 다시 그려질 때마다 정렬하지 않게 한 번만 구한다.
+  late final List<RemainingSection> byShortest = () {
     final total = <String, int>{};
     final sections = groups.expand((group) => group.$2).toList();
     for (final section in sections) {
@@ -27,7 +27,7 @@ final class RemainingData {
         final line = total[a.lineId]!.compareTo(total[b.lineId]!);
         return line != 0 ? line : a.lineId.compareTo(b.lineId);
       });
-  }
+  }();
 }
 
 final remainingProvider = FutureProvider.autoDispose<RemainingData>((ref) async {

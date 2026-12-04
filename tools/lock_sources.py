@@ -52,6 +52,18 @@ for d,dn,fn in sorted(os.walk(IMP)):
             x['received']=o['received'] if o and o['sha256']==x['sha256'] else datetime.date.fromtimestamp(os.path.getmtime(p)).isoformat()
             x['url']=url_of(rel)
         files.append(x)
+# 원자료가 조용히 바뀌지 않게 앞 잠금과 견준 결과를 늘 알린다(9회차 보안 점검). 내용이 바뀌었거나 사라진 파일은 이름을 적는다.
+# --check: 잠금을 고쳐 쓰지 않고, 바뀌었거나 사라진 파일이 있으면 실패한다(의도한 갱신이 아닐 때 빌드 앞에서 확인하는 용도)
+now={x['path']:x for x in files}
+changed=sorted(p for p in now if p in old and old[p]['sha256']!=now[p]['sha256'])
+gone=sorted(p for p in old if p not in now)
+added=sorted(p for p in now if p not in old)
+if old and (changed or gone or added):
+    print(f'sources.lock 앞 잠금과 다름: 바뀜 {len(changed)}, 사라짐 {len(gone)}, 새로 {len(added)}')
+    for p in (changed+gone)[:20]:print('  '+('바뀜 ' if p in now else '사라짐 ')+p)
+if '--check' in sys.argv:
+    if changed or gone:raise SystemExit('원자료가 잠금과 다릅니다')
+    print('sources.lock 대조 통과',len(files));sys.exit(0)
 # 항목마다 한 줄이라 판이 바뀌면 diff가 파일 단위로 보인다
 head=dict(as_of=AS_OF,tools=dict(python=platform.python_version(),tippecanoe=tippecanoe()))
 with open(OUT,'w',encoding='utf-8') as o:

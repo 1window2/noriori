@@ -35,18 +35,21 @@ final class NetworkReader {
              valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi
       FROM master.route_stop ORDER BY route_id, seq
     ''');
+    // 기간 행 표(구간 소속·수명·단위)는 팩을 만든 차례(rowid)로 읽는다고 못 박는다: 차례를 적지 않으면 인덱스나 실행 계획에 따라
+    // 행 순서가 달라질 수 있고, 그 순서가 「그날의 회사들」의 나열 순서 같은 곳에 그대로 드러난다. 만든 차례는 노선을 따라가는 순서이고
+    // 한 구간 안에서는 기간 순이다(실제 판 시험이 본다). 기간의 처음·끝을 묻는 곳은 차례가 아니라 Network.attrAtEnd로 고른다 (9회차 점검 A11, 4차 R4B-13)
     final attrs = await _rows('''
       SELECT edge_id, line_id, operator_id, lineage_id, carryover_group,
              valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi
-      FROM master.edge_attr
+      FROM master.edge_attr ORDER BY rowid
     ''');
     final lives = await _rows('''
       SELECT edge_id, status, valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi
-      FROM master.edge_life
+      FROM master.edge_life ORDER BY rowid
     ''');
     final units = await _rows('''
       SELECT n, unit_key, carryover, edge_id, m, class, date_lo, date_hi, valid_from, valid_to
-      FROM master.denominator_unit
+      FROM master.denominator_unit ORDER BY rowid
     ''');
     final nodes = await _rows('SELECT id, group_id FROM master.node_public');
     final operators = await _rows('SELECT id, category FROM master.operator ORDER BY rowid');

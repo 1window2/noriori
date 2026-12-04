@@ -1919,7 +1919,7 @@
 - {"entity_type": "route", "id": "r_urushio_line", "lang": "en", "text": "Shimo-Kamoo~Shimo-Yamada", "source": "rule"}
 - {"entity_type": "route", "id": "r_kamiyamada_line", "lang": "en", "text": "Iizuka~Buzen Kawasaki", "source": "rule"}
 - {"entity_type": "route", "id": "r_esashi_line", "lang": "en", "text": "Goryōkaku~Esashi", "source": "rule"}
-- {"entity_type": "route", "id": "r_matsumae_line", "lang": "en", "text": "Kikonai~Matsu-mae", "source": "rule"}
+- {"entity_type": "route", "id": "r_matsumae_line", "lang": "en", "text": "Kikonai~Matsumae", "source": "rule"}
 - {"entity_type": "route", "id": "r_kaikyo_line", "lang": "en", "text": "Naka-Oguni~Kikonai", "source": "rule"}
 - {"entity_type": "route", "id": "r_setana_line", "lang": "en", "text": "Kunnui~Setana", "source": "rule"}
 - {"entity_type": "route", "id": "r_horonai_line", "lang": "en", "text": "Iwamizawa~Horonai", "source": "rule"}
@@ -2300,7 +2300,7 @@
 - {"entity_type": "route", "id": "r_unuma_connecting_line", "lang": "en", "text": "Shin Unuma~Unuma", "source": "rule"}
 - {"entity_type": "route", "id": "r_yagi_connecting_line", "lang": "en", "text": "Jct. (Yamato-Yagi)~Yamato-Yagi", "source": "rule"}
 - {"entity_type": "route", "id": "r_ninokuchi_connecting_line", "lang": "en", "text": "Jct. (Yamato-Yagi)~Ninokuchi", "source": "rule"}
-- {"entity_type": "route", "id": "r_nakagawa_connecting_line", "lang": "en", "text": "宮古 Jct.~黒田 Jct.", "source": "rule"}
+- {"entity_type": "route", "id": "r_nakagawa_connecting_line", "lang": "en", "text": "Miyako Jct.~Kuroda Jct.", "source": "rule"}
 - {"entity_type": "route", "id": "r_namboku_line_kita_osaka_kyuko", "lang": "en", "text": "Esaka~Minoh-kayano", "source": "rule"}
 - {"entity_type": "route", "id": "r_donan_isaribi_railway_line", "lang": "en", "text": "Goryōkaku~Kikonai", "source": "rule"}
 - {"entity_type": "route", "id": "r_aoimori_railway_line", "lang": "en", "text": "Metoki~Aomori", "source": "rule"}
@@ -2494,7 +2494,7 @@
 - {"entity_type": "route", "id": "r_obihirobu_line_obihiroodori_branch", "lang": "en", "text": "Shin'obihiro~Obihiroodori", "source": "rule"}
 - {"entity_type": "route", "id": "r_yaita_line", "lang": "en", "text": "Shin-takatoku~Yaita", "source": "rule"}
 - {"entity_type": "route", "id": "r_sendai_railway_line", "lang": "en", "text": "Shakitasendai~Nishi-Furukawa", "source": "rule"}
-- {"entity_type": "route", "id": "r_heisaka_branch_line", "lang": "en", "text": "Nishio~Minato-mae", "source": "rule"}
+- {"entity_type": "route", "id": "r_heisaka_branch_line", "lang": "en", "text": "Nishio~Minatomae", "source": "rule"}
 - {"entity_type": "route", "id": "r_hirose_line", "lang": "en", "text": "Arashima~Izumohirose", "source": "rule"}
 - {"entity_type": "route", "id": "r_takatomi_line", "lang": "en", "text": "Nagarakitamachi~Takatomi", "source": "rule"}
 - {"entity_type": "route", "id": "r_kujukuri_railway_line", "lang": "en", "text": "Togane~Kazusa-Katakai", "source": "rule"}
@@ -2598,7 +2598,7 @@
 - {"entity_type": "route", "id": "r_matsuokogyo_railway_line", "lang": "en", "text": "Obuke~Higashihachimantai", "source": "rule"}
 - {"entity_type": "route", "id": "r_asama_line", "lang": "en", "text": "Matsumoto-ekimae~Asama-Onsen", "source": "rule"}
 - {"entity_type": "route", "id": "r_nemurotakushoku_railway_line", "lang": "en", "text": "Nemuro~Habomai", "source": "rule"}
-- {"entity_type": "route", "id": "r_kojaku_railway_line", "lang": "en", "text": "Biwako-hamaotsu~Omiimazu", "source": "rule"}
+- {"entity_type": "route", "id": "r_kojaku_railway_line", "lang": "en", "text": "Hamaotsu~Omiimazu", "source": "rule"}
 - {"entity_type": "route", "id": "r_saru_railway_line", "lang": "en", "text": "Tomikawa~Hiratori", "source": "rule"}
 - {"entity_type": "route", "id": "r_marugame_line", "lang": "en", "text": "Marugametoricho~Zentsujiakamon-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_sakaide_line", "lang": "en", "text": "Sakaide-ekimae~Marugametoricho", "source": "rule"}
@@ -2954,7 +2954,7 @@
 - {"entity_type": "route", "id": "r_wakayama_line_yoshinoguchi_kitauchi_old", "lang": "en", "text": "Yoshinoguchi~Kitauchi", "source": "rule"}
 - {"entity_type": "route", "id": "r_yunoyama_line_suwa_kintetsu_nakagawara_kintetsu", "lang": "en", "text": "Suwa~Nakagawara", "source": "rule"}
 - {"entity_type": "route", "id": "r_utsube_line_suwa_kintetsu_akahori", "lang": "en", "text": "Suwa~Akahori", "source": "rule"}
-- {"entity_type": "route", "id": "r_tokaido_main_line_zeze_hamaotsu", "lang": "en", "text": "Zeze~Biwako-hamaotsu", "source": "rule"}
+- {"entity_type": "route", "id": "r_tokaido_main_line_zeze_hamaotsu", "lang": "en", "text": "Zeze~Hamaotsu", "source": "rule"}
 - {"entity_type": "route", "id": "r_wakayama_line_tainose_wakayama", "lang": "en", "text": "Tainose~Wakayama", "source": "rule"}
 - {"entity_type": "route", "id": "r_chikuhi_line_hakata_old_chikuzenminoshima", "lang": "ja", "text": "博多（旧）～筑前蓑島", "source": "rule"}
 - {"entity_type": "route", "id": "r_chikuhi_line_hakata_old_chikuzenminoshima", "lang": "ko", "text": "하카타(구)~치쿠젠미노시마", "source": "rule"}

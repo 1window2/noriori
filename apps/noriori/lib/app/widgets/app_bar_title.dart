@@ -17,12 +17,19 @@ import 'long_word.dart';
         locale: Localizations.maybeLocaleOf(context),
         maxLines: maxLines,
       )..layout(maxWidth: room < 1 ? 1 : room);
+  // 잰 값만 읽고 문단 객체는 바로 돌려준다 (long_word.dart와 같은 꼴)
   final one = paint(1);
-  if (!one.didExceedMaxLines) return (lines: 1, toolbarHeight: null, style: style);
+  final oneHeight = one.height;
+  final fits = !one.didExceedMaxLines;
+  one.dispose();
+  if (fits) return (lines: 1, toolbarHeight: null, style: style);
   var lines = 2;
   var many = paint(lines);
   while (many.didExceedMaxLines && lines < maxLines) {
+    many.dispose();
     many = paint(++lines);
   }
-  return (lines: lines, toolbarHeight: kToolbarHeight + many.height - one.height, style: style);
+  final manyHeight = many.height;
+  many.dispose();
+  return (lines: lines, toolbarHeight: kToolbarHeight + manyHeight - oneHeight, style: style);
 }

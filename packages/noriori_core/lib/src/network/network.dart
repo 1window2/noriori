@@ -463,12 +463,16 @@ final class Network {
   List<NetLife> livesOf(String edge) => _life[edge] ?? const [];
 
   /// 구간이 끝난 날. 아직 있으면 없다.
-  String? endOf(String edge) {
-    String? end;
+  String? endOf(String edge) => endSpanOf(edge)?.hi;
+
+  /// 구간이 끝난 날의 범위(가장 늦게 끝난 수명 행의 것). 아직 있으면 없다.
+  /// 끝이 「196X년 어느 날」처럼 범위인 구간은 해를 하나로 말할 수 없다 ([yearLabel]).
+  ({String? lo, String hi})? endSpanOf(String edge) {
+    ({String? lo, String hi})? end;
     for (final row in _life[edge] ?? const <NetLife>[]) {
       if (!row.period.ended) return null;
       final to = row.period.toHi!;
-      if (end == null || to.compareTo(end) > 0) end = to;
+      if (end == null || to.compareTo(end.hi) > 0) end = (lo: row.period.toLo, hi: to);
     }
     return end;
   }
@@ -531,17 +535,42 @@ final class Network {
       (_dups['$lineId\u0000$node'] ?? const <NetLineDup>[])
           .any((dup) => dup.from.compareTo(day) <= 0 && (dayEnd ?? day).compareTo(dup.to) < 0);
 
+  /// 기간 행들 가운데 끝 쪽([latest]) 또는 처음 쪽의 행. 「마지막 회사」「처음 노선」처럼 기간의 끝과 처음을 묻는 곳은
+  /// 표의 행 순서(`first`·`last`)가 아니라 이 함수로 고른다: 행 순서는 읽는 문장과 팩을 만드는 차례에 달려 있어
+  /// 답이 조용히 바뀔 수 있다 (9회차 점검 A11 北勢線: 近鉄이 아니라 三岐, 4차 점검 R4B-13).
+  ///
+  /// 끝 쪽은 끝이 가장 늦은 행이고 같으면 시작이 늦은 행, 처음 쪽은 시작이 가장 이른 행이고 같으면 끝이 이른 행이다.
+  /// 기간이 똑같은 행끼리만 차례를 따른다(끝 쪽은 뒤의 행, 처음 쪽은 앞의 행).
+  static NetAttr? attrAtEnd(Iterable<NetAttr> rows, {required bool latest}) {
+    String from(NetAttr attr) => attr.period.fromLo ?? '';
+    String to(NetAttr attr) => attr.period.toHi ?? DateSpan.maxDate;
+    NetAttr? best;
+    for (final attr in rows) {
+      if (best == null) {
+        best = attr;
+        continue;
+      }
+      final (first, second) = latest
+          ? (to(attr).compareTo(to(best)), from(attr).compareTo(from(best)))
+          : (from(best).compareTo(from(attr)), to(best).compareTo(to(attr)));
+      final order = first != 0 ? first : second;
+      if (order > 0 || (order == 0 && latest)) best = attr;
+    }
+    return best;
+  }
+
   /// 그날 노선을 맡은 회사들. 오이토선처럼 둘일 수 있다. 맡은 회사가 없으면 마지막 회사 하나다.
   List<String> operatorsOn(String lineId, DateSpan? date) {
-    final running = <String>{};
-    String? last;
-    for (final attr in data.attrs) {
-      if (attr.lineId != lineId) continue;
-      last = attr.operatorId;
-      if (stateOfPeriod(date, attr.period) == PeriodState.yes) running.add(attr.operatorId);
-    }
+    final rows = [
+      for (final attr in data.attrs)
+        if (attr.lineId == lineId) attr,
+    ];
+    final running = {
+      for (final attr in rows)
+        if (stateOfPeriod(date, attr.period) == PeriodState.yes) attr.operatorId,
+    };
     if (running.isNotEmpty) return running.toList();
-    return [?last];
+    return [?attrAtEnd(rows, latest: true)?.operatorId];
   }
 
   /// 그날의 (노선, 구간) 멤버십. 같은 사슬의 다른 노선까지 본다 (DESIGN §8).
@@ -603,9 +632,10 @@ final class Network {
 
   /// 기록한 (노선, 구간)의 단위. 승계 끔의 단위는 line_id가 이미 탑승일 기준이다.
   NetUnit? unitOf(String lineId, String edge, {required bool carryover}) {
-    final rows = attrsOf(edge, lineId);
-    if (rows.isEmpty) return null;
-    final key = '${carryover ? rows.first.lineageId : rows.first.carryoverGroup}:$edge';
+    // 그 노선이 그 구간을 마지막으로 가진 때의 묶음이다(지금 자료는 행마다 같다)
+    final row = attrAtEnd(attrsOf(edge, lineId), latest: true);
+    if (row == null) return null;
+    final key = '${carryover ? row.lineageId : row.carryoverGroup}:$edge';
     return (carryover ? _unitsOn : _unitsOff)[key];
   }
 }

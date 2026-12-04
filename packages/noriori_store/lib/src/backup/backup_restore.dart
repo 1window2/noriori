@@ -3,6 +3,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../db/user_db.dart';
 import '../records/record_store.dart';
 import 'backup_folder.dart';
+import 'premerge_snapshot.dart';
 
 enum CandidateState {
   ready,
@@ -35,9 +36,12 @@ sealed class RestoreOutcome {
 
 /// 들어온 행 수. 0이면 이미 다 있는 파일이다.
 final class RestoreMerged extends RestoreOutcome {
-  const RestoreMerged(this.taken);
+  const RestoreMerged(this.taken, {this.premerge});
 
   final int taken;
+
+  /// 병합 직전에 폴더에 남긴 스냅샷의 이름. 남기지 않았으면 null이다.
+  final String? premerge;
 }
 
 final class RestoreRefused extends RestoreOutcome {
@@ -53,12 +57,16 @@ final class BackupRestore {
     required this.records,
     this.appUserVersion = userSchemaVersion,
     this.steps = backupSteps,
+    this.premerge,
   });
 
   final BackupFolder folder;
   final RecordStore records;
   final int appUserVersion;
   final Map<int, BackupStep> steps;
+
+  /// 병합 직전에 지금 기록을 폴더에 남기는 길. 백업 폴더를 고르지 않았으면 null이고 건너뛴다.
+  final PremergeSnapshot? premerge;
 
   /// 머리말로 알아본다. 이름이 비슷해도 noriori 백업이 아니면 고를 수 없다. 새 파일이 먼저다.
   Future<List<BackupCandidate>> candidates() async {
@@ -111,6 +119,7 @@ final class BackupRestore {
     final inspected = _inspect(name, text);
     if (inspected.state != CandidateState.ready) return RestoreRefused(inspected.state);
     final file = BackupFile.decode(text!, upgradeTo: appUserVersion, steps: steps);
-    return RestoreMerged(await records.merge(file.contents));
+    final kept = await premerge?.keep(file.contents);
+    return RestoreMerged(await records.merge(file.contents), premerge: kept);
   }
 }

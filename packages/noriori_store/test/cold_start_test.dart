@@ -96,6 +96,28 @@ void main() {
       expect((await ready()).pack.edition, '2026-11-02');
     });
 
+    test('판 이름이 같아도 내용이 다른 폴더 판은 앱 자산으로 갈아 끼운다', () async {
+      final other = {...files, 'rail.pmtiles': Uint8List.fromList([...utf8.encode('PMTiles'), 3, 9, 9, 9])};
+      installPack(paths.datasets, other, edition: '2026-11-02');
+      final session = await ready();
+      expect(session.pack.edition, '2026-11-02');
+      expect(File(session.pack.railTiles).readAsBytesSync(), files['rail.pmtiles']);
+    });
+
+    test('폴더 이름과 판 이름이 다른 판은 지운다', () async {
+      installPack(paths.datasets, files, edition: '2027-01-01');
+      Directory(p.join(paths.datasets.path, '2027-01-01')).renameSync(p.join(paths.datasets.path, '2028-01-01'));
+      expect((await ready()).pack.edition, '2026-11-02');
+      expect(packFolders(), ['2026-11-02']);
+    });
+
+    test('서명 파일이 있는데 맞지 않는 판은 지운다', () async {
+      installPack(paths.datasets, files, edition: '2027-01-01');
+      File(p.join(paths.datasets.path, '2027-01-01', 'manifest.json.sig')).writeAsStringSync(base64.encode(List.filled(64, 7)));
+      expect((await ready()).pack.edition, '2026-11-02');
+      expect(packFolders(), ['2026-11-02']);
+    });
+
     test('매니페스트를 읽을 수 없는 폴더는 지운다', () async {
       Directory(p.join(paths.datasets.path, '2027-01-01')).createSync(recursive: true);
       expect((await ready()).pack.edition, '2026-11-02');
@@ -220,6 +242,60 @@ void main() {
       final outcome = await cold().run();
       expect((outcome as StartNeedsAppUpdate).fileVersion, 9);
       expect(paths.userDb.readAsBytesSync(), before);
+    });
+
+    List<String> recordIndexNames() {
+      final db = s3.sqlite3.open(paths.userDb.path, mode: s3.OpenMode.readOnly);
+      final names = [
+        for (final row in db.select(
+          "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name IN ('ride', 'visit') "
+          "AND name NOT LIKE 'sqlite_%' ORDER BY name",
+        ))
+          row['name'] as String,
+      ];
+      db.close();
+      return names;
+    }
+
+    test('새 DB에 원본 표의 인덱스가 있고 삭제한 기록 조회가 그 인덱스를 탄다', () async {
+      final session = await ready();
+      final plan = await session.db
+          .customSelect('EXPLAIN QUERY PLAN SELECT id FROM ride WHERE deleted_at IS NOT NULL')
+          .get();
+      expect(plan.map((row) => row.read<String>('detail')).join(' '), contains('ride_deleted'));
+      // 살아 있는 기록 조회는 삭제 표시 인덱스로 끌려가지 않는다
+      final live = await session.db
+          .customSelect('EXPLAIN QUERY PLAN SELECT id FROM ride WHERE deleted_at IS NULL')
+          .get();
+      expect(live.map((row) => row.read<String>('detail')).join(' '), isNot(contains('ride_deleted')));
+      final trip = await session.db
+          .customSelect("EXPLAIN QUERY PLAN SELECT id FROM ride WHERE trip_id = 't' AND deleted_at IS NULL")
+          .get();
+      expect(trip.map((row) => row.read<String>('detail')).join(' '), contains('ride_trip'));
+      await session.close();
+      expect(recordIndexNames(), ['ride_deleted', 'ride_trip', 'visit_node']);
+    });
+
+    test('인덱스가 없던 DB는 열 때 생기고 버전·기록·사본은 그대로다', () async {
+      await seed();
+      final old = s3.sqlite3.open(paths.userDb.path);
+      for (final name in ['ride_deleted', 'ride_trip', 'visit_node']) {
+        old.execute('DROP INDEX $name');
+      }
+      old.close();
+      expect(recordIndexNames(), isEmpty);
+      interpreter.rides = 0;
+      final session = await ready();
+      expect(await session.records.ride(const RideId('r')), isNotNull);
+      expect(interpreter.rides, 0, reason: '인덱스는 캐시를 다시 만들 까닭이 아니다');
+      final version = await session.db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), 1);
+      await session.close();
+      expect(recordIndexNames(), ['ride_deleted', 'ride_trip', 'visit_node']);
+      expect(File(p.join(paths.support.path, 'user.before-1.sqlite')).existsSync(), isFalse);
+      // 다시 열어도 같다
+      await (await ready()).close();
+      expect(recordIndexNames(), ['ride_deleted', 'ride_trip', 'visit_node']);
     });
 
     test('마이그레이션은 사본을 남기고 올린다', () async {

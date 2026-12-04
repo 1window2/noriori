@@ -8,19 +8,20 @@
 import sys,os,re,json,gzip,hashlib,collections,math,zipfile
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+from rules import FLOOR,dist_m,plane
 from decimal import Decimal as _Dec,ROUND_HALF_UP as _HUP
 def dround(x,n=1):
     """km 반올림은 사사오입이다. float round()는 15.85를 15.8로 내린다(이진 표현·은행가 반올림). 6자리에서 float 잡음을 먼저 지운다"""
     return None if x is None else float(_Dec(repr(round(x,6))).quantize(_Dec(1).scaleb(-n),rounding=_HUP))
 import wparse as w
-CUT='1950-01-01'
+CUT=FLOOR
 WIKI=os.path.join(IMP,'wiki')
 OUT=os.path.join(IMP,'n05','lines.json')
 REP=os.path.join(CAND,'n05_report.json')
 # 노선마다 위키 원문을 사람이 읽고 만든 정답 표. 있으면 자동 대조 결과 대신 쓴다 (역, km, 구간별 개업·폐지·휴지, 역 기간)
 FIXF=os.path.join(ROOT,'data','overrides','n05_fix.json')
 def seglen(a,b):
-    q=math.radians((a[1]+b[1])/2);return math.hypot((a[1]-b[1])*111,(a[0]-b[0])*111*math.cos(q))
+    return dist_m(a[1],a[0],b[1],b[0])/1000
 def yr(v):
     try:return int(v)
     except (TypeError,ValueError):return None
@@ -53,7 +54,7 @@ def groups():
         cs=math.cos(math.radians(x[1]))
         ax,ay=(a[0]-x[0])*cs,a[1]-x[1];bx,by=(b[0]-x[0])*cs,b[1]-x[1]
         ex,ey=bx-ax,by-ay;t=max(0,min(1,-(ax*ex+ay*ey)/((ex*ex+ey*ey) or 1e-18)))
-        return 111*math.hypot(ax+t*ex,ay+t*ey)
+        return plane(x[1])[1]/1000*math.hypot(ax+t*ex,ay+t*ey)
     for i,r in enumerate(R):
         for u,v in zip(r['coords'],r['coords'][1:]):IDX[(int(u[0]*GC),int(u[1]*GC))].append((u,v,i))
     def near(x):
@@ -571,7 +572,7 @@ def _parent_key(key):
     """손 대조 표에서 이 항목을 「부모 항목 + 공백 + 부제」로 품는 가장 긴 다른 항목(넣는 항목만). 없으면 None"""
     global _FIXK
     if _FIXK is None:
-        _F=json.load(open(FIXF,encoding='utf-8'))['lines'] if os.path.exists(FIXF) else {}
+        _F=json.load(open(FIXF,encoding='utf-8'))['lines']
         _FIXK={k for k,v in _F.items() if v.get('verdict','skip' if v.get('kind')=='skip' else 'ok')=='ok' and not v.get('join_at')}
     ps=[k for k in _FIXK if key.startswith(k+' ') and k!=key]
     return max(ps,key=len) if ps else None
@@ -663,7 +664,7 @@ def group_of(G,f):
     return next((x for x in G if x['names']==want),None) or next((x for x in G if any(n in x['names'] for n in want)),None)
 def apply_fix(G,GROUP,out,rep,CO):
     """손 대조 표를 자동 대조 결과 위에 얹는다. 표에 없는 노선은 자동 결과를 그대로 둔다"""
-    if not os.path.exists(FIXF):return out,rep
+    # 손 대조 표(n05_fix.json)는 추적 파일이라 없으면 멈춘다. 감싸 두면 손 대조 520노선이 소리 없이 빠진다 (9회차 G3-19)
     FIX=json.load(open(FIXF,encoding='utf-8'))['lines']
     # 2차 대조의 kind: line·join은 넣는 항목, skip은 넣지 않는 항목(판정 근거로만 남김)
     for f in FIX.values():f.setdefault('verdict','skip' if f.get('kind')=='skip' else 'ok')
