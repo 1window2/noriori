@@ -4,7 +4,7 @@ import sys,os,json,sqlite3,collections,heapq,re,math
 # 컴파일은 나무위키 표(data/imports, 로컬에만 있음)를 읽지 않는다: ko.use_namuwiki()를 부르지 않는다 (imports가 있는 로컬과 없는 CI의 결과가 같아야 한다. A13)
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display
+from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL
 import schema
 
 TODAY=AS_OF
@@ -6458,6 +6458,37 @@ _n0=len(names)
 names=[x for x in names if x.get('line') or (x['entity_type'],x['id'],x.get('valid_from'),x.get('valid_to')) not in _same_per]
 print('지금 이름과 같은 옛 이름 기간 행 뺌',len(_same_per),'행',_n0-len(names))
 REPORT_SAME_PER=sorted(_same_per,key=str)
+# 지금 이름으로 바뀐 옛 이름은 마지막 영업일 전에 끝난다 (사용자 결정 2026-12-04 5, 10회차 W5).
+# 폐역의 기간 이름 가운데 끝을 범위로만 알고 그 범위가 마지막 정차일까지 닿는 것은, 그 글자가 역의 기본 이름(지금 이름)과 다르면 기본 이름으로 바뀐 날이
+# 폐역 전이다: 영업이 끝난 역의 이름은 바뀌지 않는다. 그 범위의 끝(가장 늦은 날)을 마지막 영업일로 줄인다. 그러면 아래 「마지막 날 이름」으로 늘이지 않고,
+# 앱의 그날 이름 규칙(period.dart nameEndDay: 정해지지 않은 넓은 범위면 가장 이른 날부터 뒤 이름)에 따라 기본 이름이 된다.
+# 끝이 하루로 정해진 이름(그 날짜가 근거), 정차 끝의 범위를 그대로 물려받은 이름(범위의 가장 이른 날이 정차 끝보다 이르지 않음: 폐역 때문에 끝난 이름),
+# 표식 이름(기본 이름 + 仮乗降場 등 꼬리), 폐역 뒤에도 다른 것으로 남는 노드(아래 규칙과 같은 조건)는 그대로다
+_CLIPNM=[]
+_bja0={x['id']:x['text'] for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+_clipk={}
+for x in names:
+    if x['entity_type']!='node' or x['lang']!='ja':continue
+    x_=x['id'];b_=_NLAST.get(x_);v_=x.get('valid_to')
+    if not b_ or b_>='9999' or v_ in (None,'ongoing') or x_ not in _bja0:continue
+    lo_,hi_=lohi(v_)
+    if not lo_ or not hi_ or lo_==hi_:continue
+    lasthi_=_NLASTHI.get(x_) or b_
+    if hi_<max(b_,lasthi_) or lo_>=b_:continue
+    if (nodes.get(x_) or {}).get('kind') in ('signal','junction','pref_boundary') or _SIGW.search(_bja0[x_]):continue
+    if any(a_>=b_ and k_!='none' for a_,_,k_ in _IDENT.get(x_,())):continue
+    if x['text']==_bja0[x_] or (x['text'].startswith(_bja0[x_]) and STOP_TAIL.fullmatch(x['text'][len(_bja0[x_]):])):continue
+    # 마지막 영업일 = 정차 끝(첫 무효일)의 가장 늦은 날의 전날
+    last_=(_dt0.date.fromisoformat(lasthi_)-_dt0.timedelta(days=1)).isoformat()
+    left_=v_[1:v_.index('..')] if v_.startswith('[') and '..' in v_ else v_
+    _clipk[(x_,x.get('line'),x.get('valid_from'),v_)]=f'[{left_}..{last_}]'
+for x in names:
+    k_=(x['id'],x.get('line'),x.get('valid_from'),x.get('valid_to'))
+    if x['entity_type']=='node' and k_ in _clipk:
+        if x['lang']=='ja':_CLIPNM.append((x['id'],x['text'],x.get('line'),x.get('valid_from'),x['valid_to'],_clipk[k_],_bja0[x['id']]))
+        x['valid_to']=_clipk[k_]
+print('지금 이름으로 바뀐 옛 이름의 끝을 마지막 영업일로',len(_CLIPNM),_CLIPNM[:12])
+json.dump([dict(node=a,text=b,line=c,valid_from=d,valid_to_old=e,valid_to_new=f,current=g) for a,b,c,d,e,f,g in sorted(_CLIPNM,key=str)],open(os.path.join(ROOT,'data','candidates','renamed_before_close.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
 # 폐역의 이름은 마지막 영업일의 이름이다. 마지막 정차일까지 이어지던 기간 이름(仮乗降場 표식·옛 이름)은 폐역 뒤 날짜에도 그 이름으로 둔다.
 # 기간이 폐역 날에 끝나 폐역 뒤 화면(오늘)에서 기본 이름으로 돌아가던 것 (函館本線 越路仮乗降場 1951–1962가 「越路」로 보임, 사용자 지적 2026-11-21).
 # 폐역 뒤에도 그 노드가 다른 것으로 남으면(신호장·분기점: 기본 이름이 信号場 등, 노드 종류, 근거 표에서 폐역 뒤 정체가 있음, 폐역 뒤 시작하는 다른 이름) 기본 이름이 지금 이름이라 늘이지 않는다
