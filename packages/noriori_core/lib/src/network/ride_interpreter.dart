@@ -1,5 +1,6 @@
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../date/period.dart';
 import '../ids.dart';
 import '../records/derived.dart';
 import '../records/record.dart';
@@ -55,7 +56,7 @@ final class RideInterpreter implements RecordInterpreter {
     if (status != ResolveStatus.ok && status != ResolveStatus.partial) {
       return RideDerived(status: status, pendingMeters: pending);
     }
-    var dated = expansions.every((e) => !e.demoted) ? normalizeRideDate(input) : null;
+    var dated = expansions.every((e) => !e.demoted) ? network.rideDate(input) : null;
     // 입력과 멤버십, 정차 기간의 교집합이 비면 날짜 모름이다 (DESIGN §2.8 J)
     if (dated != null && !_fits(ride, dated, expansions)) dated = null;
     final hi = _effectiveHi(ride, dated, expansions);
@@ -125,7 +126,7 @@ final class RideInterpreter implements RecordInterpreter {
   /// 날짜 탓이 아니므로 거짓이다.
   bool unridable(Ride ride) {
     final raw = ride.dateInput;
-    final day = raw == null ? null : normalizeRideDate(DateSpan.parse(raw));
+    final day = raw == null ? null : network.rideDate(DateSpan.parse(raw));
     if (day == null) return false;
     final expansions = this.expansions(ride);
     if (expansions.any((e) => e.status == ResolveStatus.invalid || e.status == ResolveStatus.unknownRef)) {
@@ -143,7 +144,7 @@ final class RideInterpreter implements RecordInterpreter {
   @override
   VisitDerived visit(Visit visit) {
     final raw = visit.dateInput;
-    final date = raw == null ? null : normalizeRideDate(DateSpan.parse(raw));
+    final date = raw == null ? null : network.rideDate(DateSpan.parse(raw));
     return VisitDerived(date: date?.raw, groupId: network.data.nodeGroups[visit.nodeId]);
   }
 
@@ -172,14 +173,13 @@ final class RideInterpreter implements RecordInterpreter {
 
   /// 기간들 가운데 가장 늦은 끝. 끝이 없는 기간은 영업 중이다.
   String _latestEnd(Iterable<NetPeriod> periods) => periods
-      .map((period) => period.toHi ?? DateSpan.maxDate)
+      .map((period) => period.toHi)
       .reduce((end, to) => to.compareTo(end) > 0 ? to : end);
 
   /// 입력한 날에 아직 개업하지 않았거나 정차 기간 사이라 서지 않은 승하차역이 있는가.
   bool _beforeStop(Ride ride, DateSpan date, List<Expansion> expansions) => _endStops(ride, expansions).any(
         (stops) => stops.every((stop) {
-          final from = stop.period.fromLo;
-          return (from != null && date.hi.compareTo(from) < 0) || inStopGap(date, stop);
+          return stateOfPeriod(date, stop.period) == PeriodState.before || inStopGap(date, stop);
         }),
       );
 

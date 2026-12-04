@@ -1,12 +1,7 @@
 import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
-const ongoing = NetPeriod(
-  fromLo: '1900-01-01',
-  fromHi: '1900-01-01',
-  toLo: DateSpan.maxDate,
-  toHi: DateSpan.maxDate,
-);
+const ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
 NetStop _stop(String routeId, int seq, String node) => NetStop(
       routeId: routeId,
@@ -34,8 +29,7 @@ NetUnit _unit(int n, String edge, String line, int meters) => NetUnit(
       edgeId: edge,
       meters: meters,
       normal: true,
-      dateLo: '1900-01-01',
-      dateHi: DateSpan.maxDate,
+      period: const NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),
     );
 
 const _r1 = [NetServicePart(routeId: 'r1', from: 'a', to: 'd')];
@@ -51,16 +45,14 @@ NetService _service({bool withStops = true}) => NetService(
       closed: false,
       editions: [
         NetServiceEdition(
-          validFrom: '1985-09-30',
-          validTo: '1986-03-03',
           parts: _r1,
           stops: withStops ? const {'a', 'c', 'd'} : null,
+          period: const NetPeriod.fromRow(fromLo: '1985-09-30', fromHi: '1985-09-30', toLo: '1986-03-03', toHi: '1986-03-03'),
         ),
         NetServiceEdition(
-          validFrom: '1986-03-03',
-          validTo: 'ongoing',
           parts: _r12,
           stops: withStops ? const {'a', 'c', 'f'} : null,
+          period: const NetPeriod.fromRow(fromLo: '1986-03-03', fromHi: '1986-03-03', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),
         ),
       ],
     );
@@ -213,8 +205,8 @@ void main() {
   });
 
   test('날짜를 모르는데 이설 구간이 있으면 판의 마지막 날 선형으로 행을 그린다 (嵯峨野線)', () {
-    const before = NetPeriod(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2000-01-01', toHi: '2000-01-01');
-    const after = NetPeriod(fromLo: '2000-01-01', fromHi: '2000-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+    const before = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2000-01-01', toHi: '2000-01-01');
+    const after = NetPeriod.fromRow(fromLo: '2000-01-01', fromHi: '2000-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
     const moved = NetService(id: 'm', closed: false, editions: [
       NetServiceEdition(parts: [NetServicePart(routeId: 'r', from: 'a', to: 'c')]),
     ]);

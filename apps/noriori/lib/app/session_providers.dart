@@ -34,6 +34,9 @@ final networkProvider = Provider<Network>(
   (ref) => throw UnimplementedError('시작 결과로 덮어쓴다'),
 );
 
+/// 팩이 정한 기준일의 해. 연도별 완주율, 지도의 연도 막대, 날짜 고르기가 여기서 시작한다 (DESIGN §4.6).
+final floorYearProvider = Provider<int>((ref) => ref.watch(networkProvider).floorYear);
+
 /// 시작할 때 읽은 이름. 지금 언어 1벌이다.
 final initialNameBooksProvider = Provider<Map<AppLocale, NameBook>>(
   (ref) => throw UnimplementedError('시작 결과로 덮어쓴다'),

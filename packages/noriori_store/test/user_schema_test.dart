@@ -104,7 +104,6 @@ void main() {
         paths: paths,
         assets: MemoryAssets(packFiles(scratch), edition: '2026-11-02'),
         appBuild: 1,
-        supportedPackSchema: 1,
         interpreter: (_) async => StubInterpreter(),
         now: () => 1000,
         connect: openDirect,

@@ -1,25 +1,10 @@
 import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
-const always = NetPeriod(fromLo: '1900-01-01', fromHi: '1900-01-01');
-const ongoing = NetPeriod(
-  fromLo: '1900-01-01',
-  fromHi: '1900-01-01',
-  toLo: DateSpan.maxDate,
-  toHi: DateSpan.maxDate,
-);
-const before2000 = NetPeriod(
-  fromLo: '1900-01-01',
-  fromHi: '1900-01-01',
-  toLo: '2000-01-01',
-  toHi: '2000-01-01',
-);
-const after2000 = NetPeriod(
-  fromLo: '2000-01-01',
-  fromHi: '2000-01-01',
-  toLo: DateSpan.maxDate,
-  toHi: DateSpan.maxDate,
-);
+const always = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+const ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+const before2000 = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2000-01-01', toHi: '2000-01-01');
+const after2000 = NetPeriod.fromRow(fromLo: '2000-01-01', fromHi: '2000-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
 NetStop stop(String routeId, int seq, String node, {NetPeriod period = ongoing, bool estimated = false}) => NetStop(
       routeId: routeId,
@@ -57,8 +42,7 @@ NetUnit unit(int n, String edge, String line, int meters) => NetUnit(
       edgeId: edge,
       meters: meters,
       normal: true,
-      dateLo: '1900-01-01',
-      dateHi: DateSpan.maxDate,
+      period: const NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),
     );
 
 /// a-b는 2000년에 이설했다. 옛 선은 1000m, 새 선은 1200m다. b-c는 운휴 중이다.
@@ -119,11 +103,11 @@ Network sample() => Network(
         lives: [
           life('old', period: before2000),
           life('new', period: after2000),
-          life('bc', period: const NetPeriod(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2020-01-01', toHi: '2020-01-01')),
+          life('bc', period: const NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2020-01-01', toHi: '2020-01-01')),
           life(
             'bc',
             suspended: true,
-            period: const NetPeriod(fromLo: '2020-01-01', fromHi: '2020-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),
+            period: const NetPeriod.fromRow(fromLo: '2020-01-01', fromHi: '2020-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),
           ),
           life('xy'),
           life('yz'),
@@ -206,7 +190,7 @@ void main() {
           attr('y', 'ended', operatorId: 'second', period: before2000),
           // 행 순서가 뒤여도 먼저 끝난 회사는 마지막 회사가 아니다
           attr('p', 'moved', operatorId: 'later', period: before2000),
-          attr('q', 'moved', operatorId: 'earlier', period: const NetPeriod(fromLo: '1950-01-01', fromHi: '1950-01-01', toLo: '1980-01-01', toHi: '1980-01-01')),
+          attr('q', 'moved', operatorId: 'earlier', period: const NetPeriod.fromRow(fromLo: '1950-01-01', fromHi: '1950-01-01', toLo: '1980-01-01', toHi: '1980-01-01')),
         ],
         lives: const [],
         units: const [],
@@ -223,7 +207,7 @@ void main() {
 
   // 9회차 4차 점검 R4B-13: 기간의 처음·끝을 묻는 곳은 표의 행 순서가 아니라 기간으로 고른다
   group('기간의 처음·끝 행', () {
-    NetPeriod span(String from, String to) => NetPeriod(fromLo: from, fromHi: from, toLo: to, toHi: to);
+    NetPeriod span(String from, String to) => NetPeriod.fromRow(fromLo: from, fromHi: from, toLo: to, toHi: to);
     NetAttr row(String line, String operator, String from, String to) => NetAttr(
           edgeId: 'ab',
           lineId: line,
@@ -272,7 +256,7 @@ void main() {
       expect(Network.attrAtEnd(sameStart, latest: false)?.operatorId, 'short');
       expect(Network.attrAtEnd(sameStart.reversed, latest: false)?.operatorId, 'short');
       // 끝을 모르는 행(끝 없음)은 가장 늦다
-      const open = NetAttr(edgeId: 'ab', lineId: 'x', operatorId: 'now', lineageId: 'lg', carryoverGroup: 'c', period: NetPeriod(fromLo: '1990-01-01', fromHi: '1990-01-01'));
+      const open = NetAttr(edgeId: 'ab', lineId: 'x', operatorId: 'now', lineageId: 'lg', carryoverGroup: 'c', period: NetPeriod.fromRow(fromLo: '1990-01-01', fromHi: '1990-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate));
       expect(Network.attrAtEnd([open, ...inOrder], latest: true)?.operatorId, 'now');
     });
 
@@ -408,18 +392,8 @@ void main() {
           period: period,
         );
 
-    const untilMove = NetPeriod(
-      fromLo: '1900-01-01',
-      fromHi: '1900-01-01',
-      toLo: '2000-06-01',
-      toHi: '2000-06-01',
-    );
-    const sinceMove = NetPeriod(
-      fromLo: '2000-06-01',
-      fromHi: '2000-06-01',
-      toLo: DateSpan.maxDate,
-      toHi: DateSpan.maxDate,
-    );
+    const untilMove = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2000-06-01', toHi: '2000-06-01');
+    const sinceMove = NetPeriod.fromRow(fromLo: '2000-06-01', fromHi: '2000-06-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
     Network moved() => Network(
           NetworkData(
@@ -660,11 +634,11 @@ void main() {
               isStop: true,
               
               period: ongoing,
-              gaps: [NetPeriod(fromLo: '1944-01-01', fromHi: '1944-12-31', toLo: '1995-12-22', toHi: '1995-12-22')],
+              gaps: [NetPeriod.fromRow(fromLo: '1944-01-01', fromHi: '1944-12-31', toLo: '1995-12-22', toHi: '1995-12-22')],
               // 계통 끝 역이 서지 않는 동안 고를 수 있는 기간과 정체는 컴파일이 정한다(route_stop_select). 역은 있으나 서지 않으니 「승하차 불가」
               selectSpans: [
                 NetSelectSpan(
-                  period: NetPeriod(fromLo: '1944-12-31', fromHi: '1944-12-31', toLo: '1995-12-22', toHi: '1995-12-22'),
+                  period: NetPeriod.fromRow(fromLo: '1944-12-31', fromHi: '1944-12-31', toLo: '1995-12-22', toHi: '1995-12-22'),
                   style: 'nostop',
                 ),
               ],
@@ -738,8 +712,7 @@ void main() {
               edgeId: 'pq',
               meters: 100,
               normal: false,
-              dateLo: '1900-01-01',
-              dateHi: DateSpan.maxDate,
+              period: NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),
             ),
           ],
           publicNodes: const {'p', 'q'},

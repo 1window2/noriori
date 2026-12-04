@@ -1,5 +1,6 @@
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../date/period.dart';
 import 'line_stitch.dart';
 import 'network.dart';
 import 'network_data.dart';
@@ -537,17 +538,17 @@ final class DisplayRules {
     final at = day ?? today;
     final running = {
       for (final (company, period) in rows)
-        if ((period.fromLo ?? '0000').compareTo(at) <= 0 && at.compareTo(period.toHi ?? DateSpan.maxDate) < 0) company,
+        if (stateOnDay(at, period).possible) company,
     };
     if (running.isNotEmpty) return running;
     var end = '';
     for (final (_, period) in rows) {
-      final to = period.toHi ?? DateSpan.maxDate;
+      final to = period.toHi;
       if (to.compareTo(end) > 0) end = to;
     }
     return {
       for (final (company, period) in rows)
-        if ((period.toHi ?? DateSpan.maxDate) == end) company,
+        if (period.toHi == end) company,
     };
   }
 
@@ -556,7 +557,7 @@ final class DisplayRules {
   String _companyDay(String line, String day) {
     var end = '';
     for (final (_, period) in _companies[line] ?? const <(String, NetPeriod)>[]) {
-      final to = period.toHi ?? DateSpan.maxDate;
+      final to = period.toHi;
       if (to.compareTo(end) > 0) end = to;
     }
     return end.isEmpty || day.compareTo(end) < 0 ? day : dayBefore(end);
@@ -639,7 +640,7 @@ final class DisplayRules {
         found = true;
         // 정차가 끝났어도 서지 않고 고를 수 있는 동안(격하된 신호장·끝 노드, route_stop_select)은 그 자리가 남아 있다 (三岐朝明信号場 1989~)
         for (final to in [stop.period.toHi, for (final span in stop.selectSpans) if (span.style != 'none' && span.style != 'moved') span.period.toHi]) {
-          if (to == null || to.compareTo(DateSpan.maxDate) >= 0) return false;
+          if (to.compareTo(DateSpan.maxDate) >= 0) return false;
           if (end == null || to.compareTo(end) > 0) end = to;
         }
       }
@@ -662,8 +663,7 @@ final class DisplayRules {
     for (final life in network.data.lives) {
       if (!life.suspended) continue;
       final start = life.period.fromLo;
-      if (start == null) continue;
-      final end = life.period.toLo ?? DateSpan.maxDate;
+      final end = life.period.toLo;
       final pair = ends[life.edgeId];
       if (pair == null) continue;
       for (final line in lines[life.edgeId] ?? const <String>{}) {
@@ -819,7 +819,7 @@ final class DisplayRules {
     Set<String> skip = const {},
   }) {
     final archive = options.showClosed && options.showArchive;
-    bool early(SelectorLink link) => endsBeforeFloor(link.validToHi);
+    bool early(SelectorLink link) => link.validToHi != null && endsBeforeFloor(link.validToHi!, floor: network.floorDate);
     return _chained([
       for (final link in row.links)
         if (link.kind == kind &&

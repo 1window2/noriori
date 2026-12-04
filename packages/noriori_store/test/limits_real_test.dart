@@ -4,12 +4,14 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 // 조용히 끝나던 한도에 실제 판의 어느 노선도 닿지 않는다 (9회차 앱 2차 점검 B11).
 // 닿으면 계통이 본선에 이어지지 않거나 길 일부만 보고 판정하는데, 오류가 나지 않아 알 길이 없었다.
 void main() {
   final master = File('../../build/master.sqlite');
   final names = File('../../build/names.sqlite');
-  final skip = master.existsSync() && names.existsSync() ? null : '판이 없다';
+  final skip = needsPack([master, names], '판이 없다');
   const today = '2026-12-01';
 
   late UserDb db;

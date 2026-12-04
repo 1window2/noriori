@@ -1,4 +1,3 @@
-import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../records/derived.dart';
 import 'network.dart';
@@ -88,7 +87,7 @@ final class _Heap {
 ///
 /// 날짜를 모르면 [today]의 망에서 먼저 찾고 없을 때만 폐선까지 넓힌다.
 Journey? findJourney(Network network, String from, String to, {DateSpan? date, required String today}) {
-  final day = normalizeRideDate(date);
+  final day = network.rideDate(date);
   if (day != null) return _search(network, from, to, day, date);
   return _search(network, from, to, DateSpan.parse(today), date) ?? _search(network, from, to, null, date);
 }

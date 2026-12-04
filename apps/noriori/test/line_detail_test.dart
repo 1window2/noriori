@@ -107,8 +107,7 @@ Future<_Rig> _open() async {
   final outcome = await ColdStart(
     paths: StorePaths(dir),
     assets: _FileAssets(),
-    appBuild: 1,
-    supportedPackSchema: supportedPackSchema,
+    appBuild: 4,
     connect: openDirect,
     interpreter: (db) async {
       network = Network(await NetworkReader(db).read());
@@ -1117,16 +1116,14 @@ void main() {
     final real = rig.network.data.services.firstWhere((s) => s.id == 's_chuo_rapid');
     final fake = NetService(id: real.id, closed: real.closed, editions: [
       NetServiceEdition(
-        validFrom: '1980-01-01',
-        validTo: '1986-03-03',
         parts: real.parts,
         stops: const {'n_tokyo', 'n_shinjuku', 'n_takao'},
+        period: const NetPeriod.fromRow(fromLo: '1980-01-01', fromHi: '1980-01-01', toLo: '1986-03-03', toHi: '1986-03-03'),
       ),
       NetServiceEdition(
-        validFrom: '1986-03-03',
-        validTo: 'ongoing',
         parts: real.parts,
         stops: const {'n_tokyo', 'n_kanda_chuo_main', 'n_ochanomizu', 'n_yotsuya', 'n_shinjuku', 'n_takao'},
+        period: const NetPeriod.fromRow(fromLo: '1986-03-03', fromHi: '1986-03-03', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),
       ),
     ]);
     final data = rig.network.data;

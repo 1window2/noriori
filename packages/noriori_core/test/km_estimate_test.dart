@@ -3,7 +3,7 @@ import 'package:test/test.dart';
 
 // 기록의 km에 `?`를 붙이는 조건 (DESIGN §4.5, 9회차 4차 점검 R4B-19의 남은 확인).
 
-const _ongoing = NetPeriod(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
 NetStop _stop(String routeId, int seq, String node, {bool estimated = false}) => NetStop(
       routeId: routeId,

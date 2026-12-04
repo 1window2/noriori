@@ -15,6 +15,7 @@ final class PackManifest {
     required this.edition,
     required this.schemaVersion,
     required this.files,
+    this.minAppBuild = 0,
   });
 
   /// 판 하나에 반드시 있어야 하는 파일. `rail-osm`은 선택이다.
@@ -24,6 +25,9 @@ final class PackManifest {
   final String edition;
   final int schemaVersion;
   final Map<String, PackFile> files;
+
+  /// 이 팩을 읽을 수 있는 가장 낮은 앱 빌드 번호. 앱 빌드가 이보다 낮으면 그 팩을 고르지 않는다(보안 점검 S04).
+  final int minAppBuild;
 
   /// 판 이름과 파일 이름은 그대로 폴더·파일 경로가 된다. 경로를 벗어나는 글자가 없는 이름만 받는다
   static final _safeName = RegExp(r'^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$');
@@ -40,9 +44,12 @@ final class PackManifest {
     final files = json['files'] as Map<String, Object?>;
     final edition = json['edition'] as String;
     if (!_safe(edition)) throw const FormatException('판 이름의 꼴이 맞지 않다');
+    final minAppBuild = json['min_app_build'] ?? 0;
+    if (minAppBuild is! int || minAppBuild < 0) throw const FormatException('최소 앱 빌드의 꼴이 맞지 않다');
     return PackManifest(
       edition: edition,
       schemaVersion: json['schema_version'] as int,
+      minAppBuild: minAppBuild,
       files: {
         for (final MapEntry(:key, :value) in files.entries)
           key: _file(key, value as Map<String, Object?>),
@@ -67,9 +74,16 @@ final class PackManifest {
         return theirs != null && theirs.sha256 == entry.value.sha256 && theirs.size == entry.value.size;
       });
 
+  /// 내용의 지문. 파일 이름 순으로 이름·해시·크기를 잇는다.
+  String get content => [
+        for (final name in files.keys.toList()..sort()) '$name:${files[name]!.sha256}:${files[name]!.size}',
+      ].join('|');
+
   PackCandidate candidate({required bool fromAssets}) => PackCandidate(
         edition: edition,
         schemaVersion: schemaVersion,
         fromAssets: fromAssets,
+        minAppBuild: minAppBuild,
+        content: content,
       );
 }

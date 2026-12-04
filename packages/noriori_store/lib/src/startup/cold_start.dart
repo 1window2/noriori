@@ -11,6 +11,7 @@ import '../backup/backup_folder.dart';
 import '../db/connection.dart';
 import '../db/user_db.dart';
 import '../pack/pack_folder.dart';
+import '../pack/pack_meta.dart';
 import '../records/cache_rebuild.dart';
 import '../records/record_store.dart';
 import 'user_db_file.dart';
@@ -142,7 +143,6 @@ final class ColdStart {
     required this.paths,
     required this.assets,
     required this.appBuild,
-    required this.supportedPackSchema,
     required this.interpreter,
     required this.now,
     this.connect = openBackground,
@@ -153,8 +153,8 @@ final class ColdStart {
   final StorePaths paths;
   final PackAssets assets;
   final int appBuild;
-  final int supportedPackSchema;
-  /// 팩이 붙은 뒤에 만든다. 해석은 그 판의 선로망을 본다.
+
+  /// 팩이 붙고 계약 검사를 지난 뒤에 만든다. 해석은 그 판의 선로망을 본다.
   final Future<RecordInterpreter> Function(UserDb db) interpreter;
   final int Function() now;
 
@@ -196,11 +196,7 @@ final class ColdStart {
       case UserDbAction.open:
         break;
     }
-    final packs = PackFolder(
-      paths.datasets,
-      assets: assets,
-      supportedSchema: supportedPackSchema,
-    );
+    final packs = PackFolder(paths.datasets, assets: assets, appBuild: appBuild);
     final InstalledPack pack;
     try {
       pack = await packs.select();
@@ -209,15 +205,38 @@ final class ColdStart {
       rethrow;
     }
     final db = _open(connect(paths.userDb, pack: pack.databases));
+    final RecordInterpreter reading;
     try {
-      final records = RecordStore(db, interpreter: await interpreter(db), now: now);
+      // 팩을 여는 단계: 계약(앱이 읽는 표·열이 다 있는가)을 한 번 보고 선로망을 읽는다
+      await checkPackContract(db, appBuild: appBuild);
+      reading = await interpreter(db);
+    } on Object catch (e) {
+      await db.close();
+      if (_isNoSpace(e)) return StartRetryLater('$e', stage: StartStage.session, noSpace: true);
+      // 오류만으로는 어느 파일이 깨졌는지 모른다. 기록 파일이 깨졌으면 격리다
+      if (_isCorrupt(e) && file.probe() is! UserDbReadable) {
+        file.moveToQuarantine(now());
+        return StartRestoreOnly(file.quarantined);
+      }
+      // 기록이 멀쩡하면 그 팩을 한 번 버리고 다시 고른다: 폴더의 팩이 사라졌으니 앱 자산의 팩이 새로 복사된다(해시 확인).
+      // 손상뿐 아니라 계약에 어긋난 팩, 읽다가 난 그 밖의 예외도 같은 길이다 (9회차 앱 점검 B06)
+      if (!packReplaced) {
+        packs.discard(pack);
+        return _run(restoring: restoring, packReplaced: true);
+      }
+      // 새로 복사한 앱 자산의 팩도 읽지 못했다
+      if (e is PackUnavailable) return StartRetryLater('$e', stage: StartStage.pack);
+      if (_isCorrupt(e)) return StartRetryLater('$e', stage: StartStage.session);
+      rethrow;
+    }
+    try {
+      final records = RecordStore(db, interpreter: reading, now: now);
       await CacheRebuild(db, records).runIfStale(edition: pack.edition, appBuild: appBuild);
       return StartReady(AppSession._(db, pack, records, appBuild, packs, file, paths));
     } on Object catch (e) {
       await db.close();
       if (_isNoSpace(e)) return StartRetryLater('$e', stage: StartStage.session, noSpace: true);
       if (_isCorrupt(e)) {
-        // 오류만으로는 어느 파일이 깨졌는지 모른다. 기록이 멀쩡하면 판을 버리고 자산에서 다시 고른다
         if (file.probe() is UserDbReadable) {
           if (packReplaced) return StartRetryLater('$e', stage: StartStage.session);
           packs.discard(pack);

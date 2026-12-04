@@ -1,4 +1,5 @@
-import '../date/date_span.dart';
+import '../date/date_rules.dart';
+import '../date/period.dart';
 
 /// 계통 순서대로 가는 방향과 거꾸로 가는 방향.
 const seqUp = 'seq_up';
@@ -86,9 +87,6 @@ final class NetService {
   /// 시기별 판. 시작일 순이고 기간이 겹치지 않는다. 마지막이 지금 판(폐지됐으면 마지막 판)이다.
   final List<NetServiceEdition> editions;
 
-  String? get validFrom => editions.isEmpty ? null : editions.first.validFrom;
-  String? get validTo => editions.isEmpty ? null : editions.last.validTo;
-
   /// 마지막 판의 부분. 검색 결과의 끝 역처럼 날짜와 상관없는 표시에만 쓴다.
   List<NetServicePart> get parts => editions.isEmpty ? const [] : editions.last.parts;
 }
@@ -96,17 +94,13 @@ final class NetService {
 /// 운행 계통의 한 판. 그 기간의 경로(parts)와 정차역이다.
 final class NetServiceEdition {
   const NetServiceEdition({
-    this.validFrom,
-    this.validTo,
+    this.period = NetPeriod.always,
     required this.parts,
     this.stops,
   });
 
-  /// 판의 시작일. 범위면 하한이고 모르면 null(처음부터)이다.
-  final String? validFrom;
-
-  /// 판이 끝난 날. 범위면 상한이고 지금도 이면 `ongoing`이다.
-  final String? validTo;
+  /// 판의 기간. 범위로 적힌 날짜는 넓게 본다(겹치는 판이 둘이면 늦은 판, ServiceSplitter.edition).
+  final NetPeriod period;
   final List<NetServicePart> parts;
 
   /// 그 계통 열차가 서는 역. null이면 경로의 모든 역에 선다.
@@ -121,19 +115,6 @@ final class NetServicePart {
   final String routeId;
   final String from;
   final String to;
-}
-
-/// 기간의 하한, 상한. 비교는 ISO 문자열 그대로 한다.
-final class NetPeriod {
-  const NetPeriod({this.fromLo, this.fromHi, this.toLo, this.toHi});
-
-  final String? fromLo;
-  final String? fromHi;
-  final String? toLo;
-  final String? toHi;
-
-  /// 끝이 있는가. 끝나지 않은 기간은 끝이 없거나 가장 늦은 날이다
-  bool get ended => toHi != null && toHi!.compareTo(DateSpan.maxDate) < 0;
 }
 
 final class NetStop {
@@ -250,12 +231,8 @@ final class NetUnit {
     required this.edgeId,
     required this.meters,
     required this.normal,
-    required this.dateLo,
-    required this.dateHi,
-    String? fromHi,
-    String? toLo,
-  })  : fromHi = fromHi ?? dateLo,
-        toLo = toLo ?? dateHi;
+    required this.period,
+  });
 
   final int n;
   final String key;
@@ -266,14 +243,8 @@ final class NetUnit {
   /// 분모에 드는 단위인가.
   final bool normal;
 
-  /// 개업일의 하한과 폐지일의 상한. 모르면 null.
-  final String? dateLo;
-  final String? dateHi;
-
-  /// 개업일의 상한과 폐지일의 하한. 날짜가 범위일 때 특정 연도에 확실히 영업했는지 가린다 (DESIGN §5.4).
-  /// 하루로 정해진 날짜면 [dateLo], [dateHi]와 같다.
-  final String? fromHi;
-  final String? toLo;
+  /// 개업부터 폐지까지. 날짜가 범위면 특정 연도에 확실히 영업했는지를 상한·하한으로 가린다 (DESIGN §5.4).
+  final NetPeriod period;
 }
 
 /// 구간이 도도부현마다 지나는 길이. 현 경계를 넘는 구간은 행이 여럿이다.
@@ -319,7 +290,15 @@ final class NetworkData {
     this.seasonOff = const [],
     this.seasonRules = const [],
     this.kmPeriods = const [],
+    this.floorDate = defaultFloorDate,
+    this.asOf,
   });
+
+  /// 기준일(팩의 `pack_meta.floor_date`). 이보다 이른 탑승일은 날짜 모름이다 (DESIGN §4.6).
+  final String floorDate;
+
+  /// 팩을 만든 기준 시점(`pack_meta.as_of`). 비시즌 행은 이 해의 다음 해 말까지만 만들어져 있다. 손으로 만든 선로망은 없다.
+  final String? asOf;
 
   final List<NetRoute> routes;
   final List<NetEdge> edges;
@@ -367,27 +346,23 @@ final class NetworkData {
   final List<NetKmPeriod> kmPeriods;
 }
 
-/// 구간의 기간 km 하나. [from] 이상 [to] 미만이고, [lineId]가 있으면 그 노선의 것이다.
+/// 구간의 기간 km 하나. [lineId]가 있으면 그 노선의 것이다.
 final class NetKmPeriod {
-  const NetKmPeriod({required this.edgeId, required this.meters, this.lineId, this.from, this.to});
+  const NetKmPeriod({required this.edgeId, required this.meters, required this.period, this.lineId});
 
   final String edgeId;
   final String? lineId;
-  final String? from;
-  final String? to;
+  final NetPeriod period;
   final int meters;
-
-  bool on(String day) => (from == null || from!.compareTo(day) <= 0) && (to == null || day.compareTo(to!) < 0);
 }
 
 /// 그 노선이 그 역에서 다른 노선과 같은 면허 구간뿐인 기간 하나.
 final class NetLineDup {
-  const NetLineDup({required this.lineId, required this.node, required this.from, required this.to});
+  const NetLineDup({required this.lineId, required this.node, required this.period});
 
   final String lineId;
   final String node;
-  final String from;
-  final String to;
+  final NetPeriod period;
 }
 
 /// 계절 운행 칸 하나의 비시즌 기간 하나.
@@ -411,14 +386,17 @@ final class NetSeasonRule {
 }
 
 final class NetMember {
-  const NetMember({required this.lineId, required this.memberOf, this.fromNode, this.toNode, this.validFrom, this.validTo});
+  const NetMember({required this.lineId, required this.memberOf, required this.period, this.fromNode, this.toNode});
 
   final String lineId;
   final String memberOf;
   final String? fromNode;
   final String? toNode;
-  final String? validFrom;
-  final String? validTo;
+  final NetPeriod period;
 
-  bool on(String day) => (validFrom == null || validFrom!.compareTo(day) <= 0) && (validTo == null || day.compareTo(validTo!) < 0);
+  /// 그날 그 노선에 속했는가. 경계가 범위면 넓게 본다.
+  bool on(String day) => stateOnDay(day, period).possible;
+
+  /// 속한 것이 끝난 날. 끝나지 않았으면 없다.
+  String? get until => period.ended ? period.toHi : null;
 }

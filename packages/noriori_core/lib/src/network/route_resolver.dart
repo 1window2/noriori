@@ -1,5 +1,5 @@
-import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../date/period.dart';
 import '../limits.dart';
 import '../records/derived.dart';
 import 'network.dart';
@@ -133,7 +133,7 @@ final class RouteResolver {
     bool resolveUnknown = false,
     bool askDirection = false,
   }) {
-    final day = normalizeRideDate(date);
+    final day = network.rideDate(date);
     Expansion on(DateSpan? at) => expand(routeId, a, b,
         date: at, direction: direction, asOf: asOf, resolveUnknown: resolveUnknown, askDirection: askDirection);
     var result = on(day);
@@ -167,7 +167,7 @@ final class RouteResolver {
     final route = network.routes[routeId];
     if (route == null) return const Expansion(status: ResolveStatus.unknownRef);
     // 하루로 정해진 날짜가 as_of를 이긴다
-    final day = normalizeRideDate(date != null && date.isDay ? date : (asOf ?? date));
+    final day = network.rideDate(date != null && date.isDay ? date : (asOf ?? date));
     final all = network.hops(routeId);
     if (a == b) {
       if (route.closed && (direction == seqUp || direction == seqDown)) {
@@ -399,7 +399,7 @@ final class RouteResolver {
     final until = <String, String?>{};
     String? current;
     for (final date in dates) {
-      if (date.compareTo(floorDate) < 0) continue;
+      if (date.compareTo(network.floorDate) < 0) continue;
       final result = expand(routeId, a, b, date: DateSpan.parse(date), listing: true);
       final key = result.status == ResolveStatus.ok ? ([...result.edges]..sort()).join(',') : null;
       if (key != current && current != null) until[current] = date;
@@ -435,8 +435,8 @@ final class RouteResolver {
     for (final hop in path) {
       final rows = network.attrsOfEdge(hop.edge);
       if (rows.isEmpty) continue;
-      final from = rows.map((r) => r.period.fromLo ?? '0000-01-01').reduce((x, y) => x.compareTo(y) <= 0 ? x : y);
-      final to = rows.map((r) => r.period.toHi ?? DateSpan.maxDate).reduce((x, y) => x.compareTo(y) >= 0 ? x : y);
+      final from = rows.map((r) => r.period.fromLo).reduce((x, y) => x.compareTo(y) <= 0 ? x : y);
+      final to = rows.map((r) => r.period.toHi).reduce((x, y) => x.compareTo(y) >= 0 ? x : y);
       if (from.compareTo(lo) > 0) lo = from;
       if (to.compareTo(hi) < 0) hi = to;
     }
@@ -614,7 +614,7 @@ final class RouteResolver {
   /// [routes]를 합친 그래프에서 펼치고 계통마다 나눈다. 같은 구간이 여러 계통에 있으면 뒤의 계통 것이다.
   /// 날짜 모름에서 이관 뒤 새 역을 고르면 이 계통 뒤에 이어받은 노선 계통을 두어 구간 안을 그 노선으로 나눈다 (DESIGN §8.0.1)
   Expansion acrossRoutes(List<String> routes, String a, String b, {DateSpan? date}) {
-    final day = normalizeRideDate(date);
+    final day = network.rideDate(date);
     final result = _expandCross(a, b, day, routes);
     if (result.status != ResolveStatus.invalid || day == null) {
       return result.copyWith(demoted: date != null && day == null);
@@ -624,7 +624,7 @@ final class RouteResolver {
 
   /// 숨은 노드 경계 자동 분할 (DESIGN §2.8 F). 후보 계통을 합친 그래프에서 찾는다.
   Expansion _expandCross(String a, String b, DateSpan? date, List<String> routeIds) {
-    final day = normalizeRideDate(date);
+    final day = network.rideDate(date);
     final links = <_Link>[];
     final owner = <String, String>{};
     for (final routeId in routeIds) {

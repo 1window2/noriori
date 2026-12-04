@@ -5,6 +5,8 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 // 노선 화면 하나가 팩을 읽는 횟수 (9회차 앱 2차 점검 B01·B08).
 // 연결 표는 날짜와 무관한데 그날·오늘·날짜 모름마다 다시 읽었고, 표가 있는지도 그때마다 물었다.
 
@@ -23,7 +25,7 @@ final class _Reads extends QueryInterceptor {
 void main() {
   final master = File('../../build/master.sqlite');
   final names = File('../../build/names.sqlite');
-  final skip = master.existsSync() && names.existsSync() ? null : '판이 없다';
+  final skip = needsPack([master, names], '판이 없다');
   const today = '2026-12-01';
 
   late UserDb db;
@@ -45,7 +47,7 @@ void main() {
     if (skip == null) await db.close();
   });
 
-  test('노선 화면은 계통의 연결 표를 한 번씩만 읽고, 표가 있는지는 세션에 한 번만 묻는다', () async {
+  test('노선 화면은 계통의 연결 표를 한 번씩만 읽고, 표가 있는지는 묻지 않는다', () async {
     final screens = SessionScreenBuilder(network, reader, DisplayRules(network, today: today));
     // 계통이 가장 많은 노선
     final byLine = <String, int>{};
@@ -62,19 +64,16 @@ void main() {
     };
     expect(links, isNotEmpty);
     expect(links.values.toSet(), {1}, reason: '같은 계통의 연결을 두 번 읽지 않는다');
-    final probes = {
-      for (final MapEntry(:key, :value) in reads.sent.entries)
-        if (key.contains('sqlite_master') || key.contains('pragma_table_info')) key: value,
-    };
-    expect(probes.values.every((count) => count == 1), isTrue, reason: '$probes');
-    // 다른 날짜로 다시 그려도 표가 있는지는 다시 묻지 않는다
+    // 표·열이 있는지는 팩을 붙일 때의 계약 검사가 한 번 본다. 읽는 쪽은 묻지 않는다
+    bool probe(String key) => key.contains('sqlite_master') || key.contains('sqlite_schema') || key.contains('pragma_table_info');
+    expect(reads.sent.keys.where(probe), isEmpty);
+    // 팩이 적어 둔 값(기준일)은 연결마다 한 번만 읽는다. 날짜나 언어가 달라도 다시 읽지 않는다
     reads.sent.clear();
     await screens.build(line, date: null, options: const DisplayOptions());
-    expect(reads.sent.keys.where((key) => key.contains('sqlite_master') || key.contains('pragma_table_info')), isEmpty);
-    // 언어가 달라 새로 만든 읽기 객체도 같은 답을 쓴다
     await SessionScreenBuilder(network, PackReader(db, languages: PackReader.englishFirst), DisplayRules(network, today: today))
         .build(line, date: null, options: const DisplayOptions());
-    expect(reads.sent.keys.where((key) => key.contains('sqlite_master') || key.contains('pragma_table_info')), isEmpty);
+    expect(reads.sent.keys.where(probe), isEmpty);
+    expect(reads.sent.keys.where((key) => key.contains('pack_meta')), isEmpty);
   }, skip: skip);
 
   test('여러 물음의 역 이름을 한 문장으로 읽어도 물음마다 읽은 것과 같다', () async {

@@ -15,7 +15,7 @@ void main() {
             onPressed: () async {
               got = await showDialog<DateAnswer>(
                 context: context,
-                builder: (_) => const SessionDateDialog(current: '1985-XX-XX', today: '2026-11-08'),
+                builder: (_) => const SessionDateDialog(current: '1985-XX-XX', today: '2026-11-08', firstYear: 1950),
               );
             },
             child: const Text('열기'),

@@ -1,5 +1,5 @@
-import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../date/period.dart';
 import 'network.dart';
 import 'network_data.dart';
 
@@ -55,16 +55,16 @@ String _precise((String, String?) range) {
 }
 
 List<_Span> _merge(Iterable<(NetPeriod, String)> rows) {
-  String key(NetPeriod period) => period.fromLo ?? '';
+  String key(NetPeriod period) => period.fromLo;
   final sorted = rows.toList()..sort((a, b) => key(a.$1).compareTo(key(b.$1)));
   final spans = <_Span>[];
   for (final (period, lineId) in sorted) {
-    final end = period.ended && period.toLo != null ? (period.toLo!, period.toHi) : null;
+    final end = period.ended ? (period.toLo, period.toHi) : null;
     final tail = spans.isEmpty ? null : spans.last;
     final joined = tail != null &&
-        (tail.to == null || period.fromLo == null || period.fromLo!.compareTo(tail.to!.$2 ?? tail.to!.$1) <= 0);
+        (tail.to == null || period.fromLo.compareTo(tail.to!.$2 ?? tail.to!.$1) <= 0);
     if (!joined) {
-      final from = period.fromLo == null ? null : (period.fromLo!, period.fromHi);
+      final (String, String?) from = (period.fromLo, period.fromHi);
       spans.add(_Span(from, end, lineId, lineId));
       continue;
     }

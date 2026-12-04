@@ -48,6 +48,7 @@ final class PickedPath {
 /// 입력 상태는 이 값 하나가 소유한다 (ARCHITECTURE §2.4).
 final class RecordSessionState {
   const RecordSessionState({
+    required this.floorDate,
     this.lineId,
     this.routeId,
     this.dateInput,
@@ -84,6 +85,8 @@ final class RecordSessionState {
     this.foreignKm = const {},
   });
 
+  /// 팩이 정한 기준일. 이보다 이른 날짜는 날짜 모름과 같다.
+  final String floorDate;
   final String? lineId;
   final String? routeId;
 
@@ -129,8 +132,8 @@ final class RecordSessionState {
 
   bool get isTemporary => tempWindows.isNotEmpty;
 
-  /// 화면의 날. 기준일(1950-01-01)보다 이른 날짜는 날짜 모름과 같다 (DESIGN §4.6, §8.0.1). 저장에는 [dateInput]을 그대로 쓴다
-  DateSpan? get date => dateInput == null ? null : normalizeRideDate(DateSpan.parse(dateInput!));
+  /// 화면의 날. 기준일보다 이른 날짜는 날짜 모름과 같다 (DESIGN §4.6, §8.0.1). 저장에는 [dateInput]을 그대로 쓴다
+  DateSpan? get date => dateInput == null ? null : normalizeRideDate(DateSpan.parse(dateInput!), floor: floorDate);
 
   /// 화면의 날(범위면 첫날). 날짜를 모르면 null
   String? get day => date?.lo;
@@ -229,6 +232,7 @@ final class RecordSessionState {
     List<({String lineId, int meters})>? split,
   }) =>
       RecordSessionState(
+        floorDate: floorDate,
         lineId: lineId,
         routeId: routeId,
         dateInput: clearDate ? null : dateInput ?? this.dateInput,
@@ -429,7 +433,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       state = state.copyWith(clearPicks: true);
       unawaited(_refresh());
     });
-    return const RecordSessionState();
+    return RecordSessionState(floorDate: _network.floorDate);
   }
 
   Network get _network => ref.read(networkProvider);
@@ -456,6 +460,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     final opened = SelectorBuilder(_network).build(route, DateSpan.parse(today));
     final current = opened.any((row) => row.selectable);
     state = RecordSessionState(
+      floorDate: _network.floorDate,
       lineId: lineId,
       routeId: route,
       dateInput: current && !dateUnknown ? today : null,
@@ -541,6 +546,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   Future<void> _move(String lineId, String routeId, String node) async {
     final date = state.dateInput;
     state = RecordSessionState(
+      floorDate: _network.floorDate,
       lineId: lineId,
       routeId: routeId,
       dateInput: date,
@@ -560,6 +566,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     final node = state.from?.node;
     final name = node == null ? null : state.nameOf(node);
     state = RecordSessionState(
+      floorDate: state.floorDate,
       lineId: state.lineId,
       routeId: routeId,
       dateInput: state.dateInput,
@@ -619,7 +626,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
 
   /// 고른 구간을 탑승일에 탈 수 없는가 (DESIGN §2.8 J). 기준일 이전은 기록 범위 밖이라 아니다.
   bool _unridable(StopPick from, StopPick to, String? direction) {
-    if (normalizeRideDate(_date) == null) return false;
+    if (_network.rideDate(_date) == null) return false;
     final result = _record(from, to, direction: direction);
     if (result.status == ResolveStatus.invalid) return false;
     if (result.demoted) return true;
@@ -1115,7 +1122,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     final result =
         _record(from, to, direction: chosen, asOf: asOf, resolveUnknown: resolveUnknown);
     // 그날 경로가 없으면 날짜 모름으로 내리지 않고 경고한다. 기준일 이전은 내린다 (DESIGN §2.8 J)
-    if (result.demoted && result.status != ResolveStatus.invalid && normalizeRideDate(_date) != null) {
+    if (result.demoted && result.status != ResolveStatus.invalid && _network.rideDate(_date) != null) {
       return const SaveUnridable();
     }
     switch (result) {

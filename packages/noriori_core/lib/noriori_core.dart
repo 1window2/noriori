@@ -7,6 +7,7 @@ export 'src/backup/backup_notice.dart';
 export 'src/backup/rotation.dart';
 export 'src/date/date_rules.dart';
 export 'src/date/date_span.dart';
+export 'src/date/period.dart';
 export 'src/ids.dart';
 export 'src/limits.dart';
 export 'src/importing/cp932.dart' show encodeCp932;

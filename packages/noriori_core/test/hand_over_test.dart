@@ -3,10 +3,10 @@ import 'package:test/test.dart';
 
 /// 이관 구간 B안 2단계 (DESIGN §8.0.1). 국철 노선 `jr`의 b–d가 2024-03-16에 `3s`로 넘어갔다.
 /// b는 국철 역으로 남고, n은 이관 뒤 2026-03-14에 생긴 3섹 역이라 국철 계통에는 숨은 노드로만 있다.
-const _ongoing = NetPeriod(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
-const _jr = NetPeriod(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2024-03-16', toHi: '2024-03-16');
-const _third = NetPeriod(fromLo: '2024-03-16', fromHi: '2024-03-16', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
-const _new = NetPeriod(fromLo: '2026-03-14', fromHi: '2026-03-14', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+const _jr = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2024-03-16', toHi: '2024-03-16');
+const _third = NetPeriod.fromRow(fromLo: '2024-03-16', fromHi: '2024-03-16', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+const _new = NetPeriod.fromRow(fromLo: '2026-03-14', fromHi: '2026-03-14', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
 NetStop _stop(String route, int seq, String node, double km, NetPeriod period, {bool isStop = true}) => NetStop(
       routeId: route,

@@ -127,7 +127,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
   /// 고를 때 쓰는 날짜. 기준일보다 이르면 날짜 모름이다 (DESIGN §4.6).
   DateSpan? get _date {
     final raw = state.dateInput;
-    return raw == null ? null : normalizeRideDate(DateSpan.parse(raw));
+    return raw == null ? null : _network.rideDate(DateSpan.parse(raw));
   }
 
   /// 겹쳐 부른 열기 가운데 마지막 것만 상태를 채운다.
@@ -142,10 +142,10 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     final reader = ref.read(packReaderProvider);
     // 기본 날짜는 노선과 같다: 오늘 운행하는 계통이면 오늘, 끝난 계통이면 날짜 모름 (長野新幹線)
     final today = ref.read(todayProvider);
-    final current = _splitter.edition(service, normalizeRideDate(DateSpan.parse(today))) != null;
+    final current = _splitter.edition(service, _network.rideDate(DateSpan.parse(today))) != null;
     final title = (await reader.serviceNames([serviceId]))[serviceId] ?? serviceId;
     if (!ref.mounted || run != _opens) return true;
-    final names = await _namesOn(service, current ? normalizeRideDate(DateSpan.parse(today)) : null);
+    final names = await _namesOn(service, current ? _network.rideDate(DateSpan.parse(today)) : null);
     if (!ref.mounted || run != _opens) return true;
     state = ServiceSessionState(
       service: service,

@@ -4,12 +4,14 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 /// 앱과 같은 절차(SessionScreenBuilder)로 만든 실제 판의 화면. 병주 끝 이름표와 탑승한 날의 거리를 본다.
 /// LANE_ENDS=<파일>이면 전 노선 × 날짜의 병주 끝 이름표를 글로 낸다.
 void main() {
   final master = File('../../build/master.sqlite');
   final names = File('../../build/names.sqlite');
-  final skip = master.existsSync() && names.existsSync() ? null : '판이 없다';
+  final skip = needsPack([master, names], '판이 없다');
   const today = '2026-12-01';
 
   late UserDb db;
@@ -146,7 +148,7 @@ void main() {
     Map<String, List<String>> periods(Network n) {
       final out = <String, List<String>>{};
       for (final row in n.data.kmPeriods) {
-        (out[row.edgeId] ??= []).add('${row.lineId} ${row.from} ${row.to} ${row.meters}');
+        (out[row.edgeId] ??= []).add('${row.lineId} ${row.period} ${row.meters}');
       }
       return out;
     }

@@ -1,5 +1,6 @@
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../date/period.dart';
 import 'network.dart';
 import 'network_data.dart';
 
@@ -36,7 +37,7 @@ final class SelectorLink {
   final String? validToHi;
 
   /// 시작 상한·끝 하한. 날짜가 범위면 [validFromLo]·[validToHi]와 다르다. 앞 행의 끝과 뒤 행의 시작이 같은 범위면(직통 끝 → 환승 시작이 그 범위 안 어느 날)
-  /// 두 행은 겹친 것이 아니라 차례로 이어진 것이다. 없으면(옛 판·만든 행) 모른다
+  /// 두 행은 겹친 것이 아니라 차례로 이어진 것이다([follows]). 없으면(화면 단계에서 만든 행) 모른다
   final String? validFromHi;
   final String? validToLo;
 
@@ -54,8 +55,16 @@ final class SelectorLink {
   /// 역이 아니라 역 사이의 선로에서 갈라진다 (DESIGN §8.1 역이 아닌 곳의 분기).
   final bool midway;
 
-  /// 끝 역 이어짐에서 열차가 진행 방향을 바꿔 상대 노선으로 들어가던 기간들(스위치백 직통, route_link_reverse, 11회차 S3). 표가 없는 옛 판은 비었다
+  /// 끝 역 이어짐에서 열차가 진행 방향을 바꿔 상대 노선으로 들어가던 기간들(스위치백 직통, route_link_reverse, 11회차 S3).
   final List<ReverseSpan> reverseSpans;
+
+  /// 연결의 기간. 팩에서 읽은 연결은 네 값이 다 있다. 화면 단계에서 만든 연결처럼 값이 빈 쪽은 넓게 본다(처음부터·지금까지).
+  NetPeriod get period => NetPeriod.fromRow(
+        fromLo: validFromLo ?? NetPeriod.minDate,
+        fromHi: validFromHi ?? validFromLo ?? NetPeriod.minDate,
+        toLo: validToLo ?? validToHi ?? DateSpan.maxDate,
+        toHi: validToHi ?? DateSpan.maxDate,
+      );
 
   /// 계통을 거꾸로 읽을 때의 연결: 분기 자리(위·아래)와 환승 흐름(위·아래)이 뒤집힌다 (같은 노선 이어 그리기, DESIGN §8.3)
   SelectorLink flipped() => _copy(flip: true);
@@ -91,12 +100,11 @@ final class SelectorLink {
   }
 }
 
-/// 스위치백 직통 표식 기간 하나. [lo]는 시작 하한, [hi]는 끝 상한이다(끝나지 않았으면 [DateSpan.maxDate]).
+/// 스위치백 직통 표식 기간 하나.
 final class ReverseSpan {
-  const ReverseSpan(this.lo, this.hi);
+  const ReverseSpan(this.period);
 
-  final String lo;
-  final String hi;
+  final NetPeriod period;
 }
 
 enum ReverseState { now, used }
@@ -106,10 +114,10 @@ enum ReverseState { now, used }
 ReverseState? reverseOn(SelectorLink link, DateSpan? date) {
   final spans = [
     for (final span in link.reverseSpans)
-      if (date == null || (span.lo.compareTo(date.hi) <= 0 && date.lo.compareTo(span.hi) < 0)) span,
+      if (date == null || stateOfPeriod(date, span.period).possible) span,
   ];
   if (spans.isEmpty) return null;
-  return spans.any((span) => span.hi == DateSpan.maxDate) ? ReverseState.now : ReverseState.used;
+  return spans.any((span) => !span.period.ended) ? ReverseState.now : ReverseState.used;
 }
 
 /// 끝난 연결 줄의 상대 역(다음 역·끝 역·다른 이름 역) 이름을 고를 날 (4회차 kyushu_2-007).
@@ -301,7 +309,7 @@ final class SelectorBuilder {
     List<SelectorLink> links = const [],
     Map<int, NetPeriod> carryoverStops = const {},
   }) {
-    final day = normalizeRideDate(date);
+    final day = network.rideDate(date);
     final route = network.routes[routeId]!;
     final adjacent = _around(routeId);
     final bySeq = <int, List<SelectorLink>>{};
@@ -414,7 +422,7 @@ final class SelectorBuilder {
         handedTo: handedTo,
         handedOn: handedTo == null ? null : ended,
         closedOn: ended,
-        beforeFloor: endsBeforeFloor(stop.period.toHi),
+        beforeFloor: endsBeforeFloor(stop.period.toHi, floor: network.floorDate),
         handedEnded: handedTo != null && !_servedLater(route.lineId, stop.node, around),
       ));
     }
@@ -441,8 +449,8 @@ final class SelectorBuilder {
     NetPeriod? last;
     for (final span in stop.selectSpans) {
       if (span.style == 'none' || span.style == 'moved' || !span.period.ended) continue;
-      if ((span.period.toLo ?? '').compareTo(stop.period.toLo ?? '') <= 0) continue;
-      if (last == null || span.period.toLo!.compareTo(last.toLo!) > 0) last = span.period;
+      if (span.period.toLo.compareTo(stop.period.toLo) <= 0) continue;
+      if (last == null || span.period.toLo.compareTo(last.toLo) > 0) last = span.period;
     }
     return last == null ? null : yearLabel(last.toLo, last.toHi);
   }
@@ -483,7 +491,7 @@ final class SelectorBuilder {
             ? !life.period.ended
             : stateOfPeriod(day, life.period) == PeriodState.yes;
         if (!on) continue;
-        if (first == null || (life.period.fromLo ?? '').compareTo(first.fromLo ?? '') < 0) first = life.period;
+        if (first == null || life.period.fromLo.compareTo(first.fromLo) < 0) first = life.period;
       }
     }
     return first == null ? null : yearLabel(first.fromLo, first.fromHi);
@@ -529,7 +537,7 @@ final class SelectorBuilder {
     Map<String, List<SelectorLink>> links = const {},
   }) {
     if (!rows.any((row) => row.handedTo != null)) return rows;
-    final day = normalizeRideDate(date);
+    final day = network.rideDate(date);
     // 기준일보다 이른 날짜는 이관 전이다
     if (date != null && day == null) return rows;
     final line = network.routes[routeId]!.lineId;
@@ -658,7 +666,7 @@ final class SelectorBuilder {
       for (final attr in network.attrsOfEdge(edge))
         if (attr.lineId != line &&
             lineages.contains(attr.lineageId) &&
-            (attr.period.fromHi ?? attr.period.fromLo ?? '').compareTo(end) >= 0)
+            attr.period.fromHi.compareTo(end) >= 0)
           attr.lineId,
     };
   }
@@ -695,16 +703,14 @@ final class SelectorBuilder {
         for (final stop in network.stops(routeId)) {
           if (!stop.isStop || stop.node != node) continue;
           if (!stop.period.ended) return null;
-          if (last == null || stop.period.toHi!.compareTo(last.toHi!) > 0) last = stop.period;
+          if (last == null || stop.period.toHi.compareTo(last.toHi) > 0) last = stop.period;
         }
       }
     }
     return last == null ? null : yearLabel(last.toLo, last.toHi);
   }
 
-  String _lastEnd(List<NetAttr> attrs) => attrs
-      .map((attr) => attr.period.toLo ?? attr.period.toHi!)
-      .reduce((end, to) => to.compareTo(end) > 0 ? to : end);
+  String _lastEnd(List<NetAttr> attrs) => attrs.map((attr) => attr.period.toLo).reduce(later);
 
   /// 숨은 노드가 드는 이관 구간 (이어받은 노선, 넘어간 날). 닿는 구간이 모두 이 노선에서 끝나 다른 노선이 이어받았을 때만 있다.
   (String, String)? _handKey(String line, List<String> edges) {
@@ -761,7 +767,7 @@ final class SelectorBuilder {
   /// [offSeasonOpen]: 계절 운행의 비시즌을 열린 구간으로 본다. 날짜 모름 화면의 구분선은 오늘 기준으로 그리는데, 오늘이 비시즌이라고
   /// 운행 중인 계절 노선(ガーラ湯沢)을 폐지 구간으로 그리면 안 된다 (5회차 화면 시험 2026-11-25)
   List<bool> openBetween(String routeId, List<SelectorRow> rows, DateSpan? date, {bool offSeasonOpen = false}) {
-    final day = normalizeRideDate(date);
+    final day = network.rideDate(date);
     if (rows.length < 2) return const [];
     if (day == null) return List.filled(rows.length - 1, true);
     return _between(
@@ -807,14 +813,14 @@ final class SelectorBuilder {
           // 개업 전: 그날 칸이 아직 없거나, 칸은 있어도 이 노선이 아직 그 칸을 쓰기 전이다(井原鉄道 総社–清音 1999~, のと鉄道 七尾–和倉温泉 1991~)
           bool lineBefore(String edge) {
             final attrs = network.attrsOf(edge, lineId);
-            return attrs.isNotEmpty && attrs.every((a) => (a.period.fromLo ?? '').compareTo(date!.lo) > 0);
+            return attrs.isNotEmpty && attrs.every((a) => a.period.fromLo.compareTo(date!.lo) > 0);
           }
           if (date != null && edges.isNotEmpty && edges.every((edge) => network.lifeOn(edge, date) == LifeState.before || lineBefore(edge))) {
             String? first, firstHi;
             for (final edge in edges) {
               for (final period in [...network.livesOf(edge).map((l) => l.period), ...network.attrsOf(edge, lineId).map((a) => a.period)]) {
                 final from = period.fromLo;
-                if (from == null || from.compareTo(date.lo) <= 0) continue;
+                if (from.compareTo(date.lo) <= 0) continue;
                 if (first == null || from.compareTo(first) < 0) (first, firstHi) = (from, period.fromHi);
               }
             }

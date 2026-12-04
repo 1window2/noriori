@@ -4,6 +4,8 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 /// 실제 판의 모든 계통에서 분기 줄기와 병주 선이 중간에 끊기지 않는지 본다 (DESIGN §8.1, 사용자 지적 2026-11-30 高速神戸).
 /// - 역과 그 역의 분기 줄 사이에는 줄기를 이어 그리는 줄만 있어야 한다.
 /// - 이웃한 두 줄은 위 줄에서 아래로 나가는 병주 선과 아래 줄로 위에서 들어오는 병주 선이 같아야 한다(안내 상자·접힌 줄 포함).
@@ -19,7 +21,7 @@ Iterable<String> laneBreaks(List<SelectorLine> lines) sync* {
 
 void main() {
   final masterFile = File('../../build/master.sqlite');
-  final skip = masterFile.existsSync() ? null : '빌드가 없다';
+  final skip = needsPack([masterFile], '빌드가 없다');
   const today = '2026-11-30';
   const dates = <String?>[null, today, '2005-06-15', '1995-12-15', '1995-05-15', '1987-06-15', '1975-06-15', '1960-06-15', '1951-06-15'];
 

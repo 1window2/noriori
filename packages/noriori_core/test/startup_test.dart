@@ -1,25 +1,35 @@
 import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
-const assets = PackCandidate(edition: '2026-11-02', schemaVersion: 1, fromAssets: true);
+const assets = PackCandidate(edition: '2026-11-02', schemaVersion: 1, fromAssets: true, content: 'a');
 
-PackCandidate folder(String edition, {int schema = 1}) =>
-    PackCandidate(edition: edition, schemaVersion: schema, fromAssets: false);
+PackCandidate folder(String edition, {int schema = 1, int minAppBuild = 0, String content = 'a'}) =>
+    PackCandidate(edition: edition, schemaVersion: schema, fromAssets: false, minAppBuild: minAppBuild, content: content);
 
 BackupFileView file(String name, {bool readable = true, bool noop = true, bool premerge = false}) =>
     BackupFileView(name: name, readable: readable, mergeChangesNothing: noop, premerge: premerge);
 
 void main() {
   group('choosePack', () {
-    PackCandidate pick(List<PackCandidate> folders) =>
-        choosePack(assets: assets, folders: folders, supportedSchema: 1);
+    PackCandidate pick(List<PackCandidate> folders, {int appBuild = 4}) =>
+        choosePack(assets: assets, folders: folders, supportedSchema: 1, appBuild: appBuild);
 
     test('폴더가 비면 앱 자산', () => expect(pick(const []).fromAssets, isTrue));
     test('가장 높은 판', () {
       expect(pick([folder('2026-12-01'), folder('2027-01-01')]).edition, '2027-01-01');
     });
     test('낮은 판은 자산에 진다', () => expect(pick([folder('2026-01-01')]).fromAssets, isTrue));
-    test('같은 판이면 폴더', () => expect(pick([folder('2026-11-02')]).fromAssets, isFalse));
+    test('같은 판이고 내용도 같으면 폴더', () => expect(pick([folder('2026-11-02')]).fromAssets, isFalse));
+    test('판 이름이 같아도 내용이 다르면 앱 자산', () {
+      // 판 이름을 올리지 않고 내용만 바뀐 앱이 올라왔다. 폴더의 옛 내용을 쓰지 않는다 (A22)
+      expect(pick([folder('2026-11-02', content: 'b')]).fromAssets, isTrue);
+      expect(pick([folder('2026-11-02.0', content: 'b')]).fromAssets, isTrue, reason: '고침 번호 0은 번호 없음과 같은 판이다');
+    });
+    test('더 새 앱을 요구하는 판은 고르지 않는다', () {
+      expect(pick([folder('2027-01-01', minAppBuild: 5)]).fromAssets, isTrue);
+      expect(pick([folder('2027-01-01', minAppBuild: 5)], appBuild: 5).edition, '2027-01-01');
+      expect(pick([folder('2027-01-01', minAppBuild: 5), folder('2026-12-01', minAppBuild: 4)]).edition, '2026-12-01');
+    });
     test('지원 안 하는 스키마는 고르지 않는다', () {
       expect(pick([folder('2099-01-01', schema: 2)]).fromAssets, isTrue);
     });

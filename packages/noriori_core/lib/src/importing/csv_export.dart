@@ -1,9 +1,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
-
 import '../backup/backup_codec.dart';
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../date/period.dart';
 import '../ids.dart';
 import '../name/name_lookup.dart';
 import '../network/network.dart';
@@ -249,9 +249,9 @@ final class CsvExporter {
     if (fixed != null) return fixed;
     final last = _lastDay(routeId, id, lineId, edges);
     final rows = names.nodeRows[id] ?? const [];
-    final then = last == null ? null : pickName(rows, lineId: network.routes[routeId]?.lineId, date: last);
+    final then = last == null ? null : pickName(rows, lineId: network.routes[routeId]?.lineId, date: last, floor: network.floorDate);
     // 노리츠부시는 仮乗降場을 `興津(仮)`로 적는다
-    return then == null || then == pickName(rows) ? names.nodeAliases[id] ?? _node(id, label) : then.replaceFirst(RegExp(r'仮乗降場$'), '(仮)');
+    return then == null || then == pickName(rows, floor: network.floorDate) ? names.nodeAliases[id] ?? _node(id, label) : then.replaceFirst(RegExp(r'仮乗降場$'), '(仮)');
   }
 
   /// 그 노선이 그 구간에서 그 역에 선 마지막 날. 지금도 서면 없다.
@@ -260,7 +260,7 @@ final class CsvExporter {
     String? last(Iterable<NetPeriod> periods) =>
         periods.isEmpty || periods.any((period) => !period.ended)
             ? null
-            : periods.map((period) => period.toHi!).reduce((a, b) => a.compareTo(b) > 0 ? a : b);
+            : periods.map((period) => period.toHi).reduce((a, b) => a.compareTo(b) > 0 ? a : b);
     final end = first([
       ?last([for (final stop in network.stops(routeId)) if (stop.node == node) stop.period]),
       for (final edge in edges) ...[

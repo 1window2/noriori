@@ -5,11 +5,13 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 /// 실제 판으로 core가 파이썬 기준(`tools/appsim.py`)과 같은지 본다. 대조표는 `tools/core_fixture.py`가 만든다.
 void main() {
   final fixture = File('../../build/core_fixture.json');
   final masterFile = File('../../build/master.sqlite');
-  final skip = fixture.existsSync() && masterFile.existsSync() ? null : '대조표가 없다';
+  final skip = needsPack([fixture, masterFile], '대조표가 없다');
 
   late Network network;
   late Map<String, Object?> table;

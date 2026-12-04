@@ -3,8 +3,8 @@ import 'package:test/test.dart';
 
 // 경로 찾기 (DESIGN §6.1, 9회차 4차 점검 R4B-24).
 
-const _ongoing = NetPeriod(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
-const _before2000 = NetPeriod(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2000-01-01', toHi: '2000-01-01');
+const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+const _before2000 = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2000-01-01', toHi: '2000-01-01');
 
 NetStop _stop(String routeId, int seq, String node) =>
     NetStop(routeId: routeId, seq: seq, node: node, kmCum: null, isStop: true, period: _ongoing);

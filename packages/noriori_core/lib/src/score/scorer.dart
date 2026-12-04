@@ -1,5 +1,5 @@
-import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../date/period.dart';
 import '../network/network.dart';
 import '../network/network_data.dart';
 
@@ -61,33 +61,16 @@ final class Score {
 /// 특정 연도는 그해에 확실히 영업한 단위만 센다. 애매한 단위는 [unitUndecided]이고 분모·분자 모두에서 빠진다 (DESIGN §5.4).
 bool unitCounts(NetUnit unit, ScoreBasis basis, {required String today}) {
   if (!unit.normal) return false;
-  final lo = unit.dateLo;
-  final hi = unit.dateHi;
   return switch (basis) {
     BasisAllTime() => true,
-    BasisCurrent() => (lo == null || lo.compareTo(today) <= 0) &&
-        today.compareTo(hi ?? DateSpan.maxDate) < 0,
-    BasisYear(:final year) => _mayRunIn(unit, year) && _surelyRanIn(unit, year),
+    // 오늘 영업하는 단위. 경계가 범위면 넓게 본다
+    BasisCurrent() => stateOnDay(today, unit.period).possible,
+    BasisYear(:final year) => ranInYear(unit.period, year) == Sure.yes,
   };
 }
 
 /// 그해와 겹칠 수 있지만 확실하지 않은 분모 단위. 화면에는 `판정 불가 n구간`으로 따로 센다 (DESIGN §5.4).
-bool unitUndecided(NetUnit unit, int year) =>
-    unit.normal && _mayRunIn(unit, year) && !_surelyRanIn(unit, year);
-
-bool _mayRunIn(NetUnit unit, int year) =>
-    (unit.dateLo ?? '0000-01-01').compareTo('${year + 1}-01-01') < 0 &&
-    (unit.dateHi ?? DateSpan.maxDate).compareTo('$year-01-01') > 0;
-
-/// 개업이 늦어도 그해 안이고 폐지가 이르러도 그해 첫날 이후다. 폐지 연도만 아는 구간은 그해에 영업한 것으로 친다.
-bool _surelyRanIn(NetUnit unit, int year) {
-  final fromHi = unit.fromHi;
-  final toLo = unit.toLo;
-  return fromHi != null &&
-      fromHi.compareTo('${year + 1}-01-01') < 0 &&
-      toLo != null &&
-      toLo.compareTo('$year-01-01') >= 0;
-}
+bool unitUndecided(NetUnit unit, int year) => unit.normal && ranInYear(unit.period, year) == Sure.maybe;
 
 /// 연도 기준은 유효 날짜 범위가 그해 말까지 끝나는 기록만 센다.
 bool hitCounts(String? effectiveHi, ScoreBasis basis) => switch (basis) {
@@ -162,7 +145,7 @@ ScoreTable scoreTable(
       final unit = network.unitOf(attr.lineId, attr.edgeId, carryover: true);
       if (unit == null) continue;
       final held = latest[unit.n];
-      if (held == null || (attr.period.fromLo ?? '').compareTo(held.period.fromLo ?? '') > 0) {
+      if (held == null || attr.period.fromLo.compareTo(held.period.fromLo) > 0) {
         latest[unit.n] = attr;
       }
     }
@@ -173,9 +156,7 @@ ScoreTable scoreTable(
     final member = switch (basis) {
       BasisCurrent() => stateOfPeriod(day, attr.period) == PeriodState.yes,
       BasisAllTime() => true,
-      BasisYear(:final year) =>
-        (attr.period.fromLo ?? '0000-01-01').compareTo('${year + 1}-01-01') < 0 &&
-            (attr.period.toHi ?? DateSpan.maxDate).compareTo('$year-01-01') > 0,
+      BasisYear(:final year) => ranInYear(attr.period, year).possible,
     };
     if (!member) continue;
     final unit = network.unitOf(attr.lineId, attr.edgeId, carryover: carryover);

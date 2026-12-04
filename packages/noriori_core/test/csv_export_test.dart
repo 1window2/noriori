@@ -3,12 +3,7 @@ import 'dart:convert';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
-const ongoing = NetPeriod(
-  fromLo: '1900-01-01',
-  fromHi: '1900-01-01',
-  toLo: DateSpan.maxDate,
-  toHi: DateSpan.maxDate,
-);
+const ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
 NetStop stop(int seq, String node) => NetStop(
       routeId: 'r',

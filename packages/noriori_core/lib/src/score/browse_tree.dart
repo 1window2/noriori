@@ -1,5 +1,5 @@
-import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../date/period.dart';
 import '../network/network.dart';
 import '../network/network_data.dart';
 import 'scorer.dart';
@@ -213,7 +213,7 @@ Iterable<(NetUnit, NetAttr)> _closedOwners(Network network, String today, bool c
   return [for (final MapEntry(:key, :value) in last.entries) (key, value)];
 }
 
-String _end(NetAttr attr) => attr.period.toHi ?? DateSpan.maxDate;
+String _end(NetAttr attr) => attr.period.toHi;
 
 /// 분모 밖(extra·outside) 구간. 현행은 오늘 영업하는 것, 폐선은 오늘 영업하지 않는 것이다.
 Iterable<(NetUnit, NetAttr)> _outsideOwners(Network network, BrowseEra era, String today, bool carryover) sync* {
@@ -238,8 +238,5 @@ NetUnit _counted(NetUnit unit) => NetUnit(
       edgeId: unit.edgeId,
       meters: unit.meters,
       normal: true,
-      dateLo: unit.dateLo,
-      dateHi: unit.dateHi,
-      fromHi: unit.fromHi,
-      toLo: unit.toLo,
+      period: unit.period,
     );

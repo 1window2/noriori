@@ -7,6 +7,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:path/path.dart' as p;
 
 import '../db/connection.dart';
+import 'pack_contract.g.dart';
 import 'pack_manifest.dart';
 import 'pack_signature.dart';
 
@@ -63,7 +64,7 @@ final class InstalledPack {
 
 /// `datasets/` 폴더. 활성 판을 저장하지 않고 시작할 때마다 폴더에서 고른다 (ARCHITECTURE §3.6).
 final class PackFolder {
-  PackFolder(this.root, {required this.assets, required this.supportedSchema});
+  PackFolder(this.root, {required this.assets, required this.appBuild, this.supportedSchema = packSchemaVersion});
 
   static const _tempPrefix = '.tmp-';
   static const _sqliteHeader = 'SQLite format 3';
@@ -71,6 +72,9 @@ final class PackFolder {
 
   final Directory root;
   final PackAssets assets;
+
+  /// 지금 앱의 빌드 번호. 매니페스트의 `min_app_build`가 이보다 높은 팩은 고르지 않는다.
+  final int appBuild;
   final int supportedSchema;
 
   /// 1~3단계. 깨진 판은 지우고 다시 고른다.
@@ -80,6 +84,9 @@ final class PackFolder {
     final bundled = PackManifest.parse(await assets.manifestText());
     if (bundled.schemaVersion != supportedSchema) {
       throw PackUnavailable('앱 자산의 스키마가 ${bundled.schemaVersion}이다');
+    }
+    if (bundled.minAppBuild > appBuild) {
+      throw PackUnavailable('앱 자산의 팩이 앱 빌드 ${bundled.minAppBuild} 이상을 요구한다');
     }
     // 판 이름이 같은데 내용(파일 해시)이 다른 폴더 판은 앱이 올라오며 팩이 바뀐 것이다. 앱 자산이 이기게 지운다.
     // 그대로 두면 새 앱이 옛 내용의 팩을 계속 쓴다(9회차 점검 A22)
@@ -94,6 +101,7 @@ final class PackFolder {
         assets: bundled.candidate(fromAssets: true),
         folders: installed.map((pack) => pack.manifest.candidate(fromAssets: false)),
         supportedSchema: supportedSchema,
+        appBuild: appBuild,
       );
       final pack = choice.fromAssets
           ? await _copyFromAssets(bundled)

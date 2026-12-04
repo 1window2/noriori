@@ -1,5 +1,6 @@
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../date/period.dart';
 import '../ids.dart';
 import '../records/derived.dart';
 import '../records/record.dart';
@@ -64,12 +65,7 @@ final class ServiceSplitter {
   NetServiceEdition? layout(NetService service, DateSpan? date) =>
       edition(service, date) ?? (service.editions.isEmpty ? null : service.editions.last);
 
-  bool _covers(NetServiceEdition edition, DateSpan date) {
-    final from = edition.validFrom;
-    final to = edition.validTo;
-    if (from != null && date.hi.compareTo(from) < 0) return false;
-    return to == null || to == 'ongoing' || date.lo.compareTo(to) < 0;
-  }
+  bool _covers(NetServiceEdition edition, DateSpan date) => stateOfPeriod(date, edition.period).possible;
 
   /// 날짜를 모르면 경로를 날짜 없이 펼친다. 이설 구간이 있어 길을 못 고르면(嵯峨野線) 그 판의 마지막 날로 펼쳐 행을 그린다.
   /// 끝나지 않은 판은 지금 선형이다. 저장하는 기록의 날짜는 그대로 모름이다.
@@ -80,9 +76,8 @@ final class ServiceSplitter {
   }
 
   static DateSpan _lastDay(NetServiceEdition edition) {
-    final to = edition.validTo;
-    if (to == null || to == 'ongoing' || to == DateSpan.maxDate) return DateSpan.parse('9999-12-30');
-    return DateSpan.parse(dayBefore(to));
+    if (!edition.period.ended) return DateSpan.parse('9999-12-30');
+    return DateSpan.parse(dayBefore(edition.period.toHi));
   }
 
   String? _laps(NetServicePart part) =>

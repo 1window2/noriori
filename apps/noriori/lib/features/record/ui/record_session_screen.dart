@@ -135,7 +135,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
   Future<void> _editDate(RecordSessionController controller, String? current) async {
     final result = await showDialog<DateAnswer>(
       context: context,
-      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider)),
+      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider)),
     );
     if (result == null) return;
     await _setDate(controller, result.value);

@@ -681,6 +681,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
                 if (_year case final year?)
                   _YearPanel(
                     year: year,
+                    first: ref.watch(floorYearProvider),
                     last: int.parse(ref.watch(todayProvider).substring(0, 4)),
                     onChanged: _slide,
                   ),
@@ -761,16 +762,16 @@ class _HeatLegend extends StatelessWidget {
 
 /// 타임 슬라이더. 수록 기준일의 해부터 올해까지 고른다.
 class _YearPanel extends StatelessWidget {
-  const _YearPanel({required this.year, required this.last, required this.onChanged});
+  const _YearPanel({required this.year, required this.first, required this.last, required this.onChanged});
 
   final int year;
+
+  /// 수록 기준일의 해. 팩이 정한다.
+  final int first;
 
   /// 올해.
   final int last;
   final ValueChanged<int> onChanged;
-
-  /// 수록 기준일의 해.
-  static const _firstYear = floorYear;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -787,9 +788,9 @@ class _YearPanel extends StatelessWidget {
                     Expanded(
                       child: Slider(
                         value: year.toDouble(),
-                        min: _firstYear.toDouble(),
+                        min: first.toDouble(),
                         max: last.toDouble(),
-                        divisions: last - _firstYear,
+                        divisions: last - first,
                         onChanged: (value) => onChanged(value.round()),
                       ),
                     ),

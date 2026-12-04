@@ -1,4 +1,5 @@
 import '../date/date_span.dart';
+import '../date/period.dart';
 import '../limits.dart';
 import 'display_rules.dart';
 import 'network.dart';
@@ -166,7 +167,7 @@ final class LineStitcher {
       for (final r in network.routesOfLine(m.lineId)) {
         final at = _seqs(network, r, m);
         if (at == null) continue;
-        final p = LinePiece(from: at.$1, to: at.$2, until: m.validTo);
+        final p = LinePiece(from: at.$1, to: at.$2, until: m.until);
         final had = out[r];
         out[r] = had == null ? p : had.joined(p);
       }
@@ -294,15 +295,15 @@ final class _Stitch {
   /// 한때 이 노선에 속했던 계통은 그 기간의 모습이다: 나뉜 뒤에 생긴 역은 이 노선 역이었던 적이 없고, 그 뒤 폐역은 나뉜 해로 본다
   late final Map<String, String> _until = {
     for (final m in s.network.data.members)
-      if (m.memberOf == lineId && m.fromNode == null && m.validTo != null)
-        for (final r in s.network.routesOfLine(m.lineId)) r: m.validTo!.substring(0, 4),
+      if (m.memberOf == lineId && m.fromNode == null && m.until != null)
+        for (final r in s.network.routesOfLine(m.lineId)) r: m.until!.substring(0, 4),
     for (final MapEntry(key: r, value: p) in pieces.entries)
       if (p.until != null) r: p.until!.substring(0, 4),
   };
   late final Map<String, String> _untilDay = {
     for (final m in s.network.data.members)
-      if (m.memberOf == lineId && m.fromNode == null && m.validTo != null)
-        for (final r in s.network.routesOfLine(m.lineId)) r: m.validTo!,
+      if (m.memberOf == lineId && m.fromNode == null && m.until != null)
+        for (final r in s.network.routesOfLine(m.lineId)) r: m.until!,
   };
   final _memberCache = <String, RouteRows?>{};
   RouteRows? _member(String r, RouteRows? rr) {
@@ -412,7 +413,7 @@ final class _Stitch {
       for (final e in es) {
         final from = [
           for (final l in net.livesOf(e))
-            if (!l.suspended && (c == null || l.period.toHi == null || l.period.toHi!.compareTo(c) > 0)) ?l.period.fromLo,
+            if (!l.suspended && (c == null || l.period.toHi.compareTo(c) > 0)) l.period.fromLo,
         ]..sort();
         if (from.isEmpty) return periodAfter(old, rs);
         if (built == null || from.first.compareTo(built) > 0) built = from.first;
@@ -1084,9 +1085,7 @@ final class _Stitch {
     for (final r in net.routesAt(x.node)) {
       if (net.routes[r]?.lineId != line) continue;
       for (final (at, st) in net.stops(r).indexed) {
-        final p = st.period;
-        final on = (p.fromLo == null || p.fromLo!.compareTo(day.hi) <= 0) && (p.toHi == null || day.lo.compareTo(p.toHi!) < 0);
-        if (st.node == x.node && st.kmCum != null && on) return _kmOf(r, at, st);
+        if (st.node == x.node && st.kmCum != null && stateOfPeriod(day, st.period).possible) return _kmOf(r, at, st);
       }
     }
     // 그날 그 노선이 서지 않는 역(띠 안 폐역)은 그 노선 계통의 자리 km다

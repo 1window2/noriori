@@ -4,7 +4,7 @@ import 'package:test/test.dart';
 const today = '2026-11-02';
 
 NetPeriod span(String from, String to) =>
-    NetPeriod(fromLo: from, fromHi: from, toLo: to, toHi: to);
+    NetPeriod.fromRow(fromLo: from, fromHi: from, toLo: to, toHi: to);
 
 NetAttr attr(String edge, String line, String operator, NetPeriod period) => NetAttr(
       edgeId: edge,
@@ -22,8 +22,7 @@ NetUnit unit(int n, String edge, String line, int meters, String hi) => NetUnit(
       edgeId: edge,
       meters: meters,
       normal: true,
-      dateLo: '1900-01-01',
-      dateHi: hi,
+      period: NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: hi, toHi: hi),
     );
 
 /// e1은 국철에서 JR로 넘어간 뒤 2000년에 폐지됐다. e2는 같은 노선의 현행 구간이다.
@@ -329,8 +328,7 @@ void main() {
             edgeId: edge,
             meters: meters,
             normal: true,
-            dateLo: '1900-01-01',
-            dateHi: '9999-12-31',
+            period: const NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '9999-12-31', toHi: '9999-12-31'),
           );
       final network = Network(
         NetworkData(

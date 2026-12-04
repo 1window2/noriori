@@ -4,10 +4,12 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 /// 선택기 표시 규칙을 실제 판의 화면으로 본다 (DESIGN §8.0.1·§8.1). 감사 2회차 B4 지적 사례다.
 void main() {
   final master = File('../../build/master.sqlite');
-  final skip = master.existsSync() ? null : '판이 없다';
+  final skip = needsPack([master], '판이 없다');
   const today = '2026-11-11';
 
   late UserDb db;

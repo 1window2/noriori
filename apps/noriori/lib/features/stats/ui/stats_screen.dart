@@ -30,6 +30,7 @@ class StatsScreen extends ConsumerWidget {
 
   Future<void> _pickYear(BuildContext context, WidgetRef ref, String today) async {
     final last = int.parse(today.substring(0, 4));
+    final first = ref.read(floorYearProvider);
     final picked = await showModalBottomSheet<int>(
       context: context,
       builder: (context) => SafeArea(
@@ -40,7 +41,7 @@ class StatsScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
               child: Text(context.t.stats.yearPick, style: Theme.of(context).textTheme.titleLarge),
             ),
-            for (var year = last; year >= floorYear; year--)
+            for (var year = last; year >= first; year--)
               ListTile(
                 title: Text(context.t.stats.yearLabel(year: year)),
                 onTap: () => Navigator.pop(context, year),

@@ -3,7 +3,7 @@ import 'package:test/test.dart';
 
 /// 탑승한 날의 거리 (DESIGN §2.8 C). 칸 ab는 1985-10-28에 8.0 → 6.4 km가 되었고, 칸 bc는 국철 노선 시대에만 2.9 km다.
 void main() {
-  NetPeriod period(String from, [String? to]) => NetPeriod(fromLo: from, fromHi: from, toLo: to ?? DateSpan.maxDate, toHi: to ?? DateSpan.maxDate);
+  NetPeriod period(String from, [String? to]) => NetPeriod.fromRow(fromLo: from, fromHi: from, toLo: to ?? DateSpan.maxDate, toHi: to ?? DateSpan.maxDate);
   final network = Network(NetworkData(
     routes: const [NetRoute(id: 'r', lineId: 'jnr', role: 'main', fromNode: 'a', toNode: 'c', closed: false)],
     edges: const [
@@ -23,17 +23,17 @@ void main() {
     ],
     lives: [for (final edge in ['ab', 'bc']) NetLife(edgeId: edge, suspended: false, period: period('1950-01-01'))],
     units: const [
-      NetUnit(n: 1, key: 'x:ab', carryover: true, edgeId: 'ab', meters: 6400, normal: true, dateLo: '1950-01-01', dateHi: DateSpan.maxDate),
-      NetUnit(n: 2, key: 'x:bc', carryover: true, edgeId: 'bc', meters: 3000, normal: true, dateLo: '1950-01-01', dateHi: DateSpan.maxDate),
+      NetUnit(n: 1, key: 'x:ab', carryover: true, edgeId: 'ab', meters: 6400, normal: true, period: NetPeriod.fromRow(fromLo: '1950-01-01', fromHi: '1950-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate)),
+      NetUnit(n: 2, key: 'x:bc', carryover: true, edgeId: 'bc', meters: 3000, normal: true, period: NetPeriod.fromRow(fromLo: '1950-01-01', fromHi: '1950-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate)),
     ],
     publicNodes: const {'a', 'b', 'c'},
     nodeGroups: const {},
     eraMeters: const {'jnr\u0000bc': 2900},
     kmPeriods: const [
-      NetKmPeriod(edgeId: 'ab', from: '1950-01-01', to: '1985-10-28', meters: 8000),
-      NetKmPeriod(edgeId: 'ab', from: '1985-10-28', to: DateSpan.maxDate, meters: 6400),
-      NetKmPeriod(edgeId: 'bc', from: '1950-01-01', to: DateSpan.maxDate, meters: 3000),
-      NetKmPeriod(edgeId: 'bc', lineId: 'jnr', from: '1950-01-01', to: '2000-01-01', meters: 2900),
+      NetKmPeriod(edgeId: 'ab', meters: 8000, period: NetPeriod.fromRow(fromLo: '1950-01-01', fromHi: '1950-01-01', toLo: '1985-10-28', toHi: '1985-10-28')),
+      NetKmPeriod(edgeId: 'ab', meters: 6400, period: NetPeriod.fromRow(fromLo: '1985-10-28', fromHi: '1985-10-28', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate)),
+      NetKmPeriod(edgeId: 'bc', meters: 3000, period: NetPeriod.fromRow(fromLo: '1950-01-01', fromHi: '1950-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate)),
+      NetKmPeriod(edgeId: 'bc', lineId: 'jnr', meters: 2900, period: NetPeriod.fromRow(fromLo: '1950-01-01', fromHi: '1950-01-01', toLo: '2000-01-01', toHi: '2000-01-01')),
     ],
   ));
   int meters(String? date, {String? line = 'jnr', List<String> edges = const ['ab']}) =>

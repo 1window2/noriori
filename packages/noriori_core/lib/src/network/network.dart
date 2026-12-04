@@ -1,5 +1,6 @@
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../date/period.dart';
 import 'network_data.dart';
 
 /// [offSeason]: 계절 운행 노선의 비시즌(해마다 정한 기간 밖). 폐지도 운휴도 아니고 그날 탈 수 없다 (사용자 결정 2026-11-24)
@@ -29,34 +30,18 @@ final class RouteHop {
   final String b;
 }
 
-PeriodState stateOfPeriod(DateSpan? date, NetPeriod p) => stateOn(
-      date,
-      fromLo: p.fromLo,
-      fromHi: p.fromHi,
-      toLo: p.toLo,
-      toHi: p.toHi,
-    );
-
 /// 끝이 없는 정차 공백(재개 미정의 정차 운휴, 陸羽西線 羽前前波 2022~). 그 날(날짜를 모르면 지금) 운휴 중이면 그 공백이다.
 /// 노선 운휴와 같게 「운휴」다. 앞뒤 칸이 운행 중인지는 칸 수명(edge_life)이 따로 안다 (사용자 결정 2026-11-16)
 NetPeriod? openStopGap(DateSpan? date, NetStop stop) {
   for (final gap in stop.gaps) {
     // 끝 없는 공백은 끝이 ongoing(가장 늦은 날)이다
-    if (gap.toLo != null && gap.toLo!.compareTo(DateSpan.maxDate) < 0) continue;
-    // 공백이 시작될 때 그 노드가 승객 미취급 정식 역(staff 구간, node_identity staff_only)이면 운휴가 아니라 그 역의 본래 모습이다.
+    if (gap.ended) continue;
+    // 공백이 시작될 때(범위면 이른 쪽) 그 노드가 승객 미취급 정식 역(staff 구간, node_identity staff_only)이면 운휴가 아니라 그 역의 본래 모습이다.
     // 해마다 잠깐 여는 임시 개방 역(黒部峡谷 猫又·笹平)의 마지막 개방 뒤 공백이 날짜 모름 화면에서 「운휴 2026~」로 보였다 (5회차 2026-11-24)
-    if (stop.selectSpans.any((span) => span.style.startsWith('staff') && _spanCovers(span.period, gap.fromLo))) continue;
-    if (date == null || date.lo.compareTo(gap.fromHi ?? DateSpan.maxDate) >= 0) return gap;
+    if (stop.selectSpans.any((span) => span.style.startsWith('staff') && stateOnDay(gap.fromLo, span.period) == PeriodState.yes)) continue;
+    if (date == null || stateOfPeriod(date, gap) == PeriodState.yes) return gap;
   }
   return null;
-}
-
-/// 기간이 그 날(범위면 이른 쪽)을 품는가. 끝은 첫 무효일이다
-bool _spanCovers(NetPeriod period, String? day) {
-  if (day == null) return false;
-  final from = period.fromHi ?? period.fromLo;
-  final to = period.toLo ?? period.toHi;
-  return (from == null || from.compareTo(day) <= 0) && (to == null || to.compareTo(day) > 0);
 }
 
 /// 그 날짜 범위 전체가 정차 기간 사이 서지 않은 때에 드는가. 걸치기만 하면 거짓이다.
@@ -65,7 +50,7 @@ bool inStopGap(DateSpan date, NetStop stop) => stopGapOn(date, stop) != null;
 /// 그 날짜 범위 전체가 드는 정차 공백.
 NetPeriod? stopGapOn(DateSpan date, NetStop stop) {
   for (final gap in stop.gaps) {
-    if (date.lo.compareTo(gap.fromHi ?? DateSpan.maxDate) >= 0 && date.hi.compareTo(gap.toLo ?? '0000-01-01') < 0) return gap;
+    if (stateOfPeriod(date, gap) == PeriodState.yes) return gap;
   }
   return null;
 }
@@ -144,7 +129,7 @@ final class Network {
     if (date != null) return !against.any((period) => stateOfPeriod(date, period) == PeriodState.yes);
     final life = _life[edge] ?? const <NetLife>[];
     if (life.isEmpty) return true;
-    return !_coversAll(against, [for (final row in life) row.period]);
+    return !coversAll(against, [for (final row in life) row.period]);
   }
 
   /// 그 계통에서 그 칸이 그날 한 방향이면 지나는 방향(앞 노드, 뒤 노드). 날짜를 모르면 [passable]과 같은 기준이다.
@@ -208,28 +193,21 @@ final class Network {
     if (life.isEmpty) return null;
     for (final direction in const [seqUp, seqDown]) {
       final same = [for (final row in rows) if (row.direction == direction) row];
-      if (same.isNotEmpty && _coversAll([for (final row in same) row.period], life)) return same.first;
+      if (same.isNotEmpty && coversAll([for (final row in same) row.period], life)) return same.first;
     }
     return null;
   }
 
-  /// [cover] 기간들을 이으면 [life]의 처음부터 끝까지를 모두 덮는가. 범위로 적힌 끝은 좁은 쪽으로 본다.
-  static bool _coversAll(List<NetPeriod> cover, List<NetPeriod> life) {
-    final start = life.map((p) => p.fromLo ?? '0000-01-01').reduce((a, b) => a.compareTo(b) <= 0 ? a : b);
-    final end = life.map((p) => p.toHi ?? DateSpan.maxDate).reduce((a, b) => a.compareTo(b) >= 0 ? a : b);
-    final spans = [
-      for (final p in cover) (p.fromHi ?? p.fromLo ?? '0000-01-01', p.toLo ?? p.toHi ?? DateSpan.maxDate),
-    ]..sort((a, b) => a.$1.compareTo(b.$1));
-    var reached = start;
-    for (final (from, to) in spans) {
-      if (from.compareTo(reached) > 0) return false;
-      if (to.compareTo(reached) > 0) reached = to;
-      if (reached.compareTo(end) >= 0) return true;
-    }
-    return reached.compareTo(end) >= 0;
-  }
-
   final NetworkData data;
+
+  /// 기준일. 팩이 정한다 (DESIGN §4.6).
+  String get floorDate => data.floorDate;
+
+  /// 기준일의 해. 연도별 완주율과 지도의 연도 막대, 날짜 고르기가 여기서 시작한다.
+  late final int floorYear = int.parse(floorDate.substring(0, 4));
+
+  /// 탑승일로 쓸 날짜. 기준일보다 이르면 날짜 모름이다.
+  DateSpan? rideDate(DateSpan? date) => normalizeRideDate(date, floor: floorDate);
 
   /// 지금 달리지 않는 구간의 정수 키. 타일의 `closed` 값과 같다.
   late final Set<int> closedEdges = () {
@@ -390,9 +368,11 @@ final class Network {
           ? {lineId}
           : {for (final attr in attrsOfEdge(edge)) if (stateOfPeriod(span, attr.period) == PeriodState.yes) attr.lineId};
       final own = [for (final row in rows) if (row.lineId != null && owners.contains(row.lineId)) row];
-      final hit = own.where((row) => row.on(day)).firstOrNull ??
-          (lineId != null && _ownedBefore(edge, lineId, span) ? own.where((row) => row.to != null && row.to!.compareTo(day) <= 0).lastOrNull : null) ??
-          rows.where((row) => row.lineId == null && row.on(day)).firstOrNull;
+      // 행은 기간 순이다(리더가 시작 순으로 읽는다). 경계가 범위라 두 행이 함께 걸리는 날은 앞 기간의 값이고, 끝난 행 가운데서는 가장 뒤 기간의 값이다
+      bool on(NetKmPeriod row) => stateOnDay(day, row.period).possible;
+      final hit = own.where(on).firstOrNull ??
+          (lineId != null && _ownedBefore(edge, lineId, span) ? own.where((row) => stateOnDay(day, row.period) == PeriodState.after).lastOrNull : null) ??
+          rows.where((row) => row.lineId == null && on(row)).firstOrNull;
       if (hit != null) return hit.meters;
     }
     return (lineId == null ? null : data.eraMeters['$lineId\u0000$edge']) ?? edges[edge]!.meters;
@@ -437,8 +417,7 @@ final class Network {
   int unitMeters(NetUnit unit, int year) {
     if (!_kmPeriods.containsKey(unit.edgeId)) return unit.meters;
     var day = '$year-12-31';
-    final end = unit.dateHi;
-    if (end != null && end.compareTo(day) <= 0) day = dayBefore(end);
+    if (stateOnDay(day, unit.period) == PeriodState.after) day = dayBefore(unit.period.toHi);
     return _meters(unit.edgeId, null, day);
   }
 
@@ -471,7 +450,7 @@ final class Network {
     ({String? lo, String hi})? end;
     for (final row in _life[edge] ?? const <NetLife>[]) {
       if (!row.period.ended) return null;
-      final to = row.period.toHi!;
+      final to = row.period.toHi;
       if (end == null || to.compareTo(end.hi) > 0) end = (lo: row.period.toLo, hi: to);
     }
     return end;
@@ -485,8 +464,8 @@ final class Network {
     for (final edge in edges) {
       for (final period in [...livesOf(edge).map((l) => l.period), ...attrsOf(edge, lineId).map((a) => a.period)]) {
         if (!period.ended) continue;
-        if (until != null && (period.toLo ?? period.toHi!).compareTo(until.lo) > 0) continue;
-        if (hit == null || period.toHi!.compareTo(hit.toHi!) > 0) hit = period;
+        if (until != null && period.toLo.compareTo(until.lo) > 0) continue;
+        if (hit == null || period.toHi.compareTo(hit.toHi) > 0) hit = period;
       }
     }
     return hit;
@@ -532,8 +511,7 @@ final class Network {
   bool duplicateAt(String? lineId, String node, String day, [String? dayEnd]) =>
       lineId != null &&
       _dups.isNotEmpty &&
-      (_dups['$lineId\u0000$node'] ?? const <NetLineDup>[])
-          .any((dup) => dup.from.compareTo(day) <= 0 && (dayEnd ?? day).compareTo(dup.to) < 0);
+      (_dups['$lineId\u0000$node'] ?? const <NetLineDup>[]).any((dup) => stateOfSpan(day, dayEnd ?? day, dup.period) == PeriodState.yes);
 
   /// 기간 행들 가운데 끝 쪽([latest]) 또는 처음 쪽의 행. 「마지막 회사」「처음 노선」처럼 기간의 끝과 처음을 묻는 곳은
   /// 표의 행 순서(`first`·`last`)가 아니라 이 함수로 고른다: 행 순서는 읽는 문장과 팩을 만드는 차례에 달려 있어
@@ -542,8 +520,8 @@ final class Network {
   /// 끝 쪽은 끝이 가장 늦은 행이고 같으면 시작이 늦은 행, 처음 쪽은 시작이 가장 이른 행이고 같으면 끝이 이른 행이다.
   /// 기간이 똑같은 행끼리만 차례를 따른다(끝 쪽은 뒤의 행, 처음 쪽은 앞의 행).
   static NetAttr? attrAtEnd(Iterable<NetAttr> rows, {required bool latest}) {
-    String from(NetAttr attr) => attr.period.fromLo ?? '';
-    String to(NetAttr attr) => attr.period.toHi ?? DateSpan.maxDate;
+    String from(NetAttr attr) => attr.period.fromLo;
+    String to(NetAttr attr) => attr.period.toHi;
     NetAttr? best;
     for (final attr in rows) {
       if (best == null) {
@@ -622,10 +600,9 @@ final class Network {
   Iterable<String> lifeDates(String routeId) sync* {
     for (final hop in hops(routeId)) {
       for (final row in _life[hop.edge] ?? const <NetLife>[]) {
-        final from = row.period.fromLo;
-        if (from != null) yield from;
+        yield row.period.fromLo;
         final to = row.period.toLo;
-        if (to != null && to.compareTo(DateSpan.maxDate) < 0) yield dayBefore(to);
+        if (to.compareTo(DateSpan.maxDate) < 0) yield dayBefore(to);
       }
     }
   }
