@@ -317,7 +317,7 @@ void main() {
     expect(stops, greaterThan(30000));
   }, skip: skip, timeout: const Timeout(Duration(minutes: 10)));
 
-  test('(나) 넓은 범위로 끝난 옛 이름은 가장 이른 날부터 뒤 이름이다 (10회차 작업 중 정함 2026-12-04, 사용자 확인 전)', () async {
+  test('(나) 넓은 범위로 끝난 옛 이름은 가장 이른 날부터 뒤 이름이다 (사용자 결정 2026-12-04)', () async {
     Future<String?> on(String node, String date) async => (await reader.nodeNamesFor([(ids: [node], lineId: null, date: date)])).single[node];
     // (역, 옛 이름의 마지막 날, 옛 이름, 뒤 이름). 끝이 「그해 이후」「그날 이전」처럼 넓은 범위다
     const cases = [

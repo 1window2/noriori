@@ -136,7 +136,7 @@ bool sameYear(String lo, String hi) {
 bool settledRange(String lo, String hi, {required String floor}) => sameYear(lo, hi) || _le(hi, floor);
 
 /// 옛 이름을 그 전날까지 쓴 것으로 보는 날(첫 무효일). 끝이 정해진 범위면 가장 늦은 날까지 옛 이름이고,
-/// 정해지지 않은 넓은 범위면 가장 이른 날부터 뒤 이름이다 (10회차 작업 중 정함 2026-12-04, 사용자 확인 전).
+/// 정해지지 않은 넓은 범위면 가장 이른 날부터 뒤 이름이다 (사용자 결정 2026-12-04).
 /// 「언제인지 모르지만 바뀐 것은 확실한」 이름이 기준일까지 옛 이름으로 보이지 않게 한다. 판정은 이 함수 한 곳이다.
 String nameEndDay(NetPeriod p, {required String floor}) => settledRange(p.toLo, p.toHi, floor: floor) ? p.toHi : p.toLo;
 
