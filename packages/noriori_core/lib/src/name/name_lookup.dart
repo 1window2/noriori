@@ -1,48 +1,46 @@
-import '../date/date_span.dart';
+import '../date/period.dart';
 
 /// 이름 후보 한 행.
 final class NameRow {
-  const NameRow({required this.text, this.lineId, this.validFrom, this.validTo, this.kana});
+  const NameRow({required this.text, this.lineId, this.period, this.kana});
 
   final String text;
   final String? lineId;
-  final String? validFrom;
-  final String? validTo;
+
+  /// 그 이름을 쓴 기간. 없으면 기본 행(「지금 이름」)이다: 그날을 덮는 기간 행이 없을 때의 이름이고, 날짜 모름 화면의 이름이다.
+  /// 팩의 기본 행에도 4열은 있지만(옛 이름이 끝난 날부터) 고를 때는 쓰지 않는다: 첫 이름보다 앞선 날, 기간 행 사이의 빈 날에도 지금 이름이 나와야 한다.
+  final NetPeriod? period;
 
   /// 일본어 이름의 읽기(히라가나). 근거 없는 읽기는 비어 있다
   final String? kana;
 }
 
 /// 노선 고유 + 날짜 > 노선 고유 > 기본 + 날짜 > 기본 (DESIGN §14.2).
-String? pickName(Iterable<NameRow> rows, {String? lineId, String? date}) =>
-    pickNameRow(rows, lineId: lineId, date: date)?.text;
+String? pickName(Iterable<NameRow> rows, {String? lineId, String? date, required String floor}) =>
+    pickNameRow(rows, lineId: lineId, date: date, floor: floor)?.text;
 
 /// [pickName]이 고르는 행. 그 이름의 읽기를 함께 쓸 때 쓴다.
-NameRow? pickNameRow(Iterable<NameRow> rows, {String? lineId, String? date}) {
+///
+/// 기간 행은 시작(가장 이른 날)부터 [nameEndDay] 전날까지 그날 이름이다. 경계가 정해진 범위라 앞뒤 두 행이 함께 걸리는 날은
+/// 앞 이름(먼저 시작한 행)이다: 행의 차례가 아니라 기간으로 고른다. [floor]는 기준일이다.
+NameRow? pickNameRow(Iterable<NameRow> rows, {String? lineId, String? date, required String floor}) {
   NameRow? best;
   var rank = 9;
   for (final row in rows) {
-    final to = row.validTo;
-    final dated = row.validFrom != null || (to != null && to != 'ongoing');
+    final period = row.period;
     if (row.lineId != null && row.lineId != lineId) continue;
-    // 날짜를 모를 때도 지금 이어지는 노선 고유 이름(지금 臨時駅인 역의 (臨) 표시)은 쓴다 (사용자 결정 2026-11-07)
-    final current = row.lineId != null && (to == null || to == 'ongoing');
-    if (dated && date == null && current) {
-      if (0 < rank) {
+    if (period != null && date == null) {
+      // 날짜를 모를 때도 지금 이어지는 노선 고유 이름(지금 臨時駅인 역의 (臨) 표시)은 쓴다 (사용자 결정 2026-11-07)
+      if (row.lineId != null && !period.ended && 0 < rank) {
         best = row;
         rank = 0;
       }
       continue;
     }
-    if (dated) {
-      if (date == null) continue;
-      final from = row.validFrom == null ? null : DateSpan.parse(row.validFrom!).lo;
-      final until = to == null ? null : DateSpan.parse(to).hi;
-      if (from != null && date.compareTo(from) < 0) continue;
-      if (until != null && date.compareTo(until) >= 0) continue;
-    }
-    final level = row.lineId != null ? (dated ? 0 : 1) : (dated ? 2 : 3);
-    if (level < rank) {
+    if (period != null && (date!.compareTo(period.fromLo) < 0 || date.compareTo(nameEndDay(period, floor: floor)) >= 0)) continue;
+    final level = row.lineId != null ? (period != null ? 0 : 1) : (period != null ? 2 : 3);
+    final sooner = level == rank && period != null && comparePeriods(period, best!.period!) < 0;
+    if (level < rank || sooner) {
       best = row;
       rank = level;
     }
@@ -71,6 +69,19 @@ String foldSearchText(String text) {
     out.add(char);
   }
   return out.join(' ');
+}
+
+/// 화면 안 역 찾기 (DESIGN §8 역 찾기). [query]가 [names](지금 언어 이름, 일본어 이름, 읽기) 가운데 하나에 들어 있는가.
+///
+/// 색인 검색과 같은 정규화([foldSearchText])로 견준다. 대소문자, 히라가나·가타카나, 쵸/초를 같게 보고
+/// 빈칸과 가운뎃점은 무시한다. 일본어판에서 가나로 치면 읽기로 한자 이름을 찾는다.
+bool matchesStationQuery(String query, Iterable<String?> names) {
+  final want = foldSearchText(query);
+  if (want.isEmpty) return true;
+  for (final name in names) {
+    if (name != null && foldSearchText(name).contains(want)) return true;
+  }
+  return false;
 }
 
 const _koFold = {0xCD78: 0xCD08, 0xC8E0: 0xC870, 0xC96C: 0xC8FC, 0xCE04: 0xCD94, 0xCC60: 0xCC28, 0xC7C8: 0xC790}; // 쵸초 죠조 쥬주 츄추 챠차 쟈자

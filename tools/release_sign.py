@@ -84,6 +84,9 @@ def main(a):
     pk=os.path.join(d,'pack');zipfile.ZipFile(zips[0]).extractall(pk)
     if open(os.path.join(pk,'manifest.json'),'rb').read()!=open(man,'rb').read():raise SystemExit('묶음 안 매니페스트가 따로 올린 매니페스트와 다릅니다')
     m=json.load(open(man,encoding='utf-8'))
+    # 묶음에는 매니페스트가 적은 파일과 매니페스트만 있어야 한다. 해시를 보지 않는 덤 파일이 서명된 팩에 실려 나가지 않게 (10회차 S09)
+    extra=sorted(os.path.relpath(os.path.join(d_,f),pk) for d_,_,fs in os.walk(pk) for f in fs if os.path.relpath(os.path.join(d_,f),pk) not in set(m['files'])|{'manifest.json'})
+    if extra:raise SystemExit(f'묶음에 매니페스트에 없는 파일이 있습니다: {extra[:10]}')
     for name,v in m['files'].items():
         p=os.path.join(pk,name)
         if not os.path.exists(p) or os.path.getsize(p)!=v['size'] or sha(p)!=v['sha256']:raise SystemExit(f'팩 파일이 매니페스트와 다릅니다: {name}')

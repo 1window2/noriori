@@ -4,7 +4,7 @@ import 'package:test/test.dart';
 const today = '2026-11-05';
 
 NetPeriod span(String from, String to) =>
-    NetPeriod(fromLo: from, fromHi: from, toLo: to, toHi: to);
+    NetPeriod.fromRow(fromLo: from, fromHi: from, toLo: to, toHi: to);
 
 NetAttr attr(String edge, String line, NetPeriod period, {String? lineage}) => NetAttr(
       edgeId: edge,

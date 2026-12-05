@@ -79,6 +79,25 @@ for k in ('namuwiki','wikidata'):
     if not SOURCES[k]['on']:_leak[k]+=n.execute("select count(*) from name where source like ?",(f'%{k}%',)).fetchone()[0]
 _leak={k:_leak.get(k,0) for k,v in SOURCES.items() if not v['on']}
 R['꺼진 출처']=_leak
-if any(_leak.values()):raise SystemExit(f'꺼진 출처의 값이 남았습니다: {_leak}')
 json.dump(R,open(os.path.join(BUILD,'verify.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
 for k,v in R.items():print(k,str(v)[:420])
+if any(_leak.values()):raise SystemExit(f'꺼진 출처의 값이 남았습니다: {_leak}')
+# 어긋남 수의 기준선 (10회차 RA3N-A04). 전에는 실패 조건이 꺼진 출처 하나뿐이라 「verify 통과」가 대조 결과와 무관했다. 독립 자료와 어긋난 수를
+# 기준선 파일(tools/baseline.py의 verify 갈래)과 견줘 어느 것이든 늘면 엄격 빌드가 멈춘다. 원천 스냅샷(data/imports)·위키 km 후보(data/candidates)가
+# 없는 체크아웃에서는 그 대조를 재지 못하므로 견주지 않는다(CI는 V04~V07·V09·V10만 본다)
+import baseline
+_sd,_wk=R.get('현행 역 이름'),R.get('위키 km 대조')
+V={'V01':(_sd and _sd['db_only_n'],'현행 역 이름이 DB에만 있음(station_database 현행 이름에 없음)'),
+   'V02':(_sd and _sd['sd_only_n'],'station_database 현행 역 이름이 DB 현행 역에 없음'),
+   'V03':(R['옛 역 이름']['missing'] if _sd else None,'station_database 폐역 이름이 DB 이름 어디에도 없음'),
+   'V04':(R['기준일 이전 폐지 edge'],'기준일 전에 끝난 구간'),
+   'V05':(R['공개 노드 중 비여객'],'공개 노드에 역이 아닌 종류'),
+   'V06':(R['위치'].get('none',0),'위치 없는 노드'),
+   'V07':(sum(c for q,_,c in R['선형 있는 edge'] if q=='none'),'선형 없는 구간'),
+   'V08':(_wk and _wk['pairs']-_wk['ok'],'위키 노선도 역 간격과 0.25 km 넘게 다른 이웃 쌍'),
+   'V09':(R['이름 출처'].get('ja_as_is',0),'읽기 근거가 없어 일본어 표기 그대로인 역 한국어 이름'),
+   'V10':(R['노선 이름 출처'].get('ja_as_is',0),'읽기 근거가 없어 일본어 표기 그대로인 노선 한국어 이름')}
+STRICT=os.environ.get('NORIORI_AUDIT_STRICT')=='1'
+_up=baseline.check('verify',{k:v for k,v in V.items() if v[0] is not None},STRICT,'verify 어긋남',skipped={k for k,v in V.items() if v[0] is None})
+print(f"verify 꺼진 출처 값 0, 어긋남 {len(V)}항목"+(f" 가운데 기준선보다 늘어난 {len(_up)}항목" if _up else ' 기준선 안')+f" ({'엄격' if STRICT else '보고만'})")
+if STRICT and _up:sys.exit(1)

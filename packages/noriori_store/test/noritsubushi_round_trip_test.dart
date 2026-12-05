@@ -5,6 +5,8 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 /// 노리츠부시 표의 모든 (노선, 이웃 역 쌍)과 노선 전체를 CSV 행으로 만들어 가져오고, 호환판으로 다시 내보내 원래 행과 견준다 (DESIGN §10).
 /// ROUND_TRIP=<파일>이면 어긋난 행을 글로 낸다.
 final class _Line {
@@ -52,7 +54,7 @@ _Line _parse(Map<String, Object?> json) {
 void main() {
   final masterFile = File('../../build/master.sqlite');
   final tables = File('../../data/imports/noritsubushi/lines.json');
-  final skip = masterFile.existsSync() && tables.existsSync() ? null : '판이나 노리츠부시 표가 없다';
+  final skip = needsPack([masterFile, tables], '판이나 노리츠부시 표가 없다');
 
   test('노리츠부시 표의 행은 가져와 다시 내보내도 같은 행이다', () async {
     final dir = masterFile.absolute.parent.path;
@@ -251,5 +253,5 @@ void main() {
     }
     // 이름도 거리도 같은 길이 둘이라 행만으로는 가를 수 없는 곳
     expect(misses, everyElement(isIn(['r_keishin_line', 'r_kobe_kosoku_line_hanshin', 'r_keio_line_shinsen_shinjuku_sasazuka', 'r_fukuchiyama_line_tsukaguchi_amagasakiko'])));
-  }, skip: masterFile.existsSync() ? null : '판이 없다', timeout: const Timeout(Duration(minutes: 20)));
+  }, skip: needsPack([masterFile], '판이 없다'), timeout: const Timeout(Duration(minutes: 20)));
 }

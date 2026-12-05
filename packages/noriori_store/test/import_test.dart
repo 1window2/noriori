@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
-import 'package:sqlite3/sqlite3.dart' as s3;
 import 'package:test/test.dart';
 
 import 'support.dart';
@@ -58,21 +57,25 @@ void main() {
   test('이름과 별칭을 접어서 읽는다', () async {
     final dir = Directory.systemTemp.createTempSync('names');
     addTearDown(() => dir.deleteSync(recursive: true));
-    final names = s3.sqlite3.open('${dir.path}/names.sqlite');
-    names.execute('CREATE TABLE name(entity_type, entity_id, lang, text)');
-    names.execute('CREATE TABLE alias(entity_type, entity_id, lang, text, kind)');
-    names.execute("INSERT INTO name VALUES ('node', 'n_a', 'ja', '千駄ヶ谷'), "
-        "('node', 'n_a', 'ko', '센다가야'), ('line', 'l_a', 'ja', '中央本線')");
-    names.execute("INSERT INTO alias VALUES ('route', 'r_a', 'ja', '中央本線 (神田-代々木)', 'noritsubushi')");
-    names.close();
-    final master = s3.sqlite3.open('${dir.path}/master.sqlite');
-    master.execute('CREATE TABLE node(id, export_name)');
-    master.execute("INSERT INTO node VALUES ('n_b', '[枇杷島分岐点]'), ('n_c', NULL)");
-    master.close();
-    final db = UserDb(openDirect(File(':memory:')));
+    final pack = emptyPack(
+      dir,
+      names: (db) {
+        for (final (id, type, lang, text) in const [
+          ('n_a', 'node', 'ja', '千駄ヶ谷'),
+          ('n_a', 'node', 'ko', '센다가야'),
+          ('l_a', 'line', 'ja', '中央本線'),
+        ]) {
+          putRow(db, 'name', {'entity_type': type, 'entity_id': id, 'lang': lang, 'text': text, 'source': 'test', ...period6(null), 'valid_to': null});
+        }
+        putRow(db, 'alias', {'entity_type': 'route', 'entity_id': 'r_a', 'lang': 'ja', 'text': '中央本線 (神田-代々木)', 'kind': 'noritsubushi'});
+      },
+      master: (db) {
+        putRow(db, 'node', {'id': 'n_b', 'kind': 'junction', 'group_id': 'g_b', 'pref': '23', 'export_name': '[枇杷島分岐点]'});
+        putRow(db, 'node', {'id': 'n_c', 'kind': 'station', 'group_id': 'g_c', 'pref': '23'});
+      },
+    );
+    final db = await attachPack(pack);
     addTearDown(db.close);
-    await db.customStatement("ATTACH 'file:${dir.path}/names.sqlite?mode=ro' AS names");
-    await db.customStatement("ATTACH 'file:${dir.path}/master.sqlite?mode=ro' AS master");
     final got = await PackReader(db).importNames();
     expect(got.nodes[importKey('千駄ケ谷')], {'n_a'});
     expect(got.nodes[importKey('[枇杷島分岐点]')], {'n_b'});

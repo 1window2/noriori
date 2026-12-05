@@ -3,6 +3,7 @@
 import sys,os,json,sqlite3,hashlib,subprocess,collections,math,shutil
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+import schema
 m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
 nm=sqlite3.connect(os.path.join(BUILD,'names.sqlite'))
 geo={x['edge']:x for x in load_geo()}
@@ -307,13 +308,10 @@ for x in os.listdir(BUILD):
 # 역 이름에 쓰는 글자의 글리프를 앱에 넣는다. 지도 엔진이 한글도 글리프 파일로 그린다 (tools/gen_glyphs.py)
 GLYPHS=sorted(os.listdir(os.path.join(BASE,'glyphs')))
 for x in GLYPHS:shutil.copy(os.path.join(BASE,'glyphs',x),os.path.join(BUILD,x))
-# 팩에는 앱이 읽는 표만 넣는다(허용 목록, 9회차 A08). 도구와 시험은 build/master.sqlite를 그대로 본다 (DESIGN §14.1, ARCHITECTURE §4.3)
-# 목록의 원천은 앱 코드다: packages/noriori_core·noriori_store가 SQL에서 읽는 표(master.<표>)와 pack_contract_test.dart의 계약 목록. 앱이 새 표를 읽기 시작하면 여기에 더한다.
-# 컴파일이 새 표를 만들어도 여기 없으면 팩에 들어가지 않는다. 목록에 있는데 DB에 없는 표는 오류다. pack_meta(판·기준일·기록 하한)는 앱이 읽을 값이라 남긴다
-PACK_TABLES=('archive_branch','archive_line','archive_node_link','archive_stop','bus_section','closed_section','denominator_unit','edge','edge_attr','edge_km','edge_km_era',
- 'edge_km_period','edge_life','edge_one_way','edge_pref','line','line_dup','line_period','map_marker','node','node_move','node_position','operator','pack_meta','route','route_edge',
- 'route_link','route_link_carryover','route_link_reverse','route_parallel','route_stop','route_stop_carryover','route_stop_gap','route_stop_select','route_temp_window','season_off',
- 'season_rule','service','service_edition','service_part','service_stop','station_group','station_platform','stop_direction')
+# 팩에는 앱이 읽는 표와 열만 넣는다(9회차 A08, 10회차 A06·A08). 도구와 시험은 build/master.sqlite를 그대로 본다 (DESIGN §14.1, ARCHITECTURE §4.3)
+# 허용 목록과 복사하는 열은 스키마 선언(tools/schema.py의 pack=True 표, 「-」 표시가 없는 열)에서 온다. 여기에 손 목록을 두지 않는다.
+# 앱이 새 표·열을 읽기 시작하면 선언을 고치고 생성 파일(pack_contract.g.dart)을 다시 쓴다. 팩 안의 pack_contract 표가 그 팩에 든 표·열이다
+PACK_TABLES=tuple(t_.name for t_ in schema.tables('master',pack=True))
 PACK=os.path.join(BUILD,'pack-master.sqlite')
 if os.path.exists(PACK):os.remove(PACK)
 tmp=PACK+'.tmp';shutil.copy(os.path.join(BUILD,'master.sqlite'),tmp)
@@ -344,7 +342,23 @@ if HL:
             if col_ in c_:db.execute(f'delete from {t_} where {col_} in (select id from {tmp_})')
         if t_ in ('line','route','edge','node'):db.execute(f"delete from {t_} where id in (select id from {dict(line='_hl',route='_hr',edge='_he',node='_hn')[t_]})")
     db.execute('delete from station_group where id not in (select group_id from node where group_id is not null)')
-db.commit();db.execute('vacuum into ?',(PACK,));db.close();os.remove(tmp)
+db.commit();db.close()
+# 줄인 사본에서 선언대로 새 파일을 만든다: 팩에 넣는 열만, 행은 원래 차례(rowid)대로. 색인·뷰도 선언에서 온다
+tmp2=PACK+'.tmp2'
+if os.path.exists(tmp2):os.remove(tmp2)
+db=sqlite3.connect(tmp2);db.execute('attach ? as src',(tmp,))
+for t_ in schema.tables('master',pack=True):
+    c_=','.join(x_.name for x_ in t_.pack_cols())
+    db.execute(t_.ddl(pack=True));db.execute(f'insert into {t_.name} ({c_}) select {c_} from src.{t_.name} order by rowid')
+    for d_ in t_.index_ddl():db.execute(d_)
+for v_,(_,q_) in schema.VIEWS['master'].items():db.execute(f'create view {v_} as {q_}')
+db.commit();db.execute('detach src')
+# 팩의 표·열·색인·뷰가 선언과 같고, 팩 계약 표가 그 선언과 같은지 본다
+_bad=schema.check_db(db,'master',pack=True)
+if sorted(db.execute('select table_name,column_name,type,required from pack_contract'))!=schema.contract_rows('master'):_bad.append(('pack_contract가 선언과 다름',))
+if dict(db.execute('select key,value from pack_meta')).get('schema_version')!=str(schema.PACK_SCHEMA):_bad.append(('pack_meta의 스키마 판이 선언과 다름',))
+if _bad:raise SystemExit(f'팩이 스키마 선언(tools/schema.py)과 다릅니다: {_bad}')
+db.execute('vacuum into ?',(PACK,));db.close();os.remove(tmp);os.remove(tmp2)
 def sha(p):
     h=hashlib.sha256()
     with open(p,'rb') as f:
@@ -352,7 +366,7 @@ def sha(p):
     return h.hexdigest()
 files={x:dict(sha256=sha(os.path.join(BUILD,x)),size=os.path.getsize(os.path.join(BUILD,x))) for x in ('names.sqlite','rail.pmtiles','rail-osm.pmtiles','base.pmtiles',*GLYPHS) if os.path.exists(os.path.join(BUILD,x))}
 files['master.sqlite']=dict(sha256=sha(PACK),size=os.path.getsize(PACK))
-man=dict(edition=EDITION,schema_version=3,files=files)
+man=dict(edition=EDITION,schema_version=schema.PACK_SCHEMA,min_app_build=schema.MIN_APP_BUILD,files=files)
 json.dump(man,open(os.path.join(BUILD,'manifest.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
 # 매니페스트가 새로 쓰였으니 옛 서명은 맞지 않는다. 판을 낼 때 tools/sign_manifest.py로 다시 서명한다
 if os.path.exists(os.path.join(BUILD,'manifest.json.sig')):os.remove(os.path.join(BUILD,'manifest.json.sig'))

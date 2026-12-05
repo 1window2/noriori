@@ -258,6 +258,7 @@
 - {"entity_type": "node", "id": "n_higashi_hachimori", "lang": "ja", "text": "八森", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hachimori", "lang": "ja", "text": "椿", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shirakamidaketozanguchi", "lang": "ja", "text": "陸奥黒崎", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_minmaya", "lang": "ja", "text": "三厩", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_tsukioka", "lang": "ja", "text": "天王新田", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_atsumi_onsen", "lang": "ja", "text": "温海", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_minamichokai", "lang": "ja", "text": "鳥海", "kind": "old_title"}
@@ -751,6 +752,7 @@
 - {"entity_type": "node", "id": "n_onigoe", "lang": "ja", "text": "中山鬼越", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_keisei_nishifuna", "lang": "ja", "text": "葛飾", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_funabashikeibajo", "lang": "ja", "text": "京成花輪", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_funabashikeibajo", "lang": "ja", "text": "船橋競馬場前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_funabashikeibajo", "lang": "ja", "text": "センター競馬場前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_yatsu_keisei", "lang": "ja", "text": "谷津海岸", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_yatsu_keisei", "lang": "ja", "text": "谷津遊園", "kind": "old_title"}
@@ -1651,8 +1653,8 @@
 - {"entity_type": "node", "id": "n_shitennoji_mae_yuhigaoka", "lang": "ja", "text": "四天王寺前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_dome_mae_chiyozaki", "lang": "ja", "text": "大阪ドーム前千代崎", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shin_imamiya_ekimae", "lang": "ja", "text": "南霞町", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_tennoji_ekimae", "lang": "ja", "text": "南海の公園東門", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_tennoji_ekimae", "lang": "ja", "text": "公園東門", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_tennoji_ekimae", "lang": "ja", "text": "南海の公園東門", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_maruyama_kobe", "lang": "ja", "text": "鷹取道", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_maruyama_kobe", "lang": "ja", "text": "電鉄丸山", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_suzurandai", "lang": "ja", "text": "小部", "kind": "old_title"}
@@ -2698,7 +2700,6 @@
 - {"entity_type": "node", "id": "n_higashi_ikebukuro_1_chome", "lang": "ja", "text": "池袋東一丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shichomae", "lang": "ja", "text": "横浜公園前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ja", "text": "本牧", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ja", "text": "本牧三渓園前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ja", "text": "大鳥中学校前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_honmokusankeienshuten", "lang": "ja", "text": "本牧三渓園前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_honmokusankeienshuten", "lang": "ja", "text": "本牧三渓園前終点", "kind": "old_title"}
@@ -2968,14 +2969,12 @@
 - {"entity_type": "node", "id": "n_kaihatsukensetsubumae", "lang": "ja", "text": "土木現業所前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_choseiemmae", "lang": "ja", "text": "西二十丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_choseiemmae", "lang": "ja", "text": "西保健所前", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ja", "text": "医大病院前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ja", "text": "札幌医大前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_choseiemmae_sapporo_transportation_service_promotion", "lang": "ja", "text": "西二十丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_choseiemmae_sapporo_transportation_service_promotion", "lang": "ja", "text": "西保健所前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_tetsudokanrikyokumae", "lang": "ja", "text": "北目町通", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "ja", "text": "五ッ橋通", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "ja", "text": "五ッ橋通電通局前", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ja", "text": "日赤病院前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ja", "text": "荒町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ja", "text": "荒町日赤病院前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_funacho", "lang": "ja", "text": "舟丁南警察署前", "kind": "old_title"}

@@ -32,6 +32,7 @@ final class CacheWriter {
         km10: Value(derived.km10),
         effectiveLo: Value(derived.effectiveLo),
         effectiveHi: Value(derived.effectiveHi),
+        pendingM: Value(derived.pendingMeters),
       ),
     );
     batch.insertAll(_db.rideLegCacheTable, [

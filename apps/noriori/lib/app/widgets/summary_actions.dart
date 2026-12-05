@@ -21,7 +21,14 @@ class SummaryActions extends StatelessWidget {
           constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.16),
           child: SingleChildScrollView(child: summary),
         ),
-        Row(mainAxisAlignment: MainAxisAlignment.end, spacing: 12, children: actions),
+        // 단추가 한 줄에 다 들어가면 오른쪽에 붙인 한 줄이고, 글이 길어 넘치면 다음 줄로 내린다
+        Wrap(
+          alignment: WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 12,
+          runSpacing: 4,
+          children: actions,
+        ),
       ],
     );
   }

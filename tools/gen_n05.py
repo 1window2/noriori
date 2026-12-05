@@ -8,6 +8,7 @@
 import sys,os,re,json,gzip,hashlib,collections,math,zipfile
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+import lib as _lib
 from rules import FLOOR,dist_m,plane
 from decimal import Decimal as _Dec,ROUND_HALF_UP as _HUP
 def dround(x,n=1):
@@ -29,7 +30,7 @@ def sn(s):
     """역 이름 대조용. 괄호, 駅·停留場, 표의 표시 기호, 가나 표기 차이를 지운다"""
     s=re.sub(r'[（(].*?[)）]','',(s or '').strip().strip('*[]').replace('【旧】',''))
     s=re.sub(r'(駅|停留場|停留所|停車場|仮乗降場|乗降場|信号場)$','',s.strip())
-    s=znorm(s.replace('ヶ','ケ').replace('ヵ','カ').replace('之','ノ').replace('の','ノ')).translate(VARIANT)
+    s=znorm(_lib.variants(s,no=True))
     # 위키는 「相生町4丁目」, N05는 「相生町四丁目」처럼 숫자를 다르게 쓴다
     return re.sub(r'\d+',lambda m:kanji_num(int(m.group())),s)
 def kanji_num(n):
@@ -37,8 +38,6 @@ def kanji_num(n):
     if n<10:return d[n]
     if n<100:return ('' if n//10==1 else d[n//10])+'十'+(d[n%10] if n%10 else '')
     return ''.join(d[int(c)] for c in str(n))
-# 위키와 N05가 서로 다르게 쓰는 이체자 (藪波/薮波, 白旗城趾前/白旗城址前, 田峯/田峰, 舘合/館合)
-VARIANT=str.maketrans({'薮':'藪','址':'趾','峰':'峯','館':'舘','嶋':'島','嶌':'島','邊':'辺','邉':'辺','冨':'富','曾':'曽'})
 
 # ---- N05 노선 묶음. 같은 선로를 잇는 기록(사업자 교체, 개칭)을 하나로 본다
 ALLST=collections.defaultdict(list)   # 모든 N05 역. 이름 → 역들
@@ -503,7 +502,7 @@ def make(x,j,CO,seen):
         if ye<min(pe,ne) and ye<9999:sclose[rows[i][0]]=f'{ye+1}-XX-XX'
         if yb>max(pb,nb_,1950):sopen[rows[i][0]]=f'{yb}-XX-XX'
     lname,op,jr=naming(pick)
-    if (op,lname) in seen:return dict(r0,result='in_db',why=f'같은 노선의 다른 N05 묶음: {op} {lname}'),None
+    if (op,lname) in seen:return dict(r0,result='in_db',same_line=True,why=f'같은 노선의 다른 N05 묶음: {op} {lname}'),None
     seen.add((op,lname))
     c='9' if jr else CO.get(HT['OPAL'].get(op,op)) or CO.get(op) or '9'+hashlib.md5(op.encode()).hexdigest()[:6]
     t=f'乗車区間の選択【{lname}】' if jr or lname.startswith(op) else f'乗車区間の選択【{op} {lname}】'
@@ -651,7 +650,6 @@ def fixrow(key,f,x,old,CO):
              src=dict(km=f'wikipedia:{rv}',stop='wikipedia+n05',line='n05',open='wikipedia',close='wikipedia',op='n05'),
              legal=[[snap(a),snap(b),(c[1] if len(c)>1 and c[1] else c[0])] for a,b,*c in f['close']],
              svc=[[snap(a),snap(b),d] for a,b,d in f.get('service_end') or []],
-             susp=[[snap(a),snap(b),d0,'wikipedia',d1] for a,b,d0,d1 in f.get('suspend') or []],
              sclose={a:d for a,d in shut.items() if a in kmof},sopen={a:d for a,d in (f.get('stop_open') or {}).items() if a in kmof},sdate_src='wikipedia',
              n05pt={lab(a):[pt[a][1],pt[a][0]] for a,_ in known if a in pt},
              km_est=[a for a in f.get('km_est') or [] if a in kmof],
@@ -706,7 +704,7 @@ def apply_fix(G,GROUP,out,rep,CO):
                     if host is None:raise SystemExit(f'n05_fix {k}: host 표 {f["host"]}가 없음')
                 if host is None:raise SystemExit(f'n05_fix {k}: 이음 역 {sorted(jn)}가 있는 기존 표가 없음')
                 part=dict(f,stations=st_,open=[o_ for o_ in f['open'] if {o_[0],o_[1]}<=names_],close=[c_ for c_ in f['close'] if {c_[0],c_[1]}<=names_],
-                          service_end=[c_ for c_ in f.get('service_end') or [] if {c_[0],c_[1]}<=names_],suspend=[c_ for c_ in f.get('suspend') or [] if {c_[0],c_[1]}<=names_])
+                          service_end=[c_ for c_ in f.get('service_end') or [] if {c_[0],c_[1]}<=names_])
                 row=fixrow(k,part,x,dict(c=host['c'],cn=host.get('cn'),jr=bool(host.get('jr')) or host['g'] in('jr','jrx') or str(host['c'])=='9',t=host['t'],id='n05'+hashlib.md5(f'{k}|{i}'.encode()).hexdigest()[:6]),CO)
                 # 이음 역은 기존 표의 역과 같은 방법으로 역 자료에 붙도록 N05 점을 주지 않는다
                 for j_ in jn:row['n05pt'].pop(j_,None)
@@ -719,7 +717,8 @@ def apply_fix(G,GROUP,out,rep,CO):
                     m_=re.search(r'【(?:.* )?(.+?)(?: \((.+?)\))?】',host['t'])
                     base_=m_.group(1) if m_ else re.match(r'^(.+?)(?: \(.+?\))? \S',host['t']).group(1)
                     a_,b_=st_[0][0],st_[-1][0]
-                    tag_='旧線' if '이설' in (f.get('note') or '') else ''
+                    # 옛 선로(이설 전 선로)는 n05_fix 항목의 old_route 칸으로 가른다. 메모 글(note)을 읽지 않는다 (9회차 G3-15)
+                    tag_='旧線' if f.get('old_route') else ''
                     row['t']=f"{base_} ({a_}・{b_}{tag_}) {a_} ～ {b_} 営業km: {row['s'][-1][1]}"
                 keep.append(row)
             continue
@@ -783,7 +782,8 @@ if __name__=='__main__':
                     res.append(dict(result='archive' if j and j.get('order') else 'hold',why=why,name=nm_[0] if nm_[2] else (nm_[0] if nm_[0].startswith(nm_[1]) else nm_[1]+nm_[0]),**({k:j[k] for k in ('title','revid','order')} if j else {})))
                 break
             r,row=make(x,j,CO,seen)
-            if r['why'].startswith('같은 노선의 다른'):break
+            # 판정은 결과 칸으로 본다. 사유 글(why)을 읽지 않는다 (9회차 G3-15)
+            if r.get('same_line'):break
             res.append(r)
             if row:out.append(row);GROUP[r['line']]=(x,row)
             # 끝 역은 다른 노선과 만나는 역일 수 있어 남긴다

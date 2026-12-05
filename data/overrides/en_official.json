@@ -33567,11 +33567,6 @@
    "source": "https://www.naga-den.com/pages/9/ (en_names/evidence/web/nagaden_pages9_route.html) + multilingual list https://www.naga-den.com/relays/download/9/5893/111//?file=/files/libs/4631/202410010007026898.xlsx (en_names/evidence/web/nagaden_stop_names_multilingual.xlsx)",
    "type": "company"
   },
-  "n_sumiyoshi_nagasaki_tram_nagasaki_tram_main": {
-   "en": "Sumiyoshi",
-   "source": "https://www.naga-den.com/pages/9/ (en_names/evidence/web/nagaden_pages9_route.html) + multilingual list https://www.naga-den.com/relays/download/9/5893/111//?file=/files/libs/4631/202410010007026898.xlsx (en_names/evidence/web/nagaden_stop_names_multilingual.xlsx)",
-   "type": "company"
-  },
   "n_sumiyoshi_toei": {
    "en": "Sumiyoshi",
    "source": "https://api-public.odpt.org/api/v4/odpt:Station?odpt:operator=odpt.Operator:Toei (en_names/evidence/odpt_toei_station.json)",

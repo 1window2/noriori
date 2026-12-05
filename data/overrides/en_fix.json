@@ -110,6 +110,7 @@
   "n_kitakomatsu": {"ja": "北小松", "en": "Kitakomatsu", "why": "재평가 ST4-21: 위키데이터 라벨이 훈령식(전 Kitakomatu). §9.1 헵번식 규칙값"},
   "n_kurosaki_chugakumae": {"ja": "黒埼中学前", "en": "Kurosakichugakumae", "why": "재평가 ST4-21: 위키데이터 라벨이 훈령식(전 Kurosakityugakumae). §9.1 헵번식 규칙값"},
   "n_teraji": {"ja": "寺地", "en": "Teraji", "why": "재평가 ST4-21: 위키데이터 라벨이 훈령식(전 Terazi). §9.1 헵번식 규칙값"},
-  "n_zaikezuka": {"ja": "在家塚", "en": "Zaikezuka", "why": "재평가 ST4-21: 위키데이터 라벨이 훈령식(전 Zaikeduka). §9.1 헵번식 규칙값"}
+  "n_zaikezuka": {"ja": "在家塚", "en": "Zaikezuka", "why": "재평가 ST4-21: 위키데이터 라벨이 훈령식(전 Zaikeduka). §9.1 헵번식 규칙값"},
+  "n_dome_mae_chiyozaki|大阪ドーム前千代崎": {"ja": "大阪ドーム前千代崎", "en": "Osaka Dome-mae Chiyozaki", "why": "영어 위키백과 「Dome-mae Chiyozaki Station」 정보칸 「Former names: Osaka Dome-mae Chiyozaki (until 2006)」(중간 하나) + 현행 공식 꼴 Dome-mae Chiyozaki(en_official)에 Osaka를 붙인 꼴. 1997-08-29~2006-12-24 옛 이름 행 키 node|이름. 지금까지 값 「Osaka Dome Maechiyozaki」는 규칙이 前을 뒤 낱말에 붙인 것. 당시 역명판 사진은 못 봄 (9회차 2026-12-03 DB-08, 연구 원자료 audit9/R5_dbfacts evidence/enwiki_dome_mae_chiyozaki.html) / 출처: en.wikipedia Dome-mae Chiyozaki Station rev1369193498 「Osaka Dome-mae Chiyozaki」. 일본어 위키 정보칸 값이 아니라 사람이 맞춘 값이라 en_jawiki에서 en_fix로 옮김(출처 hand, 10회차 AN-4)"}
 }
 }

@@ -161,7 +161,7 @@
 - {"entity_type": "line", "id": "l_gannichi_line", "lang": "en", "text": "Gannichi Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_gantoku_line", "lang": "en", "text": "Gantoku Line", "source": "wikidata"}
 - {"entity_type": "line", "id": "l_geibi_line", "lang": "en", "text": "Geibi Line", "source": "wikidata"}
-- {"entity_type": "line", "id": "l_genmyo_yuen_romance_car", "lang": "en", "text": "Genmyo Yuen Romance Car", "source": "rule"}
+- {"entity_type": "line", "id": "l_genmyo_yuen_romance_car", "lang": "en", "text": "Gemmyo Yuen Romance Car", "source": "rule"}
 - {"entity_type": "line", "id": "l_gifushinai_line", "lang": "en", "text": "Gifushinai Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_ginza_line", "lang": "en", "text": "Ginza Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_gofukumachi_line", "lang": "en", "text": "Gofukumachi Line", "source": "rule"}
@@ -264,8 +264,8 @@
 - {"entity_type": "line", "id": "l_hommoku_line", "lang": "en", "text": "Hommoku Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_hondori_line", "lang": "en", "text": "Hondori Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_hongo_line", "lang": "en", "text": "Hongo Line", "source": "rule"}
-- {"entity_type": "line", "id": "l_honmachi_line", "lang": "en", "text": "Honmachi Line", "source": "rule"}
-- {"entity_type": "line", "id": "l_honmachi_line_transportation_bureau_city_of_yokohama", "lang": "en", "text": "Honmachi Line", "source": "rule"}
+- {"entity_type": "line", "id": "l_honmachi_line", "lang": "en", "text": "Hommachi Line", "source": "rule"}
+- {"entity_type": "line", "id": "l_honmachi_line_transportation_bureau_city_of_yokohama", "lang": "en", "text": "Honcho Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_honshi_bisan_line", "lang": "en", "text": "Honshi-Bisan Line", "source": "wikidata"}
 - {"entity_type": "line", "id": "l_horai_yachigashira_line", "lang": "en", "text": "Horai-Yachigashira Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_horaibashi_line", "lang": "en", "text": "Horaibashi Line", "source": "rule"}

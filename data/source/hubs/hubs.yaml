@@ -545,7 +545,7 @@
 - {"id": "hub_isahaya", "nodes": ["n_isahaya", "n_isahaya_shimabara"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_morimachi", "nodes": ["n_morimachi", "n_urakami", "n_urakami_ekimae"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_nagasaki", "nodes": ["n_nagasaki", "n_nagasaki_ekimae"], "source": ["station_database", "proximity_300m"], "verified": false}
-- {"id": "hub_chitosemachi_nagasaki_tram", "nodes": ["n_chitosemachi_nagasaki_tram", "n_nishi_urakami", "n_showamachidori", "n_sumiyoshi_nagasaki_tram_akasako_branch", "n_sumiyoshi_nagasaki_tram_nagasaki_tram_main"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_chitosemachi_nagasaki_tram", "nodes": ["n_chitosemachi_nagasaki_tram", "n_nishi_urakami", "n_showamachidori", "n_sumiyoshi_nagasaki_tram_akasako_branch"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_meinohama", "nodes": ["n_meinohama", "n_meinohama_fukuoka_subway", "n_meinohama_nishi_nippon"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_oita", "nodes": ["n_oita", "n_oita_ekimae"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_shin_suizenji", "nodes": ["n_shin_suizenji", "n_shin_suizenji_ekimae"], "source": ["station_database", "proximity_300m"], "verified": false}

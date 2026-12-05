@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 /// 찾기는 일본어(한자·가나), 한국어, 영어로 된다. 검색어는 바인딩 값이라 SQL이나 FTS 문법이 되지 않는다. 판이 없으면 건너뛴다.
 void main() {
   final master = File('../../build/master.sqlite');
   final names = File('../../build/names.sqlite');
-  final skip = master.existsSync() && names.existsSync() ? null : '판이 없다';
+  final skip = needsPack([master, names], '판이 없다');
   late UserDb db;
   late PackReader reader;
 

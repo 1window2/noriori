@@ -706,73 +706,7 @@
 }
 }
 },
-{
-"why": "Osaka Metro: 1961-12-11 개업 구간의 당시 사업자는 大阪市交通局 (위키 Osaka Metro御堂筋線 111315085 외 각 선). 지금은 大阪市高速電気軌道",
-"match": {
-"date": "1961-12-11",
-"type": "open",
-"line": "l_osaka_metro_chuo_line"
-},
-"set": {
-"operator": "o_osaka_municipal_transportation_bureau"
-}
-},
-{
-"why": "Osaka Metro: 1964-10-31 개업 구간의 당시 사업자는 大阪市交通局 (위키 Osaka Metro御堂筋線 111315085 외 각 선). 지금은 大阪市高速電気軌道",
-"match": {
-"date": "1964-10-31",
-"type": "open",
-"line": "l_osaka_metro_chuo_line"
-},
-"set": {
-"operator": "o_osaka_municipal_transportation_bureau"
-}
-},
-{"why": "Osaka Metro: 1969-07-01 개업 구간의 당시 사업자는 大阪市交通局 (위키 Osaka Metro御堂筋線 111315085 외 각 선). 지금은 大阪市高速電気軌道 / Osaka Metro中央線 阿波座–本町（仮） 개업 1964-10-31: 日本国有鉄道『停車場一覧』(1966-03, https://dl.ndl.go.jp/pid/1873236) 大阪市 4号線 「阿波座 5.9 / (本町) 6.8」(높음), 위키 Osaka Metro中央線 rev111464199 「1964年10月31日：弁天町駅 - 本町駅（仮）間（3.7 km）が開業」(중간). 생성 사건(표 값 阿波座～本町 1969-07-01)을 阿波座–本町（仮） 칸으로 좁히고 날짜를 고침 (근거 탐색 station_a b6a:hommachi_kari) (W4 F2 2026-11-12)", "match": {"date": "1969-07-01", "type": "open", "line": "l_osaka_metro_chuo_line"}, "set": {"operator": "o_osaka_municipal_transportation_bureau", "date": "1964-10-31", "edges": ["n_awaza..n_hommachi_old"]}},
-{
-"why": "Osaka Metro: 1969-12-06 개업 구간의 당시 사업자는 大阪市交通局 (위키 Osaka Metro御堂筋線 111315085 외 각 선). 지금은 大阪市高速電気軌道",
-"match": {
-"date": "1969-12-06",
-"type": "open",
-"line": "l_osaka_metro_chuo_line"
-},
-"set": {
-"operator": "o_osaka_municipal_transportation_bureau"
-}
-},
-{
-"why": "Osaka Metro: 1967-09-30 개업 구간의 당시 사업자는 大阪市交通局 (위키 Osaka Metro御堂筋線 111315085 외 각 선). 지금은 大阪市高速電気軌道",
-"match": {
-"date": "1967-09-30",
-"type": "open",
-"line": "l_osaka_metro_chuo_line"
-},
-"set": {
-"operator": "o_osaka_municipal_transportation_bureau"
-}
-},
-{
-"why": "Osaka Metro: 1968-07-29 개업 구간의 당시 사업자는 大阪市交通局 (위키 Osaka Metro御堂筋線 111315085 외 각 선). 지금은 大阪市高速電気軌道",
-"match": {
-"date": "1968-07-29",
-"type": "open",
-"line": "l_osaka_metro_chuo_line"
-},
-"set": {
-"operator": "o_osaka_municipal_transportation_bureau"
-}
-},
-{
-"why": "Osaka Metro: 1985-04-05 개업 구간의 당시 사업자는 大阪市交通局 (위키 Osaka Metro御堂筋線 111315085 외 각 선). 지금은 大阪市高速電気軌道",
-"match": {
-"date": "1985-04-05",
-"type": "open",
-"line": "l_osaka_metro_chuo_line"
-},
-"set": {
-"operator": "o_osaka_municipal_transportation_bureau"
-}
-},
+{"why": "Osaka Metro中央線 阿波座–本町（仮） 개업 1964-10-31: 日本国有鉄道『停車場一覧』(1966-03, https://dl.ndl.go.jp/pid/1873236) 大阪市 4号線 「阿波座 5.9 / (本町) 6.8」(높음), 위키 Osaka Metro中央線 rev111464199 「1964年10月31日：弁天町駅 - 本町駅（仮）間（3.7 km）が開業」(중간). 생성 사건(표 값 阿波座～本町 1969-07-01)을 阿波座–本町（仮） 칸으로 좁히고 날짜를 고침 (근거 탐색 station_a b6a:hommachi_kari) (W4 F2 2026-11-12)", "match": {"date": "1969-07-01", "type": "open", "line": "l_osaka_metro_chuo_line"}, "set": {"date": "1964-10-31", "edges": ["n_awaza..n_hommachi_old"]}},
 {
 "why": "Osaka Metro: 2018-04-01 大阪市交通局 → 大阪市高速電気軌道 (위키 Osaka Metro御堂筋線 111315085 외 각 선) 민영화",
 "add": {
@@ -866,17 +800,6 @@
 "operator": "o_osaka_metro",
 "line": "l_imazatosuji_line"
 }
-}
-},
-{
-"why": "Osaka Metro: 1981-03-16 개업 구간의 당시 사업자는 大阪市交通局 (위키 Osaka Metro御堂筋線 111315085 외 각 선). 지금은 大阪市高速電気軌道",
-"match": {
-"date": "1981-03-16",
-"type": "open",
-"line": "l_nanko_port_town_line"
-},
-"set": {
-"operator": "o_osaka_municipal_transportation_bureau"
 }
 },
 {
@@ -4163,20 +4086,6 @@
 }
 },
 {
-"why": "北総線: 1979-03-09 개업 구간의 당시 사업자는 北総開発鉄道 (위키 北総鉄道 110993753). 지금은 北総鉄道",
-"match": {
-"date": "1979-03-09",
-"type": "open",
-"line": "l_hokuso_line",
-"edges": [
-"n_shin_kamagaya_hokuso..n_komuro"
-]
-},
-"set": {
-"operator": "o_hokuso_kaihatsu_railway"
-}
-},
-{
 "why": "北総線 北初富–新鎌ヶ谷 연락 구간: 1979-03-09 개업 때 사업자는 北総開発鉄道 (위키 北総鉄道 110993753). 1992-07-08 폐지라 2004 상호 변경과 무관. 감사2 kanto_1-026",
 "match": {
 "date": "1979-03-09",
@@ -6749,7 +6658,6 @@
 {"why": "徳島本線은 1914-03-25 阿波池田까지 개통(『官報』1914-03-23 鉄道院告示第19・20号 인용), 「1962年に徳島線にも佃駅が設置された時点で、佃 - 阿波池田間も土讃線に所属が変更」 — 그 전까지 佃–阿波池田은 徳島本線 소속 (위키 徳島線 https://ja.wikipedia.org/w/index.php?oldid=111002251, 높음·관보 인용). 5번 결정 이관 표시(2026-11-21)", "add": {"date": "1962-07-18", "type": "transfer", "edges": ["n_tsukuda_dosan..n_awa_ikeda"], "from": {"operator": "o_japanese_national_railways", "line": "l_tokushima_line"}, "to": {"operator": "o_japanese_national_railways", "line": "l_dosan_line"}, "source": "hand"}},
 {"why": "阿波池田–三縄은 1931-09-19 徳島本線 연장으로 개통(『官報』1931-09-14 鉄道省告示第245・246号 인용)하고 1935-11-28 「阿波池田 - 三縄間を土讃線に編入」(『官報』1935-11-22 鉄道省告示第533号 인용) (위키 徳島線 https://ja.wikipedia.org/w/index.php?oldid=111002251, 높음·관보 인용)", "match": {"date": "1931-09-19", "type": "open", "line": "l_dosan_line", "edges": ["n_awa_ikeda..n_minawa"]}, "set": {"line": "l_tokushima_line"}},
 {"why": "阿波池田–三縄은 1931-09-19 徳島本線 연장으로 개통(『官報』1931-09-14 鉄道省告示第245・246号 인용)하고 1935-11-28 「阿波池田 - 三縄間を土讃線に編入」(『官報』1935-11-22 鉄道省告示第533号 인용) (위키 徳島線 https://ja.wikipedia.org/w/index.php?oldid=111002251, 높음·관보 인용)", "add": {"date": "1935-11-28", "type": "transfer", "edges": ["n_awa_ikeda..n_minawa"], "from": {"operator": "o_japanese_national_railways", "line": "l_tokushima_line"}, "to": {"operator": "o_japanese_national_railways", "line": "l_dosan_line"}, "source": "hand"}},
-{"why": "山鹿温泉鉄道 1953-06-26 西日本大水害 운휴의 재개일: 『鉄道ピクトリアル』1992-03 https://dl.ndl.go.jp/pid/3294689 연표 「1953(昭28)6.26 6.26大水害(全線復旧まで約4カ月)」(중간) · 『運輸と経済』1953-09 https://dl.ndl.go.jp/pid/2637357 「最も甚だしく損害を受けたのは山鹿温泉鉄道」(중간). 「약 4개월」이라 1953 안 날짜 모름을 범위로 좁힘 (5회차 A17, 사용자 결정 2026-11-24: 재난 운휴 기간이 확정되면 그 기간 직통도 끊김)", "match": {"date": "1953-XX-XX", "type": "resume", "line": "l_yamaga_onsen_railway_line"}, "set": {"date": "[1953-09-26..1953-11-26]"}},
 {"why": "都営新宿線 新宿 끝이 新線新宿 노드로 바뀜(5회차 新宿 나누기 2026-11-24)", "match": {"date": "1980-03-16", "type": "open", "line": "l_shinjuku_line_toei", "edges": ["n_shinjuku_toei..n_iwamotocho"]}, "set": {"edges": ["n_shinjuku_keio_new_line..n_iwamotocho"]}},
 {
 "why": "筑波山鋼索鉄道 宮脇–筑波山頂 전시 폐지(廃止 실시 1944-02-11): 官報 1944-04-04 彙報 「本年一月二十九日筑波山鋼索鐵道株式會社ニ對シ宮脇、筑波山頂間運輸營業廢止ヲ許可シタル處同二月十一日之ヲ實施セリ」 https://dl.ndl.go.jp/pid/11286396/1/12 (쪽 그림, 높음). 위키 rev110897602 「1944年（昭和19年）2月11日 不要不急線として廃止」. 공백은 분모 밖 (사용자 결정 2026-11-25) (5회차 不要不急線 휴지 기간 조사 2026-11-25; wartime_gap)",

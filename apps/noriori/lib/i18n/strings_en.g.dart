@@ -152,12 +152,15 @@ class _Translations$start$en implements Translations$start$ko {
 	@override String get updateBody => 'Rides saved by a newer app. They\'re safe';
 	@override String get retryTitle => 'Couldn\'t open your rides';
 	@override String get retryBody => 'Your rides are safe. Try again in a moment';
+	@override String get retryHint => 'If it keeps failing, check for an app update';
 	@override String get restoreTitle => 'Ride data corrupted';
 	@override String get restoreBody => 'The corrupted file is kept. Restore from a backup';
 	@override String get retry => 'Try again';
 	@override String get noSpaceTitle => 'Not enough storage';
 	@override String get noSpaceBody => 'Your rides are safe. Free up space and try again';
 	@override String get restoreAction => 'Restore';
+	@override String get details => 'Details';
+	@override String errorCode({required Object code}) => 'Code ${code}';
 }
 
 // Path: map
@@ -492,6 +495,7 @@ class _Translations$data$en implements Translations$data$ko {
 	@override String get exportFailed => 'Export failed';
 	@override String get exportBackup => 'Export backup file';
 	@override String get exportBackupHint => 'All rides in a single file';
+	@override String get exportBackupContains => 'Before sharing: a backup file includes notes, deleted rides, imported CSV rows and a device identifier';
 	@override String get restoreFile => 'Restore from a file';
 	@override String get restoreFileHint => 'Choose an exported backup file';
 	@override late final _Translations$data$preview$en preview = _Translations$data$preview$en._(_root);
@@ -1074,6 +1078,7 @@ class _Translations$data$preview$en implements Translations$data$preview$ko {
 	@override String change({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}';
 	@override String get noDate => 'No date';
 	@override String get none => 'No changes';
+	@override String get unseenDevice => 'Includes records from a device not seen before';
 }
 
 // Path: sources.n02
@@ -1251,12 +1256,15 @@ extension on TranslationsEn {
 			'start.updateBody' => 'Rides saved by a newer app. They\'re safe',
 			'start.retryTitle' => 'Couldn\'t open your rides',
 			'start.retryBody' => 'Your rides are safe. Try again in a moment',
+			'start.retryHint' => 'If it keeps failing, check for an app update',
 			'start.restoreTitle' => 'Ride data corrupted',
 			'start.restoreBody' => 'The corrupted file is kept. Restore from a backup',
 			'start.retry' => 'Try again',
 			'start.noSpaceTitle' => 'Not enough storage',
 			'start.noSpaceBody' => 'Your rides are safe. Free up space and try again',
 			'start.restoreAction' => 'Restore',
+			'start.details' => 'Details',
+			'start.errorCode' => ({required Object code}) => 'Code ${code}',
 			'map.soloOff' => 'Show all lines',
 			'map.add' => 'Add ride',
 			'map.search' => 'Search lines and stations',
@@ -1527,6 +1535,7 @@ extension on TranslationsEn {
 			'data.exportFailed' => 'Export failed',
 			'data.exportBackup' => 'Export backup file',
 			'data.exportBackupHint' => 'All rides in a single file',
+			'data.exportBackupContains' => 'Before sharing: a backup file includes notes, deleted rides, imported CSV rows and a device identifier',
 			'data.restoreFile' => 'Restore from a file',
 			'data.restoreFileHint' => 'Choose an exported backup file',
 			'data.preview.title' => 'Review before merging',
@@ -1549,6 +1558,7 @@ extension on TranslationsEn {
 			'data.preview.change' => ({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}',
 			'data.preview.noDate' => 'No date',
 			'data.preview.none' => 'No changes',
+			'data.preview.unseenDevice' => 'Includes records from a device not seen before',
 			'data.unsaved' => 'Couldn\'t save the pre-merge copy. Nothing changed',
 			'data.reverted' => 'Reverted',
 			'data.snapshots' => 'Before merge',
@@ -1747,13 +1757,13 @@ extension on TranslationsEn {
 			'journey.choose' => 'Choose',
 			'journey.save' => 'Log',
 			'journey.none' => 'No connecting route',
+			_ => null,
+		} ?? switch (path) {
 			'journey.stationHint' => 'Station name',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Saved ${n} ride', other: 'Saved ${n} rides', ), 
 			'years.title' => 'By year',
 			'years.activity' => 'Activity',
 			'years.distance' => 'Distance',
-			_ => null,
-		} ?? switch (path) {
 			'years.count' => 'Rides',
 			'years.fresh' => 'New sections',
 			'years.busiest' => 'Busiest year',

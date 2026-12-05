@@ -7,6 +7,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/pills.dart';
+import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/collection_controller.dart';
 
@@ -187,7 +188,10 @@ class _Cell extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final done = complete ?? score.complete;
-    return Material(
+    // 완주한 칸은 퍼센트 글이 없고 테두리만 달라진다. 읽는 글에는 상태를 적는다 (9회차 4차 점검 R4B-17)
+    final spoken = '$name, ${done ? context.t.stats.kpi.complete : percentLabel(score)}';
+    final tap = onTap;
+    final cell = Material(
       color: tokens.paper,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
@@ -218,5 +222,9 @@ class _Cell extends StatelessWidget {
         ),
       ),
     );
+    // 누를 수 없는 칸은 버튼이 아니다. 글만 바꿔 읽는다
+    return tap == null
+        ? Semantics(container: true, label: spoken, child: ExcludeSemantics(child: cell))
+        : TapSemantics(container: true, label: spoken, onTap: tap, child: cell);
   }
 }

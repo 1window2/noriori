@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/features/data/controller/backup_controller.dart';
+import 'package:noriori/features/data/controller/deleted_controller.dart';
 import 'package:noriori/features/data/controller/import_controller.dart';
 import 'package:noriori/features/data/platform/channel_backup_folder.dart';
 import 'package:noriori/features/data/ui/data_settings_screen.dart';
@@ -332,6 +333,70 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('처음 보는 기기의 파일: 미리보기 창과 결과에 한 줄로 알린다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      final p = t.data.preview;
+      final fake = _FakeBackup(
+        offers: {
+          'ask.json': _offer(preview: const MergePreview(added: 3, changed: 2, deleted: 1, revived: 4, unseenDevices: 1)),
+          'plain.json': _offer(preview: const MergePreview(added: 5, unseenDevices: 2), rows: const []),
+        },
+      );
+      await _pump(tester, locale, const RestoreScreen(), [backupControllerProvider.overrideWith(() => fake)]);
+      // 바뀌는 기록이 있는 파일: 확인 창의 건수 아래에 한 줄
+      await _tap(tester, find.text(t.data.fileRows(n: 7)).first);
+      expect(find.text(p.title), findsOneWidget);
+      expect(find.text(p.unseenDevice), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      // 알림 줄이 목록과 단추를 밀어내지 않는다
+      expect(find.text('도카이도 본선 · 산요 본선'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, p.merge).hitTestable(), findsOneWidget);
+      await tester.tap(find.widgetWithText(OutlinedButton, p.cancel));
+      await tester.pumpAndSettle();
+
+      // 새로 들어오는 것뿐인 파일: 묻지 않고 합치되 결과에 적고, 옆의 「되돌리기」로 물린다
+      await _tap(tester, find.text(t.data.fileRows(n: 7)).last);
+      expect(find.text(p.title), findsNothing);
+      expect(fake.committed.single.preview.unseenDevices, 2);
+      expect(find.text('${p.added} 5 · ${p.unseenDevice}'), findsOneWidget);
+      expect(find.widgetWithText(SnackBarAction, p.revert), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('아는 기기의 파일에는 알림 줄이 없다 ($code)', (tester) async {
+      final p = locale.buildSync().data.preview;
+      await _pump(
+        tester,
+        locale,
+        Builder(
+          builder: (context) => Scaffold(body: TextButton(onPressed: () => confirmMerge(context, _offer()), child: const Text('열기'))),
+        ),
+        const [],
+      );
+      await tester.tap(find.text('열기'));
+      await tester.pumpAndSettle();
+      expect(find.text(p.title), findsOneWidget);
+      expect(find.text(p.unseenDevice), findsNothing);
+    });
+
+    testWidgets('데이터 설정: 내보내기 아래에 백업 파일에 든 것을 적는다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      await _pump(tester, locale, const DataSettingsScreen(), [
+        backupControllerProvider.overrideWith(() => _FakeBackup()),
+        osBackupLargeProvider.overrideWith((ref) async => false),
+        closedCopiesProvider.overrideWithValue(const []),
+        importedFilesProvider.overrideWith((ref) async => const {}),
+      ]);
+      expect(tester.takeException(), isNull);
+      final notice = find.text(t.data.exportBackupContains);
+      await tester.scrollUntilVisible(notice, 120, scrollable: find.byType(Scrollable).first);
+      expect(notice, findsOneWidget);
+      // 내보내기 세 줄 바로 아래다
+      final export = find.text(t.data.exportFull);
+      expect(tester.getTopLeft(notice).dy, greaterThan(tester.getTopLeft(export).dy));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('복원 화면: 병합 전 기록은 따로 묶이고 그때로 되돌리거나 지운다 ($code)', (tester) async {
       final t = locale.buildSync();
       final p = t.data.preview;
@@ -620,8 +685,7 @@ void main() {
     final outcome = await ColdStart(
       paths: StorePaths(dir),
       assets: _FileAssets(),
-      appBuild: 1,
-      supportedPackSchema: supportedPackSchema,
+      appBuild: 4,
       connect: openDirect,
       interpreter: (db) async {
         loaded = Network(await NetworkReader(db).read());
@@ -723,6 +787,26 @@ void main() {
     final offer = await backup.offerContents(incoming);
     expect((offer.preview.added, offer.preview.changed, offer.preview.deleted, offer.preview.revived), (1, 1, 1, 0));
     expect(offer.asksFirst, isTrue);
+    // 지금 기록에 ID가 남은 기기의 파일이다
+    expect(offer.preview.unseenDevices, 0);
+    // 처음 보는 기기에서 만든 기록이 든 파일은 그렇게 센다. 이 기기의 사본에서 살린 기록은 세지 않는다 (보안 점검 S06)
+    final foreign = BackupContents(
+      trips: const [],
+      rides: [
+        Ride(
+          rideId: const RideId('theirs'),
+          legs: ride('x', 1, to: picked[1].nodes[1]).legs,
+          datasetVersion: session.pack.edition,
+          createdAt: 1000,
+          updatedAt: clock,
+          deviceId: '다른 기기',
+        ),
+      ],
+      visits: const [],
+    );
+    final strange = await backup.offerContents(foreign);
+    expect((strange.preview.unseenDevices, strange.preview.added, strange.asksFirst), (1, 1, false));
+    expect((await backup.offerContents(foreign, foreign: false)).preview.unseenDevices, 0);
     final changed = offer.rows.first;
     final names = await reader.nodeNames([picked[0].nodes.first, picked[0].nodes.last, middle], lineId: picked[0].line);
     expect(changed.title, book.lines[picked[0].line], reason: '저장된 글자가 아니라 판의 노선 이름이다');

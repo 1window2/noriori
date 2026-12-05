@@ -54,6 +54,8 @@ Future<bool> mergeWithPreview(BuildContext context, WidgetRef ref, MergeOffer of
         ?lead,
         if (offer.revert) t.data.reverted,
         previewCounts(t, offer.preview),
+        // 묻지 않고 합친 병합(새로 들어온 것뿐)도 처음 보는 기기의 파일이었으면 결과에 적는다. 옆의 「되돌리기」로 물린다
+        if (offer.preview.unseenDevices > 0) t.data.preview.unseenDevice,
       ].join(' · ');
       messenger.showSnackBar(
         SnackBar(
@@ -140,6 +142,19 @@ class MergePreviewDialog extends StatelessWidget {
                 ],
               ),
             ),
+            // 처음 보는 기기에서 만든 기록이 들어온다. 남에게 받은 파일일 수 있다 (보안 점검 S06)
+            if (preview.unseenDevices > 0)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: 8,
+                  children: [
+                    Icon(Icons.info_outline, size: 18, color: Theme.of(context).colorScheme.onSurfaceVariant),
+                    Expanded(child: Text(t.unseenDevice, style: text.bodyMedium)),
+                  ],
+                ),
+              ),
             const Divider(height: 1),
             Expanded(
               child: offer.rows.isEmpty

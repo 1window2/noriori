@@ -3819,7 +3819,6 @@
 - {"id": "n_kanmonkaikyo_mekari", "kind": "station", "group": "g_kanmonkaikyo_mekari", "pref": "40"}
 - {"id": "n_akasako", "kind": "station", "group": "g_akasako", "pref": "42"}
 - {"id": "n_sumiyoshi_nagasaki_tram_akasako_branch", "kind": "station", "group": "g_sumiyoshi_nagasaki_tram_akasako_branch", "pref": "42"}
-- {"id": "n_sumiyoshi_nagasaki_tram_nagasaki_tram_main", "kind": "station", "group": "g_sumiyoshi_nagasaki_tram_akasako_branch", "pref": "42"}
 - {"id": "n_showamachidori", "kind": "station", "group": "g_showamachidori", "pref": "42"}
 - {"id": "n_chitosemachi_nagasaki_tram", "kind": "station", "group": "g_chitosemachi_nagasaki_tram", "pref": "42"}
 - {"id": "n_wakabamachi", "kind": "station", "group": "g_wakabamachi", "pref": "42"}

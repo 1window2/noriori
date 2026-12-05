@@ -56,7 +56,6 @@ void main() {
         paths: StorePaths(Directory('${root.path}/app')),
         assets: MemoryAssets(packFiles(root), edition: '2026-11-02'),
         appBuild: 1,
-        supportedPackSchema: 1,
         interpreter: (_) async => StubInterpreter(),
         now: () => DateTime.now().millisecondsSinceEpoch,
         connect: openDirect,

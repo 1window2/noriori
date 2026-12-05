@@ -2,11 +2,10 @@
 # 생성기·컴파일·감사·점검 도구가 함께 쓰는 규칙 값(기준일, 보정 파일 읽기, 거리 식, 문턱, 선로 방식 묶음). 같은 뜻이어야 하는 값은 여기 하나에만 둔다
 # (9회차 A12: compile·gen_wiki·gen_source·gen_n05도 여기 것을 쓴다. 도구마다 따로 식·리터럴을 두지 않는다)
 import json,os,re,math,unicodedata
-from lib import ROOT,lohi
+from lib import ROOT,lohi,per4,MAXD
 _AS=json.load(open(os.path.join(ROOT,'data','overrides','as_of.json'),encoding='utf-8'))
 # 기록 기준일 (DESIGN §4.6). 판 정보(as_of.json)의 floor_date
 FLOOR=_AS.get('floor_date') or '1950-01-01'
-MAXD='9999-12-31'
 
 # ---- 보정 파일
 _OVR={}
@@ -69,10 +68,8 @@ def dhi(v):
     return MAXD if v in (None,'ongoing') else lohi(v)[1]
 def ivl(f,t):
     """EDTF 기간 (시작 가장 이른 날, 시작 가장 늦은 날, 끝 가장 이른 날, 끝 가장 늦은 날). 빈 쪽은 열린 끝. 읽을 수 없으면 None"""
-    try:
-        a=lohi(f) if f else ('0000-01-01','0000-01-01');b=lohi(t) if t else (MAXD,MAXD)
+    try:return per4(f or None,t or None)
     except ValueError:return None
-    return (a[0],a[1],b[0],b[1])
 def may(p,q):
     """두 기간이 겹칠 수 있는가"""
     return bool(p and q) and p[0]<q[3] and q[0]<p[3]
@@ -82,6 +79,39 @@ def must(p,q):
 def ended_before_floor(to):
     """기록 기준일 전에 끝났는가 (끝날은 그날부터 없음)"""
     return dhi(to)<=FLOOR
+# 모호한 날짜 머리말 (10회차 결정 3-5b, docs/research/audit10-schema-design.md §2.4). 위키 연혁·年表의 「1960年頃」「1970年以前」「1985年以降」「時期不詳」을
+# 적힌 해·달로 확정해 읽지 않고 범위로 바꾼다. 개칭 날짜(gen_renames)와 年表의 폐지·휴지 날짜(gen_wiki)가 이 함수 하나를 쓴다
+_FZD=re.compile(r'(\d{4})年(?:\s*[（(][^）)]*[）)])?\s*(?:(\d{1,2})月(?:\s*(\d{1,2})日)?)?')
+# 날짜 바로 뒤에 붙는 꼬리말
+FUZZY_TAIL=re.compile(r'^\s*(?:頃|ごろ|以前|以降|以後|までに|まで)')
+# 날짜를 모른다는 말(해까지 모름)과 달·날만 모른다는 말
+_FZU=re.compile(r'(?:時期|年月日|年代|日付|期日|年)は?(?:不明|不詳)|^\s*(?:不明|不詳)')
+_FZMD=re.compile(r'月日は?(?:不明|不詳)')
+# 날짜 없는 줄의 머리말이 날짜를 달리 말하는가(꼬리말이나 날짜 모름). 맞으면 그 머리말을 fuzzy_date로 읽는다
+FUZZY_WORD=re.compile(r'頃|ごろ|以前|以降|以後|まで|(?:時期|年月日|年代|日付|期日|年|月日)は?(?:不明|不詳)|^\s*(?:不明|不詳)')
+def fuzzy_date(text,y=None,mo=None,d=None):
+    """날짜 머리말 글 → EDTF. y(·mo·d)를 주면 날짜는 그 값이고 글에서는 꼬리말만 읽는다(날짜를 이미 읽었거나 앞 줄의 해를 물려받은 머리말).
+    以前·まで = [..x](x는 적힌 해·달·날의 마지막 날), 以降·以後 = [x..](x는 첫날), 「A年 - B年頃」 = [A..B], 頃·ごろ = 그 해·달(날까지 적힌 頃은 그 달),
+    月日不明 = 그 해, 날짜가 없거나 해까지 모른다는 글(時期不詳·年月日不明) = None. 꼬리말이 없으면 적힌 날짜 그대로다"""
+    text=text or '';norm=unicodedata.normalize('NFKC',text)
+    if y is None:
+        m=_FZD.search(norm)
+        if not m:return None
+        y,mo,d=m.groups()
+    elif _FZU.search(text) and not re.search(r'\d{4}年|\d{1,2}月',norm):return None
+    if _FZMD.search(text):mo=d=None
+    v=y+'-'+(f'{int(mo):02d}' if mo else 'XX')+'-'+(f'{int(d):02d}' if d else 'XX')
+    if re.search(r'以前|まで',text):return f'[..{lohi(v)[1]}]'
+    if re.search(r'以降|以後',text):return f'[{lohi(v)[0]}..]'
+    m=re.search(r'(\d{4})年\s*[-–~～]\s*(\d{4})年(?:頃|ごろ)',text)
+    if m:return f'[{m.group(1)}-01-01..{m.group(2)}-12-31]'
+    if d and re.search(r'頃|ごろ',text):return v[:8]+'XX'
+    return v
+def date_key(d):
+    """개칭 사슬에서 날짜를 줄 세우는 열쇠. 범위는 적힌 날([A..B]·[A..]는 A, [..B]는 B), 그 밖은 모르는 자리를 0으로 둔 글자(달·해만 아는 날짜가 그달·그해의 어느 날보다 앞선다)"""
+    if not d:return ''
+    if not d.startswith('['):return d.replace('X','0')
+    return lohi(d)[1] if d.startswith('[..') else lohi(d)[0]
 
 # ---- 선로 방식 묶음 (compile·감사가 함께 읽는다, DESIGN §2.9). 철도·지하철·노면전차는 같은 바퀴·레일 방식이라 궤간이 같으면 이어질 수 있다
 SYSCLS={'rail':'rail','subway':'rail','tram':'rail','third_rail':'third_rail','agt':'agt','monorail':'monorail','maglev':'maglev','linear':'linear','cable':'cable','rubber_guided':'rubber_guided','guideway_bus':'guideway_bus','trolley':'trolley','bus':'bus'}
@@ -90,12 +120,12 @@ def turn_limit(type_a,type_b):
     return 30 if type_a==type_b=='tram' else 75
 
 # ---- 이름. 글자만 다른 같은 이름(이체자)과 역 꼬리
-VARIANTS=(('ヶ','ケ'),('ヵ','ケ'),('ｹ','ケ'),('之','ノ'),('の','ノ'),('﨑','崎'),('髙','高'),('塚','塚'),('槇','槙'),('渕','淵'),('澤','沢'),('濱','浜'),('瀧','滝'),('條','条'),('龍','竜'),('驛','駅'),('國','国'),('會','会'),('櫻','桜'),('廣','広'),('德','徳'),('諌','諫'),('萠','萌'),('祗','祇'),('嶋','島'))
+# 글자 대응 표와 함수는 lib의 한 벌이다 (10회차 G3-09)
+from lib import VARIANTS
+import lib as _lib
 def variants(s):
-    """표기 차이만 있는 글자를 하나로"""
-    s=unicodedata.normalize('NFKC',s or '')
-    for a,b in VARIANTS:s=s.replace(a,b)
-    return s
+    """표기 차이만 있는 글자를 하나로. 감사의 대조는 한 노선·한 역 안이라 「の」·「ノ」도 같게 본다 (lib.variants no=True)"""
+    return _lib.variants(s,no=True)
 STOP_TAIL=re.compile(r'(仮乗降場|臨時乗降場|仮停車場|仮停留場|臨時駅|仮駅|乗降場|停留場|停留所|停車場|電停|信号場|信号所|駅)$')
 # 임시역 표식 이름(stop_status name)의 꼬리
 MARK_TAIL=re.compile(r'(.+?)(仮乗降場|臨時乗降場|乗降場|仮停車場|仮駅|臨時駅)')

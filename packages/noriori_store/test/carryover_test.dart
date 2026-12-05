@@ -4,10 +4,12 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 /// 승계 켬일 때만 3섹 화면에 국철 시대 폐역과 구선로가 보인다 (DESIGN §2.9 E). 고를 수 있는지는 날짜가 정한다.
 void main() {
   final master = File('../../build/master.sqlite');
-  final skip = master.existsSync() ? null : '판이 없다';
+  final skip = needsPack([master], '판이 없다');
 
   late UserDb db;
   late PackReader reader;

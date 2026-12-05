@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 /// 노선 이름표는 지금 이름을 고른다. 기간이 끝난 옛 이름 행은 지금 이름이 없을 때만 쓴다. 판이 없으면 건너뛴다.
 void main() {
   final master = File('../../build/master.sqlite');
   final names = File('../../build/names.sqlite');
-  final skip = master.existsSync() && names.existsSync() ? null : '판이 없다';
+  final skip = needsPack([master, names], '판이 없다');
 
   test('옛 노선 이름(小本線·大阪市営地下鉄御堂筋線)이 아니라 지금 이름 (감사 3회차 tohoku_2-007)', () async {
     final db = UserDb(openDirect(File(':memory:')));

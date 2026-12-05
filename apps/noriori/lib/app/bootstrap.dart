@@ -58,7 +58,6 @@ Future<AppStart> startApp({bool restoring = false}) async {
     paths: paths,
     assets: const BundlePackAssets(),
     appBuild: int.parse(info.buildNumber),
-    supportedPackSchema: supportedPackSchema,
     interpreter: (db) async {
       final network = Network(await NetworkReader(db).read());
       final language = await readLanguage(SettingStore(db)) ?? LocaleSettings.currentLocale;

@@ -4,24 +4,9 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_core/src/importing/cp932.dart';
 import 'package:test/test.dart';
 
-const ongoing = NetPeriod(
-  fromLo: '1900-01-01',
-  fromHi: '1900-01-01',
-  toLo: DateSpan.maxDate,
-  toHi: DateSpan.maxDate,
-);
-const before2000 = NetPeriod(
-  fromLo: '1900-01-01',
-  fromHi: '1900-01-01',
-  toLo: '2000-01-01',
-  toHi: '2000-01-01',
-);
-const after2000 = NetPeriod(
-  fromLo: '2000-01-01',
-  fromHi: '2000-01-01',
-  toLo: DateSpan.maxDate,
-  toHi: DateSpan.maxDate,
-);
+const ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+const before2000 = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2000-01-01', toHi: '2000-01-01');
+const after2000 = NetPeriod.fromRow(fromLo: '2000-01-01', fromHi: '2000-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
 NetRoute route(String id, String line, String role, String from, String to, {bool closed = false}) =>
     NetRoute(

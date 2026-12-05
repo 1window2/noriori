@@ -1,5 +1,5 @@
 {
-"설명": "동결 전 공개 ID 개명과 합친 노드의 옛 ID (DESIGN §2.10, 2회차 결정 U12). rename: 생성기(gen_source)가 id_map의 공개 ID를 new로 바꿔 낸다. merge: 같은 역 노드 합치기(hand_tables SAME_NODE)로 사라진 ID. 두 종류 모두 컴파일이 id_redirect 행(old → new)으로 낸다. ID 규칙(ARCHITECTURE §4.2): 영어 이름, 겹칠 때만 회사 약칭·노선 이름 꼬리. key: 구조를 바꿔 새로 생긴 내부 키(노선을 합쳐 생긴 지선 계통 등)에 옛 공개 ID를 준다(계통 ID 유지). line·route 옛 ID는 merge 행(old → 새 노선·계통)으로 id_redirect",
+"설명": "동결 전 공개 ID 개명과 합친 노드의 옛 ID (DESIGN §2.10, 2회차 결정 U12). 새 공개 ID는 data/ids/id_map.json에 이미 들어 있어 생성기는 이 표를 읽지 않는다(10회차 W4). rename: 개명 전 ID(old) → 새 ID(new). merge: 같은 역 노드 합치기(hand_tables SAME_NODE)로 사라진 ID. 감사(audit_db)는 기준판의 옛 ID를 이 표로 옮겨 보고, 열람 전용 ID 생성(gen_extra)은 old를 새 항목에 다시 주지 않는다. ID 규칙(ARCHITECTURE §4.2): 영어 이름, 겹칠 때만 회사 약칭·노선 이름 꼬리",
 "rows": [
 {
 "kind": "rename",
@@ -44,106 +44,10 @@
 "why": "京福 丸岡線 西長田를 三国芦原線 西長田(지금 西長田ゆりの里)와 한 노드로 합침(hand_tables SAME_NODE, 3회차 chubu_2-15)"
 },
 {
-"kind": "key",
-"key": "r_soubuhonsen_100017401",
-"new": "r_shinkin_line",
-"why": "新金線을 総武本線의 지선 계통으로 옮김(3회차 kanto_3-21). 계통 ID는 그대로"
-},
-{
 "kind": "merge",
 "old": "l_shinkin_line",
 "new": "l_sobu_main_line",
 "why": "新金貨物線 노선을 総武本線에 합침(지선 계통 r_shinkin_line, 3회차 kanto_3-21)"
-},
-{
-"kind": "key",
-"key": "r_betsudaisen_99df75f_n05ac063c",
-"new": "r_betsudai_line_beppu_ekimae_branch",
-"why": "같은 노선의 토막·지선·옛 선로 항목을 부모 노선의 계통으로 합침(gen_n05 부모 항목 규칙, 3회차 K30·kyushu_1-008·tohoku_1-005·tohoku_1-006·kyushu_1-009). 계통 ID는 그대로"
-},
-{
-"kind": "key",
-"key": "r_chikabumisen_908675f_n05f89d19",
-"new": "r_chikabumi_line_hokkaidojinjamae_keibajokitaguchimae",
-"why": "같은 노선의 토막·지선·옛 선로 항목을 부모 노선의 계통으로 합침(gen_n05 부모 항목 규칙, 3회차 K30·kyushu_1-008·tohoku_1-005·tohoku_1-006·kyushu_1-009). 계통 ID는 그대로"
-},
-{
-"kind": "key",
-"key": "r_fukuitetsudouseihosen_42220_n0539e036",
-"new": "r_seiho_line_sabae_echizen_hirai",
-"why": "같은 노선의 토막·지선·옛 선로 항목을 부모 노선의 계통으로 합침(gen_n05 부모 항목 규칙, 3회차 K30·kyushu_1-008·tohoku_1-005·tohoku_1-006·kyushu_1-009). 옛 계통 ID r_seihosensabaeechizenhirai는 영어 이름 규칙 밖이라 새 ID로 바꾸고 id_redirect"
-},
-{
-"kind": "key",
-"key": "r_iizakatousen_40210_n05ea869a",
-"new": "r_iizakahigashi_line_seikogakuimmae_date_ekimae",
-"why": "같은 노선의 토막·지선·옛 선로 항목을 부모 노선의 계통으로 합침(gen_n05 부모 항목 규칙, 3회차 K30·kyushu_1-008·tohoku_1-005·tohoku_1-006·kyushu_1-009). 계통 ID는 그대로"
-},
-{
-"kind": "key",
-"key": "r_ishikisen_30150_n05505ad2",
-"new": "r_ishiki_line_shinshoin_ishiki_old_route",
-"why": "같은 노선의 토막·지선·옛 선로 항목을 부모 노선의 계통으로 합침(gen_n05 부모 항목 규칙, 3회차 K30·kyushu_1-008·tohoku_1-005·tohoku_1-006·kyushu_1-009). 계통 ID는 그대로"
-},
-{
-"kind": "key",
-"key": "r_junkansen_10160_n057c183b",
-"new": "r_loop_line_hakatachikkomae_chidoribashi",
-"why": "같은 노선의 토막·지선·옛 선로 항목을 부모 노선의 계통으로 합침(gen_n05 부모 항목 규칙, 3회차 K30·kyushu_1-008·tohoku_1-005·tohoku_1-006·kyushu_1-009). 계통 ID는 그대로"
-},
-{
-"kind": "key",
-"key": "r_junkansen_10160_n05d354c3",
-"new": "r_loop_line_old_route",
-"why": "같은 노선의 토막·지선·옛 선로 항목을 부모 노선의 계통으로 합침(gen_n05 부모 항목 규칙, 3회차 K30·kyushu_1-008·tohoku_1-005·tohoku_1-006·kyushu_1-009). 계통 ID는 그대로"
-},
-{
-"kind": "key",
-"key": "r_junkansen_30040_n05141969",
-"new": "r_loop_line_kakyoin_sendai_ekimae",
-"why": "같은 노선의 토막·지선·옛 선로 항목을 부모 노선의 계통으로 합침(gen_n05 부모 항목 규칙, 3회차 K30·kyushu_1-008·tohoku_1-005·tohoku_1-006·kyushu_1-009). 계통 ID는 그대로"
-},
-{
-"kind": "key",
-"key": "r_meitetsugifushinaisen_10100_n058d3778",
-"new": "r_gifushinai_line_chusetsu_branch",
-"why": "같은 노선의 토막·지선·옛 선로 항목을 부모 노선의 계통으로 합침(gen_n05 부모 항목 규칙, 3회차 K30·kyushu_1-008·tohoku_1-005·tohoku_1-006·kyushu_1-009). 계통 ID는 그대로"
-},
-{
-"kind": "key",
-"key": "r_nanbokusen_964c4c5_n051d66a1",
-"new": "r_namboku_line_midosuji_branch",
-"why": "같은 노선의 토막·지선·옛 선로 항목을 부모 노선의 계통으로 합침(gen_n05 부모 항목 규칙, 3회차 K30·kyushu_1-008·tohoku_1-005·tohoku_1-006·kyushu_1-009). 계통 ID는 그대로"
-},
-{
-"kind": "key",
-"key": "r_nishiyonchoumesen_30010_4",
-"new": "r_nishiyonchome_line_nishi_4_chome_mitsukoshimae",
-"why": "같은 노선의 토막·지선·옛 선로 항목을 부모 노선의 계통으로 합침(gen_n05 부모 항목 규칙, 3회차 K30·kyushu_1-008·tohoku_1-005·tohoku_1-006·kyushu_1-009). 계통 ID는 그대로"
-},
-{
-"kind": "key",
-"key": "r_obihirobusen_9eab3d2_n0525c668",
-"new": "r_obihirobu_line_obihiroodori_branch",
-"why": "같은 노선의 토막·지선·옛 선로 항목을 부모 노선의 계통으로 합침(gen_n05 부모 항목 규칙, 3회차 K30·kyushu_1-008·tohoku_1-005·tohoku_1-006·kyushu_1-009). 계통 ID는 그대로"
-},
-{
-"kind": "key",
-"key": "r_oshikirisen_30080_n05cf3206",
-"new": "r_oshikiri_line_yanagibashi_shimacho",
-"why": "같은 노선의 토막·지선·옛 선로 항목을 부모 노선의 계통으로 합침(gen_n05 부모 항목 규칙, 3회차 K30·kyushu_1-008·tohoku_1-005·tohoku_1-006·kyushu_1-009). 계통 ID는 그대로"
-},
-{
-"kind": "key",
-"key": "r_toukousen_30080_n05452f14",
-"new": "r_toko_line_takatsuji_takiko",
-"why": "같은 노선의 토막·지선·옛 선로 항목을 부모 노선의 계통으로 합침(gen_n05 부모 항목 규칙, 3회차 K30·kyushu_1-008·tohoku_1-005·tohoku_1-006·kyushu_1-009). 계통 ID는 그대로"
-},
-{
-"kind": "key",
-"key": "r_uedakoutsuusanadasoehisen_40270_n051a8d53",
-"new": "r_sanadasoehi_line_soehi_branch",
-"why": "같은 노선의 토막·지선·옛 선로 항목을 부모 노선의 계통으로 합침(gen_n05 부모 항목 규칙, 3회차 K30·kyushu_1-008·tohoku_1-005·tohoku_1-006·kyushu_1-009). 계통 ID는 그대로"
 },
 {
 "kind": "merge",
@@ -294,12 +198,6 @@
 "old": "n_kansai_airport_nankai",
 "new": "n_kansai_airport",
 "why": "사업자별로 나뉜 공용 선로의 같은 역을 한 노드로(hand_tables SHARED_TRACK, 2회차 결정 U03, 3회차 kanto_2-007)"
-},
-{
-"kind": "key",
-"key": "r_shimizushinaisen_42030_n057c67cb",
-"new": "r_shimizushinai_line_nishikubo_sodeshi_old_route",
-"why": "清水市内線 西久保–袖師 旧線을 清水市内線의 계통으로 합침(3회차 K30). 계통 ID는 그대로"
 },
 {
 "kind": "merge",
@@ -1153,20 +1051,101 @@
 "new": "a_hirasawa",
 "why": "열람 전용 平沢: 그 역의 읽기 ひらさわ를 근거(archive_fix·node_fix 행의 why)로 찾아 자리 ID(DESIGN §2.10)가 읽기 로마자 ID로 바뀜 (10회차 D3 2026-11-16)"
 },
-{"kind": "rename", "old": "a_kitagata_jono_nishi_nippon_second", "new": "a_kitagata_mihagino_katano_nishi_nippon", "why": "北方線 片野本町: 앞뒤 역(三萩野–片野)을 채워 자리 ID가 바뀜 (위키 西鉄北九州線 rev111613506 노선도 구획; 10회차 G2 2026-11-16, audit4 kyushu_1-005~007)"},
-{"kind": "rename", "old": "a_kitagata_jono_nishi_nippon_third", "new": "a_edamitsu_saiwaimachi_aso", "why": "郡道筋: 北方線이 아니라 枝光線(幸町–浅生) 정류장이라 옮겨 자리 ID가 바뀜 (위키 西鉄北九州線 rev111613506 노선도 구획; 10회차 G2 2026-11-16, audit4 kyushu_1-005~007)"},
-{"kind": "rename", "old": "a_kitagata_jono_nishi_nippon_fourth", "new": "a_kitagata_jono_nishi_nippon_kitagatashakomae", "why": "北方線 記念館前: 뒤 역(北方車庫前)·km 3.5를 채워 자리 ID가 바뀜 (위키 西鉄北九州線 rev111613506 노선도 구획; 10회차 G2 2026-11-16, audit4 kyushu_1-005~007)"},
-{"kind": "rename", "old": "a_kitakyushu_moji_nishi_nippon_okura", "new": "a_kitakyushu_uomachi_muromachi", "why": "北九州線 勝山橋: 門司–大蔵가 아니라 魚町–室町 사이라 자리 ID가 바뀜 (위키 西鉄北九州線 rev111613506 노선도 구획; 10회차 G2 2026-11-16, audit4 kyushu_1-005~007)"},
-{"kind": "merge", "old": "a_kitakyushu_orio_nishi_nippon", "new": "a_kitagata_mihagino_katano_nishi_nippon", "why": "北九州線 계통 끝 折尾 뒤로 번진 片野本町 중복이 빠짐(北方線 행이 맡음) (위키 西鉄北九州線 rev111613506 노선도 구획; 10회차 G2 2026-11-16, audit4 kyushu_1-005~007)"},
-{"kind": "merge", "old": "a_kitakyushu_orio_nishi_nippon_second", "new": "a_kitagata_jono_nishi_nippon_kitagatashakomae", "why": "北九州線 계통 끝 折尾 뒤로 번진 記念館前 중복이 빠짐(北方線 행이 맡음) (위키 西鉄北九州線 rev111613506 노선도 구획; 10회차 G2 2026-11-16, audit4 kyushu_1-005~007)"},
-{"kind": "merge", "old": "a_kitakyushu_orio_nishi_nippon_third", "new": "a_edamitsu_saiwaimachi_aso", "why": "北九州線 계통 끝 折尾 뒤로 번진 郡道筋 중복이 빠짐(枝光線 행이 맡음) (위키 西鉄北九州線 rev111613506 노선도 구획; 10회차 G2 2026-11-16, audit4 kyushu_1-005~007)"},
-{"kind": "rename", "old": "a_hosshoji_electric_railway_hosshoji_second", "new": "a_yoichidani", "why": "与一谷: 法勝寺電鉄 母里支線 역(위키 日ノ丸自動車法勝寺電鉄線 rev109457516 「猪小路 - 母里間にはかつて与一谷・不動尊の各駅が存在した」)을 本線 法勝寺 뒤에서 열람 전용 노선 母里線으로 옮겨 자리 ID(a_<노선>_<앞 역>)가 바뀜 (11회차 S2 2026-11-16, audit4 chugoku_shikoku_1-014)"},
-{"kind": "rename", "old": "a_hosshoji_electric_railway_hosshoji", "new": "a_fudouson", "why": "不動尊: 法勝寺電鉄 母里支線 역(위키 日ノ丸自動車法勝寺電鉄線 rev109457516 「猪小路 - 母里間にはかつて与一谷・不動尊の各駅が存在した」)을 本線 法勝寺 뒤에서 열람 전용 노선 母里線으로 옮겨 자리 ID(a_<노선>_<앞 역>)가 바뀜 (11회차 S2 2026-11-16, audit4 chugoku_shikoku_1-014)"},
-{"kind": "merge", "old": "n_zeze_kojaku", "new": "n_zeze", "why": "江若 膳所 노드는 江若 열차가 乗り入れ한 国鉄 膳所(같은 역). 膳所–浜大津을 국철 지선 계통으로 옮겨 江若 노선에서 빠짐 (11회차 R 확정·S2 2026-11-16)"},
-{"kind": "rename", "old": "a_hosshoji_electric_railway_hosshoji_third", "new": "a_hara", "why": "原: 法勝寺電鉄 母里支線 역(위키 日ノ丸自動車法勝寺電鉄線 rev109457516 母里支線 노선도 「0.8 原駅」). 노선도 지선 규칙(2026-11-20)이 本線 法勝寺 뒤에서 열람 전용 노선 母里線(阿賀에서 갈라짐)으로 옮겨 자리 ID가 바뀜"},
-{"kind": "rename", "old": "n_saigo", "new": "n_nishigo", "why": "仙北鉄道 登米線 西郷: 읽기 にしごう(鉄道省『鉄道停車場一覧』昭和9年 「西鄕 にしがう」, node_fix 근거). 공개 ID가 さいごう 가정이라 읽기에 맞춤 (5회차 2026-11-23)"},
-{"kind": "rename", "old": "a_mori_aga", "new": "a_yoichidani", "why": "与一谷: 5회차 읽기(よいちだに) 반영으로 자리 ID를 읽기 ID로 다시 매김. 앞선 개명 행의 새 ID도 이 ID로 고침 (5회차 2026-11-23)"},
-{"kind": "rename", "old": "a_mori_aga_second", "new": "a_fudouson", "why": "不動尊: 5회차 읽기(ふどうそん) 반영으로 자리 ID를 읽기 ID로 다시 매김. 앞선 개명 행의 새 ID도 이 ID로 고침 (5회차 2026-11-23)"},
-{"kind": "rename", "old": "a_mori_aga_third", "new": "a_hara", "why": "原: 5회차 읽기(はら) 반영으로 자리 ID를 읽기 ID로 다시 매김. 앞선 개명 행의 새 ID도 이 ID로 고침 (5회차 2026-11-23)"}
+{
+"kind": "rename",
+"old": "a_kitagata_jono_nishi_nippon_second",
+"new": "a_kitagata_mihagino_katano_nishi_nippon",
+"why": "北方線 片野本町: 앞뒤 역(三萩野–片野)을 채워 자리 ID가 바뀜 (위키 西鉄北九州線 rev111613506 노선도 구획; 10회차 G2 2026-11-16, audit4 kyushu_1-005~007)"
+},
+{
+"kind": "rename",
+"old": "a_kitagata_jono_nishi_nippon_third",
+"new": "a_edamitsu_saiwaimachi_aso",
+"why": "郡道筋: 北方線이 아니라 枝光線(幸町–浅生) 정류장이라 옮겨 자리 ID가 바뀜 (위키 西鉄北九州線 rev111613506 노선도 구획; 10회차 G2 2026-11-16, audit4 kyushu_1-005~007)"
+},
+{
+"kind": "rename",
+"old": "a_kitagata_jono_nishi_nippon_fourth",
+"new": "a_kitagata_jono_nishi_nippon_kitagatashakomae",
+"why": "北方線 記念館前: 뒤 역(北方車庫前)·km 3.5를 채워 자리 ID가 바뀜 (위키 西鉄北九州線 rev111613506 노선도 구획; 10회차 G2 2026-11-16, audit4 kyushu_1-005~007)"
+},
+{
+"kind": "rename",
+"old": "a_kitakyushu_moji_nishi_nippon_okura",
+"new": "a_kitakyushu_uomachi_muromachi",
+"why": "北九州線 勝山橋: 門司–大蔵가 아니라 魚町–室町 사이라 자리 ID가 바뀜 (위키 西鉄北九州線 rev111613506 노선도 구획; 10회차 G2 2026-11-16, audit4 kyushu_1-005~007)"
+},
+{
+"kind": "merge",
+"old": "a_kitakyushu_orio_nishi_nippon",
+"new": "a_kitagata_mihagino_katano_nishi_nippon",
+"why": "北九州線 계통 끝 折尾 뒤로 번진 片野本町 중복이 빠짐(北方線 행이 맡음) (위키 西鉄北九州線 rev111613506 노선도 구획; 10회차 G2 2026-11-16, audit4 kyushu_1-005~007)"
+},
+{
+"kind": "merge",
+"old": "a_kitakyushu_orio_nishi_nippon_second",
+"new": "a_kitagata_jono_nishi_nippon_kitagatashakomae",
+"why": "北九州線 계통 끝 折尾 뒤로 번진 記念館前 중복이 빠짐(北方線 행이 맡음) (위키 西鉄北九州線 rev111613506 노선도 구획; 10회차 G2 2026-11-16, audit4 kyushu_1-005~007)"
+},
+{
+"kind": "merge",
+"old": "a_kitakyushu_orio_nishi_nippon_third",
+"new": "a_edamitsu_saiwaimachi_aso",
+"why": "北九州線 계통 끝 折尾 뒤로 번진 郡道筋 중복이 빠짐(枝光線 행이 맡음) (위키 西鉄北九州線 rev111613506 노선도 구획; 10회차 G2 2026-11-16, audit4 kyushu_1-005~007)"
+},
+{
+"kind": "rename",
+"old": "a_hosshoji_electric_railway_hosshoji_second",
+"new": "a_yoichidani",
+"why": "与一谷: 法勝寺電鉄 母里支線 역(위키 日ノ丸自動車法勝寺電鉄線 rev109457516 「猪小路 - 母里間にはかつて与一谷・不動尊の各駅が存在した」)을 本線 法勝寺 뒤에서 열람 전용 노선 母里線으로 옮겨 자리 ID(a_<노선>_<앞 역>)가 바뀜 (11회차 S2 2026-11-16, audit4 chugoku_shikoku_1-014)"
+},
+{
+"kind": "rename",
+"old": "a_hosshoji_electric_railway_hosshoji",
+"new": "a_fudouson",
+"why": "不動尊: 法勝寺電鉄 母里支線 역(위키 日ノ丸自動車法勝寺電鉄線 rev109457516 「猪小路 - 母里間にはかつて与一谷・不動尊の各駅が存在した」)을 本線 法勝寺 뒤에서 열람 전용 노선 母里線으로 옮겨 자리 ID(a_<노선>_<앞 역>)가 바뀜 (11회차 S2 2026-11-16, audit4 chugoku_shikoku_1-014)"
+},
+{
+"kind": "merge",
+"old": "n_zeze_kojaku",
+"new": "n_zeze",
+"why": "江若 膳所 노드는 江若 열차가 乗り入れ한 国鉄 膳所(같은 역). 膳所–浜大津을 국철 지선 계통으로 옮겨 江若 노선에서 빠짐 (11회차 R 확정·S2 2026-11-16)"
+},
+{
+"kind": "rename",
+"old": "a_hosshoji_electric_railway_hosshoji_third",
+"new": "a_hara",
+"why": "原: 法勝寺電鉄 母里支線 역(위키 日ノ丸自動車法勝寺電鉄線 rev109457516 母里支線 노선도 「0.8 原駅」). 노선도 지선 규칙(2026-11-20)이 本線 法勝寺 뒤에서 열람 전용 노선 母里線(阿賀에서 갈라짐)으로 옮겨 자리 ID가 바뀜"
+},
+{
+"kind": "rename",
+"old": "n_saigo",
+"new": "n_nishigo",
+"why": "仙北鉄道 登米線 西郷: 읽기 にしごう(鉄道省『鉄道停車場一覧』昭和9年 「西鄕 にしがう」, node_fix 근거). 공개 ID가 さいごう 가정이라 읽기에 맞춤 (5회차 2026-11-23)"
+},
+{
+"kind": "rename",
+"old": "a_mori_aga",
+"new": "a_yoichidani",
+"why": "与一谷: 5회차 읽기(よいちだに) 반영으로 자리 ID를 읽기 ID로 다시 매김. 앞선 개명 행의 새 ID도 이 ID로 고침 (5회차 2026-11-23)"
+},
+{
+"kind": "rename",
+"old": "a_mori_aga_second",
+"new": "a_fudouson",
+"why": "不動尊: 5회차 읽기(ふどうそん) 반영으로 자리 ID를 읽기 ID로 다시 매김. 앞선 개명 행의 새 ID도 이 ID로 고침 (5회차 2026-11-23)"
+},
+{
+"kind": "rename",
+"old": "a_mori_aga_third",
+"new": "a_hara",
+"why": "原: 5회차 읽기(はら) 반영으로 자리 ID를 읽기 ID로 다시 매김. 앞선 개명 행의 새 ID도 이 ID로 고침 (5회차 2026-11-23)"
+},
+{
+"kind": "merge",
+"old": "n_sumiyoshi_nagasaki_tram_nagasaki_tram_main",
+"new": "n_sumiyoshi_nagasaki_tram_akasako_branch",
+"why": "長崎電気軌道 住吉: 本線 끝과 赤迫支線 끝을 한 노드로 합침(hand_tables SAME_NODE 「長崎電気軌道:本線|長崎電気軌道:赤迫支線」, 8회차 D37, 10회차 2026-12-05). 남는 ID는 같은 역 묶음 ID(g_sumiyoshi_nagasaki_tram_akasako_branch)와 같은 쪽"
+}
 ]
 }

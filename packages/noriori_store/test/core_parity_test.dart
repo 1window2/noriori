@@ -5,11 +5,13 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 /// 실제 판으로 core가 파이썬 기준(`tools/appsim.py`)과 같은지 본다. 대조표는 `tools/core_fixture.py`가 만든다.
 void main() {
   final fixture = File('../../build/core_fixture.json');
   final masterFile = File('../../build/master.sqlite');
-  final skip = fixture.existsSync() && masterFile.existsSync() ? null : '대조표가 없다';
+  final skip = needsPack([fixture, masterFile], '대조표가 없다');
 
   late Network network;
   late Map<String, Object?> table;
@@ -20,7 +22,8 @@ void main() {
     final db = UserDb(openDirect(File(':memory:')));
     final dir = masterFile.absolute.parent.path;
     await db.customStatement("ATTACH 'file:$dir/master.sqlite?mode=ro&immutable=1' AS master");
-    network = Network(await NetworkReader(db, periodKm: false).read());
+    // 기간 km도 함께 본다: 대조표가 그날 km로 거리를 적는다 (10회차 사용자 결정 6, tools/core_fixture.py)
+    network = Network(await NetworkReader(db).read());
     await db.close();
   });
 

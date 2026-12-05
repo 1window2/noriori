@@ -1,12 +1,7 @@
 import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
-const ongoing = NetPeriod(
-  fromLo: '1900-01-01',
-  fromHi: '1900-01-01',
-  toLo: DateSpan.maxDate,
-  toHi: DateSpan.maxDate,
-);
+const ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
 NetStop stop(String routeId, int seq, String node, {bool shown = true}) => NetStop(
       routeId: routeId,
@@ -34,8 +29,7 @@ NetUnit unit(int n, String edge, String line, int meters) => NetUnit(
       edgeId: edge,
       meters: meters,
       normal: true,
-      dateLo: '1900-01-01',
-      dateHi: DateSpan.maxDate,
+      period: const NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),
     );
 
 /// 곧은 노선 a-b-h-c-d. h는 숨은 분기점이고 m 노선이 h-p로 이어진다.
@@ -102,7 +96,7 @@ Network sample() {
   );
 }
 
-NetPeriod between(String from, String to) => NetPeriod(fromLo: from, fromHi: from, toLo: to, toHi: to);
+NetPeriod between(String from, String to) => NetPeriod.fromRow(fromLo: from, fromHi: from, toLo: to, toHi: to);
 
 /// 열린 노선 e-f-g-k. f-g는 1970년에 옛 역 o를 거치던 선로에서 옮겼고, e-f는 1980년에 열었다.
 /// 날짜 없는 e→k는 e-f와 함께 있던 날이 있는 새 선로 하나로 펼쳐진다 (中央本線 田立과 みどり湖의 모양).

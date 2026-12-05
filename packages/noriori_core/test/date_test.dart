@@ -40,27 +40,24 @@ void main() {
 
   group('normalizeRideDate', () {
     test('기준일 앞은 날짜 모름', () {
-      expect(normalizeRideDate(DateSpan.parse('1949-12-31')), isNull);
-      expect(normalizeRideDate(DateSpan.parse('1950-01-01')), isNotNull);
+      expect(normalizeRideDate(DateSpan.parse('1949-12-31'), floor: defaultFloorDate), isNull);
+      expect(normalizeRideDate(DateSpan.parse('1950-01-01'), floor: defaultFloorDate), isNotNull);
     });
 
     test('범위가 기준일에 걸쳐도 날짜 모름', () {
-      expect(normalizeRideDate(DateSpan.parse('1949-XX-XX')), isNull);
-      expect(normalizeRideDate(DateSpan.parse('194X-XX-XX')), isNull);
-      expect(normalizeRideDate(DateSpan.parse('1950-XX-XX')), isNotNull);
-      expect(normalizeRideDate(DateSpan.parse('195X-XX-XX')), isNotNull);
+      expect(normalizeRideDate(DateSpan.parse('1949-XX-XX'), floor: defaultFloorDate), isNull);
+      expect(normalizeRideDate(DateSpan.parse('194X-XX-XX'), floor: defaultFloorDate), isNull);
+      expect(normalizeRideDate(DateSpan.parse('1950-XX-XX'), floor: defaultFloorDate), isNotNull);
+      expect(normalizeRideDate(DateSpan.parse('195X-XX-XX'), floor: defaultFloorDate), isNotNull);
     });
   });
 
-  group('stateOn', () {
+  group('stateOfPeriod', () {
     const open = '1950-06-01';
     const close = '2000-06-01';
-    PeriodState on(String? d) => stateOn(
+    PeriodState on(String? d) => stateOfPeriod(
           d == null ? null : DateSpan.parse(d),
-          fromLo: open,
-          fromHi: open,
-          toLo: close,
-          toHi: close,
+          const NetPeriod.fromRow(fromLo: open, fromHi: open, toLo: close, toHi: close),
         );
 
     test('날짜 없음', () => expect(on(null), PeriodState.unknown));
@@ -79,16 +76,16 @@ void main() {
       expect(on('195X-XX-XX'), PeriodState.maybe);
       expect(on('2000-XX-XX'), PeriodState.maybe);
     });
-    test('개업일 모름', () {
-      expect(stateOn(DateSpan.parse('1985-05-01')), PeriodState.maybe);
+    test('개업일을 범위로만 알면 그 범위 안은 maybe', () {
+      const period = NetPeriod.fromRow(fromLo: NetPeriod.minDate, fromHi: '1990-01-01', toLo: close, toHi: close);
+      expect(stateOfPeriod(DateSpan.parse('1985-05-01'), period), PeriodState.maybe);
+      expect(stateOfPeriod(DateSpan.parse('1995-05-01'), period), PeriodState.yes);
     });
     test('폐지일 불확실', () {
       expect(
-        stateOn(
+        stateOfPeriod(
           DateSpan.parse('1985-XX-XX'),
-          fromLo: open,
-          toLo: '1985-01-01',
-          toHi: '1986-12-31',
+          const NetPeriod.fromRow(fromLo: open, fromHi: open, toLo: '1985-01-01', toHi: '1986-12-31'),
         ),
         PeriodState.maybe,
       );
@@ -140,9 +137,10 @@ void main() {
   });
 
   test('기준일에 끝난 것은 그 전에 있던 것이다', () {
-    expect(endsBeforeFloor('1950-01-01'), isTrue);
-    expect(endsBeforeFloor('1950-01-02'), isFalse);
-    expect(endsBeforeFloor(null), isFalse);
+    expect(endsBeforeFloor('1950-01-01', floor: defaultFloorDate), isTrue);
+    expect(endsBeforeFloor('1950-01-02', floor: defaultFloorDate), isFalse);
+    // 기준일은 팩이 정한다. 다른 기준일이면 답도 따라간다
+    expect(endsBeforeFloor('1950-01-02', floor: '1960-01-01'), isTrue);
   });
 
   test('하루 전 날짜', () {

@@ -93,7 +93,7 @@ def transfer(d):
         d.execute("update edge_attr set valid_to='2026-10-01',valid_to_lo='2026-10-01',valid_to_hi='2026-10-01' where edge_id=? and line_id='l_sassho_line'",(e,))
         d.execute("update denominator_unit set valid_to='2026-10-01' where edge_id=? and carryover='off'",(e,))
         for (ky,) in d.execute("select unit_key from denominator_unit where edge_id=? and carryover='off'",(e,)).fetchall():
-            cs=tcols(d,'denominator_unit');fix={'unit_key':'?','class':"'normal'",'valid_from':"'2026-10-01'",'valid_to':"'ongoing'",'date_lo':"'2026-10-01'",'date_hi':"'9999-12-31'",'certainty':"'certain'"}
+            cs=tcols(d,'denominator_unit');fix={'unit_key':'?','class':"'normal'",'valid_from':"'2026-10-01'",'valid_from_lo':"'2026-10-01'",'valid_from_hi':"'2026-10-01'",'valid_to':"'ongoing'",'valid_to_lo':"'9999-12-31'",'valid_to_hi':"'9999-12-31'",'certainty':"'certain'"}
             d.execute(f"insert into denominator_unit({','.join(cs)}) select {','.join(fix.get(c,c) for c in cs)} from denominator_unit where unit_key=?",('c_newsector:'+e,ky))
     d.execute("update route_stop set valid_to='2026-10-01',valid_to_lo='2026-10-01',valid_to_hi='2026-10-01' where route_id='r_sassho_line'")
 for n,f in (('split',split),('relocate',relocate),('reverse',reverse),('closure',closure),('tomb',tomb),('transfer',transfer)):pack(n,f)

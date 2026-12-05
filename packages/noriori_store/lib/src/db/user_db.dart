@@ -5,19 +5,61 @@ import 'tables.dart';
 part 'user_db.g.dart';
 
 /// 앱이 아는 `user.sqlite` 스키마 버전.
-const userSchemaVersion = 1;
+///
+/// 2(2026-12-04): 외래 키 2개(`ride_leg.ride_id`, `ride.trip_id`)를 선언하고 쓰지 않던 `photo` 표를 뺐다.
+const userSchemaVersion = 2;
 
 /// 한 버전을 올리는 단계. 원본 테이블만 다룬다. 캐시는 마이그레이션하지 않고 다시 만든다.
+///
+/// 단계는 그 버전의 표 꼴을 SQL로 못 박아 적는다. 드리프트의 표 정의를 빌리면 뒤의 버전이
+/// 열을 더했을 때 앞 단계의 결과가 달라진다. 백업을 올리는 단계(`backupSteps`)와 한 쌍으로 넣는다.
 typedef SchemaStep = Future<void> Function(UserDb db, Migrator migrator);
 
 /// `from`에서 `from + 1`로 올리는 단계들.
-const Map<int, SchemaStep> schemaSteps = {};
+const Map<int, SchemaStep> schemaSteps = {1: _declareForeignKeys};
+
+/// 1 → 2. 외래 키는 있는 표에 덧붙일 수 없어 `ride`와 `ride_leg`를 다시 만든다.
+///
+/// 없는 여정을 가리키던 기록은 묶음만 풀고, 기록 없는 구간은 옮기지 않는다(읽는 곳이 없던 행이다).
+/// 인덱스는 표와 함께 사라지고 열 때 다시 생긴다([recordIndexes]).
+Future<void> _declareForeignKeys(UserDb db, Migrator migrator) async {
+  const rideColumns = 'id, created_at, updated_at, deleted_at, device_id, trip_id, date_input, times, train_name, '
+      'car_no, note, service_id, transfer_nodes, from_alighted, to_alighted, dataset_version, import_source, import_raw';
+  const legColumns = 'ride_id, seq, line_id, route_id, from_node, to_node, direction, resolve_as_of, resolve_unknown, '
+      'line_label, from_label, to_label';
+  for (final statement in [
+    'CREATE TABLE "ride_v2" ("id" TEXT NOT NULL, "created_at" INTEGER NOT NULL, "updated_at" INTEGER NOT NULL, '
+        '"deleted_at" INTEGER NULL, "device_id" TEXT NOT NULL, '
+        '"trip_id" TEXT NULL REFERENCES trip (id) ON DELETE SET NULL, "date_input" TEXT NULL, "times" TEXT NULL, '
+        '"train_name" TEXT NULL, "car_no" TEXT NULL, "note" TEXT NULL, "service_id" TEXT NULL, '
+        '"transfer_nodes" TEXT NOT NULL DEFAULT \'[]\', '
+        '"from_alighted" INTEGER NOT NULL CHECK ("from_alighted" IN (0, 1)), '
+        '"to_alighted" INTEGER NOT NULL CHECK ("to_alighted" IN (0, 1)), "dataset_version" TEXT NOT NULL, '
+        '"import_source" TEXT NULL, "import_raw" TEXT NULL, PRIMARY KEY ("id"))',
+    'INSERT INTO ride_v2 ($rideColumns) SELECT ${rideColumns.replaceFirst('trip_id', '(SELECT t.id FROM trip t WHERE t.id = ride.trip_id)')} '
+        'FROM ride ORDER BY rowid',
+    'DROP TABLE ride',
+    'ALTER TABLE ride_v2 RENAME TO ride',
+    'CREATE TABLE "ride_leg_v2" ("ride_id" TEXT NOT NULL REFERENCES ride (id) ON DELETE CASCADE, '
+        '"seq" INTEGER NOT NULL, "line_id" TEXT NOT NULL, "route_id" TEXT NOT NULL, "from_node" TEXT NOT NULL, '
+        '"to_node" TEXT NOT NULL, "direction" TEXT NULL, "resolve_as_of" TEXT NULL, '
+        '"resolve_unknown" INTEGER NOT NULL CHECK ("resolve_unknown" IN (0, 1)), "line_label" TEXT NOT NULL, '
+        '"from_label" TEXT NOT NULL, "to_label" TEXT NOT NULL, PRIMARY KEY ("ride_id", "seq"))',
+    'INSERT INTO ride_leg_v2 ($legColumns) SELECT $legColumns FROM ride_leg '
+        'WHERE ride_id IN (SELECT id FROM ride) ORDER BY rowid',
+    'DROP TABLE ride_leg',
+    'ALTER TABLE ride_leg_v2 RENAME TO ride_leg',
+    'DROP TABLE IF EXISTS photo',
+  ]) {
+    await db.customStatement(statement);
+  }
+}
 
 /// 원본 표의 보조 인덱스 (ARCHITECTURE §3.8, 9회차 점검 A16).
 ///
-/// 스키마 버전을 올리지 않고 열 때마다 `IF NOT EXISTS`로 만든다. 버전을 올리면 마이그레이션 사본과
-/// 백업 파일을 올리는 단계(`backupSteps`)가 함께 필요한데, 인덱스는 행을 바꾸지 않고 백업 형식에도 없다.
-/// 이미 깔린 DB에는 다음에 열 때 생기고, 있으면 아무 일도 하지 않는다.
+/// 스키마 버전과 따로 열 때마다 `IF NOT EXISTS`로 만든다. 인덱스는 행을 바꾸지 않고 백업 형식에도 없다.
+/// 이미 깔린 DB에는 다음에 열 때 생기고, 있으면 아무 일도 하지 않는다. 표를 다시 만드는 이관 단계 뒤에도
+/// 여기서 되살아난다.
 ///
 /// `ride_deleted`는 삭제 표시된 행만 싣는다. 거의 모든 행이 NULL이라 전체 인덱스는
 /// `deleted_at IS NULL` 조회를 표 훑기보다 느린 길로 끌 수 있다.
@@ -33,7 +75,6 @@ const recordIndexes = [
     RideTable,
     RideLegTable,
     VisitTable,
-    PhotoTable,
     SettingTable,
     ChangeReportTable,
     CacheStateTable,
@@ -57,13 +98,16 @@ class UserDb extends _$UserDb {
 
   /// 드리프트는 버전을 마이그레이션이 끝난 뒤 따로 쓴다. 그 사이에 죽으면 다음 시작마다 같은
   /// 단계가 다시 돌아 실패하므로, 버전까지 한 트랜잭션에 쓴다 (ARCHITECTURE §3.6).
+  ///
+  /// 외래 키 검사는 올리는 동안 끈다. 켠 채로 표를 다시 만들면 옛 표를 버릴 때 딸린 행이 함께 지워진다.
+  /// 이 설정은 트랜잭션 안에서 바꿀 수 없어 밖에서 끄고, 끝에 어긋난 행이 없는지 보고 나서 커밋한다.
   @override
   MigrationStrategy get migration => MigrationStrategy(
         onCreate: (m) => transaction(() async {
           await m.createAll();
           await _writeVersion(_version);
         }),
-        onUpgrade: (m, from, to) => transaction(() async {
+        onUpgrade: (m, from, to) => _unchecked(() async {
           for (var version = from; version < to; version++) {
             final step = _steps[version];
             if (step == null) {
@@ -71,10 +115,16 @@ class UserDb extends _$UserDb {
             }
             await step(this, m);
           }
+          final broken = await customSelect('PRAGMA foreign_key_check').get();
+          if (broken.isNotEmpty) {
+            throw StateError('올린 뒤 외래 키가 어긋난 행 ${broken.length}개');
+          }
           await _dropCaches(m);
           await _writeVersion(to);
         }),
+        // 연결 설정([configureConnection])을 거치지 않은 연결(메모리 DB)도 여기서 켠다
         beforeOpen: (_) async {
+          await customStatement('PRAGMA foreign_keys = ON');
           for (final statement in recordIndexes) {
             await customStatement(statement);
           }
@@ -102,4 +152,10 @@ class UserDb extends _$UserDb {
 
   Future<void> _writeVersion(int version) =>
       customStatement('PRAGMA user_version = $version');
+
+  /// 외래 키 검사를 끄고 한 트랜잭션으로 돌린다. 다시 켜는 곳은 `beforeOpen`이다.
+  Future<void> _unchecked(Future<void> Function() steps) async {
+    await customStatement('PRAGMA foreign_keys = OFF');
+    await transaction(steps);
+  }
 }

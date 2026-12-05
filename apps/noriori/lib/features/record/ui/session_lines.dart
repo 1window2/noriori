@@ -424,6 +424,8 @@ class _StopTile extends ConsumerWidget {
         ? tokens.lineRidden
         : (tier3 ? tokens.textClosed : (inFold ? tokens.lineUnridden : tokens.text));
     final count = line.transfers.fold(0, (sum, group) => sum + group.items.length);
+    // 줄 안쪽을 가리므로(TapSemantics) 여기에 넣지 않은 글은 화면 읽기에 없다. 화면에 적는 글을 같은 조건으로 넣는다:
+    // 갈아타는 노선 이름, 다른 노선으로 저장된다는 안내, 옮긴 역 안내 (9회차 4차 점검 R4B-17)
     final spoken = [
       name,
       ?past?.spoken,
@@ -437,7 +439,10 @@ class _StopTile extends ConsumerWidget {
       if (km != null) t.spokenKm(km: km.toStringAsFixed(1)),
       status.spoken,
       if (mark != StationMark.none) t.spokenRidden,
+      if (saved != null) t.savedAs(line: book.lines[saved] ?? saved),
+      if (state.movedNotes[row.node] case final moved?) t.movedTo(year: moved.year, name: koDirectional(context, moved.name)),
       if (count > 0) t.spokenTransfer(n: count),
+      if (returns == null) ..._transferSpoken(context, line, name, state, book.lines, rules),
       for (final end in line.laneEnds) _laneEndSpoken(context, end, state, book.lines, name),
       if (row.seq == state.from?.seq) t.spokenFrom else if (row.seq == state.to?.seq) t.spokenTo,
     ].join(', ');
@@ -458,6 +463,7 @@ class _StopTile extends ConsumerWidget {
         onTap: onTap,
         child: CustomPaint(
           painter: foldPaint(context, line, StopPainter(
+            compact: foldCompact(context, line),
             brackets: brackets,
             lanes: line.lanes,
             laneStyle: laneStyleOf(tokens),
@@ -564,32 +570,44 @@ class _StopTile extends ConsumerWidget {
                       );
                       }),
                     ),
-                    if (end)
-                      side(
-                        row.seq == state.from?.seq ? t.from : t.to,
-                        text.bodySmall?.copyWith(
-                          color: tokens.lineRidden,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    if (state.stopsAway(row) case final away?)
-                      side(t.away(n: away), text.bodySmall?.copyWith(color: tokens.textMuted)),
-                    // 상태 꼬리표는 이름 칸을 밀어내지 않는다. 폭이 모자라면 줄을 바꾼다(360 폭·큰 글자 영어 田端信号場, 5회차 2026-11-26)
-                    // (Flexible로 두면 꼬리표가 짧아도 이름 칸이 반으로 줄어 화면 폭의 3할로만 막는다)
-                    if (note != null)
-                      ConstrainedBox(
-                        constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .3),
-                        child: Padding(
-                          padding: const EdgeInsets.only(top: 3),
-                          child: Text(note, textAlign: TextAlign.end, style: text.bodySmall?.copyWith(color: tokens.textClosed)),
-                        ),
-                      ),
-                    side(
-                      kmText,
-                      text.bodySmall?.copyWith(
-                        // 이관 띠 안 역의 km는 이어받은 노선의 km라 흐리게 적는다 (DESIGN §8.3)
-                        color: tier3 || state.foreignKm.contains(row.seq) ? tokens.textClosed : tokens.textMuted,
-                        fontFeatures: tabularFigures,
+                    // 이름 오른쪽의 작은 글자들은 한 줄에 다 들어가면 전과 같은 자리다. 「출발」·꼬리표·km가 한꺼번에 붙어
+                    // 글자 칸의 6할을 넘으면 다음 줄로 넘긴다. 한 줄로만 두면 이름 칸이 0이 되고 줄이 넘쳤다
+                    // (会津線 옛 선형의 舟子 가승강장을 고른 줄, 360 폭·큰 글자, 2026-12-04)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: (MediaQuery.sizeOf(context).width - SelectorRuler.textX - 12) * .6),
+                      child: Wrap(
+                        alignment: WrapAlignment.end,
+                        spacing: 10,
+                        children: [
+                          if (end)
+                            side(
+                              row.seq == state.from?.seq ? t.from : t.to,
+                              text.bodySmall?.copyWith(
+                                color: tokens.lineRidden,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          if (state.stopsAway(row) case final away?)
+                            side(t.away(n: away), text.bodySmall?.copyWith(color: tokens.textMuted)),
+                          // 상태 꼬리표는 이름 칸을 밀어내지 않는다. 폭이 모자라면 줄을 바꾼다(360 폭·큰 글자 영어 田端信号場, 5회차 2026-11-26)
+                          // (Flexible로 두면 꼬리표가 짧아도 이름 칸이 반으로 줄어 화면 폭의 3할로만 막는다)
+                          if (note != null)
+                            ConstrainedBox(
+                              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .3),
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 3),
+                                child: Text(note, textAlign: TextAlign.end, style: text.bodySmall?.copyWith(color: tokens.textClosed)),
+                              ),
+                            ),
+                          side(
+                            kmText,
+                            text.bodySmall?.copyWith(
+                              // 이관 띠 안 역의 km는 이어받은 노선의 km라 흐리게 적는다 (DESIGN §8.3)
+                              color: tier3 || state.foreignKm.contains(row.seq) ? tokens.textClosed : tokens.textMuted,
+                              fontFeatures: tabularFigures,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -648,6 +666,48 @@ String? _itemTail(BuildContext context, DisplayLink item, RecordSessionState sta
     // 그날 이름이 같은 노선으로 이어지면(2000년까지의 目蒲線: 지금의 目黒線과 多摩川線) 이름을 한 번만 적는다
     [for (final next in end.nexts) lines[next.otherLineId] ?? next.otherLineId ?? '']..removeWhere((next) => next == name),
   );
+}
+
+/// 역 줄의 환승을 읽는 글. 화면의 환승 목록([_Transfers])과 같은 글이다: 이관 앞 노선과 끝난 해, 묶음마다의 노선 이름.
+/// 병주 끝 이름표로 이미 읽는 노선은 되풀이하지 않는다.
+List<String> _transferSpoken(
+  BuildContext context,
+  StopLine line,
+  String stop,
+  RecordSessionState state,
+  Map<String, String> lines,
+  DisplayRules rules,
+) {
+  final drawn = {for (final end in line.laneEnds) if (!end.item.gone) lines[end.item.link.otherLineId] ?? ''};
+  String station(SelectorLink link) {
+    final other = _linkStation(link, state, stop);
+    return other.isEmpty ? '' : '($other)';
+  }
+
+  final out = <String>[];
+  for (final group in line.transfers) {
+    for (final item in group.items) {
+      if (item.before.isEmpty) continue;
+      for (final old in item.before) {
+        out.add('${lines[old.otherLineId] ?? ''}${station(old)} ${_tail(context, old, gone: true) ?? ''}'.trim());
+      }
+      final tail = item.gone
+          ? _tail(context, item.link, gone: true, chained: true, suspended: item.suspended) ?? ''
+          : context.t.session.state.since(year: _year(item.link.validFromLo) ?? '?');
+      out.add('${lines[item.link.otherLineId] ?? ''}${station(item.link)} $tail'.trim());
+    }
+    final entries = _entriesOf(
+      context,
+      group.items,
+      stop: stop,
+      state: state,
+      lines: lines,
+      sameCompany: (a, b) => rules.sameCompany(a, b, day: state.day),
+      isJr: rules.isJr,
+    )..removeWhere((e) => !e.gone && e.station.isEmpty && e.names.length == 1 && drawn.contains(e.first));
+    out.addAll([for (final entry in entries) entry.text]);
+  }
+  return out;
 }
 
 /// 병주 끝 이름표를 읽는 글: 「○○선 종점」, 「○○선, △△선으로 이어짐」과 끝난 해
@@ -1002,14 +1062,21 @@ class _BranchTile extends ConsumerWidget {
     final oldHeight = MediaQuery.textScalerOf(context).scale(19);
     final centerY = 24.0 + item.before.length * oldHeight;
     void onTap() => _open(context, ref, name);
+    // 화면에 적는 글을 다 읽는다: 다른 이름 역, 끝난 해·운휴, 이관 앞 노선 (9회차 4차 점검 R4B-17)
+    final spoken = [
+      context.t.session.spokenBranch(line: '$name$station', next: arrow ?? ''),
+      ?tail,
+      for (final old in item.before) '${book.lines[old.otherLineId] ?? ''} ${_tail(context, old, gone: true) ?? ''}'.trim(),
+    ].join(', ');
     return TapSemantics(
       container: true,
-      label: context.t.session.spokenBranch(line: name, next: arrow ?? ''),
+      label: spoken,
       onTap: onTap,
       child: InkWell(
         onTap: onTap,
         child: CustomPaint(
           painter: foldPaint(context, line, BranchPainter(
+            compact: foldCompact(context, line),
             goneColor: tokens.selectorGone,
             trunk: trunk,
             color: item.gone ? tokens.selectorGone : tokens.lineUnridden,
@@ -1148,6 +1215,7 @@ class _EndTile extends ConsumerWidget {
           : null,
       child: CustomPaint(
         painter: foldPaint(context, line, EndPainter(
+          compact: foldCompact(context, line),
           // 묶음의 선은 그 묶음에 현행이 하나라도 있으면 현행색 하나로 옅어진다. 글줄(번호·이름)은 줄마다 제 색이다 (사용자 결정 2026-11-20)
           color: (line.stackOf > 1 ? !line.stackLive : gone) ? tokens.selectorGone : tokens.lineUnridden,
           up: line.up,

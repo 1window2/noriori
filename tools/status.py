@@ -107,7 +107,7 @@ out+=f"""
 | 역 간격, 위키 노선도 대조 | {f"{wk['pairs']}쌍 중 {wk['ok']}쌍 일치 ({wk['rate']*100:.1f}%, 0.25km 기준)" if wk else SKIP} |
 | 현행 역 이름, station_database 대조 | {f"우리 {nm_['db']}, 원자료 {nm_['sd']}, 공통 {nm_['both']}" if nm_ else SKIP} |
 | JR→타사 이관 | {f"{len(gen['transfers'])}건" if gen else SKIP} |
-| 오늘자 이웃 역 쌍, 노리츠부시 표 대조 | {f"{au['오늘 이웃 쌍, DB에만'].get('ok')}쌍 일치, 표에만 있는 {au['오늘 이웃 쌍, 표에만']['n']}쌍은 화물·연락선·기간 한정 별선" if au else SKIP} |
+| 오늘자 이웃 역 쌍, 노리츠부시 표 대조 | {f"{au['E12'].get('ok')}쌍 일치, 표에만 있는 {au['E13']['n']}쌍은 화물·연락선·기간 한정 별선" if au else SKIP} |
 
 감사 결과와 항목별 처리는 [research/](research/)의 회차별 문서에 있습니다. 규칙 검사는 `tools/audit_db.py`, 원자료 전수 대조는 `tools/audit_ext.py`입니다. 역 개업일과 폐지일은 역 문서의 `{{{{駅情報}}}}`를 우선으로 씁니다.
 
@@ -157,7 +157,7 @@ out+=f"""
 - **구간 km 이력**: 노선 시대 km는 `edge_km_era`({one('select count(*) from edge_km_era')}행), 날짜로 바뀐 공식 km는 `edge_km_period`({one("select count(*) from edge_km_period where source='km_era_period'")}행)에 있습니다. 앱은 노선 시대 km만 쓰고 날짜별 km는 아직 쓰지 않습니다.
 - **역명 이력**: 역 문서 연혁, N05, 손 개칭(`renames_hand.json`)에서 왔습니다 ({n.execute("select count(*) from name where valid_to is not null").fetchone()[0]}행). 사철 문서 일부는 빠졌습니다. 읽기를 모르는 옛 이름은 지금 이름과 옛 표기를 함께 보입니다.
 - **불통 이력**: 지금 끊긴 구간 {one("select count(distinct edge_id) from edge_life where status='suspended' and valid_to='ongoing'")}개 edge를 포함해 30일 이상 닫힌 불통을 넣었습니다(DESIGN §17). 30일이 안 되는 불통은 없습니다.
-- **기준일 뒤 폐지인데 열람 전용**: {sum(1 for (c_,) in m.execute('select closed from archive_line where closed is not null') if dhi(c_)>FLOOR)}개 노선은 km를 못 구해 기록할 수 없습니다.
+- **기준일 뒤 폐지인데 열람 전용**: {sum(1 for (c_,) in m.execute('select valid_to from archive_line') if dhi(c_)>FLOOR)}개 노선은 km를 못 구해 기록할 수 없습니다.
 
 ## 다시 만들기
 

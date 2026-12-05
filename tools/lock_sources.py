@@ -53,7 +53,8 @@ for d,dn,fn in sorted(os.walk(IMP)):
             x['url']=url_of(rel)
         files.append(x)
 # 원자료가 조용히 바뀌지 않게 앞 잠금과 견준 결과를 늘 알린다(9회차 보안 점검). 내용이 바뀌었거나 사라진 파일은 이름을 적는다.
-# --check: 잠금을 고쳐 쓰지 않고, 바뀌었거나 사라진 파일이 있으면 실패한다(의도한 갱신이 아닐 때 빌드 앞에서 확인하는 용도)
+# --check: 잠금을 고쳐 쓰지 않고, 바뀌었거나 사라졌거나 새로 생긴 스냅샷이 있으면 실패한다. all.sh가 생성 앞에서 돌린다(10회차 S11). 도구가 만든 파일(MADE)은
+# 생성 단계가 다시 만드는 것이라 달라도 알리기만 한다. 일부러 새로 받았으면 인자 없이 한 번 돌려 잠금을 고쳐 적은 뒤 빌드한다
 now={x['path']:x for x in files}
 changed=sorted(p for p in now if p in old and old[p]['sha256']!=now[p]['sha256'])
 gone=sorted(p for p in old if p not in now)
@@ -62,7 +63,11 @@ if old and (changed or gone or added):
     print(f'sources.lock 앞 잠금과 다름: 바뀜 {len(changed)}, 사라짐 {len(gone)}, 새로 {len(added)}')
     for p in (changed+gone)[:20]:print('  '+('바뀜 ' if p in now else '사라짐 ')+p)
 if '--check' in sys.argv:
-    if changed or gone:raise SystemExit('원자료가 잠금과 다릅니다')
+    if not old:raise SystemExit('data/sources.lock이 없습니다')
+    made={'data/imports/'+k for k in MADE}
+    bad=[p for p in changed+gone+added if p not in made]
+    for p in [p for p in added if p not in made][:20]:print('  새로 '+p)
+    if bad:raise SystemExit(f'원자료가 잠금과 다릅니다: {len(bad)}개. 일부러 새로 받은 것이면 python3 -I tools/lock_sources.py로 잠금을 고쳐 적은 뒤 다시 돌립니다')
     print('sources.lock 대조 통과',len(files));sys.exit(0)
 # 항목마다 한 줄이라 판이 바뀌면 diff가 파일 단위로 보인다
 head=dict(as_of=AS_OF,tools=dict(python=platform.python_version(),tippecanoe=tippecanoe()))

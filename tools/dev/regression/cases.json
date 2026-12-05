@@ -3164,8 +3164,8 @@ null
 "n_yonejimaguchi_fushiki"
 ],
 "checks": [
-"K06 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음",
-"K08 같은 사업자·같은 이름·100m 안 노드 둘이 다른 group"
+"K06e",
+"K08a"
 ]
 },
 {
@@ -3178,7 +3178,7 @@ null
 "n_tateyama_tateyama_kurobe_kanko"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -3191,7 +3191,7 @@ null
 "n_yakusa_aichi_loop"
 ],
 "checks": [
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11e"
 ]
 },
 {
@@ -3204,8 +3204,8 @@ null
 "n_kurikara"
 ],
 "checks": [
-"K02 근거 없는 이어짐(source=derived continue)",
-"K03 같은 노선 계통 사이 continue가 칸을 공유(겹친 방향으로 이어짐)"
+"K02c",
+"K03d"
 ]
 },
 {
@@ -3218,8 +3218,8 @@ null
 "n_hanashiro_onsen"
 ],
 "checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14b",
+"K14a"
 ]
 },
 {
@@ -3233,7 +3233,7 @@ null
 "n_teradomari_shindo"
 ],
 "checks": [
-"K25 같은 계통에 지금 이름이 같은 노드 둘(（旧） 없음)"
+"K25a"
 ]
 },
 {
@@ -3246,9 +3246,9 @@ null
 "n_naoetsu"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01a",
+"K01c",
+"K02c"
 ],
 "basis": "1회차 원문: 直江津 信越本線으로 이어짐 → 지금 日本海ひすいライン·北陸本線↔信越本線 끝 이어짐"
 },
@@ -3262,7 +3262,7 @@ null
 "n_eiheijiguchi"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -3276,7 +3276,7 @@ null
 "n_hon_yoshiwara"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -3289,7 +3289,7 @@ null
 "n_echizen_hanando"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3302,7 +3302,7 @@ null
 "n_uchinada"
 ],
 "checks": [
-"K25 이전 쌍 확인 목록(좌표 거리·km 차 0.2km 넘게 다름, 새 노드 옛 이름 없음)"
+"K25c"
 ]
 },
 {
@@ -3315,7 +3315,7 @@ null
 "n_awazu_onsen"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3328,7 +3328,7 @@ null
 "n_tsubata"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3341,8 +3341,8 @@ null
 "n_kamioka_kozanmae"
 ],
 "checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14b",
+"K14a"
 ]
 },
 {
@@ -3355,7 +3355,7 @@ null
 "n_takaoka_ekimae"
 ],
 "checks": [
-"K25 이전 쌍 확인 목록(좌표 거리·km 차 0.2km 넘게 다름, 새 노드 옛 이름 없음)"
+"K25c"
 ]
 },
 {
@@ -3369,8 +3369,8 @@ null
 "n_shinonoi"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01a",
+"K01c"
 ]
 },
 {
@@ -3383,7 +3383,7 @@ null
 "n_okaji"
 ],
 "checks": [
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11e"
 ]
 },
 {
@@ -3397,7 +3397,7 @@ null
 "n_minami_toyama"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3411,7 +3411,7 @@ null
 "n_inarimachi_toyama_chiho"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3424,7 +3424,7 @@ null
 "n_terada_toyama_chiho"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3438,7 +3438,7 @@ null
 "n_iwakuraji"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3452,8 +3452,8 @@ null
 "n_kamiyokoe"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11g",
+"K11e"
 ]
 },
 {
@@ -3466,8 +3466,8 @@ null
 "n_nishicho"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01f",
+"K02c"
 ],
 "basis": "1회차 원문: 富山軌道線 노선끼리 분기·끝 이어짐 → 지금 西町 本線·支線·東部線 연결"
 },
@@ -3481,7 +3481,7 @@ null
 "n_toyama"
 ],
 "checks": [
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11e"
 ]
 },
 {
@@ -3494,7 +3494,7 @@ null
 "n_motohara"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3507,7 +3507,7 @@ null
 "n_kenkaigijidomae"
 ],
 "checks": [
-"K06 hub 이름의 노드가 그 hub에 없음"
+"K06c"
 ]
 },
 {
@@ -3520,9 +3520,9 @@ null
 "n_anamizu"
 ],
 "checks": [
-"K01 근거 junction이 route_link 분기·이어짐으로 안 나옴",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01b",
+"K01c",
+"K02c"
 ],
 "basis": "1회차 원문: 国鉄 能登線도 穴水에서 七尾線과 이어짐 → 지금 能登線↔七尾線 1959~"
 },
@@ -3536,7 +3536,7 @@ null
 "n_mitaka"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3549,8 +3549,8 @@ null
 "n_akechi_meitetsu"
 ],
 "checks": [
-"K14 기간 없는 노선 전용 이름이 그 노선 영업 중의 옛 이름을 가림",
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14d",
+"K14a"
 ]
 },
 {
@@ -3578,7 +3578,7 @@ null
 "n_kameda"
 ],
 "checks": [
-"K03 같은 노선 계통 사이 continue가 칸을 공유(겹친 방향으로 이어짐)"
+"K03d"
 ]
 },
 {
@@ -3591,7 +3591,7 @@ null
 "r_gamagori_line"
 ],
 "checks": [
-"K24 열람 전용 역 km가 앞뒤 역 km 범위 밖·순서 거꾸로"
+"K24b"
 ]
 },
 {
@@ -3604,8 +3604,8 @@ null
 "n_inotani"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01c",
+"K02c"
 ],
 "basis": "1회차 원문: 神岡線 猪谷 高山本線 끝 이어짐 → 지금 神岡線·神岡鉄道↔高山本線"
 },
@@ -3619,7 +3619,7 @@ null
 "n_hachiman_toyokawa"
 ],
 "checks": [
-"K37 오늘 영업 중인 역 위치가 대략값"
+"K37b"
 ]
 },
 {
@@ -3632,7 +3632,7 @@ null
 "n_kanayama_chuo_main"
 ],
 "checks": [
-"K18 정차 시작 해가 N05 역 개업 해(1950년 뒤)와 1년 넘게 다름"
+"K18e"
 ]
 },
 {
@@ -3646,7 +3646,7 @@ null
 "n_ko_meitetsu"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3659,7 +3659,7 @@ null
 "n_iwakura_meitetsu"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3673,7 +3673,7 @@ null
 "n_kanayama_nagoya_city"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3686,7 +3686,7 @@ null
 "n_joshincho"
 ],
 "checks": [
-"K23 위키 노선도에 km가 있는 역이 DB에서 추정 km"
+"K23e"
 ]
 },
 {
@@ -3699,7 +3699,7 @@ null
 "n_chiryu"
 ],
 "checks": [
-"K01 위키 노선도 선로 접속(ABZ·CONT) 행인데 그 노선과 선로 연결 없음"
+"K01j"
 ]
 },
 {
@@ -3713,7 +3713,7 @@ null
 "r_nishio_line"
 ],
 "checks": [
-"K24 열람 전용 역 km가 앞뒤 역 km 범위 밖·순서 거꾸로"
+"K24b"
 ]
 },
 {
@@ -3726,9 +3726,9 @@ null
 "n_takatsuji"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음",
-"K01 위키 노선도 선로 접속(ABZ·CONT) 행인데 그 노선과 선로 연결 없음",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01f",
+"K01j",
+"K02c"
 ],
 "basis": "1회차 원문: 名古屋市電 연결선 있는 교차는 분기 → 지금 高辻 東郊線·八熊東線 연결"
 },
@@ -3742,7 +3742,7 @@ null
 "r_hiroden_main_line"
 ],
 "checks": [
-"K01 지선 계통 끝에 부모 계통 연결 행 없음"
+"K01h"
 ]
 },
 {
@@ -3755,7 +3755,7 @@ null
 "n_hijiyamashita"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -3768,7 +3768,7 @@ null
 "n_matobacho"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -3781,7 +3781,7 @@ null
 "n_minamihoribata"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -3794,7 +3794,7 @@ null
 "n_yanagawa_okayama"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -3807,7 +3807,7 @@ null
 "n_marugametorimachi"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3820,7 +3820,7 @@ null
 "n_kaifu"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3834,7 +3834,7 @@ null
 "n_chofu_sanyo"
 ],
 "checks": [
-"K17 이름 끝이 「駅」인데 읽기 끝이 えき 아님"
+"K17"
 ]
 },
 {
@@ -3848,7 +3848,7 @@ null
 "n_niiya"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3862,7 +3862,7 @@ null
 "n_goro"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3875,7 +3875,7 @@ null
 "n_tosa_ananai"
 ],
 "checks": [
-"K25 이전 쌍의 좌표 거리와 km 차가 3배 넘게 어긋남"
+"K25b"
 ]
 },
 {
@@ -3888,7 +3888,7 @@ null
 "n_chayamachi"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -3902,7 +3902,7 @@ null
 "n_wakai"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3915,7 +3915,7 @@ null
 "n_kannabe"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -3928,7 +3928,7 @@ null
 "n_hakata"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3942,7 +3942,7 @@ null
 "n_ube"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -3956,8 +3956,8 @@ null
 "n_seiryu_shin_iwakuni"
 ],
 "checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14b",
+"K14a"
 ]
 },
 {
@@ -3970,7 +3970,7 @@ null
 "n_asahikawaoiwake"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -3983,7 +3983,7 @@ null
 "n_hokkaidojinjamae"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -3996,7 +3996,7 @@ null
 "n_susukino_sapporo_tsc"
 ],
 "checks": [
-"K02 근거 없는 이어짐(source=derived continue)"
+"K02c"
 ],
 "basis": "1회차 원문: 札幌市電 이어진 궤도는 분기·끝 이어짐 → 지금 すすきの 都心線↔山鼻線"
 },
@@ -4011,7 +4011,7 @@ null
 "n_jujigai"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -4024,7 +4024,7 @@ null
 "n_okoppe"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4037,7 +4037,7 @@ null
 "n_toyoizumi"
 ],
 "checks": [
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14a"
 ]
 },
 {
@@ -4050,7 +4050,7 @@ null
 "n_shibun"
 ],
 "checks": [
-"K02 근거 없는 이어짐(source=derived continue)"
+"K02c"
 ],
 "basis": "1회차 원문: 끝 이어짐 상대 노선 두 방면 → 지금 万字線↔室蘭本線 志文"
 },
@@ -4065,7 +4065,7 @@ null
 "n_engaru"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4078,7 +4078,7 @@ null
 "n_ohanabatake"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -4092,8 +4092,8 @@ null
 "n_shin_kamagaya_hokuso"
 ],
 "checks": [
-"K18 정차 시작 해가 N05 역 개업 해(1950년 뒤)와 1년 넘게 다름",
-"K18 정차 시작이 N05 첫 해보다 2년 넘게 이름(한 노선 역, 손 근거 없음)"
+"K18e",
+"K18d"
 ]
 },
 {
@@ -4106,8 +4106,8 @@ null
 "n_honshamae"
 ],
 "checks": [
-"K06 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음",
-"K06 hub 이름의 노드가 그 hub에 없음"
+"K06e",
+"K06c"
 ]
 },
 {
@@ -4121,7 +4121,7 @@ null
 "n_kazusa_tsurumai"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -4135,7 +4135,7 @@ null
 "n_yorokeikoku"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -4149,7 +4149,7 @@ null
 "n_kawarayu_onsen"
 ],
 "checks": [
-"K25 이전 쌍 확인 목록(좌표 거리·km 차 0.2km 넘게 다름, 새 노드 옛 이름 없음)"
+"K25c"
 ]
 },
 {
@@ -4163,7 +4163,7 @@ null
 "n_godo_watarase_keikoku"
 ],
 "checks": [
-"K19 같은 노선 다른 계통에 같은 이름·200m 안 노드 둘(이전 쌍 없음)"
+"K19b"
 ]
 },
 {
@@ -4177,7 +4177,7 @@ null
 "n_kuragano"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4190,7 +4190,7 @@ null
 "n_abiko"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -4203,7 +4203,7 @@ null
 "n_tokyo"
 ],
 "checks": [
-"K06 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음"
+"K06e"
 ]
 },
 {
@@ -4217,9 +4217,9 @@ null
 "n_nishi_funabashi"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K01 위키 노선도 선로 접속(ABZ·CONT) 행인데 그 노선과 선로 연결 없음"
+"K01a",
+"K01c",
+"K01j"
 ]
 },
 {
@@ -4248,7 +4248,7 @@ null
 "n_yokohama"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4262,7 +4262,7 @@ null
 "n_utsunomiya"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4275,7 +4275,7 @@ null
 "n_nakamiyori_onsen"
 ],
 "checks": [
-"K37 역 점이 그 계통 선형에서 150m 넘게 떨어짐"
+"K37a"
 ]
 },
 {
@@ -4288,7 +4288,7 @@ null
 "n_yono"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4301,8 +4301,8 @@ null
 "n_tachikawa"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01c",
+"K02c"
 ],
 "basis": "1회차 원문: 青梅線 立川 中央本線 끝 이어짐 → 지금 青梅線↔中央本線"
 },
@@ -4335,7 +4335,7 @@ null
 "n_koiwa"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4383,7 +4383,7 @@ null
 "n_asaka_nagamori"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -4396,7 +4396,7 @@ null
 "n_oami"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -4409,7 +4409,7 @@ null
 "n_higashi_kanagawa"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -4422,7 +4422,7 @@ null
 "n_ofuna"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4435,7 +4435,7 @@ null
 "n_tabata_tohoku_main"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -4448,7 +4448,7 @@ null
 "n_takahatafudo_keio"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4461,7 +4461,7 @@ null
 "n_keisei_takasago_keisei"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -4474,7 +4474,7 @@ null
 "n_sagamino"
 ],
 "checks": [
-"K25 이전 쌍 확인 목록(좌표 거리·km 차 0.2km 넘게 다름, 새 노드 옛 이름 없음)"
+"K25c"
 ]
 },
 {
@@ -4487,7 +4487,7 @@ null
 "n_nishi_tokorozawa"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -4500,7 +4500,7 @@ null
 "n_hazawa_yokohama_kokudai_sotetsu"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -4513,7 +4513,7 @@ null
 "n_higashi_narita_keisei"
 ],
 "checks": [
-"K01 근거 junction이 route_link 분기·이어짐으로 안 나옴"
+"K01b"
 ]
 },
 {
@@ -4526,7 +4526,7 @@ null
 "n_tatebayashi"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4540,7 +4540,7 @@ null
 "n_shibuya_tokyo_metro"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4553,7 +4553,7 @@ null
 "n_kotake_mukaihara_tokyo_metro"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -4566,7 +4566,7 @@ null
 "n_kita_senju_tokyo_metro"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4579,7 +4579,7 @@ null
 "n_yokohama_tokyu_railways"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -4592,7 +4592,7 @@ null
 "n_hiyoshi_tokyu_railways"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -4605,7 +4605,7 @@ null
 "n_den_en_chofu"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -4619,7 +4619,7 @@ null
 "n_futako_tamagawa"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4633,7 +4633,7 @@ null
 "n_nakano_sakaue_tokyo_metro"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4646,7 +4646,7 @@ null
 "n_chiba_chiba_urban_monorail"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4659,7 +4659,7 @@ null
 "n_sangen_jaya"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -4687,7 +4687,7 @@ null
 "n_oji_ekimae"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -4700,7 +4700,7 @@ null
 "n_shibukawashinmachi"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -4713,7 +4713,7 @@ null
 "n_hatanodai"
 ],
 "checks": [
-"K25 이전 쌍 확인 목록(좌표 거리·km 차 0.2km 넘게 다름, 새 노드 옛 이름 없음)"
+"K25c"
 ]
 },
 {
@@ -4726,7 +4726,7 @@ null
 "n_chiba_chiba_urban_monorail"
 ],
 "checks": [
-"K18 정차 시작 해가 N05 역 개업 해(1950년 뒤)와 1년 넘게 다름"
+"K18e"
 ]
 },
 {
@@ -4739,7 +4739,7 @@ null
 "n_futako_tamagawa"
 ],
 "checks": [
-"K11 N05 옛 이름이 그 노드 지금 이름과 같음(뒤집힘)"
+"K11a"
 ]
 },
 {
@@ -4753,7 +4753,7 @@ null
 "n_shinjuku_ekimae"
 ],
 "checks": [
-"K02 근거 없는 이어짐(source=derived continue)"
+"K02c"
 ]
 },
 {
@@ -4766,7 +4766,7 @@ null
 "n_shinjuku_toei"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4780,7 +4780,7 @@ null
 "n_hodogaya_idogaya"
 ],
 "checks": [
-"K17 이름 끝이 「駅」인데 읽기 끝이 えき 아님"
+"K17"
 ]
 },
 {
@@ -4794,7 +4794,7 @@ null
 "n_kawarada"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -4808,7 +4808,7 @@ null
 "n_miyazu"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4821,7 +4821,7 @@ null
 "n_sumiyoshi_hankai"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -4834,7 +4834,7 @@ null
 "n_tenjimbashisuji_6_chome_osaka_metro"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4847,7 +4847,7 @@ null
 "n_yokaichi"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4861,8 +4861,8 @@ null
 "n_kibukawa"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01c",
+"K02c"
 ],
 "basis": "1회차 원문: 信楽線 貴生川 草津線 끝 이어짐 → 지금 信楽線·信楽高原鐵道↔草津線"
 },
@@ -4877,8 +4877,8 @@ null
 "n_idakiso"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 N05 옛 이름이 그 노드 지금 이름과 같음(뒤집힘)"
+"K11g",
+"K11a"
 ]
 },
 {
@@ -4891,7 +4891,7 @@ null
 "n_uzumasakoryuji"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -4904,8 +4904,8 @@ null
 "n_yosano"
 ],
 "checks": [
-"K14 기간 없는 노선 전용 이름이 그 노선 영업 중의 옛 이름을 가림",
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14d",
+"K14a"
 ]
 },
 {
@@ -4919,7 +4919,7 @@ null
 "n_cable_sanjo"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -4932,8 +4932,8 @@ null
 "n_asunarou_yokkaichi"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
+"K11g",
+"K25e"
 ]
 },
 {
@@ -4947,8 +4947,8 @@ null
 "n_dome_mae_chiyozaki"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11g",
+"K11e"
 ]
 },
 {
@@ -4962,7 +4962,7 @@ null
 "n_kizu"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4975,7 +4975,7 @@ null
 "n_tennoji"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -4988,7 +4988,7 @@ null
 "n_yao"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -5001,9 +5001,9 @@ null
 "n_tsu"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01a",
+"K01c",
+"K02c"
 ],
 "basis": "1회차 원문: 伊勢線 津 紀勢本線 분기 → 지금 伊勢線↔紀勢本線"
 },
@@ -5018,7 +5018,7 @@ null
 "n_fukuchiyama"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -5032,7 +5032,7 @@ null
 "n_amagasaki"
 ],
 "checks": [
-"K26 위키 노선도 仮·臨 역에 임시역 표식 없음"
+"K26c"
 ]
 },
 {
@@ -5046,8 +5046,8 @@ null
 "n_kyobashi"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01a",
+"K01c"
 ]
 },
 {
@@ -5061,7 +5061,7 @@ null
 "n_fukushima_osaka_loop"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -5074,8 +5074,8 @@ null
 "n_shin_osaka"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01c",
+"K02c"
 ],
 "basis": "1회차 원문: 新大阪 梅田貨物線(おおさか東線 직통) 끝 이어짐 → 지금 おおさか東線↔東海道本線"
 },
@@ -5089,7 +5089,7 @@ null
 "n_amagasaki"
 ],
 "checks": [
-"K02 근거 없는 이어짐(source=derived continue)"
+"K02c"
 ],
 "basis": "1회차 원문: JR東西線·北方貨物線 尼崎 東海道本線 끝 이어짐 → 지금 JR東西線↔福知山線, 福知山線↔東海道本線"
 },
@@ -5103,7 +5103,7 @@ null
 "n_kusatsu"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -5116,8 +5116,8 @@ null
 "n_kakogawa"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01c",
+"K02c"
 ],
 "basis": "1회차 원문: 加古川線 加古川 山陽本線 끝 이어짐 → 지금 加古川線↔山陽本線"
 },
@@ -5131,8 +5131,8 @@ null
 "n_toyooka"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01c",
+"K02c"
 ],
 "basis": "1회차 원문: 宮津線 豊岡 山陰本線 끝 이어짐 → 지금 宮津線·京都丹後鉄道↔山陰本線"
 },
@@ -5146,8 +5146,8 @@ null
 "n_juso"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01a",
+"K01c"
 ]
 },
 {
@@ -5160,7 +5160,7 @@ null
 "n_tsukaguchi_hankyu"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -5173,7 +5173,7 @@ null
 "n_temmabashi_keihan"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -5186,7 +5186,7 @@ null
 "n_hirakatashi"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -5200,7 +5200,7 @@ null
 "n_misasagi_keihan"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -5214,7 +5214,7 @@ null
 "n_ninokuchi"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -5227,7 +5227,7 @@ null
 "n_gakken_nara_tomigaoka"
 ],
 "checks": [
-"K37 역 점이 그 계통 선형에서 150m 넘게 떨어짐"
+"K37a"
 ]
 },
 {
@@ -5240,7 +5240,7 @@ null
 "n_takadahonzan"
 ],
 "checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
+"K25e"
 ]
 },
 {
@@ -5254,7 +5254,7 @@ null
 "n_kintetsu_yatomi"
 ],
 "checks": [
-"K11 같은 대상·노선 이름 행 기간이 겹침·길이 0·거꾸로"
+"K11b"
 ]
 },
 {
@@ -5267,7 +5267,7 @@ null
 "n_nishi_aoyama"
 ],
 "checks": [
-"K25 이전 쌍 확인 목록(좌표 거리·km 차 0.2km 넘게 다름, 새 노드 옛 이름 없음)"
+"K25c"
 ]
 },
 {
@@ -5281,7 +5281,7 @@ null
 "n_kaminogo"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -5294,7 +5294,7 @@ null
 "n_tenri_kintetsu"
 ],
 "checks": [
-"K25 이전 쌍의 좌표 거리와 km 차가 3배 넘게 어긋남"
+"K25b"
 ]
 },
 {
@@ -5307,7 +5307,7 @@ null
 "n_nishi_tawaramoto"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -5320,7 +5320,7 @@ null
 "n_ise_kawashima"
 ],
 "checks": [
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11e"
 ]
 },
 {
@@ -5333,7 +5333,7 @@ null
 "n_osaka_uehommachi"
 ],
 "checks": [
-"K37 역 점이 그 계통 선형에서 150m 넘게 떨어짐"
+"K37a"
 ]
 },
 {
@@ -5346,10 +5346,10 @@ null
 "n_kasumigaoka_sanyo"
 ],
 "checks": [
-"K25 이전 쌍 확인 목록(좌표 거리·km 차 0.2km 넘게 다름, 새 노드 옛 이름 없음)"
+"K25c"
 ]
 },
-{"id": "kinki_4-006", "round": 1, "cause": null, "cat": "moved_station", "kind": "check", "ids": ["n_sumaura_koen"], "checks": ["K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"], "was_normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16) (須磨浦公園, kinki_3-042와 같은 역)", "same_as": ["kinki_3-042"]},
+{"id": "kinki_4-006", "round": 1, "cause": null, "cat": "moved_station", "kind": "check", "ids": ["n_sumaura_koen"], "checks": ["K25e"], "was_normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16) (須磨浦公園, kinki_3-042와 같은 역)", "same_as": ["kinki_3-042"]},
 {
 "id": "kinki_4-011",
 "round": 1,
@@ -5360,8 +5360,8 @@ null
 "n_esaka_kita_osaka_kyuko"
 ],
 "checks": [
-"K03 같은 노선 계통 사이 continue가 칸을 공유(겹친 방향으로 이어짐)",
-"K03 옛 경로 계통이 합류점 너머 현행 역까지 이어짐"
+"K03d",
+"K03e"
 ]
 },
 {
@@ -5374,10 +5374,10 @@ null
 "r_namboku_line_kita_osaka_kyuko_kaijo"
 ],
 "checks": [
-"K03 link 다음·끝 역이 link 기간에 정차하지 않음",
-"K03 같은 노선 계통 사이 continue가 칸을 공유(겹친 방향으로 이어짐)",
-"K03 끝 역 continue의 다음 역이 자기 계통 안쪽 역",
-"K03 옛 경로 계통이 합류점 너머 현행 역까지 이어짐"
+"K03a",
+"K03d",
+"K03c",
+"K03e"
 ]
 },
 {
@@ -5390,7 +5390,7 @@ null
 "n_misasagi_kyoto_city"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -5403,8 +5403,8 @@ null
 "n_ohamakitamachi"
 ],
 "checks": [
-"K06 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음",
-"K06 hub_join·hub_pairs 행이 환승 쌍이 안 됨"
+"K06e",
+"K06b"
 ]
 },
 {
@@ -5418,7 +5418,7 @@ null
 "n_osaka_ekimae"
 ],
 "checks": [
-"K25 같은 계통에 지금 이름이 같은 노드 둘(（旧） 없음)"
+"K25a"
 ]
 },
 {
@@ -5431,7 +5431,7 @@ null
 "n_kurosaki_ekimae"
 ],
 "checks": [
-"K08 같은 사업자·같은 이름·100m 안 노드 둘(같은 group, 합칠 후보 U04)"
+"K08b"
 ]
 },
 {
@@ -5444,9 +5444,9 @@ null
 "n_kanada"
 ],
 "checks": [
-"K01 근거 junction이 route_link 분기·이어짐으로 안 나옴",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01b",
+"K01c",
+"K02c"
 ],
 "basis": "1회차 원문: 金田 糸田線↔伊田線 선로 연결 → 지금 糸田線↔伊田線(국철·平成筑豊)"
 },
@@ -5460,9 +5460,9 @@ null
 "n_tateno"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01a",
+"K01c",
+"K02c"
 ],
 "basis": "1회차 원문: 立野 高森線↔豊肥本線 → 지금 高森線↔豊肥本線"
 },
@@ -5477,8 +5477,8 @@ null
 "n_yatsushiro"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01a",
+"K01c"
 ]
 },
 {
@@ -5492,7 +5492,7 @@ null
 "n_karatsu"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -5506,7 +5506,7 @@ null
 "n_jono"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -5520,9 +5520,9 @@ null
 "n_nobeoka"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K01 위키 노선도 선로 접속(ABZ·CONT) 행인데 그 노선과 선로 연결 없음",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01c",
+"K01j",
+"K02c"
 ],
 "basis": "1회차 원문: 延岡 高千穂線 日豊本線 끝 이어짐 → 지금 高千穂線·高千穂鉄道↔日豊本線"
 },
@@ -5536,7 +5536,7 @@ null
 "n_miyoshi_kumamoto"
 ],
 "checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
+"K25e"
 ]
 },
 {
@@ -5550,9 +5550,9 @@ null
 "n_shimabarako"
 ],
 "checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 노선 전용 이름 행에 kana·en 없음",
-"K14 오늘 영업 노선의 기간 없는 노선 전용 이름이 지금 이름과 다름"
+"K14b",
+"K14a",
+"K14c"
 ]
 },
 {
@@ -5565,7 +5565,7 @@ null
 "n_hitoyoshi_onsen"
 ],
 "checks": [
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14a"
 ]
 },
 {
@@ -5578,9 +5578,9 @@ null
 "n_aso_shimodajo"
 ],
 "checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 기간 없는 노선 전용 이름이 그 노선 영업 중의 옛 이름을 가림",
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14b",
+"K14d",
+"K14a"
 ]
 },
 {
@@ -5593,7 +5593,7 @@ null
 "n_agemasunaga"
 ],
 "checks": [
-"K11 N05 옛 이름이 그 노드 지금 이름과 같음(뒤집힘)"
+"K11a"
 ]
 },
 {
@@ -5606,8 +5606,8 @@ null
 "n_hinokage_onsen"
 ],
 "checks": [
-"K14 기간 없는 노선 전용 이름이 그 노선 영업 중의 옛 이름을 가림",
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14d",
+"K14a"
 ]
 },
 {
@@ -5621,8 +5621,8 @@ null
 "n_tagawa_ita"
 ],
 "checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14b",
+"K14a"
 ]
 },
 {
@@ -5636,7 +5636,7 @@ null
 "n_kagami"
 ],
 "checks": [
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11e"
 ]
 },
 {
@@ -5649,7 +5649,7 @@ null
 "n_kaigataonsen"
 ],
 "checks": [
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11e"
 ]
 },
 {
@@ -5662,7 +5662,7 @@ null
 "n_morizane_onsen"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -5676,8 +5676,8 @@ null
 "n_oita"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K01 위키 노선도 선로 접속(ABZ·CONT) 행인데 그 노선과 선로 연결 없음"
+"K01c",
+"K01j"
 ]
 },
 {
@@ -5690,8 +5690,8 @@ null
 "n_arita"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01c",
+"K02c"
 ],
 "basis": "1회차 원문: 松浦線 有田 佐世保線 끝 이어짐 → 지금 松浦線·松浦鉄道↔佐世保線"
 },
@@ -5705,9 +5705,9 @@ null
 "n_tagawa_ita"
 ],
 "checks": [
-"K01 근거 junction이 route_link 분기·이어짐으로 안 나옴",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01b",
+"K01c",
+"K02c"
 ],
 "basis": "1회차 원문: 田川線 伊田 日田彦山線 끝 이어짐 → 지금 田川線↔日田彦山線"
 },
@@ -5721,8 +5721,8 @@ null
 "n_hakata"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01c",
+"K02c"
 ],
 "basis": "1회차 원문: 博多南線 博多 山陽新幹線 끝 이어짐 → 지금 博多南線↔山陽新幹線(위키 근거), 남은 경고는 九州↔山陽新幹線 직통"
 },
@@ -5736,8 +5736,8 @@ null
 "n_karashimacho"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음",
-"K02 근거 없는 이어짐(source=derived continue)"
+"K01f",
+"K02c"
 ],
 "basis": "1회차 원문: 熊本·鹿児島 노면전차 분기 정류장 → 지금 辛島町 幹線·上熊本線·春竹線 연결"
 },
@@ -5751,7 +5751,7 @@ null
 "r_kagoshima_main_line"
 ],
 "checks": [
-"K21 칸으로 이어진 두 역 km 차가 칸 km와 다름"
+"K21a"
 ]
 },
 {
@@ -5764,8 +5764,8 @@ null
 "n_hakata"
 ],
 "checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음",
-"K25 위키 노선도 이전 역(km 다른 두 행)에 이전 쌍 없음"
+"K25e",
+"K25d"
 ]
 },
 {
@@ -5778,7 +5778,7 @@ null
 "n_yahata_kagoshima_main"
 ],
 "checks": [
-"K25 이전 쌍 확인 목록(좌표 거리·km 차 0.2km 넘게 다름, 새 노드 옛 이름 없음)"
+"K25c"
 ]
 },
 {
@@ -5791,8 +5791,8 @@ null
 "n_kaizuka_nishi_nippon"
 ],
 "checks": [
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음",
-"K25 이전 쌍의 좌표 거리와 km 차가 3배 넘게 어긋남"
+"K11e",
+"K25b"
 ]
 },
 {
@@ -5805,8 +5805,8 @@ null
 "n_tagawa_gotoji"
 ],
 "checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14b",
+"K14a"
 ]
 },
 {
@@ -5819,8 +5819,8 @@ null
 "n_higashi_isahaya"
 ],
 "checks": [
-"K11 N05 옛 이름이 그 노드 지금 이름과 같음(뒤집힘)",
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
+"K11a",
+"K25e"
 ]
 },
 {
@@ -5833,7 +5833,7 @@ null
 "n_chidoribashi_kaizuka"
 ],
 "checks": [
-"K08 같은 사업자·같은 이름·100m 안 노드 둘(같은 group, 합칠 후보 U04)"
+"K08b"
 ]
 },
 {
@@ -5846,7 +5846,7 @@ null
 "n_hakata_fukuoka_subway"
 ],
 "checks": [
-"K37 역 점이 그 계통 선형에서 150m 넘게 떨어짐"
+"K37a"
 ]
 },
 {
@@ -5860,7 +5860,7 @@ null
 "n_chuomachi"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -5873,7 +5873,7 @@ null
 "n_nishichibiki"
 ],
 "checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
+"K25e"
 ]
 },
 {
@@ -5886,7 +5886,7 @@ null
 "n_takizawa"
 ],
 "checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
+"K25e"
 ]
 },
 {
@@ -5900,8 +5900,8 @@ null
 "n_nakayamajuku"
 ],
 "checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음",
-"K25 위키 노선도 이전 역(km 다른 두 행)에 이전 쌍 없음"
+"K25e",
+"K25d"
 ]
 },
 {
@@ -5914,7 +5914,7 @@ null
 "n_nobiru"
 ],
 "checks": [
-"K25 이전 쌍의 좌표 거리와 km 차가 3배 넘게 어긋남"
+"K25b"
 ]
 },
 {
@@ -5928,7 +5928,7 @@ null
 "n_hachinohe"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -5942,7 +5942,7 @@ null
 "n_koma"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -5955,7 +5955,7 @@ null
 "n_teradomari"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -5968,8 +5968,8 @@ null
 "n_nishi_kani"
 ],
 "checks": [
-"K18 정차 시작 해가 N05 역 개업 해(1950년 뒤)와 1년 넘게 다름",
-"K18 정차 시작이 N05 첫 해보다 2년 넘게 이름(한 노선 역, 손 근거 없음)"
+"K18e",
+"K18d"
 ]
 },
 {
@@ -5982,7 +5982,7 @@ null
 "n_mitakeguchi"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -5995,8 +5995,8 @@ null
 "n_hanno_nagaragawa"
 ],
 "checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14b",
+"K14a"
 ]
 },
 {
@@ -6010,9 +6010,9 @@ null
 "n_yunohora_onsen_guchi"
 ],
 "checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 기간 없는 노선 전용 이름이 그 노선 영업 중의 옛 이름을 가림",
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14b",
+"K14d",
+"K14a"
 ]
 },
 {
@@ -6025,8 +6025,8 @@ null
 "n_kitarinzaiji"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11g",
+"K11e"
 ]
 },
 {
@@ -6039,7 +6039,7 @@ null
 "n_ekimae_odori"
 ],
 "checks": [
-"K18 정차 시작 해가 N05 역 개업 해(1950년 뒤)와 1년 넘게 다름"
+"K18e"
 ]
 },
 {
@@ -6053,7 +6053,7 @@ null
 "n_awaraonsen_eiheiji"
 ],
 "checks": [
-"K13 다른 글자 이름과 읽기가 같음(같은 노드·500m 안)"
+"K13c"
 ]
 },
 {
@@ -6066,7 +6066,7 @@ null
 "r_hapi_line_fukui_line"
 ],
 "checks": [
-"K24 열람 전용 역 after·before가 이웃 역이 아님(그 시기 사이에 선 역이 있음)"
+"K24d"
 ]
 },
 {
@@ -6079,7 +6079,7 @@ null
 "n_otomaru"
 ],
 "checks": [
-"K11 N05 옛 이름이 그 노드 지금 이름과 같음(뒤집힘)"
+"K11a"
 ]
 },
 {
@@ -6092,7 +6092,7 @@ null
 "r_iida_line"
 ],
 "checks": [
-"K21 칸으로 이어진 두 역 km 차가 칸 km와 다름"
+"K21a"
 ]
 },
 {
@@ -6106,7 +6106,7 @@ null
 "n_yonejimaguchi_fushiki"
 ],
 "checks": [
-"K08 같은 사업자·같은 이름·100m 안 노드 둘이 다른 group"
+"K08a"
 ]
 },
 {
@@ -6119,7 +6119,7 @@ null
 "n_nagoyajo_nagoya_tram"
 ],
 "checks": [
-"K12 폐역 노드의 지금 이름이 폐역 뒤 개칭에서 옴"
+"K12b"
 ]
 },
 {
@@ -6132,7 +6132,7 @@ null
 "n_kita_gate_aichi_expo"
 ],
 "checks": [
-"K06 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음"
+"K06e"
 ]
 },
 {
@@ -6145,7 +6145,7 @@ null
 "n_nishiura_sakaemachi"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -6158,7 +6158,7 @@ null
 "n_myoko_kogen"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -6171,8 +6171,8 @@ null
 "n_naoetsu"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01a",
+"K01c"
 ]
 },
 {
@@ -6186,7 +6186,7 @@ null
 "n_suzaka"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -6199,8 +6199,8 @@ null
 "n_anamizu"
 ],
 "checks": [
-"K01 근거 junction이 route_link 분기·이어짐으로 안 나옴",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01b",
+"K01c"
 ]
 },
 {
@@ -6213,8 +6213,8 @@ null
 "r_mikawa_line"
 ],
 "checks": [
-"K24 열람 전용 역 after=before",
-"K24 열람 전용 역 km가 앞뒤 역 km 범위 밖·순서 거꾸로"
+"K24a",
+"K24b"
 ]
 },
 {
@@ -6227,7 +6227,7 @@ null
 "n_awaraonsen"
 ],
 "checks": [
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14a"
 ]
 },
 {
@@ -6240,8 +6240,8 @@ null
 "n_hida_kamioka"
 ],
 "checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14b",
+"K14a"
 ]
 },
 {
@@ -6254,7 +6254,7 @@ null
 "r_nagoya_minato_line"
 ],
 "checks": [
-"K14 이름 행이 하나도 없는 계통"
+"K14e"
 ]
 },
 {
@@ -6267,7 +6267,7 @@ null
 "r_kimmei_line"
 ],
 "checks": [
-"K03 link 기간 안에 끝 역이 폐역이 됨(행 나눔 없음)"
+"K03b"
 ]
 },
 {
@@ -6280,7 +6280,7 @@ null
 "n_inotani"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -6293,7 +6293,7 @@ null
 "n_kozu"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -6306,7 +6306,7 @@ null
 "n_nishicho"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -6319,7 +6319,7 @@ null
 "n_kasamatsu_meitetsu"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -6332,7 +6332,7 @@ null
 "n_oe_meitetsu"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -6345,8 +6345,8 @@ null
 "n_owari_seto"
 ],
 "checks": [
-"K03 같은 노선 계통 사이 continue가 칸을 공유(겹친 방향으로 이어짐)",
-"K03 옛 경로 계통이 합류점 너머 현행 역까지 이어짐"
+"K03d",
+"K03e"
 ]
 },
 {
@@ -6359,7 +6359,7 @@ null
 "n_shiyakushomae_shimizushinai"
 ],
 "checks": [
-"K23 위키 노선도에 km가 있는 역이 DB에서 추정 km"
+"K23e"
 ]
 },
 {
@@ -6372,7 +6372,7 @@ null
 "n_tsukisancho"
 ],
 "checks": [
-"K23 위키 노선도에 km가 있는 역이 DB에서 추정 km"
+"K23e"
 ]
 },
 {
@@ -6385,7 +6385,7 @@ null
 "n_musashi_kosugi"
 ],
 "checks": [
-"K37 역 점이 그 계통 선형에서 150m 넘게 떨어짐"
+"K37a"
 ]
 },
 {
@@ -6398,7 +6398,7 @@ null
 "n_shinmachiguchi"
 ],
 "checks": [
-"K12 옛 이름 기간이 그 노드 어떤 정차 기간과도 안 겹침"
+"K12a"
 ]
 },
 {
@@ -6411,7 +6411,7 @@ null
 "n_shikinochugakkomae"
 ],
 "checks": [
-"K11 N05 옛 이름이 그 노드 지금 이름과 같음(뒤집힘)"
+"K11a"
 ]
 },
 {
@@ -6424,7 +6424,7 @@ null
 "n_ayubuchi"
 ],
 "checks": [
-"K26 위키 노선도 仮·臨 역에 임시역 표식 없음"
+"K26c"
 ]
 },
 {
@@ -6437,7 +6437,7 @@ null
 "n_hiroden_nishi_hiroshima"
 ],
 "checks": [
-"K01 근거 junction이 route_link 분기·이어짐으로 안 나옴"
+"K01b"
 ]
 },
 {
@@ -6450,7 +6450,7 @@ null
 "n_dobashi_hiroden"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -6463,7 +6463,7 @@ null
 "n_kitagawa_ikasa"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -6476,7 +6476,7 @@ null
 "n_karato"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -6489,7 +6489,7 @@ null
 "n_sakazu"
 ],
 "checks": [
-"K26 위키 노선도 仮·臨 역에 임시역 표식 없음"
+"K26c"
 ]
 },
 {
@@ -6502,8 +6502,8 @@ null
 "n_hatsukaichishiyakushomae"
 ],
 "checks": [
-"K18 정차 시작 해가 N05 역 개업 해(1950년 뒤)와 1년 넘게 다름",
-"K18 정차 시작이 N05 첫 해보다 2년 넘게 이름(한 노선 역, 손 근거 없음)"
+"K18e",
+"K18d"
 ]
 },
 {
@@ -6516,8 +6516,8 @@ null
 "n_ajinahigashi"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11g",
+"K11e"
 ]
 },
 {
@@ -6530,7 +6530,7 @@ null
 "n_eba"
 ],
 "checks": [
-"K11 N05 옛 이름이 그 노드 지금 이름과 같음(뒤집힘)"
+"K11a"
 ]
 },
 {
@@ -6543,7 +6543,7 @@ null
 "n_dentetsu_izumoshi"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -6556,7 +6556,7 @@ null
 "n_hori_boseki"
 ],
 "checks": [
-"K25 위키 노선도 이전 역(km 다른 두 행)에 이전 쌍 없음"
+"K25d"
 ]
 },
 {
@@ -6569,7 +6569,7 @@ null
 "n_akihamasaki"
 ],
 "checks": [
-"K26 위키 노선도 仮·臨 역에 임시역 표식 없음"
+"K26c"
 ]
 },
 {
@@ -6582,7 +6582,7 @@ null
 "r_kibi_line"
 ],
 "checks": [
-"K24 열람 전용 역 km가 앞뒤 역 km 범위 밖·순서 거꾸로"
+"K24b"
 ]
 },
 {
@@ -6595,7 +6595,7 @@ null
 "r_kita_matsue_line"
 ],
 "checks": [
-"K24 열람 전용 역 km가 앞뒤 역 km 범위 밖·순서 거꾸로"
+"K24b"
 ]
 },
 {
@@ -6608,8 +6608,8 @@ null
 "n_kita_higashiguchi"
 ],
 "checks": [
-"K03 같은 노선 계통 사이 continue가 칸을 공유(겹친 방향으로 이어짐)",
-"K03 옛 경로 계통이 합류점 너머 현행 역까지 이어짐"
+"K03d",
+"K03e"
 ]
 },
 {
@@ -6622,8 +6622,8 @@ null
 "n_shioebashikitazume"
 ],
 "checks": [
-"K18 정차 시작 해가 N05 역 개업 해(1950년 뒤)와 1년 넘게 다름",
-"K18 정차 시작이 N05 첫 해보다 2년 넘게 이름(한 노선 역, 손 근거 없음)"
+"K18e",
+"K18d"
 ]
 },
 {
@@ -6636,7 +6636,7 @@ null
 "n_nakadori_3_chome"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ],
 "was_normal": "N05 단년 「堺橋労働会館前」은 다른 근거 없음(NDL 옛 글자 「勞働會館」 포함 9건, 위키 呉市電 정류장 목록에 없음). 이름에 넣지 않음 (chubu_1-050 선례) (7회차 근거 조사 2026-11-14; r7out/E)"
 },
@@ -6650,7 +6650,7 @@ null
 "n_kawaramachi_takamatsu_kotohira"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -6663,7 +6663,7 @@ null
 "n_ozuguchi"
 ],
 "checks": [
-"K18 역 문서 「信号場に変更」 뒤에도 정차 기간이 이어짐"
+"K18b"
 ]
 },
 {
@@ -6676,7 +6676,7 @@ null
 "n_ujina"
 ],
 "checks": [
-"K12 N05 유래 옛 이름의 N05 사업자가 노드 사업자와 다름"
+"K12c"
 ]
 },
 {
@@ -6689,7 +6689,7 @@ null
 "n_kakogawa"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -6717,7 +6717,7 @@ null
 "n_naebo"
 ],
 "checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
+"K25e"
 ]
 },
 {
@@ -6730,7 +6730,7 @@ null
 "n_onuma_koen"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -6743,7 +6743,7 @@ null
 "r_tomiuchi_line"
 ],
 "checks": [
-"K24 열람 전용 역 km가 앞뒤 역 km 범위 밖·순서 거꾸로"
+"K24b"
 ]
 },
 {
@@ -6756,7 +6756,7 @@ null
 "n_kitami"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -6769,7 +6769,7 @@ null
 "n_godo_watarase_keikoku"
 ],
 "checks": [
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14a"
 ]
 },
 {
@@ -6782,7 +6782,7 @@ null
 "r_akagi_tozan_railway"
 ],
 "checks": [
-"K14 이름 행이 하나도 없는 계통"
+"K14e"
 ]
 },
 {
@@ -6795,7 +6795,7 @@ null
 "n_meiji_jingumae_toei"
 ],
 "checks": [
-"K13 ko에 〈〉 부제가 있는데 ja에 없음"
+"K13a"
 ]
 },
 {
@@ -6809,7 +6809,7 @@ null
 "n_honjo_azumabashi"
 ],
 "checks": [
-"K12 옛 이름 기간이 그 노드 어떤 정차 기간과도 안 겹침"
+"K12a"
 ]
 },
 {
@@ -6822,8 +6822,8 @@ null
 "n_chiba_chuo"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11g",
+"K11e"
 ]
 },
 {
@@ -6836,7 +6836,7 @@ null
 "n_omotesando"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -6849,7 +6849,7 @@ null
 "n_ryugasakishi"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -6863,7 +6863,7 @@ null
 "n_hagiyama"
 ],
 "checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
+"K25e"
 ],
 "was_normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16)"
 },
@@ -6877,8 +6877,8 @@ null
 "r_higashi_narita_line"
 ],
 "checks": [
-"K24 같은 이름·km 열람 전용 역이 두 노선에",
-"K24 열람 전용 역 km가 앞뒤 역 km 범위 밖·순서 거꾸로"
+"K24c",
+"K24b"
 ]
 },
 {
@@ -6891,7 +6891,7 @@ null
 "n_echigo_yuzawa"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -6904,7 +6904,7 @@ null
 "n_ayase"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님"
+"K01a"
 ]
 },
 {
@@ -6917,7 +6917,7 @@ null
 "n_kashima_soccer_stadium_kashima_rinkai"
 ],
 "checks": [
-"K01 근거 junction이 route_link 분기·이어짐으로 안 나옴"
+"K01b"
 ]
 },
 {
@@ -6930,7 +6930,7 @@ null
 "n_kashima_soccer_stadium"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -6943,7 +6943,7 @@ null
 "n_tenkubashi_keikyu"
 ],
 "checks": [
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11e"
 ]
 },
 {
@@ -6956,8 +6956,8 @@ null
 "n_haneda_airport_terminal_12"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 옛 이름 끝 날짜 범위가 2년 넘음"
+"K11g",
+"K11c"
 ]
 },
 {
@@ -6970,7 +6970,7 @@ null
 "n_tenkubashi_keikyu"
 ],
 "checks": [
-"K06 같은 group 두 노드가 함께 영업하는데 환승 쌍 없음"
+"K06a"
 ]
 },
 {
@@ -6983,8 +6983,8 @@ null
 "n_shin_sugita_yokohama_seaside_line"
 ],
 "checks": [
-"K06 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음",
-"K06 같은 group 두 노드가 함께 영업하는데 환승 쌍 없음"
+"K06e",
+"K06a"
 ]
 },
 {
@@ -6997,8 +6997,8 @@ null
 "n_keisei_ueno"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11g",
+"K11e"
 ]
 },
 {
@@ -7011,7 +7011,7 @@ null
 "n_funabashikeibajo"
 ],
 "checks": [
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11e"
 ]
 },
 {
@@ -7024,7 +7024,7 @@ null
 "n_ginza"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -7037,8 +7037,8 @@ null
 "n_takashimadaira"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11g",
+"K11e"
 ]
 },
 {
@@ -7066,7 +7066,7 @@ null
 "n_higashi_narita_keisei"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -7079,7 +7079,7 @@ null
 "n_juntendobyoimmae"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -7092,7 +7092,7 @@ null
 "n_shiyakushomae_odawarashinai"
 ],
 "checks": [
-"K11 N05 옛 이름이 그 노드 지금 이름과 같음(뒤집힘)"
+"K11a"
 ]
 },
 {
@@ -7105,7 +7105,7 @@ null
 "n_tachikawa"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -7118,7 +7118,7 @@ null
 "n_horinouchi"
 ],
 "checks": [
-"K11 같은 대상·노선 이름 행 기간이 겹침·길이 0·거꾸로"
+"K11b"
 ]
 },
 {
@@ -7131,7 +7131,7 @@ null
 "n_amusement_park"
 ],
 "checks": [
-"K12 옛 이름 기간이 그 노드 어떤 정차 기간과도 안 겹침"
+"K12a"
 ]
 },
 {
@@ -7144,8 +7144,8 @@ null
 "n_bakuro_yokoyama"
 ],
 "checks": [
-"K06 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음",
-"K06 hub 이름의 노드가 그 hub에 없음"
+"K06e",
+"K06c"
 ]
 },
 {
@@ -7173,7 +7173,7 @@ null
 "n_ginza_4_chome"
 ],
 "checks": [
-"K06 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음"
+"K06e"
 ]
 },
 {
@@ -7186,7 +7186,7 @@ null
 "n_sotokanda_5_chome"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -7199,7 +7199,7 @@ null
 "n_chikatetsu_narimasu"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -7212,8 +7212,8 @@ null
 "n_tenkubashi_tokyo_monorail"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11g",
+"K11e"
 ]
 },
 {
@@ -7226,8 +7226,8 @@ null
 "r_tamako_line"
 ],
 "checks": [
-"K24 열람 전용 역 after=before",
-"K24 열람 전용 역 km가 앞뒤 역 km 범위 밖·순서 거꾸로"
+"K24a",
+"K24b"
 ]
 },
 {
@@ -7240,7 +7240,7 @@ null
 "n_tamako"
 ],
 "checks": [
-"K11 N05 옛 이름이 그 노드 지금 이름과 같음(뒤집힘)"
+"K11a"
 ]
 },
 {
@@ -7253,7 +7253,7 @@ null
 "n_shin_tsunashima"
 ],
 "checks": [
-"K06 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음"
+"K06e"
 ]
 },
 {
@@ -7266,7 +7266,7 @@ null
 "n_misasagi_keihan"
 ],
 "checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
+"K25e"
 ]
 },
 {
@@ -7279,7 +7279,7 @@ null
 "n_kamisekidera"
 ],
 "checks": [
-"K23 위키 노선도에 km가 있는 역이 DB에서 추정 km"
+"K23e"
 ]
 },
 {
@@ -7292,8 +7292,8 @@ null
 "n_katabiranotsuji"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음",
-"K01 위키 노선도 선로 접속(ABZ·CONT) 행인데 그 노선과 선로 연결 없음"
+"K01f",
+"K01j"
 ],
 "was_normal": "U16 이전 기록은 있으나 영업km 변화 근거가 없는 역: 결정 7대로 노드 하나로 두고 규칙상 정상으로 닫음(2회차 종합 §5 U16) (岡場, kinki_3-034와 같은 역)"
 },
@@ -7307,8 +7307,8 @@ null
 "n_suzuka_circuit_ino"
 ],
 "checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14b",
+"K14a"
 ]
 },
 {
@@ -7321,7 +7321,7 @@ null
 "n_hojomachi"
 ],
 "checks": [
-"K37 오늘 영업 중인 역 위치가 대략값"
+"K37b"
 ]
 },
 {
@@ -7334,7 +7334,7 @@ null
 "n_tsuzumigataki"
 ],
 "checks": [
-"K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음"
+"K25e"
 ]
 },
 {
@@ -7347,7 +7347,7 @@ null
 "n_nakamozundojomae"
 ],
 "checks": [
-"K23 위키 노선도에 km가 있는 역이 DB에서 추정 km"
+"K23e"
 ]
 },
 {
@@ -7360,7 +7360,7 @@ null
 "n_oji_koen"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -7373,7 +7373,7 @@ null
 "n_hieizan_sakamoto"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -7386,7 +7386,7 @@ null
 "n_aikawa_hankyu"
 ],
 "checks": [
-"K11 같은 대상·노선 이름 행 기간이 겹침·길이 0·거꾸로"
+"K11b"
 ]
 },
 {
@@ -7399,8 +7399,8 @@ null
 "n_nijino"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11g",
+"K11e"
 ]
 },
 {
@@ -7413,7 +7413,7 @@ null
 "n_takeda_kintetsu_old"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -7426,9 +7426,9 @@ null
 "n_kyotango_omiya"
 ],
 "checks": [
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음",
-"K14 기간 없는 노선 전용 이름이 그 노선 영업 중의 옛 이름을 가림",
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14b",
+"K14d",
+"K14a"
 ]
 },
 {
@@ -7441,8 +7441,8 @@ null
 "n_tsu"
 ],
 "checks": [
-"K01 continue junction이 계통 끝 역 아님",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01a",
+"K01c"
 ]
 },
 {
@@ -7455,7 +7455,7 @@ null
 "n_kibukawa"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -7468,8 +7468,8 @@ null
 "r_namboku_line_kita_osaka_kyuko_kaijo"
 ],
 "checks": [
-"K35 계통 끝 정차역이 사라진 뒤에도 끝 칸이 영업 중",
-"K35 한 줄 계통의 route_edge 순번이 경로 순서와 다름"
+"K35d",
+"K35a"
 ]
 },
 {
@@ -7482,7 +7482,7 @@ null
 "r_kishigawa_line"
 ],
 "checks": [
-"K24 열람 전용 역 after·before가 이웃 역이 아님(그 시기 사이에 선 역이 있음)"
+"K24d"
 ]
 },
 {
@@ -7495,7 +7495,7 @@ null
 "r_kobe_main_line"
 ],
 "checks": [
-"K24 같은 이름·km 열람 전용 역이 두 노선에"
+"K24c"
 ]
 },
 {
@@ -7508,7 +7508,7 @@ null
 "n_namba_osaka_metro"
 ],
 "checks": [
-"K37 역 점이 그 계통 선형에서 150m 넘게 떨어짐"
+"K37a"
 ]
 },
 {
@@ -7521,7 +7521,7 @@ null
 "n_kintetsu_shimoda"
 ],
 "checks": [
-"K11 같은 대상·노선 이름 행 기간이 겹침·길이 0·거꾸로"
+"K11b"
 ]
 },
 {
@@ -7534,8 +7534,8 @@ null
 "n_unobe"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11g",
+"K11e"
 ]
 },
 {
@@ -7548,7 +7548,7 @@ null
 "n_nakayama_kannon"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -7561,7 +7561,7 @@ null
 "n_sanyo_uozumi"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -7574,7 +7574,7 @@ null
 "n_yunoyama_onsen"
 ],
 "checks": [
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11e"
 ]
 },
 {
@@ -7587,7 +7587,7 @@ null
 "n_sakura_kintetsu"
 ],
 "checks": [
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11e"
 ]
 },
 {
@@ -7600,8 +7600,8 @@ null
 "n_tsurumachi_2_chome"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11g",
+"K11e"
 ]
 },
 {
@@ -7614,7 +7614,7 @@ null
 "n_misato_sangi"
 ],
 "checks": [
-"K11 N05 옛 이름이 그 노드 지금 이름과 같음(뒤집힘)"
+"K11a"
 ]
 },
 {
@@ -7627,7 +7627,7 @@ null
 "n_myodani"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -7640,7 +7640,7 @@ null
 "r_tenri_line"
 ],
 "checks": [
-"K24 열람 전용 역 km가 앞뒤 역 km 범위 밖·순서 거꾸로"
+"K24b"
 ]
 },
 {
@@ -7653,7 +7653,7 @@ null
 "n_chuoguchi_osaka_expo"
 ],
 "checks": [
-"K06 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음"
+"K06e"
 ]
 },
 {
@@ -7666,7 +7666,7 @@ null
 "n_suma_kobe_city"
 ],
 "checks": [
-"K17 이름 끝이 「駅」인데 읽기 끝이 えき 아님"
+"K17"
 ]
 },
 {
@@ -7679,7 +7679,7 @@ null
 "n_mikurasugahara"
 ],
 "checks": [
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11e"
 ]
 },
 {
@@ -7692,7 +7692,7 @@ null
 "n_utsubohonmachi_4_chome"
 ],
 "checks": [
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11e"
 ]
 },
 {
@@ -7705,7 +7705,7 @@ null
 "n_nodahanshindenshamae"
 ],
 "checks": [
-"K06 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음"
+"K06e"
 ]
 },
 {
@@ -7718,7 +7718,7 @@ null
 "n_sannomiyahankyumae"
 ],
 "checks": [
-"K06 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음"
+"K06e"
 ]
 },
 {
@@ -7731,8 +7731,8 @@ null
 "n_kanada"
 ],
 "checks": [
-"K01 근거 junction이 route_link 분기·이어짐으로 안 나옴",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01b",
+"K01c"
 ]
 },
 {
@@ -7745,7 +7745,7 @@ null
 "n_nishikarashimacho"
 ],
 "checks": [
-"K18 정차 시작이 N05 첫 해보다 2년 넘게 이름(한 노선 역, 손 근거 없음)"
+"K18d"
 ]
 },
 {
@@ -7758,7 +7758,7 @@ null
 "n_minami_fukuoka"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -7771,7 +7771,7 @@ null
 "n_onojo"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -7784,7 +7784,7 @@ null
 "n_kotochugakkomae"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -7797,7 +7797,7 @@ null
 "n_kami_kumamoto_kumamoto_city"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -7810,7 +7810,7 @@ null
 "n_heiwadori"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -7823,8 +7823,8 @@ null
 "n_nishihamanomachi"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음",
-"K11 N05 옛 이름이 그 노드 지금 이름과 같음(뒤집힘)"
+"K11g",
+"K11a"
 ]
 },
 {
@@ -7837,8 +7837,8 @@ null
 "n_tagawa_ita"
 ],
 "checks": [
-"K01 근거 junction이 route_link 분기·이어짐으로 안 나옴",
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01b",
+"K01c"
 ]
 },
 {
@@ -7852,7 +7852,7 @@ null
 "n_daimon_nishi_nippon"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -7865,7 +7865,7 @@ null
 "n_yanagibashi_loop_line_old_route"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -7878,7 +7878,7 @@ null
 "n_stadium_city_north"
 ],
 "checks": [
-"K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음"
+"K11e"
 ]
 },
 {
@@ -7891,8 +7891,8 @@ null
 "n_chitosemachi_nagasaki_tram"
 ],
 "checks": [
-"K18 정차 시작 해가 N05 역 개업 해(1950년 뒤)와 1년 넘게 다름",
-"K18 정차 시작이 N05 첫 해보다 2년 넘게 이름(한 노선 역, 손 근거 없음)"
+"K18e",
+"K18d"
 ]
 },
 {
@@ -7905,7 +7905,7 @@ null
 "n_morimachi"
 ],
 "checks": [
-"K18 정차 시작이 N05 첫 해보다 2년 넘게 이름(한 노선 역, 손 근거 없음)"
+"K18d"
 ]
 },
 {
@@ -7918,7 +7918,7 @@ null
 "n_nagasaki_ekimae"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -7931,7 +7931,7 @@ null
 "n_shingakuji"
 ],
 "checks": [
-"K26 위키 노선도 仮·臨 역에 임시역 표식 없음"
+"K26c"
 ]
 },
 {
@@ -7944,7 +7944,7 @@ null
 "n_shinden_kagoshima_city"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -7957,7 +7957,7 @@ null
 "n_takamibaba"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -7970,7 +7970,7 @@ null
 "n_arita"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -7983,7 +7983,7 @@ null
 "n_suidocho"
 ],
 "checks": [
-"K01 같은 사업자 노면전차 노선이 만나는 노드에 선로 연결 없음"
+"K01f"
 ]
 },
 {
@@ -7996,7 +7996,7 @@ null
 "n_taragishorenji"
 ],
 "checks": [
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14a"
 ]
 },
 {
@@ -8009,7 +8009,7 @@ null
 "n_kamizaki"
 ],
 "checks": [
-"K18 정차 시작 해가 N05 역 개업 해(1950년 뒤)와 1년 넘게 다름"
+"K18e"
 ]
 },
 {
@@ -8022,7 +8022,7 @@ null
 "n_sakiyama"
 ],
 "checks": [
-"K18 정차 시작 해가 N05 역 개업 해(1950년 뒤)와 1년 넘게 다름"
+"K18e"
 ]
 },
 {
@@ -8035,7 +8035,7 @@ null
 "n_kawamura_kumagawa"
 ],
 "checks": [
-"K18 정차 시작 해가 N05 역 개업 해(1950년 뒤)와 1년 넘게 다름"
+"K18e"
 ]
 },
 {
@@ -8048,7 +8048,7 @@ null
 "n_namidabashi"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -8061,7 +8061,7 @@ null
 "n_aizukogen_ozeguchi_aizu"
 ],
 "checks": [
-"K14 노선 전용 이름 행에 kana·en 없음"
+"K14a"
 ]
 },
 {
@@ -8074,7 +8074,7 @@ null
 "n_to_no_hetsuri"
 ],
 "checks": [
-"K18 기간 시작≥끝(정차 기간·표식·연결·환승·노선 기간)"
+"K18a"
 ]
 },
 {
@@ -8087,7 +8087,7 @@ null
 "r_aizu_line_ashinomaki_onsen_yunokami_onsen"
 ],
 "checks": [
-"K03 link 다음·끝 역이 link 기간에 정차하지 않음"
+"K03a"
 ]
 },
 {
@@ -8100,7 +8100,7 @@ null
 "n_yudakinshuko"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -8113,7 +8113,7 @@ null
 "n_kita_sendai_ekimae"
 ],
 "checks": [
-"K06 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음"
+"K06e"
 ]
 },
 {
@@ -8126,7 +8126,7 @@ null
 "n_akitako"
 ],
 "checks": [
-"K26 임시역 표식 기간이 그 노선 정차 기간 밖"
+"K26a"
 ]
 },
 {
@@ -8139,7 +8139,7 @@ null
 "n_odate"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -8152,7 +8152,7 @@ null
 "n_kita_yamagata"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -8165,7 +8165,7 @@ null
 "n_tsuchizaki"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -8178,7 +8178,7 @@ null
 "n_rikuzen_sanno"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -8191,7 +8191,7 @@ null
 "n_higashi_fukushima"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -8204,7 +8204,7 @@ null
 "n_takahata"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -8217,7 +8217,7 @@ null
 "n_owani_onsen"
 ],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ]
 },
 {
@@ -8230,7 +8230,7 @@ null
 "n_noheji"
 ],
 "checks": [
-"K01 끝 역에서 같은 방식 노선과 만나는데 선로 연결 판정 없음(노면전차 밖)"
+"K01c"
 ]
 },
 {
@@ -8381,7 +8381,7 @@ null
 "n_noi"
 ],
 "checks": [
-"K54 닿을 수 없는 정차(정차 토막 내내 그 역에 닿는 계통 칸이 모두 휴지·폐지)"
+"K54"
 ]
 },
 {
@@ -8441,7 +8441,7 @@ null
 "n_noi"
 ],
 "checks": [
-"K54 닿을 수 없는 정차(정차 토막 내내 그 역에 닿는 계통 칸이 모두 휴지·폐지)"
+"K54"
 ]
 },
 {
@@ -8455,7 +8455,7 @@ null
 "r_kita_matsue_line"
 ],
 "checks": [
-"K55 근거 표 없이 다른 노드로 잇는 이어짐·분기"
+"K55"
 ]
 },
 {
@@ -8530,7 +8530,7 @@ null
 "r_hakodate_main_line"
 ],
 "checks": [
-"K66 1950-01-01 전에 끝난 연결 행"
+"K66"
 ]
 },
 {
@@ -8605,7 +8605,7 @@ null
 "n_akabanebashi_toden"
 ],
 "checks": [
-"K69 노면전차 운행 계통이 노선 경계를 넘는 곳에 선로 연결 없음"
+"K69"
 ]
 },
 {
@@ -8659,7 +8659,7 @@ null
 "r_keio_line"
 ],
 "checks": [
-"K56 연결 기간이 양쪽 계통의 그 역 영업 기간(정차·칸 영업) 밖"
+"K56"
 ]
 },
 {
@@ -8672,7 +8672,7 @@ null
 "r_keio_line"
 ],
 "checks": [
-"K57 이어짐 다음 역이 상대 계통 접속 노드의 바로 옆 정차역이 아님(확인 목록)"
+"K57"
 ]
 },
 {
@@ -8792,7 +8792,7 @@ null
 "r_suzuka_line"
 ],
 "checks": [
-"K68 이어짐이 되돌아가는 방면을 고름(곧게 이어지는 반대쪽이 있음, 선형 각, 확인 목록)"
+"K68a"
 ]
 },
 {
@@ -8877,7 +8877,7 @@ null
 "r_naruto_line"
 ],
 "checks": [
-"K68 이어짐이 되돌아가는 방면을 고름(곧게 이어지는 반대쪽이 있음, 선형 각, 확인 목록)"
+"K68a"
 ]
 },
 {
@@ -8969,7 +8969,7 @@ null
 "r_senseki_line"
 ],
 "checks": [
-"K62 연결 시작 범위의 상한이 끝보다 늦음"
+"K62"
 ]
 },
 {
@@ -9039,7 +9039,7 @@ null
 "r_joetsu_line"
 ],
 "checks": [
-"K58 이어짐·분기 방면 칸의 두 노선 궤간·방식이 다름"
+"K58"
 ]
 },
 {
@@ -9088,7 +9088,7 @@ null
 "r_sotobo_line"
 ],
 "checks": [
-"K65 같은 노선 계통으로의 분기인데 그 계통의 남은 칸이 모두 이 계통 칸"
+"K65"
 ]
 },
 {
@@ -9150,7 +9150,7 @@ null
 "n_kintetsu_nagoya"
 ],
 "checks": [
-"K39 이름에 위키 목록 기호·문법 글자가 섞임"
+"K39"
 ]
 },
 {
@@ -9162,7 +9162,7 @@ null
 "n_kamono"
 ],
 "checks": [
-"K39 이름에 위키 목록 기호·문법 글자가 섞임"
+"K39"
 ]
 },
 {
@@ -9224,9 +9224,9 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K38 같은 group 두 노드가 같은 계통에서 같은 날 함께 정차(다른 역)",
-"K81 같은 계통 열람 전용 역 중복(같은 이름·같은 km)",
-"K40 옛 이름 기간 행이 지금 이름과 같음(글자·읽기 같음)"
+"K38a",
+"K81",
+"K40"
 ]
 },
 {
@@ -9236,7 +9236,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K81 같은 계통 열람 전용 역 중복(같은 이름·같은 km)"
+"K81"
 ]
 },
 {
@@ -9277,7 +9277,7 @@ null
 "l_nishiyonchome_line"
 ],
 "checks": [
-"K42 노선 sd가 노선 이름과 한 글자도 안 겹침(다른 노선 이름 의심)"
+"K42"
 ]
 },
 {
@@ -9313,7 +9313,7 @@ null
 "r_namboku_line_tokyo_metro"
 ],
 "checks": [
-"K51 사업자별로 나뉜 공용 선로가 다른 칸 두 벌(U03 대상, 병주로 남은 곳 확인 목록)"
+"K51"
 ]
 },
 {
@@ -9323,7 +9323,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K44 시작 하한이 열린 범위([..날짜])인데 1950 뒤까지 영업"
+"K44"
 ]
 },
 {
@@ -9407,7 +9407,7 @@ null
 "l_nankohigashimon_line"
 ],
 "checks": [
-"K42 노선 sd가 노선 이름과 한 글자도 안 겹침(다른 노선 이름 의심)"
+"K42"
 ]
 },
 {
@@ -9444,7 +9444,7 @@ null
 "n_tamazatomichi"
 ],
 "checks": [
-"K40 옛 이름 기간 행이 지금 이름과 같음(글자·읽기 같음)"
+"K40"
 ]
 },
 {
@@ -9497,7 +9497,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K38 같은 group 두 노드가 같은 계통에서 같은 날 함께 정차(다른 역)"
+"K38a"
 ]
 },
 {
@@ -9512,7 +9512,7 @@ null
 "n_st_marys_hospital"
 ],
 "checks": [
-"K41 「前」 역 영어 이름이 시설 라벨(시설 낱말, mae 없음)"
+"K41b"
 ]
 },
 {
@@ -9522,7 +9522,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K41 「前」 역 영어 이름이 시설 라벨(시설 낱말, mae 없음)"
+"K41b"
 ]
 },
 {
@@ -9629,8 +9629,8 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K38 환승 아님(hub_not) 쌍이 같은 group",
-"K48 臨時駅 표식이 1년 넘게 이어지고 정차 공백 없음(영업 시즌 확인 목록)"
+"K38b",
+"K48"
 ]
 },
 {
@@ -9640,9 +9640,9 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K62 연결 시작 범위의 상한이 끝보다 늦음",
-"K45 이전 쌍인데 좌표 거리·km 차 모두 0.1km 이하(같은 자리)",
-"K16 같은 사업자 노선 이름의 머리 꼴이 섞임"
+"K62",
+"K45",
+"K16b"
 ]
 },
 {
@@ -9670,7 +9670,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K47 km_era_hand 손 구간이 시대 km(edge_km_era)에 없음"
+"K47"
 ]
 },
 {
@@ -9698,7 +9698,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K11 옛 이름 끝 날짜가 해 범위인데 위키 年表에 정확한 날이 있음"
+"K11f"
 ],
 "note": "花月園前·仲木戸(京急本線 年表 「** 3月14日」 아래 줄·それぞれ 나열)·砧(東急玉川線 본문 산문)",
 "data_hits": [
@@ -9714,7 +9714,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K11 옛 이름 끝 날짜가 해 범위인데 위키 年表에 정확한 날이 있음"
+"K11f"
 ],
 "note": "谷熊(「谷熊駅をやぐま台駅として営業再開」)·美濃関(越美南線 *** 나열 줄). 加茂野口은 정확한 끝 날 행이 이미 있어 K40으로 잡힘",
 "data_hits": [
@@ -9729,7 +9729,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"X40 같은 노드·같은 노선 한정·같은 글자 이름 행이 이어 붙음(앞 행 끝 = 뒤 행 시작)"
+"X40"
 ],
 "note": "加茂野口 n05 범위 행 + ***加茂野口 행 이어 붙음, 上本郷 두 행 이어 붙음",
 "data_hits": [
@@ -9744,7 +9744,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"X41 위키 노선 문서 廃駅 절·노선도의 1949년까지 폐역(휴지 포함)이 열람 전용·노드 이름에 없음"
+"X41"
 ],
 "note": "東田本線 노선도의 1949년까지 폐역(西宿 등)이 열람 전용에 없음. 노선 ID는 그 노선 행이 모두 고쳐져야 빠짐",
 "data_hits": [
@@ -9758,7 +9758,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K25 위키 노선도에 같은 역 이름이 표시 없이 다른 km로 두 번(1950년 뒤 끝 해)인데 이전 쌍 없음"
+"K25f"
 ],
 "note": "駅前 0.0/0.2(1969-1998), 札木 1.0/1.1(-1951)",
 "data_hits": [
@@ -9774,7 +9774,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"X42 위키 年表 「下り…新線経由、上り…旧線経由」인데 그 노선에 한 방향 칸(edge_one_way) 없음"
+"X42"
 ],
 "note": "1950-07-15·1950-08-26 下り新線経由·上り旧線経由",
 "data_hits": [
@@ -9788,7 +9788,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K28 위키 노선도 폐역(1950년 뒤 폐지)이 DB·열람 전용에 없음"
+"K28a"
 ],
 "note": "④ 井戸田(1944休、69廃)·南桑名町·東田町(栄町線·奥山線)·美濃町駅前은 노드가 없어 행에 노드 ID가 없음 → 검사 존재만 확인",
 "data_hits": []
@@ -9800,7 +9800,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"X43 위키 年表 역 開業·新設(1950년 뒤) 날짜가 그 노드 정차 시작·공백 끝에 없음"
+"X43a"
 ],
 "note": "市民病院前 1953-04-10, 末広町 2008-03-15(万葉線 年表), 庄川口 1952-08-15(역 문서 「新設」)",
 "data_hits": [
@@ -9816,7 +9816,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"X44 위키 年表 구간 譲渡·移管(1950년 뒤) 날짜에 그 구간 칸 사업자·수명 경계가 없음"
+"X44"
 ],
 "note": "小見–粟巣野 1954-04-01 立山開発鉄道, 1962-04-01 富山地方鉄道",
 "data_hits": [
@@ -9830,7 +9830,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"X45 위키 年表 역 再開·営業再開·復活(1950년 뒤) 날짜가 정차 시작·공백 끝에 없음"
+"X45"
 ],
 "note": "(1) 呉線 川原石 1940 休止 → 1958-08-01 営業再開, DB 정차 1999 시작",
 "data_hits": [
@@ -9844,7 +9844,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음"
+"K11g"
 ],
 "note": "(2) 本丁筋五丁目·浦戸町土電会館前: 기존 N05 이름 검사가 이미 잡음(표본 60행 밖이라 보이지 않았을 뿐, ids에 있음)",
 "data_hits": [
@@ -9859,7 +9859,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"X46 km_fix(사업자 공식 키로) 노선이 있는 사업자의 다른 노선에서 위키 노선도 간격과 DB(=노리츠부시) 간격이 다름"
+"X46a"
 ],
 "note": "(3) 広電: km_fix 노선과 다른 노선(노리츠부시 값) 섞임. 사업자 ID는 그 사업자 행이 모두 없어져야 빠짐",
 "data_hits": [
@@ -9873,7 +9873,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"X47 위키 年表 「移転」과 「km短縮·延長·m移転」이 한 줄인 역에 이전 쌍(node_move) 없음"
+"X47"
 ],
 "note": "下津井電鉄線 1987 「同年中に児島駅移転、0.2km短縮」 (노선에 이어지지 않은 문서를 역 이름 겹침으로 붙여 읽음)",
 "data_hits": [
@@ -9887,7 +9887,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"X48 위키 年表 「旅客扱いなし」·「通過扱い」인 날에 그 역 정차 기간이 걸침"
+"X48"
 ],
 "note": "北鹿島 1978-07-25·1985-03-14 「北鹿島駅での旅客扱いはなし」",
 "data_hits": [
@@ -9901,7 +9901,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"X45 위키 年表 역 再開·営業再開·復活(1950년 뒤) 날짜가 정차 시작·공백 끝에 없음"
+"X45"
 ],
 "note": "阪堺線 1955-03-30 4정류장 再開, 花田口 「1952年までに」 再開",
 "data_hits": [
@@ -9919,7 +9919,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"X49 위키 年表 仮停車場·仮乗降場 新設(1950년 뒤) 날짜가 정차 시작보다 이름"
+"X49a"
 ],
 "note": "(1) 奥洞海仮停車場 1953-11-06 新設, DB 정차 1962-11-01 시작",
 "data_hits": [
@@ -9933,7 +9933,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"X49 위키 年表 仮·臨·信号場를 駅に改める·昇格한 날(1950년 뒤)에 끝나는 임시역 표식이 없음(그 전부터 정차)"
+"X49b"
 ],
 "note": "(2) 駅に改める·昇格 날에 끝나는 임시역 표식 검사 존재 확인(奥洞海은 (1)이 먼저 고쳐져야 걸림)",
 "data_hits": []
@@ -9945,7 +9945,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"X49 N05 첫 해(1950 바닥 제외)가 정차 시작 해보다 이르고 같은 이름·같은 사업자·60m 안"
+"X49c"
 ],
 "note": "(3) N05 첫 해 < 정차 시작 해, 같은 이름·사업자·60m: 검사 존재 확인",
 "data_hits": []
@@ -9957,7 +9957,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"X50 위키 年表 「…間で運転を再開」 날 뒤에도 그 구간 칸이 운휴(suspended)로 남음"
+"X50"
 ],
 "note": "(3) 弘南線 2023-10-26 弘前–田んぼアート 운전 재개, DB 운휴 끝 2023-11-07",
 "data_hits": [
@@ -9971,7 +9971,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"X51 위키 年表 社名変更(1950년 뒤)인데 회사 이름이 든 노선의 line_period 이름 행 경계가 없음"
+"X51"
 ],
 "note": "(6) 社名変更 ↔ line_period 이름 행: 검사 존재 확인",
 "data_hits": []
@@ -9983,7 +9983,7 @@ null
 "kind": "check",
 "ids": [],
 "checks": [
-"X51 위키 年表 社名変更(1950년 뒤)인데 회사 이름이 든 노선의 line_period 이름 행 경계가 없음"
+"X51"
 ],
 "note": "磐梯急行電鉄 1964-06-10·1967-08-01, 福島臨海 1967-04-01, くりはら 1955·1964·1969·1995, 雄勝線 1952-02-15. 花巻電鉄·小坂는 못 잡음",
 "data_hits": [
@@ -11496,7 +11496,7 @@ null
 "round": 3,
 "kind": "check",
 "checks": [
-"K57 이어짐 다음 역이 상대 계통 접속 노드의 바로 옆 정차역이 아님(확인 목록)"
+"K57"
 ],
 "ids": [
 "r_ekimae_line",
@@ -11584,7 +11584,7 @@ null
 "round": 3,
 "kind": "check",
 "checks": [
-"K68 이어짐이 되돌아가는 방면을 고름(곧게 이어지는 반대쪽이 있음, 선형 각, 확인 목록)"
+"K68a"
 ],
 "ids": [
 "r_hoppo_freight_line",
@@ -11830,7 +11830,7 @@ null
 "cat": "asym",
 "kind": "check",
 "checks": [
-"K122 연결 비대칭: 이쪽은 이어짐·분기인데 상대 노선 쪽은 같은 때 환승만(확인 목록)"
+"K122"
 ],
 "ids": [
 "r_sangu_line"
@@ -11844,7 +11844,7 @@ null
 "cat": "asym",
 "kind": "check",
 "checks": [
-"K122 연결 비대칭: 이쪽은 이어짐·분기인데 상대 노선 쪽은 같은 때 환승만(확인 목록)"
+"K122"
 ],
 "ids": [
 "r_hachiko_line"
@@ -11858,7 +11858,7 @@ null
 "cat": "asym",
 "kind": "check",
 "checks": [
-"K122 연결 비대칭: 이쪽은 이어짐·분기인데 상대 노선 쪽은 같은 때 환승만(확인 목록)"
+"K122"
 ],
 "ids": [
 "r_ou_main_line"
@@ -11872,7 +11872,7 @@ null
 "cat": "kind_overlap",
 "kind": "check",
 "checks": [
-"K121 같은 역 줄에 같은 상대 노선의 선로 연결과 환승이 같은 때 함께(X자 교차 아님, 확인 목록)"
+"K121"
 ],
 "ids": [
 "r_nunobiki_line"
@@ -11901,7 +11901,7 @@ null
 "cat": "side_flip",
 "kind": "check",
 "checks": [
-"K125 같은 역·같은 상대 노선 분기 방향이 기간마다 다르고 한쪽은 빔(확인 목록)"
+"K125"
 ],
 "ids": [
 "r_katsuyama_eiheiji_line"
@@ -11978,7 +11978,7 @@ null
 "r_tanigumi_line"
 ],
 "checks": [
-"K80 기준일 전에 끝난 정차가 공개 정차로 남음(열람 전용이어야 함)"
+"K80"
 ],
 "basis": "기준일 전에 끝난 정차 27행을 열람 전용으로(compile 규칙)",
 "round": 3
@@ -12035,7 +12035,7 @@ null
 "n_shimbashi_yurikamome_old"
 ],
 "checks": [
-"K45 이전 쌍인데 좌표 거리·km 차 모두 0.1km 이하(같은 자리)"
+"K45"
 ],
 "basis": "공식 営業キロ가 바뀐 이전(新橋–有明 11.9→12.0)은 옛 자리 노드로 옛 km를 나타낸다(9회차 S 설계 판단, moved km_change)",
 "round": 3
@@ -12058,7 +12058,7 @@ null
 "n_iizaka_onsen_old"
 ],
 "checks": [
-"K45 이전 쌍인데 좌표 거리·km 차 모두 0.1km 이하(같은 자리)"
+"K45"
 ],
 "basis": "寒河江 15.4→15.3 공식 km 바뀜 근거(moved km_change). 飯坂温泉（旧）은 K45에 더 걸리지 않음",
 "round": 3
@@ -12284,9 +12284,9 @@ null
 "n_hanashiro_onsen"
 ],
 "checks": [
-"K91 끝난 노선의 날짜 모름 화면 이름이 그 역 마지막 정차 날 이름과 다름",
-"K14 기간 없는 노선 전용 이름이 그 노선 영업 중의 옛 이름을 가림",
-"K14 기간 없는 노선 전용 이름이 그 노드 옛 이름과 같음"
+"K91",
+"K14d",
+"K14b"
 ]
 },
 {
@@ -12329,7 +12329,7 @@ null
 "n_okuhida_onsenguchi"
 ],
 "checks": [
-"K91 끝난 노선의 날짜 모름 화면 이름이 그 역 마지막 정차 날 이름과 다름"
+"K91"
 ]
 },
 {
@@ -12365,7 +12365,7 @@ null
 "n_intec_honsha_mae"
 ],
 "checks": [
-"K90 노선 한정 이름의 노선에 그 노드 정차가 없음"
+"K90"
 ]
 },
 {
@@ -12390,7 +12390,7 @@ null
 "n_nijubashimae"
 ],
 "checks": [
-"K92 역 이름에 안내용 副駅名称(〈〉)"
+"K92"
 ]
 },
 {
@@ -12426,7 +12426,7 @@ null
 "n_matsushima"
 ],
 "checks": [
-"K93 같은 노선 다른 계통에 지금 이름이 같은 노드 둘(（旧） 없음)"
+"K93"
 ]
 },
 {"id": "kinki_1-11", "round": 3, "cause": null, "cat": "station_name", "kind": "lineperiod", "line": "l_hachioji_line", "name": "三重交通三重線", "valid_from": "1944-02-11", "basis": "사업자 시대 이름 규칙(8회차 W1b, 판 2026-11-15.1에서 이미 반영) / 9회차: 三重交通 시대(1944-02-11~1964-02-01)의 그날 이름은 三重線(line_history 손 행, 위키·railforum 鉄道要覧 선명 칸)이라 규칙 이름 「三重交通八王子線 1912-08-14~」 기대를 고침. 1944 전(三重軌道·三重鉄道)은 이름 행 없음(1950 전)", "same_as": ["r9-names-lp-l_hachioji_line-三重交通三重線"]},
@@ -14697,7 +14697,7 @@ null
 "cat": "other",
 "kind": "check",
 "checks": [
-"K171 병주 토막의 다음 역·끝 역이 그 기간 상대 노선에 서지 않음(또는 1950 전에 끝난 병주 토막)"
+"K171"
 ],
 "ids": [
 "r_nanao_line",
@@ -14745,7 +14745,7 @@ null
 "cat": "branch",
 "kind": "check",
 "checks": [
-"K171 병주 토막의 다음 역·끝 역이 그 기간 상대 노선에 서지 않음(또는 1950 전에 끝난 병주 토막)"
+"K171"
 ],
 "ids": [
 "r_ibara_line"
@@ -14801,7 +14801,7 @@ null
 "cat": "ko_en",
 "kind": "check",
 "checks": [
-"K170 읽기가 있는데 한국어·영어가 일본어 표기 그대로(ja_as_is), 또는 영어 공식 표기(en_fix)가 안 들어감"
+"K170"
 ],
 "ids": [
 "n_jr_matsuyama_ekimae",
@@ -14866,7 +14866,7 @@ null
 "cat": "status",
 "kind": "check",
 "checks": [
-"K56 연결 기간이 양쪽 계통의 그 역 영업 기간(정차·칸 영업) 밖"
+"K56"
 ],
 "ids": [
 "r_hokuso_line_kita_hatsutomi_hokuso_nishi_shiroi"
@@ -14928,7 +14928,7 @@ null
 "cat": "status",
 "kind": "check",
 "checks": [
-"K171 병주 토막의 다음 역·끝 역이 그 기간 상대 노선에 서지 않음(또는 1950 전에 끝난 병주 토막)"
+"K171"
 ],
 "ids": [
 "r_noda_line_osaka_city",
@@ -15515,7 +15515,7 @@ null
 "n_honmachi_1_chome"
 ],
 "checks": [
-"K191 나뉜 역(split_period) 기간에 b 정차·a–b 환승 쌍·환승 이음이 남거나 a가 b의 노선에 서지 않음"
+"K191"
 ]
 },
 {
@@ -15550,7 +15550,7 @@ null
 "n_keishin_sanjo"
 ],
 "checks": [
-"K191 나뉜 역(split_period) 기간에 b 정차·a–b 환승 쌍·환승 이음이 남거나 a가 b의 노선에 서지 않음"
+"K191"
 ]
 },
 {
@@ -15574,7 +15574,7 @@ null
 "n_kintetsu_tambabashi"
 ],
 "checks": [
-"K191 나뉜 역(split_period) 기간에 b 정차·a–b 환승 쌍·환승 이음이 남거나 a가 b의 노선에 서지 않음"
+"K191"
 ]
 },
 {
@@ -15608,7 +15608,7 @@ null
 "n_higashichiryu"
 ],
 "checks": [
-"K191 나뉜 역(split_period) 기간에 b 정차·a–b 환승 쌍·환승 이음이 남거나 a가 b의 노선에 서지 않음"
+"K191"
 ]
 },
 {
@@ -15643,7 +15643,7 @@ null
 "n_cable_hachimangu_guchi"
 ],
 "checks": [
-"K191 나뉜 역(split_period) 기간에 b 정차·a–b 환승 쌍·환승 이음이 남거나 a가 b의 노선에 서지 않음"
+"K191"
 ]
 },
 {
@@ -15677,7 +15677,7 @@ null
 "n_dentetsu_izumoshi"
 ],
 "checks": [
-"K191 나뉜 역(split_period) 기간에 b 정차·a–b 환승 쌍·환승 이음이 남거나 a가 b의 노선에 서지 않음"
+"K191"
 ]
 },
 {
@@ -15712,7 +15712,7 @@ null
 "n_shiroshita_okayama"
 ],
 "checks": [
-"K191 나뉜 역(split_period) 기간에 b 정차·a–b 환승 쌍·환승 이음이 남거나 a가 b의 노선에 서지 않음"
+"K191"
 ]
 },
 {
@@ -15843,8 +15843,8 @@ null
 "n_sakazu"
 ],
 "checks": [
-"K192 임시역 표식 행 이름 꼬리와 표식 종류가 어긋남(仮乗降場인데 臨, 臨時駅인데 仮)",
-"K192 임시역 표식 기간 이름이 표식 행 이름 꼬리(仮停車場·臨時乗降場·乗降場·仮駅)를 따르지 않음"
+"K192a",
+"K192b"
 ]
 },
 {
@@ -15857,7 +15857,7 @@ null
 "n_konno"
 ],
 "checks": [
-"K193 한 계통 날짜 모름 화면에 같은 이름 노드 둘(서는 역·이관 뒤 새 역)"
+"K193"
 ],
 "basis": "越美南線 JR 木尾(지금 母野)의 마지막 날 이름이 이관 뒤 새 역 木尾와 같아 지금 이름으로 둔다 (11회차 S1)"
 },
@@ -16192,7 +16192,7 @@ null
 {"id": "r4c-chubu_2-001b", "round": 4, "cause": "D1", "cat": "through", "kind": "link", "route": "r_oigawa_main_line", "node": "n_kanaya_oigawa", "day": "1975-06-01", "link_kind": "continue", "next": "n_kikugawa", "basis": "金谷 すまた(浜松–千頭) 1973–1984"},
 {"id": "r4c-kyushu_1-002", "round": 4, "cause": "D1", "cat": "through", "kind": "link", "route": "r_yamaga_onsen_railway_line", "node": "n_ueki_yamaga_onsen", "day": "1956-06-01", "link_kind": "continue", "next": "n_konoha", "absent": true, "basis": "山鹿温泉鉄道 植木 직통은 熊本 쪽(木葉·門司港 쪽 아님)"},
 {"id": "r4c-tohoku_1-010", "round": 4, "cause": "D1", "cat": "through", "kind": "link", "route": "r_akita_nairiku_line", "node": "n_takanosu_akita_nairiku_jukan", "day": "2010-05-01", "link_kind": "continue", "other_line": "l_ou_main_line", "basis": "鷹巣 秋田内陸線→奥羽本線 臨時 快速 弘前お城とさくら号(2000–2018 해마다)"},
-{"id": "r4c-kanto_3-006", "round": 4, "cause": "S1", "kind": "check", "ids": ["n_tamagawayuen", "n_honshamae"], "checks": ["K194h 폐역 뒤로 끝 없이 늘인 기간 이름인데 마지막 정차 끝이 범위(확인 목록)"], "basis": "정차 끝이 범위인 폐역의 옛 이름(身延山別院前·柵町)을 끝 없이 늘이지 않음 (4회차 재발)"},
+{"id": "r4c-kanto_3-006", "round": 4, "cause": "S1", "kind": "check", "ids": ["n_tamagawayuen", "n_honshamae"], "checks": ["K194h"], "basis": "정차 끝이 범위인 폐역의 옛 이름(身延山別院前·柵町)을 끝 없이 늘이지 않음 (4회차 재발)"},
 {"id": "tabata-01", "round": 5, "kind": "link", "route": "r_tohoku_freight_line", "node": "n_oji_tohoku_main", "other_line": "l_tohoku_main_line", "link_kind": "continue", "day": "2020-06-01", "next": "n_higashi_jujo", "basis": "東北貨物線 끝 王子 → 本線 東十条 쪽으로 곧게 이어짐"},
 {"id": "tabata-02", "round": 5, "kind": "reverse", "route": "r_yamanote_freight_line", "node": "n_tabata_signal", "other_line": "l_tohoku_main_line", "day": "2020-06-01", "next": "n_oji_tohoku_main", "reverse": false, "basis": "합류점 자리에서 山手貨物線↔東北貨物線 179.7°, 거짓 표식 없음"},
 {"id": "tabata-03", "round": 5, "kind": "reverse", "route": "r_tohoku_freight_line", "node": "n_tabata_signal", "other_line": "l_yamanote_line", "day": "2020-06-01", "next": "n_komagome", "reverse": false, "basis": "같은 이음 반대 방향"},
@@ -17489,19 +17489,19 @@ null
 {"id": "r8-r10s-yashiro-1990", "round": 8, "cause": null, "kind": "link_raw", "route": "r_yashiro_line", "node": "n_yashiro_nagano", "other_line": "l_shinetsu_main_line", "link_kind": "continue", "day": "1990-06-01", "absent": true, "basis": "1982 뒤 검사장 경유 연결만 있어 환승(DESIGN §2.9, R10_straight 2026-12-02)"},
 {"id": "r8-r10s-tomida-1970", "round": 8, "cause": null, "kind": "link_raw", "route": "r_sangi_line", "node": "n_tomida_sangi", "other_line": "l_kansai_main_line", "link_kind": "continue", "day": "1970-06-01", "absent": true, "basis": "着発線·측선을 거쳐 되돌아가는 연결이라 환승(R10_straight 2026-12-02)"},
 {"id": "r8-r10-irinaka-pos", "round": 8, "cause": null, "kind": "pos", "node": "n_irinaka", "lat": 35.1439, "lon": 136.95456, "basis": "地理院 지하역 칸·ecomo·N02가 같은 자리, station_database 점은 약 90 m 남동 (R10_now 2026-12-02)"},
-{"id": "r9-db01-era-m", "round": 9, "cause": "DB-01", "kind": "check", "ids": ["e_005241", "e_005242", "e_005548", "e_005549", "e_005639", "e_005640"], "checks": ["K210 km 열과 m 열이 다르거나 분모 단위 m이 칸의 지금·시대 m와 다름"], "basis": "시대 km를 정수 m로 한 번만 정함: km 열·m 열·분모 단위 m가 1 m씩 어긋나던 칸 (9회차 review_db DB-01)"},
-{"id": "r9-db02-moved-partner", "round": 9, "cause": "DB-02", "kind": "check", "ids": ["n_ayase_old", "n_chiba_old", "n_ishikiri_old", "n_nakamozu_nankai_old", "n_namikawa_old", "n_sakata_hokuriku_main_old", "n_takamatsu_kotoku_old", "n_yachiyomachi_old", "n_yodo_keihan_old", "n_yoshitomi_sanin_main_old"], "checks": ["K211 운행 계통 판 정차 목록에 같은 역의 다른 노드(이전 쌍·같은 묶음)가 빠짐"], "basis": "운행 계통 판 정차 목록이 이전 쌍의 한쪽 노드만 가져 이전 전 날짜에 그 역이 통과로 그려짐 (9회차 review_db DB-02)"},
+{"id": "r9-db01-era-m", "round": 9, "cause": "DB-01", "kind": "check", "ids": ["e_005241", "e_005242", "e_005548", "e_005549", "e_005639", "e_005640"], "checks": ["K210"], "basis": "시대 km를 정수 m로 한 번만 정함: km 열·m 열·분모 단위 m가 1 m씩 어긋나던 칸 (9회차 review_db DB-01)"},
+{"id": "r9-db02-moved-partner", "round": 9, "cause": "DB-02", "kind": "check", "ids": ["n_ayase_old", "n_chiba_old", "n_ishikiri_old", "n_nakamozu_nankai_old", "n_namikawa_old", "n_sakata_hokuriku_main_old", "n_takamatsu_kotoku_old", "n_yachiyomachi_old", "n_yodo_keihan_old", "n_yoshitomi_sanin_main_old"], "checks": ["K211"], "basis": "운행 계통 판 정차 목록이 이전 쌍의 한쪽 노드만 가져 이전 전 날짜에 그 역이 통과로 그려짐 (9회차 review_db DB-02)"},
 {"id": "r9-db02-chiba_old", "round": 9, "cause": "DB-02", "kind": "svcstop", "service": "s_chuo_sobu_local", "edition": 0, "node": "n_chiba_old", "basis": "総武緩行 千葉 1963-04-28 이전 전 자리 (9회차 review_db DB-02)"},
 {"id": "r9-db02-ayase_old", "round": 9, "cause": "DB-02", "kind": "svcstop", "service": "s_joban", "edition": 0, "node": "n_ayase_old", "basis": "常磐線 綾瀬 1968-02-01 이전 전 자리 (9회차 review_db DB-02)"},
 {"id": "r9-db02-ishikiri_old", "round": 9, "cause": "DB-02", "kind": "svcstop", "service": "s_kintetsu_nara", "edition": 0, "node": "n_ishikiri_old", "basis": "近鉄奈良線 石切 1964-07-23 이전 전 자리 (9회차 review_db DB-02)"},
 {"id": "r9-db02-yodo_keihan_old", "round": 9, "cause": "DB-02", "kind": "svcstop", "service": "s_keihan_main", "edition": 0, "node": "n_yodo_keihan_old", "basis": "京阪本線 淀 2011-05-28 이전 전 자리 (9회차 review_db DB-02)"},
 {"id": "r9-db02-nakamozu_nankai_old", "round": 9, "cause": "DB-02", "kind": "svcstop", "service": "s_nankai_koya", "edition": 0, "node": "n_nakamozu_nankai_old", "basis": "南海高野線 中百舌鳥 1970-11-23 이전 전 자리 (9회차 review_db DB-02)"},
-{"id": "r9-db09-season-start-hi", "round": 9, "cause": "DB-09", "kind": "check", "ids": ["l_eizan_cable"], "checks": ["K214 시작의 가장 늦은 날이 끝의 가장 늦은 날보다 늦은 기간"], "basis": "叡山ケーブル 비시즌 시작 범위의 상한이 다음 운행 시작을 넘던 19행: 시작 상한을 끝으로 자름 (9회차 review_db DB-09)"},
-{"id": "r9-db11-junction-life", "round": 9, "cause": "DB-11", "kind": "check", "ids": ["l_musashino_kyogijo_line", "l_hakata_rinko_line", "l_narihira_line"], "checks": ["K216 연결 표·선로 연결의 끝이 두 노선 칸 수명 뒤이거나, 칸이 있는데 시작이 기준일 전 모름"], "basis": "연결 표·선로 연결의 끝을 두 노선 칸 수명의 교집합으로: 폐지 노선에 ongoing으로 남던 행 (9회차 review_db DB-11)"},
-{"id": "r9-db12-line-life", "round": 9, "cause": "DB-12", "kind": "check", "ids": ["l_naganohara_line", "l_aizawa_line", "l_ogano_line"], "checks": ["K217 노선 수명 밖의 line_period 행, 노선 수명과 안 맞는 궤간 행"], "basis": "노선 수명 밖 line_period 행을 내지 않고 끝난 노선의 궤간 행을 노선 끝에서 닫음 (9회차 review_db DB-12)"},
-{"id": "r9-db16-closed-section", "round": 9, "cause": "DB-16", "kind": "check", "ids": ["l_matsudo_line", "l_kitagojo_line", "l_urushio_line"], "checks": ["K218 폐지 구간 표의 폐지일이 그 칸의 소속 끝·법적 폐지일 어디에도 없음"], "basis": "폐지 구간 표의 폐지일은 같은 두 노드 사이 그 노선 칸의 소속 끝·법적 폐지일. review_db DB-16의 10행은 두 노드 사이 칸이 둘인 곳을 한 칸으로 견준 오탐이었고 이 검사는 그 꼴을 지킨다"},
-{"id": "r9-db17-seed-line", "round": 9, "cause": "DB-17", "kind": "check", "ids": ["e_005280", "e_005281", "e_005282", "e_005283", "e_005284"], "checks": ["K219 seed_line이 그 칸 소속 행의 노선이 아님(소속 노선이 하나인 칸)"], "basis": "富山港線 富山駅–奥田中学校前 5칸의 seed_line을 소속 노선으로 냄 (9회차 review_db DB-17)"},
-{"id": "r9-db07-junction-names", "round": 9, "cause": "DB-07", "kind": "check", "ids": ["n_ise_nakagawa_nagoya_side", "n_ise_nakagawa_uehommachi_side", "r_nakagawa_connecting_line"], "checks": ["K213 읽기가 있는 이름인데 한국어·영어에 한자·가나가 남음(출처 무관, 계통 이름 토막 포함)"], "basis": "읽기가 있는 분기점 이름(黒田分岐·宮古分岐)과 中川短絡線 계통 이름의 한국어·영어를 읽기로 만듦 (9회차 review_db DB-07)"},
+{"id": "r9-db09-season-start-hi", "round": 9, "cause": "DB-09", "kind": "check", "ids": ["l_eizan_cable"], "checks": ["K214"], "basis": "叡山ケーブル 비시즌 시작 범위의 상한이 다음 운행 시작을 넘던 19행: 시작 상한을 끝으로 자름 (9회차 review_db DB-09)"},
+{"id": "r9-db11-junction-life", "round": 9, "cause": "DB-11", "kind": "check", "ids": ["l_musashino_kyogijo_line", "l_hakata_rinko_line", "l_narihira_line"], "checks": ["K216"], "basis": "연결 표·선로 연결의 끝을 두 노선 칸 수명의 교집합으로: 폐지 노선에 ongoing으로 남던 행 (9회차 review_db DB-11)"},
+{"id": "r9-db12-line-life", "round": 9, "cause": "DB-12", "kind": "check", "ids": ["l_naganohara_line", "l_aizawa_line", "l_ogano_line"], "checks": ["K217"], "basis": "노선 수명 밖 line_period 행을 내지 않고 끝난 노선의 궤간 행을 노선 끝에서 닫음 (9회차 review_db DB-12)"},
+{"id": "r9-db16-closed-section", "round": 9, "cause": "DB-16", "kind": "check", "ids": ["l_matsudo_line", "l_kitagojo_line", "l_urushio_line"], "checks": ["K218"], "basis": "폐지 구간 표의 폐지일은 같은 두 노드 사이 그 노선 칸의 소속 끝·법적 폐지일. review_db DB-16의 10행은 두 노드 사이 칸이 둘인 곳을 한 칸으로 견준 오탐이었고 이 검사는 그 꼴을 지킨다"},
+{"id": "r9-db17-seed-line", "round": 9, "cause": "DB-17", "kind": "check", "ids": ["e_005280", "e_005281", "e_005282", "e_005283", "e_005284"], "checks": ["K219b"], "basis": "富山港線 富山駅–奥田中学校前 5칸의 seed_line을 소속 노선으로 냄 (9회차 review_db DB-17)"},
+{"id": "r9-db07-junction-names", "round": 9, "cause": "DB-07", "kind": "check", "ids": ["n_ise_nakagawa_nagoya_side", "n_ise_nakagawa_uehommachi_side", "r_nakagawa_connecting_line"], "checks": ["K213"], "basis": "읽기가 있는 분기점 이름(黒田分岐·宮古分岐)과 中川短絡線 계통 이름의 한국어·영어를 읽기로 만듦 (9회차 review_db DB-07)"},
 {"id": "r9-names-lp-l_kamaishi_line-釜石西線", "cause": "R2_names", "kind": "lineperiod", "line": "l_kamaishi_line", "name": "釜石西線", "valid_from": "1944-10-11", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names J01a (높음 3 + 중간 1) / 1944-10-11 전은 釜石線(花巻–仙人峠)", "round": 9},
 {"id": "r9-names-lp-l_kamaishi_line-釜石東線", "cause": "R2_names", "kind": "lineperiod", "line": "l_kamaishi_line", "name": "釜石東線", "valid_from": "1944-10-11", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 구간의 그때 이름. 9회차 2026-12-03 R2_names J01b (높음 2 + 중간 2)", "round": 9},
 {"id": "r9-names-lp-l_naruto_line-撫養線", "cause": "R2_names", "kind": "lineperiod", "line": "l_naruto_line", "name": "撫養線", "valid_from": "1935-03-20", "basis": "9회차 반영(names) 2026-12-03: 그날 노선 이름 행(line_history). 시대 이름(노선 전체 개칭). 9회차 2026-12-03 R2_names J02a (높음 1 + 중간 2)", "round": 9},
@@ -17706,7 +17706,7 @@ null
 "e_008007"
 ],
 "checks": [
-"K222 기간 형식·순서(모든 기간 표: 읽을 수 없음·시작≥끝·원문과 lo/hi 어긋남)"
+"K222"
 ],
 "basis": "마지막 기간 km가 칸 수명 끝까지 가면 뒤의 지금 km 행(시작 = 끝)은 내지 않는다. 京王線 初台–幡ヶ谷–笹塚 옛 선(1978-10-31)·志摩線 白木–五知(1993-09-11)의 길이 0 edge_km_period 행 3개. 9회차 R4A-01"
 },
@@ -17921,9 +17921,54 @@ null
 "o_mitsubishi_mining"
 ],
 "checks": [
-"K219 어느 칸·노선 이력에도 쓰이지 않는 사업자(compile이 내지 않음)"
+"K219c"
 ],
 "basis": "9-2회차 사용자 결정 3-3(2026-12-04): 어느 칸·노선 이력에도 쓰이지 않는 사업자는 사업자 표·이름 표에 내지 않는다. 빠진 4개(筑豊鉄道·ドリーム開発·京福電気鉄道(福井)·大夕張鉄道)의 노선은 여기 적은 실제 사업자가 가진다"
-}
+},
+{"id": "r10-name-funabashikeibajomae", "round": 10, "cause": "R2 provenance", "kind": "name", "node": "n_funabashikeibajo", "text": "船橋競馬場前", "valid_from": "1950-07-05", "valid_to": "1963-12-01", "line": null, "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 당시 인쇄물 5종이 모두 「船橋競馬場前」. railforum만 「前」이 없어 뺐던 행을 되살림"},
+{"id": "r10-kana-funabashikeibajomae", "round": 10, "cause": "R2 provenance", "kind": "kana", "node": "n_funabashikeibajo", "text": "船橋競馬場前", "kana": "ふなばしけいばじょうまえ", "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 되살린 옛 이름에 읽기가 빠지면 영어·한국어가 「(then …)」 꼴이 된다"},
+{"id": "r10-name-minmaya-reading", "round": 10, "cause": "r9n-minmaya-reading", "kind": "nmrow", "etype": "node", "node": "n_minmaya", "lang": "en", "text": "Miumaya", "valid_to": "1991-03-16", "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 三厩의 읽기는 1991-03-16까지 みうまや(위키 三厩駅 + railforum 기간 목록)"},
+{"id": "r10-kana-awada", "round": 10, "cause": "R2 provenance", "kind": "kana", "node": "n_otomaru", "text": "粟田", "kana": "あわだ", "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 1937 鉄道停車場一覧 「粟田あはだ」 + railforum"},
+{"id": "r10-archive-plattomall", "round": 10, "cause": "r8f-B-25", "kind": "archive", "name": "ぷらっとモール", "route": "r_fukubu_line", "after": "n_fukui_joshi_daimyomachi", "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 福井 トランジットモール 社会実験의 臨時 정류장 2001-10-12~10-28(国交省 실시 결과 + 福井市 실험 일지)"},
+{"id": "r10-reverse-hamaotsu-1970", "round": 10, "cause": "fact6:浜大津", "kind": "reverse", "route": "r_keishin_line", "node": "n_hamaotsu", "other_line": "l_ishiyama_sakamoto_line", "next": "n_shimanoseki", "day": "1970-01-01", "reverse": true, "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 1957-07-15 뒤 京津線↔石山坂本線은 스위치백 직통(鉄道ジャーナル 1970-12 「ここで折返して石山寺まで直通」)"},
+{"id": "r10-archive-km-patched-edges", "round": 10, "cause": "G3-12", "kind": "archive", "name": "桶狭間", "route": "r_nagoya_main_line", "km": 51.6, "basis": "10회차 W5 G3-12·B2-12: gen_wiki가 보정 행을 lib._patch로 얹으며 drop(名鉄 知立連絡線 e_007395)을 따르자, km 보정을 얹지 않은 채로는 名古屋本線 계통 km 축이 끊겨 열람 전용 역 9곳의 km가 비었다(시험 빌드). 칸 km도 보정을 얹어 칸 ID로 읽는다"},
+{"id": "r10-nmrow-jizotai-renamed-before-close", "round": 10, "cause": "사용자 결정 2026-12-04 5", "kind": "nmrow", "etype": "node", "node": "n_kenritsushukeijomae", "lang": "ja", "text": "地蔵岱", "valid_to": "[1950-XX-XX..1968-05-16]", "basis": "10회차 W5: 지금 이름(県立種鶏場前)으로 바뀐 옛 이름은 마지막 영업일 전에 끝난다. N05 연 범위의 끝 [1950..1968]을 마지막 영업일 1968-05-16으로 줄이고 폐역 뒤로 늘이지 않는다(앱은 넓은 범위라 1950부터 県立種鶏場前)"},
+{"id": "r10-nmrow-itozu-renamed-before-close", "round": 10, "cause": "사용자 결정 2026-12-04 5", "kind": "nmrow", "etype": "node", "node": "n_yuemmaebasueigyosho", "lang": "ja", "text": "到津車庫前", "valid_to": "[1985-10-20..1992-10-24]", "basis": "10회차 W5: 같은 규칙. 끝 범위가 폐역일(1992-10-25)까지 닿던 옛 이름이 마지막 영업일 1992-10-24로 줄어든다(규칙에 걸린 역 9곳, 연구 원자료 audit10/w5/renamed_before_close.json)"},
+{"id": "r10-edgeop-chuo-section-transfer", "round": 10, "cause": "결정 3-8a", "kind": "edgeop", "a": "n_osakako", "b": "n_asashiobashi", "line": "l_osaka_metro_chuo_line", "date": "1970-01-01", "operator": "o_osaka_municipal_transportation_bureau", "basis": "10회차 W5 결정 3-8a: 2005 이관(コスモスクエア–大阪港, from 大阪港トランスポートシステム)은 구간만 넘겨 1961 개업 칸에 걸리지 않는다. 칸을 처음 넘기는 이관(2018, from 大阪市交通局)으로 소급"},
+{"id": "r10-edgeop-nanko-section-transfer", "round": 10, "cause": "결정 3-8a", "kind": "edgeop", "a": "n_nakafuto", "b": "n_port_town_nishi", "line": "l_nanko_port_town_line", "date": "1990-01-01", "operator": "o_osaka_municipal_transportation_bureau", "basis": "10회차 W5 결정 3-8a: 2005 이관(コスモスクエア–中ふ頭)은 1981 개업 칸에 걸리지 않는다"},
+{"id": "r10-edgelife-tono-susp-table", "round": 10, "cause": "결정 3-8b", "kind": "edgelife", "a": "n_otawara", "b": "n_nakatawara", "valid_from": "1966-09-25", "valid_to": "1967-01-05", "status": "suspended", "basis": "10회차 W5 결정 3-8b: n05_fix.json suspend에 있던 東野鉄道 大田原–中田原 休止를 불통 기간 표(suspended.json)로 옮겨도 그대로"},
+{"id": "r10-edgelife-nishiurawa-susp-table", "round": 10, "cause": "결정 3-8b", "kind": "edgelife", "a": "n_musashi_urawa", "b": "n_yono", "valid_from": "2001-08-27", "valid_to": "2002-10-05", "status": "suspended", "basis": "10회차 W5 결정 3-8b: official_lines.json susp에 있던 武蔵野線 西浦和支線 여객 없는 기간을 불통 기간 표로 옮겨도 그대로"},
+{"id": "r10-archname-hiromata-key", "round": 10, "cause": "G3-06", "kind": "archname", "aid": "a_hiromata", "lang": "ja", "text": "広又", "basis": "10회차 G3-06: 福島線 노선도를 읽게 되어 広又의 원천 열쇠가 손 행에서 노선도 행으로 바뀌어도 공개 ID a_hiromata 그대로(id_map 열쇠만 바꿈)"},
+{"id": "r10-archname-chouseitankou-key", "round": 10, "cause": "G3-07", "kind": "archname", "aid": "a_chouseitankou", "lang": "ja", "text": "長生炭鉱", "basis": "10회차 G3-07: 이름 속 「炭」으로 걸러지던 宇部線 長生炭鉱駅 노선도 행이 읽혀도 공개 ID a_chouseitankou 그대로"},
+{"id": "r10-archname-tokkataimae-key", "round": 10, "cause": "G3-06", "kind": "archname", "aid": "a_tokkataimae", "lang": "ja", "text": "特科隊前", "basis": "10회차 G3-06: 福島線 노선도 행 열쇠로 바뀌어도 공개 ID 그대로"},
+{"id": "r10-archname-hachikenya-key", "round": 10, "cause": "G3-06", "kind": "archname", "aid": "a_hachikenya", "lang": "ja", "text": "八軒屋", "basis": "10회차 G3-06: 福島線 노선도 행 열쇠로 바뀌어도 공개 ID 그대로"},
+{"id": "r10-archive-ootagawabashi-old-kami-yagi", "round": 10, "cause": "G3-03", "kind": "archive", "name": "太田川橋東詰", "route": "r_kabe_line", "after": "n_kami_yagi_old", "basis": "10회차 G3-03: 「서는 노드」 표를 edges·events로 넓히자 上八木·上八木（旧）가 함께 들어 「上八木駅 (I)」 행이 지금 上八木으로 몰렸다. 옛 자리 표지 행은 옛 자리 노드"},
+{"id": "r10-archive-nakayagi-old-kami-yagi", "round": 10, "cause": "G3-03", "kind": "archive", "name": "中八木", "route": "r_kabe_line", "before": "n_kami_yagi_old", "basis": "10회차 G3-03: 中八木(-1943)의 뒤 역은 그때의 上八木（旧）(1911~1953). 노선도 행 차례로는 上八木駅 (II)가 바로 뒤라 archive_fix 손 값"},
+{"id": "r10-archive-keibajomae-shogunbaimae", "round": 10, "cause": "G3-06", "kind": "archive", "name": "競馬場前", "route": "r_amagi_line_nishi_nippon", "after": "n_shogunbaimae", "before": "n_goromaru", "basis": "10회차 G3-06: 甘木線 停留場 행(将軍梅前停留場)이 자리로 읽혀 競馬場前仮停留場(1927)의 앞 역이 宮の陣에서 그때 있던 将軍梅前(1915~)으로"},
+{"id": "r10-archive-nagara-tenjimbashi", "round": 10, "cause": "G3-06", "kind": "archive", "name": "長柄", "route": "r_senri_line", "after": "n_tenjimbashi_senri_old", "basis": "10회차 G3-06 시험에서 잡음: 아이콘 없는 다른 노선 안내 행(「阪神：北大阪線 天神橋筋六丁目停留場」)을 자리로 읽으면 長柄의 앞 역이 天神橋筋六丁目으로 바뀜"},
+{"id": "r10-archive-kinenkanmae-jono", "round": 10, "cause": "G3-06", "kind": "archive", "name": "記念館前", "route": "r_kitagata_line", "after": "n_jono_nishi_nippon", "basis": "10회차 G3-06 시험에서 잡음: 같은 노드가 停留場 행과 다른 노선 역 행(「城野駅」 日豊本線, km 없음)에 함께 맞으면 km 있는 정류장 행이 자리"},
+{"id": "r10-noarchive-gifu-works", "round": 10, "cause": "G3-07", "kind": "noarchive", "name": "岐阜工場", "route": "r_nagoya_main_line", "basis": "10회차 G3-07: 이름 속 시설 낱말(工場·車庫·基地)은 여객 역 아이콘(BHF·HST)이 없으면 시설. 名鉄 岐阜工場·小牧車庫·那加車庫·津島車庫·航空自衛隊小牧基地"},
+{"id": "r10-noarchive-sapporo-kido", "round": 10, "cause": "G3-07", "kind": "noarchive", "name": "札幌軌道", "route": "r_sassho_line", "basis": "10회차 G3-07: 「札幌軌道 1911-1935」 「大川軌道」 「那須人車軌道」 행은 이어지는 회사 이름이라 이름 속 「軌道」는 늘 거른다"},
+{"id": "r10-noarchive-betsudai-sotobori-dup", "round": 10, "cause": "G3-06", "kind": "noarchive", "name": "外濠", "route": "r_betsudai_line", "basis": "10회차 G3-06: 別大線 노선도의 外濠停留場은 손 행 外堀(a_sotobori)과 같은 정류장이라 archive_lines drop_stop"},
+{"id": "r10-noarchive-katsuyamabashi-kitagata", "round": 10, "cause": "G3-06", "kind": "noarchive", "name": "勝山橋", "route": "r_kitagata_line", "basis": "10회차 G3-06: 西鉄北九州線 문서 노선도를 함께 쓰는 北方線에 北九州線 勝山橋가 번진 중복은 drop_stop"},
+{"id": "r10-name-aramachi-hand-start", "round": 10, "cause": "AF-A4", "kind": "check", "ids": ["n_aramachinissekibyoimmae"], "checks": ["K214"], "basis": "10회차 W5-2 AF-A4: 지금 이름(손 보정 node_fix)과 같은 글자의 N05 행은 옛 이름이 아니고, 손 행의 시작 null은 「정차 시작부터」라 다른 출처 시작으로 채우지 않는다. 荒町 시작이 [1949..1975]로 끝(1956-01)보다 늦던 것"},
+{"id": "r10-group-bamba-two-to-one", "round": 10, "cause": "AF-A1", "kind": "nogroup", "a": "n_minamibamba", "b": "n_kitabamba", "basis": "10회차 W5-2 AF-A1: 두 역이 한 역으로 합쳐진 이전(北馬場·南馬場 → 新馬場 1976)의 옛 두 역은 함께 영업한 서로 다른 역이라 같은 group이 아니다(8회차 W1b)"},
+{"id": "r10-group-hatanodai-two-to-one", "round": 10, "cause": "AF-A1", "kind": "nogroup", "a": "n_hatagaoka", "b": "n_higashi_senzoku", "basis": "10회차 W5-2 AF-A1: 東洗足·旗ヶ岡 → 旗の台 1951도 같은 규칙"},
+{"id": "r10-enrow-dome-mae-chiyozaki-hand", "round": 10, "cause": "AN-4", "kind": "nmrow", "etype": "node", "node": "n_dome_mae_chiyozaki", "lang": "en", "text": "Osaka Dome-mae Chiyozaki", "valid_to": "2006-12-24", "source": "hand", "basis": "10회차 W5-2 AN-4: 공식도 일본어 위키 정보칸도 아닌 옛 이름의 사람 영어는 en_fix 「노드|이름」 열쇠, 출처 hand(전에는 en_jawiki에 넣어 wikipedia로 나감)"},
+{"id": "r10-node-sumiyoshi-nagasaki-merged", "round": 10, "cause": "D37", "kind": "absent", "node": "n_sumiyoshi_nagasaki_tram_nagasaki_tram_main", "basis": "10회차 W5-2 D37: 長崎電気軌道 本線·赤迫支線 住吉는 한 정류장이라 한 노드(SAME_NODE 「長崎電気軌道:本線|長崎電気軌道:赤迫支線」). 옛 ID는 id_rename merge"},
+{"id": "r10-lineera-takaoka-section-names", "round": 10, "cause": "AN-1", "kind": "nmrow", "etype": "line", "node": "l_takaoka_tramway_line", "lang": "ja", "text": "富山地方鉄道", "valid_to": "1959-04-01", "source": "rule:operator_era", "basis": "10회차 W5-2 AN-1: 富山地方鉄道 시대(1948–1959)에 영업한 칸이 모두 구간 이름 행(伏木線·新湊線) 안이라 노선 전체 선명이 없던 때. 사업자 이름만(전에는 富山地方鉄道高岡軌道線)"},
+{"id": "r10-lineera-takaoka-no-current-name", "round": 10, "cause": "AN-1", "kind": "nmrow", "etype": "line", "node": "l_takaoka_tramway_line", "lang": "ja", "text": "富山地方鉄道高岡軌道線", "absent": true, "basis": "10회차 W5-2 AN-1: 그 시대에 없던 「高岡軌道線」 선명을 붙인 규칙 행이 다시 생기면 안 됨"},
+{"id": "r10-junction-chofu-sagamihara-side", "round": 10, "cause": "W5-1", "kind": "junction", "line": "l_sagamihara_line", "other": "l_keio_line", "at": "n_chofu_keio", "day": "2026-11-15", "side": "down", "source": "wikipedia:", "basis": "10회차 W5-1 회귀: 相模原線 노선도의 지금 분기 행(京王線, 표지·끝 해 없음)이 바로 위 옛 자리 행 「調布駅 (I) -1953」에 끌려 옛 자리 노드로 가 지금 노드 調布의 분기 방향(down)이 사라졌다. 표지 없는 분기 행은 같은 이름 지금 노드로"},
+{"id": "r10-junction-takamatsu-yosan-side", "round": 10, "cause": "W5-1", "kind": "junction", "line": "l_yosan_line", "other": "l_kotoku_line", "at": "n_takamatsu_kotoku", "day": "2026-11-15", "side": "down", "source": "wikipedia:", "basis": "10회차 W5-1 회귀: 予讃線 노선도의 지금 분기 행(高徳線 1899-, 끝 해 없음)이 옛 자리 행 「高松駅 (I) -1910」에 끌려 옛 자리 노드로 가 지금 노드 高松의 행이 mirror(방향 없음)로 바뀌고 계통 이음 2행의 방향도 빠졌다"},
+{"id": "r10-en-kyoto-ekimae-official-macron", "round": 10, "cause": "W5-3", "kind": "nodename", "node": "n_kyoto_ekimae", "lang": "en", "text": "Kyōto-ekimae", "basis": "10회차 W5-3(사용자 결정 2026-12-06): 규칙 이름이 빌리는 줄기는 공식 철자. 공식 京都가 Kyoto·Kyōto로 갈리면 장음 기호가 있는 쪽. W5-2 N02에서 장음 기호가 빠졌던 26행의 하나"},
+{"id": "r10-en-shinmeimae-official-base", "round": 10, "cause": "W5-3", "kind": "nodename", "node": "n_shinmeimae", "lang": "en", "text": "Shinmei-mae", "basis": "10회차 W5-3(사용자 결정 2026-12-06): 神明 바탕의 공식 철자(福井鉄道 역명판 Shinmei)가 일본어 위키·그 밖의 Shimmei보다 먼저"},
+{"id": "r10-k63-ashio-godo-sori-old-route", "round": 10, "cause": "2-8", "kind": "check", "ids": ["e_005493"], "checks": ["K63"], "basis": "10회차 W5-3 결정 2-8 (가): 足尾線 神戸–沢入 새 선(1973-06-27) 전은 같은 노선 옛 선형 계통 r_ashio_line_godo_ashio_sori(草木 경유)가 칸마다 잇는다"},
+{"id": "r10-k63-fukuen-kawasa-bingo-mikawa-old-route", "round": 10, "cause": "2-8", "kind": "check", "ids": ["e_003709"], "checks": ["K63"], "basis": "10회차 W5-3 결정 2-8 (가): 福塩線 河佐–備後三川 새 선(1989-04-20) 전은 옛 선형 계통 r_fukuen_line_kawasa_bingo_mikawa(八田原 경유)가 잇는다"},
+{"id": "r10-k63-hakodate-osamunai-ino-old-route", "round": 10, "cause": "2-8", "kind": "check", "ids": ["e_000091"], "checks": ["K63"], "basis": "10회차 W5-3 결정 2-8 (가): 函館本線 納内–伊納 새 선(1969-09-30) 전은 옛 선형 계통 r_hakodate_main_line_osamunai_ino_hakodate_main(神居古潭 경유)가 잇는다"},
+{"id": "r10-k63-muroran-okishi-toyoura-old-route", "round": 10, "cause": "2-8", "kind": "check", "ids": ["e_000203"], "checks": ["K63"], "basis": "10회차 W5-3 결정 2-8 (가): 室蘭本線 大岸–豊浦 새 선(1968-09-25) 전은 옛 선형 계통 r_muroran_main_line_okishi_toyoura(豊泉 경유)가 잇는다"},
+{"id": "r10-k63-nemuro-nokanan-shimanoshita-old-route", "round": 10, "cause": "2-8", "kind": "check", "ids": ["e_000290"], "checks": ["K63"], "basis": "10회차 W5-3 결정 2-8 (가): 根室本線 野花南–島ノ下 새 선(1991-10-22) 전은 옛 선형 계통 r_nemuro_main_line_nokanan_shimanoshita(滝里 경유)가 잇는다"},
+{"id": "r10-k63-nemuro-ochiai-shintoku-old-route", "round": 10, "cause": "2-8", "kind": "check", "ids": ["e_000300"], "checks": ["K63"], "basis": "10회차 W5-3 결정 2-8 (가) 기준 사례: 根室本線 落合–新得 새 선(1966-09-30) 전은 옛 狩勝 선형 계통 r_nemuro_main_line_ochiai_shintoku(狩勝·新内 경유)가 잇는다"},
+{"id": "r10-junction-chiba-sotobo-side-now", "round": 10, "cause": "W5-3", "kind": "junction", "line": "l_sobu_main_line", "other": "l_sotobo_line", "at": "n_chiba", "day": "2026-11-15", "side": "down", "basis": "10회차 W5-3 확인: 지금 千葉(1963-04-28~)에서 外房線은 東京 쪽(西千葉)에서 곧장 들어가고 銚子 쪽(東千葉)에서는 되돌아야 함(総武本線 노선도 rev111504919 千葉駅 (II) 아래 분기, 선형 방위 西千葉→千葉 약 140°, 千葉→本千葉 약 150°). 판 .9의 wiki up [null, ongoing]은 옛 자리 행이 지금 노드에 붙은 것"},
+{"id": "r10-junction-chiba-old-sotobo-side", "round": 10, "cause": "W5-3", "kind": "junction", "line": "l_sobu_main_line", "other": "l_sotobo_line", "at": "n_chiba_old", "day": "1960-01-01", "side": "up", "source": "wikipedia:", "basis": "10회차 W5-3 확인: 옛 千葉(1896~1963)는 東京 쪽에서 外房線(房総東線)으로 가려면 되돌아야 했고(스위치백), 東千葉 쪽에서 곧장 들어감(노선도 「外房線旧線 -1963」·「千葉駅 (I)」, 선형 방위)"}
 ]
 }

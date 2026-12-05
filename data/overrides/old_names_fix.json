@@ -123,7 +123,11 @@ null,
 null,
 "1956-04-20"
 ],
-"n_funabashikeibajo|船橋競馬場前": null,
+"n_funabashikeibajo|船橋競馬場前": [
+"船橋競馬場前",
+"1950-07-05",
+"1963-12-01"
+],
 "n_funabashikeibajo|センター競馬場前": [
 "センター競馬場前",
 "1963-12-01",

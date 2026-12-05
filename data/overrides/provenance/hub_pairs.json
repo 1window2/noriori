@@ -2,5 +2,17 @@
 "_": "hub_pairs.json의 행 근거(행 열쇠 → 근거 글). 컴파일·생성은 이 폴더를 읽지 않는다. 9회차 근거 되찾기(2026-12-03)가 로컬 원자료 캐시(data/imports)·저장소 docs/research·연구 원자료에서 값을 다시 대조해 맞은 것만 넣었다(방법과 원자료: 연구 원자료 audit9/provenance, 다시 확인: 연구 원자료 audit9/apply_prov). 머리의 (낮음)·(자동 대조)·(부분)은 사람이 다시 볼 행, 「근거 중간 하나」는 railforum 단독 읽기다. 새 행은 여기나 그 파일의 근거 칸에 근거를 적어야 tools/check_override_keys.py를 지난다",
 "n_takefu|n_takefu_shin": "ja.wikipedia 「たけふ新駅」 정보 상자 乗換 「武生新駅（福井鉄道福武線）」 (data/imports/wiki/station.json sha256 13aa728a 받은 날 2026-11-07) 〔중간; 대조: 한쪽 역 문서의 乗換 칸에 상대 역 이름이 있음(환승 쌍 값과 일치)〕",
 "n_rokujizo|n_rokujizo_keihan": "ja.wikipedia 「六地蔵駅 (JR西日本・京都市営地下鉄)」 정보 상자 乗換 「京阪宇治線（六地蔵駅）」 (data/imports/wiki/station.json sha256 13aa728a 받은 날 2026-11-07) 〔중간; 대조: 한쪽 역 문서의 乗換 칸에 상대 역 이름이 있음(환승 쌍 값과 일치)〕",
-"n_nishitetsu_fukuoka|n_tenjin_minami": "ja.wikipedia 「西鉄福岡（天神）駅」 정보 상자 乗換 「福岡市地下鉄空港線（天神駅） 福岡市地下鉄七隈線（天神南駅）」 (data/imports/wiki/station.json sha256 13aa728a 받은 날 2026-11-07) 〔중간; 대조: 한쪽 역 문서의 乗換 칸에 상대 역 이름이 있음(환승 쌍 값과 일치)〕"
+"n_nishitetsu_fukuoka|n_tenjin_minami": "ja.wikipedia 「西鉄福岡（天神）駅」 정보 상자 乗換 「福岡市地下鉄空港線（天神駅） 福岡市地下鉄七隈線（天神南駅）」 (data/imports/wiki/station.json sha256 13aa728a 받은 날 2026-11-07) 〔중간; 대조: 한쪽 역 문서의 乗換 칸에 상대 역 이름이 있음(환승 쌍 값과 일치)〕",
+"n_keihan_otsukyo|n_otsukyo": "ja.wikipedia 京阪大津京駅 「改称理由はJR西日本湖西線大津京駅との乗換利用の促進を図るため」 [중간] (evidence/wk_京阪大津京駅.html) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)",
+"n_oshiage_keisei|n_tokyo_skytree": "ja.wikipedia 押上駅 「同一駅扱いのとうきょうスカイツリー駅（旧・業平橋駅）」 [중간] (evidence/wk_押上駅.html) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)",
+"n_oshiage_toei|n_tokyo_skytree": "ja.wikipedia 押上駅 「同一駅扱いのとうきょうスカイツリー駅（旧・業平橋駅）」 [중간] (evidence/wk_押上駅.html) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)",
+"n_oshiage_tokyo_metro|n_tokyo_skytree": "ja.wikipedia 押上駅 「同一駅扱いのとうきょうスカイツリー駅（旧・業平橋駅）」 [중간] (evidence/wk_押上駅.html) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)",
+"n_awaji|n_jr_awaji": "ja.wikipedia 淡路駅 「2019年3月16日：JRおおさか東線のJR淡路駅が開業し、乗換駅となる」 [중간] (data/imports/wiki/station.json#淡路駅) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)",
+"n_keisei_ueno|n_ueno_okachimachi": "ja.wikipedia 京成上野駅 「乗換案内表示では…都営大江戸線（上野御徒町駅接続）が表記」 [중간] (evidence/wk_京成上野駅.html) + ja.wikipedia 上野御徒町駅 「2009年3月16日 上野御徒町駅と京成上野駅を接続する地下通路が開通」 [중간] (evidence/wk_上野御徒町駅.html) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)",
+"n_tawaramoto|n_nishi_tawaramoto": "ja.wikipedia 田原本駅 「田原本駅西口駅舎と西田原本駅の間は、踏切を渡らずに乗り換え可能」 [중간] (evidence/wk_田原本駅.html) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)",
+"n_hondori_hiroden|n_kencho_mae_hiroshima_rapid_transit": "ja.wikipedia 本通駅 「隣の県庁前駅とは300mしか離れておらず、地下街紙屋町シャレオを通じて繋がっている」 [중간] (evidence/wk_本通駅.html) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)",
+"n_dentetsu_toyama|n_toyamaeki_toyama_chiho": "ja.wikipedia 電鉄富山駅 「高架下には富山地方鉄道の富山駅停留場が設けられており」 [중간] (evidence/wk_電鉄富山駅.html) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)",
+"n_ginza|n_hibiya_toei": "ja.wikipedia 銀座駅 「日比谷駅（日比谷線・千代田線・都営地下鉄三田線） - 地下通路で連絡」 [중간] (evidence/wk_銀座駅.html) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)",
+"n_ginza|n_yurakucho": "ja.wikipedia 銀座駅 「有楽町駅（有楽町線・JR東日本…） - 日比谷駅を介して地下通路で連絡」 [중간] (evidence/wk_銀座駅.html) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)",
+"n_ginza|n_yurakucho_tokyo_metro": "ja.wikipedia 銀座駅 「有楽町駅（有楽町線・JR東日本…） - 日比谷駅を介して地下通路で連絡」 [중간] (evidence/wk_銀座駅.html) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)"
 }

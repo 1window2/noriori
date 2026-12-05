@@ -576,9 +576,10 @@
 "why": "근거 중간 하나: railforum 기간 목록(昭和) p89 「新石川 しんいしかわ」 青森弘前市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「しんいしかわ」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_iwasehama|岩瀬港": {
-"kana": "いわせみなと",
-"ko": "이와세미나토",
-"en": "Iwaseminato"
+"kana": "いわせこう",
+"ko": "이와세항",
+"en": "Iwaseko",
+"why": "鉄道省『鉄道停車場一覧』昭和12年10月1日現在 (NDL 1207554) 富岩鉄道 표 「越中岩瀨ゑつちゆういはせ岩瀨港いはせかう」 + railforum 기간 목록 「岩瀬港 いわせこう」. 앞 값 いわせみなと는 근거 없는 추정이었음 (연구 원자료 audit10/R1_relay·R2_relay provenance.json, 10회차 2026-12-04)"
 },
 "n_iwashiroshimizu|清水役場前": {
 "kana": "しみずやくばまえ",
@@ -605,9 +606,10 @@
 "why": "railforum 기간 목록(昭和) p2254 「川口 かわぐち」 岩手岩手郡岩手町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q735498 川口駅 읽기 「かわぐちえき」 + ja.wikipedia 「川口駅」 歴史 「1910年（明治43年）9月10日：川口町駅（かわぐちまちえき）として開業。」 〔중간; 대조: 읽기 「かわぐち」 일치(railforum·wiki_hist·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_iwato|馬寄": {
-"kana": "まより",
-"ko": "마요리",
-"en": "Mayori"
+"kana": "うまよせ",
+"ko": "우마요세",
+"en": "Umayose",
+"why": "鉄道省『鉄道停車場一覧』昭和12年10月1日現在 (NDL 1207554) 名古屋鉄道 표 「今伊勢いまいせ馬寄うまよせ新木曾川」 + railforum 기간 목록(昭和) 「馬寄 うまよせ 1935.04.29」 + 日本郵便 지명 읽기 「今伊勢町馬寄 イマイセチョウウマヨセ」. 앞 값 まより는 근거 없는 추정이었음 (연구 원자료 audit10/R1_relay·R2_relay provenance.json, 10회차 2026-12-04)"
 },
 "n_iyo_tachibana|伊予立花": {
 "kana": "いよたちばな",
@@ -1412,9 +1414,10 @@
 "why": "근거 중간 하나: railforum 기간 목록(昭和) p225 「武井 たけい」 群馬勢多郡新里村 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「たけい」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_niita|熟田": {
-"kana": "じゅくだ",
-"ko": "주쿠다",
-"en": "Jukuda"
+"kana": "にいた",
+"ko": "니이타",
+"en": "Niita",
+"why": "ja.wikipedia 仁井田駅 (栃木県) 「駅名も村名と同じく熟田駅（読み同じ）」 + ja.wikipedia 熟田村 「熟田村（にいたむら）」(高根沢町史 民俗編 인용) + railforum 기간 목록(大正) 「熟田 にいた 1923.04.15」. 앞 값 じゅくだ는 근거 없는 추정이었음 (연구 원자료 audit10/R1_relay·R2_relay provenance.json, 10회차 2026-12-04)"
 },
 "n_nirayama|北條": {
 "kana": "ほうじょう",
@@ -1637,9 +1640,10 @@
 "why": "근거 중간 하나: railforum 기간 목록(昭和) p464 「太尾 ふとお」 神奈横浜市港北区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「ふとお」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_omama|大間々町": {
-"kana": "おおままちょう",
-"ko": "오마마초",
-"en": "Omamacho"
+"kana": "おおまままち",
+"ko": "오마마마치",
+"en": "Omamamachi",
+"why": "railforum 기간 목록(明治) 「大間々町 おおまままち 1911.04.15」 + ja.wikipedia 大間々町(자치체) 「おおまままち」. 앞 값 おおままちょう는 근거 없는 추정이었음 (연구 원자료 audit10/R1_relay·R2_relay provenance.json, 10회차 2026-12-04)"
 },
 "n_omiya_hankyu|京阪京都": {
 "kana": "けいはんきょうと",
@@ -1702,9 +1706,10 @@
 "why": "railforum 기간 목록(昭和) p1908 「高須 たかす」 鹿児鹿屋市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q7677411 高須停留場 읽기 「たかすていりゅうじょう」 + ja.wikipedia 「高須駅」 정보 상자 よみがな 「たかす」 [다른 현의 같은 이름] 〔중간; 대조: 읽기 「たかす」 일치(railforum·wiki_station·wikidata, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
 "n_otomaru|粟田": {
-"kana": "あわた",
-"ko": "아와타",
-"en": "Awata"
+"kana": "あわだ",
+"ko": "아와다",
+"en": "Awada",
+"why": "鉄道省『鉄道停車場一覧』昭和12年10月1日現在 (NDL 1207554) 金沢電気軌道 표 「大額おほぬか粟田あはだ三十苅さんじふがり」 + railforum 기간 목록 「粟田 あわだ」. 앞 값 あわた는 근거 없는 추정이었음 (연구 원자료 audit10/R1_relay·R2_relay provenance.json, 10회차 2026-12-04)"
 },
 "n_otsu_shiyakusho_mae|兵営前": {
 "kana": "へいえいまえ",
@@ -2105,9 +2110,10 @@
 "en": "Suzuran Dance Hall-mae"
 },
 "n_takadashi|高田町": {
-"kana": "たかだまち",
-"ko": "타카다마치",
-"en": "Takadamachi"
+"kana": "たかだちょう",
+"ko": "타카다초",
+"en": "Takadacho",
+"why": "鉄道省『鉄道停車場一覧』昭和12年10月1日現在 (NDL 1207554) 大阪鉄道 표 「(尺土)しやくご高田町たかだちやう浮孔うきあな」 + railforum 기간 목록 「高田町 たかだちょう」. 앞 값 たかだまち는 근거 없는 추정이었음 (연구 원자료 audit10/R1_relay·R2_relay provenance.json, 10회차 2026-12-04)"
 },
 "n_takamatsu_chikko|築港": {
 "kana": "ちっこう",
@@ -2374,6 +2380,12 @@
 "ko": "노토오기",
 "en": "Noto-Ogi",
 "why": "old_names_kana.json 「n_tsukumowan_ogi|能登小木」: wikipedia:九十九湾小木駅 + railforum 기간 목록(昭和) p2036 「能登小木 のとおぎ」 石川珠洲郡内浦町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「九十九湾小木駅」 歴史 「1963年（昭和38年）10月1日：日本国有鉄道（国鉄）能登線の能登小木駅（のとおぎえき）として開業（業務委託駅）。」 〔중간; 대조: 읽기 「のとおぎ」 일치(old_names_kana·railforum·wiki_hist, 서로 다른 계통 3) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
+},
+"n_minmaya|三厩": {
+"kana": "みうまや",
+"ko": "미우마야",
+"en": "Miumaya",
+"why": "ja.wikipedia 三厩駅 「1958年10月21日 開業。当時の読み方は「みうまや」」「1991年3月16日：現在の読み「みんまや」に改称」(각주 鉄道ピクトリアル 1991-06 통권544 72쪽) + railforum 기간 목록(平成) 「三厩 みうまや –1991.03.16 / みんまや 1991.03.16–」. ko·en은 읽기에서 규칙으로 만든 값 (연구 원자료 audit10/R1_relay ready.json, 10회차 2026-12-04)"
 },
 "n_kanda_nippo_main|苅田": {
 "kana": "かりた",

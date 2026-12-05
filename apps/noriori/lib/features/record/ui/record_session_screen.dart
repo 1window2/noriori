@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -32,10 +34,26 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
   /// 역 찾기. null이면 찾고 있지 않다.
   String? _query;
 
-  /// 지금 언어의 이름과 일본어 이름 어느 쪽으로도 찾는다.
-  bool _matches(RecordSessionState state, String node, String query) {
-    final want = query.toLowerCase();
-    return state.nameOf(node).toLowerCase().contains(want) || (state.japanese[node] ?? '').contains(want);
+  /// 지금 언어의 이름, 일본어 이름, 읽기(일본어판) 어느 쪽으로도 찾는다.
+  bool _matches(RecordSessionState state, String node, String query) =>
+      matchesStationQuery(query, [state.nameOf(node), state.japanese[node], state.readings[node]]);
+
+  /// 찾기를 열 때 골라 둔 역. 찾는 동안 고른 역이 달라졌으면 닫을 때 그 역으로 옮긴다.
+  (int?, int?) _picksAtSearch = (null, null);
+
+  void _openSearch() {
+    final state = ref.read(recordSessionProvider);
+    _picksAtSearch = (state.from?.seq, state.to?.seq);
+    setState(() => _query = '');
+  }
+
+  /// 찾기를 닫는다. 찾아서 고른 역이 있으면 목록에서 그 역으로 옮긴다. 접힌 선형 안의 역이면 그 선형을 편다([_reveal]).
+  void _closeSearch() {
+    final state = ref.read(recordSessionProvider);
+    final (from, to) = _picksAtSearch;
+    setState(() => _query = null);
+    final picked = state.to?.seq != to ? state.to?.seq : (state.from?.seq != from ? state.from?.seq : null);
+    if (picked != null) WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(picked));
   }
   final _lines = ScrollController();
   // 머리글의 노선 이름과 회사 줄은 같은 박자로 흐른다
@@ -52,9 +70,16 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final state = ref.read(recordSessionProvider);
-      if (state.focus != null) _reveal(state.focus!);
+      if (!mounted) return;
+      final focus = ref.read(recordSessionProvider).focus;
+      if (focus != null) _take(focus);
     });
+  }
+
+  /// 옮기라는 요청을 받는다. 요청은 받는 대로 비워 같은 줄을 다시 청해도 다시 옮긴다.
+  void _take(int seq) {
+    ref.read(recordSessionProvider.notifier).focusTaken();
+    _reveal(seq);
   }
 
   /// 지금 도는 옮기기의 번호. 새 옮기기가 시작되면 앞의 것은 그만둔다(둘이 번갈아 목록을 끌지 않는다).
@@ -110,7 +135,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
   Future<void> _editDate(RecordSessionController controller, String? current) async {
     final result = await showDialog<DateAnswer>(
       context: context,
-      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider)),
+      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider)),
     );
     if (result == null) return;
     await _setDate(controller, result.value);
@@ -139,7 +164,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
   @override
   Widget build(BuildContext context) {
     ref.listen(recordSessionProvider.select((s) => s.focus), (_, next) {
-      if (next != null) _reveal(next);
+      if (next != null) _take(next);
     });
     final state = ref.watch(recordSessionProvider);
     final controller = ref.read(recordSessionProvider.notifier);
@@ -177,16 +202,11 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     final query = _query;
     final searching = query != null && query.isNotEmpty;
     // 임시 운행만 있는 계통은 폐지·운휴 괄호를 그리지 않는다. 정식 개업·폐지가 없고 탭 아래 안내가 알린다 (사용자 결정 2026-11-19)
-    final lines = searching
-        ? [
-            for (final line in state.lines)
-              if (line is StopLine && _matches(state, line.row.node, query)) line,
-          ]
-        : state.isTemporary
-            ? [for (final line in state.lines) if (line is! NoticeLine) line]
-            : state.lines;
+    final lines = state.isTemporary ? [for (final line in state.lines) if (line is! NoticeLine) line] : state.lines;
     final trunk = TrunkStyle(state, gaps, tokens, scroll: _lines);
-    final layout = layoutFolds(lines, _openFolds, trunk, state, tokens,
+    // 찾는 동안에는 접힌 선형을 모두 편 배치에서 역을 추린다. 접힌 선형 안의 역도 결과에 나오고,
+    // 본선 역과 구별되게 목록에서와 같이 그 선형 칸에 그린다 (9회차 4차 점검 R4B-07)
+    final full = layoutFolds(lines, searching ? {for (final l in lines) if (l is FoldLine) foldKey(l)} : _openFolds, trunk, state, tokens,
         toggle: (fold) => setState(() {
               // 디버그 대조용으로 모두 펼쳐 열었으면 그 상태를 펼친 목록으로 옮기고 그다음부터는 누른 대로다
               if (debugOpenAllFolds) {
@@ -195,7 +215,15 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
               }
               _openFolds.contains(foldKey(fold)) ? _openFolds.remove(foldKey(fold)) : _openFolds.add(foldKey(fold));
             }));
-    final shown = searching ? lines : layout.lines;
+    final found = searching
+        ? [
+            for (final line in full.lines)
+              if (line is StopLine && _matches(state, line.row.node, query)) line,
+          ]
+        : const <SelectorLine>[];
+    // 역만 추린 목록에는 선형 사이를 잇는 장식(옆을 지나는 선·돌아오는 곡선)을 그리지 않는다. 괄호와 같다
+    final layout = searching ? FoldLayout(found, full.ctx, LinkedHashMap.identity(), full.open, full.toggle) : full;
+    final shown = layout.lines;
     _shown = shown;
     // 괄호는 검색 중에는 그리지 않는다(역만 추린 목록이라 범위가 없다). 접힌 선형 안의 괄호는 그 선형 줄끼리만 잇는다
     final brackets = searching ? null : bracketPieces(shown, tokens, only: (notice) => !layout.ctx.containsKey(notice));
@@ -304,7 +332,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
                         visualDensity: VisualDensity.compact,
                         tooltip: t.findStop,
                         icon: const Icon(Icons.search),
-                        onPressed: () => setState(() => _query = ''),
+                        onPressed: _openSearch,
                       ),
                     ]),
                     const SizedBox(height: 4),
@@ -321,7 +349,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
               IconButton(
                 tooltip: t.findStop,
                 icon: Icon(query == null ? Icons.search : Icons.close),
-                onPressed: () => setState(() => _query = query == null ? '' : null),
+                onPressed: query == null ? _openSearch : _closeSearch,
               ),
               const SizedBox(width: 4),
             ],
@@ -407,7 +435,9 @@ class _DisplayBar extends ConsumerWidget {
     final t = context.t.session;
     final text = Theme.of(context).textTheme;
     final tokens = context.tokens;
-    Widget check(String label, bool value, ValueChanged<bool>? change) => InkWell(
+    // 칸과 글을 한 항목으로 읽는다. 따로 두면 화면 읽기가 이름 없는 체크박스와 글을 따로 짚는다 (9회차 4차 점검 R4B-17)
+    Widget check(String label, bool value, ValueChanged<bool>? change) => MergeSemantics(
+      child: InkWell(
       onTap: change == null ? null : () => change(!value),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 48),
@@ -431,6 +461,7 @@ class _DisplayBar extends ConsumerWidget {
             const SizedBox(width: 8),
           ],
         ),
+      ),
       ),
     );
     return DecoratedBox(

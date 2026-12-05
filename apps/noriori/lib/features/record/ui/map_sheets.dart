@@ -424,7 +424,7 @@ class VisitListView extends ConsumerWidget {
     final commands = ref.read(recordCommandsProvider);
     final result = await showDialog<DateAnswer>(
       context: context,
-      builder: (context) => SessionDateDialog(current: visit.dateInput, today: ref.read(todayProvider)),
+      builder: (context) => SessionDateDialog(current: visit.dateInput, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider)),
     );
     if (result == null) return;
     final change = await commands.setVisitDate(visit.visitId, result.value);

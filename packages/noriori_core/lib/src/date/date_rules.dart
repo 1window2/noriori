@@ -1,13 +1,12 @@
 import 'date_span.dart';
+import 'period.dart';
 
-/// 기준일. 법적 폐지일 기준이고 화면에는 쓰지 않는다 (DESIGN §4.6).
-const floorDate = '1950-01-01';
-
-/// 기준일의 해. 연도별 완주율과 지도의 연도 막대가 여기서 시작한다.
-const floorYear = 1950;
+/// 기준일의 시험 기본값. 법적 폐지일 기준이고 화면에는 쓰지 않는다 (DESIGN §4.6).
+/// 앱은 이 상수가 아니라 팩의 `pack_meta.floor_date`를 읽어 `NetworkData.floorDate`로 넘긴다. 손으로 만든 선로망(시험)만 이 값을 쓴다.
+const defaultFloorDate = '1950-01-01';
 
 /// 끝난 날(첫 무효일의 상한)이 기준일 이전인가. 1950-01-01에 끝났으면 마지막 날은 1949-12-31이다.
-bool endsBeforeFloor(String? toHi) => toHi != null && toHi.compareTo(floorDate) <= 0;
+bool endsBeforeFloor(String toHi, {required String floor}) => toHi.compareTo(floor) <= 0;
 
 /// 하루 전 날짜. 기간의 끝은 첫 무효일이다.
 String dayBefore(String iso) {
@@ -17,31 +16,10 @@ String dayBefore(String iso) {
   return '${'${day.year}'.padLeft(4, '0')}-$mm-$dd';
 }
 
-/// 기간에 대한 날짜의 상태. 범위 날짜는 겹치면 탈 수 있고, 다 들어가야 [yes]다.
-enum PeriodState { yes, maybe, before, after, unknown }
-
-/// 기준일보다 이른 날짜는 날짜 모름이다. 범위가 기준일에 걸쳐도 같다.
-DateSpan? normalizeRideDate(DateSpan? date) {
-  if (date == null || date.lo.compareTo(floorDate) < 0) return null;
+/// 기준일([floor])보다 이른 날짜는 날짜 모름이다. 범위가 기준일에 걸쳐도 같다.
+DateSpan? normalizeRideDate(DateSpan? date, {required String floor}) {
+  if (date == null || date.lo.compareTo(floor) < 0) return null;
   return date;
-}
-
-/// [date]가 `[fromLo..fromHi, toLo..toHi)` 기간에 대해 어떤 상태인가.
-PeriodState stateOn(
-  DateSpan? date, {
-  String? fromLo,
-  String? fromHi,
-  String? toLo,
-  String? toHi,
-}) {
-  if (date == null) return PeriodState.unknown;
-  if (fromLo != null && date.hi.compareTo(fromLo) < 0) return PeriodState.before;
-  if (toHi != null && date.lo.compareTo(toHi) >= 0) return PeriodState.after;
-  if (fromLo == null) return PeriodState.maybe;
-  if (date.lo.compareTo(fromHi ?? fromLo) < 0) return PeriodState.maybe;
-  if (toLo == null) return PeriodState.maybe;
-  if (date.hi.compareTo(toLo) >= 0) return PeriodState.maybe;
-  return PeriodState.yes;
 }
 
 final _dateInput = RegExp(r'^\d{4}(-\d{1,2}){0,2}$');
@@ -71,14 +49,6 @@ String yearLabel(String? lo, String? hi) {
   if (sameYear(lo, hi)) return lo.substring(0, 4);
   if (lo.substring(0, 3) == hi.substring(0, 3)) return '${lo.substring(0, 3)}?';
   return '?';
-}
-
-/// 범위가 한 해 안인가. 다음 해 1월 1일에서 끝나도 그 해 안이다. 1월 1일 하루 가능성으로 연도를 버리지 않는다
-/// (DESIGN §5.4 「1월 1일 폐지 가능성 하나로 빼지 않음」. 열람 전용 武田 [1949-09-01..1950-01-01] → 1949)
-bool sameYear(String lo, String hi) {
-  if (lo.substring(0, 4) == hi.substring(0, 4)) return true;
-  final year = int.tryParse(lo.substring(0, 4));
-  return year != null && hi == '${(year + 1).toString().padLeft(4, '0')}-01-01';
 }
 
 /// 입력란이 만드는 네 꼴: 하루, 달, 해, 연대.

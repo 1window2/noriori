@@ -1,0 +1,68 @@
+# -*- coding: utf-8 -*-
+# 생성물 지문 (data/source/.generated.json). CI는 원천 스냅샷(data/imports)이 없어 생성 단계(약 10,000줄)를 돌리지 못하고 저장소의 data/source를
+# 그대로 컴파일한다. 생성 단계 끝에 「무엇으로 무엇을 만들었는지」를 적어 두고, 생성 없이 도는 빌드(CI·로컬 CI·NORIORI_SKIP_GEN)가 대조한다 (10회차 A03)
+#   source  data/source 전 파일의 지문. 다르면 생성 뒤에 data/source를 손으로 고쳤거나 일부만 커밋한 것이다 → 실패
+#   inputs  생성 단계가 돌리는 도구와 그 도구가 불러오는 tools 모듈, data/sources.lock, data/sources.json, data/overrides(근거 글 provenance 제외)의 지문.
+#           다르면 생성 뒤에 생성기나 보정이 바뀐 것이다. 컴파일만 읽는 보정을 고친 빌드(NORIORI_SKIP_GEN)도 여기에 걸리므로 알리기만 하고,
+#           --strict-inputs(릴리스 앞)일 때만 실패한다: 릴리스는 생성부터 돌린 판이어야 한다
+#   python3 -I tools/gen_stamp.py --write            생성 단계 끝에서 (tools/all.sh)
+#   python3 -I tools/gen_stamp.py --check [--strict-inputs]
+# 지문 파일이 아직 없으면(처음 생성을 돌리기 전) --check는 알리기만 한다. 추적하는 파일이라 한 번 커밋된 뒤 사라지면 diff에 보인다
+import ast,hashlib,json,os,sys
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SRC=os.path.join(ROOT,'data','source');OUT=os.path.join(SRC,'.generated.json');T=os.path.join(ROOT,'tools')
+# 생성 단계가 돌리는 도구 (tools/all.sh의 생성 구획과 같아야 한다: --check가 all.sh를 읽어 대조한다)
+GEN=('n02_stations.py','gen_renames.py','gen_old.py','gen_n05.py','gen_source.py','gen_wiki.py','gen_extra.py','remap_edges.py','lock_sources.py','compile.py','gen_en_names.py','gen_geometry.py')
+def sha(p):
+    h=hashlib.sha256()
+    with open(p,'rb') as f:
+        for b in iter(lambda:f.read(1<<20),b''):h.update(b)
+    return h.hexdigest()
+def tree(base,skip=()):
+    """폴더의 (상대 경로 → 지문). 점으로 시작하는 파일과 skip 폴더는 뺀다"""
+    out={}
+    for d,dn,fn in os.walk(base):
+        dn[:]=sorted(x for x in dn if not x.startswith('.') and os.path.relpath(os.path.join(d,x),base).replace(os.sep,'/') not in skip and x!='__pycache__')
+        for f in sorted(fn):
+            if not f.startswith('.'):out[os.path.relpath(os.path.join(d,f),base).replace(os.sep,'/')]=sha(os.path.join(d,f))
+    return out
+def fold(d):return hashlib.sha256(json.dumps(sorted(d.items())).encode()).hexdigest()
+def closure():
+    """생성 도구와 그 도구가 불러오는 tools 안 모듈(다시 그 모듈이 불러오는 것까지)"""
+    seen=set();todo=list(GEN)
+    while todo:
+        f=todo.pop()
+        if f in seen or not os.path.exists(os.path.join(T,f)):continue
+        seen.add(f)
+        for nd in ast.walk(ast.parse(open(os.path.join(T,f),encoding='utf-8').read())):
+            ms=[a.name for a in nd.names] if isinstance(nd,ast.Import) else [nd.module] if isinstance(nd,ast.ImportFrom) and nd.module else []
+            todo+=[m.split('.')[0]+'.py' for m in ms]
+    return sorted(seen)
+def now():
+    tools={f:sha(os.path.join(T,f)) for f in closure()}
+    ov=tree(os.path.join(ROOT,'data','overrides'),skip=('provenance',))
+    inputs={'tools':fold(tools),'overrides':fold(ov),'sources.lock':sha(os.path.join(ROOT,'data','sources.lock')),'sources.json':sha(os.path.join(ROOT,'data','sources.json'))}
+    src=tree(SRC)
+    return dict(source=fold(src),source_files=len(src),inputs=inputs,tools=tools)
+def main(a):
+    # all.sh의 생성 구획이 돌리는 도구와 GEN이 같은지 본다(도구를 더하고 여기를 잊으면 그 도구는 지문 밖이 된다)
+    sh=open(os.path.join(T,'all.sh'),encoding='utf-8').read();blk=sh[sh.index('export NORIORI_GEN=1'):sh.index('unset NORIORI_GEN')]
+    import re
+    ran=set(re.findall(r'python3 -I tools/([a-z0-9_]+\.py)',blk))-{'gen_stamp.py'}
+    if ran!=set(GEN):raise SystemExit(f'tools/gen_stamp.py의 GEN이 all.sh 생성 구획과 다릅니다: all.sh에만 {sorted(ran-set(GEN))}, GEN에만 {sorted(set(GEN)-ran)}')
+    n=now()
+    if '--write' in a:
+        with open(OUT,'w',encoding='utf-8') as o:json.dump(n,o,ensure_ascii=False,indent=1,sort_keys=True);o.write('\n')
+        print('생성물 지문을 적음: data/source',n['source_files'],'파일',n['source'][:12]);return 0
+    if not os.path.exists(OUT):
+        print('생성물 지문(data/source/.generated.json)이 아직 없습니다. data/imports가 있는 곳에서 tools/all.sh를 생성부터 돌리면 생깁니다');return 0
+    old=json.load(open(OUT,encoding='utf-8'))
+    if old['source']!=n['source']:raise SystemExit(f"data/source가 생성물 지문과 다릅니다(생성 뒤에 손으로 고쳤거나 일부만 커밋함): 적힌 {old['source'][:12]} / 지금 {n['source'][:12]}. 원본은 생성기와 source_patch로만 바꿉니다")
+    diff=[k for k in n['inputs'] if old['inputs'].get(k)!=n['inputs'][k]]
+    if diff:
+        tl=sorted(f for f in set(old.get('tools',{}))|set(n['tools']) if old.get('tools',{}).get(f)!=n['tools'].get(f))
+        msg=f"생성 뒤에 생성 입력이 바뀌었습니다({', '.join(diff)}"+(f"; 도구 {tl[:8]}" if tl else '')+'). 생성기가 읽는 것을 바꿨으면 생성부터 다시 돌립니다'
+        if '--strict-inputs' in a:raise SystemExit(msg)
+        print('알림: '+msg);return 0
+    print('생성물 지문 대조 통과: data/source',n['source_files'],'파일, 생성 입력 그대로');return 0
+if __name__=='__main__':sys.exit(main(sys.argv[1:]))

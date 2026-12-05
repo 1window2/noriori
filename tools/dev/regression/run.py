@@ -26,7 +26,7 @@ for x,k,f_,t_ in n.execute('select node_id,kind,valid_from,valid_to from stop_ma
 HP={frozenset((a,b)) for a,b in m.execute('select node_a,node_b from hub_pair')}
 ARCH=collections.defaultdict(list)
 ARCHD=collections.defaultdict(list)   # 일본어 이름 → [(계통, 개업, 폐지, km)] (5회차 flag8: 열람 전용 역 날짜 판정)
-for i,rt,a,b,km,op,cl in m.execute('select id,route_id,after_id,before_id,km,opened,closed from archive_stop'):
+for i,rt,a,b,km,op,cl in m.execute('select id,route_id,after_id,before_id,km,valid_from,valid_to from archive_stop'):
     for r in NM['archive',i]:
         if r[0]=='ja':ARCH[r[1]].append((rt,a,b,km));ARCHD[r[1]].append((rt,op,cl,km))
 EK=collections.defaultdict(list)
@@ -39,14 +39,17 @@ for rt,x,km in m.execute('select route_id,node_id,km_cum from route_stop'):SKM[r
 RLINE=dict(m.execute('select id,line_id from route').fetchall())
 EOP=collections.defaultdict(list)
 for a,b,l,o,f_,t_ in m.execute('select e.from_node,e.to_node,ea.line_id,ea.operator_id,ea.valid_from_lo,ea.valid_to_hi from edge e join edge_attr ea on ea.edge_id=e.id'):EOP[frozenset((a,b)),l].append((o,f_ or '0000',t_ or '9999'))
-# 감사 결과. audit.json은 늘 있어야 한다(없으면 멈춤). audit_ext.json은 원자료(data/imports)가 있는 체크아웃에서만 생긴다: 없으면 그 검사를 가리키는
+# 감사 결과(항목 열쇠 → ids·건수·단계. 사례의 checks는 이 열쇠다: 제목 글자가 아니라 K01a 같은 번호). audit.json은 늘 있어야 한다(없으면 멈춤). audit_ext.json은 원자료(data/imports)가 있는 체크아웃에서만 생긴다: 없으면 그 검사를 가리키는
 # 사례는 「원자료 없음」으로 따로 센다. CHN은 검사의 건수와 단계
 CH={};CHK=set();CHN={}
 NOEXT=not os.path.exists(os.path.join(B,'audit_ext.json'))
 for fn in('audit.json','audit_ext.json'):
     p=os.path.join(B,fn)
     if fn=='audit.json' or not NOEXT:
-        for k,v in json.load(open(p,encoding='utf-8')).items():CH[k]=set(v.get('ids',[])) if v.get('n') else set();CHK.add(k);CHN[k]=(v.get('n') or 0,v.get('lvl'))
+        for k,v in json.load(open(p,encoding='utf-8')).items():
+            # 항목 열쇠(K01a·E12…)는 두 감사 도구를 통틀어 하나여야 한다. 겹치면 사례가 어느 검사를 가리키는지 알 수 없다 (10회차 R4A-12)
+            if k in CHK:raise SystemExit(f'감사 항목 열쇠가 audit_db와 audit_ext에 겹칩니다: {k}')
+            CH[k]=set(v.get('ids',[])) if v.get('n') else set();CHK.add(k);CHN[k]=(v.get('n') or 0,v.get('lvl'))
 TL={frozenset((a,b,x)) for x,a,b in m.execute("select at_node,line_a,line_b from track_link where kind in ('continue','branch')")}
 # 계통 이음 행 (3회차 W1a: link 종류). (계통, 역 노드) → 행들
 LNK=collections.defaultdict(list)
@@ -85,9 +88,9 @@ EXT=collections.defaultdict(set)
 for (rt_,n_) in XST:EXT[rt_].add(n_)
 XNEXT=collections.defaultdict(set)
 for rt_,nx_ in m.execute("select route_id,next_stop_node from route_link where kind='continue'"):XNEXT[rt_].add(nx_)
-# 정차 공백(route_stop_gap). 끝 없는 공백은 gap_to='ongoing'(재개 미정 정차 운휴, 11회차 시뮬레이터 시험: 합치기에서 되돌려진 것을 잡는다)
+# 정차 공백(route_stop_gap). 끝 없는 공백은 valid_to='ongoing'(사례의 gap_from·gap_to 칸이 이 표의 valid_from·valid_to다. 재개 미정 정차 운휴, 11회차 시뮬레이터 시험: 합치기에서 되돌려진 것을 잡는다)
 SGAP=collections.defaultdict(list)
-for r_ in m.execute('select route_id,node_id,gap_from,gap_to from route_stop_gap'):SGAP[r_[0],r_[1]].append((r_[2],r_[3]))
+for r_ in m.execute('select route_id,node_id,valid_from,valid_to from route_stop_gap'):SGAP[r_[0],r_[1]].append((r_[2],r_[3]))
 SDIR=collections.defaultdict(list)
 for r_ in m.execute('select route_id,node_id,direction,label,use,valid_from,valid_to from stop_direction'):SDIR[r_[0],r_[1]].append(r_[2:])
 def _on(v,day):
@@ -134,7 +137,7 @@ def de(a,x):
     except ValueError:return False
     return bool(la and lx) and lx<=la and ha<=hx
 # 경고(warn) 단계 검사 가운데 사용자 결정이 허용한 꼴. 사례가 이 검사에만 걸려 있으면 규칙상 정상이다
-RULE_OK={'K02 근거 없는 이어짐(source=derived continue)':'U02 선로가 실제로 이어진 끝 역이면 정기 직통이 없어도 끝 이어짐으로 그린다(DESIGN §2.9 끝에서 이어짐의 기간, 2026-12-02). '
+RULE_OK={'K02c':'U02 선로가 실제로 이어진 끝 역이면 정기 직통이 없어도 끝 이어짐으로 그린다(DESIGN §2.9 끝에서 이어짐의 기간, 2026-12-02). '
          '근거 칸 없는 이어짐(derived) 경고는 확인 목록이라 그것만으로는 결함이 아니다. '
          '국지 선로가 없는 끝 이어짐·입체 교차로 생긴 가짜 연결은 이 사유가 아니라 결정 D7·D8(2026-11-24)대로 근거로 판정하거나 환승으로 둔다'}
 def judge(c):
@@ -172,6 +175,12 @@ def judge(c):
     # absent면 조건에 맞는 행이 없어야 고쳐짐이다 (3회차 W1a). link_raw의 from은 시작 값 그대로(범위 창처럼 확실한 날이 없는 행, 5회차)
     if k=='link':
         return _link_case(c)
+    # 연결 표 행: {line, other, at, day?, side?, source?, absent?}. 그 노선·상대 노선·노드의 junction 행 가운데 그날 유효하고 분기 방향(side)·출처 머리(source)가 같은 행이 있음.
+    # 계통 이음(route_link)에 방향이 실리지 않는 이어짐 쪽 분기 행(相模原線 調布)도 잡는다 (10회차 W5-1 회귀)
+    if k=='junction':
+        hit=[r_ for r_ in m.execute('select side,valid_from,valid_to,source from junction where line_id=? and other_line_id=? and node_id=?',(c['line'],c['other'],c['at']))
+             if (not c.get('day') or _on((r_[1],r_[2]),c['day'])) and (not c.get('side') or r_[0]==c['side']) and (not c.get('source') or r_[3].startswith(c['source']))]
+        return not hit if c.get('absent') else bool(hit)
     if k=='link_raw':
         rs=[r_ for r_ in LNK[c['route'],c['node']] if (not c.get('other_line') or r_[0]==c['other_line']) and (not c.get('other_route') or r_[1]==c['other_route'])
             and (not c.get('link_kind') or r_[2]==c['link_kind']) and (not c.get('day') or _on((r_[6],r_[7]),c['day'])) and (not c.get('from') or r_[6]==c['from'])]
@@ -326,12 +335,12 @@ def judge(c):
     # 11회차 F1 새 판정. parstart: 그 계통의 상대 노선(other_line) 병주 토막 가운데 가장 이른 시작이 valid_from (날짜 모름 화면의 병주 시작,
     # 1950 전에 끝나 뺀 앞 토막의 시작을 첫 토막이 이어받음. 阪神なんば線 大物 1928, 日豊本線 小倉 1902)
     if k=='parstart':
-        v_=[f_ for (f_,) in m.execute('select valid_from_lo from route_parallel where route_id=? and other_line_id=?',(c['route'],c['other_line']))]
+        v_=[f_ for (f_,) in m.execute('select valid_from from route_parallel where route_id=? and other_line_id=?',(c['route'],c['other_line']))]
         return bool(v_) and min(f_ or '0000' for f_ in v_)==(c['valid_from'] or '0000')
     # parend: 그날(day) 그 계통의 상대 노선(other_line) 병주 토막에서 들거나 나는 줄의 다음 역(next)과 끝 역(end)이 이 값이다
     # (상대 계통을 이어 붙여 만든 경로가 이미 있던 끝 역을 바꾼 것을 잡는다, 2026-11-30)
     if k=='parend':
-        rs=[r_ for r_ in m.execute('select in_next_stop,in_terminal,out_next_stop,out_terminal,valid_from_lo,valid_to_hi from route_parallel where route_id=? and other_line_id=?',(c['route'],c['other_line'])) if (r_[4] or '0000')<=c['day']<(r_[5] or '9999-12-31')]
+        rs=[r_ for r_ in m.execute('select in_next_stop,in_terminal,out_next_stop,out_terminal,valid_from_lo,valid_to_hi from route_parallel where route_id=? and other_line_id=?',(c['route'],c['other_line'])) if r_[4]<=c['day']<r_[5]]
         return any((c['next'],c['end']) in ((r_[0],r_[1]),(r_[2],r_[3])) for r_ in rs)
     # archorder: 그 계통(route)의 열람 전용 역을 앱처럼 계통 순번(seq) 순으로 읽었을 때 이름(names)이 그 차례로 나온다 (같은 자리 순서, 2026-11-17 志度線 瓦町 앞)
     # 9회차 DB-02 새 판정. svcstop: 운행 계통(service)의 판(edition) 정차 목록에 그 노드(node)가 있음. 같은 역의 옛 자리·새 자리가 함께 들어야 이전 전 날짜에 통과로 그리지 않는다
@@ -375,7 +384,7 @@ res=[];cnt=collections.Counter();by=collections.defaultdict(collections.Counter)
 for c in C:
     j=None if c.get('normal') else judge(c)
     # 상태: fixed 고쳐짐, open 남음, normal 규칙상 정상, watch 감시 중(확인 목록 검사에 아직 걸림), screen 화면 시험 몫(렌더 결과가 이 판 것이 아님),
-    # noext 원자료 없음(audit_ext를 못 돌린 체크아웃), skip 판정 자료 없음(검사 제목이 사라짐 등: 엄격 모드에서 실패)
+    # noext 원자료 없음(audit_ext를 못 돌린 체크아웃), skip 판정 자료 없음(검사 열쇠가 사라짐 등: 엄격 모드에서 실패)
     st='normal' if c.get('normal') else {'WATCH':'watch','SCREEN':'screen','NOEXT':'noext'}.get(j,'normal') if isinstance(j,str) else {True:'fixed',False:'open',None:'skip'}[j]
     cnt[c['round'],st]+=1;by[c.get('cause') or c.get('cat') or '-'][st]+=1
     res.append(dict(c,state=st,**({'normal':j} if st=='normal' and isinstance(j,str) else {})))

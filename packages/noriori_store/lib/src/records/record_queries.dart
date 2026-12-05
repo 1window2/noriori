@@ -13,6 +13,7 @@ final class RideSummary {
     required this.fromLabel,
     required this.toLabel,
     this.lineId,
+    this.toLineId,
     this.fromNode,
     this.toNode,
     this.date,
@@ -29,7 +30,11 @@ final class RideSummary {
   final String lineLabel;
   final String fromLabel;
   final String toLabel;
+  /// 탄 역이 있는 노선(첫 구간).
   final String? lineId;
+
+  /// 내린 역이 있는 노선(끝 구간). 여러 노선에 걸친 기록은 [lineId]와 다르다.
+  final String? toLineId;
   final String? fromNode;
   final String? toNode;
   final String? date;
@@ -62,6 +67,7 @@ final class RideSummary {
         fromLabel: from ?? fromLabel,
         toLabel: to ?? toLabel,
         lineId: lineId,
+        toLineId: toLineId,
         fromNode: fromNode,
         toNode: toNode,
         date: date,
@@ -134,6 +140,8 @@ final class RecordQueries {
         SELECT r.id, r.date_input, r.service_id, r.trip_id, c.date, c.km10, c.resolve_status, c.effective_hi,
                first.line_label, first.from_label, last.to_label,
                coalesce(lc.line_id, first.line_id) AS line_id, first.from_node, last.to_node,
+               coalesce((SELECT e.line_id FROM ride_leg_cache e WHERE e.ride_id = r.id ORDER BY e.seq DESC LIMIT 1),
+                        last.line_id) AS to_line_id,
                CASE WHEN c.resolve_status IN ('ok', 'partial') THEN c.date
                     ELSE coalesce(c.date, r.date_input) END AS shown
         FROM ride r
@@ -156,6 +164,7 @@ final class RecordQueries {
                 fromLabel: row.read('from_label'),
                 toLabel: row.read('to_label'),
                 lineId: row.read('line_id'),
+                toLineId: row.read('to_line_id'),
                 fromNode: row.read('from_node'),
                 toNode: row.read('to_node'),
                 date: row.readNullable('date'),
@@ -172,6 +181,13 @@ final class RecordQueries {
                 },
               ),
           ]);
+
+  /// 완주에서 빠진 기록(`ok`가 아닌 기록)의 건수와 남은 거리(m). 거리는 해석할 때 캐시에 실어 둔 값이다.
+  Stream<({int rides, int meters})> watchReview() => _db.customSelect(
+        'SELECT count(*) AS rides, coalesce(sum(c.pending_m), 0) AS meters FROM ride r '
+        "JOIN ride_cache c ON c.ride_id = r.id WHERE r.deleted_at IS NULL AND c.resolve_status <> 'ok'",
+        readsFrom: {_db.rideTable, _db.rideCacheTable},
+      ).watchSingle().map((row) => (rides: row.read<int>('rides'), meters: row.read<int>('meters')));
 
   /// 탄 구간의 정수 키. 지도 칠하기가 쓴다.
   Stream<Set<int>> watchRiddenEdges() => _db.customSelect(
@@ -192,26 +208,34 @@ final class RecordQueries {
               ),
           ]);
 
-  /// 구간을 처음 탄 해. 날짜 모름 기록은 들지 않는다. 타임 슬라이더가 쓴다.
+  // 기록의 해. 유효 날짜 범위(`effective_lo`~`effective_hi`)의 두 끝이 같은 해일 때만 안다.
+  // 연대만 아는 기록도 폐지일이 범위를 한 해로 좁히면 든다. 날짜 모름은 하한이 없어 빠진다.
+  // 입력 원문(`date`)의 글자를 자르지 않는다: 원문의 꼴이 무엇이든 쿼리가 죽지 않는다 (9회차 점검 A01).
+  static const _rideYear = 'CAST(substr(c.effective_lo, 1, 4) AS INTEGER)';
+  static const _yearKnown =
+      'c.effective_lo IS NOT NULL AND c.effective_hi IS NOT NULL '
+      'AND substr(c.effective_lo, 1, 4) = substr(c.effective_hi, 1, 4)';
+
+  /// 구간을 처음 탄 해. 해를 모르는 기록은 들지 않는다. 타임 슬라이더가 쓴다.
   Stream<Map<int, int>> watchRiddenEdgeYears() => _db.customSelect(
-        'SELECT e.edge, min(substr(c.date, 1, 4)) AS first FROM ride_edge e '
+        'SELECT e.edge, min($_rideYear) AS first FROM ride_edge e '
         'JOIN ride_cache c ON c.ride_id = e.ride_id '
-        "WHERE c.date IS NOT NULL AND c.date NOT LIKE '___X%' GROUP BY e.edge",
+        'WHERE $_yearKnown GROUP BY e.edge',
         readsFrom: {_db.rideEdgeTable, _db.rideCacheTable},
       ).watch().map((rows) => {
-            for (final row in rows) row.read<int>('edge'): int.parse(row.read<String>('first')),
+            for (final row in rows) row.read<int>('edge'): row.read<int>('first'),
           });
 
   /// 단위마다 마지막으로 탄 해. 해를 아는 기록만 든다. 폐선 컬렉션이 쓴다.
   Future<Map<int, int>> lastRideYears({required bool carryover}) async {
     final unit = _unit(carryover);
     final rows = await _db.customSelect(
-      'SELECT e.$unit AS unit, max(substr(c.date, 1, 4)) AS last FROM ride_edge e '
+      'SELECT e.$unit AS unit, max($_rideYear) AS last FROM ride_edge e '
       'JOIN ride_cache c ON c.ride_id = e.ride_id '
-      "WHERE c.date IS NOT NULL AND c.date NOT LIKE '___X%' GROUP BY e.$unit",
+      'WHERE $_yearKnown GROUP BY e.$unit',
       readsFrom: {_db.rideEdgeTable, _db.rideCacheTable},
     ).get();
-    return {for (final row in rows) row.read<int>('unit'): int.parse(row.read<String>('last'))};
+    return {for (final row in rows) row.read<int>('unit'): row.read<int>('last')};
   }
 
   /// 지나간 역. 지도와 통계가 묶음으로 세어 쓴다.

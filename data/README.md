@@ -2,7 +2,8 @@
 
 | 폴더·파일 | 내용 | 누가 쓰나 |
 |---|---|---|
-| `imports/` | 원천 스냅샷. 출처마다 폴더 하나 (`noritsubushi`, `stationdb`, `wiki`, `wikidata`, `namuwiki`, `n02`, `n03`, `n05`, `osm`, `glyphs`). 공개하지 않는 내부 번호표 `id_map.json`만 바로 아래에 있음. 재배포하지 않아 저장소에 없음 | 수집 도구 |
+| `imports/` | 원천 스냅샷. 출처마다 폴더 하나 (`noritsubushi`, `stationdb`, `wiki`, `wikidata`, `namuwiki`, `n02`, `n03`, `n05`, `osm`, `glyphs`). 재배포하지 않아 저장소에 없음 | 수집 도구 |
+| `ids/id_map.json` | 공개 ID 표(내부 키 → 공개 ID). 내부 키는 원천 개체의 변하지 않는 열쇠이고 읽기는 들지 않음(아래 「공개 ID」). 추적 파일 | `gen_source.py`·`gen_extra.py`가 읽고 `new_ids.py`가 더함 |
 | `candidates/` | 도구가 만든 후보와 보고서. 저장소에 없음 | 기계 |
 | `overrides/` | 사람이 정한 값 (읽기, 노선·사업자 한글 이름, 운전 계통, 옛 폐선 구간 이력, 끼워 넣을 옛 역 목록, 판의 기준일, 역 좌표, 선형 검사 예외). 생성기 안에 있던 손 보정 표는 `hand_tables.json`에 표마다 설명과 함께 있음 | 사람 |
 | `sources.json` | 출처 목록과 켜고 끄는 스위치. 끄고 다시 빌드하면 그 출처의 값이 빠짐. 필수 출처(노리츠부시, station_database, 위키백과)를 끄면 빌드가 멈춤 | 사람 |
@@ -21,7 +22,7 @@ python3 -I tools/status.py
 - `imports/`가 있으면: 옛 폐선(station_database, N05 교차 검증) → 시드 생성 → 위키 대조 → 시드 재생성(옛 역 삽입) → 위키 대조 → 판 기록 → 컴파일 → 선형 → 컴파일 → 타일 → 검증 → 선형 검사
 - `imports/`가 없으면 (깨끗한 체크아웃): 생성을 건너뛴다고 알리고 저장소의 `source/`를 컴파일하고 검증합니다. 원천이 필요한 대조는 건너뜁니다. `candidates/`도 없어도 됩니다.
 
-결과는 `build/master.sqlite`, `build/names.sqlite`, `build/rail.pmtiles`, `build/rail-osm.pmtiles`, `build/base.pmtiles`, `build/glyph-*.pbf`, `build/pack-master.sqlite`(앱이 읽는 표만 넣은 배포판. 허용 목록은 `tools/gen_tiles.py` `PACK_TABLES`), `build/manifest.json`, `build/report.json`, `build/verify.json`, `build/check_geometry.json`입니다. 타일·글리프·`pack-master.sqlite`·`manifest.json`은 tippecanoe가 있어야 만들어집니다. 없으면 그렇게 알리고 넘어갑니다. 쓴 판은 `sources.lock`에 있습니다.
+결과는 `build/master.sqlite`, `build/names.sqlite`, `build/rail.pmtiles`, `build/rail-osm.pmtiles`, `build/base.pmtiles`, `build/glyph-*.pbf`, `build/pack-master.sqlite`(앱이 읽는 표와 열만 넣은 배포판. 넣는 표·열은 스키마 선언 `tools/schema.py`가 정함), `build/manifest.json`, `build/report.json`, `build/verify.json`, `build/check_geometry.json`입니다. 타일·글리프·`pack-master.sqlite`·`manifest.json`은 tippecanoe가 있어야 만들어집니다. 없으면 그렇게 알리고 넘어갑니다. 쓴 판은 `sources.lock`에 있습니다.
 
 `tools/check_geometry.py`는 현행 구간의 선형 없음, 길이 비율, 끝점과 역의 거리, 이웃 끝 간격, 역과 선로의 거리, 되돌아가는 꺾임을 재고 기준을 넘으면 실패합니다. 예외는 `overrides/geometry_exceptions.json`에 사유와 함께 적은 것만 허용하고, 쓰이지 않게 된 예외도 실패로 봅니다.
 
@@ -71,7 +72,7 @@ python3 -I tools/status.py
 | `map_join.json`, `geometry_exceptions.json`, `invariant_exceptions.json`, `missing_reviewed.json`, `same_stop_confirmed.json`, `removed.json` | 타일·검사 | 지도 선 끝 잇기, 선형·도달성 검사 예외, 빠진 역 판정, 한 정류장 확인, 지운 실체의 사유 |
 | `freight_hidden.json`, `kana_evidence.json` | 도구·기록 | 화물 전용 구간(`tools/dev/freight_hidden.py`가 `source_patch`로 펼침), 읽기의 근거 기록(읽기 행이 있는 열쇠만. 읽기 행이 없어진 근거는 `docs/research/kana-evidence-archive.json`) |
 | `geometry/`, `positions/`, `platforms/` | 둘 다 | 조사한 선형, 좌표, 승강장 자리 |
-| `provenance/` | 검사 | 보정 행의 근거 글(곁 파일 `<파일 이름>`: 행 열쇠 → 근거 글)과 근거 미상 기준 목록 `_baseline.json`. 컴파일·생성은 읽지 않음 |
+| `provenance/` | 검사 | 보정 행의 근거 글(곁 파일 `<파일 이름>`: 행 열쇠 → 근거 글), 곁 근거를 적을 때의 행 값 지문 `_stamps.json`, 근거 미상 기준 목록 `_baseline.json`. 컴파일·생성은 읽지 않음 |
 
 **보정 행의 열쇠와 우선순위**
 - 나눈 노드(`node_split` new_id): `stop_dates`·`edge_dates`·`km_fix`는 나누기 전 ID, `renames_hand`·`old_names_*`·`node_fix`·`km_confirmed`·`stop_status`는 나눈 뒤 ID로 적습니다. 좌표는 `node_split`의 `position`(또는 `source_patch` add) 하나입니다.
@@ -79,9 +80,11 @@ python3 -I tools/status.py
 - km: 노리츠부시 표 < `km_fix`(노드 쌍) < `source_patch/km`(칸) < `edge_insert` 나눔. 시대는 `km_era`(노선 시대, 손 행 `km_era_hand`가 이김) → `km_era_period`(날짜). `km_confirmed`는 추정 표시 「?」만 뗍니다.
 - 재생성·규칙으로 맞아져 결과를 바꾸지 않는 행은 지웁니다. 지운 행과 근거는 `docs/research/audit8-removed-override-rows-2026-12-02.json`에 있습니다.
 
-**보정 행의 근거 자리** (`tools/check_override_keys.py`가 검사, 9회차 2026-12-03)
+**보정 행의 근거 자리** (`tools/check_override_keys.py`가 검사, 9회차 2026-12-03. 행 열쇠와 갈래는 `tools/override_rows.py` 한 곳이 정함, 10회차)
 - 사실을 고치는 보정 파일은 행마다 근거가 있어야 합니다. 행이 사전 꼴이면 행 안 칸(`why`·`source`·`note`·`evidence` 등 그 파일이 쓰는 이름), 값이 글자열·목록이라 칸을 둘 수 없으면 곁 파일 `overrides/provenance/<파일 이름>`(행 열쇠 → 근거 글)에 적습니다. `stop_dates`·`renames_hand`·`old_names_fix`의 파일 안 `_근거`, `kana.json`의 `kana_evidence.json`(읽기가 같을 때), 값이 곧 사유인 파일(`removed.json` 등)도 같은 자리로 봅니다.
 - 곁 파일의 행 열쇠는 그 파일의 열쇠 그대로입니다. 절이 있는 파일은 `절/열쇠`(`aliases/n_…`, `drop/a_…`, `LEGAL/手宮線`), 목록 파일은 내용으로 만듭니다(`hub_pairs` `a|b`, `km_era` `계통|a|b`, `suspended` `노선|첫 칸 범위|from`, `renames_hand` `노드|옛 이름(|노선)`).
+- 곁 근거는 값과 묶입니다(10회차). 곁 파일에 근거를 적으면 `python3 -I tools/override_rows.py --stamp`가 그때의 행 값 지문을 `provenance/_stamps.json`에 적습니다. 값이 바뀌었는데 지문이 그대로면 검사가 멈춥니다: 근거가 새 값도 받치면 `--stamp --accept <파일> [열쇠]`, 아니면 근거를 고치거나 지웁니다. 구간 번호(`e_` + 숫자 6자리)는 다시 매겨질 수 있어 지문에서 뺍니다.
+- 파일 안 `_근거` 사전은 `python3 -I tools/override_rows.py --unify`가 곁 파일로 옮깁니다(근거 자리 하나로). 옮긴 뒤로는 파일 안 `_근거`를 검사가 받지 않습니다(`_stamps.json`의 `inline_ok`). 맞는 행이 없는 글은 `docs/research/override-evidence-archive.json`에 남깁니다.
 - 근거 글은 자료 이름·판·쪽·URL·revid를 적고, 연구 원자료는 「연구 원자료 audit9/provenance」처럼 상대 이름으로만 적습니다(절대 경로는 오류). 머리의 「(낮음)」「(자동 대조)」「(부분)」은 사람이 다시 볼 행이고 「근거 중간 하나」는 railforum 단독 읽기입니다.
 - 근거를 아직 못 찾은 옛 행은 `overrides/provenance/_baseline.json`(파일 → 행 열쇠)에만 남기고 줄여 갑니다. 여기 없는 행이 근거 없이 들어오거나, 목록의 행에 근거가 생겼거나 행이 없어졌는데 목록에 남았거나, 곁 파일에 보정 파일에 없는 열쇠가 있으면 검사가 멈춥니다. `hand_tables.json`은 날짜 표 9개(`LEGAL`·`STOPCLOSE`·`LINEOPEN`·`BRTDAY`·`LAST`·`SVC`·`OPENFIX`·`OPHIST`·`ARCH_CLOSE`)만 봅니다.
 - 쌓임 방지 검사(9회차 규칙 정리, 2026-12-04). 쓰이지 않는 행·겹친 행·사본 칸이 생기면 빌드가 멈춥니다. 예외 목록은 두지 않습니다.
@@ -91,18 +94,18 @@ python3 -I tools/status.py
   - `tools/audit_db.py` K226: 이름·읽기 손 표(`kana.json`·`kana_est.json`·`old_names.json`·`old_names_kana.json`·`lines_kana.json`·`lines_ko.json`·`operators_ko.json`·`names_ko.json`)의 열쇠는 생성기나 컴파일이 적어도 한 번 찾아야 합니다. 생성기·컴파일이 값을 찾은 열쇠를 `data/candidates/override_read_<도구>.json`에 적고(`tools/rules.py` `Traced`), 생성을 돌린 빌드에서 한 번도 찾지 않은 열쇠를 오류로 셉니다.
   - `tools/dev/entity_diff.py`: `removed.json`의 만료된 사유 행(다시 생긴 실체, 기준판에 없던 것)은 실패입니다.
   - `tools/dev/regression/run.py`: 회귀 사례표에 판정 내용이 같은 사례가 둘이거나 `normal` 칸이 있으면 실패입니다(같은 판정은 `same_as`로 합치고, 규칙상 정상으로 닫은 사례는 `docs/research/regression-cases-archive.json`으로 옮김).
-- 이름 열쇠 읽기 표(`kana.json`·`kana_est.json`의 `node:이름`·`line:이름`)의 읽기는 공개 ID 내부 키(`data/imports/id_map.json`의 열쇠)의 입력이기도 합니다. 값이 ID 열쇠 읽기(`node_fix.json` kana, `old_names_kana.json`)와 같아 보여도 지우면 `id_map`에 없는 ID가 생깁니다.
+- 이름 열쇠 읽기 표(`kana.json`·`kana_est.json`의 `node:이름`·`line:이름`)는 표시 읽기에만 쓰입니다. 공개 ID 내부 키에는 읽기가 들지 않아(10회차 결정 3-1) 읽기 행을 고치거나 지워도 ID는 그대로입니다. 같은 노드에 ID 열쇠 읽기(`node_fix.json` kana, `old_names_kana.json`)가 있으면 그쪽이 먼저라, 이름 열쇠 행은 같은 이름의 다른 노드·열람 전용 역·옛 이름에 쓰일 때만 남깁니다.
 - `source_patch/<모듈>/*.yaml`의 행도 손 보정이라 행마다 `why`가 있어야 합니다. `why` 없이 들어와 있던 행은 기준 목록에 행 지문(`source_patch/<모듈>/<파일>` → 행 내용 해시)으로 묶어 두었고, 새 행이나 고친 행은 `why`가 없으면 검사가 멈춥니다.
 - 보정 행의 칸 이름이 `tools/` 코드 어디에도 따옴표 글자로 나오지 않으면 읽는 코드가 없는 칸입니다. 지금까지의 칸은 기준 목록 `_unread_fields`(`파일:칸`)에 두었고 새 칸은 검사가 멈춥니다. 메모는 `_`로 시작하는 이름이나 `note` 칸에 적습니다.
 - 컴파일과 생성은 `provenance/`를 읽지 않습니다. `remap_edges.py`만 보정 폴더 전체에서 구간 번호를 찾으므로 곁 파일에는 구간 번호(`e_` + 숫자 6자리)를 적지 않습니다.
-- 규칙·추정·번역으로 만든 표는 행마다가 아니라 파일 머리(`설명`)에 만든 규칙·도구·기준 문서를 적습니다. 값 사전이라 읽는 도구가 머리 열쇠를 건너뛰지 않는 파일은 아래 표가 머리 설명입니다. 설정·열쇠 파일(`as_of.json`, `edge_keys.json`)은 근거를 두지 않습니다. 새 보정 파일은 검사 도구의 갈래 표에 먼저 넣습니다.
+- 규칙·추정·번역으로 만든 표는 행마다가 아니라 파일 머리(`설명`)에 만든 규칙·도구·기준 문서를 적습니다. 값 사전이라 읽는 도구가 머리 열쇠를 건너뛰지 않는 파일은 아래 표가 머리 설명입니다. 설정·열쇠 파일(`as_of.json`, `edge_keys.json`)은 근거를 두지 않습니다. 새 보정 파일은 `tools/override_rows.py`의 갈래 표에 먼저 넣습니다.
 
 **사례 행 대신 규칙이 내는 값** (9회차 규칙 정리, 2026-12-04. 설계와 잰 수치: `docs/research/audit9-override-rules-design.md`, 접은 행의 원문: `docs/research/audit9-folded-override-rows-2026-12-04.json`)
 
 같은 꼴의 사례 행이 쌓이던 자리는 규칙이 값을 내고, 보정 파일에는 규칙과 다른 값(예외)만 둡니다. 규칙이 이미 내는 값과 같은 예외 행은 컴파일 오류입니다(예외 목록 없음).
 
-- **개업 사건의 사업자** (`tools/compile.py`): 노선의 개업 사건은 그 날짜보다 뒤에 있는 그 노선의 이관(`from.line`이 그 노선) 가운데 가장 이른 것의 `from` 사업자가 사업자입니다. 뒤에 이관이 없으면 원본 값 그대로입니다. 근거: 원천 표는 노선마다 지금 회사만 알아 생성기가 모든 개업 사건에 지금 사업자를 적고, 사명 변경·합병·양도는 이관 사건으로 따로 들어옵니다. 이관은 그날 `from` 사업자가 영업하던 칸을 넘기므로 그 앞 개업의 사업자는 `from`이어야 합니다. 전에는 이관을 넣을 때마다 앞 개업 사건을 한 행씩 고쳤고(453행, 행마다 위키 노선·회사 문서 revid), 그 값이 사건마다 규칙 값과 같았습니다. 예외는 `events_fix.json`의 사업자 행입니다(손 행이 닿은 사건은 손 값이 이김): 뒤에 이관이 없는 노선, 노선의 한 구간만 넘긴 이관(규칙은 노선 단위). 손 행의 사업자가 규칙 값(규칙이 정하지 않으면 원본 값)과 같으면 `events_fix_operator_rule`·`events_fix_unused`로 멈춥니다.
-- **불통 기간 표** (`overrides/suspended.json`, `tools/compile.py`): 불통은 기간 행 하나(`line`, `edges`, `from`, `to`, `why`)로 적고 컴파일이 suspend 사건과 (`to`가 있으면) resume 사건으로 펼칩니다. 재개가 다른 노선 이름으로 일어나면 `resume_line`, 계통 전용 칸이면 `route`, 30일이 안 돼도 남길 불통이면 `short_ok`(사유)를 적습니다. 구간마다 재개일이 다르면 재개 구간마다 행을 나눕니다. 근거: 전에는 같은 불통을 `events_fix.json`의 suspend 행 + 「위와 같은 구간의 재개」 행 두 줄(464쌍)로, 또는 원천 표의 노선·역 이름으로 적어 생성기가 펼치던 옛 `suspended.json`(54행)에 적어 같은 구실의 표가 둘이었습니다. 펼친 사건으로 만든 DB가 접기 전과 같았습니다. `events_fix.json`에 suspend·resume add 행을 적으면 `events_fix_suspension`, 표의 행이 이미 있는 사건을 다시 내면 `suspended_dup`으로 멈춥니다. 원천 표의 노선 행에 딸린 불통(`official_lines.json`의 `susp`, `n05_fix.json`의 `suspend`)은 그 파일에 그대로 있고 생성기가 사건으로 냅니다.
+- **개업 사건의 사업자** (`tools/compile.py`): 노선의 개업 사건은 그 날짜보다 뒤에 있는 그 노선의 이관(`from.line`이 그 노선) 가운데 가장 이른 것의 `from` 사업자가 사업자입니다. 뒤에 이관이 없으면 원본 값 그대로입니다. 근거: 원천 표는 노선마다 지금 회사만 알아 생성기가 모든 개업 사건에 지금 사업자를 적고, 사명 변경·합병·양도는 이관 사건으로 따로 들어옵니다. 이관은 그날 `from` 사업자가 영업하던 칸을 넘기므로 그 앞 개업의 사업자는 `from`이어야 합니다. 전에는 이관을 넣을 때마다 앞 개업 사건을 한 행씩 고쳤고(453행, 행마다 위키 노선·회사 문서 revid), 그 값이 사건마다 규칙 값과 같았습니다. 노선 단위 값은 첫 어림이고, 사건 재생 중 개업 사건이 연 칸을 처음 넘기는 이관을 만나면 그 이관의 `from` 사업자로 소급합니다(노선의 한 구간만 넘긴 이관이 상관없는 앞 개업에 걸리지 않게: 大阪メトロ中央線 2005, 北総線 1988. 결정 3-8a, 10회차). 예외는 `events_fix.json`의 사업자 행입니다(손 행이 닿은 사건은 손 값이 이김): 뒤에 이관이 없는 노선, 어떤 이관도 넘기지 않고 닫혀 노선 단위 값이 틀리는 칸. 손 행의 사업자가 규칙 값(소급 값, 없으면 노선 단위 값, 그것도 없으면 원본 값)과 같으면 `events_fix_operator_rule`·`events_fix_unused`로 멈춥니다.
+- **불통 기간 표** (`overrides/suspended.json`, `tools/compile.py`): 불통은 기간 행 하나(`line`, `edges`, `from`, `to`, `why`)로 적고 컴파일이 suspend 사건과 (`to`가 있으면) resume 사건으로 펼칩니다. 재개가 다른 노선 이름으로 일어나면 `resume_line`, 계통 전용 칸이면 `route`, 30일이 안 돼도 남길 불통이면 `short_ok`(사유)를 적습니다. 구간마다 재개일이 다르면 재개 구간마다 행을 나눕니다. 근거: 전에는 같은 불통을 `events_fix.json`의 suspend 행 + 「위와 같은 구간의 재개」 행 두 줄(464쌍)로, 또는 원천 표의 노선·역 이름으로 적어 생성기가 펼치던 옛 `suspended.json`(54행)에 적어 같은 구실의 표가 둘이었습니다. 펼친 사건으로 만든 DB가 접기 전과 같았습니다. `events_fix.json`에 suspend·resume add 행을 적으면 `events_fix_suspension`, 표의 행이 이미 있는 사건을 다시 내면 `suspended_dup`으로 멈춥니다. 원천 표(노리츠부시)의 노선 행에 딸린 불통만 생성기가 사건으로 냅니다. 보정 파일의 노선 행에 딸려 있던 불통(`official_lines.json`의 `susp` 33, `n05_fix.json`의 `suspend` 36)은 10회차에 이 표로 옮겼습니다(결정 3-8b): 생성기가 펼친 사건의 칸 범위를 ID 열쇠로 그대로 옮긴 57행(임시 운행만 계통의 운행일 사이 짧은 틈 新金線 1행 포함: 운행 토막을 가르므로 `suspended_short`로 멈추지 않음), 30일 규칙에 지워지던 3행과 생성기가 옛 선형이라 건너뛰던 9행은 옮기지 않고 `docs/research/audit10-w5-suspension-rows.md`에 남겼습니다.
 - **노선 표시 이름의 머리** (`overrides/lines_ja.json`·`lines_en.json`의 `prefix`, `tools/rules.py` `line_display`): 「가족|종류」 묶음에 머리가 있으면 그 묶음의 모든 노선은 표시 이름이 「머리 + 원래 이름」(영어는 사이에 빈칸)입니다. 노선 행(`lines`)이 있으면 그 값이 이깁니다. 근거: 같은 가족·종류 노선은 사업자 머리가 같고 뒤는 원래 이름 그대로라(山陽電気鉄道 + 網干線) 노선마다 통째로 적던 행(일본어 468, 영어 233)이 머리(195·126)에서 나옵니다. 펼친 값이 접기 전 표와 노선마다 글자까지 같았습니다. 머리로 나오는 값과 같은 노선 행(`lines_ja_rule_same`·`lines_en_rule_same`), 맞는 노선이 없는 머리(`line_prefix_unused`), 원래 이름 행이 여럿이라 머리를 붙일 이름을 못 정하는 노선(`line_prefix_ambiguous`)은 멈춥니다. 두 파일의 설명은 파일 안 `설명`에 있습니다.
 
 **머리 설명** (값 사전이라 파일 안에 설명 열쇠를 둘 수 없는 규칙·추정·번역 표)
@@ -114,6 +117,24 @@ python3 -I tools/status.py
 | `operators_ko.json` | 사업자 한국어 짧은 이름. 나무위키 제목과 같게 두고, 없으면 지명 음차·한자어 한국 한자음 규칙으로 정한 값(DESIGN §9.2~§9.3) |
 | `names_ko.json` | 역 한국어 표기 손 보정. 규칙 표기의 예외만 둔다(DESIGN §9.2, 출처 `hand`) |
 | `line_fix.json` | 감사에서 고친 노선·사업자 한국어 이름(ID → 이름). 규칙은 DESIGN §9.3 |
+
+## 스키마 선언
+
+두 DB와 앱 팩의 표는 `tools/schema.py` 한 곳에 선언합니다(DESIGN §14). 표·열을 더하거나 바꿀 때는 여기부터 고칩니다.
+
+| 선언에 적는 것 | 쓰이는 곳 |
+|---|---|
+| 열 이름·타입(TEXT/INTEGER/REAL)·NOT NULL·기본 키·색인 | `compile.py`의 `t()`가 이대로 표를 만듦. 선언에 없는 표·열, 타입이 다른 값, 빈 값, 겹친 키는 컴파일 오류 |
+| 기간 표(`period=True`) | 원문 `valid_from`·`valid_to` 뒤에 `valid_from_lo`·`_hi`, `valid_to_lo`·`_hi` 4열을 `t()`가 붙임(`lib.per4`). 끝은 처음으로 유효하지 않은 날, 열린 끝 `9999-12-31`, 모르는 시작 `0000-01-01` |
+| 하루짜리 날짜 열(타입 `D`) | 원문 뒤에 `_lo`·`_hi` 2열(`lib.lohi`). 모르면 셋 다 NULL |
+| 참조(`>표`) | 컴파일 끝에 `schema.check_refs`가 가리키는 대상이 있는지 한 번에 봄 |
+| 팩에 넣는지(`pack=True`), 앱이 읽지 않는 열(`-`) | `gen_tiles.py`가 팩에 넣는 표·열, 팩 안의 `pack_contract` 표, Dart 생성 파일 `packages/noriori_store/lib/src/pack/pack_contract.g.dart` |
+| 팩 스키마 판(`PACK_SCHEMA`), 최소 앱 빌드(`MIN_APP_BUILD`) | `pack_meta`(`schema_version`, `min_app_build`), `manifest.json` |
+
+```bash
+python3 -I tools/schema.py --check   # 생성 파일과 DESIGN §14 표 목록이 선언과 같은지 (all.sh가 맨 앞에서 돌림)
+python3 -I tools/schema.py --write   # 선언을 고친 뒤 생성 파일을 다시 씀
+```
 
 ## 앱에 팩 넣기
 
@@ -142,7 +163,7 @@ python3 -I tools/osm_fetch.py                                    # OSM 선로. O
 python3 -I tools/osm_fetch.py railbed                            # OSM 폐선 노반. 철도 태그 없이 길로 그려진 것 (○○線廃線跡, 자전거길)
 ```
 
-받은 뒤 `bash tools/all.sh`를 돌리면 `sources.lock`이 갱신됩니다. 같은 sha256의 받은 날은 유지합니다. 위키 노선도에서 새로 나온 옛 역 후보는 `candidates/wiki_insert.json`에 쌓이고, 계속 쓰려면 `overrides/wiki_insert.json`으로 옮깁니다. 감사 지적이 고쳐졌는지는 `tools/audit_db.py`와 `tools/dev/regression/run.py`(회귀 사례)가 다시 확인합니다.
+받은 뒤 `python3 -I tools/lock_sources.py`로 잠금을 고쳐 적고 `bash tools/all.sh`를 돌립니다(`all.sh`는 생성 앞에서 스냅샷이 잠금과 같은지 보고, 다르면 멈춥니다. 생성 뒤에는 도구가 만든 파일의 지문까지 다시 적습니다). 같은 sha256의 받은 날은 유지합니다. 위키 노선도에서 새로 나온 옛 역 후보는 `candidates/wiki_insert.json`에 쌓이고, 계속 쓰려면 `overrides/wiki_insert.json`으로 옮깁니다. 감사 지적이 고쳐졌는지는 `tools/audit_db.py`와 `tools/dev/regression/run.py`(회귀 사례)가 다시 확인합니다.
 
 ## 출처 표시
 
@@ -176,4 +197,4 @@ python3 -I tools/osm_fetch.py railbed                            # OSM 폐선 �
 4. `overrides/node_fix.json`의 `lat`, `lon`. 원천에 좌표가 없는 신호장, 연락선 분기, 옛 역입니다. `pos_src`에 출처, `pos_note`에 근거를 적습니다. 생성기가 만들지 않고 `overrides/source_patch/nodes`로 넣은 노드는 node_fix가 닿지 않으므로 같은 노드의 `source_patch/positions` 행에 좌표·`quality`·`source`를 적습니다(손 판독은 `hand`). node_fix의 `"kana": null`은 다른 이름에서 가져온 틀린 읽기를 지우라는 뜻이고, 그 읽기로 만든 한국어·영어 이름도 지워 일본어 표기 그대로(`ja_as_is`)가 됩니다.
 5. `gen_geometry.py`가 옮긴 값. 보간 좌표와 지금 서지 않는 옛 역은 N02 선로 위 km 지점으로, 역 이전(`overrides/moved.json`)의 옛 역은 이전 전 N02 판의 승강장으로 옮깁니다.
 
-공개 ID는 영어 이름입니다 (ARCHITECTURE §4.2). 새 노선을 넣어 표에 없는 ID가 생기면 `gen_source.py`가 멈춥니다. 그때는 `NORIORI_NEW_IDS=1 bash tools/all.sh`로 내부 키를 그대로 내고, `python3 -I tools/new_ids.py`로 영어 이름 ID를 `imports/id_map.json`에 더한 뒤 `bash tools/all.sh`를 다시 돌립니다. 시드를 동결할 때 `ids.lock`을 만듭니다. 계통별 표 km 대조는 `candidates/n_routes.json`이 있을 때만 `compile.py`가 합니다.
+공개 ID는 영어 이름입니다 (ARCHITECTURE §4.2). 표는 추적 파일 `ids/id_map.json`이고, 열쇠(내부 키)는 원천 개체의 변하지 않는 열쇠입니다: 노드는 묶음 대표 열쇠(`s<station_database 번호>:<계열>`, `x<계열>:<원천 표 이름>` 등), 노선은 `<계열>|<노선 이름>`, 계통은 `<노선 열쇠>|main` 또는 `|<첫 부품 번호>`, 사업자는 `o_<회사 코드>`, 열람 전용(`archive`)은 생성기의 원천 열쇠(`a_`+해시). 읽기는 열쇠에 들지 않아 읽기를 고쳐도 ID가 바뀌지 않습니다. 지금 빌드에 나오지 않는 옛 공개 ID는 `retired`에 두어 다시 주지 않습니다. 새 노선을 넣어 표에 없는 항목이 생기면 `gen_source.py`(열람 전용은 `gen_extra.py`)가 멈춥니다. 그때는 `NORIORI_NEW_IDS=1 bash tools/all.sh`로 임시 ID를 내고, `python3 -I tools/new_ids.py`로 영어 이름 ID를 `ids/id_map.json`에 더한 뒤 `bash tools/all.sh`를 다시 돌립니다. 시드를 동결할 때 `ids.lock`을 만듭니다. 계통별 표 km 대조는 `candidates/n_routes.json`이 있을 때만 `compile.py`가 합니다.

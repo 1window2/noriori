@@ -14,7 +14,7 @@ NetAttr _attr(String edge, String line, String to) => NetAttr(
       operatorId: 'o',
       lineageId: 'lg-$line',
       carryoverGroup: 'c-$line',
-      period: NetPeriod(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: to, toHi: to),
+      period: NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: to, toHi: to),
     );
 
 /// e1 하나를 현행 a, 일부 폐지 c(e2에서 영업), 전체 폐선 d가 함께 지난다. 행은 일부러 섞어 둔다.

@@ -464,14 +464,6 @@
    "revid": "109457517",
    "printed": "Tombetsu",
    "note": "일본어 위키백과 「頓別仮乗降場」 정보칸 로마자 'Tombetsu', 읽기 とんべつ 일치, 노선 이름 확인. 1차 대조가 「X駅/X停留場/X電停」 제목만 봐서 놓친 「X仮乗降場」 제목 문서. 폐지·옛 이름 행 키 node|이름 (audit5 r3_names 2026-11-25)"
-  },
-  "n_dome_mae_chiyozaki|大阪ドーム前千代崎": {
-   "en": "Osaka Dome-mae Chiyozaki",
-   "ja": "大阪ドーム前千代崎",
-   "title": "en.wikipedia Dome-mae Chiyozaki Station",
-   "revid": "1369193498",
-   "printed": "Osaka Dome-mae Chiyozaki",
-   "note": "영어 위키백과 「Dome-mae Chiyozaki Station」 정보칸 「Former names: Osaka Dome-mae Chiyozaki (until 2006)」(중간 하나) + 현행 공식 꼴 Dome-mae Chiyozaki(en_official)에 Osaka를 붙인 꼴. 1997-08-29~2006-12-24 옛 이름 행 키 node|이름. 지금까지 값 「Osaka Dome Maechiyozaki」는 규칙이 前을 뒤 낱말에 붙인 것. 당시 역명판 사진은 못 봄 (9회차 2026-12-03 DB-08, 연구 원자료 audit9/R5_dbfacts evidence/enwiki_dome_mae_chiyozaki.html)"
   }
  }
 }

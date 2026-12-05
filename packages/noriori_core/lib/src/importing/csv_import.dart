@@ -1,5 +1,5 @@
-import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../date/period.dart';
 import '../ids.dart';
 import '../name/name_lookup.dart';
 import '../network/network.dart';
@@ -325,7 +325,7 @@ final class CsvMatcher {
       final lost = date != null && parts.any((part) => part.$1.demoted);
       final undated = date == null || lost;
       final gone = undated && edges.any((edge) => network.endOf(edge) != null || network.attrsOf(edge, route.lineId).every((attr) => attr.period.ended));
-      final day = undated ? null : normalizeRideDate(date);
+      final day = undated ? null : network.rideDate(date);
       var at = from;
       final legs = <RideLeg>[];
       if (parts.length > 1) {

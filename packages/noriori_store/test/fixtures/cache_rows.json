@@ -378,6 +378,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2019-XX-XX",
     "km10": 40,
+    "pending_m": 0,
     "resolve_status": "partial",
     "ride_id": "b"
    },
@@ -387,6 +388,7 @@
     "effective_hi": null,
     "effective_lo": null,
     "km10": null,
+    "pending_m": 0,
     "resolve_status": "error",
     "ride_id": "c"
    },
@@ -396,6 +398,7 @@
     "effective_hi": null,
     "effective_lo": null,
     "km10": null,
+    "pending_m": 0,
     "resolve_status": "needs_input",
     "ride_id": "d"
    },
@@ -405,6 +408,7 @@
     "effective_hi": null,
     "effective_lo": null,
     "km10": 0,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "e"
    },
@@ -414,6 +418,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2020-01-02",
     "km10": 30,
+    "pending_m": 0,
     "resolve_status": "partial",
     "ride_id": "t1"
    },
@@ -423,6 +428,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2015-03-15",
     "km10": 10,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "a"
    }
@@ -1209,6 +1215,7 @@
     "effective_hi": null,
     "effective_lo": null,
     "km10": null,
+    "pending_m": 0,
     "resolve_status": "error",
     "ride_id": "c"
    },
@@ -1218,6 +1225,7 @@
     "effective_hi": null,
     "effective_lo": null,
     "km10": null,
+    "pending_m": 0,
     "resolve_status": "needs_input",
     "ride_id": "d"
    },
@@ -1227,6 +1235,7 @@
     "effective_hi": null,
     "effective_lo": null,
     "km10": 0,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "e"
    },
@@ -1236,6 +1245,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2015-03-15",
     "km10": 10,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "a"
    },
@@ -1245,6 +1255,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2019-05-XX",
     "km10": 10,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "b"
    },
@@ -1254,6 +1265,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2020-01-03",
     "km10": 10,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "t2"
    },
@@ -1263,6 +1275,7 @@
     "effective_hi": null,
     "effective_lo": null,
     "km10": 20,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "f"
    }
@@ -2043,6 +2056,7 @@
     "effective_hi": null,
     "effective_lo": null,
     "km10": null,
+    "pending_m": 0,
     "resolve_status": "error",
     "ride_id": "c"
    },
@@ -2052,6 +2066,7 @@
     "effective_hi": null,
     "effective_lo": null,
     "km10": null,
+    "pending_m": 0,
     "resolve_status": "needs_input",
     "ride_id": "d"
    },
@@ -2061,6 +2076,7 @@
     "effective_hi": null,
     "effective_lo": null,
     "km10": 0,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "e"
    },
@@ -2070,6 +2086,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2019-05-XX",
     "km10": 10,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "b"
    },
@@ -2079,6 +2096,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2020-01-03",
     "km10": 10,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "t2"
    },
@@ -2088,6 +2106,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2015-03-16",
     "km10": 30,
+    "pending_m": 0,
     "resolve_status": "partial",
     "ride_id": "a"
    },
@@ -2097,6 +2116,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2021-01-01",
     "km10": 20,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "g"
    }
@@ -2971,6 +2991,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2015-03-16",
     "km10": 30,
+    "pending_m": 0,
     "resolve_status": "partial",
     "ride_id": "a"
    },
@@ -2980,6 +3001,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2019-05-XX",
     "km10": 10,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "b"
    },
@@ -2989,6 +3011,7 @@
     "effective_hi": null,
     "effective_lo": null,
     "km10": null,
+    "pending_m": 0,
     "resolve_status": "error",
     "ride_id": "c"
    },
@@ -2998,6 +3021,7 @@
     "effective_hi": null,
     "effective_lo": null,
     "km10": null,
+    "pending_m": 0,
     "resolve_status": "needs_input",
     "ride_id": "d"
    },
@@ -3007,6 +3031,7 @@
     "effective_hi": null,
     "effective_lo": null,
     "km10": 0,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "e"
    },
@@ -3016,6 +3041,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2020-01-03",
     "km10": 10,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "t2"
    },
@@ -3025,6 +3051,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2021-01-01",
     "km10": 20,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "g"
    }
@@ -3910,6 +3937,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2015-03-16",
     "km10": 39,
+    "pending_m": 0,
     "resolve_status": "partial",
     "ride_id": "a"
    },
@@ -3919,6 +3947,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2019-05-XX",
     "km10": 13,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "b"
    },
@@ -3928,6 +3957,7 @@
     "effective_hi": null,
     "effective_lo": null,
     "km10": null,
+    "pending_m": 0,
     "resolve_status": "error",
     "ride_id": "c"
    },
@@ -3937,6 +3967,7 @@
     "effective_hi": null,
     "effective_lo": null,
     "km10": null,
+    "pending_m": 0,
     "resolve_status": "needs_input",
     "ride_id": "d"
    },
@@ -3946,6 +3977,7 @@
     "effective_hi": null,
     "effective_lo": null,
     "km10": 0,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "e"
    },
@@ -3955,6 +3987,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2020-01-03",
     "km10": 13,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "t2"
    },
@@ -3964,6 +3997,7 @@
     "effective_hi": "2026-12-03",
     "effective_lo": "2021-01-01",
     "km10": 26,
+    "pending_m": 0,
     "resolve_status": "ok",
     "ride_id": "g"
    }

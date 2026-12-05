@@ -32,7 +32,6 @@ void main() {
         paths: paths,
         assets: assets,
         appBuild: appBuild,
-        supportedPackSchema: 1,
         interpreter: (_) async => interpreter,
         now: () => 1000,
         connect: openDirect,
@@ -145,12 +144,70 @@ void main() {
         paths: paths,
         assets: bad,
         appBuild: 1,
-        supportedPackSchema: 1,
         interpreter: (_) async => interpreter,
         now: () => 1000,
         connect: openDirect,
       );
       await expectLater(start.run(), throwsA(isA<PackUnavailable>()));
+    });
+
+    test('더 새 앱을 요구하는 폴더 판은 고르지 않는다', () async {
+      installPack(paths.datasets, files, edition: '2027-01-01', minAppBuild: 9);
+      expect((await ready(appBuild: 8)).pack.edition, '2026-11-02');
+    });
+
+    test('계약에 어긋난 폴더 판은 버리고 앱 자산의 팩으로 연다', () async {
+      // 판 이름은 더 높지만 앱이 읽는 표가 빠졌다. 화면을 열 때가 아니라 붙인 직후에 드러난다
+      final broken = packFiles(support, master: (db) => db.execute("DELETE FROM pack_contract WHERE table_name = 'route_link'"));
+      installPack(paths.datasets, broken, edition: '2027-01-01');
+      final session = await ready();
+      expect(session.pack.edition, '2026-11-02');
+      expect(packFolders(), ['2026-11-02']);
+    });
+
+    test('앱 자산의 팩이 계약에 어긋나면 열지 않는다', () async {
+      final broken = packFiles(support, master: (db) => db.execute("DELETE FROM pack_contract WHERE table_name = 'route_link'"));
+      assets = MemoryAssets(broken, edition: '2026-11-02');
+      final outcome = await cold().run();
+      expect(outcome, isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.pack).having((s) => s.reason, 'reason', contains('route_link')));
+      expect(paths.userDb.existsSync(), isTrue, reason: '기록 파일은 그대로다');
+    });
+
+    test('팩을 읽다 예외가 나면 그 팩을 한 번 버리고 다시 고른다', () async {
+      installPack(paths.datasets, files, edition: '2027-01-01');
+      var calls = 0;
+      final start = ColdStart(
+        paths: paths,
+        assets: assets,
+        appBuild: 1,
+        interpreter: (_) async {
+          // 손상도 공간 부족도 아닌 오류: 팩은 열리지만 읽는 중에 틀어졌다
+          if (++calls == 1) throw const FormatException('읽을 수 없는 값');
+          return interpreter;
+        },
+        now: () => 1000,
+        connect: openDirect,
+        appUserVersion: 1,
+        steps: const {},
+      );
+      final outcome = await start.run();
+      addTearDown((outcome as StartReady).session.close);
+      expect(calls, 2);
+      expect(outcome.session.pack.edition, '2026-11-02', reason: '읽지 못한 폴더 판을 버리고 앱 자산의 팩을 골랐다');
+    });
+
+    test('다시 고른 팩도 같은 예외면 그대로 알린다', () async {
+      final start = ColdStart(
+        paths: paths,
+        assets: assets,
+        appBuild: 1,
+        interpreter: (_) async => throw const FormatException('읽을 수 없는 값'),
+        now: () => 1000,
+        connect: openDirect,
+        appUserVersion: 1,
+        steps: const {},
+      );
+      await expectLater(start.run(), throwsFormatException);
     });
 
     test('쓰지 않는 판은 첫 화면 뒤에 지운다', () async {
@@ -204,10 +261,11 @@ void main() {
           paths: paths,
           assets: assets,
           appBuild: 2,
-          supportedPackSchema: 1,
           interpreter: (_) async => failing,
           now: () => 1000,
           connect: openDirect,
+          appUserVersion: 1,
+          steps: const {},
         ).run(),
         throwsA(anything),
       );
@@ -406,7 +464,6 @@ void main() {
         paths: paths,
         assets: assets,
         appBuild: 1,
-        supportedPackSchema: 1,
         interpreter: (_) async {
           if (++calls == 1) throw s3.SqliteException(extendedResultCode: 11, message: 'malformed');
           return interpreter;
@@ -430,7 +487,6 @@ void main() {
         paths: paths,
         assets: assets,
         appBuild: 1,
-        supportedPackSchema: 1,
         interpreter: (_) async =>
             throw s3.SqliteException(extendedResultCode: 11, message: 'malformed'),
         now: () => 1000,
@@ -448,7 +504,6 @@ void main() {
         paths: paths,
         assets: assets,
         appBuild: 1,
-        supportedPackSchema: 1,
         interpreter: (_) async {
           // 열린 뒤에 드러난 손상을 만든다
           final bytes = paths.userDb.readAsBytesSync();
@@ -465,6 +520,50 @@ void main() {
       );
       expect(await broken.run(), isA<StartRestoreOnly>());
       expect(paths.userDb.existsSync(), isFalse);
+    });
+
+    // 팩과 선로망을 읽은 뒤(캐시를 다시 만드는 단계)에 드러난 손상도 같은 길이다. 위 시험은 선로망을 읽는 단계만 본다
+    // (변이 시험 「세션 중 손상은 격리」가 이 단계에서 살아남았다, 10회차)
+    test('캐시를 다시 만드는 도중 기록 DB가 깨졌으면 격리로 간다', () async {
+      await seed();
+      final broken = ColdStart(
+        paths: paths,
+        assets: assets,
+        // 빌드가 달라 캐시를 다시 만든다. 선로망은 읽혔고 기록 표를 읽는 것은 그 단계가 처음이다
+        appBuild: 2,
+        interpreter: (_) async {
+          final bytes = paths.userDb.readAsBytesSync();
+          for (var at = 4096; at < bytes.length; at++) {
+            bytes[at] = 0xff;
+          }
+          paths.userDb.writeAsBytesSync(bytes);
+          return interpreter;
+        },
+        now: () => 1000,
+        connect: openDirect,
+        appUserVersion: 1,
+        steps: const {},
+      );
+      expect(await broken.run(), isA<StartRestoreOnly>());
+      expect(paths.userDb.existsSync(), isFalse);
+    });
+
+    test('캐시를 다시 만드는 도중 손상을 만나도 기록이 멀쩡하면 격리하지 않는다', () async {
+      await seed();
+      final broken = ColdStart(
+        paths: paths,
+        assets: assets,
+        appBuild: 2,
+        // 해석 결과가 달라져 바뀐 기록 보고를 쓴다. 그 자리가 시각을 묻는다
+        interpreter: (_) async => const _AllErrors(),
+        now: () => throw s3.SqliteException(extendedResultCode: 11, message: 'malformed'),
+        connect: openDirect,
+        appUserVersion: 1,
+        steps: const {},
+      );
+      expect(await broken.run(), isA<StartRetryLater>());
+      expect(paths.userDb.existsSync(), isTrue);
+      expect(paths.quarantine.existsSync(), isFalse);
     });
 
     test('격리는 -wal을 본체보다 먼저 옮긴다', () {
@@ -589,7 +688,6 @@ void main() {
         paths: paths,
         assets: assets,
         appBuild: 1,
-        supportedPackSchema: 1,
         interpreter: (db) async {
           await db.customStatement('PRAGMA max_page_count = 1');
           await db.customStatement('CREATE TABLE full_test (a TEXT)');
@@ -624,7 +722,9 @@ void main() {
     Uint8List read(String name) => File(p.join(build.path, name)).readAsBytesSync();
     final real = {for (final n in PackManifest.required) n: read(n)};
     assets = MemoryAssets(real, edition: 'real');
-    final session = await ready();
+    // 실제 판은 자기를 읽을 수 있는 가장 낮은 앱 빌드를 적어 온다. 그보다 낮은 빌드로는 붙지 않는다
+    expect(await cold(appBuild: 1).run(), isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.pack));
+    final session = await ready(appBuild: 4);
     final summary = await PackReader(session.db).summary();
     // 기준값은 같은 빌드의 compile.py 보고다. 판이 바뀌어도 손으로 고칠 숫자가 없다
     final report = jsonDecode(File(p.join(build.path, 'report.json')).readAsStringSync()) as Map<String, dynamic>;
@@ -662,6 +762,16 @@ final class _FixedManifest implements PackAssets {
 }
 
 /// 두 번째 기록을 쓰다가 저장이 실패한다.
+final class _AllErrors implements RecordInterpreter {
+  const _AllErrors();
+
+  @override
+  RideDerived ride(Ride ride) => const RideDerived.error();
+
+  @override
+  VisitDerived visit(Visit visit) => const VisitDerived();
+}
+
 final class _FailOnSecond implements RecordInterpreter {
   int _calls = 0;
 

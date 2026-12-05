@@ -69,6 +69,7 @@ final class RideDerived {
     this.km10,
     this.effectiveLo,
     this.effectiveHi,
+    this.pendingMeters = 0,
     this.legs = const [],
     this.edges = const [],
     this.nodes = const [],
@@ -81,6 +82,9 @@ final class RideDerived {
   final int? km10;
   final String? effectiveLo;
   final String? effectiveHi;
+
+  /// 확인 필요 기록에서 아직 답이 없어 크레딧을 못 준 거리(m). `ok`면 0이다 (DESIGN §2.8).
+  final int pendingMeters;
   final List<LegDerived> legs;
   final List<EdgeHit> edges;
   final List<NodeHit> nodes;

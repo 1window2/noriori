@@ -200,6 +200,38 @@ void main() {
     expect(() => BackupFile.decode(text), throwsFormatException);
   });
 
+  test('스키마 1의 파일은 올림 단계에서 photo 표를 떼고, 지금 쓰는 파일에는 그 표가 없다', () {
+    final text = const BackupFile(
+      header: BackupHeader(userVersion: 1, edition: 'e', appBuild: 1, exportedAt: 1),
+      contents: BackupContents(
+        trips: [Trip(tripId: TripId('t'), title: 'x', createdAt: 1, updatedAt: 2, deviceId: 'd')],
+        rides: [],
+        visits: [],
+      ),
+    ).encode();
+    final written = jsonDecode(text) as Map<String, Object?>;
+    expect((written['tables']! as Map<String, Object?>).keys, isNot(contains('photo')));
+    // 스키마 1의 앱은 빈 photo 표를 함께 썼다
+    (written['tables']! as Map<String, Object?>)['photo'] = const <Object>[];
+    final old = jsonEncode(written);
+    Map<String, Object?>? seen;
+    final back = BackupFile.decode(
+      old,
+      upgradeTo: 3,
+      steps: {
+        ...backupSteps,
+        2: (tables) {
+          seen = tables;
+          return tables;
+        },
+      },
+    );
+    expect(seen!.keys, isNot(contains('photo')), reason: '1 → 2 단계가 뗀다');
+    expect(back.contents.trips.single.id, 't');
+    expect(BackupFile.decode(old, upgradeTo: 2).contents.trips.single.title, 'x');
+    expect(() => BackupFile.decode(old, upgradeTo: 2, steps: const {}), throwsFormatException);
+  });
+
   test('설정은 왕복하고 옛 파일에 없어도 읽힌다', () {
     const contents = BackupContents(
       trips: [],

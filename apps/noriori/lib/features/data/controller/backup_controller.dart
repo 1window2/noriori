@@ -218,8 +218,12 @@ class BackupController extends Notifier<BackupState> {
   }
 
   /// 전체판 CSV나 격리 사본에서 읽은 내용을 병합하면 달라지는 것.
-  Future<MergeOffer> offerContents(BackupContents contents) async {
-    final preview = await ref.read(sessionProvider).records.previewMerge(contents);
+  ///
+  /// [foreign]이면 처음 보는 기기의 기록이 들어오는지도 본다 (보안 점검 S06). 백업 파일은 남에게 받은 것일 수 있다.
+  /// 이 기기의 격리 사본에서 살린 기록은 옛 기기 ID를 달고 있어도 남의 것이 아니라 보지 않는다.
+  Future<MergeOffer> offerContents(BackupContents contents, {bool foreign = true}) async {
+    final own = foreign ? await ref.read(deviceIdProvider.future) : null;
+    final preview = await ref.read(sessionProvider).records.previewMerge(contents, ownDevice: own);
     return MergeOffer(contents: contents, preview: preview, rows: await namePreviewRows(ref, preview));
   }
 
@@ -248,7 +252,7 @@ class BackupController extends Notifier<BackupState> {
   /// 격리 사본에서 읽을 수 있는 기록을 꺼내 병합 미리보기까지 만든다. 원본은 건드리지 않는다.
   Future<({Salvaged salvaged, MergeOffer offer})> offerSalvage(List<QuarantineCopy> copies) async {
     final salvaged = await salvageOffMain(copies);
-    return (salvaged: salvaged, offer: await offerContents(salvaged.contents));
+    return (salvaged: salvaged, offer: await offerContents(salvaged.contents, foreign: false));
   }
 
   /// 아직 닫지 않은 격리 사본. 복원 전용 화면이 여기서 기록을 살린다.

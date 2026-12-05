@@ -56,7 +56,11 @@ final class BackupContents {
 typedef BackupStep = Map<String, Object?> Function(Map<String, Object?> tables);
 
 /// 스키마를 올릴 때 마이그레이션과 함께 추가한다. 나간 파일은 고칠 수 없다.
-const Map<int, BackupStep> backupSteps = {};
+const Map<int, BackupStep> backupSteps = {1: _withoutPhoto};
+
+/// 1 → 2. 쓰지 않던 `photo` 표를 뺀다. 외래 키는 파일의 꼴을 바꾸지 않는다: 구간은 기록 안에 들어 있고,
+/// 없는 여정을 가리키는 기록은 저장이 지금 DB를 보고 묶음을 푼다(파일만 보고는 알 수 없다).
+Map<String, Object?> _withoutPhoto(Map<String, Object?> tables) => {...tables}..remove('photo');
 
 /// 백업 파일 하나. 형식은 첫 공개 뒤에 고칠 수 없으므로 열 이름을 DB 열과 같게 둔다.
 final class BackupFile {
@@ -74,8 +78,6 @@ final class BackupFile {
           'setting': [
             for (final MapEntry(:key, :value) in contents.settings.entries) {'key': key, 'value': value},
           ],
-          // 사진은 뺐다. 이미 나간 형식과 맞추려고 빈 표를 둔다
-          'photo': const <Object>[],
           'change_report': contents.changeNotes.map(_noteToJson).toList(),
         },
       });
