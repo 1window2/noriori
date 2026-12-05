@@ -175,6 +175,12 @@ def judge(c):
     # absent면 조건에 맞는 행이 없어야 고쳐짐이다 (3회차 W1a). link_raw의 from은 시작 값 그대로(범위 창처럼 확실한 날이 없는 행, 5회차)
     if k=='link':
         return _link_case(c)
+    # 연결 표 행: {line, other, at, day?, side?, source?, absent?}. 그 노선·상대 노선·노드의 junction 행 가운데 그날 유효하고 분기 방향(side)·출처 머리(source)가 같은 행이 있음.
+    # 계통 이음(route_link)에 방향이 실리지 않는 이어짐 쪽 분기 행(相模原線 調布)도 잡는다 (10회차 W5-1 회귀)
+    if k=='junction':
+        hit=[r_ for r_ in m.execute('select side,valid_from,valid_to,source from junction where line_id=? and other_line_id=? and node_id=?',(c['line'],c['other'],c['at']))
+             if (not c.get('day') or _on((r_[1],r_[2]),c['day'])) and (not c.get('side') or r_[0]==c['side']) and (not c.get('source') or r_[3].startswith(c['source']))]
+        return not hit if c.get('absent') else bool(hit)
     if k=='link_raw':
         rs=[r_ for r_ in LNK[c['route'],c['node']] if (not c.get('other_line') or r_[0]==c['other_line']) and (not c.get('other_route') or r_[1]==c['other_route'])
             and (not c.get('link_kind') or r_[2]==c['link_kind']) and (not c.get('day') or _on((r_[6],r_[7]),c['day'])) and (not c.get('from') or r_[6]==c['from'])]
