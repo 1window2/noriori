@@ -650,7 +650,6 @@ def fixrow(key,f,x,old,CO):
              src=dict(km=f'wikipedia:{rv}',stop='wikipedia+n05',line='n05',open='wikipedia',close='wikipedia',op='n05'),
              legal=[[snap(a),snap(b),(c[1] if len(c)>1 and c[1] else c[0])] for a,b,*c in f['close']],
              svc=[[snap(a),snap(b),d] for a,b,d in f.get('service_end') or []],
-             susp=[[snap(a),snap(b),d0,'wikipedia',d1] for a,b,d0,d1 in f.get('suspend') or []],
              sclose={a:d for a,d in shut.items() if a in kmof},sopen={a:d for a,d in (f.get('stop_open') or {}).items() if a in kmof},sdate_src='wikipedia',
              n05pt={lab(a):[pt[a][1],pt[a][0]] for a,_ in known if a in pt},
              km_est=[a for a in f.get('km_est') or [] if a in kmof],
@@ -705,7 +704,7 @@ def apply_fix(G,GROUP,out,rep,CO):
                     if host is None:raise SystemExit(f'n05_fix {k}: host 표 {f["host"]}가 없음')
                 if host is None:raise SystemExit(f'n05_fix {k}: 이음 역 {sorted(jn)}가 있는 기존 표가 없음')
                 part=dict(f,stations=st_,open=[o_ for o_ in f['open'] if {o_[0],o_[1]}<=names_],close=[c_ for c_ in f['close'] if {c_[0],c_[1]}<=names_],
-                          service_end=[c_ for c_ in f.get('service_end') or [] if {c_[0],c_[1]}<=names_],suspend=[c_ for c_ in f.get('suspend') or [] if {c_[0],c_[1]}<=names_])
+                          service_end=[c_ for c_ in f.get('service_end') or [] if {c_[0],c_[1]}<=names_])
                 row=fixrow(k,part,x,dict(c=host['c'],cn=host.get('cn'),jr=bool(host.get('jr')) or host['g'] in('jr','jrx') or str(host['c'])=='9',t=host['t'],id='n05'+hashlib.md5(f'{k}|{i}'.encode()).hexdigest()[:6]),CO)
                 # 이음 역은 기존 표의 역과 같은 방법으로 역 자료에 붙도록 N05 점을 주지 않는다
                 for j_ in jn:row['n05pt'].pop(j_,None)

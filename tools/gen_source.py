@@ -148,7 +148,7 @@ for x in N:
     p=P();p.id=x['id'];p.g=x['g'];p.c=str(x['c']);p.cn=x.get('cn') or ''
     p.x_svc=x.get('svc') or [];p.x_legal=x.get('legal') or []
     p.n05pt=x.get('n05pt') or {};p.arch=x.get('arch') or [];p.jr=bool(x.get('jr'))
-    # N05 행의 휴지·재개 (gen_n05의 손 대조 표)와 공식 노선 구성 행의 불통(official_lines.json susp). [a, b, 시작일, 메모, 재개일]
+    # 원천 표(노리츠부시) 노선 행의 불통. [a, b, 시작일, 메모, 재개일]. 보정의 불통은 모두 불통 기간 표(data/overrides/suspended.json)에 있다 (결정 3-8b, 10회차)
     p.x_susp=x.get('susp') or []
     p.n05alt=False
     # 손 대조의 이음 행 (gen_n05 join). 지선 계통이 본선 선로를 같이 쓰는 칸은 사건을 내지 않는다
@@ -1376,8 +1376,8 @@ for lk,ps,ch in line_rel:
             # 지금 불통인 구간. 폐지 신고 전까지 현행으로 둔다 (§3.2)
             for part in c.parts:
                 nms_={t_ for s_ in part.st for t_ in (s_.name,s_.nm,znorm(s_.name))}
-                # 노선 행에 딸린 불통(official_lines.json susp, n05_fix.json suspend)만 여기서 사건으로 낸다. 그 밖의 불통은 컴파일이 불통 기간 표
-                # (data/overrides/suspended.json)를 펼친다 (9회차 규칙 정리 2026-12-04)
+                # 원천 표의 노선 행에 딸린 불통만 여기서 사건으로 낸다. 보정의 불통은 컴파일이 불통 기간 표(data/overrides/suspended.json)를 펼친다
+                # (9회차 규칙 정리 2026-12-04. official_lines.json susp·n05_fix.json suspend 69행도 10회차 결정 3-8b로 그 표에 옮김)
                 for x in ([] if alt or getattr(c,'oldalign',False) else part.x_susp):
                     if not(({x[0],znorm(x[0])}&nms_) and ({x[1],znorm(x[1])}&nms_)):continue
                     for a,b,d in spans(c,part,[[f'{x[0]}～{x[1]}','0',x[2]]]):

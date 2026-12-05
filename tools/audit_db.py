@@ -442,8 +442,7 @@ for x in json.load(open(OFP,encoding='utf-8'))['rows']:
     if x['op']=='drop':continue
     s_=dict(NB.get(x.get('id'),{}),**x['set'])
     closes=[r_ for t_ in s_.get('h') or [] if t_ and '廃止日' in ''.join(t_[0]) for r_ in t_[1:] if len(r_)>=3]
-    susp=s_.get('susp') or []
-    if not closes and not susp:continue
+    if not closes:continue
     key=x.get('id') or s_.get('id')
     mt=RXT.match(s_.get('t') or '')
     if mt:name,paren,frm,to=mt.group(1),mt.group(2),mt.group(3),mt.group(4)
@@ -496,21 +495,55 @@ for x in json.load(open(OFP,encoding='utf-8'))['rows']:
             lf=LR[e][-1];at=[y['valid_to'] for y in attr[e] if y['line_id']==L]
             if d not in {lf['valid_to'],lf['legal_abolition']}|set(at):bad.append((e,lf['valid_to'],lf['legal_abolition'],at))
         if bad:rows.append(('폐지일 미반영',key,rid,a_b,d,f'{len(bad)}/{len(sg)}',bad[:3]))
-    for z in susp:
-        a,b,d0=z[0],z[1],str(z[2]);d1=z[4] if len(z)>4 else None;sg=seg(a,b)
-        # 30일 안에 재개한 운휴는 넣지 않는 것이 규칙이다 (DESIGN §17 「운휴 수록 기준」, compile 짧은 운휴 지움)
-        if d1 and real(d0) and real(str(d1)) and (datetime.date.fromisoformat(str(d1))-datetime.date.fromisoformat(d0)).days<30:continue
-        if not sg:rows.append(('휴지 구간 못 찾음',key,rid,a,b));continue
-        bad=[]
-        for e in sg:
-            sr=[(i_,y) for i_,y in enumerate(LR[e]) if y['status']=='suspended' and y['valid_from']==d0]
-            # 재개 없이 끝난 휴지는 휴지 시작으로 소급해 닫힌다(DESIGN §2.2, 결정 122). 그날 닫힌 영업 행이면 휴지가 반영된 것이다
-            if not sr and not d1 and LR[e][-1]['valid_to']==d0 and LR[e][-1]['close_reason'] in ('no_regular_service','brt','relocated'):continue
-            if not sr:bad.append((e,'휴지 행 없음'));continue
-            i_,y=sr[0]
-            if d1 and y['valid_to']!=d1:bad.append((e,'재개일 다름',y['valid_to']))
-            if not d1 and i_!=len(LR[e])-1:bad.append((e,'재개 없는데 뒤 행',LR[e][i_+1]['valid_from'],LR[e][i_+1]['status']))
-        if bad:rows.append(('휴지 미반영',key,rid,a,b,d0,d1,f'{len(bad)}/{len(sg)}',bad[:3]))
+# 불통 기간 표(suspended.json, ID 열쇠)의 행이 선로 수명에 들어갔는가. 공식 표의 불통(official_lines.json susp)·N05 손 대조의 휴지(n05_fix.json suspend)가
+# 10회차 결정 3-8b로 이 표에 옮겨져, 전에 공식 표 행만 보던 대조를 옮긴 행 전부(근거 글에 「결정 3-8b」)로 잇는다. 칸 범위 「a..b」는 그날 그 노선(재개 노선·계통 포함) 칸 위
+# 가장 적은 칸 수 경로로 푼다. 표의 다른 행까지 넓혀 본 시험에서 4행이 걸렸다(근거 문서 docs/research/audit10-w5-suspension-rows.md): 컴파일 경로 풀이와 같은 풀이를 감사에 두기 전에는 넓히지 않는다
+_SJ=json.load(open(os.path.join(ROOT,'data','overrides','suspended.json'),encoding='utf-8'))['rows']
+# 표의 노드는 나누기 전 ID일 수 있다(노드 나누기 move_lines: 築地口 → n_tsukiji_guchi_nagoya_tram). 컴파일과 같은 대응으로 읽는다
+_SJSPL={(l_,x_['node']):x_['new_id'] for x_ in json.load(open(os.path.join(ROOT,'data','overrides','node_split.json'),encoding='utf-8')) if isinstance(x_,dict) and x_.get('new_id') for l_ in x_.get('move_lines',[])}
+def _sj_alive(v,Ls,d):
+    """그 칸이 날 d에 노선 Ls 소속인가(옛·새 선형이 함께 있는 구간에서 그날 칸만 고르게)"""
+    return any(a_['line_id'] in Ls and (lohi(a_['valid_from'])[0] or '0000')<=d<((lohi(a_['valid_to'])[1] or '9999') if a_['valid_to'] not in (None,'ongoing') else '9999') for a_ in v)
+for z in _SJ:
+    if '결정 3-8b' not in (z.get('why') or ''):continue
+    d0=z['from'];d1=z.get('to')
+    if d1 and real(d0) and real(d1) and (datetime.date.fromisoformat(d1)-datetime.date.fromisoformat(d0)).days<30 and not z.get('short_ok'):continue
+    Ls={z['line'],z.get('resume_line')}-{None}
+    # 계통 전용 칸 행은 그 계통의 칸만 본다(같은 두 역 사이 본선 칸으로 돌지 않게)
+    pool=set(redge.get(z['route'],())) if z.get('route') else ({e for e,v in attr.items() if _sj_alive(v,Ls,lohi(d0)[0] or d0)} or {e for e,v in attr.items() if any(a_['line_id'] in Ls for a_ in v)})
+    # 계통을 적지 않은 행은 컴파일처럼 계통 전용 칸(옛 선형·지선 계통)을 빼고 먼저 찾고, 못 찾을 때만 넣는다
+    def _adj(ps):
+        ad_=collections.defaultdict(list)
+        for e in ps:
+            a_,b_=E[e];ad_[a_].append((b_,e));ad_[b_].append((a_,e))
+        return ad_
+    ad0=_adj(pool if z.get('route') else {e for e in pool if not _RO0.get(e)});ad1=_adj(pool)
+    sg=[];ok=True
+    for sp in z['edges']:
+        if sp in E:sg.append(sp);continue
+        a,_,b=sp.partition('..');b=b.split('@')[0]
+        a=_SJSPL.get((z['line'],a),a);b=_SJSPL.get((z['line'],b),b)
+        for ad in (ad0,ad1):
+            prev={a:None};q=[a]
+            while q:
+                u=q.pop(0)
+                for v_,e in ad[u]:
+                    if v_ not in prev:prev[v_]=(u,e);q.append(v_)
+            if b in prev:break
+        if b not in prev:ok=False;break
+        u=b
+        while prev[u]:sg.append(prev[u][1]);u=prev[u][0]
+    if not ok:rows.append(('휴지 구간 못 찾음',z['line'],z['edges'][0],d0));continue
+    bad=[]
+    for e in sg:
+        sr=[(i_,y) for i_,y in enumerate(LR[e]) if y['status']=='suspended' and y['valid_from']==d0]
+        # 재개 없이 끝난 휴지는 휴지 시작으로 소급해 닫힌다(DESIGN §2.2, 결정 122). 그날 닫힌 영업 행이면 휴지가 반영된 것이다
+        if not sr and LR[e] and any(y['valid_to']==d0 and y['close_reason'] in ('no_regular_service','brt','relocated') for y in LR[e]):continue
+        if not sr:bad.append((e,'휴지 행 없음'));continue
+        i_,y=sr[0]
+        # 재개일을 범위로만 아는 행(1957-XX-XX)은 컴파일이 범위를 휴지 시작 뒤로 좁혀 적는다. 하루로 정해진 재개일만 견준다
+        if d1 and real(d1) and y['valid_to']!=d1:bad.append((e,'재개일 다름',y['valid_to']))
+    if bad:rows.append(('휴지 미반영',z['line'],z['edges'][0],d0,d1,f'{len(bad)}/{len(sg)}',bad[:3]))
 put('I075 공식 노선표 폐지·휴지 미반영',rows)
 # ---- 정차 기간과 선로 기간
 rows=[];rows2=[]

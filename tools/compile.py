@@ -77,8 +77,8 @@ for _x in _EF:
 # ---- 불통 기간 표 (data/overrides/suspended.json, 9회차 규칙 정리 2026-12-04, docs/research/audit9-override-rules-design.md D3)
 # 행 하나가 불통 한 기간(line, edges, from, to)이고 여기서 suspend 사건과 (to가 있으면) resume 사건으로 펼친다. 전에는 같은 사실을 events_fix.json의
 # suspend 행 + 「위와 같은 구간의 재개」 행 두 줄(464쌍)과, 원천 표의 이름으로 적어 생성기가 펼치던 옛 suspended.json 두 곳에 적었다.
-# 재개가 다른 노선 이름으로 일어나면(운휴 중 이관: 山田線 → リアス線, 牟岐線 → 阿佐東線, 広電 循環線) resume_line. 원천 표의 노선 행에 딸린 불통
-# (official_lines.json susp, n05_fix.json suspend)은 생성기가 그 노선 행과 함께 사건으로 낸다.
+# 재개가 다른 노선 이름으로 일어나면(운휴 중 이관: 山田線 → リアス線, 牟岐線 → 阿佐東線, 広電 循環線) resume_line. 원천 표(노리츠부시)의 노선 행에 딸린 불통만
+# 생성기가 그 노선 행과 함께 사건으로 낸다. 보정 파일의 노선 행에 딸려 있던 불통(official_lines.json susp 33, n05_fix.json suspend 36)도 이 표로 옮겼다(결정 3-8b, 10회차).
 # 생성 중 컴파일에서는 사건 보정과 같은 범위(없는 노선, _skipl)를 건너뛴다. 이미 있는 사건을 다시 내는 행은 멈춘다(원본이 그 불통을 갖게 됐으니 행을 지움)
 for _x in ovr('suspended.json')['rows']:
     _ls={_x['line'],_x.get('resume_line')}-{None}
@@ -96,8 +96,11 @@ for _x in ovr('suspended.json')['rows']:
 # 이관은 「그날 from 사업자가 영업하던 칸」을 넘기므로 그 앞 개업의 사업자는 from이어야 한다(아니면 아래 transfer_no_from). 전에는 이관을 넣을 때마다
 # 앞 개업 사건을 한 행씩 from으로 고쳤다(「○○線: 1955-04-21 개업 구간의 당시 사업자는 新京成電鉄」 431행 + 다른 칸과 함께 22행). 값이 이관 행에 이미 있어 규칙으로 바꿨다.
 # 맞춰 본 자료: 그 453행의 값(행마다 위키 노선·회사 문서 revid가 근거)과 규칙 값이 사건 단위로 모두 같았다(접은 행의 원문: docs/research/audit9-folded-override-rows-2026-12-04.json).
-# 예외는 events_fix.json의 사업자 행이다(손 행이 닿은 사건은 손 값이 이긴다): 뒤에 이관이 없는 노선, 노선의 한 구간만 넘긴 이관(규칙은 노선 단위라 구간을 못 가른다).
-# 손 행의 사업자가 규칙이 낸 값(규칙이 정하지 않으면 원본 값)과 같으면 쓰이지 않는 행이라 멈춘다(쌓임 방지, 예외 목록 없음).
+# 노선 단위 값은 첫 어림이다. 노선의 한 구간만 넘긴 이관(大阪メトロ中央線 2005 コスモスクエア–大阪港, 北総線 1988 小室–千葉ニュータウン中央)은
+# 노선 단위로는 그 구간과 상관없는 앞 개업에까지 걸린다. 그래서 아래 사건 재생에서 개업 사건이 연 칸을 처음 넘기는 이관을 만나면, 그 이관의 from 사업자를
+# 그 개업 사건의 사업자로 소급한다(결정 3-8a, 10회차 W5. 칸 범위는 재생 중의 member 범위라 컴파일과 같다). 끝내 어떤 이관도 넘기지 않은 개업(이관 전에 닫힌 칸)은 노선 단위 값 그대로다.
+# 예외는 events_fix.json의 사업자 행이다(손 행이 닿은 사건은 손 값이 이긴다): 뒤에 이관이 없는 노선, 이관 전에 닫혀 노선 단위 값이 틀리는 칸.
+# 손 행의 사업자가 규칙이 낸 값(소급 값, 없으면 노선 단위 값, 그것도 없으면 원본 값)과 같으면 쓰이지 않는 행이라 재생 뒤에 멈춘다(쌓임 방지, 예외 목록 없음).
 # 생성 중 컴파일에서는 사건 보정과 같은 범위(_skipl, 사업자가 아직 없는 경우)를 건너뛰고 쓰임 판정은 마지막 컴파일에서만 한다
 def _day0(d_):
     """사건 날짜의 가장 이른 날(없으면 맨 앞)"""
@@ -106,6 +109,7 @@ _TRF=collections.defaultdict(list)
 for _e in events:
     if _e['type']=='transfer' and (_e.get('from') or {}).get('line') and _e['from'].get('operator'):_TRF[_e['from']['line']].append((_day0(_e.get('date')),_e['from']['operator']))
 _opr=0
+_EFOPRULE={}  # 손 행이 사업자를 정한 개업 사건 → 노선 단위 규칙 값(재생 뒤 쓰임 판정에 씀)
 for _e in events:
     if _e['type']!='open' or id(_e) in _EFNEW:continue
     _c=[t_ for t_ in _TRF.get(_e.get('line'),()) if t_[0]>_day0(_e.get('date'))]
@@ -116,8 +120,7 @@ for _e in events:
         else:WARN['open_operator_ambiguous'].append((_e.get('line'),_e.get('date'),sorted(_o)))
     if _nopatch and (_e.get('line') in _skipl or _p not in ops):_p=None
     if id(_e) in _EFOP:
-        _pre,_row,_oth=_EFOP[id(_e)]
-        if not _nopatch and _row['set']['operator']==(_p or _pre):err('events_fix_unused' if not _p and not _oth else 'events_fix_operator_rule',_row['why'][:80])
+        _EFOPRULE[id(_e)]=_p
         continue
     if _p and _p!=_e.get('operator'):_e['operator']=_p;_opr+=1
 print('개업 사건의 사업자를 다음 이관의 from으로',_opr)
@@ -600,6 +603,21 @@ def life_close(eid,date,ev):
             ov_=ev['overlap']
             if not isinstance(ov_,dict) or not ov_.get('from') or not ov_.get('why') or ov_.get('kind') not in ('병용','과도기','방향별'):err('overlap_bad',(eid,ov_))
             else:r['overlap']=ov_
+# 개업 사업자의 소급(위 「개업 사건의 사업자 규칙」): _OEV는 개업 사건이 만든 집계 행 → 그 사건, _OEVA는 사건 → 그 사건이 만든 집계 행.
+# 이관이 칸 x를 넘길 때 그 칸의 from 노선 행이 아직 어떤 이관도 만나지 않은 개업 사건의 것이면 그 사건이 정해진다(_OEVSET):
+# from 사업자와 다르면 그 사건과 사건이 만든 집계 행 전부의 사업자를 from으로 바꾼다. 손 행·손으로 더한 개업은 바꾸지 않고 규칙 값만 남긴다(쓰임 판정)
+_OEV={};_OEVA=collections.defaultdict(list);_OEVSET={};_RETRO=[]
+def _retro_open(x,fr,d):
+    for a in [a for a in active[x] if a['line_id']==fr['line']]:
+        ev_=_OEV.get(id(a))
+        if ev_ is None or id(ev_) in _OEVSET:continue
+        _OEVSET[id(ev_)]=fr['operator']
+        if ev_.get('operator')==fr['operator'] or id(ev_) in _EFOP or id(ev_) in _EFNEW:continue
+        if _nopatch and fr['operator'] not in ops:continue
+        if is_jr(ev_.get('operator'))!=is_jr(fr['operator']):err('open_operator_retro_jr',(ev_.get('line'),ev_.get('date'),ev_.get('operator'),fr['operator']))
+        _RETRO.append((ev_.get('line'),ev_.get('date'),ev_.get('operator'),fr['operator'],d))
+        ev_['operator']=fr['operator']
+        for b in _OEVA[id(ev_)]:b['operator_id']=fr['operator']
 for ev in events:
     t=ev['type'];d=ev.get('date')
     if t=='open':
@@ -619,7 +637,8 @@ for ev in events:
                     lin=old[-1]['lineage_id']
                     po=ops.get(old[-1]['operator_id'],{}).get('category');no=ops.get(ev['operator'],{}).get('category')
                     car=None if (po=='jr' and no!='jr') else old[-1]['carryover_group']
-            start(x,ev['line'],ev['operator'],d,lin,car,ev.get('class'))
+            a_=start(x,ev['line'],ev['operator'],d,lin,car,ev.get('class'))
+            _OEV[id(a_)]=ev;_OEVA[id(ev)].append(a_)
             life_open(x,d)
     elif t=='close':
         es=resolve(ev,ev['edges'],ev['line'],'member')
@@ -634,6 +653,7 @@ for ev in events:
         for x in es:
             old=None
             if fr:
+                _retro_open(x,fr,d)
                 for a in [a for a in active[x] if a['line_id']==fr['line'] and a['operator_id']==fr['operator']]:
                     old=a;stop(a,d)
                 if not old:err('transfer_no_from',{'edge':x,'from':fr,'date':d})
@@ -674,6 +694,13 @@ for ev in events:
     elif t in('open_stop','close_stop'):
         stopev[(ev['route'],ev['node'])].append(ev)
     else:err('unknown_event',t)
+WARN['open_operator_retro']=_RETRO
+print('개업 사건의 사업자를 칸을 처음 넘기는 이관의 from으로 소급',len(_RETRO))
+# 손 행의 쓰임 판정(위 규칙): 손 행이 없었다면 낼 값(소급 값 > 노선 단위 값 > 원본 값)과 같으면 쓰이지 않는 행이다
+for _e in events:
+    if id(_e) not in _EFOP or _nopatch:continue
+    _pre,_row,_oth=_EFOP[id(_e)];_rv=_OEVSET.get(id(_e)) or _EFOPRULE.get(id(_e))
+    if _row['set']['operator']==(_rv or _pre):err('events_fix_unused' if not _rv and not _oth else 'events_fix_operator_rule',_row['why'][:80])
 # 같은 노선 안에서 사업자만 바뀌는 이관(사명 변경·합병: 京阪神急行電鉄→阪急電鉄 1973, 三重交通→三重電気鉄道→近鉄)은 그날 그 노선을 옛 사업자로 영업하던 칸 전부에 미친다.
 # 표의 구간 범위가 뒤에 닫힌 끝 칸(今津–今津（旧）, 西桑名（旧）–西桑名)을 빠뜨려 옛 사업자로 남은 행을 그날에서 갈라 새 사업자로 잇는다.
 # 그날 그 노선의 옛 사업자 이관이 모두 한 사업자로 갈 때만 (국철→JR 여러 회사처럼 갈래가 나뉘면 손대지 않음) (3회차 kinki_1-15·kinki_1-19, 8회차 W1b)
@@ -702,6 +729,30 @@ import datetime as _dt0
 def _days(f,t):
     try:return (_dt0.date.fromisoformat(t)-_dt0.date.fromisoformat(f)).days
     except (TypeError,ValueError):return None
+# 임시 운행만 있는 계통(정식 여객 영업 없이 단체·임시 열차만 다님, 新金線·田端貨物線 등)의 운행 토막.
+# 계통 사건(open·resume ~ suspend·close)으로 여객 토막을 만들고, 토막이 하나 이상이며 모두 7일 이하면 임시 운행만 있는 계통이다.
+# 정기 운행 기간이 있던 계통(高島線 1920–1960, 北小金支線 2003–2014)은 긴 토막이 있어 들지 않는다. 끝이 열린 토막(영업 중)도 들지 않는다.
+# 앱은 탭 「임시」 표시·운행일 칩·운행 없는 날의 흐린 그림에 쓴다 (사용자 결정 2026-11-19). valid_to는 다음 날(끝 제외)
+def _temp_windows():
+    import datetime as _dt
+    by_=collections.defaultdict(list)
+    for ev_ in events:
+        if ev_.get('route') and ev_['type'] in ('open','close','suspend','resume'):by_[ev_['route']].append((ev_['date'],ev_['type']))
+    out_=[]
+    for r_,evs_ in by_.items():
+        if r_ not in routes or not all(re.fullmatch(r'\d{4}-\d\d-\d\d',d_) for d_,_ in evs_):continue
+        win_,cur_=[],None
+        for d_,k_ in sorted(evs_,key=lambda x:(x[0],x[1] in ('suspend','close'))):
+            if k_ in ('open','resume'):cur_=cur_ or d_
+            elif cur_:win_.append((cur_,d_));cur_=None
+        if cur_ or not win_:continue
+        if all((_dt.date.fromisoformat(b_)-_dt.date.fromisoformat(a_)).days<=7 for a_,b_ in win_):
+            out_+=[(r_,a_,b_) for a_,b_ in win_]
+    return out_
+# 임시 운행만 있는 계통의 짧은 불통 행은 운행일 사이의 틈이다. 수명 행에서는 아래 규칙대로 지워지지만 사건은 운행 토막(route_temp_window)을 가른다:
+# 쓰이는 행이라 suspended_short로 멈추지 않는다 (新金線 2022-02-21~23: 団体 열차 02-20·02-23 사이, 10회차 결정 3-8b로 official_lines.json susp에서 옮김)
+_TEMPR={r_ for r_,_,_ in _temp_windows()}
+_EF_TEMP={ev_['_ef'] for ev_ in events if ev_.get('_ef') and ev_.get('route') in _TEMPR}
 _lby=collections.defaultdict(list)
 for r_ in life:_lby[r_['edge_id']].append(r_)
 _drop=set()
@@ -715,7 +766,7 @@ for e_,v_ in _lby.items():
         keep_=p_ or r_
         WARN['short_suspension_dropped'].append((e_,r_['valid_from'],r_['valid_to'],d_))
         # 불통 기간 표(suspended.json)의 행이 30일 규칙에 지워지면 그 행은 결과에 닿지 않는다: 행을 지우거나, 남길 운휴면 short_ok(사유)를 적는다
-        if r_.get('_ef'):err('suspended_short',(e_,r_['valid_from'],r_['valid_to'],d_,r_['_ef']))
+        if r_.get('_ef') and r_['_ef'] not in _EF_TEMP:err('suspended_short',(e_,r_['valid_from'],r_['valid_to'],d_,r_['_ef']))
         keep_.update(status='open',valid_to=n_['valid_to'],last_service=n_['last_service'],legal_abolition=n_['legal_abolition'],close_reason=n_['close_reason'])
         gone_=[n_]+([r_] if p_ else [])
         _drop|={id(x_) for x_ in gone_}
@@ -4416,26 +4467,6 @@ def coverage_of(rid):
 # 선 유무와 노선 등급은 출처와 무관하게 본다 (DESIGN §2.11). 배포하는 선형 모양(edge_shape)만 OSM을 뺀다
 GEO_ALL={g['edge']:g for g in _SPLITP_GEO+load('geometry')}
 DRAWN=set(GEO_ALL)
-# 임시 운행만 있는 계통(정식 여객 영업 없이 단체·임시 열차만 다님, 新金線·田端貨物線 등)의 운행 토막.
-# 계통 사건(open·resume ~ suspend·close)으로 여객 토막을 만들고, 토막이 하나 이상이며 모두 7일 이하면 임시 운행만 있는 계통이다.
-# 정기 운행 기간이 있던 계통(高島線 1920–1960, 北小金支線 2003–2014)은 긴 토막이 있어 들지 않는다. 끝이 열린 토막(영업 중)도 들지 않는다.
-# 앱은 탭 「임시」 표시·운행일 칩·운행 없는 날의 흐린 그림에 쓴다 (사용자 결정 2026-11-19). valid_to는 다음 날(끝 제외)
-def _temp_windows():
-    import datetime as _dt
-    by_=collections.defaultdict(list)
-    for ev_ in events:
-        if ev_.get('route') and ev_['type'] in ('open','close','suspend','resume'):by_[ev_['route']].append((ev_['date'],ev_['type']))
-    out_=[]
-    for r_,evs_ in by_.items():
-        if r_ not in routes or not all(re.fullmatch(r'\d{4}-\d\d-\d\d',d_) for d_,_ in evs_):continue
-        win_,cur_=[],None
-        for d_,k_ in sorted(evs_,key=lambda x:(x[0],x[1] in ('suspend','close'))):
-            if k_ in ('open','resume'):cur_=cur_ or d_
-            elif cur_:win_.append((cur_,d_));cur_=None
-        if cur_ or not win_:continue
-        if all((_dt.date.fromisoformat(b_)-_dt.date.fromisoformat(a_)).days<=7 for a_,b_ in win_):
-            out_+=[(r_,a_,b_) for a_,b_ in win_]
-    return out_
 _TEMPW=_temp_windows()
 print('임시 운행만 계통',sorted({r_ for r_,_,_ in _TEMPW}),'토막',len(_TEMPW))
 t('route_temp_window',['route_id','valid_from','valid_to'],sorted(_TEMPW))

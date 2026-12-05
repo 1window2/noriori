@@ -131,7 +131,7 @@
 {"path": "data/imports/n02/stations_2024.json", "size": 1438433, "sha256": "9396e3c85c6dad011e7f9a9a80133183509f562953ff2d2598b598576ed2da35", "made_by": "tools/n02_stations.py"},
 {"path": "data/imports/n03/N03-20250101_GML.zip", "size": 632328477, "sha256": "df20ebf7193e445ef3846b41578068848bb1a79836151cc8c1ec6275cca984a5", "received": "2026-11-03", "url": "https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2025/N03-20250101_GML.zip"},
 {"path": "data/imports/n05/N05-24_GML.zip", "size": 33268725, "sha256": "84ce3d3d50ad56aa53970ef2907eab32a8b7d1a2cc894c164ff4107384dff24b", "received": "2026-11-03", "url": "https://nlftp.mlit.go.jp/ksj/gml/data/N05/N05-24/N05-24_GML.zip"},
-{"path": "data/imports/n05/lines.json", "size": 797585, "sha256": "d6702f2d28d746305dad8ed6383634f97525a645eaa5ed44e8eb56bbf1b10c8e", "made_by": "tools/gen_n05.py"},
+{"path": "data/imports/n05/lines.json", "size": 789337, "sha256": "c2f25ccf89b9aac4689f9c45124f0e044ee208ccd4491394621c36cf1d12cedd", "made_by": "tools/gen_n05.py"},
 {"path": "data/imports/namuwiki/names_ko.json", "size": 671663, "sha256": "82232b3e8a40815c73e8f39263113fd5be117c990e3e8d6799306c2f011bf561", "received": "2026-11-01", "url": "https://huggingface.co/datasets/heegyu/namuwiki"},
 {"path": "data/imports/namuwiki/names_lines.json", "size": 47205, "sha256": "ac3341658466b7126216cea9e384169e196725e384ca40af769d4c3bdd8b0c8c", "received": "2026-11-01", "url": "https://huggingface.co/datasets/heegyu/namuwiki"},
 {"path": "data/imports/noritsubushi/lines.json", "size": 563646, "sha256": "65359132b69dd42b76fab3df178e8d9b3815e1d358414bc5c4d3818a7ec8b2b7", "received": "2026-11-01", "url": "https://www.noritsubushi.org/"},
