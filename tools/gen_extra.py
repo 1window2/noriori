@@ -38,9 +38,7 @@ for x in load('names'):
     if x.get('entity_type')=='node' and x.get('lang')=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to'):_NAMEN[znorm(x['text'])].add(x['id'])
 _NODEJA={k:len(v) for k,v in _NAMEN.items()}
 _POS={p['node']:(p['lat'],p['lon']) for p in load('positions') if p.get('lat') is not None}
-_RL={r['id']:r.get('line') for r in load('routes')}
-_NLINE=collections.defaultdict(set)
-for x in load('stops'):_NLINE[x['node']].add(_RL.get(x['route']))
+_NLINE=node_lines(load('edges'),load('events'),load('routes'))
 def _same_place_nm(a,nm):
     """같은 이름 노드가 그 열람 전용 역의 노선에 서거나 앞뒤 역에서 5 km 안이면 같은 곳의 같은 이름(옛 자리·옛 정류장)이다"""
     nb_=[_POS[x] for x in (a.get('after'),a.get('before')) if x in _POS]
@@ -76,11 +74,8 @@ for x in names:
 # 노드의 자리와 기간: 좌표, 서는 노선, 처음 정차한 날. 열람 전용 역·노선을 이미 있는 역과 이름 글자가 아니라 자리·기간으로 맞춘다 (2회차 종합 K24)
 POS={p['node']:(p['lat'],p['lon']) for p in load('positions') if p.get('lat') is not None}
 RLINE={r['id']:r['line'] for r in load('routes')}
-NLINE=collections.defaultdict(set);NOPEN={}
-for e in load('edges'):
-    for x in (e['a'],e['b']):NLINE[x].add(e.get('seed_line'))
+NLINE=_NLINE;NOPEN={}
 for ev in load('events'):
-    if ev.get('node') and ev.get('route') in RLINE:NLINE[ev['node']].add(RLINE[ev['route']])
     if ev.get('type')=='open_stop' and ev.get('node') and ev.get('date'):
         try:d_=lohi(ev['date'])[0]
         except (TypeError,ValueError):continue
