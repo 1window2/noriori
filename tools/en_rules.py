@@ -17,6 +17,9 @@ def load_official():
     if bad:raise SystemExit(f'en_official.json: en이 forms에서 규칙으로 고른 꼴과 다름 {bad}')
     return {k:dict(v,en=norm_official(pick_official(v['forms']) if v.get('forms') else v['en'])) for k,v in rows.items()}
 
+# 장음 기호(헵번식 마크론)
+_MACRON=re.compile('[āīūēōĀĪŪĒŌ]')
+
 def pick_official(forms):
     """공식 표기가 여럿이면(같은 회사 역명판끼리 엇갈림) 하나를 이름으로 고른다. 하이픈이 있는(더 많은) 꼴, 장음 기호가 있는(더 많은) 꼴,
     띄어쓰기가 없는(더 적은) 꼴 순이다. 고르지 않은 꼴은 모두 찾기 별칭이다(compile, 사용자 결정 2026-11-28)"""
@@ -299,12 +302,12 @@ def fix_nodes(names):
         # 공식 번역형(市役所 City Hall, 사용자 결정 2026-11-25)은 그 역만의 이름이라 다른 역 이름의 낱말 바탕으로 쓰지 않는다(市役所前 → City Hall-mae가 됨)
         if x['source']!='rule' and x['id'] not in nodefix and not _named(nodefix,x['id'],ja.get(x['id'])) and ('-' in x['text'] or ' ' in x['text'] or len(x['text'])<13) and not _translated_base(x['text'],ja.get(x['id'],'')):
             _kc.setdefault((plainja(ja[x['id']]),kana[x['id']]),set()).add(({'official':0,'wikipedia':1}.get(x['source'],2),x['text'],x['id']))
-    # 글자(대소문자·하이픈·빈칸 뺌)가 그 읽기의 규칙 값과 같은 후보가 먼저다(神明 しんめい: 福井鉄道 역명판 Shinmei가 아니라 Shimmei, 京都 Kyōto가 아니라 Kyoto).
-    # 바탕은 낱말 경계·대소문자를 빌리는 것이고 철자는 규칙을 따른다(9회차 AN-3 다). 그다음 모두 대문자가 아닌 것(GOI), 출처 차례, 글자 순
+    # 공식 출처의 철자가 먼저다. 공식 철자에 장음 기호가 있으면 그 철자를 살리고(京都 Kyōto, 神明 Shinmei), 공식끼리 갈리면 장음 기호가 있는 공식 철자가 먼저다
+    # (사용자 결정 2026-12-06: 영어 줄기 철자는 공식 철자를 따른다. 9회차 결정 3-6 「규칙 영어의 장음 기호는 공식 이름에 있을 때만」과 같은 뜻).
+    # 그다음 모두 대문자가 아닌 것(GOI), 출처 차례, 글자 순. 같은 입력이면 늘 같은 하나를 고른다
     def _kkey(k,c):
-        try:r_=re.sub(r'[^a-z]','',station_reading(k[1],k[0]).lower()) if k[1] else None
-        except Exception:r_=None
-        return (0 if r_ and re.sub(r'[^a-z]','',c[1].lower())==r_ else 1,c[1].isupper(),c[0],c[1],c[2])
+        off=c[0]==0
+        return (0 if off else 1,0 if off and _MACRON.search(c[1]) else 1,c[1].isupper(),c[0],c[1],c[2])
     known={k:min(v,key=lambda c:_kkey(k,c))[1] for k,v in _kc.items()}
     _kx=sorted(['|'.join(k),sorted(v)] for k,v in _kc.items() if len({t for _,t,_ in v})>1)
     os.makedirs(os.path.join(ROOT,'data','candidates'),exist_ok=True)

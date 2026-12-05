@@ -2822,7 +2822,7 @@
 - {"entity_type": "route", "id": "r_fujinari_line", "lang": "en", "text": "Takiko~Shiritsudaigakubyoin", "source": "rule"}
 - {"entity_type": "route", "id": "r_higashirinko_line", "lang": "en", "text": "Kasadera-ekimae~Oecho", "source": "rule"}
 - {"entity_type": "route", "id": "r_fushimi_line", "lang": "en", "text": "Shiokojitakakura~Chushojima", "source": "rule"}
-- {"entity_type": "route", "id": "r_kawaramachi_line", "lang": "en", "text": "Rakuhoku-koko-mae~Kyoto-ekimae", "source": "rule"}
+- {"entity_type": "route", "id": "r_kawaramachi_line", "lang": "en", "text": "Rakuhoku-koko-mae~Kyōto-ekimae", "source": "rule"}
 - {"entity_type": "route", "id": "r_nishioji_line", "lang": "en", "text": "Sembonkitaoji~Nishiojikujo", "source": "rule"}
 - {"entity_type": "route", "id": "r_kitaoji_line", "lang": "en", "text": "Takano~Sembonkitaoji", "source": "rule"}
 - {"entity_type": "route", "id": "r_higashiyama_line_kyoto_city", "lang": "en", "text": "Takano~Tofukuji", "source": "rule"}
@@ -2830,7 +2830,7 @@
 - {"entity_type": "route", "id": "r_shijo_line", "lang": "en", "text": "Gion~Shijoomiya", "source": "rule"}
 - {"entity_type": "route", "id": "r_shichijo_line", "lang": "en", "text": "Higashiyamashichijo~Nishiojishichijo", "source": "rule"}
 - {"entity_type": "route", "id": "r_umezu_line", "lang": "en", "text": "Nishiojishijo~Umezu", "source": "rule"}
-- {"entity_type": "route", "id": "r_karasuma_line_kyoto_tram", "lang": "en", "text": "Karasuma-shako-mae~Kyoto-ekimae", "source": "rule"}
+- {"entity_type": "route", "id": "r_karasuma_line_kyoto_tram", "lang": "en", "text": "Karasuma-shako-mae~Kyōto-ekimae", "source": "rule"}
 - {"entity_type": "route", "id": "r_namamugi_line", "lang": "en", "text": "Namamugi~Susaki-jinja-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_kanagawa_line", "lang": "en", "text": "Susaki-jinja-mae~Sakuragicho-ekimae", "source": "rule"}
 - {"entity_type": "route", "id": "r_hinodecho_line", "lang": "en", "text": "Sakuragicho-ekimae~Yoshinocho 3-chome", "source": "rule"}
