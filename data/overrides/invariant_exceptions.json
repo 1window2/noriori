@@ -27,7 +27,6 @@
   {"route": "r_kisuki_line", "a": "n_izumo_sakane", "b": "n_miinohara", "why": "木次線 三段スイッチバック. 노리츠부시 63.3→69.7(6.4 km), 직선 1.3 km"}
  ],
  "start_after_end": [
-  {"table": "name", "a": "node", "b": "n_aramachinissekibyoimmae", "why": "조사 대기(9회차 DB-09): 옛 이름 시작이 [1949-XX-XX..1975-XX-XX] 범위인데 끝은 1956-01-XX. 개칭일 조사로 시작이 정해지면 이 행을 지운다"}
  ],
  "gauge_current": [],
  "group_far": [

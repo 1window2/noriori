@@ -3811,7 +3811,7 @@
 - {"id": "e_010241", "a": "n_idemitsu_art_museum", "b": "n_norfolk_hiroba", "seed_line": "l_mojiko_retro_scenic_line"}
 - {"id": "e_010242", "a": "n_norfolk_hiroba", "b": "n_kanmonkaikyo_mekari", "seed_line": "l_mojiko_retro_scenic_line"}
 - {"id": "e_010243", "a": "n_akasako", "b": "n_sumiyoshi_nagasaki_tram_akasako_branch", "seed_line": "l_akasako_branch_line"}
-- {"id": "e_010244", "a": "n_sumiyoshi_nagasaki_tram_nagasaki_tram_main", "b": "n_showamachidori", "seed_line": "l_nagasaki_tram_main_line"}
+- {"id": "e_010244", "a": "n_sumiyoshi_nagasaki_tram_akasako_branch", "b": "n_showamachidori", "seed_line": "l_nagasaki_tram_main_line"}
 - {"id": "e_010245", "a": "n_showamachidori", "b": "n_chitosemachi_nagasaki_tram", "seed_line": "l_nagasaki_tram_main_line"}
 - {"id": "e_010246", "a": "n_chitosemachi_nagasaki_tram", "b": "n_wakabamachi", "seed_line": "l_nagasaki_tram_main_line"}
 - {"id": "e_010247", "a": "n_wakabamachi", "b": "n_nagasakidaigaku", "seed_line": "l_nagasaki_tram_main_line"}

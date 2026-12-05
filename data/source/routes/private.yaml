@@ -310,7 +310,7 @@
 - {"id": "r_tagawa_line_heisei_chikuho", "line": "l_tagawa_line_heisei_chikuho", "role": "main", "from": "n_yukuhashi", "to": "n_tagawa_ita"}
 - {"id": "r_mojiko_retro_scenic_line", "line": "l_mojiko_retro_scenic_line", "role": "main", "from": "n_kyushu_railway_history_museum", "to": "n_kanmonkaikyo_mekari"}
 - {"id": "r_akasako_branch_line", "line": "l_akasako_branch_line", "role": "main", "from": "n_akasako", "to": "n_sumiyoshi_nagasaki_tram_akasako_branch"}
-- {"id": "r_nagasaki_tram_main_line", "line": "l_nagasaki_tram_main_line", "role": "main", "from": "n_sumiyoshi_nagasaki_tram_nagasaki_tram_main", "to": "n_sofukuji"}
+- {"id": "r_nagasaki_tram_main_line", "line": "l_nagasaki_tram_main_line", "role": "main", "from": "n_sumiyoshi_nagasaki_tram_akasako_branch", "to": "n_sofukuji"}
 - {"id": "r_sakuramachi_branch_line", "line": "l_sakuramachi_branch_line", "role": "main", "from": "n_nagasaki_ekimae", "to": "n_shiyakusho"}
 - {"id": "r_sakuramachi_branch_line_sakuramachi_furumachi", "line": "l_sakuramachi_branch_line", "role": "branch", "from": "n_sakuramachi_nagasaki_tram", "to": "n_furumachi_nagasaki", "owned": true}
 - {"id": "r_oura_branch_line", "line": "l_oura_branch_line", "role": "main", "from": "n_shinchi_chukagai", "to": "n_ishibashi_nagasaki_tram"}

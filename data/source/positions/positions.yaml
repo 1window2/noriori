@@ -8340,7 +8340,6 @@
 - {"node": "n_kanmonkaikyo_mekari", "lat": 33.960627, "lon": 130.967347, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_akasako", "lat": 32.79408, "lon": 129.85716, "quality": "precise", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_sumiyoshi_nagasaki_tram_akasako_branch", "lat": 32.7922, "lon": 129.85974, "quality": "precise", "checked": "2026-11-20", "source": "n02"}
-- {"node": "n_sumiyoshi_nagasaki_tram_nagasaki_tram_main", "lat": 32.792073, "lon": 129.859836, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_showamachidori", "lat": 32.79063, "lon": 129.860694, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_chitosemachi_nagasaki_tram", "lat": 32.78962, "lon": 129.860952, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_wakabamachi", "lat": 32.787744, "lon": 129.861596, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}

@@ -1999,7 +1999,7 @@
 - {"date": "2001-03-03", "type": "open_stop", "route": "r_tagawa_line_heisei_chikuho", "node": "n_kamiita", "source": "wikipedia"}
 - {"date": "2009-04-26", "type": "open", "operator": "o_heisei_chikuho_railway", "line": "l_mojiko_retro_scenic_line", "edges": ["n_kyushu_railway_history_museum..n_kanmonkaikyo_mekari"], "source": "noritsubushi"}
 - {"date": "1960-05-08", "type": "open", "operator": "o_nagasaki_electric_tramway", "line": "l_akasako_branch_line", "edges": ["n_akasako..n_sumiyoshi_nagasaki_tram_akasako_branch"], "source": "noritsubushi"}
-- {"date": "1950-09-16", "type": "open", "operator": "o_nagasaki_electric_tramway", "line": "l_nagasaki_tram_main_line", "edges": ["n_sumiyoshi_nagasaki_tram_nagasaki_tram_main..n_ohashi_nagasaki_tram"], "source": "noritsubushi"}
+- {"date": "1950-09-16", "type": "open", "operator": "o_nagasaki_electric_tramway", "line": "l_nagasaki_tram_main_line", "edges": ["n_sumiyoshi_nagasaki_tram_akasako_branch..n_ohashi_nagasaki_tram"], "source": "noritsubushi"}
 - {"date": "1933-12-25", "type": "open", "operator": "o_nagasaki_electric_tramway", "line": "l_nagasaki_tram_main_line", "edges": ["n_ohashi_nagasaki_tram..n_genbakushiryokan"], "source": "noritsubushi"}
 - {"date": "1920-07-09", "type": "open", "operator": "o_nagasaki_electric_tramway", "line": "l_nagasaki_tram_main_line", "edges": ["n_genbakushiryokan..n_daigakubyoin"], "source": "noritsubushi"}
 - {"date": "1915-11-16", "type": "open", "operator": "o_nagasaki_electric_tramway", "line": "l_nagasaki_tram_main_line", "edges": ["n_daigakubyoin..n_dejima"], "source": "noritsubushi"}

@@ -292,16 +292,30 @@ def fix_nodes(names):
             if made:x['text']=made
     for x in rows:untranslate(x)
     # 다른 역 이름의 바탕. 어절이 나뉜 표기만 믿는다
-    known={}
+    # 같은 일본어·읽기의 바탕이 여럿이면 행 순서가 아니라 출처 차례(공식 > 일본어 위키 > 그 밖), 같은 차례면 글자 순으로 하나를 고른다.
+    # 고른 것과 다른 후보가 있던 열쇠는 data/candidates/en_known_conflicts.json에 남긴다 (10회차 N02)
+    _kc={}
     for x in rows:
         # 공식 번역형(市役所 City Hall, 사용자 결정 2026-11-25)은 그 역만의 이름이라 다른 역 이름의 낱말 바탕으로 쓰지 않는다(市役所前 → City Hall-mae가 됨)
-        if x['source']!='rule' and x['id'] not in nodefix and ('-' in x['text'] or ' ' in x['text'] or len(x['text'])<13) and not _translated_base(x['text'],ja.get(x['id'],'')):
-            known.setdefault((plainja(ja[x['id']]),kana[x['id']]),x['text'])
+        if x['source']!='rule' and x['id'] not in nodefix and not _named(nodefix,x['id'],ja.get(x['id'])) and ('-' in x['text'] or ' ' in x['text'] or len(x['text'])<13) and not _translated_base(x['text'],ja.get(x['id'],'')):
+            _kc.setdefault((plainja(ja[x['id']]),kana[x['id']]),set()).add(({'official':0,'wikipedia':1}.get(x['source'],2),x['text'],x['id']))
+    # 글자(대소문자·하이픈·빈칸 뺌)가 그 읽기의 규칙 값과 같은 후보가 먼저다(神明 しんめい: 福井鉄道 역명판 Shinmei가 아니라 Shimmei, 京都 Kyōto가 아니라 Kyoto).
+    # 바탕은 낱말 경계·대소문자를 빌리는 것이고 철자는 규칙을 따른다(9회차 AN-3 다). 그다음 모두 대문자가 아닌 것(GOI), 출처 차례, 글자 순
+    def _kkey(k,c):
+        try:r_=re.sub(r'[^a-z]','',station_reading(k[1],k[0]).lower()) if k[1] else None
+        except Exception:r_=None
+        return (0 if r_ and re.sub(r'[^a-z]','',c[1].lower())==r_ else 1,c[1].isupper(),c[0],c[1],c[2])
+    known={k:min(v,key=lambda c:_kkey(k,c))[1] for k,v in _kc.items()}
+    _kx=sorted(['|'.join(k),sorted(v)] for k,v in _kc.items() if len({t for _,t,_ in v})>1)
+    os.makedirs(os.path.join(ROOT,'data','candidates'),exist_ok=True)
+    json.dump(_kx,open(os.path.join(ROOT,'data','candidates','en_known_conflicts.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
+    print('영어 낱말 바탕이 갈린 열쇠',len(_kx))
     known.update({tuple(k.split('|')):v['en'] for k,v in fix['base'].items()})
     for x in rows:
         i=x['id']
         if x['source']=='official' or x.get('_jawiki'):continue
-        if i in nodefix:x['text']=nodefix[i]['en'];x['source']='hand';continue
+        v_=nodefix.get(i) or _named(nodefix,i,ja.get(i))
+        if v_:x['text']=v_['en'];x['source']='hand';continue
         if x['source']=='hand' or i not in ja:continue
         made=fix_station(ja[i],kana[i],x['text'],known,keep)
         if made:x['text']=made;x['source']='rule'
@@ -316,6 +330,9 @@ def fix_nodes(names):
         if v_:x['text']=v_['en'];x['source']='official';continue
         v_=_named(jawiki,x['id'],j_) if j_ else None
         if v_ and x.get('source')!='official':x['text']=v_['en'];x['source']='wikipedia';continue
+        # 공식도 일본어 위키 정보칸도 아닌 사람 값(영어 위키 옛 이름 + 현행 공식 꼴 등)은 en_fix node의 「노드|그 이름」 열쇠다. 출처는 hand (10회차 AN-4)
+        v_=_named(nodefix,x['id'],j_) if j_ else None
+        if v_ and x.get('source')!='official':x['text']=v_['en'];x['source']='hand';continue
         if x.get('source')!='rule':continue
         if j_ and k_:
             made=fix_station(j_,k_,x['text'],known,keep)

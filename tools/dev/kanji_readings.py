@@ -10,7 +10,7 @@ sys.path.insert(0,os.path.join(ROOT,'tools'))
 import en_segment as S
 
 def plain(s):return re.sub(r'[（(].*?[)）]','',unicodedata.normalize('NFKC',s or '')).strip().replace(' ','')
-db=sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'build','names.sqlite')
+db=[a for a in sys.argv[1:] if not a.startswith('--')][0] if [a for a in sys.argv[1:] if not a.startswith('--')] else os.path.join(ROOT,'build','names.sqlite')
 n=sqlite3.connect(db)
 pairs=sorted({(plain(t),S._hira(plain(k))) for t,k in n.execute("select text,kana from name where lang='ja' and entity_type in ('node','archive') and kana is not null and kana!=''") if plain(t) and plain(k)})
 def seed():
@@ -48,5 +48,11 @@ out={'설명':'역 이름 일본어·읽기 쌍에서 배운 한자별 읽기 �
      'count':{c:dict(sorted(v.items())) for c,v in sorted(cnt.items())},
      'safe':{c:dict(sorted(v.items())) for c,v in sorted(safe.items())}}
 p=os.path.join(ROOT,'data','overrides','kanji_readings.json')
+# --check: 지금 이름에서 다시 배운 표가 저장된 표와 같은지만 본다. 다르면 표가 낡은 것이라 실패(릴리스 전 대조, 10회차 N13)
+if '--check' in sys.argv:
+    old_=json.load(open(p,encoding='utf-8'))
+    bad_=[k for k in ('pairs','aligned','count','safe') if old_.get(k)!=out[k]]
+    if bad_:raise SystemExit(f'kanji_readings.json이 지금 이름에서 다시 배운 표와 다릅니다: {bad_} (python3 -I tools/dev/kanji_readings.py로 다시 만든다)')
+    print('kanji_readings.json 다시 배운 표와 같음');sys.exit(0)
 with open(p,'w',encoding='utf-8') as f:json.dump(out,f,ensure_ascii=False,indent=0,sort_keys=False)
 print('pairs',len(pairs),'aligned',ok,'kanji',len(cnt),'->',p)
