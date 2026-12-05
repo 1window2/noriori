@@ -6488,6 +6488,7 @@ for x in names:
         if x['lang']=='ja':_CLIPNM.append((x['id'],x['text'],x.get('line'),x.get('valid_from'),x['valid_to'],_clipk[k_],_bja0[x['id']]))
         x['valid_to']=_clipk[k_]
 print('지금 이름으로 바뀐 옛 이름의 끝을 마지막 영업일로',len(_CLIPNM),_CLIPNM[:12])
+os.makedirs(os.path.join(ROOT,'data','candidates'),exist_ok=True)  # 깨끗한 복제본(CI)에는 추적 밖 폴더가 없다
 json.dump([dict(node=a,text=b,line=c,valid_from=d,valid_to_old=e,valid_to_new=f,current=g) for a,b,c,d,e,f,g in sorted(_CLIPNM,key=str)],open(os.path.join(ROOT,'data','candidates','renamed_before_close.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
 # 폐역의 이름은 마지막 영업일의 이름이다. 마지막 정차일까지 이어지던 기간 이름(仮乗降場 표식·옛 이름)은 폐역 뒤 날짜에도 그 이름으로 둔다.
 # 기간이 폐역 날에 끝나 폐역 뒤 화면(오늘)에서 기본 이름으로 돌아가던 것 (函館本線 越路仮乗降場 1951–1962가 「越路」로 보임, 사용자 지적 2026-11-21).
