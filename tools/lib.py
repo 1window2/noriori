@@ -218,6 +218,17 @@ def load(mod,gen=False):
             by={x[key]:x for x in fill}
             r=[by.pop(x[key],x) for x in r]+list(by.values())
     return r
+def node_lines(edges,events,routes):
+    """노드 → 그 노드에 닿는 노선: 원천 칸(seed_line)의 끝 노드와, 정차 사건(open_stop 등)이 있는 계통의 노선.
+    「그 노선이 서는 노드」 표는 이것 하나로 만든다. km 추정 정차역 목록(stops 모듈)은 일부 역뿐이라 쓰지 않는다 (10회차 G3-03)"""
+    import collections
+    rl={r['id']:r['line'] for r in routes}
+    out=collections.defaultdict(set)
+    for e in edges:
+        for x in (e['a'],e['b']):out[x].add(e.get('seed_line'))
+    for ev in events:
+        if ev.get('node') and ev.get('route') in rl:out[ev['node']].add(rl[ev['route']])
+    return out
 def load_geo():
     """master.sqlite, rail.pmtiles에 넣는 선형. OSM 선형은 ODbL이라 빠진다 (설계 §2.11)"""
     return [g for g in load('geometry') if g.get('source')!='osm']

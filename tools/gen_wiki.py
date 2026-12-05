@@ -16,6 +16,7 @@ def dround(x,n=1):
 lines={l['id']:l for l in load('lines',gen=True)}
 routes=[r for r in load('routes',gen=True) if r['line'] in lines]
 nodes={n['id']:n for n in load('nodes',gen=True)}
+_src_edges=load('edges',gen=True)
 names=load('names')
 # 노드의 대표 이름은 지금 이름(노선·기간 한정 아닌 행)이다. 이름 표의 첫 행을 쓰면 행 순서(직전 빌드 결과)에 따라 옛 이름이 대표가 되어
 # 같은 이름 두 노드(京津線 浜大津·びわ湖浜大津) 맞춤이 빌드마다 뒤집혔다 (5회차 2026-11-23)
@@ -26,14 +27,13 @@ for x in names:
     if not x.get('line') and not x.get('valid_from') and not x.get('valid_to'):ja.setdefault(x['id'],x['text'])
 for x in names:
     if x['entity_type']=='node' and x['lang']=='ja' and x['id'] not in ja:ja[x['id']]=x['text']
-# 노선마다 그 노선 계통이 서는 노드(노선도 역 이름 맞춤에서 먼저 고른다)
+# 노선마다 그 노선이 닿는 노드(노선도 역 이름 맞춤에서 먼저 고른다): 그 노선 원천 칸의 끝과 그 노선 계통의 정차 사건 노드 (lib.node_lines, 10회차 G3-03)
 LSTOP=collections.defaultdict(set)
-_rl_={r['id']:r['line'] for r in routes}
-for x_ in load('stops'):
-    if x_.get('route') in _rl_:LSTOP[_rl_[x_['route']]].add(x_['node'])
+for n_,ls_ in node_lines(_src_edges,load('events'),routes).items():
+    for l_ in ls_:LSTOP[l_].add(n_)
 line_ja={i:l['name_ja'] for i,l in lines.items()}
 # 노선별 정차역 순서
-edges=[e for e in load('edges',gen=True) if e.get('seed_line') in lines]
+edges=[e for e in _src_edges if e.get('seed_line') in lines]
 r_by_line=collections.defaultdict(list)
 for r in routes:r_by_line[r['line']].append(r)
 adj=collections.defaultdict(set)
@@ -285,6 +285,15 @@ ST=re.compile(r'^([^\s／：・（(]+?)(?:臨時乗降場|仮乗降場|仮停車
 # 노선도의 지금 역 자리 맞추기(posd·wiki_row)는 ST 그대로다(꼬리 없는 「浜大津」가 지금 역 자리로 잡혀 기존 열람 전용 앞 노드가 바뀌었다) (5회차 2026-11-23)
 ST2=re.compile(r'^([^\s／：・（(]+?)(?:電停留場|電停)?(?=\s|$|[（(])(?:\s*[（(].*?[)）])?(?:\s+(\d{4})?\s*[-–−~～]\s*(\d{4})?)?')
 def stmatch(t):return ST.match(t) or ST2.match(t)
+# 노선도 행에서 지금 역 자리를 찾는 토막: 駅·信号場에 더해 停留場·停留所·電停 표기(노면전차 노선도). 앞 셋은 꼬리를 떼고 노드 이름과 견준다.
+# 停留場 표기 노선도 11노선(荒川線·東田本線·後免線 등)이 자리를 2곳 못 찾아 통째로 건너뛰던 것 (10회차 G3-06)
+POSTOK=re.compile(r'[^\s／：・]+(?:駅|停留場|停留所|電停)|[^\s／：・]+(?:信号場|信号所)')
+# 역 이름 안의 낱말 거르기 (10회차 G3-07). 역 이름 밖의 글(설명·괄호)은 NOT 전체로 거른다.
+# NOT_NAME: 이름에 들면 늘 화물·시설·다른 철도(「札幌軌道」 「大川軌道」 행은 이어지는 회사 이름)다.
+# NOT_FAC: 이름에 들어도 여객 역 아이콘(BHF·HST)이 있으면 여객 정류장이다(北方車庫前停留場, 長生炭鉱駅). 아이콘이 BST·KBST뿐이면 시설(小牧車庫, 岐阜工場, 航空自衛隊小牧基地)
+NOT_NAME=re.compile(r'専用|貨物|（社）|\(社\)|信号|操車|機関区|運転所|検車|電留線|留置|森林|軌道|索道|ロープウェイ')
+NOT_FAC=re.compile(r'工場|車両|基地|車庫|発電|鉱|炭')
+PAXICON=re.compile(r'BHF|HST')
 cache={};TXT={}
 for lid_,l in lines.items():
     t=conn.clean(l['sd']) if l.get('sd') else l['name_ja']
@@ -311,13 +320,49 @@ for lid_,l in lines.items():
             for t_ in sorted(({ja.get(n)}|JA_LINE[(n,lid_)])-{None}):nm2n.setdefault(znorm(t_),n)
     for n in S:
         if n in ja:nm2n.setdefault(znorm(ja[n]),n)
-    pos=[]
+    # 이 노선이 서는 노드 가운데 같은 이름이 옛 자리 노드(이름에 （旧）)와 지금 노드로 갈리면 행의 표지로 고른다: 옛 자리 표지((I)·(1)·初代·旧·仮)나
+    # 끝 해(「-1964」 「1995-1999」)가 있는 행은 옛 자리 노드, 아니면 지금 노드. 표를 edges·events로 넓히자 둘이 함께 들어 이름순 첫 노드가
+    # 행마다 하나로 몰렸다(可部線 上八木駅 (I)·(II), 伊丹駅 （震災時仮駅）1995-1999) (10회차 G3-03)
+    _same=collections.defaultdict(set)
+    for n in S:
+        if n in LSTOP[lid_]:
+            for t_ in ({ja.get(n)}|JA_LINE[(n,lid_)])-{None}:_same[znorm(t_)].add(n)
+    def _pick(x,t):
+        cs=_same.get(x,())
+        old_=sorted(c for c in cs if re.search(r'[（(]旧[)）]$',ja.get(c) or ''));new_=sorted(c for c in cs if c not in old_)
+        if not old_ or not new_:return nm2n[x]
+        # 한 행에 지금 자리와 옛 자리가 함께 적힌 행(越後線 「新潟駅 左1958- / 右-1958」)은 끝 해가 있어도 지금 노드다
+        ym_=re.search(r'(\d{4})?\s*[-–−~～]\s*(\d{4})',t) and not re.search(r'\d{4}\s*[-–−~～](?!\s*\d)',t)
+        if re.search(r'[(（](?:I|1|１|初代|旧)[)）]|旧|仮',t) or ym_:return nm2n[x] if nm2n[x] in old_ else old_[0]
+        return nm2n[x] if nm2n[x] in new_ else new_[0]
+    pos=[];_weak=set();_stop=set()
     for i,r in enumerate(flat):
         hit=None
-        for tok in re.findall(r'[^\s／：・]+駅|[^\s／：・]+(?:信号場|信号所)',r['t']):
-            x=znorm(re.sub(r'\(.*$','',tok))
-            if x in nm2n:hit=nm2n[x];break
+        _ic=[x_ for c_ in r['c'] for x_ in c_ if STICON.search(x_)]
+        for tok in re.findall(POSTOK,r['t']):
+            # 停留場·停留所·電停 토막은 역 아이콘이 있는 행에서만 자리로 쓴다. 아이콘 없는 행은 다른 노선 안내(千里線 「阪神：北大阪線 天神橋筋六丁目停留場」)나
+            # 옆 행 아이콘을 빌린 옛 정류장(青梅線 「西立川停留場 -1935」)이라 지금 역 자리가 아니다 (10회차 G3-06)
+            _stp=not tok.endswith(('駅','信号場','信号所'))
+            if _stp and not _ic:continue
+            x=re.sub(r'(?<=.)(?:停留場|停留所|電停)$','',znorm(re.sub(r'\(.*$','',tok)))
+            if x in nm2n:
+                hit=_pick(x,r['t'])
+                if _stp:
+                    _stop.add(i)
+                    if all(re.match(r'^(ue|ex|e[A-Z]|x[A-Z]|uex)',x_) for x_ in _ic):_weak.add(i)
+                break
         if hit:pos.append((i,hit))
+    # 停留場 토막으로 맞은 행이 낀 노드가 여러 행에 맞으면 한 행만 자리로 둔다: km 있는 행, 그다음 폐역 아이콘뿐인 停留場 행이 아닌 행, 그다음 앞 행.
+    # 같은 이름 옛 정류장(南武線 「西府停留場」 -1944, km 30.7)이 지금 역(西府駅, 2009)의 자리를 하나 더 갖거나, km 없는 다른 노선 역 행(北方線 「城野駅」 日豊本線)이
+    # 그 노선 정류장(城野停留場 3.3)의 자리를 빼앗지 않게 한다. 駅 토막끼리만 겹친 노드는 예전 그대로다 (10회차 G3-06)
+    _rows=collections.defaultdict(list)
+    for i,n in pos:_rows[n].append(i)
+    _drop=set()
+    for n,is_ in _rows.items():
+        if len(is_)>1 and any(i in _stop for i in is_):
+            keep=max(is_,key=lambda i:(bool(re.match(r'^[\d.]+$',flat[i]['k'] or '')),i not in _weak,-i))
+            _drop|={i for i in is_ if i!=keep}
+    pos=[(i,n) for i,n in pos if i not in _drop]
     if len(pos)<2:stat['few_pos']+=1;continue
     # 역 행의 연도·km, 없는 옛 역
     prevn=None;mainr=r_by_line[lid_][0]['id'] if r_by_line[lid_] else None
@@ -354,6 +399,8 @@ for lid_,l in lines.items():
             pm_=re.match(r'^[^\s（(]+?点\s*[（(]([^）)]+?)(?:駅|停留場|電停)[)）](.*)$',t_)
             if pm_:t_=pm_.group(1)+'駅'+pm_.group(2)
             m=ST.match(t_) or ST2.match(t_)
+            # 글자 없는 이름(머리에 흘러든 km 칸 「- 0.0 袴塚電停」의 「-」)은 역 이름이 아니다 (水浜線, 10회차 G3-06)
+            if m and not re.search(r'[^\W\d_]',m.group(1)):m=None
             if m and (re.search(r'点$',m.group(1)) or znorm(re.sub(r'(仮|臨時)$','',m.group(1))) in name_nodes):m=None
         if i in posd:
             n=posd[i]
@@ -371,7 +418,8 @@ for lid_,l in lines.items():
             mk=re.search(r'(仮乗降場|仮停車場|仮停留場|臨時乗降場|臨時駅|仮駅)',r['t'])
             if mk:KARI.append(dict(line=lid_,node=n,kind='rinji' if '臨時' in mk.group(1) else 'kari',text=r['t'][:60],years=[ym.group(1),ym.group(2)] if ym else None,source=f"wikipedia:{rec['revid']}"))
             prevn=n;continue
-        if not m or not any(STICON.search(x) for x in icons) or NOT.search(r['t']):continue
+        if not m or not any(STICON.search(x) for x in icons) or NOT_NAME.search(m.group(1)) or NOT.search(r['t'].replace(m.group(1),'',1)):continue
+        if NOT_FAC.search(m.group(1)) and not any(PAXICON.search(x) for x in icons):continue
         # 「酒津仮」「大黒沢臨時」처럼 仮乗降場·臨時乗降場 표지가 이름 끝에 남은 것은 뗀다. 그 기간 표시는 stop_status.json이 붙인다
         nm=znorm(re.sub(r'(仮|臨時)$','',m.group(1)))
         if nm in nm2n:
