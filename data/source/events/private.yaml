@@ -565,8 +565,6 @@
 - {"date": "1928-08-25", "type": "open", "operator": "o_nagoya_railroad", "line": "l_mikawa_line", "edges": ["n_matsukijima..n_kira_yoshida"], "source": "wikipedia"}
 - {"date": "2004-04-01", "type": "close", "line": "l_mikawa_line", "edges": ["n_nishi_nakagane..n_sanage"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "2004-04-01"}
 - {"date": "2004-04-01", "type": "close", "line": "l_mikawa_line", "edges": ["n_hekinan..n_kira_yoshida"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "2004-04-01"}
-- {"date": "1972-07-13", "type": "suspend", "line": "l_mikawa_line", "edges": ["n_nishi_nakagane..n_sanage"], "source": "hand"}
-- {"date": "1972-08-10", "type": "resume", "line": "l_mikawa_line", "edges": ["n_nishi_nakagane..n_sanage"], "source": "hand"}
 - {"date": "1979-03-26", "type": "close_stop", "route": "r_mikawa_line", "node": "n_umetsubo_old", "source": "wikipedia"}
 - {"date": "1923-10-26", "type": "open_stop", "route": "r_mikawa_line", "node": "n_umetsubo_old", "source": "wikipedia"}
 - {"date": "1923-10-26", "type": "open_stop", "route": "r_mikawa_line", "node": "n_umetsubo", "source": "wikipedia"}
@@ -1412,8 +1410,6 @@
 - {"date": "1916-11-22", "type": "open", "operator": "o_toyama_chiho_railway", "line": "l_tramway_kureha_line", "edges": ["n_toyama_daigaku_mae..n_daigakumae_toyama_chiho"], "source": "wikipedia"}
 - {"date": "1952-08-05", "type": "close", "line": "l_tramway_kureha_line", "edges": ["n_hatagomachi..n_yasunoya"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1952-08-05"}
 - {"date": "1969-10-01", "type": "close", "line": "l_tramway_kureha_line", "edges": ["n_toyama_daigaku_mae..n_daigakumae_toyama_chiho"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1969-10-01"}
-- {"date": "1945-01-10", "type": "suspend", "line": "l_tramway_kureha_line", "edges": ["n_toyama_daigaku_mae..n_daigakumae_toyama_chiho"], "source": "hand"}
-- {"date": "1954-03-20", "type": "resume", "line": "l_tramway_kureha_line", "edges": ["n_toyama_daigaku_mae..n_daigakumae_toyama_chiho"], "source": "hand"}
 - {"date": "[1976-01-01..1976-12-31]", "type": "close_stop", "route": "r_tramway_kureha_line", "node": "n_kogyo_koko_mae", "source": "wikipedia"}
 - {"date": "1954-03-20", "type": "open_stop", "route": "r_tramway_kureha_line", "node": "n_kogyo_koko_mae", "source": "wikipedia"}
 - {"date": "1954-03-20", "type": "open_stop", "route": "r_tramway_kureha_line", "node": "n_toyama_daigaku_mae", "source": "wikipedia"}
@@ -1542,13 +1538,10 @@
 - {"date": "1982-07-31", "type": "open", "operator": "o_toyohashi_railroad", "line": "l_azumada_main_line", "edges": ["n_ihara..n_undo_koen_mae_toyohashi"], "route": "r_azumada_main_line_ihara_undo_koen_mae", "source": "noritsubushi"}
 - {"date": "1952-10-05", "type": "open", "operator": "o_toyohashi_railroad", "line": "l_azumada_main_line", "edges": ["n_ekimae..n_shiminbyoinmae_toyohashi"], "route": "r_azumada_main_line_ekimae_shimin_byoin_mae", "source": "noritsubushi"}
 - {"date": "1973-03-31", "type": "close", "line": "l_azumada_main_line", "edges": ["n_ekimae..n_shiminbyoinmae_toyohashi"], "reason": "abolished", "source": "noritsubushi", "route": "r_azumada_main_line_ekimae_shimin_byoin_mae"}
-- {"date": "1969-05-15", "type": "suspend", "line": "l_azumada_main_line", "edges": ["n_ekimae..n_shiminbyoinmae_toyohashi"], "source": "hand", "route": "r_azumada_main_line_ekimae_shimin_byoin_mae"}
 - {"date": null, "type": "close_stop", "route": "r_azumada_main_line_ekimae_shimin_byoin_mae", "node": "n_shirokaizu", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_azumada_main_line_ekimae_shimin_byoin_mae", "node": "n_shiminbyoinmae_toyohashi", "source": "noritsubushi"}
 - {"date": "1925-07-14", "type": "open", "operator": "o_toyohashi_railroad", "line": "l_azumada_main_line", "edges": ["n_ekimae..n_shimmei_toyohashi"], "route": "r_azumada_main_line_ekimae_shimmei", "source": "wikipedia"}
 - {"date": "1950-10-20", "type": "close", "line": "l_azumada_main_line", "edges": ["n_ekimae..n_shimmei_toyohashi"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1950-10-20", "route": "r_azumada_main_line_ekimae_shimmei"}
-- {"date": "1945-06-20", "type": "suspend", "line": "l_azumada_main_line", "edges": ["n_ekimae..n_shimmei_toyohashi"], "source": "hand", "route": "r_azumada_main_line_ekimae_shimmei"}
-- {"date": "1945-09-20", "type": "resume", "line": "l_azumada_main_line", "edges": ["n_ekimae..n_shimmei_toyohashi"], "source": "hand", "route": "r_azumada_main_line_ekimae_shimmei"}
 - {"date": "1950-10-20", "type": "close_stop", "route": "r_azumada_main_line_ekimae_shimmei", "node": "n_matsubacho", "source": "wikipedia"}
 - {"date": "1950-10-20", "type": "close_stop", "route": "r_azumada_main_line_ekimae_shimmei", "node": "n_shinzenimachi", "source": "wikipedia"}
 - {"date": "1925-07-14", "type": "open", "operator": "o_toyohashi_railroad", "line": "l_azumada_main_line", "edges": ["n_shimmei_toyohashi..n_shiyakushomae_toyohashi"], "route": "r_azumada_main_line_shimmei_toyohashi_shiyakushomae_toyohashi", "source": "wikipedia"}
@@ -2027,8 +2020,6 @@
 - {"date": "1919-12-25", "type": "open", "operator": "o_nagasaki_electric_tramway", "line": "l_sakuramachi_branch_line", "edges": ["n_sakuramachi_nagasaki_tram..n_sakuramachi_nagasaki_old"], "route": "r_sakuramachi_branch_line_sakuramachi_furumachi", "source": "wikipedia"}
 - {"date": "1920-07-09", "type": "open", "operator": "o_nagasaki_electric_tramway", "line": "l_sakuramachi_branch_line", "edges": ["n_sakuramachi_nagasaki_old..n_furumachi_nagasaki"], "route": "r_sakuramachi_branch_line_sakuramachi_furumachi", "source": "wikipedia"}
 - {"date": "1954-03-01", "type": "close", "line": "l_sakuramachi_branch_line", "edges": ["n_sakuramachi_nagasaki_tram..n_furumachi_nagasaki"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1954-03-01", "route": "r_sakuramachi_branch_line_sakuramachi_furumachi"}
-- {"date": "1945-08-09", "type": "suspend", "line": "l_sakuramachi_branch_line", "edges": ["n_sakuramachi_nagasaki_tram..n_furumachi_nagasaki"], "source": "hand", "route": "r_sakuramachi_branch_line_sakuramachi_furumachi"}
-- {"date": "1946-01-11", "type": "resume", "line": "l_sakuramachi_branch_line", "edges": ["n_sakuramachi_nagasaki_tram..n_furumachi_nagasaki"], "source": "hand", "route": "r_sakuramachi_branch_line_sakuramachi_furumachi"}
 - {"date": "1954-03-01", "type": "close_stop", "route": "r_sakuramachi_branch_line_sakuramachi_furumachi", "node": "n_sakuramachi_nagasaki_old", "source": "wikipedia"}
 - {"date": "1916-12-27", "type": "open", "operator": "o_nagasaki_electric_tramway", "line": "l_oura_branch_line", "edges": ["n_shinchi_chukagai..n_ishibashi_nagasaki_tram"], "source": "noritsubushi"}
 - {"date": "1961-10-01", "type": "open_stop", "route": "r_oura_branch_line", "node": "n_shinchi_chukagai", "source": "wikipedia"}
@@ -2678,7 +2669,6 @@
 - {"date": null, "type": "close_stop", "route": "r_osaka_expo_monorail", "node": "n_chuoguchi_osaka_expo", "source": "noritsubushi"}
 - {"date": "1975-07-20", "type": "open", "operator": "o_okinawa_ocean_expo_association", "line": "l_krt_line", "edges": ["n_kita_gate_ocean_expo..n_minami_gate_ocean_expo"], "source": "noritsubushi"}
 - {"date": "1976-03-19", "type": "close", "line": "l_krt_line", "edges": ["n_kita_gate_ocean_expo..n_minami_gate_ocean_expo"], "reason": "abolished", "source": "noritsubushi"}
-- {"date": "1976-01-19", "type": "suspend", "line": "l_krt_line", "edges": ["n_kita_gate_ocean_expo..n_minami_gate_ocean_expo"], "source": "hand"}
 - {"date": null, "type": "close_stop", "route": "r_krt_line", "node": "n_kita_gate_ocean_expo", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_krt_line", "node": "n_kokusai_hiroba_ocean_expo", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_krt_line", "node": "n_minami_gate_ocean_expo", "source": "noritsubushi"}
@@ -2706,7 +2696,6 @@
 - {"date": null, "type": "close_stop", "route": "r_yokatopia_guideway_bus", "node": "n_yugi_shisetsu_mae_yokatopia", "source": "noritsubushi"}
 - {"date": "1959-12-03", "type": "open", "operator": "o_nakaya_ryokan", "line": "l_genmyo_yuen_romance_car", "edges": ["n_urashima_genmyo..n_otohime"], "source": "noritsubushi"}
 - {"date": "1971-12-31", "type": "close", "line": "l_genmyo_yuen_romance_car", "edges": ["n_urashima_genmyo..n_otohime"], "reason": "abolished", "source": "noritsubushi"}
-- {"date": "[1968-04-01..1969-03-31]", "type": "suspend", "line": "l_genmyo_yuen_romance_car", "edges": ["n_urashima_genmyo..n_otohime"], "source": "hand"}
 - {"date": null, "type": "close_stop", "route": "r_genmyo_yuen_romance_car", "node": "n_urashima_genmyo", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_genmyo_yuen_romance_car", "node": "n_otohime", "source": "noritsubushi"}
 - {"date": "1961-07-21", "type": "open", "operator": "o_urashima_kanko", "line": "l_noroshiyama_cable_car", "edges": ["n_akashima_urashima..n_noroshiyama"], "source": "noritsubushi"}
@@ -2719,12 +2708,10 @@
 - {"date": null, "type": "close_stop", "route": "r_hyoe_ryokan_cable", "node": "n_koyo_hyoe", "source": "noritsubushi"}
 - {"date": "1954-11-19", "type": "open", "operator": "o_wakayama_kanko", "line": "l_shingu_kanko_lift_car", "edges": ["n_tankaku..n_ninomaru_shingu"], "source": "noritsubushi"}
 - {"date": "1994-01-25", "type": "close", "line": "l_shingu_kanko_lift_car", "edges": ["n_tankaku..n_ninomaru_shingu"], "reason": "abolished", "source": "noritsubushi"}
-- {"date": "[1980-11-02..1980-12-01]", "type": "suspend", "line": "l_shingu_kanko_lift_car", "edges": ["n_tankaku..n_ninomaru_shingu"], "source": "hand"}
 - {"date": null, "type": "close_stop", "route": "r_shingu_kanko_lift_car", "node": "n_tankaku", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_shingu_kanko_lift_car", "node": "n_ninomaru_shingu", "source": "noritsubushi"}
 - {"date": "1965-10-05", "type": "open", "operator": "o_osaka_kanko", "line": "l_minoo_cable", "edges": ["n_yamashita_minoo..n_sanjo_minoo"], "source": "noritsubushi"}
 - {"date": "1993-07-30", "type": "close", "line": "l_minoo_cable", "edges": ["n_yamashita_minoo..n_sanjo_minoo"], "reason": "abolished", "source": "noritsubushi"}
-- {"date": "1993-04-04", "type": "suspend", "line": "l_minoo_cable", "edges": ["n_yamashita_minoo..n_sanjo_minoo"], "source": "hand"}
 - {"date": null, "type": "close_stop", "route": "r_minoo_cable", "node": "n_yamashita_minoo", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_minoo_cable", "node": "n_sanjo_minoo", "source": "noritsubushi"}
 - {"date": "1968-08-05", "type": "open", "operator": "o_nambu_jukan_railway", "line": "l_nambu_jukan_railway_line", "edges": ["n_noheji_nambu_jukan..n_nishichibiki"], "source": "wikipedia"}
@@ -3145,12 +3132,6 @@
 - {"date": "1924-04-21", "type": "open", "operator": "o_nagoya_railroad", "line": "l_kagashima_line", "edges": ["n_senjudo..n_kagashima"], "source": "wikipedia"}
 - {"date": "1954-09-10", "type": "open", "operator": "o_nagoya_railroad", "line": "l_kagashima_line", "edges": ["n_kagashima..n_nishikagashima"], "source": "wikipedia"}
 - {"date": "1964-10-04", "type": "close", "line": "l_kagashima_line", "edges": ["n_senjudo..n_nishikagashima"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1964-10-04"}
-- {"date": "1944-12-11", "type": "suspend", "line": "l_kagashima_line", "edges": ["n_moriya..n_koboguchi"], "source": "hand"}
-- {"date": "1953-08-16", "type": "resume", "line": "l_kagashima_line", "edges": ["n_moriya..n_koboguchi"], "source": "hand"}
-- {"date": "1944-12-11", "type": "suspend", "line": "l_kagashima_line", "edges": ["n_koboguchi..n_kagashima"], "source": "hand"}
-- {"date": "1954-09-10", "type": "resume", "line": "l_kagashima_line", "edges": ["n_koboguchi..n_kagashima"], "source": "hand"}
-- {"date": "1950-06-10", "type": "suspend", "line": "l_kagashima_line", "edges": ["n_senjudo..n_moriya"], "source": "hand"}
-- {"date": "1950-07-11", "type": "resume", "line": "l_kagashima_line", "edges": ["n_senjudo..n_moriya"], "source": "hand"}
 - {"date": "1919-07-05", "type": "open", "operator": "o_boseki_railway", "line": "l_boseki_railway_line", "edges": ["n_hofu_boseki..n_kamiwaji"], "source": "wikipedia"}
 - {"date": "1920-09-23", "type": "open", "operator": "o_boseki_railway", "line": "l_boseki_railway_line", "edges": ["n_kamiwaji..n_hori_boseki_old"], "source": "wikipedia"}
 - {"date": "1958-03-20", "type": "open", "operator": "o_boseki_railway", "line": "l_boseki_railway_line", "edges": ["n_hori_boseki_old..n_hori_boseki"], "source": "hand"}
@@ -3167,10 +3148,6 @@
 - {"date": "1957-07-26", "type": "suspend", "line": "l_yamaga_onsen_railway_line", "edges": ["n_ueki_yamaga_onsen..n_uekimachi"], "source": "wikipedia"}
 - {"date": "1965-02-04", "type": "close", "line": "l_yamaga_onsen_railway_line", "edges": ["n_ueki_yamaga_onsen..n_uekimachi"], "reason": "abolished", "source": "wikipedia", "last_service": "1957-07-25", "legal_abolition": "1965-02-04"}
 - {"date": "1960-12-01", "type": "close", "line": "l_yamaga_onsen_railway_line", "edges": ["n_uekimachi..n_yamaga_yamaga_onsen"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1965-02-04", "last_service": "1960-11-30"}
-- {"date": "1953-06-26", "type": "suspend", "line": "l_yamaga_onsen_railway_line", "edges": ["n_ueki_yamaga_onsen..n_yamaga_yamaga_onsen"], "source": "hand"}
-- {"date": "1953-XX-XX", "type": "resume", "line": "l_yamaga_onsen_railway_line", "edges": ["n_ueki_yamaga_onsen..n_yamaga_yamaga_onsen"], "source": "hand"}
-- {"date": "1957-07-26", "type": "suspend", "line": "l_yamaga_onsen_railway_line", "edges": ["n_uekimachi..n_yamaga_yamaga_onsen"], "source": "hand"}
-- {"date": "1957-XX-XX", "type": "resume", "line": "l_yamaga_onsen_railway_line", "edges": ["n_uekimachi..n_yamaga_yamaga_onsen"], "source": "hand"}
 - {"date": "1955-04-01", "type": "open_stop", "route": "r_yamaga_onsen_railway_line", "node": "n_hitotsugi_yamaga_onsen", "source": "wikipedia"}
 - {"date": "1955-04-01", "type": "open_stop", "route": "r_yamaga_onsen_railway_line", "node": "n_imakoga_yamaga_onsen", "source": "wikipedia"}
 - {"date": "1954-06-01", "type": "open_stop", "route": "r_yamaga_onsen_railway_line", "node": "n_imafuji", "source": "wikipedia"}
@@ -3225,8 +3202,6 @@
 - {"date": "1960-XX-XX", "type": "open_stop", "route": "r_hokkaido_takushoku_railway_line", "node": "n_jieitaimae", "source": "wikipedia"}
 - {"date": "1918-04-17", "type": "open", "operator": "o_toya_railway", "line": "l_toya_railway_line", "edges": ["n_nishi_nasuno_toya..n_kurobane"], "source": "wikipedia"}
 - {"date": "1968-12-16", "type": "close", "line": "l_toya_railway_line", "edges": ["n_nishi_nasuno_toya..n_kurobane"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1968-12-16"}
-- {"date": "1966-09-25", "type": "suspend", "line": "l_toya_railway_line", "edges": ["n_otawara..n_nakatawara"], "source": "hand"}
-- {"date": "1967-01-05", "type": "resume", "line": "l_toya_railway_line", "edges": ["n_otawara..n_nakatawara"], "source": "hand"}
 - {"date": "1953-01-12", "type": "open", "operator": "o_ena_railway", "line": "l_ena_railway_line", "edges": ["n_sakaecho..n_ena_ena"], "source": "wikipedia"}
 - {"date": "1966-02-15", "type": "close", "line": "l_ena_railway_line", "edges": ["n_sakaecho..n_ena_ena"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1967-11-15", "last_service": "1966-02-14"}
 - {"date": "1929-05-22", "type": "open", "operator": "o_toyohashi_railroad", "line": "l_taguchi_line", "edges": ["n_hon_nagashino_taguchi..n_mikawa_ebi"], "source": "wikipedia"}
@@ -3308,8 +3283,6 @@
 - {"date": "1924-12-27", "type": "open", "operator": "o_nagoya_railroad", "line": "l_koromo_line", "edges": ["n_daijuji..n_okazaki_ida"], "source": "wikipedia"}
 - {"date": "1973-03-04", "type": "close", "line": "l_koromo_line", "edges": ["n_uwagoromo..n_daijuji"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1973-03-04"}
 - {"date": "1962-06-17", "type": "close", "line": "l_koromo_line", "edges": ["n_daijuji..n_okazaki_ida"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1962-06-17"}
-- {"date": "1972-07-13", "type": "suspend", "line": "l_koromo_line", "edges": ["n_toyotajidoshamae..n_daijuji"], "source": "hand"}
-- {"date": "1972-08-10", "type": "resume", "line": "l_koromo_line", "edges": ["n_toyotajidoshamae..n_daijuji"], "source": "hand"}
 - {"date": "1969-04-05", "type": "close_stop", "route": "r_koromo_line", "node": "n_yatsugi_koromo", "source": "wikipedia"}
 - {"date": "1969-04-05", "type": "close_stop", "route": "r_koromo_line", "node": "n_dodo", "source": "wikipedia"}
 - {"date": "1950-09-01", "type": "open", "operator": "o_toyama_chiho_railway", "line": "l_sasazu_line", "edges": ["n_minami_toyama..n_okubomachi"], "source": "wikipedia"}
@@ -3324,8 +3297,6 @@
 - {"date": "1976-03-07", "type": "close", "line": "l_yagyubashi_branch_line", "edges": ["n_shinkawa_toyohashi..n_yagyu_bashi"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1976-03-07"}
 - {"date": "1925-07-14", "type": "open", "operator": "o_toyohashi_railroad", "line": "l_yagyubashi_branch_line", "edges": ["n_shimmei_toyohashi..n_nakashiba"], "route": "r_yagyubashi_branch_line_shimmei_nakashiba", "source": "wikipedia"}
 - {"date": "1953-10-17", "type": "close", "line": "l_yagyubashi_branch_line", "edges": ["n_shimmei_toyohashi..n_nakashiba"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1953-10-17", "route": "r_yagyubashi_branch_line_shimmei_nakashiba"}
-- {"date": "1945-06-20", "type": "suspend", "line": "l_yagyubashi_branch_line", "edges": ["n_shimmei_toyohashi..n_nakashiba"], "source": "hand", "route": "r_yagyubashi_branch_line_shimmei_nakashiba"}
-- {"date": "1946-02-13", "type": "resume", "line": "l_yagyubashi_branch_line", "edges": ["n_shimmei_toyohashi..n_nakashiba"], "source": "hand", "route": "r_yagyubashi_branch_line_shimmei_nakashiba"}
 - {"date": "1953-10-17", "type": "close_stop", "route": "r_yagyubashi_branch_line_shimmei_nakashiba", "node": "n_otebashi_toyohashi", "source": "wikipedia"}
 - {"date": "1919-11-26", "type": "open", "operator": "o_ogoya_railway", "line": "l_ogoya_railway_line", "edges": ["n_ogoya..n_shin_komatsu"], "source": "wikipedia"}
 - {"date": "1977-03-20", "type": "close", "line": "l_ogoya_railway_line", "edges": ["n_ogoya..n_shin_komatsu"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1977-03-20"}
@@ -3402,8 +3373,6 @@
 - {"date": "1961-01-20", "type": "close", "line": "l_nakayama_line", "edges": ["n_nakayama_mie..n_nikenjaya_mie"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1961-01-20"}
 - {"date": "1903-08-05", "type": "open", "operator": "o_mie_kotsu", "line": "l_futami_line", "edges": ["n_furuichiguchi..n_futami"], "source": "wikipedia"}
 - {"date": "1961-01-20", "type": "close", "line": "l_futami_line", "edges": ["n_furuichiguchi..n_futami"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1961-01-20"}
-- {"date": "1959-09-27", "type": "suspend", "line": "l_futami_line", "edges": ["n_furuichiguchi..n_futami"], "source": "hand"}
-- {"date": "1959-10-05", "type": "resume", "line": "l_futami_line", "edges": ["n_furuichiguchi..n_futami"], "source": "hand"}
 - {"date": "[1950-01-01..1961-01-20]", "type": "close_stop", "route": "r_futami_line", "node": "n_neokimatsu", "source": "wikipedia"}
 - {"date": "[1950-01-01..1961-01-20]", "type": "close_stop", "route": "r_futami_line", "node": "n_kushimoto_mie", "source": "wikipedia"}
 - {"date": "[1950-01-01..1961-01-20]", "type": "close_stop", "route": "r_futami_line", "node": "n_kurose_mie", "source": "wikipedia"}
@@ -3434,8 +3403,6 @@
 - {"date": "1963-02-05", "type": "close", "line": "l_tramway_ho_line", "edges": ["n_kokuritsubyoinmae..n_numazu_ekimae"], "reason": "abolished", "source": "wikipedia", "last_service": "1961-06-27", "legal_abolition": "1963-02-05"}
 - {"date": "1924-08-05", "type": "open", "operator": "o_kita_ena_railway", "line": "l_kitaena_railway_line", "edges": ["n_nakatsumachi..n_shimotsukechi"], "source": "wikipedia"}
 - {"date": "1978-09-18", "type": "close", "line": "l_kitaena_railway_line", "edges": ["n_nakatsumachi..n_shimotsukechi"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1978-09-18"}
-- {"date": "1963-01-16", "type": "suspend", "line": "l_kitaena_railway_line", "edges": ["n_nakatsumachi..n_enakyoguchi"], "source": "hand"}
-- {"date": "1963-04-01", "type": "resume", "line": "l_kitaena_railway_line", "edges": ["n_nakatsumachi..n_enakyoguchi"], "source": "hand"}
 - {"date": "1978-09-18", "type": "close_stop", "route": "r_kitaena_railway_line", "node": "n_enakyoguchi_old", "source": "station_database"}
 - {"date": "1961-09-13", "type": "open_stop", "route": "r_kitaena_railway_line", "node": "n_sekido", "source": "wikipedia"}
 - {"date": "1904-11-01", "type": "open", "operator": "o_hokuriku_railroad", "line": "l_shokin_line", "edges": ["n_nonoichi_hokuriku..n_yatsuya"], "source": "wikipedia"}
@@ -3457,8 +3424,6 @@
 - {"date": "1966-12-01", "type": "close", "line": "l_kitajima_branch_line", "edges": ["n_kitajima..n_higashi_matsue_nankai"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1966-12-01"}
 - {"date": "1911-10-30", "type": "open", "operator": "o_nagoya_railroad", "line": "l_fukuoka_line", "edges": ["n_okazaki_ekimae..n_fukuokacho"], "source": "wikipedia"}
 - {"date": "1962-06-17", "type": "close", "line": "l_fukuoka_line", "edges": ["n_okazaki_ekimae..n_fukuokacho"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1962-06-17"}
-- {"date": "1943-12-16", "type": "suspend", "line": "l_fukuoka_line", "edges": ["n_okazaki_ekimae..n_fukuokacho"], "source": "hand"}
-- {"date": "1951-12-01", "type": "resume", "line": "l_fukuoka_line", "edges": ["n_okazaki_ekimae..n_fukuokacho"], "source": "hand"}
 - {"date": "1952-10-01", "type": "open_stop", "route": "r_fukuoka_line", "node": "n_higashiwakamatsu", "source": "wikipedia"}
 - {"date": "1930-12-20", "type": "open", "operator": "o_nagoya_railroad", "line": "l_okoshi_line", "edges": ["n_meitetsu_ichinomiya..n_hachimancho"], "source": "wikipedia"}
 - {"date": "1924-02-01", "type": "open", "operator": "o_nagoya_railroad", "line": "l_okoshi_line", "edges": ["n_hachimancho..n_okoshi"], "source": "wikipedia"}
@@ -3512,8 +3477,6 @@
 - {"date": "1930-10-12", "type": "open", "operator": "o_toyama_chiho_railway", "line": "l_toyamachitetsuimizu_line", "edges": ["n_shinko_higashiguchi..n_koshinokata_toyamachitetsuimizu"], "source": "wikipedia"}
 - {"date": "1980-04-01", "type": "close", "line": "l_toyamachitetsuimizu_line", "edges": ["n_shintoyama..n_shinko_higashiguchi"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1980-04-01"}
 - {"date": "1966-04-05", "type": "close", "line": "l_toyamachitetsuimizu_line", "edges": ["n_shinko_higashiguchi..n_koshinokata_toyamachitetsuimizu"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1966-04-05"}
-- {"date": "1966-04-05", "type": "suspend", "line": "l_toyamachitetsuimizu_line", "edges": ["n_horioka..n_shinko_higashiguchi"], "source": "hand"}
-- {"date": "1966-12-01", "type": "resume", "line": "l_toyamachitetsuimizu_line", "edges": ["n_horioka..n_shinko_higashiguchi"], "source": "hand"}
 - {"date": "1958-08-01", "type": "open_stop", "route": "r_toyamachitetsuimizu_line", "node": "n_shahokuchugakkomae", "source": "wikipedia"}
 - {"date": "1966-12-01", "type": "open_stop", "route": "r_toyamachitetsuimizu_line", "node": "n_shinko_higashiguchi", "source": "wikipedia"}
 - {"date": "1926-08-16", "type": "open", "operator": "o_yamagata_kotsu", "line": "l_obanazawa_line", "edges": ["n_oishida_obanazawa..n_obanazawa"], "source": "wikipedia"}
@@ -3543,10 +3506,6 @@
 - {"date": "1992-03-20", "type": "close", "line": "l_densha_line_niigata", "edges": ["n_hakusanmae..n_higashisekiya"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1992-04-01", "last_service": "1992-03-19"}
 - {"date": "1999-04-05", "type": "close", "line": "l_densha_line_niigata", "edges": ["n_higashisekiya..n_tsukigata"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1999-04-05"}
 - {"date": "1993-08-01", "type": "close", "line": "l_densha_line_niigata", "edges": ["n_tsukigata..n_tsubame_niigata"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1993-08-01"}
-- {"date": "1964-06-16", "type": "suspend", "line": "l_densha_line_niigata", "edges": ["n_hakusanmae..n_higashisekiya"], "source": "hand"}
-- {"date": "1965-01-XX", "type": "resume", "line": "l_densha_line_niigata", "edges": ["n_hakusanmae..n_higashisekiya"], "source": "hand"}
-- {"date": "1964-06-16", "type": "suspend", "line": "l_densha_line_niigata", "edges": ["n_higashisekiya..n_tsubame_niigata"], "source": "hand"}
-- {"date": "1964-XX-XX", "type": "resume", "line": "l_densha_line_niigata", "edges": ["n_higashisekiya..n_tsubame_niigata"], "source": "hand"}
 - {"date": "1980-09-26", "type": "open_stop", "route": "r_densha_line_niigata", "node": "n_higashi_aoyama_niigata", "source": "wikipedia"}
 - {"date": "1999-04-05", "type": "close_stop", "route": "r_densha_line_niigata", "node": "n_heijima_old", "source": "station_database"}
 - {"date": "1967-10-01", "type": "open_stop", "route": "r_densha_line_niigata", "node": "n_teraji", "source": "wikipedia"}
@@ -3719,8 +3678,6 @@
 - {"date": "[1950-01-01..1973-01-05]", "type": "close_stop", "route": "r_yoshizuka_line", "node": "n_nishimondori", "source": "wikipedia"}
 - {"date": "1952-07-15", "type": "open", "operator": "o_seibu_railway", "line": "l_yamaguchi_line_otogi", "edges": ["n_amusement_park..n_unesco_village"], "source": "wikipedia"}
 - {"date": "1984-05-14", "type": "close", "line": "l_yamaguchi_line_otogi", "edges": ["n_amusement_park..n_unesco_village"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1985-04-25", "last_service": "1984-05-13"}
-- {"date": "1976-12-17", "type": "suspend", "line": "l_yamaguchi_line_otogi", "edges": ["n_amusement_park..n_unesco_village"], "source": "hand"}
-- {"date": "1977-03-19", "type": "resume", "line": "l_yamaguchi_line_otogi", "edges": ["n_amusement_park..n_unesco_village"], "source": "hand"}
 - {"date": "1917-01-01", "type": "open", "operator": "o_kintetsu_railway", "line": "l_ise_line_kintetsu", "edges": ["n_edobashi..n_heta_ise_line_kintetsu"], "source": "wikipedia"}
 - {"date": "1924-04-03", "type": "open", "operator": "o_kintetsu_railway", "line": "l_ise_line_kintetsu", "edges": ["n_heta_ise_line_kintetsu..n_tsu_shinchi"], "source": "wikipedia"}
 - {"date": "1930-04-01", "type": "open", "operator": "o_kintetsu_railway", "line": "l_ise_line_kintetsu", "edges": ["n_tsu_shinchi..n_shinmatsusaka"], "source": "wikipedia"}
@@ -3862,8 +3819,6 @@
 - {"date": "1910-04-27", "type": "open", "operator": "o_kure_city_transportation_bureau", "line": "l_shinai_line", "edges": ["n_kawaraishi_kure_city_transportation_bureau..n_nishi_hondori_3_chome"], "source": "wikipedia"}
 - {"date": "1909-10-31", "type": "open", "operator": "o_kure_city_transportation_bureau", "line": "l_shinai_line", "edges": ["n_nishi_hondori_3_chome..n_hondori_9_chome"], "source": "wikipedia"}
 - {"date": "1967-12-18", "type": "close", "line": "l_shinai_line", "edges": ["n_kawaraishi_kure_city_transportation_bureau..n_hondori_9_chome"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1967-12-18"}
-- {"date": "1943-06-20", "type": "suspend", "line": "l_shinai_line", "edges": ["n_kawaraishi_kure_city_transportation_bureau..n_nishi_hondori_3_chome"], "source": "hand"}
-- {"date": "1954-07-10", "type": "resume", "line": "l_shinai_line", "edges": ["n_kawaraishi_kure_city_transportation_bureau..n_nishi_hondori_3_chome"], "source": "hand"}
 - {"date": "1954-07-10", "type": "close_stop", "route": "r_shinai_line", "node": "n_nishi_hondori_3_chome", "source": "wikipedia"}
 - {"date": "[1950-01-01..1967-12-18]", "type": "close_stop", "route": "r_shinai_line", "node": "n_koendori", "source": "wikipedia"}
 - {"date": "[1950-01-01..1967-12-18]", "type": "close_stop", "route": "r_shinai_line", "node": "n_hondori_3_chome", "source": "wikipedia"}
@@ -3922,8 +3877,6 @@
 - {"date": "1929-11-22", "type": "open", "operator": "o_osaka_municipal_transportation_bureau", "line": "l_nishinodasakurajima_line", "edges": ["n_shimayabashi..n_sakurajima_ekimae"], "source": "wikipedia"}
 - {"date": "1969-02-01", "type": "close", "line": "l_nishinodasakurajima_line", "edges": ["n_kanehiracho..n_shimayabashi"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1969-02-01"}
 - {"date": "1962-02-01", "type": "close", "line": "l_nishinodasakurajima_line", "edges": ["n_shimayabashi..n_sakurajima_ekimae"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1962-02-01"}
-- {"date": "1945-03-13", "type": "suspend", "line": "l_nishinodasakurajima_line", "edges": ["n_shimayabashi..n_sakurajima_ekimae"], "source": "hand"}
-- {"date": "1955-04-11", "type": "resume", "line": "l_nishinodasakurajima_line", "edges": ["n_shimayabashi..n_sakurajima_ekimae"], "source": "hand"}
 - {"date": "1951-07-15", "type": "open_stop", "route": "r_nishinodasakurajima_line", "node": "n_shikanjimaodori_2_chome", "source": "wikipedia"}
 - {"date": "1954-09-05", "type": "open_stop", "route": "r_nishinodasakurajima_line", "node": "n_nishikasugadecho", "source": "wikipedia"}
 - {"date": "1929-05-20", "type": "open", "operator": "o_osaka_municipal_transportation_bureau", "line": "l_miyakojimamoriguchi_line", "edges": ["n_miyakojimahondori..n_akagawacho_1_chome"], "source": "wikipedia"}
@@ -4094,8 +4047,6 @@
 - {"date": "1926-05-31", "type": "open", "operator": "o_transportation_bureau_city_of_nagoya", "line": "l_tsukiji_line_nagoya_city", "edges": ["n_meitokubashi..n_shimonoisshiki"], "source": "wikipedia"}
 - {"date": "1971-12-01", "type": "close", "line": "l_tsukiji_line_nagoya_city", "edges": ["n_tsukiji_guchi..n_inaeicho_tsukiji_line_nagoya_city"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1971-12-01"}
 - {"date": "1969-02-20", "type": "close", "line": "l_tsukiji_line_nagoya_city", "edges": ["n_inaeicho_tsukiji_line_nagoya_city..n_shimonoisshiki"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1969-02-20"}
-- {"date": "1959-09-27", "type": "suspend", "line": "l_tsukiji_line_nagoya_city", "edges": ["n_tsukiji_guchi..n_bentenura"], "source": "hand"}
-- {"date": "1961-04-01", "type": "resume", "line": "l_tsukiji_line_nagoya_city", "edges": ["n_tsukiji_guchi..n_bentenura"], "source": "hand"}
 - {"date": "1956-09-15", "type": "close_stop", "route": "r_tsukiji_line_nagoya_city", "node": "n_inaeicho", "source": "wikipedia"}
 - {"date": "1903-09-15", "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_tsukiji_line", "edges": ["n_hibiyakoen..n_sukiyabashi"], "source": "wikipedia"}
 - {"date": "1904-05-15", "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_tsukiji_line", "edges": ["n_sukiyabashi..n_tsukiji_kachidokibashi"], "source": "wikipedia"}
@@ -4104,8 +4055,6 @@
 - {"date": "1971-03-18", "type": "close", "line": "l_tsukiji_line", "edges": ["n_tsukiji_kachidokibashi..n_kayabacho_tsukiji"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1971-03-18"}
 - {"date": "1956-09-15", "type": "open", "operator": "o_transportation_bureau_city_of_nagoya", "line": "l_tsukiji_line_branch", "edges": ["n_inaeicho_tsukiji_line_nagoya_city..n_nishiinaei"], "source": "wikipedia"}
 - {"date": "1971-12-01", "type": "close", "line": "l_tsukiji_line_branch", "edges": ["n_inaeicho_tsukiji_line_nagoya_city..n_nishiinaei"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1971-12-01"}
-- {"date": "1959-09-27", "type": "suspend", "line": "l_tsukiji_line_branch", "edges": ["n_inaeicho_tsukiji_line_nagoya_city..n_nishiinaei"], "source": "hand"}
-- {"date": "1961-04-01", "type": "resume", "line": "l_tsukiji_line_branch", "edges": ["n_inaeicho_tsukiji_line_nagoya_city..n_nishiinaei"], "source": "hand"}
 - {"date": "1910-03-16", "type": "open", "operator": "o_transportation_bureau_city_of_nagoya", "line": "l_chikko_line_nagoya_city", "edges": ["n_atsuta_ekimae..n_tsukiji_guchi"], "source": "wikipedia"}
 - {"date": "1912-01-11", "type": "open", "operator": "o_transportation_bureau_city_of_nagoya", "line": "l_chikko_line_nagoya_city", "edges": ["n_tsukiji_guchi..n_minatohonmachi"], "source": "wikipedia"}
 - {"date": "1918-09-21", "type": "open", "operator": "o_transportation_bureau_city_of_nagoya", "line": "l_chikko_line_nagoya_city", "edges": ["n_minatohonmachi..n_nagoyako"], "source": "wikipedia"}
@@ -4132,8 +4081,6 @@
 - {"date": "1925-04-XX", "type": "open", "operator": "o_sapporo_city_transportation_bureau", "line": "l_toyohira_line", "edges": ["n_yojohigashi_3_chome..n_toyohira_5_chome"], "source": "wikipedia"}
 - {"date": "1929-10-20", "type": "open", "operator": "o_sapporo_city_transportation_bureau", "line": "l_toyohira_line", "edges": ["n_toyohira_5_chome..n_toyohira_8_chome"], "source": "wikipedia"}
 - {"date": "1971-10-01", "type": "close", "line": "l_toyohira_line", "edges": ["n_susukino_sapporo_city..n_toyohira_8_chome"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1971-10-01"}
-- {"date": "1965-05-01", "type": "suspend", "line": "l_toyohira_line", "edges": ["n_yojohigashi_3_chome..n_toyohira_8_chome"], "source": "hand"}
-- {"date": "1966-10-01", "type": "resume", "line": "l_toyohira_line", "edges": ["n_yojohigashi_3_chome..n_toyohira_8_chome"], "source": "hand"}
 - {"date": "1966-XX-XX", "type": "close_stop", "route": "r_toyohira_line", "node": "n_hozenbyoinmae", "source": "wikipedia"}
 - {"date": "1966-XX-XX", "type": "close_stop", "route": "r_toyohira_line", "node": "n_yojohigashi_2_chome", "source": "wikipedia"}
 - {"date": "1966-XX-XX", "type": "close_stop", "route": "r_toyohira_line", "node": "n_shiroishidori", "source": "wikipedia"}
@@ -4632,8 +4579,6 @@
 - {"date": "1954-09-05", "type": "open_stop", "route": "r_kasumichotamatsukuri_line", "node": "n_funahashicho", "source": "wikipedia"}
 - {"date": "1916-02-03", "type": "open", "operator": "o_osaka_municipal_transportation_bureau", "line": "l_nambakizu_line", "edges": ["n_nigiwaibashi..n_daikokucho_osaka_city"], "source": "wikipedia"}
 - {"date": "1963-05-12", "type": "close", "line": "l_nambakizu_line", "edges": ["n_nigiwaibashi..n_daikokucho_osaka_city"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1963-05-12"}
-- {"date": "1945-03-13", "type": "suspend", "line": "l_nambakizu_line", "edges": ["n_nigiwaibashi..n_daikokucho_osaka_city"], "source": "hand"}
-- {"date": "1950-09-01", "type": "resume", "line": "l_nambakizu_line", "edges": ["n_nigiwaibashi..n_daikokucho_osaka_city"], "source": "hand"}
 - {"date": "1950-09-01", "type": "open_stop", "route": "r_nambakizu_line", "node": "n_motomachi_2_chome", "source": "wikipedia"}
 - {"date": "1950-09-01", "type": "open_stop", "route": "r_nambakizu_line", "node": "n_motomachi_5_chome", "source": "wikipedia"}
 - {"date": "1911-10-07", "type": "open", "operator": "o_osaka_municipal_transportation_bureau", "line": "l_kitahama_line", "edges": ["n_kitahama_2_chome..n_tenjimbashi_osaka_city"], "source": "wikipedia"}
@@ -4808,8 +4753,6 @@
 - {"date": "1944-08-29", "type": "open", "operator": "o_transportation_bureau_city_of_nagoya", "line": "l_higashirinko_line", "edges": ["n_kitagashira..n_kotodori"], "source": "wikipedia"}
 - {"date": "1944-10-24", "type": "open", "operator": "o_transportation_bureau_city_of_nagoya", "line": "l_higashirinko_line", "edges": ["n_kotodori..n_oecho"], "source": "wikipedia"}
 - {"date": "1974-03-31", "type": "close", "line": "l_higashirinko_line", "edges": ["n_kasadera_ekimae..n_oecho"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1974-03-31"}
-- {"date": "1945-05-17", "type": "suspend", "line": "l_higashirinko_line", "edges": ["n_kotodori..n_oecho"], "source": "hand"}
-- {"date": "1952-05-03", "type": "resume", "line": "l_higashirinko_line", "edges": ["n_kotodori..n_oecho"], "source": "hand"}
 - {"date": "1957-XX-XX", "type": "open_stop", "route": "r_higashirinko_line", "node": "n_kafukucho", "source": "wikipedia"}
 - {"date": "1937-03-11", "type": "open", "operator": "o_transportation_bureau_city_of_nagoya", "line": "l_nodatetsukijiguchi_line", "edges": ["n_hibino_nagoya_city..n_tsukiji_guchi"], "source": "wikipedia"}
 - {"date": "1969-02-20", "type": "close", "line": "l_nodatetsukijiguchi_line", "edges": ["n_hibino_nagoya_city..n_tsukiji_guchi"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1969-02-20"}

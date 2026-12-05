@@ -850,3 +850,5 @@ C 날짜·정류장,옛,r10-donzurubo-close,屯鶴峰 끝,l_minami_osaka_line,�
 C 날짜·정류장,옛,r10-nishiwakamatsu-first,西若松 첫 정차 기간(1911~1943),l_fukuoka_line,시작1 1911-10-30·끝1 1943-12-16,railforum·위키 모두 1951-12-01 개업만,행 자체가 사실인지
 C 날짜·정류장,옛,r10-keirinjo-open,競輪場入口 시작,l_ujina_line_hiroden,시작 [1950-01-01..1995-12-31],railforum 「1952.--.-->」 → [1952-01-01..1960-03-30]으로 좁힐 수 있음(계통 하나),広島競輪場 개장일
 K 직통·이음 시작·끝,옛,r10-hamaotsu-before-1957,浜大津 1957-07-15 전의 연결이 스위치백인지,l_keishin_line,스위치백 표식 1946-05-10~1981-04-12(선형 자동 판정),위키 「1957-07-15 スイッチバックでの連絡に変更」 → 그 전은 직결이었을 수 있음,1946~1957 配線略図
+J 개칭일,옛,nm:n_shiritsubyoinmae_omutashinai,大牟田警察前 옛 이름 끝(→ 市立病院前),l_omutashinai_line,大牟田警察前 ~[1952-XX-XX..1952-01-05](결정 5 규칙으로 마지막 영업일까지 줄임),,"개칭일과 개칭이 폐지(1952-01-06) 전인지. 결정 5에 걸린 9역 가운데 범위가 아주 좁음(10회차 W5, 연구 원자료 audit10/w5/renamed_before_close.json)"
+J 개칭일,옛,nm:n_sodeshikeisatsushomae,嶺駐在所前 옛 이름 끝(→ 袖師警察署前),l_shimizushinai_line,嶺駐在所前 ~[1950-XX-XX..1951-07-20](결정 5 규칙으로 마지막 영업일까지 줄임),,"개칭일과 개칭이 폐지(1951-07-21) 전인지. 결정 5에 걸린 9역 가운데 범위가 아주 좁음(10회차 W5, 연구 원자료 audit10/w5/renamed_before_close.json)"
