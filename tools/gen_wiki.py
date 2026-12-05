@@ -327,13 +327,17 @@ for lid_,l in lines.items():
     for n in S:
         if n in LSTOP[lid_]:
             for t_ in ({ja.get(n)}|JA_LINE[(n,lid_)])-{None}:_same[znorm(t_)].add(n)
-    def _pick(x,t):
-        cs=_same.get(x,())
-        old_=sorted(c for c in cs if re.search(r'[（(]旧[)）]$',ja.get(c) or ''));new_=sorted(c for c in cs if c not in old_)
-        if not old_ or not new_:return nm2n[x]
-        # 한 행에 지금 자리와 옛 자리가 함께 적힌 행(越後線 「新潟駅 左1958- / 右-1958」)은 끝 해가 있어도 지금 노드다
+    def _oldmark(t):
+        # 옛 자리 표지((I)·(1)·初代·旧·仮)나 끝 해가 있는 행인가. 한 행에 지금 자리와 옛 자리가 함께 적힌 행(越後線 「新潟駅 左1958- / 右-1958」)은 끝 해가 있어도 아니다
         ym_=re.search(r'(\d{4})?\s*[-–−~～]\s*(\d{4})',t) and not re.search(r'\d{4}\s*[-–−~～](?!\s*\d)',t)
-        if re.search(r'[(（](?:I|1|１|初代|旧)[)）]|旧|仮',t) or ym_:return nm2n[x] if nm2n[x] in old_ else old_[0]
+        return bool(re.search(r'[(（](?:I|1|１|初代|旧)[)）]|旧|仮',t) or ym_)
+    def _split(x):
+        cs=_same.get(x,())
+        old_=sorted(c for c in cs if re.search(r'[（(]旧[)）]$',ja.get(c) or ''));return old_,sorted(c for c in cs if c not in old_)
+    def _pick(x,t):
+        old_,new_=_split(x)
+        if not old_ or not new_:return nm2n[x]
+        if _oldmark(t):return nm2n[x] if nm2n[x] in old_ else old_[0]
         return nm2n[x] if nm2n[x] in new_ else new_[0]
     pos=[];_weak=set();_stop=set()
     for i,r in enumerate(flat):
@@ -550,6 +554,18 @@ for lid_,l in lines.items():
                 for ri,n in order:
                     if oid in st_line.get(n,()):found=n;break
                 if not found:continue
+                # 가장 가까운 역 행이 옛 자리 노드(같은 이름 「…（旧）」)여도 분기 행 자체에 옛 자리 표지·끝 해가 없으면 지금 분기다: 같은 이름 지금 노드로 옮긴다.
+                # 노선도는 옛 자리 행(「調布駅 (I) -1953」 「高松駅 (I) -1910」)을 지금 역 행 아래에 그리고 그 밑에 지금 분기 행(京王線·高徳線)을 두므로,
+                # 가까운 행만 보면 지금 분기가 옛 자리로 가고 분기 방향이 사라진다 (10회차 W5-1 회귀)
+                # 분기 아이콘이 모두 폐지 아이콘(폐역 판정과 같은 ue·ex·e·x 머리)인 행은 옛 분기라 옮기지 않는다
+                _ji=[x_ for c_ in r['c'] for x_ in c_ if conn.JUNC.search(re.sub(r'\+x[lrf]+','',x_))]
+                if not _oldmark(tx) and not (_ji and all(re.match(r'^(ue|ex|e[A-Z]|x[A-Z]|uex)',x_) for x_ in _ji)):
+                    for x_,cs_ in _same.items():
+                        old_,new_=_split(x_)
+                        if found in old_ and new_:
+                            cur_=nm2n[x_] if nm2n[x_] in new_ else new_[0]
+                            if oid in st_line.get(cur_,()):found=cur_
+                            break
                 k=(lid_,oid,found)
                 if k in seen:continue
                 seen.add(k)

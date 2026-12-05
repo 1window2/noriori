@@ -234,9 +234,7 @@
 - {"line": "l_hanwa_line", "other": "l_hanwa_freight_line", "at": "n_sugimotocho", "source": "wikipedia:111223278", "verified": false, "valid": [null, "1989-04-XX"], "side": "up"}
 - {"line": "l_hanwa_line", "other": "l_kansai_airport_line", "at": "n_hineno", "source": "wikipedia:111223278", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_hanwa_line", "other": "l_kisei_main_line", "at": "n_wakayama", "source": "wikipedia:111223278", "verified": false, "valid": [null, "ongoing"], "side": "up"}
-- {"line": "l_yosan_line", "other": "l_kotoku_line", "at": "n_takamatsu_kotoku_old", "source": "wikipedia:111002174", "verified": false, "valid": [null, "1959-09-15"], "side": "down", "track_valid": [null, "ongoing"]}
-- {"line": "l_yosan_line", "other": "l_kotoku_line", "at": "n_takamatsu_kotoku_old", "source": "wikipedia:111002174", "verified": false, "valid": ["2001-05-13", "ongoing"], "side": "down", "track_valid": [null, "ongoing"]}
-- {"line": "l_yosan_line", "other": "l_kotoku_line", "at": "n_takamatsu_kotoku_old", "source": "NDL 전문 검색 스니펫 トップの言葉(1998) ; ja.wikipedia 宇野線 rev111378845 ; 선형(N02/N05) DB edge_shape 방위 직접 계산", "verified": true, "valid": ["1959-09-15", "2001-05-13"], "side": "down", "continue": true}
+- {"line": "l_yosan_line", "other": "l_kotoku_line", "at": "n_takamatsu_kotoku", "source": "wikipedia:111002174", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_yosan_line", "other": "l_dosan_line", "at": "n_tadotsu", "source": "wikipedia:111002174", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_yodo_line", "other": "l_yosan_line", "at": "n_kita_uwajima", "source": "wikipedia:111003597", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_kotoku_line", "other": "l_yosan_line", "at": "n_takamatsu_kotoku", "source": "wikipedia:111300567", "verified": false, "valid": [null, "ongoing"], "side": "down"}
@@ -404,6 +402,7 @@
 - {"line": "l_narita_airport_line", "other": "l_kanamachi_line", "at": "n_keisei_takasago_keisei", "source": "wikipedia:111165141", "verified": false, "valid": ["1959-11-17", "ongoing"], "side": "down"}
 - {"line": "l_narita_airport_line", "other": "l_keisei_main_line", "at": "n_keisei_takasago_keisei", "source": "wikipedia:111165141", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_keio_line", "other": "l_sagamihara_line", "at": "n_chofu_keio", "source": "wikipedia:111519832", "verified": false, "valid": [null, "ongoing"], "side": "down"}
+- {"line": "l_sagamihara_line", "other": "l_keio_line", "at": "n_chofu_keio", "source": "wikipedia:110741653", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_takao_line", "other": "l_keio_line", "at": "n_kitano_keio", "source": "wikipedia:109394706", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_keibajo_line", "other": "l_keio_line", "at": "n_higashi_fuchu", "source": "wikipedia:109452073", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_odawara_line", "other": "l_tama_line", "at": "n_shin_yurigaoka", "source": "wikipedia:111489813", "verified": false, "valid": [null, "ongoing"], "side": "down"}
@@ -1424,6 +1423,9 @@
 - {"line": "l_kotoku_line", "other": "l_yosan_line", "at": "n_takamatsu_kotoku_old", "source": "derived", "verified": false, "valid": [null, "1959-09-15"], "continue": true, "track_valid": [null, "ongoing"]}
 - {"line": "l_kotoku_line", "other": "l_yosan_line", "at": "n_takamatsu_kotoku_old", "source": "derived", "verified": false, "valid": ["2001-05-13", "ongoing"], "continue": true, "track_valid": [null, "ongoing"]}
 - {"line": "l_kotoku_line", "other": "l_yosan_line", "at": "n_takamatsu_kotoku_old", "source": "NDL 전문 검색 스니펫 トップの言葉(1998) ; ja.wikipedia 宇野線 rev111378845 ; 선형(N02/N05) DB edge_shape 방위 직접 계산", "verified": true, "valid": ["1959-09-15", "2001-05-13"], "continue": true}
+- {"line": "l_yosan_line", "other": "l_kotoku_line", "at": "n_takamatsu_kotoku_old", "source": "derived", "verified": false, "valid": [null, "1959-09-15"], "continue": true, "track_valid": [null, "ongoing"]}
+- {"line": "l_yosan_line", "other": "l_kotoku_line", "at": "n_takamatsu_kotoku_old", "source": "derived", "verified": false, "valid": ["2001-05-13", "ongoing"], "continue": true, "track_valid": [null, "ongoing"]}
+- {"line": "l_yosan_line", "other": "l_kotoku_line", "at": "n_takamatsu_kotoku_old", "source": "NDL 전문 검색 스니펫 トップの言葉(1998) ; ja.wikipedia 宇野線 rev111378845 ; 선형(N02/N05) DB edge_shape 방위 직접 계산", "verified": true, "valid": ["1959-09-15", "2001-05-13"], "continue": true}
 - {"line": "l_kotoku_line", "other": "l_mugi_line", "at": "n_tokushima", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_mugi_line", "other": "l_kotoku_line", "at": "n_tokushima", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_koumi_line", "other": "l_chuo_main_line", "at": "n_kobuchizawa", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
@@ -1819,7 +1821,6 @@
 - {"line": "l_sagami_line", "other": "l_tokaido_main_line", "at": "n_chigasaki", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_tokaido_main_line", "other": "l_sagami_line", "at": "n_chigasaki", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_sagami_line", "other": "l_yokohama_line", "at": "n_hashimoto_sagami", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
-- {"line": "l_sagamihara_line", "other": "l_keio_line", "at": "n_chofu_keio", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_sakaemachi_main_line", "other": "l_zeikan_line", "at": "n_takimichi_junction", "source": "derived", "verified": false, "valid": [null, "1966-05-01"], "continue": true}
 - {"line": "l_zeikan_line", "other": "l_sakaemachi_main_line", "at": "n_takimichi_junction", "source": "derived", "verified": false, "valid": [null, "1966-05-01"], "continue": true}
 - {"line": "l_sakai_line", "other": "l_sanin_main_line", "at": "n_yonago", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
