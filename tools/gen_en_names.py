@@ -110,9 +110,10 @@ def split_words_en(ja,kana):
         if not out or out[-1]!=p:out.append(p)
     return ' '.join(out)
 
-def line_name(ja,kana,en=False):
-    """en이면 표시용 영어 이름(낱말 여럿), 아니면 ID용(예전 규칙)"""
+def line_name(ja,kana,en=False,op=None):
+    """en이면 표시용 영어 이름(낱말 여럿), 아니면 ID용(예전 규칙). op는 사업자 ID(READINGS 「사업자|이름」 열쇠)"""
     split=split_words_en if en else split_words
+    if op and op+'|'+ja in READINGS:return READINGS[op+'|'+ja]
     if ja in READINGS:return READINGS[ja]
     if not kana:return None
     for tail_ja,tail_kana,tail_en in LINE_ENDS:
@@ -207,6 +208,12 @@ def main():
     groups={}
     for (kind,id_) in ja:
         if kind=='line' and (kind,id_) in kana and id_ in owner:groups.setdefault(owner[id_],[]).append(kana[(kind,id_)])
+    # READINGS의 이름만 열쇠는 그 이름의 모든 노선에 걸린다. 같은 이름 노선의 읽기가 서로 다르면 어느 노선 값인지 모르므로 「사업자|이름」으로 적어야 한다 (10회차 AN-3 마)
+    _rd={}
+    for (kind,id_),text in ja.items():
+        if kind=='line' and text in READINGS and kana.get((kind,id_)):_rd.setdefault(text,set()).add(kana[(kind,id_)].replace(' ',''))
+    _amb=sorted(k for k,v in _rd.items() if len(v)>1)
+    if _amb:raise SystemExit(f'hand_tables READINGS: 읽기가 다른 같은 이름 노선에 이름만 열쇠인 행 {_amb} → 「사업자|이름」 열쇠로')
     for (kind,id_),text in sorted(ja.items()):
         if kind not in('line','operator'):continue
         if id_ in fix[kind]:add(kind,id_,fix[kind][id_]['en'],'hand');continue
@@ -231,7 +238,7 @@ def main():
                 seg=''
                 if st and len(st)==len(rs):seg=' ('+'~'.join(fix_station(a,b,'',{}) or titled(b,a) for a,b in zip(st,rs))+')'
                 made=f"{line_name(parts[0],reads[0],en=True)}{seg}{old}" if (seg or not st) else None
-            else:made=line_name(text,read,en=True)
+            else:made=line_name(text,read,en=True,op=company)
             # 일반명사만 남으면 어느 노선인지 모른다 (Keisei Main Line, Keikyu Airport Line)
             # 짧은 이름이 없는 회사(옛 폐선의 회사)는 정식 영어 이름을 붙인다 (Hokuriku Railroad Connecting Line)
             if made in GENERIC_NAMES:made=f"{(fix['operator_short'].get(company) or {}).get('en') or operator_en.get(company) or ''} {made}".strip()

@@ -194,6 +194,8 @@ junctions=load('junctions')
 _SPN0={x_['new_id']:x_['node'] for x_ in ovr('node_split.json')}
 _JNOT0={(x_['line'],x_['other'],a_) for x_ in ovr('hand_tables.json')['tables']['JUNCTION_NOT']['값'] if x_.get('line') and x_.get('other') and not x_.get('route') and not x_.get('from') and not x_.get('to') for a_ in {x_.get('at'),_SPN0.get(x_.get('at'),x_.get('at'))}}
 for _x in ovr('junction_side.json'):
+    # 없는 역·노선을 가리키는 행은 연결을 헛되이 만든다. 생성 중 컴파일이 아니면 오류 (10회차 DB-13: 행마다 적용 확인)
+    if not _nopatch and (_x['at'] not in nodes or _x['line'] not in lines or _x['other'] not in lines):err('junction_side_dead',(_x['line'],_x['other'],_x['at']));continue
     if any(k_ in _JNOT0 for k_ in ((_x['line'],_x['other'],_x['at']),(_x['other'],_x['line'],_x['at']),(_x['line'],_x['other'],None),(_x['other'],_x['line'],None))):
         # JUNCTION_NOT이 이미 끊은 쌍의 방향 행은 쓰이지 않는 손 행이다 (10회차 B2-07: 경고에서 오류로)
         err('junction_side_not',(_x['line'],_x['other'],_x['at']));continue
@@ -1209,8 +1211,10 @@ print('임시역 표식 사이 정차 공백',_season)
 _MVPAIRS=[]
 for mv in ovr('moved.json'):
     old,new,d=mv['old'],mv['new'],mv['date']
-    # 보정 행(source_patch)이 만드는 옛 노드는 보정을 얹지 않는 생성 중 컴파일에 없다
-    if old not in nodes or new not in nodes:continue
+    # 보정 행(source_patch)이 만드는 옛 노드는 보정을 얹지 않는 생성 중 컴파일에 없다. 그 밖에는 쓰이지 않는 행이라 오류 (10회차 DB-13)
+    if old not in nodes or new not in nodes:
+        if not _nopatch:err('moved_dead',(old,new,d))
+        continue
     # 이전일은 범위로 적을 수 있다([1970-XX-XX..1972-XX-XX]). 비교는 이른 끝으로 하고 잘라 둘 때는 원문을 쓴다
     dl=lohi(d)[0] or d
     # 옛 노드의 정차는 이 이전 기록이 가리키는 노선(행의 lines, 없으면 새 노드에 서는 노선)에서만 자른다.
@@ -1552,6 +1556,7 @@ _IDP=os.path.join(ROOT,'data','overrides','node_identity.json')
 _IDENT=collections.defaultdict(list)
 if ovr('node_identity.json') is not None:   # 추적하는 보정 파일: 없으면 여기서 멈춘다 (9회차 B2-06)
     for r_ in json.load(open(_IDP,encoding='utf-8'))['rows']:
+        if r_['node'] not in nodes and not _nopatch:err('node_identity_dead',(r_['node'],r_.get('from'),r_.get('to')))
         if r_['node'] in nodes:_IDENT[r_['node']].append((_lo(r_.get('from')),_lo(r_.get('to'),True),{'signal':'signal','junction':'junction','station_no_passenger':'nostop','none':'none','staff_only':'staff'}[r_['kind']]))
 def _open0(x_,d_):
     """그날 노드 x_에 닿는 노선 소속 칸 (칸, 노선)"""
@@ -3206,7 +3211,10 @@ _ysl=collections.defaultdict(set)
 for s_ in stops:
     if s_['is_stop']:_ysl[s_['node_id']].add(routes[s_['route_id']]['line'])
 for r_,v_ in _EXJ.items():
-    if r_ not in routes:continue
+    # 없는 계통을 가리키는 행은 쓰이지 않는다. 생성 중 컴파일이 아니면 오류 (10회차 DB-13)
+    if r_ not in routes:
+        if not _nopatch:err('extend_dead',r_)
+        continue
     for g_ in (v_ if isinstance(v_,list) else [v_]):
         for sd_ in ('start','end'):
             for y_ in g_.get(sd_) or ():_EXL[r_]|=_ysl.get(SPLIT.get((routes[r_]['line'],y_),y_),set())
@@ -5086,7 +5094,8 @@ for rid,d in _rs.items():
             _c0=None
             for d0_,d1_,(inn,out) in segs_:
                 # 1950 전에 끝난 병주 토막은 기록 범위 밖이라 두지 않는다(1950 전에 끝난 연결 행과 같다. 西野田線 1918–1932, 10회차 G1 kinki_3-007)
-                if d1_<FLOOR:
+                # 끝이 기준일과 같은 토막도 기록 범위에 하루도 없다(다른 1950 거르기와 같이 ≤, 9회차 B35)
+                if d1_<=FLOOR:
                     _par1950.append((rid,u['p'],d0_,d1_))
                     if _c0 is None:_c0=d0_
                     continue
@@ -6022,8 +6031,15 @@ def _era_names():
             if any(a_<q_ and p_<b_ for a_,b_ in hand[l_]):continue
             # 그 시기에 영업한 칸이 모두 소속 행(member)으로 다른 노선에 속했으면 이 노선 이름 자체가 없던 때다(副都心線 小竹向原–池袋 1994–2008은 有楽町線) (5회차 2026-11-24)
             if _all_member(l_,p_,q_,rows_):continue
+            # 그 시기에 영업한 칸이 모두 구간 이름 행(line_history kind=name, 구간 노드 있음) 안이면 노선 전체 이름이 없던 때다(구간마다 선명이 달랐음:
+            # 富山地方鉄道 1948–1959의 伏木線·新湊線). 지금 선명을 붙이지 않고 사업자 이름만 낸다(단일 노선 사업자 시대의 A안과 같은 꼴, 10회차 AN-1)
+            sec_=_all_member(l_,p_,q_,rows_,kind='name')
             row={}
             for lg in ('ja','ko','en'):
+                if sec_:
+                    t_=nm_[('operator',o_)].get(lg)
+                    if not t_ or o_ in JRX:break
+                    row[lg]=(re.sub(r'^株式会社|株式会社$','',t_) if lg=='ja' else t_).strip();continue
                 ps_=pfx(o_,lg)
                 if not ps_:break
                 row[lg]=(ps_[0]+base[lg]).strip()
@@ -6032,21 +6048,25 @@ def _era_names():
             out.append((l_,o_,p_,q_,row))
     return out,skip
 BASE_DAY=FLOOR
-def _all_member(l_,p_,q_,rows_):
-    """[p_, q_) 동안 노선 l_의 영업 칸 끝 노드가 모두, 그 기간을 덮는 member 행 구간(계통 순서로 from_node–to_node 사이) 안에 있으면 True"""
+def _all_member(l_,p_,q_,rows_,kind='member'):
+    """[p_, q_) 동안 노선 l_의 영업 칸 끝 노드가 모두, 그 기간을 덮는 kind 행(member·구간 이름 name) 구간(계통 순서로 from_node–to_node 사이) 안에 있으면 True"""
     secs=[]
     for x in LH:
-        if x.get('kind')!='member' or x['line']!=l_ or not x.get('from_node') or not x.get('to_node'):continue
+        if x.get('kind')!=kind or x['line']!=l_ or not x.get('from_node') or not x.get('to_node'):continue
         f_=lohi(x.get('valid_from'))[0] or '0000';t_=lohi(x.get('valid_to'))[1] if x.get('valid_to') not in (None,'ongoing') else '9999-12-31'
-        if not (f_<=p_ and q_<=t_):continue
+        # member 행은 그 시대 전체를 덮어야 한다(5회차 그대로). 구간 이름 행은 구간마다 시작이 다를 수 있어(新湊線 1951 개업) 칸마다 그 칸의 영업 기간을 덮으면 된다 (10회차 AN-1)
+        if kind=='member' and not (f_<=p_ and q_<=t_):continue
+        if not (f_<q_ and p_<t_):continue
         for rid_,r_ in routes.items():
             if r_['line']!=l_:continue
             L_=[s_['node_id'] for s_ in by_route.get(rid_,[])]
             if x['from_node'] in L_ and x['to_node'] in L_:
-                i_,j_=sorted((L_.index(x['from_node']),L_.index(x['to_node'])));secs.append(set(L_[i_:j_+1]))
+                i_,j_=sorted((L_.index(x['from_node']),L_.index(x['to_node'])));secs.append((set(L_[i_:j_+1]),f_,t_))
     if not secs:return False
+    def _lo2(a_):return max(p_,lohi(a_['valid_from'])[0] or '0000')
+    def _hi2(a_):return min(q_,(lohi(a_['valid_to'])[0]) if a_['valid_to'] not in (None,'ongoing') else '9999-12-31')
     live=[a_ for a_ in rows_ if (lohi(a_['valid_from'])[0] or '0000')<q_ and p_<((lohi(a_['valid_to'])[0]) if a_['valid_to'] not in (None,'ongoing') else '9999-12-31')]
-    return bool(live) and all(any(edges[a_['edge_id']]['a'] in S_ and edges[a_['edge_id']]['b'] in S_ for S_ in secs) for a_ in live if a_['edge_id'] in edges)
+    return bool(live) and all(any(edges[a_['edge_id']]['a'] in S_ and edges[a_['edge_id']]['b'] in S_ and f_<=_lo2(a_) and _hi2(a_)<=t_ for S_,f_,t_ in secs) for a_ in live if a_['edge_id'] in edges)
 _ERA,_ERA_SKIP=_era_names()
 for l_,o_,p_,q_,row in _ERA:
     vf_=None if p_=='0000' else p_;vt_=None if q_=='9999-12-31' else q_

@@ -502,7 +502,7 @@ def make(x,j,CO,seen):
         if ye<min(pe,ne) and ye<9999:sclose[rows[i][0]]=f'{ye+1}-XX-XX'
         if yb>max(pb,nb_,1950):sopen[rows[i][0]]=f'{yb}-XX-XX'
     lname,op,jr=naming(pick)
-    if (op,lname) in seen:return dict(r0,result='in_db',why=f'같은 노선의 다른 N05 묶음: {op} {lname}'),None
+    if (op,lname) in seen:return dict(r0,result='in_db',same_line=True,why=f'같은 노선의 다른 N05 묶음: {op} {lname}'),None
     seen.add((op,lname))
     c='9' if jr else CO.get(HT['OPAL'].get(op,op)) or CO.get(op) or '9'+hashlib.md5(op.encode()).hexdigest()[:6]
     t=f'乗車区間の選択【{lname}】' if jr or lname.startswith(op) else f'乗車区間の選択【{op} {lname}】'
@@ -717,7 +717,8 @@ def apply_fix(G,GROUP,out,rep,CO):
                     m_=re.search(r'【(?:.* )?(.+?)(?: \((.+?)\))?】',host['t'])
                     base_=m_.group(1) if m_ else re.match(r'^(.+?)(?: \(.+?\))? \S',host['t']).group(1)
                     a_,b_=st_[0][0],st_[-1][0]
-                    tag_='旧線' if '이설' in (f.get('note') or '') else ''
+                    # 옛 선로(이설 전 선로)는 n05_fix 항목의 old_route 칸으로 가른다. 메모 글(note)을 읽지 않는다 (9회차 G3-15)
+                    tag_='旧線' if f.get('old_route') else ''
                     row['t']=f"{base_} ({a_}・{b_}{tag_}) {a_} ～ {b_} 営業km: {row['s'][-1][1]}"
                 keep.append(row)
             continue
@@ -781,7 +782,8 @@ if __name__=='__main__':
                     res.append(dict(result='archive' if j and j.get('order') else 'hold',why=why,name=nm_[0] if nm_[2] else (nm_[0] if nm_[0].startswith(nm_[1]) else nm_[1]+nm_[0]),**({k:j[k] for k in ('title','revid','order')} if j else {})))
                 break
             r,row=make(x,j,CO,seen)
-            if r['why'].startswith('같은 노선의 다른'):break
+            # 판정은 결과 칸으로 본다. 사유 글(why)을 읽지 않는다 (9회차 G3-15)
+            if r.get('same_line'):break
             res.append(r)
             if row:out.append(row);GROUP[r['line']]=(x,row)
             # 끝 역은 다른 노선과 만나는 역일 수 있어 남긴다

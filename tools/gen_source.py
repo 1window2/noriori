@@ -383,7 +383,8 @@ for p in parts:
                 if 0<=j<len(p.st) and p.st[j].sd:nb.append((pt_of(p.st[j]),abs(p.st[j].km-o.km)))
             if not nb:continue
             if all(dist(pt_of(o),q)>k*1.5+5 for q,k in nb):
-                c=sorted(byname.get(o.nm,[]),key=lambda s:min(dist((s['lat_'],s['lng_']),q) for q,k in nb))
+                # 첫 대조(byname.get(o.mnm))와 같은 이름으로 찾는다. o.nm이면 개칭 대응(RENAME) 이름에서 후보가 사라졌다 (9회차 G3-22)
+                c=sorted(byname.get(o.mnm,[]),key=lambda s:min(dist((s['lat_'],s['lng_']),q) for q,k in nb))
                 best=c[0] if c and min(dist((c[0]['lat_'],c[0]['lng_']),q)-k*1.5-5 for q,k in nb)<=0 else None
                 o.sd=best;fixed+=1
 print('좌표 재대조',fixed)
@@ -442,9 +443,12 @@ for p in parts:
             o.key=o.key+'#'+str(len(prevsame))
         find(o.key)
 # 두 표에 다른 이름으로 나오는 같은 역 (hand_tables SAME_NODE. 島原外港=島原港). 노선 이름을 |로 이으면 여러 노선의 같은 역이다 (三国線 金津=北陸本線 芦原温泉)
-_pn={p.name for p in parts}
+# 노선 이름 토막은 「노선」(그 이름의 모든 부품) 또는 「사업자:노선」(그 사업자의 부품만)이다. 같은 이름 노선이 여러 사업자에 있으면(本線·循環線)
+# 남의 같은 이름 역까지 합치므로 사업자를 적는다 (10회차 D37·G3-13: 長崎電気軌道 本線·赤迫支線 住吉 ↔ 阪神 本線 住吉)
+_pn={p.name for p in parts}|{p.cn+':'+p.name for p in parts if p.cn}
+def _sn_tok(p,nm_):return any(t_==p.name or (':' in t_ and t_==p.cn+':'+p.name) for t_ in nm_.split('|'))
 for nm_,a_,b_,_ in HT['SAME_NODE']:
-    ks=[o.key for p in parts if p.name in nm_.split('|') for o in p.st if o.nm in(znorm(a_),znorm(b_)) and not o.hidden]
+    ks=[o.key for p in parts if _sn_tok(p,nm_) for o in p.st if o.nm in(znorm(a_),znorm(b_)) and not o.hidden]
     for k_ in ks[1:]:union(ks[0],k_)
     # 노선 이름 토막이 어느 부품 이름과도 안 맞거나 합칠 역이 둘이 안 되면 죽은 행이다. 조용히 지나가지 않는다 (9회차 G3-05)
     _dp=[t_ for t_ in nm_.split('|') if t_ not in _pn]
@@ -1512,8 +1516,7 @@ for (a,b),L in grid.items():
 # 역 문서 乗換 칸만으로 찾은 쌍. compile의 hub_pair 규칙은 근접 쌍이 아니라 이것을 문서 근거로 친다
 xf=set(evid)
 # 문서 칸만으로는 모자란다 (乗換 값이 있는 블록 501개). 공통 노선이 없고 아주 가까우면 연락역으로 친다
-HUBX=ovr('hub_pairs.json')
-HUBX={frozenset(xn(t) for t in p_) for p_ in HUBX}
+# 손 환승 쌍(hub_pairs.json)은 노드 ID 쌍이라 여기서 이름으로 맞출 수 없다(전에는 이름으로 읽어 한 번도 맞지 않았다). 컴파일이 그 쌍을 늘 후보로 본다 (9회차 B32)
 for (a,b),L in grid.items():
     near=[]
     for i in(-1,0,1):
@@ -1522,7 +1525,7 @@ for (a,b),L in grid.items():
         for y in near:
             if x['id']<y['id'] and x['kind']==y['kind']=='station' and frozenset((x['id'],y['id'])) not in adjpair and not node_lines[x['id']]&node_lines[y['id']]:
                 d_=dist(x['pt'],y['pt'])
-                if d_<(.25 if x['family']!=y['family'] else .1) or (d_<.45 and any(frozenset((p_,q_)) in HUBX for p_ in {xn(x['nm']),xn(x['name'])} for q_ in {xn(y['nm']),xn(y['name'])})):
+                if d_<(.25 if x['family']!=y['family'] else .1):
                     if xn(x['nm'])!=xn(y['nm']) or d_>=.35:evid.add(frozenset((x['id'],y['id'])))
 for L in gm.values():
     for i,x in enumerate(L):
@@ -1916,10 +1919,15 @@ for n in nodes.values():
             if not isinstance(v_,str):t='hand'
         # 같은 글자인데 읽기만 다른 옛 이름(苅田 かりた→かんだ, 2회차 종합 U13)은 읽기가 적혀 있을 때만 남긴다
         sk_=OLDNAMES.get(n['id']+'|'+old,{}).get('kana') or OLDKANA.get(n['id']+'|'+old)
+        # 지금 이름의 읽기는 손 보정(node_fix kana)을 얹은 값이다. 원천 읽기로 견주면 지금 이름과 같은 글자의 N05 행(뒤집힌 행)이 「읽기만 바뀐 옛 이름」으로 살아남아
+        # 지금 이름이 옛 이름으로 끼고 다음 손 행 시작을 N05 범위로 끌었다 (10회차 AF-A4: 荒町 [1949..1975], 감사 K11a와 같은 전제)
+        nk_=NFIX0.get(n['id'],{}).get('kana') or n.get('kana')
         # 괄호 부기만 다른 이름(西鉄福岡 → 西鉄福岡（天神） 2001, 神田 → 神田（交通局前）)은 다른 이름이다. 대조 정규화(znorm)는 괄호를 떼므로 괄호 글자를 따로 본다
         # 사람이 적은 손 개칭은 글자꼴만 다른 공식 표기 변경(伊太祁曽 → 伊太祈曽 2006)이라 지금 표기와 글자가 다르면 남긴다
         if t=='hand' and old!=(NFIX0.get(n['id'],{}).get('ja') or JAFIX.get(n['id'],n0)) and znorm(old)==base:pass
-        elif znorm(old)==base and _par(old)==bpar and not (sk_ and n.get('kana') and kata2hira(sk_)!=kata2hira(n['kana'])):continue
+        elif znorm(old)==base and _par(old)==bpar and not (sk_ and nk_ and kata2hira(sk_)!=kata2hira(nk_)):continue
+        # 손 보정(node_fix ja)이 지금 이름을 바꾼 역은 그 이름과 같은 글자의 위키·N05 행도 지금 이름이다(옛 이름 아님)
+        elif t!='hand' and NFIX0.get(n['id'],{}).get('ja') and znorm(old)==znorm(NFIX0[n['id']]['ja']) and _par(old)==_par(NFIX0[n['id']]['ja']) and not (sk_ and nk_ and kata2hira(sk_)!=kata2hira(nk_)):continue
         if (n0,old) in {('ケーブル山上','中間'),('トロッコ嵯峨','嵯峨')}:continue
         if t!='hand' and n['id'] in _ncl and lohi(to)[0]>_ncl[n['id']]:rn_stat['after_close']+=1;continue
         rows.append(dict(old=old,f=f,to=to,line=rl_,src=t))
@@ -1939,7 +1947,8 @@ for n in nodes.values():
     for r in rows:
         twin=next((k for k in keep if znorm(k['old'])==znorm(r['old']) and k['line']==r['line'] and (k['to']==r['to'] or _near(k['to'],r['to']))),None)
         if twin is None:keep.append(r);continue
-        if not twin['f'] or _prec(r['f'])<_prec(twin['f']) and twin['src']!='hand':twin['f']=r['f']
+        # 손 개칭 행의 시작 null은 「정차 시작부터」라는 뜻이다. 같은 옛 이름의 위키·N05 행 시작(N05 연 범위 [1949..1975] 등)으로 채우지 않는다 (10회차 AF-A4: 荒町)
+        if twin['src']!='hand' and (not twin['f'] or _prec(r['f'])<_prec(twin['f'])):twin['f']=r['f']
         rn_stat['merged']+=1
     # N05 연 범위 끝을 같은 때의 위키 개칭 날짜로 (옛 이름을 못 읽은 위키 행), 仮乗降場·臨時駅이 역이 된 날로
     for d_ in undated+_SSE.get(n['id'],[]):

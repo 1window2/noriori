@@ -26,7 +26,9 @@ def table():
     global _T
     if _T is None:
         p=os.path.join(ROOT,'data','overrides','kanji_readings.json')
-        d=json.load(open(p,encoding='utf-8')) if os.path.exists(p) else {'count':{},'safe':{}}
+        # 표가 없으면 경계를 하나도 못 찾아 장음이 한자 경계를 넘어 줄어든 이름이 소리 없이 나간다. 빈 표로 넘어가지 않고 멈춘다 (10회차 N13)
+        if not os.path.exists(p):raise SystemExit(f'한자 읽기 표가 없습니다: {p} (tools/dev/kanji_readings.py로 만든다)')
+        d=json.load(open(p,encoding='utf-8'))
         _T=(d['count'],d['safe'],{c:sum(v.values()) for c,v in d['count'].items()})
     return _T
 

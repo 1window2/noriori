@@ -1316,7 +1316,7 @@
    }
   },
   "READINGS": {
-   "설명": "읽기가 없는 노선. 노면전차 계통과 연락선이 대부분이다",
+   "설명": "읽기가 없는 노선. 노면전차 계통과 연락선이 대부분이다. 열쇠는 일본어 이름(그 이름의 모든 노선) 또는 「사업자|일본어 이름」(그 사업자 노선만). 같은 이름 노선의 읽기가 다르면 사업자 열쇠만 쓴다(10회차 AN-3 마: 本町線은 伊予鉄 ほんまち·横浜市電 ほんちょう). ん+b·m·p는 m",
    "쓰는 곳": "tools/gen_en_names.py",
    "값": {
     "つくばエクスプレス線": "Tsukuba Express Line",
@@ -1384,7 +1384,7 @@
     "宮島線": "Miyajima Line",
     "城北線": "Johoku Line",
     "城南線": "Jonan Line",
-    "本町線": "Honmachi Line",
+    "o_iyotetsu|本町線": "Hommachi Line",
     "大手町線": "Otemachi Line",
     "花園線": "Hanazono Line",
     "赤迫支線": "Akasako Branch Line",
@@ -1396,7 +1396,7 @@
     "山鼻線": "Yamahana Line",
     "都心線": "Toshin Line",
     "駅前線": "Ekimae Line",
-    "玄妙遊園ロマンスカー": "Genmyo Yuen Romance Car",
+    "玄妙遊園ロマンスカー": "Gemmyo Yuen Romance Car",
     "狼煙山ケーブルカー": "Noroshiyama Cable Car",
     "兵衛旅館鋼索鉄道": "Hyoe Ryokan Cable",
     "新宮観光リフトカー": "Shingu Kanko Lift Car",
@@ -1649,6 +1649,12 @@
      "西長田",
      "西長田ゆりの里",
      "京福電気鉄道 丸岡線(1931-06-15 丸岡–西長田 연장~1968-07-11)의 끝 西長田는 같은 회사 三国芦原線 西長田(지금 西長田ゆりの里)와 같은 역(위키 丸岡線 「丸岡駅 - 西長田駅間」, n05_fix 丸岡線 note). 같은 사업자의 같은 역이라 丸岡線 노드를 三国芦原線 노드 n_nishinagata_yurinosato로 합쳐 한 노드(3 m, 옛 ID는 id_rename.json merge) (DESIGN §2.8 B, 2회차 결정 U04, 3회차 전수 점검 chubu_2-15, 8회차 W1b)"
+    ],
+    [
+     "長崎電気軌道:本線|長崎電気軌道:赤迫支線",
+     "住吉",
+     "住吉",
+     "長崎電気軌道 本線 끝 住吉와 赤迫支線 住吉는 같은 회사의 한 정류장(DESIGN §2.8 B 같은 사업자의 같은 역은 한 노드). 회사 정류장 목록·다국어 표(naga-den.com pages/9, 정류장 이름 다국어 xlsx: en_official 두 행의 근거)에 住吉 하나, 위키 長崎電気軌道赤迫支線 rev110003846 「事実上の本線の延伸区間…いずれも長崎駅前停留場まで本線に乗り入れている」, 두 노드 좌표 약 15 m (8회차 D37, 10회차 2026-12-05)"
     ]
    ]
   },
@@ -3157,7 +3163,7 @@
 {"a": "l_kobe_kosoku_line_hanshin", "b": "l_sanyo_main_line_sanyo", "at": ["n_nishidai_hanshin", "n_nishidai_sanyo"], "from": "1968-04-07", "to": null, "src": "https://ja.wikipedia.org/w/index.php?oldid=111474989", "why": "西代 阪神神戸高速線↔山陽本線: 위키 山陽電気鉄道本線 rev111474989 「西代駅を通るほとんどの列車が阪神神戸高速線に直通し」 (9회차 L, 다른 노드 이어짐 여객 근거, X 넘김 K124)"},
 {"a": "l_hanshin_main_line", "b": "l_kobe_kosoku_line_sanyo", "at": ["n_motomachi_hanshin", "n_motomachi_sanyo"], "from": "1968-04-07", "to": "2010-10-01", "src": "https://ja.wikipedia.org/w/index.php?oldid=111454992", "why": "元町 阪神本線↔山陽 神戸高速線(2010-10-01 山陽 第二種 폐지까지): 위키 阪神本線 rev111454992 「元町駅からは…神戸高速線と直通運転しており、同線を介して大阪梅田駅から山陽電気鉄道本線の山陽姫路駅まで直通する「直通特急」」 (9회차 L, 다른 노드 이어짐 여객 근거, X 넘김 K124)"},
 {"a": "l_komaki_line", "b": "l_kamiiida_line", "at": ["n_kamiiida_meitetsu", "n_kamiiida_nagoya_city"], "from": "2003-03-27", "to": null, "src": "https://ja.wikipedia.org/w/index.php?oldid=108883804", "why": "上飯田 名鉄小牧線↔上飯田線: 위키 名鉄小牧線 rev108883804 「名古屋市営地下鉄上飯田線との相互直通運転をワンマン運転で開始し、名城線の平安通駅まで直通」 (9회차 L, 다른 노드 이어짐 여객 근거, X 넘김 K124)"},
-{"a": "l_akasako_branch_line", "b": "l_nagasaki_tram_main_line", "at": ["n_sumiyoshi_nagasaki_tram_akasako_branch", "n_sumiyoshi_nagasaki_tram_nagasaki_tram_main"], "from": null, "to": null, "src": "https://ja.wikipedia.org/w/index.php?oldid=110003846", "why": "住吉 長崎電気軌道 赤迫支線↔本線: 위키 長崎電気軌道赤迫支線 rev110003846 「事実上の本線の延伸区間…1号・2号・3号各系統が運行されており、いずれも長崎駅前停留場まで本線に乗り入れている」 (9회차 L, 다른 노드 이어짐 여객 근거, X 넘김 K124)"},
+{"a": "l_akasako_branch_line", "b": "l_nagasaki_tram_main_line", "at": ["n_sumiyoshi_nagasaki_tram_akasako_branch", "n_sumiyoshi_nagasaki_tram_akasako_branch"], "from": null, "to": null, "src": "https://ja.wikipedia.org/w/index.php?oldid=110003846", "why": "住吉 長崎電気軌道 赤迫支線↔本線: 위키 長崎電気軌道赤迫支線 rev110003846 「事実上の本線の延伸区間…1号・2号・3号各系統が運行されており、いずれも長崎駅前停留場まで本線に乗り入れている」 (9회차 L 여객 근거. 10회차 D37에서 두 노드를 한 노드로 합쳐 at을 같은 노드로)"},
 {"a": "l_namba_line", "b": "l_hanshin_namba_line", "at": ["n_osaka_namba_kintetsu", "n_osaka_namba_hanshin"], "from": "2009-03-20", "to": null, "src": "https://ja.wikipedia.org/w/index.php?oldid=111064764", "why": "大阪難波 近鉄難波線↔阪神なんば線: 위키 近鉄難波線 rev111064764 「2009年（平成21年）3月20日：阪神なんば線と相互直通運転開始」 (9회차 L, 다른 노드 이어짐 여객 근거, X 넘김 K124)"},
 {"a": "l_senri_line", "b": "l_sakaisuji_line", "at": ["n_tenjimbashisuji_6_chome_hankyu", "n_tenjimbashisuji_6_chome_osaka_metro"], "from": "1969-12-06", "to": null, "src": "https://ja.wikipedia.org/w/index.php?oldid=109783576", "why": "天神橋筋六丁目 阪急千里線↔堺筋線: 위키 阪急千里線 rev109783576 「天神橋筋六丁目駅から大阪市高速電気軌道 (Osaka Metro) 堺筋線と相互直通運転を行っており」 (9회차 L, 다른 노드 이어짐 여객 근거, X 넘김 K124)"},
 {"a": "l_chikuhi_line", "b": "l_fukuoka_subway_airport_line", "at": ["n_meinohama", "n_meinohama_fukuoka_subway"], "from": "1983-03-22", "to": null, "src": "https://ja.wikipedia.org/w/index.php?oldid=110909455", "why": "姪浜 筑肥線↔空港線: 위키 筑肥線 rev110909455 「1983年（昭和58年）3月22日に姪浜駅 - 唐津駅間の電化および福岡市地下鉄空港線との直通運転開始」 (9회차 L, 다른 노드 이어짐 여객 근거, X 넘김 K124)"},

@@ -1140,6 +1140,12 @@
 "old": "a_mori_aga_third",
 "new": "a_hara",
 "why": "原: 5회차 읽기(はら) 반영으로 자리 ID를 읽기 ID로 다시 매김. 앞선 개명 행의 새 ID도 이 ID로 고침 (5회차 2026-11-23)"
+},
+{
+"kind": "merge",
+"old": "n_sumiyoshi_nagasaki_tram_nagasaki_tram_main",
+"new": "n_sumiyoshi_nagasaki_tram_akasako_branch",
+"why": "長崎電気軌道 住吉: 本線 끝과 赤迫支線 끝을 한 노드로 합침(hand_tables SAME_NODE 「長崎電気軌道:本線|長崎電気軌道:赤迫支線」, 8회차 D37, 10회차 2026-12-05). 남는 ID는 같은 역 묶음 ID(g_sumiyoshi_nagasaki_tram_akasako_branch)와 같은 쪽"
 }
 ]
 }

@@ -524,7 +524,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 | 항목 | 내용 | 근거 |
 |---|---|---|
-| 住吉 중복 | `n_sumiyoshi_nagasaki_tram_akasako_branch`, `n_sumiyoshi_nagasaki_tram_nagasaki_tram_main`을 합칠지 | 같은 역이 두 노드 (DESIGN §2.8 B) |
+| (없음) | 住吉 중복은 10회차 D37에서 한 노드(`n_sumiyoshi_nagasaki_tram_akasako_branch`)로 합쳤다. 옛 ID는 `id_rename.json` merge 행 | DESIGN §2.8 B |
 
 **끝낸 것**
 - 팩 스키마 2 (2026-11-02): 거리 정수화(`edge_km.m`, `denominator_unit.m`), 분모 기간(`date_lo`, `date_hi`), 정수 키(`edge.n`, `denominator_unit.n`, `station_group.n`), 인덱스(도도부현별 분모 2,164ms → 4.4ms), 검색 색인(`search`), 타일 필드(선로 `n`, `closed`, `fy`, `ty`, 역은 묶음 단위 `station` 레이어에 `g`, `hub`, `closed`, `fy`, `ty`, `node`, `ja`, `ko`, `en`).
@@ -574,6 +574,8 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 **생성 없이 도는 빌드가 보는 것** (10회차). CI와 로컬 CI는 원천 스냅샷이 없어 생성 단계를 돌리지 못하고 저장소의 `data/source`를 컴파일합니다. 그 틈은 지문 둘이 막습니다.
 - `data/sources.lock`: 원천 스냅샷의 sha256. `all.sh`가 생성 앞에서 `lock_sources.py --check`로 대조해, 바뀌었거나 사라졌거나 새로 생긴 스냅샷이 있으면 멈춥니다. 일부러 새로 받았으면 `python3 -I tools/lock_sources.py`로 잠금을 먼저 고쳐 적습니다. 생성 도구가 만드는 파일(`made_by`)은 달라도 알리기만 합니다.
 - `data/source/.generated.json`(`tools/gen_stamp.py`): 생성 단계 끝에 `data/source` 전 파일의 지문과 생성 입력(생성 도구와 그 도구가 불러오는 모듈, `sources.lock`, `sources.json`, `data/overrides`)의 지문을 적습니다. 생성을 건너뛰는 빌드는 `data/source`가 그 지문과 다르면 멈추고(생성 뒤 손으로 고침), 생성 입력이 달라졌으면 알립니다. 컴파일만 읽는 보정을 고친 빌드도 입력 지문은 달라지므로 실패로 세지 않고, 릴리스 앞에서 `gen_stamp.py --check --strict-inputs`로 생성부터 돌린 판인지 봅니다. 지문 파일은 생성을 돌린 빌드가 처음 만듭니다.
+
+**보정 행 적용 확인** (10회차 DB-13). 컴파일 단계에서 읽는 보정 가운데 행이 가리키는 역·노선·계통이 없으면 소리 없이 넘어가던 4종은 생성 중 컴파일이 아니면 오류다: `junction_side_dead`(junction_side.json의 역·노선 쌍), `moved_dead`(moved.json의 옛·새 노드), `node_identity_dead`(node_identity.json의 노드), `extend_dead`(extend.json의 계통). 손으로 고르는 개발 도구 둘은 점검 모드가 있다: `tools/dev/platforms.py --period`(승강장 점의 N05 기간이 그 노드의 정차 기간과 안 겹치는 행, `--write`면 그 행만 같은 N05 노선·사업자의 겹치는 기간 점으로. 전수 재생성은 손 행을 덮어 쓰지 않음, AF-A5), `tools/dev/kanji_readings.py --check`(한자 읽기 표가 지금 이름에서 다시 배운 표와 같은지, N13).
 
 **건수 기준선** (`tools/baseline.py`, `tools/dev/audit_warn_baseline.json`). 「지금은 받아들인 건수」를 갈래 셋으로 적어 두고 어느 항목이든 늘면 엄격 빌드가 멈춥니다: `audit_db` 경고, `audit_ext` 경고·보고(로컬 원자료가 있을 때), `verify` 어긋남 수(현행 역 이름 차이, 위키 km 어긋난 쌍 등 10항목. 원천이 없는 체크아웃은 잴 수 있는 것만). 늘어난 것이 맞는 변화면 까닭을 확인하고 `NORIORI_AUDIT_REBASE=1`로 그 도구를 돌려 그 갈래만 다시 적습니다. 감사 항목의 열쇠는 제목 머리의 짧은 번호(`K01a`, `X43b`, `I036`, `E12`)이고 회귀 사례의 `checks`와 기준선이 이 번호를 씁니다. 번호는 `audit_db.py`와 `audit_ext.py`를 통틀어 하나입니다.
 

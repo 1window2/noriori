@@ -57,6 +57,8 @@ _two+=[('옛 이름 두 파일',n,r[0]) for n,v in _rh.items() if not n.startswi
 _two+=[('같은 개칭 두 번',n,r) for n,v in _rh.items() if not n.startswith('_') for i,r in enumerate(v) if r in v[:i]]
 _eo,_ej,_ef=set(_ov('en_official.json')['rows']),set(_ov('en_jawiki.json')['rows']),set(_ov('en_fix.json')['node'])
 _two+=[('공식이 있는 영어',k,'en_jawiki·en_fix') for k in sorted(_eo&(_ej|_ef))]
+# 같은 열쇠(노드 또는 「노드|이름」)의 일본어 위키 로마자와 사람 값이 둘 다 있으면 위키가 앞서 사람 값이 소리 없이 묻힌다 (10회차 AN-4)
+_two+=[('위키 로마자와 사람 영어',k,'en_jawiki·en_fix') for k in sorted(_ej&_ef)]
 # 나눈 노드의 덮인 손 표기는 컴파일이 검색 별칭으로 남긴다
 _two+=[('공식이 있는 영어',k,'node_fix') for k,v in _ov('node_fix.json').items() if v.get('en') and k in _eo|_ej and k not in _new]
 _jp,_jj={frozenset(x) for x in _ov('hub_pairs.json')},{frozenset((x['node'],x['with'])) for x in _ov('hub_join.json')}
