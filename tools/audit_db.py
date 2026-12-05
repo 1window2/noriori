@@ -2193,6 +2193,24 @@ def _k62_window(k):
     return bool(a_[0] and b_[0] and a_[1] and b_[1]) and a_[0]<b_[0] and a_[1]<b_[1]
 rows=[(k['route_id'],nn(k['node']),k['kind'],ln(k['other_line_id']),k['valid_from'],k['valid_to']) for k in LINKS for p in [ivl(k['valid_from'],k['valid_to'])] if p and k['valid_to']!=ON and (p[1] or '')>(p[2] or '9999') and not str(k['valid_from']).startswith('[..') and not _k62_window(k)]
 put('K62 연결 시작 범위의 상한이 끝보다 늦음',rows,30)
+def _K63_OLD(rid,u,v):
+    """같은 노선 다른 계통 가운데 u·v 두 역에 서고 그 사이 칸(계통 차례대로)이 모두 영업·운휴인 날들(칸마다 교집합, 계통끼리 합집합)"""
+    out=[]
+    for q,r_ in routes.items():
+        if q==rid or r_['line_id']!=routes[rid]['line_id']:continue
+        ns=[y['node_id'] for y in rstop.get(q,[])]
+        if u not in ns or v not in ns:continue
+        i,j=sorted((ns.index(u),ns.index(v)))
+        if j-i<2:continue
+        iv=[('0000-01-01','9999-12-31')]
+        for a_,b_ in zip(ns[i:j],ns[i+1:j+1]):
+            es2=[e2 for e2 in redge.get(q,()) if e2 in E and set(E[e2])=={a_,b_}]
+            if not es2 or not all(LR.get(e2) for e2 in es2):iv=[];break
+            o2=_ivs_union([x for e2 in es2 for x in _open_iv(e2,r_['line_id'])]+[((r['valid_from_lo'] or '0000-01-01'),(r['valid_to_hi'] or '9999-12-31') if r['valid_to']!=ON else '9999-12-31') for e2 in es2 for r in LR[e2] if r['status']=='suspended'])
+            iv=[(max(a,c),min(b,d)) for a,b in iv for c,d in o2 if max(a,c)<min(b,d)]
+            if not iv:break
+        out+=iv
+    return _ivs_union(out)
 # K63 계통 연속성: 이웃 두 정차역이 함께 서는 날에 그 사이 계통 칸이 영업하지 않음(병주 칸도 없음, 3회차 kinki_2-019 西野田線)
 rows=[]
 for rid,s in rstop.items():
@@ -2209,6 +2227,10 @@ for rid,s in rstop.items():
         op=_ivs_union([iv for e2 in par_ for iv in _open_iv(e2)]+[((r['valid_from_lo'] or '0000-01-01'),(r['valid_to_hi'] or '9999-12-31') if r['valid_to']!=ON else '9999-12-31') for e2 in par_ for r in LR.get(e2,[]) if r['status']=='suspended']) if all(LR.get(e2) for e2 in par_) else None
         if op is None:continue
         un=[(c,d) for c,d in _ivs_minus(both,op) if _d(c) and _d(d) and (_d(d)-_d(c)).days>=2]
+        # 같은 노선의 옛 선형 계통이 그날 두 역을 이으면 연속이다(새 선로로 바뀐 구간, 사용자 결정 2026-12-06·9회차 결정 2-8 (가), 根室本線 落合–新得 옛 狩勝 선형).
+        # 그 계통의 두 역 사이 칸이 칸마다 그날 영업(운휴 포함)이어야 한다. 다른 노선·다른 두 역 사이를 지나는 길은 보지 않는다
+        if un:un=_ivs_minus(un,_K63_OLD(rid,u,v))
+        un=[(c,d) for c,d in un if _d(c) and _d(d) and (_d(d)-_d(c)).days>=2]
         if un:rows.append((rid,nn(u),nn(v),e,un[0]))
 put('K63 이웃 두 정차역이 함께 서는 날에 그 사이 칸이 없음(운휴 제외, 병주 칸 없음, 확인 목록)',rows,60,lvl='warn')
 # compile _all_own과 다른 점: 소속 기간에 더해 칸이 영업 중인 날만 남은 칸으로 센다

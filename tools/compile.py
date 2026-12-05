@@ -1516,6 +1516,49 @@ for rid in {t_[0] for t_ in _TRIM}:
 _gid={id(s) for s in stops};stop_gaps=[g_ for g_ in stop_gaps if id(g_[0]) in _gid]
 junctions+=_trim_j
 print('합류점에서 끝낸 옛 경로·지선 계통',_TRIM)
+# 계통의 정차 기간 가운데 그 계통 칸이 그날 그 역에 하나도 닿지 않는(칸 수명이 영업·운휴가 아닌) 기간은, 같은 노선의 다른 계통이 그날 그 역에 서고
+# 그 계통 칸이 그날 닿으면 그쪽 정차다. 이 계통에서는 그 기간을 서지 않은 때(route_stop_gap)로 둔다 (사용자 결정 2026-12-06, 9회차 결정 2-8 (가)).
+# 새 선로로 바뀐 구간(函館本線 納内–伊納 등)의 양 끝 역은 본 계통의 다른 칸이 그날도 닿아 본 계통에 남는다. 그 사이는 옛 선형 계통이 잇는다(감사 K63)
+def _ivs_union(iv):
+    out=[]
+    for a,b in sorted(iv):
+        if a>=b:continue
+        if out and a<=out[-1][1]:out[-1]=(out[-1][0],max(out[-1][1],b))
+        else:out.append((a,b))
+    return out
+def _ivs_minus(A,B):
+    out=[]
+    for a,b in A:
+        cur=a
+        for c,d in _ivs_union(B):
+            if d<=cur or c>=b:continue
+            if c>cur:out.append((cur,c))
+            cur=max(cur,d)
+        if cur<b:out.append((cur,b))
+    return out
+def _reach_iv(rid_,n_):
+    return _ivs_union([(_p_lo(r_['valid_from']),_p_hi(r_['valid_to'])) for e in route_edges.get(rid_,[]) if n_ in (e['a'],e['b']) for r_ in _life_by[e['id']] if r_['status'] in ('open','suspended')])
+_stop_rows=collections.defaultdict(list)
+for s in stops:
+    if s['is_stop']:_stop_rows[(routes[s['route_id']]['line'],s['node_id'])].append(s)
+_moved28=[]
+for s in stops:
+    if not s['is_stop']:continue
+    rid_=s['route_id'];n_=s['node_id']
+    if not route_edges.get(rid_):continue
+    off_=_ivs_minus([(_p_lo(s['valid_from']),_p_hi(s['valid_to']))],_reach_iv(rid_,n_))
+    if not off_:continue
+    cov_=[]
+    for o_ in _stop_rows[(routes[rid_]['line'],n_)]:
+        if o_ is s or o_['route_id']==rid_:continue
+        on_=_ivs_minus([(_p_lo(o_['valid_from']),_p_hi(o_['valid_to']))],[(_p_lo(g_[1]),_p_hi(g_[2])) for g_ in stop_gaps if g_[0] is o_])
+        cov_+=[(max(a_,c_,e_),min(b_,d_,f_)) for a_,b_ in off_ for c_,d_ in on_ for e_,f_ in _reach_iv(o_['route_id'],n_) if max(a_,c_,e_)<min(b_,d_,f_)]
+    for a_,b_ in _ivs_union(cov_):
+        if any(g_[0] is s and _p_lo(g_[1])<=a_ and b_<=_p_hi(g_[2]) for g_ in stop_gaps):continue
+        # 정차 기간 끝에 닿은 토막은 정차 행의 날짜 값(범위·끝 없음) 그대로 적는다
+        a_=s['valid_from'] if a_<=_p_lo(s['valid_from']) else a_;b_=(s['valid_to'] or 'ongoing') if b_>=_p_hi(s['valid_to']) else b_
+        stop_gaps.append((s,a_,b_));_moved28.append((rid_,n_,a_,b_))
+print('계통 칸이 닿지 않아 같은 노선 다른 계통 정차로 둔 기간',len(_moved28),_moved28[:10])
 # ── 그날 아직 없던 역이 계통 끝이고 그 자리가 같은 노선 선로가 그냥 이어지는 점이면 그날의 기점·종점은 바로 앞 역이다 (사용자 결정 2026-11-21) ──
 # 옛 경로·지선 계통을 나중에 생긴 역에서 나눈 경우(키쿠치선 구선은 1995 개업 덴파코센마에에서 나눔)에 그 역이 생기기 전에는 그 자리에 역도 신호장·분기점도 없다.
 # 그날 그 점에 닿는 선로가 두 갈래뿐이고 둘 다 계통 노선이면, 그 노선 다른 계통에서 그 점 바로 옆의 역(계통에 없는 역, 쿠로이시)을 그 기간의 기점(종점)으로 붙인다.
