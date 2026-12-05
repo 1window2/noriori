@@ -6632,8 +6632,12 @@ db.execute(schema.table('names','search').ddl());_WROTE.add('search')
 seen=set()
 rows=[]
 _hidden_lines={i for i,l in lines.items() if l.get('rule_class')=='hidden'}
+# 열람 전용 이름은 master에 실린 열람 전용 역·노선만 싣는다. 사유를 달고 뺀 ID(archive_lines.json drop·drop_stop·exclude)의 이름이
+# 검색에 남으면 없는 역이 찾아진다 (10회차 W5-1, 9회차 판까지 115개)
+_m_=sqlite3.connect(mp);_ARCH_IDS={r_[0] for r_ in _m_.execute("select id from archive_stop union select id from archive_line")};_m_.close()
 def sadd(kind,eid,text):
     if not text or (kind=='line' and eid in _hidden_lines) or (kind=='route' and (routes.get(eid) or {}).get('line') in _hidden_lines):return
+    if kind=='archive' and eid not in _ARCH_IDS:return
     f=fold(text)
     if f and (kind,eid,f) not in seen:
         seen.add((kind,eid,f));rows.append((f,kind,eid))
