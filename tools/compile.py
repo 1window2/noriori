@@ -1498,7 +1498,9 @@ for rid,r in routes.items():
         for q in qs:
             rk_=route_rank[q];ord_=sorted((n_ for n_ in rk_ if _sb[q].get(n_,{}).get('is_stop')),key=lambda n_:rk_[n_])
             if cur not in ord_:continue
-            i_=ord_.index(cur);pv_=ord_[i_-1] if i_ else None;nx_=ord_[i_+1] if i_+1<len(ord_) else None
+            # 앞뒤 역은 좌표가 있는 가장 가까운 정차역이다(좌표 없는 임시역 ぷらっとモール 너머로 잰다, 10회차 W6)
+            i_=ord_.index(cur)
+            pv_=next((n_ for n_ in reversed(ord_[:i_]) if _ppos0.get(n_)),None);nx_=next((n_ for n_ in ord_[i_+1:] if _ppos0.get(n_)),None)
             def _v(a_,c_):
                 p_,q_=_ppos0.get(a_),_ppos0.get(c_)
                 return ((q_['lon']-p_['lon'])*math.cos(math.radians(p_['lat'])),q_['lat']-p_['lat']) if p_ and q_ and c_ else None
@@ -4218,7 +4220,10 @@ for s in stops:
         # 끝 노드로 고를 수 있는 기간의 시작(정차 전 늘린 기간 포함)
         lo=lohi(_hull(s)[0])[0] or '0000-00-00'
         _endfrom[s['node_id']]=min(_endfrom.get(s['node_id'],lo),lo)
-names=[x for x in names if not(x['entity_type']=='node' and x.get('valid_to') and x['id'] in first_stop and (lohi(x['valid_to'])[1] or '9999')<=first_stop[x['id']] and not (x['id'] in _endfrom and _endfrom[x['id']]<(lohi(x['valid_to'])[0] or '0000')))]
+# 정차역이 되기 전의 신호장·신호소·분기점 이름(일본어가 信号場 등으로 끝남, 세 언어 같은 기간)은 동명 역 문서에서 온 이름이 아니라 그 노드의 그때 정체다.
+# 신호장 기간에 고를 수 있는 노드(初野 1968–2004, 高屋 1920–1952)가 지금 역 이름으로 보이지 않게 남긴다 (10회차 K229: 보정 행 27이 여기서 빠졌다)
+_signame={(x['id'],x.get('valid_from'),x['valid_to']) for x in names if x['entity_type']=='node' and x['lang']=='ja' and x.get('valid_to') and re.search(r'(信号場|信号所|分岐点)$',x['text'])}
+names=[x for x in names if not(x['entity_type']=='node' and x.get('valid_to') and x['id'] in first_stop and (lohi(x['valid_to'])[1] or '9999')<=first_stop[x['id']] and not (x['id'] in _endfrom and _endfrom[x['id']]<(lohi(x['valid_to'])[0] or '0000')) and (x['id'],x.get('valid_from'),x['valid_to']) not in _signame)]
 # 결과 DB는 임시 파일에 쓰고 검사 오류가 없을 때만 제 이름으로 바꾼다. 오류로 멈추면 앞 빌드의 DB가 그대로 남고 실패한 판은 *.tmp로 남는다 (9회차 B2-05)
 _mp_final=os.path.join(BUILD,'master.sqlite');_np_final=os.path.join(BUILD,'names.sqlite')
 mp=_mp_final+'.tmp';np_=_np_final+'.tmp'
@@ -4728,7 +4733,10 @@ def side_of(k):
     L=by_route[k['route_id']]
     at=[i for i,x in enumerate(L) if x['seq']==k['seq']]
     if not at or at[0]==0 or at[0]==len(L)-1:return None
-    i=at[0];A,S,B=(where_node(L[j]['node_id']) for j in (i-1,i,i+1));C=where_node(k.get('next_stop_node'))
+    # 앞뒤 이웃은 좌표가 있는 가장 가까운 행이다. 좌표 없는 임시역(ぷらっとモール, nopos)이 이웃이면 그 너머 역으로 잰다 (10회차 W6: 福井城址大名町 분기 방향이 비었음)
+    i=at[0];S=where_node(L[i]['node_id']);C=where_node(k.get('next_stop_node'))
+    A=next((p_ for p_ in (where_node(L[j]['node_id']) for j in range(i-1,-1,-1)) if p_),None)
+    B=next((p_ for p_ in (where_node(L[j]['node_id']) for j in range(i+1,len(L))) if p_),None)
     if not (A and S and B and C):return None
     go=bearing(S,C);up=turn(bearing(A,S),go);dn=turn(bearing(B,S),go)
     return None if abs(up-dn)<.6 else ('down' if up<dn else 'up')

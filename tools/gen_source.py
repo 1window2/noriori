@@ -306,6 +306,8 @@ for p in parts:
         # 읽기 근거가 없는 역은 행에 임시 공개 ID를 둔다. 화면 이름은 일본어 표기 그대로다 (명세 결정 6)
         if x.get('id'):o.force_id=x['id']
         o.skip_nb=bool(x.get('skip_neighbor_check'))
+        # 좌표 근거가 없다고 행에 적은 임시역(nopos)은 앞뒤 역 km 비율로 근사하지 않는다: 좌표 없는 노드로 두어 지도에 그리지 않는다 (사용자 결정 2026-12-04, 10회차 W6 ぷらっとモール)
+        o.nopos=bool(x.get('nopos'))
         p.st.insert(pos,o);placed+=1;x['_seen']=True
 _miss={id(x):(x,why) for x,why in old_skip if not x.get('_done') and not x.get('hold')}
 print('옛 역 삽입',placed,'옛 자리',placed_old,'못 넣음',len(_miss))
@@ -928,6 +930,7 @@ for p in parts:
     for i,o in enumerate(p.st):
         if getattr(o,'ghost',False):continue
         nd=nodes[nid(o)]
+        if getattr(o,'nopos',False):nd['pt']=None;nd['nopos']=True;continue
         if nd['pt']:continue
         a=next((x for x in reversed(p.st[:i]) if nodes[nid(x)]['pt']),None)
         b=next((x for x in p.st[i+1:] if nodes[nid(x)]['pt']),None)
@@ -2465,7 +2468,7 @@ for n in nodes.values():
 print('좌표로 고친 도도부현',len(pref_fix),pref_fix)
 for f in('jr','private'):
     dump(f'nodes/{f}.yaml',[{k:v for k,v in n.items() if k in('id','kind','group','pref','export_name') and v is not None} for n in nodes.values() if fam(n['family'])==f],'노드')
-dump('positions/positions.yaml',[dict(node=n['id'],lat=n['pt'][0] if n['pt'] else None,lon=n['pt'][1] if n['pt'] else None,quality=('precise' if n.get('closed_sd')=='0' else 'approx') if n['pt'] else 'none',checked=TODAY,source=n.get('pt_src','station_database') if n['pt'] else None) for n in nodes.values()],'노드 좌표')
+dump('positions/positions.yaml',[dict(node=n['id'],lat=n['pt'][0] if n['pt'] else None,lon=n['pt'][1] if n['pt'] else None,quality=('precise' if n.get('closed_sd')=='0' else 'approx') if n['pt'] else 'none',checked=TODAY,source=n.get('pt_src','station_database') if n['pt'] else ('nopos' if n.get('nopos') else None)) for n in nodes.values()],'노드 좌표')
 dump('names/names.yaml',names,'이름')
 dump('aliases/aliases.yaml',aliases,'별칭')
 # 운행 계통

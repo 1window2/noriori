@@ -670,7 +670,11 @@ def thru(B,x):
     """B가 x를 지나는 계통의 (앞 역, 뒤 역). 본선 계통 먼저. 없으면 None"""
     for r in sorted(r_by_line[B],key=lambda r:r.get('role')!='main'):
         p=rpath.get(r['id'])
-        if p and x in p[1:-1]:i=p.index(x);return p[i-1],p[i+1]
+        # 앞뒤 역은 좌표가 있는 가장 가까운 역이다. 좌표 없는 임시역(ぷらっとモール, nopos)이 바로 옆이면 방향을 잴 수 없어 분기 방향이 비었다 (10회차 W6)
+        if p and x in p[1:-1]:
+            i=p.index(x);ok_=lambda n:bool((pos_.get(n) or {}).get('lat') is not None)
+            a_=next((n for n in reversed(p[:i]) if ok_(n)),p[i-1]);b_=next((n for n in p[i+1:] if ok_(n)),p[i+1])
+            return a_,b_
     return None
 def side_of(B,x,nA):
     """B가 x를 지날 때 이웃 nA 쪽 선로가 갈라지는 방향. B 계통의 앞 역(up)·뒤 역(down) 중 더 같은 쪽 (위키 ABZg+·ABZg와 같은 뜻)"""
