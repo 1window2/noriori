@@ -2853,7 +2853,7 @@
 - {"entity_type": "route", "id": "r_yamamuro_line", "lang": "en", "text": "Chukyoin-mae~Fujikoshi-ekimae", "source": "rule"}
 - {"entity_type": "route", "id": "r_kainan_line", "lang": "en", "text": "Nankaiwakayamashi-ekimae~Kainan-ekimae", "source": "rule"}
 - {"entity_type": "route", "id": "r_shimmachi_line", "lang": "en", "text": "Kōen-mae~Kokutetsuwakayama-ekimae", "source": "rule"}
-- {"entity_type": "route", "id": "r_wakaura_branch_line", "lang": "en", "text": "Wakauraguchi~Shin-Wakaura", "source": "rule"}
+- {"entity_type": "route", "id": "r_wakaura_branch_line", "lang": "en", "text": "Wakauraguchi~Shinwakaura", "source": "rule"}
 - {"entity_type": "route", "id": "r_kantsu_line", "lang": "en", "text": "Kyudai-mae~Meinohama", "source": "rule"}
 - {"entity_type": "route", "id": "r_gofukumachi_line", "lang": "en", "text": "Gofukumachi~Giommachi", "source": "rule"}
 - {"entity_type": "route", "id": "r_jonan_line_nishi_nippon", "lang": "en", "text": "Watanabe-dori 1-chome~Nishijin", "source": "rule"}

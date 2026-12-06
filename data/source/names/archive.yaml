@@ -790,7 +790,7 @@
 - {"entity_type": "archive", "id": "a_bushuukawabe", "lang": "en", "text": "Bushukawabe", "source": "rule"}
 - {"entity_type": "archive", "id": "a_kitakashiwa", "lang": "ja", "text": "北柏", "kana": "きたかしわ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_kitakashiwa", "lang": "ko", "text": "키타카시와", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_kitakashiwa", "lang": "en", "text": "Kita-Kashiwa", "source": "rule"}
+- {"entity_type": "archive", "id": "a_kitakashiwa", "lang": "en", "text": "Kitakashiwa", "source": "rule"}
 - {"entity_type": "archive", "id": "a_noda_funabashi_tobu", "lang": "ja", "text": "海神", "kana": "かいじん", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_noda_funabashi_tobu", "lang": "ko", "text": "카이진", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_noda_funabashi_tobu", "lang": "en", "text": "Kaijin", "source": "rule"}
@@ -811,7 +811,7 @@
 - {"entity_type": "archive", "id": "a_agariyashiki", "lang": "en", "text": "Agariyashiki", "source": "rule"}
 - {"entity_type": "archive", "id": "a_higashitokorozawa", "lang": "ja", "text": "東所沢", "kana": "ひがしところざわ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_higashitokorozawa", "lang": "ko", "text": "히가시토코로자와", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_higashitokorozawa", "lang": "en", "text": "Higashi-Tokorozawa", "source": "rule"}
+- {"entity_type": "archive", "id": "a_higashitokorozawa", "lang": "en", "text": "Higashitokorozawa", "source": "rule"}
 - {"entity_type": "archive", "id": "a_tenranzan", "lang": "ja", "text": "天覧山", "kana": "てんらんざん", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_tenranzan", "lang": "ko", "text": "텐란잔", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_tenranzan", "lang": "en", "text": "Tenranzan", "source": "rule"}
@@ -1753,7 +1753,7 @@
 - {"entity_type": "archive", "id": "a_nagasechajo", "lang": "en", "text": "Nagasechajo", "source": "rule"}
 - {"entity_type": "archive", "id": "a_higashifushimi", "lang": "ja", "text": "東伏見", "kana": "ひがしふしみ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_higashifushimi", "lang": "ko", "text": "히가시후시미", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_higashifushimi", "lang": "en", "text": "Higashi-Fushimi", "source": "rule"}
+- {"entity_type": "archive", "id": "a_higashifushimi", "lang": "en", "text": "Higashifushimi", "source": "rule"}
 - {"entity_type": "archive", "id": "a_kido", "lang": "ja", "text": "城門", "kana": "きど", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_kido", "lang": "ko", "text": "키도", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_kido", "lang": "en", "text": "Kido", "source": "rule"}
