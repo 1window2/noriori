@@ -8342,14 +8342,6 @@
    },
    "old_names": [
     {
-     "name": "下関駅前",
-     "kana": "しものせきえきまえ",
-     "now": "下関駅",
-     "from": null,
-     "to": "XXXX-XX-XX",
-     "note": "N05 下関駅前(1950-999)→下関駅(999-1970)"
-    },
-    {
      "name": "入江下",
      "kana": "いりえした",
      "now": "入江口",
@@ -59310,15 +59302,7 @@
    "service_end": [],
    "stop_open": {},
    "stop_close": {},
-   "old_names": [
-    {
-     "name": "下関駅前",
-     "kana": "しものせきえきまえ",
-     "now": "下関駅",
-     "from": null,
-     "to": "XXXX-XX-XX"
-    }
-   ],
+   "old_names": [],
    "km_est": [
     "水産会館"
    ],

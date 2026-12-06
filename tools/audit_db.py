@@ -496,8 +496,9 @@ for x in json.load(open(OFP,encoding='utf-8'))['rows']:
             if d not in {lf['valid_to'],lf['legal_abolition']}|set(at):bad.append((e,lf['valid_to'],lf['legal_abolition'],at))
         if bad:rows.append(('폐지일 미반영',key,rid,a_b,d,f'{len(bad)}/{len(sg)}',bad[:3]))
 # 불통 기간 표(suspended.json, ID 열쇠)의 행이 선로 수명에 들어갔는가. 공식 표의 불통(official_lines.json susp)·N05 손 대조의 휴지(n05_fix.json suspend)가
-# 10회차 결정 3-8b로 이 표에 옮겨져, 전에 공식 표 행만 보던 대조를 옮긴 행 전부(근거 글에 「결정 3-8b」)로 잇는다. 칸 범위 「a..b」는 그날 그 노선(재개 노선·계통 포함) 칸 위
-# 가장 적은 칸 수 경로로 푼다. 표의 다른 행까지 넓혀 본 시험에서 4행이 걸렸다(근거 문서 docs/research/audit10-w5-suspension-rows.md): 컴파일 경로 풀이와 같은 풀이를 감사에 두기 전에는 넓히지 않는다
+# 10회차 결정 3-8b로 이 표에 옮겨졌고, 조사 4차(2026-12-07)에서 표의 모든 행으로 넓혔다. 칸 범위 「a..b」는 그날 그 노선(재개 노선·계통 포함) 칸 위
+# 가장 적은 칸 수 경로로 푼다. 칸 후보는 휴지 첫날과 그 전날에 그 노선 소속인 칸이다: 재개 없이 끝난 휴지는 칸이 휴지 첫날로 소급해 닫혀(DESIGN §2.2)
+# 첫날에는 살아 있지 않다(津軽線 2022·久留里線 2026·内子線 1985를 감사가 「구간 못 찾음」으로 세던 것, 근거 문서 docs/research/audit10-w5-suspension-rows.md)
 _SJ=json.load(open(os.path.join(ROOT,'data','overrides','suspended.json'),encoding='utf-8'))['rows']
 # 표의 노드는 나누기 전 ID일 수 있다(노드 나누기 move_lines: 築地口 → n_tsukiji_guchi_nagoya_tram). 컴파일과 같은 대응으로 읽는다
 _SJSPL={(l_,x_['node']):x_['new_id'] for x_ in json.load(open(os.path.join(ROOT,'data','overrides','node_split.json'),encoding='utf-8')) if isinstance(x_,dict) and x_.get('new_id') for l_ in x_.get('move_lines',[])}
@@ -505,12 +506,12 @@ def _sj_alive(v,Ls,d):
     """그 칸이 날 d에 노선 Ls 소속인가(옛·새 선형이 함께 있는 구간에서 그날 칸만 고르게)"""
     return any(a_['line_id'] in Ls and (lohi(a_['valid_from'])[0] or '0000')<=d<((lohi(a_['valid_to'])[1] or '9999') if a_['valid_to'] not in (None,'ongoing') else '9999') for a_ in v)
 for z in _SJ:
-    if '결정 3-8b' not in (z.get('why') or ''):continue
     d0=z['from'];d1=z.get('to')
     if d1 and real(d0) and real(d1) and (datetime.date.fromisoformat(d1)-datetime.date.fromisoformat(d0)).days<30 and not z.get('short_ok'):continue
     Ls={z['line'],z.get('resume_line')}-{None}
     # 계통 전용 칸 행은 그 계통의 칸만 본다(같은 두 역 사이 본선 칸으로 돌지 않게)
-    pool=set(redge.get(z['route'],())) if z.get('route') else ({e for e,v in attr.items() if _sj_alive(v,Ls,lohi(d0)[0] or d0)} or {e for e,v in attr.items() if any(a_['line_id'] in Ls for a_ in v)})
+    _d0=lohi(d0)[0] or d0;_dp=(datetime.date.fromisoformat(_d0)-datetime.timedelta(days=1)).isoformat() if real(_d0) else _d0
+    pool=set(redge.get(z['route'],())) if z.get('route') else ({e for e,v in attr.items() if _sj_alive(v,Ls,_d0) or _sj_alive(v,Ls,_dp)} or {e for e,v in attr.items() if any(a_['line_id'] in Ls for a_ in v)})
     # 계통을 적지 않은 행은 컴파일처럼 계통 전용 칸(옛 선형·지선 계통)을 빼고 먼저 찾고, 못 찾을 때만 넣는다
     def _adj(ps):
         ad_=collections.defaultdict(list)
@@ -642,6 +643,19 @@ HK=re.compile(r'[぀-ヿ㐀-鿿]')
 KJOK={t_ for i in ENDN for l in ('ko','en') for x,k,s,*_ in nm['node',i].get(l,[]) if s=='hand' for t_ in re.findall('[㐀-鿿]+',x)}
 def _kj_ok(x):return not re.search('[぀-ヿ]',x) and set(re.findall('[㐀-鿿]+',x))<=KJOK
 put('I086 한글 이름에 일본어',[(t,i,x) for (t,i),v in nm.items() for x,k,s,*_ in v.get('ko',[]) if shown('ko',x,s) is not None and HK.search(shown('ko',x,s)) and not _kj_ok(shown('ko',x,s))])
+# K232 한국어·영어 이름(name·name_route의 모든 개체)에 일본어 문자(가나·한자)가 남음 (10회차 조사 4차, 사용자 지시 2026-12-07: 앱 화면에 언어가 섞이면 안 됨).
+# I086은 일본어 표기 그대로(ja_as_is)와 「(당시 옛 표기)」 병기를 설계대로 보고 빼서, 읽기 없는 옛 이름 병기(太秦·深堀·女専前)와 숨은 화물 노선 이름이 섞인 글자로 남아도 못 잡았다.
+# 이제 읽기 없는 기간 이름은 이름 행이 아니라 찾기 별칭(old_title)이고, 숨은 노선·화물역은 모선 이름·읽기로 한국어·영어를 만든다(compile, tools/dev/freight_hidden.py).
+# 남는 예외는 읽기 근거가 끝내 없는 「기간 없는 지금 이름」의 일본어 표기 그대로(역·열람 전용 역과 그 역이 끝인 계통 이름, 사용자 결정 2026-11-16) 하나이고, K233 경고로 따로 센다
+_JPX=re.compile(r'[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\u3005\u3006]')
+_k232=[];_k233=[]
+for _tb in ('name','name_route'):
+    for t_,i_,l_,x_,s_,vf_,vt_,li_ in n.execute(f"select entity_type,entity_id,lang,text,source,valid_from,valid_to,line_id from {_tb} where lang in ('ko','en')"):
+        if not _JPX.search(x_ or ''):continue
+        if s_=='ja_as_is' and t_ in ('node','archive','route') and not vf_ and not vt_:_k233.append((i_,l_,x_,li_))
+        else:_k232.append((i_,t_,l_,x_,s_,vf_,vt_,li_,_tb))
+put('K232 한국어·영어 이름에 일본어 문자(가나·한자)',_k232,30)
+put('K233 읽기 근거가 없어 지금 이름의 한국어·영어가 일본어 표기 그대로(ja_as_is, 사용자 결정 2026-11-16, 읽기를 찾을 목록)',_k233,40,'warn')
 HANGUL=re.compile(r'[가-힣]')
 put('I087 한글 이름에 한글 없음',[(t,i,x) for (t,i),v in nm.items() for x,k,s,*_ in v.get('ko',[]) if shown('ko',x,s) is not None and not HANGUL.search(shown('ko',x,s)) and not re.search(r'[A-Z]',x)])
 # 영어 이름의 하이픈 둘레 빈칸·겹친 빈칸(노선도 그림에서 옮기며 남은 줄바꿈 흔적 「Higashi- Yodogawa」, 기기 순회 2026-11-26)

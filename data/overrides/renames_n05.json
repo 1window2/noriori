@@ -7,14 +7,6 @@
    "EB03_22441010"
   ]
  ],
- "n_adogawa_kojaku": [
-  [
-   "安曇",
-   null,
-   "[1950-XX-XX..1968-XX-XX]",
-   "EB03_19411023"
-  ]
- ],
  "n_afurijinja": [
   [
    "下社",
@@ -431,14 +423,6 @@
    "EB03_22441011"
   ]
  ],
- "n_bakurochoiriguchi": [
-  [
-   "高等学校前",
-   null,
-   "[1950-XX-XX..1964-XX-XX]",
-   "EB03_13402003"
-  ]
- ],
  "n_bancho": [
   [
    "七番町口",
@@ -623,20 +607,6 @@
    null,
    "[1953-XX-XX..1954-XX-XX]",
    "EB03_11236003"
-  ]
- ],
- "n_chitetsu_building_mae": [
-  [
-   "桜町",
-   null,
-   "[1953-XX-XX..1954-XX-XX]",
-   "EB03_16417012"
-  ],
-  [
-   "郵便局前",
-   "[1953-XX-XX..1954-XX-XX]",
-   "[1965-XX-XX..1966-XX-XX]",
-   "EB03_16417012"
   ]
  ],
  "n_chiyoda_asahikawa": [
@@ -1029,14 +999,6 @@
    "EB03_11336015"
   ]
  ],
- "n_gengahashi": [
-  [
-   "源ヶ橋",
-   null,
-   "[1950-XX-XX..1967-XX-XX]",
-   "EB03_20358003"
-  ]
- ],
  "n_gotsu": [
   [
    "石見江津",
@@ -1235,14 +1197,6 @@
    null,
    "[1985-XX-XX..1986-XX-XX]",
    "EB03_17502016"
-  ]
- ],
- "n_hanshimpakumae": [
-  [
-   "甲子園阪神パーク前",
-   null,
-   "[1950-XX-XX..1974-XX-XX]",
-   "EB03_19437006"
   ]
  ],
  "n_harajo": [
@@ -1489,14 +1443,6 @@
    null,
    "[1960-XX-XX..1961-XX-XX]",
    "EB03_12426004"
-  ]
- ],
- "n_higashiishikawa": [
-  [
-   "金毘羅前",
-   null,
-   "[1950-XX-XX..1970-XX-XX]",
-   "EB03_13401002"
   ]
  ],
  "n_higashino_danchi": [
@@ -3849,14 +3795,6 @@
    "EB03_12225016"
   ]
  ],
- "n_momozono_nishi_nippon": [
-  [
-   "桃園町",
-   null,
-   "[1950-XX-XX..1991-XX-XX]",
-   "EB03_22425045"
-  ]
- ],
  "n_moritabokujomae": [
   [
    "膝森",
@@ -4481,14 +4419,6 @@
    "EB03_19202005"
   ]
  ],
- "n_ogotoonsen": [
-  [
-   "雄琴",
-   null,
-   "[1950-XX-XX..1968-XX-XX]",
-   "EB03_19411008"
-  ]
- ],
  "n_ogura": [
   [
    "奈良電小倉",
@@ -4511,14 +4441,6 @@
    null,
    "[1950-XX-XX..1974-XX-XX]",
    "EB03_22432009"
-  ]
- ],
- "n_oji_3_chome": [
-  [
-   "尾長橋",
-   null,
-   "[1950-XX-XX..1971-XX-XX]",
-   "EB03_15383003"
   ]
  ],
  "n_okachimachi_ekimae": [
@@ -5303,14 +5225,6 @@
    "EB03_16502014"
   ]
  ],
- "n_shimonoseki_sanyo": [
-  [
-   "下関駅前",
-   null,
-   "[1950-XX-XX..1970-XX-XX]",
-   "EB03_21427024"
-  ]
- ],
  "n_shimosa_kozaki": [
   [
    "郡",
@@ -5469,14 +5383,6 @@
    null,
    "[1980-XX-XX..1981-XX-XX]",
    "EB03_11230008"
-  ]
- ],
- "n_shinasahi": [
-  [
-   "新儀",
-   null,
-   "[1950-XX-XX..1968-XX-XX]",
-   "EB03_19411024"
   ]
  ],
  "n_shinchi_chukagai": [
@@ -6119,14 +6025,6 @@
    "EB03_16442009"
   ]
  ],
- "n_teikokusenimae": [
-  [
-   "絹紡前",
-   null,
-   "[1950-XX-XX..1970-XX-XX]",
-   "EB03_16434011"
-  ]
- ],
  "n_teine": [
   [
    "軽川",
@@ -6731,14 +6629,6 @@
    null,
    "[1968-XX-XX..1969-XX-XX]",
    "EB03_14444008"
-  ]
- ],
- "n_yamatocho": [
-  [
-   "富士見通",
-   null,
-   "[1950-XX-XX..1965-XX-XX]",
-   "EB03_15341005"
   ]
  ],
  "n_yasaka_nagaragawa": [

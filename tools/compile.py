@@ -554,6 +554,14 @@ def path(a,b,S):
     return o[::-1]
 
 _cache={}
+# 구간 시작일 표(edge_dates.json, 아래 「구간 시작일」)가 사건 재생 뒤에 시작을 늦추는 칸. 재생 중에는 노선 개업과 함께 이미 열린 것으로 보여,
+# 그 시작일 앞의 운휴·재개 범위가 같은 두 역 사이 옛 선로 대신 아직 없던 새 선로를 골랐다(近鉄志摩線 1969-12-10 휴지가 1993 青峰トンネル 새 선 白木–五知를
+# 지나 옛 선로 칸에 운휴 행이 없던 것, 10회차 조사 4차 I075). 운휴·재개 범위는 그날 이미 시작한 칸으로만 찾는다
+_EDLATE={}
+for k_,v_ in ovr('edge_dates.json').items():
+    x_=set(k_.split('|'))
+    for e_ in edges.values():
+        if {e_['a'],e_['b']}==x_ and not e_.get('alt') and not e_.get('route_only'):_EDLATE[e_['id']]=v_
 def resolve(ev,specs,line,mode):
     out=[]
     for sp in specs:
@@ -564,12 +572,18 @@ def resolve(ev,specs,line,mode):
         sl_=ev.get('_scope_line') or line if mode=='seed' else line
         k=(sl_,ev.get('route'),mode,alt)
         S=scope_edges(sl_,ev.get('route'),mode,alt) if mode=='member' else _cache.setdefault(k,scope_edges(sl_,ev.get('route'),mode,alt))
+        _late=(lambda e_:(lohi(_EDLATE[e_['id']])[0] or '0000')>(lohi(ev['date'])[1] or '9999')) if ev.get('type') in ('suspend','resume') and ev.get('date') else (lambda e_:False)
+        S0=S;S=[e_ for e_ in S if not (e_['id'] in _EDLATE and _late(e_))]
         p=path(a,b,S)
         if p is None and not ev.get('route'):
             # 지선 계통 전용 선로(route_only)는 계통을 적지 않으면 빠진다. 그 노선 모든 계통의 선로를 합쳐 찾는다
             # (鶴見線 大川支線, 菊池線 옛 선로처럼 두 계통에 걸친 구간). 그날 노선에 속한 선로만 들어 있어 그날의 경로가 나온다
-            U={e['id']:e for r_,v_ in routes.items() if v_['line']==line for e in scope_edges(line,r_,mode,alt)}
+            U={e['id']:e for r_,v_ in routes.items() if v_['line']==line for e in scope_edges(line,r_,mode,alt) if not (e['id'] in _EDLATE and _late(e))}
             p=path(a,b,list(U.values()))
+        # 그날 시작한 칸만으로 길이 없으면(운휴 중 새 선로로 이어받은 富山港線 2006: 범위 끝이 새 선로 위) 전처럼 모든 칸으로 찾는다
+        if p is None and S0 is not S:
+            p=path(a,b,S0)
+            if p is None and not ev.get('route'):p=path(a,b,list({e['id']:e for r_,v_ in routes.items() if v_['line']==line for e in scope_edges(line,r_,mode,alt)}.values()))
         if p is None:
             err('range_unresolved',{'ev':ev.get('type'),'date':ev.get('date'),'spec':sp,'line':line});continue
         out+=p
@@ -4193,6 +4207,19 @@ jname={x['id'] for x in names if x['entity_type']=='node' and x['lang']=='ja' an
 for n in pub:
     if n not in sname and n not in jname:err('node_no_ko',n)
 lname={x['id'] for x in names if x['entity_type']=='line' and x['lang']=='ko'}
+# 숨은 화물 노선(「모선 ID_freight」, 이름 「모선 이름（貨物）」, tools/dev/freight_hidden.py)의 한국어·영어는 모선의 지금 이름에 (화물)·(Freight)를 붙인다.
+# 전에는 일본어 표기 그대로(ja_as_is)였다 (10회차 조사 4차, 사용자 지시 2026-12-07: 한국어·영어 칸에 일본어를 두지 않음)
+_FRT={'ko':' (화물)','en':' (Freight)'}
+for l in lines:
+    if l in lname or not l.endswith('_freight') or l[:-len('_freight')] not in lines:continue
+    ja_=next((x for x in names if x['entity_type']=='line' and x['id']==l and x['lang']=='ja' and not x.get('valid_from') and not x.get('valid_to')),None)
+    pj_=next((x for x in names if x['entity_type']=='line' and x['id']==l[:-len('_freight')] and x['lang']=='ja' and not x.get('valid_from') and not x.get('valid_to')),None)
+    # 숨은 노선 이름은 모선 이름(사업자 머리 없는 꼴일 수 있음: 志摩線（貨物） ↔ 近鉄志摩線)+（貨物）
+    if not ja_ or not pj_ or not ja_['text'].endswith('（貨物）') or not pj_['text'].endswith(ja_['text'][:-len('（貨物）')]):continue
+    for lang_ in ('ko','en'):
+        p_=next((x for x in names if x['entity_type']=='line' and x['id']==l[:-len('_freight')] and x['lang']==lang_ and not x.get('valid_from') and not x.get('valid_to') and x.get('source')!='ja_as_is'),None)
+        if p_ and not any(x['entity_type']=='line' and x['id']==l and x['lang']==lang_ for x in names):names.append(dict(entity_type='line',id=l,lang=lang_,text=p_['text']+_FRT[lang_],source='rule'))
+lname={x['id'] for x in names if x['entity_type']=='line' and x['lang']=='ko'}
 # 노선도 읽기 근거가 없으면 일본어 표기를 그대로 한국어·영어로 쓴다 (redesign §4-6, 琴参 琴平線 등)
 for l in lines:
     if l in lname:continue
@@ -6318,8 +6345,8 @@ if _MARK_NONE and not _nopatch:
 for b_ in BUS:
     for lang_,text_ in b_['names'].items():names.append(dict(entity_type='line',id=b_['line'],lang=lang_,text=text_,source='hand'))
 print('仮乗降場·臨時駅 기간 이름',len(_marked),'계통 한정',len(_route_marked),'표식 행 이름이 먼저',_own_marks,'꼬리 표기',dict(_mark_tail_used))
-# 읽기를 모르는 옛 역 이름은 한국어·영어 화면에 지금 이름과 옛 표기를 함께 보인다: 「카미키타초 (당시 沼崎)」, 「Kamikitacho (then 沼崎)」
-# 추정 읽기는 쓰지 않는다 (사용자 결정 19). 읽기를 찾아 한국어·영어 옛 이름이 생기면 그 행이 대신한다 (사용자 결정 2026-11-08)
+# 지금 이름의 한국어·영어(아래 ja_as_is 그물이 씀). 읽기를 모르는 옛 역 이름의 「지금 이름 (당시 옛 표기)」 병기(사용자 결정 2026-11-08)는 10회차 조사 4차에 없앴다.
+# 추정 읽기는 쓰지 않는다 (사용자 결정 19)
 _base={(x['id'],x['lang']):x['text'] for x in names if x['entity_type']=='node' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
 _dated={(x['id'],x['lang'],x.get('valid_to')) for x in names if x['entity_type']=='node' and not x.get('line') and x.get('valid_to')}
 # 지금 영어 이름이 공식 번역형(赤十字病院前 Red Cross Hospital)이면 그 시절에는 없던 이름이다. 병기 앞부분은 지금 이름의 읽기 꼴(Sekijuji-byoin-mae)로 둔다 (5회차 2026-11-26)
@@ -6329,15 +6356,9 @@ for (i_,l_),t_ in list(_base.items()):
     j_,k_=_jn0[i_]
     if _enrE._translated_base(t_,j_):
         r_=_enrE.station_reading(_enrE.plainkana(k_),_enrE.plainja(j_));_base[(i_,l_)]=_enrE.fix_station(_enrE.plainja(j_),_enrE.plainkana(k_),r_,{}) or r_
-_then=[]
-for x in names:
-    if x['entity_type']!='node' or x['lang']!='ja' or x.get('line') or not x.get('valid_to') or x['valid_to']=='ongoing':continue
-    for lang_,fmt_ in (('ko','{} (당시 {})'),('en','{} (then {})')):
-        if (x['id'],lang_,x['valid_to']) in _dated or (x['id'],lang_) not in _base:continue
-        # 옛 자리 표식 「（旧）」는 일본어라 병기에서 뗀다 (「(당시 鬼怒川温泉)」)
-        _then.append(dict(entity_type='node',id=x['id'],lang=lang_,text=fmt_.format(_base[(x['id'],lang_)],x['text'].replace('（旧）','')),source='rule',valid_from=x.get('valid_from'),valid_to=x['valid_to']))
-names+=_then
-print('옛 표기 병기',len(_then))
+# 10회차 조사 4차(사용자 지시 2026-12-07): 앱 화면에 언어가 섞이면 안 된다. 「(당시 沼崎)」 병기를 없앴다. 읽기를 끝내 못 찾은 옛 이름은
+# 이름 표를 쓰기 바로 전 그물(아래 「기간 이름 가운데 읽기가 없어」)이 이름 행에서 빼고 찾기 별칭(old_title, 일본어만)으로 남긴다.
+# 그 사이 규칙(정차 시작 전에 끝난 이름 거르기 등)이 먼저 거른 이름은 별칭도 되지 않는다
 # 노선 전체의 옛 이름(line_history kind=name)은 생성기(gen_source)가 data/source 이름에 넣는다
 # 일본 사이트를 끝까지 뒤져도 읽기가 없는 역은 한국어·영어 화면에도 일본어 표기를 그대로 보인다 (사용자 결정 2026-11-08, redesign §4-6).
 # 마지막 수단이라 출처를 ja_as_is로 남겨 읽기를 찾으면 바로 갈아 끼운다
@@ -6627,6 +6648,19 @@ for x_,b_ in _NLAST.items():
 print('폐역 뒤에도 마지막 이름으로 늘인 이름 행',len(_LASTNM),[r for r in _LASTNM if r[1]=='ja'][:12])
 # 마지막 그물(이름 표를 쓰기 바로 전, 모든 읽기 채움 뒤): 읽기 없는 이름 행(역·열람 전용 역, 기간·노선 한정 포함)은 같은 (노선, 기간)의 한국어·영어 행을 반드시 갖는다. 위 규칙들(지금 이름 ja_as_is, 옛 이름 병기)이
 # 걸러 낸 꼴(같은 끝 날 다른 이름이 병기를 가져간 옛 이름 護国神社前 玉里道, 이름 행이 아예 없던 열람 전용 역 旭町·大町·武田)도 일본어 표기 그대로 둔다 (5회차 2026-11-24)
+# 기간 이름(옛 이름·표식 기간 이름·노선 한정 기간 행) 가운데 읽기가 없어 한국어·영어가 일본어 표기 그대로(ja_as_is)이거나 없는 것은 싣지 않는다.
+# 그 기간은 지금 이름이 보이고 일본어 표기는 찾기 별칭(old_title)으로 남는다 (10회차 조사 4차, 사용자 지시 2026-12-07: 앱 화면에 언어가 섞이면 안 됨).
+# 기간 없는 지금 이름은 읽기가 없어도 빼지 않는다(사용자 결정 2026-11-16, 아래 그물의 ja_as_is)
+_lvk=lambda x:(x['entity_type'],x['id'],x.get('line'),x.get('valid_from'),x.get('valid_to'))
+_okl=collections.defaultdict(set)
+for x in names:
+    if x['entity_type']=='node' and x['lang'] in ('ko','en') and x.get('source')!='ja_as_is':_okl[_lvk(x)].add(x['lang'])
+_dropk={_lvk(x) for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('kana') and (x.get('valid_from') or x.get('valid_to')) and _okl[_lvk(x)]!={'ko','en'}}
+_dropped=[x for x in names if _lvk(x) in _dropk]
+names[:]=[x for x in names if _lvk(x) not in _dropk]
+for x in _dropped:
+    if x['lang']=='ja':aliases.append(dict(entity_type='node',id=x['id'],lang='ja',text=x['text'].replace('（旧）',''),kind='old_title'))
+print('읽기 없는 기간 이름을 찾기 별칭으로',len(_dropk),sorted({(k_[1],x['text']) for x in _dropped if x['lang']=='ja' for k_ in [_lvk(x)]})[:30])
 _have_lv={(x['entity_type'],x['id'],x['lang'],x.get('line'),x.get('valid_from'),x.get('valid_to')) for x in names}
 _asis2=[]
 for x in list(names):

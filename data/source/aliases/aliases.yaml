@@ -2509,7 +2509,6 @@
 - {"entity_type": "node", "id": "n_shin_fukuroi", "lang": "ja", "text": "袋井駅前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_sambyakume", "lang": "ja", "text": "岬之町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_irieguchi", "lang": "ja", "text": "入江下", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_shimonoseki_sanyo", "lang": "ja", "text": "下関駅前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shibataya", "lang": "ja", "text": "安居寺口", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_takase_jinja", "lang": "ja", "text": "高瀬村", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shogawamachi", "lang": "ja", "text": "青島町", "kind": "old_title"}
@@ -3089,6 +3088,7 @@
 - {"entity_type": "node", "id": "n_jurokugo", "lang": "ja", "text": "十六号仮乗降場", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_higashi_kanda", "lang": "ja", "text": "東神田", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_chofu_sanyo", "lang": "ja", "text": "長府駅", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_shimonoseki_sanyo", "lang": "ja", "text": "下関駅", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_higashikawagakko", "lang": "ja", "text": "東川学校", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_biwako_hamaotsu_kojaku", "lang": "ja", "text": "びわ湖浜大津", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ja", "text": "大鳥中学校前", "kind": "noritsubushi"}

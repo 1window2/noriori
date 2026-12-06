@@ -1651,6 +1651,11 @@ for n in nodes.values():
         n['kana']=ks_.pop();n['_ksrc']='auto:wiki_station_op';n.pop('_namekey',None);WIKI_OP_FILL.append((n['id'],n['name'],n['kana']))
 print('그 역 위키 문서(사업자 일치)로 채운 읽기',len(WIKI_OP_FILL),sorted(WIKI_OP_FILL)[:80])
 
+# 이름이 「駅」으로 끝나 읽기에 えき를 붙였는데(위 2회차 종합 K17) 손으로 고친 지금 이름(JAFIX)이 「駅」을 뗐으면 붙인 えき도 뗀다.
+# 위키 노선도의 「新雨竜駅*」 꼴 이름에서 붙어 新雨竜 しんうりゅうえき·幌新 ほろしんえき·三井芦別 みついあしべつえき가 되던 것 (역 자료 원문은 しんうりゅう 등, 10회차 조사 4차)
+for n in nodes.values():
+    _jf=JAFIX.get(n['id'])
+    if _jf and n.get('kana') and n['name'].endswith('駅') and not _jf.endswith('駅') and kata2hira(n['kana']).endswith('えき'):n['kana']=kata2hira(n['kana'])[:-2]
 # ---- 이름
 names=[];pend=[]
 TODAY=AS_OF
