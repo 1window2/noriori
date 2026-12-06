@@ -36,7 +36,10 @@ def closure():
         seen.add(f)
         for nd in ast.walk(ast.parse(open(os.path.join(T,f),encoding='utf-8').read())):
             ms=[a.name for a in nd.names] if isinstance(nd,ast.Import) else [nd.module] if isinstance(nd,ast.ImportFrom) and nd.module else []
-            todo+=[m.split('.')[0]+'.py' for m in ms]
+            # 패키지 모듈(compile.c1_overrides)은 그 경로의 .py와 __init__.py까지 따라간다 (10회차 W8: compile.py가 tools/compile/ 구획 모듈을 부른다)
+            for m in ms:
+                p_=m.split('.')
+                for i in range(1,len(p_)+1):todo+=['/'.join(p_[:i])+'.py','/'.join(p_[:i])+'/__init__.py']
     return sorted(seen)
 def now():
     tools={f:sha(os.path.join(T,f)) for f in closure()}

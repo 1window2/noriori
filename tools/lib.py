@@ -230,6 +230,20 @@ def node_lines(edges,events,routes):
     for ev in events:
         if ev.get('node') and ev.get('route') in rl:out[ev['node']].add(rl[ev['route']])
     return out
+# 나눈 노드(data/overrides/node_split.json): 새 ID → (원 노드, 새 노드로 옮겨 갈 노선들). 손 표는 최종 DB의 ID로 적는다.
+# 노드를 나누기 전에 노드 ID로 읽는 곳은 node_canon으로 새 ID를 원 노드로 되돌려 읽는다 (9회차 B2-03, 10회차 W8)
+_SPLIT_SRC=None
+_ANYLINE=object()
+def node_split_src():
+    global _SPLIT_SRC
+    if _SPLIT_SRC is None:
+        _SPLIT_SRC={x['new_id']:(x['node'],set(x['move_lines'])) for x in json.load(open(os.path.join(ROOT,'data','overrides','node_split.json'),encoding='utf-8'))}
+    return _SPLIT_SRC
+def node_canon(n,line=_ANYLINE):
+    """나누기 전의 노드 ID. 나눈 새 ID면 원 노드, 아니면 그대로. line을 주면 그 노선이 새 노드로 옮겨 갈 노선일 때만 되돌린다"""
+    v=node_split_src().get(n)
+    if v is None or (line is not _ANYLINE and line not in v[1]):return n
+    return v[0]
 def load_geo():
     """master.sqlite, rail.pmtiles에 넣는 선형. OSM 선형은 ODbL이라 빠진다 (설계 §2.11)"""
     return [g for g in load('geometry') if g.get('source')!='osm']

@@ -1,0 +1,689 @@
+# -*- coding: utf-8 -*-
+# compile 구획 6: 이름 행 정리(仮乗降場·臨時駅 기간 이름, 계통 이름 채움, 끝난 노선 이름), names.sqlite 쓰기와 검색 색인
+import sys,os,json,sqlite3,collections,heapq,re,math
+from lib import *
+from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL
+import schema
+# 구획 1(c1_overrides)에서 받는 이름 20개
+from compile.c1_overrides import (
+    PREFIX_KANA,WARN,_IDENT,_LATE_KANA,_SIGW,_al,_dt0,_edge,_enrE,_lo,_nopatch,_p_hi,aliases,attr,err,lines,nodes,routes,services,stops,
+)
+# 구획 2(c2_hubs)에서 받는 이름 1개
+from compile.c2_hubs import (
+    _nl,
+)
+# 구획 4(c4_write)에서 받는 이름 15개
+from compile.c4_write import (
+    BUS,ENDPT,_NFIRST,_NLAST,_NLASTHI,_finish_db,_rl,archive,by_route,check_dates,mp,names,np_,pub,t,
+)
+# 앞 구획이 고리·조건 안에서만 묶는 이름: 묶였으면 받고, 아니면 이 구획에도 없다(한 이름 공간이던 때와 같다)
+from compile import take_bound as _take_bound
+import compile.c1_overrides as _from_c1_overrides
+_take_bound(_from_c1_overrides,globals(),('_m', '_p', 'a_', 'b_', 'base_', 'c_', 'f_', 'hi_', 'j_', 'k_', 'l_', 'ln_', 'lo_', 'mine', 'mine_', 'nd_', 'p_', 'r_', 'ro_', 's_', 'src_', 'st_', 't_', 'u_', 'v_', 'x', 'x_', 'y_'))
+import compile.c2_hubs as _from_c2_hubs
+_take_bound(_from_c2_hubs,globals(),('a_', 'b_', 'f2_', 'f_', 'p_', 's_', 'src_', 'v_', 'x', 'x_'))
+import compile.c3_links as _from_c3_links
+_take_bound(_from_c3_links,globals(),('_m', '_side', 'a_', 'b_', 'c_', 'f_', 'hi_', 'j_', 'k_', 'l_', 'lo_', 'p_', 'r_', 's_', 'st_', 't_', 'u_', 'v_', 'x', 'x_', 'y_'))
+import compile.c4_write as _from_c4_write
+_take_bound(_from_c4_write,globals(),('a_', 'b_', 'c_', 'f_', 'j_', 'ja_', 'k_', 'ka', 'l_', 'lang_', 'ol_', 'own_', 'p_', 'pj_', 'r_', 's_', 'st_', 't_', 'u_', 'v_', 'x', 'x_', 'y_'))
+import compile.c5_period as _from_c5_period
+_take_bound(_from_c5_period,globals(),('a_', 'b_', 'cuts', 'f2_', 'f_', 'hi_', 'k_', 'l_', 'lo_', 'p_', 's_', 'src_', 't_', 'u2_', 'u_', 'v_', 'x'))
+import compile.c1_overrides as _wt_c1_overrides
+import compile.c4_write as _wt_c4_write
+
+# 仮乗降場·臨時駅이던 기간의 이름 (사용자 결정 2026-11-06, data/overrides/stop_status.json).
+# 그 노선, 그 기간에만 쓰는 이름 행이다. 기간 안에 이름이 바뀌었으면 바뀐 날마다 나눠 그때 이름에 표시를 붙인다
+MARK={'kari':{'ja':'{}仮乗降場','ko':'{} 가승강장','en':'{} (temp.)'},'rinji':{'ja':'(臨){}','ko':'(임){}','en':'{} (seasonal)'}}
+# 표식 이름의 읽기는 바탕 이름 읽기에 꼬리 읽기를 붙인다(越路仮乗降場 こしじかりじょうこうじょう). 臨時駅의 「(臨)」은 표기 머리라 읽지 않는다.
+# 바탕 이름 읽기가 없으면 표식 이름도 일본어 표기 그대로(ja_as_is)다 (명세 결정 6, 2회차 종합 K14)
+MARK_KANA={'kari':'かりじょうこうじょう','rinji':''}
+# 표식 이름 꼬리(stop_status name)의 읽기. 고정 읽기다
+_MARK_FULL_KANA={'仮乗降場':'かりじょうこうじょう','臨時乗降場':'りんじじょうこうじょう','乗降場':'じょうこうじょう','仮停車場':'かりていしゃじょう','仮駅':'かりえき','臨時駅':'りんじえき'}
+# 표식 행 이름(stop_status name)의 꼬리가 그때의 정식 표기다. 일본어 표기와 읽기는 꼬리를 따른다(恋路仮停車場 → 恋路臨時乗降場 → (臨)恋路, 安芸浜崎仮停車場).
+# 꼬리가 없거나(〇〇駅) 臨時駅이면 표식 종류의 기본 표기(〇〇仮乗降場·(臨)〇〇)다. 한국어·영어는 출처 표기가 꼬리마다 따로 없어 표식 종류의 표기(가승강장·(임), temp.·seasonal) 그대로다
+# (4회차 chugoku_shikoku_1-008·009, 11회차 S1)
+_MARK_TAILS=('仮乗降場','臨時乗降場','乗降場','仮停車場','仮駅')
+def _mark_tail(name_):
+    m_=re.fullmatch(r'(.+?)(仮乗降場|臨時乗降場|乗降場|仮停車場|仮駅|臨時駅)',name_ or '')
+    return m_.group(2) if m_ and m_.group(2) in _MARK_TAILS else None
+_mark_tail_used=collections.Counter()
+_ssp=os.path.join(ROOT,'data','overrides','stop_status.json')
+def _pick_name(rows,line,day):
+    best=None;rank=9
+    for x in rows:
+        dated=bool(x.get('valid_from')) or (x.get('valid_to') not in (None,'ongoing'))
+        if x.get('line') and x['line']!=line:continue
+        if dated:
+            f=lohi(x.get('valid_from'))[0] if x.get('valid_from') else None
+            u=lohi(x['valid_to'])[1] if x.get('valid_to') not in (None,'ongoing') else None
+            if f and day<f:continue
+            if u and day>=u:continue
+        lv=(0 if dated else 1) if x.get('line') else (2 if dated else 3)
+        if lv<rank:best=x;rank=lv
+    return best
+_marked=[];_stop_mark=[];_own_marks=[]
+# 계통 한정 표식(stop_status의 route). 같은 노선의 다른 계통이 같은 노드에 서면(福知山線 본선과 尼崎港線의 尼崎) 노선 한정 행으로는 본선에도 붙는다.
+# 그런 행은 노선 한정 표(name·stop_mark)에 넣지 않고 계통 한정 표(name_route·stop_mark_route)에 따로 낸다. 앱이 그 표를 읽기 전에는 화면에 나오지 않는다
+_route_marked=[];_route_stop_mark=[]
+_stop_lines=collections.defaultdict(list)
+# 역·노선별 정차 기간의 처음 시작 원문과 마지막 끝 원문. 표식 기간은 이 안으로 자른다 (仮乗降場·臨時駅은 서는 동안만이다, 2회차 종합 K26)
+_stop_span={}
+for s in stops:
+    if s['is_stop']:
+        l_=routes[s['route_id']]['line']
+        _stop_lines[s['node_id']].append((l_,lohi(s.get('valid_from'))[0] or '0000',(lohi(s.get('valid_to'))[1] if s.get('valid_to') not in (None,'ongoing') else None) or '9999'))
+        _stop_lines[(s['node_id'],s['route_id'])].append((l_,lohi(s.get('valid_from'))[0] or '0000',(lohi(s.get('valid_to'))[1] if s.get('valid_to') not in (None,'ongoing') else None) or '9999'))
+        for k_ in ((s['node_id'],l_),(s['node_id'],s['route_id'])):
+            a_,b_=_stop_span.get(k_,(s.get('valid_from'),s.get('valid_to') or 'ongoing'))
+            if (lohi(s.get('valid_from'))[0] or '0000')<(lohi(a_)[0] or '0000'):a_=s.get('valid_from')
+            if _p_hi(s.get('valid_to') or 'ongoing')>_p_hi(b_):b_=s.get('valid_to') or 'ongoing'
+            _stop_span[k_]=(a_,b_)
+_MARK_NONE=[]
+for st_ in ovr('stop_status.json'):
+    nd_,kd_,f_,u_=st_['node'],st_['kind'],st_['from'],st_.get('to')
+    # 시작을 모르는 표식은 「끝 전에는 그랬다」로 둔다 (날짜 원칙)
+    if f_ and f_.startswith('XXXX'):f_=f"[..{AS_OF if u_ in (None,'ongoing') else _edge(u_,1)}]"
+    # source_patch로 더한 역(井川線 大加島)은 보정을 얹지 않는 생성 중 컴파일에는 없다
+    if nd_ not in nodes and _nopatch:continue
+    if nd_ not in nodes or kd_ not in MARK:err('stop_status_unknown',st_);continue
+    # 끝 해를 모르면 끝 없는 기간이 되어 오늘 화면에도 仮·臨이 붙는다 (재평가 ST4-01). 날짜를 넣어야 한다
+    if u_ and u_[:4]=='XXXX':err('stop_status_unknown_to',st_);continue
+    # line이 있으면 그 노선에서만 仮·臨이었다 (尼崎港線의 尼崎, 2회차 종합 U20). 없으면 그 기간에 서는 모든 노선이다
+    ol_=st_.get('line')
+    if ol_ and ol_ not in lines:
+        if _nopatch:continue
+        err('stop_status_line',st_);continue
+    # route가 있으면 그 계통에서만 仮·臨이었다(尼崎港線 尼崎: 본역과 다른 神崎乗降場→尼崎乗降場→尼崎臨時乗降場). 노선은 그 계통의 노선이다
+    ro_=st_.get('route')
+    if ro_:
+        if ro_ not in routes:
+            if _nopatch:continue
+            err('stop_status_route',st_);continue
+        if ol_ and ol_!=routes[ro_]['line']:err('stop_status_route',st_);continue
+        ol_=routes[ro_]['line']
+    sk_=(nd_,ro_) if ro_ else nd_
+    out_names_,out_marks_=(_route_marked,_route_stop_mark) if ro_ else (_marked,_stop_mark)
+    mine=[x for x in names if x['entity_type']=='node' and x['id']==nd_]
+    _m=re.fullmatch(r'(.+?)(仮乗降場|臨時乗降場|乗降場|仮停車場|仮駅|臨時駅)',st_.get('name') or '')
+    _nm0=len(out_marks_)
+    own_=_m.group(1) if _m and not any(znorm(_m.group(1))==znorm(re.sub(r'(仮乗降場|臨時乗降場|乗降場|仮停車場|仮駅|臨時駅|駅)$','',x['text'])) for x in mine if x['lang']=='ja') else None
+    if own_:_own_marks.append((nd_,st_['name']))
+    lo0_=lohi(f_)[0] or '0000-01-01';hi0_=lohi(u_)[1] if u_ not in (None,'ongoing') else '9999-12-31'
+    # 그 역에 서는 노선마다 둔다. 노선별 이름이 기간 이름보다 앞서므로 노선 없는 행으로는 덮이지 않는다
+    # 그 기간에 이 역에 서는 노선에만 단다 (재평가 ST4-25)
+    for ln_ in sorted({l for l,a,b in _stop_lines[sk_] if a<hi0_ and lo0_<b and (not ol_ or l==ol_)}):
+        # 표식 기간은 그 노선(계통 한정이면 그 계통) 정차 기간 안으로 자른다. 정차 시작 전·끝 뒤의 표식은 서지 않는 때라 뜻이 없다 (2회차 종합 K26)
+        sf_,su_=_stop_span[(nd_,ro_ or ln_)];f2_,u2_=f_,u_
+        if f2_ is None or (lohi(f2_)[0] or '0000')<(lohi(sf_)[0] or '0000'):f2_=sf_ if sf_ else f2_
+        if _p_hi(u2_ or 'ongoing')>_p_hi(su_):u2_=su_
+        lo_=lohi(f2_)[0] or '0000-01-01';hi_=lohi(u2_)[1] if u2_ not in (None,'ongoing') else '9999-12-31'
+        cuts=sorted({lo_,hi_}|{d for x in mine for d in ((lohi(x['valid_from'])[0] if x.get('valid_from') else None),(lohi(x['valid_to'])[1] if x.get('valid_to') not in (None,'ongoing') else None)) if d and lo_<d<hi_})
+        out_marks_.append((nd_,ln_,kd_,f2_,None if u2_ in (None,'ongoing') else u2_)+((ro_,) if ro_ else ()))
+        for a_,b_ in zip(cuts,cuts[1:]):
+            # 일본어 이름 행을 먼저 고르고 한국어·영어는 같은 이름 행(같은 노선·기간)에서 가져온다. 언어마다 따로 고르면
+            # 옛 이름 기간에 한국어·영어만 지금 이름이 된다(舟子仮乗降場 → Okawa-Dam-Koen (temp.)). 그 행이 없으면 일본어 표기 그대로 (2회차 종합 K26)
+            ja_=_pick_name([x for x in mine if x['lang']=='ja'],ln_,a_)
+            if not ja_:continue
+            # 표식 행의 이름(stop_status name)이 그 노드 이름 이력에 없는 그때의 乗降場 이름이면(小野田港北口乗降場, 노드 지금 이름 南小野田) 그 이름이 먼저다.
+            # 일본어는 적힌 이름 그대로, 한국어·영어는 바탕 이름에 표식을 붙이고 읽기가 없어 일본어 표기 그대로(ja_as_is)
+            if own_:
+                # 읽기는 사람이 확인한 옛 이름 읽기(old_names_kana)의 표식 이름 전체 또는 바탕 이름에서만 가져온다. 바탕 읽기 + 표식 읽기(かりじょうこうじょう)는
+                # 두 쪽 모두 근거가 있는 합성이다(R 갈래 지적: 小野田港北口乗降場, 9회차 N). 없으면 일본어 표기 그대로
+                _ok_=_LATE_KANA.get(nd_+'|'+st_['name']);_ob_=_LATE_KANA.get(nd_+'|'+own_)
+                _ok_=_ok_ or ((_ob_+_MARK_FULL_KANA.get(st_['name'][len(own_):],'')) if _ob_ and st_['name'][len(own_):] in _MARK_FULL_KANA else None)
+                # 표식 이름 전체 읽기만 있으면(日赤前仮乗降場 → …かりじょうこうじょう) 끝의 표식 읽기를 떼어 바탕 읽기로 쓴다. 한국어·영어가 일본어 표기로 남지 않게 (5회차 2026-11-24)
+                if _ok_ and not _ob_ and _MARK_FULL_KANA.get(st_['name'][len(own_):]) and _ok_.endswith(_MARK_FULL_KANA[st_['name'][len(own_):]]):_ob_=_ok_[:-len(_MARK_FULL_KANA[st_['name'][len(own_):]])] or None
+                # 전체 이름 열쇠에 바탕 읽기만 든 경우(日赤前仮乗降場: にっせきまえ)는 바탕 읽기로 보고 표식 읽기를 붙여 합성한다
+                elif _ok_ and not _ob_ and _MARK_FULL_KANA.get(st_['name'][len(own_):]):_ob_=_ok_;_ok_=_ok_+_MARK_FULL_KANA[st_['name'][len(own_):]]
+                for lang_,fmt_ in MARK[kd_].items():
+                    if _ok_ and _ob_ and lang_!='ja':
+                        import ko as _ko2,en_rules as _en2
+                        t_=fmt_.format(_ko2.station(_ob_,own_) if lang_=='ko' else (_en2.fix_station(own_,_ob_,_en2.station_reading(_ob_,own_),{}) or _en2.station_reading(_ob_,own_)))
+                        out_names_.append(dict(entity_type='node',id=nd_,lang=lang_,text=t_,kana=None,source='rule',line=ln_,valid_from=a_,valid_to=None if b_=='9999-12-31' else b_,**({'route':ro_} if ro_ else {})))
+                        continue
+                    out_names_.append(dict(entity_type='node',id=nd_,lang=lang_,text=st_['name'] if lang_=='ja' else fmt_.format(own_),kana=_ok_ if lang_=='ja' else None,source=('rule' if _ok_ and lang_=='ja' else 'ja_as_is'),line=ln_,valid_from=a_,valid_to=None if b_=='9999-12-31' else b_,**({'route':ro_} if ro_ else {})))
+                continue
+            key_=(ja_.get('line'),ja_.get('valid_from'),ja_.get('valid_to'))
+            tail_=_mark_tail(st_.get('name'))
+            if tail_:_mark_tail_used[tail_]+=1
+            for lang_,fmt_ in MARK[kd_].items():
+                if lang_=='ja' and tail_:fmt_='{}'+tail_
+                if lang_=='ja':base_=ja_
+                else:base_=next((x for x in mine if x['lang']==lang_ and (x.get('line'),x.get('valid_from'),x.get('valid_to'))==key_),None) or (None if (ja_.get('line') or ja_.get('valid_from') or ja_.get('valid_to') not in (None,'ongoing')) else _pick_name([x for x in mine if x['lang']==lang_],ln_,a_)) or dict(text=ja_['text'],source='ja_as_is')
+                if lang_=='ja':
+                    # 고른 이름 행에 읽기가 없으면 같은 노드 같은 글자 행의 읽기(같은 역 같은 이름)를 쓴다. 바탕 읽기 + 표식 읽기 합성 (R 갈래 지적: 舟子仮乗降場, 9회차 N)
+                    _bk_=ja_.get('kana') or next((x.get('kana') for x in mine if x['lang']=='ja' and x['text']==ja_['text'] and x.get('kana')),None)
+                    kana_=_bk_+(_MARK_FULL_KANA[tail_] if tail_ else MARK_KANA[kd_]) if _bk_ else None
+                    src_='rule' if kana_ else 'ja_as_is'
+                else:
+                    kana_=None;src_='ja_as_is' if base_.get('source')=='ja_as_is' else 'rule'
+                    # 같은 글자 행의 읽기로 일본어 읽기가 생겼으면 한국어·영어도 그 읽기로 규칙 표기한다
+                    if src_=='ja_as_is' and _bk_:
+                        import ko as _ko2,en_rules as _en2
+                        _bt_=ja_['text']
+                        base_=dict(text=_ko2.station(_bk_,_bt_) if lang_=='ko' else (_en2.fix_station(_bt_,_bk_,_en2.station_reading(_bk_,_bt_),{}) or _en2.station_reading(_bk_,_bt_)));src_='rule'
+                out_names_.append(dict(entity_type='node',id=nd_,lang=lang_,text=fmt_.format(base_['text']),kana=kana_,source=src_,line=ln_,valid_from=a_,valid_to=None if b_=='9999-12-31' else b_,**({'route':ro_} if ro_ else {})))
+    # 어느 노선에도 표식을 달지 못한 행은 노드를 옛 자리로 나눈 뒤 새 노드에 남았거나 서지 않은 때의 것이다
+    if len(out_marks_)==_nm0:_MARK_NONE.append((nd_,kd_,f_,u_))
+names+=_marked
+_wt_c1_overrides.names=names  # 구획 1(c1_overrides)의 함수가 이 이름을 나중에 읽는다
+if _MARK_NONE and not _nopatch:
+    for x in _MARK_NONE:err('stop_status_unused',x)
+for b_ in BUS:
+    for lang_,text_ in b_['names'].items():names.append(dict(entity_type='line',id=b_['line'],lang=lang_,text=text_,source='hand'))
+print('仮乗降場·臨時駅 기간 이름',len(_marked),'계통 한정',len(_route_marked),'표식 행 이름이 먼저',_own_marks,'꼬리 표기',dict(_mark_tail_used))
+# 지금 이름의 한국어·영어(아래 ja_as_is 그물이 씀). 읽기를 모르는 옛 역 이름의 「지금 이름 (당시 옛 표기)」 병기(사용자 결정 2026-11-08)는 10회차 조사 4차에 없앴다.
+# 추정 읽기는 쓰지 않는다 (사용자 결정 19)
+_base={(x['id'],x['lang']):x['text'] for x in names if x['entity_type']=='node' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+_dated={(x['id'],x['lang'],x.get('valid_to')) for x in names if x['entity_type']=='node' and not x.get('line') and x.get('valid_to')}
+# 지금 영어 이름이 공식 번역형(赤十字病院前 Red Cross Hospital)이면 그 시절에는 없던 이름이다. 병기 앞부분은 지금 이름의 읽기 꼴(Sekijuji-byoin-mae)로 둔다 (5회차 2026-11-26)
+_jn0={x['id']:(x['text'],x.get('kana')) for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+for (i_,l_),t_ in list(_base.items()):
+    if l_!='en' or i_ not in _jn0 or not _jn0[i_][1]:continue
+    j_,k_=_jn0[i_]
+    if _enrE._translated_base(t_,j_):
+        r_=_enrE.station_reading(_enrE.plainkana(k_),_enrE.plainja(j_));_base[(i_,l_)]=_enrE.fix_station(_enrE.plainja(j_),_enrE.plainkana(k_),r_,{}) or r_
+# 10회차 조사 4차(사용자 지시 2026-12-07): 앱 화면에 언어가 섞이면 안 된다. 「(당시 沼崎)」 병기를 없앴다. 읽기를 끝내 못 찾은 옛 이름은
+# 이름 표를 쓰기 바로 전 그물(아래 「기간 이름 가운데 읽기가 없어」)이 이름 행에서 빼고 찾기 별칭(old_title, 일본어만)으로 남긴다.
+# 그 사이 규칙(정차 시작 전에 끝난 이름 거르기 등)이 먼저 거른 이름은 별칭도 되지 않는다
+# 노선 전체의 옛 이름(line_history kind=name)은 생성기(gen_source)가 data/source 이름에 넣는다
+# 일본 사이트를 끝까지 뒤져도 읽기가 없는 역은 한국어·영어 화면에도 일본어 표기를 그대로 보인다 (사용자 결정 2026-11-08, redesign §4-6).
+# 마지막 수단이라 출처를 ja_as_is로 남겨 읽기를 찾으면 바로 갈아 끼운다
+_asis=[]
+for x in names:
+    if x['entity_type']!='node' or x['lang']!='ja' or x.get('line') or x.get('valid_from') or x.get('valid_to'):continue
+    for lang_ in ('ko','en'):
+        if (x['id'],lang_) not in _base:
+            _asis.append(dict(entity_type='node',id=x['id'],lang=lang_,text=x['text'],source='ja_as_is'));_base[(x['id'],lang_)]=x['text']
+names+=_asis
+_wt_c1_overrides.names=names  # 구획 1(c1_overrides)의 함수가 이 이름을 나중에 읽는다
+print('읽기 없어 일본어 표기',len(_asis))
+# 노드 분리(node_split)로 끝 역이 컴파일에서 생긴 계통은 영어 이름 생성기(gen_en_names)가 못 본다. 끝 역의 지금 영어 이름으로 채운다.
+# 한국어도 같다: 계통 이름은 gen_source가 만드는데, 그 뒤 단계(source_patch·node_fix)에서 한국어가 생긴 끝 역(近鉄 諏訪)은 빠진다.
+# 읽기가 없어 일본어 표기 그대로(ja_as_is)인 끝 역(신호장·분기점·연결선 끝)은 쓰지 않는다. 섞인 이름(三岐朝明信号所~Nishi-Fujiwara)이 된다
+_rfill=collections.Counter()
+for lang_ in ('ko','en'):
+    _rl={x['id'] for x in names if x['entity_type']=='route' and x['lang']==lang_}
+    _nl={x['id']:x['text'] for x in names if x['entity_type']=='node' and x['lang']==lang_ and x.get('source')!='ja_as_is' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+    for r_ in routes.values():
+        if r_['id'] in _rl or not any(x['entity_type']=='route' and x['id']==r_['id'] for x in names):continue
+        a_,b_=_nl.get(r_.get('from')),_nl.get(r_.get('to'))
+        if a_ and b_:names.append(dict(entity_type='route',id=r_['id'],lang=lang_,text=f'{a_}~{b_}',source='rule'));_rfill[lang_]+=1
+# 그래도 이름이 없는 계통은 끝 역이 숨은 노드(신호소·분기점·연결선 갈래)다. 계통 읽기(kana_fix.json)로 양쪽을 규칙 표기한다.
+# 같은 표기·같은 읽기의 공개 역 이름(나무위키·위키데이터)이 있으면 그 이름을 쓰고, 신호소·분기점 꼬리와 （○○方）·（通過） 주석은 번역한다
+# 나무위키 표(data/imports)는 깨끗한 체크아웃에 없다. 빌드마다 같은 이름이 나오게 규칙 표기만 쓴다
+import ko as _ko,en_rules as _en
+_kf0=ovr('kana_fix.json')
+_jk={}
+for x in names:
+    if x['entity_type']=='node' and x['lang']=='ja' and x.get('kana') and not x.get('line') and not x.get('valid_from') and not x.get('valid_to'):_jk.setdefault((x['text'],x['kana']),x['id'])
+_bn={(x['id'],x['lang']):x['text'] for x in names if x['entity_type']=='node' and x['lang'] in ('ko','en') and x.get('source')!='ja_as_is' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+_TAIL={'信号所':('しんごうじょ',' 신호소',' Signal'),'信号場':('しんごうじょう',' 신호장',' Signal'),'分岐点':('ぶんきてん',' 분기점',' Junction'),'接続点':('せつぞくてん',' 접속점',' Junction')}
+def _side(lang_,j,k):
+    m_=re.fullmatch(r'(.+?)（(.+)）',j);mk=re.fullmatch(r'(.+?)（(.+)）',k)
+    if m_ and mk:
+        b=_side(lang_,m_.group(1),mk.group(1));a,ak=m_.group(2),mk.group(2)
+        if b is None:return None
+        if a=='通過':return b+(' (통과)' if lang_=='ko' else ' (through)')
+        if a.endswith('方') and ak.endswith('がた'):
+            p=_side(lang_,a[:-1],ak[:-2]);return None if p is None else b+(f' ({p} 방면)' if lang_=='ko' else f' ({p} side)')
+        p=_side(lang_,a,ak);return None if p is None else b+f' ({p})'
+    if re.search('[（）()]',j+k):return None
+    i_=_jk.get((j,k))
+    if i_ and (i_,lang_) in _bn:return _bn[(i_,lang_)]
+    for t_,(tk,tko,ten) in _TAIL.items():
+        if j.endswith(t_) and k.endswith(tk) and len(j)>len(t_):
+            b=_side(lang_,j[:-len(t_)],k[:-len(tk)]);return None if b is None else b+(tko if lang_=='ko' else ten)
+    return _ko.station(k,j) if lang_=='ko' else _en.station_reading(k,j)
+for lang_ in ('ko','en'):
+    _rl={x['id'] for x in names if x['entity_type']=='route' and x['lang']==lang_}
+    for x in [x for x in names if x['entity_type']=='route' and x['lang']=='ja' and not x.get('valid_from') and not x.get('valid_to')]:
+        f_=_kf0.get('route:'+x['id'])
+        if x['id'] in _rl or not f_ or f_['text']!=x['text'] or x['text'].count('～')!=1 or f_['kana'].count('～')!=1:continue
+        s_=[_side(lang_,j,k) for j,k in zip(x['text'].split('～'),f_['kana'].split('～'))]
+        if None in s_:continue
+        names.append(dict(entity_type='route',id=x['id'],lang=lang_,text='~'.join(s_),source='rule'));_rl.add(x['id']);_rfill[lang_+'_kana']+=1
+# 마지막 수단: 끝 역이 읽기가 없어 일본어 표기 그대로(ja_as_is)인 계통(旅館 鋼索 浦島～乙姫, 境線 米子～船着場)은 끝 역의 화면 이름 그대로 잇고 출처를 ja_as_is로 남긴다
+for lang_ in ('ko','en'):
+    _rl={x['id'] for x in names if x['entity_type']=='route' and x['lang']==lang_}
+    _al={x['id']:x['text'] for x in names if x['entity_type']=='node' and x['lang']==lang_ and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+    _as1={x['id'] for x in names if x['entity_type']=='node' and x['lang']==lang_ and x.get('source')=='ja_as_is' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+    for r_ in routes.values():
+        if r_['id'] in _rl or not any(x['entity_type']=='route' and x['id']==r_['id'] for x in names):continue
+        a_,b_=_al.get(r_.get('from')),_al.get(r_.get('to'))
+        if a_ and b_ and (r_.get('from') in _as1 or r_.get('to') in _as1):
+            names.append(dict(entity_type='route',id=r_['id'],lang=lang_,text=f'{a_}~{b_}',source='ja_as_is'));_rfill[lang_+'_asis']+=1
+print('계통 한국어·영어 이름 채움',dict(_rfill))
+# 노선 한정 이름은 그 노선에 서는 노드에만 뜻이 있다. 그 노선 어느 계통에도 서지 않는 노드에 붙은 노선 한정 이름(노리츠부시 표 대응이 다른 역을 묶어 생긴
+# インテック本社前의 JR 富山港線 「富山口」)은 쓰이지 않고 검색에서 엉뚱한 역을 찾게 하므로 뺀다 (3회차 chubu_3-17, 감사 K90, 9회차 N)
+_LSTOP={(s_['node_id'],routes[s_['route_id']]['line']) for s_ in stops if s_['is_stop'] and s_['route_id'] in routes}
+_LUN=sorted({(x['id'],x['line'],x['text']) for x in names if x['entity_type']=='node' and x.get('line') and x['lang']=='ja' and (x['id'],x['line']) not in _LSTOP})
+names=[x for x in names if not (x['entity_type']=='node' and x.get('line') and (x['id'],x['line']) not in _LSTOP)]
+_wt_c1_overrides.names=names  # 구획 1(c1_overrides)의 함수가 이 이름을 나중에 읽는다
+print('노선에 서지 않는 노드의 노선 한정 이름 뺌',len(_LUN),_LUN[:20])
+# 끝난 노선(폐지·이관으로 노선 영업이 모두 끝남)의 역 이름은 그 노선의 마지막 날 이름이다 (DESIGN §8 입력 화면 「날짜 모름이면 지금 또는 종료 직전」, §14.2 조회 순서).
+# 날짜 모름·오늘 화면은 기간 없는 노선 한정 이름 > 지금 이름 순이라, 한 계통 안에 노선 한정 옛 이름과 지금 이름이 섞이지 않게
+# 그 역의 마지막 정차 날(노선 끝·정차 끝 가운데 이른 날의 전날)에 쓰던 옛 이름이 지금 이름과 다르면 기간 없는 노선 한정 이름으로 둔다(越美南線 美濃立花·美濃関, 神岡線 神岡口, 能登線 真脇, 会津線 会津高原).
+# 노선 한정 이름은 기본 기간 이름보다 앞서므로(§14.2) 그대로 두면 그 노선 영업 중의 다른 옛 이름(美濃立花 전의 板取口)을 가린다. 그래서 그 노선 정차 기간에 걸친
+# 다른 기간 이름은 같은 기간의 노선 한정 기간 행으로 함께 둔다(노선 고유 + 날짜가 가장 앞섬). 기간 이름이 없는 틈은 지금 이름이 그때 이름이라 그 틈도 노선 한정 기간 행으로 둔다.
+# 한국어·영어는 그 기간의 기본 행(나무위키·규칙, 읽기가 없으면 「(당시 …)」 병기) 그대로 옮긴다. 읽기가 없는 옛 이름은 일본어 행을 일본어 표기 그대로(ja_as_is)로 둔다
+# (3회차 chubu_1-018·chubu_2-20·tohoku_1-018, 9회차 N 설계 판단: 감사 K14는 노선 한정 기간 행으로 덮인 옛 이름을 가림으로 보지 않는다)
+def _p_rng(x):
+    return (lohi(x.get('valid_from'))[0] or '0000-01-01') if x.get('valid_from') else '0000-01-01',(lohi(x['valid_to'])[0] or '9999-12-31') if x.get('valid_to') not in (None,'ongoing') else '9999-12-31'
+def _last_line_names():
+    _lend=collections.defaultdict(list)
+    for a_ in attr:_lend[a_['line_id']].append(a_['valid_to'])
+    ended={l_:max(lohi(v_)[0] or '0000' for v_ in vs) for l_,vs in _lend.items() if all(v_ not in (None,'ongoing') for v_ in vs)}
+    span={}
+    for s_ in stops:
+        if not s_['is_stop'] or s_['route_id'] not in routes:continue
+        l_=routes[s_['route_id']]['line']
+        if l_ not in ended:continue
+        f_=lohi(s_['valid_from'])[0] or '0000-01-01' if s_.get('valid_from') else '0000-01-01'
+        t_=(lohi(s_['valid_to'])[0] or '9999-12-31') if s_['valid_to'] not in (None,'ongoing') else '9999-12-31'
+        k_=(s_['node_id'],l_);o_=span.get(k_)
+        span[k_]=(min(o_[0],f_),max(o_[1],t_)) if o_ else (f_,t_)
+    have=set();cur={};per=collections.defaultdict(list)
+    for x in names:
+        if x['entity_type']!='node':continue
+        if x.get('line'):
+            if not x.get('valid_from') and not x.get('valid_to'):have.add((x['id'],x['line']))
+            continue
+        if not x.get('valid_from') and not x.get('valid_to'):cur.setdefault((x['id'],x['lang']),x)
+        elif x.get('valid_to'):per[x['id']].append(x)
+    out=[];miss=[];cp=0
+    # 그 노선 계통 위에 있는 공개 노드(서는 역과 이관 뒤 새 역처럼 이 노선은 서지 않고 이어받은 노선만 서는 숨은 노드). 날짜 모름 화면에 함께 나온다
+    _pub=set();_on=collections.defaultdict(set)
+    for s_ in stops:
+        if s_['is_stop']:_pub.add(s_['node_id'])
+        if s_['route_id'] in routes:_on[routes[s_['route_id']]['line']].add(s_['node_id'])
+    for (n_,l_),(f0,t0) in sorted(span.items()):
+        if (n_,l_) in have or (n_,'ja') not in cur:continue
+        end_=min(ended[l_],t0)
+        if not re.fullmatch(r'\d{4}-\d\d-\d\d',end_):continue
+        day=(_dt0.date.fromisoformat(end_)-_dt0.timedelta(days=1)).isoformat()
+        pj=[x for x in per[n_] if x['lang']=='ja']
+        hit=[x for x in pj if _p_rng(x)[0]<=day<_p_rng(x)[1]]
+        if len(hit)!=1 or hit[0]['text']==cur[(n_,'ja')]['text']:continue
+        h=hit[0];hk_=(h.get('valid_from'),h.get('valid_to'))
+        # 마지막 날 이름이 같은 노선 계통의 다른 공개 노드의 지금 이름과 같으면(越美南線: JR 木尾 = 지금 母野, 이관 뒤 새 역 木尾) 날짜 모름 화면에 같은 이름 두 줄이 된다.
+        # 같은 이름 두 노드는 기록 저장 노드를 이름으로 가를 수 없으므로 이 노드는 지금 이름으로 둔다. 날짜가 있으면 기간 이름(木尾 1956–1986)이 그대로 나온다 (4회차 chubu_1-007, 11회차 S1)
+        col_=sorted(m_ for m_ in _on[l_] if m_!=n_ and m_ in _pub and (cur.get((m_,'ja')) or {}).get('text')==h['text'])
+        if col_:_LLN_COL.append((l_,n_,h['text'],col_[0]));continue
+        rows=[]
+        for lg in ('ja','ko','en'):
+            y=h if lg=='ja' else next((x for x in per[n_] if x['lang']==lg and (x.get('valid_from'),x.get('valid_to'))==hk_),None)
+            if not y:break
+            # 읽기 없는 옛 이름의 한국어·영어 병기 「지금 이름 (당시 옛 표기)」는 병기 규칙 행(출처 rule) 그대로 옮긴다
+            _then_=lg!='ja' and re.search(r' \((당시|then) .+\)$',y['text'] or '')
+            rows.append(dict(entity_type='node',id=n_,lang=lg,text=y['text'],kana=y.get('kana') if lg=='ja' else None,source=(y.get('source') if _then_ else 'rule:line_last_name' if lg!='ja' or y.get('kana') else 'ja_as_is'),line=l_))
+        if len(rows)<3:miss.append((l_,n_,h['text']));continue
+        out+=rows
+        # 그 노선 정차 기간에 걸친 다른 기간 이름은 노선 한정 기간 행으로
+        cov=[]
+        for x in per[n_]:
+            a_,b_=_p_rng(x)
+            if x['lang']=='ja':cov.append((a_,b_))
+            if (x.get('valid_from'),x.get('valid_to'))==hk_ or not (a_<end_ and f0<b_):continue
+            out.append(dict(x,line=l_,source=(x.get('source') if x['lang']!='ja' or x.get('kana') else 'ja_as_is')));cp+=1
+        # 기간 이름이 덮지 않는 틈은 지금 이름의 때다
+        cov=sorted(cov);gaps=[];c_=f0
+        for a_,b_ in cov:
+            if a_>c_ and c_<end_:gaps.append((c_,min(a_,end_)))
+            c_=max(c_,b_)
+        if c_<end_:gaps.append((c_,end_))
+        for a_,b_ in gaps:
+            if a_<='0000-01-01' and b_<=f0:continue
+            for lg in ('ja','ko','en'):
+                y=cur.get((n_,lg))
+                if not y:continue
+                out.append(dict(entity_type='node',id=n_,lang=lg,text=y['text'],kana=y.get('kana') if lg=='ja' else None,source=(y.get('source') if lg!='ja' or y.get('kana') else 'ja_as_is'),line=l_,valid_from=None if a_<='0000-01-01' else a_,valid_to=b_));cp+=1
+    return out,miss,cp
+LLN_ON=True
+_LLN_COL=[]
+_LLN,_LLN_MISS,_LLN_CP=_last_line_names() if LLN_ON else ([],[],0)
+names.extend(_LLN)
+# 끝난 노선 계통의 이름(양 끝 역 이름)도 그 노선 마지막 날 이름으로 다시 잇는다 (丸岡線 本丸岡～西長田, 지금 이름 西長田ゆりの里가 아님)
+# 읽기 없는 옛 이름의 병기(「(당시 …)」)는 계통 이름에 쓰지 않고 지금 이름으로 잇는다
+_lln={(x['id'],x['line'],x['lang']):x['text'] for x in names if x['entity_type']=='node' and x.get('line') and not x.get('valid_from') and not x.get('valid_to') and not re.search(r' \((당시|then) .+\)$',x['text'] or '')}
+_llk={(x['id'],x['line']):x.get('kana') for x in names if x['entity_type']=='node' and x.get('line') and x['lang']=='ja' and not x.get('valid_from') and not x.get('valid_to')}
+_cur_n={(x['id'],x['lang']):x['text'] for x in names if x['entity_type']=='node' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+_cur_k={x['id']:x.get('kana') for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+_rn=0;_RRN=set()
+for x in (names if LLN_ON else []):
+    if x['entity_type']!='route' or x.get('valid_from') or x.get('valid_to') or x['id'] not in routes:continue
+    r_=routes[x['id']];l_=r_['line'];sep='～' if x['lang']=='ja' else '~'
+    a_,b_=r_.get('from'),r_.get('to')
+    if (a_,l_,x['lang']) not in _lln and (b_,l_,x['lang']) not in _lln:continue
+    ca,cb=_cur_n.get((a_,x['lang'])),_cur_n.get((b_,x['lang']))
+    if not ca or not cb or x['text']!=f'{ca}{sep}{cb}':continue
+    x['text']=f"{_lln.get((a_,l_,x['lang']),ca)}{sep}{_lln.get((b_,l_,x['lang']),cb)}";_rn+=1;_RRN.add(x['id'])
+    if x['lang']=='ja':
+        ka=_llk.get((a_,l_)) if (a_,l_,'ja') in _lln else _cur_k.get(a_);kb=_llk.get((b_,l_)) if (b_,l_,'ja') in _lln else _cur_k.get(b_)
+        x['kana']=f'{ka}～{kb}' if ka and kb else None
+print('끝난 노선 계통 이름을 마지막 날 이름으로',_rn)
+# 노선·회사·계통의 읽기 (data/overrides/kana_fix.json, 위키 첫 문장의 읽기). 표시 이름이 바뀌면 읽기도 다시 봐야 하므로 멈춘다
+_kf=ovr('kana_fix.json')
+_kh=set()
+# 계통 이름의 읽기 규칙 (docs/research/audit9-override-rules-design.md D1): 계통의 일본어 이름이 「시작 노드 이름～끝 노드 이름」이면 읽기는 「시작 노드 읽기～끝 노드 읽기」다.
+# kana_fix.json의 route 행이 있으면 그 값이 이긴다(이름 토막이 끝 노드 이름과 다른 계통, 계통 읽기와 노드 읽기가 다른 계통). 규칙 값과 같은 route 행은 멈춘다
+_rkn=0
+for x in names:
+    k_=x['entity_type']+':'+x['id']
+    if x['lang']!='ja':continue
+    if x['entity_type']=='route' and not x.get('valid_from') and not x.get('valid_to') and x['id'] in routes and x['id'] not in _RRN:
+        a_,b_=routes[x['id']].get('from'),routes[x['id']].get('to')
+        rule_=f'{_cur_k[a_]}～{_cur_k[b_]}' if _cur_k.get(a_) and _cur_k.get(b_) and x['text']==f"{_cur_n.get((a_,'ja'))}～{_cur_n.get((b_,'ja'))}" else None
+        if k_ in _kf:
+            # 규칙이 낼 수 있는 이름(양 끝 역 이름을 이은 꼴)에는 행을 두지 않는다. 같은 값이면 군더더기, 다른 값이면 역 읽기와 맞서는 사본이다 (9-2회차 사용자 결정 2-1: 역 읽기를 고치면 계통 읽기도 따라간다)
+            if not _nopatch and rule_ and _kf[k_]['text']==x['text']:err('kana_fix_rule_same' if _kf[k_]['kana']==rule_ else 'kana_fix_rule_conflict',k_)
+        elif rule_:
+            if x.get('kana')!=rule_:_rkn+=1
+            x['kana']=rule_;continue
+    if k_ not in _kf:continue
+    # 끝난 노선 계통 이름을 마지막 날 이름으로 다시 이은 것은 그 옛 이름들의 읽기로 이미 읽기를 정했다
+    if x['entity_type']=='route' and x['id'] in _RRN:_kh.add(k_);continue
+    if _kf[k_]['text']==x['text']:x['kana']=_kf[k_]['kana'];_kh.add(k_);continue
+    # 사업자 머리를 붙인 노선 이름(위 머리 맞춤)은 읽기 앞에도 머리 읽기(hand_tables PREFIX_KANA)를 붙인다
+    _p=x['text'][:-len(_kf[k_]['text'])] if x['entity_type']=='line' and x['text'].endswith(_kf[k_]['text']) else None
+    if _p and _p in PREFIX_KANA:x['kana']=PREFIX_KANA[_p]+_kf[k_]['kana'];_kh.add(k_)
+for k_ in sorted(set(_kf)-_kh):
+    if not _nopatch:err('kana_fix_unused',(k_,_kf[k_]['text']))
+print('계통 이름 읽기를 끝 노드 읽기로',_rkn)
+db=sqlite3.connect(np_);_DB='names';_WROTE=set()
+_wt_c4_write._DB=_DB  # 구획 4(c4_write)의 함수가 이 이름을 나중에 읽는다
+_wt_c4_write._WROTE=_WROTE  # 구획 4(c4_write)의 함수가 이 이름을 나중에 읽는다
+_wt_c4_write.db=db  # 구획 4(c4_write)의 함수가 이 이름을 나중에 읽는다
+WARN['line_last_name_no_kana']=_LLN_MISS
+WARN['line_last_name_collide']=_LLN_COL
+print('끝난 노선 마지막 날 이름이 같은 계통 다른 역 지금 이름과 같아 지금 이름으로 둠',len(_LLN_COL),_LLN_COL[:10])
+print('끝난 노선의 마지막 날 이름(노선 전용)',sum(1 for x in _LLN if x['lang']=='ja' and not x.get('valid_from') and not x.get('valid_to')),'노선 한정 기간 행',_LLN_CP,'못 만듦',len(_LLN_MISS))
+WARN['line_unused_name']=_LUN
+# 옛 이름 기간 행의 글자가 지금 이름과 같고 읽기도 같으면(읽기가 없으면 같은 것으로 봄) 그 기간은 이름이 바뀐 것이 아니다. 기간 행과 그 기간의 한국어·영어 병기 행을 만들지 않는다.
+# 같은 글자에 읽기만 바뀐 역(苅田 かりた→かんだ, 2회차 결정 U13)은 남는다 (3회차 kyushu_1-010, 8회차 W1b)
+_cur_ja={}
+for x in names:
+    if x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to'):_cur_ja.setdefault((x['entity_type'],x['id']),x)
+_same_per=set();_kmove=[]
+for x in names:
+    if x['lang']!='ja' or x.get('line') or not (x.get('valid_from') or x.get('valid_to')):continue
+    c_=_cur_ja.get((x['entity_type'],x['id']))
+    if c_ and c_['text']==x['text'] and (not x.get('kana') or not c_.get('kana') or x['kana']==c_['kana']):
+        _same_per.add((x['entity_type'],x['id'],x.get('valid_from'),x.get('valid_to')))
+        # 빼는 기간 행에만 읽기가 있으면 같은 글자 지금 이름의 읽기다(같은 노드의 자기 이름). 지금 이름에 옮기고, 읽기가 없어 일본어 표기 그대로(ja_as_is)이던
+        # 한국어·영어도 그 기간 행의 것으로 바꾼다 (京阪 別所 옛 자리: 1940–1967 「別所 べっしょ」 행을 빼며 지금 이름 別所가 읽기 없이 남던 것, 10회차 G1 kinki_1-08)
+        if x.get('kana') and not c_.get('kana'):c_['kana']=x['kana'];_kmove.append((x['entity_type'],x['id'],x.get('valid_from'),x.get('valid_to')))
+_kmv_set=set(_kmove);_kmv_alt={}
+for x in names:
+    if x['lang'] in ('ko','en') and not x.get('line') and (x['entity_type'],x['id'],x.get('valid_from'),x.get('valid_to')) in _kmv_set:_kmv_alt[(x['entity_type'],x['id'],x['lang'])]=x
+for x in names:
+    if x['lang'] in ('ko','en') and not x.get('line') and not x.get('valid_from') and not x.get('valid_to') and x.get('source')=='ja_as_is':
+        y_=_kmv_alt.get((x['entity_type'],x['id'],x['lang']))
+        if y_:x['text']=y_['text'];x['source']=y_.get('source') or 'rule'
+print('뺀 같은 이름 기간 행의 읽기를 지금 이름으로',len(_kmove),_kmove[:10])
+_n0=len(names)
+names=[x for x in names if x.get('line') or (x['entity_type'],x['id'],x.get('valid_from'),x.get('valid_to')) not in _same_per]
+_wt_c1_overrides.names=names  # 구획 1(c1_overrides)의 함수가 이 이름을 나중에 읽는다
+print('지금 이름과 같은 옛 이름 기간 행 뺌',len(_same_per),'행',_n0-len(names))
+REPORT_SAME_PER=sorted(_same_per,key=str)
+# 지금 이름으로 바뀐 옛 이름은 마지막 영업일 전에 끝난다 (사용자 결정 2026-12-04 5, 10회차 W5).
+# 폐역의 기간 이름 가운데 끝을 범위로만 알고 그 범위가 마지막 정차일까지 닿는 것은, 그 글자가 역의 기본 이름(지금 이름)과 다르면 기본 이름으로 바뀐 날이
+# 폐역 전이다: 영업이 끝난 역의 이름은 바뀌지 않는다. 그 범위의 끝(가장 늦은 날)을 마지막 영업일로 줄인다. 그러면 아래 「마지막 날 이름」으로 늘이지 않고,
+# 앱의 그날 이름 규칙(period.dart nameEndDay: 정해지지 않은 넓은 범위면 가장 이른 날부터 뒤 이름)에 따라 기본 이름이 된다.
+# 끝이 하루로 정해진 이름(그 날짜가 근거), 정차 끝의 범위를 그대로 물려받은 이름(범위의 가장 이른 날이 정차 끝보다 이르지 않음: 폐역 때문에 끝난 이름),
+# 표식 이름(기본 이름 + 仮乗降場 등 꼬리), 폐역 뒤에도 다른 것으로 남는 노드(아래 규칙과 같은 조건)는 그대로다
+_CLIPNM=[]
+_bja0={x['id']:x['text'] for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+_clipk={}
+for x in names:
+    if x['entity_type']!='node' or x['lang']!='ja':continue
+    x_=x['id'];b_=_NLAST.get(x_);v_=x.get('valid_to')
+    if not b_ or b_>='9999' or v_ in (None,'ongoing') or x_ not in _bja0:continue
+    lo_,hi_=lohi(v_)
+    if not lo_ or not hi_ or lo_==hi_:continue
+    lasthi_=_NLASTHI.get(x_) or b_
+    if hi_<max(b_,lasthi_) or lo_>=b_:continue
+    if (nodes.get(x_) or {}).get('kind') in ('signal','junction','pref_boundary') or _SIGW.search(_bja0[x_]):continue
+    if any(a_>=b_ and k_!='none' for a_,_,k_ in _IDENT.get(x_,())):continue
+    if x['text']==_bja0[x_] or (x['text'].startswith(_bja0[x_]) and STOP_TAIL.fullmatch(x['text'][len(_bja0[x_]):])):continue
+    # 마지막 영업일 = 정차 끝(첫 무효일)의 가장 늦은 날의 전날
+    last_=(_dt0.date.fromisoformat(lasthi_)-_dt0.timedelta(days=1)).isoformat()
+    left_=v_[1:v_.index('..')] if v_.startswith('[') and '..' in v_ else v_
+    _clipk[(x_,x.get('line'),x.get('valid_from'),v_)]=f'[{left_}..{last_}]'
+for x in names:
+    k_=(x['id'],x.get('line'),x.get('valid_from'),x.get('valid_to'))
+    if x['entity_type']=='node' and k_ in _clipk:
+        if x['lang']=='ja':_CLIPNM.append((x['id'],x['text'],x.get('line'),x.get('valid_from'),x['valid_to'],_clipk[k_],_bja0[x['id']]))
+        x['valid_to']=_clipk[k_]
+print('지금 이름으로 바뀐 옛 이름의 끝을 마지막 영업일로',len(_CLIPNM),_CLIPNM[:12])
+os.makedirs(os.path.join(ROOT,'data','candidates'),exist_ok=True)  # 깨끗한 복제본(CI)에는 추적 밖 폴더가 없다
+json.dump([dict(node=a,text=b,line=c,valid_from=d,valid_to_old=e,valid_to_new=f,current=g) for a,b,c,d,e,f,g in sorted(_CLIPNM,key=str)],open(os.path.join(ROOT,'data','candidates','renamed_before_close.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
+# 폐역의 이름은 마지막 영업일의 이름이다. 마지막 정차일까지 이어지던 기간 이름(仮乗降場 표식·옛 이름)은 폐역 뒤 날짜에도 그 이름으로 둔다.
+# 기간이 폐역 날에 끝나 폐역 뒤 화면(오늘)에서 기본 이름으로 돌아가던 것 (函館本線 越路仮乗降場 1951–1962가 「越路」로 보임, 사용자 지적 2026-11-21).
+# 폐역 뒤에도 그 노드가 다른 것으로 남으면(신호장·분기점: 기본 이름이 信号場 등, 노드 종류, 근거 표에서 폐역 뒤 정체가 있음, 폐역 뒤 시작하는 다른 이름) 기본 이름이 지금 이름이라 늘이지 않는다
+_LASTNM=[]
+_bja={x['id']:x['text'] for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+for x_,b_ in _NLAST.items():
+    if b_>='9999':continue
+    if (nodes.get(x_) or {}).get('kind') in ('signal','junction','pref_boundary') or _SIGW.search(_bja.get(x_) or ''):continue
+    if any(a_>=b_ and k_!='none' for a_,_,k_ in _IDENT.get(x_,())):continue
+    mine_=[x for x in names+_route_marked if x['entity_type']=='node' and x['id']==x_]
+    if any(x.get('valid_from') and _lo(x['valid_from'])>=b_ for x in mine_):continue
+    for x in mine_:
+        v_=x.get('valid_to')
+        if v_ in (None,'ongoing'):continue
+        if (lohi(v_)[1] or lohi(v_)[0] or '0000')>=max(b_,_NLASTHI.get(x_) or b_) and (not x.get('valid_from') or _lo(x['valid_from'])<b_):
+            # 한 이름은 한 행으로 둔다: 끝을 비워 폐역 뒤로 잇는다. 시작이 없던 행(옛 이름 「~까지」)은 그 역 첫 정차일을 시작으로 적어
+            # 기간 없는 행(기본 이름과 겹침)이 되지 않게 한다 (같은 글자 행이 이어 붙는 K40도 생기지 않음)
+            _LASTNM.append((x_,x['lang'],x['text'],x.get('line'),v_))
+            if not x.get('valid_from'):x['valid_from']=_NFIRST[x_]
+            x['valid_to']=None
+print('폐역 뒤에도 마지막 이름으로 늘인 이름 행',len(_LASTNM),[r for r in _LASTNM if r[1]=='ja'][:12])
+# 마지막 그물(이름 표를 쓰기 바로 전, 모든 읽기 채움 뒤): 읽기 없는 이름 행(역·열람 전용 역, 기간·노선 한정 포함)은 같은 (노선, 기간)의 한국어·영어 행을 반드시 갖는다. 위 규칙들(지금 이름 ja_as_is, 옛 이름 병기)이
+# 걸러 낸 꼴(같은 끝 날 다른 이름이 병기를 가져간 옛 이름 護国神社前 玉里道, 이름 행이 아예 없던 열람 전용 역 旭町·大町·武田)도 일본어 표기 그대로 둔다 (5회차 2026-11-24)
+# 기간 이름(옛 이름·표식 기간 이름·노선 한정 기간 행) 가운데 읽기가 없어 한국어·영어가 일본어 표기 그대로(ja_as_is)이거나 없는 것은 싣지 않는다.
+# 그 기간은 지금 이름이 보이고 일본어 표기는 찾기 별칭(old_title)으로 남는다 (10회차 조사 4차, 사용자 지시 2026-12-07: 앱 화면에 언어가 섞이면 안 됨).
+# 기간 없는 지금 이름은 읽기가 없어도 빼지 않는다(사용자 결정 2026-11-16, 아래 그물의 ja_as_is)
+_lvk=lambda x:(x['entity_type'],x['id'],x.get('line'),x.get('valid_from'),x.get('valid_to'))
+_okl=collections.defaultdict(set)
+for x in names:
+    if x['entity_type']=='node' and x['lang'] in ('ko','en') and x.get('source')!='ja_as_is':_okl[_lvk(x)].add(x['lang'])
+_dropk={_lvk(x) for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('kana') and (x.get('valid_from') or x.get('valid_to')) and _okl[_lvk(x)]!={'ko','en'}}
+_dropped=[x for x in names if _lvk(x) in _dropk]
+names[:]=[x for x in names if _lvk(x) not in _dropk]
+for x in _dropped:
+    if x['lang']=='ja':aliases.append(dict(entity_type='node',id=x['id'],lang='ja',text=x['text'].replace('（旧）',''),kind='old_title'))
+print('읽기 없는 기간 이름을 찾기 별칭으로',len(_dropk),sorted({(k_[1],x['text']) for x in _dropped if x['lang']=='ja' for k_ in [_lvk(x)]})[:30])
+_have_lv={(x['entity_type'],x['id'],x['lang'],x.get('line'),x.get('valid_from'),x.get('valid_to')) for x in names}
+_asis2=[]
+for x in list(names):
+    if x['entity_type'] not in ('node','archive') or x['lang']!='ja' or x.get('kana'):continue
+    for lang_ in ('ko','en'):
+        k_=(x['entity_type'],x['id'],lang_,x.get('line'),x.get('valid_from'),x.get('valid_to'))
+        if k_ in _have_lv:continue
+        _have_lv.add(k_);_asis2.append(dict(entity_type=x['entity_type'],id=x['id'],lang=lang_,text=x['text'],source='ja_as_is',**({'line':x['line']} if x.get('line') else {}),**({'valid_from':x['valid_from']} if x.get('valid_from') else {}),**({'valid_to':x['valid_to']} if x.get('valid_to') else {})))
+names+=_asis2
+_wt_c1_overrides.names=names  # 구획 1(c1_overrides)의 함수가 이 이름을 나중에 읽는다
+print('읽기 없는 이름의 빠진 한국어·영어를 일본어 표기로',len(_asis2),_asis2[:4])
+check_dates('name',['entity_type','entity_id','lang','text','kana','source','reading_source','source_title','checked','line_id','valid_from','valid_to'],[(x['entity_type'],x['id'],x['lang'],x['text'],x.get('kana'),x.get('source'),x.get('reading_source'),x.get('source_title'),x.get('checked'),x.get('line'),x.get('valid_from'),x.get('valid_to')) for x in names])
+# 열람 전용 이름은 남은 열람 전용 행(drop·drop_stop·exclude로 뺀 것 제외)의 것만 싣는다. 뺀 ID의 이름만 남은 고아 109건(a_yomiurirando_monorail 등, 12회차 M R6)
+_arch_ids={a_['id'] for a_ in archive}
+# 승객 미취급 정식 역(근거 표 staff_only)은 공개 노드·끝 노드가 아니어도 노선 일람에 보이므로 이름을 싣는다 (2026-11-24)
+_STAFFN={x_ for x_,v_ in _IDENT.items() if any(k_=='staff' for _,_,k_ in v_)}
+# 원문은 그대로 둔다(기간 없는 행 = 지금 이름, 끝 NULL = 끝 모름). 4열만 t()가 채운다: 기간 없는 행의 시작은 같은 (개체, 언어, 노선 한정)에서 가장 늦게 끝난 기간 행의 끝 (설계 §2.2)
+t('name',['entity_type','entity_id','lang','text','kana','source','reading_source','source_title','checked','line_id','valid_from','valid_to'],[(x['entity_type'],x['id'],x['lang'],x['text'],x.get('kana'),x.get('source'),x.get('reading_source'),x.get('source_title'),x.get('checked'),x.get('line'),x.get('valid_from'),x.get('valid_to')) for x in names if (x['entity_type']!='node' or x['id'] in pub or x['id'] in ENDPT or x['id'] in _STAFFN) and (x['entity_type']!='archive' or x['id'] in _arch_ids)])
+# 역·노선별 仮乗降場·臨時駅 기간. 날짜 모름 화면의 표식에 쓴다 (사용자 결정 2026-11-07). valid_to NULL이면 지금도 仮·臨
+# 끝 없는 표식은 지금도 仮·臨이라는 뜻이다 (날짜 원칙: ongoing)
+_stop_mark=sorted({(a,b,c,d,e or 'ongoing') for a,b,c,d,e in _stop_mark})
+t('stop_mark',['node_id','line_id','kind','valid_from','valid_to'],_stop_mark)
+# 계통 한정 표식과 그 이름 (stop_status의 route). 노선 한정 표와 같은 꼴에 route_id만 더한다. 앱은 계통 화면에서 이 표를 노선 한정 행보다 먼저 본다
+_route_stop_mark=sorted({(a,b,r,c,d,e or 'ongoing') for a,b,c,d,e,r in _route_stop_mark})
+t('stop_mark_route',['node_id','line_id','route_id','kind','valid_from','valid_to'],_route_stop_mark)
+_nr=[(x['entity_type'],x['id'],x['lang'],x['text'],x.get('kana'),x.get('source'),x.get('line'),x['route'],x.get('valid_from'),x.get('valid_to')) for x in _route_marked if x['id'] in pub]
+t('name_route',['entity_type','entity_id','lang','text','kana','source','line_id','route_id','valid_from','valid_to'],_nr)
+# 노리츠부시 대응표(data/overrides/noritsubushi_map.json). 공식 노선 구성과 다르게 나뉜 노리츠부시 노선명을 계통·운행 계통 별칭으로 둔다 (DESIGN §10.2)
+_nm=ovr('noritsubushi_map.json')['rows']
+_svid={s_['id'] for s_ in services}
+for text_,v_ in _nm.items():
+    if v_.get('service'):
+        if v_['service'] not in _svid:err('noritsubushi_map_target',(text_,v_['service']));continue
+        aliases.append(dict(entity_type='service',id=v_['service'],lang='ja',text=text_,kind='noritsubushi'))
+    elif v_.get('route'):
+        if v_['route'] not in routes:err('noritsubushi_map_target',(text_,v_['route']));continue
+        aliases.append(dict(entity_type='route',id=v_['route'],lang='ja',text=text_,kind='noritsubushi'))
+    else:err('noritsubushi_map_target',(text_,None))
+# 같은 별칭 행(대상·언어·글·종류가 모두 같음)은 하나만 둔다. 출처 둘이 같은 옛 이름을 내면 같은 행이 둘이 됐다 (9회차 DB-17)
+_alrows=list(dict.fromkeys((x['entity_type'],x['id'],x.get('lang'),x['text'],x.get('kind')) for x in aliases))
+t('alias',['entity_type','entity_id','lang','text','kind'],_alrows)
+# 계통 한정 역 대응(대응표 행의 stations: {노리츠부시 역 이름: 노드 ID}). 노리츠부시 구간 끝 역이 우리 계통에 없을 때만 그 계통 안에서 바꿔 읽는다.
+# 전역 역 이름·검색에는 넣지 않는다(上中里를 찾아 王子가 나오면 안 된다). 내보내기는 거꾸로 쓴다 (田端信号場 실제 합류점, 5회차 2026-11-24)
+_ist=[]
+for text_,v_ in _nm.items():
+    for st_,nd_ in (v_.get('stations') or {}).items():
+        if not v_.get('route') or nd_ not in nodes:err('noritsubushi_map_station',(text_,st_,nd_));continue
+        if not any(s_['node_id']==nd_ for s_ in by_route.get(v_['route'],[])):err('noritsubushi_map_station_off_route',(text_,st_,nd_));continue
+        _ist.append((v_['route'],st_,nd_))
+t('import_station',['route_id','text','node_id'],sorted(set(_ist)))
+# 검색 색인: 한 글자 토큰. trigram은 두 글자 역명을 못 찾는다. 앱의 searchQuery와 같은 정규화를 쓴다
+KOFOLD={ord('쵸'):ord('초'),ord('죠'):ord('조'),ord('쥬'):ord('주'),ord('츄'):ord('추'),ord('챠'):ord('차'),ord('쟈'):ord('자')}
+def fold(t):
+    out=[]
+    for c in t.lower():
+        o=ord(c)
+        if o<0x20 or o==0x7F:continue  # 앱 foldSearchText와 같게 제어 문자는 뺀다
+        if 0x30A1<=o<=0x30F6:o-=0x60
+        if o==0x3095:o=0x304B    # ゕ → か
+        elif o==0x3096:o=0x3051  # ゖ → け
+        o=KOFOLD.get(o,o)        # 쵸→초, 죠→조, 쥬→주, 츄→추, 챠→차, 쟈→자 (앱 foldSearchText와 같음)
+        c=chr(o)
+        if c.isspace() or c in '・·':continue
+        out.append(c)
+    return ' '.join(out)
+db.execute(schema.table('names','search').ddl());_WROTE.add('search')
+seen=set()
+rows=[]
+_hidden_lines={i for i,l in lines.items() if l.get('rule_class')=='hidden'}
+# 열람 전용 이름은 master에 실린 열람 전용 역·노선만 싣는다. 사유를 달고 뺀 ID(archive_lines.json drop·drop_stop·exclude)의 이름이
+# 검색에 남으면 없는 역이 찾아진다 (10회차 W5-1, 9회차 판까지 115개)
+_m_=sqlite3.connect(mp);_ARCH_IDS={r_[0] for r_ in _m_.execute("select id from archive_stop union select id from archive_line")};_m_.close()
+def sadd(kind,eid,text):
+    if not text or (kind=='line' and eid in _hidden_lines) or (kind=='route' and (routes.get(eid) or {}).get('line') in _hidden_lines):return
+    if kind=='archive' and eid not in _ARCH_IDS:return
+    f=fold(text)
+    if f and (kind,eid,f) not in seen:
+        seen.add((kind,eid,f));rows.append((f,kind,eid))
+_busl={b_['line'] for b_ in BUS}
+for x in names:
+    # 버스 구간 표시용 노선은 찾기에 넣지 않는다. 고를 계통이 없다
+    if x['entity_type']=='line' and x['id'] in _busl:continue
+    if x['entity_type'] in('node','line','service') and not(x['entity_type']=='node' and x['id'] not in pub):
+        sadd(x['entity_type'],x['id'],x['text']);sadd(x['entity_type'],x['id'],x.get('kana'))
+    # 열람 전용 역·노선도 이름으로 찾는다. 고를 수는 없고 그 노선 화면의 자리로 간다 (사용자 결정 2026-11-08)
+    elif x['entity_type']=='archive':
+        sadd('archive',x['id'],x['text']);sadd('archive',x['id'],x.get('kana'))
+for x in aliases:
+    if x['entity_type'] in('node','line','service') and not(x['entity_type']=='node' and x['id'] not in pub):sadd(x['entity_type'],x['id'],x['text'])
+# 노선 별칭 「鋼索線 (叡山ケーブル)」「沖縄都市モノレール線 (ゆいレール)」의 괄호 속 통칭으로도 그 노선을 찾는다. 통칭이 이 괄호에만 있어 ゆいレール·アストラムライン·ニュートラム·和田岬線·坂本ケーブル가 안 찾혔다 (기기 순회 2026-11-27).
+# 「・」로 나눈 조각 가운데 노선 이름 꼴(…線·ライン·レール·ケーブル·トラム)만 넣는다. 구간(滝川～富良野)·역 짝(碧南・吉良吉田)·옛 선로(…旧線)와, 다른 노선의 이름(秋田港線 (奥羽本線))은 넣지 않는다
+_lja_all=collections.defaultdict(set)
+for x in names:
+    if x['entity_type']=='line' and x['lang']=='ja':_lja_all[x['text']].add(x['id'])
+# 운행 계통의 이름·별칭(埼京線·仙石東北ライン)은 그 계통으로 찾으므로 노선으로 겹쳐 넣지 않는다
+_svc_txt={x['text'] for x in names if x['entity_type']=='service'}|{x['text'] for x in aliases if x['entity_type']=='service'}
+_sa0=os.path.join(ROOT,'data','overrides','service_aliases.json')
+_svc_txt|=set(ovr('service_aliases.json'))
+for x in aliases:
+    if x['entity_type']!='route' or x['id'] not in routes:continue
+    lid_=routes[x['id']].get('line')
+    for nick_ in re.findall(r'[（(]([^()（）]+)[)）]',x['text']):
+        for p_ in re.split(r'[・·]',nick_):
+            p_=p_.strip()
+            # 「支線」처럼 두 글자 이하 조각은 너무 흔해 넣지 않는다 (豊橋 東田本線 (支線))
+            if len(p_)<3 or not re.search(r'(線|ライン|レール|ケーブル|ケーブルカー|トラム)$',p_) or re.search(r'旧線$|[～〜\-－–]',p_):continue
+            if (p_ in _lja_all and lid_ not in _lja_all[p_]) or p_ in _svc_txt:continue
+            sadd('line',lid_,p_)
+# 기존 노드와 이은 열람 전용 역(같은 자리·계승)의 이름으로도 그 노드를 찾는다. 결과에는 노드의 정식 이름이 뜬다 (5회차 2026-11-26)
+_anode={a['id']:a['node'] for a in archive if a.get('kind')=='stop' and a.get('node') in pub}
+for x in names:
+    if x['entity_type']=='archive' and x['id'] in _anode and x['lang']=='ja':sadd('node',_anode[x['id']],x['text']);sadd('node',_anode[x['id']],x.get('kana'))
+# 장음 기호가 든 공식 영어 이름(Ōmiya·Tōkyō)은 기호를 뺀 꼴로도 찾는다. 가나를 그대로 옮긴 꼴(oomiya·toukyou)은 공개 역 모두에 넣는다.
+# 공식이 장음을 아예 적지 않는 사업자(JR東日本 Omiya)도 같은 말로 찾혀야 한다. ō가 おお인지 おう인지는 기호로 알 수 없어 읽기에서 만든다 (사용자 결정 2026-11-24, 넓힘 2026-11-25)
+import en_rules as _enr
+_MAC=str.maketrans('āīūēōĀĪŪĒŌ','aiueoAIUEO')
+_kana_now={x['id']:x.get('kana') for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('valid_from') and not x.get('valid_to') and not x.get('line')}
+for x in names:
+    if x['entity_type']=='node' and x['lang']=='en' and x['id'] in pub and x['text']!=x['text'].translate(_MAC):
+        sadd('node',x['id'],x['text'].translate(_MAC))
+for id_,k_ in _kana_now.items():
+    if id_ in pub and k_:sadd('node',id_,_enr.romaji(k_))
+# 공식 영어 이름이 진짜 이름이고, 우리 규칙 표기가 공식과 다르면 그 꼴로도 찾는다(사용자 결정 2026-11-25):
+# 헵번식 ん→m(公式 Shimin-byōin-mae ↔ Shimimbyoimmae), 공식이 숫자·로마자를 쓴 이름의 읽기(Tezukayama-3chōme ↔ Tezukayamasanchome, JR-Goidō ↔ Jeiarugoido),
+# 공식이 장음을 줄인 이름의 규칙 꼴(Anō ↔ Anoo). 장음 기호 뗀 꼴과 가나를 그대로 옮긴 꼴은 위에서 넣었다
+_ja_now={x['id']:x['text'] for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('valid_from') and not x.get('valid_to') and not x.get('line')}
+_en_off={x['id'] for x in names if x['entity_type']=='node' and x['lang']=='en' and x.get('source')=='official' and not x.get('valid_from') and not x.get('valid_to') and not x.get('line')}
+for id_ in sorted(_en_off&pub):
+    k_=_kana_now.get(id_);j_=_ja_now.get(id_)
+    if not k_ or not j_:continue
+    hk_=_enr.plainkana(k_);pj_=_enr.plainja(j_)
+    r_=_enr.station_reading(hk_,pj_);r_=_enr.fix_station(pj_,hk_,r_,{}) or r_
+    sadd('node',id_,r_)
+# ん을 b·p·m 앞에서 m으로 쓰느냐 n으로 쓰느냐는 출처마다 갈린다(공식 m 161 : n 25, Wikidata는 제각각). 어느 쪽으로 쳐도 찾게 바꾼 꼴을 넣는다 (사용자 결정 2026-11-25)
+# 키보드로 ん은 n으로 친다. 옛 이름·노선 한정 이름·열람 전용 이름까지 모든 영어 이름에 건다
+for x in names:
+    if x['lang']=='en' and ((x['entity_type']=='node' and x['id'] in pub) or x['entity_type'] in ('archive','line','service')):
+        t_=x['text']
+        # 공식 번역형(Atomic Bomb Museum, St. Mary's Hospital)은 영어 낱말이라 ん 꼴을 바꾸지 않는다(Bonb·Tenple 같은 꼴이 생김, 5회차 2026-11-26)
+        if x['entity_type']=='node' and _enr._translated_base(t_,_ja_now.get(x['id'],'')):continue
+        for v_ in (re.sub(r'm(?=[bpm])','n',t_),re.sub(r'n(?=[bpm])','m',t_),re.sub(r'M(?=[bpm])','N',t_)):
+            if v_!=t_:sadd(x['entity_type'],x['id'],v_)
+# 줄여 쓴 공식 표기(Ehime Univ. Hospital, Pref. Sports Park, Mt.Fuji, Toyama Sta.)는 이름 그대로 두고 풀어 쓴 꼴로도 찾는다. 찾으면 화면에는 정식 이름이 뜬다 (사용자 결정 2026-11-26)
+_ABBR=((r'\bUniv\.\s*','University '),(r'\bPref\.\s*','Prefectural '),(r'\bMt\.\s*','Mount '),(r'\bSta\.','Station'),(r'\bSt\.\s*','Saint '),(r'\s*/\s*',' / '))
+for x in names:
+    if x['lang']=='en' and x['entity_type']=='node' and x['id'] in pub:
+        t_=x['text'];v_=t_
+        for p_,r_ in _ABBR:v_=re.sub(p_,r_,v_)
+        v_=re.sub(r'\s+',' ',v_).strip()
+        if v_!=t_:sadd('node',x['id'],v_)
+        if re.search(r'\bMt\.(?=\S)',t_):sadd('node',x['id'],re.sub(r'\bMt\.(?=\S)','Mt. ',t_))
+# en_official.json aliases: 공식 이름 밖의 공식 표기(잘린 꼴 Hirao, 괄호로 번역을 덧붙인 꼴, 옛 공식 표기 Fukuoka-kuko)는 찾기 별칭이다. 공식 번역형은 이름이다(사용자 결정 2026-11-25)
+_eo=os.path.join(ROOT,'data','overrides','en_official.json')
+if ovr('en_official.json') is not None:   # 추적하는 보정 파일: 없으면 여기서 멈춘다 (9회차 B2-06)
+    # 값은 별칭 하나 또는 여럿(공식 표기가 바뀐 역은 옛 공식 표기도 별칭, 5회차 r3)
+    _eoj=json.load(open(_eo,encoding='utf-8'))
+    for nd_,tx_ in _eoj.get('aliases',{}).items():
+        if nd_ in pub:
+            for t_ in ([tx_] if isinstance(tx_,str) else tx_):sadd('node',nd_,t_)
+    # 공식 표기가 여럿인 행(forms)은 이름으로 고르지 않은 꼴도 모두 별칭이다 (tools/en_rules.py pick_official, 사용자 결정 2026-11-28)
+    for nd_,v_ in _eoj['rows'].items():
+        if nd_ in pub:
+            for t_ in v_.get("forms") or ():sadd("node",nd_,_enr.norm_official(t_))
+# 운행 계통 별칭 (data/overrides/service_aliases.json). 공식 노선 하나 전체의 애칭은 그 노선으로, 운행 계통의 애칭은 그 계통으로 찾는다.
+# 대상은 노선 ja 이름이나 ID다. 못 찾거나 여럿이면 오류다
+_sa=os.path.join(ROOT,'data','overrides','service_aliases.json')
+if ovr('service_aliases.json') is not None:   # 추적하는 보정 파일: 없으면 여기서 멈춘다 (9회차 B2-06)
+    _lja=collections.defaultdict(set);_lja_now=collections.defaultdict(set)
+    for x in names:
+        if x['entity_type']=='line' and x['lang']=='ja':
+            _lja[x['text']].add(x['id'])
+            if not x.get('valid_to') or x.get('valid_to')=='ongoing':_lja_now[x['text']].add(x['id'])
+    _sja={x['text']:x['id'] for x in names if x['entity_type']=='service' and x['lang']=='ja'}
+    _sid={s['id'] for s in services}
+    for text_,v_ in json.load(open(_sa,encoding='utf-8')).items():
+        # 가리키는 키는 service, route(그 계통의 노선으로 감), line_id, line(이름이나 ID) 순으로 본다
+        if v_.get('service'):
+            kind_='service';c_={v_['service']} if v_['service'] in _sid else ({_sja[v_['service']]} if v_['service'] in _sja else set())
+        elif v_.get('route'):
+            kind_='line';c_={routes[v_['route']]['line']} if v_['route'] in routes else set()
+        elif v_.get('line_id'):
+            kind_='line';c_={v_['line_id']} if v_['line_id'] in lines else set()
+        else:
+            kind_='line';c_={v_.get('line')} if v_.get('line') in lines else (_lja_now.get(v_.get('line')) or _lja.get(v_.get('line'),set()))
+        if len(c_)!=1:err('service_alias_target',(text_,v_.get('service') or v_.get('route') or v_.get('line_id') or v_.get('line'),sorted(c_)));continue
+        for t_ in (text_,v_.get('kana'),v_.get('ko'),v_.get('en')):sadd(kind_,next(iter(c_)),t_)
+# 버스 구간의 통칭(ゆとりーとライン)으로 찾으면 그 버스가 이어지는 기록 노선이 나온다
+for b_ in BUS:
+    for t_ in b_.get('search',[]):sadd('line',routes[b_['route']]['line'],t_)
+db.executemany('insert into search values (?,?,?)',rows)
+db.execute("insert into search(search) values('optimize')")
+_finish_db()
+db.commit();db.close()

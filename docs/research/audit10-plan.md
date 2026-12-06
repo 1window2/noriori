@@ -544,3 +544,58 @@ W6 점검(연구 원자료 audit10/w6c)의 끊김 기간 291개 가운데 이어
 - 읽기 근거 없는 지금 이름 14(K233, 열람 전용 역 10·王子軽便鉄道 夕振·水溜·鹿島川専用乗継場·숨은 화물 계통 沼津港): 사용자 결정 2026-11-16대로 일본어 표기 그대로. 조사 후보는 미해결 목록 r10-r4-noreading-current.
 - 京成上野線·京急湘南線의 시작(1933-12-10·1948-06-01)은 근거 없는 경계(미해결 r10-r4-2-13-start). 馬堀 1963~1989 자리와 옛 선형(r10-r4-umahori-geometry). 競輪場入口 시작 범위(r10-keirinjo-open).
 - held(神明社·屯鶴峯·西若松·洲崎·2-3)와 넓은 범위 개칭 81행은 손대지 않음. 長府駅前·九条大路 2행은 미해결 목록에 행이 없어(연구 원자료 held_names_big 쪽) 닫을 행이 없었다.
+
+### W8 compile.py 나누기 (2026-12-07)
+
+설계 (나누기 전, 판 0c700b70 기준)
+
+- 구획 7개(원래 줄 번호). 모듈은 `tools/compile/` 아래에 두고 `tools/compile.py`는 차례로 import만 한다(import 차례 = 실행 차례).
+
+| 모듈 | 원래 줄 | 하는 일 |
+|---|---|---|
+| `c1_overrides` | 9–2083 | 원천·보정 읽기, 사건 재생, 영업 행·정차·노드 나누기, 분모 단위 |
+| `c2_hubs` | 2084–2433 | 같은 역 묶음 나누기, 환승 쌍(hub_rule)·hub |
+| `c3_links` | 2434–4189 | 선로 연결, 노선 단위 보기, 시기별 끝 역(`_END`), 연결 행 |
+| `c4_write` | 4190–5983 | 검사, master 표 쓰기(`t`·`check_dates`·`_finish_db`), 배치·정차·연결·병주·열람 전용·분모 표 |
+| `c5_period` | 5984–6207 | 재설계 표, 사업자 시대 이름, line_period·line_gauge, master 커밋 |
+| `c6_names` | 6208–6855 | 이름 정리, names.sqlite, 검색 색인 |
+| `c7_report` | 6856–6879 | 두 DB 참조 검사, report.json, 읽기 추적, 오류면 멈춤, 임시 DB 바꿔치기 |
+
+- 방식: 원래 파일은 한 이름 공간을 위에서 아래로 도는 스크립트다(최상위 문장 1,432개, 함수 안 `global` 0, `globals()`·`exec` 0). 구획을 함수로 바꾸면 전역이 지역이 되어 뜻이 바뀌는 곳이 많으므로, 구획 본문은 글자 그대로 모듈 본문으로 옮긴다.
+- 모듈 사이 공유 상태: 구획마다 머리의 `from compile.cN import (…)`가 받는 이름 전부다. 기계로 정한다(연구 원자료 audit10/w8/split.py): 최상위 문장마다 symtable로 묶는 이름과 읽는 이름(바로 읽음, 함수 몸에서 나중에 읽음)을 뽑고, 구획 안에서 묶기 전에 읽는 이름을 앞 구획 가운데 마지막으로 묶은 곳에서 받는다. 앞 구획이 고리·조건 안에서만 묶는 이름(새어 나온 고리 변수 등)은 묶였을 때만 받는다(`compile.take_bound`). 설계 글 §7의 「이름 붙은 dict만 주고받기」는 이 목록을 줄여 가는 다음 일로 남긴다.
+
+깨질 수 있는 가정과 대응
+
+| 가정 | 한 이름 공간에서 | 나눈 뒤 | 대응·확인 |
+|---|---|---|---|
+| 전역을 뒤에서 다시 묶음 | 함수는 늘 마지막 값을 읽음 | 앞 구획 함수는 제 모듈의 값을 읽음 | 앞 구획 함수가 읽는 이름을 뒤 구획이 다시 묶는 곳 전수: 이름 17개, 129곳. 다시 묶은 뒤에도 그 함수가 불리는 것만 앞 모듈로 써 넣는다: `names`(c4가 c1의 `_sign_days`를 부름), `by_route`(c4가 다시 묶은 뒤 c3의 `walk`·`hop`·`_rev_ang`를 부름), `db`·`_DB`·`_WROTE`(c6이 c4의 `t`·`check_dates`·`_finish_db`를 부름). 나머지 12개(대부분 고리 변수)는 호출 추적(연구 원자료 audit10/w8/tracecheck.py)으로 다시 묶은 뒤 불리지 않음을 확인 |
+| 실행 순서 | 파일 차례 | import 차례 | 같음. 모듈마다 한 번 import |
+| 새어 나온 고리 변수 | 뒤 문장이 마지막 값을 읽을 수 있음 | `take_bound`로 앞 모듈 값을 받음 | 같은 값 |
+| lib 이름 덮기 | `load_geo`를 다시 정의 | 구획마다 `from lib import *` 뒤에 앞 구획 값을 받음 | 같은 값 |
+| dict 순서·정렬 안정성·부동소수 연산 순서 | 문장 차례대로 | 문장을 옮기지 않음. 복사본 정리는 같은 식만 | 바이트 대조 |
+| 난수·해시 순서 | 문자열 해시는 실행마다 다르지만 결과가 기대지 않음 | 같음 | 같은 입력 두 번 컴파일이 같음 |
+| 도구 지문·검사 | `gen_stamp`·`check_names`·`check_override_keys`·release.yml이 `compile.py` 한 파일이나 `tools/*.py`만 봄 | 구획 모듈이 빠짐 | `gen_stamp` import 닫힘이 패키지 모듈을 따라가게(지문 `data/source/.generated.json`의 tools에 구획 모듈 8개가 더해짐), `check_names`가 구획 모듈을 한 묶음으로, `check_override_keys`의 「읽는 코드 없는 칸」이 `tools/compile/*.py`도 읽게, release.yml 판 번호 검사 경로에 `tools/compile` |
+
+복사본 정리 (같은 식만 묶어 결과가 같다)
+
+- `split_by_day` 2벌: 뒤쪽 `_split_days`와 몸이 같아 `split_by_day`가 바뀌는 날을 구해 `_split_days`에 넘긴다(B2-14).
+- 연결 행 다듬기의 기간 빼기 인라인 2벌(같은 상대 환승 약한 역 빼기, 옛 선형으로 이어진 기간 빼기) → `_iv_cut` 하나(B2-14).
+- 노드 나누기 전 되돌려 읽기 3곳(JUNCTION_NOT `_JNOT0`, stop_dates 계통 행, edge_dates) → `lib.node_canon(id, line)` 하나. `node_split.json` 표는 `lib.node_split_src()` 하나로 읽는다(B2-03).
+
+남긴 것 (합치면 결과가 바뀌거나 구조를 바꿔야 해서 고치지 않음)
+
+- B09 끝 역 판정 5가지는 정의가 다르다: `isend`·`isend0`(날짜 없이 또는 오늘 양쪽에 정차역이 있는가, `isend0`은 토막으로 나누기 전 값), `_term_on`(그날 계통 순번 앞뒤에 서는 역이 있는가, 선로 이어짐은 안 봄), `_END`(칸이 계통 노선 소속인 기간으로 날마다 정한 끝), `era_end`(근거 행 시작 날 이 역 양쪽 칸이 이 노선 것이었는가), `thru_then`(`era_end`의 through와 `isend`의 조합). 정차 기준과 칸 기준이 갈리는 곳이 있어 하나로 하려면 어느 정의를 따를지 정해야 한다(결정 거리, DB가 바뀜).
+- `_iv_cut`과 `_iv_sub`는 뒤 토막 조건이 다르다: `_iv_cut`은 `_lo(h)`(하한)로 견주고 끝 없는 h는 뒤 토막 없음, `_iv_sub`는 `_lo(h,True)`. h가 시작 모르는 범위(「[..날]」)면 `_iv_cut`만 뒤 토막을 낸다. 어느 쪽이 맞는지 판단이 필요하다(하자 의심).
+- 다른 꼴의 기간 빼기: 끝 이어짐 다음 역 찾기의 정차 공백 빼기(`_GAPS`, 경계가 정규화된 날)와 이미 낸 토막 쓸기, `_ivs_minus`(정규화된 날 문자열)는 입력 꼴이 달라 그대로.
+- 끝 이어짐 양방향 내보내기 3벌(근거 힌트·일반 규칙·한 구간 너머): 세 고리가 만드는 연결이 서로 달라 공용 함수로 뽑으려면 구조를 바꿔야 한다. own_toward→방향 2벌(경고/조용), `pick`·`pick_key`, 꼬리 읽기 표 2벌, 仮乗降場 꼬리 4벌도 그대로.
+- `node_canon`을 아직 거치지 않는 나누기 전 읽기(moved·stop_status 임시역 공백·node_identity·junction_side·split_period·km_era·edge_insert·line_gauge): 지금은 `check_override_keys`의 「나누기 전에 읽는 파일에 새 ID가 있으면 멈춤」이 지킨다(새 ID 0건). 생성기 쪽 되돌려 읽기(gen_wiki 2곳)도 그대로.
+- 구획 사이 받는 이름(32·109·175·51·74·32개)과 `take_bound`로 받는 새어 나온 고리 변수 목록은 대부분 실제로는 그 구획에서 다시 묶은 뒤 읽는 것이다(분석이 고리 몸 안의 묶음을 「늘 묶임」으로 보지 않아 넉넉히 받음). 이름 붙은 dict로 줄이는 일은 다음 회차.
+- 감사 보고 `build/audit.json`·`audit_ext.json`은 같은 입력 두 번 빌드에도 표본 순서가 달라진다(나누기 전부터, DB·팩과 무관).
+- `rail.pmtiles`가 같은 입력에서 드물게 다르게 나온다(타일 생성 6번 가운데 1번, 크기 7바이트 차이, 메타데이터는 같음). 같은 판에서 manifest 지문·서명이 바뀔 수 있어 tippecanoe 쪽(스레드 차례)을 따로 볼 것(하자 의심, 고치지 않음).
+
+확인
+
+- 나누기 전 기준: 판 0c700b70 그대로 엄격 전체 빌드 2번(연구 원자료 audit10/w8/A1.log·A2.log, 둘 다 EXIT 0). 두 빌드의 build/ 산출물과 data/candidates가 바이트로 같다(감사 보고 2개의 표본 순서만 다름). 컴파일만 두 방식(보정 얹음, 생성 중 `NORIORI_GEN=1`)으로 두 번씩 돌려도 DB·보고서·표준 출력·data/candidates가 같다.
+- 나눈 뒤 컴파일만 두 방식으로 돌려 나누기 전과 DB·report.json·표준 출력·data/candidates가 바이트 같음(나누기만, 복사본 정리 뒤 각각). 호출 추적으로 `by_route` 써 넣기를 더했다(써 넣기 전에도 결과는 같아 바이트 대조로는 드러나지 않던 것).
+- 엄격 전체 빌드(연구 원자료 audit10/w8/B1.log): EXIT 0, audit_db 오류 0, 회귀 남음 0. 첫 시도는 `check_override_keys`가 구획 모듈을 읽지 않아 「읽는 코드 없는 칸」 21개로 멈춤 → 위 표대로 고침. build/의 master·names·pack-master·report·core_fixture·manifest·pmtiles 3개·글리프와 data/candidates가 모두 나누기 전과 `cmp` 같음(`rail.pmtiles`는 위 흔들림으로 B1에서 한 번 달라 `gen_tiles.py`를 다시 돌려 3번 모두 같음을 확인). data/source는 지문 파일의 tools 칸만 바뀜.
+- core 448, store 288(+2 건너뜀, `sync_pack` 뒤), app 297(+15 건너뜀) 통과, flutter analyze 0. 경계 위반 0, 변이 규칙 91, schema 어긋남 0, `check_override_keys`·`override_rows.py --stamp`(바뀐 값 0)·`check_reverts`(되돌림 0)·`check_names`·`gen_stamp --check` 통과.

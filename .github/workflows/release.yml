@@ -42,7 +42,7 @@ jobs:
         run: |
           prev=$(git describe --tags --abbrev=0 --match 'v*.*.*' "$GITHUB_SHA^" 2>/dev/null || true)
           test -n "$prev" || { echo "앞선 태그 없음"; exit 0; }
-          if git diff --quiet "$prev" "$GITHUB_SHA" -- data/source data/overrides data/sources.json data/base tools/compile.py tools/gen_tiles.py tools/rules.py tools/lib.py tools/ko.py tools/en_rules.py tools/en_segment.py ':!data/overrides/as_of.json' ':!data/overrides/provenance'; then exit 0; fi
+          if git diff --quiet "$prev" "$GITHUB_SHA" -- data/source data/overrides data/sources.json data/base tools/compile.py tools/compile tools/gen_tiles.py tools/rules.py tools/lib.py tools/ko.py tools/en_rules.py tools/en_segment.py ':!data/overrides/as_of.json' ':!data/overrides/provenance'; then exit 0; fi
           old=$(git show "$prev:data/overrides/as_of.json" | python3 -c 'import json,sys;print(json.load(sys.stdin)["edition"])')
           new=$(python3 -c 'import json;print(json.load(open("data/overrides/as_of.json"))["edition"])')
           test "$old" != "$new" || { echo "$prev 뒤 데이터나 팩을 만드는 도구가 바뀌었는데 판이 $new 그대로입니다"; exit 1; }
