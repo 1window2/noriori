@@ -1,6 +1,10 @@
 # -*- coding: utf-8 -*-
 # 영어 이름의 공용 규칙 (DESIGN §9.1). gen_source.py(역)와 gen_en_names.py(노선·사업자)가 함께 쓴다.
 # 사람이 정한 값은 data/overrides/en_fix.json이다. 규칙으로 안 되는 이름만 넣고 항목마다 이유를 적는다.
+# 규칙 이름의 원칙: 공식 이름이 있으면 그것이 먼저(손대지 않음), 장음 기호는 공식 이름에 있을 때만, 장음은 같은 한자 안에서만 줄임(contract),
+# 「〜前」은 -mae, 駅前은 공식이 없으면 -ekimae, 옛 국명 머리는 하이픈(Rikuzen-Takata). 방위·新 머리(東·西·南·北·新)는 뒤가 그 자체로 지명·역 이름일 때만
+# 하이픈으로 떼고(Higashi-Arakawa) 머리가 지명 자체의 일부(町名·대자·옛 町村, 연탁으로 굳은 이름)이거나 통째로 한 지명이면 붙인다(Shinshoin). 大·上·中 등 다른 머리는 떼지 않는다.
+# 어느 쪽인지는 이름마다 판정 표 data/overrides/en_prefix_split.json이 정한다. 다른 역의 같은 이름 공식 꼴은 판정 근거가 아니다(사용자 결정 2026-12-07)
 import json,os,re,unicodedata
 from lib import HT,ROMA,ROOT,kata2hira,romaji
 
@@ -99,10 +103,14 @@ def hepburn(kana,ja=None):
     return ''.join(o)
 
 def station_reading(kana,ja=None):
-    """역 이름의 규칙 표기. 낱말 하나로 붙여 쓴다. 옛 국명 접두(陸前高田)는 하이픈으로 뗀다(Rikuzen-Takata, 2회차 종합 K17)"""
+    """역 이름의 규칙 표기. 낱말 하나로 붙여 쓴다. 옛 국명 접두(陸前高田)는 하이픈으로 뗀다(Rikuzen-Takata, 2회차 종합 K17).
+    방위·新 머리(東荒川)는 판정 표가 「뒤가 지명」이라 한 이름만 뗀다(Higashi-Arakawa, prefix_split)"""
     from ko import province
     pv=province(ja or '',kana or '')
     if pv:return pv[2]+'-'+station_reading(pv[4],pv[3])
+    # 정해진 꼴(〇〇前·駅前·丁目…)의 이름은 fix_station이 머리 낱말로 다시 판정한다. 여기서는 이름 전체를 표에서 찾지 않은 것으로 적지 않는다
+    sp=prefix_split(ja,kana,record=not _patterned(plainja(ja),plainkana(kana)))
+    if sp:return f"{sp[0]}-{station_reading(sp[2],sp[1])}"
     # ん은 b, p, m 앞에서 m, 모음 앞에서 n'이다 (§9.1, 감사 A2-13). 첫 글자만 대문자라 n' 뒤는 소문자다
     h=hepburn(kana,ja)
     return h[:1].upper()+h[1:]
@@ -120,8 +128,41 @@ KATAKANA={
 KATA_WORDS=sorted(KATAKANA,key=len,reverse=True)
 # 외래어 뒤에 붙는 말
 TAILS=(('入口','いりぐち','-iriguchi'),('前','まえ','-mae'),('下','した','-shita'),('口','ぐち','-guchi'),('通り','どおり','-dori'),('通','どおり','-dori'))
-# 앞이 이 글자로 시작하는 역은 하이픈으로 뗀다 (Higashi-Ogu). 두 글자 지명의 일부는 뺀다 (新潟, 東京, 西宮, 北上, 南部)
+# 방위·新 머리. 머리 뒤가 그 자체로 지명·역 이름일 때만 하이픈으로 뗀다(東荒川 Higashi-Arakawa, 新土岐津 Shin-Tokitsu: 공식 東浦和 Higashi-Urawa·新白河 Shin-Shirakawa와 같은 꼴).
+# 통째로 한 지명이면 붙인다(新照院 Shinshoin, 東六番丁 Higashirokubancho). 어느 쪽인지는 기계 조건이 아니라 이름마다 자료로 가린 판정 표
+# data/overrides/en_prefix_split.json(열쇠 「일본어|읽기」, 행마다 판정·근거)가 정한다. 표에 없는 이름은 붙인다. 감사가 DB의 규칙 이름마다 이 규칙을 다시 돌려
+# 표에 없는 이름(K230 경고)과 어느 규칙 이름도 쓰지 않는 표 행(K231)을 센다
+# (사용자 결정 2026-12-06 N06. 전에는 〇〇前·丁目 같은 꼴 안에서만 기계로 떼어 붙인 것 296·뗀 것 55로 들쭉날쭉했다)
 PREFIX=(('東','ひがし','Higashi'),('西','にし','Nishi'),('南','みなみ','Minami'),('北','きた','Kita'),('新','しん','Shin'))
+_PS=None
+# 판정 표에 없어 붙여 둔 머리 이름(「일본어|읽기」). 감사(audit_db K230)가 규칙 이름마다 다시 돌려 모은다
+PREFIX_MISS=set()
+def prefix_table():
+    """판정 표 {「일본어|읽기」: {split, why, unsure}}. 찾은 열쇠를 적는다(rules.Traced: 감사 K231이 쓰이지 않는 행을 센다)"""
+    global _PS
+    if _PS is None:
+        from rules import Traced
+        p_=os.path.join(ROOT,'data','overrides','en_prefix_split.json')
+        rows={k:v for k,v in json.load(open(p_,encoding='utf-8')).items() if k not in ('설명','_')} if os.path.exists(p_) else {}
+        bad=[k for k,v in rows.items() if not isinstance(v.get('split'),bool) or not v.get('why') or (v['split'] and v.get('unsure'))]
+        if bad:raise SystemExit(f'en_prefix_split.json: split(참·거짓)과 why가 있어야 하고 애매(unsure)한 행은 떼지 않는다 {bad[:5]}')
+        _PS=Traced(rows)
+    return _PS
+def _prefix_head(ja,kana):
+    for mark,read,en in PREFIX:
+        if ja.startswith(mark) and kana.startswith(read) and len(ja)>len(mark) and len(kana)>len(read):return mark,read,en
+    return None
+def prefix_split(ja,kana,record=True):
+    """방위·新 머리를 떼는 이름이면 (영어 머리, 뒤 일본어, 뒤 읽기), 아니면 None. 판정 표에 있는 이름만 뗀다.
+    표에 없는 이름은 붙인다. 머리 바로 뒤가 「ヶ·ノ·の」이거나 회사 머리(西鉄本社前 → Nishitetsuhonsha-mae)가 아닌데 표에 없으면 PREFIX_MISS에 적는다"""
+    ja=plainja(ja);kana=plainkana(kana)
+    h=_prefix_head(ja,kana)
+    if not h:return None
+    row=prefix_table().get(ja+'|'+kana)
+    if row is None:
+        if record and ja[1] not in 'ヶケノの' and not ja.startswith(tuple(HT['STATION_HEAD'])):PREFIX_MISS.add(ja+'|'+kana)
+        return None
+    return (h[2],ja[1:],kana[len(h[1]):]) if row['split'] else None
 
 def plainkana(kana):
     return re.sub(r'[（(].*?[)）]','',kata2hira(unicodedata.normalize('NFKC',kana or ''))).replace(' ','')
@@ -130,15 +171,22 @@ def plainja(ja):
     return re.sub(r'[（(].*?[)）]','',unicodedata.normalize('NFKC',ja or '')).strip()
 
 def place(ja,kana,known):
-    """지명 부분의 영어. 같은 한자·같은 읽기의 역이 있으면 그 이름을 쓴다"""
+    """지명 부분의 영어. 같은 한자·같은 읽기의 역이 있으면 그 이름을 쓴다. 방위·新 머리는 판정 표대로 떼고 뒤 부분도 같은 역 이름을 쓴다"""
     if not ja:return ''
     if (ja,kana) in known:return known[(ja,kana)]
-    for mark,read,en in PREFIX:
-        rest=ja[len(mark):];tail=kana[len(read):]
-        # 회사 머리(西鉄)는 방위가 아니다 (西鉄本社前 → Nishitetsuhonsha-mae)
-        if ja.startswith(mark) and kana.startswith(read) and len(rest)>=2 and rest[0] not in 'ヶケノの' and not ja.startswith(tuple(HT['STATION_HEAD'])):
-            return f"{en}-{known.get((rest,tail)) or station_reading(tail,rest)}"
-    return station_reading(kana,ja)
+    sp=prefix_split(ja,kana)
+    if sp:return f"{sp[0]}-{known.get((sp[1],sp[2])) or station_reading(sp[2],sp[1])}"
+    r=station_reading(kana,ja)
+    # 붙이는 머리 이름도 뒤 낱말이 다른 역 이름의 줄기면 그 철자의 장음 기호를 살린다(北公園前 Kitakōen-mae, 北五条 Kitagojō: 빌린 줄기는 공식 철자,
+    # 사용자 결정 2026-12-07). 장음 기호만 빌린다: 장음 기호를 뺀 꼴이 규칙 꼴과 같을 때만
+    pj_,pk_=plainja(ja),plainkana(kana);h=_prefix_head(pj_,pk_)
+    stem=known.get((pj_[1:],pk_[len(h[1]):])) if h else None
+    if stem and _MACRON.search(stem):
+        s=stem[:1].lower()+stem[1:]
+        c=h[2]+("'" if h[2]=='Shin' and s[:1] in 'aiueoyāīūēō' else '')+s
+        if h[2]=='Shin' and s[:1] in 'bpm':c='Shim'+s
+        if unicodedata.normalize('NFKD',c).encode('ascii','ignore').decode().lower()==r.lower():return c
+    return r
 
 NUM={'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9}
 def number(text):
@@ -217,6 +265,11 @@ def katakana(ja,kana,known,text):
         elif right_ja.endswith('前') and right.endswith('まえ'):name+=f" {place(right_ja[:-1],right[:-2],known)}-mae"
         else:name+=' '+place(right_ja,right,known)
     return name
+
+def _patterned(ja,kana):
+    """fix_station의 꼴(丁目·駅前·駅〇口·공항 터미널·외래어·〇〇前·〇〇駅)에 드는 이름. 머리 판정은 그 꼴이 떼어 낸 앞 낱말로 한다"""
+    return bool(CHOME.match(ja) or EKIMAE.match(ja) or EKIGUCHI.match(ja) or TERMINAL.match(ja) or any(w in ja for w in KATA_WORDS)
+                or (len(ja)>=3 and ja.endswith('前') and kana.endswith('まえ')) or (len(ja)>1 and ja.endswith('駅') and kana.endswith('えき')))
 
 def fix_station(ja,kana,text,known,keep=()):
     """역 영어 이름 규칙. ekimae, chome, 공항 터미널, 외래어 순서다. 해당 없으면 None"""

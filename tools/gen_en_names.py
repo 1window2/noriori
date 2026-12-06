@@ -8,7 +8,7 @@
 import glob,json,os,re,sqlite3,sys,unicodedata
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
-from en_rules import hepburn,load_fix,fix_station
+from en_rules import hepburn,load_fix,fix_station,station_reading
 import en_rules
 from lib import HT,source_on,_rows,ROOT as _ROOT
 
@@ -228,7 +228,7 @@ def main():
             if len(parts)==2 and len(reads)==2 and parts[1].endswith('支線') and reads[1].endswith('しせん'):
                 # 본선 이름 뒤에 갈래를 적은 지선 (別大線 別府駅前支線 → Betsudai Line Beppu-Ekimae Branch)
                 base=parts[1][:-2];base_read=reads[1][:-3]
-                made=f"{line_name(parts[0],reads[0],en=True)} {fix_station(base,base_read,'',{}) or titled(base_read,base)} Branch"
+                made=f"{line_name(parts[0],reads[0],en=True)} {fix_station(base,base_read,'',{}) or station_reading(base_read,base)} Branch"
             elif len(parts)==2 and len(reads)==2 and (re.search('[–~]',parts[1]) or parts[1].endswith('旧線')):
                 # 본선 이름 뒤에 구간이나 옛 선로를 적은 계통 (循環線 花京院–仙台駅前 → Junkan Line (Kakyoin~Sendai-Ekimae), 清水市内線 西久保–袖師 旧線)
                 tail_ja=parts[1];tail_rd=reads[1];old=''
@@ -236,7 +236,8 @@ def main():
                     tail_ja=tail_ja[:-2].strip();tail_rd=re.sub(r'\s*きゅうせん$','',tail_rd).strip();old=' Old Route'
                 st=[x for x in re.split(r'[–~]',tail_ja) if x];rs=tail_rd.split(' ') if tail_rd else []
                 seg=''
-                if st and len(st)==len(rs):seg=' ('+'~'.join(fix_station(a,b,'',{}) or titled(b,a) for a,b in zip(st,rs))+')'
+                # 구간·갈래의 역 이름 토막은 역 이름과 같은 규칙(station_reading: 옛 국명·방위·新 머리 판정)으로 적는다 (10회차 N06)
+                if st and len(st)==len(rs):seg=' ('+'~'.join(fix_station(a,b,'',{}) or station_reading(b,a) for a,b in zip(st,rs))+')'
                 made=f"{line_name(parts[0],reads[0],en=True)}{seg}{old}" if (seg or not st) else None
             else:made=line_name(text,read,en=True,op=company)
             # 일반명사만 남으면 어느 노선인지 모른다 (Keisei Main Line, Keikyu Airport Line)
