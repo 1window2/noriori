@@ -133,6 +133,11 @@ final class LineStitcher {
   /// 본선이 이미 가져간 계통 (지선 칩이 못 쓴다).
   final Set<String> claimed = {};
 
+  final _earlier = <String, List<String>>{};
+
+  /// [earlierBypasses]를 노선마다 한 번만 센다.
+  List<String> earlierOf(String lineId) => _earlier[lineId] ??= earlierBypasses(network, lineId);
+
   StitchedLine stitch(String lineId, String mainRoute, DateSpan? date, {Set<String> exclude = const {}}) =>
       _Stitch(this, lineId, mainRoute, date, exclude).run();
 
@@ -144,7 +149,37 @@ final class LineStitcher {
           if (m.memberOf == lineId)
             for (final r in network.routesOfLine(m.lineId))
               if (m.fromNode == null || _seqs(network, r, m) != null) r,
+        ...earlierBypasses(network, lineId),
       }.toList();
+
+  /// 이관 사슬의 앞 노선이 가졌던 옛 선형 계통. 이 노선 칸과 같은 사슬로 먼저 끝난 노선의 계통 가운데, 두 끝이 이 노선 계통의 역이고
+  /// 이 노선에 없는 역을 지나는 것이다(会津鉄道 上三寄–湯野上 = 国鉄会津線 옛 선형 ~1980, 10회차 W6-D).
+  /// 이관 전 날짜 화면에서 끊긴 자리를 잇는 우회로 후보로만 쓴다(칩·연결은 그대로 앞 노선 것이다)
+  static List<String> earlierBypasses(Network network, String lineId) {
+    final mine = network.routesOfLine(lineId);
+    final nodes = {
+      for (final r in mine)
+        for (final st in network.stops(r)) st.node,
+    };
+    final lines = <String>{};
+    for (final r in mine) {
+      for (final hop in network.hops(r)) {
+        final own = network.attrsOf(hop.edge, lineId);
+        final lineages = {for (final a in own) a.lineageId};
+        for (final a in network.attrsOfEdge(hop.edge)) {
+          if (a.lineId == lineId || !lineages.contains(a.lineageId)) continue;
+          if (own.any((o) => precedes(a.period, o.period) != Sure.no)) lines.add(a.lineId);
+        }
+      }
+    }
+    return [
+      for (final l in lines)
+        for (final r in network.routesOfLine(l))
+          if (network.stops(r) case final st
+              when st.length > 2 && nodes.contains(st.first.node) && nodes.contains(st.last.node) && st.any((x) => !nodes.contains(x.node)))
+            r,
+    ];
+  }
 
   /// 그날 이 노선의 조각인 계통. 날짜 모름이면 한때라도 속했던 계통 모두다
   static List<String> routesOn(Network network, String lineId, DateSpan? date) => [
@@ -258,6 +293,24 @@ final class _Stitch {
   final done = <String>{};
   var items = <_R>[];
   final folds = <_Fold>[];
+
+  /// 이은 자리(두 역)의 칸을 가진 계통. 끼워 넣은 행과 그 앞뒤 본선 행 사이는 끼운 계통의 칸이다.
+  /// 두 계통이 같은 노드 둘을 이웃으로 가지면(室蘭本線 옛 선형과 새 선형이 함께 지나는 陣屋町–本輪西) 행 사이 상태·km를 이것으로 가른다
+  final _joins = <String, String>{};
+
+  void _join(_R p, _R q, String route) {
+    _joins['${p.node}\u0000${q.node}'] = route;
+    _joins['${q.node}\u0000${p.node}'] = route;
+  }
+
+  /// [seq]를 [before] 뒤, [after] 앞에 끼웠다. 두 이음은 [seq] 쪽 계통의 칸이다
+  void _joined(_R? before, List<_R> seq, _R? after) {
+    if (seq.isEmpty) return;
+    if (before != null) _join(before, seq.first, seq.first.route);
+    if (after != null) _join(seq.last, after, seq.last.route);
+  }
+
+  String? _joinOf(_R p, _R q) => _joins['${p.node}\u0000${q.node}'];
 
   Network get net => s.network;
 
@@ -546,7 +599,9 @@ final class _Stitch {
       if (items.length > 2 && first != last && {r2rows.first.node, r2rows.last.node}.containsAll({first, last})) {
         used.add(r2);
         final closing = r2rows.firstWhere((x) => x.node == first);
-        items = [...items, ...walk(r2, last, b: first), _R(closing, r2)];
+        final ring = [...walk(r2, last, b: first), _R(closing, r2)];
+        _joined(items.last, ring, null);
+        items = [...items, ...ring];
         continue;
       }
       // 따로 된 역이 없는 계통
@@ -621,17 +676,21 @@ final class _Stitch {
         }
         if (bypass) {
           final anchorRow = items[ia];
+          _joined(items[ia], seq, items[ib]);
           items = [...items.sublist(0, ia + 1), ...seq, ...items.sublist(ib)];
           if (frows.isNotEmpty) {
             folds.add(_Fold(anchor: anchorRow, up: false, rows: frows, rejoin: b, period: periodBuilt([items[ia].node, for (final x in frows) x.node, ?b], own, frows)));
           }
         } else if (!up) {
           final anchorRow = items[ia];
+          _joined(items[ia], seq, null);
           items = [...items.sublist(0, ia + 1), ...seq];
           if (frows.isNotEmpty) folds.add(_Fold(anchor: anchorRow, up: false, rows: frows, period: periodNew(frows)));
         } else {
           final anchorRow = items[ia];
-          items = [...rev(seq), ...items.sublist(ia)];
+          final back = rev(seq);
+          _joined(null, back, items[ia]);
+          items = [...back, ...items.sublist(ia)];
           // 접힌 행은 늘 화면 순서(위→아래)다. 본선 구간(region)은 이미 그 순서라 뒤집지 않는다(瀬戸線 1965 栄町·東大手, 総武本線 1965 東京–錦糸町)
           if (frows.isNotEmpty) folds.add(_Fold(anchor: anchorRow, up: true, rows: frows, period: periodNew(frows)));
         }
@@ -641,7 +700,14 @@ final class _Stitch {
         // 줄 끝 너머로 곧게 이어지는 구간
         final closed = date != null && own.every((x) => !_open(x.row));
         final rowsOut = [for (final x in own) closed ? _R(_closed(x.row), x.route) : x];
-        items = up ? [...rev(rowsOut), ...items.sublist(ia)] : [...items.sublist(0, ia + 1), ...rowsOut, ...items.sublist(ia + 1)];
+        if (up) {
+          final back = rev(rowsOut);
+          _joined(null, back, items[ia]);
+          items = [...back, ...items.sublist(ia)];
+        } else {
+          _joined(items[ia], rowsOut, ia + 1 < items.length ? items[ia + 1] : null);
+          items = [...items.sublist(0, ia + 1), ...rowsOut, ...items.sublist(ia + 1)];
+        }
         continue;
       }
       // 다른 시기 선형: 갈라지는 역에 접힌 줄 하나
@@ -667,7 +733,9 @@ final class _Stitch {
       ];
       if (cand.length != 1) break;
       used.add(cand.single);
-      items = [...items, ...walk(cand.single, t.node)];
+      final more = walk(cand.single, t.node);
+      _joined(t, more, null);
+      items = [...items, ...more];
     }
     // 이어짐 줄이 가리키지 않아도 따로 된 역이 없는 계통은 같은 규칙이다
     for (final r in lineRoutes) {
@@ -676,6 +744,7 @@ final class _Stitch {
       final mn = {for (final x in items) x.node};
       if (rs.isNotEmpty && rs.every((x) => mn.contains(x.node))) zeroOwn(r);
     }
+    _mend();
     if (exclude.isEmpty) s.claimed.addAll(used.difference({mainRoute}));
     // 그날 이 줄에 쓴 계통으로 가는 같은 노선 링크는 지운다
     // 구간만 속한 계통은 이 줄에 그린 쪽으로 가는 링크만 지운다
@@ -741,6 +810,164 @@ final class _Stitch {
     return _finish();
   }
 
+  /// 이관 사슬 앞 노선의 옛 선형 계통. 끊긴 자리를 잇는 후보로만 쓴다
+  late final List<String> earlier = date == null ? const <String>[] : s.earlierOf(lineId);
+
+  /// 끊긴 자리 잇기 (10회차 W6-D). 날짜를 고른 줄에 그날 탈 수 없는 칸이 이어진 묶음이 있고 그 위나 아래에 탈 수 있는 칸이 남았는데,
+  /// 같은 노선 계통(그날 조각, 이관 사슬 앞 노선의 옛 선형 포함)의 그날 열린 칸이 묶음 위·아래 토막의 역을 이으면 그 길이 그날의 줄이다.
+  /// 묶음이 줄 끝까지면 그 끝 역이 아래(위) 토막이다(京王線 新宿–笹塚 옛 선형 ~1978, 青い森鉄道 野内–青森 = 東北本線 옛 선형 ~1968).
+  /// 길은 역 행이 아니라 칸(노드 공유)으로 찾는다: 사이 역이 그날 모두 개업 전·폐지여도(伯備線 豪渓–美袋 ~1956), 계통 사이 연결 줄이
+  /// 없어도(近鉄大阪線 西青山–東青山 ~1975), 계통 둘을 거쳐도(東北本線 岩切–利府–品井沼 ~1956), 갈림 노드가 그날 본선의 숨은 노드여도
+  /// (近鉄名古屋線 江戸橋 ~1955) 잇는다. 본선의 그 사이 행은 접힌 줄로 보낸다. 그날 위·아래 토막에서 탈 수 있던 행(막다른 쪽)은
+  /// 접힌 줄에서도 고를 수 있다(旭川市街軌道 近文線 大町5丁目–春光台前 1950~1956). 같은 노선 계통이 잇지 못하는 끊김은 실제 끊김이라 그대로다
+  void _mend() {
+    if (date == null) return;
+    for (var guard = 0; guard < _stitchLimit; guard++) {
+      if (!_mendOnce()) return;
+    }
+    LimitWatch.hit('끊긴 자리 잇기: $lineId $mainRoute 반복 $_stitchLimit번으로 끝나지 않음');
+  }
+
+  bool _mendOnce() {
+    final n = items.length;
+    if (n < 3) return false;
+    final gaps = [for (var k = 0; k + 1 < n; k++) _gap(items[k], items[k + 1])];
+    for (var g = 0; g < n - 1; g++) {
+      if (gaps[g].open) continue;
+      var h = g;
+      while (h + 1 < n - 1 && !gaps[h + 1].open) {
+        h++;
+      }
+      // 줄 전체가 그날 탈 수 없으면(노선 전체가 개업 전·폐지) 잇지 않는다
+      if ((g > 0 || h + 1 < n - 1) && _detour(g, h, gaps)) return true;
+      g = h;
+    }
+    return false;
+  }
+
+  /// 칸 [g]..[h]가 그날 탈 수 없는 묶음이다. 위 토막(그 위로 열린 칸으로 이어진 행, 줄 머리면 첫 역)의 역에서 아래 토막의 역으로 가는
+  /// 같은 노선 계통의 그날 열린 칸 길을 찾아(가장 짧은 길) 줄에 잇는다
+  bool _detour(int g, int h, List<({bool open, bool section, SectionEnd end})> gaps) {
+    final n = items.length;
+    var top = g;
+    while (top > 0 && gaps[top - 1].open) {
+      top--;
+    }
+    var bot = h + 1;
+    while (bot < n - 1 && gaps[bot].open) {
+      bot++;
+    }
+    // 같은 노드가 두 번이면 묶음에 가까운 행이다
+    final src = <String, int>{for (var k = top; k <= g; k++) items[k].node: k};
+    final dst = <String, int>{for (var k = bot; k > h; k--) items[k].node: k};
+    final shown = {for (final x in items) x.node};
+    final inside = {for (var k = g + 1; k <= h; k++) items[k].node};
+    final mine = {for (final x in items) x.route};
+    final day = net.rideDate(date);
+    final adj = <String, List<(String, String)>>{};
+    for (final r in {...lineRoutes, ...earlier}) {
+      if (exclude.contains(r) || s.claimed.contains(r) || s.extra.contains(r) || rows(r) == null) continue;
+      // 접힌 줄로 쓴 계통은 그 접힌 줄을 거두고 쓴다. 다른 계통과 한 접힌 줄이면 쓰지 않는다
+      if (!mine.contains(r) && folds.any((f) => f.rows.any((x) => x.route == r) && f.rows.any((x) => x.route != r))) continue;
+      final stops = net.stops(r);
+      final piece = pieces[r];
+      for (final span in net.hopSpans(r)) {
+        if (!span.edges.any((e) => net.edgeUsable(r, e, day).ridable)) continue;
+        for (var k = span.lo; k < span.hi; k++) {
+          final a = stops[k].node, b = stops[k + 1].node;
+          // 구간만 속한 계통은 그 구간 안 칸만, 줄에 이미 쓴 계통은 줄에 없는 노드(그날 숨은 역·분기점)로 가는 칸만이다
+          if (piece != null && !(piece.has(stops[k].seq) && piece.has(stops[k + 1].seq))) continue;
+          if (mine.contains(r) && shown.contains(a) && shown.contains(b)) continue;
+          (adj[a] ??= []).add((b, r));
+          (adj[b] ??= []).add((a, r));
+        }
+      }
+    }
+    // 위 토막에서 너비 우선. 줄의 다른 역은 지나지 않는다(묶음 안 역은 접힐 행이라 지나도 된다)
+    final prev = <String, (String, String)>{};
+    final seen = {...src.keys};
+    var frontier = [...src.keys];
+    String? hit;
+    while (frontier.isNotEmpty && hit == null) {
+      final next = <String>[];
+      for (final u in frontier) {
+        for (final (v, r) in adj[u] ?? const <(String, String)>[]) {
+          if (seen.contains(v)) continue;
+          final target = dst.containsKey(v);
+          if (!target && shown.contains(v) && !inside.contains(v)) continue;
+          seen.add(v);
+          prev[v] = (u, r);
+          if (target) {
+            hit = v;
+            break;
+          }
+          next.add(v);
+        }
+        if (hit != null) break;
+      }
+      frontier = next;
+    }
+    if (hit == null) return false;
+    final back = <(String, String)>[];
+    var v = hit;
+    for (var p = prev[v]; p != null; p = prev[v]) {
+      back.add((v, p.$2));
+      v = p.$1;
+    }
+    final ia = src[v]!, ib = dst[hit]!;
+    final hops = back.reversed.toList();
+    final via = {for (final (_, r) in hops) r};
+    SelectorRow? rowOf(String r, String node) {
+      for (final x in rows(r)?.rows ?? const <SelectorRow>[]) {
+        if (x.node == node) return x;
+      }
+      return null;
+    }
+
+    // 길의 노드는 그 칸의 계통 행으로, 그 계통에서 숨은 노드면 길의 다른 계통 행으로 적는다. 어디서도 숨은 노드는 적지 않는다
+    final seq = <_R>[];
+    for (final (node, r) in hops.take(hops.length - 1)) {
+      if (rowOf(r, node) case final x?) {
+        seq.add(_R(x, r));
+        continue;
+      }
+      for (final o in via) {
+        if (rowOf(o, node) case final x?) {
+          seq.add(_R(x, o));
+          break;
+        }
+      }
+    }
+    final frows = [
+      for (var k = ia + 1; k < ib; k++) _R(items[k].row.copy(selectable: (k <= g || k > h) && items[k].row.selectable), items[k].route),
+    ];
+    // 접힌 줄의 기간: 묶음에 개업 전 칸이 있으면 그 칸이 모두 열린 해, 곧 그 선형이 다시 노선의 길이 된 해(「YYYY~」)다.
+    // 폐지 칸뿐이면 끊긴 해(「~YYYY」)다. 둘 다 모르면 갈아 끼운 선형의 규칙(periodBuilt)이다
+    final ends = [for (var k = g; k <= h; k++) gaps[k].end];
+    int? yearNum(String y) => y.length < 4 ? null : int.tryParse(y.substring(0, 4));
+    final opens = [
+      for (final e in ends)
+        if (e.opens case final y? when yearNum(y) != null) y,
+    ];
+    final cut = [
+      for (final e in ends)
+        if (e.year case final y? when yearNum(y) != null) y,
+    ];
+    final period = opens.isNotEmpty
+        ? '${opens.reduce((x, y) => yearNum(x)! >= yearNum(y)! ? x : y)}~'
+        : cut.isNotEmpty
+            ? '~${cut.reduce((x, y) => yearNum(x)! <= yearNum(y)! ? x : y)}'
+            : periodBuilt([items[ia].node, for (final x in frows) x.node, items[ib].node], seq, frows);
+    folds.removeWhere((f) => f.rows.any((x) => via.contains(x.route) && !mine.contains(x.route)));
+    used.addAll(via);
+    final anchor = items[ia], rejoin = items[ib];
+    _join(anchor, seq.isEmpty ? rejoin : seq.first, hops.first.$2);
+    if (seq.isNotEmpty) _join(seq.last, rejoin, hops.last.$2);
+    if (frows.isNotEmpty) folds.add(_Fold(anchor: anchor, up: false, rows: frows, rejoin: rejoin.node, period: period));
+    items = [...items.sublist(0, ia + 1), ...seq, ...items.sublist(ib)];
+    return true;
+  }
+
   /// 구간만 속한 계통이 이 줄에 그리지 않은 쪽으로 그날 이어지면 그 이음을 단다(그 구간의 끝 역과 만나는 역).
   /// 끝 역의 행은 그 계통의 것이라 자기 노선으로 가는 링크가 없고(桜島線 1955 大阪의 城東線, 河東線 1990 須坂의 長野線),
   /// 만나는 역의 행은 같은 노선으로 이은 쪽 링크 하나만 갖는다(参宮線 1955 相可口의 紀勢東線)
@@ -798,6 +1025,27 @@ final class _Stitch {
     }
   }
 
+  /// 행 사이 상태: 두 역을 잇는 계통의 그 칸 값을 쓴다. 이은 자리면 이은 계통이 먼저다
+  ({bool open, bool section, SectionEnd end}) _gap(_R p, _R q) {
+    for (final r in {?_joinOf(p, q), q.route, p.route, ...used}) {
+      final rr = rows(r);
+      if (rr == null) continue;
+      for (var k = 0; k + 1 < rr.rows.length; k++) {
+        final a = rr.rows[k].node, b = rr.rows[k + 1].node;
+        if ((a == p.node && b == q.node) || (a == q.node && b == p.node)) {
+          return (
+            open: k < rr.openGaps.length ? rr.openGaps[k] : true,
+            section: k < rr.sectionGaps.length ? rr.sectionGaps[k] : true,
+            end: k < rr.sectionEnds.length ? rr.sectionEnds[k] : const SectionEnd(),
+          );
+        }
+      }
+    }
+    // 두 역이 이웃한 칸으로 있는 계통이 없다. 한도가 아니라 정한 기본값이다: 그날 없던 새 선형의 역을 옛 선형 줄에
+    // 이어 붙인 자리(鹿児島本線 枝光–八幡（旧）–八幡, 1950)가 이 길을 타고, 영업 중인 칸으로 그린다
+    return (open: true, section: true, end: const SectionEnd());
+  }
+
   // ---- 번호, 행 사이 상태, km ----
   StitchedLine _finish() {
     var next = 0;
@@ -809,26 +1057,7 @@ final class _Stitch {
       return x.row.copy(seq: n);
     }
 
-    // 행 사이 상태: 두 역을 잇는 계통의 그 칸 값을 쓴다
-    ({bool open, bool section, SectionEnd end}) gapOf(_R p, _R q) {
-      for (final r in {q.route, p.route, ...used}) {
-        final rr = rows(r);
-        if (rr == null) continue;
-        for (var k = 0; k + 1 < rr.rows.length; k++) {
-          final a = rr.rows[k].node, b = rr.rows[k + 1].node;
-          if ((a == p.node && b == q.node) || (a == q.node && b == p.node)) {
-            return (
-              open: k < rr.openGaps.length ? rr.openGaps[k] : true,
-              section: k < rr.sectionGaps.length ? rr.sectionGaps[k] : true,
-              end: k < rr.sectionEnds.length ? rr.sectionEnds[k] : const SectionEnd(),
-            );
-          }
-        }
-      }
-      // 두 역이 이웃한 칸으로 있는 계통이 없다. 한도가 아니라 정한 기본값이다: 그날 없던 새 선형의 역을 옛 선형 줄에
-      // 이어 붙인 자리(鹿児島本線 枝光–八幡（旧）–八幡, 1950)가 이 길을 타고, 영업 중인 칸으로 그린다
-      return (open: true, section: true, end: const SectionEnd());
-    }
+    final gapOf = _gap;
 
     // 역 개업 해는 그 노드의 같은 노선 모든 계통(옛 선형 포함) 가운데 가장 이른 정차 해다(会津線 湯野上温泉 1932, 5회차 R10)
     final firstOpen = <String, String>{};
@@ -935,7 +1164,7 @@ final class _Stitch {
   }
 
   ({double d, bool est})? _dist(_R a, _R b) {
-    for (final r in {b.route, a.route, ...used}) {
+    for (final r in {?_joinOf(a, b), b.route, a.route, ...used}) {
       final d = _distOn(r, a.node, b.node);
       if (d != null) return d;
     }
