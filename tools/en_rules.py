@@ -3,7 +3,8 @@
 # 사람이 정한 값은 data/overrides/en_fix.json이다. 규칙으로 안 되는 이름만 넣고 항목마다 이유를 적는다.
 # 규칙 이름의 원칙: 공식 이름이 있으면 그것이 먼저(손대지 않음), 장음 기호는 공식 이름에 있을 때만, 장음은 같은 한자 안에서만 줄임(contract),
 # 「〜前」은 -mae, 駅前은 공식이 없으면 -ekimae, 옛 국명 머리는 하이픈(Rikuzen-Takata). 방위·新 머리(東·西·南·北·新)는 뒤가 그 자체로 지명·역 이름일 때만
-# 하이픈으로 떼고(Higashi-Arakawa) 통째로 한 지명이면 붙인다(Shinshoin). 어느 쪽인지는 이름마다 판정 표 data/overrides/en_prefix_split.json이 정한다
+# 하이픈으로 떼고(Higashi-Arakawa) 머리가 지명 자체의 일부(町名·대자·옛 町村, 연탁으로 굳은 이름)이거나 통째로 한 지명이면 붙인다(Shinshoin). 大·上·中 등 다른 머리는 떼지 않는다.
+# 어느 쪽인지는 이름마다 판정 표 data/overrides/en_prefix_split.json이 정한다. 다른 역의 같은 이름 공식 꼴은 판정 근거가 아니다(사용자 결정 2026-12-07)
 import json,os,re,unicodedata
 from lib import HT,ROMA,ROOT,kata2hira,romaji
 
@@ -175,7 +176,17 @@ def place(ja,kana,known):
     if (ja,kana) in known:return known[(ja,kana)]
     sp=prefix_split(ja,kana)
     if sp:return f"{sp[0]}-{known.get((sp[1],sp[2])) or station_reading(sp[2],sp[1])}"
-    return station_reading(kana,ja)
+    r=station_reading(kana,ja)
+    # 붙이는 머리 이름도 뒤 낱말이 다른 역 이름의 줄기면 그 철자의 장음 기호를 살린다(北公園前 Kitakōen-mae, 北五条 Kitagojō: 빌린 줄기는 공식 철자,
+    # 사용자 결정 2026-12-07). 장음 기호만 빌린다: 장음 기호를 뺀 꼴이 규칙 꼴과 같을 때만
+    pj_,pk_=plainja(ja),plainkana(kana);h=_prefix_head(pj_,pk_)
+    stem=known.get((pj_[1:],pk_[len(h[1]):])) if h else None
+    if stem and _MACRON.search(stem):
+        s=stem[:1].lower()+stem[1:]
+        c=h[2]+("'" if h[2]=='Shin' and s[:1] in 'aiueoyāīūēō' else '')+s
+        if h[2]=='Shin' and s[:1] in 'bpm':c='Shim'+s
+        if unicodedata.normalize('NFKD',c).encode('ascii','ignore').decode().lower()==r.lower():return c
+    return r
 
 NUM={'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9}
 def number(text):

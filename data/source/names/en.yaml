@@ -2637,7 +2637,7 @@
 - {"entity_type": "route", "id": "r_bancho_line_toei", "lang": "en", "text": "Hanzomon~Kudan'ue", "source": "rule"}
 - {"entity_type": "route", "id": "r_fudanotsuji_line", "lang": "en", "text": "Iikura 1-chome~Fudanotsuji", "source": "rule"}
 - {"entity_type": "route", "id": "r_awajicho_line", "lang": "en", "text": "Awajicho~Sotokanda 3-chome", "source": "rule"}
-- {"entity_type": "route", "id": "r_kasumicho_line", "lang": "en", "text": "Tameike~Minami-Aoyama 5-chome", "source": "rule"}
+- {"entity_type": "route", "id": "r_kasumicho_line", "lang": "en", "text": "Tameike~Minamiaoyama 5-chome", "source": "rule"}
 - {"entity_type": "route", "id": "r_ichinoe_line", "lang": "en", "text": "Higashi-Arakawa~Imaibashi", "source": "rule"}
 - {"entity_type": "route", "id": "r_utsubohommachi_line", "lang": "en", "text": "Kawaguchicho~Tanimachi 3-chome", "source": "rule"}
 - {"entity_type": "route", "id": "r_sangenyashinchitose_line", "lang": "en", "text": "Sangen'ya~Shinchitosecho", "source": "rule"}
@@ -2658,8 +2658,8 @@
 - {"entity_type": "route", "id": "r_minatogawa_line", "lang": "en", "text": "Minatogawakoennishiguchi~Shinkaichi", "source": "rule"}
 - {"entity_type": "route", "id": "r_shimonoishiki_line", "lang": "en", "text": "Otobashi~Shimonoisshiki", "source": "rule"}
 - {"entity_type": "route", "id": "r_uehommachi_line", "lang": "en", "text": "Uehommachi 2-chome~Tennojisaimon-mae", "source": "rule"}
-- {"entity_type": "route", "id": "r_temmabashizengenjicho_line", "lang": "en", "text": "Temmabashi~Higashi-Nodamachi 9-chome", "source": "rule"}
-- {"entity_type": "route", "id": "r_higashinodakasugaecho_line", "lang": "en", "text": "Higashi-Nodamachi 9-chome~Miyakojima-shako-mae", "source": "rule"}
+- {"entity_type": "route", "id": "r_temmabashizengenjicho_line", "lang": "en", "text": "Temmabashi~Higashinodamachi 9-chome", "source": "rule"}
+- {"entity_type": "route", "id": "r_higashinodakasugaecho_line", "lang": "en", "text": "Higashinodamachi 9-chome~Miyakojima-shako-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_kudara_line", "lang": "en", "text": "Teradacho~Kudara", "source": "rule"}
 - {"entity_type": "route", "id": "r_nishidotomboritennoji_line", "lang": "en", "text": "Sakuragawa 2-chome~Tennojisaimon-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_hankai_line_osaka_city", "lang": "en", "text": "Ashiharabashi~Dejima", "source": "rule"}
@@ -2675,11 +2675,11 @@
 - {"entity_type": "route", "id": "r_dobashi_line", "lang": "en", "text": "Shintokiwabashi~Sukiyabashi", "source": "rule"}
 - {"entity_type": "route", "id": "r_minowa_line", "lang": "en", "text": "Ueno-ekimae~Senjuohashi", "source": "rule"}
 - {"entity_type": "route", "id": "r_isarago_line", "lang": "en", "text": "Furukawabashi~Sengakuji-mae", "source": "rule"}
-- {"entity_type": "route", "id": "r_roppongi_line", "lang": "en", "text": "Hamamatsucho 1-chome~Kita-Aoyama 1-chome", "source": "rule"}
+- {"entity_type": "route", "id": "r_roppongi_line", "lang": "en", "text": "Hamamatsucho 1-chome~Kitaaoyama 1-chome", "source": "rule"}
 - {"entity_type": "route", "id": "r_senzoku_line", "lang": "en", "text": "Kuramae 1-chome~Minowa-shako-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_furukawa_line", "lang": "en", "text": "Tengenjibashi~Kanasugibashi", "source": "rule"}
 - {"entity_type": "route", "id": "r_tengenjibashi_line", "lang": "en", "text": "Shibuya-ekimae~Tengenjibashi", "source": "rule"}
-- {"entity_type": "route", "id": "r_hiroo_line_toei", "lang": "en", "text": "Kita-Aoyama 1-chome~Tengenjibashi", "source": "rule"}
+- {"entity_type": "route", "id": "r_hiroo_line_toei", "lang": "en", "text": "Kitaaoyama 1-chome~Tengenjibashi", "source": "rule"}
 - {"entity_type": "route", "id": "r_ikebukuro_line_toei", "lang": "en", "text": "Gokokuji-mae~Ikebukuro-ekimae", "source": "rule"}
 - {"entity_type": "route", "id": "r_rokkakubashi_line", "lang": "en", "text": "Rokkakubashi~Aokidori", "source": "rule"}
 - {"entity_type": "route", "id": "r_hommoku_line", "lang": "en", "text": "Sakuragicho-ekimae~Makado", "source": "rule"}
@@ -2752,7 +2752,7 @@
 - {"entity_type": "route", "id": "r_totsuka_line", "lang": "en", "text": "Takadanobaba-ekimae~Omokagebashi", "source": "rule"}
 - {"entity_type": "route", "id": "r_suidobashi_line", "lang": "en", "text": "Shintokiwabashi~Bunkyo-kuyakusho-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_aoyama_line", "lang": "en", "text": "Miyakezaka~Shibuya-ekimae", "source": "rule"}
-- {"entity_type": "route", "id": "r_shinanomachi_line", "lang": "en", "text": "Yotsuya-sanchome~Kita-Aoyama 1-chome", "source": "rule"}
+- {"entity_type": "route", "id": "r_shinanomachi_line", "lang": "en", "text": "Yotsuya-sanchome~Kitaaoyama 1-chome", "source": "rule"}
 - {"entity_type": "route", "id": "r_ichigaya_line", "lang": "en", "text": "Kudan'ue~Ichigayamitsuke", "source": "rule"}
 - {"entity_type": "route", "id": "r_nakameguro_line", "lang": "en", "text": "Shibuyabashi~Naka-Meguro", "source": "rule"}
 - {"entity_type": "route", "id": "r_ogikubo_line", "lang": "en", "text": "Koenji 1-chome~Ogikubo-ekimae", "source": "rule"}
@@ -2840,9 +2840,9 @@
 - {"entity_type": "route", "id": "r_nunobiki_line", "lang": "en", "text": "Takimichibunkiten~Kamitsutsui 1-chome", "source": "rule"}
 - {"entity_type": "route", "id": "r_zeikan_line", "lang": "en", "text": "Takimichibunkiten~Zeikan-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_kokudo_line_kobe_city", "lang": "en", "text": "Sannomiyabunkiten~Wakinohamacho", "source": "rule"}
-- {"entity_type": "route", "id": "r_suma_line", "lang": "en", "text": "Higashi-Shiriike 2-chome~Suma-eki", "source": "rule"}
+- {"entity_type": "route", "id": "r_suma_line", "lang": "en", "text": "Higashishiriike 2-chome~Suma-eki", "source": "rule"}
 - {"entity_type": "route", "id": "r_wada_line", "lang": "en", "text": "Nakanoshima~Takamatsu", "source": "rule"}
-- {"entity_type": "route", "id": "r_takamatsu_line", "lang": "en", "text": "Higashi-Shiriike 2-chome~Takamatsu", "source": "rule"}
+- {"entity_type": "route", "id": "r_takamatsu_line", "lang": "en", "text": "Higashishiriike 2-chome~Takamatsu", "source": "rule"}
 - {"entity_type": "route", "id": "r_nishiyonchome_line_nishi_4_chome_mitsukoshimae", "lang": "en", "text": "Nishi 4-chome~Mitsukoshi-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_nishinijitchome_line", "lang": "en", "text": "Chuoshijodori~Choseien-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_shinonome_line", "lang": "en", "text": "Horai-Cho~Matsukaze-Cho", "source": "rule"}

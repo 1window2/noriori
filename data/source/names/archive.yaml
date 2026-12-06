@@ -3112,7 +3112,7 @@
 - {"entity_type": "archive", "id": "a_sanin_main_masuda_todakohama", "lang": "en", "text": "競馬場仮停車場", "source": "ja_as_is"}
 - {"entity_type": "archive", "id": "a_minamiootsudoori", "lang": "ja", "text": "南大津通", "kana": "みなみおおつどおり", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_minamiootsudoori", "lang": "ko", "text": "미나미오츠도리", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_minamiootsudoori", "lang": "en", "text": "Minami-Otsudori", "source": "rule"}
+- {"entity_type": "archive", "id": "a_minamiootsudoori", "lang": "en", "text": "Minamiotsudori", "source": "rule"}
 - {"entity_type": "archive", "id": "a_yabajizoumae", "lang": "ja", "text": "矢場地蔵前", "kana": "やばじぞうまえ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_yabajizoumae", "lang": "ko", "text": "야바지조마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_yabajizoumae", "lang": "en", "text": "Yabajizo-mae", "source": "rule"}
@@ -3595,7 +3595,7 @@
 - {"entity_type": "archive", "id": "a_kasaishimae", "lang": "en", "text": "Kasaishi-mae", "source": "rule"}
 - {"entity_type": "archive", "id": "a_higashiwataridagochoume", "lang": "ja", "text": "東渡田五丁目", "kana": "ひがしわたりだごちょうめ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_higashiwataridagochoume", "lang": "ko", "text": "히가시와타리다고초메", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_higashiwataridagochoume", "lang": "en", "text": "Higashi-Watarida 5-chome", "source": "rule"}
+- {"entity_type": "archive", "id": "a_higashiwataridagochoume", "lang": "en", "text": "Higashiwatarida 5-chome", "source": "rule"}
 - {"entity_type": "archive", "id": "a_iwanohana", "lang": "ja", "text": "岩ノ鼻", "kana": "いわのはな", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_iwanohana", "lang": "ko", "text": "이와노하나", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_iwanohana", "lang": "en", "text": "Iwanohana", "source": "rule"}
