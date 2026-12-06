@@ -30,6 +30,9 @@ for i,rt,a,b,km,op,cl in m.execute('select id,route_id,after_id,before_id,km,val
     for r in NM['archive',i]:
         if r[0]=='ja':ARCH[r[1]].append((rt,a,b,km));ARCHD[r[1]].append((rt,op,cl,km))
 EK=collections.defaultdict(list)
+# 칸 선형 출처: {a, b, source} 그 두 노드를 잇는 칸의 선형 출처(edge.geometry_source)가 source인 칸이 있음 (10회차 G3-18)
+EGS=collections.defaultdict(set)
+for a,b,gs in m.execute('select from_node,to_node,geometry_source from edge'):EGS[frozenset((a,b))].add(gs)
 for a,b,km in m.execute('select e.from_node,e.to_node,k.km from edge e join edge_km k on k.edge_id=e.id'):EK[frozenset((a,b))].append(km)
 LP={(l,x,f_) for l,x,f_ in m.execute("select line_id,name_ja,valid_from from line_period where kind='name'")}
 POS={r[0]:(r[1],r[2]) for r in m.execute('select node_id,lat,lon from node_position where lat is not null')}
@@ -210,6 +213,7 @@ def judge(c):
     if k=='archive':
         return any(rt==c['route'] and (not c.get('after') or a==c['after']) and (not c.get('before') or b==c['before']) and (c.get('km') is None or (km is not None and abs(km-c['km'])<.05)) for rt,a,b,km in ARCH[c['name']])
     if k=='edgekm':return any(abs(x-c['km'])<.05 for x in EK[frozenset((c['a'],c['b']))])
+    if k=='geomsrc':return c['source'] in EGS[frozenset((c['a'],c['b']))]
     if k=='linename':
         b=base('line',c['line'],c['lang']);return bool(b) and b[1]==c['text']
     if k=='lineperiod':return (c['line'],c['name'],c['valid_from']) in LP
