@@ -207,12 +207,13 @@ def do_unify():
         for b in blocks:
             for k,t in d[b].items():allin[k].append(t)
         for k in with_in:
-            # 그 행 열쇠의 글을 옮긴다. renames_hand는 성긴 열쇠(역|옛 이름, 역)로도 적으므로 가장 촘촘한 것부터 찾아 맞는 행마다 푼다(_r_renames_hand와 같은 차례)
+            # 그 행 열쇠의 글을 옮긴다. renames_hand는 성긴 열쇠(역|옛 이름, 역)로도 적으므로 촘촘한 것부터 맞는 열쇠의 글을 모두 모아 맞는 행마다 푼다.
+            # 읽을 때(_r_renames_hand)는 가장 촘촘한 글 하나만 보아, 역 단위 글이 행 단위 글에 가려 맞는 행 없는 글로 떨어지던 것을 함께 옮긴다
             cand=[k]+(['|'.join(k.split('|')[:i]) for i in range(len(k.split('|'))-1,0,-1)] if name in COARSE else [])
-            c=next((c for c in cand if c in allin),None)
-            if c is None:continue
-            txt=' / '.join(dict.fromkeys(allin[c]))
-            used.add(c);add[k]=txt if k not in sd else sd[k]+' / '+txt
+            cs=[c for c in cand if c in allin]
+            if not cs:continue
+            txt=' / '.join(dict.fromkeys(t for c in cs for t in allin[c]))
+            used.update(cs);add[k]=txt if k not in sd else sd[k]+' / '+txt
         left={k:v for k,v in allin.items() if k not in used}
         if left:arch.setdefault(name,{}).update({k:' / '.join(dict.fromkeys(v)) for k,v in left.items()});orphan+=len(left)
         hp=os.path.join(PD,name)
