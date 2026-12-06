@@ -2532,7 +2532,7 @@
 - {"entity_type": "route", "id": "r_bandai_express_electric_railway_line", "lang": "en", "text": "Kawageta~Numajiri", "source": "rule"}
 - {"entity_type": "route", "id": "r_akita_chuo_kotsu_line", "lang": "en", "text": "Hachirogata~Gojonome", "source": "rule"}
 - {"entity_type": "route", "id": "r_sunen_line", "lang": "en", "text": "Ote~Shin-Fukuroi", "source": "rule"}
-- {"entity_type": "route", "id": "r_chokan_line", "lang": "en", "text": "Chōfu-eki~Shimonoseki-eki", "source": "rule"}
+- {"entity_type": "route", "id": "r_chokan_line", "lang": "en", "text": "Chōfu-ekimae~Shimonoseki-eki", "source": "rule"}
 - {"entity_type": "route", "id": "r_kaetsu_line", "lang": "en", "text": "Isurugi~Shogawamachi", "source": "rule"}
 - {"entity_type": "route", "id": "r_koromo_line", "lang": "en", "text": "Uwa Goromo~Okazaki-Ida", "source": "rule"}
 - {"entity_type": "route", "id": "r_sasazu_line", "lang": "en", "text": "Minami-Toyama~Chitetsusasazu", "source": "rule"}

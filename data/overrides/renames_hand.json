@@ -377,18 +377,7 @@ null,
 "[1950-XX-XX..1951-XX-XX]"
 ]
 ],
-"n_kujokintetsumae": [
-[
-"九条大路堀川",
-null,
-"[1939-XX-XX..1950-XX-XX]"
-],
-[
-"九条堀川奈良電前",
-"[1939-XX-XX..1950-XX-XX]",
-"[1950-XX-XX..1963-XX-XX]"
-]
-],
+"n_kujokintetsumae": [["九条大路堀川", null, "[1939-XX-XX..1950-XX-XX]"], ["九条堀川奈良電前", "[1939-XX-XX..1950-XX-XX]", "[1952-04-01..1952-06-11]"], ["九条奈良電前", null, "1964-01-01"]],
 "n_teradomari": [
 [
 "大河津",
@@ -870,13 +859,7 @@ null,
 "[1950-01-01..1961-12-31]"
 ]
 ],
-"n_chuo_1_chome": [
-[
-"元寺小路",
-null,
-"[1960-07-01..1976-03-31]"
-]
-],
+"n_chuo_1_chome": [["元寺小路", null, "[1970-XX-XX..1976-03-31]"]],
 "n_funacho": [
 [
 "舟丁南警察署前",
@@ -884,46 +867,12 @@ null,
 "[1960-07-01..1976-03-31]"
 ]
 ],
-"n_gorin_2_chome": [
-[
-"鹿島通",
-null,
-"[1960-07-01..1976-03-31]"
-]
-],
-"n_gorinitchomekokuritsubyoiniriguchi": [
-[
-"国立病院前",
-null,
-"[1960-07-01..1976-03-31]"
-]
-],
+"n_gorin_2_chome": [["鹿島通", null, "[1965-XX-XX..1976-03-31]"]],
+"n_gorinitchomekokuritsubyoiniriguchi": [["国立病院前", null, "[1965-XX-XX..1976-03-31]"]],
 "n_hachiman_2_chome": [["八幡町二丁目", null, "1970-05-XX"]],
-"n_ichibanchoyubinkyokumae": [
-[
-"東一番丁",
-null,
-"[1950-01-01..1960-07-31]"
-],
-[
-"東一番丁仙台郵便局前",
-"[1950-01-01..1960-07-31]",
-"[1960-07-01..1976-03-31]"
-]
-],
+"n_ichibanchoyubinkyokumae": [["東一番丁", null, "[1950-01-01..1960-07-31]"], ["東一番丁仙台郵便局前", "[1950-01-01..1960-07-31]", "[1970-XX-XX..1976-03-31]"]],
 "n_itsutsubashi_sendai_city": [["五ッ橋通", null, "[1950-01-01..1960-07-31]"], ["五ッ橋通電通局前", "[1950-01-01..1960-07-31]", "1970-05-XX"]],
-"n_katahiraitchomekensatsuchomae": [
-[
-"片平丁",
-null,
-"[1950-01-01..1960-07-31]"
-],
-[
-"片平丁検察庁家庭裁判所前",
-"[1950-01-01..1960-07-31]",
-"[1960-07-01..1976-03-31]"
-]
-],
+"n_katahiraitchomekensatsuchomae": [["片平丁", null, "[1950-01-01..1960-07-31]"], ["片平丁検察庁家庭裁判所前", "[1950-01-01..1960-07-31]", "[1970-XX-XX..1976-03-31]"]],
 "n_koseibyoinmae": [
 [
 "土橋通",
@@ -945,27 +894,9 @@ null,
 ]
 ],
 "n_nagamachi_1_chome_sendai_tram": [["長町北町", "1936-01-16", "[1936-01-17..1942-12-31]"], ["長町市場前", "[1936-01-17..1942-12-31]", "1967-12-XX"], ["長町北町", "1967-12-XX", "1970-05-XX"]],
-"n_nagamachi_3_chome": [
-[
-"長町南町",
-null,
-"[1960-07-01..1976-03-31]"
-]
-],
-"n_odawara_1_chome": [
-[
-"小田原車通",
-null,
-"[1960-07-01..1976-03-31]"
-]
-],
-"n_odawara_2_chome": [
-[
-"小田原弓の町",
-null,
-"[1960-07-01..1976-03-31]"
-]
-],
+"n_nagamachi_3_chome": [["長町南町", null, "[1968-XX-XX..1976-03-31]"]],
+"n_odawara_1_chome": [["小田原車通", null, "[1971-XX-XX..1976-03-31]"]],
+"n_odawara_2_chome": [["小田原弓の町", null, "[1971-XX-XX..1976-03-31]"]],
 "n_omachinishikoenmae": [
 [
 "大町一丁目",
@@ -1150,20 +1081,7 @@ null,
 ]
 ],
 "n_choseiemmae": [["西保健所前", "[1956-XX-XX..1957-XX-XX]", "[1963-XX-XX..1964-XX-XX]"], ["西二十丁目", null, "[1956-XX-XX..1957-XX-XX]"]],
-"n_kujoomiya": [
-[
-"九条大路大宮",
-null,
-"[1950-XX-XX..1951-XX-XX]",
-"l_omiya_line"
-],
-[
-"九条大路大宮",
-null,
-"[1950-XX-XX..1951-XX-XX]",
-"l_kujo_line"
-]
-],
+"n_kujoomiya": [["九条大路大宮", null, "[1952-04-01..1952-06-11]", "l_omiya_line"], ["九条大路大宮", null, "[1952-04-01..1952-06-11]", "l_kujo_line"]],
 "n_kamiokacho": [
 [
 "東町",
@@ -1591,7 +1509,7 @@ null,
 "n_higashi_2_chome": [["中通二丁目", null, "1967-03-01"]],
 "n_higashi_asakusa_1_chome": [["吉野町三丁目", null, "1967-03-01"]],
 "n_higashi_asakusa_2_chome": [["山谷町", null, "[1960-XX-XX..1961-XX-XX]"], ["浅草山谷", "[1960-XX-XX..1961-XX-XX]", "1967-03-01"]],
-"n_higashi_ikebukuro_1_chome": [["日出町三丁目", null, "[1950-XX-XX..1966-XX-XX]"], ["池袋東一丁目", "[1950-XX-XX..1966-XX-XX]", "1967-03-01"]],
+"n_higashi_ikebukuro_1_chome": [["日出町三丁目", null, "[1960-XX-XX..1962-XX-XX]"], ["池袋東一丁目", "[1960-XX-XX..1962-XX-XX]", "1967-03-01"]],
 "n_hiroo_1_chome": [["下通二丁目", null, "1967-03-01"]],
 "n_hon_komagome_2_chome": [["北部原町", null, "1967-03-01"]],
 "n_hon_komagome_6_chome": [["西丸町", null, "1967-03-01"]],
@@ -1711,12 +1629,39 @@ null,
 "n_kusatsu_hiroden": [["草津町", null, "[1952-03-01..1954-12-31]"]],
 "n_amidaike": [["北堀江通四丁目", null, "1952-05-01"]],
 "n_tosabori_4_chome": [["江戸堀北通四丁目", null, "1961-06-01"]],
-"n_hakubaicho": [["北野白梅町", null, "1951-XX-XX"]],
+"n_hakubaicho": [["北野白梅町", null, "[1952-04-01..1952-06-11]"]],
 "n_koshiensambancho": [["甲子園五番町", null, "[1950-01-01..1957-12-31]"]],
 "n_arimamichi": [["多聞通六丁目", null, "[1950-01-01..1957-12-31]"]],
 "n_fukuharaguchi": [["多聞通八丁目", null, "[1950-01-01..1952-12-31]"]],
 "n_nishioyodo": [["浦江", null, "[1950-01-01..1952-12-31]"], ["浦江北五丁目", "[1950-01-01..1952-12-31]", "[1950-01-01..1968-12-31]"]],
 "n_oyodo": [["北浦江", null, "[1950-01-01..1968-12-31]"]],
 "n_kenritsuamagasakikotogakkomae": [["尼崎中学校前", null, "[1950-01-01..1955-12-31]"], ["尼崎商工会議所前", "[1950-01-01..1955-12-31]", "[1962-01-01..1969-12-31]"]],
-"n_nakamikage": [["御影", null, "[1950-01-01..1952-12-31]"]]
+"n_nakamikage": [["御影", null, "[1950-01-01..1952-12-31]"]],
+"n_kujoshichihonmatsu": [["九条大路七本松", null, "1952-03-01"]],
+"n_emmachi_marutamachi": [["西ノ京円町", null, "[1952-04-20..1952-06-11]"]],
+"n_tennocho_marutamachi": [["岡崎東天王町", null, "[1952-04-01..1952-06-11]"]],
+"n_saibanshomae_marutamachi": [["堺町御門前", null, "[1950-XX-XX..1952-03-31]"]],
+"n_higashihonganjimae_kyoto_city": [["烏丸六条", null, "[1950-XX-XX..1952-03-31]"]],
+"n_takinogawa_5_chome": [["御代ノ台", null, "[1953-XX-XX..1955-04-XX]"]],
+"n_higashi_azabu_1_chome": [["飯倉四丁目", null, "[1961-06-XX..1963-06-XX]"]],
+"n_itabashi_honcho_toden": [["板橋十丁目", null, "1956-XX-XX"]],
+"n_kazashi": [["白木崎", null, "[1959-09-XX..1971-09-XX]"]],
+"n_motomiyacho": [["泥田", null, "[1964-XX-XX..1971-09-XX]"]],
+"n_akasaka": [["延命寺", null, "[1970-11-XX..1984-XX-XX]"]],
+"n_komemachi": [["大坂町九丁目", null, "[1971-09-XX..1991-XX-XX]"]],
+"n_chuomachi": [["中央区", null, "[1950-XX-XX..1971-09-XX]"]],
+"n_kenritsushukeijomae": [["地蔵岱", null, "[1956-XX-XX..1959-03-XX]"]],
+"n_chuo_3_chome": [["東五番丁", null, "[1970-XX-XX..1975-XX-XX]"]],
+"n_kimachidori_2_chome": [["北鍛冶町", null, "[1970-XX-XX..1975-XX-XX]"]],
+"n_nishikicho_loop_line_sendai_city": [["光禅寺通", null, "[1970-XX-XX..1975-XX-XX]"]],
+"n_kakyoin": [["花京院通", null, "[1970-XX-XX..1975-XX-XX]"]],
+"n_hachiman_1_chome": [["八幡町一丁目", null, "[1967-XX-XX..1975-XX-XX]"]],
+"n_katano_nishi_nippon": [["三郎丸", null, "[1950-XX-XX..1971-11-XX]"]],
+"n_mihagino": [["香春口五丁目", null, "[1950-XX-XX..1971-11-XX]"]],
+"n_fujimicho_nishi_nippon": [["園芸学校前", null, "[1950-XX-XX..1971-11-XX]"]],
+"n_kitagatashakomae": [["本社前", null, "[1950-XX-XX..1971-11-XX]"]],
+"n_kitagata_1_chome": [["新町", null, "[1950-XX-XX..1971-11-XX]"]],
+"n_shiritsukokurabyoimmae": [["小倉市立病院前", null, "[1964-11-XX..1971-11-XX]"]],
+"n_hiyoshikomae": [["近見", null, "[1950-XX-XX..1960-XX-XX]"]],
+"n_waratenjimmae": [["衣笠球場前", null, "[1952-04-01..1952-06-11]"]]
 }

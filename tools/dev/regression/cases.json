@@ -2916,24 +2916,6 @@ null
 "text": "しんうち"
 },
 {
-"id": "chugoku_shikoku_1-028",
-"round": 2,
-"cause": "K17",
-"kind": "nodename",
-"node": "n_chofu_sanyo",
-"lang": "ko",
-"text": "쵸후역"
-},
-{
-"id": "chugoku_shikoku_1-028",
-"round": 2,
-"cause": "K17",
-"kind": "nodename",
-"node": "n_chofu_sanyo",
-"lang": "kana",
-"text": "ちょうふえき"
-},
-{
 "id": "chugoku_shikoku_2-023",
 "round": 2,
 "cause": "K17",
@@ -17287,7 +17269,6 @@ null
 {"id": "r8-r9-316", "round": 8, "cause": null, "kind": "name", "node": "n_amidaike", "text": "北堀江通四丁目", "valid_from": null, "valid_to": "1952-05-01", "line": null},
 {"id": "r8-r9-317", "round": 8, "cause": null, "kind": "name", "node": "n_arimamichi", "text": "多聞通六丁目", "valid_from": null, "valid_to": "[1950-01-01..1957-12-31]", "line": null},
 {"id": "r8-r9-318", "round": 8, "cause": null, "kind": "name", "node": "n_fukuharaguchi", "text": "多聞通八丁目", "valid_from": null, "valid_to": "[1950-01-01..1952-12-31]", "line": null},
-{"id": "r8-r9-319", "round": 8, "cause": null, "kind": "name", "node": "n_hakubaicho", "text": "北野白梅町", "valid_from": null, "valid_to": "1951-XX-XX", "line": null},
 {"id": "r8-r9-320", "round": 8, "cause": null, "kind": "name", "node": "n_hakuyo_old", "text": "柏陽（旧）仮乗降場", "valid_from": "1957-12-01", "valid_to": "1987-04-01", "line": "l_sekihoku_main_line"},
 {"id": "r8-r9-321", "round": 8, "cause": null, "kind": "name", "node": "n_higashi_kanda", "text": "家政高校前", "valid_from": "1956-12-01", "valid_to": "1970-05-01", "line": null},
 {"id": "r8-r9-322", "round": 8, "cause": null, "kind": "name", "node": "n_higashi_kanda", "text": "東神田", "valid_from": null, "valid_to": "1956-12-01", "line": null},
@@ -17929,10 +17910,8 @@ null
 {"id": "r10-kana-funabashikeibajomae", "round": 10, "cause": "R2 provenance", "kind": "kana", "node": "n_funabashikeibajo", "text": "船橋競馬場前", "kana": "ふなばしけいばじょうまえ", "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 되살린 옛 이름에 읽기가 빠지면 영어·한국어가 「(then …)」 꼴이 된다"},
 {"id": "r10-name-minmaya-reading", "round": 10, "cause": "r9n-minmaya-reading", "kind": "nmrow", "etype": "node", "node": "n_minmaya", "lang": "en", "text": "Miumaya", "valid_to": "1991-03-16", "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 三厩의 읽기는 1991-03-16까지 みうまや(위키 三厩駅 + railforum 기간 목록)"},
 {"id": "r10-kana-awada", "round": 10, "cause": "R2 provenance", "kind": "kana", "node": "n_otomaru", "text": "粟田", "kana": "あわだ", "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 1937 鉄道停車場一覧 「粟田あはだ」 + railforum"},
-{"id": "r10-archive-plattomall", "round": 10, "cause": "r8f-B-25", "kind": "archive", "name": "ぷらっとモール", "route": "r_fukubu_line", "after": "n_fukui_joshi_daimyomachi", "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 福井 トランジットモール 社会実験의 臨時 정류장 2001-10-12~10-28(国交省 실시 결과 + 福井市 실험 일지)"},
 {"id": "r10-reverse-hamaotsu-1970", "round": 10, "cause": "fact6:浜大津", "kind": "reverse", "route": "r_keishin_line", "node": "n_hamaotsu", "other_line": "l_ishiyama_sakamoto_line", "next": "n_shimanoseki", "day": "1970-01-01", "reverse": true, "basis": "10회차 조사 반영(2026-12-04, 연구 원자료 audit10/R1_relay·R2_relay): 1957-07-15 뒤 京津線↔石山坂本線은 스위치백 직통(鉄道ジャーナル 1970-12 「ここで折返して石山寺まで直通」)"},
 {"id": "r10-archive-km-patched-edges", "round": 10, "cause": "G3-12", "kind": "archive", "name": "桶狭間", "route": "r_nagoya_main_line", "km": 51.6, "basis": "10회차 W5 G3-12·B2-12: gen_wiki가 보정 행을 lib._patch로 얹으며 drop(名鉄 知立連絡線 e_007395)을 따르자, km 보정을 얹지 않은 채로는 名古屋本線 계통 km 축이 끊겨 열람 전용 역 9곳의 km가 비었다(시험 빌드). 칸 km도 보정을 얹어 칸 ID로 읽는다"},
-{"id": "r10-nmrow-jizotai-renamed-before-close", "round": 10, "cause": "사용자 결정 2026-12-04 5", "kind": "nmrow", "etype": "node", "node": "n_kenritsushukeijomae", "lang": "ja", "text": "地蔵岱", "valid_to": "[1950-XX-XX..1968-05-16]", "basis": "10회차 W5: 지금 이름(県立種鶏場前)으로 바뀐 옛 이름은 마지막 영업일 전에 끝난다. N05 연 범위의 끝 [1950..1968]을 마지막 영업일 1968-05-16으로 줄이고 폐역 뒤로 늘이지 않는다(앱은 넓은 범위라 1950부터 県立種鶏場前)"},
 {"id": "r10-nmrow-itozu-renamed-before-close", "round": 10, "cause": "사용자 결정 2026-12-04 5", "kind": "nmrow", "etype": "node", "node": "n_yuemmaebasueigyosho", "lang": "ja", "text": "到津車庫前", "valid_to": "[1985-10-20..1992-10-24]", "basis": "10회차 W5: 같은 규칙. 끝 범위가 폐역일(1992-10-25)까지 닿던 옛 이름이 마지막 영업일 1992-10-24로 줄어든다(규칙에 걸린 역 9곳, 연구 원자료 audit10/w5/renamed_before_close.json)"},
 {"id": "r10-edgeop-chuo-section-transfer", "round": 10, "cause": "결정 3-8a", "kind": "edgeop", "a": "n_osakako", "b": "n_asashiobashi", "line": "l_osaka_metro_chuo_line", "date": "1970-01-01", "operator": "o_osaka_municipal_transportation_bureau", "basis": "10회차 W5 결정 3-8a: 2005 이관(コスモスクエア–大阪港, from 大阪港トランスポートシステム)은 구간만 넘겨 1961 개업 칸에 걸리지 않는다. 칸을 처음 넘기는 이관(2018, from 大阪市交通局)으로 소급"},
 {"id": "r10-edgeop-nanko-section-transfer", "round": 10, "cause": "결정 3-8a", "kind": "edgeop", "a": "n_nakafuto", "b": "n_port_town_nishi", "line": "l_nanko_port_town_line", "date": "1990-01-01", "operator": "o_osaka_municipal_transportation_bureau", "basis": "10회차 W5 결정 3-8a: 2005 이관(コスモスクエア–中ふ頭)은 1981 개업 칸에 걸리지 않는다"},
@@ -17969,6 +17948,17 @@ null
 {"id": "r10-k63-nemuro-nokanan-shimanoshita-old-route", "round": 10, "cause": "2-8", "kind": "check", "ids": ["e_000290"], "checks": ["K63"], "basis": "10회차 W5-3 결정 2-8 (가): 根室本線 野花南–島ノ下 새 선(1991-10-22) 전은 옛 선형 계통 r_nemuro_main_line_nokanan_shimanoshita(滝里 경유)가 잇는다"},
 {"id": "r10-k63-nemuro-ochiai-shintoku-old-route", "round": 10, "cause": "2-8", "kind": "check", "ids": ["e_000300"], "checks": ["K63"], "basis": "10회차 W5-3 결정 2-8 (가) 기준 사례: 根室本線 落合–新得 새 선(1966-09-30) 전은 옛 狩勝 선형 계통 r_nemuro_main_line_ochiai_shintoku(狩勝·新内 경유)가 잇는다"},
 {"id": "r10-junction-chiba-sotobo-side-now", "round": 10, "cause": "W5-3", "kind": "junction", "line": "l_sobu_main_line", "other": "l_sotobo_line", "at": "n_chiba", "day": "2026-11-15", "side": "down", "basis": "10회차 W5-3 확인: 지금 千葉(1963-04-28~)에서 外房線은 東京 쪽(西千葉)에서 곧장 들어가고 銚子 쪽(東千葉)에서는 되돌아야 함(総武本線 노선도 rev111504919 千葉駅 (II) 아래 분기, 선형 방위 西千葉→千葉 약 140°, 千葉→本千葉 약 150°). 판 .9의 wiki up [null, ongoing]은 옛 자리 행이 지금 노드에 붙은 것"},
-{"id": "r10-junction-chiba-old-sotobo-side", "round": 10, "cause": "W5-3", "kind": "junction", "line": "l_sobu_main_line", "other": "l_sotobo_line", "at": "n_chiba_old", "day": "1960-01-01", "side": "up", "source": "wikipedia:", "basis": "10회차 W5-3 확인: 옛 千葉(1896~1963)는 東京 쪽에서 外房線(房総東線)으로 가려면 되돌아야 했고(스위치백), 東千葉 쪽에서 곧장 들어감(노선도 「外房線旧線 -1963」·「千葉駅 (I)」, 선형 방위)"}
+{"id": "r10-junction-chiba-old-sotobo-side", "round": 10, "cause": "W5-3", "kind": "junction", "line": "l_sobu_main_line", "other": "l_sotobo_line", "at": "n_chiba_old", "day": "1960-01-01", "side": "up", "source": "wikipedia:", "basis": "10회차 W5-3 확인: 옛 千葉(1896~1963)는 東京 쪽에서 外房線(房総東線)으로 가려면 되돌아야 했고(스위치백), 東千葉 쪽에서 곧장 들어감(노선도 「外房線旧線 -1963」·「千葉駅 (I)」, 선형 방위)"},
+{"id": "r10-name-kujoshichihonmatsu-1952", "round": 10, "cause": "R3 narrowed", "kind": "name", "node": "n_kujoshichihonmatsu", "text": "九条大路七本松", "valid_to": "1952-03-01", "line": null, "basis": "10회차 W6-A(연구 원자료 audit10/R3_relay narrowed.json·w6a): 京都市交通局 昭和26年度 交通事業成績調書 「3月1日…名称変更」 九条七本松(旧九条大路七本松)"},
+{"id": "r10-name-kujonaradenmae-1964", "round": 10, "cause": "R3 narrowed", "kind": "name", "node": "n_kujokintetsumae", "text": "九条奈良電前", "valid_to": "1964-01-01", "line": null, "basis": "10회차 W6-A(연구 원자료 audit10/R3_relay narrowed.json·w6a): 『京都市電が走った街今昔』 연표 S39.1.1 九条奈良電前→九条近鉄前"},
+{"id": "r10-name-hakubaicho-fy1952", "round": 10, "cause": "R3 narrowed", "kind": "name", "node": "n_hakubaicho", "text": "北野白梅町", "valid_to": "[1952-04-01..1952-06-11]", "line": null, "basis": "10회차 W6-A(연구 원자료 audit10/R3_relay narrowed.json·w6a): 昭和27年度 연보 일괄 개칭(N05 1951 스냅숏보다 공식 연보)"},
+{"id": "r10-name-jizotai-range", "round": 10, "cause": "r10-jizotai", "kind": "name", "node": "n_kenritsushukeijomae", "text": "地蔵岱", "valid_to": "[1956-XX-XX..1959-03-XX]", "line": null, "basis": "10회차 W6-A(연구 원자료 audit10/R3_relay narrowed.json·w6a): 青森県統計年鑑 1956 「地蔵岱」, 養鶏世界 1959-03 「県立種鶏場前」"},
+{"id": "r10-name-sendai-chuo-1970", "round": 10, "cause": "R3 narrowed", "kind": "name", "node": "n_chuo_3_chome", "text": "東五番丁", "valid_to": "[1970-XX-XX..1975-XX-XX]", "line": null, "basis": "10회차 W6-A(연구 원자료 audit10/R3_relay narrowed.json·w6a): 仙台市 新町名 一覧: 中央 住居表示 1970이 새 정류장 이름의 아래 끝"},
+{"id": "r10-nodename-chofu-sanyo-ekimae", "round": 10, "cause": "R3 먼저 볼 것", "kind": "nodename", "node": "n_chofu_sanyo", "lang": "ja", "text": "長府駅前", "basis": "10회차 W6-A(연구 원자료 audit10/R3_relay narrowed.json·w6a): 山陽電気軌道 長府駅前은 개칭이 아니라 노드 이름을 JR 역 링크에서 가져와 생긴 차이(railforum 1953 일람·위키 본문·N05 1950)"},
+{"id": "r10-stop-plattomall-temp", "round": 10, "cause": "r8f-B-25", "kind": "stop", "node": "n_purattomoru", "route": "r_fukubu_line", "valid_from": "2001-10-12", "valid_to": "2001-10-29", "basis": "10회차 W6-A(연구 원자료 audit10/R3_relay narrowed.json·w6a): 사용자 결정 2026-12-04: 좌표 없는 임시역도 노선 일람에(보관 정류장 → 임시역 노드)"},
+{"id": "r10-noarchive-plattomall", "round": 10, "cause": "r8f-B-25", "kind": "noarchive", "name": "ぷらっとモール", "route": "r_fukubu_line", "basis": "10회차 W6-A(연구 원자료 audit10/R3_relay narrowed.json·w6a): 임시역 노드가 되어 보관 정류장 행이 없어야 함"},
+{"id": "r10-archive-murayama-sayama-first-end", "round": 10, "cause": "결정 2-9", "kind": "archive", "name": "村山", "route": "r_sayama_line", "after": "n_shimo_yamaguchi", "km": 4.8, "basis": "10회차 W6-A: 1937 공식 일람 村山貯水池際 = 西所沢 4.8 km, 狭山線 1929~1944 끝 역(1951 狭山湖로 이설). 기준일 전 역이라 上山口와 같이 열람 전용"},
+{"id": "r10-name-hatsuno-signal", "round": 10, "cause": "K229", "kind": "name", "node": "n_shin_minamata_hisatsu_orange", "text": "初野信号場", "valid_from": "1968-09-19", "valid_to": "2004-03-13", "line": null, "basis": "10회차 W6-A(연구 원자료 audit10/R3_relay narrowed.json·w6a): 정차역이 되기 전 신호장 이름은 동명 역 문서 이름이 아니라 그때 정체(보정 행이 이름 DB에서 빠지던 것)"},
+{"id": "r10-junction-daimyomachi-side-past-nopos", "round": 10, "cause": "W6-A ぷらっとモール", "kind": "junction", "line": "l_fukubu_line", "other": "l_fukubu_line", "at": "n_fukui_joshi_daimyomachi", "day": "2001-10-20", "side": "down", "basis": "10회차 W6-A 회귀: 좌표 없는 임시역(ぷらっとモール)이 이웃이 되자 福井城址大名町 분기(田原町 쪽) 방향이 비었다. 이웃은 좌표가 있는 가장 가까운 역으로 잰다"}
 ]
 }

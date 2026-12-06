@@ -680,7 +680,8 @@ for lid in sorted(byline):
             o=lonlat(nd)
             if nd in WEAK or (o and seglen(o,q)>.3):
                 pos[nd]=dict(pos[nd],_on=(q[0],q[1]))
-                if sure:
+                # 좌표 근거가 없다고 적은 노드(끼우기 행 nopos, gen_source가 source 'nopos'로 냄)는 선 위 점으로도 채우지 않는다: 지도에 그리지 않는다 (10회차 W6)
+                if sure and pos[nd].get('source')!='nopos':
                     PU[nd]=(q[0],q[1],c['src']);pos[nd].update(lon=round(q[0],6),lat=round(q[1],6),source='n02',quality='approx')
         st['chain']+=1;st['chain_edges']+=len(es)
 def where(n):
