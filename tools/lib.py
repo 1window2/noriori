@@ -176,11 +176,12 @@ _FILL={'geometry':('edge','source',{'N05-24':'n05'}),'positions':('node','source
 _PATCH_KEY={'operators':'id','groups':'id','edges':'id','nodes':'id','routes':'id','lines':'id','km':'edge','positions':'node','geometry':'edge','events':None,'names':('entity_type','id','lang','line','valid_from','valid_to'),'aliases':('entity_type','id','lang','text','kind'),'stops':None}
 def _patch(mod,r,gen=False):
     rows=_rows(os.path.join(ROOT,'data','overrides','source_patch',mod))
-    # 보정 행은 다 만든 원본에 얹는 컴파일 단계용이다. 생성 도중(NORIORI_GEN, tools/all.sh)에는 영어 이름처럼 아직 없는 원본이 있고,
-    # 새 ID 모드(NORIORI_NEW_IDS=1)의 원본은 내부 키라 공개 ID로 쓴 행이 맞지 않는다. 둘 다 마지막 컴파일에서 합친다.
+    # 보정 행은 다 만든 원본에 얹는 컴파일 단계용이다. 생성 도중(NORIORI_GEN, tools/all.sh)에는 영어 이름처럼 아직 없는 원본이 있어 마지막 컴파일에서 합친다.
+    # 새 ID 모드(NORIORI_NEW_IDS=1)도 같다: 표(id_map)에 있는 항목은 공개 ID로 나오고 새 항목만 임시 ID라, 공개 ID로 쓴 보정 행이 그대로 맞는다.
+    # 전에는 새 ID 모드에서 보정을 아예 얹지 않아, 보정으로 더한 노선(弘南鉄道黒石線)을 가리키는 손 표 행에서 gen_wiki가 멈췄다 (10회차 F1)
     # gen=True는 생성 도중에도 얹는다: 컴파일이 보정을 얹은 선로·계통을 기준으로 맞춰야 하는 생성기(gen_wiki의 분기·이어짐)가 쓴다.
     # 같은 함수라 drop 행도 빠지고 어긋나면 멈춘다(전에 gen_wiki가 따로 얹으며 drop을 무시했다, 10회차 G3-12)
-    if not rows or os.environ.get('NORIORI_NEW_IDS') or (os.environ.get('NORIORI_GEN') and not gen):return r
+    if not rows or (os.environ.get('NORIORI_GEN') and not gen):return r
     key=_PATCH_KEY[mod];k=(lambda x:tuple(x.get(f) for f in key)) if isinstance(key,tuple) else (lambda x:x[key])
     have={k(x):i for i,x in enumerate(r)} if key else {}
     added={};drop=set()
