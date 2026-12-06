@@ -653,7 +653,9 @@ def fixrow(key,f,x,old,CO):
              sclose={a:d for a,d in shut.items() if a in kmof},sopen={a:d for a,d in (f.get('stop_open') or {}).items() if a in kmof},sdate_src='wikipedia',
              n05pt={lab(a):[pt[a][1],pt[a][0]] for a,_ in known if a in pt},
              km_est=[a for a in f.get('km_est') or [] if a in kmof],
-             kana=kana_of(f,o,set(kmof)|{a for a,_,_ in arch}),arch=arch,line_kana=f.get('line_kana') or o.get('line_kana') or (lead_kana(doc(f['title']) or {},lname) if f.get('title') else None))
+             kana=kana_of(f,o,set(kmof)|{a for a,_,_ in arch}),
+             # 한자로 추정한 읽기(항목의 kana_est 칸)는 확정 읽기와 가른다. 생성기가 그 역 읽기 출처를 추정으로 낸다 (10회차 F2)
+             kana_est=sorted(a for a in f.get('kana_est') or [] if a in set(kmof)|{a for a,_,_ in arch}),arch=arch,line_kana=f.get('line_kana') or o.get('line_kana') or (lead_kana(doc(f['title']) or {},lname) if f.get('title') else None))
     return row
 def group_of(G,f):
     """손 대조 항목의 N05 묶음. 이름 목록이 같은 묶음, 없으면 [노선, 사업자]가 하나라도 겹치는 묶음"""

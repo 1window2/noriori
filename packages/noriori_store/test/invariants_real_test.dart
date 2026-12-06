@@ -324,7 +324,8 @@ void main() {
       ('n_inokuchi_hiroden', '1964-12-31', '井ノ口', '井口'),
       ('n_kitsunegasaki', '1984-12-31', '狐ヶ崎ヤングランド前', '狐ヶ崎'),
       ('n_daikomae', '1950-12-31', '成田山前', '大高前'),
-      ('n_moritabokujomae', '1964-04-11', '膝森', '盛田牧場前'),
+      // 膝森: 위키 「1970年以前」 끝을 같은 이름 N05 연 범위 [1969..1970]로 좁힘 (10회차 F2)
+      ('n_moritabokujomae', '1968-12-31', '膝森', '盛田牧場前'),
     ];
     for (final (node, lastDay, old, next) in cases) {
       final day = DateTime.parse(lastDay).add(const Duration(days: 1)).toIso8601String().substring(0, 10);
