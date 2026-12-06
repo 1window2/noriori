@@ -33,8 +33,8 @@ if [ -z "$NORIORI_SKIP_GEN" ] && [ -f data/imports/noritsubushi/lines.json ]; th
   _wy2=$(shasum -a 256 data/candidates/wiki_years.json 2>/dev/null | cut -d' ' -f1)
   if [ "$_wy1" != "$_wy2" ]; then GEN_NOT_CONVERGED=1; echo '[실패] 생성 반복이 수렴하지 않았습니다: 2번째 gen_wiki의 wiki_years.json이 2번째 gen_source가 읽은 것과 다릅니다'; fi
   python3 -I tools/gen_extra.py | cut -c1-300
-  # 오버라이드가 번호로 가리키는 edge를 새 번호로 옮긴다. 새 ID 모드에서는 노드 ID가 내부 키라 건너뛴다
-  if [ -z "$NORIORI_NEW_IDS" ]; then python3 -I tools/remap_edges.py; fi
+  # 오버라이드가 번호로 가리키는 edge를 새 번호로 옮긴다. 새 ID 모드에서도 표에 있는 노드는 공개 ID라 그대로 옮긴다(새 노드가 끼어 키가 사라진 edge는 멈춰 알린다) (10회차 F1)
+  python3 -I tools/remap_edges.py
   python3 -I tools/lock_sources.py
   # 선형은 구간의 현행 여부와 폐지 연도가 필요해 한 번 컴파일한 뒤에 찾는다
   python3 -I tools/compile.py >/dev/null
