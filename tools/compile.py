@@ -2910,8 +2910,12 @@ for _q,_v in routes.items():
             if _ia>_att[1][0]:_mid=_mid[::-1];_ia=_att[1][0]
         else:
             _ia=_att[0][0];_mid=_mid if _ha else _mid[::-1];_f=ppos.get(_mid[0]['node_id'])
-            def _vd(k,_L=_L,_f=_f):
-                if not(0<=k<len(_L)) or not _f:return 1e9
+            # 붙는 역이 본 계통 맨 끝이면 바깥쪽(끝 너머)은 붙는 역 자신과의 거리로 잰다. 안쪽 이웃이 붙는 역보다 옛 선형에 가까울 때만 안쪽에 끼운다.
+            # 전에는 바깥쪽을 늘 먼 것으로 봐 끝 너머로 뻗던 옛 선형(目蒲線 田園調布–多摩川園 ~2000)이 안쪽(奥沢–田園調布 사이)에 끼어
+            # 田園調布에서 目黒 쪽 다음 역이 多摩川이 되었다 (10회차 F1, AF-B9)
+            def _vd(k,_L=_L,_f=_f,_ia=_ia):
+                if not _f:return 1e9
+                if not(0<=k<len(_L)):k=_ia
                 g_=ppos.get(_L[k]['node_id'])
                 return (g_['lat']-_f['lat'])**2+(g_['lon']-_f['lon'])**2 if g_ else 1e9
             if _vd(_ia+1)>_vd(_ia-1):_mid=_mid[::-1];_ia-=1
@@ -2925,6 +2929,9 @@ for _h,_L in by_route.items():
     for _k,_x in enumerate(_L):
         if _k in _aiv:
             _ws=[_x]+_aiv[_k]
+            # 합친 행은 한 기간에 한 정차 여부라, 하나라도 서는 행이 있으면 기간은 서는 행들로만 잰다. 서지 않는 옛 선형 붙는 노드 행(옛 선로가 본선에 다시 붙는
+            # 분기 노드)의 기간까지 넣으면 그 노드가 서지 않던 때도 정차로 보여 다음 역이 된다(土讃線 大杉 1934–1954: 옛 土佐穴内 대신 새 土佐穴内) (10회차 F1, AF-B9)
+            if any(w['is_stop'] for w in _ws):_ws=[w for w in _ws if w['is_stop']]
             _rows.append(_vcopy(_x,valid_from=min((w['valid_from'] for w in _ws),key=lambda v:_lo(v)),valid_to=max((w['valid_to'] for w in _ws),key=lambda v:_lo(v,True)),is_stop=int(any(w['is_stop'] for w in _ws))))
         else:_rows.append(_x)
     for _ia,_mid,_q,_att in sorted(_vins[_h],key=lambda t:-t[0]):
