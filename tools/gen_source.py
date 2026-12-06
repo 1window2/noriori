@@ -51,6 +51,8 @@ NAMEKO=Traced(ovr('names_ko.json'))
 _ke=ovr('kana_est.json');KANA.update(_ke);KSRC.update({a:('est',) for a in _ke})
 # N05 노선 표의 역 읽기는 그 노선 열쇠로 둔다. 이름 열쇠는 같은 글자에 읽기가 하나뿐일 때만 (平野町 ひらのまち·ひらのちょう, 2회차 종합 K13)
 N5ST={(x.get('cn') or '')+'|'+n5name(x['t']):x.get('kana',{}) for x in N5}
+# N05 노선 표 읽기 가운데 손 대조 표가 한자로 추정한 것(n05_fix kana_est). 같은 열쇠로 그 역 읽기 출처를 추정으로 낸다 (10회차 F2)
+N5EST={(x.get('cn') or '')+'|'+n5name(x['t']):set(x.get('kana_est') or []) for x in N5}
 _n5r=collections.defaultdict(set)
 for x in N5:
     for a,k in x.get('kana',{}).items():_n5r[a].add(kata2hira(k))
@@ -780,12 +782,14 @@ for lk,ps,ch in line_rel:
 
 # ---- 노드
 # 부품(노선)별 역 읽기: N05 노선 표의 그 노선 kana
-N5ST_LK={}
+N5ST_LK={};N5ST_EST=set()
 for p in parts:
     v_=N5ST.get((p.cn or '')+'|'+p.name)
     if v_:
         for o in p.st:
-            if v_.get(o.name):N5ST_LK[(p.lk,o.name)]=kata2hira(v_[o.name])
+            if v_.get(o.name):
+                N5ST_LK[(p.lk,o.name)]=kata2hira(v_[o.name])
+                if o.name in N5EST.get((p.cn or '')+'|'+p.name,()):N5ST_EST.add((p.lk,o.name))
 nodes={};n_of={}
 clusters=collections.defaultdict(list)
 for p in parts:
@@ -809,8 +813,9 @@ for k,L in clusters.items():
     # 읽기 출처(names.reading_source, auto:경로). 어느 경로로 고른 읽기인지 남겨 같은 이름 역에서 빌린 읽기를 감사가 따로 볼 수 있게 한다 (12회차 M 2026-11-19 사용자 지적)
     kana=(sd or {}).get('name_kana');_ksrc='auto:station_db' if kana not in(None,'','NULL') else None
     if kana in(None,'','NULL'):
-        kana=next((N5ST_LK[(q.lk,o.name)] for o,q in L if (q.lk,o.name) in N5ST_LK and o.name==o_name.name),None)
-        if kana:_ksrc='auto:n05_line'
+        _lk5=next(((q.lk,o.name) for o,q in L if (q.lk,o.name) in N5ST_LK and o.name==o_name.name),None)
+        kana=N5ST_LK[_lk5] if _lk5 else None
+        if kana:_ksrc='auto:n05_line_est' if _lk5 in N5ST_EST else 'auto:n05_line'
     if kana in(None,'','NULL'):
         _p0=(sd['lat_'],sd['lng_']) if sd else next((tuple(o.n05) for o in os_ if getattr(o,'n05',None)),None)
         # 같은 이름 Wikidata 항목: 이 역 점 5km 안 항목이 있으면 그 읽기를 쓴다. 없으면, 좌표가 있어 다른 곳(5km 밖)으로 드러난 항목은 이 역이 아니라 버리고,
@@ -1662,7 +1667,7 @@ for n in nodes.values():
         hk=kata2hira(kana)
         v=ko.NW.get((n.get('sdname') or '')+'|'+hk) or ko.NW.get(re.sub(r'[（(].*?[)）]','',n['name']).strip()+'|'+hk) or ko.NW.get(n['nm']+'|'+hk)
         if v:t,src=v[0],v[1]
-        else:t=ko.station(hk,n['name']);src='estimated' if n.get('_namekey') and KSRC.get(n['_namekey'],('',))[0]=='est' else 'rule'
+        else:t=ko.station(hk,n['name']);src='estimated' if (n.get('_namekey') and KSRC.get(n['_namekey'],('',))[0]=='est') or n.get('_ksrc')=='auto:n05_line_est' else 'rule'
         if n['name'].endswith('駅') and t.endswith('에키'):t=t[:-2]+'역'
     elif w.get('ko'):
         t=re.sub(r'\s*\(.*?\)\s*','',w['ko']);t=t[:-1] if t.endswith('역') else t;src='wikidata'
@@ -1794,6 +1799,8 @@ for _f in (ovr('n05_fix.json').get('lines') or {}).values():
     for o in _f.get('old_names') or []:
         if o.get('name') and o.get('now') and o.get('kana'):_N05K.setdefault((o['name'],o['now']),set()).add(kata2hira(o['kana']))
 N05OLDKANA={k:next(iter(v)) for k,v in _N05K.items() if len(v)==1}
+# n05_fix 항목의 날짜 모르는 개칭 {「사업자 노선」: [(옛 이름, 지금 이름)]}. 노선 열쇠는 노선의 사업자 이름 + 노선 이름 (아래 LKEY)
+N05UND={k_:[tuple(x) for x in f_['renames_undated']] for k_,f_ in (ovr('n05_fix.json').get('lines') or {}).items() if f_.get('renames_undated')}
 old_alias=[]
 def doc_about(n,t):
     """제목이 같은 이름이고 그 역의 노선이 적힌 문서만 그 역의 문서로 본다. 동명 역 문서의 연혁이 섞이면 안 된다"""
@@ -1813,6 +1820,7 @@ for i,l in linesout.items():
     co_=ops.get(oid(l['family'][1:]),{}).get('name_ja','') if l['family']!='jr' else ''
     for t in [re.sub(r'^JR','',re.sub(r'[（(].*?[)）]','',l['sd']).strip()) if l.get('sd') else None,l['name_ja'],co_+l['name_ja'] if co_ else None]:
         if t and _stem(t) in RNL:LDOC_RN[i]=RNL[_stem(t)]['rows'];break
+LKEY={i:(ops.get(oid(l['family'][1:]),{}).get('name_ja','') if l['family']!='jr' else '')+' '+l['name_ja'] for i,l in linesout.items()}
 node_lids=collections.defaultdict(set)
 for lk,ps,ch in line_rel:
     for c0 in ch:
@@ -1881,6 +1889,10 @@ for st_ in ovr('stop_status.json'):
 # 컴파일이 사건 보정(events_fix.json)의 이관으로 만드는 노선(弘南 黒石線)도 노선 칸에 쓸 수 있다
 EF_LINES={l_ for f_ in ('events_fix.json','suspended.json') for l_ in re.findall(r'"line": "(l_[a-z0-9_]+)"',open(os.path.join(ROOT,'data','overrides',f_),encoding='utf-8').read())}
 rn_stat=collections.Counter()
+# 노드별로 사람이 읽기를 확인한 옛 이름 표기(old_names_kana·old_names의 「노드|이름」 열쇠)
+_OLDK_BY_NODE=collections.defaultdict(list)
+for k_ in list(dict.keys(OLDKANA))+list(dict.keys(OLDNAMES)):
+    if '|' in k_:_OLDK_BY_NODE[k_.split('|',1)[0]].append(k_.split('|',1)[1])
 def _par(t):
     """이름의 괄호 부기 글자(（旧）는 뺌)"""
     return ''.join(x for x in re.findall(r'[（(]([^）)]*)[）)]',unicodedata.normalize('NFKC',t or '')) if not x.startswith('旧'))
@@ -1896,6 +1908,9 @@ for n in nodes.values():
     # 날짜를 모르는 개칭(年表의 「時期不詳」, 날짜 null)은 기간 행을 만들 수 없다. 지금 이름으로 바뀐 옛 이름만 검색 별칭으로 둔다 (10회차 결정 3-5b: 앞 줄의 해를 물려받지 않는다)
     # 다른 출처가 그 옛 이름의 기간 행을 내면 별칭도 그 행이 낸다. 그 뒤에 없는 것만 더한다(아래 und_)
     und_=[a_ for _,a_,b_ in lev if not _ and znorm(b_)==base and znorm(a_)!=base];na0_=len(old_alias)
+    # N05 손 대조 표(n05_fix.json) 항목의 날짜 모르는 개칭(renames_undated [옛 이름, 지금 이름])도 같은 뜻이다. 항목 열쇠 「사업자 노선」이 이 노드가 서는
+    # 노선과 같을 때만 받는다(같은 이름 다른 역 長田·須磨駅에 붙지 않게). 전에는 읽는 코드가 없어 神戸市電 10쌍이 검색 별칭에도 없었다 (10회차 F2)
+    und_+=[a_ for l_ in sorted(node_lids[n['id']]) for a_,b_ in N05UND.get(LKEY.get(l_),[]) if znorm(b_)==base and znorm(a_)!=base]
     lev=[x for x in lev if x[0]]
     if lev:cand+=[('wiki',r) for r in rn_chain(JAFIX.get(n['id'],n0),lev)]
     cand+=[('hand',r) for r in RNH.get(n['id'],[])]+[('n05',r) for r in RN05.get(n['id'],[])]
@@ -1929,7 +1944,8 @@ for n in nodes.values():
         # 손 보정(node_fix ja)이 지금 이름을 바꾼 역은 그 이름과 같은 글자의 위키·N05 행도 지금 이름이다(옛 이름 아님)
         elif t!='hand' and NFIX0.get(n['id'],{}).get('ja') and znorm(old)==znorm(NFIX0[n['id']]['ja']) and _par(old)==_par(NFIX0[n['id']]['ja']) and not (sk_ and nk_ and kata2hira(sk_)!=kata2hira(nk_)):continue
         if (n0,old) in {('ケーブル山上','中間'),('トロッコ嵯峨','嵯峨')}:continue
-        if t!='hand' and n['id'] in _ncl and lohi(to)[0]>_ncl[n['id']]:rn_stat['after_close']+=1;continue
+        # 그 노드가 닫힌 날(마지막 정차 끝)이나 그 뒤의 개칭은 뒤를 잇는 노드의 일이다(옛 자리 桟橋通一丁目（旧）은 1955-06-20 이설로 닫힘, 10회차 F2)
+        if t!='hand' and n['id'] in _ncl and lohi(to)[0]>=_ncl[n['id']]:rn_stat['after_close']+=1;continue
         rows.append(dict(old=old,f=f,to=to,line=rl_,src=t))
     # 손 개칭이 노선을 적은 옛 이름(공용 노드의 한 노선에서만 쓴 기간 이름)은 같은 옛 이름·같은 끝 날짜의 노선 없는 위키·N05 행도 그 노선 행이다.
     # 그래야 아래에서 손 행과 하나로 합쳐져 다른 노선 화면에 번지지 않는다 (千鳥橋 新博多·西鉄博多는 1954-03-05 전 宮地岳線 역 이름, 7회차 2026-11-14)
@@ -1940,16 +1956,36 @@ for n in nodes.values():
         if l_:r['line']=l_
     # 같은 옛 이름의 같은 개칭은 하나로: 정밀한 날짜가 먼저(위키 정확일 > 손 범위 > N05 연 범위), 같은 정밀도면 손 > 위키 > N05.
     # N05 개칭은 위키·손에 같은 옛 이름이 있으면 쓰지 않는다
-    named_={(znorm(r['old']),r['line']) for r in rows if r['src']!='n05'}
-    rows=[r for r in rows if r['src']!='n05' or (znorm(r['old']),r['line']) not in named_]
+    # 같은 옛 이름은 이체자(嶽/岳·螢/蛍, lib.LOOSE)까지 같게 본다(N05 四明ヶ岳 = 위키 四明ヶ嶽). 위키·손 행 끝이 열린 범위(「X以前」 [..x])이면 같은 옛 이름 N05 연 범위가
+    # 그 안에 있을 때 그 범위로 좁힌다(乗出 [..1952] → N05 [1951..1952]). 停留場 문서 연혁을 읽게 되며 드러남 (10회차 F2)
+    _rk=lambda x:variants(znorm(x),no=True).replace('嶽','岳').replace('螢','蛍')
+    for r in rows:
+        if r['src']=='n05' or not r['to'].startswith('[..'):continue
+        n5_=[q for q in rows if q['src']=='n05' and _rk(q['old'])==_rk(r['old']) and q['line']==r['line'] and q['to'].startswith('[') and lohi(q['to'])[1]<=lohi(r['to'])[1]]
+        if len(n5_)==1:r['to']=n5_[0]['to'];rn_stat['open_range_from_n05']+=1
+    named_={(_rk(r['old']),r['line']) for r in rows if r['src']!='n05'}
+    rows=[r for r in rows if r['src']!='n05' or (_rk(r['old']),r['line']) not in named_]
+    # 손 개칭이 있는 옛 이름은 그 손 행 기간 안에서 끝나는 같은 이름 위키 행을 따로 두지 않는다(体育館前: 손 [1958..1969]과 위키 「1964年 - 1969年頃」 1964).
+    # 같은 이름이 두 번 쓰인 역(舟入南町 1944–47·1960–2019)은 기간이 달라 남는다 (10회차 F2)
+    # 시작을 모르는 손 행은 기간 앞쪽을 알 수 없어 거르지 않고, 끝이 손 행 끝과 가까운 위키 행은 아래 같은 개칭 합치기에 맡긴다(皆実町三丁目 1971-05 ↔ [1971..1972])
+    _hw=[(_rk(r['old']),r['line'],lohi(r['f'])[0],lohi(r['to'])[1],r['to']) for r in rows if r['src']=='hand' and r['f']]
+    rows=[r for r in rows if r['src']!='wiki' or not any(k_==_rk(r['old']) and l_==r['line'] and a_<=lohi(r['to'])[0]<=b_ and not _near(t_,r['to']) for k_,l_,a_,b_,t_ in _hw)]
     rows.sort(key=lambda r:(_prec(r['to']),SRC_RANK[r['src']]))
     keep=[]
     for r in rows:
         twin=next((k for k in keep if znorm(k['old'])==znorm(r['old']) and k['line']==r['line'] and (k['to']==r['to'] or _near(k['to'],r['to']))),None)
         if twin is None:keep.append(r);continue
+        # 글자꼴만 다른 같은 옛 이름(石山螢谷·石山蛍谷)은 사람이 읽기를 확인한 쪽 표기를 남긴다 (10회차 F2)
+        if not (OLDNAMES.get(n['id']+'|'+twin['old']) or OLDKANA.get(n['id']+'|'+twin['old'])) and (OLDNAMES.get(n['id']+'|'+r['old']) or OLDKANA.get(n['id']+'|'+r['old'])):twin['old']=r['old']
         # 손 개칭 행의 시작 null은 「정차 시작부터」라는 뜻이다. 같은 옛 이름의 위키·N05 행 시작(N05 연 범위 [1949..1975] 등)으로 채우지 않는다 (10회차 AF-A4: 荒町)
         if twin['src']!='hand' and (not twin['f'] or _prec(r['f'])<_prec(twin['f'])):twin['f']=r['f']
         rn_stat['merged']+=1
+    # 합치기에서 짝이 이미 빠졌어도(N05 행은 위에서 거름) 사람이 읽기를 확인한 이체자 표기가 그 노드에 하나 있으면 그 표기로 낸다
+    _kk=_OLDK_BY_NODE.get(n['id'],[])
+    for k in keep:
+        if not (OLDNAMES.get(n['id']+'|'+k['old']) or OLDKANA.get(n['id']+'|'+k['old'])):
+            v_=[x for x in _kk if x!=k['old'] and _rk(x)==_rk(k['old'])]
+            if len(set(v_))==1:k['old']=v_[0]
     # N05 연 범위 끝을 같은 때의 위키 개칭 날짜로 (옛 이름을 못 읽은 위키 행), 仮乗降場·臨時駅이 역이 된 날로
     for d_ in undated+_SSE.get(n['id'],[]):
         hit=[k for k in keep if not k['line'] and _prec(k['to'])>_prec(d_) and lohi(k['to'])[0]<=lohi(d_)[0]<=lohi(k['to'])[1]]
