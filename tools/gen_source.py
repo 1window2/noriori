@@ -2000,6 +2000,15 @@ for n in nodes.values():
             # 손 개칭 표(renames_hand.json)에서 온 옛 이름은 출처가 hand다. 전에는 n05가 아니면 모두 wikipedia로 나갔다 (9회차 G3-04)
             add('node',n['id'],'ja',old,source=t if t in ('n05','hand') else 'wikipedia',line=rl_,valid_from=f,valid_to=to,kana=on_['kana'] if on_ else ok_)
             old_alias.append(dict(entity_type='node',id=n['id'],lang='ja',text=old,kind='old_title'))
+            # 한국어·영어 칸이 없는 행은 그 행 읽기로 규칙 값을 낸다(규칙과 같은 손 칸을 지움, 10회차 W6-B·9회차 정리 C4). 칸이 있으면 손 값(번역·하이픈 꼴 예외)
+            if on_ and on_.get('kana') and not (on_.get('ko') and on_.get('en')):
+                kk_=kata2hira(on_['kana'])
+                add('node',n['id'],'ko',on_.get('ko') or ko.station(kk_,old),source='hand' if on_.get('ko') else 'rule',line=rl_,valid_from=f,valid_to=to,checked=TODAY)
+                if on_.get('en'):add('node',n['id'],'en',on_['en'],source='hand',line=rl_,valid_from=f,valid_to=to)
+                else:
+                    e_=en_rules.station_reading(kk_,old);e_=en_rules.fix_station(old,kk_,e_,{}) or e_
+                    add('node',n['id'],'en',e_,source='rule',line=rl_,valid_from=f,valid_to=to)
+                continue
             if on_:
                 add('node',n['id'],'ko',on_['ko'],source='hand',line=rl_,valid_from=f,valid_to=to,checked=TODAY)
                 add('node',n['id'],'en',on_['en'],source='hand',line=rl_,valid_from=f,valid_to=to)

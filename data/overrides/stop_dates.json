@@ -131,10 +131,6 @@ null
 "1990-07-01",
 "2014-03-15"
 ],
-"n_washinosu": [
-"1944-09-01",
-null
-],
 "r_kaikyo_line|n_kikonai": [
 null,
 "2016-03-26"
@@ -169,10 +165,6 @@ null
 ],
 "r_komaki_line|n_kamiiida_meitetsu": [
 "1931-02-11",
-null
-],
-"r_utsube_line|n_asunarou_yokkaichi": [
-"1956-09-23",
 null
 ],
 "r_kikuchi_line_kumamoto_kosen_mae_miyoshi|n_miyoshi_kumamoto_old": [
@@ -289,10 +281,6 @@ null
 "1937-11-10",
 null
 ],
-"n_akui": [
-"1986-11-01",
-null
-],
 "n_torinosawa": [
 "1948-11-01",
 "1971-07-01"
@@ -407,10 +395,6 @@ null
 ],
 "n_ichitsubo": [
 "1933-01-21",
-null
-],
-"n_seiwa_onsen": [
-"1955-08-20",
 null
 ],
 "r_seto_line_horikawa|n_shimizu_meitetsu": [
@@ -746,10 +730,6 @@ null
 "r_ryomo_line|n_inubushi": [
 "1952-04-05",
 "1966-12-20"
-],
-"r_tateyama_line|n_kamiyokoe": [
-"1921-10-11",
-"1997-04-01"
 ],
 "r_yosan_line|n_kuo": [
 "1961-07-02",
@@ -2483,36 +2463,12 @@ null
 "1900-05-11",
 null
 ],
-"r_esashi_line|n_kikonai": [
-"1930-10-25",
-null
-],
-"r_shinetsu_main_line|n_nagano": [
-"1888-05-01",
-null
-],
 "r_shinetsu_main_line_yokogawa_karuizawa|n_kumanotaira": [
 "1906-10-01",
 null
 ],
-"r_miyazu_line|n_yuhigaura_kitsu_onsen": [
-"1931-05-25",
-null
-],
 "r_geibi_line|n_hesaka": [
 "1916-04-15",
-null
-],
-"r_hanawa_line|n_suehiro": [
-"1915-12-25",
-null
-],
-"r_hanawa_line|n_dobukai": [
-"1915-12-25",
-null
-],
-"r_hanawa_line|n_junisho": [
-"1915-12-25",
 null
 ],
 "r_bibai_railway_line|n_tomei": [
@@ -2794,14 +2750,6 @@ null
 "1901-04-01",
 "2024-04-01"
 ],
-"r_nemuro_main_line|n_obihiro": [
-"1905-10-21",
-null
-],
-"r_nemuro_main_line|n_makubetsu": [
-"1905-10-21",
-null
-],
 "r_nikko_tramway_line|n_kokaidomae": [
 "[1954-01-01..1957-12-31]",
 "1968-02-25"
@@ -2832,10 +2780,6 @@ null
 ],
 "r_oigawa_main_line|n_nukuri": [
 "1933-09-07",
-null
-],
-"r_chikuhi_line|n_meinohama": [
-"1925-04-15",
 null
 ],
 "r_chikuhi_line_meinohama_karatsu|n_meinohama": [
