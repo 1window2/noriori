@@ -377,19 +377,13 @@ null,
 "[1950-XX-XX..1951-XX-XX]"
 ]
 ],
-"n_kujokintetsumae": [
-[
-"九条大路堀川",
-null,
-"[1939-XX-XX..1950-XX-XX]"
-],
-[
-"九条堀川奈良電前",
-"[1939-XX-XX..1950-XX-XX]",
-"[1950-XX-XX..1963-XX-XX]"
-]
-],
+"n_kujokintetsumae": [["九条大路堀川", null, "[1939-XX-XX..1950-XX-XX]"], ["九条堀川奈良電前", "[1939-XX-XX..1950-XX-XX]", "[1952-04-01..1952-06-11]"], ["九条奈良電前", null, "1964-01-01"]],
 "_근거": {
+"n_kujoomiya|九条大路大宮|l_kujo_line": "개칭 [1952-04-01..1952-06-11]: 京都市交通局『昭和27年度 交通事業成績調書』(NDL 2473790, ooc 스니펫) 「停留場の名称変更並びに位置変更」 일괄 白梅町(旧北野白梅町)·円町·梅津·九条大宮(旧九条大路大宮)·九条奈良電前·祇園·天王町·叡電前·わら天神前(旧衣笠球場前) https://dl.ndl.go.jp/pid/2473790 (공식, 높음, 연도 안 날짜는 못 읽음); 京都市交通局『軌道事業略史』(1952, NDL 2530773) 「昭和27年6月11日現在」 노선표가 이미 새 이름 https://dl.ndl.go.jp/pid/2530773 (공식, 같은 발행처) → 위 끝 1952-06-11. 앞 판(昭和26年度, NDL 2473789)은 이 이름들을 바꾸지 않음 → 아래 끝 1952-04-01. N05 연도 스냅숏(옛 이름 1950, 새 이름 1951)보다 공식 연보를 앞에 둠 — 근거 중간 하나(범위를 좁히는 당시 자료 하나씩, 10회차 조사 3차 2026-12-04, 연구 원자료 audit10/R3_relay/narrowed.json) / 앞 근거(n_kujoomiya|九条大路大宮): W3 names_c n05ren:n_kujoomiya:九条大路大宮: https://dl.ndl.go.jp/pid/1186026/1/166 「西大路七條 … 七條大宮 九條大路大宮 (10.6.1 특허 구간)」 높음; https://dl.ndl.go.jp/pid/1144956/1/141 「自大石橋至九條大路大宮間電車線工事」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「千本大宮線 九条大路大宮 1950 / 九条大宮 1951–1971 (92m); 九条線 九条大宮 1950–1977 (0m)」 중간 (근거 등급 높음)",
+"n_kujoomiya|九条大路大宮|l_omiya_line": "개칭 [1952-04-01..1952-06-11]: 京都市交通局『昭和27年度 交通事業成績調書』(NDL 2473790, ooc 스니펫) 「停留場の名称変更並びに位置変更」 일괄 白梅町(旧北野白梅町)·円町·梅津·九条大宮(旧九条大路大宮)·九条奈良電前·祇園·天王町·叡電前·わら天神前(旧衣笠球場前) https://dl.ndl.go.jp/pid/2473790 (공식, 높음, 연도 안 날짜는 못 읽음); 京都市交通局『軌道事業略史』(1952, NDL 2530773) 「昭和27年6月11日現在」 노선표가 이미 새 이름 https://dl.ndl.go.jp/pid/2530773 (공식, 같은 발행처) → 위 끝 1952-06-11. 앞 판(昭和26年度, NDL 2473789)은 이 이름들을 바꾸지 않음 → 아래 끝 1952-04-01. N05 연도 스냅숏(옛 이름 1950, 새 이름 1951)보다 공식 연보를 앞에 둠 — 근거 중간 하나(범위를 좁히는 당시 자료 하나씩, 10회차 조사 3차 2026-12-04, 연구 원자료 audit10/R3_relay/narrowed.json) / 앞 근거(n_kujoomiya|九条大路大宮): W3 names_c n05ren:n_kujoomiya:九条大路大宮: https://dl.ndl.go.jp/pid/1186026/1/166 「西大路七條 … 七條大宮 九條大路大宮 (10.6.1 특허 구간)」 높음; https://dl.ndl.go.jp/pid/1144956/1/141 「自大石橋至九條大路大宮間電車線工事」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「千本大宮線 九条大路大宮 1950 / 九条大宮 1951–1971 (92m); 九条線 九条大宮 1950–1977 (0m)」 중간 (근거 등급 높음)",
+"n_higashi_ikebukuro_1_chome|日出町三丁目": "개칭 끝 [1960-XX-XX..1962-XX-XX]: 『東京学校案内』1961년판(NDL 2431710·2431704) 「都電日出町三丁目停留所を左に折れると、豊島郵便局と相対した」 https://dl.ndl.go.jp/pid/2431710 (중간(당시 안내서)); 『東京学校案内』1962년판(NDL 2431342·2431748), 같은 문장 「都電池袋東一丁目停留所を左に折れると豊島郵便局と相対した」 https://dl.ndl.go.jp/pid/2431342 (중간) 반대 자료: 『東京風土図』1961·1966은 日出町三丁目 전정(옛 글 재록) — 근거 중간 하나(범위를 좁히는 당시 자료 하나씩, 10회차 조사 3차 2026-12-04, 연구 원자료 audit10/R3_relay/narrowed.json) / 앞 근거(n_higashi_ikebukuro_1_chome): 池袋東一丁目 끝 1967-03-01: railforum 停車場一覧 「1967-03-01」 + 국토수치정보 N05-24 「옛 이름 [['999', '1966']] / 새 이름 [['1967', '1968']]」 (날은 railforum, N05 새 이름의 첫 해가 같은 해) (8회차 C)",
+"n_kujokintetsumae|九条奈良電前": "개칭 끝 1964-01-01: 『京都市電が走った街今昔』(2000, NDL 13944347, 쪽85 연표) 「S39.1.1 ◆停留場名の変更 九条奈良電前→九条近鉄前」 https://dl.ndl.go.jp/pid/13944347 (중간(2차 문헌)) — 근거 중간 하나(범위를 좁히는 당시 자료 하나씩, 10회차 조사 3차 2026-12-04, 연구 원자료 audit10/R3_relay/narrowed.json) / 앞 근거(n_kujokintetsumae): 九条線 堀川 정류장의 1938~39 이름 九條大路堀川: 『[京都市電気局]電気事業成績調書 昭和13年度』(1940, NDL 1144959 koma 11 「至九條大路堀川 自九條大路大宮」, 높음). 1950 N05 이름은 九条堀川奈良電前이라 바뀐 때는 [1939..1950] 범위, 九条堀川奈良電前의 시작도 같은 범위로 둠. 읽기 근거 없음. 같은 자료의 九條大路油小路는 DB 어느 노드인지(九条車庫前?) 근거가 없어 넣지 않음 (4회차 근거 조사 2026-11-13; r4out)",
+"n_kujokintetsumae|九条堀川奈良電前": "개칭 끝 [1952-04-01..1952-06-11]: 京都市交通局『昭和27年度 交通事業成績調書』(1953, NDL 2473790, 스니펫 쪽6) 「停留場の名称変更 … 円町(西ノ京円町)…九条奈良電前(旧九条堀川奈良電前)…天王町(旧岡崎東天王町)」 https://dl.ndl.go.jp/pid/2473790 (공식(높음)); 京都市交通局『軌道事業略史』謄写版(1952, NDL 2530773, 쪽22-23 노선표) 「(昭和27年6月11日現在) … 九条奈良電前 … 兀茶(九条)七本松 … 洛陽高校前」 https://dl.ndl.go.jp/pid/2530773 (공식(높음, 같은 발행처)) — 근거 중간 하나(범위를 좁히는 당시 자료 하나씩, 10회차 조사 3차 2026-12-04, 연구 원자료 audit10/R3_relay/narrowed.json) / 앞 근거(n_kujokintetsumae): 九条線 堀川 정류장의 1938~39 이름 九條大路堀川: 『[京都市電気局]電気事業成績調書 昭和13年度』(1940, NDL 1144959 koma 11 「至九條大路堀川 自九條大路大宮」, 높음). 1950 N05 이름은 九条堀川奈良電前이라 바뀐 때는 [1939..1950] 범위, 九条堀川奈良電前의 시작도 같은 범위로 둠. 읽기 근거 없음. 같은 자료의 九條大路油小路는 DB 어느 노드인지(九条車庫前?) 근거가 없어 넣지 않음 (4회차 근거 조사 2026-11-13; r4out)",
 "n_kinshicho_ekimae|錦糸堀": "sassy 都電史年表 09 1949-11-01 「終点を錦糸堀〔c〕（後の錦糸町駅前〔b〕）に変更」, 사진 설명 1960-02-01 「昭和35年では錦糸堀」, 1962 운수성 조사표 NDL 1697381 「錦糸町駅前」. 石原線 쪽에만(나뉜 猿江線 정류장으로 번지지 않게) (6회차 2026-11-29)",
 "n_karasuma_oike|御池": "위키 烏丸御池駅 rev111705987 「1981年5月29日…御池駅として開業」「1997年6月3日：駅名を烏丸御池駅に改称」 (6회차 2026-11-29)",
 "n_chidoribashi_kaizuka|西鉄博多駅前": "循環線 정류장 이름(貝塚線 이름과 따로, 노선 한정): N05-24 EB03_22431002 「西鉄博多駅前 1950–1953」(중간) ; railforum 昭和版 「新博多駅前 ~1950.05.01 / 西鉄博多駅前 1950.05.01~1954.03.05」(중간) (8회차 R8-45)",
@@ -475,25 +469,25 @@ null,
 "n_shirahamakaisuiyokujomae|女学校前": "W3 names_b audit2:kyushu_2-44: https://ja.wikipedia.org/wiki/白浜海水浴場前駅 (rev 110185517) 「1932年11月15日：口之津鉄道により女学校前駅として開設。…1973年（昭和48年）10月1日：再開設。同時に白浜海水浴場前駅に改称」 중간; data/imports/wiki 島原鉄道線 rev111517354 「女学校前駅（後の白浜海水浴場前駅）開業」 중간; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「N05는 이 역을 1973년부터만 기록(1950–1972 없음)」 중간 (근거 등급 높음)",
 "n_yuemmaebasueigyosho|到津車庫前": "W3 names_b oldname:n_yuemmaebasueigyosho:到津車庫前: data/imports/wiki 西鉄北九州線 rev111195863 「到津車庫は1985年（昭和60年）10月の部分廃止時にバス営業所になった（注: 最寄り停留場は到津車庫前停留場で、車庫廃止に伴い遊園前バス営業所停留場に改称した）」 중간; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_22425032 到津車庫前 1950–1991」 중간 (근거 등급 중간×2)",
 "n_mikurasugahara|御蔵菅原通": "W3 names_b b2:k11_27: https://ja.wikipedia.org/wiki/呉市電 (rev 105517988) 「1954年7月10日 呉線をまたぐ呉陸橋の完成により、川原石 - 西本通三丁目間 0.7 km再開、西本通三丁目停留場を廃止し西本通六丁目との間に呉陸橋停留場設置」 중간; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_21301034 新栄橋筋 1950–1953 / 呉陸橋 1954–1966; EB03_21301029 堺橋労働会館前 1950–1958 / 中通三丁目 195…」 중간; data/imports/wiki 神戸市電尻池線 rev99345266 「1961年（昭和36年）以前 … 菅原通5丁目停留場を御蔵菅原通停留場に改称。御蔵菅原通停留場を御蔵菅原停留場に改称。」 중간 (근거 등급 중간×3)",
-"n_chuo_1_chome|元寺小路": "W3 names_b oldname:n_chuo_1_chome:元寺小路: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12303020 中央一丁目 999–1975 / 元寺小路 999」 중간 (근거 등급 높음)",
+"n_chuo_1_chome|元寺小路": "개칭 끝 [1970-XX-XX..1976-03-31]: 仙台市 「新町名（地区名）一覧」 住居表示 실시 지구·해(Internet Archive 2011판 jyushin.html, evidence/sendai_jyushin.txt) 「一番町一丁目 中央（昭45） … 長町三丁目 長町（昭43） … 小田原一丁目 東六・原町（昭46）」 http://web.archive.org/web/2011/http://www.city.sendai.jp/shimin/kusei/jyukyohyoji/jyushin.html (공식(시, 높음) — 정류장 이름 쪽은 추론) — 근거 중간 하나(범위를 좁히는 당시 자료 하나씩, 10회차 조사 3차 2026-12-04, 연구 원자료 audit10/R3_relay/narrowed.json) / 앞 근거(n_chuo_1_chome|元寺小路): W3 names_b oldname:n_chuo_1_chome:元寺小路: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12303020 中央一丁目 999–1975 / 元寺小路 999」 중간 (근거 등급 높음)",
 "n_funacho|舟丁南警察署前": "W3 names_b oldname:n_funacho:舟丁南警察署前: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12304007 舟丁 1950–999 / 舟丁 999–1975 / 舟丁南警察署前 999」 중간 (근거 등급 높음)",
-"n_gorin_2_chome|鹿島通": "W3 names_b oldname:n_gorin_2_chome:鹿島通: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12307010 五輪二丁目 999–1975 / 鹿島通·鹿島通東警察署前 999」 중간 (근거 등급 높음)",
-"n_gorinitchomekokuritsubyoiniriguchi|国立病院前": "W3 names_b oldname:n_gorinitchomekokuritsubyoiniriguchi:国立病院前: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12307009 五輪一丁目国立病院入口 999–1975 / 国立病院前 999」 중간 (근거 등급 높음)",
+"n_gorin_2_chome|鹿島通": "개칭 끝 [1965-XX-XX..1976-03-31]: 仙台市 「新町名（地区名）一覧」 住居表示 실시 지구·해(Internet Archive 2011판 jyushin.html, evidence/sendai_jyushin.txt) 「一番町一丁目 中央（昭45） … 長町三丁目 長町（昭43） … 小田原一丁目 東六・原町（昭46）」 http://web.archive.org/web/2011/http://www.city.sendai.jp/shimin/kusei/jyukyohyoji/jyushin.html (공식(시, 높음) — 정류장 이름 쪽은 추론) — 근거 중간 하나(범위를 좁히는 당시 자료 하나씩, 10회차 조사 3차 2026-12-04, 연구 원자료 audit10/R3_relay/narrowed.json) / 앞 근거(n_gorin_2_chome|鹿島通): W3 names_b oldname:n_gorin_2_chome:鹿島通: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12307010 五輪二丁目 999–1975 / 鹿島通·鹿島通東警察署前 999」 중간 (근거 등급 높음)",
+"n_gorinitchomekokuritsubyoiniriguchi|国立病院前": "개칭 끝 [1965-XX-XX..1976-03-31]: 仙台市 「新町名（地区名）一覧」 住居表示 실시 지구·해(Internet Archive 2011판 jyushin.html, evidence/sendai_jyushin.txt) 「一番町一丁目 中央（昭45） … 長町三丁目 長町（昭43） … 小田原一丁目 東六・原町（昭46）」 http://web.archive.org/web/2011/http://www.city.sendai.jp/shimin/kusei/jyukyohyoji/jyushin.html (공식(시, 높음) — 정류장 이름 쪽은 추론) — 근거 중간 하나(범위를 좁히는 당시 자료 하나씩, 10회차 조사 3차 2026-12-04, 연구 원자료 audit10/R3_relay/narrowed.json) / 앞 근거(n_gorinitchomekokuritsubyoiniriguchi|国立病院前): W3 names_b oldname:n_gorinitchomekokuritsubyoiniriguchi:国立病院前: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12307009 五輪一丁目国立病院入口 999–1975 / 国立病院前 999」 중간 (근거 등급 높음)",
 "n_hachiman_2_chome|八幡町二丁目": "railforum 八幡町二丁目 –1970.05, 八幡三丁目 –1976.04.01 + N05 (8회차 2026-12-01)",
 "n_ichibanchoyubinkyokumae|東一番丁": "W3 names_b oldname:n_ichibanchoyubinkyokumae:東一番丁仙台郵便局前: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12303005 東一番丁 1950–999 / 一番町郵便局前 999–1975 / 一番町中央郵便局前·東一番丁仙台郵便局前 999」 중간 (근거 등급 높음)",
-"n_ichibanchoyubinkyokumae|東一番丁仙台郵便局前": "W3 names_b oldname:n_ichibanchoyubinkyokumae:東一番丁仙台郵便局前: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12303005 東一番丁 1950–999 / 一番町郵便局前 999–1975 / 一番町中央郵便局前·東一番丁仙台郵便局前 999」 중간 (근거 등급 높음)",
+"n_ichibanchoyubinkyokumae|東一番丁仙台郵便局前": "개칭 끝 [1970-XX-XX..1976-03-31]: 仙台市 「新町名（地区名）一覧」 住居表示 실시 지구·해(Internet Archive 2011판 jyushin.html, evidence/sendai_jyushin.txt) 「一番町一丁目 中央（昭45） … 長町三丁目 長町（昭43） … 小田原一丁目 東六・原町（昭46）」 http://web.archive.org/web/2011/http://www.city.sendai.jp/shimin/kusei/jyukyohyoji/jyushin.html (공식(시, 높음) — 정류장 이름 쪽은 추론) — 근거 중간 하나(범위를 좁히는 당시 자료 하나씩, 10회차 조사 3차 2026-12-04, 연구 원자료 audit10/R3_relay/narrowed.json) / 앞 근거(n_ichibanchoyubinkyokumae|東一番丁仙台郵便局前): W3 names_b oldname:n_ichibanchoyubinkyokumae:東一番丁仙台郵便局前: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12303005 東一番丁 1950–999 / 一番町郵便局前 999–1975 / 一番町中央郵便局前·東一番丁仙台郵便局前 999」 중간 (근거 등급 높음)",
 "n_itsutsubashi_sendai_city|五ッ橋通": "railforum 五橋電通局前 1970.05–1976.04.01 + N05 –1975 (8회차 2026-12-01)",
 "n_itsutsubashi_sendai_city|五ッ橋通電通局前": "railforum 五橋電通局前 1970.05–1976.04.01 + N05 –1975 (8회차 2026-12-01)",
 "n_katahiraitchomekensatsuchomae|片平丁": "W3 names_b oldname:n_katahiraitchomekensatsuchomae:片平丁検察庁家庭裁判所前: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12303007 片平丁 1950–999 / 片平一丁目検察庁前 999–1975 / 片平丁検察庁家庭裁判所前 999」 중간 (근거 등급 높음)",
-"n_katahiraitchomekensatsuchomae|片平丁検察庁家庭裁判所前": "W3 names_b oldname:n_katahiraitchomekensatsuchomae:片平丁検察庁家庭裁判所前: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12303007 片平丁 1950–999 / 片平一丁目検察庁前 999–1975 / 片平丁検察庁家庭裁判所前 999」 중간 (근거 등급 높음)",
+"n_katahiraitchomekensatsuchomae|片平丁検察庁家庭裁判所前": "개칭 끝 [1970-XX-XX..1976-03-31]: 仙台市 「新町名（地区名）一覧」 住居表示 실시 지구·해(Internet Archive 2011판 jyushin.html, evidence/sendai_jyushin.txt) 「一番町一丁目 中央（昭45） … 長町三丁目 長町（昭43） … 小田原一丁目 東六・原町（昭46）」 http://web.archive.org/web/2011/http://www.city.sendai.jp/shimin/kusei/jyukyohyoji/jyushin.html (공식(시, 높음) — 정류장 이름 쪽은 추론) — 근거 중간 하나(범위를 좁히는 당시 자료 하나씩, 10회차 조사 3차 2026-12-04, 연구 원자료 audit10/R3_relay/narrowed.json) / 앞 근거(n_katahiraitchomekensatsuchomae|片平丁検察庁家庭裁判所前): W3 names_b oldname:n_katahiraitchomekensatsuchomae:片平丁検察庁家庭裁判所前: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12303007 片平丁 1950–999 / 片平一丁目検察庁前 999–1975 / 片平丁検察庁家庭裁判所前 999」 중간 (근거 등급 높음)",
 "n_koseibyoinmae|土橋通": "W3 names_b oldname:n_koseibyoinmae:土橋通: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12306002 新坂通 1950–999 / 厚生病院前 999–1975 / 土橋通 999」 중간 (근거 등급 높음)",
 "n_kotosaibanshomae|狐小路裁判所前": "railforum 裁判所前 1970.05–1976.04.01 + N05 裁判所前 –1975 (8회차 2026-12-01)",
 "n_kotsukyokumae_loop_line_sendai_city|北二番丁車庫前": "W3 names_b oldname:n_kotsukyokumae_loop_line_sendai_city:北二番丁交通局前: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12303010 北二番丁車庫前 1950–999 / 交通局前 999–1975 / 北二番丁交通局前 999」 중간 (근거 등급 높음)",
 "n_kotsukyokumae_loop_line_sendai_city|北二番丁交通局前": "W3 names_b oldname:n_kotsukyokumae_loop_line_sendai_city:北二番丁交通局前: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12303010 北二番丁車庫前 1950–999 / 交通局前 999–1975 / 北二番丁交通局前 999」 중간 (근거 등급 높음)",
 "n_nagamachi_1_chome_sendai_tram|長町市場前": "railforum 長町市場前 –1967.12, 長町北町 –1970.05 + N05 순서 (8회차 2026-12-01)",
-"n_nagamachi_3_chome|長町南町": "W3 names_b oldname:n_nagamachi_3_chome:長町南町: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12304014 長町南町 1950–999(283 m) / EB03_12304013 長町三丁目·長町南町·長町南町宮城第二病院前 999(0 m)」 중간 (근거 등급 높음)",
-"n_odawara_1_chome|小田原車通": "W3 names_b oldname:n_odawara_1_chome:小田原車通: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12307004 小田原一丁目 999–1975 / 小田原車通 999」 중간 (근거 등급 높음)",
-"n_odawara_2_chome|小田原弓の町": "W3 names_b oldname:n_odawara_2_chome:小田原弓の町: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12307006 小田原二丁目 999–1975 / 小田原弓の町·小田原弓ノ町 999」 중간 (근거 등급 높음)",
+"n_nagamachi_3_chome|長町南町": "개칭 끝 [1968-XX-XX..1976-03-31]: 仙台市 「新町名（地区名）一覧」 住居表示 실시 지구·해(Internet Archive 2011판 jyushin.html, evidence/sendai_jyushin.txt) 「一番町一丁目 中央（昭45） … 長町三丁目 長町（昭43） … 小田原一丁目 東六・原町（昭46）」 http://web.archive.org/web/2011/http://www.city.sendai.jp/shimin/kusei/jyukyohyoji/jyushin.html (공식(시, 높음) — 정류장 이름 쪽은 추론) — 근거 중간 하나(범위를 좁히는 당시 자료 하나씩, 10회차 조사 3차 2026-12-04, 연구 원자료 audit10/R3_relay/narrowed.json) / 앞 근거(n_nagamachi_3_chome|長町南町): W3 names_b oldname:n_nagamachi_3_chome:長町南町: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12304014 長町南町 1950–999(283 m) / EB03_12304013 長町三丁目·長町南町·長町南町宮城第二病院前 999(0 m)」 중간 (근거 등급 높음)",
+"n_odawara_1_chome|小田原車通": "개칭 끝 [1971-XX-XX..1976-03-31]: 仙台市 「新町名（地区名）一覧」 住居表示 실시 지구·해(Internet Archive 2011판 jyushin.html, evidence/sendai_jyushin.txt) 「一番町一丁目 中央（昭45） … 長町三丁目 長町（昭43） … 小田原一丁目 東六・原町（昭46）」 http://web.archive.org/web/2011/http://www.city.sendai.jp/shimin/kusei/jyukyohyoji/jyushin.html (공식(시, 높음) — 정류장 이름 쪽은 추론) — 근거 중간 하나(범위를 좁히는 당시 자료 하나씩, 10회차 조사 3차 2026-12-04, 연구 원자료 audit10/R3_relay/narrowed.json) / 앞 근거(n_odawara_1_chome|小田原車通): W3 names_b oldname:n_odawara_1_chome:小田原車通: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12307004 小田原一丁目 999–1975 / 小田原車通 999」 중간 (근거 등급 높음)",
+"n_odawara_2_chome|小田原弓の町": "개칭 끝 [1971-XX-XX..1976-03-31]: 仙台市 「新町名（地区名）一覧」 住居表示 실시 지구·해(Internet Archive 2011판 jyushin.html, evidence/sendai_jyushin.txt) 「一番町一丁目 中央（昭45） … 長町三丁目 長町（昭43） … 小田原一丁目 東六・原町（昭46）」 http://web.archive.org/web/2011/http://www.city.sendai.jp/shimin/kusei/jyukyohyoji/jyushin.html (공식(시, 높음) — 정류장 이름 쪽은 추론) — 근거 중간 하나(범위를 좁히는 당시 자료 하나씩, 10회차 조사 3차 2026-12-04, 연구 원자료 audit10/R3_relay/narrowed.json) / 앞 근거(n_odawara_2_chome|小田原弓の町): W3 names_b oldname:n_odawara_2_chome:小田原弓の町: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12307006 小田原二丁目 999–1975 / 小田原弓の町·小田原弓ノ町 999」 중간 (근거 등급 높음)",
 "n_omachinishikoenmae|大町一丁目": "W3 names_b oldname:n_omachinishikoenmae:大町一丁目西公園市立天文台前: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12303008 大町一丁目 1950–999 / 大町西公園前 999–1975 / 大町一丁目西公園前·大町一丁目西公園市立天文台前 999」 중간 (근거 등급 높음)",
 "n_omachinishikoenmae|大町一丁目西公園市立天文台前": "W3 names_b oldname:n_omachinishikoenmae:大町一丁目西公園市立天文台前: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12303008 大町一丁目 1950–999 / 大町西公園前 999–1975 / 大町一丁目西公園前·大町一丁目西公園市立天文台前 999」 중간 (근거 등급 높음)",
 "n_reja_center_mae|レジャーセンター北警察署前": "W3 names_b oldname:n_reja_center_mae:レジャーセンター北警察署前: https://www.kotsu.city.sendai.jp/assets/img/kigyou/huzokukikan/10_rekisisyoukai.pdf 「p.13(본문 p.11) 그림 「市電の系統図（昭和35年7月時点）」 출처 「仙台市交通局編集『仙台市電－その50年』から」」 높음; https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html 「EB03_12303017 レジャーセンター前 1950–999 / レジャーセンター前 999–1975 / 北警察署前·中央警察署前 999」 중간 (근거 등급 높음)",
@@ -1027,7 +1021,7 @@ null,
 "n_namikicho|岡南藤田": "ja.wikipedia 並木町駅 「1978年4月1日…並木町駅に改称(까닭까지 서술)」(중간) ; 국토수치정보 N05-24 Station2 「岡南藤田 1960–1977 / 並木町 1978–1983」(중간) / 엇갈림: railforum 1977-04-01(1년 어긋남: 1975 合併 뒤 町名 문제) (8회차 2026-12-01)",
 "n_amidaike|北堀江通四丁目": "北堀江通四丁目→あみだ池 1952-05-01: railforum 昭和 「あみだ池 1952.05.01」, N05 옛 이름 1950–1951·새 이름 1952–(같은 자리). 같은 날 勘助町·本町三丁目·高麗橋 등 시 전체 정류장이 바뀜. 위키 桜川中之島線의 1951(날 없음)은 반대 근거(railforum+N05를 앞에 두는 규칙) (8회차 2026-12-01)",
 "n_tosabori_4_chome|江戸堀北通四丁目": "江戸堀北通四丁目→土佐堀四丁目 1961-06-01: 運輸省 『大都市交通センサス 大阪 路面電車篇』(1960-10 조사, NDL 1692321 コマ74)가 아직 「江戸四·江戸五」(높음), railforum 昭和 「土佐堀四丁目 1961.06.01」, N05 옛 이름 –1960·새 이름 1961–, 위키 土佐堀南岸線 五丁目 1961-06-01. 위키 桜川中之島線의 1960(날 없음)은 물리침 (8회차 2026-12-01)",
-"n_hakubaicho|北野白梅町": "西大路線 北野白梅町→白梅町 1951: N05 같은 자리 北野白梅町 1950–1950·白梅町 1951–1977, railforum 昭和 「北野白梅町 –1952.--.--<, 白梅町 1952<」(1952 이전)과 맞음 (8회차 2026-12-01)",
+"n_hakubaicho|北野白梅町": "개칭 [1952-04-01..1952-06-11]: 京都市交通局『昭和27年度 交通事業成績調書』(NDL 2473790, ooc 스니펫) 「停留場の名称変更並びに位置変更」 일괄 白梅町(旧北野白梅町)·円町·梅津·九条大宮(旧九条大路大宮)·九条奈良電前·祇園·天王町·叡電前·わら天神前(旧衣笠球場前) https://dl.ndl.go.jp/pid/2473790 (공식, 높음, 연도 안 날짜는 못 읽음); 京都市交通局『軌道事業略史』(1952, NDL 2530773) 「昭和27年6月11日現在」 노선표가 이미 새 이름 https://dl.ndl.go.jp/pid/2530773 (공식, 같은 발행처) → 위 끝 1952-06-11. 앞 판(昭和26年度, NDL 2473789)은 이 이름들을 바꾸지 않음 → 아래 끝 1952-04-01. N05 연도 스냅숏(옛 이름 1950, 새 이름 1951)보다 공식 연보를 앞에 둠 (railforum 「北野白梅町 –1952, 白梅町 1952<」과 맞음) — 근거 중간 하나(범위를 좁히는 당시 자료 하나씩, 10회차 조사 3차 2026-12-04, 연구 원자료 audit10/R3_relay/narrowed.json) / 앞 근거(n_hakubaicho|北野白梅町): 西大路線 北野白梅町→白梅町 1951: N05 같은 자리 北野白梅町 1950–1950·白梅町 1951–1977, railforum 昭和 「北野白梅町 –1952.--.--<, 白梅町 1952<」(1952 이전)과 맞음 (8회차 2026-12-01)",
 "n_koshiensambancho|甲子園五番町": "甲子園五番町→甲子園三番町: railforum 1949-06-01판 「甲子園五番町 0.5」·昭和 「五番町 –1957.--.--<, 三番町 1957<」, N05 같은 점 五番町(1950–)→三番町(–1974) (8회차 2026-12-01)",
 "n_arimamichi|多聞通六丁目": "多聞通六丁目→有馬道: railforum 1949-06-01판 「多聞通６丁目 2.4」·昭和 「多聞通６丁目 –1957.--.--< → 有馬道」, N05 EB03_19328011 多聞通六丁目 1950–끝 미상(有馬道와 같은 자리) (8회차 2026-12-01)",
 "n_fukuharaguchi|多聞通八丁目": "多聞通八丁目→福原口: railforum 1949-06-01판 「多聞通８丁目 2.7」·昭和 「多聞通８丁目 –1952.--.--< → 福原口」, N05 EB03_19328012 多聞通八丁目 1950–끝 미상 (8회차 2026-12-01)",
@@ -1519,13 +1513,7 @@ null,
 "[1950-01-01..1961-12-31]"
 ]
 ],
-"n_chuo_1_chome": [
-[
-"元寺小路",
-null,
-"[1960-07-01..1976-03-31]"
-]
-],
+"n_chuo_1_chome": [["元寺小路", null, "[1970-XX-XX..1976-03-31]"]],
 "n_funacho": [
 [
 "舟丁南警察署前",
@@ -1533,46 +1521,12 @@ null,
 "[1960-07-01..1976-03-31]"
 ]
 ],
-"n_gorin_2_chome": [
-[
-"鹿島通",
-null,
-"[1960-07-01..1976-03-31]"
-]
-],
-"n_gorinitchomekokuritsubyoiniriguchi": [
-[
-"国立病院前",
-null,
-"[1960-07-01..1976-03-31]"
-]
-],
+"n_gorin_2_chome": [["鹿島通", null, "[1965-XX-XX..1976-03-31]"]],
+"n_gorinitchomekokuritsubyoiniriguchi": [["国立病院前", null, "[1965-XX-XX..1976-03-31]"]],
 "n_hachiman_2_chome": [["八幡町二丁目", null, "1970-05-XX"]],
-"n_ichibanchoyubinkyokumae": [
-[
-"東一番丁",
-null,
-"[1950-01-01..1960-07-31]"
-],
-[
-"東一番丁仙台郵便局前",
-"[1950-01-01..1960-07-31]",
-"[1960-07-01..1976-03-31]"
-]
-],
+"n_ichibanchoyubinkyokumae": [["東一番丁", null, "[1950-01-01..1960-07-31]"], ["東一番丁仙台郵便局前", "[1950-01-01..1960-07-31]", "[1970-XX-XX..1976-03-31]"]],
 "n_itsutsubashi_sendai_city": [["五ッ橋通", null, "[1950-01-01..1960-07-31]"], ["五ッ橋通電通局前", "[1950-01-01..1960-07-31]", "1970-05-XX"]],
-"n_katahiraitchomekensatsuchomae": [
-[
-"片平丁",
-null,
-"[1950-01-01..1960-07-31]"
-],
-[
-"片平丁検察庁家庭裁判所前",
-"[1950-01-01..1960-07-31]",
-"[1960-07-01..1976-03-31]"
-]
-],
+"n_katahiraitchomekensatsuchomae": [["片平丁", null, "[1950-01-01..1960-07-31]"], ["片平丁検察庁家庭裁判所前", "[1950-01-01..1960-07-31]", "[1970-XX-XX..1976-03-31]"]],
 "n_koseibyoinmae": [
 [
 "土橋通",
@@ -1594,27 +1548,9 @@ null,
 ]
 ],
 "n_nagamachi_1_chome_sendai_tram": [["長町北町", "1936-01-16", "[1936-01-17..1942-12-31]"], ["長町市場前", "[1936-01-17..1942-12-31]", "1967-12-XX"], ["長町北町", "1967-12-XX", "1970-05-XX"]],
-"n_nagamachi_3_chome": [
-[
-"長町南町",
-null,
-"[1960-07-01..1976-03-31]"
-]
-],
-"n_odawara_1_chome": [
-[
-"小田原車通",
-null,
-"[1960-07-01..1976-03-31]"
-]
-],
-"n_odawara_2_chome": [
-[
-"小田原弓の町",
-null,
-"[1960-07-01..1976-03-31]"
-]
-],
+"n_nagamachi_3_chome": [["長町南町", null, "[1968-XX-XX..1976-03-31]"]],
+"n_odawara_1_chome": [["小田原車通", null, "[1971-XX-XX..1976-03-31]"]],
+"n_odawara_2_chome": [["小田原弓の町", null, "[1971-XX-XX..1976-03-31]"]],
 "n_omachinishikoenmae": [
 [
 "大町一丁目",
@@ -1799,20 +1735,7 @@ null,
 ]
 ],
 "n_choseiemmae": [["西保健所前", "[1956-XX-XX..1957-XX-XX]", "[1963-XX-XX..1964-XX-XX]"], ["西二十丁目", null, "[1956-XX-XX..1957-XX-XX]"]],
-"n_kujoomiya": [
-[
-"九条大路大宮",
-null,
-"[1950-XX-XX..1951-XX-XX]",
-"l_omiya_line"
-],
-[
-"九条大路大宮",
-null,
-"[1950-XX-XX..1951-XX-XX]",
-"l_kujo_line"
-]
-],
+"n_kujoomiya": [["九条大路大宮", null, "[1952-04-01..1952-06-11]", "l_omiya_line"], ["九条大路大宮", null, "[1952-04-01..1952-06-11]", "l_kujo_line"]],
 "n_kamiokacho": [
 [
 "東町",
@@ -2240,7 +2163,7 @@ null,
 "n_higashi_2_chome": [["中通二丁目", null, "1967-03-01"]],
 "n_higashi_asakusa_1_chome": [["吉野町三丁目", null, "1967-03-01"]],
 "n_higashi_asakusa_2_chome": [["山谷町", null, "[1960-XX-XX..1961-XX-XX]"], ["浅草山谷", "[1960-XX-XX..1961-XX-XX]", "1967-03-01"]],
-"n_higashi_ikebukuro_1_chome": [["日出町三丁目", null, "[1950-XX-XX..1966-XX-XX]"], ["池袋東一丁目", "[1950-XX-XX..1966-XX-XX]", "1967-03-01"]],
+"n_higashi_ikebukuro_1_chome": [["日出町三丁目", null, "[1960-XX-XX..1962-XX-XX]"], ["池袋東一丁目", "[1960-XX-XX..1962-XX-XX]", "1967-03-01"]],
 "n_hiroo_1_chome": [["下通二丁目", null, "1967-03-01"]],
 "n_hon_komagome_2_chome": [["北部原町", null, "1967-03-01"]],
 "n_hon_komagome_6_chome": [["西丸町", null, "1967-03-01"]],
@@ -2360,12 +2283,39 @@ null,
 "n_kusatsu_hiroden": [["草津町", null, "[1952-03-01..1954-12-31]"]],
 "n_amidaike": [["北堀江通四丁目", null, "1952-05-01"]],
 "n_tosabori_4_chome": [["江戸堀北通四丁目", null, "1961-06-01"]],
-"n_hakubaicho": [["北野白梅町", null, "1951-XX-XX"]],
+"n_hakubaicho": [["北野白梅町", null, "[1952-04-01..1952-06-11]"]],
 "n_koshiensambancho": [["甲子園五番町", null, "[1950-01-01..1957-12-31]"]],
 "n_arimamichi": [["多聞通六丁目", null, "[1950-01-01..1957-12-31]"]],
 "n_fukuharaguchi": [["多聞通八丁目", null, "[1950-01-01..1952-12-31]"]],
 "n_nishioyodo": [["浦江", null, "[1950-01-01..1952-12-31]"], ["浦江北五丁目", "[1950-01-01..1952-12-31]", "[1950-01-01..1968-12-31]"]],
 "n_oyodo": [["北浦江", null, "[1950-01-01..1968-12-31]"]],
 "n_kenritsuamagasakikotogakkomae": [["尼崎中学校前", null, "[1950-01-01..1955-12-31]"], ["尼崎商工会議所前", "[1950-01-01..1955-12-31]", "[1962-01-01..1969-12-31]"]],
-"n_nakamikage": [["御影", null, "[1950-01-01..1952-12-31]"]]
+"n_nakamikage": [["御影", null, "[1950-01-01..1952-12-31]"]],
+"n_kujoshichihonmatsu": [["九条大路七本松", null, "1952-03-01"]],
+"n_emmachi_marutamachi": [["西ノ京円町", null, "[1952-04-20..1952-06-11]"]],
+"n_tennocho_marutamachi": [["岡崎東天王町", null, "[1952-04-01..1952-06-11]"]],
+"n_saibanshomae_marutamachi": [["堺町御門前", null, "[1950-XX-XX..1952-03-31]"]],
+"n_higashihonganjimae_kyoto_city": [["烏丸六条", null, "[1950-XX-XX..1952-03-31]"]],
+"n_takinogawa_5_chome": [["御代ノ台", null, "[1953-XX-XX..1955-04-XX]"]],
+"n_higashi_azabu_1_chome": [["飯倉四丁目", null, "[1961-06-XX..1963-06-XX]"]],
+"n_itabashi_honcho_toden": [["板橋十丁目", null, "1956-XX-XX"]],
+"n_kazashi": [["白木崎", null, "[1959-09-XX..1971-09-XX]"]],
+"n_motomiyacho": [["泥田", null, "[1964-XX-XX..1971-09-XX]"]],
+"n_akasaka": [["延命寺", null, "[1970-11-XX..1984-XX-XX]"]],
+"n_komemachi": [["大坂町九丁目", null, "[1971-09-XX..1991-XX-XX]"]],
+"n_chuomachi": [["中央区", null, "[1950-XX-XX..1971-09-XX]"]],
+"n_kenritsushukeijomae": [["地蔵岱", null, "[1956-XX-XX..1959-03-XX]"]],
+"n_chuo_3_chome": [["東五番丁", null, "[1970-XX-XX..1975-XX-XX]"]],
+"n_kimachidori_2_chome": [["北鍛冶町", null, "[1970-XX-XX..1975-XX-XX]"]],
+"n_nishikicho_loop_line_sendai_city": [["光禅寺通", null, "[1970-XX-XX..1975-XX-XX]"]],
+"n_kakyoin": [["花京院通", null, "[1970-XX-XX..1975-XX-XX]"]],
+"n_hachiman_1_chome": [["八幡町一丁目", null, "[1967-XX-XX..1975-XX-XX]"]],
+"n_katano_nishi_nippon": [["三郎丸", null, "[1950-XX-XX..1971-11-XX]"]],
+"n_mihagino": [["香春口五丁目", null, "[1950-XX-XX..1971-11-XX]"]],
+"n_fujimicho_nishi_nippon": [["園芸学校前", null, "[1950-XX-XX..1971-11-XX]"]],
+"n_kitagatashakomae": [["本社前", null, "[1950-XX-XX..1971-11-XX]"]],
+"n_kitagata_1_chome": [["新町", null, "[1950-XX-XX..1971-11-XX]"]],
+"n_shiritsukokurabyoimmae": [["小倉市立病院前", null, "[1964-11-XX..1971-11-XX]"]],
+"n_hiyoshikomae": [["近見", null, "[1950-XX-XX..1960-XX-XX]"]],
+"n_waratenjimmae": [["衣笠球場前", null, "[1952-04-01..1952-06-11]"]]
 }
