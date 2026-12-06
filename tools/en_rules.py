@@ -3,6 +3,8 @@
 # 사람이 정한 값은 data/overrides/en_fix.json이다. 규칙으로 안 되는 이름만 넣고 항목마다 이유를 적는다.
 import json,os,re,unicodedata
 from lib import HT,ROMA,ROOT,kata2hira,romaji
+# 외래어 표는 한국어 표기와 한 표다 (ko.LOANWORDS)
+from ko import LOANWORDS
 
 def load_fix():
     return json.load(open(os.path.join(ROOT,'data','overrides','en_fix.json'),encoding='utf-8'))
@@ -108,15 +110,7 @@ def station_reading(kana,ja=None):
     return h[:1].upper()+h[1:]
 
 # 가타카나 외래어. 읽기대로 옮기면 Keburu, Monoreru가 된다. 긴 낱말이 먼저다
-KATAKANA={
-    'オークスカナルパークホテル':'Oaks Canal Park Hotel','デンテツターミナルビル':'Dentetsu Terminal Building',
-    'イングリッシュガーデン':'English Garden','グリーンスタジアム':'Green Stadium','クルーズターミナル':'Cruise Terminal',
-    'スタジアムシティサウス':'Stadium City South','スタジアムシティノース':'Stadium City North','メディカルセンター':'Medical Center',
-    'グランドプラザ':'Grand Plaza','ロープウェイ':'Ropeway','パークタウン':'Park Town','ターミナル':'Terminal','モノレール':'Monorail',
-    'キャンパス':'Campus','ハイランド':'Highland','クロスベイ':'Cross Bay','センター':'Center','ケーブル':'Cable','トンネル':'Tunnel',
-    'インテック':'Intec','アパート':'Apartment','アリーナ':'Arena','ドーム':'Dome',
-    'モール':'Mall','アート':'Art','アスモ':'Asmo','エスタ':'Esta','ビル':'Building','ダム':'Dam','ベル':'Bell',
-}
+KATAKANA={k:v[1] for k,v in LOANWORDS.items() if v[1]}
 KATA_WORDS=sorted(KATAKANA,key=len,reverse=True)
 # 외래어 뒤에 붙는 말
 TAILS=(('入口','いりぐち','-iriguchi'),('前','まえ','-mae'),('下','した','-shita'),('口','ぐち','-guchi'),('通り','どおり','-dori'),('通','どおり','-dori'))
