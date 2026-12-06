@@ -1,7 +1,7 @@
 [
 {
 "node": "n_toyama",
-"keep_lines": ["l_ainokaze_toyama_railway_line", "l_hokuriku_main_line", "l_hokuriku_shinkansen", "l_takayama_main_line", "l_toyamako_line"],
+"keep_lines": ["l_ainokaze_toyama_railway_line", "l_hokuriku_main_line", "l_hokuriku_shinkansen", "l_takayama_main_line", "l_toyamako_line", "l_toyamako_line_freight"],
 "move_lines": ["l_toyamako_line_toyama_chiho", "l_tramway_toyama_station_north_south_link"],
 "new_id": "n_toyamaeki_toyama_chiho",
 "new_group": "g_toyama",

@@ -1719,6 +1719,11 @@ for x_ in ovr('node_split.json'):
     if new_ in nodes:err('node_split_taken',new_);continue
     hit_=[s for s in stops if s['node_id']==n_ and routes[s['route_id']]['line'] in mv_]
     if not hit_:err('node_split_unused',n_);continue
+    # keep_lines는 원 노드에 남는 노선이다. 원 노드에 서는 노선은 keep_lines와 move_lines로 빠짐없이 갈려야 한다(새 노선이 서면 어느 쪽인지 정하게, 10회차 W6-B).
+    # 이 자리에서 아직 정차가 없는 노선(화물선·뒤에 붙는 계통)이 keep_lines에 있는 것은 괜찮다
+    kp_=set(x_.get('keep_lines') or [])
+    st_={routes[s['route_id']]['line'] for s in stops if s['node_id']==n_}
+    if kp_&mv_ or (st_-mv_)-kp_:err('node_split_keep_lines',(n_,sorted(kp_&mv_),sorted((st_-mv_)-kp_)))
     for l_ in mv_:SPLIT[(l_,n_)]=new_
     SPLIT_OF[new_]=n_
     nd_=dict(nodes[n_],id=new_,pref=x_['pref'])
