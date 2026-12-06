@@ -1,0 +1,5966 @@
+{
+ "_": "10회차 W6-B(2026-12-06): 지금 규칙이 같은 값을 내 지운 보정 칸·행. node_fix.json 칸은 [값, 종류](rule = 지금 읽기의 규칙 값과 같음, dead = 다른 출처가 덮어 쓰이지 않던 칸), old_names.json 칸은 지운 ko·en 값(행의 kana·why는 남김), stop_dates.json은 지운 행 값과 곁 근거 글, renames_n05.json은 같은 (노드, 옛 이름)의 손 개칭(renames_hand)이 있어 쓰이지 않던 N05 행. 모두 지운 뒤 전체 빌드의 이름·정차 표 글자가 같음을 확인했다(출처 칸만 hand → rule·namuwiki 등). kept는 지워 본 실험 빌드에서 값이 바뀌어 남긴 것",
+ "removed": {
+  "node_fix.json": {
+   "n_ohamanaka": {
+    "ko": [
+     "오하마나카",
+     "rule"
+    ]
+   },
+   "n_playpia_shirahama": {
+    "ko": [
+     "푸레이피아시라하마",
+     "rule"
+    ]
+   },
+   "n_hitoyoshi_onsen": {
+    "ko": [
+     "히토요시온센",
+     "rule"
+    ]
+   },
+   "n_jukkokutoge_sanroku": {
+    "ko": [
+     "줏코쿠토게산로쿠",
+     "rule"
+    ]
+   },
+   "n_jukkokutoge_sancho": {
+    "ko": [
+     "줏코쿠토게산초",
+     "rule"
+    ]
+   },
+   "n_tsukubasancho": {
+    "ko": [
+     "츠쿠바산초",
+     "rule"
+    ]
+   },
+   "n_oyama_cable": {
+    "ko": [
+     "오야마케이블",
+     "rule"
+    ]
+   },
+   "n_ueno_zoo_west_garden": {
+    "ko": [
+     "우에노도부츠엔니시엔",
+     "rule"
+    ]
+   },
+   "n_echigootsu": {
+    "ko": [
+     "에치고오츠",
+     "rule"
+    ]
+   },
+   "n_fukawatase": {
+    "ko": [
+     "후카와타세",
+     "rule"
+    ]
+   },
+   "n_kanayamabashi": {
+    "ko": [
+     "카나야마바시",
+     "rule"
+    ]
+   },
+   "n_funagoya": {
+    "ko": [
+     "후나고야",
+     "rule"
+    ]
+   },
+   "n_tsugaruimabetsu": {
+    "ko": [
+     "츠가루이마베츠",
+     "rule"
+    ]
+   },
+   "n_takaoka_ekimae": {
+    "ko": [
+     "타카오카에키마에",
+     "rule"
+    ]
+   },
+   "n_fukui_ekimae": {
+    "ko": [
+     "후쿠이에키마에",
+     "rule"
+    ]
+   },
+   "n_matsuyama_city_iyotetsu_hanazono": {
+    "ko": [
+     "마츠야마시역",
+     "rule"
+    ]
+   },
+   "n_okushirataki": {
+    "ko": [
+     "오쿠시라타키",
+     "rule"
+    ],
+    "en": [
+     "Okushirataki",
+     "rule"
+    ]
+   },
+   "n_kamikoshi": {
+    "ko": [
+     "카미코시",
+     "dead"
+    ],
+    "en": [
+     "Kamikoshi",
+     "dead"
+    ]
+   },
+   "n_nakakoshi": {
+    "ko": [
+     "나카코시",
+     "dead"
+    ],
+    "en": [
+     "Nakakoshi",
+     "dead"
+    ]
+   },
+   "n_shikagoe_old": {
+    "ko": [
+     "시카고에",
+     "dead"
+    ],
+    "en": [
+     "Shikagoe",
+     "dead"
+    ]
+   },
+   "n_shikagoe": {
+    "ko": [
+     "시카고에",
+     "rule"
+    ],
+    "en": [
+     "Shikagoe",
+     "rule"
+    ]
+   },
+   "n_sai": {
+    "ko": [
+     "사이",
+     "rule"
+    ]
+   },
+   "n_kojo": {
+    "ko": [
+     "코조",
+     "dead"
+    ],
+    "en": [
+     "Kojo",
+     "dead"
+    ]
+   },
+   "n_teradomari_shindo": {
+    "ko": [
+     "테라도마리",
+     "rule"
+    ]
+   },
+   "n_murodo": {
+    "ko": [
+     "무로도",
+     "rule"
+    ],
+    "en": [
+     "Murodo",
+     "rule"
+    ]
+   },
+   "n_honmachi_2_chome_takasaki_line_tobu": {
+    "ko": [
+     "모토마치니초메",
+     "rule"
+    ]
+   },
+   "n_karugahama_old": {
+    "ko": [
+     "카루가하마",
+     "rule"
+    ],
+    "en": [
+     "Karugahama",
+     "rule"
+    ]
+   },
+   "n_nishinisen": {
+    "ko": [
+     "니시니센",
+     "rule"
+    ]
+   },
+   "n_juyongo": {
+    "ko": [
+     "주욘고",
+     "rule"
+    ]
+   },
+   "n_jurokugo": {
+    "ko": [
+     "주로쿠고",
+     "rule"
+    ]
+   },
+   "n_funayori": {
+    "ko": [
+     "후나요리",
+     "rule"
+    ]
+   },
+   "n_ipponden": {
+    "ko": [
+     "잇폰덴",
+     "rule"
+    ]
+   },
+   "n_shimokamo": {
+    "ko": [
+     "시모카모",
+     "rule"
+    ]
+   },
+   "n_kokkyodaira": {
+    "ko": [
+     "콧쿄다이라",
+     "rule"
+    ]
+   },
+   "n_kanayamabashi_atsuta": {
+    "ko": [
+     "카나야마바시",
+     "rule"
+    ]
+   },
+   "n_manabe": {
+    "ko": [
+     "마나베",
+     "rule"
+    ]
+   },
+   "n_kitajima": {
+    "ko": [
+     "키타지마",
+     "rule"
+    ]
+   },
+   "n_hamaotsu": {
+    "ko": [
+     "하마오츠",
+     "rule"
+    ],
+    "en": [
+     "Hamaotsu",
+     "rule"
+    ]
+   },
+   "n_shimmei_toyohashi": {
+    "ko": [
+     "신메이",
+     "rule"
+    ],
+    "en": [
+     "Shimmei",
+     "rule"
+    ]
+   },
+   "n_yokohama_minato": {
+    "ko": [
+     "요코하마미나토",
+     "rule"
+    ]
+   },
+   "n_higashi_yokohama": {
+    "ko": [
+     "히가시요코하마",
+     "dead"
+    ],
+    "en": [
+     "Higashi-Yokohama",
+     "dead"
+    ]
+   },
+   "n_takashima_freight": {
+    "ko": [
+     "타카시마",
+     "rule"
+    ],
+    "en": [
+     "Takashima",
+     "rule"
+    ]
+   },
+   "n_nippon_maru": {
+    "ko": [
+     "닛폰마루",
+     "rule"
+    ]
+   },
+   "n_yamashita_koen": {
+    "ko": [
+     "야마시타코엔",
+     "rule"
+    ]
+   },
+   "n_bijutsukan_yokohama_expo": {
+    "ko": [
+     "비주츠칸",
+     "rule"
+    ],
+    "en": [
+     "Bijutsukan",
+     "rule"
+    ]
+   },
+   "n_chuoguchi_osaka_expo": {
+    "ko": [
+     "츄오구치",
+     "rule"
+    ],
+    "en": [
+     "Chuoguchi",
+     "rule"
+    ]
+   },
+   "n_higashiguchi_osaka_expo": {
+    "ko": [
+     "히가시구치",
+     "rule"
+    ],
+    "en": [
+     "Higashiguchi",
+     "rule"
+    ]
+   },
+   "n_nihon_teien_osaka_expo": {
+    "ko": [
+     "니혼테이엔",
+     "rule"
+    ]
+   },
+   "n_kitaguchi_osaka_expo": {
+    "ko": [
+     "키타구치",
+     "rule"
+    ],
+    "en": [
+     "Kitaguchi",
+     "rule"
+    ]
+   },
+   "n_nishiguchi_osaka_expo": {
+    "ko": [
+     "니시구치",
+     "rule"
+    ],
+    "en": [
+     "Nishiguchi",
+     "rule"
+    ]
+   },
+   "n_shirokaizu": {
+    "ko": [
+     "시로카이즈",
+     "rule"
+    ],
+    "en": [
+     "Shirokaizu",
+     "rule"
+    ]
+   },
+   "n_shiminbyoinmae_toyohashi": {
+    "ko": [
+     "시민뵤인마에",
+     "rule"
+    ]
+   },
+   "n_yuenchi_yomiuriland": {
+    "ko": [
+     "유엔치",
+     "rule"
+    ],
+    "en": [
+     "Yuenchi",
+     "rule"
+    ]
+   },
+   "n_daichushajo_yomiuriland": {
+    "en": [
+     "Daichushajo",
+     "rule"
+    ]
+   },
+   "n_sakkajomae_yomiuriland": {
+    "ko": [
+     "삿카조마에",
+     "rule"
+    ],
+    "en": [
+     "Sakkajo-mae",
+     "rule"
+    ]
+   },
+   "n_sukairodomae_yomiuriland": {
+    "ko": [
+     "스카이로도마에",
+     "rule"
+    ],
+    "en": [
+     "Sukairodo-mae",
+     "rule"
+    ]
+   },
+   "n_yugi_shisetsu_mae_yokatopia": {
+    "ko": [
+     "유기시세츠마에",
+     "rule"
+    ]
+   },
+   "n_hosokura": {
+    "ko": [
+     "호소쿠라",
+     "rule"
+    ],
+    "en": [
+     "Hosokura",
+     "rule"
+    ]
+   },
+   "n_uchinada_old": {
+    "ko": [
+     "아와가사키유엔마에",
+     "rule"
+    ]
+   },
+   "n_tokorozawamiyukicho": {
+    "ko": [
+     "토코로자와미유키초",
+     "rule"
+    ],
+    "en": [
+     "Tokorozawamiyukicho",
+     "rule"
+    ]
+   },
+   "n_oita_ekimae": {
+    "ko": [
+     "오이타에키마에",
+     "rule"
+    ]
+   },
+   "n_kamegawa_ekimae": {
+    "ko": [
+     "카메가와에키마에",
+     "rule"
+    ]
+   },
+   "n_numazu_ekimae": {
+    "ko": [
+     "누마즈에키마에",
+     "rule"
+    ]
+   },
+   "n_oarasawa": {
+    "ko": [
+     "오아라사와",
+     "rule"
+    ],
+    "en": [
+     "Oarasawa",
+     "rule"
+    ]
+   },
+   "n_hibarigaoka": {
+    "ko": [
+     "히바리가오카",
+     "rule"
+    ],
+    "en": [
+     "Hibarigaoka",
+     "rule"
+    ]
+   },
+   "n_nishikoen_hanamaki": {
+    "ko": [
+     "니시코엔",
+     "rule"
+    ],
+    "en": [
+     "Nishikoen",
+     "rule"
+    ]
+   },
+   "n_yoshiokakaitei": {
+    "ko": [
+     "요시오카카이테이",
+     "rule"
+    ],
+    "en": [
+     "Yoshiokakaitei",
+     "rule"
+    ]
+   },
+   "n_yonejimaguchi": {
+    "ko": [
+     "요네지마구치",
+     "rule"
+    ]
+   },
+   "n_yonejimaguchi_fushiki": {
+    "ko": [
+     "요네지마구치",
+     "rule"
+    ],
+    "en": [
+     "Yonejimaguchi",
+     "rule"
+    ]
+   },
+   "n_nijino": {
+    "ko": [
+     "니지",
+     "rule"
+    ]
+   },
+   "n_nishikawa_asahikawa": {
+    "ko": [
+     "니시카와",
+     "rule"
+    ],
+    "en": [
+     "Nishikawa",
+     "rule"
+    ]
+   },
+   "n_kinutateiwa": {
+    "ko": [
+     "키누타테이와",
+     "rule"
+    ],
+    "en": [
+     "Kinutateiwa",
+     "rule"
+    ]
+   },
+   "n_suikonojomae": {
+    "ko": [
+     "스이코노조마에",
+     "rule"
+    ]
+   },
+   "n_sorachibuto": {
+    "ko": [
+     "소라치부토",
+     "rule"
+    ],
+    "en": [
+     "Sorachibuto",
+     "rule"
+    ]
+   },
+   "n_nishi_ichinomiya_joshin": {
+    "ko": [
+     "니시이치노미야",
+     "rule"
+    ],
+    "en": [
+     "Nishiichinomiya",
+     "rule"
+    ]
+   },
+   "n_miyakomachi_hiroden": {
+    "ko": [
+     "미야코마치",
+     "rule"
+    ],
+    "en": [
+     "Miyakomachi",
+     "rule"
+    ]
+   },
+   "n_nishibaru_miike": {
+    "ko": [
+     "니시바루",
+     "rule"
+    ],
+    "en": [
+     "Nishibaru",
+     "rule"
+    ]
+   },
+   "n_myoken_miike": {
+    "ko": [
+     "묘켄",
+     "rule"
+    ],
+    "en": [
+     "Myoken",
+     "rule"
+    ]
+   },
+   "n_koyo_hyoe": {
+    "ko": [
+     "코요",
+     "rule"
+    ],
+    "en": [
+     "Koyo",
+     "rule"
+    ]
+   },
+   "n_tankaku": {
+    "ko": [
+     "탄카쿠",
+     "rule"
+    ],
+    "en": [
+     "Tankaku",
+     "rule"
+    ]
+   },
+   "n_miikeko": {
+    "ko": [
+     "미이케항",
+     "rule"
+    ],
+    "en": [
+     "Miikeko",
+     "rule"
+    ]
+   },
+   "n_haramanda": {
+    "ko": [
+     "하라만다",
+     "rule"
+    ],
+    "en": [
+     "Haramanda",
+     "rule"
+    ]
+   },
+   "n_awaraonsen_eiheiji": {
+    "en": [
+     "Kanazu",
+     "rule"
+    ]
+   },
+   "n_haruda_ishiyagawa": {
+    "ko": [
+     "하라다",
+     "rule"
+    ],
+    "en": [
+     "Harada",
+     "rule"
+    ]
+   },
+   "n_tonohama_kagoshima_main": {
+    "ko": [
+     "카라하마",
+     "rule"
+    ],
+    "en": [
+     "Karahama",
+     "rule"
+    ]
+   },
+   "n_haneda_airport_keikyu_old": {
+    "ko": [
+     "하네다공항",
+     "rule"
+    ]
+   },
+   "n_keihin_zushi": {
+    "ko": [
+     "케이힌즈시",
+     "rule"
+    ],
+    "en": [
+     "Keihinzushi",
+     "rule"
+    ]
+   },
+   "n_zushi_kaigan": {
+    "ko": [
+     "즈시카이간",
+     "rule"
+    ],
+    "en": [
+     "Zushikaigan",
+     "rule"
+    ]
+   },
+   "n_aioicho": {
+    "ko": [
+     "아이오이초",
+     "rule"
+    ]
+   },
+   "n_bessho_keihan": {
+    "ko": [
+     "벳쇼",
+     "rule"
+    ],
+    "en": [
+     "Bessho",
+     "rule"
+    ]
+   },
+   "n_daigakumae": {
+    "ko": [
+     "다이가쿠마에",
+     "rule"
+    ]
+   },
+   "n_daishi": {
+    "ko": [
+     "다이시",
+     "rule"
+    ],
+    "en": [
+     "Daishi",
+     "rule"
+    ]
+   },
+   "n_enza_hoshu": {
+    "ko": [
+     "엔자",
+     "rule"
+    ],
+    "en": [
+     "Enza",
+     "rule"
+    ]
+   },
+   "n_ishizu": {
+    "ko": [
+     "이시즈",
+     "rule"
+    ],
+    "en": [
+     "Ishizu",
+     "rule"
+    ]
+   },
+   "n_kawaramachi": {
+    "ko": [
+     "카와라마치",
+     "rule"
+    ],
+    "en": [
+     "Kawaramachi",
+     "rule"
+    ]
+   },
+   "n_kumaushi_shimizubu": {
+    "ko": [
+     "쿠마우시",
+     "rule"
+    ]
+   },
+   "n_myoken_hitahikosan": {
+    "ko": [
+     "묘켄",
+     "rule"
+    ],
+    "en": [
+     "Myoken",
+     "rule"
+    ]
+   },
+   "n_myoken_tomo_railway": {
+    "ko": [
+     "묘켄",
+     "rule"
+    ],
+    "en": [
+     "Myoken",
+     "rule"
+    ]
+   },
+   "n_niinai": {
+    "ko": [
+     "니나이",
+     "rule"
+    ]
+   },
+   "n_ogi_tadotsu": {
+    "ko": [
+     "아오키",
+     "rule"
+    ],
+    "en": [
+     "Aoki",
+     "rule"
+    ]
+   },
+   "n_saibanshomae": {
+    "ko": [
+     "사이반쇼마에",
+     "rule"
+    ]
+   },
+   "n_saiwaicho_odawarashinai": {
+    "ko": [
+     "사이와이초",
+     "rule"
+    ],
+    "en": [
+     "Saiwaicho",
+     "rule"
+    ]
+   },
+   "n_shakomae_okazakishinai": {
+    "ko": [
+     "샤코마에",
+     "rule"
+    ]
+   },
+   "n_shiroyama": {
+    "ko": [
+     "시로야마",
+     "rule"
+    ],
+    "en": [
+     "Shiroyama",
+     "rule"
+    ]
+   },
+   "n_takasu": {
+    "ko": [
+     "타카스",
+     "rule"
+    ]
+   },
+   "n_tenjin_kameido": {
+    "ko": [
+     "텐진",
+     "rule"
+    ],
+    "en": [
+     "Tenjin",
+     "rule"
+    ]
+   },
+   "n_yonemachi": {
+    "ko": [
+     "코메마치",
+     "rule"
+    ],
+    "en": [
+     "Komemachi",
+     "rule"
+    ]
+   },
+   "n_kaho_signal": {
+    "ko": [
+     "카호 신호장",
+     "dead"
+    ],
+    "en": [
+     "Kaho Signal",
+     "dead"
+    ]
+   },
+   "n_ashigawa_soya_main": {
+    "ko": [
+     "아시카와",
+     "rule"
+    ]
+   },
+   "n_gobogawa": {
+    "ko": [
+     "고보가와",
+     "rule"
+    ]
+   },
+   "n_kamisu": {
+    "ko": [
+     "카미스",
+     "rule"
+    ]
+   },
+   "n_kotohira_soya_main": {
+    "ko": [
+     "코토히라",
+     "rule"
+    ]
+   },
+   "n_nishi_yahata": {
+    "ko": [
+     "니시야하타",
+     "rule"
+    ]
+   },
+   "n_nakamichi_hankai": {
+    "ko": [
+     "나카미치",
+     "rule"
+    ],
+    "en": [
+     "Nakamichi",
+     "rule"
+    ]
+   },
+   "n_tojimichi": {
+    "ko": [
+     "토지마에",
+     "rule"
+    ]
+   }
+  },
+  "old_names.json": {
+   "n_aikawa_hankyu|吹田町": {
+    "ko": "스이타마치",
+    "en": "Suitamachi"
+   },
+   "n_aira_osumi|姶良": {
+    "ko": "아이라",
+    "en": "Aira"
+   },
+   "n_akaji|あかじ": {
+    "ko": "아카지",
+    "en": "Akaji"
+   },
+   "n_akechi_akechi|明知": {
+    "ko": "아케치",
+    "en": "Akechi"
+   },
+   "n_aki_yaguchi|矢口": {
+    "ko": "야구치",
+    "en": "Yaguchi"
+   },
+   "n_anan|阿波富岡": {
+    "ko": "아와토미오카"
+   },
+   "n_arimatsu|有松裏": {
+    "ko": "아리마츠우라",
+    "en": "Arimatsuura"
+   },
+   "n_arisugawa|嵯峨野": {
+    "ko": "사가노",
+    "en": "Sagano"
+   },
+   "n_asaka_tobu|膝折": {
+    "ko": "히자오리",
+    "en": "Hizaori"
+   },
+   "n_ashikagashi|足利町": {
+    "ko": "아시카가마치",
+    "en": "Ashikagamachi"
+   },
+   "n_asunarou_yokkaichi|近畿日本四日市": {
+    "ko": "킨키닛폰욧카이치",
+    "en": "Kinkinippon'yokkaichi"
+   },
+   "n_asunarou_yokkaichi_old|近畿日本四日市": {
+    "ko": "킨키닛폰욧카이치",
+    "en": "Kinkinippon'yokkaichi"
+   },
+   "n_asuwayamakoenguchi|公園口": {
+    "ko": "코엔구치",
+    "en": "Koenguchi"
+   },
+   "n_asuwayamakoenguchi|毛矢町": {
+    "ko": "케야초",
+    "en": "Keyacho"
+   },
+   "n_awa_kawabata|川端": {
+    "ko": "카와바타",
+    "en": "Kawabata"
+   },
+   "n_ayukawa_yuri_kogen|羽後鮎川": {
+    "ko": "우고아유카와"
+   },
+   "n_biwako_hamaotsu|浜大津": {
+    "ko": "하마오츠",
+    "en": "Hamaotsu"
+   },
+   "n_buzen_zenkoji|四日市": {
+    "ko": "욧카이치",
+    "en": "Yokkaichi"
+   },
+   "n_cable_hachimangu_guchi|男山": {
+    "ko": "오토코야마",
+    "en": "Otokoyama"
+   },
+   "n_chikkocho|和歌山港": {
+    "ko": "와카야마항",
+    "en": "Wakayamako"
+   },
+   "n_chikuzen_miyada|桐野": {
+    "ko": "키리노",
+    "en": "Kirino"
+   },
+   "n_chitose_konan|津軽千年": {
+    "ko": "츠가루치토세",
+    "en": "Tsugaruchitose"
+   },
+   "n_daigakumae_ueda|本州大学前": {
+    "ko": "혼슈다이가쿠마에"
+   },
+   "n_daisenji|上滝公園下": {
+    "ko": "카미다키코엔시타",
+    "en": "Kamidakikoenshita"
+   },
+   "n_daisenji|大川寺公園": {
+    "ko": "다이센지코엔",
+    "en": "Daisenjikoen"
+   },
+   "n_daisenji|大川寺遊園": {
+    "ko": "다이센지유엔",
+    "en": "Daisenjiyuen"
+   },
+   "n_daiyamuko|大谷向今市": {
+    "ko": "다이야무코이마이치",
+    "en": "Daiyamukoimaichi"
+   },
+   "n_ebisu_kobe|久留美": {
+    "ko": "쿠루미",
+    "en": "Kurumi"
+   },
+   "n_echizen_takehara|市荒川": {
+    "ko": "이치아라카와",
+    "en": "Ichiarakawa"
+   },
+   "n_enoshima|片瀬": {
+    "ko": "카타세",
+    "en": "Katase"
+   },
+   "n_enshu_kobayashi|新原": {
+    "ko": "신바라",
+    "en": "Shimbara"
+   },
+   "n_enshu_komatsu|小松": {
+    "ko": "코마츠",
+    "en": "Komatsu"
+   },
+   "n_enshu_nishigasaki|西ヶ崎": {
+    "ko": "니시가사키",
+    "en": "Nishigasaki"
+   },
+   "n_enshu_shibamoto|芝本": {
+    "ko": "시바모토",
+    "en": "Shibamoto"
+   },
+   "n_fuchu|府中町": {
+    "ko": "후츄마치",
+    "en": "Fuchumachi"
+   },
+   "n_fujikyu_highland|ハイランド": {
+    "ko": "하이랜드",
+    "en": "Highland"
+   },
+   "n_fujimatsu|今川": {
+    "ko": "이마가와",
+    "en": "Imagawa"
+   },
+   "n_fujinomori|師団前": {
+    "ko": "시단마에"
+   },
+   "n_fujisakigu_mae|北千反畑": {
+    "ko": "키타센단바타",
+    "en": "Kitasendambata"
+   },
+   "n_fushimi_inari|稲荷神社前": {
+    "ko": "이나리진자마에"
+   },
+   "n_fushimi_momoyama|伏見": {
+    "ko": "후시미",
+    "en": "Fushimi"
+   },
+   "n_fuso|下野": {
+    "ko": "시모노",
+    "en": "Shimono"
+   },
+   "n_fuso|高雄": {
+    "ko": "타카오",
+    "en": "Takao"
+   },
+   "n_gakugei_daigaku|碑文谷": {
+    "ko": "히몬야",
+    "en": "Himon'ya"
+   },
+   "n_gakugei_daigaku|第一師範": {
+    "ko": "다이이치시한",
+    "en": "Daiichishihan"
+   },
+   "n_gakugei_daigaku|青山師範": {
+    "ko": "아오야마시한",
+    "en": "Aoyamashihan"
+   },
+   "n_gohyakukoku|立山町": {
+    "ko": "타테야마마치",
+    "en": "Tateyamamachi"
+   },
+   "n_gokaku|五和": {
+    "ko": "고카",
+    "en": "Goka"
+   },
+   "n_gomenmachi_tosaden_kotsu|後免町駅前": {
+    "ko": "고멘마치에키마에"
+   },
+   "n_goyu|本御油": {
+    "ko": "모토고유",
+    "en": "Motogoyu"
+   },
+   "n_hachiman|遠州八幡": {
+    "ko": "엔슈하치만",
+    "en": "Enshuhachiman"
+   },
+   "n_hamayoshida|吉田": {
+    "ko": "요시다",
+    "en": "Yoshida"
+   },
+   "n_haneda_airport_terminal_1|羽田空港": {
+    "ko": "하네다공항"
+   },
+   "n_haneda_airport_terminal_1|羽田空港第1ビル": {
+    "ko": "하네다공항다이이치빌"
+   },
+   "n_haneda_airport_terminal_2|羽田空港第2ビル": {
+    "ko": "하네다공항다이니빌"
+   },
+   "n_hashimashiyakushomae|竹鼻": {
+    "ko": "타케하나",
+    "en": "Takehana"
+   },
+   "n_hashimashiyakushomae|羽島": {
+    "ko": "하시마",
+    "en": "Hashima"
+   },
+   "n_hashimashiyakushomae|西竹鼻": {
+    "ko": "니시타케하나",
+    "en": "Nishitakehana"
+   },
+   "n_hatsushiba|西村": {
+    "ko": "니시무라",
+    "en": "Nishimura"
+   },
+   "n_hatsutomi|鎌ヶ谷初富": {
+    "ko": "카마가야하츠토미",
+    "en": "Kamagayahatsutomi"
+   },
+   "n_heiwadai_ryutetsu|赤城": {
+    "ko": "아카기",
+    "en": "Akagi"
+   },
+   "n_heiwadai_ryutetsu|赤城台": {
+    "ko": "아카기다이",
+    "en": "Akagidai"
+   },
+   "n_higashi_agano|虎秀": {
+    "ko": "코슈",
+    "en": "Koshu"
+   },
+   "n_higashi_ainonai|東相ノ内": {
+    "ko": "히가시아이노나이",
+    "en": "Higashiainonai"
+   },
+   "n_higashi_fushimi|上保谷": {
+    "ko": "카미호야",
+    "en": "Kamihoya"
+   },
+   "n_higashi_kishiwada|阪和岸和田": {
+    "ko": "한와키시와다",
+    "en": "Hanwakishiwada"
+   },
+   "n_higashi_nagoyako|西六号": {
+    "ko": "니시로쿠고",
+    "en": "Nishirokugo"
+   },
+   "n_higashi_shiogama|東塩竈": {
+    "ko": "히가시시오가마",
+    "en": "Higashishiogama"
+   },
+   "n_hikuma|島ノ郷": {
+    "ko": "시마노고",
+    "en": "Shimanogo"
+   },
+   "n_hikuma|遠州島ノ郷": {
+    "ko": "엔슈시마노고",
+    "en": "Enshushimanogo"
+   },
+   "n_hikuma|遠州曳馬": {
+    "ko": "엔슈히쿠마",
+    "en": "Enshuhikuma"
+   },
+   "n_hirai_iyotetsu|平井河原": {
+    "ko": "히라이가와라",
+    "en": "Hiraigawara"
+   },
+   "n_hirano_fukushima_transportation|明神町": {
+    "ko": "묘진마치",
+    "en": "Myojimmachi"
+   },
+   "n_hiroden_miyajimaguchi|広電宮島": {
+    "ko": "히로덴미야지마",
+    "en": "Hirodemmiyajima"
+   },
+   "n_hirodenajina|田尻": {
+    "ko": "타지리",
+    "en": "Tajiri"
+   },
+   "n_hirodenhatsukaichi|廿日市町": {
+    "ko": "하츠카이치마치",
+    "en": "Hatsukaichimachi"
+   },
+   "n_hirodenhatsukaichi|電車廿日市": {
+    "ko": "덴샤하츠카이치",
+    "en": "Denshahatsukaichi"
+   },
+   "n_hirodenitsukaichi|五日市町": {
+    "ko": "이츠카이치마치",
+    "en": "Itsukaichimachi"
+   },
+   "n_hirodenitsukaichi|電車五日市": {
+    "ko": "덴샤이츠카이치",
+    "en": "Denshaitsukaichi"
+   },
+   "n_hirosaki_gakuindai_mae|西弘前": {
+    "ko": "니시히로사키",
+    "en": "Nishihirosaki"
+   },
+   "n_hirosaki_higashikomae|東工業高前": {
+    "ko": "히가시코교코마에"
+   },
+   "n_hirosaki_higashikomae|松森町": {
+    "ko": "마츠모리마치",
+    "en": "Matsumorimachi"
+   },
+   "n_hiroshima_hiroden|広島駅前": {
+    "ko": "히로시마에키마에"
+   },
+   "n_hitachi_aoyagi|青柳": {
+    "ko": "아오야기",
+    "en": "Aoyagi"
+   },
+   "n_hitachi_ota|太田": {
+    "ko": "오타",
+    "en": "Ota"
+   },
+   "n_hodogaya|程ヶ谷": {
+    "ko": "호도가야",
+    "en": "Hodogaya"
+   },
+   "n_hon_shiogama|本塩竈": {
+    "ko": "혼시오가마",
+    "en": "Honshiogama"
+   },
+   "n_hosokura_mine_park_mae|細倉": {
+    "ko": "호소쿠라",
+    "en": "Hosokura"
+   },
+   "n_ichiba_kobe|電鉄市場": {
+    "ko": "덴테츠이치바",
+    "en": "Dentetsuichiba"
+   },
+   "n_ichinohe|一ノ戸": {
+    "ko": "이치노헤",
+    "en": "Ichinohe"
+   },
+   "n_ichitsubo|椿宮": {
+    "ko": "츠바키노미야",
+    "en": "Tsubakinomiya"
+   },
+   "n_inokashira_koen|井ノ頭公園": {
+    "ko": "이노카시라코엔",
+    "en": "Inokashirakoen"
+   },
+   "n_inuboh|燈台前": {
+    "ko": "토다이마에"
+   },
+   "n_inuyama_yuen|犬山橋": {
+    "ko": "이누야마바시",
+    "en": "Inuyamabashi"
+   },
+   "n_iohji_mae|仏坂上": {
+    "ko": "호토케자카우에",
+    "en": "Hotokezakaue"
+   },
+   "n_ise_matsumoto|松本村": {
+    "ko": "마츠모토무라",
+    "en": "Matsumotomura"
+   },
+   "n_ise_nakahara|参急中原": {
+    "ko": "산큐나카하라",
+    "en": "Sankyunakahara"
+   },
+   "n_ishikawa_konan|新石川": {
+    "ko": "신이시카와",
+    "en": "Shin'ishikawa"
+   },
+   "n_iwasehama|岩瀬港": {
+    "ko": "이와세항",
+    "en": "Iwaseko"
+   },
+   "n_iwashiroshimizu|清水役場前": {
+    "ko": "시미즈야쿠바마에"
+   },
+   "n_iwata_tokaido_main|新中泉": {
+    "ko": "신나카이즈미",
+    "en": "Shinnakaizumi"
+   },
+   "n_iwate_futsukamachi|二日町": {
+    "ko": "후츠카마치",
+    "en": "Futsukamachi"
+   },
+   "n_iwate_kawaguchi|川口": {
+    "ko": "카와구치",
+    "en": "Kawaguchi"
+   },
+   "n_iwato|馬寄": {
+    "ko": "우마요세",
+    "en": "Umayose"
+   },
+   "n_iyo_tachibana|伊予立花": {
+    "ko": "이요타치바나"
+   },
+   "n_iyo_tachibana|立花": {
+    "ko": "타치바나",
+    "en": "Tachibana"
+   },
+   "n_izu_nagaoka|南條": {
+    "ko": "난조",
+    "en": "Nanjo"
+   },
+   "n_izumiotsu|大津": {
+    "ko": "오츠",
+    "en": "Otsu"
+   },
+   "n_izumo_jinzai|出雲大社口": {
+    "ko": "이즈모타이샤구치"
+   },
+   "n_izumo_science_center_park_town_mae|今市上町": {
+    "ko": "이마이치카미마치",
+    "en": "Imaichikamimachi"
+   },
+   "n_izumo_science_center_park_town_mae|大和紡前": {
+    "ko": "다이와보마에"
+   },
+   "n_jatco_mae|日産前": {
+    "ko": "닛산마에"
+   },
+   "n_jidosha_gakko_mae|遠州市場": {
+    "ko": "엔슈이치바",
+    "en": "Enshuichiba"
+   },
+   "n_jinaijoshikoko|裁判所前": {
+    "ko": "사이반쇼마에"
+   },
+   "n_jingu_marutamachi|丸太町": {
+    "ko": "마루타마치",
+    "en": "Marutamachi"
+   },
+   "n_joshu_ichinomiya|一ノ宮": {
+    "ko": "이치노미야",
+    "en": "Ichinomiya"
+   },
+   "n_joshu_nanokaichi|七日市": {
+    "ko": "나노카이치",
+    "en": "Nanokaichi"
+   },
+   "n_joshu_tomioka|富岡": {
+    "ko": "토미오카",
+    "en": "Tomioka"
+   },
+   "n_kagaiwauchi|岩内": {
+    "ko": "이와우치",
+    "en": "Iwauchi"
+   },
+   "n_kami_kumamoto|池田": {
+    "ko": "이케다",
+    "en": "Ikeda"
+   },
+   "n_kamijima|遠州上島": {
+    "ko": "엔슈카미지마",
+    "en": "Enshukamijima"
+   },
+   "n_kamisakaemachi|長等公園下": {
+    "ko": "나가라코엔시타",
+    "en": "Nagarakoenshita"
+   },
+   "n_kanaya_nagoya_guideway_bus|守山市民病院": {
+    "ko": "모리야마시민뵤인",
+    "en": "Moriyamashimimbyoin"
+   },
+   "n_kanazonocho_9_chome|二軒屋": {
+    "ko": "니켄야",
+    "en": "Niken'ya"
+   },
+   "n_kanazonocho_9_chome|薬大前": {
+    "ko": "야쿠다이마에"
+   },
+   "n_kanazonocho_9_chome|薬専前": {
+    "ko": "야쿠센마에"
+   },
+   "n_kariyashi|刈谷町": {
+    "ko": "카리야마치",
+    "en": "Kariyamachi"
+   },
+   "n_kasumigaoka_sanyo|歌敷山": {
+    "ko": "우타시키야마",
+    "en": "Utashikiyama"
+   },
+   "n_kasumigaseki_tobu|的場": {
+    "ko": "마토바",
+    "en": "Matoba"
+   },
+   "n_kawachi_amami|天美車庫前": {
+    "ko": "아마미샤코마에"
+   },
+   "n_kawachi_hanazono|大軌花園": {
+    "ko": "다이키하나조노",
+    "en": "Daikihanazono"
+   },
+   "n_kawachi_hanazono|花園": {
+    "ko": "하나조노",
+    "en": "Hanazono"
+   },
+   "n_kawachi_kosaka|大軌小阪": {
+    "ko": "다이키코사카",
+    "en": "Daikikosaka"
+   },
+   "n_kawachi_kosaka|小阪": {
+    "ko": "코사카",
+    "en": "Kosaka"
+   },
+   "n_kawanishi_ikeda|池田": {
+    "ko": "이케다",
+    "en": "Ikeda"
+   },
+   "n_kawayu_onsen|川湯": {
+    "ko": "카와유",
+    "en": "Kawayu"
+   },
+   "n_kazusa_ichinomiya|一ノ宮": {
+    "ko": "이치노미야",
+    "en": "Ichinomiya"
+   },
+   "n_kazusa_yamada|養老川": {
+    "ko": "요로가와",
+    "en": "Yorogawa"
+   },
+   "n_keikyu_nagasawa|京浜長沢": {
+    "ko": "케이힌나가사와",
+    "en": "Keihinnagasawa"
+   },
+   "n_keisei_hikifune|曳舟": {
+    "ko": "히키후네",
+    "en": "Hikifune"
+   },
+   "n_keisei_inage|稲毛": {
+    "ko": "이나게",
+    "en": "Inage"
+   },
+   "n_keisei_kanamachi|金町": {
+    "ko": "카나마치",
+    "en": "Kanamachi"
+   },
+   "n_keisei_makuhari|幕張": {
+    "ko": "마쿠하리",
+    "en": "Makuhari"
+   },
+   "n_keisei_tateishi|立石": {
+    "ko": "타테이시",
+    "en": "Tateishi"
+   },
+   "n_kii_hosokawa|細川": {
+    "ko": "호소카와",
+    "en": "Hosokawa"
+   },
+   "n_kii_kamiya|神谷": {
+    "ko": "카미야",
+    "en": "Kamiya"
+   },
+   "n_kii_sano|秋津野": {
+    "ko": "아키츠노",
+    "en": "Akitsuno"
+   },
+   "n_kintetsu_hatta|参急八田": {
+    "ko": "산큐핫타",
+    "en": "Sankyuhatta"
+   },
+   "n_kintetsu_hatta|近畿日本八田": {
+    "ko": "킨키닛폰핫타",
+    "en": "Kinkinipponhatta"
+   },
+   "n_kintetsu_kanie|参急蟹江": {
+    "ko": "산큐카니에",
+    "en": "Sankyukanie"
+   },
+   "n_kintetsu_kanie|近畿日本蟹江": {
+    "ko": "킨키닛폰카니에",
+    "en": "Kinkinipponkanie"
+   },
+   "n_kintetsu_shimoda|下田": {
+    "ko": "시모다",
+    "en": "Shimoda"
+   },
+   "n_kintetsu_yao|八尾": {
+    "ko": "야오",
+    "en": "Yao"
+   },
+   "n_kintetsu_yao|大軌八尾": {
+    "ko": "다이키야오",
+    "en": "Daikiyao"
+   },
+   "n_kintetsu_yatomi|関急弥富": {
+    "ko": "칸큐야토미",
+    "en": "Kankyuyatomi"
+   },
+   "n_kinugawa_onsen|下滝": {
+    "ko": "시모타키",
+    "en": "Shimotaki"
+   },
+   "n_kinugawa_onsen|大滝": {
+    "ko": "오타키",
+    "en": "Otaki"
+   },
+   "n_kita_hosono|おかめ前": {
+    "ko": "오카메마에"
+   },
+   "n_kitagata_chitosemachi|千歳町": {
+    "ko": "치토세마치",
+    "en": "Chitosemachi"
+   },
+   "n_kitagata_higashiguchi|森町": {
+    "ko": "모리마치",
+    "en": "Morimachi"
+   },
+   "n_kitagawachi|赤河内": {
+    "ko": "아카가와치",
+    "en": "Akagawachi"
+   },
+   "n_kitamachi|若宮": {
+    "ko": "와카미야",
+    "en": "Wakamiya"
+   },
+   "n_kitasui|東門": {
+    "ko": "토몬",
+    "en": "Tomon"
+   },
+   "n_kitsunegasaki|上原": {
+    "ko": "우와하라",
+    "en": "Uwahara"
+   },
+   "n_kitsunegasaki|遊園前": {
+    "ko": "유엔마에"
+   },
+   "n_kiwa_kisei_main|和歌山": {
+    "ko": "와카야마",
+    "en": "Wakayama"
+   },
+   "n_kizu_kobe|電鉄木津": {
+    "ko": "덴테츠키즈",
+    "en": "Dentetsukizu"
+   },
+   "n_koboke|西宇": {
+    "ko": "니시우",
+    "en": "Nishiu"
+   },
+   "n_kojima_shimotsui|味野": {
+    "ko": "아지노",
+    "en": "Ajino"
+   },
+   "n_konan_meitetsu|古知野": {
+    "ko": "코치노",
+    "en": "Kochino"
+   },
+   "n_korien|香里": {
+    "ko": "코리",
+    "en": "Kori"
+   },
+   "n_kosagoe|小佐越前": {
+    "ko": "코사고에마에"
+   },
+   "n_koshigoe|谷戸": {
+    "ko": "야토",
+    "en": "Yato"
+   },
+   "n_kotoden_kotohira|琴平": {
+    "ko": "코토히라",
+    "en": "Kotohira"
+   },
+   "n_kotoden_yashima|屋島登山口": {
+    "ko": "야시마토잔구치",
+    "en": "Yashimatozanguchi"
+   },
+   "n_kumanishi|貞元": {
+    "ko": "사다모토",
+    "en": "Sadamoto"
+   },
+   "n_kurihara_tamachi|田町": {
+    "ko": "타마치",
+    "en": "Tamachi"
+   },
+   "n_kurikoma|岩ヶ崎": {
+    "ko": "이와가사키",
+    "en": "Iwagasaki"
+   },
+   "n_kurobe|三日市": {
+    "ko": "밋카이치",
+    "en": "Mikkaichi"
+   },
+   "n_kuroishi_konan|弘南黒石": {
+    "ko": "코난쿠로이시",
+    "en": "Konankuroishi"
+   },
+   "n_kusatsuminami|中央魚市場前": {
+    "ko": "츄오우오이치바마에"
+   },
+   "n_kusatsuminami|荒手": {
+    "ko": "아라테",
+    "en": "Arate"
+   },
+   "n_kyotanabe|田辺": {
+    "ko": "타나베",
+    "en": "Tanabe"
+   },
+   "n_kyoteijo_mae|常久": {
+    "ko": "츠네히사",
+    "en": "Tsunehisa"
+   },
+   "n_kyoto_kawaramachi|河原町": {
+    "ko": "카와라마치",
+    "en": "Kawaramachi"
+   },
+   "n_machikata|兼平": {
+    "ko": "카네히라",
+    "en": "Kanehira"
+   },
+   "n_masuo_kintetsu|西桑名": {
+    "ko": "니시쿠와나",
+    "en": "Nishikuwana"
+   },
+   "n_meiden_akasaka|愛電赤坂": {
+    "ko": "아이덴아카사카",
+    "en": "Aiden'akasaka"
+   },
+   "n_meiden_nagasawa|愛電長沢": {
+    "ko": "아이덴나가사와",
+    "en": "Aidennagasawa"
+   },
+   "n_meiden_yamanaka|愛電山中": {
+    "ko": "아이덴야마나카",
+    "en": "Aiden'yamanaka"
+   },
+   "n_meitetsu_nagoya|新名古屋": {
+    "ko": "신나고야",
+    "en": "Shinnagoya"
+   },
+   "n_midori_dai|工学部前": {
+    "ko": "코가쿠부마에"
+   },
+   "n_midori_dai|帝大工学部前": {
+    "ko": "테이다이코가쿠부마에"
+   },
+   "n_midori_dai|浜海岸": {
+    "ko": "하마카이간",
+    "en": "Hamakaigan"
+   },
+   "n_midori_dai|黒砂": {
+    "ko": "쿠로스나",
+    "en": "Kurosuna"
+   },
+   "n_mikawa_ogihara|荻原": {
+    "ko": "오기하라",
+    "en": "Ogihara"
+   },
+   "n_mikawa_tahara|田原": {
+    "ko": "타하라",
+    "en": "Tahara"
+   },
+   "n_miki_kobe|三木福有橋": {
+    "ko": "미키후쿠아리바시",
+    "en": "Mikifukuaribashi"
+   },
+   "n_miki_kobe|電鉄三木": {
+    "ko": "덴테츠미키",
+    "en": "Dentetsumiki"
+   },
+   "n_miki_uenomaru|三木東口": {
+    "ko": "미키히가시구치",
+    "en": "Mikihigashiguchi"
+   },
+   "n_miki_uenomaru|上の丸": {
+    "ko": "우에노마루",
+    "en": "Uenomaru"
+   },
+   "n_minami_fukiagehama|入来": {
+    "ko": "이리키",
+    "en": "Iriki"
+   },
+   "n_minami_fukiagehama|入来ノ浜": {
+    "ko": "이리키노하마",
+    "en": "Irikinohama"
+   },
+   "n_minami_hiragishi|霊園前": {
+    "ko": "레이엔마에"
+   },
+   "n_minami_nakagawa|中川町": {
+    "ko": "나카가와마치",
+    "en": "Nakagawamachi"
+   },
+   "n_minami_oyubari|二股": {
+    "ko": "후타마타",
+    "en": "Futamata"
+   },
+   "n_minami_sakae|病院前": {
+    "ko": "뵤인마에"
+   },
+   "n_minami_sakae|陸軍病院前": {
+    "ko": "리쿠군뵤인마에"
+   },
+   "n_minami_sakaide|常陸酒出": {
+    "ko": "히타치사카이데"
+   },
+   "n_minami_takasaki|下和田": {
+    "ko": "시모와다",
+    "en": "Shimowada"
+   },
+   "n_misono_chuo_koen|北浜": {
+    "ko": "키타하마",
+    "en": "Kitahama"
+   },
+   "n_misono_chuo_koen|北浜中学校前": {
+    "ko": "키타하마츄갓코마에"
+   },
+   "n_mitsukuchi_hokuriku_nomi|三口": {
+    "ko": "미츠쿠치",
+    "en": "Mitsukuchi"
+   },
+   "n_mitsutoge|小沼": {
+    "ko": "코누마",
+    "en": "Konuma"
+   },
+   "n_miyajimaguchi|宮島": {
+    "ko": "미야지마",
+    "en": "Miyajima"
+   },
+   "n_mizuno|今村": {
+    "ko": "이마무라",
+    "en": "Imamura"
+   },
+   "n_moriguchishi|守口": {
+    "ko": "모리구치",
+    "en": "Moriguchi"
+   },
+   "n_moriyama_jieitai_mae|二十軒家": {
+    "ko": "니짓켄야",
+    "en": "Nijikken'ya"
+   },
+   "n_moriyama_jieitai_mae|守山市": {
+    "ko": "모리야마시",
+    "en": "Moriyamashi"
+   },
+   "n_moriyama_jieitai_mae|守山町": {
+    "ko": "모리야마초",
+    "en": "Moriyamacho"
+   },
+   "n_moto_kasadera|笠寺": {
+    "ko": "카사데라",
+    "en": "Kasadera"
+   },
+   "n_muda|吉野": {
+    "ko": "요시노",
+    "en": "Yoshino"
+   },
+   "n_musashi_hikida|病院前": {
+    "ko": "뵤인마에"
+   },
+   "n_musashi_koyama|小山": {
+    "ko": "코야마",
+    "en": "Koyama"
+   },
+   "n_musashi_ranzan|菅谷": {
+    "ko": "스가야",
+    "en": "Sugaya"
+   },
+   "n_myorenji|妙蓮寺前": {
+    "ko": "묘렌지마에"
+   },
+   "n_naganohara_kusatsuguchi|長野原": {
+    "ko": "나가노하라",
+    "en": "Naganohara"
+   },
+   "n_nagato_nagasawa|長沢": {
+    "ko": "나가사와",
+    "en": "Nagasawa"
+   },
+   "n_nakamiyori_onsen|中三依": {
+    "ko": "나카미요리",
+    "en": "Nakamiyori"
+   },
+   "n_nakayamadera|中山": {
+    "ko": "나카야마",
+    "en": "Nakayama"
+   },
+   "n_namiita_kaigan|浪板": {
+    "ko": "나미이타",
+    "en": "Namiita"
+   },
+   "n_nawa_meitetsu|名和村": {
+    "ko": "나와무라",
+    "en": "Nawamura"
+   },
+   "n_neyagawashi|寝屋川": {
+    "ko": "네야가와",
+    "en": "Neyagawa"
+   },
+   "n_nichizengu|秋月": {
+    "ko": "아키즈키",
+    "en": "Akizuki"
+   },
+   "n_nihon_rhine_imawatari|今渡": {
+    "ko": "이마와타리",
+    "en": "Imawatari"
+   },
+   "n_niisato|武井": {
+    "ko": "타케이",
+    "en": "Takei"
+   },
+   "n_niita|熟田": {
+    "ko": "니이타",
+    "en": "Niita"
+   },
+   "n_nirayama|北條": {
+    "ko": "호조",
+    "en": "Hojo"
+   },
+   "n_nishi_iwakuni|岩国": {
+    "ko": "이와쿠니",
+    "en": "Iwakuni"
+   },
+   "n_nishi_kuwana_old|大山田": {
+    "ko": "오야마다",
+    "en": "Oyamada"
+   },
+   "n_nishi_kuwana|大山田": {
+    "ko": "오야마다",
+    "en": "Oyamada"
+   },
+   "n_nishi_nasuno|那須": {
+    "ko": "나스",
+    "en": "Nasu"
+   },
+   "n_nishi_nobuto|千葉海岸": {
+    "ko": "치바카이간",
+    "en": "Chibakaigan"
+   },
+   "n_nishi_shiogama|西塩竈": {
+    "ko": "니시시오가마",
+    "en": "Nishishiogama"
+   },
+   "n_nishinomiya|西ノ宮": {
+    "ko": "니시노미야",
+    "en": "Nishinomiya"
+   },
+   "n_nishiojisanjo|三条口": {
+    "ko": "산조구치",
+    "en": "Sanjoguchi"
+   },
+   "n_nishitetsu_fukuma|筑前福間": {
+    "ko": "치쿠젠후쿠마"
+   },
+   "n_nishitetsu_ginsui|九鉄銀水": {
+    "ko": "큐테츠긴스이",
+    "en": "Kyutetsuginsui"
+   },
+   "n_nishitetsu_ginsui|銀水": {
+    "ko": "긴스이",
+    "en": "Ginsui"
+   },
+   "n_nishitetsu_gojo|五条": {
+    "ko": "고조",
+    "en": "Gojo"
+   },
+   "n_nishitetsu_hirao|九鉄平尾": {
+    "ko": "큐테츠히라오",
+    "en": "Kyutetsuhirao"
+   },
+   "n_nishitetsu_hirao|平尾": {
+    "ko": "히라오",
+    "en": "Hirao"
+   },
+   "n_nishitetsu_kashii|新香椎": {
+    "ko": "신카시이",
+    "en": "Shinkashii"
+   },
+   "n_nishitetsu_koga|新古賀": {
+    "ko": "신코가",
+    "en": "Shinkoga"
+   },
+   "n_nishitetsu_kurume|九鉄久留米": {
+    "ko": "큐테츠쿠루메",
+    "en": "Kyutetsukurume"
+   },
+   "n_nishitetsu_nakashima|中島": {
+    "ko": "나카시마",
+    "en": "Nakashima"
+   },
+   "n_nishitetsu_nakashima|九鉄中島": {
+    "ko": "큐테츠나카시마",
+    "en": "Kyutetsunakashima"
+   },
+   "n_nishitetsu_ogori|九鉄小郡": {
+    "ko": "큐테츠오고리",
+    "en": "Kyutetsuogori"
+   },
+   "n_nishitetsu_ogori|小郡": {
+    "ko": "오고리",
+    "en": "Ogori"
+   },
+   "n_nishitetsu_wataze|九鉄渡瀬": {
+    "ko": "큐테츠와타제",
+    "en": "Kyutetsuwataze"
+   },
+   "n_nishitetsu_wataze|渡瀬": {
+    "ko": "와타제",
+    "en": "Wataze"
+   },
+   "n_nishitetsu_yanagawa|九鉄柳河": {
+    "ko": "큐테츠야나가와",
+    "en": "Kyutetsuyanagawa"
+   },
+   "n_nishitetsu_yanagawa|柳河": {
+    "ko": "야나가와",
+    "en": "Yanagawa"
+   },
+   "n_nishitetsu_yanagawa|西鉄柳河": {
+    "ko": "니시테츠야나가와",
+    "en": "Nishitetsuyanagawa"
+   },
+   "n_noborito_odakyu|登戸多摩川": {
+    "ko": "노보리토타마가와",
+    "en": "Noboritotamagawa"
+   },
+   "n_noborito_odakyu|稲田多摩川": {
+    "ko": "이나다타마가와",
+    "en": "Inadatamagawa"
+   },
+   "n_noborito|登戸多摩川": {
+    "ko": "노보리토타마가와",
+    "en": "Noboritotamagawa"
+   },
+   "n_noborito|稲田多摩川": {
+    "ko": "이나다타마가와",
+    "en": "Inadatamagawa"
+   },
+   "n_nukajutaku_mae|大額": {
+    "ko": "오누카",
+    "en": "Onuka"
+   },
+   "n_oizumi_gakuen|東大泉": {
+    "ko": "히가시오이즈미",
+    "en": "Higashioizumi"
+   },
+   "n_oizumihigashi|大泉": {
+    "ko": "오이즈미",
+    "en": "Oizumi"
+   },
+   "n_ojingoryomae|御陵前": {
+    "ko": "고료마에"
+   },
+   "n_okazakikoen_mae|西岡崎": {
+    "ko": "니시오카자키",
+    "en": "Nishiokazaki"
+   },
+   "n_okurayama_tokyu_railways|太尾": {
+    "ko": "후토오",
+    "en": "Futoo"
+   },
+   "n_omama|大間々町": {
+    "ko": "오마마마치",
+    "en": "Omamamachi"
+   },
+   "n_omiya_hankyu|京阪京都": {
+    "ko": "케이한쿄토",
+    "en": "Keihankyoto"
+   },
+   "n_omi|長篠": {
+    "ko": "나가시노",
+    "en": "Nagashino"
+   },
+   "n_ono_kobe|電鉄小野": {
+    "ko": "덴테츠오노",
+    "en": "Dentetsuono"
+   },
+   "n_onomachi_meitetsu|大野": {
+    "ko": "오노",
+    "en": "Ono"
+   },
+   "n_orihata|西宮内": {
+    "ko": "니시미야우치",
+    "en": "Nishimiyauchi"
+   },
+   "n_osaka_umeda_hankyu|梅田": {
+    "ko": "우메다",
+    "en": "Umeda"
+   },
+   "n_osaka_umeda_hanshin|梅田": {
+    "ko": "우메다",
+    "en": "Umeda"
+   },
+   "n_osakasayamashi|狭山遊園前": {
+    "ko": "사야마유엔마에"
+   },
+   "n_osumi_koyama|高山": {
+    "ko": "코야마",
+    "en": "Koyama"
+   },
+   "n_osumi_takasu|高須": {
+    "ko": "타카스",
+    "en": "Takasu"
+   },
+   "n_otomaru|粟田": {
+    "ko": "아와다",
+    "en": "Awada"
+   },
+   "n_otsu_shiyakusho_mae|兵営前": {
+    "ko": "헤이에이마에"
+   },
+   "n_otsu_shiyakusho_mae|別所": {
+    "ko": "벳쇼",
+    "en": "Bessho"
+   },
+   "n_owani|弘南大鰐": {
+    "ko": "코난오와니",
+    "en": "Konan'owani"
+   },
+   "n_owari_asahi|新居": {
+    "ko": "아라이",
+    "en": "Arai"
+   },
+   "n_owari_asahi|旭新居": {
+    "ko": "아사히아라이",
+    "en": "Asahiarai"
+   },
+   "n_owari_ichinomiya|尾張一ノ宮": {
+    "ko": "오와리이치노미야"
+   },
+   "n_rokudoji|新湊": {
+    "ko": "신미나토",
+    "en": "Shimminato"
+   },
+   "n_rokumanji|牟礼": {
+    "ko": "무레",
+    "en": "Mure"
+   },
+   "n_ryoanji|竜安寺道": {
+    "ko": "료안지미치",
+    "en": "Ryoanjimichi"
+   },
+   "n_saga_arashiyama|嵯峨": {
+    "ko": "사가",
+    "en": "Saga"
+   },
+   "n_saginomiya_enshu|共同": {
+    "ko": "쿄도",
+    "en": "Kyodo"
+   },
+   "n_saginomiya_enshu|遠州共同": {
+    "ko": "엔슈쿄도",
+    "en": "Enshukyodo"
+   },
+   "n_saishun_iryo_center_mae|再春荘前": {
+    "ko": "사이슌소마에"
+   },
+   "n_sakuramachi_mae|中学前": {
+    "ko": "츄가쿠마에"
+   },
+   "n_sanno_meitetsu|ナゴヤ球場前": {
+    "ko": "나고야큐조마에"
+   },
+   "n_sanno_meitetsu|中日球場前": {
+    "ko": "츄니치큐조마에"
+   },
+   "n_sannohe|三ノ戸": {
+    "ko": "산노헤",
+    "en": "Sannohe"
+   },
+   "n_sanoshi|佐野町": {
+    "ko": "사노마치",
+    "en": "Sanomachi"
+   },
+   "n_sanyo_aboshi|電鉄網干": {
+    "ko": "덴테츠아보시",
+    "en": "Dentetsuaboshi"
+   },
+   "n_sanyojogakuenmae|山陽女子大前": {
+    "ko": "산요조시다이마에"
+   },
+   "n_sanyojogakuenmae|山陽女学園": {
+    "ko": "산요조가쿠엔",
+    "en": "San'yojogakuen"
+   },
+   "n_sanzenseishimae|松原": {
+    "ko": "마츠바라",
+    "en": "Matsubara"
+   },
+   "n_sattsuru|札鶴": {
+    "ko": "삿츠루",
+    "en": "Sattsuru"
+   },
+   "n_sayamagaoka|三ヶ島村": {
+    "ko": "미카지마무라",
+    "en": "Mikajimamura"
+   },
+   "n_seibijo|羽田整備場": {
+    "ko": "하네다세이비조",
+    "en": "Hanedaseibijo"
+   },
+   "n_seiwa_onsen|下政和": {
+    "ko": "시모세이와",
+    "en": "Shimoseiwa"
+   },
+   "n_sekime_takadono|関目": {
+    "ko": "세키메",
+    "en": "Sekime"
+   },
+   "n_sekishi|松木": {
+    "ko": "마츠키",
+    "en": "Matsuki"
+   },
+   "n_sekishi|遠州松木": {
+    "ko": "엔슈마츠키",
+    "en": "Enshumatsuki"
+   },
+   "n_sembayashi|森小路": {
+    "ko": "모리쇼지",
+    "en": "Morishoji"
+   },
+   "n_sessokyo_onsen|川根長島": {
+    "ko": "카와네나가시마",
+    "en": "Kawanenagashima"
+   },
+   "n_seto_shiyakusho_mae|追分": {
+    "ko": "오이와케",
+    "en": "Oiwake"
+   },
+   "n_shakujii_koen|石神井": {
+    "ko": "샤쿠지이",
+    "en": "Shakujii"
+   },
+   "n_shibata_meitetsu|星崎": {
+    "ko": "호시자키",
+    "en": "Hoshizaki"
+   },
+   "n_shichirigahama|田辺": {
+    "ko": "타나베",
+    "en": "Tanabe"
+   },
+   "n_shichirigahama|行合": {
+    "ko": "유키아이",
+    "en": "Yukiai"
+   },
+   "n_shigisanshita|信貴山口": {
+    "ko": "시기산구치",
+    "en": "Shigisanguchi"
+   },
+   "n_shikamachi|末吉": {
+    "ko": "스에요시",
+    "en": "Sueyoshi"
+   },
+   "n_shikamura|四ヶ村": {
+    "ko": "시카무라",
+    "en": "Shikamura"
+   },
+   "n_shima_ujinaga|大和": {
+    "ko": "야마토",
+    "en": "Yamato"
+   },
+   "n_shin_kiyosu|西清洲": {
+    "ko": "니시키요스",
+    "en": "Nishikiyosu"
+   },
+   "n_shin_shimizu|清水相生町": {
+    "ko": "시미즈아이오이초",
+    "en": "Shimizuaioicho"
+   },
+   "n_shin_takatoku|高徳": {
+    "ko": "타카토쿠",
+    "en": "Takatoku"
+   },
+   "n_shinano_kawada|町川田": {
+    "ko": "마치카와다",
+    "en": "Machikawada"
+   },
+   "n_shintetsu_rokko|六甲北口": {
+    "ko": "롯코키타구치",
+    "en": "Rokkokitaguchi"
+   },
+   "n_shintetsu_rokko|六甲登山口": {
+    "ko": "롯코토잔구치",
+    "en": "Rokkotozanguchi"
+   },
+   "n_shintsukatani|塚谷": {
+    "ko": "츠카타니",
+    "en": "Tsukatani"
+   },
+   "n_shiraitodai|北多磨": {
+    "ko": "키타타마",
+    "en": "Kitatama"
+   },
+   "n_shiretoko_shari|斜里": {
+    "ko": "샤리",
+    "en": "Shari"
+   },
+   "n_shishiorikarakuwa|鹿折": {
+    "ko": "시시오리",
+    "en": "Shishiori"
+   },
+   "n_shitennoji_mae_yuhigaoka|四天王寺前": {
+    "ko": "시텐노지마에"
+   },
+   "n_shiyakushomae_gifushinai|今沢町": {
+    "ko": "이마자와초",
+    "en": "Imazawacho"
+   },
+   "n_shiyakushomae_gifushinai|八ツ寺町": {
+    "ko": "야츠데라마치",
+    "en": "Yatsuderamachi"
+   },
+   "n_shiyakushomae_gifushinai|裁判所前": {
+    "ko": "사이반쇼마에"
+   },
+   "n_shiyakushomae_gifushinai|郵便局前": {
+    "ko": "유빈쿄쿠마에"
+   },
+   "n_shoko_center_iriguchi|井口病院前": {
+    "ko": "이노쿠치뵤인마에"
+   },
+   "n_shoko_center_iriguchi|荒手車庫前": {
+    "ko": "아라테샤코마에"
+   },
+   "n_shudaikyosochukomae|修大附属鈴峯前": {
+    "ko": "슈다이후조쿠스즈가미네마에"
+   },
+   "n_shudaikyosochukomae|実践女学校前": {
+    "ko": "짓센조갓코마에"
+   },
+   "n_shudaikyosochukomae|鈴峯女子大前": {
+    "ko": "스즈가미네조시다이마에"
+   },
+   "n_shudaikyosochukomae|鈴峯女専前": {
+    "ko": "스즈가미네조센마에"
+   },
+   "n_sugihashi|鳥矢崎": {
+    "ko": "토야사키",
+    "en": "Toyasaki"
+   },
+   "n_sukenobu|遠州助信": {
+    "ko": "엔슈스케노부",
+    "en": "Enshusukenobu"
+   },
+   "n_sumikawa_jozankei|北茨木": {
+    "ko": "키타이바라키",
+    "en": "Kitaibaraki"
+   },
+   "n_suwacho|市役所前": {
+    "ko": "시야쿠쇼마에"
+   },
+   "n_suzukicho|味の素前": {
+    "ko": "아지노모토마에"
+   },
+   "n_suzurandai_nishiguchi|小部西口": {
+    "ko": "오부니시구치",
+    "en": "Obunishiguchi"
+   },
+   "n_takadashi|高田町": {
+    "ko": "타카다초",
+    "en": "Takadacho"
+   },
+   "n_takamatsu_chikko|築港": {
+    "en": "Chikko"
+   },
+   "n_takaoka_ekimae|地鉄高岡": {
+    "ko": "치테츠타카오카",
+    "en": "Chitetsutakaoka"
+   },
+   "n_takaoka_ekimae|新高岡": {
+    "ko": "신타카오카",
+    "en": "Shintakaoka"
+   },
+   "n_takehana|栄町": {
+    "ko": "사카에마치",
+    "en": "Sakaemachi"
+   },
+   "n_tamba_takeda|竹田": {
+    "ko": "타케다",
+    "en": "Takeda"
+   },
+   "n_tanabu|本田名部": {
+    "ko": "혼타나부",
+    "en": "Hontanabu"
+   },
+   "n_tarobogu_mae|太郎坊": {
+    "ko": "타로보",
+    "en": "Tarobo"
+   },
+   "n_tatara_tobu|中野": {
+    "ko": "나카노",
+    "en": "Nakano"
+   },
+   "n_tatsunokuchi_onsen|辰口": {
+    "ko": "타츠노쿠치",
+    "en": "Tatsunokuchi"
+   },
+   "n_tedori_onsen|上野": {
+    "ko": "카미노",
+    "en": "Kamino"
+   },
+   "n_tenjimbashisuji_6_chome_hankyu|天神橋": {
+    "ko": "텐진바시",
+    "en": "Tenjimbashi"
+   },
+   "n_tenkubashi_tokyo_monorail|羽田": {
+    "ko": "하네다",
+    "en": "Haneda"
+   },
+   "n_tokachi_shimizu|清水": {
+    "ko": "시미즈",
+    "en": "Shimizu"
+   },
+   "n_tokiwadaira|金ヶ作": {
+    "ko": "카네가사쿠",
+    "en": "Kanegasaku"
+   },
+   "n_tokyo_skytree|業平橋": {
+    "ko": "나리히라바시",
+    "en": "Narihirabashi"
+   },
+   "n_tonami|出町": {
+    "ko": "데마치",
+    "en": "Demachi"
+   },
+   "n_tondabayashi_nishiguchi|学校前": {
+    "ko": "갓코마에"
+   },
+   "n_toritsu_daigaku|府立高等": {
+    "ko": "후리츠코토",
+    "en": "Furitsukoto"
+   },
+   "n_toritsu_daigaku|柿ノ木坂": {
+    "ko": "카키노키자카",
+    "en": "Kakinokizaka"
+   },
+   "n_toritsu_daigaku|都立高校": {
+    "ko": "토리츠코코",
+    "en": "Toritsukoko"
+   },
+   "n_toritsu_kasei|府立家政": {
+    "ko": "후리츠카세이",
+    "en": "Furitsukasei"
+   },
+   "n_towadashi|三本木": {
+    "ko": "산본기",
+    "en": "Sambongi"
+   },
+   "n_toyoake|阿野": {
+    "ko": "아노",
+    "en": "Ano"
+   },
+   "n_tsunashima|綱島温泉": {
+    "ko": "츠나시마온센",
+    "en": "Tsunashimaonsen"
+   },
+   "n_tsurumi_ono|工業学校前": {
+    "ko": "코교갓코마에"
+   },
+   "n_tsuzumigataki|皷ヶ滝": {
+    "ko": "츠즈미가타키",
+    "en": "Tsuzumigataki"
+   },
+   "n_tsuzumigataki|皷滝": {
+    "ko": "츠즈미가타키",
+    "en": "Tsuzumigataki"
+   },
+   "n_ube_shinkawa|宇部": {
+    "ko": "우베",
+    "en": "Ube"
+   },
+   "n_ugawa_yusenji|遊泉寺": {
+    "ko": "유센지",
+    "en": "Yusenji"
+   },
+   "n_uguisuzawa_kogyokoko_mae|駒場": {
+    "ko": "코마바",
+    "en": "Komaba"
+   },
+   "n_unshu_hirata|平田市": {
+    "ko": "히라타시",
+    "en": "Hiratashi"
+   },
+   "n_ushibuchi|田窪": {
+    "ko": "타노쿠보",
+    "en": "Tanokubo"
+   },
+   "n_wakae_iwata|若江": {
+    "ko": "와카에",
+    "en": "Wakae"
+   },
+   "n_yamase|山崎": {
+    "ko": "야마사키",
+    "en": "Yamasaki"
+   },
+   "n_yamashiro_aodani|青谷梅林": {
+    "ko": "아오다니바이린",
+    "en": "Aodanibairin"
+   },
+   "n_yanaizu_meitetsu|西柳津": {
+    "ko": "니시야나이즈",
+    "en": "Nishiyanaizu"
+   },
+   "n_yokogawa_hiroden|横川駅前": {
+    "ko": "요코가와에키마에"
+   },
+   "n_yoshiwara_gakunan_electric_train|鈴川": {
+    "ko": "스즈카와",
+    "en": "Suzukawa"
+   },
+   "n_yoshiwara|鈴川": {
+    "ko": "스즈카와",
+    "en": "Suzukawa"
+   },
+   "n_yufuin|北由布": {
+    "ko": "키타유후",
+    "en": "Kitayufu"
+   },
+   "n_yunoyama_onsen|湯ノ山": {
+    "ko": "유노야마",
+    "en": "Yunoyama"
+   },
+   "n_zushihayama|新逗子": {
+    "ko": "신즈시",
+    "en": "Shinzushi"
+   },
+   "n_ube|西宇部": {
+    "ko": "니시우베"
+   },
+   "n_omotesando|神宮前": {
+    "ko": "진구마에"
+   },
+   "n_tsukumowan_ogi|能登小木": {
+    "ko": "노토오기",
+    "en": "Noto-Ogi"
+   },
+   "n_minmaya|三厩": {
+    "ko": "미우마야",
+    "en": "Miumaya"
+   },
+   "n_kanda_nippo_main|苅田": {
+    "ko": "카리타",
+    "en": "Karita"
+   },
+   "n_tofugaura_kaigan|十府ヶ浦": {
+    "ko": "토후가우라",
+    "en": "Tofugaura"
+   }
+  },
+  "stop_dates.json": {
+   "n_washinosu": [
+    "1944-09-01",
+    null
+   ],
+   "r_utsube_line|n_asunarou_yokkaichi": [
+    "1956-09-23",
+    null
+   ],
+   "n_akui": [
+    "1986-11-01",
+    null
+   ],
+   "n_seiwa_onsen": [
+    "1955-08-20",
+    null
+   ],
+   "r_tateyama_line|n_kamiyokoe": [
+    "1921-10-11",
+    "1997-04-01"
+   ],
+   "r_esashi_line|n_kikonai": [
+    "1930-10-25",
+    null
+   ],
+   "r_shinetsu_main_line|n_nagano": [
+    "1888-05-01",
+    null
+   ],
+   "r_miyazu_line|n_yuhigaura_kitsu_onsen": [
+    "1931-05-25",
+    null
+   ],
+   "r_hanawa_line|n_suehiro": [
+    "1915-12-25",
+    null
+   ],
+   "r_hanawa_line|n_dobukai": [
+    "1915-12-25",
+    null
+   ],
+   "r_hanawa_line|n_junisho": [
+    "1915-12-25",
+    null
+   ],
+   "r_nemuro_main_line|n_obihiro": [
+    "1905-10-21",
+    null
+   ],
+   "r_nemuro_main_line|n_makubetsu": [
+    "1905-10-21",
+    null
+   ],
+   "r_chikuhi_line|n_meinohama": [
+    "1925-04-15",
+    null
+   ]
+  },
+  "renames_n05.json": {
+   "n_2_chome": [
+    [
+     "東旭川市街",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_11402008"
+    ]
+   ],
+   "n_agemasunaga": [
+    [
+     "増永",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_22301006"
+    ],
+    [
+     "九紡前",
+     "[1950-XX-XX..1951-XX-XX]",
+     "[1951-XX-XX..1963-XX-XX]",
+     "EB03_22301006"
+    ]
+   ],
+   "n_aichidaigakumae": [
+    [
+     "高師口",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_17418005"
+    ],
+    [
+     "大学前",
+     "[1967-XX-XX..1968-XX-XX]",
+     "[2004-XX-XX..2005-XX-XX]",
+     "EB03_17418005"
+    ]
+   ],
+   "n_akada": [
+    [
+     "蜷川",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_16424004"
+    ]
+   ],
+   "n_akamondori": [
+    [
+     "三輪町",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_17313004"
+    ]
+   ],
+   "n_akasaka_8_chome": [
+    [
+     "新坂町",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15312009"
+    ]
+   ],
+   "n_akihabaraekihigashiguchi": [
+    [
+     "秋葉原駅前",
+     null,
+     "[1957-XX-XX..1958-XX-XX]",
+     "EB03_15332007"
+    ]
+   ],
+   "n_amidaike": [
+    [
+     "北堀江通四丁目",
+     null,
+     "[1951-XX-XX..1952-XX-XX]",
+     "EB03_20355007"
+    ]
+   ],
+   "n_anamizu": [
+    [
+     "のと穴水",
+     null,
+     "[1991-XX-XX..1992-XX-XX]",
+     "EB03_16205026"
+    ]
+   ],
+   "n_aonuma": [
+    [
+     "入沢",
+     null,
+     "[1951-XX-XX..1952-XX-XX]",
+     "EB03_16219018"
+    ]
+   ],
+   "n_arakawa_nanachome": [
+    [
+     "三河島八丁目",
+     null,
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_15382005"
+    ]
+   ],
+   "n_arakawakuyakushomae": [
+    [
+     "三河島二丁目",
+     null,
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_15382003"
+    ]
+   ],
+   "n_arakawayuenchimae": [
+    [
+     "尾久町六丁目",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15382012"
+    ],
+    [
+     "西尾久七丁目",
+     "[1964-XX-XX..1965-XX-XX]",
+     "[1982-XX-XX..1983-XX-XX]",
+     "EB03_15382012"
+    ]
+   ],
+   "n_aramachinissekibyoimmae": [
+    [
+     "荒町",
+     "[1949-XX-XX..1975-XX-XX]",
+     "[1950-XX-XX..1975-XX-XX]",
+     "EB03_12304004"
+    ]
+   ],
+   "n_arato_1_chome": [
+    [
+     "衛戍病院前",
+     null,
+     "[1950-XX-XX..1974-XX-XX]",
+     "EB03_22429021"
+    ]
+   ],
+   "n_asahi_sobu_main": [
+    [
+     "旭町",
+     null,
+     "[1958-XX-XX..1959-XX-XX]",
+     "EB03_13208037"
+    ]
+   ],
+   "n_azabu_juban_toden": [
+    [
+     "一ノ橋",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15314007"
+    ]
+   ],
+   "n_befu_sanyo": [
+    [
+     "電鉄別府",
+     null,
+     "[1990-XX-XX..1991-XX-XX]",
+     "EB03_19417032"
+    ]
+   ],
+   "n_biwako_hamaotsu": [
+    [
+     "浜大津東口",
+     null,
+     "[1980-XX-XX..1981-XX-XX]",
+     "EB03_19407012"
+    ]
+   ],
+   "n_cable_hachimangu_guchi": [
+    [
+     "八幡町",
+     "[1956-XX-XX..1957-XX-XX]",
+     "[1976-XX-XX..1977-XX-XX]",
+     "EB03_20407001"
+    ],
+    [
+     "八幡市",
+     "[1976-XX-XX..1977-XX-XX]",
+     "[2018-XX-XX..2019-XX-XX]",
+     "EB03_20407001"
+    ]
+   ],
+   "n_cable_hachimangu_sanjo": [
+    [
+     "八幡宮",
+     null,
+     "[1956-XX-XX..1957-XX-XX]",
+     "EB03_20407002"
+    ]
+   ],
+   "n_chikusa_ekimae": [
+    [
+     "千種橋東",
+     null,
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_17309001"
+    ]
+   ],
+   "n_chitose_3_chome": [
+    [
+     "千歳町",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15375009"
+    ]
+   ],
+   "n_chitosecho": [
+    [
+     "警察署前",
+     null,
+     "[1972-XX-XX..1973-XX-XX]",
+     "EB03_11338003"
+    ]
+   ],
+   "n_chiyogadai": [
+    [
+     "千代ヶ岱",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_11338006"
+    ]
+   ],
+   "n_chiyozakibashi": [
+    [
+     "松島町二丁目",
+     null,
+     "[1963-XX-XX..1964-XX-XX]",
+     "EB03_20343002"
+    ]
+   ],
+   "n_chokoku_no_mori": [
+    [
+     "二の平",
+     null,
+     "[1971-XX-XX..1972-XX-XX]",
+     "EB03_14459011"
+    ]
+   ],
+   "n_choseiemmae_sapporo_transportation_service_promotion": [
+    [
+     "西二十丁目",
+     null,
+     "[1956-XX-XX..1957-XX-XX]",
+     "EB03_11323010"
+    ],
+    [
+     "西保健所前",
+     "[1956-XX-XX..1957-XX-XX]",
+     "[1963-XX-XX..1964-XX-XX]",
+     "EB03_11323010"
+    ]
+   ],
+   "n_chudenmae": [
+    [
+     "白神社前",
+     null,
+     "[1970-XX-XX..1971-XX-XX]",
+     "EB03_21448004"
+    ]
+   ],
+   "n_chuoichibadori": [
+    [
+     "西高校前",
+     null,
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_11327009"
+    ]
+   ],
+   "n_chuooroshiurishijomae": [
+    [
+     "八千代通",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_17348009"
+    ]
+   ],
+   "n_chuotoshokanmae": [
+    [
+     "学芸大学前",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_11324010"
+    ],
+    [
+     "教育大学前",
+     "[1965-XX-XX..1966-XX-XX]",
+     "[1986-XX-XX..1987-XX-XX]",
+     "EB03_11324010"
+    ],
+    [
+     "西屯田通",
+     "[1986-XX-XX..1987-XX-XX]",
+     "[1990-XX-XX..1991-XX-XX]",
+     "EB03_11324010"
+    ]
+   ],
+   "n_chuoyubinkyokumae": [
+    [
+     "道庁西門通",
+     null,
+     "[1951-XX-XX..1959-XX-XX]",
+     "EB03_11327003"
+    ],
+    [
+     "道庁裏門通",
+     "[1951-XX-XX..1959-XX-XX]",
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_11327003"
+    ]
+   ],
+   "n_daigakubyoinmae": [
+    [
+     "県庁市役所前",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_17451015"
+    ]
+   ],
+   "n_daigakumae_toyama_chiho": [
+    [
+     "五福",
+     null,
+     "[1953-XX-XX..1954-XX-XX]",
+     "EB03_16420005"
+    ]
+   ],
+   "n_daigakushita": [
+    [
+     "三島学校下",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_17420011"
+    ]
+   ],
+   "n_dainikokomae": [
+    [
+     "女学校前",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_14453007"
+    ]
+   ],
+   "n_daiunjimae": [
+    [
+     "大雲寺町",
+     null,
+     "[1969-XX-XX..1970-XX-XX]",
+     "EB03_21418006"
+    ]
+   ],
+   "n_daiyonsunamachishogakko": [
+    [
+     "南砂町一丁目",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15378009"
+    ]
+   ],
+   "n_danbara_1_chome": [
+    [
+     "段原大畑町",
+     "[1968-XX-XX..1969-XX-XX]",
+     "[2000-XX-XX..2001-XX-XX]",
+     "EB03_21452003"
+    ]
+   ],
+   "n_denshajigyoshomae": [
+    [
+     "廟塔前",
+     null,
+     "[1964-XX-XX..1974-XX-XX]",
+     "EB03_11324009"
+    ]
+   ],
+   "n_denshakomae": [
+    [
+     "地蔵下",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_13417016"
+    ]
+   ],
+   "n_dentetsu_toyama_station_esta_mae": [
+    [
+     "富山駅前",
+     null,
+     "[2014-XX-XX..2015-XX-XX]",
+     "EB03_16417013"
+    ]
+   ],
+   "n_dogokoen": [
+    [
+     "公園前",
+     null,
+     "[2003-XX-XX..2004-XX-XX]",
+     "EB03_21413002"
+    ]
+   ],
+   "n_doshokubutsueniriguchi": [
+    [
+     "動物園前",
+     null,
+     "[1991-XX-XX..1992-XX-XX]",
+     "EB03_22312007"
+    ],
+    [
+     "動植物園前",
+     "[1991-XX-XX..1992-XX-XX]",
+     "[2010-XX-XX..2011-XX-XX]",
+     "EB03_22312007"
+    ]
+   ],
+   "n_eba": [
+    [
+     "江波口",
+     null,
+     "[1949-XX-XX..1954-XX-XX]",
+     "EB03_21451008"
+    ]
+   ],
+   "n_ebino": [
+    [
+     "加久藤",
+     null,
+     "[1989-XX-XX..1990-XX-XX]",
+     "EB03_22220014"
+    ]
+   ],
+   "n_ebino_uwae": [
+    [
+     "上江",
+     null,
+     "[1989-XX-XX..1990-XX-XX]",
+     "EB03_22220013"
+    ]
+   ],
+   "n_ebisucho_hiroden": [
+    [
+     "流川",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_21447007"
+    ],
+    [
+     "流川町",
+     "[1959-XX-XX..1960-XX-XX]",
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_21447007"
+    ]
+   ],
+   "n_einodaigakkomae": [
+    [
+     "研修所前",
+     "[1964-XX-XX..1965-XX-XX]",
+     "[1979-XX-XX..1980-XX-XX]",
+     "EB03_12413009"
+    ]
+   ],
+   "n_enshu_byoin": [
+    [
+     "遠鉄浜松",
+     null,
+     "[1984-XX-XX..1985-XX-XX]",
+     "EB03_17457003"
+    ]
+   ],
+   "n_enshu_kando": [
+    [
+     "神戸村",
+     null,
+     "[1956-XX-XX..1957-XX-XX]",
+     "EB03_17410012"
+    ]
+   ],
+   "n_fujiedahommachi": [
+    [
+     "岡出山",
+     null,
+     "[1955-XX-XX..1956-XX-XX]",
+     "EB03_17410003"
+    ]
+   ],
+   "n_fujisan": [
+    [
+     "富士吉田",
+     null,
+     "[2010-XX-XX..2011-XX-XX]",
+     "EB03_14450016"
+    ]
+   ],
+   "n_furitsudaigakumae": [
+    [
+     "西京大学前",
+     null,
+     "[1958-XX-XX..1959-XX-XX]",
+     "EB03_19313006"
+    ]
+   ],
+   "n_furukawaarumimae": [
+    [
+     "白崖下",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_13417017"
+    ]
+   ],
+   "n_futsukamachi": [
+    [
+     "勾当台通北四番丁",
+     null,
+     "[1950-XX-XX..1975-XX-XX]",
+     "EB03_12303013"
+    ]
+   ],
+   "n_genbaku_dome_mae": [
+    [
+     "相生橋",
+     null,
+     "[1991-XX-XX..1992-XX-XX]",
+     "EB03_21447011"
+    ]
+   ],
+   "n_genbakushiryokan": [
+    [
+     "浜口町",
+     null,
+     "[2017-XX-XX..2018-XX-XX]",
+     "EB03_22415010"
+    ]
+   ],
+   "n_hachimanjinjamae": [
+    [
+     "滝前丁",
+     null,
+     "[1950-XX-XX..1975-XX-XX]",
+     "EB03_12306005"
+    ]
+   ],
+   "n_hakodate_arena_mae": [
+    [
+     "市民会館前",
+     null,
+     "[2015-XX-XX..2016-XX-XX]",
+     "EB03_11338014"
+    ]
+   ],
+   "n_hakodate_dock_mae": [
+    [
+     "弁天",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_11336001"
+    ],
+    [
+     "函館ドック前",
+     "[1964-XX-XX..1965-XX-XX]",
+     "[1984-XX-XX..1985-XX-XX]",
+     "EB03_11336001"
+    ]
+   ],
+   "n_hakusan_1_chome": [
+    [
+     "八千代町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15338004"
+    ]
+   ],
+   "n_hakusan_5_chome": [
+    [
+     "小石川原町",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_15339003"
+    ],
+    [
+     "南部原町",
+     "[1950-XX-XX..1951-XX-XX]",
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15339003"
+    ]
+   ],
+   "n_hakusanshita_toei": [
+    [
+     "指ヶ谷町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15338005"
+    ]
+   ],
+   "n_hakushima_hiroden": [
+    [
+     "白島終点",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_21449006"
+    ]
+   ],
+   "n_hamakita": [
+    [
+     "遠州貴布袮",
+     null,
+     "[1976-XX-XX..1977-XX-XX]",
+     "EB03_17457014"
+    ]
+   ],
+   "n_hamaokacho": [
+    [
+     "池新田",
+     null,
+     "[1954-XX-XX..1955-XX-XX]",
+     "EB03_17410030"
+    ]
+   ],
+   "n_hanabatacho": [
+    [
+     "公会堂前",
+     null,
+     "[1950-XX-XX..1960-XX-XX]",
+     "EB03_22310007"
+    ],
+    [
+     "お城前",
+     "[1950-XX-XX..1960-XX-XX]",
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_22310007"
+    ],
+    [
+     "熊本城市民会館前",
+     "[1960-XX-XX..1961-XX-XX]",
+     "[1984-XX-XX..1985-XX-XX]",
+     "EB03_22310007"
+    ],
+    [
+     "熊本城前",
+     "[1984-XX-XX..1985-XX-XX]",
+     "[2010-XX-XX..2011-XX-XX]",
+     "EB03_22310007"
+    ]
+   ],
+   "n_haneda_airport_terminal_3_tokyo_monorail": [
+    [
+     "羽田空港国際線ビル",
+     null,
+     "[2019-XX-XX..2020-XX-XX]",
+     "EB03_15413008"
+    ]
+   ],
+   "n_hatsukaichishiyakushomae": [
+    [
+     "平良",
+     null,
+     "[2005-XX-XX..2006-XX-XX]",
+     "EB03_21453015"
+    ]
+   ],
+   "n_heiwakoen": [
+    [
+     "松山町",
+     null,
+     "[2017-XX-XX..2018-XX-XX]",
+     "EB03_22415009"
+    ]
+   ],
+   "n_hida_kamioka": [
+    [
+     "飛騨船津",
+     null,
+     "[1983-XX-XX..1984-XX-XX]",
+     "EB03_16201006"
+    ]
+   ],
+   "n_higashi_2_chome": [
+    [
+     "中通二丁目",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15384003"
+    ]
+   ],
+   "n_higashi_asakusa_1_chome": [
+    [
+     "吉野町三丁目",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15364006"
+    ]
+   ],
+   "n_higashi_asakusa_2_chome": [
+    [
+     "山谷町",
+     null,
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_15364007"
+    ],
+    [
+     "浅草山谷",
+     "[1960-XX-XX..1961-XX-XX]",
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15364007"
+    ]
+   ],
+   "n_higashi_ikebukuro_1_chome": [
+    [
+     "日出町三丁目",
+     null,
+     "[1950-XX-XX..1966-XX-XX]",
+     "EB03_15344004"
+    ],
+    [
+     "池袋東一丁目",
+     "[1950-XX-XX..1966-XX-XX]",
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15344004"
+    ]
+   ],
+   "n_higashi_ikebukuro_yonchome": [
+    [
+     "日出町二丁目",
+     "[1966-XX-XX..1967-XX-XX]",
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15344003"
+    ]
+   ],
+   "n_higashi_kanda": [
+    [
+     "家政高校前",
+     null,
+     "[1969-XX-XX..1970-XX-XX]",
+     "EB03_16407008"
+    ]
+   ],
+   "n_higashi_kashiwazaki": [
+    [
+     "比角",
+     null,
+     "[1968-XX-XX..1969-XX-XX]",
+     "EB03_16217002"
+    ]
+   ],
+   "n_higashi_mukojima_1_chome": [
+    [
+     "寺島町一丁目",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15369005"
+    ]
+   ],
+   "n_higashi_mukojima_3_chome": [
+    [
+     "寺島町二丁目",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15369006"
+    ]
+   ],
+   "n_higashi_shimotsui": [
+    [
+     "下津井東",
+     null,
+     "[1955-XX-XX..1956-XX-XX]",
+     "EB03_21432015"
+    ]
+   ],
+   "n_higashi_ueno_1_chome": [
+    [
+     "西町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15361003"
+    ]
+   ],
+   "n_higashiitachibori": [
+    [
+     "立売堀南通",
+     null,
+     "[1955-XX-XX..1956-XX-XX]",
+     "EB03_20316010"
+    ]
+   ],
+   "n_higashikanda": [
+    [
+     "豊島町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15322005"
+    ]
+   ],
+   "n_higashitakikawa": [
+    [
+     "幌倉",
+     null,
+     "[1953-XX-XX..1954-XX-XX]",
+     "EB03_11231002"
+    ]
+   ],
+   "n_hirodaifuzokugakkomae": [
+    [
+     "皆実分校前",
+     null,
+     "[1954-XX-XX..1955-XX-XX]",
+     "EB03_21448011"
+    ],
+    [
+     "広大教養部前",
+     "[1954-XX-XX..1955-XX-XX]",
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_21448011"
+    ],
+    [
+     "広大付属高校前",
+     "[1960-XX-XX..1961-XX-XX]",
+     "[1963-XX-XX..1964-XX-XX]",
+     "EB03_21448011"
+    ]
+   ],
+   "n_hirodenhonshamae": [
+    [
+     "電鉄前",
+     null,
+     "[1957-XX-XX..1958-XX-XX]",
+     "EB03_21448008"
+    ]
+   ],
+   "n_hirokojifushimi": [
+    [
+     "南園町",
+     null,
+     "[1951-XX-XX..1952-XX-XX]",
+     "EB03_17308004"
+    ],
+    [
+     "伏見通",
+     "[1951-XX-XX..1952-XX-XX]",
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_17308004"
+    ]
+   ],
+   "n_hiroo_1_chome": [
+    [
+     "下通二丁目",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15384005"
+    ]
+   ],
+   "n_hokkaido_iryodaigaku": [
+    [
+     "大学前",
+     null,
+     "[1994-XX-XX..1995-XX-XX]",
+     "EB03_11225013"
+    ]
+   ],
+   "n_hokkaikokimae": [
+    [
+     "野幌バス停留所",
+     null,
+     "[1963-XX-XX..1964-XX-XX]",
+     "EB03_11420002"
+    ]
+   ],
+   "n_hon_komagome_2_chome": [
+    [
+     "北部原町",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15339004"
+    ]
+   ],
+   "n_hon_komagome_6_chome": [
+    [
+     "西丸町",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15339006"
+    ]
+   ],
+   "n_hondori_hiroden": [
+    [
+     "革屋町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_21448002"
+    ]
+   ],
+   "n_hongo_2_chome": [
+    [
+     "本郷一丁目",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15336003"
+    ]
+   ],
+   "n_hongooiwake": [
+    [
+     "本郷追分町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15336008"
+    ]
+   ],
+   "n_honjo_azumabashi_toden": [
+    [
+     "吾妻橋二丁目",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_15368007"
+    ]
+   ],
+   "n_honkawacho": [
+    [
+     "左官町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_21447012"
+    ]
+   ],
+   "n_honmachi_3_chome": [
+    [
+     "札ノ辻",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_21416003"
+    ]
+   ],
+   "n_honmachi_4_chome": [
+    [
+     "本町",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_21416004"
+    ]
+   ],
+   "n_honmachi_6_chome": [
+    [
+     "本町7丁目",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_21412003"
+    ]
+   ],
+   "n_honmokusankeienshuten": [
+    [
+     "本牧三渓園前",
+     null,
+     "[1968-XX-XX..1969-XX-XX]",
+     "EB03_14307016"
+    ]
+   ],
+   "n_honmyojiiriguchi": [
+    [
+     "本妙寺前",
+     null,
+     "[2010-XX-XX..2011-XX-XX]",
+     "EB03_22313010"
+    ]
+   ],
+   "n_horaicho": [
+    [
+     "蓬莱町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_11339002"
+    ]
+   ],
+   "n_ichibanchoyubinkyokumae": [
+    [
+     "東一番丁",
+     null,
+     "[1950-XX-XX..1975-XX-XX]",
+     "EB03_12303005"
+    ]
+   ],
+   "n_iidabashi_1_chome": [
+    [
+     "飯田町一丁目",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15348002"
+    ]
+   ],
+   "n_imado": [
+    [
+     "吉野町二丁目",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15364005"
+    ]
+   ],
+   "n_irieguchi": [
+    [
+     "入江下",
+     null,
+     "[1951-XX-XX..1970-XX-XX]",
+     "EB03_21427021"
+    ]
+   ],
+   "n_iriya_2_chome": [
+    [
+     "入谷町",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_15362005"
+    ]
+   ],
+   "n_iseshi_ekimae": [
+    [
+     "山田駅前",
+     null,
+     "[1958-XX-XX..1959-XX-XX]",
+     "EB03_18453001"
+    ]
+   ],
+   "n_ishikicho": [
+    [
+     "上伊敷",
+     null,
+     "[1961-XX-XX..1962-XX-XX]",
+     "EB03_22307010"
+    ]
+   ],
+   "n_ishiwara_1_chome": [
+    [
+     "石原町一丁目",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15368003"
+    ]
+   ],
+   "n_ishiwara_2_chome": [
+    [
+     "石原町二丁目",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15370002"
+    ]
+   ],
+   "n_ishiwara_3_chome": [
+    [
+     "石原町三丁目",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15370003"
+    ]
+   ],
+   "n_isogo_sugita": [
+    [
+     "磯子浜小学校前",
+     null,
+     "[1963-XX-XX..1964-XX-XX]",
+     "EB03_14321011"
+    ]
+   ],
+   "n_iwaki": [
+    [
+     "平",
+     null,
+     "[1993-XX-XX..1994-XX-XX]",
+     "EB03_12222001"
+    ]
+   ],
+   "n_jr_matsuyama_ekimae": [
+    [
+     "国鉄駅前",
+     null,
+     "[1986-XX-XX..1987-XX-XX]",
+     "EB03_21414003"
+    ]
+   ],
+   "n_jugo": [
+    [
+     "遊園地",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_11401013"
+    ]
+   ],
+   "n_kadotayashiki": [
+    [
+     "放送局筋",
+     null,
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_21417012"
+    ],
+    [
+     "国清寺前",
+     "[1960-XX-XX..1961-XX-XX]",
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_21417012"
+    ]
+   ],
+   "n_kagetsu_sojiji": [
+    [
+     "花月園前",
+     null,
+     "[2019-XX-XX..2020-XX-XX]",
+     "EB03_14416021"
+    ]
+   ],
+   "n_kagoshima_chuo_ekimae": [
+    [
+     "西鹿児島駅前",
+     null,
+     "[2003-XX-XX..2004-XX-XX]",
+     "EB03_22304004"
+    ]
+   ],
+   "n_kaigataonsen": [
+    [
+     "海潟",
+     null,
+     "[1971-XX-XX..1972-XX-XX]",
+     "EB03_22239023"
+    ]
+   ],
+   "n_kairakuen": [
+    [
+     "公園下",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_13211034"
+    ]
+   ],
+   "n_kajiyacho": [
+    [
+     "柿本寺通",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_22304002"
+    ]
+   ],
+   "n_kameyama_sanyo": [
+    [
+     "電鉄亀山",
+     null,
+     "[1990-XX-XX..1991-XX-XX]",
+     "EB03_19417045"
+    ]
+   ],
+   "n_kamichikami": [
+    [
+     "蓮台寺",
+     null,
+     "[1950-XX-XX..1960-XX-XX]",
+     "EB03_22314009"
+    ],
+    [
+     "上近見町",
+     "[1950-XX-XX..1960-XX-XX]",
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_22314009"
+    ]
+   ],
+   "n_kamihonmachi": [
+    [
+     "南田町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_16417007"
+    ]
+   ],
+   "n_kamioka_kozanmae": [
+    [
+     "神岡口",
+     null,
+     "[1984-XX-XX..1985-XX-XX]",
+     "EB03_16201005"
+    ]
+   ],
+   "n_kamiya_3_chome": [
+    [
+     "王子北町",
+     null,
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_15383007"
+    ]
+   ],
+   "n_kanayamacho": [
+    [
+     "山口町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_21447006"
+    ]
+   ],
+   "n_kano_meitetsu": [
+    [
+     "安良田町",
+     null,
+     "[1957-XX-XX..1958-XX-XX]",
+     "EB03_17424065"
+    ]
+   ],
+   "n_kanonmachi": [
+    [
+     "西天満町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_21447017"
+    ]
+   ],
+   "n_kanzaki_nagasaki_main": [
+    [
+     "肥前神埼",
+     null,
+     "[1955-XX-XX..1956-XX-XX]",
+     "EB03_22209006"
+    ]
+   ],
+   "n_karashimacho": [
+    [
+     "東辛島町",
+     null,
+     "[1949-XX-XX..1950-XX-XX]",
+     "EB03_22310006"
+    ]
+   ],
+   "n_kasugacho": [
+    [
+     "春日二丁目",
+     null,
+     "[1949-XX-XX..1950-XX-XX]",
+     "EB03_17408004"
+    ]
+   ],
+   "n_katahiraitchomekensatsuchomae": [
+    [
+     "片平丁",
+     null,
+     "[1950-XX-XX..1975-XX-XX]",
+     "EB03_12303007"
+    ]
+   ],
+   "n_katsuyamacho": [
+    [
+     "御宝町",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_21413006"
+    ]
+   ],
+   "n_kawabe": [
+    [
+     "弘南川部",
+     null,
+     "[1985-XX-XX..1986-XX-XX]",
+     "EB03_12202001"
+    ]
+   ],
+   "n_kawanishi_noseguchi_nose": [
+    [
+     "能勢口",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_19419002"
+    ]
+   ],
+   "n_kayamachi_6_chome": [
+    [
+     "三津口",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_21412002"
+    ]
+   ],
+   "n_keihan_yamashina": [
+    [
+     "山科駅前",
+     null,
+     "[1952-XX-XX..1953-XX-XX]",
+     "EB03_19406007"
+    ]
+   ],
+   "n_keihankokudoguchi": [
+    [
+     "九条大路壬生通",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_19320007"
+    ]
+   ],
+   "n_keikyu_higashi_kanagawa": [
+    [
+     "仲木戸",
+     null,
+     "[2019-XX-XX..2020-XX-XX]",
+     "EB03_14416026"
+    ]
+   ],
+   "n_kenchodori": [
+    [
+     "内山下",
+     null,
+     "[1969-XX-XX..1970-XX-XX]",
+     "EB03_21417006"
+    ]
+   ],
+   "n_kenchomae_kobe_city": [
+    [
+     "山手",
+     null,
+     "[1992-XX-XX..1993-XX-XX]",
+     "EB03_19322003"
+    ]
+   ],
+   "n_kengunkobanmae": [
+    [
+     "健軍派出所前",
+     null,
+     "[1994-XX-XX..1995-XX-XX]",
+     "EB03_22312008"
+    ]
+   ],
+   "n_kiba_5_chome": [
+    [
+     "木場三丁目",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15376008"
+    ]
+   ],
+   "n_kinuta_hommura": [
+    [
+     "砧",
+     null,
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_15402004"
+    ]
+   ],
+   "n_kirishima_onsen": [
+    [
+     "牧園",
+     null,
+     "[1961-XX-XX..1962-XX-XX]",
+     "EB03_22206023"
+    ],
+    [
+     "霧島西口",
+     "[1961-XX-XX..1962-XX-XX]",
+     "[2003-XX-XX..2004-XX-XX]",
+     "EB03_22206023"
+    ]
+   ],
+   "n_kita_aoyama_3_chome": [
+    [
+     "青山五丁目",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15354009"
+    ]
+   ],
+   "n_kita_ichiyan": [
+    [
+     "北一己",
+     null,
+     "[1996-XX-XX..1997-XX-XX]",
+     "EB03_11236002"
+    ]
+   ],
+   "n_kita_naganuma": [
+    [
+     "長沼",
+     null,
+     "[1953-XX-XX..1954-XX-XX]",
+     "EB03_11420008"
+    ]
+   ],
+   "n_kitarinzaiji": [
+    [
+     "車庫前",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_17417014"
+    ]
+   ],
+   "n_kitasuna_7_chome": [
+    [
+     "南砂町六丁目",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15381004"
+    ]
+   ],
+   "n_kiyomizumichi": [
+    [
+     "東山松原",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_19314018"
+    ]
+   ],
+   "n_kogakubumae": [
+    [
+     "大学通",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_22305007"
+    ]
+   ],
+   "n_koishikawa_1_chome": [
+    [
+     "初音町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15338002"
+    ]
+   ],
+   "n_kokutetsu_ekimae": [
+    [
+     "停車場前",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_13417001"
+    ]
+   ],
+   "n_komatsugawa_4_chome": [
+    [
+     "小松川",
+     null,
+     "[1951-XX-XX..1952-XX-XX]",
+     "EB03_15379009"
+    ]
+   ],
+   "n_komeicho": [
+    [
+     "北前新田",
+     null,
+     "[1957-XX-XX..1958-XX-XX]",
+     "EB03_17317007"
+    ]
+   ],
+   "n_konan_fukuda": [
+    [
+     "臨港福田",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_21420004"
+    ]
+   ],
+   "n_konan_izumita": [
+    [
+     "臨港泉田",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_21420003"
+    ]
+   ],
+   "n_konan_shimpo": [
+    [
+     "臨港新保",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_21420002"
+    ]
+   ],
+   "n_konanshogakkomae": [
+    [
+     "柏中学前",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_11325004"
+    ],
+    [
+     "山鼻20条",
+     "[1964-XX-XX..1965-XX-XX]",
+     "[1972-XX-XX..1973-XX-XX]",
+     "EB03_11325004"
+    ]
+   ],
+   "n_korakucho": [
+    [
+     "南前新田",
+     null,
+     "[1957-XX-XX..1958-XX-XX]",
+     "EB03_17317009"
+    ]
+   ],
+   "n_kotobuki_3_chome": [
+    [
+     "桂町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15361007"
+    ]
+   ],
+   "n_kotobuki_fujikyu": [
+    [
+     "暮地",
+     null,
+     "[1980-XX-XX..1981-XX-XX]",
+     "EB03_14450012"
+    ]
+   ],
+   "n_kotsukyokumae_loop_line_sendai_city": [
+    [
+     "北二番丁車庫前",
+     null,
+     "[1950-XX-XX..1975-XX-XX]",
+     "EB03_12303010"
+    ]
+   ],
+   "n_kudankita_3_chome": [
+    [
+     "九段三丁目",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15357002"
+    ]
+   ],
+   "n_kuhonjikosaten": [
+    [
+     "郵政局前",
+     null,
+     "[1958-XX-XX..1959-XX-XX]",
+     "EB03_22311002"
+    ],
+    [
+     "電報局前",
+     "[1958-XX-XX..1959-XX-XX]",
+     "[2001-XX-XX..2002-XX-XX]",
+     "EB03_22311002"
+    ]
+   ],
+   "n_kujokintetsumae": [
+    [
+     "九条堀川奈良電前",
+     null,
+     "[1950-XX-XX..1963-XX-XX]",
+     "EB03_19320005"
+    ]
+   ],
+   "n_kujoshimmichi": [
+    [
+     "花園橋",
+     null,
+     "[1963-XX-XX..1964-XX-XX]",
+     "EB03_20310008"
+    ]
+   ],
+   "n_kumamotojoshiyakushomae": [
+    [
+     "市役所前",
+     null,
+     "[2010-XX-XX..2011-XX-XX]",
+     "EB03_22310008"
+    ]
+   ],
+   "n_kuramae_2_chome": [
+    [
+     "蔵前三丁目",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15363004"
+    ]
+   ],
+   "n_kusatsu_hiroden": [
+    [
+     "草津町",
+     null,
+     "[1953-XX-XX..1954-XX-XX]",
+     "EB03_21453005"
+    ]
+   ],
+   "n_kuwamizukosaten": [
+    [
+     "神水町",
+     null,
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_22312005"
+    ],
+    [
+     "神水橋",
+     "[1960-XX-XX..1961-XX-XX]",
+     "[2010-XX-XX..2011-XX-XX]",
+     "EB03_22312005"
+    ],
+    [
+     "神水・市民病院前",
+     "[2010-XX-XX..2011-XX-XX]",
+     "[2018-XX-XX..2019-XX-XX]",
+     "EB03_22312005"
+    ]
+   ],
+   "n_kyomachibori_4_chome": [
+    [
+     "京町堀通四丁目",
+     null,
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_20355003"
+    ]
+   ],
+   "n_kyotoekihachijoguchi": [
+    [
+     "京都駅南口",
+     null,
+     "[1963-XX-XX..1964-XX-XX]",
+     "EB03_19304003"
+    ]
+   ],
+   "n_machiya_ekimae": [
+    [
+     "町屋一丁目",
+     null,
+     "[1976-XX-XX..1977-XX-XX]",
+     "EB03_15382006"
+    ]
+   ],
+   "n_marunouchi_toyama_chiho": [
+    [
+     "総曲輪",
+     null,
+     "[1951-XX-XX..1952-XX-XX]",
+     "EB03_16418004"
+    ]
+   ],
+   "n_masagosakaue": [
+    [
+     "真砂町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15346002"
+    ]
+   ],
+   "n_matobacho": [
+    [
+     "的場",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_21447003"
+    ]
+   ],
+   "n_matsugaya_1_chome": [
+    [
+     "清島町",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_15367003"
+    ]
+   ],
+   "n_matsushimakoemmae": [
+    [
+     "松島町一丁目",
+     null,
+     "[1963-XX-XX..1964-XX-XX]",
+     "EB03_20314001"
+    ]
+   ],
+   "n_maya_cable": [
+    [
+     "高尾",
+     null,
+     "[1975-XX-XX..1976-XX-XX]",
+     "EB03_19342001"
+    ],
+    [
+     "摩耶ケーブル下",
+     "[1975-XX-XX..1976-XX-XX]",
+     "[2000-XX-XX..2001-XX-XX]",
+     "EB03_19342001"
+    ]
+   ],
+   "n_midori": [
+    [
+     "上札鶴",
+     null,
+     "[1955-XX-XX..1956-XX-XX]",
+     "EB03_11234015"
+    ]
+   ],
+   "n_midori_1_chome": [
+    [
+     "東両国緑町",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15368001"
+    ]
+   ],
+   "n_midori_2_chome": [
+    [
+     "緑町二丁目",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15372004"
+    ]
+   ],
+   "n_midori_3_chome": [
+    [
+     "緑町三丁目",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15372005"
+    ]
+   ],
+   "n_minami_aoyama_1_chome": [
+    [
+     "南町一丁目",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15318002"
+    ]
+   ],
+   "n_minami_aoyama_2_chome": [
+    [
+     "青山三丁目",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15354007"
+    ]
+   ],
+   "n_minami_aoyama_5_chome": [
+    [
+     "青山六丁目",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15354012"
+    ]
+   ],
+   "n_minami_kagoshima_ekimae": [
+    [
+     "競馬場前",
+     null,
+     "[1955-XX-XX..1956-XX-XX]",
+     "EB03_22303008"
+    ],
+    [
+     "南港入口",
+     "[1955-XX-XX..1956-XX-XX]",
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_22303008"
+    ]
+   ],
+   "n_minami_okayama": [
+    [
+     "汽車会社前",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_21420007"
+    ]
+   ],
+   "n_minamisuna_2_chome": [
+    [
+     "南砂町四丁目",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15378010"
+    ]
+   ],
+   "n_minamisuna_3_chome": [
+    [
+     "南砂町三丁目",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15378008"
+    ]
+   ],
+   "n_minamisuna_5_chome": [
+    [
+     "南砂町二丁目",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15381002"
+    ]
+   ],
+   "n_mino_yosan": [
+    [
+     "高瀬大坊",
+     null,
+     "[1993-XX-XX..1994-XX-XX]",
+     "EB03_21203018"
+    ]
+   ],
+   "n_misuji_2_chome": [
+    [
+     "三筋町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15361006"
+    ]
+   ],
+   "n_mizuho_kuyakusho_nagoya_tram": [
+    [
+     "瑞穂通三丁目",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_17338014"
+    ]
+   ],
+   "n_mizuhodori_1_chome": [
+    [
+     "市民病院前",
+     null,
+     "[1955-XX-XX..1956-XX-XX]",
+     "EB03_17338013"
+    ],
+    [
+     "市立大学病院前",
+     "[1955-XX-XX..1956-XX-XX]",
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_17338013"
+    ]
+   ],
+   "n_morimachi": [
+    [
+     "竹の久保通",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_22415028"
+    ]
+   ],
+   "n_motateyama": [
+    [
+     "裳立山遊園地",
+     null,
+     "[1973-XX-XX..1974-XX-XX]",
+     "EB03_19450003"
+    ]
+   ],
+   "n_motoasakusa_1_chome": [
+    [
+     "竹町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15361004"
+    ]
+   ],
+   "n_motoasakusa_3_chome": [
+    [
+     "小島町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15361005"
+    ]
+   ],
+   "n_motomachihokugimmae": [
+    [
+     "清水北銀前",
+     null,
+     "[1971-XX-XX..1972-XX-XX]",
+     "EB03_16455003"
+    ]
+   ],
+   "n_motoujinaguchi": [
+    [
+     "向宇品",
+     null,
+     "[1968-XX-XX..1969-XX-XX]",
+     "EB03_21448019"
+    ],
+    [
+     "向宇品口",
+     "[1968-XX-XX..1969-XX-XX]",
+     "[2001-XX-XX..2002-XX-XX]",
+     "EB03_21448019"
+    ]
+   ],
+   "n_mukogaoka_1_chome": [
+    [
+     "蓬莱町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15336009"
+    ]
+   ],
+   "n_mukogaoka_2_chome": [
+    [
+     "本郷肴町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15334001"
+    ]
+   ],
+   "n_mukojima_2_chome": [
+    [
+     "向島三丁目",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15369003"
+    ]
+   ],
+   "n_mukojima_5_chome": [
+    [
+     "向島須崎町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15369004"
+    ]
+   ],
+   "n_myokenguchi": [
+    [
+     "妙見",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_19419017"
+    ]
+   ],
+   "n_nagamachi_1_chome_sendai_tram": [
+    [
+     "長町北町",
+     null,
+     "[1950-XX-XX..1975-XX-XX]",
+     "EB03_12304011"
+    ]
+   ],
+   "n_nagamachishishomae": [
+    [
+     "秋保電鉄前",
+     null,
+     "[1950-XX-XX..1975-XX-XX]",
+     "EB03_12304015"
+    ]
+   ],
+   "n_nagaokakyo": [
+    [
+     "神足",
+     null,
+     "[1994-XX-XX..1995-XX-XX]",
+     "EB03_19201024"
+    ]
+   ],
+   "n_nagasakidaigaku": [
+    [
+     "家野町",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_22415005"
+    ],
+    [
+     "長崎大学前",
+     "[1965-XX-XX..1966-XX-XX]",
+     "[2017-XX-XX..2018-XX-XX]",
+     "EB03_22415005"
+    ]
+   ],
+   "n_nagoyako_nagoya_tram": [
+    [
+     "築港",
+     null,
+     "[1951-XX-XX..1952-XX-XX]",
+     "EB03_17317013"
+    ]
+   ],
+   "n_nakajuku": [
+    [
+     "板橋八丁目",
+     null,
+     "[1956-XX-XX..1957-XX-XX]",
+     "EB03_15341003"
+    ]
+   ],
+   "n_nakamura_koen_nagoya_tram": [
+    [
+     "中村公園前",
+     null,
+     "[1968-XX-XX..1969-XX-XX]",
+     "EB03_17316007"
+    ]
+   ],
+   "n_nakashima": [
+    [
+     "安芸中島",
+     null,
+     "[1955-XX-XX..1956-XX-XX]",
+     "EB03_21222011"
+    ]
+   ],
+   "n_namidabashi": [
+    [
+     "新川",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_22303007"
+    ]
+   ],
+   "n_namikicho": [
+    [
+     "臨港藤田",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_21420005"
+    ],
+    [
+     "岡南藤田",
+     "[1959-XX-XX..1960-XX-XX]",
+     "[1977-XX-XX..1978-XX-XX]",
+     "EB03_21420005"
+    ]
+   ],
+   "n_namporo": [
+    [
+     "南幌向",
+     null,
+     "[1962-XX-XX..1963-XX-XX]",
+     "EB03_11420006"
+    ]
+   ],
+   "n_naniwacho": [
+    [
+     "栄町",
+     null,
+     "[1961-XX-XX..1962-XX-XX]",
+     "EB03_20362002"
+    ]
+   ],
+   "n_nayabashihigashi": [
+    [
+     "納屋橋",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_17308003"
+    ]
+   ],
+   "n_nichudori": [
+    [
+     "交通部前",
+     null,
+     "[1951-XX-XX..1952-XX-XX]",
+     "EB03_22303002"
+    ],
+    [
+     "交通局前",
+     "[1951-XX-XX..1952-XX-XX]",
+     "[2014-XX-XX..2015-XX-XX]",
+     "EB03_22303002"
+    ]
+   ],
+   "n_nikkohonkozaki": [
+    [
+     "本幸崎",
+     null,
+     "[1951-XX-XX..1952-XX-XX]",
+     "EB03_22434002"
+    ]
+   ],
+   "n_nikkokarako": [
+    [
+     "辛幸",
+     null,
+     "[1951-XX-XX..1952-XX-XX]",
+     "EB03_22434006"
+    ]
+   ],
+   "n_nishi_15_chome": [
+    [
+     "交通局前",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_11323007"
+    ]
+   ],
+   "n_nishi_furukawa_sendai": [
+    [
+     "中新田",
+     null,
+     "[1956-XX-XX..1957-XX-XX]",
+     "EB03_12409019"
+    ]
+   ],
+   "n_nishi_shimbashi_3_chome": [
+    [
+     "田村町四丁目",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_15310006"
+    ]
+   ],
+   "n_nishi_tomioka": [
+    [
+     "病院前",
+     null,
+     "[1952-XX-XX..1953-XX-XX]",
+     "EB03_13440014"
+    ]
+   ],
+   "n_nishiazabu": [
+    [
+     "霞町",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15318004"
+    ]
+   ],
+   "n_nishigahara_yonchome": [
+    [
+     "滝野川",
+     null,
+     "[1952-XX-XX..1953-XX-XX]",
+     "EB03_15382019"
+    ]
+   ],
+   "n_nishigawaryokudokoen": [
+    [
+     "西川",
+     null,
+     "[2007-XX-XX..2008-XX-XX]",
+     "EB03_21417002"
+    ]
+   ],
+   "n_nishiitachibori": [
+    [
+     "立売堀北通五丁目",
+     null,
+     "[1955-XX-XX..1956-XX-XX]",
+     "EB03_20355005"
+    ]
+   ],
+   "n_nishikata_1_chome": [
+    [
+     "小石川柳町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15338003"
+    ]
+   ],
+   "n_nishioyodo": [
+    [
+     "浦江",
+     null,
+     "[1950-XX-XX..1974-XX-XX]",
+     "EB03_19435005"
+    ]
+   ],
+   "n_nishisenjuichijo": [
+    [
+     "南11条",
+     null,
+     "[1957-XX-XX..1958-XX-XX]",
+     "EB03_11324005"
+    ]
+   ],
+   "n_nishisenjuyojo": [
+    [
+     "南14条",
+     null,
+     "[1957-XX-XX..1958-XX-XX]",
+     "EB03_11324006"
+    ]
+   ],
+   "n_nishisenkujoasahiyamakoendori": [
+    [
+     "南9条",
+     null,
+     "[1956-XX-XX..1957-XX-XX]",
+     "EB03_11324004"
+    ],
+    [
+     "西線9条",
+     "[1956-XX-XX..1957-XX-XX]",
+     "[1972-XX-XX..1973-XX-XX]",
+     "EB03_11324004"
+    ],
+    [
+     "旭山公園通",
+     "[1972-XX-XX..1973-XX-XX]",
+     "[1973-XX-XX..1974-XX-XX]",
+     "EB03_11324004"
+    ]
+   ],
+   "n_nishisenrokujo": [
+    [
+     "南6条",
+     null,
+     "[1957-XX-XX..1958-XX-XX]",
+     "EB03_11324003"
+    ]
+   ],
+   "n_nishitetsuguraundohoterumae": [
+    [
+     "西鉄本社前",
+     null,
+     "[1950-XX-XX..1974-XX-XX]",
+     "EB03_22429016"
+    ]
+   ],
+   "n_nissekibyoinmae": [
+    [
+     "大学前",
+     null,
+     "[1963-XX-XX..1964-XX-XX]",
+     "EB03_21448007"
+    ],
+    [
+     "広島大学前",
+     "[1963-XX-XX..1964-XX-XX]",
+     "[2000-XX-XX..2001-XX-XX]",
+     "EB03_21448007"
+    ]
+   ],
+   "n_noda_osaka_city": [
+    [
+     "野田駅前",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_20327005"
+    ]
+   ],
+   "n_nogeyamayuenchiiriguchi": [
+    [
+     "野毛町",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_14314003"
+    ]
+   ],
+   "n_norinkokomae": [
+    [
+     "釜無川",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_14453015"
+    ]
+   ],
+   "n_oecho": [
+    [
+     "六号地",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_17315007"
+    ]
+   ],
+   "n_ogibashi_2_chome": [
+    [
+     "小名木川橋",
+     null,
+     "[1952-XX-XX..1953-XX-XX]",
+     "EB03_15373006"
+    ]
+   ],
+   "n_okaido": [
+    [
+     "一番町",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_21413007"
+    ]
+   ],
+   "n_okaji": [
+    [
+     "気賀高校前",
+     null,
+     "[2014-XX-XX..2015-XX-XX]",
+     "EB03_17506025"
+    ]
+   ],
+   "n_okayama_ekimae": [
+    [
+     "駅前",
+     null,
+     "[1951-XX-XX..1952-XX-XX]",
+     "EB03_21417001"
+    ]
+   ],
+   "n_okazakikoemmae": [
+    [
+     "東山二条",
+     null,
+     "[1952-XX-XX..1953-XX-XX]",
+     "EB03_19314011"
+    ]
+   ],
+   "n_okinami": [
+    [
+     "立戸の浜",
+     null,
+     "[1987-XX-XX..1988-XX-XX]",
+     "EB03_16213006"
+    ]
+   ],
+   "n_okuhida_onsenguchi": [
+    [
+     "神岡",
+     null,
+     "[1983-XX-XX..1984-XX-XX]",
+     "EB03_16201008"
+    ]
+   ],
+   "n_okunakayama_kogen": [
+    [
+     "奥中山",
+     null,
+     "[2001-XX-XX..2002-XX-XX]",
+     "EB03_12207154"
+    ]
+   ],
+   "n_omachi_toyama_chiho": [
+    [
+     "堀川大町",
+     null,
+     "[1951-XX-XX..1952-XX-XX]",
+     "EB03_16417002"
+    ],
+    [
+     "南小泉",
+     "[1951-XX-XX..1952-XX-XX]",
+     "[1961-XX-XX..1962-XX-XX]",
+     "EB03_16417002"
+    ]
+   ],
+   "n_omachinishikoenmae": [
+    [
+     "大町一丁目",
+     null,
+     "[1950-XX-XX..1975-XX-XX]",
+     "EB03_12303008"
+    ]
+   ],
+   "n_omiyashogakkomae": [
+    [
+     "森小路町",
+     null,
+     "[1953-XX-XX..1954-XX-XX]",
+     "EB03_20324010"
+    ]
+   ],
+   "n_otorichugakkomae": [
+    [
+     "本牧",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_14307015"
+    ]
+   ],
+   "n_otowa_1_chome": [
+    [
+     "音羽七丁目",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15343003"
+    ]
+   ],
+   "n_otsuka_6_chome": [
+    [
+     "大塚坂下町",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15344002"
+    ],
+    [
+     "大塚五丁目",
+     "[1966-XX-XX..1967-XX-XX]",
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15344002"
+    ]
+   ],
+   "n_ourakaigandori": [
+    [
+     "大浦",
+     null,
+     "[1982-XX-XX..1983-XX-XX]",
+     "EB03_22416006"
+    ]
+   ],
+   "n_oyodo": [
+    [
+     "北浦江",
+     null,
+     "[1950-XX-XX..1974-XX-XX]",
+     "EB03_19435006"
+    ]
+   ],
+   "n_rakuyokokomae": [
+    [
+     "九条御前通",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_19320010"
+    ]
+   ],
+   "n_rokuban_cho_6_chome": [
+    [
+     "二番道",
+     null,
+     "[1954-XX-XX..1955-XX-XX]",
+     "EB03_17349004"
+    ]
+   ],
+   "n_ropeway_iriguchi": [
+    [
+     "西線19条",
+     null,
+     "[1953-XX-XX..1954-XX-XX]",
+     "EB03_11324008"
+    ],
+    [
+     "郵政研修所前",
+     "[1953-XX-XX..1954-XX-XX]",
+     "[1962-XX-XX..1963-XX-XX]",
+     "EB03_11324008"
+    ],
+    [
+     "ロープウェー入口",
+     "[1962-XX-XX..1963-XX-XX]",
+     "[2000-XX-XX..2001-XX-XX]",
+     "EB03_11324008"
+    ]
+   ],
+   "n_roppongi_5_chome": [
+    [
+     "三河台町",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15312006"
+    ]
+   ],
+   "n_roppongi_7_chome": [
+    [
+     "竜土町",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15312008"
+    ]
+   ],
+   "n_ryogoku_3_chome": [
+    [
+     "東両国三丁目",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15372002"
+    ]
+   ],
+   "n_ryusen_3_chome": [
+    [
+     "竜泉寺町",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15362007"
+    ]
+   ],
+   "n_saidaijicho_okayama_geijutsu_sozo_gekijo_harenowa_mae": [
+    [
+     "西大寺町",
+     null,
+     "[2022-XX-XX..2023-XX-XX]",
+     "EB03_21417008"
+    ]
+   ],
+   "n_saidaijiichi": [
+    [
+     "西大寺町",
+     null,
+     "[1952-XX-XX..1953-XX-XX]",
+     "EB03_21456001"
+    ]
+   ],
+   "n_sakae_kobe": [
+    [
+     "電鉄栄",
+     null,
+     "[1987-XX-XX..1988-XX-XX]",
+     "EB03_19413007"
+    ]
+   ],
+   "n_sakaecho_toei": [
+    [
+     "飛鳥山下",
+     null,
+     "[1952-XX-XX..1953-XX-XX]",
+     "EB03_15382015"
+    ]
+   ],
+   "n_sakuradoriotsu": [
+    [
+     "東桜町",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_17311002"
+    ]
+   ],
+   "n_sakurajimasanbashidori": [
+    [
+     "滑川",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_22302011"
+    ]
+   ],
+   "n_sakuramoto_kawasaki_city_transportation_bureau": [
+    [
+     "市電桜本",
+     null,
+     "[1951-XX-XX..1952-XX-XX]",
+     "EB03_14301015"
+    ]
+   ],
+   "n_sanyo_akashi": [
+    [
+     "電鉄明石",
+     null,
+     "[1990-XX-XX..1991-XX-XX]",
+     "EB03_19417021"
+    ]
+   ],
+   "n_sanyo_himeji": [
+    [
+     "電鉄姫路",
+     null,
+     "[1990-XX-XX..1991-XX-XX]",
+     "EB03_19417047"
+    ]
+   ],
+   "n_sanyo_shioya": [
+    [
+     "電鉄塩屋",
+     null,
+     "[1990-XX-XX..1991-XX-XX]",
+     "EB03_19417010"
+    ]
+   ],
+   "n_sanyo_sone": [
+    [
+     "電鉄曽根",
+     null,
+     "[1990-XX-XX..1991-XX-XX]",
+     "EB03_19417038"
+    ]
+   ],
+   "n_sanyo_suma": [
+    [
+     "電鉄須磨",
+     null,
+     "[1990-XX-XX..1991-XX-XX]",
+     "EB03_19417008"
+    ]
+   ],
+   "n_sanyo_tarumi": [
+    [
+     "電鉄垂水",
+     null,
+     "[1990-XX-XX..1991-XX-XX]",
+     "EB03_19417013"
+    ]
+   ],
+   "n_seibuteomae": [
+    [
+     "交通局出張所前",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_11341004"
+    ],
+    [
+     "梁川車庫前",
+     "[1965-XX-XX..1966-XX-XX]",
+     "[1972-XX-XX..1973-XX-XX]",
+     "EB03_11341004"
+    ],
+    [
+     "開発建設部前",
+     "[1972-XX-XX..1973-XX-XX]",
+     "[1984-XX-XX..1985-XX-XX]",
+     "EB03_11341004"
+    ]
+   ],
+   "n_seishugakuenmae": [
+    [
+     "南16条",
+     null,
+     "[1958-XX-XX..1959-XX-XX]",
+     "EB03_11325006"
+    ],
+    [
+     "山鼻16条",
+     "[1958-XX-XX..1959-XX-XX]",
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_11325006"
+    ]
+   ],
+   "n_seki_guchi_1_chome": [
+    [
+     "関口町",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15348009"
+    ]
+   ],
+   "n_seki_nagaragawa": [
+    [
+     "美濃関",
+     null,
+     "[1985-XX-XX..1986-XX-XX]",
+     "EB03_17502008"
+    ]
+   ],
+   "n_senbabashi": [
+    [
+     "塩屋町",
+     null,
+     "[1949-XX-XX..1950-XX-XX]",
+     "EB03_22313003"
+    ]
+   ],
+   "n_sendagi_2_chome": [
+    [
+     "駒込千駄木町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15333006"
+    ]
+   ],
+   "n_sengoku_2_chome": [
+    [
+     "丸山町",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15342002"
+    ]
+   ],
+   "n_sengoku_3_chome": [
+    [
+     "氷川下町",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_15342003"
+    ]
+   ],
+   "n_shichijokawaramachi": [
+    [
+     "七条内浜",
+     null,
+     "[1961-XX-XX..1962-XX-XX]",
+     "EB03_19309019"
+    ]
+   ],
+   "n_shigakkoato": [
+    [
+     "大学病院前",
+     null,
+     "[1973-XX-XX..1974-XX-XX]",
+     "EB03_22306002"
+    ]
+   ],
+   "n_shijokawaramachishinkyogoku": [
+    [
+     "四条河原町",
+     null,
+     "[1962-XX-XX..1963-XX-XX]",
+     "EB03_19309014"
+    ]
+   ],
+   "n_shijosakaimachi": [
+    [
+     "大丸前",
+     null,
+     "[1962-XX-XX..1963-XX-XX]",
+     "EB03_19318006"
+    ]
+   ],
+   "n_shikinochugakkomae": [
+    [
+     "大坪町",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_16506007"
+    ],
+    [
+     "向野",
+     "[1950-XX-XX..1951-XX-XX]",
+     "[1951-XX-XX..1958-XX-XX]",
+     "EB03_16506007"
+    ]
+   ],
+   "n_shimo_1_chome": [
+    [
+     "志茂町一丁目",
+     null,
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_15383008"
+    ]
+   ],
+   "n_shimo_2_chome": [
+    [
+     "志茂町三丁目",
+     null,
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_15383009"
+    ]
+   ],
+   "n_shimochikami": [
+    [
+     "日吉",
+     null,
+     "[1950-XX-XX..1960-XX-XX]",
+     "EB03_22314011"
+    ],
+    [
+     "下近見町",
+     "[1950-XX-XX..1960-XX-XX]",
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_22314011"
+    ]
+   ],
+   "n_shimoishiki": [
+    [
+     "国立病院前",
+     null,
+     "[1962-XX-XX..1984-XX-XX]",
+     "EB03_22307009"
+    ]
+   ],
+   "n_shimura_sakaue_toden": [
+    [
+     "志村",
+     null,
+     "[1954-XX-XX..1955-XX-XX]",
+     "EB03_15341009"
+    ]
+   ],
+   "n_shin_fujieda": [
+    [
+     "藤枝新",
+     null,
+     "[1955-XX-XX..1956-XX-XX]",
+     "EB03_17410006"
+    ]
+   ],
+   "n_shin_fukuroi": [
+    [
+     "袋井駅前",
+     "[1955-XX-XX..1956-XX-XX]",
+     "[1955-XX-XX..1956-XX-XX]",
+     "EB03_17411001"
+    ]
+   ],
+   "n_shin_suizenji_ekimae": [
+    [
+     "水前寺駅通",
+     null,
+     "[2010-XX-XX..2011-XX-XX]",
+     "EB03_22311005"
+    ]
+   ],
+   "n_shinnittetsu_mae": [
+    [
+     "加家",
+     null,
+     "[1963-XX-XX..1964-XX-XX]",
+     "EB03_17433010"
+    ],
+    [
+     "東海製鉄前",
+     "[1963-XX-XX..1964-XX-XX]",
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_17433010"
+    ]
+   ],
+   "n_shinyashiki": [
+    [
+     "新屋敷町",
+     null,
+     "[1956-XX-XX..1957-XX-XX]",
+     "EB03_22302002"
+    ]
+   ],
+   "n_shirakawadoriotsu": [
+    [
+     "南大津通",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_17313002"
+    ]
+   ],
+   "n_shiritsubyoinmae": [
+    [
+     "専売公社前",
+     null,
+     "[1984-XX-XX..1985-XX-XX]",
+     "EB03_22305004"
+    ],
+    [
+     "たばこ産業前",
+     "[1984-XX-XX..1985-XX-XX]",
+     "[2014-XX-XX..2015-XX-XX]",
+     "EB03_22305004"
+    ]
+   ],
+   "n_shiseikanshogakkomae": [
+    [
+     "西創成学校前",
+     null,
+     "[1961-XX-XX..1962-XX-XX]",
+     "EB03_11325012"
+    ],
+    [
+     "創成学校前",
+     "[1961-XX-XX..1962-XX-XX]",
+     "[1981-XX-XX..1982-XX-XX]",
+     "EB03_11325012"
+    ],
+    [
+     "創成小学校前",
+     "[1981-XX-XX..1982-XX-XX]",
+     "[2003-XX-XX..2004-XX-XX]",
+     "EB03_11325012"
+    ]
+   ],
+   "n_shitaya_2_chome": [
+    [
+     "坂本二丁目",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_15365003"
+    ]
+   ],
+   "n_shitayajinjamae": [
+    [
+     "東上野五丁目",
+     null,
+     "[1966-XX-XX..1971-XX-XX]",
+     "EB03_15367002"
+    ]
+   ],
+   "n_shiyakushomae": [
+    [
+     "中鉢石",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_13417006"
+    ]
+   ],
+   "n_shokubutsuemmae": [
+    [
+     "北大路橋",
+     null,
+     "[1958-XX-XX..1959-XX-XX]",
+     "EB03_19313007"
+    ]
+   ],
+   "n_soden": [
+    [
+     "忠節橋",
+     null,
+     "[1953-XX-XX..1954-XX-XX]",
+     "EB03_17451009"
+    ]
+   ],
+   "n_sofukuji": [
+    [
+     "正覚寺下",
+     null,
+     "[2017-XX-XX..2018-XX-XX]",
+     "EB03_22415027"
+    ]
+   ],
+   "n_sotokanda_2_chome": [
+    [
+     "松住町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15323002"
+    ]
+   ],
+   "n_suizokukanguchi": [
+    [
+     "県庁前",
+     null,
+     "[1995-XX-XX..1996-XX-XX]",
+     "EB03_22302010"
+    ],
+    [
+     "県庁跡",
+     "[1995-XX-XX..1996-XX-XX]",
+     "[1996-XX-XX..1997-XX-XX]",
+     "EB03_22302010"
+    ]
+   ],
+   "n_suwajinja": [
+    [
+     "諏訪神社前",
+     null,
+     "[2017-XX-XX..2018-XX-XX]",
+     "EB03_22418006"
+    ]
+   ],
+   "n_taihei_1_chome": [
+    [
+     "太平町一丁目",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15370004"
+    ]
+   ],
+   "n_taihei_3_chome": [
+    [
+     "太平町三丁目",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15370005"
+    ]
+   ],
+   "n_taishibashi": [
+    [
+     "土居町",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_20324012"
+    ]
+   ],
+   "n_taito_1_chome": [
+    [
+     "御徒町一丁目",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15332009"
+    ]
+   ],
+   "n_taito_3_chome": [
+    [
+     "御徒町二丁目",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15332010"
+    ]
+   ],
+   "n_takanawa_1_chome": [
+    [
+     "伊皿子",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15315003"
+    ]
+   ],
+   "n_takasago_sanyo": [
+    [
+     "電鉄高砂",
+     null,
+     "[1990-XX-XX..1991-XX-XX]",
+     "EB03_19417035"
+    ]
+   ],
+   "n_takasagocho": [
+    [
+     "女学校西",
+     null,
+     "[1951-XX-XX..1952-XX-XX]",
+     "EB03_21412005"
+    ],
+    [
+     "北味酒",
+     "[1951-XX-XX..1952-XX-XX]",
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_21412005"
+    ]
+   ],
+   "n_takeda_kintetsu_old": [
+    [
+     "奈良電竹田",
+     null,
+     "[1962-XX-XX..1963-XX-XX]",
+     "EB03_18419005"
+    ]
+   ],
+   "n_tatemachi": [
+    [
+     "郊外バス前",
+     null,
+     "[1956-XX-XX..1957-XX-XX]",
+     "EB03_21447009"
+    ]
+   ],
+   "n_tatsuokajo": [
+    [
+     "大奈良",
+     null,
+     "[1951-XX-XX..1952-XX-XX]",
+     "EB03_16219020"
+    ]
+   ],
+   "n_teramachi": [
+    [
+     "寺町裏",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_21450002"
+    ]
+   ],
+   "n_tetsudokanrikyokumae": [
+    [
+     "北目町通",
+     null,
+     "[1950-XX-XX..1975-XX-XX]",
+     "EB03_12304002"
+    ]
+   ],
+   "n_tobetsu": [
+    [
+     "石狩当別",
+     null,
+     "[2021-XX-XX..2022-XX-XX]",
+     "EB03_11225012"
+    ]
+   ],
+   "n_tobu_ekimae": [
+    [
+     "松原町",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_13417002"
+    ]
+   ],
+   "n_tokiwadai_tobu": [
+    [
+     "武蔵常盤",
+     null,
+     "[1950-XX-XX..1951-XX-XX]",
+     "EB03_14446006"
+    ]
+   ],
+   "n_tokiwagigakuenmae": [
+    [
+     "小田原金剛院丁",
+     null,
+     "[1950-XX-XX..1975-XX-XX]",
+     "EB03_12307005"
+    ]
+   ],
+   "n_tori_3_chome": [
+    [
+     "八重洲通",
+     null,
+     "[1952-XX-XX..1953-XX-XX]",
+     "EB03_15321006"
+    ]
+   ],
+   "n_tosabori_4_chome": [
+    [
+     "江戸堀北通四丁目",
+     null,
+     "[1960-XX-XX..1961-XX-XX]",
+     "EB03_20313003"
+    ]
+   ],
+   "n_toyohira_5_chome": [
+    [
+     "平岸街道",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_11330009"
+    ]
+   ],
+   "n_toyosumibashi": [
+    [
+     "豊住町",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_15373009"
+    ]
+   ],
+   "n_tsubaki": [
+    [
+     "紀伊椿",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_18210035"
+    ]
+   ],
+   "n_tsukishima_toden": [
+    [
+     "月島通八丁目",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15377005"
+    ]
+   ],
+   "n_tsurumachishakomae": [
+    [
+     "鶴町四丁目",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_20361003"
+    ]
+   ],
+   "n_uehommachi_1_chome": [
+    [
+     "上町",
+     null,
+     "[1951-XX-XX..1952-XX-XX]",
+     "EB03_20346002"
+    ]
+   ],
+   "n_ueno_1_chome": [
+    [
+     "黒門町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15360005"
+    ]
+   ],
+   "n_ujina_2_chome": [
+    [
+     "宇品13丁目",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_21448013"
+    ]
+   ],
+   "n_ujina_3_chome": [
+    [
+     "10丁目",
+     null,
+     "[1959-XX-XX..1960-XX-XX]",
+     "EB03_21448014"
+    ],
+    [
+     "宇品十丁目",
+     "[1959-XX-XX..1960-XX-XX]",
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_21448014"
+    ]
+   ],
+   "n_ukiha": [
+    [
+     "筑後千足",
+     null,
+     "[1989-XX-XX..1990-XX-XX]",
+     "EB03_22216009"
+    ]
+   ],
+   "n_uoichibadori": [
+    [
+     "商工会議所前",
+     null,
+     "[1966-XX-XX..1967-XX-XX]",
+     "EB03_11336006"
+    ]
+   ],
+   "n_urakamishako": [
+    [
+     "西町車庫前",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_22415007"
+    ],
+    [
+     "浦上車庫前",
+     "[1965-XX-XX..1966-XX-XX]",
+     "[2017-XX-XX..2018-XX-XX]",
+     "EB03_22415007"
+    ]
+   ],
+   "n_urusanmachi": [
+    [
+     "蔚山町護国神社前",
+     null,
+     "[1949-XX-XX..1950-XX-XX]",
+     "EB03_22313005"
+    ]
+   ],
+   "n_wakabayashi_tokyu_railways": [
+    [
+     "玉電若林",
+     null,
+     "[1968-XX-XX..1969-XX-XX]",
+     "EB03_14444003"
+    ]
+   ],
+   "n_wakana": [
+    [
+     "若菜辺",
+     null,
+     "[1953-XX-XX..1954-XX-XX]",
+     "EB03_11420018"
+    ]
+   ],
+   "n_yachiyomachi": [
+    [
+     "御船町",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_22415017"
+    ]
+   ],
+   "n_yagumadai": [
+    [
+     "谷熊",
+     null,
+     "[1970-XX-XX..1971-XX-XX]",
+     "EB03_17418017"
+    ]
+   ],
+   "n_yamahanajukujo": [
+    [
+     "南19条",
+     null,
+     "[1958-XX-XX..1959-XX-XX]",
+     "EB03_11325005"
+    ]
+   ],
+   "n_yamahanakujo": [
+    [
+     "中島橋通",
+     null,
+     "[1956-XX-XX..1957-XX-XX]",
+     "EB03_11325010"
+    ],
+    [
+     "中央保健所前",
+     "[1956-XX-XX..1957-XX-XX]",
+     "[1992-XX-XX..1993-XX-XX]",
+     "EB03_11325010"
+    ]
+   ],
+   "n_yanagawacho": [
+    [
+     "梁川町開発建設部前",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_11341005"
+    ]
+   ],
+   "n_yoshida": [
+    [
+     "西吉田",
+     null,
+     "[1958-XX-XX..1959-XX-XX]",
+     "EB03_16217018"
+    ]
+   ],
+   "n_yuseikyokumae": [
+    [
+     "東二番丁逓信局前",
+     null,
+     "[1950-XX-XX..1975-XX-XX]",
+     "EB03_12303004"
+    ]
+   ],
+   "n_yushima_4_chome": [
+    [
+     "春木町",
+     null,
+     "[1964-XX-XX..1965-XX-XX]",
+     "EB03_15346004"
+    ]
+   ],
+   "n_chiyoricho_2_chome": [
+    [
+     "若松町通",
+     null,
+     "[1956-XX-XX..1957-XX-XX]",
+     "EB03_21441009"
+    ]
+   ],
+   "n_chiyoricho_3_chome": [
+    [
+     "葛島西詰",
+     null,
+     "[1971-XX-XX..1972-XX-XX]",
+     "EB03_21441011"
+    ]
+   ],
+   "n_dentetsu_terminal_building_mae": [
+    [
+     "浦戸町土電会館前",
+     null,
+     "[1972-XX-XX..1973-XX-XX]",
+     "EB03_21441002"
+    ],
+    [
+     "とでん西武百貨店前",
+     "[1972-XX-XX..1973-XX-XX]",
+     "[1991-XX-XX..1992-XX-XX]",
+     "EB03_21441002"
+    ]
+   ],
+   "n_gomennakamachi": [
+    [
+     "後免中町通",
+     null,
+     "[1951-XX-XX..1952-XX-XX]",
+     "EB03_21441034"
+    ]
+   ],
+   "n_gomennishimachi": [
+    [
+     "後免西町通",
+     null,
+     "[1967-XX-XX..1968-XX-XX]",
+     "EB03_21441033"
+    ]
+   ],
+   "n_inoshogyomae": [
+    [
+     "挟間橋",
+     null,
+     "[1962-XX-XX..1963-XX-XX]",
+     "EB03_21440033"
+    ]
+   ],
+   "n_kenchomae_tosaden_kotsu": [
+    [
+     "本町上二丁目",
+     null,
+     "[1952-XX-XX..1953-XX-XX]",
+     "EB03_21440006"
+    ]
+   ],
+   "n_kochijomae": [
+    [
+     "公園通",
+     null,
+     "[1977-XX-XX..1978-XX-XX]",
+     "EB03_21440005"
+    ]
+   ],
+   "n_ujidanchimae": [
+    [
+     "宇治学校前",
+     null,
+     "[1975-XX-XX..1976-XX-XX]",
+     "EB03_21440029"
+    ]
+   ],
+   "n_nishi_shimbashi_1_chome": [
+    [
+     "田村町一丁目",
+     null,
+     "[1965-XX-XX..1966-XX-XX]",
+     "EB03_15309003"
+    ]
+   ]
+  }
+ },
+ "stop_dates_evidence": {
+  "n_washinosu": "시작 1944-09-01: ja.wikipedia 「鷲ノ巣信号場」 정보 상자 開業年月日 1944-09-01 + ja.wikipedia 「函館本線」 rev111583591 「** 9月1日：鷲ノ巣信号場が開設。」 〔중간; 대조: 시작 1944-09-01 일치(corpus·wiki_line·wiki_station, 서로 다른 계통 3)〕",
+  "r_utsube_line|n_asunarou_yokkaichi": "시작 1956-09-23: 연구 원자료 r11out/R/results.json #35 「거로 확인: railforum 『昭和時代』 같은 역(三重交通 線 起点) 「近畿日本四 きんきにっぽ」 1956.09.23~1959, 같은 자리 近鉄 「近鉄四日市 きんてつよっ」(1970~). D3이 막혔」 + ja.wikipedia 「近鉄四日市駅」 歴史 「1956年（昭和31年）9月23日：近鉄名古屋線の海山道 - 川原町間経路変更に伴い、近畿日本鉄道と三重交通の諏訪駅を現在地に移転して、近畿…」 〔높음; 대조: 시작 1956-09-23 일치(corpus·wiki_line·wiki_station, 서로 다른 계통 3; 같은 이름 역 문서 여럿, 노선 일치 못 봄)〕",
+  "n_akui": "시작 1986-11-01: ja.wikipedia 「鮎喰駅」 歴史 「1986年（昭和61年）11月1日：臨時乗降場として再開業。無人駅。1934年の開業時には、今より西側の鮎喰町に駅はあった。今の所在地で再開…」 + ja.wikipedia 「徳島線」 rev111002251 「* 1986年（昭和61年）11月1日：貨物営業廃止。鮎喰臨時乗降場が開業<ref>{{Cite news ja|title=日本国有鉄道公…」 〔중간; 대조: 시작 1986-11-01 일치(corpus·wiki_line·wiki_station, 서로 다른 계통 3)〕",
+  "n_seiwa_onsen": "시작 1955-08-20: ja.wikipedia 「政和温泉駅」 歴史 「1955年（昭和30年）8月20日：日本国有鉄道深名線の下政和仮乗降場（局設定）として開業。」 + docs/research/temporary-stops-2026-11-06.json #17 값 칸에 1955-08-20, 근거 칸 「evidence: title: 政和温泉駅, revid: 109464352, url: https://ja.wikipedia.org/w/index.php?oldid=109464352, quote: 1987-04-01: 国鉄分割民営化によりJR北海道に継承。正規の駅となり政和温泉」 〔중간; 대조: 시작 1955-08-20 일치(corpus·wiki_line·wiki_station, 서로 다른 계통 3)〕",
+  "r_tateyama_line|n_kamiyokoe": "시작 1921-10-11: ja.wikipedia 「横江駅」 歴史 「1921年（大正10年）10月11日：当駅とは別の横江駅が開業。」 + ja.wikipedia 「富山地方鉄道立山線」 rev110229035 「** 10月11日 岩峅寺駅 - 横江駅（後の上横江駅・1997年廃止）間が開業<ref>{{NDLDC|2954879/6}} 「地方鉄道…」 / 끝 1997-04-01: ja.wikipedia 「横江駅」 歴史 「1997年（平成9年）4月1日：上横江駅が廃止。」 + ja.wikipedia 「富山地方鉄道立山線」 rev110229035 「* 1997年（平成9年）4月1日 横江駅 - 千垣駅間の上横江駅廃止。ワンマン運転開始<ref>『富山地方鉄道70年史 -この20年のあゆ…」 〔중간; 대조: 시작 1921-10-11 일치(corpus·wiki_line·wiki_station, 서로 다른 계통 3); 끝 1997-04-01 일치(corpus·wiki_line·wiki_station, 서로 다른 계통 3)〕",
+  "r_esashi_line|n_kikonai": "木古内: 1937 停車場一覧 1930-10-25 上磯線 연장 개업(높음), 위키 木古内駅(중간) (1937 停車場一覧 쪽 그림 판독 R5-A p14·1966 停車場一覧 R6-G, 2026-11-12)",
+  "r_shinetsu_main_line|n_nagano": "長野: 1937 停車場一覧 1888-05-01(높음), 위키 長野駅 「1888年5月1日 官設鉄道の駅として開業」(중간) (1937 停車場一覧 쪽 그림 판독 R5-A p14·1966 停車場一覧 R6-G, 2026-11-12)",
+  "r_miyazu_line|n_yuhigaura_kitsu_onsen": "丹後木津: 1937 停車場一覧 1931-05-25(높음), 위키(중간) (1937 停車場一覧 쪽 그림 판독 R5-A p14·1966 停車場一覧 R6-G, 2026-11-12)",
+  "r_hanawa_line|n_suehiro": "末広: 1937·1966 停車場一覧 1915-12-25(높음 둘), 위키(중간) (1937 停車場一覧 쪽 그림 판독 R5-A p14·1966 停車場一覧 R6-G, 2026-11-12)",
+  "r_hanawa_line|n_dobukai": "土深井: 1937·1966 停車場一覧 1915-12-25(높음 둘) (1937 停車場一覧 쪽 그림 판독 R5-A p14·1966 停車場一覧 R6-G, 2026-11-12)",
+  "r_hanawa_line|n_junisho": "十二所: 1937·1966 停車場一覧 1915-12-25(높음 둘) (1937 停車場一覧 쪽 그림 판독 R5-A p14·1966 停車場一覧 R6-G, 2026-11-12)",
+  "r_nemuro_main_line|n_obihiro": "帯広 1905-10-21: 1966 一覧과 위키 帯広駅(釧路線 利別–帯広 연장 개업) (1966 停車場一覧 국철편 NDL pid 1873236 쪽 그림 높음, R6-G 3회차 2026-11-13; r5/out_misc/jr1966.json)",
+  "r_nemuro_main_line|n_makubetsu": "幕別 1905-10-21: 1966 一覧과 위키 (1966 停車場一覧 국철편 NDL pid 1873236 쪽 그림 높음, R6-G 3회차 2026-11-13; r5/out_misc/jr1966.json)",
+  "r_chikuhi_line|n_meinohama": "姪浜 1925-04-15: 官報 1925-04-23 「前原姪ノ濱間…本月十五日ヨリ運輸營業開始」(높음)·1966 停車場一覧 (NDL pid 1873236 コマ112) (年報 開業·1966 국철 보류 2차 근거 조사 2026-11-13; r5/out_misc/r22/results.json)"
+ },
+ "kept": {
+  "node_fix.json": {
+   "n_hitoyoshi": [
+    "ko"
+   ],
+   "n_higashifuruichi": [
+    "ko"
+   ],
+   "n_nirebara": [
+    "ko"
+   ],
+   "n_gomi": [
+    "ko"
+   ],
+   "n_shikone": [
+    "en"
+   ],
+   "n_higo_fukagawa": [
+    "en"
+   ],
+   "n_satsuma_fuke": [
+    "en"
+   ],
+   "n_osumi_fukuyama": [
+    "en"
+   ],
+   "n_nozuka": [
+    "en"
+   ],
+   "n_yanagisawa": [
+    "en"
+   ],
+   "n_gujo_hokutan": [
+    "en"
+   ],
+   "n_yatetsukakisaka": [
+    "en"
+   ],
+   "n_fukubuguchi": [
+    "en"
+   ],
+   "n_harajo": [
+    "en"
+   ],
+   "n_biwako_hamaotsu_kojaku": [
+    "ko",
+    "en"
+   ],
+   "n_awaraonsen_eiheiji": [
+    "ko"
+   ],
+   "n_otemachi_ekimae_iyotetsu": [
+    "ko",
+    "en"
+   ],
+   "n_sakaecho": [
+    "ko"
+   ],
+   "n_sakaecho_fukushima_rinkai": [
+    "ko"
+   ],
+   "n_ashihara": [
+    "ko",
+    "en"
+   ],
+   "n_onbara_rakutenchi": [
+    "ko",
+    "en"
+   ]
+  },
+  "old_names.json": {
+   "n_miyajima_boat_race|競艇場前": [
+    "ko"
+   ]
+  },
+  "renames_n05.json": {},
+  "stop_dates.json": {
+   "r_seto_line|n_morishita_meitetsu_old": true,
+   "r_chihoku_line|n_okamedo": true,
+   "r_chikuho_electric_railroad|n_nishi_kurosaki": true,
+   "r_seto_line_horikawa|n_morishita_meitetsu_old": true,
+   "r_seto_line_horikawa|n_hyotan_yama_meitetsu": true,
+   "r_seto_line_horikawa|n_kitayama_meitetsu": true,
+   "r_seto_line_horikawa|n_inba": true,
+   "r_seto_line_horikawa|n_asahi_mae": true,
+   "r_seto_line_horikawa|n_shin_seto": true,
+   "r_muroran_main_line|n_sakimori": true,
+   "r_nagoya_main_line|n_higashichiryu": true,
+   "r_senseki_line|n_tona_old": true,
+   "r_horaibashi_line|n_shiodome_toei": true,
+   "r_horaibashi_line|n_shimbashi_toei": true,
+   "r_kaizuka_line|n_kaizuka_nishi_nippon": "audit",
+   "r_seto_line_horikawa|n_ozone_meitetsu": "audit",
+   "r_sekisho_line|n_higashioiwake": "audit"
+  }
+ }
+}

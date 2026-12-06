@@ -167,6 +167,8 @@ _bad['기준 목록(_baseline.json)의 낡은 행(근거가 생겼거나 행이 
 # n05_fix stop_open_range 등). 근거·메모 칸은 뺀다. 지금까지의 38종은 기준 목록(_unread_fields)에 두고 새로 생기는 칸부터 막는다.
 # 열쇠의 반 이상이 ID·이름 꼴인 사전은 자료 값이 열쇠인 표라 건너뛰고 값만 본다
 _code=''.join(open(p,encoding='utf-8').read() for pat in ('*.py','dev/*.py','dev/regression/*.py') for p in sorted(glob.glob(os.path.join(ROOT,'tools',pat))) if os.path.basename(p) not in ('check_override_keys.py','override_rows.py'))
+# 이 파일 앞쪽의 대조 검사(읽기 근거 표의 confirmed, 끼우기 행의 not_moved 등)도 칸을 읽어 결과를 막는 곳이다. 이 절(칸 이름 목록이 글자로 든 곳)은 빼고 넣는다 (10회차 W6-B)
+_code+=open(os.path.abspath(__file__),encoding='utf-8').read().split('# ---- 읽는 코드가 없는 칸')[0]
 _DOC={'why','note','source','src','evidence','basis','설명','쓰는 곳','_','url','ref','checked','revid','title','comment','memo','reason','hold_reason','verdict','item','sources','근거'}
 def _fields(x,path,acc):
     if isinstance(x,dict):
@@ -177,6 +179,8 @@ def _fields(x,path,acc):
             for k,v in x.items():
                 # 칸 이름은 소문자 식별자 꼴만(영어 이름·한자 같은 자료 값 열쇠는 칸이 아니다)
                 if re.fullmatch(r'[a-z][a-z0-9_]*',k):acc.add((path,k))
+                # 근거·메모 칸(_DOC, _로 시작하는 칸) 안은 근거 글의 부분이라 읽는 칸이 아니다(sources 안의 quote·file 등, 10회차 W6-B)
+                if k in _DOC or k.startswith('_'):continue
                 _fields(v,path+'.'+k if path else k,acc)
     elif isinstance(x,list):
         for v in x:_fields(v,path,acc)

@@ -36,5 +36,6 @@
 "n_suzurandai_nishiguchi|鈴蘭ダンスホール前": "ja.wikipedia 鈴蘭台西口駅(로컬 station.json 연혁 줄) 「三木電気鉄道の鈴蘭ダンスホール前駅として開業」 [중간] (data/imports/wiki/station.json#鈴蘭台西口駅) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)",
 "n_wakae_iwata|若江": "ja.wikipedia 若江岩田駅(로컬 station.json 연혁 줄) 「大阪電気軌道開通時に若江駅として開業」 [중간] (data/imports/wiki/station.json#若江岩田駅) + railforum 기간 목록 taisho.txt:20483 「若江 わかえ 1914.04.30 大阪東大阪市」 [중간] (audit5/conf/R3_out/evidence/railforum/taisho.txt) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)",
 "n_yamashiro_aodani|青谷梅林": "ja.wikipedia 山城青谷駅(로컬 station.json 연혁 줄) 「青谷梅林仮停留場として開業」 [중간] (data/imports/wiki/station.json#山城青谷駅) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)",
-"n_yokogawa_hiroden|横川駅前": "ja.wikipedia 横川駅(로컬 station.json 연혁 줄) 「(DB 이름 행 横川駅前 ~2001-11-01)」 [중간] (data/imports/wiki/station.json#横川駅) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)"
+"n_yokogawa_hiroden|横川駅前": "ja.wikipedia 横川駅(로컬 station.json 연혁 줄) 「(DB 이름 행 横川駅前 ~2001-11-01)」 [중간] (data/imports/wiki/station.json#横川駅) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)",
+"n_towadashi|三本木": "鉄道省 『鉄道停車場一覧』 昭和12年10月1日現在(NDL 1207554) p155 東北本線 「三本木 さんぼんぎ」(당시 공식 일람, 높음. 연구 원자료 audit10/R2_relay/work/x1937_out.tsv 대조 「일치」) (10회차 W6-B 근거 되찾기)"
 }

@@ -41261,7 +41261,7 @@
    "en": "Shinturuba",
    "source": "https://ameblo.jp/asyoro-chiharu/entry-12981019891.html; https://ekimeihyo.net/e/kumatetsu/",
    "type": "sign",
-   "printed": "SHINTURUBA",
+   "_printed": "SHINTURUBA",
    "note": "자기 역명판(역 번호 13, 2026-10)과 개칭 전 자기 판·이웃 판 둘이 모두 SHINTURUBA. 앞 값 Shin-tsuruba는 湯前 옛 판의 이웃 칸, 多良木青蓮寺 판의 이웃 칸은 SHINTSURUBA라 둘 다 별칭 (8회차 R2 2026-11-30)"
   },
   "n_tanagata": {
@@ -41336,7 +41336,7 @@
    "kana": "ぽんむか",
    "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1020981/1/139",
    "type": "official list",
-   "printed": "Pommuka",
+   "_printed": "Pommuka",
    "evidence": "evidence/ndl_rows/1020981_139_奔無加_1637.jpg",
    "note": "옛 공식 로마자 역 일람(인터넷 공개, 쪽 그림 잘라 읽음), 높음. 1917년판(3461950 p94)도 lab OCR Pommuka. 모두 대문자는 첫 글자만 대문자(하이픈 뒤 소문자). n/m 결정 근거 (audit5 r3_names 2026-11-25)"
   },
@@ -41346,7 +41346,7 @@
    "kana": "さんぼんぎ",
    "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1020981/1/146",
    "type": "official list",
-   "printed": "Sambongi",
+   "_printed": "Sambongi",
    "evidence": "evidence/ndl_rows/1020981_146_三本木_2189.jpg",
    "note": "옛 공식 로마자 역 일람(인터넷 공개, 쪽 그림 잘라 읽음), 높음. 十和田鉄道. 1960년대 국철 판(1873236 p151) SAMBONGI(十和田観光電鉄)도 같음. 모두 대문자는 첫 글자만 대문자(하이픈 뒤 소문자). n/m 결정 근거 (audit5 r3_names 2026-11-25)"
   },
@@ -41356,7 +41356,7 @@
    "kana": "ひゃっけんまち",
    "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1020981/1/157",
    "type": "official list",
-   "printed": "Hyakken-machi",
+   "_printed": "Hyakken-machi",
    "evidence": "evidence/ndl_rows/1020981_157_百間町_2101.jpg",
    "note": "옛 공식 로마자 역 일람(인터넷 공개, 쪽 그림 잘라 읽음), 높음. 頸城鉄道. 1917년판(3461950 p104) 「Hyakken-Machi」. 하이픈으로 ん이 n. 모두 대문자는 첫 글자만 대문자(하이픈 뒤 소문자). n/m 결정 근거 (audit5 r3_names 2026-11-25)"
   },
@@ -41366,7 +41366,7 @@
    "kana": "いせかんべ",
    "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1020981/1/194",
    "type": "official list",
-   "printed": "Ise-Kambe",
+   "_printed": "Ise-Kambe",
    "evidence": "evidence/ndl_rows/1020981_194_伊勢神戸_1739.jpg",
    "note": "옛 공식 로마자 역 일람(인터넷 공개, 쪽 그림 잘라 읽음), 높음. 伊勢鉄道(현 近鉄鈴鹿線·伊勢鉄道) 伊勢神戸. 1927년판(1025500 p204)도 lab OCR Ise-Kambe. 모두 대문자는 첫 글자만 대문자(하이픈 뒤 소문자). n/m 결정 근거 (audit5 r3_names 2026-11-25)"
   },
@@ -41376,7 +41376,7 @@
    "kana": "たんばいち",
    "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1020981/1/84",
    "type": "official list",
-   "printed": "Tambaichi",
+   "_printed": "Tambaichi",
    "evidence": "evidence/ndl_rows/1020981_84_丹波市_643.jpg",
    "note": "옛 공식 로마자 역 일람(인터넷 공개, 쪽 그림 잘라 읽음), 높음. 국유 桜井線 丹波市(明治31 개업). 1917년판(3461950 p56)도 Tambaichi. 大軌 丹波市(n_tenri_kintetsu_old)에는 같은 행이 아니라 걸지 않음. 모두 대문자는 첫 글자만 대문자(하이픈 뒤 소문자). n/m 결정 근거 (audit5 r3_names 2026-11-25)"
   },
@@ -41386,7 +41386,7 @@
    "kana": "みなみばんば",
    "source": "『停車場一覧』(日本国有鉄道, 1960년대 판) NDL https://dl.ndl.go.jp/pid/1873236/1/178",
    "type": "official list",
-   "printed": "MINAMI-BAMBA",
+   "_printed": "MINAMI-BAMBA",
    "evidence": "evidence/ndl_rows/1873236_178_南馬場_1851.jpg",
    "note": "옛 공식 로마자 역 일람(인터넷 공개, 쪽 그림 잘라 읽음), 높음. 京浜急行. 모두 대문자는 첫 글자만 대문자(하이픈 뒤 소문자). n/m 결정 근거 (audit5 r3_names 2026-11-25)"
   },
@@ -41396,7 +41396,7 @@
    "kana": "おおつかほんまち",
    "source": "『停車場一覧』(日本国有鉄道, 1960년대 판) NDL https://dl.ndl.go.jp/pid/1873236/1/180",
    "type": "official list",
-   "printed": "ŌTSUKA / HOMMACHI",
+   "_printed": "ŌTSUKA / HOMMACHI",
    "evidence": "evidence/ndl_rows/1873236_180_大塚本町_2874.jpg",
    "note": "옛 공식 로마자 역 일람(인터넷 공개, 쪽 그림 잘라 읽음), 높음. 相模鉄道. 두 줄로 나뉘어 띄어쓰기인지 줄바꿈인지 불명(하이픈 없음). 모두 대문자는 첫 글자만 대문자(하이픈 뒤 소문자). n/m 결정 근거 (audit5 r3_names 2026-11-25)"
   },
@@ -41406,7 +41406,7 @@
    "kana": "しんみなと",
    "source": "『停車場一覧』(日本国有鉄道, 1960년대 판) NDL https://dl.ndl.go.jp/pid/1873236/1/194",
    "type": "official list",
-   "printed": "SHIM-MINATO",
+   "_printed": "SHIM-MINATO",
    "evidence": "evidence/ndl_rows/1873236_194_新湊_3704.jpg",
    "note": "옛 공식 로마자 역 일람(인터넷 공개, 쪽 그림 잘라 읽음), 높음. 加越能鉄道 新湊港線 新湊. 같은 쪽 다른 표(1873236 p194 y2750, 括弧 (新湊))는 「SHIM / MINATO」(하이픈 없음) — 표기 둘, n/m은 둘 다 m. 모두 대문자는 첫 글자만 대문자(하이픈 뒤 소문자). n/m 결정 근거 (audit5 r3_names 2026-11-25)"
   },
@@ -41416,7 +41416,7 @@
    "kana": "しんみなと",
    "source": "『停車場一覧』(日本国有鉄道, 1960년대 판) NDL https://dl.ndl.go.jp/pid/1873236/1/39",
    "type": "official list",
-   "printed": "SHIN-MINATO",
+   "_printed": "SHIN-MINATO",
    "evidence": "evidence/ndl_rows/1873236_39_新湊_3060.jpg",
    "note": "옛 공식 로마자 역 일람(인터넷 공개, 쪽 그림 잘라 읽음), 높음. 국철 新湊線 新湊(괄호 표기 행). 국철은 Shin-으로 끊어 n — 加越能 新湊(Shim-minato)과 다름. 모두 대문자는 첫 글자만 대문자(하이픈 뒤 소문자). n/m 결정 근거 (audit5 r3_names 2026-11-25)"
   },
@@ -41426,7 +41426,7 @@
    "kana": "にししんみなと",
    "source": "『停車場一覧』(日本国有鉄道, 1960년대 판) NDL https://dl.ndl.go.jp/pid/1873236/1/194",
    "type": "official list",
-   "printed": "NISHI- / SHIMMI / NATO",
+   "_printed": "NISHI- / SHIMMI / NATO",
    "evidence": "evidence/ndl_rows/1873236_194_西新湊_2619.jpg",
    "note": "옛 공식 로마자 역 일람(인터넷 공개, 쪽 그림 잘라 읽음), 높음. 加越能鉄道 西新湊(현 第一イン新湊クロスベイ前의 옛 이름). SHIMMI/NATO는 하이픈 없는 줄바꿈. 모두 대문자는 첫 글자만 대문자(하이픈 뒤 소문자). n/m 결정 근거 (audit5 r3_names 2026-11-25)"
   },
@@ -41436,7 +41436,7 @@
    "kana": "てんじんばし",
    "source": "『停車場一覧』(日本国有鉄道, 1960년대 판) NDL https://dl.ndl.go.jp/pid/1873236/1/203",
    "type": "official list",
-   "printed": "TENJIM / BASHI",
+   "_printed": "TENJIM / BASHI",
    "evidence": "evidence/ndl_rows/1873236_203_天神橋_1311.jpg",
    "note": "옛 공식 로마자 역 일람(인터넷 공개, 쪽 그림 잘라 읽음), 높음. 京阪神急行電鉄 千里山線 天神橋(괄호 행). 하이픈 없는 줄바꿈이라 한 낱말. 모두 대문자는 첫 글자만 대문자(하이픈 뒤 소문자). n/m 결정 근거 (audit5 r3_names 2026-11-25)"
   },
@@ -41446,7 +41446,7 @@
    "kana": "うえほんまち",
    "source": "『停車場一覧』(日本国有鉄道, 1960년대 판) NDL https://dl.ndl.go.jp/pid/1873236/1/204",
    "type": "official list",
-   "printed": "UEHOM / MACHI",
+   "_printed": "UEHOM / MACHI",
    "evidence": "evidence/ndl_rows/1873236_204_上本町_3287.jpg",
    "note": "옛 공식 로마자 역 일람(인터넷 공개, 쪽 그림 잘라 읽음), 높음. 近畿日本鉄道 上本町. 하이픈 없는 줄바꿈. 모두 대문자는 첫 글자만 대문자(하이픈 뒤 소문자). n/m 결정 근거 (audit5 r3_names 2026-11-25)"
   },
@@ -41456,7 +41456,7 @@
    "kana": "でんてつてんま",
    "source": "『停車場一覧』(日本国有鉄道, 1960년대 판) NDL https://dl.ndl.go.jp/pid/1873236/1/215",
    "type": "official list",
-   "printed": "DENTETSU-TEMMA",
+   "_printed": "DENTETSU-TEMMA",
    "evidence": "evidence/ndl_rows/1873236_215_電鉄天満_1548.jpg",
    "note": "옛 공식 로마자 역 일람(인터넷 공개, 쪽 그림 잘라 읽음), 높음. 山陽電気鉄道 網干線. 모두 대문자는 첫 글자만 대문자(하이픈 뒤 소문자). n/m 결정 근거 (audit5 r3_names 2026-11-25)"
   },
@@ -41466,7 +41466,7 @@
    "kana": "おのほんまち",
    "source": "『停車場一覧』(日本国有鉄道, 1960년대 판) NDL https://dl.ndl.go.jp/pid/1873236/1/226",
    "type": "official list",
-   "printed": "ONO / HOMMACHI",
+   "_printed": "ONO / HOMMACHI",
    "evidence": "evidence/ndl_rows/1873236_226_小野本町_3129.jpg",
    "note": "옛 공식 로마자 역 일람(인터넷 공개, 쪽 그림 잘라 읽음), 높음. 島原鉄道. 두 줄, 띄어쓰기 불명(하이픈 없음). 모두 대문자는 첫 글자만 대문자(하이픈 뒤 소문자). n/m 결정 근거 (audit5 r3_names 2026-11-25)"
   },
@@ -46979,7 +46979,7 @@
    "ja": "幾春別",
    "source": "An Official Guide to Eastern Asia, Vol. III North-Eastern Japan (Imperial Japanese Government Railways, 1913) (archive.org ahz0075.0001.001.umich.edu (OCR text) offsets 1504908, 1508361); AMS Series L506 Japan 1:250,000 (U.S. Army Map Service, printed 1955-56), UT Austin PCL scan (https://maps.lib.utexas.edu/maps/ams/japan/txu-oclc-6900707-nk54-2.jpg)",
    "type": "official list",
-   "printed": "Ikushumbetsu",
+   "_printed": "Ikushumbetsu",
    "note": "옛 공식·준공식 영어 자료의 로마자(1913 / 1955), n/m 결정 근거(m). \"Horonaibuto-Ikushumbetsu 4.5 m.\" (Horonai branch line list); \"Ikushumbetsu\" coal field / label \"Ikushumbetsu 幾春別\" at the station town (6회차 audit6/D2_nm 2026-11-27)"
   },
   "n_honmachi_seto|本町": {
@@ -46987,7 +46987,7 @@
    "ja": "本町",
    "source": "Terry's Guide to the Japanese Empire (1914, 1920, 1927, 1928 eds., one source) (archive.org terrysjapanesee00terrgoog, terrysguidetojap00terr_0, terrysguidetojap00terr, terrysguidetojap0000unse); An Official Guide to Eastern Asia, Vol. III North-Eastern Japan (Imperial Japanese Government Railways, 1913) (archive.org ahz0075.0001.001.umich.edu (OCR text) offsets 639740, 640109)",
    "type": "guide",
-   "printed": "Honmachi",
+   "_printed": "Honmachi",
    "note": "옛 공식·준공식 영어 자료의 로마자(1914-1928), n/m 결정 근거(n). \"from the Honmachi gomon (or Seto) Station near the castle\" (Seto electric line, Nagoya) / Nagoya addresses \"Hon-machi, Nishi-ku\" (Court of Appeal, Local Court) (6회차 audit6/D2_nm 2026-11-27)"
   },
   "n_gembudo|(臨)玄武洞": {
@@ -46995,7 +46995,7 @@
    "ja": "(臨)玄武洞",
    "source": "An Official Guide to Eastern Asia, Vol. II South-Western Japan (Imperial Japanese Government Railways, 1914) (archive.org in.ernet.dli.2015.96772 (OCR text) offset 1565153; also index \"Gembudo, Basalt Grottoes, near Kinosaki\")",
    "type": "official list",
-   "printed": "Gembudo",
+   "_printed": "Gembudo",
    "note": "鉄道院 1914 영어 공식 안내서 시각표의 로마자(그 이름이 쓰인 1912~1918과 같은 때), n/m 결정 근거(m). 지금 역 玄武洞(공식 Gembudō)과 따로 옛 임시 정류장 이름에만 씀 (6회차 audit6/D2_nm 2026-11-27)"
   },
   "n_furugo": {
@@ -50113,7 +50113,7 @@
    "en": "Taho-To",
    "source": "https://ekimil.web.fc2.com/kuramadera/tahoto.html",
    "type": "sign",
-   "printed": "TAHO-TO",
+   "_printed": "TAHO-TO",
    "note": "사업자(鞍馬寺)가 건 のりば 간판. 하이픈 있음, 장음 없음 (8회차 2026-11-30)"
   },
   "n_seiryu_miharashi": {
@@ -50126,14 +50126,14 @@
    "en": "Nishi Gobo",
    "source": "https://ekilog.hatenablog.com/entry/20240404; https://www.railwaystation.jp/ekisya/nishi-gobo.html",
    "type": "sign",
-   "printed": "NISHI GOBO STATION",
+   "_printed": "NISHI GOBO STATION",
    "note": "승강장 판은 가나·한자만, 역사 입구에만 로마자 (8회차 2026-11-30)"
   },
   "n_shirousagi": {
    "en": "Shirousagi",
    "source": "https://munexpress.web.fc2.com/ymgtra/station/13/13.html; https://flower-liner.jp/yamatetsu_history/shirousagi/",
    "type": "company",
-   "printed": "SHIROUSAGI",
+   "_printed": "SHIROUSAGI",
    "note": "새 판과 회사 글이 같아 SH / 다른 표기: 옛 판(회사 사진 2018-07-20)과 역 도장은 SIROUSAGI/Sirousagi (8회차 2026-11-30)"
   },
   "n_mitsumatsu_mizuma": {
@@ -50146,56 +50146,56 @@
    "en": "Nishiyoshii",
    "source": "https://kaisatsugazo.net/nishiyoshii.html; https://kaisatsugazo.net/yoshii.html",
    "type": "sign",
-   "printed": "NISHIYOSHII",
+   "_printed": "NISHIYOSHII",
    "note": " (8회차 2026-11-30)"
   },
   "n_yoshii_joshin": {
    "en": "Yoshii",
    "source": "https://kaisatsugazo.net/yoshii.html; https://kaisatsugazo.net/nishiyoshii.html",
    "type": "sign",
-   "printed": "YOSHII",
+   "_printed": "YOSHII",
    "note": " (8회차 2026-11-30)"
   },
   "n_chiku_center": {
    "en": "Chikucenter",
    "source": "https://kaisatsugazo.net/51489210.html; https://town.yukarigaoka.jp/yukariline/station/",
    "type": "sign",
-   "printed": "CHIKUCENTER STATION",
+   "_printed": "CHIKUCENTER STATION",
    "note": "한 단어로 붙여 씀 (8회차 2026-11-30)"
   },
   "n_chugakko": {
    "en": "Chūgakko",
    "source": "https://town.yukarigaoka.jp/yukariline/station/",
    "type": "company",
-   "printed": "CHŪGAKKO STATION",
+   "_printed": "CHŪGAKKO STATION",
    "note": "Ū에만 장음 기호, 끝 O에는 없음(확대 확인) (8회차 2026-11-30)"
   },
   "n_ino_yamaman": {
    "en": "Ino",
    "source": "https://town.yukarigaoka.jp/yukariline/station/",
    "type": "company",
-   "printed": "INO STATION",
+   "_printed": "INO STATION",
    "note": " (8회차 2026-11-30)"
   },
   "n_joto_jomo": {
    "en": "Jōtō",
    "source": "https://ekimeguri.com/lines/private-kanto/jomo/2.html; https://nkyk1111.hatenablog.com/entry/2023/09/19/212108",
    "type": "sign",
-   "printed": "JŌTŌ STATION",
+   "_printed": "JŌTŌ STATION",
    "note": "O 둘 다 장음 기호 (8회차 2026-11-30)"
   },
   "n_kasamatsu_tango_kairiku_kotsu": {
    "en": "Kasamatsu",
    "source": "https://www.tankai.jp/wp-content/uploads/2017/04/9f0f6fb51b8ce286f15cc3ec569faabc.pdf; https://www.tankai.jp/wp-content/uploads/2019/09/pamphlet_kankoguide.pdf",
    "type": "company",
-   "printed": "Kasamatsu Station",
+   "_printed": "Kasamatsu Station",
    "note": "값은 지금과 같음, 근거만 공식으로 승격. 府中은 Fuchu Station (8회차 2026-11-30)"
   },
   "n_taikenkodo": {
    "en": "Tunnel",
    "source": "http://seikan-tunnel-museum.jp/en/img/info/time_schedule.png; http://seikan-tunnel-museum.jp/img/info/time_schedule.png",
    "type": "company",
-   "printed": "Departure Tunnel / Arrival Tunnel",
+   "_printed": "Departure Tunnel / Arrival Tunnel",
    "note": "공식 번역형. 현장 판(2019 사진)은 일본어만. 읽기 꼴은 별칭 (8회차 2026-11-30)"
   },
   "n_shimodate_nikomae": {
@@ -50208,14 +50208,14 @@
    "en": "Kōen",
    "source": "https://town.yukarigaoka.jp/yukariline/station/",
    "type": "sign",
-   "printed": "KŌEN STATION",
+   "_printed": "KŌEN STATION",
    "note": "역 입구 간판(2026-06·2024-06 사진). O 위 기호가 작아 꼴은 같은 회사 간판(CHŪGAKKO)의 장음 기호로 읽음 (8회차 2026-11-30)"
   },
   "n_seikan_tunnel_museum": {
    "en": "Museum",
    "source": "http://seikan-tunnel-museum.jp/en/img/info/time_schedule.png",
    "type": "company",
-   "printed": "Departure Museum / Arrival Museum",
+   "_printed": "Departure Museum / Arrival Museum",
    "note": "사업자 영어 시각표. 같은 일본어 시각표의 記念館駅에 대응(体験坑道 = Tunnel). 일본어 이름 꼴은 별칭 (8회차 2026-11-30)"
   },
   "n_katakai_jomo": {
@@ -50276,35 +50276,35 @@
    "en": "Taragishōrenji",
    "source": "https://ameblo.jp/asyoro-chiharu/entry-12981019891.html; https://www.town.taragi.lg.jp/material/files/group/3/202610kouhoutaragi.pdf",
    "type": "sign",
-   "printed": "TARAGISHŌRENJI",
+   "_printed": "TARAGISHŌRENJI",
    "note": "2026-09-20 개칭 뒤 자기 역명판 근접 사진, Ō에 장음 기호. 이웃 판의 TARAGI SHORENJI는 별칭 (8회차 R2 2026-11-30)"
   },
   "n_shinzo_kekkan_center": {
    "en": "Sinzo-Kekkan Center",
    "source": "https://ameblo.jp/dostana/entry-12981589256.html; https://jomorailway.com/images/info/20261008info.pdf",
    "type": "company",
-   "printed": "SINZO-KEKKAN CENTER",
+   "_printed": "SINZO-KEKKAN CENTER",
    "note": "中央前橋駅 路線案内看板(2026-10, 회사 알림으로 회사 것 확인)에 인쇄된 그대로. 역명판에는 로마자가 없음. 역 포스터 SHINZOKEKKAN CENTER 등은 별칭 (8회차 R2 2026-11-30)"
   },
   "n_higashi_nikkawa": {
    "en": "Higashi-Nikkawa",
    "source": "https://ameblo.jp/dostana/entry-12981589256.html; https://www.tsuguhi.jp/news/jomorailway-discoverthedelights/; https://tomodachiya221.livedoor.blog/archives/24822383.html",
    "type": "company",
-   "printed": "HIGASHI-NIKKAWA",
+   "_printed": "HIGASHI-NIKKAWA",
    "note": "中央前橋駅 路線案内看板(2026-10), 800形 차내 노선도 「Higashi-nikkawa」, 역 포스터 「HIGASHI NIKKAWA STATION」. 역명판에는 로마자가 없음 (8회차 R1·R2 2026-11-30)"
   },
   "n_sanmon": {
    "en": "San-mon",
    "source": "https://ameblo.jp/sevenforest77/entry-12850101573.html",
    "type": "guide",
-   "printed": "CableCar (San-mon Sta)",
+   "_printed": "CableCar (San-mon Sta)",
    "note": "사업자(鞍馬寺) 입구 안내판. 京都市 영문 지도의 Kurama-Sanmon은 별칭 (8회차 R1 2026-11-30)"
   },
   "n_yakuri_tozan_guchi": {
    "en": "Yakuri Cablecar",
    "source": "역사 간판 사진(R5·R6_relay/evidence); 琴電 영문 책자 2024-03(R6_relay/evidence)",
    "type": "sign",
-   "printed": "Yakuri cablecar station",
+   "_printed": "Yakuri cablecar station",
    "note": "역사 간판 「Yakuri cablecar station」, 琴電 KOTODEN Guide 2024-03 「Yakuri Cable Car Station」. 공식 번역형을 이름으로(사용자 결정 2026-11-25), 규칙 로마자 Yakuri Tozan-guchi는 별칭. 琴電 2016판은 Yakuri trailhead (8회차 R6 2026-12-01)"
   },
   "n_momponai|紋穂内": {
@@ -50313,7 +50313,7 @@
    "kana": "もんぽない",
    "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/139 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/136",
    "type": "official list",
-   "printed": "Momponai",
+   "_printed": "Momponai",
    "evidence": "evidence/ndl/1025500_139.jpg(연구 원자료 audit9/R3_text, 쪽 그림 직접 판독)",
    "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正10·15 두 판 모두 Momponai, JR 역명판 사진(ekimeihyo.net soya)도 Momponai. 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
   },
@@ -50323,7 +50323,7 @@
    "kana": "しょうとんべつ",
    "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/139 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/136 ; 大正6年(1917) NDL https://dl.ndl.go.jp/pid/3461950/1/93",
    "type": "official list",
-   "printed": "Shōtom-betsu(줄 바꿈)",
+   "_printed": "Shōtom-betsu(줄 바꿈)",
    "evidence": "evidence/ndl/1025500_139.jpg(연구 원자료 audit9/R3_text, 쪽 그림 직접 판독)",
    "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 3판 모두 한 낱말을 칸 너비 때문에 줄 바꿈한 「Shōtom / betsu」(이웃 上·中·下·浜頓別은 Kami-·Naka-·Shimo-·Hama- 뒤에서 끊음). 지금까지 값 Shō-Tombetsu(일본어 위키 정보칸)는 검색 별칭으로 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
   },
@@ -50333,7 +50333,7 @@
    "kana": "かみとんべつ",
    "source": "鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/136 ; 鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/139",
    "type": "official list",
-   "printed": "Kami-Tombetsu",
+   "_printed": "Kami-Tombetsu",
    "evidence": "evidence/ndl/1025500_139.jpg(연구 원자료 audit9/R3_text, 쪽 그림 직접 판독)",
    "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正10 「Kami- Tombetsu」, 大正15는 「Kmai Tombetsu」(Kami 오식, 쪽 그림 직접 판독). 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
   },
@@ -50343,7 +50343,7 @@
    "kana": "なかとんべつ",
    "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/139 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/136",
    "type": "official list",
-   "printed": "Naka-Tombetsu",
+   "_printed": "Naka-Tombetsu",
    "evidence": "evidence/ndl/1025500_139.jpg(연구 원자료 audit9/R3_text, 쪽 그림 직접 판독)",
    "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正6·10·15 세 판. 下頓別 역명판 사진의 이웃 표기도 NAKA-TOMBETSU. 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
   },
@@ -50353,7 +50353,7 @@
    "kana": "しもとんべつ",
    "source": "鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/136 ; 역명판 사진 https://ekimeihyo.net/e/jrh/tempoku.php",
    "type": "official list",
-   "printed": "Shimo-Tombetsu",
+   "_printed": "Shimo-Tombetsu",
    "evidence": "evidence/ndl/1025500_139.jpg(연구 원자료 audit9/R3_text, 쪽 그림 직접 판독)",
    "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正10 「Shimo- Tombetsu」, 국철 역명판 사진 「SHIMO-TOMBETSU」(직접 판독, 연구 원자료 audit9/R3_text evidence/photo). 大正15 판 인쇄는 「Shimo-Tonbetsu」(같은 쪽에 Kmai 오식, 이웃 3역은 Tombetsu라 오식으로 봄). 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
   },
@@ -50363,7 +50363,7 @@
    "kana": "はまとんべつ",
    "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/139 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/136",
    "type": "official list",
-   "printed": "Hama-Tombetsu",
+   "_printed": "Hama-Tombetsu",
    "evidence": "evidence/ndl/1025500_139.jpg(연구 원자료 audit9/R3_text, 쪽 그림 직접 판독)",
    "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正10·15 두 판. 下頓別 역명판 사진의 이웃 표기도 HAMA-TOMBETSU. 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
   },
@@ -50373,7 +50373,7 @@
    "kana": "もんべつ",
    "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/141 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/137",
    "type": "official list",
-   "printed": "Mombetsu",
+   "_printed": "Mombetsu",
    "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正10·15 두 판(OCR 전문 연구 원자료 audit5/r3_names evidence/labfull). 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
   },
   "n_moto_mombetsu|元紋別": {
@@ -50382,7 +50382,7 @@
    "kana": "もともんべつ",
    "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/141 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/137",
    "type": "official list",
-   "printed": "Moto-Mombetsu",
+   "_printed": "Moto-Mombetsu",
    "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正10·15 두 판(OCR 전문 연구 원자료 audit5/r3_names evidence/labfull). 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
   },
   "n_sembiri|仙美里": {
@@ -50391,7 +50391,7 @@
    "kana": "せんびり",
    "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/142 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/138 ; 大正6年(1917) NDL https://dl.ndl.go.jp/pid/3461950/1/94",
    "type": "official list",
-   "printed": "Sembiri",
+   "_printed": "Sembiri",
    "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正6·10·15 세 판(OCR 전문 연구 원자료 audit5/r3_names evidence/labfull). 후계 十勝バス 지금 GTFS의 Senbiri는 다른 사업자의 지금 표기라 쓰지 않음. 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
   },
   "n_kambetsu|寒別": {
@@ -50400,7 +50400,7 @@
    "kana": "かんべつ",
    "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/133 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/130",
    "type": "official list",
-   "printed": "Kambetsu",
+   "_printed": "Kambetsu",
    "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 大正10·15 두 판(OCR 전문 연구 원자료 audit5/r3_names evidence/labfull). 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 일본어 위키 정보칸(en_jawiki)에서 공식으로 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
   },
   "n_mino_meitetsu|新美濃町": {
@@ -50409,7 +50409,7 @@
    "kana": "しんみのまち",
    "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1025500/1/283 ; 鉄道省『鉄道停車場一覧』大正10年(1921) NDL https://dl.ndl.go.jp/pid/1020981/1/268",
    "type": "official list",
-   "printed": "Shim-Minomachi",
+   "_printed": "Shim-Minomachi",
    "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸(美濃電気軌道 연대선), 높음. 大正10 「Shim Minomachi」, 大正15 「Shim- Minomachi」(OCR 전문 연구 원자료 audit5/r3_names evidence/labfull). 1954-10-01 전 옛 이름 행에 건다. 지금까지 값 Shimminomachi(규칙)는 검색 별칭으로 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
   },
   "n_tenri_kintetsu_old|丹波市": {
@@ -50418,7 +50418,7 @@
    "kana": "たんばいち",
    "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1020981/1/84 ; 大正6年(1917) NDL https://dl.ndl.go.jp/pid/3461950/1/56",
    "type": "official list",
-   "printed": "Tambaichi",
+   "_printed": "Tambaichi",
    "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 桜井線 丹波市 행(n_tenri|丹波市와 같은 근거). 이 노드의 이름 이력(丹波市 ~1963-05-25, 天理市 1963-05-25~)이 국철 역 이력과 같아 같은 행을 건다(R3_text 판정). 지금까지 값 Tamba-Ichi(규칙이 丹波를 옛 국명 머리로 끊음)는 검색 별칭으로. 노드가 近鉄 쪽인지 국철 옛 자리인지는 미해결 목록에 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
   },
   "n_hidaka_mombetsu|日高門別": {
@@ -50427,7 +50427,7 @@
    "kana": "ひだかもんべつ",
    "source": "역명판 사진 https://ekimeihyo.net/e/jrh/hidaka.php",
    "type": "sign",
-   "printed": "Hidaka-mombetsu",
+   "_printed": "Hidaka-mombetsu",
    "note": "JR北海道 역명판 「Hidaka-mombetsu」. 하이픈 뒤 대문자는 JR北海道 노선도 꼴(Shin-Sapporo)에 맞춤. 사철(日高拓殖鉄道, ~1927) 시대 공식 일람의 Hitaka-Monbetsu는 옛 꼴이라 쓰지 않음. 값은 그대로이고 출처만 공식으로 올림 (9회차 2026-12-03 R3_text, 사진 직접 판독·사본은 연구 원자료 audit9/R3_text evidence/photo)"
   },
   "n_inbara|因原": {
@@ -50436,7 +50436,7 @@
    "kana": "いんばら",
    "source": "역명판 사진 https://ekimeihyo.net/e/jrw/sanko.php",
    "type": "sign",
-   "printed": "Imbara",
+   "_printed": "Imbara",
    "note": "JR西日本 역명판 「いんばら Imbara」. 값은 그대로이고 출처만 공식으로 올림 (9회차 2026-12-03 R3_text, 사진 직접 판독·사본은 연구 원자료 audit9/R3_text evidence/photo)"
   },
   "n_onbara|乙原": {
@@ -50445,7 +50445,7 @@
    "kana": "おんばら",
    "source": "역명판 사진 https://ekimeihyo.net/e/jrw/sanko.php",
    "type": "sign",
-   "printed": "Ombara",
+   "_printed": "Ombara",
    "note": "JR西日本 역명판 「おんばら Ombara」. 값은 그대로이고 출처만 공식으로 올림 (9회차 2026-12-03 R3_text, 사진 직접 판독·사본은 연구 원자료 audit9/R3_text evidence/photo)"
   },
   "n_embetsu|遠別": {
@@ -50454,7 +50454,7 @@
    "kana": "えんべつ",
    "source": "역명판 사진 https://ekimeihyo.net/e/jrh/haboro.php",
    "type": "sign",
-   "printed": "EMBETSU",
+   "_printed": "EMBETSU",
    "note": "국철 역명판(보존품) 「EMBETSU」. 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 공식으로 올림 (9회차 2026-12-03 R3_text, 사진 직접 판독·사본은 연구 원자료 audit9/R3_text evidence/photo)"
   },
   "n_shumbetsu|春別": {
@@ -50463,7 +50463,7 @@
    "kana": "しゅんべつ",
    "source": "역명판 사진 https://ekimeihyo.net/e/jrh/shibetsu.php",
    "type": "sign",
-   "printed": "SHUMBETSU",
+   "_printed": "SHUMBETSU",
    "note": "국철 역명판(보존·복원) 「SHUMBETSU」. 모두 대문자는 첫 글자만 대문자. 값은 그대로이고 출처만 공식으로 올림 (9회차 2026-12-03 R3_text, 사진 직접 판독·사본은 연구 원자료 audit9/R3_text evidence/photo)"
   },
   "n_kami_shumbetsu|上春別": {
@@ -50472,7 +50472,7 @@
    "kana": "かみしゅんべつ",
    "source": "역명판 사진 https://ekimeihyo.net/e/jrh/shibetsu.php",
    "type": "sign",
-   "printed": "KAMI-SHUMBETSU",
+   "_printed": "KAMI-SHUMBETSU",
    "note": "국철 역명판(보존·복원) 「KAMI-SHUMBETSU」. 모두 대문자는 낱말 첫 글자만 대문자. 값은 그대로이고 출처만 공식으로 올림 (9회차 2026-12-03 R3_text, 사진 직접 판독·사본은 연구 원자료 audit9/R3_text evidence/photo)"
   },
   "n_nishi_shumbetsu|西春別": {
@@ -50481,7 +50481,7 @@
    "kana": "にししゅんべつ",
    "source": "역명판 사진 https://ekimeihyo.net/e/jrh/shibetsu.php",
    "type": "sign",
-   "printed": "NISHI-SHUMBETSU",
+   "_printed": "NISHI-SHUMBETSU",
    "note": "국철 역명판(보존) 「NISHI-SHUMBETSU」. 모두 대문자는 낱말 첫 글자만 대문자. 값은 그대로이고 출처만 공식으로 올림 (9회차 2026-12-03 R3_text, 사진 직접 판독·사본은 연구 원자료 audit9/R3_text evidence/photo)"
   }
  },

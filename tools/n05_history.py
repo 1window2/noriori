@@ -262,11 +262,14 @@ N05_TYPO={'防中':'坊中','小間木':'古間木','志差':'志佐','武洲大
 for x in renames:
     if x['class']=='auto':acc[x['node']].append([N05_TYPO.get(x['old'],x['old']),x['old_years'],x['changed'],x['n05']])
 rn05={}
+# 같은 (노드, 옛 이름)의 손 개칭(renames_hand.json)이 있으면 손 행이 이기므로(gen_source·compile) 그 N05 행은 적지 않는다. 다음 행의 시작은 그 행의 바뀐 날 그대로 (10회차 W6-B, 9회차 정리 C9)
+_RNH={(n_,r_[0]) for n_,v_ in json.load(open(os.path.join(ROOT,'data','overrides','renames_hand.json'),encoding='utf-8')).items() if not n_.startswith('_') for r_ in v_}
 for n,rows in sorted(acc.items()):
     rows.sort(key=lambda r:lohi(r[2])[0]);out_=[];prev=None
     for old,yrs,changed,sid in rows:
-        out_.append([old,prev,changed,sid]);prev=changed
-    rn05[n]=out_
+        if (n,old) not in _RNH:out_.append([old,prev,changed,sid])
+        prev=changed
+    if out_:rn05[n]=out_
 if '--write' in sys.argv:json.dump(rn05,open(os.path.join(ROOT,'data','overrides','renames_n05.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
 stat['renames_n05_nodes']=len(rn05)
 os.makedirs(os.path.join(ROOT,'data','candidates'),exist_ok=True)

@@ -396,3 +396,27 @@ W6 점검(연구 원자료 audit10/w6c)의 끊김 기간 291개 가운데 이어
 
 - 名城線 砂田橋–新瑞橋 2000-01-19~2004-10-05: 두 토막이 다른 노선(名城線・名港線 大曽根–金山)으로만 이어진다. 데이터는 맞아 끊김 괄호 그대로이고, 「경유」 안내를 달지는 판단할 것이다.
 - 데이터로 볼 것(고치지 않음): 近鉄名古屋線 옛 계통 江戸橋–白塚의 시작 노드가 n_edobashi(정차 아님)라 1955 전 화면에 江戸橋（旧）와 江戸橋(분기점) 두 행이 보인다. 室蘭本線 陣屋町仮乗降場(옛 선형 1950~1968)와 새 陣屋町가 한 노드라 1968 전 접힌 줄에 陣屋町가 한 번 더 보인다. 日田彦山線 1950~1956-03-14 香春–伊田 끊김은 添田線(2대) 香春–添田가 初代 添田線(1943~1956) 때도 이 노선 소속이었는지 `line_period` member 검토 거리다. 近鉄大阪線 1975 전 화면의 西青山·東青山 행은 옛 계통 끝 분기점 행이다(和歌山線 北宇智·中央本線 田立와 같은 기존 규칙).
+
+### W6-B 정리 (2026-12-06, 판 2026-12-04.11 기준)
+
+보정 파일 구조·근거 정리와 생성기 잔여. 값을 바꾸지 않는 정리만 했다(사실 값은 W6-A). 대조 기준은 이 갈래 첫 커밋 전 전체 빌드(판 .11과 DB 3개가 같음).
+
+한 일
+
+- `override_rows.py --unify`: 파일 안 `_근거` 1,269행(stop_dates·renames_hand·old_names_fix)을 곁 파일로 옮겼다(행 열쇠 1,234). `renames_hand`의 역 단위 글이 행 단위 글에 가려 「맞는 행 없음」으로 떨어지던 것(24)을 그 역의 행마다 함께 붙이게 고쳤고, 정말 맞는 행이 없는 21글(지워진 stop_dates 행 19 등)은 `docs/research/override-evidence-archive.json`에 남겼다. 그 뒤 검사가 파일 안 `_근거`를 거부한다.
+- 읽는 코드 없는 칸 41종 → 17종: gen_source가 n05_fix `old_names`를 칸 이름으로 읽음(같은 값), compile이 node_split `keep_lines`를 대조(`node_split_keep_lines`, 富山에 화물선 한 줄 더함), 조사 메모 칸 15종은 `_` 머리로(n05_fix `cand`·`confidence`·`gap_item`·`note2`·`replaces`·`scope_question`·`closed_loop`·`parent_line`·`km_*_candidates`, node_identity `confidence`·`quote`, en_official·en_jawiki `printed`, kana_evidence `was_estimate`), services `ended` 지움(마지막 판 to와 겹침). 검사는 근거·메모 칸 안으로 내려가지 않고(sources 안 4종), 이 검사 파일 앞쪽 대조가 읽는 칸(`confirmed`·`not_moved`)을 읽는 곳으로 센다.
+- 근거 기준 목록: source_patch why 없는 행 550 → 342. `private_operator_history`의 사업자 행 208(operators 104·names ja 104)에 그 사업자를 가리키는 사업자 이력 행(line_history·events_fix)의 근거 글에서 회사 이름이 그대로 나오는 대목을 적었다. 근거 미상 (가) 209 → 208(old_names 三本木 さんぼんぎ: 1937 『鉄道停車場一覧』 대조 일치, 연구 원자료 audit10/R2_relay). 10회차 조사 결과(R1·R2·R3 relay provenance·held·narrowed, 1937 일람 대조)와 10회차·9-2회차 기록에서 나머지를 찾아봤으나 맞는 근거가 없었다(R1이 같은 행을 not_found로 둔 것 13 포함).
+- W4가 넘긴 보정 행 재판정(CL1-1-2 나머지): 9회차 후보를 지금 규칙으로 다시 골라 한꺼번에 빼고 빌드해 이름·정차 표를 대조하고, 값이 바뀐 것은 되살려 다시 빌드했다. 지운 것 node_fix ko·en 172칸, old_names ko·en 743칸, stop_dates 14행, renames_n05 429행, ko.py UMORPH 겹친 畝 1. 규칙: old_names 행에 ko·en이 없으면 그 행 읽기로 규칙 값, n05_history는 손 개칭이 있는 N05 행을 적지 않음. 기록 [audit10-removed-override-rows-2.md](audit10-removed-override-rows-2.md).
+
+확인
+
+- 엄격 전체 빌드: 대조 기준 1번, 실험·대조 4번(B·C·D·E), 마지막 F(연구 원자료 audit10/w6b/buildF.log). F: EXIT 0, audit_db 오류 0·경고 50항목 2,582건, audit_ext 오류 0·경고 2,011건·보고 3,216건(모두 기준선 안, 기준 빌드와 같은 수), 회귀 2,613사례 남음 0(감시 중 12), verify 어긋남 10항목 기준선 안, appsim PASS 117·NOTE 9, 불변식·ID 검사 통과.
+- 기준 빌드와 대조(연구 원자료 audit10/w6b/dbdiff_build0_vs_buildF.md): master·pack-master 0, names `name` 521행이 출처 칸만 hand → rule 519·namuwiki 2(글자·읽기·기간·노선 칸은 같음), 별칭·검색 0. 실험 C에서 蓬萊橋線 汐留·新橋 정차 시작이 넓어진 것(옛 내부 키 열쇠 stop_dates 2행), E에서 大手町駅前(伊予鉄) 영어 별칭이 바뀐 것을 잡아 되살렸고, D에서 값은 같지만 audit_ext K18d·K18e가 「손 근거」로 읽는 stop_dates 3행을 남겼다.
+- `check_override_keys.py`(근거 미상 208, source_patch why 없는 행 342, 읽는 코드 없는 칸 17종), `schema.py --check` 어긋남 0, `check_boundaries.py` 위반 0, `mutate_dart.py --check` 91 맞음. core 448, store 287(+2 건너뜀), app 297(+15 건너뜀) 통과(`sync_pack` 뒤). `docs/db-status.md`는 빌드 결과와 같다.
+
+남긴 것
+
+- 근거 미상 208행(kana 80·lines_kana 34·node_fix 24·archive_lines 14 등)과 source_patch why 없는 행 342(사업자 names ko 109·en 107, geometry·km 추정 행 등): 이번에 넓힌 경로(10회차 조사 결과·1937 일람·10회차 기록)에서도 못 찾았다. names ko·en은 번역·공식 영어라 행마다 근거가 따로 있어야 한다.
+- 읽는 코드 없는 칸 17종은 값을 담은 칸이라 읽게 하면 값이 바뀐다(사실 판단): n05_fix `kana_est`(추정 읽기 표시 20노선이 확정 읽기로 들어감), `old_names`의 이름 267개 가운데 40개가 DB에 그 노드의 옛 이름으로 없음(三重交通 内宮線 宇治山田駅前, 西鉄 北九州線 門司市民病院前·馬寄口·尾倉町·前田町, 都電 上中里町·西ヶ原町, 大阪市電 天王寺公園南口·森之宮東之町 등, 金沢市内線 hold 6), `renames_undated` 24쌍 가운데 옛 이름이 DB에 없는 10(神戸市電 大倉山公園·長田四丁目·東尻池三丁目·大橋町二丁目 등), `stop_open_range·uncertain·unknown`, `operator_db`·`operator_history`, `shared_with_db`, `transfers.with_db`, `junction_pts`, `n05_names_also`, `same_stop_as_db`.
+- 9회차 정리 후보 가운데 이번에 다루지 않은 것: THROUGH 맞닿은 55쌍(범위 날짜 경계), old_names → old_names_kana 합치기(C4의 파일 합치기, 칸 정리는 함), old_names_kana 죽은 후보 36(읽기 추적으로 모두 읽힘), en_official 36(공식 출처 칸), line_fix 18(lines_ko·operators_ko로 옮기기), ko.py `SINO` 9·`PLACE` 1(사용자 지시 낱말 표). node_fix 손 칸 21노드는 생성 단계 읽기가 지금 읽기와 달라 남았다(人吉 히토요시, 楡原 니레바라, 吾味 고미, 栄町 사카에마치 등 — 나무위키·위키데이터 값과 갈리는 곳, 위 기록 2절).
+- 생성기·규칙 잔여는 손대지 못했다: G3-13(SVC·LEGAL·OPHIST는 JR 부품의 사업자 이름 칸 `cn`이 비어 「사업자:노선」 열쇠로 가를 수 없음. 宇品線·富山港線·宮津線·高千穂線이 같은 이름 다른 사업자, 지금은 날짜·JR 가드로 맞음), G3-16·17·20·22 나머지, AN-2, D03·D04, N03·N06(결정 필요)·N07·N08(한국어 장음 한자 경계: 값이 바뀜)·N12, 감시 12, 경고 기준선 하자 의심, T-나무위키(로컬 나무위키 자료는 10,745 역·757 노선 목록뿐이라 제목 대조를 새로 할 거리가 없음).
