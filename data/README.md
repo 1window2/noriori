@@ -66,7 +66,7 @@ python3 -I tools/status.py
 | `moved.json`, `split_period.json`, `node_split.json`, `node_identity.json`, `node_fix.json`, `edge_insert.json`, `stop_status.json`, `hub_pairs.json`, `line_gauge.json` | 둘 다 | 역 이전, 나뉜 역, 같은 이름의 다른 시설, 끝 노드의 정체, 노드 값, 칸에 끼우는 노드, 仮·臨 기간, 환승 쌍, 궤간 |
 | `kana.json`, `lines_ja.json`, `lines_en.json`, `line_history.json`, `old_names_fix.json`, `old_names_kana.json`, `renames_hand.json`, `renames_n05.json`, `en_official.json`, `services.json` | 둘 다 | 읽기, 노선 일본어·영어 표시 이름(머리 표 `prefix` + 노선 행 `lines`. 영어는 컴파일만 읽음), 노선 이름·사업자·소속 기간, 옛 이름과 읽기, 개칭(손·N05), 공식 영어, 운행 계통 |
 | `km_fix.json`, `line_fix.json`, `official_lines.json`, `lines_kana.json`, `lines_ko.json`, `names_ko.json`, `operators_ko.json`, `kana_est.json`, `old_names.json` | 생성 | 칸 거리, 노선 값, 공식 노선 구성, 이름과 읽기, 추정 읽기, 옛 이름 |
-| `en_jawiki.json`, `en_fix.json`, `wikidata_labels.json`, `kanji_readings.json` | 생성 | 영어 이름: 일본어 위키, 손 보정, Wikidata 라벨, 장음 경계용 한자별 읽기 |
+| `en_jawiki.json`, `en_fix.json`, `wikidata_labels.json`, `kanji_readings.json`, `en_prefix_split.json` | 생성·컴파일 | 영어 이름: 일본어 위키, 손 보정, Wikidata 라벨, 장음 경계용 한자별 읽기, 방위·新 머리 하이픈 판정(열쇠 「일본어|읽기」, 행마다 `split`·`why`, 근거가 모자란 행은 `unsure`로 붙인 채) |
 | `old_hand.json`, `old_history.json`, `n05_fix.json`, `wiki_insert.json`, `wiki_insert_moves.json`, `wiki_insert_reviewed.json`, `wiki_insert_stations.json`, `archive_fix.json` | 생성 | 옛 폐선의 노선·구간 이력, N05 손 대조, 끼워 넣는 옛 역과 옛 자리, 열람 전용 역 |
 | `closed_geometry.json`, `osm_manual.json`, `edge_keys.json` | 생성 | 폐선 경로, OSM 손 선형, 번호 옮김 열쇠 |
 | `map_join.json`, `geometry_exceptions.json`, `invariant_exceptions.json`, `missing_reviewed.json`, `same_stop_confirmed.json`, `removed.json` | 타일·검사 | 지도 선 끝 잇기, 선형·도달성 검사 예외, 빠진 역 판정, 한 정류장 확인, 지운 실체의 사유 |

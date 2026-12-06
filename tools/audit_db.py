@@ -3491,6 +3491,34 @@ for f_ in sorted(_glob.glob(os.path.join(ROOT,'data','overrides','source_patch',
         if (x_['entity_type'],x_['id'],x_['lang'],x_.get('line') or None,x_.get('valid_from') or None,x_.get('valid_to') or None) not in _NK:
             rows.append((x_['id'],x_['lang'],x_.get('text'),x_.get('line'),x_.get('valid_from'),x_.get('valid_to'),os.path.basename(f_)))
 put('K229 이름 보정 행(source_patch/names)이 이름 DB에 없음(쓰이지 않는 보정 행, 확인 목록)',rows,60,'warn')
+# K230·K231 방위·新 머리 판정 표(data/overrides/en_prefix_split.json, 10회차 N06, 사용자 결정 2026-12-06). 머리 뒤가 지명인지는 기계 조건으로 정하지 않고
+# 이름마다 자료로 가린다. 이름 DB의 규칙 영어 행(노드·열람 전용, 출처 rule…)마다 en_rules의 역 이름 규칙을 그 일본어·읽기로 다시 돌려
+# ① 표에 없어 붙여 둔 머리 낱말(K230 경고: 뒤가 지명인지 가려 표에 행을 더할 것) ② 어느 규칙 이름도 찾지 않는 표 행(K231 오류: 죽은 행, 지울 것)을 센다.
+# 같은 일본어·읽기의 공식·위키 등 사람 영어 이름이 있는 낱말은 생성기가 그 이름을 바탕(known)으로 써서 표를 보지 않으므로 K230에서 뺀다
+import en_rules as _enr230
+_T230=_enr230.prefix_table();_T230.read.clear()
+_known230={(_enr230.plainja(j_),_enr230.plainkana(k_)) for j_,k_ in n.execute("""select j.text,j.kana from name e join name j on j.entity_type='node' and j.entity_id=e.entity_id and j.lang='ja'
+ and j.line_id is null and j.valid_to is null and j.valid_from is null where e.entity_type='node' and e.lang='en' and e.source not like 'rule%' and e.source!='ja_as_is'
+ and e.line_id is null and e.valid_to is null and e.valid_from is null and j.kana is not null""")}
+_use230=collections.defaultdict(set);rows=[]
+_al230={r_[0] for r_ in m.execute('select id from archive_line')}
+_TAIL230=(('仮乗降場','かりじょうこうじょう'),('臨時乗降場','りんじじょうこうじょう'),('乗降場','じょうこうじょう'),('仮停車場','かりていしゃじょう'),('仮駅','かりえき'))
+for t_,i_,j_,k_,e_ in n.execute("""select e.entity_type,e.entity_id,j.text,j.kana,e.text from name e join name j on j.entity_type=e.entity_type and j.entity_id=e.entity_id and j.lang='ja'
+ and coalesce(j.line_id,'')=coalesce(e.line_id,'') and coalesce(j.valid_to,'')=coalesce(e.valid_to,'') and coalesce(j.valid_from,'')=coalesce(e.valid_from,'')
+ where e.lang='en' and e.source like 'rule%' and e.entity_type in ('node','archive') and j.kana is not null"""):
+    pj_,pk_=_enr230.plainja(j_),_enr230.plainkana(k_)
+    # 열람 전용 노선 이름(北見鉄道)은 노선 규칙이다. 仮乗降場 등 표식 이름은 바탕 이름의 영어에 표식을 붙인 것이라 바탕 이름으로 본다(컴파일 MARK)
+    if t_=='archive' and i_ in _al230:continue
+    for a_,r_ in _TAIL230:
+        if pj_.endswith(a_) and pk_.endswith(r_) and len(pj_)>len(a_):pj_,pk_=pj_[:-len(a_)],pk_[:-len(r_)];break
+    if not pk_ or pj_[:1] not in '東西南北新':continue
+    _enr230.PREFIX_MISS.clear();_T230.read.clear()
+    # 생성기처럼 규칙 읽기 꼴을 먼저 만들고 그 글자로 꼴 규칙(외래어·〇〇前…)을 씌운다
+    _enr230.fix_station(pj_,pk_,_enr230.station_reading(pk_,pj_),{})
+    for x_ in _T230.read:_use230[x_].add(i_)
+    rows+=[(i_,j_,x_) for x_ in sorted(_enr230.PREFIX_MISS) if tuple(x_.split('|')) not in _known230]
+put('K230 방위·新 머리 판정 표(en_prefix_split.json)에 없어 붙여 둔 규칙 영어 이름(뒤가 지명인지 가려 표에 행을 더할 것)',sorted(set(rows)),40,'warn')
+put('K231 방위·新 머리 판정 표(en_prefix_split.json)에서 어느 규칙 영어 이름도 쓰지 않는 행(지울 것)',[(k_,) for k_ in sorted(_T230) if k_ not in _use230],40)
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]
