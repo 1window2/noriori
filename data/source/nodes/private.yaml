@@ -3027,6 +3027,7 @@
 - {"id": "n_asuwayamakoenguchi_old", "kind": "station", "group": "g_asuwayamakoenguchi_old", "pref": "18"}
 - {"id": "n_hommachidori", "kind": "station", "group": "g_hommachidori", "pref": "18"}
 - {"id": "n_fukui_joshi_daimyomachi", "kind": "station", "group": "g_fukui_joshi_daimyomachi", "pref": "18"}
+- {"id": "n_purattomoru", "kind": "station", "group": "g_purattomoru", "pref": "18"}
 - {"id": "n_fukui_ekimae", "kind": "station", "group": "g_fukui_ekimae", "pref": "18"}
 - {"id": "n_fukui_fukui", "kind": "station", "group": "g_fukui", "pref": "18"}
 - {"id": "n_jinaijoshikoko_old", "kind": "station", "group": "g_jinaijoshikoko_old", "pref": "18"}

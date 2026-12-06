@@ -160,6 +160,7 @@
 - {"route": "r_fujisaki_line_fujisakigu_mae_kami_kumamoto_kumamoto", "node": "n_honmyojiguchi"}
 - {"route": "r_fujisaki_line_fujisakigu_mae_kami_kumamoto_kumamoto", "node": "n_katoshamae"}
 - {"route": "r_fujisaki_line_fujisakigu_mae_kami_kumamoto_kumamoto", "node": "n_uchitsuboi"}
+- {"route": "r_fukubu_line", "node": "n_purattomoru"}
 - {"route": "r_fukuchiyama_line_namaze_dojo", "node": "n_takedao_fukuchiyama"}
 - {"route": "r_fukushima_line", "node": "n_harayashiki"}
 - {"route": "r_fukushima_line", "node": "n_shimoyoshida_fukushima"}

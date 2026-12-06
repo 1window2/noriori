@@ -7548,6 +7548,7 @@
 - {"node": "n_asuwayamakoenguchi_old", "lat": 36.05863, "lon": 136.21532, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_hommachidori", "lat": 36.062139, "lon": 136.217306, "quality": "approx", "source": "wikipedia", "checked": "2026-11-08", "why": "本町通り(福武線) 위키 문서 좌표, 수집 chubu_1-026"}
 - {"node": "n_fukui_joshi_daimyomachi", "lat": 36.063523, "lon": 136.217566, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
+- {"node": "n_purattomoru", "lat": null, "lon": null, "quality": "none", "checked": "2026-11-20", "source": "nopos"}
 - {"node": "n_fukui_ekimae", "lat": 36.06173, "lon": 136.22137, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_fukui_fukui", "lat": 36.062111, "lon": 136.222139, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_jinaijoshikoko_old", "lat": 36.06739, "lon": 136.2179, "quality": "approx", "checked": "2026-11-20", "source": "n02"}

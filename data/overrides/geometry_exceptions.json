@@ -1,5 +1,12 @@
 [
 {
+"node": "n_purattomoru",
+"checks": [
+"nopos"
+],
+"reason": "福武線 臨時 정류장 ぷらっとモール(2001-10-12~10-28): 25 m 안 좌표 근거가 없어 좌표를 두지 않는다(사용자 결정 2026-12-04: 좌표 없는 임시역은 지도에 그리지 않음). (10회차 W6)"
+},
+{
 "edge_key": "l_tsurumi_line|n_hama_kawasaki|n_showa",
 "checks": [
 "ratio"

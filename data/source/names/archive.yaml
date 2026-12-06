@@ -1973,6 +1973,9 @@
 - {"entity_type": "archive", "id": "a_kitagata_jono_nishi_nippon_kitagatashakomae", "lang": "ja", "text": "記念館前", "kana": "きねんかんまえ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_kitagata_jono_nishi_nippon_kitagatashakomae", "lang": "ko", "text": "키넨칸마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_kitagata_jono_nishi_nippon_kitagatashakomae", "lang": "en", "text": "Kinenkan-mae", "source": "rule"}
+- {"entity_type": "archive", "id": "a_murayama", "lang": "ja", "text": "村山", "kana": "むらやま", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_murayama", "lang": "ko", "text": "무라야마", "source": "namuwiki", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_murayama", "lang": "en", "text": "Murayama", "source": "rule"}
 - {"entity_type": "archive", "id": "a_konzoujikashiyabu", "lang": "ja", "text": "金蔵寺樫藪", "kana": "こんぞうじかしやぶ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_konzoujikashiyabu", "lang": "ko", "text": "콘조지카시야부", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_konzoujikashiyabu", "lang": "en", "text": "Konzojikashiyabu", "source": "rule"}
@@ -2345,9 +2348,6 @@
 - {"entity_type": "archive", "id": "a_hirasawa", "lang": "ja", "text": "平沢", "kana": "ひらさわ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_hirasawa", "lang": "ko", "text": "히라사와", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_hirasawa", "lang": "en", "text": "Hirasawa", "source": "rule"}
-- {"entity_type": "archive", "id": "a_purattomoru", "lang": "ja", "text": "ぷらっとモール", "kana": "ぷらっともーる", "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_purattomoru", "lang": "ko", "text": "푸랏토몰", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_purattomoru", "lang": "en", "text": "Puratto Mall", "source": "rule"}
 - {"entity_type": "archive", "id": "a_yagumahigashi_ikeuchicho_takatsuji", "lang": "ja", "text": "立石橋", "kana": null, "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_yagumahigashi_ikeuchicho_takatsuji", "lang": "ko", "text": "立石橋", "source": "ja_as_is", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_yagumahigashi_ikeuchicho_takatsuji", "lang": "en", "text": "立石橋", "source": "ja_as_is"}
