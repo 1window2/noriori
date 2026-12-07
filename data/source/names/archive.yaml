@@ -959,9 +959,9 @@
 - {"entity_type": "archive", "id": "a_keikyu_main_zoshiki_rokugodote", "lang": "ja", "text": "八幡塚", "kana": "はちまんづか", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_keikyu_main_zoshiki_rokugodote", "lang": "ko", "text": "하치만즈카", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_keikyu_main_zoshiki_rokugodote", "lang": "en", "text": "Hachimanzuka", "source": "rule"}
-- {"entity_type": "archive", "id": "a_nakachou", "lang": "ja", "text": "中町", "kana": null, "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_nakachou", "lang": "ko", "text": "中町", "source": "ja_as_is", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_nakachou", "lang": "en", "text": "中町", "source": "ja_as_is"}
+- {"entity_type": "archive", "id": "a_nakachou", "lang": "ja", "text": "中町", "kana": "なかちょう", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_nakachou", "lang": "ko", "text": "나카초", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_nakachou", "lang": "en", "text": "Nakacho", "source": "rule"}
 - {"entity_type": "archive", "id": "a_soujiji", "lang": "ja", "text": "総持寺", "kana": "そうじじ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_soujiji", "lang": "ko", "text": "소지지", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_soujiji", "lang": "en", "text": "Sojiji", "source": "rule"}
@@ -1457,9 +1457,9 @@
 - {"entity_type": "archive", "id": "a_amagi_line_nishi_nippon_miyanojin_third", "lang": "ja", "text": "寺町", "kana": "てらまち", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_amagi_line_nishi_nippon_miyanojin_third", "lang": "ko", "text": "테라마치", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_amagi_line_nishi_nippon_miyanojin_third", "lang": "en", "text": "Teramachi", "source": "rule"}
-- {"entity_type": "archive", "id": "a_amagi_line_nishi_nippon_miyanojin_seventh", "lang": "ja", "text": "通三丁目", "kana": null, "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_amagi_line_nishi_nippon_miyanojin_seventh", "lang": "ko", "text": "通三丁目", "source": "ja_as_is", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_amagi_line_nishi_nippon_miyanojin_seventh", "lang": "en", "text": "通三丁目", "source": "ja_as_is"}
+- {"entity_type": "archive", "id": "a_amagi_line_nishi_nippon_miyanojin_seventh", "lang": "ja", "text": "通三丁目", "kana": "とおりさんちょうめ", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_amagi_line_nishi_nippon_miyanojin_seventh", "lang": "ko", "text": "토리산초메", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_amagi_line_nishi_nippon_miyanojin_seventh", "lang": "en", "text": "Tori 3-chome", "source": "rule"}
 - {"entity_type": "archive", "id": "a_amagi_line_nishi_nippon_miyanojin_sixth", "lang": "ja", "text": "順光寺前", "kana": "じゅんこうじまえ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_amagi_line_nishi_nippon_miyanojin_sixth", "lang": "ko", "text": "준코지마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_amagi_line_nishi_nippon_miyanojin_sixth", "lang": "en", "text": "Junkoji-mae", "source": "rule"}
