@@ -1913,9 +1913,9 @@
 - {"entity_type": "archive", "id": "a_wakayamaguchi_kitajima_branch", "lang": "ja", "text": "和歌山口", "kana": "わかやまぐち", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_wakayamaguchi_kitajima_branch", "lang": "ko", "text": "와카야마구치", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_wakayamaguchi_kitajima_branch", "lang": "en", "text": "Wakayamaguchi", "source": "rule"}
-- {"entity_type": "archive", "id": "a_densha_line_niigata_higashisekiya_third", "lang": "ja", "text": "監督署小路", "kana": null, "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_densha_line_niigata_higashisekiya_third", "lang": "ko", "text": "監督署小路", "source": "ja_as_is", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_densha_line_niigata_higashisekiya_third", "lang": "en", "text": "監督署小路", "source": "ja_as_is"}
+- {"entity_type": "archive", "id": "a_densha_line_niigata_higashisekiya_third", "lang": "ja", "text": "監督署小路", "kana": "かんとくしょこうじ", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_densha_line_niigata_higashisekiya_third", "lang": "ko", "text": "칸토쿠쇼코지", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_densha_line_niigata_higashisekiya_third", "lang": "en", "text": "Kantokushokoji", "source": "rule"}
 - {"entity_type": "archive", "id": "a_densha_line_niigata_higashisekiya_sixth", "lang": "ja", "text": "白山", "kana": "はくさん", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_densha_line_niigata_higashisekiya_sixth", "lang": "ko", "text": "하쿠산", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_densha_line_niigata_higashisekiya_sixth", "lang": "en", "text": "Hakusan", "source": "rule"}
