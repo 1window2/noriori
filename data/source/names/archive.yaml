@@ -1907,9 +1907,9 @@
 - {"entity_type": "archive", "id": "a_shokin_nonoichi_hokuriku_fourth", "lang": "ja", "text": "米泉", "kana": "よないずみ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_shokin_nonoichi_hokuriku_fourth", "lang": "ko", "text": "요나이즈미", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_shokin_nonoichi_hokuriku_fourth", "lang": "en", "text": "Yonaizumi", "source": "rule"}
-- {"entity_type": "archive", "id": "a_shokin_nonoichi_hokuriku_second", "lang": "ja", "text": "押野丸木", "kana": null, "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_shokin_nonoichi_hokuriku_second", "lang": "ko", "text": "押野丸木", "source": "ja_as_is", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_shokin_nonoichi_hokuriku_second", "lang": "en", "text": "押野丸木", "source": "ja_as_is"}
+- {"entity_type": "archive", "id": "a_shokin_nonoichi_hokuriku_second", "lang": "ja", "text": "押野丸木", "kana": "おしのまるき", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_shokin_nonoichi_hokuriku_second", "lang": "ko", "text": "오시노마루키", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_shokin_nonoichi_hokuriku_second", "lang": "en", "text": "Oshinomaruki", "source": "rule"}
 - {"entity_type": "archive", "id": "a_wakayamaguchi_kitajima_branch", "lang": "ja", "text": "和歌山口", "kana": "わかやまぐち", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_wakayamaguchi_kitajima_branch", "lang": "ko", "text": "와카야마구치", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_wakayamaguchi_kitajima_branch", "lang": "en", "text": "Wakayamaguchi", "source": "rule"}
@@ -2303,9 +2303,9 @@
 - {"entity_type": "archive", "id": "a_akiha_shin_fukuroi_fukuroicho", "lang": "ja", "text": "宮本町", "kana": "みやもとちょう", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_akiha_shin_fukuroi_fukuroicho", "lang": "ko", "text": "미야모토초", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_akiha_shin_fukuroi_fukuroicho", "lang": "en", "text": "Miyamotocho", "source": "rule"}
-- {"entity_type": "archive", "id": "a_akiha_shimoyamanashi_yamanashi", "lang": "ja", "text": "金屋敷", "kana": null, "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_akiha_shimoyamanashi_yamanashi", "lang": "ko", "text": "金屋敷", "source": "ja_as_is", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_akiha_shimoyamanashi_yamanashi", "lang": "en", "text": "金屋敷", "source": "ja_as_is"}
+- {"entity_type": "archive", "id": "a_akiha_shimoyamanashi_yamanashi", "lang": "ja", "text": "金屋敷", "kana": "かなやしき", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_akiha_shimoyamanashi_yamanashi", "lang": "ko", "text": "카나야시키", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_akiha_shimoyamanashi_yamanashi", "lang": "en", "text": "Kanayashiki", "source": "rule"}
 - {"entity_type": "archive", "id": "a_akiha_ichiba_akiha_tenno", "lang": "ja", "text": "高平山", "kana": "たかひらさん", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_akiha_ichiba_akiha_tenno", "lang": "ko", "text": "타카히라산", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_akiha_ichiba_akiha_tenno", "lang": "en", "text": "Takahirasan", "source": "rule"}

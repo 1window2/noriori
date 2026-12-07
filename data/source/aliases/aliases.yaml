@@ -3064,6 +3064,7 @@
 - {"entity_type": "line", "id": "l_kato_line", "lang": "ja", "text": "長野電鉄木島線", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kami_nuttari", "lang": "ja", "text": "上沼垂", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_higashi_isahaya", "lang": "ja", "text": "東諌早", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_kashimagawa", "lang": "ja", "text": "鹿島川専用乗継場", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_komaino_junction", "lang": "ja", "text": "駒井野分岐点", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_hakodate_arena_mae", "lang": "ja", "text": "函館アリーナ前", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_cross_bay_mae", "lang": "ja", "text": "クロスベイ前", "kind": "noritsubushi"}

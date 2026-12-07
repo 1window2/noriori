@@ -14611,7 +14611,9 @@
 - {"entity_type": "node", "id": "n_keisei_usui_old", "lang": "ja", "text": "京成臼井（旧）", "kana": "けいせいうすい", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_keisei_usui_old", "lang": "ko", "text": "케이세이우스이(구)", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_keisei_usui_old", "lang": "en", "text": "Keisei-Usui (old)", "source": "wikidata"}
-- {"entity_type": "node", "id": "n_kashimagawa", "lang": "ja", "text": "鹿島川専用乗継場", "source": "wikipedia"}
+- {"entity_type": "node", "id": "n_kashimagawa", "lang": "ja", "text": "佐倉・臼井中間仮駅", "kana": "さくら・うすいちゅうかんかりえき", "source": "hand", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_kashimagawa", "lang": "ko", "text": "사쿠라우스이츄칸카리에키", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_kashimagawa", "lang": "en", "text": "Sakurausuichukankari-eki", "source": "rule"}
 - {"entity_type": "node", "id": "n_keisei_sakura", "lang": "ja", "text": "京成佐倉", "kana": "けいせいさくら", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_keisei_sakura", "lang": "ko", "text": "케이세이사쿠라", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_keisei_sakura", "lang": "en", "text": "Keisei-Sakura", "source": "official"}
