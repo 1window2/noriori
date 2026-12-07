@@ -256,8 +256,9 @@ only_db=[];only_nb=dict(NP);ok=0
 for k,v in DP.items():
     for p,q in v:
         d=round(abs(q['km_cum']-p['km_cum']),1);hit=None
-        for a in names(p['node_id']):
-            for b in names(q['node_id']):
+        # 이름 모음(set)은 실행마다 차례가 달라 어느 쌍을 지우는지가 흔들렸다(E13 大和八木). 정렬해 돈다 (10-2회차)
+        for a in sorted(names(p['node_id'])):
+            for b in sorted(names(q['node_id'])):
                 f=frozenset((a,b))
                 if f in NP and any(abs(z-d)<=.11 for z in NP[f]):hit=f
         if hit is None:only_db.append((k,nn(p['node_id']),nn(q['node_id']),d))
@@ -1369,8 +1370,9 @@ for i_ in pos:
 def m_samename(names_,pt,km=3.0):
     """같은 이름(넓은 표기 맞춤, 「…前」 붙음 포함) 노드가 km 안에 있으면 그 노드"""
     ks={m_nz2(x) for x in names_};ks|={k+'前' for k in ks}|{k[:-1] for k in ks if k.endswith('前')}
-    for k in ks:
-        for i_ in M_N2.get(k,()):
+    # 표기 모음(set)을 정렬해 돈다. 실행마다 고르는 노드가 달라졌다(K100d 糖平) (10-2회차)
+    for k in sorted(ks):
+        for i_ in sorted(M_N2.get(k,())):
             if hav(pos[i_],pt)<km:return i_
     return None
 # 열람 전용 노선이 덮는 N05 역: 열람 전용 노선 이름 핵심(끝 「線」 뗌)이 N05 사업자+노선 이름에 들고, 다는 역(at)이 있으면 40km 안, 없으면 핵심이 세 글자 넘거나 판정표에 노선 짝이 있을 때
@@ -1620,7 +1622,8 @@ def _ltext(l):
     return _TXT[l]
 def _near(txt,nms,sts):
     # 상대 노선 이름 앞뒤 80자 안에 직통 낱말이 있고, 그 앞뒤 200자 안에 그 역 이름(같은 역 묶음 노드 이름)도 나올 때
-    for nm_ in nms:
+    # 노선 이름 모음(set)을 정렬해 돈다. 실행마다 잘라 낸 본문이 달라졌다(K142) (10-2회차)
+    for nm_ in sorted(nms):
         for q in re.finditer(re.escape(nm_),txt):
             w_=txt[max(0,q.start()-80):q.end()+80]
             if not _KW.search(w_):continue

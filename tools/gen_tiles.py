@@ -53,13 +53,14 @@ def on_line(nodes,lat,lon):
     # 옮긴 역(野内와 野内（旧）)처럼 한 묶음에 지금 역과 옛 역이 함께 있으면 지금 역 자리에 그린다. 옛 역 선이 지금 선과 겹치면 옛 자리로 튄다
     now=[n for n in nodes if span.get(n,(None,''))[1]=='9999']
     if now:nodes=now;lat,lon=pos[nodes[0]] if nodes[0] in pos else (lat,lon)
-    edges=[(n,e) for n in nodes if n in pos for e in at[n] if e in geo or e in osm]
+    # 칸·노선 모음(set)은 문자열 해시 차례라 실행마다 돈다. 아래 합(sum)의 더하는 차례가 바뀌면 반올림 경계에서 고르는 점이 달라져 rail.pmtiles가 흔들렸다(忠節). 정렬해 돈다 (10-2회차)
+    edges=[(n,e) for n in nodes if n in pos for e in sorted(at[n]) if e in geo or e in osm]
     cur=[x for x in edges if life.get(x[1],(None,None))[1]=='ongoing']
     per={}
     for n,e in cur or edges:
         hit=nearest(*pos[n],(geo.get(e) or osm[e])['coords'])+(e in osm,)
         # 같은 노선에 묶음의 여러 노드가 있으면(土居下와 土居下（仮）) 대표 노드의 자리를 쓴다
-        for l in lines_of[e]:
+        for l in sorted(lines_of[e]):
             if l not in per or (n==nodes[0])>(per[l][4]==nodes[0]) or ((n==nodes[0])==(per[l][4]==nodes[0]) and hit<per[l][:4]):per[l]=hit+(n,)
     near=[p for p in per.values() if p[0]<=SNAP_KM]
     if not near:

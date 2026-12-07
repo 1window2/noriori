@@ -801,7 +801,7 @@ _attr_by=collections.defaultdict(list)
 for a_ in attr:_attr_by[a_['edge_id']].append(a_)
 _s2c=[];_drop=set();_adrop=set();_reloc_keep=[]
 # 운휴 중 이설해 계승한 칸(常磐線 駒ヶ嶺–浜吉田 2011→2016): 폐지 사유가 이설이고, 칸 끝 노드의 이전처 새 역이 그 칸이 닫힌 날(법적 폐지일)에 열렸으면
-# 당기지 않고 운휴로 남긴다. 옛 역은 새 역 개업 전날까지 운휴로 보이고 기록은 마지막 운행일까지만이다 (설계 audit5-relocation-successor-design.md, 사용자 결정 2026-11-24)
+# 당기지 않고 운휴로 남긴다. 옛 역은 새 역 개업 전날까지 운휴로 보이고 기록은 마지막 운행일까지만이다 (설계 audit9-relocation-during-suspension-design.md, 사용자 결정 2026-11-24)
 # 일반 규칙 (9회차, 설계 audit9-relocation-during-suspension-design.md): 닫는 사건의 사유는 묻지 않는다. 이전 쌍(옛 O → 새 N, 이전일 d)에서 O에 닿는 칸이
 #   ① 운휴 행으로 d에 닫혔거나(가), s에 바로 닫혔지만 법적 폐지일이 d이거나 N에 닿는 같은 노선 칸이 [s, d) 운휴였다가 d에 다시 열렸고(나: 羽田空港 1991·夕張 1990, 아래에서 운휴 행을 만들어 준다)
 #   ② 칸의 다른 끝이 이전 뒤에도 살아 있으면(N, 같은 날 옮긴 다른 옛 노드, d에 영업 중인 칸이 닿는 노드) 계승된 칸이라 d까지 운휴로 남긴다(사유 relocated).

@@ -2037,6 +2037,12 @@ for n in nodes.values():
         for k in g_:
             # 첫 옛 이름이 1950년 전에 시작하면 처음부터의 이름으로 본다. 그 앞에 지금 이름이 끼면 같은 이름의 다른 역과 겹친다 (三次: 備後十日市 1933~)
             if prev is None and k['f'] and k['src']!='hand' and lohi(k['f'])[1]<FLOOR:k['f']=None
+            # 바로 앞 행과 같은 옛 이름이고 사이에 다른 이름이 없으면(시작이 없거나 앞 행 끝 이전에 시작) 같은 기간을 두 출처가 다른 끝으로 적은 것이다. 한 행으로 합치고
+            # 끝은 출처 순(손 > 위키 > N05, 같으면 뒤 행)으로 고른다. 草津町이 위키 「1950年」과 손 [1952-03-01..1954-12-31]으로 1950에서 두 행으로 갈렸다 (10-2회차 2026-12-08)
+            if prev is not None and _rk(prev['old'])==_rk(k['old']) and (not k['f'] or lohi(k['f'])[0]<=lohi(prev['to'])[1]):
+                rn_stat['same_name_joined']+=1
+                if SRC_RANK[k['src']]<=SRC_RANK[prev['src']]:k['f']=prev['f'];out_.remove(prev);out_.append(k);prev=k
+                continue
             if prev is not None and (not k['f'] or lohi(k['f'])[0]<lohi(prev['to'])[0]):k['f']=prev['to']
             if k['f'] and (k['f']==k['to'] or lohi(k['f'])[0]>lohi(k['to'])[1]):rn_stat['empty']+=1;continue
             out_.append(k);prev=k

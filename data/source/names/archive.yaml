@@ -3822,7 +3822,7 @@
 - {"entity_type": "archive", "id": "a_hamamatsu_electric_railway_nakanomachi_line", "lang": "ko", "text": "하마마츠 전기철도 나카노마치선", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_hamamatsu_electric_railway_nakanomachi_line", "lang": "en", "text": "Hamamatsu Electric Railway Nakanomachi Line", "source": "rule"}
 - {"entity_type": "archive", "id": "a_nisengonennihonkokusaihakurankaikyokaiaichikyuhaku_line", "lang": "ja", "text": "2005年日本国際博覧会協会愛・地球博線", "kana": "にせんごねんにほんこくさいはくらんかいきょうかいあい・ちきゅうはくせん", "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_nisengonennihonkokusaihakurankaikyokaiaichikyuhaku_line", "lang": "ko", "text": "니센고넨니혼코쿠사이하쿠란카이쿄카이아이치큐하쿠선", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_nisengonennihonkokusaihakurankaikyokaiaichikyuhaku_line", "lang": "ko", "text": "니센고넨니혼코쿠사이하쿠란카이쿄카이아이·치큐하쿠선", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_nisengonennihonkokusaihakurankaikyokaiaichikyuhaku_line", "lang": "en", "text": "Nisengonennihonkokusaihakurankaikyokaiaichikyuhaku Line", "source": "rule"}
 - {"entity_type": "archive", "id": "a_meitetsukoromo_line", "lang": "ja", "text": "名鉄挙母線", "kana": "めいてつころもせん", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_meitetsukoromo_line", "lang": "ko", "text": "메이테츠코로모선", "source": "rule", "checked": "2026-11-20"}

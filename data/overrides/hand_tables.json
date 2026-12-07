@@ -5,10 +5,10 @@
    "설명": "선로가 이어졌는지 근거가 없어 판정을 미룬 역. 화면은 환승이고 감사 K01은 경고로만 낸다. 근거가 나오면 THROUGH나 JUNCTION_NOT으로 옮긴다",
    "쓰는 곳": "tools/audit_db.py",
    "값": [
-    {"a": "l_odawarashinai_line", "b": "l_hakone_tozan_train", "at": "n_odawara_odakyu_hakone", "why": "배선 근거를 찾지 못해 이음인지 아닌지 정하지 못함. 화면에서는 환승 (docs/research/audit8-open.csv L)"},
-    {"a": "l_odawarashinai_line", "b": "l_hakone_tozan_train", "at": "n_hakone_itabashi", "why": "배선 근거를 찾지 못해 이음인지 아닌지 정하지 못함. 화면에서는 환승 (docs/research/audit8-open.csv L)"},
-    {"a": "l_yagyubashi_branch_line", "b": "l_atsumi_line", "at": "n_yagyu_bashi", "why": "배선 근거를 찾지 못해 이음인지 아닌지 정하지 못함. 화면에서는 환승 (docs/research/audit8-open.csv L)"},
-    {"a": "l_shizuoka_shimizu_line", "b": "l_shizuokashinai_line", "at": "n_shin_shizuoka", "why": "배선 근거를 찾지 못해 이음인지 아닌지 정하지 못함. 화면에서는 환승 (docs/research/audit8-open.csv L)"}
+    {"a": "l_odawarashinai_line", "b": "l_hakone_tozan_train", "at": "n_odawara_odakyu_hakone", "why": "배선 근거를 찾지 못해 이음인지 아닌지 정하지 못함. 화면에서는 환승 (docs/research/audit9-open.csv L)"},
+    {"a": "l_odawarashinai_line", "b": "l_hakone_tozan_train", "at": "n_hakone_itabashi", "why": "배선 근거를 찾지 못해 이음인지 아닌지 정하지 못함. 화면에서는 환승 (docs/research/audit9-open.csv L)"},
+    {"a": "l_yagyubashi_branch_line", "b": "l_atsumi_line", "at": "n_yagyu_bashi", "why": "배선 근거를 찾지 못해 이음인지 아닌지 정하지 못함. 화면에서는 환승 (docs/research/audit9-open.csv L)"},
+    {"a": "l_shizuoka_shimizu_line", "b": "l_shizuokashinai_line", "at": "n_shin_shizuoka", "why": "배선 근거를 찾지 못해 이음인지 아닌지 정하지 못함. 화면에서는 환승 (docs/research/audit9-open.csv L)"}
    ]
   },
   "NODE_PREF": {

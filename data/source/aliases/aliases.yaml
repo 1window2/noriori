@@ -1774,7 +1774,6 @@
 - {"entity_type": "node", "id": "n_danbara_1_chome", "lang": "ja", "text": "大畑町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_danbara_1_chome", "lang": "ja", "text": "段原大畑町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kusatsu_hiroden", "lang": "ja", "text": "草津町", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_kusatsu_hiroden", "lang": "ja", "text": "草津町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kusatsuminami", "lang": "ja", "text": "荒手", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kusatsuminami", "lang": "ja", "text": "中央魚市場前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shoko_center_iriguchi", "lang": "ja", "text": "井口病院前", "kind": "old_title"}

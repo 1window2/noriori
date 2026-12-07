@@ -16915,7 +16915,7 @@ null
 {"id": "r8-rn-b", "round": 8, "cause": null, "kind": "name", "node": "n_nagaokakyo", "text": "神足", "valid_from": null, "valid_to": "1995-09-01"},
 {"id": "r8-rn-c", "round": 8, "cause": null, "kind": "name", "node": "n_tobetsu", "text": "石狩当別", "valid_from": null, "valid_to": "2022-03-12"},
 {"id": "r8-rn-d", "round": 8, "cause": null, "kind": "name", "node": "n_myokenguchi", "text": "能勢妙見口", "valid_from": "1965-04-01", "valid_to": "1965-07-01"},
-{"id": "r8-rn-e", "round": 8, "cause": null, "kind": "name", "node": "n_senbabashi", "text": "塩屋町", "valid_from": null, "valid_to": "1981-XX-XX"},
+{"id": "r8-rn-e", "round": 8, "cause": null, "kind": "name", "node": "n_senbabashi", "text": "塩屋町", "valid_from": null, "valid_to": "[1969-04-XX..1975-11-16]", "basis": "10-2회차 2026-12-08(연구 원자료 audit10-2/RA_dates2): 1969-04 잡지 「塩屋町」, 1975-11-16 사진 「洗馬橋」. 전 기대값 1981-XX-XX"},
 {"id": "r8-rn-f", "round": 8, "cause": null, "kind": "name", "node": "n_nishi_15_chome", "text": "交通局前", "valid_from": "1958-07-01", "valid_to": "1982-11-01"},
 {"id": "r8-en-a", "round": 8, "cause": null, "kind": "nodename", "node": "n_yakuri_tozan_guchi", "lang": "en", "text": "Yakuri Cablecar"},
 {"id": "r8-rn2-a", "round": 8, "cause": null, "kind": "name", "node": "n_karashimacho", "text": "東辛島町", "valid_from": null, "valid_to": "1959-04-01"},
@@ -17282,7 +17282,7 @@ null
 {"id": "r8-r9-330", "round": 8, "cause": null, "kind": "name", "node": "n_kodomonokuni_meitetsu", "text": "洲崎", "valid_from": "1974-10-10", "valid_to": "1976-10-10", "line": null, "same_as": ["chubu_1-004"]},
 {"id": "r8-r9-331", "round": 8, "cause": null, "kind": "name", "node": "n_koshiengobancho", "text": "甲子園六番町", "valid_from": null, "valid_to": "[1950-01-01..1957-12-31]", "line": null},
 {"id": "r8-r9-332", "round": 8, "cause": null, "kind": "name", "node": "n_koshiensambancho", "text": "甲子園五番町", "valid_from": null, "valid_to": "[1950-01-01..1957-12-31]", "line": null},
-{"id": "r8-r9-333", "round": 8, "cause": null, "kind": "name", "node": "n_kusatsu_hiroden", "text": "草津町", "valid_from": "1950-XX-XX", "valid_to": "[1952-03-01..1954-12-31]", "line": null},
+{"id": "r8-r9-333", "round": 8, "cause": null, "kind": "name", "node": "n_kusatsu_hiroden", "text": "草津町", "valid_from": null, "valid_to": "[1952-03-01..1954-12-31]", "line": null, "basis": "10-2회차 2026-12-08(연구 원자료 audit10-2/RA_dates2): 같은 옛 이름이 사이 이름 없이 두 행(위키 ~1950 / 손 1950~)으로 갈리던 것을 한 행으로. 전 기대값 시작 1950-XX-XX"},
 {"id": "r8-r9-336", "round": 8, "cause": null, "kind": "name", "node": "n_nakamikage", "text": "御影", "valid_from": null, "valid_to": "[1950-01-01..1952-12-31]", "line": null},
 {"id": "r8-r9-337", "round": 8, "cause": null, "kind": "name", "node": "n_namidabashi", "text": "郡元", "valid_from": null, "valid_to": "1959-10-01", "line": null},
 {"id": "r8-r9-338", "round": 8, "cause": null, "kind": "name", "node": "n_namikicho", "text": "岡南藤田", "valid_from": "1960-08-01", "valid_to": "1978-04-01", "line": null},
@@ -17720,7 +17720,7 @@ null
 "node": "n_arakawa_nichome",
 "lang": "en",
 "text": "Mikawashima",
-"valid_to": "1961-XX-XX",
+"valid_to": "[1961-10-31..1961-12-31]",
 "basis": "옛 이름 三河島(~1961)도 같은 규칙(전에는 Mikawa-Shima). 9회차 N04"
 },
 {
@@ -18058,6 +18058,12 @@ null
 {"id": "r10-2-name-shinden-end", "cause": "10-2-I", "kind": "name", "node": "n_shinden_kagoshima_city", "text": "神田", "valid_to": "2015-05-01", "basis": "10-2회차 2026-12-07(연구 원자료 audit10-2/RC_conflicts·RA_dates): 결정 I: 鹿児島市交通局 공지 2015-05-01", "round": 10},
 {"id": "r10-2-name-kurobegozen-end", "cause": "10-2-I", "kind": "name", "node": "n_kurobedaira", "text": "黒部御前", "valid_to": "1970-07-01", "basis": "10-2회차 2026-12-07(연구 원자료 audit10-2/RC_conflicts·RA_dates): 결정 I: 『鉄道ピクトリアル』1970-09 「7月1日から黒部平駅と改称」", "round": 10},
 {"id": "r10-2-name-minamisakkuru-end", "cause": "10-2-I", "kind": "name", "node": "n_teshiogawa_onsen", "text": "南咲来", "valid_to": "1981-07-01", "basis": "10-2회차 2026-12-07(연구 원자료 audit10-2/RC_conflicts·RA_dates): 결정 I: 위키(音威子府村史 출전) 1981-07-01 + 1981 출판물 달 일치", "round": 10},
-{"id": "r10-2-name-kitamisake-start", "cause": "10-2-I", "kind": "name", "node": "n_takasagocho", "text": "北味酒", "valid_from": "1952-08-01", "valid_to": "1967-01-01", "basis": "10-2회차 2026-12-07(연구 원자료 audit10-2/RC_conflicts·RA_dates): 결정 I: 위키(『伊予鉄が走る街 今昔』 출전) 1952-08-01 + 사사 달 일치", "round": 10}
+{"id": "r10-2-name-kitamisake-start", "cause": "10-2-I", "kind": "name", "node": "n_takasagocho", "text": "北味酒", "valid_from": "1952-08-01", "valid_to": "1967-01-01", "basis": "10-2회차 2026-12-07(연구 원자료 audit10-2/RC_conflicts·RA_dates): 결정 I: 위키(『伊予鉄が走る街 今昔』 출전) 1952-08-01 + 사사 달 일치", "round": 10},
+{"id": "r10-2-name-mikawashima8-end", "cause": "10-2-J", "kind": "name", "node": "n_arakawa_nanachome", "text": "三河島八丁目", "valid_to": "[1961-10-31..1961-12-31]", "basis": "10-2회차 2026-12-08(연구 원자료 audit10-2/RA_dates2): 날짜 좁힘 町名 施行 1961-10-31(区勢概要·東京都市計画図) ~ 위키·N05 1961", "round": 10},
+{"id": "r10-2-name-mikawashima-end", "cause": "10-2-J", "kind": "name", "node": "n_arakawa_nichome", "text": "三河島", "valid_to": "[1961-10-31..1961-12-31]", "basis": "10-2회차 2026-12-08(연구 원자료 audit10-2/RA_dates2): 날짜 좁힘 町名 施行 1961-10-31 ~ 위키·N05 1961", "round": 10},
+{"id": "r10-2-name-mikawashima2-end", "cause": "10-2-J", "kind": "name", "node": "n_arakawakuyakushomae", "text": "三河島二丁目", "valid_to": "[1961-10-31..1961-12-31]", "basis": "10-2회차 2026-12-08(연구 원자료 audit10-2/RA_dates2): 날짜 좁힘 町名 施行 1961-10-31 ~ 위키·N05 1961", "round": 10},
+{"id": "r10-2-name-ichibancho-end", "cause": "10-2-J", "kind": "name", "node": "n_okaido", "text": "一番町", "valid_to": "[1967-01-01..1967-03-20]", "basis": "10-2회차 2026-12-08(연구 원자료 audit10-2/RA_dates2): 날짜 좁힘 『鉄道ピクトリアル』1967-04 뉴스란 「一番町→大街道」", "round": 10},
+{"id": "r10-2-name-machiya1-end", "cause": "10-2-J", "kind": "name", "node": "n_machiya_ekimae", "text": "町屋一丁目", "valid_to": "[1974-08-XX..1975-12-XX]", "basis": "10-2회차 2026-12-08(연구 원자료 audit10-2/RA_dates2): 날짜 좁힘 1974-11 잡지 「町屋一丁目」, 1975-12 사진 「町屋駅前」(전 1977-XX-XX)", "round": 10},
+{"id": "r10-2-name-inokuchi-end", "cause": "10-2-J", "kind": "name", "node": "n_inokuchi_hiroden", "text": "井ノ口", "valid_to": "[1965-03-07..2026-11-20]", "basis": "10-2회차 2026-12-08(연구 원자료 audit10-2/RA_dates2): 날짜 좁힘 1965-03-06 촬영 「井ノ口付近」·1965-07 본문 「井ノ口」(전 [1965-01-01..2026-11-20])", "round": 10}
 ]
 }

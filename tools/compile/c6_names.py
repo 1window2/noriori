@@ -272,7 +272,7 @@ print('노선에 서지 않는 노드의 노선 한정 이름 뺌',len(_LUN),_LU
 # 그 역의 마지막 정차 날(노선 끝·정차 끝 가운데 이른 날의 전날)에 쓰던 옛 이름이 지금 이름과 다르면 기간 없는 노선 한정 이름으로 둔다(越美南線 美濃立花·美濃関, 神岡線 神岡口, 能登線 真脇, 会津線 会津高原).
 # 노선 한정 이름은 기본 기간 이름보다 앞서므로(§14.2) 그대로 두면 그 노선 영업 중의 다른 옛 이름(美濃立花 전의 板取口)을 가린다. 그래서 그 노선 정차 기간에 걸친
 # 다른 기간 이름은 같은 기간의 노선 한정 기간 행으로 함께 둔다(노선 고유 + 날짜가 가장 앞섬). 기간 이름이 없는 틈은 지금 이름이 그때 이름이라 그 틈도 노선 한정 기간 행으로 둔다.
-# 한국어·영어는 그 기간의 기본 행(나무위키·규칙, 읽기가 없으면 「(당시 …)」 병기) 그대로 옮긴다. 읽기가 없는 옛 이름은 일본어 행을 일본어 표기 그대로(ja_as_is)로 둔다
+# 한국어·영어는 그 기간의 기본 행(나무위키·규칙) 그대로 옮긴다. 읽기가 없는 옛 이름은 일본어 행을 일본어 표기 그대로(ja_as_is)로 둔다
 # (3회차 chubu_1-018·chubu_2-20·tohoku_1-018, 9회차 N 설계 판단: 감사 K14는 노선 한정 기간 행으로 덮인 옛 이름을 가림으로 보지 않는다)
 def _p_rng(x):
     return (lohi(x.get('valid_from'))[0] or '0000-01-01') if x.get('valid_from') else '0000-01-01',(lohi(x['valid_to'])[0] or '9999-12-31') if x.get('valid_to') not in (None,'ongoing') else '9999-12-31'
@@ -320,7 +320,7 @@ def _last_line_names():
         for lg in ('ja','ko','en'):
             y=h if lg=='ja' else next((x for x in per[n_] if x['lang']==lg and (x.get('valid_from'),x.get('valid_to'))==hk_),None)
             if not y:break
-            # 읽기 없는 옛 이름의 한국어·영어 병기 「지금 이름 (당시 옛 표기)」는 병기 규칙 행(출처 rule) 그대로 옮긴다
+            # 「지금 이름 (당시 옛 표기)」 병기는 10회차 조사 4차에 없앴다(감사 I091이 다시 생기면 막음). 아래 검사는 그 꼴이 없어 늘 거짓이다
             _then_=lg!='ja' and re.search(r' \((당시|then) .+\)$',y['text'] or '')
             rows.append(dict(entity_type='node',id=n_,lang=lg,text=y['text'],kana=y.get('kana') if lg=='ja' else None,reading_source=y.get('reading_source') if lg=='ja' and y.get('kana') else None,source=(y.get('source') if _then_ else 'rule:line_last_name' if lg!='ja' or y.get('kana') else 'ja_as_is'),line=l_))
         if len(rows)<3:miss.append((l_,n_,h['text']));continue
@@ -350,7 +350,7 @@ _LLN_COL=[]
 _LLN,_LLN_MISS,_LLN_CP=_last_line_names() if LLN_ON else ([],[],0)
 names.extend(_LLN)
 # 끝난 노선 계통의 이름(양 끝 역 이름)도 그 노선 마지막 날 이름으로 다시 잇는다 (丸岡線 本丸岡～西長田, 지금 이름 西長田ゆりの里가 아님)
-# 읽기 없는 옛 이름의 병기(「(당시 …)」)는 계통 이름에 쓰지 않고 지금 이름으로 잇는다
+# 계통 이름은 노선 전용 지금 이름으로 잇는다(없앤 「(당시 …)」 병기 꼴은 거른다, I091이 그 꼴이 생기면 막음)
 _lln={(x['id'],x['line'],x['lang']):x['text'] for x in names if x['entity_type']=='node' and x.get('line') and not x.get('valid_from') and not x.get('valid_to') and not re.search(r' \((당시|then) .+\)$',x['text'] or '')}
 _llk={(x['id'],x['line']):x.get('kana') for x in names if x['entity_type']=='node' and x.get('line') and x['lang']=='ja' and not x.get('valid_from') and not x.get('valid_to')}
 _cur_n={(x['id'],x['lang']):x['text'] for x in names if x['entity_type']=='node' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
