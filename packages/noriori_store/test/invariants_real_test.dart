@@ -321,7 +321,8 @@ void main() {
     Future<String?> on(String node, String date) async => (await reader.nodeNamesFor([(ids: [node], lineId: null, date: date)])).single[node];
     // (역, 옛 이름의 마지막 날, 옛 이름, 뒤 이름). 끝이 「그해 이후」「그날 이전」처럼 넓은 범위다
     const cases = [
-      ('n_inokuchi_hiroden', '1964-12-31', '井ノ口', '井口'),
+      // 井ノ口: 1965-03-06 촬영 사진 설명까지 井ノ口라 넓은 범위 시작을 1965-03-07로 늦춤 (10-2회차 개칭일 조사)
+      ('n_inokuchi_hiroden', '1965-03-06', '井ノ口', '井口'),
       ('n_kitsunegasaki', '1984-12-31', '狐ヶ崎ヤングランド前', '狐ヶ崎'),
       ('n_daikomae', '1950-12-31', '成田山前', '大高前'),
       // 膝森: 위키 「1970年以前」 끝을 같은 이름 N05 연 범위 [1969..1970]로 좁힘 (10회차 F2)
