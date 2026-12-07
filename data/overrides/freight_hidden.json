@@ -20,6 +20,8 @@
      0.3,
      {
       "name": "真珠港",
+      "kana": "しんじゅこう",
+      "kana_why": "읽기 しんじゅこう: ja.wikipedia 真珠港駅 (2026-12-07 열람) 「真珠港駅（しんじゅこうえき）」 (https://ja.wikipedia.org/wiki/真珠港駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.1195 「真珠港 しんじゅこう」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 24,
       "pos": [
        34.306222,
@@ -76,6 +78,8 @@
      1.5,
      {
       "name": "天寧",
+      "kana": "てんねい",
+      "kana_why": "읽기 てんねい: ja.wikipedia 天寧駅 (2026-12-07 열람) 「天寧駅（てんねいえき）」 (https://ja.wikipedia.org/wiki/天寧駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2679 「天寧 てんねい」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 1
      }
     ]
@@ -117,6 +121,8 @@
      1.2,
      {
       "name": "浜厚岸",
+      "kana": "はまあっけし",
+      "kana_why": "읽기 はまあっけし: ja.wikipedia 浜厚岸駅 (2026-12-07 열람) 「浜厚岸駅（はまあっけしえき）」 (https://ja.wikipedia.org/wiki/浜厚岸駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2679 「浜厚岸 はまあっけし」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 1
      }
     ]
@@ -158,6 +164,8 @@
      3.2,
      {
       "name": "浜小樽",
+      "kana": "はまおたる",
+      "kana_why": "읽기 はまおたる: ja.wikipedia 浜小樽駅 (2026-12-07 열람) 「浜小樽駅（はまおたるえき）」 (https://ja.wikipedia.org/wiki/浜小樽駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2627 「浜小樽 はまおたる」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 1
      }
     ]
@@ -199,6 +207,8 @@
      1.6,
      {
       "name": "札幌市場",
+      "kana": "さっぽろしじょう",
+      "kana_why": "읽기 さっぽろしじょう: ja.wikipedia 札幌市場駅 (2026-12-07 열람) 「札幌市場駅（さっぽろしじょうえき）」 (https://ja.wikipedia.org/wiki/札幌市場駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2628 「札幌市場 さっぽろしじょう」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 1
      }
     ]
@@ -240,6 +250,8 @@
      2.9,
      {
       "name": "旭川大町",
+      "kana": "あさひかわおおまち",
+      "kana_why": "읽기 あさひかわおおまち: ja.wikipedia 旭川大町駅 (2026-12-07 열람) 「旭川大町駅（あさひがわおおまちえき）」 (https://ja.wikipedia.org/wiki/旭川大町駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2628 「旭川大町 あさひかわおおまち」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 あさひがわ…와 railforum あさひかわ…가 탁음만 다름. 旭川駅 공식 읽기 あさひかわ에 맞춰 railforum 쪽을 냄(검토 필요) (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 1
      }
     ]
@@ -281,6 +293,8 @@
      1.4,
      {
       "name": "西室蘭",
+      "kana": "にしむろらん",
+      "kana_why": "읽기 にしむろらん: ja.wikipedia 西室蘭駅 (2026-12-07 열람) 「西室蘭駅（にしむろらんえき）」 (https://ja.wikipedia.org/wiki/西室蘭駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2655 「西室蘭 にしむろらん」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 1
      }
     ]
@@ -322,6 +336,8 @@
      2.7,
      {
       "name": "湊",
+      "kana": "みなと",
+      "kana_why": "읽기 みなと: railforum 私鉄国鉄停車場一覧 昭和時代 p.2342 「湊 みなと 八戸市」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz); ja.wikipedia 湊駅 (青森県) (station.json 캐시) 「みなと（八戸線貨物支線）」 (data/imports/wiki/station.json (repo)) — 등급 중간; 위키 湊駅 (青森県)·railforum 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 2
      }
     ]
@@ -363,6 +379,8 @@
      1.4,
      {
       "name": "女川港",
+      "kana": "おながわこう",
+      "kana_why": "읽기 おながわこう: ja.wikipedia 女川港駅 (2026-12-07 열람) 「女川港駅（おながわこうえき）」 (https://ja.wikipedia.org/wiki/女川港駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2322 「女川港 おながわこう」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 4
      }
     ]
@@ -404,6 +422,8 @@
      1.1,
      {
       "name": "那珂川",
+      "kana": "なかがわ",
+      "kana_why": "읽기 なかがわ: ja.wikipedia 那珂川駅 (2026-12-07 열람) 「那珂川駅（なかがわえき）」 (https://ja.wikipedia.org/wiki/那珂川駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2287 「那珂川 なかがわ 水戸市」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 8
      }
     ]
@@ -445,6 +465,8 @@
      2.1,
      {
       "name": "七尾港",
+      "kana": "ななおみなと",
+      "kana_why": "읽기 ななおみなと: ja.wikipedia 七尾港駅 (2026-12-07 열람) 「七尾港駅（ななおみなとえき）」 (https://ja.wikipedia.org/wiki/七尾港駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2034 「七尾港 ななおみなと」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 17
      }
     ]
@@ -486,6 +508,8 @@
      2.5,
      {
       "name": "四日市港",
+      "kana": "よっかいちみなと",
+      "kana_why": "읽기 よっかいちみなと: railforum 私鉄国鉄停車場一覧 昭和時代 p.2202 「四日市港 よっかいちみなと」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 근거 중간 하나(railforum). 위키 四日市港駅 문서 없음(404), 四日市駅 문서에도 읽기 없음 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 24
      }
     ]
@@ -527,6 +551,8 @@
      2.2,
      {
       "name": "浜大津",
+      "kana": "はまおおつ",
+      "kana_why": "읽기 はまおおつ: ja.wikipedia 浜大津駅 (2026-12-07 열람) 「国鉄…浜大津駅（はまおおつえき）」 (https://ja.wikipedia.org/wiki/浜大津駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.1206 「浜大津 はまおおつ 大津市（国鉄 1947–）」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키(びわ湖浜大津駅 문서 안 国鉄 浜大津駅)·railforum 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 25
      }
     ]
@@ -568,6 +594,8 @@
      3.0,
      {
       "name": "沼津港",
+      "kana": "ぬまづみなと",
+      "kana_why": "읽기 ぬまづみなと: 日本国有鉄道『停車場一覧 昭和41年3月現在』(NDL pid 1873236, 인터넷 공개) コマ25 「沼津・沼津港間」 「520151 沼津港 ぬまづみなと NUMAZU MINATO 3.0 沼津市千本港町 明32.6.15」 (https://dl.ndl.go.jp/pid/1873236/1/25 (사진 연구 원자료 audit10/k233/ev/ndl_1873236_p25.jpg)); railforum 私鉄国鉄停車場一覧(大事典 계통) 「沼津港 ぬまづみなと」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) — 등급 확정(공식); 엇갈림: ja.wikipedia 沼津港駅·『旅』1993-04 별책(停車場変遷大事典 계통)은 ぬまづこう. 국철 공식 一覧이 앞섬(같은 一覧에 横浜港 よこはまみなと·名古屋港 なごやみなと, 神戸港 こうべこう); 官報 1947-02-14 運輸省告示(蛇松–沼津港 영업 km)에는 읽기 없음(연구 원자료 audit10/k233/ev/ndl_2962538_p2_kokuji.jpg) (10회차 K233 조사 2026-12-07, 연구 원자료 audit10/k233/readings_k233.json)",
       "pref": 22
      }
     ]
@@ -609,6 +637,8 @@
      2.0,
      {
       "name": "山下埠頭",
+      "kana": "やましたふとう",
+      "kana_why": "읽기 やましたふとう: ja.wikipedia 山下埠頭駅 (2026-12-07 열람) 「山下埠頭駅（やましたふとうえき）」 (https://ja.wikipedia.org/wiki/山下埠頭駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.1953 「山下埠頭 やましたふとう」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 14
      }
     ]
@@ -650,6 +680,8 @@
      1.3,
      {
       "name": "表高島",
+      "kana": "おもてたかしま",
+      "kana_why": "읽기 おもてたかしま: ja.wikipedia 表高島駅 (2026-12-07 열람) 「表高島駅（おもてたかしまえき）」 (https://ja.wikipedia.org/wiki/表高島駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.1958 「表高島 おもてたかしま」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 14
      }
     ]
@@ -691,6 +723,8 @@
      2.6,
      {
       "name": "横浜市場",
+      "kana": "よこはましじょう",
+      "kana_why": "읽기 よこはましじょう: ja.wikipedia 横浜市場駅 (2026-12-07 열람) 「横浜市場駅（よこはましじょうえき）」 (https://ja.wikipedia.org/wiki/横浜市場駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.1958 「横浜市場 よこはましじょう」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 14
      }
     ]
@@ -732,6 +766,8 @@
      1.2,
      {
       "name": "横浜市場",
+      "kana": "よこはましじょう",
+      "kana_why": "읽기 よこはましじょう: ja.wikipedia 横浜市場駅 (2026-12-07 열람) 「横浜市場駅（よこはましじょうえき）」 (https://ja.wikipedia.org/wiki/横浜市場駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.1958 「横浜市場 よこはましじょう」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 14
      }
     ]
@@ -773,6 +809,8 @@
      1.5,
      {
       "name": "姫路市場",
+      "kana": "ひめじしじょう",
+      "kana_why": "읽기 ひめじしじょう: ja.wikipedia 姫路市場駅 (2026-12-07 열람) 「姫路市場駅（ひめじしじょうえき）」 (https://ja.wikipedia.org/wiki/姫路市場駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2112 「姫路市場 ひめじしじょう」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 28
      }
     ]
@@ -814,6 +852,8 @@
      1.5,
      {
       "name": "新川",
+      "kana": "しんかわ",
+      "kana_why": "읽기 しんかわ: railforum 私鉄国鉄停車場一覧 昭和時代 p.2111 「新川 しんかわ 神戸市兵庫区」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz); ja.wikipedia 新川駅 (兵庫県) (station.json 캐시) 「しんかわ（兵庫臨港線）」 (data/imports/wiki/station.json (repo)) — 등급 중간; 위키·railforum 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 28
      }
     ],
@@ -822,6 +862,8 @@
      3.4,
      {
       "name": "兵庫港",
+      "kana": "ひょうごこう",
+      "kana_why": "읽기 ひょうごこう: ja.wikipedia 兵庫港駅 (2026-12-07 열람) 「兵庫港駅（ひょうごこうえき）」 (https://ja.wikipedia.org/wiki/兵庫港駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2112 「兵庫港 ひょうごこう」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 28
      }
     ]
@@ -874,6 +916,8 @@
      1.2,
      {
       "name": "神戸市場",
+      "kana": "こうべしじょう",
+      "kana_why": "읽기 こうべしじょう: ja.wikipedia 神戸市場駅 (2026-12-07 열람) 「神戸市場駅（こうべしじょうえき）」 (https://ja.wikipedia.org/wiki/神戸市場駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2111 「神戸市場 こうべしじょう」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 28
      }
     ]
@@ -915,6 +959,8 @@
      1.5,
      {
       "name": "熊野地",
+      "kana": "くまのじ",
+      "kana_why": "읽기 くまのじ: ja.wikipedia 熊野地駅 (2026-12-07 열람) 「熊野地駅（くまのじえき）」 (https://ja.wikipedia.org/wiki/熊野地駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.1593 「熊野地 くまのじ」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 30
      }
     ]
@@ -956,6 +1002,8 @@
      2.0,
      {
       "name": "由良内",
+      "kana": "ゆらうち",
+      "kana_why": "읽기 ゆらうち: ja.wikipedia 由良内駅 (2026-12-07 열람) 「由良内駅（ゆらうちえき）」 (https://ja.wikipedia.org/wiki/由良内駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2237 「由良内 ゆらうち（1959–）」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키·railforum(1959년 이후 목록) ゆらうち 일치. railforum 1929–1952 목록은 ゆらのうち — 옛 읽기 가능성 메모 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 30
      }
     ]
@@ -997,6 +1045,8 @@
      1.0,
      {
       "name": "馬潟港",
+      "kana": "まかたみなと",
+      "kana_why": "읽기 まかたみなと: railforum 私鉄国鉄停車場一覧 昭和時代 p.2182 「馬潟港 まかたみなと」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 근거 중간 하나(railforum). 위키 馬潟港駅 문서 없음(404), 東松江駅 문서에 읽기 없음 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 32
      }
     ]
@@ -1038,6 +1088,8 @@
      2.3,
      {
       "name": "浜田港",
+      "kana": "はまだこう",
+      "kana_why": "읽기 はまだこう: railforum 私鉄国鉄停車場一覧 昭和時代 p.2182 「浜田港 はまだこう 島根浜田市」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 근거 중간 하나(railforum). 위키 浜田港駅 (島根県) 문서 없음(404), 浜田駅 문서에 읽기 없음 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 32
      }
     ]
@@ -1079,6 +1131,8 @@
      2.2,
      {
       "name": "浜多度津",
+      "kana": "はまたどつ",
+      "kana_why": "읽기 はまたどつ: ja.wikipedia 浜多度津駅 (2026-12-07 열람) 「浜多度津駅（はまたどつえき）」 (https://ja.wikipedia.org/wiki/浜多度津駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2454 「浜多度津 はまたどつ」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 37
      }
     ]
@@ -1120,6 +1174,8 @@
      2.9,
      {
       "name": "坂出港",
+      "kana": "さかいでこう",
+      "kana_why": "읽기 さかいでこう: ja.wikipedia 坂出港駅 (2026-12-07 열람) 「坂出港駅（さかいでこうえき）」 (https://ja.wikipedia.org/wiki/坂出港駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2466 「坂出港 さかいでこう」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 37
      }
     ]
@@ -1161,6 +1217,8 @@
      2.1,
      {
       "name": "黒崎港",
+      "kana": "くろさきこう",
+      "kana_why": "읽기 くろさきこう: ja.wikipedia 黒崎港駅 (2026-12-07 열람) 「黒崎港駅（くろさきこうえき）」 (https://ja.wikipedia.org/wiki/黒崎港駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2511 「黒崎港 くろさきこう」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 40
      }
     ]
@@ -1202,6 +1260,8 @@
      1.9,
      {
       "name": "鹿児島港",
+      "kana": "かごしまこう",
+      "kana_why": "읽기 かごしまこう: ja.wikipedia 鹿児島港駅 (2026-12-07 열람) 「鹿児島港駅（かごしまこうえき）」 (https://ja.wikipedia.org/wiki/鹿児島港駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2511 「鹿児島港 かごしまこう」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 46
      }
     ]
@@ -1243,6 +1303,8 @@
      2.0,
      {
       "name": "大分港",
+      "kana": "おおいたこう",
+      "kana_why": "읽기 おおいたこう: ja.wikipedia 大分港駅 (2026-12-07 열람) 「大分港駅（おおいたこうえき）」 (https://ja.wikipedia.org/wiki/大分港駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2582 「大分港 おおいたこう」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 44
      }
     ]
@@ -1284,6 +1346,8 @@
      1.9,
      {
       "name": "奥田",
+      "kana": "おくだ",
+      "kana_why": "읽기 おくだ: ja.wikipedia 奥田駅 (富山県) (2026-12-07 열람) 「奥田駅（おくだえき）」 (https://ja.wikipedia.org/wiki/奥田駅_(富山県)) — 등급 중간; 근거 중간 하나(위키). railforum 奥田은 愛知 稲沢(다른 곳)만 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 16
      }
     ]
@@ -1325,6 +1389,8 @@
      1.4,
      {
       "name": "富山港",
+      "kana": "とやまこう",
+      "kana_why": "읽기 とやまこう: ja.wikipedia 富山港駅 (2026-12-07 열람) 「富山港駅（とやまこうえき）」 (https://ja.wikipedia.org/wiki/富山港駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2041 「富山港 とやまこう」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 16
      }
     ]
@@ -1366,6 +1432,8 @@
      1.7,
      {
       "name": "川崎河岸",
+      "kana": "かわさきがし",
+      "kana_why": "읽기 かわさきがし: ja.wikipedia 川崎河岸駅 (2026-12-07 열람) 「川崎河岸駅（かわさきがしえき）」 (https://ja.wikipedia.org/wiki/川崎河岸駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.665 「川崎河岸 かわさきがし」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 14
      }
     ]
@@ -1415,6 +1483,8 @@
      2.2,
      {
       "name": "菅牟田",
+      "kana": "すがむた",
+      "kana_why": "읽기 すがむた: ja.wikipedia 菅牟田駅 (2026-12-07 열람) 「菅牟田駅（すがむたえき）」 (https://ja.wikipedia.org/wiki/菅牟田駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2609 「菅牟田 すがむた」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 40
      }
     ]
@@ -1457,6 +1527,8 @@
      0.9,
      {
       "name": "第一大任",
+      "kana": "だいいちおおとう",
+      "kana_why": "읽기 だいいちおおとう: ja.wikipedia 第一大任駅 (2026-12-07 열람) 「第一大任駅（だいいちおおとうえき）」 (https://ja.wikipedia.org/wiki/第一大任駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2585 「第一大任 だいいちおおとう」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 40
      }
     ]
@@ -1498,6 +1570,8 @@
      2.5,
      {
       "name": "伊岐須",
+      "kana": "いきす",
+      "kana_why": "읽기 いきす: ja.wikipedia 伊岐須駅 (2026-12-07 열람) 「伊岐須駅（いきすえき）」 (https://ja.wikipedia.org/wiki/伊岐須駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2610 「伊岐須 いきす」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)",
       "pref": 40
      }
     ]
@@ -1521,11 +1595,11 @@
     "e_097038"
    ]
   },
-  {"name": "会沢線 葛生–第三会沢", "parent": "l_sano_line", "line": "l_aizawa_line", "line_name": "会沢線", "family": "ptobu_railway", "gauge": 1067, "gauge_src": "ja.wikipedia 東武会沢線 oldid=111432445 Infobox 軌間 1,067 mm (1925-08-05 改軌 뒤)", "route": "r_aizawa_line", "path": [["n_kuzu_tobu", 0.0], ["n_kamishiraishi", 0.8, {"name": "上白石", "kana": "かみしらいし", "pref": 9}], ["n_tsuiji", 1.4, {"name": "築地", "kana": "ついじ", "pref": 9}], ["n_daiichi_aizawa", 2.5, {"name": "第一会沢", "kana": "だいいちあいざわ", "pref": 9}], ["n_daisan_aizawa", 4.6, {"name": "第三会沢", "kana": "だいさんあいざわ", "pref": 9}]], "edges": ["e_097039", "e_097040", "e_097041", "e_097042"], "open": "1925-08-05", "close": "1997-10-01", "operators": [[null, "o_tobu_railway"]], "km_src": "日本国有鉄道 아닌 사철: 鉄道省『鉄道停車場一覧 昭和12年10月1日現在』(NDL pid 1207554) コマ169-170 (1937 값 0.0·0.8·1.4·2.5·第二會澤 3.3·第三會澤 4.4) + ja.wikipedia 東武会沢線 oldid=111432445 1981년 역 표(0.0·0.8·1.4·2.5·4.6)", "date_src": "wikipedia", "sources": ["鉄道省『鉄道停車場一覧 昭和12年10月1日現在』(NDL pid 1207554) コマ169-170 https://dl.ndl.go.jp/pid/1207554/1/169", "ja.wikipedia 東武会沢線 oldid=111432445", "『官報』1920-09-02 「地方鉄道運輸開始」(NDL 2954540/9, 위키 인용)", "東武鉄道社史編纂室『東武鉄道百年史 資料編』1998 p.205-206(위키 인용)"], "why": "東武 会沢線 葛生–第三会沢, 여객 영업 기록 없는 화물선(1920-08-23~1925-08-05 人車線, 1925-08-05부터 一般貨物線; 人車軌道는 수록 밖). 1937 停車場一覧(높음) 葛生 0.0·上白石 0.8(昭和3.7.13)·築地 1.4·第一會澤 2.5·第三會澤 4.4(모두 大正9.8.23) — 第二會澤 3.3(大正14.8.5, 1938 폐지)은 1950 전이라 뺌. 1950 뒤 km는 위키 1981 표(第三会沢 4.6, 1985-12-01 4.2). 폐지 1986-10-21 上白石–第三会沢·1997-10-01 葛生–上白石(위키, 百年史 인용, 중간). 1950 전 회사·km 바뀜은 기록 범위 밖 / 결정(사용자 2026-11-19): 개업은 人車 시기를 빼고 1925-08-05(一般貨物線). 上白石–第三会沢 1986-10-21·葛生–上白石 1997-10-01 칸별 폐지(seg_dates). 第三会沢 1985-12-01 4.2km 단축은 숨은 노선이라 km 바뀜을 넣지 않고 4.6 그대로 (12회차 M R6)", "seg_dates": [["1925-08-05", "1997-10-01"], ["1925-08-05", "1986-10-21"], ["1925-08-05", "1986-10-21"], ["1925-08-05", "1986-10-21"]]},
-  {"name": "大叶線 上白石–大叶", "parent": "l_sano_line", "line": "l_ogano_line", "line_name": "大叶線", "family": "ptobu_railway", "gauge": 1067, "gauge_src": "ja.wikipedia 東武大叶線 oldid=109355819 Infobox 軌間 1,067 mm", "route": "r_ogano_line", "path": [["n_kamishiraishi", 0.0], ["n_miyamoto_tobu", 0.6, {"name": "宮本", "kana": "みやもと", "pref": 9}], ["n_ogano", 1.6, {"name": "大叶", "kana": "おおがのう", "pref": 9}]], "edges": ["e_097043", "e_097044"], "open": "1929-04-01", "close": "1986-10-21", "operators": [[null, "o_tobu_railway"]], "km_src": "鉄道省『鉄道停車場一覧 昭和12年10月1日現在』(NDL pid 1207554) コマ170 (宮本 0.6·大叶 1.5) + ja.wikipedia 東武大叶線 oldid=109355819 1981년 역 표(宮本 0.6·大叶 1.6)", "date_src": "1937 一覧(개업, 높음) + wikipedia(폐지)", "sources": ["鉄道省『鉄道停車場一覧 昭和12年10月1日現在』(NDL pid 1207554) コマ170 https://dl.ndl.go.jp/pid/1207554/1/170", "ja.wikipedia 東武大叶線 oldid=109355819", "『官報』1929-04-06 「地方鉄道運輸開始」(NDL 2957144/10, 위키 인용)"], "why": "東武 大叶線 上白石–大叶, 화물선(専用線 발착 車扱貨物만, 여객 기록 없음). 1937 停車場一覧(높음) 上白石 0.0·宮本 0.6·大叶 1.5(동력 蒸気, 둘 다 昭和4.4.1 개업). 1950 뒤 km는 위키 1981 표 大叶 1.6(1937 1.5와 0.1 엇갈림). 폐지 1986-10-21(위키, 保育社 1987 인용, 중간) / 大叶 km는 1950 뒤 값 1.6 (12회차 M R6)"},
-  {"name": "東海道本線 尼崎–尼崎市場", "parent": "l_tokaido_main_line", "line": "l_tokaido_main_line_freight", "line_name": "東海道本線（貨物）", "family": "jr", "gauge": 1067, "route": "r_tokaido_main_line_freight_amagasaki_shijo", "path": [["n_amagasaki", 0.0], ["n_amagasaki_shijo", 1.5, {"name": "尼崎市場", "pref": 28}]], "edges": ["e_097045"], "open": "1967-10-01", "close": "1980-10-01", "operators": [[null, "o_japanese_national_railways"]], "km_src": "ja.wikipedia 東海道本線 oldid=111445893 · railforum 昭和時代 停車場一覧", "date_src": "wikipedia+railforum", "sources": ["ja.wikipedia 東海道本線 oldid=111445893", "railforum 『昭和時代 私鉄国鉄停車場一覧』 기간 목록 행 「尼崎市場 駅 貨物 1967.10.01–1980.10.01 1.5」"], "why": "현재 DB 없음(1966 一覧 밖이라 위키 하나로 보류였음). 위키 東海道本線 年表 「1967年10月1日 貨物支線（尼崎市場線） 尼崎駅 - 尼崎市場駅間 (1.5 km) が開業」「(1980年10月1日) 貨物支線 尼崎駅 - 尼崎市場駅間 (尼崎市場線、1.5 km)…が廃止」(중간) + railforum 『昭和時代（0.1M～0.1km時代） 私鉄国鉄停車場一覧』 기간 목록(애호가 DB, 중간; 로컬 사본 아카이브 디스크 noriori-evidence/r5/out_misc/dl/rf_period/showa.pdf·showa.txt, 발췌 R/stops/evidence/rf/showa_extract.txt) 「尼崎市場 あまがさきしじょう 駅 貨物 1967.10.01–1980.10.01 駅間 1.5」(중간, 독립) → 개업·폐지·km 둘. 여객 이력 없음(화물 규칙 1). edges는 메인이 다음 빈 번호로, 좌표 없음 (audit5 r3 2026-11-25)"},
-  {"name": "武豊線 武豊–武豊港", "parent": "l_taketoyo_line", "line": "l_taketoyo_line_freight", "line_name": "武豊線（貨物）", "family": "jr", "gauge": 1067, "route": "r_taketoyo_line_freight_taketoyo_ko", "path": [["n_taketoyo", 0.0], ["n_taketoyo_ko", 1.0, {"name": "武豊港", "pref": 23}]], "edges": ["e_097046"], "open": "1930-04-01", "close": "1965-08-20", "operators": [[null, "o_japanese_national_railways"]], "km_src": "ja.wikipedia 武豊線 oldid=109870935 · railforum", "date_src": "wikipedia+railforum", "sources": ["ja.wikipedia 武豊線 oldid=109870935 (官報 1929-12-29 鉄道省告示第292号 인용)", "railforum 『昭和時代 私鉄国鉄停車場一覧』 「武豊港 たけとよみなと 駅 貨物 1930.04.01–1965.08.20 1.0」"], "why": "현재 DB 없음. 위키 武豊線 年表 「(1930年4月1日) 貨物支線 武豊駅 - 武豊港駅間 (1.0 km) が正式に開業…旧武豊駅の場所付近に武豊港駅開業」(鉄道省告示第292号 『官報』1929-12-29 인용)·「1965年8月20日：貨物支線 武豊駅 - 武豊港駅間 (1.0 km) が廃止」(중간) + railforum 『昭和時代（0.1M～0.1km時代） 私鉄国鉄停車場一覧』 기간 목록(애호가 DB, 중간; 로컬 사본 아카이브 디스크 noriori-evidence/r5/out_misc/dl/rf_period/showa.pdf·showa.txt, 발췌 R/stops/evidence/rf/showa_extract.txt) 「武豊港 駅 貨物 1930.04.01–1965.08.20 1.0」(중간, 독립) → 둘. 읽기 rf 「たけとよみなと」(위키 역명 읽기 미확인). 1915–1916 武豊駅 構内扱い 연장은 기록 밖. edges·새 노선 ID는 메인 배정 (audit5 r3 2026-11-25)"},
-  {"name": "根室本線 根室–根室港", "parent": "l_nemuro_main_line", "line": "l_nemuro_main_line_freight", "line_name": "根室本線（貨物）", "family": "jr", "gauge": 1067, "route": "r_nemuro_main_line_freight_nemuro_ko", "path": [["n_nemuro", 0.0], ["n_nemuro_ko", 2.6, {"name": "根室港", "pref": 1}]], "edges": ["e_097047"], "open": "1934-08-12", "close": "1965-10-01", "operators": [[null, "o_japanese_national_railways"]], "km_src": "railforum 昭和時代 停車場一覧 · ja.wikipedia 根室本線 oldid=110395326", "date_src": "wikipedia+railforum", "sources": ["ja.wikipedia 根室本線 oldid=110395326", "railforum 『昭和時代 私鉄国鉄停車場一覧』 「根室港 ねむろみなと 駅 貨物 1934.08.12–1942.04.01 / 荷貨 –1944.08.01 / 貨物 1944.08.01–1965.10.01 2.6」"], "why": "현재 DB 없음(위키 km 1.2/2.6 엇갈림으로 보류). 위키 根室本線 年表 「1934年8月12日：根室駅 - 根室港駅間の貨物支線 (1.2 km) が開業」·「10月1日：根室駅 - 根室港駅間の貨物支線が廃止 (-2.6 km)」·노선도 「2.6 根室港駅 1934-1965」(중간) + railforum 『昭和時代（0.1M～0.1km時代） 私鉄国鉄停車場一覧』 기간 목록(애호가 DB, 중간; 로컬 사본 아카이브 디스크 noriori-evidence/r5/out_misc/dl/rf_period/showa.pdf·showa.txt, 발췌 R/stops/evidence/rf/showa_extract.txt) 「根室港 1934.08.12–1965.10.01 駅間 2.6」(중간, 독립) → 날짜 둘, 1950 뒤 km 2.6 둘(개업 때 1.2는 기록 밖). edges 메인 배정 (audit5 r3 2026-11-25)"},
-  {"name": "東海道本線 東神奈川–海神奈川", "parent": "l_tokaido_main_line", "line": "l_tokaido_main_line_freight", "line_name": "東海道本線（貨物）", "family": "jr", "gauge": 1067, "route": "r_tokaido_main_line_freight_umi_kanagawa", "path": [["n_higashi_kanagawa", 0.0], ["n_umi_kanagawa", 2.0, {"name": "海神奈川", "pref": 14}]], "edges": ["e_097048"], "open": "1911-12-10", "close": "1959-04-01", "operators": [[null, "o_japanese_national_railways"]], "km_src": "ja.wikipedia 東海道本線 oldid=111445893 · railforum", "date_src": "wikipedia+railforum", "sources": ["ja.wikipedia 東海道本線 oldid=111445893", "railforum 『昭和時代 私鉄国鉄停車場一覧』 「海神奈川 うみかながわ 駅 貨物 開業1911.12.10 … 1942.11.01–1959.04.01 2.0」"], "why": "현재 DB 없음. 위키 東海道本線 年表 「貨物支線 東神奈川駅 - 海神奈川駅間 (2.0 km) を横浜線から編入」·「1959年4月1日：貨物支線 東神奈川駅 - 海神奈川駅間 (2.0 km)…が廃止。（貨）海神奈川駅が廃止」(중간) + railforum 『昭和時代（0.1M～0.1km時代） 私鉄国鉄停車場一覧』 기간 목록(애호가 DB, 중간; 로컬 사본 아카이브 디스크 noriori-evidence/r5/out_misc/dl/rf_period/showa.pdf·showa.txt, 발췌 R/stops/evidence/rf/showa_extract.txt) 「海神奈川 駅 貨物 …–1959.04.01 駅間 2.0」(중간, 독립) → 폐지·km 둘. 개업 1911-12-10은 rf 개업일 칸 하나(横浜線 시기, 기록 밖)이고 東海道本線 편입 전은 모선이 横浜線 — 1950 뒤만 보면 모선 東海道本線. edges 메인 배정 (audit5 r3 2026-11-25)"}
+  {"name": "会沢線 葛生–第三会沢", "parent": "l_sano_line", "line": "l_aizawa_line", "line_name": "会沢線", "line_kana": "あいざわせん", "line_kana_why": "ja.wikipedia 東武会沢線 (로컬 위키 캐시) 「'''会沢線'''（あいざわせん）」(중간) (10회차 조사 4차 2026-12-07)", "family": "ptobu_railway", "gauge": 1067, "gauge_src": "ja.wikipedia 東武会沢線 oldid=111432445 Infobox 軌間 1,067 mm (1925-08-05 改軌 뒤)", "route": "r_aizawa_line", "path": [["n_kuzu_tobu", 0.0], ["n_kamishiraishi", 0.8, {"name": "上白石", "kana": "かみしらいし", "pref": 9}], ["n_tsuiji", 1.4, {"name": "築地", "kana": "ついじ", "pref": 9}], ["n_daiichi_aizawa", 2.5, {"name": "第一会沢", "kana": "だいいちあいざわ", "pref": 9}], ["n_daisan_aizawa", 4.6, {"name": "第三会沢", "kana": "だいさんあいざわ", "pref": 9}]], "edges": ["e_097039", "e_097040", "e_097041", "e_097042"], "open": "1925-08-05", "close": "1997-10-01", "operators": [[null, "o_tobu_railway"]], "km_src": "日本国有鉄道 아닌 사철: 鉄道省『鉄道停車場一覧 昭和12年10月1日現在』(NDL pid 1207554) コマ169-170 (1937 값 0.0·0.8·1.4·2.5·第二會澤 3.3·第三會澤 4.4) + ja.wikipedia 東武会沢線 oldid=111432445 1981년 역 표(0.0·0.8·1.4·2.5·4.6)", "date_src": "wikipedia", "sources": ["鉄道省『鉄道停車場一覧 昭和12年10月1日現在』(NDL pid 1207554) コマ169-170 https://dl.ndl.go.jp/pid/1207554/1/169", "ja.wikipedia 東武会沢線 oldid=111432445", "『官報』1920-09-02 「地方鉄道運輸開始」(NDL 2954540/9, 위키 인용)", "東武鉄道社史編纂室『東武鉄道百年史 資料編』1998 p.205-206(위키 인용)"], "why": "東武 会沢線 葛生–第三会沢, 여객 영업 기록 없는 화물선(1920-08-23~1925-08-05 人車線, 1925-08-05부터 一般貨物線; 人車軌道는 수록 밖). 1937 停車場一覧(높음) 葛生 0.0·上白石 0.8(昭和3.7.13)·築地 1.4·第一會澤 2.5·第三會澤 4.4(모두 大正9.8.23) — 第二會澤 3.3(大正14.8.5, 1938 폐지)은 1950 전이라 뺌. 1950 뒤 km는 위키 1981 표(第三会沢 4.6, 1985-12-01 4.2). 폐지 1986-10-21 上白石–第三会沢·1997-10-01 葛生–上白石(위키, 百年史 인용, 중간). 1950 전 회사·km 바뀜은 기록 범위 밖 / 결정(사용자 2026-11-19): 개업은 人車 시기를 빼고 1925-08-05(一般貨物線). 上白石–第三会沢 1986-10-21·葛生–上白石 1997-10-01 칸별 폐지(seg_dates). 第三会沢 1985-12-01 4.2km 단축은 숨은 노선이라 km 바뀜을 넣지 않고 4.6 그대로 (12회차 M R6)", "seg_dates": [["1925-08-05", "1997-10-01"], ["1925-08-05", "1986-10-21"], ["1925-08-05", "1986-10-21"], ["1925-08-05", "1986-10-21"]]},
+  {"name": "大叶線 上白石–大叶", "parent": "l_sano_line", "line": "l_ogano_line", "line_name": "大叶線", "line_kana": "おおがのうせん", "line_kana_why": "ja.wikipedia 東武大叶線 (로컬 위키 캐시) 「'''大叶線'''（おおがのうせん）」(중간) (10회차 조사 4차 2026-12-07)", "family": "ptobu_railway", "gauge": 1067, "gauge_src": "ja.wikipedia 東武大叶線 oldid=109355819 Infobox 軌間 1,067 mm", "route": "r_ogano_line", "path": [["n_kamishiraishi", 0.0], ["n_miyamoto_tobu", 0.6, {"name": "宮本", "kana": "みやもと", "pref": 9}], ["n_ogano", 1.6, {"name": "大叶", "kana": "おおがのう", "pref": 9}]], "edges": ["e_097043", "e_097044"], "open": "1929-04-01", "close": "1986-10-21", "operators": [[null, "o_tobu_railway"]], "km_src": "鉄道省『鉄道停車場一覧 昭和12年10月1日現在』(NDL pid 1207554) コマ170 (宮本 0.6·大叶 1.5) + ja.wikipedia 東武大叶線 oldid=109355819 1981년 역 표(宮本 0.6·大叶 1.6)", "date_src": "1937 一覧(개업, 높음) + wikipedia(폐지)", "sources": ["鉄道省『鉄道停車場一覧 昭和12年10月1日現在』(NDL pid 1207554) コマ170 https://dl.ndl.go.jp/pid/1207554/1/170", "ja.wikipedia 東武大叶線 oldid=109355819", "『官報』1929-04-06 「地方鉄道運輸開始」(NDL 2957144/10, 위키 인용)"], "why": "東武 大叶線 上白石–大叶, 화물선(専用線 발착 車扱貨物만, 여객 기록 없음). 1937 停車場一覧(높음) 上白石 0.0·宮本 0.6·大叶 1.5(동력 蒸気, 둘 다 昭和4.4.1 개업). 1950 뒤 km는 위키 1981 표 大叶 1.6(1937 1.5와 0.1 엇갈림). 폐지 1986-10-21(위키, 保育社 1987 인용, 중간) / 大叶 km는 1950 뒤 값 1.6 (12회차 M R6)"},
+  {"name": "東海道本線 尼崎–尼崎市場", "parent": "l_tokaido_main_line", "line": "l_tokaido_main_line_freight", "line_name": "東海道本線（貨物）", "family": "jr", "gauge": 1067, "route": "r_tokaido_main_line_freight_amagasaki_shijo", "path": [["n_amagasaki", 0.0], ["n_amagasaki_shijo", 1.5, {"name": "尼崎市場", "kana": "あまがさきしじょう", "kana_why": "읽기 あまがさきしじょう: ja.wikipedia 尼崎市場駅 (2026-12-07 열람) 「尼崎市場駅（あまがさきしじょうえき）」 (https://ja.wikipedia.org/wiki/尼崎市場駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.1960 「尼崎市場 あまがさきしじょう」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)", "pref": 28}]], "edges": ["e_097045"], "open": "1967-10-01", "close": "1980-10-01", "operators": [[null, "o_japanese_national_railways"]], "km_src": "ja.wikipedia 東海道本線 oldid=111445893 · railforum 昭和時代 停車場一覧", "date_src": "wikipedia+railforum", "sources": ["ja.wikipedia 東海道本線 oldid=111445893", "railforum 『昭和時代 私鉄国鉄停車場一覧』 기간 목록 행 「尼崎市場 駅 貨物 1967.10.01–1980.10.01 1.5」"], "why": "현재 DB 없음(1966 一覧 밖이라 위키 하나로 보류였음). 위키 東海道本線 年表 「1967年10月1日 貨物支線（尼崎市場線） 尼崎駅 - 尼崎市場駅間 (1.5 km) が開業」「(1980年10月1日) 貨物支線 尼崎駅 - 尼崎市場駅間 (尼崎市場線、1.5 km)…が廃止」(중간) + railforum 『昭和時代（0.1M～0.1km時代） 私鉄国鉄停車場一覧』 기간 목록(애호가 DB, 중간; 로컬 사본 아카이브 디스크 noriori-evidence/r5/out_misc/dl/rf_period/showa.pdf·showa.txt, 발췌 R/stops/evidence/rf/showa_extract.txt) 「尼崎市場 あまがさきしじょう 駅 貨物 1967.10.01–1980.10.01 駅間 1.5」(중간, 독립) → 개업·폐지·km 둘. 여객 이력 없음(화물 규칙 1). edges는 메인이 다음 빈 번호로, 좌표 없음 (audit5 r3 2026-11-25)"},
+  {"name": "武豊線 武豊–武豊港", "parent": "l_taketoyo_line", "line": "l_taketoyo_line_freight", "line_name": "武豊線（貨物）", "family": "jr", "gauge": 1067, "route": "r_taketoyo_line_freight_taketoyo_ko", "path": [["n_taketoyo", 0.0], ["n_taketoyo_ko", 1.0, {"name": "武豊港", "kana": "たけとよみなと", "kana_why": "읽기 たけとよみなと: ja.wikipedia 武豊港駅 (2026-12-07 열람) 「武豊港駅（たけとよみなとえき）」 (https://ja.wikipedia.org/wiki/武豊港駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.1998 「武豊港 たけとよみなと」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)", "pref": 23}]], "edges": ["e_097046"], "open": "1930-04-01", "close": "1965-08-20", "operators": [[null, "o_japanese_national_railways"]], "km_src": "ja.wikipedia 武豊線 oldid=109870935 · railforum", "date_src": "wikipedia+railforum", "sources": ["ja.wikipedia 武豊線 oldid=109870935 (官報 1929-12-29 鉄道省告示第292号 인용)", "railforum 『昭和時代 私鉄国鉄停車場一覧』 「武豊港 たけとよみなと 駅 貨物 1930.04.01–1965.08.20 1.0」"], "why": "현재 DB 없음. 위키 武豊線 年表 「(1930年4月1日) 貨物支線 武豊駅 - 武豊港駅間 (1.0 km) が正式に開業…旧武豊駅の場所付近に武豊港駅開業」(鉄道省告示第292号 『官報』1929-12-29 인용)·「1965年8月20日：貨物支線 武豊駅 - 武豊港駅間 (1.0 km) が廃止」(중간) + railforum 『昭和時代（0.1M～0.1km時代） 私鉄国鉄停車場一覧』 기간 목록(애호가 DB, 중간; 로컬 사본 아카이브 디스크 noriori-evidence/r5/out_misc/dl/rf_period/showa.pdf·showa.txt, 발췌 R/stops/evidence/rf/showa_extract.txt) 「武豊港 駅 貨物 1930.04.01–1965.08.20 1.0」(중간, 독립) → 둘. 읽기 rf 「たけとよみなと」(위키 역명 읽기 미확인). 1915–1916 武豊駅 構内扱い 연장은 기록 밖. edges·새 노선 ID는 메인 배정 (audit5 r3 2026-11-25)"},
+  {"name": "根室本線 根室–根室港", "parent": "l_nemuro_main_line", "line": "l_nemuro_main_line_freight", "line_name": "根室本線（貨物）", "family": "jr", "gauge": 1067, "route": "r_nemuro_main_line_freight_nemuro_ko", "path": [["n_nemuro", 0.0], ["n_nemuro_ko", 2.6, {"name": "根室港", "kana": "ねむろみなと", "kana_why": "읽기 ねむろみなと: ja.wikipedia 根室港駅 (2026-12-07 열람) 「根室港駅（ねむろみなとえき）」 (https://ja.wikipedia.org/wiki/根室港駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.2679 「根室港 ねむろみなと」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)", "pref": 1}]], "edges": ["e_097047"], "open": "1934-08-12", "close": "1965-10-01", "operators": [[null, "o_japanese_national_railways"]], "km_src": "railforum 昭和時代 停車場一覧 · ja.wikipedia 根室本線 oldid=110395326", "date_src": "wikipedia+railforum", "sources": ["ja.wikipedia 根室本線 oldid=110395326", "railforum 『昭和時代 私鉄国鉄停車場一覧』 「根室港 ねむろみなと 駅 貨物 1934.08.12–1942.04.01 / 荷貨 –1944.08.01 / 貨物 1944.08.01–1965.10.01 2.6」"], "why": "현재 DB 없음(위키 km 1.2/2.6 엇갈림으로 보류). 위키 根室本線 年表 「1934年8月12日：根室駅 - 根室港駅間の貨物支線 (1.2 km) が開業」·「10月1日：根室駅 - 根室港駅間の貨物支線が廃止 (-2.6 km)」·노선도 「2.6 根室港駅 1934-1965」(중간) + railforum 『昭和時代（0.1M～0.1km時代） 私鉄国鉄停車場一覧』 기간 목록(애호가 DB, 중간; 로컬 사본 아카이브 디스크 noriori-evidence/r5/out_misc/dl/rf_period/showa.pdf·showa.txt, 발췌 R/stops/evidence/rf/showa_extract.txt) 「根室港 1934.08.12–1965.10.01 駅間 2.6」(중간, 독립) → 날짜 둘, 1950 뒤 km 2.6 둘(개업 때 1.2는 기록 밖). edges 메인 배정 (audit5 r3 2026-11-25)"},
+  {"name": "東海道本線 東神奈川–海神奈川", "parent": "l_tokaido_main_line", "line": "l_tokaido_main_line_freight", "line_name": "東海道本線（貨物）", "family": "jr", "gauge": 1067, "route": "r_tokaido_main_line_freight_umi_kanagawa", "path": [["n_higashi_kanagawa", 0.0], ["n_umi_kanagawa", 2.0, {"name": "海神奈川", "kana": "うみかながわ", "kana_why": "읽기 うみかながわ: ja.wikipedia 海神奈川駅 (2026-12-07 열람) 「海神奈川駅（うみかながわえき）」 (https://ja.wikipedia.org/wiki/海神奈川駅); railforum 私鉄国鉄停車場一覧 昭和時代 p.1952 「海神奈川 うみかながわ」 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed/showa.jsonl.gz) — 등급 중간; 위키 문서·railforum 자료 둘 일치 (10회차 조사 4차 2026-12-07, 연구 원자료 audit10/r4apply/readings.json)", "pref": 14}]], "edges": ["e_097048"], "open": "1911-12-10", "close": "1959-04-01", "operators": [[null, "o_japanese_national_railways"]], "km_src": "ja.wikipedia 東海道本線 oldid=111445893 · railforum", "date_src": "wikipedia+railforum", "sources": ["ja.wikipedia 東海道本線 oldid=111445893", "railforum 『昭和時代 私鉄国鉄停車場一覧』 「海神奈川 うみかながわ 駅 貨物 開業1911.12.10 … 1942.11.01–1959.04.01 2.0」"], "why": "현재 DB 없음. 위키 東海道本線 年表 「貨物支線 東神奈川駅 - 海神奈川駅間 (2.0 km) を横浜線から編入」·「1959年4月1日：貨物支線 東神奈川駅 - 海神奈川駅間 (2.0 km)…が廃止。（貨）海神奈川駅が廃止」(중간) + railforum 『昭和時代（0.1M～0.1km時代） 私鉄国鉄停車場一覧』 기간 목록(애호가 DB, 중간; 로컬 사본 아카이브 디스크 noriori-evidence/r5/out_misc/dl/rf_period/showa.pdf·showa.txt, 발췌 R/stops/evidence/rf/showa_extract.txt) 「海神奈川 駅 貨物 …–1959.04.01 駅間 2.0」(중간, 독립) → 폐지·km 둘. 개업 1911-12-10은 rf 개업일 칸 하나(横浜線 시기, 기록 밖)이고 東海道本線 편입 전은 모선이 横浜線 — 1950 뒤만 보면 모선 東海道本線. edges 메인 배정 (audit5 r3 2026-11-25)"}
  ]
 }

@@ -4,11 +4,13 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 // 폐선 컬렉션의 폐지 해는 선택기와 같은 꼴로 적는다 (9회차 앱 2차 점검 B16).
 // 끝이 범위인 구간을 상한의 해로 적으면 선택기의 「196?」·「?」와 다른 해가 나왔다.
 void main() {
   final master = File('../../build/master.sqlite');
-  final skip = master.existsSync() ? null : '판이 없다';
+  final skip = needsPack([master], '판이 없다');
 
   test('모든 노선을 다 탔을 때의 폐선 구간: 해가 정해진 것은 그 해, 범위인 것은 연대나 「?」다', () async {
     final db = UserDb(openDirect(File(':memory:')));

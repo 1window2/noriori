@@ -34,11 +34,15 @@ abstract final class SelectorRuler {
   static const closedWidth = 4.0;
 
   /// 접힌 선형 안의 분기·끝 이어짐은 폭을 절반으로 줄여 그린다. 글자 칸을 침범하지 않는다 (DESIGN §8.3).
-  /// 접힌 선형 줄을 그리는 동안만 참이다 (FoldPainter)
-  static bool compact = false;
-  static double get stem => compact ? 84.0 : stemX;
-  static double get node => compact ? 93.0 : nodeX;
-  static double get curve => compact ? 4.0 : bend;
+  /// 줄을 지을 때 정해 그림판에 넘긴다([FoldAware.compact]). 그리는 동안 뒤집는 전역 값을 두지 않는다.
+  static double stem(bool compact) => compact ? 84.0 : stemX;
+  static double node(bool compact) => compact ? 93.0 : nodeX;
+  static double curve(bool compact) => compact ? 4.0 : bend;
+}
+
+/// 접힌 선형 안에서 폭을 줄여 그리는 그림판. 접힌 선형 칸으로 옮기는 쪽(FoldPainter)이 값이 맞는지 본다.
+abstract interface class FoldAware {
+  bool get compact;
 }
 
 /// 줄기 한 칸.
@@ -264,7 +268,7 @@ final class TransferDot {
 // 목록은 보이는 줄만 만들므로 다시 그리는 값도 작다
 
 /// 역 줄의 그림. 줄기, 분기 어깨, 환승 캡슐, 역 원.
-class StopPainter extends CustomPainter {
+class StopPainter extends CustomPainter implements FoldAware {
   const StopPainter({
     required this.centerY,
     required this.above,
@@ -286,8 +290,11 @@ class StopPainter extends CustomPainter {
     this.endUp,
     this.endDown,
     this.brackets = const [],
+    this.compact = false,
   });
 
+  @override
+  final bool compact;
   final List<LaneMark> lanes;
   final LaneStyle? laneStyle;
 
@@ -332,10 +339,10 @@ class StopPainter extends CustomPainter {
       const round = Radius.circular(SelectorRuler.capsuleRadius);
       canvas.drawRRect(RRect.fromRectAndRadius(box, round), _stroke(_capsuleColor!, 1.5));
     }
-    final sx = SelectorRuler.stem;
+    final sx = SelectorRuler.stem(compact);
     // 끝 역 너머로 줄기가 이어지면(폐지 구간·열람 전용 줄) 끝 이어짐은 분기처럼 어깨로 비켜 나간다
     final up = stemUp ?? (above != null ? eu : null);
-    final r = laneStyle != null && laneDots(lanes).isNotEmpty ? SelectorRuler.laneBend : SelectorRuler.curve;
+    final r = laneStyle != null && laneDots(lanes).isNotEmpty ? SelectorRuler.laneBend : SelectorRuler.curve(compact);
     void shoulder(Color color, double sign) => canvas.drawPath(
           Path()
             ..moveTo(x, y)
@@ -426,7 +433,7 @@ class StopPainter extends CustomPainter {
 }
 
 /// 분기 줄의 그림. 어깨에서 내려온 곡선이 작은 원으로 끝난다.
-class BranchPainter extends CustomPainter {
+class BranchPainter extends CustomPainter implements FoldAware {
   const BranchPainter({
     required this.trunk,
     required this.color,
@@ -443,7 +450,11 @@ class BranchPainter extends CustomPainter {
     this.lanes = const [],
     this.laneStyle,
     this.goneColor,
+    this.compact = false,
   });
+
+  @override
+  final bool compact;
 
   /// 폐선 색. 이 색의 선을 먼저 그린다
   final Color? goneColor;
@@ -482,14 +493,14 @@ class BranchPainter extends CustomPainter {
     final dots = endThrough;
     if (dots != null) {
       // 줄기가 이 줄을 지나가면 끝 이어짐 선은 분기 줄기 칸으로 비켜 선다 (EndPainter와 같음)
-      final x = trunk == null ? SelectorRuler.trunkX : SelectorRuler.stem;
+      final x = trunk == null ? SelectorRuler.trunkX : SelectorRuler.stem(compact);
       // 끝 이어짐 줄은 점선이 아니라 노드에서 이어지는 실선이고 끝 줄에서만 옅어진다. 지나가는 줄도 같은 굵기의 실선이다
       // (사용자 결정 2026-11-19, 森의 渡島海岸鉄道 줄에서 점선이 남아 있었다 2026-11-20)
       canvas.drawLine(Offset(x, 0), Offset(x, size.height), _stroke(dots, 2.5));
     }
-    final sx = SelectorRuler.stem;
-    final r = SelectorRuler.curve;
-    final q = SelectorRuler.node;
+    final sx = SelectorRuler.stem(compact);
+    final r = SelectorRuler.curve(compact);
+    final q = SelectorRuler.node(compact);
     final y = centerY;
     // 흐린(끝난) 상대의 갈래는 현행 병주 선보다 먼저 그려 덮지 않는다 (高速神戸 山陽 ~2010이 阪神 선을 덮었다, 2026-11-30)
     if (!parallel || color != goneColor) paintLanes(canvas, size, lanes, laneStyle, y);
@@ -568,7 +579,7 @@ class BranchPainter extends CustomPainter {
 }
 
 /// 줄기 끝에서 다른 노선으로 이어지는 선. 역에서 멀어질수록 옅어지고, 같은 끝의 노선이 여럿이면 줄마다 이어 맨 바깥 줄에서 다 옅어진다 (사용자 결정 2026-11-19)
-class EndPainter extends CustomPainter {
+class EndPainter extends CustomPainter implements FoldAware {
   const EndPainter({
     required this.color,
     required this.up,
@@ -580,8 +591,11 @@ class EndPainter extends CustomPainter {
     this.lanes = const [],
     this.laneStyle,
     this.trunk,
+    this.compact = false,
   });
 
+  @override
+  final bool compact;
   final Color color;
   final bool up;
 
@@ -604,7 +618,7 @@ class EndPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     _trunk(canvas, trunk, 0, size.height);
-    final x = trunk == null ? SelectorRuler.trunkX : SelectorRuler.stem;
+    final x = trunk == null ? SelectorRuler.trunkX : SelectorRuler.stem(compact);
     final y = size.height / 2;
     paintLanes(canvas, size, lanes, laneStyle, y);
     Offset at(double d) => Offset(x, up ? size.height - d : d);

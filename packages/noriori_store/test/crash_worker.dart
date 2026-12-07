@@ -17,7 +17,6 @@ Future<void> main(List<String> args) async {
     paths: paths,
     assets: MemoryAssets(files, edition: '2026-11-02'),
     appBuild: 1,
-    supportedPackSchema: 1,
     interpreter: (_) async => StubInterpreter(),
     now: () => DateTime.now().millisecondsSinceEpoch,
   ).run();

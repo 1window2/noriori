@@ -35,15 +35,18 @@ final class RecordStore {
   /// 변경 하나라 행마다 DB 격리를 오가면 그만큼 느려진다 (9회차 점검 A09).
   Future<Change> apply(Change change) => _db.transaction(() async {
         final at = now();
-        final stamps = await _stampsOf(change.after);
+        final rows = _inWriteOrder(change.after);
+        final stamps = await _stampsOf(rows);
+        final trips = await _tripsOf(rows);
         final written = <UserRecord>[];
-        for (var start = 0; start < change.after.length; start += writeChunk) {
+        for (var start = 0; start < rows.length; start += writeChunk) {
           await _db.batch((batch) {
-            for (final row in change.after.skip(start).take(writeChunk)) {
-              final stamped = row.stamped(nextStamp(now: at, previous: stamps.of(row)));
+            for (final row in rows.skip(start).take(writeChunk)) {
+              final stamped = _sound(row, trips).stamped(nextStamp(now: at, previous: stamps.of(row)));
               // 같은 행이 한 변경에 두 번 들어오면 뒤의 것이 앞의 것보다 뒤 시각을 받는다
               stamps.put(stamped);
               _write(batch, stamped);
+              if (stamped is Trip) trips.add(stamped.id);
               written.add(stamped);
             }
           });
@@ -59,16 +62,19 @@ final class RecordStore {
   ///
   /// 들어온 행 수를 돌려준다. 전체가 한 트랜잭션이라 도중에 죽으면 없던 일이다.
   Future<int> merge(BackupContents contents) => _db.transaction(() async {
-        final all = contents.all.toList();
+        final all = _inWriteOrder(contents.all);
         final stamps = await _stampsOf(all);
+        final trips = await _tripsOf(all);
         final at = now();
         var taken = 0;
         for (var start = 0; start < all.length; start += writeChunk) {
           await _db.batch((batch) {
-            for (final row in all.skip(start).take(writeChunk)) {
-              if (!incomingRowWins(local: stamps.of(row), incoming: row, now: at)) continue;
+            for (final incoming in all.skip(start).take(writeChunk)) {
+              if (!incomingRowWins(local: stamps.of(incoming), incoming: incoming, now: at)) continue;
+              final row = _sound(incoming, trips);
               stamps.put(row);
               _write(batch, row);
+              if (row is Trip) trips.add(row.id);
               taken++;
             }
           });
@@ -91,11 +97,13 @@ final class RecordStore {
   /// [contents]를 병합하면 지금 기록에서 달라지는 것. 병합과 같은 판정이고 아무것도 쓰지 않는다.
   ///
   /// 안내일 뿐이다. 그 사이 기록이 바뀌어도 [merge]는 그때의 시각으로 다시 고른다.
-  Future<MergePreview> previewMerge(BackupContents contents) async => core.previewMerge(
+  /// [ownDevice]를 주면 처음 보는 기기의 기록이 들어오는지도 센다(남에게 받은 파일일 수 있을 때).
+  Future<MergePreview> previewMerge(BackupContents contents, {String? ownDevice}) async => core.previewMerge(
         local: await snapshot(),
         incoming: contents,
         now: now(),
         interpreter: interpreter,
+        ownDevice: ownDevice,
       );
 
   /// [to]로 되돌리면 지금 기록에서 달라지는 것. 아무것도 쓰지 않는다.
@@ -254,7 +262,8 @@ final class RecordStore {
         );
         if (dropped > 0) {
           const gone = '(SELECT id FROM ride WHERE deleted_at <= ?)';
-          // 삭제한 기록에는 캐시가 없지만, 남아 있으면 주인 없는 행이 되므로 함께 지운다
+          // 지우는 차례는 쓰는 차례의 거꾸로다: 구간 → 기록 → 여정. 구간은 외래 키(CASCADE)로도 지워지지만
+          // 보는 화면에 알리려고 따로 지운다. 삭제한 기록에는 캐시가 없지만, 남아 있으면 주인 없는 행이 되므로 함께 지운다
           await _db.customUpdate('DELETE FROM ride_leg WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideLegTable});
           await _db.customUpdate('DELETE FROM ride_cache WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideCacheTable});
           await _db.customUpdate('DELETE FROM ride_leg_cache WHERE ride_id IN $gone', variables: [drop], updates: {_db.rideLegCacheTable});
@@ -267,7 +276,12 @@ final class RecordStore {
           );
           await _db.customUpdate('DELETE FROM ride WHERE deleted_at <= ?', variables: [drop], updates: {_db.rideTable});
           await _db.customUpdate('DELETE FROM visit WHERE deleted_at <= ?', variables: [drop], updates: {_db.visitTable});
-          await _db.customUpdate('DELETE FROM trip WHERE deleted_at <= ?', variables: [drop], updates: {_db.tripTable});
+          // 지운 여정을 가리키던 기록은 외래 키가 묶음을 푼다(SET NULL)
+          await _db.customUpdate(
+            'DELETE FROM trip WHERE deleted_at <= ?',
+            variables: [drop],
+            updates: {_db.tripTable, _db.rideTable},
+          );
         }
 
         final emptied = await count(
@@ -319,6 +333,36 @@ final class RecordStore {
   static const _visitHasContent =
       "(node_id <> '' OR node_label <> '' OR node_explicit <> 0 OR date_input IS NOT NULL OR note IS NOT NULL)";
   static const _tripHasContent = "(title <> '' OR note IS NOT NULL)";
+
+  /// 쓰는 차례. 외래 키가 여정 → 기록 → 구간을 요구한다. 구간은 기록 바로 뒤에 쓰고([_writeRide]),
+  /// 같은 표 안의 차례는 받은 그대로다.
+  static List<UserRecord> _inWriteOrder(Iterable<UserRecord> rows) {
+    final list = rows.toList();
+    return [...list.whereType<Trip>(), ...list.where((row) => row is! Trip)];
+  }
+
+  /// [rows]의 기록이 가리키는 여정 가운데 지금 DB에 있는 것. 쓰면서 새로 쓴 여정을 더해 간다.
+  Future<Set<String>> _tripsOf(Iterable<UserRecord> rows) async {
+    final wanted = {
+      for (final row in rows)
+        if (row case Ride(:final tripId?)) tripId as String,
+    }.toList();
+    final found = <String>{};
+    for (var start = 0; start < wanted.length; start += _stampChunk) {
+      final query = _db.selectOnly(_db.tripTable)
+        ..addColumns([_db.tripTable.id])
+        ..where(_db.tripTable.id.isIn(wanted.skip(start).take(_stampChunk)));
+      for (final result in await query.get()) {
+        found.add(result.read(_db.tripTable.id)!);
+      }
+    }
+    return found;
+  }
+
+  /// 없는 여정을 가리키는 기록은 묶음을 풀어 쓴다. 보존 기간이 지나 지운 여정의 기록이 옛 백업에서 올 때다.
+  /// 여정을 지울 때 외래 키가 하는 일(SET NULL)과 같고, 시각은 건드리지 않는다.
+  static UserRecord _sound(UserRecord row, Set<String> trips) =>
+      row is Ride && row.tripId != null && !trips.contains(row.tripId) ? row.inTrip(null) : row;
 
   /// 지금 있는 행의 `updated_at`을 표마다 한 번에 읽는다.
   Future<_Stamps> _stampsOf(Iterable<UserRecord> rows) async {

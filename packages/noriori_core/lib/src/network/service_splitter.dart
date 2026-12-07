@@ -1,5 +1,6 @@
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../date/period.dart';
 import '../ids.dart';
 import '../records/derived.dart';
 import '../records/record.dart';
@@ -64,12 +65,7 @@ final class ServiceSplitter {
   NetServiceEdition? layout(NetService service, DateSpan? date) =>
       edition(service, date) ?? (service.editions.isEmpty ? null : service.editions.last);
 
-  bool _covers(NetServiceEdition edition, DateSpan date) {
-    final from = edition.validFrom;
-    final to = edition.validTo;
-    if (from != null && date.hi.compareTo(from) < 0) return false;
-    return to == null || to == 'ongoing' || date.lo.compareTo(to) < 0;
-  }
+  bool _covers(NetServiceEdition edition, DateSpan date) => stateOfPeriod(date, edition.period).possible;
 
   /// 날짜를 모르면 경로를 날짜 없이 펼친다. 이설 구간이 있어 길을 못 고르면(嵯峨野線) 그 판의 마지막 날로 펼쳐 행을 그린다.
   /// 끝나지 않은 판은 지금 선형이다. 저장하는 기록의 날짜는 그대로 모름이다.
@@ -80,9 +76,8 @@ final class ServiceSplitter {
   }
 
   static DateSpan _lastDay(NetServiceEdition edition) {
-    final to = edition.validTo;
-    if (to == null || to == 'ongoing' || to == DateSpan.maxDate) return DateSpan.parse('9999-12-30');
-    return DateSpan.parse(dayBefore(to));
+    if (!edition.period.ended) return DateSpan.parse('9999-12-30');
+    return DateSpan.parse(dayBefore(edition.period.toHi));
   }
 
   String? _laps(NetServicePart part) =>
@@ -258,6 +253,10 @@ final class ServiceSplitter {
   }
 
   /// 운행 계통으로 입력한 기록. 저장 뒤에는 평범한 기록이고 `service_id`는 표시용이다.
+  ///
+  /// 길이 둘 이상인 구간(`needs_input`)도 받는다. 역 선택기의 저장과 같은 규칙이다: 저장하고 수정 화면에서
+  /// 답한다 (DESIGN §2.8 상태표). 입력 화면이 그런 구간에서 저장 단추를 켜므로 여기서 거르면 저장이 늘 실패한다
+  /// (9회차 4차 점검 R4B-23). 펼치지 못하는 구간(`invalid`·`unknown_ref`)은 기록이 되지 않는다.
   Ride? ride(
     NetService service,
     List<RideLeg> legs, {
@@ -277,8 +276,8 @@ final class ServiceSplitter {
       dateInput: dateInput,
       serviceId: ServiceId(service.id),
     );
-    final derived = RideInterpreter(network).ride(ride);
-    return derived.status == ResolveStatus.ok ? ride : null;
+    final status = RideInterpreter(network).ride(ride).status;
+    return status == ResolveStatus.ok || status == ResolveStatus.needsInput ? ride : null;
   }
 }
 

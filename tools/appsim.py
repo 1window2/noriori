@@ -87,6 +87,19 @@ def state_on(d, f_lo, f_hi, t_lo, t_hi):
     return "yes"
 
 
+def same_year(lo, hi):
+    """범위가 한 해 안인가. 다음 해 1월 1일에서 끝나도 그 해 안이다 (앱 period.dart sameYear)"""
+    if lo[:4] == hi[:4]:
+        return True
+    return lo[:4].isdigit() and hi == f"{int(lo[:4]) + 1:04d}-01-01"
+
+
+def name_end_day(to_lo, to_hi):
+    """옛 이름을 그 전날까지 쓴 것으로 보는 날 (앱 period.dart nameEndDay, 사용자 결정 2026-12-04).
+    끝이 정해진 범위(한 해 안이거나 기준일 FLOOR 전)면 가장 늦은 날, 정해지지 않은 넓은 범위면 가장 이른 날"""
+    return to_hi if same_year(to_lo, to_hi) or to_hi <= FLOOR else to_lo
+
+
 def normalize_date(d):
     """§4.6: 1950-01-01 이전 날짜는 날짜 모름. 범위가 기준일에 걸쳐도 같다."""
     if d is None:
@@ -127,6 +140,7 @@ class App:
     def __init__(self, master=None, names=None, today=TODAY):
         master = master or os.path.join(SCRATCH, "build", "master.sqlite")
         names = names or os.path.join(SCRATCH, "build", "names.sqlite")
+        self.paths = {"master": master, "names": names}
         self.today = today
         self.db = sqlite3.connect(f"file:{master}?mode=ro&immutable=1", uri=True)
         self.db.execute(f"ATTACH DATABASE 'file:{names}?mode=ro&immutable=1' AS nm")
@@ -143,6 +157,8 @@ class App:
         self._life = collections.defaultdict(list)
         for r in self.db.execute("SELECT * FROM edge_life"):
             self._life[r["edge_id"]].append(dict(r))
+        # 지금 있는 칸: 끝나지 않은 수명 행이 있는 칸 (앱 Network.closedEdges의 여집합)
+        self.open_edges = {e for e, rows in self._life.items() if any(r["valid_to_hi"] >= MAXD for r in rows)}
         self.edges = {r["id"]: dict(r) for r in self.db.execute("SELECT * FROM edge")}
         self.km = {r["edge_id"]: r["km"] for r in self.db.execute("SELECT * FROM edge_km")}
         # 승계 끔 단위는 3섹 전환 때 다시 잰 구간을 국철 시대 km로 센다 (DESIGN §2.8 E)
@@ -159,14 +175,32 @@ class App:
         self._stop_gaps = collections.defaultdict(list)
         self._gap_rows = collections.defaultdict(list)   # 끝 없는 공백 판정용 (앱 openStopGap)
         for r in self.db.execute("SELECT * FROM route_stop_gap"):
-            self._stop_gaps[(r["route_id"], r["seq"])].append((r["gap_from_hi"], r["gap_to_lo"]))
+            self._stop_gaps[(r["route_id"], r["seq"])].append((r["valid_from_hi"], r["valid_to_lo"]))
             self._gap_rows[(r["route_id"], r["seq"])].append(dict(r))
         # 승계 켬에서 이관 전에 폐역된 역의 정차 기간 (route_stop_carryover, 앱 SelectorBuilder carryoverStops)
         self._carry_stops = {(r["route_id"], r["seq"]): dict(r) for r in self.db.execute("SELECT * FROM route_stop_carryover")}
         # 서지 않고 고를 수 있는 기간과 그날 노드 정체 (route_stop_select). 앱 SelectorBuilder._spanOn과 같다
         self._season = collections.defaultdict(list)
-        for r in self.db.execute("SELECT edge_id,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi FROM season_off"):
+        # 비시즌 행은 기준 시점 해의 다음 해 말까지만 만들어져 있다. 그 마지막 해에도 비시즌이 있는 칸은 계절 운행이 이어지는 칸이고,
+        # 그 뒤 날짜는 보통 운행 달(season_rule)로 판정한다 (9회차 결정 3-10c, 앱 Network.offSeasonOn과 같다)
+        rules_ = [dict(r) for r in self.db.execute("SELECT line_id,route_id,from_month,to_month FROM season_rule")]
+        def rule_of(line_id, route_id):
+            line = None
+            for x in rules_:
+                if x["line_id"] != line_id:
+                    continue
+                if x["route_id"] is not None and x["route_id"] == route_id:
+                    return x
+                if x["route_id"] is None:
+                    line = x
+            return line
+        last_year = int(AS_OF[:4]) + 1
+        self._season_end = f"{last_year}-12-31"
+        self._season_later = {}
+        for r in self.db.execute("SELECT edge_id,line_id,route_id,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi FROM season_off"):
             self._season[r["edge_id"]].append((r["valid_from_lo"], r["valid_from_hi"], r["valid_to_lo"], r["valid_to_hi"]))
+            if r["valid_to_hi"] > f"{last_year}-01-01" and rule_of(r["line_id"], r["route_id"]):
+                self._season_later[r["edge_id"]] = rule_of(r["line_id"], r["route_id"])
         self._sel = collections.defaultdict(list)
         for r in self.db.execute("SELECT * FROM route_stop_select"):
             self._sel[(r["route_id"], r["seq"])].append(dict(r))
@@ -191,25 +225,28 @@ class App:
 
     # ------------ 이름 (§14.2) -------------
     def name(self, node, line_id=None, date=None, lang="ja"):
-        """노선 고유 + 날짜 > 노선 고유 > 기본 + 날짜 > 기본."""
+        """노선 고유 + 날짜 > 노선 고유 > 기본 + 날짜 > 기본. 앱 name_lookup.dart pickNameRow와 같다 (10회차 사용자 결정 6):
+        기간 행은 시작의 가장 이른 날부터 name_end_day 전날까지이고, 같은 단계에서 두 행이 걸리면 먼저 시작한 행이다(기간 순).
+        날짜를 모르면 기간 행은 쓰지 않되 끝나지 않은 노선 고유 기간 행(지금 臨時駅인 역의 표시)은 쓴다"""
         rows = self.db.execute(
-            "SELECT text,line_id,valid_from,valid_to FROM nm.name "
-            "WHERE entity_type='node' AND entity_id=? AND lang=?", (node, lang)).fetchall()
-        best, rank = None, 9
+            "SELECT text,line_id,valid_from,valid_to,valid_from_lo,valid_to_lo,valid_to_hi FROM nm.name "
+            "WHERE entity_type='node' AND entity_id=? AND lang=? ORDER BY valid_from_lo,valid_to_hi,rowid", (node, lang)).fetchall()
+        day = None if date is None else edtf_range(date)[0]
+        best, rank, bp = None, 9, None
         for r in rows:
-            dated = r["valid_from"] is not None or (r["valid_to"] not in (None, "ongoing"))
             if r["line_id"] is not None and r["line_id"] != line_id:
                 continue
-            if dated:
-                if date is None:
-                    continue
-                f = edtf_range(r["valid_from"])[0]
-                t = edtf_range(r["valid_to"])[1]
-                if (f and date < f) or (t and date >= t):
-                    continue
+            dated = r["valid_from"] is not None or r["valid_to"] is not None
+            per = (r["valid_from_lo"], r["valid_to_hi"]) if dated else None
+            if dated and day is None:
+                if r["line_id"] is not None and r["valid_to_hi"] >= MAXD and 0 < rank:
+                    best, rank, bp = r["text"], 0, per
+                continue
+            if dated and (day < r["valid_from_lo"] or day >= name_end_day(r["valid_to_lo"], r["valid_to_hi"])):
+                continue
             lv = (0 if dated else 1) if r["line_id"] else (2 if dated else 3)
-            if lv < rank:
-                best, rank = r["text"], lv
+            if lv < rank or (lv == rank and dated and bp is not None and per < bp):
+                best, rank, bp = r["text"], lv, per
         return best
 
     def line_name(self, line_id, lang="ja"):
@@ -249,12 +286,37 @@ class App:
                     best = (res, r)
         if best:
             # 계절 운행의 비시즌(season_off): 영업 중인 칸이라도 그날은 다니지 않는다. 경계를 범위로만 아는 날은 그대로 둔다 (앱 Network.lifeOn과 같다, 2026-11-24)
-            if best[0] == "open" and any(state_on(d, x[0], x[1], x[2], x[3]) == "yes" for x in self._season.get(edge, ())):
+            if best[0] == "open" and self.off_season_on(edge, d):
                 return "off_season", best[1]
             return best
         if all(s == "before" for s in seen):
             return "before", None
         return "closed", None
+
+    def off_season_on(self, edge, d):
+        """그날 그 칸이 계절 운행의 비시즌인가 (앱 Network.offSeasonOn). 경계를 범위로만 아는 날은 비시즌이 아니다.
+        비시즌 행이 만들어진 범위를 넘는 날은 그 날짜가 드는 달이 모두 보통 운행 달 밖일 때만 비시즌이다"""
+        if any(state_on(d, x[0], x[1], x[2], x[3]) == "yes" for x in self._season.get(edge, ())):
+            return True
+        rule = self._season_later.get(edge)
+        lo, hi = edtf_range(d)
+        if rule is None or lo <= self._season_end:
+            return False
+        def runs(m):
+            a, b = rule["from_month"], rule["to_month"]
+            return a <= m <= b if a <= b else (m >= a or m <= b)
+        y, m = int(lo[:4]), int(lo[5:7])
+        ly, lm = int(hi[:4]), int(hi[5:7])
+        if (ly - y) * 12 + lm - m >= 12:
+            return False
+        while True:
+            if runs(m):
+                return False
+            if y == ly and m == lm:
+                return True
+            m += 1
+            if m > 12:
+                m, y = 1, y + 1
 
     def attrs_of(self, edge, line_id):
         return [a for a in self._attrs[edge] if a["line_id"] == line_id]
@@ -700,11 +762,9 @@ class App:
         # 한 방향 칸 때문에만 길이 없으면 그 이유로 알린다 (앱과 같음)
         if not paths and self._simple_paths(route_id, a, b, use):
             return dict(status="invalid", edges=[], km=None, d=d, reason="one-way")
-        dated = False
         if d is None:
             # 모든 칸이 함께 있던 날이 있는 경로만 남긴다. 그런 경로가 하나도 없으면(옛 자리 갈래와 새 선로 사이 이웃 역) 그대로 둔다
             together = [p for p in paths if self._one_day(p)]
-            dated = bool(together)
             paths = together or paths
         if not paths:
             # 판에 없는 역은 데이터가 모르는 ID다. 길이 없는 것과 다르다 (앱 route_resolver: knowsNode → unknownRef, 9회차 R4A-03)
@@ -720,8 +780,9 @@ class App:
         for p in paths:
             groups[tuple(n for n, _, _ in p)].append(p)
         node_paths = list(groups)
-        # 고리는 닫힌 계통에만 있다. 날짜를 모를 때 열린 계통에서 갈린 경로가 저마다 한날에 있던 길이면 옛·새 선형이다 (앱 route_resolver와 같음)
-        if len(node_paths) > 1 and not self.routes[route_id]["closed"] and dated:
+        # 고리는 닫힌 계통에만 있다. 열린 계통에서 갈린 경로가 저마다 한날에 있던 길이면 옛·새 선형이다 (앱 route_resolver와 같음).
+        # 날짜가 있어도 같다: 범위 날짜가 이설일에 걸치면 방향이 아니라 선형을 묻는다 (井川線 千頭–井川 1990-XX-XX, 9회차 앱 점검 B04)
+        if len(node_paths) > 1 and not self.routes[route_id]["closed"] and all(self._one_day(p) for p in paths):
             groups[node_paths[0]] = [p for np in node_paths for p in groups[np]]
             node_paths = node_paths[:1]
         if len(node_paths) > 1:
@@ -735,11 +796,7 @@ class App:
                 node_paths.sort(key=lambda np: sum(self.km[e] for _, e, _ in groups[np][0]))
                 node_paths = node_paths[:1]      # 기본은 짧은 쪽 (§8)
             elif resolve_unknown:
-                ps = [p for np in node_paths for p in groups[np]]
-                common = set(e for _, e, _ in ps[0])
-                for p in ps[1:]:
-                    common &= set(e for _, e, _ in p)
-                return self._result(route_id, [e for _, e, _ in ps[0] if e in common], d, "partial", ps[0])
+                return self._common(route_id, [p for np in node_paths for p in groups[np]], d)
             else:
                 return dict(status="needs_input", edges=[], km=None, reason="ambiguous-path",
                             options=[round(sum(self.km[e] for _, e, _ in groups[np][0]), 1) for np in node_paths])
@@ -750,11 +807,7 @@ class App:
         chosen = groups[node_paths[0]]
         if len(chosen) > 1:
             if resolve_unknown:
-                common = set(e for _, e, _ in chosen[0])
-                for p in chosen[1:]:
-                    common &= set(e for _, e, _ in p)
-                es = [e for _, e, _ in chosen[0] if e in common]
-                return self._result(route_id, es, d, "partial", chosen[0])
+                return self._common(route_id, chosen, d)
             # 선형 목록을 만드는 중이면 다시 목록을 만들지 않는다 (앱과 같음, 무한 재귀 방지)
             return dict(status="needs_input", edges=[], km=None, reason="relocated-parallel",
                         options=[] if listing else self.relocation_options(route_id, a, b))
@@ -767,6 +820,18 @@ class App:
             free = self._simple_paths(route_id, a, b, use)
             if free and min(sum(self.km[e] for _, e, _ in p) for p in free) < sum(self.km[e] for e in r["edges"]) - 1e-9:
                 r["around"] = True
+        return r
+
+    def _common(self, route_id, paths, d):
+        """「모름」이라고 답한 구간: 어느 경로든 지나는 칸만 크레딧을 주고, 지나간 역도 모든 경로가 지나는 역만 적는다
+        (앱 RouteResolver._common과 같음. 한쪽 선형에만 있는 역을 적지 않는다, 9회차 앱 점검 B05)"""
+        common = set(e for _, e, _ in paths[0])
+        shared = set([paths[0][0][0]] + [m for _, _, m in paths[0]])
+        for p in paths[1:]:
+            common &= set(e for _, e, _ in p)
+            shared &= set([p[0][0]] + [m for _, _, m in p])
+        r = self._result(route_id, [e for _, e, _ in paths[0] if e in common], d, "partial", paths[0])
+        r["nodes"] = [n for n in r["nodes"] if n in shared]
         return r
 
     def _one_day(self, path):
@@ -885,18 +950,32 @@ class App:
         """숨은 노드 경계 자동 분할 (§2.8 F) 흉내: 후보 계통들을 합친 그래프에서 경로를 찾아
         hop별 계통으로 legs를 나눈다. 앱이 service 없이 할 수 있는 우회(계통 끝 너머는 끝 이어짐, 확장 행 extend_to는 없앰)."""
         d = normalize_date(date)
-        edges = []
         owner = {}
-        for rid in routes:
-            for _, e, x, y in self.route_edges(rid):
-                u, _ = self.edge_usable(rid, e, d)
-                if u in ("ok", "maybe"):
-                    edges.append((e, x, y))
+
+        def links(open_only):
+            out = []
+            for rid in routes:
+                for _, e, x, y in self.route_edges(rid):
+                    u, _ = self.edge_usable(rid, e, d)
+                    if u not in ("ok", "maybe"):
+                        continue
+                    if open_only and e not in self.open_edges:
+                        continue
+                    out.append((e, x, y))
                     owner[e] = rid
-        # 가장 짧은 길 하나만 쓴다 (앱 _expandCross와 같음, 고리가 많은 그래프의 단순 경로 전수 탐색을 피함)
-        p = self._shortest_path(a, b, edges, pass_=lambda e, x, y: self.passable(owner[e], e, x, y, d))
+            return out
+        pass_ = lambda e, x, y: self.passable(owner[e], e, x, y, d)
+        # 가장 짧은 길 하나만 쓴다 (앱 _expandCross와 같음, 고리가 많은 그래프의 단순 경로 전수 탐색을 피함).
+        # 날짜를 모르면 지금 있는 칸(끝나지 않은 수명 행이 있는 칸)만으로 먼저 찾고, 없을 때만 모든 시대의 칸으로 찾는다 (9회차 앱 점검 B03)
+        now = self._shortest_path(a, b, links(True), pass_=pass_) if d is None else None
+        edges = links(False)
+        p = now or self._shortest_path(a, b, edges, pass_=pass_)
         if p is None:
-            return dict(status="invalid", km=None, reason="one-way" if self._shortest_path(a, b, edges) else None)
+            if self._shortest_path(a, b, edges):
+                return dict(status="invalid", km=None, reason="one-way")
+            # 그날에만 없는 길인가, 어느 날에도 없는 길인가
+            ever = d is not None and self.expand_cross(a, b, None, routes)["status"] == "ok"
+            return dict(status="invalid", km=None, reason="no-path-on-date" if ever else "no-path-ever")
         pieces = []
         for hop in p:
             if not pieces or owner[pieces[-1][-1][1]] != owner[hop[1]]:
@@ -925,7 +1004,16 @@ class App:
         """같은 노선의 모든 계통을 합쳐 펼친다 (앱 RouteResolver.acrossRoutes·같은 노선 이어 그리기 §8.3 흉내).
         옛 선형은 따로 계통이라(2번안 2026-11-23) 그날의 길이 계통마다 leg로 나뉜다. 날짜 모름은 오늘의 길이다"""
         rids = [r for r, v in self.routes.items() if v["line_id"] == line_id]
-        return self.expand_cross(a, b, normalize_date(date) or self.today, rids)
+        return self.expand_routes(rids, a, b, date)
+
+    def expand_routes(self, routes, a, b, date=None):
+        """앱 RouteResolver.acrossRoutes: 그날 길이 없을 때(no-path-on-date)만 날짜 모름으로 내린다. 한 방향 운행·정차로 막힌 날은
+        날짜를 지운다고 탈 수 있게 되는 것이 아니라 그날 탈 수 없는 것이다 (9회차 앱 점검 B03, 10회차 사용자 결정 6)"""
+        d = normalize_date(date)
+        x = self.expand_cross(a, b, d, routes)
+        if d is None or x["status"] != "invalid" or x.get("reason") != "no-path-on-date":
+            return dict(x, demoted=date is not None and d is None)
+        return dict(self.expand_cross(a, b, None, routes), demoted=True)
 
     def expand_any(self, route_id, a, b, date=None):
         """선택기에서 고른 두 역을 펼친다. 확장 행(extend_to)은 없앴으므로(§2.7, 2026-11-19) 지금은 늘 그 계통의 expand다.
@@ -992,13 +1080,13 @@ class App:
     def open_stop_gap(self, date, s):
         """끝 없는 정차 공백(재개 미정 정차 운휴)에 드는가 (앱 openStopGap). 공백이 시작될 때 승객 미취급 정식 역(staff 구간)이면 운휴가 아니다."""
         for g in self._gap_rows[(s["route_id"], s["seq"])]:
-            if g["gap_to_lo"] is not None and g["gap_to_lo"] < MAXD:
+            if g["valid_to_lo"] < MAXD:
                 continue
-            day = g["gap_from_lo"]
+            day = g["valid_from_lo"]
             if day is not None and any(x["style"].startswith("staff") and ((x["valid_from_hi"] or x["valid_from_lo"]) is None or (x["valid_from_hi"] or x["valid_from_lo"]) <= day)
                                        and ((x["valid_to_lo"] or x["valid_to_hi"]) is None or (x["valid_to_lo"] or x["valid_to_hi"]) > day) for x in self._sel.get((s["route_id"], s["seq"]), ())):
                 continue
-            if date is None or edtf_range(date)[0] >= (g["gap_from_hi"] or MAXD):
+            if date is None or edtf_range(date)[0] >= g["valid_from_hi"]:
                 return True
         return False
 
@@ -1386,9 +1474,13 @@ def scenarios(A, R):
     # 2010은 옛 자리까지 2.5km, 2020은 새 자리까지 2.3km, 2010에 새 자리는 그날 경로가 없다
     r, L = "r_ishinomaki_line", "l_ishinomaki_line"
     a, b, b0 = "n_urashuku", "n_onagawa", "n_onagawa_old"
-    x, y, u, v = A.expand_line(L, a, b0, "2010-06-01"), A.expand_line(L, a, b, "2020-06-01"), A.expand_line(L, a, b, None), A.expand_line(L, a, b, "2010-06-01")
-    R.add("D3", "石巻線 浦宿→女川", "2010 女川(旧) 2.5km, 2020 女川 2.3km(2015-03-21), 2010 새 자리 그날 경로 없음, 날짜 모름 새 자리 2.3km", f"{x['km']} / {y['km']} / {v['status']} / {u['status']} {u['km']}",
-          approx(x["km"], 2.5) and approx(y["km"], 2.3) and v["status"] == "invalid" and u["status"] == "ok" and approx(u["km"], 2.3))
+    # 2010의 새 자리는 그날 길이 없어(no-path-on-date) 같은 노선 펼치기가 날짜 모름으로 내린다 (앱 acrossRoutes, 9회차 B03·10회차 사용자 결정 6)
+    rids = [k for k, w in A.routes.items() if w["line_id"] == L]
+    x, y, u, v = A.expand_line(L, a, b0, "2010-06-01"), A.expand_line(L, a, b, "2020-06-01"), A.expand_line(L, a, b, None), A.expand_cross(a, b, "2010-06-01", rids)
+    vd = A.expand_line(L, a, b, "2010-06-01")
+    R.add("D3", "石巻線 浦宿→女川", "2010 女川(旧) 2.5km, 2020 女川 2.3km(2015-03-21), 2010 새 자리 그날 경로 없음(날짜 모름으로 내림), 날짜 모름 새 자리 2.3km",
+          f"{x['km']} / {y['km']} / {v['status']} {v.get('reason')} → {vd['status']} demoted={vd.get('demoted')} / {u['status']} {u['km']}",
+          approx(x["km"], 2.5) and approx(y["km"], 2.3) and v["status"] == "invalid" and v.get("reason") == "no-path-on-date" and vd["status"] == "ok" and vd.get("demoted") and u["status"] == "ok" and approx(u["km"], 2.3))
     st = A.record("r_ishinomaki_line_urashuku_onagawa_old", a, b0, "2013-06-01")
     R.add("D3b", "石巻線 浦宿→女川 2013 (2011~2015 불통)", "운휴 → 날짜 모름", f"saved_date={st['saved_date']} demoted={st['demoted']}", st["demoted"], "옛 edge가 2015-03-21까지 open")
     xx = A.db.execute("SELECT count(*), sum(successor_edge_id IS NULL) FROM edge_link").fetchone()
@@ -1669,7 +1761,6 @@ def scenarios(A, R):
     R.add("M1b", "같은 역의 한국어 노선 고유 이름", "加茂野口 → 카모노구치 계열", ko, ko != "카모노", "ja는 옛 이름인데 ko는 현행 이름을 복사")
     nm = A.name("n_saga_arashiyama", "l_sanin_main_line", "1980-06-01")
     R.add("M2", "山陰本線 嵯峨嵐山 1980 (1994 개명)", "嵯峨", nm, nm == "嵯峨", "name.valid_from/valid_to가 전 행 NULL. '날짜' 단계가 동작하지 않음")
-    nm = A.name("n_oomaenishi", None) if False else None
     z = A.db.execute("SELECT count(*) FROM nm.name WHERE valid_from IS NOT NULL OR valid_to IS NOT NULL").fetchone()[0]
     R.add("M3", "날짜 붙은 이름 행", "개명 역마다 1행 이상", f"{z}행", z > 0)
     nm = A.name("n_naganohara_kusatsuguchi", "l_naganohara_line"), A.name("n_naganohara_kusatsuguchi", "l_agatsuma_line")
@@ -2067,10 +2158,10 @@ def sweep2(A, R):
     # S17b~e 앱(Dart) 선택기·펼치기와 맞춘 규칙 (9회차 R4A-03). 전에는 기준 구현에 없던 갈래다
     # b: 끝 없는 정차 공백(재개 미정 정차 운휴)은 그날 「운휴」다. 공백이 시작될 때 승객 미취급 정식 역(staff)이던 곳은 운휴가 아니다
     bad, seen = [], 0
-    for g in A.db.execute("SELECT * FROM route_stop_gap WHERE gap_to='ongoing'"):
+    for g in A.db.execute("SELECT * FROM route_stop_gap WHERE valid_to='ongoing'"):
         s = next(x for x in A._picks[g["route_id"]] if x["seq"] == g["seq"])
         staff = any(x["style"].startswith("staff") for x in A._sel.get((g["route_id"], g["seq"]), ()))
-        d = max(g["gap_from_hi"], T)
+        d = max(g["valid_from_hi"], T)
         row = next((q for q in A.picker(g["route_id"], d, include_hidden=True) if q["seq"] == g["seq"]), None)
         seen += 1
         if A.open_stop_gap(d, s) == staff or (not staff and (row is None or row["state"] != "suspended" or row["selectable"])):
@@ -2134,70 +2225,14 @@ def sweep2(A, R):
 
 
 # ============================================================= 스키마 비교 ==
-DESIGN_14_1 = {
-    "node": "id kind group_id pref export_name",
-    "station_group": "id",
-    "hub": "id",
-    "hub_member": "hub_id node_id valid_from valid_to source verified",
-    "junction": "id line_id other_line_id other_route_id node_id edge_id side continue valid_from valid_to source verified",
-    "lineage_stage": "lineage_id seq line_id from_node to_node valid_from valid_to",
-    "archive_stop": "id line_id route_id after_id before_id opened closed km source legal_abolition archive_line_id seq node_id",
-    "archive_line": "id line_id at_node opened closed source legal_abolition",
-    "archive_node_link": "archive_id node_id route_id valid_from valid_to",
-    "node_position": "node_id lat lon quality checked valid_from valid_to",
-    "node_public": "(view)",
-    "route": "id line_id role from_node to_node via_nodes closed closed_from map_coverage",
-    "route_edge": "route_id seq edge_id valid_from valid_to",
-    "route_stop": "route_id seq node_id km_cum is_stop is_end_point valid_from valid_to",
-    "route_link": "route_id seq other_line_id other_route_id kind side at_edge other_node next_stop_node terminal_node flow flow_source valid_from valid_to",
-    "route_link_reverse": "route_id seq other_line_id next_stop_node valid_from valid_to",
-    "edge": "id from_node to_node seed_line route_only geometry_quality geometry_source",
-    "edge_life": "edge_id valid_from valid_to status last_service legal_abolition close_reason",
-    "edge_km": "edge_id km valid_from valid_to",
-    "edge_attr": "id edge_id line_id operator_id lineage_id carryover_group denominator_class valid_from valid_to",
-    "service": "id closed valid_from valid_to",
-    "service_edition": "service_id edition valid_from valid_to all_stops",
-    "service_part": "service_id edition seq route_id from_node to_node",
-    "service_stop": "service_id edition seq node_id",
-    "edge_link": "edge_id successor_edge_id kind",
-    "line": "id type rule_class",
-    "operator": "id category",
-    "closed_section": "line_id from_node to_node km abolished last_service map_visible",
-    "denominator": "scope basis carryover valid_from valid_to km unit_count",
-    "denominator_unit": "unit_key carryover km class certainty valid_from valid_to",
-    "coverage": "line_id period grade",
-}
-DESIGN_14_2 = {
-    "name": "entity_type entity_id lang text kana source reading_source source_title checked line_id valid_from valid_to",
-    "alias": "entity_type entity_id lang text kind",
-    "search": "(fts)",
-}
-
-
 def schema_diff(A):
-    print("\n=== 스키마 차이 (§14.1, §14.2) ===")
+    """두 DB의 표·열·타입·색인·뷰가 스키마 선언(tools/schema.py)과 같은가. 어긋난 것의 목록을 돌려준다 (10회차 R4A-14: 손으로 적은 옛 설계 표와 견주던 것을 선언으로 바꿈)"""
+    import schema
     out = []
-    for db, design in (("main", DESIGN_14_1), ("nm", DESIGN_14_2)):
-        actual = {r[0]: r[1] for r in A.db.execute(f"SELECT name,type FROM {db}.sqlite_master WHERE type IN ('table','view')")}
-        for t, cols in design.items():
-            if t not in actual:
-                out.append((t, "테이블 없음", cols))
-                continue
-            if cols.startswith("("):
-                continue
-            real = [r[1] for r in A.db.execute(f"PRAGMA {db}.table_info('{t}')")]
-            miss = [c for c in cols.split() if c not in real]
-            ext = [c for c in real if c not in cols.split() and not c.endswith(("_lo", "_hi"))]
-            if miss or ext:
-                out.append((t, "컬럼 없음: " + " ".join(miss) if miss else "", ("설계에 없음: " + " ".join(ext)) if ext else ""))
-            has_period = "valid_from" in real
-            if has_period and "valid_from_lo" not in real:
-                out.append((t, "lo/hi 없음 (설계 §14 머리말)", ""))
-        for t in actual:
-            if t not in design and not t.startswith(("search_", "sqlite_")):
-                out.append((t, "설계에 없는 테이블", ""))
-    for row in out:
-        print("  ", row)
+    for name, path in A.paths.items():
+        db = sqlite3.connect(f"file:{path}?mode=ro&immutable=1", uri=True)
+        out += [(name,) + tuple(x) for x in schema.check_db(db, name)]
+        db.close()
     return out
 
 
@@ -2215,6 +2250,7 @@ def main():
         sweep(A, R)
         sweep2(A, R)
     diff = schema_diff(A)
+    R.add("S99", "두 DB의 표·열·타입·색인·뷰가 스키마 선언(tools/schema.py)과 같은가", "어긋남 0", f"{len(diff)}건 {diff[:6]}", not diff)
     c = collections.Counter(r["verdict"] for r in R.rows)
     print("\n=== 요약 ===", dict(c))
     for r in R.rows:

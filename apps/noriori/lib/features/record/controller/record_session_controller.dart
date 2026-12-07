@@ -48,6 +48,7 @@ final class PickedPath {
 /// 입력 상태는 이 값 하나가 소유한다 (ARCHITECTURE §2.4).
 final class RecordSessionState {
   const RecordSessionState({
+    required this.floorDate,
     this.lineId,
     this.routeId,
     this.dateInput,
@@ -84,6 +85,8 @@ final class RecordSessionState {
     this.foreignKm = const {},
   });
 
+  /// 팩이 정한 기준일. 이보다 이른 날짜는 날짜 모름과 같다.
+  final String floorDate;
   final String? lineId;
   final String? routeId;
 
@@ -129,8 +132,8 @@ final class RecordSessionState {
 
   bool get isTemporary => tempWindows.isNotEmpty;
 
-  /// 화면의 날. 기준일(1950-01-01)보다 이른 날짜는 날짜 모름과 같다 (DESIGN §4.6, §8.0.1). 저장에는 [dateInput]을 그대로 쓴다
-  DateSpan? get date => dateInput == null ? null : normalizeRideDate(DateSpan.parse(dateInput!));
+  /// 화면의 날. 기준일보다 이른 날짜는 날짜 모름과 같다 (DESIGN §4.6, §8.0.1). 저장에는 [dateInput]을 그대로 쓴다
+  DateSpan? get date => dateInput == null ? null : normalizeRideDate(DateSpan.parse(dateInput!), floor: floorDate);
 
   /// 화면의 날(범위면 첫날). 날짜를 모르면 null
   String? get day => date?.lo;
@@ -168,7 +171,7 @@ final class RecordSessionState {
   /// 한 바퀴를 몇 번 돌았는가. leg를 이 수만큼 저장한다 (DESIGN §2.8 G).
   final int laps;
 
-  /// 화면을 옮겨 보여 줄 역 줄.
+  /// 화면을 옮겨 보여 줄 역 줄. 한 번 쓰는 요청이다: 화면이 받으면 비운다([RecordSessionController.focusTaken]).
   final int? focus;
 
   /// 분기로 넘어온 횟수. 0이 아니면 뒤로 가기가 직전 노선으로 돌아간다.
@@ -189,12 +192,16 @@ final class RecordSessionState {
   /// 고른 두 역 중 하나의 km가 추정값이다. 승차 km는 숫자 뒤에 `?`를 붙인다 (DESIGN §4.5).
   bool get kmEstimated => rows.any((row) => row.kmEstimated && (row.seq == from?.seq || row.seq == to?.seq));
 
+  /// 주지 않은 값은 그대로 둔다. null을 넘겨서는 비울 수 없으므로 비울 때는 깃발을 쓴다:
+  /// 날짜는 [clearDate], 고른 역과 거기서 나온 값(미리 보기·경로·방향·두 방향 거리·노선별 거리·바퀴 수)은 [clearPicks],
+  /// 화면을 옮길 역 줄은 [clearFocus]다.
   RecordSessionState copyWith({
     String? dateInput,
     bool clearDate = false,
     StopPick? from,
     StopPick? to,
     bool clearPicks = false,
+    bool clearFocus = false,
     List<SelectorRow>? rows,
     List<SelectorRow>? visible,
     List<SelectorLine>? lines,
@@ -225,6 +232,7 @@ final class RecordSessionState {
     List<({String lineId, int meters})>? split,
   }) =>
       RecordSessionState(
+        floorDate: floorDate,
         lineId: lineId,
         routeId: routeId,
         dateInput: clearDate ? null : dateInput ?? this.dateInput,
@@ -253,7 +261,7 @@ final class RecordSessionState {
         ways: clearPicks ? null : ways ?? this.ways,
         split: clearPicks ? const [] : split ?? this.split,
         laps: clearPicks ? 1 : laps ?? this.laps,
-        focus: focus ?? this.focus,
+        focus: clearFocus ? null : focus ?? this.focus,
         depth: depth,
         chips: chips ?? this.chips,
         origin: origin ?? this.origin,
@@ -329,9 +337,6 @@ final class RecordSessionState {
           if (row.selectable && isPicked(row.seq)) row.seq,
       }.length;
 }
-
-/// 한 바퀴 기록의 바퀴 수 한도. 화면의 늘리기 단추는 여기서 꺼진다(조용히 잘리지 않는다).
-const maxLaps = 99;
 
 sealed class SaveOutcome {
   const SaveOutcome();
@@ -428,7 +433,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       state = state.copyWith(clearPicks: true);
       unawaited(_refresh());
     });
-    return const RecordSessionState();
+    return RecordSessionState(floorDate: _network.floorDate);
   }
 
   Network get _network => ref.read(networkProvider);
@@ -455,6 +460,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     final opened = SelectorBuilder(_network).build(route, DateSpan.parse(today));
     final current = opened.any((row) => row.selectable);
     state = RecordSessionState(
+      floorDate: _network.floorDate,
       lineId: lineId,
       routeId: route,
       dateInput: current && !dateUnknown ? today : null,
@@ -472,6 +478,11 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
 
   /// 그 역 줄로 화면을 옮긴다
   void focusOn(int seq) => state = state.copyWith(focus: seq);
+
+  /// 화면이 그 역 줄로 옮기기 시작했다. 요청을 비워 같은 줄을 다시 청해도 다시 옮기게 한다.
+  void focusTaken() {
+    if (state.focus != null) state = state.copyWith(clearFocus: true);
+  }
 
   void _pickNode(String? node) {
     if (node == null) return;
@@ -535,6 +546,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   Future<void> _move(String lineId, String routeId, String node) async {
     final date = state.dateInput;
     state = RecordSessionState(
+      floorDate: _network.floorDate,
       lineId: lineId,
       routeId: routeId,
       dateInput: date,
@@ -554,6 +566,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     final node = state.from?.node;
     final name = node == null ? null : state.nameOf(node);
     state = RecordSessionState(
+      floorDate: state.floorDate,
       lineId: state.lineId,
       routeId: routeId,
       dateInput: state.dateInput,
@@ -613,7 +626,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
 
   /// 고른 구간을 탑승일에 탈 수 없는가 (DESIGN §2.8 J). 기준일 이전은 기록 범위 밖이라 아니다.
   bool _unridable(StopPick from, StopPick to, String? direction) {
-    if (normalizeRideDate(_date) == null) return false;
+    if (_network.rideDate(_date) == null) return false;
     final result = _record(from, to, direction: direction);
     if (result.status == ResolveStatus.invalid) return false;
     if (result.demoted) return true;
@@ -626,12 +639,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   bool _passes(StopPick pick) => state.visible.any((row) => row.seq == pick.seq && (row.passing || row.noBoarding));
 
   /// 판정용 기록. 이름은 비워 둔다.
-  Ride _draft(Expansion result, StopPick from, StopPick to, String? direction) => Ride(
-        rideId: const RideId('draft'),
-        datasetVersion: '',
-        createdAt: 0,
-        updatedAt: 0,
-        deviceId: '',
+  Ride _draft(Expansion result, StopPick from, StopPick to, String? direction) => Ride.draft(
         dateInput: state.dateInput,
         fromAlighted: !_passes(from),
         toAlighted: !_passes(to),
@@ -964,7 +972,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   }
 
   /// 두 바퀴 이상은 저장 화면의 횟수로 받는다 (DESIGN §8).
-  void setLaps(int laps) => state = state.copyWith(laps: laps.clamp(1, maxLaps));
+  void setLaps(int laps) => state = state.copyWith(laps: clampLaps(laps));
 
   RidePreview? _preview(Expansion expansion) {
     if (!expansion.saved) return null;
@@ -1114,7 +1122,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     final result =
         _record(from, to, direction: chosen, asOf: asOf, resolveUnknown: resolveUnknown);
     // 그날 경로가 없으면 날짜 모름으로 내리지 않고 경고한다. 기준일 이전은 내린다 (DESIGN §2.8 J)
-    if (result.demoted && result.status != ResolveStatus.invalid && normalizeRideDate(_date) != null) {
+    if (result.demoted && result.status != ResolveStatus.invalid && _network.rideDate(_date) != null) {
       return const SaveUnridable();
     }
     switch (result) {

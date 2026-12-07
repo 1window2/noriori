@@ -10,6 +10,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/summary_actions.dart';
+import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import '../controller/service_session_controller.dart';
@@ -44,7 +45,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
   Future<void> _editDate(String? current) async {
     final result = await showDialog<DateAnswer>(
       context: context,
-      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider)),
+      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider)),
     );
     if (result == null) return;
     // 고른 구간을 그날 탈 수 없으면 날짜를 바꾸지 않고 경고한다 (DESIGN §8.0.1 탑승일)
@@ -108,7 +109,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
     final raw = state.dateInput;
     final today = ref.watch(todayProvider);
     // 기준일보다 이른 날짜는 입력해도 날짜 모름이다 (DESIGN §4.6)
-    final known = raw != null && normalizeRideDate(DateSpan.parse(raw)) != null;
+    final known = raw != null && ref.watch(networkProvider).rideDate(DateSpan.parse(raw)) != null;
     final dateChip = !known ? session.dateUnknown : (raw == today ? session.today : dateText(context.t, raw));
     final ways = state.ways;
     final summary = state.summary;
@@ -274,7 +275,22 @@ class _StopRow extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final end = isFrom || isTo;
-    return InkWell(
+    // 역 선택기의 역 줄과 같은 차례로 읽는다. 그날 없는 역(흐린 글자)과 탄 역(원 색)은 색으로만 보이므로 글로 적고,
+    // 거리에는 단위를 붙인다 (9회차 점검 A20, 4차 점검 R4B-17)
+    final spoken = [
+      name,
+      session.spokenKm(km: (stop.meters / 1000).toStringAsFixed(1)),
+      open ? session.spokenOpen : session.whyClosed,
+      if (mark != StationMark.none) session.spokenRidden,
+      if (isFrom) session.spokenFrom else if (isTo) session.spokenTo,
+    ].join(', ');
+    return TapSemantics(
+      container: true,
+      enabled: open,
+      selected: end || passing,
+      label: spoken,
+      onTap: onTap,
+      child: InkWell(
       onTap: onTap,
       child: CustomPaint(
         painter: LineNodePainter(
@@ -328,6 +344,7 @@ class _StopRow extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

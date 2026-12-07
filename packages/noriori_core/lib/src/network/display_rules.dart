@@ -1,5 +1,6 @@
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../date/period.dart';
 import 'line_stitch.dart';
 import 'network.dart';
 import 'network_data.dart';
@@ -132,6 +133,13 @@ final class ParallelRun {
   final String? outTerminal;
   final String? validFromLo;
   final String? validToHi;
+
+  /// 병주 토막의 기간. 경계는 넓게 본다(가장 이른 시작, 가장 늦은 끝). 값이 빈 쪽은 처음부터·지금까지다.
+  NetPeriod get period {
+    final from = validFromLo ?? NetPeriod.minDate;
+    final to = validToHi ?? DateSpan.maxDate;
+    return NetPeriod.fromRow(fromLo: from, fromHi: from, toLo: to, toHi: to);
+  }
 
   /// 순번만 바꾼 병주 (같은 노선 이어 그리기에서 새 seq로 옮길 때, DESIGN §8.3)
   ParallelRun withSeqs(int from, int to, Set<int> stops) => _copy(fromSeq: from, toSeq: to, stopSeqs: stops);
@@ -537,17 +545,17 @@ final class DisplayRules {
     final at = day ?? today;
     final running = {
       for (final (company, period) in rows)
-        if ((period.fromLo ?? '0000').compareTo(at) <= 0 && at.compareTo(period.toHi ?? DateSpan.maxDate) < 0) company,
+        if (stateOnDay(at, period).possible) company,
     };
     if (running.isNotEmpty) return running;
     var end = '';
     for (final (_, period) in rows) {
-      final to = period.toHi ?? DateSpan.maxDate;
+      final to = period.toHi;
       if (to.compareTo(end) > 0) end = to;
     }
     return {
       for (final (company, period) in rows)
-        if ((period.toHi ?? DateSpan.maxDate) == end) company,
+        if (period.toHi == end) company,
     };
   }
 
@@ -556,7 +564,7 @@ final class DisplayRules {
   String _companyDay(String line, String day) {
     var end = '';
     for (final (_, period) in _companies[line] ?? const <(String, NetPeriod)>[]) {
-      final to = period.toHi ?? DateSpan.maxDate;
+      final to = period.toHi;
       if (to.compareTo(end) > 0) end = to;
     }
     return end.isEmpty || day.compareTo(end) < 0 ? day : dayBefore(end);
@@ -606,8 +614,7 @@ final class DisplayRules {
   String get _dayEnd => _view?.hi ?? today;
 
   /// 연결 기간이 화면의 날과 겹치는가
-  bool _activeOn(SelectorLink link) =>
-      (link.validFromLo ?? '0000').compareTo(_dayEnd) <= 0 && (link.validToHi == null || link.validToHi!.compareTo(_day) > 0);
+  bool _activeOn(SelectorLink link) => stateOfSpan(_day, _dayEnd, link.period).possible;
 
   /// 임시 운행만 있는 계통의 운행 토막. 그리는 동안만 둔다
   List<({String from, String to})> _tempWindows = const [];
@@ -639,7 +646,7 @@ final class DisplayRules {
         found = true;
         // 정차가 끝났어도 서지 않고 고를 수 있는 동안(격하된 신호장·끝 노드, route_stop_select)은 그 자리가 남아 있다 (三岐朝明信号場 1989~)
         for (final to in [stop.period.toHi, for (final span in stop.selectSpans) if (span.style != 'none' && span.style != 'moved') span.period.toHi]) {
-          if (to == null || to.compareTo(DateSpan.maxDate) >= 0) return false;
+          if (to.compareTo(DateSpan.maxDate) >= 0) return false;
           if (end == null || to.compareTo(end) > 0) end = to;
         }
       }
@@ -662,8 +669,7 @@ final class DisplayRules {
     for (final life in network.data.lives) {
       if (!life.suspended) continue;
       final start = life.period.fromLo;
-      if (start == null) continue;
-      final end = life.period.toLo ?? DateSpan.maxDate;
+      final end = life.period.toLo;
       final pair = ends[life.edgeId];
       if (pair == null) continue;
       for (final line in lines[life.edgeId] ?? const <String>{}) {
@@ -732,29 +738,28 @@ final class DisplayRules {
           other.link.side == item.link.side &&
           other.link.flow == item.link.flow;
       var line = item.link.otherLineId;
-      var from = item.link.validFromLo;
+      // 사슬의 머리: 이 연결의 시작에 잇닿는 앞 토막을 찾는다. 시작을 적지 않은 연결(화면 단계에서 만든 것)은 앞을 찾지 않는다.
+      // 잇닿음과 앞섬은 기간으로 묻는다([follows]·[precedes]): 끝과 시작이 같은 범위(`1965-XX-XX`)인 두 토막도 이어진 것이다 (R4B-21)
+      SelectorLink? start = item.link.validFromLo == null ? null : item.link;
       // 지금 노선의 가장 이른 토막. 앞 노선은 이 토막과 끝 역이 같아야 한다(최신 토막의 끝 역이 나중에 바뀌었어도: 樽見鉄道 1989~ 樽見, 1984~ 神海).
       // 같은 노선 앞 토막은 운휴 등으로 사이가 비어도 이어 본다(上田 しなの鉄道線 2019–2021 운휴 → 信越本線 ~1997. 10회차 G1 chubu_1-005·chubu_3-012)
       var head = item;
-      while (from != null) {
+      while (start != null) {
+        final from = start.period;
         final contig = [
           for (final other in items)
-            if (fresh(other) && other.link.validToHi == from) other,
+            if (fresh(other) && follows(other.link.period, from).possible) other,
         ];
         final earlierSame = [
           for (final other in items)
-            if (fresh(other) &&
-                other.link.otherLineId == line &&
-                other.link.validToHi != null &&
-                other.link.validToHi!.compareTo(from) <= 0)
-              other,
+            if (fresh(other) && other.link.otherLineId == line && precedes(other.link.period, from).possible) other,
         ];
         if (earlierSame.isNotEmpty) {
-          final latest = earlierSame.map((other) => other.link.validToHi!).reduce((a, b) => a.compareTo(b) >= 0 ? a : b);
+          final latest = earlierSame.map((other) => other.link.validToHi!).reduce(later);
           final sameLine = [for (final other in earlierSame) if (other.link.validToHi == latest) other];
           pieces.addAll(sameLine);
           head = sameLine.first;
-          from = sameLine.first.link.validFromLo;
+          start = sameLine.first.link.validFromLo == null ? null : sameLine.first.link;
           continue;
         }
         final found = [
@@ -764,25 +769,24 @@ final class DisplayRules {
         if (found.isEmpty) break;
         earlier.insertAll(0, found);
         head = found.first;
-        from = found.first.link.validFromLo;
+        start = found.first.link.validFromLo == null ? null : found.first.link;
         line = found.first.link.otherLineId;
         final more = [
           for (final other in items)
             if (fresh(other) &&
                 other.link.terminal == item.link.terminal &&
                 other.link.otherLineId == line &&
-                from != null &&
-                other.link.validToHi != null &&
-                other.link.validToHi!.compareTo(from) <= 0)
+                start != null &&
+                precedes(other.link.period, start.period).possible)
               other,
         ];
         for (final piece in more) {
           pieces.add(piece);
           final lo = piece.link.validFromLo;
           if (lo == null) {
-            from = null;
-          } else if (from != null && lo.compareTo(from) < 0) {
-            from = lo;
+            start = null;
+          } else if (start != null && lo.compareTo(start.validFromLo!) < 0) {
+            start = piece.link;
           }
         }
       }
@@ -819,7 +823,7 @@ final class DisplayRules {
     Set<String> skip = const {},
   }) {
     final archive = options.showClosed && options.showArchive;
-    bool early(SelectorLink link) => endsBeforeFloor(link.validToHi);
+    bool early(SelectorLink link) => link.validToHi != null && endsBeforeFloor(link.validToHi!, floor: network.floorDate);
     return _chained([
       for (final link in row.links)
         if (link.kind == kind &&
@@ -848,10 +852,14 @@ final class DisplayRules {
     if (!kinds.contains(link.kind)) return true;
     // 다른 노선은 같은 사슬을 나누고 두 연결의 기간이 겹치지 않을 때만(앞 노선이 끝나고 뒤 노선이 이어받음) 같은 노선으로 본다.
     // 일부 구간만 넘어가 두 노선이 함께 있는 경우(越後線·信越本線)는 서로 다른 노선이다
-    bool overlap(SelectorLink a, SelectorLink b) =>
-        (a.validFromLo ?? '0000').compareTo(b.validToHi ?? DateSpan.maxDate) < 0 && (b.validFromLo ?? '0000').compareTo(a.validToHi ?? DateSpan.maxDate) < 0;
+    // 겹침은 기간으로 묻는다([overlap]). 경계가 범위라 겹칠 수도 있는 두 연결은 그 경계가 잇닿은 것이면(끝과 시작이 같은 범위) 겹친 것이 아니다 (R4B-21)
+    bool together(SelectorLink a, SelectorLink b) => switch (overlap(a.period, b.period)) {
+          Sure.yes => true,
+          Sure.maybe => !follows(a.period, b.period).possible && !follows(b.period, a.period).possible,
+          Sure.no => false,
+        };
     bool related(SelectorLink other) =>
-        other.otherLineId == link.otherLineId || (_sharesLineage(other.otherLineId, link.otherLineId) && !overlap(other, link));
+        other.otherLineId == link.otherLineId || (_sharesLineage(other.otherLineId, link.otherLineId) && !together(other, link));
     final group = [for (final other in [...row.links, ...row.goneLinks]) if (kinds.contains(other.kind) && related(other)) other];
     // 그날 있는 연결은 연결 기간이 그날을 덮는 것이다. 「끝남」 색(상대 역이 아직 있나, _gone)과 따로 본다.
     // 섞으면 상대 계통을 적은 옛 연결(肥薩線 八代 → 鹿児島本線 ~2004)이 상대 역이 남아 있다는 이유로 그날 연결이 되어 그날 환승을 가렸다
@@ -876,7 +884,7 @@ final class DisplayRules {
     ];
     // 끝난 날을 모르는 연결뿐이면 그대로 둔다
     if (ended.isEmpty) return link.validToHi == null || link.validToHi == DateSpan.maxDate || link.validToHi!.compareTo(_day) > 0;
-    final last = ended.reduce((a, b) => a.compareTo(b) >= 0 ? a : b);
+    final last = ended.reduce(later);
     if (link.validToHi != last) return false;
     // 같은 날 끝난 것 가운데, 이 연결의 끝을 범위로만 알고(끝 하한 < 끝 상한) 다른 종류의 연결이 그 범위 안에서 시작해 끝까지 갔으면
     // 이 연결은 그 앞 상태다(끝난 날이 범위라 같은 날 끝난 것으로 보일 뿐). 마지막 상태는 뒤에 시작한 연결 하나다(5회차 2026-11-26).
@@ -985,9 +993,9 @@ final class DisplayRules {
       // 반대 방향이 그때도 다녀야 한다: 끝나지 않은 이어짐은 보는 날, 끝난 이어짐은 그 이어짐이 있던 때로 본다.
       // 폐지된 역·구간이 다음 역으로 나오지 않게 한다 (高松 高徳線의 高松（旧）, 水道町 幹線의 白川公園前)
       bool runs(NetPeriod? p) {
-        final lo = item.gone ? link.validFromLo ?? '0000' : _day;
+        final lo = item.gone ? link.validFromLo ?? NetPeriod.minDate : _day;
         final hi = item.gone ? link.validToHi ?? DateSpan.maxDate : _dayEnd;
-        return (p?.fromLo ?? '0000').compareTo(hi) <= 0 && (p?.toHi ?? DateSpan.maxDate).compareTo(lo) > 0;
+        return p == null || stateOfSpan(lo, hi, p).possible;
       }
 
       NetStop? opposite;
@@ -1004,8 +1012,7 @@ final class DisplayRules {
       final turn = opposite;
       if (turn == null) continue;
       // 같은 때 그 반대 방향도 선로 줄(끝 이어짐·분기)로 이어지면 갈아탈 필요가 없다 (都電 三宅坂 半蔵門線 양방향). 끝난 옛 연결은 보지 않는다(山田線 宮古 2019 전 분기)
-      bool sameTime(SelectorLink l) =>
-          (l.validFromLo ?? '').compareTo(link.validToHi ?? DateSpan.maxDate) < 0 && (link.validFromLo ?? '').compareTo(l.validToHi ?? DateSpan.maxDate) < 0;
+      bool sameTime(SelectorLink l) => overlap(l.period, link.period).possible;
       if ([...row.links, for (final d in tracks) d.link]
           .any((l) => (l.kind == 'continue' || l.kind == 'branch') && l.otherLineId == link.otherLineId && l.nextStop == turn.node && sameTime(l))) {
         continue;
@@ -1320,7 +1327,7 @@ final class DisplayRules {
       DisplayLink inherit(DisplayLink item) {
         if (item.before.isNotEmpty) return item;
         for (final t in transferChains) {
-          if (t.link.otherLineId == item.link.otherLineId && t.link.validToHi != null && t.link.validToHi == item.link.validFromLo) {
+          if (t.link.otherLineId == item.link.otherLineId && follows(t.link.period, item.link.period).possible) {
             return DisplayLink(link: item.link, gone: item.gone, suspended: item.suspended, before: t.before);
           }
         }
@@ -1798,7 +1805,7 @@ final class DisplayRules {
       ParallelRun? pick;
       if (date != null) {
         for (final run in group) {
-          if (startOf(run).compareTo(date.hi) > 0 || date.lo.compareTo(endOf(run)) >= 0) continue;
+          if (!stateOfPeriod(date, run.period).possible) continue;
           if (pick == null || startOf(run).compareTo(startOf(pick)) > 0) pick = run;
         }
         if (pick == null) {
@@ -1997,9 +2004,7 @@ final class DisplayRules {
       }
       for (final run in byLine.values) {
         // 상대 역은 병주 기간과 겹치는 연결, 없으면 가장 늦게 끝난 연결에서 읽는다(神戸三宮의 山陽은 三宮). 연결이 없으면 상대 노선의 같은 묶음 역이다
-        bool meets(SelectorLink link) =>
-            (link.validFromLo ?? '0000').compareTo(run.run.validToHi ?? DateSpan.maxDate) < 0 &&
-            (run.run.validFromLo ?? '0000').compareTo(link.validToHi ?? DateSpan.maxDate) < 0;
+        bool meets(SelectorLink link) => overlap(link.period, run.run.period).possible;
         final links = [
           for (final link in [...row.links, ...row.goneLinks])
             if (link.otherLineId == run.run.otherLineId && link.otherNode != null) link,
@@ -2068,7 +2073,7 @@ final class DisplayRules {
       for (final link in _partnerLinks[route] ?? const <SelectorLink>[]) {
         final other = link.otherLineId;
         if (link.kind != 'continue' || other == null || !seqs.contains(link.seq)) continue;
-        if ((link.validFromLo ?? '0000').compareTo(hi) > 0 || (link.validToHi ?? DateSpan.maxDate).compareTo(lo) <= 0) continue;
+        if (!stateOfSpan(lo, hi, link.period).possible) continue;
         if (other == line) {
           goesOn = true;
         } else if (other != _viewLine) {

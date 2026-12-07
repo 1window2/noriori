@@ -15,7 +15,7 @@ import 'package:noriori_store/noriori_store.dart';
 const _empty = NetworkData(routes: [], edges: [], routeEdges: [], stops: [], attrs: [], lives: [], units: [], publicNodes: {}, nodeGroups: {});
 const _ko = {'a': '한신 고베 고속선', 'b': '한큐 고베 고속선', 'q': '산요 전기철도 본선', 'r': '한신 본선'};
 
-const _state = RecordSessionState(lineId: 'me', routeId: 'r', dateInput: '2026-11-01', names: {'n': '니시다이', 'm': '산요니시다이'});
+const _state = RecordSessionState(floorDate: defaultFloorDate, lineId: 'me', routeId: 'r', dateInput: '2026-11-01', names: {'n': '니시다이', 'm': '산요니시다이'});
 
 SelectorLink _link(String line, {String? node, String? to}) =>
     SelectorLink(seq: 1, kind: 'transfer', otherLineId: line, otherRouteId: null, validFromLo: '1988-04-01', validToHi: to, otherNode: node);

@@ -4,6 +4,7 @@ import sys,os,re,json,csv,collections,math
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 import ko,conn,unicodedata,en_rules
+ko.use_namuwiki()   # 한국어 표기에 나무위키·위키데이터 표를 쓴다 (tools/ko.py)
 from gen_en_names import line_name
 from rules import Traced,trace_dump
 KANA=Traced()
@@ -12,7 +13,7 @@ KSRC={}
 for a,b in json.load(open(os.path.join(IMP,'wiki','kana.json'),encoding='utf-8')).items():
     nm=a.split(':',1)[1];t=b['title']
     if znorm(nm)[:2] not in znorm(t):continue
-    KANA[a]=re.sub(r'(えき|ていりゅうじょう|ていりゅうしょ|でんてい)$','',b['kana']);KSRC[a]=('wiki',t)
+    KANA[a]=kana_core(b['kana']);KSRC[a]=('wiki',t)
 _kh=json.load(open(os.path.join(ROOT,'data','overrides','kana.json'),encoding='utf-8'));KANA.update(_kh);KSRC.update({a:('hand',) for a in _kh})
 _ke=json.load(open(os.path.join(ROOT,'data','overrides','kana_est.json'),encoding='utf-8'));KANA.update(_ke);KSRC.update({a:('est',) for a in _ke})
 sdk={}
@@ -37,15 +38,12 @@ for x in load('names'):
     if x.get('entity_type')=='node' and x.get('lang')=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to'):_NAMEN[znorm(x['text'])].add(x['id'])
 _NODEJA={k:len(v) for k,v in _NAMEN.items()}
 _POS={p['node']:(p['lat'],p['lon']) for p in load('positions') if p.get('lat') is not None}
-_RL={r['id']:r.get('line') for r in load('routes')}
-_NLINE=collections.defaultdict(set)
-for x in load('stops'):_NLINE[x['node']].add(_RL.get(x['route']))
-def _km(p,q):return math.hypot((p[0]-q[0])*111.2,(p[1]-q[1])*111.2*math.cos(math.radians(p[0])))
+_NLINE=node_lines(load('edges'),load('events'),load('routes'))
 def _same_place_nm(a,nm):
     """같은 이름 노드가 그 열람 전용 역의 노선에 서거나 앞뒤 역에서 5 km 안이면 같은 곳의 같은 이름(옛 자리·옛 정류장)이다"""
     nb_=[_POS[x] for x in (a.get('after'),a.get('before')) if x in _POS]
     return any(a.get('line') in _NLINE[m] or (m in _POS and any(_km(_POS[m],q)<5 for q in nb_)) for m in _NAMEN.get(nm,()))
-def _opc(t):return re.sub(r'株式会社|[（(].*?[)）]|\{\{.*?\}\}|\[\[|\]\]|\s','',unicodedata.normalize('NFKC',t or ''))
+_opc=opcore
 def _pm(xs,ys):
     a_=[_opc(y) for o in xs for y in re.split(r'<br\s*/?>|、|・|■|●',o or '') if len(_opc(y))>=2];b_=[_opc(c) for c in ys if len(_opc(c))>=2]
     return any(x==y or x in y or y in x for x in a_ for y in b_)
@@ -76,11 +74,8 @@ for x in names:
 # 노드의 자리와 기간: 좌표, 서는 노선, 처음 정차한 날. 열람 전용 역·노선을 이미 있는 역과 이름 글자가 아니라 자리·기간으로 맞춘다 (2회차 종합 K24)
 POS={p['node']:(p['lat'],p['lon']) for p in load('positions') if p.get('lat') is not None}
 RLINE={r['id']:r['line'] for r in load('routes')}
-NLINE=collections.defaultdict(set);NOPEN={}
-for e in load('edges'):
-    for x in (e['a'],e['b']):NLINE[x].add(e.get('seed_line'))
+NLINE=_NLINE;NOPEN={}
 for ev in load('events'):
-    if ev.get('node') and ev.get('route') in RLINE:NLINE[ev['node']].add(RLINE[ev['route']])
     if ev.get('type')=='open_stop' and ev.get('node') and ev.get('date'):
         try:d_=lohi(ev['date'])[0]
         except (TypeError,ValueError):continue
@@ -216,7 +211,6 @@ for a in arch:
     for k_ in ('branch','branch_at','brow'):a.pop(k_,None)
 if BRANCH_KEEP:print('노선도 지선 역인데 맞는 열람 전용 노선이 없어 그대로 둔 행',len(BRANCH_KEEP),BRANCH_KEEP[:12])
 if nokana_arch:raise SystemExit(f'읽기가 없어 열람 전용 노선을 만들 수 없습니다 ({len(nokana_arch)}): {nokana_arch}. data/overrides/kana.json에 line: 읽기를 넣으세요')
-_ARCHN=collections.Counter(znorm(a.get('name') or '') for a in arch if a.get('kind')=='stop')
 _ARCHBY=collections.defaultdict(list)
 for a in arch:
     if a.get('kind')=='stop':_ARCHBY[znorm(a.get('name') or '')].append(a)
@@ -344,40 +338,17 @@ def _noread_id(b):
     raise SystemExit(f'읽기 없는 열람 전용 역 ID를 정할 수 없습니다: {base}')
 # 역은 노드처럼 읽기의 로마자, 노선은 노선 ID처럼 영어 이름 (gen_en_names의 규칙)
 def _rbase(b,k):return 'a_'+(re.sub(r'[^a-z]+','_',unicodedata.normalize('NFKD',line_name(JA.get(b['id']),kata2hira(k))).encode('ascii','ignore').decode().lower()).strip('_') if b['kind']=='line' else romaji(k))
-# 이미 낸 읽기 기반 ID는 지킨다. 같은 읽기의 역이 새로 읽기를 얻으면 노선 이름 순서로 밑자리를 빼앗았다
-# (五日市線 武蔵上ノ原이 읽기를 얻자 青梅線 a_musashiuenohara가 a_musashiuenohara_ome로 밀림, 2026-11-18). 직전 커밋의 archive.yaml에서
-# (종류, 노선, 일본어 이름)이 같고 지금 읽기의 밑자리로 시작하는 ID면 그 행에 먼저 준다. 깨끗한 체크아웃(생성 단계 없음)에는 영향이 없다
-def _prev_ids():
-    import subprocess
-    def show(path):
-        r_=subprocess.run(['git','-C',ROOT,'show','HEAD:data/source/'+path],capture_output=True)
-        return r_.stdout.decode('utf-8') if r_.returncode==0 else ''
-    ja_={};out_={}
-    for ln_ in show('names/archive.yaml').splitlines():
-        if ln_.startswith('- {') and '"lang": "ja"' in ln_:
-            x_=json.loads(ln_[2:]);ja_[x_.get('entity_id') or x_.get('id')]=x_['text']
-    for ln_ in show('archive/archive.yaml').splitlines():
-        if ln_.startswith('- {'):
-            x_=json.loads(ln_[2:]);key_=(x_['kind'],x_.get('archive_line') or x_.get('line'),ja_.get(x_['id']))
-            out_.setdefault(key_,[]).append(x_['id'])
-    return out_
-PREV=_prev_ids()
+# 열람 전용 ID 배정표: data/ids/id_map.json의 archive(생성기 원천 열쇠 → 공개 ID). 한 번 낸 ID는 읽기·이웃 역이 바뀌어도 그대로다.
+# 예전에는 직전 커밋의 data/source(git show HEAD:)에서 ID를 되찾아 깨끗한 체크아웃·다른 갈래에서 결과가 달라질 수 있었다 (9회차 G3-01, 10회차 W4)
+NEW_IDS=os.environ.get('NORIORI_NEW_IDS')=='1'
+_IDM=json.load(open(os.path.join(ROOT,'data','ids','id_map.json'),encoding='utf-8'))
+AMAP=_IDM['archive']
+# 표에 있는 공개 ID와 은퇴한 공개 ID는 새 항목에 주지 않는다
+taken|={v for k_,m_ in _IDM.items() if isinstance(m_,dict) for v in m_.values()}|set(_IDM['retired'])
 for b in out:
-    k=KA.get(b['id'])
-    pids=PREV.get((b['kind'],b.get('archive_line') or b.get('line'),JA.get(b['id'])),())
-    if k:
-        base=_rbase(b,k)
-        for pid in pids:
-            if (pid==base or pid.startswith(base+'_')) and pid not in taken:taken.add(pid);NEW[b['id']]=pid;break
-        # 읽기를 새로 얻은 역(직전엔 자리 ID)도 직전 ID를 지킨다. 손 표(archive_lines 등)가 그 ID를 열쇠로 쓰고, 읽기가 생겼다고 공개 ID가 바뀌면 안 된다 (13회차 2026-11-19)
-        if b['id'] not in NEW:
-            for pid in pids:
-                if pid not in taken:taken.add(pid);NEW[b['id']]=pid;break
-    elif b.get('_noread'):
-        # 읽기 없는 역의 자리 ID(a_<노선>_<앞 역>_<뒤 역>_second…)도 지킨다. 같은 자리에 새 역이 들어오면 서수가 밀려 蛍川의 ID를
-        # 다른 역이 받았다(西鉄 甘木線 宮の陣 앞, 12회차 M 2026-11-18 build_diff). 같은 (종류, 노선, 이름)의 직전 ID를 먼저 준다
-        for pid in pids:
-            if pid not in taken:taken.add(pid);NEW[b['id']]=pid;break
+    if b['id'] in AMAP:NEW[b['id']]=AMAP[b['id']]
+if len(set(NEW.values()))!=len(NEW):raise SystemExit('id_map.json archive의 공개 ID가 겹칩니다')
+_mapped=set(NEW)
 for b in sorted(out,key=lambda b:(b['id'] in LATE,b['kind'],b.get('line') or '',b.get('after') or '',b.get('seq') or 0,JA.get(b['id']) or '')):
     if b['id'] in NEW:continue
     k=KA.get(b['id'])
@@ -392,6 +363,9 @@ for b in sorted(out,key=lambda b:(b['id'] in LATE,b['kind'],b.get('line') or '',
     if c in taken:raise SystemExit(f'열람 전용 ID가 겹칩니다: {c} ({JA.get(b["id"])})')
     taken.add(c);NEW[b['id']]=c
 if nokana:raise SystemExit(f'읽기가 없어 열람 전용 ID를 만들 수 없습니다 ({len(nokana)}): {nokana}. data/overrides/kana_est.json에 읽기를 넣으세요')
+_newa={b['id']:NEW[b['id']] for b in out if b['id'] not in _mapped}
+if NEW_IDS:json.dump(_newa,open(os.path.join(CAND,'new_archive_ids.json'),'w',encoding='utf-8'),ensure_ascii=False,sort_keys=True,indent=0)
+elif _newa:raise SystemExit(f'data/ids/id_map.json에 없는 열람 전용 항목 {len(_newa)}개: {sorted(_newa.values())[:20]}. 새 항목이면 NORIORI_NEW_IDS=1로 돌리고 tools/new_ids.py를 실행하세요')
 # 같은 자리 열람 전용 역의 순서 단서 wiki_row = [노선, 부호 붙은 노선도 행 번호]. 그 노선 노선도(gen_wiki 보고서 wiki_rows.json)에서 같은 이름 역 꼴 행을 찾고
 # (같은 이름이 여럿이면 앞뒤 역 행에 가장 가까운 것), 앞 역 행에서 뒤 역 행 쪽으로 갈 때 번호가 커지면 +, 작아지면 −를 붙인다. 그래서 값이 작을수록 앞 역(after) 쪽이다.
 # 위키 행에서 나온 역과 손 행(_add·_noyear)이 같은 규칙을 탄다. 앞뒤 역이 노선도에 없거나 이름 행이 없으면 비운다. compile이 이것으로 계통 위 열람 전용 역 seq를 정한다 (2026-11-17 志度線 瓦町 앞)

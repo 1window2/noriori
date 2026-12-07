@@ -1737,7 +1737,6 @@
 - {"node": "n_sumiyoshi_kobe_new_transit", "lat": 34.71942, "lon": 135.262265, "source": "n05", "n05_line": "六甲アイランド線", "n05_operator": "神戸新交通", "years": [1990, 9999]}
 - {"node": "n_sumiyoshi_koen", "lat": 34.61321, "lon": 135.490685, "source": "n05", "n05_line": "上町線", "n05_operator": "阪堺電気軌道", "years": [1980, 2015]}
 - {"node": "n_sumiyoshi_nagasaki_tram_akasako_branch", "lat": 32.79199, "lon": 129.85988, "source": "n05", "n05_line": "赤迫支線", "n05_operator": "長崎電気軌道", "years": [1960, 9999]}
-- {"node": "n_sumiyoshi_nagasaki_tram_nagasaki_tram_main", "lat": 32.792073, "lon": 129.859836, "source": "db", "db_source": "station_database", "how": "db"}
 - {"node": "n_sumiyoshi_toei", "lat": 35.688954, "lon": 139.815745, "source": "n05", "n05_line": "10号線新宿線", "n05_operator": "東京都", "years": [1978, 9999]}
 - {"node": "n_sumiyoshi_tokaido_main", "lat": 34.719739, "lon": 135.262594, "source": "n05", "n05_line": "東海道線", "n05_operator": "西日本旅客鉄道（旧国鉄）", "years": [1950, 9999]}
 - {"node": "n_sumiyoshi_tokyo_metro", "lat": 35.688705, "lon": 139.815667, "source": "n05", "n05_line": "11号線半蔵門線", "n05_operator": "東京地下鉄", "years": [2004, 9999]}

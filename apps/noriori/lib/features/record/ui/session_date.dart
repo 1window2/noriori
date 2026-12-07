@@ -52,10 +52,13 @@ final class DateAnswer {
 
 /// 하루, 달, 해를 받는다. 달력에 없는 날짜와 앞날은 받지 않는다.
 class SessionDateDialog extends StatefulWidget {
-  const SessionDateDialog({super.key, required this.current, required this.today});
+  const SessionDateDialog({super.key, required this.current, required this.today, required this.firstYear});
 
   final String? current;
   final String today;
+
+  /// 달력의 첫 해. 팩이 정한 기준일의 해다.
+  final int firstYear;
 
   @override
   State<SessionDateDialog> createState() => _SessionDateDialogState();
@@ -80,7 +83,7 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
     final now = DateTime.parse(widget.today);
     final raw = widget.current;
     // 달력은 기준일의 해부터다. 그보다 이른 날짜는 날짜 모름이라 고를 것이 없다 (DESIGN §4.6)
-    final first = DateTime(floorYear);
+    final first = DateTime(widget.firstYear);
     final at = raw == null ? now : DateTime.parse(DateSpan.parse(raw).lo);
     final picked = await showDatePicker(
       context: context,

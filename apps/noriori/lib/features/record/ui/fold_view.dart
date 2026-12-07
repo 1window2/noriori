@@ -260,7 +260,10 @@ class FoldPainter extends CustomPainter {
     this.shiftOnly = false,
     this.padded = false,
     this.laneStyle,
-  });
+  }) : assert(
+          inner is! FoldAware || (inner as FoldAware).compact == (ctx != null),
+          '접힌 선형 안의 줄은 폭을 줄인 그림판으로 지어야 한다(foldCompact)',
+        );
 
   /// 접힌 선형 줄 아래로 지나가는 병주 선의 색
   final LaneStyle? laneStyle;
@@ -312,12 +315,7 @@ class FoldPainter extends CustomPainter {
       }
       canvas.save();
       canvas.translate(padded ? foldShift - foldTextShift : foldShift, 0);
-      SelectorRuler.compact = true;
-      try {
-        inner.paint(canvas, size);
-      } finally {
-        SelectorRuler.compact = false;
-      }
+      inner.paint(canvas, size);
       canvas.restore();
       return;
     }
@@ -397,6 +395,10 @@ class FoldView extends InheritedWidget {
   @override
   bool updateShouldNotify(FoldView old) => !identical(old.layout, layout);
 }
+
+/// 이 줄이 접힌 선형 안의 줄인가. 그렇다면 분기·끝 이어짐의 폭을 줄여 그린다([FoldAware.compact]).
+/// 타일이 그림판을 지을 때 넘기고, [foldPaint]가 같은 값으로 접힌 선형 칸으로 옮긴다.
+bool foldCompact(BuildContext context, SelectorLine line) => FoldView.of(context)?.ctx[line] != null;
 
 /// 타일의 그림판을 접힌 선형 칸으로 옮기거나 본선 줄 위 장식을 더한다. 해당 없으면 그대로다
 CustomPainter foldPaint(

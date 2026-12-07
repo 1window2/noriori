@@ -1,5 +1,5 @@
-import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../date/period.dart';
 import 'network.dart';
 
 /// 지도에서 누른 자리의 노선이 그 자리에서 어떤 상태인가 (DESIGN §7.4).

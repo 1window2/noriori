@@ -1,58 +1,127 @@
 import 'dart:io';
 
+import 'package:noriori_store/noriori_store.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
-/// 앱은 옛 판·시험용 작은 판을 견디려고 표와 열이 있는지 물어본 뒤 읽는다(pack_reader·network_reader의 탐침).
-/// 그래서 팩에서 표가 빠져도 예외 없이 「없는 자료」로 넘어간다. 실제 팩에는 그 표·열이 모두 있어야 한다는 계약을 여기서 본다
-/// (9회차 점검 A06: 빌드가 표를 빼거나 이름을 바꾸면 화면이 조용히 비는 것을 막는다). 판이 없으면 건너뛴다.
+import 'support.dart';
+
+/// 팩 계약: 앱이 읽는 표와 열(`pack_contract.g.dart`, tools/schema.py의 선언에서 생성)이 붙인 팩에 모두 있어야 한다.
+/// 앱은 표·열이 있는지 묻지 않고 읽는다. 어긋난 팩은 붙인 직후의 검사 한 번에서 걸러진다 (10회차, 9회차 점검 A06).
 void main() {
-  final master = File('../../apps/noriori/assets/pack/master.sqlite');
-  final names = File('../../apps/noriori/assets/pack/names.sqlite');
-  final skip = master.existsSync() && names.existsSync() ? null : '앱 팩이 없다';
+  late Directory scratch;
 
-  // 탐침 뒤에서 읽는 표 (network_reader.dart)
-  const masterTables = [
-    'line_period', 'line_dup', 'route_stop_gap', 'route_stop_select', 'edge_km_era', 'edge_one_way', 'stop_direction',
-    'season_off', 'season_rule', 'edge_km_period', 'service_edition',
-    // pack_reader.dart
-    'archive_node_link', 'bus_section', 'node_move', 'route_link_carryover', 'route_link_reverse', 'route_stop_carryover',
-    'route_temp_window', 'route_parallel', 'archive_stop',
-  ];
-  const namesTables = ['import_station', 'name_route', 'stop_mark', 'stop_mark_route'];
-  const masterColumns = {'archive_stop': 'node_id', 'route_parallel': 'same_licence'};
+  setUp(() {
+    scratch = Directory.systemTemp.createTempSync('contract');
+    addTearDown(() => scratch.deleteSync(recursive: true));
+  });
 
-  Set<String> tablesOf(Database db) => {
-        for (final row in db.select("SELECT name FROM sqlite_master WHERE type = 'table'")) row['name'] as String,
-      };
+  Future<PackMeta> check(({String master, String names}) pack, {int appBuild = 4}) async {
+    final db = await attachPack(pack);
+    addTearDown(db.close);
+    return checkPackContract(db, appBuild: appBuild);
+  }
 
-  test('탐침 뒤에서 읽는 표와 열이 실제 팩에 모두 있다', () {
-    final m = sqlite3.open(master.path, mode: OpenMode.readOnly);
-    final n = sqlite3.open(names.path, mode: OpenMode.readOnly);
-    addTearDown(m.close);
-    addTearDown(n.close);
-    expect(masterTables.where((t) => !tablesOf(m).contains(t)), isEmpty, reason: 'master.sqlite에 없는 표');
-    expect(namesTables.where((t) => !tablesOf(n).contains(t)), isEmpty, reason: 'names.sqlite에 없는 표');
-    for (final MapEntry(key: table, value: column) in masterColumns.entries) {
-      final columns = {for (final row in m.select('PRAGMA table_info("$table")')) row['name'] as String};
-      expect(columns, contains(column), reason: '$table.$column');
+  Matcher unavailable(String part) => throwsA(isA<PackUnavailable>().having((e) => e.reason, 'reason', contains(part)));
+
+  test('계약대로 만든 빈 팩은 검사를 지나고 읽힌다', () async {
+    final pack = emptyPack(scratch);
+    final meta = await check(pack);
+    expect(meta.schemaVersion, packSchemaVersion);
+    expect(meta.floorDate, '1950-01-01');
+    final db = await attachPack(pack);
+    addTearDown(db.close);
+    // 표가 다 있으니 행이 없어도 읽는 쪽은 예외 없이 빈 값을 준다
+    final data = await NetworkReader(db).read();
+    expect(data.routes, isEmpty);
+    expect(data.kmPeriods, isEmpty);
+    final reader = PackReader(db);
+    expect((await reader.summary()).stations, 0);
+    expect(await reader.routeLinks('r'), isEmpty);
+    expect(await reader.routeParallels('r'), isEmpty);
+    expect(await reader.archiveStops('r'), isEmpty);
+    expect(await reader.tempWindows('r'), isEmpty);
+    expect(await reader.pastTempMarks(['n'], 'l', routeId: 'r'), isEmpty);
+    expect(await reader.movedNotes(['n']), isEmpty);
+    expect((await reader.importNames()).nodes, isEmpty);
+    expect((await reader.exportNames()).nodes, isEmpty);
+    expect(await reader.search('東京'), isEmpty);
+  });
+
+  test('앱이 읽는 표가 빠진 팩은 쓰지 않는다', () async {
+    final pack = emptyPack(scratch, master: (db) => db.execute("DELETE FROM pack_contract WHERE table_name = 'route_stop_gap'"));
+    await expectLater(check(pack), unavailable('master.route_stop_gap.'));
+  });
+
+  test('앱이 읽는 열이 빠진 팩은 쓰지 않는다', () async {
+    final pack = emptyPack(
+      scratch,
+      names: (db) => db.execute("DELETE FROM pack_contract WHERE table_name = 'name' AND column_name = 'valid_to_lo'"),
+    );
+    await expectLater(check(pack), unavailable('names.name.valid_to_lo'));
+  });
+
+  test('계약 표가 없는 팩(옛 스키마)은 쓰지 않는다', () async {
+    final pack = emptyPack(scratch, master: (db) => db.execute('DROP TABLE pack_contract'));
+    await expectLater(check(pack), unavailable('계약 표가 없다'));
+  });
+
+  test('스키마 판이 다른 팩은 쓰지 않는다', () async {
+    await expectLater(check(emptyPack(scratch, schema: packSchemaVersion + 1)), unavailable('스키마'));
+  });
+
+  test('팩이 요구하는 앱 빌드보다 낮은 앱은 그 팩을 쓰지 않는다', () async {
+    final pack = emptyPack(scratch, minAppBuild: 5);
+    await expectLater(check(pack, appBuild: 4), unavailable('앱 빌드 5'));
+    expect((await check(pack, appBuild: 5)).minAppBuild, 5);
+  });
+
+  test('팩이 적어 둔 값이 모자라면 쓰지 않는다', () async {
+    final pack = emptyPack(scratch, master: (db) => db.execute("DELETE FROM pack_meta WHERE key = 'floor_date'"));
+    await expectLater(check(pack), unavailable('floor_date'));
+  });
+
+  test('읽는 코드에 표·열 탐침이 없다', () {
+    // 탐침이 돌아오면 표가 빠진 팩이 「없는 자료」로 조용히 넘어간다
+    final probe = RegExp(r'sqlite_master|sqlite_schema|pragma_table_info|pragma_table_xinfo|_hasTable|_hasColumn|_hasNames');
+    for (final file in Directory('lib/src/pack').listSync().whereType<File>()) {
+      if (!file.path.endsWith('.dart') || file.path.endsWith('.g.dart')) continue;
+      expect(probe.allMatches(file.readAsStringSync()).map((m) => m[0]), isEmpty, reason: file.path);
     }
-  }, skip: skip);
+  });
 
-  test('탐침 목록이 코드와 같다', () {
-    // 탐침을 더하고 이 목록을 잊으면 계약에서 빠진다. 코드에서 이름을 다시 모아 견준다
-    final source = [
-      File('lib/src/pack/pack_reader.dart').readAsStringSync(),
-      File('lib/src/pack/network_reader.dart').readAsStringSync(),
-    ].join('\n');
-    final probed = <String>{
-      for (final m in RegExp(r"_hasTable\('([a-z_]+)'\)").allMatches(source)) m[1]!,
-      for (final m in RegExp(r"_hasColumn\('([a-z_]+)'").allMatches(source)) m[1]!,
-      for (final m in RegExp(r"has\('([a-z_]+)'\)").allMatches(source)) m[1]!,
-      for (final m in RegExp(r"type = 'table' AND name = '([a-z_]+)'").allMatches(source)) m[1]!,
-    };
-    final probedNames = {for (final m in RegExp(r"_hasNames\('([a-z_]+)'\)").allMatches(source)) m[1]!};
-    expect(probed.difference(namesTables.toSet()), masterTables.toSet());
-    expect(probedNames, namesTables.toSet());
+  group('실제 팩', () {
+    final master = File('../../apps/noriori/assets/pack/master.sqlite');
+    final names = File('../../apps/noriori/assets/pack/names.sqlite');
+    final skip = needsPack([master, names], '앱 팩이 없다');
+
+    test('앱 팩이 계약 검사를 지난다', () async {
+      final meta = await check((master: master.absolute.path, names: names.absolute.path));
+      expect(meta.schemaVersion, packSchemaVersion);
+      expect(meta.asOf, matches(RegExp(r'^\d{4}-\d{2}-\d{2}$')));
+    }, skip: skip);
+
+    test('팩에 실제로 있는 표·열이 팩의 계약 표와 같고, 앱이 읽는 목록을 모두 품는다', () {
+      for (final (file, tables) in [(master, packMasterTables), (names, packNamesTables)]) {
+        final db = sqlite3.open(file.path, mode: OpenMode.readOnly);
+        addTearDown(db.close);
+        final real = <String>{};
+        for (final row in db.select("SELECT name FROM sqlite_schema WHERE type IN ('table', 'view') AND name NOT LIKE 'search#_%' ESCAPE '#'")) {
+          for (final column in db.select('SELECT name FROM pragma_table_xinfo(?) WHERE hidden = 0', [row['name']])) {
+            real.add('${row['name']}.${column['name']}');
+          }
+        }
+        final declared = {
+          for (final row in db.select('SELECT table_name, column_name FROM pack_contract')) '${row['table_name']}.${row['column_name']}',
+        };
+        expect(declared.difference(real), isEmpty, reason: '${file.path}: 계약 표에만 있다');
+        expect(real.difference(declared), isEmpty, reason: '${file.path}: 계약 표에 없다');
+        final reads = {
+          for (final MapEntry(:key, :value) in tables.entries)
+            for (final column in value) '$key.$column',
+        };
+        expect(reads.difference(declared), isEmpty, reason: '${file.path}: 앱이 읽는데 팩에 없다');
+      }
+    }, skip: skip);
   });
 }

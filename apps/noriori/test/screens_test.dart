@@ -32,12 +32,7 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
-const _ongoing = NetPeriod(
-  fromLo: '1900-01-01',
-  fromHi: '1900-01-01',
-  toLo: DateSpan.maxDate,
-  toHi: DateSpan.maxDate,
-);
+const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
 Network _network() => Network(
       const NetworkData(
@@ -72,8 +67,7 @@ Network _network() => Network(
             edgeId: 'e1',
             meters: 1000,
             normal: true,
-            dateLo: '1900-01-01',
-            dateHi: DateSpan.maxDate,
+            period: NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),
           ),
           NetUnit(
             n: 2,
@@ -82,8 +76,7 @@ Network _network() => Network(
             edgeId: 'e2',
             meters: 3000,
             normal: true,
-            dateLo: '1900-01-01',
-            dateHi: DateSpan.maxDate,
+            period: NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),
           ),
         ],
         publicNodes: {},

@@ -4,10 +4,12 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 /// 합성 망으로는 나오지 않는 규칙을 실제 판으로 본다. 판이 없으면 건너뛴다.
 void main() {
   final master = File('../../build/master.sqlite');
-  final skip = master.existsSync() ? null : '판이 없다';
+  final skip = needsPack([master], '판이 없다');
   const today = '2026-11-03';
 
   late Network network;
@@ -53,8 +55,8 @@ void main() {
     var checked = 0;
     for (final MapEntry(key: edge, value: rows) in byEdge.entries) {
       for (var i = 0; i + 1 < rows.length; i++) {
-        final from = (rows[i].period.fromLo ?? '').compareTo(rows[i + 1].period.fromLo ?? '');
-        final to = (rows[i].period.toHi ?? DateSpan.maxDate).compareTo(rows[i + 1].period.toHi ?? DateSpan.maxDate);
+        final from = rows[i].period.fromLo.compareTo(rows[i + 1].period.fromLo);
+        final to = rows[i].period.toHi.compareTo(rows[i + 1].period.toHi);
         if (from > 0 || (from == 0 && to > 0)) unordered.add(edge);
       }
       if (rows.length < 2) continue;
@@ -300,7 +302,7 @@ void main() {
     test('운휴는 폐지가 아니다', () {
       final suspended = {
         for (final life in network.data.lives)
-          if (life.suspended && (life.period.toHi == null || life.period.toHi == DateSpan.maxDate)) life.edgeId,
+          if (life.suspended && !life.period.ended) life.edgeId,
       };
       final lines = {for (final edge in suspended) network.attrsOfEdge(edge).last.lineId};
       for (final item in news.where((item) => item.kind == NewsKind.lineClosed)) {
@@ -347,13 +349,12 @@ void main() {
       // 양 끝과 세 역마다 하나에만 선다. 노선이 바뀌는 역에 서지 않는 곳이 생긴다
       final thin = NetService(id: service.id, closed: service.closed, editions: [
         NetServiceEdition(
-          validFrom: edition.validFrom,
-          validTo: edition.validTo,
           parts: edition.parts,
           stops: {
             for (final (at, stop) in all.indexed)
               if (at == 0 || at == all.length - 1 || at % 3 == 0) stop.node,
           },
+          period: edition.period,
         ),
       ]);
       final thinAll = splitter.stops(thin, null);

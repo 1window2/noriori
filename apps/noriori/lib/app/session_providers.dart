@@ -34,6 +34,9 @@ final networkProvider = Provider<Network>(
   (ref) => throw UnimplementedError('시작 결과로 덮어쓴다'),
 );
 
+/// 팩이 정한 기준일의 해. 연도별 완주율, 지도의 연도 막대, 날짜 고르기가 여기서 시작한다 (DESIGN §4.6).
+final floorYearProvider = Provider<int>((ref) => ref.watch(networkProvider).floorYear);
+
 /// 시작할 때 읽은 이름. 지금 언어 1벌이다.
 final initialNameBooksProvider = Provider<Map<AppLocale, NameBook>>(
   (ref) => throw UnimplementedError('시작 결과로 덮어쓴다'),
@@ -277,25 +280,12 @@ final visitsProvider = StreamProvider<List<VisitSummary>>(
 );
 
 /// 완주에서 빠진 기록의 합계 (DESIGN §2.8). `partial`은 남은 구간만 센다.
-final reviewProvider = StreamProvider<({int rides, int meters})>((ref) {
-  final interpreter = RideInterpreter(ref.watch(networkProvider));
-  final records = ref.watch(sessionProvider).records;
-  return ref.watch(recordQueriesProvider).watchRides().asyncMap((rides) async {
-    final open = [
-      for (final ride in rides)
-        if (ride.status != ResolveStatus.ok) ride,
-    ];
-    var meters = 0;
-    for (final summary in open) {
-      final ride = await records.ride(summary.rideId);
-      if (ride == null) continue;
-      for (final expansion in interpreter.expansions(ride)) {
-        meters += expansion.pendingMeters;
-      }
-    }
-    return (rides: open.length, meters: meters);
-  });
-});
+///
+/// 남은 거리는 저장·재해석 때 캐시에 실은 값의 합이다. 기록이 바뀔 때마다 확인 필요 기록을 하나씩
+/// 읽어 다시 펼치지 않는다 (9회차 점검 B09).
+final reviewProvider = StreamProvider<({int rides, int meters})>(
+  (ref) => ref.watch(recordQueriesProvider).watchReview(),
+);
 
 /// 승하차한 역.
 final alightedNodesProvider = StreamProvider<Set<String>>(

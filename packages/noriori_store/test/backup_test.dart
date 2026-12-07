@@ -269,7 +269,8 @@ void main() {
   });
 
   group('복원', () {
-    BackupRestore restoreOn(Device on, {int version = 1, Map<int, BackupStep> steps = const {}}) =>
+    // 백업은 지금 스키마 버전으로 쓰인다. 옛 파일 시험은 그보다 한 버전 앞선 앱을 흉내 낸다
+    BackupRestore restoreOn(Device on, {int version = userSchemaVersion, Map<int, BackupStep> steps = const {}}) =>
         BackupRestore(folder: folder, records: on.store, appUserVersion: version, steps: steps);
 
     test('새 파일이 먼저 나오고 읽지 못한 파일과 앱보다 새 파일을 구분한다', () async {
@@ -338,7 +339,7 @@ void main() {
                 {...row! as Map<String, Object?>, 'note': '올림'},
             ],
           };
-      final result = await restoreOn(next, version: 2, steps: {1: rename}).merge(name);
+      final result = await restoreOn(next, version: userSchemaVersion + 1, steps: {userSchemaVersion: rename}).merge(name);
       expect(result, isA<RestoreMerged>());
       expect((await next.store.ride(const RideId('r')))!.note, '올림');
     });
@@ -348,7 +349,7 @@ void main() {
       await backup(device);
       final name = (await folder.names()).single;
       final next = reinstall('b');
-      final result = await restoreOn(next, version: 2).merge(name);
+      final result = await restoreOn(next, version: userSchemaVersion + 1).merge(name);
       expect((result as RestoreRefused).state, CandidateState.unreadable);
       expect(await next.store.allRides(), isEmpty);
     });

@@ -4,11 +4,13 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 /// 노리츠부시 대응표(DESIGN §10.2): 공식 노선 구성과 다르게 나뉜 노리츠부시 노선명이 공식 구간의 기록으로 들어간다.
 /// 실제 판(build/)으로 본다.
 void main() {
   final masterFile = File('../../build/master.sqlite');
-  final skip = masterFile.existsSync() ? null : '판이 없다';
+  final skip = needsPack([masterFile], '판이 없다');
 
   late Network network;
   late ImportNames names;

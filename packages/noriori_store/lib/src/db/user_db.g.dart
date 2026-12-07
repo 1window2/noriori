@@ -523,6 +523,9 @@ class $RideTableTable extends RideTable
     true,
     type: DriftSqlType.string,
     requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES trip (id) ON DELETE SET NULL',
+    ),
   );
   static const VerificationMeta _dateInputMeta = const VerificationMeta(
     'dateInput',
@@ -917,6 +920,8 @@ class RideRow extends DataClass implements Insertable<RideRow> {
   final int updatedAt;
   final int? deletedAt;
   final String deviceId;
+
+  /// 여정을 지우면 묶음만 풀린다. `updated_at`은 그대로다: 사용자가 고친 것이 아니다.
   final String? tripId;
   final String? dateInput;
   final String? times;
@@ -1490,6 +1495,9 @@ class $RideLegTableTable extends RideLegTable
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES ride (id) ON DELETE CASCADE',
+    ),
   );
   static const VerificationMeta _seqMeta = const VerificationMeta('seq');
   @override
@@ -1801,6 +1809,7 @@ class $RideLegTableTable extends RideLegTable
 }
 
 class RideLegRow extends DataClass implements Insertable<RideLegRow> {
+  /// 구간은 기록 없이 있을 수 없다.
   final String rideId;
   final int seq;
   final String lineId;
@@ -2805,566 +2814,6 @@ class VisitTableCompanion extends UpdateCompanion<VisitRow> {
   }
 }
 
-class $PhotoTableTable extends PhotoTable
-    with TableInfo<$PhotoTableTable, PhotoRow> {
-  @override
-  final GeneratedDatabase attachedDatabase;
-  final String? _alias;
-  $PhotoTableTable(this.attachedDatabase, [this._alias]);
-  static const VerificationMeta _idMeta = const VerificationMeta('id');
-  @override
-  late final GeneratedColumn<String> id = GeneratedColumn<String>(
-    'id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _createdAtMeta = const VerificationMeta(
-    'createdAt',
-  );
-  @override
-  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
-    'created_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
-    'updatedAt',
-  );
-  @override
-  late final GeneratedColumn<int> updatedAt = GeneratedColumn<int>(
-    'updated_at',
-    aliasedName,
-    false,
-    type: DriftSqlType.int,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _deletedAtMeta = const VerificationMeta(
-    'deletedAt',
-  );
-  @override
-  late final GeneratedColumn<int> deletedAt = GeneratedColumn<int>(
-    'deleted_at',
-    aliasedName,
-    true,
-    type: DriftSqlType.int,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
-    'deviceId',
-  );
-  @override
-  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
-    'device_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _ownerTypeMeta = const VerificationMeta(
-    'ownerType',
-  );
-  @override
-  late final GeneratedColumn<String> ownerType = GeneratedColumn<String>(
-    'owner_type',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _ownerIdMeta = const VerificationMeta(
-    'ownerId',
-  );
-  @override
-  late final GeneratedColumn<String> ownerId = GeneratedColumn<String>(
-    'owner_id',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _sha256Meta = const VerificationMeta('sha256');
-  @override
-  late final GeneratedColumn<String> sha256 = GeneratedColumn<String>(
-    'sha256',
-    aliasedName,
-    false,
-    type: DriftSqlType.string,
-    requiredDuringInsert: true,
-  );
-  static const VerificationMeta _thumbPathMeta = const VerificationMeta(
-    'thumbPath',
-  );
-  @override
-  late final GeneratedColumn<String> thumbPath = GeneratedColumn<String>(
-    'thumb_path',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  @override
-  List<GeneratedColumn> get $columns => [
-    id,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    deviceId,
-    ownerType,
-    ownerId,
-    sha256,
-    thumbPath,
-  ];
-  @override
-  String get aliasedName => _alias ?? actualTableName;
-  @override
-  String get actualTableName => $name;
-  static const String $name = 'photo';
-  @override
-  VerificationContext validateIntegrity(
-    Insertable<PhotoRow> instance, {
-    bool isInserting = false,
-  }) {
-    final context = VerificationContext();
-    final data = instance.toColumns(true);
-    if (data.containsKey('id')) {
-      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
-    } else if (isInserting) {
-      context.missing(_idMeta);
-    }
-    if (data.containsKey('created_at')) {
-      context.handle(
-        _createdAtMeta,
-        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_createdAtMeta);
-    }
-    if (data.containsKey('updated_at')) {
-      context.handle(
-        _updatedAtMeta,
-        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_updatedAtMeta);
-    }
-    if (data.containsKey('deleted_at')) {
-      context.handle(
-        _deletedAtMeta,
-        deletedAt.isAcceptableOrUnknown(data['deleted_at']!, _deletedAtMeta),
-      );
-    }
-    if (data.containsKey('device_id')) {
-      context.handle(
-        _deviceIdMeta,
-        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_deviceIdMeta);
-    }
-    if (data.containsKey('owner_type')) {
-      context.handle(
-        _ownerTypeMeta,
-        ownerType.isAcceptableOrUnknown(data['owner_type']!, _ownerTypeMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_ownerTypeMeta);
-    }
-    if (data.containsKey('owner_id')) {
-      context.handle(
-        _ownerIdMeta,
-        ownerId.isAcceptableOrUnknown(data['owner_id']!, _ownerIdMeta),
-      );
-    } else if (isInserting) {
-      context.missing(_ownerIdMeta);
-    }
-    if (data.containsKey('sha256')) {
-      context.handle(
-        _sha256Meta,
-        sha256.isAcceptableOrUnknown(data['sha256']!, _sha256Meta),
-      );
-    } else if (isInserting) {
-      context.missing(_sha256Meta);
-    }
-    if (data.containsKey('thumb_path')) {
-      context.handle(
-        _thumbPathMeta,
-        thumbPath.isAcceptableOrUnknown(data['thumb_path']!, _thumbPathMeta),
-      );
-    }
-    return context;
-  }
-
-  @override
-  Set<GeneratedColumn> get $primaryKey => {id};
-  @override
-  PhotoRow map(Map<String, dynamic> data, {String? tablePrefix}) {
-    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
-    return PhotoRow(
-      id: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}id'],
-      )!,
-      createdAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}created_at'],
-      )!,
-      updatedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}updated_at'],
-      )!,
-      deletedAt: attachedDatabase.typeMapping.read(
-        DriftSqlType.int,
-        data['${effectivePrefix}deleted_at'],
-      ),
-      deviceId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}device_id'],
-      )!,
-      ownerType: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}owner_type'],
-      )!,
-      ownerId: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}owner_id'],
-      )!,
-      sha256: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}sha256'],
-      )!,
-      thumbPath: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}thumb_path'],
-      ),
-    );
-  }
-
-  @override
-  $PhotoTableTable createAlias(String alias) {
-    return $PhotoTableTable(attachedDatabase, alias);
-  }
-}
-
-class PhotoRow extends DataClass implements Insertable<PhotoRow> {
-  final String id;
-  final int createdAt;
-  final int updatedAt;
-  final int? deletedAt;
-  final String deviceId;
-  final String ownerType;
-  final String ownerId;
-  final String sha256;
-  final String? thumbPath;
-  const PhotoRow({
-    required this.id,
-    required this.createdAt,
-    required this.updatedAt,
-    this.deletedAt,
-    required this.deviceId,
-    required this.ownerType,
-    required this.ownerId,
-    required this.sha256,
-    this.thumbPath,
-  });
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    map['id'] = Variable<String>(id);
-    map['created_at'] = Variable<int>(createdAt);
-    map['updated_at'] = Variable<int>(updatedAt);
-    if (!nullToAbsent || deletedAt != null) {
-      map['deleted_at'] = Variable<int>(deletedAt);
-    }
-    map['device_id'] = Variable<String>(deviceId);
-    map['owner_type'] = Variable<String>(ownerType);
-    map['owner_id'] = Variable<String>(ownerId);
-    map['sha256'] = Variable<String>(sha256);
-    if (!nullToAbsent || thumbPath != null) {
-      map['thumb_path'] = Variable<String>(thumbPath);
-    }
-    return map;
-  }
-
-  PhotoTableCompanion toCompanion(bool nullToAbsent) {
-    return PhotoTableCompanion(
-      id: Value(id),
-      createdAt: Value(createdAt),
-      updatedAt: Value(updatedAt),
-      deletedAt: deletedAt == null && nullToAbsent
-          ? const Value.absent()
-          : Value(deletedAt),
-      deviceId: Value(deviceId),
-      ownerType: Value(ownerType),
-      ownerId: Value(ownerId),
-      sha256: Value(sha256),
-      thumbPath: thumbPath == null && nullToAbsent
-          ? const Value.absent()
-          : Value(thumbPath),
-    );
-  }
-
-  factory PhotoRow.fromJson(
-    Map<String, dynamic> json, {
-    ValueSerializer? serializer,
-  }) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return PhotoRow(
-      id: serializer.fromJson<String>(json['id']),
-      createdAt: serializer.fromJson<int>(json['createdAt']),
-      updatedAt: serializer.fromJson<int>(json['updatedAt']),
-      deletedAt: serializer.fromJson<int?>(json['deletedAt']),
-      deviceId: serializer.fromJson<String>(json['deviceId']),
-      ownerType: serializer.fromJson<String>(json['ownerType']),
-      ownerId: serializer.fromJson<String>(json['ownerId']),
-      sha256: serializer.fromJson<String>(json['sha256']),
-      thumbPath: serializer.fromJson<String?>(json['thumbPath']),
-    );
-  }
-  @override
-  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
-    serializer ??= driftRuntimeOptions.defaultSerializer;
-    return <String, dynamic>{
-      'id': serializer.toJson<String>(id),
-      'createdAt': serializer.toJson<int>(createdAt),
-      'updatedAt': serializer.toJson<int>(updatedAt),
-      'deletedAt': serializer.toJson<int?>(deletedAt),
-      'deviceId': serializer.toJson<String>(deviceId),
-      'ownerType': serializer.toJson<String>(ownerType),
-      'ownerId': serializer.toJson<String>(ownerId),
-      'sha256': serializer.toJson<String>(sha256),
-      'thumbPath': serializer.toJson<String?>(thumbPath),
-    };
-  }
-
-  PhotoRow copyWith({
-    String? id,
-    int? createdAt,
-    int? updatedAt,
-    Value<int?> deletedAt = const Value.absent(),
-    String? deviceId,
-    String? ownerType,
-    String? ownerId,
-    String? sha256,
-    Value<String?> thumbPath = const Value.absent(),
-  }) => PhotoRow(
-    id: id ?? this.id,
-    createdAt: createdAt ?? this.createdAt,
-    updatedAt: updatedAt ?? this.updatedAt,
-    deletedAt: deletedAt.present ? deletedAt.value : this.deletedAt,
-    deviceId: deviceId ?? this.deviceId,
-    ownerType: ownerType ?? this.ownerType,
-    ownerId: ownerId ?? this.ownerId,
-    sha256: sha256 ?? this.sha256,
-    thumbPath: thumbPath.present ? thumbPath.value : this.thumbPath,
-  );
-  PhotoRow copyWithCompanion(PhotoTableCompanion data) {
-    return PhotoRow(
-      id: data.id.present ? data.id.value : this.id,
-      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
-      deletedAt: data.deletedAt.present ? data.deletedAt.value : this.deletedAt,
-      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
-      ownerType: data.ownerType.present ? data.ownerType.value : this.ownerType,
-      ownerId: data.ownerId.present ? data.ownerId.value : this.ownerId,
-      sha256: data.sha256.present ? data.sha256.value : this.sha256,
-      thumbPath: data.thumbPath.present ? data.thumbPath.value : this.thumbPath,
-    );
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('PhotoRow(')
-          ..write('id: $id, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('deviceId: $deviceId, ')
-          ..write('ownerType: $ownerType, ')
-          ..write('ownerId: $ownerId, ')
-          ..write('sha256: $sha256, ')
-          ..write('thumbPath: $thumbPath')
-          ..write(')'))
-        .toString();
-  }
-
-  @override
-  int get hashCode => Object.hash(
-    id,
-    createdAt,
-    updatedAt,
-    deletedAt,
-    deviceId,
-    ownerType,
-    ownerId,
-    sha256,
-    thumbPath,
-  );
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      (other is PhotoRow &&
-          other.id == this.id &&
-          other.createdAt == this.createdAt &&
-          other.updatedAt == this.updatedAt &&
-          other.deletedAt == this.deletedAt &&
-          other.deviceId == this.deviceId &&
-          other.ownerType == this.ownerType &&
-          other.ownerId == this.ownerId &&
-          other.sha256 == this.sha256 &&
-          other.thumbPath == this.thumbPath);
-}
-
-class PhotoTableCompanion extends UpdateCompanion<PhotoRow> {
-  final Value<String> id;
-  final Value<int> createdAt;
-  final Value<int> updatedAt;
-  final Value<int?> deletedAt;
-  final Value<String> deviceId;
-  final Value<String> ownerType;
-  final Value<String> ownerId;
-  final Value<String> sha256;
-  final Value<String?> thumbPath;
-  final Value<int> rowid;
-  const PhotoTableCompanion({
-    this.id = const Value.absent(),
-    this.createdAt = const Value.absent(),
-    this.updatedAt = const Value.absent(),
-    this.deletedAt = const Value.absent(),
-    this.deviceId = const Value.absent(),
-    this.ownerType = const Value.absent(),
-    this.ownerId = const Value.absent(),
-    this.sha256 = const Value.absent(),
-    this.thumbPath = const Value.absent(),
-    this.rowid = const Value.absent(),
-  });
-  PhotoTableCompanion.insert({
-    required String id,
-    required int createdAt,
-    required int updatedAt,
-    this.deletedAt = const Value.absent(),
-    required String deviceId,
-    required String ownerType,
-    required String ownerId,
-    required String sha256,
-    this.thumbPath = const Value.absent(),
-    this.rowid = const Value.absent(),
-  }) : id = Value(id),
-       createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt),
-       deviceId = Value(deviceId),
-       ownerType = Value(ownerType),
-       ownerId = Value(ownerId),
-       sha256 = Value(sha256);
-  static Insertable<PhotoRow> custom({
-    Expression<String>? id,
-    Expression<int>? createdAt,
-    Expression<int>? updatedAt,
-    Expression<int>? deletedAt,
-    Expression<String>? deviceId,
-    Expression<String>? ownerType,
-    Expression<String>? ownerId,
-    Expression<String>? sha256,
-    Expression<String>? thumbPath,
-    Expression<int>? rowid,
-  }) {
-    return RawValuesInsertable({
-      if (id != null) 'id': id,
-      if (createdAt != null) 'created_at': createdAt,
-      if (updatedAt != null) 'updated_at': updatedAt,
-      if (deletedAt != null) 'deleted_at': deletedAt,
-      if (deviceId != null) 'device_id': deviceId,
-      if (ownerType != null) 'owner_type': ownerType,
-      if (ownerId != null) 'owner_id': ownerId,
-      if (sha256 != null) 'sha256': sha256,
-      if (thumbPath != null) 'thumb_path': thumbPath,
-      if (rowid != null) 'rowid': rowid,
-    });
-  }
-
-  PhotoTableCompanion copyWith({
-    Value<String>? id,
-    Value<int>? createdAt,
-    Value<int>? updatedAt,
-    Value<int?>? deletedAt,
-    Value<String>? deviceId,
-    Value<String>? ownerType,
-    Value<String>? ownerId,
-    Value<String>? sha256,
-    Value<String?>? thumbPath,
-    Value<int>? rowid,
-  }) {
-    return PhotoTableCompanion(
-      id: id ?? this.id,
-      createdAt: createdAt ?? this.createdAt,
-      updatedAt: updatedAt ?? this.updatedAt,
-      deletedAt: deletedAt ?? this.deletedAt,
-      deviceId: deviceId ?? this.deviceId,
-      ownerType: ownerType ?? this.ownerType,
-      ownerId: ownerId ?? this.ownerId,
-      sha256: sha256 ?? this.sha256,
-      thumbPath: thumbPath ?? this.thumbPath,
-      rowid: rowid ?? this.rowid,
-    );
-  }
-
-  @override
-  Map<String, Expression> toColumns(bool nullToAbsent) {
-    final map = <String, Expression>{};
-    if (id.present) {
-      map['id'] = Variable<String>(id.value);
-    }
-    if (createdAt.present) {
-      map['created_at'] = Variable<int>(createdAt.value);
-    }
-    if (updatedAt.present) {
-      map['updated_at'] = Variable<int>(updatedAt.value);
-    }
-    if (deletedAt.present) {
-      map['deleted_at'] = Variable<int>(deletedAt.value);
-    }
-    if (deviceId.present) {
-      map['device_id'] = Variable<String>(deviceId.value);
-    }
-    if (ownerType.present) {
-      map['owner_type'] = Variable<String>(ownerType.value);
-    }
-    if (ownerId.present) {
-      map['owner_id'] = Variable<String>(ownerId.value);
-    }
-    if (sha256.present) {
-      map['sha256'] = Variable<String>(sha256.value);
-    }
-    if (thumbPath.present) {
-      map['thumb_path'] = Variable<String>(thumbPath.value);
-    }
-    if (rowid.present) {
-      map['rowid'] = Variable<int>(rowid.value);
-    }
-    return map;
-  }
-
-  @override
-  String toString() {
-    return (StringBuffer('PhotoTableCompanion(')
-          ..write('id: $id, ')
-          ..write('createdAt: $createdAt, ')
-          ..write('updatedAt: $updatedAt, ')
-          ..write('deletedAt: $deletedAt, ')
-          ..write('deviceId: $deviceId, ')
-          ..write('ownerType: $ownerType, ')
-          ..write('ownerId: $ownerId, ')
-          ..write('sha256: $sha256, ')
-          ..write('thumbPath: $thumbPath, ')
-          ..write('rowid: $rowid')
-          ..write(')'))
-        .toString();
-  }
-}
-
 class $SettingTableTable extends SettingTable
     with TableInfo<$SettingTableTable, SettingRow> {
   @override
@@ -4343,6 +3792,18 @@ class $RideCacheTableTable extends RideCacheTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _pendingMMeta = const VerificationMeta(
+    'pendingM',
+  );
+  @override
+  late final GeneratedColumn<int> pendingM = GeneratedColumn<int>(
+    'pending_m',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     rideId,
@@ -4351,6 +3812,7 @@ class $RideCacheTableTable extends RideCacheTable
     km10,
     effectiveLo,
     effectiveHi,
+    pendingM,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4413,6 +3875,12 @@ class $RideCacheTableTable extends RideCacheTable
         ),
       );
     }
+    if (data.containsKey('pending_m')) {
+      context.handle(
+        _pendingMMeta,
+        pendingM.isAcceptableOrUnknown(data['pending_m']!, _pendingMMeta),
+      );
+    }
     return context;
   }
 
@@ -4446,6 +3914,10 @@ class $RideCacheTableTable extends RideCacheTable
         DriftSqlType.string,
         data['${effectivePrefix}effective_hi'],
       ),
+      pendingM: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pending_m'],
+      )!,
     );
   }
 
@@ -4460,8 +3932,15 @@ class RideCacheRow extends DataClass implements Insertable<RideCacheRow> {
   final String resolveStatus;
   final String? date;
   final int? km10;
+
+  /// 유효 날짜 범위(DESIGN §2.8 J). 하한은 입력 날짜의 첫날이고 날짜 모름이면 NULL이다. 상한은 입력의
+  /// 끝날을 폐지일·정차 기간으로 줄인 날이고, 날짜 모름이면 등록일에서 줄인다. 해석하지 못한 기록은 둘 다 NULL이다.
+  /// 해 통계는 두 끝의 해가 같은 기록만 센다([RecordQueries.watchRiddenEdgeYears]).
   final String? effectiveLo;
   final String? effectiveHi;
+
+  /// 확인 필요 기록의 남은 거리(m). 통계가 SQL 합 한 문장으로 읽는다.
+  final int pendingM;
   const RideCacheRow({
     required this.rideId,
     required this.resolveStatus,
@@ -4469,6 +3948,7 @@ class RideCacheRow extends DataClass implements Insertable<RideCacheRow> {
     this.km10,
     this.effectiveLo,
     this.effectiveHi,
+    required this.pendingM,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4487,6 +3967,7 @@ class RideCacheRow extends DataClass implements Insertable<RideCacheRow> {
     if (!nullToAbsent || effectiveHi != null) {
       map['effective_hi'] = Variable<String>(effectiveHi);
     }
+    map['pending_m'] = Variable<int>(pendingM);
     return map;
   }
 
@@ -4502,6 +3983,7 @@ class RideCacheRow extends DataClass implements Insertable<RideCacheRow> {
       effectiveHi: effectiveHi == null && nullToAbsent
           ? const Value.absent()
           : Value(effectiveHi),
+      pendingM: Value(pendingM),
     );
   }
 
@@ -4517,6 +3999,7 @@ class RideCacheRow extends DataClass implements Insertable<RideCacheRow> {
       km10: serializer.fromJson<int?>(json['km10']),
       effectiveLo: serializer.fromJson<String?>(json['effectiveLo']),
       effectiveHi: serializer.fromJson<String?>(json['effectiveHi']),
+      pendingM: serializer.fromJson<int>(json['pendingM']),
     );
   }
   @override
@@ -4529,6 +4012,7 @@ class RideCacheRow extends DataClass implements Insertable<RideCacheRow> {
       'km10': serializer.toJson<int?>(km10),
       'effectiveLo': serializer.toJson<String?>(effectiveLo),
       'effectiveHi': serializer.toJson<String?>(effectiveHi),
+      'pendingM': serializer.toJson<int>(pendingM),
     };
   }
 
@@ -4539,6 +4023,7 @@ class RideCacheRow extends DataClass implements Insertable<RideCacheRow> {
     Value<int?> km10 = const Value.absent(),
     Value<String?> effectiveLo = const Value.absent(),
     Value<String?> effectiveHi = const Value.absent(),
+    int? pendingM,
   }) => RideCacheRow(
     rideId: rideId ?? this.rideId,
     resolveStatus: resolveStatus ?? this.resolveStatus,
@@ -4546,6 +4031,7 @@ class RideCacheRow extends DataClass implements Insertable<RideCacheRow> {
     km10: km10.present ? km10.value : this.km10,
     effectiveLo: effectiveLo.present ? effectiveLo.value : this.effectiveLo,
     effectiveHi: effectiveHi.present ? effectiveHi.value : this.effectiveHi,
+    pendingM: pendingM ?? this.pendingM,
   );
   RideCacheRow copyWithCompanion(RideCacheTableCompanion data) {
     return RideCacheRow(
@@ -4561,6 +4047,7 @@ class RideCacheRow extends DataClass implements Insertable<RideCacheRow> {
       effectiveHi: data.effectiveHi.present
           ? data.effectiveHi.value
           : this.effectiveHi,
+      pendingM: data.pendingM.present ? data.pendingM.value : this.pendingM,
     );
   }
 
@@ -4572,14 +4059,22 @@ class RideCacheRow extends DataClass implements Insertable<RideCacheRow> {
           ..write('date: $date, ')
           ..write('km10: $km10, ')
           ..write('effectiveLo: $effectiveLo, ')
-          ..write('effectiveHi: $effectiveHi')
+          ..write('effectiveHi: $effectiveHi, ')
+          ..write('pendingM: $pendingM')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(rideId, resolveStatus, date, km10, effectiveLo, effectiveHi);
+  int get hashCode => Object.hash(
+    rideId,
+    resolveStatus,
+    date,
+    km10,
+    effectiveLo,
+    effectiveHi,
+    pendingM,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4589,7 +4084,8 @@ class RideCacheRow extends DataClass implements Insertable<RideCacheRow> {
           other.date == this.date &&
           other.km10 == this.km10 &&
           other.effectiveLo == this.effectiveLo &&
-          other.effectiveHi == this.effectiveHi);
+          other.effectiveHi == this.effectiveHi &&
+          other.pendingM == this.pendingM);
 }
 
 class RideCacheTableCompanion extends UpdateCompanion<RideCacheRow> {
@@ -4599,6 +4095,7 @@ class RideCacheTableCompanion extends UpdateCompanion<RideCacheRow> {
   final Value<int?> km10;
   final Value<String?> effectiveLo;
   final Value<String?> effectiveHi;
+  final Value<int> pendingM;
   final Value<int> rowid;
   const RideCacheTableCompanion({
     this.rideId = const Value.absent(),
@@ -4607,6 +4104,7 @@ class RideCacheTableCompanion extends UpdateCompanion<RideCacheRow> {
     this.km10 = const Value.absent(),
     this.effectiveLo = const Value.absent(),
     this.effectiveHi = const Value.absent(),
+    this.pendingM = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RideCacheTableCompanion.insert({
@@ -4616,6 +4114,7 @@ class RideCacheTableCompanion extends UpdateCompanion<RideCacheRow> {
     this.km10 = const Value.absent(),
     this.effectiveLo = const Value.absent(),
     this.effectiveHi = const Value.absent(),
+    this.pendingM = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : rideId = Value(rideId),
        resolveStatus = Value(resolveStatus);
@@ -4626,6 +4125,7 @@ class RideCacheTableCompanion extends UpdateCompanion<RideCacheRow> {
     Expression<int>? km10,
     Expression<String>? effectiveLo,
     Expression<String>? effectiveHi,
+    Expression<int>? pendingM,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4635,6 +4135,7 @@ class RideCacheTableCompanion extends UpdateCompanion<RideCacheRow> {
       if (km10 != null) 'km10': km10,
       if (effectiveLo != null) 'effective_lo': effectiveLo,
       if (effectiveHi != null) 'effective_hi': effectiveHi,
+      if (pendingM != null) 'pending_m': pendingM,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4646,6 +4147,7 @@ class RideCacheTableCompanion extends UpdateCompanion<RideCacheRow> {
     Value<int?>? km10,
     Value<String?>? effectiveLo,
     Value<String?>? effectiveHi,
+    Value<int>? pendingM,
     Value<int>? rowid,
   }) {
     return RideCacheTableCompanion(
@@ -4655,6 +4157,7 @@ class RideCacheTableCompanion extends UpdateCompanion<RideCacheRow> {
       km10: km10 ?? this.km10,
       effectiveLo: effectiveLo ?? this.effectiveLo,
       effectiveHi: effectiveHi ?? this.effectiveHi,
+      pendingM: pendingM ?? this.pendingM,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4680,6 +4183,9 @@ class RideCacheTableCompanion extends UpdateCompanion<RideCacheRow> {
     if (effectiveHi.present) {
       map['effective_hi'] = Variable<String>(effectiveHi.value);
     }
+    if (pendingM.present) {
+      map['pending_m'] = Variable<int>(pendingM.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4695,6 +4201,7 @@ class RideCacheTableCompanion extends UpdateCompanion<RideCacheRow> {
           ..write('km10: $km10, ')
           ..write('effectiveLo: $effectiveLo, ')
           ..write('effectiveHi: $effectiveHi, ')
+          ..write('pendingM: $pendingM, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5997,7 +5504,6 @@ abstract class _$UserDb extends GeneratedDatabase {
   late final $RideTableTable rideTable = $RideTableTable(this);
   late final $RideLegTableTable rideLegTable = $RideLegTableTable(this);
   late final $VisitTableTable visitTable = $VisitTableTable(this);
-  late final $PhotoTableTable photoTable = $PhotoTableTable(this);
   late final $SettingTableTable settingTable = $SettingTableTable(this);
   late final $ChangeReportTableTable changeReportTable =
       $ChangeReportTableTable(this);
@@ -6045,7 +5551,6 @@ abstract class _$UserDb extends GeneratedDatabase {
     rideTable,
     rideLegTable,
     visitTable,
-    photoTable,
     settingTable,
     changeReportTable,
     cacheStateTable,
@@ -6061,6 +5566,23 @@ abstract class _$UserDb extends GeneratedDatabase {
     rideNodeNode,
     rideNodeRide,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'trip',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('ride', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'ride',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('ride_leg', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
 typedef $$TripTableTableCreateCompanionBuilder = TripTableCompanion Function({
@@ -6083,6 +5605,29 @@ typedef $$TripTableTableUpdateCompanionBuilder = TripTableCompanion Function({
   Value<String?> note,
   Value<int> rowid,
 });
+
+final class $$TripTableTableReferences
+    extends BaseReferences<_$UserDb, $TripTableTable, TripRow> {
+  $$TripTableTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$RideTableTable, List<RideRow>>
+  _rideTableRefsTable(_$UserDb db) => MultiTypedResultKey.fromTable(
+    db.rideTable,
+    aliasName: 'trip__id__ride__trip_id',
+  );
+
+  $$RideTableTableProcessedTableManager get rideTableRefs {
+    final manager = $$RideTableTableTableManager(
+      $_db,
+      $_db.rideTable,
+    ).filter((f) => f.tripId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_rideTableRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
 
 class $$TripTableTableFilterComposer
     extends Composer<_$UserDb, $TripTableTable> {
@@ -6127,6 +5672,31 @@ class $$TripTableTableFilterComposer
     column: $table.note,
     builder: (column) => ColumnFilters(column),
   );
+
+  Expression<bool> rideTableRefs(
+    Expression<bool> Function($$RideTableTableFilterComposer f) f,
+  ) {
+    final $$RideTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.rideTable,
+      getReferencedColumn: (t) => t.tripId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RideTableTableFilterComposer(
+            $db: $db,
+            $table: $db.rideTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TripTableTableOrderingComposer
@@ -6203,6 +5773,31 @@ class $$TripTableTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  Expression<T> rideTableRefs<T extends Object>(
+    Expression<T> Function($$RideTableTableAnnotationComposer a) f,
+  ) {
+    final $$RideTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.rideTable,
+      getReferencedColumn: (t) => t.tripId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RideTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.rideTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$TripTableTableTableManager
@@ -6216,9 +5811,9 @@ class $$TripTableTableTableManager
           $$TripTableTableAnnotationComposer,
           $$TripTableTableCreateCompanionBuilder,
           $$TripTableTableUpdateCompanionBuilder,
-          (TripRow, BaseReferences<_$UserDb, $TripTableTable, TripRow>),
+          (TripRow, $$TripTableTableReferences),
           TripRow,
-          PrefetchHooks Function()
+          PrefetchHooks Function({bool rideTableRefs})
         > {
   $$TripTableTableTableManager(_$UserDb db, $TripTableTable table)
     : super(
@@ -6275,15 +5870,41 @@ class $$TripTableTableTableManager
               .map(
                 (e) => (
                   e.readTable<$TripTableTable, TripRow>(table),
-                  BaseReferences<_$UserDb, $TripTableTable, TripRow>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  $$TripTableTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: ({rideTableRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (rideTableRefs) db.rideTable],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (rideTableRefs)
+                    await $_getPrefetchedDataByColumns<
+                      TripRow,
+                      $TripTableTable,
+                      RideRow,
+                      $RideTableTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$TripTableTableReferences
+                          ._rideTableRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$TripTableTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).rideTableRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'trip_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
         ),
       );
 }
@@ -6298,9 +5919,9 @@ typedef $$TripTableTableProcessedTableManager =
       $$TripTableTableAnnotationComposer,
       $$TripTableTableCreateCompanionBuilder,
       $$TripTableTableUpdateCompanionBuilder,
-      (TripRow, BaseReferences<_$UserDb, $TripTableTable, TripRow>),
+      (TripRow, $$TripTableTableReferences),
       TripRow,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool rideTableRefs})
     >;
 typedef $$RideTableTableCreateCompanionBuilder = RideTableCompanion Function({
   required String id,
@@ -6345,6 +5966,46 @@ typedef $$RideTableTableUpdateCompanionBuilder = RideTableCompanion Function({
   Value<int> rowid,
 });
 
+final class $$RideTableTableReferences
+    extends BaseReferences<_$UserDb, $RideTableTable, RideRow> {
+  $$RideTableTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $TripTableTable _tripIdTable(_$UserDb db) =>
+      db.tripTable.createAlias('ride__trip_id__trip__id');
+
+  $$TripTableTableProcessedTableManager? get tripId {
+    final $_column = $_itemColumn<String>('trip_id');
+    if ($_column == null) return null;
+    final manager = $$TripTableTableTableManager(
+      $_db,
+      $_db.tripTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_tripIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static MultiTypedResultKey<$RideLegTableTable, List<RideLegRow>>
+  _rideLegTableRefsTable(_$UserDb db) => MultiTypedResultKey.fromTable(
+    db.rideLegTable,
+    aliasName: 'ride__id__ride_leg__ride_id',
+  );
+
+  $$RideLegTableTableProcessedTableManager get rideLegTableRefs {
+    final manager = $$RideLegTableTableTableManager(
+      $_db,
+      $_db.rideLegTable,
+    ).filter((f) => f.rideId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_rideLegTableRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
 class $$RideTableTableFilterComposer
     extends Composer<_$UserDb, $RideTableTable> {
   $$RideTableTableFilterComposer({
@@ -6376,11 +6037,6 @@ class $$RideTableTableFilterComposer
 
   ColumnFilters<String> get deviceId => $composableBuilder(
     column: $table.deviceId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get tripId => $composableBuilder(
-    column: $table.tripId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6443,6 +6099,54 @@ class $$RideTableTableFilterComposer
     column: $table.importRaw,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$TripTableTableFilterComposer get tripId {
+    final $$TripTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tripId,
+      referencedTable: $db.tripTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripTableTableFilterComposer(
+            $db: $db,
+            $table: $db.tripTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<bool> rideLegTableRefs(
+    Expression<bool> Function($$RideLegTableTableFilterComposer f) f,
+  ) {
+    final $$RideLegTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.rideLegTable,
+      getReferencedColumn: (t) => t.rideId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RideLegTableTableFilterComposer(
+            $db: $db,
+            $table: $db.rideLegTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$RideTableTableOrderingComposer
@@ -6476,11 +6180,6 @@ class $$RideTableTableOrderingComposer
 
   ColumnOrderings<String> get deviceId => $composableBuilder(
     column: $table.deviceId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get tripId => $composableBuilder(
-    column: $table.tripId,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -6543,6 +6242,29 @@ class $$RideTableTableOrderingComposer
     column: $table.importRaw,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$TripTableTableOrderingComposer get tripId {
+    final $$TripTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tripId,
+      referencedTable: $db.tripTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.tripTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$RideTableTableAnnotationComposer
@@ -6568,9 +6290,6 @@ class $$RideTableTableAnnotationComposer
 
   GeneratedColumn<String> get deviceId =>
       $composableBuilder(column: $table.deviceId, builder: (column) => column);
-
-  GeneratedColumn<String> get tripId =>
-      $composableBuilder(column: $table.tripId, builder: (column) => column);
 
   GeneratedColumn<String> get dateInput =>
       $composableBuilder(column: $table.dateInput, builder: (column) => column);
@@ -6617,6 +6336,54 @@ class $$RideTableTableAnnotationComposer
 
   GeneratedColumn<String> get importRaw =>
       $composableBuilder(column: $table.importRaw, builder: (column) => column);
+
+  $$TripTableTableAnnotationComposer get tripId {
+    final $$TripTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.tripId,
+      referencedTable: $db.tripTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$TripTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.tripTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  Expression<T> rideLegTableRefs<T extends Object>(
+    Expression<T> Function($$RideLegTableTableAnnotationComposer a) f,
+  ) {
+    final $$RideLegTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.rideLegTable,
+      getReferencedColumn: (t) => t.rideId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RideLegTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.rideLegTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$RideTableTableTableManager
@@ -6630,9 +6397,9 @@ class $$RideTableTableTableManager
           $$RideTableTableAnnotationComposer,
           $$RideTableTableCreateCompanionBuilder,
           $$RideTableTableUpdateCompanionBuilder,
-          (RideRow, BaseReferences<_$UserDb, $RideTableTable, RideRow>),
+          (RideRow, $$RideTableTableReferences),
           RideRow,
-          PrefetchHooks Function()
+          PrefetchHooks Function({bool tripId, bool rideLegTableRefs})
         > {
   $$RideTableTableTableManager(_$UserDb db, $RideTableTable table)
     : super(
@@ -6733,15 +6500,70 @@ class $$RideTableTableTableManager
               .map(
                 (e) => (
                   e.readTable<$RideTableTable, RideRow>(table),
-                  BaseReferences<_$UserDb, $RideTableTable, RideRow>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  $$RideTableTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: ({tripId = false, rideLegTableRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (rideLegTableRefs) db.rideLegTable],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (tripId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.tripId,
+                        referencedTable: $$RideTableTableReferences
+                            ._tripIdTable(db),
+                        referencedColumn: $$RideTableTableReferences
+                            ._tripIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (rideLegTableRefs)
+                    await $_getPrefetchedDataByColumns<
+                      RideRow,
+                      $RideTableTable,
+                      RideLegRow,
+                      $RideLegTableTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$RideTableTableReferences
+                          ._rideLegTableRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$RideTableTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).rideLegTableRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'ride_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
         ),
       );
 }
@@ -6756,9 +6578,9 @@ typedef $$RideTableTableProcessedTableManager =
       $$RideTableTableAnnotationComposer,
       $$RideTableTableCreateCompanionBuilder,
       $$RideTableTableUpdateCompanionBuilder,
-      (RideRow, BaseReferences<_$UserDb, $RideTableTable, RideRow>),
+      (RideRow, $$RideTableTableReferences),
       RideRow,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool tripId, bool rideLegTableRefs})
     >;
 typedef $$RideLegTableTableCreateCompanionBuilder =
     RideLegTableCompanion Function({
@@ -6793,6 +6615,28 @@ typedef $$RideLegTableTableUpdateCompanionBuilder =
       Value<int> rowid,
     });
 
+final class $$RideLegTableTableReferences
+    extends BaseReferences<_$UserDb, $RideLegTableTable, RideLegRow> {
+  $$RideLegTableTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $RideTableTable _rideIdTable(_$UserDb db) =>
+      db.rideTable.createAlias('ride_leg__ride_id__ride__id');
+
+  $$RideTableTableProcessedTableManager get rideId {
+    final $_column = $_itemColumn<String>('ride_id')!;
+
+    final manager = $$RideTableTableTableManager(
+      $_db,
+      $_db.rideTable,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_rideIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
 class $$RideLegTableTableFilterComposer
     extends Composer<_$UserDb, $RideLegTableTable> {
   $$RideLegTableTableFilterComposer({
@@ -6802,11 +6646,6 @@ class $$RideLegTableTableFilterComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnFilters<String> get rideId => $composableBuilder(
-    column: $table.rideId,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<int> get seq => $composableBuilder(
     column: $table.seq,
     builder: (column) => ColumnFilters(column),
@@ -6861,6 +6700,29 @@ class $$RideLegTableTableFilterComposer
     column: $table.toLabel,
     builder: (column) => ColumnFilters(column),
   );
+
+  $$RideTableTableFilterComposer get rideId {
+    final $$RideTableTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.rideId,
+      referencedTable: $db.rideTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RideTableTableFilterComposer(
+            $db: $db,
+            $table: $db.rideTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$RideLegTableTableOrderingComposer
@@ -6872,11 +6734,6 @@ class $$RideLegTableTableOrderingComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  ColumnOrderings<String> get rideId => $composableBuilder(
-    column: $table.rideId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<int> get seq => $composableBuilder(
     column: $table.seq,
     builder: (column) => ColumnOrderings(column),
@@ -6931,6 +6788,29 @@ class $$RideLegTableTableOrderingComposer
     column: $table.toLabel,
     builder: (column) => ColumnOrderings(column),
   );
+
+  $$RideTableTableOrderingComposer get rideId {
+    final $$RideTableTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.rideId,
+      referencedTable: $db.rideTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RideTableTableOrderingComposer(
+            $db: $db,
+            $table: $db.rideTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$RideLegTableTableAnnotationComposer
@@ -6942,9 +6822,6 @@ class $$RideLegTableTableAnnotationComposer
     super.$addJoinBuilderToRootComposer,
     super.$removeJoinBuilderFromRootComposer,
   });
-  GeneratedColumn<String> get rideId =>
-      $composableBuilder(column: $table.rideId, builder: (column) => column);
-
   GeneratedColumn<int> get seq =>
       $composableBuilder(column: $table.seq, builder: (column) => column);
 
@@ -6981,6 +6858,29 @@ class $$RideLegTableTableAnnotationComposer
 
   GeneratedColumn<String> get toLabel =>
       $composableBuilder(column: $table.toLabel, builder: (column) => column);
+
+  $$RideTableTableAnnotationComposer get rideId {
+    final $$RideTableTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.rideId,
+      referencedTable: $db.rideTable,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$RideTableTableAnnotationComposer(
+            $db: $db,
+            $table: $db.rideTable,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$RideLegTableTableTableManager
@@ -6994,12 +6894,9 @@ class $$RideLegTableTableTableManager
           $$RideLegTableTableAnnotationComposer,
           $$RideLegTableTableCreateCompanionBuilder,
           $$RideLegTableTableUpdateCompanionBuilder,
-          (
-            RideLegRow,
-            BaseReferences<_$UserDb, $RideLegTableTable, RideLegRow>,
-          ),
+          (RideLegRow, $$RideLegTableTableReferences),
           RideLegRow,
-          PrefetchHooks Function()
+          PrefetchHooks Function({bool rideId})
         > {
   $$RideLegTableTableTableManager(_$UserDb db, $RideLegTableTable table)
     : super(
@@ -7076,15 +6973,49 @@ class $$RideLegTableTableTableManager
               .map(
                 (e) => (
                   e.readTable<$RideLegTableTable, RideLegRow>(table),
-                  BaseReferences<_$UserDb, $RideLegTableTable, RideLegRow>(
-                    db,
-                    table,
-                    e,
-                  ),
+                  $$RideLegTableTableReferences(db, table, e),
                 ),
               )
               .toList(),
-          prefetchHooksCallback: null,
+          prefetchHooksCallback: ({rideId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (rideId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.rideId,
+                        referencedTable: $$RideLegTableTableReferences
+                            ._rideIdTable(db),
+                        referencedColumn: $$RideLegTableTableReferences
+                            ._rideIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
         ),
       );
 }
@@ -7099,9 +7030,9 @@ typedef $$RideLegTableTableProcessedTableManager =
       $$RideLegTableTableAnnotationComposer,
       $$RideLegTableTableCreateCompanionBuilder,
       $$RideLegTableTableUpdateCompanionBuilder,
-      (RideLegRow, BaseReferences<_$UserDb, $RideLegTableTable, RideLegRow>),
+      (RideLegRow, $$RideLegTableTableReferences),
       RideLegRow,
-      PrefetchHooks Function()
+      PrefetchHooks Function({bool rideId})
     >;
 typedef $$VisitTableTableCreateCompanionBuilder = VisitTableCompanion Function({
   required String id,
@@ -7399,283 +7330,6 @@ typedef $$VisitTableTableProcessedTableManager =
       $$VisitTableTableUpdateCompanionBuilder,
       (VisitRow, BaseReferences<_$UserDb, $VisitTableTable, VisitRow>),
       VisitRow,
-      PrefetchHooks Function()
-    >;
-typedef $$PhotoTableTableCreateCompanionBuilder = PhotoTableCompanion Function({
-  required String id,
-  required int createdAt,
-  required int updatedAt,
-  Value<int?> deletedAt,
-  required String deviceId,
-  required String ownerType,
-  required String ownerId,
-  required String sha256,
-  Value<String?> thumbPath,
-  Value<int> rowid,
-});
-typedef $$PhotoTableTableUpdateCompanionBuilder = PhotoTableCompanion Function({
-  Value<String> id,
-  Value<int> createdAt,
-  Value<int> updatedAt,
-  Value<int?> deletedAt,
-  Value<String> deviceId,
-  Value<String> ownerType,
-  Value<String> ownerId,
-  Value<String> sha256,
-  Value<String?> thumbPath,
-  Value<int> rowid,
-});
-
-class $$PhotoTableTableFilterComposer
-    extends Composer<_$UserDb, $PhotoTableTable> {
-  $$PhotoTableTableFilterComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnFilters<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<int> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get deviceId => $composableBuilder(
-    column: $table.deviceId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get ownerType => $composableBuilder(
-    column: $table.ownerType,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get ownerId => $composableBuilder(
-    column: $table.ownerId,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get sha256 => $composableBuilder(
-    column: $table.sha256,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get thumbPath => $composableBuilder(
-    column: $table.thumbPath,
-    builder: (column) => ColumnFilters(column),
-  );
-}
-
-class $$PhotoTableTableOrderingComposer
-    extends Composer<_$UserDb, $PhotoTableTable> {
-  $$PhotoTableTableOrderingComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  ColumnOrderings<String> get id => $composableBuilder(
-    column: $table.id,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get createdAt => $composableBuilder(
-    column: $table.createdAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get updatedAt => $composableBuilder(
-    column: $table.updatedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<int> get deletedAt => $composableBuilder(
-    column: $table.deletedAt,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get deviceId => $composableBuilder(
-    column: $table.deviceId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get ownerType => $composableBuilder(
-    column: $table.ownerType,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get ownerId => $composableBuilder(
-    column: $table.ownerId,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get sha256 => $composableBuilder(
-    column: $table.sha256,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get thumbPath => $composableBuilder(
-    column: $table.thumbPath,
-    builder: (column) => ColumnOrderings(column),
-  );
-}
-
-class $$PhotoTableTableAnnotationComposer
-    extends Composer<_$UserDb, $PhotoTableTable> {
-  $$PhotoTableTableAnnotationComposer({
-    required super.$db,
-    required super.$table,
-    super.joinBuilder,
-    super.$addJoinBuilderToRootComposer,
-    super.$removeJoinBuilderFromRootComposer,
-  });
-  GeneratedColumn<String> get id =>
-      $composableBuilder(column: $table.id, builder: (column) => column);
-
-  GeneratedColumn<int> get createdAt =>
-      $composableBuilder(column: $table.createdAt, builder: (column) => column);
-
-  GeneratedColumn<int> get updatedAt =>
-      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
-
-  GeneratedColumn<int> get deletedAt =>
-      $composableBuilder(column: $table.deletedAt, builder: (column) => column);
-
-  GeneratedColumn<String> get deviceId =>
-      $composableBuilder(column: $table.deviceId, builder: (column) => column);
-
-  GeneratedColumn<String> get ownerType =>
-      $composableBuilder(column: $table.ownerType, builder: (column) => column);
-
-  GeneratedColumn<String> get ownerId =>
-      $composableBuilder(column: $table.ownerId, builder: (column) => column);
-
-  GeneratedColumn<String> get sha256 =>
-      $composableBuilder(column: $table.sha256, builder: (column) => column);
-
-  GeneratedColumn<String> get thumbPath =>
-      $composableBuilder(column: $table.thumbPath, builder: (column) => column);
-}
-
-class $$PhotoTableTableTableManager
-    extends
-        RootTableManager<
-          _$UserDb,
-          $PhotoTableTable,
-          PhotoRow,
-          $$PhotoTableTableFilterComposer,
-          $$PhotoTableTableOrderingComposer,
-          $$PhotoTableTableAnnotationComposer,
-          $$PhotoTableTableCreateCompanionBuilder,
-          $$PhotoTableTableUpdateCompanionBuilder,
-          (PhotoRow, BaseReferences<_$UserDb, $PhotoTableTable, PhotoRow>),
-          PhotoRow,
-          PrefetchHooks Function()
-        > {
-  $$PhotoTableTableTableManager(_$UserDb db, $PhotoTableTable table)
-    : super(
-        TableManagerState(
-          db: db,
-          table: table,
-          createFilteringComposer: () =>
-              $$PhotoTableTableFilterComposer($db: db, $table: table),
-          createOrderingComposer: () =>
-              $$PhotoTableTableOrderingComposer($db: db, $table: table),
-          createComputedFieldComposer: () =>
-              $$PhotoTableTableAnnotationComposer($db: db, $table: table),
-          updateCompanionCallback:
-              ({
-                Value<String> id = const Value.absent(),
-                Value<int> createdAt = const Value.absent(),
-                Value<int> updatedAt = const Value.absent(),
-                Value<int?> deletedAt = const Value.absent(),
-                Value<String> deviceId = const Value.absent(),
-                Value<String> ownerType = const Value.absent(),
-                Value<String> ownerId = const Value.absent(),
-                Value<String> sha256 = const Value.absent(),
-                Value<String?> thumbPath = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => PhotoTableCompanion(
-                id: id,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                deviceId: deviceId,
-                ownerType: ownerType,
-                ownerId: ownerId,
-                sha256: sha256,
-                thumbPath: thumbPath,
-                rowid: rowid,
-              ),
-          createCompanionCallback:
-              ({
-                required String id,
-                required int createdAt,
-                required int updatedAt,
-                Value<int?> deletedAt = const Value.absent(),
-                required String deviceId,
-                required String ownerType,
-                required String ownerId,
-                required String sha256,
-                Value<String?> thumbPath = const Value.absent(),
-                Value<int> rowid = const Value.absent(),
-              }) => PhotoTableCompanion.insert(
-                id: id,
-                createdAt: createdAt,
-                updatedAt: updatedAt,
-                deletedAt: deletedAt,
-                deviceId: deviceId,
-                ownerType: ownerType,
-                ownerId: ownerId,
-                sha256: sha256,
-                thumbPath: thumbPath,
-                rowid: rowid,
-              ),
-          withReferenceMapper: (p0) => p0
-              .map(
-                (e) => (
-                  e.readTable<$PhotoTableTable, PhotoRow>(table),
-                  BaseReferences<_$UserDb, $PhotoTableTable, PhotoRow>(
-                    db,
-                    table,
-                    e,
-                  ),
-                ),
-              )
-              .toList(),
-          prefetchHooksCallback: null,
-        ),
-      );
-}
-
-typedef $$PhotoTableTableProcessedTableManager =
-    ProcessedTableManager<
-      _$UserDb,
-      $PhotoTableTable,
-      PhotoRow,
-      $$PhotoTableTableFilterComposer,
-      $$PhotoTableTableOrderingComposer,
-      $$PhotoTableTableAnnotationComposer,
-      $$PhotoTableTableCreateCompanionBuilder,
-      $$PhotoTableTableUpdateCompanionBuilder,
-      (PhotoRow, BaseReferences<_$UserDb, $PhotoTableTable, PhotoRow>),
-      PhotoRow,
       PrefetchHooks Function()
     >;
 typedef $$SettingTableTableCreateCompanionBuilder =
@@ -8247,6 +7901,7 @@ typedef $$RideCacheTableTableCreateCompanionBuilder =
       Value<int?> km10,
       Value<String?> effectiveLo,
       Value<String?> effectiveHi,
+      Value<int> pendingM,
       Value<int> rowid,
     });
 typedef $$RideCacheTableTableUpdateCompanionBuilder =
@@ -8257,6 +7912,7 @@ typedef $$RideCacheTableTableUpdateCompanionBuilder =
       Value<int?> km10,
       Value<String?> effectiveLo,
       Value<String?> effectiveHi,
+      Value<int> pendingM,
       Value<int> rowid,
     });
 
@@ -8296,6 +7952,11 @@ class $$RideCacheTableTableFilterComposer
 
   ColumnFilters<String> get effectiveHi => $composableBuilder(
     column: $table.effectiveHi,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get pendingM => $composableBuilder(
+    column: $table.pendingM,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -8338,6 +7999,11 @@ class $$RideCacheTableTableOrderingComposer
     column: $table.effectiveHi,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get pendingM => $composableBuilder(
+    column: $table.pendingM,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RideCacheTableTableAnnotationComposer
@@ -8372,6 +8038,9 @@ class $$RideCacheTableTableAnnotationComposer
     column: $table.effectiveHi,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get pendingM =>
+      $composableBuilder(column: $table.pendingM, builder: (column) => column);
 }
 
 class $$RideCacheTableTableTableManager
@@ -8411,6 +8080,7 @@ class $$RideCacheTableTableTableManager
                 Value<int?> km10 = const Value.absent(),
                 Value<String?> effectiveLo = const Value.absent(),
                 Value<String?> effectiveHi = const Value.absent(),
+                Value<int> pendingM = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RideCacheTableCompanion(
                 rideId: rideId,
@@ -8419,6 +8089,7 @@ class $$RideCacheTableTableTableManager
                 km10: km10,
                 effectiveLo: effectiveLo,
                 effectiveHi: effectiveHi,
+                pendingM: pendingM,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8429,6 +8100,7 @@ class $$RideCacheTableTableTableManager
                 Value<int?> km10 = const Value.absent(),
                 Value<String?> effectiveLo = const Value.absent(),
                 Value<String?> effectiveHi = const Value.absent(),
+                Value<int> pendingM = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RideCacheTableCompanion.insert(
                 rideId: rideId,
@@ -8437,6 +8109,7 @@ class $$RideCacheTableTableTableManager
                 km10: km10,
                 effectiveLo: effectiveLo,
                 effectiveHi: effectiveHi,
+                pendingM: pendingM,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -9265,8 +8938,6 @@ class $UserDbManager {
       $$RideLegTableTableTableManager(_db, _db.rideLegTable);
   $$VisitTableTableTableManager get visitTable =>
       $$VisitTableTableTableManager(_db, _db.visitTable);
-  $$PhotoTableTableTableManager get photoTable =>
-      $$PhotoTableTableTableManager(_db, _db.photoTable);
   $$SettingTableTableTableManager get settingTable =>
       $$SettingTableTableTableManager(_db, _db.settingTable);
   $$ChangeReportTableTableTableManager get changeReportTable =>

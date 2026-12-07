@@ -1,0 +1,257 @@
+# -*- coding: utf-8 -*-
+# compile 구획 5: 재설계 표(pack_meta·기간 표·hub_pair·track_link), 사업자 시대 이름, line_period·line_gauge, master 커밋
+import sys,os,json,sqlite3,collections,heapq,re,math
+from lib import *
+from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL
+import schema
+# 구획 1(c1_overrides)에서 받는 이름 21개
+from compile.c1_overrides import (
+    ERA,KMPER,WARN,_p_hi,_p_lo,_sp_hi,_sp_lo,aliases,attr,dround,edges,err,is_jr,kms,life,lines,nodes,ops,routes,stop_gaps,stops,
+)
+# 구획 2(c2_hubs)에서 받는 이름 5개
+from compile.c2_hubs import (
+    HUBPAIR,SPLITPAIR,_sp_together,_together,hubs,
+)
+# 구획 3(c3_links)에서 받는 이름 1개
+from compile.c3_links import (
+    junctions,
+)
+# 구획 4(c4_write)에서 받는 이름 8개
+from compile.c4_write import (
+    _ATTR_OF,_finish_db,_jvalid,by_route,db,links,names,t,
+)
+# 앞 구획이 고리·조건 안에서만 묶는 이름: 묶였으면 받고, 아니면 이 구획에도 없다(한 이름 공간이던 때와 같다)
+from compile import take_bound as _take_bound
+import compile.c1_overrides as _from_c1_overrides
+_take_bound(_from_c1_overrides,globals(),('a_', 'b_', 'f_', 'g', 'hi_', 'k_', 'l_', 'lo_', 'rs_', 'src_', 't_', 'to_', 'u_', 'v_', 'vf_'))
+import compile.c2_hubs as _from_c2_hubs
+_take_bound(_from_c2_hubs,globals(),('a_', 'b_', 'f2_', 'f_', 'src_', 'v_'))
+import compile.c3_links as _from_c3_links
+_take_bound(_from_c3_links,globals(),('a_', 'b_', 'f_', 'hi_', 'k_', 'l_', 'lo_', 't_', 'u_', 'v_'))
+import compile.c4_write as _from_c4_write
+_take_bound(_from_c4_write,globals(),('a_', 'b_', 'f_', 'g', 'k_', 'l_', 't_', 'to_', 'u_', 'v_', 'vf_'))
+
+# ---- 재설계 1단계 표 (docs/redesign.md §2.1) ----
+# 지금 값에서 옮겨 온 첫 판이고 근거는 다음 단계(N05 후보, 선로 연결, 정차 기간)에서 바꾼다. 앱은 아직 읽지 않는다
+t('pack_meta',['key','value'],schema.pack_meta(EDITION,AS_OF,FLOOR))
+def _span(rows,f='valid_from',u='valid_to'):
+    """행들의 가장 이른 시작 원문과 가장 늦은 끝 원문"""
+    a_=min(rows,key=lambda r:lohi(r[f])[0]);b_=max(rows,key=lambda r:lohi(r[u])[1])
+    return a_[f],b_[u]
+_life_of=collections.defaultdict(list)
+for r in life:_life_of[r['edge_id']].append(r)
+# 구간 km: 노선 칸이 비면 그 구간의 기본 km, 노선이 있으면 그 노선 시대의 km (3섹 전환 전 국철 km 등)
+_kmp=[]
+for e_,rs_ in sorted(_life_of.items()):
+    if e_ not in kms:continue
+    f_,u_=_span(rs_)
+    # 기간 km가 있으면 지금 km 행은 마지막 바뀐 날부터다 (9회차 S)
+    if KMPER.get(e_):
+        # 첫 기간의 시작이 칸 시작보다 뒤면 그 앞은 지금 km다(苗穂 2018 이전 앞). 비워 두면 그때의 기간 행이 없다
+        pf0_=min((z[1] or f_ for z in KMPER[e_]),key=lambda z:lohi(z)[0] or '')
+        if (lohi(pf0_)[0] or '')>(lohi(f_)[0] or ''):_kmp.append((e_,None,f_,pf0_,round(kms[e_]*1000),'edge_km'))
+        for l_,pf_,pu_,v_ in sorted(KMPER[e_],key=lambda z:lohi(z[2])[1]):_kmp.append((e_,l_,pf_ or f_,pu_,int(dround(v_*1000,0)),'km_era_period'))
+        # 범위 날짜([1966..1976])는 글자 비교로 크기를 잴 수 없다 (8회차 2026-12-01, 花山–大池 두 시기가 겹침)
+        f_=max((z[2] for z in KMPER[e_]),key=lambda z:lohi(z)[1])
+        # 마지막 기간 km가 칸 수명 끝까지 가면 그 뒤의 지금 km 행은 길이 0이라 어느 날에도 쓰이지 않는다. 내지 않는다
+        # (京王線 初台–幡ヶ谷–笹塚 옛 선 1978-10-31, 志摩線 白木–五知 1993-09-11: 9회차 R4A-01 감사 K222)
+        if u_!='ongoing' and lohi(f_)[1]>=lohi(u_)[1]:continue
+    _kmp.append((e_,None,f_,u_,int(dround(kms[e_]*1000,0)),'edge_km'))
+for (l_,e_),v_ in sorted(ERA.items()):
+    rs_=[a for a in _ATTR_OF[e_] if a['line_id']==l_] or _life_of[e_]
+    f_,u_=_span(rs_);_kmp.append((e_,l_,f_,u_,int(dround(v_*1000,0)),'km_era'))
+t('edge_km_period',['edge_id','line_id','valid_from','valid_to','m','source'],_kmp)
+# 정차 기간: 정차 행의 기간에서 서지 않던 기간(route_stop_gap)을 뺀 토막들
+_gaps_of=collections.defaultdict(list)
+for s_,a_,b_ in stop_gaps:_gaps_of[(s_['route_id'],s_['seq'])].append((a_,b_))
+_rsp=[]
+for s_ in stops:
+    if not s_['is_stop']:continue
+    cuts=[s_['valid_from']]+[x for g in sorted(_gaps_of[(s_['route_id'],s_['seq'])],key=lambda g:lohi(g[0])[0]) for x in g]+[s_['valid_to']]
+    for f_,u_ in zip(cuts[::2],cuts[1::2]):
+        # 시작≥끝인 토막은 서는 날이 없다 (K18). 정차 시작에서 바로 서지 않은 때(운휴로 시작)가 이어지면 앞 토막은 길이 0이라 조용히 뺀다
+        if f_==u_==s_['valid_from']:continue
+        # 끝 없는 공백(재개 미정 정차 운휴, stop_suspended) 뒤 토막은 서는 날이 없다
+        if f_=='ongoing':continue
+        if u_ not in (None,'ongoing') and _p_lo(f_)>=_p_hi(u_):WARN['route_stop_period_empty'].append((s_['route_id'],s_['node_id'],f_,u_));continue
+        _rsp.append((s_['route_id'],s_['seq'],s_['node_id'],'stop',f_,u_))
+t('route_stop_period',['route_id','seq','node_id','kind','valid_from','valid_to'],_rsp)
+# 환승 쌍: 위 규칙으로 채택한 쌍(HUBPAIR)과 두 역이 함께 서던 기간. 채택 쌍은 함께 선 기간이 있으므로 overlap=1.
+# basis는 채택 근거(same_group, hand, same_name, ekimae, doc, near_150) 뒤에 원 묶음 출처
+_hof={m:h['id'] for h in hubs for m in h['nodes']}
+_hp=[]
+for f_,(why_,src_) in sorted(HUBPAIR.items(),key=lambda kv:sorted(kv[0])):
+    a_,b_=sorted(f_);f2_,u2_=_sp_together(a_,b_) if f_ in SPLITPAIR else _together(a_,b_)
+    _hp.append((_hof[a_],a_,b_,f2_,u2_,1,json.dumps([why_]+sorted(src_),ensure_ascii=False)))
+t('hub_pair',['hub_id','node_a','node_b','valid_from','valid_to','overlap','basis'],_hp)
+# 물리 선로 연결: 계통 이음(route_link)의 분기·이어짐 행을 역·노선 쌍으로 모은다. 4단계에서 선형 끝점·운행 계통 근거로 바꾼다
+_node_at={(s_['route_id'],s_['seq']):s_['node_id'] for s_ in stops}
+_tl={}
+for l_ in links:
+    if l_['kind'] not in ('continue','branch'):continue
+    k_=(_node_at.get((l_['route_id'],l_['seq'])),routes[l_['route_id']]['line'],l_['other_line_id'],l_['kind'])
+    if None in k_:continue
+    # 같은 역·노선 쌍은 가장 이른 시작과 가장 늦은 끝으로 합친다
+    f_,u_,src_=_tl.get(k_,(l_['valid_from'],l_['valid_to'],l_.get('flow_source')))
+    if lohi(l_['valid_from'])[0]<lohi(f_)[0]:f_=l_['valid_from']
+    if lohi(l_['valid_to'])[1]>lohi(u_)[1]:u_=l_['valid_to']
+    _tl[k_]=(f_,u_,src_)
+# 노면전차 운행 계통표가 경계로 적은 곳은 계통 이음 행을 달 정차가 없어도(계통 끝이 확장 행인 吾妻橋線 本所吾妻橋) 물리 선로 연결이다 (3회차 kanto_1-007·kanto_1-003)
+_tlk={(a_,b_,c_) for (a_,b_,c_,d_) in _tl}|{(a_,c_,b_) for (a_,b_,c_,d_) in _tl}
+for j in junctions:
+    if not j.get('_ts') or (j['at'],j['line'],j['other']) in _tlk:continue
+    f_,u_=_jvalid(j);_tl[(j['at'],j['line'],j['other'],'branch')]=(f_,u_,'tram_systems');_tlk|={(j['at'],j['line'],j['other']),(j['at'],j['other'],j['line'])}
+    WARN['track_link_tram_systems'].append((j['at'],j['line'],j['other']))
+_tlr=[(a_,b_,c_,d_,f_,u_,src_) for (a_,b_,c_,d_),(f_,u_,src_) in sorted(_tl.items())]
+t('track_link',['at_node','line_a','line_b','kind','valid_from','valid_to','source'],_tlr)
+# 노선 이름·소속 이력 (data/overrides/line_history.json, 재설계 결정 3·4). 노선 단위는 지금 노선 그대로이고 구간의 그 시절 이름·소속·사업자를 기간 행으로 둔다.
+# kind=name: 그 구간(노드가 없으면 노선 전체)의 그때 이름. kind=member: 그때 다른 노선(member_line)에 속함
+LH=ovr('line_history.json')
+_lp=[]
+for x in LH:
+    if x['line'] not in lines:err('line_history_line',x['line']);continue
+    for k_ in ('from_node','to_node'):
+        if x.get(k_) and x[k_] not in nodes:err('line_history_node',(x['line'],x[k_]))
+    # 그 시절 사업자가 DB에 없을 수 있다(東京急行電鉄 옛 이름 등). 원문 ID를 그대로 두고 경고만 한다
+    if x.get('operator') and x['operator'] not in ops:WARN['line_history_operator'].append((x['line'],x['operator']))
+    if x['kind']=='member' and x.get('member_line') not in lines:err('line_history_member',(x['line'],x.get('member_line')))
+    _lp.append((x['line'],x.get('from_node'),x.get('to_node'),x['kind'],x['name_ja'],x.get('kana'),x.get('operator'),x.get('member_line'),x['valid_from'],x['valid_to'],'; '.join(x.get('evidence') or [])))
+# 사업자·사명이 바뀐 노선의 시대 이름 행을 규칙으로 만든다 (2회차 결정 U10·U11·재설계 결정 3, 3회차 전수 점검 kanto_2-016·kinki_1-18·tohoku_1-014, 8회차 W1b).
+# 노선 전체가 한 사업자인 기간(edge_attr)을 잇고, 지금 이름의 사업자 머리(hand_tables LINE_PREFIX의 상표 머리, 없으면 사업자 이름)를 그 시대 사업자 머리로 바꾼다.
+# 국철·JR은 머리가 없다(越美南線). 바꾼 이름이 지금 이름과 같으면(阪急 상표: 京阪神急行電鉄→阪急電鉄) 행을 만들지 않는다. 손 이력 행(line_history)이 있는 기간도 만들지 않는다.
+# 한국어·영어도 같은 방식(사업자 한국어·영어 머리)으로 바꾸고, 셋 중 하나라도 지금 이름에서 머리를 못 찾으면 만들지 않고 보고에 남긴다
+def _era_names():
+    LP_=HT.get('LINE_PREFIX',[])
+    PFX={o_:(a_,b_,c_) for o_,a_,b_,c_,_ in LP_}
+    JRX={o_ for o_ in ops if is_jr(o_)}
+    nm_=collections.defaultdict(dict)
+    for x in names:
+        if x['entity_type'] in ('operator','line') and not x.get('line') and not x.get('valid_from') and not x.get('valid_to'):nm_[(x['entity_type'],x['id'])].setdefault(x['lang'],x['text'])
+    def pfx(o_,lg):
+        if o_ in JRX:return ['']
+        if o_ in PFX:
+            v_=PFX[o_][('ja','ko','en').index(lg)]
+            return [v_+(' ' if lg!='ja' and v_ else '')]
+        t_=nm_[('operator',o_)].get(lg)
+        if not t_:return []
+        t_=re.sub(r'^株式会社|株式会社$','',t_) if lg=='ja' else t_
+        return [t_] if lg=='ja' else [t_+' ',t_]
+    hand=collections.defaultdict(list)
+    for x in names:
+        if x['entity_type']=='line' and not x.get('line') and (x.get('valid_from') or x.get('valid_to')) and x['lang']=='ja':hand[x['id']].append((lohi(x.get('valid_from'))[0] or '0000',lohi(x.get('valid_to'))[1] if x.get('valid_to') not in (None,'ongoing') else '9999-12-31'))
+    for x in LH:
+        if x.get('kind')=='name' and not x.get('from_node'):hand[x['line']].append((lohi(x.get('valid_from'))[0] or '0000',lohi(x.get('valid_to'))[1] if x.get('valid_to') not in (None,'ongoing') else '9999-12-31'))
+    byl=collections.defaultdict(list)
+    for a_ in attr:byl[a_['line_id']].append(a_)
+    out=[];skip=[]
+    for l_,rows_ in sorted(byl.items()):
+        if len({a_['operator_id'] for a_ in rows_})<2:continue
+        cuts=sorted({lohi(a_['valid_from'])[0] or '0000' for a_ in rows_}|{(lohi(a_['valid_to'])[0] if a_['valid_to'] not in (None,'ongoing') else '9999-12-31') for a_ in rows_})
+        seg=[]
+        for p_,q_ in zip(cuts,cuts[1:]):
+            on_={a_['operator_id'] for a_ in rows_ if (lohi(a_['valid_from'])[0] or '0000')<=p_ and q_<=((lohi(a_['valid_to'])[0]) if a_['valid_to'] not in (None,'ongoing') else '9999-12-31')}
+            if not on_:continue
+            if len(on_)>1:seg=None;break
+            o_=next(iter(on_))
+            if seg and seg[-1][0]==o_ and seg[-1][2]==p_:seg[-1][2]=q_
+            else:seg.append([o_,p_,q_])
+        if not seg or len(seg)<2:
+            if seg is None:skip.append((l_,'사업자가 함께 있는 기간'))
+            continue
+        cur=seg[-1][0];base={}
+        for lg in ('ja','ko','en'):
+            t_=nm_[('line',l_)].get(lg)
+            if t_ is None:break
+            b_=next((t_[len(p_):] for p_ in pfx(cur,lg) if t_.startswith(p_)),None)
+            if b_ is None or not b_.strip(' '):break
+            base[lg]=b_
+        if len(base)<3:skip.append((l_,'지금 이름에서 사업자 머리를 못 찾음'));continue
+        for o_,p_,q_ in seg[:-1]:
+            if q_<=BASE_DAY:continue
+            if any(a_<q_ and p_<b_ for a_,b_ in hand[l_]):continue
+            # 그 시기에 영업한 칸이 모두 소속 행(member)으로 다른 노선에 속했으면 이 노선 이름 자체가 없던 때다(副都心線 小竹向原–池袋 1994–2008은 有楽町線) (5회차 2026-11-24)
+            if _all_member(l_,p_,q_,rows_):continue
+            # 그 시기에 영업한 칸이 모두 구간 이름 행(line_history kind=name, 구간 노드 있음) 안이면 노선 전체 이름이 없던 때다(구간마다 선명이 달랐음:
+            # 富山地方鉄道 1948–1959의 伏木線·新湊線). 지금 선명을 붙이지 않고 사업자 이름만 낸다(단일 노선 사업자 시대의 A안과 같은 꼴, 10회차 AN-1)
+            sec_=_all_member(l_,p_,q_,rows_,kind='name')
+            row={}
+            for lg in ('ja','ko','en'):
+                if sec_:
+                    t_=nm_[('operator',o_)].get(lg)
+                    if not t_ or o_ in JRX:break
+                    row[lg]=(re.sub(r'^株式会社|株式会社$','',t_) if lg=='ja' else t_).strip();continue
+                ps_=pfx(o_,lg)
+                if not ps_:break
+                row[lg]=(ps_[0]+base[lg]).strip()
+            if len(row)<3:skip.append((l_,o_,'사업자 이름 없음'));continue
+            if row['ja']==nm_[('line',l_)]['ja']:continue
+            out.append((l_,o_,p_,q_,row))
+    return out,skip
+BASE_DAY=FLOOR
+def _all_member(l_,p_,q_,rows_,kind='member'):
+    """[p_, q_) 동안 노선 l_의 영업 칸 끝 노드가 모두, 그 기간을 덮는 kind 행(member·구간 이름 name) 구간(계통 순서로 from_node–to_node 사이) 안에 있으면 True"""
+    secs=[]
+    for x in LH:
+        if x.get('kind')!=kind or x['line']!=l_ or not x.get('from_node') or not x.get('to_node'):continue
+        f_=lohi(x.get('valid_from'))[0] or '0000';t_=lohi(x.get('valid_to'))[1] if x.get('valid_to') not in (None,'ongoing') else '9999-12-31'
+        # member 행은 그 시대 전체를 덮어야 한다(5회차 그대로). 구간 이름 행은 구간마다 시작이 다를 수 있어(新湊線 1951 개업) 칸마다 그 칸의 영업 기간을 덮으면 된다 (10회차 AN-1)
+        if kind=='member' and not (f_<=p_ and q_<=t_):continue
+        if not (f_<q_ and p_<t_):continue
+        for rid_,r_ in routes.items():
+            if r_['line']!=l_:continue
+            L_=[s_['node_id'] for s_ in by_route.get(rid_,[])]
+            if x['from_node'] in L_ and x['to_node'] in L_:
+                i_,j_=sorted((L_.index(x['from_node']),L_.index(x['to_node'])));secs.append((set(L_[i_:j_+1]),f_,t_))
+    if not secs:return False
+    def _lo2(a_):return max(p_,lohi(a_['valid_from'])[0] or '0000')
+    def _hi2(a_):return min(q_,(lohi(a_['valid_to'])[0]) if a_['valid_to'] not in (None,'ongoing') else '9999-12-31')
+    live=[a_ for a_ in rows_ if (lohi(a_['valid_from'])[0] or '0000')<q_ and p_<((lohi(a_['valid_to'])[0]) if a_['valid_to'] not in (None,'ongoing') else '9999-12-31')]
+    return bool(live) and all(any(edges[a_['edge_id']]['a'] in S_ and edges[a_['edge_id']]['b'] in S_ and f_<=_lo2(a_) and _hi2(a_)<=t_ for S_,f_,t_ in secs) for a_ in live if a_['edge_id'] in edges)
+_ERA,_ERA_SKIP=_era_names()
+for l_,o_,p_,q_,row in _ERA:
+    vf_=None if p_=='0000' else p_;vt_=None if q_=='9999-12-31' else q_
+    for lg,t_ in row.items():names.append(dict(entity_type='line',id=l_,lang=lg,text=t_,kana=None,source='rule:operator_era',valid_from=vf_,valid_to=vt_))
+    _lp.append((l_,None,None,'name',row['ja'],None,o_,None,vf_,vt_,'rule:operator_era (edge_attr 사업자 기간)'))
+WARN['operator_era_skipped']=_ERA_SKIP
+print('사업자 시대 노선 이름',len(_ERA),'못 만듦',len(_ERA_SKIP))
+# 노선 수명: 그 노선 소속 칸(edge_attr)의 가장 이른 시작과 가장 늦은 끝. 끝은 원문 날짜도 함께 둔다
+_LSPAN={}
+for a_ in attr:
+    v_=_LSPAN.get(a_['line_id']);lo_=_sp_lo(a_['valid_from']);hi_=_sp_hi(a_['valid_to'])
+    if v_ is None:_LSPAN[a_['line_id']]=[lo_,hi_,a_['valid_to']]
+    else:
+        if lo_<v_[0]:v_[0]=lo_
+        if hi_>v_[1]:v_[1]=hi_;v_[2]=a_['valid_to']
+# 노선 수명 밖의 기간 행은 걸리는 날이 없는 죽은 행이라 내지 않는다(長野原線 太子 구간: 결과 기준으로 1970-11-01에 끝났는데 1971-03-07~의 吾妻線 소속 행, 9회차 DB-12).
+# 손 행(line_history.json)이 그러면 쓰이지 않는 보정 행이라 오류다: 행을 지우거나 기간을 고친다 (9회차 규칙 정리 2026-12-04)
+def _lp_live(r_):
+    v_=_LSPAN.get(r_[0])
+    if v_ is None:return True
+    if (r_[8] and _sp_lo(r_[8])>=v_[1]) or (r_[9] not in (None,'ongoing') and _sp_hi(r_[9])<=v_[0]):
+        err('line_period_dead',(r_[0],r_[3],r_[4],r_[8],r_[9],v_[2]));return False
+    return True
+_lp=[r_ for r_ in _lp if _lp_live(r_)]
+t('line_period',['line_id','from_node','to_node','kind','name_ja','kana','operator_id','member_line_id','valid_from','valid_to','source'],_lp)
+# 어느 칸·노선 이력에도 쓰이지 않는 사업자는 내지 않는다 (9-2회차 사용자 결정 3-3, 2026-12-04). 원천 사건이 적은 사업자를 보정이 실제 사업자로 바꾸면
+# 원천 쪽 ID만 표에 남는다(筑豊鉄道 → 筑豊鉱業鉄道, ドリーム開発 → ドリーム交通, 京福電気鉄道(福井) → 京福電気鉄道, 大夕張鉄道 → 三菱鉱業). 이름·별칭도 함께 뺀다
+_op_used={r_[0] for r_ in db.execute('select operator_id from edge_attr where operator_id is not null union select operator_id from line_period where operator_id is not null')}
+_op_unused=sorted(set(ops)-_op_used)
+db.executemany('delete from operator where id=?',[(o_,) for o_ in _op_unused])
+names[:]=[x for x in names if not(x['entity_type']=='operator' and x['id'] in _op_unused)]
+aliases[:]=[x for x in aliases if not(x['entity_type']=='operator' and x['id'] in _op_unused)]
+print('쓰이지 않아 내지 않는 사업자',len(_op_unused),_op_unused)
+# 노선(또는 구간)의 궤간·선로 방식 기간 (data/overrides/line_gauge.json을 gen_source가 노선 행의 gauge로 넘김, 2회차 종합 W0·K02·K04).
+# 노드가 없으면 노선 전체다. 單線並列·三線軌条는 같은 구간에 행이 둘이다. 연결 판정에는 아직 쓰지 않는다
+_GSYS={'rail','tram','third_rail','agt','monorail','linear','maglev','cable','rubber_guided','guideway_bus','trolley','bus'}
+_lg=[]
+for l in lines.values():
+    for g in l.get('gauge') or []:
+        if g.get('system') not in _GSYS or not (g.get('gauge') is None or isinstance(g['gauge'],int)):err('line_gauge_bad',(l['id'],g));continue
+        if any(g.get(k_) and g[k_] not in nodes for k_ in ('from_node','to_node')):err('line_gauge_node',(l['id'],g.get('from_node'),g.get('to_node')));continue
+        # 끝을 적지 않은 궤간 행은 노선 수명까지다. 끝난 노선에 ongoing 행이 남지 않게 노선의 마지막 칸이 끝난 날로 닫는다 (9회차 DB-12)
+        v_=_LSPAN.get(l['id']);to_=g.get('valid_to') or 'ongoing'
+        if to_=='ongoing' and v_ and v_[1]!='9999-12-31':to_=v_[2]
+        _lg.append((l['id'],g.get('from_node'),g.get('to_node'),g.get('gauge'),g['system'],g.get('valid_from'),to_,g.get('source')))
+t('line_gauge',['line_id','from_node','to_node','gauge','system','valid_from','valid_to','source'],_lg)
+_finish_db()
+db.commit();db.close()

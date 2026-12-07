@@ -4,11 +4,13 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 /// 실제 판의 모든 계통을 앱과 같은 순서(선택기 → 보이는 역 → 표시 규칙)로 그려 본다 (DESIGN §8.1).
 /// 예외가 없어야 하고, 보이는 역에 달린 연결(환승·분기·끝 이어짐)은 그림 어딘가에 나와야 한다.
 void main() {
   final masterFile = File('../../build/master.sqlite');
-  final skip = masterFile.existsSync() ? null : '빌드가 없다';
+  final skip = needsPack([masterFile], '빌드가 없다');
   const today = '2026-11-02';
   const dates = <String?>[null, today, '1990-06-15', '1975-06-15', '1955-06-15'];
 

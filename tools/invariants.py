@@ -258,7 +258,7 @@ def phantoms(A):
     pos={n:(la,lo) for n,la,lo in A.db.execute("select node_id,lat,lon from node_position where lat is not null")}
     moved={frozenset(x) for x in A.db.execute("select old_node,new_node from node_move")}
     gaps=collections.defaultdict(list)
-    for r_,n_,g0,g1 in A.db.execute("select route_id,node_id,gap_from,gap_to from route_stop_gap"):gaps[(r_,n_)].append((wide(g0),wide(g1,True)))
+    for r_,n_,g0,g1 in A.db.execute("select route_id,node_id,valid_from,valid_to from route_stop_gap"):gaps[(r_,n_)].append((wide(g0),wide(g1,True)))
     bad=[]
     for rid,st in A._stops.items():
         S=[x for x in st if x['is_stop']];ln=A.routes[rid]['line_id']

@@ -1,0 +1,4 @@
+{
+"n_nishitetsu_fukuoka": "ja.wikipedia 西鉄福岡（天神）駅 정보 상자(로컬 station.json) 「よみがな にしてつふくおか（てんじん）」 [중간] (data/imports/wiki/station.json#西鉄福岡駅) + railforum 기간 목록 平成 p345 「西鉄福岡(天神) にしてつふくおか(てんじん) 2001.01.01–」 [중간] (audit7/D_readings_dates/evidence/railforum_parsed/heisei.jsonl.gz) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)",
+"n_yamato_yagi": "ja.wikipedia 八木西口駅 「旅客営業上は大和八木駅と同一駅（構内）扱いであり、営業キロは設定されていない」 [중간] (evidence/wk_八木西口駅.html) (연구 원자료 audit10/R1_relay provenance.json, 10회차 2026-12-04)"
+}

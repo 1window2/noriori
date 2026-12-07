@@ -1,8 +1,14 @@
 # -*- coding: utf-8 -*-
 # 영어 이름의 공용 규칙 (DESIGN §9.1). gen_source.py(역)와 gen_en_names.py(노선·사업자)가 함께 쓴다.
 # 사람이 정한 값은 data/overrides/en_fix.json이다. 규칙으로 안 되는 이름만 넣고 항목마다 이유를 적는다.
+# 규칙 이름의 원칙: 공식 이름이 있으면 그것이 먼저(손대지 않음), 장음 기호는 공식 이름에 있을 때만, 장음은 같은 한자 안에서만 줄임(contract),
+# 「〜前」은 -mae, 駅前은 공식이 없으면 -ekimae, 옛 국명 머리는 하이픈(Rikuzen-Takata). 방위·新 머리(東·西·南·北·新)는 뒤가 그 자체로 지명·역 이름일 때만
+# 하이픈으로 떼고(Higashi-Arakawa) 머리가 지명 자체의 일부(町名·대자·옛 町村, 연탁으로 굳은 이름)이거나 통째로 한 지명이면 붙인다(Shinshoin). 大·上·中 등 다른 머리는 떼지 않는다.
+# 어느 쪽인지는 이름마다 판정 표 data/overrides/en_prefix_split.json이 정한다. 다른 역의 같은 이름 공식 꼴은 판정 근거가 아니다(사용자 결정 2026-12-07)
 import json,os,re,unicodedata
 from lib import HT,ROMA,ROOT,kata2hira,romaji
+# 외래어 표는 한국어 표기와 한 표다 (ko.LOANWORDS)
+from ko import LOANWORDS
 
 def load_fix():
     return json.load(open(os.path.join(ROOT,'data','overrides','en_fix.json'),encoding='utf-8'))
@@ -16,6 +22,9 @@ def load_official():
     bad=[k for k,v in rows.items() if v.get('forms') and v.get('en') and norm_official(v['en'])!=pick_official(v['forms'])]
     if bad:raise SystemExit(f'en_official.json: en이 forms에서 규칙으로 고른 꼴과 다름 {bad}')
     return {k:dict(v,en=norm_official(pick_official(v['forms']) if v.get('forms') else v['en'])) for k,v in rows.items()}
+
+# 장음 기호(헵번식 마크론)
+_MACRON=re.compile('[āīūēōĀĪŪĒŌ]')
 
 def pick_official(forms):
     """공식 표기가 여럿이면(같은 회사 역명판끼리 엇갈림) 하나를 이름으로 고른다. 하이픈이 있는(더 많은) 꼴, 장음 기호가 있는(더 많은) 꼴,
@@ -96,29 +105,58 @@ def hepburn(kana,ja=None):
     return ''.join(o)
 
 def station_reading(kana,ja=None):
-    """역 이름의 규칙 표기. 낱말 하나로 붙여 쓴다. 옛 국명 접두(陸前高田)는 하이픈으로 뗀다(Rikuzen-Takata, 2회차 종합 K17)"""
+    """역 이름의 규칙 표기. 낱말 하나로 붙여 쓴다. 옛 국명 접두(陸前高田)는 하이픈으로 뗀다(Rikuzen-Takata, 2회차 종합 K17).
+    방위·新 머리(東荒川)는 판정 표가 「뒤가 지명」이라 한 이름만 뗀다(Higashi-Arakawa, prefix_split)"""
     from ko import province
     pv=province(ja or '',kana or '')
     if pv:return pv[2]+'-'+station_reading(pv[4],pv[3])
+    # 정해진 꼴(〇〇前·駅前·丁目…)의 이름은 fix_station이 머리 낱말로 다시 판정한다. 여기서는 이름 전체를 표에서 찾지 않은 것으로 적지 않는다
+    sp=prefix_split(ja,kana,record=not _patterned(plainja(ja),plainkana(kana)))
+    if sp:return f"{sp[0]}-{station_reading(sp[2],sp[1])}"
     # ん은 b, p, m 앞에서 m, 모음 앞에서 n'이다 (§9.1, 감사 A2-13). 첫 글자만 대문자라 n' 뒤는 소문자다
     h=hepburn(kana,ja)
     return h[:1].upper()+h[1:]
 
 # 가타카나 외래어. 읽기대로 옮기면 Keburu, Monoreru가 된다. 긴 낱말이 먼저다
-KATAKANA={
-    'オークスカナルパークホテル':'Oaks Canal Park Hotel','デンテツターミナルビル':'Dentetsu Terminal Building',
-    'イングリッシュガーデン':'English Garden','グリーンスタジアム':'Green Stadium','クルーズターミナル':'Cruise Terminal',
-    'スタジアムシティサウス':'Stadium City South','スタジアムシティノース':'Stadium City North','メディカルセンター':'Medical Center',
-    'グランドプラザ':'Grand Plaza','ロープウェイ':'Ropeway','パークタウン':'Park Town','ターミナル':'Terminal','モノレール':'Monorail',
-    'キャンパス':'Campus','ハイランド':'Highland','クロスベイ':'Cross Bay','センター':'Center','ケーブル':'Cable','トンネル':'Tunnel',
-    'インテック':'Intec','アパート':'Apartment','アリーナ':'Arena','ドーム':'Dome',
-    'モール':'Mall','アート':'Art','アスモ':'Asmo','エスタ':'Esta','ビル':'Building','ダム':'Dam','ベル':'Bell',
-}
+KATAKANA={k:v[1] for k,v in LOANWORDS.items() if v[1]}
 KATA_WORDS=sorted(KATAKANA,key=len,reverse=True)
 # 외래어 뒤에 붙는 말
 TAILS=(('入口','いりぐち','-iriguchi'),('前','まえ','-mae'),('下','した','-shita'),('口','ぐち','-guchi'),('通り','どおり','-dori'),('通','どおり','-dori'))
-# 앞이 이 글자로 시작하는 역은 하이픈으로 뗀다 (Higashi-Ogu). 두 글자 지명의 일부는 뺀다 (新潟, 東京, 西宮, 北上, 南部)
+# 방위·新 머리. 머리 뒤가 그 자체로 지명·역 이름일 때만 하이픈으로 뗀다(東荒川 Higashi-Arakawa, 新土岐津 Shin-Tokitsu: 공식 東浦和 Higashi-Urawa·新白河 Shin-Shirakawa와 같은 꼴).
+# 통째로 한 지명이면 붙인다(新照院 Shinshoin, 東六番丁 Higashirokubancho). 어느 쪽인지는 기계 조건이 아니라 이름마다 자료로 가린 판정 표
+# data/overrides/en_prefix_split.json(열쇠 「일본어|읽기」, 행마다 판정·근거)가 정한다. 표에 없는 이름은 붙인다. 감사가 DB의 규칙 이름마다 이 규칙을 다시 돌려
+# 표에 없는 이름(K230 경고)과 어느 규칙 이름도 쓰지 않는 표 행(K231)을 센다
+# (사용자 결정 2026-12-06 N06. 전에는 〇〇前·丁目 같은 꼴 안에서만 기계로 떼어 붙인 것 296·뗀 것 55로 들쭉날쭉했다)
 PREFIX=(('東','ひがし','Higashi'),('西','にし','Nishi'),('南','みなみ','Minami'),('北','きた','Kita'),('新','しん','Shin'))
+_PS=None
+# 판정 표에 없어 붙여 둔 머리 이름(「일본어|읽기」). 감사(audit_db K230)가 규칙 이름마다 다시 돌려 모은다
+PREFIX_MISS=set()
+def prefix_table():
+    """판정 표 {「일본어|읽기」: {split, why, unsure}}. 찾은 열쇠를 적는다(rules.Traced: 감사 K231이 쓰이지 않는 행을 센다)"""
+    global _PS
+    if _PS is None:
+        from rules import Traced
+        p_=os.path.join(ROOT,'data','overrides','en_prefix_split.json')
+        rows={k:v for k,v in json.load(open(p_,encoding='utf-8')).items() if k not in ('설명','_')} if os.path.exists(p_) else {}
+        bad=[k for k,v in rows.items() if not isinstance(v.get('split'),bool) or not v.get('why') or (v['split'] and v.get('unsure'))]
+        if bad:raise SystemExit(f'en_prefix_split.json: split(참·거짓)과 why가 있어야 하고 애매(unsure)한 행은 떼지 않는다 {bad[:5]}')
+        _PS=Traced(rows)
+    return _PS
+def _prefix_head(ja,kana):
+    for mark,read,en in PREFIX:
+        if ja.startswith(mark) and kana.startswith(read) and len(ja)>len(mark) and len(kana)>len(read):return mark,read,en
+    return None
+def prefix_split(ja,kana,record=True):
+    """방위·新 머리를 떼는 이름이면 (영어 머리, 뒤 일본어, 뒤 읽기), 아니면 None. 판정 표에 있는 이름만 뗀다.
+    표에 없는 이름은 붙인다. 머리 바로 뒤가 「ヶ·ノ·の」이거나 회사 머리(西鉄本社前 → Nishitetsuhonsha-mae)가 아닌데 표에 없으면 PREFIX_MISS에 적는다"""
+    ja=plainja(ja);kana=plainkana(kana)
+    h=_prefix_head(ja,kana)
+    if not h:return None
+    row=prefix_table().get(ja+'|'+kana)
+    if row is None:
+        if record and ja[1] not in 'ヶケノの' and not ja.startswith(tuple(HT['STATION_HEAD'])):PREFIX_MISS.add(ja+'|'+kana)
+        return None
+    return (h[2],ja[1:],kana[len(h[1]):]) if row['split'] else None
 
 def plainkana(kana):
     return re.sub(r'[（(].*?[)）]','',kata2hira(unicodedata.normalize('NFKC',kana or ''))).replace(' ','')
@@ -127,15 +165,22 @@ def plainja(ja):
     return re.sub(r'[（(].*?[)）]','',unicodedata.normalize('NFKC',ja or '')).strip()
 
 def place(ja,kana,known):
-    """지명 부분의 영어. 같은 한자·같은 읽기의 역이 있으면 그 이름을 쓴다"""
+    """지명 부분의 영어. 같은 한자·같은 읽기의 역이 있으면 그 이름을 쓴다. 방위·新 머리는 판정 표대로 떼고 뒤 부분도 같은 역 이름을 쓴다"""
     if not ja:return ''
     if (ja,kana) in known:return known[(ja,kana)]
-    for mark,read,en in PREFIX:
-        rest=ja[len(mark):];tail=kana[len(read):]
-        # 회사 머리(西鉄)는 방위가 아니다 (西鉄本社前 → Nishitetsuhonsha-mae)
-        if ja.startswith(mark) and kana.startswith(read) and len(rest)>=2 and rest[0] not in 'ヶケノの' and not ja.startswith(tuple(HT['STATION_HEAD'])):
-            return f"{en}-{known.get((rest,tail)) or station_reading(tail,rest)}"
-    return station_reading(kana,ja)
+    sp=prefix_split(ja,kana)
+    if sp:return f"{sp[0]}-{known.get((sp[1],sp[2])) or station_reading(sp[2],sp[1])}"
+    r=station_reading(kana,ja)
+    # 붙이는 머리 이름도 뒤 낱말이 다른 역 이름의 줄기면 그 철자의 장음 기호를 살린다(北公園前 Kitakōen-mae, 北五条 Kitagojō: 빌린 줄기는 공식 철자,
+    # 사용자 결정 2026-12-07). 장음 기호만 빌린다: 장음 기호를 뺀 꼴이 규칙 꼴과 같을 때만
+    pj_,pk_=plainja(ja),plainkana(kana);h=_prefix_head(pj_,pk_)
+    stem=known.get((pj_[1:],pk_[len(h[1]):])) if h else None
+    if stem and _MACRON.search(stem):
+        s=stem[:1].lower()+stem[1:]
+        c=h[2]+("'" if h[2]=='Shin' and s[:1] in 'aiueoyāīūēō' else '')+s
+        if h[2]=='Shin' and s[:1] in 'bpm':c='Shim'+s
+        if unicodedata.normalize('NFKD',c).encode('ascii','ignore').decode().lower()==r.lower():return c
+    return r
 
 NUM={'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9}
 def number(text):
@@ -215,6 +260,11 @@ def katakana(ja,kana,known,text):
         else:name+=' '+place(right_ja,right,known)
     return name
 
+def _patterned(ja,kana):
+    """fix_station의 꼴(丁目·駅前·駅〇口·공항 터미널·외래어·〇〇前·〇〇駅)에 드는 이름. 머리 판정은 그 꼴이 떼어 낸 앞 낱말로 한다"""
+    return bool(CHOME.match(ja) or EKIMAE.match(ja) or EKIGUCHI.match(ja) or TERMINAL.match(ja) or any(w in ja for w in KATA_WORDS)
+                or (len(ja)>=3 and ja.endswith('前') and kana.endswith('まえ')) or (len(ja)>1 and ja.endswith('駅') and kana.endswith('えき')))
+
 def fix_station(ja,kana,text,known,keep=()):
     """역 영어 이름 규칙. ekimae, chome, 공항 터미널, 외래어 순서다. 해당 없으면 None"""
     ja=plainja(ja);kana=plainkana(kana)
@@ -292,16 +342,30 @@ def fix_nodes(names):
             if made:x['text']=made
     for x in rows:untranslate(x)
     # 다른 역 이름의 바탕. 어절이 나뉜 표기만 믿는다
-    known={}
+    # 같은 일본어·읽기의 바탕이 여럿이면 행 순서가 아니라 출처 차례(공식 > 일본어 위키 > 그 밖), 같은 차례면 글자 순으로 하나를 고른다.
+    # 고른 것과 다른 후보가 있던 열쇠는 data/candidates/en_known_conflicts.json에 남긴다 (10회차 N02)
+    _kc={}
     for x in rows:
         # 공식 번역형(市役所 City Hall, 사용자 결정 2026-11-25)은 그 역만의 이름이라 다른 역 이름의 낱말 바탕으로 쓰지 않는다(市役所前 → City Hall-mae가 됨)
-        if x['source']!='rule' and x['id'] not in nodefix and ('-' in x['text'] or ' ' in x['text'] or len(x['text'])<13) and not _translated_base(x['text'],ja.get(x['id'],'')):
-            known.setdefault((plainja(ja[x['id']]),kana[x['id']]),x['text'])
+        if x['source']!='rule' and x['id'] not in nodefix and not _named(nodefix,x['id'],ja.get(x['id'])) and ('-' in x['text'] or ' ' in x['text'] or len(x['text'])<13) and not _translated_base(x['text'],ja.get(x['id'],'')):
+            _kc.setdefault((plainja(ja[x['id']]),kana[x['id']]),set()).add(({'official':0,'wikipedia':1}.get(x['source'],2),x['text'],x['id']))
+    # 공식 출처의 철자가 먼저다. 공식 철자에 장음 기호가 있으면 그 철자를 살리고(京都 Kyōto, 神明 Shinmei), 공식끼리 갈리면 장음 기호가 있는 공식 철자가 먼저다
+    # (사용자 결정 2026-12-06: 영어 줄기 철자는 공식 철자를 따른다. 9회차 결정 3-6 「규칙 영어의 장음 기호는 공식 이름에 있을 때만」과 같은 뜻).
+    # 그다음 모두 대문자가 아닌 것(GOI), 출처 차례, 글자 순. 같은 입력이면 늘 같은 하나를 고른다
+    def _kkey(k,c):
+        off=c[0]==0
+        return (0 if off else 1,0 if off and _MACRON.search(c[1]) else 1,c[1].isupper(),c[0],c[1],c[2])
+    known={k:min(v,key=lambda c:_kkey(k,c))[1] for k,v in _kc.items()}
+    _kx=sorted(['|'.join(k),sorted(v)] for k,v in _kc.items() if len({t for _,t,_ in v})>1)
+    os.makedirs(os.path.join(ROOT,'data','candidates'),exist_ok=True)
+    json.dump(_kx,open(os.path.join(ROOT,'data','candidates','en_known_conflicts.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
+    print('영어 낱말 바탕이 갈린 열쇠',len(_kx))
     known.update({tuple(k.split('|')):v['en'] for k,v in fix['base'].items()})
     for x in rows:
         i=x['id']
         if x['source']=='official' or x.get('_jawiki'):continue
-        if i in nodefix:x['text']=nodefix[i]['en'];x['source']='hand';continue
+        v_=nodefix.get(i) or _named(nodefix,i,ja.get(i))
+        if v_:x['text']=v_['en'];x['source']='hand';continue
         if x['source']=='hand' or i not in ja:continue
         made=fix_station(ja[i],kana[i],x['text'],known,keep)
         if made:x['text']=made;x['source']='rule'
@@ -316,6 +380,9 @@ def fix_nodes(names):
         if v_:x['text']=v_['en'];x['source']='official';continue
         v_=_named(jawiki,x['id'],j_) if j_ else None
         if v_ and x.get('source')!='official':x['text']=v_['en'];x['source']='wikipedia';continue
+        # 공식도 일본어 위키 정보칸도 아닌 사람 값(영어 위키 옛 이름 + 현행 공식 꼴 등)은 en_fix node의 「노드|그 이름」 열쇠다. 출처는 hand (10회차 AN-4)
+        v_=_named(nodefix,x['id'],j_) if j_ else None
+        if v_ and x.get('source')!='official':x['text']=v_['en'];x['source']='hand';continue
         if x.get('source')!='rule':continue
         if j_ and k_:
             made=fix_station(j_,k_,x['text'],known,keep)

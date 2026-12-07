@@ -3,6 +3,9 @@
 #   apps → store → core. core는 순수 Dart, store는 Flutter를 모른다
 #   기능끼리 직접 import하지 않고, 화면은 저장소를 모른다
 #   화면과 라우터는 저장소 객체를 내주는 provider도 직접 쓰지 않는다. controller가 감싼 값만 본다
+#   팩의 `node` 표는 pack_export_names.dart만 읽는다. 나머지는 `node_public`이다 (docs/research/audit10-schema-design.md §3.2)
+#   기간 판정은 core의 date/period.dart에만 둔다. 그 밖의 `compareTo`는 아래 허용 목록의 개수까지만이다 (같은 글 §2.3)
+#   기준일 상수(defaultFloorDate)는 시험 기본값이다. 앱 코드는 팩이 정한 값을 쓴다
 import os,re,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMP=re.compile(r"""^\s*(?:import|export)\s+['"]([^'"]+)['"]""",re.M)
@@ -59,6 +62,53 @@ for f in dart_files('apps','noriori','lib','app','widgets'):
 # 라우터는 기능을 잇기만 한다. 저장소 객체는 기능의 controller를 거친다
 ROUTER=os.path.join(ROOT,'apps','noriori','lib','app','router.dart')
 for name in store_refs(ROUTER):fail(ROUTER,name,'라우터는 저장소 객체를 직접 부르지 않는다')
+# ---- 팩의 node 표는 한 파일만 읽는다. node_public·node_position·node_move는 다른 표다
+NODE=re.compile(r'\bmaster\.node\b(?!_)')
+for part in (('packages','noriori_store','lib'),('apps','noriori','lib')):
+    for f in dart_files(*part):
+        if os.path.basename(f)=='pack_export_names.dart':continue
+        if NODE.search(re.sub(r'//.*','',open(f,encoding='utf-8').read())):fail(f,'master.node','팩의 node 표는 pack_export_names.dart만 읽는다')
+# ---- 기준일 상수는 값을 든 자료형의 기본값으로만 쓴다(손으로 만든 선로망·이름 책). 판정에 직접 쓰지 않는다
+FLOOR_OK={'date_rules.dart','network_data.dart','pack_reader.dart'}
+for part in (('packages','noriori_core','lib'),('packages','noriori_store','lib'),('apps','noriori','lib')):
+    for f in dart_files(*part):
+        if os.path.basename(f) in FLOOR_OK:continue
+        if 'defaultFloorDate' in re.sub(r'//.*','',open(f,encoding='utf-8').read()):fail(f,'defaultFloorDate','기준일은 팩이 정한 값(Network.floorDate)을 쓴다')
+# ---- 기간 판정은 period.dart에만. 그 밖의 compareTo는 파일마다 아래 수와 같아야 한다(늘어도 줄어도 여기를 고친다).
+# 남은 것은 「그날 유효한가·잇닿는가·겹치는가」가 아닌 비교다: 정렬, 가장 이른·늦은 날 고르기, 하루와 하루의 앞뒤
+CMP={
+ 'packages/noriori_core/lib/src/backup/backup_codec.dart':(1,'백업 파일 이름 정렬'),
+ 'packages/noriori_core/lib/src/date/date_rules.dart':(3,'기준일과의 앞뒤 2, 탑승일이 오늘 뒤인지 1'),
+ 'packages/noriori_core/lib/src/date/date_span.dart':(1,'범위 원문이 거꾸로인지'),
+ 'packages/noriori_core/lib/src/importing/csv_export.dart':(3,'가장 이른·늦은 날 고르기 2, 순번 정렬 1'),
+ 'packages/noriori_core/lib/src/importing/csv_import.dart':(2,'후보 계통 정렬(본선 먼저, ID)'),
+ 'packages/noriori_core/lib/src/name/name_lookup.dart':(2,'그날이 이름 행의 시작과 nameEndDay 사이인지'),
+ 'packages/noriori_core/lib/src/network/display_rules.dart':(49,'화면 날과 연결 끝의 앞뒤(끝났는가·아직 없는가), 토막 가운데 가장 늦게 끝난 것 고르기와 그 정렬, 범위 끝 안에서 시작한 다른 종류 연결(_oneOnDay), 엇갈린 토막(_onePerLine), 운행 토막(하루 원문)과의 겹침, 순번·km·등급 정렬'),
+ 'packages/noriori_core/lib/src/network/line_stitch.dart':(13,'해 글자(개업·폐지 해)끼리의 앞뒤와 가장 이른·늦은 해, 구간이 속한 끝 날 가운데 늦은 것, 새 선로가 생긴 날'),
+ 'packages/noriori_core/lib/src/network/network.dart':(14,'정렬(본선 먼저, 노드 쌍, 노선 순서·ID) 4, 가장 늦은 끝 고르기 3, 기간의 처음·끝 행 고르기(attrAtEnd) 4, 열린 끝인지 1, 비시즌 행이 만들어진 범위의 끝과의 앞뒤 2'),
+ 'packages/noriori_core/lib/src/network/network_news.dart':(6,'소식 정렬 3, 이어지는 영업 기간 잇기(범위 끝을 상한·하한 쌍으로 듦) 2, 오늘까지의 소식만 1'),
+ 'packages/noriori_core/lib/src/network/ride_interpreter.dart':(4,'유효 날짜 범위의 끝(가장 이른 끝 고르기) 3, 가장 늦은 끝 1'),
+ 'packages/noriori_core/lib/src/network/route_resolver.dart':(6,'기준일보다 이른 이설 날짜 빼기 1, 경로의 칸이 함께 있던 날(가장 늦은 시작·가장 이른 끝) 5'),
+ 'packages/noriori_core/lib/src/network/selector.dart':(10,'끝난 연결의 이름 날 1, 가장 늦게 끝난·가장 먼저 시작한 기간 고르기 4, 이관일과의 앞뒤 2, 그날 뒤에 시작하는 칸의 첫 개업 3'),
+ 'packages/noriori_core/lib/src/network/tapped_lines.dart':(2,'누른 선의 노선 정렬'),
+ 'packages/noriori_core/lib/src/pack/pack_choice.dart':(2,'판 이름(날짜·고침 번호) 순서'),
+ 'packages/noriori_core/lib/src/score/activity.dart':(3,'폐지 해·노선 ID 정렬'),
+ 'packages/noriori_core/lib/src/score/browse_tree.dart':(3,'남은 거리·노선 순서 정렬 2, 가장 늦게 끝난 소속 행 1'),
+ 'packages/noriori_core/lib/src/score/collection.dart':(5,'완주율·순서·거리 정렬'),
+ 'packages/noriori_core/lib/src/score/pref_scores.dart':(1,'기록의 유효 날짜가 기준 날 뒤인지'),
+ 'packages/noriori_core/lib/src/score/scorer.dart':(2,'기록의 유효 날짜가 그해 말까지인지 1, 가장 늦게 시작한 소속 행 1'),
+ 'packages/noriori_store/lib/src/pack/pack_folder.dart':(1,'폴더 이름 정렬'),
+}
+CMP_DIRS=(('packages','noriori_core','lib'),('packages','noriori_store','lib','src','pack'))
+for part in CMP_DIRS:
+    for f in dart_files(*part):
+        rel=os.path.relpath(f,ROOT).replace(os.sep,'/')
+        if rel.endswith('date/period.dart'):continue
+        n=len(re.findall(r'\.compareTo\(',re.sub(r'//.*','',open(f,encoding='utf-8').read())))
+        want=CMP.get(rel,(0,''))[0]
+        if n!=want:fail(f,f'compareTo {n}곳(허용 {want})','기간 판정은 date/period.dart의 함수로. 정렬 같은 다른 비교면 허용 목록에 사유와 함께')
+for rel in CMP:
+    if not os.path.exists(os.path.join(ROOT,rel)):bad.append(f'{rel}: 허용 목록에만 있는 파일')
 for b in bad:print(b)
 print('경계 위반',len(bad))
 sys.exit(1 if bad else 0)

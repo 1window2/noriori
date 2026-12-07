@@ -29,35 +29,35 @@ void main() {
   group('이름', () {
     const rows = [
       NameRow(text: '기본'),
-      NameRow(text: '옛이름', validFrom: '1900-01-01', validTo: '2000-01-01'),
+      NameRow(text: '옛이름', period: NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2000-01-01', toHi: '2000-01-01')),
       NameRow(text: '노선명', lineId: 'l'),
-      NameRow(text: '노선옛이름', lineId: 'l', validFrom: '1900-01-01', validTo: '2000-01-01'),
+      NameRow(text: '노선옛이름', lineId: 'l', period: NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2000-01-01', toHi: '2000-01-01')),
     ];
 
     test('노선 고유 + 날짜 > 노선 고유 > 기본 + 날짜 > 기본', () {
-      expect(pickName(rows, lineId: 'l', date: '1990-01-01'), '노선옛이름');
-      expect(pickName(rows, lineId: 'l', date: '2010-01-01'), '노선명');
-      expect(pickName(rows, date: '1990-01-01'), '옛이름');
-      expect(pickName(rows, date: '2010-01-01'), '기본');
-      expect(pickName(rows), '기본');
+      expect(pickName(rows, lineId: 'l', date: '1990-01-01', floor: defaultFloorDate), '노선옛이름');
+      expect(pickName(rows, lineId: 'l', date: '2010-01-01', floor: defaultFloorDate), '노선명');
+      expect(pickName(rows, date: '1990-01-01', floor: defaultFloorDate), '옛이름');
+      expect(pickName(rows, date: '2010-01-01', floor: defaultFloorDate), '기본');
+      expect(pickName(rows, floor: defaultFloorDate), '기본');
     });
 
     test('날짜를 몰라도 지금 이어지는 노선 고유 이름(지금 臨時駅)을 쓰고, 끝난 것은 쓰지 않는다', () {
       const now = [
         NameRow(text: '田井ノ浜'),
-        NameRow(text: '(臨)田井ノ浜', lineId: 'l', validFrom: '1960-07-03'),
+        NameRow(text: '(臨)田井ノ浜', lineId: 'l', period: NetPeriod.fromRow(fromLo: '1960-07-03', fromHi: '1960-07-03', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate)),
       ];
-      expect(pickName(now, lineId: 'l'), '(臨)田井ノ浜');
-      expect(pickName(now, lineId: 'm'), '田井ノ浜');
+      expect(pickName(now, lineId: 'l', floor: defaultFloorDate), '(臨)田井ノ浜');
+      expect(pickName(now, lineId: 'm', floor: defaultFloorDate), '田井ノ浜');
       const past = [
         NameRow(text: '原生花園'),
-        NameRow(text: '原生花園仮乗降場', lineId: 'l', validFrom: '1964-06-01', validTo: '1978-10-02'),
+        NameRow(text: '原生花園仮乗降場', lineId: 'l', period: NetPeriod.fromRow(fromLo: '1964-06-01', fromHi: '1964-06-01', toLo: '1978-10-02', toHi: '1978-10-02')),
       ];
-      expect(pickName(past, lineId: 'l'), '原生花園');
+      expect(pickName(past, lineId: 'l', floor: defaultFloorDate), '原生花園');
     });
 
     test('기간의 끝 날은 그 이름이 아니다', () {
-      expect(pickName(rows, date: '2000-01-01'), '기본');
+      expect(pickName(rows, date: '2000-01-01', floor: defaultFloorDate), '기본');
     });
   });
 
@@ -98,13 +98,12 @@ void main() {
           edgeId: 'e$n',
           meters: meters,
           normal: normal,
-          dateLo: lo,
-          dateHi: hi,
+          period: NetPeriod.fromRow(fromLo: lo ?? NetPeriod.minDate, fromHi: lo ?? NetPeriod.minDate, toLo: hi ?? DateSpan.maxDate, toHi: hi ?? DateSpan.maxDate),
         );
 
     test('특정 연도는 확실히 영업한 단위만 세고 애매하면 판정 불가로 뺀다 (DESIGN §5.4)', () {
-      NetUnit span(String? from, String to) {
-        final f = from == null ? null : DateSpan.parse(from);
+      NetUnit span(String from, String to) {
+        final f = DateSpan.parse(from);
         final t = DateSpan.parse(to);
         return NetUnit(
           n: 1,
@@ -113,16 +112,13 @@ void main() {
           edgeId: 'e',
           meters: 1000,
           normal: true,
-          dateLo: f?.lo,
-          dateHi: t.hi,
-          fromHi: f?.hi,
-          toLo: t.lo,
+          period: NetPeriod.fromRow(fromLo: f.lo, fromHi: f.hi, toLo: t.lo, toHi: t.hi),
         );
       }
 
       bool counts(NetUnit u, int y) => unitCounts(u, BasisYear(y), today: '2026-11-02');
-      // 개업일을 모르면 어느 해에도 확실하지 않다
-      final unknown = span(null, '1969-10-01');
+      // 개업일을 모르면(늦어도 폐지일까지는 열었다) 어느 해에도 확실하지 않다
+      final unknown = span('[..1969-10-01]', '1969-10-01');
       expect(counts(unknown, 1960), isFalse);
       expect(unitUndecided(unknown, 1960), isTrue);
       expect(unitUndecided(unknown, 1970), isFalse);

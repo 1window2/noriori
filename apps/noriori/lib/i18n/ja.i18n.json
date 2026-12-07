@@ -15,12 +15,15 @@
     "updateBody": "より新しいアプリで保存された記録。記録はそのまま保管中",
     "retryTitle": "記録の読み込み失敗",
     "retryBody": "記録は無事。しばらくしてから再試行",
+    "retryHint": "繰り返し失敗する場合はアプリの更新を確認",
     "restoreTitle": "記録ファイルの破損",
     "restoreBody": "破損ファイルは保管済。バックアップから復元可能",
     "retry": "再試行",
     "noSpaceTitle": "空き容量不足",
     "noSpaceBody": "記録は無事。空き容量の確保後に再試行",
-    "restoreAction": "復元する"
+    "restoreAction": "復元する",
+    "details": "詳細",
+    "errorCode": "コード $code"
   },
   "map": {
     "soloOff": "全路線を表示",
@@ -343,6 +346,7 @@
     "exportFailed": "書き出し失敗",
     "exportBackup": "バックアップを書き出す",
     "exportBackupHint": "全記録を1つのファイルに書き出し",
+    "exportBackupContains": "共有前に確認: バックアップにはメモ・削除した記録・取り込んだCSVの原文・端末識別子を含む",
     "restoreFile": "ファイルから復元",
     "restoreFileHint": "書き出したバックアップを選択",
     "preview": {
@@ -365,7 +369,8 @@
       "other": "その他の内容",
       "change": "$field: $before → $after",
       "noDate": "日付不明",
-      "none": "変更される記録なし"
+      "none": "変更される記録なし",
+      "unseenDevice": "初めて見る端末の記録を含む"
     },
     "unsaved": "統合前の記録を保存できず・記録は変更なし",
     "reverted": "元に戻し済",

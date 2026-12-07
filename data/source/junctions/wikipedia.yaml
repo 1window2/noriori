@@ -16,6 +16,7 @@
 - {"line": "l_sekisho_line", "other": "l_nemuro_main_line", "at": "n_shintoku", "source": "wikipedia:110939982", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_muroran_main_line", "other": "l_hakodate_main_line", "at": "n_oshamambe", "source": "wikipedia:110959208", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_muroran_main_line", "other": "l_iburi_line", "at": "n_datemombetsu", "source": "wikipedia:110959208", "verified": false, "valid": [null, "1986-11-01"], "side": "up"}
+- {"line": "l_muroran_main_line", "other": "l_muroran_main_line_freight", "at": "n_muroran_old", "source": "wikipedia:110959208", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_muroran_main_line", "other": "l_hidaka_main_line", "at": "n_tomakomai", "source": "wikipedia:110959208", "verified": false, "valid": ["1929-11-26", "ongoing"], "side": "down"}
 - {"line": "l_muroran_main_line", "other": "l_sekisho_line", "at": "n_oiwake_muroran_main", "source": "wikipedia:110959208", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_muroran_main_line", "other": "l_manji_line", "at": "n_shibun", "source": "wikipedia:110959208", "verified": false, "valid": [null, "1985-04-01"], "side": "up"}
@@ -129,7 +130,7 @@
 - {"line": "l_rikuu_east_line", "other": "l_rikuu_west_line", "at": "n_shinjo_ou_main", "source": "wikipedia:111464846", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_echigo_line", "other": "l_shinetsu_main_line", "at": "n_kashiwazaki", "source": "wikipedia:111454860", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_echigo_line", "other": "l_shinetsu_main_line", "at": "n_niigata", "source": "wikipedia:111454860", "verified": false, "valid": [null, "ongoing"], "side": "down"}
-- {"line": "l_sobu_main_line", "other": "l_sotobo_line", "at": "n_chiba", "source": "wikipedia:111504919", "verified": false, "valid": [null, "ongoing"], "side": "up"}
+- {"line": "l_sobu_main_line", "other": "l_sotobo_line", "at": "n_chiba_old", "source": "wikipedia:111504919", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_sobu_main_line", "other": "l_narita_line", "at": "n_sakura", "source": "wikipedia:111504919", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_sobu_main_line", "other": "l_togane_line", "at": "n_naruto_sobu_main", "source": "wikipedia:111504919", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_sobu_main_line", "other": "l_narita_line", "at": "n_matsugishi", "source": "wikipedia:111504919", "verified": false, "valid": [null, "ongoing"], "side": "up"}
@@ -294,6 +295,7 @@
 - {"line": "l_hitahikosan_line", "other": "l_itoda_line", "at": "n_tagawa_gotoji", "source": "wikipedia:110324185", "verified": false, "valid": [null, "1989-10-01"], "side": "up"}
 - {"line": "l_hitahikosan_line", "other": "l_kamiyamada_line", "at": "n_buzen_kawasaki", "source": "wikipedia:110324185", "verified": false, "valid": [null, "1988-09-01"], "side": "up"}
 - {"line": "l_nichinan_line", "other": "l_nippo_main_line", "at": "n_minami_miyazaki", "source": "wikipedia:111131181", "verified": false, "valid": [null, "ongoing"], "side": "down"}
+- {"line": "l_nichinan_line", "other": "l_shibushi_line", "at": "n_shibushi_old", "source": "wikipedia:111131181", "verified": false, "valid": [null, "1987-03-28"], "side": "down"}
 - {"line": "l_kitto_line", "other": "l_nippo_main_line", "at": "n_miyakonojo", "source": "wikipedia:111001666", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_chikuho_main_line", "other": "l_katsuki_line", "at": "n_nakama", "source": "wikipedia:111112411", "verified": false, "valid": [null, "1985-04-01"], "side": "down"}
 - {"line": "l_chikuho_main_line", "other": "l_ita_line_heisei_chikuho", "at": "n_nogata", "source": "wikipedia:111112411", "verified": false, "valid": [null, "ongoing"], "side": "down"}
@@ -359,6 +361,7 @@
 - {"line": "l_tempoku_line", "other": "l_kohin_north_line", "at": "n_hama_tombetsu", "source": "wikipedia:110080471", "verified": false, "valid": [null, "1985-07-01"], "side": "up"}
 - {"line": "l_nayoro_main_line", "other": "l_shokotsu_line", "at": "n_shokotsu", "source": "wikipedia:109306648", "verified": false, "valid": [null, "1985-04-01"], "side": "up"}
 - {"line": "l_nayoro_main_line", "other": "l_yumo_line", "at": "n_naka_yubetsu", "source": "wikipedia:109306648", "verified": false, "valid": [null, "1987-03-20"], "side": "up"}
+- {"line": "l_kompoku_line", "other": "l_senmo_main_line", "at": "n_shiretoko_shari", "source": "wikipedia:106728356", "verified": false, "valid": [null, "1970-12-01"], "side": "down"}
 - {"line": "l_shinminato_line", "other": "l_himi_line", "at": "n_nomachi", "source": "wikipedia:111306973", "verified": false, "valid": [null, "1951-04-01"], "side": "down"}
 - {"line": "l_isesaki_line", "other": "l_kameido_line", "at": "n_hikifune", "source": "wikipedia:111559422", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_isesaki_line", "other": "l_taishi_line", "at": "n_nishiarai", "source": "wikipedia:111559422", "verified": false, "valid": [null, "ongoing"], "side": "down"}
@@ -501,6 +504,7 @@
 - {"line": "l_kotohira_line", "other": "l_nagao_line", "at": "n_kawaramachi_takamatsu_kotohira", "source": "https://dl.ndl.go.jp/pid/3294734; https://dl.ndl.go.jp/pid/3294746; https://dl.ndl.go.jp/pid/3330401", "verified": true, "valid": ["1994-06-26", "ongoing"], "side": "down"}
 - {"line": "l_yokogawara_line", "other": "l_morimatsu_line", "at": "n_iyo_tachibana", "source": "wikipedia:108253960", "verified": false, "valid": [null, "1931-10-06"], "side": "down"}
 - {"line": "l_yokogawara_line", "other": "l_morimatsu_line", "at": "n_iyo_tachibana", "source": "wikipedia:108253960", "verified": false, "valid": ["1931-10-12", "1965-12-01"], "side": "down"}
+- {"line": "l_ino_line", "other": "l_sambashi_line", "at": "n_harimayabashi", "source": "wikipedia:109689785", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_ita_line_heisei_chikuho", "other": "l_itoda_line_heisei_chikuho", "at": "n_kanada", "source": "wikipedia:110948384", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_ita_line_heisei_chikuho", "other": "l_itoda_line", "at": "n_kanada", "source": "wikipedia:110948384", "verified": false, "valid": [null, "1989-10-01"], "side": "down"}
 - {"line": "l_ita_line_heisei_chikuho", "other": "l_hitahikosan_line", "at": "n_tagawa_ita", "source": "wikipedia:110948384", "verified": false, "valid": [null, "ongoing"], "side": "up"}
@@ -543,6 +547,7 @@
 - {"line": "l_shokin_line", "other": "l_ishikawa_line", "at": "n_nonoichi_hokuriku", "source": "wikipedia:109946449", "verified": false, "valid": ["1916-03-13", "1955-11-15"], "side": "down"}
 - {"line": "l_kitajima_branch_line", "other": "l_nankai_main_line", "at": "n_wakayamashi_nankai", "source": "wikipedia:110697328", "verified": false, "valid": [null, "1966-12-01"], "side": "down"}
 - {"line": "l_okoshi_line", "other": "l_bisai_line", "at": "n_meitetsu_ichinomiya", "source": "wikipedia:108937954", "verified": false, "valid": [null, "1953-06-01"], "side": "down"}
+- {"line": "l_kitakyushu_line", "other": "l_tobata_line", "at": "n_daimon_nishi_nippon", "source": "wikipedia:111195863", "verified": false, "valid": [null, "1985-10-20"], "side": "down"}
 - {"line": "l_abukuma_express_line", "other": "l_ou_main_line", "at": "n_fukushima_abukuma_express", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_ou_main_line", "other": "l_abukuma_express_line", "at": "n_fukushima_ou_main", "source": "derived", "verified": false, "valid": [null, "1991-11-03"], "continue": true}
 - {"line": "l_abukuma_express_line", "other": "l_tohoku_main_line", "at": "n_tsukinoki", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
@@ -1074,7 +1079,6 @@
 - {"line": "l_imadegawa_line", "other": "l_shirakawa_line", "at": "n_ginkakujimichi", "source": "derived", "verified": false, "valid": [null, "1976-04-01"], "continue": true}
 - {"line": "l_shirakawa_line", "other": "l_imadegawa_line", "at": "n_ginkakujimichi", "source": "derived", "verified": false, "valid": [null, "1976-04-01"], "continue": true}
 - {"line": "l_inbi_line", "other": "l_sanin_main_line", "at": "n_tottori", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
-- {"line": "l_ino_line", "other": "l_sambashi_line", "at": "n_harimayabashi", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_sambashi_line", "other": "l_ino_line", "at": "n_harimayabashi", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_inuyama_line", "other": "l_nagoya_main_line", "at": "n_biwajima_junction", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_nagoya_main_line", "other": "l_inuyama_line", "at": "n_biwajima_junction", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
@@ -1406,7 +1410,6 @@
 - {"line": "l_sarue_line", "other": "l_komatsugawa_line", "at": "n_kinshibori", "source": "derived", "verified": false, "valid": [null, "1972-11-12"], "side": "down"}
 - {"line": "l_komatsugawa_line", "other": "l_ishiwara_line", "at": "n_kinshibori", "source": "derived", "verified": false, "valid": [null, "1971-03-18"], "continue": true}
 - {"line": "l_ishiwara_line", "other": "l_komatsugawa_line", "at": "n_kinshicho_ekimae", "source": "derived", "verified": false, "valid": [null, "1971-03-18"], "continue": true}
-- {"line": "l_kompoku_line", "other": "l_senmo_main_line", "at": "n_shiretoko_shari", "source": "derived", "verified": false, "valid": [null, "1970-12-01"], "continue": true}
 - {"line": "l_senmo_main_line", "other": "l_kompoku_line", "at": "n_shiretoko_shari", "source": "derived", "verified": false, "valid": [null, "1970-12-01"], "side": "up"}
 - {"line": "l_koromo_line", "other": "l_mikawa_line", "at": "n_uwagoromo", "source": "derived", "verified": false, "valid": [null, "1973-03-04"], "continue": true}
 - {"line": "l_koshien_line", "other": "l_kokudo_line", "at": "n_kamikoshien", "source": "derived", "verified": false, "valid": [null, "1975-05-06"], "continue": true}
@@ -1569,7 +1572,6 @@
 - {"line": "l_ryogokubashi_line", "other": "l_muromachi_line", "at": "n_asakusabashi_toei", "source": "derived", "verified": false, "valid": [null, "1971-03-18"], "side": "up"}
 - {"line": "l_muromachi_line", "other": "l_chiyodabashi_line", "at": "n_marunouchi_1_chome", "source": "derived", "verified": false, "valid": [null, "1971-03-18"], "continue": true}
 - {"line": "l_chiyodabashi_line", "other": "l_muromachi_line", "at": "n_marunouchi_1_chome", "source": "derived", "verified": false, "valid": [null, "1971-03-18"], "side": "down"}
-- {"line": "l_muroran_main_line", "other": "l_muroran_main_line_freight", "at": "n_muroran_old", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_muroran_main_line_freight", "other": "l_muroran_main_line", "at": "n_muroran_old", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_musashino_kyogijo_line", "other": "l_chuo_main_line", "at": "n_mitaka", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_chuo_main_line", "other": "l_musashino_kyogijo_line", "at": "n_mitaka", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
@@ -1669,7 +1671,6 @@
 - {"line": "l_senmo_main_line", "other": "l_nemuro_main_line_freight", "at": "n_higashi_kushiro", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_nichinan_line", "other": "l_osumi_line", "at": "n_shibushi_old", "source": "derived", "verified": false, "valid": [null, "1987-03-14"], "continue": true}
 - {"line": "l_osumi_line", "other": "l_nichinan_line", "at": "n_shibushi_old", "source": "derived", "verified": false, "valid": [null, "1987-03-14"], "continue": true}
-- {"line": "l_nichinan_line", "other": "l_shibushi_line", "at": "n_shibushi_old", "source": "derived", "verified": false, "valid": [null, "1987-03-28"], "continue": true}
 - {"line": "l_shibushi_line", "other": "l_nichinan_line", "at": "n_shibushi_old", "source": "derived", "verified": false, "valid": [null, "1987-03-28"], "continue": true}
 - {"line": "l_nihonkai_hisui_line", "other": "l_hokuriku_main_line", "at": "n_ichiburi", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_hokuriku_main_line", "other": "l_nihonkai_hisui_line", "at": "n_ichiburi", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
@@ -1942,6 +1943,7 @@
 - {"line": "l_sotobo_line", "other": "l_uchibo_line", "at": "n_awa_kamogawa", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_uchibo_line", "other": "l_sotobo_line", "at": "n_awa_kamogawa", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_sotobo_line", "other": "l_sobu_main_line", "at": "n_chiba", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
+- {"line": "l_sobu_main_line", "other": "l_sotobo_line", "at": "n_chiba", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_suidobashi_line", "other": "l_tomizaka_line", "at": "n_bunkyokuyakushomae", "source": "derived", "verified": false, "valid": [null, "1968-03-31"], "continue": true}
 - {"line": "l_tomizaka_line", "other": "l_suidobashi_line", "at": "n_bunkyokuyakushomae", "source": "derived", "verified": false, "valid": [null, "1968-03-31"], "continue": true}
 - {"line": "l_suidobashi_line", "other": "l_muromachi_line", "at": "n_shintokiwabashi", "source": "derived", "verified": false, "valid": [null, "1968-03-31"], "continue": true}
@@ -2066,7 +2068,6 @@
 - {"line": "l_toba_line", "other": "l_yamada_line_kintetsu", "at": "n_ujiyamada", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_yamada_line_kintetsu", "other": "l_toba_line", "at": "n_ujiyamada", "source": "derived", "verified": false, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_tobata_line", "other": "l_kitakyushu_line", "at": "n_daimon_nishi_nippon", "source": "derived", "verified": false, "valid": [null, "1985-10-20"], "continue": true}
-- {"line": "l_kitakyushu_line", "other": "l_tobata_line", "at": "n_daimon_nishi_nippon", "source": "derived", "verified": false, "valid": [null, "1985-10-20"], "side": "down"}
 - {"line": "l_tobu_line", "other": "l_tramway_main_line", "at": "n_chitetsu_building_mae", "source": "derived", "verified": false, "valid": [null, "1984-04-01"], "continue": true}
 - {"line": "l_tramway_main_line", "other": "l_tobu_line", "at": "n_chitetsu_building_mae", "source": "derived", "verified": false, "valid": [null, "1984-04-01"], "side": "down"}
 - {"line": "l_tobu_line", "other": "l_tramway_branch_line", "at": "n_nishicho", "source": "derived", "verified": false, "valid": [null, "1984-04-01"], "continue": true}
@@ -2743,7 +2744,7 @@
 - {"line": "l_komaki_line", "other": "l_kamiiida_line", "at": "n_kamiiida_meitetsu", "source": "https://ja.wikipedia.org/w/index.php?oldid=108883804", "verified": true, "valid": ["2003-03-27", "ongoing"], "continue": true}
 - {"line": "l_kamiiida_line", "other": "l_komaki_line", "at": "n_kamiiida_nagoya_city", "source": "https://ja.wikipedia.org/w/index.php?oldid=108883804", "verified": true, "valid": ["2003-03-27", "ongoing"], "continue": true}
 - {"line": "l_akasako_branch_line", "other": "l_nagasaki_tram_main_line", "at": "n_sumiyoshi_nagasaki_tram_akasako_branch", "source": "https://ja.wikipedia.org/w/index.php?oldid=110003846", "verified": true, "valid": [null, "ongoing"], "continue": true}
-- {"line": "l_nagasaki_tram_main_line", "other": "l_akasako_branch_line", "at": "n_sumiyoshi_nagasaki_tram_nagasaki_tram_main", "source": "https://ja.wikipedia.org/w/index.php?oldid=110003846", "verified": true, "valid": [null, "ongoing"], "continue": true}
+- {"line": "l_nagasaki_tram_main_line", "other": "l_akasako_branch_line", "at": "n_sumiyoshi_nagasaki_tram_akasako_branch", "source": "https://ja.wikipedia.org/w/index.php?oldid=110003846", "verified": true, "valid": [null, "ongoing"], "continue": true}
 - {"line": "l_namba_line", "other": "l_hanshin_namba_line", "at": "n_osaka_namba_kintetsu", "source": "https://ja.wikipedia.org/w/index.php?oldid=111064764", "verified": true, "valid": ["2009-03-20", "ongoing"], "continue": true}
 - {"line": "l_hanshin_namba_line", "other": "l_namba_line", "at": "n_osaka_namba_hanshin", "source": "https://ja.wikipedia.org/w/index.php?oldid=111064764", "verified": true, "valid": ["2009-03-20", "ongoing"], "continue": true}
 - {"line": "l_senri_line", "other": "l_sakaisuji_line", "at": "n_tenjimbashisuji_6_chome_hankyu", "source": "https://ja.wikipedia.org/w/index.php?oldid=109783576", "verified": true, "valid": ["1969-12-06", "ongoing"], "continue": true}
@@ -2804,8 +2805,10 @@
 - {"line": "l_iida_line", "other": "l_taguchi_line", "at": "n_hon_nagashino", "source": "https://ja.wikipedia.org/w/index.php?oldid=111618531; https://ja.wikipedia.org/w/index.php?oldid=111083474", "verified": true, "valid": ["[1950-01-01..1963-03-24]", "1963-03-25"], "continue": true}
 - {"line": "l_enshu_railway_line", "other": "l_futamata_line", "at": "n_nishi_kajima_enshu", "source": "https://ja.wikipedia.org/w/index.php?oldid=111535907; https://ja.wikipedia.org/w/index.php?oldid=111384682; https://ja.wikipedia.org/w/index.php?oldid=111520663", "verified": true, "valid": ["1958-11-01", "1966-10-01"], "continue": true}
 - {"line": "l_futamata_line", "other": "l_enshu_railway_line", "at": "n_nishi_kajima_tenryu_hamanako", "source": "https://ja.wikipedia.org/w/index.php?oldid=111535907; https://ja.wikipedia.org/w/index.php?oldid=111384682; https://ja.wikipedia.org/w/index.php?oldid=111520663", "verified": true, "valid": ["1958-11-01", "1966-10-01"], "continue": true}
-- {"line": "l_keishin_line", "other": "l_ishiyama_sakamoto_line", "at": "n_hamaotsu", "source": "https://ja.wikipedia.org/w/index.php?oldid=111210110; https://ja.wikipedia.org/w/index.php?oldid=107968078", "verified": true, "valid": ["[1950-01-01..1950-12-31]", "1981-04-12"], "continue": true}
-- {"line": "l_ishiyama_sakamoto_line", "other": "l_keishin_line", "at": "n_biwako_hamaotsu", "source": "https://ja.wikipedia.org/w/index.php?oldid=111210110; https://ja.wikipedia.org/w/index.php?oldid=107968078", "verified": true, "valid": ["[1950-01-01..1950-12-31]", "1981-04-12"], "continue": true}
+- {"line": "l_keishin_line", "other": "l_ishiyama_sakamoto_line", "at": "n_hamaotsu", "source": "https://ja.wikipedia.org/w/index.php?oldid=111210110; https://ja.wikipedia.org/w/index.php?oldid=107968078", "verified": true, "valid": ["[1950-01-01..1950-12-31]", "1957-07-15"], "continue": true}
+- {"line": "l_ishiyama_sakamoto_line", "other": "l_keishin_line", "at": "n_biwako_hamaotsu", "source": "https://ja.wikipedia.org/w/index.php?oldid=111210110; https://ja.wikipedia.org/w/index.php?oldid=107968078", "verified": true, "valid": ["[1950-01-01..1950-12-31]", "1957-07-15"], "continue": true}
+- {"line": "l_keishin_line", "other": "l_ishiyama_sakamoto_line", "at": "n_hamaotsu", "source": "https://ja.wikipedia.org/w/index.php?oldid=111210110; https://dl.ndl.go.jp/pid/3330094", "verified": true, "valid": ["1957-07-15", "1981-04-12"], "continue": true}
+- {"line": "l_ishiyama_sakamoto_line", "other": "l_keishin_line", "at": "n_biwako_hamaotsu", "source": "https://ja.wikipedia.org/w/index.php?oldid=111210110; https://dl.ndl.go.jp/pid/3330094", "verified": true, "valid": ["1957-07-15", "1981-04-12"], "continue": true}
 - {"line": "l_keihan_main_line", "other": "l_kyoto_line", "at": "n_tambabashi", "source": "https://ja.wikipedia.org/w/index.php?oldid=110862391; https://ja.wikipedia.org/w/index.php?oldid=110958649; https://ja.wikipedia.org/w/index.php?oldid=110777277", "verified": true, "valid": ["1945-12-21", "1968-12-20"], "other_route": "r_kyoto_line_fushimi_kintetsu_momoyamagoryo_mae", "continue": true}
 - {"line": "l_kyoto_line", "other": "l_keihan_main_line", "at": "n_tambabashi", "source": "https://ja.wikipedia.org/w/index.php?oldid=110862391; https://ja.wikipedia.org/w/index.php?oldid=110958649; https://ja.wikipedia.org/w/index.php?oldid=110777277", "verified": true, "valid": ["1945-12-21", "1968-12-20"], "continue": true}
 - {"line": "l_inuyama_line", "other": "l_takayama_main_line", "at": "n_shin_unuma", "source": "https://ja.wikipedia.org/w/index.php?oldid=111186144; https://ja.wikipedia.org/w/index.php?oldid=111504365; https://ja.wikipedia.org/w/index.php?oldid=111029974", "verified": true, "valid": ["1965-08-05", "1972-09-27"], "continue": true}
@@ -3345,7 +3348,7 @@
 - {"line": "l_tokaido_main_line", "other": "l_tokaido_main_line", "other_route": "r_hoppo_freight_line", "at": "n_amagasaki", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_tokaido_main_line", "other": "l_tokaido_main_line", "other_route": "r_umeda_freight_line", "at": "n_suita_freight_terminal", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_tokaido_main_line", "other": "l_tokaido_main_line", "other_route": "r_yokohama_rinko_line", "at": "n_takashima_freight", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
-- {"line": "l_yamanote_line", "other": "l_yamanote_line", "other_route": "r_yamanote_freight_line", "at": "n_komagome", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
+- {"line": "l_yamanote_line", "other": "l_yamanote_line", "other_route": "r_yamanote_freight_line", "at": "n_komagome", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_nambu_line", "other": "l_nambu_line", "other_route": "r_nambu_line_shitte_hama_kawasaki", "at": "n_shitte", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_tsurumi_line", "other": "l_tsurumi_line", "other_route": "r_tsurumi_line_musashi_shiraishi_okawa", "at": "n_musashi_shiraishi", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_tsurumi_line", "other": "l_tsurumi_line", "other_route": "r_tsurumi_line_asano_umi_shibaura", "at": "n_asano", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
@@ -3511,67 +3514,67 @@
 - {"line": "l_gifushinai_line", "other": "l_gifushinai_line", "other_route": "r_gifushinai_line_chusetsu_branch", "at": "n_tetsumeicho", "source": "derived", "verified": false, "valid": [null, "2005-04-01"], "side": "down"}
 - {"line": "l_namboku_line", "other": "l_namboku_line", "other_route": "r_namboku_line_midosuji_branch", "at": "n_osaka_ekimae", "source": "derived", "verified": false, "valid": [null, "1966-07-01"]}
 - {"line": "l_nishiyonchome_line", "other": "l_nishiyonchome_line", "other_route": "r_nishiyonchome_line_nishi_4_chome_mitsukoshimae", "at": "n_mitsukoshimae_sapporo_city", "source": "derived", "verified": false, "valid": [null, "1973-04-01"], "side": "up"}
-- {"line": "l_chikuhi_line", "other": "l_chikuhi_line", "other_route": "r_chikuhi_line_hakata_old_chikuzenminoshima", "at": "n_chikuzenminoshima", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_echigo_line", "other": "l_echigo_line", "other_route": "r_echigo_line_hakusan_niigata_old", "at": "n_hakusan", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
-- {"line": "l_echigo_line", "other": "l_echigo_line", "other_route": "r_echigo_line_sekiya_hakusan_old", "at": "n_sekiya", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_enshu_railway_line", "other": "l_enshu_railway_line", "other_route": "r_enshu_railway_line_shin_hamamatsu_old_hachiman", "at": "n_hachiman", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
-- {"line": "l_hokusei_line", "other": "l_hokusei_line", "other_route": "r_hokusei_line_kuwana_kyobashi_nishi_kuwana", "at": "n_nishi_kuwana_old", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_kagoshima_main_line", "other": "l_kagoshima_main_line", "other_route": "r_kagoshima_main_line_yoshizuka_takeshita_old", "at": "n_yoshizuka", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
-- {"line": "l_kagoshima_main_line", "other": "l_kagoshima_main_line", "other_route": "r_kagoshima_main_line_yoshizuka_takeshita_old", "at": "n_takeshita", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
-- {"line": "l_kamaishi_line", "other": "l_kamaishi_line", "other_route": "r_kamaishi_line_ashigase_sennintoge_old", "at": "n_ashigase", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_keio_line", "other": "l_keio_line", "other_route": "r_keio_line_shinjuku_sasazuka_old", "at": "n_shinjuku_keio", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_keio_line", "other": "l_keio_line", "other_route": "r_keio_line_shinjuku_sasazuka_old", "at": "n_sasazuka", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
-- {"line": "l_keio_line", "other": "l_keio_line", "other_route": "r_keio_line_shinsen_shinjuku_sasazuka", "at": "n_sasazuka", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
-- {"line": "l_keishin_line", "other": "l_keishin_line", "other_route": "r_keishin_line_misasagi_keihan_keihan_yamashina_old", "at": "n_misasagi_keihan", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_keishin_line", "other": "l_keishin_line", "other_route": "r_keishin_line_misasagi_keihan_keihan_yamashina_old", "at": "n_keihan_yamashina", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
-- {"line": "l_kitano_line", "other": "l_kitano_line", "other_route": "r_kitano_line_kitano_keifuku_kitano_hakubaicho", "at": "n_kitano_hakubaicho", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_kyoto_line", "other": "l_kyoto_line", "other_route": "r_kyoto_line_fushimi_kintetsu_momoyamagoryo_mae", "at": "n_fushimi_kintetsu", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
-- {"line": "l_kyoto_line", "other": "l_kyoto_line", "other_route": "r_kyoto_line_fushimi_kintetsu_momoyamagoryo_mae", "at": "n_momoyamagoryo_mae", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
-- {"line": "l_matsudo_line", "other": "l_matsudo_line", "other_route": "r_matsudo_line_maebara_keisei_tsudanuma_old", "at": "n_maebara", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_matsudo_line", "other": "l_matsudo_line", "other_route": "r_matsudo_line_maebara_keisei_tsudanuma_old", "at": "n_keisei_tsudanuma", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_matsudo_line", "other": "l_matsudo_line", "other_route": "r_matsudo_line_maebara_shin_tsudanuma_old", "at": "n_maebara", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_matsushimaminamiokajima_line", "other": "l_matsushimaminamiokajima_line", "other_route": "r_matsushimaminamiokajima_line_chiyozakibashi_taishobashi", "at": "n_taishobashi", "source": "derived", "verified": false, "valid": [null, "1967-08-01"]}
-- {"line": "l_meguro_line", "other": "l_meguro_line", "other_route": "r_meguro_line_den_en_chofu_tamagawa_old", "at": "n_den_en_chofu", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_mikawa_line", "other": "l_mikawa_line", "other_route": "r_mikawa_line_chiryu_connecting_line", "at": "n_mikawa_chiryu_meitetsu_mikawa_old", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_seto_line", "other": "l_seto_line", "other_route": "r_seto_line_horikawa", "at": "n_owari_seto", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_nishio_line", "other": "l_nishio_line", "other_route": "r_nishio_line_minami_anjo_anjo", "at": "n_minami_anjo", "source": "derived", "verified": false, "valid": ["1926-07-01", "ongoing"]}
+- {"line": "l_namboku_line_kita_osaka_kyuko", "other": "l_namboku_line_kita_osaka_kyuko", "other_route": "r_namboku_line_kita_osaka_kyuko_kaijo", "at": "n_esaka_kita_osaka_kyuko", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
 - {"line": "l_minami_line", "other": "l_minami_line", "other_route": "r_minami_line_matobacho", "at": "n_matobacho", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
 - {"line": "l_minami_line", "other": "l_minami_line", "other_route": "r_minami_line_matobacho", "at": "n_hijiyamashita", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_meguro_line", "other": "l_meguro_line", "other_route": "r_meguro_line_den_en_chofu_tamagawa_old", "at": "n_den_en_chofu", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
 - {"line": "l_minomachi_line", "other": "l_minomachi_line", "other_route": "r_minomachi_line_gifu_yanagase_bairin_old", "at": "n_bairin_meitetsu", "source": "derived", "verified": false, "valid": [null, "2005-04-01"], "side": "up"}
-- {"line": "l_nagoya_line", "other": "l_nagoya_line", "other_route": "r_nagoya_line_edobashi_shiratsuka_old", "at": "n_edobashi", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
-- {"line": "l_nagoya_line", "other": "l_nagoya_line", "other_route": "r_nagoya_line_edobashi_shiratsuka_old", "at": "n_shiratsuka", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
-- {"line": "l_nagoya_line", "other": "l_nagoya_line", "other_route": "r_nagoya_line_miyamado_kawaramachi_kintetsu_old", "at": "n_miyamado", "source": "derived", "verified": false, "valid": ["1919-10-25", "ongoing"], "side": "down"}
-- {"line": "l_nagoya_line", "other": "l_nagoya_line", "other_route": "r_nagoya_line_miyamado_kawaramachi_kintetsu_old", "at": "n_kawaramachi_kintetsu", "source": "derived", "verified": false, "valid": ["1929-01-30", "ongoing"], "side": "up"}
-- {"line": "l_namboku_line_kita_osaka_kyuko", "other": "l_namboku_line_kita_osaka_kyuko", "other_route": "r_namboku_line_kita_osaka_kyuko_kaijo", "at": "n_esaka_kita_osaka_kyuko", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_nishio_line", "other": "l_nishio_line", "other_route": "r_nishio_line_minami_anjo_anjo", "at": "n_minami_anjo", "source": "derived", "verified": false, "valid": ["1926-07-01", "ongoing"]}
 - {"line": "l_oji_keiben_railway", "other": "l_oji_keiben_railway", "other_route": "r_oji_keiben_railway_shikotsuko_branch", "at": "n_bunkiten_oji", "source": "derived", "verified": false, "valid": [null, "1951-05-10"]}
 - {"line": "l_oji_keiben_railway", "other": "l_oji_keiben_railway", "other_route": "r_oji_keiben_railway_shikotsuko_branch", "at": "n_kohan_oji", "source": "derived", "verified": false, "valid": [null, "1951-05-10"]}
-- {"line": "l_sangi_line", "other": "l_sangi_line", "other_route": "r_sangi_line_tomida_sangi_oyachi_sangi", "at": "n_sangi_asake_signal", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_sanin_main_line", "other": "l_sanin_main_line", "other_route": "r_sanin_main_line_saga_arashiyama_kameoka_old", "at": "n_saga_arashiyama", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
-- {"line": "l_sanin_main_line", "other": "l_sanin_main_line", "other_route": "r_sanin_main_line_saga_arashiyama_kameoka_old", "at": "n_kameoka", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
-- {"line": "l_sanyo_main_line_freight", "other": "l_sanyo_main_line_freight", "other_route": "r_sanyo_main_line_freight_kobe_shijo", "at": "n_shinkawa_hyogo", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_sanyo_main_line_sanyo", "other": "l_sanyo_main_line_sanyo", "other_route": "r_sanyo_main_line_sanyo_dentetsu_hyogo_nishidai_sanyo", "at": "n_nishidai_sanyo", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_seibuen_line", "other": "l_seibuen_line", "other_route": "r_seibuen_line_higashi_murayama_murayamachosuichi", "at": "n_higashi_murayama", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_senseki_line", "other": "l_senseki_line", "other_route": "r_senseki_line_sendai_underground_old", "at": "n_sendai_senseki_old", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_seto_line", "other": "l_seto_line", "other_route": "r_seto_line_horikawa", "at": "n_owari_seto", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_shinetsu_main_line", "other": "l_shinetsu_main_line", "other_route": "r_shinetsu_main_line_niigata_old_sekiya", "at": "n_niigata_old", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_shinetsu_main_line", "other": "l_shinetsu_main_line", "other_route": "r_shinetsu_main_line_niigata_old_sekiya", "at": "n_sekiya", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_sotobo_line", "other": "l_sotobo_line", "other_route": "r_sotobo_line_soga_chiba_old", "at": "n_soga", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
-- {"line": "l_tateyama_line", "other": "l_tateyama_line", "other_route": "r_tateyama_line_awasuno_tateyama_kari_old", "at": "n_awasuno", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_tohoku_main_line", "other": "l_tohoku_main_line", "other_route": "r_tohoku_main_line_kuriyagawa_shibutami_old", "at": "n_kuriyagawa", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_tohoku_main_line", "other": "l_tohoku_main_line", "other_route": "r_tohoku_main_line_kuriyagawa_shibutami_old", "at": "n_shibutami", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_tohoku_main_line", "other": "l_tohoku_main_line", "other_route": "r_tohoku_main_line_ottomo_noheji_old", "at": "n_ottomo", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
-- {"line": "l_tohoku_main_line", "other": "l_tohoku_main_line", "other_route": "r_tohoku_main_line_ottomo_noheji_old", "at": "n_noheji", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
-- {"line": "l_tokaido_main_line_freight", "other": "l_tokaido_main_line_freight", "other_route": "r_tokaido_main_line_freight_omote_takashima", "at": "n_takashima_freight", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_tokaido_main_line_freight", "other": "l_tokaido_main_line_freight", "other_route": "r_tokaido_main_line_freight_yokohama_shijo", "at": "n_yokohama_shijo", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_tokaido_main_line_freight", "other": "l_tokaido_main_line_freight", "other_route": "r_tokaido_main_line_freight_yokohama_shijo_takashima", "at": "n_takashima_freight", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_tokaido_main_line_freight", "other": "l_tokaido_main_line_freight", "other_route": "r_tokaido_main_line_freight_yokohama_shijo_takashima", "at": "n_yokohama_shijo", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_tokaido_main_line", "other": "l_tokaido_main_line", "other_route": "r_tokaido_main_line_zeze_hamaotsu", "at": "n_zeze", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
-- {"line": "l_tokyo_monorail_haneda_airport_line", "other": "l_tokyo_monorail_haneda_airport_line", "other_route": "r_tokyo_monorail_haneda_airport_line_seibijo_haneda_tokyo_monorail_old", "at": "n_seibijo", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_matsudo_line", "other": "l_matsudo_line", "other_route": "r_matsudo_line_maebara_keisei_tsudanuma_old", "at": "n_maebara", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_matsudo_line", "other": "l_matsudo_line", "other_route": "r_matsudo_line_maebara_keisei_tsudanuma_old", "at": "n_keisei_tsudanuma", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_kamaishi_line", "other": "l_kamaishi_line", "other_route": "r_kamaishi_line_ashigase_sennintoge_old", "at": "n_ashigase", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_echigo_line", "other": "l_echigo_line", "other_route": "r_echigo_line_sekiya_hakusan_old", "at": "n_sekiya", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_echigo_line", "other": "l_echigo_line", "other_route": "r_echigo_line_hakusan_niigata_old", "at": "n_hakusan", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
+- {"line": "l_nagoya_line", "other": "l_nagoya_line", "other_route": "r_nagoya_line_miyamado_kawaramachi_kintetsu_old", "at": "n_miyamado", "source": "derived", "verified": false, "valid": ["1919-10-25", "ongoing"], "side": "down"}
+- {"line": "l_nagoya_line", "other": "l_nagoya_line", "other_route": "r_nagoya_line_miyamado_kawaramachi_kintetsu_old", "at": "n_kawaramachi_kintetsu", "source": "derived", "verified": false, "valid": ["1929-01-30", "ongoing"], "side": "up"}
+- {"line": "l_nagoya_line", "other": "l_nagoya_line", "other_route": "r_nagoya_line_edobashi_shiratsuka_old", "at": "n_edobashi", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
+- {"line": "l_nagoya_line", "other": "l_nagoya_line", "other_route": "r_nagoya_line_edobashi_shiratsuka_old", "at": "n_shiratsuka", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_ube_line", "other": "l_ube_line", "other_route": "r_ube_line_ube_shinkawa_iwahana_old", "at": "n_ube_shinkawa", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
 - {"line": "l_ube_line", "other": "l_ube_line", "other_route": "r_ube_line_ube_shinkawa_iwahana_old", "at": "n_iwahana", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_utsube_line", "other": "l_utsube_line", "other_route": "r_utsube_line_suwa_kintetsu_akahori", "at": "n_akahori", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_wakayama_line", "other": "l_wakayama_line", "other_route": "r_wakayama_line_tainose_wakayama", "at": "n_tainose", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
-- {"line": "l_wakayama_line", "other": "l_wakayama_line", "other_route": "r_wakayama_line_tainose_wakayama", "at": "n_wakayama", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
-- {"line": "l_wakayama_line", "other": "l_wakayama_line", "other_route": "r_wakayama_line_tainose_wakayamashi", "at": "n_tainose", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
+- {"line": "l_tateyama_line", "other": "l_tateyama_line", "other_route": "r_tateyama_line_awasuno_tateyama_kari_old", "at": "n_awasuno", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_sanin_main_line", "other": "l_sanin_main_line", "other_route": "r_sanin_main_line_saga_arashiyama_kameoka_old", "at": "n_saga_arashiyama", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
+- {"line": "l_sanin_main_line", "other": "l_sanin_main_line", "other_route": "r_sanin_main_line_saga_arashiyama_kameoka_old", "at": "n_kameoka", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
+- {"line": "l_tohoku_main_line", "other": "l_tohoku_main_line", "other_route": "r_tohoku_main_line_ottomo_noheji_old", "at": "n_ottomo", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
+- {"line": "l_tohoku_main_line", "other": "l_tohoku_main_line", "other_route": "r_tohoku_main_line_ottomo_noheji_old", "at": "n_noheji", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
+- {"line": "l_tohoku_main_line", "other": "l_tohoku_main_line", "other_route": "r_tohoku_main_line_kuriyagawa_shibutami_old", "at": "n_kuriyagawa", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_tohoku_main_line", "other": "l_tohoku_main_line", "other_route": "r_tohoku_main_line_kuriyagawa_shibutami_old", "at": "n_shibutami", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_tokyo_monorail_haneda_airport_line", "other": "l_tokyo_monorail_haneda_airport_line", "other_route": "r_tokyo_monorail_haneda_airport_line_seibijo_haneda_tokyo_monorail_old", "at": "n_seibijo", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_keishin_line", "other": "l_keishin_line", "other_route": "r_keishin_line_misasagi_keihan_keihan_yamashina_old", "at": "n_misasagi_keihan", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_keishin_line", "other": "l_keishin_line", "other_route": "r_keishin_line_misasagi_keihan_keihan_yamashina_old", "at": "n_keihan_yamashina", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
+- {"line": "l_kagoshima_main_line", "other": "l_kagoshima_main_line", "other_route": "r_kagoshima_main_line_yoshizuka_takeshita_old", "at": "n_yoshizuka", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
+- {"line": "l_kagoshima_main_line", "other": "l_kagoshima_main_line", "other_route": "r_kagoshima_main_line_yoshizuka_takeshita_old", "at": "n_takeshita", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
 - {"line": "l_wakayama_line", "other": "l_wakayama_line", "other_route": "r_wakayama_line_yoshinoguchi_kitauchi_old", "at": "n_yoshinoguchi", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
 - {"line": "l_wakayama_line", "other": "l_wakayama_line", "other_route": "r_wakayama_line_yoshinoguchi_kitauchi_old", "at": "n_kitauchi", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
+- {"line": "l_enshu_railway_line", "other": "l_enshu_railway_line", "other_route": "r_enshu_railway_line_shin_hamamatsu_old_hachiman", "at": "n_hachiman", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
+- {"line": "l_matsudo_line", "other": "l_matsudo_line", "other_route": "r_matsudo_line_maebara_shin_tsudanuma_old", "at": "n_maebara", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_seibuen_line", "other": "l_seibuen_line", "other_route": "r_seibuen_line_higashi_murayama_murayamachosuichi", "at": "n_higashi_murayama", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
 - {"line": "l_yunoyama_line", "other": "l_yunoyama_line", "other_route": "r_yunoyama_line_suwa_kintetsu_nakagawara_kintetsu", "at": "n_nakagawara_kintetsu", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_utsube_line", "other": "l_utsube_line", "other_route": "r_utsube_line_suwa_kintetsu_akahori", "at": "n_akahori", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_kyoto_line", "other": "l_kyoto_line", "other_route": "r_kyoto_line_fushimi_kintetsu_momoyamagoryo_mae", "at": "n_fushimi_kintetsu", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
+- {"line": "l_kyoto_line", "other": "l_kyoto_line", "other_route": "r_kyoto_line_fushimi_kintetsu_momoyamagoryo_mae", "at": "n_momoyamagoryo_mae", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
+- {"line": "l_wakayama_line", "other": "l_wakayama_line", "other_route": "r_wakayama_line_tainose_wakayamashi", "at": "n_tainose", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
+- {"line": "l_sanyo_main_line_sanyo", "other": "l_sanyo_main_line_sanyo", "other_route": "r_sanyo_main_line_sanyo_dentetsu_hyogo_nishidai_sanyo", "at": "n_nishidai_sanyo", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_matsushimaminamiokajima_line", "other": "l_matsushimaminamiokajima_line", "other_route": "r_matsushimaminamiokajima_line_chiyozakibashi_taishobashi", "at": "n_taishobashi", "source": "derived", "verified": false, "valid": [null, "1967-08-01"]}
+- {"line": "l_kitano_line", "other": "l_kitano_line", "other_route": "r_kitano_line_kitano_keifuku_kitano_hakubaicho", "at": "n_kitano_hakubaicho", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_hokusei_line", "other": "l_hokusei_line", "other_route": "r_hokusei_line_kuwana_kyobashi_nishi_kuwana", "at": "n_nishi_kuwana_old", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_sangi_line", "other": "l_sangi_line", "other_route": "r_sangi_line_tomida_sangi_oyachi_sangi", "at": "n_sangi_asake_signal", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_tokaido_main_line", "other": "l_tokaido_main_line", "other_route": "r_tokaido_main_line_zeze_hamaotsu", "at": "n_zeze", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
+- {"line": "l_wakayama_line", "other": "l_wakayama_line", "other_route": "r_wakayama_line_tainose_wakayama", "at": "n_tainose", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "down"}
+- {"line": "l_wakayama_line", "other": "l_wakayama_line", "other_route": "r_wakayama_line_tainose_wakayama", "at": "n_wakayama", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_chikuhi_line", "other": "l_chikuhi_line", "other_route": "r_chikuhi_line_hakata_old_chikuzenminoshima", "at": "n_chikuzenminoshima", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_sotobo_line", "other": "l_sotobo_line", "other_route": "r_sotobo_line_soga_chiba_old", "at": "n_soga", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
+- {"line": "l_mikawa_line", "other": "l_mikawa_line", "other_route": "r_mikawa_line_chiryu_connecting_line", "at": "n_mikawa_chiryu_meitetsu_mikawa_old", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_senseki_line", "other": "l_senseki_line", "other_route": "r_senseki_line_sendai_underground_old", "at": "n_sendai_senseki_old", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_keio_line", "other": "l_keio_line", "other_route": "r_keio_line_shinsen_shinjuku_sasazuka", "at": "n_sasazuka", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
+- {"line": "l_keio_line", "other": "l_keio_line", "other_route": "r_keio_line_shinjuku_sasazuka_old", "at": "n_shinjuku_keio", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_keio_line", "other": "l_keio_line", "other_route": "r_keio_line_shinjuku_sasazuka_old", "at": "n_sasazuka", "source": "derived", "verified": false, "valid": [null, "ongoing"], "side": "up"}
+- {"line": "l_shinetsu_main_line", "other": "l_shinetsu_main_line", "other_route": "r_shinetsu_main_line_niigata_old_sekiya", "at": "n_niigata_old", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_shinetsu_main_line", "other": "l_shinetsu_main_line", "other_route": "r_shinetsu_main_line_niigata_old_sekiya", "at": "n_sekiya", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_tokaido_main_line_freight", "other": "l_tokaido_main_line_freight", "other_route": "r_tokaido_main_line_freight_omote_takashima", "at": "n_takashima_freight", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_tokaido_main_line_freight", "other": "l_tokaido_main_line_freight", "other_route": "r_tokaido_main_line_freight_yokohama_shijo_takashima", "at": "n_takashima_freight", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_tokaido_main_line_freight", "other": "l_tokaido_main_line_freight", "other_route": "r_tokaido_main_line_freight_yokohama_shijo_takashima", "at": "n_yokohama_shijo", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_tokaido_main_line_freight", "other": "l_tokaido_main_line_freight", "other_route": "r_tokaido_main_line_freight_yokohama_shijo", "at": "n_yokohama_shijo", "source": "derived", "verified": false, "valid": [null, "ongoing"]}
+- {"line": "l_sanyo_main_line_freight", "other": "l_sanyo_main_line_freight", "other_route": "r_sanyo_main_line_freight_kobe_shijo", "at": "n_shinkawa_hyogo", "source": "derived", "verified": false, "valid": [null, "ongoing"]}

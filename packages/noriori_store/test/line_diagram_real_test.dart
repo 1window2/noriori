@@ -4,10 +4,12 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 /// 노선 상세 그림은 그 계통에 서는 역만 그린다. 판이 없으면 건너뛴다.
 void main() {
   final master = File('../../build/master.sqlite');
-  final skip = master.existsSync() ? null : '판이 없다';
+  final skip = needsPack([master], '판이 없다');
   late Network network;
 
   setUpAll(() async {

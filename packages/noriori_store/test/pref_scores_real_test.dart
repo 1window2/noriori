@@ -4,11 +4,13 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 // 도도부현별 분모의 합은 전국 분모와 같다 (9회차 앱 2차 점검 B12).
 // 현 몫은 지금 km를 나눈 값이라, 길이가 그와 다른 단위(승계 끔의 옛 시기 길이, 특정 연도의 길이)에서 합이 어긋났다.
 void main() {
   final master = File('../../build/master.sqlite');
-  final skip = master.existsSync() ? null : '판이 없다';
+  final skip = needsPack([master], '판이 없다');
 
   test('기준 4가지 × 승계 켬·끔에서 현별 분모의 합이 단위 길이의 합과 같다', () async {
     final db = UserDb(openDirect(File(':memory:')));

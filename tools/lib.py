@@ -19,18 +19,35 @@ HT={k:v['값'] for k,v in json.load(open(os.path.join(ROOT,'data','overrides','h
 # 판 번호. 앱은 같은 판이면 받아 둔 팩을 그대로 쓰므로, 값이 바뀌면 반드시 올린다
 EDITION=json.load(open(os.path.join(ROOT,'data','overrides','as_of.json'),encoding='utf-8'))['edition']
 
+# 이름 대조용 글자 대응 한 벌: 이체자·구자체·작은 가나. 이름을 견주는 정규화(znorm, rules.variants, 생성기·감사의 대조 함수)는 모두 이 표로 글자를 맞춘다.
+# 방향에는 뜻이 없다(두 이름이 같은 표를 지나면 같은 글자가 된다). 표가 여러 벌이면 한쪽만 맞추는 글자가 생긴다(gen_n05 sn의 ヵ → カ, 10회차 G3-09)
+VARIANTS=(('ヶ','ケ'),('ヵ','ケ'),('ｹ','ケ'),('之','ノ'),('﨑','崎'),('髙','高'),('塚','塚'),('槇','槙'),('渕','淵'),('澤','沢'),('濱','浜'),('瀧','滝'),('條','条'),('龍','竜'),('驛','駅'),('國','国'),('會','会'),('櫻','桜'),('廣','広'),('德','徳'),('諌','諫'),('萠','萌'))
+# 한 노선·한 사업자 안에서 견줄 때만(no=True) 같게 보는 글자. 서로 다른 곳의 역 이름을 견주는 znorm에 넣으면 다른 역이 묶이거나(丸の内·丸ノ内, 日の出·日ノ出)
+# 역 자료 이름이 위키 역 목록을 이겨 구간 이력 이름이 어긋나고(耶馬渓線의 耶馬溪), 역 자료와 새로 맞는 역(田口線 田峯 ↔ 위키 田峰)은 노드 열쇠가 바뀌고, 같은 역의 옛 제목 별칭(阿波川島의 川嶋·川島)이 하나로 줄어든다.
+# 위키·N05(gen_n05)와 감사가 이 표를 함께 쓴다
+LOOSE=(('の','ノ'),('祗','祇'),('嶋','島'),('溪','渓'),('嶌','島'),('薮','藪'),('趾','址'),('峯','峰'),('舘','館'),('邊','辺'),('邉','辺'),('冨','富'),('曾','曽'))
+def variants(s,no=False):
+    """표기 차이만 있는 글자를 하나로(NFKC 뒤 VARIANTS). no=True면 LOOSE(「の」·「ノ」 등)도 같게 본다: 한 노선·한 사업자 안에서 견줄 때만 쓴다
+    (N05·위키 역 목록 대조, 감사). 서로 다른 곳의 역 이름을 견주는 znorm은 가르지 않으면 다른 역이 묶인다(丸の内·丸ノ内, 日の出·日ノ出)"""
+    s=unicodedata.normalize('NFKC',s or '')
+    for a,b in VARIANTS:s=s.replace(a,b)
+    if no:
+        for a,b in LOOSE:s=s.replace(a,b)
+    return s
 def znorm(n):
     """이름 대조용 정규화. 역·노선 이름의 표기 차이만 지운다"""
     n=unicodedata.normalize('NFKC',n or '').strip()
     n=re.sub(r'[（(]旧.*?[)）]','',n)
     n=re.sub(r'[〈<(（].*?[〉>)）]','',n)
-    n=n.split('/')[0].split('／')[0]
-    n=n.replace('ヶ','ケ').replace('ヵ','ケ').replace('ｹ','ケ').replace('之','ノ').replace('﨑','崎').replace('髙','高').replace('塚','塚').replace('槇','槙').replace('渕','淵').replace('澤','沢').replace('濱','浜').replace('瀧','滝').replace('條','条').replace('龍','竜').replace('驛','駅').replace('國','国').replace('會','会').replace('櫻','桜').replace('廣','広').replace('德','徳').replace('諌','諫').replace('萠','萌')
+    n=variants(n.split('/')[0].split('／')[0])
     n=n.replace('【旧】','')
     n=re.sub(r'([一二三四五六七八九])丁目',lambda m:str('一二三四五六七八九'.index(m.group(1))+1)+'丁目',n)
     n=re.sub(r'\s+','',n)
     if len(n)>1 and n.endswith('駅'):n=n[:-1]
     return n
+def opcore(t):
+    """사업자 이름 대조용: 株式会社·괄호 부기·위키 틀·링크 표시·빈칸을 뺀다 (gen_source·gen_extra가 함께 쓴다)"""
+    return re.sub(r'株式会社|[（(].*?[)）]|\{\{.*?\}\}|\[\[|\]\]|\s','',unicodedata.normalize('NFKC',t or ''))
 
 ROMA={}
 def _r():
@@ -40,6 +57,12 @@ def _r():
 _r()
 def kata2hira(k):
     return ''.join(chr(ord(c)-0x60) if 'ァ'<=c<='ヶ' else c for c in k)
+# 역 문서·Wikidata 읽기에 붙어 오는 역 꼬리 읽기(〇〇えき, 〇〇ていりゅうじょう). 이름 열쇠 읽기는 꼬리 없는 이름의 읽기다
+KANA_TAIL=re.compile(r'(えき|かりじょうこうじょう|しんごうじょう|ていりゅうじょう|ていりゅうしょ|じょうこうじょう|でんてい)$')
+def kana_core(k):
+    """원천 읽기에서 역 꼬리 읽기를 뗀 꼴(히라가나, 빈칸 없음). 생성기의 다섯 자리가 이 함수 하나를 쓴다 (10회차 G3-14).
+    꼬리가 없는 원천 읽기에서 이름 자체의 끝 「えき」(植木 うえき·家城 いえき)를 떼는 위험은 그대로다: 그런 역은 지금 모두 역 자료 읽기라 이 길을 타지 않는다"""
+    return KANA_TAIL.sub('',kata2hira(k or '').replace(' ',''))
 def romaji(k):
     k=kata2hira(unicodedata.normalize('NFKC',k or ''))
     k=re.sub(r'[（(].*?[)）]','',k)
@@ -111,6 +134,16 @@ def lohi(e):
     if not 1<=int(d)<=_dim(int(y),int(m)):raise ValueError(f'날이 아님: {e}')
     return (e,e)
 
+MIND='0000-01-01';MAXD='9999-12-31'
+def per4(valid_from,valid_to,base=None):
+    """기간 원문 → (시작의 가장 이른 날, 시작의 가장 늦은 날, 끝의 가장 이른 날, 끝의 가장 늦은 날). 넷 다 빈 값이 없다 (docs/research/audit10-schema-design.md §2.1).
+    끝은 처음으로 유효하지 않은 날이다. 모르는 시작(None)은 0000-01-01, 열린 끝(ongoing, 이름 DB의 None)은 9999-12-31.
+    base: 기간 없는 기본 이름 행(둘 다 None)의 시작 (이른 날, 늦은 날). 같은 대상에서 가장 늦게 끝난 기간 행의 끝이다 (§2.2).
+    DB의 기간 4열은 이 함수만 만든다(compile t()). 하루짜리 날짜 열의 _lo·_hi는 lohi 그대로다"""
+    a=lohi(valid_from) if valid_from is not None else (base or (MIND,MIND))
+    b=lohi(valid_to) if valid_to is not None else (MAXD,MAXD)
+    return (a[0],a[1],b[0],b[1])
+
 def year_status(valid_from,valid_to,y):
     """Y년 분모 판정 (DESIGN §5.4). 'yes' 확실히 영업, 'unknown' 판정 불가, None 영업 안 함.
     애매한 단위는 분모·분자 모두에서 빼고 판정 불가로 센다. 폐지 연도만 아는 구간은 그해에 영업한 것으로 친다"""
@@ -141,11 +174,14 @@ _FILL={'geometry':('edge','source',{'N05-24':'n05'}),'positions':('node','source
 # 행마다 "patch": "add"(그 키가 원본에 없어야 함), "replace"(있어야 하고 원본 행과 달라야 함) 또는 "drop"(있어야 함, 그 행을 뺀다). 어긋나면 멈춘다: 재생성으로 원본에 생긴 행은 지우라는 뜻이다.
 # 이름은 한 개체·언어에 노선별·기간별 행이 여럿이라 노선·기간까지 키로 본다(그래야 노선 전용 이름 행 하나만 더하거나 뺄 수 있다). drop은 생성기 표가 잘못 낸 행(노리츠부시 표 오기)을 뺄 때만 쓴다
 _PATCH_KEY={'operators':'id','groups':'id','edges':'id','nodes':'id','routes':'id','lines':'id','km':'edge','positions':'node','geometry':'edge','events':None,'names':('entity_type','id','lang','line','valid_from','valid_to'),'aliases':('entity_type','id','lang','text','kind'),'stops':None}
-def _patch(mod,r):
+def _patch(mod,r,gen=False):
     rows=_rows(os.path.join(ROOT,'data','overrides','source_patch',mod))
-    # 보정 행은 다 만든 원본에 얹는 컴파일 단계용이다. 생성 도중(NORIORI_GEN, tools/all.sh)에는 영어 이름처럼 아직 없는 원본이 있고,
-    # 새 ID 모드(NORIORI_NEW_IDS=1)의 원본은 내부 키라 공개 ID로 쓴 행이 맞지 않는다. 둘 다 마지막 컴파일에서 합친다
-    if not rows or os.environ.get('NORIORI_NEW_IDS') or os.environ.get('NORIORI_GEN'):return r
+    # 보정 행은 다 만든 원본에 얹는 컴파일 단계용이다. 생성 도중(NORIORI_GEN, tools/all.sh)에는 영어 이름처럼 아직 없는 원본이 있어 마지막 컴파일에서 합친다.
+    # 새 ID 모드(NORIORI_NEW_IDS=1)도 같다: 표(id_map)에 있는 항목은 공개 ID로 나오고 새 항목만 임시 ID라, 공개 ID로 쓴 보정 행이 그대로 맞는다.
+    # 전에는 새 ID 모드에서 보정을 아예 얹지 않아, 보정으로 더한 노선(弘南鉄道黒石線)을 가리키는 손 표 행에서 gen_wiki가 멈췄다 (10회차 F1)
+    # gen=True는 생성 도중에도 얹는다: 컴파일이 보정을 얹은 선로·계통을 기준으로 맞춰야 하는 생성기(gen_wiki의 분기·이어짐)가 쓴다.
+    # 같은 함수라 drop 행도 빠지고 어긋나면 멈춘다(전에 gen_wiki가 따로 얹으며 drop을 무시했다, 10회차 G3-12)
+    if not rows or (os.environ.get('NORIORI_GEN') and not gen):return r
     key=_PATCH_KEY[mod];k=(lambda x:tuple(x.get(f) for f in key)) if isinstance(key,tuple) else (lambda x:x[key])
     have={k(x):i for i,x in enumerate(r)} if key else {}
     added={};drop=set()
@@ -170,9 +206,9 @@ def _patch(mod,r):
             drop.add(have[k(x)])
         else:raise SystemExit(f'source_patch/{mod}: patch는 add·replace·drop')
     return [x for i,x in enumerate(r) if i not in drop] if drop else r
-def load(mod):
-    """모듈 폴더의 모든 .yaml을 항목 목록으로 읽는다. 선형·좌표는 overrides의 보정을 더한다"""
-    r=_patch(mod,_rows(os.path.join(SRC,mod))) if mod in _PATCH_KEY else _rows(os.path.join(SRC,mod))
+def load(mod,gen=False):
+    """모듈 폴더의 모든 .yaml을 항목 목록으로 읽는다. 선형·좌표는 overrides의 보정을 더한다. gen은 _patch를 본다"""
+    r=_patch(mod,_rows(os.path.join(SRC,mod)),gen) if mod in _PATCH_KEY else _rows(os.path.join(SRC,mod))
     if mod in _FILL:
         key,tag,src=_FILL[mod]
         fill=[x for x in _rows(os.path.join(ROOT,'data','overrides',mod)) if source_on(src.get(x.get(tag),x.get(tag)))]
@@ -183,6 +219,31 @@ def load(mod):
             by={x[key]:x for x in fill}
             r=[by.pop(x[key],x) for x in r]+list(by.values())
     return r
+def node_lines(edges,events,routes):
+    """노드 → 그 노드에 닿는 노선: 원천 칸(seed_line)의 끝 노드와, 정차 사건(open_stop 등)이 있는 계통의 노선.
+    「그 노선이 서는 노드」 표는 이것 하나로 만든다. km 추정 정차역 목록(stops 모듈)은 일부 역뿐이라 쓰지 않는다 (10회차 G3-03)"""
+    import collections
+    rl={r['id']:r['line'] for r in routes}
+    out=collections.defaultdict(set)
+    for e in edges:
+        for x in (e['a'],e['b']):out[x].add(e.get('seed_line'))
+    for ev in events:
+        if ev.get('node') and ev.get('route') in rl:out[ev['node']].add(rl[ev['route']])
+    return out
+# 나눈 노드(data/overrides/node_split.json): 새 ID → (원 노드, 새 노드로 옮겨 갈 노선들). 손 표는 최종 DB의 ID로 적는다.
+# 노드를 나누기 전에 노드 ID로 읽는 곳은 node_canon으로 새 ID를 원 노드로 되돌려 읽는다 (9회차 B2-03, 10회차 W8)
+_SPLIT_SRC=None
+_ANYLINE=object()
+def node_split_src():
+    global _SPLIT_SRC
+    if _SPLIT_SRC is None:
+        _SPLIT_SRC={x['new_id']:(x['node'],set(x['move_lines'])) for x in json.load(open(os.path.join(ROOT,'data','overrides','node_split.json'),encoding='utf-8'))}
+    return _SPLIT_SRC
+def node_canon(n,line=_ANYLINE):
+    """나누기 전의 노드 ID. 나눈 새 ID면 원 노드, 아니면 그대로. line을 주면 그 노선이 새 노드로 옮겨 갈 노선일 때만 되돌린다"""
+    v=node_split_src().get(n)
+    if v is None or (line is not _ANYLINE and line not in v[1]):return n
+    return v[0]
 def load_geo():
     """master.sqlite, rail.pmtiles에 넣는 선형. OSM 선형은 ODbL이라 빠진다 (설계 §2.11)"""
     return [g for g in load('geometry') if g.get('source')!='osm']

@@ -3027,6 +3027,7 @@
 - {"id": "n_asuwayamakoenguchi_old", "kind": "station", "group": "g_asuwayamakoenguchi_old", "pref": "18"}
 - {"id": "n_hommachidori", "kind": "station", "group": "g_hommachidori", "pref": "18"}
 - {"id": "n_fukui_joshi_daimyomachi", "kind": "station", "group": "g_fukui_joshi_daimyomachi", "pref": "18"}
+- {"id": "n_purattomoru", "kind": "station", "group": "g_purattomoru", "pref": "18"}
 - {"id": "n_fukui_ekimae", "kind": "station", "group": "g_fukui_ekimae", "pref": "18"}
 - {"id": "n_fukui_fukui", "kind": "station", "group": "g_fukui", "pref": "18"}
 - {"id": "n_jinaijoshikoko_old", "kind": "station", "group": "g_jinaijoshikoko_old", "pref": "18"}
@@ -3819,7 +3820,6 @@
 - {"id": "n_kanmonkaikyo_mekari", "kind": "station", "group": "g_kanmonkaikyo_mekari", "pref": "40"}
 - {"id": "n_akasako", "kind": "station", "group": "g_akasako", "pref": "42"}
 - {"id": "n_sumiyoshi_nagasaki_tram_akasako_branch", "kind": "station", "group": "g_sumiyoshi_nagasaki_tram_akasako_branch", "pref": "42"}
-- {"id": "n_sumiyoshi_nagasaki_tram_nagasaki_tram_main", "kind": "station", "group": "g_sumiyoshi_nagasaki_tram_akasako_branch", "pref": "42"}
 - {"id": "n_showamachidori", "kind": "station", "group": "g_showamachidori", "pref": "42"}
 - {"id": "n_chitosemachi_nagasaki_tram", "kind": "station", "group": "g_chitosemachi_nagasaki_tram", "pref": "42"}
 - {"id": "n_wakabamachi", "kind": "station", "group": "g_wakabamachi", "pref": "42"}

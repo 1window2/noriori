@@ -119,6 +119,30 @@ for n in targets:
         if len({(v[0],v[1]) for v in per.values()})>1:out[n]['lines']=per;rep['노선별로 나뉜 노드']+=1
 print('대상 노드',len(targets),dict(rep))
 for m in miss[:25]:print('못 찾음',m)
+# --period: 저장된 행(data/overrides/platforms/n05.yaml)의 N05 기간이 그 노드의 정차 기간과 안 겹치는 것을 찾는다. 이전한 역의 옛 자리 노드에
+# 새 자리(마지막 기간) 점이 붙는 꼴(9회차 AF-A5: 上野幌·宇多津·米島). --period --write면 그 행만 같은 N05 노선·사업자의 겹치는 기간 점으로 바꾼다.
+# 전수 재생성(--write)은 손으로 고친 행·지난 판단을 덮으므로 쓰지 않는다 (10회차 AF-A5)
+if '--period' in sys.argv:
+    rows=[json.loads(l[2:]) for l in open(OUT,encoding='utf-8') if l.startswith('- ')]
+    def ov(a,b,c,d):return min(b,d)-max(a,c)
+    bad=[];fix={}
+    for r in rows:
+        n=r['node']
+        if r.get('source')!='n05' or not r.get('years') or n not in stops:continue
+        y0=max(1950,min(f for _,f,_ in stops[n]));y1=max(t for _,_,t in stops[n])
+        if ov(r['years'][0],r['years'][1],y0,y1)>=0:continue
+        sp={norm(x) for x in names_of('node',n)}
+        cand=[c for x in sp for c in pts.get(x,()) if c[1]==r.get('n05_line') and c[2]==r.get('n05_operator') and ov(c[3],c[4],y0,y1)>=0]
+        best=max(cand,key=lambda c:(ov(c[3],c[4],y0,y1),-km(c[5],(r['lon'],r['lat']))),default=None)
+        bad.append((n,r['years'],(y0,y1),best and [best[3],best[4]]))
+        if best:fix[n]=dict(r,lat=round(best[5][1],6),lon=round(best[5][0],6),years=[best[3],best[4]],why=((r.get('why')+' / ') if r.get('why') else '')+'N05 기간이 정차 기간과 안 겹쳐 같은 N05 노선·사업자의 겹치는 기간 점으로 고침 (tools/dev/platforms.py --period, 10회차 AF-A5)')
+    print('정차 기간과 안 겹치는 N05 기간 행',len(bad),'고칠 수 있는 것',len(fix))
+    for b in bad:print(' ',b)
+    if '--write' in sys.argv and fix:
+        L=open(OUT,encoding='utf-8').read().split('\n')
+        L=[('- '+json.dumps(fix[json.loads(l[2:])['node']],ensure_ascii=False)) if l.startswith('- ') and json.loads(l[2:])['node'] in fix else l for l in L]
+        open(OUT,'w',encoding='utf-8').write('\n'.join(L));print('고쳐 씀',len(fix))
+    sys.exit(0)
 if '--write' in sys.argv:
     os.makedirs(os.path.dirname(OUT),exist_ok=True)
     with open(OUT,'w',encoding='utf-8') as o:

@@ -90,8 +90,7 @@ Future<_Rig> _open({RecordInterpreter Function(RecordInterpreter)? interpreter})
   final outcome = await ColdStart(
     paths: StorePaths(dir),
     assets: _FileAssets(),
-    appBuild: 1,
-    supportedPackSchema: supportedPackSchema,
+    appBuild: 4,
     connect: openDirect,
     interpreter: (db) async {
       final network = Network(await NetworkReader(db).read());
@@ -707,7 +706,7 @@ void main() {
   testWidgets('첫 기록이 아주 짧아도 통계 머리가 깨지지 않는다', skip: _skip != null, (tester) async {
     _phone(tester);
     final unit = rig.world.network.data.units.firstWhere(
-      (unit) => unit.carryover && unit.normal && unit.meters < 1500 && unit.dateHi == DateSpan.maxDate,
+      (unit) => unit.carryover && unit.normal && unit.meters < 1500 && !unit.period.ended,
     );
     final container = ProviderContainer(
       overrides: [

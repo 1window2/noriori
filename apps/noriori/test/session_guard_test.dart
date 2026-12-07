@@ -11,7 +11,7 @@ import 'package:noriori_core/noriori_core.dart';
 // 선택기 컨트롤러의 드문 갈래를 작은 선로망으로 본다 (9회차 4차 점검 R4B-06·R4B-19).
 // 실제 판에는 넘겨받은 출발역에서 한 방향 이유가 나오는 입력이 없다(지선 174곳을 넘겨 눌러 0건).
 
-const _ongoing = NetPeriod(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
 /// 계통 o: a–b–c–d–e. b→c는 한 방향이고 c는 하차전용이다.
 Network _network() => Network(
@@ -57,7 +57,7 @@ ProviderContainer _carried(String from, List<SelectorRow> rows) {
     overrides: [
       networkProvider.overrideWithValue(_network()),
       recordSessionProvider.overrideWithBuild(
-        (ref, notifier) => RecordSessionState(lineId: 'l', routeId: 'o', rows: rows, visible: rows, from: StopPick(-1, from)),
+        (ref, notifier) => RecordSessionState(floorDate: defaultFloorDate, lineId: 'l', routeId: 'o', rows: rows, visible: rows, from: StopPick(-1, from)),
       ),
     ],
   );
@@ -98,7 +98,7 @@ void main() {
       overrides: [
         networkProvider.overrideWithValue(_network()),
         recordSessionProvider.overrideWithBuild(
-          (ref, notifier) => RecordSessionState(lineId: 'l', routeId: 'o', rows: rows, visible: rows),
+          (ref, notifier) => RecordSessionState(floorDate: defaultFloorDate, lineId: 'l', routeId: 'o', rows: rows, visible: rows),
         ),
       ],
     );

@@ -2,6 +2,8 @@
 "설명": "판 사이에 사라진 환승 키·환승 쌍 감시(audit_db K172). 사유가 없는 사라짐은 경고",
 "판": "2026-11-15.1",
 "사유": {
+"n_sumiyoshi_nagasaki_tram_akasako_branch|n_sumiyoshi_nagasaki_tram_nagasaki_tram_main": "10회차 D37(2026-12-05): 長崎電気軌道 住吉 두 노드를 한 노드로 합침(hand_tables SAME_NODE). 같은 노드라 환승 쌍이 아님",
+"r_nagasaki_tram_main_line|n_sumiyoshi_nagasaki_tram_nagasaki_tram_main|l_nagasaki_main_line": "10회차 D37(2026-12-05): 住吉 노드를 합쳐 개명 표(id_rename merge)로 옮긴 키. 합친 노드에서 같은 환승이 있으면 그 키로 남음",
 "r_atsumi_line|n_shin_toyohashi_old|l_azumada_main_line": "8회차 옛 자리 노드 정리(2026-12-02, docs/research/audit8-relocated-sites-design.md 8절 「없앤 노드 1」): 新豊橋 옛 노드(n_shin_toyohashi_old)를 없애고 기간 km로 둠. 같은 환승은 n_shin_toyohashi 키·쌍에 그대로 있음(9회차 R4A-06: ID가 사라진 키도 보고하게 되어 사유를 적음)",
 "r_atsumi_line|n_shin_toyohashi_old|l_iida_line": "8회차 옛 자리 노드 정리(2026-12-02, docs/research/audit8-relocated-sites-design.md 8절 「없앤 노드 1」): 新豊橋 옛 노드(n_shin_toyohashi_old)를 없애고 기간 km로 둠. 같은 환승은 n_shin_toyohashi 키·쌍에 그대로 있음(9회차 R4A-06: ID가 사라진 키도 보고하게 되어 사유를 적음)",
 "r_atsumi_line|n_shin_toyohashi_old|l_nagoya_main_line": "8회차 옛 자리 노드 정리(2026-12-02, docs/research/audit8-relocated-sites-design.md 8절 「없앤 노드 1」): 新豊橋 옛 노드(n_shin_toyohashi_old)를 없애고 기간 km로 둠. 같은 환승은 n_shin_toyohashi 키·쌍에 그대로 있음(9회차 R4A-06: ID가 사라진 키도 보고하게 되어 사유를 적음)",

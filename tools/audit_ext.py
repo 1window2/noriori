@@ -3,7 +3,7 @@
 import sqlite3,json,os,re,math,collections,csv,zipfile,unicodedata,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
-from rules import FLOOR,ovr as OVR,ivl,variants,turn_limit
+from rules import FLOOR,ovr as OVR,ivl,variants,turn_limit,fuzzy_date,FUZZY_TAIL
 # 빌드 폴더: 인자(audit_db·회귀 대조와 같게) > NORIORI_BUILD > build
 B=(sys.argv[1] if len(sys.argv)>1 else None) or os.environ.get('NORIORI_BUILD') or os.path.join(ROOT,'build')
 # 기록 기준일의 해. 리터럴 1950을 두지 않는다 (9회차 R4A-16)
@@ -23,7 +23,7 @@ def dropped_ja(ids=None):
 m.row_factory=sqlite3.Row
 R=collections.OrderedDict()
 # 단계: report(원자료와의 차이 보고, 실패하지 않음)·err(결함, NORIORI_AUDIT_STRICT=1이면 실패)·warn(사람이 볼 후보). ids는 행에 나온 ID 전부(회귀 대조용)
-IDK=re.compile(r'^(?:n|r|l|e|a|o|hub)_[0-9a-z_]+$')
+IDK=re.compile(r'^(?:(?:n|r|l|e|a|o|hub)_[0-9a-z_]+|EB\d\d_\d+)$')
 def _ids(x,o):
     if isinstance(x,str):
         if IDK.match(x):o.add(x)
@@ -41,10 +41,26 @@ def minf_(vs,default):
 def maxt_(vs,default):
     """끝 날짜들 가운데 가장 늦은 것(원문). ongoing이 하나라도 있으면 ongoing"""
     vs=[v for v in vs if v];return default if not vs else ON if ON in vs else max(vs,key=lambda v:lohi(v)[1])
+# 항목 열쇠는 제목 머리의 짧은 번호다(K36a·X43b·E01: 지적 번호에 같은 지적의 검사를 가르는 글자, 지적 번호가 없던 원자료 대조는 E). 번호는 audit_db.py와도
+# 겹치지 않게 준다(회귀 대조가 두 결과를 함께 읽고 겹치면 멈춘다). 제목 글자를 고쳐도 열쇠는 그대로다 (10회차 R4A-12, tools/audit_db.py put)
+KEY=re.compile(r'[A-Z]\d+[a-z]?')
+# 행이 있는데 행 어디에도 ID가 없는 오류·경고 항목(tools/audit_db.py NOID와 같은 뜻). 끝에서 항목 하나(E21)로 남긴다 (10회차 RA3N-A03)
+NOID=[]
+def _key(k):
+    code,_,title=k.partition(' ')
+    if not KEY.fullmatch(code) or not title or code in R:raise SystemExit(f'감사 항목 열쇠가 없거나 겹칩니다: {k[:60]}')
+    return code,title
 def put(k,rows,lim=40,lvl='report',**kw):
-    rows=list(rows);ids=set()
+    code,title=_key(k);rows=list(rows);ids=set()
     for r in rows:_ids(r,ids)
-    R[k]=dict(n=len(rows),lvl=lvl,sample=rows[:lim],ids=sorted(ids),**kw)
+    if rows and not ids and lvl in ('err','warn'):NOID.append((code+' '+title[:40],len(rows)))
+    R[code]=dict(title=title,n=len(rows),lvl=lvl,sample=rows[:lim],ids=sorted(ids),**kw)
+def info(k,sample,**kw):
+    """건수 없이 값만 남기는 정보 항목"""
+    code,title=_key(k);R[code]=dict(title=title,n=0,sample=sample,**kw)
+def counts(*ks):
+    """항목 열쇠들의 건수(진행 줄에 찍는 용도)"""
+    return {k:R[k]['n'] for k in ks}
 def nz(s):
     s=unicodedata.normalize('NFKC',s or '')
     s=re.sub(r'[〈<(（].*?[〉>)）]','',s).replace('【旧】','').strip('*[] ')
@@ -78,7 +94,6 @@ for r in m.execute('select * from route_stop order by route_id,seq'):
     stops[r['route_id']].append(dict(r))
 line_routes=collections.defaultdict(list)
 for k,r in routes.items():line_routes[r['line_id']].append(k)
-kms=dict(m.execute('select edge_id,km from edge_km').fetchall())
 # ---- 1. 노리츠부시 현행 표: 역 순서와 km를 그대로 다시 찾는다
 NB=json.load(open(os.path.join(ROOT,'data/imports/noritsubushi/lines.json'),encoding='utf-8'))
 pair_db=collections.defaultdict(list)
@@ -100,8 +115,8 @@ for x in NB:
         if v is None:seq_miss.append((x['t'][:24],a,b,d))
         elif not any(abs(z-d)<=.11 for z in v):km_miss.append((x['t'][:24],a,b,d,sorted(set(v))[:3]))
         else:ok+=1
-put('노리츠부시 이웃 쌍이 DB에 없음',seq_miss,60,tot=tot,ok=ok)
-put('노리츠부시 이웃 km 다름',km_miss,60)
+put('E01 노리츠부시 이웃 쌍이 DB에 없음',seq_miss,60,tot=tot,ok=ok)
+put('E02 노리츠부시 이웃 km 다름',km_miss,60)
 # ---- 2. station_database 현행 노선: 역 수와 집합
 SD=list(csv.DictReader(open(os.path.join(ROOT,'data/imports/stationdb/station.csv'),encoding='utf-8')))
 LN=list(csv.DictReader(open(os.path.join(ROOT,'data/imports/stationdb/line.csv'),encoding='utf-8')))
@@ -114,7 +129,6 @@ for k,s in stops.items():
 all_names=set()
 for k,s in stops.items():
     for x in s:all_names|=names(x['node_id'])
-arch={nz(t) for t, in n.execute("select text from name where entity_type='archive' and lang='ja'")}|{nz(t) for t in dropped_ja()}
 miss=[];cur_but_closed=[]
 sdopen=collections.defaultdict(list)
 for s in SD:
@@ -123,9 +137,9 @@ for s in SD:
         sdopen[nm].append(s)
         if nm not in cur_names:
             (cur_but_closed if nm in all_names else miss).append((nm,s['prefecture'],s['open_date'],s['closed_date'],s['original_name']))
-put('SD 현행 역이 DB에 없음',miss,80)
-put('SD 현행 역이 DB에서 폐역',cur_but_closed,80)
-put('DB 현행 역이 SD에 없음(현행)',sorted(x for x in cur_names if x not in sdopen),80)
+put('E03 SD 현행 역이 DB에 없음',miss,80)
+put('E04 SD 현행 역이 DB에서 폐역',cur_but_closed,80)
+put('E05 DB 현행 역이 SD에 없음(현행)',sorted(x for x in cur_names if x not in sdopen),80)
 # 노선 단위: SD 현행 노선의 역 순서가 DB의 어떤 계통과 맞는가
 rg=collections.defaultdict(list)
 for r in RG:rg[r['line_code']].append((int(r['index']),r['station_code']))
@@ -144,7 +158,7 @@ for l in LN:
                 jdx=[i for i,x in enumerate(s) if b in names(x['node_id'])]
                 if jdx and min(abs(i-j) for i in idx for j in jdx)<=6:okk=True;break
             if not okk:bad.append((l['name'],a,b))
-put('SD 현행 이웃 역이 DB 계통에서 이웃 아님',bad,60,chk=chk)
+put('E06 SD 현행 이웃 역이 DB 계통에서 이웃 아님',bad,60,chk=chk)
 # ---- 3. N02 2024 역 점과 위치 대조
 zz=zipfile.ZipFile(os.path.join(ROOT,'data/imports/n02/N02-24_GML.zip'))
 f=[x for x in zz.namelist() if x.endswith('Station.geojson') and 'UTF-8' in x]
@@ -167,10 +181,10 @@ for r in m.execute("select p.node_id,p.lat,p.lon,p.quality,p.source from node_po
     if d>.35:far.append((round(d,2),nn(r['node_id']),r['node_id'],r['quality'],r['source'],r['lat'],r['lon']))
     else:ok+=1
 far.sort(reverse=True,key=lambda x:x[0])
-put('현행 역 좌표가 N02와 350m 넘게 다름',far,80,ok=ok,none=none)
+put('E07 현행 역 좌표가 N02와 350m 넘게 다름',far,80,ok=ok,none=none)
 # ---- 4. 역 날짜: 역 문서와 최종값
 W=json.load(open(os.path.join(ROOT,'data/imports/wiki/station.json'),encoding='utf-8'))
-print(json.dumps({k:v['n'] for k,v in R.items()},ensure_ascii=False))
+print(json.dumps({k+' '+v['title']:v['n'] for k,v in R.items()},ensure_ascii=False))
 # ---- 5. 노리츠부시 현행 표와 오늘자 계통을 통째로 비교한다
 # 표마다 이름이 가장 많이 겹치는 계통을 고르고, 정차역 순서·집합·km를 본다
 SEQ=[];MISSK=[];NOROUTE=[];EXACT=0
@@ -217,11 +231,11 @@ for x in NB:
     for p,q in zip(com,com[1:]):
         d1=round(abs(pa[q]-pa[p]),1);d2=round(abs(pb[q]-pb[p]),1)
         if abs(d1-d2)>.11:MISSK.append((x['t'][:30],p,q,d1,d2))
-R['현행 표와 계통 정확 일치']=dict(n=0,sample=[EXACT])
-put('현행 표와 계통 불일치',SEQ,120)
-put('현행 표 km 불일치',MISSK,60)
-put('현행 표에 맞는 계통 없음',NOROUTE)
-print({k:R[k]['n'] for k in ('현행 표와 계통 불일치','현행 표 km 불일치','현행 표에 맞는 계통 없음')},EXACT)
+info('E08 현행 표와 계통 정확 일치',[EXACT])
+put('E09 현행 표와 계통 불일치',SEQ,120)
+put('E10 현행 표 km 불일치',MISSK,60)
+put('E11 현행 표에 맞는 계통 없음',NOROUTE)
+print(counts('E09','E10','E11'),EXACT)
 # ---- 6. 오늘자 이웃 역 쌍을 양쪽에서 모아 집합으로 비교한다. 표 경계와 계통 경계에 영향받지 않는다
 NP=collections.defaultdict(set)
 for x in NB:
@@ -248,9 +262,9 @@ for k,v in DP.items():
                 if f in NP and any(abs(z-d)<=.11 for z in NP[f]):hit=f
         if hit is None:only_db.append((k,nn(p['node_id']),nn(q['node_id']),d))
         else:ok+=1;only_nb.pop(hit,None)
-put('오늘 이웃 쌍, DB에만',only_db,120,ok=ok,nb=len(NP))
-put('오늘 이웃 쌍, 표에만',[(sorted(k),sorted(v)) for k,v in only_nb.items()],120)
-print({k:R[k]['n'] for k in ('오늘 이웃 쌍, DB에만','오늘 이웃 쌍, 표에만')},ok)
+put('E12 오늘 이웃 쌍, DB에만',only_db,120,ok=ok,nb=len(NP))
+put('E13 오늘 이웃 쌍, 표에만',[(sorted(k),sorted(v)) for k,v in only_nb.items()],120)
+print(counts('E12','E13'),ok)
 # ---- 7. 모든 표(폐선 표 포함)의 이웃 쌍을 계통 위 누적 km로 대조한다. 끼워 넣은 옛 역은 건너뛴다
 where=collections.defaultdict(list)
 for k,s in stops.items():
@@ -269,8 +283,8 @@ for x in NB:
         if found is None:fail.append((x['g'],x['t'][:26],a,b,d))
         elif abs(found[0]-d)>.11:fail2.append((x['g'],x['t'][:26],a,b,d,found[0],found[1]))
         else:good+=1
-put('표 이웃 쌍이 같은 계통에 없음',fail,150,good=good)
-put('표 이웃 간격이 계통 누적 km와 다름',fail2,150)
+put('E14 표 이웃 쌍이 같은 계통에 없음',fail,150,good=good)
+put('E15 표 이웃 간격이 계통 누적 km와 다름',fail2,150)
 # 같은 이름이 같은 계통에 둘
 dup=[]
 for k,s in stops.items():
@@ -279,8 +293,8 @@ for k,s in stops.items():
         c[nz(nn(x['node_id']))].append(x)
     for nm_,v in c.items():
         if len(v)>1 and len({y['node_id'] for y in v})>1:dup.append((k,nm_,[(y['seq'],y['km_cum'],y['valid_from'],y['valid_to']) for y in v]))
-put('같은 계통에 같은 이름의 다른 노드',dup,60)
-print({k:R[k]['n'] for k in ('표 이웃 쌍이 같은 계통에 없음','표 이웃 간격이 계통 누적 km와 다름','같은 계통에 같은 이름의 다른 노드')},good)
+put('E16 같은 계통에 같은 이름의 다른 노드',dup,60)
+print(counts('E14','E15','E16'),good)
 # ---- 8. 표의 구간별 개업일·폐지일과 DB의 구간 날짜
 E_=collections.defaultdict(list)
 for r in m.execute('select x.route_id,x.seq,x.edge_id,e.from_node,e.to_node from route_edge x join edge e on e.id=x.edge_id order by 1,2'):E_[r['route_id']].append(dict(r))
@@ -313,10 +327,10 @@ for x in NB:
             hit=any(d in s for s in res)
             if hit:okc+=1
             else:(op_bad if kind=='open' else cl_bad).append((x['t'][:24],row[0],d,sorted(res[0])[:4]))
-put('표 개업일이 구간 날짜에 없음',op_bad,80,ok=okc)
-put('표 폐지일이 구간 날짜에 없음',cl_bad,80)
-put('표 구간을 계통에서 못 찾음',nf,40)
-print({k:R[k]['n'] for k in ('표 개업일이 구간 날짜에 없음','표 폐지일이 구간 날짜에 없음','표 구간을 계통에서 못 찾음')},okc)
+put('E17 표 개업일이 구간 날짜에 없음',op_bad,80,ok=okc)
+put('E18 표 폐지일이 구간 날짜에 없음',cl_bad,80)
+put('E19 표 구간을 계통에서 못 찾음',nf,40)
+print(counts('E17','E18','E19'),okc)
 # ---- 9. 위키 캐시·N05와 원인별 대조 (2회차 종합 K01·K11·K12·K18·K23·K25·K26·K28·K29·K36, 묶음 B5)
 # data/imports의 로컬 캐시만 읽는다(외부 요청 없음). 위키 노선도 행은 HTML 표 해석기(tools/wparse.py)로 읽는다. 판정 규칙은 여기서 따로 둔다
 import gzip,hashlib,datetime,sys
@@ -438,7 +452,8 @@ def hist_items(wt,sec=HSEC):
             elif re.match(r'(?:頃|ごろ)',q_):d_=f'{y}-XX-XX'
             t=t[my.end():]
         elif mm and par:
-            py=re.search(r'\d{4}',par).group(0);mo,d=mm.groups();d_=f'{py}-{int(mo):02d}-{int(d):02d}' if d else f'{py}-{int(mo):02d}-XX'
+            # 월일 뒤의 「以前·以降·頃」은 생성기와 같은 함수로 범위로 읽는다(「2月14日以前」을 정확한 날로 읽지 않는다, 10회차 결정 3-5b)
+            py=re.search(r'\d{4}',par).group(0);mo,d=mm.groups();tl_=FUZZY_TAIL.match(t[mm.end():]);d_=fuzzy_date(tl_.group(0) if tl_ else '',py,mo,d)
             t=t[mm.end():]
         elif re.match(r'\s*[（(]?(?:月日不詳|日付不詳|日不詳)',t) and par:d_=re.search(r'\d{4}',par).group(0)+'-XX-XX'
         else:
@@ -480,7 +495,7 @@ for r_,x,f_,t_ in m.execute('select route_id,node_id,valid_from,valid_to from ro
     v=ivl(f_,t_)
     if v:RSP[routes[r_]['line_id'],x].append(v+(r_,))
 GAPS=collections.defaultdict(list)
-for r_,x,f_,t_ in m.execute('select route_id,node_id,gap_from,gap_to from route_stop_gap'):
+for r_,x,f_,t_ in m.execute('select route_id,node_id,valid_from,valid_to from route_stop_gap'):
     v=ivl(f_,t_)
     if v:GAPS[routes[r_]['line_id'],x].append(v+(r_,))
 def per_of(title,x):
@@ -517,18 +532,21 @@ for l in sorted(LDOC):
             if y['km_estimated'] and y['is_stop'] and x not in KARI_N:(kmest_tram if LTY.get(l)=='tram' else kmest).append((rid,nn(x),x))
         seen.append((x,kw))
     main=[k for k in line_routes[l] if routes[k]['role']=='main']
-    if main:
-        s=[y for y in stops[main[0]] if y['is_stop'] and y['valid_to']==ON];at={y['node_id']:y['km_cum'] for y in s};idx={y['node_id']:i for i,y in enumerate(s)}
+    # main 계통을 모두 본다. 전에는 첫째 하나만 봐서 본선이 여러 계통으로 나뉜 노선의 나머지 계통은 대조 밖이었다. 같은 이웃 쌍은 한 번만 (10회차 R4A-17)
+    _prs=set()
+    for mr in main:
+        s=[y for y in stops[mr] if y['is_stop'] and y['valid_to']==ON];at={y['node_id']:y['km_cum'] for y in s};idx={y['node_id']:i for i,y in enumerate(s)}
         sv=[(x,k) for x,k in seen if x in at]
         for (a,ka),(b,kb) in zip(sv,sv[1:]):
-            if abs(idx[a]-idx[b])!=1 or a in KMFIX or b in KMFIX:continue
+            if abs(idx[a]-idx[b])!=1 or a in KMFIX or b in KMFIX or (a,b) in _prs:continue
+            _prs.add((a,b))
             dw=round(abs(kb-ka),1);dd=round(abs(at[b]-at[a]),1)
             if abs(dw-dd)<=.15:continue
             # 2km 넘는 차이는 다른 기점 km 열·지선 표를 이어 읽은 것이 대부분이라 따로 모은다(전에는 버려서 DB km가 실제로 틀린 경우도 안 보였다, 9회차 R4A-11)
-            if abs(dw-dd)>=2:kmfar.append((ln(l),nn(a),nn(b),dw,dd));continue
+            if abs(dw-dd)>=2:kmfar.append((l,a,b,ln(l),nn(a),nn(b),dw,dd));continue
             nbv={v for p in anames(a) for q in anames(b) for v in NB_I.get(frozenset((p,q)),())}
             if any(abs(v-dd)<=.05 for v in nbv):continue   # 노리츠부시와 같으면 노리츠부시 유지 (U17)
-            kmdiff.append((ln(l),nn(a),nn(b),dw,dd,sorted(nbv)[:2]))
+            kmdiff.append((l,a,b,ln(l),nn(a),nn(b),dw,dd,sorted(nbv)[:2]))
     # 같은 역이 「(1)·(2)·旧」 표시로 km를 달리해 두 번 나오는데 이전 쌍이 없음
     by=collections.defaultdict(list)
     for r in R_:
@@ -548,11 +566,11 @@ for l in sorted(LDOC):
         # 「旧○○駅」이 따로 있는 다른 역(石北本線 旧白滝 1947–2016)이면 이전 쌍이 아니다 (3회차 근거 조사 2026-11-13)
         if any(t.startswith('旧') for _,t in v) and nz('旧'+nmz) in {nz(x_) for v_ in ALLJA.values() for x_,*_ in v_}:continue
         if not any(frozenset((a,b)) in MOVED for a in xs for b in xs if a!=b):mvd.append((ln(l),nmz,[t for _,t in v][:3],xs[:3]))
-put('K01 위키 노선도 선로 접속(ABZ·CONT) 행인데 그 노선과 선로 연결 없음',sorted(set(abz)),40,lvl='warn')
-put('K23 위키 노선도에 km가 있는 역이 DB에서 추정 km',sorted(set(kmest)),40,lvl='err')
-put('K23 노면전차 정류장 km가 위키 노선도에만 있음(공식 정류장별 km 없음)',sorted(set(kmest_tram)),40,lvl='warn')
-put('K36 위키 노선도 이웃 간격과 DB 간격이 0.15km 넘게 다름(노리츠부시와 같은 것은 뺌)',kmdiff,40,lvl='warn')
-put('K36 위키 노선도 이웃 간격과 DB 간격이 2km 넘게 다름(다른 기점 km 열·지선 표를 이어 읽은 것이 대부분, 보고)',kmfar,40)
+put('K01j 위키 노선도 선로 접속(ABZ·CONT) 행인데 그 노선과 선로 연결 없음',sorted(set(abz)),40,lvl='warn')
+put('K23e 위키 노선도에 km가 있는 역이 DB에서 추정 km',sorted(set(kmest)),40,lvl='err')
+put('K23f 노면전차 정류장 km가 위키 노선도에만 있음(공식 정류장별 km 없음)',sorted(set(kmest_tram)),40,lvl='warn')
+put('K36a 위키 노선도 이웃 간격과 DB 간격이 0.15km 넘게 다름(노리츠부시와 같은 것은 뺌)',kmdiff,40,lvl='warn')
+put('K36b 위키 노선도 이웃 간격과 DB 간격이 2km 넘게 다름(다른 기점 km 열·지선 표를 이어 읽은 것이 대부분, 보고)',kmfar,40)
 # K28 다시: 앞 km 칸(「-0.1 東田町駅」)·電停·「1930-1944休、69廃」(두 자리 폐지 해)·(I)(II) 표시 행도 읽고, 행 첫 역 이름이 노드 이름이 아니면 다른 토막(「左：美濃市駅」·「美濃町駅前」의 「美濃町」)으로 노드가 잡혀도 없는 역으로 본다 (chubu_2-23 ④)
 RW28=re.compile(r'^([^\s／：・（(]+?)(?:臨時乗降場|仮乗降場|仮停車場|仮停留場|臨時駅|駅|停留場|停留所|電停|停車場|乗降場)(?=[\s(（\-–−~～\d]|$)(?:\s*[（(][^）)]*[)）])?\s*(.*)$')
 def close_year(rest):
@@ -586,9 +604,9 @@ for l in sorted(LDOC):
         miss2.append((ln(l),m_.group(1),cy,r['t'][:30]))
 miss=miss2
 # 아래 K101이 판정표(missing_reviewed)를 반영해 같은 행을 다시 판정하므로 이 목록은 보고 단계다(전에는 판정이 끝난 행까지 경고로 셌다, 9회차 B2-18)
-put('K28 위키 노선도 폐역(1950년 뒤 폐지)이 DB·열람 전용에 없음',miss,40)
-put('K26 위키 노선도 仮·臨 역에 임시역 표식 없음',sorted(set(kari)),40,lvl='err')
-put('K25 위키 노선도 이전 역(km 다른 두 행)에 이전 쌍 없음',mvd,40,lvl='err')
+put('K28a 위키 노선도 폐역(1950년 뒤 폐지)이 DB·열람 전용에 없음',miss,40)
+put('K26c 위키 노선도 仮·臨 역에 임시역 표식 없음',sorted(set(kari)),40,lvl='err')
+put('K25d 위키 노선도 이전 역(km 다른 두 행)에 이전 쌍 없음',mvd,40,lvl='err')
 # ---- 위키 年表 改称 줄 (역 문서 연혁·노선 문서 年表): 1950년 뒤 「X駅をY駅に改称」의 옛 이름 X가 그 노드 이름에 있는가
 DT=re.compile(r'(\d{4})年(?:\s*[（(][^）)]*[）)])?\s*(?:(\d{1,2})月(?:\s*(\d{1,2})日)?)?')
 PAIR=re.compile(r'([^\s、。「」『』（）()・：:→]{1,20}?)(?:駅|停留場|停留所|電停)?(?:を|から|→)[「『]?([^\s、。「」『』（）()・：:→]{1,20}?)(?:駅|停留場|停留所|電停)[」』]?(?:に|へ|と)?')
@@ -664,11 +682,12 @@ def pairs_in(t):
             a=re.sub(r'^.*(?:駅が|駅は|駅も|、)','',a)
             if a and b and nz(a)!=nz(b) and not JUNK.search(a) and not JUNK.search(b):o.append((a,b,p.start()))
     return o
+def _isrange(v):return bool(v) and (v.startswith('[') or 'X' in v)
 def renames2(items,own=False):
     """年表 줄 → (정확한 날짜, 옛 이름 또는 None, 새 이름). own=True(역 문서)이면 옛 이름 없는 「駅名をY駅に改称」도 낸다"""
     out=[]
     for d,t,_ in items:
-        if not d or 'X' in d or d<FLOOR[:4]:continue
+        if not d or _isrange(d) or d<FLOOR[:4]:continue
         if re.search('改称|改名',t):
             out+=[(d,a,b) for a,b,_ in pairs_in(t)]
             for p in re.finditer(r'((?:'+PN+r'(?:駅|停留場)?、)+'+PN+r')(?:駅|停留場)?をそれぞれ((?:'+PN+r'(?:駅|停留場)?、)+'+PN+r')(?:駅|停留場)?に',t):
@@ -680,7 +699,6 @@ def renames2(items,own=False):
         for p in re.finditer(r'('+PN+r')(?:駅|停留場)を('+PN+r')(?:駅|停留場)として(?:営業)?(?:再開|開業|復活)',t):
             if nz(p.group(1))!=nz(p.group(2)):out.append((d,p.group(1),p.group(2)))
     return out
-def _isrange(v):return bool(v) and (v.startswith('[') or 'X' in v)
 def judge2(d,a,b,x,src):
     rows_=[(t_,vf,vt) for t_,li,vf,vt in ALLJA[x]]
     if not any(nz(t_)==nz(b) for t_,_,_ in rows_):return
@@ -730,8 +748,8 @@ for (i,li,t_),v in _nr.items():
     for p in v:
         for q in v:
             if p is not q and p[1] and p[1]==q[0]:k40.append((i,li,p[2],q[2],p[0],p[1],q[1]))
-put('K11 위키 年表 개칭의 옛 이름이 노드 이름에 없음',sorted(set(miss_old)),60,lvl='err')
-put('K11 옛 이름 끝 날짜가 해 범위인데 위키 年表에 정확한 날이 있음',sorted(set(bad_date)),60,lvl='warn')
+put('K11e 위키 年表 개칭의 옛 이름이 노드 이름에 없음',sorted(set(miss_old)),60,lvl='err')
+put('K11f 옛 이름 끝 날짜가 해 범위인데 위키 年表에 정확한 날이 있음',sorted(set(bad_date)),60,lvl='warn')
 put('X40 같은 노드·같은 노선 한정·같은 글자 이름 행이 이어 붙음(앞 행 끝 = 뒤 행 시작)',k40,40,lvl='warn')
 # 역 문서 연혁의 「信号場に変更」 뒤에도 정차 / 신호장 노드인데 역 문서에 역 개업이 있음
 sig=[];sig2=[]
@@ -747,8 +765,8 @@ for t,e in W.items():
         if re.search(r'信号場に(?:変更|格下げ|降格)|信号場化',l_) and not re.search(r'隣駅|の信号場化',l_) and d>=BASE and not re.search(r'再び|駅に(?:昇格|変更)|旅客営業を再開',' '.join(e.get('hist') or [])):
             if any(p and p[0]<=d<p[3] and p[3]>f'{int(d[:4])+1}{d[4:]}' for p in SPN.get(x,[])):sig.append((t,wdate(m_),x))
         if NK.get(x)=='signal' and re.search(r'駅(?:として)?開業',l_):sig2.append((t,wdate(m_),x))
-put('K18 역 문서 「信号場に変更」 뒤에도 정차 기간이 이어짐',sorted(set(sig)),40,lvl='err')
-put('K18 신호장 노드인데 역 문서 연혁에 역 개업이 있음',sorted(set(sig2)),40,lvl='warn')
+put('K18b 역 문서 「信号場に変更」 뒤에도 정차 기간이 이어짐',sorted(set(sig)),40,lvl='err')
+put('K18c 신호장 노드인데 역 문서 연혁에 역 개업이 있음',sorted(set(sig2)),40,lvl='warn')
 # ---- N05 역 기록 (1950~): 역 ID별 이름·첫 해·사업자
 ZN=zipfile.ZipFile(os.path.join(ROOT,'data','imports','n05','N05-24_GML.zip'))
 NS=collections.defaultdict(list)
@@ -813,7 +831,7 @@ for sid,v in NS.items():
         if f0 and f0<f'{yb-2}-01-01':early.append((sid,v[-1]['name'],x,yb,f0))
     for r in v:
         if r['ye']>=FY and nz(r['name']) not in anames(x):nmiss.append((sid,r['name'],r['yb'],r['ye'],x,nn(x)))
-put('K18 정차 시작이 N05 첫 해보다 2년 넘게 이름(한 노선 역, 손 근거 없음)',early,40,lvl='warn')
+put('K18d 정차 시작이 N05 첫 해보다 2년 넘게 이름(한 노선 역, 손 근거 없음)',early,40,lvl='warn')
 # N05_004(역 개업 해)가 1950년 뒤인데 그 노드 어느 계통의 정차 시작 해와도 1년 넘게 다름
 op4=[]
 for sid,v in NS.items():
@@ -823,7 +841,7 @@ for sid,v in NS.items():
     if not y4 or min(y4)<FY:continue
     st=[int(p[0][:4]) for p in SPN.get(x,[]) if p and p[0]>'0000-01-01']
     if st and all(abs(y-min(y4))>1 for y in st):op4.append((sid,v[-1]['name'],x,min(y4),sorted(set(st))[:3]))
-put('K18 정차 시작 해가 N05 역 개업 해(1950년 뒤)와 1년 넘게 다름',op4,40,lvl='warn')
+put('K18e 정차 시작 해가 N05 역 개업 해(1950년 뒤)와 1년 넘게 다름',op4,40,lvl='warn')
 # 같은 N05 역 ID의 자리가 1950년 뒤 기록 사이에 150m 넘게 옮겨졌는데 그 노드에 이전 쌍이 없음 (선로 위 km가 바뀐 이전 후보)
 mv=[]
 MVN={x for r_ in MOVED for x in r_}
@@ -839,10 +857,10 @@ for sid,v in NS.items():
             A_,B_=_at(p_),_at(q_)
             if A_ and B_ and A_!=B_ and not (A_&B_):break
             mv.append((sid,q_['name'],x,q_['yb'],round(hav(p_['pt'],q_['pt'])*1000)));break
-put('K25 N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음',mv,40,lvl='warn')
+put('K25e N05 같은 역 ID의 자리가 옮겨졌는데 이전 쌍 없음',mv,40,lvl='warn')
 # K100이 판정표를 반영해 다시 판정한다(보고 단계, 9회차 B2-18)
-put('K28 N05 역 기록(1950년 뒤)에 대응하는 노드·열람 전용 없음',nomatch,60)
-put('K11 N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음',nmiss,60,lvl='warn')
+put('K28b N05 역 기록(1950년 뒤)에 대응하는 노드·열람 전용 없음',nomatch,60)
+put('K11g N05 같은 역 ID의 1950년 뒤 이름이 노드 이름에 없음',nmiss,60,lvl='warn')
 RN05=OVR('renames_n05.json')
 for i,v in RN05.items():
     dbo=dbops(i)
@@ -852,7 +870,7 @@ for i,v in RN05.items():
         for z in recs:
             o=opn(z['op'])
             if dbo and not opok(o,dbo):opbad.append((i,r_[0],z['op'],tuple(sorted(dbo)[:3])))
-put('K12 N05 유래 옛 이름의 N05 사업자가 노드 사업자와 다름',sorted(set(opbad)),40,lvl='err')
+put('K12c N05 유래 옛 이름의 N05 사업자가 노드 사업자와 다름',sorted(set(opbad)),40,lvl='err')
 # 도도부현: station_database의 도도부현 코드(현행·폐역)와 노드 도도부현 (해협 건너 빌려 쓰기 K29)
 NPREF=dict(m.execute('select id,pref from node').fetchall())
 pb=[]
@@ -861,7 +879,7 @@ for s in SD:
     if not s.get('prefecture') or not la:continue
     for i in NAMEN.get(nmz,()):
         if i in pos and hav(pos[i],(la,lo_))<.3 and NPREF.get(i) and int(NPREF[i])!=int(s['prefecture']):pb.append((i,nn(i),NPREF[i],s['prefecture']))
-put('K29 노드 도도부현이 station_database와 다름',sorted(set(pb)),40,lvl='err')
+put('K29c 노드 도도부현이 station_database와 다름',sorted(set(pb)),40,lvl='err')
 # ==== 3회차 전수 점검 연결 검사 (W1a, 판 2026-11-15.1) ====
 # K69 노면전차 운행 계통표(data/overrides/tram_systems.json, 위키 東京都電車 運転系統表 등)에서 계통이 노선 경계를 넘는 곳에 선로 연결이 없음 (3회차 kanto_1-007)
 _TS=OVR('tram_systems.json')['rows']
@@ -948,8 +966,8 @@ for k in m.execute("select route_id,seq,other_line_id,other_node,next_stop_node,
         elif a1<th and a2 is None:rows2.append((rid,nn(x),ln(ol),nn(nx_),round(a1),vf,vt))
         break
 # 확인 목록: 곧게 나가는 방면이 그날 다른 계통(옛 경로 계통 등)에만 있는 곳(内房線 蘇我 1958 전), 화물선 계통의 하루 임시 여객 행이 남는다. 생성기는 같은 계통 안에서는 곧은 쪽을 고른다
-put('K68 이어짐이 되돌아가는 방면을 고름(곧게 이어지는 반대쪽이 있음, 선형 각, 확인 목록)',rows1,40,lvl='warn')
-put('K68 스위치백형 끝-끝 이어짐(선형 각이 기준 미만, 사용자 결정 2026-11-12로 이어짐, 확인 목록)',rows2,60,lvl='warn')
+put('K68a 이어짐이 되돌아가는 방면을 고름(곧게 이어지는 반대쪽이 있음, 선형 각, 확인 목록)',rows1,40,lvl='warn')
+put('K68b 스위치백형 끝-끝 이어짐(선형 각이 기준 미만, 사용자 결정 2026-11-12로 이어짐, 확인 목록)',rows2,60,lvl='warn')
 # 노선에 이어지지 않은 위키 문서(下津井電鉄線·磐梯急行電鉄 등): 문서에 나온 역 이름이 그 노선 역의 60% 이상(3역 이상)이면 그 노선 문서로 본다
 LNM=collections.defaultdict(set)
 for l,xs in rnodes.items():
@@ -1299,31 +1317,33 @@ for l in sorted(LDOC):
         x=row_node(l,r,nm2n);ks=KMN.findall(r['k'] or '')
         if x and ks:seen.append((x,float(ks[-1])))
     main=[k for k in line_routes[l] if routes[k]['role']=='main']
-    if not main:continue
-    s=[y for y in stops[main[0]] if y['is_stop'] and y['valid_to']==ON];at={y['node_id']:y['km_cum'] for y in s};idx={y['node_id']:i for i,y in enumerate(s)}
-    sv=[(x,k) for x,k in seen if x in at]
-    for (a,ka),(b,kb) in zip(sv,sv[1:]):
-        if abs(idx[a]-idx[b])!=1:continue
-        dw=round(abs(kb-ka),1);dd=round(abs(at[b]-at[a]),1)
-        if abs(dw-dd)<.1:continue
-        if abs(dw-dd)>=2:k47far.append((ln(l),nn(a),nn(b),dw,dd));continue
-        nbv={v for p in anames(a) for q in anames(b) for v in NB_I.get(frozenset((p,q)),())}
-        if any(abs(v-dd)<=.05 for v in nbv):k47.append((ln(l),nn(a),nn(b),dw,dd,a,b,sorted(LOPS[l]&KFO)[:1]))
+    _prs=set()
+    for mr in main:
+        s=[y for y in stops[mr] if y['is_stop'] and y['valid_to']==ON];at={y['node_id']:y['km_cum'] for y in s};idx={y['node_id']:i for i,y in enumerate(s)}
+        sv=[(x,k) for x,k in seen if x in at]
+        for (a,ka),(b,kb) in zip(sv,sv[1:]):
+            if abs(idx[a]-idx[b])!=1 or (a,b) in _prs:continue
+            _prs.add((a,b))
+            dw=round(abs(kb-ka),1);dd=round(abs(at[b]-at[a]),1)
+            if abs(dw-dd)<.1:continue
+            if abs(dw-dd)>=2:k47far.append((ln(l),nn(a),nn(b),dw,dd));continue
+            nbv={v for p in anames(a) for q in anames(b) for v in NB_I.get(frozenset((p,q)),())}
+            if any(abs(v-dd)<=.05 for v in nbv):k47.append((ln(l),nn(a),nn(b),dw,dd,a,b,sorted(LOPS[l]&KFO)[:1]))
 
-put('K25 위키 노선도에 같은 역 이름이 표시 없이 다른 km로 두 번(1950년 뒤 끝 해)인데 이전 쌍 없음',k25w,40,lvl='warn')
+put('K25f 위키 노선도에 같은 역 이름이 표시 없이 다른 km로 두 번(1950년 뒤 끝 해)인데 이전 쌍 없음',k25w,40,lvl='warn')
 put('X41 위키 노선 문서 廃駅 절·노선도의 1949년까지 폐역(휴지 포함)이 열람 전용·노드 이름에 없음',k41,60,lvl='warn')
 put('X42 위키 年表 「下り…新線経由、上り…旧線経由」인데 그 노선에 한 방향 칸(edge_one_way) 없음',k42,40,lvl='warn')
-put('X43 위키 年表 역 開業·新設(1950년 뒤) 날짜가 그 노드 정차 시작·공백 끝에 없음',_dd(k43o),60,lvl='warn')
-put('X43 위키 年表 역 廃止(1950년 뒤) 날짜 뒤에도 정차가 이어짐',_dd(k43c),40,lvl='warn')
+put('X43a 위키 年表 역 開業·新設(1950년 뒤) 날짜가 그 노드 정차 시작·공백 끝에 없음',_dd(k43o),60,lvl='warn')
+put('X43b 위키 年表 역 廃止(1950년 뒤) 날짜 뒤에도 정차가 이어짐',_dd(k43c),40,lvl='warn')
 put('X44 위키 年表 구간 譲渡·移管(1950년 뒤) 날짜에 그 구간 칸 사업자·수명 경계가 없음',sorted({r_[:6]:r_ for r_ in k44}.values()),40,lvl='warn')
 put('X45 위키 年表 역 再開·営業再開·復活(1950년 뒤) 날짜가 정차 시작·공백 끝에 없음',_dd(k45),60,lvl='warn')
-put('X46 km_fix(사업자 공식 키로) 노선이 있는 사업자의 다른 노선에서 위키 노선도 간격과 DB(=노리츠부시) 간격이 다름',k47,40,lvl='warn')
-put('X46 같은 사업자 노선에서 위키 노선도 간격과 DB 간격이 2km 넘게 다름(보고)',k47far,40)
+put('X46a km_fix(사업자 공식 키로) 노선이 있는 사업자의 다른 노선에서 위키 노선도 간격과 DB(=노리츠부시) 간격이 다름',k47,40,lvl='warn')
+put('X46b 같은 사업자 노선에서 위키 노선도 간격과 DB 간격이 2km 넘게 다름(보고)',k47far,40)
 put('X47 위키 年表 「移転」과 「km短縮·延長·m移転」이 한 줄인 역에 이전 쌍(node_move) 없음',k48,40,lvl='warn')
 put('X48 위키 年表 「旅客扱いなし」·「通過扱い」인 날에 그 역 정차 기간이 걸침',k49,40,lvl='warn')
-put('X49 위키 年表 仮停車場·仮乗降場 新設(1950년 뒤) 날짜가 정차 시작보다 이름',_dd(k50a),40,lvl='warn')
-put('X49 위키 年表 仮·臨·信号場를 駅に改める·昇格한 날(1950년 뒤)에 끝나는 임시역 표식이 없음(그 전부터 정차)',_dd(k50b),40,lvl='warn')
-put('X49 N05 첫 해(1950 바닥 제외)가 정차 시작 해보다 이르고 같은 이름·같은 사업자·60m 안',k50c,40,lvl='warn')
+put('X49a 위키 年表 仮停車場·仮乗降場 新設(1950년 뒤) 날짜가 정차 시작보다 이름',_dd(k50a),40,lvl='warn')
+put('X49b 위키 年表 仮·臨·信号場를 駅に改める·昇格한 날(1950년 뒤)에 끝나는 임시역 표식이 없음(그 전부터 정차)',_dd(k50b),40,lvl='warn')
+put('X49c N05 첫 해(1950 바닥 제외)가 정차 시작 해보다 이르고 같은 이름·같은 사업자·60m 안',k50c,40,lvl='warn')
 put('X50 위키 年表 「…間で運転を再開」 날 뒤에도 그 구간 칸이 운휴(suspended)로 남음',sorted(set(k52)),40,lvl='warn')
 put('X51 위키 年表 社名変更(1950년 뒤)인데 회사 이름이 든 노선의 line_period 이름 행 경계가 없음',k53,60,lvl='warn')
 # ---- 9회차 M: 빠진 역·구간 전수 대조 (K100–K102). K28 두 목록과 위키 노선도의 연도 없는 폐역 행을 수록 규칙·판정표로 걸러 남는 것만 낸다
@@ -1394,10 +1414,10 @@ for sid,nm_,l_,yb,ye in nomatch:
     if j is None:k100.append((sid,nm_,l_,yb,ye));continue
     k100c[j[0]]+=1;k100a.append((sid,nm_,l_,yb,ye)+tuple(j))
     if j[0]=='근거 부족':k100w.append((sid,nm_,l_,yb,ye,j[1]))
-put('K100 N05 역 기록(1950년 뒤)이 노드·열람 전용·수록 규칙·판정표 어디에도 없음',k100,400,lvl='err')
-put('K100 N05 역 기록(1950년 뒤) 판정 근거 부족(남은 것, 판정표)',k100w,60,lvl='warn')
-put('K100 N05 역 기록(1950년 뒤) 판정 갈래별 건수',sorted(k100c.items()),20)
-put('K100 N05 역 기록(1950년 뒤) 판정 전체(참고)',k100a,20)
+put('K100a N05 역 기록(1950년 뒤)이 노드·열람 전용·수록 규칙·판정표 어디에도 없음',k100,400,lvl='err')
+put('K100b N05 역 기록(1950년 뒤) 판정 근거 부족(남은 것, 판정표)',k100w,60,lvl='warn')
+put('K100c N05 역 기록(1950년 뒤) 판정 갈래별 건수',sorted(k100c.items()),20)
+put('K100d N05 역 기록(1950년 뒤) 판정 전체(참고)',k100a,20)
 # K101: 위키 노선도의 1950년 뒤 폐역 행(K28) — 같은 이름 노드·열람 전용 역이 그 노선 노드 15km 안에 있으면(노선도에 그려진 이웃 노선 역) 있는 것으로 본다
 def m_near_line(l,ids,km=15.0):
     pts_=[pos[x] for x in rnodes[l] if x in pos]
@@ -1442,7 +1462,7 @@ for l in sorted(LDOC):
         if cy and cy>=FY:
             if t_:
                 k101c[t_['verdict']]+=1
-                if t_['verdict']=='근거 부족':k101w.append((ln(l),m_.group(1),cy,r['t'][:30],t_['why'][:60]))
+                if t_['verdict']=='근거 부족':k101w.append((l,ln(l),m_.group(1),cy,r['t'][:30],t_['why'][:60]))
                 continue
             if hit:
                 k101c['앞 회차 열람 전용 뺌 사유' if hit=='drop_stop' else '같은 이름 이웃 노선 역']+=1;k101n.append((ln(l),m_.group(1),cy,hit));continue
@@ -1455,7 +1475,7 @@ for l in sorted(LDOC):
             # K102: 연도 없는 폐역 행인데 그 노선 15km 안 N05 기록(1950년 뒤, 규칙·판정표로 걸러지지 않은 것)이 같은 이름
             if hit or t_:
                 # 추가 대기(근거는 있으나 손 행을 아직 못 넣음)도 근거 부족과 같이 경고로 남긴다 (12회차 M)
-                if t_ and t_['verdict'] in ('근거 부족','추가 대기'):k101w.append((ln(l),m_.group(1),None,r['t'][:30],(t_['verdict']+': '+t_['why'])[:60]))
+                if t_ and t_['verdict'] in ('근거 부족','추가 대기'):k101w.append((l,ln(l),m_.group(1),None,r['t'][:30],(t_['verdict']+': '+t_['why'])[:60]))
                 # 같은 이름 이웃 역으로만 넘긴 행(판정표 없음)도 대기열로 남긴다. 이름만 같은 다른 역(市役所前 같은 흔한 이름)이 섞일 수 있다
                 if hit and not t_:K102H.append(dict(line=l,line_ja=ln(l),name=m_.group(1),row=r['t'],doc=LDOC[l]['title'],hit=hit))
                 continue
@@ -1464,18 +1484,18 @@ for l in sorted(LDOC):
             ev=[s_ for s_ in ev if not m_rule(s_,NS[s_]) or m_rule(s_,NS[s_])[0]=='근거 부족']
             if ev:k102.append((l,ln(l),m_.group(1),r['t'][:30],ev[:3]))
             else:k102n.append((ln(l),m_.group(1),r['t'][:30]));K102Q.append(dict(line=l,line_ja=ln(l),name=m_.group(1),row=r['t'],doc=LDOC[l]['title'],nodes=[]))
-put('K101 위키 노선도 폐역(1950년 뒤 폐지)이 DB·열람 전용·이웃 노선 역·판정표 어디에도 없음',k101,40,lvl='err')
-put('K101 위키 노선도 폐역 판정 근거 부족(남은 것, 판정표)',k101w,60,lvl='warn')
-put('K101 위키 노선도 폐역 판정 갈래별 건수',sorted(k101c.items()),20)
-put('K101 위키 노선도 폐역을 같은 이름 이웃 노선 역·앞 회차 판정으로 본 행(참고, 이름만 같은 다른 역이 섞일 수 있어 판정표로 뒤집음)',k101n,60)
-put('K102 위키 노선도 연도 없는 폐역 행인데 N05에 1950년 뒤 같은 이름 기록(그 노선 15km 안)이 있고 DB·열람 전용·판정표에 없음',k102,40,lvl='err')
+put('K101a 위키 노선도 폐역(1950년 뒤 폐지)이 DB·열람 전용·이웃 노선 역·판정표 어디에도 없음',k101,40,lvl='err')
+put('K101b 위키 노선도 폐역 판정 근거 부족(남은 것, 판정표)',k101w,60,lvl='warn')
+put('K101c 위키 노선도 폐역 판정 갈래별 건수',sorted(k101c.items()),20)
+put('K101d 위키 노선도 폐역을 같은 이름 이웃 노선 역·앞 회차 판정으로 본 행(참고, 이름만 같은 다른 역이 섞일 수 있어 판정표로 뒤집음)',k101n,60)
+put('K102a 위키 노선도 연도 없는 폐역 행인데 N05에 1950년 뒤 같은 이름 기록(그 노선 15km 안)이 있고 DB·열람 전용·판정표에 없음',k102,40,lvl='err')
 # 참고 목록이던 것을 오류로 올린다. 판정 없이 보고서에만 쌓인 행에서 빠진 폐역 85곳(志度線 出晴·東田町 등)과 西鉄 甘木線 渕ノ上 등이 나왔다.
 # 행마다 판정표(missing_reviewed.json wiki: 정상·근거 부족)나 DB 행(archive_fix _noyear로 날짜를 준 열람 전용 역)이 있어야 한다 (12회차 M 2026-11-18)
-put('K102 위키 노선도 연도 없는 폐역 행이 DB·열람 전용·판정표 어디에도 없음(N05·DB 근거 없음)',k102n,40,lvl='err')
+put('K102b 위키 노선도 연도 없는 폐역 행이 DB·열람 전용·판정표 어디에도 없음(N05·DB 근거 없음)',k102n,40,lvl='err')
 # 조사 대기열: 판정표(missing_reviewed wiki)에도 DB에도 없는 연도 없는 폐역 행 전부 (12회차 2026-11-18)
 json.dump(K102Q,open(os.path.join(B,'k102_queue.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
 json.dump(K102H,open(os.path.join(B,'k102_hit_queue.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
-put('K102 위키 노선도 연도 없는 폐역 행을 같은 이름 이웃 역으로만 넘긴 것(판정표 없음, 참고)',[(x['line_ja'],x['name'],x['hit']) for x in K102H],40)
+put('K102c 위키 노선도 연도 없는 폐역 행을 같은 이름 이웃 역으로만 넘긴 것(판정표 없음, 참고)',[(x['line_ja'],x['name'],x['hit']) for x in K102H],40)
 # ---- K103 노선째 빠진 것: 위키 「日本の廃止鉄道路線一覧」의 항목이 DB 노선·열람 전용 노선·계통 이름이나 판정표(missing_reviewed lines)에 없음 (12회차 M 2026-11-18)
 # N05는 1950년 뒤 폐선의 닫힌 목록이 아니었다(北陸鉄道金沢市内線이 N05에도 DB에도 없음, 名鉄安城支線은 西尾線 묶음으로 넘어감). 노선 단위로 독립 목록과 대조한다.
 # 수록 밖 유형(DESIGN §4.1: 馬車鉄道·人車軌道·森林鉄道·専用線·貨物線·簡易軌道·無軌条電車 등)은 규칙으로 거른다. 판정이 다 붙기 전이라 지금은 경고다
@@ -1520,9 +1540,9 @@ if _al:
         K103Q.append(dict(pref=_pref,title=_ti,line=_ln.strip()))
     json.dump(K103Q,open(os.path.join(B,'k103_queue.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
 # 판정이 다 붙어(12회차 M, 갈래 셋) 판정 없는 항목은 오류다. 근거 부족·추가 대기는 재조사 대상이라 경고로 남긴다
-put('K103 위키 폐선 목록 항목이 DB·열람 전용·판정표에 없음(노선째 빠졌을 수 있음)',[(x['pref'],x['title'],x['line'][:60]) for x in K103Q],60,lvl='err')
-put('K103 위키 폐선 목록 판정이 근거 부족·추가 대기(재조사 중)',K103W,60,lvl='warn')
-put('K103 위키 폐선 목록 판정 갈래별 건수',sorted(k103c.items()),20)
+put('K103a 위키 폐선 목록 항목이 DB·열람 전용·판정표에 없음(노선째 빠졌을 수 있음)',[(x['pref'],x['title'],x['line'][:60]) for x in K103Q],60,lvl='err')
+put('K103b 위키 폐선 목록 판정이 근거 부족·추가 대기(재조사 중)',K103W,60,lvl='warn')
+put('K103c 위키 폐선 목록 판정 갈래별 건수',sorted(k103c.items()),20)
 # ---- K104 열람 전용 역의 이름 열쇠 읽기가 다른 곳 같은 이름 역의 읽기 (13회차 2026-11-19 사용자 지적: 「한자가 같다고 같은 읽기를 붙이지 말 것」) ----
 # 읽기가 행 자신의 근거(archive_fix _add·이름@노선·이름 행)나 그 역 위키 문서가 아니라 이름만 맞춘 열쇠(손 읽기 표 node:이름·station_database)에서 왔는데,
 # 같은 이름의 노드가 그 역 노선에 서지 않고 앞뒤 역에서 5 km 밖에만 있으면 그 노드 읽기를 빌려 온 것일 수 있다. 생성기(gen_extra)가 막으므로 0이어야 한다
@@ -1666,8 +1686,8 @@ for f_,ats_ in sorted(_pairs178.items(),key=lambda kv:sorted(kv[0])):
         # 문장에 갈아타는 역 이름도 있어야 한다(노선 이름만 스친 문장을 줄임)
         st_={re.sub(r'（旧）$','',t_) for t_ in ats_}
         hit=[s_.strip()[:90] for s_ in _sents178(x_) if _K178P.search(s_) and any(t_ in s_ for t_ in nm_) and any(t_ in s_ for t_ in st_) and not _K178N.search(s_) and not (re.search(r'貨車|貨物',s_) and not re.search(r'旅客|列車|電車|気動車|特急|急行|快速',s_))]
-        if hit:rows.append((ln(x_),ln(y_),sorted(ats_)[:2],(LDOC.get(x_) or {}).get('title'),hit[0]));break
-put('K178 다른 노드 환승뿐인 두 노선의 위키 문서에 상대 노선과 직통·乗り入れ 문장(THROUGH 근거 후보)',rows,80,lvl='warn')
+        if hit:rows.append((x_,y_,ln(x_),ln(y_),sorted(ats_)[:2],(LDOC.get(x_) or {}).get('title'),hit[0]));break
+put('K178a 다른 노드 환승뿐인 두 노선의 위키 문서에 상대 노선과 직통·乗り入れ 문장(THROUGH 근거 후보)',rows,80,lvl='warn')
 # K178 같은 노드·같은 사업자·같은 궤간 두 노선이 기간 내내 환승뿐이고 선로 연결 근거(junction·track_link)가 하나도 없음 (4회차 kinki_2-012 西宮北口). 위키 노선도 BS에 ABZ·연결선이 있는지 볼 확인 목록
 _LTYPE178=dict(m.execute('select id,type from line').fetchall())
 _LG178=collections.defaultdict(set)
@@ -1682,7 +1702,7 @@ for rid_,x_,ol_,on_ in m.execute("select distinct l.route_id,s.node_id,l.other_l
     # 지하철끼리는 층이 달라 만나는 역이 많다(선로 연결 없음이 보통). 지상 철도·노면전차만 본다
     if _LTYPE178.get(la_)=='subway' or _LTYPE178.get(ol_)=='subway':continue
     rows.append((ln(la_),ln(ol_),nn(x_),x_))
-put('K178 같은 노드·같은 사업자·같은 궤간 두 노선이 환승뿐이고 선로 연결 근거가 없음(확인 목록)',sorted(set(rows)),60,lvl='warn')
+put('K178b 같은 노드·같은 사업자·같은 궤간 두 노선이 환승뿐이고 선로 연결 근거가 없음(확인 목록)',sorted(set(rows)),60,lvl='warn')
 # K179 지금 영업 계통의 역별 누적 km(첫 맞는 역 기준)가 노리츠부시 역 km와 0.1 km 넘게 다름 (4회차 chubu_1-012 遠州 e_010518). km_fix로 근거를 채택한 칸 뒤는 그 역을 새 기준으로 잰다
 _KF179={frozenset((x['a'],x['b'])) for x in OVR('km_fix.json') if isinstance(x,dict) and x.get('a') and x.get('b')}
 _cur179={}
@@ -1814,8 +1834,8 @@ for o_,ls_ in _OPL194.items():
                 for b_ in got[i_+1:]:
                     f_=frozenset((a_,b_))
                     if f_ in _TRK194 or f_ in _TSP194 or not _meet194(a_,b_):continue
-                    rows.append((ln(a_),ln(b_),t_,l2.strip()[:90]))
-put('K194g 노면전차 系統 줄이 만나는 두 노선을 함께 지나는데 선로 연결·운행 계통표 행이 없음(확인 목록)',sorted({r_[:2]+r_[2:3]:r_ for r_ in rows}.values()),60,lvl='warn')
+                    rows.append((a_,b_,ln(a_),ln(b_),t_,l2.strip()[:90]))
+put('K194g 노면전차 系統 줄이 만나는 두 노선을 함께 지나는데 선로 연결·운행 계통표 행이 없음(확인 목록)',sorted({(r_[0],r_[1],r_[4]):r_ for r_ in rows}.values()),60,lvl='warn')
 # ==== 11회차 S3 스위치백 직통 표식 (판 2026-11-16.4) ====
 # 끝 역 이어짐의 선형 각(K68과 같은 잼: 이 계통이 끝 역으로 들어오는 칸과 상대 계통 다음 역 쪽 칸의 시작 방향, 곧게 이어지면 180°)
 # K196 스위치백 표식(route_link_reverse)이 걸린 선 이어짐인데 선형 각이 기준 미만(되돌아감)이 아님. 옛 역 자리 배선을 노드가 담지 못한 곳(塩尻 1982 전)이 남는다(확인 목록)
@@ -1859,12 +1879,22 @@ for k in m.execute("select route_id,seq,other_line_id,other_node,next_stop_node,
 put('K196 스위치백 표식(route_link_reverse) 끝 역 이어짐의 선형 각이 되돌아가는 각이 아님(옛 역 배선, 확인 목록)',rows196,40,lvl='warn')
 put('K197 되돌아가는 끝 역 이어짐(선형 각 기준 미만)인데 근거 표에 스위치백 직통 판정(THROUGH reverse 칸)이 없음(확인 목록)',sorted(rows197.values()),80,lvl='warn')
 for v in R.values():v.setdefault('lvl','report')
-put('판정 자료 없음(보고서·로컬 원자료가 없어 건너뛴 검사)',NODATA,20,lvl='warn')
+NODATA_KEY='E20'
+put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 원자료가 없어 건너뛴 검사)',NODATA,20,lvl='warn')
+NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]
+put('E21 행에 ID가 없는 오류·경고 항목(회귀 대조가 지적 대상을 못 따라감: 행 머리에 ID를 둘 것)',list(NOID),40,lvl='warn')
 # 다 돈 뒤에 한 번만 쓴다(임시 파일 → 바꿔치기). 전에는 중간에 5번 써서 도중에 죽으면 반쯤 찬 audit_ext.json이 남았다 (9회차 R4A-18)
 _out=os.path.join(B,'audit_ext.json')
 json.dump(R,open(_out+'.tmp','w',encoding='utf-8'),ensure_ascii=False,indent=0);os.replace(_out+'.tmp',_out)
-print({k:v['n'] for k,v in R.items() if v['lvl'] in('err','warn')})
+print({k+' '+v['title']:v['n'] for k,v in R.items() if v['lvl'] in('err','warn')})
 err={k:v['n'] for k,v in R.items() if v['n'] and v['lvl']=='err'};warn={k:v['n'] for k,v in R.items() if v['n'] and v['lvl']=='warn'}
+rep={k:v['n'] for k,v in R.items() if v['n'] and v['lvl']=='report'}
 STRICT=os.environ.get('NORIORI_AUDIT_STRICT')=='1'
-print(f"audit_ext 오류 {len(err)}항목 {sum(err.values())}건, 경고 {len(warn)}항목 {sum(warn.values())}건 ({'엄격' if STRICT else '보고만'}, 원자료 차이 보고 항목은 세지 않음)")
-if STRICT and err:sys.exit(1)
+# 건수 기준선 (10회차 R4A-02). 보고(report) 단계는 오류·경고 합계 밖이라 현행 원자료 대조(SD·N02·노리츠부시 표)가 늘어도 아무도 몰랐다.
+# 경고와 보고 항목의 건수를 기준선 파일(tools/baseline.py)에 두고 어느 항목이든 늘면 엄격 빌드가 멈춘다. 원자료 스냅샷은 data/sources.lock이 묶으므로
+# (all.sh가 생성 앞에서 대조) 건수는 DB가 바뀔 때만 움직인다. 원자료를 새로 받아 늘었으면 까닭을 확인하고 NORIORI_AUDIT_REBASE=1로 다시 적는다.
+# 「판정 자료 없음」은 로컬 자료가 있고 없음에 따라 달라 세지 않는다
+import baseline
+_up=baseline.check('audit_ext',{k:(n,R[k]['title']) for k,n in list(warn.items())+list(rep.items()) if k!=NODATA_KEY},STRICT,'audit_ext 경고·보고')
+print(f"audit_ext 오류 {len(err)}항목 {sum(err.values())}건, 경고 {len(warn)}항목 {sum(warn.values())}건, 원자료 차이 보고 {len(rep)}항목 {sum(rep.values())}건"+(f", 기준선보다 늘어난 {len(_up)}항목" if _up else '')+f" ({'엄격' if STRICT else '보고만'})")
+if STRICT and (err or _up):sys.exit(1)

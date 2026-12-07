@@ -3,11 +3,13 @@ import 'dart:io';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 /// 계통 한정 이름·표식(names.name_route·stop_mark_route)은 그 계통 화면에만 나온다. 판이 없으면 건너뛴다.
 void main() {
   final master = File('../../build/master.sqlite');
   final names = File('../../build/names.sqlite');
-  final skip = master.existsSync() && names.existsSync() ? null : '판이 없다';
+  final skip = needsPack([master, names], '판이 없다');
   const line = 'l_fukuchiyama_line';
   const port = 'r_fukuchiyama_line_tsukaguchi_amagasakiko';
   late UserDb db;

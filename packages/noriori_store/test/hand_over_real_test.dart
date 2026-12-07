@@ -4,10 +4,12 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
+import 'support.dart';
+
 /// 이관 구간 B안 2단계를 실제 판으로 본다 (DESIGN §8.0.1). 北陸本線의 敦賀 아래는 2024-03-16에 ハピラインふくい線으로 넘어갔다.
 void main() {
   final master = File('../../build/master.sqlite');
-  final skip = master.existsSync() ? null : '판이 없다';
+  final skip = needsPack([master], '판이 없다');
   const route = 'r_hokuriku_main_line';
 
   late UserDb db;

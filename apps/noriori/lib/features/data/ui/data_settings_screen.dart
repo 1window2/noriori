@@ -111,6 +111,11 @@ class DataSettingsScreen extends ConsumerWidget {
               trailing: spinner(kind),
               onTap: () => _export(context, ref, kind),
             ),
+          // 내보낸 백업 파일을 남에게 보낼 수 있다. 무엇이 들어 있는지 적어 둔다 (보안 점검 S10)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            child: Text(t.exportBackupContains, style: Theme.of(context).textTheme.bodySmall),
+          ),
           const ImportedFilesSection(),
           ListTile(
             title: Text(context.t.importing.title),

@@ -178,6 +178,9 @@ class Translations$start$ko {
 	/// ko: '기록은 안전. 잠시 뒤 재시도'
 	String get retryBody => '기록은 안전. 잠시 뒤 재시도';
 
+	/// ko: '계속 실패하면 앱 업데이트 확인'
+	String get retryHint => '계속 실패하면 앱 업데이트 확인';
+
 	/// ko: '기록 파일 손상'
 	String get restoreTitle => '기록 파일 손상';
 
@@ -195,6 +198,12 @@ class Translations$start$ko {
 
 	/// ko: '복원하기'
 	String get restoreAction => '복원하기';
+
+	/// ko: '자세히'
+	String get details => '자세히';
+
+	/// ko: '코드 $code'
+	String errorCode({required Object code}) => '코드 ${code}';
 }
 
 // Path: map
@@ -984,6 +993,9 @@ class Translations$data$ko {
 
 	/// ko: '모든 기록을 파일 하나로 내보내기'
 	String get exportBackupHint => '모든 기록을 파일 하나로 내보내기';
+
+	/// ko: '공유 전 확인: 백업 파일에는 메모·삭제한 기록·가져온 CSV 원문·기기 식별자 포함'
+	String get exportBackupContains => '공유 전 확인: 백업 파일에는 메모·삭제한 기록·가져온 CSV 원문·기기 식별자 포함';
 
 	/// ko: '파일에서 복원'
 	String get restoreFile => '파일에서 복원';
@@ -2075,6 +2087,9 @@ class Translations$data$preview$ko {
 
 	/// ko: '바뀌는 기록 없음'
 	String get none => '바뀌는 기록 없음';
+
+	/// ko: '처음 보는 기기의 기록 포함'
+	String get unseenDevice => '처음 보는 기기의 기록 포함';
 }
 
 // Path: sources.n02
@@ -2330,12 +2345,15 @@ extension on Translations {
 			'start.updateBody' => '더 새로운 앱에서 저장된 기록. 기록은 안전하게 보관 중',
 			'start.retryTitle' => '기록 열기 실패',
 			'start.retryBody' => '기록은 안전. 잠시 뒤 재시도',
+			'start.retryHint' => '계속 실패하면 앱 업데이트 확인',
 			'start.restoreTitle' => '기록 파일 손상',
 			'start.restoreBody' => '손상된 파일은 보관됨. 백업에서 복원 가능',
 			'start.retry' => '다시 시도',
 			'start.noSpaceTitle' => '저장 공간 부족',
 			'start.noSpaceBody' => '기록은 안전. 공간 확보 뒤 재시도',
 			'start.restoreAction' => '복원하기',
+			'start.details' => '자세히',
+			'start.errorCode' => ({required Object code}) => '코드 ${code}',
 			'map.soloOff' => '모든 노선 보기',
 			'map.add' => '기록',
 			'map.search' => '노선이나 역 찾기',
@@ -2606,6 +2624,7 @@ extension on Translations {
 			'data.exportFailed' => '내보내기 실패',
 			'data.exportBackup' => '백업 파일 내보내기',
 			'data.exportBackupHint' => '모든 기록을 파일 하나로 내보내기',
+			'data.exportBackupContains' => '공유 전 확인: 백업 파일에는 메모·삭제한 기록·가져온 CSV 원문·기기 식별자 포함',
 			'data.restoreFile' => '파일에서 복원',
 			'data.restoreFileHint' => '내보낸 백업 파일 선택',
 			'data.preview.title' => '병합 전 확인',
@@ -2628,6 +2647,7 @@ extension on Translations {
 			'data.preview.change' => ({required Object field, required Object before, required Object after}) => '${field}: ${before} → ${after}',
 			'data.preview.noDate' => '날짜 모름',
 			'data.preview.none' => '바뀌는 기록 없음',
+			'data.preview.unseenDevice' => '처음 보는 기기의 기록 포함',
 			'data.unsaved' => '병합 전 기록 저장 실패 · 기록 변경 없음',
 			'data.reverted' => '되돌림 완료',
 			'data.snapshots' => '병합 전 기록',
@@ -2826,13 +2846,13 @@ extension on Translations {
 			'journey.choose' => '고르기',
 			'journey.save' => '기록하기',
 			'journey.none' => '이어지는 경로 없음',
+			_ => null,
+		} ?? switch (path) {
 			'journey.stationHint' => '역 이름',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 저장', ), 
 			'years.title' => '연도별',
 			'years.activity' => '활동',
 			'years.distance' => '거리',
-			_ => null,
-		} ?? switch (path) {
 			'years.count' => '기록 수',
 			'years.fresh' => '새 구간',
 			'years.busiest' => '가장 많이 탄 해',

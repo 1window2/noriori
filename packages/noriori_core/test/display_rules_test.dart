@@ -79,7 +79,7 @@ Network companies() => Network(
               operatorId: operator,
               lineageId: line,
               carryoverGroup: line,
-              period: const NetPeriod(fromLo: '1900-01-01', fromHi: '1900-01-01'),
+              period: const NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),
             ),
         ],
         lives: const [],
@@ -134,7 +134,7 @@ void main() {
           operatorId: operator,
           lineageId: line,
           carryoverGroup: line,
-          period: NetPeriod(fromLo: from, fromHi: from, toLo: to, toHi: to),
+          period: NetPeriod.fromRow(fromLo: from, fromHi: from, toLo: to ?? DateSpan.maxDate, toHi: to ?? DateSpan.maxDate),
         );
     final kobe = DisplayRules(
       Network(
@@ -1062,7 +1062,7 @@ void main() {
   group('병주 끝 이름표 (사용자 결정 2026-12-01)', () {
     // 상대 노선 p: 계통 rp의 x–a–b, 이 노선 me는 a–b–c를 지난다
     Network net({String? pEnd, List<NetLife>? lives}) {
-      NetPeriod from(String lo, [String? to]) => NetPeriod(fromLo: lo, fromHi: lo, toLo: to ?? DateSpan.maxDate, toHi: to ?? DateSpan.maxDate);
+      NetPeriod from(String lo, [String? to]) => NetPeriod.fromRow(fromLo: lo, fromHi: lo, toLo: to ?? DateSpan.maxDate, toHi: to ?? DateSpan.maxDate);
       return Network(NetworkData(
         routes: const [NetRoute(id: 'rp', lineId: 'p', role: 'main', fromNode: 'a', toNode: 'b', closed: false)],
         edges: const [NetEdge(id: 'ab', n: 1, from: 'a', to: 'b', meters: 1000)],
@@ -1145,9 +1145,9 @@ void main() {
 
     test('운휴 상대는 운휴에 들어가기 전날의 이어짐이다', () {
       const lives = [
-        NetLife(edgeId: 'ab', suspended: false, period: NetPeriod(fromLo: '1950-01-01', fromHi: '1950-01-01', toLo: '1995-01-17', toHi: '1995-01-17')),
-        NetLife(edgeId: 'ab', suspended: true, period: NetPeriod(fromLo: '1995-01-17', fromHi: '1995-01-17', toLo: '1995-08-13', toHi: '1995-08-13')),
-        NetLife(edgeId: 'ab', suspended: false, period: NetPeriod(fromLo: '1995-08-13', fromHi: '1995-08-13', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate)),
+        NetLife(edgeId: 'ab', suspended: false, period: NetPeriod.fromRow(fromLo: '1950-01-01', fromHi: '1950-01-01', toLo: '1995-01-17', toHi: '1995-01-17')),
+        NetLife(edgeId: 'ab', suspended: true, period: NetPeriod.fromRow(fromLo: '1995-01-17', fromHi: '1995-01-17', toLo: '1995-08-13', toHi: '1995-08-13')),
+        NetLife(edgeId: 'ab', suspended: false, period: NetPeriod.fromRow(fromLo: '1995-08-13', fromHi: '1995-08-13', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate)),
       ];
       final end = ends(net(lives: lives), [next('q', to: '1995-01-17'), next('q', from: '1995-08-13')], date: '1995-05-15').single;
       expect((names(end), end.item.gone, end.item.suspended), ('q', true, true));
@@ -1283,7 +1283,7 @@ void main() {
               operatorId: line == 'me' ? 'a' : 'b',
               lineageId: line == 'me' ? 'me' : 'shared',
               carryoverGroup: line,
-              period: const NetPeriod(fromLo: '1900-01-01', fromHi: '1900-01-01'),
+              period: const NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),
             ),
         ],
         lives: const [],
@@ -1319,7 +1319,7 @@ void main() {
                   operatorId: line == 'me' ? 'a' : 'b',
                   lineageId: line == 'me' ? 'me' : (line == 'old' ? oldLineage : 'shared'),
                   carryoverGroup: line,
-                  period: const NetPeriod(fromLo: '1900-01-01', fromHi: '1900-01-01'),
+                  period: const NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),
                 ),
             ],
             lives: const [],
@@ -1466,11 +1466,11 @@ void main() {
         routeEdges: [],
         stops: [],
         attrs: [
-          NetAttr(edgeId: 'e1', lineId: 'isumi', operatorId: 'o', lineageId: 'isumi', carryoverGroup: 'isumi', period: NetPeriod(fromLo: '1988-03-24', fromHi: '1988-03-24')),
+          NetAttr(edgeId: 'e1', lineId: 'isumi', operatorId: 'o', lineageId: 'isumi', carryoverGroup: 'isumi', period: NetPeriod.fromRow(fromLo: '1988-03-24', fromHi: '1988-03-24', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate)),
         ],
         lives: [
-          NetLife(edgeId: 'e1', suspended: false, period: NetPeriod(fromLo: '1988-03-24', fromHi: '1988-03-24', toLo: '2024-10-05', toHi: '2024-10-05')),
-          NetLife(edgeId: 'e1', suspended: true, period: NetPeriod(fromLo: '2024-10-05', fromHi: '2024-10-05')),
+          NetLife(edgeId: 'e1', suspended: false, period: NetPeriod.fromRow(fromLo: '1988-03-24', fromHi: '1988-03-24', toLo: '2024-10-05', toHi: '2024-10-05')),
+          NetLife(edgeId: 'e1', suspended: true, period: NetPeriod.fromRow(fromLo: '2024-10-05', fromHi: '2024-10-05', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate)),
         ],
         units: [],
         publicNodes: {},

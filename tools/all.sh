@@ -7,6 +7,8 @@ cd "$(dirname "$0")/.."
 # 보정 파일 열쇠 겹침(뒤 값이 앞 값을 소리 없이 덮음)을 먼저 막는다
 python3 -I tools/check_override_keys.py
 python3 -I tools/check_names.py
+# 스키마 선언(tools/schema.py)에서 만드는 Dart 파일과 DESIGN의 표 목록이 선언과 같은지 본다. 다르면 여기서 멈춘다 (10회차 A06)
+python3 -I tools/schema.py --check
 # NORIORI_SKIP_GEN=1이면 생성 단계를 건너뛰고 지금 data/source로 컴파일부터 한다. 컴파일 단계에서만 읽는 보정(source_patch·stop_dates·hand_tables 등)만 바꿨을 때 쓴다.
 # 생성기가 읽는 보정(이름·읽기·역 삽입 등)을 바꿨으면 생성부터 돌린다
 if [ -z "$NORIORI_SKIP_GEN" ] && [ -f data/imports/noritsubushi/lines.json ]; then
@@ -14,6 +16,9 @@ if [ -z "$NORIORI_SKIP_GEN" ] && [ -f data/imports/noritsubushi/lines.json ]; th
   export NORIORI_GEN=1
   # 이 빌드가 생성을 돌렸다는 표시. audit_db가 생성기의 읽기 기록(data/candidates/override_read_*.json)을 이 빌드 것으로 믿고 읽는다 (K226)
   export NORIORI_GEN_RAN=1
+  # 원자료 스냅샷이 잠금(data/sources.lock)과 같은지 생성 앞에서 본다. 바뀌었거나 사라졌거나 새로 생긴 파일이 있으면 멈춘다.
+  # 일부러 새로 받은 것이면 python3 -I tools/lock_sources.py로 잠금을 먼저 고쳐 적는다 (10회차 S11)
+  python3 -I tools/lock_sources.py --check
   python3 -I tools/n02_stations.py
   python3 -I tools/gen_renames.py
   python3 -I tools/gen_old.py | cut -c1-200
@@ -28,18 +33,22 @@ if [ -z "$NORIORI_SKIP_GEN" ] && [ -f data/imports/noritsubushi/lines.json ]; th
   _wy2=$(shasum -a 256 data/candidates/wiki_years.json 2>/dev/null | cut -d' ' -f1)
   if [ "$_wy1" != "$_wy2" ]; then GEN_NOT_CONVERGED=1; echo '[실패] 생성 반복이 수렴하지 않았습니다: 2번째 gen_wiki의 wiki_years.json이 2번째 gen_source가 읽은 것과 다릅니다'; fi
   python3 -I tools/gen_extra.py | cut -c1-300
-  # 오버라이드가 번호로 가리키는 edge를 새 번호로 옮긴다. 새 ID 모드에서는 노드 ID가 내부 키라 건너뛴다
-  if [ -z "$NORIORI_NEW_IDS" ]; then python3 -I tools/remap_edges.py; fi
+  # 오버라이드가 번호로 가리키는 edge를 새 번호로 옮긴다. 새 ID 모드에서도 표에 있는 노드는 공개 ID라 그대로 옮긴다(새 노드가 끼어 키가 사라진 edge는 멈춰 알린다) (10회차 F1)
+  python3 -I tools/remap_edges.py
   python3 -I tools/lock_sources.py
   # 선형은 구간의 현행 여부와 폐지 연도가 필요해 한 번 컴파일한 뒤에 찾는다
   python3 -I tools/compile.py >/dev/null
   # gen_source가 data/source를 비우므로 영어 이름은 여기서 다시 만든다
   python3 -I tools/gen_en_names.py | tail -1 | cut -c1-200
   python3 -I tools/gen_geometry.py | tail -1 | cut -c1-400
+  # 무엇으로 data/source를 만들었는지 적는다. 생성 없이 도는 빌드(CI·NORIORI_SKIP_GEN)가 아래에서 대조한다 (10회차 A03)
+  python3 -I tools/gen_stamp.py --write
   unset NORIORI_GEN
 else
   if [ -n "$NORIORI_SKIP_GEN" ]; then echo 'NORIORI_SKIP_GEN: 생성 단계를 건너뛰고 지금 data/source를 컴파일하고 검증합니다'
   else echo 'data/imports가 없어 생성 단계를 건너뜁니다. data/source를 컴파일하고 검증만 합니다'; fi
+  # 생성을 돌리지 않으므로 저장소의 data/source가 마지막 생성 결과 그대로인지 지문으로 본다 (tools/gen_stamp.py)
+  python3 -I tools/gen_stamp.py --check
 fi
 python3 -I tools/compile.py | tail -1 | cut -c1-420
 if command -v tippecanoe >/dev/null; then

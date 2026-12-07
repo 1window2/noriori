@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/pills.dart';
+import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/stats_controller.dart';
 
@@ -99,6 +100,7 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
                             for (final stat in stats)
                               () {
                                 final bar = _Bar(
+                                  label: '${context.t.stats.yearLabel(year: stat.year)}, ${_label(stat)}',
                                   stat: stat,
                                   ratio: top == 0 ? 0 : _value(stat) / top,
                                   selected: stat.year == current.year,
@@ -142,8 +144,10 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
 }
 
 class _Bar extends StatelessWidget {
-  const _Bar({required this.stat, required this.ratio, required this.selected, required this.onTap});
+  const _Bar({required this.label, required this.stat, required this.ratio, required this.selected, required this.onTap});
 
+  /// 읽는 글. 해와 그 해의 값이다. 막대 높이만으로는 값을 알 수 없다 (9회차 4차 점검 R4B-17)
+  final String label;
   final YearStat stat;
   final double ratio;
   final bool selected;
@@ -153,7 +157,11 @@ class _Bar extends StatelessWidget {
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
-    return InkWell(
+    return TapSemantics(
+      label: label,
+      selected: selected,
+      onTap: onTap,
+      child: InkWell(
       onTap: onTap,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.end,
@@ -176,6 +184,7 @@ class _Bar extends StatelessWidget {
           ),
           Text('${stat.year % 100}'.padLeft(2, '0'), style: text.labelSmall?.copyWith(color: tokens.textMuted)),
         ],
+      ),
       ),
     );
   }

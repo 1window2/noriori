@@ -6136,7 +6136,6 @@
    }
   ],
   "note": "끝난 계통. FORMAT의 closed는 순환 표시라 false 유지, 끝남은 마지막 판 to(2015-03-14)로 표현. 이후 날짜는 s_hokuriku_shinkansen.",
-  "ended": true,
   "name_history": [
    {
     "ja": "長野行新幹線",

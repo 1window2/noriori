@@ -1,12 +1,7 @@
 import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
-const ongoing = NetPeriod(
-  fromLo: '1900-01-01',
-  fromHi: '1900-01-01',
-  toLo: DateSpan.maxDate,
-  toHi: DateSpan.maxDate,
-);
+const ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
 NetStop _stop(String routeId, int seq, String node) => NetStop(
       routeId: routeId,
@@ -34,8 +29,7 @@ NetUnit _unit(int n, String edge, String line, int meters) => NetUnit(
       edgeId: edge,
       meters: meters,
       normal: true,
-      dateLo: '1900-01-01',
-      dateHi: DateSpan.maxDate,
+      period: const NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),
     );
 
 const _r1 = [NetServicePart(routeId: 'r1', from: 'a', to: 'd')];
@@ -51,16 +45,14 @@ NetService _service({bool withStops = true}) => NetService(
       closed: false,
       editions: [
         NetServiceEdition(
-          validFrom: '1985-09-30',
-          validTo: '1986-03-03',
           parts: _r1,
           stops: withStops ? const {'a', 'c', 'd'} : null,
+          period: const NetPeriod.fromRow(fromLo: '1985-09-30', fromHi: '1985-09-30', toLo: '1986-03-03', toHi: '1986-03-03'),
         ),
         NetServiceEdition(
-          validFrom: '1986-03-03',
-          validTo: 'ongoing',
           parts: _r12,
           stops: withStops ? const {'a', 'c', 'f'} : null,
+          period: const NetPeriod.fromRow(fromLo: '1986-03-03', fromHi: '1986-03-03', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),
         ),
       ],
     );
@@ -213,8 +205,8 @@ void main() {
   });
 
   test('날짜를 모르는데 이설 구간이 있으면 판의 마지막 날 선형으로 행을 그린다 (嵯峨野線)', () {
-    const before = NetPeriod(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2000-01-01', toHi: '2000-01-01');
-    const after = NetPeriod(fromLo: '2000-01-01', fromHi: '2000-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+    const before = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '2000-01-01', toHi: '2000-01-01');
+    const after = NetPeriod.fromRow(fromLo: '2000-01-01', fromHi: '2000-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
     const moved = NetService(id: 'm', closed: false, editions: [
       NetServiceEdition(parts: [NetServicePart(routeId: 'r', from: 'a', to: 'c')]),
     ]);
@@ -254,5 +246,31 @@ void main() {
     expect(nodes(splitter.stops(moved, null)), ['a', 'x', 'b', 'c']);
     expect(splitter.openOn(moved, null), {'a', 'x', 'b', 'c'});
     expect(nodes(splitter.stops(moved, day('1990-01-01'))), ['a', 'b', 'c']);
+
+    // 길이 둘 이상인 구간(옛·새 선형)은 「확인 필요」로 저장된다. 입력 화면이 저장 단추를 켜는 조건과 같다 (9회차 4차 점검 R4B-23)
+    final stops = splitter.stops(moved, null);
+    final legs = splitter.legs(
+      moved,
+      stops,
+      stops.first,
+      stops.last,
+      date: null,
+      up: true,
+      lineName: (id) => id,
+      nodeName: (id) => id,
+    )!;
+    expect(RideInterpreter(relocated).ride(Ride(rideId: const RideId('p'), legs: legs, datasetVersion: 'v', createdAt: 1, updatedAt: 1, deviceId: 'd')).status,
+        ResolveStatus.needsInput);
+    final saved = splitter.ride(moved, legs, id: const RideId('s'), dateInput: null, datasetVersion: 'v', deviceId: 'd', now: 1);
+    expect(saved, isNotNull);
+    expect(saved!.serviceId, 'm');
+    // 날짜를 알면 그날 선형 하나라 바로 ok다
+    final dated = splitter.ride(moved, legs, id: const RideId('t'), dateInput: '1990-01-01', datasetVersion: 'v', deviceId: 'd', now: 1)!;
+    expect(RideInterpreter(relocated).ride(dated).status, ResolveStatus.ok);
+    // 펼치지 못하는 구간은 여전히 기록이 되지 않는다
+    const broken = [
+      RideLeg(seq: 0, lineId: LineId('l'), routeId: RouteId('없는 계통'), fromNode: NodeId('a'), toNode: NodeId('c'), lineLabel: '', fromLabel: '', toLabel: ''),
+    ];
+    expect(splitter.ride(moved, broken, id: const RideId('u'), dateInput: null, datasetVersion: 'v', deviceId: 'd', now: 1), isNull);
   });
 }

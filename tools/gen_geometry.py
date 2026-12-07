@@ -6,7 +6,6 @@ import sys,os,re,json,struct,zipfile,math,heapq,collections,gzip,sqlite3,glob
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 Z=os.path.join(IMP,'n02')
-OPN={'o_japanese_national_railways':['旅客鉄道'],'o_jr_hokkaido':['北海道旅客鉄道'],'o_jr_east':['東日本旅客鉄道'],'o_jr_central':['東海旅客鉄道'],'o_jr_west':['西日本旅客鉄道'],'o_jr_shikoku':['四国旅客鉄道'],'o_jr_kyushu':['九州旅客鉄道']}
 
 def read_shp(z,shp,dbf,enc):
     b=z.read(shp);d=z.read(dbf)
@@ -681,7 +680,8 @@ for lid in sorted(byline):
             o=lonlat(nd)
             if nd in WEAK or (o and seglen(o,q)>.3):
                 pos[nd]=dict(pos[nd],_on=(q[0],q[1]))
-                if sure:
+                # 좌표 근거가 없다고 적은 노드(끼우기 행 nopos, gen_source가 source 'nopos'로 냄)는 선 위 점으로도 채우지 않는다: 지도에 그리지 않는다 (10회차 W6)
+                if sure and pos[nd].get('source')!='nopos':
                     PU[nd]=(q[0],q[1],c['src']);pos[nd].update(lon=round(q[0],6),lat=round(q[1],6),source='n02',quality='approx')
         st['chain']+=1;st['chain_edges']+=len(es)
 def where(n):
@@ -720,9 +720,24 @@ for e in edges:
 # 같은 이름 노선의 조각 중 폐지 직전 기간의 것만 쓴다. N05는 노선이 사업자를 바꿀 때도 기간을 끊어, 지금 선로의 옛 기록이 폐선처럼 보인다
 N05Z=os.path.join(IMP,'n05','N05-24_GML.zip')
 def ncore(x):
-    x=re.sub(r'[（(].*?[)）]','',x or '').replace('溪','渓').replace('萠','萌')
+    x=variants(re.sub(r'[（(].*?[)）]','',x or ''),no=True)
     for y in ('本線','電気鉄道','鉄道線','鉄道','電鉄','線','支線'):x=x.replace(y,'')
     return x
+def _opcore(x):
+    # N05 사업자 칸의 「X旅客鉄道（旧国鉄）」는 국철 시절 기록도 같은 이름으로 적혀 있어 日本国有鉄道로도 본다
+    x=x or ''
+    return [re.sub(r'(株式会社|\(株\)|（株）|（旧国鉄）)','',x)]+(['日本国有鉄道'] if '旧国鉄' in x else [])
+def _nfull(x):return variants(re.sub(r'[（(].*?[)）]','',x or ''),no=True)
+def n5_name_ok(f,names,lt):
+    """N05 조각 f(이름, 사업자, …)가 그 칸의 노선 이름과 맞는가. 이름 줄기가 2자 미만이면(「本線」「鉄道線」 → 빈 줄기, 「境線」 → 「境」)
+    짧은 줄기가 남의 이름 안에 들어가 아무 노선과도 맞아 버린다. 그때는 N05 이름 전체가 그 노선 이름(별칭 포함)과 같거나
+    N05 사업자 이름이 그 노선들의 사업자 가운데 하나와 맞을 때만 받는다 (10회차 G3-18: 平沼線 칸이 相鉄·京急 「本線」, 今津線 옛 今津 칸이 阪神 「本線」을 탔다)"""
+    c_=ncore(f[0])
+    if not any(a and (a in c_ or c_ in a) for a in names):return False
+    if len(c_)>=2:return True
+    if _nfull(f[0]) in {_nfull(lines[x]['name_ja']) for x in lt}|{_nfull(a) for x in lt for a in N05ALIAS.get(lines[x]['name_ja'],())}:return True
+    os_=_opcore(f[1])
+    return any(o_ and q_ and (q_ in o_ or o_ in q_) for o_ in os_ for l_ in lt for n_ in LOPS.get(l_,()) for q_ in _opcore(n_))
 # N05에서 다른 노선의 지선으로 기록된 노선
 N05AL={k:tuple(v) for k,v in HT['N05AL'].items()}
 def ends_far(eid):
@@ -754,7 +769,7 @@ if source_on('n05'):
         cand=set()
         for X in range(int(min(A[0],B[0])*20)-1,int(max(A[0],B[0])*20)+2):
             for Y in range(int(min(A[1],B[1])*20)-1,int(max(A[1],B[1])*20)+2):cand|=N5G.get((X,Y),set())
-        P_=[N5[i] for i in sorted(cand) if y-3<=N5[i][2]<=y2+2 and any(a and (a in ncore(N5[i][0]) or ncore(N5[i][0]) in a) for a in names)]
+        P_=[N5[i] for i in sorted(cand) if y-3<=N5[i][2]<=y2+2 and n5_name_ok(N5[i],names,lt)]
         if not P_:continue
         DATA['n05']=[(n_,co,l_) for n_,co,ye,l_ in P_];G_=collections.defaultdict(list)
         for i,(_,_,l_) in enumerate(DATA['n05']):

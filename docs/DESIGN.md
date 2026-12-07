@@ -10,7 +10,7 @@
 
 | 원칙 | 의미 |
 |---|---|
-| **완전 오픈소스 · 완전 무료** | 코드·데이터·파이프라인 공개. 광고·결제 없음. 원천 스냅샷(`data/imports/`, 내부 번호표 `id_map.json` 포함)은 재배포하지 않음. 선형과 N05에서 온 좌표·승강장 행은 원 자료의 조건을 파일별로 따름 (N05는 비상업, §2.11, `data/NOTICE.md`) |
+| **완전 오픈소스 · 완전 무료** | 코드·데이터·파이프라인 공개. 광고·결제 없음. 원천 스냅샷(`data/imports/`)은 재배포하지 않음. 선형과 N05에서 온 좌표·승강장 행은 원 자료의 조건을 파일별로 따름 (N05는 비상업, §2.11, `data/NOTICE.md`) |
 | **로컬 우선, 서버는 선택** | 経県値처럼 기기 안에서 완결. 단, 언제든 서버(예: 개인 홈서버)를 붙일 수 있게 처음부터 설계. 서버가 없어도 모든 기능이 동작. → [§13](#13-서버와-데이터-갱신) |
 | **DB 관리 편의성 최우선** | 사실은 모듈별 파일에 한 번만 적고, 노선 변화는 이벤트로 남김. 변경이 어디까지 번지는지는 표로 관리. → [§2](#2-마스터-db-모듈-설계) |
 | **출처는 하나씩 뺄 수 있게** | 출처마다 원본 폴더, 값마다 출처 태그, 선형은 출처별 파일. 문제가 생긴 출처는 끄고 다시 빌드 (사용자 결정, 2026-11-04). → [§2.10](#210-원본-소유권과-id-규칙) |
@@ -357,6 +357,7 @@ names + aliases ─────────▶  names.sqlite (표시 이름·별
   - **끝 역(다음 역 › 끝 역)**: 상대 계통의 그 방향 그날 끝에서 그 노선 줄기를 따라간 최종 행선지입니다. 마지막 정차역 너머에 승하차 불가 끝이 있으면 그 끝에서 줄기를 따라갑니다(우메다 화물선: 신오사카 › 후쿠시마).
   - **옮긴 역의 옛 자리·새 자리**: 날짜를 고른 화면에서는 그날의 자리만 보입니다. 옛 자리는 옮긴 뒤 숨기고 새 자리는 옮기기 전에 숨깁니다(`route_stop_select` style `moved`). 숨기는 것은 같은 계통에 옛 자리와 새 자리가 함께 있어 한 역이 두 번 보일 때만이고, 짝이 없는 계통에서는 그 자리가 유일한 그 역이라 그대로 보입니다(菊池線 본선 1980의 새 御代志는 2022년 개업 괄호 안에, 2026-11-22). 옛 자리가 어느 계통의 끝이었거나 분기·이어짐이 달렸던 자리(기점 등 특수한 역할, 나에보 옛 역사)면 옮긴 뒤에도 폐역처럼 보입니다. 날짜 모름에서는 다 보입니다. 사용자 결정 2026-11-21. 숨긴 행에 붙어 있던 열람 전용 역(앞 역·뒤 역이 숨긴 노드)은 숨긴 행이 있던 자리, 곧 바로 앞 보이는 행 뒤(첫 행 앞이면 첫 행 위)에 둡니다. 숨겼다고 열람 전용 역이 화면에서 빠지지 않습니다 (大師線 港町（旧） 뒤 久根崎).
   - **폐역의 이름은 마지막 영업일의 이름**: 마지막 정차일까지 이어지던 기간 이름(仮乗降場·(臨) 표식, 옛 이름)은 끝을 비워 폐역 뒤 날짜(오늘 포함)에도 그 이름으로 보입니다. 시작이 없던 옛 이름 행은 그 역 첫 정차일을 시작으로 적습니다. 폐역 뒤에도 신호장·분기점으로 남는 노드(기본 이름이 信号場 등, 노드 종류, 근거 표의 정체, 폐역 뒤 시작하는 다른 이름)는 기본 이름이 지금 이름이라 늘이지 않습니다. 사용자 지적 2026-11-21 (函館本線 越路仮乗降場).
+  - **지금 이름으로 바뀐 옛 이름은 마지막 영업일 전에 끝남** (사용자 결정 2026-12-04): 폐역의 기간 이름 가운데 끝을 범위로만 알고 그 범위가 마지막 정차일까지 닿는 것은, 글자가 역의 기본 이름(지금 이름)과 다르면 기본 이름으로 바뀐 날이 폐역 전입니다(영업이 끝난 역의 이름은 바뀌지 않음). 컴파일이 그 범위의 끝을 마지막 영업일로 줄이고 위 「마지막 영업일의 이름」으로 늘이지 않습니다. 앱은 그날 이름 규칙(정해지지 않은 넓은 범위면 가장 이른 날부터 뒤 이름, `period.dart` `nameEndDay`)대로 기본 이름을 보입니다. 끝이 하루로 정해진 이름, 정차 끝의 범위를 그대로 물려받은 이름, 표식 이름(기본 이름 + 仮乗降場 등), 폐역 뒤에도 다른 것으로 남는 노드는 그대로입니다. 걸린 역 목록은 빌드마다 `data/candidates/renamed_before_close.json`에 남습니다 (10회차 W5, 南部鉄道 地蔵岱 → 県立種鶏場前).
   - **같은 노선 계통끼리 끝**: 같은 노선의 두 계통이 같은 날 같은 자리에서 둘 다 끝나면 한 노선이 나뉜 것이라 서로 이어집니다(키쿠치선 본선·구선 1995 전 쿠로이시).
   - **임시 운행 계통 연결**: 임시 운행만 있는 계통의 연결과 그런 계통으로 가는 연결은 운행일이 아닌 날에도 끝난 연결로 그리지 않습니다(北方貨物線 아마가사키).
   - **끝 이어짐**: 끝 노드에서 이어지는 노선으로 `route_link` 이어짐(continue)과 반대쪽 갈림을 냅니다. 방면은 `data/overrides/extend.json`(손으로 정한 방면 자료: 그 방면 첫 역)이 먼저이고, 없으면 분기점이면 그 자리에서 갈라진 선로로, 공개 역이면 연결 근거 행으로, 들어온 방향에서 가장 곧게 나가는 쪽으로 정합니다. 끝 노드 한 구간 너머에 여객 직통 근거 행이 있으면 상대 노드(`other_node`) 이어짐입니다.
@@ -444,9 +445,11 @@ editions:                    # 시기별 판. 기간이 겹치지 않음
 
 - hub는 group을 대체하지 않습니다. 합치면 히메지와 산요히메지가 방문 역 하나로 줄어듭니다.
 - 같은 이름이라도 함께 영업한 적이 없는 후계 역(노면전차 정류장 → 지하철역, 폐선 역 → 새 선 역)은 같은 group이 아닙니다. N02 group 코드도 한 시점에 함께 있던 역만 묶습니다. 같은 역을 옮긴 것(역 이전·개칭)만 group을 잇습니다 (S2 판정, 2026-11-07). 생성기가 묶은 것은 `hub_split.json`으로 뗍니다. 한 노드에 노면전차와 철도가 섞여 있고 함께 영업한 적이 없으면 노면전차 쪽을 새 노드로 나눕니다(`node_split.json`). group은 함께 영업한 상대로 정합니다: 같은 묶음의 다른 역과 함께 영업했으면 원래 group에 남고(水道橋는 지하철과는 겹치지 않지만 JR과 겹침), 아무와도 겹치지 않았으면 새 group입니다(桜新町·用賀 등). 다만 같은 선로·같은 역 자리를 그대로 이어받은 이관·전환은 기간이 겹치지 않아도 한 노드입니다(§2.12가 앞섬, 사용자 확인 2026-11-28): 富山港線 JR→노면전차 전환(2006) 8역, 西鉄 北九州線→筑豊電鉄(2000) 黒崎駅前·西黒崎, 新湊港線→高岡軌道線(1951) 吉久·中伏木(옛 노드가 따로 있어 같은 group). 겹친 기간이 없으니 환승은 없고 이관으로만 잇습니다.
+- **역 이전 쌍(`moved.json`)의 group** (10회차 AF-A1, 8회차 W1b 규칙 그대로): 옛 자리 노드는 새 자리(이전이 이어지면 마지막 자리) 노드의 group으로 옮긴다. 다만 같은 묶음 안에서 함께 영업한 서로 다른 역은 다른 group이라(위 규칙), 컴파일 `_grp_split`이 ① 같은 계통에서 같은 날 둘 다 선 두 노드 ② 서로 다른 이전 쌍의 옛 자리 둘이 함께 영업했고 이전 전 묶음이 달랐던 것 ③ 환승 아님 표의 쌍을 가른다. 가를 때 남는 쪽은 묶음 이름의 노드 > 새 자리와 가까운 옛 자리 > 먼저 연 역이다. 그래서 두 역이 한 역으로 합쳐진 이전(2→1: 北馬場·南馬場 → 新馬場 1976, 京浜逗子·逗子海岸 → 新逗子 1985, 東洗足·旗ヶ岡 → 旗の台 1951)은 새 역 자리에 가까운 옛 역 하나만 새 역 group이고, 1→1 이전이라도 묶음의 다른 역과 함께 영업한 옛 자리(東京モノレール 羽田（旧）: 京急 羽田空港（旧）와 함께 영업, 仙石線 仙台（旧）: 1952년 전 仙台東口로 仙台（地下）와 함께 영업)는 따로 group이다. 쌍마다 group을 손으로 적는 칸은 두지 않는다(사례별 SAME_STATION 행 금지).
 - 공동 사용역은 노드 하나에 노선별 이름을 둡니다 (§9.2).
 - **같은 이름의 다른 시설** (사용자 결정 2026-11-28, `docs/research/audit6-same-name-stop-split-design.md`): 한 노드에 같은 이름의 다른 시설(노면 정류장과 철도역, 또는 같은 사업자의 다른 자리 정류장 둘)이 묶여 있으면 근거(노선별 정류장 점·지도·사진·문서)로 노드를 노선별로 나눕니다(`node_split.json`). 나눈 두 노드가 같은 역(같은 group)인지는 거리가 아니라 사실로 정합니다(사용자 결정 2026-11-28). 함께 영업했고, 사업자가 한 역·정류장으로 다뤘거나(三軒茶屋·野田), 사업자가 달라도 같은 이름으로 역 앞에서 환승 지점 구실을 했으면 같은 group입니다. 같은 이름이라도 역 앞이 아닌 다른 곳의 시설이었고 역 앞에는 다른 이름의 정류장이 있었으면 다른 group(다른 역, 걸어서 갈아타는 환승)입니다(名古屋市電 大曽根는 大曽根交差点의 정류장이고 역 앞 정류장은 東大曽根). 근거가 없으면 판정 불가로 두고 사용자에게 올립니다. 함께 영업한 적이 없으면 위 규칙대로 다른 group입니다. 같은 group이라도 지도에서는 노선별 승강장 자리(§7.5)에 그립니다. 원 ID는 한쪽이 다른 쪽을 이었다는 공식 자료가 있으면 그 줄기가, 없으면 더 늦게까지 영업한 쪽이 잇습니다(東寺道·新宿駅前). 감사 K173이 의심 쌍(노면 노선 선형이 노드에서 150 m 넘고 다른 노선과 선로 연결 없음)을 알리고, 한 정류장으로 확인된 것은 `same_stop_confirmed.json`으로 닫습니다.
 - 같은 사업자의 같은 역(사업자가 한 역으로 다루는 것)은 신칸센·재래선, 떨어진 승강장까지 한 node입니다. 같은 이름이라도 따로 선 정류장은 위 「같은 이름의 다른 시설」입니다. 경로 탐색이 노선별 부분 그래프라 없는 직통 경로가 생기지 않습니다. 사업자가 다르면 별도 node + 같은 group + hub입니다 (福井의 JR·하피라인 후쿠이 역 `n_fukui`와 えちぜん鉄道 `n_fukui_echizen`). 선로와 승강장이 물리적으로 갈라져 한 노드로 두면 선로에 없는 경로가 생기는 역(京王 新宿·新線新宿, 사용자 결정 2026-11-24)은 같은 사업자라도 같은 group의 두 노드입니다. 예외로 이관으로 사업자가 바뀐 구간은 같은 노드를 씁니다(§2.12). 재래선이 3섹에 넘어가고 JR 신칸센이 남은 福井·富山·芦原温泉도 노드 하나입니다 (redesign 결정 8, 2026-11-08).
+- 두 표에 따로 나오는 같은 역은 `hand_tables` SAME_NODE로 한 노드로 묶습니다. 노선 토막은 「노선」(그 이름의 모든 부품) 또는 「사업자:노선」이고, 같은 이름 노선이 여러 사업자에 있으면(本線·循環線) 사업자를 적습니다(長崎電気軌道 本線·赤迫支線 住吉, 10회차 D37). 합쳐 사라진 ID는 `id_rename.json` merge 행에 남습니다.
 - 방문 화면에서 원하면 group 안의 특정 node까지 지정.
 
 **C. 영업km는 구간별 값 하나가 원본**
@@ -652,7 +655,7 @@ head_line: l_futamata_line  # 사슬의 첫 노선. 표시 이름은 names/에
 | 개칭 | 이름 기간 행 | 현행 | 위와 같음 |
 | 통합 (북리아스선·남리아스선 → 리아스선) | 새 `line` + `transfer` | 현행 | 위와 같음 |
 | 부활 (영업 중단 후 같은 선로 재개) | `close` 뒤 같은 edge에 `open` | 현행, 중단 기간은 기록 불가 | `~폐지 연도`, `재개 연도~`로 병기 |
-| 일부만 이관 | 구간별 `transfer` | 이관 구간만 현행 | 가지의 첫 구간 상태를 따름 |
+| 일부만 이관 | 구간별 `transfer`. 그 앞 개업의 사업자는 그 개업이 연 칸을 처음 넘기는 이관의 `from`(컴파일이 사건 재생 중에 소급, 10회차 결정 3-8a) | 이관 구간만 현행 | 가지의 첫 구간 상태를 따름 |
 | 이관 후 폐지 | `transfer` 뒤 `close` | 폐선 | `1989~2006`을 폐선색으로 |
 | 사업자 철수 | 그 노선의 `close` | 그 노선 구간만 폐선 | `1968~2010` |
 | 완전 폐지 | `close` | 폐선 | 옛 이름만 |
@@ -664,7 +667,7 @@ head_line: l_futamata_line  # 사슬의 첫 노선. 표시 이름은 names/에
 
 | 층 | 내용 | 누가 씀 |
 |---|---|---|
-| `data/imports/<출처>/` | 원본 스냅샷. 출처마다 폴더 하나. 위키는 revid별 렌더링 HTML, OSM은 지역 추출본. 재배포하지 않아 저장소에 없음. 내부 번호표 `id_map.json`도 여기 있고 공개하지 않음 | 수집 도구 |
+| `data/imports/<출처>/` | 원본 스냅샷. 출처마다 폴더 하나. 위키는 revid별 렌더링 HTML, OSM은 지역 추출본. 재배포하지 않아 저장소에 없음 | 수집 도구 |
 | `data/sources.lock` | 받은 원본의 URL, 판, 날짜, 해시. 공개 | 수집 도구 |
 | `data/candidates/` | 스크립트가 만든 후보. 공개하지 않음 | 기계. 언제든 덮어씀 |
 | `data/overrides/` | 시드 동결 전까지 사람이 고친 값. 동결 때 **모든 파일**을 `data/source/`로 흡수 (ARCHITECTURE §4.2). 다른 절에서 파일마다 적은 「시드 동결 때 옮김」은 이 규칙의 예입니다 | 사람 |
@@ -673,8 +676,8 @@ head_line: l_futamata_line  # 사슬의 첫 노선. 표시 이름은 names/에
 - station_database, 위키, 나무위키, 노리츠부시 표는 **시드로 들여온 뒤** 변경 감지 용도로만 씁니다. 출처가 사라지거나 형식이 바뀌어도 앱 데이터는 멈추지 않습니다.
 - 손 보정은 스크립트 안의 표가 아니라 파일에 둡니다 (동결 전 `data/overrides/`, 뒤 `data/source/`). 스크립트 안에 있던 표 33개(`NOCONT`·`RENAME`·`POSFIX` 등)는 `data/overrides/hand_tables.json`에 표마다 설명과 함께 옮겼습니다 (2026-11-04).
 - 빌드는 `tools/`의 스크립트로 고정하고 의존성을 잠급니다. 데이터 단계는 네트워크를 쓰지 않습니다 (§2.6).
-- 원본은 모두 출처별 폴더에 있습니다 (2026-11-04). 내부 번호표 `id_map.json`만 출처가 아니라서 `data/imports/` 바로 아래에 둡니다.
-- **보정 행의 근거 자리** (9회차 2026-12-03): 사실을 고치는 보정 파일은 행마다 근거를 둡니다. 행이 사전 꼴이면 행 안 칸(`why`·`source` 등), 값이 글자열·목록이라 칸을 둘 수 없으면 곁 파일 `data/overrides/provenance/<파일 이름>`(행 열쇠 → 근거 글)이고, 파일 안 `_근거`·`kana_evidence.json`·값이 곧 사유인 파일도 같은 자리로 봅니다. 규칙·추정·번역으로 만든 표(`kana_est`·`lines_ja`·`lines_en`·`lines_ko`·`operators_ko`·`names_ko`·`line_fix`·`kanji_readings`·`wikidata_labels`)는 파일 머리 설명(값 사전은 `data/README.md`의 머리 설명 표)에 만든 규칙·도구·기준 문서를 적고, 설정·열쇠 파일(`as_of`·`edge_keys`)은 근거를 두지 않습니다. 근거 글은 자료 이름·판·쪽·URL·revid로 적고 절대 경로는 쓰지 않으며, 연구 원자료는 상대 이름으로만 가리킵니다. 9회차에 근거 없던 사실 보정 2,342행을 로컬 원자료·조사 기록과 다시 대조해 맞은 것만 넣었고(「(낮음)」「(자동 대조)」「(부분)」 표시는 사람이 다시 볼 행), 못 찾은 행은 `provenance/_baseline.json`에만 남겨 줄여 갑니다. `tools/check_override_keys.py`가 근거 없는 새 행, 낡은 기준 목록, 곁 파일의 떠도는 열쇠, 절대 경로, 머리 설명 없는 표를 막습니다. 컴파일·생성은 `provenance/`를 읽지 않아 빌드 결과는 바뀌지 않습니다 (`data/README.md` 「보정 행의 근거 자리」).
+- 원본은 모두 출처별 폴더에 있습니다 (2026-11-04). 공개 ID 표는 출처가 아니라 추적 파일 `data/ids/id_map.json`입니다 (10회차 W4).
+- **보정 행의 근거 자리** (9회차 2026-12-03): 사실을 고치는 보정 파일은 행마다 근거를 둡니다. 행이 사전 꼴이면 행 안 칸(`why`·`source` 등), 값이 글자열·목록이라 칸을 둘 수 없으면 곁 파일 `data/overrides/provenance/<파일 이름>`(행 열쇠 → 근거 글)이고, `kana_evidence.json`·값이 곧 사유인 파일도 같은 자리로 봅니다(파일 안 `_근거` 사전은 10회차 W6-B에 곁 파일로 옮겨 자리가 하나다). 규칙·추정·번역으로 만든 표(`kana_est`·`lines_ja`·`lines_en`·`lines_ko`·`operators_ko`·`names_ko`·`line_fix`·`kanji_readings`·`wikidata_labels`)는 파일 머리 설명(값 사전은 `data/README.md`의 머리 설명 표)에 만든 규칙·도구·기준 문서를 적고, 설정·열쇠 파일(`as_of`·`edge_keys`)은 근거를 두지 않습니다. 근거 글은 자료 이름·판·쪽·URL·revid로 적고 절대 경로는 쓰지 않으며, 연구 원자료는 상대 이름으로만 가리킵니다. 9회차에 근거 없던 사실 보정 2,342행을 로컬 원자료·조사 기록과 다시 대조해 맞은 것만 넣었고(「(낮음)」「(자동 대조)」「(부분)」 표시는 사람이 다시 볼 행), 못 찾은 행은 `provenance/_baseline.json`에만 남겨 줄여 갑니다. `tools/check_override_keys.py`가 근거 없는 새 행, 낡은 기준 목록, 곁 파일의 떠도는 열쇠, 절대 경로, 머리 설명 없는 표를 막습니다. 컴파일·생성은 `provenance/`를 읽지 않아 빌드 결과는 바뀌지 않습니다 (`data/README.md` 「보정 행의 근거 자리」).
 
 **출처 모듈화** (사용자 결정, 2026-11-04): 문제가 생긴 출처를 하나씩 뺄 수 있게 나눕니다. 국토교통성 등에서 문제 제기가 오면 사용자가 알려 주고, 그 출처를 끕니다.
 | 항목 | 규칙 |
@@ -715,7 +718,7 @@ head_line: l_futamata_line  # 사슬의 첫 노선. 표시 이름은 names/에
 | 승계 사슬 / carryover (내부) | `lg` / `c` + 번호 | `lg1`, `c1` |
 
 - 이 규칙에 어긋났던 ID는 판 2026-11-03.17에서 다시 매겼습니다 (2026-11-04): 열람 전용 579개는 `a_`+읽기의 로마자(노선은 영어 이름, `a_fukui_railway_seiho_line`), 위키 노선도의 다른 이름 환승 205개는 위 묶음 규칙, 역 이전의 옛 노드 8개는 `_old`(`n_kitamori_hanawa_old` 등), 사업자 `o_keifuku_electric_railroad_b`는 `o_keifuku_electric_railroad_fukui`. 이름에 든 숫자(`n_haneda_airport_terminal_1`)만 남습니다.
-- 시드 동결 전까지 `gen_source.py`는 공개하지 않는 `data/imports/id_map.json`으로 내부 번호를 이 이름으로 바꿉니다. 동결 뒤에는 ID가 `data/source`에 고정되고 이 표는 쓰지 않습니다 (ARCHITECTURE §4.2).
+- 시드 동결 전까지 `gen_source.py`·`gen_extra.py`는 추적 파일 `data/ids/id_map.json`으로 내부 키를 이 이름으로 바꿉니다. 내부 키는 원천 개체의 변하지 않는 열쇠(station_database 번호, 원천 표 이름, 노선 이름, 부품 번호, 회사 코드)이고 읽기는 들지 않아, 읽기를 고쳐도 ID가 바뀌지 않습니다. 동결 때 이 표가 `ids.lock`의 근거가 됩니다 (ARCHITECTURE §4.2, 10회차 결정 3-1).
 - **ID는 재사용하지 않습니다.** 1.0.0 전 시험판은 실제 사용자가 없어 판 사이 ID와 기록을 맞추지 않습니다 (사용자 결정 2026-12-01). 1.0.0 동결 때부터 노드, 노선, 계통, 운행 계통, 사업자, 열람 전용 ID를 추가 전용 `ids.lock`으로 관리합니다. edge, 역 묶음, 승계 사슬 ID는 사용자 기록에 저장하지 않습니다. 역 묶음 ID는 기록에 저장하지 않지만 공개되므로 이름 규칙을 따릅니다.
 
 **redirect 규칙** (1.0.0부터. 그 전에는 두지 않습니다)
@@ -837,7 +840,7 @@ OSM 선형과 그 선에 맞춘 점은 `master.sqlite`, `rail.pmtiles`와 섞지
 | **재해 운휴와 직통** (사용자 결정 2026-11-24) | 재해로 끊긴 기간이 근거로 확정되면 운휴 사건으로 넣음. 컴파일이 직통을 양쪽이 영업한 날로만 자르므로 그 기간 직통도 끊김 (植木 1953 수해) | 그 기간 직통 표시 없음 |
 | **운휴 중 이설해 이은 역** (사용자 결정 2026-11-24) | 이설(`relocated`)로 닫힌 칸의 끝 노드가 `moved.json`의 옛 노드이고 이전일이 그 칸의 법적 폐지일과 같으면, 운휴 시작으로 당기지 않고 법적 폐지일까지 운휴로 둠 (常磐線 駒ヶ嶺–浜吉田 2011→2016). 공백 없는 평범한 이설은 해당 없음 (`docs/research/audit5-relocation-successor-design.md`) | 옛 역은 새 역 개업 전날까지 「운휴」로 기본 화면에 보임. 기록은 마지막 운행일까지만 |
 | **BRT 전환** | 법적 폐지 전이라도 `close` + `reason: brt`. 날짜는 §2.2 BRT 전환·결과 기준 종료 | 폐선과 같이 처리 |
-| **계절 운행** (사용자 결정 2026-11-24·11-25) | `data/overrides/seasons.json`. 해마다 정한 기간 밖(비시즌)은 폐지도 운휴도 아니고 그날만 탈 수 없음. 비시즌 행(`season_off`)은 기준일 해의 다음 해 말까지 만들고, 그 칸이 영업 중인 기간과 겹치는 것만 냄(재해 운휴 중의 겨울 운휴는 운휴 행이 막음). 그 뒤 날짜는 행이 없어 영업으로 봄: 팩을 1년 넘게 갱신하지 않은 기기에만 해당(2026-12-04) | 날짜를 고른 화면은 그날 비시즌이면 검은 점선 + 녹색 괄호와 「보통 4월~11월 운행 · 해당일 운휴」. 날짜 모름 화면은 지금 폐지된 것이 아니면 계절 운행으로 표시하고 오늘이 비시즌이라고 폐지로 그리지 않음. 한국어 칩은 「휴무」 |
+| **계절 운행** (사용자 결정 2026-11-24·11-25) | `data/overrides/seasons.json`. 해마다 정한 기간 밖(비시즌)은 폐지도 운휴도 아니고 그날만 탈 수 없음. 비시즌 행(`season_off`)은 기준일 해의 다음 해 말까지 만들고, 그 칸이 영업 중인 기간과 겹치는 것만 냄(재해 운휴 중의 겨울 운휴는 운휴 행이 막음). 그 뒤 날짜는 행이 없으므로 앱이 보통 운행 달(`season_rule`)로 판정: 마지막 해에도 비시즌 행이 있는 칸에서, 그 날짜가 드는 달이 모두 운행 달 밖일 때만 비시즌이고 운행 달 안의 며칠(4월 15일 개시 등)은 영업으로 둠(`Network.offSeasonOn`, 10회차 결정 3-10c. 팩을 1년 넘게 갱신하지 않은 기기에만 해당. 시뮬레이터 `tools/appsim.py`에는 이 판정이 없음: 빌드 검사는 그 범위의 날짜를 쓰지 않음) | 날짜를 고른 화면은 그날 비시즌이면 검은 점선 + 녹색 괄호와 「보통 4월~11월 운행 · 해당일 운휴」. 날짜 모름 화면은 지금 폐지된 것이 아니면 계절 운행으로 표시하고 오늘이 비시즌이라고 폐지로 그리지 않음. 한국어 칩은 「휴무」 |
 | **전시 不要不急 휴지 뒤 재개** (사용자 결정 2026-11-25) | 결과 기준 종료(§2.2)를 그대로 적용: 휴지 뒤 재개는 그 기간 휴지(운휴). 법적 폐지 뒤 새 면허로 재개한 노선(筑波山 鋼索 등)은 그 사이를 폐지 기간(분모 밖)으로 끊음 | 결과대로 일괄 기록 |
 
 ### 3.3 노선 상세 화면
@@ -1557,6 +1560,8 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 8. **이관**(그 노선이 넘겨준 구간)은 띠(점선, 그 역 기록은 이어받은 노선으로)로 두고 너머의 같은 노선 구간까지 한 화면에 잇는다. 띠가 노선 끝에서 끝나도 끝 역의 이어짐은 그날 그 역을 가진 노선 기준이라 살아 있다. 그날 **다른 노선의 선로**로 끊긴 구간(筑肥線 唐津–山本 = 唐津線, 1983~1987은 9번)은 잇지 않고 칩으로 두며, 끝 역마다 그 노선을 방향대로 적는다(그대로 가면 직통, 되돌아가면 환승).
 9. 기간별 노선 소속(`line_period` kind=member)은 그 기간 그 노선의 조각으로 친다. 노선 전체(柳ヶ瀬線 = 北陸本線 1909-10-12~1957-10-01)와 구간(河東線 須坂–信州中野 ~2002, 唐津線 山本–唐津 = 筑肥線 1983~1987)이 있다.
 10. **구간 소속** (사용자 결정 2026-12-02): 날짜를 고른 화면에서 그날 속한 구간의 행만 잇는다. 날짜 모름에는 잇지 않는다(그 구간은 지금 다른 노선이고 그 노선 화면에서 고른다). 이 노선의 계통이 그 구간을 이미 지나면 조각이 아니다. 구간 밖으로 이어지는 쪽은 그 계통의 분기·끝 이어짐으로 남긴다(須坂의 長野線 日野 방면, 大阪의 城東線). 줄의 역을 지나가는 계통은 이음의 다음 역이 있는 쪽만 잇는다(会津線 西若松). 줄 머리가 조각이면 거기가 그날의 기점이다. 저장되는 계통·노선과 그 구간을 지금 가진 노선의 화면은 바뀌지 않는다.
+11. **끊긴 자리 잇기** (10회차 W6-D, 2026-12-06): 1~10번을 마친 날짜 화면에 그날 탈 수 없는 칸이 이어진 묶음이 있고 그 위나 아래에 탈 수 있는 칸이 남았는데, 같은 노선 계통(그날 조각과, 이관 사슬 앞 노선이 가졌던 옛 선형 계통 — 두 끝이 이 노선 역이고 이 노선에 없는 역을 지나는 것)의 **그날 열린 칸**이 묶음 위·아래 토막(열린 칸으로 이어진 행, 묶음이 줄 끝까지면 그 끝 역)의 역을 이으면 그 길이 그날의 줄이다. 길은 역 행이 아니라 칸과 노드 공유로 찾는다(가장 짧은 길): 사이 역이 그날 모두 개업 전·폐지여도(伯備線 豪渓–美袋 ~1956), 연결 줄이 없어도(近鉄大阪線 西青山–東青山 ~1975), 계통 둘을 거쳐도(東北本線 岩切–利府–品井沼 ~1956), 갈림 노드가 그날 본선의 숨은 노드여도(近鉄名古屋線 江戸橋 ~1955), 옛 선형이 앞 노선 소속이어도(会津鉄道 上三寄–湯野上 ~1980, 青い森鉄道 野内–青森 ~1968) 잇는다. 본선의 그 사이 행은 접힌 줄로 보내고, 기간은 묶음에 개업 전 칸이 있으면 그 칸이 모두 열린 해 「YYYY~」, 폐지 칸뿐이면 끊긴 해 「~YYYY」다. 위·아래 토막에서 그날 탈 수 있던 막다른 행은 접힌 줄에서도 고를 수 있다(旭川 近文線 大町5丁目–春光台前 1950~1956). 같은 노선 계통이 잇지 못하는 끊김(재해 운휴, 두 토막 개업, 다른 노선 구간으로만 이어지는 名城線 2000~2004)은 실제 끊김이라 그대로다. 날짜 모름 화면은 바꾸지 않는다.
+12. **이은 자리의 칸**: 끼워 넣은 행과 그 앞뒤 행 사이의 상태·km는 끼운 계통의 칸에서 먼저 읽는다. 옛·새 선형이 같은 노드 둘을 이웃으로 가지면(室蘭本線 陣屋町–本輪西 1950~1968) 새 선형 칸(개업 전)이 아니라 그날 이은 옛 선형 칸이다.
 
 **km** (결정 A): 그날의 영업거리. 그날 다닌 길의 구간 거리(계통별 공식 km의 차)를 잇는다. 법적으로 따로인 구간(이관 띠 너머 등)은 그 구간 기점부터 다시 센다. 기점보다 앞의 폐지 구간은 음수다. 띠 안 역은 이어받은 노선의 km를 흐리게 적는다. 추정 km가 하나라도 끼면 그 뒤로 「?」가 붙고 새 기점에서 지워진다. 그날 다니는 계통이 하나도 없으면(노선 전체 폐지) 본선 기점부터 센다. 접힌 줄 km는 갈라지는 역에서 그 선로를 따라 잇는다. 제목 길이는 이 노선 구간 길이의 합 하나다. 같은 역을 두 번 지나는 계통(大江戸線 都庁前)은 위 역 다음에 처음 나오는 자리로 잰다.
 
@@ -1568,6 +1573,8 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 
 **옛 선형 계통과 걷기 계산** (2번안, 사용자 결정 2026-11-23): 옛 선형은 모두 따로 계통(원본 계통 행 `old: true`)이고, 계통 안 옛 선로(alt)는 두지 않는다. 저장하는 계통·정차·칸은 이 모양 그대로다. 컴파일의 걷기 계산(다음 역·끝 역·그날의 계통 끝·노선 줄기)만 「노선 단위 보기」로 한다: 옛 선형 계통을 그것이 붙는 본 계통에 다시 얹은 행·칸(`VR`·`VE`·`VPE`·`VIDX`, `tools/compile.py`)이고, 2번안 전 계통 안 옛 선로와 같은 모양이라 걷기 함수 본문은 그대로다. 붙는 역 행은 두 계통 행 기간을 합친 하나로 본다. 앞 역 붙이기(lead row)는 본 계통 위에서 끝나는 옛 선형 계통에 쓰지 않는다. 역 개업·폐업 사건과 정차 기간 손 표(`stop_dates.json`)가 2번안 전 계통 이름으로 적혀 있으면, 옛 선형 계통은 자기 행이 없을 때 같은 노선의 그 역 행을 쓴다. 설계와 검증 기록: 판 2026-11-23.1 (빌드 대조에서 정차 기간은 再春 분리 1곳만, 연결은 4회차 수정·같은 값 토막 나눔·옛 선형 역 자체 연결만 바뀜).
 
+**새 선로로 바뀐 구간의 정차** (사용자 결정 2026-12-06, 9회차 결정 2-8 (가)): 계통의 정차 기간 가운데 그 계통 칸이 그날 그 역에 하나도 닿지 않는(칸 수명이 영업·운휴가 아닌) 기간은, 같은 노선의 다른 계통이 그날 그 역에 서고 그 계통 칸이 그날 닿으면 그쪽 정차입니다. 이 계통에서는 그 기간을 서지 않은 때(`route_stop_gap`)로 둡니다(`tools/compile.py`). 새 선로로 바뀐 구간(足尾線 神戸–沢入, 福塩線 河佐–備後三川, 函館本線 納内–伊納, 室蘭本線 大岸–豊浦, 根室本線 野花南–島ノ下·落合–新得)의 양 끝 역은 본 계통의 다른 칸이 그날도 닿아 본 계통에 남고, 새 선로가 생기기 전 그 사이는 같은 노선의 옛 선형 계통이 잇습니다(根室本線 落合–新得 옛 狩勝 선형 `r_nemuro_main_line_ochiai_shintoku`가 기준 사례). 감사 K63(이웃 두 정차역이 함께 서는 날에 그 사이 칸이 없음)은 같은 노선의 다른 계통이 그날 두 역에 서고 그 계통의 두 역 사이 칸이 칸마다 그날 영업·운휴일 때만 연속으로 봅니다. 날짜를 고른 같은 노선 이어 그리기(§8.3) 화면은 그날 선형을 옛 선형 계통으로 끊김 없이 냅니다.
+
 ---
 
 ## 9. 이름 표기
@@ -1576,7 +1583,11 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 역 이름은 ① 사업자 공식 영문 표기(`data/overrides/en_official.json`, 회사 자료와 역명판 사진) ② 일본어 위키백과 역 문서 정보칸의 로마자(`en_jawiki.json`) ③ Wikidata 영어 라벨 ④ 일본어 히라가나 읽기의 헵번식 규칙 변환 순서로 정합니다 (사용자 지시 2026-11-02, 사용자 결정 2026-11-24·11-25로 고침). ①·②는 열쇠가 노드(지금 이름)이거나 「노드|일본어 이름」(그 이름일 때만, 옛 이름 포함)입니다. 현행 역은 공식 표기를 반드시 찾고, 규칙은 자료가 남지 않은 이름(주로 폐역)에만 씁니다.
 - 공식 표기는 장음 기호까지 공식대로 둡니다(Shijō-Ōmiya). 모두 대문자인 공식은 첫 글자만 대문자로 바꿉니다. 사업자가 공식으로 쓰는 번역형(Dogo Park, Nagasaki University, Fukuoka Airport)도 이름이고, 일본어 읽기대로의 꼴(Dogokoen)은 검색 별칭입니다 (사용자 결정 2026-11-25). 공식 표기가 바뀐 역은 지금 표기가 이름이고 옛 표기는 별칭입니다. 노선도에서 줄인 이름(西鉄 접두 없는 Hirao), 괄호로 번역을 덧붙인 꼴은 별칭으로만 둡니다. Univ.·Pref.·Mt.·Sta.처럼 줄여 쓴 공식 표기는 이름 그대로 두고, 풀어 쓴 꼴을 검색 별칭으로 넣습니다 (사용자 결정 2026-11-26). 옛 공식 역 일람(1926 『鉄道停車場一覧』, 1960년대 국철 판 등)의 로마자는 현행 이름에는 쓰지 않고 대조 자료로 둡니다. 그 시절 옛 이름(폐역의 마지막 이름, 기간 있는 옛 이름)에는 「노드|그 이름」 열쇠로 이름으로 씁니다. 공식이 아닌 라벨(Wikidata)의 번역형은 쓰지 않고 읽기 꼴로 바꿉니다.
 - 규칙 변환은 장음 기호를 쓰지 않고, 장음은 같은 한자 읽기 안에서만 줄입니다(豊|岡 Toyooka, 箕面 Minoo). 공식이 없는 駅前는 `-ekimae`, 前는 `-mae`입니다. 규칙과 순서는 `docs/research/audit5-english-names-design.md`와 `audit5-decisions-2026-11-24.md` 5·6절에 있습니다.
+- 방위·新 머리(東 Higashi·西 Nishi·南 Minami·北 Kita·新 Shin)는 머리 뒤가 그 자체로 지명·역 이름일 때만 하이픈으로 떼고, 뒤 첫 글자는 대문자입니다(東荒川 Higashi-Arakawa, 新土岐津 Shin-Tokitsu: 공식 東浦和 Higashi-Urawa·新白河 Shin-Shirakawa와 같은 꼴). 머리가 지명 자체의 일부면 반드시 붙입니다: 머리+뒤 전체가 町名·대자·옛 町村 이름인 것(南千住 Minamisenju, 東池袋, 西灘), 통째로 한 지명(新照院 Shinshoin), 번호 거리 체계(東六番丁 Higashirokubancho), 新町·東山 같은 한 낱말, 西大路·西洞院 같은 거리 이름, 연탁으로 굳은 이름(北羽根 きたばね). 大·上·中·本·下·小·元 등 다른 머리도 지명의 일부는 떼지 않습니다(떼는 규칙 없음). 어느 쪽인지는 기계 조건이 아니라 이름마다 자료(뒤 부분 이름의 역·정류장이 가까이 있음, 소재지 주소, 町村 이름, 역 문서)로 가린 판정 표 `data/overrides/en_prefix_split.json`(열쇠 「일본어|읽기」, 〇〇前·丁目·駅前 등은 앞 낱말)이 정합니다. 공식 표기는 그 역 자신에만 쓰고, 다른 역의 같은 이름 공식 꼴은 판정 근거로 쓰지 않습니다. 근거가 모자란 이름은 `unsure`로 붙인 채 둡니다. 붙이는 이름도 뒤 낱말을 다른 역 이름 줄기에서 빌리면 그 철자의 장음 기호를 살립니다(北公園前 Kitakōen-mae). 표에 없는 새 이름은 붙이고 감사 K230 경고가 알립니다. 사업자·노선 이름 자체(北九州鉄道 Kitakyushu Railway 등)는 이 규칙 밖이고, 노선 이름 안의 역 이름 토막(구간·갈래)은 역 이름 규칙을 따릅니다 (10회차 N06, 사용자 결정 2026-12-06·12-07).
 - 검색에는 장음 기호를 뺀 꼴, 줄이지 않은 꼴, ん의 n↔m을 바꾼 꼴을 별칭으로 넣습니다.
+- 규칙 이름이 다른 역의 표기에서 낱말 경계·대소문자를 빌릴 때(`en_rules.fix_nodes`의 바탕) 같은 일본어·읽기의 바탕이 여럿이면 행 순서가 아니라 ① 공식 출처의 철자 ② 공식끼리 갈리면 장음 기호가 있는 공식 철자 ③ 모두 대문자가 아닌 것 ④ 출처 차례(공식 > 일본어 위키 > 그 밖) ⑤ 글자 순으로 하나를 고릅니다. 영어 줄기 철자는 공식 철자를 따르고, 공식에 장음 기호가 있으면 규칙 이름도 그 장음 기호를 씁니다(京都駅前 Kyōto-ekimae, 神明前 Shinmei-mae: 福井鉄道 역명판). 규칙 영어의 장음 기호는 공식 이름에 있는 낱말일 때만 된다는 9회차 결정 3-6(감사 I100)과 같은 뜻입니다. 갈린 열쇠는 빌드마다 `data/candidates/en_known_conflicts.json`에 남습니다 (10회차 N02, 사용자 결정 2026-12-06).
+- 공식도 일본어 위키 정보칸도 아닌 사람 값(옛 이름의 영어 위키 표기 + 현행 공식 꼴 등)은 `en_fix.json` node의 「노드|일본어 이름」 열쇠로 둡니다. 출처는 hand입니다(大阪ドーム前千代崎 Osaka Dome-mae Chiyozaki, 10회차 AN-4). 같은 열쇠가 `en_jawiki.json`에도 있으면 보정 열쇠 검사가 멈춥니다.
+- 한자 읽기 표(`data/overrides/kanji_readings.json`, 장음 경계 찾기)가 없으면 생성이 멈춥니다. 표는 이름에서 배운 것이라 `python3 -I tools/dev/kanji_readings.py --check`로 지금 이름에서 다시 배운 표와 같은지 봅니다(릴리스 전 대조, 10회차 N13).
 
 노선은 `線` → `Line`, `本線` → `Main Line`, `支線` → `Branch Line`, `新幹線` → `Shinkansen`, `鉄道` → `Railway`로 옮기고 나머지는 읽기대로 적습니다. 노리츠부시 읽기 앞에 붙은 회사 이름은 일본어 이름에 없는 글자이므로 뗍니다. `ん`은 b, p, m 앞에서 `m`, 모음 앞에서 `n'`입니다. 계통은 양 끝 역의 영어 이름을 `~`로 잇습니다. 노선·사업자·계통·운행 계통의 영어 이름은 `tools/gen_en_names.py`가 `data/source/names/en.yaml`에 만듭니다. 역의 영어 이름은 시드(`tools/gen_source.py`)가 `data/source/names/names.yaml`에 둡니다. 앱 문구는 영어로 번역합니다.
 
@@ -1702,6 +1713,9 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 - 공식 노선명에 회사 이름이 그대로 들어 있으면 겹쳐 적지 않습니다: `愛知環状鉄道線` → `아이치 환상철도선`, `遠州鉄道鉄道線` → `엔슈 철도선`.
 - 원자료의 비공식 항목은 공식 단위로 바꿉니다: `成田エクスプレス`는 운행 계통, `予讃・内子線`은 두 노선, 노면전차 `○系統`은 공식 궤도선과 운행 계통 (§8.1).
 - 폐선 56개는 노선명이 따로 없는 회사가 많아 문서를 보고 하나씩 정합니다.
+- **사업자 시대의 노선 이름(규칙 행 rule:operator_era)**: 사업자가 바뀐 노선은 앞 사업자 시대에 「그 사업자 + 지금 선명」을 그날 이름으로 냅니다. 노선 전체 손 행(`line_history` kind=name, 구간 노드 없음)이 그 시대와 겹치면 손 행이 앞섭니다. 그 시대에 영업한 칸이 모두 구간 이름 행(kind=name, 구간 노드 있음) 안이면 노선 전체 선명이 없던 때라 사업자 이름만 냅니다(富山地方鉄道 1948–1959 高岡軌道線 구간의 伏木線·新湊線, 10회차 AN-1). 단일 노선 사업자 시대에 요람 선명 칸이 빈 것(사용자 결정 2026-12-02 A안)은 노선마다 근거를 단 손 행으로 둡니다.
+- 노선 영어 손 표(`hand_tables` READINGS)의 열쇠는 일본어 이름(그 이름의 모든 노선) 또는 「사업자|일본어 이름」입니다. 같은 이름 노선의 읽기가 다르면 이름만 열쇠는 생성이 멈춥니다(本町線: 伊予鉄 ほんまち Hommachi, 横浜市電 ほんちょう Honcho. 10회차 AN-3 마).
+- 글자는 같고 읽기만 바뀐 개칭(三厩 みうまや → みんまや 1991-03-16, 苅田 かりた → かんだ)은 `renames_hand.json`의 기간 행과 `old_names.json`(또는 `old_names_kana.json`)의 그 시절 읽기로 둡니다. 생성기는 같은 글자의 옛 이름을 읽기가 다를 때만 남깁니다 (10회차 AN-5).
 
 ---
 
@@ -1847,14 +1861,24 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 
 ## 14. 데이터 모델 (컴파일 결과)
 
-스키마의 기준은 `tools/compile.py`가 만드는 `build/master.sqlite`(팩 스키마 2)입니다. 아래 표는 표마다 뜻을 적은 것이고, 열이 다르면 컴파일 결과가 맞습니다.
+스키마의 기준은 표 선언 `tools/schema.py`입니다(팩 스키마 4). 표·열·타입·NOT NULL·기본 키·색인·참조·팩에 넣는지를 한곳에 적고, `tools/compile.py`가 그 선언대로 `build/master.sqlite`·`build/names.sqlite`를 만듭니다. 선언에 없는 표·열을 쓰면 컴파일이 멈춥니다. 아래 표는 표마다 뜻을 적은 것이고, 열이 다르면 선언이 맞습니다. `python3 -I tools/schema.py --check`가 아래 표 목록과 선언의 표 이름이 같은지 봅니다.
 
-기간 열은 EDTF 원문(`valid_from`, `valid_to`)입니다. `ongoing`은 최댓값입니다. `route_stop`, `edge_life`, `edge_attr`는 원문 옆에 범위의 하한·상한(`*_lo`, `*_hi`)도 둡니다. `service_edition`도 원문 옆에 하한·상한을 둡니다. `route_link`, `junction`, `service`, `name`은 원문만 있습니다. `denominator_unit`의 범위는 `date_lo`, `date_hi`입니다.
+기간 표는 모두 같은 6열을 가집니다 (10회차, docs/research/audit10-schema-design.md §2.1).
+
+| 열 | 뜻 |
+|---|---|
+| `valid_from`, `valid_to` | EDTF 원문(하루·달·해·연대·범위). 표시와 근거용이고 판정에는 쓰지 않음. 열린 끝은 `ongoing`, 모르는 시작은 NULL |
+| `valid_from_lo`, `valid_from_hi` | 시작의 가장 이른 날·가장 늦은 날. NOT NULL. 모르는 시작은 둘 다 `0000-01-01` |
+| `valid_to_lo`, `valid_to_hi` | 끝(처음으로 유효하지 않은 날)의 가장 이른 날·가장 늦은 날. NOT NULL. 열린 끝은 둘 다 `9999-12-31` |
+
+4열은 `tools/lib.py`의 `per4` 하나가 만들고, 컴파일의 `t()`가 기간 표로 선언한 표에 붙입니다. 아래 표에서 「valid_from·to」는 이 6열을 뜻합니다. 하루짜리 날짜 열(`moved_on`, `abolished`, `last_service`, `legal_abolition`, `closed_from`)은 원문 + `_lo` + `_hi` 3열이고 모르면 셋 다 NULL입니다. 길이 0 기간(시작 = 끝)은 쓰지 않습니다(감사 K222).
+
+이름 DB의 `name`·`name_route`만 원문 NULL이 뜻을 가집니다: 둘 다 NULL이면 기간 없는 기본 행(지금 이름), 끝만 NULL이면 끝 모름. 기본 행의 4열은 같은 (개체, 언어, 노선 한정)에서 가장 늦게 끝난 기간 행의 끝을 시작으로 삼고 끝은 `9999-12-31`입니다(기간 행이 없으면 시작 `0000-01-01`).
 
 ### 14.1 master.sqlite (읽기 전용)
 **v1에 없는 것**: `lineage_stage`, `route_edge`·`node_position`·`hub_member`·`coverage`·`denominator`의 기간 열, `denominator`의 승계 끔 현행·연도 행. 앱은 `edge_life`·`edge_attr`로 날짜를 판정하고 `denominator_unit`을 합산합니다. 필요해지면 스키마 판을 올려 넣습니다.
 
-**배포 팩**(`pack-master.sqlite`)은 앱이 읽는 표만 넣고(허용 목록 `tools/gen_tiles.py` `PACK_TABLES`, 목록은 ARCHITECTURE §4.3) `rule_class: hidden` 노선의 행을 뺍니다. 팩에 없는 표: `coverage`, `denominator`, `edge_link`, `edge_shape`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. `pack_meta`는 팩에 있습니다. 정수 키 `n`과 정수 미터 `m`은 판 안에서만 유효하고 사용자 기록에 저장하지 않습니다 (ARCHITECTURE §4.2). `edge_km_period`는 지금 km와 다른 행이 하나라도 있는 칸의 행을 모두 넣습니다(§2.8 C).
+**배포 팩**(`pack-master.sqlite`)은 앱이 읽는 표와 열만 넣고(선언의 `pack=True` 표, 「-」 표시가 없는 열. `tools/gen_tiles.py`가 선언에서 읽음) `rule_class: hidden` 노선의 행을 뺍니다. 팩에 없는 표: `coverage`, `denominator`, `edge_link`, `edge_shape`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. `pack_meta`는 팩에 있습니다. 정수 키 `n`과 정수 미터 `m`은 판 안에서만 유효하고 사용자 기록에 저장하지 않습니다 (ARCHITECTURE §4.2). `edge_km_period`는 지금 km와 다른 행이 하나라도 있는 칸의 행을 모두 넣습니다(§2.8 C).
 
 | 테이블 | 열 |
 |---|---|
@@ -1862,9 +1886,9 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `station_group` | id, n(정수 키) — 같은 역 묶음 (§2.8 B) |
 | `hub` / `hub_member` (배포 제외) | id, source, verified / hub_id, node_id — 걸어서 갈아탈 수 있는 역 묶음 (§2.9) |
 | `junction` (배포 제외) | line_id, other_line_id, other_route_id?, node_id?, edge_id?, side?(up/down), is_continue, valid_from·to(두 노선이 그 역에 칸을 둔 기간의 교집합 안: 적지 않은 시작은 늦은 쪽 시작, 끝은 이른 쪽 끝. 적은 끝도 칸 수명을 넘지 않음), source, verified (§2.9) |
-| `archive_stop` | id, line_id, route_id, archive_line_id?, seq?, after_id, before_id?, opened, closed, legal_abolition?, km?, source, node_id? — 열람 전용 역 (§4.5). node_id는 같은 자리이거나 분명히 계승한 기존 노드(근거 있는 행만, 표시·연결에만 씀, docs/research/audit5-archive-node-link-design.md). 기록 노선 위의 역은 route_id, 열람 전용 노선 위의 역은 archive_line_id와 순서 seq(이때 route_id는 비고 after/before는 이웃 노드나 같은 열람 전용 노선의 역). seq는 route_id가 있는지로 뜻이 갈린다: 열람 전용 노선의 역이면 그 열람 전용 노선 안의 역 순서(손 표 값), 계통 위의 역이면 그 계통 진행 방향 순번(1부터, 계통마다)이고 앱은 같은 자리(두 정차 사이·첫 역 앞·끝 역 뒤)의 여러 역을 이 순서로 놓는다(순번이 없는 옛 팩은 km 순). 같은 자리 안 순서는 ① 둘 다 km가 있으면 km ② 같은 노선 위키 노선도의 행 순서(손 행도 같은 이름 행이 있으면 그 자리) ③ 그 밖은 넣은 순서다 (compile.py, 감사 K206). 휴지 뒤 재개 없이 폐지된 역은 closed = 휴지 시작(마지막 운행 다음 날), legal_abolition = 법적 폐지일 (§2.2). after와 before 사이에 다른 역이 끼어 있으면(옛 자리로 나뉜 역, 뒤에 생긴 역) km로 그 역을 지난 자리를 after로 둔다 |
-| `archive_line` | id, line_id, at_node, opened, closed, legal_abolition?, source — 열람 전용 노선 (§4.5). closed는 archive_stop과 같은 규칙 |
-| `archive_node_link` | archive_id, node_id, route_id, valid_from, valid_to — 기존 노드와 이은 열람 전용 역이 그 노드의 계통과 운행 기간이 확실히 겹친 토막. 노드 줄에 열람 전용 노선 환승처럼 단다. 겹치지 않은 계승은 행이 없다 (5회차 2026-11-26) |
+| `archive_stop` | id, line_id, route_id, archive_line_id?, seq?, after_id, before_id?, valid_from?(개업)·to(폐지), legal_abolition?, km?, source, node_id? — 열람 전용 역 (§4.5). node_id는 같은 자리이거나 분명히 계승한 기존 노드(근거 있는 행만, 표시·연결에만 씀, docs/research/audit5-archive-node-link-design.md). 기록 노선 위의 역은 route_id, 열람 전용 노선 위의 역은 archive_line_id와 순서 seq(이때 route_id는 비고 after/before는 이웃 노드나 같은 열람 전용 노선의 역). seq는 route_id가 있는지로 뜻이 갈린다: 열람 전용 노선의 역이면 그 열람 전용 노선 안의 역 순서(손 표 값), 계통 위의 역이면 그 계통 진행 방향 순번(1부터, 계통마다)이고 앱은 같은 자리(두 정차 사이·첫 역 앞·끝 역 뒤)의 여러 역을 이 순서로 놓는다(순번이 없는 옛 팩은 km 순). 같은 자리 안 순서는 ① 둘 다 km가 있으면 km ② 같은 노선 위키 노선도의 행 순서(손 행도 같은 이름 행이 있으면 그 자리) ③ 그 밖은 넣은 순서다 (compile.py, 감사 K206). 휴지 뒤 재개 없이 폐지된 역은 closed = 휴지 시작(마지막 운행 다음 날), legal_abolition = 법적 폐지일 (§2.2). after와 before 사이에 다른 역이 끼어 있으면(옛 자리로 나뉜 역, 뒤에 생긴 역) km로 그 역을 지난 자리를 after로 둔다 |
+| `archive_line` | id, line_id, at_node, valid_from?(개업)·to(폐지), legal_abolition?, source — 열람 전용 노선 (§4.5). 폐지 날짜는 archive_stop과 같은 규칙 |
+| `archive_node_link` | archive_id, node_id, route_id, valid_from·to — 기존 노드와 이은 열람 전용 역이 그 노드의 계통과 운행 기간이 확실히 겹친 토막. 노드 줄에 열람 전용 노선 환승처럼 단다. 겹치지 않은 계승은 행이 없다 (5회차 2026-11-26) |
 | `archive_branch` | archive_line_id, route_id — 열람 전용 노선을 갈라지게 그리는 계통. at_node를 지나는 재래선 계통 가운데 그 역 정차 기간이 열람 전용 노선의 영업 기간과 겹칠 수 있는 계통만이다(신칸센 제외, §8.1). 겹치는 계통이 없으면 그 역의 재래선 계통 모두. 앱은 화면 계통(이관 구간을 채운 계통 포함)에 걸린 행만 붙인다 (5회차 화면 대조 2026-11-25: 西武大宮線이 東北新幹線에서 갈라지는 것처럼 보이던 일) |
 | `node_position` | node_id, lat, lon, quality(precise/approx/none), checked, source — **지도 전용**. 기간 열 없음. 선로 위 km가 바뀐 역 이전은 새 노드이고, 높이만 바뀐 이동은 마지막 좌표 하나 (§2.2) |
 | `node_move` | old_node, new_node, moved_on — 선로 위 km가 바뀐 역 이전의 옛·새 노드 (`data/overrides/moved.json`). 화면의 이전 안내와 이력 검사에 씀. |
@@ -1872,27 +1896,27 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `node_public` (뷰) | 한 번이라도 정차역이었던 노드만. **앱은 이것만 사용** |
 | `route` | id, line_id, role(main/branch), from_node, to_node(계통 정의의 끝. 옛 자리·옛 끝 역이 그 바깥에 붙은 계통은 가장 바깥 행과 다름: 감사 K215 확인 목록), via_nodes, closed, closed_from?, map_coverage(full/partial/none, §2.11) |
 | `route_edge` | 파생: route_id, seq, edge_id — 계통의 구간 |
-| `route_stop` | 파생: route_id, seq, node_id, km_cum, is_stop, is_end_point(어느 계통에서도 승객이 서지 않는 노드로, 어느 날 어느 계통의 끝인 행), valid_from·to(+lo/hi: 행(정차) 기간. 고를 수 있는 서지 않는 기간은 `route_stop_select`), km_estimated(営業キロ를 몰라 선 위 위치로 추정한 km. 화면은 `54.1? km`, §4.5). 키는 (route_id, seq, 기간) — 같은 역이 두 번 나와도 됨 |
-| `route_stop_select` | 파생: route_id, seq, node_id, valid_from·to(+lo/hi), style — 서지 않는 기간과 그날 노드 정체: signal·junction 회색, nostop 「승하차 불가」, none·moved 숨김. `_view`가 붙은 값(signal_view·junction_view·nostop_view·staff_view)은 보이기만 하고 고를 수 없음(§2.7). 앱이 고를 수 있는지 정하는 유일한 근거 (2026-11-21) |
-| `route_parallel` | 파생: route_id, other_line_id, other_route_id, from_seq, to_seq, stop_seqs(상대도 서는 역 순번, JSON), in_next_stop·in_terminal(상대가 들어오는 쪽 이웃 정차역·방면 끝 역), out_next_stop·out_terminal, valid_from_lo, valid_to_hi, same_licence(면허가 한 회사뿐이던 기간) — 병주 토막 (§8.1). 판정은 `data/overrides/parallel_runs.json` |
+| `route_stop` | 파생: route_id, seq, node_id, km_cum, is_stop, is_end_point(어느 계통에서도 승객이 서지 않는 노드로, 어느 날 어느 계통의 끝인 행), valid_from·to(행(정차) 기간. 고를 수 있는 서지 않는 기간은 `route_stop_select`. 계통이 끝난 뒤 생긴 노드의 서지 않는 행은 계통 수명), km_estimated(営業キロ를 몰라 선 위 위치로 추정한 km. 화면은 `54.1? km`, §4.5). 키는 (route_id, seq, 기간) — 같은 역이 두 번 나와도 됨 |
+| `route_stop_select` | 파생: route_id, seq, node_id, valid_from·to, style — 서지 않는 기간과 그날 노드 정체: signal·junction 회색, nostop 「승하차 불가」, none·moved 숨김. `_view`가 붙은 값(signal_view·junction_view·nostop_view·staff_view)은 보이기만 하고 고를 수 없음(§2.7). 앱이 고를 수 있는지 정하는 유일한 근거 (2026-11-21) |
+| `route_parallel` | 파생: route_id, other_line_id, other_route_id, from_seq, to_seq, stop_seqs(상대도 서는 역 순번, JSON), in_next_stop·in_terminal(상대가 들어오는 쪽 이웃 정차역·방면 끝 역), out_next_stop·out_terminal, valid_from·to(원문은 날짜 계산으로 나온 하루. 시작 모름은 NULL), same_licence(면허가 한 회사뿐이던 기간) — 병주 토막 (§8.1). 판정은 `data/overrides/parallel_runs.json` |
 | `route_link` | 파생: route_id, seq, other_line_id, other_route_id?, kind(transfer/branch/continue), side?, at_edge, other_node?(다른 이름 역), next_stop_node?, terminal_node?, flow(through/up/down/unknown), flow_source(route/coord/hand/end_through, 비면 판정 없음), valid_from·to — 역 선택기의 표시용 (§2.9, §8.1). `at_edge`면 `seq`는 위쪽 역 |
 | `route_link_reverse` | 파생: route_id, seq, other_line_id, next_stop_node?, valid_from·to — 끝 역 이어짐(같은 계통·순번·상대 노선·다음 역의 continue 행)에서 열차가 진행 방향을 바꿔 상대 노선으로 들어가던 기간(스위치백 직통: 선형상 되돌아가는 각이거나 근거 표 THROUGH reverse 행, §8.1). 앱은 그날(날짜 모름이면 어느 때든) 이 기간이 걸리는 끝 이어짐 줄에 표식을 단다. 표가 없는 옛 판은 표식 없음 |
 | `edge` | id, n(정수 키, 타일과 같음), from_node, to_node, seed_line, route_only?, geometry_quality(precise/none), geometry_source(§2.11, 선이 없으면 NULL) — 물리 선로 (§2.11) |
-| `edge_life` | edge_id, valid_from·to(+lo/hi), status(open/suspended), last_service, legal_abolition, close_reason(abolished/brt/relocated/no_regular_service) |
+| `edge_life` | edge_id, valid_from·to, status(open/suspended), last_service, legal_abolition, close_reason(abolished/brt/relocated/no_regular_service) |
 | `edge_km` | edge_id, km, m(정수 미터) — 지금(마지막) 거리 |
 | `edge_km_era` | edge_id, line_id, km, m — 노선마다 다른 시대 km(3섹 전환 때 다시 정한 국철 시대 값). 구간 값을 정수 m로 칸에 나눠(합 = 구간 값) m을 먼저 정하고 km = m/1000. 분모 단위(`denominator_unit`)의 km·m도 같은 값 |
 | `edge_km_period` | edge_id, line_id, valid_from·to, m, source — 기간 km. 앱은 지금 km와 다른 행이 있는 칸의 행을 모두 읽음(배포 팩도 그 칸만 담음) (§2.8 C) |
 | `edge_pref` | edge_id, pref, km, approx — 도도부현별 km (§2.8 K) |
-| `edge_attr` | edge_id, line_id, operator_id, **lineage_id**(NOT NULL), **carryover_group**(파생, 승계 끔 단위), **denominator_class**(normal/outside/extra/hidden. hidden은 여객 영업 이력이 없는 화물선으로 분모 단위를 만들지 않음, §1.4), valid_from·to(+lo/hi) — **집계 멤버십**. `open`·`transfer`에서 컴파일. 한 행 = "이 노선이 이 구간을 집계함". 한 edge에 여러 행 가능 |
+| `edge_attr` | edge_id, line_id, operator_id, **lineage_id**(NOT NULL), **carryover_group**(파생, 승계 끔 단위), **denominator_class**(normal/outside/extra/hidden. hidden은 여객 영업 이력이 없는 화물선으로 분모 단위를 만들지 않음, §1.4), valid_from·to — **집계 멤버십**. `open`·`transfer`에서 컴파일. 한 행 = "이 노선이 이 구간을 집계함". 한 edge에 여러 행 가능 |
 | `edge_link` (배포 제외) | edge_id, successor_edge_id, kind(relocate 새 자리 선로가 이어받음 / reroute 이어받는 칸이 다른 경로) |
 | `edge_shape` (배포 제외) | edge_id, polyline(encoded) — 탑승 오버레이 후보 B용. A를 채택해 팩에서 뺌 (ARCHITECTURE §2.6) |
-| `service` / `service_edition` / `service_part` / `service_stop` | 운행 계통 id, closed, valid_from·to(첫 판 시작~마지막 판 끝) / service_id, edition(판 번호, 시작일 순), valid_from·to(+lo/hi), all_stops(1이면 정차역을 적지 않아 경로의 모든 역) / service_id, edition, seq, route_id, from_node, to_node / service_id, edition, seq, node_id(그 판의 정차역. 같은 역의 옛 자리·새 자리(이전 쌍)나 같은 묶음의 다른 노드가 판 기간에 그 계통에 서면 함께 둠: 앱은 이 집합에 없는 노드를 서지 않는 역으로 그림) — 입력 편의용 (§2.7). 운행 계통 별칭은 `search`에 노선·운행 계통 항목으로만 들어감 |
+| `service` / `service_edition` / `service_part` / `service_stop` | 운행 계통 id, closed, valid_from·to(첫 판 시작~마지막 판 끝) / service_id, edition(판 번호, 시작일 순), valid_from·to, all_stops(1이면 정차역을 적지 않아 경로의 모든 역) / service_id, edition, seq, route_id, from_node, to_node / service_id, edition, seq, node_id(그 판의 정차역. 같은 역의 옛 자리·새 자리(이전 쌍)나 같은 묶음의 다른 노드가 판 기간에 그 계통에 서면 함께 둠: 앱은 이 집합에 없는 노드를 서지 않는 역으로 그림) — 입력 편의용 (§2.7). 운행 계통 별칭은 `search`에 노선·운행 계통 항목으로만 들어감 |
 | `line` / `operator` | id, type(rail/subway/tram/monorail/agt/maglev/guideway_bus/cable/trolley, 표시용 bus. 지하철 사업자의 철도 노선은 subway, 손 표 `hand_tables` TRAMCO·TRAMCO_CLOSED·SUBWAYCO·LINETYPE), rule_class(normal/shinkansen/extra/hidden, 표시용 bus 노선은 NULL, `denominator_class`의 기본값. hidden은 DB에만 두는 화물선, §1.4) / id, category (§2.5) |
 | `line_gauge` (배포 제외) | line_id, from_node?, to_node?(둘 다 없으면 노선 전체), gauge(mm, 궤도 없는 방식은 NULL), system(rail/tram/agt/monorail/linear/cable/guideway_bus/trolley), valid_from(NULL이면 노선 처음부터), valid_to(적지 않으면 노선 수명까지: 끝난 노선은 마지막 칸이 끝난 날, 지금 노선은 ongoing), source — 궤간·선로 방식 기간 (§2.9, `data/overrides/line_gauge.json`) |
 | `hub_pair` (배포 제외) | hub_id, node_a, node_b, valid_from·to, overlap, basis(근거) — 채택한 환승 쌍. `hub`는 이 쌍의 연결 성분 (§2.12) |
 | `track_link` (배포 제외) | at_node, line_a, line_b, kind, valid_from·to, source — 선로 연결의 근거 행 |
-| `route_stop_gap` | route_id, seq, node_id, gap_from·to(+lo/hi) — 정차 기간 사이에 서지 않은 때(휴지, 전 열차 통과, 쉬었다가 다시 선 역) |
-| `route_stop_period` (배포 제외) | route_id, seq, node_id, kind, valid_from·to(+lo/hi) — 정차 기간을 종류별로 편 것(검사용) |
+| `route_stop_gap` | route_id, seq, node_id, valid_from·to(앞 정차 기간의 끝 ~ 다음 정차 기간의 시작. 끝 없는 공백은 ongoing) — 정차 기간 사이에 서지 않은 때(휴지, 전 열차 통과, 쉬었다가 다시 선 역) |
+| `route_stop_period` (배포 제외) | route_id, seq, node_id, kind, valid_from·to — 정차 기간을 종류별로 편 것(검사용) |
 | `route_stop_carryover` / `route_link_carryover` | 승계를 켰을 때만 3섹 화면에 보이는 국철 시대 폐역·구선로 (§2.8 E) |
 | `route_temp_window` | route_id, valid_from·to — 임시 운행만 있는 계통의 운행일 |
 | `edge_one_way` / `stop_direction` | 한 방향 운행 칸 / 한 방향 정차·하차전용 역 (§8.0.1) |
@@ -1902,18 +1926,22 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `station_hub`(배포 제외) / `station_platform` | id, lat, lon, kind, clusters / hub_id, cluster_id, node_id, line_id, lat, lon — 통합 노드와 연결선 (§7.5) |
 | `line_period` | line_id, from_node?, to_node?, kind, name_ja?, kana?, operator_id?, member_line_id?, valid_from·to, source — 노선 이름·사업자·소속의 기간. 노선 수명(그 노선 소속 칸의 처음~끝) 밖의 행은 내지 않음 |
 | `line_dup` | line_id, node_id, valid_from·to — 면허가 한 회사뿐이던 때 환승·분기 목록에서 빼는 겹친 노선 (§8.1 병주) |
-| `pack_meta` | key, value — 판, 기준일, 기록 하한 |
+| `pack_meta` | key, value — 판(edition), 기준일(as_of), 기록 하한(floor_date), 팩 스키마 판(schema_version), 이 팩을 읽는 가장 낮은 앱 빌드(min_app_build) |
+| `pack_contract` | table_name, column_name, type, required — 팩 계약: 그 파일에 든 표·열(뷰 포함)과 앱이 읽는 열(required = 1). 선언에서 만들고 master·names 두 파일에 각각 있음. 앱이 팩을 고를 때 한 번 읽어 필요한 표·열이 다 있는지 봄 |
 | `closed_section` | 파생: line_id, from_node, to_node, km, abolished, last_service, map_visible (§2.11) |
 | `map_marker` | 파생: id, anchor_node, bearing, line_id, to_node, km, abolished, edges — 위치 미확인 표식 (§7.3). 선형이 없는 폐지 구간에만 만듦. 지금 수는 `docs/db-status.md` |
 | `denominator` (배포 제외) | 파생: scope(all/노선), basis(current/alltime/연도), carryover(on/off), km, unit_count — 합산 검사용. `normal`만 |
-| `denominator_unit` | 파생: n, unit_key, carryover(on/off), edge_id, km, m, class(normal/outside/extra), valid_from·to, date_lo, date_hi, certainty(certain/unknown) — 단위별 km·등급. 분자와 결합 |
+| `denominator_unit` | 파생: n, unit_key, carryover(on/off), edge_id, km, m, class(normal/outside/extra), valid_from·to(옛 date_lo·date_hi는 valid_from_lo·valid_to_hi), certainty(certain/unknown) — 단위별 km·등급. 분자와 결합. n이 기본 키 |
 | `coverage` (배포 제외) | 파생: line_id, grade(`지도 표시`/`기록 가능`), routes(계통별 map_coverage) — 노선별 수록 등급 (§4.1) |
 
 ### 14.2 names.sqlite (읽기 전용, ATTACH)
 | 테이블 | 주요 컬럼 |
 |---|---|
-| `name` | entity_type(node/line/route/operator/service/archive), entity_id, lang, text, kana, source(§9.2), reading_source?, source_title?, checked, **line_id?**(노선별 이름, 원본 파일의 `line`), valid_from·to (정차역이었던 적 없는 노드는 없음. 계통 끝 노드는 예외로 세 언어 이름이 있음, §2.4·§2.7) |
+| `name` | entity_type(node/line/route/operator/service/archive), entity_id, lang, text, kana, source(§9.2), reading_source?, source_title?, checked, **line_id?**(노선별 이름, 원본 파일의 `line`), valid_from?·to?(원문 NULL이 뜻을 가짐, §14 머리말) (정차역이었던 적 없는 노드는 없음. 계통 끝 노드는 예외로 세 언어 이름이 있음, §2.4·§2.7) |
+| `name_route` | entity_type, entity_id, lang, text, kana, source, line_id, route_id, valid_from·to — 계통 한정 기간 이름(계통 한정 仮乗降場·臨時駅 표식의 이름). 앱은 계통 화면에서 `name`보다 먼저 봄 |
+| `stop_mark` / `stop_mark_route` | node_id, line_id, kind(kari/rinji), valid_from·to / node_id, line_id, route_id, kind, valid_from·to — 역·노선별(계통별) 仮乗降場·臨時駅 기간. 날짜 모름 화면의 표식 |
 | `alias` | entity_type, entity_id, lang, text, kind(old_title/noritsubushi/moved) — 검색과 CSV 변환용 (§10.2). `moved`는 역 이전의 옛 역의 원래 이름 (§2.2) |
+| `import_station` | route_id, text, node_id — 노리츠부시 대응표의 계통 한정 역 대응. 가져오기·내보내기에만 씀 (§10.2) |
 | `search` | 검색 색인. 한 글자 토큰 FTS (ARCHITECTURE §4.3) |
 
 이름 조회 순서: 노선 고유 + 날짜 > 노선 고유 > 기본 + 날짜 > 기본. 기록 표시의 기준일은 `effective_hi`입니다.
@@ -2016,7 +2044,7 @@ Flutter · MapLibre(`maplibre_gl`) + PMTiles · OpenFreeMap 배경지도 · drif
 | 하루라도 여객 영업 | 기록 노선으로 넣음(秋田臨海鉄道線 등). 임시역의 승하차·방문은 그 역의 DB 영업 기간에만, 통과는 상관없음 (2026-11-07) |
 | 노리츠부시에 없는 특수 노선 | 법적 면허·특허를 받은 여객 노선이면 넣음: 愛・地球博線 IMTS(鉄道事業法 第一種 期間限定 면허, 2026-11-10), よみうりランドモノレール(地方鉄道法 免許, 2026-11-11), 旅館·온천 施設内 鋼索 5개(玄妙遊園ロマンスカー·狼煙山ケーブルカー·兵衛旅館鋼索鉄道·新宮観光リフトカー·箕面鋼索鉄道, 地方鉄道法 免許·運輸開始認可, 2026-11-11), 三池鉄道(専用鉄道를 1964–1973 地方鉄道로 바꾼 여객 구간, 2026-11-11). 날짜가 위키와 공문서로 엇갈리면 공문서(국립공문서관 件名) 인가일. 처음 판단(2026-11-07)은 넣지 않음이었음. 일부만 궤도선이면 궤도 구간만 (2026-11-07) |
 | km 모르는 궤도 구간 | 영업 기록이 있으면 넣음. km를 찾으면 그 값, 못 찾으면 `? km`와 종합 추정 위치(위치 품질 approx) (小松島線 小松島–小松島港, 2026-11-07) |
-| 읽기를 모르는 옛 역 이름 | 날짜를 고르면 일본어는 옛 이름, 한국어·영어는 지금 이름과 옛 표기를 함께 보인다(「카미키타초 (당시 沼崎)」, 「Kamikitacho (then 沼崎)」). 읽기는 추정하지 않고 일본어 위키에 적힌 것만 쓴다(tools/old_name_kana.py, 결정 19). 읽기를 찾으면 그 읽기로 만든 이름이 대신한다 (2026-11-08) |
+| 읽기를 모르는 옛 역 이름 | 이름 행으로 싣지 않는다. 그 기간에도 세 언어 모두 지금 이름이 보이고, 옛 표기는 찾기 별칭(old_title, 일본어)으로만 남는다. 화면에 언어가 섞이지 않게 「(당시 沼崎)」 병기(2026-11-08)를 없앴다(10회차 조사 4차, 2026-12-07). 읽기는 추정하지 않고 근거가 있는 것만 쓴다(결정 19). 읽기를 찾으면(old_names_kana) 이름 행으로 돌아온다. 감사 K232가 한국어·영어 이름의 가나·한자를 오류로 센다(기간 없는 지금 이름의 일본어 표기 그대로는 K233 경고) |
 | 이관 구간 표시 | §8.0.1 (2026-11-08, 11-19) |
 | DB 재설계 (전수 감사 1회차) | 지적 999건을 원인 14개로 묶고 재설계함(docs/redesign.md). N05 연도별 기록을 1950년 이후 구조의 1차 근거로, 1950~70년대 옛 경로는 v1.0에 전부, 노선 이름 이력도 날짜별 표시, 노선 단위는 지금 노선 + 기간 소속 (2026-11-08) |
 | 운휴 수록 기준 | 선로 유실 등 큰 사고·재해로 노선이 중장기간(30일 이상) 닫힌 것만. 하루이틀 폭우·폭설 운행 중단은 넣지 않음. 1950~지금 전 기간을 찾음 (2026-11-07). 30일 넘게 열차가 없던 전쟁 휴지·긴 공사 운휴도 넣고, 해마다 되풀이되는 겨울 계획 운휴(木次線)는 영업 요일처럼 막지 않음. 시작일은 온종일 운휴한 첫날, 재개일은 정기 운행 첫날. 재개하는 날 선로가 다른 노선으로 넘어가면 이어받은 노선으로 재개 (広電 循環線) |

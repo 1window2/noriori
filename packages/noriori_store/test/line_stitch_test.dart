@@ -232,4 +232,56 @@ void main() {
     expect(has(now, 'n_tatsuno_chuo_main'), isFalse);
   });
 
+  test('끊긴 자리 잇기: 같은 노선 계통의 그날 열린 칸이 끊김 양쪽 역을 이으면 그 길이 그날의 줄이다 (10회차 W6-D)', () async {
+    List<String> nodes(StitchedLine s) => [for (final r in s.main.rows) r.node];
+    // 줄 가운데(줄 끝이면 그 끝 역까지)에 그날 탈 수 없는 칸이 있고, 그 위·아래에 탈 수 있는 칸이 남았는가
+    bool broken(StitchedLine s) {
+      final g = s.main.openGaps;
+      for (var k = 0; k < g.length; k++) {
+        if (!g[k] && g.take(k).any((x) => x) && g.skip(k + 1).any((x) => x)) return true;
+      }
+      return false;
+    }
+
+    StitchFold foldOf(StitchedLine s, String node) => s.folds.firstWhere((f) => f.rows.rows.any((r) => r.node == node));
+    // 사이 역이 그날 개업 전이어도 옛 선형 칸이 열렸으면 옛 선형이 그날의 길이고, 새 선형은 접힌 줄(그 칸이 열린 해)이다
+    final hakubi = await stitch('l_hakubi_line', '1955-07-01');
+    expect(broken(hakubi), isFalse);
+    expect(nodes(hakubi), containsAllInOrder(['n_gokei', 'n_hiwa_hakubi', 'n_minagi']));
+    expect(foldOf(hakubi, 'n_hiwa').period, '1970~');
+    // 옛·새 선형이 함께 지나는 노드(陣屋町) 다음 칸은 이은 옛 선형의 칸이다
+    expect(broken(await stitch('l_muroran_main_line', '1960-07-01')), isFalse);
+    // 연결 줄이 없는 옛 선형(갈림 노드가 정차가 아님)도 칸으로 잇는다
+    final osaka = await stitch('l_osaka_line', '1960-07-01');
+    expect(broken(osaka), isFalse);
+    expect(nodes(osaka), containsAllInOrder(['n_aoyamacho', 'n_nishi_aoyama_osaka', 'n_higashi_aoyama_osaka']));
+    // 두 계통을 거치는 옛 선형(岩切–利府–品井沼). 막다른 쪽의 그날 열린 역(陸前山王)은 접힌 줄에서도 고를 수 있다
+    final tohoku = await stitch('l_tohoku_main_line', '1955-07-01');
+    expect(broken(tohoku), isFalse);
+    expect(nodes(tohoku), containsAllInOrder(['n_iwakiri', 'n_rifu', 'n_matsushima_tohoku_main', 'n_shinainuma']));
+    final sanno = foldOf(tohoku, 'n_rikuzen_sanno');
+    expect(sanno.period, '1956~');
+    expect(sanno.rows.rows.firstWhere((r) => r.node == 'n_rikuzen_sanno').selectable, isTrue);
+    expect(sanno.rows.rows.firstWhere((r) => r.node == 'n_shiogama').selectable, isFalse);
+    // 가운데가 폐지된 뒤의 대체 경로. 폐지 칸뿐인 접힌 줄은 끊긴 해다
+    final chikabumi = await stitch('l_chikabumi_line', '1952-07-01');
+    expect(broken(chikabumi), isFalse);
+    expect(nodes(chikabumi), containsAllInOrder(['n_hokkaidojinjamae', 'n_shieikyujomae', 'n_keibajokitaguchimae']));
+    expect(foldOf(chikabumi, 'n_shunkodaimae').period, '~1950');
+    // 옛 선형이 본선의 그날 숨은 노드(江戸橋)에서 갈라진다
+    final nagoya = await stitch('l_nagoya_line', '1952-07-01');
+    expect(broken(nagoya), isFalse);
+    expect(nodes(nagoya), containsAllInOrder(['n_edobashi_old', 'n_takadahonzan_old', 'n_shiratsuka']));
+    // 이관 전 날짜: 앞 노선(国鉄会津線)의 옛 선형으로 잇는다. 그 역 행은 그날의 노선 계통이다
+    final aizu = await stitch('l_aizu_line_aizu', '1960-07-01');
+    expect(broken(aizu), isFalse);
+    expect(aizu.main.rows.where((r) => r.node == 'n_kuwabara').map((r) => aizu.origin[r.seq]!.routeId), ['r_aizu_line_ashinomaki_onsen_yunokami_onsen']);
+    // 줄 끝까지 이어진 끊김도 그 끝 역까지 잇는다(青い森鉄道 野内–青森 = 東北本線 옛 선형)
+    final aoimori = await stitch('l_aoimori_railway_line', '1960-07-01');
+    expect(aoimori.main.openGaps.every((g) => g), isTrue);
+    expect(nodes(aoimori).last, 'n_aomori');
+    // 같은 노선 계통이 잇지 못하는 끊김은 실제 끊김이라 그대로다(재해 운휴, 다른 노선 구간 경유)
+    expect(broken(await stitch('l_abukuma_express_line', '2011-04-20')), isTrue);
+    expect(broken(await stitch('l_meijo_line', '2001-07-01')), isTrue);
+  });
 }

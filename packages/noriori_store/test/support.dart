@@ -8,34 +8,135 @@ import 'package:noriori_store/noriori_store.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart' as s3;
 
-/// 작은 합성 팩. 실제 판의 복사는 한 시험에서만 한다.
-Map<String, Uint8List> packFiles(Directory scratch) {
-  final dir = scratch.createTempSync('pack');
-  Uint8List sqlite(String name, void Function(s3.Database) fill) {
+/// 실제 판을 읽는 시험의 `skip` 값. 판 파일이 다 있으면 null(돌린다)이다.
+///
+/// 없으면 건너뛰는 까닭을 준다. 다만 `REQUIRE_PACK=1`(CI)이면 건너뛰지 않고 그 자리에서 실패한다:
+/// 팩이 빠진 채 실제 판 시험이 조용히 0개 돈 것을 통과로 읽지 않게 한다 (9회차 점검 A02).
+String? needsPack(Iterable<File> files, [String reason = '판이 없다']) {
+  final missing = [for (final file in files) if (!file.existsSync()) file.path];
+  if (missing.isEmpty) return null;
+  if (Platform.environment['REQUIRE_PACK'] == '1') throw StateError('REQUIRE_PACK=1인데 판 파일이 없다: ${missing.join(', ')}');
+  return reason;
+}
+
+/// 기간 표 행의 6열. [from]·[to]는 원문(EDTF)이고 4열은 그 하한·상한이다. 시작을 모르면 [from]을 비우고, 끝이 없으면 [to]가 `ongoing`이다.
+Map<String, Object?> period6(String? from, [String to = 'ongoing']) {
+  final f = from == null ? null : DateSpan.parse(from);
+  final t = DateSpan.parse(to);
+  return {
+    'valid_from': from,
+    'valid_from_lo': f?.lo ?? NetPeriod.minDate,
+    'valid_from_hi': f?.hi ?? NetPeriod.minDate,
+    'valid_to': to,
+    'valid_to_lo': t.lo,
+    'valid_to_hi': t.hi,
+  };
+}
+
+/// 팩 표에 한 행을 넣는다. 적지 않은 열은 NULL이라, NOT NULL 열을 빠뜨리면 그 자리에서 드러난다.
+void putRow(s3.Database db, String table, Map<String, Object?> values) => db.execute(
+      'INSERT INTO $table (${values.keys.join(', ')}) VALUES (${List.filled(values.length, '?').join(', ')})',
+      values.values.toList(),
+    );
+
+/// 계약대로 모든 표를 빈 채 만든 팩(`master.sqlite`, `names.sqlite`). 시험은 이 위에 필요한 행만 넣는다.
+///
+/// 표와 열은 앱이 읽는 계약(`pack_contract.g.dart`의 선언문)에서 나온다. 손으로 표를 만들면 앱이 읽는 표가 빠진 팩이 되어
+/// 계약 검사에 걸린다. 팩의 `pack_contract`·`pack_meta`도 채워 둔다.
+({String master, String names}) emptyPack(
+  Directory dir, {
+  void Function(s3.Database master)? master,
+  void Function(s3.Database names)? names,
+  String edition = 'test',
+  String asOf = '2026-11-20',
+  String floorDate = defaultFloorDate,
+  int schema = packSchemaVersion,
+  int minAppBuild = 0,
+}) {
+  String build(String name, List<String> ddl, void Function(s3.Database)? fill, {bool meta = false}) {
     final path = p.join(dir.path, name);
     final db = s3.sqlite3.open(path);
-    fill(db);
-    db.close();
-    return File(path).readAsBytesSync();
+    try {
+      ddl.forEach(db.execute);
+      final tables = [
+        for (final row in db.select("SELECT name FROM sqlite_schema WHERE type IN ('table', 'view') AND name NOT LIKE 'search#_%' ESCAPE '#' ORDER BY name"))
+          row['name'] as String,
+      ];
+      for (final table in tables) {
+        for (final column in db.select('SELECT name, type FROM pragma_table_xinfo(?) WHERE hidden = 0', [table])) {
+          putRow(db, 'pack_contract', {'table_name': table, 'column_name': column['name'], 'type': column['type'] == '' ? 'TEXT' : column['type'], 'required': 1});
+        }
+      }
+      if (meta) {
+        for (final MapEntry(:key, :value) in {
+          'edition': edition,
+          'as_of': asOf,
+          'floor_date': floorDate,
+          'schema_version': '$schema',
+          'min_app_build': '$minAppBuild',
+        }.entries) {
+          putRow(db, 'pack_meta', {'key': key, 'value': value});
+        }
+      }
+      fill?.call(db);
+    } finally {
+      db.close();
+    }
+    return path;
   }
 
+  return (
+    master: build('master.sqlite', packMasterDdl, master, meta: true),
+    names: build('names.sqlite', packNamesDdl, names),
+  );
+}
+
+/// [emptyPack]을 붙인 연결. 닫는 것은 부른 쪽 몫이다.
+Future<UserDb> attachPack(({String master, String names}) pack) async {
+  final db = UserDb(openDirect(File(':memory:')));
+  await db.customStatement("ATTACH 'file:${pack.master}?mode=ro&immutable=1' AS master");
+  await db.customStatement("ATTACH 'file:${pack.names}?mode=ro&immutable=1' AS names");
+  return db;
+}
+
+/// 작은 합성 팩: 역 둘(n_a, n_b)이 선 노선 하나(l_a). 실제 판의 복사는 한 시험에서만 한다.
+/// [master]로 계약에 어긋난 팩(표를 지운 팩 등)을 만든다.
+Map<String, Uint8List> packFiles(Directory scratch, {void Function(s3.Database master)? master, int minAppBuild = 0}) {
+  final dir = scratch.createTempSync('pack');
+  final pack = emptyPack(
+    dir,
+    minAppBuild: minAppBuild,
+    master: (db) {
+      putRow(db, 'line', {'id': 'l_a', 'type': 'rail'});
+      putRow(db, 'route', {'id': 'r_a', 'line_id': 'l_a', 'role': 'main', 'from_node': 'n_a', 'to_node': 'n_b', 'via_nodes': '[]', 'closed': 0, 'map_coverage': 'full'});
+      for (final (seq, id) in ['n_a', 'n_b'].indexed) {
+        putRow(db, 'node', {'id': id, 'kind': 'station', 'group_id': 'g_$id', 'pref': '13'});
+        putRow(db, 'route_stop', {
+          'route_id': 'r_a',
+          'seq': seq,
+          'node_id': id,
+          'km_cum': seq.toDouble(),
+          'is_stop': 1,
+          'is_end_point': 0,
+          'km_estimated': 0,
+          ...period6('1900-01-01'),
+        });
+      }
+      master?.call(db);
+    },
+  );
   return {
-    'master.sqlite': sqlite('master.sqlite', (db) {
-      db.execute('CREATE TABLE node(id TEXT)');
-      db.execute("INSERT INTO node VALUES ('n_a'), ('n_b')");
-      db.execute('CREATE VIEW node_public AS SELECT * FROM node');
-      db.execute('CREATE TABLE line(id TEXT)');
-      db.execute("INSERT INTO line VALUES ('l_a')");
-    }),
-    'names.sqlite': sqlite('names.sqlite', (db) => db.execute('CREATE TABLE name(text TEXT)')),
+    'master.sqlite': File(pack.master).readAsBytesSync(),
+    'names.sqlite': File(pack.names).readAsBytesSync(),
     'rail.pmtiles': Uint8List.fromList([...utf8.encode('PMTiles'), 3, 0, 0, 0]),
   };
 }
 
-String manifestOf(Map<String, Uint8List> files, {required String edition, int schema = 1}) =>
+String manifestOf(Map<String, Uint8List> files, {required String edition, int schema = packSchemaVersion, int? minAppBuild}) =>
     jsonEncode({
       'edition': edition,
       'schema_version': schema,
+      'min_app_build': ?minAppBuild,
       'files': {
         for (final MapEntry(:key, :value) in files.entries)
           key: {'sha256': sha256.convert(value).toString(), 'size': value.length},
@@ -43,11 +144,14 @@ String manifestOf(Map<String, Uint8List> files, {required String edition, int sc
     });
 
 final class MemoryAssets implements PackAssets {
-  MemoryAssets(this.files, {required this.edition, this.schema = 1});
+  MemoryAssets(this.files, {required this.edition, this.schema = packSchemaVersion, this.minAppBuild});
 
   final Map<String, Uint8List> files;
   String edition;
   final int schema;
+
+  /// 매니페스트의 최소 앱 빌드. 없으면 적지 않는다.
+  final int? minAppBuild;
 
   /// 이 파일을 읽을 때 죽는다. 복사 도중의 강제 종료를 흉내 낸다.
   String? failOn;
@@ -64,7 +168,7 @@ final class MemoryAssets implements PackAssets {
   }
 
   @override
-  Future<String> manifestText() async => manifestOf(files, edition: edition, schema: schema);
+  Future<String> manifestText() async => manifestOf(files, edition: edition, schema: schema, minAppBuild: minAppBuild);
 
 
   @override
@@ -76,14 +180,15 @@ void installPack(
   Directory datasets,
   Map<String, Uint8List> files, {
   required String edition,
-  int schema = 1,
+  int schema = packSchemaVersion,
+  int? minAppBuild,
 }) {
   final dir = Directory(p.join(datasets.path, edition))..createSync(recursive: true);
   for (final MapEntry(:key, :value) in files.entries) {
     File(p.join(dir.path, key)).writeAsBytesSync(value);
   }
   File(p.join(dir.path, 'manifest.json'))
-      .writeAsStringSync(manifestOf(files, edition: edition, schema: schema));
+      .writeAsStringSync(manifestOf(files, edition: edition, schema: schema, minAppBuild: minAppBuild));
 }
 
 /// 규칙이 아직 없는 자리. km10은 구간 수이고 메모가 `깨짐`이면 계산에 실패한다.
