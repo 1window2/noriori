@@ -15,6 +15,55 @@ String koDirectional(BuildContext context, String name) =>
 /// 줄을 바꾸지 않는 글. 한글·한자는 글자 사이에서 끊기므로 글자마다 폭 없는 이음표(U+2060)를 넣는다
 String keepTogether(String text) => text.replaceAll(' ', '\u00A0').split('').join('\u2060');
 
+/// 일본어 줄머리 금칙: 작은 가나·장음·닫는 부호 앞에서는 줄을 바꾸지 않는다(「たばたしんごうじ|ょう」 금지, 5회차 2026-11-26).
+/// 줄 안에서는 여전히 글자가 차는 대로 끊고(사용자 결정 2026-11-16), 금칙 글자만 앞 글자에 붙인다. 글자 사이에 폭 없는 이음표(U+2060)를 넣는다
+final _kinsokuHead = RegExp(r'(?=[ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶㇰ-ㇿー々ゝゞヽヾ・、。，．）」』】〕〉》！？])');
+String kinsoku(String s) => s.replaceAll(_kinsokuHead, '\u2060');
+
+/// 한글·가나·한자. 이 글자가 하나도 없으면(영어) [noWidow]는 글을 그대로 둔다
+final _cjk = RegExp(r'[\u1100-\u11FF\u3040-\u30FF\u3130-\u318F\u31F0-\u31FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7A3\uF900-\uFAFF]');
+
+/// 수 바로 뒤의 한글·가나·한자(「3역」「+3駅」「1968년」의 단위)
+final _counter = RegExp(r'(?<=\d)(?=[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7A3])');
+final _letter = RegExp(r'[\p{L}\p{N}]', unicode: true);
+
+/// 여러 줄로 접힐 수 있는 한국어·일본어 글. 마지막 줄에 한 글자만 남지 않게 한다(「도쿄메트로 치요다/선」「신하마마츠(구) 3/역」, 10회차 화면 순회 F4 2026-12-07).
+/// 줄 안에서는 여전히 글자가 차는 대로 끊는다(낱말 단위 줄바꿈 아님, 사용자 결정 2026-11-16). 바꾸는 것은 세 가지뿐이다:
+/// 일본어 줄머리 금칙([kinsoku]), 수와 단위(「3역」「3駅」)를 붙이기, 문단마다 마지막 두 글자와 그 뒤 닫는 괄호·부호를 붙이기.
+/// 붙이는 자리에는 폭 없는 이음표(U+2060)를 넣고 사이 빈칸은 줄 안 바뀌는 빈칸으로 바꾼다. 글 폭은 그대로다.
+/// 화면에 그리는 글에만 쓰고, 읽기 글(spoken)·비교 열쇠에는 원래 글을 쓴다. 영어(한글·가나·한자 없는 글)는 그대로다
+String noWidow(String text) {
+  if (!_cjk.hasMatch(text)) return text;
+  return kinsoku(text).replaceAll(_counter, '\u2060').split('\n').map(_bindTail).join('\n');
+}
+
+/// 문단의 마지막 두 글자(글자·숫자)부터 끝까지를 한 덩어리로 묶는다. 둘 사이의 빈칸·괄호·부호도 함께다
+String _bindTail(String line) {
+  final chars = line.runes.toList();
+  bool letter(int c) => _letter.hasMatch(String.fromCharCode(c));
+  var last = chars.length - 1;
+  while (last >= 0 && !letter(chars[last])) {
+    last--;
+  }
+  var prev = last - 1;
+  while (prev >= 0 && !letter(chars[prev])) {
+    prev--;
+  }
+  if (prev < 0) return line;
+  final tail = [
+    for (final c in chars.skip(prev))
+      if (c != 0x2060) c == 0x20 ? 0xA0 : c,
+  ];
+  return String.fromCharCodes(chars.take(prev)) + tail.map(String.fromCharCode).join('\u2060');
+}
+
+/// 이름 뒤 괄호(다른 이름 역). 영어는 앞을 띄우고(「Atsuta Line (Atsuta-ekimae)」), 한국어·일본어는 붙인다 (10회차 화면 순회 F8 2026-12-07)
+String parenthesized(BuildContext context, String inner) =>
+    inner.isEmpty ? '' : (spacedParen(context) ? ' ($inner)' : '($inner)');
+
+/// 괄호 앞을 띄우는 언어인가(영어)
+bool spacedParen(BuildContext context) => Localizations.maybeLocaleOf(context)?.languageCode == 'en';
+
 /// 화면과 같은 글꼴·배율로 잰 한 줄 글의 폭
 double textWidth(BuildContext context, String text, TextStyle? style) {
   final painter = TextPainter(

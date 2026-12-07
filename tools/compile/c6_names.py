@@ -130,6 +130,8 @@ for st_ in ovr('stop_status.json'):
                 # 읽기는 사람이 확인한 옛 이름 읽기(old_names_kana)의 표식 이름 전체 또는 바탕 이름에서만 가져온다. 바탕 읽기 + 표식 읽기(かりじょうこうじょう)는
                 # 두 쪽 모두 근거가 있는 합성이다(R 갈래 지적: 小野田港北口乗降場, 9회차 N). 없으면 일본어 표기 그대로
                 _ok_=_LATE_KANA.get(nd_+'|'+st_['name']);_ob_=_LATE_KANA.get(nd_+'|'+own_)
+                # 읽기 출처: 표식 이름 전체가 손 조사 표에 있으면 그 표, 바탕 이름만 있으면 그 표 + 표식 읽기 합성 (10-2회차: 읽기 근거 칸 빔)
+                _ors_='hand:old_names_kana' if _ok_ else 'hand:old_names_kana+mark'
                 _ok_=_ok_ or ((_ob_+_MARK_FULL_KANA.get(st_['name'][len(own_):],'')) if _ob_ and st_['name'][len(own_):] in _MARK_FULL_KANA else None)
                 # 표식 이름 전체 읽기만 있으면(日赤前仮乗降場 → …かりじょうこうじょう) 끝의 표식 읽기를 떼어 바탕 읽기로 쓴다. 한국어·영어가 일본어 표기로 남지 않게 (5회차 2026-11-24)
                 if _ok_ and not _ob_ and _MARK_FULL_KANA.get(st_['name'][len(own_):]) and _ok_.endswith(_MARK_FULL_KANA[st_['name'][len(own_):]]):_ob_=_ok_[:-len(_MARK_FULL_KANA[st_['name'][len(own_):]])] or None
@@ -141,19 +143,23 @@ for st_ in ovr('stop_status.json'):
                         t_=fmt_.format(_ko2.station(_ob_,own_) if lang_=='ko' else (_en2.fix_station(own_,_ob_,_en2.station_reading(_ob_,own_),{}) or _en2.station_reading(_ob_,own_)))
                         out_names_.append(dict(entity_type='node',id=nd_,lang=lang_,text=t_,kana=None,source='rule',line=ln_,valid_from=a_,valid_to=None if b_=='9999-12-31' else b_,**({'route':ro_} if ro_ else {})))
                         continue
-                    out_names_.append(dict(entity_type='node',id=nd_,lang=lang_,text=st_['name'] if lang_=='ja' else fmt_.format(own_),kana=_ok_ if lang_=='ja' else None,source=('rule' if _ok_ and lang_=='ja' else 'ja_as_is'),line=ln_,valid_from=a_,valid_to=None if b_=='9999-12-31' else b_,**({'route':ro_} if ro_ else {})))
+                    out_names_.append(dict(entity_type='node',id=nd_,lang=lang_,text=st_['name'] if lang_=='ja' else fmt_.format(own_),kana=_ok_ if lang_=='ja' else None,reading_source=_ors_ if _ok_ and lang_=='ja' else None,source=('rule' if _ok_ and lang_=='ja' else 'ja_as_is'),line=ln_,valid_from=a_,valid_to=None if b_=='9999-12-31' else b_,**({'route':ro_} if ro_ else {})))
                 continue
             key_=(ja_.get('line'),ja_.get('valid_from'),ja_.get('valid_to'))
             tail_=_mark_tail(st_.get('name'))
             if tail_:_mark_tail_used[tail_]+=1
+            _brs_=None
             for lang_,fmt_ in MARK[kd_].items():
                 if lang_=='ja' and tail_:fmt_='{}'+tail_
                 if lang_=='ja':base_=ja_
                 else:base_=next((x for x in mine if x['lang']==lang_ and (x.get('line'),x.get('valid_from'),x.get('valid_to'))==key_),None) or (None if (ja_.get('line') or ja_.get('valid_from') or ja_.get('valid_to') not in (None,'ongoing')) else _pick_name([x for x in mine if x['lang']==lang_],ln_,a_)) or dict(text=ja_['text'],source='ja_as_is')
                 if lang_=='ja':
                     # 고른 이름 행에 읽기가 없으면 같은 노드 같은 글자 행의 읽기(같은 역 같은 이름)를 쓴다. 바탕 읽기 + 표식 읽기 합성 (R 갈래 지적: 舟子仮乗降場, 9회차 N)
-                    _bk_=ja_.get('kana') or next((x.get('kana') for x in mine if x['lang']=='ja' and x['text']==ja_['text'] and x.get('kana')),None)
+                    _bx_=ja_ if ja_.get('kana') else next((x for x in mine if x['lang']=='ja' and x['text']==ja_['text'] and x.get('kana')),None)
+                    _bk_=_bx_.get('kana') if _bx_ else None
                     kana_=_bk_+(_MARK_FULL_KANA[tail_] if tail_ else MARK_KANA[kd_]) if _bk_ else None
+                    # 읽기 출처는 바탕 이름 행의 출처 + 표식 읽기(臨·仮 등 고정 읽기) 합성이다
+                    _brs_=((_bx_.get('reading_source') or 'auto:base_name')+'+mark') if kana_ else None
                     src_='rule' if kana_ else 'ja_as_is'
                 else:
                     kana_=None;src_='ja_as_is' if base_.get('source')=='ja_as_is' else 'rule'
@@ -162,7 +168,7 @@ for st_ in ovr('stop_status.json'):
                         import ko as _ko2,en_rules as _en2
                         _bt_=ja_['text']
                         base_=dict(text=_ko2.station(_bk_,_bt_) if lang_=='ko' else (_en2.fix_station(_bt_,_bk_,_en2.station_reading(_bk_,_bt_),{}) or _en2.station_reading(_bk_,_bt_)));src_='rule'
-                out_names_.append(dict(entity_type='node',id=nd_,lang=lang_,text=fmt_.format(base_['text']),kana=kana_,source=src_,line=ln_,valid_from=a_,valid_to=None if b_=='9999-12-31' else b_,**({'route':ro_} if ro_ else {})))
+                out_names_.append(dict(entity_type='node',id=nd_,lang=lang_,text=fmt_.format(base_['text']),kana=kana_,reading_source=_brs_ if lang_=='ja' else None,source=src_,line=ln_,valid_from=a_,valid_to=None if b_=='9999-12-31' else b_,**({'route':ro_} if ro_ else {})))
     # 어느 노선에도 표식을 달지 못한 행은 노드를 옛 자리로 나눈 뒤 새 노드에 남았거나 서지 않은 때의 것이다
     if len(out_marks_)==_nm0:_MARK_NONE.append((nd_,kd_,f_,u_))
 names+=_marked
@@ -316,7 +322,7 @@ def _last_line_names():
             if not y:break
             # 읽기 없는 옛 이름의 한국어·영어 병기 「지금 이름 (당시 옛 표기)」는 병기 규칙 행(출처 rule) 그대로 옮긴다
             _then_=lg!='ja' and re.search(r' \((당시|then) .+\)$',y['text'] or '')
-            rows.append(dict(entity_type='node',id=n_,lang=lg,text=y['text'],kana=y.get('kana') if lg=='ja' else None,source=(y.get('source') if _then_ else 'rule:line_last_name' if lg!='ja' or y.get('kana') else 'ja_as_is'),line=l_))
+            rows.append(dict(entity_type='node',id=n_,lang=lg,text=y['text'],kana=y.get('kana') if lg=='ja' else None,reading_source=y.get('reading_source') if lg=='ja' and y.get('kana') else None,source=(y.get('source') if _then_ else 'rule:line_last_name' if lg!='ja' or y.get('kana') else 'ja_as_is'),line=l_))
         if len(rows)<3:miss.append((l_,n_,h['text']));continue
         out+=rows
         # 그 노선 정차 기간에 걸친 다른 기간 이름은 노선 한정 기간 행으로
@@ -337,7 +343,7 @@ def _last_line_names():
             for lg in ('ja','ko','en'):
                 y=cur.get((n_,lg))
                 if not y:continue
-                out.append(dict(entity_type='node',id=n_,lang=lg,text=y['text'],kana=y.get('kana') if lg=='ja' else None,source=(y.get('source') if lg!='ja' or y.get('kana') else 'ja_as_is'),line=l_,valid_from=None if a_<='0000-01-01' else a_,valid_to=b_));cp+=1
+                out.append(dict(entity_type='node',id=n_,lang=lg,text=y['text'],kana=y.get('kana') if lg=='ja' else None,reading_source=y.get('reading_source') if lg=='ja' and y.get('kana') else None,source=(y.get('source') if lg!='ja' or y.get('kana') else 'ja_as_is'),line=l_,valid_from=None if a_<='0000-01-01' else a_,valid_to=b_));cp+=1
     return out,miss,cp
 LLN_ON=True
 _LLN_COL=[]
@@ -412,7 +418,7 @@ for x in names:
         _same_per.add((x['entity_type'],x['id'],x.get('valid_from'),x.get('valid_to')))
         # 빼는 기간 행에만 읽기가 있으면 같은 글자 지금 이름의 읽기다(같은 노드의 자기 이름). 지금 이름에 옮기고, 읽기가 없어 일본어 표기 그대로(ja_as_is)이던
         # 한국어·영어도 그 기간 행의 것으로 바꾼다 (京阪 別所 옛 자리: 1940–1967 「別所 べっしょ」 행을 빼며 지금 이름 別所가 읽기 없이 남던 것, 10회차 G1 kinki_1-08)
-        if x.get('kana') and not c_.get('kana'):c_['kana']=x['kana'];_kmove.append((x['entity_type'],x['id'],x.get('valid_from'),x.get('valid_to')))
+        if x.get('kana') and not c_.get('kana'):c_['kana']=x['kana'];c_['reading_source']=x.get('reading_source');_kmove.append((x['entity_type'],x['id'],x.get('valid_from'),x.get('valid_to')))
 _kmv_set=set(_kmove);_kmv_alt={}
 for x in names:
     if x['lang'] in ('ko','en') and not x.get('line') and (x['entity_type'],x['id'],x.get('valid_from'),x.get('valid_to')) in _kmv_set:_kmv_alt[(x['entity_type'],x['id'],x['lang'])]=x

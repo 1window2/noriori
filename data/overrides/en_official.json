@@ -30609,9 +30609,14 @@
    "type": "company"
   },
   "n_shikinochugakkomae": {
-   "en": "Shikino-chugakko-mae",
-   "source": "https://www.manyosen.co.jp/files/files20240410101031.pdf (en_names/evidence/web/manyosen_doraemon_timetable_en.pdf, rendered manyosen_doraemon_timetable_en-1.png)",
-   "type": "company"
+   "en": "Shikino-chūgakkō-mae",
+   "source": "https://www.manyosen.co.jp/images/railroad/images20261110093343.jpg (万葉線マップ 2026-11 판, 연구 원자료 audit10-2/RB_open/evidence/manyosen/crop_shikino_chugakko.jpg) ; https://www.manyosen.co.jp/files/files20240410101031.pdf (en_names/evidence/web/manyosen_doraemon_timetable_en.pdf)",
+   "type": "company",
+   "note": "공식 표기가 엇갈림(2026 지도 장음 꼴, 2024 시각표 장음 없는 꼴). 규칙으로 이름을 고름: 하이픈 > 장음 기호 > 띄어쓰기 없음, 나머지 꼴은 별칭 (10-2회차 2026-12-07)",
+   "forms": [
+    "Shikino-chūgakkō-mae",
+    "Shikino-chugakko-mae"
+   ]
   },
   "n_shikishima": {
    "en": "Shikishima",
@@ -48880,10 +48885,10 @@
    "note": "JR九州 Route Map 영어판(2017-09-01 현재, 「all JR Kyushu train stations」) 「Higashisono」 ; 역명판 사진 — 자기 역명판 「HIGASHISONO」 (8회차)"
   },
   "n_higashiyama_okaden_chuggington_museum": {
-   "en": "Higashiyama-Okaden Chuggington Museum",
-   "source": "https://ekimeihyo.net/e/okaden/higashiyama.php",
-   "type": "sign",
-   "note": "「Higashiyama・Okaden Chuggington Museum Sta.」 「Higashiyama-Okaden Chuggington Museum」 (8회차)"
+   "en": "Higashiyama-Okaden Museum",
+   "source": "https://okayama-kido.co.jp/tram/wp-content/uploads/m31-scaled.jpg (岡山電気軌道 공식 노선도, H10 「東山 おかでんミュージアム駅 / Higashiyama OKADEN MUSEUM」, 연구 원자료 audit10-2/RB_open/evidence/okaden_routemap_m31_H10_crop.jpg)",
+   "type": "company",
+   "note": "모두 대문자는 첫 글자만 대문자. 8회차 역명판 사진 꼴 「Higashiyama-Okaden Chuggington Museum」(ekimeihyo.net)은 지금 공식 노선도·N02 이름과 달라 검색 별칭 (10-2회차 2026-12-07)"
   },
   "n_higoshi_jomo": {
    "en": "Higosi",
@@ -50483,6 +50488,18 @@
    "type": "sign",
    "_printed": "NISHI-SHUMBETSU",
    "note": "국철 역명판(보존) 「NISHI-SHUMBETSU」. 모두 대문자는 낱말 첫 글자만 대문자. 값은 그대로이고 출처만 공식으로 올림 (9회차 2026-12-03 R3_text, 사진 직접 판독·사본은 연구 원자료 audit9/R3_text evidence/photo)"
+  },
+  "n_cross_bay_mae": {
+   "en": "Daiichi-Inn-Shimminato Crossbay-mae",
+   "source": "https://www.manyosen.co.jp/images/railroad/images20261110093343.jpg (万葉線マップ 2026-11 판, 두 줄 「Daiichi-Inn-Shimminato / Crossbay-mae」, 연구 원자료 audit10-2/RB_open/evidence/manyosen/crop_crossbay.jpg)",
+   "type": "company",
+   "note": "지도에 두 줄로 인쇄된 것을 한 이름으로 이음 (10-2회차 2026-12-07)"
+  },
+  "n_nishihamanomachi|浜町アーケード": {
+   "en": "Hamano-machi Arcade",
+   "source": "https://www.naga-den-spmap.com/static/js/main.9b1daaaa.js (長崎電気軌道 공식 운행 정보 지도 정류장 aria-label 「Hamano-machi Arcade」, 연구 원자료 audit10-2/RB_open/evidence/nagaden_spmap_aria_labels.txt)",
+   "type": "company",
+   "note": "浜町アーケード(2018-08-01~ 蛍茶屋支線의 그 정류장 이름) (10-2회차 2026-12-07)"
   }
  },
  "aliases": {
@@ -50491,7 +50508,7 @@
   "n_fukuoka_airport": "Fukuoka-kuko",
   "n_genbaku_dome_mae": "Genbaku Dome-mae (Atomic Bomb Dome)",
   "n_hasumachi": "Hasumachi (Baba Memorial Park mae)",
-  "n_higashiyama_okaden_chuggington_museum": "Higashiyama",
+  "n_higashiyama_okaden_chuggington_museum": "Higashiyama-Okaden Chuggington Museum",
   "n_kansai_airport": "Kansai-Airport",
   "n_keisei_owada": "Ōwada",
   "n_kenritsutaiikukanmae": "Kenritsutaiikukan-mae (Prefectural Gymnasium)",

@@ -1776,7 +1776,7 @@ for x_ in ovr('node_split.json'):
         elif (y.get('valid_from') or y.get('valid_to')) and _mine(y):names.append(dict(y,id=new_))
         elif same_ and not y.get('valid_from') and not y.get('valid_to'):names.append(dict(y,id=new_))
     if not same_:
-        names.append(dict(entity_type='node',id=new_,lang='ja',text=x_['name_ja'],source='node_split',**({'kana':x_['kana']} if x_.get('kana') else {})))
+        names.append(dict(entity_type='node',id=new_,lang='ja',text=x_['name_ja'],source='node_split',**({'kana':x_['kana'],'reading_source':'hand:node_split'} if x_.get('kana') else {})))
         # 읽기가 있으면 한국어·영어도 행에 둔다. 없으면 아래 ja_as_is가 일본어 표기를 쓴다
         for lg_ in ('ko','en'):
             if x_.get(lg_):names.append(dict(entity_type='node',id=new_,lang=lg_,text=x_[lg_],source='node_split'))
@@ -1789,11 +1789,11 @@ for x_ in ovr('node_split.json'):
         for y in names:
             if y['entity_type']!='node' or y['id']!=new_ or y.get('line') or y.get('valid_from') or y.get('valid_to'):continue
             if y['lang']=='ja':
-                if 'kana' in f_:y['kana']=f_['kana']
+                if 'kana' in f_:y['kana']=f_['kana'];y['reading_source']='hand:node_fix'
                 if f_.get('ja') and f_['ja']!=y['text']:
                     aliases.append(dict(entity_type='node',id=new_,lang='ja',text=y['text'],kind='noritsubushi'));y['text']=f_['ja'];y['source']='hand';chg_=True
                     # 물려받은 읽기는 원 노드 이름의 읽기다. 새 표기의 읽기를 함께 주지 않았으면 비운다
-                    if 'kana' not in f_:y.pop('kana',None)
+                    if 'kana' not in f_:y.pop('kana',None);y.pop('reading_source',None)
             elif f_.get(y['lang']):y['text']=f_[y['lang']];y['source']='hand'
         _hv={y['lang'] for y in names if y['entity_type']=='node' and y['id']==new_ and not y.get('line') and not y.get('valid_from') and not y.get('valid_to')}
         for lg_ in ('ko','en'):
@@ -1865,6 +1865,8 @@ print('나눈 노드',len(SPLIT_OF))
 # 손 개칭의 노선 전용 행(4번째 원소) 가운데 노선이 컴파일 단계에서 생기는 것(사건 보정 이관으로 만드는 弘南 黒石線)은 생성기가 못 넣는다. 같은 글자·같은 노선 행이 없으면 여기서 더한다 (2회차 회귀 tohoku_1-015, 2026-11-13)
 _late=0
 _LATE_KANA=Traced({k:v['kana'] for k,v in ovr('old_names_kana.json').items() if v.get('kana')})
+import en_rules as _enr0
+_EN_OFF=_enr0.load_official()
 for nd_,rows_ in _RNH.items():
     if nd_.startswith('_') or nd_ not in nodes or not isinstance(rows_,list):continue
     for r_ in rows_:
@@ -1879,13 +1881,15 @@ for nd_,rows_ in _RNH.items():
         _lk={'line':ln_} if ln_ else {}
         # 읽기는 사람이 확인한 옛 이름 읽기(old_names_kana)에서만 가져온다. 있으면 한국어·영어도 생성기와 같은 규칙으로 만든다 (K14, 2026-11-14)
         _kk=_LATE_KANA.get(nd_+'|'+r_[0])
-        names.append(dict(entity_type='node',id=nd_,lang='ja',text=r_[0],source='hand',valid_from=r_[1],valid_to=r_[2],**({'kana':_kk} if _kk else {}),**_lk));_late+=1
+        names.append(dict(entity_type='node',id=nd_,lang='ja',text=r_[0],source='hand',valid_from=r_[1],valid_to=r_[2],**({'kana':_kk,'reading_source':'hand:old_names_kana'} if _kk else {}),**_lk));_late+=1
         if _kk:
             # 나무위키 표(data/imports)는 깨끗한 체크아웃에 없다. 빌드마다 같은 이름이 나오게 규칙 표기만 쓴다(아래 계통 이름 채우기와 같음)
             import ko as _ko1,en_rules as _en1
             names.append(dict(entity_type='node',id=nd_,lang='ko',text=_ko1.station(_kk,r_[0]),source='rule',valid_from=r_[1],valid_to=r_[2],checked=TODAY,**_lk))
             _e1=_en1.station_reading(_kk,r_[0]);_e1=_en1.fix_station(r_[0],_kk,_e1,{}) or _e1
-            names.append(dict(entity_type='node',id=nd_,lang='en',text=_e1,source='rule',valid_from=r_[1],valid_to=r_[2],**_lk))
+            # 그 이름의 공식 영어(en_official 「노드|이름」 열쇠)가 있으면 규칙보다 앞선다(浜町アーケード Hamano-machi Arcade, 10-2회차)
+            _eo1=_EN_OFF.get(nd_+'|'+r_[0])
+            names.append(dict(entity_type='node',id=nd_,lang='en',text=_eo1['en'] if _eo1 else _e1,source='official' if _eo1 else 'rule',valid_from=r_[1],valid_to=r_[2],**_lk))
 print('생성기가 못 본 손 개칭 행',_late)
 # 사람이 확인한 옛 이름 읽기(old_names_kana 「노드|옛 이름」)는 출처와 상관없이 그 노드의 같은 글자 기간 행에 붙는다. 생성기(gen_source)는 자기가 낸 행에만 붙여서,
 # 보정 행(source_patch)이 더한 노드의 N05 옛 이름(浜松 旭町, 遠州鉄道 옛 新浜松)과 노드 나누기·손 개칭으로 컴파일에서 생긴 행은 읽기가 비었다(10회차 D3 보고, 11회차 S1).
@@ -1896,14 +1900,15 @@ for y in list(names):
     if y['entity_type']!='node' or y['lang']!='ja' or y.get('kana') or not (y.get('valid_from') or y.get('valid_to') not in (None,'ongoing')):continue
     _kk=_LATE_KANA.get(y['id']+'|'+y['text'])
     if not _kk:continue
-    y['kana']=_kk;_okfill.append((y['id'],y['text']))
+    y['kana']=_kk;y['reading_source']='hand:old_names_kana';_okfill.append((y['id'],y['text']))
     import ko as _ko1,en_rules as _en1
     _lk={'line':y['line']} if y.get('line') else {}
     if (y['id'],'ko',y.get('line'),y.get('valid_from'),y.get('valid_to')) not in _kokey:
         names.append(dict(entity_type='node',id=y['id'],lang='ko',text=_ko1.station(_kk,y['text']),source='rule',valid_from=y.get('valid_from'),valid_to=y.get('valid_to'),checked=TODAY,**_lk))
     if (y['id'],'en',y.get('line'),y.get('valid_from'),y.get('valid_to')) not in _kokey:
         _e1=_en1.station_reading(_kk,y['text']);_e1=_en1.fix_station(y['text'],_kk,_e1,{}) or _e1
-        names.append(dict(entity_type='node',id=y['id'],lang='en',text=_e1,source='rule',valid_from=y.get('valid_from'),valid_to=y.get('valid_to'),**_lk))
+        _eo1=_EN_OFF.get(y['id']+'|'+y['text'])
+        names.append(dict(entity_type='node',id=y['id'],lang='en',text=_eo1['en'] if _eo1 else _e1,source='official' if _eo1 else 'rule',valid_from=y.get('valid_from'),valid_to=y.get('valid_to'),**_lk))
 print('옛 이름 읽기 표를 늦게 붙인 기간 행',len(_okfill),_okfill[:10])
 # 날짜 없는 폐역 표시(노리츠부시 *)가 만든 정차 끝 범위([정차 시작..선 끝]) 가운데, 계통 칸이 모두 같은 날 닫히고 그 계통의 모든 정차 끝이 같은 꼴로 범위인 선
 # (박람회·유원지 선: 横浜博 3선·よみうりランド·ヨカトピア, 역 둘뿐인 鋼索·리프트)은 역마다 따로 닫힌 근거가 없고 선과 함께 끝났다. 정차 끝을 선 끝(그 값이 범위면 그 범위)으로 둔다.

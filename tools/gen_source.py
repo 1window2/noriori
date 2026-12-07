@@ -1696,34 +1696,45 @@ for n in nodes.values():
         # 사람이 확인한 그 노드 옛 이름 읽기(old_names_kana·old_names)가 가장 먼저다
         # 표의 주석(「会津高原(旧会津滝ノ原)」)은 뒤에서 떼므로 읽기를 찾을 때도 뗀 이름으로 본다
         labk=re.sub(r'[（(](?:旧[^)）]*|臨時乗降場)[)）]$','',lab).strip() or lab
-        kk=OLDKANA0.get(n['id']+'|'+labk) or (OLDNAMES0.get(n['id']+'|'+labk) or {}).get('kana')
-        if not kk:kk=N5ST_LK.get((lk_,lab)) or N5ST_LK.get((lk_,labk))
+        # 읽기마다 어느 경로에서 왔는지 reading_source로 남긴다. 손 조사 표에서 온 읽기는 그 표의 근거 칸을 가리킨다 (10-2회차: 노선 전용 이름 읽기 근거 칸 빔)
+        kk=OLDKANA0.get(n['id']+'|'+labk)
+        ks='hand:old_names_kana' if kk else None
+        if not kk:
+            kk=(OLDNAMES0.get(n['id']+'|'+labk) or {}).get('kana');ks='hand:old_names' if kk else None
+        if not kk:
+            kk=N5ST_LK.get((lk_,lab)) or N5ST_LK.get((lk_,labk))
+            if kk:ks='auto:n05_line_est' if ((lk_,lab) if (lk_,lab) in N5ST_LK else (lk_,labk)) in N5ST_EST else 'auto:n05_line'
         # 같은 노드의 같은 글자: 손 보정 읽기(node_fix)가 먼저, 노드 읽기는 그 읽기를 준 station_database 이름이 같은 글자일 때만 (丹後山田 노드에 与謝野 읽기)
         if not kk and znorm(lab)==znorm(n['name']):
-            kk=NFIX0.get(n['id'],{}).get('kana') or (n['kana'] if n['kana'] and (not n.get('sdname') or znorm(n['sdname'])==znorm(lab)) else None)
+            kk=NFIX0.get(n['id'],{}).get('kana');ks='hand:node_fix' if kk else None
+            if not kk and n['kana'] and (not n.get('sdname') or znorm(n['sdname'])==znorm(lab)):kk=n['kana'];ks=n.get('_ksrc')
         if not kk:
             # 옛 이름(original_name)으로 걸린 행은 지금 이름의 읽기라 쓰지 않는다 (舟子 → 大川ダム公園 おおかわだむこうえん)
             sdk=[s['name_kana'] for s in byname.get(znorm(labk),[]) if s['name_kana'] not in('','NULL') and znorm(s['name'])==znorm(labk) and n['pt'] and dist(n['pt'],(s['lat_'],s['lng_']))<5]
             kk=kata2hira(sdk[0]) if sdk else None
+            if kk:ks='auto:station_db_5km'
         # 역 문서 읽기는 그 이름이 제목인 문서만 (넘겨주기로 지금 역 문서가 오면 지금 이름 읽기다: 金津駅 → 芦原温泉駅)
         if not kk and (WS.get(labk+'駅') or {}).get('title')==labk+'駅':
             kk=next((b.get('kana') for b in (WS.get(labk+'駅') or {}).get('blocks',[]) if b.get('kana')),None)
             kk=re.sub(r'[（(].*$','',kk).strip() if kk else None
+            if kk:ks='auto:wiki_station_doc'
         if not kk and labk not in KANA_AMBIG:
             kk=KANA.get('node:'+labk)
             if kk and not namekey_ok('node:'+labk,znorm(labk),n['cns'],n['pt'],kk,n['id']):kk=None
+            if kk:ks='auto:name_key'
         # 「바탕 이름+仮乗降場」 꼴 노선 표기는 바탕 이름 읽기(그 노드의 손 옛 이름 읽기·같은 글자 노드 읽기) + 꼬리 고정 읽기다. 두 쪽 모두 근거 있는 합성 (R 갈래 지적, 9회차 N)
         if not kk:
             _mt=re.search(r'(臨時乗降場|仮乗降場|乗降場|仮停車場)$',labk)
             if _mt and len(labk)>len(_mt.group(1)):
                 _bs=labk[:-len(_mt.group(1))]
                 _bk=OLDKANA0.get(n['id']+'|'+_bs) or (NFIX0.get(n['id'],{}).get('kana') or n['kana'] if znorm(_bs)==znorm(n['name']) else None)
+                if _bk:ks='auto:base_name+tail'
                 if _bk:kk=kata2hira(_bk).replace(' ','')+{'臨時乗降場':'りんじじょうこうじょう','仮乗降場':'かりじょうこうじょう','乗降場':'じょうこうじょう','仮停車場':'かりていしゃじょう'}[_mt.group(1)]
         if kk:kk=kata2hira(kk).replace(' ','')
         # 읽기에 붙은 괄호 부역명은 이 노선 표기에 괄호가 없으면 여기서 뗀다. 뒤에서 떼면 영어가 부역명 읽기까지 붙여 만들어진다(蓮町 Hasumachibabakinenkoemmae, 9회차 N11)
         if kk and not re.search('[（(]',lab):kk=re.sub(r'[（(].*?[)）]','',kk)
         if kk and lab.endswith('駅') and not kk.endswith('えき'):kk+='えき'
-        add('node',n['id'],'ja',lab,source=n['by_src'][(lab,lk_)],line=lid[lk_],kana=kk,_lab=lab)
+        add('node',n['id'],'ja',lab,source=n['by_src'][(lab,lk_)],line=lid[lk_],kana=kk,reading_source=ks if kk else None,_lab=lab)
         if lab in BYLINEKO:add('node',n['id'],'ko',BYLINEKO[lab],source='hand',line=lid[lk_],checked=TODAY,_lab=lab)
         elif kk:
             hk=kata2hira(kk);v=ko.NW.get(lab+'|'+hk)
@@ -2042,7 +2053,8 @@ for n in nodes.values():
             on_=OLDNAMES.get(n['id']+'|'+old)
             ok_=OLDKANA.get(n['id']+'|'+old) or N05OLDKANA.get((old,JAFIX.get(n['id'],n0)))
             # 손 개칭 표(renames_hand.json)에서 온 옛 이름은 출처가 hand다. 전에는 n05가 아니면 모두 wikipedia로 나갔다 (9회차 G3-04)
-            add('node',n['id'],'ja',old,source=t if t in ('n05','hand') else 'wikipedia',line=rl_,valid_from=f,valid_to=to,kana=on_['kana'] if on_ else ok_)
+            _oks=('hand:old_names' if on_ and on_.get('kana') else 'hand:old_names_kana' if OLDKANA.get(n['id']+'|'+old) else 'auto:n05_old' if ok_ else None)
+            add('node',n['id'],'ja',old,source=t if t in ('n05','hand') else 'wikipedia',line=rl_,valid_from=f,valid_to=to,kana=on_['kana'] if on_ else ok_,reading_source=_oks if (on_['kana'] if on_ else ok_) else None)
             old_alias.append(dict(entity_type='node',id=n['id'],lang='ja',text=old,kind='old_title'))
             # 한국어·영어 칸이 없는 행은 그 행 읽기로 규칙 값을 낸다(규칙과 같은 손 칸을 지움, 10회차 W6-B·9회차 정리 C4). 칸이 있으면 손 값(번역·하이픈 꼴 예외)
             if on_ and on_.get('kana') and not (on_.get('ko') and on_.get('en')):

@@ -734,7 +734,16 @@ _mtok=lambda s_:[w_ for w_ in re.split(r'[\s\-~()·,./]+',s_) if w_ and w_!=w_.t
 _MOFF={w_.lower() for (t,i),v in nm.items() if t in ('node','archive') for x,k,s,*_ in v.get('en',[]) if not (s or '').startswith('rule') for w_ in _mtok(x)}
 # 방위·新 머리를 붙인 이름(北公園前 Kitakōen-mae)은 머리 뒤 낱말이 빌린 줄기다: 머리를 뗀 나머지가 공식 낱말이면 된다 (10회차 N06, 사용자 결정 2026-12-07)
 _MHEAD=('higashi','nishi','minami','kita','shin',"shin'",'shim')
-_mok=lambda w_:w_ in _MOFF or any(w_.startswith(h_) and w_[len(h_):] in _MOFF for h_ in _MHEAD)
+# 공식 이름으로 시작하는 규칙 이름(桑園駅通 Sōen'ekidori, 公園下 Kōenshita)은 앞 토막이 빌린 줄기다: 줄기가 공식 낱말이고 뒤 토막에 장음 기호가 없으면 된다
+# (영어 줄기 철자는 공식 철자, 사용자 결정 2026-12-06. 10-2회차 F7: 같은 桑園이 Sōen·Soen으로 섞이던 것)
+_MSTEM=sorted(_MOFF,key=len,reverse=True)
+def _stem_ok(w_):
+    for h_ in ('',)+_MHEAD:
+        if not w_.startswith(h_):continue
+        r_=w_[len(h_):]
+        if any(r_.startswith(o_) and r_[len(o_):]==r_[len(o_):].translate(_MACRON) for o_ in _MSTEM if len(o_)<len(r_)):return True
+    return False
+_mok=lambda w_:w_ in _MOFF or any(w_.startswith(h_) and w_[len(h_):] in _MOFF for h_ in _MHEAD) or _stem_ok(w_)
 put('I100 en 규칙 출처(rule) 행에 공식 이름에 없는 장음 낱말',[(t,i,x,s) for (t,i),v in nm.items() if t in ('node','archive') for x,k,s,*_ in v.get('en',[]) if (s or '').startswith('rule') and any(not _mok(w_.lower()) for w_ in _mtok(x))],20)
 # 계통 이름도 화면에 나온다(PackReader.nameBook). 없으면 한국어·영어 화면에 일본어 계통 이름이 나온다 (끝 역이 신호장·분기점인 계통)
 put('I101 계통 ko·en 이름 없음',[(i,l,J('route',i)) for (t,i),v in nm.items() if t=='route' for l in ('ko','en') if l not in v])

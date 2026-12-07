@@ -1884,6 +1884,7 @@
 - {"entity_type": "node", "id": "n_hoeicho", "lang": "ja", "text": "下知", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_dentetsu_terminal_building_mae", "lang": "ja", "text": "浦戸町土電会館前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_dentetsu_terminal_building_mae", "lang": "ja", "text": "とでん西武百貨店前", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_sambashi_dori_1_chome", "lang": "ja", "text": "帯田", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_sambashi_dori_1_chome", "lang": "ja", "text": "桟橋通二丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_sambashi_dori_2_chome", "lang": "ja", "text": "桟橋通三丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_sambashi_dori_4_chome", "lang": "ja", "text": "中堤", "kind": "old_title"}
@@ -2263,6 +2264,7 @@
 - {"entity_type": "node", "id": "n_chuokuyakushomae", "lang": "ja", "text": "西11丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_chuokuyakushomae", "lang": "ja", "text": "消防局前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nishi_15_chome", "lang": "ja", "text": "交通局前", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_nishi_15_chome", "lang": "ja", "text": "医大病院前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_tsugaru_goshogawara", "lang": "ja", "text": "五所川原", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_ichinosekirokujizoson", "lang": "ja", "text": "六地蔵尊", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shiyakushomae_nagano", "lang": "ja", "text": "錦町", "kind": "old_title"}
@@ -3013,7 +3015,7 @@
 - {"entity_type": "node", "id": "n_kaihatsukensetsubumae", "lang": "ja", "text": "土木現業所前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_choseiemmae", "lang": "ja", "text": "西二十丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_choseiemmae", "lang": "ja", "text": "西保健所前", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ja", "text": "札幌医大前", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ja", "text": "医大病院前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_choseiemmae_sapporo_transportation_service_promotion", "lang": "ja", "text": "西二十丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_choseiemmae_sapporo_transportation_service_promotion", "lang": "ja", "text": "西保健所前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_tetsudokanrikyokumae", "lang": "ja", "text": "北目町通", "kind": "old_title"}
@@ -3071,6 +3073,7 @@
 - {"entity_type": "node", "id": "n_yonejimaguchi", "lang": "ja", "text": "米島口アルビス米島店前", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_toyama_chiho_branch_junction", "lang": "ja", "text": "支線接続点", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_sangi_asake_signal", "lang": "ja", "text": "三岐朝明信号所", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_higashiyama_okaden_chuggington_museum", "lang": "ja", "text": "東山・おかでんチャギントンミュージアム駅", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_hatsukaichishiyakushomae", "lang": "ja", "text": "廿日市市役所前(平良)", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_jr_matsuyama_ekimae", "lang": "ja", "text": "松山駅前", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_matsuyama_city_iyotetsu_hanazono", "lang": "ja", "text": "松山市駅前", "kind": "noritsubushi"}
@@ -3102,6 +3105,7 @@
 - {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ja", "text": "札幌医大前", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "ja", "text": "五ツ橋", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ja", "text": "荒町日赤病院前", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_higashiyama_okaden_chuggington_museum", "lang": "ja", "text": "東山・おかでんチャギントンミュージアム駅", "kind": "alias"}
 - {"entity_type": "node", "id": "n_nijino", "lang": "ja", "text": "虹の駅", "kind": "alias"}
 - {"entity_type": "node", "id": "n_yamato_yagi", "lang": "ja", "text": "八木西口", "kind": "alias"}
 - {"entity_type": "node", "id": "n_meiji_jingumae", "lang": "ja", "text": "明治神宮前〈原宿〉", "kind": "alias"}

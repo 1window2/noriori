@@ -8,13 +8,20 @@ m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'));n=sqlite3.connect(os.path
 R={}
 ja=collections.defaultdict(list)
 for i,t in n.execute("select entity_id,text from name where entity_type='node' and lang='ja'"):ja[i].append(t)
+ja_now=collections.defaultdict(list)
+# 노선 전용 행은 그 노선이 지금도 그 역에 설 때만(폐선 노선 위의 그때 표기 二子玉川園·会津高原은 옛 이름이다)
+_curl={(x,l) for x,l in m.execute("select distinct s.node_id,r.line_id from route_stop s join route r on r.id=s.route_id where s.is_stop=1 and s.valid_to='ongoing'")}
+for i,t,l in n.execute("select entity_id,text,line_id from name where entity_type='node' and lang='ja' and valid_to is null"):
+    if l is None or (i,l) in _curl:ja_now[i].append(t)
 # 1. 현행 역 이름 대조. 원천 스냅샷이 없는 체크아웃에서는 건너뛴다
 DB=os.path.join(IMP,'stationdb','station.csv')
 if os.path.exists(DB):
     SD=list(csv.DictReader(open(DB,encoding='utf-8')))
     cur=set()
     for nid,in m.execute("select distinct node_id from route_stop where is_stop=1 and valid_to='ongoing'"):
-        for t in ja[nid]:cur.add(znorm(t))
+        # 지금 이름(끝 날짜 없는 행, 노선 전용 행 포함)만 본다. 옛 이름은 현행 역 목록에 없는 것이 정상이라, 근거로 옛 이름을 더할 때마다
+        # 이 경고가 늘었다(帯田·医大病院前, 10-2회차 2026-12-07 사용자 결정)
+        for t in ja_now[nid]:cur.add(znorm(t))
     sdcur={znorm(s['name']) for s in SD if s['closed']=='0'}
     sdcl={znorm(s['name']) for s in SD if s['closed']=='1'}
     R['현행 역 이름']=dict(db=len(cur),sd=len(sdcur),both=len(cur&sdcur),db_only=sorted(cur-sdcur)[:60],sd_only=sorted(sdcur-cur)[:60],sd_only_n=len(sdcur-cur),db_only_n=len(cur-sdcur))

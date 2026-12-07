@@ -17,6 +17,14 @@ final class MapPlaces {
   Future<({double south, double west, double north, double east})?> boundsOf(Iterable<String> nodes) =>
       _ref.read(packReaderProvider).boundsOf(nodes);
 
+  /// 역 좌표와 지금 언어의 역 이름. 좌표가 없는 역은 뺀다. 단독 보기를 맞출 때 끝 역 이름표 폭을 잰다 (F5 2026-12-07)
+  Future<List<({double lat, double lon, String name})>> labelled(Iterable<String> nodes) async {
+    final reader = _ref.read(packReaderProvider);
+    final at = await reader.nodePositions(nodes);
+    final names = await reader.nodeNames(at.keys);
+    return [for (final MapEntry(:key, :value) in at.entries) (lat: value.$1, lon: value.$2, name: names[key] ?? '')];
+  }
+
   /// 역 하나의 좌표 (위도, 경도). 없으면 null이다.
   Future<(double, double)?> positionOf(String node) async =>
       (await _ref.read(packReaderProvider).nodePositions([node]))[node];

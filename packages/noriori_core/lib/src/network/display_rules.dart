@@ -1652,13 +1652,38 @@ final class DisplayRules {
       }
       return at;
     }
+    // 괄호 맨 아래 줄에 딸린 위쪽 분기·끝 이어짐 앞이 안내 자리다(노선 위쪽 끝 괄호)
+    int before(int index) {
+      final bottom = body[index];
+      final seq = bottom is StopLine ? bottom.row.seq : null;
+      var at = index;
+      while (at > 0 && seq != null) {
+        final line = body[at - 1];
+        final mine = switch (line) {
+          BranchLine(:final at, :final up) => up && at.seq == seq,
+          EndLine(:final at, :final up) => up && at.seq == seq,
+          _ => false,
+        };
+        if (!mine) break;
+        at--;
+      }
+      return at;
+    }
     for (final span in spans) {
       // 끝 너머 폐역이 한 역뿐이어도 괄호로 묶는다. 「한 역에는 폐지 구간 점선을 그리지 않는다」(2026-11-18)는 긴 가로 점선 때문이었고,
       // 괄호는 그 문제가 없다 (사용자 확인 2026-11-19 목업: 北条線 北条町–北条町（旧）, 信越本線 新潟（旧）–白山)
       final topIndex = indexOfRow(rows[span.fromRow]);
       if (topIndex < 0 || indexOfRow(rows[span.toRow]) < 0) continue;
+      // 안내는 그날 탈 수 있는 구간과 괄호 구간의 경계에 둔다(사용자 결정 2026-11-19 「괄호 맨 위 역 바로 아래」의 뜻). 괄호가 노선 위쪽 끝에 닿은
+      // 개업 전·폐지 구간이면 맨 위 역은 그날 없는 역이라, 경계는 괄호 맨 아래 역 바로 위다(京急本線 1952: 「1968년 개업」이 아직 없는 泉岳寺 바로 아래에
+      // 오던 것 → 品川 바로 위, 10-2회차 F2)
+      // 괄호 아래 구간이 그날 열려 있을 때만이다(노선 전체가 폐지·개업 전이면 경계가 없어 맨 위 역 아래 그대로)
+      final atTop = span.fromRow == 0 &&
+          (span.kind == NoticeKind.before || span.kind == NoticeKind.closed) &&
+          span.toRow < gaps.length &&
+          gaps[span.toRow];
       notices.add((
-        after(topIndex),
+        atTop ? before(indexOfRow(rows[span.toRow])) : after(topIndex),
         NoticeLine(
           kind: span.kind,
           top: BracketAnchor(seq: rows[span.fromRow].seq),

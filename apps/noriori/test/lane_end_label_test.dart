@@ -98,6 +98,15 @@ void main() {
     ]);
   });
 
+  // 10회차 화면 순회 F8 (2026-12-07)
+  testWidgets('다른 이름 역 괄호는 영어에서만 앞을 띄운다', (tester) async {
+    for (final (locale, want) in [(AppLocale.en, '한큐 고베 고속선 (산요니시다이)'), (AppLocale.ko, '한큐 고베 고속선(산요니시다이)'), (AppLocale.ja, '한큐 고베 고속선(산요니시다이)')]) {
+      await pump(tester, stop([_end('b', node: 'm')]), locale: locale);
+      expect(shown(tester).single, startsWith(want), reason: locale.languageCode);
+    }
+    LocaleSettings.setLocaleSync(AppLocale.ko);
+  });
+
   testWidgets('화면 읽기', (tester) async {
     await pump(tester, stop([_end('a'), _end('b', nexts: ['q'], to: '2010-10-01', gone: true)]));
     final label = tester.getSemantics(find.byType(InkWell)).label;
@@ -172,16 +181,16 @@ void main() {
         );
     for (final (locale, season) in [(AppLocale.ko, '보통 4월~11월 운행 · 해당일 운휴'), (AppLocale.en, 'Usually runs Apr–Nov · No service on this date'), (AppLocale.ja, '例年4月～11月運行・この日は運休')]) {
       await pump(tester, notice(NoticeKind.season, year: '4-11'), locale: locale);
-      expect(find.text(season), findsOneWidget, reason: locale.languageCode);
+      expect(find.text(noWidow(season)), findsOneWidget, reason: locale.languageCode);
       final t = locale.buildSync().session;
       await pump(tester, notice(NoticeKind.before, year: '?'), locale: locale);
-      expect(find.text(t.spokenNotOpen), findsOneWidget, reason: locale.languageCode);
+      expect(find.text(noWidow(t.spokenNotOpen)), findsOneWidget, reason: locale.languageCode);
       expect(find.textContaining('?'), findsNothing, reason: '「?년 개업」으로 적지 않는다 (${locale.languageCode})');
       await pump(tester, notice(NoticeKind.before, year: '2031'), locale: locale);
-      expect(find.text(t.openedSection(year: '2031')), findsOneWidget);
+      expect(find.text(noWidow(t.openedSection(year: '2031'))), findsOneWidget);
     }
     LocaleSettings.setLocaleSync(AppLocale.ko);
     await pump(tester, notice(NoticeKind.hand));
-    expect(find.text('한신 고베 고속선'), findsOneWidget, reason: '날짜 자리가 빈 「부터 ○○선」이 아니다');
+    expect(find.text(noWidow('한신 고베 고속선')), findsOneWidget, reason: '날짜 자리가 빈 「부터 ○○선」이 아니다');
   });
 }

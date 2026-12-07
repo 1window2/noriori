@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori/app/bootstrap.dart' show PackWorld;
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/record/controller/browse_controller.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/controller/record_session_controller.dart';
@@ -762,7 +763,8 @@ void main() {
     final pier = state.lines.whereType<ArchiveLine>().last;
     expect(state.archiveNames[pier.stop.id], '왓카나이잔교');
     expect(state.lines.last, pier);
-    expect(find.text('세키호쿠 본선'), findsOneWidget);
+    // 화면 글은 마지막 줄 한 글자 막기(noWidow)를 거친 글이다
+    expect(find.text(noWidow('세키호쿠 본선')), findsOneWidget);
     expect(find.text('폐역·폐선 표시'), findsOneWidget);
     expect(find.textContaining('旭川'), findsWidgets);
     expect(state.rows.any((row) => row.closeYear == '2021' && !row.selectable), isTrue);

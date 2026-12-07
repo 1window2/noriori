@@ -448,8 +448,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   /// 고정 여백(위 160)은 큰 글자에서 칩 묶음보다 작아 끝 역이 단독 칩 밑에 숨었고, 지도가 다 자리 잡기 전에 맞추면
   /// 남쪽 끝이 시트 밑으로 빠졌다 (기기 순회 2026-11-26 大阪市電東野田沢上江町線)
   Future<void> _fitLine(SoloLine solo) async {
-    final box = await ref.read(mapPlacesProvider).boundsOf(solo.nodes);
+    final places = ref.read(mapPlacesProvider);
+    final box = await places.boundsOf(solo.nodes);
     if (box == null || !mounted) return;
+    final labels = await places.labelled(solo.nodes);
+    if (!mounted) return;
     final size = _mapSize ?? MediaQuery.sizeOf(context);
     _fitSize = size;
     final camera = fitCamera(
@@ -459,13 +462,43 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       east: box.east,
       width: size.width,
       height: size.height,
-      left: 32,
-      right: 32,
+      // 여백은 선 끝 기준이 아니라 역 이름표 끝 기준이다. 이름표 폭은 [marks]로 따로 넣는다
+      // (一畑電車北松江線 서쪽 끝 이름표가 화면 왼쪽에서 잘림, 10회차 화면 순회 F5 2026-12-07)
+      left: 16,
+      right: 16,
       top: _overlayBottom() + 24,
       // 전국 보기 단추에 끝 역이 가리지 않게 띄운다
       bottom: widget.sheetHeight + 88,
+      marks: [for (final label in labels) _labelMark(label)],
+      marksMinZoom: stationLabelMinZoom,
     );
     await _moveTo(camera, size);
+  }
+
+  /// 역 점과 그 아래 이름표가 차지하는 화면 포인트 폭. 이름표는 지도 꼴(map_style.dart)과 같이 11pt 글자를 점 아래 가운데에 두고,
+  /// 10em(110pt)이 넘으면 낱말 사이에서 줄을 바꾼다. 글꼴이 지도와 달라 1할 넉넉히 잡는다. 선만 맞출 때도 원 반지름만큼은 띄운다
+  FitMark _labelMark(({double lat, double lon, String name}) label) {
+    const size = 11.0, maxWidth = size * 10, halo = 2.0, node = 8.0;
+    double measure(String text) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: const TextStyle(fontSize: size, height: 1.2)),
+        textDirection: TextDirection.ltr,
+        textScaler: TextScaler.noScaling,
+        locale: Localizations.maybeLocaleOf(context),
+        maxLines: 1,
+      )..layout();
+      final width = painter.width * 1.1;
+      painter.dispose();
+      return width;
+    }
+
+    final full = measure(label.name);
+    final longestWord = label.name.split(' ').map(measure).fold(0.0, math.max);
+    final width = full <= maxWidth ? full : math.max(maxWidth, longestWord);
+    final lines = (full / width).ceil().clamp(1, 4);
+    final half = math.max(node, width / 2 + halo);
+    // 이름표 위끝은 점에서 1.1em 아래(통합 노드 이름표, 역 이름표는 0.9em)다
+    return (lat: label.lat, lon: label.lon, left: half, right: half, up: node, down: size * 1.1 + lines * size * 1.2 + halo);
   }
 
   /// 구한 가운데·배율로 옮긴 뒤, 실제로 보이는 폭을 재어 배율 차이를 한 번 바로잡는다.
