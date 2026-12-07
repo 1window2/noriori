@@ -599,3 +599,12 @@ W6 점검(연구 원자료 audit10/w6c)의 끊김 기간 291개 가운데 이어
 - 나눈 뒤 컴파일만 두 방식으로 돌려 나누기 전과 DB·report.json·표준 출력·data/candidates가 바이트 같음(나누기만, 복사본 정리 뒤 각각). 호출 추적으로 `by_route` 써 넣기를 더했다(써 넣기 전에도 결과는 같아 바이트 대조로는 드러나지 않던 것).
 - 엄격 전체 빌드(연구 원자료 audit10/w8/B1.log): EXIT 0, audit_db 오류 0, 회귀 남음 0. 첫 시도는 `check_override_keys`가 구획 모듈을 읽지 않아 「읽는 코드 없는 칸」 21개로 멈춤 → 위 표대로 고침. build/의 master·names·pack-master·report·core_fixture·manifest·pmtiles 3개·글리프와 data/candidates가 모두 나누기 전과 `cmp` 같음(`rail.pmtiles`는 위 흔들림으로 B1에서 한 번 달라 `gen_tiles.py`를 다시 돌려 3번 모두 같음을 확인). data/source는 지문 파일의 tools 칸만 바뀜.
 - core 448, store 288(+2 건너뜀, `sync_pack` 뒤), app 297(+15 건너뜀) 통과, flutter analyze 0. 경계 위반 0, 변이 규칙 91, schema 어긋남 0, `check_override_keys`·`override_rows.py --stamp`(바뀐 값 0)·`check_reverts`(되돌림 0)·`check_names`·`gen_stamp --check` 통과.
+
+### 읽기 근거 14개 (2026-12-07)
+
+K233(읽기 근거가 없어 지금 이름의 한국어·영어가 일본어 표기 그대로) 14이름을 다시 찾았다. 앞 조사(연구 원자료 audit10/r4apply)와 다른 길: 국립국회도서관 디지털 전문 스니펫을 가나 후보·이웃 역·당시 표기로 넓게 묻고, 인터넷 공개본(官報·国鉄 停車場一覧)은 쪽 사진을 직접 판독. 원자료·사진·검색 기록은 연구 원자료 audit10/k233.
+
+- 반영 4: 沼津港 ぬまづみなと(国鉄 『停車場一覧』 1966 コマ25 「NUMAZU MINATO」 공식 + railforum. 위키 ぬまづこう는 大事典 계통), 博覧会門前 はくらんかいもんぜん(官報 1903-02-24 遞信省告示 「ハクランクワイモンゼン 博覽會門前電信取扱所 … 博覽會門前鐵道停車場」 + 당시 루비 2), 竪杉ノ町 たてすぎのちょう(KEN_ALL 上竪杉町 カミタテスギノチョウ + 1910 名鑑 カミタテスギノチヤウ + 『名古屋の地名』 竪杉之町. railforum かやすぎのまち와 엇갈림), 夕振 ゆうふり(『新千歳市史』 王子軽便鉄道 역 목록·苫小牧 ユウフリ村. 지명 사전 계통의 ゆうぶり와 엇갈림 — 철도 맥락의 시 자료 쪽).
+- 반영 경로: `freight_hidden.json` 경로 행 kana(→ `tools/dev/freight_hidden.py`로 zz_f9 이름 행), `archive_fix` 「博覧会門前@l_nankai_main_line」, 竪杉ノ町 손 행(_add) kana, 王子軽便鉄道 source_patch 이름 행. 근거는 행마다 why·kana_why.
+- 못 찾은 10(岩見沢FS·中町·通三丁目·押野丸木·監督署小路·金屋敷·立石橋·數杷·水溜·鹿島川専用乗継場): 일본어 표기 그대로. 본 길·다음 길은 미해결 목록 r10-r4-noreading-current. 押野丸木은 おしの까지, 鹿島川専用乗継場은 かしまがわ까지(1959 改軌 때 임시 갈아타기 장소). 數杷는 한자 자체가 의문, 岩見沢FS는 이름 꼴 미정. 水溜는 『新千歳市史』 목록에 뒤 이름 上千歳 가능성이 보여 이름부터 확인 필요.
+- 엄격 전체 빌드(연구 원자료 audit10/k233/build1.log): EXIT 0, audit_db 오류 0, 회귀 남음 0(새 사례 8, r10-k233-…). K233 기준선 28 → 20. 판 b91f144c DB(연구 원자료 audit10/final/ed13)와 대조: master·pack-master 0, names 이름 표 12행 더함·12행 뺌(위 4이름의 ja 읽기·ko·en만)·찾기 색인 10행 더함. store 288(+2 건너뜀, `sync_pack` 뒤)·app 297(+15 건너뜀) 통과.

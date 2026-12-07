@@ -1304,9 +1304,9 @@
 - {"entity_type": "archive", "id": "a_shukuno", "lang": "ja", "text": "宿野", "kana": "しゅくの", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_shukuno", "lang": "ko", "text": "슈쿠노", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_shukuno", "lang": "en", "text": "Shukuno", "source": "rule"}
-- {"entity_type": "archive", "id": "a_nankai_main_imamiyaebisu_shin_imamiya_nankai", "lang": "ja", "text": "博覧会門前", "kana": null, "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_nankai_main_imamiyaebisu_shin_imamiya_nankai", "lang": "ko", "text": "博覧会門前", "source": "ja_as_is", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_nankai_main_imamiyaebisu_shin_imamiya_nankai", "lang": "en", "text": "博覧会門前", "source": "ja_as_is"}
+- {"entity_type": "archive", "id": "a_nankai_main_imamiyaebisu_shin_imamiya_nankai", "lang": "ja", "text": "博覧会門前", "kana": "はくらんかいもんぜん", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_nankai_main_imamiyaebisu_shin_imamiya_nankai", "lang": "ko", "text": "하쿠란카이몬젠", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_nankai_main_imamiyaebisu_shin_imamiya_nankai", "lang": "en", "text": "Hakurankaimonzen", "source": "rule"}
 - {"entity_type": "archive", "id": "a_takashinohama", "lang": "ja", "text": "高師ノ浜", "kana": "たかしのはま", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_takashinohama", "lang": "ko", "text": "타카시노하마", "source": "estimated", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_takashinohama", "lang": "en", "text": "Takashinohama", "source": "estimated"}
@@ -3152,9 +3152,9 @@
 - {"entity_type": "archive", "id": "a_hisayachou", "lang": "ja", "text": "久屋町", "kana": "ひさやちょう", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_hisayachou", "lang": "ko", "text": "히사야초", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_hisayachou", "lang": "en", "text": "Hisayacho", "source": "rule"}
-- {"entity_type": "archive", "id": "a_higashikataha_higashisotoboricho_higashikataha", "lang": "ja", "text": "竪杉ノ町", "kana": null, "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_higashikataha_higashisotoboricho_higashikataha", "lang": "ko", "text": "竪杉ノ町", "source": "ja_as_is", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_higashikataha_higashisotoboricho_higashikataha", "lang": "en", "text": "竪杉ノ町", "source": "ja_as_is"}
+- {"entity_type": "archive", "id": "a_higashikataha_higashisotoboricho_higashikataha", "lang": "ja", "text": "竪杉ノ町", "kana": "たてすぎのちょう", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_higashikataha_higashisotoboricho_higashikataha", "lang": "ko", "text": "타테스기노초", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_higashikataha_higashisotoboricho_higashikataha", "lang": "en", "text": "Tatesuginocho", "source": "rule"}
 - {"entity_type": "archive", "id": "a_asahimachi", "lang": "ja", "text": "朝日町", "kana": "あさひまち", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_asahimachi", "lang": "ko", "text": "아사히마치", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_asahimachi", "lang": "en", "text": "Asahimachi", "source": "rule"}

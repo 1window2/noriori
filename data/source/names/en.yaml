@@ -3011,6 +3011,8 @@
 - {"entity_type": "route", "id": "r_tokaido_main_line_freight_hama_otsu_freight", "lang": "ko", "text": "제제~하마오츠", "source": "rule"}
 - {"entity_type": "route", "id": "r_tokaido_main_line_freight_hama_otsu_freight", "lang": "en", "text": "Zeze~Hamaotsu", "source": "rule"}
 - {"entity_type": "route", "id": "r_tokaido_main_line_freight_numazuko", "lang": "ja", "text": "沼津～沼津港", "source": "rule"}
+- {"entity_type": "route", "id": "r_tokaido_main_line_freight_numazuko", "lang": "ko", "text": "누마즈~누마즈미나토", "source": "rule"}
+- {"entity_type": "route", "id": "r_tokaido_main_line_freight_numazuko", "lang": "en", "text": "Numazu~Numazuminato", "source": "rule"}
 - {"entity_type": "route", "id": "r_tokaido_main_line_freight_yamashita_futo", "lang": "ja", "text": "横浜港～山下埠頭", "source": "rule"}
 - {"entity_type": "route", "id": "r_tokaido_main_line_freight_yamashita_futo", "lang": "ko", "text": "요코하마미나토~야마시타후토", "source": "rule"}
 - {"entity_type": "route", "id": "r_tokaido_main_line_freight_yamashita_futo", "lang": "en", "text": "Yokohama-Minato~Yamashitafuto", "source": "rule"}
