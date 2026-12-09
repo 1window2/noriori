@@ -157,7 +157,7 @@ put('I050 법적 폐지가 기준일 전인데 수록',rows)
 # 운행을 다시 시작하지 않고 끝난 휴지(DESIGN §2.2, 결정 122): 운휴 뒤 재개 없이 닫힌 칸은 운휴 시작으로 소급해 닫혀야 하고(마지막 행이 suspended인 채 닫히면 안 됨),
 # 법적 폐지일이 닫힌 날보다 늦으면 사유가 no_regular_service(이설·BRT는 그대로)다
 # 다만 운휴 중 이설해 계승한 칸(폐지 사유 relocated이고 칸 끝 노드의 이전처 새 역이 닫힌 날 열림, 常磐線 駒ヶ嶺–浜吉田 2011→2016)은 운휴로 남는 것이 규칙이다
-# (설계 audit5-relocation-successor-design.md, 사용자 결정 2026-11-24). compile의 _reloc_successor와 같은 조건이다
+# (설계 audit9-relocation-during-suspension-design.md, 사용자 결정 2026-11-24). compile의 _reloc_successor와 같은 조건이다
 _MVD=collections.defaultdict(set)
 for mv_ in OVR('moved.json'):_MVD[mv_['old']].add(lohi(mv_['date'])[0])
 def _reloc_ok(e,L):
@@ -614,29 +614,29 @@ put('I079 오늘 영업 구간이 끊긴 노선',rows,40)
 put('I080 쓰이지 않는 예외 행(invariant_exceptions.json split_today)',[l for l in sorted(SPLIT_OK) if frag.get(l,{}).get(TODAY,1)<=1],20)
 # ---- 공개 노드와 이름
 pub={r[0] for r in m.execute('select id from node_public')}
+# 공개 노드를 돌 때는 정렬한 목록으로 돈다. set은 문자열 해시 차례라 실행마다 표본 순서가 달라졌다(K06d·K06e·K08b·K08c, 공간 격자 칸 안 차례도) (10-2회차)
+PUB=sorted(pub)
 nm=collections.defaultdict(dict)
 for t,i,l,x,k,src,li,vf,vt in n.execute('select entity_type,entity_id,lang,text,kana,source,line_id,valid_from,valid_to from name'):nm[t,i].setdefault(l,[]).append((x,k,src,li,vf,vt))
 def base(t,i,l):
     """지금 이름 행: 노선별·기간 한정이 아닌 행 (없으면 None). 첫 행은 노선별 이름일 수 있다(富山駅)"""
     return next((r for r in nm[t,i].get(l,[]) if not r[3] and not r[4] and not r[5]),None)
 # 지금 이름 행(노선 한정·기간 한정이 아닌 행)이 있어야 한다. 노선 전용·기간 행만 있어도 통과하던 것을 고침 (9회차 A06)
-put('I081 공개 노드 ko 없음',[i for i in pub if not base('node',i,'ko')])
-put('I082 공개 노드 ja 없음',[i for i in pub if not base('node',i,'ja')])
-put('I083 공개 노드 en 없음',[i for i in pub if not base('node',i,'en')])
+put('I081 공개 노드 ko 없음',[i for i in PUB if not base('node',i,'ko')])
+put('I082 공개 노드 ja 없음',[i for i in PUB if not base('node',i,'ja')])
+put('I083 공개 노드 en 없음',[i for i in PUB if not base('node',i,'en')])
 # 승하차 불가 끝 노드(분기점·신호장, 정차 없는 계통 끝)는 노선 일람에 보여 이름이 있다 (5번 결정 junction-nodes-rule, 2026-11-19)
 ENDN={r[0] for r in m.execute('select distinct node_id from route_stop where is_end_point=1')}
 # 승객 미취급 정식 역(route_stop_select style staff, 근거 표 node_identity staff_only)도 노선 일람에 보여 이름이 있다 (2026-11-24)
 STAFFN={r[0] for r in m.execute("select distinct node_id from route_stop_select where style like 'staff%'")}
 put('I084 비공개 노드 이름 노출',[i for t,i in nm if t=='node' and i not in pub and i not in ENDN and i not in STAFFN])
 put('I085 kind가 station 아닌 공개 노드',[r[0] for r in m.execute("select id from node_public where kind<>'station'")])
-# 읽기 근거가 끝내 없어 한국어·영어에 일본어 표기를 그대로 보이는 이름(ja_as_is, redesign §4 결정 6)과
-# 읽기를 모르는 옛 이름의 병기 「지금 이름 (당시 옛 표기)」(DESIGN §9 표, 2026-11-08)는 설계대로다. 병기 앞부분만 본다
+# 읽기 근거가 끝내 없어 한국어·영어에 일본어 표기를 그대로 보이는 이름(ja_as_is, redesign §4 결정 6)은 설계대로다.
+# 읽기를 모르는 옛 이름의 병기 「지금 이름 (당시 옛 표기)」(2026-11-08)는 10회차 조사 4차(사용자 지시 2026-12-07)에 없앴다. 그 꼴이 다시 생기면 I091이 막는다
 THEN={'ko':re.compile(r'^(.*) \(당시 (.+)\)$'),'en':re.compile(r'^(.*) \(then (.+)\)$')}
 def shown(l,x,s):
-    """검사할 글자. ja_as_is는 None(검사 밖), 옛 표기 병기는 앞부분"""
-    if s=='ja_as_is':return None
-    g=THEN[l].match(x) if s=='rule' and l in THEN else None
-    return g.group(1) if g else x
+    """검사할 글자. ja_as_is는 None(검사 밖)"""
+    return None if s=='ja_as_is' else x
 HK=re.compile(r'[぀-ヿ㐀-鿿]')
 # 읽기 근거가 없는 분기점 이름은 고유한 부분만 한자 그대로 두고 종류만 옮긴다(宮古 분기점·宮古 Jct., 사용자 결정 2026-11-19). 끝 노드의 사람이 정한 이름(hand)의 한자 토막과
 # 그 이름으로 만든 계통 이름의 같은 토막은 예외다
@@ -664,15 +664,8 @@ put('I088 영어 이름 빈칸 흔적',[(t,i,x) for (t,i),v in nm.items() for x,
 put('I089 노선 이름에 사업자 머리 겹침',[(t,i,x) for (t,i),v in nm.items() if t=='line' for l in ('ko','en') for x,*_ in v.get(l,[]) if re.search(r'(도덴|토덴|시덴).*(도덴|토덴|시덴)|Toden(?! )|Todem|shiden[a-z]',x)])
 asis=sorted({i for (t,i),v in nm.items() if t=='node' and any(r[2]=='ja_as_is' for r in v.get('ko',[]))})
 info('I090 정보: 읽기 근거 없어 일본어 표기 그대로(ja_as_is)',[(i,nn(i)) for i in asis])
-# 옛 이름 행에 읽기가 있는데 한국어·영어가 병기로 남음 (읽기를 찾으면 그 읽기로 만든 이름이 대신해야 한다)
-rows=[]
-for (t,i),v in nm.items():
-    if t!='node':continue
-    for x,k,s,li,vf,vt in v.get('ja',[]):
-        if not k or li or not vt:continue
-        for l in ('ko','en'):
-            if any(r[5]==vt and not r[3] and r[2]=='rule' and THEN[l].match(r[0]) for r in v.get(l,[])):rows.append((i,x,k,l))
-put('I091 옛 이름에 읽기가 있는데 병기로 남음',rows)
+# 없앤 병기 꼴 「지금 이름 (당시 옛 표기)」·「(then …)」이 한국어·영어 이름에 다시 생김 (10회차 조사 4차에 없앰, 10-2회차 2026-12-08 가드로 바꿈)
+put('I091 없앤 옛 표기 병기 꼴이 이름에 남음',[(t,i,l,r[0]) for (t,i),v in nm.items() for l in ('ko','en') for r in v.get(l,[]) if THEN[l].match(r[0] or '')])
 # 읽기가 있는 이름 행은 같은 (노선, 기간)의 한국어·영어가 있어야 하고, 일본어 표기 그대로(ja_as_is)나 한자·가나가 남으면 안 된다.
 # 읽기를 알면서 외국어를 못 단 것은 생성 단계의 빠짐이다 (열람 전용 역 영어 595·노선 영어 138, 2026-11-18 사용자 지적). 영어 이름은 컴파일 뒤에 들어오므로 여기서 본다
 _rw=[]
@@ -724,7 +717,7 @@ put('I095 승객 미취급 역(staff) 표시가 근거 표 밖 노드나 화물�
 put('I096 kana가 히라가나 아님',[(i,x,k) for (t,i),v in nm.items() if t=='node' for x,k,*_ in v.get('ja',[]) if k and not re.fullmatch(r'[ぁ-ゟー・ 　0-9A-Za-zァ-ヶ（）()]+',k)])
 # 현대 가나 표기가 아님 (ぎをん, をごとおんせん). 원문 옛 표기를 그대로 옮긴 것이다
 put('I097 kana에 옛 가나(を·ゐ·ゑ)',[(t,i,x,k) for (t,i),v in nm.items() for x,k,*_ in v.get('ja',[]) if k and re.search('[をゐゑ]',k)])
-put('I098 공개 노드 kana 없음',[(i,base('node',i,'ja')[0]) for i in pub if base('node',i,'ja') and not base('node',i,'ja')[1] and i not in asis])
+put('I098 공개 노드 kana 없음',[(i,base('node',i,'ja')[0]) for i in PUB if base('node',i,'ja') and not base('node',i,'ja')[1] and i not in asis])
 # 공식 영어 이름의 장음 기호(Shijō-Ōmiya)는 공식대로 둔다 (사용자 결정 2026-11-24). 그 밖의 비ASCII만 잡는다
 _MACRON=str.maketrans('','','āīūēōĀĪŪĒŌ')
 put('I099 en에 비ASCII',[(i,x) for (t,i),v in nm.items() for x,k,s,*_ in v.get('en',[]) if shown('en',x,s) is not None and not shown('en',x,s).replace('·','').translate(_MACRON).isascii() and not _kj_ok(shown('en',x,s))])
@@ -734,7 +727,16 @@ _mtok=lambda s_:[w_ for w_ in re.split(r'[\s\-~()·,./]+',s_) if w_ and w_!=w_.t
 _MOFF={w_.lower() for (t,i),v in nm.items() if t in ('node','archive') for x,k,s,*_ in v.get('en',[]) if not (s or '').startswith('rule') for w_ in _mtok(x)}
 # 방위·新 머리를 붙인 이름(北公園前 Kitakōen-mae)은 머리 뒤 낱말이 빌린 줄기다: 머리를 뗀 나머지가 공식 낱말이면 된다 (10회차 N06, 사용자 결정 2026-12-07)
 _MHEAD=('higashi','nishi','minami','kita','shin',"shin'",'shim')
-_mok=lambda w_:w_ in _MOFF or any(w_.startswith(h_) and w_[len(h_):] in _MOFF for h_ in _MHEAD)
+# 공식 이름으로 시작하는 규칙 이름(桑園駅通 Sōen'ekidori, 公園下 Kōenshita)은 앞 토막이 빌린 줄기다: 줄기가 공식 낱말이고 뒤 토막에 장음 기호가 없으면 된다
+# (영어 줄기 철자는 공식 철자, 사용자 결정 2026-12-06. 10-2회차 F7: 같은 桑園이 Sōen·Soen으로 섞이던 것)
+_MSTEM=sorted(_MOFF,key=len,reverse=True)
+def _stem_ok(w_):
+    for h_ in ('',)+_MHEAD:
+        if not w_.startswith(h_):continue
+        r_=w_[len(h_):]
+        if any(r_.startswith(o_) and r_[len(o_):]==r_[len(o_):].translate(_MACRON) for o_ in _MSTEM if len(o_)<len(r_)):return True
+    return False
+_mok=lambda w_:w_ in _MOFF or any(w_.startswith(h_) and w_[len(h_):] in _MOFF for h_ in _MHEAD) or _stem_ok(w_)
 put('I100 en 규칙 출처(rule) 행에 공식 이름에 없는 장음 낱말',[(t,i,x,s) for (t,i),v in nm.items() if t in ('node','archive') for x,k,s,*_ in v.get('en',[]) if (s or '').startswith('rule') and any(not _mok(w_.lower()) for w_ in _mtok(x))],20)
 # 계통 이름도 화면에 나온다(PackReader.nameBook). 없으면 한국어·영어 화면에 일본어 계통 이름이 나온다 (끝 역이 신호장·분기점인 계통)
 put('I101 계통 ko·en 이름 없음',[(i,l,J('route',i)) for (t,i),v in nm.items() if t=='route' for l in ('ko','en') if l not in v])
@@ -875,7 +877,7 @@ for rid,s in rstop.items():
 rows.sort(reverse=True);put('I115 영업km가 직선거리보다 지나치게 긺',rows,40)
 put('I116 쓰이지 않는 예외 행(invariant_exceptions km_long)',[(r_,sorted(f_)) for r_,f_ in LONG_OK-_long_used])
 # ---- 정차·표시
-put('I117 공개 노드인데 위치 행 없음',[i for i in pub if i not in {r[0] for r in m.execute('select node_id from node_position')}])
+put('I117 공개 노드인데 위치 행 없음',[i for i in PUB if i not in {r[0] for r in m.execute('select node_id from node_position')}])
 rows=[]
 for r in m.execute('select * from route_link'):
     if r['kind'] not in('transfer','branch','continue'):rows.append(r['kind'])
@@ -1409,7 +1411,7 @@ for h_,x in m.execute('select hub_id,node_id from hub_member'):HM[h_].add(x)
 put('K06c hub 이름의 노드가 그 hub에 없음',[(h_,'n_'+h_[4:]) for h_ in HM if ('n_'+h_[4:]) in GRP and ('n_'+h_[4:]) not in HM[h_]],30)
 # 공간 격자 (약 1km 칸)
 GRID=collections.defaultdict(list)
-for i in pub:
+for i in PUB:
     if i in pos:GRID[int(pos[i][0]*100),int(pos[i][1]*100)].append(i)
 def near_nodes(i,r_km):
     if i not in pos:return []
@@ -1421,7 +1423,7 @@ def near_nodes(i,r_km):
     return o
 rows=[];rows2=[]
 EKIMAE=re.compile(r'^(.{2,}?)(?:駅前|電車前|駅|前)$')
-for i in pub:
+for i in PUB:
     mt=EKIMAE.match(bj(i))
     near=near_nodes(i,.5)
     if mt:
@@ -1465,7 +1467,7 @@ for f,v in HP.items():
     if any('"doc"' in (x[3] or '') for x in v) and a in pos and b in pos and hav(pos[a],pos[b])>.5:rows.append((v[0][0],nn(a),nn(b),round(hav(pos[a],pos[b])*1000)))
 put('K07c 역 문서 근거 환승 쌍이 500m 넘음(U01 확인 목록)',sorted(rows,key=lambda x:-x[3]),30,lvl='warn')
 rows=[];rows2=[]
-for i in pub:
+for i in PUB:
     for j in near_nodes(i,.1):
         if j>=i or bj(i)!=bj(j) or not NOP[i]&NOP[j] or not cowork(i,j) or frozenset((i,j)) in HUBNOT:continue
         (rows2 if GRP.get(i)==GRP.get(j) else rows).append((nn(i),i,j,round(hav(pos[i],pos[j])*1000),sorted(NOP[i]&NOP[j])[:2]))
@@ -2544,7 +2546,7 @@ for (t_,i_,l_),v_ in NROWS.items():
     if t_=='node' and l_=='ja':
         for r_ in v_:_ALLJA[i_].add(strip_old(r_[0]))
 rows=[]
-for i in pub:
+for i in PUB:
     for j in near_nodes(i,.1):
         if j>=i or GRP.get(i)==GRP.get(j) or not NOP[i]&NOP[j] or frozenset((i,j)) in HUBNOT or not cowork(i,j):continue
         if _ALLJA[i]&_ALLJA[j] and bj(i)!=bj(j):rows.append((nn(i),i,nn(j),j,sorted(_ALLJA[i]&_ALLJA[j])[:2]))

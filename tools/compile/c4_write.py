@@ -14,9 +14,9 @@ from compile.c1_overrides import (
 from compile.c2_hubs import (
     HTAB,MOVEDPAIR,_HID_R,hubs,node_stops,ppos,
 )
-# 구획 3(c3_links)에서 받는 이름 26개
+# 구획 3(c3_links)에서 받는 이름 27개
 from compile.c3_links import (
-    _END,_ENDIV,_ENDROW,_RBL,_SIDX,_THR,_clip_iv,_dtm,_edge_iv,_hull,_iv_sub,_ivu,_ivx,_maybe_period,_minus,_nat,_rep_day,_rev_ang,_rspan,junctions,
+    _END,_ENDIV,_attach_end,_ENDROW,_RBL,_SIDX,_THR,_clip_iv,_dtm,_edge_iv,_hull,_iv_sub,_ivu,_ivx,_maybe_period,_minus,_nat,_rep_day,_rev_ang,_rspan,junctions,
     links,neighbors,rdir,sharp_c,track_ok,ucos,
 )
 # 앞 구획이 고리·조건 안에서만 묶는 이름: 묶였으면 받고, 아니면 이 구획에도 없다(한 이름 공간이던 때와 같다)
@@ -544,6 +544,9 @@ for s_ in stops:
             # 승객 미취급 역 행에 더한 기간은 그날 정체가 staff인 토막만 쓴다(다른 정체 토막이 새로 생기지 않게)
             if s_['is_stop'] and st_!='staff' and any(k_=='staff' for _,_,k_ in _IDENT.get(s_['node_id'],())) and not s_.get('sel_iv'):prev_=None;continue
             in_end_=any(_lo(e0_)<=_lo(a_)<_lo(e1_,True) for e0_,e1_ in _ENDIV.get(id(s_),()))
+            # 옛 선형 계통이 본 계통(host, 노선 단위 보기)에 붙는 끝은 노선 안 이음이라 계통 끝이 아니다(끝 범위 집계 _ecov와 같은 기준).
+            # 그 자리가 그날 역이 아니면 분기점이 아니라 흐린 미래 역이다(土讃線 1952 土佐穴内: 1954 개업 전 옛 선형이 붙는 자리, 菊池線 熊本高専前과 같음, 10-2회차 F1)
+            if in_end_ and _attach_end(s_['route_id'],s_):in_end_=False
             # 그날 이 계통이나 이어진 다른 계통의 끝인 행은 숨기지 않는다. 숨기면 그 끝까지를 기록할 수 없고(三岐線 富田西口–三岐朝明 1950) 갈림 연결이 숨은 행에 달린다(新今宮 1961–1964). 그 자리는 계통이 갈리는 지점이라 분기점 모양이다
             if st_=='none' and in_end_:st_='junction'
             # 그날 이 계통이나 이어진 다른 계통의 끝이 아니면 보이기만 하고 고를 수 없다(_view). 그 자리에서 갈라지거나 이어지는 노선이 없으면 거기서 기록을 끊을 까닭이 없다

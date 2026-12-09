@@ -3524,6 +3524,8 @@
 "kana": "しなのばし",
 "source": "Osaka Metro四つ橋線 「信濃橋駅を本町駅に統合」(1969); 2회차 kinki_3-048"
 },
+"n_sambashi_dori_1_chome|帯田": {"kana": "おびた", "source": "railforum 『昭和時代』 기간 목록 showa.txt 행88935 「帯田 おびた」 + ja.wikipedia 桟橋通一丁目停留場 rev101769615 「帯田停留場（おびたていりゅうじょう）」 (10-2회차 2026-12-07, 연구 원자료 audit10-2/RC_conflicts 3)"},
+"n_nishi_15_chome|医大病院前": {"kana": "いだいびょういんまえ", "source": "근거 중간 하나(railforum): 1965-08-01 一条線 정류장을 이 자리로 합친 같은 이름(n_sapporoidaimae|医大病院前)과 같은 읽기. railforum 『私鉄・国鉄停車場一覧1953.09.30』 「いだいびょういんまえ」 (10-2회차 2026-12-07, 연구 원자료 audit10-2/RC_conflicts 5)"},
 "n_hitoyoshi_onsen|人吉": {
 "kana": "ひとよし",
 "source": "くま川鉄道 人吉温泉駅의 옛 이름 人吉(2009-04-01 개칭, 위키 개칭 행). 읽기는 같은 글자 JR 人吉駅과 같은 ひとよし. 노드 읽기(ひとよしおんせん)가 노선 전용 이름 행에 잘못 붙던 것(같은 한자 다른 읽기)"
@@ -4381,7 +4383,6 @@
 "n_nanabancho|三番道": {"kana": "さんばんみち", "source": "이름 고침(위키+railforum) / 읽기는 railforum: railforum 『私鉄・国鉄停車場一覧 昭和時代』 PDF(아카이브 r5/out_misc/dl/rf_period/showa.pdf) 통번 39698 「三番道 さんばんみち 1937.03.11~1955.10.01 → 七番町」 ; ja.wikipedia 名古屋市電 data/imports/wiki 「1955年10月1日: 二番道を六番町六丁目、三番道を七番町に改称」 (7회차 2026-11-29, D·F)"},
 "n_otorichugakkomae|大鳥中学校前": {"kana": "おおとりちゅうがっこうまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
 "n_honmokusankeienshuten|本牧三渓園前終点": {"kana": "ほんもくさんけいえんまえしゅうてん", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
-"n_sapporoidaimae|札幌医大前": {"kana": "さっぽろいだいまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
 "n_aramachinissekibyoimmae|荒町日赤病院前": {"kana": "あらまちにっせきびょういんまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
 "n_kotosaibanshomae|高等裁判所前": {"kana": "こうとうさいばんしょまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
 "n_haranomachi_ekimae|原町駅前": {"kana": "はらのまちえきまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},

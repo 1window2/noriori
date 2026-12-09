@@ -64,6 +64,12 @@ void main() {
 
   /// [table]의 잎 페이지 하나를 쓰레기로 덮는다. [which]는 잎들 가운데 자리(0~1)다.
   void corrupt(String table, {double which = 0.5}) {
+    // 먼저 WAL을 본 파일에 접어 넣고 롤백 저널로 바꿔 파일 하나만으로 열리게 한다. WAL 꼴 파일에서 `-wal`만 지우면 읽기 전용 연결은
+    // `-wal`을 새로 만들어야 열리는데, 그것이 되는지는 SQLite 판에 달렸다. 시스템 SQLite(네이티브 자산 연결 없이 컴파일된 시험이 쓰는 것, 새 작업 트리의 첫 실행)는 못 만들어
+    // 손상이 아니라 「열 수 없음」이 되고 살리기도 표를 하나도 못 읽었다 (10-2회차)
+    final writer = s3.sqlite3.open(userDb.path);
+    expect(writer.select('PRAGMA journal_mode = DELETE').single.values.first, 'delete');
+    writer.close();
     final probe = s3.sqlite3.open(userDb.path, mode: s3.OpenMode.readOnly);
     final root = probe.select('SELECT rootpage FROM sqlite_master WHERE name = ?', [table]).single.values.first! as int;
     final pageSize = probe.select('PRAGMA page_size').single.values.first! as int;

@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_session_controller.dart';
 import 'session_lines.dart';
@@ -518,12 +519,13 @@ class FoldHeadTile extends ConsumerWidget {
                       color: tokens.textMuted,
                     ),
                   ),
+                  // 접힌 줄 「… 진야마치 2/역」처럼 수와 단위가 갈리거나 마지막 줄에 한 글자만 남지 않게 묶는다 (F3·F4 2026-12-07)
                   TextSpan(
-                    text: label,
+                    text: noWidow(label),
                     style: text.bodyMedium?.copyWith(color: tokens.textMuted),
                   ),
                   TextSpan(
-                    text: '  ${t.foldStops(n: rows.length)}',
+                    text: '  ${noWidow(t.foldStops(n: rows.length))}',
                     style: text.bodySmall?.copyWith(color: tokens.textClosed),
                   ),
                 ],

@@ -119,7 +119,9 @@ for x in LH:
 # 사업자·사명이 바뀐 노선의 시대 이름 행을 규칙으로 만든다 (2회차 결정 U10·U11·재설계 결정 3, 3회차 전수 점검 kanto_2-016·kinki_1-18·tohoku_1-014, 8회차 W1b).
 # 노선 전체가 한 사업자인 기간(edge_attr)을 잇고, 지금 이름의 사업자 머리(hand_tables LINE_PREFIX의 상표 머리, 없으면 사업자 이름)를 그 시대 사업자 머리로 바꾼다.
 # 국철·JR은 머리가 없다(越美南線). 바꾼 이름이 지금 이름과 같으면(阪急 상표: 京阪神急行電鉄→阪急電鉄) 행을 만들지 않는다. 손 이력 행(line_history)이 있는 기간도 만들지 않는다.
-# 한국어·영어도 같은 방식(사업자 한국어·영어 머리)으로 바꾸고, 셋 중 하나라도 지금 이름에서 머리를 못 찾으면 만들지 않고 보고에 남긴다
+# 한국어·영어도 같은 방식(사업자 한국어·영어 머리)으로 바꾼다. 일본어 지금 이름에서 머리를 못 찾으면 만들지 않고 보고에 남긴다.
+# 한국어·영어 지금 이름에 사업자 머리가 없거나(Maya Cable Line, Gakunan Railway Line) 머리만 있으면 그 언어는 지금 이름 그대로 쓴다:
+# 시대 행이 없을 때 보이던 값과 같아 나빠지지 않고, 일본어·사업자 기간은 규칙대로 나온다 (10-2회차 2026-12-07, 전에는 62선을 통째로 건너뜀)
 def _era_names():
     LP_=HT.get('LINE_PREFIX',[])
     PFX={o_:(a_,b_,c_) for o_,a_,b_,c_,_ in LP_}
@@ -158,14 +160,16 @@ def _era_names():
         if not seg or len(seg)<2:
             if seg is None:skip.append((l_,'사업자가 함께 있는 기간'))
             continue
-        cur=seg[-1][0];base={}
+        cur=seg[-1][0];base={};asis=set()
         for lg in ('ja','ko','en'):
             t_=nm_[('line',l_)].get(lg)
             if t_ is None:break
             b_=next((t_[len(p_):] for p_ in pfx(cur,lg) if t_.startswith(p_)),None)
-            if b_ is None or not b_.strip(' '):break
+            if b_ is None or not b_.strip(' '):
+                if lg=='ja':break
+                base[lg]=t_;asis.add(lg);continue
             base[lg]=b_
-        if len(base)<3:skip.append((l_,'지금 이름에서 사업자 머리를 못 찾음'));continue
+        if len(base)<3:skip.append((l_,'일본어 지금 이름에서 사업자 머리를 못 찾음' if nm_[('line',l_)].get('ja') and len(base)==0 else '지금 이름 없음'));continue
         for o_,p_,q_ in seg[:-1]:
             if q_<=BASE_DAY:continue
             if any(a_<q_ and p_<b_ for a_,b_ in hand[l_]):continue
@@ -180,6 +184,7 @@ def _era_names():
                     t_=nm_[('operator',o_)].get(lg)
                     if not t_ or o_ in JRX:break
                     row[lg]=(re.sub(r'^株式会社|株式会社$','',t_) if lg=='ja' else t_).strip();continue
+                if lg in asis:row[lg]=base[lg];continue
                 ps_=pfx(o_,lg)
                 if not ps_:break
                 row[lg]=(ps_[0]+base[lg]).strip()

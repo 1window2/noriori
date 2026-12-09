@@ -556,6 +556,24 @@ void main() {
       expect(out.indexWhere((line) => line is NoticeLine), out.indexWhere((line) => line is StopLine) + 1);
     });
 
+    test('노선 위쪽 끝의 개업 전 구간 안내는 그날 탈 수 있는 첫 역 바로 위다 (京急本線 1952 泉岳寺–品川, 10-2회차 F2)', () {
+      final out = lines(
+        [row(0, 'top', state: StopState.closed), row(1, 'mid', state: StopState.closed), row(2, 'open1'), row(3, 'open2')],
+        open: const [false, false, true],
+      );
+      final notice = out.indexWhere((line) => line is NoticeLine);
+      final firstOpen = out.indexWhere((line) => line is StopLine && line.row.node == 'open1');
+      expect(notice, firstOpen - 1);
+    });
+
+    test('노선 전체가 폐지면 안내는 그대로 첫 역 바로 아래다', () {
+      final out = lines(
+        [row(0, 'a', closeYear: '1989'), row(1, 'b', closeYear: '1989')],
+        open: const [false],
+      );
+      expect(out.indexWhere((line) => line is NoticeLine), out.indexWhere((line) => line is StopLine) + 1);
+    });
+
     test('첫 구간이 폐지여도 끝 이어짐 줄은 첫 역 바로 위이고 안내는 첫 역 아래다 (肥前吉井)', () {
       final out = lines(
         [

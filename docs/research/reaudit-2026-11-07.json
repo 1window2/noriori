@@ -440,7 +440,7 @@
    "area": "time",
    "entity": "l_yotsubashi_line / e_009443 (大国町–花園町)",
    "what": "四つ橋線 첫 구간의 개업일이 1917-05-10 (edge_life·edge_attr·events_fix). 昭和17년을 1917로 바꾼 오류. 노선 개업일이 1917로 보이고, 같은 계통 大国町 정차도 1938-04-21부터",
-   "evidence": "위키 Osaka Metro四つ橋線 https://ja.wikipedia.org/w/index.php?oldid=111580814 「開業 1942年（昭和17年）5月10日」. data/overrides/events_fix.json의 match date 「1917-05-10」. docs/research/operator-history-2026-11-07.md에 적혔으나 사업자만 고치고 날짜는 남음(TODO에 없음)",
+   "evidence": "위키 Osaka Metro四つ橋線 https://ja.wikipedia.org/w/index.php?oldid=111580814 「開業 1942年（昭和17年）5月10日」. data/overrides/events_fix.json의 match date 「1917-05-10」. git 기록의 docs/research/operator-history-2026-11-07.md에 적혔으나 사업자만 고치고 날짜는 남음(TODO에 없음)",
    "fix": "원본 이벤트 날짜를 1942-05-10으로, events_fix match도 같이. 四つ橋線 계통의 大国町 정차 시작 1942-05-10"
   },
   {
@@ -847,7 +847,7 @@
    "area": "history",
    "entity": "o_kubiki_railway (頸城鉄道線)",
    "what": "1944~1971 회사 이름은 頸城鉄道自動車. ophist2가 「행 없음」으로 남긴 항목",
-   "evidence": "docs/research/operator-history-2-2026-11-07.md 「頸城鉄道: 1944~1971 회사 이름은 頸城鉄道自動車」. ja wiki 頸城鉄道線 rev 111271002",
+   "evidence": "git 기록의 docs/research/operator-history-2-2026-11-07.md 「頸城鉄道: 1944~1971 회사 이름은 頸城鉄道自動車」. ja wiki 頸城鉄道線 rev 111271002",
    "fix": "사업자 ja 이름을 頸城鉄道自動車로 고치거나(이 노선 전 기간 해당) 두 이름을 기간으로 나눔"
   },
   {

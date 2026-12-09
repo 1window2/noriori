@@ -167,7 +167,7 @@ def plainja(ja):
 def place(ja,kana,known):
     """지명 부분의 영어. 같은 한자·같은 읽기의 역이 있으면 그 이름을 쓴다. 방위·新 머리는 판정 표대로 떼고 뒤 부분도 같은 역 이름을 쓴다"""
     if not ja:return ''
-    if (ja,kana) in known:return known[(ja,kana)]
+    if (ja,kana) in known:return _head_join(ja,kana,known[(ja,kana)])
     sp=prefix_split(ja,kana)
     if sp:return f"{sp[0]}-{known.get((sp[1],sp[2])) or station_reading(sp[2],sp[1])}"
     r=station_reading(kana,ja)
@@ -181,6 +181,44 @@ def place(ja,kana,known):
         if h[2]=='Shin' and s[:1] in 'bpm':c='Shim'+s
         if unicodedata.normalize('NFKD',c).encode('ascii','ignore').decode().lower()==r.lower():return c
     return r
+
+def _head_join(ja,kana,base):
+    """다른 역 공식 이름을 바탕으로 빌릴 때 방위·新 머리의 하이픈은 판정 표(en_prefix_split)대로 한다. 낱말 경계 빌리기(사용자 결정 2026-11-24)보다
+    머리 하이픈 결정(N06, 사용자 결정 2026-12-06·07 ①: 다른 역의 공식 꼴은 머리 판정 근거가 아님)이 앞선다. 글자·장음 기호는 공식 그대로다
+    (南砂町三丁目: 공식 南砂町 Minami-sunamachi를 빌려 Minami-sunamachi 3-chome이던 것 → Minamisunamachi 3-chome, 이웃 北砂町 Kitasunamachi와 같은 꼴, 10-2회차 F6)"""
+    pj_,pk_=plainja(ja),plainkana(kana);h=_prefix_head(pj_,pk_)
+    if not h:return base
+    m=re.match(re.escape(h[2])+r"([-\s]?)(.+)$",base,re.I)
+    if not m:return base
+    sp=prefix_split(pj_,pk_) is not None;rest=m.group(2)
+    if sp:return f"{h[2]}-{rest[:1].upper()+rest[1:]}"
+    j=h[2]+("'" if h[2]=='Shin' and rest[:1].lower() in 'aiueoyāīūēō' else '')+rest[:1].lower()+rest[1:]
+    if h[2]=='Shin' and rest[:1].lower() in 'bpm':j='Shim'+rest[:1].lower()+rest[1:]
+    return j
+
+_FOLD=lambda t:unicodedata.normalize('NFKD',t).encode('ascii','ignore').decode().lower()
+def stem_macron(ja,kana,text,known):
+    """규칙 영어 이름이 공식 역 이름(같은 한자·같은 읽기)으로 시작하면 그 줄기의 장음 기호를 따른다(桑園駅通 Sōen'ekidori: 공식 桑園 Sōen).
+    영어 줄기 철자는 공식 철자를 따른다(사용자 결정 2026-12-06). 장음 기호만 옮기고 글자·띄어쓰기는 그대로다. 줄기가 긴 것부터 본다 (10-2회차 F7)"""
+    if not text or _MACRON.search(text):return text
+    pj_,pk_=plainja(ja),plainkana(kana)
+    for n in range(len(pj_)-1,1,-1):
+        for m in range(len(pk_)-1,0,-1):
+            st=known.get((pj_[:n],pk_[:m]))
+            # 한 낱말짜리 공식 줄기만 빌린다(낱말 경계가 있는 꼴 Nishiki-chō는 낱말마다 다른 이름이라 붙인 규칙 이름의 줄기가 아니다)
+            if not st or not _MACRON.search(st) or ' ' in st or '-' in st:continue
+            letters=[c for c in st if c.isalpha()]
+            out=[];i=0
+            for c in text:
+                if i<len(letters) and c.isalpha():
+                    if _FOLD(c)!=_FOLD(letters[i]):break
+                    out.append(letters[i] if _MACRON.search(letters[i]) else c);i+=1
+                else:out.append(c)
+            else:
+                if i==len(letters):return ''.join(out)
+                continue
+            if i==len(letters):return ''.join(out)+text[len(out):]
+    return text
 
 NUM={'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9}
 def number(text):
@@ -370,6 +408,8 @@ def fix_nodes(names):
         made=fix_station(ja[i],kana[i],x['text'],known,keep)
         if made:x['text']=made;x['source']='rule'
     for x in rows:untranslate(x,known)
+    for x in rows:
+        if x['source']=='rule' and x['id'] in ja and kana.get(x['id']):x['text']=stem_macron(ja[x['id']],kana[x['id']],x['text'],known)
     # 기간 있는 옛 이름의 규칙 영어도 같은 규칙(駅前 -ekimae, 丁目 -chome 등)을 그 시절 이름·읽기로 적용한다
     old_ja={(x['id'],x.get('valid_to')):(x['text'],plainkana(x.get('kana'))) for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and x.get('valid_to')}
     for x in names:
@@ -391,5 +431,15 @@ def fix_nodes(names):
             # 생성 때 값(Hakodate Arena-mae)을 그대로 둔다. 낱말이 남는 값(スポーツセンター前 Sports Center-mae: 공식 이름 바탕으로 나뉨)은 다시 만든 값을 쓴다 (9회차 N01)
             if made and any(KATAKANA[w].lower() in x['text'].lower() and KATAKANA[w].lower() not in made.lower() for w in KATA_WORDS if w in plainja(j_)):made=None
             if made:x['text']=made
+            x['text']=stem_macron(j_,k_,x['text'],known)
+    # 노선 전용 이름 행(그 노선 표기, 기간 없음)의 일본어·읽기가 그 노드 기본 이름과 같으면 영어도 기본 행의 것이다. 노선 행은 규칙으로 만들어져
+    # 공식 영어가 있는 역도 그 노선 화면에서만 규칙 꼴이었다(大和八木 Yamatoyagi ↔ 공식 Yamato-Yagi, 宮島ボートレース場 Miyajima boat race-jo, 10-2회차)
+    _base={x['id']:x for x in rows}
+    _lja={(x['id'],x['line']):x for x in names if x['entity_type']=='node' and x['lang']=='ja' and x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+    for x in names:
+        if x['entity_type']!='node' or x['lang']!='en' or not x.get('line') or x.get('valid_from') or x.get('valid_to') or x.get('source')!='rule':continue
+        j_=_lja.get((x['id'],x['line']));b_=_base.get(x['id'])
+        if not j_ or not b_ or x['id'] not in ja:continue
+        if plainja(j_['text'])==plainja(ja[x['id']]) and plainkana(j_.get('kana'))==plainkana(kana.get(x['id'])):x['text']=b_['text'];x['source']=b_['source']
     for x in rows:x.pop('_jawiki',None)
     return translated

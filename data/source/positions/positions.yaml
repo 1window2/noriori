@@ -7939,7 +7939,7 @@
 - {"node": "n_kobashi", "lat": 34.657657, "lon": 133.936236, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_chunagon", "lat": 34.657516, "lon": 133.937824, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_kadotayashiki", "lat": 34.65621, "lon": 133.938811, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_daido_okayama", "lat": 34.65619, "lon": 133.94147, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
+- {"node": "n_daido_okayama", "lat": 34.65619, "lon": 133.94165, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_higashiyama_okaden_chuggington_museum", "lat": 34.65618, "lon": 133.94271, "quality": "precise", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_togiyacho_suji", "lat": 34.6645, "lon": 133.92632, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
 - {"node": "n_yubinkyokumae", "lat": 34.662634, "lon": 133.92628, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}

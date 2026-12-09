@@ -4,6 +4,9 @@ import 'dart:ui' show Color;
 import '../../app/theme/tokens.dart';
 import '../../i18n/strings.g.dart';
 
+/// 역 이름표가 보이기 시작하는 배율. 단독 보기를 맞출 때 이 배율 아래면 이름표 폭을 셈하지 않는다 (F5 2026-12-07)
+const stationLabelMinZoom = 9.5;
+
 String _hex(Color color) =>
     '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
@@ -371,7 +374,7 @@ List<Map<String, Object>> _stationMarks(String source, String suffix, AppTokens 
           'type': 'symbol',
           'source': source,
           'source-layer': 'station',
-          'minzoom': 9.5,
+          'minzoom': stationLabelMinZoom,
           'filter': stationNameFilter(showClosed: true),
           'layout': {
             'text-field': [
@@ -512,7 +515,7 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
         'type': 'symbol',
         'source': 'rail',
         'source-layer': 'hubnode',
-        'minzoom': 9.5,
+        'minzoom': stationLabelMinZoom,
         'filter': transferFilter(showClosed: true, names: true),
         'layout': {
           'text-field': [

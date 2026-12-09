@@ -449,7 +449,7 @@ class _StopTile extends ConsumerWidget {
     // 이름 오른쪽의 작은 글자들. 이름 첫 줄에 맞춰 조금 내린다
     Widget side(String label, TextStyle? style) => Padding(
           padding: const EdgeInsets.only(top: 3),
-          child: Text(label, style: style),
+          child: Text(noWidow(label), style: style),
         );
     // 고를 수 없는 역도 누르면 이유를 알린다. 화면 읽기의 실행도 같은 일을 한다
     final onTap = row.selectable ? () => _tap(context, ref, state) : () => _whyNot(context, state);
@@ -526,16 +526,18 @@ class _StopTile extends ConsumerWidget {
                           color: tier3 ? tokens.textClosed : tokens.textMuted,
                         );
                         final style = fitLongWord(context, name, baseStyle, box.maxWidth);
+                        // 이름·읽기의 마지막 줄에 한 글자만 남지 않게 묶는다. 잴 때도 그리는 글과 같은 글이다 (F4 2026-12-07)
+                        final shown = noWidow(name);
                         // 읽기는 이름 마지막 줄의 남은 자리에 통째로 들어가면 이름 바로 뒤에, 조금이라도 넘치면 다음 줄 맨 앞부터 둔다.
                         // 이름이 여러 줄이어도 같은 규칙이다. 읽기가 이름 줄과 아랫줄로 쪼개지거나 한두 글자만 삐져나오지 않는다.
                         // 이름·읽기 모두 줄 안에서는 글자가 차는 대로 끊는다 (사용자 결정 2026-11-16)
                         final besideName = aside == null || _fitsAfter(
                           context,
                           TextSpan(children: [
-                            TextSpan(text: name, style: nameLocale == null ? style : japaneseStyle(style), locale: nameLocale),
+                            TextSpan(text: shown, style: nameLocale == null ? style : japaneseStyle(style), locale: nameLocale),
                             if (past != null) TextSpan(text: ' ${past.label}', style: text.labelSmall),
                           ]),
-                          TextSpan(text: '  ${kinsoku(aside)}', style: japaneseStyle(asideStyle), locale: const Locale('ja')),
+                          TextSpan(text: '  ${noWidow(aside)}', style: japaneseStyle(asideStyle), locale: const Locale('ja')),
                           box.maxWidth,
                           // 한 방향 칩은 글자 폭으로 잴 수 없어 넉넉히 더한다
                           extra: oneWay == null ? 0 : 72 * MediaQuery.textScalerOf(context).scale(1),
@@ -543,7 +545,7 @@ class _StopTile extends ConsumerWidget {
                         return Text.rich(
                         TextSpan(
                           children: [
-                            TextSpan(text: nameLocale == null ? name : kinsoku(name), style: nameLocale == null ? style : japaneseStyle(style), locale: nameLocale),
+                            TextSpan(text: shown, style: nameLocale == null ? style : japaneseStyle(style), locale: nameLocale),
                             if (oneWay != null)
                               WidgetSpan(
                                 alignment: PlaceholderAlignment.middle,
@@ -561,7 +563,7 @@ class _StopTile extends ConsumerWidget {
                               ),
                             if (aside != null)
                               TextSpan(
-                                text: besideName ? '  ${kinsoku(aside)}' : '\n${kinsoku(aside)}',
+                                text: besideName ? '  ${noWidow(aside)}' : '\n${noWidow(aside)}',
                                 locale: const Locale('ja'),
                                 style: japaneseStyle(asideStyle),
                               ),
@@ -596,7 +598,7 @@ class _StopTile extends ConsumerWidget {
                               constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .3),
                               child: Padding(
                                 padding: const EdgeInsets.only(top: 3),
-                                child: Text(note, textAlign: TextAlign.end, style: text.bodySmall?.copyWith(color: tokens.textClosed)),
+                                child: Text(noWidow(note), textAlign: TextAlign.end, style: text.bodySmall?.copyWith(color: tokens.textClosed)),
                               ),
                             ),
                           side(
@@ -614,13 +616,13 @@ class _StopTile extends ConsumerWidget {
                 ),
                 if (saved != null)
                   Text(
-                    t.savedAs(line: book.lines[saved] ?? saved),
+                    noWidow(t.savedAs(line: book.lines[saved] ?? saved)),
                     style: text.bodySmall,
                   ),
                 // 이름까지 바뀐 옛 자리는 역명 바로 아래·환승 목록 위에 「~년 ~로 이전」 (사용자 결정 2026-11-18)
                 if (state.movedNotes[row.node] case final moved?)
                   Text(
-                    t.movedTo(year: moved.year, name: koDirectional(context, moved.name)),
+                    noWidow(t.movedTo(year: moved.year, name: koDirectional(context, moved.name))),
                     style: text.bodySmall?.copyWith(color: tier3 ? tokens.textClosed : tokens.textMuted),
                   ),
                 if (line.laneEnds.isNotEmpty) _LaneEnds(stop: name, ends: line.laneEnds, state: state, lines: book.lines),
@@ -657,12 +659,12 @@ String? _itemTail(BuildContext context, DisplayLink item, RecordSessionState sta
     state.isTemporary ? null : _tail(context, item.link, gone: item.gone, chained: chained, suspended: item.suspended);
 
 /// 병주 끝 이름표의 상대 노선 이름(다른 이름 역이면 괄호)과 이어지는 노선 이름들
-(String, List<String>) _laneEndNames(LaneEnd end, RecordSessionState state, Map<String, String> lines, String stop) {
+(String, List<String>) _laneEndNames(BuildContext context, LaneEnd end, RecordSessionState state, Map<String, String> lines, String stop) {
   final link = end.item.link;
   final station = _linkStation(link, state, stop);
   final name = lines[link.otherLineId] ?? link.otherLineId ?? '';
   return (
-    _Entry(name, station, null, gone: false, lineId: link.otherLineId).text,
+    _Entry(name, station, null, gone: false, lineId: link.otherLineId, spaced: spacedParen(context)).text,
     // 그날 이름이 같은 노선으로 이어지면(2000년까지의 目蒲線: 지금의 目黒線과 多摩川線) 이름을 한 번만 적는다
     [for (final next in end.nexts) lines[next.otherLineId] ?? next.otherLineId ?? '']..removeWhere((next) => next == name),
   );
@@ -679,10 +681,7 @@ List<String> _transferSpoken(
   DisplayRules rules,
 ) {
   final drawn = {for (final end in line.laneEnds) if (!end.item.gone) lines[end.item.link.otherLineId] ?? ''};
-  String station(SelectorLink link) {
-    final other = _linkStation(link, state, stop);
-    return other.isEmpty ? '' : '($other)';
-  }
+  String station(SelectorLink link) => parenthesized(context, _linkStation(link, state, stop));
 
   final out = <String>[];
   for (final group in line.transfers) {
@@ -713,7 +712,7 @@ List<String> _transferSpoken(
 /// 병주 끝 이름표를 읽는 글: 「○○선 종점」, 「○○선, △△선으로 이어짐」과 끝난 해
 String _laneEndSpoken(BuildContext context, LaneEnd end, RecordSessionState state, Map<String, String> lines, String stop) {
   final t = context.t.session;
-  final (name, nexts) = _laneEndNames(end, state, lines, stop);
+  final (name, nexts) = _laneEndNames(context, end, state, lines, stop);
   return [
     nexts.isNotEmpty
         ? t.spokenLaneNext(line: name, next: koDirectional(context, nexts.join(', ')))
@@ -775,13 +774,13 @@ class _LaneEnds extends StatelessWidget {
 
   /// 줄은 「›」 앞뒤와 「·」 뒤에서만 바뀐다. 맨 뒤 이름에 「종점」과 끝난 해를 붙여 떨어지지 않게 한다
   String _label(BuildContext context, LaneEnd end, TextStyle? style, double room) {
-    final (name, nexts) = _laneEndNames(end, state, lines, stop);
+    final (name, nexts) = _laneEndNames(context, end, state, lines, stop);
     final words = [name, ...nexts];
     words.last = [words.last, if (end.terminus) context.t.session.laneTerminus, ?_itemTail(context, end.item, state)].join(' ');
     final parts = [
       for (final word in words)
         // 한 줄에 드는 이름만 이름 안에서 끊지 않는다
-        if (textWidth(context, word, style) <= room) keepTogether(word) else word,
+        if (textWidth(context, word, style) <= room) keepTogether(word) else noWidow(word),
     ];
     return [parts.first, if (parts.length > 1) parts.skip(1).join('\u00A0· ')].join(' › ');
   }
@@ -819,7 +818,7 @@ class _HookPainter extends CustomPainter {
 
 /// 글자 한 조각. 같은 역의 같은 회사 노선은 한 조각으로 묶는다.
 final class _Entry {
-  _Entry(this.name, this.station, this.tail, {required this.gone, required this.lineId})
+  _Entry(this.name, this.station, this.tail, {required this.gone, required this.lineId, required this.spaced})
       : first = name,
         names = {name};
 
@@ -835,7 +834,10 @@ final class _Entry {
   final String? tail;
   final bool gone;
 
-  String get text => '$name${station.isEmpty ? '' : '($station)'}${tail == null ? '' : ' $tail'}';
+  /// 괄호 앞을 띄우는가(영어, F8 2026-12-07)
+  final bool spaced;
+
+  String get text => '$name${station.isEmpty ? '' : '${spaced ? ' ' : ''}($station)'}${tail == null ? '' : ' $tail'}';
 }
 
 /// 같은 역의 같은 회사 노선을 묶은 글 조각들. 이관 앞 노선이 있는 것은 따로 적으므로 뺀다
@@ -874,7 +876,7 @@ List<_Entry> _entriesOf(
       same.name = '${same.name}·${isJr(link.otherLineId) ? name : _withoutPrefix(name, same.first)}';
       same.names.add(name);
     } else {
-      out.add(_Entry(name, station, tail, gone: gone, lineId: link.otherLineId));
+      out.add(_Entry(name, station, tail, gone: gone, lineId: link.otherLineId, spaced: spacedParen(context)));
     }
   }
   return out;
@@ -917,10 +919,7 @@ class _Transfers extends StatelessWidget {
   final bool Function(String? line) isJr;
 
   /// 다른 이름 역이면 괄호로 적는다 (DESIGN §8.1).
-  String _station(SelectorLink link) {
-    final other = _linkStation(link, state, stop);
-    return other.isEmpty ? '' : '($other)';
-  }
+  String _station(BuildContext context, SelectorLink link) => parenthesized(context, _linkStation(link, state, stop));
 
   String _lineName(String? id) => lines[id] ?? id ?? '';
 
@@ -932,7 +931,7 @@ class _Transfers extends StatelessWidget {
         for (final (index, entry) in entries.indexed) ...[
           if (index > 0) TextSpan(text: ' · ', style: style?.copyWith(color: tokens.textClosed)),
           TextSpan(
-            text: entry.text,
+            text: noWidow(entry.text),
             style: style?.copyWith(color: entry.gone ? tokens.textClosed : tokens.textMuted),
           ),
         ],
@@ -951,7 +950,7 @@ class _Transfers extends StatelessWidget {
         for (final old in item.before) {
           children.add(
             Text(
-              '${_lineName(old.otherLineId)}${_station(old)} ${_tail(context, old, gone: true) ?? ''}',
+              noWidow('${_lineName(old.otherLineId)}${_station(context, old)} ${_tail(context, old, gone: true) ?? ''}'),
               style: text.bodySmall?.copyWith(color: tokens.textClosed),
             ),
           );
@@ -959,8 +958,8 @@ class _Transfers extends StatelessWidget {
         // 이관 뒤 폐지되면 선은 3단계이고 글자는 폐선색이다 (DESIGN §8.1)
         children.add(
           Text(
-            '${_lineName(item.link.otherLineId)}${_station(item.link)} '
-            '${item.gone ? _tail(context, item.link, gone: true, chained: true, suspended: item.suspended) ?? '' : context.t.session.state.since(year: _year(item.link.validFromLo) ?? '?')}',
+            noWidow('${_lineName(item.link.otherLineId)}${_station(context, item.link)} '
+                '${item.gone ? _tail(context, item.link, gone: true, chained: true, suspended: item.suspended) ?? '' : context.t.session.state.since(year: _year(item.link.validFromLo) ?? '?')}'),
             style: text.bodySmall?.copyWith(color: item.gone ? tokens.textClosed : tokens.textMuted),
           ),
         );
@@ -1054,7 +1053,7 @@ class _BranchTile extends ConsumerWidget {
     final arrow = next == null ? null : (last == null || last == next ? next : '$next › $last');
     final at = state.nameOf(line.at.node);
     final other = link.otherNode == null ? '' : state.linkNameOf(link, link.otherNode!);
-    final station = other.isEmpty || other == at ? '' : '($other)';
+    final station = other == at ? '' : parenthesized(context, other);
     final tail = archive != null ? _untilYear(context, archive.closedYear) : _tail(context, link, gone: item.gone, suspended: item.suspended);
     final color = item.gone ? tokens.textClosed : tokens.textMuted;
     // 옛 이름 줄의 높이는 글자 크기를 따른다. 그림의 곡선 위치가 이 값을 쓴다
@@ -1144,11 +1143,11 @@ class _BranchTile extends ConsumerWidget {
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
                             Text(
-                              '$name$station',
+                              noWidow('$name$station'),
                               style: text.bodyMedium?.copyWith(fontSize: 13, color: color),
                             ),
                             if (arrow != null)
-                              Text(arrow, style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
+                              Text(noWidow(arrow), style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
                           ],
                         ),
                       ),
@@ -1291,7 +1290,7 @@ class _EndTile extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(
-                        '${lineNames[old.otherLineId] ?? old.otherLineId ?? ''}  ${_tail(context, old, gone: true) ?? ''}',
+                        noWidow('${lineNames[old.otherLineId] ?? old.otherLineId ?? ''}  ${_tail(context, old, gone: true) ?? ''}'),
                         style: text.bodyMedium?.copyWith(fontSize: 13, color: tokens.textClosed),
                       ),
                     ),
@@ -1309,10 +1308,10 @@ class _EndTile extends ConsumerWidget {
                             TextSpan(
                               style: text.bodyMedium?.copyWith(fontSize: 13, color: color),
                               children: [
-                                TextSpan(text: name),
+                                TextSpan(text: noWidow(name)),
                                 if (where != null) ...[
                                   const WidgetSpan(child: SizedBox(width: 10)),
-                                  TextSpan(text: where, style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
+                                  TextSpan(text: noWidow(where), style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
                                 ],
                               ],
                             ),
@@ -1389,18 +1388,18 @@ class _ArchiveTile extends ConsumerWidget {
                     // 긴 로마자 낱말은 기록 대상 역 줄과 같이 줄인다 (fitLongWord)
                     final fit = fitLongWord(context, name, style, box.maxWidth);
                     final nameSpan = TextSpan(
-                      text: japaneseOnlyLocale(name0: name) == null ? name : kinsoku(name),
+                      text: noWidow(name),
                       style: japaneseOnlyLocale(name0: name) == null ? fit : japaneseStyle(fit),
                       locale: japaneseOnlyLocale(name0: name),
                     );
                     final asideStyle = japaneseStyle(text.bodySmall?.copyWith(color: tokens.textClosed));
                     final beside = aside == null ||
-                        _fitsAfter(context, nameSpan, TextSpan(text: '  ${kinsoku(aside)}', style: asideStyle, locale: const Locale('ja')), box.maxWidth);
+                        _fitsAfter(context, nameSpan, TextSpan(text: '  ${noWidow(aside)}', style: asideStyle, locale: const Locale('ja')), box.maxWidth);
                     return Text.rich(
                       TextSpan(children: [
                         nameSpan,
                         if (aside != null)
-                          TextSpan(text: beside ? '  ${kinsoku(aside)}' : '\n${kinsoku(aside)}', style: asideStyle, locale: const Locale('ja')),
+                          TextSpan(text: beside ? '  ${noWidow(aside)}' : '\n${noWidow(aside)}', style: asideStyle, locale: const Locale('ja')),
                       ]),
                     );
                   }),
@@ -1504,11 +1503,6 @@ final _kanjiKana = RegExp(r'[\u3040-\u30FF\u3400-\u9FFF]');
 /// 로캘 없이 그리면 시스템 대체 글꼴(중국어 모양)이 골라져 한글 이름보다 크고 모양이 다르다 (2026-11-18)
 Locale? japaneseOnlyLocale({required String name0}) =>
     _kanjiKana.hasMatch(name0) && !_hangul.hasMatch(name0) ? const Locale('ja') : null;
-
-/// 일본어 줄머리 금칙: 작은 가나·장음·닫는 부호 앞에서는 줄을 바꾸지 않는다(「たばたしんごうじ|ょう」 금지, 5회차 2026-11-26).
-/// 줄 안에서는 여전히 글자가 차는 대로 끊고(사용자 결정 2026-11-16), 금칙 글자만 앞 글자에 붙인다. 글자 사이에 폭 없는 이음표(U+2060)를 넣는다
-final _kinsokuHead = RegExp(r'(?=[ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶㇰ-ㇿー々ゝゞヽヾ・、。，．）」』】〕〉》！？])');
-String kinsoku(String s) => s.replaceAll(_kinsokuHead, '\u2060');
 
 /// 일본어 글자(일본어로만 보이는 이름, 이름 옆 일본어·읽기)는 한 일본어 글꼴로, 한글과 같아 보이는 크기로 그린다.
 /// 앱 글꼴 Pretendard에는 한국 표준 한자(KS X 1001)만 있어, 競·馬·場·前은 Pretendard 한자(한글과 같은 크기, 약 0.87em)로,
@@ -1672,11 +1666,12 @@ class _NoticeTile extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 8,
                   children: [
-                    Expanded(child: Text(title, style: text.bodySmall?.copyWith(color: colors.title, fontWeight: FontWeight.w700))),
+                    // 폐지 띠 「… 지도에 없/음」처럼 마지막 줄에 한 글자만 남지 않게 묶는다 (F4 2026-12-07)
+                    Expanded(child: Text(noWidow(title), style: text.bodySmall?.copyWith(color: colors.title, fontWeight: FontWeight.w700))),
                     if (open) Text(t.handOpen, style: text.bodySmall?.copyWith(color: tokens.lineRidden)),
                   ],
                 ),
-                if (body != null) Text(body, style: text.bodySmall?.copyWith(color: colors.body)),
+                if (body != null) Text(noWidow(body), style: text.bodySmall?.copyWith(color: colors.body)),
               ],
             ),
           ),

@@ -145,6 +145,12 @@ def station(k,name='',sino=False):
     nm=re.sub(r'[（(].*?[)）]','',name)
     raw=re.sub(r'[（(].*?[)）]','',k)
     if nm.strip()+'|'+raw in NW:return NW[nm.strip()+'|'+raw][0]
+    # 「・」로 이은 두 이름(茶山・京都芸術大学, 芳賀・高根沢工業団地)은 따로 옮겨 「·」로 잇는다. 나무위키 제목 꼴(모토마치·츄카가이, 즈시·하야마)과 같게.
+    # 가타카나 외래어 구 안의 점(ベイサイド・ステーション)은 이름 둘이 아니라 한 낱말 구라 지금처럼 붙인다 (10-2회차 2026-12-08)
+    if '・' in nm and '・' in raw and nm.count('・')==raw.count('・'):
+        np_,kp_=nm.split('・'),raw.split('・')
+        if not all(re.fullmatch(r'[ァ-ヶー]+',x.strip()) for x in np_):
+            return '·'.join(station(b,a) for a,b in zip(np_,kp_))
     k=hira(raw)
     for j,h,r in MORPH:
         if j in nm and h in k:

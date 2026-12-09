@@ -14,6 +14,7 @@ import '../../../app/widgets/line_strip_bar.dart';
 import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/pills.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/line_detail_controller.dart';
 import '../controller/record_list_controller.dart';
@@ -178,7 +179,8 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     final names = ref.watch(lineStopNamesProvider(widget.lineId)).value ?? const {};
     final marks = ref.watch(stationMarksProvider);
     final network = ref.watch(networkProvider);
-    final title = book.lines[widget.lineId] ?? widget.lineId;
+    // 두 줄 제목의 둘째 줄이 「선」 한 글자만 남지 않게 묶는다(「나고야 시영 지하철 메이죠/선」, F4 2026-12-07). 잴 때도 같은 글이다
+    final title = noWidow(book.lines[widget.lineId] ?? widget.lineId);
     if (diagram == null || diagram.routes.isEmpty) {
       return Scaffold(appBar: AppBar(title: Text(title)));
     }
@@ -349,7 +351,7 @@ class _Header extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  names[strip.startNode] ?? '',
+                  noWidow(names[strip.startNode] ?? ''),
                   style: text.labelSmall,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -358,7 +360,7 @@ class _Header extends ConsumerWidget {
               const SizedBox(width: 8),
               Flexible(
                 child: Text(
-                  names[strip.endNode] ?? '',
+                  noWidow(names[strip.endNode] ?? ''),
                   style: text.labelSmall,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -497,7 +499,7 @@ class _StopRow extends StatelessWidget {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 Text(
-                  name,
+                  noWidow(name),
                   // 긴 로마자 낱말은 낱말 가운데서 끊지 않게 줄인다 (fitLongWord)
                   style: fitLongWord(context, name, text.bodyLarge?.copyWith(color: stop.gone ? tokens.textClosed : tokens.text), box.maxWidth),
                 ),
@@ -506,7 +508,7 @@ class _StopRow extends StatelessWidget {
                     builder: (context, ref, _) => TextButton(
                       onPressed: () => onRoute(other),
                       // 계통 이름의 「~」 뒤에서 줄을 바꿀 수 있게 한다. 영어 이름은 그 자리 말고는 끊을 곳이 없어 「Hamayoshid/a」처럼 낱말 가운데서 끊겼다 (기기 순회 2026-11-26)
-                      child: Text(t.joinsTo(name: (ref.watch(nameBookProvider).routes[other] ?? other).replaceAllMapped(RegExp('[~～〜]'), (m) => '${m[0]}\u200B'))),
+                      child: Text(noWidow(t.joinsTo(name: (ref.watch(nameBookProvider).routes[other] ?? other).replaceAllMapped(RegExp('[~～〜]'), (m) => '${m[0]}\u200B')))),
                     ),
                   ),
               ],
@@ -585,10 +587,10 @@ class _SectionRow extends StatelessWidget {
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          [
+                          noWidow([
                             '${kmLabel(section.meters)} km',
                             ?note,
-                          ].join(' · '),
+                          ].join(' · ')),
                           style: text.labelSmall?.copyWith(
                             color: tokens.textMuted,
                             fontFeatures: tabularFigures,
