@@ -1238,7 +1238,7 @@
 - {"entity_type": "operator", "id": "o_fukui_railway", "lang": "en", "text": "Fukui Railway", "source": "wikidata"}
 - {"entity_type": "operator", "id": "o_fukuoka_city_transportation_bureau", "lang": "en", "text": "Fukuoka City Transportation Bureau", "source": "wikidata"}
 - {"entity_type": "operator", "id": "o_fukushima_rinkai_railway", "lang": "en", "text": "Fukushima Rinkai Railway", "source": "rule"}
-- {"entity_type": "operator", "id": "o_fukushima_transportation", "lang": "en", "text": "Fukushima Transportation", "source": "wikidata"}
+- {"entity_type": "operator", "id": "o_fukushima_transportation", "lang": "en", "text": "Fukushima Kotsu", "source": "hand"}
 - {"entity_type": "operator", "id": "o_funaki_railway", "lang": "en", "text": "Funaki Railway", "source": "rule"}
 - {"entity_type": "operator", "id": "o_gakunan_electric_train", "lang": "en", "text": "Gakunan Electric Train", "source": "wikidata"}
 - {"entity_type": "operator", "id": "o_haboro_tanko_railway", "lang": "en", "text": "Haboro Tanko Railway", "source": "rule"}
@@ -2445,7 +2445,7 @@
 - {"entity_type": "route", "id": "r_osho_line", "lang": "en", "text": "Yokote~Niiyama", "source": "rule"}
 - {"entity_type": "route", "id": "r_ogachi_line", "lang": "en", "text": "Yuzawa~Fumoto", "source": "rule"}
 - {"entity_type": "route", "id": "r_kashima_rinko_line", "lang": "en", "text": "Kashima-Soccer Stadium~Kashima-Konan", "source": "rule"}
-- {"entity_type": "route", "id": "r_hokutan_railway", "lang": "en", "text": "Fukuchiyama~Koumori", "source": "rule"}
+- {"entity_type": "route", "id": "r_hokutan_railway", "lang": "en", "text": "Fukuchiyama~Komori", "source": "rule"}
 - {"entity_type": "route", "id": "r_suttsu_railway", "lang": "en", "text": "Kuromatsunai~Suttsu", "source": "rule"}
 - {"entity_type": "route", "id": "r_mitsui_ashibetsu_railway", "lang": "en", "text": "Ashibetsu~Tamagawa", "source": "rule"}
 - {"entity_type": "route", "id": "r_oyubari_railway", "lang": "en", "text": "Shimizusawa~Oyubari Tanzan", "source": "rule"}
@@ -2745,7 +2745,7 @@
 - {"entity_type": "route", "id": "r_ishiki_line_shinshoin_ishiki_old_route", "lang": "en", "text": "Shinshoin~Ishiki", "source": "rule"}
 - {"entity_type": "route", "id": "r_gifushinai_line", "lang": "en", "text": "Gifu-ekimae~Nagarakitamachi", "source": "rule"}
 - {"entity_type": "route", "id": "r_gifushinai_line_chusetsu_branch", "lang": "en", "text": "Tetsumeicho~Chusetsu", "source": "rule"}
-- {"entity_type": "route", "id": "r_miyamae_line", "lang": "en", "text": "Gas Gaisha-mae~Goryokaku-Koen-Mae", "source": "rule"}
+- {"entity_type": "route", "id": "r_miyamae_line", "lang": "en", "text": "Gas-gaisha-mae~Goryokaku-Koen-Mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_toranomon_line", "lang": "en", "text": "Sakuradamon~Kamiyacho", "source": "rule"}
 - {"entity_type": "route", "id": "r_gotanda_line", "lang": "en", "text": "Seishoko-mae~Gotanda-ekimae", "source": "rule"}
 - {"entity_type": "route", "id": "r_tameike_line", "lang": "en", "text": "Toranomon~Yotsuyamitsuke", "source": "rule"}

@@ -1687,7 +1687,7 @@ for f_,ats_ in sorted(_pairs178.items(),key=lambda kv:sorted(kv[0])):
     for x_,y_ in ((a_,b_),(b_,a_)):
         nm_=_lnames178(y_)
         # 문장에 갈아타는 역 이름도 있어야 한다(노선 이름만 스친 문장을 줄임)
-        st_={re.sub(r'（旧）$','',t_) for t_ in ats_}
+        st_={re.sub(r'（旧(?: \d{4})?）$','',t_) for t_ in ats_}
         hit=[s_.strip()[:90] for s_ in _sents178(x_) if _K178P.search(s_) and any(t_ in s_ for t_ in nm_) and any(t_ in s_ for t_ in st_) and not _K178N.search(s_) and not (re.search(r'貨車|貨物',s_) and not re.search(r'旅客|列車|電車|気動車|特急|急行|快速',s_))]
         if hit:rows.append((x_,y_,ln(x_),ln(y_),sorted(ats_)[:2],(LDOC.get(x_) or {}).get('title'),hit[0]));break
 put('K178a 다른 노드 환승뿐인 두 노선의 위키 문서에 상대 노선과 직통·乗り入れ 문장(THROUGH 근거 후보)',rows,80,lvl='warn')
@@ -1754,7 +1754,7 @@ for r_ in m.execute("select l.route_id,s.node_id,l.other_line_id,l.valid_from,l.
     la_=routes[rid_]['line_id']
     if not ol_ or la_==ol_ or (la_,ol_,x_) in _seen194b:continue
     _seen194b.add((la_,ol_,x_));_seen194b.add((ol_,la_,x_))
-    st_={re.sub(r'（旧）$','',t_) for t_ in ja['node',x_]}
+    st_={re.sub(r'（旧(?: \d{4})?）$','',t_) for t_ in ja['node',x_]}
     for a_,b_ in ((la_,ol_),(ol_,la_)):
         nm_=_lnames178(b_)
         hit=[s_.strip()[:100] for s_ in _sents178(a_) if _K194BP.search(s_) and any(t_ in s_ for t_ in st_) and any(t_ in s_ for t_ in nm_)]

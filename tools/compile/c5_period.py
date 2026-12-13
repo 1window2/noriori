@@ -2,7 +2,7 @@
 # compile 구획 5: 재설계 표(pack_meta·기간 표·hub_pair·track_link), 사업자 시대 이름, line_period·line_gauge, master 커밋
 import sys,os,json,sqlite3,collections,heapq,re,math
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL
+from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL,join_operator
 import schema
 # 구획 1(c1_overrides)에서 받는 이름 21개
 from compile.c1_overrides import (
@@ -187,7 +187,8 @@ def _era_names():
                 if lg in asis:row[lg]=base[lg];continue
                 ps_=pfx(o_,lg)
                 if not ps_:break
-                row[lg]=(ps_[0]+base[lg]).strip()
+                # 노선 이름에 그 사업자 이름이 이미 들어 있으면 겹쳐 적지 않는다(岳南鉄道 + 岳南鉄道線, 八栗ケーブル + 八栗ケーブル, 10-2회차 C4)
+                row[lg]=join_operator(ps_[0],base[lg],lg)
             if len(row)<3:skip.append((l_,o_,'사업자 이름 없음'));continue
             if row['ja']==nm_[('line',l_)]['ja']:continue
             out.append((l_,o_,p_,q_,row))

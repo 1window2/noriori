@@ -269,6 +269,19 @@ def flow_of(s,o,day=None):
     if not _thru(mp,mn):
         ap,an=neighbors(s['route_id'],s['seq'],False)
         mp=mp if mp[0] else ap;mn=mn if mn[0] else an
+    # 모든 시기에도 서는 이웃이 없는 계통(정차역 하나와 분기점·신호장만인 연결선: 富山 南北接続線의 富山駅)은 계통 순서의 바로 옆 노드(서지 않는 노드)로
+    # 방향을 잰다. 비워 두면 흐름이 unknown이라 환승 번호 원이 화면 위아래 어디에도 붙지 않았다 (10-2회차 D5)
+    if not mp[0] and not mn[0]:
+        L_=by_route.get(s['route_id']) or []
+        i_=next((k_ for k_,x_ in enumerate(L_) if x_['seq']==s['seq']),None)
+        if i_ is not None:
+            def _adj(step):
+                k_=i_+step
+                while 0<=k_<len(L_):
+                    if L_[k_]['node_id']!=s['node_id'] and vec(s['node_id'],L_[k_]['node_id']):return L_[k_]['node_id']
+                    k_+=step
+                return None
+            mp=(_adj(-1),);mn=(_adj(1),)
     best=None
     if v:
         du=dd=None
@@ -1762,6 +1775,31 @@ for l_ in links:
         if _lo(f_)<_lo(w_,True):_out.append(dict(l_,valid_from=f_,valid_to=w_))
 links=_out
 print('옛 선형 계통으로 이어진 기간에 뺀 같은 노선 환승',_nold)
+# 이어짐(continue)인데 상대 계통이 비면, 그 기간에 다음 정차역(next_stop_node)에 서는 상대 노선 계통으로 채운다.
+# 이음 노드를 지나는 계통을 먼저 보고, 여럿이면 이쪽으로 이음을 낸 계통 하나, 끝 노드(terminal_node)에도 서는 것, 그래도 여럿이면 본선 계통 하나일 때만. 옛 선형으로 접힌 계통(内部線 諏訪前–赤堀 1928–1956)의
+# 이어짐이 상대 계통을 모르면 앱이 어느 줄로 이어 그릴지 정하지 못한다 (감사 10-2회차 A5)
+_stp=collections.defaultdict(list)
+for s_ in stops:_stp[(s_['route_id'],s_['node_id'])].append((_lo(s_['valid_from']),_lo(s_['valid_to'] or 'ongoing',True)))
+def _stops_in(q_,n_,f_,t_):return bool(n_) and any(a_<t_ and f_<b_ for a_,b_ in _stp.get((q_,n_),()))
+# 상대 계통 가운데 그 기간에 이 노선으로 이음(갈림·이어짐)을 낸 계통이 있으면 그쪽이 먼저다(두 계통 연결이 서로 맞게, 内子線 → 予讃線 新谷–伊予大洲 계통)
+_back=collections.defaultdict(list)
+for l_ in links:
+    if l_['kind'] in ('continue','branch'):_back[(l_['route_id'],l_['other_line_id'])].append((_lo(l_['valid_from']),_lo(l_['valid_to'],True)))
+_nfill=0
+for l_ in links:
+    if l_['kind']!='continue' or l_.get('other_route_id'):continue
+    f_,t_=_lo(l_['valid_from']),_lo(l_['valid_to'],True)
+    c_=[q_ for q_ in _RBL.get(l_['other_line_id'],()) if _stops_in(q_,l_.get('next_stop_node'),f_,t_)]
+    # 이음 노드(상대 노드, 없으면 이 행 노드)를 지나는 계통이 먼저다. 지나지 않는 계통은 그 자리에서 이어질 수 없다(鶴見 → 武蔵野線 본 계통은 府中本町부터)
+    x_=l_.get('other_node') or _nat.get((l_['route_id'],l_['seq']))
+    c_=[q_ for q_ in c_ if x_ in _rown.get(q_,())] or c_
+    b_=[q_ for q_ in c_ if any(a_<t_ and f_<z_ for a_,z_ in _back.get((q_,routes[l_['route_id']]['line']),()))]
+    if len(b_)==1:c_=b_
+    c_=[q_ for q_ in c_ if _stops_in(q_,l_.get('terminal_node'),f_,t_)] or c_
+    if len(c_)>1:c_=[q_ for q_ in c_ if routes[q_].get('role')=='main'] if sum(routes[q_].get('role')=='main' for q_ in c_)==1 else c_
+    if len(c_)==1:l_['other_route_id']=c_[0];_nfill+=1
+    else:WARN['continue_route_unknown'].append((l_['route_id'],l_['seq'],l_['other_line_id'],l_['valid_from'],l_['valid_to'],len(c_)))
+print('상대 계통을 채운 이어짐',_nfill,'못 정함',len(WARN['continue_route_unknown']))
 for i_,x_ in enumerate(_JNR):
     # 보정 행(source_patch)으로 더한 계통(和歌山線 短絡線)을 가리키는 행은 생성 중 컴파일에서 쓰이지 않는다 (11회차 S3)
     if i_ not in _JNR_USED and not(_nopatch and (x_['route'] not in routes or (x_.get('other_route') and x_['other_route'] not in routes))):err('junction_not_route_unused',x_)

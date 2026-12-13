@@ -42,7 +42,7 @@ void main() {
   }, skip: skip);
 
   test('仮·臨인 채로 문을 닫아 날짜 모름 이름에 표시가 이미 있는 역은 작은 표식을 또 달지 않는다 (10-2회차 C3)', () async {
-    // (臨)白木海水浴場 「臨」, 心岳寺仮乗降場 「仮」처럼 두 번 보였다
+    // （臨）白木海水浴場 「臨」, 心岳寺仮乗降場 「仮」처럼 두 번 보였다
     expect(await reader.pastTempMarks(['n_shirakikaisuiyokujo'], 'l_betsudai_line'), isEmpty);
     expect(await reader.pastTempMarks(['n_shingakuji', 'n_kajikawa'], 'l_nippo_main_line'), isEmpty);
     expect(await reader.pastTempMarks(['n_kajikawa'], 'l_uetsu_main_line'), isEmpty);
@@ -85,7 +85,7 @@ void main() {
       (byLine[line] ??= {}).add(node);
       if (row.read<String>('valid_to') == 'ongoing') now.add('$line|$node');
     }
-    final marked = RegExp(r'^\(臨\)|(仮乗降場|臨時乗降場|乗降場|仮停車場|仮駅|臨時駅)$');
+    final marked = RegExp(r'^[(（]臨[)）]|(仮乗降場|臨時乗降場|乗降場|仮停車場|仮駅|臨時駅)$');
     // 표식이 끝난 뒤에도 그 노선에서 서면 정식 역으로 오른 것이다(끝난 날은 상한끼리 견준다)
     final ends = <String, String>{};
     for (final row in await db.customSelect('SELECT node_id, line_id, max(valid_to_hi) AS hi FROM names.stop_mark GROUP BY node_id, line_id').get()) {

@@ -67,6 +67,7 @@
   "o_kintetsu_railway": {"ja": "近畿日本鉄道", "en": "Kintetsu Railway", "why": "법인 표기"},
   "o_akita_nairiku_jukan_railway": {"ja": "秋田内陸縦貫鉄道", "en": "Akita Nairiku Jukan Railway", "why": "같은 말 반복"},
   "o_hitachi_electric_railway": {"ja": "日立電鉄", "en": "Hitachi Electric Railway", "why": "電鉄 미번역"},
+  "o_fukushima_transportation": {"ja": "福島交通", "en": "Fukushima Kotsu", "why": "노선 이름(飯坂線 Fukushima Kotsu Iizaka Line, lines_en 머리)과 같은 꼴로 맞춤. 화면마다 Fukushima Transportation·Fukushima Kotsu로 갈렸다 (10-2회차 C8)"},
   "o_hokuso_railway": {"ja": "北総鉄道", "en": "Hokuso Railway", "why": "잘못된 하이픈"},
   "o_toyohashi_railroad": {"ja": "豊橋鉄道", "en": "Toyohashi Railroad", "why": "없는 표기", "url": "https://en.wikipedia.org/wiki/List_of_railway_companies_in_Japan"},
   "o_nishikigawa_railway": {"ja": "錦川鉄道", "en": "Nishikigawa Railway", "why": "鉄道 미번역", "url": "https://en.wikipedia.org/wiki/List_of_railway_companies_in_Japan"},
@@ -111,6 +112,7 @@
   "n_kurosaki_chugakumae": {"ja": "黒埼中学前", "en": "Kurosakichugakumae", "why": "재평가 ST4-21: 위키데이터 라벨이 훈령식(전 Kurosakityugakumae). §9.1 헵번식 규칙값"},
   "n_teraji": {"ja": "寺地", "en": "Teraji", "why": "재평가 ST4-21: 위키데이터 라벨이 훈령식(전 Terazi). §9.1 헵번식 규칙값"},
   "n_zaikezuka": {"ja": "在家塚", "en": "Zaikezuka", "why": "재평가 ST4-21: 위키데이터 라벨이 훈령식(전 Zaikeduka). §9.1 헵번식 규칙값"},
-  "n_dome_mae_chiyozaki|大阪ドーム前千代崎": {"ja": "大阪ドーム前千代崎", "en": "Osaka Dome-mae Chiyozaki", "why": "영어 위키백과 「Dome-mae Chiyozaki Station」 정보칸 「Former names: Osaka Dome-mae Chiyozaki (until 2006)」(중간 하나) + 현행 공식 꼴 Dome-mae Chiyozaki(en_official)에 Osaka를 붙인 꼴. 1997-08-29~2006-12-24 옛 이름 행 키 node|이름. 지금까지 값 「Osaka Dome Maechiyozaki」는 규칙이 前을 뒤 낱말에 붙인 것. 당시 역명판 사진은 못 봄 (9회차 2026-12-03 DB-08, 연구 원자료 audit9/R5_dbfacts evidence/enwiki_dome_mae_chiyozaki.html) / 출처: en.wikipedia Dome-mae Chiyozaki Station rev1369193498 「Osaka Dome-mae Chiyozaki」. 일본어 위키 정보칸 값이 아니라 사람이 맞춘 값이라 en_jawiki에서 en_fix로 옮김(출처 hand, 10회차 AN-4)"}
+  "n_dome_mae_chiyozaki|大阪ドーム前千代崎": {"ja": "大阪ドーム前千代崎", "en": "Osaka Dome-mae Chiyozaki", "why": "영어 위키백과 「Dome-mae Chiyozaki Station」 정보칸 「Former names: Osaka Dome-mae Chiyozaki (until 2006)」(중간 하나) + 현행 공식 꼴 Dome-mae Chiyozaki(en_official)에 Osaka를 붙인 꼴. 1997-08-29~2006-12-24 옛 이름 행 키 node|이름. 지금까지 값 「Osaka Dome Maechiyozaki」는 규칙이 前을 뒤 낱말에 붙인 것. 당시 역명판 사진은 못 봄 (9회차 2026-12-03 DB-08, 연구 원자료 audit9/R5_dbfacts evidence/enwiki_dome_mae_chiyozaki.html) / 출처: en.wikipedia Dome-mae Chiyozaki Station rev1369193498 「Osaka Dome-mae Chiyozaki」. 일본어 위키 정보칸 값이 아니라 사람이 맞춘 값이라 en_jawiki에서 en_fix로 옮김(출처 hand, 10회차 AN-4)"},
+  "n_matsue_english_garden_mae|ルイス・C.ティファニー庭園美術館前": {"ja": "ルイス・C.ティファニー庭園美術館前", "en": "Louis C. Tiffany Teien Bijutsukan-mae", "why": "가타카나는 원어로 옮긴다(§9.2 표제어 규정의 가타카나·외래어 규칙과 같은 뜻): ルイス・C.ティファニー는 사람 이름 Louis C. Tiffany(미술관 공식 영문 Louis C. Tiffany Garden Museum). 한자 부분은 읽기 꼴(번역형을 쓰지 않음). 규칙은 「・C.」를 낱말로 나누지 못해 Ruisushitifaniteiembijutsukan-mae였다 (10-2회차 C1)"}
 }
 }

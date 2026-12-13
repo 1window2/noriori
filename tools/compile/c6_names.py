@@ -32,8 +32,9 @@ import compile.c1_overrides as _wt_c1_overrides
 import compile.c4_write as _wt_c4_write
 
 # 仮乗降場·臨時駅이던 기간의 이름 (사용자 결정 2026-11-06, data/overrides/stop_status.json).
-# 그 노선, 그 기간에만 쓰는 이름 행이다. 기간 안에 이름이 바뀌었으면 바뀐 날마다 나눠 그때 이름에 표시를 붙인다
-MARK={'kari':{'ja':'{}仮乗降場','ko':'{} 가승강장','en':'{} (temp.)'},'rinji':{'ja':'(臨){}','ko':'(임){}','en':'{} (seasonal)'}}
+# 그 노선, 그 기간에만 쓰는 이름 행이다. 기간 안에 이름이 바뀌었으면 바뀐 날마다 나눠 그때 이름에 표시를 붙인다.
+# 일본어 괄호는 전각이다(（臨）〇〇: 일본어 이름의 （旧）·（〇〇）와 같은 꼴, 10-2회차 C5). 한국어·영어는 반각이다
+MARK={'kari':{'ja':'{}仮乗降場','ko':'{} 가승강장','en':'{} (temp.)'},'rinji':{'ja':'（臨）{}','ko':'(임){}','en':'{} (seasonal)'}}
 # 표식 이름의 읽기는 바탕 이름 읽기에 꼬리 읽기를 붙인다(越路仮乗降場 こしじかりじょうこうじょう). 臨時駅의 「(臨)」은 표기 머리라 읽지 않는다.
 # 바탕 이름 읽기가 없으면 표식 이름도 일본어 표기 그대로(ja_as_is)다 (명세 결정 6, 2회차 종합 K14)
 MARK_KANA={'kari':'かりじょうこうじょう','rinji':''}
@@ -498,7 +499,7 @@ _dropk={_lvk(x) for x in names if x['entity_type']=='node' and x['lang']=='ja' a
 _dropped=[x for x in names if _lvk(x) in _dropk]
 names[:]=[x for x in names if _lvk(x) not in _dropk]
 for x in _dropped:
-    if x['lang']=='ja':aliases.append(dict(entity_type='node',id=x['id'],lang='ja',text=x['text'].replace('（旧）',''),kind='old_title'))
+    if x['lang']=='ja':aliases.append(dict(entity_type='node',id=x['id'],lang='ja',text=re.sub(r'（旧(?: \d{4})?）','',x['text']),kind='old_title'))
 print('읽기 없는 기간 이름을 찾기 별칭으로',len(_dropk),sorted({(k_[1],x['text']) for x in _dropped if x['lang']=='ja' for k_ in [_lvk(x)]})[:30])
 _have_lv={(x['entity_type'],x['id'],x['lang'],x.get('line'),x.get('valid_from'),x.get('valid_to')) for x in names}
 _asis2=[]
@@ -525,10 +526,86 @@ for x in names:
     v_=_OFF6.get(x['id']+'|'+j_) or _OFF6.get(x['id']+'|'+_enrO.plainja(j_)) or (tl_ and _OFF6.get(x['id']+'|'+j_[:-len(tl_)]))
     if not v_:continue
     # 표식 붙은 이름((臨)玄武洞·〇〇仮乗降場·〇〇仮停車場)의 공식 값은 이름만이다. 영어 표식(seasonal·temp.)은 MARK 규칙대로 붙인다
-    mk_='rinji' if j_.startswith('(臨)') else 'kari' if tl_ is not None else None
+    mk_='rinji' if j_.startswith(('（臨）','(臨)')) else 'kari' if tl_ is not None else None
     t_=v_['en']
     if mk_ and not t_.endswith(MARK[mk_]['en'].format('').strip()):t_=MARK[mk_]['en'].format(t_)
     x['text']=t_;x['source']='official'
+# 옛 역 표식 （旧）·(구)·(old)를 세 언어에 맞춘다 (10-2회차 C6). 앱은 열람 중인 날·노선의 이름 하나만 보이므로 한 언어만 표식이 있으면
+# 같은 역이 언어마다 다른 역처럼 보이거나, 한 노선 일람에 같은 이름 두 줄이 된다.
+#  ① 한 노선에 서던 두 공개 노드의 기본 이름이 어느 언어로든 같고 한쪽이 다른 쪽이 서기 전에 닫혔으면(安芸亀山 → あき亀山: 한국어·영어는 같은 아키카메야마),
+#     먼저 닫힌 쪽 기본 이름 세 언어에 표식을 단다
+#  ② 표식이 붙은 기본 이름끼리 같으면(夕張（旧） 2대째·3대째, 桜島（旧）) 표식에 마지막 영업 해를 넣어 가른다(（旧 1985）·(구 1985)·(old 1985))
+#  ③ 같은 노드·노선·기간의 이름 행 가운데 한 언어라도 표식이 있으면 나머지 언어에도 단다(東塩竈 기간 행: 한국어 (구)·영어 (old)뿐이던 것)
+_OLDRE={'ja':re.compile(r'（旧(?: (\d{4}))?）$'),'ko':re.compile(r'\(구(?: (\d{4}))?\)$'),'en':re.compile(r' \(old(?: (\d{4}))?\)$')}
+def _old_mark(lang_,text_,year_=None):
+    t_=_OLDRE[lang_].sub('',text_)
+    y_=f' {year_}' if year_ else ''
+    return t_+{'ja':f'（旧{y_}）','ko':f'(구{y_})','en':f' (old{y_})'}[lang_]
+_dflt={}
+for x in names:
+    if x['entity_type']=='node' and x['lang'] in _OLDRE and not x.get('line') and not x.get('valid_from') and not x.get('valid_to') and x['id'] in pub:_dflt.setdefault((x['id'],x['lang']),x)
+_lspan={}
+for s_ in stops:
+    if not s_['is_stop'] or s_['route_id'] not in routes or s_['node_id'] not in pub:continue
+    k_=(routes[s_['route_id']]['line'],s_['node_id']);f_=_lo(s_['valid_from']) if s_.get('valid_from') else '0000-01-01';u_=_lo(s_['valid_to'] or 'ongoing',True)
+    a_,b_=_lspan.get(k_,(f_,u_));_lspan[k_]=(min(a_,f_),max(b_,u_))
+_byl=collections.defaultdict(list)
+for (l_,n_),v_ in _lspan.items():_byl[l_].append(n_)
+_OLDMARKED=[];_OLDYEAR=[]
+for l_ in sorted(_byl):
+    for lang_ in ('ja','ko','en'):
+        grp_=collections.defaultdict(list)
+        for n_ in _byl[l_]:
+            x_=_dflt.get((n_,lang_))
+            if x_:grp_[x_['text']].append(n_)
+        for t_,ns_ in grp_.items():
+            for a_ in ns_:
+                if _OLDRE['ja'].search((_dflt.get((a_,'ja')) or {}).get('text','')):continue
+                if any(b_!=a_ and _lspan[(l_,a_)][1]<=_lspan[(l_,b_)][0] for b_ in ns_):
+                    for lg_ in ('ja','ko','en'):
+                        y_=_dflt.get((a_,lg_))
+                        if y_ and not _OLDRE[lg_].search(y_['text']):y_['text']=_old_mark(lg_,y_['text'])
+                    _OLDMARKED.append((l_,a_,t_))
+_last_year={n_:str(_dt0.date.fromisoformat(d_)-_dt0.timedelta(days=1))[:4] for n_,d_ in _NLAST.items() if d_<'9999' and re.fullmatch(r'\d{4}-\d\d-\d\d',d_)}
+for l_ in sorted(_byl):
+    for lang_ in ('ja','ko','en'):
+        grp_=collections.defaultdict(list)
+        for n_ in _byl[l_]:
+            x_=_dflt.get((n_,lang_))
+            if x_ and _OLDRE[lang_].search(x_['text']):grp_[x_['text']].append(n_)
+        for t_,ns_ in grp_.items():
+            if len(set(ns_))<2:continue
+            for a_ in sorted(set(ns_)):
+                if a_ not in _last_year:continue
+                for lg_ in ('ja','ko','en'):
+                    y_=_dflt.get((a_,lg_))
+                    if y_ and _OLDRE[lg_].search(y_['text']):y_['text']=_old_mark(lg_,y_['text'],_last_year[a_])
+                _OLDYEAR.append((l_,a_,_last_year[a_]))
+_grp3=collections.defaultdict(dict)
+for x in names:
+    if x['entity_type']=='node' and x['lang'] in _OLDRE:_grp3[(x['id'],x.get('line'),x.get('valid_from'),x.get('valid_to'))][x['lang']]=x
+_OLDPAR=[]
+for k_,g_ in _grp3.items():
+    if len(g_)<3:continue
+    hit_=[lg_ for lg_,x_ in g_.items() if _OLDRE[lg_].search(x_['text'])]
+    if not hit_ or len(hit_)==3:continue
+    yr_=next((m_.group(1) for lg_ in hit_ for m_ in [_OLDRE[lg_].search(g_[lg_]['text'])] if m_ and m_.group(1)),None)
+    for lg_,x_ in g_.items():
+        # 표식 행(（臨）〇〇·〇〇 (seasonal))은 꼬리가 다른 꼴이라 맞추지 않는다
+        if not _OLDRE[lg_].search(x_['text']) and not re.search(r'\((seasonal|temp\.)\)$|^[(（](臨|임)[)）]|仮乗降場$|가승강장$',x_['text']):x_['text']=_old_mark(lg_,x_['text'],yr_);_OLDPAR.append(k_+(lg_,x_['text']))
+print('옛 역 표식: 같은 노선 같은 이름에 표식',len(_OLDMARKED),_OLDMARKED[:6],'해로 가름',len(_OLDYEAR),_OLDYEAR[:6],'세 언어 맞춤',len(_OLDPAR),_OLDPAR[:9])
+# 일본어 이름의 괄호는 전각이다(粟島（大阪屋ショップ前）, 雲泉寺（ラクテンチ下）～乙原（ラクテンチ上）). 노리츠부시 라벨이 반각 괄호라 그대로 들어와
+# 한 화면에 （旧）·（臨）와 섞였다. 한국어·영어는 반각이다 (10-2회차 C5). 가져오기 대응(별칭 noritsubushi)은 원문 그대로 둔다
+_FWP=[]
+for x in names:
+    if x['lang']=='ja' and x.get('text') and re.search(r'[()]',x['text']):
+        t_=re.sub(r'\s*\(([^()]*)\)',r'（\1）',x['text'])
+        if t_!=x['text']:_FWP.append((x['entity_type'],x['id'],x['text']));x['text']=t_
+    elif x['lang'] in ('ko','en') and x.get('text') and re.search(r'[（）]',x['text']):
+        t_=re.sub(r'\s*（([^（）]*)）',r' (\1)',x['text']).strip()
+        if x['lang']=='ko':t_=re.sub(r' \((구|임)',r'(\1',t_)
+        if t_!=x['text']:_FWP.append((x['entity_type'],x['id'],x['text']));x['text']=t_
+print('이름 괄호를 언어 꼴로',len(_FWP),_FWP[:8])
 check_dates('name',['entity_type','entity_id','lang','text','kana','source','reading_source','source_title','checked','line_id','valid_from','valid_to'],[(x['entity_type'],x['id'],x['lang'],x['text'],x.get('kana'),x.get('source'),x.get('reading_source'),x.get('source_title'),x.get('checked'),x.get('line'),x.get('valid_from'),x.get('valid_to')) for x in names])
 # 열람 전용 이름은 남은 열람 전용 행(drop·drop_stop·exclude로 뺀 것 제외)의 것만 싣는다. 뺀 ID의 이름만 남은 고아 109건(a_yomiurirando_monorail 등, 12회차 M R6)
 _arch_ids={a_['id'] for a_ in archive}
@@ -556,9 +633,6 @@ for text_,v_ in _nm.items():
         if v_['route'] not in routes:err('noritsubushi_map_target',(text_,v_['route']));continue
         aliases.append(dict(entity_type='route',id=v_['route'],lang='ja',text=text_,kind='noritsubushi'))
     else:err('noritsubushi_map_target',(text_,None))
-# 같은 별칭 행(대상·언어·글·종류가 모두 같음)은 하나만 둔다. 출처 둘이 같은 옛 이름을 내면 같은 행이 둘이 됐다 (9회차 DB-17)
-_alrows=list(dict.fromkeys((x['entity_type'],x['id'],x.get('lang'),x['text'],x.get('kind')) for x in aliases))
-t('alias',['entity_type','entity_id','lang','text','kind'],_alrows)
 # 계통 한정 역 대응(대응표 행의 stations: {노리츠부시 역 이름: 노드 ID}). 노리츠부시 구간 끝 역이 우리 계통에 없을 때만 그 계통 안에서 바꿔 읽는다.
 # 전역 역 이름·검색에는 넣지 않는다(上中里를 찾아 王子가 나오면 안 된다). 내보내기는 거꾸로 쓴다 (田端信号場 실제 합류점, 5회차 2026-11-24)
 _ist=[]
@@ -615,6 +689,10 @@ for x in names:
 # 운행 계통의 이름·별칭(埼京線·仙石東北ライン)은 그 계통으로 찾으므로 노선으로 겹쳐 넣지 않는다
 _svc_txt={x['text'] for x in names if x['entity_type']=='service'}|{x['text'] for x in aliases if x['entity_type']=='service'}
 _sa0=os.path.join(ROOT,'data','overrides','service_aliases.json')
+# 통칭(ゆいレール·ゆとりーとライン)은 접어 찾기 행에만 두면 원래 꼴(가나·장음)이 사라진다. 별칭 표(names.alias, kind nickname)에 쓰인 그대로 둔다 (감사 10-2회차 E2)
+def _nlang(t_):return 'ko' if re.search(r'[가-힣]',t_) else ('en' if re.fullmatch(r"[\x20-\x7e‐–’]+",t_) else 'ja')
+def _nick(et_,id_,t_,lang_=None):
+    if t_:aliases.append(dict(entity_type=et_,id=id_,lang=lang_ or _nlang(t_),text=t_,kind='nickname'))
 _svc_txt|=set(ovr('service_aliases.json'))
 for x in aliases:
     if x['entity_type']!='route' or x['id'] not in routes:continue
@@ -625,7 +703,7 @@ for x in aliases:
             # 「支線」처럼 두 글자 이하 조각은 너무 흔해 넣지 않는다 (豊橋 東田本線 (支線))
             if len(p_)<3 or not re.search(r'(線|ライン|レール|ケーブル|ケーブルカー|トラム)$',p_) or re.search(r'旧線$|[～〜\-－–]',p_):continue
             if (p_ in _lja_all and lid_ not in _lja_all[p_]) or p_ in _svc_txt:continue
-            sadd('line',lid_,p_)
+            sadd('line',lid_,p_);_nick('line',lid_,p_)
 # 기존 노드와 이은 열람 전용 역(같은 자리·계승)의 이름으로도 그 노드를 찾는다. 결과에는 노드의 정식 이름이 뜬다 (5회차 2026-11-26)
 _anode={a['id']:a['node'] for a in archive if a.get('kind')=='stop' and a.get('node') in pub}
 for x in names:
@@ -704,9 +782,13 @@ if ovr('service_aliases.json') is not None:   # 추적하는 보정 파일: 없�
             kind_='line';c_={v_.get('line')} if v_.get('line') in lines else (_lja_now.get(v_.get('line')) or _lja.get(v_.get('line'),set()))
         if len(c_)!=1:err('service_alias_target',(text_,v_.get('service') or v_.get('route') or v_.get('line_id') or v_.get('line'),sorted(c_)));continue
         for t_ in (text_,v_.get('kana'),v_.get('ko'),v_.get('en')):sadd(kind_,next(iter(c_)),t_)
+        for t_,g_ in ((text_,'ja'),(v_.get('ko'),'ko'),(v_.get('en'),'en')):_nick(kind_,next(iter(c_)),t_,g_)
 # 버스 구간의 통칭(ゆとりーとライン)으로 찾으면 그 버스가 이어지는 기록 노선이 나온다
 for b_ in BUS:
-    for t_ in b_.get('search',[]):sadd('line',routes[b_['route']]['line'],t_)
+    for t_ in b_.get('search',[]):sadd('line',routes[b_['route']]['line'],t_);_nick('line',routes[b_['route']]['line'],t_)
+# 같은 별칭 행(대상·언어·글·종류가 모두 같음)은 하나만 둔다. 출처 둘이 같은 옛 이름을 내면 같은 행이 둘이 됐다 (9회차 DB-17)
+_alrows=list(dict.fromkeys((x['entity_type'],x['id'],x.get('lang'),x['text'],x.get('kind')) for x in aliases))
+t('alias',['entity_type','entity_id','lang','text','kind'],_alrows)
 db.executemany('insert into search values (?,?,?)',rows)
 db.execute("insert into search(search) values('optimize')")
 _finish_db()

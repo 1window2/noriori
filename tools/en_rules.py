@@ -281,21 +281,64 @@ def terminal(ja,kana,known):
     head=place(m.group(1),kana[:kana.index('くうこう')],known)
     return f"{head} Airport Terminal {m.group(2)}"+(f"·{m.group(3)}" if m.group(3) else '')
 
-def katakana(ja,kana,known,text):
-    """외래어를 영어로 바꾸고 앞뒤는 읽기대로 적는다. 라벨이 이미 영어로 적었으면 건드리지 않는다"""
-    word=next((w for w in KATA_WORDS if w in ja),None)
-    if not word:return None
-    read=kata2hira(word)
-    if read not in kana:return None
-    if re.sub('[^a-z]','',hepburn(read)) not in re.sub('[^a-z]','',text.lower()):return None
-    left_ja,right_ja=ja.split(word,1);left,right=kana.split(read,1)
-    head=place(left_ja,left,known)
-    name=f'{head} {KATAKANA[word]}'.strip()
-    if right_ja:
-        tail=next((en for t,r,en in TAILS if right_ja==t and right==r),None)
-        if tail:name+=tail
-        elif right_ja.endswith('前') and right.endswith('まえ'):name+=f" {place(right_ja[:-1],right[:-2],known)}-mae"
-        else:name+=' '+place(right_ja,right,known)
+# 외래어 뒤에 붙는 시설 낱말. 외래어 뒤에서는 〇〇前의 시설 낱말(Akado-shogakko-mae)처럼 하이픈 소문자로 붙인다
+# (サッカー場前 Soccer-jo-mae, ガス会社前 Gas-gaisha-mae, ボートレース場 Boat Race-jo. 10-2회차 C1). 긴 것이 먼저다
+LOAN_SUFFIX=(('会場','かいじょう','kaijo'),('会社','がいしゃ','gaisha'),('会社','かいしゃ','kaisha'),('場','じょう','jo'))
+KATA_RUN=re.compile('[ァ-ヺー]+')
+def _loan_seq(s):
+    """가타카나 토막 s를 외래어 낱말 차례로 빈틈없이 덮는다(긴 낱말 먼저, 막히면 되돌아감). 못 덮으면 None"""
+    if not s:return []
+    for w in KATA_WORDS:
+        if s.startswith(w):
+            r=_loan_seq(s[len(w):])
+            if r is not None:return [w]+r
+    return None
+def _loan_cover(run):
+    """가타카나 덩이에서 외래어로 옮길 부분. 덩이 전체를 외래어 낱말로 덮거나(レジャー+センター), 앞의 고유어 토막 하나 뒤를 덮을 때만이다
+    (ヤナバ|スキー, デンテツ|ターミナル+ビル). 덩이 가운데 낱말(トヨタモ|ビル|ティ)은 다른 낱말의 일부라 옮기지 않는다. (앞 토막, [낱말…]) 또는 None"""
+    for i in range(len(run)):
+        w=_loan_seq(run[i:])
+        if w:return run[:i],w
+    return None
+def _loan_tail(tj,tk,known):
+    """마지막 외래어 뒤 토막의 영어. 짧은 꼬리(前 -mae·入口 -iriguchi 등)와 시설 낱말(場 -jo)은 붙이고, 나머지는 역 이름 규칙(〇〇前의 시설 낱말 나눔 등)에 맡긴다.
+    (붙일 글자, 띄어 쓸 글자) 가운데 하나만 쓴다"""
+    tail=next((en for t,r,en in TAILS if tj==t and tk==r),None)
+    if tail:return tail,''
+    for sj,sk,se in LOAN_SUFFIX:
+        if tj.startswith(sj) and tk.startswith(sk):
+            rj,rk=tj[len(sj):],tk[len(sk):]
+            if not rj:return '-'+se,''
+            t2=next((en for t,r,en in TAILS if rj==t and rk==r),None)
+            if t2:return '-'+se+t2,''
+    made=fix_station(tj,tk,'',known) if len(tj)>=2 else None
+    return '',made or place(tj,tk,known)
+def katakana(ja,kana,known,text=None):
+    """외래어 낱말을 영어로 바꾸고 나머지는 읽기대로 적는다. 이름 속 외래어 덩이마다 낱말 여럿을 함께 옮긴다(レジャーセンター Leisure Center,
+    総合グランド宮城野中学校前 Sogo Ground Miyagino-chugakko-mae). 마지막 외래어 뒤 토막은 역 이름 규칙에 맡긴다 (10-2회차 C1: 전에는 가장 긴 낱말 하나만,
+    그리고 라벨에 읽기 로마자가 없으면 넘겨 뒤 규칙(-mae)이 읽기 로마자로 덮었다: 古賀ゴルフ場前 Kogagorufujo-mae)"""
+    hits=[]
+    for m in KATA_RUN.finditer(ja):
+        c=_loan_cover(m.group())
+        if c:hits.append((m.start(),c[0],c[1]))
+    if not hits:return None
+    parts=[];jp=kp=0
+    for st,pre,words in hits:
+        lj=ja[jp:st];pk=kata2hira(pre);read=pk+''.join(kata2hira(w) for w in words)
+        # 앞 토막이 있으면 그 읽기가 한 글자 이상 앞에 있어야 한다. 없으면 바로 그 자리여야 한다
+        i=kana.find(read,kp+(1 if lj.strip('・ ') else 0))
+        if i<0 or (not lj.strip('・ ') and kana[kp:i].strip('・ ')):return None
+        lj_,lk_=lj.strip('・ '),kana[kp:i].strip('・ ')
+        if lj_:parts.append(place(lj_,lk_,known))
+        # 외래어 앞 고유어 가타카나 토막은 따로 한 낱말이다(総合リハビリセンター Sogo Rihabiri Center)
+        if pre:parts.append(station_reading(pk,pre))
+        parts.append(' '.join(KATAKANA[w] for w in words))
+        jp=st+len(pre)+sum(map(len,words));kp=i+len(read)
+    tj,tk=ja[jp:].strip('・ '),kana[kp:].strip('・ ')
+    name=' '.join(p for p in parts if p)
+    if tj:
+        glue,word=_loan_tail(tj,tk,known)
+        name+=glue+(' '+word if word else '')
     return name
 
 def _patterned(ja,kana):
@@ -335,6 +378,26 @@ def _translated_base(text,ja):
     if ja and is_translated(text,ja):return True
     return bool(_FAC_WORDS.search(text)) and not re.search('[ァ-ヶー]',ja or '')
 
+_KUNREI=(('tty','tch'),('ty','ch'),('sy','sh'),('cy','ch'),('zy','j'),('jy','j'),('ou','o'),('oo','o'),('uu','u'))
+def _hep_norm(t):
+    t=_FOLD(t);t=re.sub('[^a-z]','',t)
+    for a,b in _KUNREI:t=t.replace(a,b)
+    return re.sub('m(?=[bpm])','n',t)
+def non_hepburn(text,ja,kana,known=None):
+    """공식이 아닌 라벨(일본어 위키 정보칸·Wikidata)이 헵번식이 아닌 꼴(훈령식 sy·ty·cy·zy, 워프로 ou: Ensyu Shinmura·Miyoshicyo·Honmyouji-doori)이면
+    같은 이름의 규칙 꼴을 돌려준다. 꼬리 괄호(「 (old)」)는 그대로 둔다. 헵번식이거나 근거(훈령식 자모·ou)가 없으면 None (10-2회차 C10).
+    공식 표기(Shiyakusyo-mae)는 「공식 철자 그대로」 원칙이라 여기에 넣지 않는다. 그 헵번 꼴은 검색 별칭이다(c6_names)"""
+    m=re.search(r'(\s*[（(][^()（）]*[)）])+$',text or '');tail=m.group(0) if m else '';body=(text or '')[:len(text or '')-len(tail)]
+    pj_,pk_=plainja(ja),plainkana(kana)
+    if not body or not pk_:return None
+    r=station_reading(pk_,pj_);made=fix_station(pj_,pk_,r,known or {}) or r
+    fb=re.sub('[^a-z]','',_FOLD(body))
+    if fb in (re.sub('[^a-z]','',_FOLD(made)),re.sub('[^a-z]','',_FOLD(r))):return None
+    fr=re.sub('[^a-z]','',_FOLD(made))
+    if not (re.search('(sy|ty|cy|zy|jy)[aueo]|tty',fb) or ('ou' in fb and 'ou' not in fr)):return None
+    if _hep_norm(body) not in (_hep_norm(made),_hep_norm(r)):return None
+    return made+tail
+
 def fix_nodes(names):
     """gen_source.py가 일본어와 읽기를 확정한 뒤 부른다. en 행의 글자만 바꾼다 (행 순서는 그대로)"""
     fix=load_fix();nodefix=fix['node'];keep=set(fix['chome_official'])
@@ -367,6 +430,11 @@ def fix_nodes(names):
     for x in rows:
         v_=jawiki.get(x['id']) or _named(jawiki,x['id'],ja.get(x['id']))
         if x['source']!='official' and v_:x['text']=v_['en'];x['source']='wikipedia';x['_jawiki']=True
+    # 공식이 아닌 라벨의 훈령식·워프로 꼴은 규칙 꼴로 바꾼다(Ensyu Shinmura → Enshushimmura, Miyoshicyo → Miyoshicho) (10-2회차 C10)
+    for x in rows:
+        if x['source'] in ('official','hand') or x['id'] not in ja or not kana.get(x['id']):continue
+        h_=non_hepburn(x['text'],ja[x['id']],kana[x['id']])
+        if h_:x['text']=h_;x['source']='rule';x.pop('_jawiki',None)
     # 번역형(植物園→Botanical Garden, 松山市→Matsuyama City, 八木山動物公園→Yagiyama Zoological Park)은 공식이 아닌 라벨에서도 쓰지 않는다.
     # 로마자 꼴(읽기 규칙)로 바꾸고 번역형은 검색 별칭으로 돌려준다. 공항(Airport)은 공항 터미널 규칙(terminal)이 정한 꼴이라 그대로다 (사용자 결정 2026-11-24 영어 이름 원칙 3, 일반화 2026-11-25)
     translated=[]

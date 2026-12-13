@@ -512,7 +512,15 @@ def _cuts(x_):
     c_|={a_ for a_,_ in _SIGN.get(x_,())}|{b_ for _,b_ in _SIGN.get(x_,())}
     c_|={a_ for a_,_ in _NSTOP.get(x_,())}|{b_ for _,b_ in _NSTOP.get(x_,())}
     return sorted(v_ for v_ in c_ if v_ and v_ not in ('0000','9999-12-31'))
-_SELROWS=[]
+# 그 노드에 갈림·이어짐(branch·continue)이 걸린 기간. 서기 전·폐역 뒤 역 노드가 분기점 모양으로 남는 것은 이 기간뿐이다.
+# 승객 열차가 그 자리를 지나 다른 계통으로 가야 갈리는 지점이다. 선로 소속만 있고 영업이 없던 날(富山港線 2006-03-01..04-29 奥田中学校前,
+# 狭山線 1951 前 西武球場前, 新港東口 1966)은 계통 끝이라도 고를 자리가 아니다 (감사 10-2회차 F1 규칙 1)
+_LKN=collections.defaultdict(list)
+for l_ in links:
+    if l_['kind'] not in ('branch','continue'):continue
+    for x_ in {_nat.get((l_['route_id'],l_['seq'])),l_.get('other_node')}-{None}:_LKN[x_].append((_lo(l_['valid_from']),_lo(l_['valid_to'],True)))
+def _lk_at(x_,d_):return any(a_<=d_<b_ for a_,b_ in _LKN.get(x_,()))
+_SELROWS=[];_jdrop=0
 for s_ in stops:
     iv_=list(s_.get('sel_iv') or [])
     # 서지 않는 행(분기점·신호장·서지 않는 끝 역)은 행 기간 내내 고를 수 있는 서지 않는 기간이다
@@ -535,7 +543,11 @@ for s_ in stops:
     if not iv_:continue
     iv_=_ivu([(f_,t_ or 'ongoing') for f_,t_ in iv_ if _lo(f_)<_lo(t_,True)])
     for c_ in _stop_pieces3(s_):iv_=_iv_sub(iv_,c_)
-    cuts_=sorted(set(_cuts(s_['node_id']))|{v_ for e0_,e1_ in _ENDIV.get(id(s_),()) for v_ in (_lo(e0_),_lo(e1_,True)) if v_ not in ('0000','9999-12-31')})
+    cuts_=sorted(set(_cuts(s_['node_id']))|{v_ for e0_,e1_ in _ENDIV.get(id(s_),()) for v_ in (_lo(e0_),_lo(e1_,True)) if v_ not in ('0000','9999-12-31')}
+                 |{v_ for a_,b_ in _LKN.get(s_['node_id'],()) for v_ in (a_,b_) if v_ not in ('0000','9999-12-31')})
+    # 정차 행의 정차 시작(날짜 범위면 그 하한) 뒤로는 그 행이 역으로 보인다. 분기점 모양은 그 앞에서 끝난다 (淡路町·雷門 [1949-02-20..1951-01-05], 규칙 2)
+    s0_=_lo(s_['valid_from']) if s_['is_stop'] else None
+    s1_=(lohi(s_['valid_from'])[1] or s0_) if s0_ else None
     for f_,t_ in iv_:
         pts_=[f_]+[c_ for c_ in cuts_ if _lo(f_)<c_<_lo(t_,True)]+[t_]
         prev_=None
@@ -548,7 +560,15 @@ for s_ in stops:
             # 그 자리가 그날 역이 아니면 분기점이 아니라 흐린 미래 역이다(土讃線 1952 土佐穴内: 1954 개업 전 옛 선형이 붙는 자리, 菊池線 熊本高専前과 같음, 10-2회차 F1)
             if in_end_ and _attach_end(s_['route_id'],s_):in_end_=False
             # 그날 이 계통이나 이어진 다른 계통의 끝인 행은 숨기지 않는다. 숨기면 그 끝까지를 기록할 수 없고(三岐線 富田西口–三岐朝明 1950) 갈림 연결이 숨은 행에 달린다(新今宮 1961–1964). 그 자리는 계통이 갈리는 지점이라 분기점 모양이다
-            if st_=='none' and in_end_:st_='junction'
+            # 그 자리에 갈림·이어짐이 없는 날(규칙 1)은 분기점이 아니라 그날 없는 자리(none)다. 정차 시작 하한 뒤 날짜 범위 안(규칙 2)은
+            # 앱이 그 역을 「섰을 수도 있음」으로 보여 표시 행을 읽지 않으므로 행을 두지 않는다
+            if st_=='none' and in_end_:
+                if s0_ and s0_<=_lo(a_)<s1_:_jdrop+=1;prev_=None;continue
+                if _lk_at(s_['node_id'],_lo(a_)):
+                    st_='junction'
+                    # 끝이 날짜 범위(정차 시작 그대로)면 그 하한 날짜로 끝낸다: 범위 상한까지 분기점이 이어 보이지 않게
+                    if s0_ and _lo(a_)<s0_<=_lo(b_,True) and b_!=s0_:b_=s0_;_jdrop+=1
+                else:_jdrop+=1
             # 그날 이 계통이나 이어진 다른 계통의 끝이 아니면 보이기만 하고 고를 수 없다(_view). 그 자리에서 갈라지거나 이어지는 노선이 없으면 거기서 기록을 끊을 까닭이 없다
             # (하코다테 본선 니야마 신호장 2026~, 사용자 결정 2026-11-21). 끝인 날만 승하차 불가 끝 노드로 고를 수 있다
             if st_!='none' and not in_end_:st_+='_view'
@@ -597,6 +617,7 @@ _SELROWS=_selu
 print('옮긴 역 숨김 기간과 겹쳐 뺀 표시 행',_seltrim)
 t('route_stop_select',['route_id','seq','node_id','valid_from','valid_to','style'],
   [(s_['route_id'],s_['seq'],s_['node_id'],v_[0],v_[1] if v_[1]!='9999-12-31' else 'ongoing',v_[2]) for s_,v_ in _SELROWS])
+print('갈림·이어짐 없는 날·정차 시작 하한 뒤라 분기점에서 뺀 토막',_jdrop)
 print('고를 수 있는 서지 않는 기간',len(_SELROWS),collections.Counter(v_[2] for _,v_ in _SELROWS))
 # 빈 분기 방향은 역 좌표로 채운다. 앞 역에서 곧장 가는 쪽이 분기 쪽이다 (설계 §8.1)
 # 값이 있는 296행에 대보면 각도 차 0.6rad 이상에서 95% 맞는다. 그보다 애매하면 비워 둔다

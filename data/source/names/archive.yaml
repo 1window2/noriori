@@ -1287,8 +1287,8 @@
 - {"entity_type": "archive", "id": "a_yokkaichishi_yunoyama", "lang": "ko", "text": "욧카이치시", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_yokkaichishi_yunoyama", "lang": "en", "text": "Yokkaichishi", "source": "rule"}
 - {"entity_type": "archive", "id": "a_suwamae_yunoyama", "lang": "ja", "text": "諏訪前", "kana": "すわまえ", "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_suwamae_yunoyama", "lang": "ko", "text": "스와마에", "source": "estimated", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_suwamae_yunoyama", "lang": "en", "text": "Suwa-mae", "source": "estimated"}
+- {"entity_type": "archive", "id": "a_suwamae_yunoyama", "lang": "ko", "text": "스와마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_suwamae_yunoyama", "lang": "en", "text": "Suwa-mae", "source": "rule"}
 - {"entity_type": "archive", "id": "a_horiki", "lang": "ja", "text": "堀木", "kana": "ほりき", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_horiki", "lang": "ko", "text": "호리키", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_horiki", "lang": "en", "text": "Horiki", "source": "rule"}
