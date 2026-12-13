@@ -112,3 +112,116 @@ List<String> searchFoldedVariants(String text) {
 
 final _mount = RegExp(r'^(?:mt\.|mt\s|mount\s)\s*(.*\S)$', caseSensitive: false);
 const _mountTails = ['s a n', 'z a n', 'y a m a', 'd a k e', 't a k e'];
+
+/// 검색어가 이름 하나에 맞은 꼴 ([SearchMatcher]).
+final class SearchTextMatch {
+  const SearchTextMatch({required this.exact, required this.prefix, required this.wordStart});
+
+  /// 이름 전체가 검색어다(이름 쪽 문장 부호는 빼고 본다).
+  final bool exact;
+
+  /// 이름 첫머리부터 맞는다.
+  final bool prefix;
+
+  /// 맞은 자리 앞이 로마자 글자가 아니다(첫머리, 빈칸, 붙임표, 괄호, 한자 뒤 등). 로마자 검색어는 이 자리에서만 맞는다.
+  final bool wordStart;
+
+  /// 순위 값. 작을수록 앞이다: 전체 0, 첫머리 1, 그 밖 2.
+  int get rank => exact ? 0 : (prefix ? 1 : 2);
+}
+
+/// 로마자만으로 친 검색어인가(한자·가나·한글이 없고 로마자가 있다). 이런 검색어는 낱말 첫머리에서만 맞는다:
+/// 「Uryu」가 Hōryūji·Kuzuryūko 낱말 가운데에 맞지 않는다 (E3).
+bool isLatinSearch(String text) => _latin.hasMatch(text) && !_eastAsian.hasMatch(text);
+
+final _latin = RegExp('[A-Za-z]');
+final _eastAsian = RegExp(r'[ᄀ-ᇿ぀-ヿ㄰-㆏㐀-䶿一-鿿가-힯豈-﫿]');
+final _wordChar = RegExp(r'[\p{L}\p{N}\p{M}]', unicode: true);
+const _macron = {'ā': 'a', 'ī': 'i', 'ū': 'u', 'ē': 'e', 'ō': 'o', 'â': 'a', 'î': 'i', 'û': 'u', 'ê': 'e', 'ô': 'o'};
+
+/// 접은 글자 하나. [punct]는 글자·숫자가 아닌 부호, [boundary]는 그 앞이 로마자 글자가 아님이다.
+typedef _Unit = ({String ch, bool punct, bool boundary});
+
+/// 이름을 접은 글자 줄로. [spaced]면 색인 꼴(접은 글자 사이 빈칸)이라 빈칸을 낱말 경계로 보지 않는다.
+List<_Unit> _units(String text, {bool spaced = false}) {
+  final out = <_Unit>[];
+  var afterLetter = false;
+  for (final rune in text.toLowerCase().runes) {
+    var code = rune;
+    if (code < 0x20 || code == 0x7F) continue;
+    if (code >= 0x30A1 && code <= 0x30F6) code -= 0x60;
+    if (code == 0x3095) code = 0x304B;
+    if (code == 0x3096) code = 0x3051;
+    code = _koFold[code] ?? code;
+    var char = String.fromCharCode(code);
+    if (char.trim().isEmpty || char == '・' || char == '·') {
+      if (!spaced) afterLetter = false;
+      continue;
+    }
+    char = _macron[char] ?? char;
+    out.add((ch: char, punct: !_wordChar.hasMatch(char), boundary: !afterLetter));
+    // 장음 기호를 뗀 글자까지 로마자다
+    afterLetter = _latin.hasMatch(char);
+  }
+  return out;
+}
+
+/// 전체 찾기(노선·역 검색)의 이름 견주기. 색인 검색([searchQuery])으로 후보를 모은 뒤 이름마다 맞은 꼴을 가린다.
+///
+/// 대소문자·가나·쵸/초·장음 기호(ō→o)를 같게 보고 빈칸과 가운뎃점은 무시한다. 이름 쪽 문장 부호(붙임표·괄호·마침표)는
+/// 검색어에 그 자리 글자가 없으면 건너뛴다(「hamanomachi」→ Hamano-machi). 검색어에 든 부호는 그대로 맞아야 한다:
+/// 「Nishi-」는 Nishi-Oi에만 맞고 Nishiu·Nishi에는 안 맞는다 (E3). 로마자 검색어는 낱말 첫머리에서만 맞는다([isLatinSearch]).
+final class SearchMatcher {
+  SearchMatcher(String query)
+      : latin = isLatinSearch(query),
+        _queries = [
+          for (final variant in searchFoldedVariants(query))
+            [for (final unit in _units(variant, spaced: true)) unit.ch],
+        ];
+
+  /// 로마자 검색어인가. 그러면 낱말 첫머리가 아닌 자리는 맞지 않은 것으로 본다.
+  final bool latin;
+  final List<List<String>> _queries;
+
+  /// [text]에 맞은 가장 좋은 꼴. 안 맞으면 null. [spaced]면 색인 꼴(`n i s h i - o i`)이다.
+  SearchTextMatch? match(String text, {bool spaced = false}) {
+    final units = _units(text, spaced: spaced);
+    SearchTextMatch? best;
+    for (final query in _queries) {
+      if (query.isEmpty) continue;
+      for (var start = 0; start < units.length; start++) {
+        if (units[start].ch != query.first) continue;
+        if (latin && !units[start].boundary) continue;
+        var at = start;
+        var k = 0;
+        while (k < query.length && at < units.length) {
+          if (units[at].ch == query[k]) {
+            at++;
+            k++;
+          } else if (units[at].punct && k > 0) {
+            at++;
+          } else {
+            break;
+          }
+        }
+        if (k < query.length) continue;
+        final prefix = units.take(start).every((unit) => unit.punct);
+        final exact = prefix && units.skip(at).every((unit) => unit.punct);
+        final found = SearchTextMatch(exact: exact, prefix: prefix, wordStart: units[start].boundary);
+        if (best == null || found.rank < best.rank) best = found;
+        if (best.exact) return best;
+      }
+    }
+    return best;
+  }
+
+  /// [text]에 맞는가.
+  bool matches(String text, {bool spaced = false}) => match(text, spaced: spaced) != null;
+}
+
+/// 색인 검색 문장에서 문장 부호를 건너뛰고 견줄 글자들. 앱의 [SearchMatcher]와 같은 규칙을 SQL로 앞당겨 걸러
+/// 후보 상한에 엉뚱한 이름이 차지 않게 한다. 검색어에 부호가 있으면 원문 그대로만 견준다.
+const searchSkippablePunctuation = ['-', '‐', '–', '(', ')', '（', '）', '.', "'", '’', '/', '／', ',', '&', '!', '~', '〜', '～'];
+
+/// 검색어의 접은 꼴에 부호가 있는가 ([searchSkippablePunctuation]으로 건너뛸 수 없는 검색어).
+bool foldedHasPunctuation(String folded) => folded.split(' ').any((char) => char.isNotEmpty && !_wordChar.hasMatch(char));

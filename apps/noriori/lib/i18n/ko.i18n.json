@@ -159,7 +159,8 @@
     "hint": "노선이나 역 이름",
     "prompt": "노선·역 검색",
     "none": "검색 결과 없음",
-    "archive": "열람 전용"
+    "archive": "열람 전용",
+    "formerly": "옛 이름 $name"
   },
   "session": {
     "laps": {

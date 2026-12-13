@@ -504,6 +504,9 @@ class Translations$search$ko {
 
 	/// ko: '열람 전용'
 	String get archive => '열람 전용';
+
+	/// ko: '옛 이름 $name'
+	String formerly({required Object name}) => '옛 이름 ${name}';
 }
 
 // Path: session
@@ -2460,6 +2463,7 @@ extension on Translations {
 			'search.prompt' => '노선·역 검색',
 			'search.none' => '검색 결과 없음',
 			'search.archive' => '열람 전용',
+			'search.formerly' => ({required Object name}) => '옛 이름 ${name}',
 			'session.laps' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}바퀴', ), 
 			'session.lapLess' => '한 바퀴 줄이기',
 			'session.lapMore' => '한 바퀴 늘리기',
@@ -2845,9 +2849,9 @@ extension on Translations {
 			'journey.to' => '도착',
 			'journey.choose' => '고르기',
 			'journey.save' => '기록하기',
-			'journey.none' => '이어지는 경로 없음',
 			_ => null,
 		} ?? switch (path) {
+			'journey.none' => '이어지는 경로 없음',
 			'journey.stationHint' => '역 이름',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 저장', ), 
 			'years.title' => '연도별',

@@ -299,6 +299,7 @@ class _Translations$search$ja implements Translations$search$ko {
 	@override String get prompt => '路線・駅を検索';
 	@override String get none => '検索結果なし';
 	@override String get archive => '閲覧のみ';
+	@override String formerly({required Object name}) => '旧 ${name}';
 }
 
 // Path: session
@@ -1341,6 +1342,7 @@ extension on TranslationsJa {
 			'search.prompt' => '路線・駅を検索',
 			'search.none' => '検索結果なし',
 			'search.archive' => '閲覧のみ',
+			'search.formerly' => ({required Object name}) => '旧 ${name}',
 			'session.laps' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}周', ), 
 			'session.lapLess' => '1周減らす',
 			'session.lapMore' => '1周増やす',
@@ -1726,9 +1728,9 @@ extension on TranslationsJa {
 			'journey.to' => '到着',
 			'journey.choose' => '選ぶ',
 			'journey.save' => '記録する',
-			'journey.none' => 'つながる経路なし',
 			_ => null,
 		} ?? switch (path) {
+			'journey.none' => 'つながる経路なし',
 			'journey.stationHint' => '駅名',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を保存', ), 
 			'years.title' => '年別',

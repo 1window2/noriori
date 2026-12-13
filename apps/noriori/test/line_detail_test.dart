@@ -1111,6 +1111,63 @@ void main() {
     expect(service.title, contains('~'));
   });
 
+  testWidgets('검색: 노선 한정 이름 浜町アーケード는 그 노선 줄이 맨 위이고, 다른 노선 줄에는 맞은 이름을 붙인다 (E1·E4)', skip: _skip != null,
+      (tester) async {
+    for (final (locale, text, title, line) in [
+      (AppLocale.ja, '浜町アーケード', '浜町アーケード', '西浜町'),
+      (AppLocale.ko, '하마노마치아케이드', '하마노마치아케이드', '니시하마노마치'),
+      (AppLocale.ko, '浜町アーケード', '하마노마치아케이드', '니시하마노마치'),
+      (AppLocale.en, 'Hamano-machi Arcade', 'Hamano-machi Arcade', 'Nishihamano-machi'),
+    ]) {
+      LocaleSettings.setLocaleSync(locale);
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+      final container = rig.container(locale: locale);
+      addTearDown(container.dispose);
+      final rows = (await tester.runAsync(() => container.read(lineSearchProvider(text).future)))!
+          .where((row) => row.fromNode == 'n_nishihamanomachi')
+          .toList();
+      expect(rows.first.title, title, reason: '$locale');
+      expect(rows.first.lineId, 'l_hotarujaya_branch_line', reason: '$locale');
+      expect(rows.first.subtitle, isNot(contains(title)), reason: '$locale 제목이 곧 맞은 이름');
+      final others = rows.skip(1).toList();
+      expect(others, isNotEmpty, reason: '$locale');
+      for (final row in others) {
+        expect(row.title, line, reason: '$locale');
+        expect(row.subtitle, endsWith(' · $title'), reason: '$locale');
+      }
+    }
+  });
+
+  testWidgets('검색: 옛 이름·별칭으로만 맞으면 부제에 까닭을 붙이고, 지금 이름으로 맞으면 붙이지 않는다 (E2)', skip: _skip != null,
+      (tester) async {
+    for (final (locale, old) in [
+      (AppLocale.ko, '옛 이름 테도리유엔'),
+      (AppLocale.en, 'formerly Tedoriyuen'),
+      (AppLocale.ja, '旧 手取遊園'),
+    ]) {
+      LocaleSettings.setLocaleSync(locale);
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+      final container = rig.container(locale: locale);
+      addTearDown(container.dispose);
+      Future<List<SearchRow>> find(String text) async =>
+          (await tester.runAsync(() => container.read(lineSearchProvider(text).future)))!;
+      final tedori = (await find('手取遊園')).where((row) => row.fromNode == 'n_tedori_onsen').toList();
+      expect(tedori, isNotEmpty, reason: '$locale');
+      for (final row in tedori) {
+        expect(row.subtitle, endsWith(' · $old'), reason: '$locale');
+      }
+      final yui = (await find('ゆいレール')).singleWhere((row) => row.lineId == 'l_okinawa_urban_monorail_line');
+      expect(yui.subtitle, endsWith('ゆいレール'), reason: '$locale');
+      for (final text in ['大曽根', 'おおぞね', 'Ozone']) {
+        final ozone = (await find(text)).where((row) => row.fromNode == 'n_ozone').toList();
+        expect(ozone, isNotEmpty, reason: '$locale $text');
+        for (final row in ozone) {
+          expect(row.subtitle, isNot(contains(' · ')), reason: '$locale $text: ${row.subtitle}');
+        }
+      }
+    }
+  });
+
   testWidgets('운행 계통 화면은 탑승일 판의 정차역만 보이고 저장 분해와 km는 공식 노선 전체다', skip: _skip != null, (tester) async {
     // 판 데이터에 정차역이 아직 없어 츄오 쾌속선에 가짜 두 판을 둔다. 1986년 판은 代々木(노선이 바뀌는 역)에 서지 않는다
     final real = rig.network.data.services.firstWhere((s) => s.id == 's_chuo_rapid');

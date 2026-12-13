@@ -163,7 +163,8 @@
     "hint": "Line or station name",
     "prompt": "Search lines and stations",
     "none": "No results",
-    "archive": "View only"
+    "archive": "View only",
+    "formerly": "formerly $name"
   },
   "session": {
     "laps": {

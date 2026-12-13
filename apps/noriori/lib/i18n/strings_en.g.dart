@@ -303,6 +303,7 @@ class _Translations$search$en implements Translations$search$ko {
 	@override String get prompt => 'Search lines and stations';
 	@override String get none => 'No results';
 	@override String get archive => 'View only';
+	@override String formerly({required Object name}) => 'formerly ${name}';
 }
 
 // Path: session
@@ -1371,6 +1372,7 @@ extension on TranslationsEn {
 			'search.prompt' => 'Search lines and stations',
 			'search.none' => 'No results',
 			'search.archive' => 'View only',
+			'search.formerly' => ({required Object name}) => 'formerly ${name}',
 			'session.laps' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} lap', other: '${n} laps', ), 
 			'session.lapLess' => 'Remove a lap',
 			'session.lapMore' => 'Add a lap',
@@ -1756,9 +1758,9 @@ extension on TranslationsEn {
 			'journey.to' => 'To',
 			'journey.choose' => 'Choose',
 			'journey.save' => 'Log',
-			'journey.none' => 'No connecting route',
 			_ => null,
 		} ?? switch (path) {
+			'journey.none' => 'No connecting route',
 			'journey.stationHint' => 'Station name',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Saved ${n} ride', other: 'Saved ${n} rides', ), 
 			'years.title' => 'By year',
