@@ -449,12 +449,44 @@ final class PackReader {
     for (final id in list) {
       final row = pickNameRow(routed[id]?['ja'] ?? const [], lineId: lineId, date: date, floor: floor) ??
           pickNameRow(grouped[id]?['ja'] ?? const [], lineId: lineId, date: date, floor: floor);
-      final kana = row?.kana;
-      // 위키 읽기의 낱말 사이 띄어쓰기(しま いそべ)는 표지처럼 붙여 적는다
-      final reading = kana?.replaceAll(RegExp(r'[\s\u3000]'), '');
-      if (row != null && reading != null && reading.isNotEmpty && needsReading(row.text)) out[id] = reading;
+      if (_reading(row) case final reading?) out[id] = reading;
     }
     return out;
+  }
+
+  /// 고른 일본어 이름 행의 읽기. 한자가 섞인 이름이고 읽기 근거가 있을 때만이다.
+  /// 위키 읽기의 낱말 사이 띄어쓰기(しま いそべ)는 표지처럼 붙여 적는다
+  static String? _reading(NameRow? row) {
+    final reading = row?.kana?.replaceAll(RegExp(r'[\s\u3000]'), '');
+    return row != null && reading != null && reading.isNotEmpty && needsReading(row.text) ? reading : null;
+  }
+
+  /// 역마다 다른 날의 이름을 한 번에 읽는다. [days]는 노드 → 그 역 이름을 고를 날이다.
+  /// 답은 노드마다 그 날로 [nodeNames](지금 언어)·[nodeNames](일본어)·[nodeReadings]를 부른 것과 같고, 이름 행은 한 번만 읽는다.
+  /// 날짜를 고른 화면에서 그날 아직 열지 않았거나 쉬다가 뒤에 다시 서는 역을 여는 날의 이름으로 적는 데 쓴다 (10-2회차 C2)
+  Future<({Map<String, String> names, Map<String, String> japanese, Map<String, String> readings})> nodeNamesOn(
+    Map<String, String> days, {
+    String? lineId,
+    String? routeId,
+  }) async {
+    final list = days.keys.toList();
+    if (list.isEmpty) return (names: const <String, String>{}, japanese: const <String, String>{}, readings: const <String, String>{});
+    final grouped = await _nameRows('node', list);
+    final routed = routeId == null ? const <String, Map<String, List<NameRow>>>{} : await _routeNameRows(routeId, list);
+    final floor = await _floor();
+    NameRow? row(String id, String lang) =>
+        pickNameRow(routed[id]?[lang] ?? const [], lineId: lineId, date: days[id], floor: floor) ??
+        pickNameRow(grouped[id]?[lang] ?? const [], lineId: lineId, date: days[id], floor: floor);
+    final names = <String, String>{};
+    final japanese = <String, String>{};
+    final readings = <String, String>{};
+    for (final id in list) {
+      names[id] = languages.map((lang) => row(id, lang)?.text).nonNulls.firstOrNull ?? id;
+      final ja = row(id, 'ja');
+      japanese[id] = ja?.text ?? id;
+      if (_reading(ja) case final reading?) readings[id] = reading;
+    }
+    return (names: names, japanese: japanese, readings: readings);
   }
 
   /// 열람 전용 역·노선의 일본어 읽기(히라가나). 한자 섞인 이름만, 근거가 있을 때만 (노드 nodeReadings와 같은 규칙)
@@ -464,9 +496,7 @@ final class PackReader {
     final out = <String, String>{};
     final floor = await _floor();
     for (final id in list) {
-      final row = pickNameRow(grouped[id]?['ja'] ?? const [], floor: floor);
-      final reading = row?.kana?.replaceAll(RegExp(r'[\s\u3000]'), '');
-      if (row != null && reading != null && reading.isNotEmpty && needsReading(row.text)) out[id] = reading;
+      if (_reading(pickNameRow(grouped[id]?['ja'] ?? const [], floor: floor)) case final reading?) out[id] = reading;
     }
     return out;
   }
@@ -489,6 +519,8 @@ final class PackReader {
 
   /// 그 노선에서 예전에만 仮乗降場·臨時駅이었던 역 → `kari`·`rinji`. 날짜 모름 화면의 작은 표식이다.
   /// 지금도 仮·臨인 역은 이름에 표시가 붙으므로 넣지 않는다 (사용자 결정 2026-11-07).
+  /// 仮·臨인 채로 문을 닫은 역도 날짜 모름 이름에 이미 표시가 붙어 있어(心岳寺仮乗降場, (臨)白木海水浴場) 넣지 않는다.
+  /// 표식이 두 번 보였다(「(臨)白木海水浴場 臨」, 10-2회차 C3). 정식 역이 된 역은 이름에 표시가 없어 그대로 단다.
   /// [routeId]를 주면 그 계통에서만 仮·臨이던 표식(names.stop_mark_route, 尼崎港線 尼崎)도 더한다.
   /// 표식이 여럿이면 가장 뒤 기간의 종류다.
   Future<Map<String, String>> pastTempMarks(Iterable<String> ids, String lineId, {String? routeId}) async {
@@ -516,8 +548,19 @@ final class PackReader {
       if (!periodOfRow(row).ended) now.add(node);
       last[node] = row.read<String>('kind');
     }
-    return {for (final MapEntry(:key, :value) in last.entries) if (!now.contains(key)) key: value};
+    final past = [for (final node in last.keys) if (!now.contains(node)) node];
+    if (past.isEmpty) return const {};
+    // 화면에 적는 날짜 모름 이름(일본어)에 표시가 이미 있으면 작은 표식은 겹친다. 다른 언어 이름도 일본어 표시를 따라 붙는다
+    final names = await nodeNames(past, lineId: lineId, routeId: routeId, languages: const ['ja']);
+    return {
+      for (final node in past)
+        if (!_markedName.hasMatch(names[node] ?? '')) node: last[node]!,
+    };
   }
+
+  /// 仮乗降場·臨時駅 표시가 붙은 일본어 이름. 컴파일러가 표식 기간 이름에 붙이는 꼴 그대로다:
+  /// 臨時駅은 머리 「(臨)」, 仮乗降場은 그때 정식 표기의 꼬리(仮乗降場·臨時乗降場·乗降場·仮停車場·仮駅, tools/compile/c6_names.py MARK·_MARK_TAILS)
+  static final _markedName = RegExp(r'^[(（]臨[)）]|(?:仮乗降場|臨時乗降場|乗降場|仮停車場|仮駅|臨時駅)$');
 
   /// 기록 목록의 이름을 지금 판으로 바꾼다. 표기 정정이 옛 기록에도 보이고, 판에 없는 ID는
   /// 저장 당시 라벨로 남는다.
@@ -710,18 +753,27 @@ final class PackReader {
     ).get();
     final moves = {
       for (final r in rows)
-        r.read<String>('old_node'): (node: r.read<String>('new_node'), year: yearLabel(r.read<String>('moved_on_lo'), r.read<String>('moved_on_hi'))),
+        r.read<String>('old_node'): (
+          node: r.read<String>('new_node'),
+          on: r.read<String>('moved_on_lo'),
+          year: yearLabel(r.read<String>('moved_on_lo'), r.read<String>('moved_on_hi')),
+        ),
     };
     if (moves.isEmpty) return const {};
     final oldJa = await nodeNames(moves.keys, lineId: lineId, date: date, languages: const ['ja']);
-    final newJa = await nodeNames(moves.values.map((m) => m.node), languages: const ['ja']);
-    final newName = await nodeNames(moves.values.map((m) => m.node));
+    // 새 역 이름은 이 화면에 그 역이 적힌 이름이다. 날짜를 고른 화면이 옮기기 전이면 새 역은 아직 열기 전이라 옮긴 날의 이름으로 적힌다:
+    // 1952 京急本線은 京急富岡이 아니라 湘南富岡, 1970 京津線은 びわ湖浜大津가 아니라 浜大津다 (10-2회차 C2). 옮긴 뒤면 그날 이름, 날짜 모름은 지금 이름이다.
+    // 날마다 따로 묻지 않고 새 역 이름 행을 한 번에 읽어 고른다
+    final newRows = await _nameRows('node', {for (final m in moves.values) m.node}.toList());
+    final floor = await _floor();
+    String? shown(({String node, String on, String year}) m, List<String> langs) =>
+        _pick(newRows[m.node], langs, lineId: lineId, date: date == null || date.compareTo(m.on) >= 0 ? date : m.on, floor: floor);
     String core(String s) => s.replaceAll(RegExp(r'\s*[（(](旧|구)[)）]\s*$'), '').trim();
     return {
       for (final MapEntry(key: old, value: m) in moves.entries)
         if (oldJa[old] case final o?)
-          if (newJa[m.node] case final n? when core(o) != core(n) && m.year != '?')
-            old: (name: newName[m.node] ?? n, year: m.year),
+          if (shown(m, const ['ja']) ?? m.node case final n when core(o) != core(n) && m.year != '?')
+            old: (name: shown(m, languages) ?? n, year: m.year),
     };
   }
 

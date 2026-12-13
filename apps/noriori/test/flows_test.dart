@@ -232,6 +232,60 @@ void main() {
     expect((state().dateInput, nodeAt(state().to!.seq)), (null, 'n_machida_yokohama'));
   });
 
+  testWidgets('날짜를 고른 화면에서 그날 아직 열지 않은 역은 연 날의 이름이다 (10-2회차 C2)', skip: _skip != null, (tester) async {
+    final container = ProviderContainer(overrides: rig.overrides(locale: AppLocale.ja));
+    addTearDown(container.dispose);
+    final session = container.read(recordSessionProvider.notifier);
+    RecordSessionState state() => container.read(recordSessionProvider);
+    SelectorRow row(String node) => state().rows.firstWhere((row) => row.node == node);
+    // 1952 京急本線: 1945–1955 정차 공백 뒤 1955년에 다시 선 湘南富岡(지금 京急富岡). 그날 이름 행이 없어 지금 이름으로 떨어졌다
+    await tester.runAsync(() => session.open(lineId: 'l_keikyu_main_line'));
+    await tester.runAsync(() => session.setDate('1952-06-01'));
+    expect((row('n_keikyu_tomioka').state, row('n_keikyu_tomioka').reopenDate), (StopState.closed, '1955-12-01'));
+    expect(state().names['n_keikyu_tomioka'], '湘南富岡');
+    expect(state().japanese['n_keikyu_tomioka'], '湘南富岡');
+    expect(state().readings['n_keikyu_tomioka'], 'しょうなんとみおか');
+    // 그날 열린 옛 자리는 그날 이름이고, 옮겨 갈 역과 이름이 같아 이전 표시를 달지 않는다(전에는 「京急富岡로 이전」)
+    expect(row('n_keikyu_tomioka_old').state, StopState.open);
+    expect(state().names['n_keikyu_tomioka_old'], '湘南富岡');
+    expect(state().movedNotes, isNot(contains('n_keikyu_tomioka_old')));
+    // 1970 京津線: 1946–1981 공백 뒤 1981년에 다시 선 浜大津(지금 びわ湖浜大津)
+    await tester.runAsync(() => session.open(lineId: 'l_keishin_line'));
+    await tester.runAsync(() => session.setDate('1970-06-01'));
+    expect((row('n_biwako_hamaotsu').state, row('n_biwako_hamaotsu').reopenDate), (StopState.closed, '1981-04-12'));
+    expect(state().names['n_biwako_hamaotsu'], '浜大津');
+    expect(state().movedNotes, isNot(contains('n_hamaotsu')));
+    // 날짜 모름은 그대로 지금 이름이고, 옛 자리에는 지금 이름으로 이전 표시를 단다
+    await tester.runAsync(() => session.setDate(null));
+    expect(state().names['n_biwako_hamaotsu'], 'びわ湖浜大津');
+    expect(state().movedNotes['n_hamaotsu'], (name: 'びわ湖浜大津', year: '1981'));
+    // 1954 留萌本線: 1963년에 仮乗降場으로 연 阿分. 연 날 이름에 仮乗降場 표시가 붙는다
+    await tester.runAsync(() => session.open(lineId: 'l_rumoi_main_line'));
+    await tester.runAsync(() => session.setDate('1954-06-01'));
+    expect((row('n_afun').state, row('n_afun').openDate), (StopState.beforeOpen, '1963-12-01'));
+    expect(state().names['n_afun'], '阿分仮乗降場');
+    await tester.runAsync(() => session.setDate(null));
+    expect(state().names['n_afun'], '阿分');
+  });
+
+  testWidgets('한국어판도 그날 아직 열지 않은 역은 연 날의 이름이다 (10-2회차 C2)', skip: _skip != null, (tester) async {
+    final container = ProviderContainer(overrides: rig.overrides());
+    addTearDown(container.dispose);
+    final session = container.read(recordSessionProvider.notifier);
+    RecordSessionState state() => container.read(recordSessionProvider);
+    await tester.runAsync(() => session.open(lineId: 'l_keikyu_main_line'));
+    await tester.runAsync(() => session.setDate('1952-06-01'));
+    final opened = await tester.runAsync(
+      () => PackReader(rig.session.db, languages: nameLanguages(AppLocale.ko)).nodeNames(['n_keikyu_tomioka'], lineId: 'l_keikyu_main_line', date: '1955-12-01'),
+    );
+    final now = await tester.runAsync(() => PackReader(rig.session.db, languages: nameLanguages(AppLocale.ko)).nodeNames(['n_keikyu_tomioka']));
+    expect(state().names['n_keikyu_tomioka'], opened!['n_keikyu_tomioka']);
+    expect(state().names['n_keikyu_tomioka'], isNot(now!['n_keikyu_tomioka']));
+    expect(state().japanese['n_keikyu_tomioka'], '湘南富岡');
+    // 한국어판은 읽기를 달지 않는다
+    expect(state().readings, isEmpty);
+  });
+
   testWidgets('기준일보다 이른 날짜의 화면은 날짜 모름과 같다 (DESIGN §8.0.1)', skip: _skip != null, (tester) async {
     final container = ProviderContainer(overrides: rig.overrides());
     addTearDown(container.dispose);

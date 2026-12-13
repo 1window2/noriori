@@ -284,4 +284,89 @@ void main() {
     expect(broken(await stitch('l_abukuma_express_line', '2011-04-20')), isTrue);
     expect(broken(await stitch('l_meijo_line', '2001-07-01')), isTrue);
   });
+
+  group('운휴 중인 옛 선형과 아직 열지 않은 새 선형이 겹치는 날 (10-2회차 D3)', () {
+    List<String> nodes(StitchedLine s) => [for (final r in s.main.rows) r.node];
+    SelectorRow row(StitchedLine s, String node) => s.main.rows.firstWhere((r) => r.node == node);
+    StitchFold foldOf(StitchedLine s, String node) => s.folds.firstWhere((f) => f.rows.rows.any((r) => r.node == node));
+
+    test('常磐線 2011-03-12: 우회 선형. 줄기는 운휴 중인 옛 선형이고 새 선형은 접힌 줄이다', () async {
+      final s = await stitch('l_joban_line', '2011-03-12');
+      expect(nodes(s), containsAllInOrder(['n_komagamine', 'n_shinchi_old', 'n_sakamoto_joban_old', 'n_yamashita_old', 'n_hamayoshida']));
+      expect(nodes(s), isNot(contains('n_shinchi')));
+      for (final node in ['n_shinchi_old', 'n_sakamoto_joban_old', 'n_yamashita_old', 'n_hamayoshida']) {
+        // 운휴 역은 폐역으로 내리지 않는다
+        expect(row(s, node).state, StopState.suspended, reason: node);
+      }
+      final fold = foldOf(s, 'n_shinchi');
+      expect(fold.rows.rows.map((r) => r.node), ['n_shinchi', 'n_sakamoto_joban', 'n_yamashita']);
+      expect(fold.rows.rows.every((r) => r.state == StopState.beforeOpen), isTrue);
+      expect(fold.period, '2016~');
+      // 옛 선형 거리로 잰다(새 선형 浜吉田 330.2가 아니다)
+      expect(row(s, 'n_hamayoshida').kmCum, 329.6);
+      // 새 선형이 열린 날은 그대로 새 선형이 줄기다
+      final opened = await stitch('l_joban_line', '2016-12-10');
+      expect(nodes(opened), containsAllInOrder(['n_komagamine', 'n_shinchi', 'n_yamashita', 'n_hamayoshida']));
+      expect(foldOf(opened, 'n_shinchi_old').period, '~2016');
+    });
+
+    test('石巻線 2011-03-12·京急空港線 1992: 끝 역을 옮긴 선형도 줄기는 운휴 중인 옛 끝 역이다', () async {
+      final ishinomaki = await stitch('l_ishinomaki_line', '2011-03-12');
+      expect(nodes(ishinomaki).last, 'n_onagawa_old');
+      expect(nodes(ishinomaki), isNot(contains('n_onagawa')));
+      expect(ishinomaki.main.rows.last.state, StopState.suspended);
+      expect(foldOf(ishinomaki, 'n_onagawa').period, '2015~');
+      final airport = await stitch('l_keikyu_airport_line', '1992-01-01');
+      expect(nodes(airport), containsAllInOrder(['n_anamori_inari', 'n_haneda_airport_keikyu_old']));
+      expect(nodes(airport).last, 'n_haneda_airport_keikyu_old');
+      expect(airport.main.rows.last.state, StopState.suspended);
+      final fold = foldOf(airport, 'n_tenkubashi_keikyu');
+      expect(fold.rows.rows.map((r) => r.node), ['n_tenkubashi_keikyu', 'n_haneda_airport_terminal_3_keikyu', 'n_haneda_airport_terminal_12']);
+      expect(fold.period, '1993~');
+    });
+
+    test('1950년 뒤 7노선: 운휴 기간에는 옛 선형 계통이 줄기에 있고 운휴 역은 접힌 줄로 가지 않는다', () async {
+      const cases = [
+        ('l_joban_line', '2013-06-01', 'r_joban_line_komagamine_hamayoshida'),
+        ('l_senseki_line', '2011-03-12', 'r_senseki_line_rikuzen_otsuka_rikuzen_ono'),
+        ('l_ishinomaki_line', '2013-06-01', 'r_ishinomaki_line_urashuku_onagawa_old'),
+        ('l_keikyu_airport_line', '1992-06-01', 'r_keikyu_airport_line_anamori_inari_haneda_airport_keikyu_old'),
+        ('l_kikuchi_line', '1986-07-01', 'r_kikuchi_line_kumamoto_kosen_mae_miyoshi'),
+        ('l_uchiko_line', '1986-01-01', 'r_uchiko_line_kitayama_uchiko_uchiko_uchiko'),
+        // 옛 선형에 사이 역이 없다: 五知까지 옛 선형 거리로 잰다
+        ('l_shima_line', '1969-12-10', 'r_shima_line_shiraki_gochi'),
+      ];
+      for (final (line, day, old) in cases) {
+        final s = await stitch(line, day);
+        final onTrunk = [for (final r in s.main.rows) if (s.origin[r.seq]?.routeId == old) r];
+        expect(onTrunk, isNotEmpty, reason: '$line $day');
+        expect(onTrunk.any((r) => r.state == StopState.suspended), isTrue, reason: '$line $day');
+        // 옛 선형의 역은 하나도 접힌 줄로 가지 않는다
+        final oldStops = {for (final st in network.stops(old)) st.node};
+        expect([for (final f in s.folds) for (final r in f.rows.rows) if (oldStops.contains(r.node)) r.node], isEmpty, reason: '$line $day');
+      }
+      // 志摩線 白木–五知 옛 선형 3.6 km (새 선형 3.1 km)
+      final shima = await stitch('l_shima_line', '1969-12-10');
+      expect(row(shima, 'n_gochi').kmCum! - row(shima, 'n_shiraki').kmCum!, closeTo(3.6, 1e-9));
+    });
+  });
+
+  test('足尾線: 옛 선형(神戸–沢入, 계통 km 0.0–7.0)을 이어도 줄 km는 桐生 0.0부터 間藤 44.1까지다 (10-2회차 D3)', () async {
+    for (final day in ['1950-06-01', '1965-06-01', '1970-06-01']) {
+      final s = await stitch('l_ashio_line', day);
+      expect(km(s, 'n_kiryu'), 0.0, reason: day);
+      expect(km(s, 'n_godo_watarase_keikoku'), 26.4, reason: day);
+      expect(km(s, 'n_kusaki'), 30.3, reason: day);
+      expect(s.origin[s.main.rows.firstWhere((r) => r.node == 'n_kusaki').seq]?.routeId, 'r_ashio_line_godo_ashio_sori', reason: day);
+      expect(km(s, 'n_sori'), 33.4, reason: day);
+      expect(km(s, 'n_mato'), 44.1, reason: day);
+    }
+    for (final day in [null, '1975-06-01', today]) {
+      final s = await stitch('l_ashio_line', day);
+      expect(has(s, 'n_kusaki'), isFalse, reason: '$day');
+      expect(km(s, 'n_sori'), 33.4, reason: '$day');
+      expect(km(s, 'n_mato'), 44.1, reason: '$day');
+      expect(s.folds.single.rows.rows.single.kmCum, 30.3, reason: '$day');
+    }
+  });
 }

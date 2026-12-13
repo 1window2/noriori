@@ -150,9 +150,11 @@ final class SelectorRow {
     this.goneLinks = const [],
     this.savedAs,
     this.openYear,
+    this.openDate,
     this.closeYear,
     this.suspendedSince,
     this.reopenYear,
+    this.reopenDate,
     this.handedTo,
     this.handedOn,
     this.closedOn,
@@ -198,11 +200,19 @@ final class SelectorRow {
   final String? openYear;
   final String? closeYear;
 
+  /// 이 노선 정차가 시작된 날(정차 기간의 이른 끝). 그날 아직 열지 않은 역([StopState.beforeOpen])은 이 날의 이름으로 적는다.
+  /// 고른 날을 덮는 이름 행이 없어 지금 이름으로 떨어지지 않게 한다(1954 留萌本線 仮乗降場, 10-2회차 C2)
+  final String? openDate;
+
   /// 운휴가 시작된 해(`운휴 2022~`). 그 날(날짜를 모르면 지금) 역 정차나 앞뒤 칸이 운휴일 때만 있다
   final String? suspendedSince;
 
   /// 그날 쉬었다가 다시 서는 해(`1952~`). 정차 기간 사이의 공백(전시 휴지, 겨울 전 열차 통과)에 드는 날에만 있다
   final String? reopenYear;
+
+  /// [reopenYear]의 날(공백이 끝나는 이른 날). 그 공백에 든 역은 [openDate]처럼 이 날의 이름으로 적는다
+  /// (1952 京急本線 湘南富岡: 1945–1955 정차 공백, 1970 京津線 浜大津: 1946–1981, 10-2회차 C2)
+  final String? reopenDate;
 
   /// 이 노선의 정차가 이관으로 끝났으면 이어받은 노선과 그 날 (DESIGN §8.0.1 이관 구간).
   /// 이 역의 `~연도`는 폐역이 아니라 이관이라 칩을 달지 않는다
@@ -269,9 +279,11 @@ final class SelectorRow {
         goneLinks: goneLinks ?? this.goneLinks,
         savedAs: savedAs,
         openYear: openYearAs ?? openYear,
+        openDate: openDate,
         closeYear: clearClose ? null : (closeYearAs ?? closeYear),
         suspendedSince: suspendedSince,
         reopenYear: reopenYear,
+        reopenDate: reopenDate,
         handedTo: handedTo,
         handedOn: handedOn,
         closedOn: clearClose ? null : (closedOnAs ?? closedOn),
@@ -411,6 +423,7 @@ final class SelectorBuilder {
         goneLinks: goneBySeq[stop.seq] ?? const [],
         savedAs: savedAs,
         openYear: yearLabel(stop.period.fromLo, stop.period.fromHi),
+        openDate: stop.period.fromLo,
         // 이관된 역을 이어받은 노선도 닫았으면 끝난 해는 이어받은 노선에서 닫힌 해다. 이관된 해를 적으면
         // 「~2001 폐지」 괄호 안 역이 「~1985」로 보였다 (北条線 北条町（旧）, 七尾線 能登三井, 실화면 2026-11-19)
         // 정차가 끝났어도 지금도 고를 수 있으면(격하된 신호장) 끝난 해가 없다
@@ -419,6 +432,7 @@ final class SelectorBuilder {
             : null,
         suspendedSince: _suspendedSince(stop, around, day),
         reopenYear: day == null || state != StopState.closed ? null : _reopenYear(stop, day),
+        reopenDate: day == null || state != StopState.closed ? null : stopGapOn(day, stop)?.toLo,
         handedTo: handedTo,
         handedOn: handedTo == null ? null : ended,
         closedOn: ended,
@@ -575,6 +589,7 @@ final class SelectorBuilder {
         links: const [],
         savedAs: savedAs,
         openYear: yearLabel(at.period.fromLo, at.period.fromHi),
+        openDate: at.period.fromLo,
         closeYear: at.period.ended ? yearLabel(at.period.toLo, at.period.toHi) : null,
         handedTo: key!.$1,
         handedOn: key.$2,

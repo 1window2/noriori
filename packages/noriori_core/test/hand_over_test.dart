@@ -146,6 +146,15 @@ void main() {
     expect(added.selectable, isFalse);
   });
 
+  test('행은 그 노선 정차가 시작된 날을 갖고, 일부를 바꾼 행도 그 날을 지킨다 (10-2회차 C2)', () {
+    final got = rows('2025-01-01');
+    // 그날 아직 열지 않은 역은 화면이 이 날의 이름으로 적는다
+    expect(got[2].openDate, '2026-03-14');
+    expect(got[0].openDate, '1900-01-01');
+    expect(got[2].copy(selectable: true, kmCum: 9).openDate, '2026-03-14');
+    expect(got[0].copy(state: StopState.closed).openDate, '1900-01-01');
+  });
+
   test('이관 전 날짜면 그대로다', () {
     final got = rows('2020-05-01');
     expect(got.map((row) => row.node), ['a', 'b', 'c', 'd']);

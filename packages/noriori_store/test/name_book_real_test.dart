@@ -64,4 +64,55 @@ void main() {
     expect(readings['n_higashino_danchi'], 'ひがしのだんち');
     expect(readings['n_shima_isobe'], 'しまいそべ');
   }, skip: skip);
+
+  group('옮긴 역과 그날 아직 열지 않은 역의 이름 (10-2회차 C2)', () {
+    late UserDb db;
+    late PackReader reader;
+    setUpAll(() async {
+      if (skip != null) return;
+      db = UserDb(openDirect(File(':memory:')));
+      await db.customStatement("ATTACH 'file:${master.absolute.path}?mode=ro&immutable=1' AS master");
+      await db.customStatement("ATTACH 'file:${names.absolute.path}?mode=ro&immutable=1' AS names");
+      reader = PackReader(db, languages: const ['ja']);
+    });
+    tearDownAll(() async {
+      if (skip == null) await db.close();
+    });
+
+    test('옮기기 전 날짜 화면의 이전 표시는 지금 이름이 아니라 옮긴 날의 새 역 이름이다', () async {
+      // 1970 京津線의 浜大津 → 1981 浜大津(지금 びわ湖浜大津). 이름이 같아 관계가 보이므로 표시하지 않는다. 전에는 「びわ湖浜大津로 이전」이었다
+      expect(await reader.movedNotes(['n_hamaotsu'], lineId: 'l_keishin_line', date: '1970-06-01'), isEmpty);
+      // 1952 京急本線 湘南富岡 → 1955 湘南富岡(지금 京急富岡). 전에는 「京急富岡로 이전」이었다
+      expect(await reader.movedNotes(['n_keikyu_tomioka_old'], lineId: 'l_keikyu_main_line', date: '1952-06-01'), isEmpty);
+      // 이름이 다르면 옮긴 날 이름으로 적는다: 1993 羽田(지금 天空橋), 1956 近畿日本四日市(지금 近鉄四日市), 1985 新逗子(지금 逗子・葉山)
+      expect(await reader.movedNotes(['n_haneda_airport_keikyu_old'], lineId: 'l_keikyu_airport_line', date: '1992-01-01'),
+          {'n_haneda_airport_keikyu_old': (name: '羽田', year: '1993')});
+      expect(await reader.movedNotes(['n_suwa_kintetsu'], lineId: 'l_nagoya_line', date: '1955-06-01'),
+          {'n_suwa_kintetsu': (name: '近畿日本四日市', year: '1956')});
+      expect(await reader.movedNotes(['n_keihin_zushi'], lineId: 'l_zushi_line', date: '1984-06-01'),
+          {'n_keihin_zushi': (name: '新逗子', year: '1985')});
+    }, skip: skip);
+
+    test('옮긴 뒤 날짜는 그날 이름, 날짜 모름은 지금 이름이다 (화면에 그 역이 적힌 이름)', () async {
+      expect(await reader.movedNotes(['n_keihin_zushi'], lineId: 'l_zushi_line', date: '2000-06-01'),
+          {'n_keihin_zushi': (name: '新逗子', year: '1985')});
+      expect(await reader.movedNotes(['n_keihin_zushi'], lineId: 'l_zushi_line'), {'n_keihin_zushi': (name: '逗子・葉山', year: '1985')});
+      expect(await reader.movedNotes(['n_hamaotsu'], lineId: 'l_keishin_line'), {'n_hamaotsu': (name: 'びわ湖浜大津', year: '1981')});
+      // 날짜 모름의 京急富岡（旧）은 지금 京急富岡과 「（旧）」만 달라 그대로 표시하지 않는다
+      expect(await reader.movedNotes(['n_keikyu_tomioka_old'], lineId: 'l_keikyu_main_line'), isEmpty);
+    }, skip: skip);
+
+    test('역마다 다른 날의 이름·일본어 이름·읽기를 한 번에 읽는다', () async {
+      final ko = PackReader(db);
+      final on = await ko.nodeNamesOn(
+        {'n_keikyu_tomioka': '1955-12-01', 'n_biwako_hamaotsu': '1981-04-12'},
+        lineId: 'l_keikyu_main_line',
+      );
+      expect(on.japanese, {'n_keikyu_tomioka': '湘南富岡', 'n_biwako_hamaotsu': '浜大津'});
+      expect(on.names['n_keikyu_tomioka'], (await ko.nodeNames(['n_keikyu_tomioka'], lineId: 'l_keikyu_main_line', date: '1955-12-01'))['n_keikyu_tomioka']);
+      expect(on.names['n_keikyu_tomioka'], isNot((await ko.nodeNames(['n_keikyu_tomioka']))['n_keikyu_tomioka']));
+      expect(on.readings['n_keikyu_tomioka'], 'しょうなんとみおか');
+      expect((await ko.nodeNamesOn(const {})).names, isEmpty);
+    }, skip: skip);
+  });
 }

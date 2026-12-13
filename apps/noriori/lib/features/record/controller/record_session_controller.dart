@@ -772,17 +772,26 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     final nowRead = reader.nodeNames(nowNodes.values);
     final asideRead = japaneseUi ? reader.archiveReadings(plainIds) : reader.archiveNames(plainIds, languages: const ['ja']);
     final movedRead = reader.movedNotes(rowNodes, lineId: state.lineId, date: date?.lo);
+    // 그날 아직 열지 않았거나 쉬다가 뒤에 다시 서는 역은 그날 이름이 없다. 그날 날짜로 고르면 지금 이름으로 떨어지므로
+    // (1952 京急本線의 京急富岡, 1970 京津線의 びわ湖浜大津) 여는 날의 이름으로 적는다. 같은 역이 그날 다른 행으로도 있으면 그날 이름 그대로다 (10-2회차 C2)
+    final openDays = date == null ? const <String, String>{} : openingDays(rows, date.lo);
+    final openRead = reader.nodeNamesOn(openDays, lineId: state.lineId, routeId: chip);
     // 모두 끝나기를 기다린다. 하나가 실패하면 그 오류가 그대로 나가고 나머지 오류는 버려지지 않게 여기서 받는다
-    await Future.wait<void>([baseRead, endedRead, japaneseRead, readingsRead, pastRead, plainRead, labelRead, nowRead, asideRead, movedRead]);
-    final names = {...await baseRead};
+    await Future.wait<void>([baseRead, endedRead, japaneseRead, readingsRead, pastRead, plainRead, labelRead, nowRead, asideRead, movedRead, openRead]);
+    final opened = await openRead;
+    final names = {...await baseRead, ...opened.names};
     for (final (at, found) in (await endedRead).indexed) {
       final (other, day) = endedKeys[at];
       for (final MapEntry(key: node, value: name) in found.entries) {
         names[endedLinkNameKey(node, other, day)] = name;
       }
     }
-    final japanese = await japaneseRead;
-    final readings = await readingsRead;
+    final japanese = {...await japaneseRead, ...opened.japanese};
+    final readings = {
+      for (final MapEntry(:key, :value) in (await readingsRead).entries)
+        if (!openDays.containsKey(key)) key: value,
+      if (japaneseUi) ...opened.readings,
+    };
     final pastMarks = await pastRead;
     final plainNames = await plainRead;
     final linkLabels = await labelRead;
@@ -1261,4 +1270,28 @@ enum OneWayKind {
 
   /// 한 방향으로만 도는 순환에서 거꾸로 골라 돌아가는 길로 받았다.
   around,
+}
+
+/// 그날([day]) 서지 않고 그 뒤에 여는 역의 노드 → 여는 날. 아직 열지 않은 역([StopState.beforeOpen])은 연 날,
+/// 정차 공백에 든 역(폐역 모양에 다시 서는 해)은 다시 서는 날이다. 이 역들은 여는 날의 이름으로 적는다.
+/// 접힌 줄의 행([rows]에 함께 있다)도 같다. 같은 역이 그날 다른 행으로도 있으면 그날 이름을 그대로 쓰므로 넣지 않는다.
+/// 한 역이 여는 날이 다른 두 행이면 이른 날이다 (10-2회차 C2)
+Map<String, String> openingDays(Iterable<SelectorRow> rows, String day) {
+  final out = <String, String>{};
+  final dated = <String>{};
+  for (final row in rows) {
+    final open = switch (row.state) {
+      StopState.beforeOpen => row.openDate,
+      StopState.closed => row.reopenDate,
+      _ => null,
+    };
+    if (open != null && open.compareTo(day) > 0) {
+      if (out[row.node] case final seen? when seen.compareTo(open) <= 0) continue;
+      out[row.node] = open;
+    } else {
+      dated.add(row.node);
+    }
+  }
+  out.removeWhere((node, _) => dated.contains(node));
+  return out;
 }
