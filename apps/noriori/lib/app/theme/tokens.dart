@@ -39,6 +39,12 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     required this.noticeSuspended,
     required this.noticeBefore,
     required this.noticeSeason,
+    required this.mapBuilding,
+    required this.mapBuildingOutline,
+    required this.mapRoadMinor,
+    required this.mapRoadMajor,
+    required this.mapRoadExpress,
+    required this.mapRoadCasing,
   });
 
   static const light = AppTokens(
@@ -64,6 +70,12 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     noticeSuspended: NoticeTone(bracket: Color(0xFFA9802F), box: Color(0xFFF4EBD5), title: Color(0xFF7A5512), body: Color(0xFF6E5A35)),
     noticeBefore: NoticeTone(bracket: Color(0xFF8A8478), box: Color(0xFFECEAE4), title: Color(0xFF1F2328), body: Color(0xFF5C6066)),
     noticeSeason: NoticeTone(bracket: Color(0xFF3F8A55), box: Color(0xFFE1F0E4), title: Color(0xFF235C33), body: Color(0xFF3E6A4A)),
+    mapBuilding: Color(0xFFEAE3D5),
+    mapBuildingOutline: Color(0xFFDFD7C7),
+    mapRoadMinor: Color(0xFFFDFBF7),
+    mapRoadMajor: Color(0xFFF2E7CF),
+    mapRoadExpress: Color(0xFFE5D2AA),
+    mapRoadCasing: Color(0xFFDDD4C3),
   );
 
   static const dark = AppTokens(
@@ -89,6 +101,12 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     noticeSuspended: NoticeTone(bracket: Color(0xFFD1A85A), box: Color(0xFF3A3220), title: Color(0xFFF0CF8A), body: Color(0xFFCDB487)),
     noticeBefore: NoticeTone(bracket: Color(0xFF8E949D), box: Color(0xFF2A2E33), title: Color(0xFFE8EAED), body: Color(0xFFA7ADB5)),
     noticeSeason: NoticeTone(bracket: Color(0xFF7FBF8E), box: Color(0xFF1F3326), title: Color(0xFFA8DDB4), body: Color(0xFF9CC4A6)),
+    mapBuilding: Color(0xFF1E232B),
+    mapBuildingOutline: Color(0xFF272D37),
+    mapRoadMinor: Color(0xFF222831),
+    mapRoadMajor: Color(0xFF2C333F),
+    mapRoadExpress: Color(0xFF384150),
+    mapRoadCasing: Color(0xFF1A1E25),
   );
 
   final Color land;
@@ -131,6 +149,19 @@ final class AppTokens extends ThemeExtension<AppTokens> {
   final NoticeTone noticeSuspended;
   final NoticeTone noticeBefore;
   final NoticeTone noticeSeason;
+
+  /// 일반 지도의 건물과 도로 (DESIGN §7.1·§7.2). 땅과 거의 같은 종이색이라 미승 선(먹)보다 늘 조용하다.
+  /// 파랑·빨강은 쓰지 않는다. 라이트의 작은 길은 크림 바탕 위 흰 길이고, 다크는 땅보다 조금 밝은 회색이다
+  final Color mapBuilding;
+  final Color mapBuildingOutline;
+  final Color mapRoadMinor;
+  final Color mapRoadMajor;
+
+  /// 고속도로·자동차 전용도로.
+  final Color mapRoadExpress;
+
+  /// 고속도로·간선 도로의 테두리.
+  final Color mapRoadCasing;
 
   @override
   AppTokens copyWith() => this;

@@ -19,6 +19,7 @@ final class PackWorld {
     this.language = AppLocale.ko,
     this.options = const DisplayOptions(),
     this.theme = ThemeChoice.system,
+    this.mapStyle = MapStyleChoice.plain,
   });
 
   final Network network;
@@ -27,9 +28,10 @@ final class PackWorld {
   final Map<AppLocale, NameBook> books;
   final AppLocale language;
 
-  /// 저장된 표시 설정과 테마.
+  /// 저장된 표시 설정과 테마, 지도 스타일.
   final DisplayOptions options;
   final ThemeChoice theme;
+  final MapStyleChoice mapStyle;
 }
 
 final class AppStart {
@@ -69,6 +71,7 @@ Future<AppStart> startApp({bool restoring = false}) async {
         language: language,
         options: await readDisplayOptions(SettingStore(db)),
         theme: await readThemeChoice(SettingStore(db)),
+        mapStyle: await readMapStyleChoice(SettingStore(db)),
       );
       return RideInterpreter(network);
     },

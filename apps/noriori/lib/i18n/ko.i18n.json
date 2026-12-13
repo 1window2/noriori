@@ -32,6 +32,11 @@
     "closed": "폐선",
     "names": "역 이름",
     "wholeJapan": "전국 보기",
+    "mapStyle": "지도 스타일",
+    "mapStylePlain": "플레인 지도",
+    "mapStylePlainDesc": "도도부현 경계만",
+    "mapStyleStandard": "일반 지도",
+    "mapStyleStandardDesc": "도로·건물 표시",
     "firstRide": "첫 탑승 기록",
     "firstRideHint": "노선 선택 후 역 2개 누르기",
     "left": "$km km 남음",
@@ -496,7 +501,7 @@
     },
     "openFreeMap": {
       "name": "OpenFreeMap",
-      "use": "지도의 호수·강 (온라인)",
+      "use": "지도의 호수·강·도로·건물 (온라인)",
       "terms": "OpenFreeMap © OpenMapTiles. Data from OpenStreetMap"
     },
     "openStreetMap": {

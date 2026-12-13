@@ -175,6 +175,30 @@ class ThemeController extends Notifier<ThemeChoice> {
   }
 }
 
+/// 지도 스타일. 플레인은 땅·물·도도부현 경계와 철도만, 일반은 도로와 건물을 더한다 (DESIGN §7.2). 기본은 플레인이다
+enum MapStyleChoice { plain, standard }
+
+/// 시작할 때 읽은 지도 스타일. 시험에서는 기본값이다.
+final initialMapStyleProvider = Provider<MapStyleChoice>((ref) => MapStyleChoice.plain);
+
+final mapStyleChoiceProvider = NotifierProvider<MapStyleController, MapStyleChoice>(MapStyleController.new);
+
+/// 저장된 지도 스타일. 없거나 모르는 값이면 플레인이다
+Future<MapStyleChoice> readMapStyleChoice(SettingStore store) async {
+  final name = await store.read('map_style');
+  return MapStyleChoice.values.firstWhere((value) => value.name == name, orElse: () => MapStyleChoice.plain);
+}
+
+class MapStyleController extends Notifier<MapStyleChoice> {
+  @override
+  MapStyleChoice build() => ref.watch(initialMapStyleProvider);
+
+  Future<void> set(MapStyleChoice next) async {
+    state = next;
+    await SettingStore(ref.read(sessionProvider).db).write('map_style', next.name);
+  }
+}
+
 /// 시작할 때 읽은 표시 설정. 시험에서는 기본값이다.
 final initialDisplayOptionsProvider = Provider<DisplayOptions>((ref) => const DisplayOptions());
 

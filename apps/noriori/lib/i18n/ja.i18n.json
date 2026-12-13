@@ -32,6 +32,11 @@
     "closed": "廃線",
     "names": "駅名",
     "wholeJapan": "全国を表示",
+    "mapStyle": "地図スタイル",
+    "mapStylePlain": "プレーン地図",
+    "mapStylePlainDesc": "都道府県境のみ",
+    "mapStyleStandard": "標準地図",
+    "mapStyleStandardDesc": "道路・建物を表示",
     "firstRide": "最初の乗車を記録",
     "firstRideHint": "路線を選んで2駅をタップ",
     "left": "残り $km km",
@@ -496,7 +501,7 @@
     },
     "openFreeMap": {
       "name": "OpenFreeMap",
-      "use": "地図の湖・川 (オンライン)",
+      "use": "地図の湖・川・道路・建物 (オンライン)",
       "terms": "OpenFreeMap © OpenMapTiles. Data from OpenStreetMap"
     },
     "openStreetMap": {

@@ -232,6 +232,21 @@ class Translations$map$ko {
 	/// ko: '전국 보기'
 	String get wholeJapan => '전국 보기';
 
+	/// ko: '지도 스타일'
+	String get mapStyle => '지도 스타일';
+
+	/// ko: '플레인 지도'
+	String get mapStylePlain => '플레인 지도';
+
+	/// ko: '도도부현 경계만'
+	String get mapStylePlainDesc => '도도부현 경계만';
+
+	/// ko: '일반 지도'
+	String get mapStyleStandard => '일반 지도';
+
+	/// ko: '도로·건물 표시'
+	String get mapStyleStandardDesc => '도로·건물 표시';
+
 	/// ko: '첫 탑승 기록'
 	String get firstRide => '첫 탑승 기록';
 
@@ -2289,8 +2304,8 @@ class Translations$sources$openFreeMap$ko {
 	/// ko: 'OpenFreeMap'
 	String get name => 'OpenFreeMap';
 
-	/// ko: '지도의 호수·강 (온라인)'
-	String get use => '지도의 호수·강 (온라인)';
+	/// ko: '지도의 호수·강·도로·건물 (온라인)'
+	String get use => '지도의 호수·강·도로·건물 (온라인)';
 
 	/// ko: 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap'
 	String get terms => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap';
@@ -2366,6 +2381,11 @@ extension on Translations {
 			'map.closed' => '폐선',
 			'map.names' => '역 이름',
 			'map.wholeJapan' => '전국 보기',
+			'map.mapStyle' => '지도 스타일',
+			'map.mapStylePlain' => '플레인 지도',
+			'map.mapStylePlainDesc' => '도도부현 경계만',
+			'map.mapStyleStandard' => '일반 지도',
+			'map.mapStyleStandardDesc' => '도로·건물 표시',
 			'map.firstRide' => '첫 탑승 기록',
 			'map.firstRideHint' => '노선 선택 후 역 2개 누르기',
 			'map.left' => ({required Object km}) => '${km} km 남음',
@@ -2737,7 +2757,7 @@ extension on Translations {
 			'sources.others.use' => '사업자 공식 자료(영어 역 이름 등), 公共交通オープンデータセンター, 국립국회도서관·국립공문서관 공개 자료, 日本郵便 우편번호 자료, 역명판 사진',
 			'sources.others.terms' => '사실 정보로 사용. 출처는 데이터 행마다 기록, 전체 목록은 저장소의 data/NOTICE.md',
 			'sources.openFreeMap.name' => 'OpenFreeMap',
-			'sources.openFreeMap.use' => '지도의 호수·강 (온라인)',
+			'sources.openFreeMap.use' => '지도의 호수·강·도로·건물 (온라인)',
 			'sources.openFreeMap.terms' => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap',
 			'sources.openStreetMap.name' => 'OpenStreetMap',
 			'sources.openStreetMap.use' => 'N02에 없는 선로 모양',
@@ -2847,13 +2867,13 @@ extension on Translations {
 			'news.lineReopened' => ({required Object line, required Object km}) => '${line} ${km} km 개업 · 완주 해제',
 			'news.rideDistance' => ({required Object line, required Object before, required Object after}) => '${line} 기록 거리: ${before} km → ${after} km',
 			'news.rideReview' => ({required Object line}) => '${line} 기록 확인 필요',
+			_ => null,
+		} ?? switch (path) {
 			'journey.title' => '여러 노선 한 번에 기록',
 			'journey.hint' => '출발역과 도착역을 고르면 경로를 찾아 여정으로 기록',
 			'journey.from' => '출발',
 			'journey.to' => '도착',
 			'journey.choose' => '고르기',
-			_ => null,
-		} ?? switch (path) {
 			'journey.save' => '기록하기',
 			'journey.none' => '이어지는 경로 없음',
 			'journey.stationHint' => '역 이름',
