@@ -281,6 +281,7 @@ final class NetworkData {
     this.services = const [],
     this.operators = const [],
     this.lineOrder = const [],
+    this.shinkansenLines = const {},
     this.edgePrefs = const [],
     this.eraMeters = const {},
     this.oneWays = const [],
@@ -322,6 +323,9 @@ final class NetworkData {
 
   /// 팩에 든 노선 순서. 시드의 순서라 한 회사의 간선이 먼저 온다.
   final List<String> lineOrder;
+
+  /// 신칸센 노선 ID 집합 (`master.line.rule_class = 'shinkansen'`). 단독 보기 저배율 주요역 가중치(신칸센 3점·일반 1점)에 쓴다.
+  final Set<String> shinkansenLines;
   final List<NetEdgePref> edgePrefs;
 
   /// 3섹 전환 때 営業キロ를 다시 정한 구간의 국철·JR 시대 길이. 키는 `노선\u0000edge` (DESIGN §2.8 E)

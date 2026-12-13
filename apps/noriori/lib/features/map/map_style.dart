@@ -233,19 +233,19 @@ const emptyGeoJson = <String, Object>{
 };
 
 /// 단독 보기 저배율 GeoJSON을 만든다.
-/// 겹침 우선순위(`rank`, 작을수록 먼저 표시): 양 끝 역 0 → 주요 환승역(노선 수가 많을수록 낮음: 1..99) → 일반 현행 역 100 → 폐역 200.
+/// 겹침 우선순위(`rank`, 작을수록 먼저 표시): 양 끝 역 0 → 주요 역(가중치 합이 클수록 낮음: 1..99, 신칸센 3점·일반 1점) → 일반 현행 역 100 → 폐역 200.
 Map<String, Object> soloLabelsGeoJson(
   Iterable<({String node, double lat, double lon, String name})> labels, {
   Set<String> closedNodes = const {},
   Set<String> endNodes = const {},
-  Map<String, int> hubLines = const {},
+  Map<String, int> hubWeights = const {},
   bool showClosed = true,
 }) {
   int rankOf(String node) {
     if (endNodes.contains(node)) return 0;
     if (closedNodes.contains(node)) return 200;
-    final lines = hubLines[node];
-    if (lines != null && lines >= 2) return (100 - lines).clamp(1, 99);
+    final weight = hubWeights[node];
+    if (weight != null && weight >= 2) return (100 - weight).clamp(1, 99);
     return 100;
   }
 
