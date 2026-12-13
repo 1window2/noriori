@@ -511,6 +511,24 @@ for x in list(names):
 names+=_asis2
 _wt_c1_overrides.names=names  # 구획 1(c1_overrides)의 함수가 이 이름을 나중에 읽는다
 print('읽기 없는 이름의 빠진 한국어·영어를 일본어 표기로',len(_asis2),_asis2[:4])
+# 「노드|그 일본어 이름」 공식 영어는 컴파일 때 붙는 보정 행(source_patch)에도 앞선다. 생성 단계(en_rules.fix_nodes)는 보정 행을 못 보아
+# 蛍茶屋支線 浜町アーケード(2018~, 노선 한정 기간 행)가 규칙 꼴 「Hamanomachiakedo」로 남았다 (10-2회차 D1)
+import en_rules as _enrO
+_OFF6=_enrO.load_official()
+_jx6={(x['id'],x.get('line'),x.get('valid_from'),x.get('valid_to')):x['text'] for x in names if x['entity_type']=='node' and x['lang']=='ja'}
+for x in names:
+    if x['entity_type']!='node' or x['lang']!='en' or x.get('source')=='official':continue
+    j_=_jx6.get((x['id'],x.get('line'),x.get('valid_from'),x.get('valid_to')))
+    if not j_:continue
+    # 꼬리 표식 이름(〇〇仮停車場·〇〇乗降場 등 _MARK_TAILS)은 공식 키가 이름만일 수 있어 꼬리를 뗀 이름으로도 찾는다. 앞의 두 찾기가 먼저다
+    tl_=_mark_tail(j_)
+    v_=_OFF6.get(x['id']+'|'+j_) or _OFF6.get(x['id']+'|'+_enrO.plainja(j_)) or (tl_ and _OFF6.get(x['id']+'|'+j_[:-len(tl_)]))
+    if not v_:continue
+    # 표식 붙은 이름((臨)玄武洞·〇〇仮乗降場·〇〇仮停車場)의 공식 값은 이름만이다. 영어 표식(seasonal·temp.)은 MARK 규칙대로 붙인다
+    mk_='rinji' if j_.startswith('(臨)') else 'kari' if tl_ is not None else None
+    t_=v_['en']
+    if mk_ and not t_.endswith(MARK[mk_]['en'].format('').strip()):t_=MARK[mk_]['en'].format(t_)
+    x['text']=t_;x['source']='official'
 check_dates('name',['entity_type','entity_id','lang','text','kana','source','reading_source','source_title','checked','line_id','valid_from','valid_to'],[(x['entity_type'],x['id'],x['lang'],x['text'],x.get('kana'),x.get('source'),x.get('reading_source'),x.get('source_title'),x.get('checked'),x.get('line'),x.get('valid_from'),x.get('valid_to')) for x in names])
 # 열람 전용 이름은 남은 열람 전용 행(drop·drop_stop·exclude로 뺀 것 제외)의 것만 싣는다. 뺀 ID의 이름만 남은 고아 109건(a_yomiurirando_monorail 등, 12회차 M R6)
 _arch_ids={a_['id'] for a_ in archive}

@@ -45,6 +45,7 @@ final class NameBook {
     required this.routes,
     required this.operators,
     this.lineRows = const {},
+    this.members = const [],
     this.languages = const [],
     this.floor = defaultFloorDate,
   });
@@ -55,6 +56,10 @@ final class NameBook {
 
   /// 이름이 바뀐 노선의 언어별 이름 행(기간 포함).
   final Map<String, Map<String, List<NameRow>>> lineRows;
+
+  /// 노선 전체가 다른 노선에 속했던 기간(`line_period` kind=member, 구간 노드 없음). 그 기간에는 이 노선 이름이 없었다
+  /// (駅前線 1969~2006 = 桟橋線, 赤羽線 ~1972 = 山手線, DESIGN §8.3 9번).
+  final List<({String line, String memberOf, NetPeriod period})> members;
   final List<String> languages;
 
   /// 팩의 기준일. 옛 이름의 끝이 정해진 범위인지 가릴 때 쓴다 ([nameEndDay]).
@@ -62,14 +67,23 @@ final class NameBook {
 
   /// 그날의 노선 이름(桜島線 ~1961-04-25 西成線, 東京メトロ銀座線 ~2004-04-01 営団銀座線). 날짜 모름이면 지금 이름이다.
   /// 역 이름과 같은 방식으로 고른다 (docs/redesign.md §4 결정 3)
+  ///
+  /// 노선 전체가 다른 노선에 속했던 날은 지금 이름이 아니라 그때 속한 노선의 그날 이름이다(駅前線 1980 → 土佐電気鉄道桟橋線,
+  /// 10-2회차 D2). 이름 표에 빌린 이름을 넣지 않는다: 검색·검사가 그 이름을 이 노선 것으로 잡는다
   NameBook on(String? day) {
-    if (day == null || lineRows.isEmpty) return this;
+    if (day == null || (lineRows.isEmpty && members.isEmpty)) return this;
+    final then = {
+      ...lines,
+      for (final MapEntry(key: id, value: rows) in lineRows.entries)
+        id: ?languages.map((lang) => pickName(rows[lang] ?? const [], date: day, floor: floor)).nonNulls.firstOrNull,
+    };
+    final out = {...then};
+    for (final m in members) {
+      if (day.compareTo(m.period.fromLo) < 0 || day.compareTo(nameEndDay(m.period, floor: floor)) >= 0) continue;
+      if (then[m.memberOf] case final name?) out[m.line] = name;
+    }
     return NameBook(
-      lines: {
-        ...lines,
-        for (final MapEntry(key: id, value: rows) in lineRows.entries)
-          id: ?languages.map((lang) => pickName(rows[lang] ?? const [], date: day, floor: floor)).nonNulls.firstOrNull,
-      },
+      lines: out,
       routes: routes,
       operators: operators,
       floor: floor,
@@ -133,6 +147,14 @@ final class PackReader {
       routes: pick('route'),
       operators: pick('operator'),
       lineRows: await _nameRows('line', [for (final row in changed) row.read('entity_id')]),
+      members: [
+        for (final row in await _db.customSelect(
+          'SELECT line_id, member_line_id, valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi FROM master.line_period '
+          "WHERE kind = 'member' AND member_line_id IS NOT NULL AND member_line_id != '' "
+          "AND ifnull(from_node, '') = '' AND ifnull(to_node, '') = ''",
+        ).get())
+          (line: row.read<String>('line_id'), memberOf: row.read<String>('member_line_id'), period: periodOfRow(row)),
+      ],
       languages: languages,
       floor: (await PackMeta.of(_db)).floorDate,
     );

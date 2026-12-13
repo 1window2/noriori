@@ -36,6 +36,21 @@ void main() {
     expect(identical(book.on(null), book), isTrue);
   }, skip: skip);
 
+  test('노선 전체가 다른 노선에 속했던 날은 그때 속한 노선의 그날 이름 (10-2회차 D2)', () async {
+    final db = UserDb(openDirect(File(':memory:')));
+    await db.customStatement("ATTACH 'file:${master.absolute.path}?mode=ro&immutable=1' AS master");
+    await db.customStatement("ATTACH 'file:${names.absolute.path}?mode=ro&immutable=1' AS names");
+    final book = await PackReader(db, languages: const ['ja']).nameBook();
+    await db.close();
+    expect(book.on('1980-01-01').lines['l_ekimae_line'], book.on('1980-01-01').lines['l_sambashi_line']);
+    expect(book.on('1980-01-01').lines['l_ekimae_line'], '土佐電気鉄道桟橋線');
+    expect(book.on('2010-01-01').lines['l_ekimae_line'], '土佐電気鉄道駅前線');
+    expect(book.on('1960-01-01').lines['l_akabane_line'], book.on('1960-01-01').lines['l_yamanote_line']);
+    expect(book.on('1980-01-01').lines['l_akabane_line'], book.lines['l_akabane_line']);
+    // 구간만 속했던 노선(大阪環状線 大阪~西九条 = 西成線 ~1961)은 노선 전체 이름을 빌리지 않는다
+    expect(book.on('1955-06-01').lines['l_osaka_loop_line'], book.lines['l_osaka_loop_line']);
+  }, skip: skip);
+
   test('일본어판 역 읽기는 한자가 섞인 이름에만 단다 (가나뿐인 이름은 읽기가 이름 그대로)', () async {
     final db = UserDb(openDirect(File(':memory:')));
     await db.customStatement("ATTACH 'file:${master.absolute.path}?mode=ro&immutable=1' AS master");

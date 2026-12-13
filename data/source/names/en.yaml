@@ -2745,7 +2745,7 @@
 - {"entity_type": "route", "id": "r_ishiki_line_shinshoin_ishiki_old_route", "lang": "en", "text": "Shinshoin~Ishiki", "source": "rule"}
 - {"entity_type": "route", "id": "r_gifushinai_line", "lang": "en", "text": "Gifu-ekimae~Nagarakitamachi", "source": "rule"}
 - {"entity_type": "route", "id": "r_gifushinai_line_chusetsu_branch", "lang": "en", "text": "Tetsumeicho~Chusetsu", "source": "rule"}
-- {"entity_type": "route", "id": "r_miyamae_line", "lang": "en", "text": "Gasugaisha-mae~Goryokaku-Koen-Mae", "source": "rule"}
+- {"entity_type": "route", "id": "r_miyamae_line", "lang": "en", "text": "Gas Gaisha-mae~Goryokaku-Koen-Mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_toranomon_line", "lang": "en", "text": "Sakuradamon~Kamiyacho", "source": "rule"}
 - {"entity_type": "route", "id": "r_gotanda_line", "lang": "en", "text": "Seishoko-mae~Gotanda-ekimae", "source": "rule"}
 - {"entity_type": "route", "id": "r_tameike_line", "lang": "en", "text": "Toranomon~Yotsuyamitsuke", "source": "rule"}

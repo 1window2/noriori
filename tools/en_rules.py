@@ -441,5 +441,28 @@ def fix_nodes(names):
         j_=_lja.get((x['id'],x['line']));b_=_base.get(x['id'])
         if not j_ or not b_ or x['id'] not in ja:continue
         if plainja(j_['text'])==plainja(ja[x['id']]) and plainkana(j_.get('kana'))==plainkana(kana.get(x['id'])):x['text']=b_['text'];x['source']=b_['source']
+    # 노선 전용 행·기간 있는 행 모두: 같은 노드·노선·기간의 일본어 이름이 「노드|이름」 공식 열쇠에 있으면 공식이 앞선다. 노선 전용 기간 행
+    # (蛍茶屋支線 浜町アーケード 2018~)은 위 두 경로(기간 끝 있는 옛 이름·기간 없는 노선 행) 어디에도 들지 않아 규칙 꼴로 남았다 (10-2회차 D1).
+    # 공식이 없으면 같은 노드의 노선 아닌 행 가운데 일본어·읽기가 같은 공식 행의 영어를 쓴다
+    _jrow={(x['id'],x.get('line'),x.get('valid_from'),x.get('valid_to')):x for x in names if x['entity_type']=='node' and x['lang']=='ja'}
+    # 빌려 오는 것은 공식뿐이다. 손 값·위키 로마자(옛 이름 행의 Ugoayukawa)는 규칙 꼴(Ugo-Ayukawa)과 근거 다툼이 있어 옮기지 않는다
+    _rank={'official':0}
+    _same={}
+    for x in names:
+        if x['entity_type']!='node' or x['lang']!='en' or x.get('line') or x.get('source') not in _rank:continue
+        j_=_jrow.get((x['id'],None,x.get('valid_from'),x.get('valid_to')))
+        if not j_:continue
+        k_=(x['id'],plainja(j_['text']),plainkana(j_.get('kana')))
+        if k_ not in _same or _rank[x['source']]<_rank[_same[k_]['source']]:_same[k_]=x
+    for x in names:
+        if x['entity_type']!='node' or x['lang']!='en' or x.get('source')=='official':continue
+        if not x.get('line') and not x.get('valid_from'):continue
+        j_=_jrow.get((x['id'],x.get('line'),x.get('valid_from'),x.get('valid_to')))
+        if not j_:continue
+        v_=_named(official,x['id'],j_['text'])
+        if v_:x['text']=v_['en'];x['source']='official';continue
+        if not x.get('line') or x.get('source')!='rule':continue
+        b_=_same.get((x['id'],plainja(j_['text']),plainkana(j_.get('kana'))))
+        if b_:x['text']=b_['text'];x['source']=b_['source']
     for x in rows:x.pop('_jawiki',None)
     return translated

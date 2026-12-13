@@ -355,7 +355,7 @@
 - {"entity_type": "archive", "id": "a_toufumachi", "lang": "en", "text": "Tofumachi", "source": "rule"}
 - {"entity_type": "archive", "id": "a_kibi_kibitsu_bitchu_takamatsu", "lang": "ja", "text": "常昌院プール前", "kana": "じょうしょういんぷーるまえ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_kibi_kibitsu_bitchu_takamatsu", "lang": "ko", "text": "조쇼인풀마에", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_kibi_kibitsu_bitchu_takamatsu", "lang": "en", "text": "Joshoimpuru-mae", "source": "rule"}
+- {"entity_type": "archive", "id": "a_kibi_kibitsu_bitchu_takamatsu", "lang": "en", "text": "Joshoin Pool-mae", "source": "rule"}
 - {"entity_type": "archive", "id": "a_tatai", "lang": "ja", "text": "湛井", "kana": "たたい", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_tatai", "lang": "ko", "text": "타타이", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_tatai", "lang": "en", "text": "Tatai", "source": "rule"}
@@ -1618,7 +1618,7 @@
 - {"entity_type": "archive", "id": "a_nishikatamoto", "lang": "en", "text": "Nishi-Katamoto", "source": "rule"}
 - {"entity_type": "archive", "id": "a_yashimagurandomae", "lang": "ja", "text": "屋島グランド前", "kana": "やしまぐらんどまえ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_yashimagurandomae", "lang": "ko", "text": "야시마그랜드마에", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_yashimagurandomae", "lang": "en", "text": "Yashimagurando-mae", "source": "rule"}
+- {"entity_type": "archive", "id": "a_yashimagurandomae", "lang": "en", "text": "Yashima Ground-mae", "source": "rule"}
 - {"entity_type": "archive", "id": "a_shiraha", "lang": "ja", "text": "白羽", "kana": "しらは", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_shiraha", "lang": "ko", "text": "시라하", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_shiraha", "lang": "en", "text": "Shiraha", "source": "rule"}
