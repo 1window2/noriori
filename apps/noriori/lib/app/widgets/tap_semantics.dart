@@ -16,6 +16,7 @@ class TapSemantics extends StatelessWidget {
     this.enabled,
     this.selected,
     this.expanded,
+    this.inMutuallyExclusiveGroup,
   });
 
   final String label;
@@ -30,6 +31,9 @@ class TapSemantics extends StatelessWidget {
   final bool? selected;
   final bool? expanded;
 
+  /// 여럿 중 하나만 고르는 칸(라디오처럼 읽힌다).
+  final bool? inMutuallyExclusiveGroup;
+
   @override
   Widget build(BuildContext context) => Semantics(
         container: container,
@@ -37,6 +41,7 @@ class TapSemantics extends StatelessWidget {
         enabled: enabled,
         selected: selected,
         expanded: expanded,
+        inMutuallyExclusiveGroup: inMutuallyExclusiveGroup,
         label: label,
         onTap: onTap,
         excludeSemantics: true,

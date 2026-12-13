@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
 
 /// 지도 스타일 고르기 시트를 연다. 고르면 바로 닫는다 (DESIGN §7.2)
@@ -77,13 +78,11 @@ class _Option extends StatelessWidget {
       borderRadius: BorderRadius.circular(14),
       side: BorderSide(color: selected ? tokens.text : tokens.hairline, width: selected ? 1.6 : 1),
     );
-    return Semantics(
-      button: true,
+    return TapSemantics(
       selected: selected,
       inMutuallyExclusiveGroup: true,
       label: '$title, $description',
       onTap: onTap,
-      excludeSemantics: true,
       child: Material(
         color: tokens.paper,
         shape: shape,

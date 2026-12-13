@@ -134,8 +134,8 @@ void main() {
           expect(road['type'], 'line');
           final layout = road['layout']! as Map;
           expect([layout['line-cap'], layout['line-join']], ['round', 'round']);
-          final filter = road['filter']! as List;
-          final match = filter.whereType<List>().firstWhere((part) => part.length == 3 && part[1] is List && (part[1] as List).last == 'class');
+          final filter = road['filter']! as List<Object?>;
+          final match = filter.whereType<List<Object?>>().firstWhere((part) => part.length == 3 && part[1] is List<Object?> && (part[1]! as List<Object?>).last == 'class');
           expect(match.first, '==');
           classes.add(match.last as String);
           // 터널은 흐리게
