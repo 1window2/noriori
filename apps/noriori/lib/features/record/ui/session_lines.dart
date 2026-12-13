@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
@@ -40,6 +41,14 @@ class TrunkStyle {
   /// 비워 두면 줄기가 끊겨 열람 전용 역 묶음이 노선과 떨어져 보였다 (志度線 瓦町 앞, 2026-11-18 사용자 지적)
   TrunkPiece? beyond(int gap) => (gap < 0 || gap >= state.visible.length - 1) && archiveAt(gap) ? tail : null;
 
+  /// 안내 상자 줄의 줄기. 상자가 놓인 자리 바로 위 역(열람 전용 역)의 칸이다. 첫 역 앞·끝 역 뒤의 열람 전용 역 괄호면 끝 너머 줄기를 잇는다.
+  /// 괄호 맨 위 역의 칸으로만 찾으면 맨 위가 열람 전용 역(역 번호 없음)이거나 끝 역 아래일 때 칸이 없어 줄기가 끊겼다.
+  /// 노선 위쪽 끝 개업 전·폐지 괄호의 안내는 괄호 맨 아래 역 바로 위에 놓이므로(atTop) 맨 위 역이 아니라 놓인 자리의 칸이다
+  TrunkPiece? notice(NoticeLine line, {SelectorLine? prev}) {
+    final at = noticeGap(state.lines, line, state.visible, prev: prev);
+    return at == null ? null : gap(at) ?? beyond(at);
+  }
+
   TrunkPiece? gap(int gap) {
     final rows = state.visible;
     if (gap < 0 || gap >= rows.length - 1) return null;
@@ -55,6 +64,35 @@ class TrunkStyle {
     final open = gap >= state.openGaps.length || state.openGaps[gap] || handed.contains(gap);
     return open ? TrunkPiece(tokens.text, SelectorRuler.openWidth, handed: handed.contains(gap), oneWay: oneWay, scroll: scroll) : tail;
   }
+}
+
+/// 안내 상자 줄 [notice]가 놓인 줄기 칸 번호. 목록에서 그 줄 위로 가장 가까운 역 줄의 번호, 열람 전용 역 줄이면 그 자리(-1 또는 끝 역 번호)다.
+/// 목록에 없으면(접힌 선형 등) 괄호 맨 위 역의 칸, 그것도 없으면 바로 위 줄([prev])로 찾는다
+int? noticeGap(List<SelectorLine> lines, NoticeLine notice, List<SelectorRow> visible, {SelectorLine? prev}) {
+  final at = lines.indexWhere((line) => identical(line, notice));
+  if (at >= 0) {
+    for (var i = at - 1; i >= 0; i--) {
+      switch (lines[i]) {
+        case StopLine(:final index):
+          return index;
+        case ArchiveLine(:final gap):
+          return gap;
+        default:
+      }
+    }
+    // 첫 역 앞 열람 전용 역보다도 위면 첫 역 앞 자리다
+    return -1;
+  }
+  final top = notice.top.seq;
+  final row = top == null ? -1 : visible.indexWhere((row) => row.seq == top);
+  if (row >= 0) return row;
+  return switch (prev) {
+    StopLine(:final index) => index,
+    BranchLine(:final gap) => gap,
+    EndLine(:final gap) => gap,
+    ArchiveLine(:final gap) => gap,
+    _ => null,
+  };
 }
 
 /// 이관 괄호 안의 칸 번호. 괄호 맨 위 역부터 맨 아래 역 앞까지다.
@@ -288,7 +326,7 @@ class _StopTile extends ConsumerWidget {
     messenger.showSnackBar(
       SnackBar(
         // 임시 운행만 있는 계통은 폐지·운휴가 아니라 그날 임시 열차가 없던 것이다 (사용자 결정 2026-11-19)
-        content: Text(line.row.viewOnly
+        content: Text(noWidow(line.row.viewOnly
             ? (line.row.noBoarding
                 ? t.whyViewNoBoarding
                 : line.row.staffOnly
@@ -298,7 +336,7 @@ class _StopTile extends ConsumerWidget {
                 ? t.tempNoRun
                 : line.row.state == StopState.suspended
                     ? t.whySuspended
-                    : t.whyClosed),
+                    : t.whyClosed)),
         persist: false,
       ),
     );
@@ -591,15 +629,13 @@ class _StopTile extends ConsumerWidget {
                             ),
                           if (state.stopsAway(row) case final away?)
                             side(t.away(n: away), text.bodySmall?.copyWith(color: tokens.textMuted)),
-                          // 상태 꼬리표는 이름 칸을 밀어내지 않는다. 폭이 모자라면 줄을 바꾼다(360 폭·큰 글자 영어 田端信号場, 5회차 2026-11-26)
-                          // (Flexible로 두면 꼬리표가 짧아도 이름 칸이 반으로 줄어 화면 폭의 3할로만 막는다)
+                          // 상태 꼬리표는 이름 칸을 밀어내지 않는다. 폭이 모자라면 줄을 바꾼다(360 폭·큰 글자 영어 田端信号場, 5회차 2026-11-26).
+                          // 꼬리표 폭은 이 묶음 칸(글자 칸의 6할) 전체까지다. 화면 폭 3할로 따로 막으면 큰 글자에서 「Suspended 2011~」가
+                          // 세 줄로 짓눌렸다. km와 한 줄에 안 들어가면 km가 다음 줄 오른쪽 끝으로 내려간다
                           if (note != null)
-                            ConstrainedBox(
-                              constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .3),
-                              child: Padding(
-                                padding: const EdgeInsets.only(top: 3),
-                                child: Text(noWidow(note), textAlign: TextAlign.end, style: text.bodySmall?.copyWith(color: tokens.textClosed)),
-                              ),
+                            Padding(
+                              padding: const EdgeInsets.only(top: 3),
+                              child: Text(noWidow(note), textAlign: TextAlign.end, style: text.bodySmall?.copyWith(color: tokens.textClosed)),
                             ),
                           side(
                             kmText,
@@ -873,7 +909,7 @@ List<_Entry> _entriesOf(
     }
     if (same != null) {
       // 앞 노선과 같은 회사 앞머리(낱말 단위)는 한 번만 적는다. 「고베 전철 아리마선·고베 고속선」
-      same.name = '${same.name}·${isJr(link.otherLineId) ? name : _withoutPrefix(name, same.first)}';
+      same.name = '${same.name}·${isJr(link.otherLineId) ? name : withoutSharedPrefix(name, same.first)}';
       same.names.add(name);
     } else {
       out.add(_Entry(name, station, tail, gone: gone, lineId: link.otherLineId, spaced: spacedParen(context)));
@@ -882,15 +918,19 @@ List<_Entry> _entriesOf(
   return out;
 }
 
-/// [first]와 낱말 단위로 겹치는 앞부분을 뗀다. 남는 것이 없으면 그대로다.
-String _withoutPrefix(String name, String first) {
-  final a = name.split(' ');
-  final b = first.split(' ');
+/// 이름을 낱말로 나눈다. 빈칸 말고도 로마자와 한글·가나·한자가 바뀌는 자리에서 나눈다(「Osaka Metro御堂筋線」 → Osaka, Metro, 御堂筋線)
+final _word = RegExp(r"[A-Za-z0-9&.'’\-]+|[^\sA-Za-z0-9&.'’\-]+");
+
+/// [first]와 낱말 단위로 겹치는 앞부분(회사 앞머리)을 뗀다. 남는 것이 없으면 그대로다.
+/// 여러 낱말 앞머리는 통째로 뗀다. 「Osaka Metro四つ橋線」은 「Osaka」만 떼어 「Metro四つ橋線」이 되던 것을 「四つ橋線」으로 (화면 순회)
+String withoutSharedPrefix(String name, String first) {
+  final a = _word.allMatches(name).toList();
+  final b = [for (final m in _word.allMatches(first)) m[0]];
   var n = 0;
-  while (n < a.length - 1 && n < b.length - 1 && a[n] == b[n]) {
+  while (n < a.length && n < b.length && a[n][0] == b[n]) {
     n++;
   }
-  return a.sublist(n).join(' ');
+  return n == 0 || n == a.length ? name : name.substring(a[n].start);
 }
 
 /// 역 이름 아래의 환승 목록. 묶음이 둘 이상이면 번호를 붙인다 (DESIGN §8.1).
@@ -1023,7 +1063,7 @@ class _BranchTile extends ConsumerWidget {
   final TrunkPiece? trunk;
 
   void _say(ScaffoldMessengerState messenger, String message) =>
-      messenger.showSnackBar(SnackBar(content: Text(message), persist: false));
+      messenger.showSnackBar(SnackBar(content: Text(noWidow(message)), persist: false));
 
   Future<void> _open(BuildContext context, WidgetRef ref, String name) async {
     final t = context.t.session;
@@ -1365,7 +1405,7 @@ class _ArchiveTile extends ConsumerWidget {
     final style = closedNameStyle(text, tokens);
     return InkWell(
       onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(message), persist: false),
+        SnackBar(content: Text(noWidow(message)), persist: false),
       ),
       child: CustomPaint(
         painter: foldPaint(context, line, PlainPainter(
@@ -1421,7 +1461,19 @@ class _ArchiveTile extends ConsumerWidget {
   }
 }
 
-/// `2024-03-16` → `2024.3.16`. 모르는 자리는 뺀다.
+/// 이관 날짜를 화면 언어의 날짜 꼴로 적는다(한국어·일본어 `2024.3.16`, 영어 `Mar 16, 2024`). 모르는 자리는 뺀다
+String handDateText(Translations t, String raw) {
+  final parts = raw.split('-');
+  final known = <String>[parts.first];
+  for (final part in parts.skip(1)) {
+    final n = int.tryParse(part);
+    if (n == null || n < 1 || n > (known.length == 1 ? 12 : 31)) break;
+    known.add(part);
+  }
+  return int.tryParse(known.first) == null && !known.first.contains('X') ? handDate(raw) : dateText(t, known.join('-'));
+}
+
+/// `2024-03-16` → `2024.3.16`. 모르는 자리는 뺀다. 이설 기간 칩처럼 언어와 상관없이 짧게 적는 자리에 쓴다
 String handDate(String raw) {
   final parts = raw.split('-');
   final out = <String>[parts[0]];
@@ -1589,7 +1641,7 @@ class _NoticeTile extends ConsumerWidget {
       // 이관 날짜가 없으면 날짜 자리를 비운 문장(「부터 ○○선」)이 아니라 노선 이름만 적는다
       NoticeKind.hand => (line.on ?? '').isEmpty
           ? book.lines[lineId] ?? lineId ?? ''
-          : t.handSince(date: handDate(line.on!), line: book.lines[lineId] ?? lineId ?? ''),
+          : t.handSince(date: handDateText(context.t, line.on!), line: book.lines[lineId] ?? lineId ?? ''),
       // 지도에 선형이 없는 폐지 구간이면 함께 적는다 (DESIGN §8.0.1, §7.3)
       NoticeKind.closed => () {
           final note = closedNote(context, year), parts = _unlocated(ref);
@@ -1626,7 +1678,8 @@ class _NoticeTile extends ConsumerWidget {
       if (await confirmLeave(context, ref)) await session.jumpToLine(lineId, at.node);
     }
 
-    // 상자는 괄호 맨 위 역 아래 칸에 놓이므로 그 칸의 줄기를 긋는다. 바로 위 줄(접힌 줄 머리 등)과 상관없이 괄호의 맨 위 역으로 칸을 찾는다.
+    // 상자가 놓인 칸의 줄기를 긋는다. 바로 위 줄(접힌 줄 머리 등)이 아니라 목록에서 상자 위 가장 가까운 역 줄로 칸을 찾고,
+    // 첫 역 앞·끝 역 뒤 열람 전용 역 괄호면 끝 너머 줄기로 잇는다([TrunkStyle.notice]).
     // 접힌 선형 안 상자는 그 선형의 칸이고, 맨 위가 붙는 역이면 머리 쪽 칸이다 (DESIGN §8.3)
     final style = trunk;
     final top = line.top.seq;
@@ -1635,18 +1688,8 @@ class _NoticeTile extends ConsumerWidget {
       final rows = (style.fold.fold.frame ?? style.fold.fold.rows).rows;
       final at = rows.indexWhere((row) => row.seq == top);
       gap = at >= 0 ? at : null;
-    } else {
-      final at = style.state.visible.indexWhere((row) => row.seq == top);
-      gap = at >= 0
-          ? at
-          : switch (prev) {
-              StopLine(:final index) => index,
-              BranchLine(:final gap) => gap,
-              EndLine(:final gap) => gap,
-              _ => null,
-            };
     }
-    final piece = gap == null ? null : trunk.gap(gap);
+    final piece = style is FoldTrunk ? (gap == null ? null : trunk.gap(gap)) : style.notice(line, prev: prev);
     return CustomPaint(
       painter: foldPaint(context, line, PlainPainter(above: piece, below: piece, lanes: line.lanes, laneStyle: laneStyleOf(tokens))),
       child: Padding(

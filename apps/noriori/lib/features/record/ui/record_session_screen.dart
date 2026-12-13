@@ -10,11 +10,12 @@ import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/marquee_text.dart';
 import '../../../app/widgets/pills.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_session_controller.dart';
+import 'fold_view.dart';
 import 'one_way_bubble.dart';
 import 'session_date.dart';
-import 'fold_view.dart';
 import 'session_lines.dart';
 import 'session_painters.dart';
 import 'session_save_bar.dart';
@@ -375,7 +376,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
             else if (stuck)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
-                child: Text(t.nonePickable, style: text.bodySmall),
+                child: Text(noWidow(t.nonePickable), style: text.bodySmall),
               ),
             Expanded(
               // 긴 노선은 손잡이를 끌어 이동한다. 도쿄에서 오사카까지 약 9,000dp다 (DESIGN §8 역 찾기)
@@ -515,7 +516,7 @@ class _TempNotice extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
-              t.tempNotice,
+              noWidow(t.tempNotice),
               textAlign: TextAlign.center,
               style: text.bodySmall?.copyWith(color: tokens.textMuted),
             ),

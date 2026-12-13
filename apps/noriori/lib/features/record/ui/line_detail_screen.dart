@@ -358,7 +358,8 @@ class _Header extends ConsumerWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              Flexible(
+              // 끝 역도 칸 반을 다 쓴다. Flexible이면 글 폭만큼만 차지해 짧은 이름이 오른쪽 끝이 아니라 가운데 가까이에서 시작했다
+              Expanded(
                 child: Text(
                   noWidow(names[strip.endNode] ?? ''),
                   style: text.labelSmall,
@@ -446,6 +447,9 @@ class _ScoreRow extends StatelessWidget {
 }
 
 /// 역 한 줄. 점을 누르면 방문이 바뀐다.
+/// 역 줄 첫 줄의 높이(역 점·이름·km를 이 높이 가운데에 맞춘다)
+const _rowHeight = 48.0;
+
 class _StopRow extends StatelessWidget {
   const _StopRow({
     required this.stop,
@@ -481,8 +485,11 @@ class _StopRow extends StatelessWidget {
         belowWidth: below == null ? 0 : _stemWidth(below!),
         ring: color,
         fill: mark == StationMark.stepped ? tokens.lineRidden : tokens.surface,
+        // 역 점·이름·km는 첫 줄(높이 48) 가운데에 맞춘다. 이어짐 단추가 다음 줄로 접혀도 km가 아래로 밀리지 않는다
+        nodeY: _rowHeight / 2,
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(
             button: true,
@@ -490,7 +497,7 @@ class _StopRow extends StatelessWidget {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: onNode,
-              child: const SizedBox(width: lineStemColumn, height: 48),
+              child: const SizedBox(width: lineStemColumn, height: _rowHeight),
             ),
           ),
           Expanded(
@@ -498,15 +505,29 @@ class _StopRow extends StatelessWidget {
               spacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(
-                  noWidow(name),
-                  // 긴 로마자 낱말은 낱말 가운데서 끊지 않게 줄인다 (fitLongWord)
-                  style: fitLongWord(context, name, text.bodyLarge?.copyWith(color: stop.gone ? tokens.textClosed : tokens.text), box.maxWidth),
+                // 한 줄 이름도 첫 줄 높이(48)의 가운데에 둔다
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: _rowHeight),
+                  child: Align(
+                    widthFactor: 1,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      noWidow(name),
+                      // 긴 로마자 낱말은 낱말 가운데서 끊지 않게 줄인다 (fitLongWord)
+                      style: fitLongWord(context, name, text.bodyLarge?.copyWith(color: stop.gone ? tokens.textClosed : tokens.text), box.maxWidth),
+                    ),
+                  ),
                 ),
                 for (final other in stop.others)
                   Consumer(
                     builder: (context, ref, _) => TextButton(
                       onPressed: () => onRoute(other),
+                      // 왼쪽 안쪽 여백을 없애 다음 줄로 접힌 단추 글이 역 이름 칸 왼쪽 끝에 맞는다. 눌림 영역은 높이 48 그대로다
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsetsDirectional.only(end: 8),
+                        minimumSize: const Size(48, _rowHeight),
+                        alignment: AlignmentDirectional.centerStart,
+                      ),
                       // 계통 이름의 「~」 뒤에서 줄을 바꿀 수 있게 한다. 영어 이름은 그 자리 말고는 끊을 곳이 없어 「Hamayoshid/a」처럼 낱말 가운데서 끊겼다 (기기 순회 2026-11-26)
                       child: Text(noWidow(t.joinsTo(name: (ref.watch(nameBookProvider).routes[other] ?? other).replaceAllMapped(RegExp('[~～〜]'), (m) => '${m[0]}\u200B')))),
                     ),
@@ -515,7 +536,9 @@ class _StopRow extends StatelessWidget {
             )),
           ),
           if (stop.kmCum != null)
-            Padding(
+            Container(
+              constraints: const BoxConstraints(minHeight: _rowHeight),
+              alignment: AlignmentDirectional.centerEnd,
               padding: const EdgeInsets.only(left: 8, right: 16),
               child: Text(
                 // 営業キロ를 몰라 추정한 역은 숫자 뒤에 `?` (54.1?, DESIGN §4.5)

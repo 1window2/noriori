@@ -26,15 +26,60 @@ List<String> _lines(String text, double width, Locale locale) {
 
 /// 마지막 줄 한 글자 막기 (10회차 화면 순회 F4 2026-12-07)
 void main() {
-  test('영어는 그대로이고, 한국어·일본어도 이음표를 빼면 원래 글이다', () {
-    for (final text in ['Nagoya City Tram Atsuta Line (Atsuta-ekimae)', '2 stops', '+3 stops', 'Shin-Hamamatsu (old)']) {
-      expect(noWidow(text), text);
-    }
-    for (final text in ['도쿄메트로 치요다선', '신하마마츠(구) 3역', '~1965 폐지 · 아이카와~카타야마즈모토마치 지도에 없음', 'たばたしんごうじょう', '東京メトロ有楽町線', '+3駅']) {
+  test('이음표·줄 안 바뀌는 빈칸을 빼면 영어·한국어·일본어 모두 원래 글이다', () {
+    for (final text in [
+      'Nagoya City Tram Atsuta Line (Atsuta-ekimae)', '2 stops', '+3 stops', 'Shin-Hamamatsu (old)', '12.3 km', '1-chome', '0% → 40%',
+      '도쿄메트로 치요다선', '신하마마츠(구) 3역', '~1965 폐지 · 아이카와~카타야마즈모토마치 지도에 없음', 'たばたしんごうじょう', '東京メトロ有楽町線', '+3駅']) {
       expect(_plain(noWidow(text)), text);
     }
     // 금칙은 그대로 들어 있다
     expect(noWidow('たばたしんごうじょう'), contains('じ⁠ょ'));
+  });
+
+  test('영어도 마지막 짧은 낱말이 홀로 남지 않고, 긴 덩어리는 만들지 않는다', () {
+    expect(noWidow('Opened 1968 on the Keikyu Main Line'), endsWith('Main\u00A0Line'));
+    expect(noWidow('Tap a station to pick'), endsWith('to\u00A0pick'));
+    // 마지막 낱말이 길거나 두 낱말이 길면 묶지 않는다(좁은 칸에서 낱말 가운데가 끊기지 않게)
+    expect(noWidow('Suspended 2011~'), 'Suspended 2011~');
+    expect(noWidow('Nagoya City Tram Atsuta Line (Atsuta-ekimae)'), 'Nagoya City Tram Atsuta Line (Atsuta-ekimae)');
+    expect(noWidow('Shinkansen'), 'Shinkansen');
+    // 문단마다 따로 묶는다
+    expect(noWidow('Pick a stop\nthen save it'), 'Pick a\u00A0stop\nthen save\u00A0it');
+  });
+
+  test('영어 수와 단위·丁目·퍼센트 화살표는 줄이 갈리지 않는다', () {
+    expect(noWidow('Shinagawa to Yokohama 22.0 km total'), contains('22.0\u00A0km'));
+    expect(noWidow('Pick 3 stops more on this line'), contains('3\u00A0stops'));
+    expect(noWidow('1 stop left on this long line'), contains('1\u00A0stop'));
+    expect(noWidow('Ginza 4-chome crossing station'), contains('4-\u2060chome'));
+    expect(noWidow('Ginza 4- chome crossing station'), contains('4-\u2060chome'));
+    expect(noWidow('Progress 0% → 40% after this ride'), contains('0%\u00A0→\u00A040%'));
+    expect(noWidow('0%→40% 진행'), contains('0%\u2060→\u206040%'));
+    // 단위 앞이 수가 아니면 그대로다
+    expect(noWidow('Look at the km column today'), startsWith('Look at the km'));
+  });
+
+  test('가운뎃점 「·」도 줄머리에 오지 않는다', () {
+    expect(noWidow('東海道線·山手線'), contains('\u2060·'));
+    expect(kinsoku('A·B'), 'A\u2060·B');
+    expect(kinsoku('A・B'), 'A\u2060・B');
+  });
+
+  testWidgets('영어 글은 좁은 폭에서도 마지막 줄이 한 낱말만 남지 않는다', (tester) async {
+    const samples = ['Recorded as part of the Keikyu Main Line', 'Tap a closed station to see why it is out', 'Suspended section of the line'];
+    var rawWidows = 0;
+    for (final text in samples) {
+      final shown = noWidow(text);
+      // 시험 글꼴은 글자마다 글자 크기(14) 폭이다. 묶인 끝 덩어리(최대 14자)보다 넓은 폭부터 한 줄에 다 드는 폭까지
+      for (var width = 14.0 * 15; width <= text.length * 14.0 + 14; width++) {
+        final lines = _lines(shown, width, const Locale('en'));
+        expect(lines.join(), text, reason: '$text @ $width');
+        if (lines.length > 1) expect(lines.last.trim().split(' ').length, greaterThanOrEqualTo(2), reason: '$text @ $width: ${lines.join(' / ')}');
+        final raw = _lines(text, width, const Locale('en'));
+        if (raw.length > 1 && raw.last.trim().split(' ').length < 2) rawWidows++;
+      }
+    }
+    expect(rawWidows, greaterThan(0));
   });
 
   test('수와 단위는 붙는다', () {

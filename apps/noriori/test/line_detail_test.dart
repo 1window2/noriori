@@ -1461,6 +1461,52 @@ void main() {
       expect((await tester.runAsync(rig.rides))!.where((r) => !r.isDeleted), isEmpty);
     });
 
+    testWidgets('끝 역 이름은 칸 반을 다 써 오른쪽 끝에 붙고, 접힌 이어짐 단추는 역 이름 왼쪽 끝에 맞으며 km는 첫 줄에 남는다', skip: _skip != null, (tester) async {
+      // 좁은 폭·큰 글자로 이어짐 단추가 다음 줄로 접히게 한다
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await show(tester);
+      tester.view.physicalSize = const Size(320 * 3, 2532);
+      await _frames(tester, 10);
+      expect(tester.takeException(), isNull);
+      // 진행 막대 아래 양 끝 역: 둘 다 Expanded라 폭이 같고, 끝 역 글은 오른쪽 맞춤이다
+      final ends = find.byWidgetPredicate((w) => w is Text && w.maxLines == 2 && w.overflow == TextOverflow.ellipsis);
+      final start = tester.getRect(ends.at(0)), end = tester.getRect(ends.at(1));
+      expect((tester.widget<Text>(ends.at(1))).textAlign, TextAlign.end);
+      expect(end.width, closeTo(start.width, 0.5));
+      expect(end.left, greaterThan(160));
+      // 역 줄: 이어짐 단추가 있는 줄(남부선 尻手의 지선)이 보일 때까지 내린다
+      final wraps = find.ancestor(of: find.byType(TextButton), matching: find.byType(Wrap));
+      for (var step = 0; step < 40 && wraps.evaluate().isEmpty; step++) {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -300), warnIfMissed: false);
+        await _frames(tester, 3);
+      }
+      expect(wraps, findsWidgets);
+      var wrapped = 0;
+      for (final wrap in wraps.evaluate()) {
+        final texts = find.descendant(of: find.byWidget(wrap.widget), matching: find.byType(Text));
+        final name = tester.getRect(texts.first);
+        for (final button in find.descendant(of: find.byWidget(wrap.widget), matching: find.byType(TextButton)).evaluate()) {
+          final box = tester.getRect(find.byWidget(button.widget));
+          final label = tester.getRect(find.descendant(of: find.byWidget(button.widget), matching: find.byType(Text)));
+          // 왼쪽 안쪽 여백이 없고 눌림 높이는 48 이상이다
+          expect(label.left, closeTo(box.left, 0.5));
+          expect(box.height, greaterThanOrEqualTo(48));
+          if (box.top > name.top + 1) {
+            wrapped++;
+            expect(box.left, closeTo(name.left, 0.5), reason: '접힌 단추는 역 이름 칸 왼쪽 끝');
+          }
+        }
+        // km는 역 줄 첫 줄(48) 가운데다. 단추가 접혀 줄이 높아져도 아래로 밀리지 않는다
+        final row = find.ancestor(of: find.byWidget(wrap.widget), matching: find.byType(Row)).first;
+        final km = find.descendant(of: row, matching: find.byWidgetPredicate((w) => w is Text && RegExp(r'^\d+\.\d\??$').hasMatch(w.data ?? '')));
+        if (km.evaluate().isNotEmpty) {
+          expect(tester.getCenter(km).dy - tester.getRect(row).top, closeTo(24, 1));
+        }
+      }
+      expect(wrapped, greaterThan(0), reason: '시험이 접힌 단추를 실제로 지난다');
+    });
+
     testWidgets('머리에 큰 %, 현행·역대, 구간 km가 나온다', skip: _skip != null, (tester) async {
       await show(tester);
       expect(find.text('현재 구간'), findsOneWidget);

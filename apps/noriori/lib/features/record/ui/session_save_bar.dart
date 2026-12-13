@@ -8,6 +8,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/summary_actions.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
@@ -199,19 +200,19 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(title, style: text.labelLarge),
-                        if (from != null && to == null) Text(t.pickTo, style: text.bodySmall),
+                        Text(noWidow(title), style: text.labelLarge),
+                        if (from != null && to == null) Text(noWidow(t.pickTo), style: text.bodySmall),
                         if (state.split.isNotEmpty)
                           Text(
-                            [
+                            noWidow([
                               for (final part in state.split)
                                 '${ref.watch(nameBookOnProvider(state.day)).lines[part.lineId] ?? part.lineId} ${kmLabel(part.meters)} km',
-                            ].join(' · '),
+                            ].join(' · ')),
                             style: text.bodySmall,
                           ),
-                        if (detail != null) Text(detail, style: text.bodySmall),
-                        if (to != null) Text(t.repick, style: text.bodySmall),
-                        if (unsure) Text(t.maybeHint, style: text.bodySmall),
+                        if (detail != null) Text(noWidow(detail), style: text.bodySmall),
+                        if (to != null) Text(noWidow(t.repick), style: text.bodySmall),
+                        if (unsure) Text(noWidow(t.maybeHint), style: text.bodySmall),
                       ],
                     ),
                 actions: [

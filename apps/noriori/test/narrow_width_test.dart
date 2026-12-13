@@ -4,6 +4,7 @@ import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/fit_within.dart';
 import 'package:noriori/app/widgets/line_strip_bar.dart';
 import 'package:noriori/app/widgets/meter.dart';
+import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/record/ui/one_way_bubble.dart';
 import 'package:noriori/features/record/ui/switchback_mark.dart';
 import 'package:noriori/i18n/strings.g.dart';
@@ -51,7 +52,7 @@ void main() {
       await tester.tap(find.byType(SwitchbackMark));
       await tester.pump();
       expect(tester.takeException(), isNull);
-      final bubble = tester.getRect(find.ancestor(of: find.text('방향을 바꿔 이어 갑니다'), matching: find.byType(Container)).first);
+      final bubble = tester.getRect(find.ancestor(of: find.text(noWidow('방향을 바꿔 이어 갑니다')), matching: find.byType(Container)).first);
       expect(bubble.left, greaterThanOrEqualTo(8 - 0.01));
       expect(bubble.right, lessThanOrEqualTo(width - 8 + 0.01));
       expect(bubble.width, width >= 296 ? 280 : width - 16);
