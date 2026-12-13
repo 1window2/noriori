@@ -13,7 +13,7 @@ final class NoticeTone {
 
 /// 색 토큰 (DESIGN §7.1). 지도 스타일 JSON도 이 값에서 만든다.
 ///
-/// 파랑과 빨강은 탄 구간과 기록 동작에만 쓴다. 나머지는 종이와 먹이다.
+/// 파랑과 빨강은 탄 구간과 기록 동작에만 쓴다. 녹색은 지도의 JR 탄 구간에만 쓴다. 나머지는 종이와 먹이다.
 @immutable
 final class AppTokens extends ThemeExtension<AppTokens> {
   const AppTokens({
@@ -31,6 +31,7 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     required this.selectorGone,
     required this.walkTransfer,
     required this.lineRidden,
+    required this.lineRiddenJr,
     required this.lineRiddenSoft,
     required this.lineClosedRidden,
     required this.onAccent,
@@ -62,6 +63,7 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     selectorGone: Color(0xFFE3E6E0),
     walkTransfer: Color(0xFFD2691E),
     lineRidden: Color(0xFF1F6FEB),
+    lineRiddenJr: Color(0xFF00873C),
     lineRiddenSoft: Color(0xFFBFD6F8),
     lineClosedRidden: Color(0xFFC8352B),
     onAccent: Color(0xFFFFFFFF),
@@ -93,6 +95,7 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     selectorGone: Color(0xFF2F3530),
     walkTransfer: Color(0xFFFF9A4D),
     lineRidden: Color(0xFF5AA2FF),
+    lineRiddenJr: Color(0xFF34B868),
     lineRiddenSoft: Color(0xFF27476F),
     lineClosedRidden: Color(0xFFFF6B60),
     onAccent: Color(0xFF0B1320),
@@ -135,6 +138,10 @@ final class AppTokens extends ThemeExtension<AppTokens> {
   /// 지도에서 다른 역 사이의 간접 환승(徒歩連絡)을 잇는 점선 (DESIGN §7.1·§7.5)
   final Color walkTransfer;
   final Color lineRidden;
+
+  /// 지도에서만 쓰는 JR·国鉄의 탄 구간과 점 (DESIGN §7.1·§7.2). 땅과의 대비는 파랑([lineRidden])과 같다(라이트 4.08, 다크 7.02).
+  /// 진행률 막대·목록·통계·히트맵과 화면의 강조는 회사와 상관없이 늘 파랑이다
+  final Color lineRiddenJr;
 
   /// 이미 탄 구간. 지금 고르는 구간([lineRidden])과 구분한다.
   final Color lineRiddenSoft;

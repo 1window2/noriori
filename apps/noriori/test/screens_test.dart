@@ -341,8 +341,8 @@ void main() {
         for (final id in [
           stationLayer,
           stationClosedLayer,
-          stationPassedLayer,
-          stationSteppedLayer,
+          ...markLayers(stationMarkBase),
+          ...stationSplitLayers,
           stationNameLayer,
           markerLayer,
           markerRiddenLayer,
@@ -359,7 +359,7 @@ void main() {
       final layers = (style['layers']! as List<Object?>).cast<Map<String, Object?>>();
       final land = layers.first['paint']! as Map<String, Object?>;
       expect(land['background-color'], '#14171c');
-      expect(layers.map((l) => l['id']), containsAll([riddenCurrentLayer, riddenClosedLayer]));
+      expect(layers.map((l) => l['id']), containsAll([...riddenCurrentLayers, riddenClosedLayer]));
     });
   });
 

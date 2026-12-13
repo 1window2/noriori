@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/theme/tokens.dart';
 import 'package:noriori/features/map/map_style.dart';
+import 'package:noriori_core/noriori_core.dart' show MarkPaint, StationMark, StationPaints;
 
 /// 환승역의 통합 노드·승강장 노드·연결선 (DESIGN §7.5).
 void main() {
@@ -45,7 +46,7 @@ void main() {
     final name = layers[indexOf(hubNameLayer)];
     expect(name['filter'], equals(transferFilter(showClosed: true, names: true)));
     expect((name['paint'] as Map)['text-opacity'], isNotNull);
-    expect((layers[indexOf(hubSteppedLayer)]['paint'] as Map)['circle-opacity'], isNotNull);
+    expect((layers[indexOf(markLayer(hubMarkBase, StationMark.stepped, 'jr'))]['paint'] as Map)['circle-opacity'], isNotNull);
   });
 
   test('환승역 배치에 들어간 역(sh)은 기존 역 점과 이름에서 빠진다', () {
@@ -55,17 +56,30 @@ void main() {
 }
 
 void markTests() {
-  test('환승역의 탄 표시는 노드 id로 고르고 통합 노드 위에 그린다', () {
-    expect(transferMarkFilter(const {}, showClosed: true), anyElement(equals(['==', ['get', 'node'], ''])));
-    expect(
-      transferMarkFilter(const {'n_b', 'n_a'}, showClosed: false),
-      anyElement(equals(['match', ['get', 'node'], ['n_a', 'n_b'], true, false])),
+  test('환승역의 탄 표시는 통합 노드(sh)와 승강장 노드(node)로 고르고 그 위에 그린다', () {
+    const paints = StationPaints(
+      hubs: {'sh_b': MarkPaint(StationMark.passed, jr: StationMark.passed), 'sh_a': MarkPaint(StationMark.passed, jr: StationMark.passed)},
+      platforms: {'n_a': MarkPaint(StationMark.stepped, other: StationMark.stepped)},
     );
+    final filters = markFilters(paints, showClosed: true);
+    expect(filters[markLayer(hubMarkBase, StationMark.passed, 'jr')], [
+      'all',
+      ['all', ['==', ['get', 'closed'], 0], ['match', ['get', 'sh'], ['sh_a', 'sh_b'], true, false]],
+    ]);
+    expect(filters[markLayer(platformMarkBase, StationMark.stepped, 'other')], [
+      'all',
+      ['all', ['==', ['get', 'closed'], 0], ['match', ['get', 'node'], ['n_a'], true, false]],
+    ]);
     final layers = [
       for (final layer in (jsonDecode(railStyle(tiles: 'rail.pmtiles', tokens: AppTokens.light)) as Map)['layers'] as List)
         (layer as Map)['id'],
     ];
-    expect(layers.indexOf(hubSteppedLayer), greaterThan(layers.indexOf(hubNodeLayer)));
-    expect(layers.indexOf(platformSteppedLayer), greaterThan(layers.indexOf(platformLayer)));
+    for (final id in [...markLayers(hubMarkBase), ...hubSplitLayers]) {
+      expect(layers.indexOf(id), greaterThan(layers.indexOf(hubNodeLayer)), reason: id);
+      expect(layers.indexOf(id), lessThan(layers.indexOf(hubNameLayer)), reason: id);
+    }
+    for (final id in markLayers(platformMarkBase)) {
+      expect(layers.indexOf(id), greaterThan(layers.indexOf(platformLayer)), reason: id);
+    }
   });
 }

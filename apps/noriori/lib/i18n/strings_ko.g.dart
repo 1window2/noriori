@@ -273,6 +273,57 @@ class Translations$map$ko {
 
 	/// ko: '도도부현'
 	String get heat => '도도부현';
+
+	/// ko: '범례'
+	String get legend => '범례';
+
+	/// ko: '노선'
+	String get legendLines => '노선';
+
+	/// ko: '역'
+	String get legendStations => '역';
+
+	/// ko: '그 밖'
+	String get legendOther => '그 밖';
+
+	/// ko: '표시 꺼짐'
+	String get legendOff => '표시 꺼짐';
+
+	/// ko: '탄 구간 · JR·국철'
+	String get legendRiddenJr => '탄 구간 · JR·국철';
+
+	/// ko: '탄 구간 · 그 밖'
+	String get legendRiddenOther => '탄 구간 · 그 밖';
+
+	/// ko: '안 탄 구간'
+	String get legendUnridden => '안 탄 구간';
+
+	/// ko: '지나간 역'
+	String get legendPassed => '지나간 역';
+
+	/// ko: '승하차·방문한 역'
+	String get legendStepped => '승하차·방문한 역';
+
+	/// ko: '환승역'
+	String get legendTransfer => '환승역';
+
+	/// ko: 'JR·그 밖 함께 탄 역'
+	String get legendMixed => 'JR·그 밖 함께 탄 역';
+
+	/// ko: '탄 폐선'
+	String get legendClosedRidden => '탄 폐선';
+
+	/// ko: '안 탄 폐선'
+	String get legendClosedUnridden => '안 탄 폐선';
+
+	/// ko: '위치 미확인 폐선'
+	String get legendClosedUnknown => '위치 미확인 폐선';
+
+	/// ko: '도보 환승'
+	String get legendWalk => '도보 환승';
+
+	/// ko: '도도부현 탄 비율'
+	String get legendHeat => '도도부현 탄 비율';
 }
 
 // Path: record
@@ -2395,6 +2446,23 @@ extension on Translations {
 			'map.year' => '연도',
 			'map.yearHint' => '그해까지 탄 구간만 색 표시',
 			'map.heat' => '도도부현',
+			'map.legend' => '범례',
+			'map.legendLines' => '노선',
+			'map.legendStations' => '역',
+			'map.legendOther' => '그 밖',
+			'map.legendOff' => '표시 꺼짐',
+			'map.legendRiddenJr' => '탄 구간 · JR·국철',
+			'map.legendRiddenOther' => '탄 구간 · 그 밖',
+			'map.legendUnridden' => '안 탄 구간',
+			'map.legendPassed' => '지나간 역',
+			'map.legendStepped' => '승하차·방문한 역',
+			'map.legendTransfer' => '환승역',
+			'map.legendMixed' => 'JR·그 밖 함께 탄 역',
+			'map.legendClosedRidden' => '탄 폐선',
+			'map.legendClosedUnridden' => '안 탄 폐선',
+			'map.legendClosedUnknown' => '위치 미확인 폐선',
+			'map.legendWalk' => '도보 환승',
+			'map.legendHeat' => '도도부현 탄 비율',
 			'record.viaService' => ({required Object name}) => '${name} 탑승',
 			'record.empty' => '기록 없음',
 			'record.emptyHint' => '노선별 목록이나 검색에서 첫 탑승 기록',
@@ -2850,6 +2918,8 @@ extension on Translations {
 			'remaining.entry' => '추천 보기',
 			'remaining.shortest' => '곧 완주',
 			'remaining.near' => '가까운 곳',
+			_ => null,
+		} ?? switch (path) {
 			'remaining.operators' => '회사별',
 			'remaining.empty' => '남은 구간 없음',
 			'remaining.nearDenied' => '위치 사용 불가 · 설정에서 권한 허용 필요',
@@ -2867,8 +2937,6 @@ extension on Translations {
 			'news.lineReopened' => ({required Object line, required Object km}) => '${line} ${km} km 개업 · 완주 해제',
 			'news.rideDistance' => ({required Object line, required Object before, required Object after}) => '${line} 기록 거리: ${before} km → ${after} km',
 			'news.rideReview' => ({required Object line}) => '${line} 기록 확인 필요',
-			_ => null,
-		} ?? switch (path) {
 			'journey.title' => '여러 노선 한 번에 기록',
 			'journey.hint' => '출발역과 도착역을 고르면 경로를 찾아 여정으로 기록',
 			'journey.from' => '출발',

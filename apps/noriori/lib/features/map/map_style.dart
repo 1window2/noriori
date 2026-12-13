@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:ui' show Color;
 
+import 'package:noriori_core/noriori_core.dart' show MarkPaint, StationMark, StationPaints;
+
 import '../../app/theme/tokens.dart';
 import '../../i18n/strings.g.dart';
 
@@ -130,22 +132,6 @@ List<Object> stationFilter({required bool closed, Set<int>? ridden, int? year}) 
         if (ridden.isEmpty) ['==', ['get', 'g'], -1] else _matchInts('g', ridden),
     ];
 
-/// 지도 점의 상태를 고르는 필터. 비면 아무것도 고르지 않는다.
-List<Object> markFilter(Set<int> groups, {required bool showClosed}) => [
-      'all',
-      // 환승역의 탄 표시는 통합 노드와 탄 노선의 승강장 노드에 따로 그린다 (§7.5)
-      ['!', ['has', 'sh']],
-      if (groups.isEmpty) ['==', ['get', 'g'], -1] else _matchInts('g', groups),
-      if (!showClosed) ['==', ['get', 'closed'], 0],
-    ];
-
-/// 환승역의 탄 표시. 통합 노드 자리와 승강장 노드 자리에 노드마다 점이 있어 [nodes]로 고른다 (§7.5).
-List<Object> transferMarkFilter(Set<String> nodes, {required bool showClosed}) => [
-      'all',
-      if (nodes.isEmpty) ['==', ['get', 'node'], ''] else ['match', ['get', 'node'], nodes.toList()..sort(), true, false],
-      if (!showClosed) ['==', ['get', 'closed'], 0],
-    ];
-
 /// 위치 미확인 표식. 비면 아무것도 고르지 않는다.
 List<Object> markerFilter(Set<int> ids) =>
     ids.isEmpty ? ['==', ['get', 'm'], -1] : _matchInts('m', ids);
@@ -208,7 +194,13 @@ const railLayer = 'rail';
 /// 단독 보기의 미승 현행선을 굵게 덧그리는 층. 단독 보기가 아니면 아무것도 고르지 않는다
 const railSoloLayer = 'rail-solo';
 const railClosedLayer = 'rail-closed';
-const riddenCurrentLayer = 'rail-ridden';
+
+/// 지금 달리는 탄 선. JR·国鉄은 녹색 층, 그 밖의 회사는 파랑 층이고 녹색이 늘 위다 (DESIGN §7.2)
+const riddenOtherLayer = 'rail-ridden-other';
+const riddenJrLayer = 'rail-ridden-jr';
+
+/// 아래에서 위로.
+const riddenCurrentLayers = [riddenOtherLayer, riddenJrLayer];
 const riddenClosedLayer = 'rail-closed-ridden';
 
 /// OSM 파일의 같은 층. 선로가 두 파일로 나뉘어도 칠하기와 표시는 한 벌이다.
@@ -273,8 +265,6 @@ Map<String, Object> soloLabelsGeoJson(
 /// 노선 단독 보기의 역 이름 층. 단독 보기가 아니면 아무것도 고르지 않고 꺼 둔다 (10-2회차 A2)
 const stationSoloNameLayer = 'station-name-solo';
 const stationClosedLayer = 'station-closed';
-const stationPassedLayer = 'station-passed';
-const stationSteppedLayer = 'station-stepped';
 
 /// 환승역 (DESIGN §7.5). 통합 노드는 늘 보이고 승강장 노드와 연결선은 많이 확대한 뒤부터다.
 const hubNodeLayer = 'hubnode';
@@ -289,10 +279,124 @@ const platformLayer = 'platform';
 const spokeLayer = 'spoke';
 const walkLayer = 'walk';
 const platformMinZoom = 13.0;
-const platformPassedLayer = 'platform-passed';
-const platformSteppedLayer = 'platform-stepped';
-const hubPassedLayer = 'hubnode-passed';
-const hubSteppedLayer = 'hubnode-stepped';
+
+/// 탄 점의 갈래. 아래에서 위로 쌓는다: 폐선(빨강), 그 밖(파랑), JR(녹색) (DESIGN §5.3·§7.2)
+const markTones = ['closed', 'other', 'jr'];
+
+/// 점의 두 상태. 지나감은 뚫린 원, 밟음(승하차·방문)은 꽉 찬 원이다.
+const markStates = [StationMark.passed, StationMark.stepped];
+
+/// 탄 점 층의 바탕. 일반 역(타일 `station`, 열쇠 `g`), 환승역의 통합 노드(`hubnode`, `sh`), 승강장 노드(`platformmark`, `node`)
+const stationMarkBase = 'station';
+const hubMarkBase = 'hubnode';
+const platformMarkBase = 'platform';
+
+/// 탄 점 층 하나의 이름. `station-passed-jr`처럼 바탕·상태·갈래다
+String markLayer(String base, StationMark state, String tone) => '$base-${state.name}-$tone';
+
+/// 바탕 하나의 탄 점 층 여섯. 아래에서 위로다
+List<String> markLayers(String base) => [
+      for (final state in markStates)
+        for (final tone in markTones) markLayer(base, state, tone),
+    ];
+
+/// 반반 표식의 네 꼴. 앞 글자가 왼쪽(JR 녹색), 뒤 글자가 오른쪽(그 밖 파랑)이고 r은 뚫린 반쪽(지나감), d는 꽉 찬 반쪽(밟음)이다
+const splitCodes = ['rr', 'rd', 'dr', 'dd'];
+
+/// 반반 표식 층. 일반 역은 `station-split-*`, 환승역은 `hub-split-*`다
+String stationSplitLayer(String code) => 'station-split-$code';
+String hubSplitLayer(String code) => 'hub-split-$code';
+List<String> get stationSplitLayers => [for (final code in splitCodes) stationSplitLayer(code)];
+List<String> get hubSplitLayers => [for (final code in splitCodes) hubSplitLayer(code)];
+
+/// 그 칠의 반반 꼴.
+String splitCode(MarkPaint paint) =>
+    '${paint.jr == StationMark.stepped ? 'd' : 'r'}${paint.other == StationMark.stepped ? 'd' : 'r'}';
+
+/// 반반 표식 그림의 크기 하나(dp). 그림은 화면이 띄울 때마다 토큰 색으로 그린다(map_home_screen의 _addMarkerImages).
+typedef SplitTier = ({double radius, double stroke});
+
+/// 크기는 둘이다. 한 그림을 넓은 배율에 걸쳐 늘이면 테 굵기가 함께 늘어 원과 어긋난다.
+/// 통합 노드는 원 반지름 z9 2.8 → z14 7, 테 2. 일반 역은 z9 2 → z14 5, 테 1.5다
+const hubSplitTiers = (small: (radius: 4.0, stroke: 2.0), large: (radius: 7.0, stroke: 2.0));
+const stationSplitTiers = (small: (radius: 3.0, stroke: 1.5), large: (radius: 5.0, stroke: 1.5));
+
+/// 큰 그림으로 바꾸는 배율. 그림 고르기(`icon-image`)는 타일 배율(정수)에서 정해지므로 정수에 둔다.
+const splitTierZoom = 12.0;
+
+/// 반반 표식 그림의 이름. [kind]는 `hub`·`station`이다
+String splitImage(String kind, String code, {required bool large}) => 'split-$kind-${large ? 'l' : 's'}-$code';
+
+/// 지도에 띄울 반반 표식 그림 전부: 이름, 크기, 반쪽마다 꽉 찼는가(왼쪽 JR, 오른쪽 그 밖).
+Iterable<({String name, SplitTier tier, bool leftSolid, bool rightSolid})> splitImages() sync* {
+  for (final (kind, tiers) in [('hub', hubSplitTiers), ('station', stationSplitTiers)]) {
+    for (final (large, tier) in [(false, tiers.small), (true, tiers.large)]) {
+      for (final code in splitCodes) {
+        yield (name: splitImage(kind, code, large: large), tier: tier, leftSolid: code[0] == 'd', rightSolid: code[1] == 'd');
+      }
+    }
+  }
+}
+
+/// 열쇠 [key]의 값이 [values]에 드는 점. 문자열 열쇠다.
+List<Object> _matchStrings(String key, Set<String> values) => ['match', ['get', key], values.toList()..sort(), true, false];
+
+/// 탄 점 층 하나의 필터. [live]는 지금 역(`closed` 0) 가운데, [closed]는 폐역(`closed` 1) 가운데 칠할 열쇠다.
+/// 둘 다 비면 아무것도 고르지 않는다. 일반 역 층은 환승역 배치에 든 역(`sh`)을 뺀다 (§7.5)
+List<Object> _paintFilter<K>(Set<K> live, Set<K> closed, List<Object> Function(Set<K>) match, {bool station = false}) {
+  final parts = [
+    if (live.isNotEmpty) ['all', ['==', ['get', 'closed'], 0], match(live)],
+    if (closed.isNotEmpty) ['all', ['==', ['get', 'closed'], 1], match(closed)],
+  ];
+  return [
+    'all',
+    if (station) ['!', ['has', 'sh']],
+    if (parts.isEmpty) ['==', ['get', 'closed'], -1] else if (parts.length == 1) parts.single else ['any', ...parts],
+  ];
+}
+
+/// 탄 점 층마다의 필터. 열쇠는 꼬리(`-osm`) 없는 층 이름이다 (DESIGN §5.3·§7.2).
+///
+/// - 점 자체가 폐역이면 갈래와 상관없이 폐선 층(빨강)이다. 폐선을 끄면 그리지 않는다.
+/// - 지금 역은 칠의 갈래대로 JR(녹색)·그 밖(파랑) 원, 둘 다면 반반 표식이다. 승강장 노드는 반반이 없다.
+/// - 지금 역인데 폐선만 탔으면 폐선을 켰을 때만 빨강이고, 끄면 칠하지 않는다.
+Map<String, List<Object>> markFilters(StationPaints paints, {required bool showClosed}) {
+  final out = <String, List<Object>>{};
+  void place<K>(String base, String? Function(String code)? split, Map<K, MarkPaint> map, List<Object> Function(Set<K>) match, {bool station = false}) {
+    final live = {for (final id in markLayers(base)) id: <K>{}};
+    final shut = {for (final state in markStates) state: <K>{}};
+    final halves = {for (final code in splitCodes) code: <K>{}};
+    for (final MapEntry(key: key, value: paint) in map.entries) {
+      shut[paint.state]!.add(key);
+      if (paint.closedOnly) {
+        if (showClosed) live[markLayer(base, paint.state, 'closed')]!.add(key);
+      } else if (paint.split && split != null) {
+        halves[splitCode(paint)]!.add(key);
+      } else {
+        live[markLayer(base, paint.state, paint.jr != null ? 'jr' : 'other')]!.add(key);
+      }
+    }
+    for (final state in markStates) {
+      for (final tone in markTones) {
+        final id = markLayer(base, state, tone);
+        out[id] = _paintFilter(live[id]!, tone == 'closed' && showClosed ? shut[state]! : <K>{}, match, station: station);
+      }
+    }
+    if (split != null) {
+      for (final code in splitCodes) {
+        out[split(code)!] = _paintFilter(halves[code]!, <K>{}, match, station: station);
+      }
+    }
+  }
+
+  place<int>(stationMarkBase, stationSplitLayer, paints.groups, (values) => _matchInts('g', values), station: true);
+  place<String>(hubMarkBase, hubSplitLayer, paints.hubs, (values) => _matchStrings('sh', values));
+  place<String>(platformMarkBase, null, paints.platforms, (values) => _matchStrings('node', values));
+  return out;
+}
+
+/// 아무것도 칠하지 않은 탄 점 필터. 스타일의 처음 값이다
+final _emptyMarks = markFilters(const StationPaints(), showClosed: true);
 
 List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens tokens) => [
       {
@@ -344,18 +448,20 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
           'line-width': _width(_ridden, scale: 0.8),
         },
       },
-      {
-        'id': '$riddenCurrentLayer$suffix',
-        'type': 'line',
-        'source': source,
-        'source-layer': 'edge',
-        'filter': riddenFilter(const {}, closed: false),
-        'layout': {'line-cap': 'round', 'line-join': 'round'},
-        'paint': {
-          'line-color': _hex(tokens.lineRidden),
-          'line-width': _width(_ridden),
+      // 그 밖(파랑) 위에 JR(녹색). 같은 선로를 함께 쓰는 구간은 한 갈래로만 칠하므로 둘이 겹치지 않는다
+      for (final (id, color) in [(riddenOtherLayer, tokens.lineRidden), (riddenJrLayer, tokens.lineRiddenJr)])
+        {
+          'id': '$id$suffix',
+          'type': 'line',
+          'source': source,
+          'source-layer': 'edge',
+          'filter': riddenFilter(const {}, closed: false),
+          'layout': {'line-cap': 'round', 'line-join': 'round'},
+          'paint': {
+            'line-color': _hex(color),
+            'line-width': _width(_ridden),
+          },
         },
-      },
     ];
 
 /// 역 점. 파일마다 같은 층을 둔다. OSM 선에 맞춘 역은 OSM 파일에 있다.
@@ -401,44 +507,118 @@ List<Map<String, Object>> _stationDots(String source, String suffix, AppTokens t
         },
     ];
 
-List<Map<String, Object>> _stationMarks(String source, String suffix, AppTokens tokens) => [
-        // 통과는 뚫린 원, 승하차와 방문은 꽉 찬 원이다. 폐역은 빨강이다 (DESIGN §5.3)
-        for (final (id, solid) in const [(stationPassedLayer, false), (stationSteppedLayer, true)])
+/// 갈래의 색. 폐선은 빨강, 그 밖은 파랑, JR은 녹색이다
+Color _toneColor(String tone, AppTokens tokens) => switch (tone) {
+      'jr' => tokens.lineRiddenJr,
+      'closed' => tokens.lineClosedRidden,
+      _ => tokens.lineRidden,
+    };
+
+/// 탄 점 원 층 여섯(상태 × 갈래). 지나감은 바탕색 가운데에 색 테, 밟음은 색으로 꽉 찬 원이다 (DESIGN §5.3).
+/// 크기·테는 그 자리의 바탕 원과 같다
+List<Map<String, Object>> _markCircles({
+  required String base,
+  required String source,
+  required String sourceLayer,
+  required String suffix,
+  required Object radius,
+  required double stroke,
+  required AppTokens tokens,
+  Object? opacity,
+  double? minzoom,
+}) =>
+    [
+      for (final state in markStates)
+        for (final tone in markTones)
           {
-            'id': '$id$suffix',
+            'id': '${markLayer(base, state, tone)}$suffix',
             'type': 'circle',
             'source': source,
-            'source-layer': 'station',
-            'filter': markFilter(const {}, showClosed: true),
+            'source-layer': sourceLayer,
+            'minzoom': ?minzoom,
+            'filter': _emptyMarks[markLayer(base, state, tone)]!,
             'paint': {
-              'circle-radius': [
-                'interpolate',
-                ['linear'],
-                ['zoom'],
-                9,
-                2,
-                14,
-                5,
-              ],
-              'circle-color': solid
-                  ? [
-                      'case',
-                      ['==', ['get', 'closed'], 1],
-                      _hex(tokens.lineClosedRidden),
-                      _hex(tokens.lineRidden),
-                    ]
-                  : _hex(tokens.surface),
-              'circle-stroke-color': [
-                'case',
-                ['==', ['get', 'closed'], 1],
-                _hex(tokens.lineClosedRidden),
-                _hex(tokens.lineRidden),
-              ],
-              'circle-stroke-width': 1.5,
-              'circle-opacity': _stationFade,
-              'circle-stroke-opacity': _stationFade,
+              'circle-radius': radius,
+              'circle-color': _hex(state == StationMark.stepped ? _toneColor(tone, tokens) : tokens.surface),
+              'circle-stroke-color': _hex(_toneColor(tone, tokens)),
+              'circle-stroke-width': stroke,
+              if (opacity != null) ...{'circle-opacity': opacity, 'circle-stroke-opacity': opacity},
             },
           },
+    ];
+
+/// 반반 표식 층 넷. 왼쪽 녹색·오른쪽 파랑의 그림(그림마다 크기 둘)을 바탕 원과 같은 크기로 띄운다.
+/// [radius]는 바탕 원의 z9·z14 반지름이다. 그림 크기는 배율 [splitTierZoom]에서 큰 그림으로 바뀌고,
+/// 그 사이는 바탕 원 반지름에 테를 더한 바깥 반지름을 그림의 바깥 반지름으로 나눈 비율로 늘이고 줄인다
+List<Map<String, Object>> _splitLayers({
+  required String Function(String code) id,
+  required String kind,
+  required String source,
+  required String sourceLayer,
+  required String suffix,
+  required ({SplitTier small, SplitTier large}) tiers,
+  required (double, double) radius,
+  required Object opacity,
+}) {
+  final (r9, r14) = radius;
+  double outer(double zoom) => r9 + (r14 - r9) * ((zoom - 9) / 5).clamp(0, 1) + tiers.small.stroke;
+  double ratio(double zoom, SplitTier tier) => double.parse((outer(zoom) / (tier.radius + tier.stroke)).toStringAsFixed(4));
+  return [
+    for (final code in splitCodes)
+      {
+        'id': '${id(code)}$suffix',
+        'type': 'symbol',
+        'source': source,
+        'source-layer': sourceLayer,
+        'filter': _emptyMarks[id(code)]!,
+        'layout': {
+          'icon-image': ['step', ['zoom'], splitImage(kind, code, large: false), splitTierZoom, splitImage(kind, code, large: true)],
+          'icon-size': [
+            'interpolate',
+            ['linear'],
+            ['zoom'],
+            9,
+            ratio(9, tiers.small),
+            splitTierZoom - 0.001,
+            ratio(splitTierZoom, tiers.small),
+            splitTierZoom,
+            ratio(splitTierZoom, tiers.large),
+            14,
+            ratio(14, tiers.large),
+          ],
+          // 지도를 돌려도 왼쪽이 늘 JR이다
+          'icon-rotation-alignment': 'viewport',
+          'icon-pitch-alignment': 'viewport',
+          'icon-allow-overlap': true,
+          'icon-ignore-placement': true,
+        },
+        'paint': {'icon-opacity': opacity},
+      },
+  ];
+}
+
+List<Map<String, Object>> _stationMarks(String source, String suffix, AppTokens tokens) => [
+        // 통과는 뚫린 원, 승하차와 방문은 꽉 찬 원이다. 폐역은 빨강, JR은 녹색, 그 밖은 파랑, 둘 다면 반반이다 (DESIGN §5.3)
+        ..._markCircles(
+          base: stationMarkBase,
+          source: source,
+          sourceLayer: 'station',
+          suffix: suffix,
+          radius: const ['interpolate', ['linear'], ['zoom'], 9, 2, 14, 5],
+          stroke: 1.5,
+          opacity: _stationFade,
+          tokens: tokens,
+        ),
+        ..._splitLayers(
+          id: stationSplitLayer,
+          kind: 'station',
+          source: source,
+          sourceLayer: 'station',
+          suffix: suffix,
+          tiers: stationSplitTiers,
+          radius: (2, 5),
+          opacity: _stationFade,
+        ),
         _stationNameLayer(source, '$stationNameLayer$suffix', stationLabelMinZoom, stationNameFilter(showClosed: true), tokens),
         // 단독 보기의 타일 이름 층. z10 미만은 GeoJSON([soloStationLabelLayer])이 맡고 z10부터 여기서 이어받는다 (10-2회차 A2)
         _stationNameLayer(source, '$stationSoloNameLayer$suffix', soloTileMinZoom, noneFilter, tokens),
@@ -561,31 +741,38 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
           'circle-stroke-opacity': _stationFade,
         },
       },
-      for (final (id, layer, solid) in const [
-        (hubPassedLayer, 'hubmark', false),
-        (hubSteppedLayer, 'hubmark', true),
-        (platformPassedLayer, 'platformmark', false),
-        (platformSteppedLayer, 'platformmark', true),
-      ])
-        {
-          'id': id,
-          'type': 'circle',
-          'source': 'rail',
-          'source-layer': layer,
-          if (layer == 'platformmark') 'minzoom': platformMinZoom,
-          'filter': transferMarkFilter(const {}, showClosed: true),
-          'paint': {
-            'circle-radius': layer == 'hubmark'
-                ? ['interpolate', ['linear'], ['zoom'], 13, 4.2, 16, 5.6]
-                : ['interpolate', ['linear'], ['zoom'], 13, 2.4, 16, 3.2],
-            'circle-color': solid
-                ? ['case', ['==', ['get', 'closed'], 1], _hex(tokens.lineClosedRidden), _hex(tokens.lineRidden)]
-                : _hex(tokens.surface),
-            'circle-stroke-color': ['case', ['==', ['get', 'closed'], 1], _hex(tokens.lineClosedRidden), _hex(tokens.lineRidden)],
-            'circle-stroke-width': 1.5,
-            if (layer == 'hubmark') ...{'circle-opacity': _hubFade, 'circle-stroke-opacity': _hubFade},
-          },
-        },
+      // 탄 환승역은 통합 노드 자리에 같은 크기의 원(지나감은 색 테, 밟음은 꽉 찬 원)이나 반반 표식으로 덧그린다 (DESIGN §5.3·§7.5)
+      ..._markCircles(
+        base: hubMarkBase,
+        source: 'rail',
+        sourceLayer: 'hubnode',
+        suffix: '',
+        radius: const ['interpolate', ['linear'], ['zoom'], 9, 2.8, 14, 7],
+        stroke: 2,
+        opacity: _hubFade,
+        tokens: tokens,
+      ),
+      ..._splitLayers(
+        id: hubSplitLayer,
+        kind: 'hub',
+        source: 'rail',
+        sourceLayer: 'hubnode',
+        suffix: '',
+        tiers: hubSplitTiers,
+        radius: (2.8, 7),
+        opacity: _hubFade,
+      ),
+      // 승강장 노드는 그 노드(노선)를 탔을 때만 칠한다. 작아서 반반 없이 한 색이다
+      ..._markCircles(
+        base: platformMarkBase,
+        source: 'rail',
+        sourceLayer: 'platformmark',
+        suffix: '',
+        radius: const ['interpolate', ['linear'], ['zoom'], 13, 2.4, 16, 3.2],
+        stroke: 1.5,
+        minzoom: platformMinZoom,
+        tokens: tokens,
+      ),
       _hubNameLayer(hubNameLayer, stationLabelMinZoom, transferFilter(showClosed: true, names: true), tokens),
       // 단독 보기의 환승역 이름(z10+). z10 미만은 GeoJSON([soloStationLabelLayer])이 맡는다 (10-2회차 A2)
       _hubNameLayer(hubSoloNameLayer, soloTileMinZoom, noneFilter, tokens),

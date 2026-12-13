@@ -190,6 +190,23 @@ class _Translations$map$en implements Translations$map$ko {
 	@override String get year => 'Year';
 	@override String get yearHint => 'Only sections ridden by that year';
 	@override String get heat => 'Prefectures';
+	@override String get legend => 'Legend';
+	@override String get legendLines => 'Lines';
+	@override String get legendStations => 'Stations';
+	@override String get legendOther => 'Other';
+	@override String get legendOff => 'Off';
+	@override String get legendRiddenJr => 'Ridden · JR/JNR';
+	@override String get legendRiddenOther => 'Ridden · other';
+	@override String get legendUnridden => 'Not ridden';
+	@override String get legendPassed => 'Passed through';
+	@override String get legendStepped => 'Got on/off or visited';
+	@override String get legendTransfer => 'Transfer station';
+	@override String get legendMixed => 'JR & other';
+	@override String get legendClosedRidden => 'Closed · ridden';
+	@override String get legendClosedUnridden => 'Closed · not ridden';
+	@override String get legendClosedUnknown => 'Closed · route unknown';
+	@override String get legendWalk => 'Walk transfer';
+	@override String get legendHeat => 'Prefecture ridden share';
 }
 
 // Path: record
@@ -1292,6 +1309,23 @@ extension on TranslationsEn {
 			'map.year' => 'Year',
 			'map.yearHint' => 'Only sections ridden by that year',
 			'map.heat' => 'Prefectures',
+			'map.legend' => 'Legend',
+			'map.legendLines' => 'Lines',
+			'map.legendStations' => 'Stations',
+			'map.legendOther' => 'Other',
+			'map.legendOff' => 'Off',
+			'map.legendRiddenJr' => 'Ridden · JR/JNR',
+			'map.legendRiddenOther' => 'Ridden · other',
+			'map.legendUnridden' => 'Not ridden',
+			'map.legendPassed' => 'Passed through',
+			'map.legendStepped' => 'Got on/off or visited',
+			'map.legendTransfer' => 'Transfer station',
+			'map.legendMixed' => 'JR & other',
+			'map.legendClosedRidden' => 'Closed · ridden',
+			'map.legendClosedUnridden' => 'Closed · not ridden',
+			'map.legendClosedUnknown' => 'Closed · route unknown',
+			'map.legendWalk' => 'Walk transfer',
+			'map.legendHeat' => 'Prefecture ridden share',
 			'record.viaService' => ({required Object name}) => 'Via ${name}',
 			'record.empty' => 'No rides yet',
 			'record.emptyHint' => 'Log your first ride from the line list or search',
@@ -1747,6 +1781,8 @@ extension on TranslationsEn {
 			'remaining.entry' => 'See suggestions',
 			'remaining.shortest' => 'Almost complete',
 			'remaining.near' => 'Nearby',
+			_ => null,
+		} ?? switch (path) {
 			'remaining.operators' => 'By operator',
 			'remaining.empty' => 'No sections left',
 			'remaining.nearDenied' => 'Location unavailable. Turn it on in Settings',
@@ -1764,8 +1800,6 @@ extension on TranslationsEn {
 			'news.lineReopened' => ({required Object line, required Object km}) => '${line}: ${km} km opened, no longer complete',
 			'news.rideDistance' => ({required Object line, required Object before, required Object after}) => '${line} ride: ${before} km → ${after} km',
 			'news.rideReview' => ({required Object line}) => 'Check your ${line} ride',
-			_ => null,
-		} ?? switch (path) {
 			'journey.title' => 'Log several lines at once',
 			'journey.hint' => 'Pick 2 stations to log the route as a trip',
 			'journey.from' => 'From',
