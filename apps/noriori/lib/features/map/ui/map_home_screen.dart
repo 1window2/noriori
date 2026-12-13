@@ -372,6 +372,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         labels,
         closedNodes: solo.closedNodes,
         endNodes: solo.endNodes,
+        hubLines: solo.hubLines,
         showClosed: showClosed,
       );
       try {

@@ -77,22 +77,40 @@ void main() {
       expect(at(hubSoloNameLayer), at(hubNameLayer) + 1);
     });
 
-    test('soloLabelsGeoJson은 양 끝 역 우선순위 0, 일반 현행 1, 폐역 2이고 폐선 끄기를 지킨다', () {
+    test('soloLabelsGeoJson은 양 끝 역 0, 주요 환승역 1..99(노선 많을수록 우선), 일반 현행 100, 폐역 200이다', () {
       const sample = [
         (node: 'n_start', lat: 35.68, lon: 139.76, name: '東京'),
-        (node: 'n_mid', lat: 35.46, lon: 139.62, name: '横浜'),
+        (node: 'n_hub', lat: 35.17, lon: 136.88, name: '名古屋'),
+        (node: 'n_mid', lat: 35.10, lon: 138.56, name: '由比'),
         (node: 'n_closed', lat: 35.1, lon: 138.9, name: '旧駅'),
       ];
-      final all = soloLabelsGeoJson(sample, closedNodes: const {'n_closed'}, endNodes: const {'n_start'}, showClosed: true);
+      final all = soloLabelsGeoJson(
+        sample,
+        closedNodes: const {'n_closed'},
+        endNodes: const {'n_start'},
+        hubLines: const {'n_hub': 7},
+        showClosed: true,
+      );
       final features = all['features'] as List;
-      expect(features, hasLength(3));
-      expect(((features[0] as Map)['properties'] as Map)['rank'], 0);
-      expect(((features[1] as Map)['properties'] as Map)['rank'], 1);
-      expect(((features[2] as Map)['properties'] as Map)['rank'], 2);
-      expect(((features[2] as Map)['properties'] as Map)['closed'], 1);
+      expect(features, hasLength(4));
+      final rStart = ((features[0] as Map)['properties'] as Map)['rank'] as int;
+      final rHub = ((features[1] as Map)['properties'] as Map)['rank'] as int;
+      final rMid = ((features[2] as Map)['properties'] as Map)['rank'] as int;
+      final rClosed = ((features[3] as Map)['properties'] as Map)['rank'] as int;
+      expect(rStart, 0);
+      expect(rHub, lessThan(rMid));
+      expect(rMid, 100);
+      expect(rClosed, 200);
+      expect(((features[3] as Map)['properties'] as Map)['closed'], 1);
 
-      final openOnly = soloLabelsGeoJson(sample, closedNodes: const {'n_closed'}, endNodes: const {'n_start'}, showClosed: false);
-      expect(openOnly['features'] as List, hasLength(2));
+      final openOnly = soloLabelsGeoJson(
+        sample,
+        closedNodes: const {'n_closed'},
+        endNodes: const {'n_start'},
+        hubLines: const {'n_hub': 7},
+        showClosed: false,
+      );
+      expect(openOnly['features'] as List, hasLength(3));
     });
 
     test('단독 보기 필터는 z12·z13 문턱 없이 그 노선 역(폐역 포함)만 고른다', () {

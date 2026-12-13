@@ -232,36 +232,43 @@ const emptyGeoJson = <String, Object>{
   'features': <Object>[],
 };
 
-/// 단독 보기 저배율 GeoJSON을 만든다. 양 끝 역([endNodes])이 겹침 우선순위 0, 일반 현행 역 1, 폐역 2다.
+/// 단독 보기 저배율 GeoJSON을 만든다.
+/// 겹침 우선순위(`rank`, 작을수록 먼저 표시): 양 끝 역 0 → 주요 환승역(노선 수가 많을수록 낮음: 1..99) → 일반 현행 역 100 → 폐역 200.
 Map<String, Object> soloLabelsGeoJson(
   Iterable<({String node, double lat, double lon, String name})> labels, {
   Set<String> closedNodes = const {},
   Set<String> endNodes = const {},
+  Map<String, int> hubLines = const {},
   bool showClosed = true,
-}) =>
-    {
-      'type': 'FeatureCollection',
-      'features': [
-        for (final label in labels)
-          if (label.name.isNotEmpty && (showClosed || !closedNodes.contains(label.node)))
-            {
-              'type': 'Feature',
-              'geometry': {
-                'type': 'Point',
-                'coordinates': [label.lon, label.lat],
-              },
-              'properties': {
-                'name': label.name,
-                'closed': closedNodes.contains(label.node) ? 1 : 0,
-                'rank': endNodes.contains(label.node)
-                    ? 0
-                    : closedNodes.contains(label.node)
-                        ? 2
-                        : 1,
-              },
+}) {
+  int rankOf(String node) {
+    if (endNodes.contains(node)) return 0;
+    if (closedNodes.contains(node)) return 200;
+    final lines = hubLines[node];
+    if (lines != null && lines >= 2) return (100 - lines).clamp(1, 99);
+    return 100;
+  }
+
+  return {
+    'type': 'FeatureCollection',
+    'features': [
+      for (final label in labels)
+        if (label.name.isNotEmpty && (showClosed || !closedNodes.contains(label.node)))
+          {
+            'type': 'Feature',
+            'geometry': {
+              'type': 'Point',
+              'coordinates': [label.lon, label.lat],
             },
-      ],
-    };
+            'properties': {
+              'name': label.name,
+              'closed': closedNodes.contains(label.node) ? 1 : 0,
+              'rank': rankOf(label.node),
+            },
+          },
+    ],
+  };
+}
 
 /// 노선 단독 보기의 역 이름 층. 단독 보기가 아니면 아무것도 고르지 않고 꺼 둔다 (10-2회차 A2)
 const stationSoloNameLayer = 'station-name-solo';

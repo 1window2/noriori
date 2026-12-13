@@ -397,6 +397,7 @@ final class SoloLine {
     required this.nodes,
     this.closedNodes = const {},
     this.endNodes = const {},
+    this.hubLines = const {},
   });
 
   final Set<int> edges;
@@ -409,6 +410,10 @@ final class SoloLine {
 
   /// 주 계통 양 끝 역 노드. 단독 보기 저배율에서 이름표가 겹칠 때 양 끝 역을 먼저 세운다.
   final Set<String> endNodes;
+
+  /// 환승역(현행 노선 2개 이상이 모이는 역)의 연결 노선 수. 저배율 단독 보기에서 주요 환승역(横浜·静岡·浜松·名古屋·京都·大阪 등)을
+  /// 일반 중간역보다 먼저 세우는 우선순위에 쓴다.
+  final Map<String, int> hubLines;
 }
 
 SoloLine soloLine(
@@ -447,6 +452,14 @@ SoloLine soloLine(
     final ends = active.isNotEmpty ? active : main.stops;
     endNodes..add(ends.first.node)..add(ends.last.node);
   }
+  final hubLines = <String, int>{};
+  for (final node in openNodes) {
+    final lines = {
+      for (final r in network.routesAtStation(node))
+        if (!network.routes[r]!.closed) network.routes[r]!.lineId,
+    };
+    if (lines.length >= 2) hubLines[node] = lines.length;
+  }
   return SoloLine(
     edges: edges,
     ridden: ridden,
@@ -454,6 +467,7 @@ SoloLine soloLine(
     nodes: nodes,
     closedNodes: nodes.difference(openNodes),
     endNodes: endNodes,
+    hubLines: hubLines,
   );
 }
 
