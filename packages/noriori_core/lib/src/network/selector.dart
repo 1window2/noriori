@@ -400,9 +400,7 @@ final class SelectorBuilder {
       // 정차가 끝난 날 이 역이 다른 노선(같은 사슬)에 서면 폐역이 아니라 이관이다.
       // 그 전날 이 노선 것이 아니었던 칸이면 앞 노선 시절에 끝난 역이다 (ふるさと銀河線의 釧北)
       final ended = stop.period.ended ? stop.period.toLo : null;
-      final handedTo = ended == null || !_ownedUntil(route.lineId, around, ended)
-          ? null
-          : _earlierLine(route.lineId, stop.node, around, DateSpan.parse(ended));
+      final handedTo = _handedTo(route.lineId, stop, around);
       String? savedAs;
       if (day != null && (state == StopState.beforeOpen || state == StopState.closed || earlier != null)) {
         savedAs = _earlierLine(route.lineId, stop.node, around, day);
@@ -427,9 +425,7 @@ final class SelectorBuilder {
         // 이관된 역을 이어받은 노선도 닫았으면 끝난 해는 이어받은 노선에서 닫힌 해다. 이관된 해를 적으면
         // 「~2001 폐지」 괄호 안 역이 「~1985」로 보였다 (北条線 北条町（旧）, 七尾線 能登三井, 실화면 2026-11-19)
         // 정차가 끝났어도 지금도 고를 수 있으면(격하된 신호장) 끝난 해가 없다
-        closeYear: stop.period.ended && _spanOn(stop, null) == null
-            ? (handedTo == null ? _lastSelectYear(stop) : _laterCloseYear(route.lineId, stop.node, around)) ?? yearLabel(stop.period.toLo, stop.period.toHi)
-            : null,
+        closeYear: _closeYear(route.lineId, stop, around),
         suspendedSince: _suspendedSince(stop, around, day),
         reopenYear: day == null || state != StopState.closed ? null : _reopenYear(stop, day),
         reopenDate: day == null || state != StopState.closed ? null : stopGapOn(day, stop)?.toLo,
@@ -456,6 +452,30 @@ final class SelectorBuilder {
       }
     }
     return rows;
+  }
+
+  /// 끝난 역의 폐지 해. 선택기 행([SelectorRow.closeYear])과 노선 상세(lineDiagram의 DiagramStop.closeYear)가 같은 값을 쓴다.
+  /// 노선 상세가 따로 정차 기간 끝 해만 적어 격하된 신호장(仁山 2026)·이관된 역(七尾線 能登三井 1991 → 2001)이 어긋났다 (10-2회차 D4)
+  String? Function(NetStop stop) closeYears(String routeId) {
+    final line = network.routes[routeId]!.lineId;
+    final adjacent = _around(routeId);
+    return (stop) => _closeYear(line, stop, adjacent[stop.node] ?? const []);
+  }
+
+  /// 이관된 역을 이어받은 노선도 닫았으면 끝난 해는 이어받은 노선에서 닫힌 해다. 이관된 해를 적으면
+  /// 「~2001 폐지」 괄호 안 역이 「~1985」로 보였다 (北条線 北条町（旧）, 七尾線 能登三井, 실화면 2026-11-19).
+  /// 정차가 끝났어도 지금도 고를 수 있으면(격하된 신호장) 끝난 해가 없다
+  String? _closeYear(String line, NetStop stop, List<String> around) {
+    if (!stop.period.ended || _spanOn(stop, null) != null) return null;
+    final handedTo = _handedTo(line, stop, around);
+    return (handedTo == null ? _lastSelectYear(stop) : _laterCloseYear(line, stop.node, around)) ?? yearLabel(stop.period.toLo, stop.period.toHi);
+  }
+
+  /// 정차가 끝난 날 이 역이 다른 노선(같은 사슬)에 서면 폐역이 아니라 이관이다. 그 노선.
+  /// 그 전날 이 노선 것이 아니었던 칸이면 앞 노선 시절에 끝난 역이다 (ふるさと銀河線의 釧北)
+  String? _handedTo(String line, NetStop stop, List<String> around) {
+    final ended = stop.period.ended ? stop.period.toLo : null;
+    return ended == null || !_ownedUntil(line, around, ended) ? null : _earlierLine(line, stop.node, around, DateSpan.parse(ended));
   }
 
   /// 정차가 끝난 뒤에도 이 계통에서 고를 수 있던(격하된 신호장 등) 마지막 해. 그 뒤에 끝났으면 폐지 해는 그 해다 (八幡口 1972 신호장 → 1996 폐지)

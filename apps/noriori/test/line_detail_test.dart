@@ -1572,6 +1572,19 @@ void main() {
       expect(find.textContaining('km'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
+
+    // 승계 켬에서 桐生–間藤는 わたらせ渓谷線 것이라 머리(7.0 km)와 계통 줄이 어긋났다(0 / 44.1). 그 계통은 넘어간 노선으로 안내한다 (10-2회차 D2)
+    testWidgets('다른 노선으로 넘어간 계통은 진행률 대신 넘어간 노선을 안내한다 (足尾線 → わたらせ渓谷線)', skip: _skip != null, (tester) async {
+      lineId = rig.line('아시오선');
+      await show(tester);
+      expect(find.text('이관된 노선으로 기록'), findsOneWidget);
+      // 이름은 줄바꿈 규칙(noWidow)의 이음표가 들어 있어 빼고 본다
+      String plain(String? text) => (text ?? '').replaceAll('\u2060', '').replaceAll('\u00A0', ' ');
+      expect(find.byWidgetPredicate((w) => w is Text && plain(w.data).contains('와타라세 계곡선 →')), findsOneWidget);
+      expect(find.textContaining('/ 44.1 km'), findsNothing);
+      expect(find.textContaining('/ 7.0 km'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   // 전수 화면 점검: 모든 노선의 노선 상세(노선도)를 좁은 폰·큰 글자로 끝까지 내려 그리기 오류와 화면에 새어 나온 ID가 없는지 본다.

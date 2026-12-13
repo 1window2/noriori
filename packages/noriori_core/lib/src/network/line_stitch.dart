@@ -1230,7 +1230,9 @@ final class _Stitch {
   /// 띠 끝 역 너머가 다른 계통(법적으로 따로인 구간)이면 그 역이 새 기점이다. 추정 km 역은 다음 역을 재는 기준이 되지 않는다
   List<_R> _chain(List<_R> list) {
     if (list.isEmpty) return list;
-    bool liveRoute(String r) => date == null || openOn(r, rows(r));
+    // 날짜 모름은 이 노선 자신의 계통만 원점이 된다. 줄 머리에 붙은 다른 노선 계통의 기점(桟橋線의 駅前線 高知駅前)을 0으로 잡으면
+    // 이 노선 km가 그 노선 길이만큼 밀렸다(桟橋線 0.0–2.4가 3.2로 끝남, 10-2회차 D2). 날짜가 있으면 그날 다니는 계통이다
+    bool liveRoute(String r) => date == null ? net.routes[r]!.lineId == lineId : openOn(r, rows(r));
     // km 원점은 그날 다니는 계통의 기점(km 0) 행이다. 계통 km는 그 계통 기점에서 잰 값이라, 줄 머리에 붙은 다른 계통 조각의 중간 km
     // (福知山線 1965 尼崎港線 尼崎港 4.6, 塚口에서 잼)로 잡으면 본선 km가 통째로 밀린다. 기점 행이 없을 때만 맨 위 공식 km 행이다
     var o = list.indexWhere((x) => _official(x.route, x.node)?.km == 0 && liveRoute(x.route));

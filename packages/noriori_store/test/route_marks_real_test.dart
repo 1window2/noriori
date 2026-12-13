@@ -48,14 +48,33 @@ void main() {
     expect(await reader.pastTempMarks(['n_kajikawa'], 'l_uetsu_main_line'), isEmpty);
     // 영어판도 이름이 일본어 표시를 따라 「Shingakuji (temp.)」라 표식을 달지 않는다
     expect(await PackReader(db, languages: const ['en']).pastTempMarks(['n_shingakuji'], 'l_nippo_main_line'), isEmpty);
-    // 나중에 정식 역이 된 역은 이름에 표시가 없어 그대로 단다
-    expect(
-      await reader.pastTempMarks(['n_sashiu', 'n_abeyamakoen', 'n_shingakuji'], 'l_nippo_main_line'),
-      {'n_sashiu': 'kari', 'n_abeyamakoen': 'rinji'},
-    );
   }, skip: skip);
 
-  test('전국: 작은 표식을 다는 역의 날짜 모름 이름에는 仮·臨 표시가 없고, 표시가 없는 옛 仮·臨 역은 모두 표식을 단다 (10-2회차 C3)', () async {
+  test('정식 역으로 오른 역은 옛 仮·臨 표식을 달지 않는다 (DESIGN §9.1.2, 10-2회차 C3 나머지)', () async {
+    // 佐志生 仮乗降場 → 1947 역, 阿部山公園 臨時駅 1987-03 → 1987-04 역. 지금도 서는 정식 역이다
+    expect(await reader.pastTempMarks(['n_sashiu', 'n_abeyamakoen', 'n_shingakuji'], 'l_nippo_main_line'), isEmpty);
+    // 오른 뒤 문을 닫은 역도 같다(정식 역으로 끝났다)
+    final closedAfter = await db.customSelect(
+      "SELECT m.node_id, m.line_id FROM names.stop_mark m JOIN master.route r ON r.line_id = m.line_id "
+      "JOIN master.route_stop s ON s.route_id = r.id AND s.node_id = m.node_id AND s.is_stop = 1 "
+      "WHERE m.valid_to <> 'ongoing' AND s.valid_to <> 'ongoing' AND s.valid_to_hi > m.valid_to_hi "
+      "AND m.node_id NOT IN (SELECT node_id FROM names.stop_mark x WHERE x.line_id = m.line_id AND x.valid_to = 'ongoing')",
+    ).get();
+    expect(closedAfter, isNotEmpty);
+    for (final row in closedAfter.take(40)) {
+      final (node, line) = (row.read<String>('node_id'), row.read<String>('line_id'));
+      expect(await reader.pastTempMarks([node], line), isEmpty, reason: '$line $node');
+    }
+    // 仮·臨인 채로 그 노선의 정차가 끝났는데(이관·신호장 격하·폐지) 날짜 모름 이름이 표시 없는 다른 이름이면 단다
+    expect(await reader.pastTempMarks(['n_okinami', 'n_koiji'], 'l_noto_line'), {'n_okinami': 'rinji', 'n_koiji': 'rinji'});
+    expect(await reader.pastTempMarks(['n_kamikoshi'], 'l_sekihoku_main_line'), {'n_kamikoshi': 'kari'});
+    // 끝난 날이 「1954-08..1954-12」처럼 넓으면 상한으로 견준다. 같은 폭의 정차는 오른 것이 아니다
+    expect(await reader.pastTempMarks(['n_totorokaisuiyokujo'], 'l_nippo_main_line'), {'n_totorokaisuiyokujo': 'kari'});
+    // 그 노선(会津線)에서 끝났고 뒤의 정차는 다른 노선(会津鉄道)이다
+    expect(await reader.pastTempMarks(['n_to_no_hetsuri'], 'l_aizu_line'), {'n_to_no_hetsuri': 'kari'});
+  }, skip: skip);
+
+  test('전국: 작은 표식은 仮·臨인 채로 정차가 끝났고 날짜 모름 이름에 표시가 없는 역에만 단다 (10-2회차 C3)', () async {
     final ja = PackReader(db, languages: const ['ja']);
     final en = PackReader(db, languages: const ['en']);
     final rows = await db.customSelect('SELECT node_id, line_id, valid_to FROM names.stop_mark').get();
@@ -67,7 +86,21 @@ void main() {
       if (row.read<String>('valid_to') == 'ongoing') now.add('$line|$node');
     }
     final marked = RegExp(r'^\(臨\)|(仮乗降場|臨時乗降場|乗降場|仮停車場|仮駅|臨時駅)$');
-    var kept = 0, dropped = 0;
+    // 표식이 끝난 뒤에도 그 노선에서 서면 정식 역으로 오른 것이다(끝난 날은 상한끼리 견준다)
+    final ends = <String, String>{};
+    for (final row in await db.customSelect('SELECT node_id, line_id, max(valid_to_hi) AS hi FROM names.stop_mark GROUP BY node_id, line_id').get()) {
+      ends['${row.read<String>('line_id')}|${row.read<String>('node_id')}'] = row.read<String>('hi');
+    }
+    final promoted = <String>{};
+    for (final row in await db.customSelect(
+      'SELECT s.node_id, r.line_id, s.valid_to_hi FROM master.route_stop s JOIN master.route r ON r.id = s.route_id WHERE s.is_stop = 1',
+    ).get()) {
+      final key = '${row.read<String>('line_id')}|${row.read<String>('node_id')}';
+      final end = ends[key];
+      if (end != null && row.read<String>('valid_to_hi').compareTo(end) > 0) promoted.add(key);
+    }
+    var inName = 0, up = 0;
+    final kept = <String>{};
     for (final MapEntry(key: line, value: nodes) in byLine.entries) {
       final marks = await ja.pastTempMarks(nodes, line);
       final names = await ja.nodeNames(nodes, lineId: line, languages: const ['ja']);
@@ -76,17 +109,30 @@ void main() {
         if (now.contains('$line|$node')) continue;
         final shown = names[node]!;
         if (marks.containsKey(node)) {
-          kept++;
+          kept.add('$line|$node');
+          expect(promoted.contains('$line|$node'), isFalse, reason: '$line $node 정식 역으로 올랐다');
           expect(marked.hasMatch(shown), isFalse, reason: '$line $node $shown');
           expect(english[node], isNot(endsWith('(temp.)')), reason: '$line $node');
           expect(english[node], isNot(endsWith('(seasonal)')), reason: '$line $node');
+        } else if (promoted.contains('$line|$node')) {
+          up++;
         } else {
-          dropped++;
+          inName++;
           expect(marked.hasMatch(shown), isTrue, reason: '$line $node $shown 표식이 빠졌다');
         }
       }
     }
-    expect(kept, greaterThan(0));
-    expect(dropped, greaterThan(0));
+    // 판 2026-12-04.16: 이름에 표시 151, 정식 역으로 오름 267, 남은 7(노선 표식. 계통 표식 尼崎는 위 시험)
+    expect(inName, greaterThan(100));
+    expect(up, greaterThan(200));
+    expect(kept, {
+      'l_nippo_main_line|n_totorokaisuiyokujo',
+      'l_sekihoku_main_line|n_kamikoshi',
+      'l_aizu_line|n_to_no_hetsuri',
+      'l_kashima_rinko_line|n_kashima_soccer_stadium_kashima_rinkai',
+      'l_toyamako_line|n_keirinjomae_toyama_chiho',
+      'l_noto_line|n_koiji',
+      'l_noto_line|n_okinami',
+    });
   }, skip: skip);
 }

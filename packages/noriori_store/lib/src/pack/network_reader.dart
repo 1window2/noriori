@@ -123,8 +123,14 @@ final class NetworkReader {
             meters: row.read('m'),
           ),
     ];
+    // 승계 켬의 국철 시대 폐역. 한 순번에 기간 행이 둘이면 뒤 기간의 것이다 (PackReader.carryoverStops와 같다)
+    final carryoverStops = <String, Map<int, NetPeriod>>{};
+    for (final row in await _rows('SELECT route_id, seq, $_p4 FROM master.route_stop_carryover $_byPeriod')) {
+      (carryoverStops[row.read<String>('route_id')] ??= {})[row.read<int>('seq')] = _period(row);
+    }
     return NetworkData(
       floorDate: meta.floorDate,
+      carryoverStops: carryoverStops,
       asOf: meta.asOf,
       kmPeriods: kmPeriods,
       seasonOff: seasonOff,

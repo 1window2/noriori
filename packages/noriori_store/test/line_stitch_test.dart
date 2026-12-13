@@ -369,4 +369,22 @@ void main() {
       expect(s.folds.single.rows.rows.single.kmCum, 30.3, reason: '$day');
     }
   });
+
+  test('桟橋線 날짜 모름 km 원점은 이 노선 계통이다. 줄 머리의 駅前線 高知駅前를 0으로 잡지 않는다 (10-2회차 D2)', () async {
+    Map<String, double?> kms(StitchedLine s, String line) => {
+          for (final r in s.main.rows)
+            if (network.routes[s.origin[r.seq]?.routeId]?.lineId == line) r.node: r.kmCum,
+        };
+    // 날짜 모름: はりまや橋 0.0 – 桟橋通五丁目 2.4. 駅前線 조각은 기점 너머라 음수다(高知駅前 3.2에서 끝나던 밀림이 없다)
+    final undated = await stitch('l_sambashi_line', null);
+    final own = kms(undated, 'l_sambashi_line');
+    expect(own['n_harimayabashi'], 0.0);
+    expect(own['n_sambashi_dori_5_chome'], 2.4);
+    expect(kms(undated, 'l_ekimae_line').values, everyElement(lessThan(0)));
+    // 1980: 그날 駅前線 구간이 이 노선에 속해 高知駅前가 그날의 기점이다(그날의 영업거리)
+    final y1980 = await stitch('l_sambashi_line', '1980-01-01');
+    expect(km(y1980, 'n_kochi_ekimae'), 0.0);
+    expect(km(y1980, 'n_harimayabashi'), 0.8);
+    expect(km(y1980, 'n_sambashi_dori_5_chome'), 3.2);
+  });
 }

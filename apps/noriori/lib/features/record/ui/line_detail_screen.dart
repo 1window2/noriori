@@ -319,6 +319,10 @@ class _Header extends ConsumerWidget {
     final big = outside ? diagram.selfScore : (current?.denMeters ?? 0) > 0 ? current! : allTime!;
     final strip = diagramStrip(diagram);
     final route = diagram.routes.firstWhere((r) => r.routeId == routeId);
+    // 승계 켬에서 이 노선의 구간이 모두 뒤 노선으로 넘어갔으면(能登線 → のと鉄道能登線) 0 / 0 대신 그 노선으로 가는 안내다 (10-2회차 D2)
+    final handedAll = outside && diagram.selfScore.denMeters == 0
+        ? diagram.routes.map((r) => r.successorLineId).nonNulls.firstOrNull
+        : null;
     String label(String id) =>
         network.routes[id]!.role == 'main' ? context.t.session.main : book.routes[id] ?? id;
     return Padding(
@@ -327,20 +331,24 @@ class _Header extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 8,
         children: [
-          Text(percentLabel(big), style: text.displaySmall?.copyWith(fontFeatures: tabularFigures)),
-          if (outside)
-            Text(t.selfScore, style: text.bodySmall?.copyWith(color: tokens.textMuted))
+          if (handedAll != null)
+            _SuccessorLink(lineId: handedAll)
           else ...[
-            if (current != null && current.denMeters > 0)
-              _ScoreRow(
-                label: t.current,
-                score: current,
-                badge: t.completeCurrent,
-                // 한 번 얻은 현행 완주 배지는 새 역이 생겨도 남는다 (DESIGN §3.3)
-                held: ref.watch(heldBadgesProvider).value?.contains(lineBadge(lineId)) ?? false,
-              ),
-            // 역대 완주 배지는 없다. 폐선 포함 진행률은 숫자로만 보인다 (DESIGN §3.3)
-            if (allTime != null) _ScoreRow(label: t.allTime, score: allTime),
+            Text(percentLabel(big), style: text.displaySmall?.copyWith(fontFeatures: tabularFigures)),
+            if (outside)
+              Text(t.selfScore, style: text.bodySmall?.copyWith(color: tokens.textMuted))
+            else ...[
+              if (current != null && current.denMeters > 0)
+                _ScoreRow(
+                  label: t.current,
+                  score: current,
+                  badge: t.completeCurrent,
+                  // 한 번 얻은 현행 완주 배지는 새 역이 생겨도 남는다 (DESIGN §3.3)
+                  held: ref.watch(heldBadgesProvider).value?.contains(lineBadge(lineId)) ?? false,
+                ),
+              // 역대 완주 배지는 없다. 폐선 포함 진행률은 숫자로만 보인다 (DESIGN §3.3)
+              if (allTime != null) _ScoreRow(label: t.allTime, score: allTime),
+            ],
           ],
           if (ref.watch(unmappedLinesProvider).value?.contains(lineId) ?? false)
             Text(context.t.mapSheet.unmapped, style: text.labelMedium?.copyWith(color: tokens.textMuted)),
@@ -385,8 +393,11 @@ class _Header extends ConsumerWidget {
                   ),
               ],
             ),
+            // 구간이 모두 뒤 노선 것인 계통(足尾線 桐生–間藤 → わたらせ渓谷線)은 0 / 44.1 대신 그 노선으로 가는 안내다 (10-2회차 D2)
+            if (route.successorLineId case final next?)
+              _SuccessorLink(lineId: next)
             // 다 폐지된 계통은 현행 분모가 없다
-            if (route.current.denMeters > 0)
+            else if (route.current.denMeters > 0)
               _ScoreRow(label: label(routeId), score: route.current, badge: t.completeCurrent)
             else
               _ScoreRow(label: label(routeId), score: route.allTime),
@@ -394,6 +405,35 @@ class _Header extends ConsumerWidget {
           Text(t.hint, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
         ],
       ),
+    );
+  }
+}
+
+/// 구간이 모두 뒤 노선으로 넘어간 노선·계통의 안내. 누르면 그 노선의 상세로 간다
+class _SuccessorLink extends ConsumerWidget {
+  const _SuccessorLink({required this.lineId});
+
+  final String lineId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final name = ref.watch(nameBookProvider).lines[lineId] ?? lineId;
+    return Wrap(
+      spacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(context.t.session.handNote, style: text.bodyMedium?.copyWith(color: context.tokens.textMuted)),
+        TextButton(
+          onPressed: () => context.push('/line/$lineId'),
+          style: TextButton.styleFrom(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            minimumSize: const Size(48, 48),
+            alignment: AlignmentDirectional.centerStart,
+          ),
+          child: Text(noWidow(context.t.lineDetail.joinsTo(name: name))),
+        ),
+      ],
     );
   }
 }

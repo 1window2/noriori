@@ -980,9 +980,10 @@ void main() {
         .where((line) => line.transfers.length > 1)
         .toList();
     expect(numbered, isNotEmpty);
-    // 번호는 종류에 고정이다: ① 지나감 ② 위 ③ 아래 ④ unknown (DESIGN §2.9)
+    // 번호는 그 역에 있는 묶음의 차례다(지나감 → 위 → 아래 → 방향 모름). 없는 종류를 건너뛰지 않는다 (DESIGN §2.9, 10-2회차 D5)
     for (final line in numbered) {
-      expect(line.transfers.map((g) => g.number), [for (final g in line.transfers) g.flow.index + 1]);
+      expect(line.transfers.map((g) => g.number), [for (var i = 1; i <= line.transfers.length; i++) i]);
+      expect(line.transfers.map((g) => g.flow.index).toList(), [...line.transfers.map((g) => g.flow.index)]..sort());
     }
     expect(numbered.every((line) => line.transfers.length <= 4), isTrue);
   });

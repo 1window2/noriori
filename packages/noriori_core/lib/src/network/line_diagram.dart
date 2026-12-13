@@ -9,6 +9,7 @@ import '../score/scorer.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'ride_interpreter.dart';
+import 'selector.dart';
 
 /// 세로 노선도의 역 하나.
 final class DiagramStop {
@@ -49,6 +50,7 @@ final class DiagramSection {
     this.suspended = false,
     this.endYear,
     this.held = true,
+    this.counted = true,
   });
 
   final String routeId;
@@ -74,6 +76,10 @@ final class DiagramSection {
   /// 오늘 이 노선이 맡은 구간이다. 이관한 구간은 다른 노선의 분모에 든다.
   final bool held;
 
+  /// 이 노선의 진행률·가로 띠에 드는 구간이다. 승계 켬에서 뒤 노선이 이어받은 구간(足尾線 桐生–間藤 → わたらせ渓谷線)은
+  /// 노선별 집계(scoreTable)처럼 뒤 노선 것이라 들지 않는다. 구간은 그대로 그리고 고칠 수 있다 (10-2회차 D2)
+  final bool counted;
+
   /// 집계 단위가 없는 구간은 고칠 수 없다.
   bool get editable => units.isNotEmpty;
 }
@@ -85,6 +91,7 @@ final class RouteDiagram {
     required this.sections,
     required this.current,
     required this.allTime,
+    this.successorLineId,
   });
 
   final String routeId;
@@ -94,6 +101,9 @@ final class RouteDiagram {
   final List<DiagramSection> sections;
   final Score current;
   final Score allTime;
+
+  /// 승계 켬에서 이 계통의 구간이 모두 뒤 노선 것이면 그 노선. 화면은 진행률(0 / 0) 대신 그 노선으로 가는 안내를 보인다 (10-2회차 D2)
+  final String? successorLineId;
 }
 
 /// 노선 상세가 그리는 값 (DESIGN §2.7, §3.3).
@@ -108,32 +118,46 @@ final class LineDiagram {
 }
 
 /// [hits]는 탄 단위다. 본선이 먼저고 나머지는 팩의 순서다.
+/// [showArchive]를 끄면 1950년 전에 정차가 끝난 역을 숨긴다. 기록 화면의 「옛 역·노선도 표시」와 같다 (DisplayRules.visible, 10-2회차 D4).
+/// 숨긴 역의 칸은 이웃 칸에 붙는다. 옮긴 역의 옛 자리(moved)는 날짜 없는 역대 그림이라 늘 그린다
 LineDiagram lineDiagram(
   Network network,
   String lineId, {
   required Map<int, String?> hits,
   required String today,
   bool carryover = true,
+  bool showArchive = true,
 }) {
   final day = DateSpan.parse(today);
   final routes = network.routesOfLineMainFirst(lineId);
   final seen = <int, NetUnit>{};
   final diagrams = <RouteDiagram>[];
+  final main = routes.isEmpty ? null : network.mainRouteOf(lineId);
   for (final routeId in routes) {
-    final (stops, cells) = _stopsAndCells(network, lineId, routeId, day);
+    final (raw, cells) = _stopsAndCells(network, lineId, routeId, day, carryover: carryover, showArchive: showArchive);
     final routeUnits = <int, NetUnit>{};
     final sections = <DiagramSection>[];
     final heldUnits = <int, NetUnit>{};
+    // 뒤 노선이 이어받은 단위 → 그 노선 (승계 켬)
+    final handed = <String, int>{};
     for (final (at, cell) in cells.indexed) {
       final units = <int>{};
       final liveUnits = <int>{};
       var held = false;
+      var counted = false;
       // 이설된 칸은 지금 선로로 판단한다. 옛 선로만 탔으면 지금 선로는 안 탄 것이다
       final live = cell.where((edge) => !const {LifeState.closed, LifeState.before}.contains(network.lifeOn(edge, day)));
       for (final edge in cell) {
         final unit = network.unitOf(lineId, edge, carryover: carryover);
         if (unit == null) continue;
         units.add(unit.n);
+        // 승계 켬에서 단위는 마지막으로 가진 노선의 것이다. 노선별 집계와 같은 표로 거른다 (Network.latestOwners)
+        if (!network.ownsLast(lineId, unit, carryover: carryover)) {
+          final to = network.latestOwners[unit.n]!.lineId;
+          handed[to] = (handed[to] ?? 0) + unit.meters;
+          continue;
+        }
+        counted = true;
         routeUnits[unit.n] = unit;
         seen[unit.n] = unit;
         if (!live.contains(edge)) continue;
@@ -145,8 +169,8 @@ LineDiagram lineDiagram(
       }
       sections.add(DiagramSection(
         routeId: routeId,
-        from: stops[at].node,
-        to: stops[at + 1].node,
+        from: raw[at].node,
+        to: raw[at + 1].node,
         edges: cell,
         units: units,
         // 이 노선 시대의 길이다. 이관 때 km가 바뀐 칸은 앞 노선에서 옛 km다
@@ -156,17 +180,25 @@ LineDiagram lineDiagram(
         suspended: live.isNotEmpty && live.every((edge) => network.lifeOn(edge, day) == LifeState.suspended),
         endYear: live.isEmpty ? _endYear(network, lineId, cell) : null,
         held: held,
+        counted: counted || units.isEmpty,
       ));
     }
     Score of(Iterable<NetUnit> units, ScoreBasis basis) =>
         computeScore(units: units, hits: hits, basis: basis, today: today);
-    if (stops.length < 2) continue; // 표시 역이 없는 연결 계통은 그릴 것이 없다
+    if (raw.length < 2) continue; // 표시 역이 없는 연결 계통은 그릴 것이 없다
+    // 오늘 모든 칸이 폐지된 지선·옛 선형만 본선 km에 맞춘다
+    final stops = routeId == main || main == null || !sections.every((section) => section.closed) ? raw : _alignKm(network, main, raw);
+    // 구간이 모두 뒤 노선 것이면 그 노선으로 안내한다. 여럿이면 가장 긴 쪽이다
+    final successor = routeUnits.isEmpty && handed.isNotEmpty
+        ? (handed.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).first.key
+        : null;
     diagrams.add(RouteDiagram(
       routeId: routeId,
       stops: stops,
       sections: sections,
       current: of(heldUnits.values, const BasisCurrent()),
       allTime: of(routeUnits.values, const BasisAllTime()),
+      successorLineId: successor,
     ));
   }
   var done = 0;
@@ -186,25 +218,91 @@ LineDiagram lineDiagram(
   );
 }
 
+/// 본선을 갈아 끼운 옛 선형(오늘 모든 칸이 폐지된 계통)의 km를 본선 km에 맞춘다. 계통 km는 그 계통 기점에서 잰 값이라 본선 옆에 그대로 적으면
+/// 같은 역이 두 값이었다(仙石線 仙台(旧): 본선 0.9, 옛 지하 선형 0.4. 足尾線 神土: 본선 26.4, 옛 선형 0.0). 기록 화면의 접힌 줄
+/// (line_stitch `_chainFold`)처럼 붙는 역의 본선 km에서 잰다 (10-2회차 D2).
+/// 맞추는 것은 그런 계통 가운데 (가) 본선에 두 역 이상 붙고 모든 역이 붙는 역 사이에 드는 옛 선형(우회·이설 전 선로, 足尾線 神土–沢入)과
+/// (나) 본선에 붙는 곳이 계통의 km 끝이고 기점이 본선 밖인 옛 끝 선형(仙石線 仙台(地下), 瀬戸線 堀川: 본선 기점 너머라 음수)이다.
+/// 붙는 역은 본선 km 그대로이고 나머지는 가장 작은 계통 km로 붙는 역에서 계통을 따라 잰다. (가)는 본선과 거꾸로 놓였으면 거꾸로 잰다(篠ノ井線 西条–明科).
+/// 기점(0.0)이 본선 위 분기역이고 밖으로 뻗는 지선, 붙는 역 너머로 뻗는 지선(尼崎港線 塚口–尼崎–尼崎港), 지금도 다니는 계통은 제 km 그대로다
+List<DiagramStop> _alignKm(Network network, String main, List<DiagramStop> stops) {
+  final onMain = <String, NetStop>{
+    for (final st in network.stops(main))
+      if (st.kmCum != null) st.node: st,
+  };
+  final attach = [for (final st in stops) if (st.kmCum != null && onMain.containsKey(st.node)) st];
+  if (attach.isEmpty) return stops;
+  final own = [for (final st in stops) ?st.kmCum];
+  final first = attach.reduce((a, b) => a.kmCum! <= b.kmCum! ? a : b);
+  final last = attach.reduce((a, b) => a.kmCum! >= b.kmCum! ? a : b);
+  final rejoins = first.node != last.node;
+  final lowest = own.reduce((a, b) => a < b ? a : b);
+  final bypass = rejoins && own.every((km) => km >= first.kmCum! && km <= last.kmCum!);
+  final tail = !rejoins && first.kmCum! > lowest && own.every((km) => km <= first.kmCum!);
+  if (!bypass && !tail) return stops;
+  final anchor = onMain[first.node]!;
+  // 고리 본선은 km가 한 바퀴에서 다시 0이라 방향을 붙는 역 km로 가리지 않는다
+  final sign = bypass && !network.routes[main]!.closed && onMain[last.node]!.kmCum! < anchor.kmCum! ? -1 : 1;
+  double at(double km) => double.parse((anchor.kmCum! + sign * (km - first.kmCum!)).toStringAsFixed(3));
+  if (sign == 1 && at(first.kmCum!) == first.kmCum!) return stops;
+  return [
+    for (final st in stops)
+      if (st.kmCum case final km?)
+        DiagramStop(
+          node: st.node,
+          kmCum: onMain[st.node]?.kmCum ?? at(km),
+          kmEstimated: onMain[st.node]?.kmEstimated ?? (st.kmEstimated || anchor.kmEstimated),
+          gone: st.gone,
+          closeYear: st.closeYear,
+          others: st.others,
+        )
+      else
+        st,
+  ];
+}
+
 String _endYear(Network network, String lineId, List<String> cell) {
   final end = network.sectionEnd(cell, lineId);
   return end == null ? '?' : yearLabel(end.toLo, end.toHi);
 }
 
 /// 계통 하나의 표시 역과 칸. 칸마다 지나는 구간이고 표시 역 앞의 숨은 노드까지 한 칸에 든다.
+/// 역 줄은 기록 화면(SelectorBuilder.build)과 같은 정차를 본다: 승계 켬의 국철 시대 폐역을 정차역으로 넣고([NetworkData.carryoverStops]),
+/// 폐지 해는 선택기 행과 같은 계산이다([SelectorBuilder.closeYears], 10-2회차 D4)
 (List<DiagramStop>, List<List<String>>) _stopsAndCells(
   Network network,
   String lineId,
   String routeId,
   DateSpan day, {
+  required bool carryover,
+  required bool showArchive,
   bool withEnds = false,
 }) {
+  // 승계 켬이면 이관 전에 폐역된 역도 그 시기 정차역이다 (DESIGN §2.8 E, 釧北·北福井·殿浜 등)
+  final carried = carryover ? network.data.carryoverStops[routeId] ?? const <int, NetPeriod>{} : const <int, NetPeriod>{};
+  NetStop withCarry(NetStop stop) => switch (stop.isStop ? null : carried[stop.seq]) {
+        final period? => NetStop(
+            routeId: stop.routeId,
+            seq: stop.seq,
+            node: stop.node,
+            kmCum: stop.kmCum,
+            isStop: true,
+            isEndPoint: stop.isEndPoint,
+            period: period,
+            kmEstimated: stop.kmEstimated,
+          ),
+        null => stop,
+      };
   // 그 계통에서 서지 않는 역(통과 노드)은 그리지 않는다. 승하차 불가 끝 노드(분기점·신호장)도 지도에는 그리지 않는다
   // (筑豊電鉄 계통이 지나기만 하는 黒崎車庫前: 北九州線 시절 1999 폐지, 7회차 2026-11-14; junction-nodes-rule)
-  final own = network.stops(routeId);
+  final own = [for (final stop in network.stops(routeId)) withCarry(stop)];
   final ends = withEnds && own.isNotEmpty ? {own.first.node, own.last.node} : const <String>{};
-  bool shown(NetStop stop) => (network.isShown(stop.node) && stop.isStop) || ends.contains(stop.node);
-  final all = own.where(shown).length < 2 ? network.picks(routeId) : own;
+  // 1950년 전에 정차가 끝난 역은 열람 전용과 같아 「옛 역·노선도 표시」를 끄면 숨는다 (DisplayRules.visible과 같다)
+  bool archived(NetStop stop) => !showArchive && stop.period.ended && endsBeforeFloor(stop.period.toHi, floor: network.floorDate);
+  bool public(NetStop stop) => network.isShown(stop.node) || (carried.containsKey(stop.seq) && network.data.publicNodes.contains(stop.node));
+  bool shown(NetStop stop) => !archived(stop) && ((public(stop) && stop.isStop) || ends.contains(stop.node));
+  final all = own.where(shown).length < 2 ? [for (final stop in network.picks(routeId)) withCarry(stop)] : own;
+  final closeYear = SelectorBuilder(network).closeYears(routeId);
   final stops = <DiagramStop>[];
   final cells = <List<String>>[];
   final cellOf = <String, int>{};
@@ -220,13 +318,15 @@ String _endYear(Network network, String lineId, List<String> cell) {
         cells.add(pending);
         pending = [];
       }
-      stops.add(_diagramStop(network, lineId, routeId, stop, day));
+      stops.add(_diagramStop(network, lineId, routeId, stop, day, closeYear(stop)));
     }
     cellOf.putIfAbsent(stop.node, () => stops.isEmpty ? 0 : stops.length - 1);
   }
   // 탈 수 있는 역이 하나뿐이고 다른 끝이 분기점인 계통(秋田市電新大工町線: 分岐点（表鉄砲町）–新大工町)은 그대로면 그릴 역이 하나라
   // 노선 상세가 빈 화면이었다 (기기 순회 2026-11-26). 그때만 끝 분기점·신호장을 함께 그린다. 기록 화면처럼 끝 노드로 보인다
-  if (stops.length < 2 && !withEnds) return _stopsAndCells(network, lineId, routeId, day, withEnds: true);
+  if (stops.length < 2 && !withEnds) {
+    return _stopsAndCells(network, lineId, routeId, day, carryover: carryover, showArchive: showArchive, withEnds: true);
+  }
   // 첫 역 앞의 숨은 분기점은 첫 칸에, 끝 역 뒤의 것은 끝 칸에 든다
   if (cells.isNotEmpty) cells.last.addAll(pending.where((e) => !cells.last.contains(e)));
   // 이웃하지 않은 역을 잇는 옛 선로는 그 역들 사이의 칸마다 든다
@@ -243,13 +343,13 @@ String _endYear(Network network, String lineId, List<String> cell) {
   return (stops, cells);
 }
 
-DiagramStop _diagramStop(Network network, String lineId, String routeId, NetStop stop, DateSpan day) =>
+DiagramStop _diagramStop(Network network, String lineId, String routeId, NetStop stop, DateSpan day, String? closeYear) =>
     DiagramStop(
       node: stop.node,
       kmCum: stop.kmCum,
       kmEstimated: stop.kmEstimated,
       gone: const {PeriodState.after, PeriodState.before}.contains(stateOfPeriod(day, stop.period)),
-      closeYear: stop.period.ended ? yearLabel(stop.period.toLo, stop.period.toHi) : null,
+      closeYear: closeYear,
       others: [
         for (final other in network.routesAt(stop.node))
           if (other != routeId && network.routes[other]!.lineId == lineId) other,
@@ -257,12 +357,14 @@ DiagramStop _diagramStop(Network network, String lineId, String routeId, NetStop
     );
 
 /// 노선 상세 위의 가로 띠. 본선부터 잇고 같은 구간은 한 번만 센다.
+/// 뒤 노선이 이어받은 구간([DiagramSection.counted]가 아님)은 머리의 진행률처럼 넣지 않는다. 양 끝 역은 띠에 드는 첫 계통의 끝이다 (10-2회차 D2)
 LineStrip diagramStrip(LineDiagram diagram) {
   final seen = <String>{};
   final segments = <StripSegment>[];
   var at = 0;
   for (final route in diagram.routes) {
     for (final section in route.sections) {
+      if (!section.counted) continue;
       final fresh = section.edges.where(seen.add).length;
       if (fresh == 0) continue;
       final next = at + section.meters;
@@ -276,7 +378,8 @@ LineStrip diagramStrip(LineDiagram diagram) {
       at = next;
     }
   }
-  final main = diagram.routes.isEmpty ? null : diagram.routes.first;
+  final main = diagram.routes.where((route) => route.sections.any((section) => section.counted)).firstOrNull ??
+      diagram.routes.firstOrNull;
   return LineStrip(
     totalMeters: at,
     segments: segments,
@@ -345,6 +448,7 @@ List<DiagramSection> joinSections(Iterable<DiagramSection> sections) {
       suspended: tail.gone && section.gone && !(tail.closed && section.closed),
       endYear: tail.endYear == section.endYear ? tail.endYear : null,
       held: tail.held || section.held,
+      counted: tail.counted || section.counted,
     );
   }
   return joined;

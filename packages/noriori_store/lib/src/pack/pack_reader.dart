@@ -548,11 +548,17 @@ final class PackReader {
     return grouped;
   }
 
-  /// 그 노선에서 예전에만 仮乗降場·臨時駅이었던 역 → `kari`·`rinji`. 날짜 모름 화면의 작은 표식이다.
+  /// 그 노선에서 仮乗降場·臨時駅인 채로 정차가 끝났는데 날짜 모름 이름에 표시가 없는 역 → `kari`·`rinji`. 날짜 모름 화면의 작은 표식이다.
   /// 지금도 仮·臨인 역은 이름에 표시가 붙으므로 넣지 않는다 (사용자 결정 2026-11-07).
   /// 仮·臨인 채로 문을 닫은 역도 날짜 모름 이름에 이미 표시가 붙어 있어(心岳寺仮乗降場, (臨)白木海水浴場) 넣지 않는다.
-  /// 표식이 두 번 보였다(「(臨)白木海水浴場 臨」, 10-2회차 C3). 정식 역이 된 역은 이름에 표시가 없어 그대로 단다.
-  /// [routeId]를 주면 그 계통에서만 仮·臨이던 표식(names.stop_mark_route, 尼崎港線 尼崎)도 더한다.
+  /// 표식이 두 번 보였다(「(臨)白木海水浴場 臨」, 10-2회차 C3).
+  /// 정식 역으로 오른 역(표식이 끝난 뒤에도 그 노선·계통에서 선다: 佐志生, 阿部山公園, 弁天島, 北鎌倉)도 넣지 않는다. 오른 날부터
+  /// 표시가 없고(DESIGN §9.1.2) 날짜 모름 화면은 그 역을 정식 역으로 적는다 (10-2회차 C3 나머지).
+  /// 남는 것은 仮·臨인 채로 그 노선의 정차가 끝났는데(폐지·이관·신호장 격하) 날짜 모름 이름이 다른 시기·노선의 표시 없는 이름인 역이다.
+  /// 판 2026-12-04.16 실측: 끝난 표식 (노선·계통, 역) 426쌍 가운데 이름에 표시 있음 151, 정식 역으로 오름 267, 남음 8
+  /// (日豊本線 土々呂海水浴場, 石北本線 上越, 会津線 塔のへつり, 鹿島臨港線 鹿島サッカースタジアム, 富山港線 競輪場前,
+  /// 能登線 沖波·恋路, 尼崎港線 계통의 尼崎). 끝난 날은 상한으로 견준다(土々呂海水浴場 「1954-08..1954-12」는 오른 것이 아니다).
+  /// [routeId]를 주면 그 계통에서만 仮·臨이던 표식(names.stop_mark_route, 尼崎港線 尼崎)도 더한다. 그 표식은 그 계통의 정차로 오름을 본다.
   /// 표식이 여럿이면 가장 뒤 기간의 종류다.
   Future<Map<String, String>> pastTempMarks(Iterable<String> ids, String lineId, {String? routeId}) async {
     final list = ids.toSet().toList();
@@ -561,9 +567,9 @@ final class PackReader {
     final routed = routeId != null;
     const columns = 'node_id, kind, valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi';
     final rows = await _db.customSelect(
-      'SELECT $columns FROM names.stop_mark '
+      'SELECT $columns, 0 AS routed FROM names.stop_mark '
       'WHERE line_id = ? AND node_id IN ($marks)'
-      '${routed ? ' UNION ALL SELECT $columns FROM names.stop_mark_route '
+      '${routed ? ' UNION ALL SELECT $columns, 1 AS routed FROM names.stop_mark_route '
           'WHERE route_id = ? AND node_id IN ($marks)' : ''} ORDER BY valid_from_lo, valid_to_hi',
       variables: [
         Variable.withString(lineId),
@@ -573,13 +579,33 @@ final class PackReader {
     ).get();
     final now = <String>{};
     final last = <String, String>{};
+    // 표식이 모두 끝난 날(상한)과, 계통 한정 표식이 있는지
+    final ended = <String, String>{};
+    final byRoute = <String>{};
     for (final row in rows) {
       final node = row.read<String>('node_id');
       // 끝 없는 표식은 지금도 仮·臨이다
       if (!periodOfRow(row).ended) now.add(node);
       last[node] = row.read<String>('kind');
+      final to = row.read<String>('valid_to_hi');
+      if ((ended[node] ?? '').compareTo(to) < 0) ended[node] = to;
+      if (row.read<int>('routed') == 1) byRoute.add(node);
     }
-    final past = [for (final node in last.keys) if (!now.contains(node)) node];
+    var past = [for (final node in last.keys) if (!now.contains(node)) node];
+    if (past.isEmpty) return const {};
+    // 정식 역으로 올랐다: 표식이 끝난 뒤에도 그 노선(계통 한정 표식이면 그 계통)에서 서는 기간이 있다
+    final stops = await _db.customSelect(
+      'SELECT s.node_id, s.route_id, s.valid_to_hi FROM master.route_stop s JOIN master.route r ON r.id = s.route_id '
+      'WHERE s.is_stop = 1 AND r.line_id = ? AND s.node_id IN (${List.filled(past.length, '?').join(',')})',
+      variables: [Variable.withString(lineId), for (final id in past) Variable.withString(id)],
+    ).get();
+    final promoted = <String>{};
+    for (final row in stops) {
+      final node = row.read<String>('node_id');
+      if (byRoute.contains(node) && row.read<String>('route_id') != routeId) continue;
+      if (row.read<String>('valid_to_hi').compareTo(ended[node]!) > 0) promoted.add(node);
+    }
+    past = [for (final node in past) if (!promoted.contains(node)) node];
     if (past.isEmpty) return const {};
     // 화면에 적는 날짜 모름 이름(일본어)에 표시가 이미 있으면 작은 표식은 겹친다. 다른 언어 이름도 일본어 표시를 따라 붙는다
     final names = await nodeNames(past, lineId: lineId, routeId: routeId, languages: const ['ja']);

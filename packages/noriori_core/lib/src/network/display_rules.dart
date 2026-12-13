@@ -92,7 +92,8 @@ final class TransferGroup {
   final TransferFlow flow;
   final List<DisplayLink> items;
 
-  /// 묶음이 둘 이상일 때만 있다. 종류에 고정이고 없는 종류는 건너뛴다 (DESIGN §2.9 환승 번호).
+  /// 묶음이 둘 이상일 때만 있다. 그 역에 있는 묶음을 종류 순서(지나감·위에서 끝남·아래에서 끝남·방향 모름)로 1부터 차례로 매긴다.
+  /// 없는 종류의 번호를 건너뛰지 않는다 (DESIGN §2.9 환승 번호, 10-2회차 D5)
   final int? number;
 
   bool get gone => items.every((item) => item.gone);
@@ -974,16 +975,23 @@ final class DisplayRules {
       // 분기선을 끄면 곡선 대신 그 노선을 캡슐로 보여 준다 (DESIGN §8.1)
       if (!options.showBranches) ..._links(row, 'branch', options, undated: undated, skip: skip),
     ];
-    // 직통(끝 이어짐)으로 잇는 노선이 이 역을 지나 반대쪽으로도 이어지면 그 반대 방향은 갈아타서 간다. 환승으로 적는다
-    // (唐津의 唐津線 鬼塚·山本 방면. 사용자 결정 2026-11-23, 전국 일괄 규칙)
+    // 직통(끝 이어짐)으로 잇는 노선이 이 역을 지나 반대쪽으로도 이어지면 그 반대 방향은 갈아타서 간다 (사용자 결정 2026-11-23).
+    // 다만 그 노선이 이 역의 이어짐 줄로 그려지면 이름이 이미 보이므로 캡슐을 따로 만들지 않는다(아래 drawn, 10-2회차 C7)
     final tracks = [..._links(row, 'continue', options, undated: undated, skip: skip), ..._links(row, 'branch', options, undated: undated, skip: skip)];
     // 승객이 내리고 탈 수 없는 끝 노드(분기점·신호장, 이 계통이 서지 않는 역, 승객 미취급 역)에서는 갈아탈 수 없어 반대 방향 환승을 만들지 않는다
     // (秋田市電 新大工町線 分岐点（表鉄砲町）의 秋田市内線, 5회차 2026-11-26)
     final boardable = !(row.passing || row.noBoarding || row.staffOnly);
-    for (final item in boardable ? _links(row, 'continue', options, undated: undated, skip: skip) : const <DisplayLink>[]) {
+    final continues = boardable ? _links(row, 'continue', options, undated: undated, skip: skip) : const <DisplayLink>[];
+    // 이 역에 끝 이어짐 줄로 이미 그려지는 노선은 반대 방향 환승 캡슐을 만들지 않는다. 캡슐은 방향 없이 노선 이름만 적어
+    // 바로 아래 이어짐 줄과 같은 이름이 두 번 나왔다 (吉備線 総社의 伯備線, 津山線 津山의 姫新線, 東金線 大網의 外房線,
+    // 唐津線 久保田의 長崎本線. 10-2회차 C7). 이어짐 줄이 이관 띠에 가려 그려지지 않을 때만([drop]) 반대 방향을 환승으로 남긴다
+    // (山田線 宮古의 三陸鉄道 久慈 방면). 두 노선이 모두 지나는 X자 교차의 환승·분기는 데이터의 환승 행이라 그대로다 (DESIGN §2.9)
+    final drawn = {for (final item in continues) if (drop == null || !drop(item)) item.link.otherLineId};
+    for (final item in continues) {
       final link = item.link;
       final route = link.otherRouteId;
       if (route == null || network.routes[route]?.closed == true) continue;
+      if (drawn.contains(link.otherLineId)) continue;
       if (all.any((x) => x.link.otherLineId == link.otherLineId)) continue;
       final stops = network.stops(route);
       final at = stops.indexWhere((st) => st.node == (link.otherNode ?? row.node));
@@ -1068,13 +1076,14 @@ final class DisplayRules {
       for (final flow in TransferFlow.values)
         if (items.any((item) => flowOf(item) == flow)) flow,
     ];
-    // ① 지나감 ② 위에서 와서 끝남 ③ 아래에서 와서 끝남 ④ unknown. enum 순서가 곧 번호다
+    // 번호는 그 역에 있는 묶음의 차례다(지나감 → 위에서 와서 끝남 → 아래에서 와서 끝남 → 방향 모름). 종류에 고정한 번호는
+    // 없는 종류를 건너뛰어 「① ③」「② ③」처럼 비었고, 방향 모름이 ④를 따로 차지했다 (10-2회차 D5)
     return [
-      for (final flow in kinds)
+      for (final (at, flow) in kinds.indexed)
         TransferGroup(
           flow: flow,
           items: [for (final item in items) if (flowOf(item) == flow) item],
-          number: kinds.length > 1 ? flow.index + 1 : null,
+          number: kinds.length > 1 ? at + 1 : null,
         ),
     ];
   }
