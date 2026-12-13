@@ -106,6 +106,11 @@ def overlaps(a,b):
     hi=lambda v:year(v,1) if v!='ongoing' and year(v,1) is not None else 9999
     return lo(fa)<=hi(tb) and lo(fb)<=hi(ta)
 joined_n=[0]
+passed_n=[0]
+def through(eid,nd,end):
+    """선 끝 end에 같은 노선의 다른 칸(이 역 노드에 닿고 기간이 겹치는 칸)이 닿아 있나. 그러면 선은 역에서 끝나지 않고 이어진다.
+    같은 노선 다른 칸은 이 역에 닿는 칸만 본다. 아무 칸이나 보면 평행 선로·옛 선형에 우연히 닿은 끊김까지 이어진 것으로 본다"""
+    return any(touches(end[1],end[0],shape(x)) for l_ in lines_of[eid] for x in edges_of_line[l_] if x!=eid and nd in EDGE_ENDS.get(x,()) and overlaps(eid,x))
 def joined(eid,coords):
     if eid not in EDGE_ENDS or not DRAWN:return coords
     out=list(coords)
@@ -125,12 +130,16 @@ def joined(eid,coords):
             end=out[0] if i==0 else out[-1]
             # 같은 노선 다른 칸은 이 역에 닿는 칸만 본다. 아무 칸이나 보면 평행 선로·옛 선형에 우연히 닿은 끊김이 점검에서 사라진다
             if touches(*q,out):AUDIT['edge_end_overrun'].append(dict(edge=eid,node=nd,gap_km=round(d,3)));continue
-            if any(touches(end[1],end[0],shape(x)) for l_ in lines_of[eid] for x in edges_of_line[l_] if x!=eid and nd in EDGE_ENDS.get(x,()) and overlaps(eid,x)):continue
+            if through(eid,nd,end):continue
             # 손 이음 행은 한도를 넘어 실제로 쓰일 때만 쓰인 것으로 센다(한도 안이면 행 없이도 이어져 지울 대상, 6회차 리뷰)
             lim_=JOIN_PRECISE_KM if quality.get(nd)=='precise' else JOIN_KM
             if JOIN_ALLOW.get(eid)==nd and d>lim_:JOIN_USED.add(eid)
             if JOIN_ALLOW.get(eid)!=nd and d>lim_:
                 AUDIT['edge_end_far'].append(dict(edge=eid,node=nd,gap_km=round(d,3),quality=quality.get(nd)));continue
+        # 한도 안이라도 선이 같은 노선의 다른 칸으로 이어져 역을 지나가면 역 점으로 꺾지 않는다(한도를 넘는 끝과 같은 규칙).
+        # 큰 역에서는 역 점이 여러 노선 가운데 한 선 위에 그려져, 지나가는 다른 선을 거기까지 이으면 갔다가 되돌아오는 뾰족한 꺾임이 생겼다
+        # (池袋 東京メトロ 131 m, 東青山 134 m, 赤坂見附 118 m). 끝나는 선(종착·끊긴 선)은 그대로 역 점까지 잇는다
+        elif through(eid,nd,out[0] if i==0 else out[-1]):passed_n[0]+=1;continue
         pt=[round(q[1],6),round(q[0],6)]
         out=[pt]+out if i==0 else out+[pt]
         joined_n[0]+=1
@@ -267,7 +276,7 @@ with open(gj,'w',encoding='utf-8') as f:
         g=geo.get(eid)
         if not g:continue
         f.write(feature(eid,num,g));n+=1
-    print('선 끝 이음',joined_n[0],'멀어서 안 이음',len(AUDIT['edge_end_far']))
+    print('선 끝 이음',joined_n[0],'지나는 선이라 안 이음',passed_n[0],'멀어서 안 이음',len(AUDIT['edge_end_far']))
 print('환승역 통합 노드',len(SH),'승강장 노드',len(shut_of))
 # 묶음 중심이 그 역 선에서 멀면 연결선만 허공에 뜬다 (참고)
 for h,(la,lo,k) in SH.items():

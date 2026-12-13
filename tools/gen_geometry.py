@@ -523,18 +523,31 @@ def best_path(lid,na,nb,A,B,k,closed,y,r):
         for x in cs:
             if x['src']!='osm' and x['ok'] and close(x['path'],last['path']):return None,x
     return None,last
-def simplify(c,eps=.00004):
-    if len(c)<3:return c
-    a,b=c[0],c[-1];mx=-1;mi=0
-    dx,dy=b[0]-a[0],b[1]-a[1];L=math.hypot(dx,dy) or 1e-12
-    for i in range(1,len(c)-1):
-        p=c[i];d=abs((p[0]-a[0])*dy-(p[1]-a[1])*dx)/L
-        if d>mx:mx=d;mi=i
-    if mx<eps:return [a,b]
-    return simplify(c[:mi+1],eps)[:-1]+simplify(c[mi:],eps)
+# 선형 줄이기(Douglas-Peucker)의 허용 오차 (m). 원 경로에서 이만큼 넘게 벗어나는 꼭짓점은 남긴다.
+# 예전 값 0.00004도(위도 방향 4.4 m, 경도 방향 3.6 m)는 표준 지도에 도로·건물을 깔면 큰 역 부근 곡선이 꺾여 보였다.
+# N02·OSM은 1.5 m로 줄인다: 경로의 점은 이미 소수 5자리(약 1.1 m)로 반올림한 그래프 위의 점이라 이보다 촘촘히 남겨도 정확도는 늘지 않는다.
+# N05는 공간 오차가 수백 m인 자료라 촘촘히 남겨도 나아지지 않으므로 예전과 비슷한 4 m로 둔다
+SIMPLIFY_M=1.5
+SIMPLIFY_M_N05=4.0
+def simplify(c,eps=SIMPLIFY_M):
+    """미터로 재는 Douglas-Peucker. 거리는 무한 직선이 아니라 선분까지 잰다(선분 끝 밖의 점은 끝점까지).
+    직선까지 재면 되돌아가는 꼭짓점(머리핀·루프)이 직선 연장 위에 있을 때 지워져 수십~수백 m 어긋났다(옛 방식 최대 269 m)"""
+    if len(c)<3:return list(c)
+    kx=111000.0*math.cos(math.radians((c[0][1]+c[-1][1])/2));ky=111000.0
+    keep=[False]*len(c);keep[0]=keep[-1]=True;todo=[(0,len(c)-1)]
+    while todo:
+        i,j=todo.pop()
+        if j-i<2:continue
+        ax,ay=c[i][0]*kx,c[i][1]*ky;ex,ey=c[j][0]*kx-ax,c[j][1]*ky-ay;ll=ex*ex+ey*ey;mx=-1;mi=i
+        for k in range(i+1,j):
+            px,py=c[k][0]*kx-ax,c[k][1]*ky-ay;t=0 if ll==0 else max(0,min(1,(px*ex+py*ey)/ll))
+            d=math.hypot(px-t*ex,py-t*ey)
+            if d>mx:mx=d;mi=k
+        if mx>=eps:keep[mi]=True;todo+=[(i,mi),(mi,j)]
+    return [p for p,k in zip(c,keep) if k]
 def tag(src):return 'osm' if src=='osm' else ('N05-24' if src=='n05' else 'N02-'+src)
 def row(eid,c,p):
-    r=dict(edge=eid,source=tag(c['src']),coords=[list(x) for x in simplify(p)])
+    r=dict(edge=eid,source=tag(c['src']),coords=[list(x) for x in simplify(p,SIMPLIFY_M_N05 if c['src']=='n05' else SIMPLIFY_M)])
     if c['gap']>0:r['match']='stitched'
     elif c['own']<.5:r['match']='near'
     return r

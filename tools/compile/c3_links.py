@@ -965,7 +965,7 @@ def _walk_pts(c_,step=5.0):
         acc+=l_
     return out,cl
 def _diverge_dirs(e1,e2,x):
-    """두 칸 방향(가까운 현). 3 m 안으로 함께 가는 앞머리(10 m 넘을 때)는 건너뛴다. 앞머리가 없으면 None(gde 그대로)"""
+    """두 칸 방향(가까운 현). 3 m 안으로 함께 가는 앞머리(10 m 넘고 GEO_D 이하일 때)는 건너뛴다. 앞머리가 없거나 그보다 길면 None(gde 그대로)"""
     a_,b_=_orient(e1,x),_orient(e2,x)
     if not a_ or not b_:return None
     pa,cl=_walk_pts(a_);pb,_=_walk_pts(b_)
@@ -973,7 +973,10 @@ def _diverge_dirs(e1,e2,x):
     for (la,qa),(lb,qb) in zip(pa,pb):
         if math.hypot((qa[1]-qb[1])*111320.0,(qa[0]-qb[0])*111320.0*cl)>3.0:break
         sh=la
-    if sh<=10.0:return None
+    # 함께 가는 앞머리가 방향을 재는 거리(GEO_D)보다 길면 두 칸은 그 역에서 같은 선로로 나간다(갈림이 역에서 멀다): 건너뛰지 않고 gde로 잰다(되돌아감).
+    # 건너뛰면 먼 갈림점의 Y자 각을 재어 곧게 이어진다고 본다. 선형을 촘촘히 남기자 与野 武蔵野線 두 지선이 4.4 km 함께 간 뒤 別所 부근에서 갈라져 149°가 나와
+    # 스위치백 표식이 사라졌다(전에는 거친 선형이 1.6 km에서 3 m 넘게 벌어져 그 자리에서 0.6°로 쟀다)
+    if sh<=10.0 or sh>GEO_D:return None
     def _dir(pts,reach,share):
         rest=pts[-1][0]-sh
         if rest<=5.0:return None

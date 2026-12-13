@@ -354,7 +354,8 @@ def _layout():
     SHARED=set(_sh['stations'])
     # 역 안에서 그 두 회사끼리만 승강장을 함께 쓰는 곳 (福島: 阿武隈急行·福島交通, JR은 따로)
     SHARED_PAIRS={(x['station'],frozenset(x['operators'])) for x in _sh.get('pairs',[])}
-    # 승강장 묶기 문턱(50 m·1 m·250 m)은 이 식 그대로 둔다: rules.dist_m로 바꾸면 西長堀 千日前線·長堀鶴見緑地線 승강장(50.0 m)이 문턱을 넘어 갈린다 (9회차 A12, 판정 대기)
+    # 승강장 묶기 문턱(50 m·1 m·250 m)은 이 식 그대로 둔다: rules.dist_m로 바꾸면 西長堀 千日前線·長堀鶴見緑地線 승강장(50.0 m)이 문턱을 넘어 갈린다 (9회차 A12, 판정 대기).
+    # 선형을 1.5 m 허용 오차로 촘촘히 남긴 뒤로는(gen_geometry SIMPLIFY_M) 선형 투영 자리가 50.2 m라 이 식으로도 두 승강장으로 갈린다
     def dkm(p,q):return math.hypot((p[1]-q[1])*math.cos(math.radians(p[0]))*111.32,(p[0]-q[0])*110.57)
     hubs_out=[];plat_out=[]
     for root,ms in comp.items():
