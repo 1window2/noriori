@@ -181,6 +181,7 @@
     "datePick": "カレンダーから選ぶ",
     "dateToday": "今日",
     "dateBad": "日付の形式エラー",
+    "dateTooEarly": "${year}年以降の日付のみ",
     "apply": "適用",
     "cancel": "キャンセル",
     "main": "本線",

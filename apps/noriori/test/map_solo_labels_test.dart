@@ -39,12 +39,29 @@ void main() {
   });
 
   group('단독 보기 이름 층', () {
-    test('z5부터이고 단독 보기 밖에서는 아무것도 고르지 않는다', () {
-      final layers = layersOf(osm: 'rail-osm.pmtiles');
+    test('저배율(z5~z10 미만)은 GeoJSON 층, z10부터는 타일 단독 층이 이어받는다', () {
+      final style = jsonDecode(railStyle(tiles: 'rail.pmtiles', osmTiles: 'rail-osm.pmtiles', tokens: AppTokens.light)) as Map;
+      final sources = style['sources'] as Map;
+      expect((sources[soloLabelsSource] as Map)['type'], 'geojson');
+      final layers = [for (final l in style['layers'] as List) l as Map<String, Object?>];
       expect(soloStationLabelMinZoom, 5.0);
+      expect(soloTileMinZoom, 10.0);
+
+      final dot = layer(layers, soloStationDotLayer);
+      expect(dot['source'], soloLabelsSource);
+      expect(dot['minzoom'], soloStationLabelMinZoom);
+      expect(dot['maxzoom'], 9.5);
+      expect((dot['layout'] as Map)['visibility'], 'none');
+
+      final lbl = layer(layers, soloStationLabelLayer);
+      expect(lbl['source'], soloLabelsSource);
+      expect(lbl['minzoom'], soloStationLabelMinZoom);
+      expect(lbl['maxzoom'], soloTileMinZoom);
+      expect((lbl['layout'] as Map)['visibility'], 'none');
+
       for (final id in [stationSoloNameLayer, '$stationSoloNameLayer$osmSuffix', hubSoloNameLayer]) {
         final solo = layer(layers, id);
-        expect(solo['minzoom'], soloStationLabelMinZoom, reason: id);
+        expect(solo['minzoom'], soloTileMinZoom, reason: id);
         expect(solo['filter'], noneFilter, reason: id);
         expect(solo['type'], 'symbol', reason: id);
       }
@@ -58,6 +75,24 @@ void main() {
       int at(String id) => layers.indexWhere((l) => l['id'] == id);
       expect(at(stationSoloNameLayer), at(stationNameLayer) + 1);
       expect(at(hubSoloNameLayer), at(hubNameLayer) + 1);
+    });
+
+    test('soloLabelsGeoJson은 양 끝 역 우선순위 0, 일반 현행 1, 폐역 2이고 폐선 끄기를 지킨다', () {
+      const sample = [
+        (node: 'n_start', lat: 35.68, lon: 139.76, name: '東京'),
+        (node: 'n_mid', lat: 35.46, lon: 139.62, name: '横浜'),
+        (node: 'n_closed', lat: 35.1, lon: 138.9, name: '旧駅'),
+      ];
+      final all = soloLabelsGeoJson(sample, closedNodes: const {'n_closed'}, endNodes: const {'n_start'}, showClosed: true);
+      final features = all['features'] as List;
+      expect(features, hasLength(3));
+      expect(((features[0] as Map)['properties'] as Map)['rank'], 0);
+      expect(((features[1] as Map)['properties'] as Map)['rank'], 1);
+      expect(((features[2] as Map)['properties'] as Map)['rank'], 2);
+      expect(((features[2] as Map)['properties'] as Map)['closed'], 1);
+
+      final openOnly = soloLabelsGeoJson(sample, closedNodes: const {'n_closed'}, endNodes: const {'n_start'}, showClosed: false);
+      expect(openOnly['features'] as List, hasLength(2));
     });
 
     test('단독 보기 필터는 z12·z13 문턱 없이 그 노선 역(폐역 포함)만 고른다', () {

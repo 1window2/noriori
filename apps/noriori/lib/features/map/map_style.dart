@@ -8,9 +8,13 @@ import '../../i18n/strings.g.dart';
 const stationLabelMinZoom = 9.5;
 
 /// 노선 단독 보기의 역 이름표가 보이기 시작하는 배율. 단독 보기는 그 노선의 역만 남아 겹칠 것이 적으므로 멀리서도 이름을 단다.
-/// 전국 지도의 규칙(환승역 z9.5, 일반역 z12, 폐역 z13, DESIGN §7.2)은 그대로이고 단독 보기 전용 층([stationSoloNameLayer]·[hubSoloNameLayer])만 이 배율을 쓴다.
-/// 긴 노선·폐선을 단독으로 보면 맞춘 배율이 z12·z13에 못 미쳐 이름이 하나도 없던 것 (10-2회차 A2)
+/// 전국 지도의 규칙(환승역 z9.5, 일반역 z12, 폐역 z13, DESIGN §7.2)은 그대로이고 단독 보기 전용 층만 이 배율을 쓴다.
+/// 벡터 타일의 `station`은 z8(환승)/z10(일반), `hubnode`는 z8부터만 들어가므로 z5~z10 미만은 실행 시 GeoJSON([soloLabelsSource])으로 채우고
+/// z10부터는 타일 단독 층([stationSoloNameLayer]·[hubSoloNameLayer])이 이어받는다 (10-2회차 A2).
 const soloStationLabelMinZoom = 5.0;
+
+/// 벡터 타일에 모든 역(일반·환승)이 실리기 시작하는 배율. 단독 보기 GeoJSON은 여기 미만에서만, 타일 단독 층은 여기 이상에서 보인다.
+const soloTileMinZoom = 10.0;
 
 String _hex(Color color) =>
     '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
@@ -216,6 +220,49 @@ const markerRiddenImage = 'tail-ridden';
 const stationLayer = 'station';
 const stationNameLayer = 'station-name';
 
+/// 노선 단독 보기의 저배율(z5~z10 미만) 역 점·이름 GeoJSON 출처와 층.
+/// 벡터 타일에 역 점이 없는 z5~z9 구간에서도 긴 노선(東海道本線 등)의 양 끝 역과 주요 역 이름을 보여 준다 (10-2회차 A2).
+const soloLabelsSource = 'solo-labels';
+const soloStationDotLayer = 'station-solo-dot';
+const soloStationLabelLayer = 'station-solo-label';
+
+/// 빈 GeoJSON FeatureCollection.
+const emptyGeoJson = <String, Object>{
+  'type': 'FeatureCollection',
+  'features': <Object>[],
+};
+
+/// 단독 보기 저배율 GeoJSON을 만든다. 양 끝 역([endNodes])이 겹침 우선순위 0, 일반 현행 역 1, 폐역 2다.
+Map<String, Object> soloLabelsGeoJson(
+  Iterable<({String node, double lat, double lon, String name})> labels, {
+  Set<String> closedNodes = const {},
+  Set<String> endNodes = const {},
+  bool showClosed = true,
+}) =>
+    {
+      'type': 'FeatureCollection',
+      'features': [
+        for (final label in labels)
+          if (label.name.isNotEmpty && (showClosed || !closedNodes.contains(label.node)))
+            {
+              'type': 'Feature',
+              'geometry': {
+                'type': 'Point',
+                'coordinates': [label.lon, label.lat],
+              },
+              'properties': {
+                'name': label.name,
+                'closed': closedNodes.contains(label.node) ? 1 : 0,
+                'rank': endNodes.contains(label.node)
+                    ? 0
+                    : closedNodes.contains(label.node)
+                        ? 2
+                        : 1,
+              },
+            },
+      ],
+    };
+
 /// 노선 단독 보기의 역 이름 층. 단독 보기가 아니면 아무것도 고르지 않고 꺼 둔다 (10-2회차 A2)
 const stationSoloNameLayer = 'station-name-solo';
 const stationClosedLayer = 'station-closed';
@@ -386,8 +433,8 @@ List<Map<String, Object>> _stationMarks(String source, String suffix, AppTokens 
             },
           },
         _stationNameLayer(source, '$stationNameLayer$suffix', stationLabelMinZoom, stationNameFilter(showClosed: true), tokens),
-        // 단독 보기의 이름은 멀리서도 단다. 단독 보기가 아니면 필터가 비운다 (10-2회차 A2)
-        _stationNameLayer(source, '$stationSoloNameLayer$suffix', soloStationLabelMinZoom, noneFilter, tokens),
+        // 단독 보기의 타일 이름 층. z10 미만은 GeoJSON([soloStationLabelLayer])이 맡고 z10부터 여기서 이어받는다 (10-2회차 A2)
+        _stationNameLayer(source, '$stationSoloNameLayer$suffix', soloTileMinZoom, noneFilter, tokens),
     ];
 
 /// 역 이름 층 하나. 일반 층과 단독 보기 층이 배율·필터만 다르고 같은 꼴이다
@@ -533,8 +580,8 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
           },
         },
       _hubNameLayer(hubNameLayer, stationLabelMinZoom, transferFilter(showClosed: true, names: true), tokens),
-      // 단독 보기의 환승역 이름. 단독 보기가 아니면 필터가 비운다 (10-2회차 A2)
-      _hubNameLayer(hubSoloNameLayer, soloStationLabelMinZoom, noneFilter, tokens),
+      // 단독 보기의 환승역 이름(z10+). z10 미만은 GeoJSON([soloStationLabelLayer])이 맡는다 (10-2회차 A2)
+      _hubNameLayer(hubSoloNameLayer, soloTileMinZoom, noneFilter, tokens),
     ];
 
 /// 환승역 이름 층 하나. 일반 층과 단독 보기 층이 배율·필터만 다르고 같은 꼴이다
@@ -592,6 +639,63 @@ List<Map<String, Object>> _markers(String source, String suffix, AppTokens token
         },
     ];
 
+/// 단독 보기 저배율(z5~z10 미만) 역 점과 이름표. 타일에 역이 없는 배율에서도 긴 노선의 역을 보여 준다 (10-2회차 A2).
+List<Map<String, Object>> _soloLabelLayers(AppTokens tokens) => [
+      {
+        'id': soloStationDotLayer,
+        'type': 'circle',
+        'source': soloLabelsSource,
+        'minzoom': soloStationLabelMinZoom,
+        'maxzoom': 9.5,
+        // 저배율에서는 양 끝 역 점만 찍어 긴 노선(東海道本線 등)이 구슬처럼 뭉치지 않게 하고, 중간 역 점은 타일이 뜨는 z9.5부터 그린다
+        'filter': ['==', ['get', 'rank'], 0],
+        'layout': {'visibility': 'none'},
+        'paint': {
+          'circle-radius': 3.0,
+          'circle-color': _hex(tokens.surface),
+          'circle-stroke-color': [
+            'case',
+            ['==', ['get', 'closed'], 1],
+            _hex(tokens.lineClosedUnridden),
+            _hex(tokens.lineUnridden),
+          ],
+          'circle-stroke-width': 1.2,
+        },
+      },
+      {
+        'id': soloStationLabelLayer,
+        'type': 'symbol',
+        'source': soloLabelsSource,
+        'minzoom': soloStationLabelMinZoom,
+        'maxzoom': soloTileMinZoom,
+        'layout': {
+          'visibility': 'none',
+          'text-field': ['get', 'name'],
+          'text-font': ['Noto Sans Regular'],
+          'text-size': 11,
+          'text-offset': [0, 0.9],
+          'text-anchor': 'top',
+          'symbol-sort-key': ['get', 'rank'],
+        },
+        'paint': {
+          'text-color': [
+            'case',
+            ['==', ['get', 'closed'], 1],
+            _hex(tokens.lineClosedUnridden),
+            _hex(tokens.text),
+          ],
+          'text-opacity': [
+            'case',
+            ['==', ['get', 'closed'], 1],
+            0.75,
+            1,
+          ],
+          'text-halo-color': _hex(tokens.land),
+          'text-halo-width': 1.2,
+        },
+      },
+    ];
+
 /// 온라인 배경. 내장 배경 위에 호수와 강만 더한다. 시험 빌드는 닿지 않는 주소를 넣어 인터넷이 끊긴 지도를 확인한다.
 ///
 /// 내장 배경이 없을 때의 대역이 아니다: 온라인 지도의 육지와 경계는 영토 표시 규칙과 어긋날 수 있어
@@ -627,6 +731,7 @@ String railStyle({
             'attribution': '© OpenStreetMap contributors',
           },
         if (baseTiles != null) 'japan': {'type': 'vector', 'url': 'pmtiles://file://$baseTiles'},
+        soloLabelsSource: {'type': 'geojson', 'data': emptyGeoJson},
       },
       'layers': [
         {
@@ -693,5 +798,6 @@ String railStyle({
         if (osmTiles != null) ..._markers('rail-osm', osmSuffix, tokens),
         ..._stationMarks('rail', '', tokens),
         if (osmTiles != null) ..._stationMarks('rail-osm', osmSuffix, tokens),
+        ..._soloLabelLayers(tokens),
       ],
     });

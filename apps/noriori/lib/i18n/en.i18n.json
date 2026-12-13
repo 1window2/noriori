@@ -188,6 +188,7 @@
     "datePick": "Pick from calendar",
     "dateToday": "Today",
     "dateBad": "Invalid date",
+    "dateTooEarly": "${year} or later",
     "apply": "Apply",
     "cancel": "Cancel",
     "main": "Main line",

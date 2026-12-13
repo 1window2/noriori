@@ -209,8 +209,8 @@ void main() {
       await tester.tap(find.text(AppLocale.ko.buildSync().session.apply));
       await tester.pumpAndSettle();
       if (!closed) {
-        // 닫히지 않았으면 오류를 보이고 있다
-        expect(find.text(AppLocale.ko.buildSync().session.dateBad), findsOneWidget, reason: input);
+        // 닫히지 않았으면 1950년 미만 안내 오류를 보이고 있다(형식 오류와 구분)
+        expect(find.text(AppLocale.ko.buildSync().session.dateTooEarly(year: 1950)), findsOneWidget, reason: input);
         return null;
       }
       return got;

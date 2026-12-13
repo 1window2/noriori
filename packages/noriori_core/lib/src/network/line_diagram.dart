@@ -390,12 +390,25 @@ LineStrip diagramStrip(LineDiagram diagram) {
 
 /// 노선 단독 보기 (DESIGN §2.8 L). 탄 구간은 (노선, 구간) 크레딧 기준이다.
 final class SoloLine {
-  const SoloLine({required this.edges, required this.ridden, required this.groups, required this.nodes});
+  const SoloLine({
+    required this.edges,
+    required this.ridden,
+    required this.groups,
+    required this.nodes,
+    this.closedNodes = const {},
+    this.endNodes = const {},
+  });
 
   final Set<int> edges;
   final Set<int> ridden;
   final Set<int> groups;
   final Set<String> nodes;
+
+  /// 이 노선에서 오늘 서지 않는 폐역 노드. 단독 보기의 저배율 GeoJSON 이름표가 폐선 끄기·흐림 표시에 쓴다.
+  final Set<String> closedNodes;
+
+  /// 주 계통 양 끝 역 노드. 단독 보기 저배율에서 이름표가 겹칠 때 양 끝 역을 먼저 세운다.
+  final Set<String> endNodes;
 }
 
 SoloLine soloLine(
@@ -408,10 +421,12 @@ SoloLine soloLine(
   final ridden = <int>{};
   final groups = <int>{};
   final nodes = <String>{};
+  final openNodes = <String>{};
   final data = network.data;
   for (final route in diagram.routes) {
     for (final stop in route.stops) {
       nodes.add(stop.node);
+      if (!stop.gone) openNodes.add(stop.node);
       final group = data.groupNumbers[data.nodeGroups[stop.node]];
       if (group != null) groups.add(group);
     }
@@ -424,7 +439,22 @@ SoloLine soloLine(
       }
     }
   }
-  return SoloLine(edges: edges, ridden: ridden, groups: groups, nodes: nodes);
+  final main = diagram.routes.where((route) => route.sections.any((section) => section.counted)).firstOrNull ??
+      diagram.routes.firstOrNull;
+  final endNodes = <String>{};
+  if (main != null && main.stops.isNotEmpty) {
+    final active = [for (final stop in main.stops) if (!stop.gone) stop];
+    final ends = active.isNotEmpty ? active : main.stops;
+    endNodes..add(ends.first.node)..add(ends.last.node);
+  }
+  return SoloLine(
+    edges: edges,
+    ridden: ridden,
+    groups: groups,
+    nodes: nodes,
+    closedNodes: nodes.difference(openNodes),
+    endNodes: endNodes,
+  );
 }
 
 /// 이어진 구간을 하나로 합친다. 범위 지정과 켜기가 쓴다.

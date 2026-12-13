@@ -68,19 +68,20 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
   late final _field = TextEditingController(
     text: widget.current?.replaceAll('-XX', ''),
   );
-  bool _bad = false;
+  String? _error;
 
   void _apply() {
+    final t = context.t.session;
     try {
       final value = parseRideInput(_field.text, today: widget.today);
       // 달력의 첫 해보다 이른 날짜는 받지 않는다. 달력(showDatePicker)은 막는데 글로 적으면 통과해 날짜 모름으로 조용히 바뀌었다 (10-2회차 Q5)
       if (value != null && int.parse(DateSpan.parse(value).lo.substring(0, 4)) < widget.firstYear) {
-        setState(() => _bad = true);
+        setState(() => _error = t.dateTooEarly(year: widget.firstYear));
         return;
       }
       Navigator.pop(context, DateAnswer(value));
     } on FormatException {
-      setState(() => _bad = true);
+      setState(() => _error = t.dateBad);
     }
   }
 
@@ -113,32 +114,34 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
     final t = context.t.session;
     return AlertDialog(
       title: Text(t.dateTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _field,
-            decoration: InputDecoration(
-              hintText: t.dateHint,
-              errorText: _bad ? t.dateBad : null,
-            ),
-          ),
-          // 오늘은 누르면 바로 적용한다 (사용자 요청 2026-11-08)
-          Row(
-            children: [
-              TextButton(onPressed: _pick, child: Text(t.datePick)),
-              TextButton(
-                onPressed: () => Navigator.pop(context, DateAnswer(widget.today)),
-                child: Text(t.dateToday),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: _field,
+              decoration: InputDecoration(
+                hintText: t.dateHint,
+                errorText: _error,
               ),
-            ],
-          ),
-          // 날짜 모름 화면의 기준을 알린다: 역은 모든 시기, 연결(직통·환승)은 마지막 상태 (사용자 결정 2026-11-19)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Text(t.dateUnknownHint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-          ),
-        ],
+            ),
+            // 오늘은 누르면 바로 적용한다 (사용자 요청 2026-11-08)
+            Row(
+              children: [
+                TextButton(onPressed: _pick, child: Text(t.datePick)),
+                TextButton(
+                  onPressed: () => Navigator.pop(context, DateAnswer(widget.today)),
+                  child: Text(t.dateToday),
+                ),
+              ],
+            ),
+            // 날짜 모름 화면의 기준을 알린다: 역은 모든 시기, 연결(직통·환승)은 마지막 상태 (사용자 결정 2026-11-19)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Text(t.dateUnknownHint, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+            ),
+          ],
+        ),
       ),
       actions: [
         TextButton(

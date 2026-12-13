@@ -313,12 +313,12 @@ void main() {
       final text = railStyle(tiles: '/x/rail.pmtiles', glyphs: '/x/glyph-{range}.pbf', tokens: AppTokens.light);
       final style = jsonDecode(text) as Map<String, Object?>;
       // 온라인 지도의 육지와 경계는 영토 표시 규칙과 어긋날 수 있다 (9회차 결정 4-7)
-      expect((style['sources']! as Map<String, Object?>).keys, ['rail']);
+      expect((style['sources']! as Map<String, Object?>).keys, ['rail', soloLabelsSource]);
       expect(text, isNot(contains('http')));
       final layers = (style['layers']! as List<Object?>).cast<Map<String, Object?>>();
       expect(layers.first['type'], 'background');
       expect(layers.where((l) => l['id'] == 'water' || l['id'] == 'pref-border' || l['id'] == 'japan-land'), isEmpty);
-      expect({for (final layer in layers.skip(1)) layer['source']}, {'rail'});
+      expect({for (final layer in layers.skip(1)) layer['source']}, {'rail', soloLabelsSource});
       // 내장 배경이 있을 때만 온라인 배경이 그 위에 호수와 강을 더한다
       final bundled = jsonDecode(
         railStyle(tiles: '/x/rail.pmtiles', baseTiles: '/x/base.pmtiles', glyphs: '/x/glyph-{range}.pbf', tokens: AppTokens.light),

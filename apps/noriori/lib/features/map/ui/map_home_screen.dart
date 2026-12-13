@@ -308,6 +308,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     );
     await _setVisible(map, hubNameLayer, _showNames && solo == null);
     await _setVisible(map, hubSoloNameLayer, _showNames && solo != null);
+    await _applySoloLabels(map, solo, showClosed: showClosed, year: year);
     await _applyMarkers(map, solo, showClosed);
     await _applyHeat(map);
     final marks = ref.read(stationMarksProvider);
@@ -339,6 +340,47 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         solo == null ? noneFilter : stationNameFilter(showClosed: showClosed, ridden: solo.groups, year: year, solo: true),
       );
     }
+  }
+
+  /// 마지막으로 GeoJSON 출처에 채운 단독 보기 상태 키. 같은 값이면 DB를 다시 읽지 않는다.
+  String? _soloLabelsKey;
+
+  /// 단독 보기 저배율(z5~z10 미만) 역 점과 이름표 GeoJSON을 갱신한다 (10-2회차 A2).
+  Future<void> _applySoloLabels(
+    MapLibreMapController map,
+    SoloLine? solo, {
+    required bool showClosed,
+    required int? year,
+  }) async {
+    final active = solo != null && _showNames && year == null;
+    if (!active) {
+      await _setVisible(map, soloStationDotLayer, false);
+      await _setVisible(map, soloStationLabelLayer, false);
+      if (_soloLabelsKey != null) {
+        _soloLabelsKey = null;
+        try {
+          await map.setGeoJsonSource(soloLabelsSource, emptyGeoJson);
+        } catch (_) {}
+      }
+      return;
+    }
+    final key = '${ref.read(soloLineIdProvider)}|$showClosed|${LocaleSettings.currentLocale.languageCode}|${solo.nodes.length}';
+    if (_soloLabelsKey != key) {
+      final labels = await ref.read(mapPlacesProvider).labelled(solo.nodes);
+      if (!mounted || !identical(_map, map)) return;
+      final geojson = soloLabelsGeoJson(
+        labels,
+        closedNodes: solo.closedNodes,
+        endNodes: solo.endNodes,
+        showClosed: showClosed,
+      );
+      try {
+        await map.setGeoJsonSource(soloLabelsSource, geojson);
+        _soloLabelsKey = key;
+      } catch (_) {}
+    }
+    await _setVisible(map, soloStationDotLayer, true);
+    await _setVisible(map, soloStationLabelLayer, true);
   }
 
   /// 통계의 타일 지도와 같은 값으로 칠한다.
@@ -491,7 +533,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
 
   /// 역 점과 그 아래 이름표가 차지하는 화면 포인트 폭. 이름표는 지도 꼴(map_style.dart)과 같이 11pt 글자를 점 아래 가운데에 두고,
   /// 10em(110pt)이 넘으면 낱말 사이에서 줄을 바꾼다. 글꼴이 지도와 달라 1할 넉넉히 잡는다. 선만 맞출 때도 원 반지름만큼은 띄운다
-  FitMark _labelMark(({double lat, double lon, String name}) label) {
+  FitMark _labelMark(({String node, double lat, double lon, String name}) label) {
     const size = 11.0, maxWidth = size * 10, halo = 2.0, node = 8.0;
     double measure(String text) {
       final painter = TextPainter(

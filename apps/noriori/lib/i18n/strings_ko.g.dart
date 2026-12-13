@@ -559,6 +559,9 @@ class Translations$session$ko {
 	/// ko: '날짜 형식 오류'
 	String get dateBad => '날짜 형식 오류';
 
+	/// ko: '${year}년 이후 날짜만 가능'
+	String dateTooEarly({required Object year}) => '${year}년 이후 날짜만 가능';
+
 	/// ko: '적용'
 	String get apply => '적용';
 
@@ -2476,6 +2479,7 @@ extension on Translations {
 			'session.datePick' => '달력에서 고르기',
 			'session.dateToday' => '오늘',
 			'session.dateBad' => '날짜 형식 오류',
+			'session.dateTooEarly' => ({required Object year}) => '${year}년 이후 날짜만 가능',
 			'session.apply' => '적용',
 			'session.cancel' => '취소',
 			'session.main' => '본선',
@@ -2848,9 +2852,9 @@ extension on Translations {
 			'journey.from' => '출발',
 			'journey.to' => '도착',
 			'journey.choose' => '고르기',
-			'journey.save' => '기록하기',
 			_ => null,
 		} ?? switch (path) {
+			'journey.save' => '기록하기',
 			'journey.none' => '이어지는 경로 없음',
 			'journey.stationHint' => '역 이름',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 저장', ), 

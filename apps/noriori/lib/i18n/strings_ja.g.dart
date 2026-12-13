@@ -327,6 +327,7 @@ class _Translations$session$ja implements Translations$session$ko {
 	@override String get datePick => 'カレンダーから選ぶ';
 	@override String get dateToday => '今日';
 	@override String get dateBad => '日付の形式エラー';
+	@override String dateTooEarly({required Object year}) => '${year}年以降の日付のみ';
 	@override String get apply => '適用';
 	@override String get cancel => 'キャンセル';
 	@override String get main => '本線';
@@ -1355,6 +1356,7 @@ extension on TranslationsJa {
 			'session.datePick' => 'カレンダーから選ぶ',
 			'session.dateToday' => '今日',
 			'session.dateBad' => '日付の形式エラー',
+			'session.dateTooEarly' => ({required Object year}) => '${year}年以降の日付のみ',
 			'session.apply' => '適用',
 			'session.cancel' => 'キャンセル',
 			'session.main' => '本線',
@@ -1727,9 +1729,9 @@ extension on TranslationsJa {
 			'journey.from' => '出発',
 			'journey.to' => '到着',
 			'journey.choose' => '選ぶ',
-			'journey.save' => '記録する',
 			_ => null,
 		} ?? switch (path) {
+			'journey.save' => '記録する',
 			'journey.none' => 'つながる経路なし',
 			'journey.stationHint' => '駅名',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を保存', ), 
