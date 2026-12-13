@@ -12,6 +12,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/log.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/map_places.dart';
@@ -505,18 +506,21 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     return bytes!.buffer.asUint8List();
   }
 
+  /// 스타일 JSON을 만들 때 쓴 토큰. onStyleLoadedCallback이 테마 전환 직후에도 같은 테마의 표식 그림을 올리게 맞춘다
+  AppTokens? _styleTokens;
+
   Future<void> _addMarkerImages() async {
     final map = _map;
     if (map == null) return;
-    final tokens = context.tokens;
+    final tokens = _styleTokens ?? context.tokens;
     // 반반 표식은 기기 배율로 그린다. 지도 라이브러리가 그림을 화면 배율로 읽어 바탕 원과 같은 dp가 된다
     final ratio = math.max(1.0, MediaQuery.devicePixelRatioOf(context));
     final plain = await _tail(tokens.lineClosedUnridden);
     final red = await _tail(tokens.lineClosedRidden);
     await map.addImage(markerImage, plain);
     await map.addImage(markerRiddenImage, red);
-    // 반반 표식(왼쪽 JR 녹색, 오른쪽 그 밖 파랑). 테마가 바뀌어 스타일을 다시 실을 때마다 그 테마의 색으로 다시 그린다
-    for (final image in splitImages()) {
+    // 반반 표식(왼쪽 JR 녹색, 오른쪽 그 밖 파랑). 테마별 이름으로 올려 지도 엔진의 옛 테마 그림 캐시와 섞이지 않게 한다
+    for (final image in splitImages(dark: isDarkMapTokens(tokens))) {
       final png = await splitMarkerPng(
         tier: image.tier,
         left: tokens.lineRiddenJr,
@@ -716,13 +720,16 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       children: [
         ColoredBox(color: tokens.land),
         MapLibreMap(
-          styleString: railStyle(
-            tiles: ref.watch(railTilesProvider),
-            osmTiles: ref.watch(osmTilesProvider),
-            baseTiles: ref.watch(baseTilesProvider),
-            glyphs: ref.watch(glyphsProvider),
-            tokens: tokens,
-          ),
+          styleString: () {
+            _styleTokens = tokens;
+            return railStyle(
+              tiles: ref.watch(railTilesProvider),
+              osmTiles: ref.watch(osmTilesProvider),
+              baseTiles: ref.watch(baseTilesProvider),
+              glyphs: ref.watch(glyphsProvider),
+              tokens: tokens,
+            );
+          }(),
           initialCameraPosition: const CameraPosition(target: LatLng(36.5, 137.5), zoom: 4.2),
           minMaxZoomPreference: const MinMaxZoomPreference(3.5, 17.5),
           rotateGesturesEnabled: false,
@@ -859,9 +866,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
             ],
           ),
         ),
-        // 범례 단추. 왼쪽 아래 지도 출처(i) 단추 바로 위다. 시트가 지도의 반을 덮으면 서서히 숨는다 (DESIGN §7.2)
+        // 범례 단추. 왼쪽 아래 지도 출처(i, 중심 x≈22) 바로 위에 중심을 맞춘다. 시트가 지도의 반을 덮으면 서서히 숨는다 (DESIGN §7.2)
         Positioned(
-          left: 6,
+          left: 0,
           bottom: widget.sheetHeight + 42,
           child: MapLegendButton(
             visible: legendButtonVisible(sheetHeight: widget.sheetHeight, mapHeight: constraints.maxHeight),

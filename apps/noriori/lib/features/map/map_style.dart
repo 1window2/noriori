@@ -324,15 +324,24 @@ const stationSplitTiers = (small: (radius: 3.0, stroke: 1.5), large: (radius: 5.
 /// 큰 그림으로 바꾸는 배율. 그림 고르기(`icon-image`)는 타일 배율(정수)에서 정해지므로 정수에 둔다.
 const splitTierZoom = 12.0;
 
-/// 반반 표식 그림의 이름. [kind]는 `hub`·`station`이다
-String splitImage(String kind, String code, {required bool large}) => 'split-$kind-${large ? 'l' : 's'}-$code';
+/// 어두운 테마 토큰인가. 반반 표식 그림 이름에 테마 꼬리를 붙여 테마를 바꿀 때 지도 엔진이 옛 테마 그림을 다시 쓰지 않게 한다
+bool isDarkMapTokens(AppTokens tokens) => tokens.land.computeLuminance() < 0.5;
+
+/// 반반 표식 그림의 이름. [kind]는 `hub`·`station`이다. 테마마다 이름을 갈라 스타일 전환 시 스프라이트 캐시 충돌을 막는다
+String splitImage(String kind, String code, {required bool large, bool dark = false}) =>
+    'split-$kind-${large ? 'l' : 's'}-$code-${dark ? 'd' : 'l'}';
 
 /// 지도에 띄울 반반 표식 그림 전부: 이름, 크기, 반쪽마다 꽉 찼는가(왼쪽 JR, 오른쪽 그 밖).
-Iterable<({String name, SplitTier tier, bool leftSolid, bool rightSolid})> splitImages() sync* {
+Iterable<({String name, SplitTier tier, bool leftSolid, bool rightSolid})> splitImages({bool dark = false}) sync* {
   for (final (kind, tiers) in [('hub', hubSplitTiers), ('station', stationSplitTiers)]) {
     for (final (large, tier) in [(false, tiers.small), (true, tiers.large)]) {
       for (final code in splitCodes) {
-        yield (name: splitImage(kind, code, large: large), tier: tier, leftSolid: code[0] == 'd', rightSolid: code[1] == 'd');
+        yield (
+          name: splitImage(kind, code, large: large, dark: dark),
+          tier: tier,
+          leftSolid: code[0] == 'd',
+          rightSolid: code[1] == 'd',
+        );
       }
     }
   }
@@ -559,6 +568,7 @@ List<Map<String, Object>> _splitLayers({
   required ({SplitTier small, SplitTier large}) tiers,
   required (double, double) radius,
   required Object opacity,
+  required bool dark,
 }) {
   final (r9, r14) = radius;
   double outer(double zoom) => r9 + (r14 - r9) * ((zoom - 9) / 5).clamp(0, 1) + tiers.small.stroke;
@@ -572,7 +582,13 @@ List<Map<String, Object>> _splitLayers({
         'source-layer': sourceLayer,
         'filter': _emptyMarks[id(code)]!,
         'layout': {
-          'icon-image': ['step', ['zoom'], splitImage(kind, code, large: false), splitTierZoom, splitImage(kind, code, large: true)],
+          'icon-image': [
+            'step',
+            ['zoom'],
+            splitImage(kind, code, large: false, dark: dark),
+            splitTierZoom,
+            splitImage(kind, code, large: true, dark: dark),
+          ],
           'icon-size': [
             'interpolate',
             ['linear'],
@@ -618,6 +634,7 @@ List<Map<String, Object>> _stationMarks(String source, String suffix, AppTokens 
           tiers: stationSplitTiers,
           radius: (2, 5),
           opacity: _stationFade,
+          dark: isDarkMapTokens(tokens),
         ),
         _stationNameLayer(source, '$stationNameLayer$suffix', stationLabelMinZoom, stationNameFilter(showClosed: true), tokens),
         // 단독 보기의 타일 이름 층. z10 미만은 GeoJSON([soloStationLabelLayer])이 맡고 z10부터 여기서 이어받는다 (10-2회차 A2)
@@ -722,6 +739,17 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
           'circle-stroke-opacity': ['case', ['==', ['get', 'closed'], 1], 0.6, 1],
         },
       },
+      // 승강장 노드의 탄 표시는 승강장 바탕 점 바로 위·통합 노드 아래에 두어 가까운 승강장 점이 통합 노드 반반 고리를 가리지 않게 한다
+      ..._markCircles(
+        base: platformMarkBase,
+        source: 'rail',
+        sourceLayer: 'platformmark',
+        suffix: '',
+        radius: const ['interpolate', ['linear'], ['zoom'], 13, 2.4, 16, 3.2],
+        stroke: 1.5,
+        minzoom: platformMinZoom,
+        tokens: tokens,
+      ),
       {
         'id': hubNodeLayer,
         'type': 'circle',
@@ -761,17 +789,7 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
         tiers: hubSplitTiers,
         radius: (2.8, 7),
         opacity: _hubFade,
-      ),
-      // 승강장 노드는 그 노드(노선)를 탔을 때만 칠한다. 작아서 반반 없이 한 색이다
-      ..._markCircles(
-        base: platformMarkBase,
-        source: 'rail',
-        sourceLayer: 'platformmark',
-        suffix: '',
-        radius: const ['interpolate', ['linear'], ['zoom'], 13, 2.4, 16, 3.2],
-        stroke: 1.5,
-        minzoom: platformMinZoom,
-        tokens: tokens,
+        dark: isDarkMapTokens(tokens),
       ),
       _hubNameLayer(hubNameLayer, stationLabelMinZoom, transferFilter(showClosed: true, names: true), tokens),
       // 단독 보기의 환승역 이름(z10+). z10 미만은 GeoJSON([soloStationLabelLayer])이 맡는다 (10-2회차 A2)

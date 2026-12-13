@@ -136,9 +136,14 @@ void main() {
       final stepped = _layer(layers, markLayer(hubMarkBase, StationMark.stepped, 'jr'))['paint']! as Map;
       expect([passed['circle-color'], passed['circle-stroke-color']], [_hex(AppTokens.light.surface), _hex(AppTokens.light.lineRiddenJr)]);
       expect([stepped['circle-color'], stepped['circle-stroke-color']], [_hex(AppTokens.light.lineRiddenJr), _hex(AppTokens.light.lineRiddenJr)]);
+      final hubIndex = layers.indexWhere((l) => l['id'] == hubNodeLayer);
+      final platformIndex = layers.indexWhere((l) => l['id'] == platformLayer);
       for (final id in markLayers(platformMarkBase)) {
+        final idx = layers.indexWhere((l) => l['id'] == id);
         expect(_layer(layers, id)['source-layer'], 'platformmark');
         expect(_layer(layers, id)['minzoom'], platformMinZoom);
+        expect(idx, greaterThan(platformIndex), reason: id);
+        expect(idx, lessThan(hubIndex), reason: id);
       }
     });
 
@@ -157,39 +162,45 @@ void main() {
     });
 
     test('반반 표식은 화면 기준으로 서고 겹쳐도 다 보이며, 배율 12에서 큰 그림으로 바뀌고 바탕 원과 같은 크기다', () {
-      final layers = _layers(_style(AppTokens.light));
-      for (final (ids, kind, sourceLayer, r9, r14, tiers) in [
-        (stationSplitLayers, 'station', 'station', 2.0, 5.0, stationSplitTiers),
-        (hubSplitLayers, 'hub', 'hubnode', 2.8, 7.0, hubSplitTiers),
-      ]) {
-        for (final (i, id) in ids.indexed) {
-          final layer = _layer(layers, id);
-          expect([layer['type'], layer['source-layer']], ['symbol', sourceLayer]);
-          final layout = layer['layout']! as Map;
-          expect(layout['icon-rotation-alignment'], 'viewport');
-          expect([layout['icon-allow-overlap'], layout['icon-ignore-placement']], [true, true]);
-          final code = splitCodes[i];
-          expect(layout['icon-image'], [
-            'step',
-            ['zoom'],
-            splitImage(kind, code, large: false),
-            splitTierZoom,
-            splitImage(kind, code, large: true),
-          ]);
-          final size = layout['icon-size']! as List<Object?>;
-          final stops = {for (var k = 3; k < size.length; k += 2) size[k]! as num: size[k + 1]! as num};
-          final stroke = tiers.small.stroke;
-          expect(stops[9], closeTo((r9 + stroke) / (tiers.small.radius + stroke), 1e-3));
-          expect(stops[14], closeTo((r14 + stroke) / (tiers.large.radius + stroke), 1e-3));
-          final at12 = r9 + (r14 - r9) * 3 / 5 + stroke;
-          expect(stops[splitTierZoom], closeTo(at12 / (tiers.large.radius + stroke), 1e-3));
-          expect(stops[splitTierZoom - 0.001], closeTo(at12 / (tiers.small.radius + stroke), 1e-3));
-          expect((layer['paint']! as Map)['icon-opacity'], isNotNull);
+      for (final (tokens, dark) in [(AppTokens.light, false), (AppTokens.dark, true)]) {
+        final layers = _layers(_style(tokens));
+        for (final (ids, kind, sourceLayer, r9, r14, tiers) in [
+          (stationSplitLayers, 'station', 'station', 2.0, 5.0, stationSplitTiers),
+          (hubSplitLayers, 'hub', 'hubnode', 2.8, 7.0, hubSplitTiers),
+        ]) {
+          for (final (i, id) in ids.indexed) {
+            final layer = _layer(layers, id);
+            expect([layer['type'], layer['source-layer']], ['symbol', sourceLayer]);
+            final layout = layer['layout']! as Map;
+            expect(layout['icon-rotation-alignment'], 'viewport');
+            expect([layout['icon-allow-overlap'], layout['icon-ignore-placement']], [true, true]);
+            final code = splitCodes[i];
+            expect(layout['icon-image'], [
+              'step',
+              ['zoom'],
+              splitImage(kind, code, large: false, dark: dark),
+              splitTierZoom,
+              splitImage(kind, code, large: true, dark: dark),
+            ]);
+            final size = layout['icon-size']! as List<Object?>;
+            final stops = {for (var k = 3; k < size.length; k += 2) size[k]! as num: size[k + 1]! as num};
+            final stroke = tiers.small.stroke;
+            expect(stops[9], closeTo((r9 + stroke) / (tiers.small.radius + stroke), 1e-3));
+            expect(stops[14], closeTo((r14 + stroke) / (tiers.large.radius + stroke), 1e-3));
+            final at12 = r9 + (r14 - r9) * 3 / 5 + stroke;
+            expect(stops[splitTierZoom], closeTo(at12 / (tiers.large.radius + stroke), 1e-3));
+            expect(stops[splitTierZoom - 0.001], closeTo(at12 / (tiers.small.radius + stroke), 1e-3));
+            expect((layer['paint']! as Map)['icon-opacity'], isNotNull);
+          }
         }
+        // 큰 그림의 z14 바깥 반지름은 바탕 원과 같다(크기 1)
+        expect((_layer(layers, hubSplitLayer('dd'))['layout']! as Map)['icon-size'], contains(1.0));
       }
-      // 큰 그림의 z14 바깥 반지름은 바탕 원과 같다(크기 1)
-      expect((_layer(layers, hubSplitLayer('dd'))['layout']! as Map)['icon-size'], contains(1.0));
-      expect(splitImages().map((image) => image.name).toSet(), hasLength(16));
+      final lightNames = splitImages(dark: false).map((image) => image.name).toSet();
+      final darkNames = splitImages(dark: true).map((image) => image.name).toSet();
+      expect(lightNames, hasLength(16));
+      expect(darkNames, hasLength(16));
+      expect(lightNames.intersection(darkNames), isEmpty);
     });
   });
 
