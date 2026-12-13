@@ -1,4 +1,5 @@
 import 'dart:collection';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -42,9 +43,13 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
   /// 찾기를 열 때 골라 둔 역. 찾는 동안 고른 역이 달라졌으면 닫을 때 그 역으로 옮긴다.
   (int?, int?) _picksAtSearch = (null, null);
 
+  /// 역 찾기 입력 칸. 지우기 단추가 쓴다
+  final _queryField = TextEditingController();
+
   void _openSearch() {
     final state = ref.read(recordSessionProvider);
     _picksAtSearch = (state.from?.seq, state.to?.seq);
+    _queryField.clear();
     setState(() => _query = '');
   }
 
@@ -124,6 +129,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
   void dispose() {
     OneWayBubble.dismiss();
     _lines.dispose();
+    _queryField.dispose();
     super.dispose();
   }
 
@@ -189,15 +195,18 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
         : (raw == today
               ? t.today
               : dateText(context.t, raw));
-    // 범위 날짜는 그날 있었는지 모르는 역이 생긴다. 칩이 먼저 알린다 (DESIGN §5.4)
-    final unsure = known && state.rows.any((row) => row.state == StopState.maybe);
+    // 물음표는 사용자가 적은 날짜 자체가 범위(해·달·연대)일 때만 붙인다 (DESIGN §5.4). 역의 개업·폐지일이 불확실해 생기는
+    // 「있었는지 모르는 역」(StopState.maybe)은 그 역 줄이 알린다. 그것으로 날짜 칩에 물음표를 달면 정확한 하루를 적어도
+    // 「?」가 붙어 날짜가 틀린 것처럼 보였다 (10-2회차 B1)
+    final unsure = known && state.date!.lo != state.date!.hi;
     final shownLine = controller.shownLine;
     final day = state.day ?? today;
     final units = ref.watch(lineUnitsProvider((line: shownLine, day: day, carryover: ref.watch(carryoverProvider))));
-    // 머리의 길이는 그날의 영업 거리다 (DESIGN §2.8 C)
+    // 머리의 길이는 그날의 영업 거리다 (DESIGN §2.8 C). 날짜가 있으면 아래 역 목록(같은 노선 이어 그리기로 이은 노선 포함)의
+    // km 폭과 같아야 한다. 노선 단위(lineUnits)는 이어 그린 노선을 빼서 「桟橋線 1980」이 목록 3.2 km인데 머리 2.4 km였다 (10-2회차 D2)
     final lineMeters = state.date == null
         ? units.fold(0, (sum, unit) => sum + unit.meters)
-        : network.metersOf(units.map((unit) => unit.edgeId), lineId: shownLine, date: state.date);
+        : stitchedSpanMeters(state) ?? network.metersOf(units.map((unit) => unit.edgeId), lineId: shownLine, date: state.date);
     final lineScore = ref.watch(scoreTableProvider(const BasisCurrent())).value?.byLine[shownLine];
     final stuck = state.rows.isNotEmpty && !state.rows.any((row) => row.selectable);
     final query = _query;
@@ -239,7 +248,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
               return (centerY: geometry.centerY, big: geometry.big);
             },
           );
-    // 머리글 폭 계산: 뒤로 단추(56) + 제목 + 날짜 칩 + 단추 둘(48×2) + 끝 여백(4). 글자 배율을 그대로 반영해 잰다
+    // 머리글 높이 계산: 큰 글자에서 제목·회사 줄의 높이를 글자 배율 그대로 잰다
     final scaler = MediaQuery.textScalerOf(context);
     // 한 줄 글의 폭과 높이. 문단 객체는 잰 뒤 바로 돌려준다
     Size sizeOf(String value, TextStyle? style) {
@@ -257,9 +266,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     }
 
     final chipLabel = unsure ? '$dateChip ?' : dateChip;
-    final chipWidth = sizeOf(chipLabel, text.labelMedium).width + 12 + 8 + 2 + 16 + 2;
     final titleStyle = Theme.of(context).appBarTheme.titleTextStyle ?? text.titleLarge;
-    final titleRoom = MediaQuery.sizeOf(context).width - 56 - chipWidth - 48 * 2 - 4;
     // km 글은 숫자와 단위를 붙여 둔다. 회사·km 줄이 두 줄로 접힐 때 「1.7」과 「km」가 갈리던 것 (기기 순회 2026-11-27)
     final kmText = lineScore == null || !lineScore.started
         ? '${kmLabel(lineMeters)}\u00a0km'
@@ -269,23 +276,30 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
             percent: percentLabel(lineScore),
           ).replaceAll(' ', '\u00a0');
     // 머리글은 줄을 바꾸지 않는다. 넘치는 노선 이름·회사 줄은 흘려 보인다(MarqueeText).
-    // 큰 글자에서 노선 이름이나 회사 줄이 칩 옆에 다 들어가지 않으면 오른쪽 단추 둘을 위로 올리고 그 아래에 날짜 칩을 둔다.
+    // 큰 글자에서는 오른쪽 단추 둘을 위로 올리고 그 아래에 날짜 칩을 둔다.
     // 보통·작은 글자는 늘 한 줄이다. 칩을 머리글 아래 줄로 내리거나 제목을 두 줄로 접던 것은 없앴다 (사용자 결정 2026-12-02)
     final big = scaler.scale(1) > 1.0;
     final title = book.lines[shownLine] ?? '';
     // 노선 이름 칸이 빈 시기는 제목이 사업자 이름이다. 회사 줄에 같은 이름을 되풀이하지 않고 거리만 적는다 (A안 2026-12-02)
-    final metaText = title == controller.operatorName ? kmText : t.meta(operator: controller.operatorName, km: kmText);
+    final metaText = controller.operatorName.isEmpty || title == controller.operatorName ? kmText : t.meta(operator: controller.operatorName, km: kmText);
+    // 회사 이름만 흐르고 km는 그 오른쪽에 붙박는다. 회사가 셋인 노선(東海道本線)에서 km가 흐르는 글 끝에 있어 잘렸다 (10-2회차 B1)
+    final metaOperator = controller.operatorName.isEmpty || title == controller.operatorName ? null : controller.operatorName;
+    final metaKm = metaOperator == null ? kmText : '${t.meta(operator: '', km: '')}$kmText';
     // 머리글 제목 자리의 글은 머리글 기본 글꼴(titleTextStyle) 위에 bodySmall을 덧입힌 꼴이라 같은 꼴로 잰다. 글꼴 대체로 생기는 몇 px 차이는 여유로 둔다
     final metaStyle = titleStyle?.merge(text.bodySmall) ?? text.bodySmall;
     // 큰 글자에서만 제목과 회사 줄을 잰다. 폭과 높이를 한 번에 재어 두 번 배치하지 않는다
     final measured = big && query == null;
     final titleSize = measured ? sizeOf(title, titleStyle) : Size.zero;
     final metaSize = measured ? sizeOf(metaText, metaStyle) : Size.zero;
-    final stack = measured && (titleSize.width > titleRoom || metaSize.width + 6 > titleRoom);
+    // 큰 글자에서는 늘 두 줄 머리글이다(단추 둘 위, 날짜 칩 아래). 제목 폭에 따라 노선마다 한 줄·두 줄을 오가면 칩 자리가 화면마다 달랐다 (10-2회차 B1)
+    final stack = measured;
     final chipHeight = scaler.scale((text.labelMedium?.fontSize ?? 12) * 1.5) + 12;
-    final toolbarHeight = !measured
-        ? null
-        : [kToolbarHeight, titleSize.height + metaSize.height + 16, if (stack) 40 + chipHeight + 12].reduce((a, b) => a > b ? a : b);
+    // 찾는 동안은 입력 칸 한 줄이다. 큰 글자에서 입력 글이 위아래로 잘리지 않게 높인다 (10-2회차 B6)
+    final toolbarHeight = query != null
+        ? math.max(kToolbarHeight, scaler.scale(16) * 1.4 + 24)
+        : !measured
+            ? null
+            : [kToolbarHeight, titleSize.height + metaSize.height + 16, if (stack) 40 + chipHeight + 12].reduce((a, b) => a > b ? a : b);
     final dateChipWidget = SessionDateChip(label: chipLabel, onTap: () => _editDate(controller, raw));
     return PopScope(
       // 분기로 넘어왔으면 뒤로 가기는 직전 노선이다
@@ -296,25 +310,54 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
-          titleSpacing: 0,
+          // 찾는 동안은 입력 칸이 뒤로 단추에 붙지 않게 띄운다 (10-2회차 B6)
+          titleSpacing: query != null ? 8 : 0,
           toolbarHeight: toolbarHeight,
           title: query != null
               ? TextField(
+                  controller: _queryField,
                   autofocus: true,
                   autocorrect: false,
                   // enableSuggestions: false는 안드로이드에서 visiblePassword 입력이 되어 Gboard가 한국어·일본어를 끈다
-                  decoration: InputDecoration(hintText: t.findStop, border: InputBorder.none),
+                  decoration: InputDecoration(
+                    hintText: t.findStop,
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 8),
+                    // 적은 글을 한 번에 지운다. 찾기를 닫는 단추(Icons.close)와 다른 모양이다
+                    suffixIcon: query.isEmpty
+                        ? null
+                        : IconButton(
+                            tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
+                            icon: const Icon(Icons.cancel),
+                            onPressed: () {
+                              _queryField.clear();
+                              setState(() => _query = '');
+                            },
+                          ),
+                  ),
                   onChanged: (value) => setState(() => _query = value),
                 )
               : Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     MarqueeText(title, style: titleStyle, group: _marquee),
-                    MarqueeText(metaText, style: text.bodySmall, group: _marquee),
+                    LayoutBuilder(builder: (context, box) {
+                      final kmWidth = textWidth(context, metaKm, DefaultTextStyle.of(context).style.merge(text.bodySmall)).ceilToDouble() + 1;
+                      // km조차 다 들어가지 않을 만큼 좁으면 전처럼 회사·km 줄을 통째로 흘린다
+                      if (kmWidth > box.maxWidth) return MarqueeText(metaText, style: text.bodySmall, group: _marquee);
+                      return Row(
+                        children: [
+                          if (metaOperator != null) Flexible(child: MarqueeText(metaOperator, style: text.bodySmall, group: _marquee)),
+                          SizedBox(width: kmWidth, child: Text(metaKm, maxLines: 1, softWrap: false, style: text.bodySmall)),
+                        ],
+                      );
+                    }),
                   ],
                 ),
           actions: [
-            if (!stack) dateChipWidget,
+            // 찾는 동안은 날짜 칩을 감춘다. 입력 칸 자리를 넓힌다 (10-2회차 B6)
+            if (!stack && query == null) dateChipWidget,
             if (stack)
               Padding(
                 padding: const EdgeInsets.only(right: 4),
@@ -423,6 +466,21 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
       ),
     );
   }
+}
+
+/// 날짜가 있는 화면의 머리 길이(m). 그날 탈 수 있는 역(영업·불확실)의 km 폭이다. 같은 노선 이어 그리기로 이은 노선까지 들어가
+/// 아래 역 목록과 같은 값이다 (10-2회차 D2). 이관 띠 안의 역(이어받은 노선의 km)은 뺀다. km가 둘 이상 없으면 null
+int? stitchedSpanMeters(RecordSessionState state) {
+  double? lo, hi;
+  for (final row in state.rows) {
+    final km = row.kmCum;
+    if (km == null || state.foreignKm.contains(row.seq)) continue;
+    if (row.state != StopState.open && row.state != StopState.maybe) continue;
+    lo = lo == null ? km : math.min(lo, km);
+    hi = hi == null ? km : math.max(hi, km);
+  }
+  if (lo == null || hi == null || hi <= lo) return null;
+  return ((hi - lo) * 1000).round();
 }
 
 /// 화면 맨 위의 표시 설정. 앱 설정의 값을 그대로 쓴다 (DESIGN §8).

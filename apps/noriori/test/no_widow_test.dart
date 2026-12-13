@@ -116,7 +116,7 @@ void main() {
     });
   }
 
-  testWidgets('이름 뒤 괄호는 영어만 띄운다 (F8)', (tester) async {
+  testWidgets('이름 뒤 괄호는 영어만 띄우고 일본어는 전각이다 (F8, C5)', (tester) async {
     final shown = <String, String>{};
     for (final locale in const [Locale('en'), Locale('ko'), Locale('ja')]) {
       await tester.pumpWidget(Localizations(
@@ -128,6 +128,6 @@ void main() {
         }),
       ));
     }
-    expect(shown, {'en': 'Atsuta Line (Atsuta-ekimae)', 'ko': 'Atsuta Line(Atsuta-ekimae)', 'ja': 'Atsuta Line(Atsuta-ekimae)'});
+    expect(shown, {'en': 'Atsuta Line (Atsuta-ekimae)', 'ko': 'Atsuta Line(Atsuta-ekimae)', 'ja': 'Atsuta Line（Atsuta-ekimae）'});
   });
 }

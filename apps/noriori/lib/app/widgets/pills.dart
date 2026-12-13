@@ -264,7 +264,7 @@ class FilterPill extends StatelessWidget {
 ///
 /// 부모가 높이를 숫자로 정하면 칩의 터치 영역이나 글자 크기가 바뀔 때 칩이 눌려 찌그러진다.
 /// 칩 줄은 항상 이 위젯으로 만든다.
-class FilterPillRow extends StatelessWidget {
+class FilterPillRow extends StatefulWidget {
   const FilterPillRow({super.key, required this.pills, this.left = 16, this.clip = Clip.hardEdge});
 
   final List<Widget> pills;
@@ -275,14 +275,58 @@ class FilterPillRow extends StatelessWidget {
   /// 지도 위에서는 칩 그림자가 잘리지 않게 끈다.
   final Clip clip;
 
+  /// 오른쪽 끝을 흐리게 지우는 폭. 칩이 화면 끝에서 칼로 자른 듯 끊겨 보이지 않고 더 있다는 것을 알린다 (10-2회차 B5)
+  static const fadeWidth = 24.0;
+
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        clipBehavior: clip,
-        padding: EdgeInsets.only(left: left, right: left),
-        child: Row(spacing: 8, children: pills),
-      );
+  State<FilterPillRow> createState() => _FilterPillRowState();
 }
+
+class _FilterPillRowState extends State<FilterPillRow> {
+  /// 오른쪽으로 더 밀 칩이 있는가. 있으면 오른쪽 끝을 흐리게 한다
+  bool _more = false;
+
+  bool _measure(ScrollMetrics metrics, int depth) {
+    if (depth != 0 || metrics.axis != Axis.horizontal) return false;
+    final more = metrics.extentAfter > 0.5;
+    if (more != _more) setState(() => _more = more);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final row = NotificationListener<ScrollMetricsNotification>(
+      onNotification: (note) => _measure(note.metrics, note.depth),
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (note) => _measure(note.metrics, note.depth),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          clipBehavior: widget.clip,
+          padding: EdgeInsets.only(left: widget.left, right: widget.left),
+          child: Row(spacing: 8, children: widget.pills),
+        ),
+      ),
+    );
+    // 지도 위(자르지 않는 줄)는 칩 그림자가 줄 밖으로 나가므로 흐리게 하지 않는다. 가림막(ShaderMask)이 줄 밖 그림자를 지운다
+    if (widget.clip == Clip.none) return row;
+    // 늘 같은 가림막으로 감싼다. 더 밀 칩이 없으면 끝까지 진하다. 가림막을 붙였다 뗐다 하면 줄의 밀린 자리를 잃는다
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (rect) {
+        final fade = rect.width <= 0 ? 0.0 : (FilterPillRow.fadeWidth / rect.width).clamp(0.0, 1.0);
+        return LinearGradient(
+          colors: [const Color(0xFF000000), const Color(0xFF000000), Color(_more ? 0x00000000 : 0xFF000000)],
+          stops: [0, 1 - fade, 1],
+        ).createShader(rect);
+      },
+      child: row,
+    );
+  }
+}
+
+/// [FilterPillRow]의 오른쪽 끝이 지금 흐린가. 시험용이다
+@visibleForTesting
+bool filterPillRowFaded(State state) => state is _FilterPillRowState && state._more;
 
 const softShadow = [
   BoxShadow(color: Color(0x24000000), offset: Offset(0, 2), blurRadius: 10),

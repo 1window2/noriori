@@ -283,7 +283,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await _setVisible(map, '$railClosedLayer$suffix', showClosed && !_onlyRidden);
       await _setVisible(map, '$riddenClosedLayer$suffix', showClosed);
       await _setVisible(map, '$stationClosedLayer$suffix', showClosed);
-      await _setVisible(map, '$stationNameLayer$suffix', _showNames);
+      // 단독 보기는 이름을 멀리서도 다는 따로 된 층이다. 전국 지도의 층(DESIGN §7.2 배율)은 단독 보기에서 끈다 (10-2회차 A2)
+      await _setVisible(map, '$stationNameLayer$suffix', _showNames && solo == null);
+      await _setVisible(map, '$stationSoloNameLayer$suffix', _showNames && solo != null);
     }
     for (final id in transferLayers) {
       await _setFilter(
@@ -299,7 +301,13 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         ),
       );
     }
-    await _setVisible(map, hubNameLayer, _showNames);
+    await _setFilter(
+      map,
+      hubSoloNameLayer,
+      solo == null ? noneFilter : transferFilter(showClosed: showClosed, year: year, soloNodes: solo.nodes, names: true),
+    );
+    await _setVisible(map, hubNameLayer, _showNames && solo == null);
+    await _setVisible(map, hubSoloNameLayer, _showNames && solo != null);
     await _applyMarkers(map, solo, showClosed);
     await _applyHeat(map);
     final marks = ref.read(stationMarksProvider);
@@ -324,6 +332,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         map,
         '$stationNameLayer$suffix',
         stationNameFilter(showClosed: showClosed, ridden: ridden, year: year),
+      );
+      await _setFilter(
+        map,
+        '$stationSoloNameLayer$suffix',
+        solo == null ? noneFilter : stationNameFilter(showClosed: showClosed, ridden: solo.groups, year: year, solo: true),
       );
     }
   }
@@ -470,7 +483,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       // 전국 보기 단추에 끝 역이 가리지 않게 띄운다
       bottom: widget.sheetHeight + 88,
       marks: [for (final label in labels) _labelMark(label)],
-      marksMinZoom: stationLabelMinZoom,
+      // 단독 보기의 이름표는 [soloStationLabelMinZoom]부터 보인다 (10-2회차 A2)
+      marksMinZoom: soloStationLabelMinZoom,
     );
     await _moveTo(camera, size);
   }

@@ -73,6 +73,11 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
   void _apply() {
     try {
       final value = parseRideInput(_field.text, today: widget.today);
+      // 달력의 첫 해보다 이른 날짜는 받지 않는다. 달력(showDatePicker)은 막는데 글로 적으면 통과해 날짜 모름으로 조용히 바뀌었다 (10-2회차 Q5)
+      if (value != null && int.parse(DateSpan.parse(value).lo.substring(0, 4)) < widget.firstYear) {
+        setState(() => _bad = true);
+        return;
+      }
       Navigator.pop(context, DateAnswer(value));
     } on FormatException {
       setState(() => _bad = true);

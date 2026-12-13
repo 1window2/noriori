@@ -99,8 +99,8 @@ void main() {
   });
 
   // 10회차 화면 순회 F8 (2026-12-07)
-  testWidgets('다른 이름 역 괄호는 영어에서만 앞을 띄운다', (tester) async {
-    for (final (locale, want) in [(AppLocale.en, '한큐 고베 고속선 (산요니시다이)'), (AppLocale.ko, '한큐 고베 고속선(산요니시다이)'), (AppLocale.ja, '한큐 고베 고속선(산요니시다이)')]) {
+  testWidgets('다른 이름 역 괄호는 영어에서만 앞을 띄우고, 일본어는 전각이다 (C5)', (tester) async {
+    for (final (locale, want) in [(AppLocale.en, '한큐 고베 고속선 (산요니시다이)'), (AppLocale.ko, '한큐 고베 고속선(산요니시다이)'), (AppLocale.ja, '한큐 고베 고속선（산요니시다이）')]) {
       await pump(tester, stop([_end('b', node: 'm')]), locale: locale);
       expect(shown(tester).single, startsWith(want), reason: locale.languageCode);
     }

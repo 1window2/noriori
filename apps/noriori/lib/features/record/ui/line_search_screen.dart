@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +23,15 @@ class LineSearchScreen extends ConsumerStatefulWidget {
 class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with GuardedWrite {
   String _text = '';
 
+  /// 검색 입력 칸. 지우기 단추가 쓴다
+  final _field = TextEditingController();
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
   Future<void> _open(SearchRow row) => guarded(() async {
         final service = row.serviceId;
         if (service != null) {
@@ -41,13 +51,33 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
   Widget build(BuildContext context) {
     final t = context.t.search;
     final results = _text.trim().isEmpty ? null : ref.watch(lineSearchProvider(_text.trim()));
+    final scaler = MediaQuery.textScalerOf(context);
     return Scaffold(
       appBar: AppBar(
+        // 큰 글자에서 입력 글이 위아래로 잘리지 않게 높인다 (10-2회차 B6)
+        toolbarHeight: math.max(kToolbarHeight, scaler.scale(16) * 1.4 + 24),
         title: TextField(
+          controller: _field,
           autofocus: true,
           autocorrect: false,
           // enableSuggestions: false는 안드로이드에서 visiblePassword 입력이 되어 Gboard가 한국어·일본어를 끈다
-          decoration: InputDecoration(hintText: t.hint, border: InputBorder.none),
+          decoration: InputDecoration(
+            hintText: t.hint,
+            border: InputBorder.none,
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(vertical: 8),
+            // 적은 글을 한 번에 지운다 (10-2회차 B6)
+            suffixIcon: _text.isEmpty
+                ? null
+                : IconButton(
+                    tooltip: MaterialLocalizations.of(context).clearButtonTooltip,
+                    icon: const Icon(Icons.close),
+                    onPressed: () {
+                      _field.clear();
+                      setState(() => _text = '');
+                    },
+                  ),
+          ),
           onChanged: (value) => setState(() => _text = value),
         ),
       ),

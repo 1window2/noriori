@@ -91,12 +91,18 @@ String _bindTail(String line) {
   return String.fromCharCodes(chars.take(prev)) + tail.map(String.fromCharCode).join('\u2060');
 }
 
-/// 이름 뒤 괄호(다른 이름 역). 영어는 앞을 띄우고(「Atsuta Line (Atsuta-ekimae)」), 한국어·일본어는 붙인다 (10회차 화면 순회 F8 2026-12-07)
-String parenthesized(BuildContext context, String inner) =>
-    inner.isEmpty ? '' : (spacedParen(context) ? ' ($inner)' : '($inner)');
+/// 이름 뒤 괄호(다른 이름 역). 영어는 앞을 띄우고(「Atsuta Line (Atsuta-ekimae)」), 한국어는 붙인다 (10회차 화면 순회 F8 2026-12-07).
+/// 일본어는 전각 괄호다(「南海本線（堺）」). 일본어 역 이름 안의 「（旧）」와 반각이 섞여 「(堺（旧）)」로 보이던 것 (10-2회차 C5)
+String parenthesized(BuildContext context, String inner) => parenText(inner, Localizations.maybeLocaleOf(context)?.languageCode);
 
-/// 괄호 앞을 띄우는 언어인가(영어)
-bool spacedParen(BuildContext context) => Localizations.maybeLocaleOf(context)?.languageCode == 'en';
+/// [parenthesized]의 글 규칙. 언어 코드만으로 정한다
+String parenText(String inner, String? languageCode) => inner.isEmpty
+    ? ''
+    : switch (languageCode) {
+        'en' => ' ($inner)',
+        'ja' => '（$inner）',
+        _ => '($inner)',
+      };
 
 /// 화면과 같은 글꼴·배율로 잰 한 줄 글의 폭
 double textWidth(BuildContext context, String text, TextStyle? style) {

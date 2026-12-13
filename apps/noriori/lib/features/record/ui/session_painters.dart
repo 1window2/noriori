@@ -592,12 +592,16 @@ class EndPainter extends CustomPainter implements FoldAware {
     this.laneStyle,
     this.trunk,
     this.compact = false,
+    this.background,
   });
 
   @override
   final bool compact;
   final Color color;
   final bool up;
+
+  /// 접힌 선형 안의 끝 이어짐([compact])이 끝에 다는 작은 고리의 속 색. 없으면 고리 속을 칠하지 않는다
+  final Color? background;
 
   /// 끝 역 너머로 이어지는 줄기 한 칸. 있으면 줄기를 곧게 긋고 끝 이어짐 선은 분기 줄의 칸으로 비켜 선다
   final TrunkPiece? trunk;
@@ -643,9 +647,35 @@ class EndPainter extends CustomPainter implements FoldAware {
       _fadeLine(canvas, at(0), at(size.height), color, 2.5, a1: a1, a2: a2);
       return;
     }
+    if (compact) {
+      // 접힌 선형 안의 끝 이어짐은 곧게 옅어지는 선만 두면 이어지는 글줄이 선형 칸에서 떠 보였다(r_utsube_line 諏訪–赤堀).
+      // 분기 줄([BranchPainter])과 같이 줄기에서 글줄 쪽으로 꺾어 작은 고리로 끝맺는다 (10-2회차 A5)
+      final r = SelectorRuler.curve(compact);
+      final q = SelectorRuler.node(compact);
+      final mid = size.height / 2;
+      final path = up
+          ? (Path()
+            ..moveTo(x, size.height)
+            ..lineTo(x, mid + r)
+            ..arcToPoint(Offset(x + r, mid), radius: Radius.circular(r))
+            ..lineTo(q - endRing, mid))
+          : (Path()
+            ..moveTo(x, 0)
+            ..lineTo(x, mid - r)
+            ..arcToPoint(Offset(x + r, mid), radius: Radius.circular(r), clockwise: false)
+            ..lineTo(q - endRing, mid));
+      canvas.drawPath(path, _stroke(color, 2.5));
+      final fill = background;
+      if (fill != null) canvas.drawCircle(Offset(q, mid), endRing, Paint()..color = fill);
+      canvas.drawCircle(Offset(q, mid), endRing, _stroke(color, 1.5));
+      return;
+    }
     // 역 줄 안의 실선(2.5)과 같은 굵기로 이어 옅어진다 (2026-11-19 사용자 지적)
     _fadeLine(canvas, at(0), at(math.min(size.height, 40.0)), color, 2.5);
   }
+
+  /// 접힌 선형 안의 끝 이어짐이 끝에 다는 고리의 반지름. 분기 줄의 고리와 같다
+  static const endRing = 5.0;
 
   @override
   bool shouldRepaint(EndPainter old) => true;
