@@ -22,6 +22,7 @@ export 'src/network/display_rules.dart';
 export 'src/network/network.dart';
 export 'src/network/network_data.dart';
 export 'src/network/line_diagram.dart';
+export 'src/network/map_tone.dart';
 export 'src/network/ride_cut.dart';
 export 'src/network/ride_interpreter.dart';
 export 'src/network/route_resolver.dart';

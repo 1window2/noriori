@@ -190,6 +190,23 @@ class _Translations$map$ja implements Translations$map$ko {
 	@override String get year => '年';
 	@override String get yearHint => 'その年までの乗車区間のみ色表示';
 	@override String get heat => '都道府県';
+	@override String get legend => '凡例';
+	@override String get legendLines => '路線';
+	@override String get legendStations => '駅';
+	@override String get legendOther => 'その他';
+	@override String get legendOff => '非表示';
+	@override String get legendRiddenJr => '乗車済 · JR・国鉄';
+	@override String get legendRiddenOther => '乗車済 · JR以外';
+	@override String get legendUnridden => '未乗車';
+	@override String get legendPassed => '通過した駅';
+	@override String get legendStepped => '乗降・訪問した駅';
+	@override String get legendTransfer => '乗換駅';
+	@override String get legendMixed => 'JRと他社の乗車駅';
+	@override String get legendClosedRidden => '乗車済の廃線';
+	@override String get legendClosedUnridden => '未乗車の廃線';
+	@override String get legendClosedUnknown => '位置不明の廃線';
+	@override String get legendWalk => '徒歩連絡';
+	@override String get legendHeat => '都道府県の乗車率';
 }
 
 // Path: record
@@ -1262,6 +1279,23 @@ extension on TranslationsJa {
 			'map.year' => '年',
 			'map.yearHint' => 'その年までの乗車区間のみ色表示',
 			'map.heat' => '都道府県',
+			'map.legend' => '凡例',
+			'map.legendLines' => '路線',
+			'map.legendStations' => '駅',
+			'map.legendOther' => 'その他',
+			'map.legendOff' => '非表示',
+			'map.legendRiddenJr' => '乗車済 · JR・国鉄',
+			'map.legendRiddenOther' => '乗車済 · JR以外',
+			'map.legendUnridden' => '未乗車',
+			'map.legendPassed' => '通過した駅',
+			'map.legendStepped' => '乗降・訪問した駅',
+			'map.legendTransfer' => '乗換駅',
+			'map.legendMixed' => 'JRと他社の乗車駅',
+			'map.legendClosedRidden' => '乗車済の廃線',
+			'map.legendClosedUnridden' => '未乗車の廃線',
+			'map.legendClosedUnknown' => '位置不明の廃線',
+			'map.legendWalk' => '徒歩連絡',
+			'map.legendHeat' => '都道府県の乗車率',
 			'record.viaService' => ({required Object name}) => '${name}で乗車',
 			'record.empty' => '記録なし',
 			'record.emptyHint' => '路線一覧や検索から最初の乗車を記録',
@@ -1717,6 +1751,8 @@ extension on TranslationsJa {
 			'remaining.entry' => 'おすすめを見る',
 			'remaining.shortest' => 'もうすぐ完乗',
 			'remaining.near' => '近く',
+			_ => null,
+		} ?? switch (path) {
 			'remaining.operators' => '事業者別',
 			'remaining.empty' => '未乗区間なし',
 			'remaining.nearDenied' => '位置情報を利用不可・設定で許可が必要',
@@ -1734,8 +1770,6 @@ extension on TranslationsJa {
 			'news.lineReopened' => ({required Object line, required Object km}) => '${line} ${km} km 開業・完乗解除',
 			'news.rideDistance' => ({required Object line, required Object before, required Object after}) => '${line}の記録の距離：${before} km → ${after} km',
 			'news.rideReview' => ({required Object line}) => '${line}の記録の確認が必要',
-			_ => null,
-		} ?? switch (path) {
 			'journey.title' => '複数路線をまとめて記録',
 			'journey.hint' => '2駅を選ぶと経路を探して旅程として記録',
 			'journey.from' => '出発',

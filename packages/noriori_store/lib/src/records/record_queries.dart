@@ -195,6 +195,20 @@ final class RecordQueries {
         readsFrom: {_db.rideEdgeTable},
       ).watch().map((rows) => {for (final row in rows) row.read<int>('edge')});
 
+  /// 탄 구간마다 그 구간을 지난 기록의 노선. 지도가 JR·그 밖이 함께 쓰는 선로의 색을 가린다 (DESIGN §7.2).
+  /// 노선은 해석한 탑승 구간(`ride_leg_cache`)의 것이다. 구간이 어느 탑승 구간의 것인지는 `ride_edge.leg_seq`가 안다.
+  Stream<Map<int, Set<String>>> watchRiddenEdgeLines() => _db.customSelect(
+        'SELECT DISTINCT e.edge, l.line_id FROM ride_edge e '
+        'JOIN ride_leg_cache l ON l.ride_id = e.ride_id AND l.seq = e.leg_seq',
+        readsFrom: {_db.rideEdgeTable, _db.rideLegCacheTable},
+      ).watch().map((rows) {
+        final out = <int, Set<String>>{};
+        for (final row in rows) {
+          (out[row.read<int>('edge')] ??= {}).add(row.read<String>('line_id'));
+        }
+        return out;
+      });
+
   /// 데이터 정정으로 달라진 기록. 최근 판이 먼저다.
   Stream<List<RideChangeReport>> watchChangeReports() => _db.customSelect(
         'SELECT edition, body, created_at FROM change_report WHERE deleted_at IS NULL ORDER BY created_at DESC',

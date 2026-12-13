@@ -12,35 +12,37 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/log.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/map_places.dart';
 import '../layer_memo.dart';
 import '../fit_camera.dart';
 import '../map_style.dart';
+import 'map_legend_sheet.dart';
 import 'map_style_picker.dart';
+import 'split_marker.dart';
 
 /// 탑승 칠하기 (ARCHITECTURE §2.6 후보 A). 방식이 바뀌어도 화면은 이 뒤를 모른다.
 abstract interface class MapPaintPort {
-  Future<void> paint(Set<int> edges);
+  /// 탄 구간을 갈래(JR 녹색·그 밖 파랑·폐선 빨강)대로 칠한다 (DESIGN §7.2).
+  Future<void> paint(RiddenEdgeTones tones);
 }
 
 final class _FilterPaint implements MapPaintPort {
-  const _FilterPaint(this._setFilter, this._suffixes, this._closed);
+  const _FilterPaint(this._setFilter, this._suffixes);
 
   /// 층의 필터를 바꾼다. 화면이 달라진 식만 보내도록 감싼 것을 준다.
   final Future<void> Function(String layer, Object filter) _setFilter;
   final List<String> _suffixes;
-  final Set<int> _closed;
 
   /// 층마다 그 층에 있는 구간만 보낸다. 식이 작을수록 저장 뒤 칠하기가 빠르다 (ARCHITECTURE §2.6).
   @override
-  Future<void> paint(Set<int> edges) async {
-    final closed = edges.intersection(_closed);
-    final current = edges.difference(_closed);
+  Future<void> paint(RiddenEdgeTones tones) async {
     for (final suffix in _suffixes) {
-      await _setFilter('$riddenCurrentLayer$suffix', riddenFilter(current, closed: false));
-      await _setFilter('$riddenClosedLayer$suffix', riddenFilter(closed, closed: true));
+      await _setFilter('$riddenOtherLayer$suffix', riddenFilter(tones.other, closed: false));
+      await _setFilter('$riddenJrLayer$suffix', riddenFilter(tones.jr, closed: false));
+      await _setFilter('$riddenClosedLayer$suffix', riddenFilter(tones.closed, closed: true));
     }
   }
 }
@@ -176,15 +178,14 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       for (final suffix in _suffixes) ...[
         '$stationLayer$suffix',
         '$stationClosedLayer$suffix',
-        '$stationPassedLayer$suffix',
-        '$stationSteppedLayer$suffix',
+        for (final id in [...markLayers(stationMarkBase), ...stationSplitLayers]) '$id$suffix',
       ],
     ]);
     final lines = stations.isNotEmpty
         ? const <Object?>[]
         : await at([
             for (final suffix in _suffixes) ...[
-              '$riddenCurrentLayer$suffix',
+              for (final id in riddenCurrentLayers) '$id$suffix',
               '$riddenClosedLayer$suffix',
               '$railLayer$suffix',
               '$railClosedLayer$suffix',
@@ -249,19 +250,28 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   Future<void> _setVisible(MapLibreMapController map, String layer, bool on) =>
       _sent.visible(layer, on, () => map.setLayerVisibility(layer, on));
 
+  /// 마지막으로 칠한 탄 구간의 갈래. 탄 점의 색이 이것을 따른다 (DESIGN §5.3)
+  RiddenEdgeTones _tones = const RiddenEdgeTones();
+
   Future<void> _repaint() async {
     final painter = _painter;
     final edges = ref.read(riddenEdgesProvider).value;
     if (painter == null || edges == null) return;
     final year = _year;
-    await painter.paint(
-      year == null
-          ? ref.read(soloLineProvider)?.ridden ?? edges
-          : {
-              for (final MapEntry(key: edge, value: first) in (ref.read(riddenYearsProvider).value ?? const <int, int>{}).entries)
-                if (first <= year) edge,
-            },
+    final shown = year == null
+        ? ref.read(soloLineProvider)?.ridden ?? edges
+        : {
+            for (final MapEntry(key: edge, value: first) in (ref.read(riddenYearsProvider).value ?? const <int, int>{}).entries)
+              if (first <= year) edge,
+          };
+    // 지금 지도는 오늘의 회사, 옛 철도망은 그해 마지막 날의 회사로 가린다. 함께 쓰는 선로는 탄 노선으로 가린다
+    _tones = riddenEdgeTones(
+      ref.read(networkProvider),
+      shown,
+      day: mapToneDay(today: ref.read(todayProvider), year: year),
+      riddenLines: ref.read(riddenEdgeLinesProvider).value ?? const {},
     );
+    await painter.paint(_tones);
     await _applyLayers();
   }
 
@@ -320,19 +330,35 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     await _applyMarkers(map, solo, showClosed);
     await _applyHeat(map);
     final marks = ref.read(stationMarksProvider);
-    // 탄 역 표시는 지금 기준이라 과거 화면에서는 비운다
-    Set<int> shown(Set<int> groups) => year != null
-        ? const {}
-        : (solo == null ? groups : groups.intersection(solo.groups));
-    Set<String> shownNodes(Set<String> nodes) =>
-        year != null ? const {} : (solo == null ? nodes : nodes.intersection(solo.nodes));
+    // 탄 역 표시는 지금 기준이라 과거 화면에서는 비운다. 단독 보기는 그 노선의 역만 남긴다
+    final shownMarks = year != null
+        ? const StationMarks()
+        : solo == null
+            ? marks
+            : StationMarks(
+                stepped: marks.stepped.intersection(solo.groups),
+                passed: marks.passed.intersection(solo.groups),
+                steppedNodes: marks.steppedNodes.intersection(solo.nodes),
+                passedNodes: marks.passedNodes.intersection(solo.nodes),
+              );
+    // 점의 색은 그 점에 닿는 탄 선의 갈래를 따른다(JR 녹색·그 밖 파랑·둘 다 반반, DESIGN §5.3·§7.2)
+    final filters = markFilters(
+      stationPaints(
+        ref.read(networkProvider),
+        shownMarks,
+        _tones,
+        day: ref.read(todayProvider),
+        hubOf: ref.read(stationHubsProvider).value ?? const {},
+      ),
+      showClosed: showClosed,
+    );
     for (final suffix in _suffixes) {
-      await _setFilter(map, '$stationPassedLayer$suffix', markFilter(shown(marks.passed), showClosed: showClosed));
-      await _setFilter(map, '$stationSteppedLayer$suffix', markFilter(shown(marks.stepped), showClosed: showClosed));
+      for (final id in [...markLayers(stationMarkBase), ...stationSplitLayers]) {
+        await _setFilter(map, '$id$suffix', filters[id]!);
+      }
       if (suffix.isEmpty) {
-        for (final (passed, stepped) in const [(hubPassedLayer, hubSteppedLayer), (platformPassedLayer, platformSteppedLayer)]) {
-          await _setFilter(map, passed, transferMarkFilter(shownNodes(marks.passedNodes), showClosed: showClosed));
-          await _setFilter(map, stepped, transferMarkFilter(shownNodes(marks.steppedNodes), showClosed: showClosed));
+        for (final id in [...markLayers(hubMarkBase), ...hubSplitLayers, ...markLayers(platformMarkBase)]) {
+          await _setFilter(map, id, filters[id]!);
         }
       }
       await _setFilter(map, '$stationLayer$suffix', stationFilter(closed: false, ridden: ridden, year: year));
@@ -436,7 +462,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
 
   /// 탄 역이 든 환승역.
   Future<Set<String>> _riddenHubs() async {
-    final hubs = await ref.read(mapPlacesProvider).stationHubs();
+    final hubs = await ref.read(stationHubsProvider.future);
     return {for (final node in ref.read(riddenNodesProvider).value ?? const <String>{}) ?hubs[node]};
   }
 
@@ -480,14 +506,32 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     return bytes!.buffer.asUint8List();
   }
 
+  /// 스타일 JSON을 만들 때 쓴 토큰. onStyleLoadedCallback이 테마 전환 직후에도 같은 테마의 표식 그림을 올리게 맞춘다
+  AppTokens? _styleTokens;
+
   Future<void> _addMarkerImages() async {
     final map = _map;
     if (map == null) return;
-    final tokens = context.tokens;
+    final tokens = _styleTokens ?? context.tokens;
+    // 반반 표식은 기기 배율로 그린다. 지도 라이브러리가 그림을 화면 배율로 읽어 바탕 원과 같은 dp가 된다
+    final ratio = math.max(1.0, MediaQuery.devicePixelRatioOf(context));
     final plain = await _tail(tokens.lineClosedUnridden);
     final red = await _tail(tokens.lineClosedRidden);
     await map.addImage(markerImage, plain);
     await map.addImage(markerRiddenImage, red);
+    // 반반 표식(왼쪽 JR 녹색, 오른쪽 그 밖 파랑). 테마별 이름으로 올려 지도 엔진의 옛 테마 그림 캐시와 섞이지 않게 한다
+    for (final image in splitImages(dark: isDarkMapTokens(tokens))) {
+      final png = await splitMarkerPng(
+        tier: image.tier,
+        left: tokens.lineRiddenJr,
+        right: tokens.lineRidden,
+        center: tokens.surface,
+        leftSolid: image.leftSolid,
+        rightSolid: image.rightSolid,
+        pixelRatio: ratio,
+      );
+      await map.addImage(image.name, png);
+    }
   }
 
   /// 마지막으로 화면을 맞춘 단독 보기 노선.
@@ -630,6 +674,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   @override
   Widget build(BuildContext context) {
     ref.listen(riddenEdgesProvider, (_, next) => _refreshMap(paint: true));
+    // 함께 쓰는 선로의 색은 탄 노선을 따른다. 노선을 다 읽으면 다시 칠한다
+    ref.listen(riddenEdgeLinesProvider, (_, next) => _refreshMap(paint: true));
+    ref.listen(stationHubsProvider, (_, next) => _refreshMap());
     ref.listen(riddenNodesProvider, (_, next) => _refreshMap());
     ref.listen(stationMarksProvider, (_, next) => _refreshMap());
     ref.listen(displayOptionsProvider, (_, next) => _refreshMap());
@@ -673,13 +720,16 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       children: [
         ColoredBox(color: tokens.land),
         MapLibreMap(
-          styleString: railStyle(
-            tiles: ref.watch(railTilesProvider),
-            osmTiles: ref.watch(osmTilesProvider),
-            baseTiles: ref.watch(baseTilesProvider),
-            glyphs: ref.watch(glyphsProvider),
-            tokens: tokens,
-          ),
+          styleString: () {
+            _styleTokens = tokens;
+            return railStyle(
+              tiles: ref.watch(railTilesProvider),
+              osmTiles: ref.watch(osmTilesProvider),
+              baseTiles: ref.watch(baseTilesProvider),
+              glyphs: ref.watch(glyphsProvider),
+              tokens: tokens,
+            );
+          }(),
           initialCameraPosition: const CameraPosition(target: LatLng(36.5, 137.5), zoom: 4.2),
           minMaxZoomPreference: const MinMaxZoomPreference(3.5, 17.5),
           rotateGesturesEnabled: false,
@@ -701,7 +751,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
             // 새 스타일의 층은 처음 값이다. 보낸 값을 잊고 모두 다시 보낸다
             _sent.clear();
             final map = _map!;
-            _painter = _FilterPaint((layer, filter) => _setFilter(map, layer, filter), _suffixes, ref.read(networkProvider).closedEdges);
+            _painter = _FilterPaint((layer, filter) => _setFilter(map, layer, filter), _suffixes);
             // 지도가 새로 만들어졌으면 이미 맡겨진 역부터 보인다
             final pending = _pendingFocus ?? (_fitted ? null : ref.read(mapFocusProvider)?.node);
             _pendingFocus = null;
@@ -816,6 +866,15 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
             ],
           ),
         ),
+        // 범례 단추. 왼쪽 아래 지도 출처(i, 중심 x≈22) 바로 위에 중심을 맞춘다. 시트가 지도의 반을 덮으면 서서히 숨는다 (DESIGN §7.2)
+        Positioned(
+          left: 0,
+          bottom: widget.sheetHeight + 42,
+          child: MapLegendButton(
+            visible: legendButtonVisible(sheetHeight: widget.sheetHeight, mapHeight: constraints.maxHeight),
+            onPressed: () => showMapLegend(context, showClosed: showClosed, heat: _heat, year: _year),
+          ),
+        ),
         // 시트가 스스로 높이를 정한다. 끌어 올리면 지도를 덮는다
         ?sheet,
       ],
@@ -825,6 +884,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
 }
 
 /// 지도 위에 뜬 판. 범례, 타임 슬라이더, 전국 보기 단추가 같이 쓴다.
+/// 가는 구분선 테를 둘러 밝은 지도(라이트의 크림 땅, 일반 지도의 흰 길)와 어두운 지도 모두에서 판의 끝이 보인다
 class _Floating extends StatelessWidget {
   const _Floating({required this.child});
 
@@ -835,6 +895,7 @@ class _Floating extends StatelessWidget {
         decoration: BoxDecoration(
           color: context.tokens.paper,
           borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: context.tokens.hairline),
           boxShadow: softShadow,
         ),
         child: child,
@@ -859,6 +920,8 @@ class _MapStyleButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: standard ? tokens.text : tokens.paper,
           borderRadius: BorderRadius.circular(14),
+          // 고르지 않은 단추는 전국 보기 단추(_Floating)와 같은 구분선 테다. 먹색 단추는 테가 없다
+          border: standard ? null : Border.all(color: tokens.hairline),
           boxShadow: softShadow,
         ),
         child: IconButton(

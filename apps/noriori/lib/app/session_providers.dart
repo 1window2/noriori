@@ -290,6 +290,11 @@ final riddenEdgesProvider = StreamProvider<Set<int>>(
   (ref) => ref.watch(recordQueriesProvider).watchRiddenEdges(),
 );
 
+/// 탄 구간마다 그 구간을 지난 기록의 노선. 지도가 JR·그 밖이 함께 쓰는 선로의 색을 가린다 (DESIGN §7.2).
+final riddenEdgeLinesProvider = StreamProvider<Map<int, Set<String>>>(
+  (ref) => ref.watch(recordQueriesProvider).watchRiddenEdgeLines(),
+);
+
 /// 사업자가 바뀌어도 기록을 잇는가. 모든 집계가 이 값을 따른다 (DESIGN §2.8 E).
 final carryoverProvider = Provider<bool>((ref) => ref.watch(displayOptionsProvider).carryover);
 
