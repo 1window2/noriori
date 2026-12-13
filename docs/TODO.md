@@ -1,17 +1,17 @@
 # 남은 일
 
-남은 일의 목록은 이 파일 하나에서 찾아 들어갑니다. 결정과 완료 기준은 [DESIGN §17](DESIGN.md#17-결정-기록과-todo), 회차 색인은 [research/README.md](research/README.md), 주제별 결정 경위는 [research/decisions/](research/decisions/)에 있습니다. (2026-12-08 갱신)
+남은 일의 목록은 이 파일 하나에서 찾아 들어갑니다. 결정과 완료 기준은 [DESIGN §17](DESIGN.md#17-결정-기록과-todo), 회차 색인은 [research/README.md](research/README.md), 주제별 결정 경위는 [research/decisions/](research/decisions/)에 있습니다. (2026-12-13 갱신)
 
 ## 지금 회차
 
 - **10회차**는 머지됐습니다(main ff5c649f, 2026-12-07, 판 2026-12-04.14).
-- **10-2회차** 진행 중: [research/audit10-2-plan.md](research/audit10-2-plan.md). 10회차에서 넘긴 것(현행 역 읽기 근거 칸, 공식 영어를 못 찾은 현행 역, 개칭일 범위, `audit9-open.csv` 현행 행, 화면 하자 F1~F8, 규칙 이름의 「・」, 앞 묶음 잔여)과 저장소 정리(2026-12-07 사용자 결정).
+- **10-2회차** 끝, 판 2026-12-04.17: [research/audit10-2-plan.md](research/audit10-2-plan.md). 화면 결함 A·B·C·D·E·Q 전부, F1 분기점 설계(K237), 엄격 빌드와 로컬 CI 12단계 통과. 머지와 DB 동결 대기.
 
 ## 데이터
 
 - **남은 지적**: [audit9-open.csv](research/audit9-open.csv)(1~9회차를 모은 목록 하나).
 - **근거 부족**: 공개 자료로 풀지 못한 사실은 README의 Help wanted에 모읍니다.
-- **나무위키 본수집**: 현행 역부터 실제 문서 제목 확인, 읽기 충돌 5건은 사람 확인 (DESIGN §9.2).
+- **나무위키 본수집**: 읽기 충돌 5건(知内·仲町·日越·阿賀·小原)은 판 .17에서 풀림. 남은 것은 현행 역의 실제 문서 제목 확인 (DESIGN §9.2).
 - **생성기 정리**: 재생성으로 원본에 생긴 보정 행(`data/overrides/source_patch`, `events_fix.json`)을 지운다. 보정 행의 `why`가 「재생성으로 원본에 생기면 지움」이라고 적은 행이 대상이다(위키 판 번호를 가진 행은 출처를 위해 남김).
 - **DB 동결과 ID 잠금**: 10-2회차 뒤. 감사·회귀 0에서 DB 전수 점검을 두 번 연속 통과하면 잠근다(1차 = 현행 지적 0, 2차 = 폐선·옛 구간·역). 잠글 때 공개 ID를 `data/ids.lock`에 고정하고 끼운 칸 번호를 행에 적는다 (DESIGN §17 「동결」, ARCHITECTURE §4.2).
 

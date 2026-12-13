@@ -110,7 +110,7 @@ final class NameBook {
     };
     final out = {...then};
     for (final m in members) {
-      if (day.compareTo(m.period.fromLo) < 0 || day.compareTo(nameEndDay(m.period, floor: floor)) >= 0) continue;
+      if (!nameOnDay(day, m.period, floor: floor)) continue;
       if (then[m.memberOf] case final name?) out[m.line] = name;
     }
     return NameBook(
@@ -588,7 +588,7 @@ final class PackReader {
       if (!periodOfRow(row).ended) now.add(node);
       last[node] = row.read<String>('kind');
       final to = row.read<String>('valid_to_hi');
-      if ((ended[node] ?? '').compareTo(to) < 0) ended[node] = to;
+      ended[node] = later(ended[node] ?? to, to);
       if (row.read<int>('routed') == 1) byRoute.add(node);
     }
     var past = [for (final node in last.keys) if (!now.contains(node)) node];

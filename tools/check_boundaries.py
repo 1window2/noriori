@@ -82,10 +82,10 @@ CMP={
  'packages/noriori_core/lib/src/date/date_span.dart':(1,'범위 원문이 거꾸로인지'),
  'packages/noriori_core/lib/src/importing/csv_export.dart':(3,'가장 이른·늦은 날 고르기 2, 순번 정렬 1'),
  'packages/noriori_core/lib/src/importing/csv_import.dart':(2,'후보 계통 정렬(본선 먼저, ID)'),
- 'packages/noriori_core/lib/src/name/name_lookup.dart':(2,'그날이 이름 행의 시작과 nameEndDay 사이인지'),
  'packages/noriori_core/lib/src/network/display_rules.dart':(49,'화면 날과 연결 끝의 앞뒤(끝났는가·아직 없는가), 토막 가운데 가장 늦게 끝난 것 고르기와 그 정렬, 범위 끝 안에서 시작한 다른 종류 연결(_oneOnDay), 엇갈린 토막(_onePerLine), 운행 토막(하루 원문)과의 겹침, 순번·km·등급 정렬'),
  'packages/noriori_core/lib/src/network/line_stitch.dart':(13,'해 글자(개업·폐지 해)끼리의 앞뒤와 가장 이른·늦은 해, 구간이 속한 끝 날 가운데 늦은 것, 새 선로가 생긴 날'),
- 'packages/noriori_core/lib/src/network/network.dart':(14,'정렬(본선 먼저, 노드 쌍, 노선 순서·ID) 4, 가장 늦은 끝 고르기 3, 기간의 처음·끝 행 고르기(attrAtEnd) 4, 열린 끝인지 1, 비시즌 행이 만들어진 범위의 끝과의 앞뒤 2'),
+ 'packages/noriori_core/lib/src/network/line_diagram.dart':(1,'뒤 노선 안내: 넘긴 구간이 가장 긴 노선 고르기(거리 정렬)'),
+ 'packages/noriori_core/lib/src/network/network.dart':(15,'정렬(본선 먼저, 노드 쌍, 노선 순서·ID) 4, 가장 늦은 끝 고르기 3, 기간의 처음·끝 행 고르기(attrAtEnd) 4, 열린 끝인지 1, 비시즌 행이 만들어진 범위의 끝과의 앞뒤 2, 단위마다 가장 늦게 시작한 소속 행(latestOwners) 1'),
  'packages/noriori_core/lib/src/network/network_news.dart':(6,'소식 정렬 3, 이어지는 영업 기간 잇기(범위 끝을 상한·하한 쌍으로 듦) 2, 오늘까지의 소식만 1'),
  'packages/noriori_core/lib/src/network/ride_interpreter.dart':(4,'유효 날짜 범위의 끝(가장 이른 끝 고르기) 3, 가장 늦은 끝 1'),
  'packages/noriori_core/lib/src/network/route_resolver.dart':(6,'기준일보다 이른 이설 날짜 빼기 1, 경로의 칸이 함께 있던 날(가장 늦은 시작·가장 이른 끝) 5'),
@@ -96,8 +96,9 @@ CMP={
  'packages/noriori_core/lib/src/score/browse_tree.dart':(3,'남은 거리·노선 순서 정렬 2, 가장 늦게 끝난 소속 행 1'),
  'packages/noriori_core/lib/src/score/collection.dart':(5,'완주율·순서·거리 정렬'),
  'packages/noriori_core/lib/src/score/pref_scores.dart':(1,'기록의 유효 날짜가 기준 날 뒤인지'),
- 'packages/noriori_core/lib/src/score/scorer.dart':(2,'기록의 유효 날짜가 그해 말까지인지 1, 가장 늦게 시작한 소속 행 1'),
+ 'packages/noriori_core/lib/src/score/scorer.dart':(1,'기록의 유효 날짜가 그해 말까지인지'),
  'packages/noriori_store/lib/src/pack/pack_folder.dart':(1,'폴더 이름 정렬'),
+ 'packages/noriori_store/lib/src/pack/pack_reader.dart':(2,'臨·仮 표식이 끝난 뒤에도 서는 기간이 있는지 1, 고른 날이 이설일 전인지 1'),
 }
 CMP_DIRS=(('packages','noriori_core','lib'),('packages','noriori_store','lib','src','pack'))
 for part in CMP_DIRS:

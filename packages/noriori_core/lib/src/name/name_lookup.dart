@@ -37,7 +37,7 @@ NameRow? pickNameRow(Iterable<NameRow> rows, {String? lineId, String? date, requ
       }
       continue;
     }
-    if (period != null && (date!.compareTo(period.fromLo) < 0 || date.compareTo(nameEndDay(period, floor: floor)) >= 0)) continue;
+    if (period != null && !nameOnDay(date!, period, floor: floor)) continue;
     final level = row.lineId != null ? (period != null ? 0 : 1) : (period != null ? 2 : 3);
     final sooner = level == rank && period != null && comparePeriods(period, best!.period!) < 0;
     if (level < rank || sooner) {
@@ -56,19 +56,24 @@ bool needsReading(String name) => RegExp(r'[\u3400-\u4dbf\u4e00-\u9fff\uf900-\uf
 String foldSearchText(String text) {
   final out = <String>[];
   for (final rune in text.toLowerCase().runes) {
-    var code = rune;
-    // 제어 문자(NUL 등)는 이름에 없고, FTS 구 안에 들면 검색어가 끊긴다
-    if (code < 0x20 || code == 0x7F) continue;
-    if (code >= 0x30A1 && code <= 0x30F6) code -= 0x60;
-    if (code == 0x3095) code = 0x304B;
-    if (code == 0x3096) code = 0x3051;
-    // 한국어 음차는 쵸/초·죠/조처럼 갈린다 (DESIGN §9.2). 찾을 때는 같은 글자로 본다
-    code = _koFold[code] ?? code;
-    final char = String.fromCharCode(code);
-    if (char.trim().isEmpty || char == '・' || char == '·') continue;
+    final char = _foldRune(rune);
+    if (char == null || char.trim().isEmpty || char == '・' || char == '·') continue;
     out.add(char);
   }
   return out.join(' ');
+}
+
+/// 소문자로 바꾼 글자 하나를 색인 꼴로 접는다. 제어 문자는 null이다. [foldSearchText]와 [SearchMatcher]가 함께 쓴다.
+String? _foldRune(int rune) {
+  var code = rune;
+  // 제어 문자(NUL 등)는 이름에 없고, FTS 구 안에 들면 검색어가 끊긴다
+  if (code < 0x20 || code == 0x7F) return null;
+  if (code >= 0x30A1 && code <= 0x30F6) code -= 0x60;
+  if (code == 0x3095) code = 0x304B;
+  if (code == 0x3096) code = 0x3051;
+  // 한국어 음차는 쵸/초·죠/조처럼 갈린다 (DESIGN §9.2). 찾을 때는 같은 글자로 본다
+  code = _koFold[code] ?? code;
+  return String.fromCharCode(code);
 }
 
 /// 화면 안 역 찾기 (DESIGN §8 역 찾기). [query]가 [names](지금 언어 이름, 일본어 이름, 읽기) 가운데 하나에 들어 있는가.
@@ -147,13 +152,8 @@ List<_Unit> _units(String text, {bool spaced = false}) {
   final out = <_Unit>[];
   var afterLetter = false;
   for (final rune in text.toLowerCase().runes) {
-    var code = rune;
-    if (code < 0x20 || code == 0x7F) continue;
-    if (code >= 0x30A1 && code <= 0x30F6) code -= 0x60;
-    if (code == 0x3095) code = 0x304B;
-    if (code == 0x3096) code = 0x3051;
-    code = _koFold[code] ?? code;
-    var char = String.fromCharCode(code);
+    var char = _foldRune(rune);
+    if (char == null) continue;
     if (char.trim().isEmpty || char == '・' || char == '·') {
       if (!spaced) afterLetter = false;
       continue;

@@ -90,7 +90,7 @@ M=[
  ('한 바퀴는 방향을 따름',CORE+'network/route_resolver.dart',"if (direction != seqDown) return turned;","return turned;"),
  ('이번 달에서 날짜 모름 제외',CORE+'score/pref_scores.dart',"if (!hits.containsKey(unit.n) || undated.contains(unit.n)) continue;","if (!hits.containsKey(unit.n)) continue;"),
  ('없는 달은 형식 오류',CORE+'date/date_span.dart',"      if (int.parse(mm) case < 1 || > 12) throw FormatException('달이 아니다', raw);\n",""),
- ('환승 번호는 둘 이상일 때',CORE+'network/display_rules.dart',"number: kinds.length > 1 ? flow.index + 1 : null,","number: flow.index + 1,"),
+ ('환승 번호는 둘 이상일 때',CORE+'network/display_rules.dart',"number: kinds.length > 1 ? at + 1 : null,","number: at + 1,"),
  ('같은 회사 먼저',CORE+'network/display_rules.dart',"return (sameCompany(other, lineId, day: end.compareTo(day) < 0 ? end : day) ? 0 : 2) + (item.gone ? 1 : 0);","return item.gone ? 1 : 0;"),
  ('이어받은 노선은 이름만',CORE+'network/display_rules.dart',"        ..addAll(earlier)\n        ..addAll(pieces);","        ..addAll(pieces);"),
  ('열람 전용은 체크박스를 따름',CORE+'network/display_rules.dart',"    final archive = options.showClosed && options.showArchive;\n    bool early(SelectorLink link)","    const archive = true;\n    bool early(SelectorLink link)"),

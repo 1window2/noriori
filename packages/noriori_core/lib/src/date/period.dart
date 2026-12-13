@@ -140,6 +140,9 @@ bool settledRange(String lo, String hi, {required String floor}) => sameYear(lo,
 /// 「언제인지 모르지만 바뀐 것은 확실한」 이름이 기준일까지 옛 이름으로 보이지 않게 한다. 판정은 이 함수 한 곳이다.
 String nameEndDay(NetPeriod p, {required String floor}) => settledRange(p.toLo, p.toHi, floor: floor) ? p.toHi : p.toLo;
 
+/// 이름 행 [p]가 [day]에 쓰이는 이름인가: 시작(가장 이른 날)부터 [nameEndDay] 전날까지다. 역·노선 이름 고르기와 노선 소속 이름이 함께 쓴다.
+bool nameOnDay(String day, NetPeriod p, {required String floor}) => !_lt(day, p.fromLo) && _lt(day, nameEndDay(p, floor: floor));
+
 /// 기간의 차례: 시작(가장 이른 날)이 이른 것이 먼저, 같으면 끝(가장 늦은 날)이 이른 것이 먼저다. 팩의 기간 표를 읽는 차례와 같다.
 int comparePeriods(NetPeriod a, NetPeriod b) {
   final from = a.fromLo.compareTo(b.fromLo);
