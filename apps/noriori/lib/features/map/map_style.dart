@@ -703,7 +703,101 @@ List<Map<String, Object>> _soloLabelLayers(AppTokens tokens) => [
       },
     ];
 
-/// 온라인 배경. 내장 배경 위에 호수와 강만 더한다. 시험 빌드는 닿지 않는 주소를 넣어 인터넷이 끊긴 지도를 확인한다.
+/// 일반 지도(도로·건물)의 가림막 층. 내장 배경의 `outside`(일본 육지를 약 5km 넓힌 구멍 밖 온 세계)를 바다 색으로 칠해
+/// 온라인 배경의 외국·실효 지배 밖 섬(北方領土·竹島)의 도로와 건물을 덮는다 (DESIGN §7.2, tools/gen_base_outside.py)
+const outsideMaskLayer = 'japan-outside';
+
+/// 일반 지도에서만 켜는 층. 스타일에는 늘 꺼진 채로 들어 있고 화면이 보임만 바꾼다. 스타일을 다시 싣지 않아 깜빡이지 않는다
+const standardMapLayers = [
+  'base-building',
+  'base-road-service',
+  'base-road-minor',
+  'base-road-tertiary',
+  'base-road-secondary',
+  'base-road-primary',
+  'base-road-trunk-casing',
+  'base-road-motorway-casing',
+  'base-road-trunk',
+  'base-road-motorway',
+  outsideMaskLayer,
+];
+
+/// 도로 굵기. 철도선(미승 [_unridden], 탑승 [_ridden])보다 옅은 종이색이라 굵어도 선로를 누르지 않는다.
+/// 처음 보이는 배율에서 가늘게 시작해 거리 배율(z17.5)에서 길 폭이 된다
+List<Object> _roadWidth(List<(num, num)> stops) => [
+      'interpolate',
+      ['linear'],
+      ['zoom'],
+      for (final (zoom, width) in stops) ...[zoom, width],
+    ];
+
+/// 처음 보이는 배율에서 0.5만큼 서서히 나타난다. 터널은 흐리게 둔다
+List<Object> _roadOpacity(num minzoom, {num normal = 0.9}) => [
+      'interpolate',
+      ['linear'],
+      ['zoom'],
+      minzoom,
+      0,
+      minzoom + 0.5,
+      ['case', ['==', ['get', 'brunnel'], 'tunnel'], 0.45, normal],
+    ];
+
+/// 도로 한 층. 철도(rail·transit)·삭도·뱃길·경주로·길(path·track)은 고르지 않는다: class를 하나씩 적어 고른다 (DESIGN §7.2 #1)
+Map<String, Object> _road(String id, String roadClass, num minzoom, Color color, List<(num, num)> widths, {num opacity = 0.9}) => {
+      'id': id,
+      'type': 'line',
+      'source': 'base',
+      'source-layer': 'transportation',
+      'minzoom': minzoom,
+      'filter': [
+        'all',
+        ['==', ['geometry-type'], 'LineString'],
+        ['==', ['get', 'class'], roadClass],
+      ],
+      'layout': {'visibility': 'none', 'line-cap': 'round', 'line-join': 'round'},
+      'paint': {
+        'line-color': _hex(color),
+        'line-width': _roadWidth(widths),
+        'line-opacity': _roadOpacity(minzoom, normal: opacity),
+      },
+    };
+
+/// 일반 지도 층: 건물, 작은 길부터 고속도로까지, 가림막. 물 위·도도부현 경계 아래에 둔다. 옛 철도망(타임 슬라이더)과 상관없이 늘 지금 모습이다
+List<Map<String, Object>> _standardLayers(AppTokens tokens) => [
+      {
+        'id': 'base-building',
+        'type': 'fill',
+        'source': 'base',
+        'source-layer': 'building',
+        'minzoom': 13,
+        'layout': {'visibility': 'none'},
+        'paint': {
+          'fill-color': _hex(tokens.mapBuilding),
+          'fill-outline-color': _hex(tokens.mapBuildingOutline),
+          'fill-opacity': const ['interpolate', ['linear'], ['zoom'], 13, 0, 14, 0.85],
+        },
+      },
+      _road('base-road-service', 'service', 14.5, tokens.mapRoadMinor, const [(14.5, 0.3), (15, 0.6), (17.5, 2.6)]),
+      _road('base-road-minor', 'minor', 13, tokens.mapRoadMinor, const [(13, 0.4), (14, 0.8), (15, 1.6), (17.5, 4.2)]),
+      _road('base-road-tertiary', 'tertiary', 11.5, tokens.mapRoadMinor, const [(11.5, 0.4), (13, 1.0), (15, 2.4), (17.5, 5.2)]),
+      _road('base-road-secondary', 'secondary', 10.5, tokens.mapRoadMajor, const [(10.5, 0.4), (12, 0.9), (15, 2.8), (17.5, 6.0)]),
+      _road('base-road-primary', 'primary', 9.5, tokens.mapRoadMajor, const [(9.5, 0.4), (11, 0.9), (13, 1.8), (15, 3.2), (17.5, 6.6)]),
+      // 테두리는 간선 위에서만 조금 보인다. 고속도로는 z9, 자동차 전용도로는 z10부터
+      _road('base-road-trunk-casing', 'trunk', 10, tokens.mapRoadCasing, const [(10, 1.6), (13, 3.2), (15, 5.0), (17.5, 8.8)], opacity: 0.8),
+      _road('base-road-motorway-casing', 'motorway', 9, tokens.mapRoadCasing, const [(9, 1.4), (10, 2.0), (13, 3.6), (15, 5.4), (17.5, 9.8)], opacity: 0.8),
+      _road('base-road-trunk', 'trunk', 8, tokens.mapRoadExpress, const [(8, 0.4), (10, 1.0), (13, 2.2), (15, 3.6), (17.5, 7.0)]),
+      _road('base-road-motorway', 'motorway', 7, tokens.mapRoadExpress, const [(7, 0.5), (10, 1.2), (13, 2.4), (15, 4.0), (17.5, 8.0)]),
+      {
+        'id': outsideMaskLayer,
+        'type': 'fill',
+        'source': 'japan',
+        'source-layer': 'outside',
+        'layout': {'visibility': 'none'},
+        'paint': {'fill-color': _hex(tokens.water)},
+      },
+    ];
+
+/// 온라인 배경. 내장 배경 위에 호수와 강을 더하고, 일반 지도면 도로와 건물도 더한다. 시험 빌드는 닿지 않는 주소를 넣어 인터넷이 끊긴 지도를 확인한다.
 ///
 /// 내장 배경이 없을 때의 대역이 아니다: 온라인 지도의 육지와 경계는 영토 표시 규칙과 어긋날 수 있어
 /// 그때는 쓰지 않고 빈 바탕에 선로만 그린다 (9회차 결정 4-7).
@@ -715,7 +809,8 @@ const _onlineBase = String.fromEnvironment(
 /// 지도 스타일. 색은 토큰에서만 온다. 온라인 배경이 없어도 선로는 보인다 (ARCHITECTURE §2.6).
 ///
 /// 육지와 도도부현 경계는 내장 배경([baseTiles])에서만 온다. 내장 배경이 없으면 온라인으로 넘어가지 않고
-/// 빈 바탕이다.
+/// 빈 바탕이다. 일반 지도 층([standardMapLayers])도 내장 배경이 있을 때만 든다: 가림막이 내장 배경에 있다.
+/// 지도 스타일 선택(플레인·일반)은 여기 넘기지 않는다. 바꿀 때 스타일을 다시 싣지 않고 층 보임만 바꾼다
 String railStyle({
   required String tiles,
   String? osmTiles,
@@ -773,6 +868,8 @@ String railStyle({
             'source-layer': 'water',
             'paint': {'fill-color': _hex(tokens.water)},
           },
+          // 일반 지도의 도로·건물과 가림막. 꺼진 채로 넣고 화면이 켠다 (DESIGN §7.2)
+          ..._standardLayers(tokens),
           {
             'id': 'pref-border',
             'type': 'line',

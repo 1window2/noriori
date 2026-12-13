@@ -176,6 +176,11 @@ class _Translations$map$en implements Translations$map$ko {
 	@override String get closed => 'Closed lines';
 	@override String get names => 'Station names';
 	@override String get wholeJapan => 'Show all of Japan';
+	@override String get mapStyle => 'Map style';
+	@override String get mapStylePlain => 'Plain';
+	@override String get mapStylePlainDesc => 'Prefecture borders only';
+	@override String get mapStyleStandard => 'Standard';
+	@override String get mapStyleStandardDesc => 'Roads and buildings';
 	@override String get firstRide => 'Log your first ride';
 	@override String get firstRideHint => 'Pick a line and tap 2 stations';
 	@override String left({required Object km}) => '${km} km to go';
@@ -1211,7 +1216,7 @@ class _Translations$sources$openFreeMap$en implements Translations$sources$openF
 
 	// Translations
 	@override String get name => 'OpenFreeMap';
-	@override String get use => 'Lakes and rivers on the map (online)';
+	@override String get use => 'Lakes, rivers, roads, and buildings on the map (online)';
 	@override String get terms => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap';
 }
 
@@ -1273,6 +1278,11 @@ extension on TranslationsEn {
 			'map.closed' => 'Closed lines',
 			'map.names' => 'Station names',
 			'map.wholeJapan' => 'Show all of Japan',
+			'map.mapStyle' => 'Map style',
+			'map.mapStylePlain' => 'Plain',
+			'map.mapStylePlainDesc' => 'Prefecture borders only',
+			'map.mapStyleStandard' => 'Standard',
+			'map.mapStyleStandardDesc' => 'Roads and buildings',
 			'map.firstRide' => 'Log your first ride',
 			'map.firstRideHint' => 'Pick a line and tap 2 stations',
 			'map.left' => ({required Object km}) => '${km} km to go',
@@ -1644,7 +1654,7 @@ extension on TranslationsEn {
 			'sources.others.use' => 'Operator publications (official English names and more), Public Transportation Open Data Center, public materials of the National Diet Library and the National Archives of Japan, Japan Post postal code data, station sign photos',
 			'sources.others.terms' => 'Used as factual data. Sources are recorded per data row; full list in data/NOTICE.md',
 			'sources.openFreeMap.name' => 'OpenFreeMap',
-			'sources.openFreeMap.use' => 'Lakes and rivers on the map (online)',
+			'sources.openFreeMap.use' => 'Lakes, rivers, roads, and buildings on the map (online)',
 			'sources.openFreeMap.terms' => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap',
 			'sources.openStreetMap.name' => 'OpenStreetMap',
 			'sources.openStreetMap.use' => 'Track geometry missing from N02',
@@ -1754,13 +1764,13 @@ extension on TranslationsEn {
 			'news.lineReopened' => ({required Object line, required Object km}) => '${line}: ${km} km opened, no longer complete',
 			'news.rideDistance' => ({required Object line, required Object before, required Object after}) => '${line} ride: ${before} km → ${after} km',
 			'news.rideReview' => ({required Object line}) => 'Check your ${line} ride',
+			_ => null,
+		} ?? switch (path) {
 			'journey.title' => 'Log several lines at once',
 			'journey.hint' => 'Pick 2 stations to log the route as a trip',
 			'journey.from' => 'From',
 			'journey.to' => 'To',
 			'journey.choose' => 'Choose',
-			_ => null,
-		} ?? switch (path) {
 			'journey.save' => 'Log',
 			'journey.none' => 'No connecting route',
 			'journey.stationHint' => 'Station name',

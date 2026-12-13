@@ -32,6 +32,11 @@
     "closed": "Closed lines",
     "names": "Station names",
     "wholeJapan": "Show all of Japan",
+    "mapStyle": "Map style",
+    "mapStylePlain": "Plain",
+    "mapStylePlainDesc": "Prefecture borders only",
+    "mapStyleStandard": "Standard",
+    "mapStyleStandardDesc": "Roads and buildings",
     "firstRide": "Log your first ride",
     "firstRideHint": "Pick a line and tap 2 stations",
     "left": "$km km to go",
@@ -514,7 +519,7 @@
     },
     "openFreeMap": {
       "name": "OpenFreeMap",
-      "use": "Lakes and rivers on the map (online)",
+      "use": "Lakes, rivers, roads, and buildings on the map (online)",
       "terms": "OpenFreeMap © OpenMapTiles. Data from OpenStreetMap"
     },
     "openStreetMap": {

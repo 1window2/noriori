@@ -176,6 +176,11 @@ class _Translations$map$ja implements Translations$map$ko {
 	@override String get closed => '廃線';
 	@override String get names => '駅名';
 	@override String get wholeJapan => '全国を表示';
+	@override String get mapStyle => '地図スタイル';
+	@override String get mapStylePlain => 'プレーン地図';
+	@override String get mapStylePlainDesc => '都道府県境のみ';
+	@override String get mapStyleStandard => '標準地図';
+	@override String get mapStyleStandardDesc => '道路・建物を表示';
 	@override String get firstRide => '最初の乗車を記録';
 	@override String get firstRideHint => '路線を選んで2駅をタップ';
 	@override String left({required Object km}) => '残り ${km} km';
@@ -1181,7 +1186,7 @@ class _Translations$sources$openFreeMap$ja implements Translations$sources$openF
 
 	// Translations
 	@override String get name => 'OpenFreeMap';
-	@override String get use => '地図の湖・川 (オンライン)';
+	@override String get use => '地図の湖・川・道路・建物 (オンライン)';
 	@override String get terms => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap';
 }
 
@@ -1243,6 +1248,11 @@ extension on TranslationsJa {
 			'map.closed' => '廃線',
 			'map.names' => '駅名',
 			'map.wholeJapan' => '全国を表示',
+			'map.mapStyle' => '地図スタイル',
+			'map.mapStylePlain' => 'プレーン地図',
+			'map.mapStylePlainDesc' => '都道府県境のみ',
+			'map.mapStyleStandard' => '標準地図',
+			'map.mapStyleStandardDesc' => '道路・建物を表示',
 			'map.firstRide' => '最初の乗車を記録',
 			'map.firstRideHint' => '路線を選んで2駅をタップ',
 			'map.left' => ({required Object km}) => '残り ${km} km',
@@ -1614,7 +1624,7 @@ extension on TranslationsJa {
 			'sources.others.use' => '事業者の公式資料（英語駅名など）、公共交通オープンデータセンター、国立国会図書館・国立公文書館の公開資料、日本郵便の郵便番号データ、駅名標の写真',
 			'sources.others.terms' => '事実情報として使用。出典はデータの行ごとに記録、一覧はリポジトリのdata/NOTICE.md',
 			'sources.openFreeMap.name' => 'OpenFreeMap',
-			'sources.openFreeMap.use' => '地図の湖・川 (オンライン)',
+			'sources.openFreeMap.use' => '地図の湖・川・道路・建物 (オンライン)',
 			'sources.openFreeMap.terms' => 'OpenFreeMap © OpenMapTiles. Data from OpenStreetMap',
 			'sources.openStreetMap.name' => 'OpenStreetMap',
 			'sources.openStreetMap.use' => 'N02にない線路形状',
@@ -1724,13 +1734,13 @@ extension on TranslationsJa {
 			'news.lineReopened' => ({required Object line, required Object km}) => '${line} ${km} km 開業・完乗解除',
 			'news.rideDistance' => ({required Object line, required Object before, required Object after}) => '${line}の記録の距離：${before} km → ${after} km',
 			'news.rideReview' => ({required Object line}) => '${line}の記録の確認が必要',
+			_ => null,
+		} ?? switch (path) {
 			'journey.title' => '複数路線をまとめて記録',
 			'journey.hint' => '2駅を選ぶと経路を探して旅程として記録',
 			'journey.from' => '出発',
 			'journey.to' => '到着',
 			'journey.choose' => '選ぶ',
-			_ => null,
-		} ?? switch (path) {
 			'journey.save' => '記録する',
 			'journey.none' => 'つながる経路なし',
 			'journey.stationHint' => '駅名',

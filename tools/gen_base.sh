@@ -20,3 +20,5 @@ rm data/base/.prefs.topo.json
   -o data/base/pref.geojson format=geojson geojson-type=FeatureCollection precision=0.0001
 # 일본의 실효 지배 밖인 北方領土·竹島를 뺀다 (tools/base_exclude.py)
 python3 -I tools/base_exclude.py
+# 일반 지도(도로·건물)의 가림막. land.geojson이 바뀌면 다시 만든다 (tools/gen_base_outside.py)
+python3 -I tools/gen_base_outside.py

@@ -18,6 +18,7 @@ import '../controller/map_places.dart';
 import '../layer_memo.dart';
 import '../fit_camera.dart';
 import '../map_style.dart';
+import 'map_style_picker.dart';
 
 /// 탑승 칠하기 (ARCHITECTURE §2.6 후보 A). 방식이 바뀌어도 화면은 이 뒤를 모른다.
 abstract interface class MapPaintPort {
@@ -308,6 +309,13 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     );
     await _setVisible(map, hubNameLayer, _showNames && solo == null);
     await _setVisible(map, hubSoloNameLayer, _showNames && solo != null);
+    // 일반 지도의 도로·건물과 가림막. 옛 철도망을 보는 중([year])에도 늘 지금 모습이라 연도와 상관없다 (DESIGN §7.2)
+    if (ref.read(baseTilesProvider) != null) {
+      final standard = ref.read(mapStyleChoiceProvider) == MapStyleChoice.standard;
+      for (final id in standardMapLayers) {
+        await _setVisible(map, id, standard);
+      }
+    }
     await _applySoloLabels(map, solo, showClosed: showClosed, year: year);
     await _applyMarkers(map, solo, showClosed);
     await _applyHeat(map);
@@ -625,6 +633,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     ref.listen(riddenNodesProvider, (_, next) => _refreshMap());
     ref.listen(stationMarksProvider, (_, next) => _refreshMap());
     ref.listen(displayOptionsProvider, (_, next) => _refreshMap());
+    // 지도 스타일은 층 보임만 바꾼다. 스타일을 다시 싣지 않아 카메라와 칠하기가 그대로다
+    ref.listen(mapStyleChoiceProvider, (_, next) => _refreshMap());
     ref.listen(mapMarkersProvider, (_, next) => _refreshMap());
     ref.listen(mapFocusProvider, (_, next) {
       if (next != null) unawaited(_focusNode(next.node));
@@ -785,12 +795,25 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         Positioned(
           right: 14,
           bottom: widget.sheetHeight + 14,
-          child: _Floating(
-            child: IconButton(
-              tooltip: t.wholeJapan,
-              icon: Icon(Icons.zoom_out_map, size: 22, color: tokens.text),
-              onPressed: _fitJapan,
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 8,
+            children: [
+              // 일반 지도는 온라인 배경과 내장 배경의 가림막이 함께 있어야 한다. 내장 배경이 없으면 고를 것이 없다
+              if (ref.watch(baseTilesProvider) != null)
+                _MapStyleButton(
+                  standard: ref.watch(mapStyleChoiceProvider) == MapStyleChoice.standard,
+                  tooltip: t.mapStyle,
+                  onPressed: () => showMapStylePicker(context, ref),
+                ),
+              _Floating(
+                child: IconButton(
+                  tooltip: t.wholeJapan,
+                  icon: Icon(Icons.zoom_out_map, size: 22, color: tokens.text),
+                  onPressed: _fitJapan,
+                ),
+              ),
+            ],
           ),
         ),
         // 시트가 스스로 높이를 정한다. 끌어 올리면 지도를 덮는다
@@ -816,6 +839,36 @@ class _Floating extends StatelessWidget {
         ),
         child: child,
       );
+}
+
+/// 지도 스타일 단추. 전국 보기 단추 위에 같은 크기로 둔다. 일반 지도일 때는 고른 칩처럼 먹색 바탕에 흰 아이콘이다
+/// (파랑은 탄 구간과 기록 동작에만 쓴다, DESIGN §7.1)
+class _MapStyleButton extends StatelessWidget {
+  const _MapStyleButton({required this.standard, required this.tooltip, required this.onPressed});
+
+  final bool standard;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Semantics(
+      selected: standard,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: standard ? tokens.text : tokens.paper,
+          borderRadius: BorderRadius.circular(14),
+          boxShadow: softShadow,
+        ),
+        child: IconButton(
+          tooltip: tooltip,
+          icon: Icon(standard ? Icons.layers : Icons.layers_outlined, size: 22, color: standard ? tokens.surface : tokens.text),
+          onPressed: onPressed,
+        ),
+      ),
+    );
+  }
 }
 
 /// 히트맵 범례. 칠하는 단계와 같은 옅기로 그린다.

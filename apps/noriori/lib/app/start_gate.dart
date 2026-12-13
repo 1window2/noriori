@@ -97,6 +97,7 @@ List<Override> _overrides(AppSession session, PackWorld world) => [
       glyphsProvider.overrideWithValue(session.pack.glyphs),
       initialDisplayOptionsProvider.overrideWithValue(world.options),
       initialThemeProvider.overrideWithValue(world.theme),
+      initialMapStyleProvider.overrideWithValue(world.mapStyle),
       packFactsProvider.overrideWith((ref) async {
         final summary = await PackReader(session.db).summary();
         return PackFacts(stations: summary.stations, lines: summary.lines);
