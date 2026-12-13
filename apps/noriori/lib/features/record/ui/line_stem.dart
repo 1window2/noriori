@@ -12,6 +12,7 @@ class LineNodePainter extends CustomPainter {
     required this.belowWidth,
     required this.ring,
     required this.fill,
+    this.nodeY,
   });
 
   final Color? above;
@@ -21,10 +22,13 @@ class LineNodePainter extends CustomPainter {
   final Color ring;
   final Color fill;
 
+  /// 역 점의 높이. 없으면 칸 가운데다. 위 맞춤 줄(이름 아래로 이어짐 단추가 접히는 줄)은 첫 줄 높이에 둔다
+  final double? nodeY;
+
   @override
   void paint(Canvas canvas, Size size) {
     const x = lineStemColumn / 2;
-    final y = size.height / 2;
+    final y = nodeY ?? size.height / 2;
     if (above != null) {
       canvas.drawRect(Rect.fromLTRB(x - aboveWidth / 2, 0, x + aboveWidth / 2, y), Paint()..color = above!);
     }
@@ -52,5 +56,6 @@ class LineNodePainter extends CustomPainter {
       old.below != below ||
       old.belowWidth != belowWidth ||
       old.ring != ring ||
-      old.fill != fill;
+      old.fill != fill ||
+      old.nodeY != nodeY;
 }

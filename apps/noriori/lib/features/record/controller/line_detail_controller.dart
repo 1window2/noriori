@@ -4,6 +4,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/session_providers.dart';
 
 /// 노선 상세의 세로 노선도. 탄 단위가 바뀌면 다시 그린다.
+/// 1950년 전에 끝난 역은 기록 화면의 「옛 역·노선도 표시」를 따른다 (DisplayRules.visible과 같은 조건, 10-2회차 D4)
 final lineDiagramProvider = Provider.autoDispose.family<AsyncValue<LineDiagram>, String>(
   (ref, lineId) => ref.watch(unitHitsProvider).whenData(
         (hits) => lineDiagram(
@@ -12,6 +13,7 @@ final lineDiagramProvider = Provider.autoDispose.family<AsyncValue<LineDiagram>,
           hits: hits,
           today: ref.watch(todayProvider),
           carryover: ref.watch(carryoverProvider),
+          showArchive: ref.watch(displayOptionsProvider.select((options) => options.showClosed && options.showArchive)),
         ),
       ),
 );

@@ -215,8 +215,8 @@
 "source": "jawiki「新潟交通電車線」revid 111527081 lead: 電車線（でんしゃせん）; company reading 新潟交通=にいがたこうつう (jawiki「新潟交通」revid 111112663 lead 「新潟交通（にいがたこうつう…）」)"
 },
 "line:l_disney_resort_line": {
-"text": "舞浜リゾートラインディズニーリゾートライン",
-"kana": "まいはまりぞーとらいんでぃずにーりぞーとらいん",
+"text": "ディズニーリゾートライン",
+"kana": "でぃずにーりぞーとらいん",
 "source": "company reading 舞浜リゾートライン=まいはまりぞーとらいん (jawiki「舞浜リゾートライン」revid 111490731 lead 「舞浜リゾートライン（まいはまりぞーとらいん…）」)"
 },
 "line:l_dobashi_line": {
@@ -345,9 +345,9 @@
 "source": "지금 읽기는 정식 이름 「4号線」의 읽기. 표시 이름을 읽음 (jawiki 横浜市営地下鉄グリーンライン revid 110139390)"
 },
 "line:l_guideway_bus_shidami_line": {
-"text": "名古屋ガイドウェイバスガイドウェイバス志段味線",
-"kana": "なごやがいどうぇいばすがいどうぇいばすしだみせん",
-"source": "표시 이름 전체를 읽음. jawiki 名古屋ガイドウェイバスガイドウェイバス志段味線 revid 111471119 lead 「ガイドウェイバス志段味線（ガイドウェイバスしだみせん）」"
+"text": "名古屋ガイドウェイバス志段味線",
+"kana": "なごやがいどうぇいばすしだみせん",
+"source": "표시 이름 전체를 읽음. jawiki ガイドウェイバス志段味線 revid 111471119 lead 「ガイドウェイバス志段味線（ガイドウェイバスしだみせん）」"
 },
 "line:l_gyoko_line": {
 "text": "名古屋市電行幸線",
@@ -705,8 +705,8 @@
 "source": "jawiki「京阪鋼索線」revid 110143646 lead: 鋼索線（こうさくせん）; company reading 京阪=けいはん (abbr)"
 },
 "line:l_iwate_galaxy_railway_line": {
-"text": "IGRいわて銀河鉄道いわて銀河鉄道線",
-"kana": "あいじーあーるいわてぎんがてつどういわてぎんがてつどうせん",
+"text": "IGRいわて銀河鉄道線",
+"kana": "あいじーあーるいわてぎんがてつどうせん",
 "source": "회사 IGR 부분과 「線」 빠짐. IGRいわて銀河鉄道=あいじーあーるいわてぎんがてつどう (jawiki lead)"
 },
 "line:l_izu_kyuko_line": {
@@ -805,8 +805,8 @@
 "source": "company reading 鹿児島市電=かごしましでん (abbr)"
 },
 "line:l_kanazawa_seaside_line": {
-"text": "横浜シーサイドライン金沢シーサイドライン",
-"kana": "よこはましーさいどらいんかなざわしーさいどらいん",
+"text": "金沢シーサイドライン",
+"kana": "かなざわしーさいどらいん",
 "source": "지금 「…しーさいどせん」은 틀림. jawiki 横浜シーサイドライン金沢シーサイドライン revid 109346530 lead 「金沢シーサイドライン（かなざわシーサイドライン）」"
 },
 "line:l_kanden_tunnel_trolleybus": {
@@ -2140,8 +2140,8 @@
 "source": "jawiki「大阪市電靱本町線」revid 111464221 lead: 靱本町線（うつぼほんまちせん）; company reading 大阪市電=おおさかしでん (abbr)"
 },
 "line:l_utsunomiya_haga_light_rail_line": {
-"text": "宇都宮ライトレール宇都宮芳賀ライトレール線",
-"kana": "うつのみやらいとれーるうつのみやはがらいとれーるせん",
+"text": "宇都宮芳賀ライトレール線",
+"kana": "うつのみやはがらいとれーるせん",
 "source": "company reading 宇都宮ライトレール=うつのみやらいとれーる (jawiki「宇都宮ライトレール」revid 111646602 lead 「宇都宮ライトレール（うつのみやらいとれーる…）」)"
 },
 "line:l_wakasa_line_wakasa": {
@@ -3583,6 +3583,11 @@
 "text": "六甲山観光",
 "kana": "ろっこうさんかんこう",
 "source": "jawiki「六甲山観光」revid 110684282 lead 「六甲山観光（ろっこうさんかんこう…）」"
+},
+"line:l_rumoi_railway": {
+"text": "留萠鉄道炭礦線",
+"kana": "るもいてつどうたんこうせん",
+"source": "단일 노선 회사라 원자료(station_database)에 회사 이름만 있었다(DESIGN §9.3). jawiki「留萠鉄道」revid 109910669 「恵比島駅から分岐して…昭和駅に至る炭礦線」「炭礦線は旅客貨物営業、海岸線は貨物営業のみ」, 나무위키 「루모이 철도 탄광선」(10-2회차 C8)"
 },
 "operator:o_rumoi_railway": {
 "text": "留萠鉄道",

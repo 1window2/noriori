@@ -281,6 +281,7 @@ final class NetworkData {
     this.services = const [],
     this.operators = const [],
     this.lineOrder = const [],
+    this.shinkansenLines = const {},
     this.edgePrefs = const [],
     this.eraMeters = const {},
     this.oneWays = const [],
@@ -290,6 +291,7 @@ final class NetworkData {
     this.seasonOff = const [],
     this.seasonRules = const [],
     this.kmPeriods = const [],
+    this.carryoverStops = const {},
     this.floorDate = defaultFloorDate,
     this.asOf,
   });
@@ -321,6 +323,9 @@ final class NetworkData {
 
   /// 팩에 든 노선 순서. 시드의 순서라 한 회사의 간선이 먼저 온다.
   final List<String> lineOrder;
+
+  /// 신칸센 노선 ID 집합 (`master.line.rule_class = 'shinkansen'`). 단독 보기 저배율 주요역 가중치(신칸센 3점·일반 1점)에 쓴다.
+  final Set<String> shinkansenLines;
   final List<NetEdgePref> edgePrefs;
 
   /// 3섹 전환 때 営業キロ를 다시 정한 구간의 국철·JR 시대 길이. 키는 `노선\u0000edge` (DESIGN §2.8 E)
@@ -344,6 +349,10 @@ final class NetworkData {
 
   /// 営業キロ가 바뀐 구간의 기간 km (`edge_km_period`, DESIGN §2.8 C). 바뀐 적 없는 구간은 없다.
   final List<NetKmPeriod> kmPeriods;
+
+  /// 승계 켬일 때 계통에서 정차역으로 보이는 국철 시대 폐역 (`route_stop_carryover`, DESIGN §2.9 E). 계통 → 순번 → 정차 기간.
+  /// 기록 화면(PackReader.carryoverStops)과 노선 상세(lineDiagram)가 같은 행을 쓴다 (10-2회차 D4)
+  final Map<String, Map<int, NetPeriod>> carryoverStops;
 }
 
 /// 구간의 기간 km 하나. [lineId]가 있으면 그 노선의 것이다.

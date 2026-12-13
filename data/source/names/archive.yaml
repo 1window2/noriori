@@ -355,7 +355,7 @@
 - {"entity_type": "archive", "id": "a_toufumachi", "lang": "en", "text": "Tofumachi", "source": "rule"}
 - {"entity_type": "archive", "id": "a_kibi_kibitsu_bitchu_takamatsu", "lang": "ja", "text": "常昌院プール前", "kana": "じょうしょういんぷーるまえ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_kibi_kibitsu_bitchu_takamatsu", "lang": "ko", "text": "조쇼인풀마에", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_kibi_kibitsu_bitchu_takamatsu", "lang": "en", "text": "Joshoimpuru-mae", "source": "rule"}
+- {"entity_type": "archive", "id": "a_kibi_kibitsu_bitchu_takamatsu", "lang": "en", "text": "Joshoin Pool-mae", "source": "rule"}
 - {"entity_type": "archive", "id": "a_tatai", "lang": "ja", "text": "湛井", "kana": "たたい", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_tatai", "lang": "ko", "text": "타타이", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_tatai", "lang": "en", "text": "Tatai", "source": "rule"}
@@ -1287,8 +1287,8 @@
 - {"entity_type": "archive", "id": "a_yokkaichishi_yunoyama", "lang": "ko", "text": "욧카이치시", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_yokkaichishi_yunoyama", "lang": "en", "text": "Yokkaichishi", "source": "rule"}
 - {"entity_type": "archive", "id": "a_suwamae_yunoyama", "lang": "ja", "text": "諏訪前", "kana": "すわまえ", "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_suwamae_yunoyama", "lang": "ko", "text": "스와마에", "source": "estimated", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_suwamae_yunoyama", "lang": "en", "text": "Suwa-mae", "source": "estimated"}
+- {"entity_type": "archive", "id": "a_suwamae_yunoyama", "lang": "ko", "text": "스와마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_suwamae_yunoyama", "lang": "en", "text": "Suwa-mae", "source": "rule"}
 - {"entity_type": "archive", "id": "a_horiki", "lang": "ja", "text": "堀木", "kana": "ほりき", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_horiki", "lang": "ko", "text": "호리키", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_horiki", "lang": "en", "text": "Horiki", "source": "rule"}
@@ -1618,7 +1618,7 @@
 - {"entity_type": "archive", "id": "a_nishikatamoto", "lang": "en", "text": "Nishi-Katamoto", "source": "rule"}
 - {"entity_type": "archive", "id": "a_yashimagurandomae", "lang": "ja", "text": "屋島グランド前", "kana": "やしまぐらんどまえ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_yashimagurandomae", "lang": "ko", "text": "야시마그랜드마에", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_yashimagurandomae", "lang": "en", "text": "Yashimagurando-mae", "source": "rule"}
+- {"entity_type": "archive", "id": "a_yashimagurandomae", "lang": "en", "text": "Yashima Ground-mae", "source": "rule"}
 - {"entity_type": "archive", "id": "a_shiraha", "lang": "ja", "text": "白羽", "kana": "しらは", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_shiraha", "lang": "ko", "text": "시라하", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_shiraha", "lang": "en", "text": "Shiraha", "source": "rule"}
@@ -3822,7 +3822,7 @@
 - {"entity_type": "archive", "id": "a_hamamatsu_electric_railway_nakanomachi_line", "lang": "ko", "text": "하마마츠 전기철도 나카노마치선", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_hamamatsu_electric_railway_nakanomachi_line", "lang": "en", "text": "Hamamatsu Electric Railway Nakanomachi Line", "source": "rule"}
 - {"entity_type": "archive", "id": "a_nisengonennihonkokusaihakurankaikyokaiaichikyuhaku_line", "lang": "ja", "text": "2005年日本国際博覧会協会愛・地球博線", "kana": "にせんごねんにほんこくさいはくらんかいきょうかいあい・ちきゅうはくせん", "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_nisengonennihonkokusaihakurankaikyokaiaichikyuhaku_line", "lang": "ko", "text": "니센고넨니혼코쿠사이하쿠란카이쿄카이아이치큐하쿠선", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_nisengonennihonkokusaihakurankaikyokaiaichikyuhaku_line", "lang": "ko", "text": "니센고넨니혼코쿠사이하쿠란카이쿄카이아이·치큐하쿠선", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_nisengonennihonkokusaihakurankaikyokaiaichikyuhaku_line", "lang": "en", "text": "Nisengonennihonkokusaihakurankaikyokaiaichikyuhaku Line", "source": "rule"}
 - {"entity_type": "archive", "id": "a_meitetsukoromo_line", "lang": "ja", "text": "名鉄挙母線", "kana": "めいてつころもせん", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_meitetsukoromo_line", "lang": "ko", "text": "메이테츠코로모선", "source": "rule", "checked": "2026-11-20"}

@@ -637,6 +637,24 @@ final class Network {
     }
   }
 
+  /// 승계 켬에서 단위마다 가장 늦게 시작한 소속 행. 사슬은 한 단위이고 지금(마지막) 노선의 것으로 센다 (DESIGN §2.8 E).
+  /// 노선별 역대 집계([scoreTable])와 노선 상세([lineDiagram])가 같은 표를 써서, 넘겨준 구간을 앞 노선에서 또 세지 않는다
+  /// (足尾線 桐生–間藤 → わたらせ渓谷線: 머리 7.0 km와 띠·계통 44.1·51.1 km가 어긋났다, 10-2회차 D2)
+  late final Map<int, NetAttr> latestOwners = () {
+    final latest = <int, NetAttr>{};
+    for (final attr in data.attrs) {
+      final unit = unitOf(attr.lineId, attr.edgeId, carryover: true);
+      if (unit == null) continue;
+      final held = latest[unit.n];
+      if (held == null || attr.period.fromLo.compareTo(held.period.fromLo) > 0) latest[unit.n] = attr;
+    }
+    return latest;
+  }();
+
+  /// 승계 켬의 단위를 [lineId]가 마지막으로 가졌는가. 끄면 단위가 노선마다 따로라 늘 참이다.
+  bool ownsLast(String lineId, NetUnit unit, {required bool carryover}) =>
+      !carryover || (latestOwners[unit.n]?.lineId ?? lineId) == lineId;
+
   /// 기록한 (노선, 구간)의 단위. 승계 끔의 단위는 line_id가 이미 탑승일 기준이다.
   NetUnit? unitOf(String lineId, String edge, {required bool carryover}) {
     // 그 노선이 그 구간을 마지막으로 가진 때의 묶음이다(지금 자료는 행마다 같다)

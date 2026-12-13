@@ -45,9 +45,9 @@ void main() {
     test('날짜를 몰라도 지금 이어지는 노선 고유 이름(지금 臨時駅)을 쓰고, 끝난 것은 쓰지 않는다', () {
       const now = [
         NameRow(text: '田井ノ浜'),
-        NameRow(text: '(臨)田井ノ浜', lineId: 'l', period: NetPeriod.fromRow(fromLo: '1960-07-03', fromHi: '1960-07-03', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate)),
+        NameRow(text: '（臨）田井ノ浜', lineId: 'l', period: NetPeriod.fromRow(fromLo: '1960-07-03', fromHi: '1960-07-03', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate)),
       ];
-      expect(pickName(now, lineId: 'l', floor: defaultFloorDate), '(臨)田井ノ浜');
+      expect(pickName(now, lineId: 'l', floor: defaultFloorDate), '（臨）田井ノ浜');
       expect(pickName(now, lineId: 'm', floor: defaultFloorDate), '田井ノ浜');
       const past = [
         NameRow(text: '原生花園'),

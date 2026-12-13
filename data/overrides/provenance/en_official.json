@@ -2,7 +2,7 @@
 "_": "en_official.json의 행 근거(행 열쇠 → 근거 글). 컴파일·생성은 이 폴더를 읽지 않는다. 9회차 근거 되찾기(2026-12-03)가 로컬 원자료 캐시(data/imports)·저장소 docs/research·연구 원자료에서 값을 다시 대조해 맞은 것만 넣었다(방법과 원자료: 연구 원자료 audit9/provenance, 다시 확인: 연구 원자료 audit9/apply_prov). 머리의 (낮음)·(자동 대조)·(부분)은 사람이 다시 볼 행, 「근거 중간 하나」는 railforum 단독 읽기다. 새 행은 여기나 그 파일의 근거 칸에 근거를 적어야 tools/check_override_keys.py를 지난다",
 "aliases/n_fukudaimae": "「Fukudai-mae」: en_official.json rows/n_fukudaimae 의 글에 「Fukudai-mae」 (https://subway.city.fukuoka.lg.jp/eng/route/deta/map.pdf) 〔중간; 대조: 별칭 글자열 일치 1/1〕",
 "aliases/n_fukuoka_airport": "「Fukuoka-kuko」: en_official.json rows/n_fukuoka_airport 의 글에 「Fukuoka-kuko」 (https://subway.city.fukuoka.lg.jp/eng/route/deta/map.pdf) 〔중간; 대조: 별칭 글자열 일치 1/1〕",
-"aliases/n_higashiyama_okaden_chuggington_museum": "「Higashiyama」: en_official.json rows/n_higashiyama_okaden_chuggington_museum 의 글에 「Higashiyama」 (https://ekimeihyo.net/e/okaden/higashiyama.php) 〔중간; 대조: 별칭 글자열 일치 1/1〕",
+"aliases/n_higashiyama_okaden_chuggington_museum": "「Higashiyama-Okaden Chuggington Museum」: 8회차 역명판 사진 꼴 https://ekimeihyo.net/e/okaden/higashiyama.php 「Higashiyama・Okaden Chuggington Museum Sta.」. 지금 공식 노선도(okayama-kido.co.jp m31)는 Higashiyama OKADEN MUSEUM이라 이 꼴은 검색 별칭 〔중간〕 (10-2회차 2026-12-07)",
 "aliases/n_kansai_airport": "「Kansai-Airport」: Wikidata 영어 라벨 「Kansai Airport Station」 〔중간; 대조: 별칭 글자열 일치 1/1〕",
 "aliases/n_keisei_owada": "「Ōwada」: en_official.json rows/n_keisei_owada 의 글에 「Ōwada」 (https://www.keisei.co.jp/keisei/tetudou/stationmap/pdf/us/131.pdf) 〔중간; 대조: 별칭 글자열 일치 1/1〕",
 "aliases/n_kobe_airport": "「Kobe Airport」: en_official.json rows/n_kobe_airport 의 글에 「Kobe Airport」 (https://www.knt-liner.co.jp/en/station/) 〔중간; 대조: 별칭 글자열 일치 1/1〕",

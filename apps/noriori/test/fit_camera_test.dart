@@ -36,4 +36,33 @@ void main() {
     expect(c.lat, closeTo(35, 1e-9));
     expect(c.lon, closeTo(139, 1e-9));
   });
+  // 10회차 화면 순회 F5 (2026-12-07): 끝 역 이름표(점 아래 가운데)까지 여백 안에 든다
+  test('끝 역 이름표 폭까지 여백 안에 든다 (北松江線)', () {
+    const width = 402.0, height = 783.0, left = 16.0, top = 246.0, right = 16.0, bottom = 260.0;
+    // 서쪽 끝 電鉄出雲市·동쪽 끝 松江しんじ湖温泉 어림 좌표와 이름표 반폭
+    const marks = <FitMark>[
+      (lat: 35.3603, lon: 132.7548, left: 60.0, right: 60.0, up: 8.0, down: 30.0),
+      (lat: 35.4680, lon: 133.0480, left: 70.0, right: 70.0, up: 8.0, down: 30.0),
+    ];
+    const s = 35.3603, w = 132.7548, n = 35.4680, e = 133.0480;
+    final plain = fitCamera(south: s, west: w, north: n, east: e, width: width, height: height, left: left, top: top, right: right, bottom: bottom);
+    final c = fitCamera(south: s, west: w, north: n, east: e, width: width, height: height, left: left, top: top, right: right, bottom: bottom, marks: marks);
+    expect(c.zoom, lessThan(plain.zoom));
+    final ox = _x(c.lon, c.zoom) - width / 2, oy = _y(c.lat, c.zoom) - height / 2;
+    for (final m in marks) {
+      final px = _x(m.lon, c.zoom) - ox, py = _y(m.lat, c.zoom) - oy;
+      expect(px - m.left, greaterThanOrEqualTo(left - 0.01));
+      expect(px + m.right, lessThanOrEqualTo(width - right + 0.01));
+      expect(py - m.up, greaterThanOrEqualTo(top - 0.01));
+      expect(py + m.down, lessThanOrEqualTo(height - bottom + 0.01));
+    }
+  });
+
+  test('이름표가 보이지 않는 배율까지 내려가면 이름표를 빼고 상자에 맞춘다', () {
+    const marks = <FitMark>[(lat: 35.0, lon: 135.0, left: 150.0, right: 150.0, up: 8.0, down: 30.0)];
+    final c = fitCamera(south: 33, west: 130, north: 36, east: 136, width: 400, height: 800, left: 16, top: 0, right: 16, bottom: 0, marks: marks, marksMinZoom: 9.5);
+    final plain = fitCamera(south: 33, west: 130, north: 36, east: 136, width: 400, height: 800, left: 16, top: 0, right: 16, bottom: 0);
+    expect(c.zoom, closeTo(plain.zoom, 1e-9));
+    expect(c.lon, closeTo(plain.lon, 1e-9));
+  });
 }

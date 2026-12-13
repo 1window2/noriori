@@ -55,7 +55,7 @@ final class NetworkReader {
     ''');
     final nodes = await _rows('SELECT id, group_id FROM master.node_public');
     final operators = await _rows('SELECT id, category FROM master.operator ORDER BY rowid');
-    final lines = await _rows('SELECT id FROM master.line ORDER BY rowid');
+    final lines = await _rows('SELECT id, rule_class FROM master.line ORDER BY rowid');
     final prefs = await _rows('SELECT edge_id, pref, km FROM master.edge_pref');
     // 기간별 노선 소속 (DESIGN §8.3)
     final members = await _rows(
@@ -123,8 +123,14 @@ final class NetworkReader {
             meters: row.read('m'),
           ),
     ];
+    // 승계 켬의 국철 시대 폐역. 한 순번에 기간 행이 둘이면 뒤 기간의 것이다 (PackReader.carryoverStops와 같다)
+    final carryoverStops = <String, Map<int, NetPeriod>>{};
+    for (final row in await _rows('SELECT route_id, seq, $_p4 FROM master.route_stop_carryover $_byPeriod')) {
+      (carryoverStops[row.read<String>('route_id')] ??= {})[row.read<int>('seq')] = _period(row);
+    }
     return NetworkData(
       floorDate: meta.floorDate,
+      carryoverStops: carryoverStops,
       asOf: meta.asOf,
       kmPeriods: kmPeriods,
       seasonOff: seasonOff,
@@ -216,6 +222,10 @@ final class NetworkReader {
           NetOperator(id: row.read('id'), category: row.read('category')),
       ],
       lineOrder: [for (final row in lines) row.read<String>('id')],
+      shinkansenLines: {
+        for (final row in lines)
+          if (row.readNullable<String>('rule_class') == 'shinkansen') row.read<String>('id'),
+      },
       oneWays: oneWays,
       stopDirections: stopDirections,
       members: [

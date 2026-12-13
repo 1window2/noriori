@@ -536,7 +536,10 @@ final class _Stitch {
     if (ix.first < 0) return;
     final lo = ix.first, hi = ix.last;
     final betweenOpen = [for (var k = lo + 1; k < hi; k++) items[k]].any((x) => _open(x.row));
-    if (!(date != null && ends.length >= 2 && rs.every(_open) && !liveToday(r2) && !betweenOpen)) return;
+    // 그날 옛 선형은 운휴 중이고 본선의 그 사이 칸은 아직 생기기 전이면 그날의 길은 운휴 중인 옛 선형이다. 역은 운휴 그대로 둔다
+    // (志摩線 1969-12-10~1970-03-01 白木–五知, 10-2회차 D3. 사이 역이 있는 선형은 run()의 같은 규칙)
+    final held = date != null && ends.length >= 2 && !liveToday(r2) && !betweenOpen && _heldOver(r2, rs, lo, hi);
+    if (!held && !(date != null && ends.length >= 2 && rs.every(_open) && !liveToday(r2) && !betweenOpen)) return;
     final byNode = {for (final x in rs) x.node: x};
     // 본선 줄에만 있는 역(그날 아직 없던 새 선형의 역, 鹿児島本線 1970 スペースワールド)은 그 구간의 다른 시기 선형으로 접는다
     final kept = <_R>[items[lo]];
@@ -557,9 +560,23 @@ final class _Stitch {
         ));
         run = [];
       }
-      kept.add(_R(src.copy(state: StopState.open, selectable: true, clearClose: true), r2));
+      kept.add(_R(held ? src : src.copy(state: StopState.open, selectable: true, clearClose: true), r2));
     }
     items = [...items.sublist(0, lo), ...kept, ...items.sublist(hi + 1)];
+  }
+
+  /// 그날 [r2]의 역([rs])과 칸이 모두 운휴 중이고, 본선 줄의 [lo]–[hi] 칸은 모두 아직 생기기 전인가.
+  bool _heldOver(String r2, List<SelectorRow> rs, int lo, int hi) {
+    if (rs.isEmpty || !rs.every((x) => x.state == StopState.suspended)) return false;
+    for (var k = 0; k + 1 < rs.length; k++) {
+      final es = net.edgesBetween(r2, rs[k].node, rs[k + 1].node);
+      if (es.isEmpty || es.any((e) => net.lifeOn(e, date) != LifeState.suspended)) return false;
+    }
+    for (var k = lo; k < hi; k++) {
+      final es = net.edgesBetween(items[k + 1].route, items[k].node, items[k + 1].node);
+      if (es.isEmpty || es.any((e) => net.lifeOn(e, date) != LifeState.before)) return false;
+    }
+    return true;
   }
 
   StitchedLine run() {
@@ -656,17 +673,27 @@ final class _Stitch {
       if (own.isEmpty) continue;
       final mainLive = region.any((k) => openThen(items[k]));
       final r2Open = own.any(openThen);
+      // 그날 두 선형이 모두 다니지 않을 때, 옛 선형은 운휴 중이고 본선 구간은 아직 열지 않은 새 선형뿐이면 그날의 길은 운휴 중인 옛 선형이다.
+      // 새 선형을 줄기에 두고 옛 선형을 접으면 그날 있던 길이 접힌 줄로 숨었다(常磐線 2011-03-12~2016-12-10 駒ケ嶺–浜吉田,
+      // 石巻線 2011–2015 浦宿–女川, 京急空港線 1991–1993 穴守稲荷–羽田空港, 10-2회차 D3). 운휴 역은 운휴 그대로다
+      final r2Held = date != null &&
+          !mainLive &&
+          !r2Open &&
+          own.any((x) => x.row.state == StopState.suspended) &&
+          region.isNotEmpty &&
+          region.every((k) => items[k].row.state == StopState.beforeOpen);
+      final r2Way = r2Open || r2Held;
       // 같은 시기에 함께 다닌 구간은 진짜 지선이다. 다만 그날 그 구간의 유일한 길이면 잇는다 (날짜별, 결정 B)
       if (region.isNotEmpty) {
         final whole2 = (undated(r2) ?? rows(r2)!).rows.where((x) => !mn.contains(x.node)).toList();
         final regNodes = {for (final k in region) items[k].node};
         final wholeMain = (undated(mainRoute) ?? main).rows.where((x) => regNodes.contains(x.node)).toList();
-        if (wholeMain.isNotEmpty && whole2.isNotEmpty && !exclusive(span(whole2), span(wholeMain)) && !(r2Open && !mainLive)) continue;
+        if (wholeMain.isNotEmpty && whole2.isNotEmpty && !exclusive(span(whole2), span(wholeMain)) && !(r2Way && !mainLive)) continue;
       }
       if (liveToday(r2) && mainLive && !bypass) continue;
       used.add(r2);
       final up = !bypass && upOf(at, link);
-      if (r2Open && !mainLive) {
+      if (r2Way && !mainLive) {
         // 그날의 길이 r2다: 본선 줄에 잇고, 본선의 그 구간은 다른 시기 선형으로 접는다
         final frows = [for (final k in region) _R(items[k].row.copy(selectable: date == null && items[k].row.selectable), items[k].route)];
         final seq = <_R>[...own];
@@ -1203,7 +1230,9 @@ final class _Stitch {
   /// 띠 끝 역 너머가 다른 계통(법적으로 따로인 구간)이면 그 역이 새 기점이다. 추정 km 역은 다음 역을 재는 기준이 되지 않는다
   List<_R> _chain(List<_R> list) {
     if (list.isEmpty) return list;
-    bool liveRoute(String r) => date == null || openOn(r, rows(r));
+    // 날짜 모름은 이 노선 자신의 계통만 원점이 된다. 줄 머리에 붙은 다른 노선 계통의 기점(桟橋線의 駅前線 高知駅前)을 0으로 잡으면
+    // 이 노선 km가 그 노선 길이만큼 밀렸다(桟橋線 0.0–2.4가 3.2로 끝남, 10-2회차 D2). 날짜가 있으면 그날 다니는 계통이다
+    bool liveRoute(String r) => date == null ? net.routes[r]!.lineId == lineId : openOn(r, rows(r));
     // km 원점은 그날 다니는 계통의 기점(km 0) 행이다. 계통 km는 그 계통 기점에서 잰 값이라, 줄 머리에 붙은 다른 계통 조각의 중간 km
     // (福知山線 1965 尼崎港線 尼崎港 4.6, 塚口에서 잼)로 잡으면 본선 km가 통째로 밀린다. 기점 행이 없을 때만 맨 위 공식 km 행이다
     var o = list.indexWhere((x) => _official(x.route, x.node)?.km == 0 && liveRoute(x.route));

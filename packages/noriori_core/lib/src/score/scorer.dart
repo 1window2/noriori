@@ -138,18 +138,8 @@ ScoreTable scoreTable(
   required String today,
 }) {
   final day = DateSpan.parse(today);
-  // 승계 켬에서 사슬은 한 단위이고 지금 노선의 이름으로 보인다 (DESIGN §2.8 E)
-  final latest = <int, NetAttr>{};
-  if (basis is BasisAllTime && carryover) {
-    for (final attr in network.data.attrs) {
-      final unit = network.unitOf(attr.lineId, attr.edgeId, carryover: true);
-      if (unit == null) continue;
-      final held = latest[unit.n];
-      if (held == null || attr.period.fromLo.compareTo(held.period.fromLo) > 0) {
-        latest[unit.n] = attr;
-      }
-    }
-  }
+  // 승계 켬에서 사슬은 한 단위이고 지금 노선의 이름으로 보인다 (DESIGN §2.8 E). 노선 상세와 같은 표다 (Network.latestOwners)
+  final latest = basis is BasisAllTime && carryover ? network.latestOwners : const <int, NetAttr>{};
   final byLine = <String, Set<NetUnit>>{};
   final byOperator = <String, Set<NetUnit>>{};
   for (final attr in network.data.attrs) {

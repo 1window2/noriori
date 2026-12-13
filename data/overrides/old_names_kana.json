@@ -3524,6 +3524,8 @@
 "kana": "しなのばし",
 "source": "Osaka Metro四つ橋線 「信濃橋駅を本町駅に統合」(1969); 2회차 kinki_3-048"
 },
+"n_sambashi_dori_1_chome|帯田": {"kana": "おびた", "source": "railforum 『昭和時代』 기간 목록 showa.txt 행88935 「帯田 おびた」 + ja.wikipedia 桟橋通一丁目停留場 rev101769615 「帯田停留場（おびたていりゅうじょう）」 (10-2회차 2026-12-07, 연구 원자료 audit10-2/RC_conflicts 3)"},
+"n_nishi_15_chome|医大病院前": {"kana": "いだいびょういんまえ", "source": "근거 중간 하나(railforum): 1965-08-01 一条線 정류장을 이 자리로 합친 같은 이름(n_sapporoidaimae|医大病院前)과 같은 읽기. railforum 『私鉄・国鉄停車場一覧1953.09.30』 「いだいびょういんまえ」 (10-2회차 2026-12-07, 연구 원자료 audit10-2/RC_conflicts 5)"},
 "n_hitoyoshi_onsen|人吉": {
 "kana": "ひとよし",
 "source": "くま川鉄道 人吉温泉駅의 옛 이름 人吉(2009-04-01 개칭, 위키 개칭 행). 읽기는 같은 글자 JR 人吉駅과 같은 ひとよし. 노드 읽기(ひとよしおんせん)가 노선 전용 이름 행에 잘못 붙던 것(같은 한자 다른 읽기)"
@@ -4374,14 +4376,12 @@
 "n_asahimachi|朝日チエン会社前": {"kana": "あさひちえんかいしゃまえ", "source": "railforum 단독: railforum 『私鉄・国鉄停車場一覧 昭和時代』 PDF(아카이브 r5/out_misc/dl/rf_period/showa.pdf) 통번 27057 「朝日チエン会社前 あさひちえんかいしゃまえ ~1956」 (7회차 2026-11-29, D·F)"},
 "n_higashiishikawa|金比羅前": {"kana": "こんぴらまえ", "source": "railforum 단독: railforum 『私鉄・国鉄停車場一覧 昭和時代』 PDF(아카이브 r5/out_misc/dl/rf_period/showa.pdf) 통번 6393 앞뒤 「金比羅前 こんぴらまえ 1928.07.06 水戸市 1.3 km(→1954 東石川)」 (7회차 2026-11-29, D·F)"},
 "n_zuidohigashiguchi|隧道東口": {"kana": "ずいどうひがしぐち", "source": "railforum 단독(사용자 정책, 넘침 줄까지 확인): railforum 『私鉄・国鉄停車場一覧 昭和時代』 PDF(아카이브 r5/out_misc/dl/rf_period/showa.pdf) 통번 51879 「隧道東口(信所) ずいどうひがしぐち 非扱 1950.07.10」 (7회차 2026-11-29, D·F)"},
-"n_toyama_chiho_branch_junction|支線接続点": {"kana": "しせんせつぞくてん", "source": "railforum 단독(사용자 정책, 넘침 줄까지 확인): railforum 『私鉄・国鉄停車場一覧 平成時代』 PDF(아카이브 r5/out_misc/dl/rf_period/heisei.pdf) 통번 4760 「支線接続点 しせんせつぞくてん 2015.03.14 信所」 (7회차 2026-11-29, D·F)"},
 "n_toyota_mobility_toyama_g_square_gofuku_mae|富山トヨペット本社前（五福末広町）": {"kana": "とやまとよぺっとほんしゃまえ", "source": "railforum+지명(괄호 부분): railforum 『私鉄・国鉄停車場一覧 平成時代』 PDF(아카이브 r5/out_misc/dl/rf_period/heisei.pdf) 통번 平成 p.148 「富山トヨペット本社前(五福末広町) とやまとよぺっとほんしゃまえ(ごふくすえひろちょう)」 ; 日本郵便 KEN_ALL / 주소 베이스 레지스트리(Geolonia v2) 지명 「富山市五福末広町 ゴフクスエヒロチョウ」 (7회차 2026-11-29, D·F)"},
 "n_ueno_zoo_west_garden|分園": {"kana": "ぶんえん", "source": "railforum 단독: railforum 『私鉄・国鉄停車場一覧 昭和時代』 PDF(아카이브 r5/out_misc/dl/rf_period/showa.pdf) 통번 21621 「上野動物園分園 うえのどうぶつえんぶんえん ~1985.04.02」 (7회차 2026-11-29, D·F)"},
 "n_shogunno|遊園地": {"kana": "ゆうえんち", "source": "railforum 단독: railforum 『私鉄・国鉄停車場一覧 昭和時代』 PDF(아카이브 r5/out_misc/dl/rf_period/showa.pdf) 통번 4803 「遊園地前 ゆうえんちまえ ~1950.12.19 (1934 무렵 向山遊園地)」 (7회차 2026-11-29, D·F)"},
 "n_nanabancho|三番道": {"kana": "さんばんみち", "source": "이름 고침(위키+railforum) / 읽기는 railforum: railforum 『私鉄・国鉄停車場一覧 昭和時代』 PDF(아카이브 r5/out_misc/dl/rf_period/showa.pdf) 통번 39698 「三番道 さんばんみち 1937.03.11~1955.10.01 → 七番町」 ; ja.wikipedia 名古屋市電 data/imports/wiki 「1955年10月1日: 二番道を六番町六丁目、三番道を七番町に改称」 (7회차 2026-11-29, D·F)"},
 "n_otorichugakkomae|大鳥中学校前": {"kana": "おおとりちゅうがっこうまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
 "n_honmokusankeienshuten|本牧三渓園前終点": {"kana": "ほんもくさんけいえんまえしゅうてん", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
-"n_sapporoidaimae|札幌医大前": {"kana": "さっぽろいだいまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
 "n_aramachinissekibyoimmae|荒町日赤病院前": {"kana": "あらまちにっせきびょういんまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
 "n_kotosaibanshomae|高等裁判所前": {"kana": "こうとうさいばんしょまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},
 "n_haranomachi_ekimae|原町駅前": {"kana": "はらのまちえきまえ", "source": "railforum 停車場一覧 (8회차 2026-12-01)"},

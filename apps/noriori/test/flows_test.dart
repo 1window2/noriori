@@ -13,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori/app/bootstrap.dart' show PackWorld;
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/record/controller/browse_controller.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/controller/record_session_controller.dart';
@@ -229,6 +230,60 @@ void main() {
     // 그날 탈 수 없으면 받지 않고 고른 것과 날짜가 그대로다
     expect(await tester.runAsync(() => session.setDate('1970-06-01')), isTrue);
     expect((state().dateInput, nodeAt(state().to!.seq)), (null, 'n_machida_yokohama'));
+  });
+
+  testWidgets('날짜를 고른 화면에서 그날 아직 열지 않은 역은 연 날의 이름이다 (10-2회차 C2)', skip: _skip != null, (tester) async {
+    final container = ProviderContainer(overrides: rig.overrides(locale: AppLocale.ja));
+    addTearDown(container.dispose);
+    final session = container.read(recordSessionProvider.notifier);
+    RecordSessionState state() => container.read(recordSessionProvider);
+    SelectorRow row(String node) => state().rows.firstWhere((row) => row.node == node);
+    // 1952 京急本線: 1945–1955 정차 공백 뒤 1955년에 다시 선 湘南富岡(지금 京急富岡). 그날 이름 행이 없어 지금 이름으로 떨어졌다
+    await tester.runAsync(() => session.open(lineId: 'l_keikyu_main_line'));
+    await tester.runAsync(() => session.setDate('1952-06-01'));
+    expect((row('n_keikyu_tomioka').state, row('n_keikyu_tomioka').reopenDate), (StopState.closed, '1955-12-01'));
+    expect(state().names['n_keikyu_tomioka'], '湘南富岡');
+    expect(state().japanese['n_keikyu_tomioka'], '湘南富岡');
+    expect(state().readings['n_keikyu_tomioka'], 'しょうなんとみおか');
+    // 그날 열린 옛 자리는 그날 이름이고, 옮겨 갈 역과 이름이 같아 이전 표시를 달지 않는다(전에는 「京急富岡로 이전」)
+    expect(row('n_keikyu_tomioka_old').state, StopState.open);
+    expect(state().names['n_keikyu_tomioka_old'], '湘南富岡');
+    expect(state().movedNotes, isNot(contains('n_keikyu_tomioka_old')));
+    // 1970 京津線: 1946–1981 공백 뒤 1981년에 다시 선 浜大津(지금 びわ湖浜大津)
+    await tester.runAsync(() => session.open(lineId: 'l_keishin_line'));
+    await tester.runAsync(() => session.setDate('1970-06-01'));
+    expect((row('n_biwako_hamaotsu').state, row('n_biwako_hamaotsu').reopenDate), (StopState.closed, '1981-04-12'));
+    expect(state().names['n_biwako_hamaotsu'], '浜大津');
+    expect(state().movedNotes, isNot(contains('n_hamaotsu')));
+    // 날짜 모름은 그대로 지금 이름이고, 옛 자리에는 지금 이름으로 이전 표시를 단다
+    await tester.runAsync(() => session.setDate(null));
+    expect(state().names['n_biwako_hamaotsu'], 'びわ湖浜大津');
+    expect(state().movedNotes['n_hamaotsu'], (name: 'びわ湖浜大津', year: '1981'));
+    // 1954 留萌本線: 1963년에 仮乗降場으로 연 阿分. 연 날 이름에 仮乗降場 표시가 붙는다
+    await tester.runAsync(() => session.open(lineId: 'l_rumoi_main_line'));
+    await tester.runAsync(() => session.setDate('1954-06-01'));
+    expect((row('n_afun').state, row('n_afun').openDate), (StopState.beforeOpen, '1963-12-01'));
+    expect(state().names['n_afun'], '阿分仮乗降場');
+    await tester.runAsync(() => session.setDate(null));
+    expect(state().names['n_afun'], '阿分');
+  });
+
+  testWidgets('한국어판도 그날 아직 열지 않은 역은 연 날의 이름이다 (10-2회차 C2)', skip: _skip != null, (tester) async {
+    final container = ProviderContainer(overrides: rig.overrides());
+    addTearDown(container.dispose);
+    final session = container.read(recordSessionProvider.notifier);
+    RecordSessionState state() => container.read(recordSessionProvider);
+    await tester.runAsync(() => session.open(lineId: 'l_keikyu_main_line'));
+    await tester.runAsync(() => session.setDate('1952-06-01'));
+    final opened = await tester.runAsync(
+      () => PackReader(rig.session.db, languages: nameLanguages(AppLocale.ko)).nodeNames(['n_keikyu_tomioka'], lineId: 'l_keikyu_main_line', date: '1955-12-01'),
+    );
+    final now = await tester.runAsync(() => PackReader(rig.session.db, languages: nameLanguages(AppLocale.ko)).nodeNames(['n_keikyu_tomioka']));
+    expect(state().names['n_keikyu_tomioka'], opened!['n_keikyu_tomioka']);
+    expect(state().names['n_keikyu_tomioka'], isNot(now!['n_keikyu_tomioka']));
+    expect(state().japanese['n_keikyu_tomioka'], '湘南富岡');
+    // 한국어판은 읽기를 달지 않는다
+    expect(state().readings, isEmpty);
   });
 
   testWidgets('기준일보다 이른 날짜의 화면은 날짜 모름과 같다 (DESIGN §8.0.1)', skip: _skip != null, (tester) async {
@@ -762,7 +817,8 @@ void main() {
     final pier = state.lines.whereType<ArchiveLine>().last;
     expect(state.archiveNames[pier.stop.id], '왓카나이잔교');
     expect(state.lines.last, pier);
-    expect(find.text('세키호쿠 본선'), findsOneWidget);
+    // 화면 글은 마지막 줄 한 글자 막기(noWidow)를 거친 글이다
+    expect(find.text(noWidow('세키호쿠 본선')), findsOneWidget);
     expect(find.text('폐역·폐선 표시'), findsOneWidget);
     expect(find.textContaining('旭川'), findsWidgets);
     expect(state.rows.any((row) => row.closeYear == '2021' && !row.selectable), isTrue);
@@ -924,9 +980,10 @@ void main() {
         .where((line) => line.transfers.length > 1)
         .toList();
     expect(numbered, isNotEmpty);
-    // 번호는 종류에 고정이다: ① 지나감 ② 위 ③ 아래 ④ unknown (DESIGN §2.9)
+    // 번호는 그 역에 있는 묶음의 차례다(지나감 → 위 → 아래 → 방향 모름). 없는 종류를 건너뛰지 않는다 (DESIGN §2.9, 10-2회차 D5)
     for (final line in numbered) {
-      expect(line.transfers.map((g) => g.number), [for (final g in line.transfers) g.flow.index + 1]);
+      expect(line.transfers.map((g) => g.number), [for (var i = 1; i <= line.transfers.length; i++) i]);
+      expect(line.transfers.map((g) => g.flow.index).toList(), [...line.transfers.map((g) => g.flow.index)]..sort());
     }
     expect(numbered.every((line) => line.transfers.length <= 4), isTrue);
   });

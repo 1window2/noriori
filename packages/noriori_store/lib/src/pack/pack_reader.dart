@@ -29,13 +29,44 @@ final class ArchivePlace {
   final String? node;
 }
 
+/// 검색어가 맞은 이름의 종류.
+enum SearchMatchKind {
+  /// 지금 이름이나 그 읽기(다른 언어 이름 포함).
+  current,
+
+  /// 끝난 옛 이름으로만 맞았다.
+  old,
+
+  /// 별칭(통칭 ゆいレール 등)으로만 맞았다.
+  alias,
+}
+
 /// 검색 결과 하나.
 final class SearchHit {
-  const SearchHit({required this.kind, required this.id});
+  const SearchHit({
+    required this.kind,
+    required this.id,
+    this.match = SearchMatchKind.current,
+    this.matchedText,
+    this.matchedLines = const {},
+  });
 
-  /// `line`, `node`, `service`.
+  /// `line`, `node`, `service`, `archive`.
   final String kind;
   final String id;
+
+  /// 맞은 이름의 종류.
+  final SearchMatchKind match;
+
+  /// 화면 이름과 다른 이름으로 맞았을 때 그 이름(앱 언어를 먼저 고른다): 옛 이름, 별칭, 지금 노선 한정 이름.
+  /// 지금 이름이나 그 읽기로 맞았으면 null이다.
+  final String? matchedText;
+
+  /// 지금 노선 한정 이름으로만 맞았을 때 그 노선들(西浜町의 浜町アーケード → 螢茶屋支線).
+  final Set<String> matchedLines;
+
+  /// 옛 이름으로만 맞았는가.
+  bool get matchedOld => match == SearchMatchKind.old;
 }
 
 /// 판이 바뀌지 않는 세션 동안 메모리에 두는 이름. 역 이름은 필요할 때 읽는다.
@@ -45,6 +76,7 @@ final class NameBook {
     required this.routes,
     required this.operators,
     this.lineRows = const {},
+    this.members = const [],
     this.languages = const [],
     this.floor = defaultFloorDate,
   });
@@ -55,6 +87,10 @@ final class NameBook {
 
   /// 이름이 바뀐 노선의 언어별 이름 행(기간 포함).
   final Map<String, Map<String, List<NameRow>>> lineRows;
+
+  /// 노선 전체가 다른 노선에 속했던 기간(`line_period` kind=member, 구간 노드 없음). 그 기간에는 이 노선 이름이 없었다
+  /// (駅前線 1969~2006 = 桟橋線, 赤羽線 ~1972 = 山手線, DESIGN §8.3 9번).
+  final List<({String line, String memberOf, NetPeriod period})> members;
   final List<String> languages;
 
   /// 팩의 기준일. 옛 이름의 끝이 정해진 범위인지 가릴 때 쓴다 ([nameEndDay]).
@@ -62,14 +98,23 @@ final class NameBook {
 
   /// 그날의 노선 이름(桜島線 ~1961-04-25 西成線, 東京メトロ銀座線 ~2004-04-01 営団銀座線). 날짜 모름이면 지금 이름이다.
   /// 역 이름과 같은 방식으로 고른다 (docs/redesign.md §4 결정 3)
+  ///
+  /// 노선 전체가 다른 노선에 속했던 날은 지금 이름이 아니라 그때 속한 노선의 그날 이름이다(駅前線 1980 → 土佐電気鉄道桟橋線,
+  /// 10-2회차 D2). 이름 표에 빌린 이름을 넣지 않는다: 검색·검사가 그 이름을 이 노선 것으로 잡는다
   NameBook on(String? day) {
-    if (day == null || lineRows.isEmpty) return this;
+    if (day == null || (lineRows.isEmpty && members.isEmpty)) return this;
+    final then = {
+      ...lines,
+      for (final MapEntry(key: id, value: rows) in lineRows.entries)
+        id: ?languages.map((lang) => pickName(rows[lang] ?? const [], date: day, floor: floor)).nonNulls.firstOrNull,
+    };
+    final out = {...then};
+    for (final m in members) {
+      if (!nameOnDay(day, m.period, floor: floor)) continue;
+      if (then[m.memberOf] case final name?) out[m.line] = name;
+    }
     return NameBook(
-      lines: {
-        ...lines,
-        for (final MapEntry(key: id, value: rows) in lineRows.entries)
-          id: ?languages.map((lang) => pickName(rows[lang] ?? const [], date: day, floor: floor)).nonNulls.firstOrNull,
-      },
+      lines: out,
       routes: routes,
       operators: operators,
       floor: floor,
@@ -133,6 +178,14 @@ final class PackReader {
       routes: pick('route'),
       operators: pick('operator'),
       lineRows: await _nameRows('line', [for (final row in changed) row.read('entity_id')]),
+      members: [
+        for (final row in await _db.customSelect(
+          'SELECT line_id, member_line_id, valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi FROM master.line_period '
+          "WHERE kind = 'member' AND member_line_id IS NOT NULL AND member_line_id != '' "
+          "AND ifnull(from_node, '') = '' AND ifnull(to_node, '') = ''",
+        ).get())
+          (line: row.read<String>('line_id'), memberOf: row.read<String>('member_line_id'), period: periodOfRow(row)),
+      ],
       languages: languages,
       floor: (await PackMeta.of(_db)).floorDate,
     );
@@ -427,12 +480,44 @@ final class PackReader {
     for (final id in list) {
       final row = pickNameRow(routed[id]?['ja'] ?? const [], lineId: lineId, date: date, floor: floor) ??
           pickNameRow(grouped[id]?['ja'] ?? const [], lineId: lineId, date: date, floor: floor);
-      final kana = row?.kana;
-      // 위키 읽기의 낱말 사이 띄어쓰기(しま いそべ)는 표지처럼 붙여 적는다
-      final reading = kana?.replaceAll(RegExp(r'[\s\u3000]'), '');
-      if (row != null && reading != null && reading.isNotEmpty && needsReading(row.text)) out[id] = reading;
+      if (_reading(row) case final reading?) out[id] = reading;
     }
     return out;
+  }
+
+  /// 고른 일본어 이름 행의 읽기. 한자가 섞인 이름이고 읽기 근거가 있을 때만이다.
+  /// 위키 읽기의 낱말 사이 띄어쓰기(しま いそべ)는 표지처럼 붙여 적는다
+  static String? _reading(NameRow? row) {
+    final reading = row?.kana?.replaceAll(RegExp(r'[\s\u3000]'), '');
+    return row != null && reading != null && reading.isNotEmpty && needsReading(row.text) ? reading : null;
+  }
+
+  /// 역마다 다른 날의 이름을 한 번에 읽는다. [days]는 노드 → 그 역 이름을 고를 날이다.
+  /// 답은 노드마다 그 날로 [nodeNames](지금 언어)·[nodeNames](일본어)·[nodeReadings]를 부른 것과 같고, 이름 행은 한 번만 읽는다.
+  /// 날짜를 고른 화면에서 그날 아직 열지 않았거나 쉬다가 뒤에 다시 서는 역을 여는 날의 이름으로 적는 데 쓴다 (10-2회차 C2)
+  Future<({Map<String, String> names, Map<String, String> japanese, Map<String, String> readings})> nodeNamesOn(
+    Map<String, String> days, {
+    String? lineId,
+    String? routeId,
+  }) async {
+    final list = days.keys.toList();
+    if (list.isEmpty) return (names: const <String, String>{}, japanese: const <String, String>{}, readings: const <String, String>{});
+    final grouped = await _nameRows('node', list);
+    final routed = routeId == null ? const <String, Map<String, List<NameRow>>>{} : await _routeNameRows(routeId, list);
+    final floor = await _floor();
+    NameRow? row(String id, String lang) =>
+        pickNameRow(routed[id]?[lang] ?? const [], lineId: lineId, date: days[id], floor: floor) ??
+        pickNameRow(grouped[id]?[lang] ?? const [], lineId: lineId, date: days[id], floor: floor);
+    final names = <String, String>{};
+    final japanese = <String, String>{};
+    final readings = <String, String>{};
+    for (final id in list) {
+      names[id] = languages.map((lang) => row(id, lang)?.text).nonNulls.firstOrNull ?? id;
+      final ja = row(id, 'ja');
+      japanese[id] = ja?.text ?? id;
+      if (_reading(ja) case final reading?) readings[id] = reading;
+    }
+    return (names: names, japanese: japanese, readings: readings);
   }
 
   /// 열람 전용 역·노선의 일본어 읽기(히라가나). 한자 섞인 이름만, 근거가 있을 때만 (노드 nodeReadings와 같은 규칙)
@@ -442,9 +527,7 @@ final class PackReader {
     final out = <String, String>{};
     final floor = await _floor();
     for (final id in list) {
-      final row = pickNameRow(grouped[id]?['ja'] ?? const [], floor: floor);
-      final reading = row?.kana?.replaceAll(RegExp(r'[\s\u3000]'), '');
-      if (row != null && reading != null && reading.isNotEmpty && needsReading(row.text)) out[id] = reading;
+      if (_reading(pickNameRow(grouped[id]?['ja'] ?? const [], floor: floor)) case final reading?) out[id] = reading;
     }
     return out;
   }
@@ -465,9 +548,17 @@ final class PackReader {
     return grouped;
   }
 
-  /// 그 노선에서 예전에만 仮乗降場·臨時駅이었던 역 → `kari`·`rinji`. 날짜 모름 화면의 작은 표식이다.
+  /// 그 노선에서 仮乗降場·臨時駅인 채로 정차가 끝났는데 날짜 모름 이름에 표시가 없는 역 → `kari`·`rinji`. 날짜 모름 화면의 작은 표식이다.
   /// 지금도 仮·臨인 역은 이름에 표시가 붙으므로 넣지 않는다 (사용자 결정 2026-11-07).
-  /// [routeId]를 주면 그 계통에서만 仮·臨이던 표식(names.stop_mark_route, 尼崎港線 尼崎)도 더한다.
+  /// 仮·臨인 채로 문을 닫은 역도 날짜 모름 이름에 이미 표시가 붙어 있어(心岳寺仮乗降場, （臨）白木海水浴場) 넣지 않는다.
+  /// 표식이 두 번 보였다(「（臨）白木海水浴場 臨」, 10-2회차 C3).
+  /// 정식 역으로 오른 역(표식이 끝난 뒤에도 그 노선·계통에서 선다: 佐志生, 阿部山公園, 弁天島, 北鎌倉)도 넣지 않는다. 오른 날부터
+  /// 표시가 없고(DESIGN §9.1.2) 날짜 모름 화면은 그 역을 정식 역으로 적는다 (10-2회차 C3 나머지).
+  /// 남는 것은 仮·臨인 채로 그 노선의 정차가 끝났는데(폐지·이관·신호장 격하) 날짜 모름 이름이 다른 시기·노선의 표시 없는 이름인 역이다.
+  /// 판 2026-12-04.16 실측: 끝난 표식 (노선·계통, 역) 426쌍 가운데 이름에 표시 있음 151, 정식 역으로 오름 267, 남음 8
+  /// (日豊本線 土々呂海水浴場, 石北本線 上越, 会津線 塔のへつり, 鹿島臨港線 鹿島サッカースタジアム, 富山港線 競輪場前,
+  /// 能登線 沖波·恋路, 尼崎港線 계통의 尼崎). 끝난 날은 상한으로 견준다(土々呂海水浴場 「1954-08..1954-12」는 오른 것이 아니다).
+  /// [routeId]를 주면 그 계통에서만 仮·臨이던 표식(names.stop_mark_route, 尼崎港線 尼崎)도 더한다. 그 표식은 그 계통의 정차로 오름을 본다.
   /// 표식이 여럿이면 가장 뒤 기간의 종류다.
   Future<Map<String, String>> pastTempMarks(Iterable<String> ids, String lineId, {String? routeId}) async {
     final list = ids.toSet().toList();
@@ -476,9 +567,9 @@ final class PackReader {
     final routed = routeId != null;
     const columns = 'node_id, kind, valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi';
     final rows = await _db.customSelect(
-      'SELECT $columns FROM names.stop_mark '
+      'SELECT $columns, 0 AS routed FROM names.stop_mark '
       'WHERE line_id = ? AND node_id IN ($marks)'
-      '${routed ? ' UNION ALL SELECT $columns FROM names.stop_mark_route '
+      '${routed ? ' UNION ALL SELECT $columns, 1 AS routed FROM names.stop_mark_route '
           'WHERE route_id = ? AND node_id IN ($marks)' : ''} ORDER BY valid_from_lo, valid_to_hi',
       variables: [
         Variable.withString(lineId),
@@ -488,14 +579,45 @@ final class PackReader {
     ).get();
     final now = <String>{};
     final last = <String, String>{};
+    // 표식이 모두 끝난 날(상한)과, 계통 한정 표식이 있는지
+    final ended = <String, String>{};
+    final byRoute = <String>{};
     for (final row in rows) {
       final node = row.read<String>('node_id');
       // 끝 없는 표식은 지금도 仮·臨이다
       if (!periodOfRow(row).ended) now.add(node);
       last[node] = row.read<String>('kind');
+      final to = row.read<String>('valid_to_hi');
+      ended[node] = later(ended[node] ?? to, to);
+      if (row.read<int>('routed') == 1) byRoute.add(node);
     }
-    return {for (final MapEntry(:key, :value) in last.entries) if (!now.contains(key)) key: value};
+    var past = [for (final node in last.keys) if (!now.contains(node)) node];
+    if (past.isEmpty) return const {};
+    // 정식 역으로 올랐다: 표식이 끝난 뒤에도 그 노선(계통 한정 표식이면 그 계통)에서 서는 기간이 있다
+    final stops = await _db.customSelect(
+      'SELECT s.node_id, s.route_id, s.valid_to_hi FROM master.route_stop s JOIN master.route r ON r.id = s.route_id '
+      'WHERE s.is_stop = 1 AND r.line_id = ? AND s.node_id IN (${List.filled(past.length, '?').join(',')})',
+      variables: [Variable.withString(lineId), for (final id in past) Variable.withString(id)],
+    ).get();
+    final promoted = <String>{};
+    for (final row in stops) {
+      final node = row.read<String>('node_id');
+      if (byRoute.contains(node) && row.read<String>('route_id') != routeId) continue;
+      if (row.read<String>('valid_to_hi').compareTo(ended[node]!) > 0) promoted.add(node);
+    }
+    past = [for (final node in past) if (!promoted.contains(node)) node];
+    if (past.isEmpty) return const {};
+    // 화면에 적는 날짜 모름 이름(일본어)에 표시가 이미 있으면 작은 표식은 겹친다. 다른 언어 이름도 일본어 표시를 따라 붙는다
+    final names = await nodeNames(past, lineId: lineId, routeId: routeId, languages: const ['ja']);
+    return {
+      for (final node in past)
+        if (!_markedName.hasMatch(names[node] ?? '')) node: last[node]!,
+    };
   }
+
+  /// 仮乗降場·臨時駅 표시가 붙은 일본어 이름. 컴파일러가 표식 기간 이름에 붙이는 꼴 그대로다:
+  /// 臨時駅은 머리 「（臨）」(10-2회차 C5), 仮乗降場은 그때 정식 표기의 꼬리(仮乗降場·臨時乗降場·乗降場·仮停車場·仮駅, tools/compile/c6_names.py MARK·_MARK_TAILS)
+  static final _markedName = RegExp(r'^[(（]臨[)）]|(?:仮乗降場|臨時乗降場|乗降場|仮停車場|仮駅|臨時駅)$');
 
   /// 기록 목록의 이름을 지금 판으로 바꾼다. 표기 정정이 옛 기록에도 보이고, 판에 없는 ID는
   /// 저장 당시 라벨로 남는다.
@@ -562,47 +684,209 @@ final class PackReader {
         kana: row.readNullable('kana'),
       );
 
-  /// 한 글자 토큰 색인. 짧은 이름이 먼저고, 길이가 같으면 옛 이름으로만 맞은 것이 뒤다
-  /// (上野로 찾으면 上野 역이 옛 이름 上野였던 手取温泉보다 먼저).
+  /// 노선·역 찾기. 한 글자 토큰 색인으로 후보를 넉넉히 모으고, 이름마다 맞은 꼴을 가려 순위를 매긴다 (E1~E4).
+  ///
+  /// 순위: 지금 이름 전체 > 지금 이름 첫머리(로마자는 낱말 첫머리)·별칭 첫머리 > 그 밖의 지금 이름·별칭 > 옛 이름(전체 > 첫머리 > 그 밖).
+  /// 같은 순위는 맞은 색인 글이 짧은 것, 그다음 색인 차례다(上野로 찾으면 上野 역이 옛 이름 上野였던 手取温泉보다 먼저).
+  /// 지금 이름은 기본 행과 끝나지 않은 기간 행(지금 이어지는 노선 한정 이름 浜町アーケード)이다. 끝난 기간 행만 옛 이름이다.
+  /// 상한([limit])은 순위를 매긴 뒤에 자른다: 길이로 먼저 자르면 맞는 이름이 잘려 나간다.
   Future<List<SearchHit>> search(String text, {int limit = 60}) async {
     final query = searchQuery(text);
     if (query == null) return const [];
+    final variants = searchFoldedVariants(text);
+    // FTS 토크나이저는 붙임표·괄호를 버린다(「Nishi-」가 Nishiu·Nishi에 맞음). 접은 꼴이 글자 그대로 들어 있는지 SQL에서 먼저 본다.
+    // 검색어에 부호가 없으면 이름 쪽 부호를 빼고도 본다(「hamanomachi」→ hamano-machi, SearchMatcher와 같은 규칙)
+    var stripped = 'text';
+    for (final mark in searchSkippablePunctuation) {
+      final quoted = mark.replaceAll("'", "''");
+      stripped = "replace(replace($stripped, ' $quoted', ''), '$quoted ', '')";
+    }
+    final checks = <String>[];
+    final values = <Variable<Object>>[];
+    for (final variant in variants) {
+      checks.add('instr(text, ?) > 0');
+      values.add(Variable.withString(variant));
+      if (!foldedHasPunctuation(variant)) {
+        checks.add('instr($stripped, ?) > 0');
+        values.add(Variable.withString(variant));
+      }
+    }
+    final pool = limit * 6 < 300 ? 300 : limit * 6;
     final rows = await _db.customSelect(
-      'SELECT entity_type, entity_id, min(length(text)) AS size FROM names.search '
-      'WHERE search MATCH ? GROUP BY 1, 2 ORDER BY size LIMIT ?',
-      variables: [Variable.withString(query), Variable.withInt(limit)],
+      'SELECT entity_type, entity_id, min(length(text)) AS size, group_concat(text, char(31)) AS texts '
+      'FROM names.search WHERE search MATCH ? AND (${checks.join(' OR ')}) '
+      'GROUP BY 1, 2 ORDER BY size, min(rowid) LIMIT ?',
+      variables: [Variable.withString(query), ...values, Variable.withInt(pool)],
     ).get();
-    final oldOnly = await _matchedOnlyByOldName(
-      searchFoldedVariants(text),
-      {for (final row in rows) row.read<String>('entity_id')},
-    );
-    final ranked = [
-      for (final (i, row) in rows.indexed)
-        (row.read<int>('size'), oldOnly.contains(row.read<String>('entity_id')) ? 1 : 0, i, row),
-    ]..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : (a.$2 != b.$2 ? a.$2 - b.$2 : a.$3 - b.$3));
-    return [
-      for (final (_, _, _, row) in ranked)
-        SearchHit(kind: row.read('entity_type'), id: row.read('entity_id')),
-    ];
+    if (rows.isEmpty) return const [];
+    final matcher = SearchMatcher(text);
+    final ids = {for (final row in rows) row.read<String>('entity_id')}.toList();
+    final names = await _searchNameRows(ids);
+    final aliases = await _searchAliasRows(ids);
+    final ranked = <(int, int, int, SearchHit)>[];
+    for (final (i, row) in rows.indexed) {
+      final kind = row.read<String>('entity_type');
+      final id = row.read<String>('entity_id');
+      final hit = _scoreHit(
+        matcher,
+        kind: kind,
+        id: id,
+        names: names[(kind, id)] ?? const [],
+        aliases: aliases[(kind, id)] ?? const [],
+        indexed: row.read<String>('texts').split('\u001f'),
+        typed: text.trim(),
+      );
+      if (hit != null) ranked.add((hit.$1, row.read<int>('size'), i, hit.$2));
+    }
+    ranked.sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : (a.$2 != b.$2 ? a.$2 - b.$2 : a.$3 - b.$3));
+    return [for (final (_, _, _, hit) in ranked.take(limit)) hit];
   }
 
-  /// 기간이 있는 이름으로만 검색어가 들어맞는 ID. 기간 없는 이름이나 별칭으로 맞으면 넣지 않는다
-  Future<Set<String>> _matchedOnlyByOldName(List<String> folded, Set<String> ids) async {
-    if (ids.isEmpty || folded.isEmpty) return const {};
-    final rows = await _db.customSelect(
-      'SELECT entity_id, $_nameColumns FROM names.name '
-      'WHERE entity_id IN (${List.filled(ids.length, '?').join(',')})',
-      variables: [for (final id in ids) Variable.withString(id)],
-    ).get();
-    final current = <String>{};
-    final old = <String>{};
-    for (final row in rows) {
-      final dated = !row.read<bool>('base');
-      final hit = [row.read<String>('text'), row.readNullable<String>('kana')]
-          .any((x) => x != null && folded.any(foldSearchText(x).contains));
-      if (hit) (dated ? old : current).add(row.read('entity_id'));
+  /// 후보 하나의 순위와 맞은 까닭. 맞은 이름이 없으면(로마자 낱말 가운데만 맞음 등) null이다.
+  (int, SearchHit)? _scoreHit(
+    SearchMatcher matcher, {
+    required String kind,
+    required String id,
+    required List<_SearchName> names,
+    required List<({String lang, String text, bool old})> aliases,
+    required List<String> indexed,
+    required String typed,
+  }) {
+    // 지금 이름(노선 공통) · 지금 노선 한정 이름 · 옛 이름 · 별칭마다 가장 좋은 꼴
+    int? current;
+    int? old;
+    int? alias;
+    final lineMatches = <(_SearchName, int)>[];
+    final oldMatches = <(_SearchName, int)>[];
+    for (final name in names) {
+      final found = [name.text, ?name.kana].map(matcher.match).nonNulls.map((m) => m.rank).fold<int?>(null, _better);
+      if (found == null) continue;
+      if (name.ended) {
+        old = _better(old, found);
+        oldMatches.add((name, found));
+      } else if (name.lineId != null) {
+        lineMatches.add((name, found));
+      } else {
+        current = _better(current, found);
+      }
     }
-    return old.difference(current);
+    final lineRank = lineMatches.map((m) => m.$2).fold<int?>(null, _better);
+    // 별칭 표의 옛 이름(old_title·moved)은 옛 이름이다. 그 밖은 별칭이다. 앱 언어의 별칭이 먼저다
+    String? aliasText;
+    var aliasTextRank = 99;
+    String? oldAliasText;
+    var oldAliasRank = 99;
+    for (final row in aliases) {
+      final found = matcher.match(row.text);
+      if (found == null) continue;
+      final order = languages.indexOf(row.lang);
+      final score = found.rank * 10 + (order < 0 ? 9 : order);
+      if (row.old) {
+        old = _better(old, found.rank);
+        if (score < oldAliasRank) (oldAliasText, oldAliasRank) = (row.text, score);
+      } else {
+        alias = _better(alias, found.rank);
+        if (score < aliasTextRank) (aliasText, aliasTextRank) = (row.text, score);
+      }
+    }
+    // 색인에만 있는 꼴(통칭 ゆいレール, 영어 표기의 다른 꼴 등). 원문이 남지 않아 접은 꼴에서 빈칸을 뺀 글을 까닭으로 보인다
+    String? indexText;
+    var indexTextRank = 9;
+    for (final spaced in indexed) {
+      final found = matcher.match(spaced, spaced: true);
+      if (found == null) continue;
+      if (found.rank < indexTextRank) {
+        indexText = spaced.replaceAll(' ', '');
+        indexTextRank = found.rank;
+        // 검색어 그대로인 꼴은 친 글자를 보인다(가타카나를 히라가나로 접은 꼴 대신)
+        if (found.exact) indexText = typed;
+      }
+    }
+    if (current == null && lineRank == null && old == null && alias == null && indexText == null) return null;
+    if (current != null) return (current == 0 ? 0 : (current == 1 ? 1 : 2), SearchHit(kind: kind, id: id));
+    if (lineRank != null) {
+      // 지금 노선 한정 이름으로만 맞았다. 그 노선 줄의 제목이 그 이름이고, 다른 노선 줄에는 까닭으로 붙인다
+      final (best, _) = lineMatches.reduce((a, b) => b.$2 < a.$2 ? b : a);
+      return (
+        lineRank,
+        SearchHit(
+          kind: kind,
+          id: id,
+          matchedText: _sameNameIn(names, best),
+          matchedLines: {for (final (name, _) in lineMatches) name.lineId!},
+        ),
+      );
+    }
+    // 별칭(통칭)으로 맞았다. 옛 이름이 맞으면 옛 이름이 먼저다(색인에는 옛 이름에서 만든 꼴도 있다)
+    if (old == null) {
+      final rank = alias ?? indexTextRank;
+      // 색인의 로마자 꼴은 지금 이름의 다른 표기(장음·ん 꼴, 산 읽기)라 까닭을 붙이지 않는다
+      final shown = aliasText ?? (isLatinSearch(indexText!) ? null : indexText);
+      return (rank <= 1 ? 1 : 2, SearchHit(kind: kind, id: id, match: SearchMatchKind.alias, matchedText: shown));
+    }
+    // 이름 행의 옛 이름이 먼저고, 없으면 별칭 표의 옛 이름이다
+    final shown = oldMatches.isEmpty ? oldAliasText : _sameNameIn(names, oldMatches.reduce((a, b) => b.$2 < a.$2 ? b : a).$1);
+    return (3 + old, SearchHit(kind: kind, id: id, match: SearchMatchKind.old, matchedText: shown));
+  }
+
+  static int? _better(int? a, int b) => a == null || b < a ? b : a;
+
+  /// [matched]와 같은 기간·같은 노선의 이름을 앱 언어 차례로 고른다. 없으면 맞은 이름 그대로다
+  String _sameNameIn(List<_SearchName> names, _SearchName matched) {
+    for (final lang in languages) {
+      for (final name in names) {
+        if (name.lang == lang && name.lineId == matched.lineId && name.routeId == matched.routeId && name.span == matched.span) {
+          return name.text;
+        }
+      }
+    }
+    return matched.text;
+  }
+
+  /// 찾기 후보의 이름 행(노선 한정·계통 한정 포함). 같은 ID가 여러 종류에 있을 수 있어 (종류, ID)로 묶는다
+  Future<Map<(String, String), List<_SearchName>>> _searchNameRows(List<String> ids) async {
+    final out = <(String, String), List<_SearchName>>{};
+    for (var start = 0; start < ids.length; start += 500) {
+      final part = ids.sublist(start, start + 500 > ids.length ? ids.length : start + 500);
+      final marks = List.filled(part.length, '?').join(',');
+      final variables = [for (final id in part) Variable.withString(id)];
+      final rows = await _db.customSelect(
+        'SELECT entity_type, entity_id, lang, NULL AS route_id, $_nameColumns FROM names.name WHERE entity_id IN ($marks) '
+        'UNION ALL SELECT entity_type, entity_id, lang, route_id, $_nameColumns FROM names.name_route WHERE entity_id IN ($marks)',
+        variables: [...variables, ...variables],
+      ).get();
+      for (final row in rows) {
+        final period = periodOfRow(row);
+        (out[(row.read<String>('entity_type'), row.read<String>('entity_id'))] ??= []).add(_SearchName(
+          lang: row.read('lang'),
+          text: row.read('text'),
+          kana: row.readNullable('kana'),
+          lineId: row.readNullable('line_id'),
+          routeId: row.readNullable('route_id'),
+          // 기본 행과 끝나지 않은 기간 행은 지금 이름이다 (pickNameRow와 같음)
+          ended: !row.read<bool>('base') && period.ended,
+          span: '${period.fromLo}/${period.toHi}',
+        ));
+      }
+    }
+    return out;
+  }
+
+  /// 찾기 후보의 별칭 행.
+  Future<Map<(String, String), List<({String lang, String text, bool old})>>> _searchAliasRows(List<String> ids) async {
+    final out = <(String, String), List<({String lang, String text, bool old})>>{};
+    for (var start = 0; start < ids.length; start += 500) {
+      final part = ids.sublist(start, start + 500 > ids.length ? ids.length : start + 500);
+      final rows = await _db.customSelect(
+        'SELECT entity_type, entity_id, lang, text, kind FROM names.alias WHERE entity_id IN (${List.filled(part.length, '?').join(',')})',
+        variables: [for (final id in part) Variable.withString(id)],
+      ).get();
+      for (final row in rows) {
+        (out[(row.read<String>('entity_type'), row.read<String>('entity_id'))] ??= [])
+            .add((lang: row.read('lang'), text: row.read('text'), old: const {'old_title', 'moved'}.contains(row.read<String>('kind'))));
+      }
+    }
+    return out;
   }
 
   Future<List<SelectorLink>> routeLinks(String routeId, {bool carryover = false}) async {
@@ -688,18 +972,27 @@ final class PackReader {
     ).get();
     final moves = {
       for (final r in rows)
-        r.read<String>('old_node'): (node: r.read<String>('new_node'), year: yearLabel(r.read<String>('moved_on_lo'), r.read<String>('moved_on_hi'))),
+        r.read<String>('old_node'): (
+          node: r.read<String>('new_node'),
+          on: r.read<String>('moved_on_lo'),
+          year: yearLabel(r.read<String>('moved_on_lo'), r.read<String>('moved_on_hi')),
+        ),
     };
     if (moves.isEmpty) return const {};
     final oldJa = await nodeNames(moves.keys, lineId: lineId, date: date, languages: const ['ja']);
-    final newJa = await nodeNames(moves.values.map((m) => m.node), languages: const ['ja']);
-    final newName = await nodeNames(moves.values.map((m) => m.node));
+    // 새 역 이름은 이 화면에 그 역이 적힌 이름이다. 날짜를 고른 화면이 옮기기 전이면 새 역은 아직 열기 전이라 옮긴 날의 이름으로 적힌다:
+    // 1952 京急本線은 京急富岡이 아니라 湘南富岡, 1970 京津線은 びわ湖浜大津가 아니라 浜大津다 (10-2회차 C2). 옮긴 뒤면 그날 이름, 날짜 모름은 지금 이름이다.
+    // 날마다 따로 묻지 않고 새 역 이름 행을 한 번에 읽어 고른다
+    final newRows = await _nameRows('node', {for (final m in moves.values) m.node}.toList());
+    final floor = await _floor();
+    String? shown(({String node, String on, String year}) m, List<String> langs) =>
+        _pick(newRows[m.node], langs, lineId: lineId, date: date == null || date.compareTo(m.on) >= 0 ? date : m.on, floor: floor);
     String core(String s) => s.replaceAll(RegExp(r'\s*[（(](旧|구)[)）]\s*$'), '').trim();
     return {
       for (final MapEntry(key: old, value: m) in moves.entries)
         if (oldJa[old] case final o?)
-          if (newJa[m.node] case final n? when core(o) != core(n) && m.year != '?')
-            old: (name: newName[m.node] ?? n, year: m.year),
+          if (shown(m, const ['ja']) ?? m.node case final n when core(o) != core(n) && m.year != '?')
+            old: (name: shown(m, languages) ?? n, year: m.year),
     };
   }
 
@@ -870,4 +1163,29 @@ final class PackReader {
     final hi = row.read<String>('valid_to_hi');
     return hi == DateSpan.maxDate ? '?' : yearLabel(row.read('valid_to_lo'), hi);
   }
+}
+
+/// 찾기 후보의 이름 행 하나.
+final class _SearchName {
+  const _SearchName({
+    required this.lang,
+    required this.text,
+    required this.kana,
+    required this.lineId,
+    required this.routeId,
+    required this.ended,
+    required this.span,
+  });
+
+  final String lang;
+  final String text;
+  final String? kana;
+  final String? lineId;
+  final String? routeId;
+
+  /// 끝난 기간 행(옛 이름)인가.
+  final bool ended;
+
+  /// 기간의 표시(같은 기간의 다른 언어 행을 찾는 열쇠).
+  final String span;
 }

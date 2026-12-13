@@ -167,7 +167,7 @@ def plainja(ja):
 def place(ja,kana,known):
     """지명 부분의 영어. 같은 한자·같은 읽기의 역이 있으면 그 이름을 쓴다. 방위·新 머리는 판정 표대로 떼고 뒤 부분도 같은 역 이름을 쓴다"""
     if not ja:return ''
-    if (ja,kana) in known:return known[(ja,kana)]
+    if (ja,kana) in known:return _head_join(ja,kana,known[(ja,kana)])
     sp=prefix_split(ja,kana)
     if sp:return f"{sp[0]}-{known.get((sp[1],sp[2])) or station_reading(sp[2],sp[1])}"
     r=station_reading(kana,ja)
@@ -181,6 +181,44 @@ def place(ja,kana,known):
         if h[2]=='Shin' and s[:1] in 'bpm':c='Shim'+s
         if unicodedata.normalize('NFKD',c).encode('ascii','ignore').decode().lower()==r.lower():return c
     return r
+
+def _head_join(ja,kana,base):
+    """다른 역 공식 이름을 바탕으로 빌릴 때 방위·新 머리의 하이픈은 판정 표(en_prefix_split)대로 한다. 낱말 경계 빌리기(사용자 결정 2026-11-24)보다
+    머리 하이픈 결정(N06, 사용자 결정 2026-12-06·07 ①: 다른 역의 공식 꼴은 머리 판정 근거가 아님)이 앞선다. 글자·장음 기호는 공식 그대로다
+    (南砂町三丁目: 공식 南砂町 Minami-sunamachi를 빌려 Minami-sunamachi 3-chome이던 것 → Minamisunamachi 3-chome, 이웃 北砂町 Kitasunamachi와 같은 꼴, 10-2회차 F6)"""
+    pj_,pk_=plainja(ja),plainkana(kana);h=_prefix_head(pj_,pk_)
+    if not h:return base
+    m=re.match(re.escape(h[2])+r"([-\s]?)(.+)$",base,re.I)
+    if not m:return base
+    sp=prefix_split(pj_,pk_) is not None;rest=m.group(2)
+    if sp:return f"{h[2]}-{rest[:1].upper()+rest[1:]}"
+    j=h[2]+("'" if h[2]=='Shin' and rest[:1].lower() in 'aiueoyāīūēō' else '')+rest[:1].lower()+rest[1:]
+    if h[2]=='Shin' and rest[:1].lower() in 'bpm':j='Shim'+rest[:1].lower()+rest[1:]
+    return j
+
+_FOLD=lambda t:unicodedata.normalize('NFKD',t).encode('ascii','ignore').decode().lower()
+def stem_macron(ja,kana,text,known):
+    """규칙 영어 이름이 공식 역 이름(같은 한자·같은 읽기)으로 시작하면 그 줄기의 장음 기호를 따른다(桑園駅通 Sōen'ekidori: 공식 桑園 Sōen).
+    영어 줄기 철자는 공식 철자를 따른다(사용자 결정 2026-12-06). 장음 기호만 옮기고 글자·띄어쓰기는 그대로다. 줄기가 긴 것부터 본다 (10-2회차 F7)"""
+    if not text or _MACRON.search(text):return text
+    pj_,pk_=plainja(ja),plainkana(kana)
+    for n in range(len(pj_)-1,1,-1):
+        for m in range(len(pk_)-1,0,-1):
+            st=known.get((pj_[:n],pk_[:m]))
+            # 한 낱말짜리 공식 줄기만 빌린다(낱말 경계가 있는 꼴 Nishiki-chō는 낱말마다 다른 이름이라 붙인 규칙 이름의 줄기가 아니다)
+            if not st or not _MACRON.search(st) or ' ' in st or '-' in st:continue
+            letters=[c for c in st if c.isalpha()]
+            out=[];i=0
+            for c in text:
+                if i<len(letters) and c.isalpha():
+                    if _FOLD(c)!=_FOLD(letters[i]):break
+                    out.append(letters[i] if _MACRON.search(letters[i]) else c);i+=1
+                else:out.append(c)
+            else:
+                if i==len(letters):return ''.join(out)
+                continue
+            if i==len(letters):return ''.join(out)+text[len(out):]
+    return text
 
 NUM={'一':1,'二':2,'三':3,'四':4,'五':5,'六':6,'七':7,'八':8,'九':9}
 def number(text):
@@ -243,21 +281,64 @@ def terminal(ja,kana,known):
     head=place(m.group(1),kana[:kana.index('くうこう')],known)
     return f"{head} Airport Terminal {m.group(2)}"+(f"·{m.group(3)}" if m.group(3) else '')
 
-def katakana(ja,kana,known,text):
-    """외래어를 영어로 바꾸고 앞뒤는 읽기대로 적는다. 라벨이 이미 영어로 적었으면 건드리지 않는다"""
-    word=next((w for w in KATA_WORDS if w in ja),None)
-    if not word:return None
-    read=kata2hira(word)
-    if read not in kana:return None
-    if re.sub('[^a-z]','',hepburn(read)) not in re.sub('[^a-z]','',text.lower()):return None
-    left_ja,right_ja=ja.split(word,1);left,right=kana.split(read,1)
-    head=place(left_ja,left,known)
-    name=f'{head} {KATAKANA[word]}'.strip()
-    if right_ja:
-        tail=next((en for t,r,en in TAILS if right_ja==t and right==r),None)
-        if tail:name+=tail
-        elif right_ja.endswith('前') and right.endswith('まえ'):name+=f" {place(right_ja[:-1],right[:-2],known)}-mae"
-        else:name+=' '+place(right_ja,right,known)
+# 외래어 뒤에 붙는 시설 낱말. 외래어 뒤에서는 〇〇前의 시설 낱말(Akado-shogakko-mae)처럼 하이픈 소문자로 붙인다
+# (サッカー場前 Soccer-jo-mae, ガス会社前 Gas-gaisha-mae, ボートレース場 Boat Race-jo. 10-2회차 C1). 긴 것이 먼저다
+LOAN_SUFFIX=(('会場','かいじょう','kaijo'),('会社','がいしゃ','gaisha'),('会社','かいしゃ','kaisha'),('場','じょう','jo'))
+KATA_RUN=re.compile('[ァ-ヺー]+')
+def _loan_seq(s):
+    """가타카나 토막 s를 외래어 낱말 차례로 빈틈없이 덮는다(긴 낱말 먼저, 막히면 되돌아감). 못 덮으면 None"""
+    if not s:return []
+    for w in KATA_WORDS:
+        if s.startswith(w):
+            r=_loan_seq(s[len(w):])
+            if r is not None:return [w]+r
+    return None
+def _loan_cover(run):
+    """가타카나 덩이에서 외래어로 옮길 부분. 덩이 전체를 외래어 낱말로 덮거나(レジャー+センター), 앞의 고유어 토막 하나 뒤를 덮을 때만이다
+    (ヤナバ|スキー, デンテツ|ターミナル+ビル). 덩이 가운데 낱말(トヨタモ|ビル|ティ)은 다른 낱말의 일부라 옮기지 않는다. (앞 토막, [낱말…]) 또는 None"""
+    for i in range(len(run)):
+        w=_loan_seq(run[i:])
+        if w:return run[:i],w
+    return None
+def _loan_tail(tj,tk,known):
+    """마지막 외래어 뒤 토막의 영어. 짧은 꼬리(前 -mae·入口 -iriguchi 등)와 시설 낱말(場 -jo)은 붙이고, 나머지는 역 이름 규칙(〇〇前의 시설 낱말 나눔 등)에 맡긴다.
+    (붙일 글자, 띄어 쓸 글자) 가운데 하나만 쓴다"""
+    tail=next((en for t,r,en in TAILS if tj==t and tk==r),None)
+    if tail:return tail,''
+    for sj,sk,se in LOAN_SUFFIX:
+        if tj.startswith(sj) and tk.startswith(sk):
+            rj,rk=tj[len(sj):],tk[len(sk):]
+            if not rj:return '-'+se,''
+            t2=next((en for t,r,en in TAILS if rj==t and rk==r),None)
+            if t2:return '-'+se+t2,''
+    made=fix_station(tj,tk,'',known) if len(tj)>=2 else None
+    return '',made or place(tj,tk,known)
+def katakana(ja,kana,known,text=None):
+    """외래어 낱말을 영어로 바꾸고 나머지는 읽기대로 적는다. 이름 속 외래어 덩이마다 낱말 여럿을 함께 옮긴다(レジャーセンター Leisure Center,
+    総合グランド宮城野中学校前 Sogo Ground Miyagino-chugakko-mae). 마지막 외래어 뒤 토막은 역 이름 규칙에 맡긴다 (10-2회차 C1: 전에는 가장 긴 낱말 하나만,
+    그리고 라벨에 읽기 로마자가 없으면 넘겨 뒤 규칙(-mae)이 읽기 로마자로 덮었다: 古賀ゴルフ場前 Kogagorufujo-mae)"""
+    hits=[]
+    for m in KATA_RUN.finditer(ja):
+        c=_loan_cover(m.group())
+        if c:hits.append((m.start(),c[0],c[1]))
+    if not hits:return None
+    parts=[];jp=kp=0
+    for st,pre,words in hits:
+        lj=ja[jp:st];pk=kata2hira(pre);read=pk+''.join(kata2hira(w) for w in words)
+        # 앞 토막이 있으면 그 읽기가 한 글자 이상 앞에 있어야 한다. 없으면 바로 그 자리여야 한다
+        i=kana.find(read,kp+(1 if lj.strip('・ ') else 0))
+        if i<0 or (not lj.strip('・ ') and kana[kp:i].strip('・ ')):return None
+        lj_,lk_=lj.strip('・ '),kana[kp:i].strip('・ ')
+        if lj_:parts.append(place(lj_,lk_,known))
+        # 외래어 앞 고유어 가타카나 토막은 따로 한 낱말이다(総合リハビリセンター Sogo Rihabiri Center)
+        if pre:parts.append(station_reading(pk,pre))
+        parts.append(' '.join(KATAKANA[w] for w in words))
+        jp=st+len(pre)+sum(map(len,words));kp=i+len(read)
+    tj,tk=ja[jp:].strip('・ '),kana[kp:].strip('・ ')
+    name=' '.join(p for p in parts if p)
+    if tj:
+        glue,word=_loan_tail(tj,tk,known)
+        name+=glue+(' '+word if word else '')
     return name
 
 def _patterned(ja,kana):
@@ -297,6 +378,26 @@ def _translated_base(text,ja):
     if ja and is_translated(text,ja):return True
     return bool(_FAC_WORDS.search(text)) and not re.search('[ァ-ヶー]',ja or '')
 
+_KUNREI=(('tty','tch'),('ty','ch'),('sy','sh'),('cy','ch'),('zy','j'),('jy','j'),('ou','o'),('oo','o'),('uu','u'))
+def _hep_norm(t):
+    t=_FOLD(t);t=re.sub('[^a-z]','',t)
+    for a,b in _KUNREI:t=t.replace(a,b)
+    return re.sub('m(?=[bpm])','n',t)
+def non_hepburn(text,ja,kana,known=None):
+    """공식이 아닌 라벨(일본어 위키 정보칸·Wikidata)이 헵번식이 아닌 꼴(훈령식 sy·ty·cy·zy, 워프로 ou: Ensyu Shinmura·Miyoshicyo·Honmyouji-doori)이면
+    같은 이름의 규칙 꼴을 돌려준다. 꼬리 괄호(「 (old)」)는 그대로 둔다. 헵번식이거나 근거(훈령식 자모·ou)가 없으면 None (10-2회차 C10).
+    공식 표기(Shiyakusyo-mae)는 「공식 철자 그대로」 원칙이라 여기에 넣지 않는다. 그 헵번 꼴은 검색 별칭이다(c6_names)"""
+    m=re.search(r'(\s*[（(][^()（）]*[)）])+$',text or '');tail=m.group(0) if m else '';body=(text or '')[:len(text or '')-len(tail)]
+    pj_,pk_=plainja(ja),plainkana(kana)
+    if not body or not pk_:return None
+    r=station_reading(pk_,pj_);made=fix_station(pj_,pk_,r,known or {}) or r
+    fb=re.sub('[^a-z]','',_FOLD(body))
+    if fb in (re.sub('[^a-z]','',_FOLD(made)),re.sub('[^a-z]','',_FOLD(r))):return None
+    fr=re.sub('[^a-z]','',_FOLD(made))
+    if not (re.search('(sy|ty|cy|zy|jy)[aueo]|tty',fb) or ('ou' in fb and 'ou' not in fr)):return None
+    if _hep_norm(body) not in (_hep_norm(made),_hep_norm(r)):return None
+    return made+tail
+
 def fix_nodes(names):
     """gen_source.py가 일본어와 읽기를 확정한 뒤 부른다. en 행의 글자만 바꾼다 (행 순서는 그대로)"""
     fix=load_fix();nodefix=fix['node'];keep=set(fix['chome_official'])
@@ -329,6 +430,11 @@ def fix_nodes(names):
     for x in rows:
         v_=jawiki.get(x['id']) or _named(jawiki,x['id'],ja.get(x['id']))
         if x['source']!='official' and v_:x['text']=v_['en'];x['source']='wikipedia';x['_jawiki']=True
+    # 공식이 아닌 라벨의 훈령식·워프로 꼴은 규칙 꼴로 바꾼다(Ensyu Shinmura → Enshushimmura, Miyoshicyo → Miyoshicho) (10-2회차 C10)
+    for x in rows:
+        if x['source'] in ('official','hand') or x['id'] not in ja or not kana.get(x['id']):continue
+        h_=non_hepburn(x['text'],ja[x['id']],kana[x['id']])
+        if h_:x['text']=h_;x['source']='rule';x.pop('_jawiki',None)
     # 번역형(植物園→Botanical Garden, 松山市→Matsuyama City, 八木山動物公園→Yagiyama Zoological Park)은 공식이 아닌 라벨에서도 쓰지 않는다.
     # 로마자 꼴(읽기 규칙)로 바꾸고 번역형은 검색 별칭으로 돌려준다. 공항(Airport)은 공항 터미널 규칙(terminal)이 정한 꼴이라 그대로다 (사용자 결정 2026-11-24 영어 이름 원칙 3, 일반화 2026-11-25)
     translated=[]
@@ -370,6 +476,8 @@ def fix_nodes(names):
         made=fix_station(ja[i],kana[i],x['text'],known,keep)
         if made:x['text']=made;x['source']='rule'
     for x in rows:untranslate(x,known)
+    for x in rows:
+        if x['source']=='rule' and x['id'] in ja and kana.get(x['id']):x['text']=stem_macron(ja[x['id']],kana[x['id']],x['text'],known)
     # 기간 있는 옛 이름의 규칙 영어도 같은 규칙(駅前 -ekimae, 丁目 -chome 등)을 그 시절 이름·읽기로 적용한다
     old_ja={(x['id'],x.get('valid_to')):(x['text'],plainkana(x.get('kana'))) for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and x.get('valid_to')}
     for x in names:
@@ -391,5 +499,38 @@ def fix_nodes(names):
             # 생성 때 값(Hakodate Arena-mae)을 그대로 둔다. 낱말이 남는 값(スポーツセンター前 Sports Center-mae: 공식 이름 바탕으로 나뉨)은 다시 만든 값을 쓴다 (9회차 N01)
             if made and any(KATAKANA[w].lower() in x['text'].lower() and KATAKANA[w].lower() not in made.lower() for w in KATA_WORDS if w in plainja(j_)):made=None
             if made:x['text']=made
+            x['text']=stem_macron(j_,k_,x['text'],known)
+    # 노선 전용 이름 행(그 노선 표기, 기간 없음)의 일본어·읽기가 그 노드 기본 이름과 같으면 영어도 기본 행의 것이다. 노선 행은 규칙으로 만들어져
+    # 공식 영어가 있는 역도 그 노선 화면에서만 규칙 꼴이었다(大和八木 Yamatoyagi ↔ 공식 Yamato-Yagi, 宮島ボートレース場 Miyajima boat race-jo, 10-2회차)
+    _base={x['id']:x for x in rows}
+    _lja={(x['id'],x['line']):x for x in names if x['entity_type']=='node' and x['lang']=='ja' and x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+    for x in names:
+        if x['entity_type']!='node' or x['lang']!='en' or not x.get('line') or x.get('valid_from') or x.get('valid_to') or x.get('source')!='rule':continue
+        j_=_lja.get((x['id'],x['line']));b_=_base.get(x['id'])
+        if not j_ or not b_ or x['id'] not in ja:continue
+        if plainja(j_['text'])==plainja(ja[x['id']]) and plainkana(j_.get('kana'))==plainkana(kana.get(x['id'])):x['text']=b_['text'];x['source']=b_['source']
+    # 노선 전용 행·기간 있는 행 모두: 같은 노드·노선·기간의 일본어 이름이 「노드|이름」 공식 열쇠에 있으면 공식이 앞선다. 노선 전용 기간 행
+    # (蛍茶屋支線 浜町アーケード 2018~)은 위 두 경로(기간 끝 있는 옛 이름·기간 없는 노선 행) 어디에도 들지 않아 규칙 꼴로 남았다 (10-2회차 D1).
+    # 공식이 없으면 같은 노드의 노선 아닌 행 가운데 일본어·읽기가 같은 공식 행의 영어를 쓴다
+    _jrow={(x['id'],x.get('line'),x.get('valid_from'),x.get('valid_to')):x for x in names if x['entity_type']=='node' and x['lang']=='ja'}
+    # 빌려 오는 것은 공식뿐이다. 손 값·위키 로마자(옛 이름 행의 Ugoayukawa)는 규칙 꼴(Ugo-Ayukawa)과 근거 다툼이 있어 옮기지 않는다
+    _rank={'official':0}
+    _same={}
+    for x in names:
+        if x['entity_type']!='node' or x['lang']!='en' or x.get('line') or x.get('source') not in _rank:continue
+        j_=_jrow.get((x['id'],None,x.get('valid_from'),x.get('valid_to')))
+        if not j_:continue
+        k_=(x['id'],plainja(j_['text']),plainkana(j_.get('kana')))
+        if k_ not in _same or _rank[x['source']]<_rank[_same[k_]['source']]:_same[k_]=x
+    for x in names:
+        if x['entity_type']!='node' or x['lang']!='en' or x.get('source')=='official':continue
+        if not x.get('line') and not x.get('valid_from'):continue
+        j_=_jrow.get((x['id'],x.get('line'),x.get('valid_from'),x.get('valid_to')))
+        if not j_:continue
+        v_=_named(official,x['id'],j_['text'])
+        if v_:x['text']=v_['en'];x['source']='official';continue
+        if not x.get('line') or x.get('source')!='rule':continue
+        b_=_same.get((x['id'],plainja(j_['text']),plainkana(j_.get('kana'))))
+        if b_:x['text']=b_['text'];x['source']=b_['source']
     for x in rows:x.pop('_jawiki',None)
     return translated

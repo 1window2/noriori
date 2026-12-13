@@ -7645,7 +7645,7 @@
  },
  {
   "id": "s_kosei_kyoto",
-  "ja": "湖西線 (京都–近江塩津)",
+  "ja": "湖西線（京都–近江塩津）",
   "ko": "고세이선 (교토 직통)",
   "en": "Kosei Line (Kyoto–Omi-Shiotsu)",
   "closed": false,
@@ -7698,7 +7698,7 @@
  },
  {
   "id": "s_nara_line_nara",
-  "ja": "奈良線 (京都–奈良)",
+  "ja": "奈良線（京都–奈良）",
   "ko": "나라선 (나라 직통)",
   "en": "Nara Line (Kyoto–Nara)",
   "closed": false,
@@ -7751,7 +7751,7 @@
  },
  {
   "id": "s_osaka_higashi_osaka",
-  "ja": "おおさか東線 (大阪–久宝寺)",
+  "ja": "おおさか東線（大阪–久宝寺）",
   "ko": "오사카히가시선 (오사카 직통)",
   "en": "Osaka Higashi Line (Osaka–Kyuhoji)",
   "closed": false,
@@ -8727,7 +8727,7 @@
  },
  {
   "id": "s_miyazaki_kuko",
-  "ja": "空港線 (宮崎–宮崎空港)",
+  "ja": "空港線（宮崎–宮崎空港）",
   "ko": "공항선 (미야자키–미야자키 공항)",
   "en": "Airport Line (Miyazaki)",
   "closed": false,
@@ -9238,7 +9238,7 @@
  },
  {
   "id": "s_tobu_skytree_oshiage",
-  "ja": "東武スカイツリーライン (押上–東武動物公園)",
+  "ja": "東武スカイツリーライン（押上–東武動物公園）",
   "ko": "도부 스카이트리 라인 (오시아게 발착)",
   "en": "Tobu Skytree Line (Oshiage–Tobu-Dobutsu-Koen)",
   "closed": false,
@@ -10904,7 +10904,7 @@
  },
  {
   "id": "s_okayama_seikibashi",
-  "ja": "清輝橋線 (岡山駅前–清輝橋)",
+  "ja": "清輝橋線（岡山駅前–清輝橋）",
   "ko": "세이키바시선 (오카야마역 앞 직통)",
   "en": "Seikibashi Line (Okayama-Ekimae–Seikibashi)",
   "closed": false,

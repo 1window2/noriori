@@ -192,7 +192,7 @@ void main() {
       expect(three.map((g) => g.number), [1, 2, 3]);
     });
 
-    test('번호는 종류에 고정이고 없는 종류의 번호는 건너뛴다', () {
+    test('번호는 그 역에 있는 묶음의 차례이고 없는 종류를 건너뛰지 않는다 (10-2회차 D5)', () {
       List<int?> numbers(List<String?> flows) => rules
           .transfers(
             row(1, 'a', links: [
@@ -203,12 +203,18 @@ void main() {
           )
           .map((g) => g.number)
           .toList();
-      // 지나감과 아래에서 끝남만 있으면 ①③ (DESIGN §2.9 환승 번호)
-      expect(numbers(['down', 'through']), [1, 3]);
-      expect(numbers(['down', 'up']), [2, 3]);
-      expect(numbers(['unknown', 'up']), [2, 4]);
+      // 지나감과 아래에서 끝남만 있으면 ①② (DESIGN §2.9 환승 번호). 종류에 고정한 번호는 ①③이었다
+      expect(numbers(['down', 'through']), [1, 2]);
+      expect(numbers(['down', 'up']), [1, 2]);
+      // 방향 모름은 번호를 따로 차지하지 않고 있는 묶음 뒤에 이어 붙는다(②④가 아니다)
+      expect(numbers(['unknown', 'up']), [1, 2]);
+      expect(numbers(['unknown', 'through']), [1, 2]);
       expect(numbers([null, 'through', 'up', 'down']), [1, 2, 3, 4]);
+      expect(numbers(['down', 'unknown', 'through']), [1, 2, 3]);
+      // 묶음이 하나면 번호가 없다 (DESIGN §8.1)
       expect(numbers(['down']), [null]);
+      expect(numbers(['unknown']), [null]);
+      expect(numbers(['up', 'up']), [null]);
     });
 
     test('같은 회사 → 현행 → 폐선 순이고 JR 각사는 하나로 본다', () {
@@ -553,6 +559,24 @@ void main() {
         open: const [false, false],
       );
       expect(spans(out), [(NoticeKind.closed, 'a', 'c', '1989')]);
+      expect(out.indexWhere((line) => line is NoticeLine), out.indexWhere((line) => line is StopLine) + 1);
+    });
+
+    test('노선 위쪽 끝의 개업 전 구간 안내는 그날 탈 수 있는 첫 역 바로 위다 (京急本線 1952 泉岳寺–品川, 10-2회차 F2)', () {
+      final out = lines(
+        [row(0, 'top', state: StopState.closed), row(1, 'mid', state: StopState.closed), row(2, 'open1'), row(3, 'open2')],
+        open: const [false, false, true],
+      );
+      final notice = out.indexWhere((line) => line is NoticeLine);
+      final firstOpen = out.indexWhere((line) => line is StopLine && line.row.node == 'open1');
+      expect(notice, firstOpen - 1);
+    });
+
+    test('노선 전체가 폐지면 안내는 그대로 첫 역 바로 아래다', () {
+      final out = lines(
+        [row(0, 'a', closeYear: '1989'), row(1, 'b', closeYear: '1989')],
+        open: const [false],
+      );
       expect(out.indexWhere((line) => line is NoticeLine), out.indexWhere((line) => line is StopLine) + 1);
     });
 

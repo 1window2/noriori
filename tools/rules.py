@@ -41,6 +41,41 @@ TRACED_FILES={'kana.json':('gen_source','gen_extra'),'kana_est.json':('gen_sourc
 # 맞춰 본 자료: 접기 전 표의 값(기준 문서 docs/research/ja-display-2026-11-07.json·en-display-2026-11-07.json)과 펼친 값이 노선마다 글자까지 같았다
 # (접은 행의 원문: docs/research/audit9-folded-override-rows-2026-12-04.json).
 # 컴파일(이름 바꾸기·머리 맞춤)과 생성기(노선 옛 이름이 지금 표시 이름과 같은지)가 같은 사전을 보도록 펼치기는 여기 하나에만 둔다
+# 사업자 이름과 노선 이름의 겹침을 가리는 일반 낱말. 이 낱말만 겹치는 것은 겹말이 아니다(四国ケーブル八栗ケーブル, 会津鉄道会津線: §9.3 「사업자 짧은 이름 + 노선 이름」)
+OP_GENERIC=re.compile(r'^(?:鉄道|電鉄|電気鉄道|電気軌道|軌道|電車|鋼索線|鋼索鉄道|ケーブル|ケーブルカー|ロープウェイ|モノレール|ライン|レール|交通|新交通|高速鉄道|高速|鉄道線|線|本線|支線|バス|登山鉄道|観光鉄道)$')
+# 사업자 종류 낱말. 사업자·노선 이름이 이것으로 끝나는 토막을 함께 가지면 같은 이름을 두 번 적은 것이다 (감사 K235와 같은 기준)
+OP_KIND=re.compile(r'(?:鉄道|電鉄|軌道|ケーブル|ライン|レール|バス|新交通|モノレール|ロープウェイ)$')
+def _op_lcs(a,b):
+    """두 글의 가장 긴 공통 토막"""
+    best=''
+    for i in range(len(a)):
+        for j in range(i+len(best)+1,len(a)+1):
+            if a[i:j] in b:best=a[i:j]
+            else:break
+    return best
+def join_operator(op,line,lang):
+    """사업자 짧은 이름 + 노선 이름 (DESIGN §9.3). 노선 이름에 사업자 이름이 이미 들어 있으면 겹쳐 적지 않는다(10-2회차 C4):
+    ① 노선 이름이 사업자 이름으로 시작하면 노선 이름만(岳南鉄道 + 岳南鉄道線 → 岳南鉄道線, 東京臨海新交通 + 東京臨海新交通臨海線)
+    ② 사업자 이름 끝과 노선 이름 앞이 겹치면 한 번만(名古屋ガイドウェイバス + ガイドウェイバス志段味線 → 名古屋ガイドウェイバス志段味線, IGRいわて銀河鉄道線)
+    ③ (일본어) 사업자 종류 낱말(OP_KIND)로 끝나는 네 글자 이상 토막을 함께 가지면 노선 이름만(舞浜リゾートライン + ディズニーリゾートライン, 宇都宮芳賀ライトレール線).
+       지명만 겹치는 관례 이름(秋田内陸縦貫鉄道秋田内陸線·東葉高速鉄道東葉高速線)은 그대로
+    한국어·영어는 낱말 단위로 ①·②만 본다"""
+    sep='' if lang=='ja' else ' '
+    o,l=(op or '').strip(),(line or '').strip()
+    if not o:return l
+    if not l:return o
+    if lang=='ja':
+        if l.startswith(o):return l
+        for k in range(min(len(o),len(l)),2,-1):
+            if o.endswith(l[:k]) and not OP_GENERIC.match(l[:k]):return o+l[k:]
+        c=_op_lcs(o,l)
+        if len(c)>=4 and OP_KIND.search(c) and OP_KIND.sub('',c):return l
+        return o+l
+    ow,lw=o.split(),l.split()
+    if l==o or l.startswith(o+' ') or (lw[:len(ow)]==ow) or (l.startswith(o) and len(lw)>=len(ow) and ' '.join(lw[:len(ow)-1])==' '.join(ow[:-1]) and lw[len(ow)-1].startswith(ow[-1])):return l
+    for k in range(min(len(ow),len(lw)),0,-1):
+        if ow[-k:]==lw[:k] and not OP_GENERIC.match(' '.join(lw[:k])) and len(' '.join(lw[:k]))>=4:return ' '.join(ow+lw[k:])
+    return o+sep+l
 def line_display(lang,fam,raw):
     """표시 이름 표를 {노선 ID: 표시 이름}으로 편다. fam: {노선 ID: (가족, 종류)}, raw: {노선 ID: [기간 없는 지금 이름 행의 글자들]}.
     돌려주는 것: (펼친 사전, 머리로 나오는 값과 같은 노선 행, 맞는 노선이 없는 머리, 원래 이름이 여럿이라 못 편 노선). 노선 행이 머리보다 앞선다"""
@@ -54,7 +89,9 @@ def line_display(lang,fam,raw):
         if len(r)!=1:
             if len(r)>1 and l not in out:amb.append(l)
             continue
-        v=p+sep+r[0]
+        v=join_operator(p,r[0],lang)
+        # 사업자 이름이 이미 노선 이름에 들어 있어 원래 이름 그대로면 펴지 않는다(ディズニーリゾートライン)
+        if v==r[0] and l not in out:continue
         if l not in out:out[l]=v
         elif out[l]==v:same.append(l)
     return out,same,sorted(set(d['prefix'])-hit),amb

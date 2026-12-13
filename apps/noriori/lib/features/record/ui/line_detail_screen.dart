@@ -14,6 +14,7 @@ import '../../../app/widgets/line_strip_bar.dart';
 import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/pills.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/line_detail_controller.dart';
 import '../controller/record_list_controller.dart';
@@ -178,7 +179,8 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     final names = ref.watch(lineStopNamesProvider(widget.lineId)).value ?? const {};
     final marks = ref.watch(stationMarksProvider);
     final network = ref.watch(networkProvider);
-    final title = book.lines[widget.lineId] ?? widget.lineId;
+    // 두 줄 제목의 둘째 줄이 「선」 한 글자만 남지 않게 묶는다(「나고야 시영 지하철 메이죠/선」, F4 2026-12-07). 잴 때도 같은 글이다
+    final title = noWidow(book.lines[widget.lineId] ?? widget.lineId);
     if (diagram == null || diagram.routes.isEmpty) {
       return Scaffold(appBar: AppBar(title: Text(title)));
     }
@@ -317,6 +319,10 @@ class _Header extends ConsumerWidget {
     final big = outside ? diagram.selfScore : (current?.denMeters ?? 0) > 0 ? current! : allTime!;
     final strip = diagramStrip(diagram);
     final route = diagram.routes.firstWhere((r) => r.routeId == routeId);
+    // 승계 켬에서 이 노선의 구간이 모두 뒤 노선으로 넘어갔으면(能登線 → のと鉄道能登線) 0 / 0 대신 그 노선으로 가는 안내다 (10-2회차 D2)
+    final handedAll = outside && diagram.selfScore.denMeters == 0
+        ? diagram.routes.map((r) => r.successorLineId).nonNulls.firstOrNull
+        : null;
     String label(String id) =>
         network.routes[id]!.role == 'main' ? context.t.session.main : book.routes[id] ?? id;
     return Padding(
@@ -325,20 +331,24 @@ class _Header extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 8,
         children: [
-          Text(percentLabel(big), style: text.displaySmall?.copyWith(fontFeatures: tabularFigures)),
-          if (outside)
-            Text(t.selfScore, style: text.bodySmall?.copyWith(color: tokens.textMuted))
+          if (handedAll != null)
+            _SuccessorLink(lineId: handedAll)
           else ...[
-            if (current != null && current.denMeters > 0)
-              _ScoreRow(
-                label: t.current,
-                score: current,
-                badge: t.completeCurrent,
-                // 한 번 얻은 현행 완주 배지는 새 역이 생겨도 남는다 (DESIGN §3.3)
-                held: ref.watch(heldBadgesProvider).value?.contains(lineBadge(lineId)) ?? false,
-              ),
-            // 역대 완주 배지는 없다. 폐선 포함 진행률은 숫자로만 보인다 (DESIGN §3.3)
-            if (allTime != null) _ScoreRow(label: t.allTime, score: allTime),
+            Text(percentLabel(big), style: text.displaySmall?.copyWith(fontFeatures: tabularFigures)),
+            if (outside)
+              Text(t.selfScore, style: text.bodySmall?.copyWith(color: tokens.textMuted))
+            else ...[
+              if (current != null && current.denMeters > 0)
+                _ScoreRow(
+                  label: t.current,
+                  score: current,
+                  badge: t.completeCurrent,
+                  // 한 번 얻은 현행 완주 배지는 새 역이 생겨도 남는다 (DESIGN §3.3)
+                  held: ref.watch(heldBadgesProvider).value?.contains(lineBadge(lineId)) ?? false,
+                ),
+              // 역대 완주 배지는 없다. 폐선 포함 진행률은 숫자로만 보인다 (DESIGN §3.3)
+              if (allTime != null) _ScoreRow(label: t.allTime, score: allTime),
+            ],
           ],
           if (ref.watch(unmappedLinesProvider).value?.contains(lineId) ?? false)
             Text(context.t.mapSheet.unmapped, style: text.labelMedium?.copyWith(color: tokens.textMuted)),
@@ -349,16 +359,17 @@ class _Header extends ConsumerWidget {
             children: [
               Expanded(
                 child: Text(
-                  names[strip.startNode] ?? '',
+                  noWidow(names[strip.startNode] ?? ''),
                   style: text.labelSmall,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
               const SizedBox(width: 8),
-              Flexible(
+              // 끝 역도 칸 반을 다 쓴다. Flexible이면 글 폭만큼만 차지해 짧은 이름이 오른쪽 끝이 아니라 가운데 가까이에서 시작했다
+              Expanded(
                 child: Text(
-                  names[strip.endNode] ?? '',
+                  noWidow(names[strip.endNode] ?? ''),
                   style: text.labelSmall,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -382,8 +393,11 @@ class _Header extends ConsumerWidget {
                   ),
               ],
             ),
+            // 구간이 모두 뒤 노선 것인 계통(足尾線 桐生–間藤 → わたらせ渓谷線)은 0 / 44.1 대신 그 노선으로 가는 안내다 (10-2회차 D2)
+            if (route.successorLineId case final next?)
+              _SuccessorLink(lineId: next)
             // 다 폐지된 계통은 현행 분모가 없다
-            if (route.current.denMeters > 0)
+            else if (route.current.denMeters > 0)
               _ScoreRow(label: label(routeId), score: route.current, badge: t.completeCurrent)
             else
               _ScoreRow(label: label(routeId), score: route.allTime),
@@ -391,6 +405,35 @@ class _Header extends ConsumerWidget {
           Text(t.hint, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
         ],
       ),
+    );
+  }
+}
+
+/// 구간이 모두 뒤 노선으로 넘어간 노선·계통의 안내. 누르면 그 노선의 상세로 간다
+class _SuccessorLink extends ConsumerWidget {
+  const _SuccessorLink({required this.lineId});
+
+  final String lineId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final text = Theme.of(context).textTheme;
+    final name = ref.watch(nameBookProvider).lines[lineId] ?? lineId;
+    return Wrap(
+      spacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(context.t.session.handNote, style: text.bodyMedium?.copyWith(color: context.tokens.textMuted)),
+        TextButton(
+          onPressed: () => context.push('/line/$lineId'),
+          style: TextButton.styleFrom(
+            padding: const EdgeInsetsDirectional.only(end: 8),
+            minimumSize: const Size(48, 48),
+            alignment: AlignmentDirectional.centerStart,
+          ),
+          child: Text(noWidow(context.t.lineDetail.joinsTo(name: name))),
+        ),
+      ],
     );
   }
 }
@@ -444,6 +487,9 @@ class _ScoreRow extends StatelessWidget {
 }
 
 /// 역 한 줄. 점을 누르면 방문이 바뀐다.
+/// 역 줄 첫 줄의 높이(역 점·이름·km를 이 높이 가운데에 맞춘다)
+const _rowHeight = 48.0;
+
 class _StopRow extends StatelessWidget {
   const _StopRow({
     required this.stop,
@@ -479,8 +525,11 @@ class _StopRow extends StatelessWidget {
         belowWidth: below == null ? 0 : _stemWidth(below!),
         ring: color,
         fill: mark == StationMark.stepped ? tokens.lineRidden : tokens.surface,
+        // 역 점·이름·km는 첫 줄(높이 48) 가운데에 맞춘다. 이어짐 단추가 다음 줄로 접혀도 km가 아래로 밀리지 않는다
+        nodeY: _rowHeight / 2,
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Semantics(
             button: true,
@@ -488,7 +537,7 @@ class _StopRow extends StatelessWidget {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: onNode,
-              child: const SizedBox(width: lineStemColumn, height: 48),
+              child: const SizedBox(width: lineStemColumn, height: _rowHeight),
             ),
           ),
           Expanded(
@@ -496,24 +545,40 @@ class _StopRow extends StatelessWidget {
               spacing: 8,
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Text(
-                  name,
-                  // 긴 로마자 낱말은 낱말 가운데서 끊지 않게 줄인다 (fitLongWord)
-                  style: fitLongWord(context, name, text.bodyLarge?.copyWith(color: stop.gone ? tokens.textClosed : tokens.text), box.maxWidth),
+                // 한 줄 이름도 첫 줄 높이(48)의 가운데에 둔다
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: _rowHeight),
+                  child: Align(
+                    widthFactor: 1,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      noWidow(name),
+                      // 긴 로마자 낱말은 낱말 가운데서 끊지 않게 줄인다 (fitLongWord)
+                      style: fitLongWord(context, name, text.bodyLarge?.copyWith(color: stop.gone ? tokens.textClosed : tokens.text), box.maxWidth),
+                    ),
+                  ),
                 ),
                 for (final other in stop.others)
                   Consumer(
                     builder: (context, ref, _) => TextButton(
                       onPressed: () => onRoute(other),
+                      // 왼쪽 안쪽 여백을 없애 다음 줄로 접힌 단추 글이 역 이름 칸 왼쪽 끝에 맞는다. 눌림 영역은 높이 48 그대로다
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsetsDirectional.only(end: 8),
+                        minimumSize: const Size(48, _rowHeight),
+                        alignment: AlignmentDirectional.centerStart,
+                      ),
                       // 계통 이름의 「~」 뒤에서 줄을 바꿀 수 있게 한다. 영어 이름은 그 자리 말고는 끊을 곳이 없어 「Hamayoshid/a」처럼 낱말 가운데서 끊겼다 (기기 순회 2026-11-26)
-                      child: Text(t.joinsTo(name: (ref.watch(nameBookProvider).routes[other] ?? other).replaceAllMapped(RegExp('[~～〜]'), (m) => '${m[0]}\u200B'))),
+                      child: Text(noWidow(t.joinsTo(name: (ref.watch(nameBookProvider).routes[other] ?? other).replaceAllMapped(RegExp('[~～〜]'), (m) => '${m[0]}\u200B')))),
                     ),
                   ),
               ],
             )),
           ),
           if (stop.kmCum != null)
-            Padding(
+            Container(
+              constraints: const BoxConstraints(minHeight: _rowHeight),
+              alignment: AlignmentDirectional.centerEnd,
               padding: const EdgeInsets.only(left: 8, right: 16),
               child: Text(
                 // 営業キロ를 몰라 추정한 역은 숫자 뒤에 `?` (54.1?, DESIGN §4.5)
@@ -585,10 +650,10 @@ class _SectionRow extends StatelessWidget {
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          [
+                          noWidow([
                             '${kmLabel(section.meters)} km',
                             ?note,
-                          ].join(' · '),
+                          ].join(' · ')),
                           style: text.labelSmall?.copyWith(
                             color: tokens.textMuted,
                             fontFeatures: tabularFigures,

@@ -417,12 +417,12 @@
   ]
  },
  "ゆとりーとライン": {
-  "line": "名古屋ガイドウェイバスガイドウェイバス志段味線",
+  "line": "名古屋ガイドウェイバス志段味線",
   "line_id": "l_guideway_bus_shidami_line",
   "ko": "유토리토 라인",
   "why": "「当線および当線と直通して一般道路を走行する平面区間を含む運行系統についてゆとりーとラインの愛称」. 궤도 구간(大曽根–小幡緑地)은 노선 전체와 같아 별칭. 일반도로 구간은 DB의 버스 구간 노선(l_yutorito_line_bus)이라 이 별칭에 넣지 않음.",
   "src": [
-   "https://ja.wikipedia.org/w/index.php?title=名古屋ガイドウェイバスガイドウェイバス志段味線&oldid=111471119"
+   "https://ja.wikipedia.org/w/index.php?title=ガイドウェイバス志段味線&oldid=111471119"
   ]
  },
  "九頭竜線": {

@@ -14,7 +14,7 @@ export 'src/pack/pack_manifest.dart' show PackManifest;
 export 'src/pack/pack_meta.dart' show PackMeta, checkPackContract;
 export 'src/pack/pack_signature.dart' show manifestPublicKeys, manifestSignatureValid;
 export 'src/pack/pack_reader.dart'
-    show NameBook, PackReader, PackSummary, SearchHit, supportedPackSchema;
+    show NameBook, PackReader, PackSummary, SearchHit, SearchMatchKind, supportedPackSchema;
 export 'src/records/cache_rebuild.dart' show CacheRebuild;
 export 'src/records/content_id.dart';
 export 'src/records/record_queries.dart';

@@ -1,6 +1,6 @@
 # noriori 아키텍처 v0.13
 
-> 작성일: 2026-11-01 · 갱신: 2026-12-01 · 상태: 작업 중. DESIGN과 함께 동결합니다 (DESIGN §17 동결). 기능과 규칙은 [DESIGN.md](DESIGN.md), 구조와 저장 스키마는 이 문서가 기준입니다. 같은 내용을 두 곳에 쓰지 않습니다. 이 문서에서 `DESIGN §x`가 아닌 `§x`는 이 문서의 절입니다(표의 「DESIGN 근거」 칸은 DESIGN의 절). 2026-11-05까지의 구현 판정은 [spec-trace](spec-trace/README.md)에 있고 그 뒤는 감사·회귀 대조·시험이 판정합니다. 변경 이력은 git 기록에 있습니다
+> 작성일: 2026-11-01 · 갱신: 2026-12-08 · 상태: 작업 중(10회차 머지 ff5c649f 반영, 10-2회차 진행 중). DESIGN과 함께 동결합니다 (DESIGN §17 동결). 기능과 규칙은 [DESIGN.md](DESIGN.md), 구조와 저장 스키마는 이 문서가 기준입니다. 같은 내용을 두 곳에 쓰지 않습니다. 이 문서에서 `DESIGN §x`가 아닌 `§x`는 이 문서의 절입니다(표의 「DESIGN 근거」 칸은 DESIGN의 절). 구현 판정은 감사·회귀 대조·시험이 합니다(2026-11-05까지의 추적표 spec-trace는 git 기록에 있음). 회차 색인과 결정 경위는 [research/README.md](research/README.md)에 있습니다. 변경 이력은 git 기록에 있습니다
 
 ## 0. 요약
 
@@ -85,7 +85,7 @@ noriori/
 ├─ tools/                   데이터 파이프라인과 검사. tools/dev는 로컬 점검용
 ├─ data/                    원본(source), 손 보정(overrides), 원천(imports, git 제외)
 ├─ build/                   데이터 산출물 (git 제외)
-├─ docs/                    명세, 연구 기록, spec-trace(2026-11-05 판정 기록)
+├─ docs/                    명세, 연구 기록(research/README.md가 회차 색인)
 └─ .github/workflows/
 ```
 
@@ -535,7 +535,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 - 최소 앱 빌드: `manifest.json`과 `pack_meta`의 `min_app_build`(지금 4, `tools/schema.py` `MIN_APP_BUILD`). 앱 빌드가 이보다 낮으면 그 팩을 고르지 않고(`choosePack`), 붙인 뒤의 계약 검사도 같은 값을 다시 봅니다.
 - 불변식의 Dart판: `packages/noriori_store/test/invariants_real_test.dart`가 실제 팩과 앱의 코드(`RouteResolver`·`SelectorBuilder`·`Network`·`PackReader`)로 도달성(저장 흐름, 그날 날짜), 그날 서는 역과 이름, 기간 km(팩의 `edge_km_period` 행과 대조), 계통을 넘는 펼치기와 이설 구간의 답을 봅니다. 빌드의 `tools/invariants.py`는 파이썬으로 다시 짠 길(appsim)이라 앱 코드의 회귀를 보지 못합니다.
 - appsim과 앱의 규칙 짝(10회차 사용자 결정 6): 앱에만 있던 규칙 셋을 `tools/appsim.py`에 옮겼습니다. ① 계통을 넘는 펼치기(`expand_routes`·`expand_cross` ↔ `RouteResolver.acrossRoutes`·`_expandCross`): 날짜 모름은 지금 있는 칸(끝나지 않은 수명 행)으로 먼저 찾고 없을 때만 모든 시대의 칸, 그날 길이 없을 때(`no-path-on-date`)만 날짜 모름으로 내림 ② 그날 이름(`App.name` ↔ `pickNameRow`): 기간 행은 시작의 가장 이른 날부터 `name_end_day`(↔ `nameEndDay`) 전날까지, 같은 단계는 먼저 시작한 행, 날짜 모름에서는 끝나지 않은 노선 고유 기간 행만 ③ 계절 운행(`off_season_on` ↔ `Network.offSeasonOn`): 비시즌 행이 만들어진 범위(기준 시점 해의 다음 해 말) 뒤는 보통 운행 달. 대조표(`tools/core_fixture.py`)는 거리를 그날 km(`edge_km_period`, 앱 `Network._meters`와 같은 고르기)로 적고, `core_parity_test.dart`가 기간 km를 켠 선로망으로 견줍니다.
-- 개업 사건의 사업자(10회차 결정 3-8a): 노선 단위 규칙(뒤에 오는 가장 이른 이관의 `from`)을 첫 어림으로 두고, 사건 재생 중 개업이 연 칸을 처음 넘기는 이관을 만나면 그 `from`으로 소급합니다(`tools/compile.py` `_retro_open`, 빌드 경고 `open_operator_retro`). 구간만 넘긴 이관(大阪メトロ中央線·南港ポートタウン線 2005, 北総線 1988)을 위해 두던 손 행 9개를 지웠습니다(`docs/research/audit10-w5-removed-operator-rows.md`).
+- 개업 사건의 사업자(10회차 결정 3-8a): 노선 단위 규칙(뒤에 오는 가장 이른 이관의 `from`)을 첫 어림으로 두고, 사건 재생 중 개업이 연 칸을 처음 넘기는 이관을 만나면 그 `from`으로 소급합니다(`tools/compile.py` `_retro_open`, 빌드 경고 `open_operator_retro`). 구간만 넘긴 이관(大阪メトロ中央線·南港ポートタウン線 2005, 北総線 1988)을 위해 두던 손 행 9개를 지웠습니다(`docs/research/removed-override-rows.md` 10회차 W5).
 - 불통은 보정 쪽에서는 불통 기간 표(`data/overrides/suspended.json`, ID 열쇠) 하나입니다(10회차 결정 3-8b). `official_lines.json` `susp`·`n05_fix.json` `suspend`의 69행을 옮겼고(`docs/research/audit10-w5-suspension-rows.md`), 생성기는 원천 표(노리츠부시) 노선 행의 불통만 사건으로 냅니다. 감사 I075는 표의 모든 행이 선로 수명에 들어갔는지 봅니다.
 - 현행 선형 공백: 현행 edge는 모두 선이 있습니다 (`check_geometry`가 검사, OSM 현행 구간 포함).
 - 폐지 구간 선형과 표식 표 `map_marker`: 선이 없는 폐지 구간에만 표식을 만듭니다. 수는 `docs/db-status.md`에 있습니다.
@@ -584,7 +584,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 **판 릴리스 절차** (로컬. 앱 릴리스는 태그를 올리면 `Release`가 IPA·데이터 팩·소스를 올리고, 정식 서명 APK는 로컬에서 만들어 같은 릴리스에 올립니다)
 1. 내용이 바뀌면 `data/overrides/as_of.json`의 `edition`을 올립니다 (§4.5). 태그 때 `Release`가 직전 태그와 비교해 다시 확인합니다.
 2. `bash tools/all.sh`를 `data/imports`가 있는 상태로 돌립니다. 원천 스냅샷이 `data/sources.lock`과 다르면 생성 앞에서 멈춥니다. 컴파일 검사 오류, `verify.py`, `check_geometry.py`, `check_ids.py`(ID 잠금, §4.2), `appsim.py` 시나리오 FAIL, `invariants.py` 위반 중 하나라도 있으면 멈춥니다. 마지막에 `tools/audit_db.py`(설계 규칙), `tools/audit_ext.py`(원자료 대조, `data/imports`가 있을 때), `tools/dev/regression/run.py`(전수 대조 지적 회귀 대조)가 돌고 지금은 단계별 건수만 보입니다. `NORIORI_AUDIT_STRICT=1`이면 오류(err) 항목, 건수 기준선보다 늘어난 항목, 남은 회귀 사례가 있을 때 멈춥니다.
-3. 판 사이 재해석 비교(`tools/repro/`가 시작점, 미완), 쿼리 계획 검사(미구현).
+3. 판 사이 재해석 비교(`tools/repro/mkpacks.py`가 시작점, 미완), 쿼리 계획 검사(미구현).
 4. `bash tools/sync_pack.sh`. `check_edition.py`가 앱 자산의 이전 manifest와 비교해, 내용이 바뀌었는데 판이 같으면 멈춥니다. 이전 팩이 없는 깨끗한 체크아웃(CI)에서는 비교할 대상이 없어 검사하지 않습니다.
 5. 시험판은 병합 뒤 `gh release create v0.1.0 --prerelease --target main --notes-file <파일>`로 릴리스와 태그를 함께 만들고(태그만 올리면 `v0.*`은 시험판, 그 밖은 정식으로 만들어짐) 서명 전에 `git fetch --tags`를 합니다. 시험판을 나중에 정식으로 바꾸면 `altstore.json`이 없으므로 워크플로를 다시 돌리고 다시 서명합니다. 태그를 올리면 `Release`가 IPA와 데이터 팩(`noriori-pack-<판>.zip`, `manifest.json`)을 빌드 증명(attestation)과 함께 릴리스에 올립니다. 그 태그를 체크아웃해 `tools/all.sh`를 돌린 이 기기에서 `NORIORI_MANIFEST_KEY=<개인 키 경로> bash tools/release_pack.sh <태그> --upload`가 매니페스트에 서명해 `manifest.json.sig`를 같은 릴리스에 올립니다(§4.5). 정식 APK는 `--into-app`으로 릴리스 팩과 서명을 앱 자산에 넣은 뒤 만듭니다.
 
@@ -655,7 +655,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 | core | 날짜, 경로, 상태표, 점수, `cutSection` | 표 기반 테스트. 앱 시나리오 이식 |
 | 데이터 계약 | 새 판이 앱 가정을 지키는가 | `tools/appsim.py` 시나리오를 판 릴리스 절차(§4.4)에서 재실행. FAIL은 0건을 유지 |
 | 불변식 | 입력할 수 있는 기록만으로 모든 분모 단위를 채울 수 있는가, 그날 영업한 구간을 그날 날짜로 넣을 수 있는가, 크레딧이 분모 안에 있는가, 잘린 조각을 다시 펼치면 경로와 날짜가 같은가 | `tools/invariants.py`. 판 릴리스 절차에서 실행 |
-| 재해석 | 판이 바뀌어도 기록의 뜻 유지 | 전 노선 × 여러 날짜의 합성 기록을 옛 판과 새 판에서 비교. 판 릴리스 절차에서 실행 (**미구현**: `tools/repro/`는 지금 판에서 돌지 않음. §7.3 동결 점검표 3번) |
+| 재해석 | 판이 바뀌어도 기록의 뜻 유지 | 전 노선 × 여러 날짜의 합성 기록을 옛 판과 새 판에서 비교. 판 릴리스 절차에서 실행 (**미구현**: 시작점은 `tools/repro/mkpacks.py`, 옛 비교 스크립트는 git 기록의 `tools/repro/`. §7.3 동결 점검표 3번) |
 | ID | 판 사이 ID 의미 유지 | `tools/check_ids.py`: 1.0.0 전에는 ID의 꼴과 겹침만 봄(`all.sh`에서 돎). 동결 때 `data/ids.lock`을 만들고 그것과 비교해 삭제·재사용·지문(노드 1km 이동, 이름 완전 변경, 계통의 노선 변경)·redirect 순환 검사를 되살림 (§4.2) |
 | store | 마이그레이션, 쿼리 계획, `cutSection`이 경로 외 열을 전부 보존하는가, 더 새로운 `user_version` 백업을 거부하는가 | 옛 스키마 파일로 올리기 |
 | UI | 표시 규칙 | 행 단위 골든 이미지 |
@@ -695,7 +695,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 | 단계 | 항목 |
 |---|---|
 | 뼈대 끝 | CI 워크플로 첫 실행, iOS 실기기에서 폴더 책갈피와 백그라운드 쓰기 (사용자 기기 필요) |
-| 데이터 선행 | §4.3의 남은 일, 판 사이 재해석 도구 (`tools/repro/`가 시작점, §7.3) |
+| 데이터 선행 | §4.3의 남은 일, 판 사이 재해석 도구 (`tools/repro/mkpacks.py`가 시작점, §7.3) |
 | 백업 | `setting`·`change_report`를 백업에 포함. `setting`의 `device_id`는 복원으로 옮기지 않음 |
 | core | 완주율 표시는 내림 (99.5%가 100%로 보이지 않게), 조각 셋 이상, 이설일 경계의 대표 날짜, 재해석에서 방향 없는 닫힌 계통은 `needs_input`, 전체판 CSV의 `resolve_unknown`·`node_explicit`, UUIDv5 입력 열 명시 |
 
@@ -718,7 +718,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 |---|---|---|---|
 | 1 | `data/ids.lock` + 잠금 검사 | `tools/check_ids.py`는 ID의 꼴·겹침만 봄 | 노드·노선·계통·운행 계통·사업자·열람 전용 ID의 추가 전용 목록과 은퇴 목록을 만들고, `check_ids.py`가 삭제·재사용·지문(노드 1 km 이동, 이름 완전 변경, 계통의 노선 변경)·redirect 순환을 `all.sh`에서 실패로 잡음 (§4.2 검사 표) |
 | 2 | redirect 읽기 | 앱·빌드 모두 없음(8회차에 `id_redirect`를 걷어 냄) | 은퇴한 ID를 가리키는 기록을 앱이 읽을 때 새 ID로 옮겨 읽음(저장된 원본은 고치지 않음). 팩에 redirect 표, 계약 시험에 그 표 |
-| 3 | 판 사이 재해석 시험 | 없음(`tools/repro/`는 지금 판에서 돌지 않음) | 전 노선 × 여러 날짜의 합성 기록을 실제 팩 2개(옛 판·새 판)에서 펼쳐 뜻이 같은지 견주는 Dart 시험. 판 릴리스 절차(§4.4)에서 돎 |
+| 3 | 판 사이 재해석 시험 | 없음(변조 판 만들기 `tools/repro/mkpacks.py`만 있음, 옛 비교 스크립트는 git 기록의 `tools/repro/`) | 전 노선 × 여러 날짜의 합성 기록을 실제 팩 2개(옛 판·새 판)에서 펼쳐 뜻이 같은지 견주는 Dart 시험. 판 릴리스 절차(§4.4)에서 돎 |
 | 4 | manifest 최소 앱 빌드 | 있음(10회차): `manifest.json`·`pack_meta`의 `min_app_build`, 앱은 자기 빌드보다 큰 값의 팩을 고르지 않고 자산 팩으로 돌아감(§3.6, §4.3). 매니페스트 안이라 서명 대상 | 내려받기(P1)에서 받지 않고 앱 갱신 안내(`StartNeedsAppUpdate` 경로) |
 
 함께 볼 것: `user.sqlite` 이관 단계(`schemaSteps`)는 1 → 2(외래 키, 2026-12-04) 한 번 쓰였고, 스키마 1의 표 정의를 시험(`user_schema_test.dart`)에 못 박아 「옛 스키마 파일로 올리기」의 기준으로 씁니다. 동결 판의 스키마도 같은 꼴로 남깁니다. 동결 절차(시드 동결 5단계)는 §4.2입니다.

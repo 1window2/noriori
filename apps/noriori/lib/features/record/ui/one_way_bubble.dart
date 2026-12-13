@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/fit_within.dart';
+import '../../../app/widgets/text_rules.dart';
 import 'session_painters.dart';
 
 /// 한 방향 운행·정차 때문에 고를 수 없을 때 누른 역 바로 옆에 붙는 말풍선 (DESIGN §8, 사용자 결정 2026-11-12).
@@ -72,10 +73,10 @@ abstract final class OneWayBubble {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title, style: text.labelLarge?.copyWith(color: tokens.surface)),
+                Text(noWidow(title), style: text.labelLarge?.copyWith(color: tokens.surface)),
                 if (detail != null) ...[
                   const SizedBox(height: 2),
-                  Text(detail, style: text.bodySmall?.copyWith(color: tokens.surface.withValues(alpha: 0.82))),
+                  Text(noWidow(detail), style: text.bodySmall?.copyWith(color: tokens.surface.withValues(alpha: 0.82))),
                 ],
               ],
             ),

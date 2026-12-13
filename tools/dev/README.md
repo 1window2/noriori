@@ -12,7 +12,6 @@
 | `sim_clipboard.sh` | 맥 클립보드를 iOS 시뮬레이터로 넘김(한글·가나 입력 시험) |
 | `screen_check.py` | 선택기 화면 렌더 결과(audit_render_test JSON) 전수 검사 |
 | `stitch_mock.py` | 같은 노선 이어 그리기 A안(DESIGN §8.3)의 기준 구현. 목업 만들 때 씀 |
-| `trace_refresh.py` | docs/spec-trace 추적표의 줄 번호를 지금 문서에 맞춤 |
 | `apply_km_research.py` | 조사로 확정한 역 km를 칸 km 보정 행으로 바꿈 |
 | `km_era.py` | 국철·JR 시대 km 표(`data/overrides/km_era.json`) 다시 만듦 |
 | `freight_hidden.py` | 화물 전용 구간 표를 컴파일 단계 보정 행으로 펼침 |

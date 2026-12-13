@@ -303,6 +303,7 @@ class _Translations$search$en implements Translations$search$ko {
 	@override String get prompt => 'Search lines and stations';
 	@override String get none => 'No results';
 	@override String get archive => 'View only';
+	@override String formerly({required Object name}) => 'formerly ${name}';
 }
 
 // Path: session
@@ -333,6 +334,7 @@ class _Translations$session$en implements Translations$session$ko {
 	@override String get datePick => 'Pick from calendar';
 	@override String get dateToday => 'Today';
 	@override String get dateBad => 'Invalid date';
+	@override String dateTooEarly({required Object year}) => '${year} or later';
 	@override String get apply => 'Apply';
 	@override String get cancel => 'Cancel';
 	@override String get main => 'Main line';
@@ -1371,6 +1373,7 @@ extension on TranslationsEn {
 			'search.prompt' => 'Search lines and stations',
 			'search.none' => 'No results',
 			'search.archive' => 'View only',
+			'search.formerly' => ({required Object name}) => 'formerly ${name}',
 			'session.laps' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} lap', other: '${n} laps', ), 
 			'session.lapLess' => 'Remove a lap',
 			'session.lapMore' => 'Add a lap',
@@ -1383,6 +1386,7 @@ extension on TranslationsEn {
 			'session.datePick' => 'Pick from calendar',
 			'session.dateToday' => 'Today',
 			'session.dateBad' => 'Invalid date',
+			'session.dateTooEarly' => ({required Object year}) => '${year} or later',
 			'session.apply' => 'Apply',
 			'session.cancel' => 'Cancel',
 			'session.main' => 'Main line',
@@ -1755,10 +1759,10 @@ extension on TranslationsEn {
 			'journey.from' => 'From',
 			'journey.to' => 'To',
 			'journey.choose' => 'Choose',
-			'journey.save' => 'Log',
-			'journey.none' => 'No connecting route',
 			_ => null,
 		} ?? switch (path) {
+			'journey.save' => 'Log',
+			'journey.none' => 'No connecting route',
 			'journey.stationHint' => 'Station name',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Saved ${n} ride', other: 'Saved ${n} rides', ), 
 			'years.title' => 'By year',

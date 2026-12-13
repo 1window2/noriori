@@ -1111,6 +1111,63 @@ void main() {
     expect(service.title, contains('~'));
   });
 
+  testWidgets('검색: 노선 한정 이름 浜町アーケード는 그 노선 줄이 맨 위이고, 다른 노선 줄에는 맞은 이름을 붙인다 (E1·E4)', skip: _skip != null,
+      (tester) async {
+    for (final (locale, text, title, line) in [
+      (AppLocale.ja, '浜町アーケード', '浜町アーケード', '西浜町'),
+      (AppLocale.ko, '하마노마치아케이드', '하마노마치아케이드', '니시하마노마치'),
+      (AppLocale.ko, '浜町アーケード', '하마노마치아케이드', '니시하마노마치'),
+      (AppLocale.en, 'Hamano-machi Arcade', 'Hamano-machi Arcade', 'Nishihamano-machi'),
+    ]) {
+      LocaleSettings.setLocaleSync(locale);
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+      final container = rig.container(locale: locale);
+      addTearDown(container.dispose);
+      final rows = (await tester.runAsync(() => container.read(lineSearchProvider(text).future)))!
+          .where((row) => row.fromNode == 'n_nishihamanomachi')
+          .toList();
+      expect(rows.first.title, title, reason: '$locale');
+      expect(rows.first.lineId, 'l_hotarujaya_branch_line', reason: '$locale');
+      expect(rows.first.subtitle, isNot(contains(title)), reason: '$locale 제목이 곧 맞은 이름');
+      final others = rows.skip(1).toList();
+      expect(others, isNotEmpty, reason: '$locale');
+      for (final row in others) {
+        expect(row.title, line, reason: '$locale');
+        expect(row.subtitle, endsWith(' · $title'), reason: '$locale');
+      }
+    }
+  });
+
+  testWidgets('검색: 옛 이름·별칭으로만 맞으면 부제에 까닭을 붙이고, 지금 이름으로 맞으면 붙이지 않는다 (E2)', skip: _skip != null,
+      (tester) async {
+    for (final (locale, old) in [
+      (AppLocale.ko, '옛 이름 테도리유엔'),
+      (AppLocale.en, 'formerly Tedoriyuen'),
+      (AppLocale.ja, '旧 手取遊園'),
+    ]) {
+      LocaleSettings.setLocaleSync(locale);
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+      final container = rig.container(locale: locale);
+      addTearDown(container.dispose);
+      Future<List<SearchRow>> find(String text) async =>
+          (await tester.runAsync(() => container.read(lineSearchProvider(text).future)))!;
+      final tedori = (await find('手取遊園')).where((row) => row.fromNode == 'n_tedori_onsen').toList();
+      expect(tedori, isNotEmpty, reason: '$locale');
+      for (final row in tedori) {
+        expect(row.subtitle, endsWith(' · $old'), reason: '$locale');
+      }
+      final yui = (await find('ゆいレール')).singleWhere((row) => row.lineId == 'l_okinawa_urban_monorail_line');
+      expect(yui.subtitle, endsWith('ゆいレール'), reason: '$locale');
+      for (final text in ['大曽根', 'おおぞね', 'Ozone']) {
+        final ozone = (await find(text)).where((row) => row.fromNode == 'n_ozone').toList();
+        expect(ozone, isNotEmpty, reason: '$locale $text');
+        for (final row in ozone) {
+          expect(row.subtitle, isNot(contains(' · ')), reason: '$locale $text: ${row.subtitle}');
+        }
+      }
+    }
+  });
+
   testWidgets('운행 계통 화면은 탑승일 판의 정차역만 보이고 저장 분해와 km는 공식 노선 전체다', skip: _skip != null, (tester) async {
     // 판 데이터에 정차역이 아직 없어 츄오 쾌속선에 가짜 두 판을 둔다. 1986년 판은 代々木(노선이 바뀌는 역)에 서지 않는다
     final real = rig.network.data.services.firstWhere((s) => s.id == 's_chuo_rapid');
@@ -1461,12 +1518,71 @@ void main() {
       expect((await tester.runAsync(rig.rides))!.where((r) => !r.isDeleted), isEmpty);
     });
 
+    testWidgets('끝 역 이름은 칸 반을 다 써 오른쪽 끝에 붙고, 접힌 이어짐 단추는 역 이름 왼쪽 끝에 맞으며 km는 첫 줄에 남는다', skip: _skip != null, (tester) async {
+      // 좁은 폭·큰 글자로 이어짐 단추가 다음 줄로 접히게 한다
+      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await show(tester);
+      tester.view.physicalSize = const Size(320 * 3, 2532);
+      await _frames(tester, 10);
+      expect(tester.takeException(), isNull);
+      // 진행 막대 아래 양 끝 역: 둘 다 Expanded라 폭이 같고, 끝 역 글은 오른쪽 맞춤이다
+      final ends = find.byWidgetPredicate((w) => w is Text && w.maxLines == 2 && w.overflow == TextOverflow.ellipsis);
+      final start = tester.getRect(ends.at(0)), end = tester.getRect(ends.at(1));
+      expect((tester.widget<Text>(ends.at(1))).textAlign, TextAlign.end);
+      expect(end.width, closeTo(start.width, 0.5));
+      expect(end.left, greaterThan(160));
+      // 역 줄: 이어짐 단추가 있는 줄(남부선 尻手의 지선)이 보일 때까지 내린다
+      final wraps = find.ancestor(of: find.byType(TextButton), matching: find.byType(Wrap));
+      for (var step = 0; step < 40 && wraps.evaluate().isEmpty; step++) {
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -300), warnIfMissed: false);
+        await _frames(tester, 3);
+      }
+      expect(wraps, findsWidgets);
+      var wrapped = 0;
+      for (final wrap in wraps.evaluate()) {
+        final texts = find.descendant(of: find.byWidget(wrap.widget), matching: find.byType(Text));
+        final name = tester.getRect(texts.first);
+        for (final button in find.descendant(of: find.byWidget(wrap.widget), matching: find.byType(TextButton)).evaluate()) {
+          final box = tester.getRect(find.byWidget(button.widget));
+          final label = tester.getRect(find.descendant(of: find.byWidget(button.widget), matching: find.byType(Text)));
+          // 왼쪽 안쪽 여백이 없고 눌림 높이는 48 이상이다
+          expect(label.left, closeTo(box.left, 0.5));
+          expect(box.height, greaterThanOrEqualTo(48));
+          if (box.top > name.top + 1) {
+            wrapped++;
+            expect(box.left, closeTo(name.left, 0.5), reason: '접힌 단추는 역 이름 칸 왼쪽 끝');
+          }
+        }
+        // km는 역 줄 첫 줄(48) 가운데다. 단추가 접혀 줄이 높아져도 아래로 밀리지 않는다
+        final row = find.ancestor(of: find.byWidget(wrap.widget), matching: find.byType(Row)).first;
+        final km = find.descendant(of: row, matching: find.byWidgetPredicate((w) => w is Text && RegExp(r'^\d+\.\d\??$').hasMatch(w.data ?? '')));
+        if (km.evaluate().isNotEmpty) {
+          expect(tester.getCenter(km).dy - tester.getRect(row).top, closeTo(24, 1));
+        }
+      }
+      expect(wrapped, greaterThan(0), reason: '시험이 접힌 단추를 실제로 지난다');
+    });
+
     testWidgets('머리에 큰 %, 현행·역대, 구간 km가 나온다', skip: _skip != null, (tester) async {
       await show(tester);
       expect(find.text('현재 구간'), findsOneWidget);
       expect(find.text('폐지 구간 포함'), findsOneWidget);
       expect(find.text('이 노선 기록하기'), findsOneWidget);
       expect(find.textContaining('km'), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+
+    // 승계 켬에서 桐生–間藤는 わたらせ渓谷線 것이라 머리(7.0 km)와 계통 줄이 어긋났다(0 / 44.1). 그 계통은 넘어간 노선으로 안내한다 (10-2회차 D2)
+    testWidgets('다른 노선으로 넘어간 계통은 진행률 대신 넘어간 노선을 안내한다 (足尾線 → わたらせ渓谷線)', skip: _skip != null, (tester) async {
+      lineId = rig.line('아시오선');
+      await show(tester);
+      expect(find.text('이관된 노선으로 기록'), findsOneWidget);
+      // 이름은 줄바꿈 규칙(noWidow)의 이음표가 들어 있어 빼고 본다
+      String plain(String? text) => (text ?? '').replaceAll('\u2060', '').replaceAll('\u00A0', ' ');
+      expect(find.byWidgetPredicate((w) => w is Text && plain(w.data).contains('와타라세 계곡선 →')), findsOneWidget);
+      expect(find.textContaining('/ 44.1 km'), findsNothing);
+      expect(find.textContaining('/ 7.0 km'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
   });

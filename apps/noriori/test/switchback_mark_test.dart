@@ -93,8 +93,8 @@ void main() {
         final marks = find.byType(SwitchbackMark);
         await tester.tap(message == now ? marks.first : marks.last);
         await tester.pump();
-        expect(find.text(message), findsOneWidget);
-        final box = tester.getRect(find.text(message));
+        expect(find.text(noWidow(message)), findsOneWidget);
+        final box = tester.getRect(find.text(noWidow(message)));
         expect(box.right, lessThanOrEqualTo(360));
         expect(tester.takeException(), isNull);
         OneWayBubble.dismiss();
@@ -128,14 +128,14 @@ void main() {
     );
     await tester.tap(find.byType(SwitchbackMark));
     await tester.pump();
-    expect(find.text('말풍선 문구'), findsOneWidget);
+    expect(find.text(noWidow('말풍선 문구')), findsOneWidget);
     // 말풍선 문구를 눌러도 닫히지 않는다
-    await tester.tap(find.text('말풍선 문구'));
+    await tester.tap(find.text(noWidow('말풍선 문구')));
     await tester.pump();
-    expect(find.text('말풍선 문구'), findsOneWidget);
+    expect(find.text(noWidow('말풍선 문구')), findsOneWidget);
     await tester.tapAt(const Offset(300, 500));
     await tester.pump();
-    expect(find.text('말풍선 문구'), findsNothing);
+    expect(find.text(noWidow('말풍선 문구')), findsNothing);
   });
 
   test('한국어 조사는 받침에 따라 붙는다', () {

@@ -65,6 +65,79 @@ void main() {
     }
   });
 
+  test('지금 이어지는 노선 한정 이름은 지금 이름이다: 浜町アーケード가 맨 위', () async {
+    for (final text in ['浜町アーケード', 'はまのまちあーけーど', '하마노마치아케이드', 'Hamano-machi Arcade', 'hamanomachi arcade']) {
+      final hits = await reader.search(text);
+      expect(hits.first.id, 'n_nishihamanomachi', reason: text);
+      expect(hits.first.match, SearchMatchKind.current, reason: text);
+      expect(hits.first.matchedOld, isFalse, reason: text);
+      expect(hits.first.matchedLines, {'l_hotarujaya_branch_line'}, reason: text);
+      expect(hits.first.matchedText, '하마노마치아케이드', reason: text);
+    }
+    // 노선 공통 지금 이름으로 맞으면 까닭이 없다
+    final plain = (await reader.search('西浜町')).firstWhere((hit) => hit.id == 'n_nishihamanomachi');
+    expect(plain.matchedText, isNull);
+    expect(plain.matchedLines, isEmpty);
+  }, skip: skip);
+
+  test('검색어의 붙임표는 글자다: Nishi-는 Nishiu·Nishi에 맞지 않는다', () async {
+    final found = await ids('Nishi-');
+    expect(found, containsAll(['n_nishi_oi', 'n_nishi_ozu']));
+    expect(found, isNot(contains('n_koboke')));
+    expect(found, isNot(contains('n_nishi')));
+    expect(found, isNot(contains('n_onishi')));
+    // 붙임표를 빼고 쳐도 이름 쪽 붙임표를 건너뛰어 찾는다
+    expect(await ids('Nishioi'), contains('n_nishi_oi'));
+  }, skip: skip);
+
+  test('로마자 검색어는 낱말 첫머리에서만 맞는다: Uryu는 Hōryūji·Kuzuryūko가 아니다', () async {
+    final found = await ids('Uryu');
+    expect(found, containsAll(['n_uryu', 'n_minamiuryu', 'n_shinuryu']));
+    for (final id in ['n_horyuji', 'n_kuzuryuko', 'n_uzumasakoryuji']) {
+      expect(found, isNot(contains(id)), reason: id);
+    }
+    // 지금 이름 전체가 맞는 역이 맨 위다
+    expect((await reader.search('Uryu')).first.id, 'n_uryu');
+    for (final text in ['Mt. Takao', 'Ozone', 'Sanko', 'Yutorito', 'Keikyu Main']) {
+      expect(await ids(text), isNotEmpty, reason: text);
+    }
+    expect(await ids('Mt. Takao'), contains('n_takaosan'));
+  }, skip: skip);
+
+  test('옛 이름으로만 맞으면 까닭(옛 이름)을 앱 언어로 준다', () async {
+    final tedori = (await reader.search('上野')).firstWhere((hit) => hit.id == 'n_tedori_onsen');
+    expect(tedori.matchedOld, isTrue);
+    expect(tedori.matchedText, isNotNull);
+    expect((await reader.search('上野')).firstWhere((hit) => hit.id == 'n_ueno').matchedOld, isFalse);
+    final yuen = (await reader.search('手取遊園')).single;
+    expect((yuen.id, yuen.match, yuen.matchedText), ('n_tedori_onsen', SearchMatchKind.old, '테도리유엔'));
+    final english = PackReader(db, languages: PackReader.englishFirst);
+    expect((await english.search('手取遊園')).single.matchedText, 'Tedoriyuen');
+    final line = (await reader.search('営団銀座線')).single;
+    expect((line.id, line.matchedOld, line.matchedText), ('l_ginza_line', true, '에이단 긴자선'));
+    final sakurajima = (await reader.search('西成線')).firstWhere((hit) => hit.id == 'l_sakurajima_line');
+    expect(sakurajima.matchedOld, isTrue);
+  }, skip: skip);
+
+  test('별칭으로만 맞으면 까닭(별칭)을 준다. 지금 이름의 읽기·다른 언어로 맞으면 없다', () async {
+    final yui = (await reader.search('ゆいレール')).single;
+    expect((yui.id, yui.match, yui.matchedText), ('l_okinawa_urban_monorail_line', SearchMatchKind.alias, 'ゆいレール'));
+    final yutori = (await reader.search('ゆとりーと')).firstWhere((hit) => hit.id == 'l_guideway_bus_shidami_line');
+    expect(yutori.match, SearchMatchKind.alias);
+    expect(yutori.matchedText, isNotNull);
+    for (final text in ['大曽根', 'おおぞね', '오조네', 'Ozone']) {
+      final hit = (await reader.search(text)).firstWhere((hit) => hit.id == 'n_ozone');
+      expect((hit.match, hit.matchedText), (SearchMatchKind.current, null), reason: text);
+    }
+  }, skip: skip);
+
+  test('상한은 순위를 매긴 뒤에 자른다: 짧은 검색어도 이름 전체가 맞는 역이 맨 위', () async {
+    final hits = await reader.search('上野', limit: 3);
+    expect(hits, hasLength(3));
+    expect(hits.first.id, 'n_ueno');
+    expect([for (final hit in hits) hit.id], isNot(contains('n_tedori_onsen')));
+  }, skip: skip);
+
   test('SQL·FTS 문법이 든 검색어도 오류 없이 글자로만 찾는다', () async {
     for (final text in [
       "' OR 1=1 --",

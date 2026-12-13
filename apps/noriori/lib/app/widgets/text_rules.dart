@@ -15,6 +15,95 @@ String koDirectional(BuildContext context, String name) =>
 /// 줄을 바꾸지 않는 글. 한글·한자는 글자 사이에서 끊기므로 글자마다 폭 없는 이음표(U+2060)를 넣는다
 String keepTogether(String text) => text.replaceAll(' ', '\u00A0').split('').join('\u2060');
 
+/// 일본어 줄머리 금칙: 작은 가나·장음·닫는 부호 앞에서는 줄을 바꾸지 않는다(「たばたしんごうじ|ょう」 금지, 5회차 2026-11-26).
+/// 줄 안에서는 여전히 글자가 차는 대로 끊고(사용자 결정 2026-11-16), 금칙 글자만 앞 글자에 붙인다. 글자 사이에 폭 없는 이음표(U+2060)를 넣는다
+final _kinsokuHead = RegExp(r'(?=[ぁぃぅぇぉっゃゅょゎゕゖァィゥェォッャュョヮヵヶㇰ-ㇿー々ゝゞヽヾ・·、。，．）」』】〕〉》！？])');
+String kinsoku(String s) => s.replaceAll(_kinsokuHead, '\u2060');
+
+/// 한글·가나·한자. 이 글자가 하나도 없는 문단(영어)은 글자 대신 낱말 단위로 끝을 묶는다([_bindLastWord])
+final _cjk = RegExp(r'[\u1100-\u11FF\u3040-\u30FF\u3130-\u318F\u31F0-\u31FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7A3\uF900-\uFAFF]');
+
+/// 수 바로 뒤의 한글·가나·한자(「3역」「+3駅」「1968년」의 단위)
+final _counter = RegExp(r'(?<=\d)(?=[\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7A3])');
+final _letter = RegExp(r'[\p{L}\p{N}]', unicode: true);
+
+/// 영어 수와 단위(「12.3 km」「3 stops」). 사이 빈칸을 줄 안 바뀌는 빈칸으로 바꾼다
+final _latinUnit = RegExp(r'(\d)[ \u00A0]+(km|stops?)\b');
+
+/// 「1-chome」「2- chome」. 붙임표 뒤에서 줄이 바뀌지 않게 한다
+final _chome = RegExp(r'(\d)-[ \u00A0]*(chome)\b', caseSensitive: false);
+
+/// 「0% → 40%」처럼 화살표로 잇는 두 수. 화살표 앞뒤에서 줄이 바뀌지 않게 한다
+final _arrowPair = RegExp(r'(\d%?)([ \u00A0]*)→([ \u00A0]*)(?=[+\-]?\d)');
+
+/// 영어 문단 끝에서 묶는 마지막 낱말의 최대 길이와 두 낱말 덩어리의 최대 길이. 더 길면 좁은 칸·큰 글자에서
+/// 덩어리가 줄보다 넓어져 낱말 가운데서 끊길 수 있어 묶지 않는다(「Suspended 2011~」는 그대로 두 줄로 접힌다)
+const _latinWordMax = 5;
+const _latinTailMax = 14;
+
+/// 여러 줄로 접힐 수 있는 화면 글. 마지막 줄에 한 글자(영어는 한 낱말)만 남지 않게 한다(「도쿄메트로 치요다/선」「신하마마츠(구) 3/역」, 10회차 화면 순회 F4 2026-12-07).
+/// 한국어·일본어는 줄 안에서 여전히 글자가 차는 대로 끊는다(낱말 단위 줄바꿈 아님, 사용자 결정 2026-11-16). 바꾸는 것은 다음뿐이다:
+/// 일본어 줄머리 금칙([kinsoku], 가운뎃점 「·」 포함), 수와 단위(「3역」「3駅」「3 km」「3 stops」「1-chome」「0% → 40%」)를 붙이기,
+/// 문단마다 마지막 두 글자와 그 뒤 닫는 괄호·부호를 붙이기(한글·가나·한자 없는 문단은 마지막 두 낱말 사이 빈칸을 묶기, 둘이 짧을 때만).
+/// 붙이는 자리에는 폭 없는 이음표(U+2060)를 넣고 사이 빈칸은 줄 안 바뀌는 빈칸으로 바꾼다. 글 폭은 그대로다.
+/// 화면에 그리는 글에만 쓰고, 읽기 글(spoken)·비교 열쇠에는 원래 글을 쓴다
+String noWidow(String text) {
+  final bound = kinsoku(text)
+      .replaceAll(_counter, '\u2060')
+      .replaceAllMapped(_latinUnit, (m) => '${m[1]}\u00A0${m[2]}')
+      .replaceAllMapped(_chome, (m) => '${m[1]}-\u2060${m[2]}')
+      .replaceAllMapped(_arrowPair, (m) => '${m[1]}${_glue(m[2]!)}→${_glue(m[3]!)}');
+  return bound.split('\n').map((line) => _cjk.hasMatch(line) ? _bindTail(line) : _bindLastWord(line)).join('\n');
+}
+
+/// 사이 빈칸은 줄 안 바뀌는 빈칸으로, 빈칸이 없으면 폭 없는 이음표로
+String _glue(String space) => space.isEmpty ? '\u2060' : '\u00A0' * space.length;
+
+/// 영어 문단의 마지막 두 낱말을 묶는다. 마지막 낱말이 짧을 때만이고, 둘이 합쳐 [_latinTailMax]자보다 길면 그대로다(큰 덩어리가 좁은 폭을 넘지 않게)
+String _bindLastWord(String line) {
+  final trimmed = line.trimRight();
+  final space = trimmed.lastIndexOf(' ');
+  if (space <= 0) return line;
+  final before = trimmed.lastIndexOf(RegExp('[ \u00A0]'), space - 1);
+  final pair = trimmed.substring(before + 1).replaceAll('\u2060', '');
+  final last = trimmed.substring(space + 1).replaceAll('\u2060', '');
+  if (pair.length > _latinTailMax || last.length > _latinWordMax || !_letter.hasMatch(last)) return line;
+  return '${line.substring(0, space)}\u00A0${line.substring(space + 1)}';
+}
+
+/// 문단의 마지막 두 글자(글자·숫자)부터 끝까지를 한 덩어리로 묶는다. 둘 사이의 빈칸·괄호·부호도 함께다
+String _bindTail(String line) {
+  final chars = line.runes.toList();
+  bool letter(int c) => _letter.hasMatch(String.fromCharCode(c));
+  var last = chars.length - 1;
+  while (last >= 0 && !letter(chars[last])) {
+    last--;
+  }
+  var prev = last - 1;
+  while (prev >= 0 && !letter(chars[prev])) {
+    prev--;
+  }
+  if (prev < 0) return line;
+  final tail = [
+    for (final c in chars.skip(prev))
+      if (c != 0x2060) c == 0x20 ? 0xA0 : c,
+  ];
+  return String.fromCharCodes(chars.take(prev)) + tail.map(String.fromCharCode).join('\u2060');
+}
+
+/// 이름 뒤 괄호(다른 이름 역). 영어는 앞을 띄우고(「Atsuta Line (Atsuta-ekimae)」), 한국어는 붙인다 (10회차 화면 순회 F8 2026-12-07).
+/// 일본어는 전각 괄호다(「南海本線（堺）」). 일본어 역 이름 안의 「（旧）」와 반각이 섞여 「(堺（旧）)」로 보이던 것 (10-2회차 C5)
+String parenthesized(BuildContext context, String inner) => parenText(inner, Localizations.maybeLocaleOf(context)?.languageCode);
+
+/// [parenthesized]의 글 규칙. 언어 코드만으로 정한다
+String parenText(String inner, String? languageCode) => inner.isEmpty
+    ? ''
+    : switch (languageCode) {
+        'en' => ' ($inner)',
+        'ja' => '（$inner）',
+        _ => '($inner)',
+      };
+
 /// 화면과 같은 글꼴·배율로 잰 한 줄 글의 폭
 double textWidth(BuildContext context, String text, TextStyle? style) {
   final painter = TextPainter(

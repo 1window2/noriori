@@ -1,5 +1,5 @@
 {
- "설명": "9회차 규칙 정리(2026-12-04)에서 규칙으로 접은 보정 행의 원문. 묶음마다 지운 행의 값과 근거 글을 그대로 옮겼다. 규칙과 검증은 audit9-override-rules-design.md, 묶음별 행 수는 audit9-removed-override-rows.md 6절",
+ "설명": "9회차 규칙 정리(2026-12-04)에서 규칙으로 접은 보정 행의 원문. 묶음마다 지운 행의 값과 근거 글을 그대로 옮겼다. 규칙과 검증은 audit9-override-rules-design.md, 묶음별 행 수는 removed-override-rows.md(9회차 「규칙으로 접음」 행)",
  "D2": {
   "설명": "events_fix.json의 개업 사건 사업자 고침. 규칙 「노선의 개업 사건은 그 날짜 뒤 가장 이른 이관의 from 사업자」(tools/compile.py)가 같은 값을 낸다. removed는 사업자만 고치던 행(행째 지움), operator_key_removed는 다른 칸도 함께 고치는 행에서 뗀 사업자 칸(행은 events_fix.json에 남음)",
   "removed": [

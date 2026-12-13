@@ -249,7 +249,7 @@ void main() {
       expect(stopAt(lines, node).quiet, isFalse);
     }
   }, skip: skip);
-  // 운휴 중 이설해 계승한 역(常磐線 2011→2016): 옛 역은 새 역 개업 전날까지 운휴, 그 뒤는 폐역이다. 기록은 마지막 운행일까지만 (설계 audit5-relocation-successor-design.md)
+  // 운휴 중 이설해 계승한 역(常磐線 2011→2016): 옛 역은 새 역 개업 전날까지 운휴, 그 뒤는 폐역이다. 기록은 마지막 운행일까지만 (설계 audit9-relocation-during-suspension-design.md)
   test('이설 계승역은 새 역 개업 전까지 운휴', () async {
     const route = 'r_joban_line_komagamine_hamayoshida';
     final y2010 = await screen(route, '2010-06-01');
@@ -285,8 +285,38 @@ void main() {
         ];
     expect(await lines('r_kotoku_line', 'n_takamatsu_kotoku', 'l_yosan_line', today), isEmpty);
     expect(await lines('r_suizenji_line', 'n_suidocho', 'l_trunk_line', today), isEmpty);
-    // 지금도 다니는 반대 방향은 남는다 (唐津 唐津線 鬼塚·山本 방면, 사용자 결정 2026-11-23)
-    expect(await lines('r_chikuhi_line_meinohama_karatsu', 'n_karatsu', 'l_karatsu_line', today), isNotEmpty);
+    // 그 노선이 이 역의 이어짐 줄로 이미 그려지면 반대 방향 환승 캡슐을 따로 만들지 않는다 (唐津 唐津線, 10-2회차 C7).
+    // 2026-11-23 결정의 캡슐은 이어짐 줄 바로 위에 같은 이름을 한 번 더 적었다
+    expect(await lines('r_chikuhi_line_meinohama_karatsu', 'n_karatsu', 'l_karatsu_line', today), isEmpty);
+  }, skip: skip);
+  // T자 끝 역에서 이어지는 노선을 환승 캡슐과 이어짐 줄로 두 번 적지 않는다 (10-2회차 C7)
+  test('끝 이어짐 노선의 반대 방향 환승 캡슐을 만들지 않는다 (総社 伯備線, 津山 姫新線, 大網 外房線, 久保田 長崎本線)', () async {
+    for (final (route, node, other) in [
+      ('r_kibi_line', 'n_soja', 'l_hakubi_line'),
+      ('r_tsuyama_line', 'n_tsuyama', 'l_kishin_line'),
+      ('r_togane_line', 'n_oami', 'l_sotobo_line'),
+      ('r_karatsu_line', 'n_kubota', 'l_nagasaki_main_line'),
+    ]) {
+      for (final raw in [today, null]) {
+        final lines = await screen(route, raw);
+        final transfers = [for (final g in stopAt(lines, node).transfers) for (final i in g.items) i.link.otherLineId];
+        expect(transfers, isNot(contains(other)), reason: '$route $node $raw');
+        // 이어짐 줄은 그대로 그 노선을 적는다
+        final ends = [
+          for (final l in lines)
+            if (l is EndLine && l.at.node == node)
+              for (final i in l.items) i.link.otherLineId,
+        ];
+        expect(ends, contains(other), reason: '$route $node $raw');
+      }
+    }
+  }, skip: skip);
+  test('이어짐 줄이 이관 띠에 가려 그려지지 않으면 반대 방향은 환승으로 남는다 (山田線 宮古의 三陸鉄道 久慈 방면)', () async {
+    final lines = await screen('r_yamada_line', today);
+    final miyako = stopAt(lines, 'n_miyako');
+    // 釜石 방면 이어짐(三陸鉄道 띠 안)은 띠가 그리고, 久慈 방면은 환승이다
+    expect([for (final g in miyako.transfers) for (final i in g.items) if (i.link.otherLineId == 'l_rias_line') i.link.nextStop], ['n_yamaguchi_danchi']);
+    expect([for (final l in lines) if (l is EndLine && l.at.node == 'n_miyako') l], isEmpty);
   }, skip: skip);
   // 쉬었다가 다시 서는 역은 다시 서는 해를 보인다. 「~?」가 아니다 (8회차)
   test('정차 공백은 다시 서는 해 (津軽湯の沢 겨울 통과, 後免線 一条橋 전시 휴지)', () async {

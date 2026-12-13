@@ -159,7 +159,8 @@
     "hint": "노선이나 역 이름",
     "prompt": "노선·역 검색",
     "none": "검색 결과 없음",
-    "archive": "열람 전용"
+    "archive": "열람 전용",
+    "formerly": "옛 이름 $name"
   },
   "session": {
     "laps": {
@@ -180,6 +181,7 @@
     "datePick": "달력에서 고르기",
     "dateToday": "오늘",
     "dateBad": "날짜 형식 오류",
+    "dateTooEarly": "${year}년 이후 날짜만 가능",
     "apply": "적용",
     "cancel": "취소",
     "main": "본선",

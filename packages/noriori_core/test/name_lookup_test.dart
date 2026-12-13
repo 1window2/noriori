@@ -46,4 +46,55 @@ void main() {
       expect(matchesStationQuery('  ', const ['東京']), isTrue);
     });
   });
+
+  group('전체 찾기 견주기 (SearchMatcher)', () {
+    test('검색어의 붙임표는 글자이고, 이름 쪽 부호는 검색어에 없으면 건너뛴다', () {
+      final hyphen = SearchMatcher('Nishi-');
+      expect(hyphen.matches('Nishi-Oi'), isTrue);
+      expect(hyphen.matches('Nishiu'), isFalse);
+      expect(hyphen.matches('Nishi'), isFalse);
+      expect(hyphen.matches('n i s h i u', spaced: true), isFalse);
+      expect(hyphen.matches('n i s h i - o i', spaced: true), isTrue);
+      expect(SearchMatcher('hamanomachi arcade').matches('Hamano-machi Arcade'), isTrue);
+      expect(SearchMatcher('Minami-Uryu (temp').matches('Minami-Uryu (temp.)'), isTrue);
+    });
+
+    test('로마자 검색어는 낱말 첫머리에서만 맞고, 장음 기호는 떼고 본다', () {
+      final uryu = SearchMatcher('Uryu');
+      expect(uryu.latin, isTrue);
+      expect(uryu.matches('Uryū'), isTrue);
+      expect(uryu.matches('Minami-Uryū'), isTrue);
+      expect(uryu.matches('Shin-Uryū'), isTrue);
+      expect(uryu.matches('Hōryūji'), isFalse);
+      expect(uryu.matches('Kuzuryūko'), isFalse);
+      expect(uryu.matches('h o u r y u u j i', spaced: true), isFalse);
+      expect(uryu.matches('u r y u u', spaced: true), isTrue);
+      expect(SearchMatcher('Main').matches('Keikyū Main Line'), isTrue);
+      expect(SearchMatcher('Ozone').match('Ōzone')?.exact, isTrue);
+      // 한자 뒤 로마자는 낱말 첫머리다
+      expect(SearchMatcher('Uryu').matches('雨竜Uryu'), isTrue);
+    });
+
+    test('한자·가나 검색어는 어디에 맞아도 되고, 맞은 자리로 순위를 가린다', () {
+      final ueno = SearchMatcher('上野');
+      expect(ueno.latin, isFalse);
+      expect(ueno.match('上野')?.rank, 0);
+      expect(ueno.match('上野原')?.rank, 1);
+      expect(ueno.match('京成上野')?.rank, 2);
+      expect(ueno.match('上 野', spaced: true)?.exact, isTrue);
+      expect(SearchMatcher('ゆいレール').match('ゆ い れ ー る', spaced: true)?.exact, isTrue);
+      expect(SearchMatcher('하마마츠쵸').matches('하마마츠초'), isTrue);
+      expect(SearchMatcher('Mt. Takao').matches('Takaosanguchi'), isTrue);
+    });
+
+    test('로마자만 친 검색어를 가린다', () {
+      expect(isLatinSearch('Uryu'), isTrue);
+      expect(isLatinSearch('Mt. Takao'), isTrue);
+      expect(isLatinSearch('JR東日本'), isFalse);
+      expect(isLatinSearch('우류'), isFalse);
+      expect(isLatinSearch('123'), isFalse);
+      expect(foldedHasPunctuation(foldSearchText('Nishi-')), isTrue);
+      expect(foldedHasPunctuation(foldSearchText('Nishi')), isFalse);
+    });
+  });
 }
