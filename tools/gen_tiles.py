@@ -256,8 +256,10 @@ gj=os.path.join(BUILD,'rail.geojsonl')
 n=0
 osm_points=[]
 with open(gj,'w',encoding='utf-8') as f:
-    # 지도 점은 역 묶음 단위다 (ARCHITECTURE §2.6). 묶음의 대표는 환승역을 먼저, 그다음 사업자 표의 순서다.
-    # ID는 영어 이름이라 그 순서로 고르면 회사 이름의 알파벳 순이 된다
+    # 지도 점은 역 묶음 단위다 (ARCHITECTURE §2.6). 묶음의 대표는 지금 역(정차 기간이 끝나지 않은 노드)을 먼저, 그다음 환승역, 그다음 사업자 표의 순서다.
+    # ID는 영어 이름이라 그 순서로 고르면 회사 이름의 알파벳 순이 된다.
+    # 환승역을 먼저 두면 옮긴 역(node_move)의 옛 노드가 폐지된 노면전차 등과 옛 환승역(hub_member)으로 묶여 있을 때 지금 역 대신 옛 노드가 뽑혀
+    # 오늘 지도에 지금 역이 옛 자리·옛 이름표로 그려졌다(宇多津 1,055 m, 三河知立 949 m 등 8곳, 11회차 I1). 대표 점 감사는 tools/check_geometry.py(station_rep)
     oprank={o:i for i,(o,) in enumerate(m.execute('select id from operator order by rowid'))}
     noderank={}
     for e,o in m.execute('select distinct edge_id,operator_id from edge_attr'):
@@ -267,7 +269,7 @@ with open(gj,'w',encoding='utf-8') as f:
     groups=collections.defaultdict(list)
     for nid,grp in m.execute('select id,group_id from node_public'):groups[grp].append(nid)
     for grp,members in groups.items():
-        members=[x for x in sorted(members,key=lambda x:(x not in hub,span.get(x,(None,''))[1]!='9999',noderank.get(x,len(oprank)),x)) if x in pos]
+        members=[x for x in sorted(members,key=lambda x:(span.get(x,(None,''))[1]!='9999',x not in hub,noderank.get(x,len(oprank)),x)) if x in pos]
         if not members:continue
         top=members[0]
         lat,lon,on_osm=on_line(members,*pos[top])

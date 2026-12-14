@@ -19230,6 +19230,106 @@ null
 "next": "n_chitetsu_building_mae",
 "reverse": false,
 "basis": "11회차 1차 동결 재계산 독립 전수 점검(2026-12-15) G2 電鉄富山駅・エスタ前: 本線↔支線은 곧게 지나가는 이어짐(선형 각 179°). 컴파일 선형 방향(c3_links _orient·gde)이 노드 좌표에 가까운 끝으로 칸 방향을 정해 支線 칸 방향이 뒤집혀 1°로 재어 스위치백 표식이 붙었음. 칸 앞·뒤 차례로 정함 (같은 이음 반대 방향)"
+},
+{
+"id": "r11-z3-i1-rep-utazu",
+"round": 11,
+"cause": "r11-z3-I1",
+"kind": "tilestation",
+"group": "g_utazu",
+"node": "n_utazu",
+"ja": "宇多津",
+"basis": "11회차 1·2회 독립 전수 점검(2026-12-15) I1 宇多津: 지도 역 묶음 대표 점이 옛 환승역(hub_member)에 든 옛 노드 n_utazu_yosan(宇多津（旧）, 지금 노드에서 1054 m)로 뽑혀 오늘 지도 z14 역 점의 node·이름표가 옛 것이었음. 대표 정렬 키를 지금 노드 → 환승역 → 사업자 순서 → ID로 고침(gen_tiles), 영구 감사 station_rep(check_geometry)"
+},
+{
+"id": "r11-z3-i1-rep-mikawa_chiryu_meitetsu_mikawa",
+"round": 11,
+"cause": "r11-z3-I1",
+"kind": "tilestation",
+"group": "g_mikawa_chiryu_meitetsu_mikawa",
+"node": "n_mikawa_chiryu_meitetsu_mikawa",
+"ja": "三河知立",
+"basis": "11회차 1·2회 독립 전수 점검(2026-12-15) I1 三河知立: 지도 역 묶음 대표 점이 옛 환승역(hub_member)에 든 옛 노드 n_mikawa_chiryu_meitetsu_mikawa_old(三河知立（旧）, 지금 노드에서 950 m)로 뽑혀 오늘 지도 z14 역 점의 node·이름표가 옛 것이었음. 대표 정렬 키를 지금 노드 → 환승역 → 사업자 순서 → ID로 고침(gen_tiles), 영구 감사 station_rep(check_geometry)"
+},
+{
+"id": "r11-z3-i1-rep-sakurajima",
+"round": 11,
+"cause": "r11-z3-I1",
+"kind": "tilestation",
+"group": "g_sakurajima",
+"node": "n_sakurajima",
+"ja": "桜島",
+"basis": "11회차 1·2회 독립 전수 점검(2026-12-15) I1 桜島: 지도 역 묶음 대표 점이 옛 환승역(hub_member)에 든 옛 노드 n_sakurajima_old_first(桜島（旧 1966）, 지금 노드에서 436 m)로 뽑혀 오늘 지도 z14 역 점의 node·이름표가 옛 것이었음. 대표 정렬 키를 지금 노드 → 환승역 → 사업자 순서 → ID로 고침(gen_tiles), 영구 감사 station_rep(check_geometry)"
+},
+{
+"id": "r11-z3-i1-rep-hakozaki",
+"round": 11,
+"cause": "r11-z3-I1",
+"kind": "tilestation",
+"group": "g_hakozaki",
+"node": "n_hakozaki",
+"ja": "箱崎",
+"basis": "11회차 1·2회 독립 전수 점검(2026-12-15) I1 箱崎: 지도 역 묶음 대표 점이 옛 환승역(hub_member)에 든 옛 노드 n_hakozaki_old(箱崎（旧）, 지금 노드에서 361 m)로 뽑혀 오늘 지도 z14 역 점의 node·이름표가 옛 것이었음. 대표 정렬 키를 지금 노드 → 환승역 → 사업자 순서 → ID로 고침(gen_tiles), 영구 감사 station_rep(check_geometry)"
+},
+{
+"id": "r11-z3-i1-rep-uno",
+"round": 11,
+"cause": "r11-z3-I1",
+"kind": "tilestation",
+"group": "g_uno",
+"node": "n_uno",
+"ja": "宇野",
+"basis": "11회차 1·2회 독립 전수 점검(2026-12-15) I1 宇野: 지도 역 묶음 대표 점이 옛 환승역(hub_member)에 든 옛 노드 n_uno_old(宇野（旧）, 지금 노드에서 277 m)로 뽑혀 오늘 지도 z14 역 점의 node·이름표가 옛 것이었음. 대표 정렬 키를 지금 노드 → 환승역 → 사업자 순서 → ID로 고침(gen_tiles), 영구 감사 station_rep(check_geometry)"
+},
+{
+"id": "r11-z3-i1-rep-sakai_nankai",
+"round": 11,
+"cause": "r11-z3-I1",
+"kind": "tilestation",
+"group": "g_sakai_nankai",
+"node": "n_sakai_nankai",
+"ja": "堺",
+"basis": "11회차 1·2회 독립 전수 점검(2026-12-15) I1 堺: 지도 역 묶음 대표 점이 옛 환승역(hub_member)에 든 옛 노드 n_sakai_nankai_old(堺（旧）, 지금 노드에서 233 m)로 뽑혀 오늘 지도 z14 역 점의 node·이름표가 옛 것이었음. 대표 정렬 키를 지금 노드 → 환승역 → 사업자 순서 → ID로 고침(gen_tiles), 영구 감사 station_rep(check_geometry)"
+},
+{
+"id": "r11-z3-i1-rep-shin_sakaemachi",
+"round": 11,
+"cause": "r11-z3-I1",
+"kind": "tilestation",
+"group": "g_shin_sakaemachi",
+"node": "n_shin_sakaemachi",
+"ja": "新栄町",
+"basis": "11회차 1·2회 독립 전수 점검(2026-12-15) I1 新栄町: 지도 역 묶음 대표 점이 옛 환승역(hub_member)에 든 옛 노드 n_nishitetsusakaemachi(西鉄栄町, 지금 노드에서 205 m)로 뽑혀 오늘 지도 z14 역 점의 node·이름표가 옛 것이었음. 대표 정렬 키를 지금 노드 → 환승역 → 사업자 순서 → ID로 고침(gen_tiles), 영구 감사 station_rep(check_geometry)"
+},
+{
+"id": "r11-z3-i1-rep-makurazaki",
+"round": 11,
+"cause": "r11-z3-I1",
+"kind": "tilestation",
+"group": "g_makurazaki",
+"node": "n_makurazaki",
+"ja": "枕崎",
+"basis": "11회차 1·2회 독립 전수 점검(2026-12-15) I1 枕崎: 지도 역 묶음 대표 점이 옛 환승역(hub_member)에 든 옛 노드 n_makurazaki_old(枕崎（旧）, 지금 노드에서 97 m)로 뽑혀 오늘 지도 z14 역 점의 node·이름표가 옛 것이었음. 대표 정렬 키를 지금 노드 → 환승역 → 사업자 순서 → ID로 고침(gen_tiles), 영구 감사 station_rep(check_geometry)"
+},
+{
+"id": "r11-z3-i1-rep-mizuochi_old",
+"round": 11,
+"cause": "r11-z3-I1",
+"kind": "tilestation",
+"group": "g_mizuochi_old",
+"node": "n_mizuochi",
+"ja": "水落",
+"basis": "11회차 1·2회 독립 전수 점검(2026-12-15) I1 水落: 지도 역 묶음 대표 점이 옛 환승역(hub_member)에 든 옛 노드 n_mizuochi_old(水落（旧）, 지금 노드에서 390 m)로 뽑혀 오늘 지도 z14 역 점의 node·이름표가 옛 것이었음. 대표 정렬 키를 지금 노드 → 환승역 → 사업자 순서 → ID로 고침(gen_tiles), 영구 감사 station_rep(check_geometry)"
+},
+{
+"id": "r11-z3-i1-rep-naebo",
+"round": 11,
+"cause": "r11-z3-I1",
+"kind": "tilestation",
+"group": "g_naebo",
+"node": "n_naebo",
+"ja": "苗穂",
+"basis": "11회차 1·2회 독립 전수 점검(2026-12-15) I1 苗穂: 지도 역 묶음 대표 점이 옛 환승역(hub_member)에 든 옛 노드 n_naebo_old(苗穂（旧）, 지금 노드에서 323 m)로 뽑혀 오늘 지도 z14 역 점의 node·이름표가 옛 것이었음. 대표 정렬 키를 지금 노드 → 환승역 → 사업자 순서 → ID로 고침(gen_tiles), 영구 감사 station_rep(check_geometry)"
 }
 ]
 }

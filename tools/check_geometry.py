@@ -131,6 +131,8 @@ TILE_END={}  # 현행 칸 -> z14 타일 [앞 노드 쪽 끝, 뒤 노드 쪽 끝]
 TILE_GAP={}  # 「노드|칸|상대 칸」 -> 그 칸의 그 노드 쪽 z14 끝이 상대 칸 z14 선에서 떨어진 거리(m). 회귀 대조(tilegap)가 읽는다
 TILE_KM={}   # 현행 칸 -> z14 타일에서 잰 길이(km). 회귀 대조(tilelen)가 읽는다
 TILE_BACK={} # 「노드|칸」 -> z14 타일 선 끝 바늘 [지나친 길이 m, 벌어짐 m, 꺾인 각]. 회귀 대조(tileback)가 읽는다
+TILE_ST={}   # 역 점 노드 -> z14 타일 station 층 [경도, 위도, ja, ko, en] (타일 안쪽 점만, 버퍼 점 제외)
+TILE_STATION={}  # 노드가 둘 이상인 역 묶음 -> z14 대표 점 [대표 노드, 경도, 위도, ja]. 회귀 대조(tilestation)가 읽는다
 _tf=[os.path.join(BUILD,x) for x in ('rail.pmtiles','rail-osm.pmtiles')]
 if os.path.exists(_tf[0]):
     import pmtiles,mvt
@@ -138,7 +140,14 @@ if os.path.exists(_tf[0]):
         if not os.path.exists(p_):continue
         r_=pmtiles.Reader(p_);z_=r_.maxz
         for _,x_,y_,b_ in r_.tiles(z_):
-            lay_=mvt.decode(b_,want={'edge'}).get('edge')
+            dec_=mvt.decode(b_,want={'edge','station'})
+            if dec_.get('station'):
+                sx_,sf_=dec_['station']
+                for gt_,pr_,ps_ in sf_:
+                    if gt_!=1 or 'node' not in pr_:continue
+                    for q_ in ps_:
+                        if 0<=q_[0]<sx_ and 0<=q_[1]<sx_:TILE_ST[pr_['node']]=[*mvt.to_lonlat(z_,x_,y_,sx_,*q_),pr_.get('ja'),pr_.get('ko'),pr_.get('en')]
+            lay_=dec_.get('edge')
             if not lay_:continue
             ext_,fs_=lay_
             for gt_,pr_,ls_ in fs_:
@@ -259,7 +268,32 @@ if os.path.exists(_tf[0]):
             if not r_ or r_[2]<=TB_ANG or r_[1]<=TB_OFF or r_[0]<=3.0:continue
             TILE_BACK[f'{n_}|{e_}']=list(r_)
             if r_[0]>TB_RUN:F['tile_back'].append((n_,f"{ja.get(n_,n_)} 칸 {_MN[e_]} 끝이 {r_[0]:.1f} m 지나쳤다 {r_[1]:.1f} m 벌어져 {r_[2]:.0f}° 되돌아옴"))
-else:print('rail.pmtiles가 없어 타일 검사(tile·tile_len·tile_gap·tile_back)를 건너뜁니다')
+    # 역 묶음 대표 점 (11회차 독립 전수 점검 I1). 지도 역 점은 역 묶음(node_public.group_id)마다 하나이고, 그 점의 node·ja·ko·en은 대표 노드의 것이다.
+    # 대표를 환승역 먼저 고르면 옮긴 역(node_move)의 옛 노드가 옛 환승역(hub_member)에 들어 있을 때 지금 역 대신 옛 노드가 뽑혀 오늘 지도에 옛 이름표가 붙었다(宇多津 등 10묶음).
+    # 지금 노드(정차 기간이 끝나지 않은 노드, 좌표 있음)가 있는 묶음은 z14 station 층(rail.pmtiles·rail-osm.pmtiles)에 점이 있어야 하고, 그 점의 대표 노드가 지금 노드여야 하며,
+    # ja·ko·en이 그 노드의 오늘 이름(기간·노선 없는 이름 행, gen_tiles와 같은 행)과 같아야 한다(station_rep, 빌드 실패 등급)
+    _nm=sqlite3.connect(f"file:{os.path.join(BUILD,'names.sqlite')}?mode=ro",uri=True)
+    _LB=collections.defaultdict(dict)
+    for e_,l_,x_ in _nm.execute("select entity_id,lang,text from name where entity_type='node' and line_id is null and valid_from is null and (valid_to is null or valid_to='ongoing')"):_LB[e_].setdefault(l_,x_)
+    _nm.close()
+    _GM=collections.defaultdict(list)
+    for n_,g_ in m.execute('select id,group_id from node_public'):_GM[g_].append(n_)
+    _NG={n_:g_ for g_,ns_ in _GM.items() for n_ in ns_}
+    _SG2=collections.defaultdict(list)
+    for n_ in TILE_ST:
+        if n_ in _NG:_SG2[_NG[n_]].append(n_)
+    for g_ in sorted(_GM):
+        now_=sorted(x_ for x_ in _GM[g_] if x_ in stop and x_ in _MP)
+        tn_=_SG2.get(g_) or []
+        if len(_GM[g_])>1 and tn_:TILE_STATION[g_]=[tn_[0],round(TILE_ST[tn_[0]][0],7),round(TILE_ST[tn_[0]][1],7),TILE_ST[tn_[0]][2]]
+        if not now_:continue
+        if not tn_:F['station_rep'].append((g_,f"역 묶음 {g_} ({ja.get(now_[0],now_[0])}) 지금 노드가 있는데 z14 역 점이 없음"));continue
+        for t_ in tn_:
+            if t_ not in now_:F['station_rep'].append((g_,f"역 묶음 {g_} 대표 점이 지금 노드가 아닌 {t_} ({TILE_ST[t_][2]}), 지금 노드 {', '.join(now_)}"));continue
+            bad_=[l_ for i_,l_ in enumerate(('ja','ko','en')) if TILE_ST[t_][2+i_]!=_LB.get(t_,{}).get(l_)]
+            if bad_:F['station_rep'].append((g_,f"역 묶음 {g_} 대표 점 {t_} 이름표 {','.join(bad_)}가 오늘 이름과 다름: {[TILE_ST[t_][2+('ja','ko','en').index(l_)] for l_ in bad_]} ≠ {[_LB.get(t_,{}).get(l_) for l_ in bad_]}"))
+        if len(tn_)>1:F['station_rep'].append((g_,f"역 묶음 {g_} z14 역 점이 {len(tn_)}개: {', '.join(sorted(tn_))}"))
+else:print('rail.pmtiles가 없어 타일 검사(tile·tile_len·tile_gap·tile_back·station_rep)를 건너뜁니다')
 # 예외
 exc=json.load(open(os.path.join(ROOT,'data','overrides','geometry_exceptions.json'),encoding='utf-8'))
 # 구간 예외의 키는 노선|앞 노드|뒤 노드다. edge 번호는 노선이 늘면 밀린다
@@ -292,7 +326,7 @@ for i,x in enumerate(exc):
     for c in x.get('checks',[]):allow[(x.get('edge') or x.get('node'),c)].add(i)
 fails=[]
 tot=collections.Counter()
-for c in ('license','nopos','none','ratio','end','gap','track','spike','detour','tile','tile_len','tile_gap','tile_back'):
+for c in ('license','nopos','none','ratio','end','gap','track','spike','detour','tile','tile_len','tile_gap','tile_back','station_rep'):
     seen=set()
     for t,s in F[c]:
         tot[c]+=1
@@ -305,9 +339,9 @@ closed=[e for e in edges if e not in cur]
 ck=sum(km.get(e) or 0 for e in closed)
 gk=sum(km.get(e) or 0 for e in closed if e in geo)
 src=collections.Counter(g['source'] for g in geo.values())
-rep=dict(current=len(cur),tile_edges=len(TILES),found=dict(tot),ratio_joined=[list(x) for x in F['ratio_joined']],failed=len(fails),exceptions=len(exc),closed=dict(edges=len(closed),km=round(ck,1),with_geometry=sum(1 for e in closed if e in geo),km_with_geometry=round(gk,1)),source=dict(src),fails=[list(x) for x in fails],tile_km=TILE_KM,tile_gap=TILE_GAP,tile_end=TILE_END,tile_back=TILE_BACK)
+rep=dict(current=len(cur),tile_edges=len(TILES),found=dict(tot),ratio_joined=[list(x) for x in F['ratio_joined']],failed=len(fails),exceptions=len(exc),closed=dict(edges=len(closed),km=round(ck,1),with_geometry=sum(1 for e in closed if e in geo),km_with_geometry=round(gk,1)),source=dict(src),fails=[list(x) for x in fails],tile_km=TILE_KM,tile_gap=TILE_GAP,tile_end=TILE_END,tile_back=TILE_BACK,tile_station=TILE_STATION)
 json.dump(rep,open(os.path.join(BUILD,'check_geometry.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
-print('선형 검사',{k:v for k,v in rep.items() if k not in ('fails','tile_km','tile_gap','tile_end','tile_back')})
+print('선형 검사',{k:v for k,v in rep.items() if k not in ('fails','tile_km','tile_gap','tile_end','tile_back','tile_station')})
 for c,t,s in fails[:int(sys.argv[1]) if len(sys.argv)>1 else 40]:print(' ',c,t,s)
 for s in bad:print(' ',s)
 if fails or bad:

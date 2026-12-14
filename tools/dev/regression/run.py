@@ -363,6 +363,15 @@ def judge(c):
         if not CG_.get('tile_end') or 'tile_back' not in CG_:return None
         es_=[e_ for e_,a_,b_ in m.execute('select id,from_node,to_node from edge') if {a_,b_}=={c['a'],c['b']} and e_ in CG_['tile_end']]
         return bool(es_) and all((CG_['tile_back'].get(f"{c['node']}|{e_}") or [0])[0]<=c.get('m',25.0) for e_ in es_)
+    # 지도 역 묶음 대표 점(11회차 독립 전수 점검 I1): {group, node, ja, m?}. z14 station 층에서 그 묶음 점의 대표 노드가 node이고 일본어 이름표가 ja이며,
+    # 점이 그 노드 좌표에서 m(기본 50) m 안인가. 선형 검사 결과(check_geometry.json의 tile_station)를 읽는다. 결과가 없으면 판정 자료 없음
+    if k=='tilestation':
+        p_=os.path.join(B,'check_geometry.json')
+        TS_=json.load(open(p_,encoding='utf-8')).get('tile_station') if os.path.exists(p_) else None
+        if not TS_:return None
+        r_=TS_.get(c['group']);q_=POS.get(c['node'])
+        if not r_ or not q_ or r_[0]!=c['node'] or r_[3]!=c['ja']:return False
+        return math.hypot((r_[1]-q_[1])*111320*math.cos(math.radians(q_[0])),(r_[2]-q_[0])*110570)<=c.get('m',50.0)
     if k=='tilegap':
         p_=os.path.join(B,'check_geometry.json')
         TG_=json.load(open(p_,encoding='utf-8')).get('tile_gap') if os.path.exists(p_) else None

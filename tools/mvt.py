@@ -60,9 +60,19 @@ def _lines(cmds):
     if cur and len(cur)>1:out.append(cur)
     return out
 
+def _points(cmds):
+    """점 도형 명령을 점 목록으로. [(x, y), ...] 타일 정수 좌표"""
+    out=[];x=y=0;i=0;n=len(cmds)
+    while i<n:
+        c=cmds[i];i+=1;op,cnt=c&7,c>>3
+        if op!=1:raise ValueError(f'MVT: 점 도형에 MoveTo가 아닌 명령 {op}')
+        for _ in range(cnt):
+            x+=_zz(cmds[i]);y+=_zz(cmds[i+1]);i+=2;out.append((x,y))
+    return out
+
 def decode(body,want=None):
-    """타일 하나. {레이어 이름: (extent, [(도형 형식, 속성, 선 목록 또는 None)])}. want를 주면 그 레이어만 푼다.
-    선(도형 형식 2)만 좌표를 풀고 나머지 도형은 None으로 둔다"""
+    """타일 하나. {레이어 이름: (extent, [(도형 형식, 속성, 좌표)])}. want를 주면 그 레이어만 푼다.
+    선(도형 형식 2)은 선 목록, 점(도형 형식 1)은 점 목록으로 풀고 나머지 도형은 None으로 둔다"""
     if body[:2]==b'\x1f\x8b':body=gzip.decompress(body)
     layers={}
     for f,w,v in _fields(body):
@@ -83,7 +93,7 @@ def decode(body,want=None):
                 elif ff==3:gt=fv
                 elif ff==4:geom=_packed(fv) if fw==2 else [fv]
             props={keys[tags[j]]:vals[tags[j+1]] for j in range(0,len(tags)-1,2)}
-            out.append((gt,props,_lines(geom) if gt==2 else None))
+            out.append((gt,props,_lines(geom) if gt==2 else _points(geom) if gt==1 else None))
         layers[name]=(ext,out)
     return layers
 
