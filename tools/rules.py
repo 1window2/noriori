@@ -198,6 +198,15 @@ def proj_frac(coords,pt):
 def split_coords(coords,i,p):
     """선분 i 위의 자리 p에서 좌표 목록을 앞(a–끼운 노드)·뒤(끼운 노드–b) 둘로 나눈다"""
     return coords[:i+1]+[[p[0],p[1]]],[[p[0],p[1]]]+coords[i+1:]
+def insert_point(coords,node_pt,others):
+    """끼우는 분기점에서 원본 칸을 나눌 자리(proj_frac 결과). 그 노드에서 끝나는 다른 칸의 선 끝(others)이 원본 선형에서 1 m 안에 있으면
+    그 끝을 선형 위로 내린 자리(여럿이면 노드 투영 자리에 가장 가까운 것), 없으면 노드 좌표를 선형 위로 내린 자리.
+    선형 생성(gen_geometry 3e 분기점 합류)이 갈라지는 노선의 끝을 본선 위 한 점으로 모으므로, 나누는 자리도 그 점이어야 지도에서 세 칸이 한 점에서 만난다 (11회차 F2)"""
+    d0=proj_frac(coords,node_pt);best=None
+    for p in others:
+        r=proj_frac(coords,p)
+        if r[0]<=1.0 and (best is None or abs(r[1]-d0[1])<best[0]):best=(abs(r[1]-d0[1]),r)
+    return best[1] if best else d0
 def edge_insert_id(k):
     """k번째(1부터) 끼우기 행이 만드는 뒤쪽 칸의 ID"""
     return 'e_0966%02d'%k
@@ -211,7 +220,8 @@ def edge_insert_geo(geo,pos,ends):
         if ends.get(old,(None,None))[1]!=nd or ends.get(new,(None,None))[0]!=nd:raise SystemExit(f'edge_insert: {old}·{new}의 끝이 끼운 노드 {nd}와 맞지 않습니다(컴파일 번호와 어긋남)')
         g=geo.get(old)
         if not g or nd not in pos:raise SystemExit(f'edge_insert: {old} 선형이나 {nd} 좌표가 없습니다')
-        _,_,i,p=proj_frac(g['coords'],pos[nd])
+        oth=[(out.get(e_) or geo[e_])['coords'][0 if ab_[0]==nd else -1] for e_,ab_ in sorted(ends.items()) if nd in ab_ and e_ not in (old,new) and (e_ in out or e_ in geo)]
+        _,_,i,p=insert_point(g['coords'],pos[nd],oth)
         a,b=split_coords(g['coords'],i,p)
         out[old]=dict(g,coords=a);out[new]=dict(g,edge=new,coords=b)
     return out

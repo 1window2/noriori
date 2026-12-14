@@ -1092,6 +1092,105 @@ for n_ in sorted(_AT):
             if len(c_)>=3 and pathlen(c_)>=.03:taper(c_,x_,m_,p_)
             else:c_[x_]=list(m_)
         st['join_final']+=1
+# 3e. 분기점·신호장 합류 (11회차 1차 동결 재계산 F2: 枇杷島分岐点 67 m, 相模大野分岐点 23 m, 分岐点（御花畑） 17 m, 分岐点（電鉄富山駅・エスタ前） 13 m,
+# 宮古分岐 9 m, 駒井野信号場 7 m). 위 3·3d는 같은 노선 칸끼리만 끝을 맞춰, 다른 노선이 갈라지는 분기점·신호장에서는 갈라지는 노선의 끝이 본선에서 떨어져 있었다.
+# 분기점·신호장 노드(kind junction·signal)에서 만나는 현행 N02·지리원 칸을, 「선로 연결 없음」 손 표(hand_tables JUNCTION_NOT)에 지금 이어지지 않는다고 적힌 노선 쌍만 빼고
+# 한 점으로 모은다. 기준선은 그 노드를 지나는 본선이다: 컴파일이 칸에 끼우는 분기점(edge_insert)이면 그 원본 칸, 아니면 그 노드에서 이어지는 같은 노선 두 칸(가장 작은 칸 번호 쪽).
+# 모일 점은 다른 노선 끝을 기준선 위로 내린 자리다. 본선 두 칸은 그 자리에서 다시 나누고(선 모양은 그대로), 갈라지는 노선의 끝은 그 점으로 옮긴다(30 m 안은 끝에서 덜 옮김, 넘으면 그 점을 끝에 더함).
+# 끼우는 분기점은 컴파일이 그 점에서 원본 칸을 나눈다(rules.insert_point). 끝이 기준선에서 80 m 넘게 떨어지거나 보정 행 선형(옮기지 않는 끝)이 끼면 모으지 않고 센다.
+# OSM·N05 칸은 다루지 않는다(ODbL·계열 분리)
+from rules import proj_frac,split_coords,ovr,junction_not
+JUNC_MAX=.08
+# 생성 중 첫 컴파일 DB의 track_link는 분기점 끼우기·노드 나누기 전이라 이 노드들에 비어 있을 수 있어 쓰지 않는다. 분기점·신호장은 노선이 만나는 노드라 이어진 것으로 보고, 손 표가 끊긴다고 한 쌍만 뺀다
+_JNOT={k_ for k_,v_ in junction_not(ovr('hand_tables.json')['tables']).items() if any((b_ or '9999')>AS_OF for _,b_ in v_)}
+_EI_AT={x_['node']:x_['edge'] for x_ in ovr('edge_insert.json')['rows'] if not x_.get('merge')}
+def _own(e_,n_=None):
+    # 칸 끝 노드는 _PE(보정 행을 얹은 칸)로 본다. 노드 나누기 등으로 다른 쪽 끝만 바뀐 칸(電鉄富山 分岐点–富山駅 e_009232: 끝이 n_toyama → 정류장 노드)도
+    # 그 노드 쪽 끝 자리가 원본과 같으면 다룬다
+    if not (e_ in CUR and e_ in rows and e_ in ids and e_ in _PE and famil(rows[e_])=='n02' and rows[e_].get('match')!='straight'):return False
+    if n_ is None:return (ids[e_]['a'],ids[e_]['b'])==(_PE[e_]['a'],_PE[e_]['b'])
+    return (ids[e_]['a']==n_)==(_PE[e_]['a']==n_) and (ids[e_]['b']==n_)==(_PE[e_]['b']==n_)
+_AT3E=collections.defaultdict(set)
+for e_,x_ in _PE.items():
+    for n2_ in (x_['a'],x_['b']):
+        if _own(e_,n2_) or e_ in _ANC:_AT3E[n2_].add(e_)
+def _toward(e_,n_):
+    """칸 e_의 선형을 노드 n_ 쪽으로 끝나게 (뒤집었나, 좌표)"""
+    c_=rows[e_]['coords'];return (False,c_) if _PE[e_]['b']==n_ else (True,c_[::-1])
+def _put(e_,c_,rev_):
+    rows[e_]['coords']=[list(p_) for p_ in (c_[::-1] if rev_ else c_)]
+def _resplit(a_,b_,n_,m_):
+    """노드 n_에서 이어지는 같은 노선 두 칸 a_(n_ 쪽으로 끝남)·b_(n_에서 시작)를 그 이은 선 위 m_에 가장 가까운 자리에서 다시 나눈다. 나눈 자리를 돌려준다"""
+    ra_,ca_=_toward(a_,n_);rb_,cb_=_toward(b_,n_);cb_=cb_[::-1]
+    L_=[list(p_) for p_ in ca_]+[list(p_) for p_ in cb_[1:]]
+    _,_,i_,p_=proj_frac(L_,m_);p_=[round(p_[0],6),round(p_[1],6)]
+    h_,t_=split_coords(L_,i_,p_)
+    if len(h_)<2 or len(t_)<2 or pathlen(h_)<.005 or pathlen(t_)<.005:return None
+    _put(a_,h_,ra_);_put(b_,t_[::-1],rb_);return p_
+def _move_end(e_,n_,m_):
+    c_=rows[e_]['coords'];x_=-1 if _PE[e_]['b']==n_ else 0;p_=list(c_[x_])
+    g_=seglen(p_,m_)
+    if g_<1e-6:return
+    if g_>.03:
+        if x_==0:c_.insert(0,list(m_))
+        else:c_.append(list(m_))
+    elif len(c_)>=3 and pathlen(c_)>=.03:taper(c_,x_,m_,p_)
+    else:c_[x_]=list(m_)
+for n_ in sorted(x_ for x_,k_ in NK.items() if k_ in ('junction','signal')):
+    es_=sorted(e_ for e_ in _AT3E.get(n_,()) if e_ in CUR)
+    main_=_EI_AT.get(n_)
+    if main_ is not None and not _own(main_):main_=None
+    if not es_ or (main_ is None and len(es_)<3):
+        if es_:st['join_junction_few']+=1
+        continue
+    if any(e_ in _ANC for e_ in es_) or any(not _own(e_,n_) for e_ in es_):st['join_junction_skip_anchor']+=1;continue
+    # 노선을 함께 하는 칸끼리 묶는다(3d와 같은 묶음, 지금 노선 기준)
+    ch_=[]
+    for e_ in es_:
+        hit_=[g_ for g_ in ch_ if any(CURL[e_]&CURL[x_] for x_ in g_)]
+        ch_=[g_ for g_ in ch_ if g_ not in hit_]+[sorted([e_]+[x_ for g_ in hit_ for x_ in g_])]
+    ch_.sort()
+    def _end(e_):return rows[e_]['coords'][-1 if _PE[e_]['b']==n_ else 0]
+    def _pair(g_):
+        """노드에서 이어지는 같은 노선 두 칸이면 (n_ 쪽으로 끝나는 칸, n_에서 시작하는 칸)"""
+        if len(g_)!=2:return None
+        a_,b_=g_
+        if seglen(_end(a_),_end(b_))>1e-6:return None
+        if _PE[a_]['a']==n_ and _PE[b_]['b']==n_:a_,b_=b_,a_
+        if _PE[a_]['b']!=n_ or _PE[b_]['a']!=n_:return None
+        return a_,b_
+    if main_ is not None:
+        R_=None;L_=rows[main_]['coords'];oth_=ch_
+    else:
+        prs_=[g_ for g_ in ch_ if _pair(g_)]
+        if not prs_:st['join_junction_skip_shape']+=1;continue
+        R_=prs_[0];a_,b_=_pair(R_)
+        L_=list(_toward(a_,n_)[1])+list(_toward(b_,n_)[1][::-1][1:]);oth_=[g_ for g_ in ch_ if g_ is not R_]
+    if any(len(g_)>2 or (len(g_)==2 and not _pair(g_)) for g_ in oth_):st['join_junction_skip_shape']+=1;continue
+    # 손 표가 지금 선로가 이어지지 않는다고 한 노선 쌍은 모으지 않는다
+    rl_=set().union(*(CURL[e_] for e_ in ([main_] if main_ else R_)))
+    oth_=[g_ for g_ in oth_ if not any((n_,x_,y_) in _JNOT for e_ in g_ for x_ in CURL[e_] for y_ in rl_)]
+    if not oth_:st['join_junction_skip_not_linked']+=1;continue
+    pr_=[]
+    for g_ in oth_:
+        d_,_,_,p_=proj_frac(L_,_end(g_[0]));pr_.append((d_,p_))
+    if max(d_ for d_,_ in pr_)>JUNC_MAX*1000:st['join_junction_far']+=1;continue
+    m_=[sum(p_[0] for _,p_ in pr_)/len(pr_),sum(p_[1] for _,p_ in pr_)/len(pr_)]
+    _,_,_,m_=proj_frac(L_,m_);m_=[round(m_[0],6),round(m_[1],6)]
+    if R_ is not None:
+        if seglen(_end(R_[0]),m_)>1e-6:
+            m2_=_resplit(*_pair(R_),n_,m_)
+            if m2_ is None:st['join_junction_skip_short']+=1;continue
+            m_=m2_
+    moved_=False
+    for g_ in oth_:
+        if all(seglen(_end(e_),m_)<1e-6 for e_ in g_):continue
+        if len(g_)==2:
+            # 다른 노선 두 칸도 그 선 위에서 m_에 가장 가까운 자리로 다시 나눈 뒤 그 끝을 m_으로 옮긴다
+            _resplit(*_pair(g_),n_,m_)
+        for e_ in g_:_move_end(e_,n_,m_)
+        moved_=True
+    if moved_:st['join_junction']+=1
 # 폐선 구간의 선이 영업km와 두 역 사이 직선거리를 모두 크게 넘으면(다른 선로로 돌아간 고리) 두 역 점을 곧게 잇는다.
 # 선이 없는 구간은 지도에 그려지지 않아 끊겨 보이므로 지우지 않는다. 현행 구간은 선형 검사(check_geometry)가 따로 본다.
 # 기준은 선형 검사의 km 허용(1.2K+0.2)과 직선 대비 1.4배+0.15 km를 함께 넘을 때다 (秋田市電 0.1 km 칸에 2 km 고리, 6회차 2026-11-28)

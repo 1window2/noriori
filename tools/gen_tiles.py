@@ -169,7 +169,11 @@ def hook(out,i,q,cut):
 def joined(eid,coords,is_osm=False):
     if eid not in EDGE_ENDS or not DRAWN:return coords
     out=list(coords);cut=0.0
-    for nd in EDGE_ENDS[eid]:
+    # 선형은 앞 노드(from)에서 뒤 노드(to)로 그려져 있다. 노드에 해당하는 끝은 그 차례로 정한다(앞 노드면 0, 뒤 노드면 -1).
+    # 역 점에 가까운 끝을 고르면 옛 자리 노드(*_old)가 지금 역 점으로 묶여 그려질 때 엉뚱한 끝(지금 역 쪽)을 잘라
+    # 같은 노선 이웃 칸과 끊기거나(海岸通 24 m) 역 점까지 갔다 되돌아왔다(岡田 88 m) (11회차 1차 동결 재계산 F1)
+    for k_,nd in enumerate(EDGE_ENDS[eid]):
+        i=0 if k_==0 else -1
         cs=DRAWN.get(nd)
         if not cs:continue
         # N02·지리원 선은 OSM 선 위에 그린 점에 잇지 않는다. 이으면 OSM 좌표가 rail.pmtiles에 들어간다 (ODbL, 11회차)
@@ -177,10 +181,14 @@ def joined(eid,coords,is_osm=False):
             cs=[x for x in cs if not x[2]]
             if not cs:AUDIT['join_osm_skipped'].append(dict(edge=eid,node=nd));continue
         own=[q for l_,q,_ in cs if l_ in lines_of[eid]] or [q for l_,q,_ in cs if l_ is None] or [q for _,q,_ in cs]
-        # 선의 두 끝 가운데 이 노드에 가까운 끝
-        heads=[(apart((0,out[0][1],out[0][0]),(0,*q)),0,q) for q in own]+[(apart((0,out[-1][1],out[-1][0]),(0,*q)),-1,q) for q in own]
-        d,i,q=min(heads)
+        # 이 노드 쪽 끝(i)에 가장 가까운 그린 점
+        d,q=min((apart((0,out[i][1],out[i][0]),(0,*q_)),q_) for q_ in own)
         if d<0.003:continue
+        # 두 끝 노드가 같은 점에 그려지는 칸(지금 역과 옛 자리 노드 사이 X—X（旧）, 한 승강장 묶음에 든 두 노드)은 두 끝을 모두 그 점에 이으면
+        # 선이 그 점에서 나갔다 되돌아온다. 노드 좌표가 그 점에 더 가까운 끝만 잇고, 먼 끝(다른 묶음 구성원의 점에 묶인 노드)은 원래 선 끝에 둔다
+        ot_=EDGE_ENDS[eid][1-k_]
+        if ot_!=nd and nd in pos and ot_ in pos and any(apart((0,*q),(0,*q2_))<0.003 for _,q2_,_ in DRAWN.get(ot_,())) \
+           and (apart((0,*pos[nd]),(0,*q)),k_)>(apart((0,*pos[ot_]),(0,*q)),1-k_):continue
         # 그 노드가 다른 자리에 그려진 경우(옮긴 역의 옛 노드가 지금 역 점으로 묶임: 川原湯温泉(旧))는 옛 선이 옛 자리에서 끝나는 것이 맞다. 잇지 않는다
         if nd in pos and apart((0,*pos[nd]),(0,*q))>JOIN_KM:continue
         if d>JOIN_KM:

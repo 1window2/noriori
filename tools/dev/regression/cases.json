@@ -18662,6 +18662,435 @@ null
 "route": "r_ashio_line_godo_ashio_sori",
 "kana": "ごうど～そうり",
 "basis": "11회차 1차 전수 점검(2026-12-14) 계통 이름 토막이 지금 끝 노드 이름과 다른 계통(옛 자리·옛 이름·끝 역 변경)은 그 계통 노드의 옛 이름·옛 자리 읽기로 읽기를 채움(현행 계통 이름 읽기 빈 15건)"
+},
+{
+"id": "r11-z1-f1-gap-kaigandori",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tilegap",
+"node": "n_kaigandori",
+"e1": ["n_kaigandori", "n_kaigandori_old"],
+"e2": ["n_keirinjoiriguchi", "n_kaigandori"],
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 海岸通: 옛 자리 노드가 지금 역 점으로 묶여 gen_tiles joined()가 역 점에 가까운 끝(지금 역 쪽)을 잘라 같은 노선 이웃 칸과 z14 타일에서 24.0 m 끊김. 노드 쪽 끝은 EDGE_ENDS 차례(앞 노드 0, 뒤 노드 -1)로 고름"
+},
+{
+"id": "r11-z1-f1-gap-uedahara",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tilegap",
+"node": "n_uedahara",
+"e1": ["n_uedahara", "n_uedahara_old"],
+"e2": ["n_akasakaue", "n_uedahara"],
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 上田原: 옛 자리 노드가 지금 역 점으로 묶여 gen_tiles joined()가 역 점에 가까운 끝(지금 역 쪽)을 잘라 같은 노선 이웃 칸과 z14 타일에서 21.2 m 끊김. 노드 쪽 끝은 EDGE_ENDS 차례(앞 노드 0, 뒤 노드 -1)로 고름"
+},
+{
+"id": "r11-z1-f1-gap-owari_yokosuka",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tilegap",
+"node": "n_owari_yokosuka",
+"e1": ["n_owari_yokosuka_old", "n_owari_yokosuka"],
+"e2": ["n_owari_yokosuka", "n_teramoto"],
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 尾張横須賀: 옛 자리 노드가 지금 역 점으로 묶여 gen_tiles joined()가 역 점에 가까운 끝(지금 역 쪽)을 잘라 같은 노선 이웃 칸과 z14 타일에서 16.5 m 끊김. 노드 쪽 끝은 EDGE_ENDS 차례(앞 노드 0, 뒤 노드 -1)로 고름"
+},
+{
+"id": "r11-z1-f1-gap-namikata",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tilegap",
+"node": "n_namikata",
+"e1": ["n_namikata_old", "n_namikata"],
+"e2": ["n_namikata", "n_kuo"],
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 波方: 옛 자리 노드가 지금 역 점으로 묶여 gen_tiles joined()가 역 점에 가까운 끝(지금 역 쪽)을 잘라 같은 노선 이웃 칸과 z14 타일에서 16.3 m 끊김. 노드 쪽 끝은 EDGE_ENDS 차례(앞 노드 0, 뒤 노드 -1)로 고름"
+},
+{
+"id": "r11-z1-f1-gap-onji",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tilegap",
+"node": "n_onji",
+"e1": ["n_onji", "n_onji_old"],
+"e2": ["n_takayasu", "n_onji"],
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 恩智: 옛 자리 노드가 지금 역 점으로 묶여 gen_tiles joined()가 역 점에 가까운 끝(지금 역 쪽)을 잘라 같은 노선 이웃 칸과 z14 타일에서 14.9 m 끊김. 노드 쪽 끝은 EDGE_ENDS 차례(앞 노드 0, 뒤 노드 -1)로 고름"
+},
+{
+"id": "r11-z1-f1-gap-nishi_kurosaki",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tilegap",
+"node": "n_nishi_kurosaki",
+"e1": ["n_kurosakishakomae", "n_nishi_kurosaki"],
+"e2": ["n_nishi_kurosaki", "n_kumanishi"],
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 西黒崎: 옛 자리 노드가 지금 역 점으로 묶여 gen_tiles joined()가 역 점에 가까운 끝(지금 역 쪽)을 잘라 같은 노선 이웃 칸과 z14 타일에서 14.0 m 끊김. 노드 쪽 끝은 EDGE_ENDS 차례(앞 노드 0, 뒤 노드 -1)로 고름"
+},
+{
+"id": "r11-z1-f1-gap-yamashita_nose",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tilegap",
+"node": "n_yamashita_nose",
+"e1": ["n_yamashita_nose_old", "n_yamashita_nose"],
+"e2": ["n_yamashita_nose", "n_sasabe"],
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 山下: 옛 자리 노드가 지금 역 점으로 묶여 gen_tiles joined()가 역 점에 가까운 끝(지금 역 쪽)을 잘라 같은 노선 이웃 칸과 z14 타일에서 12.8 m 끊김. 노드 쪽 끝은 EDGE_ENDS 차례(앞 노드 0, 뒤 노드 -1)로 고름"
+},
+{
+"id": "r11-z1-f1-end-chihoku",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_chihoku",
+"a": "n_chihoku",
+"b": "n_chihoku_old",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 智北: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 9.0 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-kita_fujioka",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_kita_fujioka",
+"a": "n_kita_fujioka",
+"b": "n_kita_fujioka_old",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 北藤岡: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 74.4 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-kanayagawa",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_kanayagawa",
+"a": "n_kanayagawa_old",
+"b": "n_kanayagawa",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 金谷川: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 28.1 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-sagae",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_sagae_old",
+"a": "n_sagae",
+"b": "n_sagae_old",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 寒河江（旧）: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 46.1 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-tagiri",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_tagiri",
+"a": "n_tagiri",
+"b": "n_tagiri_old",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 田切: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 8.8 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-shichikenjaya",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_shichikenjaya",
+"a": "n_shichikenjaya",
+"b": "n_shichikenjaya_old",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 七軒茶屋: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 3.4 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-niiya",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_niiya",
+"a": "n_niiya_old",
+"b": "n_niiya",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 新谷: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 47.0 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-shimbamba",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_shimbamba",
+"a": "n_kitabamba",
+"b": "n_shimbamba",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 新馬場: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 14.1 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-sagami_otsuka",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_sagami_otsuka",
+"a": "n_sagami_otsuka",
+"b": "n_sagami_otsuka_old",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 相模大塚: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 4.9 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-umetsubo",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_umetsubo",
+"a": "n_umetsubo_old",
+"b": "n_umetsubo",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 梅坪: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 3.1 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-higashiyama",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_higashiyama_kintetsu",
+"a": "n_higashiyama_kintetsu",
+"b": "n_higashiyama_kintetsu_old",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 東山(近鉄): 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 11.4 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-matsunohama",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_matsunohama",
+"a": "n_matsunohama_old",
+"b": "n_matsunohama",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 松ノ浜: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 49.7 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-takaoka",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_takaoka_manyosen",
+"a": "n_takaoka_manyosen",
+"b": "n_takaoka_ekimae",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 高岡駅: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 45.9 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-nanatsuya",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_nanatsuya",
+"a": "n_nanatsuya",
+"b": "n_nanatsuya_old",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 七ツ屋: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 48.7 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-hokusei",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_hokusei_chuo_koenguchi",
+"a": "n_hokusei_chuo_koenguchi",
+"b": "n_onaga",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 北勢中央公園口: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 10.6 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-ichinotorii",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_ichinotorii",
+"a": "n_ichinotorii",
+"b": "n_ichinotorii_old",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 一の鳥居: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 40.2 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-okada",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_okada_takamatsu_kotohira",
+"a": "n_okada_takamatsu_kotohira",
+"b": "n_okada_takamatsu_kotohira_old",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 岡田: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 87.0 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-enshu_shibamoto",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_enshu_shibamoto",
+"a": "n_enshu_shibamoto",
+"b": "n_enshu_shibamoto_old",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 遠州芝本: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 51.9 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f1-end-shimbashi",
+"round": 11,
+"cause": "r11-z1-F1",
+"kind": "tileend",
+"node": "n_shimbashi_yurikamome_old",
+"a": "n_shimbashi_yurikamome",
+"b": "n_shimbashi_yurikamome_old",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F1 新橋（旧）: 그 노드 쪽이 아닌 끝을 역 점에 이어 선이 역 점까지 26.9 m 갔다 되돌아옴. z14 타일 끝이 제 배포 선형 끝에서 2 m 안"
+},
+{
+"id": "r11-z1-f2-junction-biwajima",
+"round": 11,
+"cause": "r11-z1-F2",
+"kind": "tilegap",
+"node": "n_biwajima_junction",
+"e1": ["n_biwajima_junction", "n_shimo_otai"],
+"e2": ["n_biwajima_junction", "n_nishi_biwajima"],
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F2 枇杷島分岐点 犬山線–名古屋本線: 다른 노선 현행 칸 끝이 z14 타일에서 67.6 m 떨어짐. gen_geometry 3e 분기점 합류(본선 위 한 점, 분할 칸은 rules.insert_point)"
+},
+{
+"id": "r11-z1-f2-junction-sagami_ono",
+"round": 11,
+"cause": "r11-z1-F2",
+"kind": "tilegap",
+"node": "n_sagami_ono_junction",
+"e1": ["n_sagami_ono_junction", "n_higashi_rinkan"],
+"e2": ["n_sagami_ono", "n_sagami_ono_junction"],
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F2 相模大野分岐点 江ノ島線–小田原線: 다른 노선 현행 칸 끝이 z14 타일에서 23.3 m 떨어짐. gen_geometry 3e 분기점 합류(본선 위 한 점, 분할 칸은 rules.insert_point)"
+},
+{
+"id": "r11-z1-f2-junction-ohanabatake",
+"round": 11,
+"cause": "r11-z1-F2",
+"kind": "tilegap",
+"node": "n_seibu_chichibu_kagemori_side",
+"e1": ["n_seibu_chichibu", "n_seibu_chichibu_kagemori_side"],
+"e2": ["n_seibu_chichibu_kagemori_side", "n_kagemori"],
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F2 分岐点（御花畑） 西武秩父 연락선–秩父本線(분할 칸): 다른 노선 현행 칸 끝이 z14 타일에서 16.6 m 떨어짐. gen_geometry 3e 분기점 합류(본선 위 한 점, 분할 칸은 rules.insert_point)"
+},
+{
+"id": "r11-z1-f2-junction-toyama",
+"round": 11,
+"cause": "r11-z1-F2",
+"kind": "tilegap",
+"node": "n_toyama_chiho_branch_junction",
+"e1": ["n_toyama_chiho_branch_junction", "n_toyamaeki_toyama_chiho"],
+"e2": ["n_dentetsu_toyama_station_esta_mae", "n_toyama_chiho_branch_junction"],
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F2 分岐点（電鉄富山駅・エスタ前） 富山駅南北接続線–支線: 다른 노선 현행 칸 끝이 z14 타일에서 12.8 m 떨어짐. gen_geometry 3e 분기점 합류(본선 위 한 점, 분할 칸은 rules.insert_point)"
+},
+{
+"id": "r11-z1-f2-junction-miyako",
+"round": 11,
+"cause": "r11-z1-F2",
+"kind": "tilegap",
+"node": "n_ise_nakagawa_uehommachi_side",
+"e1": ["n_ise_nakagawa_uehommachi_side", "n_ise_nakagawa_nagoya_side"],
+"e2": ["n_kawai_takaoka", "n_ise_nakagawa_uehommachi_side"],
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F2 宮古分岐 中川短絡線–大阪線(분할 칸, 名阪 경로): 다른 노선 현행 칸 끝이 z14 타일에서 9.4 m 떨어짐. gen_geometry 3e 분기점 합류(본선 위 한 점, 분할 칸은 rules.insert_point)"
+},
+{
+"id": "r11-z1-f2-junction-kuroda",
+"round": 11,
+"cause": "r11-z1-F2",
+"kind": "tilegap",
+"node": "n_ise_nakagawa_nagoya_side",
+"e1": ["n_ise_nakagawa_uehommachi_side", "n_ise_nakagawa_nagoya_side"],
+"e2": ["n_ise_nakagawa", "n_ise_nakagawa_nagoya_side"],
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F2 黒田分岐 中川短絡線–名古屋線(분할 칸): 다른 노선 현행 칸 끝이 z14 타일에서 2.4 m 떨어짐. gen_geometry 3e 분기점 합류(본선 위 한 점, 분할 칸은 rules.insert_point)"
+},
+{
+"id": "r11-z1-f2-junction-komaino",
+"round": 11,
+"cause": "r11-z1-F2",
+"kind": "tilegap",
+"node": "n_komaino_junction",
+"e1": ["n_komaino_junction", "n_higashi_narita_keisei"],
+"e2": ["n_keisei_narita", "n_komaino_junction"],
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F2 駒井野信号場 東成田線–京成本線(乗り入れ 같은 선로): 다른 노선 현행 칸 끝이 z14 타일에서 7.3 m 떨어짐. gen_geometry 3e 분기점 합류(본선 위 한 점, 분할 칸은 rules.insert_point)"
+},
+{
+"id": "r11-z1-f3-rkana-saikyo",
+"round": 11,
+"cause": "r11-z1-F3",
+"kind": "rkana",
+"service": "s_saikyo",
+"kana": "さいきょうせん",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F3: 운행 계통 이름 89행 읽기가 비어 읽기로 못 찾음. services.json kana"
+},
+{
+"id": "r11-z1-f3-search-saikyo",
+"round": 11,
+"cause": "r11-z1-F3",
+"kind": "search",
+"service": "s_saikyo",
+"text": "さいきょう",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F3: 운행 계통 이름 89행 읽기가 비어 읽기로 못 찾음. services.json kana(찾기 색인)"
+},
+{
+"id": "r11-z1-f3-rkana-shonan_shinjuku",
+"round": 11,
+"cause": "r11-z1-F3",
+"kind": "rkana",
+"service": "s_shonan_shinjuku",
+"kana": "しょうなんしんじゅくらいん",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F3: 운행 계통 이름 89행 읽기가 비어 읽기로 못 찾음. services.json kana"
+},
+{
+"id": "r11-z1-f3-search-shonan_shinjuku",
+"round": 11,
+"cause": "r11-z1-F3",
+"kind": "search",
+"service": "s_shonan_shinjuku",
+"text": "しょうなんしんじゅく",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F3: 운행 계통 이름 89행 읽기가 비어 읽기로 못 찾음. services.json kana(찾기 색인)"
+},
+{
+"id": "r11-z1-f3-rkana-jr_kobe",
+"round": 11,
+"cause": "r11-z1-F3",
+"kind": "rkana",
+"service": "s_jr_kobe",
+"kana": "じぇいあーるこうべせん",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F3: 운행 계통 이름 89행 읽기가 비어 읽기로 못 찾음. services.json kana"
+},
+{
+"id": "r11-z1-f3-search-jr_kobe",
+"round": 11,
+"cause": "r11-z1-F3",
+"kind": "search",
+"service": "s_jr_kobe",
+"text": "じぇいあーるこうべ",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F3: 운행 계통 이름 89행 읽기가 비어 읽기로 못 찾음. services.json kana(찾기 색인)"
+},
+{
+"id": "r11-z1-f3-rkana-keihan_main",
+"round": 11,
+"cause": "r11-z1-F3",
+"kind": "rkana",
+"service": "s_keihan_main",
+"kana": "けいはんほんせん・おうとうせん",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F3: 운행 계통 이름 89행 읽기가 비어 읽기로 못 찾음. services.json kana"
+},
+{
+"id": "r11-z1-f3-search-keihan_main",
+"round": 11,
+"cause": "r11-z1-F3",
+"kind": "search",
+"service": "s_keihan_main",
+"text": "おうとうせん",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F3: 운행 계통 이름 89행 읽기가 비어 읽기로 못 찾음. services.json kana(찾기 색인)"
+},
+{
+"id": "r11-z1-f3-rkana-yokohama_blue",
+"round": 11,
+"cause": "r11-z1-F3",
+"kind": "rkana",
+"service": "s_yokohama_blue",
+"kana": "ぶるーらいん",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F3: 운행 계통 이름 89행 읽기가 비어 읽기로 못 찾음. services.json kana"
+},
+{
+"id": "r11-z1-f3-search-yokohama_blue",
+"round": 11,
+"cause": "r11-z1-F3",
+"kind": "search",
+"service": "s_yokohama_blue",
+"text": "ぶるーらいん",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F3: 운행 계통 이름 89행 읽기가 비어 읽기로 못 찾음. services.json kana(찾기 색인)"
+},
+{
+"id": "r11-z1-f3-search-nagano_yuki",
+"round": 11,
+"cause": "r11-z1-F3",
+"kind": "search",
+"service": "s_nagano_shinkansen",
+"text": "ながのゆきしんかんせん",
+"basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F3: 운행 계통 이름 89행 읽기가 비어 읽기로 못 찾음. services.json kana. 기간 붙은 옛 안내 이름 長野行新幹線의 읽기"
 }
 ]
 }

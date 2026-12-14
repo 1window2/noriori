@@ -3,7 +3,7 @@
 # 모듈은 tools/compile.py가 차례로 import해 실행한다. 다음 구획이 받는 이름은 그 구획 머리의 from … import 목록이다 (docs/research/audit10-plan.md W8)
 import sys,os,json,sqlite3,collections,heapq,re,math
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL,proj_frac,split_coords,edge_insert_id
+from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL,proj_frac,split_coords,edge_insert_id,insert_point
 import schema
 
 
@@ -406,6 +406,9 @@ for x_ in EDGE_INSERT:
     if not g_ or not p_:err('edge_insert_no_geo',x_);continue
     d_,fr_,i_,pp_=proj_frac(g_['coords'],(p_['lon'],p_['lat']))
     if d_>60:err('edge_insert_far',(n_,eid_,round(d_)))
+    # 선형은 갈라지는 노선의 끝이 본선 위에 있으면 그 점에서 나눈다(rules.insert_point, 지도 타일과 같은 계산). km 비율은 노드 투영 자리 그대로다
+    _oth_=[(_EI_GEO.get(o2_) or _geo0[o2_])['coords'][0 if x2_['a']==n_ else -1] for o2_,x2_ in sorted(edges.items()) if n_ in (x2_['a'],x2_['b']) and o2_!=eid_ and (o2_ in _EI_GEO or o2_ in _geo0)]
+    _,_,i_,pp_=insert_point(g_['coords'],(p_['lon'],p_['lat']),_oth_)
     # 행에 공식 km(a–node)가 있으면 그 값을 쓰고 추정 표시를 하지 않는다
     k_=kms[eid_];ka_=dround(k_*fr_) if x_.get('km') is None else dround(x_['km'])
     new_=edge_insert_id(len(_EI_GEO)//2+1)

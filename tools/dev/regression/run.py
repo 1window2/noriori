@@ -301,9 +301,11 @@ def judge(c):
     # (N02·지리원·N05 선 끝에 OSM 좌표가 붙지 않음). {node, line?}: 그 승강장 점이 N02·지리원 선 위로 옮겨졌거나(line) 원래 자리다(off). OSM 선 위로는 옮기지 않는다.
     # rail.pmtiles에 OSM 좌표가 들어가면 gen_tiles가 빌드를 멈추고, 이 사례는 그 규칙이 되돌아가지 않았는지 본다. 지도 점검이 없으면(tippecanoe 없음) 판정 자료 없음
     # 찾기(11회차 D1·D4·D6): {node, text}. 그 글자로 찾으면 그 노드가 나오는가(names.sqlite search, 앱 searchQuery와 같은 접기: 소문자·가타카나→히라가나·빈칸·가운뎃점 뺌, 한 글자 토큰)
+    # 운행 계통(11회차 F3): {service, text}. 그 글자로 찾으면 그 운행 계통이 나오는가(さいきょう → 埼京線)
     if k=='search':
         f_=' '.join(ch for ch in ''.join(chr(ord(x)-0x60) if 0x30A1<=ord(x)<=0x30F6 else x for x in c['text'].lower()) if not ch.isspace() and ch not in '・·')
-        return any(r_[0]==c['node'] for r_ in n.execute("select entity_id from search where search match ? and entity_type='node'",('"'+f_.replace('"','""')+'"',)))
+        t_,i_=('service',c['service']) if c.get('service') else ('node',c['node'])
+        return any(r_[0]==i_ for r_ in n.execute("select entity_id from search where search match ? and entity_type=?",('"'+f_.replace('"','""')+'"',t_)))
     # 같은 노선 칸 끝 틈(11회차 D7): {node, e1: [a, b], e2: [a, b], m?}. 두 끝 노드로 고른 두 칸의 배포 선형(edge_shape) 끝 가운데 그 노드 쪽 끝 사이가 m(기본 1.5) m 안인가.
     # edge_shape는 소수 5자리(약 1 m) 부호라 1.5 m를 문턱으로 둔다
     if k=='endgap':
@@ -325,9 +327,41 @@ def judge(c):
         if not p1_ or not p2_:return False
         return math.hypot((p1_[0]-p2_[0])*110570,(p1_[1]-p2_[1])*111320*math.cos(math.radians(p1_[0])))<=c.get('m',1.5)
     # 계통 이름 읽기(11회차 보완 1): {route, kana}. 그 계통의 기본 일본어 이름 행 읽기
+    # 운행 계통 이름 읽기(11회차 F3): {service, kana}. 그 운행 계통의 기본 일본어 이름 행 읽기
     if k=='rkana':
-        b_=base('route',c['route'],'ja')
+        b_=base('service',c['service'],'ja') if c.get('service') else base('route',c['route'],'ja')
         return bool(b_) and b_[2]==c['kana']
+    # 지도 타일 끝 틈(11회차 1차 동결 재계산 F1·F2): {node, e1: [a, b], e2: [a, b], m?}. 두 끝 노드로 고른 현행 칸 e1의 그 노드 쪽 z14 타일 끝이
+    # 현행 칸 e2의 z14 타일 선에서 m(기본 1) m 안인가. 선형 검사 결과(check_geometry.json의 tile_gap)를 읽는다. 결과가 없으면 판정 자료 없음
+    # 지도 타일 선 끝(11회차 1차 동결 재계산 F1): {node, a, b, m?}. 그 두 노드 사이 현행 칸의 그 노드 쪽 z14 끝이 제 배포 선형(edge_shape) 끝에서 m(기본 2) m 안인가.
+    # 옛 자리 노드가 지금 역 점으로 묶여 그 노드 쪽이 아닌 끝을 잇던 칸은 선 끝이 역 점까지 갔다 되돌아왔다(岡田 87 m). 결과(check_geometry.json의 tile_end)가 없으면 판정 자료 없음
+    if k=='tileend':
+        p_=os.path.join(B,'check_geometry.json')
+        TE_=json.load(open(p_,encoding='utf-8')).get('tile_end') if os.path.exists(p_) else None
+        if not TE_:return None
+        ok_=[]
+        for e_,a_,b_,s_ in m.execute('select e.id,e.from_node,e.to_node,s.polyline from edge e join edge_shape s on s.edge_id=e.id'):
+            if {a_,b_}!={c['a'],c['b']} or e_ not in TE_:continue
+            out_=[];i_=0;la_=lo_=0
+            while i_<len(s_):
+                v_=[]
+                for _ in range(2):
+                    q_=sh_=0
+                    while True:
+                        b2_=ord(s_[i_])-63;i_+=1;q_|=(b2_&0x1f)<<sh_;sh_+=5
+                        if b2_<0x20:break
+                    v_.append(~(q_>>1) if q_&1 else q_>>1)
+                la_+=v_[0];lo_+=v_[1];out_.append((lo_/1e5,la_/1e5))
+            j_=0 if a_==c['node'] else 1;p1_=TE_[e_][j_];p2_=out_[0 if j_==0 else -1]
+            ok_.append(math.hypot((p1_[0]-p2_[0])*111320*math.cos(math.radians(p1_[1])),(p1_[1]-p2_[1])*110570)<=c.get('m',2.0))
+        return bool(ok_) and any(ok_)
+    if k=='tilegap':
+        p_=os.path.join(B,'check_geometry.json')
+        TG_=json.load(open(p_,encoding='utf-8')).get('tile_gap') if os.path.exists(p_) else None
+        if not TG_:return None
+        def _es(ab_):return [e_ for e_,a_,b_ in m.execute('select id,from_node,to_node from edge') if {a_,b_}=={ab_[0],ab_[1]}]
+        g_=[TG_[f"{c['node']}|{x_}|{y_}"] for x_ in _es(c['e1']) for y_ in _es(c['e2']) if f"{c['node']}|{x_}|{y_}" in TG_]
+        return bool(g_) and min(g_)<=c.get('m',1.0)
     # 지도 타일 길이(11회차 D2): {a, b, km}. 그 두 노드 사이 현행 칸 하나가 z14 타일(rail.pmtiles·rail-osm.pmtiles)에 있고 잰 길이가 km ±0.15 안인가.
     # 컴파일이 분기점을 끼워 나눈 칸이 타일에서 빠지거나 원래 칸이 나누기 전 길이로 그려지면 어긋난다. 선형 검사 결과(check_geometry.json의 tile_km)가 없으면 판정 자료 없음
     if k=='tilelen':

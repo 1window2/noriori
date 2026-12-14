@@ -4,6 +4,8 @@
   "ja": "上野東京ライン",
   "ko": "우에노도쿄라인",
   "en": "Ueno-Tokyo Line",
+  "kana": "うえのとうきょうらいん",
+  "kana_source": "jawiki「上野東京ライン」revid 111959008: 上野東京ライン（うえのとうきょうライン）",
   "closed": false,
   "editions": [
    {
@@ -39,6 +41,8 @@
   "ja": "湘南新宿ライン",
   "ko": "쇼난신주쿠라인",
   "en": "Shonan-Shinjuku Line",
+  "kana": "しょうなんしんじゅくらいん",
+  "kana_source": "jawiki「湘南新宿ライン」revid 111820465: 湘南新宿ライン（しょうなんしんじゅくライン）",
   "closed": false,
   "editions": [
    {
@@ -267,6 +271,8 @@
   "ja": "京浜東北線",
   "ko": "케이힌토호쿠선",
   "en": "Keihin-Tohoku Line",
+  "kana": "けいひんとうほくせん",
+  "kana_source": "jawiki「京浜東北線」revid 112092407: 京浜東北線（けいひんとうほくせん）",
   "closed": false,
   "editions": [
    {
@@ -881,6 +887,8 @@
   "ja": "山手線",
   "ko": "야마노테선 일주",
   "en": "Yamanote Line (loop)",
+  "kana": "やまのてせん",
+  "kana_source": "jawiki「山手線」revid 111774144: 山手線（やまのてせん）",
   "closed": true,
   "editions": [
    {
@@ -1061,6 +1069,8 @@
   "ja": "中央快速線",
   "ko": "츄오 쾌속선",
   "en": "Chuo Rapid Line",
+  "kana": "ちゅうおうかいそくせん",
+  "kana_source": "jawiki「中央線快速」revid 112141373 본문 운전 계통 「中央快速線」. 中央線（ちゅうおうせん, 같은 문서）+快速（かいそく）, 中央・総武緩行線（ちゅうおう・そうぶかんこうせん）과 같은 꼴",
   "closed": false,
   "editions": [
    {
@@ -1239,6 +1249,8 @@
   "ja": "中央・総武緩行線",
   "ko": "츄오·소부 완행선",
   "en": "Chuo-Sobu Local Line",
+  "kana": "ちゅうおう・そうぶかんこうせん",
+  "kana_source": "jawiki「中央・総武緩行線」revid 112127885: 中央・総武緩行線（ちゅうおう・そうぶかんこうせん）",
   "closed": false,
   "editions": [
    {
@@ -1689,6 +1701,8 @@
   "ja": "埼京線",
   "ko": "사이쿄선",
   "en": "Saikyo Line",
+  "kana": "さいきょうせん",
+  "kana_source": "jawiki「埼京線」revid 112145242: 埼京線（さいきょうせん）",
   "closed": false,
   "editions": [
    {
@@ -1874,6 +1888,8 @@
   "ja": "横須賀線",
   "ko": "요코스카선",
   "en": "Yokosuka Line",
+  "kana": "よこすかせん",
+  "kana_source": "jawiki「横須賀線」revid 111890211: 横須賀線（よこすかせん）",
   "closed": false,
   "editions": [
    {
@@ -2116,6 +2132,8 @@
   "ja": "常磐線快速",
   "ko": "조반선 쾌속",
   "en": "Joban Line Rapid",
+  "kana": "じょうばんせんかいそく",
+  "kana_source": "jawiki「常磐快速線」revid 111740629 본문 운전 계통 「常磐線快速」. 常磐線（じょうばんせん, jawiki「常磐線」 첫 문장）+快速（かいそく）",
   "closed": false,
   "editions": [
    {
@@ -2189,6 +2207,8 @@
   "ja": "山形新幹線",
   "ko": "야마가타 신칸센",
   "en": "Yamagata Shinkansen",
+  "kana": "やまがたしんかんせん",
+  "kana_source": "jawiki「山形新幹線」revid 112136655: 山形新幹線（やまがたしんかんせん）",
   "closed": false,
   "editions": [
    {
@@ -2271,6 +2291,8 @@
   "ja": "秋田新幹線",
   "ko": "아키타 신칸센",
   "en": "Akita Shinkansen",
+  "kana": "あきたしんかんせん",
+  "kana_source": "jawiki「秋田新幹線」revid 111767638: 秋田新幹線（あきたしんかんせん）",
   "closed": false,
   "editions": [
    {
@@ -2364,6 +2386,8 @@
   "ja": "宇都宮線",
   "ko": "우츠노미야선",
   "en": "Utsunomiya Line",
+  "kana": "うつのみやせん",
+  "kana_source": "jawiki「宇都宮線」revid 111970050: 宇都宮線（うつのみやせん）",
   "closed": false,
   "editions": [
    {
@@ -2556,6 +2580,8 @@
   "ja": "高崎線",
   "ko": "타카사키선",
   "en": "Takasaki Line",
+  "kana": "たかさきせん",
+  "kana_source": "jawiki「高崎線」revid 111787081: 高崎線（たかさきせん）",
   "closed": false,
   "editions": [
    {
@@ -2970,6 +2996,8 @@
   "ja": "東海道線",
   "ko": "도카이도선",
   "en": "Tokaido Line",
+  "kana": "とうかいどうせん",
+  "kana_source": "jawiki「東海道本線」revid 111715960 「東海道線」(東海道本線 첫 문장 「とうかいどうほんせん」에서 本 뺀 계통 이름)",
   "closed": false,
   "editions": [
    {
@@ -3056,6 +3084,8 @@
   "ja": "総武快速線",
   "ko": "소부 쾌속선",
   "en": "Sobu Rapid Line",
+  "kana": "そうぶかいそくせん",
+  "kana_source": "jawiki「横須賀・総武快速線」revid 111716873 첫 문장 「横須賀・総武快速線（よこすか・そうぶかいそくせん）」의 総武快速線 토막",
   "closed": false,
   "editions": [
    {
@@ -3119,6 +3149,8 @@
   "ja": "常磐線各駅停車",
   "ko": "조반선 각역정차",
   "en": "Joban Line Local",
+  "kana": "じょうばんせんかくえきていしゃ",
+  "kana_source": "jawiki「常磐緩行線」revid 111740695 본문 운전 계통 「常磐線各駅停車」. 常磐線（じょうばんせん）+各駅停車（かくえきていしゃ）",
   "closed": false,
   "editions": [
    {
@@ -3220,6 +3252,8 @@
   "ja": "仙石東北ライン",
   "ko": "센세키토호쿠 라인",
   "en": "Senseki-Tohoku Line",
+  "kana": "せんせきとうほくらいん",
+  "kana_source": "jawiki「仙石東北ライン」revid 110809385: 仙石東北ライン（せんせきとうほくライン）",
   "closed": false,
   "editions": [
    {
@@ -3316,6 +3350,8 @@
   "ja": "相鉄・JR直通線",
   "ko": "소테츠·JR 직통선",
   "en": "Sotetsu-JR Link Line",
+  "kana": "そうてつ・じぇいあーるちょくつうせん",
+  "kana_source": "jawiki「相鉄・JR直通線」revid 111741009: 相鉄・JR直通線（そうてつ・ジェイアールちょくつうせん）",
   "closed": false,
   "editions": [
    {
@@ -3368,6 +3404,8 @@
   "ja": "常磐線",
   "ko": "조반선",
   "en": "Joban Line",
+  "kana": "じょうばんせん",
+  "kana_source": "jawiki「常磐線」revid 112134281: 常磐線（じょうばんせん）",
   "closed": false,
   "editions": [
    {
@@ -4954,6 +4992,8 @@
   "ja": "内房線",
   "ko": "우치보선",
   "en": "Uchibo Line",
+  "kana": "うちぼうせん",
+  "kana_source": "jawiki「内房線」revid 111741437: 内房線（うちぼうせん）",
   "closed": false,
   "editions": [
    {
@@ -5019,6 +5059,8 @@
   "ja": "東京アドベンチャーライン",
   "ko": "도쿄 어드벤처 라인",
   "en": "Tokyo Adventure Line",
+  "kana": "とうきょうあどべんちゃーらいん",
+  "kana_source": "jawiki「青梅線」revid 112011064 애칭 「東京アドベンチャーライン」(가나 표기에 읽기 없음): 東京（とうきょう）+가타카나 그대로",
   "closed": false,
   "editions": [
    {
@@ -5059,6 +5101,8 @@
   "ja": "山形線",
   "ko": "야마가타선",
   "en": "Yamagata Line",
+  "kana": "やまがたせん",
+  "kana_source": "jawiki「山形線」revid 111463087: 山形線（やまがたせん）",
   "closed": false,
   "editions": [
    {
@@ -5264,6 +5308,8 @@
   "ja": "森と水とロマンの鉄道",
   "ko": "숲과 물과 로망의 철도",
   "en": "Mori to Mizu to Roman no Tetsudo",
+  "kana": "もりとみずとろまんのてつどう",
+  "kana_source": "jawiki「磐越西線」revid 112101641 애칭 「森と水とロマンの鉄道」(읽기 표기 없음): 森（もり）と水（みず）とロマンの鉄道（てつどう）",
   "closed": false,
   "editions": [
    {
@@ -5573,6 +5619,8 @@
   "ja": "うみねこレール八戸市内線",
   "ko": "우미네코 레일 하치노헤 시내선",
   "en": "Umineko Rail Hachinohe City Line",
+  "kana": "うみねこれーるはちのへしないせん",
+  "kana_source": "jawiki「八戸線」revid 111465986 애칭 「うみねこレール八戸市内線」(읽기 표기 없음): 八戸（はちのへ, jawiki「八戸線」 첫 문장 はちのへせん）+市内線（しないせん）",
   "closed": false,
   "editions": [
    {
@@ -5608,6 +5656,8 @@
   "ja": "男鹿なまはげライン",
   "ko": "오가 나마하게 라인",
   "en": "Oga Namahage Line",
+  "kana": "おがなまはげらいん",
+  "kana_source": "jawiki「男鹿線」revid 111472987 애칭 「男鹿なまはげライン」(읽기 표기 없음): 男鹿（おが, jawiki「男鹿線」 첫 문장 おがせん）+가나 그대로",
   "closed": false,
   "editions": [
    {
@@ -5723,6 +5773,8 @@
   "ja": "フルーツライン",
   "ko": "프루츠 라인",
   "en": "Fruit Line",
+  "kana": "ふるーつらいん",
+  "kana_source": "애칭 「フルーツライン」(JR東日本 左沢線 愛称, jawiki「左沢線」): 가타카나 그대로를 히라가나로",
   "closed": false,
   "editions": [
    {
@@ -5833,6 +5885,8 @@
   "ja": "上越新幹線",
   "ko": "조에츠 신칸센",
   "en": "Joetsu Shinkansen",
+  "kana": "じょうえつしんかんせん",
+  "kana_source": "jawiki「上越新幹線」revid 111767708: 上越新幹線（じょうえつしんかんせん）",
   "closed": false,
   "editions": [
    {
@@ -5945,6 +5999,8 @@
   "ja": "北陸新幹線",
   "ko": "호쿠리쿠 신칸센",
   "en": "Hokuriku Shinkansen",
+  "kana": "ほくりくしんかんせん",
+  "kana_source": "jawiki「北陸新幹線」revid 111905196: 北陸新幹線（ほくりくしんかんせん）",
   "closed": false,
   "editions": [
    {
@@ -6053,6 +6109,8 @@
   "ja": "長野新幹線",
   "ko": "나가노 신칸센",
   "en": "Nagano Shinkansen",
+  "kana": "ながのしんかんせん",
+  "kana_source": "jawiki「長野新幹線」revid 111124433: 長野新幹線（ながのしんかんせん）",
   "closed": false,
   "editions": [
    {
@@ -6155,6 +6213,8 @@
   "ja": "中央東線",
   "ko": "츄오토선",
   "en": "Chuo East Line",
+  "kana": "ちゅうおうとうせん",
+  "kana_source": "jawiki「中央本線」revid 112011513: 中央東線（ちゅうおうとうせん）",
   "closed": false,
   "editions": [
    {
@@ -7238,6 +7298,8 @@
   "ja": "JR京都線",
   "ko": "JR 교토선",
   "en": "JR Kyoto Line",
+  "kana": "じぇいあーるきょうとせん",
+  "kana_source": "jawiki「JR京都線」revid 112063982: JR京都線（ジェイアールきょうとせん）",
   "closed": false,
   "editions": [
    {
@@ -7282,6 +7344,8 @@
   "ja": "JR神戸線",
   "ko": "JR 고베선",
   "en": "JR Kobe Line",
+  "kana": "じぇいあーるこうべせん",
+  "kana_source": "jawiki「JR神戸線」revid 111989772: JR神戸線（ジェイアールこうべせん）",
   "closed": false,
   "editions": [
    {
@@ -7353,6 +7417,8 @@
   "ja": "琵琶湖線",
   "ko": "비와코선",
   "en": "Biwako Line",
+  "kana": "びわこせん",
+  "kana_source": "jawiki「琵琶湖線」revid 112124767: 琵琶湖線（びわこせん）",
   "closed": false,
   "editions": [
    {
@@ -7408,6 +7474,8 @@
   "ja": "大阪環状線",
   "ko": "오사카 순환선 일주",
   "en": "Osaka Loop Line",
+  "kana": "おおさかかんじょうせん",
+  "kana_source": "jawiki「大阪環状線」revid 111466819: 大阪環状線（おおさかかんじょうせん）",
   "closed": true,
   "editions": [
    {
@@ -7458,6 +7526,8 @@
   "ja": "JR宝塚線",
   "ko": "JR 다카라즈카선",
   "en": "JR Takarazuka Line",
+  "kana": "じぇいあーるたからづかせん",
+  "kana_source": "jawiki「福知山線」revid 112114891: 「JR宝塚線」（ジェイアールたからづかせん）",
   "closed": false,
   "editions": [
    {
@@ -7514,6 +7584,8 @@
   "ja": "嵯峨野線",
   "ko": "사가노선",
   "en": "Sagano Line",
+  "kana": "さがのせん",
+  "kana_source": "jawiki「嵯峨野線」revid 111056075: 嵯峨野線（さがのせん）",
   "closed": false,
   "editions": [
    {
@@ -7559,6 +7631,8 @@
   "ja": "大和路線",
   "ko": "야마토지선",
   "en": "Yamatoji Line",
+  "kana": "やまとじせん",
+  "kana_source": "jawiki「大和路線」revid 111021091: 大和路線（やまとじせん）",
   "closed": false,
   "editions": [
    {
@@ -7648,6 +7722,8 @@
   "ja": "湖西線（京都–近江塩津）",
   "ko": "고세이선 (교토 직통)",
   "en": "Kosei Line (Kyoto–Omi-Shiotsu)",
+  "kana": "こせいせん",
+  "kana_source": "jawiki「湖西線」revid 111985107: 湖西線（こせいせん）. 표시 이름의 괄호는 구간 구별이라 읽지 않음(京都丹後鉄道（WILLER TRAINS）와 같은 꼴)",
   "closed": false,
   "editions": [
    {
@@ -7701,6 +7777,8 @@
   "ja": "奈良線（京都–奈良）",
   "ko": "나라선 (나라 직통)",
   "en": "Nara Line (Kyoto–Nara)",
+  "kana": "ならせん",
+  "kana_source": "jawiki「奈良線」revid 112090302: 奈良線（ならせん）. 표시 이름의 괄호는 구간 구별이라 읽지 않음(京都丹後鉄道（WILLER TRAINS）와 같은 꼴)",
   "closed": false,
   "editions": [
    {
@@ -7754,6 +7832,8 @@
   "ja": "おおさか東線（大阪–久宝寺）",
   "ko": "오사카히가시선 (오사카 직통)",
   "en": "Osaka Higashi Line (Osaka–Kyuhoji)",
+  "kana": "おおさかひがしせん",
+  "kana_source": "jawiki「おおさか東線」revid 110987726: おおさか東線（おおさかひがしせん）. 표시 이름의 괄호는 구간 구별이라 읽지 않음(京都丹後鉄道（WILLER TRAINS）와 같은 꼴)",
   "closed": false,
   "editions": [
    {
@@ -7800,6 +7880,8 @@
   "ja": "瀬戸大橋線",
   "ko": "세토오하시선",
   "en": "Seto-Ohashi Line",
+  "kana": "せとおおはしせん",
+  "kana_source": "jawiki「瀬戸大橋線」revid 111540292: 瀬戸大橋線（せとおおはしせん）",
   "closed": false,
   "editions": [
    {
@@ -7902,6 +7984,8 @@
   "ja": "きのくに線",
   "ko": "기노쿠니선",
   "en": "Kinokuni Line",
+  "kana": "きのくにせん",
+  "kana_source": "jawiki「紀勢本線」revid 112145432 애칭 「きのくに線」: 가나 그대로",
   "closed": false,
   "editions": [
    {
@@ -7983,6 +8067,8 @@
   "ja": "羽衣線",
   "ko": "하고로모선",
   "en": "Hagoromo Line",
+  "kana": "はごろもせん",
+  "kana_source": "jawiki「阪和線」revid 111868489 통칭 「羽衣線」: 東羽衣（ひがしはごろも） 역 읽기의 羽衣（はごろも）+線",
   "closed": false,
   "editions": [
    {
@@ -8011,6 +8097,8 @@
   "ja": "中央西線",
   "ko": "츄오사이선",
   "en": "Chuo West Line",
+  "kana": "ちゅうおうさいせん",
+  "kana_source": "jawiki「中央本線」revid 112011513: 中央西線（ちゅうおうさいせん）",
   "closed": false,
   "editions": [
    {
@@ -8496,6 +8584,8 @@
   "ja": "福北ゆたか線",
   "ko": "후쿠호쿠유타카선",
   "en": "Fukuhoku Yutaka Line",
+  "kana": "ふくほくゆたかせん",
+  "kana_source": "jawiki「福北ゆたか線」revid 110323714: 福北ゆたか線（ふくほくゆたかせん）",
   "closed": false,
   "editions": [
    {
@@ -8567,6 +8657,8 @@
   "ja": "若松線",
   "ko": "와카마쓰선",
   "en": "Wakamatsu Line",
+  "kana": "わかまつせん",
+  "kana_source": "jawiki「筑豊本線」revid 111885292: 「若松線」（わかまつせん）",
   "closed": false,
   "editions": [
    {
@@ -8599,6 +8691,8 @@
   "ja": "原田線",
   "ko": "하루다선",
   "en": "Haruda Line",
+  "kana": "はるだせん",
+  "kana_source": "jawiki「筑豊本線」revid 111885292: 「原田線」（はるだせん）",
   "closed": false,
   "editions": [
    {
@@ -8630,6 +8724,8 @@
   "ja": "海の中道線",
   "ko": "우미노나카미치선",
   "en": "Uminonakamichi Line",
+  "kana": "うみのなかみちせん",
+  "kana_source": "jawiki「香椎線」revid 111001445: 「海の中道線」（うみのなかみちせん）",
   "closed": false,
   "editions": [
    {
@@ -8662,6 +8758,8 @@
   "ja": "えびの高原線",
   "ko": "에비노고겐선",
   "en": "Ebino Kogen Line",
+  "kana": "えびのこうげんせん",
+  "kana_source": "jawiki「えびの高原線」revid 99540856: えびの高原線（えびのこうげんせん）",
   "closed": false,
   "editions": [
    {
@@ -8730,6 +8828,8 @@
   "ja": "空港線（宮崎–宮崎空港）",
   "ko": "공항선 (미야자키–미야자키 공항)",
   "en": "Airport Line (Miyazaki)",
+  "kana": "くうこうせん",
+  "kana_source": "jawiki「空港線」revid 108772968: 空港線（くうこうせん）. 표시 이름의 괄호는 구간 구별이라 읽지 않음(京都丹後鉄道（WILLER TRAINS）와 같은 꼴)",
   "closed": false,
   "editions": [
    {
@@ -8771,6 +8871,8 @@
   "ja": "愛ある伊予灘線",
   "ko": "아이아루 이요나다선",
   "en": "Ai-aru Iyonada Line",
+  "kana": "あいあるいよなだせん",
+  "kana_source": "jawiki「予讃線」revid 111002174 애칭 「愛ある伊予灘線」(읽기 표기 없음): 愛（あい）ある伊予灘（いよなだ）線",
   "closed": false,
   "editions": [
    {
@@ -8811,6 +8913,8 @@
   "ja": "花咲線",
   "ko": "하나사키선",
   "en": "Hanasaki Line",
+  "kana": "はなさきせん",
+  "kana_source": "jawiki「根室本線」revid 111795994: 「花咲線」（はなさきせん）",
   "closed": false,
   "editions": [
    {
@@ -8859,6 +8963,8 @@
   "ja": "宮舞線",
   "ko": "미야마이선",
   "en": "Miyamai Line",
+  "kana": "みやまいせん",
+  "kana_source": "jawiki「京都丹後鉄道宮舞線」revid 109143903: 宮舞線（みやまいせん）",
   "closed": false,
   "editions": [
    {
@@ -8893,6 +8999,8 @@
   "ja": "宮豊線",
   "ko": "미야토요선",
   "en": "Miyatoyo Line",
+  "kana": "みやとよせん",
+  "kana_source": "jawiki「京都丹後鉄道宮豊線」revid 109630014: 宮豊線（みやとよせん）",
   "closed": false,
   "editions": [
    {
@@ -8932,6 +9040,8 @@
   "ja": "阪急京都線",
   "ko": "한큐 교토선",
   "en": "Hankyu Kyoto Line",
+  "kana": "はんきゅうきょうとせん",
+  "kana_source": "jawiki「阪急京都本線」revid 111982073 「阪急京都線」: 阪急（はんきゅう）+京都線（きょうとせん）, 노선 阪急京都本線 읽기에서 本 뺀 계통 이름",
   "closed": false,
   "editions": [
    {
@@ -9035,6 +9145,8 @@
   "ja": "近鉄奈良線",
   "ko": "긴테쓰 나라선",
   "en": "Kintetsu Nara Line",
+  "kana": "きんてつならせん",
+  "kana_source": "jawiki「近鉄奈良線」revid 111820007; 노선 읽기 kana_fix line:l_nara_line_kintetsu 近鉄奈良線 きんてつならせん",
   "closed": false,
   "editions": [
    {
@@ -9186,6 +9298,8 @@
   "ja": "東武スカイツリーライン",
   "ko": "도부 스카이트리 라인",
   "en": "Tobu Skytree Line",
+  "kana": "とうぶすかいつりーらいん",
+  "kana_source": "jawiki「東武伊勢崎線」revid 111771167: 「東武スカイツリーライン」（とうぶスカイツリーライン）",
   "closed": false,
   "editions": [
    {
@@ -9241,6 +9355,8 @@
   "ja": "東武スカイツリーライン（押上–東武動物公園）",
   "ko": "도부 스카이트리 라인 (오시아게 발착)",
   "en": "Tobu Skytree Line (Oshiage–Tobu-Dobutsu-Koen)",
+  "kana": "とうぶすかいつりーらいん",
+  "kana_source": "jawiki「東武伊勢崎線」revid 111771167: 「東武スカイツリーライン」（とうぶスカイツリーライン）. 표시 이름의 괄호는 구간 구별이라 읽지 않음",
   "closed": false,
   "editions": [
    {
@@ -9288,6 +9404,8 @@
   "ja": "京阪本線・鴨東線",
   "ko": "게이한 본선·오토선",
   "en": "Keihan Main Line / Oto Line",
+  "kana": "けいはんほんせん・おうとうせん",
+  "kana_source": "京阪本線（けいはんほんせん, jawiki「京阪本線」 첫 문장）・鴨東線（おうとうせん, jawiki「京阪鴨東線」 첫 문장）. 두 노선을 「・」로 이은 이름",
   "closed": false,
   "editions": [
    {
@@ -9363,6 +9481,8 @@
   "ja": "南海高野線",
   "ko": "난카이 고야선",
   "en": "Nankai Koya Line",
+  "kana": "なんかいこうやせん",
+  "kana_source": "jawiki「南海高野線」revid 111835359 「南海高野線」: 南海（なんかい）+高野線（こうやせん, 같은 문서 첫 문장）",
   "closed": false,
   "editions": [
    {
@@ -9438,6 +9558,8 @@
   "ja": "汐見橋線",
   "ko": "시오미바시선",
   "en": "Shiomibashi Line",
+  "kana": "しおみばしせん",
+  "kana_source": "jawiki「南海高野線」revid 111835359: 汐見橋線（しおみばしせん）",
   "closed": false,
   "editions": [
    {
@@ -9470,6 +9592,8 @@
   "ja": "東急目黒線",
   "ko": "도큐 메구로선",
   "en": "Tokyu Meguro Line",
+  "kana": "とうきゅうめぐろせん",
+  "kana_source": "jawiki「東急目黒線」revid 111727228 「東急目黒線」: 東急（とうきゅう）+目黒線（めぐろせん, 같은 문서 첫 문장）",
   "closed": false,
   "editions": [
    {
@@ -9549,6 +9673,8 @@
   "ja": "東急大井町線",
   "ko": "도큐 오이마치선",
   "en": "Tokyu Oimachi Line",
+  "kana": "とうきゅうおおいまちせん",
+  "kana_source": "jawiki「東急大井町線」revid 112046946 「東急大井町線」: 東急（とうきゅう）+大井町線（おおいまちせん, 같은 문서 첫 문장）",
   "closed": false,
   "editions": [
    {
@@ -9598,6 +9724,8 @@
   "ja": "東京メトロ副都心線",
   "ko": "도쿄 메트로 후쿠토신선",
   "en": "Tokyo Metro Fukutoshin Line",
+  "kana": "とうきょうめとろふくとしんせん",
+  "kana_source": "jawiki「東京メトロ副都心線」revid 111784628 「東京メトロ副都心線」: 東京メトロ（とうきょうメトロ）+副都心線（ふくとしんせん, 같은 문서 첫 문장）",
   "closed": false,
   "editions": [
    {
@@ -9646,6 +9774,8 @@
   "ja": "ブルーライン",
   "ko": "블루 라인",
   "en": "Blue Line (Yokohama)",
+  "kana": "ぶるーらいん",
+  "kana_source": "jawiki「ブルーライン」revid 111440502 「ブルーライン」: 가타카나 그대로를 히라가나로",
   "closed": false,
   "editions": [
    {
@@ -9712,6 +9842,8 @@
   "ja": "西神・山手線",
   "ko": "세이신·야마테선",
   "en": "Seishin-Yamate Line",
+  "kana": "せいしん・やまてせん",
+  "kana_source": "jawiki「神戸市営地下鉄西神・山手線」revid 111504974: 西神・山手線（せいしん・やまてせん）",
   "closed": false,
   "editions": [
    {
@@ -9855,6 +9987,8 @@
   "ja": "名港線",
   "ko": "메이코선",
   "en": "Meiko Line",
+  "kana": "めいこうせん",
+  "kana_source": "jawiki「名古屋市営地下鉄名港線」revid 110696245: 名港線（めいこうせん）",
   "closed": false,
   "editions": [
    {
@@ -9888,6 +10022,8 @@
   "ja": "名城線",
   "ko": "메이조선 순환",
   "en": "Meijo Line (loop)",
+  "kana": "めいじょうせん",
+  "kana_source": "jawiki「名古屋市営地下鉄名城線」revid 111699519: 名城線（めいじょうせん）",
   "closed": true,
   "editions": [
    {
@@ -9947,6 +10083,8 @@
   "ja": "京王新線",
   "ko": "게이오 신선",
   "en": "Keio New Line",
+  "kana": "けいおうしんせん",
+  "kana_source": "jawiki「京王新線」revid 112052982: 京王新線（けいおうしんせん）",
   "closed": false,
   "editions": [
    {
@@ -9979,6 +10117,8 @@
   "ja": "彦根・多賀大社線",
   "ko": "히코네·다가타이샤선",
   "en": "Hikone-Tagataisha Line",
+  "kana": "ひこね・たがたいしゃせん",
+  "kana_source": "jawiki「彦根・多賀大社線」revid 79368406: 彦根・多賀大社線（ひこね・たがたいしゃせん）",
   "closed": false,
   "editions": [
    {
@@ -10021,6 +10161,8 @@
   "ja": "湖東近江路線",
   "ko": "고토오미지선",
   "en": "Koto Omiji Line",
+  "kana": "ことうおうみじせん",
+  "kana_source": "jawiki「近江鉄道本線」revid 111771648 애칭 「湖東近江路線」(읽기 표기 없음): 湖東（ことう）近江路（おうみじ）線. 近江（おうみ）는 kana_fix operator:o_ohmi_railway おうみてつどう",
   "closed": false,
   "editions": [
    {
@@ -10055,6 +10197,8 @@
   "ja": "水口・蒲生野線",
   "ko": "미나쿠치·가모노선",
   "en": "Minakuchi-Gamono Line",
+  "kana": "みなくち・がもうのせん",
+  "kana_source": "jawiki「近江鉄道本線」revid 111771648 애칭 「水口・蒲生野線」(읽기 표기 없음): 水口（みなくち）・蒲生野（がもうの）線",
   "closed": false,
   "editions": [
    {
@@ -10095,6 +10239,8 @@
   "ja": "富士急行線",
   "ko": "후지큐코선",
   "en": "Fujikyuko Line",
+  "kana": "ふじきゅうこうせん",
+  "kana_source": "jawiki「富士山麓電気鉄道富士急行線」revid 111485365: 富士急行線（ふじきゅうこうせん）",
   "closed": false,
   "editions": [
    {
@@ -10144,6 +10290,8 @@
   "ja": "万葉線",
   "ko": "만요선",
   "en": "Manyo Line",
+  "kana": "まんようせん",
+  "kana_source": "jawiki「万葉線」revid 111306973: 万葉線（まんようせん）",
   "closed": false,
   "editions": [
    {
@@ -10248,6 +10396,8 @@
   "ja": "長崎電気軌道1号系統",
   "ko": "나가사키 전기궤도 1호 계통",
   "en": "Nagasaki Tram Route 1",
+  "kana": "ながさきでんききどう1ごうけいとう",
+  "kana_source": "jawiki「長崎電気軌道1号系統」revid 108079199 첫 문장 「1号系統」（1ごうけいとう）+사업자 읽기 kana_fix operator:o_nagasaki_electric_tramway ながさきでんききどう",
   "closed": false,
   "editions": [
    {
@@ -10307,6 +10457,8 @@
   "ja": "長崎電気軌道2号系統",
   "ko": "나가사키 전기궤도 2호 계통",
   "en": "Nagasaki Tram Route 2",
+  "kana": "ながさきでんききどう2ごうけいとう",
+  "kana_source": "jawiki「長崎電気軌道2号系統」revid 111916484 첫 문장 「2号系統」（2ごうけいとう）+사업자 읽기 kana_fix operator:o_nagasaki_electric_tramway ながさきでんききどう",
   "closed": false,
   "editions": [
    {
@@ -10375,6 +10527,8 @@
   "ja": "長崎電気軌道3号系統",
   "ko": "나가사키 전기궤도 3호 계통",
   "en": "Nagasaki Tram Route 3",
+  "kana": "ながさきでんききどう3ごうけいとう",
+  "kana_source": "jawiki「長崎電気軌道3号系統」revid 108079209 첫 문장 「3号系統」（3ごうけいとう）+사업자 읽기 kana_fix operator:o_nagasaki_electric_tramway ながさきでんききどう. 3号系統 문서 첫 문장은 「3けいとう」라 다른 系統 문서 꼴(ごうけいとう)을 따름",
   "closed": false,
   "editions": [
    {
@@ -10442,6 +10596,8 @@
   "ja": "長崎電気軌道4号系統",
   "ko": "나가사키 전기궤도 4호 계통",
   "en": "Nagasaki Tram Route 4",
+  "kana": "ながさきでんききどう4ごうけいとう",
+  "kana_source": "jawiki「長崎電気軌道4号系統」revid 108284338 첫 문장 「4号系統」（4ごうけいとう）+사업자 읽기 kana_fix operator:o_nagasaki_electric_tramway ながさきでんききどう",
   "closed": false,
   "editions": [
    {
@@ -10485,6 +10641,8 @@
   "ja": "長崎電気軌道5号系統",
   "ko": "나가사키 전기궤도 5호 계통",
   "en": "Nagasaki Tram Route 5",
+  "kana": "ながさきでんききどう5ごうけいとう",
+  "kana_source": "jawiki「長崎電気軌道5号系統」revid 105257196 첫 문장 「5号系統」（5ごうけいとう）+사업자 읽기 kana_fix operator:o_nagasaki_electric_tramway ながさきでんききどう",
   "closed": false,
   "editions": [
    {
@@ -10535,6 +10693,8 @@
   "ja": "熊本市電A系統",
   "ko": "구마모토 시전 A계통",
   "en": "Kumamoto Tram Route A",
+  "kana": "くまもとしでんAけいとう",
+  "kana_source": "jawiki「熊本市電A系統」revid 104407787 첫 문장 （くまもとしでんAけいとう）",
   "closed": false,
   "editions": [
    {
@@ -10602,6 +10762,8 @@
   "ja": "熊本市電B系統",
   "ko": "구마모토 시전 B계통",
   "en": "Kumamoto Tram Route B",
+  "kana": "くまもとしでんBけいとう",
+  "kana_source": "jawiki「熊本市電B系統」revid 104407724 첫 문장 （くまもとしでんBけいとう）",
   "closed": false,
   "editions": [
    {
@@ -10671,6 +10833,8 @@
   "ja": "鹿児島市電1系統",
   "ko": "가고시마 시전 1계통",
   "en": "Kagoshima Tram Route 1",
+  "kana": "かごしましでん1けいとう",
+  "kana_source": "jawiki「鹿児島市電1系統」revid 109768521 첫 문장 （かごしましでん1けいとう）",
   "closed": false,
   "editions": [
    {
@@ -10726,6 +10890,8 @@
   "ja": "鹿児島市電2系統",
   "ko": "가고시마 시전 2계통",
   "en": "Kagoshima Tram Route 2",
+  "kana": "かごしましでん2けいとう",
+  "kana_source": "jawiki「鹿児島市電2系統」revid 109909111 첫 문장 （かごしましでん2けいとう）",
   "closed": false,
   "editions": [
    {
@@ -10782,6 +10948,8 @@
   "ja": "函館市電2系統",
   "ko": "하코다테 시전 2계통",
   "en": "Hakodate Tram Route 2",
+  "kana": "はこだてしでん2けいとう",
+  "kana_source": "函館市電（はこだてしでん, kana_fix 函館市電 노선 행）+2系統. 숫자는 같은 꼴 문서(jawiki「鹿児島市電1系統」 첫 문장 かごしましでん1けいとう)대로 숫자 그대로",
   "closed": false,
   "editions": [
    {
@@ -10847,6 +11015,8 @@
   "ja": "函館市電5系統",
   "ko": "하코다테 시전 5계통",
   "en": "Hakodate Tram Route 5",
+  "kana": "はこだてしでん5けいとう",
+  "kana_source": "函館市電（はこだてしでん, kana_fix 函館市電 노선 행）+5系統. 숫자는 같은 꼴 문서(jawiki「鹿児島市電1系統」 첫 문장 かごしましでん1けいとう)대로 숫자 그대로",
   "closed": false,
   "editions": [
    {
@@ -10907,6 +11077,8 @@
   "ja": "清輝橋線（岡山駅前–清輝橋）",
   "ko": "세이키바시선 (오카야마역 앞 직통)",
   "en": "Seikibashi Line (Okayama-Ekimae–Seikibashi)",
+  "kana": "せいきばしせん",
+  "kana_source": "jawiki「岡山電気軌道清輝橋線」revid 112137065: 清輝橋線（せいきばしせん）. 표시 이름의 괄호는 구간 구별이라 읽지 않음(京都丹後鉄道（WILLER TRAINS）와 같은 꼴)",
   "closed": false,
   "editions": [
    {
@@ -10948,6 +11120,8 @@
   "ja": "札幌市電",
   "ko": "삿포로 시전",
   "en": "Sapporo Streetcar",
+  "kana": "さっぽろしでん",
+  "kana_source": "jawiki「札幌市電」revid 111804737: 札幌市電（さっぽろしでん）",
   "closed": true,
   "editions": [
    {
@@ -11014,6 +11188,8 @@
   "ja": "とさでん交通 桟橋線",
   "ko": "토사덴 교통 잔교선",
   "en": "Tosaden Kotsu Sambashi Line (Kochi-Ekimae)",
+  "kana": "とさでんこうつう さんばしせん",
+  "kana_source": "とさでん交通（とさでんこうつう）+桟橋線（さんばしせん, jawiki「とさでん交通桟橋線」 첫 문장）. 표시 이름의 빈칸 그대로",
   "closed": false,
   "editions": [
    {

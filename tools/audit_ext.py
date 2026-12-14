@@ -914,10 +914,12 @@ _EN={r[0]:(r[1],r[2]) for r in m.execute('select id,from_node,to_node from edge'
 _REDGE=collections.defaultdict(set)
 for r_,e_ in m.execute('select route_id,edge_id from route_edge'):_REDGE[r_].add(e_)
 def _gdir(e,x):
-    """칸 e를 노드 x에서 나갈 때 시작 방향(300 m, 짧으면 칸의 45%). 선형이 없으면 이웃 노드 좌표"""
+    """칸 e를 노드 x에서 나갈 때 시작 방향(300 m, 짧으면 칸의 45%). 선형이 없으면 이웃 노드 좌표.
+    선형은 앞 노드에서 뒤 노드로 그려져 있으므로 x가 뒤 노드면 뒤집는다. 전에는 노드 좌표에 가까운 끝을 x 쪽으로 봐서, 역 좌표가 칸 가운데쯤 있으면
+    (電鉄富山駅・エスタ前: 칸 끝이 분기점 합류로 13 m 옮겨진 뒤) 방향을 거꾸로 재어 각이 3도로 나왔다 (11회차 1차 동결 재계산 F2)"""
     a,b=_EN[e];y=b if a==x else a;cs=_GEO.get(e)
     if cs and len(cs)>=2 and x in pos:
-        px=pos[x];rev=(cs[-1][0]-px[1])**2+(cs[-1][1]-px[0])**2<(cs[0][0]-px[1])**2+(cs[0][1]-px[0])**2
+        rev=(b==x and a!=x)
         c=cs[::-1] if rev else cs;cl=math.cos(math.radians(c[0][1]))
         mv=lambda p,q:((q[1]-p[1])*111320,(q[0]-p[0])*111320*cl)
         tot=sum(math.hypot(*mv(p,q)) for p,q in zip(c,c[1:]));lim=min(300,.45*tot);acc=0;tg=c[-1]

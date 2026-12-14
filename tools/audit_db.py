@@ -3633,6 +3633,13 @@ for r_ in n.execute("select entity_id,lang,text,line_id,valid_from,valid_to from
     _g238[(r_[0],r_[3],r_[4],r_[5])][r_[1]]=bool(_OM238[r_[1]].search(r_[2] or ''))
 rows=[(k_[0],k_[1],k_[2],k_[3],v_) for k_,v_ in _g238.items() if len(v_)==3 and len(set(v_.values()))>1]
 put('K238b 같은 노드·노선·기간 이름의 옛 표식이 언어마다 다름',rows,30)
+# K239 운행 계통 일본어 이름 행에 읽기가 없음 (11회차 1차 동결 재계산 F3: 89행 모두 비어 さいきょう·しょうなんしんじゅく로 埼京線·湘南新宿ライン을 못 찾음).
+# 읽기는 정의(data/overrides/services.json)의 kana·kana_source다. 기간 붙은 옛 안내 이름(長野行新幹線)은 찾기 별칭이 읽기(service_aliases.json kana)를 가져야 한다
+_ska=collections.defaultdict(set)
+for x_,v_ in OVR('service_aliases.json').items():
+    if isinstance(v_,dict) and v_.get('kana'):_ska[v_.get('service')].add(x_)
+rows=[('service',r_[0],r_[1],r_[2]) for r_ in n.execute("select entity_id,text,valid_from from name where entity_type='service' and lang='ja' and (kana is null or kana='')") if not (r_[2] and r_[1] in _ska.get(r_[0],()))]
+put('K239 운행 계통 일본어 이름에 읽기 없음(services.json kana)',rows,30)
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]
