@@ -3566,6 +3566,8 @@
 - {"entity_type": "node", "id": "n_itaya_old", "lang": "ja", "text": "板谷【旧】", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_toge_old", "lang": "ja", "text": "峠", "kind": "moved"}
 - {"entity_type": "node", "id": "n_toge_old", "lang": "ja", "text": "峠【旧】", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_osawa_ou_main_old", "lang": "ja", "text": "大沢", "kind": "moved"}
+- {"entity_type": "node", "id": "n_osawa_ou_main_old", "lang": "ja", "text": "大沢【旧】", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_sekiyama_old", "lang": "ja", "text": "関山", "kind": "moved"}
 - {"entity_type": "node", "id": "n_sekiyama_old", "lang": "ja", "text": "関山【旧】", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_kokura_old", "lang": "ja", "text": "小倉", "kind": "moved"}

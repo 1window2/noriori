@@ -1525,6 +1525,7 @@
 - {"id": "n_toge", "kind": "station", "group": "g_toge", "pref": "6"}
 - {"id": "n_toge_old", "kind": "station", "group": "g_toge", "pref": "6", "export_name": "峠【旧】"}
 - {"id": "n_osawa_ou_main", "kind": "station", "group": "g_osawa_ou_main", "pref": "6"}
+- {"id": "n_osawa_ou_main_old", "kind": "station", "group": "g_osawa_ou_main", "pref": "6", "export_name": "大沢【旧】"}
 - {"id": "n_sekine", "kind": "station", "group": "g_sekine", "pref": "6"}
 - {"id": "n_yonezawa", "kind": "station", "group": "g_yonezawa", "pref": "6"}
 - {"id": "n_oitama", "kind": "station", "group": "g_oitama", "pref": "6"}

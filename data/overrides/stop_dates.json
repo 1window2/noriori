@@ -1515,7 +1515,7 @@ null
 "1945-06-01"
 ],
 "r_nankai_main_line|n_ryujin": [
-"1897-10-01",
+"1912-12-20",
 "1955-04-21"
 ],
 "r_nankai_main_line|n_shin_imamiya_nankai": [
@@ -1948,7 +1948,8 @@ null
 "1953-07-15",
 null
 ],
-"r_ou_main_line|n_osawa_ou_main": [["1906-12-25", "2023-01-10"], ["2023-03-27", "2024-01-10"], ["2024-03-27", null]],
+"r_ou_main_line|n_osawa_ou_main_old": ["1906-12-25", "1990-09-01"],
+"r_ou_main_line|n_osawa_ou_main": [["1990-09-01", "2023-01-10"], ["2023-03-27", "2024-01-10"], ["2024-03-27", null]],
 "r_kyoto_line|n_kintetsu_tambabashi": [
 [
 "1928-11-15",

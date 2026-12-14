@@ -1600,6 +1600,8 @@
 - {"date": "1990-09-01", "type": "close_stop", "route": "r_ou_main_line", "node": "n_toge_old", "source": "wikipedia"}
 - {"date": "1899-08-01", "type": "open_stop", "route": "r_ou_main_line", "node": "n_toge_old", "source": "wikipedia"}
 - {"date": "1906-12-25", "type": "open_stop", "route": "r_ou_main_line", "node": "n_osawa_ou_main", "source": "wikipedia"}
+- {"date": "1990-09-01", "type": "close_stop", "route": "r_ou_main_line", "node": "n_osawa_ou_main_old", "source": "wikipedia"}
+- {"date": "1906-12-25", "type": "open_stop", "route": "r_ou_main_line", "node": "n_osawa_ou_main_old", "source": "wikipedia"}
 - {"date": "1917-12-20", "type": "open_stop", "route": "r_ou_main_line", "node": "n_oitama", "source": "wikipedia"}
 - {"date": "1903-11-03", "type": "open_stop", "route": "r_ou_main_line", "node": "n_nakagawa", "source": "wikipedia"}
 - {"date": "1952-11-15", "type": "open_stop", "route": "r_ou_main_line", "node": "n_uzen_nakayama", "source": "wikipedia"}

@@ -203,6 +203,7 @@
 - {"id": "hub_akaiwa", "nodes": ["n_akaiwa", "n_akaiwa_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_itaya", "nodes": ["n_itaya", "n_itaya_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_toge", "nodes": ["n_toge", "n_toge_old"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_osawa_ou_main", "nodes": ["n_osawa_ou_main", "n_osawa_ou_main_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_oishida", "nodes": ["n_oishida", "n_oishida_obanazawa"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_yuzawa", "nodes": ["n_yuzawa", "n_yuzawa_ugo_kotsu"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_akita", "nodes": ["n_akita", "n_akita_ekimae"], "source": ["station_database", "proximity_300m"], "verified": false}

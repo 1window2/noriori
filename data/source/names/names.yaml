@@ -4580,6 +4580,9 @@
 - {"entity_type": "node", "id": "n_osawa_ou_main", "lang": "ja", "text": "大沢", "kana": "おおさわ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_osawa_ou_main", "lang": "ko", "text": "오사와", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_osawa_ou_main", "lang": "en", "text": "Osawa", "source": "wikidata"}
+- {"entity_type": "node", "id": "n_osawa_ou_main_old", "lang": "ja", "text": "大沢（旧）", "kana": "おおさわ", "source": "wikipedia", "reading_source": "auto:station_db"}
+- {"entity_type": "node", "id": "n_osawa_ou_main_old", "lang": "ko", "text": "오사와(구)", "source": "namuwiki", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_osawa_ou_main_old", "lang": "en", "text": "Osawa (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_sekine", "lang": "ja", "text": "関根", "kana": "せきね", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_sekine", "lang": "ko", "text": "세키네", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_sekine", "lang": "en", "text": "Sekine", "source": "official"}
