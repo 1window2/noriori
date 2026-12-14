@@ -501,7 +501,7 @@
     },
     "gsi": {
       "name": "GSI Vector Tiles and Optimised Vector Tiles (Geospatial Information Authority of Japan)",
-      "use": "Track shapes of current sections in major metropolitan areas, part of the track shapes around Tabata",
+      "use": "Track shapes of current sections, part of the track shapes around Tabata",
       "terms": "GSI Content Terms of Use (Public Data License 1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成"
     },
     "stationDatabase": {

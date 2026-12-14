@@ -2229,8 +2229,8 @@ class Translations$sources$gsi$ko {
 	/// ko: '国土地理院 ベクトルタイル・最適化ベクトルタイル'
 	String get name => '国土地理院 ベクトルタイル・最適化ベクトルタイル';
 
-	/// ko: '대도시권 현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부'
-	String get use => '대도시권 현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부';
+	/// ko: '현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부'
+	String get use => '현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부';
 
 	/// ko: '国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成'
 	String get terms => '国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成';
@@ -2804,7 +2804,7 @@ extension on Translations {
 			'sources.n03.use' => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.gsi.name' => '国土地理院 ベクトルタイル・最適化ベクトルタイル',
-			'sources.gsi.use' => '대도시권 현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부',
+			'sources.gsi.use' => '현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부',
 			'sources.gsi.terms' => '国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成',
 			'sources.stationDatabase.name' => 'station_database',
 			'sources.stationDatabase.use' => '역 목록과 좌표',

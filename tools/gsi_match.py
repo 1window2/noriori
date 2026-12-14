@@ -25,10 +25,31 @@ AUX_SD={'側線','非表示'}
 # 2차 패스에서 다른 소속으로 더 허용하는 종류 (측선·삭도 제외)
 ALL_RT={'JR','JR以外','地下鉄','路面','特殊鉄道'}
 def kxy(lat):return 111.32*math.cos(math.radians(lat)),110.57
-def tile_of(lon,lat):
-    n=2**Z;x=int((lon+180)/360*n)
-    y=int((1-math.asinh(math.tan(math.radians(lat)))/math.pi)/2*n)
-    return x,y
+# z16 타일 범위: 선분에서 buf m(지역 웹 메르카토르 미터, 정확한 유클리드 거리) 안에 드는 타일. 타일 목록(tools/gsi_railcl.py tiles)과 범위 판정이 함께 쓴다
+RE=6378137.0
+def _mx(lon):return (lon+180)/360*2**Z
+def _my(lat):
+    s=math.sin(math.radians(lat));return (.5-math.log((1+s)/(1-s))/(4*math.pi))*2**Z
+def _ptseg(px,py,ax,ay,bx,by):
+    dx,dy=bx-ax,by-ay;L=dx*dx+dy*dy
+    t=0 if L==0 else max(0,min(1,((px-ax)*dx+(py-ay)*dy)/L))
+    return math.hypot(px-ax-t*dx,py-ay-t*dy)
+def _cross(a,b,c,d):
+    def o(p,q,r):return (q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])
+    return o(a,b,c)*o(a,b,d)<=0 and o(c,d,a)*o(c,d,b)<=0
+def tiles_for(coords,out,buf):
+    """선 coords([(lon, lat)])에서 buf m 안에 드는 z16 타일 (x, y)를 out에 더한다"""
+    for (lo1,la1),(lo2,la2) in zip(coords,coords[1:]):
+        mpt=2*math.pi*RE*math.cos(math.radians((la1+la2)/2))/2**Z;b=buf/mpt
+        ax,ay,bx,by=_mx(lo1),_my(la1),_mx(lo2),_my(la2)
+        for tx in range(int(math.floor(min(ax,bx)-b)),int(math.floor(max(ax,bx)+b))+1):
+            for ty in range(int(math.floor(min(ay,by)-b)),int(math.floor(max(ay,by)+b))+1):
+                if (tx,ty) in out:continue
+                if (tx<=ax<=tx+1 and ty<=ay<=ty+1) or (tx<=bx<=tx+1 and ty<=by<=ty+1):out.add((tx,ty));continue
+                cs=[(tx,ty),(tx+1,ty),(tx+1,ty+1),(tx,ty+1)]
+                if any(_cross((ax,ay),(bx,by),cs[i],cs[(i+1)%4]) for i in range(4)):out.add((tx,ty));continue
+                d=min([_ptseg(cx,cy,ax,ay,bx,by) for cx,cy in cs]+[_ptseg(px,py,*cs[i],*cs[(i+1)%4]) for px,py in ((ax,ay),(bx,by)) for i in range(4)])
+                if d<=b:out.add((tx,ty))
 class Line:
     __slots__=('rt','sd','lv','aux','stn','c')
     def __init__(self,rt,sd,lv,c):
@@ -56,13 +77,10 @@ class RailCL:
                     for gy in range(int(min(a[1],b[1])*S),int(max(a[1],b[1])*S)+1):self.G[(gx,gy)].append((i,j))
         self.S=S;self.ok=True
     def covered(self,path,band=BAND):
-        """경로와 그 둘레 띠가 받은 타일 안에 다 드는가. 50 m마다 띠 네 귀퉁이의 타일을 본다"""
-        kx,ky=kxy(path[0][1]);dx,dy=band/kx,band/ky
-        for p in densify(path,.05):
-            for ox in ((-dx,0,dx) if band else (0,)):
-                for oy in ((-dy,0,dy) if band else (0,)):
-                    if tile_of(p[0]+ox,p[1]+oy) not in self.tiles:return False
-        return True
+        """경로에서 띠(band km) 안에 드는 z16 타일을 다 받았는가. 타일 목록을 만든 규칙(tiles_for, 선분에서 정확한 거리)과 같다.
+        띠 네 귀퉁이(대각선 85 m)로 보면 목록 규칙(60 m)보다 넓어 받은 칸도 범위 밖으로 셌다(선형 3단계 전국 적용 2026-12-14)"""
+        t=set();tiles_for(path,t,band*1000)
+        return t<=self.tiles
     def near(self,path,band=BAND):
         """띠 안에 RailCL(측선 제외) 꼭짓점이 하나라도 있는가. 타일 범위 안 칸의 대응률을 셀 때 분모를 가른다"""
         nr=Near(path,band+.002);kx,ky=kxy(path[0][1]);S=self.S;mx,my=band/kx,band/ky
@@ -205,14 +223,17 @@ def match(R,guide,codes,k,shin,foreign=(),band=BAND,haus=HAUS,term=(False,False)
     for u,v,d in add:
         if (v,u) in seen:continue
         seen.add((u,v));g[u].append((v,d*4,d,1));g[v].append((u,d*4,d,1))
-    # 두 끝을 RailCL에 투영한다. 띠 안의 선분 위 가장 가까운 점 몇 개를 출발·도착 후보로 넣는다
+    # 두 끝을 RailCL에 투영한다. 띠 안의 선분 위 가장 가까운 점 6개와, RailCL 선마다 가장 가까운 점 하나씩(가까운 선 6개까지)을 출발·도착 후보로 넣는다.
+    # 가까운 점 6개만 두면 후보가 모두 나란한 다른 선(이어지지 않는 옆 노선)에 몰려 경로가 없었다(阿仁合線 鷹巣, 선형 3단계 전국 적용)
     def attach(p,r):
-        hits=[]
-        for a,b,_ in segs:
+        hits=[];near_={}
+        for a,b,i in segs:
             d,t=project(p,a,b)
-            if d<=r:hits.append((d,a,b,t))
+            if d<=r:
+                hits.append((d,a,b,t))
+                if i not in near_ or d<near_[i][0]:near_[i]=(d,a,b,t)
         hits.sort();out={}
-        for d,a,b,t in hits[:6]:
+        for d,a,b,t in sorted(set(hits[:6])|set(sorted(near_.values())[:6])):
             q=R7((a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t))
             if q not in g or q not in out:
                 for x in (a,b):

@@ -75,7 +75,7 @@ LICENSE='''# 선형의 이용 조건
 | `n02.yaml` | 国土数値情報 鉄道データ (N02) 2020·2024판 | CC BY 4.0 |
 | `n02_legacy.yaml` | 国土数値情報 鉄道データ (N02) 2005·2008·2015판 | 国土数値情報 이용 조건 (商用可). CC BY 4.0 아님 |
 | `n05.yaml` | 国土数値情報 鉄道時系列データ (N05) 2024판. 폐선 구간 중 N02와 OSM에 없는 것만 | 国土数値情報 이용 조건 (非商用). CC BY 4.0 아님 |
-| `gsi.yaml` | 国土地理院最適化ベクトルタイル (optimal_bvmap-v1, z16) 鉄道中心線(RailCL), 2026-12-14 수집. 9개 대도시권과 역 10곳 둘레의 현행 구간만 | 国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0), 출처 표시 |
+| `gsi.yaml` | 国土地理院最適化ベクトルタイル (optimal_bvmap-v1, z16) 鉄道中心線(RailCL), 2026-12-14 수집. 전국 현행 구간 가운데 대응이 맞은 것 | 国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0), 출처 표시 |
 | `osm.yaml` | OpenStreetMap | Open Database License (ODbL) 1.0 |
 | `data/overrides/source_patch/geometry/` 중 출처 `gsi` 행 | 国土地理院 ベクトルタイル 鉄道中心線 (experimental_railcl, 2026-11 수집) | 国土地理院コンテンツ利用規約 (CC BY 4.0 호환, 출처 표시) |
 
@@ -814,6 +814,7 @@ if source_on('n05'):
 #       찾은 경로가 받은 타일 밖으로 나가면 받지 않는다
 #  이웃 끝 맞추기(아래 3) 뒤: 아직 못 받은 N02·OSM 칸을 맞춘 끝으로 한 번 더 찾고, 받으면 경로 끝을 맞춘 자리로 옮긴다(이웃과 틈 0)
 # 영업 km 맞음은 선형 검사와 같은 범위(0.8K-0.2~1.2K+0.2)이고, 안내 선형도 하한 밑인 칸(영업 km가 실제보다 긴 칸)만 하한을 두 역 사이 직선거리의 1.05배까지 내린다.
+# 안내 선형부터 범위 밖인 칸은 안내 길이 ±5 %+50 m도 받고, 신칸센은 선형 검사처럼 직선거리 기준만 본다(아래 gsi_fit).
 # 노선 종류별 1차 RailCL 종류: JR은 JR, 사철은 JR以外·地下鉄, 지하철은 地下鉄·JR以外, 노면은 路面·JR以外,
 # 모노레일·신교통은 JR以外·地下鉄·特殊鉄道, 강삭·가이드웨이 버스·자기부상은 JR以外·特殊鉄道. 타일 묶음은 tools/gsi_railcl.py가 data/imports에 푼다
 GSI_TAG='GSI-RailCL-2026-12-14'
@@ -871,12 +872,20 @@ GSI_DONE={}     # 칸 → 받은 패스
 # 보정 행을 안내로 받은 칸의 지리원 행. 보정 행은 원래 이웃 끝 맞추기가 끝난 뒤 컴파일에서 얹혔으므로, 끝 맞추기는 전처럼 원래 행으로 하고
 # 그 뒤(아래 3c)에 이 행의 두 끝을 보정 행의 두 끝으로 옮겨 넣는다. 이웃 칸과의 관계(틈)는 보정 행을 쓰던 때와 같다
 GSI_PATCH={}
+GSI_GUIDE_TOL=(.05,.05)   # 안내 선형 길이 둘레 허용(비율, km)
 def gsi_fit(eid,guide):
-    """영업 km 맞음 범위. 안내 선형이 하한 밑이면(영업 km가 실제보다 긴 칸) 두 역 사이 직선거리 1.05배까지 내린다. 안내 선형이 범위 안인 칸은 그 범위를 지킨다"""
-    k_=km.get(eid);L0=pathlen(guide);lo_s,_=gsi_match.fit_range(k_,L0)
+    """영업 km 맞음 범위. 안내 선형이 하한 밑이면(영업 km가 실제보다 긴 칸) 두 역 사이 직선거리 1.05배까지 내린다. 안내 선형이 범위 안인 칸은 그 범위를 지킨다.
+    안내 선형부터 범위 밖인 칸(선형 검사 예외로 적은 칸: 영업 km 기준점이 승강장과 다른 곳·이설 뒤 km가 남은 곳)은 안내 선형 길이 ±5 %+50 m도 받는다.
+    신칸센은 영업 km가 나란한 재래선 km라 선형 검사(check_geometry)와 같이 직선거리 기준(1.4배+1 km 아래)만 본다.
+    전에는 두 경우 모두 하우스도르프 30 m 안으로 같은 선로를 찾고도 버렸다(東北·上越·九州新幹線, 東海道本線 大垣–新垂井, 선형 3단계 전국 적용)"""
+    k_=km.get(eid);L0=pathlen(guide);lo_s,hi_s=gsi_match.fit_range(k_,L0)
     e=ids[eid];A,B=POS0.get(e['a']),POS0.get(e['b'])
     D=seglen(A,B) if A and B else seglen(guide[0],guide[-1])
-    return gsi_match.fit_range(k_,L0,D,relax=bool(k_) and L0<lo_s)
+    g_=(L0*(1-GSI_GUIDE_TOL[0])-GSI_GUIDE_TOL[1],L0*(1+GSI_GUIDE_TOL[0])+GSI_GUIDE_TOL[1])
+    if is_shin(LT(eid)):return min(g_[0],D),max(g_[1],1.4*D+1.0)
+    lo,hi=gsi_match.fit_range(k_,L0,D,relax=bool(k_) and L0<lo_s)
+    if k_ and not (lo_s<=L0<=hi_s):lo,hi=min(lo,g_[0]),max(hi,g_[1])
+    return lo,hi
 def gsi_accept(eid,p_,fr):
     """찾은 경로를 줄이고 선형 검사 기준을 다시 본다. 받으면 좌표, 아니면 까닭.
     끝 부근에서 갈라지는 선로를 갔다 돌아오는 꺾임을 지우고, 줄인 뒤의 선으로 선형 검사(check_geometry)와 같은 기준을 다시 본다.
@@ -944,11 +953,17 @@ def famil(r):return 'osm' if r['source']=='osm' else ('n05' if r['source']=='N05
 def end_of(eid,n):return -1 if ids[eid]['b']==n else 0
 def join(L_,n):
     """한 노드에서 만나는 같은 노선의 구간 끝을 한 점으로 모은다"""
+    fam={famil(rows[e]) for e in L_}
+    # 계열이 섞이면 현행 칸은 옮기지 않으므로, 같은 계열의 현행 칸끼리 먼저 모은다.
+    # 지리원 칸과 N02 칸이 만나는 역에 같은 노선 폐선(N05) 칸이 함께 있으면 현행 두 칸 끝이 벌어진 채 남았다(北陸本線 敦賀 42 m, 선형 3단계 전국 적용)
+    if len(fam)>1:
+        for f_ in sorted(fam):
+            sub=[e for e in L_ if e in CUR and famil(rows[e])==f_]
+            if len(sub)>1:join(sub,n)
     P=[rows[e]['coords'][end_of(e,n)] for e in L_]
     far=max(seglen(p,q) for p in P for q in P)
     if far<1e-5:return
     if far>.6:st['join_far']+=1;return
-    fam={famil(rows[e]) for e in L_}
     if len(fam)==1:m=[round(sum(p[0] for p in P)/len(P),5),round(sum(p[1] for p in P)/len(P),5)]
     else:
         # N02와 OSM 좌표를 서로 옮기지 않는다. 둘 다 역 좌표로 잇는다

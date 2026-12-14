@@ -12,6 +12,7 @@ import sys,os,json,sqlite3,hashlib,shutil,math,collections
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import IMP
 import mvt
+from gsi_match import tiles_for
 OUT=os.path.join(IMP,'gsi','optimal_bvmap-v1')
 URL='https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/{z}/{x}/{y}.pbf'
 JOIN_M=0.3
@@ -103,30 +104,8 @@ def main(db,man):
 # 현행 칸(build/master.sqlite의 끝 없는 소속 행)이 그려지는 모든 선형: data/source/geometry의 모든 판(N02·N02 옛 판·지리원·OSM·N05),
 # 보정 행(source_patch/geometry의 add·replace, overrides/geometry 채움)과 osm_manual. 지리원 선으로 바뀐 칸도 안내 선형(보정 행 등)을 함께 본다.
 # z16 타일 정사각형이 선분에서 60 m(지역 웹 메르카토르 미터, 정확한 유클리드 거리) 안이면 넣는다. 전국 목록(N02 선형으로 만든 것)과 같은 규칙이다
-TZ=16;TBUF=60.0;RE=6378137.0
-def _mx(lon):return (lon+180)/360*2**TZ
-def _my(lat):
-    s=math.sin(math.radians(lat));return (.5-math.log((1+s)/(1-s))/(4*math.pi))*2**TZ
-def _ptseg(px,py,ax,ay,bx,by):
-    dx,dy=bx-ax,by-ay;L=dx*dx+dy*dy
-    t=0 if L==0 else max(0,min(1,((px-ax)*dx+(py-ay)*dy)/L))
-    return math.hypot(px-ax-t*dx,py-ay-t*dy)
-def _cross(a,b,c,d):
-    def o(p,q,r):return (q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0])
-    return o(a,b,c)*o(a,b,d)<=0 and o(c,d,a)*o(c,d,b)<=0
-def tiles_for(coords,out):
-    """선 coords([(lon, lat)])에서 60 m 안에 드는 z16 타일 (x, y)를 out에 더한다"""
-    for (lo1,la1),(lo2,la2) in zip(coords,coords[1:]):
-        mpt=2*math.pi*RE*math.cos(math.radians((la1+la2)/2))/2**TZ;b=TBUF/mpt
-        ax,ay,bx,by=_mx(lo1),_my(la1),_mx(lo2),_my(la2)
-        for tx in range(int(math.floor(min(ax,bx)-b)),int(math.floor(max(ax,bx)+b))+1):
-            for ty in range(int(math.floor(min(ay,by)-b)),int(math.floor(max(ay,by)+b))+1):
-                if (tx,ty) in out:continue
-                if (tx<=ax<=tx+1 and ty<=ay<=ty+1) or (tx<=bx<=tx+1 and ty<=by<=ty+1):out.add((tx,ty));continue
-                cs=[(tx,ty),(tx+1,ty),(tx+1,ty+1),(tx,ty+1)]
-                if any(_cross((ax,ay),(bx,by),cs[i],cs[(i+1)%4]) for i in range(4)):out.add((tx,ty));continue
-                d=min([_ptseg(cx,cy,ax,ay,bx,by) for cx,cy in cs]+[_ptseg(px,py,*cs[i],*cs[(i+1)%4]) for px,py in ((ax,ay),(bx,by)) for i in range(4)])
-                if d<=b:out.add((tx,ty))
+# 규칙(선분에서 60 m 안에 드는 z16 타일)은 gsi_match.tiles_for 하나다. 대응기가 칸이 받은 타일 안인지 볼 때도 같은 규칙을 쓴다
+TBUF=60.0
 def current_lines():
     """현행 칸 → 그 칸이 그려질 수 있는 선형들 [(출처, 좌표)]"""
     from lib import ROOT,BUILD,_rows
@@ -150,7 +129,7 @@ def tiles_main(lists,dst):
     cur,geo=current_lines();need=collections.defaultdict(set);nog=sorted(cur-set(geo))
     for e,v in sorted(geo.items()):
         for src,c in v:
-            t=set();tiles_for([tuple(p) for p in c],t)
+            t=set();tiles_for([tuple(p) for p in c],t,TBUF)
             for x in t-have:need[x].add((e,src))
     with open(dst+'.tmp','w',encoding='utf-8') as f:f.write(''.join(f'{x} {y}\n' for x,y in sorted(need)))
     os.replace(dst+'.tmp',dst)

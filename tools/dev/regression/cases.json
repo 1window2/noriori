@@ -17676,7 +17676,7 @@ null
 {"id": "r9b-reloc-haneda", "round": 9, "cause": "DB-14", "kind": "stop", "route": "r_keikyu_airport_line_anamori_inari_haneda_airport_keikyu_old", "node": "n_haneda_airport_keikyu_old", "valid_from": "1956-04-20", "valid_to": "1993-04-01", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): (初代)羽田空港 정차 끝 = 이전일(운휴 시작일의 역 폐지 사건은 마지막 운행 다음 날)"},
 {"id": "r9b-reloc-kaede-gap", "round": 9, "cause": "DB-14", "kind": "stop", "route": "r_yubari_line_noborikawa_branch", "node": "n_kaede_old", "valid_from": "1907-05-16", "valid_to": "1981-07-01", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): 楓（旧）는 실제 틈(1981-07-01 지선 폐지 ~ 1981-10-01 石勝線 개업)이라 그대로. moved.json gap"},
 {"id": "r9b-reloc-joban", "round": 9, "cause": "DB-14", "kind": "edgelife", "a": "n_komagamine", "b": "n_shinchi_old", "valid_from": "2011-03-12", "valid_to": "2016-12-10", "status": "suspended", "close_reason": "relocated", "basis": "운휴 중 이설 일반 규칙(9회차 설계 audit9-relocation-during-suspension-design.md, DB-14): 5회차부터 남기던 常磐線 옛 선로는 그대로"},
-{"id": "r9b-a12-eba-km", "round": 9, "cause": "A12", "kind": "stopkm", "route": "r_eba_line", "node": "n_funairihyakumedoro", "km": 0.3, "basis": "끼운 노드의 km는 선형 위 투영 비율로 나눈다. 축척을 rules.plane(그 위도의 경도 1도 길이)로 재면 土橋–舟入百米道路는 349.95 m라 0.3(옛 고정 91 km/도 식은 0.4). 9회차 A12"},
+{"id": "r9b-a12-eba-km", "round": 9, "cause": "A12", "kind": "stopkm", "route": "r_eba_line", "node": "n_funairihyakumedoro", "km": 0.4, "basis": "끼운 노드의 km는 선형 위 투영 비율로 나눈다(축척 rules.plane, 그 위도의 경도 1도 길이). 9회차 A12. 11회차 선형 3단계(판 .25)에서 土橋–舟入町 칸이 지리원 RailCL 선형이 되어 594.3 m 가운데 347.5 m 자리라 0.6 km × 0.585 = 0.351 → 0.4(N02 선형 때는 0.3)"},
 {
 "id": "r9c-kmperiod-zero",
 "round": 9,
