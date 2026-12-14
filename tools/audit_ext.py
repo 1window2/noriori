@@ -81,7 +81,8 @@ def _kn(t):
     return n+cur
 ja=collections.defaultdict(list);alias=collections.defaultdict(list)
 for t,i,x in n.execute("select entity_type,entity_id,text from name where lang='ja' and valid_to is null"):ja[t,i].append(x)
-for i,x in n.execute("select entity_id,text from alias where entity_type='node' and kind<>'old_title'"):alias[i].append(x)
+# 원자료(SD·노리츠부시·N05·위키)는 일본어 이름이라 일본어 별칭만 대조한다. 한국어·영어 별칭(띄어쓰기 변형 등, 11회차 node_fix)은 맞을 일이 없다
+for i,x in n.execute("select entity_id,text from alias where entity_type='node' and kind<>'old_title' and lang='ja'"):alias[i].append(x)
 def names(i):return {nz(x) for x in ja['node',i]+alias[i]}
 def nn(i):return ja['node',i][0] if ja['node',i] else i
 def ln(i):return ja['line',i][0] if ja['line',i] else i
@@ -139,7 +140,10 @@ for s in SD:
             (cur_but_closed if nm in all_names else miss).append((nm,s['prefecture'],s['open_date'],s['closed_date'],s['original_name']))
 put('E03 SD 현행 역이 DB에 없음',miss,80)
 put('E04 SD 현행 역이 DB에서 폐역',cur_but_closed,80)
-put('E05 DB 현행 역이 SD에 없음(현행)',sorted(x for x in cur_names if x not in sdopen),80)
+# 역 단위로 센다: 그 역의 이름·별칭 가운데 하나라도 SD 현행 역 이름이면 있는 역이다. 이름 하나씩 세면 찾기 별칭(국토수치정보 이체자 표기 下祗園·鴬の森, 역명판 꼴)이
+# SD에 없다는 것만으로 「없는 역」으로 늘었다 (11회차 1차 전수 점검 D6). 보이는 것은 그 역의 지금 일본어 이름이다
+_curn={x['node_id'] for s in stops.values() for x in s if x['valid_to']=='ongoing' and x['is_stop']}
+put('E05 DB 현행 역이 SD에 없음(현행)',sorted({nz(nn(i)) for i in _curn if not any(x in sdopen for x in names(i))}),80)
 # 노선 단위: SD 현행 노선의 역 순서가 DB의 어떤 계통과 맞는가
 rg=collections.defaultdict(list)
 for r in RG:rg[r['line_code']].append((int(r['index']),r['station_code']))
@@ -299,6 +303,17 @@ print(counts('E14','E15','E16'),good)
 # ---- 8. 표의 구간별 개업일·폐지일과 DB의 구간 날짜
 E_=collections.defaultdict(list)
 for r in m.execute('select x.route_id,x.seq,x.edge_id,e.from_node,e.to_node from route_edge x join edge e on e.id=x.edge_id order by 1,2'):E_[r['route_id']].append(dict(r))
+# 두 정차 사이 칸. 계통 칸 순서가 정차 순서와 한 칸씩 맞으면 번호로 자르고, 아니면(가운데 막다른 옛 자리: 塩尻（旧） 1982 전, 11회차) 그 정차들의 노드 사이 칸을 고른다
+def _aligned(k):
+    s_,e_=stops[k],E_[k]
+    return len(e_)==len(s_)-1 and all({e_[x]['from_node'],e_[x]['to_node']}=={s_[x]['node_id'],s_[x+1]['node_id']} for x in range(len(e_)))
+_ALN={}
+def segof(k,i,j):
+    i,j=min(i,j),max(i,j)
+    if k not in _ALN:_ALN[k]=_aligned(k)
+    if _ALN[k]:return [e['edge_id'] for e in E_[k]][i:j]
+    ns={stops[k][x]['node_id'] for x in range(i,j+1)}
+    return [e['edge_id'] for e in E_[k] if e['from_node'] in ns and e['to_node'] in ns]
 LIFE=collections.defaultdict(list)
 for r in m.execute('select * from edge_life'):LIFE[r['edge_id']].append(dict(r))
 AT=collections.defaultdict(list)
@@ -322,7 +337,7 @@ for x in NB:
             res=[]
             for k,i,j in cand:
                 i,j=min(i,j),max(i,j)
-                seg=[e['edge_id'] for e in E_[k]][i:j]
+                seg=segof(k,i,j)
                 if kind=='open':res.append({minf_((z['valid_from'] for z in AT[e]),'9') for e in seg})
                 else:res.append({maxt_((z['valid_to'] for z in LIFE[e]),'') for e in seg}|{maxt_((z['legal_abolition'] or z['valid_to'] for z in LIFE[e]),'') for e in seg})
             hit=any(d in s for s in res)
@@ -889,7 +904,8 @@ put('K69 노면전차 운행 계통이 노선 경계를 넘는 곳에 선로 연
 # ① 상대가 그 역을 지나는데 되돌아가는 쪽(각이 기준각 미만)을 고르고 곧게 이어지는 반대쪽(기준각 이상)은 두지 않음 → 오류(川西能勢口·伊勢若松·都城 같은 방향 오독)
 # ② 스위치백형 이어짐(두 노선이 같은 쪽으로 나가 역에서 방향을 바꿈)은 사용자 결정(2026-11-12)으로 이어짐이 맞다 → 확인 목록 (3회차 kinki_3-007)
 _GEO={}
-for _f in ('n02.yaml','n02_legacy.yaml','n05.yaml'):
+# 지리원 RailCL로 다시 그린 현행 칸(gsi.yaml)도 읽는다. 빠뜨리면 그 칸은 선형 없이 이웃 노드 좌표로 방향을 재어 각이 틀어진다 (11회차)
+for _f in ('n02.yaml','n02_legacy.yaml','gsi.yaml','n05.yaml'):
     _p=os.path.join(ROOT,'data','source','geometry',_f)
     if os.path.exists(_p):
         for _l in open(_p,encoding='utf-8'):
@@ -898,10 +914,12 @@ _EN={r[0]:(r[1],r[2]) for r in m.execute('select id,from_node,to_node from edge'
 _REDGE=collections.defaultdict(set)
 for r_,e_ in m.execute('select route_id,edge_id from route_edge'):_REDGE[r_].add(e_)
 def _gdir(e,x):
-    """칸 e를 노드 x에서 나갈 때 시작 방향(300 m, 짧으면 칸의 45%). 선형이 없으면 이웃 노드 좌표"""
+    """칸 e를 노드 x에서 나갈 때 시작 방향(300 m, 짧으면 칸의 45%). 선형이 없으면 이웃 노드 좌표.
+    선형은 앞 노드에서 뒤 노드로 그려져 있으므로 x가 뒤 노드면 뒤집는다. 전에는 노드 좌표에 가까운 끝을 x 쪽으로 봐서, 역 좌표가 칸 가운데쯤 있으면
+    (電鉄富山駅・エスタ前: 칸 끝이 분기점 합류로 13 m 옮겨진 뒤) 방향을 거꾸로 재어 각이 3도로 나왔다 (11회차 1차 동결 재계산 F2)"""
     a,b=_EN[e];y=b if a==x else a;cs=_GEO.get(e)
     if cs and len(cs)>=2 and x in pos:
-        px=pos[x];rev=(cs[-1][0]-px[1])**2+(cs[-1][1]-px[0])**2<(cs[0][0]-px[1])**2+(cs[0][1]-px[0])**2
+        rev=(b==x and a!=x)
         c=cs[::-1] if rev else cs;cl=math.cos(math.radians(c[0][1]))
         mv=lambda p,q:((q[1]-p[1])*111320,(q[0]-p[0])*111320*cl)
         tot=sum(math.hypot(*mv(p,q)) for p,q in zip(c,c[1:]));lim=min(300,.45*tot);acc=0;tg=c[-1]
@@ -1169,7 +1187,7 @@ def sec_edges(title,a,b):
             for i in ia:
                 for j in ib:
                     if i==j:continue
-                    seg=[e['edge_id'] for e in E_[k]][min(i,j):max(i,j)]
+                    seg=segof(k,i,j)
                     if seg and (best is None or len(seg)<len(best)):best=seg
     return best or []
 k52=[]

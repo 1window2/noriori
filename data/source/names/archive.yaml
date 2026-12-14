@@ -1152,7 +1152,7 @@
 - {"entity_type": "archive", "id": "a_inarimae", "lang": "ko", "text": "이나리마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_inarimae", "lang": "en", "text": "Inari-mae", "source": "rule"}
 - {"entity_type": "archive", "id": "a_kooriguchi", "lang": "ja", "text": "小折口", "kana": "こおりぐち", "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_kooriguchi", "lang": "ko", "text": "코리구치", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_kooriguchi", "lang": "ko", "text": "코오리구치", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_kooriguchi", "lang": "en", "text": "Kooriguchi", "source": "rule"}
 - {"entity_type": "archive", "id": "a_miyaushiro", "lang": "ja", "text": "宮後", "kana": "みやうしろ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_miyaushiro", "lang": "ko", "text": "미야우시로", "source": "rule", "checked": "2026-11-20"}
@@ -2220,7 +2220,7 @@
 - {"entity_type": "archive", "id": "a_kaimonbashi", "lang": "ko", "text": "카이몬바시", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_kaimonbashi", "lang": "en", "text": "Kaimombashi", "source": "rule"}
 - {"entity_type": "archive", "id": "a_yokooka", "lang": "ja", "text": "横岡", "kana": "よこおか", "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_yokooka", "lang": "ko", "text": "요코카", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_yokooka", "lang": "ko", "text": "요코오카", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_yokooka", "lang": "en", "text": "Yokooka", "source": "rule"}
 - {"entity_type": "archive", "id": "a_hoshikawa", "lang": "ja", "text": "星川", "kana": "ほしかわ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_hoshikawa", "lang": "ko", "text": "호시카와", "source": "namuwiki", "checked": "2026-11-20"}

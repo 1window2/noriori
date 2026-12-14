@@ -1030,7 +1030,12 @@ String railStyle({
           : 'file://$glyphs',
       'sources': {
         if (baseTiles != null) 'base': {'type': 'vector', 'url': _onlineBase},
-        'rail': {'type': 'vector', 'url': 'pmtiles://file://$tiles'},
+        // 선형 출처 표시(data/source/geometry/LICENSE.md). OSM 선형은 rail-osm에만 있다
+        'rail': {
+          'type': 'vector',
+          'url': 'pmtiles://file://$tiles',
+          'attribution': '「国土数値情報（鉄道データ）」（国土交通省）を加工して作成 / 「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成',
+        },
         if (osmTiles != null)
           'rail-osm': {
             'type': 'vector',

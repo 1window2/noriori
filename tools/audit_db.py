@@ -1046,9 +1046,15 @@ for rid,s in rstop.items():
 LATTR=collections.defaultdict(list)
 for e,v in attr.items():
     for a in v:LATTR[a['line_id']].append((e,a['valid_from_lo'] or '0000',a['valid_to_hi'] or '9999'))
+_RLE=collections.defaultdict(list)
+for rid,es in redge.items():
+    if rid in routes:_RLE[routes[rid]['line_id']].append(set(es))
 def end_on(l,x,d):
-    """그날(d) 노선 l의 칸이 x에 하나 이하로 닿으면 그날 x는 l의 끝이다 (DESIGN §8.1 「시기별 끝 역」, compile era_end)"""
-    return sum(1 for e,f_,t_ in LATTR[l] if x in E.get(e,()) and f_<=d<t_)<=1
+    """그날(d) 노선 l의 칸이 x에 하나 이하로 닿으면 그날 x는 l의 끝이다 (DESIGN §8.1 「시기별 끝 역」, compile era_end).
+    노선 칸으로 둘 넘게 닿아도 그 노선의 어느 계통 칸이 x에 하나만 그날 닿으면 그 계통의 끝이다(塩尻（旧） 1982 전: 辰野 경유 계통의 끝, 같은 노선 본선 계통의 막다른 옛–새 칸이 함께 닿음, 11회차)"""
+    on_=[e for e,f_,t_ in LATTR[l] if x in E.get(e,()) and f_<=d<t_]
+    if len(on_)<=1:return True
+    return any(sum(1 for e in on_ if e in es_)==1 for es_ in _RLE[l] if any(x in E.get(e,()) for e in es_))
 def _day_before(v):
     if v in (None,'ongoing'):return AS_OF
     d_=lohi(v)[0]
@@ -2596,10 +2602,18 @@ def _xdays(a,b):
     d1,d2=_d(a),_d(b)
     return (d2-d1).days if d1 and d2 else 9999
 # K120 다음 역·끝 역이 그 기간 상대 노선의 정차(확장 행 포함)가 아님 (X 갈래 (h)). 그날 상대 계통에 없는 역으로 방면을 적으면 화면 글이 틀린다
+# 상대 노선 계통의 끝 노드가 그 기간 아직 역이 아니면 다음 역은 그 끝에서 이어지는 이어짐 행의 다음 역이다(名古屋 → 広井町線 那古野町 1951 전 → 押切線 菊井町,
+# 1986 秋田港線 → 秋田博前, r8f-B-28 11회차). 그 노선 계통의 이어짐(continue) 행이 같은 기간에 그 역을 다음 역·끝 역으로 가지면 맞다
+_XCN=collections.defaultdict(list)
+for k in _XLK:
+    if k['kind']=='continue':
+        for f_ in ('next_stop_node','terminal_node'):
+            if k[f_]:_XCN[k['_line'],k[f_]].append(k['_p'])
+def _xcn_on(line,x,p):return any(q[0]<p[3] and p[0]<q[3] for q in _XCN.get((line,x),()))
 rows=[]
 for k in _XLK:
     for f_ in ('next_stop_node','terminal_node'):
-        if k[f_] and not _xs_on(k['other_line_id'],k[f_],k['_p']):rows.append((k['route_id'],nn(k['node']),k['kind'],ln(k['other_line_id']),f_,nn(k[f_]),k[f_],k['valid_from'],k['valid_to']))
+        if k[f_] and not _xs_on(k['other_line_id'],k[f_],k['_p']) and not _xcn_on(k['other_line_id'],k[f_],k['_p']):rows.append((k['route_id'],nn(k['node']),k['kind'],ln(k['other_line_id']),f_,nn(k[f_]),k[f_],k['valid_from'],k['valid_to']))
 put('K120 연결의 다음 역·끝 역이 그 기간 상대 노선 정차역이 아님',rows,30)
 # K121 같은 역 줄에서 같은 상대 노선이 선로 연결(이어짐·분기)과 환승으로 같은 때 함께 있음. 둘 다 지나가는 X자 교차(환승 through + 분기·이어짐, 이 계통도 그 역을 지남)는 DESIGN §2.9 예외라 뺀다
 _XEND={}
@@ -3619,6 +3633,13 @@ for r_ in n.execute("select entity_id,lang,text,line_id,valid_from,valid_to from
     _g238[(r_[0],r_[3],r_[4],r_[5])][r_[1]]=bool(_OM238[r_[1]].search(r_[2] or ''))
 rows=[(k_[0],k_[1],k_[2],k_[3],v_) for k_,v_ in _g238.items() if len(v_)==3 and len(set(v_.values()))>1]
 put('K238b 같은 노드·노선·기간 이름의 옛 표식이 언어마다 다름',rows,30)
+# K239 운행 계통 일본어 이름 행에 읽기가 없음 (11회차 1차 동결 재계산 F3: 89행 모두 비어 さいきょう·しょうなんしんじゅく로 埼京線·湘南新宿ライン을 못 찾음).
+# 읽기는 정의(data/overrides/services.json)의 kana·kana_source다. 기간 붙은 옛 안내 이름(長野行新幹線)은 찾기 별칭이 읽기(service_aliases.json kana)를 가져야 한다
+_ska=collections.defaultdict(set)
+for x_,v_ in OVR('service_aliases.json').items():
+    if isinstance(v_,dict) and v_.get('kana'):_ska[v_.get('service')].add(x_)
+rows=[('service',r_[0],r_[1],r_[2]) for r_ in n.execute("select entity_id,text,valid_from from name where entity_type='service' and lang='ja' and (kana is null or kana='')") if not (r_[2] and r_[1] in _ska.get(r_[0],()))]
+put('K239 운행 계통 일본어 이름에 읽기 없음(services.json kana)',rows,30)
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]

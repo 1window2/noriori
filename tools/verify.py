@@ -80,7 +80,7 @@ for f in glob.glob(os.path.join(SRC,'**','*.*'),recursive=True):
 _leak=collections.Counter()
 for t,c in _tags.items():
     for part in {re.sub(r':.*$','',x) for x in t.split('+')}:
-        k=TAG.get(part,part)
+        k=TAG.get(part,'gsi_bvmap' if part.startswith('GSI-RailCL') else part)
         if k in SOURCES and not SOURCES[k]['on']:_leak[k]+=c
 for k in ('namuwiki','wikidata'):
     if not SOURCES[k]['on']:_leak[k]+=n.execute("select count(*) from name where source like ?",(f'%{k}%',)).fetchone()[0]

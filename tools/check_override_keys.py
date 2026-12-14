@@ -145,6 +145,7 @@ for name in _names:
 _bad['기준 목록(_baseline.json)의 낡은 행(근거가 생겼거나 행이 없어짐: 목록에서 지울 것)']+=[(n,'파일이 없거나 (가)가 아님') for n in sorted(_base) if n not in _names or n in _NA+_DA]
 # ---- source_patch 행의 근거 칸 (9회차 O01). 원본과 같은 꼴로 얹는 보정 행(data/overrides/source_patch/<모듈>/*.yaml)도 손 보정이라 행마다 why가 있어야 한다.
 # 지금까지 why 없이 들어온 행은 기준 목록에 행 지문(파일#행 내용의 해시)으로 묶어 두고 새 행부터 막는다. 행을 고치면 지문이 바뀌므로 그때 why를 적어야 한다
+# 지문에서 구간 번호(e_000000)는 가린다: remap_edges.py가 번호만 옮긴 행은 같은 행이다(곁 근거 값 지문과 같은 규칙, 11회차 塩尻 옛 자리로 번호 818개가 밀림)
 import hashlib
 _SPD=os.path.join(ROOT,'data','overrides','source_patch');_nsp=0;_seen_sp=collections.defaultdict(set)
 for _mod in sorted(os.listdir(_SPD)):
@@ -160,7 +161,7 @@ for _mod in sorted(os.listdir(_SPD)):
             if isinstance(_w,str) and len(_w)>=8:
                 if _abs.search(_w):_bad['근거 글에 절대 경로'].append((_k,_l[:60]))
                 continue
-            _h=hashlib.md5(json.dumps({a:b for a,b in _x.items() if a!='why'},ensure_ascii=False,sort_keys=True).encode()).hexdigest()[:10];_seen_sp[_k].add(_h)
+            _h=hashlib.md5(_eno.sub('e_#',json.dumps({a:b for a,b in _x.items() if a!='why'},ensure_ascii=False,sort_keys=True)).encode()).hexdigest()[:10];_seen_sp[_k].add(_h)
             if _h not in _base_sp.get(_k,set()):_bad['근거(why) 없는 새 source_patch 행(why를 적을 것)'].append((_k,_l[:80]))
 _bad['기준 목록(_baseline.json)의 낡은 행(근거가 생겼거나 행이 없어짐: 목록에서 지울 것)']+=[(k,h) for k,v in sorted(_base_sp.items()) for h in sorted(v-_seen_sp.get(k,set()))]
 # ---- 읽는 코드가 없는 칸 (9회차 O03). 보정 행의 칸 이름이 tools 코드 어디에도 따옴표 글자로 나오지 않으면 그 칸은 결과에 닿지 않는다(node_split keep_lines,

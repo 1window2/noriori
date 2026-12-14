@@ -75,12 +75,15 @@ LICENSE='''# 선형의 이용 조건
 | `n02.yaml` | 国土数値情報 鉄道データ (N02) 2020·2024판 | CC BY 4.0 |
 | `n02_legacy.yaml` | 国土数値情報 鉄道データ (N02) 2005·2008·2015판 | 国土数値情報 이용 조건 (商用可). CC BY 4.0 아님 |
 | `n05.yaml` | 国土数値情報 鉄道時系列データ (N05) 2024판. 폐선 구간 중 N02와 OSM에 없는 것만 | 国土数値情報 이용 조건 (非商用). CC BY 4.0 아님 |
+| `gsi.yaml` | 国土地理院最適化ベクトルタイル (optimal_bvmap-v1, z16) 鉄道中心線(RailCL), 2026-12-14 수집. 전국 현행 구간 가운데 대응이 맞은 것 | 国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0), 출처 표시 |
 | `osm.yaml` | OpenStreetMap | Open Database License (ODbL) 1.0 |
 | `data/overrides/source_patch/geometry/` 중 출처 `gsi` 행 | 国土地理院 ベクトルタイル 鉄道中心線 (experimental_railcl, 2026-11 수집) | 国土地理院コンテンツ利用規約 (CC BY 4.0 호환, 출처 표시) |
 
 N02 표시: 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。
 
 지리원 표시: 出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成。田端信号場 일대 3칸(5회차 2026-11-24)에만 쓴다.
+
+지리원 최적화 벡터 타일 표시(`gsi.yaml`): 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。타일 주소는 `https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/{z}/{x}/{y}.pbf`이고, 받은 타일 목록의 sha256은 `data/sources.lock`에 있다. 가공한 선형을 국토지리원이 만든 것처럼 공표하지 않는다(이 선형은 국토지리원이 만든 것이 아니다).
 
 N05 표시: 「国土数値情報（鉄道時系列データ）」（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html）を加工して作成。このデータは国土交通省が作成したものではありません。비상업 목적으로만 씁니다. 공간 오차는 수백 m, 시간 오차는 1~5년일 수 있습니다.
 
@@ -144,6 +147,9 @@ km={k['edge']:k['km'] for k in load('km')}
 # 현행 여부와 폐지 연도는 앞서 돈 compile의 결과로 본다
 _db=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
 CUR={r[0] for r in _db.execute("select distinct edge_id from edge_attr where valid_to='ongoing'")}
+# 현행 칸의 지금 노선 (아래 3d 마지막 끝 맞추기가 원본 노선이 다른 칸을 같은 노선으로 묶는 데 쓴다)
+CURL=collections.defaultdict(set)
+for e_,l_ in _db.execute("select distinct edge_id,line_id from edge_attr where valid_to='ongoing'"):CURL[e_].add(l_)
 _CURN={x for e in edges if e['id'] in CUR for x in (e['a'],e['b'])}
 # 사람이 고친 좌표(source_patch/positions의 replace, node_fix의 lat/lon)는 컴파일에서 얹힌다. 선을 찾고 자르는 데는 고친 좌표를 먼저 쓴다.
 # 그러지 않으면 고치기 전 자리에서 선이 끊긴다(東川線: N05 역 이름이 한 역씩 밀려 좌표만 고쳤는데 선 끝은 옛 자리, 6회차 2026-11-28).
@@ -523,18 +529,31 @@ def best_path(lid,na,nb,A,B,k,closed,y,r):
         for x in cs:
             if x['src']!='osm' and x['ok'] and close(x['path'],last['path']):return None,x
     return None,last
-def simplify(c,eps=.00004):
-    if len(c)<3:return c
-    a,b=c[0],c[-1];mx=-1;mi=0
-    dx,dy=b[0]-a[0],b[1]-a[1];L=math.hypot(dx,dy) or 1e-12
-    for i in range(1,len(c)-1):
-        p=c[i];d=abs((p[0]-a[0])*dy-(p[1]-a[1])*dx)/L
-        if d>mx:mx=d;mi=i
-    if mx<eps:return [a,b]
-    return simplify(c[:mi+1],eps)[:-1]+simplify(c[mi:],eps)
+# 선형 줄이기(Douglas-Peucker)의 허용 오차 (m). 원 경로에서 이만큼 넘게 벗어나는 꼭짓점은 남긴다.
+# 예전 값 0.00004도(위도 방향 4.4 m, 경도 방향 3.6 m)는 표준 지도에 도로·건물을 깔면 큰 역 부근 곡선이 꺾여 보였다.
+# N02·OSM은 1.5 m로 줄인다: 경로의 점은 이미 소수 5자리(약 1.1 m)로 반올림한 그래프 위의 점이라 이보다 촘촘히 남겨도 정확도는 늘지 않는다.
+# N05는 공간 오차가 수백 m인 자료라 촘촘히 남겨도 나아지지 않으므로 예전과 비슷한 4 m로 둔다
+SIMPLIFY_M=1.5
+SIMPLIFY_M_N05=4.0
+def simplify(c,eps=SIMPLIFY_M):
+    """미터로 재는 Douglas-Peucker. 거리는 무한 직선이 아니라 선분까지 잰다(선분 끝 밖의 점은 끝점까지).
+    직선까지 재면 되돌아가는 꼭짓점(머리핀·루프)이 직선 연장 위에 있을 때 지워져 수십~수백 m 어긋났다(옛 방식 최대 269 m)"""
+    if len(c)<3:return list(c)
+    kx=111000.0*math.cos(math.radians((c[0][1]+c[-1][1])/2));ky=111000.0
+    keep=[False]*len(c);keep[0]=keep[-1]=True;todo=[(0,len(c)-1)]
+    while todo:
+        i,j=todo.pop()
+        if j-i<2:continue
+        ax,ay=c[i][0]*kx,c[i][1]*ky;ex,ey=c[j][0]*kx-ax,c[j][1]*ky-ay;ll=ex*ex+ey*ey;mx=-1;mi=i
+        for k in range(i+1,j):
+            px,py=c[k][0]*kx-ax,c[k][1]*ky-ay;t=0 if ll==0 else max(0,min(1,(px*ex+py*ey)/ll))
+            d=math.hypot(px-t*ex,py-t*ey)
+            if d>mx:mx=d;mi=k
+        if mx>=eps:keep[mi]=True;todo+=[(i,mi),(mi,j)]
+    return [p for p,k in zip(c,keep) if k]
 def tag(src):return 'osm' if src=='osm' else ('N05-24' if src=='n05' else 'N02-'+src)
 def row(eid,c,p):
-    r=dict(edge=eid,source=tag(c['src']),coords=[list(x) for x in simplify(p)])
+    r=dict(edge=eid,source=tag(c['src']),coords=[list(x) for x in simplify(p,SIMPLIFY_M_N05 if c['src']=='n05' else SIMPLIFY_M)])
     if c['gap']>0:r['match']='stitched'
     elif c['own']<.5:r['match']='near'
     return r
@@ -788,16 +807,166 @@ if source_on('n05'):
         c['plat']='';rows[e['id']]=row(e['id'],c,c['path']);st['N05-24']+=1
         meta[e['id']]=dict(L=c['L'],own=round(c['own'],2),gap=round(c['gap'],2),src='n05',lvl=c['lvl'])
     DATA.pop('n05',None);GRID.pop('n05',None)
+# 2c. 국토지리원 최적화 벡터 타일의 철도 중심선(RailCL). 받아 둔 타일이 덮는 현행 칸을 RailCL 경로로 바꾼다(tools/gsi_match.py).
+# 안내 선형은 그 칸이 지금 그려지는 선이다: N02(옛 판 포함)·OSM 행, 보정 행(source_patch/geometry의 add·replace, overrides/geometry 채움), osm_manual.
+# 안내 선형은 RailCL을 고르는 데만 쓰고 좌표는 모두 RailCL 것이라 OSM 안내 칸도 PDL 1.0 선형이 된다(ODbL 좌표가 남지 않음).
+# 한 칸 안에서 안내 선형과 섞지 않는다. 받지 못하면 그 칸 전체를 안내 선형으로 둔다. 패스(띠·허용 종류)는 앞 패스에서 실패한 칸에만 차례로 넓힌다:
+#  1차: 노선 종류별 RailCL 종류(아래 gsi_codes), 띠·하우스도르프 60 m
+#  2차: 모든 RailCL 종류(측선·삭도 제외)를 쓰되 다른 소속 종류는 무게 3배 (지리원이 소속을 다르게 적은 칸: 직통 구간·제3섹터·지하 구간)
+#  3차: 안내 선형이 60 m 띠를 벗어나거나(하우스도르프·경로 없음·끝 투영 실패·빈 띠·덮음) 영업 km보다 15 % 넘게 짧은 칸만, 띠·하우스도르프 300 m.
+#       찾은 경로가 받은 타일 밖으로 나가면 받지 않는다
+#  이웃 끝 맞추기(아래 3) 뒤: 아직 못 받은 N02·OSM 칸을 맞춘 끝으로 한 번 더 찾고, 받으면 경로 끝을 맞춘 자리로 옮긴다(이웃과 틈 0)
+# 영업 km 맞음은 선형 검사와 같은 범위(0.8K-0.2~1.2K+0.2)이고, 안내 선형도 하한 밑인 칸(영업 km가 실제보다 긴 칸)만 하한을 두 역 사이 직선거리의 1.05배까지 내린다.
+# 안내 선형부터 범위 밖인 칸은 안내 길이 ±5 %+50 m도 받고, 신칸센은 선형 검사처럼 직선거리 기준만 본다(아래 gsi_fit).
+# 노선 종류별 1차 RailCL 종류: JR은 JR, 사철은 JR以外·地下鉄, 지하철은 地下鉄·JR以外, 노면은 路面·JR以外,
+# 모노레일·신교통은 JR以外·地下鉄·特殊鉄道, 강삭·가이드웨이 버스·자기부상은 JR以外·特殊鉄道. 타일 묶음은 tools/gsi_railcl.py가 data/imports에 푼다
+GSI_TAG='GSI-RailCL-2026-12-14'
+def gsi_codes(t):
+    s=set()
+    for x in t:
+        l=lines[x];ty=l.get('type')
+        if l.get('family')=='jr':s.add('JR')
+        elif ty=='subway':s|={'地下鉄','JR以外'}
+        elif ty=='tram':s|={'路面','JR以外'}
+        elif ty=='rail':s|={'JR以外','地下鉄'}
+        elif ty in ('monorail','agt'):s|={'JR以外','地下鉄','特殊鉄道'}
+        elif ty in ('cable','guideway_bus','maglev'):s|={'JR以外','特殊鉄道'}
+    return s
+def gsi_spike(c):
+    for a,b,q in zip(c,c[1:],c[2:]):
+        if seglen(a,b)>.05 and seglen(b,q)>.05:
+            cs=math.cos(math.radians(b[1]));u=((a[0]-b[0])*cs,a[1]-b[1]);v=((q[0]-b[0])*cs,q[1]-b[1])
+            nn=math.hypot(*u)*math.hypot(*v)
+            if nn and (u[0]*v[0]+u[1]*v[1])/nn>.5:return True
+    return False
+def _yrows(d):
+    out=[]
+    for f_ in sorted(glob.glob(os.path.join(d,'*.yaml'))):
+        for l_ in open(f_,encoding='utf-8'):
+            if l_.startswith('- '):out.append(json.loads(l_[2:]))
+    return out
+# 안내 선형: 칸 → (좌표, 종류). 보정 행은 컴파일에서 원본 위에 얹히므로 그 칸이 실제로 그려지는 선이다.
+# 컴파일이 빼는 칸(source_patch/edges의 drop: 나눈 칸의 옛 칸)은 지도에 없으므로 찾지 않는다. 찾으면 이웃 끝 맞추기만 흔든다(山手貨物線 駒込–田端信号場)
+_EDROP={x['id'] for x in _yrows(os.path.join(ROOT,'data','overrides','source_patch','edges')) if x.get('patch')=='drop'}
+GUIDE={}
+for eid in sorted(rows):
+    r=rows[eid]
+    if eid in CUR and eid not in _EDROP and r.get('match')!='straight' and (r['source'].startswith('N02-') or r['source']=='osm'):
+        GUIDE[eid]=([tuple(x) for x in r['coords']],'osm' if r['source']=='osm' else ('n02_legacy' if r['source'] in LEGACY else 'n02'))
+for _x in _yrows(os.path.join(ROOT,'data','overrides','geometry')):
+    if _x['edge'] in CUR and _x['edge'] not in _EDROP and _x['edge'] not in rows and source_on({'N05-24':'n05'}.get(_x.get('source'),_x.get('source'))):GUIDE[_x['edge']]=([tuple(x) for x in _x['coords']],'patch')
+for _x in _yrows(os.path.join(ROOT,'data','overrides','source_patch','geometry')):
+    if _x['edge'] in CUR and _x['edge'] not in _EDROP and _x.get('patch') in ('add','replace') and len(_x.get('coords') or ())>=2:GUIDE[_x['edge']]=([tuple(x) for x in _x['coords']],'patch')
+EKEY={f"{e['seed_line']}|{e['a']}|{e['b']}":e['id'] for e in ids.values()}
+OSM_MANUAL=json.load(open(os.path.join(ROOT,'data','overrides','osm_manual.json'),encoding='utf-8'))
+if source_on('osm'):
+    for _k,_fx in OSM_MANUAL.items():
+        if _k in EKEY and EKEY[_k] in CUR and EKEY[_k] not in _EDROP:GUIDE[EKEY[_k]]=([tuple(x) for x in _fx['coords']],'osm')
+# 종착역 끝: 그 칸의 노선(seed_line) 현행 칸이 그 노드에 하나뿐이다. 그 끝 150 m 안에서는 측선·숨김 표시 RailCL도 쓴다(끝 역 배선이 측선으로 적힌 곳)
+_TERMC=collections.Counter()
+for e in edges:
+    if e['id'] in CUR and e['a']!=e['b']:_TERMC[(e['seed_line'],e['a'])]+=1;_TERMC[(e['seed_line'],e['b'])]+=1
+def gsi_term(eid):
+    e=ids[eid];return (_TERMC[(e['seed_line'],e['a'])]==1,_TERMC[(e['seed_line'],e['b'])]==1)
+GSI_BAND3=.3
+GSI_BAND_OFF=('haus','nopath','ends','empty','cover')
+GSI_FAIL={}     # 칸 → 패스별 실패 까닭, 안내 종류
+GSI_DONE={}     # 칸 → 받은 패스
+# 보정 행을 안내로 받은 칸의 지리원 행. 보정 행은 원래 이웃 끝 맞추기가 끝난 뒤 컴파일에서 얹혔으므로, 끝 맞추기는 전처럼 원래 행으로 하고
+# 그 뒤(아래 3c)에 이 행의 두 끝을 보정 행의 두 끝으로 옮겨 넣는다. 이웃 칸과의 관계(틈)는 보정 행을 쓰던 때와 같다
+GSI_PATCH={}
+GSI_GUIDE_TOL=(.05,.05)   # 안내 선형 길이 둘레 허용(비율, km)
+def gsi_fit(eid,guide):
+    """영업 km 맞음 범위. 안내 선형이 하한 밑이면(영업 km가 실제보다 긴 칸) 두 역 사이 직선거리 1.05배까지 내린다. 안내 선형이 범위 안인 칸은 그 범위를 지킨다.
+    안내 선형부터 범위 밖인 칸(선형 검사 예외로 적은 칸: 영업 km 기준점이 승강장과 다른 곳·이설 뒤 km가 남은 곳)은 안내 선형 길이 ±5 %+50 m도 받는다.
+    신칸센은 영업 km가 나란한 재래선 km라 선형 검사(check_geometry)와 같이 직선거리 기준(1.4배+1 km 아래)만 본다.
+    전에는 두 경우 모두 하우스도르프 30 m 안으로 같은 선로를 찾고도 버렸다(東北·上越·九州新幹線, 東海道本線 大垣–新垂井, 선형 3단계 전국 적용)"""
+    k_=km.get(eid);L0=pathlen(guide);lo_s,hi_s=gsi_match.fit_range(k_,L0)
+    e=ids[eid];A,B=POS0.get(e['a']),POS0.get(e['b'])
+    D=seglen(A,B) if A and B else seglen(guide[0],guide[-1])
+    g_=(L0*(1-GSI_GUIDE_TOL[0])-GSI_GUIDE_TOL[1],L0*(1+GSI_GUIDE_TOL[0])+GSI_GUIDE_TOL[1])
+    if is_shin(LT(eid)):return min(g_[0],D),max(g_[1],1.4*D+1.0)
+    lo,hi=gsi_match.fit_range(k_,L0,D,relax=bool(k_) and L0<lo_s)
+    if k_ and not (lo_s<=L0<=hi_s):lo,hi=min(lo,g_[0]),max(hi,g_[1])
+    return lo,hi
+def gsi_accept(eid,p_,fr):
+    """찾은 경로를 줄이고 선형 검사 기준을 다시 본다. 받으면 좌표, 아니면 까닭.
+    끝 부근에서 갈라지는 선로를 갔다 돌아오는 꺾임을 지우고, 줄인 뒤의 선으로 선형 검사(check_geometry)와 같은 기준을 다시 본다.
+    영업 km 맞음은 이웃 끝 맞추기로 길이가 조금 바뀌어도 넘지 않게 20 m 여유를 두고, 50 m 넘는 두 다리가 60도 안으로 꺾이면(되돌아감) 받지 않는다"""
+    cc_=simplify(despike(list(p_)),SIMPLIFY_M);L_=pathlen(cc_)
+    if km.get(eid) and not (fr[0]+.02<=L_<=fr[1]-.02):return None,'fit_margin'
+    if gsi_spike(cc_):return None,'spike'
+    return [[round(x,6),round(y,6)] for x,y in cc_],None
+def gsi_anchor(eid):
+    """2·3차 패스의 고정점: 칸 두 끝 노드에서 1차로 받은 같은 노선 이웃 칸의 끝(여럿이면 평균). 없으면 None"""
+    e=ids[eid];out=[]
+    for n in (e['a'],e['b']):
+        P=[rows[x['id']]['coords'][-1 if x['b']==n else 0] for x in byline[e['seed_line']].get(n,()) if x['id']!=eid and GSI_DONE.get(x['id'])==1 and x['id'] not in GSI_PATCH]
+        out.append((sum(p[0] for p in P)/len(P),sum(p[1] for p in P)/len(P)) if P else None)
+    return tuple(out)
+def gsi_try(eid,guide,passes=(1,2,3),why=None,anchor=(None,None)):
+    """패스(1~3차)로 찾는다. 받으면 (좌표, 정보, 패스), 아니면 (None, 패스별 까닭, None). why는 앞서 실패한 패스의 까닭"""
+    lt=LT(eid);cs1=gsi_codes(lt);k_=km.get(eid);shin=is_shin(lt)
+    if not cs1:return None,['nocodes'],None
+    fr=gsi_fit(eid,guide);term=gsi_term(eid);fo=gsi_match.ALL_RT-cs1;why=list(why or [])
+    L0=pathlen(guide)
+    for pas in passes:
+        if pas==3 and not (any(w in GSI_BAND_OFF for w in why) or (k_ and L0<.85*k_)):break
+        kw=dict(term=term,fit=fr)
+        if pas>=2:kw.update(foreign=fo,anchor=anchor)
+        if pas==3:kw.update(band=GSI_BAND3,haus=GSI_BAND3)
+        p_,i_=gsi_match.match(RCL,guide,cs1,k_,shin,**kw)
+        if p_:
+            cc_,bad=gsi_accept(eid,p_,fr)
+            if cc_:return cc_,i_,pas
+            i_=bad
+        why.append(i_)
+        if i_ in ('tiles','nodata'):break
+    return None,why,None
+if source_on('gsi_bvmap'):
+    import gsi_match
+    RCL=gsi_match.RailCL(os.path.join(IMP,'gsi','optimal_bvmap-v1'))
+    if RCL.ok:
+        # 1차를 모든 칸에 먼저 돌고, 2·3차는 1차로 받은 이웃 칸 끝을 고정점으로 삼아 실패한 칸에만 돈다
+        for stage in (1,2):
+          for eid in sorted(GUIDE):
+            guide,kind=GUIDE[eid]
+            if len(guide)<2 or eid in GSI_DONE:continue
+            if stage==1:cc_,info_,pas=gsi_try(eid,guide,(1,))
+            else:
+                f_=GSI_FAIL.get(eid)
+                if not f_ or f_['why'][0] in ('tiles','nodata','nocodes'):continue
+                cc_,info_,pas=gsi_try(eid,guide,(2,3),f_['why'],gsi_anchor(eid))
+            if not cc_:
+                if info_==['nocodes']:st['gsi_nocodes']+=1
+                GSI_FAIL[eid]=dict(why=info_,guide=kind);continue
+            GSI_FAIL.pop(eid,None)
+            nr_=dict(edge=eid,source=GSI_TAG,coords=cc_)
+            if kind!='patch' and eid in rows and rows[eid].get('plat'):nr_['plat']=rows[eid]['plat']
+            # 보정 행을 안내로 받은 칸은 컴파일이 그 보정 행을 얹지 않는다(lib._patch의 guide 'patch'). 지리원 타일이 없는 체크아웃에서는 이 행이 생기지 않아 보정 행이 그대로 쓰인다
+            if kind=='patch':nr_['guide']='patch';GSI_PATCH[eid]=nr_
+            else:rows[eid]=nr_
+            GSI_DONE[eid]=pas;st['gsi']+=1;st[f'gsi_p{pas}']+=1;st['gsi_from_'+kind]+=1
+            # 끝 맞추기 전 두 끝(1차로 받은 칸 끝이 뒤 패스 때문에 얼마나 옮겨졌는지 잰다)
+            meta.setdefault(eid,{})['gsi']=dict(L=round(info_['L'],3),L0=round(info_['L0'],3),haus=round(info_['haus'],4),cover=round(info_['cover'],3),pas=pas,guide=kind,ends=[cc_[0],cc_[-1]])
+    else:print('지리원 RailCL이 data/imports에 없어 건너뜁니다')
 # 3. 같은 노선의 이웃 구간 끝을 맞춘다. 끊겨 보이는 곳은 대개 끝점이 어긋난 곳이다
+# 지리원 RailCL은 N02와 한 계열로 본다(이웃 끝을 평균 자리로 모은다). OSM·N05와는 섞지 않는다
 def famil(r):return 'osm' if r['source']=='osm' else ('n05' if r['source']=='N05-24' else 'n02')
 def end_of(eid,n):return -1 if ids[eid]['b']==n else 0
 def join(L_,n):
     """한 노드에서 만나는 같은 노선의 구간 끝을 한 점으로 모은다"""
+    fam={famil(rows[e]) for e in L_}
+    # 계열이 섞이면 현행 칸은 옮기지 않으므로, 같은 계열의 현행 칸끼리 먼저 모은다.
+    # 지리원 칸과 N02 칸이 만나는 역에 같은 노선 폐선(N05) 칸이 함께 있으면 현행 두 칸 끝이 벌어진 채 남았다(北陸本線 敦賀 42 m, 선형 3단계 전국 적용)
+    if len(fam)>1:
+        for f_ in sorted(fam):
+            sub=[e for e in L_ if e in CUR and famil(rows[e])==f_]
+            if len(sub)>1:join(sub,n)
     P=[rows[e]['coords'][end_of(e,n)] for e in L_]
     far=max(seglen(p,q) for p in P for q in P)
     if far<1e-5:return
     if far>.6:st['join_far']+=1;return
-    fam={famil(rows[e]) for e in L_}
     if len(fam)==1:m=[round(sum(p[0] for p in P)/len(P),5),round(sum(p[1] for p in P)/len(P),5)]
     else:
         # N02와 OSM 좌표를 서로 옮기지 않는다. 둘 다 역 좌표로 잇는다
@@ -808,11 +977,26 @@ def join(L_,n):
     mixed=len(fam)>1 and any(e in CUR for e in L_) and any(e not in CUR for e in L_)
     for e,p in zip(L_,P):
         r=rows[e];x=end_of(e,n)
-        if seglen(p,m)<1e-5 or (mixed and e in CUR):continue
-        if far<.03 and len(fam)==1 and len(r['coords'])>2:r['coords'][x]=m
+        off=seglen(p,m)
+        if off<1e-5 or (mixed and e in CUR):continue
+        # 같은 계열이고 30 m 안이면 끝 하나만 옮기지 않고 끝에서 T(100 m와 칸 길이 40 % 가운데 짧은 쪽) 안의 꼭짓점을 거리에 따라 덜 옮긴다(끝 꺾임 없이 매끈하게).
+        # 30 m 넘게 떨어지면 점을 끼우고, 30 m보다 짧은 칸은 끝만 옮긴다. 곧은 선(straight)은 그대로 둔다
+        if len(fam)==1 and off<=.03 and len(r['coords'])>=3 and r.get('match')!='straight' and pathlen(r['coords'])>=.03:
+            taper(r['coords'],x,m,p);st['join_taper']+=1
+        elif far<.03 and len(fam)==1 and len(r['coords'])>2:r['coords'][x]=m
         elif x==0:r['coords'].insert(0,m)
         else:r['coords'].append(m)
     st['joined']+=1
+def taper(c,x,m,p):
+    """끝(x=0 앞, -1 뒤)을 m으로 옮기고, 끝에서 칸을 따라 d만큼 들어간 꼭짓점은 (m-p)×(1-d/T)만큼 옮긴다"""
+    T=min(.1,.4*pathlen(c));dx,dy=m[0]-p[0],m[1]-p[1]
+    idx=list(range(len(c))) if x==0 else list(range(len(c)-1,-1,-1))
+    cum=[0.0]
+    for a,b in zip(idx,idx[1:]):cum.append(cum[-1]+seglen(c[a],c[b]))
+    for i,d in zip(idx,cum):
+        if d>=T:break
+        f=1-d/T;c[i]=[round(c[i][0]+dx*f,6),round(c[i][1]+dy*f,6)]
+    c[idx[0]]=list(m)
 for lid in sorted(byline):
     adj=byline[lid]
     for n in sorted(adj):
@@ -824,6 +1008,189 @@ for eid in sorted(rows):
     A,B=where(e['a']),where(e['b']);pl=r.get('plat','')
     if A and 'a' not in pl and .3<seglen(c[0],A)<=lim:c.insert(0,[round(A[0],5),round(A[1],5)]);st['tostation']+=1
     if B and 'b' not in pl and .3<seglen(c[-1],B)<=lim:c.append([round(B[0],5),round(B[1],5)]);st['tostation']+=1
+# 3b. 이웃 끝 맞추기 뒤 지리원 RailCL 다시 찾기. 끝이 승강장·이웃 선과 어긋나 1~3차에서 못 받은 N02·OSM 칸을 맞춘 끝으로 한 번 더 찾는다.
+# 받은 경로의 두 끝은 맞춘 자리(이웃 칸 끝과 같은 점)로 옮겨(끝에서 100 m와 칸 40 % 가운데 짧은 쪽에 걸쳐 덜 옮김) 이웃과 틈을 남기지 않는다.
+# 끝이 맞춘 자리에서 60 m 넘게 떨어지면 받지 않는다. 옮긴 뒤 영업 km 맞음·되돌아감을 다시 본다
+if source_on('gsi_bvmap') and RCL.ok:
+    for eid in sorted(GSI_FAIL):
+        f_=GSI_FAIL[eid];r=rows.get(eid)
+        if f_['guide']=='patch' or f_['why'][0] in ('tiles','nodata','nocodes') or not r or r['source']==GSI_TAG or r.get('match')=='straight':continue
+        guide=[tuple(x) for x in r['coords']]
+        if len(guide)<2:continue
+        cc_,info_,pas=gsi_try(eid,guide)
+        if not cc_:f_['rejoin']=info_;continue
+        if seglen(cc_[0],guide[0])>.06 or seglen(cc_[-1],guide[-1])>.06:f_['rejoin']=['end_far'];continue
+        taper(cc_,0,[round(guide[0][0],6),round(guide[0][1],6)],list(cc_[0]))
+        taper(cc_,-1,[round(guide[-1][0],6),round(guide[-1][1],6)],list(cc_[-1]))
+        L_=pathlen(cc_);fr=gsi_fit(eid,guide)
+        if km.get(eid) and not (fr[0]<=L_<=fr[1]):f_['rejoin']=['fit_end'];continue
+        if gsi_spike(cc_):f_['rejoin']=['spike_end'];continue
+        nr_=dict(edge=eid,source=GSI_TAG,coords=cc_)
+        if r.get('plat'):nr_['plat']=r['plat']
+        kind=f_['guide'];rows[eid]=nr_;GSI_DONE[eid]='rejoin';del GSI_FAIL[eid]
+        st['gsi']+=1;st['gsi_rejoin']+=1;st['gsi_from_'+kind]+=1
+        meta.setdefault(eid,{})['gsi']=dict(L=round(info_['L'],3),L0=round(info_['L0'],3),haus=round(info_['haus'],4),cover=round(info_['cover'],3),pas=f'rejoin{pas}',guide=kind)
+# 3c. 보정 행을 안내로 받은 지리원 행을 넣는다. 두 끝을 보정 행의 두 끝으로 옮기고(60 m 안, 끝에서 100 m와 칸 40 % 가운데 짧은 쪽에 걸쳐 덜 옮김) 영업 km 맞음·되돌아감을 다시 본다.
+# 어긋나면 그 칸은 보정 행 그대로 둔다(컴파일이 얹음)
+for eid in sorted(GSI_PATCH):
+    nr_=GSI_PATCH[eid];g_=GUIDE[eid][0];cc_=nr_['coords']
+    if seglen(cc_[0],g_[0])>.06 or seglen(cc_[-1],g_[-1])>.06:bad='end_far'
+    else:
+        taper(cc_,0,[round(g_[0][0],6),round(g_[0][1],6)],list(cc_[0]));taper(cc_,-1,[round(g_[-1][0],6),round(g_[-1][1],6)],list(cc_[-1]))
+        L_=pathlen(cc_);fr=gsi_fit(eid,g_)
+        bad='fit_end' if km.get(eid) and not (fr[0]<=L_<=fr[1]) else ('spike_end' if gsi_spike(cc_) else None)
+    if bad:
+        st['gsi']-=1;st[f'gsi_p{GSI_DONE.pop(eid)}']-=1;st['gsi_from_patch']-=1;meta.get(eid,{}).pop('gsi',None);GSI_FAIL[eid]=dict(why=[bad],guide='patch');continue
+    rows[eid]=nr_
+# 3d. 마지막 끝 맞추기 (11회차 1차 전수 점검 D7: z14 타일에서 같은 노선 끝이 1 m 넘게 벌어진 현행 12노드 16쌍).
+# 위 3의 끝 맞추기는 (1) 원본 노선(seed_line)별로만 묶어 지금 같은 노선인 칸끼리 맞추지 않았고(普代: 久慈線 칸과 リアス線 칸, 新豊田: 岡多線 칸과 愛知環状線 칸),
+# (2) 보정 행을 안내로 받은 지리원 칸(3c)은 끝 맞추기 뒤에 보정 행 끝 그대로 들어와 이웃과 1~17 m 벌어졌고(アプトいちしろ·土合·三井寺·西留辺蘂·奥泉·関ヶ原·大垣·富貴·福島町),
+# (3) 컴파일이 얹는 보정 행 선형(source_patch, 田端 e_097201)과 이웃 칸 끝이 어긋났다(駒込 1.4 m).
+# 현행 칸 가운데 지금 노선(edge_attr)이나 원본 노선을 하나라도 함께 하는 N02·지리원 계열 칸끼리, 끝이 30 m 안이면 한 점으로 모은다(평균 자리, 끝에서 덜 옮김은 3과 같음).
+# 보정 행 선형은 컴파일이 그대로 얹으므로 옮기지 않고 그 끝을 모을 자리로 삼는다. OSM·N05 보정 행은 쓰지 않는다(ODbL·계열 분리).
+# 土合(上越線 상하행선이 따로 놓인 구간)·アプトいちしろ(アプト式 구간 시작)도 노선 하나를 선 하나로 그리는 지도라 칸 끝(역)에서 잇는다. 두 칸이 서로 다른 선로를 따라가 끝이 벌어진 것이다
+import lib as _lib
+_PE={e_['id']:e_ for e_ in load('edges',gen=True)}
+_ANC={}
+for x_ in _lib._rows(os.path.join(ROOT,'data','overrides','source_patch','geometry')):
+    e_=x_.get('edge')
+    if x_.get('patch') not in ('add','replace') or e_ not in _PE or str(x_.get('source','')).startswith(('osm','N05')):continue
+    if (rows.get(e_) or {}).get('guide')=='patch':continue   # 지리원 칸이 그 보정 행을 대신함
+    _ANC[e_]=x_['coords']
+_LN=collections.defaultdict(set,{e_:set(v_) for e_,v_ in CURL.items()})
+for e_,x_ in _PE.items():
+    if x_.get('seed_line'):_LN[e_].add(x_['seed_line'])
+_AT=collections.defaultdict(list)
+for e_,x_ in _PE.items():
+    # 칸 끝 노드를 바꾼 보정 행(source_patch/edges replace, 浜大津 e_008222)을 안내로 받은 지리원 칸은 좌표가 바뀐 끝을 따르므로 그 끝으로 본다
+    own_=e_ in CUR and e_ in rows and e_ in ids and ((ids[e_]['a'],ids[e_]['b'])==(x_['a'],x_['b']) or rows[e_].get('guide')=='patch') and famil(rows[e_])=='n02' and rows[e_].get('match')!='straight'
+    if own_ or e_ in _ANC:_AT[x_['a']].append(e_);_AT[x_['b']].append(e_)
+for n_ in sorted(_AT):
+    es_=sorted(set(_AT[n_]))
+    if len(es_)<2:continue
+    # 노선을 함께 하는 칸끼리 묶는다(한 칸이 두 노선이면 두 묶음을 잇는다)
+    grp_=[]
+    for e_ in es_:
+        hit_=[g_ for g_ in grp_ if any(_LN[e_]&_LN[x_] for x_ in g_)]
+        new_=[e_]+[x_ for g_ in hit_ for x_ in g_]
+        grp_=[g_ for g_ in grp_ if g_ not in hit_]+[new_]
+    for g_ in grp_:
+        if len(g_)<2:continue
+        def _c(e_):return _ANC[e_] if e_ in _ANC else rows[e_]['coords']
+        def _x(e_):return -1 if _PE[e_]['b']==n_ else 0
+        P_=[_c(e_)[_x(e_)] for e_ in g_]
+        far_=max(seglen(p_,q_) for p_ in P_ for q_ in P_)
+        if far_<1e-6:continue
+        if far_>.03:st['join_final_far']+=1;continue
+        A_=[_c(e_)[_x(e_)] for e_ in g_ if e_ in _ANC]
+        if A_ and max(seglen(p_,q_) for p_ in A_ for q_ in A_)>1e-6:st['join_final_anchor_split']+=1;continue
+        m_=[round(A_[0][0],6),round(A_[0][1],6)] if A_ else [round(sum(p_[0] for p_ in P_)/len(P_),6),round(sum(p_[1] for p_ in P_)/len(P_),6)]
+        for e_ in g_:
+            if e_ in _ANC:continue
+            c_=rows[e_]['coords'];x_=_x(e_);p_=list(c_[x_])
+            if seglen(p_,m_)<1e-6:continue
+            if len(c_)>=3 and pathlen(c_)>=.03:taper(c_,x_,m_,p_)
+            else:c_[x_]=list(m_)
+        st['join_final']+=1
+# 3e. 분기점·신호장 합류 (11회차 1차 동결 재계산 F2: 枇杷島分岐点 67 m, 相模大野分岐点 23 m, 分岐点（御花畑） 17 m, 分岐点（電鉄富山駅・エスタ前） 13 m,
+# 宮古分岐 9 m, 駒井野信号場 7 m). 위 3·3d는 같은 노선 칸끼리만 끝을 맞춰, 다른 노선이 갈라지는 분기점·신호장에서는 갈라지는 노선의 끝이 본선에서 떨어져 있었다.
+# 분기점·신호장 노드(kind junction·signal)에서 만나는 현행 N02·지리원 칸을, 「선로 연결 없음」 손 표(hand_tables JUNCTION_NOT)에 지금 이어지지 않는다고 적힌 노선 쌍만 빼고
+# 한 점으로 모은다. 기준선은 그 노드를 지나는 본선이다: 컴파일이 칸에 끼우는 분기점(edge_insert)이면 그 원본 칸, 아니면 그 노드에서 이어지는 같은 노선 두 칸(가장 작은 칸 번호 쪽).
+# 모일 점은 다른 노선 끝을 기준선 위로 내린 자리다. 본선 두 칸은 그 자리에서 다시 나누고(선 모양은 그대로), 갈라지는 노선의 끝은 그 점으로 옮긴다(30 m 안은 끝에서 덜 옮김, 넘으면 그 점을 끝에 더함).
+# 끼우는 분기점은 컴파일이 그 점에서 원본 칸을 나눈다(rules.insert_point). 끝이 기준선에서 80 m 넘게 떨어지거나 보정 행 선형(옮기지 않는 끝)이 끼면 모으지 않고 센다.
+# OSM·N05 칸은 다루지 않는다(ODbL·계열 분리)
+from rules import proj_frac,split_coords,ovr,junction_not
+JUNC_MAX=.08
+# 생성 중 첫 컴파일 DB의 track_link는 분기점 끼우기·노드 나누기 전이라 이 노드들에 비어 있을 수 있어 쓰지 않는다. 분기점·신호장은 노선이 만나는 노드라 이어진 것으로 보고, 손 표가 끊긴다고 한 쌍만 뺀다
+_JNOT={k_ for k_,v_ in junction_not(ovr('hand_tables.json')['tables']).items() if any((b_ or '9999')>AS_OF for _,b_ in v_)}
+_EI_AT={x_['node']:x_['edge'] for x_ in ovr('edge_insert.json')['rows'] if not x_.get('merge')}
+def _own(e_,n_=None):
+    # 칸 끝 노드는 _PE(보정 행을 얹은 칸)로 본다. 노드 나누기 등으로 다른 쪽 끝만 바뀐 칸(電鉄富山 分岐点–富山駅 e_009232: 끝이 n_toyama → 정류장 노드)도
+    # 그 노드 쪽 끝 자리가 원본과 같으면 다룬다
+    if not (e_ in CUR and e_ in rows and e_ in ids and e_ in _PE and famil(rows[e_])=='n02' and rows[e_].get('match')!='straight'):return False
+    if n_ is None:return (ids[e_]['a'],ids[e_]['b'])==(_PE[e_]['a'],_PE[e_]['b'])
+    return (ids[e_]['a']==n_)==(_PE[e_]['a']==n_) and (ids[e_]['b']==n_)==(_PE[e_]['b']==n_)
+_AT3E=collections.defaultdict(set)
+for e_,x_ in _PE.items():
+    for n2_ in (x_['a'],x_['b']):
+        if _own(e_,n2_) or e_ in _ANC:_AT3E[n2_].add(e_)
+def _toward(e_,n_):
+    """칸 e_의 선형을 노드 n_ 쪽으로 끝나게 (뒤집었나, 좌표)"""
+    c_=rows[e_]['coords'];return (False,c_) if _PE[e_]['b']==n_ else (True,c_[::-1])
+def _put(e_,c_,rev_):
+    rows[e_]['coords']=[list(p_) for p_ in (c_[::-1] if rev_ else c_)]
+def _resplit(a_,b_,n_,m_):
+    """노드 n_에서 이어지는 같은 노선 두 칸 a_(n_ 쪽으로 끝남)·b_(n_에서 시작)를 그 이은 선 위 m_에 가장 가까운 자리에서 다시 나눈다. 나눈 자리를 돌려준다"""
+    ra_,ca_=_toward(a_,n_);rb_,cb_=_toward(b_,n_);cb_=cb_[::-1]
+    L_=[list(p_) for p_ in ca_]+[list(p_) for p_ in cb_[1:]]
+    _,_,i_,p_=proj_frac(L_,m_);p_=[round(p_[0],6),round(p_[1],6)]
+    h_,t_=split_coords(L_,i_,p_)
+    if len(h_)<2 or len(t_)<2 or pathlen(h_)<.005 or pathlen(t_)<.005:return None
+    _put(a_,h_,ra_);_put(b_,t_[::-1],rb_);return p_
+def _move_end(e_,n_,m_):
+    c_=rows[e_]['coords'];x_=-1 if _PE[e_]['b']==n_ else 0;p_=list(c_[x_])
+    g_=seglen(p_,m_)
+    if g_<1e-6:return
+    if g_>.03:
+        if x_==0:c_.insert(0,list(m_))
+        else:c_.append(list(m_))
+    elif len(c_)>=3 and pathlen(c_)>=.03:taper(c_,x_,m_,p_)
+    else:c_[x_]=list(m_)
+for n_ in sorted(x_ for x_,k_ in NK.items() if k_ in ('junction','signal')):
+    es_=sorted(e_ for e_ in _AT3E.get(n_,()) if e_ in CUR)
+    main_=_EI_AT.get(n_)
+    if main_ is not None and not _own(main_):main_=None
+    if not es_ or (main_ is None and len(es_)<3):
+        if es_:st['join_junction_few']+=1
+        continue
+    if any(e_ in _ANC for e_ in es_) or any(not _own(e_,n_) for e_ in es_):st['join_junction_skip_anchor']+=1;continue
+    # 노선을 함께 하는 칸끼리 묶는다(3d와 같은 묶음, 지금 노선 기준)
+    ch_=[]
+    for e_ in es_:
+        hit_=[g_ for g_ in ch_ if any(CURL[e_]&CURL[x_] for x_ in g_)]
+        ch_=[g_ for g_ in ch_ if g_ not in hit_]+[sorted([e_]+[x_ for g_ in hit_ for x_ in g_])]
+    ch_.sort()
+    def _end(e_):return rows[e_]['coords'][-1 if _PE[e_]['b']==n_ else 0]
+    def _pair(g_):
+        """노드에서 이어지는 같은 노선 두 칸이면 (n_ 쪽으로 끝나는 칸, n_에서 시작하는 칸)"""
+        if len(g_)!=2:return None
+        a_,b_=g_
+        if seglen(_end(a_),_end(b_))>1e-6:return None
+        if _PE[a_]['a']==n_ and _PE[b_]['b']==n_:a_,b_=b_,a_
+        if _PE[a_]['b']!=n_ or _PE[b_]['a']!=n_:return None
+        return a_,b_
+    if main_ is not None:
+        R_=None;L_=rows[main_]['coords'];oth_=ch_
+    else:
+        prs_=[g_ for g_ in ch_ if _pair(g_)]
+        if not prs_:st['join_junction_skip_shape']+=1;continue
+        R_=prs_[0];a_,b_=_pair(R_)
+        L_=list(_toward(a_,n_)[1])+list(_toward(b_,n_)[1][::-1][1:]);oth_=[g_ for g_ in ch_ if g_ is not R_]
+    if any(len(g_)>2 or (len(g_)==2 and not _pair(g_)) for g_ in oth_):st['join_junction_skip_shape']+=1;continue
+    # 손 표가 지금 선로가 이어지지 않는다고 한 노선 쌍은 모으지 않는다
+    rl_=set().union(*(CURL[e_] for e_ in ([main_] if main_ else R_)))
+    oth_=[g_ for g_ in oth_ if not any((n_,x_,y_) in _JNOT for e_ in g_ for x_ in CURL[e_] for y_ in rl_)]
+    if not oth_:st['join_junction_skip_not_linked']+=1;continue
+    pr_=[]
+    for g_ in oth_:
+        d_,_,_,p_=proj_frac(L_,_end(g_[0]));pr_.append((d_,p_))
+    if max(d_ for d_,_ in pr_)>JUNC_MAX*1000:st['join_junction_far']+=1;continue
+    m_=[sum(p_[0] for _,p_ in pr_)/len(pr_),sum(p_[1] for _,p_ in pr_)/len(pr_)]
+    _,_,_,m_=proj_frac(L_,m_);m_=[round(m_[0],6),round(m_[1],6)]
+    if R_ is not None:
+        if seglen(_end(R_[0]),m_)>1e-6:
+            m2_=_resplit(*_pair(R_),n_,m_)
+            if m2_ is None:st['join_junction_skip_short']+=1;continue
+            m_=m2_
+    moved_=False
+    for g_ in oth_:
+        if all(seglen(_end(e_),m_)<1e-6 for e_ in g_):continue
+        if len(g_)==2:
+            # 다른 노선 두 칸도 그 선 위에서 m_에 가장 가까운 자리로 다시 나눈 뒤 그 끝을 m_으로 옮긴다
+            _resplit(*_pair(g_),n_,m_)
+        for e_ in g_:_move_end(e_,n_,m_)
+        moved_=True
+    if moved_:st['join_junction']+=1
 # 폐선 구간의 선이 영업km와 두 역 사이 직선거리를 모두 크게 넘으면(다른 선로로 돌아간 고리) 두 역 점을 곧게 잇는다.
 # 선이 없는 구간은 지도에 그려지지 않아 끊겨 보이므로 지우지 않는다. 현행 구간은 선형 검사(check_geometry)가 따로 본다.
 # 기준은 선형 검사의 km 허용(1.2K+0.2)과 직선 대비 1.4배+0.15 km를 함께 넘을 때다 (秋田市電 0.1 km 칸에 2 km 고리, 6회차 2026-11-28)
@@ -841,15 +1208,18 @@ for eid in sorted(rows):
     DETOUR.append([eid,km.get(eid),L,D]);st['detour_straight']+=1
 # 자동 탐색이 다른 선로를 고른 구간. OSM 선로를 손으로 따라간 값이다
 # 키는 노선|앞 노드|뒤 노드다. edge 번호는 노선이 늘면 밀린다
-EKEY={f"{e['seed_line']}|{e['a']}|{e['b']}":e['id'] for e in ids.values()}
-for key,fx in json.load(open(os.path.join(ROOT,'data','overrides','osm_manual.json'),encoding='utf-8')).items():
+# 지리원 RailCL로 받은 칸(위 2c에서 이 값을 안내 선형으로 씀)은 바꾸지 않는다
+for key,fx in OSM_MANUAL.items():
     if not source_on('osm'):break
     if key not in EKEY:raise SystemExit(f'osm_manual.json의 구간이 없습니다: {key}')
-    eid=EKEY[key];rows[eid]=dict(edge=eid,source='osm',coords=fx['coords'])
+    eid=EKEY[key]
+    if eid in GSI_DONE:continue
+    rows[eid]=dict(edge=eid,source='osm',coords=fx['coords'])
 os.makedirs(os.path.join(SRC,'geometry'),exist_ok=True)
 out=[rows[k] for k in sorted(rows)]
 # 2019년 이전 판은 CC BY 4.0이 아니라 "商用可" 조건이라 다시 허락할 수 없다. 파일을 나눠 조건을 구분한다
-dump('geometry/n02.yaml',[x for x in out if x['source'] not in LEGACY and x['source'] not in ('osm','N05-24')],'N02 선로에서 뽑은 edge별 선형. 2020·2024판 (CC BY 4.0)')
+dump('geometry/n02.yaml',[x for x in out if x['source'] not in LEGACY and x['source'] not in ('osm','N05-24',GSI_TAG)],'N02 선로에서 뽑은 edge별 선형. 2020·2024판 (CC BY 4.0)')
+dump('geometry/gsi.yaml',[x for x in out if x['source']==GSI_TAG],'国土地理院最適化ベクトルタイル 鉄道中心線(RailCL, 2026-12-14 수집)에서 뽑은 현행 구간 선형. 国土地理院コンテンツ利用規約(公共データ利用規約 第1.0版)')
 dump('geometry/n02_legacy.yaml',[x for x in out if x['source'] in LEGACY],'N02 선로에서 뽑은 edge별 선형. 2005·2008·2015판 (商用可 조건, CC BY 4.0 아님)')
 dump('geometry/n05.yaml',[x for x in out if x['source']=='N05-24'],'国土数値情報 鉄道時系列(N05) 2024판에서 뽑은 폐선 구간 선형. 非商用 조건, CC BY 4.0 아님')
 dump('geometry/osm.yaml',[x for x in out if x['source']=='osm'],'OpenStreetMap 선로에서 뽑은 edge별 선형. ODbL 1.0. master.sqlite, rail.pmtiles에 넣지 않는다')
@@ -860,6 +1230,22 @@ if PU:
     dump('positions/positions.yaml',[POS_ORIG.get(p['node'],p) for p in pos.values() if p['node'] not in SPLIT_NEW],'노드 좌표')
 # gen_source가 data/source를 지우고 다시 만들므로 여기서 쓴다
 with open(os.path.join(SRC,'geometry','LICENSE.md'),'w',encoding='utf-8') as o:o.write(LICENSE)
+# 지리원 대응 보고: 안내 선형이 받은 타일 범위 안인가(띠 60 m까지), 띠 안에 RailCL이 있는가, 받은 패스, 못 받은 칸의 패스별 까닭
+GSI_REP={}
+if source_on('gsi_bvmap') and RCL.ok:
+    for eid in sorted(GUIDE):
+        guide=GUIDE[eid][0]
+        if len(guide)<2:continue
+        tin=RCL.covered(guide);rcl=tin and RCL.near(guide)
+        x=dict(guide=GUIDE[eid][1],tiles=tin,rcl=rcl,line=lines[ids[eid]['seed_line']]['name_ja'])
+        if eid in GSI_DONE:x['pas']=GSI_DONE[eid]
+        else:x.update({k_:v_ for k_,v_ in GSI_FAIL.get(eid,{}).items() if k_!='guide'})
+        GSI_REP[eid]=x
+        if not tin:st['gsi_out_tiles']+=1;continue
+        st['gsi_in_tiles']+=1
+        if rcl:st['gsi_in_tiles_rcl']+=1
+        if eid in GSI_DONE:st['gsi_in_tiles_matched']+=1
+        else:st['gsi_fallback_'+x['why'][-1]]+=1
 os.makedirs(CAND,exist_ok=True)
-json.dump(dict(stats=st,positions=PU,meta=meta,chain_fail=CHAINFAIL,detour_straight=DETOUR),open(os.path.join(CAND,'geometry_report.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0,sort_keys=True)
+json.dump(dict(stats=st,positions=PU,meta=meta,chain_fail=CHAINFAIL,detour_straight=DETOUR,gsi=GSI_REP),open(os.path.join(CAND,'geometry_report.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0,sort_keys=True)
 print(dict(st),len(rows),len(edges))

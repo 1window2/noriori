@@ -2231,7 +2231,9 @@ for x in names:
             if f.get('kana'):x['kana']=f['kana'];x['reading_source']='hand:node_fix'
             if f.get('ja'):
                 aliases.append(dict(entity_type='node',id=x['id'],lang='ja',text=x['text'],kind='noritsubushi'));x['text']=f['ja'];x['source']='hand'
-        elif f.get(x['lang']):x['text']=f[x['lang']];x['source']='hand'
+        # 손 값의 출처는 hand다. 나무위키 문서를 직접 열어 일본어 역명·읽기를 맞춰 본 제목은 <언어>_source에 namuwiki를 적어 그 출처로 둔다
+        # (DESIGN §9.2 「나무위키 제목이 있으면 출처는 namuwiki」. 2021 덤프 뒤 바뀐·덤프에 없던 제목, 11회차 묶음 4 2026-12-14)
+        elif f.get(x['lang']):x['text']=f[x['lang']];x['source']=f.get(x['lang']+'_source') or 'hand'
     if x['entity_type'] in('line','operator') and x['lang']=='ko' and x['id'] in LFIX:x['text']=LFIX[x['id']];x['source']='hand'
 # node_fix의 "kana": null은 틀린 읽기를 지우라는 뜻이다(다른 이름의 읽기를 가져온 것, 맞는 읽기 근거는 없음).
 # 그 읽기로 만든 한국어·영어 기본 행도 지워 compile이 일본어 표기 그대로(ja_as_is)로 채운다 (명세 결정 6)
@@ -2246,15 +2248,35 @@ for x in names:
     if x['entity_type']=='node' and _SUBN.search(x['text'] or ''):
         if x['lang']=='ja':aliases.append(dict(entity_type='node',id=x['id'],lang='ja',text=x['text'],kind='alias'))
         x['text']=_SUBN.sub('',x['text']).strip()
-# node_fix의 aliases는 검색 별칭이다: 공식 이름과 다른 통칭(虹の駅), 같은 営業キロ의 다른 역명(八木西口) (2회차 종합 U07·U19)
+# node_fix의 aliases는 검색 별칭이다: 공식 이름과 다른 통칭(虹の駅), 같은 営業キロ의 다른 역명(八木西口) (2회차 종합 U07·U19).
+# 한글로 쓴 별칭은 한국어 별칭이다: 공식 한국어 안내의 번역형·쓰 표기(세이칸터널 기념관, JR마쓰야마역)는 표시 이름이 아니라 찾기 별칭 (11회차 묶음 2, 영어 「공식 번역형은 별칭」과 같은 원칙)
 for i,f in NFIX.items():
     for a_ in f.get('aliases') or []:
-        if i in nodes:aliases.append(dict(entity_type='node',id=i,lang='ja',text=a_,kind='alias'))
+        if i in nodes:aliases.append(dict(entity_type='node',id=i,lang='ko' if re.search(r'[가-힣]',a_) else 'ja',text=a_,kind='alias'))
+# 국토수치정보 N02 2024 역 이름이 같은 자리(400 m 안) 현행 역의 일본어 이름과 이체자 한 글자만 다르면 그 표기도 찾기 별칭이다(文挾 ↔ 文挟, 小籠通 ↔ 小篭通, 江曽島 ↔ 江曾島).
+# 사업자 공식 표기가 N02와 같은 곳이 많다(JR東日本 文挟, とさでん交通 小篭通). 이체자 짝은 lib의 표(VARIANTS·LOOSE·SEARCH_VARIANTS)만 본다.
+# 그 표기가 다른 노드의 이름이면(다른 역) 넣지 않는다. N02 표의 열쇠는 znorm을 지나 VARIANTS 글자(渕·龍)는 이미 하나로 접혀 있다 (11회차 1차 전수 점검 D6)
+_VP={frozenset(p_) for p_ in VARIANTS+LOOSE+SEARCH_VARIANTS if all('\u3400'<=c_<='\u9fff' for c_ in p_)}
+_jnow={x['id']:x['text'] for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+_jall={x['text'] for x in names if x['entity_type']=='node' and x['lang']=='ja'}
+_sk=collections.defaultdict(set)
+for k_ in N02ST:
+    for j_ in range(len(k_)):_sk[k_[:j_]+'\0'+k_[j_+1:]].add(k_)
+N02_VAR=[]
+for i in sorted(cur_nodes):
+    if i not in nodes or i not in _jnow or not nodes[i].get('pt'):continue
+    b_=re.sub(r'[（(].*?[)）]','',_jnow[i]).strip()
+    for j_ in range(len(b_)):
+        for k_ in sorted(_sk.get(b_[:j_]+'\0'+b_[j_+1:],())):
+            if k_==b_ or k_ in _jall or frozenset((b_[j_],k_[j_])) not in _VP:continue
+            if any(dist(nodes[i]['pt'],(x_[0],x_[1]))<=.4 for x_ in N02ST[k_]):
+                aliases.append(dict(entity_type='node',id=i,lang='ja',text=k_,kind='alias'));N02_VAR.append((i,b_,k_))
+print('N02 이체자 표기 찾기 별칭',len(N02_VAR),N02_VAR)
 # 나무위키·위키데이터에 짝이 없는 역(狩留賀浜 옛 仮乗降場)은 node_fix의 한국어·영어 이름을 새로 단다
 _has={(x['id'],x['lang']) for x in names if x['entity_type']=='node' and not x.get('line') and not x.get('valid_to')}
 for i,f in NFIX.items():
     for lg in ('ko','en'):
-        if f.get(lg) and (i,'ja') in _has and (i,lg) not in _has:names.append(dict(entity_type='node',id=i,lang=lg,text=f[lg],source='hand'))
+        if f.get(lg) and (i,'ja') in _has and (i,lg) not in _has:names.append(dict(entity_type='node',id=i,lang=lg,text=f[lg],source=f.get(lg+'_source') or 'hand'))
 # station_database 이름의 동명 구분 괄호(広瀬(石川), 松森(名古屋鉄道))는 표시 이름이 아니다. original_name처럼 뗀다 (감사 A2-02)
 for x in names:
     if x['entity_type']=='node' and x['lang']=='ja' and x.get('source')=='station_database' and re.search(r'\([^()（）]+\)$',x['text']):
@@ -2272,6 +2294,13 @@ for x in names:
     k_=x.get('kana')
     if not k_ or not re.search('[（(]',k_):continue
     # 부역명(蓮町（馬場記念公園前）)의 읽기도 뗀다. 읽기는 본 이름 것만 두어 영어·한국어 이름이 부역명을 이어 붙이지 않는다 (감사 A2-06)
+    # 다만 손 보정(node_fix)이 이름의 괄호 부기까지 읽기로 적은 행은 정식 역명의 읽기라 괄호 읽기를 남기고 괄호만 전각으로 맞춘다
+    # (西鉄福岡（天神） にしてつふくおか（てんじん）: 西鉄 공식·위키 よみがな. 한국어·영어는 이 읽기로 다시 만들지 않는다, 11회차 묶음 2)
+    # 옛 자리 표시(（旧）·（旧2）)와 임시 표시(（臨）)는 읽기가 없는 괄호라 세지 않는다(西鉄福岡（天神）（旧）)
+    _tx=re.sub(r'（(旧\d*|臨)）','',x.get('text') or '')
+    if x.get('reading_source')=='hand:node_fix' and x['entity_type']=='node' and x['lang']=='ja' and re.search('（',_tx) \
+       and len(re.findall(r'[（(]',k_))==len(re.findall('（',_tx)):
+        x['kana']=k_.replace('(','（').replace(')','）').replace(' ','');continue
     x['kana']=re.sub(r'[（(].*?[)）]','',k_).replace(' ','')
 # 일본어 지금 이름에 읽기가 있는데(node_fix 등으로 나중에 확정) 한국어·영어 기본 행이 없으면 그 읽기로 규칙 행을 단다.
 # 노드를 만들 때(위) 읽기가 없어 빠졌던 것이다. 없으면 compile이 일본어 표기 그대로(ja_as_is)로 채워 읽기가 있는데도 영어가 「JR松山駅前」이 된다
@@ -2409,7 +2438,10 @@ _LJ=line_display('ja',{l_:(FAM.get(v_['family'],v_['family']),v_.get('type')) fo
 for x in ovr('line_history.json'):
     # 지금 이름과 같은 행(사업자 기간만 적은 札幌市電)은 날짜별 이름이 아니다. 읽기가 없는 행도 버리지 않고 한국어·영어를 일본어 표기 그대로(ja_as_is) 둔다 (2회차 종합 K15).
     # 행에 ko·en이 적혀 있으면 그 값이다(사업자 접두가 붙은 옛 이름은 읽기 규칙이 한 낱말로 붙여 쓴다)
-    if x['kind']!='name' or x.get('from_node') or x.get('to_node') or x['name_ja'] in (_lcur.get(x['line']),_LJ.get(x['line'])):continue
+    # 비교는 지금 화면에 보이는 이름(표시 이름 표가 사업자 머리를 붙였으면 그 값)과 한다. 원래 이름(岳南鉄道線)과 같아도 지금 표시가 岳南電車岳南鉄道線이면
+    # 그 시기 이름 행이 있어야 옛 화면이 지금 사업자 이름을 붙이지 않는다(岳南鉄道線 2007–2013, 片上鉄道 1923–1950, こどもの国線 1967–1987, 11회차 岳南 A안 2026-12-14)
+    _cur=_LJ.get(x['line'],_lcur.get(x['line']))
+    if x['kind']!='name' or x.get('from_node') or x.get('to_node') or x['name_ja']==_cur:continue
     if x['line'] not in linesout:
         if ONLY is None:raise SystemExit(f"line_history.json 행의 노선이 없습니다: {x['line']}")
         continue
@@ -2567,9 +2599,11 @@ for sv in SV:
     x=dict(id=sv['id'],editions=eds)
     if sv.get('closed'):x['closed']=True
     svc.append(x)
-    names.append(dict(entity_type='service',id=sv['id'],lang='ja',text=sv['ja'],source='hand'))
+    # 읽기(kana)는 정의 행의 값이다(일본어 위키 첫 문장·사업자 안내의 읽기, 근거는 kana_source). 읽기로도 운행 계통을 찾는다(さいきょう → 埼京線, 11회차 F3)
+    names.append(dict(entity_type='service',id=sv['id'],lang='ja',text=sv['ja'],kana=sv.get('kana'),source='hand'))
     names.append(dict(entity_type='service',id=sv['id'],lang='ko',text=sv['ko'],source='hand'))
-    # 옛 안내 이름(長野行新幹線)은 기간 붙은 이름이라 검색에 걸리고 화면 이름은 지금 이름 그대로다
+    # 옛 안내 이름(長野行新幹線)은 기간 붙은 이름이라 검색에 걸리고 화면 이름은 지금 이름 그대로다. 그 읽기는 찾기 별칭(service_aliases.json kana)에 둔다
+    # (이름 행에 읽기를 두면 같은 기간 한국어·영어 이름 행이 있어야 한다, audit_db I092)
     for h_ in sv.get('name_history') or []:
         if h_.get('ja') and h_['ja']!=sv['ja']:
             names.append(dict(entity_type='service',id=sv['id'],lang='ja',text=h_['ja'],source='hand',valid_from=h_.get('from'),valid_to=h_.get('to')))

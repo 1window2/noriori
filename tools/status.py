@@ -123,12 +123,41 @@ out+=f"""
 | 위치 미확인 구간 표식(선이 없는 폐지 구간, §7.3) | {one('select count(*) from map_marker')} |
 | 노선 지도 표시 / 기록 가능 (coverage, §2.11) | {one("select count(*) from coverage where grade='지도 표시'") if 'coverage' in TABLES else '-'} / {one("select count(*) from coverage where grade!='지도 표시'") if 'coverage' in TABLES else '-'} |
 
-선형은 N02 2005~2024판과 N05에서 만들고, 없는 구간은 OSM 선형을 `rail-osm.pmtiles`로 따로 냅니다. 위 수는 모든 출처를 셉니다.
+선형은 국토지리원 최적화 벡터 타일 철도 중심선(RailCL), N02 2005~2024판, N05에서 만들고, 없는 구간은 OSM 선형을 `rail-osm.pmtiles`로 따로 냅니다. 아래 표는 모든 출처를 세고, `N02`에는 지리원 RailCL 칸이 들어 있습니다(DB의 `geometry_source`는 지리원을 N02 계열로 적음).
 
 | 선형 출처 | edge | km |
 |---|---|---|
 """
 for s_,c_,k_ in m.execute('select geometry_source,count(*),sum(km) from edge e join edge_km k on k.edge_id=e.id group by 1 order by 2 desc'):out+=f'| {GSRC.get(s_,s_)} | {c_} | {km(k_)} |\n'
+# 현행 칸(edge_attr 영업 중, 운휴 포함)의 구성과 지금 그리는 선의 출처. 출처는 원본 선형(data/source/geometry)의 source이고,
+# 컴파일이 분기점을 끼워 나눈 칸(edge_insert)은 나누기 전 칸의 선형을 잘라 쓰므로 그 칸의 출처로 센다 (11회차 1차 전수 점검 보완 2)
+import lib as _lib
+_cur=[r_[0] for r_ in m.execute("select distinct edge_id from edge_attr where valid_to='ongoing'")]
+_src0={x_['id'] for x_ in _lib._rows(os.path.join(SRC,'edges'))}
+_gs={g_['edge']:g_.get('source') for g_ in load('geometry')}
+_ins={}
+_k=0
+for x_ in ovr('edge_insert.json')['rows']:
+    if x_.get('merge'):continue
+    _k+=1;_ins['e_0966%02d'%_k]=x_['edge']
+_zero={r_[0] for r_ in m.execute('select edge_id from edge_km where m=0')}
+_rep={x_['id'] for x_ in _lib._rows(os.path.join(ROOT,'data','overrides','source_patch','edges')) if x_.get('patch')=='replace'}
+_cn=collections.Counter()
+for e_ in _cur:_cn['ins' if e_ in _ins else 'zero' if e_ in _zero else ('rep' if e_ in _rep else 'src') if e_ in _src0 else 'patch']+=1
+_GS={'GSI':'지리원 RailCL','N02':'N02','gsi':'지리원 철도 중심선(손으로 확인한 보정 행)','N05':'N05','osm':'OSM (`rail-osm.pmtiles`)','hand':'손으로 확인한 경로'}
+_cs=collections.Counter()
+for e_ in _cur:
+    if e_ in _zero:continue
+    s_=_gs.get(_ins.get(e_,e_)) or '선 없음'
+    _cs[next((v_ for k_,v_ in _GS.items() if s_.startswith(k_)),s_)]+=1
+out+=f"""
+현행 칸(영업·운휴) {len(_cur)}: 원본 칸 {_cn['src']}, 보정 행(`source_patch`)이 끝을 바꾼 원본 칸 {_cn['rep']}, 보정 행이 더한 칸 {_cn['patch']}, 컴파일이 분기점을 끼워 나눈 칸 {_cn['ins']}, 나뉜 역 0 km 칸 {_cn['zero']}(선 없음, 지도에 그리지 않음).
+지리원 RailCL 대조(`tools/gen_geometry.py`)는 생성 단계 컴파일(보정 행을 얹기 전)에서 현행인 원본 칸이 대상이고, 결과는 로컬 보고 `data/candidates/geometry_report.json`에 있습니다. 보정 행이 더하거나 끝을 바꿔 현행이 된 칸은 보정 행·원본 선형을 그대로 쓰고, 나눈 칸은 나누기 전 칸의 선형을 끼운 노드 자리에서 잘라 씁니다.
+
+| 현행 칸이 지금 그리는 선 | edge |
+|---|---|
+"""
+for k_,v_ in _cs.most_common():out+=f'| {k_} | {v_} |\n'
 out+=f"""
 ## 날짜
 

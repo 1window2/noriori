@@ -111,6 +111,7 @@
 - {"id": "hub_takao", "nodes": ["n_takao", "n_takao_keio"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_otsuki", "nodes": ["n_otsuki", "n_otsuki_fujikyu"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_kenkaigijidomae", "nodes": ["n_kenkaigijidomae", "n_kofu", "n_kofu_ekimae"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_shiojiri", "nodes": ["n_shiojiri", "n_shiojiri_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_imagawabashi_toei", "nodes": ["n_imagawabashi_toei", "n_kanda_chuo_main", "n_kanda_ekimae", "n_kanda_tokyo_metro"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_awajicho", "nodes": ["n_awajicho", "n_awajicho_awajicho", "n_ochanomizu", "n_ochanomizu_toei", "n_ochanomizu_tokyo_metro", "n_ogawamachi_toei", "n_shin_ochanomizu", "n_sotokanda_2_chome"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_suidobashi", "nodes": ["n_suidobashi", "n_suidobashi_toei"], "source": ["station_database", "proximity_300m"], "verified": false}
@@ -202,6 +203,7 @@
 - {"id": "hub_akaiwa", "nodes": ["n_akaiwa", "n_akaiwa_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_itaya", "nodes": ["n_itaya", "n_itaya_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_toge", "nodes": ["n_toge", "n_toge_old"], "source": ["station_database", "proximity_300m"], "verified": false}
+- {"id": "hub_osawa_ou_main", "nodes": ["n_osawa_ou_main", "n_osawa_ou_main_old"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_oishida", "nodes": ["n_oishida", "n_oishida_obanazawa"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_yuzawa", "nodes": ["n_yuzawa", "n_yuzawa_ugo_kotsu"], "source": ["station_database", "proximity_300m"], "verified": false}
 - {"id": "hub_akita", "nodes": ["n_akita", "n_akita_ekimae"], "source": ["station_database", "proximity_300m"], "verified": false}

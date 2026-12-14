@@ -1396,6 +1396,7 @@
 - {"entity_type": "node", "id": "n_arakawayuenchimae", "lang": "ja", "text": "尾久町六丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_arakawayuenchimae", "lang": "ja", "text": "西尾久七丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_sakaecho_toei", "lang": "ja", "text": "飛鳥山下", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_takinogawa_itchome", "lang": "ja", "text": "滝野川", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nishigahara_yonchome", "lang": "ja", "text": "滝野川", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_higashi_ikebukuro_yonchome", "lang": "ja", "text": "日出町二丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_todenzoshigaya", "lang": "ja", "text": "雑司ヶ谷", "kind": "old_title"}
@@ -3104,7 +3105,12 @@
 - {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ja", "text": "札幌医大前", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "ja", "text": "五ツ橋", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ja", "text": "荒町日赤病院前", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_jr_matsuyama_ekimae", "lang": "ko", "text": "JR마쓰야마역", "kind": "alias"}
+- {"entity_type": "node", "id": "n_matsuyama_city_iyotetsu_hanazono", "lang": "ko", "text": "마쓰야마 시에키", "kind": "alias"}
 - {"entity_type": "node", "id": "n_higashiyama_okaden_chuggington_museum", "lang": "ja", "text": "東山・おかでんチャギントンミュージアム駅", "kind": "alias"}
+- {"entity_type": "node", "id": "n_airport_terminal_2", "lang": "ko", "text": "공항제2빌딩", "kind": "alias"}
+- {"entity_type": "node", "id": "n_airport_terminal_2_keisei", "lang": "ko", "text": "공항제2빌딩", "kind": "alias"}
+- {"entity_type": "node", "id": "n_seikan_tunnel_museum", "lang": "ko", "text": "세이칸터널 기념관", "kind": "alias"}
 - {"entity_type": "node", "id": "n_nijino", "lang": "ja", "text": "虹の駅", "kind": "alias"}
 - {"entity_type": "node", "id": "n_yamato_yagi", "lang": "ja", "text": "八木西口", "kind": "alias"}
 - {"entity_type": "node", "id": "n_meiji_jingumae", "lang": "ja", "text": "明治神宮前〈原宿〉", "kind": "alias"}
@@ -3185,6 +3191,32 @@
 - {"entity_type": "node", "id": "n_yasunoya", "lang": "ja", "text": "安野屋町", "kind": "alias"}
 - {"entity_type": "node", "id": "n_yubinkyokumae", "lang": "ja", "text": "岡山郵便局前", "kind": "alias"}
 - {"entity_type": "node", "id": "n_asuwayamakoenguchi_old", "lang": "ja", "text": "けやまち", "kind": "alias"}
+- {"entity_type": "node", "id": "n_jinaigurandomae", "lang": "ko", "text": "진아이그랜드마에", "kind": "alias"}
+- {"entity_type": "node", "id": "n_kokura", "lang": "ko", "text": "코쿠라", "kind": "alias"}
+- {"entity_type": "node", "id": "n_kokura_kitakyushu_urban_monorail", "lang": "ko", "text": "코쿠라", "kind": "alias"}
+- {"entity_type": "node", "id": "n_negasa", "lang": "ja", "text": "ねかさ", "kind": "alias"}
+- {"entity_type": "node", "id": "n_negasa", "lang": "ko", "text": "네카사", "kind": "alias"}
+- {"entity_type": "node", "id": "n_akabuchi", "lang": "ja", "text": "赤淵", "kind": "alias"}
+- {"entity_type": "node", "id": "n_endo", "lang": "ja", "text": "淵東", "kind": "alias"}
+- {"entity_type": "node", "id": "n_esojima", "lang": "ja", "text": "江曾島", "kind": "alias"}
+- {"entity_type": "node", "id": "n_fubasami", "lang": "ja", "text": "文挟", "kind": "alias"}
+- {"entity_type": "node", "id": "n_fuchidaka", "lang": "ja", "text": "淵高", "kind": "alias"}
+- {"entity_type": "node", "id": "n_kami_marubuchi", "lang": "ja", "text": "上丸淵", "kind": "alias"}
+- {"entity_type": "node", "id": "n_kogomedori", "lang": "ja", "text": "小篭通", "kind": "alias"}
+- {"entity_type": "node", "id": "n_marubuchi", "lang": "ja", "text": "丸淵", "kind": "alias"}
+- {"entity_type": "node", "id": "n_odabuchi", "lang": "ja", "text": "小田淵", "kind": "alias"}
+- {"entity_type": "node", "id": "n_ryoanji", "lang": "ja", "text": "竜安寺", "kind": "alias"}
+- {"entity_type": "node", "id": "n_ryugasakishi", "lang": "ja", "text": "竜ケ崎市", "kind": "alias"}
+- {"entity_type": "node", "id": "n_ryukokudai_mae_fukakusa", "lang": "ja", "text": "竜谷大前深草", "kind": "alias"}
+- {"entity_type": "node", "id": "n_ryukokutoyamakokomae", "lang": "ja", "text": "竜谷富山高校前", "kind": "alias"}
+- {"entity_type": "node", "id": "n_ryuokyo", "lang": "ja", "text": "竜王峡", "kind": "alias"}
+- {"entity_type": "node", "id": "n_shimo_gion", "lang": "ja", "text": "下祗園", "kind": "alias"}
+- {"entity_type": "node", "id": "n_tatsuokajo", "lang": "ja", "text": "竜岡城", "kind": "alias"}
+- {"entity_type": "node", "id": "n_uguisunomori", "lang": "ja", "text": "鴬の森", "kind": "alias"}
+- {"entity_type": "node", "id": "n_ushibuchi", "lang": "ja", "text": "牛淵", "kind": "alias"}
+- {"entity_type": "node", "id": "n_ushibuchi_danchi", "lang": "ja", "text": "牛淵団地前", "kind": "alias"}
+- {"entity_type": "node", "id": "n_wabuchi", "lang": "ja", "text": "和淵", "kind": "alias"}
+- {"entity_type": "node", "id": "n_youkan", "lang": "ja", "text": "遥堪", "kind": "alias"}
 - {"entity_type": "node", "id": "n_osaka", "lang": "ja", "text": "大阪（うめきた）", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_awa_kainan", "lang": "ja", "text": "阿波海南（モードインターチェンジ）", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_tokyo_skytree", "lang": "ja", "text": "とうきょうスカイツリー／押上", "kind": "noritsubushi"}
@@ -3560,6 +3592,8 @@
 - {"entity_type": "node", "id": "n_itaya_old", "lang": "ja", "text": "板谷【旧】", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_toge_old", "lang": "ja", "text": "峠", "kind": "moved"}
 - {"entity_type": "node", "id": "n_toge_old", "lang": "ja", "text": "峠【旧】", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_osawa_ou_main_old", "lang": "ja", "text": "大沢", "kind": "moved"}
+- {"entity_type": "node", "id": "n_osawa_ou_main_old", "lang": "ja", "text": "大沢【旧】", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_sekiyama_old", "lang": "ja", "text": "関山", "kind": "moved"}
 - {"entity_type": "node", "id": "n_sekiyama_old", "lang": "ja", "text": "関山【旧】", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_kokura_old", "lang": "ja", "text": "小倉", "kind": "moved"}
@@ -3574,6 +3608,8 @@
 - {"entity_type": "node", "id": "n_okaba_old", "lang": "ja", "text": "岡場【旧】", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_okada_takamatsu_kotohira_old", "lang": "ja", "text": "岡田", "kind": "moved"}
 - {"entity_type": "node", "id": "n_okada_takamatsu_kotohira_old", "lang": "ja", "text": "岡田【旧】", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_shiojiri_old", "lang": "ja", "text": "塩尻", "kind": "moved"}
+- {"entity_type": "node", "id": "n_shiojiri_old", "lang": "ja", "text": "塩尻【旧】", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_fudagi_old", "lang": "ja", "text": "札木", "kind": "moved"}
 - {"entity_type": "node", "id": "n_inaeicho", "lang": "ja", "text": "稲永町", "kind": "moved"}
 - {"entity_type": "node", "id": "n_keisei_chiba_old", "lang": "ja", "text": "京成千葉", "kind": "moved"}

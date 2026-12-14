@@ -827,12 +827,14 @@
 - {"date": "1895-03-06", "type": "open_stop", "route": "r_chuo_main_line_kanda_yoyogi", "node": "n_ichigaya", "source": "wikipedia"}
 - {"date": "1904-08-21", "type": "open_stop", "route": "r_chuo_main_line_kanda_yoyogi", "node": "n_sendagaya", "source": "wikipedia"}
 - {"date": "1906-09-23", "type": "open_stop", "route": "r_chuo_main_line_kanda_yoyogi", "node": "n_yoyogi", "source": "wikipedia"}
-- {"date": "1906-06-11", "type": "open", "operator": "o_japanese_national_railways", "line": "l_chuo_main_line", "edges": ["n_okaya..n_shiojiri"], "route": "r_chuo_main_line_okaya_shiojiri", "source": "noritsubushi"}
+- {"date": "1906-06-11", "type": "open", "operator": "o_japanese_national_railways", "line": "l_chuo_main_line", "edges": ["n_okaya..n_shiojiri_old"], "route": "r_chuo_main_line_okaya_shiojiri", "source": "noritsubushi"}
+- {"date": "1982-05-17", "type": "open", "operator": "o_japanese_national_railways", "line": "l_chuo_main_line", "edges": ["n_shiojiri_old..n_shiojiri"], "route": "r_chuo_main_line_okaya_shiojiri", "source": "hand"}
 - {"date": "1987-04-01", "type": "transfer", "edges": ["n_okaya..n_shiojiri"], "from": {"operator": "o_japanese_national_railways", "line": "l_chuo_main_line"}, "to": {"operator": "o_jr_east", "line": "l_chuo_main_line"}, "route": "r_chuo_main_line_okaya_shiojiri", "source": "rule"}
 - {"date": "1923-10-28", "type": "open_stop", "route": "r_chuo_main_line_okaya_shiojiri", "node": "n_kawagishi", "source": "wikipedia"}
 - {"date": "1955-04-01", "type": "open_stop", "route": "r_chuo_main_line_okaya_shiojiri", "node": "n_shinano_kawashima", "source": "wikipedia"}
 - {"date": "1983-XX-XX", "type": "close_stop", "route": "r_chuo_main_line_okaya_shiojiri", "node": "n_higashishiojiri", "source": "wikipedia"}
 - {"date": "1949-XX-XX", "type": "open_stop", "route": "r_chuo_main_line_okaya_shiojiri", "node": "n_higashishiojiri", "source": "wikipedia"}
+- {"date": "1982-05-17", "type": "close_stop", "route": "r_chuo_main_line_okaya_shiojiri", "node": "n_shiojiri_old", "source": "wikipedia"}
 - {"date": "1909-07-15", "type": "open", "operator": "o_japanese_national_railways", "line": "l_chuo_main_line", "edges": ["n_nagiso..n_tadachi"], "route": "r_chuo_main_line_nagiso_tadachi", "source": "wikipedia"}
 - {"date": "1973-05-25", "type": "close", "line": "l_chuo_main_line", "edges": ["n_nagiso..n_tadachi"], "reason": "relocated", "source": "wikipedia", "legal_abolition": "1973-05-25", "route": "r_chuo_main_line_nagiso_tadachi"}
 - {"date": "1973-05-25", "type": "close_stop", "route": "r_chuo_main_line_nagiso_tadachi", "node": "n_tadachi_chuo_main", "source": "wikipedia"}
@@ -888,10 +890,13 @@
 - {"date": "1988-12-01", "type": "open_stop", "route": "r_koumi_line", "node": "n_misato_koumi", "source": "wikipedia"}
 - {"date": "1925-04-14", "type": "open_stop", "route": "r_koumi_line", "node": "n_mitsuoka", "source": "wikipedia"}
 - {"date": "1952-07-10", "type": "open_stop", "route": "r_koumi_line", "node": "n_higashi_komoro", "source": "wikipedia"}
-- {"date": "1902-12-15", "type": "open", "operator": "o_japanese_national_railways", "line": "l_shinonoi_line", "edges": ["n_shiojiri..n_matsumoto"], "source": "noritsubushi"}
+- {"date": "1902-12-15", "type": "open", "operator": "o_japanese_national_railways", "line": "l_shinonoi_line", "edges": ["n_shiojiri_old..n_shiojiri"], "source": "hand"}
+- {"date": "1902-12-15", "type": "open", "operator": "o_japanese_national_railways", "line": "l_shinonoi_line", "edges": ["n_shiojiri..n_matsumoto"], "source": "hand"}
 - {"date": "1902-06-15", "type": "open", "operator": "o_japanese_national_railways", "line": "l_shinonoi_line", "edges": ["n_matsumoto..n_nishijo"], "source": "noritsubushi"}
 - {"date": "1900-11-01", "type": "open", "operator": "o_japanese_national_railways", "line": "l_shinonoi_line", "edges": ["n_nishijo..n_shinonoi"], "source": "noritsubushi"}
 - {"date": "1987-04-01", "type": "transfer", "edges": ["n_shiojiri..n_shinonoi"], "from": {"operator": "o_japanese_national_railways", "line": "l_shinonoi_line"}, "to": {"operator": "o_jr_east", "line": "l_shinonoi_line"}, "source": "rule"}
+- {"date": "1982-05-17", "type": "close", "line": "l_shinonoi_line", "edges": ["n_shiojiri_old..n_shiojiri"], "reason": "abolished", "source": "noritsubushi"}
+- {"date": "1982-05-17", "type": "close_stop", "route": "r_shinonoi_line", "node": "n_shiojiri_old", "source": "wikipedia"}
 - {"date": "1933-07-10", "type": "open_stop", "route": "r_shinonoi_line", "node": "n_hirooka", "source": "wikipedia"}
 - {"date": "2007-03-18", "type": "open_stop", "route": "r_shinonoi_line", "node": "n_hirata", "source": "wikipedia"}
 - {"date": "1944-09-01", "type": "open_stop", "route": "r_shinonoi_line", "node": "n_minami_matsumoto", "source": "wikipedia"}
@@ -1595,6 +1600,8 @@
 - {"date": "1990-09-01", "type": "close_stop", "route": "r_ou_main_line", "node": "n_toge_old", "source": "wikipedia"}
 - {"date": "1899-08-01", "type": "open_stop", "route": "r_ou_main_line", "node": "n_toge_old", "source": "wikipedia"}
 - {"date": "1906-12-25", "type": "open_stop", "route": "r_ou_main_line", "node": "n_osawa_ou_main", "source": "wikipedia"}
+- {"date": "1990-09-01", "type": "close_stop", "route": "r_ou_main_line", "node": "n_osawa_ou_main_old", "source": "wikipedia"}
+- {"date": "1906-12-25", "type": "open_stop", "route": "r_ou_main_line", "node": "n_osawa_ou_main_old", "source": "wikipedia"}
 - {"date": "1917-12-20", "type": "open_stop", "route": "r_ou_main_line", "node": "n_oitama", "source": "wikipedia"}
 - {"date": "1903-11-03", "type": "open_stop", "route": "r_ou_main_line", "node": "n_nakagawa", "source": "wikipedia"}
 - {"date": "1952-11-15", "type": "open_stop", "route": "r_ou_main_line", "node": "n_uzen_nakayama", "source": "wikipedia"}

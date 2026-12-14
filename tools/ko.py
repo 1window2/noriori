@@ -53,12 +53,30 @@ LOANWORDS={
 'ヤングランド':(None,'Young Land'),'フラワー':(None,'Flower'),'セントラル':(None,'Central'),'ビジネス':(None,'Business'),
 }
 LOAN={k:v[0] for k,v in LOANWORDS.items() if v[0]}
+def _en_drops(k,name):
+    """영어 규칙(en_rules.contract: 한자별 읽기 표로 나눈 같은 한자 안에서만 장음을 줄임, 熟字訓 ONE_WORD·알려진 읽기 표 포함)이 읽기 k에서 지우는
+    글자 자리. 한국어 장음 판정이 같은 자리를 줄이게 한다(10회차 F2 N08, 11회차 묶음 3 사용자 결정: 장음은 같은 한자 안에서만 — 横岡 요코오카, 青梅橋 오메바시).
+    이름이 없으면 None(아래 옛 규칙)"""
+    if not name or not k:return None
+    import en_rules
+    return en_rules.contract_drops(k,name)
 def conv(k,name=''):
     k=hira(k)
     k=re.sub(r'[（(].*?[)）]','',k)
     k=re.sub(r'[^ぁ-ゖ]','',k)
-    if '飯' in name:k=re.sub('いい(?=.)','い',k,1)
-    if 'にい' in k and '新' in name and not re.search('新[居井町]',name):k=k.replace('にい','に',1)
+    # 노선 이름(line)은 읽기에서 꼬리(せん·ほんせん…)를 떼고 들어온다. 표기에도 같은 꼬리를 떼야 장음 판정이 읽기와 한자를 바르게 맞춘다
+    # (남겨 두면 広|尾·ノ|内·ノ|浦처럼 한자 경계를 넘어 줄였다: 都電広尾線 히로선, 11회차 N08 점검)
+    nm_=re.sub(r'[（(].*?[)）]','',name)
+    if not k.endswith('せん'):nm_=re.sub(r'(新幹線|本線|支線|線)$','',nm_)
+    drops=_en_drops(k,nm_)
+    def _cut(p):
+        # 읽기에서 p 자리 한 글자를 지우면 영어 판정 자리도 한 칸씩 당긴다
+        return None if drops is None else {x-(x>p) for x in drops if x!=p}
+    if '飯' in name:
+        m=re.search('いい(?=.)',k)
+        if m:k=k[:m.start()+1]+k[m.start()+2:];drops=_cut(m.start()+1)
+    if 'にい' in k and '新' in name and not re.search('新[居井町]',name):
+        p=k.index('にい');k=k[:p+1]+k[p+2:];drops=_cut(p+1)
     keep=set()
     for m,c in UMORPH+(('うら','のうら'),('うし','うしく')):
         if c in name and '河内' not in name:
@@ -82,7 +100,8 @@ def conv(k,name=''):
             i+=1;last='っ';dropped=False;continue
         v=vowel_of(last) if last else None
         nxt=k[i+1:i+2]
-        lng=(c=='う' and v in('o','u') and i not in keep and nxt!='ん') or (c=='お' and nxt!='ん' and '尾' not in name and (last in('お','と','こ','ほ','ょ') or (last=='ど' and nxt in('り','し')) or (last=='ご' and nxt=='り')))
+        if drops is not None:lng=i in drops
+        else:lng=(c=='う' and v in('o','u') and i not in keep and nxt!='ん') or (c=='お' and nxt!='ん' and '尾' not in name and (last in('お','と','こ','ほ','ょ') or (last=='ど' and nxt in('り','し')) or (last=='ご' and nxt=='り')))
         if lng and not dropped:
             i+=1;dropped=True;continue
         dropped=False
@@ -145,17 +164,24 @@ def use_namuwiki():
     if not source_on('namuwiki'):return
     f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','imports','namuwiki','names_ko.json')
     # 표의 'rule' 행은 예전 규칙으로 만든 값을 굳혀 둔 것이라 쓰지 않는다. 규칙을 고치면 다시 만들어진다 (地方事務所裏 치호지무쇼라, 雄鎮内 유우친나이)
-    NW.update({k:v for k,v in json.load(open(f,encoding='utf-8')).items() if (source_on('wikidata') or 'wikidata' not in v[1]) and v[1]!='rule'})
+    # 'rule+wikidata' 행은 「규칙 결과가 위키데이터 라벨과 같음」(DESIGN §9.2)이라 지금 규칙 결과와 같을 때만 쓴다. 예전 규칙과 같았던 라벨이 지금 규칙(「・」→「·」)을 덮었다
+    # (鳴尾・武庫川女子大前 나루오무코가와조시다이마에, 11회차 1차 전수 점검 D3). 위키데이터 라벨은 대조용이다(§9.2 2순위)
+    t_=json.load(open(f,encoding='utf-8'))
+    def _rw(k,v):
+        nm,kana=k.split('|',1);r=station(kana,nm)
+        return r[:-2]+'역' if nm.endswith('駅') and r.endswith('에키') else r
+    NW.update({k:v for k,v in t_.items() if (source_on('wikidata') or 'wikidata' not in v[1]) and v[1]!='rule' and (v[1]!='rule+wikidata' or _rw(k,v)==v[0])})
 def station(k,name='',sino=False):
     # 이름의 가타카나 구간은 표기 사전으로, 나머지는 읽기 규칙으로 옮긴다
     nm=re.sub(r'[（(].*?[)）]','',name)
     raw=re.sub(r'[（(].*?[)）]','',k)
     if nm.strip()+'|'+raw in NW:return NW[nm.strip()+'|'+raw][0]
     # 「・」로 이은 두 이름(茶山・京都芸術大学, 芳賀・高根沢工業団地)은 따로 옮겨 「·」로 잇는다. 나무위키 제목 꼴(모토마치·츄카가이, 즈시·하야마)과 같게.
-    # 가타카나 외래어 구 안의 점(ベイサイド・ステーション)은 이름 둘이 아니라 한 낱말 구라 지금처럼 붙인다 (10-2회차 2026-12-08)
+    # 가타카나 외래어 구 안의 점(ベイサイド・ステーション)은 이름 둘이 아니라 한 낱말 구라 지금처럼 붙인다 (10-2회차 2026-12-08).
+    # 한쪽만 가타카나여도 외래어 구다(東京ディズニーランド・ステーション 「… Station」, 11회차 D3)
     if '・' in nm and '・' in raw and nm.count('・')==raw.count('・'):
         np_,kp_=nm.split('・'),raw.split('・')
-        if not all(re.fullmatch(r'[ァ-ヶー]+',x.strip()) for x in np_):
+        if not any(re.fullmatch(r'[ァ-ヶー]+',x.strip()) for x in np_):
             return '·'.join(station(b,a) for a,b in zip(np_,kp_))
     k=hira(raw)
     for j,h,r in MORPH:

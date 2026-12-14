@@ -46,10 +46,10 @@ def split(d):
     d.execute("insert into route_stop select route_id,?,?,km_cum,is_stop,0,'2027-03-13','2027-03-13','2027-03-13','ongoing','9999-12-31','9999-12-31',km_estimated from route_stop where route_id=? and seq=?",(seq+1,'n_newstation',r,seq))
 def relocate(d):
     """이설일 정정: 吾妻線 이설 2014-10-01 → 2014-10-02 (하루 정정)"""
-    for e in ('e_001464','e_001465'):
+    for e in ('e_001466','e_001467'):
         d.execute("update edge_life set valid_from='2014-10-02',valid_from_lo='2014-10-02',valid_from_hi='2014-10-02' where edge_id=?",(e,))
         d.execute("update edge_attr set valid_from='2014-10-02',valid_from_lo='2014-10-02',valid_from_hi='2014-10-02' where edge_id=?",(e,))
-    for e in ('e_001471','e_001472'):
+    for e in ('e_001473','e_001474'):
         d.execute("update edge_life set valid_to='2014-10-02',valid_to_lo='2014-10-02',valid_to_hi='2014-10-02' where edge_id=?",(e,))
         d.execute("update edge_attr set valid_to='2014-10-02',valid_to_lo='2014-10-02',valid_to_hi='2014-10-02' where edge_id=?",(e,))
 def reverse(d):

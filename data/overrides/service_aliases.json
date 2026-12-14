@@ -192,6 +192,8 @@
  "長野行新幹線": {
   "service": "s_nagano_shinkansen",
   "ko": "나가노행 신칸센",
+  "kana": "ながのゆきしんかんせん",
+  "kana_source": "jawiki「長野新幹線」revid 111124433 본문 안내 명칭 「長野行新幹線」. 長野（ながの）行（ゆき）新幹線（しんかんせん）, 안내 명칭은 「長野行き」의 읽기",
   "why": "長野新幹線 시절 수도권 역의 안내 이름(옛 계통 후보와 함께).",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=長野新幹線&oldid=111124433"

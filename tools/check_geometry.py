@@ -106,6 +106,194 @@ for n in sorted(adj):
 leak=[g['edge'] for g in geo.values() if g['source']=='osm' and m.execute('select 1 from edge_shape where edge_id=?',(g['edge'],)).fetchone()]
 F['license']=[(e,f'{name(e)} OSM 선형이 edge_shape에 있음') for e in leak]
 F['license']+=[(r[0],'좌표 출처가 OSM') for r in m.execute("select node_id from node_position where source like '%osm%'")]
+# 지도 타일에 현행 칸이 빠짐없이 제 길이로 들어갔나 (11회차 1차 전수 점검 D2: 컴파일이 분기점을 끼워 나눈 칸 13개가 rail.pmtiles에 없고 원래 칸이 나누기 전 길이로 그려졌다).
+# 컴파일한 DB의 현행 칸(edge_attr 영업 중, 운휴 포함) 가운데 0 km 칸(나뉜 역 같은 km 점)을 뺀 모든 칸 번호 n이 rail.pmtiles나 rail-osm.pmtiles의 z14 edge 층에 있어야 한다(tile).
+# 배포 선형(edge_shape, OSM 제외)이 있는 칸은 z14 타일에서 잰 길이가 그 선형 길이와 맞아야 한다(tile_len): 선 끝을 역 점까지 잇는 몫(한쪽 0.35 km)과 단순화를 넘게 다르면 다른 선형이 그려진 것이다.
+# 타일이 없으면(tippecanoe 없음) 재지 않고 알린다
+TILE_EXTRA=.75    # 두 끝 이음(0.35 km씩)과 여유 (km)
+TILE_RATIO=.05
+def _poly(s):
+    out=[];i=0;la=lo=0
+    while i<len(s):
+        v=[]
+        for _ in range(2):
+            r=sh=0
+            while True:
+                b=ord(s[i])-63;i+=1;r|=(b&0x1f)<<sh;sh+=5
+                if b<0x20:break
+            v.append(~(r>>1) if r&1 else r>>1)
+        la+=v[0];lo+=v[1];out.append((lo/1e5,la/1e5))
+    return out
+TILES={}
+TPC=collections.defaultdict(list)    # 칸 번호 -> z14 타일 조각(경위도)
+TEND=collections.defaultdict(list)   # 칸 번호 -> 조각 끝 [(경위도, 타일 안쪽인가)]
+TILE_END={}  # 현행 칸 -> z14 타일 [앞 노드 쪽 끝, 뒤 노드 쪽 끝] (경위도)
+TILE_GAP={}  # 「노드|칸|상대 칸」 -> 그 칸의 그 노드 쪽 z14 끝이 상대 칸 z14 선에서 떨어진 거리(m). 회귀 대조(tilegap)가 읽는다
+TILE_KM={}   # 현행 칸 -> z14 타일에서 잰 길이(km). 회귀 대조(tilelen)가 읽는다
+TILE_BACK={} # 「노드|칸」 -> z14 타일 선 끝 바늘 [지나친 길이 m, 벌어짐 m, 꺾인 각]. 회귀 대조(tileback)가 읽는다
+TILE_ST={}   # 역 점 노드 -> z14 타일 station 층 [경도, 위도, ja, ko, en] (타일 안쪽 점만, 버퍼 점 제외)
+TILE_STATION={}  # 노드가 둘 이상인 역 묶음 -> z14 대표 점 [대표 노드, 경도, 위도, ja]. 회귀 대조(tilestation)가 읽는다
+_tf=[os.path.join(BUILD,x) for x in ('rail.pmtiles','rail-osm.pmtiles')]
+if os.path.exists(_tf[0]):
+    import pmtiles,mvt
+    for p_ in _tf:
+        if not os.path.exists(p_):continue
+        r_=pmtiles.Reader(p_);z_=r_.maxz
+        for _,x_,y_,b_ in r_.tiles(z_):
+            dec_=mvt.decode(b_,want={'edge','station'})
+            if dec_.get('station'):
+                sx_,sf_=dec_['station']
+                for gt_,pr_,ps_ in sf_:
+                    if gt_!=1 or 'node' not in pr_:continue
+                    for q_ in ps_:
+                        if 0<=q_[0]<sx_ and 0<=q_[1]<sx_:TILE_ST[pr_['node']]=[*mvt.to_lonlat(z_,x_,y_,sx_,*q_),pr_.get('ja'),pr_.get('ko'),pr_.get('en')]
+            lay_=dec_.get('edge')
+            if not lay_:continue
+            ext_,fs_=lay_
+            for gt_,pr_,ls_ in fs_:
+                if gt_!=2:continue
+                TILES.setdefault(pr_['n'],0.0)
+                for l_ in ls_:
+                    for pc_ in mvt.clip_line(l_,ext_):
+                        ll_=[mvt.to_lonlat(z_,x_,y_,ext_,*q_) for q_ in pc_];l0_=L(ll_);TILES[pr_['n']]+=l0_
+                        # 경계에 한 점으로만 닿은 조각(길이 0)은 끝으로 세지 않는다. 경계에 놓인 참 끝이 이웃 타일 버퍼 조각과 짝지어 사라진다
+                        if l0_<1e-9:continue
+                        TPC[pr_['n']].append(ll_)
+                        # 조각 끝이 타일 안쪽이면 선의 참 끝이다(타일 경계 끝은 이웃 타일 조각으로 이어짐)
+                        for j_,q_ in ((0,pc_[0]),(-1,pc_[-1])):TEND[pr_['n']].append((ll_[j_],0<q_[0]<ext_ and 0<q_[1]<ext_))
+        r_.close()
+    _shape={e_:_poly(s_) for e_,s_ in m.execute('select edge_id,polyline from edge_shape')}
+    for e_,n_,k_ in m.execute("select e.id,e.n,k.m from edge e left join edge_km k on k.edge_id=e.id where e.id in (select edge_id from edge_attr where valid_to='ongoing') order by e.n"):
+        if not k_:continue
+        if n_ in TILES:TILE_KM[e_]=round(TILES[n_],3)
+        if n_ not in TILES:F['tile'].append((e_,f"칸 {n_} ({k_/1000} km) 지도 타일에 없음"));continue
+        if e_ in _shape:
+            s_=L(_shape[e_]);t_=TILES[n_]
+            if abs(t_-s_)>TILE_EXTRA+TILE_RATIO*s_:F['tile_len'].append((e_,f"칸 {n_} 선형 {s_:.3f} km, 타일 {t_:.3f} km"))
+    # 지도 타일 끝 틈 (11회차 1차 동결 재계산 F1·F2). 현행 칸 쌍이 한 노드에서 만나면 z14 타일에서 한 칸의 그 노드 쪽 끝이 상대 칸 선에서 1 m 안이어야 한다(tile_gap).
+    # 대상은 (1) 지금 노선을 함께 하는 같은 노선 칸 쌍 (2) 분기점·신호장 노드(kind junction·signal)의 모든 현행 칸 쌍이다. 0 km 칸(나뉜 역 같은 km 점)은 뺀다.
+    # 칸의 두 타일 끝은 원본 선형(컴파일이 나눈 칸은 같은 함수로 나눈 선형)의 앞·뒤 끝에 짝지어 정한다. 타일 좌표 단위(z14 약 0.6 m)라 1 m를 문턱으로 둔다
+    from rules import edge_insert_geo
+    _MP={n_:(lo_,la_) for n_,la_,lo_ in m.execute('select node_id,lat,lon from node_position where lat is not null')}
+    _ME={e_:(a_,b_) for e_,a_,b_ in m.execute('select id,from_node,to_node from edge')}
+    _MN=dict(m.execute('select id,n from edge'))
+    _SG={g_['edge']:g_ for g_ in load_geo()}
+    _SG.update(edge_insert_geo(_SG,_MP,_ME))
+    for g_ in geo.values():_SG.setdefault(g_['edge'],g_)
+    _CL=collections.defaultdict(set)
+    for e_,l_ in m.execute("select edge_id,line_id from edge_attr where valid_to='ongoing'"):_CL[e_].add(l_)
+    _ZERO={r_[0] for r_ in m.execute("select edge_id from station_split where edge_id is not null")} if m.execute("select 1 from sqlite_master where type='table' and name='station_split'").fetchone() else set()
+    _NKD=dict(m.execute('select id,kind from node'))
+    def _tends(e_):
+        """칸 e_의 z14 타일 (앞 노드 쪽 끝, 뒤 노드 쪽 끝). 원본 선형 앞·뒤 끝과의 거리 합이 가장 작은 짝"""
+        te_=TEND.get(_MN.get(e_)) or []
+        c_=[p_ for p_,ins_ in te_ if ins_]
+        if len(c_)<2:
+            # 참 끝이 타일 경계에 딱 놓이면 안쪽 끝으로 잡히지 않는다. 경계 끝 가운데 이웃 타일 조각 끝과 짝이 없는 것도 참 끝이다
+            bd_=[p_ for p_,ins_ in te_ if not ins_]
+            c_+=[p_ for i_,p_ in enumerate(bd_) if not any(j_!=i_ and d(p_,q_)<2e-4 for j_,q_ in enumerate(bd_))]
+        src_=(_SG.get(e_) or {}).get('coords')
+        if len(c_)<1 or not src_:return None
+        if len(c_)==1:return (c_[0],c_[0])
+        return min(((p_,q_) for i_,p_ in enumerate(c_) for j_,q_ in enumerate(c_) if i_!=j_),key=lambda x_:d(x_[0],src_[0])+d(x_[1],src_[-1]))
+    def _dl(p_,e_):
+        best_=1e9
+        for pc_ in TPC.get(_MN.get(e_),()):
+            lo0_=min(q_[0] for q_ in pc_);lo1_=max(q_[0] for q_ in pc_);la0_=min(q_[1] for q_ in pc_);la1_=max(q_[1] for q_ in pc_)
+            if p_[0]<lo0_-.01 or p_[0]>lo1_+.01 or p_[1]<la0_-.01 or p_[1]>la1_+.01:continue
+            for a_,b_ in zip(pc_,pc_[1:]):best_=min(best_,dseg(p_,a_,b_)*1000)
+        return best_
+    _ATN=collections.defaultdict(set)
+    for e_ in _CL:
+        if e_ in _ZERO or e_ not in _ME or _ME[e_][0]==_ME[e_][1] or _MN.get(e_) not in TPC:continue
+        for n_ in _ME[e_]:_ATN[n_].add(e_)
+    _TE={}
+    for n_ in sorted(_ATN):
+        es_=sorted(_ATN[n_]);jn_=_NKD.get(n_) in ('junction','signal')
+        for e1_ in es_:
+            if e1_ not in _TE:_TE[e1_]=_tends(e1_)
+            if not _TE[e1_]:continue
+            p_=_TE[e1_][0 if _ME[e1_][0]==n_ else 1]
+            for e2_ in es_:
+                if e2_==e1_ or not (jn_ or _CL[e1_]&_CL[e2_]):continue
+                g_=_dl(p_,e2_);TILE_GAP[f'{n_}|{e1_}|{e2_}']=round(g_,1)
+                if g_>1.0:F['tile_gap'].append((n_,f"{ja.get(n_,n_)} 칸 {_MN[e1_]} 끝이 칸 {_MN[e2_]} 선에서 {g_:.1f} m ({'분기점·신호장' if jn_ else '같은 노선'})"))
+    # 현행 칸의 z14 타일 두 끝(앞 노드 쪽, 뒤 노드 쪽). 회귀 대조(tileend)가 제 선형 끝과 견준다(역 점까지 갔다 되돌아오는 끝)
+    for e_ in sorted(_CL):
+        if e_ not in _TE and _MN.get(e_) in TPC:_TE[e_]=_tends(e_)
+        if _TE.get(e_):TILE_END[e_]=[[round(v_,7) for v_ in p_] for p_ in _TE[e_]]
+    # 지도 타일 선 끝 바늘 (11회차 독립 전수 점검 G1). 선 끝을 역 점에 이을 때 선이 역 점을 지나쳐 더 나간 뒤 역 점으로 되돌아오면 끝에 바늘 같은 뾰족한 갈고리가 생긴다.
+    # 현행 칸의 z14 타일 참 끝 E(그 노드 쪽, _tends)에서 선을 따라가며 E에 가장 가까운 선 위 점 Q를 찾는다(E 다음 꼭짓점 V부터, 이웃 타일 조각을 이어 400 m까지).
+    # V에서 Q까지 선 길이(지나친 길이)가 TB_RUN(25 m)을 넘고, E가 그 선에서 TB_OFF(5 m) 넘게 떨어져 있고(바늘이 벌어져 보임),
+    # E→V 방향과 V→Q 방향이 TB_ANG(120°) 넘게 꺾이면(되돌아옴) 실패다(tile_back). 3 m 넘게 지나친 끝은 결과(check_geometry.json의 tile_back)에 남아 회귀 대조가 읽는다
+    TB_RUN,TB_OFF,TB_ANG,TB_REACH=25.0,5.0,120.0,400.0
+    _PE=collections.defaultdict(list)   # 칸 번호 -> [(조각 번호, 0|-1, 끝 경위도)]
+    for n0_,pcs_ in TPC.items():
+        for i_,pc_ in enumerate(pcs_):_PE[n0_]+=[(i_,0,pc_[0]),(i_,-1,pc_[-1])]
+    def _chain(n0_,e0_):
+        """칸 번호 n0_의 타일 조각에서 끝 e0_부터 TB_REACH m까지 이은 선(경위도)"""
+        pcs_=TPC.get(n0_) or []
+        st_=[(i_,j_) for i_,j_,p_ in _PE[n0_] if d(p_,e0_)*1000<.5]
+        if not st_:return None
+        i_,j_=st_[0];used_={i_};pts_=list(pcs_[i_] if j_==0 else pcs_[i_][::-1])
+        while L(pts_)*1000<TB_REACH:
+            nx_=[(k_,jj_) for k_,jj_,p_ in _PE[n0_] if k_ not in used_ and d(p_,pts_[-1])*1000<2.0]
+            if not nx_:break
+            k_,jj_=nx_[0];used_.add(k_);pts_+=list(pcs_[k_] if jj_==0 else pcs_[k_][::-1])[1:]
+        return pts_
+    def _needle(pts_):
+        """선 pts_의 첫 점 E가 바늘 끝인가: (지나친 길이, 벌어짐, 꺾인 각) 또는 None"""
+        if not pts_ or len(pts_)<3:return None
+        kx_=math.cos(math.radians(pts_[0][1]))*111320;ky_=110570
+        P_=[((q_[0]-pts_[0][0])*kx_,(q_[1]-pts_[0][1])*ky_) for q_ in pts_]
+        best_=None;acc_=0.0
+        for i_,(a_,b_) in enumerate(zip(P_[1:],P_[2:])):
+            ex_,ey_=b_[0]-a_[0],b_[1]-a_[1];ll_=ex_*ex_+ey_*ey_;sl_=math.sqrt(ll_)
+            t_=0 if ll_==0 else max(0,min(1,(-a_[0]*ex_-a_[1]*ey_)/ll_));q_=(a_[0]+t_*ex_,a_[1]+t_*ey_)
+            h_=math.hypot(*q_)
+            if best_ is None or h_<best_[0]-1e-9:best_=(h_,acc_+t_*sl_,q_,i_==len(P_)-3 and t_>=1)
+            acc_+=sl_
+        # 가장 가까운 점이 선의 마지막 점이면 선이 E 쪽으로 되돌아와 지나가는 것이 아니다(E→V가 칸 몸통 전체, 岡山駅前–西川緑道公園)
+        if not best_ or best_[1]<=0 or best_[3]:return None
+        h_,s_,q_,_=best_;V_=P_[1]
+        u_=(V_[0],V_[1]);v_=(q_[0]-V_[0],q_[1]-V_[1])
+        lu_,lv_=math.hypot(*u_),math.hypot(*v_)
+        if not lu_ or not lv_:return None
+        an_=math.degrees(math.acos(max(-1,min(1,(u_[0]*v_[0]+u_[1]*v_[1])/(lu_*lv_)))))
+        return (round(s_,1),round(h_,1),round(an_,1))
+    for e_ in sorted(TILE_END):
+        if e_ in _ZERO or e_ not in _ME:continue
+        for k_,n_ in enumerate(_ME[e_]):
+            r_=_needle(_chain(_MN[e_],tuple(TILE_END[e_][k_])))
+            if not r_ or r_[2]<=TB_ANG or r_[1]<=TB_OFF or r_[0]<=3.0:continue
+            TILE_BACK[f'{n_}|{e_}']=list(r_)
+            if r_[0]>TB_RUN:F['tile_back'].append((n_,f"{ja.get(n_,n_)} 칸 {_MN[e_]} 끝이 {r_[0]:.1f} m 지나쳤다 {r_[1]:.1f} m 벌어져 {r_[2]:.0f}° 되돌아옴"))
+    # 역 묶음 대표 점 (11회차 독립 전수 점검 I1). 지도 역 점은 역 묶음(node_public.group_id)마다 하나이고, 그 점의 node·ja·ko·en은 대표 노드의 것이다.
+    # 대표를 환승역 먼저 고르면 옮긴 역(node_move)의 옛 노드가 옛 환승역(hub_member)에 들어 있을 때 지금 역 대신 옛 노드가 뽑혀 오늘 지도에 옛 이름표가 붙었다(宇多津 등 10묶음).
+    # 지금 노드(정차 기간이 끝나지 않은 노드, 좌표 있음)가 있는 묶음은 z14 station 층(rail.pmtiles·rail-osm.pmtiles)에 점이 있어야 하고, 그 점의 대표 노드가 지금 노드여야 하며,
+    # ja·ko·en이 그 노드의 오늘 이름(기간·노선 없는 이름 행, gen_tiles와 같은 행)과 같아야 한다(station_rep, 빌드 실패 등급)
+    _nm=sqlite3.connect(f"file:{os.path.join(BUILD,'names.sqlite')}?mode=ro",uri=True)
+    _LB=collections.defaultdict(dict)
+    for e_,l_,x_ in _nm.execute("select entity_id,lang,text from name where entity_type='node' and line_id is null and valid_from is null and (valid_to is null or valid_to='ongoing')"):_LB[e_].setdefault(l_,x_)
+    _nm.close()
+    _GM=collections.defaultdict(list)
+    for n_,g_ in m.execute('select id,group_id from node_public'):_GM[g_].append(n_)
+    _NG={n_:g_ for g_,ns_ in _GM.items() for n_ in ns_}
+    _SG2=collections.defaultdict(list)
+    for n_ in TILE_ST:
+        if n_ in _NG:_SG2[_NG[n_]].append(n_)
+    for g_ in sorted(_GM):
+        now_=sorted(x_ for x_ in _GM[g_] if x_ in stop and x_ in _MP)
+        tn_=_SG2.get(g_) or []
+        if len(_GM[g_])>1 and tn_:TILE_STATION[g_]=[tn_[0],round(TILE_ST[tn_[0]][0],7),round(TILE_ST[tn_[0]][1],7),TILE_ST[tn_[0]][2]]
+        if not now_:continue
+        if not tn_:F['station_rep'].append((g_,f"역 묶음 {g_} ({ja.get(now_[0],now_[0])}) 지금 노드가 있는데 z14 역 점이 없음"));continue
+        for t_ in tn_:
+            if t_ not in now_:F['station_rep'].append((g_,f"역 묶음 {g_} 대표 점이 지금 노드가 아닌 {t_} ({TILE_ST[t_][2]}), 지금 노드 {', '.join(now_)}"));continue
+            bad_=[l_ for i_,l_ in enumerate(('ja','ko','en')) if TILE_ST[t_][2+i_]!=_LB.get(t_,{}).get(l_)]
+            if bad_:F['station_rep'].append((g_,f"역 묶음 {g_} 대표 점 {t_} 이름표 {','.join(bad_)}가 오늘 이름과 다름: {[TILE_ST[t_][2+('ja','ko','en').index(l_)] for l_ in bad_]} ≠ {[_LB.get(t_,{}).get(l_) for l_ in bad_]}"))
+        if len(tn_)>1:F['station_rep'].append((g_,f"역 묶음 {g_} z14 역 점이 {len(tn_)}개: {', '.join(sorted(tn_))}"))
+else:print('rail.pmtiles가 없어 타일 검사(tile·tile_len·tile_gap·tile_back·station_rep)를 건너뜁니다')
 # 예외
 exc=json.load(open(os.path.join(ROOT,'data','overrides','geometry_exceptions.json'),encoding='utf-8'))
 # 구간 예외의 키는 노선|앞 노드|뒤 노드다. edge 번호는 노선이 늘면 밀린다
@@ -138,7 +326,7 @@ for i,x in enumerate(exc):
     for c in x.get('checks',[]):allow[(x.get('edge') or x.get('node'),c)].add(i)
 fails=[]
 tot=collections.Counter()
-for c in ('license','nopos','none','ratio','end','gap','track','spike','detour'):
+for c in ('license','nopos','none','ratio','end','gap','track','spike','detour','tile','tile_len','tile_gap','tile_back','station_rep'):
     seen=set()
     for t,s in F[c]:
         tot[c]+=1
@@ -151,9 +339,9 @@ closed=[e for e in edges if e not in cur]
 ck=sum(km.get(e) or 0 for e in closed)
 gk=sum(km.get(e) or 0 for e in closed if e in geo)
 src=collections.Counter(g['source'] for g in geo.values())
-rep=dict(current=len(cur),found=dict(tot),ratio_joined=[list(x) for x in F['ratio_joined']],failed=len(fails),exceptions=len(exc),closed=dict(edges=len(closed),km=round(ck,1),with_geometry=sum(1 for e in closed if e in geo),km_with_geometry=round(gk,1)),source=dict(src),fails=[list(x) for x in fails])
+rep=dict(current=len(cur),tile_edges=len(TILES),found=dict(tot),ratio_joined=[list(x) for x in F['ratio_joined']],failed=len(fails),exceptions=len(exc),closed=dict(edges=len(closed),km=round(ck,1),with_geometry=sum(1 for e in closed if e in geo),km_with_geometry=round(gk,1)),source=dict(src),fails=[list(x) for x in fails],tile_km=TILE_KM,tile_gap=TILE_GAP,tile_end=TILE_END,tile_back=TILE_BACK,tile_station=TILE_STATION)
 json.dump(rep,open(os.path.join(BUILD,'check_geometry.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
-print('선형 검사',{k:v for k,v in rep.items() if k!='fails'})
+print('선형 검사',{k:v for k,v in rep.items() if k not in ('fails','tile_km','tile_gap','tile_end','tile_back','tile_station')})
 for c,t,s in fails[:int(sys.argv[1]) if len(sys.argv)>1 else 40]:print(' ',c,t,s)
 for s in bad:print(' ',s)
 if fails or bad:

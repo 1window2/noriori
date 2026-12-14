@@ -658,6 +658,7 @@
 - {"id": "n_shinano_kawashima", "kind": "station", "group": "g_shinano_kawashima", "pref": "20"}
 - {"id": "n_ono_chuo_main", "kind": "station", "group": "g_ono_chuo_main", "pref": "20"}
 - {"id": "n_higashishiojiri", "kind": "station", "group": "g_higashishiojiri", "pref": "20"}
+- {"id": "n_shiojiri_old", "kind": "station", "group": "g_shiojiri", "pref": "20", "export_name": "塩尻【旧】"}
 - {"id": "n_nishi_tachikawa", "kind": "station", "group": "g_nishi_tachikawa", "pref": "13"}
 - {"id": "n_higashi_nakagami", "kind": "station", "group": "g_higashi_nakagami", "pref": "13"}
 - {"id": "n_nakagami", "kind": "station", "group": "g_nakagami", "pref": "13"}
@@ -1524,6 +1525,7 @@
 - {"id": "n_toge", "kind": "station", "group": "g_toge", "pref": "6"}
 - {"id": "n_toge_old", "kind": "station", "group": "g_toge", "pref": "6", "export_name": "峠【旧】"}
 - {"id": "n_osawa_ou_main", "kind": "station", "group": "g_osawa_ou_main", "pref": "6"}
+- {"id": "n_osawa_ou_main_old", "kind": "station", "group": "g_osawa_ou_main", "pref": "6", "export_name": "大沢【旧】"}
 - {"id": "n_sekine", "kind": "station", "group": "g_sekine", "pref": "6"}
 - {"id": "n_yonezawa", "kind": "station", "group": "g_yonezawa", "pref": "6"}
 - {"id": "n_oitama", "kind": "station", "group": "g_oitama", "pref": "6"}

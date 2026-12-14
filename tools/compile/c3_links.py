@@ -87,11 +87,32 @@ def vec(a,b):
 def is_cur(s):return s['valid_to']=='ongoing'
 # 그날 선로: 노선별 (칸 양 끝, 시작, 끝). 끝난 연결의 다음 역·끝 역은 그날 열린 칸과 그날 서는 역으로 찾는다 (2회차 종합 K03)
 _lspan=collections.defaultdict(list)
-for a_ in attr:_lspan[a_['line_id']].append((frozenset((edges[a_['edge_id']]['a'],edges[a_['edge_id']]['b'])),lohi(a_['valid_from'])[0] or '0000',(lohi(a_['valid_to'])[0] or '9999-12-31') if a_['valid_to'] not in (None,'ongoing') else '9999-12-31'))
-_opc={}
-def open_on(line,day):
-    k_=(line,day)
-    if k_ not in _opc:_opc[k_]={p for p,f,u in _lspan[line] if f<=day<u}
+# 계통을 주면, 그 계통 안에서 막다른 노드(계통 끝 아님)로 가는 자기 칸의 두 노드 쌍은 자기 칸이 그날 열렸는지로만 본다.
+# 塩尻 옛 자리: 본선 계통의 옛–새 칸(막다른 칸)은 1982 이전일에 닫히고 같은 두 노드 사이 辰野 경유 계통 칸은 그날 열린다. 노드 쌍만으로 보면 본선이
+# 닫힌 막다른 칸으로 들어가 みどり湖 쪽 다음 역을 잃는다. 막다른 칸이 아닌 쌍(碓氷 横川–軽井沢처럼 다른 계통 칸을 빌려 지나는 곳)은 노선 단위 그대로다 (11회차)
+for a_ in attr:_lspan[a_['line_id']].append((frozenset((edges[a_['edge_id']]['a'],edges[a_['edge_id']]['b'])),lohi(a_['valid_from'])[0] or '0000',(lohi(a_['valid_to'])[0] or '9999-12-31') if a_['valid_to'] not in (None,'ongoing') else '9999-12-31',a_['edge_id']))
+_opc={};_spur_={}
+def _spur_pairs(rid):
+    """계통 안 막다른 노드(계통 끝 아님)로 가는 자기 칸: 노드 쌍 → 칸 ID"""
+    if rid not in _spur_:
+        deg_=collections.Counter(x for e_ in route_edges.get(rid,()) for x in (e_['a'],e_['b']))
+        ends_={routes[rid].get('from'),routes[rid].get('to')}
+        d_=collections.defaultdict(set)
+        for e_ in route_edges.get(rid,()):
+            if any(deg_[x]==1 and x not in ends_ for x in (e_['a'],e_['b'])):d_[frozenset((e_['a'],e_['b']))].add(e_['id'])
+        _spur_[rid]=d_
+    return _spur_[rid]
+def open_on(line,day,rid=None):
+    k_=(line,day,rid)
+    if k_ not in _opc:
+        if rid is None:_opc[k_]={p for p,f,u,_ in _lspan[line] if f<=day<u}
+        else:
+            op_=open_on(line,day);sp_=_spur_pairs(rid)
+            if sp_:
+                op_=set(op_)
+                for p_ in [p_ for p_ in op_ if p_ in sp_]:
+                    if not any(p==p_ and e in sp_[p_] and f<=day<u for p,f,u,e in _lspan[line]):op_.discard(p_)
+            _opc[k_]=op_
     return _opc[k_]
 # 정차 기간 사이 서지 않은 때(route_stop_gap, 高松 1959~2001 옛 자리로 나간 동안)에는 서지 않는다 (2회차 종합 K03)
 _GAPS=collections.defaultdict(list)
@@ -105,7 +126,7 @@ def walk(rid,seq,step,cur,day=None,ext=False):
     L=VR.get(rid) or by_route[rid];i=VIDX.get((rid,seq))
     if i is None:return None,None
     if day is None and cur:day=TODAY
-    op=open_on(routes[rid]['line'],day) if day else None;nxt=last=None;k=i+step;at=L[i]['node_id'];off=True
+    op=open_on(routes[rid]['line'],day,rid) if day else None;nxt=last=None;k=i+step;at=L[i]['node_id'];off=True
     while 0<=k<len(L):
         if day:
             # 그날 영업하지 않는 옛 경로·옛 자리 역(藤曲·仙人峠)이 km 순으로 사이에 끼어 있으면 건너뛰고, 마지막으로 지난 역과 이어지는지 본다
@@ -150,7 +171,7 @@ def first_hop(rid,seq,step,day):
     """seq에서 그 방향으로 그날 선로로 처음 닿는 노드 (정차역이 아니어도)"""
     L=VR.get(rid) or by_route[rid];i=VIDX.get((rid,seq))
     if i is None:return None
-    op=open_on(routes[rid]['line'],day);at=L[i]['node_id'];k=i+step
+    op=open_on(routes[rid]['line'],day,rid);at=L[i]['node_id'];k=i+step
     while 0<=k<len(L):
         if frozenset((L[k]['node_id'],at)) in op:return L[k]['node_id']
         if on_day(L[k],day):return None
@@ -177,7 +198,7 @@ def _change_days(rid,pd):
         for g_ in _GAPS.get(id(x),()):
             for d_ in g_:
                 if d_ and lo_<d_<hi_ and d_>FLOOR:ds.add(d_)
-    for p,f,u in _lspan[routes[rid]['line']]:
+    for p,f,u,_ in _lspan[routes[rid]['line']]:
         for d_ in (f,u):
             if lo_<d_<hi_ and d_>FLOOR:ds.add(d_)
     return sorted(ds)
@@ -475,16 +496,25 @@ def _unit(v):
     if not v:return None
     l_=math.hypot(*v)
     return (v[0]/l_,v[1]/l_) if l_ else None
+def _orient(eid,x):
+    """칸 eid 선형을 노드 x에서 나가는 차례로. 선형은 앞 노드(a)에서 뒤 노드(b)로 그려져 있으므로 그 차례로 정한다(gen_tiles joined·audit_ext _gdir와 같은 규칙).
+    전에는 노드 좌표에 가까운 끝을 x 쪽으로 봐서, 칸 끝이 분기점 합류로 옮겨져 역 좌표가 칸 가운데쯤 오면(電鉄富山駅・エスタ前 支線) 방향을 거꾸로 재어
+    곧게 지나가는 179° 이어짐에 1° 스위치백 표식이 붙었다 (11회차 독립 전수 점검 G2). x가 두 끝이 아닐 때만 가까운 끝으로 정한다"""
+    cs=_GEOC.get(eid)
+    if not cs or len(cs)<2:return None
+    e_=edges[eid]
+    if x==e_['a'] and x!=e_['b']:rev=False
+    elif x==e_['b'] and x!=e_['a']:rev=True
+    else:
+        px=ppos.get(x)
+        rev=(cs[-1][0]-px['lon'])**2+(cs[-1][1]-px['lat'])**2<(cs[0][0]-px['lon'])**2+(cs[0][1]-px['lat'])**2 if px else e_['a']!=x
+    return cs[::-1] if rev else cs
 def gde(eid,x):
     """칸 eid를 노드 x에서 나갈 때의 시작 방향(북, 동 단위 벡터)"""
     k_=(eid,x)
     if k_ in _gdc:return _gdc[k_]
-    cs=_GEOC.get(eid);e_=edges[eid];v_=None
-    if cs and len(cs)>=2:
-        px=ppos.get(x)
-        if px:rev=(cs[-1][0]-px['lon'])**2+(cs[-1][1]-px['lat'])**2<(cs[0][0]-px['lon'])**2+(cs[0][1]-px['lat'])**2
-        else:rev=e_['a']!=x
-        c_=cs[::-1] if rev else cs
+    e_=edges[eid];v_=None;c_=_orient(eid,x)
+    if c_:
         cl=math.cos(math.radians(c_[0][1]))
         def _mv(p,q):return ((q[1]-p[1])*111320.0,(q[0]-p[0])*111320.0*cl)
         tot=sum(math.hypot(*_mv(p,q)) for p,q in zip(c_,c_[1:]))
@@ -584,7 +614,7 @@ def hop(rid,seq,step,day=None,strict=False):
     strict면 그날 열린 칸이 없을 때 날짜 없이 되돌아가지 않는다(스위치백 표식 판단은 그 행 기간의 선로로만, 5회차 追分 1892–1981)"""
     L=VR.get(rid) or by_route[rid];i=VIDX.get((rid,seq))
     if i is None:return None,None
-    at=L[i]['node_id'];P=VPE.get(rid,{});op=open_on(routes[rid]['line'],day) if day else None
+    at=L[i]['node_id'];P=VPE.get(rid,{});op=open_on(routes[rid]['line'],day,rid) if day else None
     k=i+step
     while 0<=k<len(L):
         f_=frozenset((at,L[k]['node_id']))
@@ -948,13 +978,6 @@ def _rev_ang(l_,r,s,mp):
         d_=_diverge_dirs(e1_,e2_,x_)
         if d_:return tdeg(d_[0],d_[1])
     return tdeg(w_,u_)
-def _orient(eid,x):
-    cs=_GEOC.get(eid)
-    if not cs or len(cs)<2:return None
-    px=ppos.get(x)
-    if px:rev=(cs[-1][0]-px['lon'])**2+(cs[-1][1]-px['lat'])**2<(cs[0][0]-px['lon'])**2+(cs[0][1]-px['lat'])**2
-    else:rev=edges[eid]['a']!=x
-    return cs[::-1] if rev else cs
 def _walk_pts(c_,step=5.0):
     """선형을 step m 간격 점으로(시작부터 누적 길이와 좌표)"""
     cl=math.cos(math.radians(c_[0][1]));out=[(0.0,c_[0])];acc=0.0;nxt=step
@@ -965,7 +988,7 @@ def _walk_pts(c_,step=5.0):
         acc+=l_
     return out,cl
 def _diverge_dirs(e1,e2,x):
-    """두 칸 방향(가까운 현). 3 m 안으로 함께 가는 앞머리(10 m 넘을 때)는 건너뛴다. 앞머리가 없으면 None(gde 그대로)"""
+    """두 칸 방향(가까운 현). 3 m 안으로 함께 가는 앞머리(10 m 넘고 GEO_D 이하일 때)는 건너뛴다. 앞머리가 없거나 그보다 길면 None(gde 그대로)"""
     a_,b_=_orient(e1,x),_orient(e2,x)
     if not a_ or not b_:return None
     pa,cl=_walk_pts(a_);pb,_=_walk_pts(b_)
@@ -973,7 +996,10 @@ def _diverge_dirs(e1,e2,x):
     for (la,qa),(lb,qb) in zip(pa,pb):
         if math.hypot((qa[1]-qb[1])*111320.0,(qa[0]-qb[0])*111320.0*cl)>3.0:break
         sh=la
-    if sh<=10.0:return None
+    # 함께 가는 앞머리가 방향을 재는 거리(GEO_D)보다 길면 두 칸은 그 역에서 같은 선로로 나간다(갈림이 역에서 멀다): 건너뛰지 않고 gde로 잰다(되돌아감).
+    # 건너뛰면 먼 갈림점의 Y자 각을 재어 곧게 이어진다고 본다. 선형을 촘촘히 남기자 与野 武蔵野線 두 지선이 4.4 km 함께 간 뒤 別所 부근에서 갈라져 149°가 나와
+    # 스위치백 표식이 사라졌다(전에는 거친 선형이 1.6 km에서 3 m 넘게 벌어져 그 자리에서 0.6°로 쟀다)
+    if sh<=10.0 or sh>GEO_D:return None
     def _dir(pts,reach,share):
         rest=pts[-1][0]-sh
         if rest<=5.0:return None
@@ -1653,7 +1679,11 @@ def _vstart(l_):
 # 근거 행이 시작·끝을 둘 다 범위로 적은 창(그해 운행은 확인, 날짜만 모름)을 그대로 받은 연결 행은 있었다고 말할 수 있다(秋田内陸 2000·2003 봄)
 def _window(l_):
     r_=_jrow(l_);return bool(r_) and str(l_['valid_from'])==r_[0] and str(l_['valid_to'])==str(r_[1]) and str(r_[1]).startswith('[')
-_unc=[l_ for l_ in links if l_['kind'] in ('branch','continue') and _vstart(l_) and not _window(l_) and l_['valid_to'] not in (None,'ongoing') and (lohi(l_['valid_to'])[0] or '9999')<=(lohi(_vstart(l_))[1] or '0000')]
+# 다만 다음 역이 바뀌는 날로 나뉜 앞 토막(같은 계통·자리·상대 노선의 행이 그 끝 날에 바로 이어짐)은 연결 자체가 그 뒤로 이어지므로 빼지 않는다.
+# 시작은 범위 그대로 두고 아래(c4) 규칙이 범위 상한을 행 끝으로 자른다. 빼면 두 화면의 시작 범위가 달라졌다(桜川二丁目 九条高津線 쪽 [1953-11-20..]·西道頓堀天王寺線 쪽 [1950-05-15..], r8f-D-033, 11회차)
+_nxt_seg={(l_['route_id'],l_['seq'],l_['other_line_id'],str(l_['valid_from'])) for l_ in links if l_['kind'] in ('branch','continue')}
+_unc=[l_ for l_ in links if l_['kind'] in ('branch','continue') and _vstart(l_) and not _window(l_) and l_['valid_to'] not in (None,'ongoing') and (lohi(l_['valid_to'])[0] or '9999')<=(lohi(_vstart(l_))[1] or '0000')
+      and (l_['route_id'],l_['seq'],l_['other_line_id'],str(l_['valid_to'])) not in _nxt_seg]
 links=[l_ for l_ in links if not any(l_ is u_ for u_ in _unc)]
 WARN['link_uncertain_start'].extend((l_['route_id'],l_['seq'],l_['other_line_id'],l_['valid_from'],l_['valid_to']) for l_ in _unc)
 # 근거 행 시작이 범위인데 연결 행 시작이 정차·영업으로 잘려 그 범위 안의 날짜가 되었으면, 그 날부터 범위 상한 사이 어느 날 시작했다고만 말할 수 있다.

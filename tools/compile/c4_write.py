@@ -4,9 +4,9 @@ import sys,os,json,sqlite3,collections,heapq,re,math
 from lib import *
 from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL
 import schema
-# 구획 1(c1_overrides)에서 받는 이름 46개
+# 구획 1(c1_overrides)에서 받는 이름 47개
 from compile.c1_overrides import (
-    EI_EST,ERA,NOOP,SPLIT,SPLITP_EDGE,TODAY,WARN,_IDENT,_SPLITP,_SPLITP_GEO,_edge,_eln,_lo,_n,_nopatch,_rows_plat,_sign_days,_sp_hi,_svc_split_extra,
+    EI_EST,_EI_GEO,ERA,NOOP,SPLIT,SPLITP_EDGE,TODAY,WARN,_IDENT,_SPLITP,_SPLITP_GEO,_edge,_eln,_lo,_n,_nopatch,_rows_plat,_sign_days,_sp_hi,_svc_split_extra,
     _temp_windows,adj,aliases,archive,attr,denom,dround,edges,err,groups,is_jr,kms,life,lines,load_geo,names,nodes,ops,other,positions,route_edges,
     route_rank,routes,services,stop_gaps,stops,unit_rows,
 )
@@ -277,16 +277,12 @@ def _auto_plat():
     nl_=collections.defaultdict(set)
     for s_ in stops:
         if s_['is_stop'] and s_['valid_to']=='ongoing':nl_[s_['node_id']].add(routes[s_['route_id']]['line'])
-    out_={}
+    out_={};term_={}
     for n_,ls_ in sorted(nl_.items()):
-        if len(ls_)<2 or n_ in PLAT or n_ not in pos_ or n_ not in nodes:continue
+        if len(ls_)<2 or n_ not in pos_ or n_ not in nodes:continue
         o_=pos_[n_];cx_=math.cos(math.radians(o_[0]))
         def xy_(lon_,lat_):return ((lon_-o_[1])*111.32*cx_,(lat_-o_[0])*110.57)
-        per_={}
-        # 노선 순서를 정해 두어야 빌드마다 행 순서가 같다(집합 순서는 실행마다 다름, 13회차 깨끗한 CI 대조)
-        for l_ in sorted(ls_):
-            es_=[e_['id'] for e_ in adj[n_] if l_ in cur_[e_['id']] and e_['id'] in geo_]
-            if len(es_)<2:continue
+        def near_(es_):
             best_=None
             for e_ in es_:
                 pts_=[xy_(*c_) for c_ in geo_[e_]]
@@ -295,14 +291,52 @@ def _auto_plat():
                     t_=0 if L_==0 else max(0,min(1,(-ax_*dx_-ay_*dy_)/L_));qx_,qy_=ax_+t_*dx_,ay_+t_*dy_
                     d_=math.hypot(qx_,qy_)
                     if best_ is None or d_<best_[0]:best_=(d_,qx_,qy_)
-            per_[l_]=best_
+            return best_
+        per_={};tm_={}
+        # 노선 순서를 정해 두어야 빌드마다 행 순서가 같다(집합 순서는 실행마다 다름, 13회차 깨끗한 CI 대조)
+        for l_ in sorted(ls_):
+            es_=[e_['id'] for e_ in adj[n_] if l_ in cur_[e_['id']] and e_['id'] in geo_]
+            if len(es_)>=2:
+                if n_ not in PLAT:per_[l_]=near_(es_)
+                continue
+            # 그 노선이 이 역에서 끝나는데(지금 칸 하나) 선 끝이 역 점 옆을 지나쳐 직각으로 꺾여 닿으면(선 끝 50 m의 진행 방향과 선 끝→역 점이 45도 넘게 벌어짐)
+            # 역 점까지 곧게 이은 선이 선로를 가로지른다(종착 승강장이 본선 옆에 따로 있는 역). 역 점에서 30 m 넘게 떨어진 경우 그 칸 위 가장 가까운 점을 그 노선 승강장으로 둔다
+            if len(es_)!=1:continue
+            e_=es_[0];ed_=edges[e_]
+            if ed_['a']==ed_['b'] or n_ not in (ed_['a'],ed_['b']):continue
+            pts_=[xy_(*c_) for c_ in geo_[e_]]
+            if ed_['a']==n_:pts_=pts_[::-1]
+            if len(pts_)<2:continue
+            # 선 끝에서 50 m 거슬러 간 점
+            end_=pts_[-1];acc_=0.0;back_=pts_[0]
+            for i_ in range(len(pts_)-1,0,-1):
+                sl_=math.hypot(pts_[i_][0]-pts_[i_-1][0],pts_[i_][1]-pts_[i_-1][1])
+                if acc_+sl_>=0.05:
+                    f_=(0.05-acc_)/sl_ if sl_ else 0;back_=(pts_[i_][0]+(pts_[i_-1][0]-pts_[i_][0])*f_,pts_[i_][1]+(pts_[i_-1][1]-pts_[i_][1])*f_);break
+                acc_+=sl_
+            ux_,uy_=end_[0]-back_[0],end_[1]-back_[1];vx_,vy_=-end_[0],-end_[1]
+            nn_=math.hypot(ux_,uy_)*math.hypot(vx_,vy_)
+            if nn_==0:continue
+            ang_=math.degrees(math.acos(max(-1,min(1,(ux_*vx_+uy_*vy_)/nn_))))
+            b_=near_([e_])
+            if b_ and b_[0]>0.03 and ang_>45:tm_[l_]=b_
         far_={l_:v_ for l_,v_ in per_.items() if v_ and v_[0]>0.03}
-        if not far_:continue
-        out_[n_]=dict(node=n_,lat=o_[0],lon=o_[1],source='auto_line_projection',lines={l_:(round(o_[0]+v_[2]/110.57,6),round(o_[1]+v_[1]/(111.32*cx_),6)) for l_,v_ in far_.items()})
-    return out_
-AUTO_PLAT=_auto_plat()
+        ll_=lambda v_:(round(o_[0]+v_[2]/110.57,6),round(o_[1]+v_[1]/(111.32*cx_),6))
+        if n_ in PLAT:
+            # 손·N02 승강장 행이 있는 역(新山口)은 그 행을 그대로 두고 자리가 없는 종착 노선만 더한다
+            miss_={l_:v_ for l_,v_ in tm_.items() if l_ not in (PLAT[n_].get('lines') or {})}
+            if miss_:term_[n_]={l_:ll_(v_) for l_,v_ in miss_.items()}
+            continue
+        if not far_ and not tm_:continue
+        out_[n_]=dict(node=n_,lat=o_[0],lon=o_[1],source='auto_line_projection' if far_ else 'auto_line_terminal',lines={l_:ll_(v_) for l_,v_ in {**far_,**tm_}.items()})
+        if tm_:term_[n_]={l_:ll_(v_) for l_,v_ in tm_.items()}
+    return out_,term_
+AUTO_PLAT,AUTO_TERM=_auto_plat()
+for n_,v_ in AUTO_TERM.items():
+    if n_ in PLAT:PLAT[n_]=dict(PLAT[n_],lines={**(PLAT[n_].get('lines') or {}),**v_})
 PLAT.update(AUTO_PLAT)
 print('노선별 승강장 자동(공용 노드, 선형 투영)',len(AUTO_PLAT),sorted(AUTO_PLAT)[:80])
+print('종착 노선 승강장 자동(auto_line_terminal)',sum(len(v_) for v_ in AUTO_TERM.values()),sorted((n_,l_) for n_,v_ in AUTO_TERM.items() for l_ in v_))
 t('platform',['node_id','lat','lon','source'],[(n,x['lat'],x['lon'],x.get('source')) for n,x in sorted(PLAT.items())])
 def _layout():
     # 역 단위: hub와 같은 역 묶음을 이은 연결 성분
@@ -354,7 +388,8 @@ def _layout():
     SHARED=set(_sh['stations'])
     # 역 안에서 그 두 회사끼리만 승강장을 함께 쓰는 곳 (福島: 阿武隈急行·福島交通, JR은 따로)
     SHARED_PAIRS={(x['station'],frozenset(x['operators'])) for x in _sh.get('pairs',[])}
-    # 승강장 묶기 문턱(50 m·1 m·250 m)은 이 식 그대로 둔다: rules.dist_m로 바꾸면 西長堀 千日前線·長堀鶴見緑地線 승강장(50.0 m)이 문턱을 넘어 갈린다 (9회차 A12, 판정 대기)
+    # 승강장 묶기 문턱(50 m·1 m·250 m)은 이 식 그대로 둔다: rules.dist_m로 바꾸면 西長堀 千日前線·長堀鶴見緑地線 승강장(50.0 m)이 문턱을 넘어 갈린다 (9회차 A12, 판정 대기).
+    # 선형을 1.5 m 허용 오차로 촘촘히 남긴 뒤로는(gen_geometry SIMPLIFY_M) 선형 투영 자리가 50.2 m라 이 식으로도 두 승강장으로 갈린다
     def dkm(p,q):return math.hypot((p[1]-q[1])*math.cos(math.radians(p[0]))*111.32,(p[0]-q[0])*110.57)
     hubs_out=[];plat_out=[]
     for root,ms in comp.items():
@@ -405,6 +440,8 @@ def coverage_of(rid):
     return 'full' if h==len(S) else ('none' if h==0 else 'partial')
 # 선 유무와 노선 등급은 출처와 무관하게 본다 (DESIGN §2.11). 배포하는 선형 모양(edge_shape)만 OSM을 뺀다
 GEO_ALL={g['edge']:g for g in _SPLITP_GEO+load('geometry')}
+# 분기점을 끼워 나눈 칸(edge_insert)은 원본에 없다. 나눈 선형으로 센다: 빠지면 선형 없음(none)으로 적혀 계통 지도 등급이 부분이 되고 폐선 칸에 위치 미확인 표식이 섰다 (11회차 D2)
+GEO_ALL.update(_EI_GEO)
 DRAWN=set(GEO_ALL)
 _TEMPW=_temp_windows()
 print('임시 운행만 계통',sorted({r_ for r_,_,_ in _TEMPW}),'토막',len(_TEMPW))
@@ -784,7 +821,9 @@ for v in _byk.values():
     v.sort(key=lambda l:_lo(l['valid_from']))
     for a_,b_ in zip(v,v[1:]):
         if a_.get('_gone'):continue
-        if a_['valid_to']==b_['valid_from']:b_['valid_from']=a_['valid_from'];a_['_gone']=True;_merged+=1
+        # 시작 범위 안의 바뀌는 날로 나뉜 두 토막(앞 [lo..hi]~d, 뒤 [d..hi]~)도 값이 같으면 하나다(桜川二丁目 西道頓堀天王寺線 쪽 1950-05-15, r8f-D-033)
+        _rj_=str(a_['valid_from']).startswith('[') and str(b_['valid_from']).startswith('[%s..'%a_['valid_to']) and lohi(a_['valid_from'])[1]==lohi(b_['valid_from'])[1]
+        if a_['valid_to']==b_['valid_from'] or _rj_:b_['valid_from']=a_['valid_from'];a_['_gone']=True;_merged+=1
 links=[l for l in links if not l.pop('_gone',False)]
 print('이어진 같은 연결 행 합침',_merged)
 # 위키와 끝 역 규칙에서 똑같은 행이 두 번 나오면 하나만 둔다
@@ -836,6 +875,48 @@ for l_ in links:
 links[:]=_kp
 print('근거 표의 다른 계통 방면이라 뺀 이어짐',_ownd)
 # 같은 계통·자리·방면의 분기·이어짐 행이 기간이 겹치면 하나로 합친다(塩尻, 広島電鉄 十日市町). 정확한 날짜끼리만 (8회차)
+# 다음 역은 그날 실제로 서는 첫 역이다 (r8f-B-28, 11회차 묶음 2). 상대 계통의 끝 노드가 그 기간에 아직 역이 아니면(名古屋 → 広井町線 那古野町, 정류장은 1951-06-10부터)
+# 그 끝에서 이어지는 행(같은 계통·같은 끝 노드의 continue 행, 広井町線 → 押切線 菊井町)의 다음 역·끝 역을 그 기간 몫으로 쓴다. 이어지는 행이 덮지 않는 날은 그대로 둔다
+_DX=re.compile(r'\d{4}-\d\d-\d\d')
+def _dhi(v_):return '9999-12-31' if v_ in (None,'ongoing') else v_
+_rs_end={}
+for s_ in stops:
+    _rs_end.setdefault(s_['route_id'],[]).append(s_)
+_rs_end={k_:(min(v_,key=lambda x:x['seq'])['seq'],max(v_,key=lambda x:x['seq'])['seq'],v_) for k_,v_ in _rs_end.items()}
+_cont=collections.defaultdict(list)
+for l_ in links:
+    if l_['kind']=='continue' and l_['next_stop_node'] and _DX.fullmatch(l_['valid_from'] or '') and (l_['valid_to'] in (None,'ongoing') or _DX.fullmatch(l_['valid_to'] or '')):
+        _cont[(l_['route_id'],l_['seq'])].append(l_)
+_nx_new=[];_nx_n=0
+for l_ in links:
+    rr_=l_.get('other_route_id');x_=l_.get('next_stop_node')
+    if not rr_ or not x_ or rr_ not in _rs_end or l_['kind'] not in ('transfer','branch','continue') or not _DX.fullmatch(l_['valid_from'] or '') or not (l_['valid_to'] in (None,'ongoing') or _DX.fullmatch(l_['valid_to'] or '')):
+        _nx_new.append(l_);continue
+    a0_,a1_,rows_=_rs_end[rr_]
+    ends_=[y_ for y_ in rows_ if y_['node_id']==x_ and y_['seq'] in (a0_,a1_)]
+    if len(ends_)!=1:_nx_new.append(l_);continue
+    e_=ends_[0]
+    # 나중에 서는 역만 본다. 서지 않는 끝 노드(田端信号場 등 신호장·분기점)는 5번 결정대로 그 노드가 다음 역이다
+    if not e_['is_stop']:_nx_new.append(l_);continue
+    ef_=_lo(e_['valid_from']);f_,t_=l_['valid_from'],_dhi(l_['valid_to'])
+    # 끝 노드가 서기 전 토막 [f_, min(t_, ef_))만 본다(정차 끝 뒤는 계통 끝 판정의 몫)
+    if ef_<=f_:_nx_new.append(l_);continue
+    cut_=[]
+    for c_ in sorted(_cont.get((rr_,e_['seq']),()),key=lambda z:z['valid_from']):
+        a_=max(f_,c_['valid_from']);b_=min(t_,ef_,_dhi(c_['valid_to']))
+        if a_<b_:cut_.append((a_,b_,c_))
+    if not cut_:_nx_new.append(l_);continue
+    pts_=sorted({f_,t_}|{a_ for a_,_,_ in cut_}|{b_ for _,b_,_ in cut_})
+    for i_ in range(len(pts_)-1):
+        a_,b_=pts_[i_],pts_[i_+1]
+        hit_=[c_ for ca_,cb_,c_ in cut_ if ca_<=a_ and b_<=cb_]
+        y_=dict(l_);y_['valid_from']=a_;y_['valid_to']=l_['valid_to'] if b_==t_ else b_
+        # 기록 하한(1950-01-01) 전에 끝나는 토막은 기록할 날이 없다(c3 ②와 같은 규칙, 名古屋 1943-03-18~03-20)
+        if b_!=t_ and b_<=FLOOR:continue
+        if hit_:y_['next_stop_node']=hit_[0]['next_stop_node'];y_['terminal_node']=hit_[0]['terminal_node'];_nx_n+=1
+        _nx_new.append(y_)
+links[:]=_nx_new
+print('서기 전 끝 노드 다음 역을 이어지는 행으로',_nx_n)
 _lg=collections.defaultdict(list)
 for l_ in links:
     if l_['kind'] in ('branch','continue'):_lg[tuple(l_[k_] for k_ in ('route_id','seq','other_line_id','other_route_id','kind','side','at_edge','other_node','next_stop_node','terminal_node','flow','flow_source'))].append(l_)
@@ -865,7 +946,9 @@ _lrv=[]
 for k_,v_ in sorted(_lrk.items(),key=lambda z:str(z[0])):
     v_.sort(key=lambda x:_lo(x['valid_from']))
     for x_ in v_:
-        if _lrv and _lrv[-1][:4]==k_ and _lrv[-1][5]==x_['valid_from']:_lrv[-1]=_lrv[-1][:5]+(x_['valid_to'],)
+        # 시작 범위 안 바뀌는 날로 나뉜 토막(앞 [lo..hi]~d, 뒤 [d..hi]~)도 이어진 기간이다(이음 행 합침과 같은 규칙, 新地中華街 r8f-D-033)
+        _cj_=_lrv and _lrv[-1][:4]==k_ and str(_lrv[-1][4]).startswith('[') and str(x_['valid_from']).startswith('[%s..'%_lrv[-1][5]) and lohi(_lrv[-1][4])[1]==lohi(x_['valid_from'])[1]
+        if _lrv and _lrv[-1][:4]==k_ and (_lrv[-1][5]==x_['valid_from'] or _cj_):_lrv[-1]=_lrv[-1][:5]+(x_['valid_to'],)
         elif not(_lrv and _lrv[-1][:4]==k_ and _lrv[-1][4]==x_['valid_from'] and _lrv[-1][5]==x_['valid_to']):_lrv.append(k_+(x_['valid_from'],x_['valid_to']))
 t('route_link_reverse',['route_id','seq','other_line_id','next_stop_node','valid_from','valid_to'],_lrv)
 # 병주 (DESIGN §8.1). 같은 두 역을 서로 다른 노선이 같은 기간에 함께 잇는 칸은 모두 판정 표(parallel_runs.json)에 있어야 한다.

@@ -39,12 +39,17 @@ def load_jawiki():
     return {k:dict(v,en=norm_official(v['en'])) for k,v in json.load(open(p_,encoding='utf-8'))['rows'].items()}
 
 def norm_official(s):
-    """공식 자료에서 옮긴 글자 흔적을 고친다: 전각 글자, 굽은 따옴표(ROYCE’), 가운뎃점(Ōmori・Kinjōgakuin-mae),
+    """공식 자료에서 옮긴 글자 흔적을 고친다: 전각 글자, 굽은 따옴표(ROYCE’), 가운뎃점(Ōmori・Kinjōgakuin-mae), 빈칸 없는 쉼표(Manza,Kazawaguchi),
     낱말 가운데 대문자 장음 기호(KyŪkan). 장음 기호 자체는 공식대로 둔다"""
     s=''.join(unicodedata.normalize('NFKC',c) if c not in '・' and unicodedata.east_asian_width(c)=='F' else c for c in s)
     s=s.replace('’',"'").replace('‘',"'").replace('・','-').replace('·','-')
     # 노선도 그림(svg)에서 줄바꿈된 이름은 하이픈 뒤에 빈칸이 남는다(「Higashi- Yodogawa」, 기기 순회 2026-11-26). 하이픈 둘레·겹친 빈칸을 없앤다
     s=re.sub(r'\s*-\s*','-',re.sub(r'\s{2,}',' ',s.strip()))
+    # 두 이름을 빈칸 없는 쉼표로 이은 꼴(JR東日本 시간표 「Manza,Kazawaguchi」 = 万座・鹿沢口)은 가운뎃점과 같이 하이픈으로 잇는다. 원래 꼴은 찾기 별칭 (11회차 D4).
+    # 쉼표 뒤에 빈칸이 있는 번역형 구(「…Theatre, Harenowa-mae」)는 문장 부호라 그대로 둔다
+    s=re.sub(r'(?<=[A-Za-zāīūēō]),(?=[A-ZĀĪŪĒŌ])','-',s)
+    # 이름 전체가 한 낱말 대문자인 공식(역명판 「GOI」「EI」)은 첫 글자만 대문자로 둔다(DESIGN §9.1). 낱말이 여럿인 대문자 머리(JR·YRP·GALA)는 약칭이라 그대로 (11회차 D5)
+    if re.fullmatch(r'[A-ZĀĪŪĒŌ]{2,}',s):s=s[0]+s[1:].lower()
     return re.sub('(?<=[a-zāīūēō])[ĀĪŪĒŌ]',lambda m:m.group(0).lower(),s)
 
 # 훈독 낱말의 첫 글자. 長音처럼 보여도 앞 글자와 다른 낱말이라 줄이면 안 된다 (丸ノ内, 松浦, 箕面)
@@ -69,6 +74,13 @@ def mark_words(kana,ja):
             # 앞도 같다. 한자 앞 글자마다 읽기가 한 글자 이상이다 (上越 じょうえつ의 うえ는 上이 아니다)
             tail=len(m.string)-m.end()
             return '|'+read if (tail>=len(after) if after else tail==0) and (len(kanji)>1 or (before and m.start()>=before)) else read
+        # 같은 읽기가 여러 곳에 맞으면(中央魚市場 ちゅ|うお|う|うお…) 한자 하나짜리는 이름 속 한자 자리와 읽기 속 자리가 가장 가까운 한 곳만 그 한자의 읽기다
+        # (ko.conv의 UMORPH와 같은 생각, 11회차 묶음 3 N08: 中央魚市場前이 Chuuouoichibamae로 나왔다)
+        if len(kanji)==1 and before:
+            ms=list(re.finditer(f'(?<=[{AFTER_O}うくすつぬふむゆるぐずづぶぷゅ])'+read,kana))
+            if len(ms)>1:
+                best=min(ms,key=lambda m:abs(m.start()/len(kana)-before/len(ja)))
+                kana=kana[:best.start()]+cut(best)+kana[best.end():];continue
         kana=re.sub(f'(?<=[{AFTER_O}うくすつぬふむゆるぐずづぶぷゅ])'+read,cut,kana)
     return kana
 
@@ -84,6 +96,24 @@ def contract(kana,ja=None):
     k=mark_words(h,ja)
     k=re.sub('([おこそとのほもよろごぞどぼぽょ])[うお]',r'\1',k)
     return re.sub('([うくすつぬふむゆるぐずづぶぷゅ])う',r'\1',k).replace('|','')
+
+def contract_drops(kana,ja=None):
+    """contract(kana, ja)가 지우는 읽기 글자의 자리(kata2hira(NFKC(kana)) 기준). 한국어 장음 판정(ko.conv)이 영어 규칙과 같은 자리만 줄이게 한다:
+    장음은 같은 한자 안에서만(横|岡 요코오카, 泉尾|梅 이즈오우메), 熟字訓(ONE_WORD 青梅 오메·神海 코미)과 알려진 읽기 표는 영어와 같음 (10회차 F2 N08, 11회차 묶음 3)"""
+    import en_segment
+    h=kata2hira(unicodedata.normalize('NFKC',kana))
+    if ja and not any(w in ja for w in ONE_WORD+BOTH_READ):
+        r=en_segment.contract_drops(h,plainja(ja))
+        if r is not None:return r
+    k=mark_words(h,ja)
+    # mark_words가 끼운 낱말 경계 |는 읽기 글자가 아니다. 자리를 셀 때 뺀다
+    pos=[];i=0
+    for c in k:
+        pos.append(None if c=='|' else i)
+        if c!='|':i+=1
+    k1,p1,g1=en_segment._sub_drops(k,pos,re.compile('([おこそとのほもよろごぞどぼぽょ])[うお]'))
+    _,_,g2=en_segment._sub_drops(k1,p1,re.compile('([うくすつぬふむゆるぐずづぶぷゅ])う'))
+    return {x for x in g1|g2 if x is not None}
 
 def hepburn(kana,ja=None):
     k=contract(kana,ja)

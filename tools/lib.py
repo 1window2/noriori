@@ -26,6 +26,9 @@ VARIANTS=(('ヶ','ケ'),('ヵ','ケ'),('ｹ','ケ'),('之','ノ'),('﨑','崎'),
 # 역 자료 이름이 위키 역 목록을 이겨 구간 이력 이름이 어긋나고(耶馬渓線의 耶馬溪), 역 자료와 새로 맞는 역(田口線 田峯 ↔ 위키 田峰)은 노드 열쇠가 바뀌고, 같은 역의 옛 제목 별칭(阿波川島의 川嶋·川島)이 하나로 줄어든다.
 # 위키·N05(gen_n05)와 감사가 이 표를 함께 쓴다
 LOOSE=(('の','ノ'),('祗','祇'),('嶋','島'),('溪','渓'),('嶌','島'),('薮','藪'),('趾','址'),('峯','峰'),('舘','館'),('邊','辺'),('邉','辺'),('冨','富'),('曾','曽'))
+# 찾기 별칭으로만 쓰는 이체자 짝. 이름 대조 정규화(VARIANTS·LOOSE)에는 넣지 않는다(다른 역이 묶일 수 있어서). 국토수치정보(N02) 역 이름·공식 표기가 이 짝만 다르면
+# 그 표기로도 찾게 한다(gen_source): 文挾 ↔ 文挟, 小籠通 ↔ 小篭通, 鶯の森 ↔ 鴬の森, 遙堪 ↔ 遥堪 (11회차 1차 전수 점검 D6)
+SEARCH_VARIANTS=(('挾','挟'),('籠','篭'),('鶯','鴬'),('遙','遥'))
 def variants(s,no=False):
     """표기 차이만 있는 글자를 하나로(NFKC 뒤 VARIANTS). no=True면 LOOSE(「の」·「ノ」 등)도 같게 본다: 한 노선·한 사업자 안에서 견줄 때만 쓴다
     (N05·위키 역 목록 대조, 감사). 서로 다른 곳의 역 이름을 견주는 znorm은 가르지 않으면 다른 역이 묶인다(丸の内·丸ノ内, 日の出·日ノ出)"""
@@ -185,8 +188,12 @@ def _patch(mod,r,gen=False):
     key=_PATCH_KEY[mod];k=(lambda x:tuple(x.get(f) for f in key)) if isinstance(key,tuple) else (lambda x:x[key])
     have={k(x):i for i,x in enumerate(r)} if key else {}
     added={};drop=set()
+    # 선형: 지리원 RailCL이 보정 행을 안내 선형으로 삼아 다시 그린 칸(gen_geometry가 guide 'patch'를 단 원본 행)에는 그 보정 행을 얹지 않는다.
+    # 지리원 타일이 없어 그 행이 생기지 않으면 보정 행이 그대로 얹힌다
+    over={k(x) for x in r if x.get('guide')=='patch'} if mod=='geometry' else set()
     for x in rows:
         x=dict(x);op=x.pop('patch');x.pop('why',None)
+        if over and op in ('add','replace') and k(x) in over:continue
         # 이름 보정 행의 읽기는 그 행의 why(근거 글)가 근거다. 출처 칸을 따로 적지 않은 행도 읽기 출처를 hand:patch로 남긴다 (10-2회차: 읽기 근거 칸 빔)
         if mod=='names' and x.get('kana') and not x.get('reading_source'):x['reading_source']='hand:patch'
         if op=='add':

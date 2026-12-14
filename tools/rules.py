@@ -178,6 +178,53 @@ M_PER_DEG=6371000*math.pi/180
 def plane(lat):
     """그 위도에서 (경도 1도, 위도 1도)의 길이(m). 가까운 점들을 평면에 놓고 선분 투영·수선 거리를 잴 때만 쓴다(두 점 거리는 dist_m)"""
     return (M_PER_DEG*math.cos(math.radians(lat)),M_PER_DEG)
+# ---- 칸에 끼운 분기점의 선형 나누기 (data/overrides/edge_insert.json). 컴파일(c1_overrides)과 지도 타일(gen_tiles)이 같은 계산을 쓴다.
+# 11회차 1차 전수 점검 D2: gen_tiles가 원본 선형을 그대로 읽어 나눈 칸(e_0966xx)은 rail.pmtiles에 없고 원래 칸이 나누기 전 길이로 통째 그려졌다
+def proj_frac(coords,pt):
+    """선형 위에서 점에 가장 가까운 자리: (수선 거리 m, 길이 비율, 선분 번호, 그 자리 (경도, 위도))"""
+    seg=[];tot=0.0;kx,ky=plane(pt[1])
+    for (x1,y1),(x2,y2) in zip(coords,coords[1:]):
+        L=math.hypot((x2-x1)*kx,(y2-y1)*ky);seg.append(L);tot+=L
+    best=(1e18,0.0,0,(coords[0][0],coords[0][1]))
+    acc=0.0
+    for i,((x1,y1),(x2,y2)) in enumerate(zip(coords,coords[1:])):
+        dx,dy=(x2-x1)*kx,(y2-y1)*ky;L2=dx*dx+dy*dy
+        t=0.0 if L2==0 else max(0.0,min(1.0,((pt[0]-x1)*kx*dx+(pt[1]-y1)*ky*dy)/L2))
+        px,py=x1+(x2-x1)*t,y1+(y2-y1)*t
+        d=math.hypot((pt[0]-px)*kx,(pt[1]-py)*ky)
+        if d<best[0]:best=(d,(acc+seg[i]*t)/tot if tot else 0.0,i,(px,py))
+        acc+=seg[i]
+    return best
+def split_coords(coords,i,p):
+    """선분 i 위의 자리 p에서 좌표 목록을 앞(a–끼운 노드)·뒤(끼운 노드–b) 둘로 나눈다"""
+    return coords[:i+1]+[[p[0],p[1]]],[[p[0],p[1]]]+coords[i+1:]
+def insert_point(coords,node_pt,others):
+    """끼우는 분기점에서 원본 칸을 나눌 자리(proj_frac 결과). 그 노드에서 끝나는 다른 칸의 선 끝(others)이 원본 선형에서 1 m 안에 있으면
+    그 끝을 선형 위로 내린 자리(여럿이면 노드 투영 자리에 가장 가까운 것), 없으면 노드 좌표를 선형 위로 내린 자리.
+    선형 생성(gen_geometry 3e 분기점 합류)이 갈라지는 노선의 끝을 본선 위 한 점으로 모으므로, 나누는 자리도 그 점이어야 지도에서 세 칸이 한 점에서 만난다 (11회차 F2)"""
+    d0=proj_frac(coords,node_pt);best=None
+    for p in others:
+        r=proj_frac(coords,p)
+        if r[0]<=1.0 and (best is None or abs(r[1]-d0[1])<best[0]):best=(abs(r[1]-d0[1]),r)
+    return best[1] if best else d0
+def edge_insert_id(k):
+    """k번째(1부터) 끼우기 행이 만드는 뒤쪽 칸의 ID"""
+    return 'e_0966%02d'%k
+def edge_insert_geo(geo,pos,ends):
+    """끼우기 행마다 {원래 칸: 앞 조각, 새 칸: 뒤 조각}. geo: 칸 -> 원본 선형 행(load_geo), pos: 노드 -> (경도, 위도), ends: 칸 -> (앞 노드, 뒤 노드)(컴파일한 DB).
+    컴파일이 행 차례대로 번호를 매기므로 같은 차례로 다시 센다. DB의 칸 끝이 행과 맞지 않으면(번호가 밀림) 멈춘다"""
+    out={};k=0
+    for x in ovr('edge_insert.json')['rows']:
+        if x.get('merge'):continue
+        k+=1;old,nd,new=x['edge'],x['node'],edge_insert_id(k)
+        if ends.get(old,(None,None))[1]!=nd or ends.get(new,(None,None))[0]!=nd:raise SystemExit(f'edge_insert: {old}·{new}의 끝이 끼운 노드 {nd}와 맞지 않습니다(컴파일 번호와 어긋남)')
+        g=geo.get(old)
+        if not g or nd not in pos:raise SystemExit(f'edge_insert: {old} 선형이나 {nd} 좌표가 없습니다')
+        oth=[(out.get(e_) or geo[e_])['coords'][0 if ab_[0]==nd else -1] for e_,ab_ in sorted(ends.items()) if nd in ab_ and e_ not in (old,new) and (e_ in out or e_ in geo)]
+        _,_,i,p=insert_point(g['coords'],pos[nd],oth)
+        a,b=split_coords(g['coords'],i,p)
+        out[old]=dict(g,coords=a);out[new]=dict(g,edge=new,coords=b)
+    return out
 # 같은 역·환승 문턱(m). same_group: 다른 사업자인데 이름만 같은 묶음, name: 이름·역 문서 근거 환승, near: 근거 없이 가까움 (compile hub_rule·_far가 이 값을 읽는다)
 NEAR={'same_group':400,'name':500,'near':150}
 

@@ -25,7 +25,7 @@ An app for recording how much of Japan's railway network you have ridden. Pick t
 
 ## Data
 
-Line composition and ownership follow official sources (the MLIT railway handbook 鉄道要覧 and legal records). Track geometry comes from the National Land Numerical Information datasets (N02, N05) and OpenStreetMap, with a few sections traced from GSI vector tiles and aerial photos. Station lists, dates, distances and readings are cross-checked against company histories, official statistics, the National Diet Library's digitised collections and Wikipedia. A fact is used only when 1 primary source or 2 independent secondary sources support it, and the source is kept with every corrected row. The only exception is readings found only in the railforum station lists, which are used and marked as resting on a single source (see below). Dates are actual service dates. When only a range is known, the range is stored as is.
+Line composition and ownership follow official sources (the MLIT railway handbook 鉄道要覧 and legal records). Track geometry comes from the National Land Numerical Information datasets (N02, N05) and OpenStreetMap. Current sections across Japan follow the railway centre lines of the GSI optimised vector tiles (国土地理院最適化ベクトルタイル, used under the GSI terms of use, PDL 1.0), and a few sections are traced from GSI vector tiles and aerial photos. Station lists, dates, distances and readings are cross-checked against company histories, official statistics, the National Diet Library's digitised collections and Wikipedia. A fact is used only when 1 primary source or 2 independent secondary sources support it, and the source is kept with every corrected row. The only exception is readings found only in the railforum station lists, which are used and marked as resting on a single source (see below). Dates are actual service dates. When only a range is known, the range is stored as is.
 
 ## Help wanted
 
@@ -101,7 +101,7 @@ Where 2 stops or stations of the same name stood apart at the same time, we coun
 <details>
 <summary>Line names under earlier operators</summary>
 
-- About 20 lines still show their present name on earlier dates, when another company ran them or before the whole line was renamed, because we have not confirmed the name of that time: 花巻電鉄花巻温泉線 (花巻温泉電鉄 until 1953), 鹿島鉄道線 (関東鉄道 1965–1979), 阪神なんば線 (伝法線 until 1964, 西大阪線 until 2009), 西鉄貝塚線 (宮地岳線 until 2007) and others. The full list is in `docs/research/audit9-open.csv` (`O`).
+- About 10 lines still show their present name, or a name made from the company name by rule, on earlier dates, when another company ran them or before the whole line was renamed, because we have not confirmed the name of that time: 花巻電鉄花巻温泉線 (花巻温泉電鉄 until 1953), 能勢電鉄 妙見の森ケーブル (妙見ケーブル until 2013), 近鉄生駒線 (平坦線 until the early 1960s) and others. The full list is in `docs/research/audit9-open.csv` (`O`).
 </details>
 
 <details>

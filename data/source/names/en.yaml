@@ -2380,7 +2380,7 @@
 - {"entity_type": "route", "id": "r_jomo_line", "lang": "en", "text": "Chuuoumaebashi~Nishi-Kiryu", "source": "rule"}
 - {"entity_type": "route", "id": "r_watarase_keikoku_line", "lang": "en", "text": "Kiryu~Matō", "source": "rule"}
 - {"entity_type": "route", "id": "r_saitama_rapid_railway_line", "lang": "en", "text": "Akabane-iwabuchi~Urawa-Misono", "source": "rule"}
-- {"entity_type": "route", "id": "r_kominato_railway_line", "lang": "en", "text": "GOI~Kazusanakano", "source": "rule"}
+- {"entity_type": "route", "id": "r_kominato_railway_line", "lang": "en", "text": "Goi~Kazusanakano", "source": "rule"}
 - {"entity_type": "route", "id": "r_nagareyama_line", "lang": "en", "text": "Mabashi~Nagareyama", "source": "rule"}
 - {"entity_type": "route", "id": "r_toyo_rapid_railway_line", "lang": "en", "text": "Nishi-Funabashi~Toyo-Katsutadai", "source": "rule"}
 - {"entity_type": "route", "id": "r_tsukuba_express_line", "lang": "en", "text": "Akihabara~Tsukuba", "source": "rule"}

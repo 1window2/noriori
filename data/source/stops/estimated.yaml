@@ -932,6 +932,7 @@
 - {"route": "r_otsuka_line", "node": "n_shin_otsuka_otsuka"}
 - {"route": "r_ou_main_line", "node": "n_akaiwa_old"}
 - {"route": "r_ou_main_line", "node": "n_itaya_old"}
+- {"route": "r_ou_main_line", "node": "n_osawa_ou_main_old"}
 - {"route": "r_ou_main_line", "node": "n_toge_old"}
 - {"route": "r_oura_branch_line", "node": "n_iriemachi"}
 - {"route": "r_oura_branch_line_sembacho_ourakaigandori", "node": "n_medical_center"}

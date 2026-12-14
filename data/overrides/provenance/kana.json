@@ -141,5 +141,7 @@
 "node:きりはまビーチ": "ja.wikipedia 「きりはまビーチ駅」 정보 상자 よみがな 「きりはまびーち」 + railforum 기간 목록(平成) p563 「きりはまビーチ(臨) きりはまびーち」 兵庫城崎郡竹野町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きりはまびーち」 일치(railforum·wiki_station, 서로 다른 계통 2)〕",
 "node:北臨済寺": "(낮음) (자동 대조) 연구 원자료 r3/readings/result.json #2 「지명 읽기: ja.wikipedia 東田町 (豊橋市) 의 字 목록 「北臨済寺（きたりんざいじ）」. 정류장 자체 읽기 원문은 못 찾음. 옛 이름 車庫前 은 읽기 못 찾음」 〔낮음; 대조: 읽기 「きたりんざいじ」 일치(corpus)〕",
 "node:工業高校前": "ja.wikipedia 「工業高校前駅」 정보 상자 よみがな 「こうぎょうこうこうまえ」 + station_database station.csv 工業高校前(十和田観光電鉄) name_kana 「こうぎょうこうこうまえ」 + railforum 기간 목록(昭和) p94 「工業高校前 こうぎょうこうこうまえ」 青森十和田市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「こうぎょうこうこうまえ」 일치(railforum·stationdb·wiki_station, 서로 다른 계통 3) (이름 단위 대조: 같은 이름의 다른 역 문서일 수 있음)〕",
-"node:十国峠山頂": "회사 누리집 jukkoku-cable.jp 'JUKKOKU PASS'·'JUKKOKUTOUGE' + ja.wikipedia 十国峠十国鋼索線 주석 'じっこくではない' (연구 원자료 audit10/R1_relay)"
+"node:十国峠山頂": "회사 누리집 jukkoku-cable.jp 'JUKKOKU PASS'·'JUKKOKUTOUGE' + ja.wikipedia 十国峠十国鋼索線 주석 'じっこくではない' (연구 원자료 audit10/R1_relay)",
+"node:雲泉寺(ラクテンチ下)": "읽기 うんせんじ는 본명 雲泉寺의 읽기(括弧 부기 ラクテンチ下는 시설 안내, 읽기 셈에서 뺌): 鉄道省 『鉄道停車場一覧』 昭和12年10月1日現在(1937, NDL 1207554)·昭和9年12月15日現在(1934, NDL 1212697) 別府遊園地鋼索線 「雲泉寺 うんせんじ」(공식, 높음, 서로 다른 판 둘) + ja.wikipedia 「別府ラクテンチケーブル線」 駅一覧 「雲泉寺（うんせんじ）駅」(중간) (11회차 NDL 조사 2026-12-14)",
+"node:東山・おかでんチャギントンミュージアム駅": "노리츠부시 표기(시설 이름 チャギントン이 섞인 꼴)의 가나 그대로. 이 이름은 검색 별칭으로만 남고 표시 이름·읽기는 node_fix n_higashiyama_okaden_chuggington_museum의 공식 정식 역명 「東山・おかでんミュージアム駅」 「ひがしやま・おかでんみゅーじあむえき」(『鉄道要覧』 岡山電気軌道 東山本線 정식 표기 + 岡山電気軌道 공식 노선도 + 国土数値情報 N02 「東山・おかでんミュージアム」, 높음). チャギントン은 역 옆 시설(おかでんチャギントン) 이름 (11회차 2026-12-14)"
 }

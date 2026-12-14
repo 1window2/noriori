@@ -1118,9 +1118,9 @@ class _Translations$sources$gsi$ja implements Translations$sources$gsi$ko {
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
-	@override String get name => '国土地理院 ベクトルタイル';
-	@override String get use => '田端信号場付近の線路形状の一部';
-	@override String get terms => '国土地理院コンテンツ利用規約（CC BY 4.0互換）。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成';
+	@override String get name => '国土地理院 ベクトルタイル・最適化ベクトルタイル';
+	@override String get use => '現行区間の線路形状、田端信号場付近の線路形状の一部';
+	@override String get terms => '国土地理院コンテンツ利用規約（公共データ利用規約 第1.0版、PDL1.0）。出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成';
 }
 
 // Path: sources.stationDatabase
@@ -1636,9 +1636,9 @@ extension on TranslationsJa {
 			'sources.n03.name' => '国土数値情報 行政区域データ (N03)',
 			'sources.n03.use' => '日本の輪郭と都道府県境、県境をまたぐ区間の都道府県別キロ',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
-			'sources.gsi.name' => '国土地理院 ベクトルタイル',
-			'sources.gsi.use' => '田端信号場付近の線路形状の一部',
-			'sources.gsi.terms' => '国土地理院コンテンツ利用規約（CC BY 4.0互換）。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成',
+			'sources.gsi.name' => '国土地理院 ベクトルタイル・最適化ベクトルタイル',
+			'sources.gsi.use' => '現行区間の線路形状、田端信号場付近の線路形状の一部',
+			'sources.gsi.terms' => '国土地理院コンテンツ利用規約（公共データ利用規約 第1.0版、PDL1.0）。出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成',
 			'sources.stationDatabase.name' => 'station_database',
 			'sources.stationDatabase.use' => '駅一覧と座標',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
