@@ -804,10 +804,18 @@ if source_on('n05'):
         c['plat']='';rows[e['id']]=row(e['id'],c,c['path']);st['N05-24']+=1
         meta[e['id']]=dict(L=c['L'],own=round(c['own'],2),gap=round(c['gap'],2),src='n05',lvl=c['lvl'])
     DATA.pop('n05',None);GRID.pop('n05',None)
-# 2c. 국토지리원 최적화 벡터 타일의 철도 중심선(RailCL). 받아 둔 타일이 덮는 현행 N02 칸만 RailCL 경로로 바꾼다(tools/gsi_match.py).
-# 띠 60 m·하우스도르프 60 m·덮음 90 %·영업 km 엄격 맞음 가운데 하나라도 어긋나면 그 칸 전체를 N02로 둔다. 한 칸 안에서 N02와 섞지 않는다.
-# 노선 종류별로 쓰는 RailCL 종류: JR은 JR, 사철·모노레일·신교통은 JR以外·地下鉄, 지하철은 地下鉄·JR以外, 노면은 路面·JR以外.
-# 넓혀 보아도(JR에 地下鉄, 사철에 JR) 받는 칸이 1개만 늘어 좁은 쪽을 쓴다 (11회차 2026-12-14). 타일 묶음은 tools/gsi_railcl.py가 data/imports에 푼다
+# 2c. 국토지리원 최적화 벡터 타일의 철도 중심선(RailCL). 받아 둔 타일이 덮는 현행 칸을 RailCL 경로로 바꾼다(tools/gsi_match.py).
+# 안내 선형은 그 칸이 지금 그려지는 선이다: N02(옛 판 포함)·OSM 행, 보정 행(source_patch/geometry의 add·replace, overrides/geometry 채움), osm_manual.
+# 안내 선형은 RailCL을 고르는 데만 쓰고 좌표는 모두 RailCL 것이라 OSM 안내 칸도 PDL 1.0 선형이 된다(ODbL 좌표가 남지 않음).
+# 한 칸 안에서 안내 선형과 섞지 않는다. 받지 못하면 그 칸 전체를 안내 선형으로 둔다. 패스(띠·허용 종류)는 앞 패스에서 실패한 칸에만 차례로 넓힌다:
+#  1차: 노선 종류별 RailCL 종류(아래 gsi_codes), 띠·하우스도르프 60 m
+#  2차: 모든 RailCL 종류(측선·삭도 제외)를 쓰되 다른 소속 종류는 무게 3배 (지리원이 소속을 다르게 적은 칸: 직통 구간·제3섹터·지하 구간)
+#  3차: 안내 선형이 60 m 띠를 벗어나거나(하우스도르프·경로 없음·끝 투영 실패·빈 띠·덮음) 영업 km보다 15 % 넘게 짧은 칸만, 띠·하우스도르프 300 m.
+#       찾은 경로가 받은 타일 밖으로 나가면 받지 않는다
+#  이웃 끝 맞추기(아래 3) 뒤: 아직 못 받은 N02·OSM 칸을 맞춘 끝으로 한 번 더 찾고, 받으면 경로 끝을 맞춘 자리로 옮긴다(이웃과 틈 0)
+# 영업 km 맞음은 선형 검사와 같은 범위(0.8K-0.2~1.2K+0.2)이고, 안내 선형도 하한 밑인 칸(영업 km가 실제보다 긴 칸)만 하한을 두 역 사이 직선거리의 1.05배까지 내린다.
+# 노선 종류별 1차 RailCL 종류: JR은 JR, 사철은 JR以外·地下鉄, 지하철은 地下鉄·JR以外, 노면은 路面·JR以外,
+# 모노레일·신교통은 JR以外·地下鉄·特殊鉄道, 강삭·가이드웨이 버스·자기부상은 JR以外·特殊鉄道. 타일 묶음은 tools/gsi_railcl.py가 data/imports에 푼다
 GSI_TAG='GSI-RailCL-2026-12-14'
 def gsi_codes(t):
     s=set()
@@ -816,7 +824,9 @@ def gsi_codes(t):
         if l.get('family')=='jr':s.add('JR')
         elif ty=='subway':s|={'地下鉄','JR以外'}
         elif ty=='tram':s|={'路面','JR以外'}
-        elif ty in ('rail','monorail','agt'):s|={'JR以外','地下鉄'}
+        elif ty=='rail':s|={'JR以外','地下鉄'}
+        elif ty in ('monorail','agt'):s|={'JR以外','地下鉄','特殊鉄道'}
+        elif ty in ('cable','guideway_bus','maglev'):s|={'JR以外','特殊鉄道'}
     return s
 def gsi_spike(c):
     for a,b,q in zip(c,c[1:],c[2:]):
@@ -825,28 +835,108 @@ def gsi_spike(c):
             nn=math.hypot(*u)*math.hypot(*v)
             if nn and (u[0]*v[0]+u[1]*v[1])/nn>.5:return True
     return False
+def _yrows(d):
+    out=[]
+    for f_ in sorted(glob.glob(os.path.join(d,'*.yaml'))):
+        for l_ in open(f_,encoding='utf-8'):
+            if l_.startswith('- '):out.append(json.loads(l_[2:]))
+    return out
+# 안내 선형: 칸 → (좌표, 종류). 보정 행은 컴파일에서 원본 위에 얹히므로 그 칸이 실제로 그려지는 선이다.
+# 컴파일이 빼는 칸(source_patch/edges의 drop: 나눈 칸의 옛 칸)은 지도에 없으므로 찾지 않는다. 찾으면 이웃 끝 맞추기만 흔든다(山手貨物線 駒込–田端信号場)
+_EDROP={x['id'] for x in _yrows(os.path.join(ROOT,'data','overrides','source_patch','edges')) if x.get('patch')=='drop'}
+GUIDE={}
+for eid in sorted(rows):
+    r=rows[eid]
+    if eid in CUR and eid not in _EDROP and r.get('match')!='straight' and (r['source'].startswith('N02-') or r['source']=='osm'):
+        GUIDE[eid]=([tuple(x) for x in r['coords']],'osm' if r['source']=='osm' else ('n02_legacy' if r['source'] in LEGACY else 'n02'))
+for _x in _yrows(os.path.join(ROOT,'data','overrides','geometry')):
+    if _x['edge'] in CUR and _x['edge'] not in _EDROP and _x['edge'] not in rows and source_on({'N05-24':'n05'}.get(_x.get('source'),_x.get('source'))):GUIDE[_x['edge']]=([tuple(x) for x in _x['coords']],'patch')
+for _x in _yrows(os.path.join(ROOT,'data','overrides','source_patch','geometry')):
+    if _x['edge'] in CUR and _x['edge'] not in _EDROP and _x.get('patch') in ('add','replace') and len(_x.get('coords') or ())>=2:GUIDE[_x['edge']]=([tuple(x) for x in _x['coords']],'patch')
+EKEY={f"{e['seed_line']}|{e['a']}|{e['b']}":e['id'] for e in ids.values()}
+OSM_MANUAL=json.load(open(os.path.join(ROOT,'data','overrides','osm_manual.json'),encoding='utf-8'))
+if source_on('osm'):
+    for _k,_fx in OSM_MANUAL.items():
+        if _k in EKEY and EKEY[_k] in CUR and EKEY[_k] not in _EDROP:GUIDE[EKEY[_k]]=([tuple(x) for x in _fx['coords']],'osm')
+# 종착역 끝: 그 칸의 노선(seed_line) 현행 칸이 그 노드에 하나뿐이다. 그 끝 150 m 안에서는 측선·숨김 표시 RailCL도 쓴다(끝 역 배선이 측선으로 적힌 곳)
+_TERMC=collections.Counter()
+for e in edges:
+    if e['id'] in CUR and e['a']!=e['b']:_TERMC[(e['seed_line'],e['a'])]+=1;_TERMC[(e['seed_line'],e['b'])]+=1
+def gsi_term(eid):
+    e=ids[eid];return (_TERMC[(e['seed_line'],e['a'])]==1,_TERMC[(e['seed_line'],e['b'])]==1)
+GSI_BAND3=.3
+GSI_BAND_OFF=('haus','nopath','ends','empty','cover')
+GSI_FAIL={}     # 칸 → 패스별 실패 까닭, 안내 종류
+GSI_DONE={}     # 칸 → 받은 패스
+# 보정 행을 안내로 받은 칸의 지리원 행. 보정 행은 원래 이웃 끝 맞추기가 끝난 뒤 컴파일에서 얹혔으므로, 끝 맞추기는 전처럼 원래 행으로 하고
+# 그 뒤(아래 3c)에 이 행의 두 끝을 보정 행의 두 끝으로 옮겨 넣는다. 이웃 칸과의 관계(틈)는 보정 행을 쓰던 때와 같다
+GSI_PATCH={}
+def gsi_fit(eid,guide):
+    """영업 km 맞음 범위. 안내 선형이 하한 밑이면(영업 km가 실제보다 긴 칸) 두 역 사이 직선거리 1.05배까지 내린다. 안내 선형이 범위 안인 칸은 그 범위를 지킨다"""
+    k_=km.get(eid);L0=pathlen(guide);lo_s,_=gsi_match.fit_range(k_,L0)
+    e=ids[eid];A,B=POS0.get(e['a']),POS0.get(e['b'])
+    D=seglen(A,B) if A and B else seglen(guide[0],guide[-1])
+    return gsi_match.fit_range(k_,L0,D,relax=bool(k_) and L0<lo_s)
+def gsi_accept(eid,p_,fr):
+    """찾은 경로를 줄이고 선형 검사 기준을 다시 본다. 받으면 좌표, 아니면 까닭.
+    끝 부근에서 갈라지는 선로를 갔다 돌아오는 꺾임을 지우고, 줄인 뒤의 선으로 선형 검사(check_geometry)와 같은 기준을 다시 본다.
+    영업 km 맞음은 이웃 끝 맞추기로 길이가 조금 바뀌어도 넘지 않게 20 m 여유를 두고, 50 m 넘는 두 다리가 60도 안으로 꺾이면(되돌아감) 받지 않는다"""
+    cc_=simplify(despike(list(p_)),SIMPLIFY_M);L_=pathlen(cc_)
+    if km.get(eid) and not (fr[0]+.02<=L_<=fr[1]-.02):return None,'fit_margin'
+    if gsi_spike(cc_):return None,'spike'
+    return [[round(x,6),round(y,6)] for x,y in cc_],None
+def gsi_anchor(eid):
+    """2·3차 패스의 고정점: 칸 두 끝 노드에서 1차로 받은 같은 노선 이웃 칸의 끝(여럿이면 평균). 없으면 None"""
+    e=ids[eid];out=[]
+    for n in (e['a'],e['b']):
+        P=[rows[x['id']]['coords'][-1 if x['b']==n else 0] for x in byline[e['seed_line']].get(n,()) if x['id']!=eid and GSI_DONE.get(x['id'])==1 and x['id'] not in GSI_PATCH]
+        out.append((sum(p[0] for p in P)/len(P),sum(p[1] for p in P)/len(P)) if P else None)
+    return tuple(out)
+def gsi_try(eid,guide,passes=(1,2,3),why=None,anchor=(None,None)):
+    """패스(1~3차)로 찾는다. 받으면 (좌표, 정보, 패스), 아니면 (None, 패스별 까닭, None). why는 앞서 실패한 패스의 까닭"""
+    lt=LT(eid);cs1=gsi_codes(lt);k_=km.get(eid);shin=is_shin(lt)
+    if not cs1:return None,['nocodes'],None
+    fr=gsi_fit(eid,guide);term=gsi_term(eid);fo=gsi_match.ALL_RT-cs1;why=list(why or [])
+    L0=pathlen(guide)
+    for pas in passes:
+        if pas==3 and not (any(w in GSI_BAND_OFF for w in why) or (k_ and L0<.85*k_)):break
+        kw=dict(term=term,fit=fr)
+        if pas>=2:kw.update(foreign=fo,anchor=anchor)
+        if pas==3:kw.update(band=GSI_BAND3,haus=GSI_BAND3)
+        p_,i_=gsi_match.match(RCL,guide,cs1,k_,shin,**kw)
+        if p_:
+            cc_,bad=gsi_accept(eid,p_,fr)
+            if cc_:return cc_,i_,pas
+            i_=bad
+        why.append(i_)
+        if i_ in ('tiles','nodata'):break
+    return None,why,None
 if source_on('gsi_bvmap'):
     import gsi_match
     RCL=gsi_match.RailCL(os.path.join(IMP,'gsi','optimal_bvmap-v1'))
     if RCL.ok:
-        for eid in sorted(rows):
-            r=rows[eid]
-            if eid not in CUR or not r['source'].startswith('N02-') or r.get('match')=='straight':continue
-            lt=LT(eid);cs_=gsi_codes(lt)
-            if not cs_:st['gsi_nocodes']+=1;continue
-            p_,info_=gsi_match.match(RCL,[tuple(x) for x in r['coords']],cs_,km.get(eid),is_shin(lt))
-            if not p_:
-                if info_!='tiles':st['gsi_fallback_'+info_]+=1
-                continue
-            # 끝 부근에서 갈라지는 선로를 갔다 돌아오는 꺾임을 지우고, 줄인 뒤의 선으로 선형 검사(check_geometry)와 같은 기준을 다시 본다.
-            # 영업 km 맞음은 이웃 끝 맞추기로 길이가 조금 바뀌어도 넘지 않게 20 m 여유를 두고, 50 m 넘는 두 다리가 60도 안으로 꺾이면(되돌아감) 받지 않는다
-            cc_=simplify(despike(list(p_)),SIMPLIFY_M);L_=pathlen(cc_);k_=km.get(eid)
-            if k_ and not (max(.8*k_-.2,.4*k_)+.02<=L_<=1.2*k_+.2-.02):st['gsi_fallback_fit_margin']+=1;continue
-            if gsi_spike(cc_):st['gsi_fallback_spike']+=1;continue
-            nr_=dict(edge=eid,source=GSI_TAG,coords=[[round(x,6),round(y,6)] for x,y in cc_])
-            if r.get('plat'):nr_['plat']=r['plat']
-            rows[eid]=nr_;st['gsi']+=1
-            meta.setdefault(eid,{})['gsi']=dict(L=round(info_['L'],3),L0=round(info_['L0'],3),haus=round(info_['haus'],4),cover=round(info_['cover'],3))
+        # 1차를 모든 칸에 먼저 돌고, 2·3차는 1차로 받은 이웃 칸 끝을 고정점으로 삼아 실패한 칸에만 돈다
+        for stage in (1,2):
+          for eid in sorted(GUIDE):
+            guide,kind=GUIDE[eid]
+            if len(guide)<2 or eid in GSI_DONE:continue
+            if stage==1:cc_,info_,pas=gsi_try(eid,guide,(1,))
+            else:
+                f_=GSI_FAIL.get(eid)
+                if not f_ or f_['why'][0] in ('tiles','nodata','nocodes'):continue
+                cc_,info_,pas=gsi_try(eid,guide,(2,3),f_['why'],gsi_anchor(eid))
+            if not cc_:
+                if info_==['nocodes']:st['gsi_nocodes']+=1
+                GSI_FAIL[eid]=dict(why=info_,guide=kind);continue
+            GSI_FAIL.pop(eid,None)
+            nr_=dict(edge=eid,source=GSI_TAG,coords=cc_)
+            if kind!='patch' and eid in rows and rows[eid].get('plat'):nr_['plat']=rows[eid]['plat']
+            # 보정 행을 안내로 받은 칸은 컴파일이 그 보정 행을 얹지 않는다(lib._patch의 guide 'patch'). 지리원 타일이 없는 체크아웃에서는 이 행이 생기지 않아 보정 행이 그대로 쓰인다
+            if kind=='patch':nr_['guide']='patch';GSI_PATCH[eid]=nr_
+            else:rows[eid]=nr_
+            GSI_DONE[eid]=pas;st['gsi']+=1;st[f'gsi_p{pas}']+=1;st['gsi_from_'+kind]+=1
+            # 끝 맞추기 전 두 끝(1차로 받은 칸 끝이 뒤 패스 때문에 얼마나 옮겨졌는지 잰다)
+            meta.setdefault(eid,{})['gsi']=dict(L=round(info_['L'],3),L0=round(info_['L0'],3),haus=round(info_['haus'],4),cover=round(info_['cover'],3),pas=pas,guide=kind,ends=[cc_[0],cc_[-1]])
     else:print('지리원 RailCL이 data/imports에 없어 건너뜁니다')
 # 3. 같은 노선의 이웃 구간 끝을 맞춘다. 끊겨 보이는 곳은 대개 끝점이 어긋난 곳이다
 # 지리원 RailCL은 N02와 한 계열로 본다(이웃 끝을 평균 자리로 모은다). OSM·N05와는 섞지 않는다
@@ -900,6 +990,40 @@ for eid in sorted(rows):
     A,B=where(e['a']),where(e['b']);pl=r.get('plat','')
     if A and 'a' not in pl and .3<seglen(c[0],A)<=lim:c.insert(0,[round(A[0],5),round(A[1],5)]);st['tostation']+=1
     if B and 'b' not in pl and .3<seglen(c[-1],B)<=lim:c.append([round(B[0],5),round(B[1],5)]);st['tostation']+=1
+# 3b. 이웃 끝 맞추기 뒤 지리원 RailCL 다시 찾기. 끝이 승강장·이웃 선과 어긋나 1~3차에서 못 받은 N02·OSM 칸을 맞춘 끝으로 한 번 더 찾는다.
+# 받은 경로의 두 끝은 맞춘 자리(이웃 칸 끝과 같은 점)로 옮겨(끝에서 100 m와 칸 40 % 가운데 짧은 쪽에 걸쳐 덜 옮김) 이웃과 틈을 남기지 않는다.
+# 끝이 맞춘 자리에서 60 m 넘게 떨어지면 받지 않는다. 옮긴 뒤 영업 km 맞음·되돌아감을 다시 본다
+if source_on('gsi_bvmap') and RCL.ok:
+    for eid in sorted(GSI_FAIL):
+        f_=GSI_FAIL[eid];r=rows.get(eid)
+        if f_['guide']=='patch' or f_['why'][0] in ('tiles','nodata','nocodes') or not r or r['source']==GSI_TAG or r.get('match')=='straight':continue
+        guide=[tuple(x) for x in r['coords']]
+        if len(guide)<2:continue
+        cc_,info_,pas=gsi_try(eid,guide)
+        if not cc_:f_['rejoin']=info_;continue
+        if seglen(cc_[0],guide[0])>.06 or seglen(cc_[-1],guide[-1])>.06:f_['rejoin']=['end_far'];continue
+        taper(cc_,0,[round(guide[0][0],6),round(guide[0][1],6)],list(cc_[0]))
+        taper(cc_,-1,[round(guide[-1][0],6),round(guide[-1][1],6)],list(cc_[-1]))
+        L_=pathlen(cc_);fr=gsi_fit(eid,guide)
+        if km.get(eid) and not (fr[0]<=L_<=fr[1]):f_['rejoin']=['fit_end'];continue
+        if gsi_spike(cc_):f_['rejoin']=['spike_end'];continue
+        nr_=dict(edge=eid,source=GSI_TAG,coords=cc_)
+        if r.get('plat'):nr_['plat']=r['plat']
+        kind=f_['guide'];rows[eid]=nr_;GSI_DONE[eid]='rejoin';del GSI_FAIL[eid]
+        st['gsi']+=1;st['gsi_rejoin']+=1;st['gsi_from_'+kind]+=1
+        meta.setdefault(eid,{})['gsi']=dict(L=round(info_['L'],3),L0=round(info_['L0'],3),haus=round(info_['haus'],4),cover=round(info_['cover'],3),pas=f'rejoin{pas}',guide=kind)
+# 3c. 보정 행을 안내로 받은 지리원 행을 넣는다. 두 끝을 보정 행의 두 끝으로 옮기고(60 m 안, 끝에서 100 m와 칸 40 % 가운데 짧은 쪽에 걸쳐 덜 옮김) 영업 km 맞음·되돌아감을 다시 본다.
+# 어긋나면 그 칸은 보정 행 그대로 둔다(컴파일이 얹음)
+for eid in sorted(GSI_PATCH):
+    nr_=GSI_PATCH[eid];g_=GUIDE[eid][0];cc_=nr_['coords']
+    if seglen(cc_[0],g_[0])>.06 or seglen(cc_[-1],g_[-1])>.06:bad='end_far'
+    else:
+        taper(cc_,0,[round(g_[0][0],6),round(g_[0][1],6)],list(cc_[0]));taper(cc_,-1,[round(g_[-1][0],6),round(g_[-1][1],6)],list(cc_[-1]))
+        L_=pathlen(cc_);fr=gsi_fit(eid,g_)
+        bad='fit_end' if km.get(eid) and not (fr[0]<=L_<=fr[1]) else ('spike_end' if gsi_spike(cc_) else None)
+    if bad:
+        st['gsi']-=1;st[f'gsi_p{GSI_DONE.pop(eid)}']-=1;st['gsi_from_patch']-=1;meta.get(eid,{}).pop('gsi',None);GSI_FAIL[eid]=dict(why=[bad],guide='patch');continue
+    rows[eid]=nr_
 # 폐선 구간의 선이 영업km와 두 역 사이 직선거리를 모두 크게 넘으면(다른 선로로 돌아간 고리) 두 역 점을 곧게 잇는다.
 # 선이 없는 구간은 지도에 그려지지 않아 끊겨 보이므로 지우지 않는다. 현행 구간은 선형 검사(check_geometry)가 따로 본다.
 # 기준은 선형 검사의 km 허용(1.2K+0.2)과 직선 대비 1.4배+0.15 km를 함께 넘을 때다 (秋田市電 0.1 km 칸에 2 km 고리, 6회차 2026-11-28)
@@ -917,11 +1041,13 @@ for eid in sorted(rows):
     DETOUR.append([eid,km.get(eid),L,D]);st['detour_straight']+=1
 # 자동 탐색이 다른 선로를 고른 구간. OSM 선로를 손으로 따라간 값이다
 # 키는 노선|앞 노드|뒤 노드다. edge 번호는 노선이 늘면 밀린다
-EKEY={f"{e['seed_line']}|{e['a']}|{e['b']}":e['id'] for e in ids.values()}
-for key,fx in json.load(open(os.path.join(ROOT,'data','overrides','osm_manual.json'),encoding='utf-8')).items():
+# 지리원 RailCL로 받은 칸(위 2c에서 이 값을 안내 선형으로 씀)은 바꾸지 않는다
+for key,fx in OSM_MANUAL.items():
     if not source_on('osm'):break
     if key not in EKEY:raise SystemExit(f'osm_manual.json의 구간이 없습니다: {key}')
-    eid=EKEY[key];rows[eid]=dict(edge=eid,source='osm',coords=fx['coords'])
+    eid=EKEY[key]
+    if eid in GSI_DONE:continue
+    rows[eid]=dict(edge=eid,source='osm',coords=fx['coords'])
 os.makedirs(os.path.join(SRC,'geometry'),exist_ok=True)
 out=[rows[k] for k in sorted(rows)]
 # 2019년 이전 판은 CC BY 4.0이 아니라 "商用可" 조건이라 다시 허락할 수 없다. 파일을 나눠 조건을 구분한다
@@ -937,6 +1063,22 @@ if PU:
     dump('positions/positions.yaml',[POS_ORIG.get(p['node'],p) for p in pos.values() if p['node'] not in SPLIT_NEW],'노드 좌표')
 # gen_source가 data/source를 지우고 다시 만들므로 여기서 쓴다
 with open(os.path.join(SRC,'geometry','LICENSE.md'),'w',encoding='utf-8') as o:o.write(LICENSE)
+# 지리원 대응 보고: 안내 선형이 받은 타일 범위 안인가(띠 60 m까지), 띠 안에 RailCL이 있는가, 받은 패스, 못 받은 칸의 패스별 까닭
+GSI_REP={}
+if source_on('gsi_bvmap') and RCL.ok:
+    for eid in sorted(GUIDE):
+        guide=GUIDE[eid][0]
+        if len(guide)<2:continue
+        tin=RCL.covered(guide);rcl=tin and RCL.near(guide)
+        x=dict(guide=GUIDE[eid][1],tiles=tin,rcl=rcl,line=lines[ids[eid]['seed_line']]['name_ja'])
+        if eid in GSI_DONE:x['pas']=GSI_DONE[eid]
+        else:x.update({k_:v_ for k_,v_ in GSI_FAIL.get(eid,{}).items() if k_!='guide'})
+        GSI_REP[eid]=x
+        if not tin:st['gsi_out_tiles']+=1;continue
+        st['gsi_in_tiles']+=1
+        if rcl:st['gsi_in_tiles_rcl']+=1
+        if eid in GSI_DONE:st['gsi_in_tiles_matched']+=1
+        else:st['gsi_fallback_'+x['why'][-1]]+=1
 os.makedirs(CAND,exist_ok=True)
-json.dump(dict(stats=st,positions=PU,meta=meta,chain_fail=CHAINFAIL,detour_straight=DETOUR),open(os.path.join(CAND,'geometry_report.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0,sort_keys=True)
+json.dump(dict(stats=st,positions=PU,meta=meta,chain_fail=CHAINFAIL,detour_straight=DETOUR,gsi=GSI_REP),open(os.path.join(CAND,'geometry_report.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0,sort_keys=True)
 print(dict(st),len(rows),len(edges))

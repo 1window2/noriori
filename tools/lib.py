@@ -185,8 +185,12 @@ def _patch(mod,r,gen=False):
     key=_PATCH_KEY[mod];k=(lambda x:tuple(x.get(f) for f in key)) if isinstance(key,tuple) else (lambda x:x[key])
     have={k(x):i for i,x in enumerate(r)} if key else {}
     added={};drop=set()
+    # 선형: 지리원 RailCL이 보정 행을 안내 선형으로 삼아 다시 그린 칸(gen_geometry가 guide 'patch'를 단 원본 행)에는 그 보정 행을 얹지 않는다.
+    # 지리원 타일이 없어 그 행이 생기지 않으면 보정 행이 그대로 얹힌다
+    over={k(x) for x in r if x.get('guide')=='patch'} if mod=='geometry' else set()
     for x in rows:
         x=dict(x);op=x.pop('patch');x.pop('why',None)
+        if over and op in ('add','replace') and k(x) in over:continue
         # 이름 보정 행의 읽기는 그 행의 why(근거 글)가 근거다. 출처 칸을 따로 적지 않은 행도 읽기 출처를 hand:patch로 남긴다 (10-2회차: 읽기 근거 칸 빔)
         if mod=='names' and x.get('kana') and not x.get('reading_source'):x['reading_source']='hand:patch'
         if op=='add':
