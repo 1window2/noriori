@@ -104,7 +104,7 @@
 
 ## 사람이 정한 값 (`data/overrides/`)
 
-파일마다 읽는 곳과 뜻은 [data/README.md](../data/README.md)에 있습니다. 한자로 추정한 읽기(`kana_est.json`, 한글 이름 출처 `estimated`)는 351건, 운행 계통은 88개입니다.
+파일마다 읽는 곳과 뜻은 [data/README.md](../data/README.md)에 있습니다. 한자로 추정한 읽기(`kana_est.json`, 한글 이름 출처 `estimated`)는 350건, 운행 계통은 88개입니다.
 
 ## 알려진 한계
 

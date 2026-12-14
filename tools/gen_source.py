@@ -2231,7 +2231,9 @@ for x in names:
             if f.get('kana'):x['kana']=f['kana'];x['reading_source']='hand:node_fix'
             if f.get('ja'):
                 aliases.append(dict(entity_type='node',id=x['id'],lang='ja',text=x['text'],kind='noritsubushi'));x['text']=f['ja'];x['source']='hand'
-        elif f.get(x['lang']):x['text']=f[x['lang']];x['source']='hand'
+        # 손 값의 출처는 hand다. 나무위키 문서를 직접 열어 일본어 역명·읽기를 맞춰 본 제목은 <언어>_source에 namuwiki를 적어 그 출처로 둔다
+        # (DESIGN §9.2 「나무위키 제목이 있으면 출처는 namuwiki」. 2021 덤프 뒤 바뀐·덤프에 없던 제목, 11회차 묶음 4 2026-12-14)
+        elif f.get(x['lang']):x['text']=f[x['lang']];x['source']=f.get(x['lang']+'_source') or 'hand'
     if x['entity_type'] in('line','operator') and x['lang']=='ko' and x['id'] in LFIX:x['text']=LFIX[x['id']];x['source']='hand'
 # node_fix의 "kana": null은 틀린 읽기를 지우라는 뜻이다(다른 이름의 읽기를 가져온 것, 맞는 읽기 근거는 없음).
 # 그 읽기로 만든 한국어·영어 기본 행도 지워 compile이 일본어 표기 그대로(ja_as_is)로 채운다 (명세 결정 6)
@@ -2255,7 +2257,7 @@ for i,f in NFIX.items():
 _has={(x['id'],x['lang']) for x in names if x['entity_type']=='node' and not x.get('line') and not x.get('valid_to')}
 for i,f in NFIX.items():
     for lg in ('ko','en'):
-        if f.get(lg) and (i,'ja') in _has and (i,lg) not in _has:names.append(dict(entity_type='node',id=i,lang=lg,text=f[lg],source='hand'))
+        if f.get(lg) and (i,'ja') in _has and (i,lg) not in _has:names.append(dict(entity_type='node',id=i,lang=lg,text=f[lg],source=f.get(lg+'_source') or 'hand'))
 # station_database 이름의 동명 구분 괄호(広瀬(石川), 松森(名古屋鉄道))는 표시 이름이 아니다. original_name처럼 뗀다 (감사 A2-02)
 for x in names:
     if x['entity_type']=='node' and x['lang']=='ja' and x.get('source')=='station_database' and re.search(r'\([^()（）]+\)$',x['text']):
