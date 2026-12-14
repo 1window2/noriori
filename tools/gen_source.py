@@ -2253,6 +2253,25 @@ for x in names:
 for i,f in NFIX.items():
     for a_ in f.get('aliases') or []:
         if i in nodes:aliases.append(dict(entity_type='node',id=i,lang='ko' if re.search(r'[가-힣]',a_) else 'ja',text=a_,kind='alias'))
+# 국토수치정보 N02 2024 역 이름이 같은 자리(400 m 안) 현행 역의 일본어 이름과 이체자 한 글자만 다르면 그 표기도 찾기 별칭이다(文挾 ↔ 文挟, 小籠通 ↔ 小篭通, 江曽島 ↔ 江曾島).
+# 사업자 공식 표기가 N02와 같은 곳이 많다(JR東日本 文挟, とさでん交通 小篭通). 이체자 짝은 lib의 표(VARIANTS·LOOSE·SEARCH_VARIANTS)만 본다.
+# 그 표기가 다른 노드의 이름이면(다른 역) 넣지 않는다. N02 표의 열쇠는 znorm을 지나 VARIANTS 글자(渕·龍)는 이미 하나로 접혀 있다 (11회차 1차 전수 점검 D6)
+_VP={frozenset(p_) for p_ in VARIANTS+LOOSE+SEARCH_VARIANTS if all('\u3400'<=c_<='\u9fff' for c_ in p_)}
+_jnow={x['id']:x['text'] for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+_jall={x['text'] for x in names if x['entity_type']=='node' and x['lang']=='ja'}
+_sk=collections.defaultdict(set)
+for k_ in N02ST:
+    for j_ in range(len(k_)):_sk[k_[:j_]+'\0'+k_[j_+1:]].add(k_)
+N02_VAR=[]
+for i in sorted(cur_nodes):
+    if i not in nodes or i not in _jnow or not nodes[i].get('pt'):continue
+    b_=re.sub(r'[（(].*?[)）]','',_jnow[i]).strip()
+    for j_ in range(len(b_)):
+        for k_ in sorted(_sk.get(b_[:j_]+'\0'+b_[j_+1:],())):
+            if k_==b_ or k_ in _jall or frozenset((b_[j_],k_[j_])) not in _VP:continue
+            if any(dist(nodes[i]['pt'],(x_[0],x_[1]))<=.4 for x_ in N02ST[k_]):
+                aliases.append(dict(entity_type='node',id=i,lang='ja',text=k_,kind='alias'));N02_VAR.append((i,b_,k_))
+print('N02 이체자 표기 찾기 별칭',len(N02_VAR),N02_VAR)
 # 나무위키·위키데이터에 짝이 없는 역(狩留賀浜 옛 仮乗降場)은 node_fix의 한국어·영어 이름을 새로 단다
 _has={(x['id'],x['lang']) for x in names if x['entity_type']=='node' and not x.get('line') and not x.get('valid_to')}
 for i,f in NFIX.items():

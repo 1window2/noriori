@@ -140,7 +140,10 @@ for s in SD:
             (cur_but_closed if nm in all_names else miss).append((nm,s['prefecture'],s['open_date'],s['closed_date'],s['original_name']))
 put('E03 SD 현행 역이 DB에 없음',miss,80)
 put('E04 SD 현행 역이 DB에서 폐역',cur_but_closed,80)
-put('E05 DB 현행 역이 SD에 없음(현행)',sorted(x for x in cur_names if x not in sdopen),80)
+# 역 단위로 센다: 그 역의 이름·별칭 가운데 하나라도 SD 현행 역 이름이면 있는 역이다. 이름 하나씩 세면 찾기 별칭(국토수치정보 이체자 표기 下祗園·鴬の森, 역명판 꼴)이
+# SD에 없다는 것만으로 「없는 역」으로 늘었다 (11회차 1차 전수 점검 D6). 보이는 것은 그 역의 지금 일본어 이름이다
+_curn={x['node_id'] for s in stops.values() for x in s if x['valid_to']=='ongoing' and x['is_stop']}
+put('E05 DB 현행 역이 SD에 없음(현행)',sorted({nz(nn(i)) for i in _curn if not any(x in sdopen for x in names(i))}),80)
 # 노선 단위: SD 현행 노선의 역 순서가 DB의 어떤 계통과 맞는가
 rg=collections.defaultdict(list)
 for r in RG:rg[r['line_code']].append((int(r['index']),r['station_code']))

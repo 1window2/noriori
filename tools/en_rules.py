@@ -39,12 +39,17 @@ def load_jawiki():
     return {k:dict(v,en=norm_official(v['en'])) for k,v in json.load(open(p_,encoding='utf-8'))['rows'].items()}
 
 def norm_official(s):
-    """공식 자료에서 옮긴 글자 흔적을 고친다: 전각 글자, 굽은 따옴표(ROYCE’), 가운뎃점(Ōmori・Kinjōgakuin-mae),
+    """공식 자료에서 옮긴 글자 흔적을 고친다: 전각 글자, 굽은 따옴표(ROYCE’), 가운뎃점(Ōmori・Kinjōgakuin-mae), 빈칸 없는 쉼표(Manza,Kazawaguchi),
     낱말 가운데 대문자 장음 기호(KyŪkan). 장음 기호 자체는 공식대로 둔다"""
     s=''.join(unicodedata.normalize('NFKC',c) if c not in '・' and unicodedata.east_asian_width(c)=='F' else c for c in s)
     s=s.replace('’',"'").replace('‘',"'").replace('・','-').replace('·','-')
     # 노선도 그림(svg)에서 줄바꿈된 이름은 하이픈 뒤에 빈칸이 남는다(「Higashi- Yodogawa」, 기기 순회 2026-11-26). 하이픈 둘레·겹친 빈칸을 없앤다
     s=re.sub(r'\s*-\s*','-',re.sub(r'\s{2,}',' ',s.strip()))
+    # 두 이름을 빈칸 없는 쉼표로 이은 꼴(JR東日本 시간표 「Manza,Kazawaguchi」 = 万座・鹿沢口)은 가운뎃점과 같이 하이픈으로 잇는다. 원래 꼴은 찾기 별칭 (11회차 D4).
+    # 쉼표 뒤에 빈칸이 있는 번역형 구(「…Theatre, Harenowa-mae」)는 문장 부호라 그대로 둔다
+    s=re.sub(r'(?<=[A-Za-zāīūēō]),(?=[A-ZĀĪŪĒŌ])','-',s)
+    # 이름 전체가 한 낱말 대문자인 공식(역명판 「GOI」「EI」)은 첫 글자만 대문자로 둔다(DESIGN §9.1). 낱말이 여럿인 대문자 머리(JR·YRP·GALA)는 약칭이라 그대로 (11회차 D5)
+    if re.fullmatch(r'[A-ZĀĪŪĒŌ]{2,}',s):s=s[0]+s[1:].lower()
     return re.sub('(?<=[a-zāīūēō])[ĀĪŪĒŌ]',lambda m:m.group(0).lower(),s)
 
 # 훈독 낱말의 첫 글자. 長音처럼 보여도 앞 글자와 다른 낱말이라 줄이면 안 된다 (丸ノ内, 松浦, 箕面)

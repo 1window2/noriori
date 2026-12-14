@@ -164,17 +164,24 @@ def use_namuwiki():
     if not source_on('namuwiki'):return
     f=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','data','imports','namuwiki','names_ko.json')
     # 표의 'rule' 행은 예전 규칙으로 만든 값을 굳혀 둔 것이라 쓰지 않는다. 규칙을 고치면 다시 만들어진다 (地方事務所裏 치호지무쇼라, 雄鎮内 유우친나이)
-    NW.update({k:v for k,v in json.load(open(f,encoding='utf-8')).items() if (source_on('wikidata') or 'wikidata' not in v[1]) and v[1]!='rule'})
+    # 'rule+wikidata' 행은 「규칙 결과가 위키데이터 라벨과 같음」(DESIGN §9.2)이라 지금 규칙 결과와 같을 때만 쓴다. 예전 규칙과 같았던 라벨이 지금 규칙(「・」→「·」)을 덮었다
+    # (鳴尾・武庫川女子大前 나루오무코가와조시다이마에, 11회차 1차 전수 점검 D3). 위키데이터 라벨은 대조용이다(§9.2 2순위)
+    t_=json.load(open(f,encoding='utf-8'))
+    def _rw(k,v):
+        nm,kana=k.split('|',1);r=station(kana,nm)
+        return r[:-2]+'역' if nm.endswith('駅') and r.endswith('에키') else r
+    NW.update({k:v for k,v in t_.items() if (source_on('wikidata') or 'wikidata' not in v[1]) and v[1]!='rule' and (v[1]!='rule+wikidata' or _rw(k,v)==v[0])})
 def station(k,name='',sino=False):
     # 이름의 가타카나 구간은 표기 사전으로, 나머지는 읽기 규칙으로 옮긴다
     nm=re.sub(r'[（(].*?[)）]','',name)
     raw=re.sub(r'[（(].*?[)）]','',k)
     if nm.strip()+'|'+raw in NW:return NW[nm.strip()+'|'+raw][0]
     # 「・」로 이은 두 이름(茶山・京都芸術大学, 芳賀・高根沢工業団地)은 따로 옮겨 「·」로 잇는다. 나무위키 제목 꼴(모토마치·츄카가이, 즈시·하야마)과 같게.
-    # 가타카나 외래어 구 안의 점(ベイサイド・ステーション)은 이름 둘이 아니라 한 낱말 구라 지금처럼 붙인다 (10-2회차 2026-12-08)
+    # 가타카나 외래어 구 안의 점(ベイサイド・ステーション)은 이름 둘이 아니라 한 낱말 구라 지금처럼 붙인다 (10-2회차 2026-12-08).
+    # 한쪽만 가타카나여도 외래어 구다(東京ディズニーランド・ステーション 「… Station」, 11회차 D3)
     if '・' in nm and '・' in raw and nm.count('・')==raw.count('・'):
         np_,kp_=nm.split('・'),raw.split('・')
-        if not all(re.fullmatch(r'[ァ-ヶー]+',x.strip()) for x in np_):
+        if not any(re.fullmatch(r'[ァ-ヶー]+',x.strip()) for x in np_):
             return '·'.join(station(b,a) for a,b in zip(np_,kp_))
     k=hira(raw)
     for j,h,r in MORPH:

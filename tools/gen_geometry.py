@@ -147,6 +147,9 @@ km={k['edge']:k['km'] for k in load('km')}
 # 현행 여부와 폐지 연도는 앞서 돈 compile의 결과로 본다
 _db=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
 CUR={r[0] for r in _db.execute("select distinct edge_id from edge_attr where valid_to='ongoing'")}
+# 현행 칸의 지금 노선 (아래 3d 마지막 끝 맞추기가 원본 노선이 다른 칸을 같은 노선으로 묶는 데 쓴다)
+CURL=collections.defaultdict(set)
+for e_,l_ in _db.execute("select distinct edge_id,line_id from edge_attr where valid_to='ongoing'"):CURL[e_].add(l_)
 _CURN={x for e in edges if e['id'] in CUR for x in (e['a'],e['b'])}
 # 사람이 고친 좌표(source_patch/positions의 replace, node_fix의 lat/lon)는 컴파일에서 얹힌다. 선을 찾고 자르는 데는 고친 좌표를 먼저 쓴다.
 # 그러지 않으면 고치기 전 자리에서 선이 끊긴다(東川線: N05 역 이름이 한 역씩 밀려 좌표만 고쳤는데 선 끝은 옛 자리, 6회차 2026-11-28).
@@ -1039,6 +1042,56 @@ for eid in sorted(GSI_PATCH):
     if bad:
         st['gsi']-=1;st[f'gsi_p{GSI_DONE.pop(eid)}']-=1;st['gsi_from_patch']-=1;meta.get(eid,{}).pop('gsi',None);GSI_FAIL[eid]=dict(why=[bad],guide='patch');continue
     rows[eid]=nr_
+# 3d. 마지막 끝 맞추기 (11회차 1차 전수 점검 D7: z14 타일에서 같은 노선 끝이 1 m 넘게 벌어진 현행 12노드 16쌍).
+# 위 3의 끝 맞추기는 (1) 원본 노선(seed_line)별로만 묶어 지금 같은 노선인 칸끼리 맞추지 않았고(普代: 久慈線 칸과 リアス線 칸, 新豊田: 岡多線 칸과 愛知環状線 칸),
+# (2) 보정 행을 안내로 받은 지리원 칸(3c)은 끝 맞추기 뒤에 보정 행 끝 그대로 들어와 이웃과 1~17 m 벌어졌고(アプトいちしろ·土合·三井寺·西留辺蘂·奥泉·関ヶ原·大垣·富貴·福島町),
+# (3) 컴파일이 얹는 보정 행 선형(source_patch, 田端 e_097201)과 이웃 칸 끝이 어긋났다(駒込 1.4 m).
+# 현행 칸 가운데 지금 노선(edge_attr)이나 원본 노선을 하나라도 함께 하는 N02·지리원 계열 칸끼리, 끝이 30 m 안이면 한 점으로 모은다(평균 자리, 끝에서 덜 옮김은 3과 같음).
+# 보정 행 선형은 컴파일이 그대로 얹으므로 옮기지 않고 그 끝을 모을 자리로 삼는다. OSM·N05 보정 행은 쓰지 않는다(ODbL·계열 분리).
+# 土合(上越線 상하행선이 따로 놓인 구간)·アプトいちしろ(アプト式 구간 시작)도 노선 하나를 선 하나로 그리는 지도라 칸 끝(역)에서 잇는다. 두 칸이 서로 다른 선로를 따라가 끝이 벌어진 것이다
+import lib as _lib
+_PE={e_['id']:e_ for e_ in load('edges',gen=True)}
+_ANC={}
+for x_ in _lib._rows(os.path.join(ROOT,'data','overrides','source_patch','geometry')):
+    e_=x_.get('edge')
+    if x_.get('patch') not in ('add','replace') or e_ not in _PE or str(x_.get('source','')).startswith(('osm','N05')):continue
+    if (rows.get(e_) or {}).get('guide')=='patch':continue   # 지리원 칸이 그 보정 행을 대신함
+    _ANC[e_]=x_['coords']
+_LN=collections.defaultdict(set,{e_:set(v_) for e_,v_ in CURL.items()})
+for e_,x_ in _PE.items():
+    if x_.get('seed_line'):_LN[e_].add(x_['seed_line'])
+_AT=collections.defaultdict(list)
+for e_,x_ in _PE.items():
+    # 칸 끝 노드를 바꾼 보정 행(source_patch/edges replace, 浜大津 e_008222)을 안내로 받은 지리원 칸은 좌표가 바뀐 끝을 따르므로 그 끝으로 본다
+    own_=e_ in CUR and e_ in rows and e_ in ids and ((ids[e_]['a'],ids[e_]['b'])==(x_['a'],x_['b']) or rows[e_].get('guide')=='patch') and famil(rows[e_])=='n02' and rows[e_].get('match')!='straight'
+    if own_ or e_ in _ANC:_AT[x_['a']].append(e_);_AT[x_['b']].append(e_)
+for n_ in sorted(_AT):
+    es_=sorted(set(_AT[n_]))
+    if len(es_)<2:continue
+    # 노선을 함께 하는 칸끼리 묶는다(한 칸이 두 노선이면 두 묶음을 잇는다)
+    grp_=[]
+    for e_ in es_:
+        hit_=[g_ for g_ in grp_ if any(_LN[e_]&_LN[x_] for x_ in g_)]
+        new_=[e_]+[x_ for g_ in hit_ for x_ in g_]
+        grp_=[g_ for g_ in grp_ if g_ not in hit_]+[new_]
+    for g_ in grp_:
+        if len(g_)<2:continue
+        def _c(e_):return _ANC[e_] if e_ in _ANC else rows[e_]['coords']
+        def _x(e_):return -1 if _PE[e_]['b']==n_ else 0
+        P_=[_c(e_)[_x(e_)] for e_ in g_]
+        far_=max(seglen(p_,q_) for p_ in P_ for q_ in P_)
+        if far_<1e-6:continue
+        if far_>.03:st['join_final_far']+=1;continue
+        A_=[_c(e_)[_x(e_)] for e_ in g_ if e_ in _ANC]
+        if A_ and max(seglen(p_,q_) for p_ in A_ for q_ in A_)>1e-6:st['join_final_anchor_split']+=1;continue
+        m_=[round(A_[0][0],6),round(A_[0][1],6)] if A_ else [round(sum(p_[0] for p_ in P_)/len(P_),6),round(sum(p_[1] for p_ in P_)/len(P_),6)]
+        for e_ in g_:
+            if e_ in _ANC:continue
+            c_=rows[e_]['coords'];x_=_x(e_);p_=list(c_[x_])
+            if seglen(p_,m_)<1e-6:continue
+            if len(c_)>=3 and pathlen(c_)>=.03:taper(c_,x_,m_,p_)
+            else:c_[x_]=list(m_)
+        st['join_final']+=1
 # 폐선 구간의 선이 영업km와 두 역 사이 직선거리를 모두 크게 넘으면(다른 선로로 돌아간 고리) 두 역 점을 곧게 잇는다.
 # 선이 없는 구간은 지도에 그려지지 않아 끊겨 보이므로 지우지 않는다. 현행 구간은 선형 검사(check_geometry)가 따로 본다.
 # 기준은 선형 검사의 km 허용(1.2K+0.2)과 직선 대비 1.4배+0.15 km를 함께 넘을 때다 (秋田市電 0.1 km 칸에 2 km 고리, 6회차 2026-11-28)

@@ -3444,7 +3444,7 @@
 - {"entity_type": "node", "id": "n_fukurogura", "lang": "en", "text": "Fukurogura", "source": "official"}
 - {"entity_type": "node", "id": "n_manza_kazawaguchi", "lang": "ja", "text": "万座・鹿沢口", "kana": "まんざ・かざわぐち", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_manza_kazawaguchi", "lang": "ko", "text": "만자·카자와구치", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_manza_kazawaguchi", "lang": "en", "text": "Manza,Kazawaguchi", "source": "official"}
+- {"entity_type": "node", "id": "n_manza_kazawaguchi", "lang": "en", "text": "Manza-Kazawaguchi", "source": "official"}
 - {"entity_type": "node", "id": "n_omae", "lang": "ja", "text": "大前", "kana": "おおまえ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_omae", "lang": "ko", "text": "오마에", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_omae", "lang": "en", "text": "Omae", "source": "official"}
@@ -12418,7 +12418,7 @@
 - {"entity_type": "node", "id": "n_irino", "lang": "en", "text": "Irino", "source": "official"}
 - {"entity_type": "node", "id": "n_ei", "lang": "ja", "text": "頴娃", "kana": "えい", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_ei", "lang": "ko", "text": "에이", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_ei", "lang": "en", "text": "EI", "source": "official"}
+- {"entity_type": "node", "id": "n_ei", "lang": "en", "text": "Ei", "source": "official"}
 - {"entity_type": "node", "id": "n_nishi_ei", "lang": "ja", "text": "西頴娃", "kana": "にしえい", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_nishi_ei", "lang": "ko", "text": "니시에이", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nishi_ei", "lang": "en", "text": "Nishiei", "source": "official"}
@@ -19107,7 +19107,7 @@
 - {"entity_type": "node", "id": "n_mukogawa", "lang": "ko", "text": "무코가와", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_mukogawa", "lang": "en", "text": "Mukogawa", "source": "official"}
 - {"entity_type": "node", "id": "n_naruomukogawajoshidai_mae", "lang": "ja", "text": "鳴尾・武庫川女子大前", "kana": "なるお・むこがわじょしだいまえ", "source": "noritsubushi", "reading_source": "auto:station_db"}
-- {"entity_type": "node", "id": "n_naruomukogawajoshidai_mae", "lang": "ko", "text": "나루오무코가와조시다이마에", "source": "rule+wikidata", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_naruomukogawajoshidai_mae", "lang": "ko", "text": "나루오·무코가와조시다이마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_naruomukogawajoshidai_mae", "lang": "en", "text": "Naruo-Mukogawajoshidai-Mae", "source": "official"}
 - {"entity_type": "node", "id": "n_koshien", "lang": "ja", "text": "甲子園", "kana": "こうしえん", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_koshien", "lang": "ko", "text": "코시엔", "source": "namuwiki", "checked": "2026-11-20"}
@@ -23826,7 +23826,7 @@
 - {"entity_type": "node", "id": "n_kadotayashiki", "lang": "en", "text": "Kadotayashiki", "source": "official"}
 - {"entity_type": "node", "id": "n_daido_okayama", "lang": "ja", "text": "大道", "source": "wikipedia", "kana": "おおみち", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_higashiyama_okaden_chuggington_museum", "lang": "ja", "text": "東山・おかでんミュージアム駅", "kana": "ひがしやま・おかでんみゅーじあむえき", "source": "hand", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_higashiyama_okaden_chuggington_museum", "lang": "ko", "text": "히가시야마·오카덴뮤지엄", "source": "hand", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_higashiyama_okaden_chuggington_museum", "lang": "ko", "text": "히가시야마·오카덴뮤지엄역", "source": "hand", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_higashiyama_okaden_chuggington_museum", "lang": "en", "text": "Higashiyama-Okaden Museum", "source": "official"}
 - {"entity_type": "node", "id": "n_togiyacho_suji", "lang": "ja", "text": "磨屋町筋", "kana": "とぎやちょうすじ", "source": "wikipedia", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_togiyacho_suji", "lang": "ko", "text": "토기야초스지", "source": "rule", "checked": "2026-11-20"}
@@ -26158,7 +26158,7 @@
 - {"entity_type": "node", "id": "n_naguwa", "lang": "en", "text": "Naguwa", "source": "official"}
 - {"entity_type": "node", "id": "n_negasa", "lang": "ja", "text": "根笠", "kana": "ねがさ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_negasa", "lang": "ko", "text": "네가사", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_negasa", "lang": "en", "text": "Nekasa", "source": "official"}
+- {"entity_type": "node", "id": "n_negasa", "lang": "en", "text": "Negasa", "source": "official"}
 - {"entity_type": "node", "id": "n_kawayama", "lang": "ja", "text": "河山", "kana": "かわやま", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kawayama", "lang": "ko", "text": "카와야마", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kawayama", "lang": "en", "text": "Kawayama", "source": "official"}
@@ -31605,7 +31605,7 @@
 - {"entity_type": "node", "id": "n_urawa_misono", "lang": "en", "text": "Urawa-Misono", "source": "official"}
 - {"entity_type": "node", "id": "n_goi_kominato", "lang": "ja", "text": "五井", "kana": "ごい", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_goi_kominato", "lang": "ko", "text": "고이", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_goi_kominato", "lang": "en", "text": "GOI", "source": "official"}
+- {"entity_type": "node", "id": "n_goi_kominato", "lang": "en", "text": "Goi", "source": "official"}
 - {"entity_type": "node", "id": "n_kazusa_murakami", "lang": "ja", "text": "上総村上", "kana": "かずさむらかみ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kazusa_murakami", "lang": "ko", "text": "카즈사무라카미", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kazusa_murakami", "lang": "en", "text": "Kazusa-murakami", "source": "official"}
@@ -55664,7 +55664,7 @@
 - {"entity_type": "route", "id": "r_nissei_line", "lang": "ja", "text": "山下～日生中央", "source": "rule"}
 - {"entity_type": "route", "id": "r_nissei_line", "lang": "ko", "text": "야마시타~닛세이츄오", "source": "rule"}
 - {"entity_type": "route", "id": "r_higashiyama_main_line", "lang": "ja", "text": "岡山駅前～東山・おかでんミュージアム駅", "source": "rule"}
-- {"entity_type": "route", "id": "r_higashiyama_main_line", "lang": "ko", "text": "오카야마에키마에~히가시야마·오카덴뮤지엄", "source": "rule"}
+- {"entity_type": "route", "id": "r_higashiyama_main_line", "lang": "ko", "text": "오카야마에키마에~히가시야마·오카덴뮤지엄역", "source": "rule"}
 - {"entity_type": "route", "id": "r_seikibashi_line", "lang": "ja", "text": "柳川～清輝橋", "source": "rule"}
 - {"entity_type": "route", "id": "r_seikibashi_line", "lang": "ko", "text": "야나가와~세이키바시", "source": "rule"}
 - {"entity_type": "route", "id": "r_hiroden_main_line", "lang": "ja", "text": "広島駅～広電西広島", "source": "rule"}

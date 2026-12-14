@@ -375,9 +375,37 @@ _kh=set()
 # 계통 이름의 읽기 규칙 (docs/research/audit9-override-rules-design.md D1): 계통의 일본어 이름이 「시작 노드 이름～끝 노드 이름」이면 읽기는 「시작 노드 읽기～끝 노드 읽기」다.
 # kana_fix.json의 route 행이 있으면 그 값이 이긴다(이름 토막이 끝 노드 이름과 다른 계통, 계통 읽기와 노드 읽기가 다른 계통). 규칙 값과 같은 route 행은 멈춘다
 _rkn=0
+# 이름 토막이 지금 끝 노드 이름과 다른 계통(끝 역 옛 자리·옛 이름, 끝 역이 바뀐 계통: 神土～沢入·塩尻～篠ノ井·西鉄福岡（天神）～大牟田)은 토막마다
+# 그 계통 노드(정차 행과 두 끝)의 이름 행(옛 이름·옛 자리 포함)에서 같은 글자의 읽기를 찾는다. 토막 하나에 읽기가 하나로 정해질 때만 쓴다(11회차 1차 전수 점검 보완 1: 읽기 빈 15건)
+_RN=collections.defaultdict(set)
+for s_ in stops:_RN[s_['route_id']].add(s_['node_id'])
+for r_,v_ in routes.items():_RN[r_]|={v_.get('from'),v_.get('to')}
+_OLDJA=re.compile(r'（旧(?: \d{4})?）$')
+_NK=collections.defaultdict(set)
+for x in names:
+    if x['entity_type']=='node' and x['lang']=='ja' and x.get('kana') and x.get('text'):_NK[(x['id'],_OLDJA.sub('',x['text']))].add(x['kana'])
+_LNOD=collections.defaultdict(set)
+for r_,v_ in _RN.items():
+    if r_ in routes:_LNOD[routes[r_].get('line')]|=v_
+_NKT=collections.defaultdict(set)
+for (n_,t_),k_ in _NK.items():_NKT[t_]|=k_
+def _part_k(rid_,t_):
+    # 넓혀 찾는다: 그 계통 노드 → 같은 노선 노드 → 모든 노드. 그 글자가 처음 나오는 범위에서 읽기가 하나일 때만 쓴다
+    # (天満町～広電西広島·北初富～西白井·京成成田～東成田는 끝이 바뀌어 토막 역이 계통 밖, 富山～岩瀬浜은 노선 밖 富山)
+    for sc_ in (_RN.get(rid_,()),_LNOD.get((routes.get(rid_) or {}).get('line'),())):
+        k_={k for n_ in sc_ for k in _NK.get((n_,t_),())}
+        if k_:return next(iter(k_)) if len(k_)==1 else None
+    k_=_NKT.get(t_,set())
+    return next(iter(k_)) if len(k_)==1 else None
+_rkn2=[]
 for x in names:
     k_=x['entity_type']+':'+x['id']
     if x['lang']!='ja':continue
+    # 위 넓힌 규칙: 끝난 노선 계통(_RRN)도 이름 행에 읽기가 없으면 여기서 채운다(足尾線 옛 선로 神土～沢入은 보정 행 이름이라 마지막 날 이름 읽기가 붙지 않았다)
+    if x['entity_type']=='route' and not x.get('valid_from') and not x.get('valid_to') and x['id'] in routes and k_ not in _kf and not x.get('kana') and x['text'].count('～')==1 \
+       and not (x['id'] not in _RRN and f"{_cur_n.get((routes[x['id']].get('from'),'ja'))}～{_cur_n.get((routes[x['id']].get('to'),'ja'))}"==x['text']):
+        p_=x['text'].split('～');k1_,k2_=_part_k(x['id'],p_[0]),_part_k(x['id'],p_[1])
+        if k1_ and k2_:x['kana']=f'{k1_}～{k2_}';_rkn2.append(x['id']);continue
     if x['entity_type']=='route' and not x.get('valid_from') and not x.get('valid_to') and x['id'] in routes and x['id'] not in _RRN:
         a_,b_=routes[x['id']].get('from'),routes[x['id']].get('to')
         rule_=f'{_cur_k[a_]}～{_cur_k[b_]}' if _cur_k.get(a_) and _cur_k.get(b_) and x['text']==f"{_cur_n.get((a_,'ja'))}～{_cur_n.get((b_,'ja'))}" else None
@@ -396,7 +424,7 @@ for x in names:
     if _p and _p in PREFIX_KANA:x['kana']=PREFIX_KANA[_p]+_kf[k_]['kana'];_kh.add(k_)
 for k_ in sorted(set(_kf)-_kh):
     if not _nopatch:err('kana_fix_unused',(k_,_kf[k_]['text']))
-print('계통 이름 읽기를 끝 노드 읽기로',_rkn)
+print('계통 이름 읽기를 끝 노드 읽기로',_rkn,'토막을 계통 노드의 옛 이름·옛 자리 읽기로',len(_rkn2),_rkn2)
 db=sqlite3.connect(np_);_DB='names';_WROTE=set()
 _wt_c4_write._DB=_DB  # 구획 4(c4_write)의 함수가 이 이름을 나중에 읽는다
 _wt_c4_write._WROTE=_WROTE  # 구획 4(c4_write)의 함수가 이 이름을 나중에 읽는다

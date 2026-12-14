@@ -4,9 +4,9 @@ import sys,os,json,sqlite3,collections,heapq,re,math
 from lib import *
 from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL
 import schema
-# 구획 1(c1_overrides)에서 받는 이름 46개
+# 구획 1(c1_overrides)에서 받는 이름 47개
 from compile.c1_overrides import (
-    EI_EST,ERA,NOOP,SPLIT,SPLITP_EDGE,TODAY,WARN,_IDENT,_SPLITP,_SPLITP_GEO,_edge,_eln,_lo,_n,_nopatch,_rows_plat,_sign_days,_sp_hi,_svc_split_extra,
+    EI_EST,_EI_GEO,ERA,NOOP,SPLIT,SPLITP_EDGE,TODAY,WARN,_IDENT,_SPLITP,_SPLITP_GEO,_edge,_eln,_lo,_n,_nopatch,_rows_plat,_sign_days,_sp_hi,_svc_split_extra,
     _temp_windows,adj,aliases,archive,attr,denom,dround,edges,err,groups,is_jr,kms,life,lines,load_geo,names,nodes,ops,other,positions,route_edges,
     route_rank,routes,services,stop_gaps,stops,unit_rows,
 )
@@ -440,6 +440,8 @@ def coverage_of(rid):
     return 'full' if h==len(S) else ('none' if h==0 else 'partial')
 # 선 유무와 노선 등급은 출처와 무관하게 본다 (DESIGN §2.11). 배포하는 선형 모양(edge_shape)만 OSM을 뺀다
 GEO_ALL={g['edge']:g for g in _SPLITP_GEO+load('geometry')}
+# 분기점을 끼워 나눈 칸(edge_insert)은 원본에 없다. 나눈 선형으로 센다: 빠지면 선형 없음(none)으로 적혀 계통 지도 등급이 부분이 되고 폐선 칸에 위치 미확인 표식이 섰다 (11회차 D2)
+GEO_ALL.update(_EI_GEO)
 DRAWN=set(GEO_ALL)
 _TEMPW=_temp_windows()
 print('임시 운행만 계통',sorted({r_ for r_,_,_ in _TEMPW}),'토막',len(_TEMPW))

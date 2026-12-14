@@ -31,6 +31,10 @@ at=collections.defaultdict(set)
 ends={}
 for e,a,b in m.execute('select id,from_node,to_node from edge'):at[a].add(e);at[b].add(e);ends[e]=(a,b)
 EDGE_ENDS=dict(ends)   # 아래 역 점 고리에서 ends 이름을 다른 뜻으로 다시 쓰므로 따로 둔다
+# 컴파일이 분기점을 끼워 나눈 칸(edge_insert)은 원본 선형에 없다. 컴파일과 같은 함수로 끼운 노드 자리에서 잘라 원래 칸과 새 칸이 각자 제 길이로 그려지게 한다.
+# 원본이 N02·지리원 선형인 칸만 끼울 수 있으므로(OSM이면 컴파일이 멈춤) 나눈 선형도 rail.pmtiles 몫이다 (11회차 D2)
+from rules import edge_insert_geo
+geo.update(edge_insert_geo(geo,{n_:(lo_,la_) for n_,(la_,lo_) in pos.items()},EDGE_ENDS))
 lines_of=collections.defaultdict(set)
 for l,e in m.execute('select distinct line_id,edge_id from edge_attr'):lines_of[e].add(l)
 SNAP_KM=1.0

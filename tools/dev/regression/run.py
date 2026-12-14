@@ -300,6 +300,43 @@ def judge(c):
     # 11회차 ODbL 분리(mapclean): 지도 점검 build/map_audit.json으로 본다. {a, b}: 그 칸의 두 끝 역 점이 OSM 선 위에 그려지지 않았거나, 그려졌으면 그 끝을 잇지 않았다
     # (N02·지리원·N05 선 끝에 OSM 좌표가 붙지 않음). {node, line?}: 그 승강장 점이 N02·지리원 선 위로 옮겨졌거나(line) 원래 자리다(off). OSM 선 위로는 옮기지 않는다.
     # rail.pmtiles에 OSM 좌표가 들어가면 gen_tiles가 빌드를 멈추고, 이 사례는 그 규칙이 되돌아가지 않았는지 본다. 지도 점검이 없으면(tippecanoe 없음) 판정 자료 없음
+    # 찾기(11회차 D1·D4·D6): {node, text}. 그 글자로 찾으면 그 노드가 나오는가(names.sqlite search, 앱 searchQuery와 같은 접기: 소문자·가타카나→히라가나·빈칸·가운뎃점 뺌, 한 글자 토큰)
+    if k=='search':
+        f_=' '.join(ch for ch in ''.join(chr(ord(x)-0x60) if 0x30A1<=ord(x)<=0x30F6 else x for x in c['text'].lower()) if not ch.isspace() and ch not in '・·')
+        return any(r_[0]==c['node'] for r_ in n.execute("select entity_id from search where search match ? and entity_type='node'",('"'+f_.replace('"','""')+'"',)))
+    # 같은 노선 칸 끝 틈(11회차 D7): {node, e1: [a, b], e2: [a, b], m?}. 두 끝 노드로 고른 두 칸의 배포 선형(edge_shape) 끝 가운데 그 노드 쪽 끝 사이가 m(기본 1.5) m 안인가.
+    # edge_shape는 소수 5자리(약 1 m) 부호라 1.5 m를 문턱으로 둔다
+    if k=='endgap':
+        def _sh(ab_):
+            r_=m.execute('select s.polyline,e.from_node from edge e join edge_shape s on s.edge_id=e.id where (e.from_node=? and e.to_node=?) or (e.from_node=? and e.to_node=?)',(ab_[0],ab_[1],ab_[1],ab_[0])).fetchone()
+            if not r_:return None
+            out_=[];i_=0;la_=lo_=0;s_=r_[0]
+            while i_<len(s_):
+                v_=[]
+                for _ in range(2):
+                    q_=sh_=0
+                    while True:
+                        b_=ord(s_[i_])-63;i_+=1;q_|=(b_&0x1f)<<sh_;sh_+=5
+                        if b_<0x20:break
+                    v_.append(~(q_>>1) if q_&1 else q_>>1)
+                la_+=v_[0];lo_+=v_[1];out_.append((la_/1e5,lo_/1e5))
+            return out_[0] if r_[1]==c['node'] else out_[-1]
+        p1_,p2_=_sh(c['e1']),_sh(c['e2'])
+        if not p1_ or not p2_:return False
+        return math.hypot((p1_[0]-p2_[0])*110570,(p1_[1]-p2_[1])*111320*math.cos(math.radians(p1_[0])))<=c.get('m',1.5)
+    # 계통 이름 읽기(11회차 보완 1): {route, kana}. 그 계통의 기본 일본어 이름 행 읽기
+    if k=='rkana':
+        b_=base('route',c['route'],'ja')
+        return bool(b_) and b_[2]==c['kana']
+    # 지도 타일 길이(11회차 D2): {a, b, km}. 그 두 노드 사이 현행 칸 하나가 z14 타일(rail.pmtiles·rail-osm.pmtiles)에 있고 잰 길이가 km ±0.15 안인가.
+    # 컴파일이 분기점을 끼워 나눈 칸이 타일에서 빠지거나 원래 칸이 나누기 전 길이로 그려지면 어긋난다. 선형 검사 결과(check_geometry.json의 tile_km)가 없으면 판정 자료 없음
+    if k=='tilelen':
+        p_=os.path.join(B,'check_geometry.json')
+        TK_=json.load(open(p_,encoding='utf-8')).get('tile_km') if os.path.exists(p_) else None
+        if not TK_:return None
+        es_=[e_ for e_,a_,b_ in m.execute('select id,from_node,to_node from edge') if {a_,b_}=={c['a'],c['b']}]
+        # 같은 두 끝의 칸이 여럿일 수 있다(옛 선로 칸, 연락선을 합친 칸). 현행 칸 하나가 그 길이로 있으면 된다
+        return any(e_ in TK_ and abs(TK_[e_]-c['km'])<=.15 for e_ in es_)
     if k=='mapclean':
         p_=os.path.join(B,'map_audit.json')
         if not os.path.exists(p_):return None

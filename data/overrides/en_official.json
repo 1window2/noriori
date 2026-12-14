@@ -3886,10 +3886,10 @@
    "type": "company"
   },
   "n_ei": {
-   "en": "EI",
+   "en": "Ei",
    "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Ei_Station_%E9%A0%B4%E5%A8%83%E9%A7%85_%E9%A7%85%E5%90%8D%E6%A8%99_20180506.jpg",
    "type": "sign",
-   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps"
+   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps \"EI\" title-cased like the other sign rows (11회차 D5)"
   },
   "n_eifukucho": {
    "en": "Eifukuchō",
@@ -23867,10 +23867,10 @@
    "type": "company"
   },
   "n_negasa": {
-   "en": "Nekasa",
-   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:%E6%A0%B9%E7%AC%A0%E9%A7%85NekasaSeiryu03LCJ05R.jpg",
-   "type": "sign",
-   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; sign spelled \"NEKASA\"; title-cased"
+   "en": "Negasa",
+   "source": "https://nishikigawa.com/stations/ (錦川鉄道 공식 역 소개, 역 제목 그림 t_nk.gif 「根笠 ねがさ【Negasa】」, 2026-12-14 확인, 연구 원자료 audit11/d1-negasa-2026-12-14)",
+   "type": "company",
+   "note": "official station page title image \"ねがさ【Negasa】\". The 2007 sign photo on Wikimedia Commons (File:根笠駅NekasaSeiryu03LCJ05R.jpg) reads \"ねかさ NEKASA\"; that form is a search alias (11회차 D1)"
   },
   "n_negishi_negishi": {
    "en": "Negishi",
@@ -41728,10 +41728,10 @@
    "note": "station name sign photo on Wikimedia Commons, romaji read from the image; neighbour-station romaji on the sign of n_anabe"
   },
   "n_goi_kominato": {
-   "en": "GOI",
+   "en": "Goi",
    "source": "https://www.kominato.co.jp/station/goi/",
    "type": "company",
-   "note": "company station page, sign-style romaji under the station name"
+   "note": "company station page, sign-style romaji under the station name; all caps \"GOI\" title-cased like the other Kominato stations (11회차 D5)"
   },
   "n_gokurakuji": {
    "en": "Gokurakuji",
@@ -50615,6 +50615,8 @@
   ],
   "n_sho_tombetsu": "Shō-Tombetsu",
   "n_mino_meitetsu": "Shimminomachi",
-  "n_tenri_kintetsu_old": "Tamba-Ichi"
+  "n_tenri_kintetsu_old": "Tamba-Ichi",
+  "n_manza_kazawaguchi": "Manza,Kazawaguchi",
+  "n_negasa": "Nekasa"
  }
 }

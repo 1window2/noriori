@@ -3,7 +3,7 @@
 # 모듈은 tools/compile.py가 차례로 import해 실행한다. 다음 구획이 받는 이름은 그 구획 머리의 from … import 목록이다 (docs/research/audit10-plan.md W8)
 import sys,os,json,sqlite3,collections,heapq,re,math
 from lib import *
-from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL
+from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL,proj_frac,split_coords,edge_insert_id
 import schema
 
 
@@ -366,21 +366,7 @@ for e in edges.values():
 EDGE_INSERT=ovr('edge_insert.json')['rows']
 _EI_GEO={};EI_EST=set();_MERGE_PT=[]
 _geo0={g_['edge']:g_ for g_ in load_geo()}
-def _proj_frac(coords,pt):
-    """선형 위에서 점에 가장 가까운 자리까지의 길이 비율과 그 자리(좌표 목록을 둘로 나눔)"""
-    seg=[];tot=0.0;kx,ky=plane(pt[1])
-    for (x1,y1),(x2,y2) in zip(coords,coords[1:]):
-        L=math.hypot((x2-x1)*kx,(y2-y1)*ky);seg.append(L);tot+=L
-    best=(1e18,0.0,0,(coords[0][0],coords[0][1]))
-    acc=0.0
-    for i,((x1,y1),(x2,y2)) in enumerate(zip(coords,coords[1:])):
-        dx,dy=(x2-x1)*kx,(y2-y1)*ky;L2=dx*dx+dy*dy
-        t=0.0 if L2==0 else max(0.0,min(1.0,((pt[0]-x1)*kx*dx+(pt[1]-y1)*ky*dy)/L2))
-        px,py=x1+(x2-x1)*t,y1+(y2-y1)*t
-        d=math.hypot((pt[0]-px)*kx,(pt[1]-py)*ky)
-        if d<best[0]:best=(d,(acc+seg[i]*t)/tot if tot else 0.0,i,(px,py))
-        acc+=seg[i]
-    return best
+# 투영·나누기·번호는 지도 타일(gen_tiles)과 같은 함수다 (rules.proj_frac·split_coords·edge_insert_id, 11회차 D2)
 for x_ in EDGE_INSERT:
     if x_.get('merge'):
         o_,n_=x_['merge'],x_['into']
@@ -418,15 +404,15 @@ for x_ in EDGE_INSERT:
     # 생성 중 첫 컴파일(NORIORI_GEN)에는 선형이 아직 없다. 마지막 컴파일에서 끼운다
     if (not g_ or not p_) and _nopatch:continue
     if not g_ or not p_:err('edge_insert_no_geo',x_);continue
-    d_,fr_,i_,(px_,py_)=_proj_frac(g_['coords'],(p_['lon'],p_['lat']))
+    d_,fr_,i_,pp_=proj_frac(g_['coords'],(p_['lon'],p_['lat']))
     if d_>60:err('edge_insert_far',(n_,eid_,round(d_)))
     # 행에 공식 km(a–node)가 있으면 그 값을 쓰고 추정 표시를 하지 않는다
     k_=kms[eid_];ka_=dround(k_*fr_) if x_.get('km') is None else dround(x_['km'])
-    new_='e_0966%02d'%(len(_EI_GEO)//2+1)
+    new_=edge_insert_id(len(_EI_GEO)//2+1)
     if new_ in edges:err('edge_insert_taken',new_);continue
     edges[new_]=dict(e_,id=new_,a=n_,b=e_['b']);e_['b']=n_
     kms[eid_]=ka_;kms[new_]=dround(k_-ka_)
-    c_=g_['coords'];_EI_GEO[eid_]=dict(g_,coords=c_[:i_+1]+[[px_,py_]]);_EI_GEO[new_]=dict(g_,edge=new_,coords=[[px_,py_]]+c_[i_+1:])
+    h_,t_=split_coords(g_['coords'],i_,pp_);_EI_GEO[eid_]=dict(g_,coords=h_);_EI_GEO[new_]=dict(g_,edge=new_,coords=t_)
     if x_.get('km') is None:EI_EST.add(n_)
 print('칸에 끼운 노드',len(_EI_GEO)//2,'합친 노드',sum(1 for x_ in EDGE_INSERT if x_.get('merge')))
 # 합친 노드로 끝이 옮겨 간 칸은 선형 끝을 그 역 점까지 잇는다(西武 連絡線 끝 → 御花畑 역 점)

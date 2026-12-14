@@ -106,6 +106,51 @@ for n in sorted(adj):
 leak=[g['edge'] for g in geo.values() if g['source']=='osm' and m.execute('select 1 from edge_shape where edge_id=?',(g['edge'],)).fetchone()]
 F['license']=[(e,f'{name(e)} OSM 선형이 edge_shape에 있음') for e in leak]
 F['license']+=[(r[0],'좌표 출처가 OSM') for r in m.execute("select node_id from node_position where source like '%osm%'")]
+# 지도 타일에 현행 칸이 빠짐없이 제 길이로 들어갔나 (11회차 1차 전수 점검 D2: 컴파일이 분기점을 끼워 나눈 칸 13개가 rail.pmtiles에 없고 원래 칸이 나누기 전 길이로 그려졌다).
+# 컴파일한 DB의 현행 칸(edge_attr 영업 중, 운휴 포함) 가운데 0 km 칸(나뉜 역 같은 km 점)을 뺀 모든 칸 번호 n이 rail.pmtiles나 rail-osm.pmtiles의 z14 edge 층에 있어야 한다(tile).
+# 배포 선형(edge_shape, OSM 제외)이 있는 칸은 z14 타일에서 잰 길이가 그 선형 길이와 맞아야 한다(tile_len): 선 끝을 역 점까지 잇는 몫(한쪽 0.35 km)과 단순화를 넘게 다르면 다른 선형이 그려진 것이다.
+# 타일이 없으면(tippecanoe 없음) 재지 않고 알린다
+TILE_EXTRA=.75    # 두 끝 이음(0.35 km씩)과 여유 (km)
+TILE_RATIO=.05
+def _poly(s):
+    out=[];i=0;la=lo=0
+    while i<len(s):
+        v=[]
+        for _ in range(2):
+            r=sh=0
+            while True:
+                b=ord(s[i])-63;i+=1;r|=(b&0x1f)<<sh;sh+=5
+                if b<0x20:break
+            v.append(~(r>>1) if r&1 else r>>1)
+        la+=v[0];lo+=v[1];out.append((lo/1e5,la/1e5))
+    return out
+TILES={}
+TILE_KM={}   # 현행 칸 -> z14 타일에서 잰 길이(km). 회귀 대조(tilelen)가 읽는다
+_tf=[os.path.join(BUILD,x) for x in ('rail.pmtiles','rail-osm.pmtiles')]
+if os.path.exists(_tf[0]):
+    import pmtiles,mvt
+    for p_ in _tf:
+        if not os.path.exists(p_):continue
+        r_=pmtiles.Reader(p_);z_=r_.maxz
+        for _,x_,y_,b_ in r_.tiles(z_):
+            lay_=mvt.decode(b_,want={'edge'}).get('edge')
+            if not lay_:continue
+            ext_,fs_=lay_
+            for gt_,pr_,ls_ in fs_:
+                if gt_!=2:continue
+                TILES.setdefault(pr_['n'],0.0)
+                for l_ in ls_:
+                    for pc_ in mvt.clip_line(l_,ext_):TILES[pr_['n']]+=L([mvt.to_lonlat(z_,x_,y_,ext_,*q_) for q_ in pc_])
+        r_.close()
+    _shape={e_:_poly(s_) for e_,s_ in m.execute('select edge_id,polyline from edge_shape')}
+    for e_,n_,k_ in m.execute("select e.id,e.n,k.m from edge e left join edge_km k on k.edge_id=e.id where e.id in (select edge_id from edge_attr where valid_to='ongoing') order by e.n"):
+        if not k_:continue
+        if n_ in TILES:TILE_KM[e_]=round(TILES[n_],3)
+        if n_ not in TILES:F['tile'].append((e_,f"칸 {n_} ({k_/1000} km) 지도 타일에 없음"));continue
+        if e_ in _shape:
+            s_=L(_shape[e_]);t_=TILES[n_]
+            if abs(t_-s_)>TILE_EXTRA+TILE_RATIO*s_:F['tile_len'].append((e_,f"칸 {n_} 선형 {s_:.3f} km, 타일 {t_:.3f} km"))
+else:print('rail.pmtiles가 없어 타일 검사(tile·tile_len)를 건너뜁니다')
 # 예외
 exc=json.load(open(os.path.join(ROOT,'data','overrides','geometry_exceptions.json'),encoding='utf-8'))
 # 구간 예외의 키는 노선|앞 노드|뒤 노드다. edge 번호는 노선이 늘면 밀린다
@@ -138,7 +183,7 @@ for i,x in enumerate(exc):
     for c in x.get('checks',[]):allow[(x.get('edge') or x.get('node'),c)].add(i)
 fails=[]
 tot=collections.Counter()
-for c in ('license','nopos','none','ratio','end','gap','track','spike','detour'):
+for c in ('license','nopos','none','ratio','end','gap','track','spike','detour','tile','tile_len'):
     seen=set()
     for t,s in F[c]:
         tot[c]+=1
@@ -151,9 +196,9 @@ closed=[e for e in edges if e not in cur]
 ck=sum(km.get(e) or 0 for e in closed)
 gk=sum(km.get(e) or 0 for e in closed if e in geo)
 src=collections.Counter(g['source'] for g in geo.values())
-rep=dict(current=len(cur),found=dict(tot),ratio_joined=[list(x) for x in F['ratio_joined']],failed=len(fails),exceptions=len(exc),closed=dict(edges=len(closed),km=round(ck,1),with_geometry=sum(1 for e in closed if e in geo),km_with_geometry=round(gk,1)),source=dict(src),fails=[list(x) for x in fails])
+rep=dict(current=len(cur),tile_edges=len(TILES),found=dict(tot),ratio_joined=[list(x) for x in F['ratio_joined']],failed=len(fails),exceptions=len(exc),closed=dict(edges=len(closed),km=round(ck,1),with_geometry=sum(1 for e in closed if e in geo),km_with_geometry=round(gk,1)),source=dict(src),fails=[list(x) for x in fails],tile_km=TILE_KM)
 json.dump(rep,open(os.path.join(BUILD,'check_geometry.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
-print('선형 검사',{k:v for k,v in rep.items() if k!='fails'})
+print('선형 검사',{k:v for k,v in rep.items() if k not in ('fails','tile_km')})
 for c,t,s in fails[:int(sys.argv[1]) if len(sys.argv)>1 else 40]:print(' ',c,t,s)
 for s in bad:print(' ',s)
 if fails or bad:

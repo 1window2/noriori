@@ -18146,6 +18146,522 @@ null
 {"id": "r11-b4-ko-oyamadera-no-share", "round": 11, "cause": "r11-b4-namuwiki", "kind": "nmrow", "etype": "node", "node": "n_taisanji_oyama_kanko", "lang": "ko", "text": "타이산지", "absent": true, "basis": "11회차 묶음 4(2026-12-14, 연구 원자료 audit11/namuwiki-verified-2026-12-14.jsonl): 나무위키 현행 역 문서 제목 확인. 名鉄 大山寺(たいさんじ)의 제목을 나눠 쓰지 않음"},
 {"id": "r11-b4-ko-taisanji-meitetsu-keep", "round": 11, "cause": "r11-b4-namuwiki", "kind": "nodename", "node": "n_taisanji_meitetsu", "lang": "ko", "text": "타이산지", "basis": "11회차 묶음 4(2026-12-14, 연구 원자료 audit11/namuwiki-verified-2026-12-14.jsonl): 나무위키 현행 역 문서 제목 확인. 名鉄 大山寺(たいさんじ) 문서 타이산지역 제목은 그대로"},
 {"id": "r11-b4-ko-nikenchaya-keep", "round": 11, "cause": "r11-b4-namuwiki", "kind": "nodename", "node": "n_nikenchaya", "lang": "ko", "text": "니켄차야", "basis": "11회차 묶음 4(2026-12-14, 연구 원자료 audit11/namuwiki-verified-2026-12-14.jsonl): 나무위키 현행 역 문서 제목 확인. 叡電 二軒茶屋(にけんちゃや) 문서 니켄차야역 제목은 그대로"},
-{"id": "r11-b4-ko-nikenjaya-mie-same-key", "round": 11, "cause": "r11-b4-namuwiki", "kind": "nodename", "node": "n_nikenjaya_mie", "lang": "ko", "text": "니켄자야", "basis": "11회차 묶음 4(2026-12-14, 연구 원자료 audit11/namuwiki-verified-2026-12-14.jsonl): 나무위키 현행 역 문서 제목 확인. 같은 표기·같은 읽기(二軒茶屋|にけんぢゃや)는 같은 한글(audit I106). 鹿児島 전정 문서 제목이 니켄자야역으로 바뀌어 열쇠 값을 따름"}
+{"id": "r11-b4-ko-nikenjaya-mie-same-key", "round": 11, "cause": "r11-b4-namuwiki", "kind": "nodename", "node": "n_nikenjaya_mie", "lang": "ko", "text": "니켄자야", "basis": "11회차 묶음 4(2026-12-14, 연구 원자료 audit11/namuwiki-verified-2026-12-14.jsonl): 나무위키 현행 역 문서 제목 확인. 같은 표기·같은 읽기(二軒茶屋|にけんぢゃや)는 같은 한글(audit I106). 鹿児島 전정 문서 제목이 니켄자야역으로 바뀌어 열쇠 값을 따름"},
+{
+"id": "r11-f1-d2-tile-01",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_seibu_chichibu_through",
+"b": "n_seibu_chichibu",
+"km": 0.12,
+"basis": "11회차 1차 전수 점검(2026-12-14) 西武秩父線 分岐点（西武秩父）–西武秩父 (西武→秩父 직통, 컴파일 분할 칸 e_096601). 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-02",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_yokoze",
+"b": "n_seibu_chichibu_through",
+"km": 2.38,
+"basis": "11회차 1차 전수 점검(2026-12-14) 西武秩父線 横瀬–分岐点（西武秩父）: 원래 칸이 나눈 길이로 그려짐. 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-03",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_ohanabatake",
+"b": "n_seibu_chichibu_kagemori_side",
+"km": 0.4,
+"basis": "11회차 1차 전수 점검(2026-12-14) 秩父本線 御花畑–分岐点（御花畑） 0.4 km: 전에는 나누기 전 2.72 km로 통째 그려짐. 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-04",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_seibu_chichibu_kagemori_side",
+"b": "n_kagemori",
+"km": 2.32,
+"basis": "11회차 1차 전수 점검(2026-12-14) 秩父本線 分岐点（御花畑）–影森 (분할 칸 e_096602). 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-05",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_masuga",
+"b": "n_yamato_yagi_uehommachi_side",
+"km": 1.57,
+"basis": "11회차 1차 전수 점검(2026-12-14) 大阪線 真菅–分岐点（大和八木）. 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-06",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_yamato_yagi_uehommachi_side",
+"b": "n_yamato_yagi",
+"km": 0.35,
+"basis": "11회차 1차 전수 점검(2026-12-14) 大阪線 分岐点（大和八木）–大和八木 (분할 칸 e_096603). 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-07",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_kawai_takaoka",
+"b": "n_ise_nakagawa_uehommachi_side",
+"km": 3.88,
+"basis": "11회차 1차 전수 점검(2026-12-14) 大阪線 川合高岡–宮古分岐 (名阪 특급 中川短絡線). 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-08",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_ise_nakagawa_uehommachi_side",
+"b": "n_ise_nakagawa",
+"km": 0.63,
+"basis": "11회차 1차 전수 점검(2026-12-14) 大阪線 宮古分岐–伊勢中川 (분할 칸 e_096604). 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-09",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_ise_nakagawa",
+"b": "n_ise_nakagawa_nagoya_side",
+"km": 0.61,
+"basis": "11회차 1차 전수 점검(2026-12-14) 名古屋線 伊勢中川–黒田分岐 0.6 km: 전에는 나누기 전 3.34 km로 통째 그려져 名阪 특급 색칠이 어긋남. 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-10",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_ise_nakagawa_nagoya_side",
+"b": "n_momozono",
+"km": 2.72,
+"basis": "11회차 1차 전수 점검(2026-12-14) 名古屋線 黒田分岐–桃園 (분할 칸 e_096605). 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-11",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_jinyamachi",
+"b": "n_moto_wanishi",
+"km": 2.52,
+"basis": "11회차 1차 전수 점검(2026-12-14) 室蘭本線 陣屋町–本輪西 (분할 칸 e_096607). 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-12",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_konyamachidori",
+"b": "n_harimayabashi",
+"km": 0.1,
+"basis": "11회차 1차 전수 점검(2026-12-14) とさでん 紺屋町通–はりまや橋 (분할 칸 e_096615). 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-13",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_shiromicho",
+"b": "n_saenbacho",
+"km": 0.4,
+"basis": "11회차 1차 전수 점검(2026-12-14) とさでん 城見町–菜園場町 (분할 칸 e_096616). 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-14",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_honmachi_1_chome_iyotetsu_old",
+"b": "n_honmachi_3_chome",
+"km": 0.35,
+"basis": "11회차 1차 전수 점검(2026-12-14) 伊予鉄 野球場前–札ノ辻 (분할 칸 e_096617). 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-15",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_teppocho_hiroden",
+"b": "n_jogakuinmae",
+"km": 0.33,
+"basis": "11회차 1차 전수 점검(2026-12-14) 広電 京橋通–女学院前 (분할 칸 e_096618). 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-16",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_funairihyakumedoro",
+"b": "n_funairimachi",
+"km": 0.25,
+"basis": "11회차 1차 전수 점검(2026-12-14) 広電 舟入百米道路–舟入仲町 (분할 칸 e_096619). 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-17",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_fukaehama",
+"b": "n_dainyu",
+"km": 1.68,
+"basis": "11회차 1차 전수 점검(2026-12-14) 筑肥線 深江浜–大入 (분할 칸 e_096622). 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d2-tile-18",
+"round": 11,
+"cause": "r11-f1-D2",
+"kind": "tilelen",
+"a": "n_takamatsukaisuiyokujo",
+"b": "n_osumi_natsui",
+"km": 2.12,
+"basis": "11회차 1차 전수 점검(2026-12-14) 日南線 高松海水浴場–大隅夏井 (분할 칸 e_096623). 컴파일이 분기점을 끼워 나눈 칸이 rail.pmtiles에 그 번호·나눈 길이로 들어가야 한다(z14 디코드 길이 ±0.15 km)"
+},
+{
+"id": "r11-f1-d1-negasa-en",
+"round": 11,
+"cause": "r11-f1-D1",
+"kind": "nodename",
+"node": "n_negasa",
+"lang": "en",
+"text": "Negasa",
+"basis": "11회차 1차 전수 점검(2026-12-14) 根笠 영어는 錦川鉄道 공식 역 소개 「ねがさ【Negasa】」(2007년 역명판 NEKASA는 별칭)"
+},
+{
+"id": "r11-f1-d1-negasa-kana",
+"round": 11,
+"cause": "r11-f1-D1",
+"kind": "kana",
+"node": "n_negasa",
+"text": "根笠",
+"kana": "ねがさ",
+"basis": "11회차 1차 전수 점검(2026-12-14) 根笠 읽기 ねがさ(공식·ja.wikipedia·station_database). 역명판 ねかさ는 찾기 별칭"
+},
+{
+"id": "r11-f1-d1-negasa-ko",
+"round": 11,
+"cause": "r11-f1-D1",
+"kind": "nodename",
+"node": "n_negasa",
+"lang": "ko",
+"text": "네가사",
+"basis": "11회차 1차 전수 점검(2026-12-14) 根笠 한국어는 읽기 ねがさ의 규칙 표기 네가사(나무위키 「네카사역」은 역명판 읽기라 별칭)"
+},
+{
+"id": "r11-f1-d1-negasa-search-ねかさ",
+"round": 11,
+"cause": "r11-f1-D1",
+"kind": "search",
+"node": "n_negasa",
+"text": "ねかさ",
+"basis": "11회차 1차 전수 점검(2026-12-14) 根笠 역명판 꼴 「ねかさ」로도 찾힘"
+},
+{
+"id": "r11-f1-d1-negasa-search-네카사",
+"round": 11,
+"cause": "r11-f1-D1",
+"kind": "search",
+"node": "n_negasa",
+"text": "네카사",
+"basis": "11회차 1차 전수 점검(2026-12-14) 根笠 역명판 꼴 「네카사」로도 찾힘"
+},
+{
+"id": "r11-f1-d1-negasa-search-Nekasa",
+"round": 11,
+"cause": "r11-f1-D1",
+"kind": "search",
+"node": "n_negasa",
+"text": "Nekasa",
+"basis": "11회차 1차 전수 점검(2026-12-14) 根笠 역명판 꼴 「Nekasa」로도 찾힘"
+},
+{
+"id": "r11-f1-d3-naruo-ko",
+"round": 11,
+"cause": "r11-f1-D3",
+"kind": "nodename",
+"node": "n_naruomukogawajoshidai_mae",
+"lang": "ko",
+"text": "나루오·무코가와조시다이마에",
+"basis": "11회차 1차 전수 점검(2026-12-14) 鳴尾・武庫川女子大前: 나무위키 문서 없음, 위키데이터 라벨(점 없음)이 3순위 「・→·」 규칙을 덮지 않음(names_ko.json rule+wikidata 행은 지금 규칙과 같을 때만)"
+},
+{
+"id": "r11-f1-d3-okaden-ko",
+"round": 11,
+"cause": "r11-f1-D3",
+"kind": "nodename",
+"node": "n_higashiyama_okaden_chuggington_museum",
+"lang": "ko",
+"text": "히가시야마·오카덴뮤지엄역",
+"basis": "11회차 1차 전수 점검(2026-12-14) 東山・おかでんミュージアム駅: 「駅」로 끝나는 정식 역명은 「역」으로 끝냄"
+},
+{
+"id": "r11-f1-d3-disneyland-ko",
+"round": 11,
+"cause": "r11-f1-D3",
+"kind": "nodename",
+"node": "n_tokyo_disneyland",
+"lang": "ko",
+"text": "도쿄디즈니랜드스테이션",
+"basis": "11회차 1차 전수 점검(2026-12-14) 東京ディズニーランド・ステーション: 한쪽이 가타카나 외래어 구면 점을 붙여 옮김(위키데이터 라벨과 같음, 바뀌지 않음)"
+},
+{
+"id": "r11-f1-d4-manza-en",
+"round": 11,
+"cause": "r11-f1-D4",
+"kind": "nodename",
+"node": "n_manza_kazawaguchi",
+"lang": "en",
+"text": "Manza-Kazawaguchi",
+"basis": "11회차 1차 전수 점검(2026-12-14) 万座・鹿沢口 공식 「Manza,Kazawaguchi」의 빈칸 없는 쉼표는 하이픈(norm_official)"
+},
+{
+"id": "r11-f1-d4-manza-search",
+"round": 11,
+"cause": "r11-f1-D4",
+"kind": "search",
+"node": "n_manza_kazawaguchi",
+"text": "Manza,Kazawaguchi",
+"basis": "11회차 1차 전수 점검(2026-12-14) 원래 공식 꼴 「Manza,Kazawaguchi」는 찾기 별칭"
+},
+{
+"id": "r11-f1-d5-goi-en",
+"round": 11,
+"cause": "r11-f1-D5",
+"kind": "nodename",
+"node": "n_goi_kominato",
+"lang": "en",
+"text": "Goi",
+"basis": "11회차 1차 전수 점검(2026-12-14) 小湊鉄道 五井 공식 「GOI」(전부 대문자) → Goi (DESIGN §9.1)"
+},
+{
+"id": "r11-f1-d5-ei-en",
+"round": 11,
+"cause": "r11-f1-D5",
+"kind": "nodename",
+"node": "n_ei",
+"lang": "en",
+"text": "Ei",
+"basis": "11회차 1차 전수 점검(2026-12-14) 指宿枕崎線 頴娃 역명판 「EI」(전부 대문자) → Ei, D5와 같은 꼴 전수"
+},
+{
+"id": "r11-f1-d6-fubasami",
+"round": 11,
+"cause": "r11-f1-D6",
+"kind": "search",
+"node": "n_fubasami",
+"text": "文挟",
+"basis": "11회차 1차 전수 점검(2026-12-14) JR東日本 공식·N02 文挟(이체자 挾/挟): 같은 자리 N02 이름이 이체자 한 글자만 다르면 찾기 별칭(gen_source)"
+},
+{
+"id": "r11-f1-d6-kogomedori",
+"round": 11,
+"cause": "r11-f1-D6",
+"kind": "search",
+"node": "n_kogomedori",
+"text": "小篭通",
+"basis": "11회차 1차 전수 점검(2026-12-14) とさでん交通 공식·N02 小篭通(籠/篭): 같은 자리 N02 이름이 이체자 한 글자만 다르면 찾기 별칭(gen_source)"
+},
+{
+"id": "r11-f1-d6-esojima",
+"round": 11,
+"cause": "r11-f1-D6",
+"kind": "search",
+"node": "n_esojima",
+"text": "江曾島",
+"basis": "11회차 1차 전수 점검(2026-12-14) N02 江曾島(曽/曾): 같은 자리 N02 이름이 이체자 한 글자만 다르면 찾기 별칭(gen_source)"
+},
+{
+"id": "r11-f1-d6-shimo_gion",
+"round": 11,
+"cause": "r11-f1-D6",
+"kind": "search",
+"node": "n_shimo_gion",
+"text": "下祗園",
+"basis": "11회차 1차 전수 점검(2026-12-14) N02 下祗園(祇/祗): 같은 자리 N02 이름이 이체자 한 글자만 다르면 찾기 별칭(gen_source)"
+},
+{
+"id": "r11-f1-d6-uguisunomori",
+"round": 11,
+"cause": "r11-f1-D6",
+"kind": "search",
+"node": "n_uguisunomori",
+"text": "鴬の森",
+"basis": "11회차 1차 전수 점검(2026-12-14) N02 鴬の森(鶯/鴬): 같은 자리 N02 이름이 이체자 한 글자만 다르면 찾기 별칭(gen_source)"
+},
+{
+"id": "r11-f1-d6-youkan",
+"round": 11,
+"cause": "r11-f1-D6",
+"kind": "search",
+"node": "n_youkan",
+"text": "遥堪",
+"basis": "11회차 1차 전수 점검(2026-12-14) N02 遥堪(遙/遥): 같은 자리 N02 이름이 이체자 한 글자만 다르면 찾기 별칭(gen_source)"
+},
+{
+"id": "r11-f1-d7-abt_ichishiro",
+"round": 11,
+"cause": "r11-f1-D7",
+"kind": "endgap",
+"node": "n_abt_ichishiro",
+"e1": ["n_kawaneichishiro", "n_abt_ichishiro"],
+"e2": ["n_abt_ichishiro", "n_nagashima_dam"],
+"basis": "11회차 1차 전수 점검(2026-12-14) z14 타일에서 같은 노선 끝이 1 m 넘게 벌어졌던 곳. 두 칸 끝이 한 점(gen_geometry 3d 마지막 끝 맞추기: 보정 행 안내로 받은 지리원 칸·원본 노선이 다른 지금 같은 노선 칸·보정 행 선형 끝)"
+},
+{
+"id": "r11-f1-d7-doai",
+"round": 11,
+"cause": "r11-f1-D7",
+"kind": "endgap",
+"node": "n_doai",
+"e1": ["n_yubiso_old", "n_doai"],
+"e2": ["n_doai", "n_tsuchitaru"],
+"basis": "11회차 1차 전수 점검(2026-12-14) z14 타일에서 같은 노선 끝이 1 m 넘게 벌어졌던 곳. 두 칸 끝이 한 점(gen_geometry 3d 마지막 끝 맞추기: 보정 행 안내로 받은 지리원 칸·원본 노선이 다른 지금 같은 노선 칸·보정 행 선형 끝)"
+},
+{
+"id": "r11-f1-d7-miidera",
+"round": 11,
+"cause": "r11-f1-D7",
+"kind": "endgap",
+"node": "n_miidera",
+"e1": ["n_biwako_hamaotsu", "n_miidera"],
+"e2": ["n_miidera", "n_bessho_keihan"],
+"basis": "11회차 1차 전수 점검(2026-12-14) z14 타일에서 같은 노선 끝이 1 m 넘게 벌어졌던 곳. 두 칸 끝이 한 점(gen_geometry 3d 마지막 끝 맞추기: 보정 행 안내로 받은 지리원 칸·원본 노선이 다른 지금 같은 노선 칸·보정 행 선형 끝)"
+},
+{
+"id": "r11-f1-d7-nishi_rubeshibe",
+"round": 11,
+"cause": "r11-f1-D7",
+"kind": "endgap",
+"node": "n_nishi_rubeshibe",
+"e1": ["n_kanehana", "n_nishi_rubeshibe"],
+"e2": ["n_nishi_rubeshibe", "n_rubeshibe"],
+"basis": "11회차 1차 전수 점검(2026-12-14) z14 타일에서 같은 노선 끝이 1 m 넘게 벌어졌던 곳. 두 칸 끝이 한 점(gen_geometry 3d 마지막 끝 맞추기: 보정 행 안내로 받은 지리원 칸·원본 노선이 다른 지금 같은 노선 칸·보정 행 선형 끝)"
+},
+{
+"id": "r11-f1-d7-okuizumi",
+"round": 11,
+"cause": "r11-f1-D7",
+"kind": "endgap",
+"node": "n_okuizumi",
+"e1": ["n_kawane_koyama", "n_okuizumi"],
+"e2": ["n_okuizumi", "n_kawaneichishiro"],
+"basis": "11회차 1차 전수 점검(2026-12-14) z14 타일에서 같은 노선 끝이 1 m 넘게 벌어졌던 곳. 두 칸 끝이 한 점(gen_geometry 3d 마지막 끝 맞추기: 보정 행 안내로 받은 지리원 칸·원본 노선이 다른 지금 같은 노선 칸·보정 행 선형 끝)"
+},
+{
+"id": "r11-f1-d7-sekigahara",
+"round": 11,
+"cause": "r11-f1-D7",
+"kind": "endgap",
+"node": "n_sekigahara",
+"e1": ["n_sekigahara", "n_kashiwabara"],
+"e2": ["n_shintarui", "n_sekigahara"],
+"basis": "11회차 1차 전수 점검(2026-12-14) z14 타일에서 같은 노선 끝이 1 m 넘게 벌어졌던 곳. 두 칸 끝이 한 점(gen_geometry 3d 마지막 끝 맞추기: 보정 행 안내로 받은 지리원 칸·원본 노선이 다른 지금 같은 노선 칸·보정 행 선형 끝)"
+},
+{
+"id": "r11-f1-d7-ogaki",
+"round": 11,
+"cause": "r11-f1-D7",
+"kind": "endgap",
+"node": "n_ogaki",
+"e1": ["n_ogaki", "n_arao_tokaido_main"],
+"e2": ["n_ogaki", "n_shintarui"],
+"basis": "11회차 1차 전수 점검(2026-12-14) z14 타일에서 같은 노선 끝이 1 m 넘게 벌어졌던 곳. 두 칸 끝이 한 점(gen_geometry 3d 마지막 끝 맞추기: 보정 행 안내로 받은 지리원 칸·원본 노선이 다른 지금 같은 노선 칸·보정 행 선형 끝)"
+},
+{
+"id": "r11-f1-d7-fuki",
+"round": 11,
+"cause": "r11-f1-D7",
+"kind": "endgap",
+"node": "n_fuki",
+"e1": ["n_chita_taketoyo", "n_fuki"],
+"e2": ["n_fuki", "n_shikainami"],
+"basis": "11회차 1차 전수 점검(2026-12-14) z14 타일에서 같은 노선 끝이 1 m 넘게 벌어졌던 곳. 두 칸 끝이 한 점(gen_geometry 3d 마지막 끝 맞추기: 보정 행 안내로 받은 지리원 칸·원본 노선이 다른 지금 같은 노선 칸·보정 행 선형 끝)"
+},
+{
+"id": "r11-f1-d7-fudai",
+"round": 11,
+"cause": "r11-f1-D7",
+"kind": "endgap",
+"node": "n_fudai",
+"e1": ["n_fudai", "n_shiraikaigan"],
+"e2": ["n_tanohata", "n_fudai"],
+"basis": "11회차 1차 전수 점검(2026-12-14) z14 타일에서 같은 노선 끝이 1 m 넘게 벌어졌던 곳. 두 칸 끝이 한 점(gen_geometry 3d 마지막 끝 맞추기: 보정 행 안내로 받은 지리원 칸·원본 노선이 다른 지금 같은 노선 칸·보정 행 선형 끝)"
+},
+{
+"id": "r11-f1-d7-shin_toyota",
+"round": 11,
+"cause": "r11-f1-D7",
+"kind": "endgap",
+"node": "n_shin_toyota",
+"e1": ["n_shin_uwagoromo", "n_shin_toyota"],
+"e2": ["n_shin_toyota", "n_aikan_umetsubo"],
+"basis": "11회차 1차 전수 점검(2026-12-14) z14 타일에서 같은 노선 끝이 1 m 넘게 벌어졌던 곳. 두 칸 끝이 한 점(gen_geometry 3d 마지막 끝 맞추기: 보정 행 안내로 받은 지리원 칸·원본 노선이 다른 지금 같은 노선 칸·보정 행 선형 끝)"
+},
+{
+"id": "r11-f1-d7-fukushimacho",
+"round": 11,
+"cause": "r11-f1-D7",
+"kind": "endgap",
+"node": "n_fukushimacho",
+"e1": ["n_nishikanonmachi", "n_fukushimacho"],
+"e2": ["n_fukushimacho", "n_hiroden_nishi_hiroshima"],
+"basis": "11회차 1차 전수 점검(2026-12-14) z14 타일에서 같은 노선 끝이 1 m 넘게 벌어졌던 곳. 두 칸 끝이 한 점(gen_geometry 3d 마지막 끝 맞추기: 보정 행 안내로 받은 지리원 칸·원본 노선이 다른 지금 같은 노선 칸·보정 행 선형 끝)"
+},
+{
+"id": "r11-f1-d7-komagome",
+"round": 11,
+"cause": "r11-f1-D7",
+"kind": "endgap",
+"node": "n_komagome",
+"e1": ["n_komagome", "n_tabata_tohoku_main"],
+"e2": ["n_komagome", "n_kami_nakazato"],
+"basis": "11회차 1차 전수 점검(2026-12-14) z14 타일에서 같은 노선 끝이 1 m 넘게 벌어졌던 곳. 두 칸 끝이 한 점(gen_geometry 3d 마지막 끝 맞추기: 보정 행 안내로 받은 지리원 칸·원본 노선이 다른 지금 같은 노선 칸·보정 행 선형 끝)"
+},
+{
+"id": "r11-f1-s1-rkana-shinonoi_line",
+"round": 11,
+"cause": "r11-f1-S1",
+"kind": "rkana",
+"route": "r_shinonoi_line",
+"kana": "しおじり～しののい",
+"basis": "11회차 1차 전수 점검(2026-12-14) 계통 이름 토막이 지금 끝 노드 이름과 다른 계통(옛 자리·옛 이름·끝 역 변경)은 그 계통 노드의 옛 이름·옛 자리 읽기로 읽기를 채움(현행 계통 이름 읽기 빈 15건)"
+},
+{
+"id": "r11-f1-s1-rkana-tenjin_omuta_line",
+"round": 11,
+"cause": "r11-f1-S1",
+"kind": "rkana",
+"route": "r_tenjin_omuta_line",
+"kana": "にしてつふくおか（てんじん）～おおむた",
+"basis": "11회차 1차 전수 점검(2026-12-14) 계통 이름 토막이 지금 끝 노드 이름과 다른 계통(옛 자리·옛 이름·끝 역 변경)은 그 계통 노드의 옛 이름·옛 자리 읽기로 읽기를 채움(현행 계통 이름 읽기 빈 15건)"
+},
+{
+"id": "r11-f1-s1-rkana-nagoya_minato_line",
+"round": 11,
+"cause": "r11-f1-S1",
+"kind": "rkana",
+"route": "r_nagoya_minato_line",
+"kana": "さんのうしんごうじょう～なごやきゅうじょうせいもんまえ",
+"basis": "11회차 1차 전수 점검(2026-12-14) 계통 이름 토막이 지금 끝 노드 이름과 다른 계통(옛 자리·옛 이름·끝 역 변경)은 그 계통 노드의 옛 이름·옛 자리 읽기로 읽기를 채움(현행 계통 이름 읽기 빈 15건)"
+},
+{
+"id": "r11-f1-s1-rkana-ashio_line_godo_ashio_sori",
+"round": 11,
+"cause": "r11-f1-S1",
+"kind": "rkana",
+"route": "r_ashio_line_godo_ashio_sori",
+"kana": "ごうど～そうり",
+"basis": "11회차 1차 전수 점검(2026-12-14) 계통 이름 토막이 지금 끝 노드 이름과 다른 계통(옛 자리·옛 이름·끝 역 변경)은 그 계통 노드의 옛 이름·옛 자리 읽기로 읽기를 채움(현행 계통 이름 읽기 빈 15건)"
+}
 ]
 }
