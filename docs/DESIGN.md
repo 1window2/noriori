@@ -290,7 +290,7 @@ data/source/       사람이 소유하는 원본 (§2.10)
 ```
 events + 뼈대  ──컴파일──▶  유효 기간·귀속·상태 (master.sqlite)
 km             ──────────▶  거리 테이블 (master.sqlite)
-positions + geometry/n02·n02_legacy·n05 ─▶  rail.pmtiles (지도 전용)
+positions + geometry/n02·n02_legacy·n05·gsi ─▶  rail.pmtiles (지도 전용)
 geometry/osm   ──────────▶  rail-osm.pmtiles (지도 전용, ODbL)
 names + aliases ─────────▶  names.sqlite (표시 이름·별칭·검색 색인, 공개 노드만)
 ```
@@ -746,7 +746,7 @@ redirect는 **읽을 때만** 적용하고 사용자 기록의 원본 ID를 다�
 | `master.sqlite` | 노드, 선로, 이벤트 컴파일 결과, km, 계통, 표시 링크, 분모 단위 | CC BY-SA 4.0. 단, 출처가 N05인 좌표(`node_position.source` = `n05`)와 N05에서 만든 승강장 표(`platform`·`station_hub`·`station_platform`)는 国土数値情報 이용 조건(非商用). 행 목록은 `data/NOTICE.md` |
 | `names.sqlite` | 표시 이름, 별칭, ja·ko·en·가나 검색 색인. 앱이 ATTACH로 합침 | CC BY-SA 4.0. 표기는 사실 정보로 취급하고 행마다 출처를 둠 |
 | `base.pmtiles` | 일본 윤곽과 도도부현 경계 (앱에 내장, 약 1.9MB) | 국토수치정보 N03을 가공. 출처 표시 |
-| `rail.pmtiles` | 철도 선형과 역 점 | `edge` 레이어는 선형 출처별 조건: N02 2020·2024판 CC BY 4.0, N02 2005·2008·2015판 国土数値情報 이용 조건(商用可), N05 2024판 国土数値情報 이용 조건(非商用). `station` 레이어는 CC BY-SA 4.0이고 출처가 N05인 점만 非商用. `hubnode`·`platform`·`spoke` 레이어(§7.5)는 N05에서 만들어 非商用 |
+| `rail.pmtiles` | 철도 선형과 역 점 | `edge` 레이어는 선형 출처별 조건: N02 2020·2024판 CC BY 4.0, N02 2005·2008·2015판 国土数値情報 이용 조건(商用可), N05 2024판 国土数値情報 이용 조건(非商用), 국토지리원 최적화 벡터 타일 철도 중심선(`gsi.yaml`) 国土地理院コンテンツ利用規約(PDL1.0, 출처·가공 표시). 타일 출처 표시(`-A`)에 N02와 지리원 가공 표시를 함께 적는다. OSM 좌표는 하나도 들어가지 않는다(`gen_tiles` 가드가 멈춤). `station` 레이어는 CC BY-SA 4.0이고 출처가 N05인 점만 非商用. `hubnode`·`platform`·`spoke` 레이어(§7.5)는 N05에서 만들어 非商用 |
 | `rail-osm.pmtiles` | OSM 선형(폐선과 현행 일부. 현행은 루프선, 여객열차가 다니는 화물선 계열 별선(`extra`), N02 판 이후의 새 구간)과 그 선에 맞춘 역 점·표식. 앱에 항상 들어감 | ODbL 1.0. 역 이름과 연도는 사실 정보로 취급 |
 | `glyph-*.pbf` | 지도 역 이름의 글리프 (한자·가나·한글) | SIL OFL 1.1 (Noto Sans, Noto Sans CJK) |
 | `manifest.json`, `manifest.json.sig` | 판, 스키마, 최소 앱 버전, 파일별 해시. 서명은 별도 파일(ed25519, `tools/sign_manifest.py`, 앱은 서명이 있으면 내장 공개 키 둘로 확인하고 맞지 않으면 그 판을 쓰지 않음, 2026-11-28). 최소 앱 버전은 미구현 | — |
@@ -761,6 +761,7 @@ redirect는 **읽을 때만** 적용하고 사용자 기록의 원본 ID를 다�
 | `n02.yaml` | N02 2020·2024판 | `rail.pmtiles` |
 | `n02_legacy.yaml` | N02 2005·2008·2015판 | `rail.pmtiles` |
 | `n05.yaml` | N05 2024판. N02와 OSM으로 못 찾은 폐선 구간만 | `rail.pmtiles` |
+| `gsi.yaml` | 국토지리원 최적화 벡터 타일(optimal_bvmap-v1 z16) 철도 중심선(RailCL), 2026-12-14 수집. 받은 타일이 덮는 현행 N02 구간 가운데 대응이 맞은 것만 | `rail.pmtiles` |
 | `osm.yaml` | OpenStreetMap | `rail-osm.pmtiles`만 |
 
 | 순서 | 선형을 찾는 곳 (`tools/gen_geometry.py`) |
@@ -768,6 +769,7 @@ redirect는 **읽을 때만** 적용하고 사용자 기록의 원본 ID를 다�
 | 1 | N02 최신판부터 옛 판 순서 (2024 → 2020 → 2015 → 2008 → 2005) |
 | 2 | OSM |
 | 3 | N05. 앞에서 선형을 못 찾았거나, 찾은 선형의 끝이 역에서 300m 넘게 떨어진 폐선 구간. 같은 이름 노선의 조각 중 폐지 직전 기간의 것만 씀 |
+| 4 | 국토지리원 RailCL (`tools/gsi_match.py`, 11회차 2026-12-14). 받은 타일이 덮는 현행 N02 구간을 N02 둘레 60 m 띠 안의 RailCL 최단 경로로 바꾼다(평행 선로는 N02까지 평균 거리로 가름). N02와 하우스도르프 60 m 이내, RailCL 덮음 90 % 이상, 영업 km 엄격 맞음, 신칸센 직선 대비 규칙을 모두 채울 때만 받고, 하나라도 어긋나면 그 칸 전체를 N02로 둔다(한 칸 안에서 섞지 않음). 이웃 끝 맞추기에서는 N02와 한 계열이다 |
 
 | 필드 | 뜻 |
 |---|---|

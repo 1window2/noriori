@@ -277,16 +277,12 @@ def _auto_plat():
     nl_=collections.defaultdict(set)
     for s_ in stops:
         if s_['is_stop'] and s_['valid_to']=='ongoing':nl_[s_['node_id']].add(routes[s_['route_id']]['line'])
-    out_={}
+    out_={};term_={}
     for n_,ls_ in sorted(nl_.items()):
-        if len(ls_)<2 or n_ in PLAT or n_ not in pos_ or n_ not in nodes:continue
+        if len(ls_)<2 or n_ not in pos_ or n_ not in nodes:continue
         o_=pos_[n_];cx_=math.cos(math.radians(o_[0]))
         def xy_(lon_,lat_):return ((lon_-o_[1])*111.32*cx_,(lat_-o_[0])*110.57)
-        per_={}
-        # 노선 순서를 정해 두어야 빌드마다 행 순서가 같다(집합 순서는 실행마다 다름, 13회차 깨끗한 CI 대조)
-        for l_ in sorted(ls_):
-            es_=[e_['id'] for e_ in adj[n_] if l_ in cur_[e_['id']] and e_['id'] in geo_]
-            if len(es_)<2:continue
+        def near_(es_):
             best_=None
             for e_ in es_:
                 pts_=[xy_(*c_) for c_ in geo_[e_]]
@@ -295,14 +291,52 @@ def _auto_plat():
                     t_=0 if L_==0 else max(0,min(1,(-ax_*dx_-ay_*dy_)/L_));qx_,qy_=ax_+t_*dx_,ay_+t_*dy_
                     d_=math.hypot(qx_,qy_)
                     if best_ is None or d_<best_[0]:best_=(d_,qx_,qy_)
-            per_[l_]=best_
+            return best_
+        per_={};tm_={}
+        # 노선 순서를 정해 두어야 빌드마다 행 순서가 같다(집합 순서는 실행마다 다름, 13회차 깨끗한 CI 대조)
+        for l_ in sorted(ls_):
+            es_=[e_['id'] for e_ in adj[n_] if l_ in cur_[e_['id']] and e_['id'] in geo_]
+            if len(es_)>=2:
+                if n_ not in PLAT:per_[l_]=near_(es_)
+                continue
+            # 그 노선이 이 역에서 끝나는데(지금 칸 하나) 선 끝이 역 점 옆을 지나쳐 직각으로 꺾여 닿으면(선 끝 50 m의 진행 방향과 선 끝→역 점이 45도 넘게 벌어짐)
+            # 역 점까지 곧게 이은 선이 선로를 가로지른다(종착 승강장이 본선 옆에 따로 있는 역). 역 점에서 30 m 넘게 떨어진 경우 그 칸 위 가장 가까운 점을 그 노선 승강장으로 둔다
+            if len(es_)!=1:continue
+            e_=es_[0];ed_=edges[e_]
+            if ed_['a']==ed_['b'] or n_ not in (ed_['a'],ed_['b']):continue
+            pts_=[xy_(*c_) for c_ in geo_[e_]]
+            if ed_['a']==n_:pts_=pts_[::-1]
+            if len(pts_)<2:continue
+            # 선 끝에서 50 m 거슬러 간 점
+            end_=pts_[-1];acc_=0.0;back_=pts_[0]
+            for i_ in range(len(pts_)-1,0,-1):
+                sl_=math.hypot(pts_[i_][0]-pts_[i_-1][0],pts_[i_][1]-pts_[i_-1][1])
+                if acc_+sl_>=0.05:
+                    f_=(0.05-acc_)/sl_ if sl_ else 0;back_=(pts_[i_][0]+(pts_[i_-1][0]-pts_[i_][0])*f_,pts_[i_][1]+(pts_[i_-1][1]-pts_[i_][1])*f_);break
+                acc_+=sl_
+            ux_,uy_=end_[0]-back_[0],end_[1]-back_[1];vx_,vy_=-end_[0],-end_[1]
+            nn_=math.hypot(ux_,uy_)*math.hypot(vx_,vy_)
+            if nn_==0:continue
+            ang_=math.degrees(math.acos(max(-1,min(1,(ux_*vx_+uy_*vy_)/nn_))))
+            b_=near_([e_])
+            if b_ and b_[0]>0.03 and ang_>45:tm_[l_]=b_
         far_={l_:v_ for l_,v_ in per_.items() if v_ and v_[0]>0.03}
-        if not far_:continue
-        out_[n_]=dict(node=n_,lat=o_[0],lon=o_[1],source='auto_line_projection',lines={l_:(round(o_[0]+v_[2]/110.57,6),round(o_[1]+v_[1]/(111.32*cx_),6)) for l_,v_ in far_.items()})
-    return out_
-AUTO_PLAT=_auto_plat()
+        ll_=lambda v_:(round(o_[0]+v_[2]/110.57,6),round(o_[1]+v_[1]/(111.32*cx_),6))
+        if n_ in PLAT:
+            # 손·N02 승강장 행이 있는 역(新山口)은 그 행을 그대로 두고 자리가 없는 종착 노선만 더한다
+            miss_={l_:v_ for l_,v_ in tm_.items() if l_ not in (PLAT[n_].get('lines') or {})}
+            if miss_:term_[n_]={l_:ll_(v_) for l_,v_ in miss_.items()}
+            continue
+        if not far_ and not tm_:continue
+        out_[n_]=dict(node=n_,lat=o_[0],lon=o_[1],source='auto_line_projection' if far_ else 'auto_line_terminal',lines={l_:ll_(v_) for l_,v_ in {**far_,**tm_}.items()})
+        if tm_:term_[n_]={l_:ll_(v_) for l_,v_ in tm_.items()}
+    return out_,term_
+AUTO_PLAT,AUTO_TERM=_auto_plat()
+for n_,v_ in AUTO_TERM.items():
+    if n_ in PLAT:PLAT[n_]=dict(PLAT[n_],lines={**(PLAT[n_].get('lines') or {}),**v_})
 PLAT.update(AUTO_PLAT)
 print('노선별 승강장 자동(공용 노드, 선형 투영)',len(AUTO_PLAT),sorted(AUTO_PLAT)[:80])
+print('종착 노선 승강장 자동(auto_line_terminal)',sum(len(v_) for v_ in AUTO_TERM.values()),sorted((n_,l_) for n_,v_ in AUTO_TERM.items() for l_ in v_))
 t('platform',['node_id','lat','lon','source'],[(n,x['lat'],x['lon'],x.get('source')) for n,x in sorted(PLAT.items())])
 def _layout():
     # 역 단위: hub와 같은 역 묶음을 이은 연결 성분

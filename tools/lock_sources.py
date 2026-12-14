@@ -9,7 +9,8 @@ WIKI='https://ja.wikipedia.org/w/api.php'
 SD='https://github.com/Seo-4d696b75/station_database'
 NAMU='https://huggingface.co/datasets/heegyu/namuwiki'
 # 스냅샷이 아니라 도구가 만든 파일. 받은 날이 없다
-MADE={'n02/stations_2024.json':'tools/n02_stations.py','stationdb/old_lines.json':'tools/gen_old.py','n05/lines.json':'tools/gen_n05.py'}
+MADE={'n02/stations_2024.json':'tools/n02_stations.py','stationdb/old_lines.json':'tools/gen_old.py','n05/lines.json':'tools/gen_n05.py',
+      'gsi/optimal_bvmap-v1/railcl.geojsonl':'tools/gsi_railcl.py'}
 FIXED={'noritsubushi/lines.json':'https://www.noritsubushi.org/','wikidata/stations.json':'https://query.wikidata.org/sparql',
        'wiki/kana.json':WIKI,'wiki/station.json':WIKI,'wiki/titles.txt':WIKI,'wiki/titles2.txt':WIKI,'wiki/titles3.txt':WIKI,'wiki/old_titles.json':WIKI}
 def url_of(rel):
@@ -22,6 +23,8 @@ def url_of(rel):
         y=os.path.basename(rel).split('_')[0]
         return f'https://nlftp.mlit.go.jp/ksj/gml/data/{y[:3]}/{y}/{os.path.basename(rel)}'
     if rel.startswith('namuwiki/'):return NAMU
+    # 지리원 최적화 벡터 타일: 받은 z16 타일 목록(타일마다 sha256). 타일 묶음 자체는 저장소 밖에 둔다 (tools/gsi_railcl.py)
+    if rel.startswith('gsi/optimal_bvmap-v1/'):return 'https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/{z}/{x}/{y}.pbf'
     if rel.startswith('wiki/'):
         r=json.load(gzip.open(os.path.join(IMP,rel),'rt',encoding='utf-8'))
         if r.get('title') and r.get('revid'):return f"https://ja.wikipedia.org/w/index.php?title={urllib.parse.quote(r['title'])}&oldid={r['revid']}"

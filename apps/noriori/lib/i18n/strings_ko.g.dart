@@ -2226,14 +2226,14 @@ class Translations$sources$gsi$ko {
 
 	// Translations
 
-	/// ko: '国土地理院 ベクトルタイル'
-	String get name => '国土地理院 ベクトルタイル';
+	/// ko: '国土地理院 ベクトルタイル・最適化ベクトルタイル'
+	String get name => '国土地理院 ベクトルタイル・最適化ベクトルタイル';
 
-	/// ko: '田端信号場 일대 선로 모양 일부'
-	String get use => '田端信号場 일대 선로 모양 일부';
+	/// ko: '대도시권 현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부'
+	String get use => '대도시권 현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부';
 
-	/// ko: '国土地理院コンテンツ利用規約 (CC BY 4.0 호환). 出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成'
-	String get terms => '国土地理院コンテンツ利用規約 (CC BY 4.0 호환). 出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成';
+	/// ko: '国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成'
+	String get terms => '国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成';
 }
 
 // Path: sources.stationDatabase
@@ -2803,9 +2803,9 @@ extension on Translations {
 			'sources.n03.name' => '국토수치정보 행정구역 (N03)',
 			'sources.n03.use' => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
-			'sources.gsi.name' => '国土地理院 ベクトルタイル',
-			'sources.gsi.use' => '田端信号場 일대 선로 모양 일부',
-			'sources.gsi.terms' => '国土地理院コンテンツ利用規約 (CC BY 4.0 호환). 出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成',
+			'sources.gsi.name' => '国土地理院 ベクトルタイル・最適化ベクトルタイル',
+			'sources.gsi.use' => '대도시권 현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부',
+			'sources.gsi.terms' => '国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成',
 			'sources.stationDatabase.name' => 'station_database',
 			'sources.stationDatabase.use' => '역 목록과 좌표',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',

@@ -75,12 +75,15 @@ LICENSE='''# 선형의 이용 조건
 | `n02.yaml` | 国土数値情報 鉄道データ (N02) 2020·2024판 | CC BY 4.0 |
 | `n02_legacy.yaml` | 国土数値情報 鉄道データ (N02) 2005·2008·2015판 | 国土数値情報 이용 조건 (商用可). CC BY 4.0 아님 |
 | `n05.yaml` | 国土数値情報 鉄道時系列データ (N05) 2024판. 폐선 구간 중 N02와 OSM에 없는 것만 | 国土数値情報 이용 조건 (非商用). CC BY 4.0 아님 |
+| `gsi.yaml` | 国土地理院最適化ベクトルタイル (optimal_bvmap-v1, z16) 鉄道中心線(RailCL), 2026-12-14 수집. 9개 대도시권과 역 10곳 둘레의 현행 구간만 | 国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0), 출처 표시 |
 | `osm.yaml` | OpenStreetMap | Open Database License (ODbL) 1.0 |
 | `data/overrides/source_patch/geometry/` 중 출처 `gsi` 행 | 国土地理院 ベクトルタイル 鉄道中心線 (experimental_railcl, 2026-11 수집) | 国土地理院コンテンツ利用規約 (CC BY 4.0 호환, 출처 표시) |
 
 N02 표시: 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。
 
 지리원 표시: 出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成。田端信号場 일대 3칸(5회차 2026-11-24)에만 쓴다.
+
+지리원 최적화 벡터 타일 표시(`gsi.yaml`): 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。타일 주소는 `https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/{z}/{x}/{y}.pbf`이고, 받은 타일 목록의 sha256은 `data/sources.lock`에 있다. 가공한 선형을 국토지리원이 만든 것처럼 공표하지 않는다(이 선형은 국토지리원이 만든 것이 아니다).
 
 N05 표시: 「国土数値情報（鉄道時系列データ）」（国土交通省）（https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html）を加工して作成。このデータは国土交通省が作成したものではありません。비상업 목적으로만 씁니다. 공간 오차는 수백 m, 시간 오차는 1~5년일 수 있습니다.
 
@@ -801,7 +804,52 @@ if source_on('n05'):
         c['plat']='';rows[e['id']]=row(e['id'],c,c['path']);st['N05-24']+=1
         meta[e['id']]=dict(L=c['L'],own=round(c['own'],2),gap=round(c['gap'],2),src='n05',lvl=c['lvl'])
     DATA.pop('n05',None);GRID.pop('n05',None)
+# 2c. 국토지리원 최적화 벡터 타일의 철도 중심선(RailCL). 받아 둔 타일이 덮는 현행 N02 칸만 RailCL 경로로 바꾼다(tools/gsi_match.py).
+# 띠 60 m·하우스도르프 60 m·덮음 90 %·영업 km 엄격 맞음 가운데 하나라도 어긋나면 그 칸 전체를 N02로 둔다. 한 칸 안에서 N02와 섞지 않는다.
+# 노선 종류별로 쓰는 RailCL 종류: JR은 JR, 사철·모노레일·신교통은 JR以外·地下鉄, 지하철은 地下鉄·JR以外, 노면은 路面·JR以外.
+# 넓혀 보아도(JR에 地下鉄, 사철에 JR) 받는 칸이 1개만 늘어 좁은 쪽을 쓴다 (11회차 2026-12-14). 타일 묶음은 tools/gsi_railcl.py가 data/imports에 푼다
+GSI_TAG='GSI-RailCL-2026-12-14'
+def gsi_codes(t):
+    s=set()
+    for x in t:
+        l=lines[x];ty=l.get('type')
+        if l.get('family')=='jr':s.add('JR')
+        elif ty=='subway':s|={'地下鉄','JR以外'}
+        elif ty=='tram':s|={'路面','JR以外'}
+        elif ty in ('rail','monorail','agt'):s|={'JR以外','地下鉄'}
+    return s
+def gsi_spike(c):
+    for a,b,q in zip(c,c[1:],c[2:]):
+        if seglen(a,b)>.05 and seglen(b,q)>.05:
+            cs=math.cos(math.radians(b[1]));u=((a[0]-b[0])*cs,a[1]-b[1]);v=((q[0]-b[0])*cs,q[1]-b[1])
+            nn=math.hypot(*u)*math.hypot(*v)
+            if nn and (u[0]*v[0]+u[1]*v[1])/nn>.5:return True
+    return False
+if source_on('gsi_bvmap'):
+    import gsi_match
+    RCL=gsi_match.RailCL(os.path.join(IMP,'gsi','optimal_bvmap-v1'))
+    if RCL.ok:
+        for eid in sorted(rows):
+            r=rows[eid]
+            if eid not in CUR or not r['source'].startswith('N02-') or r.get('match')=='straight':continue
+            lt=LT(eid);cs_=gsi_codes(lt)
+            if not cs_:st['gsi_nocodes']+=1;continue
+            p_,info_=gsi_match.match(RCL,[tuple(x) for x in r['coords']],cs_,km.get(eid),is_shin(lt))
+            if not p_:
+                if info_!='tiles':st['gsi_fallback_'+info_]+=1
+                continue
+            # 끝 부근에서 갈라지는 선로를 갔다 돌아오는 꺾임을 지우고, 줄인 뒤의 선으로 선형 검사(check_geometry)와 같은 기준을 다시 본다.
+            # 영업 km 맞음은 이웃 끝 맞추기로 길이가 조금 바뀌어도 넘지 않게 20 m 여유를 두고, 50 m 넘는 두 다리가 60도 안으로 꺾이면(되돌아감) 받지 않는다
+            cc_=simplify(despike(list(p_)),SIMPLIFY_M);L_=pathlen(cc_);k_=km.get(eid)
+            if k_ and not (max(.8*k_-.2,.4*k_)+.02<=L_<=1.2*k_+.2-.02):st['gsi_fallback_fit_margin']+=1;continue
+            if gsi_spike(cc_):st['gsi_fallback_spike']+=1;continue
+            nr_=dict(edge=eid,source=GSI_TAG,coords=[[round(x,6),round(y,6)] for x,y in cc_])
+            if r.get('plat'):nr_['plat']=r['plat']
+            rows[eid]=nr_;st['gsi']+=1
+            meta.setdefault(eid,{})['gsi']=dict(L=round(info_['L'],3),L0=round(info_['L0'],3),haus=round(info_['haus'],4),cover=round(info_['cover'],3))
+    else:print('지리원 RailCL이 data/imports에 없어 건너뜁니다')
 # 3. 같은 노선의 이웃 구간 끝을 맞춘다. 끊겨 보이는 곳은 대개 끝점이 어긋난 곳이다
+# 지리원 RailCL은 N02와 한 계열로 본다(이웃 끝을 평균 자리로 모은다). OSM·N05와는 섞지 않는다
 def famil(r):return 'osm' if r['source']=='osm' else ('n05' if r['source']=='N05-24' else 'n02')
 def end_of(eid,n):return -1 if ids[eid]['b']==n else 0
 def join(L_,n):
@@ -821,11 +869,26 @@ def join(L_,n):
     mixed=len(fam)>1 and any(e in CUR for e in L_) and any(e not in CUR for e in L_)
     for e,p in zip(L_,P):
         r=rows[e];x=end_of(e,n)
-        if seglen(p,m)<1e-5 or (mixed and e in CUR):continue
-        if far<.03 and len(fam)==1 and len(r['coords'])>2:r['coords'][x]=m
+        off=seglen(p,m)
+        if off<1e-5 or (mixed and e in CUR):continue
+        # 같은 계열이고 30 m 안이면 끝 하나만 옮기지 않고 끝에서 T(100 m와 칸 길이 40 % 가운데 짧은 쪽) 안의 꼭짓점을 거리에 따라 덜 옮긴다(끝 꺾임 없이 매끈하게).
+        # 30 m 넘게 떨어지면 점을 끼우고, 30 m보다 짧은 칸은 끝만 옮긴다. 곧은 선(straight)은 그대로 둔다
+        if len(fam)==1 and off<=.03 and len(r['coords'])>=3 and r.get('match')!='straight' and pathlen(r['coords'])>=.03:
+            taper(r['coords'],x,m,p);st['join_taper']+=1
+        elif far<.03 and len(fam)==1 and len(r['coords'])>2:r['coords'][x]=m
         elif x==0:r['coords'].insert(0,m)
         else:r['coords'].append(m)
     st['joined']+=1
+def taper(c,x,m,p):
+    """끝(x=0 앞, -1 뒤)을 m으로 옮기고, 끝에서 칸을 따라 d만큼 들어간 꼭짓점은 (m-p)×(1-d/T)만큼 옮긴다"""
+    T=min(.1,.4*pathlen(c));dx,dy=m[0]-p[0],m[1]-p[1]
+    idx=list(range(len(c))) if x==0 else list(range(len(c)-1,-1,-1))
+    cum=[0.0]
+    for a,b in zip(idx,idx[1:]):cum.append(cum[-1]+seglen(c[a],c[b]))
+    for i,d in zip(idx,cum):
+        if d>=T:break
+        f=1-d/T;c[i]=[round(c[i][0]+dx*f,6),round(c[i][1]+dy*f,6)]
+    c[idx[0]]=list(m)
 for lid in sorted(byline):
     adj=byline[lid]
     for n in sorted(adj):
@@ -862,7 +925,8 @@ for key,fx in json.load(open(os.path.join(ROOT,'data','overrides','osm_manual.js
 os.makedirs(os.path.join(SRC,'geometry'),exist_ok=True)
 out=[rows[k] for k in sorted(rows)]
 # 2019년 이전 판은 CC BY 4.0이 아니라 "商用可" 조건이라 다시 허락할 수 없다. 파일을 나눠 조건을 구분한다
-dump('geometry/n02.yaml',[x for x in out if x['source'] not in LEGACY and x['source'] not in ('osm','N05-24')],'N02 선로에서 뽑은 edge별 선형. 2020·2024판 (CC BY 4.0)')
+dump('geometry/n02.yaml',[x for x in out if x['source'] not in LEGACY and x['source'] not in ('osm','N05-24',GSI_TAG)],'N02 선로에서 뽑은 edge별 선형. 2020·2024판 (CC BY 4.0)')
+dump('geometry/gsi.yaml',[x for x in out if x['source']==GSI_TAG],'国土地理院最適化ベクトルタイル 鉄道中心線(RailCL, 2026-12-14 수집)에서 뽑은 현행 구간 선형. 国土地理院コンテンツ利用規約(公共データ利用規約 第1.0版)')
 dump('geometry/n02_legacy.yaml',[x for x in out if x['source'] in LEGACY],'N02 선로에서 뽑은 edge별 선형. 2005·2008·2015판 (商用可 조건, CC BY 4.0 아님)')
 dump('geometry/n05.yaml',[x for x in out if x['source']=='N05-24'],'国土数値情報 鉄道時系列(N05) 2024판에서 뽑은 폐선 구간 선형. 非商用 조건, CC BY 4.0 아님')
 dump('geometry/osm.yaml',[x for x in out if x['source']=='osm'],'OpenStreetMap 선로에서 뽑은 edge별 선형. ODbL 1.0. master.sqlite, rail.pmtiles에 넣지 않는다')

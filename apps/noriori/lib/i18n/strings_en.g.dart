@@ -1148,9 +1148,9 @@ class _Translations$sources$gsi$en implements Translations$sources$gsi$ko {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get name => 'GSI Vector Tiles (Geospatial Information Authority of Japan)';
-	@override String get use => 'Part of the track shapes around Tabata';
-	@override String get terms => 'GSI Content Terms of Use (compatible with CC BY 4.0). 出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成';
+	@override String get name => 'GSI Vector Tiles and Optimised Vector Tiles (Geospatial Information Authority of Japan)';
+	@override String get use => 'Track shapes of current sections in major metropolitan areas, part of the track shapes around Tabata';
+	@override String get terms => 'GSI Content Terms of Use (Public Data License 1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成';
 }
 
 // Path: sources.stationDatabase
@@ -1666,9 +1666,9 @@ extension on TranslationsEn {
 			'sources.n03.name' => 'National Land Numerical Information: Administrative Zones (N03)',
 			'sources.n03.use' => 'Outline of Japan, prefecture borders, and per-prefecture distance of sections crossing them',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
-			'sources.gsi.name' => 'GSI Vector Tiles (Geospatial Information Authority of Japan)',
-			'sources.gsi.use' => 'Part of the track shapes around Tabata',
-			'sources.gsi.terms' => 'GSI Content Terms of Use (compatible with CC BY 4.0). 出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成',
+			'sources.gsi.name' => 'GSI Vector Tiles and Optimised Vector Tiles (Geospatial Information Authority of Japan)',
+			'sources.gsi.use' => 'Track shapes of current sections in major metropolitan areas, part of the track shapes around Tabata',
+			'sources.gsi.terms' => 'GSI Content Terms of Use (Public Data License 1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成',
 			'sources.stationDatabase.name' => 'station_database',
 			'sources.stationDatabase.use' => 'Station list and coordinates',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',

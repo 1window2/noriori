@@ -297,6 +297,18 @@ def judge(c):
             kd=m.execute('select kind from node where id=?',(c['freight'],)).fetchone()
             if not kd or kd[0]!='freight' or m.execute('select 1 from node_public where id=?',(c['freight'],)).fetchone():return False
         return True
+    # 11회차 ODbL 분리(mapclean): 지도 점검 build/map_audit.json으로 본다. {a, b}: 그 칸의 두 끝 역 점이 OSM 선 위에 그려지지 않았거나, 그려졌으면 그 끝을 잇지 않았다
+    # (N02·지리원·N05 선 끝에 OSM 좌표가 붙지 않음). {node, line?}: 그 승강장 점이 N02·지리원 선 위로 옮겨졌거나(line) 원래 자리다(off). OSM 선 위로는 옮기지 않는다.
+    # rail.pmtiles에 OSM 좌표가 들어가면 gen_tiles가 빌드를 멈추고, 이 사례는 그 규칙이 되돌아가지 않았는지 본다. 지도 점검이 없으면(tippecanoe 없음) 판정 자료 없음
+    if k=='mapclean':
+        p_=os.path.join(B,'map_audit.json')
+        if not os.path.exists(p_):return None
+        MA_=json.load(open(p_,encoding='utf-8'))
+        if c.get('a'):
+            es_=[e_ for e_,a_,b_ in m.execute('select id,from_node,to_node from edge') if {a_,b_}=={c['a'],c['b']}]
+            sk_={(x['edge'],x['node']) for x in MA_.get('join_osm_skipped',[])};od_=set(MA_.get('osm_drawn',[]))
+            return bool(es_) and all(n_ not in od_ or (e_,n_) in sk_ for e_ in es_ for n_ in (c['a'],c['b']))
+        return MA_.get('platform_on',{}).get(f"{c['node']}|{c.get('line') or ''}") in ('line','off')
     # 화면 전수 검사(tools/dev/screen_check.py, 9회차 X): {checks: [S.. 제목], ids}. 렌더 JSON을 읽은 결과가 이 판(master.sqlite)보다 새로울 때만 판정한다.
     # 렌더는 빌드에 들지 않아 결과가 없거나 옛 판의 것이면 판정 자료 없음이다
     if k=='screen':
