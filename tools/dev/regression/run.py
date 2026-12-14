@@ -355,6 +355,14 @@ def judge(c):
             j_=0 if a_==c['node'] else 1;p1_=TE_[e_][j_];p2_=out_[0 if j_==0 else -1]
             ok_.append(math.hypot((p1_[0]-p2_[0])*111320*math.cos(math.radians(p1_[1])),(p1_[1]-p2_[1])*110570)<=c.get('m',2.0))
         return bool(ok_) and any(ok_)
+    # 지도 타일 선 끝 바늘(11회차 독립 전수 점검 G1): {node, a, b, m?}. 그 두 노드 사이 현행 칸의 그 노드 쪽 z14 끝에서 선이 m(기본 25) m 넘게 지나쳤다
+    # 120도 넘게 꺾여 되돌아오는 바늘이 없는가. 선형 검사 결과(check_geometry.json의 tile_back·tile_end)를 읽는다. 결과가 없으면 판정 자료 없음
+    if k=='tileback':
+        p_=os.path.join(B,'check_geometry.json')
+        CG_=json.load(open(p_,encoding='utf-8')) if os.path.exists(p_) else {}
+        if not CG_.get('tile_end') or 'tile_back' not in CG_:return None
+        es_=[e_ for e_,a_,b_ in m.execute('select id,from_node,to_node from edge') if {a_,b_}=={c['a'],c['b']} and e_ in CG_['tile_end']]
+        return bool(es_) and all((CG_['tile_back'].get(f"{c['node']}|{e_}") or [0])[0]<=c.get('m',25.0) for e_ in es_)
     if k=='tilegap':
         p_=os.path.join(B,'check_geometry.json')
         TG_=json.load(open(p_,encoding='utf-8')).get('tile_gap') if os.path.exists(p_) else None

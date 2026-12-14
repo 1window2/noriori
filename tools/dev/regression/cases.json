@@ -19091,6 +19091,145 @@ null
 "service": "s_nagano_shinkansen",
 "text": "ながのゆきしんかんせん",
 "basis": "11회차 1차 동결 재계산 1차 전수 점검(2026-12-15) F3: 운행 계통 이름 89행 읽기가 비어 읽기로 못 찾음. services.json kana. 기간 붙은 옛 안내 이름 長野行新幹線의 읽기"
+},
+{
+"id": "r11-z2-g1-back-atami",
+"round": 11,
+"cause": "r11-z2-G1",
+"kind": "tileback",
+"node": "n_atami",
+"a": "n_atami",
+"b": "n_kinomiya",
+"basis": "11회차 1차 동결 재계산 독립 전수 점검(2026-12-15) G1 熱海 伊東線: z14 타일 선 끝이 139.7 m 지나쳤다 20.9 m 벌어져 172° 되돌아오는 바늘(갈고리 다듬기 25 m 한도 밖). 120° 넘게 되돌아오는 바늘은 250 m까지 투영점에서 자름(gen_tiles hook·spike)"
+},
+{
+"id": "r11-z2-g1-back-moji",
+"round": 11,
+"cause": "r11-z2-G1",
+"kind": "tileback",
+"node": "n_moji",
+"a": "n_shimonoseki",
+"b": "n_moji",
+"basis": "11회차 1차 동결 재계산 독립 전수 점검(2026-12-15) G1 門司 山陽本線: z14 타일 선 끝이 52.1 m 지나쳤다 27.0 m 벌어져 153° 되돌아오는 바늘(갈고리 다듬기 25 m 한도 밖). 120° 넘게 되돌아오는 바늘은 250 m까지 투영점에서 자름(gen_tiles hook·spike)"
+},
+{
+"id": "r11-z2-g1-back-takeo_onsen",
+"round": 11,
+"cause": "r11-z2-G1",
+"kind": "tileback",
+"node": "n_takeo_onsen",
+"a": "n_takeo_onsen",
+"b": "n_ureshino_onsen",
+"basis": "11회차 1차 동결 재계산 독립 전수 점검(2026-12-15) G1 武雄温泉 西九州新幹線: z14 타일 선 끝이 63.6 m 지나쳤다 21.0 m 벌어져 162° 되돌아오는 바늘(갈고리 다듬기 25 m 한도 밖). 120° 넘게 되돌아오는 바늘은 250 m까지 투영점에서 자름(gen_tiles hook·spike)"
+},
+{
+"id": "r11-z2-g1-back-keikyu_kamata",
+"round": 11,
+"cause": "r11-z2-G1",
+"kind": "tileback",
+"node": "n_keikyu_kamata",
+"a": "n_keikyu_kamata",
+"b": "n_kojiya",
+"basis": "11회차 1차 동결 재계산 독립 전수 점검(2026-12-15) G1 京急蒲田 空港線: z14 타일 선 끝이 63.2 m 지나쳤다 12.7 m 벌어져 169° 되돌아오는 바늘(갈고리 다듬기 25 m 한도 밖). 120° 넘게 되돌아오는 바늘은 250 m까지 투영점에서 자름(gen_tiles hook·spike)"
+},
+{
+"id": "r11-z2-g1-back-katsura",
+"round": 11,
+"cause": "r11-z2-G1",
+"kind": "tileback",
+"node": "n_katsura",
+"a": "n_katsura",
+"b": "n_kami_katsura",
+"basis": "11회차 1차 동결 재계산 독립 전수 점검(2026-12-15) G1 桂 嵐山線: z14 타일 선 끝이 139.2 m 지나쳤다 10.4 m 벌어져 174° 되돌아오는 바늘(갈고리 다듬기 25 m 한도 밖). 120° 넘게 되돌아오는 바늘은 250 m까지 투영점에서 자름(gen_tiles hook·spike)"
+},
+{
+"id": "r11-z2-g1-back-miyanojin",
+"round": 11,
+"cause": "r11-z2-G1",
+"kind": "tileback",
+"node": "n_miyanojin",
+"a": "n_miyanojin",
+"b": "n_shogunbaimae",
+"basis": "11회차 1차 동결 재계산 독립 전수 점검(2026-12-15) G1 宮の陣 甘木線: z14 타일 선 끝이 30.9 m 지나쳤다 31.2 m 벌어져 135° 되돌아오는 바늘(갈고리 다듬기 25 m 한도 밖). 120° 넘게 되돌아오는 바늘은 250 m까지 투영점에서 자름(gen_tiles hook·spike)"
+},
+{
+"id": "r11-z2-g1-back-korimoto_kagoshima_city",
+"round": 11,
+"cause": "r11-z2-G1",
+"kind": "tileback",
+"node": "n_korimoto_kagoshima_city",
+"a": "n_nakagori",
+"b": "n_korimoto_kagoshima_city",
+"basis": "11회차 1차 동결 재계산 독립 전수 점검(2026-12-15) G1 郡元 唐湊線: z14 타일 선 끝이 83.9 m 지나쳤다 19.5 m 벌어져 171° 되돌아오는 바늘(갈고리 다듬기 25 m 한도 밖). 120° 넘게 되돌아오는 바늘은 250 m까지 투영점에서 자름(gen_tiles hook·spike)"
+},
+{
+"id": "r11-z2-g1-back-shin_matsuda",
+"round": 11,
+"cause": "r11-z2-G1",
+"kind": "tileback",
+"node": "n_shin_matsuda",
+"a": "n_shin_matsuda",
+"b": "n_matsuda_odakyu",
+"basis": "11회차 1차 동결 재계산 독립 전수 점검(2026-12-15) G1 新松田 連絡線: z14 타일 선 끝이 56.9 m 지나쳤다 5.7 m 벌어져 174° 되돌아오는 바늘(갈고리 다듬기 25 m 한도 밖). 120° 넘게 되돌아오는 바늘은 250 m까지 투영점에서 자름(gen_tiles hook·spike)"
+},
+{
+"id": "r11-z2-g1-back-kishinosato_tamade",
+"round": 11,
+"cause": "r11-z2-G1",
+"kind": "tileback",
+"node": "n_kishinosato_tamade",
+"a": "n_kishinosato_tamade",
+"b": "n_tezukayama",
+"basis": "11회차 1차 동결 재계산 독립 전수 점검(2026-12-15) G1 岸里玉出 高野線: z14 타일 선 끝이 215.2 m 지나쳤다 175.1 m 벌어져 137° 되돌아오는 바늘(갈고리 다듬기 25 m 한도 밖). 원본 선형이 역 점에서 시작해 역을 지나쳐 갔다 되돌아옴(바늘 감사가 함께 찾음). 120° 넘게 되돌아오는 바늘은 250 m까지 투영점에서 자름(gen_tiles hook·spike)"
+},
+{
+"id": "r11-z2-g1-back-cosmosquare",
+"round": 11,
+"cause": "r11-z2-G1",
+"kind": "tileback",
+"node": "n_cosmosquare",
+"a": "n_cosmosquare",
+"b": "n_osakako",
+"basis": "11회차 1차 동결 재계산 독립 전수 점검(2026-12-15) G1 コスモスクエア 中央線: z14 타일 선 끝이 35.4 m 지나쳤다 21.7 m 벌어져 148° 되돌아오는 바늘(갈고리 다듬기 25 m 한도 밖). 원본 선형이 역 점에서 시작해 역을 지나쳐 갔다 되돌아옴(바늘 감사가 함께 찾음). 120° 넘게 되돌아오는 바늘은 250 m까지 투영점에서 자름(gen_tiles hook·spike)"
+},
+{
+"id": "r11-z2-g2-esta-main",
+"round": 11,
+"cause": "r11-z2-G2",
+"kind": "reverse",
+"route": "r_tramway_main_line",
+"node": "n_dentetsu_toyama_station_esta_mae",
+"other_line": "l_tramway_branch_line",
+"day": "2026-11-20",
+"next": "n_shintomicho_toyama_chiho",
+"reverse": false,
+"basis": "11회차 1차 동결 재계산 독립 전수 점검(2026-12-15) G2 電鉄富山駅・エスタ前: 本線↔支線은 곧게 지나가는 이어짐(선형 각 179°). 컴파일 선형 방향(c3_links _orient·gde)이 노드 좌표에 가까운 끝으로 칸 방향을 정해 支線 칸 방향이 뒤집혀 1°로 재어 스위치백 표식이 붙었음. 칸 앞·뒤 차례로 정함"
+},
+{
+"id": "r11-z2-g2-esta-main-1960",
+"round": 11,
+"cause": "r11-z2-G2",
+"kind": "reverse",
+"route": "r_tramway_main_line",
+"node": "n_dentetsu_toyama_station_esta_mae",
+"other_line": "l_tramway_branch_line",
+"day": "1960-06-01",
+"next": "n_shintomicho_toyama_chiho",
+"reverse": false,
+"basis": "11회차 1차 동결 재계산 독립 전수 점검(2026-12-15) G2 電鉄富山駅・エスタ前: 本線↔支線은 곧게 지나가는 이어짐(선형 각 179°). 컴파일 선형 방향(c3_links _orient·gde)이 노드 좌표에 가까운 끝으로 칸 방향을 정해 支線 칸 방향이 뒤집혀 1°로 재어 스위치백 표식이 붙었음. 칸 앞·뒤 차례로 정함 (1973-03-31 전 토막)"
+},
+{
+"id": "r11-z2-g2-esta-branch",
+"round": 11,
+"cause": "r11-z2-G2",
+"kind": "reverse",
+"route": "r_tramway_branch_line",
+"node": "n_dentetsu_toyama_station_esta_mae",
+"other_line": "l_tramway_main_line",
+"day": "2026-11-20",
+"next": "n_chitetsu_building_mae",
+"reverse": false,
+"basis": "11회차 1차 동결 재계산 독립 전수 점검(2026-12-15) G2 電鉄富山駅・エスタ前: 本線↔支線은 곧게 지나가는 이어짐(선형 각 179°). 컴파일 선형 방향(c3_links _orient·gde)이 노드 좌표에 가까운 끝으로 칸 방향을 정해 支線 칸 방향이 뒤집혀 1°로 재어 스위치백 표식이 붙었음. 칸 앞·뒤 차례로 정함 (같은 이음 반대 방향)"
 }
 ]
 }

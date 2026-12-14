@@ -130,6 +130,7 @@ TEND=collections.defaultdict(list)   # 칸 번호 -> 조각 끝 [(경위도, 타
 TILE_END={}  # 현행 칸 -> z14 타일 [앞 노드 쪽 끝, 뒤 노드 쪽 끝] (경위도)
 TILE_GAP={}  # 「노드|칸|상대 칸」 -> 그 칸의 그 노드 쪽 z14 끝이 상대 칸 z14 선에서 떨어진 거리(m). 회귀 대조(tilegap)가 읽는다
 TILE_KM={}   # 현행 칸 -> z14 타일에서 잰 길이(km). 회귀 대조(tilelen)가 읽는다
+TILE_BACK={} # 「노드|칸」 -> z14 타일 선 끝 바늘 [지나친 길이 m, 벌어짐 m, 꺾인 각]. 회귀 대조(tileback)가 읽는다
 _tf=[os.path.join(BUILD,x) for x in ('rail.pmtiles','rail-osm.pmtiles')]
 if os.path.exists(_tf[0]):
     import pmtiles,mvt
@@ -212,7 +213,53 @@ if os.path.exists(_tf[0]):
     for e_ in sorted(_CL):
         if e_ not in _TE and _MN.get(e_) in TPC:_TE[e_]=_tends(e_)
         if _TE.get(e_):TILE_END[e_]=[[round(v_,7) for v_ in p_] for p_ in _TE[e_]]
-else:print('rail.pmtiles가 없어 타일 검사(tile·tile_len·tile_gap)를 건너뜁니다')
+    # 지도 타일 선 끝 바늘 (11회차 독립 전수 점검 G1). 선 끝을 역 점에 이을 때 선이 역 점을 지나쳐 더 나간 뒤 역 점으로 되돌아오면 끝에 바늘 같은 뾰족한 갈고리가 생긴다.
+    # 현행 칸의 z14 타일 참 끝 E(그 노드 쪽, _tends)에서 선을 따라가며 E에 가장 가까운 선 위 점 Q를 찾는다(E 다음 꼭짓점 V부터, 이웃 타일 조각을 이어 400 m까지).
+    # V에서 Q까지 선 길이(지나친 길이)가 TB_RUN(25 m)을 넘고, E가 그 선에서 TB_OFF(5 m) 넘게 떨어져 있고(바늘이 벌어져 보임),
+    # E→V 방향과 V→Q 방향이 TB_ANG(120°) 넘게 꺾이면(되돌아옴) 실패다(tile_back). 3 m 넘게 지나친 끝은 결과(check_geometry.json의 tile_back)에 남아 회귀 대조가 읽는다
+    TB_RUN,TB_OFF,TB_ANG,TB_REACH=25.0,5.0,120.0,400.0
+    _PE=collections.defaultdict(list)   # 칸 번호 -> [(조각 번호, 0|-1, 끝 경위도)]
+    for n0_,pcs_ in TPC.items():
+        for i_,pc_ in enumerate(pcs_):_PE[n0_]+=[(i_,0,pc_[0]),(i_,-1,pc_[-1])]
+    def _chain(n0_,e0_):
+        """칸 번호 n0_의 타일 조각에서 끝 e0_부터 TB_REACH m까지 이은 선(경위도)"""
+        pcs_=TPC.get(n0_) or []
+        st_=[(i_,j_) for i_,j_,p_ in _PE[n0_] if d(p_,e0_)*1000<.5]
+        if not st_:return None
+        i_,j_=st_[0];used_={i_};pts_=list(pcs_[i_] if j_==0 else pcs_[i_][::-1])
+        while L(pts_)*1000<TB_REACH:
+            nx_=[(k_,jj_) for k_,jj_,p_ in _PE[n0_] if k_ not in used_ and d(p_,pts_[-1])*1000<2.0]
+            if not nx_:break
+            k_,jj_=nx_[0];used_.add(k_);pts_+=list(pcs_[k_] if jj_==0 else pcs_[k_][::-1])[1:]
+        return pts_
+    def _needle(pts_):
+        """선 pts_의 첫 점 E가 바늘 끝인가: (지나친 길이, 벌어짐, 꺾인 각) 또는 None"""
+        if not pts_ or len(pts_)<3:return None
+        kx_=math.cos(math.radians(pts_[0][1]))*111320;ky_=110570
+        P_=[((q_[0]-pts_[0][0])*kx_,(q_[1]-pts_[0][1])*ky_) for q_ in pts_]
+        best_=None;acc_=0.0
+        for i_,(a_,b_) in enumerate(zip(P_[1:],P_[2:])):
+            ex_,ey_=b_[0]-a_[0],b_[1]-a_[1];ll_=ex_*ex_+ey_*ey_;sl_=math.sqrt(ll_)
+            t_=0 if ll_==0 else max(0,min(1,(-a_[0]*ex_-a_[1]*ey_)/ll_));q_=(a_[0]+t_*ex_,a_[1]+t_*ey_)
+            h_=math.hypot(*q_)
+            if best_ is None or h_<best_[0]-1e-9:best_=(h_,acc_+t_*sl_,q_,i_==len(P_)-3 and t_>=1)
+            acc_+=sl_
+        # 가장 가까운 점이 선의 마지막 점이면 선이 E 쪽으로 되돌아와 지나가는 것이 아니다(E→V가 칸 몸통 전체, 岡山駅前–西川緑道公園)
+        if not best_ or best_[1]<=0 or best_[3]:return None
+        h_,s_,q_,_=best_;V_=P_[1]
+        u_=(V_[0],V_[1]);v_=(q_[0]-V_[0],q_[1]-V_[1])
+        lu_,lv_=math.hypot(*u_),math.hypot(*v_)
+        if not lu_ or not lv_:return None
+        an_=math.degrees(math.acos(max(-1,min(1,(u_[0]*v_[0]+u_[1]*v_[1])/(lu_*lv_)))))
+        return (round(s_,1),round(h_,1),round(an_,1))
+    for e_ in sorted(TILE_END):
+        if e_ in _ZERO or e_ not in _ME:continue
+        for k_,n_ in enumerate(_ME[e_]):
+            r_=_needle(_chain(_MN[e_],tuple(TILE_END[e_][k_])))
+            if not r_ or r_[2]<=TB_ANG or r_[1]<=TB_OFF or r_[0]<=3.0:continue
+            TILE_BACK[f'{n_}|{e_}']=list(r_)
+            if r_[0]>TB_RUN:F['tile_back'].append((n_,f"{ja.get(n_,n_)} 칸 {_MN[e_]} 끝이 {r_[0]:.1f} m 지나쳤다 {r_[1]:.1f} m 벌어져 {r_[2]:.0f}° 되돌아옴"))
+else:print('rail.pmtiles가 없어 타일 검사(tile·tile_len·tile_gap·tile_back)를 건너뜁니다')
 # 예외
 exc=json.load(open(os.path.join(ROOT,'data','overrides','geometry_exceptions.json'),encoding='utf-8'))
 # 구간 예외의 키는 노선|앞 노드|뒤 노드다. edge 번호는 노선이 늘면 밀린다
@@ -245,7 +292,7 @@ for i,x in enumerate(exc):
     for c in x.get('checks',[]):allow[(x.get('edge') or x.get('node'),c)].add(i)
 fails=[]
 tot=collections.Counter()
-for c in ('license','nopos','none','ratio','end','gap','track','spike','detour','tile','tile_len','tile_gap'):
+for c in ('license','nopos','none','ratio','end','gap','track','spike','detour','tile','tile_len','tile_gap','tile_back'):
     seen=set()
     for t,s in F[c]:
         tot[c]+=1
@@ -258,9 +305,9 @@ closed=[e for e in edges if e not in cur]
 ck=sum(km.get(e) or 0 for e in closed)
 gk=sum(km.get(e) or 0 for e in closed if e in geo)
 src=collections.Counter(g['source'] for g in geo.values())
-rep=dict(current=len(cur),tile_edges=len(TILES),found=dict(tot),ratio_joined=[list(x) for x in F['ratio_joined']],failed=len(fails),exceptions=len(exc),closed=dict(edges=len(closed),km=round(ck,1),with_geometry=sum(1 for e in closed if e in geo),km_with_geometry=round(gk,1)),source=dict(src),fails=[list(x) for x in fails],tile_km=TILE_KM,tile_gap=TILE_GAP,tile_end=TILE_END)
+rep=dict(current=len(cur),tile_edges=len(TILES),found=dict(tot),ratio_joined=[list(x) for x in F['ratio_joined']],failed=len(fails),exceptions=len(exc),closed=dict(edges=len(closed),km=round(ck,1),with_geometry=sum(1 for e in closed if e in geo),km_with_geometry=round(gk,1)),source=dict(src),fails=[list(x) for x in fails],tile_km=TILE_KM,tile_gap=TILE_GAP,tile_end=TILE_END,tile_back=TILE_BACK)
 json.dump(rep,open(os.path.join(BUILD,'check_geometry.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
-print('선형 검사',{k:v for k,v in rep.items() if k not in ('fails','tile_km','tile_gap','tile_end')})
+print('선형 검사',{k:v for k,v in rep.items() if k not in ('fails','tile_km','tile_gap','tile_end','tile_back')})
 for c,t,s in fails[:int(sys.argv[1]) if len(sys.argv)>1 else 40]:print(' ',c,t,s)
 for s in bad:print(' ',s)
 if fails or bad:

@@ -496,16 +496,25 @@ def _unit(v):
     if not v:return None
     l_=math.hypot(*v)
     return (v[0]/l_,v[1]/l_) if l_ else None
+def _orient(eid,x):
+    """칸 eid 선형을 노드 x에서 나가는 차례로. 선형은 앞 노드(a)에서 뒤 노드(b)로 그려져 있으므로 그 차례로 정한다(gen_tiles joined·audit_ext _gdir와 같은 규칙).
+    전에는 노드 좌표에 가까운 끝을 x 쪽으로 봐서, 칸 끝이 분기점 합류로 옮겨져 역 좌표가 칸 가운데쯤 오면(電鉄富山駅・エスタ前 支線) 방향을 거꾸로 재어
+    곧게 지나가는 179° 이어짐에 1° 스위치백 표식이 붙었다 (11회차 독립 전수 점검 G2). x가 두 끝이 아닐 때만 가까운 끝으로 정한다"""
+    cs=_GEOC.get(eid)
+    if not cs or len(cs)<2:return None
+    e_=edges[eid]
+    if x==e_['a'] and x!=e_['b']:rev=False
+    elif x==e_['b'] and x!=e_['a']:rev=True
+    else:
+        px=ppos.get(x)
+        rev=(cs[-1][0]-px['lon'])**2+(cs[-1][1]-px['lat'])**2<(cs[0][0]-px['lon'])**2+(cs[0][1]-px['lat'])**2 if px else e_['a']!=x
+    return cs[::-1] if rev else cs
 def gde(eid,x):
     """칸 eid를 노드 x에서 나갈 때의 시작 방향(북, 동 단위 벡터)"""
     k_=(eid,x)
     if k_ in _gdc:return _gdc[k_]
-    cs=_GEOC.get(eid);e_=edges[eid];v_=None
-    if cs and len(cs)>=2:
-        px=ppos.get(x)
-        if px:rev=(cs[-1][0]-px['lon'])**2+(cs[-1][1]-px['lat'])**2<(cs[0][0]-px['lon'])**2+(cs[0][1]-px['lat'])**2
-        else:rev=e_['a']!=x
-        c_=cs[::-1] if rev else cs
+    e_=edges[eid];v_=None;c_=_orient(eid,x)
+    if c_:
         cl=math.cos(math.radians(c_[0][1]))
         def _mv(p,q):return ((q[1]-p[1])*111320.0,(q[0]-p[0])*111320.0*cl)
         tot=sum(math.hypot(*_mv(p,q)) for p,q in zip(c_,c_[1:]))
@@ -969,13 +978,6 @@ def _rev_ang(l_,r,s,mp):
         d_=_diverge_dirs(e1_,e2_,x_)
         if d_:return tdeg(d_[0],d_[1])
     return tdeg(w_,u_)
-def _orient(eid,x):
-    cs=_GEOC.get(eid)
-    if not cs or len(cs)<2:return None
-    px=ppos.get(x)
-    if px:rev=(cs[-1][0]-px['lon'])**2+(cs[-1][1]-px['lat'])**2<(cs[0][0]-px['lon'])**2+(cs[0][1]-px['lat'])**2
-    else:rev=edges[eid]['a']!=x
-    return cs[::-1] if rev else cs
 def _walk_pts(c_,step=5.0):
     """선형을 step m 간격 점으로(시작부터 누적 길이와 좌표)"""
     cl=math.cos(math.radians(c_[0][1]));out=[(0.0,c_[0])];acc=0.0;nxt=step

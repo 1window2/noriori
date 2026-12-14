@@ -141,31 +141,54 @@ def through(eid,nd,end):
     return any(touches(end[1],end[0],shape(x)) for l_ in lines_of[eid] for x in edges_of_line[l_] if x!=eid and nd in EDGE_ENDS.get(x,()) and overlaps(eid,x))
 # 선 끝 갈고리 다듬기: 선 끝이 역 점을 조금 지나쳐(3~25 m) 끝나 역 점으로 되돌아 이으면 바늘 같은 갈고리가 생긴다. 역 점의 선 위 투영점에서 선을 끝내고 거기서 역 점으로 잇는다.
 # 역 점이 선에서 30 m 안이고, 선 끝 진행 방향과 끝→역 점이 90도 넘게 벌어지고(되돌아감), 남는 길이가 20 m와 원래 길이 절반 이상일 때만. 손 이음 행(map_join)의 칸은 두지 않는다
+# 지나친 길이가 25 m를 넘어도 선이 120도 넘게 꺾여 되돌아오는 바늘(끝→역 점 방향과 선 끝에서 투영점으로 가는 방향의 내적 < −0.5)이면 HOOK_FAR(250 m)까지 자른다.
+# 역 점에서 투영점까지(이음 선)는 그 노드의 이음 한도(JOIN_KM, 정밀 좌표는 JOIN_PRECISE_KM) 안일 때만이고, 남는 길이 보호는 같다(짧은 칸이 사라지지 않음).
+# 선 끝이 이미 역 점에 있는데 선이 역을 지나쳐 갔다 되돌아오는 원본 선형(岸里玉出 高野線 N02, コスモスクエア)도 같은 규칙으로 끝 점을 빼고 잰다.
+# 자른 끝은 역 점 그대로라 같은 노선 이웃 칸과의 끝 틈(tile_gap)은 바뀌지 않는다 (11회차 독립 전수 점검 G1: 熱海 伊東線 140 m·京急蒲田·桂·郡元·武雄温泉·門司·宮の陣·新松田)
 HOOK_MIN,HOOK_MAX,HOOK_OFF=3.0,25.0,30.0
-def hook(out,i,q,cut):
-    """out의 끝 i(0 앞, -1 뒤)를 역 점 q(lat,lon)의 투영점에서 자른 새 선과 자른 길이(m). 자르지 않으면 None"""
+HOOK_FAR,HOOK_BACK=250.0,-0.5
+def hook(out,i,q,cut,far_off=0.0):
+    """out의 끝 i(0 앞, -1 뒤)를 역 점 q(lat,lon)의 투영점에서 자른 새 선과 자른 길이(m). 자르지 않으면 None.
+    far_off(m)가 있으면 25 m를 넘는 바늘도 HOOK_FAR까지, 역 점에서 투영점까지 far_off 안이면 자른다"""
     seq=out if i==0 else out[::-1]
     kx=math.cos(math.radians(q[0]))*111320;ky=110570
     P=[((c[0]-q[1])*kx,(c[1]-q[0])*ky) for c in seq]
     L=sum(math.hypot(b[0]-a[0],b[1]-a[1]) for a,b in zip(P,P[1:]))
     tx,ty=P[0][0]-P[1][0],P[0][1]-P[1][1]
-    if tx*(-P[0][0])+ty*(-P[0][1])>=0:return None   # 역 점이 선 끝 앞쪽: 되돌아가지 않음
+    # 역 점이 선 끝 앞쪽이면 25 m 안 갈고리가 아니다. 먼 바늘은 끝 토막 방향이 아니라 아래 되돌아가는 각으로 본다(岸里玉出: 곡선 끝에서 역 점이 옆쪽)
+    ahead=tx*(-P[0][0])+ty*(-P[0][1])>=0
+    if ahead and not far_off:return None
     best=None;acc=0.0
     for j,(a,b) in enumerate(zip(P,P[1:])):
-        if acc>HOOK_MAX:break
+        if acc>(HOOK_FAR if far_off else HOOK_MAX):break
         ex,ey=b[0]-a[0],b[1]-a[1];ll=ex*ex+ey*ey;sl=math.sqrt(ll)
         t=0 if ll==0 else max(0,min(1,(-a[0]*ex-a[1]*ey)/ll));h=math.hypot(a[0]+t*ex,a[1]+t*ey)
         if best is None or h<best[0]:best=(h,acc+t*sl,j,t)
         acc+=sl
     if not best:return None
     h,s_,j,t=best
-    if not (HOOK_MIN<s_<=HOOK_MAX and h<=HOOK_OFF):return None
+    if ahead or not (HOOK_MIN<s_<=HOOK_MAX and h<=HOOK_OFF):
+        if not (far_off and HOOK_MAX<s_<=HOOK_FAR and h<=far_off):return None
+        # 되돌아가는 각: 역 점→선 끝(P[0])과 선 끝→투영점이 120도 넘게 벌어져야 바늘이다
+        a,b=P[j],P[j+1];Q=(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t)
+        u=P[0];v=(Q[0]-P[0][0],Q[1]-P[0][1]);lu,lv=math.hypot(*u),math.hypot(*v)
+        if not lu or not lv or (u[0]*v[0]+u[1]*v[1])/(lu*lv)>=HOOK_BACK:return None
     L0=L+cut   # 앞 끝에서 이미 자른 길이까지 더한 원래 길이
     if L-s_<max(20.0,0.5*L0) or cut+s_>=0.5*L0:return None
     a,b=seq[j],seq[j+1]
     pt=[round(a[0]+(b[0]-a[0])*t,6),round(a[1]+(b[1]-a[1])*t,6)]
     new=[pt]+list(seq[j+1:])
     return (new if i==0 else new[::-1]),s_,h
+def spike(out,i,cut,far_off):
+    """끝 점 E=out[i]에서 나간 선이 25 m 넘게 갔다 120도 넘게 꺾여 E 쪽으로 되돌아오면(원본 선형의 바늘) 되돌아온 선 위 E의 투영점에서 자르고 E에서 잇는다.
+    끝 점은 그대로라 이웃 칸과의 끝 틈은 바뀌지 않는다. (새 선, 자른 길이 m, E에서 투영점까지 m) 또는 None"""
+    if len(out)<3:return None
+    E=out[i];rest=out[1:] if i==0 else out[:-1];V=rest[i]
+    s0=apart((0,E[1],E[0]),(0,V[1],V[0]))*1000
+    hk=hook(rest,i,(E[1],E[0]),cut+s0,far_off)
+    if not hk or hk[1]<=HOOK_MAX:return None
+    new,s_,h_=hk
+    return ([E]+new if i==0 else new+[E]),s0+s_,h_
 def joined(eid,coords,is_osm=False):
     if eid not in EDGE_ENDS or not DRAWN:return coords
     out=list(coords);cut=0.0
@@ -183,7 +206,13 @@ def joined(eid,coords,is_osm=False):
         own=[q for l_,q,_ in cs if l_ in lines_of[eid]] or [q for l_,q,_ in cs if l_ is None] or [q for _,q,_ in cs]
         # 이 노드 쪽 끝(i)에 가장 가까운 그린 점
         d,q=min((apart((0,out[i][1],out[i][0]),(0,*q_)),q_) for q_ in own)
-        if d<0.003:continue
+        lim_=JOIN_PRECISE_KM if quality.get(nd)=='precise' else JOIN_KM
+        if d<0.003:
+            # 끝이 이미 역 점에 있어도 원본 선형이 역을 지나쳐 갔다 되돌아오면 끝 점에서 자른다
+            if eid not in JOIN_ALLOW:
+                sp_=spike(out,i,cut,lim_*1000)
+                if sp_:out,c_,h_=sp_;cut+=c_;AUDIT['hook_trimmed'].append(dict(edge=eid,node=nd,trim_m=round(c_,1),offset_m=round(h_,1)))
+            continue
         # 두 끝 노드가 같은 점에 그려지는 칸(지금 역과 옛 자리 노드 사이 X—X（旧）, 한 승강장 묶음에 든 두 노드)은 두 끝을 모두 그 점에 이으면
         # 선이 그 점에서 나갔다 되돌아온다. 노드 좌표가 그 점에 더 가까운 끝만 잇고, 먼 끝(다른 묶음 구성원의 점에 묶인 노드)은 원래 선 끝에 둔다
         ot_=EDGE_ENDS[eid][1-k_]
@@ -199,17 +228,22 @@ def joined(eid,coords,is_osm=False):
             if touches(*q,out):AUDIT['edge_end_overrun'].append(dict(edge=eid,node=nd,gap_km=round(d,3)));continue
             if through(eid,nd,end):continue
             # 손 이음 행은 한도를 넘어 실제로 쓰일 때만 쓰인 것으로 센다(한도 안이면 행 없이도 이어져 지울 대상, 6회차 리뷰)
-            lim_=JOIN_PRECISE_KM if quality.get(nd)=='precise' else JOIN_KM
             if JOIN_ALLOW.get(eid)==nd and d>lim_:JOIN_USED.add(eid)
             if JOIN_ALLOW.get(eid)!=nd and d>lim_:
                 AUDIT['edge_end_far'].append(dict(edge=eid,node=nd,gap_km=round(d,3),quality=quality.get(nd)));continue
         # 한도 안이라도 선이 같은 노선의 다른 칸으로 이어져 역을 지나가면 역 점으로 꺾지 않는다(한도를 넘는 끝과 같은 규칙).
         # 큰 역에서는 역 점이 여러 노선 가운데 한 선 위에 그려져, 지나가는 다른 선을 거기까지 이으면 갔다가 되돌아오는 뾰족한 꺾임이 생겼다
         # (池袋 東京メトロ 131 m, 東青山 134 m, 赤坂見附 118 m). 끝나는 선(종착·끊긴 선)은 그대로 역 점까지 잇는다
-        elif through(eid,nd,out[0] if i==0 else out[-1]):passed_n[0]+=1;continue
+        elif through(eid,nd,out[0] if i==0 else out[-1]):
+            passed_n[0]+=1
+            # 이웃 칸으로 이어지는 끝도 원본 선형이 그 끝을 지나쳐 갔다 되돌아오면 끝 점에서 자른다(岸里玉出 高野線 N02: 역에서 北 234 m 南海本線 선로를 거슬러 갔다 곡선으로 되돌아옴)
+            if eid not in JOIN_ALLOW:
+                sp_=spike(out,i,cut,lim_*1000)
+                if sp_:out,c_,h_=sp_;cut+=c_;AUDIT['hook_trimmed'].append(dict(edge=eid,node=nd,trim_m=round(c_,1),offset_m=round(h_,1)))
+            continue
         pt=[round(q[1],6),round(q[0],6)]
         if eid not in JOIN_ALLOW:
-            hk=hook(out,i,q,cut)
+            hk=hook(out,i,q,cut,far_off=lim_*1000)
             if hk:
                 out,s_,h_=hk;cut+=s_;AUDIT['hook_trimmed'].append(dict(edge=eid,node=nd,trim_m=round(s_,1),offset_m=round(h_,1)))
                 # 투영점과 역 점이 3 m 안이면 역 점을 더하지 않는다(그 투영점이 끝)
