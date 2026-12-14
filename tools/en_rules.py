@@ -69,6 +69,13 @@ def mark_words(kana,ja):
             # 앞도 같다. 한자 앞 글자마다 읽기가 한 글자 이상이다 (上越 じょうえつ의 うえ는 上이 아니다)
             tail=len(m.string)-m.end()
             return '|'+read if (tail>=len(after) if after else tail==0) and (len(kanji)>1 or (before and m.start()>=before)) else read
+        # 같은 읽기가 여러 곳에 맞으면(中央魚市場 ちゅ|うお|う|うお…) 한자 하나짜리는 이름 속 한자 자리와 읽기 속 자리가 가장 가까운 한 곳만 그 한자의 읽기다
+        # (ko.conv의 UMORPH와 같은 생각, 11회차 묶음 3 N08: 中央魚市場前이 Chuuouoichibamae로 나왔다)
+        if len(kanji)==1 and before:
+            ms=list(re.finditer(f'(?<=[{AFTER_O}うくすつぬふむゆるぐずづぶぷゅ])'+read,kana))
+            if len(ms)>1:
+                best=min(ms,key=lambda m:abs(m.start()/len(kana)-before/len(ja)))
+                kana=kana[:best.start()]+cut(best)+kana[best.end():];continue
         kana=re.sub(f'(?<=[{AFTER_O}うくすつぬふむゆるぐずづぶぷゅ])'+read,cut,kana)
     return kana
 
@@ -84,6 +91,24 @@ def contract(kana,ja=None):
     k=mark_words(h,ja)
     k=re.sub('([おこそとのほもよろごぞどぼぽょ])[うお]',r'\1',k)
     return re.sub('([うくすつぬふむゆるぐずづぶぷゅ])う',r'\1',k).replace('|','')
+
+def contract_drops(kana,ja=None):
+    """contract(kana, ja)가 지우는 읽기 글자의 자리(kata2hira(NFKC(kana)) 기준). 한국어 장음 판정(ko.conv)이 영어 규칙과 같은 자리만 줄이게 한다:
+    장음은 같은 한자 안에서만(横|岡 요코오카, 泉尾|梅 이즈오우메), 熟字訓(ONE_WORD 青梅 오메·神海 코미)과 알려진 읽기 표는 영어와 같음 (10회차 F2 N08, 11회차 묶음 3)"""
+    import en_segment
+    h=kata2hira(unicodedata.normalize('NFKC',kana))
+    if ja and not any(w in ja for w in ONE_WORD+BOTH_READ):
+        r=en_segment.contract_drops(h,plainja(ja))
+        if r is not None:return r
+    k=mark_words(h,ja)
+    # mark_words가 끼운 낱말 경계 |는 읽기 글자가 아니다. 자리를 셀 때 뺀다
+    pos=[];i=0
+    for c in k:
+        pos.append(None if c=='|' else i)
+        if c!='|':i+=1
+    k1,p1,g1=en_segment._sub_drops(k,pos,re.compile('([おこそとのほもよろごぞどぼぽょ])[うお]'))
+    _,_,g2=en_segment._sub_drops(k1,p1,re.compile('([うくすつぬふむゆるぐずづぶぷゅ])う'))
+    return {x for x in g1|g2 if x is not None}
 
 def hepburn(kana,ja=None):
     k=contract(kana,ja)

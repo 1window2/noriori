@@ -16,27 +16,27 @@
 "n_hitoyoshi": {
 "kana": "ひとよし",
 "ko": "히토요시",
-"why": "(부분) ja.wikipedia 「人吉駅」 정보 상자 よみがな 「ひとよし」 + railforum 기간 목록(昭和) p2524 「人吉 ひとよし」 熊本人吉市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q8190132 人吉駅 읽기 「ひとよしえき」 〔중간; 대조: 확인한 칸: ['kana'] — 미확인 칸: ['ko']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
+"why": "ja.wikipedia 「人吉駅」 정보 상자 よみがな 「ひとよし」 + railforum 기간 목록(昭和) p2524 「人吉 ひとよし」 熊本人吉市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + Wikidata Q8190132 人吉駅 읽기 「ひとよしえき」 〔중간; 대조: 확인한 칸: ['kana']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance) / 11회차 묶음 2(2026-12-14): 한국어 히토요시는 확정 읽기 ひとよし의 규칙 값. 손 칸을 빼 본 빌드에서 이름 행이 「히토요시온센」(출처 rule+wikidata, 人吉温泉 쪽 값)이 되어 칸을 남김(「(부분)」을 뗌)"
 },
 "n_hitoyoshi_onsen": {
 "kana": "ひとよしおんせん",
-"why": "(부분) 근거 중간 하나: railforum 기간 목록(平成) p373 「人吉温泉 ひとよしおんせん」 熊本人吉市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 확인한 칸: ['kana'] — 미확인 칸: ['ko']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
+"why": "근거 중간 하나: railforum 기간 목록(平成) p373 「人吉温泉 ひとよしおんせん」 熊本人吉市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 확인한 칸: ['kana']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance) / 11회차 묶음 2(2026-12-14): 이 행은 읽기(와 일본어 표기)만 고치고, 한국어는 그 읽기로 만든 규칙 값이라 따로 대조할 칸이 없음(「(부분)」을 뗌)"
 },
 "n_jukkokutoge_sanroku": {
 "kana": "じゅっこくとうげさんろく",
-"why": "(부분) ja.wikipedia 「十国峠十国鋼索線」 rev111175436 본문 「十国峠山麓駅（じゅっこくとうげさんろく）」 〔중간; 대조: 확인한 칸: ['kana'] — 미확인 칸: ['ko']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
+"why": "ja.wikipedia 「十国峠十国鋼索線」 rev111175436 본문 「十国峠山麓駅（じゅっこくとうげさんろく）」 〔중간; 대조: 확인한 칸: ['kana']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance) / 11회차 묶음 2(2026-12-14): 이 행은 읽기(와 일본어 표기)만 고치고, 한국어는 그 읽기로 만든 규칙 값이라 따로 대조할 칸이 없음(「(부분)」을 뗌)"
 },
 "n_jukkokutoge_sancho": {
 "kana": "じゅっこくとうげさんちょう",
-"why": "(부분) ja.wikipedia 「十国峠十国鋼索線」 rev111175436 본문 「十国峠山頂駅（じゅっこくとうげさんちょう）」 〔중간; 대조: 확인한 칸: ['kana'] — 미확인 칸: ['ko']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
+"why": "ja.wikipedia 「十国峠十国鋼索線」 rev111175436 본문 「十国峠山頂駅（じゅっこくとうげさんちょう）」 〔중간; 대조: 확인한 칸: ['kana']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance) / 11회차 묶음 2(2026-12-14): 이 행은 읽기(와 일본어 표기)만 고치고, 한국어는 그 읽기로 만든 규칙 값이라 따로 대조할 칸이 없음(「(부분)」을 뗌)"
 },
 "n_tsukubasancho": {
 "kana": "つくばさんちょう",
-"why": "(부분) 근거 중간 하나: railforum 기간 목록(昭和) p201 「筑波山頂 つくばさんちょう」 茨城筑波郡筑波町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 확인한 칸: ['kana'] — 미확인 칸: ['ko']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
+"why": "근거 중간 하나: railforum 기간 목록(昭和) p201 「筑波山頂 つくばさんちょう」 茨城筑波郡筑波町 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 확인한 칸: ['kana']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance) / 11회차 묶음 2(2026-12-14): 이 행은 읽기(와 일본어 표기)만 고치고, 한국어는 그 읽기로 만든 규칙 값이라 따로 대조할 칸이 없음(「(부분)」을 뗌)"
 },
 "n_oyama_cable": {
 "kana": "おおやまけーぶる",
-"why": "(부분) 근거 중간 하나: railforum 기간 목록(平成) p135 「大山ケーブル おおやまけーぶる」 神奈伊勢原市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 확인한 칸: ['kana'] — 미확인 칸: ['ko']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
+"why": "근거 중간 하나: railforum 기간 목록(平成) p135 「大山ケーブル おおやまけーぶる」 神奈伊勢原市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 확인한 칸: ['kana']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance) / 11회차 묶음 2(2026-12-14): 이 행은 읽기(와 일본어 표기)만 고치고, 한국어는 그 읽기로 만든 규칙 값이라 따로 대조할 칸이 없음(「(부분)」을 뗌)"
 },
 "n_ueno_zoo_west_garden": {
 "kana": "うえのどうぶつえんにしえん",
@@ -82,12 +82,14 @@
 "ja": "JR松山駅前",
 "kana": "じぇいあーるまつやまえきまえ",
 "ko": "JR마츠야마에키마에",
-"why": "(부분) station_database station.csv JR松山駅前(伊予鉄道１系統(環状線)·伊予鉄道２系統(環状線)·伊予鉄道５系統(松山駅前線)) name_kana 「じぇいあーるまつやまえきまえ」 + railforum 기간 목록(昭和) p1708 「ＪＲ松山駅前 じぇいあーるまつやまえきまえ」 愛媛松山市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + 나무위키 표제어 표 names_ko.json 「JR松山駅前」 → 「JR마츠야마에키마에」 〔중간; 대조: 확인한 칸: ['kana', 'ko'] — 미확인 칸: ['ja']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
+"aliases": ["JR마쓰야마역"],
+"why": "station_database station.csv JR松山駅前(伊予鉄道１系統(環状線)·伊予鉄道２系統(環状線)·伊予鉄道５系統(松山駅前線)) name_kana 「じぇいあーるまつやまえきまえ」 + railforum 기간 목록(昭和) p1708 「ＪＲ松山駅前 じぇいあーるまつやまえきまえ」 愛媛松山市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + 나무위키 표제어 표 names_ko.json 「JR松山駅前」 → 「JR마츠야마에키마에」 〔중간; 대조: 확인한 칸: ['kana', 'ko']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance) / 11회차 묶음 2(2026-12-14): 일본어 표기 「JR松山駅前」은 伊予鉄道 공식 市内電車 노선도 https://www.iyotetsu.co.jp/railbus/timetable/map/tram.pdf 의 정류장 이름(높음). 伊予鉄 공식 한국어 안내 https://www.iyotetsu.co.jp/global/ko/ 「JR마쓰야마역」(쓰 표기·駅 번역형)은 검색 별칭"
 },
 "n_matsuyama_city_iyotetsu_hanazono": {
 "ja": "松山市駅",
 "kana": "まつやましえき",
-"why": "(부분) station_database station.csv 松山市駅(伊予鉄道１系統(環状線)·伊予鉄道２系統(環状線)·伊予鉄道３系統(市駅線)·伊予鉄道６系統(本町線)) name_kana 「まつやましえき」 + railforum 기간 목록(平成) p331 「松山市駅(南堀端)(西堀端) まつやましえき」 愛媛松山市/愛媛松山市/愛媛松山市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「松山市駅」 문서 제목 〔중간; 대조: 확인한 칸: ['kana', 'ja'] — 미확인 칸: ['ko']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
+"aliases": ["마쓰야마 시에키"],
+"why": "station_database station.csv 松山市駅(伊予鉄道１系統(環状線)·伊予鉄道２系統(環状線)·伊予鉄道３系統(市駅線)·伊予鉄道６系統(本町線)) name_kana 「まつやましえき」 + railforum 기간 목록(平成) p331 「松山市駅(南堀端)(西堀端) まつやましえき」 愛媛松山市/愛媛松山市/愛媛松山市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) + ja.wikipedia 「松山市駅」 문서 제목 〔중간; 대조: 확인한 칸: ['kana', 'ja']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance) / 11회차 묶음 2(2026-12-14): 이 행은 읽기(와 일본어 표기)만 고치고, 한국어는 그 읽기로 만든 규칙 값이라 따로 대조할 칸이 없음(「(부분)」을 뗌)"
 },
 "n_hiroshima_hiroden": {
 "kana": "ひろしまえき",
@@ -118,7 +120,7 @@
 },
 "n_sai": {
 "kana": "さい",
-"why": "(부분) ja.wikipedia 「西院駅」 정보 상자 よみがな 「さい」 + railforum 기간 목록(昭和) p1259 「西院 さい」 京都京都市中京区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 확인한 칸: ['kana'] — 미확인 칸: ['ko']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
+"why": "ja.wikipedia 「西院駅」 정보 상자 よみがな 「さい」 + railforum 기간 목록(昭和) p1259 「西院 さい」 京都京都市中京区 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 확인한 칸: ['kana']〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance) / 11회차 묶음 2(2026-12-14): 이 행은 읽기(와 일본어 표기)만 고치고, 한국어는 그 읽기로 만든 규칙 값이라 따로 대조할 칸이 없음(「(부분)」을 뗌)"
 },
 "n_saiin": {
 "kana": "さいいん",
@@ -164,16 +166,19 @@
 "ko": "하네다 공항 제3터미널"
 },
 "n_airport_terminal_2": {
-"ko": "공항제2빌딩"
+"ko": "공항 제2빌딩",
+"aliases": ["공항제2빌딩"]
 },
 "n_airport_terminal_2_keisei": {
-"ko": "공항제2빌딩"
+"ko": "공항 제2빌딩",
+"aliases": ["공항제2빌딩"]
 },
 "n_ja_hiroshima_byoin_mae": {
 "ko": "JA히로시마뵤인마에"
 },
 "n_seikan_tunnel_museum": {
-"ko": "세이칸터널키넨칸"
+"ko": "세이칸터널키넨칸",
+"aliases": ["세이칸터널 기념관"]
 },
 "n_shikone": {
 "en": "Shikone"
@@ -849,8 +854,8 @@
 "why": "옛 가나 표기 をごとおんせん → 현대 가나(ko 오고토온센·en Ogotoonsen는 이미 맞음)"
 },
 "n_nishitetsu_fukuoka_old": {
-"kana": "にしてつふくおか",
-"why": "역 이전 옛 자리(moved.json 1995-05-27)라 새 자리 n_nishitetsu_fukuoka 읽기와 같아야 한다. 지금 ふくおか(福岡 읽기)"
+"kana": "にしてつふくおか(てんじん)",
+"why": "역 이전 옛 자리(moved.json 1995-05-27)라 새 자리 n_nishitetsu_fukuoka 읽기와 같아야 한다. 지금 ふくおか(福岡 읽기) / 새 자리 읽기가 괄호 부기 (てんじん)까지 갖게 되어(11회차 묶음 2) 옛 자리도 같게 (11회차 2026-12-14)"
 },
 "n_nishi_4_chome_sapporo_city": {
 "ko": "니시4초메",

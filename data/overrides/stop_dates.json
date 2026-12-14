@@ -3114,7 +3114,7 @@ null
 "r_hankai_line|n_sumiyoshitoriimae": [["1911-12-01", "1944-XX-XX"], ["1955-03-30", null]],
 "r_hankai_line|n_hosoigawa": [["1911-12-01", "1944-XX-XX"], ["1955-03-30", null]],
 "r_hankai_line|n_terajicho": [["1912-03-05", "1944-XX-XX"], ["1955-03-30", null]],
-"r_hankai_line|n_yamatogawa": [["1911-12-01", "[1944-01-01..1953-12-31]"], ["1955-03-30", null]],
+"r_hankai_line|n_yamatogawa": [["1911-12-01", "[1952-04-01..1953-12-31]"], ["1955-03-30", null]],
 "r_hankai_line|n_hanataguchi": [["1911-12-01", "1944-XX-XX"], ["[1945-01-01..1950-12-31]", null]],
 "r_nara_line_kintetsu|n_higashi_hanazono": [["1929-11-22", "1944-XX-XX"], ["1950-12-10", null]],
 "r_kaikyo_line|n_tsugaruimabetsu": ["1988-03-13", "[2015-08-10..2015-08-11]"],

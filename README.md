@@ -101,7 +101,7 @@ Where 2 stops or stations of the same name stood apart at the same time, we coun
 <details>
 <summary>Line names under earlier operators</summary>
 
-- About 20 lines still show their present name on earlier dates, when another company ran them or before the whole line was renamed, because we have not confirmed the name of that time: 花巻電鉄花巻温泉線 (花巻温泉電鉄 until 1953), 鹿島鉄道線 (関東鉄道 1965–1979), 阪神なんば線 (伝法線 until 1964, 西大阪線 until 2009), 西鉄貝塚線 (宮地岳線 until 2007) and others. The full list is in `docs/research/audit9-open.csv` (`O`).
+- About 10 lines still show their present name, or a name made from the company name by rule, on earlier dates, when another company ran them or before the whole line was renamed, because we have not confirmed the name of that time: 花巻電鉄花巻温泉線 (花巻温泉電鉄 until 1953), 能勢電鉄 妙見の森ケーブル (妙見ケーブル until 2013), 近鉄生駒線 (平坦線 until the early 1960s) and others. The full list is in `docs/research/audit9-open.csv` (`O`).
 </details>
 
 <details>

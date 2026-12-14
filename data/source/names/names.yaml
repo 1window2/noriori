@@ -1978,6 +1978,9 @@
 - {"entity_type": "node", "id": "n_higashishiojiri", "lang": "ja", "text": "東塩尻", "kana": "ひがししおじり", "source": "wikipedia", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_higashishiojiri", "lang": "ko", "text": "히가시시오지리", "source": "estimated", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_higashishiojiri", "lang": "en", "text": "Higashi-Shiojiri", "source": "rule"}
+- {"entity_type": "node", "id": "n_shiojiri_old", "lang": "ja", "text": "塩尻（旧）", "kana": "しおじり", "source": "wikipedia", "reading_source": "auto:station_db"}
+- {"entity_type": "node", "id": "n_shiojiri_old", "lang": "ko", "text": "시오지리(구)", "source": "namuwiki", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_shiojiri_old", "lang": "en", "text": "Shiojiri (old)", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_nishi_tachikawa", "lang": "ja", "text": "西立川", "kana": "にしたちかわ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_nishi_tachikawa", "lang": "ko", "text": "니시타치카와", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nishi_tachikawa", "lang": "en", "text": "Nishi-Tachikawa", "source": "official"}
@@ -6214,7 +6217,7 @@
 - {"entity_type": "node", "id": "n_shimosa_manzaki", "lang": "ko", "text": "시모사만자키", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shimosa_manzaki", "lang": "en", "text": "Shimosa-Manzaki", "source": "official"}
 - {"entity_type": "node", "id": "n_airport_terminal_2", "lang": "ja", "text": "空港第2ビル", "kana": "くうこうだいにびる", "source": "noritsubushi", "reading_source": "auto:station_db"}
-- {"entity_type": "node", "id": "n_airport_terminal_2", "lang": "ko", "text": "공항제2빌딩", "source": "hand", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_airport_terminal_2", "lang": "ko", "text": "공항 제2빌딩", "source": "hand", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_airport_terminal_2", "lang": "en", "text": "Narita Airport Terminal 2-3", "source": "official"}
 - {"entity_type": "node", "id": "n_narita_airport_terminal_1", "lang": "ja", "text": "成田空港", "kana": "なりたくうこう", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_narita_airport_terminal_1", "lang": "ko", "text": "나리타 공항", "source": "rule", "checked": "2026-11-20"}
@@ -14634,7 +14637,7 @@
 - {"entity_type": "node", "id": "n_keisei_narita", "lang": "en", "text": "Keisei-Narita", "source": "official"}
 - {"entity_type": "node", "id": "n_komaino_junction", "lang": "ja", "text": "駒井野信号場", "kana": "こまいのしんごうじょう", "source": "hand", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_airport_terminal_2_keisei", "lang": "ja", "text": "空港第2ビル", "kana": "くうこうだいにびる", "source": "noritsubushi", "reading_source": "auto:station_db"}
-- {"entity_type": "node", "id": "n_airport_terminal_2_keisei", "lang": "ko", "text": "공항제2빌딩", "source": "hand", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_airport_terminal_2_keisei", "lang": "ko", "text": "공항 제2빌딩", "source": "hand", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_airport_terminal_2_keisei", "lang": "en", "text": "Airport Terminal 2", "source": "official"}
 - {"entity_type": "node", "id": "n_narita_airport_terminal_1_keisei", "lang": "ja", "text": "成田空港", "kana": "なりたくうこう", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_narita_airport_terminal_1_keisei", "lang": "ko", "text": "나리타 공항", "source": "rule", "checked": "2026-11-20"}
@@ -19223,10 +19226,10 @@
 - {"entity_type": "node", "id": "n_nishidai_hanshin", "lang": "ja", "text": "西代", "kana": "にしだい", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_nishidai_hanshin", "lang": "ko", "text": "니시다이", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nishidai_hanshin", "lang": "en", "text": "Nishidai", "source": "official"}
-- {"entity_type": "node", "id": "n_nishitetsu_fukuoka_old", "lang": "ja", "text": "西鉄福岡（天神）（旧）", "kana": "にしてつふくおか", "source": "wikipedia", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_nishitetsu_fukuoka_old", "lang": "ja", "text": "西鉄福岡（天神）（旧）", "kana": "にしてつふくおか（てんじん）", "source": "wikipedia", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_nishitetsu_fukuoka_old", "lang": "ko", "text": "니시테츠후쿠오카(텐진)(구)", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nishitetsu_fukuoka_old", "lang": "en", "text": "Nishitetsu Fukuoka (Tenjin) (old)", "source": "wikidata"}
-- {"entity_type": "node", "id": "n_nishitetsu_fukuoka", "lang": "ja", "text": "西鉄福岡（天神）", "kana": "にしてつふくおか", "source": "noritsubushi", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_nishitetsu_fukuoka", "lang": "ja", "text": "西鉄福岡（天神）", "kana": "にしてつふくおか（てんじん）", "source": "noritsubushi", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_nishitetsu_fukuoka", "lang": "ko", "text": "니시테츠후쿠오카(텐진)", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nishitetsu_fukuoka", "lang": "en", "text": "Nishitetsu Fukuoka (Tenjin)", "source": "official"}
 - {"entity_type": "node", "id": "n_yakuin_nishi_nippon", "lang": "ja", "text": "薬院", "kana": "やくいん", "source": "noritsubushi", "reading_source": "auto:station_db"}
@@ -21749,7 +21752,7 @@
 - {"entity_type": "node", "id": "n_minami_toyama_ekimae", "lang": "ja", "text": "南富山駅前", "kana": "みなみとやまえきまえ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_minami_toyama_ekimae", "lang": "ko", "text": "미나미토야마에키마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_minami_toyama_ekimae", "lang": "en", "text": "Minamitoyamaeki-mae", "source": "official"}
-- {"entity_type": "node", "id": "n_toyama_chiho_branch_junction", "lang": "ja", "text": "分岐点（電鉄富山駅・エスタ前）", "kana": "ぶんきてん", "source": "hand", "reading_source": "hand:node_fix"}
+- {"entity_type": "node", "id": "n_toyama_chiho_branch_junction", "lang": "ja", "text": "分岐点（電鉄富山駅・エスタ前）", "kana": "ぶんきてん（でんてつとやまえき・えすたまえ）", "source": "hand", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_shintomicho_toyama_chiho", "lang": "ja", "text": "新富町", "kana": "しんとみちょう", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_shintomicho_toyama_chiho", "lang": "ko", "text": "신토미초", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shintomicho_toyama_chiho", "lang": "en", "text": "Shintomicho", "source": "official"}
@@ -22217,7 +22220,7 @@
 - {"entity_type": "node", "id": "n_gokaku", "lang": "ko", "text": "고카쿠", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_gokaku", "lang": "en", "text": "Gōkaku", "source": "official"}
 - {"entity_type": "node", "id": "n_yokoka", "lang": "ja", "text": "横岡", "kana": "よこおか", "source": "wikipedia", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_yokoka", "lang": "ko", "text": "요코카", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_yokoka", "lang": "ko", "text": "요코오카", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_yokoka", "lang": "en", "text": "Yokooka", "source": "rule"}
 - {"entity_type": "node", "id": "n_kadode", "lang": "ja", "text": "門出", "kana": "かどで", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kadode", "lang": "ko", "text": "카도데", "source": "namuwiki", "checked": "2026-11-20"}
@@ -30651,7 +30654,7 @@
 - {"entity_type": "node", "id": "n_kase_minami_aso", "lang": "ko", "text": "카세", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kase_minami_aso", "lang": "en", "text": "Kase", "source": "official"}
 - {"entity_type": "node", "id": "n_minamiaso_mizu_no_umareru_sato_hakusui_kogen", "lang": "ja", "text": "南阿蘇水の生まれる里白水高原", "kana": "みなみあそみずのうまれるさとはくすいこうげん", "source": "noritsubushi", "reading_source": "auto:station_db"}
-- {"entity_type": "node", "id": "n_minamiaso_mizu_no_umareru_sato_hakusui_kogen", "lang": "ko", "text": "미나미아소미즈노마레루사토하쿠스이코겐", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_minamiaso_mizu_no_umareru_sato_hakusui_kogen", "lang": "ko", "text": "미나미아소미즈노우마레루사토하쿠스이코겐", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_minamiaso_mizu_no_umareru_sato_hakusui_kogen", "lang": "en", "text": "Minami-Aso Mizuno Umareru Sato Hakusui-Kōgen", "source": "official"}
 - {"entity_type": "node", "id": "n_minamiaso_shirakawasuigen", "lang": "ja", "text": "南阿蘇白川水源", "kana": "みなみあそしらかわすいげん", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_minamiaso_shirakawasuigen", "lang": "ko", "text": "미나미아소시라카와스이겐", "source": "namuwiki", "checked": "2026-11-20"}
@@ -32226,7 +32229,7 @@
 - {"entity_type": "node", "id": "n_midaibashi", "lang": "ko", "text": "미다이바시", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_midaibashi", "lang": "en", "text": "Midaibashi", "source": "official"}
 - {"entity_type": "node", "id": "n_sekaihonohaku", "lang": "ja", "text": "世界焱博", "kana": "せかいほのおはく", "source": "wikipedia", "reading_source": "auto:name_key"}
-- {"entity_type": "node", "id": "n_sekaihonohaku", "lang": "ko", "text": "세카이호노오하쿠", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_sekaihonohaku", "lang": "ko", "text": "세카이호노하쿠", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_sekaihonohaku", "lang": "en", "text": "Sekaihonohaku", "source": "rule"}
 - {"entity_type": "node", "id": "n_kurogou", "lang": "ja", "text": "黒川", "kana": "くろごう", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_kurogou", "lang": "ko", "text": "쿠로고", "source": "namuwiki", "checked": "2026-11-20"}
@@ -39764,16 +39767,16 @@
 - {"entity_type": "node", "id": "n_sansenichibamae", "lang": "ko", "text": "산센이치바마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_sansenichibamae", "lang": "en", "text": "Sansen'ichiba-mae", "source": "rule"}
 - {"entity_type": "node", "id": "n_izuomenocho_1_chome", "lang": "ja", "text": "泉尾梅の町一丁目", "kana": "いずおうめのちょういっちょうめ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_izuomenocho_1_chome", "lang": "ko", "text": "이즈오메노초잇초메", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_izuomenocho_1_chome", "lang": "ko", "text": "이즈오우메노초잇초메", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_izuomenocho_1_chome", "lang": "en", "text": "Izuoumenocho 1-chome", "source": "rule"}
 - {"entity_type": "node", "id": "n_izuomenocho_2_chome", "lang": "ja", "text": "泉尾梅の町二丁目", "kana": "いずおうめのちょうにちょうめ", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
-- {"entity_type": "node", "id": "n_izuomenocho_2_chome", "lang": "ko", "text": "이즈오메노초니초메", "source": "estimated", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_izuomenocho_2_chome", "lang": "ko", "text": "이즈오우메노초니초메", "source": "estimated", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_izuomenocho_2_chome", "lang": "en", "text": "Izuoumenocho 2-chome", "source": "rule"}
 - {"entity_type": "node", "id": "n_izuomenocho_3_chome", "lang": "ja", "text": "泉尾梅の町三丁目", "kana": "いずおうめのちょうさんちょうめ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_izuomenocho_3_chome", "lang": "ko", "text": "이즈오메노초산초메", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_izuomenocho_3_chome", "lang": "ko", "text": "이즈오우메노초산초메", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_izuomenocho_3_chome", "lang": "en", "text": "Izuoumenocho 3-chome", "source": "rule"}
 - {"entity_type": "node", "id": "n_izuomenocho_4_chome", "lang": "ja", "text": "泉尾梅の町四丁目", "kana": "いずおうめのちょうよんちょうめ", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
-- {"entity_type": "node", "id": "n_izuomenocho_4_chome", "lang": "ko", "text": "이즈오메노초욘초메", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_izuomenocho_4_chome", "lang": "ko", "text": "이즈오우메노초욘초메", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_izuomenocho_4_chome", "lang": "en", "text": "Izuoumenocho 4-chome", "source": "rule"}
 - {"entity_type": "node", "id": "n_kitaokajima", "lang": "ja", "text": "北恩加島", "kana": "きたおかじま", "source": "wikipedia+n05", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_kitaokajima", "lang": "ko", "text": "키타오카지마", "source": "rule", "checked": "2026-11-20"}
@@ -50104,6 +50107,9 @@
 - {"entity_type": "node", "id": "n_sakaecho_toei", "lang": "ja", "text": "飛鳥山下", "source": "hand", "valid_to": "1953-XX-XX", "kana": "あすかやました", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_sakaecho_toei", "lang": "ko", "text": "아스카야마시타", "source": "rule", "valid_to": "1953-XX-XX", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_sakaecho_toei", "lang": "en", "text": "Asukayamashita", "source": "rule", "valid_to": "1953-XX-XX"}
+- {"entity_type": "node", "id": "n_takinogawa_itchome", "lang": "ja", "text": "滝野川", "source": "hand", "valid_from": "1956-09-15", "valid_to": "[1958-01-01..1961-12-31]", "kana": "たきのがわ", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_takinogawa_itchome", "lang": "ko", "text": "타키노가와", "source": "rule", "valid_from": "1956-09-15", "valid_to": "[1958-01-01..1961-12-31]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_takinogawa_itchome", "lang": "en", "text": "Takinogawa", "source": "rule", "valid_from": "1956-09-15", "valid_to": "[1958-01-01..1961-12-31]"}
 - {"entity_type": "node", "id": "n_nishigahara_yonchome", "lang": "ja", "text": "滝野川", "source": "hand", "valid_to": "1953-XX-XX", "kana": "たきのがわ", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_nishigahara_yonchome", "lang": "ko", "text": "타키노가와", "source": "rule", "valid_to": "1953-XX-XX", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nishigahara_yonchome", "lang": "en", "text": "Takinogawa", "source": "rule", "valid_to": "1953-XX-XX"}
@@ -50925,18 +50931,21 @@
 - {"entity_type": "node", "id": "n_funairimachi", "lang": "ja", "text": "舟入仲町", "source": "wikipedia", "valid_to": "1952-XX-XX", "kana": "ふないりなかまち", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_funairimachi", "lang": "ko", "text": "후나이리나카마치", "source": "rule", "valid_to": "1952-XX-XX", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_funairimachi", "lang": "en", "text": "Funairinakamachi", "source": "rule", "valid_to": "1952-XX-XX"}
-- {"entity_type": "node", "id": "n_funairiminami", "lang": "ja", "text": "江波口", "source": "wikipedia", "valid_to": "1954-01-08", "kana": "えばぐち", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_funairiminami", "lang": "ko", "text": "에바구치", "source": "rule", "valid_to": "1954-01-08", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_funairiminami", "lang": "en", "text": "Ebaguchi", "source": "rule", "valid_to": "1954-01-08"}
-- {"entity_type": "node", "id": "n_funairiminami", "lang": "ja", "text": "グランド口", "source": "wikipedia", "valid_from": "1954-01-08", "valid_to": "1960-XX-XX", "kana": "ぐらんどぐち", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_funairiminami", "lang": "ko", "text": "그랜드구치", "source": "rule", "valid_from": "1954-01-08", "valid_to": "1960-XX-XX", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_funairiminami", "lang": "en", "text": "Ground-guchi", "source": "rule", "valid_from": "1954-01-08", "valid_to": "1960-XX-XX"}
-- {"entity_type": "node", "id": "n_funairiminami", "lang": "ja", "text": "舟入南町", "source": "wikipedia", "valid_from": "1960-XX-XX", "valid_to": "2019-04-01", "kana": "ふないりみなみまち", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_funairiminami", "lang": "ja", "text": "舟入南町", "source": "hand", "valid_to": "1947-11-01", "kana": "ふないりみなみまち", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_funairiminami", "lang": "ko", "text": "후나이리미나미마치", "source": "rule", "valid_to": "1947-11-01", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_funairiminami", "lang": "en", "text": "Funairiminamimachi", "source": "rule", "valid_to": "1947-11-01"}
+- {"entity_type": "node", "id": "n_funairiminami", "lang": "ja", "text": "江波口", "source": "hand", "valid_from": "1947-11-01", "valid_to": "1954-01-07", "kana": "えばぐち", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_funairiminami", "lang": "ko", "text": "에바구치", "source": "rule", "valid_from": "1947-11-01", "valid_to": "1954-01-07", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_funairiminami", "lang": "en", "text": "Ebaguchi", "source": "rule", "valid_from": "1947-11-01", "valid_to": "1954-01-07"}
+- {"entity_type": "node", "id": "n_funairiminami", "lang": "ja", "text": "グランド口", "source": "hand", "valid_from": "1954-01-07", "valid_to": "1960-XX-XX", "kana": "ぐらんどぐち", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_funairiminami", "lang": "ko", "text": "그랜드구치", "source": "rule", "valid_from": "1954-01-07", "valid_to": "1960-XX-XX", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_funairiminami", "lang": "en", "text": "Ground-guchi", "source": "rule", "valid_from": "1954-01-07", "valid_to": "1960-XX-XX"}
+- {"entity_type": "node", "id": "n_funairiminami", "lang": "ja", "text": "舟入南町", "source": "hand", "valid_from": "1960-XX-XX", "valid_to": "2019-04-01", "kana": "ふないりみなみまち", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_funairiminami", "lang": "ko", "text": "후나이리미나미마치", "source": "rule", "valid_from": "1960-XX-XX", "valid_to": "2019-04-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_funairiminami", "lang": "en", "text": "Funairiminamimachi", "source": "rule", "valid_from": "1960-XX-XX", "valid_to": "2019-04-01"}
-- {"entity_type": "node", "id": "n_eba", "lang": "ja", "text": "江波口", "source": "hand", "valid_from": "1954-01-08", "valid_to": "1963-XX-XX", "kana": "えばぐち", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_eba", "lang": "ko", "text": "에바구치", "source": "rule", "valid_from": "1954-01-08", "valid_to": "1963-XX-XX", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_eba", "lang": "en", "text": "Ebaguchi", "source": "rule", "valid_from": "1954-01-08", "valid_to": "1963-XX-XX"}
+- {"entity_type": "node", "id": "n_eba", "lang": "ja", "text": "江波口", "source": "hand", "valid_from": "1954-01-07", "valid_to": "[1959-01-01..1962-08-31]", "kana": "えばぐち", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_eba", "lang": "ko", "text": "에바구치", "source": "rule", "valid_from": "1954-01-07", "valid_to": "[1959-01-01..1962-08-31]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_eba", "lang": "en", "text": "Ebaguchi", "source": "rule", "valid_from": "1954-01-07", "valid_to": "[1959-01-01..1962-08-31]"}
 - {"entity_type": "node", "id": "n_teramachi", "lang": "ja", "text": "寺町裏", "source": "hand", "valid_to": "1965-04-01", "kana": "てらまちうら", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_teramachi", "lang": "ko", "text": "테라마치우라", "source": "rule", "valid_to": "1965-04-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_teramachi", "lang": "en", "text": "Teramachiura", "source": "rule", "valid_to": "1965-04-01"}
@@ -52147,9 +52156,9 @@
 - {"entity_type": "node", "id": "n_rokko_cable_shita", "lang": "ja", "text": "土橋", "source": "hand", "valid_to": "1973-02-01", "kana": "どばし", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_rokko_cable_shita", "lang": "ko", "text": "도바시", "source": "rule", "valid_to": "1973-02-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_rokko_cable_shita", "lang": "en", "text": "Dobashi", "source": "rule", "valid_to": "1973-02-01"}
-- {"entity_type": "node", "id": "n_rokko_sanjo", "lang": "ja", "text": "六甲山", "source": "wikipedia", "valid_to": "1970-XX-XX", "kana": "ろっこうざん", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_rokko_sanjo", "lang": "ko", "text": "롯코잔", "source": "rule", "valid_to": "1970-XX-XX", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_rokko_sanjo", "lang": "en", "text": "Rokkozan", "source": "rule", "valid_to": "1970-XX-XX"}
+- {"entity_type": "node", "id": "n_rokko_sanjo", "lang": "ja", "text": "六甲山", "source": "hand", "valid_to": "[1970-01-01..1971-12-31]", "kana": "ろっこうざん", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_rokko_sanjo", "lang": "ko", "text": "롯코잔", "source": "rule", "valid_to": "[1970-01-01..1971-12-31]", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_rokko_sanjo", "lang": "en", "text": "Rokkozan", "source": "rule", "valid_to": "[1970-01-01..1971-12-31]"}
 - {"entity_type": "node", "id": "n_nishitetsu_koga", "lang": "ja", "text": "新古賀", "source": "wikipedia", "valid_to": "1950-05-15", "kana": "しんこが", "reading_source": "hand:old_names"}
 - {"entity_type": "node", "id": "n_nishitetsu_koga", "lang": "ko", "text": "신코가", "source": "rule", "valid_to": "1950-05-15", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nishitetsu_koga", "lang": "en", "text": "Shin-Koga", "source": "rule", "valid_to": "1950-05-15"}
@@ -57163,6 +57172,9 @@
 - {"entity_type": "line", "id": "l_kobe_kosoku_line_kobe", "lang": "ja", "text": "神戸高速鉄道南北線", "kana": "こうべこうそくてつどうなんぼくせん", "source": "line_history", "valid_from": "1968-04-07", "valid_to": "1988-04-01"}
 - {"entity_type": "line", "id": "l_kobe_kosoku_line_kobe", "lang": "ko", "text": "고베 고속철도 난보쿠선", "source": "line_history", "valid_from": "1968-04-07", "valid_to": "1988-04-01"}
 - {"entity_type": "line", "id": "l_kobe_kosoku_line_kobe", "lang": "en", "text": "Kobe Rapid Transit Railway Namboku Line", "source": "line_history", "valid_from": "1968-04-07", "valid_to": "1988-04-01"}
+- {"entity_type": "line", "id": "l_kodomonokuni_line", "lang": "ja", "text": "こどもの国線", "kana": "こどものくにせん", "source": "line_history", "valid_from": "1967-04-28", "valid_to": "1987-04-01"}
+- {"entity_type": "line", "id": "l_kodomonokuni_line", "lang": "ko", "text": "코도모노쿠니선", "source": "line_history", "valid_from": "1967-04-28", "valid_to": "1987-04-01"}
+- {"entity_type": "line", "id": "l_kodomonokuni_line", "lang": "en", "text": "Kodomonokuni Line", "source": "line_history", "valid_from": "1967-04-28", "valid_to": "1987-04-01"}
 - {"entity_type": "line", "id": "l_hokuso_line", "lang": "ja", "text": "北総開発鉄道北総線", "kana": "ほくそうかいはつてつどうほくそうせん", "source": "line_history", "valid_from": "1979-03-09", "valid_to": "1988-04-01"}
 - {"entity_type": "line", "id": "l_hokuso_line", "lang": "ko", "text": "호쿠소 개발철도 호쿠소선", "source": "line_history", "valid_from": "1979-03-09", "valid_to": "1988-04-01"}
 - {"entity_type": "line", "id": "l_hokuso_line", "lang": "en", "text": "Hokuso Kaihatsu Railway Hokuso Line", "source": "line_history", "valid_from": "1979-03-09", "valid_to": "1988-04-01"}
@@ -57352,6 +57364,9 @@
 - {"entity_type": "line", "id": "l_oyubari_railway", "lang": "ja", "text": "三菱鉱業大夕張鉄道", "kana": "みつびしこうぎょうおおゆうばりてつどう", "source": "line_history", "valid_from": "1950-04-25", "valid_to": "1969-10-01"}
 - {"entity_type": "line", "id": "l_oyubari_railway", "lang": "ko", "text": "미츠비시 광업 오유바리 철도", "source": "line_history", "valid_from": "1950-04-25", "valid_to": "1969-10-01"}
 - {"entity_type": "line", "id": "l_oyubari_railway", "lang": "en", "text": "Mitsubishi Mining Oyubari Railway", "source": "line_history", "valid_from": "1950-04-25", "valid_to": "1969-10-01"}
+- {"entity_type": "line", "id": "l_katakami_railway", "lang": "ja", "text": "片上鉄道", "kana": "かたかみてつどう", "source": "line_history", "valid_from": "1923-01-01", "valid_to": "1950-06-20"}
+- {"entity_type": "line", "id": "l_katakami_railway", "lang": "ko", "text": "카타카미 철도", "source": "line_history", "valid_from": "1923-01-01", "valid_to": "1950-06-20"}
+- {"entity_type": "line", "id": "l_katakami_railway", "lang": "en", "text": "Katakami Railway", "source": "line_history", "valid_from": "1923-01-01", "valid_to": "1950-06-20"}
 - {"entity_type": "line", "id": "l_katakami_railway", "lang": "ja", "text": "藤田興業片上鉄道", "kana": "ふじたこうぎょうかたかみてつどう", "source": "line_history", "valid_from": "1950-06-20", "valid_to": "1957-08-01"}
 - {"entity_type": "line", "id": "l_katakami_railway", "lang": "ko", "text": "후지타 흥업 카타카미 철도", "source": "line_history", "valid_from": "1950-06-20", "valid_to": "1957-08-01"}
 - {"entity_type": "line", "id": "l_katakami_railway", "lang": "en", "text": "Fujita Kogyo Katakami Railway", "source": "line_history", "valid_from": "1950-06-20", "valid_to": "1957-08-01"}
@@ -57439,9 +57454,12 @@
 - {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ja", "text": "竜崎鉄道", "kana": "りゅうがさきてつどう", "source": "line_history", "valid_from": "1900-08-14", "valid_to": "1944-05-13"}
 - {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ko", "text": "류가사키 철도", "source": "line_history", "valid_from": "1900-08-14", "valid_to": "1944-05-13"}
 - {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "en", "text": "Ryugasaki Railway", "source": "line_history", "valid_from": "1900-08-14", "valid_to": "1944-05-13"}
-- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ja", "text": "鹿島参宮鉄道竜ヶ崎線", "kana": "かしまさんぐうてつどうりゅうがさきせん", "source": "line_history", "valid_from": "1944-05-13", "valid_to": "1965-06-01"}
-- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ko", "text": "카시마 산구 철도 류가사키선", "source": "line_history", "valid_from": "1944-05-13", "valid_to": "1965-06-01"}
-- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "en", "text": "Kashima Sangu Railway Ryugasaki Line", "source": "line_history", "valid_from": "1944-05-13", "valid_to": "1965-06-01"}
+- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ja", "text": "鹿島参宮鉄道龍崎線", "kana": "かしまさんぐうてつどうりゅうがさきせん", "source": "line_history", "valid_from": "1944-05-13", "valid_to": "[1953-04-01..1954-03-31]"}
+- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ko", "text": "카시마 산구 철도 류가사키선", "source": "line_history", "valid_from": "1944-05-13", "valid_to": "[1953-04-01..1954-03-31]"}
+- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "en", "text": "Kashima Sangu Railway Ryugasaki Line", "source": "line_history", "valid_from": "1944-05-13", "valid_to": "[1953-04-01..1954-03-31]"}
+- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ja", "text": "鹿島参宮鉄道竜ヶ崎線", "kana": "かしまさんぐうてつどうりゅうがさきせん", "source": "line_history", "valid_from": "[1953-04-01..1954-03-31]", "valid_to": "1965-06-01"}
+- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "ko", "text": "카시마 산구 철도 류가사키선", "source": "line_history", "valid_from": "[1953-04-01..1954-03-31]", "valid_to": "1965-06-01"}
+- {"entity_type": "line", "id": "l_ryugasaki_line", "lang": "en", "text": "Kashima Sangu Railway Ryugasaki Line", "source": "line_history", "valid_from": "[1953-04-01..1954-03-31]", "valid_to": "1965-06-01"}
 - {"entity_type": "line", "id": "l_myokennomori_cable", "lang": "ja", "text": "妙見鋼索鉄道", "kana": "みょうけんこうさくてつどう", "source": "line_history", "valid_from": "1925-08-01", "valid_to": "1944-02-11"}
 - {"entity_type": "line", "id": "l_myokennomori_cable", "lang": "ko", "text": "묘켄 강삭철도", "source": "line_history", "valid_from": "1925-08-01", "valid_to": "1944-02-11"}
 - {"entity_type": "line", "id": "l_myokennomori_cable", "lang": "en", "text": "Myoken Cable Railway", "source": "line_history", "valid_from": "1925-08-01", "valid_to": "1944-02-11"}
@@ -57484,6 +57502,18 @@
 - {"entity_type": "line", "id": "l_ekimae_line", "lang": "ja", "text": "土佐電気鉄道駅前線", "kana": "とさでんきてつどうえきまえせん", "source": "line_history", "valid_from": "[2005-04-01..2006-03-31]", "valid_to": "2014-10-01"}
 - {"entity_type": "line", "id": "l_ekimae_line", "lang": "ko", "text": "토사 전기철도 역전선", "source": "line_history", "valid_from": "[2005-04-01..2006-03-31]", "valid_to": "2014-10-01"}
 - {"entity_type": "line", "id": "l_ekimae_line", "lang": "en", "text": "Tosa Electric Railway Ekimae Line", "source": "line_history", "valid_from": "[2005-04-01..2006-03-31]", "valid_to": "2014-10-01"}
+- {"entity_type": "line", "id": "l_gakunan_railway_line", "lang": "ja", "text": "岳南鉄道", "kana": "がくなんてつどう", "source": "line_history", "valid_from": "1949-11-18", "valid_to": "[2007-04-01..2008-03-31]"}
+- {"entity_type": "line", "id": "l_gakunan_railway_line", "lang": "ko", "text": "가쿠난 철도", "source": "line_history", "valid_from": "1949-11-18", "valid_to": "[2007-04-01..2008-03-31]"}
+- {"entity_type": "line", "id": "l_gakunan_railway_line", "lang": "en", "text": "Gakunan Railway", "source": "line_history", "valid_from": "1949-11-18", "valid_to": "[2007-04-01..2008-03-31]"}
+- {"entity_type": "line", "id": "l_gakunan_railway_line", "lang": "ja", "text": "岳南鉄道線", "kana": "がくなんてつどうせん", "source": "line_history", "valid_from": "[2007-04-01..2008-03-31]", "valid_to": "2013-04-01"}
+- {"entity_type": "line", "id": "l_gakunan_railway_line", "lang": "ko", "text": "가쿠난 철도선", "source": "line_history", "valid_from": "[2007-04-01..2008-03-31]", "valid_to": "2013-04-01"}
+- {"entity_type": "line", "id": "l_gakunan_railway_line", "lang": "en", "text": "Gakunan Railway Line", "source": "line_history", "valid_from": "[2007-04-01..2008-03-31]", "valid_to": "2013-04-01"}
+- {"entity_type": "line", "id": "l_joshin_line", "lang": "ja", "text": "上信電気鉄道", "kana": "じょうしんでんきてつどう", "source": "line_history", "valid_from": "1897-05-05", "valid_to": "[1950-01-01..1951-10-01]"}
+- {"entity_type": "line", "id": "l_joshin_line", "lang": "ko", "text": "조신 전기철도", "source": "line_history", "valid_from": "1897-05-05", "valid_to": "[1950-01-01..1951-10-01]"}
+- {"entity_type": "line", "id": "l_joshin_line", "lang": "en", "text": "Joshin Denki Tetsudo", "source": "line_history", "valid_from": "1897-05-05", "valid_to": "[1950-01-01..1951-10-01]"}
+- {"entity_type": "line", "id": "l_joshin_line", "lang": "ja", "text": "上信電気鉄道上信線", "kana": "じょうしんでんきてつどうじょうしんせん", "source": "line_history", "valid_from": "[1950-01-01..1951-10-01]", "valid_to": "1964-05-11"}
+- {"entity_type": "line", "id": "l_joshin_line", "lang": "ko", "text": "조신 전기철도 조신선", "source": "line_history", "valid_from": "[1950-01-01..1951-10-01]", "valid_to": "1964-05-11"}
+- {"entity_type": "line", "id": "l_joshin_line", "lang": "en", "text": "Joshin Electric Railway Joshin Line", "source": "line_history", "valid_from": "[1950-01-01..1951-10-01]", "valid_to": "1964-05-11"}
 - {"entity_type": "service", "id": "s_ueno_tokyo", "lang": "ja", "text": "上野東京ライン", "source": "hand"}
 - {"entity_type": "service", "id": "s_ueno_tokyo", "lang": "ko", "text": "우에노도쿄라인", "source": "hand"}
 - {"entity_type": "service", "id": "s_shonan_shinjuku", "lang": "ja", "text": "湘南新宿ライン", "source": "hand"}

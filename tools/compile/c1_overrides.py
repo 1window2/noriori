@@ -1039,6 +1039,30 @@ for x_ in ovr('km_era_period.json'):
 def route_km_of(line):
     """그 노선 계통의 칸 km. 노선 시대 km(ERA)가 있으면 그 값이다 (닫힌 국철 계통 丸森線·中村線, 2회차 종합 K22)"""
     return lambda e:ERA.get((line,e['id']),kms.get(e['id'],0))
+_MOVED_NEW0={mv['old']:mv['new'] for mv in ovr('moved.json')}
+_SPA=collections.defaultdict(list)
+for a_ in attr:_SPA[a_['edge_id']].append((lohi(a_['valid_from'])[0] or '0000',(lohi(a_['valid_to'])[1] or '9999-12-31') if a_['valid_to'] not in (None,'ongoing') else '9999-12-31'))
+SPUR_RANK=[]
+def _spur_rank(r,dist,g,kmr):
+    """계통 가운데의 막다른 역 이전 옛 자리(옛–새 칸 하나만 계통 칸)는 새 역에서 그 칸이 열려 있던 동안 이어진 쪽으로 열차가 갔다.
+    그 쪽 너머 역까지의 옛 km가 새 km보다 그 칸만큼 길었으므로 계통 축에서 옛 자리는 그 반대 쪽, 새 역에서 칸 km만큼이다.
+    기점에서 재면(dist) 새 역 뒤로 나오므로 그 쪽이 뒤(기점 반대)면 앞으로 옮긴다 (塩尻 中央西線 옛 자리 211.7 km: 새 역 211.8, 1983 みどり湖 쪽 칸 개업 전, 11회차)"""
+    for x_,es_ in g.items():
+        # 계통 끝인 옛 자리(高松（旧）·篠ノ井線 塩尻（旧）)는 기점 너머 음수 km 규칙(아래 lead)이 맡는다
+        if len(es_)!=1 or x_ not in _MOVED_NEW0 or x_ not in dist or x_ in (r['from'],r['to']):continue
+        e_=es_[0];n_=other(e_,x_)
+        if n_!=_MOVED_NEW0[x_] or n_ in (r['from'],r['to']) or n_ not in dist:continue
+        sp_=_SPA.get(e_['id'],())
+        if not sp_:continue
+        f_=min(a for a,_ in sp_);u_=max(b for _,b in sp_)
+        side=set()
+        for e2 in g[n_]:
+            if e2 is e_:continue
+            m_=other(e2,n_)
+            if m_ not in dist:continue
+            if any(a<u_ and f_<b for a,b in _SPA.get(e2['id'],())):side.add(dist[m_]>dist[n_])
+        if side=={True}:
+            dist[x_]=round(dist[n_]-kmr(e_),3);SPUR_RANK.append((r['id'],x_,n_,dist[x_]))
 for r in routes.values():
     S=route_edges[r['id']];kmr=route_km_of(r['line'])
     g=collections.defaultdict(list)
@@ -1059,9 +1083,11 @@ for r in routes.values():
     fixed=set(dist)
     relax(dist,True)
     if not hand:_alt_scale(r['id'],dist,fixed,S,kmr)
+    _spur_rank(r,dist,g,kmr)
     route_rank[r['id']]=dist
     if S and len(dist)<len(g):err('route_disconnected',{'route':r['id'],'nodes':len(g),'reach':len(dist)})
 
+print('막다른 옛 자리 칸 새 역 앞으로',SPUR_RANK)
 print('옛 선로 비율 배치',len(ALT_SCALED),sorted(ALT_SCALED.items())[:40])
 def fin(x):return x if x not in (None,) else None
 def _stop_bounds(fromv,tov,vals):
@@ -1785,7 +1811,7 @@ for x_ in ovr('node_split.json'):
     f_=_NFIX.get(new_);chg_=False
     if f_:
         # 검색 별칭(공식 이름과 다른 통칭·옛 표기, 2회차 종합 U07·U19)도 생성기 단계를 못 거친 나눈 노드에 얹는다 (港区役所前·長町北町·四番町八丁目)
-        for a_ in f_.get('aliases') or []:aliases.append(dict(entity_type='node',id=new_,lang='ja',text=a_,kind='alias'))
+        for a_ in f_.get('aliases') or []:aliases.append(dict(entity_type='node',id=new_,lang='ko' if re.search(r'[가-힣]',a_) else 'ja',text=a_,kind='alias'))
         for y in names:
             if y['entity_type']!='node' or y['id']!=new_ or y.get('line') or y.get('valid_from') or y.get('valid_to'):continue
             if y['lang']=='ja':

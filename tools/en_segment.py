@@ -132,3 +132,33 @@ def contract(kana,ja):
         if any(iskanji(x) for x in c):return _within(r)
         return ''.join(_within(p) for p in re.split(r'(?<=[のが])(?=[うお])',r))
     return ''.join(_w(c,r) for c,r in m)
+
+def _sub_drops(s,pos,rx):
+    """rx(앞 글자 하나를 잡는 무리 + 지울 글자 하나)로 s를 줄인 결과와, 지운 글자의 원래 자리. pos는 s 글자마다의 원래 자리"""
+    gone=set()
+    for m in rx.finditer(s):gone.add(m.start()+1)
+    return ''.join(c for i,c in enumerate(s) if i not in gone),[p for i,p in enumerate(pos) if i not in gone],{pos[i] for i in gone}
+def within_drops(r,base=0):
+    """_within(r)이 지우는 글자의 자리(base부터 센 읽기 자리)"""
+    pos=list(range(base,base+len(r)))
+    r1,pos1,g1=_sub_drops(r,pos,LONG1)
+    _,_,g2=_sub_drops(r1,pos1,LONG2)
+    return g1|g2
+def contract_drops(kana,ja):
+    """contract(kana, ja)가 지우는 읽기 글자의 자리. 맞출 수 없으면 None. 한국어 장음 판정이 영어와 같은 자리를 줄이게 쓴다 (ko.py, 11회차 묶음 3 N08)"""
+    cnt,safe,tot=table()
+    if not ja or not kana:return None
+    sg=seg(ja,kana,cnt,tot,safe)
+    if not sg:return None
+    m=[]
+    for c,r in sg:
+        if m and m[-1][0] and iskanji(m[-1][0][-1]) and c=='生' and r in ('う','お'):m[-1]=(m[-1][0]+c,m[-1][1]+r);continue
+        m.append((c,r))
+    out=set();at=0
+    for c,r in m:
+        if c and any(iskanji(x) for x in c):out|=within_drops(r,at)
+        elif c:
+            b=at
+            for p in re.split(r'(?<=[のが])(?=[うお])',r):out|=within_drops(p,b);b+=len(p)
+        at+=len(r)
+    return out

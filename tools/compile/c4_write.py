@@ -785,7 +785,9 @@ for v in _byk.values():
     v.sort(key=lambda l:_lo(l['valid_from']))
     for a_,b_ in zip(v,v[1:]):
         if a_.get('_gone'):continue
-        if a_['valid_to']==b_['valid_from']:b_['valid_from']=a_['valid_from'];a_['_gone']=True;_merged+=1
+        # 시작 범위 안의 바뀌는 날로 나뉜 두 토막(앞 [lo..hi]~d, 뒤 [d..hi]~)도 값이 같으면 하나다(桜川二丁目 西道頓堀天王寺線 쪽 1950-05-15, r8f-D-033)
+        _rj_=str(a_['valid_from']).startswith('[') and str(b_['valid_from']).startswith('[%s..'%a_['valid_to']) and lohi(a_['valid_from'])[1]==lohi(b_['valid_from'])[1]
+        if a_['valid_to']==b_['valid_from'] or _rj_:b_['valid_from']=a_['valid_from'];a_['_gone']=True;_merged+=1
 links=[l for l in links if not l.pop('_gone',False)]
 print('이어진 같은 연결 행 합침',_merged)
 # 위키와 끝 역 규칙에서 똑같은 행이 두 번 나오면 하나만 둔다
@@ -837,6 +839,48 @@ for l_ in links:
 links[:]=_kp
 print('근거 표의 다른 계통 방면이라 뺀 이어짐',_ownd)
 # 같은 계통·자리·방면의 분기·이어짐 행이 기간이 겹치면 하나로 합친다(塩尻, 広島電鉄 十日市町). 정확한 날짜끼리만 (8회차)
+# 다음 역은 그날 실제로 서는 첫 역이다 (r8f-B-28, 11회차 묶음 2). 상대 계통의 끝 노드가 그 기간에 아직 역이 아니면(名古屋 → 広井町線 那古野町, 정류장은 1951-06-10부터)
+# 그 끝에서 이어지는 행(같은 계통·같은 끝 노드의 continue 행, 広井町線 → 押切線 菊井町)의 다음 역·끝 역을 그 기간 몫으로 쓴다. 이어지는 행이 덮지 않는 날은 그대로 둔다
+_DX=re.compile(r'\d{4}-\d\d-\d\d')
+def _dhi(v_):return '9999-12-31' if v_ in (None,'ongoing') else v_
+_rs_end={}
+for s_ in stops:
+    _rs_end.setdefault(s_['route_id'],[]).append(s_)
+_rs_end={k_:(min(v_,key=lambda x:x['seq'])['seq'],max(v_,key=lambda x:x['seq'])['seq'],v_) for k_,v_ in _rs_end.items()}
+_cont=collections.defaultdict(list)
+for l_ in links:
+    if l_['kind']=='continue' and l_['next_stop_node'] and _DX.fullmatch(l_['valid_from'] or '') and (l_['valid_to'] in (None,'ongoing') or _DX.fullmatch(l_['valid_to'] or '')):
+        _cont[(l_['route_id'],l_['seq'])].append(l_)
+_nx_new=[];_nx_n=0
+for l_ in links:
+    rr_=l_.get('other_route_id');x_=l_.get('next_stop_node')
+    if not rr_ or not x_ or rr_ not in _rs_end or l_['kind'] not in ('transfer','branch','continue') or not _DX.fullmatch(l_['valid_from'] or '') or not (l_['valid_to'] in (None,'ongoing') or _DX.fullmatch(l_['valid_to'] or '')):
+        _nx_new.append(l_);continue
+    a0_,a1_,rows_=_rs_end[rr_]
+    ends_=[y_ for y_ in rows_ if y_['node_id']==x_ and y_['seq'] in (a0_,a1_)]
+    if len(ends_)!=1:_nx_new.append(l_);continue
+    e_=ends_[0]
+    # 나중에 서는 역만 본다. 서지 않는 끝 노드(田端信号場 등 신호장·분기점)는 5번 결정대로 그 노드가 다음 역이다
+    if not e_['is_stop']:_nx_new.append(l_);continue
+    ef_=_lo(e_['valid_from']);f_,t_=l_['valid_from'],_dhi(l_['valid_to'])
+    # 끝 노드가 서기 전 토막 [f_, min(t_, ef_))만 본다(정차 끝 뒤는 계통 끝 판정의 몫)
+    if ef_<=f_:_nx_new.append(l_);continue
+    cut_=[]
+    for c_ in sorted(_cont.get((rr_,e_['seq']),()),key=lambda z:z['valid_from']):
+        a_=max(f_,c_['valid_from']);b_=min(t_,ef_,_dhi(c_['valid_to']))
+        if a_<b_:cut_.append((a_,b_,c_))
+    if not cut_:_nx_new.append(l_);continue
+    pts_=sorted({f_,t_}|{a_ for a_,_,_ in cut_}|{b_ for _,b_,_ in cut_})
+    for i_ in range(len(pts_)-1):
+        a_,b_=pts_[i_],pts_[i_+1]
+        hit_=[c_ for ca_,cb_,c_ in cut_ if ca_<=a_ and b_<=cb_]
+        y_=dict(l_);y_['valid_from']=a_;y_['valid_to']=l_['valid_to'] if b_==t_ else b_
+        # 기록 하한(1950-01-01) 전에 끝나는 토막은 기록할 날이 없다(c3 ②와 같은 규칙, 名古屋 1943-03-18~03-20)
+        if b_!=t_ and b_<=FLOOR:continue
+        if hit_:y_['next_stop_node']=hit_[0]['next_stop_node'];y_['terminal_node']=hit_[0]['terminal_node'];_nx_n+=1
+        _nx_new.append(y_)
+links[:]=_nx_new
+print('서기 전 끝 노드 다음 역을 이어지는 행으로',_nx_n)
 _lg=collections.defaultdict(list)
 for l_ in links:
     if l_['kind'] in ('branch','continue'):_lg[tuple(l_[k_] for k_ in ('route_id','seq','other_line_id','other_route_id','kind','side','at_edge','other_node','next_stop_node','terminal_node','flow','flow_source'))].append(l_)
@@ -866,7 +910,9 @@ _lrv=[]
 for k_,v_ in sorted(_lrk.items(),key=lambda z:str(z[0])):
     v_.sort(key=lambda x:_lo(x['valid_from']))
     for x_ in v_:
-        if _lrv and _lrv[-1][:4]==k_ and _lrv[-1][5]==x_['valid_from']:_lrv[-1]=_lrv[-1][:5]+(x_['valid_to'],)
+        # 시작 범위 안 바뀌는 날로 나뉜 토막(앞 [lo..hi]~d, 뒤 [d..hi]~)도 이어진 기간이다(이음 행 합침과 같은 규칙, 新地中華街 r8f-D-033)
+        _cj_=_lrv and _lrv[-1][:4]==k_ and str(_lrv[-1][4]).startswith('[') and str(x_['valid_from']).startswith('[%s..'%_lrv[-1][5]) and lohi(_lrv[-1][4])[1]==lohi(x_['valid_from'])[1]
+        if _lrv and _lrv[-1][:4]==k_ and (_lrv[-1][5]==x_['valid_from'] or _cj_):_lrv[-1]=_lrv[-1][:5]+(x_['valid_to'],)
         elif not(_lrv and _lrv[-1][:4]==k_ and _lrv[-1][4]==x_['valid_from'] and _lrv[-1][5]==x_['valid_to']):_lrv.append(k_+(x_['valid_from'],x_['valid_to']))
 t('route_link_reverse',['route_id','seq','other_line_id','next_stop_node','valid_from','valid_to'],_lrv)
 # 병주 (DESIGN §8.1). 같은 두 역을 서로 다른 노선이 같은 기간에 함께 잇는 칸은 모두 판정 표(parallel_runs.json)에 있어야 한다.

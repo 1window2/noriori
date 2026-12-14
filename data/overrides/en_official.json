@@ -50549,10 +50549,8 @@
   "n_tambo_art": "Tambo Art",
   "n_kita_mitsukaido": "Kitamitsukaidô",
   "n_hirosaki_higashikomae": "Hirosakihigashikōmae",
-  "n_joetsu_kokusai_ski_jo_mae": "Joetsu International Skiing Ground",
   "n_torokko_hozukyo": "Hozukyō",
   "n_torokko_kameoka": "Kameoka",
-  "n_sakashitamachi": "Sakashiatamachi",
   "n_eiheijiguchi": "Eiheiji Guchi",
   "n_mikuni_jinja": "Mikuni Jinja",
   "n_iwatakiguchi": "Iwataki-Guchi",
@@ -50573,16 +50571,9 @@
   "n_kohjiro": "Kohjiro",
   "n_koritsubyoinmae": "Koritsu-byoin-mae",
   "n_nijino": "Niji",
-  "n_ogo": [
-   "Ōgo",
-   "Ogo"
-  ],
+  "n_ogo": "Ōgo",
   "n_shinmei_fukui": "Shimmei",
-  "n_takaoka_manyosen": "Takaoka-eki",
-  "n_zoshuku": [
-   "Zōsyuku",
-   "Zoshuku"
-  ],
+  "n_zoshuku": "Zōsyuku",
   "n_jukkokutoge_sanroku": "Jukkokutoge Sanroku",
   "n_jukkokutoge_sancho": "Jukkokutoge Sancho",
   "n_tahoto": "Tahoto",
@@ -50592,14 +50583,11 @@
   "n_mitsumatsu_mizuma": "Mitsumatsu",
   "n_nishi_yoshii": "Nishi-Yoshii",
   "n_chiku_center": "Chiku center",
-  "n_chugakko": "Chugakko",
-  "n_joto_jomo": "Joto",
   "n_taikenkodo": "Taikenkodo",
   "n_shimodate_nikomae": [
    "Nikomae",
    "Shimodateniko-mae"
   ],
-  "n_koen": "Koen",
   "n_seikan_tunnel_museum": [
    "Seikan Tunnel Kinenkan",
    "Seikan Tunnel Museum"
@@ -50626,10 +50614,7 @@
    "Yakuri Cable Car",
    "Yakuri Trailhead"
   ],
-  "n_sho_tombetsu": [
-   "Shō-Tombetsu",
-   "Sho-Tombetsu"
-  ],
+  "n_sho_tombetsu": "Shō-Tombetsu",
   "n_mino_meitetsu": "Shimminomachi",
   "n_tenri_kintetsu_old": "Tamba-Ichi"
  }

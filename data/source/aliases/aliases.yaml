@@ -1396,6 +1396,7 @@
 - {"entity_type": "node", "id": "n_arakawayuenchimae", "lang": "ja", "text": "尾久町六丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_arakawayuenchimae", "lang": "ja", "text": "西尾久七丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_sakaecho_toei", "lang": "ja", "text": "飛鳥山下", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_takinogawa_itchome", "lang": "ja", "text": "滝野川", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nishigahara_yonchome", "lang": "ja", "text": "滝野川", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_higashi_ikebukuro_yonchome", "lang": "ja", "text": "日出町二丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_todenzoshigaya", "lang": "ja", "text": "雑司ヶ谷", "kind": "old_title"}
@@ -3104,7 +3105,12 @@
 - {"entity_type": "node", "id": "n_sapporoidaimae", "lang": "ja", "text": "札幌医大前", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_itsutsubashi_sendai_city", "lang": "ja", "text": "五ツ橋", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_aramachinissekibyoimmae", "lang": "ja", "text": "荒町日赤病院前", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_jr_matsuyama_ekimae", "lang": "ko", "text": "JR마쓰야마역", "kind": "alias"}
+- {"entity_type": "node", "id": "n_matsuyama_city_iyotetsu_hanazono", "lang": "ko", "text": "마쓰야마 시에키", "kind": "alias"}
 - {"entity_type": "node", "id": "n_higashiyama_okaden_chuggington_museum", "lang": "ja", "text": "東山・おかでんチャギントンミュージアム駅", "kind": "alias"}
+- {"entity_type": "node", "id": "n_airport_terminal_2", "lang": "ko", "text": "공항제2빌딩", "kind": "alias"}
+- {"entity_type": "node", "id": "n_airport_terminal_2_keisei", "lang": "ko", "text": "공항제2빌딩", "kind": "alias"}
+- {"entity_type": "node", "id": "n_seikan_tunnel_museum", "lang": "ko", "text": "세이칸터널 기념관", "kind": "alias"}
 - {"entity_type": "node", "id": "n_nijino", "lang": "ja", "text": "虹の駅", "kind": "alias"}
 - {"entity_type": "node", "id": "n_yamato_yagi", "lang": "ja", "text": "八木西口", "kind": "alias"}
 - {"entity_type": "node", "id": "n_meiji_jingumae", "lang": "ja", "text": "明治神宮前〈原宿〉", "kind": "alias"}
@@ -3574,6 +3580,8 @@
 - {"entity_type": "node", "id": "n_okaba_old", "lang": "ja", "text": "岡場【旧】", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_okada_takamatsu_kotohira_old", "lang": "ja", "text": "岡田", "kind": "moved"}
 - {"entity_type": "node", "id": "n_okada_takamatsu_kotohira_old", "lang": "ja", "text": "岡田【旧】", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_shiojiri_old", "lang": "ja", "text": "塩尻", "kind": "moved"}
+- {"entity_type": "node", "id": "n_shiojiri_old", "lang": "ja", "text": "塩尻【旧】", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_fudagi_old", "lang": "ja", "text": "札木", "kind": "moved"}
 - {"entity_type": "node", "id": "n_inaeicho", "lang": "ja", "text": "稲永町", "kind": "moved"}
 - {"entity_type": "node", "id": "n_keisei_chiba_old", "lang": "ja", "text": "京成千葉", "kind": "moved"}

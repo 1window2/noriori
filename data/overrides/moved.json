@@ -1253,5 +1253,6 @@
 {"old": "n_nishi_maeda_takamatsu_kotohira_old", "new": "n_nishi_maeda_takamatsu_kotohira", "date": "1963-06-21", "note": "西前田 이전(옛 자리 6.9 km) (8회차 2026-12-02)"},
 {"old": "n_onoenomatsu_old", "new": "n_onoenomatsu", "date": "1965-07-23", "note": "尾上の松 이전(옛 자리는 浜の宮에서 1.1 km) (8회차 2026-12-02)"},
 {"old": "n_okaba_old", "new": "n_okaba", "date": "1985-11-16", "note": "岡場 이전(옛 자리 3.5 km) (8회차 2026-12-02)"},
-{"old": "n_okada_takamatsu_kotohira_old", "new": "n_okada_takamatsu_kotohira", "date": "1991-04-20", "note": "岡田 이전(옛 자리 27.4 km) (8회차 2026-12-02)"}
+{"old": "n_okada_takamatsu_kotohira_old", "new": "n_okada_takamatsu_kotohira", "date": "1991-04-20", "note": "岡田 이전(옛 자리 27.4 km) (8회차 2026-12-02)"},
+{"old": "n_shiojiri_old", "new": "n_shiojiri", "date": "1982-05-17", "note": "塩尻 이전(옛 자리: 中央西線 211.7 km, 辰野 경유 27.2 km, 篠ノ井線 -0.5 km) (11회차)", "km_official": "営業キロ 東塩尻–塩尻 4.7→5.2, 塩尻–洗馬 4.3→4.2, 塩尻–広丘 4.3→3.8(railforum 停車場一覧 昭和, 중간). 옛–새 칸 km가 계보마다 0.1·0.5로 달라 좌표 거리(약 0.57 km)와 한 값으로 맞지 않음"}
 ]

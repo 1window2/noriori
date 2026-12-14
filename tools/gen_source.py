@@ -2246,10 +2246,11 @@ for x in names:
     if x['entity_type']=='node' and _SUBN.search(x['text'] or ''):
         if x['lang']=='ja':aliases.append(dict(entity_type='node',id=x['id'],lang='ja',text=x['text'],kind='alias'))
         x['text']=_SUBN.sub('',x['text']).strip()
-# node_fix의 aliases는 검색 별칭이다: 공식 이름과 다른 통칭(虹の駅), 같은 営業キロ의 다른 역명(八木西口) (2회차 종합 U07·U19)
+# node_fix의 aliases는 검색 별칭이다: 공식 이름과 다른 통칭(虹の駅), 같은 営業キロ의 다른 역명(八木西口) (2회차 종합 U07·U19).
+# 한글로 쓴 별칭은 한국어 별칭이다: 공식 한국어 안내의 번역형·쓰 표기(세이칸터널 기념관, JR마쓰야마역)는 표시 이름이 아니라 찾기 별칭 (11회차 묶음 2, 영어 「공식 번역형은 별칭」과 같은 원칙)
 for i,f in NFIX.items():
     for a_ in f.get('aliases') or []:
-        if i in nodes:aliases.append(dict(entity_type='node',id=i,lang='ja',text=a_,kind='alias'))
+        if i in nodes:aliases.append(dict(entity_type='node',id=i,lang='ko' if re.search(r'[가-힣]',a_) else 'ja',text=a_,kind='alias'))
 # 나무위키·위키데이터에 짝이 없는 역(狩留賀浜 옛 仮乗降場)은 node_fix의 한국어·영어 이름을 새로 단다
 _has={(x['id'],x['lang']) for x in names if x['entity_type']=='node' and not x.get('line') and not x.get('valid_to')}
 for i,f in NFIX.items():
@@ -2272,6 +2273,13 @@ for x in names:
     k_=x.get('kana')
     if not k_ or not re.search('[（(]',k_):continue
     # 부역명(蓮町（馬場記念公園前）)의 읽기도 뗀다. 읽기는 본 이름 것만 두어 영어·한국어 이름이 부역명을 이어 붙이지 않는다 (감사 A2-06)
+    # 다만 손 보정(node_fix)이 이름의 괄호 부기까지 읽기로 적은 행은 정식 역명의 읽기라 괄호 읽기를 남기고 괄호만 전각으로 맞춘다
+    # (西鉄福岡（天神） にしてつふくおか（てんじん）: 西鉄 공식·위키 よみがな. 한국어·영어는 이 읽기로 다시 만들지 않는다, 11회차 묶음 2)
+    # 옛 자리 표시(（旧）·（旧2）)와 임시 표시(（臨）)는 읽기가 없는 괄호라 세지 않는다(西鉄福岡（天神）（旧）)
+    _tx=re.sub(r'（(旧\d*|臨)）','',x.get('text') or '')
+    if x.get('reading_source')=='hand:node_fix' and x['entity_type']=='node' and x['lang']=='ja' and re.search('（',_tx) \
+       and len(re.findall(r'[（(]',k_))==len(re.findall('（',_tx)):
+        x['kana']=k_.replace('(','（').replace(')','）').replace(' ','');continue
     x['kana']=re.sub(r'[（(].*?[)）]','',k_).replace(' ','')
 # 일본어 지금 이름에 읽기가 있는데(node_fix 등으로 나중에 확정) 한국어·영어 기본 행이 없으면 그 읽기로 규칙 행을 단다.
 # 노드를 만들 때(위) 읽기가 없어 빠졌던 것이다. 없으면 compile이 일본어 표기 그대로(ja_as_is)로 채워 읽기가 있는데도 영어가 「JR松山駅前」이 된다
@@ -2409,7 +2417,10 @@ _LJ=line_display('ja',{l_:(FAM.get(v_['family'],v_['family']),v_.get('type')) fo
 for x in ovr('line_history.json'):
     # 지금 이름과 같은 행(사업자 기간만 적은 札幌市電)은 날짜별 이름이 아니다. 읽기가 없는 행도 버리지 않고 한국어·영어를 일본어 표기 그대로(ja_as_is) 둔다 (2회차 종합 K15).
     # 행에 ko·en이 적혀 있으면 그 값이다(사업자 접두가 붙은 옛 이름은 읽기 규칙이 한 낱말로 붙여 쓴다)
-    if x['kind']!='name' or x.get('from_node') or x.get('to_node') or x['name_ja'] in (_lcur.get(x['line']),_LJ.get(x['line'])):continue
+    # 비교는 지금 화면에 보이는 이름(표시 이름 표가 사업자 머리를 붙였으면 그 값)과 한다. 원래 이름(岳南鉄道線)과 같아도 지금 표시가 岳南電車岳南鉄道線이면
+    # 그 시기 이름 행이 있어야 옛 화면이 지금 사업자 이름을 붙이지 않는다(岳南鉄道線 2007–2013, 片上鉄道 1923–1950, こどもの国線 1967–1987, 11회차 岳南 A안 2026-12-14)
+    _cur=_LJ.get(x['line'],_lcur.get(x['line']))
+    if x['kind']!='name' or x.get('from_node') or x.get('to_node') or x['name_ja']==_cur:continue
     if x['line'] not in linesout:
         if ONLY is None:raise SystemExit(f"line_history.json 행의 노선이 없습니다: {x['line']}")
         continue

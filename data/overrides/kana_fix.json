@@ -4404,11 +4404,6 @@
 "kana": "おといねっぷ～みなみわっかない",
 "source": "names.sqlite node kana: n_otoineppu=おといねっぷ; n_minami_wakkanai=みなみわっかない"
 },
-"route:r_tenjin_omuta_line": {
-"text": "西鉄福岡（天神）～大牟田",
-"kana": "にしてつふくおか～おおむた",
-"source": "names.sqlite node kana: n_nishitetsu_fukuoka=にしてつふくおか; n_omuta_nishi_nippon=おおむた"
-},
 "route:r_tenri_line": {
 "text": "平端～天理",
 "kana": "ひらはた～てんり",

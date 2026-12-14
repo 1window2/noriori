@@ -754,7 +754,8 @@ if ovr('en_official.json') is not None:   # 추적하는 보정 파일: 없으�
     _eoj=json.load(open(_eo,encoding='utf-8'))
     for nd_,tx_ in _eoj.get('aliases',{}).items():
         if nd_ in pub:
-            for t_ in ([tx_] if isinstance(tx_,str) else tx_):sadd('node',nd_,t_)
+            # 장음 기호를 뗀 꼴(Ōgo → Ogo, Zōsyuku → Zosyuku)은 규칙이 만든다. 보정 파일에 손으로 겹쳐 적지 않는다 (11회차 묶음 2)
+            for t_ in ([tx_] if isinstance(tx_,str) else tx_):sadd('node',nd_,t_);sadd('node',nd_,t_.translate(_MAC))
     # 공식 표기가 여럿인 행(forms)은 이름으로 고르지 않은 꼴도 모두 별칭이다 (tools/en_rules.py pick_official, 사용자 결정 2026-11-28)
     for nd_,v_ in _eoj['rows'].items():
         if nd_ in pub:

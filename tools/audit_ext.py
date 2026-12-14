@@ -81,7 +81,8 @@ def _kn(t):
     return n+cur
 ja=collections.defaultdict(list);alias=collections.defaultdict(list)
 for t,i,x in n.execute("select entity_type,entity_id,text from name where lang='ja' and valid_to is null"):ja[t,i].append(x)
-for i,x in n.execute("select entity_id,text from alias where entity_type='node' and kind<>'old_title'"):alias[i].append(x)
+# 원자료(SD·노리츠부시·N05·위키)는 일본어 이름이라 일본어 별칭만 대조한다. 한국어·영어 별칭(띄어쓰기 변형 등, 11회차 node_fix)은 맞을 일이 없다
+for i,x in n.execute("select entity_id,text from alias where entity_type='node' and kind<>'old_title' and lang='ja'"):alias[i].append(x)
 def names(i):return {nz(x) for x in ja['node',i]+alias[i]}
 def nn(i):return ja['node',i][0] if ja['node',i] else i
 def ln(i):return ja['line',i][0] if ja['line',i] else i
@@ -299,6 +300,17 @@ print(counts('E14','E15','E16'),good)
 # ---- 8. 표의 구간별 개업일·폐지일과 DB의 구간 날짜
 E_=collections.defaultdict(list)
 for r in m.execute('select x.route_id,x.seq,x.edge_id,e.from_node,e.to_node from route_edge x join edge e on e.id=x.edge_id order by 1,2'):E_[r['route_id']].append(dict(r))
+# 두 정차 사이 칸. 계통 칸 순서가 정차 순서와 한 칸씩 맞으면 번호로 자르고, 아니면(가운데 막다른 옛 자리: 塩尻（旧） 1982 전, 11회차) 그 정차들의 노드 사이 칸을 고른다
+def _aligned(k):
+    s_,e_=stops[k],E_[k]
+    return len(e_)==len(s_)-1 and all({e_[x]['from_node'],e_[x]['to_node']}=={s_[x]['node_id'],s_[x+1]['node_id']} for x in range(len(e_)))
+_ALN={}
+def segof(k,i,j):
+    i,j=min(i,j),max(i,j)
+    if k not in _ALN:_ALN[k]=_aligned(k)
+    if _ALN[k]:return [e['edge_id'] for e in E_[k]][i:j]
+    ns={stops[k][x]['node_id'] for x in range(i,j+1)}
+    return [e['edge_id'] for e in E_[k] if e['from_node'] in ns and e['to_node'] in ns]
 LIFE=collections.defaultdict(list)
 for r in m.execute('select * from edge_life'):LIFE[r['edge_id']].append(dict(r))
 AT=collections.defaultdict(list)
@@ -322,7 +334,7 @@ for x in NB:
             res=[]
             for k,i,j in cand:
                 i,j=min(i,j),max(i,j)
-                seg=[e['edge_id'] for e in E_[k]][i:j]
+                seg=segof(k,i,j)
                 if kind=='open':res.append({minf_((z['valid_from'] for z in AT[e]),'9') for e in seg})
                 else:res.append({maxt_((z['valid_to'] for z in LIFE[e]),'') for e in seg}|{maxt_((z['legal_abolition'] or z['valid_to'] for z in LIFE[e]),'') for e in seg})
             hit=any(d in s for s in res)
@@ -1169,7 +1181,7 @@ def sec_edges(title,a,b):
             for i in ia:
                 for j in ib:
                     if i==j:continue
-                    seg=[e['edge_id'] for e in E_[k]][min(i,j):max(i,j)]
+                    seg=segof(k,i,j)
                     if seg and (best is None or len(seg)<len(best)):best=seg
     return best or []
 k52=[]
