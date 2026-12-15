@@ -38,6 +38,8 @@ def dseg(p,a,b):
     return 111.0*math.hypot(ax+t*ex,ay+t*ey)
 def dline(p,c):return min(dseg(p,a,b) for a,b in zip(c,c[1:]))
 def name(e):
+    # 컴파일이 분기점을 끼워 나눈 칸(edge_insert)은 원본 칸 표에 없다. 타일 감사(tile_turn·tile_needle)가 그런 칸도 본다
+    if e not in edges:return f"칸 {e}"
     x=edges[e];return f"{ln[x['seed_line']]} {ja.get(x['a'],x['a'])}~{ja.get(x['b'],x['b'])}"
 F=collections.defaultdict(list)    # 검사 이름 → (대상, 설명)
 adj=collections.defaultdict(list)
@@ -130,6 +132,8 @@ TEND=collections.defaultdict(list)   # 칸 번호 -> 조각 끝 [(경위도, 타
 TILE_END={}  # 현행 칸 -> z14 타일 [앞 노드 쪽 끝, 뒤 노드 쪽 끝] (경위도)
 TILE_GAP={}  # 「노드|칸|상대 칸」 -> 그 칸의 그 노드 쪽 z14 끝이 상대 칸 z14 선에서 떨어진 거리(m). 회귀 대조(tilegap)가 읽는다
 TILE_KM={}   # 현행 칸 -> z14 타일에서 잰 길이(km). 회귀 대조(tilelen)가 읽는다
+TILE_TURN={} # 현행 칸 -> z14 앞뒤 35 m 창에서 가장 크게 꺾인 [각, 위도, 경도] (45° 넘는 칸만). 12회차 급꺾임 감사(tile_turn)
+TILE_NEEDLE={}  # 「칸|꼭짓점 번호」 또는 「노드|칸|칸」 -> z14 겹쳐 되돌아오는 바늘 [겹친 m, 되돌아간 각] (3 m 넘는 곳만). 12회차 바늘 감사(tile_needle)
 TILE_BACK={} # 「노드|칸」 -> z14 타일 선 끝 바늘 [지나친 길이 m, 벌어짐 m, 꺾인 각]. 회귀 대조(tileback)가 읽는다
 TILE_ST={}   # 역 점 노드 -> z14 타일 station 층 [경도, 위도, ja, ko, en] (타일 안쪽 점만, 버퍼 점 제외)
 TILE_STATION={}  # 노드가 둘 이상인 역 묶음 -> z14 대표 점 [대표 노드, 경도, 위도, ja]. 회귀 대조(tilestation)가 읽는다
@@ -286,6 +290,148 @@ if os.path.exists(_tf[0]):
             if not r_ or r_[2]<=TB_ANG or r_[1]<=TB_OFF or r_[0]<=3.0:continue
             TILE_BACK[f'{n_}|{e_}']=list(r_)
             if r_[0]>TB_RUN:F['tile_back'].append((n_,f"{ja.get(n_,n_)} 칸 {_MN[e_]} 끝이 {r_[0]:.1f} m 지나쳤다 {r_[1]:.1f} m 벌어져 {r_[2]:.0f}° 되돌아옴"))
+    # 12회차 영구 감사 두 가지. 칸마다 z14 타일 조각을 끝끼리(2 m 안) 이어 한 선으로 보고, 경위도를 그 선 첫 점 둘레 미터 평면으로 바꿔 잰다.
+    def _xy_chains(n0_):
+        pcs_=[list(p_) for p_ in TPC.get(n0_) or []];out_=[]
+        while pcs_:
+            c_=pcs_.pop(0);grow_=True
+            while grow_:
+                grow_=False
+                for i_,p_ in enumerate(pcs_):
+                    if d(p_[0],c_[-1])*1000<2:c_+=p_[1:]
+                    elif d(p_[-1],c_[-1])*1000<2:c_+=p_[::-1][1:]
+                    elif d(p_[-1],c_[0])*1000<2:c_=p_+c_[1:]
+                    elif d(p_[0],c_[0])*1000<2:c_=p_[::-1]+c_[1:]
+                    else:continue
+                    pcs_.pop(i_);grow_=True;break
+            out_.append(c_)
+        return out_
+    def _plane(c_,o_=None):
+        o_=o_ or c_[0];kx_=math.cos(math.radians(o_[1]))*111320;ky_=110570
+        return [((q_[0]-o_[0])*kx_,(q_[1]-o_[1])*ky_) for q_ in c_]
+    def _cum(P_):
+        out_=[0.0]
+        for a_,b_ in zip(P_,P_[1:]):out_.append(out_[-1]+math.hypot(b_[0]-a_[0],b_[1]-a_[1]))
+        return out_
+    def _at(P_,cum_,s_):
+        i_=max(0,min(len(P_)-2,bisect.bisect_right(cum_,s_)-1));sl_=cum_[i_+1]-cum_[i_];t_=0 if sl_==0 else (s_-cum_[i_])/sl_
+        return (P_[i_][0]+(P_[i_+1][0]-P_[i_][0])*t_,P_[i_][1]+(P_[i_+1][1]-P_[i_][1])*t_)
+    def _deg(u_,v_):
+        lu_,lv_=math.hypot(*u_),math.hypot(*v_)
+        if not lu_ or not lv_:return 0.0
+        return math.degrees(math.acos(max(-1,min(1,(u_[0]*v_[0]+u_[1]*v_[1])/(lu_*lv_)))))
+    import bisect
+    # (1) 급꺾임 (tile_turn). 꼭짓점 V마다 선을 따라 앞뒤 TT_WIN(35 m) 떨어진 점 B·F를 잡아 B→V와 V→F가 TT_DEG(75°) 넘게 꺾이면 실패다.
+    # 앞뒤로 35 m가 다 있는 꼭짓점만 본다(선 끝 이음·갈고리는 tile_back·walk_end가 본다). 대상은 현행 칸 전부(운휴 포함, 노면전차 포함)이고,
+    # 실제 스위치백·급곡선은 data/overrides/geometry_exceptions.json에 근거와 함께 적은 칸만 허용한다. 45°를 넘는 칸은 결과의 tile_turn에 [각, 위도, 경도]로 남는다
+    TT_WIN,TT_DEG,TT_KEEP=35.0,75.0,45.0
+    for e_ in sorted(_CL):
+        if e_ in _ZERO or _MN.get(e_) not in TPC:continue
+        worst_=None
+        for c_ in _xy_chains(_MN[e_]):
+            P_=_plane(c_);cum_=_cum(P_);T_=cum_[-1]
+            for i_ in range(1,len(P_)-1):
+                s_=cum_[i_]
+                if s_<TT_WIN-.5 or s_>T_-TT_WIN+.5:continue
+                B_=_at(P_,cum_,max(0.0,s_-TT_WIN));F_=_at(P_,cum_,min(T_,s_+TT_WIN));V_=P_[i_]
+                a_=_deg((V_[0]-B_[0],V_[1]-B_[1]),(F_[0]-V_[0],F_[1]-V_[1]))
+                if worst_ is None or a_>worst_[0]:worst_=(a_,c_[i_])
+        if worst_ and worst_[0]>TT_KEEP:TILE_TURN[e_]=[round(worst_[0],1),round(worst_[1][1],6),round(worst_[1][0],6)]
+        if worst_ and worst_[0]>TT_DEG:F['tile_turn'].append((e_,f"{name(e_)} 칸 {_MN[e_]} z14 앞뒤 {TT_WIN:.0f} m 창에서 {worst_[0]:.0f}° 꺾임 ({worst_[1][1]:.5f},{worst_[1][0]:.5f})"))
+    # (2) 겹쳐 되돌아오는 바늘 (tile_needle). 선이 한 점에서 NE_DEG(150°) 넘게 되돌아 지나온 선 위를 NE_TOL(3 m) 안으로 NE_RUN(10 m) 넘게 겹쳐 지나가면 실패다.
+    # tile_back은 칸 끝이 제 선을 지나쳤다 되돌아오는 것만 보고, 급꺾임 창은 두 다리가 35 m 못 되면 보지 않아 놓친다(수정 전 松島–愛宕 1215: 앞 칸 塩釜–松島 끝 덧선 위를 47 m 겹쳐 되돌아옴, 富山 9211).
+    # 보는 곳: 칸 안의 꼭짓점, 그리고 지금 계통(route_edge)에서 잇달아 지나는 두 현행 칸이 만나는 노드(앞 칸의 끝과 뒤 칸의 시작이 이은 점). 노선이 갈라지는 노드의 두 갈래(669·702처럼 같은 선로를 함께 나감)는
+    # 한 계통이 잇달아 지나지 않으므로 보지 않는다. 칸 이음에서 겹친 선 위 NE_ST(60 m) 안에 그 노드의 역 자리(노드 좌표·z14 역 점·환승역 승강장 점)가 있으면 계통이 그 역 승강장에서
+    # 되돌아 나가는 실제 折り返し·스위치백이라 실패로 세지 않는다(柏 東武野田線·藤沢 小田急江ノ島線·一畑口·二本木·大畑·立野·出雲坂根). 수정 전 松島 바늘은 역 점에서 80 m 넘게 떨어진 이음 덧선이었다.
+    # 겹친 길이가 3 m를 넘는 곳은 결과의 tile_needle에 [겹친 m, 되돌아간 각(, 'station')]으로 남는다
+    NE_DEG,NE_TOL,NE_RUN,NE_REACH,NE_ST=150.0,3.0,10.0,120.0,60.0
+    def _leg(P_,cum_,i_,sg_):
+        """P_[i_]에서 sg_(+1 앞, -1 뒤) 쪽으로 NE_REACH m까지의 선"""
+        out_=[P_[i_]];j_=i_
+        while 0<=j_+sg_<len(P_) and abs(cum_[j_+sg_]-cum_[i_])<=NE_REACH:j_+=sg_;out_.append(P_[j_])
+        if 0<=j_+sg_<len(P_):out_.append(P_[j_+sg_])
+        return out_
+    def _first(L_,s_=3.0):
+        """선 L_에서 s_ m 간 점(짧으면 끝)"""
+        acc_=0.0
+        for a_,b_ in zip(L_,L_[1:]):
+            sl_=math.hypot(b_[0]-a_[0],b_[1]-a_[1])
+            if acc_+sl_>=s_:t_=(s_-acc_)/sl_;return (a_[0]+(b_[0]-a_[0])*t_,a_[1]+(b_[1]-a_[1])*t_)
+            acc_+=sl_
+        return L_[-1]
+    def _dpl(p_,L_):
+        best_=1e18
+        for a_,b_ in zip(L_,L_[1:]):
+            ex_,ey_=b_[0]-a_[0],b_[1]-a_[1];ll_=ex_*ex_+ey_*ey_;t_=0 if ll_==0 else max(0,min(1,((p_[0]-a_[0])*ex_+(p_[1]-a_[1])*ey_)/ll_))
+            best_=min(best_,math.hypot(p_[0]-a_[0]-t_*ex_,p_[1]-a_[1]-t_*ey_))
+        return best_
+    def _overlap(A_,B_):
+        """같은 점에서 나가는 두 다리 A_·B_: (겹친 길이 m, 되돌아간 각). 되돌아간 각이 NE_DEG 아래면 겹친 길이 0"""
+        if len(A_)<2 or len(B_)<2:return 0.0,0.0
+        o_=A_[0];fa_=_first(A_);fb_=_first(B_)
+        back_=180.0-_deg((fa_[0]-o_[0],fa_[1]-o_[1]),(fb_[0]-o_[0],fb_[1]-o_[1]))
+        if back_<NE_DEG:return 0.0,back_
+        LA_=sum(math.hypot(b_[0]-a_[0],b_[1]-a_[1]) for a_,b_ in zip(A_,A_[1:]));LB_=sum(math.hypot(b_[0]-a_[0],b_[1]-a_[1]) for a_,b_ in zip(B_,B_[1:]))
+        if LA_>LB_:A_,B_,LA_=B_,A_,LB_
+        s_=0.0;ok_=0.0;cA_=_cum(A_)
+        while s_<=LA_:
+            if _dpl(_at(A_,cA_,s_),B_)>NE_TOL:break
+            ok_=s_;s_+=1.0
+        return ok_,back_
+    def _needle(key_,where_,A_,B_,st_=None):
+        """st_: 이음 노드의 역 자리(평면 좌표) 목록. 겹친 선 위(NE_ST 안)에 역 자리가 있으면 계통이 그 역 승강장에서 되돌아 나가는 실제 折り返し·스위치백이다"""
+        ov_,bk_=_overlap(A_,B_)
+        if ov_<=3.0:return
+        ok_=bool(st_) and any(_dpl(q_,_sub(A_,ov_))<=NE_ST for q_ in st_)
+        TILE_NEEDLE['|'.join(map(str,key_))]=[round(ov_,1),round(bk_,1)]+(['station'] if ok_ else [])
+        if ov_>NE_RUN and not ok_:F['tile_needle'].append((key_[0],f"{where_} {ov_:.0f} m 겹쳐 {bk_:.0f}° 되돌아옴"))
+    def _sub(L_,s_):
+        """선 L_의 처음 s_ m"""
+        out_=[L_[0]];acc_=0.0
+        for a_,b_ in zip(L_,L_[1:]):
+            sl_=math.hypot(b_[0]-a_[0],b_[1]-a_[1])
+            if acc_+sl_>=s_:t_=(s_-acc_)/sl_ if sl_ else 0;out_.append((a_[0]+(b_[0]-a_[0])*t_,a_[1]+(b_[1]-a_[1])*t_));return out_
+            out_.append(b_);acc_+=sl_
+        return out_
+    _CH={}
+    for e_ in sorted(_CL):
+        if e_ in _ZERO or _MN.get(e_) not in TPC:continue
+        _CH[e_]=_xy_chains(_MN[e_])
+        for c_ in _CH[e_]:
+            P_=_plane(c_);cum_=_cum(P_)
+            for i_ in range(1,len(P_)-1):
+                # 바로 앞뒤 선분이 90° 안으로 꺾이고 둘 다 3 m 넘으면 되돌아감일 수 없다(빠른 거름)
+                if _deg((P_[i_][0]-P_[i_-1][0],P_[i_][1]-P_[i_-1][1]),(P_[i_+1][0]-P_[i_][0],P_[i_+1][1]-P_[i_][1]))<90 and cum_[i_]-cum_[i_-1]>3 and cum_[i_+1]-cum_[i_]>3:continue
+                A_=_leg(P_,cum_,i_,-1);B_=_leg(P_,cum_,i_,1)
+                _needle((e_,i_),f"{name(e_)} 칸 {_MN[e_]} ({c_[i_][1]:.5f},{c_[i_][0]:.5f})",A_,B_)
+    def _endleg(e_,n_):
+        """칸 e_의 n_ 쪽 z14 끝에서 칸 안쪽으로 가는 선(경위도)"""
+        te_=_TE.get(e_)
+        if not te_:return None
+        p_=te_[0 if _ME[e_][0]==n_ else 1]
+        for c_ in _CH.get(e_,()):
+            if d(c_[0],p_)*1000<.5:return c_
+            if d(c_[-1],p_)*1000<.5:return c_[::-1]
+        return None
+    _RP=set()
+    _SPL=collections.defaultdict(list)
+    for n_,la_,lo_ in m.execute('select node_id,lat,lon from station_platform'):_SPL[n_].append((lo_,la_))
+    _re=collections.defaultdict(list)
+    for r_,s_,e_ in m.execute('select route_id,seq,edge_id from route_edge order by route_id,seq'):_re[r_].append(e_)
+    for r_,es_ in _re.items():
+        for e1_,e2_ in zip(es_,es_[1:]):
+            if e1_==e2_ or e1_ not in _CH or e2_ not in _CH:continue
+            sh_=set(_ME[e1_])&set(_ME[e2_])
+            if len(sh_)!=1:continue
+            n_=sh_.pop();k_=(n_,)+tuple(sorted((e1_,e2_)))
+            if k_ in _RP:continue
+            _RP.add(k_)
+            A_=_endleg(e1_,n_);B_=_endleg(e2_,n_)
+            if not A_ or not B_ or d(A_[0],B_[0])*1000>1.0:continue
+            o_=A_[0];PA_=_plane(A_,o_);PB_=_plane(B_,o_);cA_=_cum(PA_);cB_=_cum(PB_)
+            # 그 노드의 역 자리: 노드 좌표, z14 역 점(묶음 대표), 환승역 승강장 점
+            sp_=[x_ for x_ in [_MP.get(n_),tuple(TILE_ST[n_][:2]) if n_ in TILE_ST else None]+_SPL.get(n_,[]) if x_]
+            _needle((n_,e1_,e2_),f"{ja.get(n_,n_)} 칸 {_MN[e1_]}→{_MN[e2_]} 이음",_leg(PA_,cA_,0,1),_leg(PB_,cB_,0,1),_plane(sp_,o_))
     # 역 묶음 대표 점 (11회차 독립 전수 점검 I1). 지도 역 점은 역 묶음(node_public.group_id)마다 하나이고, 그 점의 node·ja·ko·en은 대표 노드의 것이다.
     # 대표를 환승역 먼저 고르면 옮긴 역(node_move)의 옛 노드가 옛 환승역(hub_member)에 들어 있을 때 지금 역 대신 옛 노드가 뽑혀 오늘 지도에 옛 이름표가 붙었다(宇多津 등 10묶음).
     # 지금 노드(정차 기간이 끝나지 않은 노드, 좌표 있음)가 있는 묶음은 z14 station 층(rail.pmtiles·rail-osm.pmtiles)에 점이 있어야 하고, 그 점의 대표 노드가 지금 노드여야 하며,
@@ -329,7 +475,7 @@ if os.path.exists(_tf[0]):
             if dd_>5.0:F['walk_end'].append((k_,f"간접환승 선 {a_}–{b_} ({fn_}) 끝이 {k_} 표식에서 {dd_:.1f} m"))
             if fn_=='rail.pmtiles' and mk_[1]!='rail.pmtiles':F['walk_end'].append((k_,f"간접환승 선 {a_}–{b_}이 rail.pmtiles에 있는데 끝 {k_} 표식은 {mk_[1]}(ODbL)"))
         WALK_END[f'{a_}|{b_}']=round(worst_,1)
-else:print('rail.pmtiles가 없어 타일 검사(tile·tile_len·tile_gap·tile_back·station_rep·walk_end)를 건너뜁니다')
+else:print('rail.pmtiles가 없어 타일 검사(tile·tile_len·tile_gap·tile_back·tile_turn·tile_needle·station_rep·walk_end)를 건너뜁니다')
 # 예외
 exc=json.load(open(os.path.join(ROOT,'data','overrides','geometry_exceptions.json'),encoding='utf-8'))
 # 구간 예외의 키는 노선|앞 노드|뒤 노드다. edge 번호는 노선이 늘면 밀린다
@@ -362,7 +508,7 @@ for i,x in enumerate(exc):
     for c in x.get('checks',[]):allow[(x.get('edge') or x.get('node'),c)].add(i)
 fails=[]
 tot=collections.Counter()
-for c in ('license','nopos','none','ratio','end','gap','track','spike','detour','tile','tile_len','tile_gap','tile_back','station_rep','walk_end'):
+for c in ('license','nopos','none','ratio','end','gap','track','spike','detour','tile','tile_len','tile_gap','tile_back','tile_turn','tile_needle','station_rep','walk_end'):
     seen=set()
     for t,s in F[c]:
         tot[c]+=1
@@ -375,9 +521,9 @@ closed=[e for e in edges if e not in cur]
 ck=sum(km.get(e) or 0 for e in closed)
 gk=sum(km.get(e) or 0 for e in closed if e in geo)
 src=collections.Counter(g['source'] for g in geo.values())
-rep=dict(current=len(cur),tile_edges=len(TILES),found=dict(tot),ratio_joined=[list(x) for x in F['ratio_joined']],failed=len(fails),exceptions=len(exc),closed=dict(edges=len(closed),km=round(ck,1),with_geometry=sum(1 for e in closed if e in geo),km_with_geometry=round(gk,1)),source=dict(src),fails=[list(x) for x in fails],tile_km=TILE_KM,tile_gap=TILE_GAP,tile_end=TILE_END,tile_back=TILE_BACK,tile_station=TILE_STATION,walk_end=WALK_END)
+rep=dict(current=len(cur),tile_edges=len(TILES),found=dict(tot),ratio_joined=[list(x) for x in F['ratio_joined']],failed=len(fails),exceptions=len(exc),closed=dict(edges=len(closed),km=round(ck,1),with_geometry=sum(1 for e in closed if e in geo),km_with_geometry=round(gk,1)),source=dict(src),fails=[list(x) for x in fails],tile_km=TILE_KM,tile_gap=TILE_GAP,tile_end=TILE_END,tile_back=TILE_BACK,tile_turn=TILE_TURN,tile_needle=TILE_NEEDLE,tile_station=TILE_STATION,walk_end=WALK_END)
 json.dump(rep,open(os.path.join(BUILD,'check_geometry.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
-print('선형 검사',{k:v for k,v in rep.items() if k not in ('fails','tile_km','tile_gap','tile_end','tile_back','tile_station','walk_end')})
+print('선형 검사',{k:v for k,v in rep.items() if k not in ('fails','tile_km','tile_gap','tile_end','tile_back','tile_turn','tile_needle','tile_station','walk_end')})
 for c,t,s in fails[:int(sys.argv[1]) if len(sys.argv)>1 else 40]:print(' ',c,t,s)
 for s in bad:print(' ',s)
 if fails or bad:

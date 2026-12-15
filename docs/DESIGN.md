@@ -743,7 +743,7 @@ redirect는 **읽을 때만** 적용하고 사용자 기록의 원본 ID를 다�
 ### 2.11 배포 파일
 | 파일 | 내용 | 라이선스 |
 |---|---|---|
-| `master.sqlite` | 노드, 선로, 이벤트 컴파일 결과, km, 계통, 표시 링크, 분모 단위 | CC BY-SA 4.0. 단, 출처가 N05인 좌표(`node_position.source` = `n05`)와 N05에서 만든 승강장 표(`platform`·`station_hub`·`station_platform`)는 国土数値情報 이용 조건(非商用). 행 목록은 `data/NOTICE.md` |
+| `master.sqlite` | 노드, 선로, 이벤트 컴파일 결과, km, 계통, 표시 링크, 분모 단위 | CC BY-SA 4.0. 단, 출처가 N05인 좌표(`node_position.source` = `n05`)와 N05에서 만든 승강장 표(`platform`·`platform_line`·`station_hub`·`station_platform`)는 国土数値情報 이용 조건(非商用). 행 목록은 `data/NOTICE.md` |
 | `names.sqlite` | 표시 이름, 별칭, ja·ko·en·가나 검색 색인. 앱이 ATTACH로 합침 | CC BY-SA 4.0. 표기는 사실 정보로 취급하고 행마다 출처를 둠 |
 | `base.pmtiles` | 일본 윤곽과 도도부현 경계 (앱에 내장, 약 1.9MB) | 국토수치정보 N03을 가공. 출처 표시 |
 | `rail.pmtiles` | 철도 선형과 역 점 | `edge` 레이어는 선형 출처별 조건: N02 2020·2024판 CC BY 4.0, N02 2005·2008·2015판 国土数値情報 이용 조건(商用可), N05 2024판 国土数値情報 이용 조건(非商用), 국토지리원 최적화 벡터 타일 철도 중심선(`gsi.yaml`) 国土地理院コンテンツ利用規約(PDL1.0, 출처·가공 표시). 타일 출처 표시(`-A`)에 N02와 지리원 가공 표시를 함께 적는다. OSM 좌표는 하나도 들어가지 않는다(`gen_tiles` 가드가 멈춤). `station` 레이어는 CC BY-SA 4.0이고 출처가 N05인 점만 非商用. `hubnode`·`platform`·`spoke` 레이어(§7.5)는 N05에서 만들어 非商用 |
@@ -1916,7 +1916,7 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 ### 14.1 master.sqlite (읽기 전용)
 **v1에 없는 것**: `lineage_stage`, `route_edge`·`node_position`·`hub_member`·`coverage`·`denominator`의 기간 열, `denominator`의 승계 끔 현행·연도 행. 앱은 `edge_life`·`edge_attr`로 날짜를 판정하고 `denominator_unit`을 합산합니다. 필요해지면 스키마 판을 올려 넣습니다.
 
-**배포 팩**(`pack-master.sqlite`)은 앱이 읽는 표와 열만 넣고(선언의 `pack=True` 표, 「-」 표시가 없는 열. `tools/gen_tiles.py`가 선언에서 읽음) `rule_class: hidden` 노선의 행을 뺍니다. 팩에 없는 표: `coverage`, `denominator`, `edge_link`, `edge_shape`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. `pack_meta`는 팩에 있습니다. 정수 키 `n`과 정수 미터 `m`은 판 안에서만 유효하고 사용자 기록에 저장하지 않습니다 (ARCHITECTURE §4.2). `edge_km_period`는 지금 km와 다른 행이 하나라도 있는 칸의 행을 모두 넣습니다(§2.8 C).
+**배포 팩**(`pack-master.sqlite`)은 앱이 읽는 표와 열만 넣고(선언의 `pack=True` 표, 「-」 표시가 없는 열. `tools/gen_tiles.py`가 선언에서 읽음) `rule_class: hidden` 노선의 행을 뺍니다. 팩에 없는 표: `coverage`, `denominator`, `edge_link`, `edge_shape`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `platform_line`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. `pack_meta`는 팩에 있습니다. 정수 키 `n`과 정수 미터 `m`은 판 안에서만 유효하고 사용자 기록에 저장하지 않습니다 (ARCHITECTURE §4.2). `edge_km_period`는 지금 km와 다른 행이 하나라도 있는 칸의 행을 모두 넣습니다(§2.8 C).
 
 | 테이블 | 열 |
 |---|---|
@@ -1961,6 +1961,7 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `season_off` / `season_rule` | 계절 운행의 비시즌 기간(노선·계통·칸) / 보통 운행하는 달 (§3.2) |
 | `bus_section` | line_id, pattern, seq, stop_ja, valid_from·to(끝은 다른 표처럼 마지막 운행 다음 날. 원본 `bus_through.json`의 until은 마지막 운행일) — 버스 구간 직통의 정류장 (§8.1) |
 | `platform` (배포 제외) | node_id, lat, lon, source — 노선별 승강장 자리 (§7.5) |
+| `platform_line` (배포 제외) | node_id, line_id, lat, lon, source — 한 역 안에서 노선마다 승강장이 떨어진 경우 그 노선의 승강장 자리(손 행·N05 노선별 점·선형 투영 자동 행). 지도 선 끝이 옆 노선 승강장으로 가로질러 이어지지 않게 `gen_tiles`가 그 노선 선 끝을 제 자리에 잇는다 (§7.5) |
 | `station_hub`(배포 제외) / `station_platform` | id, lat, lon, kind, clusters / hub_id, cluster_id, node_id, line_id, lat, lon — 통합 노드와 연결선 (§7.5) |
 | `line_period` | line_id, from_node?, to_node?, kind, name_ja?, kana?, operator_id?, member_line_id?, valid_from·to, source — 노선 이름·사업자·소속의 기간. 노선 수명(그 노선 소속 칸의 처음~끝) 밖의 행은 내지 않음 |
 | `line_dup` | line_id, node_id, valid_from·to — 면허가 한 회사뿐이던 때 환승·분기 목록에서 빼는 겹친 노선 (§8.1 병주) |

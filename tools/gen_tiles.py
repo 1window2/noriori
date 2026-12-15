@@ -45,7 +45,7 @@ snap_moved=[]
 # osm_drawn: OSM 선 위에 그린 역 점의 노드(rail-osm에만 있음), platform_on: 승강장 점이 N02·지리원 선 위로 옮겨졌나(line) 원래 자리인가(off). 회귀 대조(mapclean)가 읽는다
 # overrun_trimmed: 노선별 승강장 점을 지나 되돌아 나간 선 끝 바늘을 자른 곳(참고). platform_own: 승강장 묶음 점이 아니라 제 노선 위 승강장 자리에 선 끝을 이은 노선(참고).
 # walk_osm: 끝이 OSM 선 위 역 점이라 rail-osm의 walk 층에 쓴 간접환승 선(참고)
-AUDIT={'station_off_line':[],'station_moved_far':[],'platform_off_line':[],'platform_moved':[],'hub_far':[],'edge_end_far':[],'edge_end_overrun':[],'map_join_unused':[],'join_osm_skipped':[],'hook_trimmed':[],'overrun_trimmed':[],'platform_own':[],'walk_osm':[],'osm_drawn':[],'platform_on':{}}
+AUDIT={'station_off_line':[],'station_moved_far':[],'platform_off_line':[],'platform_moved':[],'hub_far':[],'edge_end_far':[],'edge_end_overrun':[],'map_join_unused':[],'join_osm_skipped':[],'hook_trimmed':[],'overrun_trimmed':[],'platform_own':[],'walk_osm':[],'osm_drawn':[],'end_on_line_kept':[],'end_tapered':[],'platform_on':{}}
 def nearest(lat,lon,coords):
     kx=math.cos(math.radians(lat))*111.32;ky=110.57;best=None
     for p,q in zip(coords,coords[1:]):
@@ -254,7 +254,7 @@ def joined(eid,coords,is_osm=False):
         d,q=min((apart((0,out[i][1],out[i][0]),(0,*q_)),q_) for q_ in own)
         # 승강장 묶음 점까지의 이음이 선 끝 진행 방향에서 45도 넘게 옆으로 꺾이면(옆 노선 승강장으로 가로지르는 L자) 제 노선 위 승강장 자리에 잇는다.
         # 大阪梅田 阪急 神戸本線: 묶음 점(宝塚本線 선 위)까지 47 m 92°로 가로질렀다(11회차 시각 검수). 곧게 이어지는 이음(横浜 根岸線 등)은 그대로 묶음 점이다
-        alt_=next((ALT[(nd,l_)] for l_ in sorted(lines_of[eid]) if (nd,l_) in ALT and ALT[(nd,l_)][1]==q),None) if mine else None
+        alt_=next((ALT[(nd,l_)] for l_ in sorted(lines_of[eid]) if (nd,l_) in ALT and ALT[(nd,l_)][1]==q),None)
         if alt_ and side_turn(out,i,q)>SIDE_DEG:
             q=alt_[0];d=apart((0,out[i][1],out[i][0]),(0,*q))
             AUDIT['platform_own'].append(dict(edge=eid,node=nd,apart_m=round(apart((0,*alt_[0]),(0,*alt_[1]))*1000,1)))
@@ -307,9 +307,33 @@ def joined(eid,coords,is_osm=False):
                 # 투영점과 역 점이 3 m 안이면 역 점을 더하지 않는다(그 투영점이 끝)
                 end_=out[0] if i==0 else out[-1]
                 if apart((0,end_[1],end_[0]),(0,*q))<0.003:joined_n[0]+=1;continue
+            # 12회차 규칙 1·2 (선 끝 덧선 제한). 갈고리 다듬기가 칸을 반 넘게 잘라야 해 자르지 못한 끝(電鉄富山駅・エスタ前 9211: 선이 역 점을 지나 77 m 더 나가 끝남)에
+            # 역 점까지 덧선을 그으면 지나온 선 위를 거슬러 겹치는 바늘(180°)이 된다. 역 점이 선 위(20 m 안)에 있고 덧선이 선 끝 진행 방향에서 120° 넘게 되돌아가면 잇지 않는다(선이 역 점을 지나간다)
+            e2_=out[0] if i==0 else out[-1];d2_=apart((0,e2_[1],e2_[0]),(0,*q))
+            if touches(*q,out) and side_turn(out,i,q)>RETRACE_DEG:
+                AUDIT['end_on_line_kept'].append(dict(edge=eid,node=nd,gap_m=round(d2_*1000,1)));continue
+            # 덧선이 30 m를 넘고 선 끝 진행 방향에서 45° 넘게 옆으로 꺾이면(제 노선 승강장 자리 ALT도 없음) 직각 덧선 대신 선 끝 쪽을 역 점으로 휘게 한다(羽沢横浜国大 689: 화물 측선 끝에서 85° 덧선).
+            # 끝에서 T(덧선 길이의 2.5배, 100 m 이상, 칸 길이의 45 % 이하) 안의 꼭짓점을 거리에 따라 덜 옮긴다. gen_geometry 규칙 2의 긴 테이퍼와 같다. T가 덧선의 1.2배보다 짧으면 예전처럼 덧선을 긋는다
+            if d2_*1000>HOOK_OFF and side_turn(out,i,q)>SIDE_DEG:
+                tp_=tail_taper(out,i,pt)
+                if tp_:out=tp_;AUDIT['end_tapered'].append(dict(edge=eid,node=nd,gap_m=round(d2_*1000,1)));joined_n[0]+=1;continue
         out=[pt]+out if i==0 else out+[pt]
         joined_n[0]+=1
     return out
+TAPER_K,TAPER_FRAC,TAPER_MIN=2.5,.45,1.2
+RETRACE_DEG=120.0
+def tail_taper(out,i,m):
+    """out의 끝 i(0 앞, -1 뒤)를 m([경도, 위도])으로 옮기고 끝에서 선을 따라 d만큼 들어간 꼭짓점은 (m-끝)×(1-d/T)만큼 옮긴 새 선. T가 모자라면 None"""
+    seq=list(out if i==0 else out[::-1]);kx=math.cos(math.radians(m[1]))*111320;ky=110570
+    L=sum(math.hypot((b[0]-a[0])*kx,(b[1]-a[1])*ky) for a,b in zip(seq,seq[1:]))
+    off=math.hypot((m[0]-seq[0][0])*kx,(m[1]-seq[0][1])*ky);T=min(max(100.0,TAPER_K*off),TAPER_FRAC*L)
+    if T<TAPER_MIN*off:return None
+    dx,dy=m[0]-seq[0][0],m[1]-seq[0][1];acc=0.0;new=[]
+    for j,c in enumerate(seq):
+        if j:acc+=math.hypot((c[0]-seq[j-1][0])*kx,(c[1]-seq[j-1][1])*ky)
+        f=max(0.0,1-acc/T);new.append([round(c[0]+dx*f,6),round(c[1]+dy*f,6)] if f>0 else c)
+    new[0]=list(m)
+    return new if i==0 else new[::-1]
 gj=os.path.join(BUILD,'rail.geojsonl')
 n=0
 osm_points=[]
@@ -419,6 +443,17 @@ with open(gj,'w',encoding='utf-8') as f:
         cp_=tuple(shut_of[(h,c)][:2]);op_=OWN.get((h,c,nd,ln))
         if op_ and apart((0,*op_),(0,*cp_))*1000>HOOK_OFF:ALT[(nd,ln)]=(tuple(op_),cp_)
         DRAWN.setdefault(nd,[]).append((ln,cp_,False))
+    # 환승역 배치에 들지 않는 역의 노선별 승강장 자리(platform_line, 12회차 규칙 1). 같은 회사 50 m 안이라 한 승강장 묶음이 된 역(長崎 長崎本線·西九州新幹線)은
+    # 역 점이 한 노선 선 위에 그려져, 다른 노선 선 끝이 그 점까지 옆 선로를 가로질러 이어졌다(長崎 95°). 그 노선 선 위로 옮긴 제 자리가 역 점에서 30 m 넘게 떨어지면 ALT에 두어
+    # 선 끝 이음이 옆으로 꺾일 때(side_turn) 제 자리에 잇는다. 옮기는 것은 N02·지리원 선 위로만이다(OSM 점이 rail.pmtiles에 들지 않게)
+    for nd,ln,la,lo in m.execute('select node_id,line_id,lat,lon from platform_line'):
+        if nd in IN_SH or (nd,ln) in ALT:continue
+        es_=[e for e in at[nd] if e in geo and ln in lines_of[e] and life.get(e,(None,None))[1]=='ongoing']
+        hit_=min((nearest(la,lo,geo[e]['coords']) for e in es_),default=None)
+        if not hit_ or hit_[0]>0.4:continue
+        op_=(round(hit_[1],6),round(hit_[2],6))
+        for l_,cp_,osm_ in DRAWN.get(nd,()):
+            if l_ is None and not osm_ and apart((0,*op_),(0,*cp_))*1000>HOOK_OFF:ALT[(nd,ln)]=(op_,cp_)
     hub_closed=collections.defaultdict(list)
     for (h,c),v in shut_of.items():hub_closed[h]+=v[3]
     rep_node={}

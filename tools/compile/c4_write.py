@@ -338,6 +338,17 @@ PLAT.update(AUTO_PLAT)
 print('노선별 승강장 자동(공용 노드, 선형 투영)',len(AUTO_PLAT),sorted(AUTO_PLAT)[:80])
 print('종착 노선 승강장 자동(auto_line_terminal)',sum(len(v_) for v_ in AUTO_TERM.values()),sorted((n_,l_) for n_,v_ in AUTO_TERM.items() for l_ in v_))
 t('platform',['node_id','lat','lon','source'],[(n,x['lat'],x['lon'],x.get('source')) for n,x in sorted(PLAT.items())])
+# 노선별 승강장 자리 (12회차 규칙 1). 손 행(per_line_*.yaml)·N05 노선별 점·자동 행(auto_line_projection·auto_line_terminal)의 lines를 노선마다 한 행으로 낸다.
+# 환승역 배치(station_platform)에 들지 않는 역(같은 회사 50 m 안이라 한 승강장 묶음: 長崎 長崎本線·西九州新幹線)도 gen_tiles가 이 자리를 보고
+# 그 노선 선 끝을 옆 노선 위 역 점으로 가로질러 잇지 않는다
+_PLROWS=[]
+for n,x in sorted(PLAT.items()):
+    for l_,v_ in sorted((x.get('lines') or {}).items()):
+        if l_ not in lines or v_ is None or len(v_)<2:continue
+        src_=x.get('source') or ''
+        if n in AUTO_PLAT or (n in AUTO_TERM and l_ in AUTO_TERM[n]):src_='auto_line_terminal' if n in AUTO_TERM and l_ in AUTO_TERM[n] else AUTO_PLAT[n]['source']
+        _PLROWS.append((n,l_,v_[0],v_[1],src_))
+t('platform_line',['node_id','line_id','lat','lon','source'],_PLROWS)
 def _layout():
     # 역 단위: hub와 같은 역 묶음을 이은 연결 성분
     par={}

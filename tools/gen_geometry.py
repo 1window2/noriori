@@ -2,7 +2,7 @@
 # 선로 원천에서 edge별 선형을 찾는다. N02 최신판부터 옛 판 순서로, 없으면 OSM에서 찾는다
 # OSM 유래 선형은 geometry/osm.yaml에만 쓴다. ODbL이라 master.sqlite, rail.pmtiles와 섞지 않는다
 # 역 좌표가 보간값인 노드는 선로 위 km 비율 지점으로 옮긴다. OSM 경로로는 옮기지 않는다
-import sys,os,re,json,struct,zipfile,math,heapq,collections,gzip,sqlite3,glob
+import sys,os,re,json,struct,zipfile,math,heapq,collections,gzip,sqlite3,glob,bisect
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 Z=os.path.join(IMP,'n02')
@@ -839,6 +839,32 @@ def gsi_spike(c):
             nn=math.hypot(*u)*math.hypot(*v)
             if nn and (u[0]*v[0]+u[1]*v[1])/nn>.5:return True
     return False
+# 12회차 규칙 3 (지리원 경로 150°+ 되돌이 거부). 지리원 경로가 앞뒤 35 m 창에서 150° 넘게 되돌아오면(되돌이) 지리원 그래프에서 건넘선·측선을 타고 갔다 되돌아온 길이다
+# (高岡 氷見線 169°: 본선에서 옆 선로로 건너 110 m 거슬러 갔다 다시 나옴, 富山 軌道線 荒町–中町·中町–西町, 志摩線 鳥羽 끝 12 m 바늘). 그 경로는 받지 않고 다음 패스(넓은 띠·다른 종류)로 다시 찾고,
+# 끝내 못 받으면 안내 선형을 쓴다(안내 선형의 같은 꺾임은 아래 3f가 둥글린다). 120°~150°도 같은 「건너뜀」으로 본다: 갈라지는 두 선로의 V자 끝까지 갔다 옆 선로로 건너 되돌아오는 길
+# (大崎–西大井 141°: 山手貨物線 쪽 선로 끝에서 品鶴線 쪽 선로로 건너뜀)은 꺾인 두 다리가 서로 다른 선로라 150°에 못 미친다. 본선 선로는 35 m 창에서 120°를 넘게 꺾이지 않는다.
+# 실제 스위치백(data/overrides/geometry_exceptions.json에 tile_turn으로 적은 칸: 二本木·出雲坂根·立野·箱根登山 出山·大平台)은 받는다. 안내 선형(N02)도 같은 V자를 그리는 곳이 있어(大崎) 안내 선형으로는 가르지 않는다.
+# gsi_spike(50 m 넘는 두 다리가 120° 넘게 꺾임)는 다리가 짧은 되돌이를 놓쳤다
+GSI_REV_DEG,GSI_JUMP_DEG,GSI_REV_WIN=150.0,120.0,.035
+def _wturns(c,W=GSI_REV_WIN):
+    """꼭짓점마다 선을 따라 앞뒤 W km(끝에서는 있는 만큼) 떨어진 점으로 잰 꺾인 각. [(각, 꼭짓점)]"""
+    if len(c)<3:return []
+    cum=[0.0]
+    for a,b in zip(c,c[1:]):cum.append(cum[-1]+seglen(a,b))
+    T=cum[-1]
+    def at(s):
+        i=max(0,min(len(c)-2,bisect.bisect_right(cum,s)-1));sl=cum[i+1]-cum[i];t=0 if sl==0 else (s-cum[i])/sl
+        return (c[i][0]+(c[i+1][0]-c[i][0])*t,c[i][1]+(c[i+1][1]-c[i][1])*t)
+    out=[]
+    for i in range(1,len(c)-1):
+        B=at(max(0.0,cum[i]-W));F=at(min(T,cum[i]+W));V=c[i];cs=math.cos(math.radians(V[1]))
+        u=((V[0]-B[0])*cs,V[1]-B[1]);v=((F[0]-V[0])*cs,F[1]-V[1]);nn=math.hypot(*u)*math.hypot(*v)
+        if seglen(B,V)<.001 or seglen(V,F)<.001 or not nn:continue
+        out.append((math.degrees(math.acos(max(-1,min(1,(u[0]*v[0]+u[1]*v[1])/nn)))),V))
+    return out
+def gsi_reverse(cc,eid):
+    if eid in _REAL_TURN:return False
+    return any(a>=min(GSI_REV_DEG,GSI_JUMP_DEG) for a,_ in _wturns([tuple(x) for x in cc]))
 def _yrows(d):
     out=[]
     for f_ in sorted(glob.glob(os.path.join(d,'*.yaml'))):
@@ -858,6 +884,9 @@ for _x in _yrows(os.path.join(ROOT,'data','overrides','geometry')):
 for _x in _yrows(os.path.join(ROOT,'data','overrides','source_patch','geometry')):
     if _x['edge'] in CUR and _x['edge'] not in _EDROP and _x.get('patch') in ('add','replace') and len(_x.get('coords') or ())>=2:GUIDE[_x['edge']]=([tuple(x) for x in _x['coords']],'patch')
 EKEY={f"{e['seed_line']}|{e['a']}|{e['b']}":e['id'] for e in ids.values()}
+# 실제 스위치백·급곡선으로 적은 칸(선형 검사 tile_turn 허용). 규칙 3(지리원 되돌이 거부)과 3f(급꺾임 둥글리기)가 이 칸은 건드리지 않는다
+_EXC=json.load(open(os.path.join(ROOT,'data','overrides','geometry_exceptions.json'),encoding='utf-8'))
+_REAL_TURN={EKEY.get(x.get('edge_key')) for x in _EXC if 'tile_turn' in (x.get('checks') or [])}-{None}
 OSM_MANUAL=json.load(open(os.path.join(ROOT,'data','overrides','osm_manual.json'),encoding='utf-8'))
 if source_on('osm'):
     for _k,_fx in OSM_MANUAL.items():
@@ -896,6 +925,7 @@ def gsi_accept(eid,p_,fr):
     cc_=simplify(despike(list(p_)),SIMPLIFY_M);L_=pathlen(cc_)
     if km.get(eid) and not (fr[0]+.02<=L_<=fr[1]-.02):return None,'fit_margin'
     if gsi_spike(cc_):return None,'spike'
+    if gsi_reverse(cc_,eid):return None,'reverse'
     return [[round(x,6),round(y,6)] for x,y in cc_],None
 def gsi_anchor(eid):
     """2·3차 패스의 고정점: 칸 두 끝 노드에서 1차로 받은 같은 노선 이웃 칸의 끝(여럿이면 평균). 없으면 None"""
@@ -967,7 +997,14 @@ def join(L_,n):
     far=max(seglen(p,q) for p in P for q in P)
     if far<1e-5:return
     if far>.6:st['join_far']+=1;return
-    if len(fam)==1:m=[round(sum(p[0] for p in P)/len(P),5),round(sum(p[1] for p in P)/len(P),5)]
+    # 현행 칸과 폐선 칸이 섞인 묶음은 예전대로 평균 자리로 모은다(그 묶음의 끝 자리는 옛 직통 판정 각에 쓰인다: 横川 可部線 1930~1962)
+    homo=all(e in CUR for e in L_) or all(e not in CUR for e in L_)
+    if len(fam)==1 and far>JOIN_APART and homo:
+        # 끝들이 30 m 넘게 흩어져 있으면(같은 법정 노선의 지선·별선이 다른 승강장 선로에서 끝남: 大宮 埼京線, 大阪 うめきた, 松島 접속선) 평균 자리로 모으지 않는다.
+        # 30 m 안에 모인 끝 묶음 가운데 가장 큰 묶음의 자리를 모일 점으로 삼아(가장 큰 묶음이 둘 이상이면 평균 자리), 그 묶음 칸은 그대로 두고 30 m 넘게 떨어진 칸은 긴 테이퍼로 옮긴다(12회차 규칙 2).
+        # 현행 칸끼리, 또는 폐선 칸끼리만 있는 묶음에만 쓴다
+        m=_anchor(L_,P,n)
+    elif len(fam)==1:m=[round(sum(p[0] for p in P)/len(P),5),round(sum(p[1] for p in P)/len(P),5)]
     else:
         # N02와 OSM 좌표를 서로 옮기지 않는다. 둘 다 역 좌표로 잇는다
         m=where(n)
@@ -983,13 +1020,43 @@ def join(L_,n):
         # 30 m 넘게 떨어지면 점을 끼우고, 30 m보다 짧은 칸은 끝만 옮긴다. 곧은 선(straight)은 그대로 둔다
         if len(fam)==1 and off<=.03 and len(r['coords'])>=3 and r.get('match')!='straight' and pathlen(r['coords'])>=.03:
             taper(r['coords'],x,m,p);st['join_taper']+=1
+        elif len(fam)==1 and homo and off>JOIN_APART and long_taper(r,x,m,p):st['join_taper_long']+=1
         elif far<.03 and len(fam)==1 and len(r['coords'])>2:r['coords'][x]=m
         elif x==0:r['coords'].insert(0,m)
         else:r['coords'].append(m)
     st['joined']+=1
-def taper(c,x,m,p):
+# 12회차 규칙 2 (선로 30 m 초과 이격 시 끝 모으기 제한). 끝을 30 m 넘게 옮겨야 하는 칸에 모일 점을 끝에 덧붙이면(직각 덧선) 다른 선로를 가로지르는 직각 꺾임·
+# 이웃 칸과 겹쳐 되돌아오는 바늘이 생겼다(판 .30 z14 앞뒤 35 m 창 75°↑: 大宮 東北本線 90°, 大阪 東海道本線 93°, 松島 仙石東北ライン 113°·89°·겹침 바늘).
+# 끝에서 T(옮길 거리의 JOIN_TAPER_K배, 100 m 이상, 칸 길이의 JOIN_TAPER_FRAC 이하) 안의 꼭짓점을 거리에 따라 덜 옮겨 꺾임을 tan⁻¹(1/K) 둘레로 누그러뜨린다.
+# T가 옮길 거리의 JOIN_TAPER_MIN배보다 짧으면(짧은 칸) 테이퍼로도 꺾임이 커서 예전처럼 점을 덧붙인다. 끝은 모일 점 그대로라 같은 노선 끝 틈(tile_gap)은 그대로 0이다
+JOIN_APART=.03
+JOIN_TAPER_K,JOIN_TAPER_FRAC,JOIN_TAPER_MIN=2.5,.45,1.2
+def long_taper(r,x,m,p):
+    c=r['coords']
+    if r.get('match')=='straight' or len(c)<2:return False
+    off=seglen(p,m);T=min(max(.1,JOIN_TAPER_K*off),JOIN_TAPER_FRAC*pathlen(c))
+    if T<JOIN_TAPER_MIN*off:return False
+    taper(c,x,m,p,T);return True
+def _anchor(L_,P,n):
+    """끝 P(칸 L_의 n 쪽 끝)를 30 m 홑연결로 묶어 가장 큰 묶음의 평균 자리. 가장 큰 묶음이 둘 이상이거나 그 자리가 모든 끝의 평균 자리보다 역 자리에서 멀면 모든 끝의 평균 자리"""
+    grp=[]
+    for i,p in enumerate(P):
+        hit=[g for g in grp if any(seglen(p,P[j])<=JOIN_APART for j in g)]
+        grp=[g for g in grp if g not in hit]+[sorted([i]+[j for g in hit for j in g])]
+    def mean(g):return (sum(P[j][0] for j in g)/len(g),sum(P[j][1] for j in g)/len(g))
+    sz=sorted((len(g) for g in grp),reverse=True)
+    # 가장 큰 묶음이 다른 묶음보다 커야(같은 선로의 칸이 모인 쪽이 뚜렷해야) 그 자리를 쓴다. 크기가 같으면(大宮 세 칸이 세 선로, 横川 두 끝 31 m) 예전처럼 모든 끝의 평균 자리다
+    q=mean(list(range(len(P))))
+    if not (len(sz)>1 and sz[0]==sz[1]):
+        # 가장 큰 묶음 자리가 모든 끝의 평균 자리보다 역 자리에서 멀면 흩어짐이 다른 승강장 선로가 아니라 같은 선로 위 앞뒤 어긋남이라 평균 자리를 쓴다
+        # (新小平 武蔵野線 23→34 m·越後湯沢 82→95 m·塩尻 37→52 m로 역에서 멀어졌다. 松島·大阪·武蔵白石은 가장 큰 묶음 자리가 역에 더 가깝다)
+        g_=mean(max(grp,key=len));w_=where(n)
+        if not w_ or seglen(g_,w_)<=seglen(q,w_):q=g_
+    return [round(q[0],5),round(q[1],5)]
+def taper(c,x,m,p,T=None):
     """끝(x=0 앞, -1 뒤)을 m으로 옮기고, 끝에서 칸을 따라 d만큼 들어간 꼭짓점은 (m-p)×(1-d/T)만큼 옮긴다"""
-    T=min(.1,.4*pathlen(c));dx,dy=m[0]-p[0],m[1]-p[1]
+    if T is None:T=min(.1,.4*pathlen(c))
+    dx,dy=m[0]-p[0],m[1]-p[1]
     idx=list(range(len(c))) if x==0 else list(range(len(c)-1,-1,-1))
     cum=[0.0]
     for a,b in zip(idx,idx[1:]):cum.append(cum[-1]+seglen(c[a],c[b]))
@@ -1025,6 +1092,7 @@ if source_on('gsi_bvmap') and RCL.ok:
         L_=pathlen(cc_);fr=gsi_fit(eid,guide)
         if km.get(eid) and not (fr[0]<=L_<=fr[1]):f_['rejoin']=['fit_end'];continue
         if gsi_spike(cc_):f_['rejoin']=['spike_end'];continue
+        if gsi_reverse(cc_,eid):f_['rejoin']=['reverse_end'];continue
         nr_=dict(edge=eid,source=GSI_TAG,coords=cc_)
         if r.get('plat'):nr_['plat']=r['plat']
         kind=f_['guide'];rows[eid]=nr_;GSI_DONE[eid]='rejoin';del GSI_FAIL[eid]
@@ -1038,7 +1106,7 @@ for eid in sorted(GSI_PATCH):
     else:
         taper(cc_,0,[round(g_[0][0],6),round(g_[0][1],6)],list(cc_[0]));taper(cc_,-1,[round(g_[-1][0],6),round(g_[-1][1],6)],list(cc_[-1]))
         L_=pathlen(cc_);fr=gsi_fit(eid,g_)
-        bad='fit_end' if km.get(eid) and not (fr[0]<=L_<=fr[1]) else ('spike_end' if gsi_spike(cc_) else None)
+        bad='fit_end' if km.get(eid) and not (fr[0]<=L_<=fr[1]) else ('spike_end' if gsi_spike(cc_) else ('reverse_end' if gsi_reverse(cc_,eid) else None))
     if bad:
         st['gsi']-=1;st[f'gsi_p{GSI_DONE.pop(eid)}']-=1;st['gsi_from_patch']-=1;meta.get(eid,{}).pop('gsi',None);GSI_FAIL[eid]=dict(why=[bad],guide='patch');continue
     rows[eid]=nr_
@@ -1131,8 +1199,10 @@ def _move_end(e_,n_,m_):
     c_=rows[e_]['coords'];x_=-1 if _PE[e_]['b']==n_ else 0;p_=list(c_[x_])
     g_=seglen(p_,m_)
     if g_<1e-6:return
-    if g_>.03:
-        if x_==0:c_.insert(0,list(m_))
+    if g_>JOIN_APART:
+        # 30 m 넘게 옮기는 끝은 직각 덧선 대신 긴 테이퍼로 옮긴다(12회차 규칙 2, join과 같음). 칸이 짧아 테이퍼로도 꺾임이 크면 점을 덧붙인다
+        if long_taper(rows[e_],x_,m_,p_):st['join_junction_taper_long']+=1
+        elif x_==0:c_.insert(0,list(m_))
         else:c_.append(list(m_))
     elif len(c_)>=3 and pathlen(c_)>=.03:taper(c_,x_,m_,p_)
     else:c_[x_]=list(m_)
@@ -1191,6 +1261,62 @@ for n_ in sorted(x_ for x_,k_ in NK.items() if k_ in ('junction','signal')):
         for e_ in g_:_move_end(e_,n_,m_)
         moved_=True
     if moved_:st['join_junction']+=1
+# 3f. 지리원 경로를 받지 못해 안내 선형(N02·OSM)으로 남은 현행 칸의 급꺾임 둥글리기 (12회차 규칙 3의 뒤처리).
+# 지리원 그래프에 그 선로가 없어(武蔵野線 武蔵浦和–与野 794: 別所信号場의 武蔵浦和 쪽 연결선이 RailCL에 없어 nopath) N02 선이 남으면, N02가 델타 연결선을 짧은 대각선으로 그린 모서리에서
+# 앞뒤 35 m 창 118°처럼 실제 선로에 없는 꺾임이 난다. 앞뒤 35 m 창으로 75°를 넘는 꼭짓점을 그 앞뒤 t m 사이 2차 베지에 곡선으로 바꾼다(t는 40 m부터 20 m씩 늘려 70° 아래가 되는 가장 짧은 값,
+# 칸 끝 10 m 안은 건드리지 않아 이웃 칸과의 끝은 그대로). 실제 스위치백·급곡선(data/overrides/geometry_exceptions.json에 tile_turn으로 적은 칸: 肥薩線 大畑, 松田連絡線)은 둥글리지 않는다.
+# 선형 검사(check_geometry tile_turn)와 같은 창·각이다
+ROUND_WIN,ROUND_DEG,ROUND_OK,ROUND_T0,ROUND_TMAX=.035,75.0,70.0,.04,.2
+def _bez(B,V,F,n=16):return [(B[0]*(1-t)**2+2*V[0]*(1-t)*t+F[0]*t*t,B[1]*(1-t)**2+2*V[1]*(1-t)*t+F[1]*t*t) for t in (k/n for k in range(1,n))]
+def round_corners(c):
+    c=[tuple(x) for x in c];done=0
+    for _ in range(4):
+        ws=_wturns(c,ROUND_WIN)
+        bad=[(a,V) for a,V in ws if a>ROUND_DEG]
+        if not bad:break
+        a,V=max(bad);i=c.index(V)
+        cum=[0.0]
+        for p,q in zip(c,c[1:]):cum.append(cum[-1]+seglen(p,q))
+        lim=min(cum[i]-.01,cum[-1]-cum[i]-.01,ROUND_TMAX)
+        def at(s):
+            j=max(0,min(len(c)-2,bisect.bisect_right(cum,s)-1));sl=cum[j+1]-cum[j];t=0 if sl==0 else (s-cum[j])/sl
+            return (c[j][0]+(c[j+1][0]-c[j][0])*t,c[j][1]+(c[j+1][1]-c[j][1])*t)
+        best=None;t=ROUND_T0
+        while t<=lim+1e-9:
+            B,F=at(cum[i]-t),at(cum[i]+t)
+            nc=[p for p,s in zip(c,cum) if s<cum[i]-t]+[B]+_bez(B,V,F)+[F]+[p for p,s in zip(c,cum) if s>cum[i]+t]
+            best=nc
+            if max((x for x,_ in _wturns(nc,ROUND_WIN)),default=0)<=ROUND_OK:break
+            t+=.02
+        if best is None:break
+        c=best;done+=1
+    return [[round(x,6),round(y,6)] for x,y in c],done
+# 끝 바늘 빼기: 끝 맞추기(3·3d·3e)가 짧은 칸의 끝점을 바로 안쪽 꼭짓점 너머로 옮기면 선이 그 꼭짓점까지 갔다 150° 넘게 되돌아와 끝난다
+# (富山 軌道線 荒町–中町·中町–西町 12 m, 志摩線 鳥羽–鳥羽（旧） 11 m). 끝점은 그대로 두고(이웃 칸과의 끝 틈 0 유지) 되돌아가는 안쪽 꼭짓점을 뺀다. 실제 스위치백 칸은 두지 않는다
+END_BACK_DEG=150.0
+def drop_end_back(c):
+    c=[list(x) for x in c];k=0
+    for _ in range(8):
+        hit=False
+        for j in ((1,0,2),(len(c)-2,len(c)-1,len(c)-3)):
+            if len(c)<3:break
+            v,e,w=j
+            if not (0<=w<len(c)):continue
+            cs=math.cos(math.radians(c[v][1]));u=((c[v][0]-c[w][0])*cs,c[v][1]-c[w][1]);t=((c[e][0]-c[v][0])*cs,c[e][1]-c[v][1])
+            nn=math.hypot(*u)*math.hypot(*t)
+            if nn and math.degrees(math.acos(max(-1,min(1,(u[0]*t[0]+u[1]*t[1])/nn))))>END_BACK_DEG:c.pop(v);k+=1;hit=True;break
+        if not hit:break
+    return c,k
+for eid in sorted(rows):
+    r=rows[eid]
+    if eid not in CUR or eid in _REAL_TURN or r.get('match')=='straight':continue
+    nc,k=drop_end_back(r['coords'])
+    if k:r['coords']=nc;st['end_back_dropped']+=k;meta.setdefault(eid,{})['end_back']=k
+for eid in sorted(rows):
+    r=rows[eid]
+    if eid not in CUR or eid in _REAL_TURN or r['source']==GSI_TAG or r.get('match')=='straight' or r['source']=='N05-24':continue
+    nc,k=round_corners(r['coords'])
+    if k:r['coords']=nc;st['round_corner']+=k;meta.setdefault(eid,{})['round']=k
 # 폐선 구간의 선이 영업km와 두 역 사이 직선거리를 모두 크게 넘으면(다른 선로로 돌아간 고리) 두 역 점을 곧게 잇는다.
 # 선이 없는 구간은 지도에 그려지지 않아 끊겨 보이므로 지우지 않는다. 현행 구간은 선형 검사(check_geometry)가 따로 본다.
 # 기준은 선형 검사의 km 허용(1.2K+0.2)과 직선 대비 1.4배+0.15 km를 함께 넘을 때다 (秋田市電 0.1 km 칸에 2 km 고리, 6회차 2026-11-28)
