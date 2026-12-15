@@ -23,7 +23,13 @@
     "noSpaceBody": "記録は無事。空き容量の確保後に再試行",
     "restoreAction": "復元する",
     "details": "詳細",
-    "errorCode": "コード $code"
+    "errorCode": "コード $code",
+    "rescue": "記録ファイルを書き出す",
+    "rescueHint": "現在の記録を1ファイルで共有・別の端末や再インストール後に復元可能",
+    "rescued": "記録ファイルを書き出し済",
+    "rescuedRaw": "バックアップ形式で読めず元のファイルで書き出し",
+    "rescueNone": "書き出す記録ファイルなし",
+    "rescueFailed": "記録ファイルの書き出し失敗"
   },
   "map": {
     "soloOff": "全路線を表示",
@@ -370,7 +376,7 @@
     "exportFailed": "書き出し失敗",
     "exportBackup": "バックアップを書き出す",
     "exportBackupHint": "全記録を1つのファイルに書き出し",
-    "exportBackupContains": "共有前に確認: バックアップにはメモ・削除した記録・取り込んだCSVの原文・端末識別子を含む",
+    "exportBackupContains": "共有前に確認: バックアップにはメモ・削除した記録・取り込んだCSVの原文とファイル名・端末識別子を含む",
     "restoreFile": "ファイルから復元",
     "restoreFileHint": "書き出したバックアップを選択",
     "preview": {
@@ -414,7 +420,8 @@
     "closedCopies": "保管中の破損ファイル",
     "closedCopiesHint": "閉じてから$days日間保管",
     "salvageShort": "復旧",
-    "exportShort": "書き出し"
+    "exportShort": "書き出し",
+    "exportShareHint": "他の人に送るときは「CSV書き出し (完全版)」がおすすめ"
   },
   "importing": {
     "title": "乗りつぶしオンラインから取り込む",
@@ -455,7 +462,44 @@
     },
     "close": "閉じる",
     "undo": "元に戻す",
-    "fullHint": "noriori完全版・記録$count件のうち未登録分のみ追加"
+    "fullHint": "noriori完全版・記録$count件のうち未登録分のみ追加",
+    "alighted": "両端の駅を乗降扱いに",
+    "alightedHint": "オフなら両端は通過として記録",
+    "groupFresh": "新しい記録",
+    "groupFreshHint": "そのまま追加",
+    "groupDuplicate": "重複の候補",
+    "groupDuplicateHint": "同じ路線・区間・日付の記録あり・既定で除外",
+    "groupMissed": "一致しなかった行",
+    "groupMissedHint": "タップで路線・駅を選択・そのままなら完乗率の対象外",
+    "groupDeleted": "削除した記録",
+    "groupDeletedHint": "選ぶと削除を解除・既定で除外",
+    "groupExisting": "すでにある記録",
+    "groupExistingHint": "取り込み済の行・スキップ",
+    "duplicateOf": "既存: $what",
+    "manualBadge": "手動で選択",
+    "manualClear": "選択を解除",
+    "manualPick": "手動で選ぶ",
+    "manualTitle": "路線・駅を選択",
+    "manualOriginal": "ファイルの原文",
+    "missLine": "路線なし",
+    "missStation": "駅なし",
+    "missPath": "経路なし",
+    "stepLine": "路線",
+    "stepFrom": "乗車駅",
+    "stepTo": "降車駅",
+    "candidates": "候補",
+    "searchHint": "路線名で検索",
+    "noLines": "該当する路線なし",
+    "allEras": "全期間の駅を表示",
+    "allErasHint": "日付の誤りや現存しない駅の場合",
+    "manualConfirm": "この区間で",
+    "manualNoPath": "この路線ではつながらない区間",
+    "manualNone": "区間が未選択",
+    "alightDone": {
+      "other": "記録$n件を乗降扱いに変更済"
+    },
+    "filesAlight": "両端を乗降に",
+    "filesAlightNone": "変更する記録なし"
   },
   "ticket": {
     "completeStamp": "完乗",
@@ -797,5 +841,31 @@
     ],
     "day": "$year.$month.$day",
     "month": "$year.$month"
+  },
+  "pack": {
+    "inUse": "使用中",
+    "check": "新しいデータを確認",
+    "checking": "確認中",
+    "upToDate": "最新のデータを使用中",
+    "available": "新しいデータ $edition",
+    "size": "ダウンロードサイズ $size MB",
+    "download": "ダウンロード",
+    "downloading": "ダウンロード中 $percent%",
+    "cancel": "キャンセル",
+    "verifying": "検証中",
+    "installed": "新しいデータの準備完了・$edition",
+    "installedHint": "次回起動時に自動で適用",
+    "apply": "今すぐ適用",
+    "refusedSignature": "署名を確認できず・ダウンロードせず",
+    "refusedFormat": "データ形式エラー・ダウンロードせず",
+    "refusedDowngrade": "以前より古いデータ・ダウンロードせず",
+    "needsApp": "新しいデータにはアプリの更新が必要",
+    "noSpace": "空き容量不足・$size MB必要",
+    "failed": "ダウンロード失敗・使用中のデータはそのまま",
+    "checkFailed": "接続失敗・ネットワークを確認",
+    "cancelled": "ダウンロードをキャンセル済",
+    "hint": "タップした時のみダウンロード・署名の確認後に適用",
+    "retry": "再試行",
+    "details": "詳細"
   }
 }

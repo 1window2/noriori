@@ -79,3 +79,23 @@ Future<AppStart> startApp({bool restoring = false}) async {
   ).run(restoring: restoring);
   return AppStart(outcome, world);
 }
+
+/// 시작이 멈춘 화면의 기록 파일 내보내기 (ARCHITECTURE §3.6 S9). 세션 없이 `user.sqlite`(+`-wal`)의 사본을 읽어 백업 JSON을
+/// 만든다. 머리말의 판은 앱 자산의 판이다(복원은 판을 보지 않는다). [noSpace]이면 사본 없이 원본 파일을 넘긴다.
+Future<RescueFile?> rescueApp({required bool noSpace}) async {
+  final support = await getApplicationSupportDirectory();
+  final info = await PackageInfo.fromPlatform();
+  var edition = '';
+  try {
+    edition = PackManifest.parse(await const BundlePackAssets().manifestText()).edition;
+  } on Object catch (error) {
+    logFailure('앱 자산의 판을 읽지 못함', error);
+  }
+  return rescueExport(
+    paths: StorePaths(Directory(support.path)),
+    edition: edition,
+    appBuild: int.tryParse(info.buildNumber) ?? 0,
+    now: DateTime.now().millisecondsSinceEpoch,
+    noSpace: noSpace,
+  );
+}

@@ -8,6 +8,7 @@ import '../features/data/ui/news_screens.dart';
 import '../features/data/ui/data_settings_screen.dart';
 import '../features/data/ui/deleted_screen.dart';
 import '../features/data/ui/import_screen.dart';
+import '../features/data/ui/manual_match_screen.dart';
 import '../features/data/ui/restore_screen.dart';
 import '../features/map/ui/map_home_screen.dart';
 import '../features/record/controller/record_list_controller.dart' show stationNameProvider;
@@ -23,6 +24,7 @@ import '../features/record/ui/record_session_screen.dart';
 import '../features/record/ui/service_session_screen.dart';
 import '../features/record/ui/trip_screens.dart';
 import '../features/settings/ui/data_sources_screen.dart';
+import '../features/settings/ui/pack_update_screen.dart';
 import '../features/settings/ui/settings_screen.dart';
 import '../features/stats/ui/activity_screen.dart';
 import '../features/stats/ui/collection_screen.dart';
@@ -71,6 +73,11 @@ GoRouter buildRouter({
         GoRoute(path: '/settings/sources', builder: (context, state) => const DataSourcesScreen()),
         GoRoute(path: '/settings/data/restore', builder: (context, state) => const RestoreScreen()),
         GoRoute(path: '/settings/data/import', builder: (context, state) => const ImportScreen()),
+        GoRoute(
+          path: ManualMatchScreen.path,
+          builder: (context, state) => ManualMatchScreen(index: state.extra is int ? state.extra! as int : 0),
+        ),
+        GoRoute(path: PackUpdateScreen.path, builder: (context, state) => const PackUpdateScreen()),
         StatefulShellRoute.indexedStack(
           builder: (context, state, shell) => _TabShell(shell: shell),
           branches: [

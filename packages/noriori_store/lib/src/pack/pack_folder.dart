@@ -64,7 +64,13 @@ final class InstalledPack {
 
 /// `datasets/` 폴더. 활성 판을 저장하지 않고 시작할 때마다 폴더에서 고른다 (ARCHITECTURE §3.6).
 final class PackFolder {
-  PackFolder(this.root, {required this.assets, required this.appBuild, this.supportedSchema = packSchemaVersion});
+  PackFolder(
+    this.root, {
+    required this.assets,
+    required this.appBuild,
+    this.supportedSchema = packSchemaVersion,
+    this.publicKeys = manifestPublicKeys,
+  });
 
   static const _tempPrefix = '.tmp-';
   static const _sqliteHeader = 'SQLite format 3';
@@ -76,6 +82,9 @@ final class PackFolder {
   /// 지금 앱의 빌드 번호. 매니페스트의 `min_app_build`가 이보다 높은 팩은 고르지 않는다.
   final int appBuild;
   final int supportedSchema;
+
+  /// 매니페스트 서명을 확인하는 공개 키. 시험은 자기 키를 넣는다.
+  final List<String> publicKeys;
 
   /// 1~3단계. 깨진 판은 지우고 다시 고른다.
   Future<InstalledPack> select() async {
@@ -106,7 +115,7 @@ final class PackFolder {
       final pack = choice.fromAssets
           ? await _copyFromAssets(bundled)
           : installed.firstWhere((pack) => pack.edition == choice.edition);
-      if ((choice.fromAssets || await _folderTrusted(pack)) && _isIntact(pack)) return pack;
+      if ((choice.fromAssets || await _folderTrusted(pack, assetEdition: bundled.edition)) && _isIntact(pack)) return pack;
       pack.directory.deleteSync(recursive: true);
     }
     throw const PackUnavailable('앱 자산의 팩이 깨졌다');
@@ -114,6 +123,15 @@ final class PackFolder {
 
   /// 읽다가 깨진 것이 드러난 판을 버린다. 크기와 헤더만으로는 알 수 없다.
   void discard(InstalledPack pack) => pack.directory.deleteSync(recursive: true);
+
+  /// 고르다가 예외가 난 뒤 한 번 부른다: 임시 폴더(`.tmp-`)를 뺀 모든 판을 지운다. 다음 고르기는 앱 자산을 새로 복사한다
+  /// (ARCHITECTURE §3.6 S9). 기록 파일은 건드리지 않는다.
+  void discardAll() {
+    if (!root.existsSync()) return;
+    for (final folder in _folders()) {
+      folder.deleteSync(recursive: true);
+    }
+  }
 
   /// 6단계. 화면이 뜬 뒤에 지운다.
   void deleteOthers(InstalledPack keep) {
@@ -151,13 +169,21 @@ final class PackFolder {
     return packs;
   }
 
-  /// 폴더의 판을 고를 때마다 다시 본다: 폴더 이름이 판 이름과 같고, 서명 파일이 있으면 그 서명이 맞아야 한다.
-  /// 자산에서 복사한 뒤 매니페스트가 바뀐 판을 쓰지 않는다. 서명 없는 개발판은 그대로 쓴다(보안 점검 2026-12-03)
-  Future<bool> _folderTrusted(InstalledPack pack) async {
+  /// 폴더의 판을 고를 때마다 다시 본다: 폴더 이름이 판 이름과 같고, 서명이 맞아야 한다.
+  ///
+  /// 앱 자산과 같은 판([assetEdition])은 앱 자산에서 복사한 판이다: 서명 파일이 있으면 맞아야 하고, 없으면 그대로 쓴다
+  /// (CI가 만드는 IPA의 팩에는 서명이 없다). 그 밖의 판은 내려받은 판이라 맞는 서명이 예외 없이 있어야 한다:
+  /// 서명 파일이 없거나 확인할 공개 키가 없으면 쓰지 않는다 (ARCHITECTURE §4.5, P1)
+  Future<bool> _folderTrusted(InstalledPack pack, {required String assetEdition}) async {
     if (p.basename(pack.directory.path) != pack.edition) return false;
     final signature = File(pack.file('${PackManifest.fileName}.sig'));
-    if (!signature.existsSync() || manifestPublicKeys.isEmpty) return true;
-    return manifestSignatureValid(File(pack.file(PackManifest.fileName)).readAsBytesSync(), signature.readAsStringSync());
+    final bundledCopy = pack.edition == assetEdition;
+    if (!signature.existsSync() || publicKeys.isEmpty) return bundledCopy;
+    return manifestSignatureValid(
+      File(pack.file(PackManifest.fileName)).readAsBytesSync(),
+      signature.readAsStringSync(),
+      keys: publicKeys,
+    );
   }
 
   /// 임시 폴더에 복사하고 해시를 확인한 뒤 이름을 바꾼다. 도중에 죽으면 다음 시작이 지운다.
@@ -167,7 +193,7 @@ final class PackFolder {
     // 서명이 있으면 앱에 든 공개 키 가운데 하나로 맞아야 쓴다. 서명 없는 개발판은 그대로 쓴다 (tools/sign_manifest.py)
     final text = await assets.manifestText();
     final signature = await assets.signatureText();
-    if (signature != null && manifestPublicKeys.isNotEmpty && !await manifestSignatureValid(utf8.encode(text), signature)) {
+    if (signature != null && publicKeys.isNotEmpty && !await manifestSignatureValid(utf8.encode(text), signature, keys: publicKeys)) {
       throw const PackUnavailable('매니페스트 서명이 맞지 않다');
     }
     final temp = Directory(p.join(root.path, '$_tempPrefix${manifest.edition}'))

@@ -1,0 +1,422 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+import 'package:noriori_core/noriori_core.dart';
+import 'package:path/path.dart' as p;
+
+import 'pack_contract.g.dart';
+import 'pack_manifest.dart';
+import 'pack_signature.dart';
+
+/// 데이터 내려받기(P1)의 기본 자리: GitHub Releases의 가장 새 릴리스 (ARCHITECTURE §4.5).
+/// 앱 빌드에서 `--dart-define=PACK_SOURCE=...`로 바꾼다.
+const defaultPackSource = 'https://github.com/1window2/noriori/releases/latest/download/manifest.json';
+
+/// 매니페스트와 서명의 크기 상한. 이보다 크면 받지 않는다.
+const manifestByteLimit = 64 * 1024;
+const signatureByteLimit = 1024;
+
+/// 내려받은 판 가운데 가장 높은 판을 적는 파일 (`support/pack_seen.json`). 이보다 낮은 판은 받지 않는다.
+const packSeenFile = 'pack_seen.json';
+
+/// 남은 공간이 이만큼은 더 있어야 받는다: 받는 크기의 10%와 64 MiB.
+const _spareBytes = 64 * 1024 * 1024;
+
+/// 받기를 그만둘 까닭.
+enum PackRefusal {
+  /// 서명이 없거나, 확인할 공개 키가 없거나, 맞지 않는다.
+  signature,
+
+  /// 매니페스트의 꼴이 맞지 않다.
+  format,
+
+  /// 전에 본 판보다 낮은 판이다.
+  downgrade,
+}
+
+/// 확인 결과 (ARCHITECTURE §4.5).
+sealed class PackCheck {
+  const PackCheck();
+}
+
+/// 지금 쓰는 판이 가장 새 판이다.
+final class PackUpToDate extends PackCheck {
+  const PackUpToDate(this.edition);
+
+  /// 받을 곳의 판.
+  final String edition;
+}
+
+/// 받을 수 있는 새 판.
+final class PackAvailable extends PackCheck {
+  const PackAvailable({required this.manifest, required this.manifestText, required this.signature, required this.source});
+
+  final PackManifest manifest;
+
+  /// 서명한 바이트 그대로의 글. 받은 뒤 그대로 적는다.
+  final String manifestText;
+  final String signature;
+
+  /// 매니페스트를 받은 주소. 파일은 이 주소 옆에 있다.
+  final Uri source;
+
+  String get edition => manifest.edition;
+
+  int get totalBytes => manifest.files.values.fold(0, (sum, file) => sum + file.size);
+}
+
+/// 그 판은 이 앱보다 새 앱을 요구한다(스키마 또는 `min_app_build`).
+final class PackNeedsAppUpdate extends PackCheck {
+  const PackNeedsAppUpdate(this.edition);
+
+  final String edition;
+}
+
+final class PackRefused extends PackCheck {
+  const PackRefused(this.reason, [this.detail = '']);
+
+  final PackRefusal reason;
+  final String detail;
+}
+
+/// 받을 곳에 닿지 못했다(네트워크, 크기 상한, 허용하지 않는 주소).
+final class PackCheckFailed extends PackCheck {
+  const PackCheckFailed(this.reason);
+
+  final String reason;
+}
+
+/// 내려받기 결과.
+sealed class PackDownload {
+  const PackDownload();
+}
+
+/// 새 판을 `datasets/<판>/`에 깔았다. 다음 세션(「지금 적용」 또는 다음 시작)에 고른다.
+final class PackInstalled extends PackDownload {
+  const PackInstalled(this.edition);
+
+  final String edition;
+}
+
+/// 남은 공간이 모자라 시작하지 않았다.
+final class PackNoSpace extends PackDownload {
+  const PackNoSpace({required this.needed, required this.available});
+
+  final int needed;
+  final int available;
+}
+
+/// 사용자가 취소했다. 받던 것은 지웠다.
+final class PackCancelled extends PackDownload {
+  const PackCancelled();
+}
+
+/// 받다가 실패했다(네트워크, 크기·해시 불일치). 받던 것은 지웠다. 다음에 처음부터 받는다.
+final class PackDownloadFailed extends PackDownload {
+  const PackDownloadFailed(this.reason);
+
+  final String reason;
+}
+
+/// 주소 하나를 받아 바이트 흐름을 준다. 200이 아니면 예외다. 시험은 이것을 바꿔 끼운다.
+typedef PackFetch = Future<Stream<List<int>>> Function(Uri url);
+
+/// 받을 곳에서 허용하지 않는 주소, 크기 상한 초과 등.
+final class PackFetchException implements Exception {
+  const PackFetchException(this.message, {this.statusCode, this.tooLarge = false});
+
+  final String message;
+
+  /// HTTP 상태. 응답을 받지 못했으면 null.
+  final int? statusCode;
+
+  /// 크기 상한을 넘었다.
+  final bool tooLarge;
+
+  @override
+  String toString() => 'PackFetchException: $message';
+}
+
+/// `dart:io`의 [HttpClient]로 받는다. HTTPS만, 허용한 호스트만, 리다이렉트는 [maxRedirects]번까지 직접 따라간다.
+final class HttpPackFetcher {
+  HttpPackFetcher({required this.allowedHosts, HttpClient? client})
+      : _client = (client ?? HttpClient())
+          ..connectionTimeout = const Duration(seconds: 20)
+          ..idleTimeout = const Duration(seconds: 20);
+
+  /// 받을 곳의 호스트와 GitHub 릴리스 파일이 실제로 있는 호스트.
+  static Set<String> hostsFor(Uri source) => {'github.com', 'objects.githubusercontent.com', 'release-assets.githubusercontent.com', source.host};
+
+  static const maxRedirects = 5;
+
+  final Set<String> allowedHosts;
+  final HttpClient _client;
+
+  Future<Stream<List<int>>> open(Uri url) async {
+    var at = url;
+    for (var hop = 0; hop <= maxRedirects; hop++) {
+      checkPackUrl(at, allowedHosts);
+      final request = await _client.getUrl(at);
+      request.followRedirects = false;
+      final response = await request.close();
+      if (response.isRedirect) {
+        final location = response.headers.value(HttpHeaders.locationHeader);
+        await response.drain<void>();
+        if (location == null) throw const PackFetchException('리다이렉트에 주소가 없다');
+        at = at.resolve(location);
+        continue;
+      }
+      if (response.statusCode != HttpStatus.ok) {
+        await response.drain<void>();
+        throw PackFetchException('HTTP ${response.statusCode}', statusCode: response.statusCode);
+      }
+      return response;
+    }
+    throw const PackFetchException('리다이렉트가 너무 많다');
+  }
+
+  void close() => _client.close(force: true);
+}
+
+/// 받아도 되는 주소인가: HTTPS이고 허용한 호스트다. 아니면 [PackFetchException].
+void checkPackUrl(Uri url, Set<String> allowedHosts) {
+  if (url.scheme != 'https') throw PackFetchException('HTTPS가 아니다: ${url.scheme}');
+  if (!allowedHosts.contains(url.host)) throw PackFetchException('허용하지 않는 호스트: ${url.host}');
+}
+
+/// 데이터 팩 내려받기 (ARCHITECTURE §4.5, P1). 사용자가 누를 때만 받는다.
+///
+/// 확인: 매니페스트와 서명을 받아 서명 → 꼴 → 본 최고 판(낮은 판 거부, 디스크에 쓰지 않음) → 스키마·최소 앱 빌드 → 본 최고 판 기록
+/// → 지금 판과 비교. 받기: 남은 공간 확인 → `datasets/.tmp-<판>/`에 파일마다 흘려 쓰며 크기·해시 확인 → 매니페스트와 서명을 마지막에 쓰고
+/// 이름 바꾸기. 지금 쓰는 판 폴더는 건드리지 않는다. 중단되면 임시 폴더를 지우고 다음에 처음부터 받는다.
+/// 화면 시험은 이 클래스를 이어받아 확인·받기 결과를 바꿔 끼운다.
+class PackDownloader {
+  PackDownloader({
+    required this.support,
+    required this.datasets,
+    required this.fetch,
+    required this.appBuild,
+    this.source = defaultPackSource,
+    this.supportedSchema = packSchemaVersion,
+    this.publicKeys = manifestPublicKeys,
+    this.freeBytes,
+  });
+
+  final Directory support;
+  final Directory datasets;
+  final PackFetch fetch;
+  final int appBuild;
+  final String source;
+  final int supportedSchema;
+  final List<String> publicKeys;
+
+  /// 남은 공간(바이트). 모르면 null이고 공간을 보지 않고 받는다.
+  final Future<int?> Function()? freeBytes;
+
+  bool _aborted = false;
+  StreamSubscription<List<int>>? _current;
+  Completer<void>? _done;
+
+  File get _seen => File(p.join(support.path, packSeenFile));
+
+  /// 전에 본 가장 높은 판. 없거나 읽을 수 없으면 null.
+  String? highestSeen() {
+    try {
+      final json = jsonDecode(_seen.readAsStringSync());
+      return json is Map<String, Object?> && json['highest_seen'] is String ? json['highest_seen']! as String : null;
+    } on Object {
+      return null;
+    }
+  }
+
+  /// 임시 파일에 쓰고 이름을 바꾼다. 도중에 죽어도 옛 값이나 새 값 하나만 남는다.
+  void _writeSeen(String edition) {
+    support.createSync(recursive: true);
+    final temp = File('${_seen.path}.tmp')..writeAsStringSync(jsonEncode({'highest_seen': edition}), flush: true);
+    temp.renameSync(_seen.path);
+  }
+
+  Future<PackCheck> check({required String currentEdition}) async {
+    final Uri url;
+    final Uint8List manifestBytes;
+    String? signature;
+    try {
+      url = Uri.parse(source);
+      manifestBytes = await _read(url, manifestByteLimit);
+      try {
+        signature = utf8.decode(await _read(url.replace(path: '${url.path}.sig'), signatureByteLimit));
+      } on PackFetchException catch (e) {
+        // 서명 파일이 없는 릴리스는 거부한다. 닿지 못한 것(네트워크)은 실패다
+        if (e.statusCode != HttpStatus.notFound) rethrow;
+        signature = null;
+      } on FormatException {
+        signature = null;
+      }
+    } on Object catch (e) {
+      return PackCheckFailed('$e');
+    }
+    if (signature == null || publicKeys.isEmpty) return const PackRefused(PackRefusal.signature, '서명이 없다');
+    if (!await manifestSignatureValid(manifestBytes, signature, keys: publicKeys)) {
+      return const PackRefused(PackRefusal.signature, '서명이 맞지 않다');
+    }
+    final String text;
+    final PackManifest manifest;
+    try {
+      text = utf8.decode(manifestBytes);
+      manifest = PackManifest.parse(text);
+      if (PackManifest.required.any((name) => !manifest.files.containsKey(name))) {
+        throw const FormatException('필수 파일이 빠졌다');
+      }
+    } on Object catch (e) {
+      return PackRefused(PackRefusal.format, '$e');
+    }
+    final seen = highestSeen();
+    if (seen != null && compareEditions(manifest.edition, seen) < 0) {
+      return PackRefused(PackRefusal.downgrade, '${manifest.edition} < $seen');
+    }
+    void remember() {
+      if (seen == null || compareEditions(manifest.edition, seen) > 0) _writeSeen(manifest.edition);
+    }
+
+    if (manifest.schemaVersion > supportedSchema || manifest.minAppBuild > appBuild) {
+      remember();
+      return PackNeedsAppUpdate(manifest.edition);
+    }
+    if (manifest.schemaVersion < supportedSchema) return PackUpToDate(manifest.edition);
+    remember();
+    if (compareEditions(manifest.edition, currentEdition) <= 0) return PackUpToDate(manifest.edition);
+    return PackAvailable(manifest: manifest, manifestText: text, signature: signature, source: url);
+  }
+
+  /// 받는 중이면 멈춘다. [download]가 임시 폴더를 지우고 [PackCancelled]를 준다.
+  void abort() {
+    _aborted = true;
+    _current?.cancel();
+    // 구독을 끊으면 onDone이 오지 않는다. 기다리던 쪽을 여기서 깨운다
+    final done = _done;
+    if (done != null && !done.isCompleted) done.complete();
+  }
+
+  /// [onProgress]는 받은 바이트와 전체 바이트다.
+  Future<PackDownload> download(PackAvailable offer, {void Function(int received, int total)? onProgress}) async {
+    _aborted = false;
+    final total = offer.totalBytes;
+    final needed = total + total ~/ 10 + _spareBytes;
+    final free = await freeBytes?.call();
+    if (free != null && free < needed) return PackNoSpace(needed: needed, available: free);
+    datasets.createSync(recursive: true);
+    final temp = Directory(p.join(datasets.path, '.tmp-${offer.edition}'));
+    final target = Directory(p.join(datasets.path, offer.edition));
+    try {
+      if (temp.existsSync()) temp.deleteSync(recursive: true);
+      temp.createSync();
+      var received = 0;
+      final names = offer.manifest.files.keys.toList()..sort();
+      for (final name in names) {
+        if (_aborted) return _drop(temp, const PackCancelled());
+        final expected = offer.manifest.files[name]!;
+        final failure = await _save(
+          offer.source.resolve(name),
+          File(p.join(temp.path, name)),
+          expected,
+          onBytes: (count) {
+            received += count;
+            onProgress?.call(received, total);
+          },
+        );
+        if (_aborted) return _drop(temp, const PackCancelled());
+        if (failure != null) return _drop(temp, PackDownloadFailed('$name: $failure'));
+      }
+      File(p.join(temp.path, PackManifest.fileName)).writeAsStringSync(offer.manifestText, flush: true);
+      File(p.join(temp.path, '${PackManifest.fileName}.sig')).writeAsStringSync(offer.signature, flush: true);
+      // 같은 판의 폴더가 있으면 앞서 받다 만 것이 아니라 받아 둔 판이다. 지금 쓰는 판은 새 판보다 낮아 여기에 오지 않는다
+      if (target.existsSync()) target.deleteSync(recursive: true);
+      temp.renameSync(target.path);
+      return PackInstalled(offer.edition);
+    } on Object catch (e) {
+      return _drop(temp, _aborted ? const PackCancelled() : PackDownloadFailed('$e'));
+    } finally {
+      _current = null;
+    }
+  }
+
+  PackDownload _drop(Directory temp, PackDownload result) {
+    try {
+      if (temp.existsSync()) temp.deleteSync(recursive: true);
+    } on FileSystemException {
+      // 다음 시작의 고르기가 임시 폴더를 지운다
+    }
+    return result;
+  }
+
+  /// 한 파일을 흘려 쓰며 크기와 해시를 본다. 맞으면 null, 아니면 까닭이다.
+  Future<String?> _save(Uri url, File file, PackFile expected, {required void Function(int) onBytes}) async {
+    final stream = await fetch(url);
+    final sink = file.openWrite();
+    final digest = _DigestSink();
+    final hasher = sha256.startChunkedConversion(digest);
+    var size = 0;
+    String? failure;
+    final done = _done = Completer<void>();
+    if (_aborted) done.complete();
+    _current = stream.listen(
+      (chunk) {
+        size += chunk.length;
+        if (size > expected.size) {
+          failure = '크기가 매니페스트보다 크다';
+          _current?.cancel();
+          if (!done.isCompleted) done.complete();
+          return;
+        }
+        hasher.add(chunk);
+        sink.add(chunk);
+        onBytes(chunk.length);
+      },
+      onError: (Object error) {
+        failure = '$error';
+        if (!done.isCompleted) done.complete();
+      },
+      onDone: () {
+        if (!done.isCompleted) done.complete();
+      },
+      cancelOnError: true,
+    );
+    try {
+      await done.future;
+    } finally {
+      _done = null;
+      await _current?.cancel();
+      await sink.flush();
+      await sink.close();
+    }
+    if (_aborted) return '취소';
+    if (failure != null) return failure;
+    if (size != expected.size) return '크기가 다르다 ($size ≠ ${expected.size})';
+    hasher.close();
+    if (digest.value.toString() != expected.sha256) return '해시가 다르다';
+    return null;
+  }
+
+  /// 크기 상한까지만 읽는다. 넘으면 [PackFetchException].
+  Future<Uint8List> _read(Uri url, int limit) async {
+    final builder = BytesBuilder(copy: false);
+    await for (final chunk in await fetch(url)) {
+      builder.add(chunk);
+      if (builder.length > limit) throw PackFetchException('크기 상한($limit) 초과: $url', tooLarge: true);
+    }
+    return builder.takeBytes();
+  }
+}
+
+final class _DigestSink implements Sink<Digest> {
+  late Digest value;
+
+  @override
+  void add(Digest data) => value = data;
+
+  @override
+  void close() {}
+}

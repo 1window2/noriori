@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +14,7 @@ import '../features/data/ui/restore_screen.dart';
 import '../i18n/strings.g.dart';
 import 'bootstrap.dart';
 import 'debug_open.dart';
+import 'file_share.dart';
 import 'log.dart';
 import 'session_providers.dart';
 import 'theme/app_theme.dart';
@@ -19,9 +22,15 @@ import 'router.dart';
 
 /// 시작 결과가 나온 뒤에야 앱 본체를 만든다. 그래서 본체는 항상 고른 팩이 있는 상태다.
 class StartGate extends StatefulWidget {
-  const StartGate({super.key, required this.start});
+  const StartGate({super.key, required this.start, this.share = const OsFileShare(), this.rescue = rescueApp});
 
   final Future<AppStart> Function({bool restoring}) start;
+
+  /// 막힌 시작 화면의 기록 파일 내보내기가 쓰는 공유. 시험이 바꿔 끼운다.
+  final FileShare share;
+
+  /// 세션 없이 기록 파일을 만든다 (ARCHITECTURE §3.6 S9).
+  final Future<RescueFile?> Function({required bool noSpace}) rescue;
 
   @override
   State<StartGate> createState() => _StartGateState();
@@ -41,13 +50,52 @@ class _StartGateState extends State<StartGate> {
         _start = _run(restoring: restoring);
       });
 
+  /// 받은 데이터를 지금 적용한다: 세션 앱을 내리고 세션을 닫은 뒤 처음부터 시작한다. 새 시작이 높은 판을 고른다.
+  Future<void> _restart(AppSession session) async {
+    setState(() {
+      _restoring = false;
+      _start = Completer<AppStart>().future;
+    });
+    await WidgetsBinding.instance.endOfFrame;
+    try {
+      await session.close();
+    } on Object catch (error) {
+      logFailure('세션 닫기 실패', error);
+    }
+    if (mounted) _again();
+  }
+
+  /// 기록 파일을 만들어 공유한다. 화면은 결과에 맞는 알림을 띄운다.
+  Future<RescueShown> _rescue({required bool noSpace}) async {
+    final file = await widget.rescue(noSpace: noSpace);
+    switch (file) {
+      case null:
+        return RescueShown.none;
+      case RescueBackup(:final name, :final bytes):
+        await widget.share.share(name, bytes);
+        return RescueShown.exported;
+      case RescueDatabase(:final name, :final bytes):
+        await widget.share.share(name, bytes);
+        return RescueShown.raw;
+      case RescueOriginal(:final files):
+        await widget.share.shareFiles(files);
+        return RescueShown.raw;
+    }
+  }
+
   @override
   Widget build(BuildContext context) => FutureBuilder(
         future: _start,
         builder: (context, snapshot) => switch (snapshot) {
           AsyncSnapshot(connectionState: ConnectionState.waiting) => const _Bare(child: _Splash()),
-          AsyncSnapshot(hasError: true, :final error) =>
-            _Bare(child: BlockedStartScreen.retry(reason: '$error', code: startCode(null), onAction: _again)),
+          AsyncSnapshot(hasError: true, :final error) => _Bare(
+              child: BlockedStartScreen.retry(
+                reason: '$error',
+                code: startCode(null),
+                onAction: _again,
+                onRescue: () => _rescue(noSpace: false),
+              ),
+            ),
           AsyncSnapshot(data: AppStart(outcome: StartReady(:final session), :final world?)) =>
             _restoring
                 ? _RestoreApp(
@@ -58,13 +106,25 @@ class _StartGateState extends State<StartGate> {
                       _restoring = false;
                     }),
                   )
-                : _SessionApp(session: session, world: world),
+                : _SessionApp(session: session, world: world, onRestart: () => _restart(session)),
           AsyncSnapshot(data: AppStart(outcome: StartNeedsAppUpdate())) =>
-            const _Bare(child: BlockedStartScreen.update()),
-          AsyncSnapshot(data: AppStart(outcome: StartRetryLater(:final reason, :final stage, noSpace: true))) =>
-            _Bare(child: BlockedStartScreen.noSpace(reason: reason, code: startCode(stage), onAction: _again)),
-          AsyncSnapshot(data: AppStart(outcome: StartRetryLater(:final reason, :final stage))) =>
-            _Bare(child: BlockedStartScreen.retry(reason: reason, code: startCode(stage), onAction: _again)),
+            _Bare(child: BlockedStartScreen.update(onRescue: () => _rescue(noSpace: false))),
+          AsyncSnapshot(data: AppStart(outcome: StartRetryLater(:final reason, :final stage, noSpace: true))) => _Bare(
+              child: BlockedStartScreen.noSpace(
+                reason: reason,
+                code: startCode(stage),
+                onAction: _again,
+                onRescue: () => _rescue(noSpace: true),
+              ),
+            ),
+          AsyncSnapshot(data: AppStart(outcome: StartRetryLater(:final reason, :final stage))) => _Bare(
+              child: BlockedStartScreen.retry(
+                reason: reason,
+                code: startCode(stage),
+                onAction: _again,
+                onRescue: () => _rescue(noSpace: false),
+              ),
+            ),
           AsyncSnapshot(data: AppStart(outcome: StartRestoreOnly())) => _Bare(
               child: BlockedStartScreen.restoreOnly(onAction: () => _again(restoring: true)),
             ),
@@ -82,10 +142,11 @@ String startCode(StartStage? stage) => switch (stage) {
       StartStage.migration => 'S2',
       StartStage.pack => 'S3',
       StartStage.session => 'S4',
-      null => 'S9',
+      StartStage.unclassified || null => 'S9',
     };
 
-List<Override> _overrides(AppSession session, PackWorld world) => [
+List<Override> _overrides(AppSession session, PackWorld world, {void Function()? restart}) => [
+      if (restart != null) restartProvider.overrideWithValue(restart),
       sessionProvider.overrideWithValue(session),
       networkProvider.overrideWithValue(world.network),
       initialNameBooksProvider.overrideWithValue(world.books),
@@ -157,10 +218,13 @@ class _Splash extends StatelessWidget {
 
 /// 한 세션의 앱. 팩과 생명주기를 여기서 묶는다.
 class _SessionApp extends StatefulWidget {
-  const _SessionApp({required this.session, required this.world});
+  const _SessionApp({required this.session, required this.world, required this.onRestart});
 
   final AppSession session;
   final PackWorld world;
+
+  /// 받은 데이터를 지금 적용한다.
+  final void Function() onRestart;
 
   @override
   State<_SessionApp> createState() => _SessionAppState();
@@ -179,7 +243,7 @@ class _SessionAppState extends State<_SessionApp> {
   Widget build(BuildContext context) {
     final session = widget.session;
     return ProviderScope(
-      overrides: _overrides(session, widget.world),
+      overrides: _overrides(session, widget.world, restart: widget.onRestart),
       child: _Lifecycle(
         router: _router,
         child: Consumer(

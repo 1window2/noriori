@@ -8,6 +8,9 @@ import 'package:share_plus/share_plus.dart';
 /// 파일을 다른 앱으로 넘긴다. 시험에서 바꿔 끼운다.
 abstract interface class FileShare {
   Future<void> share(String name, Uint8List bytes);
+
+  /// 이미 있는 파일을 복사하지 않고 넘긴다. 공간이 모자라 사본을 만들 수 없을 때 쓴다(시작 예외 S9).
+  Future<void> shareFiles(List<File> files);
 }
 
 /// OS 공유 시트. 백업 폴더가 없어도 저장, 메일, 드라이브로 보낼 수 있다.
@@ -25,6 +28,10 @@ final class OsFileShare implements FileShare {
     await file.writeAsBytes(bytes, flush: true);
     await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
   }
+
+  @override
+  Future<void> shareFiles(List<File> files) =>
+      SharePlus.instance.share(ShareParams(files: [for (final file in files) XFile(file.path)]));
 }
 
 final fileShareProvider = Provider<FileShare>((ref) => const OsFileShare());

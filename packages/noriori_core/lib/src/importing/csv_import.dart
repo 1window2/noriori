@@ -208,6 +208,45 @@ final class CsvMatcher {
 
   bool _known(String name) => importStationKeys(name).any(names.nodes.containsKey);
 
+  /// 수동 선택 화면이 먼저 보일 계통들 (DESIGN §10.2). 노선명이 가리키는 계통, 두 역이 함께 서는 계통,
+  /// 한 역이라도 서는 계통의 차례다. 이름이 맞는 것이 없으면 빈 목록이고 화면은 검색으로 고르게 한다.
+  List<String> routeCandidates(CsvRide row) {
+    final groups = network.data.nodeGroups;
+    // 같은 역 묶음의 다른 노드에 서는 계통도 그 역의 계통이다 (DESIGN §2.8 B)
+    Set<String> routesNamed(String name) => {
+          for (final key in importStationKeys(name))
+            for (final node in names.nodes[key] ?? const <String>{})
+              for (final member in [
+                node,
+                if (groups[node] case final String group)
+                  for (final MapEntry(:key, :value) in groups.entries)
+                    if (value == group) key,
+              ])
+                ...network.routesAt(member),
+        }.where(network.routes.containsKey).toSet();
+    final from = routesNamed(row.from);
+    final to = routesNamed(row.to);
+    final both = from.intersection(to);
+    return {
+      for (final (id, _) in _routesOf(row.line)) id,
+      ...both.toList()..sort(_order),
+      ...from.union(to).difference(both).toList()..sort(_order),
+    }.toList();
+  }
+
+  /// 사용자가 고른 계통과 두 역으로 맞춘다 (수동 선택). 순환 방향과 이설 선로는 [match]처럼 파일의 거리로 고른다.
+  /// 그 계통에서 두 역 사이를 갈 수 없으면 [MissReason.path]다.
+  RowResult manual(CsvRide row, {required String routeId, required String from, required String to}) {
+    if (!network.routes.containsKey(routeId) || from == to && !network.routes[routeId]!.closed) {
+      return const RowMissed(MissReason.path);
+    }
+    _Way? best;
+    for (final way in _ways(routeId, from, to, row, 0, loose: false)) {
+      if (best == null || _Way.compare(way, best) < 0) best = way;
+    }
+    return best?.match ?? const RowMissed(MissReason.path);
+  }
+
   /// 그 이름이 그 계통에서 가리키는 역들. 먼저 맞는 꼴에서 멈춘다. 계통 한정 역 대응은 그 계통에서 그대로 받는다
   /// 함께 돌려주는 값은 적힌 그대로가 아니라 표식을 떼고 맞췄는가다.
   Iterable<(String, bool)> _nodesOn(String routeId, String name) => _pickNodes(name, {for (final stop in network.stops(routeId)) stop.node}, routeId: routeId);
@@ -285,15 +324,16 @@ final class CsvMatcher {
       for (final id in lines) ...network.routesOfLine(id),
       for (final id in exact) ...network.routesOfLine(network.routes[id]!.lineId),
     }.difference(exact);
-    int order(String a, String b) {
-      final main = _rank(a).compareTo(_rank(b));
-      return main != 0 ? main : a.compareTo(b);
-    }
-
     return [
-      for (final id in exact.toList()..sort(order)) (id, 0),
-      for (final id in others.toList()..sort(order)) (id, exact.isEmpty ? 0 : 1),
+      for (final id in exact.toList()..sort(_order)) (id, 0),
+      for (final id in others.toList()..sort(_order)) (id, exact.isEmpty ? 0 : 1),
     ];
+  }
+
+  /// 계통의 차례: 본선이 먼저이고 같으면 ID 순이다(정렬 비교).
+  int _order(String a, String b) {
+    final main = _rank(a).compareTo(_rank(b));
+    return main != 0 ? main : a.compareTo(b);
   }
 
   int _rank(String routeId) => network.routes[routeId]!.role == 'main' ? 0 : 1;
@@ -438,6 +478,118 @@ final class CsvMatcher {
 
 enum ImportState { fresh, existing, deleted }
 
+/// 확인 화면의 구역 (DESIGN §10.2). 새 기록 가운데 이미 있는 기록과 같은 것은 중복 후보,
+/// 맞추지 못한 행(직접 고른 행 포함)은 못 맞춘 행이다.
+enum ImportGroup { fresh, duplicate, missed, existing, deleted }
+
+/// 중복을 견주는 열쇠: 탄 노선(정렬·중복 제거), 첫 구간의 출발 역, 마지막 구간의 도착 역, 날짜 원문.
+/// 역은 묶음 단위(같은 역의 다른 노드는 같다, DESIGN §2.8 B)이고 방향을 가린다 (DESIGN §10.2).
+final class RideKey {
+  const RideKey({required this.lines, required this.from, required this.to, required this.date});
+
+  final List<String> lines;
+  final String from;
+  final String to;
+  final String? date;
+
+  @override
+  bool operator ==(Object other) =>
+      other is RideKey && other.from == from && other.to == to && other.date == date && other.lines.join('\n') == lines.join('\n');
+
+  @override
+  int get hashCode => Object.hash(lines.join('\n'), from, to, date);
+
+  @override
+  String toString() => 'RideKey(${lines.join('+')}, $from→$to, $date)';
+}
+
+String _stationKey(Network network, String node) {
+  final group = network.data.nodeGroups[node];
+  return group == null ? 'n:$node' : 'g:$group';
+}
+
+RideKey _key(Network network, Iterable<String> lines, String from, String to, String? date) => RideKey(
+      lines: lines.toSet().toList()..sort(),
+      from: _stationKey(network, from),
+      to: _stationKey(network, to),
+      date: date,
+    );
+
+/// 저장된 기록의 열쇠. 구간이 없거나 못 맞춘 채 들어간 기록은 견줄 수 없어 null이다.
+RideKey? rideKeyOf(Ride ride, Network network) {
+  final legs = ride.legs;
+  if (legs.isEmpty || legs.any((leg) => leg.lineId.value == unmatchedRef || leg.fromNode.value == unmatchedRef)) return null;
+  return _key(network, [for (final leg in legs) leg.lineId.value], legs.first.fromNode.value, legs.last.toNode.value, ride.dateInput);
+}
+
+/// 맞춘 행의 열쇠. 나눠 펼친 행은 구간들로 본다.
+RideKey rideKeyOfMatch(RowMatched matched, String? dateInput, Network network) => matched.legs.isEmpty
+    ? _key(network, [matched.lineId], matched.fromNode, matched.toNode, dateInput)
+    : _key(network, [for (final leg in matched.legs) leg.lineId.value], matched.legs.first.fromNode.value,
+        matched.legs.last.toNode.value, dateInput);
+
+/// 이미 있는(지우지 않은) 기록 하나. 확인 화면이 중복 후보 옆에 보이는 값만 둔다.
+final class ExistingRide {
+  const ExistingRide({
+    required this.rideId,
+    required this.key,
+    this.dateInput,
+    this.lineLabel = '',
+    this.fromLabel = '',
+    this.toLabel = '',
+    this.importSource,
+  });
+
+  final RideId rideId;
+  final RideKey key;
+  final String? dateInput;
+  final String lineLabel;
+  final String fromLabel;
+  final String toLabel;
+  final String? importSource;
+
+  /// 지운 기록과 견줄 수 없는 기록은 null이다.
+  static ExistingRide? of(Ride ride, Network network) {
+    if (ride.isDeleted) return null;
+    final key = rideKeyOf(ride, network);
+    if (key == null) return null;
+    return ExistingRide(
+      rideId: ride.rideId,
+      key: key,
+      dateInput: ride.dateInput,
+      lineLabel: {for (final leg in ride.legs) leg.lineLabel}.join('・'),
+      fromLabel: ride.legs.first.fromLabel,
+      toLabel: ride.legs.last.toLabel,
+      importSource: ride.importSource,
+    );
+  }
+}
+
+/// 열쇠로 이미 있는 기록을 찾는 표.
+final class DuplicateIndex {
+  DuplicateIndex(this.network, Iterable<ExistingRide> rides) {
+    for (final ride in rides) {
+      (_byKey[ride.key] ??= []).add(ride);
+    }
+  }
+
+  final Network network;
+  final Map<RideKey, List<ExistingRide>> _byKey = {};
+
+  /// [except]의 ID는 빼고 찾는다. 같은 파일의 같은 행(순번 2 이상)에서 들어온 기록은 서로 중복이 아니다 (DESIGN §10.2).
+  List<ExistingRide> find(RideKey key, {Set<String> except = const {}}) => [
+        for (final ride in _byKey[key] ?? const <ExistingRide>[])
+          if (!except.contains(ride.rideId.value)) ride,
+      ];
+
+  /// 맞춘 행과 같은 기록.
+  List<ExistingRide> of(ImportRow row, {Set<String> except = const {}}) {
+    final result = row.result;
+    if (result is! RowMatched) return const [];
+    return find(rideKeyOfMatch(result, row.row.dateInput, network), except: except);
+  }
+}
+
 /// 가져올 파일의 행 하나와 그 결과.
 final class ImportRow {
   const ImportRow({
@@ -446,12 +598,39 @@ final class ImportRow {
     required this.rideId,
     required this.state,
     this.undated = false,
+    this.duplicates = const [],
+    this.manual = false,
   });
 
   final CsvRide row;
   final RowResult result;
   final RideId rideId;
   final ImportState state;
+
+  /// 열쇠(노선, 출발, 도착, 날짜)가 같은 이미 있는 기록. 새 행에만 찾는다 (DESIGN §10.2).
+  final List<ExistingRide> duplicates;
+
+  /// 사용자가 수동 선택 화면에서 직접 맞췄다.
+  final bool manual;
+
+  /// 확인 화면의 구역. 직접 맞춘 행은 맞춘 뒤에도 못 맞춘 행 구역에 그대로 둔다(자리가 움직이지 않게).
+  ImportGroup get group => switch (state) {
+        ImportState.existing => ImportGroup.existing,
+        ImportState.deleted => ImportGroup.deleted,
+        ImportState.fresh when manual || result is RowMissed => ImportGroup.missed,
+        ImportState.fresh when duplicates.isNotEmpty => ImportGroup.duplicate,
+        ImportState.fresh => ImportGroup.fresh,
+      };
+
+  ImportRow copyWith({RowResult? result, bool? undated, List<ExistingRide>? duplicates, bool? manual}) => ImportRow(
+        row: row,
+        result: result ?? this.result,
+        rideId: rideId,
+        state: state,
+        undated: undated ?? this.undated,
+        duplicates: duplicates ?? this.duplicates,
+        manual: manual ?? this.manual,
+      );
 
   /// 파일에 날짜가 있지만 날짜 모름으로 들어간다. 그날 탈 수 없거나 기준일 이전인 행이다 (DESIGN §10.2).
   /// `date_input`에는 파일의 날짜가 그대로 남는다.
@@ -497,6 +676,96 @@ final class ImportPlan {
         final result = row.result;
         return result is RowMatched ? sum + result.meters : sum;
       });
+
+  /// 구역에 든 행의 번호. 파일의 차례다.
+  List<int> indexesOf(ImportGroup group) => [
+        for (final (index, row) in rows.indexed)
+          if (row.group == group) index,
+      ];
+
+  /// [indexes] 행의 거리 합계. 못 맞춘 행은 0이다.
+  int metersOf(Iterable<int> indexes) => indexes.fold(0, (sum, index) {
+        final result = rows[index].result;
+        return result is RowMatched ? sum + result.meters : sum;
+      });
+
+  /// 행 하나를 바꾼 계획. 직접 맞춘 행을 되돌릴 때 처음 계획의 행을 넣는다.
+  ImportPlan withRow(int index, ImportRow row) =>
+      ImportPlan(rows: [...rows]..[index] = row, broken: broken);
+
+  /// 사용자가 수동 선택 화면에서 맞춘 행. 날짜 모름 여부와 중복 후보를 다시 본다.
+  ImportPlan withManual(
+    int index,
+    RowMatched matched, {
+    required DuplicateIndex existing,
+    required RideInterpreter interpreter,
+  }) {
+    final row = rows[index];
+    final next = row.copyWith(result: matched, manual: true);
+    return withRow(
+      index,
+      next.copyWith(
+        undated: _undated(row.row, matched, interpreter),
+        duplicates: row.state == ImportState.fresh ? existing.of(next, except: _siblings(rows)[_contentKey(row.row)]!) : const [],
+      ),
+    );
+  }
+}
+
+/// 확인 화면에서 고른 행 (DESIGN §10.2). 처음에는 새 기록과 못 맞춘 행이 켜지고 중복 후보와 지운 기록은 꺼진다.
+/// 있던 기록은 고를 수 없다.
+final class ImportSelection {
+  const ImportSelection(this.picked);
+
+  factory ImportSelection.defaults(ImportPlan plan) => ImportSelection({
+        for (final (index, row) in plan.rows.indexed)
+          if (defaultOn(row.group)) index,
+      });
+
+  final Set<int> picked;
+
+  static bool selectable(ImportGroup group) => group != ImportGroup.existing;
+
+  static bool defaultOn(ImportGroup group) => group == ImportGroup.fresh || group == ImportGroup.missed;
+
+  bool has(int index) => picked.contains(index);
+
+  ImportSelection toggle(ImportPlan plan, int index) {
+    if (!selectable(plan.rows[index].group)) return this;
+    return ImportSelection(picked.contains(index) ? ({...picked}..remove(index)) : {...picked, index});
+  }
+
+  ImportSelection setGroup(ImportPlan plan, ImportGroup group, bool on) {
+    if (!selectable(group)) return this;
+    final indexes = plan.indexesOf(group);
+    return ImportSelection(on ? {...picked, ...indexes} : ({...picked}..removeAll(indexes)));
+  }
+
+  /// 구역의 체크 상태. 모두 켜졌으면 true, 모두 꺼졌으면 false, 섞였으면 null이다.
+  bool? groupState(ImportPlan plan, ImportGroup group) {
+    final indexes = plan.indexesOf(group);
+    final on = indexes.where(picked.contains).length;
+    if (on == 0) return false;
+    return on == indexes.length ? true : null;
+  }
+
+  /// 고른 행 가운데 [group]에 든 것.
+  List<int> pickedIn(ImportPlan plan, ImportGroup group) => [
+        for (final index in plan.indexesOf(group))
+          if (picked.contains(index)) index,
+      ];
+}
+
+/// 같은 파일 안에서 같은 행으로 보는 재료(정규화한 5열). [csvRideKey]의 순번 앞부분이다.
+String _contentKey(CsvRide row) => [row.company, row.line, row.from, row.to, row.dateInput].join('\n');
+
+/// 같은 내용의 행들이 받은 ID. 같은 파일의 같은 행(순번 2 이상)은 서로 중복으로 보지 않는다 (DESIGN §10.2).
+Map<String, Set<String>> _siblings(List<ImportRow> rows) {
+  final ids = <String, Set<String>>{};
+  for (final row in rows) {
+    (ids[_contentKey(row.row)] ??= {}).add(row.rideId.value);
+  }
+  return ids;
 }
 
 /// ID의 재료. 같은 파일을 다시 넣어도 같고 일반판과 코멘트판도 같다 (DESIGN §10.2).
@@ -511,17 +780,20 @@ String csvRideKey(CsvRide row, int occurrence) => [
     ].join('\n');
 
 /// [known]은 이미 있는 기록의 ID와 삭제 여부다. [idOf]는 재료에서 ID를 만든다.
+///
+/// [existing]은 지우지 않은 기록의 열쇠다. 새 행 가운데 열쇠가 같은 기록이 있는 행은 중복 후보가 된다 (DESIGN §10.2).
 ImportPlan planImport(
   CsvFile file,
   CsvMatcher matcher,
   Map<String, bool> known, {
   required String Function(String key) idOf,
+  List<ExistingRide> existing = const [],
 }) {
   final seen = <String, int>{};
   final rows = <ImportRow>[];
   final interpreter = RideInterpreter(matcher.network);
   for (final row in file.rides) {
-    final key = [row.company, row.line, row.from, row.to, row.dateInput].join('\n');
+    final key = _contentKey(row);
     final occurrence = seen[key] = (seen[key] ?? 0) + 1;
     final id = RideId(idOf(csvRideKey(row, occurrence)));
     final result = matcher.match(row);
@@ -539,7 +811,18 @@ ImportPlan planImport(
       ),
     );
   }
-  return ImportPlan(rows: rows, broken: file.broken);
+  if (existing.isEmpty) return ImportPlan(rows: rows, broken: file.broken);
+  final index = DuplicateIndex(matcher.network, existing);
+  final siblings = _siblings(rows);
+  return ImportPlan(
+    rows: [
+      for (final row in rows)
+        row.state == ImportState.fresh
+            ? row.copyWith(duplicates: index.of(row, except: siblings[_contentKey(row.row)]!))
+            : row,
+    ],
+    broken: file.broken,
+  );
 }
 
 /// 저장과 같은 해석으로 날짜가 남는지 본다. 팝업이 없으므로 묻지 않고 날짜 모름으로 넣는다 (ARCHITECTURE §3.4).
@@ -560,7 +843,8 @@ bool _undated(CsvRide row, RowMatched matched, RideInterpreter interpreter) {
   return saved && derived.date == null;
 }
 
-/// 저장할 기록. 끝은 승하차가 아니라 통과다 (DESIGN §10.2).
+/// 저장할 기록. 끝은 승하차가 아니라 통과다 (DESIGN §10.2). [alighted]이면 양 끝만 승하차로 둔다:
+/// 운행 계통으로 펼친 구간 사이의 경계는 그대로 통과다 (DESIGN §2.8 M).
 Ride importedRide(
   ImportRow item, {
   required String edition,
@@ -571,6 +855,7 @@ Ride importedRide(
   required String toLabel,
   String? fileName,
   List<RideLeg>? legs,
+  bool alighted = false,
 }) {
   final result = item.result;
   final matched = result is RowMatched ? result : null;
@@ -583,8 +868,8 @@ Ride importedRide(
     deviceId: deviceId,
     dateInput: item.row.dateInput,
     note: item.row.comment,
-    fromAlighted: false,
-    toAlighted: false,
+    fromAlighted: alighted,
+    toAlighted: alighted,
     importSource: fileName == null ? importSourceNoritsubushi : '$importSourceNoritsubushi:$fileName',
     importRaw: item.row.raw,
     serviceId: matched?.serviceId == null ? null : ServiceId(matched!.serviceId!),

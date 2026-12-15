@@ -23,7 +23,13 @@
     "noSpaceBody": "기록은 안전. 공간 확보 뒤 재시도",
     "restoreAction": "복원하기",
     "details": "자세히",
-    "errorCode": "코드 $code"
+    "errorCode": "코드 $code",
+    "rescue": "기록 파일 내보내기",
+    "rescueHint": "지금 기록을 파일 하나로 공유 · 다른 기기나 재설치 뒤 복원 가능",
+    "rescued": "기록 파일 내보냄",
+    "rescuedRaw": "백업 형식으로 읽지 못해 원본 파일로 내보냄",
+    "rescueNone": "내보낼 기록 파일 없음",
+    "rescueFailed": "기록 파일 내보내기 실패"
   },
   "map": {
     "soloOff": "모든 노선 보기",
@@ -370,7 +376,7 @@
     "exportFailed": "내보내기 실패",
     "exportBackup": "백업 파일 내보내기",
     "exportBackupHint": "모든 기록을 파일 하나로 내보내기",
-    "exportBackupContains": "공유 전 확인: 백업 파일에는 메모·삭제한 기록·가져온 CSV 원문·기기 식별자 포함",
+    "exportBackupContains": "공유 전 확인: 백업 파일에는 메모·삭제한 기록·가져온 CSV 원문과 파일 이름·기기 식별자 포함",
     "restoreFile": "파일에서 복원",
     "restoreFileHint": "내보낸 백업 파일 선택",
     "preview": {
@@ -414,7 +420,8 @@
     "closedCopies": "보관 중인 손상 파일",
     "closedCopiesHint": "닫은 뒤 $days일간 보관",
     "salvageShort": "살리기",
-    "exportShort": "내보내기"
+    "exportShort": "내보내기",
+    "exportShareHint": "다른 사람에게 보낼 때는 「CSV 내보내기 (전체)」 권장"
   },
   "importing": {
     "title": "노리츠부시 기록 가져오기",
@@ -455,7 +462,44 @@
     },
     "close": "닫기",
     "undo": "되돌리기",
-    "fullHint": "noriori 전체 내보내기 파일 · 기록 $count건 중 없는 것만 추가"
+    "fullHint": "noriori 전체 내보내기 파일 · 기록 $count건 중 없는 것만 추가",
+    "alighted": "양 끝 역을 승하차로",
+    "alightedHint": "끄면 양 끝은 통과로 기록",
+    "groupFresh": "새 기록",
+    "groupFreshHint": "그대로 추가",
+    "groupDuplicate": "중복 후보",
+    "groupDuplicateHint": "같은 노선·구간·날짜의 기록 있음 · 기본 제외",
+    "groupMissed": "노선을 찾지 못한 행",
+    "groupMissedHint": "눌러서 노선·역 직접 선택 · 그대로 넣으면 완주율에서 제외",
+    "groupDeleted": "삭제했던 기록",
+    "groupDeletedHint": "고르면 삭제 표시 해제 · 기본 제외",
+    "groupExisting": "이미 있는 기록",
+    "groupExistingHint": "가져온 적 있는 행 · 건너뜀",
+    "duplicateOf": "기존: $what",
+    "manualBadge": "직접 선택",
+    "manualClear": "선택 해제",
+    "manualPick": "직접 선택하기",
+    "manualTitle": "노선·역 직접 선택",
+    "manualOriginal": "파일 원문",
+    "missLine": "노선 없음",
+    "missStation": "역 없음",
+    "missPath": "경로 없음",
+    "stepLine": "노선",
+    "stepFrom": "출발역",
+    "stepTo": "도착역",
+    "candidates": "후보",
+    "searchHint": "노선 이름 검색",
+    "noLines": "찾는 노선 없음",
+    "allEras": "모든 시기 역 보기",
+    "allErasHint": "날짜가 틀렸거나 지금 없는 역일 때",
+    "manualConfirm": "이 구간으로",
+    "manualNoPath": "이 노선으로 갈 수 없는 구간",
+    "manualNone": "선택한 구간 없음",
+    "alightDone": {
+      "other": "기록 $n건을 승하차로 변경"
+    },
+    "filesAlight": "양 끝 승하차로",
+    "filesAlightNone": "바꿀 기록 없음"
   },
   "ticket": {
     "completeStamp": "完乗",
@@ -797,5 +841,31 @@
     ],
     "day": "$year.$month.$day",
     "month": "$year.$month"
+  },
+  "pack": {
+    "inUse": "사용 중",
+    "check": "새 데이터 확인",
+    "checking": "확인하는 중",
+    "upToDate": "최신 데이터 사용 중",
+    "available": "새 데이터 $edition",
+    "size": "내려받기 크기 $size MB",
+    "download": "내려받기",
+    "downloading": "내려받는 중 $percent%",
+    "cancel": "취소",
+    "verifying": "검증하는 중",
+    "installed": "새 데이터 준비 완료 · $edition",
+    "installedHint": "다음 시작 때 자동 적용",
+    "apply": "지금 적용",
+    "refusedSignature": "서명 확인 실패 · 받지 않음",
+    "refusedFormat": "데이터 형식 오류 · 받지 않음",
+    "refusedDowngrade": "이전에 본 것보다 오래된 데이터 · 받지 않음",
+    "needsApp": "새 데이터는 앱 업데이트 필요",
+    "noSpace": "저장 공간 부족 · $size MB 필요",
+    "failed": "내려받기 실패 · 사용 중인 데이터는 그대로",
+    "checkFailed": "연결 실패 · 네트워크 확인",
+    "cancelled": "내려받기 취소함",
+    "hint": "누를 때만 내려받음 · 서명 확인 뒤 적용",
+    "retry": "다시 시도",
+    "details": "자세히"
   }
 }
