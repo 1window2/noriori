@@ -42,10 +42,10 @@
 
 - 서명 열쇠 보관(S01): 아카이브 디스크는 폴더만 암호화할 수 없어(ExFAT) 암호화된 디스크 이미지로 옮길지. 사용자 결정 「미룸」(2026-12-04). 옮기면 서명 스크립트 경로와 ARCHITECTURE §4.5를 고친다.
 - 옛 커밋 하나(0026ef9b)에 남은 로컬 볼륨 이름(S03): 재작성하면 모든 커밋 해시와 태그가 바뀐다(권고: 하지 않음).
-- SECURITY.md, 의존성 자동 갱신, README의 서명 지문(S12).
-- 공유하는 백업의 기기 ID·가져온 파일 이름을 뺄지(S10). 지금은 내보내기 화면에 든 것을 적고, 처음 보는 기기의 파일은 병합 미리보기에 한 줄로 알린다 (ARCHITECTURE §3.7).
-- 팩 내려받기(P1)를 넣기 전: 내려받은 판은 서명 필수, 본 최고 판 기억(낮은 판 거부) (ARCHITECTURE §4.5). 최소 앱 빌드(`min_app_build`)는 10회차에 들어갔다.
-- 시작 예외(S9): 팩을 한 번 버리고 다시 고르기, 기록 파일을 내보내는 화면 (ARCHITECTURE §3.6).
+- (끝남, 12회차 Track 4) S12: 루트 `SECURITY.md`(비공개 제보 절차·지원 범위·보안 모델), `.github/dependabot.yml`(github-actions·pub 워크스페이스·gradle 주간 묶음 갱신), README 「Verifying data packs」에 공개 키 지문(DER SHA-256, `tools/sign_manifest.py keys`·앱 상수와 대조). 남은 것: 저장소 설정에서 GitHub Private Vulnerability Reporting 켜기(지금 꺼짐, SECURITY.md는 켠 것을 전제로 하고 안 될 때의 대안을 적음). Dependabot의 pub 워크스페이스 갱신이 실제로 PR을 내는지 첫 주에 확인.
+- (정함 2026-12-15) S10: 공유하는 백업 JSON은 그대로 둔다(기기 ID·가져온 파일 이름 포함). 내보내기 화면에 든 것을 3개 언어로 적고, 남에게 보낼 때는 「CSV 내보내기 (전체)」를 권한다 (docs/research/decisions/app-records.md, ARCHITECTURE §3.7).
+- (끝남, 12회차 Track 3) P1 팩 내려받기: 서명 필수, 본 최고 판 기억(낮은 판 거부), 릴리스의 `noriori-pack-<판>.zip`을 흘려 받아 흘려 풀기(zip slip·zip bomb·누락·해시 검사) (ARCHITECTURE §4.5). 최소 앱 빌드(`min_app_build`)는 10회차에 들어갔다. 실기기에서 실제 릴리스로 받아 보는 시험은 남음.
+- (끝남, 12회차 Track 3) S9 시작 예외: 팩을 한 번 버리고 다시 고르기, 기록 파일을 내보내는 화면 (ARCHITECTURE §3.6).
 - CI가 쓰는 액션은 커밋 해시로 고정했다. 판을 올릴 때는 해시와 주석의 판을 함께 바꾼다.
 
 ## 1.0.0 준비

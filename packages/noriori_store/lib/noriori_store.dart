@@ -13,6 +13,7 @@ export 'src/pack/pack_downloader.dart';
 export 'src/pack/pack_folder.dart' show InstalledPack, PackAssets, PackFolder, PackUnavailable;
 export 'src/pack/pack_manifest.dart' show PackFile, PackManifest;
 export 'src/pack/pack_meta.dart' show PackMeta, checkPackContract;
+export 'src/pack/pack_unzip.dart' show packArchiveLimit, packArchiveName, unsafeEntryName;
 export 'src/pack/pack_signature.dart' show manifestPublicKeys, manifestSignatureValid;
 export 'src/pack/pack_reader.dart'
     show NameBook, PackReader, PackSummary, SearchHit, SearchMatchKind, supportedPackSchema;
