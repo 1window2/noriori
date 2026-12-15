@@ -156,8 +156,20 @@ def year_status(valid_from,valid_to,y):
     if f_hi is not None and f_hi<b and t_lo is not None and t_hi>a and t_lo>=a:return 'yes'
     return 'unknown'
 
+# 시드 동결 (ARCHITECTURE §4.1·§4.2 2~4단계). data/source는 사람이 고치는 원본이고 ID는 data/ids.lock에 잠겨 있다.
+# 생성기는 기본으로 data/source를 다시 쓰지 않는다: gen_source.py는 data/candidates/seed에 써서 차이만 제안하고(data/candidates/seed_diff.json),
+# 나머지 생성기(gen_wiki·gen_extra·gen_en_names·gen_geometry·remap_edges)는 멈춘다. NORIORI_SEED_FORCE=1이면 동결 전처럼 data/source를 다시 쓴다.
+# 다시 쓴 시드에는 동결 때 흡수한 손 보정 행(각 모듈의 zz_hand.yaml·제자리 고침, 근거 data/source/provenance/hand_rows.json)이 없다.
+# 그 결과는 사람이 git diff로 보고 필요한 행만 옮긴다
+SEED_FORCE=os.environ.get('NORIORI_SEED_FORCE')=='1'
+_SRC0=SRC
+def seed_guard(tool):
+    """data/source를 다시 쓰는 생성기 앞에서 부른다. 시드 동결 뒤에는 NORIORI_SEED_FORCE=1일 때만 지난다"""
+    if not SEED_FORCE:raise SystemExit(f'{tool}: 시드 동결 뒤에는 data/source를 다시 쓰지 않습니다. 후보 차이는 python3 -I tools/gen_source.py(→ data/candidates/seed_diff.json), '
+                                       '시드를 통째로 다시 만들 때만 NORIORI_SEED_FORCE=1 (손 보정 행이 사라지므로 git diff로 확인)')
 def dump(path,items,head=None):
-    """YAML의 부분집합으로 쓴다: 항목마다 JSON 흐름 표기 한 줄"""
+    """YAML의 부분집합으로 쓴다: 항목마다 JSON 흐름 표기 한 줄. 시드 동결 뒤에는 data/source에 쓰려면 NORIORI_SEED_FORCE=1이 필요하다"""
+    if os.path.realpath(SRC)==os.path.realpath(_SRC0):seed_guard('dump '+path)
     p=os.path.join(SRC,path);os.makedirs(os.path.dirname(p),exist_ok=True)
     with open(p,'w',encoding='utf-8') as o:
         if head:o.write('# '+head+'\n')
@@ -173,51 +185,12 @@ def _rows(d):
 # 생성(gen_*)이 놓친 값을 원천에서 다시 찾아 둔 보정. data/source는 재생성 때 비워지므로 overrides에 둔다.
 # 선형은 원본에 없는 edge만 채우고, 좌표는 그 노드의 원본 값을 바꾼다. 출처를 끄면 빠진다 (DESIGN §2.10)
 _FILL={'geometry':('edge','source',{'N05-24':'n05'}),'positions':('node','source',{'n05':'n05'})}
-# 원본과 같은 형식의 보정 행 (data/overrides/source_patch/<모듈>.yaml). 생성기를 돌릴 수 없을 때 생성기가 만들었어야 할 행을 넣는다.
-# 행마다 "patch": "add"(그 키가 원본에 없어야 함), "replace"(있어야 하고 원본 행과 달라야 함) 또는 "drop"(있어야 함, 그 행을 뺀다). 어긋나면 멈춘다: 재생성으로 원본에 생긴 행은 지우라는 뜻이다.
-# 이름은 한 개체·언어에 노선별·기간별 행이 여럿이라 노선·기간까지 키로 본다(그래야 노선 전용 이름 행 하나만 더하거나 뺄 수 있다). drop은 생성기 표가 잘못 낸 행(노리츠부시 표 오기)을 뺄 때만 쓴다
-_PATCH_KEY={'operators':'id','groups':'id','edges':'id','nodes':'id','routes':'id','lines':'id','km':'edge','positions':'node','geometry':'edge','events':None,'names':('entity_type','id','lang','line','valid_from','valid_to'),'aliases':('entity_type','id','lang','text','kind'),'stops':None}
-def _patch(mod,r,gen=False):
-    rows=_rows(os.path.join(ROOT,'data','overrides','source_patch',mod))
-    # 보정 행은 다 만든 원본에 얹는 컴파일 단계용이다. 생성 도중(NORIORI_GEN, tools/all.sh)에는 영어 이름처럼 아직 없는 원본이 있어 마지막 컴파일에서 합친다.
-    # 새 ID 모드(NORIORI_NEW_IDS=1)도 같다: 표(id_map)에 있는 항목은 공개 ID로 나오고 새 항목만 임시 ID라, 공개 ID로 쓴 보정 행이 그대로 맞는다.
-    # 전에는 새 ID 모드에서 보정을 아예 얹지 않아, 보정으로 더한 노선(弘南鉄道黒石線)을 가리키는 손 표 행에서 gen_wiki가 멈췄다 (10회차 F1)
-    # gen=True는 생성 도중에도 얹는다: 컴파일이 보정을 얹은 선로·계통을 기준으로 맞춰야 하는 생성기(gen_wiki의 분기·이어짐)가 쓴다.
-    # 같은 함수라 drop 행도 빠지고 어긋나면 멈춘다(전에 gen_wiki가 따로 얹으며 drop을 무시했다, 10회차 G3-12)
-    if not rows or (os.environ.get('NORIORI_GEN') and not gen):return r
-    key=_PATCH_KEY[mod];k=(lambda x:tuple(x.get(f) for f in key)) if isinstance(key,tuple) else (lambda x:x[key])
-    have={k(x):i for i,x in enumerate(r)} if key else {}
-    added={};drop=set()
-    # 선형: 지리원 RailCL이 보정 행을 안내 선형으로 삼아 다시 그린 칸(gen_geometry가 guide 'patch'를 단 원본 행)에는 그 보정 행을 얹지 않는다.
-    # 지리원 타일이 없어 그 행이 생기지 않으면 보정 행이 그대로 얹힌다
-    over={k(x) for x in r if x.get('guide')=='patch'} if mod=='geometry' else set()
-    for x in rows:
-        x=dict(x);op=x.pop('patch');x.pop('why',None)
-        if over and op in ('add','replace') and k(x) in over:continue
-        # 이름 보정 행의 읽기는 그 행의 why(근거 글)가 근거다. 출처 칸을 따로 적지 않은 행도 읽기 출처를 hand:patch로 남긴다 (10-2회차: 읽기 근거 칸 빔)
-        if mod=='names' and x.get('kana') and not x.get('reading_source'):x['reading_source']='hand:patch'
-        if op=='add':
-            if key and k(x) in have:raise SystemExit(f'source_patch/{mod}: {k(x)}가 원본에 이미 있습니다. 보정 행을 지우세요')
-            # 다른 보정 파일이 같은 번호로 이미 더했으면 멈춘다(秋田 분기점 칸이 田端 칸 e_097201과 겹쳐 조용히 덮였음, 5회차 2026-11-26).
-            # 같은 키에 기간 행이 여럿인 이름·별칭 표는 키가 겹쳐도 정상이다
-            if key and isinstance(key,str) and k(x) in added:raise SystemExit(f'source_patch/{mod}: {k(x)}를 두 보정 행이 더합니다. 번호를 바꾸세요')
-            r.append(x)
-            # 앞 파일이 더한 행을 뒤 파일이 replace로 고칠 수 있게 따로 적어 둔다 (옛 선로 칸의 km를 근거 조사로 고침).
-            # 더하기 겹침 검사는 원본만 본다. 이름처럼 같은 키에 기간 행이 여럿인 표가 있다
-            if key:added[k(x)]=len(r)-1
-        elif op=='replace':
-            if not key or (k(x) not in have and k(x) not in added):raise SystemExit(f'source_patch/{mod}: {k(x) if key else x}가 원본에 없습니다')
-            # 원본 행과 글자까지 같은 replace는 아무것도 바꾸지 않는다: 재생성으로 원본이 그 값이 됐으니 보정 행을 지운다 (9회차 규칙 정리 2026-12-04)
-            if k(x) in have and r[have[k(x)]]==x:raise SystemExit(f'source_patch/{mod}: {k(x)}의 replace 행이 원본 행과 같습니다. 보정 행을 지우세요')
-            r[have[k(x)] if k(x) in have else added[k(x)]]=x
-        elif op=='drop':
-            if not key or k(x) not in have:raise SystemExit(f'source_patch/{mod}: 뺄 {k(x) if key else x}가 원본에 없습니다')
-            drop.add(have[k(x)])
-        else:raise SystemExit(f'source_patch/{mod}: patch는 add·replace·drop')
-    return [x for i,x in enumerate(r) if i not in drop] if drop else r
+# 시드 동결(ARCHITECTURE §4.2 3단계) 전에는 컴파일이 data/overrides/source_patch/<모듈>의 보정 행(add·replace·drop)을 원본에 얹었다.
+# 동결 때 그 행을 모두 data/source에 흡수했다(더한 행은 모듈의 zz_hand.yaml, 고친 행은 제자리, 근거는 data/source/provenance/hand_rows.json).
+# 이제 data/source가 원본이고 사람이 직접 고친다. gen은 옛 호출과 맞추려 남긴 인자이고 뜻이 없다
 def load(mod,gen=False):
-    """모듈 폴더의 모든 .yaml을 항목 목록으로 읽는다. 선형·좌표는 overrides의 보정을 더한다. gen은 _patch를 본다"""
-    r=_patch(mod,_rows(os.path.join(SRC,mod)),gen) if mod in _PATCH_KEY else _rows(os.path.join(SRC,mod))
+    """모듈 폴더의 모든 .yaml을 항목 목록으로 읽는다. 선형·좌표는 overrides의 보정을 더한다"""
+    r=_rows(os.path.join(SRC,mod))
     if mod in _FILL:
         key,tag,src=_FILL[mod]
         fill=[x for x in _rows(os.path.join(ROOT,'data','overrides',mod)) if source_on(src.get(x.get(tag),x.get(tag)))]

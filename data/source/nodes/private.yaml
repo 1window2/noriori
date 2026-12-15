@@ -1208,9 +1208,9 @@
 - {"id": "n_egira", "kind": "station", "group": "g_egira", "pref": "21"}
 - {"id": "n_shin_hashima", "kind": "station", "group": "g_shin_hashima", "pref": "21"}
 - {"id": "n_shirotori", "kind": "station", "group": "g_shirotori", "pref": "23"}
-- {"id": "n_yawataguchi", "kind": "station", "group": "g_yawataguchi", "pref": "20"}
+- {"id": "n_yawataguchi", "kind": "station", "group": "g_yawataguchi", "pref": "23"}
 - {"id": "n_hachiman_toyokawa", "kind": "station", "group": "g_hachiman_toyokawa", "pref": "23"}
-- {"id": "n_ichida_meitetsu", "kind": "station", "group": "g_ichida", "pref": "20"}
+- {"id": "n_ichida_meitetsu", "kind": "station", "group": "g_ichida", "pref": "23"}
 - {"id": "n_suwashimmichi", "kind": "station", "group": "g_suwashimmichi", "pref": "23"}
 - {"id": "n_suwacho", "kind": "station", "group": "g_suwacho", "pref": "23"}
 - {"id": "n_inariguchi", "kind": "station", "group": "g_inariguchi", "pref": "23"}
@@ -2950,7 +2950,7 @@
 - {"id": "n_ihara", "kind": "station", "group": "g_ihara", "pref": "23"}
 - {"id": "n_akaiwaguchi", "kind": "station", "group": "g_akaiwaguchi", "pref": "23"}
 - {"id": "n_undo_koen_mae_toyohashi", "kind": "station", "group": "g_undo_koen_mae_toyohashi", "pref": "23"}
-- {"id": "n_sangi_asake_signal", "kind": "signal", "group": "g_sangi_asake_signal", "pref": "24", "export_name": "三岐朝明信号所"}
+- {"id": "n_sangi_asake_signal", "kind": "station", "group": "g_sangi_asake_signal", "pref": "24"}
 - {"id": "n_oyachi_sangi", "kind": "station", "group": "g_oyachi_sangi", "pref": "24"}
 - {"id": "n_heizu", "kind": "station", "group": "g_heizu", "pref": "24"}
 - {"id": "n_akatsuki_gakuenmae", "kind": "station", "group": "g_akatsuki_gakuenmae", "pref": "24"}
@@ -8202,7 +8202,7 @@
 - {"id": "n_inari_inari", "kind": "station", "group": "g_inari", "pref": "26"}
 - {"id": "n_nunoikecho", "kind": "station", "group": "g_nunoikecho", "pref": "23"}
 - {"id": "n_hiratacho_aoicho", "kind": "station", "group": "g_hiratacho_aoicho", "pref": "23"}
-- {"id": "n_yonejimaguchi_fushiki", "kind": "station", "group": "g_yonejimaguchi_fushiki", "pref": "16"}
+- {"id": "n_yonejimaguchi_fushiki", "kind": "station", "group": "g_yonejimaguchi", "pref": "16"}
 - {"id": "n_yonejima", "kind": "station", "group": "g_yonejima", "pref": "16"}
 - {"id": "n_takamicho", "kind": "station", "group": "g_takamicho", "pref": "16"}
 - {"id": "n_yata_fushiki", "kind": "station", "group": "g_yata_fushiki", "pref": "16"}

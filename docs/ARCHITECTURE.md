@@ -351,7 +351,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | 역 방문 | `visit`은 노드와 `date_input`을 저장하고 묶음과 날짜는 파생. 묶음 ID는 판마다 바뀔 수 있음 |
 | 역 이전 | 노드 기준(선로 위 km가 바뀌면 옛·새 노드 + `data/overrides/moved.json`, 높이만 바뀌면 노드 하나)은 DESIGN §2.2 「역 위치 이동」이 유일한 기준입니다 (사용자 결정, 2026-11-04). 새 판에서 역이 나뉘어 기록의 노드가 그날의 자리와 달라지면 그 기록은 날짜 모름이 됨. 1.0.0 전에는 맞추지 않음 (사용자 결정 2026-12-01) |
 | 범위 날짜 | 문자열이 아니라 (하한, 상한)으로 비교. 영업 기간과 겹치면 탈 수 있음 |
-| edge 번호 | `e_` 번호는 생성 순서라 앞쪽 노선의 edge 수가 바뀌면 뒤가 밀립니다 (2026-11-06: 会津線 옛 선로 3 edge가 国鉄 쪽으로 옮겨 5,142개가 3씩 밀림). 기록 원본은 역 노드라 영향이 없지만, 번호로 edge를 가리키는 `data/overrides/source_patch`·`geometry/n05_fill.yaml`은 이전 판과 끝 역으로 대조해 옮겨야 합니다. 옮기지 않으면 km·선형 보정이 다른 edge에 붙습니다 |
+| edge 번호 | `e_` 번호는 생성 순서라 앞쪽 노선의 edge 수가 바뀌면 뒤가 밀립니다 (2026-11-06: 会津線 옛 선로 3 edge가 国鉄 쪽으로 옮겨 5,142개가 3씩 밀림). 기록 원본은 역 노드라 영향이 없지만, 번호로 edge를 가리키던 `data/overrides/source_patch`(12회차에 `data/source`로 흡수)·`geometry/n05_fill.yaml`은 이전 판과 끝 역으로 대조해 옮겨야 합니다. 옮기지 않으면 km·선형 보정이 다른 edge에 붙습니다 |
 | 이설 기간 | `moved.json`은 정차 기간을 이전일에서 자르기만 하고 넓히지 않습니다. 새 노드에 이전 뒤에 생긴 노선(新潟 1958 이전, 上越新幹線 1982)이 있습니다 |
 | 유효 범위의 끝 | 계산된 날짜가 없는 기록(날짜 모름으로 내려간 기록 포함)만 `created_at`의 JST 날짜를 상한으로 씀. 동기화되는 일반 값 |
 
@@ -470,18 +470,18 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 | 단계 | 하는 일 | 어디서 |
 |---|---|---|
-| **시드** (지금) | 노리츠부시 표(시드 원천이자 대조 기준. 사이트 내부 ID는 쓰지 않음), station_database, 위키, 나무위키, N02·N05·OSM에서 `data/source`를 생성. `tools/all.sh` | 로컬. `data/imports`가 필요 |
-| **유지** (동결 뒤) | `data/source`와 `ids.lock`이 원본. 사람이 고치고 도구가 후보를 제안 (DESIGN §2.10) | 로컬, CI |
+| **시드** (12회차 동결 전) | 노리츠부시 표(시드 원천이자 대조 기준. 사이트 내부 ID는 쓰지 않음), station_database, 위키, 나무위키, N02·N05·OSM에서 `data/source`를 생성. 지금은 `NORIORI_SEED_FORCE=1 bash tools/all.sh`일 때만 | 로컬. `data/imports`가 필요 |
+| **유지** (지금, 동결 뒤) | `data/source`와 `data/ids.lock`이 원본. 사람이 고치고 도구가 후보를 제안(`gen_source.py` → `data/candidates/seed_diff.json`, DESIGN §2.10). `tools/all.sh` 기본 | 로컬, CI |
 
-`all.sh`는 네트워크를 쓰지 않습니다. 원천을 새로 받는 일은 수집 도구로 따로 합니다 (`data/README.md`). `data/imports`가 있으면 시드부터 다시 만들고, 없으면(깨끗한 체크아웃, CI) 생성을 건너뛰고 저장소의 `data/source`를 컴파일, 타일, 검증합니다. `Data` 워크플로가 이 두 번째 길로 돕니다 (§4.4). **2차 동결 때 시드를 동결**합니다 (§4.2, DESIGN §17).
+`all.sh`는 네트워크를 쓰지 않습니다. 원천을 새로 받는 일은 수집 도구로 따로 합니다 (`data/README.md`). 시드는 12회차(판 `2026-12-04.32`)에 동결했습니다(§4.2). `all.sh`는 기본으로 생성을 건너뛰고 저장소의 `data/source`를 컴파일, 타일, 검증, ID 잠금 대조합니다. 로컬 CI(`tools/ci_local.sh`)와 `Data` 워크플로도 같은 길로 돕니다 (§4.4). 시드를 통째로 다시 만드는 일은 `NORIORI_SEED_FORCE=1`(생성기 모두가 이 값 없이는 `data/source`에 쓰지 않음)로만 합니다.
 
 ### 4.2 ID 동결
 
 **ID 이름** (사용자 결정, 2026-11-03·11-04): 규칙은 DESIGN §2.10 「ID 형식」이 유일한 기준입니다. 요약하면 공개·기록 ID(노드 `n_`, 노선 `l_`, 계통 `r_`, 운행 계통 `s_`, 사업자 `o_`, 역 묶음 `g_`, 환승 묶음 `hub_`, 열람 전용 `a_`)는 접두사 뒤에 영어 이름이고 **숫자·해시·`_b` 금지**(`_b` 같은 이름 아닌 꼬리 금지), 내부 ID(edge `e_`, 승계 사슬 `lg`, carryover `c`)는 사용자 기록에 저장하지 않으므로 번호를 허용합니다. 이름이 겹칠 때 붙이는 순서(회사 → 노선 → `_old` → 지역 이름), 환승 묶음 이름, 지선 계통 이름, 이름 속 숫자도 DESIGN §2.10에 있습니다. ID는 불투명한 값이라 파싱하지 않고, 이름이 바뀌어도 바꾸지 않습니다.
 
-**지금의 ID** (동결 전)
+**ID의 출처**
 
-`data/source`는 시드 생성기가 판마다 다시 씁니다. 공개 ID는 추적 파일 `data/ids/id_map.json`(내부 키 → 공개 ID)에서 옵니다. 내부 키는 원천 개체의 변하지 않는 열쇠입니다 (10회차 결정 3-1).
+동결 전에는 `data/source`를 시드 생성기가 판마다 다시 썼습니다. 공개 ID는 추적 파일 `data/ids/id_map.json`(내부 키 → 공개 ID)에서 옵니다. 내부 키는 원천 개체의 변하지 않는 열쇠입니다 (10회차 결정 3-1).
 
 | 종류 | 내부 키 |
 |---|---|
@@ -493,18 +493,18 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 읽기는 내부 키에 들지 않습니다. 읽기를 고쳐도, 같은 이름 항목이 앞에 끼어도 공개 ID는 그대로입니다. 예전에는 내부 키가 읽기 로마자와 선착순 번호(`_2`)라 읽기 행을 고치거나 빼면 ID가 바뀌었고, 열람 전용 ID는 직전 커밋의 `data/source`(`git show HEAD:`)에 기댔습니다. 같은 내부 키가 두 번 나오거나 두 내부 키가 같은 공개 ID를 받으면 생성이 멈춥니다. 표에 있지만 이번 빌드에 나오지 않는 옛 공개 ID는 `retired`에 두어 새 항목에 다시 주지 않습니다. edge는 일련번호라 역 하나만 끼워도 번호가 밀립니다.
 
-표에 없는 새 항목이 생기면 `gen_source.py`(노드·노선·계통·사업자)나 `gen_extra.py`(열람 전용)가 멈춥니다. 새 노선을 넣을 때는 `NORIORI_NEW_IDS=1 bash tools/all.sh`로 표에 없는 항목을 임시 ID(접두사 + `k` + 열쇠 해시, 열람 전용은 규칙 ID)로 낸 뒤 `tools/new_ids.py`가 영어 이름 ID를 표에 더합니다. 겹치면 회사 약칭, 노선 이름 순으로 붙이고, 그래도 겹치면 멈춥니다. 동결 전 개명(`data/overrides/id_rename.json`)은 표에 이미 들어 있고, 그 파일은 감사가 옛 ID를 옮겨 보는 데와 열람 전용 ID 재사용을 막는 데만 씁니다.
+표에 없는 새 항목이 생기면 `gen_source.py`(노드·노선·계통·사업자)나 `gen_extra.py`(열람 전용)가 멈춥니다. 동결 전에는 새 노선을 넣을 때 `NORIORI_NEW_IDS=1 bash tools/all.sh`로 표에 없는 항목을 임시 ID(접두사 + `k` + 열쇠 해시, 열람 전용은 규칙 ID)로 낸 뒤 `tools/new_ids.py`가 영어 이름 ID를 표에 더합니다. 겹치면 회사 약칭, 노선 이름 순으로 붙이고, 그래도 겹치면 멈춥니다. 동결 뒤에는 새 ID도 `data/source`에 손으로(또는 후보를 옮겨) 넣고 `ids.lock`에 잠급니다. 동결 전 개명(`data/source/redirects/id_rename.json`, 옛 `data/overrides/id_rename.json`)은 표에 이미 들어 있고, 그 파일은 감사가 옛 ID를 옮겨 보는 데와 열람 전용 ID 재사용을 막는 데만 씁니다.
 
 **1.0.0 전 시험판(v0.x) 사이에는 ID와 기록을 맞추지 않습니다** (실제 사용자가 없음, 사용자 결정 2026-12-01). 아래는 1.0.0 동결 때부터입니다.
 
 자연키 원장은 만들지 않습니다. 이름과 좌표 격자가 키이면 정정할 때 원장이 다른 역을 같은 역으로 잇거나 같은 역을 끊는데, 그 오류는 조용히 지나갑니다. 재생성 자체를 없애는 쪽이 단순합니다.
 
-**시드 동결** (공개 준비 첫 단계)
+**시드 동결** (공개 준비 첫 단계, 12회차 Track 2 Stage 2B-1에 끝냄)
 1. ID 정리(열람 전용 해시 ID, 환승 묶음 해시 ID, `_b` 꼬리)는 2026-11-04에 끝났습니다.
-2. `gen_source.py`의 마지막 결과를 `data/source`로 확정합니다. 이후 ID는 이 파일에 고정되고 빌드가 새로 매기지 않습니다.
-3. `data/overrides`를 `data/source`에 흡수합니다.
-4. `gen_source.py`는 이후 `candidates/`에 차이만 제안합니다. `all.sh`는 시드 전용으로 남깁니다. `data/ids/id_map.json`은 동결 판(`ids.lock`)의 근거가 됩니다.
-5. `ids.lock`을 만듭니다. 노드, 노선, 계통, 운행 계통, 사업자, 열람 전용 ID의 추가 전용 목록과 은퇴 목록입니다. 역 묶음, 환승 묶음, 내부 ID는 사용자 기록에 저장하지 않으므로 넣지 않습니다.
+2. `gen_source.py`의 마지막 결과를 `data/source`로 확정했습니다. 이후 ID는 이 파일에 고정되고 빌드가 새로 매기지 않습니다. 무엇을 동결했는지는 `data/source/.generated.json`(`gen_stamp.py --freeze`)에 있고, `gen_stamp.py --check`가 옛 보정 층이 되살아나지 않았는지 봅니다.
+3. 생성 결과를 고치던 보정 층(`data/overrides/source_patch/`의 add·replace·drop, `data/overrides/events_fix.json`의 사건 고침)을 `data/source`에 흡수했습니다. 더한 행은 모듈마다 `zz_hand.yaml`, 선형은 출처·라이선스별 파일, 행마다의 원래 파일·작업·근거는 `data/source/provenance/hand_rows.json`입니다. 사건의 손 사업자는 `hand_op`, 노선 소속 범위는 `scope_line` 칸입니다. 흡수 전후 `master.sqlite`·`names.sqlite`가 표마다 같았습니다. 컴파일 단계 보정 표(`data/overrides`의 나머지)는 그대로 컴파일이 읽습니다.
+4. `gen_source.py`는 이후 `data/candidates/seed_diff.json`에 차이만 제안합니다(덮어쓰기는 `NORIORI_SEED_FORCE=1`). `all.sh` 기본은 생성 없이 컴파일·검증입니다. `data/ids/id_map.json`은 `ids.lock`의 은퇴 목록 근거가 됩니다.
+5. `data/ids.lock`을 만들었습니다(`tools/check_ids.py --lock`, 결정적 JSON). 노드, 노선, 계통, 운행 계통, 사업자, 열람 전용 ID의 추가 전용 목록과 은퇴 목록, 지문, edge 번호 범위·버린 번호, `edge_insert`의 고정 번호(`new_edge`)입니다. 역 묶음, 환승 묶음, 내부 ID는 사용자 기록에 저장하지 않으므로 ID 목록에 넣지 않습니다.
 
 **검사**
 | 검사 | 내용 |
@@ -513,8 +513,11 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | 재사용 금지 | 은퇴한 ID가 다시 나오면 실패 |
 | edge | 사용자 기록에 저장하지 않으므로 `split-edge` 은퇴는 자유. 재사용만 금지 |
 | 지문 | 같은 ID의 좌표가 판 사이에 1km 이상 옮겨지거나 이름이 완전히 바뀌거나 계통이 다른 노선으로 옮겨지면 실패 (§7 ID 행과 같음). 사람이 확인한 변경은 `check_ids.py --accept <ID>`로 지문에 반영 (`tools/check_ids.py`) |
-| redirect 순환 | redirect 사슬에 순환이 있으면 실패 |
-| 이름 규칙 | 공개·기록 ID에 해시나 이름 아닌 번호가 있으면 실패 (`verify.py`) |
+| redirect | 사슬에 순환이 있거나, 끝이 지금 판에 없거나, 지금 있는 ID를 옛 ID로 적거나, split 안에 split이 있으면 실패. 원본은 `data/source/redirects/post_freeze.json`, 팩 표 `id_redirect` (DESIGN §2.10) |
+| 이름 규칙 | 공개·기록 ID에 해시, `_b`, 이름(세 언어)에 없는 숫자·글자 꼬리가 있으면 실패 (`check_ids.py`, `verify.py`) |
+| edge_insert | `overrides/edge_insert.json` 행의 `new_edge`가 잠금과 다르면 실패 |
+
+`check_ids.py`는 `all.sh`·로컬 CI의 `check_ids` 단계로 돌고, 규칙 시험은 `tools/test_check_ids.py`입니다. 새 ID·은퇴는 검토 뒤 `python3 -I tools/check_ids.py --lock`으로 잠금에 적습니다(사라진 ID에 redirect가 없으면 거부).
 
 신역과 분할은 DESIGN §2.10의 도구로 만듭니다. 타일의 정수 `n`, `g`는 판 안에서만 유효하고 사용자 기록에 저장하지 않습니다.
 
@@ -524,7 +527,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 | 항목 | 내용 | 근거 |
 |---|---|---|
-| (없음) | 住吉 중복은 10회차 D37에서 한 노드(`n_sumiyoshi_nagasaki_tram_akasako_branch`)로 합쳤다. 옛 ID는 `id_rename.json` merge 행 | DESIGN §2.8 B |
+| (없음) | 住吉 중복은 10회차 D37에서 한 노드(`n_sumiyoshi_nagasaki_tram_akasako_branch`)로 합쳤다. 옛 ID는 `data/source/redirects/id_rename.json` merge 행 | DESIGN §2.8 B |
 
 **끝낸 것**
 - 팩 스키마 2 (2026-11-02): 거리 정수화(`edge_km.m`, `denominator_unit.m`), 분모 기간(`date_lo`, `date_hi`), 정수 키(`edge.n`, `denominator_unit.n`, `station_group.n`), 인덱스(도도부현별 분모 2,164ms → 4.4ms), 검색 색인(`search`), 타일 필드(선로 `n`, `closed`, `fy`, `ty`, 역은 묶음 단위 `station` 레이어에 `g`, `hub`, `closed`, `fy`, `ty`, `node`, `ja`, `ko`, `en`).
@@ -573,7 +576,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 
 **생성 없이 도는 빌드가 보는 것** (10회차). CI와 로컬 CI는 원천 스냅샷이 없어 생성 단계를 돌리지 못하고 저장소의 `data/source`를 컴파일합니다. 그 틈은 지문 둘이 막습니다.
 - `data/sources.lock`: 원천 스냅샷의 sha256. `all.sh`가 생성 앞에서 `lock_sources.py --check`로 대조해, 바뀌었거나 사라졌거나 새로 생긴 스냅샷이 있으면 멈춥니다. 일부러 새로 받았으면 `python3 -I tools/lock_sources.py`로 잠금을 먼저 고쳐 적습니다. 생성 도구가 만드는 파일(`made_by`)은 달라도 알리기만 합니다.
-- `data/source/.generated.json`(`tools/gen_stamp.py`): 생성 단계 끝에 `data/source` 전 파일의 지문과 생성 입력(생성 도구와 그 도구가 불러오는 모듈, `sources.lock`, `sources.json`, `data/overrides`)의 지문을 적습니다. 생성을 건너뛰는 빌드는 `data/source`가 그 지문과 다르면 멈추고(생성 뒤 손으로 고침), 생성 입력이 달라졌으면 알립니다. 컴파일만 읽는 보정을 고친 빌드도 입력 지문은 달라지므로 실패로 세지 않고, 릴리스 앞에서 `gen_stamp.py --check --strict-inputs`로 생성부터 돌린 판인지 봅니다. 지문 파일은 생성을 돌린 빌드가 처음 만듭니다.
+- `data/source/.generated.json`(`tools/gen_stamp.py`): 생성 단계 끝에 `data/source` 전 파일의 지문과 생성 입력(생성 도구와 그 도구가 불러오는 모듈, `sources.lock`, `sources.json`, `data/overrides`)의 지문을 적습니다. 생성을 건너뛰는 빌드는 `data/source`가 그 지문과 다르면 멈추고(생성 뒤 손으로 고침), 생성 입력이 달라졌으면 알립니다. 컴파일만 읽는 보정을 고친 빌드도 입력 지문은 달라지므로 실패로 세지 않고, 릴리스 앞에서 `gen_stamp.py --check --strict-inputs`로 생성부터 돌린 판인지 봅니다. 지문 파일은 생성을 돌린 빌드가 처음 만듭니다. 시드 동결(12회차) 뒤에는 `gen_stamp.py --freeze`가 적은 동결 표식이라, `--check`는 옛 보정 층(`source_patch/`·`events_fix.json`·`overrides/id_rename.json`)이 다시 생겼거나 `data/ids.lock`이 없을 때 멈춥니다.
 
 **보정 행 적용 확인** (10회차 DB-13). 컴파일 단계에서 읽는 보정 가운데 행이 가리키는 역·노선·계통이 없으면 소리 없이 넘어가던 4종은 생성 중 컴파일이 아니면 오류다: `junction_side_dead`(junction_side.json의 역·노선 쌍), `moved_dead`(moved.json의 옛·새 노드), `node_identity_dead`(node_identity.json의 노드), `extend_dead`(extend.json의 계통). 손으로 고르는 개발 도구 둘은 점검 모드가 있다: `tools/dev/platforms.py --period`(승강장 점의 N05 기간이 그 노드의 정차 기간과 안 겹치는 행, `--write`면 그 행만 같은 N05 노선·사업자의 겹치는 기간 점으로. 전수 재생성은 손 행을 덮어 쓰지 않음, AF-A5), `tools/dev/kanji_readings.py --check`(한자 읽기 표가 지금 이름에서 다시 배운 표와 같은지, N13).
 
@@ -655,8 +658,8 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 | core | 날짜, 경로, 상태표, 점수, `cutSection` | 표 기반 테스트. 앱 시나리오 이식 |
 | 데이터 계약 | 새 판이 앱 가정을 지키는가 | `tools/appsim.py` 시나리오를 판 릴리스 절차(§4.4)에서 재실행. FAIL은 0건을 유지 |
 | 불변식 | 입력할 수 있는 기록만으로 모든 분모 단위를 채울 수 있는가, 그날 영업한 구간을 그날 날짜로 넣을 수 있는가, 크레딧이 분모 안에 있는가, 잘린 조각을 다시 펼치면 경로와 날짜가 같은가 | `tools/invariants.py`. 판 릴리스 절차에서 실행 |
-| 재해석 | 판이 바뀌어도 기록의 뜻 유지 | 전 노선 × 여러 날짜의 합성 기록을 옛 판과 새 판에서 비교. 판 릴리스 절차에서 실행 (**미구현**: 시작점은 `tools/repro/mkpacks.py`, 옛 비교 스크립트는 git 기록의 `tools/repro/`. §7.3 동결 점검표 3번) |
-| ID | 판 사이 ID 의미 유지 | `tools/check_ids.py`: 1.0.0 전에는 ID의 꼴과 겹침만 봄(`all.sh`에서 돎). 동결 때 `data/ids.lock`을 만들고 그것과 비교해 삭제·재사용·지문(노드 1km 이동, 이름 완전 변경, 계통의 노선 변경)·redirect 순환 검사를 되살림 (§4.2) |
+| 재해석 | 판이 바뀌어도 기록의 뜻 유지 | `packages/noriori_store/test/cross_edition_test.dart`: 실제 팩(`build/pack-master.sqlite`)으로 전 계통 × 4시대(1955·1985·2005·현행) 합성 기록을 만들고, ID를 바꾼 둘째 실제 팩(변경 없음·1:1 redirect·split·tombstone)과 `min_app_build`를 올린 셋째 팩에서 `RecordStore`·`ColdStart`로 펼쳐 견줌. 로컬 CI의 store 시험에서 돎 (§7.3 동결 점검표 3번) |
+| ID | 판 사이 ID 의미 유지 | `tools/check_ids.py`: `data/ids.lock`과 비교해 삭제·재사용·지문(노드 1km 이동, 이름 완전 변경, 계통의 노선 변경)·redirect(순환·끝 없음)·이름 규칙·`edge_insert` 번호를 봄(`all.sh`·로컬 CI). 규칙 시험 `tools/test_check_ids.py` (§4.2) |
 | store | 마이그레이션, 쿼리 계획, `cutSection`이 경로 외 열을 전부 보존하는가, 더 새로운 `user_version` 백업을 거부하는가 | 옛 스키마 파일로 올리기 |
 | UI | 표시 규칙 | 행 단위 골든 이미지 |
 | 장애 | 저장·시작 중 강제 종료, 공간 부족 | 단계마다 끊고 재시작 |
@@ -712,13 +715,13 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 
 ### 7.3 1.0.0 동결 점검표
 
-1.0.0부터는 사용자 기록에 저장된 ID와 백업 형식이 계약입니다(v0.x 사이에는 맞추지 않음, §4.2). 아래 4가지가 **모두** 구현되고 시험으로 확인된 뒤에만 DB·ID를 동결합니다. 지금은 넷 다 미구현입니다(9회차 점검 A23, 2026-12-03).
+1.0.0부터는 사용자 기록에 저장된 ID와 백업 형식이 계약입니다(v0.x 사이에는 맞추지 않음, §4.2). 아래 4가지가 **모두** 구현되고 시험으로 확인된 뒤에만 DB·ID를 동결합니다. 9회차 점검 A23(2026-12-03)에 1~3이 미구현이었고, 12회차 Track 2 Stage 2B-1에 1~3을 구현했습니다.
 
 | # | 선행 조건 | 지금 | 끝난 것으로 보는 기준 |
 |---|---|---|---|
-| 1 | `data/ids.lock` + 잠금 검사 | `tools/check_ids.py`는 ID의 꼴·겹침만 봄 | 노드·노선·계통·운행 계통·사업자·열람 전용 ID의 추가 전용 목록과 은퇴 목록을 만들고, `check_ids.py`가 삭제·재사용·지문(노드 1 km 이동, 이름 완전 변경, 계통의 노선 변경)·redirect 순환을 `all.sh`에서 실패로 잡음 (§4.2 검사 표) |
-| 2 | redirect 읽기 | 앱·빌드 모두 없음(8회차에 `id_redirect`를 걷어 냄) | 은퇴한 ID를 가리키는 기록을 앱이 읽을 때 새 ID로 옮겨 읽음(저장된 원본은 고치지 않음). 팩에 redirect 표, 계약 시험에 그 표 |
-| 3 | 판 사이 재해석 시험 | 없음(변조 판 만들기 `tools/repro/mkpacks.py`만 있음, 옛 비교 스크립트는 git 기록의 `tools/repro/`) | 전 노선 × 여러 날짜의 합성 기록을 실제 팩 2개(옛 판·새 판)에서 펼쳐 뜻이 같은지 견주는 Dart 시험. 판 릴리스 절차(§4.4)에서 돎 |
+| 1 | `data/ids.lock` + 잠금 검사 | 있음(12회차): `data/ids.lock`, `tools/check_ids.py`(`--lock`·`--accept`), 시험 `tools/test_check_ids.py`, `all.sh`·로컬 CI 단계 | 노드·노선·계통·운행 계통·사업자·열람 전용 ID의 추가 전용 목록과 은퇴 목록을 만들고, `check_ids.py`가 삭제·재사용·지문(노드 1 km 이동, 이름 완전 변경, 계통의 노선 변경)·redirect 순환을 `all.sh`에서 실패로 잡음 (§4.2 검사 표) |
+| 2 | redirect 읽기 | 있음(12회차): 원본 `data/source/redirects/post_freeze.json` → 팩 표 `id_redirect`(팩 스키마 5) → `NetworkReader` → `Network.resolveId`·`RouteResolver`(사슬, split은 다시 고르기, tombstone은 무효, 저장 원본 불변). 시험 `redirect_test.dart`·`pack_contract_test.dart` | 은퇴한 ID를 가리키는 기록을 앱이 읽을 때 새 ID로 옮겨 읽음(저장된 원본은 고치지 않음). 팩에 redirect 표, 계약 시험에 그 표 |
+| 3 | 판 사이 재해석 시험 | 있음(12회차): `packages/noriori_store/test/cross_edition_test.dart` (§7 재해석 행) | 전 노선 × 여러 날짜의 합성 기록을 실제 팩 2개(옛 판·새 판)에서 펼쳐 뜻이 같은지 견주는 Dart 시험. 판 릴리스 절차(§4.4)에서 돎 |
 | 4 | manifest 최소 앱 빌드 | 있음(10회차): `manifest.json`·`pack_meta`의 `min_app_build`, 앱은 자기 빌드보다 큰 값의 팩을 고르지 않고 자산 팩으로 돌아감(§3.6, §4.3). 매니페스트 안이라 서명 대상 | 내려받기(P1)에서 받지 않고 앱 갱신 안내(`StartNeedsAppUpdate` 경로) |
 
 함께 볼 것: `user.sqlite` 이관 단계(`schemaSteps`)는 1 → 2(외래 키, 2026-12-04) 한 번 쓰였고, 스키마 1의 표 정의를 시험(`user_schema_test.dart`)에 못 박아 「옛 스키마 파일로 올리기」의 기준으로 씁니다. 동결 판의 스키마도 같은 꼴로 남깁니다. 동결 절차(시드 동결 5단계)는 §4.2입니다.

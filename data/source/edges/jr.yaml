@@ -719,7 +719,6 @@
 - {"id": "e_000718", "a": "n_otsuka", "b": "n_sugamo", "seed_line": "l_yamanote_line"}
 - {"id": "e_000719", "a": "n_sugamo", "b": "n_komagome", "seed_line": "l_yamanote_line"}
 - {"id": "e_000720", "a": "n_komagome", "b": "n_tabata_tohoku_main", "seed_line": "l_yamanote_line"}
-- {"id": "e_000721", "a": "n_komagome", "b": "n_tabata_signal", "seed_line": "l_yamanote_line", "route_only": "r_yamanote_freight_line"}
 - {"id": "e_000722", "a": "n_ikebukuro", "b": "n_itabashi", "seed_line": "l_akabane_line"}
 - {"id": "e_000723", "a": "n_itabashi", "b": "n_jujo", "seed_line": "l_akabane_line"}
 - {"id": "e_000724", "a": "n_jujo", "b": "n_akabane", "seed_line": "l_akabane_line"}
@@ -953,7 +952,7 @@
 - {"id": "e_000952", "a": "n_ozone", "b": "n_chikusa", "seed_line": "l_chuo_main_line"}
 - {"id": "e_000953", "a": "n_chikusa", "b": "n_tsurumai", "seed_line": "l_chuo_main_line"}
 - {"id": "e_000954", "a": "n_tsurumai", "b": "n_kanayama_chuo_main", "seed_line": "l_chuo_main_line"}
-- {"id": "e_000955", "a": "n_kanayama_chuo_main", "b": "n_nagoya", "seed_line": "l_chuo_main_line"}
+- {"id": "e_000955", "a": "n_kanayama_chuo_main", "b": "n_sanno_signal", "seed_line": "l_chuo_main_line"}
 - {"id": "e_000956", "a": "n_kanda_chuo_main", "b": "n_ochanomizu", "seed_line": "l_chuo_main_line", "route_only": "r_chuo_main_line_kanda_yoyogi"}
 - {"id": "e_000957", "a": "n_ochanomizu", "b": "n_suidobashi", "seed_line": "l_chuo_main_line", "route_only": "r_chuo_main_line_kanda_yoyogi"}
 - {"id": "e_000958", "a": "n_suidobashi", "b": "n_iidabashi", "seed_line": "l_chuo_main_line", "route_only": "r_chuo_main_line_kanda_yoyogi"}
@@ -1556,8 +1555,8 @@
 - {"id": "e_001555", "a": "n_haneo", "b": "n_fukurogura", "seed_line": "l_agatsuma_line"}
 - {"id": "e_001556", "a": "n_fukurogura", "b": "n_manza_kazawaguchi", "seed_line": "l_agatsuma_line"}
 - {"id": "e_001557", "a": "n_manza_kazawaguchi", "b": "n_omae", "seed_line": "l_agatsuma_line"}
-- {"id": "e_001558", "a": "n_iwashima", "b": "n_kawarayu_onsen", "seed_line": "l_agatsuma_line", "route_only": "r_agatsuma_line_iwashima_naganohara_kusatsuguchi"}
-- {"id": "e_001559", "a": "n_kawarayu_onsen", "b": "n_naganohara_kusatsuguchi", "seed_line": "l_agatsuma_line", "route_only": "r_agatsuma_line_iwashima_naganohara_kusatsuguchi"}
+- {"id": "e_001558", "a": "n_iwashima", "b": "n_kawarayu_onsen_old", "seed_line": "l_agatsuma_line", "route_only": "r_agatsuma_line_iwashima_naganohara_kusatsuguchi"}
+- {"id": "e_001559", "a": "n_kawarayu_onsen_old", "b": "n_naganohara_kusatsuguchi", "seed_line": "l_agatsuma_line", "route_only": "r_agatsuma_line_iwashima_naganohara_kusatsuguchi"}
 - {"id": "e_001560", "a": "n_oyama_mito", "b": "n_omoigawa", "seed_line": "l_ryomo_line"}
 - {"id": "e_001561", "a": "n_omoigawa", "b": "n_tochigi", "seed_line": "l_ryomo_line"}
 - {"id": "e_001562", "a": "n_tochigi", "b": "n_ohirashita", "seed_line": "l_ryomo_line"}
@@ -1668,9 +1667,9 @@
 - {"id": "e_001667", "a": "n_ishinomakiayumino", "b": "n_hebita", "seed_line": "l_senseki_line"}
 - {"id": "e_001668", "a": "n_hebita", "b": "n_rikuzen_yamashita", "seed_line": "l_senseki_line"}
 - {"id": "e_001669", "a": "n_rikuzen_yamashita", "b": "n_ishinomaki", "seed_line": "l_senseki_line"}
-- {"id": "e_001670", "a": "n_rikuzen_otsuka", "b": "n_tona", "seed_line": "l_senseki_line", "route_only": "r_senseki_line_rikuzen_otsuka_rikuzen_ono"}
-- {"id": "e_001671", "a": "n_tona", "b": "n_nobiru", "seed_line": "l_senseki_line", "route_only": "r_senseki_line_rikuzen_otsuka_rikuzen_ono"}
-- {"id": "e_001672", "a": "n_nobiru", "b": "n_rikuzen_ono", "seed_line": "l_senseki_line", "route_only": "r_senseki_line_rikuzen_otsuka_rikuzen_ono"}
+- {"id": "e_001670", "a": "n_rikuzen_otsuka", "b": "n_tona_old", "seed_line": "l_senseki_line", "route_only": "r_senseki_line_rikuzen_otsuka_rikuzen_ono"}
+- {"id": "e_001671", "a": "n_tona_old", "b": "n_nobiru_old", "seed_line": "l_senseki_line", "route_only": "r_senseki_line_rikuzen_otsuka_rikuzen_ono"}
+- {"id": "e_001672", "a": "n_nobiru_old", "b": "n_rikuzen_ono", "seed_line": "l_senseki_line", "route_only": "r_senseki_line_rikuzen_otsuka_rikuzen_ono"}
 - {"id": "e_001673", "a": "n_kogota", "b": "n_kami_wakuya", "seed_line": "l_ishinomaki_line"}
 - {"id": "e_001674", "a": "n_kami_wakuya", "b": "n_wakuya", "seed_line": "l_ishinomaki_line"}
 - {"id": "e_001675", "a": "n_wakuya", "b": "n_maeyachi", "seed_line": "l_ishinomaki_line"}

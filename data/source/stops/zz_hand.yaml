@@ -1,0 +1,18 @@
+# km를 N05 선 위 위치로 추정한 정차역. 시드 동결 때 data/overrides(source_patch·events_fix)에서 흡수한 손 보정 행. 행마다 근거는 data/source/provenance/hand_rows.json
+- {"route": "r_oji_keiben_railway", "node": "n_daisanhatsudensho_oji"}
+- {"route": "r_oji_keiben_railway_shikotsuko_branch", "node": "n_takinoue_oji"}
+- {"route": "r_enshu_railway_line_shin_hamamatsu_old_hachiman", "node": "n_enshu_byoin"}
+- {"route": "r_enshu_railway_line_shin_hamamatsu_old_hachiman", "node": "n_hachiman"}
+- {"route": "r_nagoya_line_miyamado_kawaramachi_kintetsu_old", "node": "n_yokkaichi_kintetsu"}
+- {"route": "r_yunoyama_line_suwa_kintetsu_nakagawara_kintetsu", "node": "n_nakagawara_kintetsu"}
+- {"route": "r_utsube_line_suwa_kintetsu_akahori", "node": "n_akahori"}
+- {"route": "r_kyoto_line_fushimi_kintetsu_momoyamagoryo_mae", "node": "n_tambabashi"}
+- {"route": "r_kyoto_line_fushimi_kintetsu_momoyamagoryo_mae", "node": "n_momoyamagoryo_mae"}
+- {"route": "r_matsushimaminamiokajima_line_chiyozakibashi_taishobashi", "node": "n_taishobashi"}
+- {"route": "r_kitano_line_kitano_keifuku_kitano_hakubaicho", "node": "n_kitano_hakubaicho"}
+- {"route": "r_chikuhi_line_hakata_old_chikuzenminoshima", "node": "n_chikuzenminoshima"}
+- {"route": "r_miike_railway_tamana_line", "node": "n_ohira_miike"}
+- {"route": "r_miike_railway_tamana_line", "node": "n_kunai_miike"}
+- {"route": "r_miike_railway_tamana_line", "node": "n_otani_miike"}
+- {"route": "r_hanazonobashi_line", "node": "n_bazakaijomae"}
+- {"route": "r_yamanote_freight_line", "node": "n_kami_nakazato"}

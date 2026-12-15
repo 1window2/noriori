@@ -24,56 +24,16 @@ groups=load('groups')
 edges={e['id']:e for e in load('edges')}
 kms={k['edge']:k['km'] for k in load('km')}
 events=load('events')
-# 생성기가 빠뜨린 사건을 재생성 전까지 컴파일에서 고친다. 원본(data/source)은 생성 결과라 손대지 않는다.
-# 재생성으로 원본이 맞아지면 이 행은 쓰이지 않게 되고, 쓰이지 않는 행은 오류다 (data/README.md)
-def _fix_lines(x):
-    v=x.get('add') or x.get('set') or {}
-    return {v.get('line'),(v.get('from') or {}).get('line'),(v.get('to') or {}).get('line')}-{None}
-def _fix_ops(x):
-    v=x.get('add') or x.get('set') or {}
-    return {v.get('operator'),(v.get('from') or {}).get('operator'),(v.get('to') or {}).get('operator')}-{None}
 _nopatch=bool(os.environ.get('NORIORI_GEN') or os.environ.get('NORIORI_NEW_IDS'))
-_EF=ovr('events_fix.json')
-# source_patch로 더한 노선·사업자를 가리키는 행은 보정을 얹지 않는 생성 중 컴파일에서 건너뛴다.
-# 이관은 사슬이라 한 행만 빠지면 다음 행의 출발 사업자가 없다. 그런 노선의 행은 모두 건너뛴다 (北勢線 三重交通→三重電鉄→近鉄→三岐)
-def _ef_lines(x):return _fix_lines(x)|{(x.get('match') or {}).get('line')}-{None}
-_skipl={l_ for x in _EF if _fix_lines(x)-set(lines) or _fix_ops(x)-set(ops) for l_ in _ef_lines(x)} if _nopatch else set()
-_EFM={}
-# 보정 행이 더하거나 고친 사건(객체 → 그 행의 근거 글). 한 사건을 두 행이 고치면(match 글이 달라도, 앞 add 행을 뒤 match 행이 고쳐도) 사슬이라
-# 앞 행에 합친다. set이 찾은 사건의 값을 하나도 바꾸지 않으면 쓰이지 않는 행이다 (9회차 규칙 정리 2026-12-04: 사슬 11개를 합침)
-_EFOBJ={}
-# 개업 사건의 사업자 (아래 「개업 사건의 사업자 규칙」). _EFOP: 손 행이 사업자를 정한 개업 사건 → (손 행이 닿기 전 사업자, 그 행, 다른 칸도 바꿨는가).
-# _EFNEW: 손 행이 사업자와 함께 새로 만든 개업 사건(add 행, 다른 종류의 사건을 개업으로 바꾼 행). 규칙은 이 둘을 건드리지 않는다
-_EFOP={};_EFNEW=set()
-for _x in _EF:
-    if 'match' in _x:
-        # 같은 사건을 두 행이 고치면 앞 값이 소리 없이 덮인다. 한 행으로 합친다
-        _mk=json.dumps(_x['match'],sort_keys=True,ensure_ascii=False)
-        if _mk in _EFM:err('events_fix_twice',(_EFM[_mk][:60],_x['why'][:60]))
-        _EFM[_mk]=_x['why']
-    if _nopatch and (_fix_lines(_x)-set(lines) or _fix_ops(_x)-set(ops) or _ef_lines(_x)&_skipl):continue
-    if 'add' in _x:
-        _ev=_x['add']
-        # 불통·재개는 사건 두 행이 아니라 불통 기간 표(suspended.json)의 기간 행 하나로 적는다 (아래 「불통 기간 표」)
-        if _ev.get('type') in ('suspend','resume'):err('events_fix_suspension',_x['why'][:80])
-        elif any(all(e.get(k)==v for k,v in _ev.items() if k!='source') for e in events):err('events_fix_unused',_x['why'])
-        else:
-            _evn=dict(_ev);events.append(_evn);_EFOBJ[id(_evn)]=_x['why']
-            if _evn.get('type')=='open':_EFNEW.add(id(_evn))
-    else:
-        _hit=[e for e in events if all(e.get(k)==v for k,v in _x['match'].items())]
-        if len(_hit)!=1:err('events_fix_unused' if not _hit else 'events_fix_ambiguous',_x['why'])
-        else:
-            # 개업 사건의 사업자 칸은 규칙이 낸 값과 견주어야 쓰이는지 알 수 있다(원본 값으로 되돌려 고정하는 행이 있다). 판정을 규칙 자리로 미룬다
-            _opset=_hit[0].get('type')=='open' and 'operator' in _x['set']
-            if id(_hit[0]) in _EFOBJ:err('events_fix_twice',(_EFOBJ[id(_hit[0])][:60],_x['why'][:60]))
-            elif not _opset and all(_hit[0].get(k)==v for k,v in _x['set'].items()):err('events_fix_unused',_x['why'])
-            if _opset:_EFOP[id(_hit[0])]=(_hit[0].get('operator'),_x,any(_hit[0].get(k)!=v for k,v in _x['set'].items() if k!='operator'))
-            elif _x['set'].get('type')=='open' and 'operator' in _x['set']:_EFNEW.add(id(_hit[0]))
-            _EFOBJ[id(_hit[0])]=_x['why']
-            # 노선 소속만 바꾸는 보정(徳島線 佃–阿波池田 1914 개통을 徳島本線으로)은 범위를 원래 노선의 선로(seed)로 찾는다. 선로 위치는 그대로다
-            if 'line' in _x['set'] and _x['set']['line']!=_hit[0].get('line') and '_scope_line' not in _hit[0]:_hit[0]['_scope_line']=_hit[0].get('line')
-            _hit[0].update(_x['set'])
+# 사건 보정(옛 data/overrides/events_fix.json)은 시드 동결 때 data/source/events에 흡수했다(더한 사건은 zz_hand.yaml, 고친 사건은 제자리,
+# 근거는 data/source/provenance/hand_rows.json). 흡수 전 컴파일이 보정 행에서 읽던 두 가지는 사건 행의 칸으로 옮겼다:
+#   hand_op     사람이 사업자를 정한 개업 사건. 아래 「개업 사건의 사업자 규칙」과 소급이 바꾸지 않는다(손 값이 이긴다)
+#   scope_line  노선 소속을 바꾼 사건의 원래 노선. 범위를 원래 노선의 선로(seed)로 찾는다(徳島線 佃–阿波池田 1914 개통을 徳島本線으로)
+# _EFOP: 손으로 사업자를 정한 개업 사건(id). 생성 중 컴파일에서 건너뛸 노선(_skipl)은 이제 없다
+_EFOP={id(e) for e in events if e.get('hand_op')}
+for _e in events:
+    if _e.get('hand_op') and _e.get('type')!='open':err('hand_op_not_open',(_e.get('line'),_e.get('date'),_e.get('type')))
+_skipl=set()
 # ---- 불통 기간 표 (data/overrides/suspended.json, 9회차 규칙 정리 2026-12-04, docs/research/audit9-override-rules-design.md D3)
 # 행 하나가 불통 한 기간(line, edges, from, to)이고 여기서 suspend 사건과 (to가 있으면) resume 사건으로 펼친다. 전에는 같은 사실을 events_fix.json의
 # suspend 행 + 「위와 같은 구간의 재개」 행 두 줄(464쌍)과, 원천 표의 이름으로 적어 생성기가 펼치던 옛 suspended.json 두 곳에 적었다.
@@ -99,7 +59,7 @@ for _x in ovr('suspended.json')['rows']:
 # 노선 단위 값은 첫 어림이다. 노선의 한 구간만 넘긴 이관(大阪メトロ中央線 2005 コスモスクエア–大阪港, 北総線 1988 小室–千葉ニュータウン中央)은
 # 노선 단위로는 그 구간과 상관없는 앞 개업에까지 걸린다. 그래서 아래 사건 재생에서 개업 사건이 연 칸을 처음 넘기는 이관을 만나면, 그 이관의 from 사업자를
 # 그 개업 사건의 사업자로 소급한다(결정 3-8a, 10회차 W5. 칸 범위는 재생 중의 member 범위라 컴파일과 같다). 끝내 어떤 이관도 넘기지 않은 개업(이관 전에 닫힌 칸)은 노선 단위 값 그대로다.
-# 예외는 events_fix.json의 사업자 행이다(손 행이 닿은 사건은 손 값이 이긴다): 뒤에 이관이 없는 노선, 이관 전에 닫혀 노선 단위 값이 틀리는 칸.
+# 예외는 손으로 사업자를 정한 사건(hand_op, 옛 events_fix.json의 사업자 행)이다(손 값이 이긴다): 뒤에 이관이 없는 노선, 이관 전에 닫혀 노선 단위 값이 틀리는 칸.
 # 손 행의 사업자가 규칙이 낸 값(소급 값, 없으면 노선 단위 값, 그것도 없으면 원본 값)과 같으면 쓰이지 않는 행이라 재생 뒤에 멈춘다(쌓임 방지, 예외 목록 없음).
 # 생성 중 컴파일에서는 사건 보정과 같은 범위(_skipl, 사업자가 아직 없는 경우)를 건너뛰고 쓰임 판정은 마지막 컴파일에서만 한다
 def _day0(d_):
@@ -109,9 +69,8 @@ _TRF=collections.defaultdict(list)
 for _e in events:
     if _e['type']=='transfer' and (_e.get('from') or {}).get('line') and _e['from'].get('operator'):_TRF[_e['from']['line']].append((_day0(_e.get('date')),_e['from']['operator']))
 _opr=0
-_EFOPRULE={}  # 손 행이 사업자를 정한 개업 사건 → 노선 단위 규칙 값(재생 뒤 쓰임 판정에 씀)
 for _e in events:
-    if _e['type']!='open' or id(_e) in _EFNEW:continue
+    if _e['type']!='open' or id(_e) in _EFOP:continue
     _c=[t_ for t_ in _TRF.get(_e.get('line'),()) if t_[0]>_day0(_e.get('date'))]
     _p=None
     if _c:
@@ -119,9 +78,6 @@ for _e in events:
         if len(_o)==1:_p=next(iter(_o))
         else:WARN['open_operator_ambiguous'].append((_e.get('line'),_e.get('date'),sorted(_o)))
     if _nopatch and (_e.get('line') in _skipl or _p not in ops):_p=None
-    if id(_e) in _EFOP:
-        _EFOPRULE[id(_e)]=_p
-        continue
     if _p and _p!=_e.get('operator'):_e['operator']=_p;_opr+=1
 print('개업 사건의 사업자를 다음 이관의 from으로',_opr)
 positions=load('positions')
@@ -411,7 +367,7 @@ for x_ in EDGE_INSERT:
     _,_,i_,pp_=insert_point(g_['coords'],(p_['lon'],p_['lat']),_oth_)
     # 행에 공식 km(a–node)가 있으면 그 값을 쓰고 추정 표시를 하지 않는다
     k_=kms[eid_];ka_=dround(k_*fr_) if x_.get('km') is None else dround(x_['km'])
-    new_=edge_insert_id(len(_EI_GEO)//2+1)
+    new_=edge_insert_id(x_)
     if new_ in edges:err('edge_insert_taken',new_);continue
     edges[new_]=dict(e_,id=new_,a=n_,b=e_['b']);e_['b']=n_
     kms[eid_]=ka_;kms[new_]=dround(k_-ka_)
@@ -557,7 +513,7 @@ def resolve(ev,specs,line,mode):
         m=re.match(r'^(n_[^.@]+)\.\.(n_[^.@]+)(?:@(\w+))?$',sp)
         if not m:err('bad_range',sp);continue
         a,b,alt=m.groups()
-        sl_=ev.get('_scope_line') or line if mode=='seed' else line
+        sl_=ev.get('scope_line') or line if mode=='seed' else line
         k=(sl_,ev.get('route'),mode,alt)
         S=scope_edges(sl_,ev.get('route'),mode,alt) if mode=='member' else _cache.setdefault(k,scope_edges(sl_,ev.get('route'),mode,alt))
         _late=(lambda e_:(lohi(_EDLATE[e_['id']])[0] or '0000')>(lohi(ev['date'])[1] or '9999')) if ev.get('type') in ('suspend','resume') and ev.get('date') else (lambda e_:False)
@@ -616,7 +572,7 @@ def _retro_open(x,fr,d):
         ev_=_OEV.get(id(a))
         if ev_ is None or id(ev_) in _OEVSET:continue
         _OEVSET[id(ev_)]=fr['operator']
-        if ev_.get('operator')==fr['operator'] or id(ev_) in _EFOP or id(ev_) in _EFNEW:continue
+        if ev_.get('operator')==fr['operator'] or id(ev_) in _EFOP:continue
         if _nopatch and fr['operator'] not in ops:continue
         if is_jr(ev_.get('operator'))!=is_jr(fr['operator']):err('open_operator_retro_jr',(ev_.get('line'),ev_.get('date'),ev_.get('operator'),fr['operator']))
         _RETRO.append((ev_.get('line'),ev_.get('date'),ev_.get('operator'),fr['operator'],d))
@@ -700,11 +656,6 @@ for ev in events:
     else:err('unknown_event',t)
 WARN['open_operator_retro']=_RETRO
 print('개업 사건의 사업자를 칸을 처음 넘기는 이관의 from으로 소급',len(_RETRO))
-# 손 행의 쓰임 판정(위 규칙): 손 행이 없었다면 낼 값(소급 값 > 노선 단위 값 > 원본 값)과 같으면 쓰이지 않는 행이다
-for _e in events:
-    if id(_e) not in _EFOP or _nopatch:continue
-    _pre,_row,_oth=_EFOP[id(_e)];_rv=_OEVSET.get(id(_e)) or _EFOPRULE.get(id(_e))
-    if _row['set']['operator']==(_rv or _pre):err('events_fix_unused' if not _rv and not _oth else 'events_fix_operator_rule',_row['why'][:80])
 # 같은 노선 안에서 사업자만 바뀌는 이관(사명 변경·합병: 京阪神急行電鉄→阪急電鉄 1973, 三重交通→三重電気鉄道→近鉄)은 그날 그 노선을 옛 사업자로 영업하던 칸 전부에 미친다.
 # 표의 구간 범위가 뒤에 닫힌 끝 칸(今津–今津（旧）, 西桑名（旧）–西桑名)을 빠뜨려 옛 사업자로 남은 행을 그날에서 갈라 새 사업자로 잇는다.
 # 그날 그 노선의 옛 사업자 이관이 모두 한 사업자로 갈 때만 (국철→JR 여러 회사처럼 갈래가 나뉘면 손대지 않음) (3회차 kinki_1-15·kinki_1-19, 8회차 W1b)

@@ -110,7 +110,7 @@ def prx_op(p):
 # 원천 표 사업자+이름), 노선은 「계열|노선 이름」, 계통은 「노선 열쇠|main 또는 첫 부품 번호」, 사업자는 회사 코드. 읽기는 내부 키에 들지 않아
 # 읽기를 고쳐도 공개 ID가 바뀌지 않는다 (10회차 결정 3-1, audit10-schema-design §6)
 IDS_PATH=os.path.join(ROOT,'data','ids','id_map.json')
-# 동결 전 공개 ID 개명(data/overrides/id_rename.json)은 이 표에 이미 들어 있다. 개명·합침 행은 감사(옛 ID 옮겨 보기)와 열람 전용 ID 재사용 막기에만 쓴다
+# 동결 전 공개 ID 개명(data/source/redirects/id_rename.json)은 이 표에 이미 들어 있다. 개명·합침 행은 감사(옛 ID 옮겨 보기)와 열람 전용 ID 재사용 막기에만 쓴다
 IDM=json.load(open(IDS_PATH,encoding='utf-8'))
 FAM=IDM['family'];FAM_OLD={v:k for k,v in FAM.items()}
 PRXN=HT['PRXN']
@@ -1902,8 +1902,9 @@ for x_,n_ in nodes.items():
 _SSE=collections.defaultdict(list)
 for st_ in ovr('stop_status.json'):
     if st_.get('to') and re.match(r'^\d{4}-\d\d-\d\d$',st_['to']):_SSE[st_['node']].append(st_['to'])
-# 컴파일이 사건 보정(events_fix.json)의 이관으로 만드는 노선(弘南 黒石線)도 노선 칸에 쓸 수 있다
-EF_LINES={l_ for f_ in ('events_fix.json','suspended.json') for l_ in re.findall(r'"line": "(l_[a-z0-9_]+)"',open(os.path.join(ROOT,'data','overrides',f_),encoding='utf-8').read())}
+# 손 사건(시드 동결 때 data/source/events/zz_hand.yaml로 흡수한 옛 events_fix.json)의 이관으로 생기는 노선(弘南 黒石線)과 불통 기간 표의 노선도 노선 칸에 쓸 수 있다
+_EFP=[os.path.join(ROOT,'data','source','events','zz_hand.yaml'),os.path.join(ROOT,'data','overrides','suspended.json')]
+EF_LINES={l_ for f_ in _EFP if os.path.exists(f_) for l_ in re.findall(r'"line": "(l_[a-z0-9_]+)"',open(f_,encoding='utf-8').read())}
 rn_stat=collections.Counter()
 # 노드별로 사람이 읽기를 확인한 옛 이름 표기(old_names_kana·old_names의 「노드|이름」 열쇠)
 _OLDK_BY_NODE=collections.defaultdict(list)
@@ -2480,6 +2481,11 @@ for a in aliases:_ali.setdefault(a['text'],a['id'])
 _svbad=[(sv['id'],ed.get('from'),pt_[0]) for sv in ovr('services.json') for ed in (sv['editions'] if 'editions' in sv else [{'parts':sv['parts']}]) for pt_ in ed['parts'] if not (len(pt_)>3 and pt_[3]) and pt_[0] not in _ali]
 if _svbad:raise SystemExit(f'운행 계통 정의 오류(노선 이름): {_svbad}')
 # ---- 쓰기
+# 시드 동결 (ARCHITECTURE §4.1·§4.2 4단계, tools/lib.py SEED_FORCE): 기본은 data/source를 다시 쓰지 않는다. 같은 생성 결과를 data/candidates/seed에 쓰고
+# 끝에서 data/source와의 차이를 data/candidates/seed_diff.json에 적는다(사람이 보고 data/source를 고친다). NORIORI_SEED_FORCE=1이면 동결 전처럼 data/source를 다시 쓴다
+import lib as _libw
+SEED_OUT=None if SEED_FORCE else os.path.join(CAND,'seed')
+if SEED_OUT:SRC=_libw.SRC=SEED_OUT
 if os.path.isdir(SRC):shutil.rmtree(SRC)
 fam=lambda x:'jr' if x=='jr' else 'private'
 dump('operators/operators.yaml',[{k:v for k,v in o.items()} for o in ops.values()],'사업자')
@@ -2635,3 +2641,24 @@ if not ONLY:
     trace_dump('gen_source',{'kana.json':[k for k in _kh if k in KANA.read ],'kana_est.json':[k for k in _ke if k in KANA.read ],
         'old_names.json':OLDNAMES0.read,'old_names_kana.json':OLDKANA0.read,'lines_kana.json':LINEKANA.read,'lines_ko.json':['|'.join(k) for k in LINEKO.read],
         'operators_ko.json':OPKO.read,'names_ko.json':NAMEKO.read})
+# ---- 후보 차이 (시드 동결 뒤 기본). 모듈마다 행 열쇠로 견줘 생성 결과에만 있는 행, data/source에만 있는 행(손 보정·사람이 고친 행 포함), 값이 다른 행을 적는다
+if SEED_OUT:
+    _DK={'operators':'id','groups':'id','edges':'id','nodes':'id','routes':'id','lines':'id','km':'edge','positions':'node','services':'id',
+         'names':('entity_type','id','lang','line','valid_from','valid_to'),'aliases':('entity_type','id','lang','text','kind')}
+    def _dkey(mod,x):
+        k_=_DK.get(mod)
+        if k_ is None:return json.dumps(x,ensure_ascii=False,sort_keys=True)
+        return '|'.join('' if x.get(f_) is None else str(x.get(f_)) for f_ in k_) if isinstance(k_,tuple) else str(x.get(k_))
+    _diff={};_tot=collections.Counter()
+    for _mod in sorted(os.listdir(SEED_OUT)):
+        if not os.path.isdir(os.path.join(SEED_OUT,_mod)):continue
+        _c={_dkey(_mod,x):x for x in _rows(os.path.join(SEED_OUT,_mod))}
+        _s={_dkey(_mod,x):x for x in _rows(os.path.join(_libw._SRC0,_mod))}
+        _add=sorted(set(_c)-set(_s));_only=sorted(set(_s)-set(_c));_chg=sorted(k_ for k_ in set(_c)&set(_s) if _c[k_]!=_s[k_])
+        _tot.update(candidate_only=len(_add),source_only=len(_only),changed=len(_chg))
+        _diff[_mod]=dict(candidate_only=len(_add),source_only=len(_only),changed=len(_chg),
+                         candidate_only_rows=[_c[k_] for k_ in _add[:200]],source_only_keys=_only[:200],changed_rows=[dict(source=_s[k_],candidate=_c[k_]) for k_ in _chg[:200]])
+    json.dump(dict(설명='시드 동결 뒤 gen_source.py의 후보 차이(생성 결과 data/candidates/seed ↔ data/source). source_only에는 동결 때 흡수한 손 보정 행과 사람이 고친 행이 함께 든다. '
+                   '사람이 보고 data/source를 직접 고친다(새 ID는 data/ids.lock 규칙, tools/check_ids.py)',total=dict(_tot),modules=_diff),
+              open(os.path.join(CAND,'seed_diff.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)
+    print('시드 동결: data/source는 그대로입니다. 후보 차이',dict(_tot),'→ data/candidates/seed_diff.json')

@@ -3,6 +3,7 @@
 import sys,os,re,json,gzip,hashlib,collections,math,heapq
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+seed_guard('gen_wiki.py')   # 시드 동결 뒤에는 data/source를 다시 쓰지 않는다 (tools/lib.py SEED_FORCE)
 from rules import FLOOR,ovr,dist_m,turn_limit,fuzzy_date
 import wparse as w
 import conn

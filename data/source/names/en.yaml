@@ -389,7 +389,7 @@
 - {"entity_type": "line", "id": "l_kamikochi_line", "lang": "en", "text": "Kamikochi Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_kamioka_line", "lang": "en", "text": "Kamioka Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_kamioka_line_kamioka", "lang": "en", "text": "Kamioka Line", "source": "rule"}
-- {"entity_type": "line", "id": "l_kamioka_railway_line", "lang": "en", "text": "Kamioka Railway Line", "source": "rule"}
+- {"entity_type": "line", "id": "l_kamioka_railway_line", "lang": "en", "text": "Kamioka Tramway", "source": "hand"}
 - {"entity_type": "line", "id": "l_kamiyamada_line", "lang": "en", "text": "Kamiyamada Line", "source": "wikidata"}
 - {"entity_type": "line", "id": "l_kammachi_line", "lang": "en", "text": "Kammachi Line", "source": "rule"}
 - {"entity_type": "line", "id": "l_kanagawa_line", "lang": "en", "text": "Kanagawa Line", "source": "rule"}
@@ -2248,7 +2248,7 @@
 - {"entity_type": "route", "id": "r_taisha_line_ichibata", "lang": "en", "text": "Kawato~Izumotaisha-Mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_kotohira_line", "lang": "en", "text": "Takamatsu-Chikko~Kotoden-Kotohira", "source": "rule"}
 - {"entity_type": "route", "id": "r_nagao_line", "lang": "en", "text": "Kawaramachi~Nagao", "source": "rule"}
-- {"entity_type": "route", "id": "r_nagao_line_kawaramachi_takamatsu_kotohira_hayashimichi", "lang": "en", "text": "Kawaramachi~Hayashimichi", "source": "rule"}
+- {"entity_type": "route", "id": "r_nagao_line_kawaramachi_takamatsu_kotohira_hayashimichi", "lang": "en", "text": "Kawaramachi~Kita-Higashiguchi", "source": "rule"}
 - {"entity_type": "route", "id": "r_shido_line", "lang": "en", "text": "Kawaramachi~Kotoden-Sido", "source": "rule"}
 - {"entity_type": "route", "id": "r_takahama_line", "lang": "en", "text": "Takahama~Matsuyama City", "source": "rule"}
 - {"entity_type": "route", "id": "r_yokogawara_line", "lang": "en", "text": "Matsuyama City~Yokogawara", "source": "rule"}

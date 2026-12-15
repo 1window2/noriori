@@ -8,7 +8,7 @@
 #   python3 -I tools/remap_edges.py --add      보정이 새로 가리키는 번호의 키만 지금 data/source/edges로 더함 (생성 전에)
 import collections,json,os,re,sys,glob,sqlite3
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-from lib import ROOT,load
+from lib import ROOT,load,seed_guard
 OV=os.path.join(ROOT,'data','overrides')
 KEYS=os.path.join(OV,'edge_keys.json')
 # 낱말 경계를 본다. 사진 파일 이름 「line_20210320」 안의 「e_202103」을 edge 번호로 읽지 않는다 (5회차 영어 이름 근거, 2026-11-25)
@@ -20,16 +20,17 @@ def files():
         if PAT.search(open(f,encoding='utf-8').read()):out.append(f)
     return out
 def ids_in(fs):return sorted({e for f in fs for e in PAT.findall(open(f,encoding='utf-8').read())})
-# 보정이 새로 만드는 edge(source_patch의 add 행)는 생성 결과에 없다. 번호를 옮기지 않는다
+# 손으로 더한 edge(시드 동결 때 data/source에 흡수한 옛 source_patch add 행)와 컴파일이 끼워 만드는 edge(edge_insert.json의 new_edge)는
+# 생성 결과에 없다. 번호를 옮기지 않는다
 def patch_added():
     out=set()
-    for f in glob.glob(os.path.join(OV,'source_patch','edges','*.yaml')):
-        for line in open(f,encoding='utf-8'):
-            if line.startswith('- '):
-                x=json.loads(line[2:])
-                if x.get('patch')=='add':out.add(x['id'])
+    hp=os.path.join(ROOT,'data','source','provenance','hand_rows.json')
+    if os.path.exists(hp):out|={x['key'] for x in json.load(open(hp,encoding='utf-8'))['rows'] if x['module']=='edges' and x['op']=='add'}
+    out|={x['new_edge'] for x in json.load(open(os.path.join(OV,'edge_insert.json'),encoding='utf-8'))['rows'] if x.get('new_edge')}
     return out
 fs=files();added=patch_added()
+# 생성 뒤 옮김(인자 없음)은 시드를 다시 만든 뒤에만 뜻이 있다. 시드 동결 뒤 edge 번호는 data/source에 고정된다
+if not ({'--init','--add'}&set(sys.argv)):seed_guard('remap_edges.py')
 if '--init' in sys.argv:
     db=sqlite3.connect(os.path.join(ROOT,'build','master.sqlite'))
     ed={i:(l,a,b) for i,a,b,l in db.execute('select id,from_node,to_node,seed_line from edge')}

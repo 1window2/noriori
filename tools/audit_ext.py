@@ -905,7 +905,7 @@ put('K69 노면전차 운행 계통이 노선 경계를 넘는 곳에 선로 연
 # ② 스위치백형 이어짐(두 노선이 같은 쪽으로 나가 역에서 방향을 바꿈)은 사용자 결정(2026-11-12)으로 이어짐이 맞다 → 확인 목록 (3회차 kinki_3-007)
 _GEO={}
 # 지리원 RailCL로 다시 그린 현행 칸(gsi.yaml)도 읽는다. 빠뜨리면 그 칸은 선형 없이 이웃 노드 좌표로 방향을 재어 각이 틀어진다 (11회차)
-for _f in ('n02.yaml','n02_legacy.yaml','gsi.yaml','n05.yaml'):
+for _f in ('n02.yaml','n02_legacy.yaml','gsi.yaml','n05.yaml','hand.yaml','gsi_experimental.yaml'):
     _p=os.path.join(ROOT,'data','source','geometry',_f)
     if os.path.exists(_p):
         for _l in open(_p,encoding='utf-8'):

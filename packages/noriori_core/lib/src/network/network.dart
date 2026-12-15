@@ -267,6 +267,42 @@ final class Network {
 
   /// 이 판의 선로에 있는 역인가.
   bool knowsNode(String node) => _nodes.contains(node);
+
+  /// 옛 ID → 그 ID의 redirect 행(split은 대상 차례대로 여럿).
+  late final Map<String, List<NetRedirect>> _redirects = () {
+    final out = <String, List<NetRedirect>>{};
+    for (final row in data.redirects) {
+      (out[row.oldId] ??= []).add(row);
+    }
+    return out;
+  }();
+
+  /// 판에 redirect가 하나라도 있는가. 없으면 해석은 ID를 그대로 쓴다.
+  bool get hasRedirects => _redirects.isNotEmpty;
+
+  /// 기록에 저장된 ID를 이 판의 ID로 옮겨 읽는다 (DESIGN §2.10 「redirect 규칙」, ARCHITECTURE §7.3 #2).
+  ///
+  /// 1:1 redirect는 사슬 끝까지 따라가고(여러 판을 건너뛴 갱신), split은 후보와 함께, 묘비는 그대로 알린다.
+  /// 순환은 빌드가 막지만 팩이 깨졌을 때 멈추지 않도록 [IdFate.cycle]로 끝낸다. 저장된 기록은 고치지 않는다.
+  IdResolution resolveId(String id) {
+    if (_redirects.isEmpty) return IdResolution(IdFate.same, id);
+    var current = id;
+    final seen = <String>{id};
+    while (true) {
+      final rows = _redirects[current];
+      if (rows == null || rows.isEmpty) {
+        return IdResolution(current == id ? IdFate.same : IdFate.moved, current);
+      }
+      final mode = rows.first.mode;
+      if (mode == RedirectMode.tombstone) return IdResolution(IdFate.tombstone, id);
+      if (mode == RedirectMode.split) {
+        return IdResolution(IdFate.split, id, candidates: [for (final row in rows) if (row.newId != null) row.newId!]);
+      }
+      final next = rows.first.newId;
+      if (next == null || !seen.add(next)) return IdResolution(IdFate.cycle, id);
+      current = next;
+    }
+  }
   late final Set<String> _nodes = {for (final edge in edges.values) ...[edge.from, edge.to]};
   final Map<String, List<String>> _lineRoutes = {};
   final Map<String, List<RouteHop>> _routeHops = {};

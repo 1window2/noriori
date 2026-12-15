@@ -42,6 +42,10 @@ _take_bound(_from_c6_names,globals(),('k_',))
 # 선언한 참조 열(tools/schema.py의 >표)이 가리키는 대상이 두 DB에 모두 있는지 한 번에 본다
 _m=sqlite3.connect(mp);_n=sqlite3.connect(np_)
 for b_ in schema.check_refs(_m,_n):err('schema_ref',b_)
+# redirect 표(id_redirect)의 규칙: 옛 ID는 은퇴(지금 판에 없음), 대상은 사슬 끝까지 지금 판에 있음, 순환 없음 (tools/redirects.py, DESIGN §2.10)
+import redirects as _redirects
+_act={k_:{r_[0] for t_ in v_ for r_ in _m.execute(f'select id from {t_}')} for k_,v_ in schema.ENTITY.items()}
+for c_,x_ in _redirects.problems(_redirects.load(),_act):err('id_redirect',(c_,x_))
 _m.close();_n.close()
 
 rep=dict(today=TODAY,operators=len(ops)-len(_op_unused),lines=len(lines),routes=len(routes),nodes=len(nodes),public_nodes=len(pub),edges=len(edges),events=len(events),attr=len(attr),route_stop=len(stops),route_link=len(links),hubs=len(hubs),junctions=len(junctions),archive=len(archive),

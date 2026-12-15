@@ -21,10 +21,9 @@
 | `rail.pmtiles`의 `edge` 레이어, `source/geometry/` | 선로 모양 | [원 자료의 조건](source/geometry/LICENSE.md) |
 | `source/geometry/n05.yaml`, `overrides/geometry/n05_fill.yaml`, `overrides/positions/n05_fill.yaml` (`rail.pmtiles`의 `edge` 레이어와 역 좌표에 포함) | N02와 OSM에 없는 폐선 구간의 선로 모양 | 国土数値情報 이용 조건 (非商用). CC BY 4.0 아님 |
 | `overrides/platforms/n05.yaml` (`master.sqlite`의 `platform`·`station_hub`·`station_platform` 표, `rail.pmtiles`의 `hubnode`·`platform`·`spoke` 레이어) | 환승역의 노선별 승강장 위치와 통합 노드 (DESIGN §7.5) | 国土数値情報 이용 조건 (非商用). `tools/dev/platforms.py`가 N05 역 점에서 고름 |
-| `overrides/source_patch/geometry/n05_refit.yaml`, `overrides/positions/research_29.yaml`(출처 n05인 행) | 좌표를 고친 옛 역에 닿는 선로 모양, 옛 역 좌표 | 国土数値情報 이용 조건 (非商用). `research_29.yaml`의 출처 wikidata 행은 CC0 |
-| `overrides/source_patch/geometry/nagao_old.yaml` | 長尾線 1951 전 옛 경로의 선로 모양 (N05 1950 판에서 잘라 냄) | 国土数値情報 이용 조건 (非商用) |
-| `overrides/source_patch/geometry/johoku_old.yaml`, `overrides/source_patch/positions/johoku_old.yaml` | 伊予鉄道 城北線 1969 전 옛 上一万 칸의 선로 모양과 정류장 위치. 국토지리원 1961~1969년 공중사진을 보고 손으로 읽은 좌표 | 사실 정보(좌표)로 CC BY-SA 4.0. 판독에 쓴 자료: 국토지리원 空中写真 (出典：国土地理院) |
-| `overrides/source_patch/geometry/tabata_2026-11-24.yaml` (`rail.pmtiles`의 `edge` 레이어) | 田端信号場 일대 山手貨物線·東北貨物線 3칸의 선로 모양 | 国土地理院コンテンツ利用規約 (CC BY 4.0 호환). 出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成 |
+| `source/geometry/n05.yaml` 가운데 흡수 기록(`source/provenance/hand_rows.json`)의 출처가 옛 `source_patch/geometry/n05_refit.yaml`·`nagao_old.yaml`인 행, `overrides/positions/research_29.yaml`(출처 n05인 행) | 좌표를 고친 옛 역에 닿는 선로 모양, 長尾線 1951 전 옛 경로의 선로 모양(N05 1950 판에서 잘라 냄), 옛 역 좌표 | 国土数値情報 이용 조건 (非商用). `research_29.yaml`의 출처 wikidata 행은 CC0 |
+| `source/geometry/hand.yaml`·`source/positions/zz_hand.yaml` 가운데 흡수 기록의 출처가 옛 `source_patch/geometry/johoku_old.yaml`·`source_patch/positions/johoku_old.yaml`인 행 | 伊予鉄道 城北線 1969 전 옛 上一万 칸의 선로 모양과 정류장 위치. 국토지리원 1961~1969년 공중사진을 보고 손으로 읽은 좌표 | 사실 정보(좌표)로 CC BY-SA 4.0. 판독에 쓴 자료: 국토지리원 空中写真 (出典：国土地理院) |
+| `source/geometry/gsi_experimental.yaml` (`rail.pmtiles`의 `edge` 레이어, 옛 `source_patch/geometry/tabata_2026-11-24.yaml`) | 田端信号場 일대 山手貨物線·東北貨物線 칸의 선로 모양 | 国土地理院コンテンツ利用規約 (CC BY 4.0 호환). 出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成 |
 | `source/geometry/gsi.yaml` (`rail.pmtiles`의 `edge` 레이어) | 전국 현행 구간 선로 모양 (국토지리원 최적화 벡터 타일 철도 중심선을 따라 다시 그림) | 国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。이 선형은 국토지리원이 만든 것이 아니다 |
 | `rail-osm.pmtiles`, `source/geometry/osm.yaml`, `overrides/osm_manual.json` | N02에 없는 선로 모양과 그 선에 맞춘 역 점 | [ODbL 1.0](source/geometry/LICENSE.md). © OpenStreetMap contributors. 역 이름과 연도는 사실 정보로 취급 |
 

@@ -203,8 +203,8 @@
 - {"edge": "e_000202", "km": 4.1, "source": "noritsubushi"}
 - {"edge": "e_000203", "km": 8.4, "source": "noritsubushi"}
 - {"edge": "e_000204", "km": 5.4, "source": "noritsubushi"}
-- {"edge": "e_000205", "km": 2.6, "source": "noritsubushi+wikipedia"}
-- {"edge": "e_000206", "km": 2.5, "source": "noritsubushi+wikipedia"}
+- {"edge": "e_000205", "km": 3.0, "source": "research_r5"}
+- {"edge": "e_000206", "km": 2.1, "source": "research_r5"}
 - {"edge": "e_000207", "km": 4.9, "source": "noritsubushi"}
 - {"edge": "e_000208", "km": 3.0, "source": "noritsubushi"}
 - {"edge": "e_000209", "km": 2.9, "source": "noritsubushi"}
@@ -460,8 +460,8 @@
 - {"edge": "e_000459", "km": 6.1, "source": "noritsubushi"}
 - {"edge": "e_000460", "km": 4.4, "source": "noritsubushi"}
 - {"edge": "e_000461", "km": 9.2, "source": "noritsubushi"}
-- {"edge": "e_000462", "km": 4.9, "source": "noritsubushi+wikipedia"}
-- {"edge": "e_000463", "km": 2.9, "source": "noritsubushi+wikipedia"}
+- {"edge": "e_000462", "km": 2.9, "source": "research_audit7"}
+- {"edge": "e_000463", "km": 4.9, "source": "research_audit7"}
 - {"edge": "e_000464", "km": 3.3, "source": "noritsubushi"}
 - {"edge": "e_000465", "km": 7.8, "source": "noritsubushi"}
 - {"edge": "e_000466", "km": 8.0, "source": "noritsubushi"}
@@ -719,7 +719,6 @@
 - {"edge": "e_000718", "km": 1.1, "source": "noritsubushi"}
 - {"edge": "e_000719", "km": 0.7, "source": "noritsubushi"}
 - {"edge": "e_000720", "km": 1.6, "source": "noritsubushi"}
-- {"edge": "e_000721", "km": 1.6, "source": "noritsubushi"}
 - {"edge": "e_000722", "km": 1.8, "source": "noritsubushi"}
 - {"edge": "e_000723", "km": 1.7, "source": "noritsubushi"}
 - {"edge": "e_000724", "km": 2.0, "source": "noritsubushi"}
@@ -953,7 +952,7 @@
 - {"edge": "e_000952", "km": 2.7, "source": "noritsubushi"}
 - {"edge": "e_000953", "km": 1.5, "source": "noritsubushi"}
 - {"edge": "e_000954", "km": 2.3, "source": "noritsubushi"}
-- {"edge": "e_000955", "km": 3.3, "source": "noritsubushi"}
+- {"edge": "e_000955", "km": 1.5, "source": "wikipedia:107352070"}
 - {"edge": "e_000956", "km": 1.3, "source": "noritsubushi"}
 - {"edge": "e_000957", "km": 0.8, "source": "noritsubushi"}
 - {"edge": "e_000958", "km": 0.9, "source": "noritsubushi"}
@@ -966,8 +965,8 @@
 - {"edge": "e_000965", "km": 6.0, "source": "noritsubushi"}
 - {"edge": "e_000966", "km": 4.3, "source": "noritsubushi"}
 - {"edge": "e_000967", "km": 4.0, "source": "noritsubushi"}
-- {"edge": "e_000968", "km": 4.9, "source": "noritsubushi+wikipedia"}
-- {"edge": "e_000969", "km": 4.5, "source": "noritsubushi+wikipedia"}
+- {"edge": "e_000968", "km": 4.7, "source": "research_audit8"}
+- {"edge": "e_000969", "km": 4.7, "source": "research_audit8"}
 - {"edge": "e_000970", "km": 0.5, "source": "noritsubushi+wikipedia"}
 - {"edge": "e_000971", "km": 4.8, "source": "wikipedia:111456828"}
 - {"edge": "e_000972", "km": 1.5, "source": "wikipedia:111456828"}
@@ -1312,7 +1311,7 @@
 - {"edge": "e_001311", "km": 5.4, "source": "wikipedia:111496700"}
 - {"edge": "e_001312", "km": 5.1, "source": "wikipedia:111496700"}
 - {"edge": "e_001313", "km": 2.5, "source": "wikipedia:111496700"}
-- {"edge": "e_001314", "km": 1.2, "source": "wikipedia:111496700"}
+- {"edge": "e_001314", "km": 3.0, "source": "research_audit7"}
 - {"edge": "e_001315", "km": 3.6, "source": "noritsubushi"}
 - {"edge": "e_001316", "km": 26.7, "source": "noritsubushi"}
 - {"edge": "e_001317", "km": 50.3, "source": "noritsubushi"}
@@ -2761,8 +2760,8 @@
 - {"edge": "e_002760", "km": 2.5, "source": "noritsubushi"}
 - {"edge": "e_002761", "km": 1.1, "source": "noritsubushi"}
 - {"edge": "e_002762", "km": 5.0, "source": "noritsubushi"}
-- {"edge": "e_002763", "km": 1.8, "source": "noritsubushi"}
-- {"edge": "e_002764", "km": 3.0, "source": "noritsubushi"}
+- {"edge": "e_002763", "km": 2.0, "source": "research_audit8"}
+- {"edge": "e_002764", "km": 2.8, "source": "research_audit8"}
 - {"edge": "e_002765", "km": 1.0, "source": "noritsubushi"}
 - {"edge": "e_002766", "km": 6.5, "source": "noritsubushi"}
 - {"edge": "e_002767", "km": 3.0, "source": "noritsubushi"}
@@ -3147,8 +3146,8 @@
 - {"edge": "e_003146", "km": 2.5, "source": "noritsubushi"}
 - {"edge": "e_003147", "km": 0.5, "source": "noritsubushi"}
 - {"edge": "e_003148", "km": 1.6, "source": "noritsubushi"}
-- {"edge": "e_003149", "km": 6.5, "source": "wikipedia:110863056"}
-- {"edge": "e_003150", "km": 5.7, "source": "wikipedia:110863056"}
+- {"edge": "e_003149", "km": 6.4, "source": "research_r6"}
+- {"edge": "e_003150", "km": 5.8, "source": "research_r6"}
 - {"edge": "e_003151", "km": 2.4, "source": "noritsubushi"}
 - {"edge": "e_003152", "km": 0.2, "source": "noritsubushi+wikipedia"}
 - {"edge": "e_003153", "km": 2.1, "source": "noritsubushi+wikipedia"}
@@ -5581,9 +5580,9 @@
 - {"edge": "e_005580", "km": 0.9, "source": "noritsubushi"}
 - {"edge": "e_005581", "km": 3.0, "source": "noritsubushi"}
 - {"edge": "e_005582", "km": 4.3, "source": "noritsubushi"}
-- {"edge": "e_005583", "km": 3.9, "source": "wikipedia:108995651"}
-- {"edge": "e_005584", "km": 3.8, "source": "wikipedia:108995651"}
-- {"edge": "e_005585", "km": 4.5, "source": "wikipedia:108995651"}
+- {"edge": "e_005583", "km": 6.0, "source": "wikipedia:108995651+n05"}
+- {"edge": "e_005584", "km": 1.9, "source": "wikipedia:108995651+n05"}
+- {"edge": "e_005585", "km": 4.3, "source": "wikipedia:108995651+n05"}
 - {"edge": "e_005586", "km": 2.9, "source": "noritsubushi"}
 - {"edge": "e_005587", "km": 2.1, "source": "noritsubushi"}
 - {"edge": "e_005588", "km": 3.2, "source": "noritsubushi"}
@@ -6225,8 +6224,8 @@
 - {"edge": "e_006224", "km": 5.7, "source": "noritsubushi"}
 - {"edge": "e_006225", "km": 4.1, "source": "noritsubushi"}
 - {"edge": "e_006226", "km": 6.3, "source": "noritsubushi"}
-- {"edge": "e_006227", "km": 8.0, "source": "noritsubushi+wikipedia"}
-- {"edge": "e_006228", "km": 7.9, "source": "noritsubushi+wikipedia"}
+- {"edge": "e_006227", "km": 6.0, "source": "research_r5"}
+- {"edge": "e_006228", "km": 9.9, "source": "research_r5"}
 - {"edge": "e_006229", "km": 4.4, "source": "noritsubushi"}
 - {"edge": "e_006230", "km": 2.8, "source": "noritsubushi"}
 - {"edge": "e_006231", "km": 1.8, "source": "noritsubushi"}
@@ -6263,8 +6262,8 @@
 - {"edge": "e_006262", "km": 3.5, "source": "noritsubushi"}
 - {"edge": "e_006263", "km": 3.2, "source": "noritsubushi"}
 - {"edge": "e_006264", "km": 6.6, "source": "noritsubushi"}
-- {"edge": "e_006265", "km": 3.1, "source": "noritsubushi+wikipedia"}
-- {"edge": "e_006266", "km": 3.1, "source": "noritsubushi+wikipedia"}
+- {"edge": "e_006265", "km": 1.3, "source": "n05_estimate"}
+- {"edge": "e_006266", "km": 4.9, "source": "n05_estimate"}
 - {"edge": "e_006267", "km": 2.7, "source": "noritsubushi"}
 - {"edge": "e_006268", "km": 2.5, "source": "noritsubushi"}
 - {"edge": "e_006269", "km": 3.8, "source": "noritsubushi"}

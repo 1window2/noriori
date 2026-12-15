@@ -1,0 +1,99 @@
+# 계통. 시드 동결 때 data/overrides(source_patch·events_fix)에서 흡수한 손 보정 행. 행마다 근거는 data/source/provenance/hand_rows.json
+- {"id": "r_seto_line_horikawa", "line": "l_seto_line", "role": "branch", "from": "n_horikawa_seto", "to": "n_owari_seto", "owned": true, "also": ["e_007577", "e_007578", "e_007579", "e_007580", "e_007581", "e_007582", "e_007583", "e_007584", "e_007585", "e_007586", "e_007587", "e_007588", "e_007589", "e_007590", "e_007591", "e_007592", "e_007593", "e_007594", "e_007595"]}
+- {"id": "r_nishio_line_minami_anjo_anjo", "line": "l_nishio_line", "role": "branch", "from": "n_minami_anjo", "to": "n_anjo_meitetsu", "owned": true}
+- {"id": "r_namboku_line_kita_osaka_kyuko_kaijo", "line": "l_namboku_line_kita_osaka_kyuko", "role": "branch", "from": "n_esaka_kita_osaka_kyuko", "to": "n_bankokuhaku_chuoguchi", "owned": true, "also": ["e_010396", "e_010397"], "hidden_stops": ["n_ryokuchi_koen"]}
+- {"id": "r_minami_line_matobacho", "line": "l_minami_line", "role": "branch", "from": "n_matobacho", "to": "n_hijiyamashita", "owned": true, "also": ["e_009962", "e_009963"]}
+- {"id": "r_kuroishi_line_konan", "line": "l_kuroishi_line_konan", "role": "main", "from": "n_kawabe", "to": "n_kuroishi_konan"}
+- {"id": "r_ohata_line_shimokita", "line": "l_ohata_line_shimokita", "role": "main", "from": "n_shimokita", "to": "n_ohata"}
+- {"id": "r_meguro_line_den_en_chofu_tamagawa_old", "line": "l_meguro_line", "role": "branch", "from": "n_den_en_chofu", "to": "n_tamagawa_tokyu_railways", "owned": true, "old": true}
+- {"id": "r_minomachi_line_gifu_yanagase_bairin_old", "line": "l_minomachi_line", "role": "branch", "from": "n_gifu_yanagase", "to": "n_bairin_meitetsu", "owned": true, "old": true}
+- {"id": "r_nikko_cable_line", "line": "l_nikko_cable_line", "role": "main", "from": "n_umagaeshi_nikko_cable", "to": "n_akechidaira"}
+- {"id": "r_akagi_tozan_railway", "line": "l_akagi_tozan_railway", "role": "main", "from": "n_riheijaya", "to": "n_akagi_sancho"}
+- {"id": "r_ikaho_cable_railway", "line": "l_ikaho_cable_railway", "role": "main", "from": "n_shin_ikaho", "to": "n_harunasan"}
+- {"id": "r_komagatake_cable_line", "line": "l_komagatake_cable_line", "role": "main", "from": "n_komagatake_noboriguchi", "to": "n_komagatake_chojo"}
+- {"id": "r_yashima_cable", "line": "l_yashima_cable", "role": "main", "from": "n_yashima_tozanguchi", "to": "n_yashima_sanjo"}
+- {"id": "r_sumitomo_metal_mining_kabu_railway", "line": "l_sumitomo_metal_mining_kabu_railway", "role": "main", "from": "n_sobiraki", "to": "n_hadeba"}
+- {"id": "r_akita_rinkai_railway_line", "line": "l_akita_rinkai_railway_line", "role": "main", "from": "n_akitako", "to": "n_akita_hakumae", "hidden_stops": ["n_akitako"]}
+- {"id": "r_nagoya_minato_line", "line": "l_nagoya_minato_line", "role": "main", "from": "n_sanno_signal", "to": "n_nagoya_kyujo_seimonmae"}
+- {"id": "r_hakata_rinko_line", "line": "l_hakata_rinko_line", "role": "main", "from": "n_kashii", "to": "n_fukuoka_boat_mae"}
+- {"id": "r_oji_keiben_railway", "line": "l_oji_keiben_railway", "role": "main", "from": "n_tomakomai_oji", "to": "n_daiyonhatsudensho_oji"}
+- {"id": "r_oji_keiben_railway_shikotsuko_branch", "line": "l_oji_keiben_railway", "role": "branch", "from": "n_bunkiten_oji", "to": "n_kohan_oji", "owned": true, "also": ["e_097109", "e_097110"]}
+- {"id": "r_matsudo_line_maebara_keisei_tsudanuma_old", "line": "l_matsudo_line", "role": "branch", "from": "n_maebara", "to": "n_keisei_tsudanuma", "owned": true, "old": true}
+- {"id": "r_kamaishi_line_ashigase_sennintoge_old", "line": "l_kamaishi_line", "role": "branch", "from": "n_ashigase", "to": "n_sennintoge", "owned": true, "old": true}
+- {"id": "r_echigo_line_sekiya_hakusan_old", "line": "l_echigo_line", "role": "branch", "from": "n_sekiya", "to": "n_hakusan_old", "owned": true, "old": true}
+- {"id": "r_echigo_line_hakusan_niigata_old", "line": "l_echigo_line", "role": "branch", "from": "n_hakusan", "to": "n_niigata_old", "owned": true, "old": true}
+- {"id": "r_nagoya_line_miyamado_kawaramachi_kintetsu_old", "line": "l_nagoya_line", "role": "branch", "from": "n_miyamado", "to": "n_kawaramachi_kintetsu", "owned": true, "old": true}
+- {"id": "r_nagoya_line_edobashi_shiratsuka_old", "line": "l_nagoya_line", "role": "branch", "from": "n_edobashi", "to": "n_shiratsuka", "owned": true, "old": true}
+- {"id": "r_ube_line_ube_shinkawa_iwahana_old", "line": "l_ube_line", "role": "branch", "from": "n_ube_shinkawa", "to": "n_iwahana", "owned": true, "old": true}
+- {"id": "r_tateyama_line_awasuno_tateyama_kari_old", "line": "l_tateyama_line", "role": "branch", "from": "n_awasuno", "to": "n_tateyama_kari", "owned": true, "old": true}
+- {"id": "r_sanin_main_line_saga_arashiyama_kameoka_old", "line": "l_sanin_main_line", "role": "branch", "from": "n_saga_arashiyama", "to": "n_kameoka", "owned": true, "old": true}
+- {"id": "r_tohoku_main_line_ottomo_noheji_old", "line": "l_tohoku_main_line", "role": "branch", "from": "n_ottomo", "to": "n_noheji", "owned": true, "old": true}
+- {"id": "r_tohoku_main_line_kuriyagawa_shibutami_old", "line": "l_tohoku_main_line", "role": "branch", "from": "n_kuriyagawa", "to": "n_shibutami", "owned": true, "old": true}
+- {"id": "r_tokyo_monorail_haneda_airport_line_seibijo_haneda_tokyo_monorail_old", "line": "l_tokyo_monorail_haneda_airport_line", "role": "branch", "from": "n_seibijo", "to": "n_haneda_tokyo_monorail", "owned": true, "old": true}
+- {"id": "r_keishin_line_misasagi_keihan_keihan_yamashina_old", "line": "l_keishin_line", "role": "branch", "from": "n_misasagi_keihan", "to": "n_keihan_yamashina", "owned": true, "old": true}
+- {"id": "r_kagoshima_main_line_yoshizuka_takeshita_old", "line": "l_kagoshima_main_line", "role": "branch", "from": "n_yoshizuka", "to": "n_takeshita", "owned": true, "old": true}
+- {"id": "r_wakayama_line_yoshinoguchi_kitauchi_old", "line": "l_wakayama_line", "role": "branch", "from": "n_yoshinoguchi", "to": "n_kitauchi", "owned": true, "old": true}
+- {"id": "r_enshu_railway_line_shin_hamamatsu_old_hachiman", "line": "l_enshu_railway_line", "role": "branch", "from": "n_shin_hamamatsu_old", "to": "n_hachiman", "owned": true, "also": ["e_010596"]}
+- {"id": "r_matsudo_line_maebara_shin_tsudanuma_old", "line": "l_matsudo_line", "role": "branch", "from": "n_maebara", "to": "n_shin_tsudanuma_old", "owned": true}
+- {"id": "r_seibuen_line_higashi_murayama_murayamachosuichi", "line": "l_seibuen_line", "role": "branch", "from": "n_higashi_murayama", "to": "n_murayamachosuichi", "owned": true}
+- {"id": "r_yunoyama_line_suwa_kintetsu_nakagawara_kintetsu", "line": "l_yunoyama_line", "role": "branch", "from": "n_suwa_kintetsu", "to": "n_nakagawara_kintetsu", "owned": true}
+- {"id": "r_utsube_line_suwa_kintetsu_akahori", "line": "l_utsube_line", "role": "branch", "from": "n_suwa_kintetsu", "to": "n_akahori", "owned": true}
+- {"id": "r_kyoto_line_fushimi_kintetsu_momoyamagoryo_mae", "line": "l_kyoto_line", "role": "branch", "from": "n_fushimi_kintetsu", "to": "n_momoyamagoryo_mae", "owned": true}
+- {"id": "r_wakayama_line_tainose_wakayamashi", "line": "l_wakayama_line", "role": "branch", "from": "n_tainose", "to": "n_kiwa_kisei_main", "owned": true}
+- {"id": "r_sanyo_main_line_sanyo_dentetsu_hyogo_nishidai_sanyo", "line": "l_sanyo_main_line_sanyo", "role": "branch", "from": "n_dentetsu_hyogo", "to": "n_nishidai_sanyo", "owned": true}
+- {"id": "r_matsushimaminamiokajima_line_chiyozakibashi_taishobashi", "line": "l_matsushimaminamiokajima_line", "role": "branch", "from": "n_chiyozakibashi", "to": "n_taishobashi", "owned": true}
+- {"id": "r_kitano_line_kitano_keifuku_kitano_hakubaicho", "line": "l_kitano_line", "role": "branch", "from": "n_kitano_keifuku", "to": "n_kitano_hakubaicho", "owned": true}
+- {"id": "r_hokusei_line_kuwana_kyobashi_nishi_kuwana", "line": "l_hokusei_line", "role": "branch", "from": "n_kuwana_kyobashi", "to": "n_nishi_kuwana_old", "owned": true}
+- {"id": "r_sangi_line_tomida_sangi_oyachi_sangi", "line": "l_sangi_line", "role": "branch", "from": "n_tomida_sangi", "to": "n_sangi_asake_signal", "owned": true}
+- {"id": "r_tokaido_main_line_zeze_hamaotsu", "line": "l_tokaido_main_line", "role": "branch", "from": "n_zeze", "to": "n_biwako_hamaotsu_kojaku", "owned": true, "extra": true, "stops_at_end": true}
+- {"id": "r_wakayama_line_tainose_wakayama", "line": "l_wakayama_line", "role": "branch", "from": "n_tainose", "to": "n_wakayama", "owned": true, "extra": true, "stops_at_end": true}
+- {"id": "r_chikuhi_line_hakata_old_chikuzenminoshima", "line": "l_chikuhi_line", "role": "branch", "from": "n_hakata_old", "to": "n_chikuzenminoshima", "owned": true}
+- {"id": "r_sotobo_line_soga_chiba_old", "line": "l_sotobo_line", "role": "branch", "from": "n_soga", "to": "n_chiba_old", "owned": true, "also": ["e_002553"], "old": true}
+- {"id": "r_mikawa_line_chiryu_connecting_line", "line": "l_mikawa_line", "role": "branch", "from": "n_mikawa_chiryu_meitetsu_mikawa_old", "to": "n_chiryu_signal", "owned": true, "extra": true}
+- {"id": "r_miike_railway_tamana_line", "line": "l_miike_railway_tamana_line", "role": "main", "from": "n_haramanda", "to": "n_hirai_miike"}
+- {"id": "r_senseki_line_sendai_underground_old", "line": "l_senseki_line", "role": "branch", "from": "n_sendai_senseki_underground", "to": "n_sendai_senseki_old", "owned": true, "old": true}
+- {"id": "r_keio_line_shinsen_shinjuku_sasazuka", "line": "l_keio_line", "role": "branch", "from": "n_shinjuku_keio_new_line", "to": "n_sasazuka", "owned": true, "extra": true}
+- {"id": "r_keio_line_shinjuku_sasazuka_old", "line": "l_keio_line", "role": "branch", "from": "n_shinjuku_keio", "to": "n_sasazuka", "owned": true, "old": true}
+- {"id": "r_shinetsu_main_line_niigata_old_sekiya", "line": "l_shinetsu_main_line", "role": "branch", "from": "n_niigata_old", "to": "n_sekiya", "owned": true, "also": ["e_091011", "e_002472"], "hidden_stops": ["n_hakusan"]}
+- {"id": "r_shima_line_freight", "line": "l_shima_line_freight", "role": "main", "from": "n_kashikojima", "to": "n_shinjuko"}
+- {"id": "r_nemuro_main_line_freight_tenneru", "line": "l_nemuro_main_line_freight", "role": "main", "from": "n_higashi_kushiro", "to": "n_tenneru"}
+- {"id": "r_nemuro_main_line_freight_hama_akkeshi", "line": "l_nemuro_main_line_freight", "role": "branch", "owned": true, "from": "n_akkeshi", "to": "n_hama_akkeshi"}
+- {"id": "r_hakodate_main_line_freight_hama_otaru", "line": "l_hakodate_main_line_freight", "role": "main", "from": "n_otaru_chikko", "to": "n_hama_otaru"}
+- {"id": "r_hakodate_main_line_freight_sapporo_shijo", "line": "l_hakodate_main_line_freight", "role": "branch", "owned": true, "from": "n_soen", "to": "n_sapporo_shijo"}
+- {"id": "r_hakodate_main_line_freight_asahikawa_omachi", "line": "l_hakodate_main_line_freight", "role": "branch", "owned": true, "from": "n_chikabumi", "to": "n_asahikawa_omachi"}
+- {"id": "r_muroran_main_line_freight_nishi_muroran", "line": "l_muroran_main_line_freight", "role": "main", "from": "n_muroran_old", "to": "n_nishi_muroran"}
+- {"id": "r_hachinohe_line_freight_minato_hachinohe", "line": "l_hachinohe_line_freight", "role": "main", "from": "n_hon_hachinohe", "to": "n_minato_hachinohe"}
+- {"id": "r_ishinomaki_line_freight_onagawako", "line": "l_ishinomaki_line_freight", "role": "main", "from": "n_onagawa_old", "to": "n_onagawako"}
+- {"id": "r_joban_line_freight_nakagawa_mito", "line": "l_joban_line_freight", "role": "main", "from": "n_mito", "to": "n_nakagawa_mito"}
+- {"id": "r_nanao_line_freight_nanaoko", "line": "l_nanao_line_freight", "role": "main", "from": "n_nanao", "to": "n_nanaoko"}
+- {"id": "r_kansai_main_line_freight_yokkaichiko", "line": "l_kansai_main_line_freight", "role": "main", "from": "n_yokkaichi", "to": "n_yokkaichiko"}
+- {"id": "r_tokaido_main_line_freight_hama_otsu_freight", "line": "l_tokaido_main_line_freight", "role": "main", "from": "n_zeze", "to": "n_hama_otsu_freight"}
+- {"id": "r_tokaido_main_line_freight_numazuko", "line": "l_tokaido_main_line_freight", "role": "branch", "owned": true, "from": "n_numazu", "to": "n_numazuko"}
+- {"id": "r_tokaido_main_line_freight_yamashita_futo", "line": "l_tokaido_main_line_freight", "role": "branch", "owned": true, "from": "n_yokohama_minato", "to": "n_yamashita_futo"}
+- {"id": "r_tokaido_main_line_freight_omote_takashima", "line": "l_tokaido_main_line_freight", "role": "branch", "owned": true, "from": "n_takashima_freight", "to": "n_omote_takashima"}
+- {"id": "r_tokaido_main_line_freight_yokohama_shijo_takashima", "line": "l_tokaido_main_line_freight", "role": "branch", "owned": true, "from": "n_takashima_freight", "to": "n_yokohama_shijo"}
+- {"id": "r_tokaido_main_line_freight_yokohama_shijo", "line": "l_tokaido_main_line_freight", "role": "branch", "owned": true, "from": "n_higashi_takashima", "to": "n_yokohama_shijo"}
+- {"id": "r_sanyo_main_line_freight_himeji_shijo", "line": "l_sanyo_main_line_freight", "role": "main", "from": "n_himeji", "to": "n_himeji_shijo"}
+- {"id": "r_sanyo_main_line_freight_hyogoko", "line": "l_sanyo_main_line_freight", "role": "branch", "owned": true, "from": "n_hyogo", "to": "n_hyogoko"}
+- {"id": "r_sanyo_main_line_freight_kobe_shijo", "line": "l_sanyo_main_line_freight", "role": "branch", "owned": true, "from": "n_shinkawa_hyogo", "to": "n_kobe_shijo"}
+- {"id": "r_kisei_main_line_freight_kumanoji", "line": "l_kisei_main_line_freight", "role": "main", "from": "n_shingu", "to": "n_kumanoji"}
+- {"id": "r_kisei_main_line_freight_yurauchi", "line": "l_kisei_main_line_freight", "role": "branch", "owned": true, "from": "n_kii_yura", "to": "n_yurauchi"}
+- {"id": "r_sanin_main_line_freight_magatako", "line": "l_sanin_main_line_freight", "role": "main", "from": "n_higashi_matsue", "to": "n_magatako"}
+- {"id": "r_sanin_main_line_freight_hamadako", "line": "l_sanin_main_line_freight", "role": "branch", "owned": true, "from": "n_nishi_hamada", "to": "n_hamadako"}
+- {"id": "r_yosan_line_freight_hama_tadotsu", "line": "l_yosan_line_freight", "role": "main", "from": "n_tadotsu", "to": "n_hama_tadotsu"}
+- {"id": "r_yosan_line_freight_sakaideko", "line": "l_yosan_line_freight", "role": "branch", "owned": true, "from": "n_sakaide", "to": "n_sakaideko"}
+- {"id": "r_kagoshima_main_line_freight_kurosakiko", "line": "l_kagoshima_main_line_freight", "role": "main", "from": "n_kurosaki", "to": "n_kurosakiko"}
+- {"id": "r_kagoshima_main_line_freight_kagoshimako", "line": "l_kagoshima_main_line_freight", "role": "branch", "owned": true, "from": "n_kagoshima", "to": "n_kagoshimako"}
+- {"id": "r_nippo_main_line_freight_oitako", "line": "l_nippo_main_line_freight", "role": "main", "from": "n_nishi_oita", "to": "n_oitako"}
+- {"id": "r_toyamako_line_freight_okuda_toyama", "line": "l_toyamako_line_freight", "role": "main", "from": "n_toyama", "to": "n_okuda_toyama"}
+- {"id": "r_toyamako_line_freight_toyamako", "line": "l_toyamako_line_freight", "role": "branch", "owned": true, "from": "n_hagiurashogakkomae", "to": "n_toyamako"}
+- {"id": "r_nambu_line_freight_kawasaki_kashi", "line": "l_nambu_line_freight", "role": "main", "from": "n_yako", "to": "n_kawasaki_kashi"}
+- {"id": "r_miyada_line_freight_sugamuta", "line": "l_miyada_line_freight", "role": "main", "from": "n_isomitsu", "to": "n_sugamuta"}
+- {"id": "r_hitahikosan_line_freight_daiichi_oto", "line": "l_hitahikosan_line_freight", "role": "main", "from": "n_buzen_kawasaki", "to": "n_daiichi_oto"}
+- {"id": "r_kobukuro_line_freight_ikisu", "line": "l_kobukuro_line_freight", "role": "main", "from": "n_kobukuro", "to": "n_ikisu"}
+- {"id": "r_aizawa_line", "line": "l_aizawa_line", "role": "main", "from": "n_kuzu_tobu", "to": "n_daisan_aizawa"}
+- {"id": "r_ogano_line", "line": "l_ogano_line", "role": "main", "from": "n_kamishiraishi", "to": "n_ogano"}
+- {"id": "r_tokaido_main_line_freight_amagasaki_shijo", "line": "l_tokaido_main_line_freight", "role": "branch", "owned": true, "from": "n_amagasaki", "to": "n_amagasaki_shijo"}
+- {"id": "r_taketoyo_line_freight_taketoyo_ko", "line": "l_taketoyo_line_freight", "role": "main", "from": "n_taketoyo", "to": "n_taketoyo_ko"}
+- {"id": "r_nemuro_main_line_freight_nemuro_ko", "line": "l_nemuro_main_line_freight", "role": "branch", "owned": true, "from": "n_nemuro", "to": "n_nemuro_ko"}
+- {"id": "r_tokaido_main_line_freight_umi_kanagawa", "line": "l_tokaido_main_line_freight", "role": "branch", "owned": true, "from": "n_higashi_kanagawa", "to": "n_umi_kanagawa"}

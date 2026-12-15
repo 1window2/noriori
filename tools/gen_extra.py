@@ -3,6 +3,7 @@
 import sys,os,re,json,csv,collections,math
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+seed_guard('gen_extra.py')   # 시드 동결 뒤에는 data/source를 다시 쓰지 않는다 (tools/lib.py SEED_FORCE)
 import ko,conn,unicodedata,en_rules
 ko.use_namuwiki()   # 한국어 표기에 나무위키·위키데이터 표를 쓴다 (tools/ko.py)
 from gen_en_names import line_name
@@ -325,9 +326,9 @@ if _un:raise SystemExit(f'archive_fix.json의 이름@노선 행에 맞는 열람
 def slug(i):return re.sub(r'_line$','',re.sub(r'^[a-z]+_','',i or ''))
 JA={r['id']:r['text'] for r in rows if r['lang']=='ja'}
 NEW={};taken=set();nokana=[]
-# 은퇴한 공개 ID(id_rename.json의 옛 ID: 개명·합침으로 redirect가 걸린 ID)는 다시 쓰지 않는다. 읽기 없는 역의 자리 ID나 겹침 접미사가
+# 은퇴한 공개 ID(동결 전 개명 표 data/source/redirects/id_rename.json의 옛 ID: 개명·합침으로 사라진 ID)는 다시 쓰지 않는다. 읽기 없는 역의 자리 ID나 겹침 접미사가
 # 옛 ID로 돌아가면(志度線 東田町이 中野町의 옛 자리 ID a_shido_kawaramachi_takamatsu_kotohira를 가져감) redirect가 다른 역을 가리킨다 (2026-11-17)
-taken|={r_['old'] for r_ in json.load(open(os.path.join(ROOT,'data','overrides','id_rename.json'),encoding='utf-8'))['rows'] if r_.get('old')}
+taken|={r_['old'] for r_ in json.load(open(os.path.join(ROOT,'data','source','redirects','id_rename.json'),encoding='utf-8'))['rows'] if r_.get('old')}
 # 읽기 근거가 없는 열람 전용 역(사람이 넣은 행)의 ID는 읽기 대신 자리로 정한다: a_<노선>_<앞 역>_<뒤 역> (앞뒤 역은 노드·열람 전용 ID에서 접두사를 뗀 영어 이름).
 # 같은 두 역 사이에 그런 역이 여럿이면 노선 방향 순서대로 second·third…를 붙인다(숫자·해시는 쓰지 않는다, DESIGN §2.10). 열람 전용 노선의 역은 그 열람 전용 노선 ID가 노선 자리다
 _ORD=['','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth']

@@ -107,7 +107,7 @@ Future<_Rig> _open() async {
   final outcome = await ColdStart(
     paths: StorePaths(dir),
     assets: _FileAssets(),
-    appBuild: 4,
+    appBuild: 6,
     connect: openDirect,
     interpreter: (db) async {
       network = Network(await NetworkReader(db).read());

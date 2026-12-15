@@ -5,6 +5,7 @@
 import sys,os,re,json,struct,zipfile,math,heapq,collections,gzip,sqlite3,glob,bisect
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+seed_guard('gen_geometry.py')   # 시드 동결 뒤에는 data/source를 다시 쓰지 않는다 (tools/lib.py SEED_FORCE)
 Z=os.path.join(IMP,'n02')
 
 def read_shp(z,shp,dbf,enc):
@@ -77,7 +78,8 @@ LICENSE='''# 선형의 이용 조건
 | `n05.yaml` | 国土数値情報 鉄道時系列データ (N05) 2024판. 폐선 구간 중 N02와 OSM에 없는 것만 | 国土数値情報 이용 조건 (非商用). CC BY 4.0 아님 |
 | `gsi.yaml` | 国土地理院最適化ベクトルタイル (optimal_bvmap-v1, z16) 鉄道中心線(RailCL), 2026-12-14 수집. 전국 현행 구간 가운데 대응이 맞은 것 | 国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0), 출처 표시 |
 | `osm.yaml` | OpenStreetMap | Open Database License (ODbL) 1.0 |
-| `data/overrides/source_patch/geometry/` 중 출처 `gsi` 행 | 国土地理院 ベクトルタイル 鉄道中心線 (experimental_railcl, 2026-11 수집) | 国土地理院コンテンツ利用規約 (CC BY 4.0 호환, 출처 표시) |
+| `gsi_experimental.yaml` | 国土地理院 ベクトルタイル 鉄道中心線 (experimental_railcl, 2026-11 수집)에서 손으로 뽑은 행(출처 `gsi`) | 国土地理院コンテンツ利用規約 (CC BY 4.0 호환, 출처 표시) |
+| `hand.yaml` | 사람이 지도·사진·문헌으로 확인해 그린 선형(출처 `hand`). 행마다 근거는 `data/source/provenance/hand_rows.json` | 사실 정보로 CC BY-SA 4.0. 판독에 쓴 자료의 조건은 그 근거 글 |
 
 N02 표시: 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。
 

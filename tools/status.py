@@ -133,15 +133,16 @@ for s_,c_,k_ in m.execute('select geometry_source,count(*),sum(km) from edge e j
 # 컴파일이 분기점을 끼워 나눈 칸(edge_insert)은 나누기 전 칸의 선형을 잘라 쓰므로 그 칸의 출처로 센다 (11회차 1차 전수 점검 보완 2)
 import lib as _lib
 _cur=[r_[0] for r_ in m.execute("select distinct edge_id from edge_attr where valid_to='ongoing'")]
-_src0={x_['id'] for x_ in _lib._rows(os.path.join(SRC,'edges'))}
+# 손 보정 칸: 시드 동결 때 data/source에 흡수한 옛 source_patch/edges 행(흡수 기록 data/source/provenance/hand_rows.json). 더한 칸은 원본 칸으로 세지 않는다
+_hand_e=[x_ for x_ in json.load(open(os.path.join(SRC,'provenance','hand_rows.json'),encoding='utf-8'))['rows'] if x_['module']=='edges' and x_.get('applied') is not False]
+_src0={x_['id'] for x_ in _lib._rows(os.path.join(SRC,'edges'))}-{x_['key'] for x_ in _hand_e if x_['op']=='add'}
 _gs={g_['edge']:g_.get('source') for g_ in load('geometry')}
 _ins={}
-_k=0
 for x_ in ovr('edge_insert.json')['rows']:
     if x_.get('merge'):continue
-    _k+=1;_ins['e_0966%02d'%_k]=x_['edge']
+    _ins[x_['new_edge']]=x_['edge']
 _zero={r_[0] for r_ in m.execute('select edge_id from edge_km where m=0')}
-_rep={x_['id'] for x_ in _lib._rows(os.path.join(ROOT,'data','overrides','source_patch','edges')) if x_.get('patch')=='replace'}
+_rep={x_['key'] for x_ in _hand_e if x_['op']=='replace'}
 _cn=collections.Counter()
 for e_ in _cur:_cn['ins' if e_ in _ins else 'zero' if e_ in _zero else ('rep' if e_ in _rep else 'src') if e_ in _src0 else 'patch']+=1
 _GS={'GSI':'지리원 RailCL','N02':'N02','gsi':'지리원 철도 중심선(손으로 확인한 보정 행)','N05':'N05','osm':'OSM (`rail-osm.pmtiles`)','hand':'손으로 확인한 경로'}

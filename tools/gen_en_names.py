@@ -10,7 +10,7 @@ ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
 from en_rules import hepburn,load_fix,fix_station,station_reading
 import en_rules
-from lib import HT,source_on,_rows,ROOT as _ROOT
+from lib import HT,source_on,_rows,seed_guard,ROOT as _ROOT
 
 # 운행 계통 영어 이름은 정의(services.json)의 en이다
 _sv=json.load(open(os.path.join(ROOT,'data','overrides','services.json'),encoding='utf-8'))
@@ -282,6 +282,7 @@ def main():
     print(sorted(stats.items()))
     print('못 만든 것',len(missing),missing[:40])
     if dry:return rows
+    seed_guard('gen_en_names.py')
     path=os.path.join(ROOT,'data','source','names','en.yaml')
     with open(path,'w',encoding='utf-8') as f:
         f.write('# 영어 이름\n')

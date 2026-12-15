@@ -1949,7 +1949,7 @@ put('K35a 한 줄 계통의 route_edge 순번이 경로 순서와 다름',rows,3
 put('K35b 1950 전에 끝난 분모 normal 칸',sorted({(e,ln(a['line_id']),a['valid_to']) for e,v in attr.items() for a in v if a['denominator_class']=='normal' and (a['valid_to_hi'] or '9999')<=BASE}),30)
 # 운휴 수록 기준(DESIGN §17)은 30일 안에 재개한 운휴를 넣지 않는 것이다. 재개 없이 폐지·이관으로 끝난 운휴는 영업의 끝이라 길이를 보지 않는다
 # 짧아도 남길 운휴(suspend 사건의 short_ok, compile과 같은 규칙: 津島口仮乗降場 앞뒤처럼 닿을 정차가 없는 날)는 뺀다
-_SHOK={(v_['line'],v_['date']) for v_ in _load_src('events')+[dict(x_.get('match') or {},**(x_.get('add') or x_.get('set') or {})) for x_ in OVR('events_fix.json')] if v_.get('short_ok') and v_.get('type')=='suspend'}|{(x_['line'],x_['from']) for x_ in OVR('suspended.json')['rows'] if x_.get('short_ok')}
+_SHOK={(v_['line'],v_['date']) for v_ in _load_src('events') if v_.get('short_ok') and v_.get('type')=='suspend'}|{(x_['line'],x_['from']) for x_ in OVR('suspended.json')['rows'] if x_.get('short_ok')}
 rows=[]
 for e,v in LR.items():
     for x,y in zip(v,v[1:]):
@@ -1992,7 +1992,7 @@ for rid,s in rstop.items():
         d=min(pdist(p,q) for q in pl if len(q)>1) if any(len(q)>1 for q in pl) else 0
         if d>.15:rows.append((round(d*1000),rid,nn(x),x))
 put('K37a 역 점이 그 계통 선형에서 150m 넘게 떨어짐',sorted(set(rows),reverse=True),30)
-# 근거로 확정한 역 km(km_confirmed)와 계통 누계 km가 다르면 구간 길이 보정이 빠진 것이다. km_confirmed는 추정 표시만 떼므로 값은 source_patch/km로 맞춰야 한다 (河和線 四海波 24.1/23.7, 7회차 2026-11-14)
+# 근거로 확정한 역 km(km_confirmed)와 계통 누계 km가 다르면 구간 길이 보정이 빠진 것이다. km_confirmed는 추정 표시만 떼므로 값은 data/source/km(옛 source_patch/km)으로 맞춰야 한다 (河和線 四海波 24.1/23.7, 7회차 2026-11-14)
 _KMC_=[x for x in OVR('km_confirmed.json')]
 rows=[]
 for x in _KMC_:
@@ -2826,13 +2826,13 @@ put('K171 병주 토막의 다음 역·끝 역이 그 기간 상대 노선에 �
 # 기준판 키와 사라져도 되는 사유는 tools/dev/regression/transfer_baseline.json에 둔다. 판을 올릴 때 사유를 채우고 기준판을 새로 쓴다(--write는 tools/dev/regression/transfer_baseline.py)
 _tbp=os.path.join(ROOT,'tools','dev','regression','transfer_baseline.json')
 rows=[]
-# 기준판은 추적 파일이라 없으면 멈춘다. 계통·노드 ID가 이 판에 없는 키는 개명 표(id_rename)로 옮겨 다시 보고, 그래도 없으면 「ID가 사라진 키」로 센다.
+# 기준판은 추적 파일이라 없으면 멈춘다. 계통·노드 ID가 이 판에 없는 키는 동결 전 개명 표(data/source/redirects/id_rename.json)로 옮겨 다시 보고, 그래도 없으면 「ID가 사라진 키」로 센다.
 # 전에는 ID가 없는 키를 조용히 건너뛰었다(n_shin_toyohashi_old 8키, 9회차 R4A-06)
 _tb=json.load(open(_tbp,encoding='utf-8'));_why=_tb.get('사유',{})
 _now={f'{r_[0]}|{r_[1]}|{r_[2]}' for r_ in m.execute("select l.route_id,s.node_id,l.other_line_id from route_link l join route_stop s on s.route_id=l.route_id and s.seq=l.seq")}
 _hpn={'|'.join(sorted(r_)) for r_ in m.execute('select node_a,node_b from hub_pair')}
 _rt=set(routes);_grpn=set(GRP)
-_ren172={x_['old']:x_['new'] for x_ in OVR('id_rename.json')['rows'] if x_.get('old') and x_.get('new')}
+_ren172={x_['old']:x_['new'] for x_ in json.load(open(os.path.join(ROOT,'data','source','redirects','id_rename.json'),encoding='utf-8'))['rows'] if x_.get('old') and x_.get('new')}
 def _mv172(i_):
     for _ in range(5):
         if i_ not in _ren172:break
@@ -3448,7 +3448,7 @@ for md_ in ('nodes','edges','lines','routes','operators'):
     try:_ok220|={x_['id'] for x_ in _load220(md_) if isinstance(x_,dict) and x_.get('id')}
     except Exception:pass
 # old·merge 열쇠 밑도 본다(moved.json old 270개는 있어야 하는 노드다). 개명·삭제 기록에 적힌 ID라고 통과시키지 않는다: 보정 행은 지금 ID를 가리켜야 한다.
-# source_patch의 yaml 행도 같은 눈으로 본다 (9회차 B2-09·O01)
+# (시드 동결 전에는 source_patch의 yaml 행도 봤다. 그 행은 data/source에 흡수돼 컴파일의 참조 검사가 본다)
 def _walk220(x_,o_,skip_=('why','note','src','source','evidence','설명','쓰는 곳','basis','from_id')):
     if isinstance(x_,str):
         for y_ in re.split(r'\||\.\.',x_):
@@ -3463,15 +3463,10 @@ _OVD=os.path.join(ROOT,'data','overrides')
 rows=[]
 for p_ in sorted(_glob.glob(os.path.join(_OVD,'*.json'))):
     f_=os.path.basename(p_)
-    # 개명·삭제 기록, ID 잠금 표, 위키 삽입 검토 기록(옛 ID를 남김)은 없는 ID를 적는 것이 일이다
-    if f_ in ('id_rename.json','removed.json','edge_keys.json','as_of.json','wiki_insert_reviewed.json','missing_reviewed.json','noritsubushi_map.json'):continue
+    # 삭제 기록, ID 잠금 표, 위키 삽입 검토 기록(옛 ID를 남김)은 없는 ID를 적는 것이 일이다(개명 기록은 data/source/redirects로 옮겼다)
+    if f_ in ('removed.json','edge_keys.json','as_of.json','wiki_insert_reviewed.json','missing_reviewed.json','noritsubushi_map.json'):continue
     o_=set();_walk220(json.load(open(p_,encoding='utf-8')),o_)
     rows+=[(f_,i_) for i_ in sorted(o_-_ok220)]
-from lib import _rows as _rows220
-for d_ in sorted(os.listdir(os.path.join(_OVD,'source_patch'))):
-    if not os.path.isdir(os.path.join(_OVD,'source_patch',d_)):continue
-    o_=set();_walk220(_rows220(os.path.join(_OVD,'source_patch',d_)),o_)
-    rows+=[('source_patch/'+d_,i_) for i_ in sorted(o_-_ok220)]
 put('K220 보정 파일이 가리키는 ID가 원본·DB·개명 표 어디에도 없음',rows,40)
 # K213 읽기가 있는 이름인데 한국어·영어에 한자·가나가 남음 (DB-07). K170은 출처가 ja_as_is인 행만 봐서 손으로 적은 행(node_fix의 黒田分岐 「黒田 분기점」)과
 # 그 노드 이름으로 만든 계통 이름(「宮古 분기점~黒田 분기점」)을 지나쳤다. 계통 이름은 「～」로 나눈 토막마다, 같은 일본어 이름의 노드에 읽기가 있는데 그 토막에 한자·가나가 남았는지 본다
@@ -3507,23 +3502,20 @@ if os.environ.get('NORIORI_GEN_RAN'):
         d_=json.load(open(os.path.join(_OVD,f_),encoding='utf-8'))
         rows+=[(f_,k_) for k_,v_ in d_.items() if k_ not in ('_','설명') and not k_.startswith('_근거') and k_ not in read_ and not (f_=='old_names_kana.json' and not v_.get('kana'))]
 put('K226 이름·읽기 손 표의 한 번도 읽히지 않은 열쇠(맞는 대상 없음: 행을 지우고 근거는 docs/research로)',rows,40)
-# K229 이름 보정 행(data/overrides/source_patch/names의 add·replace)이 이름 DB 어디에도 없음 (10회차 O02). 넣었다고 믿는 옛 이름·기간 이름이 컴파일 도중
-# 빠져도(정차 기간 밖·겹침·대상 없음) 알리는 곳이 없었다. 행의 (개체, 언어, 노선 한정, 기간)이 name·name_route에 그대로 있어야 한다. 이름을 싣지 않는
-# 숨은 대상(공개 노드가 아닌 노드, 숨은 화물선)은 뺀다. 확인 목록: 행마다 빠진 까닭을 보고 살리거나 지운다
+# K229 손 이름 행이 이름 DB 어디에도 없음 (10회차 O02). 넣었다고 믿는 옛 이름·기간 이름이 컴파일 도중 빠져도(정차 기간 밖·겹침·대상 없음) 알리는 곳이 없었다.
+# 시드 동결 전에는 data/overrides/source_patch/names의 add·replace 행을 봤고, 동결 뒤에는 그 행을 흡수한 기록(data/source/provenance/hand_rows.json의 names 행)을 본다.
+# 행의 (개체, 언어, 노선 한정, 기간)이 name·name_route에 그대로 있어야 한다. 이름을 싣지 않는 숨은 대상(공개 노드가 아닌 노드, 숨은 화물선)은 뺀다. 확인 목록
 import glob as _glob
 _NK={(t_,i_,l_,li_ or None,f_ or None,u_ or None) for t_,i_,l_,li_,f_,u_ in n.execute('select entity_type,entity_id,lang,line_id,valid_from,valid_to from name')}
 _NK|={(t_,i_,l_,li_ or None,f_ or None,u_ or None) for t_,i_,l_,li_,f_,u_ in n.execute('select entity_type,entity_id,lang,line_id,valid_from,valid_to from name_route')}
 _HIDL229={r_[0] for r_ in m.execute("select id from line where rule_class='hidden'")}
 rows=[]
-for f_ in sorted(_glob.glob(os.path.join(ROOT,'data','overrides','source_patch','names','*.yaml'))):
-    for l_ in open(f_,encoding='utf-8'):
-        if not l_.startswith('- '):continue
-        x_=json.loads(l_[2:])
-        if x_.get('patch') not in ('add','replace'):continue
-        if (x_['entity_type']=='node' and x_['id'] not in pub) or (x_['entity_type']=='line' and x_['id'] in _HIDL229):continue
-        if (x_['entity_type'],x_['id'],x_['lang'],x_.get('line') or None,x_.get('valid_from') or None,x_.get('valid_to') or None) not in _NK:
-            rows.append((x_['id'],x_['lang'],x_.get('text'),x_.get('line'),x_.get('valid_from'),x_.get('valid_to'),os.path.basename(f_)))
-put('K229 이름 보정 행(source_patch/names)이 이름 DB에 없음(쓰이지 않는 보정 행, 확인 목록)',rows,60,'warn')
+for x_ in json.load(open(os.path.join(ROOT,'data','source','provenance','hand_rows.json'),encoding='utf-8'))['rows']:
+    if x_['module']!='names' or x_['op'] not in ('add','replace') or x_.get('applied') is False:continue
+    t_,i_,l_,li_,f_,u_=[v_ or None for v_ in x_['key'].split('|')]
+    if (t_=='node' and i_ not in pub) or (t_=='line' and i_ in _HIDL229):continue
+    if (t_,i_,l_,li_,f_,u_) not in _NK:rows.append((i_,l_,li_,f_,u_,x_['origin']))
+put('K229 손 이름 행(시드 동결 때 흡수한 source_patch/names)이 이름 DB에 없음(쓰이지 않는 행, 확인 목록)',rows,60,'warn')
 # K230·K231 방위·新 머리 판정 표(data/overrides/en_prefix_split.json, 10회차 N06, 사용자 결정 2026-12-06). 머리 뒤가 지명인지는 기계 조건으로 정하지 않고
 # 이름마다 자료로 가린다. 이름 DB의 규칙 영어 행(노드·열람 전용, 출처 rule…)마다 en_rules의 역 이름 규칙을 그 일본어·읽기로 다시 돌려
 # ① 표에 없어 붙여 둔 머리 낱말(K230 경고: 뒤가 지명인지 가려 표에 행을 더할 것) ② 어느 규칙 이름도 찾지 않는 표 행(K231 오류: 죽은 행, 지울 것)을 센다.

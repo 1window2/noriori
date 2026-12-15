@@ -1,2 +1,0 @@
-# 노드 정체성 보정 (재설계 통합 int_identity 2026-11-08). 재생성으로 원본에 맞는 값이 생기면 지움
-- {"patch": "replace", "id": "n_ichida_meitetsu", "kind": "station", "group": "g_ichida", "pref": "23", "why": "豊川市内線 市田(愛知県): 飯田線 市田(長野県)와 이름이 같아 pref 20을 받음. 좌표(34.829,137.357)는 愛知県. group은 hub_split.json이 컴파일에서 뗀다"}

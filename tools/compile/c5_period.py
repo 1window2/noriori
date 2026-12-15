@@ -34,6 +34,9 @@ _take_bound(_from_c4_write,globals(),('a_', 'b_', 'f_', 'g', 'k_', 'l_', 't_', '
 # ---- 재설계 1단계 표 (docs/redesign.md §2.1) ----
 # 지금 값에서 옮겨 온 첫 판이고 근거는 다음 단계(N05 후보, 선로 연결, 정차 기간)에서 바꾼다. 앱은 아직 읽지 않는다
 t('pack_meta',['key','value'],schema.pack_meta(EDITION,AS_OF,FLOOR))
+# 동결 뒤 redirect (data/source/redirects/post_freeze.json → 팩 표 id_redirect). 규칙 검사는 다 쓴 DB로 컴파일 끝(c7_report)에서 한다
+import redirects as _redirects
+t('id_redirect',['old_id','kind','mode','new_id'],_redirects.table_rows(_redirects.load()))
 def _span(rows,f='valid_from',u='valid_to'):
     """행들의 가장 이른 시작 원문과 가장 늦은 끝 원문"""
     a_=min(rows,key=lambda r:lohi(r[f])[0]);b_=max(rows,key=lambda r:lohi(r[u])[1])

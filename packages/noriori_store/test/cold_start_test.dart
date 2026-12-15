@@ -878,8 +878,11 @@ void main() {
     final real = {for (final n in PackManifest.required) n: read(n)};
     assets = MemoryAssets(real, edition: 'real');
     // 실제 판은 자기를 읽을 수 있는 가장 낮은 앱 빌드를 적어 온다. 그보다 낮은 빌드로는 붙지 않는다
-    expect(await cold(appBuild: 1).run(), isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.pack));
-    final session = await ready(appBuild: 4);
+    // 최소 앱 빌드는 같은 빌드의 매니페스트 값이다. 팩 스키마를 올릴 때마다 손으로 고칠 숫자가 없다
+    final manifest = jsonDecode(File(p.join(build.path, 'manifest.json')).readAsStringSync()) as Map<String, dynamic>;
+    final minAppBuild = manifest['min_app_build'] as int;
+    expect(await cold(appBuild: minAppBuild - 1).run(), isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.pack));
+    final session = await ready(appBuild: minAppBuild);
     final summary = await PackReader(session.db).summary();
     // 기준값은 같은 빌드의 compile.py 보고다. 판이 바뀌어도 손으로 고칠 숫자가 없다
     final report = jsonDecode(File(p.join(build.path, 'report.json')).readAsStringSync()) as Map<String, dynamic>;
