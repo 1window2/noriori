@@ -133,6 +133,10 @@ TILE_KM={}   # 현행 칸 -> z14 타일에서 잰 길이(km). 회귀 대조(tile
 TILE_BACK={} # 「노드|칸」 -> z14 타일 선 끝 바늘 [지나친 길이 m, 벌어짐 m, 꺾인 각]. 회귀 대조(tileback)가 읽는다
 TILE_ST={}   # 역 점 노드 -> z14 타일 station 층 [경도, 위도, ja, ko, en] (타일 안쪽 점만, 버퍼 점 제외)
 TILE_STATION={}  # 노드가 둘 이상인 역 묶음 -> z14 대표 점 [대표 노드, 경도, 위도, ja]. 회귀 대조(tilestation)가 읽는다
+TILE_HUB={}  # 환승역 배치 -> z14 hubnode 점 (경위도, 파일)
+TILE_STF={}  # 역 점 노드 -> 그 점이 든 파일
+TILE_WALK=collections.defaultdict(list)  # (a, b, 파일) -> z14 walk 조각의 참 끝(타일 안쪽 끝) 경위도
+WALK_END={}  # 「a|b」 -> 두 끝 가운데 그 역 점에서 더 떨어진 거리(m). 회귀 대조가 읽을 수 있게 남긴다
 _tf=[os.path.join(BUILD,x) for x in ('rail.pmtiles','rail-osm.pmtiles')]
 if os.path.exists(_tf[0]):
     import pmtiles,mvt
@@ -140,13 +144,27 @@ if os.path.exists(_tf[0]):
         if not os.path.exists(p_):continue
         r_=pmtiles.Reader(p_);z_=r_.maxz
         for _,x_,y_,b_ in r_.tiles(z_):
-            dec_=mvt.decode(b_,want={'edge','station'})
+            dec_=mvt.decode(b_,want={'edge','station','walk','hubnode'})
             if dec_.get('station'):
                 sx_,sf_=dec_['station']
                 for gt_,pr_,ps_ in sf_:
                     if gt_!=1 or 'node' not in pr_:continue
                     for q_ in ps_:
-                        if 0<=q_[0]<sx_ and 0<=q_[1]<sx_:TILE_ST[pr_['node']]=[*mvt.to_lonlat(z_,x_,y_,sx_,*q_),pr_.get('ja'),pr_.get('ko'),pr_.get('en')]
+                        if 0<=q_[0]<sx_ and 0<=q_[1]<sx_:TILE_ST[pr_['node']]=[*mvt.to_lonlat(z_,x_,y_,sx_,*q_),pr_.get('ja'),pr_.get('ko'),pr_.get('en')];TILE_STF[pr_['node']]=os.path.basename(p_)
+            if dec_.get('hubnode'):
+                sx_,sf_=dec_['hubnode']
+                for gt_,pr_,ps_ in sf_:
+                    if gt_!=1 or 'sh' not in pr_:continue
+                    for q_ in ps_:
+                        if 0<=q_[0]<sx_ and 0<=q_[1]<sx_:TILE_HUB[pr_['sh']]=(mvt.to_lonlat(z_,x_,y_,sx_,*q_),os.path.basename(p_))
+            if dec_.get('walk'):
+                wx_,wf_=dec_['walk']
+                for gt_,pr_,ls_ in wf_:
+                    if gt_!=2:continue
+                    for l_ in ls_:
+                        for pc_ in mvt.clip_line(l_,wx_):
+                            for q_ in (pc_[0],pc_[-1]):
+                                if 0<q_[0]<wx_ and 0<q_[1]<wx_:TILE_WALK[(pr_['a'],pr_['b'],os.path.basename(p_))].append(mvt.to_lonlat(z_,x_,y_,wx_,*q_))
             lay_=dec_.get('edge')
             if not lay_:continue
             ext_,fs_=lay_
@@ -293,7 +311,25 @@ if os.path.exists(_tf[0]):
             bad_=[l_ for i_,l_ in enumerate(('ja','ko','en')) if TILE_ST[t_][2+i_]!=_LB.get(t_,{}).get(l_)]
             if bad_:F['station_rep'].append((g_,f"역 묶음 {g_} 대표 점 {t_} 이름표 {','.join(bad_)}가 오늘 이름과 다름: {[TILE_ST[t_][2+('ja','ko','en').index(l_)] for l_ in bad_]} ≠ {[_LB.get(t_,{}).get(l_) for l_ in bad_]}"))
         if len(tn_)>1:F['station_rep'].append((g_,f"역 묶음 {g_} z14 역 점이 {len(tn_)}개: {', '.join(sorted(tn_))}"))
-else:print('rail.pmtiles가 없어 타일 검사(tile·tile_len·tile_gap·tile_back·station_rep)를 건너뜁니다')
+    # 간접환승 선 끝 (11회차 핫픽스). walk 선(rail.pmtiles·rail-osm.pmtiles)의 두 끝은 그 역의 지도 표식 위에 있어야 한다: 환승역 배치(sh_)면 z14 hubnode 점,
+    # 아니면 그 역 묶음의 z14 station 점. 5 m 넘게 떨어지면 실패다(walk_end). OSM 선 위 역 점에 닿는 선이 rail.pmtiles에 있으면 OSM 좌표가 섞인 것이라 실패다(ODbL)
+    _WG=collections.defaultdict(list)
+    for n_,g_ in m.execute('select id,group_id from node_public'):_WG[g_].append(n_)
+    def _mark(k_):
+        if k_ in TILE_HUB:return TILE_HUB[k_]
+        for n_ in sorted(_WG.get(k_,())):
+            if n_ in TILE_ST:return (tuple(TILE_ST[n_][:2]),TILE_STF[n_])
+        return None
+    for (a_,b_,fn_),es_ in sorted(TILE_WALK.items()):
+        worst_=0.0
+        for k_ in (a_,b_):
+            mk_=_mark(k_)
+            if not mk_:F['walk_end'].append((k_,f"간접환승 선 {a_}–{b_} ({fn_}) 끝 {k_}의 지도 표식이 z14 타일에 없음"));continue
+            dd_=min(d(mk_[0],q_)*1000 for q_ in es_);worst_=max(worst_,dd_)
+            if dd_>5.0:F['walk_end'].append((k_,f"간접환승 선 {a_}–{b_} ({fn_}) 끝이 {k_} 표식에서 {dd_:.1f} m"))
+            if fn_=='rail.pmtiles' and mk_[1]!='rail.pmtiles':F['walk_end'].append((k_,f"간접환승 선 {a_}–{b_}이 rail.pmtiles에 있는데 끝 {k_} 표식은 {mk_[1]}(ODbL)"))
+        WALK_END[f'{a_}|{b_}']=round(worst_,1)
+else:print('rail.pmtiles가 없어 타일 검사(tile·tile_len·tile_gap·tile_back·station_rep·walk_end)를 건너뜁니다')
 # 예외
 exc=json.load(open(os.path.join(ROOT,'data','overrides','geometry_exceptions.json'),encoding='utf-8'))
 # 구간 예외의 키는 노선|앞 노드|뒤 노드다. edge 번호는 노선이 늘면 밀린다
@@ -326,7 +362,7 @@ for i,x in enumerate(exc):
     for c in x.get('checks',[]):allow[(x.get('edge') or x.get('node'),c)].add(i)
 fails=[]
 tot=collections.Counter()
-for c in ('license','nopos','none','ratio','end','gap','track','spike','detour','tile','tile_len','tile_gap','tile_back','station_rep'):
+for c in ('license','nopos','none','ratio','end','gap','track','spike','detour','tile','tile_len','tile_gap','tile_back','station_rep','walk_end'):
     seen=set()
     for t,s in F[c]:
         tot[c]+=1
@@ -339,9 +375,9 @@ closed=[e for e in edges if e not in cur]
 ck=sum(km.get(e) or 0 for e in closed)
 gk=sum(km.get(e) or 0 for e in closed if e in geo)
 src=collections.Counter(g['source'] for g in geo.values())
-rep=dict(current=len(cur),tile_edges=len(TILES),found=dict(tot),ratio_joined=[list(x) for x in F['ratio_joined']],failed=len(fails),exceptions=len(exc),closed=dict(edges=len(closed),km=round(ck,1),with_geometry=sum(1 for e in closed if e in geo),km_with_geometry=round(gk,1)),source=dict(src),fails=[list(x) for x in fails],tile_km=TILE_KM,tile_gap=TILE_GAP,tile_end=TILE_END,tile_back=TILE_BACK,tile_station=TILE_STATION)
+rep=dict(current=len(cur),tile_edges=len(TILES),found=dict(tot),ratio_joined=[list(x) for x in F['ratio_joined']],failed=len(fails),exceptions=len(exc),closed=dict(edges=len(closed),km=round(ck,1),with_geometry=sum(1 for e in closed if e in geo),km_with_geometry=round(gk,1)),source=dict(src),fails=[list(x) for x in fails],tile_km=TILE_KM,tile_gap=TILE_GAP,tile_end=TILE_END,tile_back=TILE_BACK,tile_station=TILE_STATION,walk_end=WALK_END)
 json.dump(rep,open(os.path.join(BUILD,'check_geometry.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=0)
-print('선형 검사',{k:v for k,v in rep.items() if k not in ('fails','tile_km','tile_gap','tile_end','tile_back','tile_station')})
+print('선형 검사',{k:v for k,v in rep.items() if k not in ('fails','tile_km','tile_gap','tile_end','tile_back','tile_station','walk_end')})
 for c,t,s in fails[:int(sys.argv[1]) if len(sys.argv)>1 else 40]:print(' ',c,t,s)
 for s in bad:print(' ',s)
 if fails or bad:

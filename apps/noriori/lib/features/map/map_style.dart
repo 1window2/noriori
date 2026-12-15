@@ -699,12 +699,13 @@ List<Map<String, Object>> _spokes(AppTokens tokens) => [
       },
     ];
 
-/// 간접 환승(徒歩連絡) 연결선. 서로 다른 역 점 사이를 주황 점선으로 잇는다 (§7.5, 사용자 결정 2026-11-08)
-List<Map<String, Object>> _walks(AppTokens tokens) => [
+/// 간접 환승(徒歩連絡) 연결선. 서로 다른 역 점 사이를 주황 점선으로 잇는다 (§7.5, 사용자 결정 2026-11-08).
+/// 끝이 OSM 선 위 역 점인 선은 rail-osm에 있다(ODbL 분리). 두 파일의 층은 모양과 필터가 같다
+List<Map<String, Object>> _walks(AppTokens tokens, [String source = 'rail', String suffix = '']) => [
       {
-        'id': walkLayer,
+        'id': '$walkLayer$suffix',
         'type': 'line',
-        'source': 'rail',
+        'source': source,
         'source-layer': 'walk',
         'minzoom': 11,
         'layout': {'line-cap': 'round'},
@@ -1102,6 +1103,7 @@ String railStyle({
         ],
         ..._spokes(tokens),
         ..._walks(tokens),
+        if (osmTiles != null) ..._walks(tokens, 'rail-osm', osmSuffix),
         ..._railLayers('rail', '', tokens),
         if (osmTiles != null) ..._railLayers('rail-osm', osmSuffix, tokens),
         ..._stationDots('rail', '', tokens),

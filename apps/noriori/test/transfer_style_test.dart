@@ -29,6 +29,22 @@ void main() {
     expect((walk['paint'] as Map)['line-dasharray'], isNotNull);
   });
 
+  test('OSM 선 위 역 점에 닿는 간접 환승 선(rail-osm)도 같은 모양으로 그린다 (ODbL 분리)', () {
+    final osm = [
+      for (final layer in (jsonDecode(railStyle(tiles: 'rail.pmtiles', osmTiles: 'rail-osm.pmtiles', tokens: AppTokens.light)) as Map)['layers'] as List)
+        layer as Map<String, Object?>,
+    ];
+    final plain = osm.firstWhere((layer) => layer['id'] == walkLayer);
+    final other = osm.firstWhere((layer) => layer['id'] == '$walkLayer$osmSuffix');
+    expect(other['source'], 'rail-osm');
+    expect(other['source-layer'], 'walk');
+    for (final key in ['type', 'minzoom', 'layout', 'paint']) {
+      expect(other[key], equals(plain[key]));
+    }
+    expect(osm.indexOf(other), lessThan(osm.indexWhere((layer) => layer['id'] == railLayer)));
+    expect(indexOf('$walkLayer$osmSuffix'), -1);
+  });
+
   test('통합 노드는 줌 제한 없이 역 점 위에 그린다', () {
     final hub = layers[indexOf(hubNodeLayer)];
     expect(hub.containsKey('minzoom'), isFalse);

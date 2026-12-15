@@ -372,6 +372,22 @@ def judge(c):
         r_=TS_.get(c['group']);q_=POS.get(c['node'])
         if not r_ or not q_ or r_[0]!=c['node'] or r_[3]!=c['ja']:return False
         return math.hypot((r_[1]-q_[1])*111320*math.cos(math.radians(q_[0])),(r_[2]-q_[0])*110570)<=c.get('m',50.0)
+    # 간접환승 선 끝(11회차 핫픽스): {a, b, m?}. z14 walk 선(rail.pmtiles·rail-osm.pmtiles) a–b의 두 끝이 그 역 지도 표식(hubnode 또는 역 묶음 점)에서 m(기본 5) m 안인가.
+    # 선형 검사 결과(check_geometry.json의 walk_end)를 읽는다. 결과가 없으면 판정 자료 없음
+    if k=='walkend':
+        p_=os.path.join(B,'check_geometry.json')
+        WE_=json.load(open(p_,encoding='utf-8')).get('walk_end') if os.path.exists(p_) else None
+        if not WE_:return None
+        v_=WE_.get(f"{c['a']}|{c['b']}")
+        return v_ is not None and v_<=c.get('m',5.0)
+    # 선 끝 L자 이음(11회차 핫픽스): {node, a, b, m?}. 그 두 노드 사이 칸의 그 노드 쪽 끝을 갈고리 다듬기로 자른 뒤 역 점까지 이은 길이가 m(기본 30) m 안인가(다듬지 않았으면 통과).
+    # 지도 점검(build/map_audit.json의 hook_trimmed)을 읽는다. 지도 점검이 없으면 판정 자료 없음
+    if k=='hookoff':
+        p_=os.path.join(B,'map_audit.json')
+        if not os.path.exists(p_):return None
+        es_={e_ for e_,a_,b_ in m.execute('select id,from_node,to_node from edge') if {a_,b_}=={c['a'],c['b']}}
+        if not es_:return False
+        return all(x_['offset_m']<=c.get('m',30.0) for x_ in json.load(open(p_,encoding='utf-8'))['hook_trimmed'] if x_['edge'] in es_ and x_['node']==c['node'])
     if k=='tilegap':
         p_=os.path.join(B,'check_geometry.json')
         TG_=json.load(open(p_,encoding='utf-8')).get('tile_gap') if os.path.exists(p_) else None
