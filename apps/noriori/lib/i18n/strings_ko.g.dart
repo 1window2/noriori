@@ -1085,8 +1085,8 @@ class Translations$data$ko {
 	/// ko: '모든 기록을 파일 하나로 내보내기'
 	String get exportBackupHint => '모든 기록을 파일 하나로 내보내기';
 
-	/// ko: '공유 전 확인: 백업 파일에는 메모·삭제한 기록·가져온 CSV 원문과 파일 이름·기기 식별자 포함'
-	String get exportBackupContains => '공유 전 확인: 백업 파일에는 메모·삭제한 기록·가져온 CSV 원문과 파일 이름·기기 식별자 포함';
+	/// ko: '공유 전 확인 · 백업 포함: 메모 · 삭제한 기록 · 가져온 CSV 원문과 파일 이름 · 기기 식별자'
+	String get exportBackupContains => '공유 전 확인 · 백업 포함: 메모 · 삭제한 기록 · 가져온 CSV 원문과 파일 이름 · 기기 식별자';
 
 	/// ko: '파일에서 복원'
 	String get restoreFile => '파일에서 복원';
@@ -2097,6 +2097,9 @@ class Translations$pack$ko {
 	/// ko: '연결 실패 · 네트워크 확인'
 	String get checkFailed => '연결 실패 · 네트워크 확인';
 
+	/// ko: '공개된 새 데이터 없음 · 현재 버전 유지'
+	String get noRelease => '공개된 새 데이터 없음 · 현재 버전 유지';
+
 	/// ko: '내려받기 취소함'
 	String get cancelled => '내려받기 취소함';
 
@@ -2936,7 +2939,7 @@ extension on Translations {
 			'data.exportFailed' => '내보내기 실패',
 			'data.exportBackup' => '백업 파일 내보내기',
 			'data.exportBackupHint' => '모든 기록을 파일 하나로 내보내기',
-			'data.exportBackupContains' => '공유 전 확인: 백업 파일에는 메모·삭제한 기록·가져온 CSV 원문과 파일 이름·기기 식별자 포함',
+			'data.exportBackupContains' => '공유 전 확인 · 백업 포함: 메모 · 삭제한 기록 · 가져온 CSV 원문과 파일 이름 · 기기 식별자',
 			'data.restoreFile' => '파일에서 복원',
 			'data.restoreFileHint' => '내보낸 백업 파일 선택',
 			'data.preview.title' => '병합 전 확인',
@@ -3317,6 +3320,7 @@ extension on Translations {
 			'pack.noSpace' => ({required Object size}) => '저장 공간 부족 · ${size} MB 필요',
 			'pack.failed' => '내려받기 실패 · 사용 중인 데이터는 그대로',
 			'pack.checkFailed' => '연결 실패 · 네트워크 확인',
+			'pack.noRelease' => '공개된 새 데이터 없음 · 현재 버전 유지',
 			'pack.cancelled' => '내려받기 취소함',
 			'pack.hint' => '누를 때만 내려받음 · 서명 확인 뒤 적용',
 			'pack.retry' => '다시 시도',

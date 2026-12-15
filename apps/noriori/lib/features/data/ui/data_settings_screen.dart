@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/backup_controller.dart';
 import '../controller/export_controller.dart';
@@ -56,6 +57,9 @@ class DataSettingsScreen extends ConsumerWidget {
     final state = ref.watch(backupControllerProvider);
     final controller = ref.read(backupControllerProvider.notifier);
     final t = context.t.data;
+    // 한국어판 안내 문단은 낱말 가운데서 줄이 바뀌지 않게 한다
+    final korean = TranslationProvider.of(context).locale == AppLocale.ko;
+    String notice(String text) => korean ? keepKoreanWords(text) : text;
     final folder = state.folder;
     final last = state.lastAt;
     // 내보내는 동안에는 세 단추를 끄고 누른 것에 돌림 표시를 둔다 (「지금 백업」과 같은 꼴)
@@ -111,16 +115,17 @@ class DataSettingsScreen extends ConsumerWidget {
               trailing: spinner(kind),
               onTap: () => _export(context, ref, kind),
             ),
-          // 내보낸 백업 파일을 남에게 보낼 수 있다. 무엇이 들어 있는지 적어 둔다 (보안 점검 S10)
+          // 내보낸 백업 파일을 남에게 보낼 수 있다. 무엇이 들어 있는지 적어 둔다 (보안 점검 S10).
+          // 왼쪽 선은 위아래 ListTile 글과 맞춘다(테마의 contentPadding)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+            padding: _tileTextPadding(context).copyWith(top: 4, bottom: 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 4,
               children: [
-                Text(t.exportBackupContains, style: Theme.of(context).textTheme.bodySmall),
+                Text(notice(t.exportBackupContains), style: Theme.of(context).textTheme.bodySmall),
                 // 남에게 보낼 파일은 기기 식별자·가져온 파일 이름이 없는 전체 CSV를 권한다 (보안 점검 S10)
-                Text(t.exportShareHint, style: Theme.of(context).textTheme.bodySmall),
+                Text(notice(t.exportShareHint), style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ),
@@ -211,3 +216,8 @@ class _ClosedCopiesSectionState extends ConsumerState<ClosedCopiesSection> {
     );
   }
 }
+
+/// ListTile 글의 좌우 여백. 테마에 없으면 ListTile 기본값(시작 16·끝 24, Material 3)이다
+EdgeInsets _tileTextPadding(BuildContext context) =>
+    (ListTileTheme.of(context).contentPadding ?? const EdgeInsetsDirectional.only(start: 16, end: 24))
+        .resolve(Directionality.of(context));

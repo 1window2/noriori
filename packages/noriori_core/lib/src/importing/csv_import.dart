@@ -209,7 +209,8 @@ final class CsvMatcher {
   bool _known(String name) => importStationKeys(name).any(names.nodes.containsKey);
 
   /// 수동 선택 화면이 먼저 보일 계통들 (DESIGN §10.2). 노선명이 가리키는 계통, 두 역이 함께 서는 계통,
-  /// 한 역이라도 서는 계통의 차례다. 이름이 맞는 것이 없으면 빈 목록이고 화면은 검색으로 고르게 한다.
+  /// 한 역이라도 서는 계통의 차례다. 노선명이 가리키는 계통끼리도 두 역이 서는 수, 파일의 회사가 맡았는가, 이름이 꼭 맞는가 차례로 줄 세운다.
+  /// 이름도 역도 맞는 것이 없으면 빈 목록이고 화면은 검색으로 고르게 한다.
   List<String> routeCandidates(CsvRide row) {
     final groups = network.data.nodeGroups;
     // 같은 역 묶음의 다른 노드에 서는 계통도 그 역의 계통이다 (DESIGN §2.8 B)
@@ -226,13 +227,32 @@ final class CsvMatcher {
         }.where(network.routes.containsKey).toSet();
     final from = routesNamed(row.from);
     final to = routesNamed(row.to);
-    final both = from.intersection(to);
+    final operators = _operatorIds(row.company);
+    // 같은 이름의 다른 회사 노선(「中央線」: JR 中央本線·오사카 메트로 中央線)은 두 역이 서는 계통, 회사가 맡은 계통 차례로 올린다
+    int stations(String id) => (from.contains(id) ? 1 : 0) + (to.contains(id) ? 1 : 0);
+    int company(String id) => operators.isNotEmpty && (_lineOperators[network.routes[id]!.lineId] ?? const {}).any(operators.contains) ? 1 : 0;
+    int compare(String a, String b, [int tierA = 0, int tierB = 0]) {
+      for (final order in [stations(b) - stations(a), company(b) - company(a), tierA - tierB]) {
+        if (order != 0) return order;
+      }
+      return _order(a, b);
+    }
+
+    final named = _routesOf(row.line)..sort((a, b) => compare(a.$1, b.$1, a.$2, b.$2));
     return {
-      for (final (id, _) in _routesOf(row.line)) id,
-      ...both.toList()..sort(_order),
-      ...from.union(to).difference(both).toList()..sort(_order),
+      for (final (id, _) in named) id,
+      ...from.union(to).toList()..sort(compare),
     }.toList();
   }
+
+  /// 계통의 노선을 맡은 적이 있는 회사들 (노선 ID → 회사 ID)
+  late final Map<String, Set<String>> _lineOperators = () {
+    final out = <String, Set<String>>{};
+    for (final attr in network.data.attrs) {
+      (out[attr.lineId] ??= {}).add(attr.operatorId);
+    }
+    return out;
+  }();
 
   /// 사용자가 고른 계통과 두 역으로 맞춘다 (수동 선택). 순환 방향과 이설 선로는 [match]처럼 파일의 거리로 고른다.
   /// 그 계통에서 두 역 사이를 갈 수 없으면 [MissReason.path]다.
@@ -456,15 +476,18 @@ final class CsvMatcher {
       stop.node == node &&
       (day == null ? !stop.period.ended : const {PeriodState.yes, PeriodState.maybe}.contains(stateOfPeriod(day, stop.period))));
 
+  /// 파일의 회사명이 가리키는 회사 ID들. 모르는 회사명은 빈 집합이다.
+  Set<String> _operatorIds(String company) => _companies[company] ??= {
+        for (final key in importStationKeys(company)) ...?names.operators[key],
+        // 노리츠부시의 폐선 회사명 「旧国鉄・JR各社」
+        if (company.contains('国鉄'))
+          for (final MapEntry(:key, :value) in names.operators.entries)
+            if (key.contains('国有鉄道') || key.startsWith('jr')) ...value,
+      };
+
   /// 그 구간을 그 회사가 맡았는가. 날짜를 모르면 그 노선에서 맡은 적이 있는지 본다. 모르는 회사명은 가리지 않는다.
   int _companyGap(String company, List<String> edges, String lineId, DateSpan? date) {
-    final ids = _companies[company] ??= {
-      for (final key in importStationKeys(company)) ...?names.operators[key],
-      // 노리츠부시의 폐선 회사명 「旧国鉄・JR各社」
-      if (company.contains('国鉄'))
-        for (final MapEntry(:key, :value) in names.operators.entries)
-          if (key.contains('国有鉄道') || key.startsWith('jr')) ...value,
-    };
+    final ids = _operatorIds(company);
     if (ids.isEmpty || edges.isEmpty) return 0;
     var hits = 0;
     for (final edge in edges) {

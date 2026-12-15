@@ -565,6 +565,67 @@ void main() {
       expect(matcher.routeCandidates(one('会社,없는선,없는역,없는역,1.0,0000-00-00')), isEmpty);
     });
 
+    test('같은 노선명의 다른 회사 계통은 두 역이 서는 계통과 파일의 회사가 맡은 계통이 먼저다', () {
+      NetAttr by(String edge, String line, String op) =>
+          NetAttr(edgeId: edge, lineId: line, operatorId: op, lineageId: 'lg-$line', carryoverGroup: 'c-$line', period: ongoing);
+      // 오사카 메트로 中央線(om: 本町-森ノ宮)과 JR 中央本線(jr: 東京-高尾), 같은 회사가 맡은 다른 中央線(jr2: 신주쿠-나고야)
+      final network = Network(NetworkData(
+        routes: [
+          route('om', 'osaka', 'main', 'hm', 'mn'),
+          route('jr', 'chuo', 'main', 'tk', 'tko'),
+          route('jr2', 'chuo2', 'main', 'sj', 'ng'),
+        ],
+        edges: const [
+          NetEdge(id: 'e1', n: 1, from: 'hm', to: 'mn', meters: 1000),
+          NetEdge(id: 'e2', n: 2, from: 'tk', to: 'tko', meters: 53100),
+          NetEdge(id: 'e3', n: 3, from: 'sj', to: 'ng', meters: 300000),
+        ],
+        routeEdges: const [
+          NetRouteEdge(routeId: 'om', seq: 0, edgeId: 'e1'),
+          NetRouteEdge(routeId: 'jr', seq: 0, edgeId: 'e2'),
+          NetRouteEdge(routeId: 'jr2', seq: 0, edgeId: 'e3'),
+        ],
+        stops: [
+          stop('om', 0, 'hm'),
+          stop('om', 1, 'mn'),
+          stop('jr', 0, 'tk'),
+          stop('jr', 1, 'tko'),
+          stop('jr2', 0, 'sj'),
+          stop('jr2', 1, 'ng'),
+        ],
+        attrs: [by('e1', 'osaka', 'osakametro'), by('e2', 'chuo', 'jreast'), by('e3', 'chuo2', 'jreast')],
+        lives: [life('e1'), life('e2'), life('e3')],
+        units: const [],
+        publicNodes: const {'hm', 'mn', 'tk', 'tko', 'sj', 'ng'},
+        nodeGroups: const {},
+      ));
+      final chuo = CsvMatcher(
+        network,
+        ImportNames(
+          // 이름이 꼭 맞는 계통은 오사카 메트로 쪽이다(가장 나쁜 경우)
+          routes: {importKey('中央線'): {'om'}},
+          lines: {importKey('中央線'): {'osaka', 'chuo', 'chuo2'}},
+          nodes: {
+            importKey('本町'): {'hm'},
+            importKey('森ノ宮'): {'mn'},
+            importKey('東京'): {'tk'},
+            importKey('高尾'): {'tko'},
+            importKey('新宿'): {'sj'},
+          },
+          operators: {importKey('JR東日本'): {'jreast'}, importKey('大阪市高速電気軌道'): {'osakametro'}},
+        ),
+      );
+      // 두 역이 다 서는 JR 中央本線이 맨 위다
+      expect(chuo.routeCandidates(one('JR東日本,中央線,東京,高尾,53.1,0000-00-00')), ['jr', 'jr2', 'om']);
+      // 두 역이 서는 계통이 없으면 파일의 회사가 맡은 계통이 이름이 꼭 맞는 계통보다 먼저다
+      expect(chuo.routeCandidates(one('JR東日本,中央線,없는역,없는역,1.0,0000-00-00')), ['jr', 'jr2', 'om']);
+      // 한 역만 서도 그 계통이 먼저다
+      expect(chuo.routeCandidates(one('JR東日本,中央線,新宿,없는역,1.0,0000-00-00')).first, 'jr2');
+      // 회사도 역도 가리지 못하면 이름이 꼭 맞는 계통이 먼저다
+      expect(chuo.routeCandidates(one('모르는회사,中央線,없는역,없는역,1.0,0000-00-00')).first, 'om');
+      expect(chuo.routeCandidates(one('大阪市高速電気軌道,中央線,本町,森ノ宮,1.0,0000-00-00')).first, 'om');
+    });
+
     test('수동 선택: 고른 계통과 두 역으로 맞추고 순환·이설은 파일의 거리로 고른다', () {
       expect(matcher.manual(one('会社,없는선,何か,何か,3.0,0000-00-00'), routeId: 'main', from: 'a', to: 'c'),
           isA<RowMatched>().having((m) => m.meters, 'meters', 3000));

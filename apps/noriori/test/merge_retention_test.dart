@@ -388,12 +388,24 @@ void main() {
         importedFilesProvider.overrideWith((ref) async => const {}),
       ]);
       expect(tester.takeException(), isNull);
-      final notice = find.text(t.data.exportBackupContains);
+      // 한국어판은 낱말 안에 폭 없는 이음표를 넣어 낱말 가운데서 줄이 바뀌지 않는다
+      String plain(String s) => s.replaceAll('\u2060', '').replaceAll('\u00A0', ' ');
+      final notice = find.byWidgetPredicate((w) => w is Text && w.data != null && plain(w.data!) == t.data.exportBackupContains);
       await tester.scrollUntilVisible(notice, 120, scrollable: find.byType(Scrollable).first);
       expect(notice, findsOneWidget);
+      final shown = tester.widget<Text>(notice).data!;
+      if (code == 'ko') {
+        // 「기기 식별자」는 낱말 사이에서만 끊기고, 가운뎃점은 앞 낱말에 붙어 줄머리에 오지 않는다
+        expect(shown, contains('기\u2060기 식\u2060별\u2060자'));
+        expect(shown, contains('메\u2060모\u00A0· '));
+      } else {
+        expect(shown, t.data.exportBackupContains);
+      }
       // 내보내기 세 줄 바로 아래다
       final export = find.text(t.data.exportFull);
       expect(tester.getTopLeft(notice).dy, greaterThan(tester.getTopLeft(export).dy));
+      // 왼쪽 선이 위아래 ListTile 글과 같다
+      expect(tester.getTopLeft(notice).dx, tester.getTopLeft(export).dx);
       expect(tester.takeException(), isNull);
     });
 

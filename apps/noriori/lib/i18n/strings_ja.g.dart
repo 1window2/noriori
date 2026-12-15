@@ -1005,6 +1005,7 @@ class _Translations$pack$ja implements Translations$pack$ko {
 	@override String noSpace({required Object size}) => '空き容量不足・${size} MB必要';
 	@override String get failed => 'ダウンロード失敗・使用中のデータはそのまま';
 	@override String get checkFailed => '接続失敗・ネットワークを確認';
+	@override String get noRelease => '公開中の新しいデータなし・現在のバージョンを維持';
 	@override String get cancelled => 'ダウンロードをキャンセル済';
 	@override String get hint => 'タップした時のみダウンロード・署名の確認後に適用';
 	@override String get retry => '再試行';
@@ -2018,6 +2019,7 @@ extension on TranslationsJa {
 			'pack.noSpace' => ({required Object size}) => '空き容量不足・${size} MB必要',
 			'pack.failed' => 'ダウンロード失敗・使用中のデータはそのまま',
 			'pack.checkFailed' => '接続失敗・ネットワークを確認',
+			'pack.noRelease' => '公開中の新しいデータなし・現在のバージョンを維持',
 			'pack.cancelled' => 'ダウンロードをキャンセル済',
 			'pack.hint' => 'タップした時のみダウンロード・署名の確認後に適用',
 			'pack.retry' => '再試行',

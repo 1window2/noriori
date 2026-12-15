@@ -894,6 +894,7 @@
     "noSpace": "Not enough storage. Needs $size MB",
     "failed": "Download failed. Current data unchanged",
     "checkFailed": "Couldn't connect. Check your network",
+    "noRelease": "No published update yet. Current version kept",
     "cancelled": "Download cancelled",
     "hint": "Downloads only when you tap. Applied after a signature check",
     "retry": "Try again",

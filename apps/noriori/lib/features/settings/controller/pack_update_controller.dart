@@ -83,7 +83,8 @@ final class PackStopped extends PackStep {
   final int bytes;
 }
 
-enum PackStopReason { signature, format, downgrade, needsApp, noSpace, failed, checkFailed, cancelled }
+/// [noRelease]: 받을 곳에 공개한 판이 아직 없다(매니페스트 HTTP 404). 실패가 아니라 지금 판을 그대로 쓴다는 안내다
+enum PackStopReason { signature, format, downgrade, needsApp, noSpace, failed, checkFailed, noRelease, cancelled }
 
 final packUpdateControllerProvider = NotifierProvider.autoDispose<PackUpdateController, PackStep>(PackUpdateController.new);
 
@@ -109,6 +110,7 @@ class PackUpdateController extends Notifier<PackStep> {
         PackRefused(reason: PackRefusal.signature, :final detail) => PackStopped(PackStopReason.signature, detail: detail),
         PackRefused(reason: PackRefusal.format, :final detail) => PackStopped(PackStopReason.format, detail: detail),
         PackRefused(reason: PackRefusal.downgrade, :final detail) => PackStopped(PackStopReason.downgrade, detail: detail),
+        PackNoRelease() => const PackStopped(PackStopReason.noRelease),
         PackCheckFailed(:final reason) => PackStopped(PackStopReason.checkFailed, detail: reason),
       };
     } on Object catch (error) {

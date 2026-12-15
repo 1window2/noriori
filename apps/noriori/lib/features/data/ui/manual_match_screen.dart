@@ -351,29 +351,38 @@ class _Bar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // 목록과 막대의 경계는 그림자만으로는 흐리다. 위에 1px 선을 긋는다(시뮬레이터 화면 점검 2026-12-16)
     return Material(
       elevation: 3,
-      child: SafeArea(
-        top: false,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 8,
-            children: [
-              Text(summary, style: theme.textTheme.bodyLarge),
-              if (blocked != null)
-                Row(
-                  spacing: 6,
-                  children: [
-                    Icon(Icons.block, size: 18, color: theme.colorScheme.error),
-                    Expanded(child: Text(blocked!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error))),
-                  ],
-                ),
-              FilledButton(onPressed: onConfirm, child: Text(context.t.importing.manualConfirm)),
-            ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Divider(height: 1),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  Text(summary, style: theme.textTheme.bodyLarge),
+                  if (blocked != null)
+                    Row(
+                      spacing: 6,
+                      children: [
+                        Icon(Icons.block, size: 18, color: theme.colorScheme.error),
+                        Expanded(
+                            child: Text(blocked!, style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.error))),
+                      ],
+                    ),
+                  FilledButton(onPressed: onConfirm, child: Text(context.t.importing.manualConfirm)),
+                ],
+              ),
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

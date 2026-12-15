@@ -1036,6 +1036,7 @@ class _Translations$pack$en implements Translations$pack$ko {
 	@override String noSpace({required Object size}) => 'Not enough storage. Needs ${size} MB';
 	@override String get failed => 'Download failed. Current data unchanged';
 	@override String get checkFailed => 'Couldn\'t connect. Check your network';
+	@override String get noRelease => 'No published update yet. Current version kept';
 	@override String get cancelled => 'Download cancelled';
 	@override String get hint => 'Downloads only when you tap. Applied after a signature check';
 	@override String get retry => 'Try again';
@@ -2049,6 +2050,7 @@ extension on TranslationsEn {
 			'pack.noSpace' => ({required Object size}) => 'Not enough storage. Needs ${size} MB',
 			'pack.failed' => 'Download failed. Current data unchanged',
 			'pack.checkFailed' => 'Couldn\'t connect. Check your network',
+			'pack.noRelease' => 'No published update yet. Current version kept',
 			'pack.cancelled' => 'Download cancelled',
 			'pack.hint' => 'Downloads only when you tap. Applied after a signature check',
 			'pack.retry' => 'Try again',

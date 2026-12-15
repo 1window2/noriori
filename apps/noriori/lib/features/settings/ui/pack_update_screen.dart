@@ -103,7 +103,7 @@ class _Body extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 8,
             children: [
-              Icon(reason == PackStopReason.cancelled ? Icons.info_outline : Icons.error_outline),
+              Icon(const {PackStopReason.cancelled, PackStopReason.noRelease}.contains(reason) ? Icons.info_outline : Icons.error_outline),
               Expanded(
                 child: Text(
                   switch (reason) {
@@ -114,6 +114,7 @@ class _Body extends ConsumerWidget {
                     PackStopReason.noSpace => t.noSpace(size: _mb(bytes)),
                     PackStopReason.failed => t.failed,
                     PackStopReason.checkFailed => t.checkFailed,
+                    PackStopReason.noRelease => t.noRelease,
                     PackStopReason.cancelled => t.cancelled,
                   },
                   style: text.bodyLarge,

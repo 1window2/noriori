@@ -1,6 +1,6 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:ui' show CheckedState;
+import 'dart:ui' show CheckedState, Tristate;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -235,6 +235,26 @@ void main() {
   });
 
   group('CSV 확인 화면 (DESIGN §10.2)', () {
+    testWidgets('승하차 스위치는 접근성 트리에서 한 노드로 제목·설명·켬 상태를 읽는다', (tester) async {
+      final handle = tester.ensureSemantics();
+      _narrow(tester, width: 800, height: 2400);
+      await tester.pumpWidget(_routerApp(_importOverrides(ImportReady('a.csv', _plan()))));
+      await tester.pumpAndSettle();
+      final t = AppLocale.ko.buildSync().importing;
+      // 켬 상태를 가진 노드는 하나이고 이름(제목·설명)도 그 노드에 있다. 이름 없는 스위치 노드가 따로 남으면 VoiceOver가 「0」으로 읽는다
+      final switches = find.semantics.byPredicate((n) => n.flagsCollection.isToggled != Tristate.none);
+      expect(switches, findsOne);
+      expect(
+        switches.evaluate().single,
+        isSemantics(label: '${t.alighted}\n${t.alightedHint}', hasToggledState: true, isToggled: false, hasTapAction: true),
+      );
+      await tester.tap(find.text(t.alighted));
+      await tester.pumpAndSettle();
+      expect(_readyOf(tester).alighted, isTrue);
+      expect(switches.evaluate().single, isSemantics(isToggled: true));
+      handle.dispose();
+    });
+
     testWidgets('구역과 건수: 중복 후보·지운 기록은 기본 끔, 있던 기록은 체크 없음, 승하차 스위치는 기본 끔', (tester) async {
       _narrow(tester, width: 800, height: 2400);
       await tester.pumpWidget(_routerApp(_importOverrides(ImportReady('a.csv', _plan()))));
@@ -571,12 +591,29 @@ void main() {
       (const PackRefused(PackRefusal.downgrade), '이전에 본 것보다 오래된 데이터 · 받지 않음'),
       (const PackNeedsAppUpdate('2027-09-01'), '새 데이터는 앱 업데이트 필요'),
       (const PackCheckFailed('SocketException'), '연결 실패 · 네트워크 확인'),
+      // 매니페스트 404(공개한 판 없음)는 네트워크 실패와 다르다
+      (const PackNoRelease(), '공개된 새 데이터 없음 · 현재 버전 유지'),
     ]) {
       testWidgets('확인 결과: $message', (tester) async {
         await tester.pumpWidget(_plainApp(const PackUpdateScreen(), overrides: overrides(_FakeDownloader(root, answer: answer))));
         await tester.tap(find.text('새 데이터 확인'));
         await tester.pumpAndSettle();
         expect(find.text(message), findsOneWidget);
+      });
+    }
+
+    for (final locale in AppLocale.values) {
+      testWidgets('매니페스트 404는 연결 실패가 아니라 공개 판 없음 안내다 (${locale.languageCode})', (tester) async {
+        LocaleSettings.setLocaleSync(locale);
+        addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+        final t = locale.buildSync().pack;
+        await tester.pumpWidget(_plainApp(const PackUpdateScreen(), overrides: overrides(_FakeDownloader(root, answer: const PackNoRelease()))));
+        await tester.tap(find.text(t.check));
+        await tester.pumpAndSettle();
+        expect(find.text(t.noRelease), findsOneWidget);
+        expect(find.text(t.checkFailed), findsNothing);
+        expect(find.byIcon(Icons.info_outline), findsOneWidget);
+        expect(find.text(t.details), findsNothing);
       });
     }
 
@@ -607,6 +644,7 @@ void main() {
           const PackRefused(PackRefusal.downgrade),
           const PackNeedsAppUpdate('x'),
           const PackCheckFailed('x'),
+          const PackNoRelease(),
           // 마지막은 받을 수 있는 판: 이어서 받기까지 그린다
           _offer(),
         ]) {
