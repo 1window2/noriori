@@ -19330,6 +19330,203 @@ null
 "node": "n_naebo",
 "ja": "苗穂",
 "basis": "11회차 1·2회 독립 전수 점검(2026-12-15) I1 苗穂: 지도 역 묶음 대표 점이 옛 환승역(hub_member)에 든 옛 노드 n_naebo_old(苗穂（旧）, 지금 노드에서 323 m)로 뽑혀 오늘 지도 z14 역 점의 node·이름표가 옛 것이었음. 대표 정렬 키를 지금 노드 → 환승역 → 사업자 순서 → ID로 고침(gen_tiles), 영구 감사 station_rep(check_geometry)"
+},
+{
+"id": "r11-hf-walk-korakuenmae",
+"round": 11,
+"cause": "r11-hf-W1",
+"kind": "walkend",
+"a": "g_korakuen_ryobi",
+"b": "g_korakuenmae",
+"basis": "11회차 핫픽스(2026-12-15) W1: 간접환승 선 g_korakuen_ryobi–g_korakuenmae 끝이 판 .29 z14에서 g_korakuenmae 표식(OSM 선 위 역 점, rail-osm)과 24.1 m 어긋남. gen_tiles가 ODbL 분리로 OSM 선 위 역 점 대신 노드 좌표를 쓰던 것: 끝이 OSM 선 위 역 점인 선은 그 점 그대로 rail-osm walk 층에 씀"
+},
+{
+"id": "r11-hf-walk-aga_ekimae",
+"round": 11,
+"cause": "r11-hf-W1",
+"kind": "walkend",
+"a": "g_aga_ekimae",
+"b": "g_akiaga",
+"basis": "11회차 핫픽스(2026-12-15) W1: 간접환승 선 g_aga_ekimae–g_akiaga 끝이 판 .29 z14에서 g_aga_ekimae 표식(OSM 선 위 역 점, rail-osm)과 20.5 m 어긋남. gen_tiles가 ODbL 분리로 OSM 선 위 역 점 대신 노드 좌표를 쓰던 것: 끝이 OSM 선 위 역 점인 선은 그 점 그대로 rail-osm walk 층에 씀"
+},
+{
+"id": "r11-hf-walk-kure_ekimae",
+"round": 11,
+"cause": "r11-hf-W1",
+"kind": "walkend",
+"a": "g_kure",
+"b": "g_kure_ekimae",
+"basis": "11회차 핫픽스(2026-12-15) W1: 간접환승 선 g_kure–g_kure_ekimae 끝이 판 .29 z14에서 g_kure_ekimae 표식(OSM 선 위 역 점, rail-osm)과 7.0 m 어긋남. gen_tiles가 ODbL 분리로 OSM 선 위 역 점 대신 노드 좌표를 쓰던 것: 끝이 OSM 선 위 역 점인 선은 그 점 그대로 rail-osm walk 층에 씀"
+},
+{
+"id": "r11-hf-walk-nikkokozaki",
+"round": 11,
+"cause": "r11-hf-W1",
+"kind": "walkend",
+"a": "g_kozaki",
+"b": "g_nikkokozaki",
+"basis": "11회차 핫픽스(2026-12-15) W1: 간접환승 선 g_kozaki–g_nikkokozaki 끝이 판 .29 z14에서 g_nikkokozaki 표식(OSM 선 위 역 점, rail-osm)과 44.4 m 어긋남. gen_tiles가 ODbL 분리로 OSM 선 위 역 점 대신 노드 좌표를 쓰던 것: 끝이 OSM 선 위 역 점인 선은 그 점 그대로 rail-osm walk 층에 씀"
+},
+{
+"id": "r11-hf-walk-sha_shakubetsu",
+"round": 11,
+"cause": "r11-hf-W1",
+"kind": "walkend",
+"a": "g_sha_shakubetsu",
+"b": "g_shakubetsu",
+"basis": "11회차 핫픽스(2026-12-15) W1: 간접환승 선 g_sha_shakubetsu–g_shakubetsu 끝이 판 .29 z14에서 g_sha_shakubetsu 표식(OSM 선 위 역 점, rail-osm)과 16.7 m 어긋남. gen_tiles가 ODbL 분리로 OSM 선 위 역 점 대신 노드 좌표를 쓰던 것: 끝이 OSM 선 위 역 점인 선은 그 점 그대로 rail-osm walk 층에 씀"
+},
+{
+"id": "r11-hf-walk-shinchoshiguchi",
+"round": 11,
+"cause": "r11-hf-W1",
+"kind": "walkend",
+"a": "g_choshiguchi",
+"b": "g_shinchoshiguchi",
+"basis": "11회차 핫픽스(2026-12-15) W1: 간접환승 선 g_choshiguchi–g_shinchoshiguchi 끝이 판 .29 z14에서 g_shinchoshiguchi 표식(OSM 선 위 역 점, rail-osm)과 82.7 m 어긋남. gen_tiles가 ODbL 분리로 OSM 선 위 역 점 대신 노드 좌표를 쓰던 것: 끝이 OSM 선 위 역 점인 선은 그 점 그대로 rail-osm walk 층에 씀"
+},
+{
+"id": "r11-hf-walk-shinagawa_ekimae",
+"round": 11,
+"cause": "r11-hf-W1",
+"kind": "walkend",
+"a": "g_shinagawa_ekimae",
+"b": "sh_n_shinagawa",
+"basis": "11회차 핫픽스(2026-12-15) W1: 간접환승 선 g_shinagawa_ekimae–sh_n_shinagawa 끝이 판 .29 z14에서 g_shinagawa_ekimae 표식(OSM 선 위 역 점, rail-osm)과 148.4 m 어긋남. gen_tiles가 ODbL 분리로 OSM 선 위 역 점 대신 노드 좌표를 쓰던 것: 끝이 OSM 선 위 역 점인 선은 그 점 그대로 rail-osm walk 층에 씀"
+},
+{
+"id": "r11-hf-walk-johoku_ota",
+"round": 11,
+"cause": "r11-hf-W1",
+"kind": "walkend",
+"a": "g_hitachi_ota",
+"b": "g_johoku_ota",
+"basis": "11회차 핫픽스(2026-12-15) W1: 간접환승 선 g_hitachi_ota–g_johoku_ota 끝이 판 .29 z14에서 g_johoku_ota 표식(OSM 선 위 역 점, rail-osm)과 103.4 m 어긋남. gen_tiles가 ODbL 분리로 OSM 선 위 역 점 대신 노드 좌표를 쓰던 것: 끝이 OSM 선 위 역 점인 선은 그 점 그대로 rail-osm walk 층에 씀"
+},
+{
+"id": "r11-hf-walk-shin_kuroi",
+"round": 11,
+"cause": "r11-hf-W1",
+"kind": "walkend",
+"a": "g_kuroi_shinetsu_main",
+"b": "g_shin_kuroi",
+"basis": "11회차 핫픽스(2026-12-15) W1: 간접환승 선 g_kuroi_shinetsu_main–g_shin_kuroi 끝이 판 .29 z14에서 g_shin_kuroi 표식(OSM 선 위 역 점, rail-osm)과 10.7 m 어긋남. gen_tiles가 ODbL 분리로 OSM 선 위 역 점 대신 노드 좌표를 쓰던 것: 끝이 OSM 선 위 역 점인 선은 그 점 그대로 rail-osm walk 층에 씀"
+},
+{
+"id": "r11-hf-walk-katamachi_katamachi",
+"round": 11,
+"cause": "r11-hf-W1",
+"kind": "walkend",
+"a": "g_katamachi_katamachi",
+"b": "g_katamachi_keihan_main",
+"basis": "11회차 핫픽스(2026-12-15) W1: 간접환승 선 g_katamachi_katamachi–g_katamachi_keihan_main 끝이 판 .29 z14에서 g_katamachi_katamachi 표식(OSM 선 위 역 점, rail-osm)과 11.6 m 어긋남. gen_tiles가 ODbL 분리로 OSM 선 위 역 점 대신 노드 좌표를 쓰던 것: 끝이 OSM 선 위 역 점인 선은 그 점 그대로 rail-osm walk 층에 씀"
+},
+{
+"id": "r11-hf-walk-fukubuguchi",
+"round": 11,
+"cause": "r11-hf-W1",
+"kind": "walkend",
+"a": "g_fukubuguchi",
+"b": "g_takefu_shin",
+"basis": "11회차 핫픽스(2026-12-15) W1: 간접환승 선 g_fukubuguchi–g_takefu_shin 끝이 판 .29 z14에서 g_fukubuguchi 표식(OSM 선 위 역 점, rail-osm)과 13.8 m 어긋남. gen_tiles가 ODbL 분리로 OSM 선 위 역 점 대신 노드 좌표를 쓰던 것: 끝이 OSM 선 위 역 점인 선은 그 점 그대로 rail-osm walk 층에 씀"
+},
+{
+"id": "r11-hf-walk-mino_meitetsu",
+"round": 11,
+"cause": "r11-hf-W1",
+"kind": "walkend",
+"a": "g_mino_meitetsu",
+"b": "g_minoshi",
+"basis": "11회차 핫픽스(2026-12-15) W1: 간접환승 선 g_mino_meitetsu–g_minoshi 끝이 판 .29 z14에서 g_mino_meitetsu 표식(OSM 선 위 역 점, rail-osm)과 7.9 m 어긋남. gen_tiles가 ODbL 분리로 OSM 선 위 역 점 대신 노드 좌표를 쓰던 것: 끝이 OSM 선 위 역 점인 선은 그 점 그대로 rail-osm walk 층에 씀"
+},
+{
+"id": "r11-hf-walk-numazu_ekimae",
+"round": 11,
+"cause": "r11-hf-W1",
+"kind": "walkend",
+"a": "g_numazu_ekimae",
+"b": "sh_n_numazu",
+"basis": "11회차 핫픽스(2026-12-15) W1: 간접환승 선 g_numazu_ekimae–sh_n_numazu 끝이 판 .29 z14에서 g_numazu_ekimae 표식(OSM 선 위 역 점, rail-osm)과 58.2 m 어긋남. gen_tiles가 ODbL 분리로 OSM 선 위 역 점 대신 노드 좌표를 쓰던 것: 끝이 OSM 선 위 역 점인 선은 그 점 그대로 rail-osm walk 층에 씀"
+},
+{
+"id": "r11-hf-hookoff-kishinosato_tamade",
+"round": 11,
+"cause": "r11-hf-H1",
+"kind": "hookoff",
+"node": "n_kishinosato_tamade",
+"a": "n_kishinosato_tamade",
+"b": "n_tezukayama",
+"basis": "11회차 핫픽스(2026-12-15) H1: 岸里玉出 칸 岸里玉出–帝塚山 끝의 25 m 넘는 바늘을 잘라 역 점까지 175.3 m를 수직으로 이어 90° 가짜 L자(판 .29). 먼 바늘 다듬기는 이음 30 m(HOOK_OFF) 안일 때만, 넘으면 원래 선형(岸里玉出·宮の陣은 노선별 승강장으로 나눔)"
+},
+{
+"id": "r11-hf-hookoff-wakayamashi_nankai",
+"round": 11,
+"cause": "r11-hf-H1",
+"kind": "hookoff",
+"node": "n_wakayamashi_nankai",
+"a": "n_wakayamashi_nankai",
+"b": "n_kitajima",
+"basis": "11회차 핫픽스(2026-12-15) H1: 和歌山市 칸 和歌山市–北島 끝의 25 m 넘는 바늘을 잘라 역 점까지 117.7 m를 수직으로 이어 90° 가짜 L자(판 .29). 먼 바늘 다듬기는 이음 30 m(HOOK_OFF) 안일 때만, 넘으면 원래 선형(岸里玉出·宮の陣은 노선별 승강장으로 나눔)"
+},
+{
+"id": "r11-hf-hookoff-akita_ekimae",
+"round": 11,
+"cause": "r11-hf-H1",
+"kind": "hookoff",
+"node": "n_akita_ekimae",
+"a": "n_akita_ekimae",
+"b": "n_koenmae_akita_city",
+"basis": "11회차 핫픽스(2026-12-15) H1: 秋田駅前 칸 秋田駅前–公園前 끝의 25 m 넘는 바늘을 잘라 역 점까지 103.9 m를 수직으로 이어 90° 가짜 L자(판 .29). 먼 바늘 다듬기는 이음 30 m(HOOK_OFF) 안일 때만, 넘으면 원래 선형(岸里玉出·宮の陣은 노선별 승강장으로 나눔)"
+},
+{
+"id": "r11-hf-hookoff-temmabashi",
+"round": 11,
+"cause": "r11-hf-H1",
+"kind": "hookoff",
+"node": "n_temmabashi",
+"a": "n_kushincho_1_chome",
+"b": "n_temmabashi",
+"basis": "11회차 핫픽스(2026-12-15) H1: 天満橋 칸 空心町一丁目–天満橋 끝의 25 m 넘는 바늘을 잘라 역 점까지 86.9 m를 수직으로 이어 90° 가짜 L자(판 .29). 먼 바늘 다듬기는 이음 30 m(HOOK_OFF) 안일 때만, 넘으면 원래 선형(岸里玉出·宮の陣은 노선별 승강장으로 나눔)"
+},
+{
+"id": "r11-hf-hookoff-himeji",
+"round": 11,
+"cause": "r11-hf-H1",
+"kind": "hookoff",
+"node": "n_himeji",
+"a": "n_kameyama_bantan",
+"b": "n_himeji",
+"basis": "11회차 핫픽스(2026-12-15) H1: 姫路 칸 亀山–姫路 끝의 25 m 넘는 바늘을 잘라 역 점까지 48.6 m를 수직으로 이어 90° 가짜 L자(판 .29). 먼 바늘 다듬기는 이음 30 m(HOOK_OFF) 안일 때만, 넘으면 원래 선형(岸里玉出·宮の陣은 노선별 승강장으로 나눔)"
+},
+{
+"id": "r11-hf-hookoff-hodogaya_idogaya",
+"round": 11,
+"cause": "r11-hf-H1",
+"kind": "hookoff",
+"node": "n_hodogaya_idogaya",
+"a": "n_nishikubocho",
+"b": "n_hodogaya_idogaya",
+"basis": "11회차 핫픽스(2026-12-15) H1: 保土ヶ谷駅 칸 西久保町–保土ヶ谷駅 끝의 25 m 넘는 바늘을 잘라 역 점까지 45.2 m를 수직으로 이어 90° 가짜 L자(판 .29). 먼 바늘 다듬기는 이음 30 m(HOOK_OFF) 안일 때만, 넘으면 원래 선형(岸里玉出·宮の陣은 노선별 승강장으로 나눔)"
+},
+{
+"id": "r11-hf-hookoff-ueno_hirokoji_toei",
+"round": 11,
+"cause": "r11-hf-H1",
+"kind": "hookoff",
+"node": "n_ueno_hirokoji_toei",
+"a": "n_ueno_hirokoji_toei",
+"b": "n_okachimachi_ekimae",
+"basis": "11회차 핫픽스(2026-12-15) H1: 上野広小路 칸 上野広小路–御徒町駅前 끝의 25 m 넘는 바늘을 잘라 역 점까지 44.9 m를 수직으로 이어 90° 가짜 L자(판 .29). 먼 바늘 다듬기는 이음 30 m(HOOK_OFF) 안일 때만, 넘으면 원래 선형(岸里玉出·宮の陣은 노선별 승강장으로 나눔)"
+},
+{
+"id": "r11-hf-hookoff-miyanojin",
+"round": 11,
+"cause": "r11-hf-H1",
+"kind": "hookoff",
+"node": "n_miyanojin",
+"a": "n_miyanojin",
+"b": "n_shogunbaimae",
+"basis": "11회차 핫픽스(2026-12-15) H1: 宮の陣 칸 宮の陣–将軍梅前 끝의 25 m 넘는 바늘을 잘라 역 점까지 31.3 m를 수직으로 이어 90° 가짜 L자(판 .29). 먼 바늘 다듬기는 이음 30 m(HOOK_OFF) 안일 때만, 넘으면 원래 선형(岸里玉出·宮の陣은 노선별 승강장으로 나눔)"
 }
 ]
 }

@@ -298,7 +298,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await _setVisible(map, '$stationNameLayer$suffix', _showNames && solo == null);
       await _setVisible(map, '$stationSoloNameLayer$suffix', _showNames && solo != null);
     }
-    for (final id in transferLayers) {
+    // 간접 환승선은 rail-osm에도 같은 층이 있다(끝이 OSM 선 위 역 점인 선)
+    for (final id in [...transferLayers, if (ref.read(osmTilesProvider) != null) '$walkLayer$osmSuffix']) {
       await _setFilter(
         map,
         id,
@@ -307,7 +308,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
           year: year,
           soloNodes: solo?.nodes,
           hubs: hubs,
-          walk: id == walkLayer,
+          walk: id.startsWith(walkLayer),
           names: id == hubNameLayer,
         ),
       );
