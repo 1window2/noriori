@@ -114,7 +114,15 @@ class DataSettingsScreen extends ConsumerWidget {
           // 내보낸 백업 파일을 남에게 보낼 수 있다. 무엇이 들어 있는지 적어 둔다 (보안 점검 S10)
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: Text(t.exportBackupContains, style: Theme.of(context).textTheme.bodySmall),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: 4,
+              children: [
+                Text(t.exportBackupContains, style: Theme.of(context).textTheme.bodySmall),
+                // 남에게 보낼 파일은 기기 식별자·가져온 파일 이름이 없는 전체 CSV를 권한다 (보안 점검 S10)
+                Text(t.exportShareHint, style: Theme.of(context).textTheme.bodySmall),
+              ],
+            ),
           ),
           const ImportedFilesSection(),
           ListTile(

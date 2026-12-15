@@ -114,6 +114,7 @@ class TranslationsJa with BaseTranslations<AppLocale, Translations> implements T
 		'沖縄',
 	];
 	@override late final _Translations$date$ja date = _Translations$date$ja._(_root);
+	@override late final _Translations$pack$ja pack = _Translations$pack$ja._(_root);
 }
 
 // Path: app
@@ -161,6 +162,12 @@ class _Translations$start$ja implements Translations$start$ko {
 	@override String get restoreAction => '復元する';
 	@override String get details => '詳細';
 	@override String errorCode({required Object code}) => 'コード ${code}';
+	@override String get rescue => '記録ファイルを書き出す';
+	@override String get rescueHint => '現在の記録を1ファイルで共有・別の端末や再インストール後に復元可能';
+	@override String get rescued => '記録ファイルを書き出し済';
+	@override String get rescuedRaw => 'バックアップ形式で読めず元のファイルで書き出し';
+	@override String get rescueNone => '書き出す記録ファイルなし';
+	@override String get rescueFailed => '記録ファイルの書き出し失敗';
 }
 
 // Path: map
@@ -508,7 +515,7 @@ class _Translations$data$ja implements Translations$data$ko {
 	@override String get exportFailed => '書き出し失敗';
 	@override String get exportBackup => 'バックアップを書き出す';
 	@override String get exportBackupHint => '全記録を1つのファイルに書き出し';
-	@override String get exportBackupContains => '共有前に確認: バックアップにはメモ・削除した記録・取り込んだCSVの原文・端末識別子を含む';
+	@override String get exportBackupContains => '共有前に確認: バックアップにはメモ・削除した記録・取り込んだCSVの原文とファイル名・端末識別子を含む';
 	@override String get restoreFile => 'ファイルから復元';
 	@override String get restoreFileHint => '書き出したバックアップを選択';
 	@override late final _Translations$data$preview$ja preview = _Translations$data$preview$ja._(_root);
@@ -531,6 +538,7 @@ class _Translations$data$ja implements Translations$data$ko {
 	@override String closedCopiesHint({required Object days}) => '閉じてから${days}日間保管';
 	@override String get salvageShort => '復旧';
 	@override String get exportShort => '書き出し';
+	@override String get exportShareHint => '他の人に送るときは「CSV書き出し (完全版)」がおすすめ';
 }
 
 // Path: importing
@@ -579,6 +587,43 @@ class _Translations$importing$ja implements Translations$importing$ko {
 	@override String get close => '閉じる';
 	@override String get undo => '元に戻す';
 	@override String fullHint({required Object count}) => 'noriori完全版・記録${count}件のうち未登録分のみ追加';
+	@override String get alighted => '両端の駅を乗降扱いに';
+	@override String get alightedHint => 'オフなら両端は通過として記録';
+	@override String get groupFresh => '新しい記録';
+	@override String get groupFreshHint => 'そのまま追加';
+	@override String get groupDuplicate => '重複の候補';
+	@override String get groupDuplicateHint => '同じ路線・区間・日付の記録あり・既定で除外';
+	@override String get groupMissed => '一致しなかった行';
+	@override String get groupMissedHint => 'タップで路線・駅を選択・そのままなら完乗率の対象外';
+	@override String get groupDeleted => '削除した記録';
+	@override String get groupDeletedHint => '選ぶと削除を解除・既定で除外';
+	@override String get groupExisting => 'すでにある記録';
+	@override String get groupExistingHint => '取り込み済の行・スキップ';
+	@override String duplicateOf({required Object what}) => '既存: ${what}';
+	@override String get manualBadge => '手動で選択';
+	@override String get manualClear => '選択を解除';
+	@override String get manualPick => '手動で選ぶ';
+	@override String get manualTitle => '路線・駅を選択';
+	@override String get manualOriginal => 'ファイルの原文';
+	@override String get missLine => '路線なし';
+	@override String get missStation => '駅なし';
+	@override String get missPath => '経路なし';
+	@override String get stepLine => '路線';
+	@override String get stepFrom => '乗車駅';
+	@override String get stepTo => '降車駅';
+	@override String get candidates => '候補';
+	@override String get searchHint => '路線名で検索';
+	@override String get noLines => '該当する路線なし';
+	@override String get allEras => '全期間の駅を表示';
+	@override String get allErasHint => '日付の誤りや現存しない駅の場合';
+	@override String get manualConfirm => 'この区間で';
+	@override String get manualNoPath => 'この路線ではつながらない区間';
+	@override String get manualNone => '区間が未選択';
+	@override String alightDone({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '記録${n}件を乗降扱いに変更済',
+	);
+	@override String get filesAlight => '両端を乗降に';
+	@override String get filesAlightNone => '変更する記録なし';
 }
 
 // Path: ticket
@@ -933,6 +978,39 @@ class _Translations$date$ja implements Translations$date$ko {
 	@override String month({required Object year, required Object month}) => '${year}.${month}';
 }
 
+// Path: pack
+class _Translations$pack$ja implements Translations$pack$ko {
+	_Translations$pack$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get inUse => '使用中';
+	@override String get check => '新しいデータを確認';
+	@override String get checking => '確認中';
+	@override String get upToDate => '最新のデータを使用中';
+	@override String available({required Object edition}) => '新しいデータ ${edition}';
+	@override String size({required Object size}) => 'ダウンロードサイズ ${size} MB';
+	@override String get download => 'ダウンロード';
+	@override String downloading({required Object percent}) => 'ダウンロード中 ${percent}%';
+	@override String get cancel => 'キャンセル';
+	@override String get verifying => '検証中';
+	@override String installed({required Object edition}) => '新しいデータの準備完了・${edition}';
+	@override String get installedHint => '次回起動時に自動で適用';
+	@override String get apply => '今すぐ適用';
+	@override String get refusedSignature => '署名を確認できず・ダウンロードせず';
+	@override String get refusedFormat => 'データ形式エラー・ダウンロードせず';
+	@override String get refusedDowngrade => '以前より古いデータ・ダウンロードせず';
+	@override String get needsApp => '新しいデータにはアプリの更新が必要';
+	@override String noSpace({required Object size}) => '空き容量不足・${size} MB必要';
+	@override String get failed => 'ダウンロード失敗・使用中のデータはそのまま';
+	@override String get checkFailed => '接続失敗・ネットワークを確認';
+	@override String get cancelled => 'ダウンロードをキャンセル済';
+	@override String get hint => 'タップした時のみダウンロード・署名の確認後に適用';
+	@override String get retry => '再試行';
+	@override String get details => '詳細';
+}
+
 // Path: record.status
 class _Translations$record$status$ja implements Translations$record$status$ko {
 	_Translations$record$status$ja._(this._root);
@@ -1259,6 +1337,12 @@ extension on TranslationsJa {
 			'start.restoreAction' => '復元する',
 			'start.details' => '詳細',
 			'start.errorCode' => ({required Object code}) => 'コード ${code}',
+			'start.rescue' => '記録ファイルを書き出す',
+			'start.rescueHint' => '現在の記録を1ファイルで共有・別の端末や再インストール後に復元可能',
+			'start.rescued' => '記録ファイルを書き出し済',
+			'start.rescuedRaw' => 'バックアップ形式で読めず元のファイルで書き出し',
+			'start.rescueNone' => '書き出す記録ファイルなし',
+			'start.rescueFailed' => '記録ファイルの書き出し失敗',
 			'map.soloOff' => '全路線を表示',
 			'map.add' => '記録',
 			'map.search' => '路線・駅を検索',
@@ -1553,7 +1637,7 @@ extension on TranslationsJa {
 			'data.exportFailed' => '書き出し失敗',
 			'data.exportBackup' => 'バックアップを書き出す',
 			'data.exportBackupHint' => '全記録を1つのファイルに書き出し',
-			'data.exportBackupContains' => '共有前に確認: バックアップにはメモ・削除した記録・取り込んだCSVの原文・端末識別子を含む',
+			'data.exportBackupContains' => '共有前に確認: バックアップにはメモ・削除した記録・取り込んだCSVの原文とファイル名・端末識別子を含む',
 			'data.restoreFile' => 'ファイルから復元',
 			'data.restoreFileHint' => '書き出したバックアップを選択',
 			'data.preview.title' => '統合前の確認',
@@ -1594,6 +1678,7 @@ extension on TranslationsJa {
 			'data.closedCopiesHint' => ({required Object days}) => '閉じてから${days}日間保管',
 			'data.salvageShort' => '復旧',
 			'data.exportShort' => '書き出し',
+			'data.exportShareHint' => '他の人に送るときは「CSV書き出し (完全版)」がおすすめ',
 			'importing.title' => '乗りつぶしオンラインから取り込む',
 			'importing.entryHint' => 'ダウンロードしたCSVを現在の記録に追加',
 			'importing.hint' => '乗りつぶしオンライン「登録した記録を編集する」画面下部のCSVを選択。コメント付きも可',
@@ -1621,6 +1706,41 @@ extension on TranslationsJa {
 			'importing.close' => '閉じる',
 			'importing.undo' => '元に戻す',
 			'importing.fullHint' => ({required Object count}) => 'noriori完全版・記録${count}件のうち未登録分のみ追加',
+			'importing.alighted' => '両端の駅を乗降扱いに',
+			'importing.alightedHint' => 'オフなら両端は通過として記録',
+			'importing.groupFresh' => '新しい記録',
+			'importing.groupFreshHint' => 'そのまま追加',
+			'importing.groupDuplicate' => '重複の候補',
+			'importing.groupDuplicateHint' => '同じ路線・区間・日付の記録あり・既定で除外',
+			'importing.groupMissed' => '一致しなかった行',
+			'importing.groupMissedHint' => 'タップで路線・駅を選択・そのままなら完乗率の対象外',
+			'importing.groupDeleted' => '削除した記録',
+			'importing.groupDeletedHint' => '選ぶと削除を解除・既定で除外',
+			'importing.groupExisting' => 'すでにある記録',
+			'importing.groupExistingHint' => '取り込み済の行・スキップ',
+			'importing.duplicateOf' => ({required Object what}) => '既存: ${what}',
+			'importing.manualBadge' => '手動で選択',
+			'importing.manualClear' => '選択を解除',
+			'importing.manualPick' => '手動で選ぶ',
+			'importing.manualTitle' => '路線・駅を選択',
+			'importing.manualOriginal' => 'ファイルの原文',
+			'importing.missLine' => '路線なし',
+			'importing.missStation' => '駅なし',
+			'importing.missPath' => '経路なし',
+			'importing.stepLine' => '路線',
+			'importing.stepFrom' => '乗車駅',
+			'importing.stepTo' => '降車駅',
+			'importing.candidates' => '候補',
+			'importing.searchHint' => '路線名で検索',
+			'importing.noLines' => '該当する路線なし',
+			'importing.allEras' => '全期間の駅を表示',
+			'importing.allErasHint' => '日付の誤りや現存しない駅の場合',
+			'importing.manualConfirm' => 'この区間で',
+			'importing.manualNoPath' => 'この路線ではつながらない区間',
+			'importing.manualNone' => '区間が未選択',
+			'importing.alightDone' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を乗降扱いに変更済', ), 
+			'importing.filesAlight' => '両端を乗降に',
+			'importing.filesAlightNone' => '変更する記録なし',
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
 			'ticket.undo' => '元に戻す',
@@ -1709,6 +1829,8 @@ extension on TranslationsJa {
 			'lineDetail.joinsTo' => ({required Object name}) => '${name} →',
 			'lineDetail.visitDated' => '訪問日を変更済',
 			'service.kind' => '運転系統',
+			_ => null,
+		} ?? switch (path) {
 			'service.none' => 'この日は運行していない運転系統',
 			'service.save' => '記録する',
 			'service.failed' => '記録できない区間・日付の確認が必要',
@@ -1751,8 +1873,6 @@ extension on TranslationsJa {
 			'remaining.entry' => 'おすすめを見る',
 			'remaining.shortest' => 'もうすぐ完乗',
 			'remaining.near' => '近く',
-			_ => null,
-		} ?? switch (path) {
 			'remaining.operators' => '事業者別',
 			'remaining.empty' => '未乗区間なし',
 			'remaining.nearDenied' => '位置情報を利用不可・設定で許可が必要',
@@ -1878,6 +1998,30 @@ extension on TranslationsJa {
 			'date.months.11' => '12',
 			'date.day' => ({required Object year, required Object month, required Object day}) => '${year}.${month}.${day}',
 			'date.month' => ({required Object year, required Object month}) => '${year}.${month}',
+			'pack.inUse' => '使用中',
+			'pack.check' => '新しいデータを確認',
+			'pack.checking' => '確認中',
+			'pack.upToDate' => '最新のデータを使用中',
+			'pack.available' => ({required Object edition}) => '新しいデータ ${edition}',
+			'pack.size' => ({required Object size}) => 'ダウンロードサイズ ${size} MB',
+			'pack.download' => 'ダウンロード',
+			'pack.downloading' => ({required Object percent}) => 'ダウンロード中 ${percent}%',
+			'pack.cancel' => 'キャンセル',
+			'pack.verifying' => '検証中',
+			'pack.installed' => ({required Object edition}) => '新しいデータの準備完了・${edition}',
+			'pack.installedHint' => '次回起動時に自動で適用',
+			'pack.apply' => '今すぐ適用',
+			'pack.refusedSignature' => '署名を確認できず・ダウンロードせず',
+			'pack.refusedFormat' => 'データ形式エラー・ダウンロードせず',
+			'pack.refusedDowngrade' => '以前より古いデータ・ダウンロードせず',
+			'pack.needsApp' => '新しいデータにはアプリの更新が必要',
+			'pack.noSpace' => ({required Object size}) => '空き容量不足・${size} MB必要',
+			'pack.failed' => 'ダウンロード失敗・使用中のデータはそのまま',
+			'pack.checkFailed' => '接続失敗・ネットワークを確認',
+			'pack.cancelled' => 'ダウンロードをキャンセル済',
+			'pack.hint' => 'タップした時のみダウンロード・署名の確認後に適用',
+			'pack.retry' => '再試行',
+			'pack.details' => '詳細',
 			_ => null,
 		};
 	}

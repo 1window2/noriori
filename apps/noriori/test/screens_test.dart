@@ -146,11 +146,18 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('a.csv'), findsOneWidget);
-      expect(find.text('노선을 찾지 못한 행 1건'), findsOneWidget);
+      // 구역 머리: 이름과 건수 (DESIGN §10.2)
+      expect(find.textContaining('노선을 찾지 못한 행'), findsWidgets);
+      expect(find.textContaining('삭제했던 기록'), findsOneWidget);
       expect(find.text('읽지 못한 행 1건'), findsOneWidget);
       expect(find.text('1.2 km'), findsOneWidget);
       expect(find.text('2건 가져오기'), findsOneWidget);
+      // 스위치는 양 끝 승하차다. 건수는 그대로다
       await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(find.text('2건 가져오기'), findsOneWidget);
+      // 지운 기록 구역의 체크(세 상태 체크 가운데 마지막)를 켜야 넣는다
+      await tester.tap(find.byWidgetPredicate((w) => w is Checkbox && w.tristate).last);
       await tester.pumpAndSettle();
       expect(find.text('3건 가져오기'), findsOneWidget);
     });

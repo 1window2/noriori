@@ -164,6 +164,9 @@ final class _FakeShare implements FileShare {
     this.name = name;
     this.bytes = bytes;
   }
+
+  @override
+  Future<void> shareFiles(List<File> files) async => name = files.map((f) => f.path).join(',');
 }
 
 final class _NoFolder implements BackupFolder {

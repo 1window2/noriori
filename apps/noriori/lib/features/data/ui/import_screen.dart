@@ -6,6 +6,8 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/backup_controller.dart' show backupControllerProvider;
 import '../controller/import_controller.dart';
+import '../../../app/widgets/tap_semantics.dart';
+import 'manual_match_screen.dart';
 import 'merge_preview_dialog.dart';
 
 /// 노리츠부시 CSV 가져오기. 확인을 누르기 전에는 아무것도 쓰지 않는다.
@@ -24,7 +26,7 @@ class ImportScreen extends ConsumerWidget {
         ImportIdle(:final undone) => _Pick(message: undone ? t.undone : t.hint),
         ImportRefused(:final fileName) => _Pick(message: t.refused(name: fileName)),
         ImportFailed() => _Pick(message: t.failed),
-        ImportReady(:final fileName, :final plan) => _Review(fileName: fileName, plan: plan),
+        final ImportReady ready => _Review(ready: ready),
         ImportDone(:final count, :final undated) => _Finished(count: count, undated: undated),
         ImportFullReady(:final fileName, :final offer) => _FullReview(fileName: fileName, offer: offer),
         ImportMerged(:final preview, :final snapshot) => _Merged(preview: preview, snapshot: snapshot),
@@ -133,77 +135,87 @@ class _Merged extends ConsumerWidget {
   }
 }
 
-class _Review extends ConsumerStatefulWidget {
-  const _Review({required this.fileName, required this.plan});
+/// 확인 화면 (DESIGN §10.2). 구역마다 고를 수 있고, 못 맞춘 행은 눌러서 노선·역을 직접 고른다.
+class _Review extends ConsumerWidget {
+  const _Review({required this.ready});
 
-  final String fileName;
-  final ImportPlan plan;
+  final ImportReady ready;
+
+  /// 새 기록이 이보다 많으면 처음에 접어 둔다.
+  static const foldFreshOver = 50;
+
+  Future<void> _manual(BuildContext context, WidgetRef ref, int index) async {
+    final picked = await context.push<RowMatched>(ManualMatchScreen.path, extra: index);
+    if (picked != null) ref.read(importControllerProvider.notifier).applyManual(index, picked);
+  }
 
   @override
-  ConsumerState<_Review> createState() => _ReviewState();
-}
-
-class _ReviewState extends ConsumerState<_Review> {
-  bool _restoreDeleted = false;
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.importing;
-    final plan = widget.plan;
-    final text = Theme.of(context).textTheme;
-    final fresh = plan.ofState(ImportState.fresh).length;
-    final existing = plan.ofState(ImportState.existing).length;
-    final deleted = plan.ofState(ImportState.deleted).length;
-    final total = fresh + (_restoreDeleted ? deleted : 0);
-    final matched = fresh - plan.missed.length;
+    final plan = ready.plan;
+    final selection = ready.selection;
+    final controller = ref.read(importControllerProvider.notifier);
+    final total = ready.count;
+    Widget section(ImportGroup group, {required bool expanded}) => _GroupSection(
+          key: ValueKey(group),
+          group: group,
+          ready: ready,
+          expanded: expanded,
+          onManual: group == ImportGroup.missed ? (index) => _manual(context, ref, index) : null,
+        );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: ListView(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            children: [
-              _Line(title: t.file, value: widget.fileName),
-              _Line(title: t.fresh, value: t.rows(count: countLabel(matched))),
-              _Line(title: t.distance, value: '${kmLabel(plan.freshMeters)} km'),
-              if (existing > 0) _Line(title: t.existing, value: t.rows(count: countLabel(existing))),
-              if (deleted > 0)
-                SwitchListTile(
-                  title: Text(t.deleted),
-                  subtitle: Text(t.rows(count: countLabel(deleted))),
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                  value: _restoreDeleted,
-                  onChanged: (value) => setState(() => _restoreDeleted = value),
-                ),
-              if (plan.missed.isNotEmpty)
-                _Problems(
-                  title: t.missed(n: plan.missed.length, count: countLabel(plan.missed.length)),
-                  hint: t.missedHint,
-                  rows: [for (final row in plan.missed) row.row.raw],
-                ),
-              if (plan.broken.isNotEmpty)
-                _Problems(
-                  title: t.broken(n: plan.broken.length, count: countLabel(plan.broken.length)),
-                  hint: t.brokenHint,
-                  rows: plan.broken,
-                ),
-              if (plan.kmDiffers.isNotEmpty)
-                _Problems(
-                  title: t.kmDiffers(n: plan.kmDiffers.length, count: countLabel(plan.kmDiffers.length)),
-                  hint: t.kmDiffersHint,
-                  rows: [
-                    for (final row in plan.kmDiffers)
-                      t.kmDiffersRow(
-                        raw: row.row.raw,
-                        km: kmLabel((row.result as RowMatched).meters),
-                      ),
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.only(top: 8),
+                sliver: SliverList.list(
+                  children: [
+                    _Line(title: t.file, value: ready.fileName),
+                    _Line(title: t.fresh, value: t.rows(count: countLabel(total))),
+                    _Line(title: t.distance, value: '${kmLabel(plan.metersOf(selection.picked))} km'),
+                    SwitchListTile(
+                      title: Text(t.alighted),
+                      subtitle: Text(t.alightedHint),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                      value: ready.alighted,
+                      onChanged: controller.setAlighted,
+                    ),
+                    const Divider(height: 1),
                   ],
                 ),
-              if (total == 0)
-                Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(t.nothing, style: text.bodyMedium),
-                ),
+              ),
+              section(ImportGroup.duplicate, expanded: true),
+              section(ImportGroup.missed, expanded: true),
+              section(ImportGroup.fresh, expanded: plan.indexesOf(ImportGroup.fresh).length <= foldFreshOver),
+              section(ImportGroup.deleted, expanded: false),
+              section(ImportGroup.existing, expanded: false),
+              SliverList.list(
+                children: [
+                  if (plan.broken.isNotEmpty)
+                    _Problems(
+                      title: t.broken(n: plan.broken.length, count: countLabel(plan.broken.length)),
+                      hint: t.brokenHint,
+                      rows: plan.broken,
+                    ),
+                  if (plan.kmDiffers.isNotEmpty)
+                    _Problems(
+                      title: t.kmDiffers(n: plan.kmDiffers.length, count: countLabel(plan.kmDiffers.length)),
+                      hint: t.kmDiffersHint,
+                      rows: [
+                        for (final row in plan.kmDiffers)
+                          t.kmDiffersRow(raw: row.row.raw, km: kmLabel((row.result as RowMatched).meters)),
+                      ],
+                    ),
+                  if (total == 0)
+                    Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Text(t.nothing, style: Theme.of(context).textTheme.bodyMedium),
+                    ),
+                ],
+              ),
             ],
           ),
         ),
@@ -212,16 +224,245 @@ class _ReviewState extends ConsumerState<_Review> {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
             child: FilledButton(
-              onPressed: total == 0
-                  ? null
-                  : () => ref
-                      .read(importControllerProvider.notifier)
-                      .confirm(restoreDeleted: _restoreDeleted),
+              onPressed: total == 0 ? null : () => controller.confirm(),
               child: Text(t.confirm(n: total, count: countLabel(total))),
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+/// 구역 하나: 머리(세 상태 체크, 이름, 건수, 한 줄 설명, 펼침)와 행들. 행이 없으면 그리지 않는다.
+/// 체크와 펼침은 누르는 자리를 나눈다. 색만으로 상태를 나누지 않는다(체크 모양과 글).
+class _GroupSection extends ConsumerStatefulWidget {
+  const _GroupSection({super.key, required this.group, required this.ready, required this.expanded, this.onManual});
+
+  final ImportGroup group;
+  final ImportReady ready;
+  final bool expanded;
+
+  /// 못 맞춘 행을 누르면 수동 선택 화면을 연다.
+  final void Function(int index)? onManual;
+
+  @override
+  ConsumerState<_GroupSection> createState() => _GroupSectionState();
+}
+
+class _GroupSectionState extends ConsumerState<_GroupSection> {
+  late bool _open = widget.expanded;
+
+  void _toggleOpen() => setState(() => _open = !_open);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.importing;
+    final group = widget.group;
+    final plan = widget.ready.plan;
+    final selection = widget.ready.selection;
+    final indexes = plan.indexesOf(group);
+    if (indexes.isEmpty) return const SliverToBoxAdapter(child: SizedBox.shrink());
+    final controller = ref.read(importControllerProvider.notifier);
+    final selectable = ImportSelection.selectable(group);
+    final (title, hint) = switch (group) {
+      ImportGroup.fresh => (t.groupFresh, t.groupFreshHint),
+      ImportGroup.duplicate => (t.groupDuplicate, t.groupDuplicateHint),
+      ImportGroup.missed => (t.groupMissed, t.groupMissedHint),
+      ImportGroup.deleted => (t.groupDeleted, t.groupDeletedHint),
+      ImportGroup.existing => (t.groupExisting, t.groupExistingHint),
+    };
+    final theme = Theme.of(context);
+    final state = selection.groupState(plan, group);
+    final count = t.rows(count: countLabel(indexes.length));
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 8, 4),
+      child: Row(
+        children: [
+          if (selectable)
+            Semantics(
+              label: title,
+              child: SizedBox.square(
+                dimension: 48,
+                child: Checkbox(
+                  tristate: true,
+                  value: state,
+                  // 섞인 상태에서 누르면 모두 켠다
+                  onChanged: (_) => controller.setGroup(group, state != true),
+                ),
+              ),
+            )
+          else
+            const SizedBox(width: 12),
+          Expanded(
+            child: TapSemantics(
+              label: '$title, $count, $hint',
+              expanded: _open,
+              onTap: _toggleOpen,
+              child: InkWell(
+                onTap: _toggleOpen,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            spacing: 2,
+                            children: [
+                              Text.rich(
+                                TextSpan(
+                                  children: [
+                                    TextSpan(text: title, style: theme.textTheme.titleSmall),
+                                    TextSpan(
+                                      text: '  $count',
+                                      style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              Text(hint, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+                            ],
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Icon(_open ? Icons.expand_less : Icons.expand_more),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(child: header),
+        if (_open)
+          SliverList.builder(
+            itemCount: indexes.length,
+            itemBuilder: (context, at) => _RowTile(
+              index: indexes[at],
+              row: plan.rows[indexes[at]],
+              selectable: selectable,
+              picked: selection.has(indexes[at]),
+              onManual: widget.onManual,
+            ),
+          ),
+        const SliverToBoxAdapter(child: Divider(height: 1)),
+      ],
+    );
+  }
+}
+
+/// 행 하나. 파일에 적힌 노선·역·날짜와, 구역에 따라 중복 대상·못 맞춘 까닭·직접 고른 표시를 보인다.
+class _RowTile extends ConsumerWidget {
+  const _RowTile({required this.index, required this.row, required this.selectable, required this.picked, this.onManual});
+
+  final int index;
+  final ImportRow row;
+  final bool selectable;
+  final bool picked;
+  final void Function(int index)? onManual;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final t = context.t.importing;
+    final theme = Theme.of(context);
+    final small = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
+    final controller = ref.read(importControllerProvider.notifier);
+    final csv = row.row;
+    final noDate = context.t.data.preview.noDate;
+    final title = '${csv.line} ${csv.from} → ${csv.to}';
+    final result = row.result;
+    final details = <Widget>[
+      Text(csv.dateInput ?? noDate, style: small),
+      for (final dup in row.duplicates.take(3))
+        Text(
+          t.duplicateOf(what: '${dup.dateInput ?? noDate} ${dup.lineLabel} ${dup.fromLabel} → ${dup.toLabel}'),
+          style: small,
+        ),
+      if (row.manual)
+        Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _Badge(icon: Icons.edit_location_alt_outlined, label: t.manualBadge),
+            if (result is RowMatched) Text('${kmLabel(result.meters)} km', style: small),
+            TextButton(onPressed: () => controller.clearManual(index), child: Text(t.manualClear)),
+          ],
+        )
+      else if (result is RowMissed)
+        Wrap(
+          spacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _Badge(icon: Icons.help_outline, label: _missLabel(t, result.reason)),
+            if (onManual != null) TextButton(onPressed: () => onManual!(index), child: Text(t.manualPick)),
+          ],
+        ),
+    ];
+    final manualTap = onManual != null && !row.manual ? () => onManual!(index) : null;
+    // 행을 누르는 것이 체크와 같은 일이면 체크 상자와 글을 한 덩어리(「체크됨, 노선 역 → 역」)로 읽힌다.
+    // 수동 선택을 여는 행은 두 동작이 달라 나누고, 체크 상자에 행 이름을 붙인다
+    final merged = manualTap == null && selectable;
+    final check = Checkbox(value: picked, onChanged: (_) => controller.toggle(index));
+    final tile = ListTile(
+      contentPadding: const EdgeInsets.only(left: 12, right: 24),
+      leading: selectable
+          ? (merged ? check : Semantics(label: title, child: check))
+          : const SizedBox(width: 48),
+      title: Text(title, maxLines: 2, overflow: TextOverflow.ellipsis),
+      subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, spacing: 2, children: details),
+      onTap: manualTap ?? (selectable ? () => controller.toggle(index) : null),
+    );
+    return merged ? MergeSemantics(child: tile) : tile;
+  }
+}
+
+String _missLabel(Translations$importing$ko t, MissReason reason) => switch (reason) {
+      MissReason.line => t.missLine,
+      MissReason.station => t.missStation,
+      MissReason.path => t.missPath,
+    };
+
+/// 글과 아이콘이 함께 있는 작은 표시. 색만으로 뜻을 나누지 않는다.
+class _Badge extends StatelessWidget {
+  const _Badge({required this.icon, required this.label});
+
+  final IconData icon;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: scheme.secondaryContainer,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 4,
+          children: [
+            Icon(icon, size: 16, color: scheme.onSecondaryContainer),
+            Flexible(
+              child: Text(
+                label,
+                style: Theme.of(context).textTheme.labelMedium?.copyWith(color: scheme.onSecondaryContainer),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

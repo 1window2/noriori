@@ -41,7 +41,8 @@ void main() {
 
   test('분류 코드는 시작 단계마다 다르고 분류 못 한 예외는 S9다', () {
     final codes = [for (final stage in StartStage.values) startCode(stage), startCode(null)];
-    expect(codes, ['S1', 'S2', 'S3', 'S4', 'S9']);
+    expect(codes, ['S1', 'S2', 'S3', 'S4', 'S9', 'S9']);
+    expect(startCode(StartStage.unclassified), 'S9');
   });
 
   test('세 언어 문구', () {

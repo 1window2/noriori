@@ -34,7 +34,12 @@ class SettingsScreen extends ConsumerWidget {
                   )),
                 _ => null,
               },
-              trailing: Text(ref.watch(editionProvider)),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [Text(ref.watch(editionProvider)), const Icon(Icons.chevron_right)],
+              ),
+              // 새 데이터 확인과 내려받기 (ARCHITECTURE §4.5 P1)
+              onTap: () => context.push('/settings/pack'),
             ),
             _Choice(
               title: context.t.settings.language,
