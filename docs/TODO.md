@@ -1,10 +1,11 @@
 # 남은 일
 
-남은 일의 목록은 이 파일 하나에서 찾아 들어갑니다. 결정과 완료 기준은 [DESIGN §17](DESIGN.md#17-결정-기록과-todo), 회차 색인은 [research/README.md](research/README.md), 주제별 결정 경위는 [research/decisions/](research/decisions/)에 있습니다. (2026-12-14 갱신)
+남은 일의 목록은 이 파일 하나에서 찾아 들어갑니다. 결정과 완료 기준은 [DESIGN §17](DESIGN.md#17-결정-기록과-todo), 회차 색인은 [research/README.md](research/README.md), 주제별 결정 경위는 [research/decisions/](research/decisions/)에 있습니다. (2026-12-15 갱신)
 
 ## 지금 회차
 
-- **11회차** 진행 중: [research/audit11-plan.md](research/audit11-plan.md). 지도 UI PR #11·#12 머지 뒤 남은 선형·데이터·DB 동결 작업은 단일 브랜치 `audit11`(Draft PR #14)에 통합해 마감 시 squash merge.
+- **12회차** 진행 중: [research/audit12-plan.md](research/audit12-plan.md). 단일 브랜치 `audit12`에서 현행 잔여 선형 마감·영구 감사 2종, 옛 798행 원자료 수집·폐선 선형·2차 동결(시드·ID 잠금·redirect), 앱 미구현 기능(CSV 3종·S9·P1·smoke), 보안 마감(SECURITY.md·Dependabot·S12·S10)을 통합해 마감 시 squash merge.
+- **11회차** 완료 (`audit11` 머지 `a449ff45`, `audit11-hotfix` 머지 `b95fb375`, `v0.1.0`, 판 `2026-12-04.30`): [research/audit11-plan.md](research/audit11-plan.md). 현행 **1차 동결 달성** (기계 감사 오류 0, 회귀 2,925사례 남음 0, 로컬 CI 12/12 PASS, 독립 현행 전수 점검 2연속 0건 PASS).
   - PR #11 머지(d568fec5, 판 2026-12-04.18): 지도 모양 고르기(기본·표준), 일본 밖 바다색 가림(`outside`).
   - PR #12 머지(7d86d01f): 지도에서만 JR(옛 국철) 초록·그 밖 파랑 나누기, 환승역 바깥 고리 칠하기, 반반 표식, 왼쪽 아래 범례 단추와 시트.
   - `audit11` 선형 1단계(e29ed2da, 판 .19): 선로 선형 정밀도 조이기(1.5 m), 통과 노선 역 점 꺾임 제거, 西長堀 환승 묶음 50.2 m 나누기.
@@ -25,7 +26,7 @@
 - **남은 지적**: [audit9-open.csv](research/audit9-open.csv)(1~10-2회차를 모은 목록 하나). 11회차 묶음 1~3과 현행 데이터 확정(판 .23)에서 해결된 행을 지워 현행 19행·옛 799행(2026-12-14). 독립 전수 점검 G3(판 .28)에서 근거 글은 있으나 목록에 없던 현행 개칭일 여러 해 범위 13노드를 더하고, 전수 점검 H1에서 大沢(`n_osawa_ou_main`) 공식 영어 행을 현행으로 옮겨 현행 33행·옛 798행(2026-12-15).
 - **근거 부족**: 공개 자료로 풀지 못한 사실은 README의 Help wanted에 모읍니다.
 - **나무위키 본수집**: 읽기 충돌 5건(知内·仲町·日越·阿賀·小原)은 판 .17에서 풀림. 남은 것은 현행 역의 실제 문서 제목 확인(11회차 묶음 4, DESIGN §9.2).
-- **생성기 정리**: 재생성으로 원본에 생긴 보정 행(`data/overrides/source_patch`, `events_fix.json`)을 지운다. 보정 행의 `why`가 「재생성으로 원본에 생기면 지움」이라고 적은 행이 대상이다(위키 판 번호를 가진 행은 출처를 위해 남김).
+- **생성기 정리**: 재생성으로 원본에 생긴 보정 행(`data/overrides/source_patch`, `events_fix.json`)을 지운다. 12회차 착수 실측에서 `lib._patch` 원본 일치 가드로 현재 즉시 삭제 가능 행은 0행(212+7+3행 모두 원본과 상이)으로 확인되어 2차 동결 시드 흡수 단계에서 일괄 정리한다.
 - **DB 동결과 ID 잠금** (DESIGN §17 「동결」, ARCHITECTURE §4.1·§4.2·§7.3): 감사·회귀 0, 엄격 빌드 통과 뒤 전수 점검을 두 번 연속 0건으로 통과하면 동결한다.
   - 1차 동결 = 현행(오늘 다니는 노선·구간·역) 지적 0. 11회차 목표.
   - 2차 동결 = 폐선·옛 구간·옛 역까지 같은 조건 + 시드 동결(`data/overrides`를 `data/source`에 흡수, `gen_source.py`는 후보 차이만) + `data/ids.lock`(노드 전체 잠금, 끼운 칸 번호를 행에 적음) + ARCHITECTURE §7.3 #2·#3. 1.0.0 출시 직전.
