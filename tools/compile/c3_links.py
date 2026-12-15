@@ -187,7 +187,8 @@ def _rep_day(pd):
     return max(d_,lohi(pd[0])[0] or '0000') if pd[0] else d_
 def _change_days(rid,pd):
     """기간 pd 안에서 그 계통의 정차역·선로가 바뀌는 날들(시작 포함, 정렬)"""
-    lo_=lohi(pd[0])[0] or '0000';hi_=(lohi(pd[1])[0] or '9999-12-31') if pd[1] not in (None,'ongoing') else '9999-12-31'
+    # 끝이 범위([A..B]·해·달)면 범위 상한까지의 바뀌는 날도 본다. 범위 안에서 다음 역이 바뀌면(筑波線 土浦 환승 1918~[1950..1979]: 1959-07-01 真鍋 → 新土浦) 거기서 나눈다 (12회차 B4)
+    lo_=lohi(pd[0])[0] or '0000';hi_=(lohi(pd[1])[1] or '9999-12-31') if pd[1] not in (None,'ongoing') else '9999-12-31'
     ds={lo_}
     for x in VR.get(rid) or by_route[rid]:
         for v in (x['valid_from'],x['valid_to']):
@@ -205,8 +206,15 @@ def _change_days(rid,pd):
 def _split_days(ds,pd,fn):
     """기간 pd를 바뀌는 날 ds(정렬)로 나눠 토막마다 fn(그 토막 대표 날)을 부르고, 결과가 같은 이웃 토막은 합친다. [(토막, 결과)]"""
     out=[]
+    elo_,ehi_=lohi(pd[1]) if pd[1] not in (None,'ongoing') else (None,None)
     for i,d in enumerate(ds):
         f_=pd[0] if i==0 else d;u_=pd[1] if i==len(ds)-1 else ds[i+1]
+        # 끝이 범위인 기간을 범위 안의 날에서 나누면, 범위 하한 뒤 토막의 끝은 「그 토막 끝까지 이어졌거나 그 전에 끝남」이라 범위다.
+        # 마지막 토막은 그 날부터 범위 상한 사이에 끝난다 (시작 범위 토막을 범위 상한에서 자르는 c4 규칙과 짝, 12회차 B4)
+        if elo_ and elo_!=ehi_:
+            if i==len(ds)-1:
+                if i>0 and d>elo_:u_=f'[{d}..{ehi_}]'
+            elif ds[i+1]>elo_:u_=f'[{max(elo_,d if i>0 else (lohi(pd[0])[0] or elo_))}..{ds[i+1]}]'
         if i==len(ds)-1:rd=_rep_day((f_,u_))
         elif i==0:
             rd=max(lohi(pd[0])[1] or d if pd[0] else d,FLOOR)

@@ -242,10 +242,10 @@ for a in arch:
     # 보정 행의 읽기·한국어는 그 역 것이다. 이름 키 행은 같은 이름 열람 전용 역이 한 노선에만 있거나 행의 노선이 그 역 노선일 때만 얹고,
     # 「이름@노선」 행이면 그 행 것을 쓴다. 같은 이름 다른 열람 전용 역에 읽기를 빌려 주지 않는다 (R 갈래 지적, 9회차 N)
     if a['kind']=='stop':
-        if fix and len(_ARCHL[znorm(n)])>1 and not (fix.get('line') and fix.get('line')==a.get('line')):fix={k:v for k,v in fix.items() if k not in ('kana','ko')}
+        if fix and len(_ARCHL[znorm(n)])>1 and not (fix.get('line') and fix.get('line')==a.get('line')):fix={k:v for k,v in fix.items() if k not in ('kana','ko','en')}
         # 「이름@노선」 열쇠는 읽기를 고르는 지금의 노선으로도 맞춘다(노선도 지선 역이 다른 노선으로 옮겨진 뒤: 北方線 片野本町·北九州線 勝山橋, 5회차 2026-11-24)
         if not a.get('_fk2') and f"{n}@{a.get('line')}" in FIX:a['_fk2']=f"{n}@{a.get('line')}";_used.add(a['_fk2'])
-        if a.get('_fk2'):fix=dict(fix,**{k:v for k,v in FIX[a['_fk2']].items() if k in ('kana','ko')})
+        if a.get('_fk2'):fix=dict(fix,**{k:v for k,v in FIX[a['_fk2']].items() if k in ('kana','ko','en')})
     if a['kind']=='stop':
         kana=a.get('add_kana') or fix.get('kana')
         if kana:AKSRC[a['id']]='row' if a.get('add_kana') else 'fix'
@@ -308,6 +308,9 @@ for a in arch:
     if a.get('_noread'):rows.append(dict(entity_type='archive',id=a['id'],lang='en',text=n,source='ja_as_is'))
     # 읽기가 있는 열람 전용 역은 노드와 같은 규칙(en_rules.station_reading, 장음 기호 없는 헵번)으로 영어 이름을 단다. 없으면 앱이 일본어 표기로 보여
     # 영어 화면에서 열람 전용 역 대부분이 한자로 나왔다(839 중 영어 241, 그중 215는 일본어 그대로. 2026-11-18 사용자 지적)
+    # 그 역 공식 영어(옛 공식 역 일람 로마자 등, archive_fix 이름·이름@노선 행의 en)가 있으면 규칙보다 앞선다. 장음 기호는 공식대로 둔다 (12회차 B1: 1946·1966 『鉄道停車場一覧』)
+    elif a['kind']=='stop' and fix.get('en'):
+        rows.append(dict(entity_type='archive',id=a['id'],lang='en',text=en_rules.norm_official(fix['en']),source='official'))
     elif a['kind']=='stop' and kana:
         hk_=kata2hira(kana);e_=en_rules.station_reading(hk_,n);e_=en_rules.fix_station(n,hk_,e_,{}) or e_
         rows.append(dict(entity_type='archive',id=a['id'],lang='en',text=''.join(c for c in unicodedata.normalize('NFD',e_) if c!='\u0304'),source='estimated' if _est(a,n) else 'rule'))

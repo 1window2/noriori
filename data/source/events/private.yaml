@@ -3190,7 +3190,8 @@
 - {"date": "1923-11-22", "type": "open", "operator": "o_awaji_kotsu", "line": "l_awaji_kotsu_line", "edges": ["n_ichimura..n_kashu"], "source": "wikipedia"}
 - {"date": "1925-06-01", "type": "open", "operator": "o_awaji_kotsu", "line": "l_awaji_kotsu_line", "edges": ["n_kashu..n_fukura_awaji"], "source": "wikipedia"}
 - {"date": "1966-10-01", "type": "close", "line": "l_awaji_kotsu_line", "edges": ["n_sumoto..n_fukura_awaji"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1966-10-01"}
-- {"date": "1941-12-18", "type": "open", "operator": "o_teshio_tanko_railway", "line": "l_teshio_tanko_railway_line", "edges": ["n_rumoi..n_tappu"], "source": "hand"}
+- {"date": "1941-12-18", "type": "open", "operator": "o_teshio_tanko_railway", "line": "l_teshio_tanko_railway_line", "edges": ["n_rumoi..n_teshiohongo"], "source": "hand"}
+- {"date": "1942-08-01", "type": "open", "operator": "o_teshio_tanko_railway", "line": "l_teshio_tanko_railway_line", "edges": ["n_teshiohongo..n_tappu"], "source": "hand"}
 - {"date": "1967-07-31", "type": "close", "line": "l_teshio_tanko_railway_line", "edges": ["n_rumoi..n_tappu"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1967-07-31"}
 - {"date": "1915-06-22", "type": "open", "operator": "o_keifuku_electric_railroad_fukui", "line": "l_maruoka_line", "edges": ["n_hon_maruoka..n_maruoka_maruoka"], "source": "wikipedia"}
 - {"date": "1931-06-15", "type": "open", "operator": "o_keifuku_electric_railroad_fukui", "line": "l_maruoka_line", "edges": ["n_maruoka_maruoka..n_nishinagata_yurinosato"], "source": "wikipedia"}
@@ -3311,8 +3312,7 @@
 - {"date": "1983-09-01", "type": "close", "line": "l_higashishigi_cable_line", "edges": ["n_shigisanshita..n_shigisan"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1983-09-01"}
 - {"date": "1923-03-18", "type": "open", "operator": "o_befu_railway", "line": "l_tsuchiyama_line", "edges": ["n_befuko..n_tsuchiyama_tsuchiyama"], "source": "wikipedia"}
 - {"date": "1984-02-01", "type": "close", "line": "l_tsuchiyama_line", "edges": ["n_befuko..n_tsuchiyama_tsuchiyama"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1984-02-01"}
-- {"date": "1951-08-01", "type": "open", "operator": "o_okayama_rinko_railway", "line": "l_okayama_rinko_railway_line", "edges": ["n_omoto_okayama_rinko_railway..n_konan_shimpo"], "source": "wikipedia"}
-- {"date": "1951-XX-XX", "type": "open", "operator": "o_okayama_rinko_railway", "line": "l_okayama_rinko_railway_line", "edges": ["n_konan_shimpo..n_okayamako"], "source": "hand"}
+- {"date": "1951-08-01", "type": "open", "operator": "o_okayama_rinko_railway", "line": "l_okayama_rinko_railway_line", "edges": ["n_omoto_okayama_rinko_railway..n_okayamako"], "source": "hand"}
 - {"date": "1984-12-30", "type": "close", "line": "l_okayama_rinko_railway_line", "edges": ["n_omoto_okayama_rinko_railway..n_konan_motomachi"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1984-12-30"}
 - {"date": "1973-01-01", "type": "close", "line": "l_okayama_rinko_railway_line", "edges": ["n_konan_motomachi..n_okayamako"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1973-01-01"}
 - {"date": "1968-XX-XX", "type": "open_stop", "route": "r_okayama_rinko_railway_line", "node": "n_konan_motomachi", "source": "wikipedia"}
@@ -3355,7 +3355,7 @@
 - {"date": "1923-10-20", "type": "open", "operator": "o_kambara_railway", "line": "l_kambara_railway_line", "edges": ["n_muramatsu..n_gosen_kambara"], "source": "wikipedia"}
 - {"date": "1985-04-01", "type": "close", "line": "l_kambara_railway_line", "edges": ["n_kamo..n_muramatsu"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1985-04-01"}
 - {"date": "1999-10-04", "type": "close", "line": "l_kambara_railway_line", "edges": ["n_muramatsu..n_gosen_kambara"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1999-10-04"}
-- {"date": "1966-XX-XX", "type": "open", "operator": "o_dream_kaihatsu", "line": "l_dreamland_line", "edges": ["n_ofuna_dream..n_dreamland"], "source": "hand"}
+- {"date": "1966-05-02", "type": "open", "operator": "o_dream_kaihatsu", "line": "l_dreamland_line", "edges": ["n_ofuna_dream..n_dreamland"], "source": "hand"}
 - {"date": "1967-09-24", "type": "close", "line": "l_dreamland_line", "edges": ["n_ofuna_dream..n_dreamland"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "2003-09-18", "last_service": "1967-09-23"}
 - {"date": "1926-08-08", "type": "open", "operator": "o_arida_railway", "line": "l_arida_railway_line", "edges": ["n_fujinami..n_tadonoguchi"], "source": "wikipedia"}
 - {"date": "1915-05-28", "type": "open", "operator": "o_arida_railway", "line": "l_arida_railway_line", "edges": ["n_tadonoguchi..n_shimotsuno"], "source": "wikipedia"}

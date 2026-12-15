@@ -291,7 +291,14 @@ def ekiguchi(ja,kana,known):
 # 前 앞의 시설 낱말은 하이픈 소문자로 나눈다(Akado-shogakko-mae). 공식 이름 다수 꼴 (5회차 규칙 설계 2026-11-24)
 INST=sorted((('病院','びょういん','byoin'),('市役所','しやくしょ','shiyakusho'),('区役所','くやくしょ','kuyakusho'),('役所','やくしょ','yakusho'),
              ('小学校','しょうがっこう','shogakko'),('中学校','ちゅうがっこう','chugakko'),('学校','がっこう','gakko'),('高校','こうこう','koko'),
-             ('大学','だいがく','daigaku'),('車庫','しゃこ','shako'),('交差点','こうさてん','kosaten'),('神社','じんじゃ','jinja'),('郵便局','ゆうびんきょく','yubinkyoku'),('競技場','きょうぎじょう','kyogijo')),
+             ('大学','だいがく','daigaku'),('車庫','しゃこ','shako'),('交差点','こうさてん','kosaten'),('神社','じんじゃ','jinja'),('郵便局','ゆうびんきょく','yubinkyoku'),('競技場','きょうぎじょう','kyogijo'),
+             # 12회차 B1 일반화: 관공서 시설 낱말. 庁舎(射水市新湊庁舎前, 옛 이름 新湊市役所前의 市役所와 같은 꼴), 「局」 시설 낱말 9종과 検察庁(仙台市電 정류장들이
+             # 東一番丁仙台郵便局前만 -yubinkyoku-로 나뉘고 나머지는 붙던 것), 女学校(実践女学校前가 学校로 잘려 Jissenjo-gakko-mae가 되던 것).
+             # 「局」 한 글자 일반 규칙은 넣지 않는다(瀬上局前·朝日新聞支局前이 잘못 나뉨). 이름 전체가 시설 낱말이면(交通局前·郵政局前) 아래 같음 분기로 붙인다
+             ('庁舎','ちょうしゃ','chosha'),('検察庁','けんさつちょう','kensatsucho'),('女学校','じょがっこう','jogakko'),
+             ('電波監理局','でんぱかんりきょく','dempakanrikyoku'),('鉄道管理局','てつどうかんりきょく','tetsudokanrikyoku'),('逓信局','ていしんきょく','teishinkyoku'),
+             ('郵政局','ゆうせいきょく','yuseikyoku'),('交通局','こうつうきょく','kotsukyoku'),('電通局','でんつうきょく','dentsukyoku'),('電報局','でんぽうきょく','dempokyoku'),
+             ('消防局','しょうぼうきょく','shobokyoku'),('通産局','つうさんきょく','tsusankyoku')),
             key=lambda t:len(t[0]),reverse=True)
 def mae(ja,kana,known):
     """〇〇前 정류장 → 「〇〇-mae」(앞에 하이픈이 있어도 붙인다, 공식 이름 16/28). 駅前는 ekimae가 먼저 다룬다"""
@@ -381,7 +388,21 @@ def fix_station(ja,kana,text,known,keep=()):
     ja=plainja(ja);kana=plainkana(kana)
     if not kana:return None
     if chome(ja,kana,known) and text in keep:return None
+    co=company_head(ja,kana,text,known,keep)
+    if co:return co
     return chome(ja,kana,known) or ekimae(ja,kana,known) or ekiguchi(ja,kana,known) or terminal(ja,kana,known) or katakana(ja,kana,known,text) or mae(ja,kana,known) or eki(ja,kana,known)
+
+# 회사 이름 머리 역 이름(近畿日本郡山·近畿日本丹波橋). 1946·1966 공식 역 일람이 모두 회사 머리 뒤에 하이픈을 둔다(1946 Kinki-nippon-Kōriyama, 1966 KINKI NIPPON-TOMITA·
+# KINKINIP/PON-KŌRI/YAMA, 12회차 B1 추격: 1966판 근畿日本 12역 쪽 그림 확인). 규칙 이름은 1966 꼴 「Kinkinippon-」+나머지 역 이름 규칙이다. 머리 자체를 다른 역 이름
+# 바탕(STATION_HEAD)으로 넣으면 같은 역 판정까지 바뀌므로 여기서만 다룬다
+COMPANY_HEAD=(('近畿日本','きんきにっぽん','Kinkinippon'),)
+def company_head(ja,kana,text,known,keep=()):
+    for hj,hk,he in COMPANY_HEAD:
+        if ja.startswith(hj) and kana.startswith(hk) and len(ja)>len(hj) and len(kana)>len(hk):
+            rj,rk=ja[len(hj):],kana[len(hk):]
+            r=station_reading(rk,rj)
+            return f"{he}-{fix_station(rj,rk,r,known,keep) or place(rj,rk,known)}"
+    return None
 
 def eki(ja,kana,known):
     """이름이 「駅」으로 끝나는 정류장(広島駅, 須磨駅)은 -eki를 붙여 같은 이름 철도역과 가른다 (2회차 종합 K17)"""

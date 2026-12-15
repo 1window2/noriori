@@ -46,7 +46,7 @@ LOANWORDS={
 'モノレール':('모노레일','Monorail'),'ブルーライン':('블루라인',None),'グリーンライン':('그린라인',None),'シーサイドライン':('시사이드라인',None),'グランドホテル':('그랜드호텔','Grand Hotel'),'シオン':('시온',None),
 'トンネル':(None,'Tunnel'),
 # 영어만 정한 외래어(규칙 영어가 읽기 그대로 이어 Gurandohoteru·Puru Center가 됨, 10-2회차 C-1). 한국어는 읽기 규칙 그대로
-'ホテル':(None,'Hotel'),'パーク':(None,'Park'),'ラグビー':(None,'Rugby'),'フェア':(None,'Fair'),'ボート':(None,'Boat'),'ドック':(None,'Dock'),'ガス':(None,'Gas'),'ビール':(None,'Beer'),'サッカー':(None,'Soccer'),'レジャー':(None,'Leisure'),'バザー':(None,'Bazaar'),'フォトデッキ':(None,'Photo Deck'),'スカイロード':(None,'Sky Road'),'ポートアイランド':(None,'Port Island'),'コンピュータ':(None,'Computer'),'ロープウェー':(None,'Ropeway'),'アルミ':(None,'Aluminum'),
+'ホテル':(None,'Hotel'),'パーク':('파크','Park'),'ラグビー':(None,'Rugby'),'フェア':(None,'Fair'),'ボート':(None,'Boat'),'ドック':(None,'Dock'),'ガス':(None,'Gas'),'ビール':(None,'Beer'),'サッカー':(None,'Soccer'),'レジャー':(None,'Leisure'),'バザー':(None,'Bazaar'),'フォトデッキ':(None,'Photo Deck'),'スカイロード':(None,'Sky Road'),'ポートアイランド':(None,'Port Island'),'コンピュータ':(None,'Computer'),'ロープウェー':(None,'Ropeway'),'アルミ':(None,'Aluminum'),
 # 외래어 낱말 여럿이 붙은 이름(スペースワールド, レジャーセンター)은 낱말마다 옮겨 잇는다(en_rules.katakana). 낱말로 다 옮겨지는 겹낱말은 영어 칸을 두지 않는다.
 # 회사 이름의 가타카나(トヨペット·チエン·テーオー)도 한 낱말로 뗀다 (10-2회차 C1)
 'スペース':(None,'Space'),'ワールド':(None,'World'),'トヨペット':(None,'Toyopet'),'チエン':(None,'Chain'),'テーオー':(None,'Teo'),

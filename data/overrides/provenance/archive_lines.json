@@ -34,5 +34,18 @@
 "drop/a_shimotsui_electric_railway_line": "docs/research/archive-lines-2026-11-05.json a_shimotsui_electric_railway_line: 下津井電鉄線 — DB에 기록 노선 l_shimotsui_line 이 이미 있음 (역 목록·km 들어 있음). archive_line 줄은 중복이라 지우면 됨 (원문 下津井電鉄線 111486305) 〔중간; 대조: 조사 기록의 db_line = 값 l_shimotsui_line〕",
 "drop/a_tosa_electric_railway_aki_line": "docs/research/archive-lines-2026-11-05.json a_tosa_electric_railway_aki_line: 土佐電気鉄道安芸線 — DB에 기록 노선 l_aki_line 이 이미 있음 (역 목록·km 들어 있음). archive_line 줄은 중복이라 지우면 됨 (원문 土佐電気鉄道安芸線 111330992) 〔중간; 대조: 조사 기록의 db_line = 값 l_aki_line〕",
 "drop/a_oitakotsuhoshu_line": "docs/research/archive-lines-2026-11-05.json a_oitakotsuhoshu_line: 大分交通豊州線 — DB에 기록 노선 l_hoshu_line 이 이미 있음 (역 목록·km 들어 있음). archive_line 줄은 중복이라 지우면 됨 (원문 大分交通豊州線 107272832) 〔중간; 대조: 조사 기록의 db_line = 값 l_hoshu_line〕",
-"drop/a_nihonkogyosaganoseki_railway": "docs/research/archive-lines-2026-11-05.json a_nihonkogyosaganoseki_railway: 日本鉱業佐賀関鉄道 — DB에 기록 노선 l_nihonkogyosaganoseki_railway 이 이미 있음 (역 목록·km 들어 있음). archive_line 줄은 중복이라 지우면… (원문 日本鉱業佐賀関鉄道 106901165) 〔중간; 대조: 조사 기록의 db_line = 값 l_nihonkogyosaganoseki_railway〕"
+"drop/a_nihonkogyosaganoseki_railway": "docs/research/archive-lines-2026-11-05.json a_nihonkogyosaganoseki_railway: 日本鉱業佐賀関鉄道 — DB에 기록 노선 l_nihonkogyosaganoseki_railway 이 이미 있음 (역 목록·km 들어 있음). archive_line 줄은 중복이라 지우면… (원문 日本鉱業佐賀関鉄道 106901165) 〔중간; 대조: 조사 기록의 db_line = 값 l_nihonkogyosaganoseki_railway〕",
+"drop/a_ikasa_railway_kannabe_line": "l_kannabe_line 대응 유지: ja.wikipedia 「井笠鉄道神辺線」 rev110826600 「1922年4月9日、高屋線として神辺 - 高屋…」 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"drop/a_tobunikkokosaku_railway_line": "l_nikko_cable_line 대응 유지: ja.wikipedia 「東武日光鋼索鉄道線」 rev109364850 「8月28日 馬返 - 明智平間開業。」 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"drop/a_akagitozan_railway": "l_akagi_tozan_railway 대응 유지: ja.wikipedia 「赤城登山鉄道」 rev110994647 「1957年（昭和32年）7月21日 利平茶屋 - 鳥居峠間の…」 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"drop/a_ikahokeburu_railway": "l_ikaho_cable_railway 대응 유지: ja.wikipedia 「伊香保ケーブル鉄道」 rev109349926 「1929年（昭和4年）9月6日 関東鋼索鉄道により開業。」 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"drop/a_izuhakone_railway_komagatake_cable_line": "l_komagatake_cable_line 대응 유지: ja.wikipedia 「伊豆箱根鉄道駒ヶ岳鋼索線」 rev109944308 「1957年（昭和32年）11月16日 駒ヶ岳鋼索線…」 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"drop/a_yashimatozan_railway_yashimakeburu": "l_yashima_cable 대응 유지: ja.wikipedia 「屋島登山鉄道屋島ケーブル」 rev108130797 「1929年（昭和4年）4月21日 屋島神社前（後の屋島登山口…」 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"drop/a_sumitomokinzokukozankabu_railway": "l_sumitomo_metal_mining_kabu_railway 대응 유지: ja.wikipedia 「住友金属鉱山下部鉄道」 rev105477333 「1929年（昭和4年）11月5日 - 惣開支線（惣開、星越、…」 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"drop/a_akitarinkai_railway_line": "l_akita_rinkai_railway_line 대응 유지: ja.wikipedia 「秋田臨海鉄道線」 rev110115668 「1986年（昭和61年）7月18日 - （臨）秋田博前駅が開…」 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"drop/a_odakyumukogaokayuen_monorail": "l_mukogaoka_yuen_monorail_line 대응 유지: ja.wikipedia 「小田急向ヶ丘遊園モノレール線」 rev108397283 「開業 = 1966年（昭和41年）4月23日」 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"drop/a_miekotsushinto_line": "l_naiku_line 대응 유지: ja.wikipedia 「三重交通神都線」 rev108665796 「廃止直前の1961年1月当時のもの。; 内宮線 : 伊勢市駅…」 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"drop/a_ikasa_railway_yakage_line": "l_yakage_line 대응 유지: ja.wikipedia 「井笠鉄道矢掛線」 rev110907116 「1921年（大正10年）10月25日：北川 - 矢掛間開業。」 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"drop/a_nisengonennihonkokusaihakurankaikyokaiaichikyuhaku_line": "l_aichi_expo_line 대응 유지: ja.wikipedia 「2005年日本国際博覧会協会愛・地球博線」 rev109664585 「専用道路の部分は…第1種鉄道事業の許可を受けた鉄道路線の扱い」 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"drop/a_tokyutamagawa_line": "유지: ja.wikipedia 「東急玉川線」 rev111820057 「渋谷駅と…二子玉川園駅を結んでいた」 1969년 폐지(下高井戸線 제외) 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)"
 }

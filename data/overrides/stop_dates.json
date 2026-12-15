@@ -1515,7 +1515,7 @@ null
 "1945-06-01"
 ],
 "r_nankai_main_line|n_ryujin": [
-"1912-12-20",
+"1917-11-15",
 "1955-04-21"
 ],
 "r_nankai_main_line|n_shin_imamiya_nankai": [
@@ -1679,14 +1679,8 @@ null
 ]
 ],
 "r_fukuoka_line|n_nishiwakamatsu": [
-[
-"1911-10-30",
-"1943-12-16"
-],
-[
 "1951-12-01",
 "1962-06-17"
-]
 ],
 "r_fukuoka_line|n_fukuokacho": [
 [
@@ -2299,7 +2293,7 @@ null
 "r_kashima_railway_line|n_takeda_kashima": [
 [
 "1930-11-26",
-"[1949-09-01..1950-01-01]"
+"[1941-01-01..1943-12-02]"
 ]
 ],
 "r_koya_line|n_kishinosato_tamade": [

@@ -1037,8 +1037,6 @@
 - {"line": "l_kanagawa_line", "other": "l_honmachi_line_transportation_bureau_city_of_yokohama", "at": "n_sakuragicho_ekimae", "source": "derived", "verified": false, "valid": [null, "1971-03-21"], "continue": true}
 - {"line": "l_horaibashi_line", "other": "l_tameike_line", "at": "n_toranomon_toei", "source": "derived", "verified": false, "valid": [null, "1967-12-10"], "continue": true}
 - {"line": "l_tameike_line", "other": "l_horaibashi_line", "at": "n_toranomon_toei", "source": "derived", "verified": false, "valid": [null, "1967-12-10"], "continue": true}
-- {"line": "l_horaibashi_line", "other": "l_toranomon_line", "at": "n_toranomon_toei", "source": "derived", "verified": false, "valid": [null, "1967-12-10"], "continue": true}
-- {"line": "l_toranomon_line", "other": "l_horaibashi_line", "at": "n_toranomon_toei", "source": "derived", "verified": false, "valid": [null, "1967-12-10"], "side": "up"}
 - {"line": "l_horonai_line", "other": "l_hakodate_main_line", "at": "n_iwamizawa", "source": "derived", "verified": false, "valid": [null, "1987-07-13"], "continue": true}
 - {"line": "l_hososhima_line", "other": "l_nippo_main_line", "at": "n_hyugashi", "source": "derived", "verified": false, "valid": [null, "1972-02-01"], "continue": true}
 - {"line": "l_hyogo_line", "other": "l_nankohigashimon_line", "at": "n_nankomae", "source": "derived", "verified": false, "valid": [null, "1970-03-15"], "continue": true}

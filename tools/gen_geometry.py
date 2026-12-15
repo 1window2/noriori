@@ -1022,6 +1022,9 @@ def join(L_,n):
             taper(r['coords'],x,m,p);st['join_taper']+=1
         elif len(fam)==1 and homo and off>JOIN_APART and long_taper(r,x,m,p):st['join_taper_long']+=1
         elif far<.03 and len(fam)==1 and len(r['coords'])>2:r['coords'][x]=m
+        # 12회차 폐선 규칙(규칙 2의 폐선 판): 폐선 칸은 계열이 섞인 묶음(현행 N02·지리원 칸과 만나는 N05·OSM 폐선 칸)에서도 끝에 모일 점을 덧붙이지 않고 긴 테이퍼로 옮긴다.
+        # 덧붙이면 끝 30 m 넘는 덧선이 칸 몸통과 직각으로 꺾였다(판 .30 z14 앞뒤 35 m 창 75°↑ 폐선 꺾임의 7할이 칸 끝 꼭짓점). 짧은 칸은 예전처럼 점을 덧붙인다
+        elif e not in CUR and long_taper(r,x,m,p):st['join_taper_closed']+=1
         elif x==0:r['coords'].insert(0,m)
         else:r['coords'].append(m)
     st['joined']+=1
@@ -1073,8 +1076,13 @@ for lid in sorted(byline):
 for eid in sorted(rows):
     r=rows[eid];e=ids[eid];c=r['coords'];lim=1.2 if eid in CUR else .8
     A,B=where(e['a']),where(e['b']);pl=r.get('plat','')
-    if A and 'a' not in pl and .3<seglen(c[0],A)<=lim:c.insert(0,[round(A[0],5),round(A[1],5)]);st['tostation']+=1
-    if B and 'b' not in pl and .3<seglen(c[-1],B)<=lim:c.append([round(B[0],5),round(B[1],5)]);st['tostation']+=1
+    # 폐선 칸은 역 점을 덧붙이는 대신 긴 테이퍼로 끝을 역 점까지 옮긴다(위 끝 모으기와 같은 12회차 폐선 규칙). 테이퍼가 칸 길이에 비해 너무 길면 예전처럼 덧붙인다
+    if A and 'a' not in pl and .3<seglen(c[0],A)<=lim:
+        if not (eid not in CUR and long_taper(r,0,[round(A[0],5),round(A[1],5)],list(c[0]))):c.insert(0,[round(A[0],5),round(A[1],5)])
+        st['tostation']+=1
+    if B and 'b' not in pl and .3<seglen(c[-1],B)<=lim:
+        if not (eid not in CUR and long_taper(r,-1,[round(B[0],5),round(B[1],5)],list(c[-1]))):c.append([round(B[0],5),round(B[1],5)])
+        st['tostation']+=1
 # 3b. 이웃 끝 맞추기 뒤 지리원 RailCL 다시 찾기. 끝이 승강장·이웃 선과 어긋나 1~3차에서 못 받은 N02·OSM 칸을 맞춘 끝으로 한 번 더 찾는다.
 # 받은 경로의 두 끝은 맞춘 자리(이웃 칸 끝과 같은 점)로 옮겨(끝에서 100 m와 칸 40 % 가운데 짧은 쪽에 걸쳐 덜 옮김) 이웃과 틈을 남기지 않는다.
 # 끝이 맞춘 자리에서 60 m 넘게 떨어지면 받지 않는다. 옮긴 뒤 영업 km 맞음·되돌아감을 다시 본다
@@ -1317,6 +1325,45 @@ for eid in sorted(rows):
     if eid not in CUR or eid in _REAL_TURN or r['source']==GSI_TAG or r.get('match')=='straight' or r['source']=='N05-24':continue
     nc,k=round_corners(r['coords'])
     if k:r['coords']=nc;st['round_corner']+=k;meta.setdefault(eid,{})['round']=k
+# 3g. 폐선 칸의 끝 바늘 빼기·급꺾임 둥글리기 (12회차 폐선 선형 마감, 규칙 3·3f의 폐선 판). 판 .30 z14 앞뒤 35 m 창 75°↑ 폐선 꺾임은 대부분 N05·OSM 조각을 이은 자리의
+# 직각 이음·뾰족한 되돌이였다. 현행 칸과 같은 창·각으로 끝 바늘(150°↑ 되돌아가는 안쪽 꼭짓점)을 빼고, 75°를 넘는 꼭짓점을 2차 베지에 곡선으로 둥글린다.
+# N05도 둥글린다(현행에서 N05를 뺀 것은 지금 선로가 따로 있어서다). 실제 스위치백·급곡선으로 적은 칸(geometry_exceptions tile_turn)과 곧은 선은 두지 않는다
+for eid in sorted(rows):
+    r=rows[eid]
+    if eid in CUR or eid in _REAL_TURN or r.get('match')=='straight':continue
+    nc,k=drop_end_back(r['coords'])
+    if k:r['coords']=nc;st['end_back_dropped_closed']+=k;meta.setdefault(eid,{})['end_back']=k
+    nc,k=round_corners(r['coords'])
+    if k:r['coords']=nc;st['round_corner_closed']+=k;meta.setdefault(eid,{})['round']=k
+# 3h. 폐선 칸 끝 맞추기 (12회차 폐선 선형 마감, 옛 칸 끝 틈 tile_gap_old). 끝 모으기(join)는 본선 사슬 칸만 노선마다 묶고 가까운 끝만 옮겨,
+# 한 노드에서 만나는 같은 노선(또는 분기점·신호장)의 폐선 칸 끝이 서로 수 m~수십 m 떨어진 채 남는 일이 있었다(北府中·東鹿越·嘉穂信号場 등):
+# 한쪽은 현행 칸 끝에 붙고 다른 쪽은 역 점에 붙은 경우, 옛 선형 계통 칸이라 묶음에서 빠진 경우.
+# 그 노드의 폐선 칸 끝을 묶음(같은 seed_line, 분기점·신호장이면 모두)마다 한 점으로 모은다. 모일 점은 다른 칸 끝과 가장 많이 겹친 끝(현행 칸과 이어진 자리),
+# 같으면 역 점에 가장 가까운 끝이다. 0.3 km 안의 끝만 긴 테이퍼로 옮기고(테이퍼가 너무 길면 점을 덧붙임), 승강장 끝(plat)은 두지 않는다. 현행 칸은 건드리지 않는다
+_ENDS=collections.defaultdict(list)
+for eid in rows:
+    e=ids[eid];c=rows[eid]['coords']
+    if len(c)>=2 and e['a']!=e['b']:_ENDS[e['a']].append((eid,0,tuple(c[0])));_ENDS[e['b']].append((eid,-1,tuple(c[-1])))
+for n_ in sorted(_ENDS):
+    W=where(n_);jn=NK.get(n_) in ('junction','signal')
+    grp=collections.defaultdict(list)
+    for eid,x,p in _ENDS[n_]:
+        if eid in CUR or ('a' if x==0 else 'b') in rows[eid].get('plat',''):continue
+        grp['*' if jn else ids[eid]['seed_line']].append((eid,x,p))
+    for g in grp.values():
+        if len(g)<2 or max(seglen(p,q) for _,_,p in g for _,_,q in g)<=.001:continue
+        def score(t):
+            eid,x,p=t
+            return (-sum(1 for o,_,q in _ENDS[n_] if o!=eid and seglen(p,q)<=.001),seglen(p,W) if W else 0)
+        T=list(min(g,key=score)[2])
+        for eid,x,p in g:
+            d=seglen(p,T)
+            if d<=.001 or d>.3:continue
+            r=rows[eid];c=r['coords'];m=[round(T[0],6),round(T[1],6)]
+            if not long_taper(r,x,m,list(p)):
+                if x==0:c.insert(0,m)
+                else:c.append(m)
+            st['closed_end_merged']+=1
 # 폐선 구간의 선이 영업km와 두 역 사이 직선거리를 모두 크게 넘으면(다른 선로로 돌아간 고리) 두 역 점을 곧게 잇는다.
 # 선이 없는 구간은 지도에 그려지지 않아 끊겨 보이므로 지우지 않는다. 현행 구간은 선형 검사(check_geometry)가 따로 본다.
 # 기준은 선형 검사의 km 허용(1.2K+0.2)과 직선 대비 1.4배+0.15 km를 함께 넘을 때다 (秋田市電 0.1 km 칸에 2 km 고리, 6회차 2026-11-28)

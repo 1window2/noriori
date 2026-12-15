@@ -758,9 +758,9 @@
 - {"entity_type": "archive", "id": "a_torabashidoori", "lang": "ja", "text": "虎橋通", "kana": "とらばしどおり", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_torabashidoori", "lang": "ko", "text": "토라바시도리", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_torabashidoori", "lang": "en", "text": "Torabashidori", "source": "rule"}
-- {"entity_type": "archive", "id": "a_jukkenbashidoori", "lang": "ja", "text": "十間橋通", "kana": "じゅっけんばしどおり", "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_jukkenbashidoori", "lang": "ko", "text": "줏켄바시도리", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_jukkenbashidoori", "lang": "en", "text": "Jukkembashidori", "source": "rule"}
+- {"entity_type": "archive", "id": "a_jukkenbashidoori", "lang": "ja", "text": "十間橋通", "kana": "じっけんばしどおり", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_jukkenbashidoori", "lang": "ko", "text": "짓켄바시도리", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_jukkenbashidoori", "lang": "en", "text": "Jikken-bashidōri", "source": "official"}
 - {"entity_type": "archive", "id": "a_kitajukken", "lang": "ja", "text": "北十間", "kana": "きたじゅっけん", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_kitajukken", "lang": "ko", "text": "키타줏켄", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_kitajukken", "lang": "en", "text": "Kitajukken", "source": "rule"}
@@ -871,7 +871,7 @@
 - {"entity_type": "archive", "id": "a_aoibashi", "lang": "en", "text": "Aoibashi", "source": "rule"}
 - {"entity_type": "archive", "id": "a_shinmachi_keio", "lang": "ja", "text": "新町", "kana": "しんまち", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_shinmachi_keio", "lang": "ko", "text": "신마치", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_shinmachi_keio", "lang": "en", "text": "Shimmachi", "source": "rule"}
+- {"entity_type": "archive", "id": "a_shinmachi_keio", "lang": "en", "text": "Shinmachi", "source": "official"}
 - {"entity_type": "archive", "id": "a_tenjinbashi", "lang": "ja", "text": "天神橋", "kana": "てんじんばし", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_tenjinbashi", "lang": "ko", "text": "텐진바시", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_tenjinbashi", "lang": "en", "text": "Tenjimbashi", "source": "rule"}
@@ -1129,7 +1129,7 @@
 - {"entity_type": "archive", "id": "a_kasugaiguchi", "lang": "en", "text": "Kasugaiguchi", "source": "rule"}
 - {"entity_type": "archive", "id": "a_kamishinmachi", "lang": "ja", "text": "上新町", "kana": "かみしんまち", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_kamishinmachi", "lang": "ko", "text": "카미신마치", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_kamishinmachi", "lang": "en", "text": "Kamishimmachi", "source": "rule"}
+- {"entity_type": "archive", "id": "a_kamishinmachi", "lang": "en", "text": "Kami-Shimmachi", "source": "official"}
 - {"entity_type": "archive", "id": "a_gakudenhara", "lang": "ja", "text": "楽田原", "kana": "がくでんはら", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_gakudenhara", "lang": "ko", "text": "가쿠덴하라", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_gakudenhara", "lang": "en", "text": "Gakudenhara", "source": "rule"}
@@ -1222,7 +1222,7 @@
 - {"entity_type": "archive", "id": "a_daikihouryuuji", "lang": "en", "text": "Daikihoryuji", "source": "estimated"}
 - {"entity_type": "archive", "id": "a_kinkinipponhouryuuji", "lang": "ja", "text": "近畿日本法隆寺", "kana": "きんきにっぽんほうりゅうじ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_kinkinipponhouryuuji", "lang": "ko", "text": "킨키닛폰호류지", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_kinkinipponhouryuuji", "lang": "en", "text": "Kinkinipponhoryuji", "source": "rule"}
+- {"entity_type": "archive", "id": "a_kinkinipponhouryuuji", "lang": "en", "text": "Kinkinippon-Horyuji", "source": "rule"}
 - {"entity_type": "archive", "id": "a_yamatoando", "lang": "ja", "text": "大和安堵", "kana": "やまとあんど", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_yamatoando", "lang": "ko", "text": "야마토안도", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_yamatoando", "lang": "en", "text": "Yamatoando", "source": "rule"}
@@ -1528,7 +1528,7 @@
 - {"entity_type": "archive", "id": "a_karaike", "lang": "en", "text": "Karaike", "source": "rule"}
 - {"entity_type": "archive", "id": "a_tenpaku", "lang": "ja", "text": "天白", "kana": "てんぱく", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_tenpaku", "lang": "ko", "text": "텐파쿠", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_tenpaku", "lang": "en", "text": "Tempaku", "source": "rule"}
+- {"entity_type": "archive", "id": "a_tenpaku", "lang": "en", "text": "Tempaku", "source": "official"}
 - {"entity_type": "archive", "id": "a_kaji", "lang": "ja", "text": "加治", "kana": "かじ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_kaji", "lang": "ko", "text": "카지", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_kaji", "lang": "en", "text": "Kaji", "source": "rule"}
@@ -2248,7 +2248,7 @@
 - {"entity_type": "archive", "id": "a_kitano_line", "lang": "en", "text": "Kitano Line", "source": "rule"}
 - {"entity_type": "archive", "id": "a_kanbe", "lang": "ja", "text": "神戸", "kana": "かんべ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_kanbe", "lang": "ko", "text": "칸베", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_kanbe", "lang": "en", "text": "Kambe", "source": "rule"}
+- {"entity_type": "archive", "id": "a_kanbe", "lang": "en", "text": "Kambe", "source": "official"}
 - {"entity_type": "archive", "id": "a_teradomarionsen", "lang": "ja", "text": "寺泊温泉", "kana": "てらどまりおんせん", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_teradomarionsen", "lang": "ko", "text": "테라도마리온센", "source": "estimated", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_teradomarionsen", "lang": "en", "text": "Teradomarionsen", "source": "estimated"}
@@ -2294,9 +2294,9 @@
 - {"entity_type": "archive", "id": "a_chikko_line_nagoya_city_atsuta_ekimae_ayameike_chikko_line_nagoya_city", "lang": "ja", "text": "旗屋町", "kana": "はたやちょう", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_chikko_line_nagoya_city_atsuta_ekimae_ayameike_chikko_line_nagoya_city", "lang": "ko", "text": "하타야초", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_chikko_line_nagoya_city_atsuta_ekimae_ayameike_chikko_line_nagoya_city", "lang": "en", "text": "Hatayacho", "source": "rule"}
-- {"entity_type": "archive", "id": "a_chikko_line_nagoya_city_ayameike_chikko_line_nagoya_city_shiratoribashi", "lang": "ja", "text": "白鳥町", "kana": "しらとりちょう", "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_chikko_line_nagoya_city_ayameike_chikko_line_nagoya_city_shiratoribashi", "lang": "ko", "text": "시라토리초", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_chikko_line_nagoya_city_ayameike_chikko_line_nagoya_city_shiratoribashi", "lang": "en", "text": "Shiratoricho", "source": "rule"}
+- {"entity_type": "archive", "id": "a_chikko_line_nagoya_city_ayameike_chikko_line_nagoya_city_shiratoribashi", "lang": "ja", "text": "白鳥町", "kana": "しろとりちょう", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_chikko_line_nagoya_city_ayameike_chikko_line_nagoya_city_shiratoribashi", "lang": "ko", "text": "시로토리초", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_chikko_line_nagoya_city_ayameike_chikko_line_nagoya_city_shiratoribashi", "lang": "en", "text": "Shirotoricho", "source": "rule"}
 - {"entity_type": "archive", "id": "a_higashiyamakoen_shiroyama_higashiyamakoen_motoyama_nagoya_tram", "lang": "ja", "text": "末盛通五丁目", "kana": "すえもりどおりごちょうめ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_higashiyamakoen_shiroyama_higashiyamakoen_motoyama_nagoya_tram", "lang": "ko", "text": "스에모리도리고초메", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_higashiyamakoen_shiroyama_higashiyamakoen_motoyama_nagoya_tram", "lang": "en", "text": "Suemoridori 5-chome", "source": "rule"}

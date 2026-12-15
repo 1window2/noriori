@@ -7,5 +7,16 @@
 "n_airport_terminal_2_keisei": "한국어 「공항 제2빌딩」: 成田国際空港 공식 한국어 https://www.narita-airport.jp/ko/access/train/ 「공항 제2빌딩역 (제2·제3터미널)」(중간, 연구 원자료 audit10-2/RC_conflicts evidence/narita_airport_ko_train.html). JR 쪽 행과 같은 값, 앞 값 「공항제2빌딩」은 검색 별칭 (11회차 묶음 2 2026-12-14)",
 "n_ja_hiroshima_byoin_mae": "한국어 「JA히로시마뵤인마에」: 広電 정류장 이름 JA広島病院前(広島電鉄 공식 노선도, 2013 県病院前·日赤病院前 계열 개칭) — 머리 로마자 「JA」는 글자 그대로 두고 나머지는 읽기 ひろしまびょういんまえ를 한글 표기 규칙으로 옮김(規則이 머리 「JA」를 읽기 じぇいえー로 옮기지 않게 한 손 값). 공식 한국어 안내는 못 찾음(연구 원자료 audit10-2/RC_conflicts proposals.md 7) (11회차 묶음 2 2026-12-14)",
 "n_seikan_tunnel_museum": "한국어 「세이칸터널키넨칸」: 역 이름(青函トンネル記念館 せいかんとんねるきねんかん)을 읽기대로 옮긴 음역형. 青森県 공식 관광 Amazing AOMORI 한국어 https://aomori-tourism.com/kr/spot/detail_68.html 「세이칸터널 기념관」은 시설 이름 번역형이라 검색 별칭(영어 원칙 「공식 번역형은 별칭」과 같음, 연구 원자료 audit10-2/RC_conflicts evidence/aomori_tourism_kr_seikan.html) (11회차 묶음 2 2026-12-14)",
-"n_niisato": "한국어 「니이사토」: 읽기 にいさと(上毛電気鉄道 新里駅, ja.wikipedia 新里駅 (群馬県) よみがな)를 한글 표기로 옮긴 손 값. 규칙의 「新 にい → 니」 줄임(新潟 니가타 관용)을 지명 新里에 쓰지 않음. 나무위키 표제어 표(data/imports/namuwiki/names_ko.json)의 「니사토」는 같은 글자 다른 역(にさと)과 한 값으로 묶여 있어 실시간 문서 제목 대조(묶음 4)까지 손 값 유지 (11회차 묶음 2 2026-12-14)"
+"n_niisato": "한국어 「니이사토」: 읽기 にいさと(上毛電気鉄道 新里駅, ja.wikipedia 新里駅 (群馬県) よみがな)를 한글 표기로 옮긴 손 값. 규칙의 「新 にい → 니」 줄임(新潟 니가타 관용)을 지명 新里에 쓰지 않음. 나무위키 표제어 표(data/imports/namuwiki/names_ko.json)의 「니사토」는 같은 글자 다른 역(にさと)과 한 값으로 묶여 있어 실시간 문서 제목 대조(묶음 4)까지 손 값 유지 (11회차 묶음 2 2026-12-14)",
+"n_nirebara": "니레바라 유지: ja.wikipedia 「楡原駅 (新潟県)」 rev107797333 よみがな=にればら, ローマ字=Nirebara 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"n_shimo_umi": "시모우미 유지: ja.wikipedia 「下宇美駅」 rev110468004 よみがな=しもうみ, ローマ字=Shimo-Umi 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"n_shikone": "Shikone 유지(SIKONE은 별칭 후보): ja.wikipedia 「重根駅」 rev111683024 ローマ字=SIKONE 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"n_higashi_asamai": "Higashi-Asamai 유지(HIGASI-ASAMAI 별칭 후보): ja.wikipedia 「東浅舞駅」 rev109238096 ローマ字=HIGASI-ASAMAI 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"n_higo_fukagawa": "Higo-Fukagawa 유지: ja.wikipedia 「肥後深川駅」 rev111298401 ローマ字=Higo-Fukagawa 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"n_satsuma_fuke": "Satsuma-Fuke 유지: ja.wikipedia 「薩摩布計駅」 rev111298506 ローマ字=Satsuma-Fuke 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"n_osumi_fukuyama": "Osumi-Fukuyama 유지(Osumi-Hukuyama 별칭 후보): ja.wikipedia 「大隅福山駅」 rev101298405 ローマ字=Osumi-Hukuyama 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"n_nozuka": "Nozuka 유지: ja.wikipedia 「野塚駅」 rev109411382 ローマ字=Nozuka 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"n_yatetsukakisaka": "Yatetsukakisaka 유지: ja.wikipedia 「耶鉄柿坂駅」 rev111062845 ローマ字=Yatetsukakisaka 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"n_fukubuguchi": "Fukubuguchi 유지: ja.wikipedia 「たけふ新駅」 rev111543351 ローマ字=FUKUBUGUCHI 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)",
+"n_higashi_yokohama": "ひがしよこはま 유지: ja.wikipedia 「東横浜駅」 rev109704506 よみがな=ひがしよこはま, ローマ字=Higashi-Yokohama 〔중간 하나〕 (12회차 P 근거 되찾기 2026-12-15)"
 }

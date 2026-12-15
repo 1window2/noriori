@@ -1115,7 +1115,6 @@
 - {"entity_type": "node", "id": "n_kashiharajingu_mae", "lang": "ja", "text": "橿原神宮駅", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_tenri_kintetsu", "lang": "ja", "text": "丹波市", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_tenri_kintetsu", "lang": "ja", "text": "天理市", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_tenri_kintetsu_old", "lang": "ja", "text": "丹波市", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shigisanguchi", "lang": "ja", "text": "東高安", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_osaka_abenobashi", "lang": "ja", "text": "大阪天王寺", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_imagawa_kintetsu", "lang": "ja", "text": "駒川", "kind": "old_title"}
@@ -2562,6 +2561,7 @@
 - {"entity_type": "node", "id": "n_nishinakajima", "lang": "ja", "text": "工業高校前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hokkaikokimae", "lang": "ja", "text": "野幌バス停留所", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_namporo", "lang": "ja", "text": "南幌向", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_namporo", "lang": "ja", "text": "南幌", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kita_naganuma", "lang": "ja", "text": "長沼", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_wakana", "lang": "ja", "text": "若菜辺", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_yubari_honcho", "lang": "ja", "text": "新夕張", "kind": "old_title"}

@@ -2591,10 +2591,10 @@
 - {"entity_type": "route", "id": "r_chikabumi_line_hokkaidojinjamae_keibajokitaguchimae", "lang": "en", "text": "Hokkaido-jinja-mae~Keibajokitaguchi-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_higashikawa_line", "lang": "en", "text": "Asahikawa-Yojo~Higashikawa", "source": "rule"}
 - {"entity_type": "route", "id": "r_higashiasahikawa_line", "lang": "en", "text": "Asahigawaoiwake~Asahiyamakoen", "source": "rule"}
-- {"entity_type": "route", "id": "r_kinuta_line", "lang": "en", "text": "Futako-tamagawa~Kinuta-hommura", "source": "rule"}
+- {"entity_type": "route", "id": "r_kinuta_line", "lang": "en", "text": "Futako-tamagawa~Kinuta-Hommura", "source": "rule"}
 - {"entity_type": "route", "id": "r_ikaho_line", "lang": "en", "text": "Shibukawa-ekimae~Ikaho", "source": "rule"}
 - {"entity_type": "route", "id": "r_maebashi_line", "lang": "en", "text": "Maebashi-ekimae~Shibukawa-ekimae", "source": "rule"}
-- {"entity_type": "route", "id": "r_takasaki_line_tobu", "lang": "en", "text": "Takasaki-ekimae~Shibukawashimmachi", "source": "rule"}
+- {"entity_type": "route", "id": "r_takasaki_line_tobu", "lang": "en", "text": "Takasaki-ekimae~Shibukawa-Shimmachi", "source": "rule"}
 - {"entity_type": "route", "id": "r_matsuokogyo_railway_line", "lang": "en", "text": "Obuke~Higashi-Hachimantai", "source": "rule"}
 - {"entity_type": "route", "id": "r_asama_line", "lang": "en", "text": "Matsumoto-ekimae~Asama-Onsen", "source": "rule"}
 - {"entity_type": "route", "id": "r_nemurotakushoku_railway_line", "lang": "en", "text": "Nemuro~Habomai", "source": "rule"}
@@ -2602,7 +2602,7 @@
 - {"entity_type": "route", "id": "r_saru_railway_line", "lang": "en", "text": "Tomikawa~Hiratori", "source": "rule"}
 - {"entity_type": "route", "id": "r_marugame_line", "lang": "en", "text": "Marugametoricho~Zentsūjiakamon-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_sakaide_line", "lang": "en", "text": "Sakaide-ekimae~Marugametoricho", "source": "rule"}
-- {"entity_type": "route", "id": "r_tadotsu_line", "lang": "en", "text": "Tadotsusambashidori~Zentsūjiakamon-mae", "source": "rule"}
+- {"entity_type": "route", "id": "r_tadotsu_line", "lang": "en", "text": "Tadotsu-Sambashidōri~Zentsūjiakamon-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_seiho_line", "lang": "en", "text": "Mizuochi~Ota", "source": "rule"}
 - {"entity_type": "route", "id": "r_seiho_line_sabae_echizen_hirai", "lang": "en", "text": "Sabae~Echizen-Heii", "source": "rule"}
 - {"entity_type": "route", "id": "r_hobara_line", "lang": "en", "text": "Nagaokabunkiten~Hobara", "source": "rule"}
