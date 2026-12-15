@@ -176,12 +176,21 @@ class _Review extends ConsumerWidget {
                     _Line(title: t.file, value: ready.fileName),
                     _Line(title: t.fresh, value: t.rows(count: countLabel(total))),
                     _Line(title: t.distance, value: '${kmLabel(plan.metersOf(selection.picked))} km'),
-                    SwitchListTile(
-                      title: Text(t.alighted),
-                      subtitle: Text(t.alightedHint),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                      value: ready.alighted,
-                      onChanged: controller.setAlighted,
+                    // SwitchListTile은 합친 줄 노드(제목·설명, 켬 상태 없음)와 스위치 노드(켬 상태, 이름 없음)로 갈려
+                    // iOS VoiceOver가 스위치를 「0」으로만 읽는다(시뮬레이터 접근성 트리 2026-12-16). 한 노드로 다시 적는다
+                    TapSemantics(
+                      container: true,
+                      label: '${t.alighted}\n${t.alightedHint}',
+                      toggled: ready.alighted,
+                      enabled: true,
+                      onTap: () => controller.setAlighted(!ready.alighted),
+                      child: SwitchListTile(
+                        title: Text(t.alighted),
+                        subtitle: Text(t.alightedHint),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                        value: ready.alighted,
+                        onChanged: controller.setAlighted,
+                      ),
                     ),
                     const Divider(height: 1),
                   ],

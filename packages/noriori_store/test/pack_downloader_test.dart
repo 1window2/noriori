@@ -159,8 +159,21 @@ void main() {
       expect(jsonDecode(seen().readAsStringSync()), {'highest_seen': '2027-01-01.2'});
     });
 
+    test('매니페스트가 404면 공개한 판이 없다는 뜻이고 실패가 아니다. 아무것도 적지 않는다', () async {
+      expect(await downloader().check(currentEdition: '2026-11-02'), isA<PackNoRelease>());
+      expect(seen().existsSync(), isFalse);
+      // 404가 아닌 HTTP 오류는 닿지 못한 것이다
+      Future<Stream<List<int>>> serverError(Uri url) async => throw const PackFetchException('HTTP 503', statusCode: 503);
+      expect(await downloader(via: serverError).check(currentEdition: '2026-11-02'), isA<PackCheckFailed>());
+      // 매니페스트는 있고 서명만 404면 여전히 서명 거부다
+      await publish(sign: false);
+      expect(await downloader().check(currentEdition: '2026-11-02'),
+          isA<PackRefused>().having((r) => r.reason, 'reason', PackRefusal.signature));
+    });
+
     test('닿지 못하거나 매니페스트가 상한보다 크면 실패다', () async {
-      expect(await downloader().check(currentEdition: '2026-11-02'), isA<PackCheckFailed>());
+      Future<Stream<List<int>>> offline(Uri url) async => throw const SocketException('Failed host lookup');
+      expect(await downloader(via: offline).check(currentEdition: '2026-11-02'), isA<PackCheckFailed>());
       served[_source] = List.filled(manifestByteLimit + 1, 32);
       expect(await downloader().check(currentEdition: '2026-11-02'), isA<PackCheckFailed>());
       await publish();

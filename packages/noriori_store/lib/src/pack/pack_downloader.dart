@@ -82,6 +82,12 @@ final class PackRefused extends PackCheck {
   final String detail;
 }
 
+/// 받을 곳에 매니페스트가 없다(HTTP 404). 아직 공개한 릴리스가 없다는 뜻이고 네트워크 장애가 아니다.
+/// 지금 판을 그대로 쓴다. 서명 파일만 없는 것은 이것이 아니라 [PackRefusal.signature] 거부다.
+final class PackNoRelease extends PackCheck {
+  const PackNoRelease();
+}
+
 /// 받을 곳에 닿지 못했다(네트워크, 크기 상한, 허용하지 않는 주소).
 final class PackCheckFailed extends PackCheck {
   const PackCheckFailed(this.reason);
@@ -245,7 +251,13 @@ class PackDownloader {
     String? signature;
     try {
       url = Uri.parse(source);
-      manifestBytes = await _read(url, manifestByteLimit);
+      try {
+        manifestBytes = await _read(url, manifestByteLimit);
+      } on PackFetchException catch (e) {
+        // 릴리스가 없거나(사전 공개판만 있음) 매니페스트를 올리지 않았다. 닿기는 했으니 네트워크 실패가 아니다
+        if (e.statusCode == HttpStatus.notFound) return const PackNoRelease();
+        rethrow;
+      }
       try {
         signature = utf8.decode(await _read(url.replace(path: '${url.path}.sig'), signatureByteLimit));
       } on PackFetchException catch (e) {

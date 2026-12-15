@@ -376,7 +376,7 @@
     "exportFailed": "내보내기 실패",
     "exportBackup": "백업 파일 내보내기",
     "exportBackupHint": "모든 기록을 파일 하나로 내보내기",
-    "exportBackupContains": "공유 전 확인: 백업 파일에는 메모·삭제한 기록·가져온 CSV 원문과 파일 이름·기기 식별자 포함",
+    "exportBackupContains": "공유 전 확인 · 백업 포함: 메모 · 삭제한 기록 · 가져온 CSV 원문과 파일 이름 · 기기 식별자",
     "restoreFile": "파일에서 복원",
     "restoreFileHint": "내보낸 백업 파일 선택",
     "preview": {
@@ -863,6 +863,7 @@
     "noSpace": "저장 공간 부족 · $size MB 필요",
     "failed": "내려받기 실패 · 사용 중인 데이터는 그대로",
     "checkFailed": "연결 실패 · 네트워크 확인",
+    "noRelease": "공개된 새 데이터 없음 · 현재 버전 유지",
     "cancelled": "내려받기 취소함",
     "hint": "누를 때만 내려받음 · 서명 확인 뒤 적용",
     "retry": "다시 시도",
