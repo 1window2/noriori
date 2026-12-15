@@ -18,6 +18,9 @@ void main() {
   late Map<String, Uint8List> files;
   late MemoryAssets assets;
   late StubInterpreter interpreter;
+  late String key;
+
+  setUpAll(() async => key = await testPublicKey());
 
   setUp(() {
     support = Directory.systemTemp.createTempSync('cold');
@@ -37,6 +40,7 @@ void main() {
         connect: openDirect,
         appUserVersion: version,
         steps: steps ?? const {},
+        packKeys: [key],
       );
 
   Future<AppSession> ready({int appBuild = 1, int version = 1, Map<int, SchemaStep>? steps}) async {
@@ -71,17 +75,17 @@ void main() {
     });
 
     test('폴더의 더 높은 판을 고른다', () async {
-      installPack(paths.datasets, files, edition: '2027-01-01');
+      await installPack(paths.datasets, files, edition: '2027-01-01');
       expect((await ready()).pack.edition, '2027-01-01');
     });
 
     test('지원하지 않는 스키마의 판은 고르지 않는다', () async {
-      installPack(paths.datasets, files, edition: '2099-01-01', schema: 2);
+      await installPack(paths.datasets, files, edition: '2099-01-01', schema: 2);
       expect((await ready()).pack.edition, '2026-11-02');
     });
 
     test('잘린 판은 지우고 다음 판을 고른다', () async {
-      installPack(paths.datasets, files, edition: '2027-01-01');
+      await installPack(paths.datasets, files, edition: '2027-01-01');
       final master = File(p.join(paths.datasets.path, '2027-01-01', 'master.sqlite'));
       master.writeAsBytesSync(master.readAsBytesSync().sublist(0, 100));
       expect((await ready()).pack.edition, '2026-11-02');
@@ -89,7 +93,7 @@ void main() {
     });
 
     test('헤더가 깨진 판도 같다', () async {
-      installPack(paths.datasets, files, edition: '2027-01-01');
+      await installPack(paths.datasets, files, edition: '2027-01-01');
       final rail = File(p.join(paths.datasets.path, '2027-01-01', 'rail.pmtiles'));
       rail.writeAsBytesSync(Uint8List(rail.lengthSync()));
       expect((await ready()).pack.edition, '2026-11-02');
@@ -97,21 +101,21 @@ void main() {
 
     test('판 이름이 같아도 내용이 다른 폴더 판은 앱 자산으로 갈아 끼운다', () async {
       final other = {...files, 'rail.pmtiles': Uint8List.fromList([...utf8.encode('PMTiles'), 3, 9, 9, 9])};
-      installPack(paths.datasets, other, edition: '2026-11-02');
+      await installPack(paths.datasets, other, edition: '2026-11-02');
       final session = await ready();
       expect(session.pack.edition, '2026-11-02');
       expect(File(session.pack.railTiles).readAsBytesSync(), files['rail.pmtiles']);
     });
 
     test('폴더 이름과 판 이름이 다른 판은 지운다', () async {
-      installPack(paths.datasets, files, edition: '2027-01-01');
+      await installPack(paths.datasets, files, edition: '2027-01-01');
       Directory(p.join(paths.datasets.path, '2027-01-01')).renameSync(p.join(paths.datasets.path, '2028-01-01'));
       expect((await ready()).pack.edition, '2026-11-02');
       expect(packFolders(), ['2026-11-02']);
     });
 
     test('서명 파일이 있는데 맞지 않는 판은 지운다', () async {
-      installPack(paths.datasets, files, edition: '2027-01-01');
+      await installPack(paths.datasets, files, edition: '2027-01-01');
       File(p.join(paths.datasets.path, '2027-01-01', 'manifest.json.sig')).writeAsStringSync(base64.encode(List.filled(64, 7)));
       expect((await ready()).pack.edition, '2026-11-02');
       expect(packFolders(), ['2026-11-02']);
@@ -125,7 +129,8 @@ void main() {
 
     test('복사 도중 죽으면 임시 폴더만 남고 다음 시작이 처음부터 한다', () async {
       assets.failOn = 'rail.pmtiles';
-      await expectLater(cold().run(), throwsStateError);
+      // 한 번 판 폴더를 비우고 다시 고르지만 같은 자리에서 또 죽는다: 팩 단계(S3)의 재시도 화면이다
+      expect(await cold().run(), isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.pack).having((s) => s.noSpace, 'noSpace', isFalse));
       expect(packFolders().single, startsWith('.tmp-'));
       assets.failOn = null;
       await ready();
@@ -148,18 +153,18 @@ void main() {
         now: () => 1000,
         connect: openDirect,
       );
-      await expectLater(start.run(), throwsA(isA<PackUnavailable>()));
+      expect(await start.run(), isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.pack).having((s) => s.reason, 'reason', contains('해시')));
     });
 
     test('더 새 앱을 요구하는 폴더 판은 고르지 않는다', () async {
-      installPack(paths.datasets, files, edition: '2027-01-01', minAppBuild: 9);
+      await installPack(paths.datasets, files, edition: '2027-01-01', minAppBuild: 9);
       expect((await ready(appBuild: 8)).pack.edition, '2026-11-02');
     });
 
     test('계약에 어긋난 폴더 판은 버리고 앱 자산의 팩으로 연다', () async {
       // 판 이름은 더 높지만 앱이 읽는 표가 빠졌다. 화면을 열 때가 아니라 붙인 직후에 드러난다
       final broken = packFiles(support, master: (db) => db.execute("DELETE FROM pack_contract WHERE table_name = 'route_link'"));
-      installPack(paths.datasets, broken, edition: '2027-01-01');
+      await installPack(paths.datasets, broken, edition: '2027-01-01');
       final session = await ready();
       expect(session.pack.edition, '2026-11-02');
       expect(packFolders(), ['2026-11-02']);
@@ -174,7 +179,7 @@ void main() {
     });
 
     test('팩을 읽다 예외가 나면 그 팩을 한 번 버리고 다시 고른다', () async {
-      installPack(paths.datasets, files, edition: '2027-01-01');
+      await installPack(paths.datasets, files, edition: '2027-01-01');
       var calls = 0;
       final start = ColdStart(
         paths: paths,
@@ -189,6 +194,7 @@ void main() {
         connect: openDirect,
         appUserVersion: 1,
         steps: const {},
+        packKeys: [key],
       );
       final outcome = await start.run();
       addTearDown((outcome as StartReady).session.close);
@@ -196,7 +202,7 @@ void main() {
       expect(outcome.session.pack.edition, '2026-11-02', reason: '읽지 못한 폴더 판을 버리고 앱 자산의 팩을 골랐다');
     });
 
-    test('다시 고른 팩도 같은 예외면 그대로 알린다', () async {
+    test('다시 고른 팩도 같은 예외면 분류하지 못한 예외(S9)로 알린다', () async {
       final start = ColdStart(
         paths: paths,
         assets: assets,
@@ -207,12 +213,18 @@ void main() {
         appUserVersion: 1,
         steps: const {},
       );
-      await expectLater(start.run(), throwsFormatException);
+      expect(
+        await start.run(),
+        isA<StartRetryLater>()
+            .having((s) => s.stage, 'stage', StartStage.unclassified)
+            .having((s) => s.reason, 'reason', contains('읽을 수 없는 값'))
+            .having((s) => s.noSpace, 'noSpace', isFalse),
+      );
     });
 
     test('쓰지 않는 판은 첫 화면 뒤에 지운다', () async {
-      installPack(paths.datasets, files, edition: '2027-01-01');
-      installPack(paths.datasets, files, edition: '2027-02-01');
+      await installPack(paths.datasets, files, edition: '2027-01-01');
+      await installPack(paths.datasets, files, edition: '2027-02-01');
       final session = await ready();
       expect(packFolders(), hasLength(2));
       session.deleteUnusedPacks();
@@ -244,7 +256,7 @@ void main() {
     test('판이 바뀌면 다시 만든다', () async {
       await seed();
       interpreter.rides = 0;
-      installPack(paths.datasets, files, edition: '2027-01-01');
+      await installPack(paths.datasets, files, edition: '2027-01-01');
       await ready();
       expect(interpreter.rides, 1);
     });
@@ -267,7 +279,7 @@ void main() {
           appUserVersion: 1,
           steps: const {},
         ).run(),
-        throwsA(anything),
+        completion(isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.unclassified)),
       );
       final session = await ready();
       final state = await session.db.select(session.db.cacheStateTable).getSingle();
@@ -702,7 +714,8 @@ void main() {
 
     test('공간 때문이 아닌 파일 오류는 공간 부족이라 하지 않는다', () async {
       assets.failure = const FileSystemException('쓰기 실패', 'x', OSError('Denied', 13));
-      await expectLater(cold().run(), throwsA(isA<FileSystemException>()));
+      final outcome = await cold().run();
+      expect(outcome, isA<StartRetryLater>().having((s) => s.stage, 'stage', StartStage.pack).having((s) => s.noSpace, 'noSpace', isFalse));
     });
 
     test('재설치 뒤 빈 폴더는 새 DB로 시작한다', () async {
@@ -710,6 +723,148 @@ void main() {
       paths.support.deleteSync(recursive: true);
       final session = await ready();
       expect(await session.records.allRides(), isEmpty);
+    });
+  });
+
+  group('시작 예외 복구 S9 (ARCHITECTURE §3.6)', () {
+    test('팩을 고르다 예외가 나면 판 폴더를 한 번 모두 비우고 다시 고른다', () async {
+      await installPack(paths.datasets, files, edition: '2026-01-01');
+      final once = _FailOnce(assets);
+      final outcome = await ColdStart(
+        paths: paths,
+        assets: once,
+        appBuild: 1,
+        interpreter: (_) async => interpreter,
+        now: () => 1000,
+        connect: openDirect,
+        appUserVersion: 1,
+        steps: const {},
+        packKeys: [key],
+      ).run();
+      addTearDown((outcome as StartReady).session.close);
+      expect(once.failures, 1);
+      expect(outcome.session.pack.edition, '2026-11-02');
+      expect(packFolders(), ['2026-11-02'], reason: '옛 판 폴더는 비우기에서 지워졌다');
+    });
+
+    test('비우기는 임시 폴더만 남긴다', () async {
+      await installPack(paths.datasets, files, edition: '2027-01-01');
+      Directory(p.join(paths.datasets.path, '.tmp-2027-02-01')).createSync();
+      PackFolder(paths.datasets, assets: assets, appBuild: 1).discardAll();
+      expect(packFolders(), ['.tmp-2027-02-01']);
+      PackFolder(Directory(p.join(support.path, 'none')), assets: assets, appBuild: 1).discardAll();
+    });
+
+    test('기록 파일 내보내기: 체크포인트 전 -wal의 기록까지 백업 JSON으로, 판은 앱 자산의 판으로 적는다', () async {
+      final session = await ready();
+      await session.records.apply(Change(before: const [], after: [sampleRide('r1'), sampleRide('r2', deletedAt: 900)]));
+      await SettingStore(session.db).write('theme', 'dark');
+      expect(File('${paths.userDb.path}-wal').existsSync(), isTrue, reason: '세션이 열린 채라 기록이 -wal에 있다');
+      final before = paths.userDb.readAsBytesSync();
+      final got = await rescueExport(paths: paths, edition: '2026-11-02', appBuild: 7, now: 4242, appUserVersion: 1, steps: const {});
+      expect(got, isA<RescueBackup>());
+      final backup = got! as RescueBackup;
+      expect(backup.name, 'noriori-4242.json');
+      expect(backup.rides, 2);
+      expect(backup.unreadable, isEmpty);
+      final decoded = BackupFile.decode(utf8.decode(backup.bytes));
+      expect(decoded.header.edition, '2026-11-02');
+      expect(decoded.header.appBuild, 7);
+      expect(decoded.contents.rides.map((r) => r.id), unorderedEquals(['r1', 'r2']));
+      expect(decoded.contents.settings['theme'], 'dark');
+      expect(paths.userDb.readAsBytesSync(), before, reason: '원본은 고치지 않는다');
+      // 복원 판정은 판을 보지 않는다: 지금 팩보다 높거나 낮은 판을 적은 파일도 같은 길이다
+      for (final edition in ['2026-11-02', '2099-01-01', '2000-01-01', '']) {
+        final header = BackupHeader(userVersion: 1, edition: edition, appBuild: 7, exportedAt: 1);
+        expect(restorePath(header: header, appVersion: 1), RestorePath.direct, reason: edition);
+        expect(BackupFile.decodeHeader(BackupFile(header: header, contents: decoded.contents).encode()).edition, edition);
+      }
+    });
+
+    test('기록 파일 내보내기: 옛 스키마의 파일은 백업과 같은 단계로 올려 적는다', () async {
+      final session = await ready();
+      await session.records.apply(Change(before: const [], after: [sampleRide('r1')]));
+      await session.close();
+      final got = await rescueExport(
+        paths: paths,
+        edition: 'e',
+        appBuild: 1,
+        now: 5,
+        appUserVersion: 2,
+        steps: {
+          1: (tables) => {
+                ...tables,
+                'setting': [...?tables['setting'] as List<Object?>?, {'key': 'upgraded', 'value': '1'}],
+              },
+        },
+      ) as RescueBackup;
+      final decoded = BackupFile.decode(utf8.decode(got.bytes));
+      expect(decoded.header.userVersion, 2);
+      expect(decoded.contents.settings['upgraded'], '1');
+      expect(decoded.contents.rides.single.id, 'r1');
+    });
+
+    test('기록 파일 내보내기: 앱보다 새 스키마면 JSON 대신 -wal을 합친 본체 사본이다', () async {
+      final session = await ready();
+      await session.records.apply(Change(before: const [], after: [sampleRide('r1')]));
+      await session.close();
+      final raw = s3.sqlite3.open(paths.userDb.path);
+      raw.execute('PRAGMA user_version = 99');
+      raw.close();
+      final got = await rescueExport(paths: paths, edition: 'e', appBuild: 1, now: 6, appUserVersion: 1, steps: const {});
+      expect(got, isA<RescueDatabase>());
+      final copy = got! as RescueDatabase;
+      expect(copy.name, 'noriori-6.sqlite');
+      final out = File(p.join(support.path, 'out.sqlite'))..writeAsBytesSync(copy.bytes);
+      final db = s3.sqlite3.open(out.path, mode: s3.OpenMode.readOnly);
+      addTearDown(db.close);
+      expect(db.select('SELECT id FROM ride').map((row) => row['id']), ['r1']);
+    });
+
+    test('기록 파일 내보내기: 공간이 모자라면 사본 없이 원본을 넘기고, 파일이 없으면 아무것도 없다', () async {
+      expect(await rescueExport(paths: paths, edition: 'e', appBuild: 1, now: 1), isNull);
+      final session = await ready();
+      await session.records.apply(Change(before: const [], after: [sampleRide('r1')]));
+      final got = await rescueExport(paths: paths, edition: 'e', appBuild: 1, now: 1, noSpace: true);
+      expect(got, isA<RescueOriginal>());
+      expect((got! as RescueOriginal).files.map((f) => p.basename(f.path)), ['user.sqlite', 'user.sqlite-wal']);
+    });
+  });
+
+  group('내려받은 판의 서명 (ARCHITECTURE §4.5 P1)', () {
+    test('앱 자산과 다른 판은 서명이 없으면 고르지 않고 지운다', () async {
+      await installPack(paths.datasets, files, edition: '2027-01-01', signed: false);
+      expect((await ready()).pack.edition, '2026-11-02');
+      expect(packFolders(), ['2026-11-02']);
+    });
+
+    test('확인할 공개 키가 없으면 서명이 있어도 내려받은 판은 고르지 않는다', () async {
+      await installPack(paths.datasets, files, edition: '2027-01-01');
+      final outcome = await ColdStart(
+        paths: paths,
+        assets: assets,
+        appBuild: 1,
+        interpreter: (_) async => interpreter,
+        now: () => 1000,
+        connect: openDirect,
+        appUserVersion: 1,
+        steps: const {},
+        packKeys: const [],
+      ).run();
+      addTearDown((outcome as StartReady).session.close);
+      expect(outcome.session.pack.edition, '2026-11-02');
+    });
+
+    test('맞는 서명의 내려받은 판은 고른다', () async {
+      await installPack(paths.datasets, files, edition: '2027-01-01');
+      expect((await ready()).pack.edition, '2027-01-01');
+    });
+
+    test('서명 없는 앱 자산 판의 사본은 그대로 쓴다(CI의 IPA)', () async {
+      await (await ready()).close();
+      final marker = File(p.join(paths.datasets.path, '2026-11-02', 'kept'))..writeAsStringSync('x');
+      expect((await ready()).pack.edition, '2026-11-02');
+      expect(marker.existsSync(), isTrue, reason: '다시 복사하지 않았다');
     });
   });
 
@@ -781,4 +936,27 @@ final class _FailOnSecond implements RecordInterpreter {
 
   @override
   VisitDerived visit(Visit visit) => const VisitDerived();
+}
+
+/// 첫 파일을 읽을 때 한 번만 죽는다.
+final class _FailOnce implements PackAssets {
+  _FailOnce(this.inner);
+
+  final PackAssets inner;
+  int failures = 0;
+
+  @override
+  Future<Uint8List> fileBytes(String name) async {
+    if (failures == 0) {
+      failures++;
+      throw StateError('복사 중 한 번 실패');
+    }
+    return inner.fileBytes(name);
+  }
+
+  @override
+  Future<String> manifestText() => inner.manifestText();
+
+  @override
+  Future<String?> signatureText() => inner.signatureText();
 }

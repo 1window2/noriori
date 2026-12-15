@@ -9,8 +9,9 @@ export 'src/db/connection.dart' show PackDatabases, openBackground, openDirect;
 export 'src/db/user_db.dart' show SchemaStep, UserDb, userSchemaVersion;
 export 'src/pack/network_reader.dart' show NetworkReader;
 export 'src/pack/pack_contract.g.dart';
+export 'src/pack/pack_downloader.dart';
 export 'src/pack/pack_folder.dart' show InstalledPack, PackAssets, PackFolder, PackUnavailable;
-export 'src/pack/pack_manifest.dart' show PackManifest;
+export 'src/pack/pack_manifest.dart' show PackFile, PackManifest;
 export 'src/pack/pack_meta.dart' show PackMeta, checkPackContract;
 export 'src/pack/pack_signature.dart' show manifestPublicKeys, manifestSignatureValid;
 export 'src/pack/pack_reader.dart'
@@ -22,5 +23,6 @@ export 'src/records/record_store.dart' show RecordStore, TidyReport, badgeSettin
 export 'src/records/setting_store.dart';
 export 'src/startup/cold_start.dart';
 export 'src/startup/quarantine_salvage.dart';
+export 'src/startup/start_rescue.dart';
 export 'src/startup/user_db_file.dart' show QuarantineCopy, UserDbFile;
 export 'src/pack/session_screen.dart';

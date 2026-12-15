@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:cryptography/cryptography.dart' show Ed25519;
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:path/path.dart' as p;
@@ -175,20 +176,32 @@ final class MemoryAssets implements PackAssets {
   Future<String?> signatureText() async => null;
 }
 
-/// 폴더에 이미 받아 둔 판을 만든다.
-void installPack(
+/// 시험용 매니페스트 서명 키. 씨앗이 고정이라 공개 키도 늘 같다.
+final _testKeys = Ed25519().newKeyPairFromSeed(List.filled(32, 7));
+
+/// 시험 키의 공개 키(base64). `ColdStart.packKeys`·`PackFolder.publicKeys`에 넣는다.
+Future<String> testPublicKey() async => base64.encode((await (await _testKeys).extractPublicKey()).bytes);
+
+/// [manifest] 바이트에 시험 키로 단 서명(base64 한 줄).
+Future<String> testSign(List<int> manifest) async =>
+    base64.encode((await Ed25519().sign(manifest, keyPair: await _testKeys)).bytes);
+
+/// 폴더에 이미 받아 둔 판을 만든다. 내려받은 판은 서명이 있어야 고르므로 [signed]이면 시험 키로 서명한다.
+Future<void> installPack(
   Directory datasets,
   Map<String, Uint8List> files, {
   required String edition,
   int schema = packSchemaVersion,
   int? minAppBuild,
-}) {
+  bool signed = true,
+}) async {
   final dir = Directory(p.join(datasets.path, edition))..createSync(recursive: true);
   for (final MapEntry(:key, :value) in files.entries) {
     File(p.join(dir.path, key)).writeAsBytesSync(value);
   }
-  File(p.join(dir.path, 'manifest.json'))
-      .writeAsStringSync(manifestOf(files, edition: edition, schema: schema, minAppBuild: minAppBuild));
+  final manifest = manifestOf(files, edition: edition, schema: schema, minAppBuild: minAppBuild);
+  File(p.join(dir.path, 'manifest.json')).writeAsStringSync(manifest);
+  if (signed) File(p.join(dir.path, 'manifest.json.sig')).writeAsStringSync(await testSign(utf8.encode(manifest)));
 }
 
 /// 규칙이 아직 없는 자리. km10은 구간 수이고 메모가 `깨짐`이면 계산에 실패한다.
