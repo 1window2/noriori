@@ -981,6 +981,7 @@
 - {"entity_type": "node", "id": "n_kariyashi", "lang": "ja", "text": "刈谷町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hekinan_chuo", "lang": "ja", "text": "新須磨", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hekinan", "lang": "ja", "text": "大浜港", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_susaki_meitetsu", "lang": "ja", "text": "洲崎", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kodomonokuni_meitetsu", "lang": "ja", "text": "洲崎", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_daidocho", "lang": "ja", "text": "大同前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shibata_meitetsu", "lang": "ja", "text": "星崎", "kind": "old_title"}
@@ -2577,6 +2578,7 @@
 - {"entity_type": "node", "id": "n_komakokomae", "lang": "ja", "text": "小笠原新田", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kai_oi", "lang": "ja", "text": "大井", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kaiaoyagi", "lang": "ja", "text": "青柳", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_higashishimonoseki", "lang": "ja", "text": "東下関", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hakusanmae", "lang": "ja", "text": "県庁前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nanaho", "lang": "ja", "text": "越後山王", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_yonagoshi", "lang": "ja", "text": "米子町", "kind": "old_title"}
@@ -3087,12 +3089,14 @@
 - {"entity_type": "node", "id": "n_nijino", "lang": "ja", "text": "虹", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_idakiso", "lang": "ja", "text": "伊太祁曽", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_tatsuishi", "lang": "ja", "text": "竜石", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_kokusai_hiroba_ocean_expo", "lang": "ja", "text": "国際広場", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_nishinisen", "lang": "ja", "text": "西二線仮乗降場", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_juyongo", "lang": "ja", "text": "十四号仮乗降場", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_jurokugo", "lang": "ja", "text": "十六号仮乗降場", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_higashi_kanda", "lang": "ja", "text": "東神田", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_chofu_sanyo", "lang": "ja", "text": "長府駅", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_shimonoseki_sanyo", "lang": "ja", "text": "下関駅", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_higashishimonoseki", "lang": "ja", "text": "東下関", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_higashikawagakko", "lang": "ja", "text": "東川学校", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_biwako_hamaotsu_kojaku", "lang": "ja", "text": "びわ湖浜大津", "kind": "noritsubushi"}
 - {"entity_type": "node", "id": "n_otorichugakkomae", "lang": "ja", "text": "大鳥中学校前", "kind": "noritsubushi"}
@@ -3156,7 +3160,6 @@
 - {"entity_type": "node", "id": "n_nishi_4_chome", "lang": "ja", "text": "4丁目", "kind": "alias"}
 - {"entity_type": "node", "id": "n_nishi_4_chome", "lang": "ja", "text": "4丁目三越前", "kind": "alias"}
 - {"entity_type": "node", "id": "n_somuta", "lang": "ja", "text": "草牟田町", "kind": "alias"}
-- {"entity_type": "node", "id": "n_higashishimonoseki", "lang": "ja", "text": "東駅", "kind": "alias"}
 - {"entity_type": "node", "id": "n_kigaguchi", "lang": "ja", "text": "気賀", "kind": "alias"}
 - {"entity_type": "node", "id": "n_kurashikishi", "lang": "ja", "text": "社倉敷", "kind": "alias"}
 - {"entity_type": "node", "id": "n_kishinosato_tamade", "lang": "ja", "text": "勝間", "kind": "alias"}

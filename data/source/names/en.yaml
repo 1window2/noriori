@@ -2581,7 +2581,7 @@
 - {"entity_type": "route", "id": "r_toyamachitetsuimizu_line", "lang": "en", "text": "Shin-Toyama~Koshinokata", "source": "rule"}
 - {"entity_type": "route", "id": "r_obanazawa_line", "lang": "en", "text": "Oishida~Obanazawa", "source": "rule"}
 - {"entity_type": "route", "id": "r_densha_line", "lang": "en", "text": "Kofu-ekimae~Kaiaoyagi", "source": "rule"}
-- {"entity_type": "route", "id": "r_hatabu_line", "lang": "en", "text": "Hatabu~Higashi-Shimonoseki", "source": "rule"}
+- {"entity_type": "route", "id": "r_hatabu_line", "lang": "en", "text": "Hatabu~Higashi-eki", "source": "rule"}
 - {"entity_type": "route", "id": "r_hikoroichi_line", "lang": "en", "text": "Sakari~Iwate-Ishibashi", "source": "rule"}
 - {"entity_type": "route", "id": "r_josotsukubatetsudokinugawa_line", "lang": "en", "text": "Otago~Sanjo", "source": "rule"}
 - {"entity_type": "route", "id": "r_densha_line_niigata", "lang": "en", "text": "Hakusan-mae~Tsubame", "source": "rule"}
@@ -2693,7 +2693,7 @@
 - {"entity_type": "route", "id": "r_senju_line", "lang": "en", "text": "Komagata 2-chome~Minami-Senju", "source": "rule"}
 - {"entity_type": "route", "id": "r_otsuka_line", "lang": "en", "text": "Denzuin-mae~Otsuka-ekimae", "source": "rule"}
 - {"entity_type": "route", "id": "r_yamaguchicho_line", "lang": "en", "text": "Heidencho~Akatsuka", "source": "rule"}
-- {"entity_type": "route", "id": "r_karato_line", "lang": "en", "text": "Higashi-Shimonoseki~Karato", "source": "rule"}
+- {"entity_type": "route", "id": "r_karato_line", "lang": "en", "text": "Higashi-eki~Karato", "source": "rule"}
 - {"entity_type": "route", "id": "r_hongo_line", "lang": "en", "text": "Sotokanda 2-chome~Mukogaoka 2-chome", "source": "rule"}
 - {"entity_type": "route", "id": "r_sakaemachi_line", "lang": "en", "text": "Sasashimacho~Nishiura", "source": "rule"}
 - {"entity_type": "route", "id": "r_shimizuguchiencho_line", "lang": "en", "text": "Shimizuguchi~Johoku-gakko-mae", "source": "rule"}

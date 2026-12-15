@@ -172,6 +172,7 @@ null,
 "1964-10-01"
 ]
 ],
+"n_higashishimonoseki": [["東下関", null, "[1952-03-01..1968-07-31]"]],
 "n_higashiyama_okaden_chuggington_museum": [
 [
 "東山",
@@ -746,6 +747,7 @@ null,
 "2010-08-23"
 ]
 ],
+"n_susaki_meitetsu": [["洲崎", null, "1944-XX-XX"]],
 "n_suwajinja": [
 [
 "諏訪神社前",
@@ -1227,7 +1229,7 @@ null,
 ]
 ],
 "n_seki_nagaragawa": [["美濃関", null, "1986-12-11"]],
-"n_kodomonokuni_meitetsu": [["洲崎", null, "1976-10-10"]],
+"n_kodomonokuni_meitetsu": [["洲崎", "1974-10-10", "1976-10-10"]],
 "n_ekimae_odori": [["駅大通", null, "1968-10-01"], ["名豊ビル前", "1968-10-01", "1969-01-10"]],
 "n_hida_kamioka": [["飛騨船津", null, "1984-10-01"]],
 "n_okuhida_onsenguchi": [["神岡", null, "1984-10-01"]],

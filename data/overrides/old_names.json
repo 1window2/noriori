@@ -245,6 +245,10 @@
 "kana": "あかぎだい",
 "why": "근거 중간 하나: railforum 기간 목록(昭和) p259 「赤城台 あかぎだい」 千葉流山市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「あかぎだい」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
 },
+"n_higashishimonoseki|東下関": {
+"kana": "ひがししものせき",
+"why": "옛 이름 東下関 읽기: 이 노드의 예전 주 이름 읽기(ja.wikipedia 東下関駅 계열, 앞 판 DB 값)를 옛 이름 행으로 옮김. 東下関=ひがし+下関(しものせき, 공식 지명) (12회차 2A-2 2026-12-16)"
+},
 "n_higashi_agano|虎秀": {
 "kana": "こしゅう",
 "why": "근거 중간 하나: railforum 기간 목록(昭和) p323 「虎秀 こしゅう」 埼玉飯能市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「こしゅう」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
@@ -1388,6 +1392,10 @@
 "n_sumikawa_jozankei|北茨木": {
 "kana": "きたいばらき",
 "why": "근거 중간 하나: railforum 기간 목록(昭和) p39 「北茨木 きたいばらき」 北海札幌市 (연구 원자료 audit7/D_readings_dates/evidence/railforum_parsed) 〔중간; 대조: 읽기 「きたいばらき」 일치(railforum) — ko·en은 읽기에서 규칙으로 만든 값이라 따로 대조하지 않음〕 (9회차 근거 되찾기 2026-12-03, 연구 원자료 audit9/provenance)"
+},
+"n_susaki_meitetsu|洲崎": {
+"kana": "すさぎ",
+"why": "初代 洲崎(1936~1944) 읽기: 鉄道省『鉄道停車場一覧』昭和12年10月1日現在 (NDL PID 1207554) コマ202(355쪽) 三河鉄道 蒲郡線 「東幡豆 ひがしはづ / 洲崎 すさぎ 1.9 73.0 … 昭和11.7.24 / 西浦 にしうら」 — 쪽 그림을 크게 해 셋째 글자를 같은 쪽 「みかはいはわき」의 맨 「き」와 견줌: 오른쪽 위 탁점이 있어 「ぎ」(공식, 높음). 13회차 K1의 「すさき」 판독(lab OCR은 「すさぎ」)을 바로잡음 (12회차 2A-2 2026-12-16)"
 },
 "n_suwacho|市役所前": {
 "kana": "しやくしょまえ",

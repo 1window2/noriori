@@ -11,7 +11,7 @@
 "suspended.json": [],
 "hub_pairs.json": ["n_maebashi|n_maebashi_ekimae", "n_kanayama_chuo_main|n_kanayamabashi_atsuta", "n_dentetsu_toyama|n_toyamaekikita"],
 "extend.json": ["r_hoppo_freight_line", "r_hobara_line", "r_hiroden_main_line_tenmacho_hiroden_nishi_hiroshima"],
-"wiki_insert.json": ["psagami_railway|本線|大塚本町", "phanshin_electric_railway|本線|西宮東口"],
+"wiki_insert.json": [],
 "archive_fix.json": [],
 "archive_lines.json": ["drop/a_yomiurirando_monorail"],
 "missing_reviewed.json": [],
