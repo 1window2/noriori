@@ -49654,7 +49654,6 @@
 - {"entity_type": "node", "id": "n_kashiharajingu_mae", "lang": "ja", "text": "橿原神宮駅", "source": "wikipedia", "valid_to": "1970-03-01", "kana": "かしはらじんぐうえき", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_kashiharajingu_mae", "lang": "ko", "text": "카시하라진구에키", "source": "rule", "valid_to": "1970-03-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kashiharajingu_mae", "lang": "en", "text": "Kashiharajingu-eki", "source": "rule", "valid_to": "1970-03-01"}
-- {"entity_type": "node", "id": "n_tenri_kintetsu_old", "lang": "ja", "text": "丹波市", "source": "wikipedia", "valid_to": "1963-05-25"}
 - {"entity_type": "node", "id": "n_tenri_kintetsu", "lang": "ja", "text": "天理市", "source": "wikipedia", "valid_from": "1964-10-30", "valid_to": "1965-09-01", "kana": "てんりし", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_tenri_kintetsu", "lang": "ko", "text": "텐리시", "source": "rule", "valid_from": "1964-10-30", "valid_to": "1965-09-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_tenri_kintetsu", "lang": "en", "text": "Tenrishi", "source": "rule", "valid_from": "1964-10-30", "valid_to": "1965-09-01"}
@@ -52561,12 +52560,9 @@
 - {"entity_type": "node", "id": "n_tonoshiroguchi", "lang": "ja", "text": "川久保", "source": "hand", "valid_to": "1953-07-15", "kana": "かわくぼ", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_tonoshiroguchi", "lang": "ko", "text": "카와쿠보", "source": "rule", "valid_to": "1953-07-15", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_tonoshiroguchi", "lang": "en", "text": "Kawakubo", "source": "rule", "valid_to": "1953-07-15"}
-- {"entity_type": "node", "id": "n_rairaikyo", "lang": "ja", "text": "松葉", "source": "n05", "valid_to": "[1952-XX-XX..1953-XX-XX]", "kana": "まつば", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_rairaikyo", "lang": "ko", "text": "마츠바", "source": "rule", "valid_to": "[1952-XX-XX..1953-XX-XX]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_rairaikyo", "lang": "en", "text": "Matsuba", "source": "rule", "valid_to": "[1952-XX-XX..1953-XX-XX]"}
-- {"entity_type": "node", "id": "n_rairaikyo", "lang": "ja", "text": "松場", "source": "wikipedia", "valid_from": "[1952-XX-XX..1953-XX-XX]", "valid_to": "1953-XX-XX", "kana": "まつば", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_rairaikyo", "lang": "ko", "text": "마츠바", "source": "rule", "valid_from": "[1952-XX-XX..1953-XX-XX]", "valid_to": "1953-XX-XX", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_rairaikyo", "lang": "en", "text": "Matsuba", "source": "rule", "valid_from": "[1952-XX-XX..1953-XX-XX]", "valid_to": "1953-XX-XX"}
+- {"entity_type": "node", "id": "n_rairaikyo", "lang": "ja", "text": "松場", "source": "wikipedia", "valid_to": "1953-XX-XX", "kana": "まつば", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_rairaikyo", "lang": "ko", "text": "마츠바", "source": "rule", "valid_to": "1953-XX-XX", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_rairaikyo", "lang": "en", "text": "Matsuba", "source": "rule", "valid_to": "1953-XX-XX"}
 - {"entity_type": "node", "id": "n_okazaki_ekimae", "lang": "ja", "text": "岡崎新", "source": "n05", "valid_to": "[1950-XX-XX..1951-XX-XX]", "kana": "おかざきしん", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_okazaki_ekimae", "lang": "ko", "text": "오카자키신", "source": "rule", "valid_to": "[1950-XX-XX..1951-XX-XX]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_okazaki_ekimae", "lang": "en", "text": "Okazakishin", "source": "rule", "valid_to": "[1950-XX-XX..1951-XX-XX]"}
@@ -53999,9 +53995,6 @@
 - {"entity_type": "node", "id": "n_bessho_keihan", "lang": "ja", "text": "別所", "source": "hand", "valid_from": "1940-11-10", "valid_to": "1967-09-24", "kana": "べっしょ", "reading_source": "hand:old_names"}
 - {"entity_type": "node", "id": "n_bessho_keihan", "lang": "ko", "text": "벳쇼", "source": "rule", "valid_from": "1940-11-10", "valid_to": "1967-09-24", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_bessho_keihan", "lang": "en", "text": "Bessho", "source": "rule", "valid_from": "1940-11-10", "valid_to": "1967-09-24"}
-- {"entity_type": "node", "id": "n_tenri_kintetsu_old", "lang": "ja", "text": "天理市", "source": "wikipedia", "valid_from": "1963-05-25", "valid_to": "1964-10-30", "kana": "てんりし", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_tenri_kintetsu_old", "lang": "ko", "text": "텐리시", "source": "rule", "valid_from": "1963-05-25", "valid_to": "1964-10-30", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_tenri_kintetsu_old", "lang": "en", "text": "Tenrishi", "source": "rule", "valid_from": "1963-05-25", "valid_to": "1964-10-30"}
 - {"entity_type": "node", "id": "n_keisei_chiba_old", "lang": "ja", "text": "京成千葉（旧）", "source": "hand", "valid_from": "1931-11-18", "valid_to": "1958-02-10", "kana": "けいせいちば", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_keisei_chiba_old", "lang": "ko", "text": "케이세이치바(구)", "source": "rule", "valid_from": "1931-11-18", "valid_to": "1958-02-10", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_keisei_chiba_old", "lang": "en", "text": "Keiseichiba", "source": "rule", "valid_from": "1931-11-18", "valid_to": "1958-02-10"}

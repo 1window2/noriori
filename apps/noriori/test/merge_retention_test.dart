@@ -401,6 +401,12 @@ void main() {
       } else {
         expect(shown, t.data.exportBackupContains);
       }
+      // 화면 읽기(VoiceOver·TalkBack)는 이음표 없는 원래 글을 읽는다
+      for (final text in [t.data.exportBackupContains, t.data.exportShareHint]) {
+        final w = tester.widget<Text>(find.byWidgetPredicate((w) => w is Text && w.data != null && plain(w.data!) == text));
+        expect(w.semanticsLabel, text);
+        expect(w.semanticsLabel, isNot(contains('\u2060')));
+      }
       // 내보내기 세 줄 바로 아래다
       final export = find.text(t.data.exportFull);
       expect(tester.getTopLeft(notice).dy, greaterThan(tester.getTopLeft(export).dy));

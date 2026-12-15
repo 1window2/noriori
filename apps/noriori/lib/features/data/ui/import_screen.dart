@@ -177,19 +177,24 @@ class _Review extends ConsumerWidget {
                     _Line(title: t.fresh, value: t.rows(count: countLabel(total))),
                     _Line(title: t.distance, value: '${kmLabel(plan.metersOf(selection.picked))} km'),
                     // SwitchListTile은 합친 줄 노드(제목·설명, 켬 상태 없음)와 스위치 노드(켬 상태, 이름 없음)로 갈려
-                    // iOS VoiceOver가 스위치를 「0」으로만 읽는다(시뮬레이터 접근성 트리 2026-12-16). 한 노드로 다시 적는다
+                    // iOS VoiceOver가 스위치를 「0」으로만 읽는다(시뮬레이터 접근성 트리 2026-12-16). 한 노드로 다시 적는다.
+                    // 이름은 제목만(설명은 hint), 안쪽 SwitchListTile은 ExcludeSemantics로 접근성 트리에서 통째로 빼
+                    // 이름 없는 [switch] 노드가 남지 않게 한다(v2 재검증 2026-12-16). 손가락 누름은 SwitchListTile이 그대로 받는다
                     TapSemantics(
                       container: true,
-                      label: '${t.alighted}\n${t.alightedHint}',
+                      label: t.alighted,
+                      hint: t.alightedHint,
                       toggled: ready.alighted,
                       enabled: true,
                       onTap: () => controller.setAlighted(!ready.alighted),
-                      child: SwitchListTile(
-                        title: Text(t.alighted),
-                        subtitle: Text(t.alightedHint),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                        value: ready.alighted,
-                        onChanged: controller.setAlighted,
+                      child: ExcludeSemantics(
+                        child: SwitchListTile(
+                          title: Text(t.alighted),
+                          subtitle: Text(t.alightedHint),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                          value: ready.alighted,
+                          onChanged: controller.setAlighted,
+                        ),
                       ),
                     ),
                     const Divider(height: 1),

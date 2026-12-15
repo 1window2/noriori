@@ -2109,6 +2109,9 @@ class Translations$pack$ko {
 	/// ko: '다시 시도'
 	String get retry => '다시 시도';
 
+	/// ko: '다시 확인'
+	String get recheck => '다시 확인';
+
 	/// ko: '자세히'
 	String get details => '자세히';
 }
@@ -3324,6 +3327,7 @@ extension on Translations {
 			'pack.cancelled' => '내려받기 취소함',
 			'pack.hint' => '누를 때만 내려받음 · 서명 확인 뒤 적용',
 			'pack.retry' => '다시 시도',
+			'pack.recheck' => '다시 확인',
 			'pack.details' => '자세히',
 			_ => null,
 		};

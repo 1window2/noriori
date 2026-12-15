@@ -898,6 +898,7 @@
     "cancelled": "Download cancelled",
     "hint": "Downloads only when you tap. Applied after a signature check",
     "retry": "Try again",
+    "recheck": "Check again",
     "details": "Details"
   }
 }

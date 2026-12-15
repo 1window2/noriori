@@ -1040,6 +1040,7 @@ class _Translations$pack$en implements Translations$pack$ko {
 	@override String get cancelled => 'Download cancelled';
 	@override String get hint => 'Downloads only when you tap. Applied after a signature check';
 	@override String get retry => 'Try again';
+	@override String get recheck => 'Check again';
 	@override String get details => 'Details';
 }
 
@@ -2054,6 +2055,7 @@ extension on TranslationsEn {
 			'pack.cancelled' => 'Download cancelled',
 			'pack.hint' => 'Downloads only when you tap. Applied after a signature check',
 			'pack.retry' => 'Try again',
+			'pack.recheck' => 'Check again',
 			'pack.details' => 'Details',
 			_ => null,
 		};

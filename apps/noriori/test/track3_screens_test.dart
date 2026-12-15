@@ -244,14 +244,23 @@ void main() {
       // 켬 상태를 가진 노드는 하나이고 이름(제목·설명)도 그 노드에 있다. 이름 없는 스위치 노드가 따로 남으면 VoiceOver가 「0」으로 읽는다
       final switches = find.semantics.byPredicate((n) => n.flagsCollection.isToggled != Tristate.none);
       expect(switches, findsOne);
+      // 이름은 정확히 제목(「양 끝 역을 승하차로」), 풀이는 hint. 「0」·「1」 같은 값이나 줄바꿈 섞인 이름이 아니다
       expect(
         switches.evaluate().single,
-        isSemantics(label: '${t.alighted}\n${t.alightedHint}', hasToggledState: true, isToggled: false, hasTapAction: true),
+        isSemantics(label: t.alighted, hint: t.alightedHint, hasToggledState: true, isToggled: false, hasTapAction: true, isEnabled: true),
       );
+      expect(switches.evaluate().single.value, isEmpty);
+      // 안쪽 SwitchListTile(ListTile·Switch)은 접근성 트리에 아무 노드도 내지 않는다
+      expect(find.semantics.byPredicate((n) => n.label == t.alightedHint || (n.label.isEmpty && n.flagsCollection.isToggled != Tristate.none)), findsNothing);
       await tester.tap(find.text(t.alighted));
       await tester.pumpAndSettle();
       expect(_readyOf(tester).alighted, isTrue);
-      expect(switches.evaluate().single, isSemantics(isToggled: true));
+      expect(switches.evaluate().single, isSemantics(label: t.alighted, isToggled: true));
+      // 화면 읽기의 실행(탭 동작)도 손가락 누름과 같이 끈다
+      tester.semantics.tap(switches);
+      await tester.pumpAndSettle();
+      expect(_readyOf(tester).alighted, isFalse);
+      expect(switches.evaluate().single, isSemantics(isToggled: false));
       handle.dispose();
     });
 
@@ -614,6 +623,12 @@ void main() {
         expect(find.text(t.checkFailed), findsNothing);
         expect(find.byIcon(Icons.info_outline), findsOneWidget);
         expect(find.text(t.details), findsNothing);
+        // 공개 판이 없는 것은 실패가 아니라 버튼도 「다시 시도」가 아닌 「다시 확인」이고, 누르면 다시 확인한다
+        expect(find.widgetWithText(OutlinedButton, t.recheck), findsOneWidget);
+        expect(find.text(t.retry), findsNothing);
+        await tester.tap(find.widgetWithText(OutlinedButton, t.recheck));
+        await tester.pumpAndSettle();
+        expect(find.text(t.noRelease), findsOneWidget);
       });
     }
 

@@ -208,8 +208,10 @@ final class CsvMatcher {
 
   bool _known(String name) => importStationKeys(name).any(names.nodes.containsKey);
 
-  /// 수동 선택 화면이 먼저 보일 계통들 (DESIGN §10.2). 노선명이 가리키는 계통, 두 역이 함께 서는 계통,
-  /// 한 역이라도 서는 계통의 차례다. 노선명이 가리키는 계통끼리도 두 역이 서는 수, 파일의 회사가 맡았는가, 이름이 꼭 맞는가 차례로 줄 세운다.
+  /// 수동 선택 화면이 먼저 보일 계통들 (DESIGN §10.2). 노선명이 가리키는 계통과 두 역 가운데 하나라도 서는 계통을 한 줄로 세운다.
+  /// 맞는 근거(노선명이 가리킴, 서는 역 수 0~2, 파일의 회사가 맡았음)의 합이 큰 계통이 먼저이고, 같으면 서는 역 수, 회사, 이름이 꼭 맞는가 차례다.
+  /// 노선명만 맞는 계통을 늘 앞에 두면 같은 이름의 다른 회사 노선(「JR東日本,中央線,東京,高尾」의 오사카 메트로 中央線: 역 0·회사 다름)이
+  /// 고른 역에 서고 그 회사가 맡은 계통(JR 中央本線: 이름은 「中央本線」)보다 앞에 왔다(iOS 시뮬레이터 v2 재검증 2026-12-16).
   /// 이름도 역도 맞는 것이 없으면 빈 목록이고 화면은 검색으로 고르게 한다.
   List<String> routeCandidates(CsvRide row) {
     final groups = network.data.nodeGroups;
@@ -231,18 +233,21 @@ final class CsvMatcher {
     // 같은 이름의 다른 회사 노선(「中央線」: JR 中央本線·오사카 메트로 中央線)은 두 역이 서는 계통, 회사가 맡은 계통 차례로 올린다
     int stations(String id) => (from.contains(id) ? 1 : 0) + (to.contains(id) ? 1 : 0);
     int company(String id) => operators.isNotEmpty && (_lineOperators[network.routes[id]!.lineId] ?? const {}).any(operators.contains) ? 1 : 0;
-    int compare(String a, String b, [int tierA = 0, int tierB = 0]) {
-      for (final order in [stations(b) - stations(a), company(b) - company(a), tierA - tierB]) {
+    // 노선명이 가리키는 차례: 이름이 꼭 맞는 계통 0, 같은 노선의 다른 계통 1, 노선명이 가리키지 않는 계통 2
+    const unnamed = 2;
+    final tier = <String, int>{for (final (id, rank) in _routesOf(row.line).reversed) id: rank};
+    for (final id in from.union(to)) {
+      tier.putIfAbsent(id, () => unnamed);
+    }
+    int score(String id) => (tier[id]! < unnamed ? 1 : 0) + stations(id) + company(id);
+    int compare(String a, String b) {
+      for (final order in [score(b) - score(a), stations(b) - stations(a), company(b) - company(a), tier[a]! - tier[b]!]) {
         if (order != 0) return order;
       }
       return _order(a, b);
     }
 
-    final named = _routesOf(row.line)..sort((a, b) => compare(a.$1, b.$1, a.$2, b.$2));
-    return {
-      for (final (id, _) in named) id,
-      ...from.union(to).toList()..sort(compare),
-    }.toList();
+    return tier.keys.toList()..sort(compare);
   }
 
   /// 계통의 노선을 맡은 적이 있는 회사들 (노선 ID → 회사 ID)

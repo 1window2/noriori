@@ -1009,6 +1009,7 @@ class _Translations$pack$ja implements Translations$pack$ko {
 	@override String get cancelled => 'ダウンロードをキャンセル済';
 	@override String get hint => 'タップした時のみダウンロード・署名の確認後に適用';
 	@override String get retry => '再試行';
+	@override String get recheck => '再確認';
 	@override String get details => '詳細';
 }
 
@@ -2023,6 +2024,7 @@ extension on TranslationsJa {
 			'pack.cancelled' => 'ダウンロードをキャンセル済',
 			'pack.hint' => 'タップした時のみダウンロード・署名の確認後に適用',
 			'pack.retry' => '再試行',
+			'pack.recheck' => '再確認',
 			'pack.details' => '詳細',
 			_ => null,
 		};

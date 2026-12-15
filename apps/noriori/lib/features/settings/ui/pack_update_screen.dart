@@ -122,8 +122,9 @@ class _Body extends ConsumerWidget {
               ),
             ],
           ),
-          // 앱 갱신이 필요한 판은 다시 확인해도 같다
-          if (reason != PackStopReason.needsApp) OutlinedButton(onPressed: controller.check, child: Text(t.retry)),
+          // 앱 갱신이 필요한 판은 다시 확인해도 같다. 공개된 판이 아직 없는 것은 실패가 아니라 「다시 시도」가 아닌 「다시 확인」
+          if (reason != PackStopReason.needsApp)
+            OutlinedButton(onPressed: controller.check, child: Text(reason == PackStopReason.noRelease ? t.recheck : t.retry)),
           if (detail.isNotEmpty) _Details(detail: detail),
         ]),
     };

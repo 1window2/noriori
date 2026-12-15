@@ -86,6 +86,9 @@ check audit_db python3 -I tools/audit_db.py
 # 원자료 대조는 data/imports의 로컬 캐시(위키·N05·노리츠부시·station_database)가 있을 때만 한다
 if [ -f data/imports/wiki/station.json ]; then check audit_ext python3 -I tools/audit_ext.py; fi
 check regression python3 -I tools/dev/regression/run.py
+# 미해결 목록(docs/research/audit9-open.csv) 대조: 1950년 뒤 여러 해 범위가 모두 목록에 있는가, 목록의 ID가 DB에 있는가, 풀린 낡은 행이 없는가,
+# 사람이 뺀 옛 이름(old_names_fix null)이 DB에 되살아나지 않았는가 (12회차 2차 동결 독립 점검 1회차 FINDING #1·#2·#4). 빠진 개체는 --write로 Q 행을 더한다
+check open_list python3 -I tools/check_open.py
 # 현황 문서(docs/db-status.md)가 이 빌드와 같은지 알린다. 다르면 tools/status.py로 다시 만든다(실패로 세지 않는다: 원천 대조 값은 로컬에만 있다)
 python3 -I tools/status.py --check | tail -1
 if [ ${#FAILED[@]} -gt 0 ]; then echo "실패한 검사: ${FAILED[*]} (자세한 내용: build/logs/)"; exit 1; fi

@@ -57,7 +57,7 @@ class DataSettingsScreen extends ConsumerWidget {
     final state = ref.watch(backupControllerProvider);
     final controller = ref.read(backupControllerProvider.notifier);
     final t = context.t.data;
-    // 한국어판 안내 문단은 낱말 가운데서 줄이 바뀌지 않게 한다
+    // 한국어판 안내 문단은 낱말 가운데서 줄이 바뀌지 않게 한다. 화면 읽기에는 이음표(U+2060)가 없는 원래 글을 준다(semanticsLabel)
     final korean = TranslationProvider.of(context).locale == AppLocale.ko;
     String notice(String text) => korean ? keepKoreanWords(text) : text;
     final folder = state.folder;
@@ -123,9 +123,9 @@ class DataSettingsScreen extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: 4,
               children: [
-                Text(notice(t.exportBackupContains), style: Theme.of(context).textTheme.bodySmall),
+                Text(notice(t.exportBackupContains), semanticsLabel: t.exportBackupContains, style: Theme.of(context).textTheme.bodySmall),
                 // 남에게 보낼 파일은 기기 식별자·가져온 파일 이름이 없는 전체 CSV를 권한다 (보안 점검 S10)
-                Text(notice(t.exportShareHint), style: Theme.of(context).textTheme.bodySmall),
+                Text(notice(t.exportShareHint), semanticsLabel: t.exportShareHint, style: Theme.of(context).textTheme.bodySmall),
               ],
             ),
           ),

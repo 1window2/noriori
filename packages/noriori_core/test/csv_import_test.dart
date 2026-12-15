@@ -624,6 +624,21 @@ void main() {
       // 회사도 역도 가리지 못하면 이름이 꼭 맞는 계통이 먼저다
       expect(chuo.routeCandidates(one('모르는회사,中央線,없는역,없는역,1.0,0000-00-00')).first, 'om');
       expect(chuo.routeCandidates(one('大阪市高速電気軌道,中央線,本町,森ノ宮,1.0,0000-00-00')).first, 'om');
+      // 실제 판처럼 「中央線」이 오사카 메트로만 가리키고 JR 노선 이름은 「中央本線」이면, 이름만 맞는 계통(역 0·회사 다름)이
+      // 고른 역에 서고 파일의 회사가 맡은 계통보다 앞에 오지 않는다(iOS 시뮬레이터 v2 재검증 2026-12-16)
+      final onlyOsaka = CsvMatcher(
+        network,
+        ImportNames(
+          routes: {importKey('中央線'): {'om'}},
+          lines: {importKey('中央線'): {'osaka'}, importKey('中央本線'): {'chuo', 'chuo2'}},
+          nodes: {importKey('東京'): {'tk'}, importKey('高尾'): {'tko'}, importKey('本町'): {'hm'}, importKey('森ノ宮'): {'mn'}},
+          operators: {importKey('JR東日本'): {'jreast'}, importKey('大阪市高速電気軌道'): {'osakametro'}},
+        ),
+      );
+      expect(onlyOsaka.routeCandidates(one('JR東日本,中央線,없는역,高尾,53.1,0000-00-00')).first, 'jr');
+      expect(onlyOsaka.routeCandidates(one('JR東日本,中央線,東京,高尾,53.1,0000-00-00')), ['jr', 'om']);
+      // 이름이 맞고 역도 서면 그대로 먼저다
+      expect(onlyOsaka.routeCandidates(one('大阪市高速電気軌道,中央線,本町,森ノ宮,1.0,0000-00-00')).first, 'om');
     });
 
     test('수동 선택: 고른 계통과 두 역으로 맞추고 순환·이설은 파일의 거리로 고른다', () {
