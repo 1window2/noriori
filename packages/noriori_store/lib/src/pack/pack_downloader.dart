@@ -3,13 +3,13 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:path/path.dart' as p;
 
 import 'pack_contract.g.dart';
 import 'pack_manifest.dart';
 import 'pack_signature.dart';
+import 'pack_unzip.dart';
 
 /// 데이터 내려받기(P1)의 기본 자리: GitHub Releases의 가장 새 릴리스 (ARCHITECTURE §4.5).
 /// 앱 빌드에서 `--dart-define=PACK_SOURCE=...`로 바꾼다.
@@ -22,7 +22,7 @@ const signatureByteLimit = 1024;
 /// 내려받은 판 가운데 가장 높은 판을 적는 파일 (`support/pack_seen.json`). 이보다 낮은 판은 받지 않는다.
 const packSeenFile = 'pack_seen.json';
 
-/// 남은 공간이 이만큼은 더 있어야 받는다: 받는 크기의 10%와 64 MiB.
+/// 남은 공간은 묶음 상한([packArchiveLimit])과 풀린 크기에 이만큼을 더 남겨야 받는다.
 const _spareBytes = 64 * 1024 * 1024;
 
 /// 받기를 그만둘 까닭.
@@ -190,8 +190,8 @@ void checkPackUrl(Uri url, Set<String> allowedHosts) {
 /// 데이터 팩 내려받기 (ARCHITECTURE §4.5, P1). 사용자가 누를 때만 받는다.
 ///
 /// 확인: 매니페스트와 서명을 받아 서명 → 꼴 → 본 최고 판(낮은 판 거부, 디스크에 쓰지 않음) → 스키마·최소 앱 빌드 → 본 최고 판 기록
-/// → 지금 판과 비교. 받기: 남은 공간 확인 → `datasets/.tmp-<판>/`에 파일마다 흘려 쓰며 크기·해시 확인 → 매니페스트와 서명을 마지막에 쓰고
-/// 이름 바꾸기. 지금 쓰는 판 폴더는 건드리지 않는다. 중단되면 임시 폴더를 지우고 다음에 처음부터 받는다.
+/// → 지금 판과 비교. 받기: 남은 공간 확인 → 릴리스의 묶음 `noriori-pack-<판>.zip`을 `datasets/.tmp-<판>/`에 흘려 받기(크기 상한)
+/// → 매니페스트의 파일만 흘려 풀며 크기·해시 확인([PackUnzip]) → 묶음 지우기 → 매니페스트와 서명을 마지막에 쓰고 이름 바꾸기. 지금 쓰는 판 폴더는 건드리지 않는다. 중단되면 임시 폴더를 지우고 다음에 처음부터 받는다.
 /// 화면 시험은 이 클래스를 이어받아 확인·받기 결과를 바꿔 끼운다.
 class PackDownloader {
   PackDownloader({
@@ -300,36 +300,41 @@ class PackDownloader {
     if (done != null && !done.isCompleted) done.complete();
   }
 
-  /// [onProgress]는 받은 바이트와 전체 바이트다.
+  /// [onProgress]는 (받은 바이트, 전체 바이트)이고 전체는 풀린 크기 합([PackAvailable.totalBytes])이다. 묶음을 받는 동안은
+  /// 묶음 크기를 알면 그 비율로, 모르면 받은 묶음 바이트로 전체보다 작게 알리고, 다 받으면 (전체, 전체)를 한 번 알린 뒤 풀며 확인한다.
   Future<PackDownload> download(PackAvailable offer, {void Function(int received, int total)? onProgress}) async {
     _aborted = false;
     final total = offer.totalBytes;
-    final needed = total + total ~/ 10 + _spareBytes;
+    final archiveLimit = packArchiveLimit(total);
+    // 묶음과 풀린 파일이 함께 있는 때가 가장 크다
+    final needed = archiveLimit + total + _spareBytes;
     final free = await freeBytes?.call();
     if (free != null && free < needed) return PackNoSpace(needed: needed, available: free);
+    final archiveName = packArchiveName(offer.edition);
+    if (offer.manifest.files.containsKey(archiveName)) return PackDownloadFailed('$archiveName: 매니페스트의 파일 이름과 겹친다');
     datasets.createSync(recursive: true);
     final temp = Directory(p.join(datasets.path, '.tmp-${offer.edition}'));
     final target = Directory(p.join(datasets.path, offer.edition));
     try {
       if (temp.existsSync()) temp.deleteSync(recursive: true);
       temp.createSync();
-      var received = 0;
-      final names = offer.manifest.files.keys.toList()..sort();
-      for (final name in names) {
-        if (_aborted) return _drop(temp, const PackCancelled());
-        final expected = offer.manifest.files[name]!;
-        final failure = await _save(
-          offer.source.resolve(name),
-          File(p.join(temp.path, name)),
-          expected,
-          onBytes: (count) {
-            received += count;
-            onProgress?.call(received, total);
-          },
-        );
-        if (_aborted) return _drop(temp, const PackCancelled());
-        if (failure != null) return _drop(temp, PackDownloadFailed('$name: $failure'));
-      }
+      final archive = File(p.join(temp.path, archiveName));
+      final failure = await _fetchTo(
+        offer.source.resolve(archiveName),
+        archive,
+        archiveLimit,
+        onBytes: (received, length) {
+          final shown = length > 0 ? (received / length * total).floor() : received;
+          onProgress?.call(shown < total ? shown : (total > 0 ? total - 1 : 0), total);
+        },
+      );
+      if (_aborted) return _drop(temp, const PackCancelled());
+      if (failure != null) return _drop(temp, PackDownloadFailed('$archiveName: $failure'));
+      onProgress?.call(total, total);
+      final unpacked = await PackUnzip(archive, temp, offer.manifest.files, aborted: () => _aborted).run();
+      if (_aborted) return _drop(temp, const PackCancelled());
+      if (unpacked != null) return _drop(temp, PackDownloadFailed(unpacked));
+      archive.deleteSync();
       File(p.join(temp.path, PackManifest.fileName)).writeAsStringSync(offer.manifestText, flush: true);
       File(p.join(temp.path, '${PackManifest.fileName}.sig')).writeAsStringSync(offer.signature, flush: true);
       // 같은 판의 폴더가 있으면 앞서 받다 만 것이 아니라 받아 둔 판이다. 지금 쓰는 판은 새 판보다 낮아 여기에 오지 않는다
@@ -352,12 +357,16 @@ class PackDownloader {
     return result;
   }
 
-  /// 한 파일을 흘려 쓰며 크기와 해시를 본다. 맞으면 null, 아니면 까닭이다.
-  Future<String?> _save(Uri url, File file, PackFile expected, {required void Function(int) onBytes}) async {
+  /// 한 주소를 [file]에 흘려 쓴다. [limit]을 넘으면 그 자리에서 멈춘다. 맞으면 null, 아니면 까닭이다.
+  /// [onBytes]는 받은 바이트와 응답이 알린 길이(모르면 -1)다.
+  Future<String?> _fetchTo(Uri url, File file, int limit, {required void Function(int received, int length) onBytes}) async {
     final stream = await fetch(url);
+    final length = stream is HttpClientResponse ? stream.contentLength : -1;
+    if (length > limit) {
+      await stream.listen(null).cancel();
+      return '크기 상한($limit) 초과';
+    }
     final sink = file.openWrite();
-    final digest = _DigestSink();
-    final hasher = sha256.startChunkedConversion(digest);
     var size = 0;
     String? failure;
     final done = _done = Completer<void>();
@@ -365,15 +374,14 @@ class PackDownloader {
     _current = stream.listen(
       (chunk) {
         size += chunk.length;
-        if (size > expected.size) {
-          failure = '크기가 매니페스트보다 크다';
+        if (size > limit) {
+          failure = '크기 상한($limit) 초과';
           _current?.cancel();
           if (!done.isCompleted) done.complete();
           return;
         }
-        hasher.add(chunk);
         sink.add(chunk);
-        onBytes(chunk.length);
+        onBytes(size, length);
       },
       onError: (Object error) {
         failure = '$error';
@@ -394,9 +402,7 @@ class PackDownloader {
     }
     if (_aborted) return '취소';
     if (failure != null) return failure;
-    if (size != expected.size) return '크기가 다르다 ($size ≠ ${expected.size})';
-    hasher.close();
-    if (digest.value.toString() != expected.sha256) return '해시가 다르다';
+    if (length >= 0 && size != length) return '크기가 응답 길이와 다르다 ($size ≠ $length)';
     return null;
   }
 
@@ -409,14 +415,4 @@ class PackDownloader {
     }
     return builder.takeBytes();
   }
-}
-
-final class _DigestSink implements Sink<Digest> {
-  late Digest value;
-
-  @override
-  void add(Digest data) => value = data;
-
-  @override
-  void close() {}
 }

@@ -134,6 +134,24 @@ Station names follow each operator's official English spelling, or a local gover
 - 秋田臨海鉄道 秋田博前 (the 1986 アッキー号)
 </details>
 
+## Verifying data packs
+
+Data packs on Releases come as `noriori-pack-<edition>.zip` with a separate `manifest.json` and `manifest.json.sig`. The manifest lists the SHA-256 hash and size of every file in the pack and is signed with ed25519 using an offline key. The app accepts a downloaded pack only if the signature matches 1 of these 2 public keys, which are also built into the app (`manifestPublicKeys` in `packages/noriori_store/lib/src/pack/pack_signature.dart`):
+
+| Key | SHA-256 of the public key (DER, SubjectPublicKeyInfo) |
+|---|---|
+| [`manifest-ed25519-1`](data/keys/manifest-ed25519-1.pub.pem) | `e7baaa0289e02b3ca14ac334c5c7704ca720bcf0ecbbd60217d8068cf447a23a` |
+| [`manifest-ed25519-2`](data/keys/manifest-ed25519-2.pub.pem) | `a44f0515dc108e9635646e56435ff8b3dd9f5a739c1a7c513253216cc09fcee2` |
+
+```bash
+openssl pkey -pubin -in data/keys/manifest-ed25519-1.pub.pem -outform DER | shasum -a 256
+python3 -I tools/sign_manifest.py keys    # raw keys, to compare with the app constants
+python3 -I tools/sign_manifest.py verify <folder with manifest.json and manifest.json.sig>
+gh attestation verify noriori-pack-<edition>.zip -R 1window2/noriori
+```
+
+See [SECURITY.md](SECURITY.md) for the security model and how to report a vulnerability.
+
 ## Development
 
 Requires Flutter stable, Python 3 and tippecanoe.
