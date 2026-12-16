@@ -137,6 +137,87 @@ void main() {
       expect(RedirectMode.parse('split'), RedirectMode.split);
       expect(() => RedirectMode.parse('merge'), throwsFormatException);
     });
+
+    test('split 후보가 다시 redirect 사슬을 타면 끝 ID까지 풀어 돌려준다', () {
+      final chained = Network(data(rows: const [
+        ...redirects,
+        NetRedirect(oldId: 'n_split_chain', kind: 'node', mode: RedirectMode.split, newId: 'n_older'),
+        NetRedirect(oldId: 'n_split_chain', kind: 'node', mode: RedirectMode.split, newId: 'n_b'),
+        // 중첩 split 평탄화 및 중복 제거
+        NetRedirect(oldId: 'n_split_nested', kind: 'node', mode: RedirectMode.split, newId: 'n_split'),
+        NetRedirect(oldId: 'n_split_nested', kind: 'node', mode: RedirectMode.split, newId: 'n_b'),
+        // 한 후보가 묘비면 살아 있는 단일 후보로 moved
+        NetRedirect(oldId: 'n_split_one_alive', kind: 'node', mode: RedirectMode.split, newId: 'n_older'),
+        NetRedirect(oldId: 'n_split_one_alive', kind: 'node', mode: RedirectMode.split, newId: 'n_dead'),
+        // 두 후보가 같은 끝 ID로 모이면 중복 제거되어 moved
+        NetRedirect(oldId: 'n_split_merge', kind: 'node', mode: RedirectMode.split, newId: 'n_old_a'),
+        NetRedirect(oldId: 'n_split_merge', kind: 'node', mode: RedirectMode.split, newId: 'n_a'),
+        // 모든 후보가 묘비면 tombstone
+        NetRedirect(oldId: 'n_split_all_dead', kind: 'node', mode: RedirectMode.split, newId: 'n_dead'),
+        NetRedirect(oldId: 'n_split_all_dead', kind: 'node', mode: RedirectMode.split, newId: 'n_dead2'),
+        NetRedirect(oldId: 'n_dead2', kind: 'node', mode: RedirectMode.tombstone),
+        // split 후보가 원래 ID나 순환으로 되돌아가면 cycle
+        NetRedirect(oldId: 'n_split_self', kind: 'node', mode: RedirectMode.split, newId: 'n_a'),
+        NetRedirect(oldId: 'n_split_self', kind: 'node', mode: RedirectMode.split, newId: 'n_split_self_back'),
+        NetRedirect(oldId: 'n_split_self_back', kind: 'node', mode: RedirectMode.redirect, newId: 'n_split_self'),
+        NetRedirect(oldId: 'n_split_loop', kind: 'node', mode: RedirectMode.split, newId: 'n_a'),
+        NetRedirect(oldId: 'n_split_loop', kind: 'node', mode: RedirectMode.split, newId: 'n_loop1'),
+      ]));
+
+      final sc = chained.resolveId('n_split_chain');
+      expect(sc.fate, IdFate.split);
+      expect(sc.candidates, ['n_c', 'n_b']);
+      final exp = RouteResolver(chained).record('r_main', 'n_split_chain', 'n_a');
+      expect(exp.status, ResolveStatus.needsInput);
+      expect(exp.candidates, ['n_c', 'n_b']);
+
+      final nested = chained.resolveId('n_split_nested');
+      expect(nested.fate, IdFate.split);
+      expect(nested.candidates, ['n_a', 'n_b']);
+
+      final oneAlive = chained.resolveId('n_split_one_alive');
+      expect(oneAlive.fate, IdFate.moved);
+      expect(oneAlive.id, 'n_c');
+      expect(RouteResolver(chained).record('r_main', 'n_a', 'n_split_one_alive').status, ResolveStatus.ok);
+
+      final merged = chained.resolveId('n_split_merge');
+      expect(merged.fate, IdFate.moved);
+      expect(merged.id, 'n_a');
+
+      expect(chained.resolveId('n_split_all_dead').fate, IdFate.tombstone);
+      expect(chained.resolveId('n_split_self').fate, IdFate.cycle);
+      expect(chained.resolveId('n_split_loop').fate, IdFate.cycle);
+    });
+  });
+
+  group('CSV duplicate key with redirects', () {
+    test('은퇴한 ID로 저장된 기록도 현재 ID로 옮겨 중복 후보를 잡는다', () {
+      final stored = ride([leg('l_old', 'r_old', 'n_old_a', 'n_older')]);
+      final existing = ExistingRide.of(stored, network);
+      expect(existing, isNotNull);
+
+      final matched = RowMatched(
+        lineId: 'l_main',
+        routeId: 'r_main',
+        fromNode: 'n_a',
+        toNode: 'n_c',
+        meters: 2000,
+        legs: [leg('l_main', 'r_main', 'n_a', 'n_c')],
+      );
+      final importedKey = rideKeyOfMatch(matched, '2010-05-01', network);
+      expect(existing!.key, importedKey);
+
+      final index = DuplicateIndex(network, [existing]);
+      expect(index.find(importedKey), hasLength(1));
+    });
+
+    test('split·묘비·순환 ID가 든 저장 기록은 중복 열쇠에서 제외한다', () {
+      expect(rideKeyOf(ride([leg('l_split', 'r_main', 'n_a', 'n_c')]), network), isNull);
+      expect(rideKeyOf(ride([leg('l_main', 'r_main', 'n_split', 'n_c')]), network), isNull);
+      expect(rideKeyOf(ride([leg('l_dead', 'r_main', 'n_a', 'n_c')]), network), isNull);
+      expect(rideKeyOf(ride([leg('l_main', 'r_main', 'n_a', 'n_dead')]), network), isNull);
+      expect(rideKeyOf(ride([leg('l_main', 'r_main', 'n_loop1', 'n_c')]), network), isNull);
+    });
   });
 
   group('RouteResolver', () {

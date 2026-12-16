@@ -282,12 +282,17 @@ final class Network {
 
   /// 기록에 저장된 ID를 이 판의 ID로 옮겨 읽는다 (DESIGN §2.10 「redirect 규칙」, ARCHITECTURE §7.3 #2).
   ///
-  /// 1:1 redirect는 사슬 끝까지 따라가고(여러 판을 건너뛴 갱신), split은 후보와 함께, 묘비는 그대로 알린다.
-  /// 순환은 빌드가 막지만 팩이 깨졌을 때 멈추지 않도록 [IdFate.cycle]로 끝낸다. 저장된 기록은 고치지 않는다.
+  /// 1:1 redirect는 사슬 끝까지 따라가고(여러 판을 건너뛴 갱신), split은 각 후보도 끝까지 풀어
+  /// 살아 있는 대상만 차례대로 돌려준다. 묘비는 그대로 알리며, 순환은 빌드가 막지만 팩이 깨졌을 때
+  /// 멈추지 않도록 [IdFate.cycle]로 끝낸다. 저장된 기록은 고치지 않는다.
   IdResolution resolveId(String id) {
     if (_redirects.isEmpty) return IdResolution(IdFate.same, id);
+    return _resolveId(id, const {});
+  }
+
+  IdResolution _resolveId(String id, Set<String> ancestors) {
     var current = id;
-    final seen = <String>{id};
+    final seen = <String>{...ancestors, id};
     while (true) {
       final rows = _redirects[current];
       if (rows == null || rows.isEmpty) {
@@ -296,7 +301,29 @@ final class Network {
       final mode = rows.first.mode;
       if (mode == RedirectMode.tombstone) return IdResolution(IdFate.tombstone, id);
       if (mode == RedirectMode.split) {
-        return IdResolution(IdFate.split, id, candidates: [for (final row in rows) if (row.newId != null) row.newId!]);
+        final resolved = <String>[];
+        final seenCandidates = <String>{};
+        for (final row in rows) {
+          final target = row.newId;
+          if (target == null || seen.contains(target)) return IdResolution(IdFate.cycle, id);
+          final child = _resolveId(target, seen);
+          switch (child.fate) {
+            case IdFate.cycle:
+              return IdResolution(IdFate.cycle, id);
+            case IdFate.tombstone:
+              break;
+            case IdFate.same:
+            case IdFate.moved:
+              if (seenCandidates.add(child.id)) resolved.add(child.id);
+            case IdFate.split:
+              for (final candidate in child.candidates) {
+                if (seenCandidates.add(candidate)) resolved.add(candidate);
+              }
+          }
+        }
+        if (resolved.isEmpty) return IdResolution(IdFate.tombstone, id);
+        if (resolved.length == 1) return IdResolution(IdFate.moved, resolved.first);
+        return IdResolution(IdFate.split, id, candidates: resolved);
       }
       final next = rows.first.newId;
       if (next == null || !seen.add(next)) return IdResolution(IdFate.cycle, id);

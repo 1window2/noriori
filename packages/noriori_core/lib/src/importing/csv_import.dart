@@ -543,11 +543,24 @@ RideKey _key(Network network, Iterable<String> lines, String from, String to, St
       date: date,
     );
 
-/// 저장된 기록의 열쇠. 구간이 없거나 못 맞춘 채 들어간 기록은 견줄 수 없어 null이다.
+/// 저장된 기록의 열쇠. 구간이 없거나 못 맞춘 채 들어간 기록, 또는 redirect로 단일 현재 ID로 옮길 수 없는
+/// (분리·묘비·순환) 기록은 견줄 수 없어 null이다.
 RideKey? rideKeyOf(Ride ride, Network network) {
   final legs = ride.legs;
-  if (legs.isEmpty || legs.any((leg) => leg.lineId.value == unmatchedRef || leg.fromNode.value == unmatchedRef)) return null;
-  return _key(network, [for (final leg in legs) leg.lineId.value], legs.first.fromNode.value, legs.last.toNode.value, ride.dateInput);
+  if (legs.isEmpty ||
+      legs.any((leg) => leg.lineId.value == unmatchedRef || leg.fromNode.value == unmatchedRef || leg.toNode.value == unmatchedRef)) {
+    return null;
+  }
+  final lines = <String>[];
+  for (final leg in legs) {
+    final resolved = network.resolveId(leg.lineId.value);
+    if (!resolved.usable) return null;
+    lines.add(resolved.id);
+  }
+  final from = network.resolveId(legs.first.fromNode.value);
+  final to = network.resolveId(legs.last.toNode.value);
+  if (!from.usable || !to.usable) return null;
+  return _key(network, lines, from.id, to.id, ride.dateInput);
 }
 
 /// 맞춘 행의 열쇠. 나눠 펼친 행은 구간들로 본다.
