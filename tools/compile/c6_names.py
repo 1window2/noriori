@@ -575,9 +575,9 @@ print('노드 열쇠 공식 영어를 컴파일에서 건 기본 이름 행',len
 # 옛 역 표식 （旧）·(구)·(old)를 세 언어에 맞춘다 (10-2회차 C6). 앱은 열람 중인 날·노선의 이름 하나만 보이므로 한 언어만 표식이 있으면
 # 같은 역이 언어마다 다른 역처럼 보이거나, 한 노선 일람에 같은 이름 두 줄이 된다.
 #  ① 한 노선에 서던 두 공개 노드의 기본 이름이 어느 언어로든 같고 한쪽이 다른 쪽이 서기 전에 닫혔으면(安芸亀山 → あき亀山: 한국어·영어는 같은 아키카메야마),
-#     먼저 닫힌 쪽 기본 이름 세 언어에 표식을 단다
+#     먼저 닫힌 쪽 기본 이름 세 언어에 표식을 단다. 두 역이 한때 함께 섰어도 한쪽이 먼저 서고 먼저 닫혔으면 그쪽이 옛 역이다(①b)
 #  ② 표식이 붙은 기본 이름끼리 같으면(夕張（旧） 2대째·3대째, 桜島（旧）) 표식에 마지막 영업 해를 넣어 가른다(（旧 1985）·(구 1985)·(old 1985))
-#  ③ 같은 노드·노선·기간의 이름 행 가운데 한 언어라도 표식이 있으면 나머지 언어에도 단다(東塩竈 기간 행: 한국어 (구)·영어 (old)뿐이던 것)
+#  ③ 같은 노드(열람 전용 역·계통 포함)·노선·기간의 이름 행 가운데 한 언어라도 표식이 있으면 나머지 언어에도 단다(東塩竈 기간 행: 한국어 (구)·영어 (old)뿐이던 것)
 _OLDRE={'ja':re.compile(r'（旧(?: (\d{4}))?）$'),'ko':re.compile(r'\(구(?: (\d{4}))?\)$'),'en':re.compile(r' \(old(?: (\d{4}))?\)$')}
 def _old_mark(lang_,text_,year_=None):
     t_=_OLDRE[lang_].sub('',text_)
@@ -603,7 +603,9 @@ for l_ in sorted(_byl):
         for t_,ns_ in grp_.items():
             for a_ in ns_:
                 if _OLDRE['ja'].search((_dflt.get((a_,'ja')) or {}).get('text','')):continue
-                if any(b_!=a_ and _lspan[(l_,a_)][1]<=_lspan[(l_,b_)][0] for b_ in ns_):
+                # 겹쳐 선 적이 있어도 먼저 서고 먼저 닫힌 쪽이 옛 역이다(①b). 島原鉄道線 秩父ヶ浦(1930~1964, 43.9 km)와 秩父が浦(1932~1952 秩父ヶ浦公園前·1964~2008, 44.5 km)는
+                # 일본어는 ヶ/が로 다르지만 한국어·영어가 같은 치치부가우라·Chichibugaura라 한 노선 일람에 같은 이름 두 줄이었다 (12회차 2차 동결 독립 감사 1회차 F2, 영구 감사 K245)
+                if any(b_!=a_ and (_lspan[(l_,a_)][1]<=_lspan[(l_,b_)][0] or (_lspan[(l_,a_)][0]<_lspan[(l_,b_)][0] and _lspan[(l_,a_)][1]<_lspan[(l_,b_)][1])) for b_ in ns_):
                     for lg_ in ('ja','ko','en'):
                         y_=_dflt.get((a_,lg_))
                         if y_ and not _OLDRE[lg_].search(y_['text']):y_['text']=_old_mark(lg_,y_['text'])
@@ -623,9 +625,12 @@ for l_ in sorted(_byl):
                     y_=_dflt.get((a_,lg_))
                     if y_ and _OLDRE[lg_].search(y_['text']):y_['text']=_old_mark(lg_,y_['text'],_last_year[a_])
                 _OLDYEAR.append((l_,a_,_last_year[a_]))
+# ③은 노드만이 아니라 열람 전용 역(archive)·계통(route)에도 같다. 열람 전용 옛 역 9곳(武蔵小杉（旧）·東府中（旧）…)이 일본어만 （旧）이라
+# 한국어·영어 화면에서 지금 역과 같은 이름으로 보였다 (12회차 2차 동결 독립 감사 1회차 F1, 영구 감사 K244). 계통 이름 가운데 표식(新浜松（旧）～八幡)은
+# 꼬리 규칙이 보지 않으므로 그대로 둔다(K244가 세 언어 짝을 따로 본다)
 _grp3=collections.defaultdict(dict)
 for x in names:
-    if x['entity_type']=='node' and x['lang'] in _OLDRE:_grp3[(x['id'],x.get('line'),x.get('valid_from'),x.get('valid_to'))][x['lang']]=x
+    if x['entity_type'] in ('node','archive','route') and x['lang'] in _OLDRE:_grp3[(x['entity_type'],x['id'],x.get('line'),x.get('valid_from'),x.get('valid_to'))][x['lang']]=x
 _OLDPAR=[]
 for k_,g_ in _grp3.items():
     if len(g_)<3:continue

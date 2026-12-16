@@ -2647,20 +2647,20 @@
 - {"date": "2015-12-20", "type": "open", "operator": "o_sapporo_transportation_service_promotion_corporation", "line": "l_toshin_line", "edges": ["n_susukino_sapporo_tsc..n_nishi_4_chome"], "source": "noritsubushi"}
 - {"date": "1928-02-16", "type": "open", "operator": "o_tosaden_kotsu", "line": "l_ekimae_line", "edges": ["n_kochi_ekimae..n_harimayabashi"], "source": "noritsubushi"}
 - {"date": "2001-03-27", "type": "open_stop", "route": "r_ekimae_line", "node": "n_kochibashi", "source": "wikipedia"}
-- {"date": "1989-03-25", "type": "open", "operator": "o_yokohama_exposition_association", "line": "l_yokohama_expo_rinko_line", "edges": ["n_nippon_maru..n_yamashita_koen"], "source": "noritsubushi"}
-- {"date": "1989-10-02", "type": "close", "line": "l_yokohama_expo_rinko_line", "edges": ["n_nippon_maru..n_yamashita_koen"], "reason": "abolished", "source": "noritsubushi"}
+- {"date": "1989-03-25", "type": "open", "operator": "o_yokohama_exposition_association", "line": "l_yokohama_expo_rinko_line", "edges": ["n_nippon_maru..n_yamashita_koen"], "source": "hand"}
+- {"date": "1989-10-02", "type": "close", "line": "l_yokohama_expo_rinko_line", "edges": ["n_nippon_maru..n_yamashita_koen"], "reason": "abolished", "source": "hand"}
 - {"date": null, "type": "close_stop", "route": "r_yokohama_expo_rinko_line", "node": "n_nippon_maru", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_yokohama_expo_rinko_line", "node": "n_yamashita_koen", "source": "noritsubushi"}
-- {"date": "1989-03-25", "type": "open", "operator": "o_hsst", "line": "l_yokohama_expo_hsst_line", "edges": ["n_bijutsukan_yokohama_expo..n_seaside_park_yokohama_expo"], "source": "noritsubushi"}
-- {"date": "1989-10-02", "type": "close", "line": "l_yokohama_expo_hsst_line", "edges": ["n_bijutsukan_yokohama_expo..n_seaside_park_yokohama_expo"], "reason": "abolished", "source": "noritsubushi"}
+- {"date": "1989-03-25", "type": "open", "operator": "o_hsst", "line": "l_yokohama_expo_hsst_line", "edges": ["n_bijutsukan_yokohama_expo..n_seaside_park_yokohama_expo"], "source": "hand"}
+- {"date": "1989-10-02", "type": "close", "line": "l_yokohama_expo_hsst_line", "edges": ["n_bijutsukan_yokohama_expo..n_seaside_park_yokohama_expo"], "reason": "abolished", "source": "hand"}
 - {"date": null, "type": "close_stop", "route": "r_yokohama_expo_hsst_line", "node": "n_bijutsukan_yokohama_expo", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_yokohama_expo_hsst_line", "node": "n_seaside_park_yokohama_expo", "source": "noritsubushi"}
-- {"date": "1989-03-25", "type": "open", "operator": "o_yokohama_sk", "line": "l_yokohama_sk_line", "edges": ["n_sakuragicho_gate..n_festival_hiroba"], "source": "noritsubushi"}
-- {"date": "1989-10-02", "type": "close", "line": "l_yokohama_sk_line", "edges": ["n_sakuragicho_gate..n_festival_hiroba"], "reason": "abolished", "source": "noritsubushi"}
+- {"date": "1989-03-25", "type": "open", "operator": "o_yokohama_sk", "line": "l_yokohama_sk_line", "edges": ["n_sakuragicho_gate..n_festival_hiroba"], "source": "hand"}
+- {"date": "1989-10-02", "type": "close", "line": "l_yokohama_sk_line", "edges": ["n_sakuragicho_gate..n_festival_hiroba"], "reason": "abolished", "source": "hand"}
 - {"date": null, "type": "close_stop", "route": "r_yokohama_sk_line", "node": "n_sakuragicho_gate", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_yokohama_sk_line", "node": "n_festival_hiroba", "source": "noritsubushi"}
-- {"date": "1970-03-13", "type": "open", "operator": "o_japan_world_exposition_association", "line": "l_osaka_expo_monorail", "edges": ["e_011348", "e_011349", "e_011350", "e_011351", "e_011352", "e_011353", "e_011354"], "route": "r_osaka_expo_monorail", "source": "noritsubushi"}
-- {"date": "1970-09-14", "type": "close", "line": "l_osaka_expo_monorail", "edges": ["e_011348", "e_011349", "e_011350", "e_011351", "e_011352", "e_011353", "e_011354"], "reason": "abolished", "source": "noritsubushi", "route": "r_osaka_expo_monorail"}
+- {"date": "1970-03-13", "type": "open", "operator": "o_japan_world_exposition_association", "line": "l_osaka_expo_monorail", "edges": ["e_011348", "e_011349", "e_011350", "e_011351", "e_011352", "e_011353", "e_011354"], "route": "r_osaka_expo_monorail", "source": "hand"}
+- {"date": "1970-09-14", "type": "close", "line": "l_osaka_expo_monorail", "edges": ["e_011348", "e_011349", "e_011350", "e_011351", "e_011352", "e_011353", "e_011354"], "reason": "abolished", "source": "hand", "route": "r_osaka_expo_monorail"}
 - {"date": null, "type": "close_stop", "route": "r_osaka_expo_monorail", "node": "n_chuoguchi_osaka_expo", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_osaka_expo_monorail", "node": "n_expoland_osaka_expo", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_osaka_expo_monorail", "node": "n_higashiguchi_osaka_expo", "source": "noritsubushi"}
@@ -2669,51 +2669,51 @@
 - {"date": null, "type": "close_stop", "route": "r_osaka_expo_monorail", "node": "n_nishiguchi_osaka_expo", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_osaka_expo_monorail", "node": "n_suiyo_hiroba_osaka_expo", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_osaka_expo_monorail", "node": "n_chuoguchi_osaka_expo", "source": "noritsubushi"}
-- {"date": "1975-07-20", "type": "open", "operator": "o_okinawa_ocean_expo_association", "line": "l_krt_line", "edges": ["n_kita_gate_ocean_expo..n_minami_gate_ocean_expo"], "source": "noritsubushi"}
-- {"date": "1976-03-19", "type": "close", "line": "l_krt_line", "edges": ["n_kita_gate_ocean_expo..n_minami_gate_ocean_expo"], "reason": "abolished", "source": "noritsubushi"}
+- {"date": "1975-07-20", "type": "open", "operator": "o_okinawa_ocean_expo_association", "line": "l_krt_line", "edges": ["n_kita_gate_ocean_expo..n_minami_gate_ocean_expo"], "source": "hand"}
+- {"date": "1976-03-19", "type": "close", "line": "l_krt_line", "edges": ["n_kita_gate_ocean_expo..n_minami_gate_ocean_expo"], "reason": "abolished", "source": "hand"}
 - {"date": null, "type": "close_stop", "route": "r_krt_line", "node": "n_kita_gate_ocean_expo", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_krt_line", "node": "n_kokusai_hiroba_ocean_expo", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_krt_line", "node": "n_minami_gate_ocean_expo", "source": "noritsubushi"}
-- {"date": "2005-03-25", "type": "open", "operator": "o_aichi_expo_association", "line": "l_aichi_expo_line", "edges": ["n_kita_gate_aichi_expo..n_expo_dome"], "source": "noritsubushi"}
-- {"date": "2005-09-26", "type": "close", "line": "l_aichi_expo_line", "edges": ["n_kita_gate_aichi_expo..n_expo_dome"], "reason": "abolished", "source": "noritsubushi"}
+- {"date": "2005-03-25", "type": "open", "operator": "o_aichi_expo_association", "line": "l_aichi_expo_line", "edges": ["n_kita_gate_aichi_expo..n_expo_dome"], "source": "hand"}
+- {"date": "2005-09-26", "type": "close", "line": "l_aichi_expo_line", "edges": ["n_kita_gate_aichi_expo..n_expo_dome"], "reason": "abolished", "source": "hand"}
 - {"date": "2005-09-26", "type": "close_stop", "route": "r_aichi_expo_line", "node": "n_kita_gate_aichi_expo", "source": "wikidata"}
 - {"date": "2005-09-26", "type": "close_stop", "route": "r_aichi_expo_line", "node": "n_nishi_gate_aichi_expo", "source": "wikidata"}
 - {"date": "2005-09-26", "type": "close_stop", "route": "r_aichi_expo_line", "node": "n_expo_dome", "source": "wikidata"}
 - {"date": "1926-04-01", "type": "open", "operator": "o_nagoya_railroad", "line": "l_kozakai_branch_line", "edges": ["n_ina..n_kozakai"], "source": "noritsubushi"}
 - {"date": "1954-12-25", "type": "close", "line": "l_kozakai_branch_line", "edges": ["n_ina..n_kozakai"], "reason": "abolished", "source": "noritsubushi"}
 - {"date": "1927-06-01", "type": "open_stop", "route": "r_kozakai_branch_line", "node": "n_ina", "source": "wikipedia"}
-- {"date": "1964-08-28", "type": "open", "operator": "o_yomiuriland", "line": "l_yomiuriland_monorail", "edges": ["e_011360", "e_011361"], "route": "r_yomiuriland_monorail", "source": "noritsubushi"}
-- {"date": "1964-01-01", "type": "open", "operator": "o_yomiuriland", "line": "l_yomiuriland_monorail", "edges": ["e_011362", "e_011363"], "route": "r_yomiuriland_monorail", "source": "noritsubushi"}
-- {"date": "1978-12-01", "type": "close", "line": "l_yomiuriland_monorail", "edges": ["e_011360", "e_011361", "e_011362", "e_011363"], "reason": "abolished", "source": "noritsubushi", "route": "r_yomiuriland_monorail"}
+- {"date": "1964-08-28", "type": "open", "operator": "o_yomiuriland", "line": "l_yomiuriland_monorail", "edges": ["e_011360", "e_011361"], "route": "r_yomiuriland_monorail", "source": "wikipedia"}
+- {"date": "1964-01-01", "type": "open", "operator": "o_yomiuriland", "line": "l_yomiuriland_monorail", "edges": ["e_011362", "e_011363"], "route": "r_yomiuriland_monorail", "source": "wikipedia"}
+- {"date": "1978-12-01", "type": "close", "line": "l_yomiuriland_monorail", "edges": ["e_011360", "e_011361", "e_011362", "e_011363"], "reason": "abolished", "source": "wikipedia", "route": "r_yomiuriland_monorail"}
 - {"date": null, "type": "close_stop", "route": "r_yomiuriland_monorail", "node": "n_yuenchi_yomiuriland", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_yomiuriland_monorail", "node": "n_daichushajo_yomiuriland", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_yomiuriland_monorail", "node": "n_sakkajomae_yomiuriland", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_yomiuriland_monorail", "node": "n_sukairodomae_yomiuriland", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_yomiuriland_monorail", "node": "n_yuenchi_yomiuriland", "source": "noritsubushi"}
-- {"date": "1989-03-17", "type": "open", "operator": "o_asian_pacific_expo_association", "line": "l_yokatopia_guideway_bus", "edges": ["n_higashi_gate_yokatopia..n_yugi_shisetsu_mae_yokatopia"], "source": "noritsubushi"}
-- {"date": "1989-09-04", "type": "close", "line": "l_yokatopia_guideway_bus", "edges": ["n_higashi_gate_yokatopia..n_yugi_shisetsu_mae_yokatopia"], "reason": "abolished", "source": "noritsubushi"}
+- {"date": "1989-03-17", "type": "open", "operator": "o_asian_pacific_expo_association", "line": "l_yokatopia_guideway_bus", "edges": ["n_higashi_gate_yokatopia..n_yugi_shisetsu_mae_yokatopia"], "source": "hand"}
+- {"date": "1989-09-04", "type": "close", "line": "l_yokatopia_guideway_bus", "edges": ["n_higashi_gate_yokatopia..n_yugi_shisetsu_mae_yokatopia"], "reason": "abolished", "source": "hand"}
 - {"date": null, "type": "close_stop", "route": "r_yokatopia_guideway_bus", "node": "n_higashi_gate_yokatopia", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_yokatopia_guideway_bus", "node": "n_pavilion_higashi_yokatopia", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_yokatopia_guideway_bus", "node": "n_pavilion_nishi_yokatopia", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_yokatopia_guideway_bus", "node": "n_yugi_shisetsu_mae_yokatopia", "source": "noritsubushi"}
-- {"date": "1960-02-05", "type": "open", "operator": "o_nakaya_ryokan", "line": "l_genmyo_yuen_romance_car", "edges": ["n_urashima_genmyo..n_otohime"], "source": "noritsubushi"}
-- {"date": "1971-12-31", "type": "close", "line": "l_genmyo_yuen_romance_car", "edges": ["n_urashima_genmyo..n_otohime"], "reason": "abolished", "source": "noritsubushi"}
+- {"date": "1960-02-05", "type": "open", "operator": "o_nakaya_ryokan", "line": "l_genmyo_yuen_romance_car", "edges": ["n_urashima_genmyo..n_otohime"], "source": "hand"}
+- {"date": "1971-12-31", "type": "close", "line": "l_genmyo_yuen_romance_car", "edges": ["n_urashima_genmyo..n_otohime"], "reason": "abolished", "source": "hand"}
 - {"date": null, "type": "close_stop", "route": "r_genmyo_yuen_romance_car", "node": "n_urashima_genmyo", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_genmyo_yuen_romance_car", "node": "n_otohime", "source": "noritsubushi"}
-- {"date": "[1961-08-01..1961-08-31]", "type": "open", "operator": "o_urashima_kanko", "line": "l_noroshiyama_cable_car", "edges": ["n_akashima_urashima..n_noroshiyama"], "source": "noritsubushi"}
-- {"date": "1976-04-01", "type": "close", "line": "l_noroshiyama_cable_car", "edges": ["n_akashima_urashima..n_noroshiyama"], "reason": "abolished", "source": "noritsubushi"}
+- {"date": "[1961-08-01..1961-08-31]", "type": "open", "operator": "o_urashima_kanko", "line": "l_noroshiyama_cable_car", "edges": ["n_akashima_urashima..n_noroshiyama"], "source": "hand"}
+- {"date": "1976-04-01", "type": "close", "line": "l_noroshiyama_cable_car", "edges": ["n_akashima_urashima..n_noroshiyama"], "reason": "abolished", "source": "hand"}
 - {"date": null, "type": "close_stop", "route": "r_noroshiyama_cable_car", "node": "n_akashima_urashima", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_noroshiyama_cable_car", "node": "n_noroshiyama", "source": "noritsubushi"}
-- {"date": "1960-03-29", "type": "open", "operator": "o_hyoe_ryokan", "line": "l_hyoe_ryokan_cable", "edges": ["n_mannen_hyoe..n_koyo_hyoe"], "source": "noritsubushi"}
-- {"date": "1980-03-21", "type": "close", "line": "l_hyoe_ryokan_cable", "edges": ["n_mannen_hyoe..n_koyo_hyoe"], "reason": "abolished", "source": "noritsubushi"}
+- {"date": "1960-03-29", "type": "open", "operator": "o_hyoe_ryokan", "line": "l_hyoe_ryokan_cable", "edges": ["n_mannen_hyoe..n_koyo_hyoe"], "source": "hand"}
+- {"date": "1980-03-21", "type": "close", "line": "l_hyoe_ryokan_cable", "edges": ["n_mannen_hyoe..n_koyo_hyoe"], "reason": "abolished", "source": "hand"}
 - {"date": null, "type": "close_stop", "route": "r_hyoe_ryokan_cable", "node": "n_mannen_hyoe", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_hyoe_ryokan_cable", "node": "n_koyo_hyoe", "source": "noritsubushi"}
-- {"date": "[1954-08-20..1954-08-31]", "type": "open", "operator": "o_wakayama_kanko", "line": "l_shingu_kanko_lift_car", "edges": ["n_tankaku..n_ninomaru_shingu"], "source": "noritsubushi"}
-- {"date": "1994-01-25", "type": "close", "line": "l_shingu_kanko_lift_car", "edges": ["n_tankaku..n_ninomaru_shingu"], "reason": "abolished", "source": "noritsubushi"}
+- {"date": "[1954-08-20..1954-08-31]", "type": "open", "operator": "o_wakayama_kanko", "line": "l_shingu_kanko_lift_car", "edges": ["n_tankaku..n_ninomaru_shingu"], "source": "hand"}
+- {"date": "1994-01-25", "type": "close", "line": "l_shingu_kanko_lift_car", "edges": ["n_tankaku..n_ninomaru_shingu"], "reason": "abolished", "source": "hand"}
 - {"date": null, "type": "close_stop", "route": "r_shingu_kanko_lift_car", "node": "n_tankaku", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_shingu_kanko_lift_car", "node": "n_ninomaru_shingu", "source": "noritsubushi"}
-- {"date": "1965-10-01", "type": "open", "operator": "o_osaka_kanko", "line": "l_minoo_cable", "edges": ["n_yamashita_minoo..n_sanjo_minoo"], "source": "noritsubushi"}
-- {"date": "1993-07-30", "type": "close", "line": "l_minoo_cable", "edges": ["n_yamashita_minoo..n_sanjo_minoo"], "reason": "abolished", "source": "noritsubushi"}
+- {"date": "1965-10-01", "type": "open", "operator": "o_osaka_kanko", "line": "l_minoo_cable", "edges": ["n_yamashita_minoo..n_sanjo_minoo"], "source": "hand"}
+- {"date": "1993-07-30", "type": "close", "line": "l_minoo_cable", "edges": ["n_yamashita_minoo..n_sanjo_minoo"], "reason": "abolished", "source": "hand"}
 - {"date": null, "type": "close_stop", "route": "r_minoo_cable", "node": "n_yamashita_minoo", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_minoo_cable", "node": "n_sanjo_minoo", "source": "noritsubushi"}
 - {"date": "1968-08-05", "type": "open", "operator": "o_nambu_jukan_railway", "line": "l_nambu_jukan_railway_line", "edges": ["n_noheji_nambu_jukan..n_nishichibiki"], "source": "wikipedia"}

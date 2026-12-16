@@ -636,6 +636,34 @@ put('I084 비공개 노드 이름 노출',[i for t,i in nm if t=='node' and i no
 # K243 보이기만 하는 노드(VIEWN)의 지금 이름이 세 언어 가운데 하나라도 없음 (12회차 2차 동결 독립 감사 1회차 F1). 이름 출력 대상(pub·끝 노드·staff)에 빠져
 # 高島線 東高島·横浜臨港線 東横浜·新金線 新小岩信号場·漆生線/上山田線 嘉穂信号場가 노선 일람에 이름 없이 보였다
 put('K243 보이기만 하는 노드(route_stop_select *_view)의 지금 이름이 ja·ko·en 가운데 없음',[(i,l) for i in sorted(VIEWN) for l in ('ja','ko','en') if not base('node',i,l)],30)
+# K244 옛 표식 세 언어 짝 (12회차 2차 동결 독립 감사 1회차 F1). 노드·열람 전용 역·계통의 같은 (노선 한정, 기간) 이름 행 가운데 일본어에 （旧）가 있는데
+# 한국어에 (구)나 영어에 (old)가 없으면 그 언어 화면에서 지금 역과 같은 이름으로 보인다(열람 전용 옛 역 武蔵小杉（旧）·東府中（旧） 등 9곳이 그랬음). 표식은 꼬리든 가운데든(계통 新浜松（旧）～八幡) 있으면 된다
+_g244=collections.defaultdict(lambda:collections.defaultdict(list))
+for t_,i_,l_,x_,li_,f_,u_ in n.execute("select entity_type,entity_id,lang,text,line_id,valid_from,valid_to from name where entity_type in ('node','route','archive') and lang in ('ja','ko','en')"):
+    _g244[(t_,i_,li_,f_,u_)][l_].append(x_)
+rows=[]
+for k_,g_ in sorted(_g244.items(),key=lambda z:tuple(map(str,z[0]))):
+    if not any('（旧' in j_ for j_ in g_.get('ja',())):continue
+    for l_,mk_ in (('ko','(구'),('en','(old')):
+        rows+=[(k_[1],k_[0],l_,k_[2],k_[3],k_[4],x_) for x_ in g_.get(l_,()) if mk_ not in x_]
+put('K244 일본어 이름에 （旧）가 있는데 같은 행의 한국어 (구)·영어 (old) 표식이 없음(노드·열람 전용 역·계통, 세 언어 표식을 맞출 것)',rows,30)
+# K245 한 계통(route_stop) 안의 서로 다른 두 노드가 일본어 지금 이름은 다른데 한국어나 영어 지금 이름이 같음 (12회차 2차 동결 독립 감사 1회차 F2).
+# 島原鉄道線 秩父ヶ浦·秩父が浦가 한국어 치치부가우라·영어 Chichibugaura로 같아 노선 일람에 같은 이름 두 줄이 됐다. 옛 역 표식(（旧）·(구)·(old))이나 구별 이름으로 가를 것
+_rn245=collections.defaultdict(set)
+for r_,x_ in m.execute('select route_id,node_id from route_stop'):_rn245[r_].add(x_)
+rows=[]
+for r_ in sorted(_rn245):
+    ns_=sorted(_rn245[r_])
+    for i0_,a_ in enumerate(ns_):
+        ja_=base('node',a_,'ja')
+        if not ja_:continue
+        for b_ in ns_[i0_+1:]:
+            jb_=base('node',b_,'ja')
+            if not jb_ or ja_[0]==jb_[0]:continue
+            for l_ in ('ko','en'):
+                xa_,xb_=base('node',a_,l_),base('node',b_,l_)
+                if xa_ and xb_ and xa_[0]==xb_[0]:rows.append((r_,a_,b_,l_,ja_[0],jb_[0],xa_[0]))
+put('K245 한 계통 안 두 노드의 일본어 지금 이름은 다른데 한국어·영어 지금 이름이 같음(옛 역 표식·구별 이름으로 가를 것)',rows,30)
 put('I085 kind가 station 아닌 공개 노드',[r[0] for r in m.execute("select id from node_public where kind<>'station'")])
 # 읽기 근거가 끝내 없어 한국어·영어에 일본어 표기를 그대로 보이는 이름(ja_as_is, redesign §4 결정 6)은 설계대로다.
 # 읽기를 모르는 옛 이름의 병기 「지금 이름 (당시 옛 표기)」(2026-11-08)는 10회차 조사 4차(사용자 지시 2026-12-07)에 없앴다. 그 꼴이 다시 생기면 I091이 막는다
