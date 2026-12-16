@@ -69,6 +69,7 @@
 ],
 "reason": "선은 맞다. 新垂井 경유 迂回線(新垂井線, 1944~)은 지금도 下り 특급·화물이 다니는 선로라 N02 2024 선을 쓴다(선 길이 11.26 km). 영업 8.1 km는 물리 길이가 아니라 垂井 경유와 같게 매긴 값이다: ja.wikipedia 新垂井駅 oldid=109133001 「キロ程 = 418.1」「駅間A = 8.1」, 垂井駅 oldid=109377855 「キロ程= 418.1」로 두 역의 キロ程이 같고, 新垂井駅 문서에 「直線距離で約3km離れていた」. 大垣–新垂井 직선만 9.9 km라 8.1 km 선은 있을 수 없다"
 },
+{"edge_key": "l_yamanote_line|n_komagome|n_kami_nakazato", "checks": ["ratio"], "reason": "선은 맞다. 山手貨物線 駒込–上中里 옆(中里トンネル). 駒込–田端信号場 영업 1.6 km은 법정 값(山手線 駒込 19.0·田端=田端信号場 20.6)이라 실제 선로(国土地理院 RailCL 駒込→합류점 2.16 km)보다 짧고, 두 칸(1.3·0.3)에 선형 길이 비율로 나눈 추정 km이라 이 칸도 선형(1.79 km)보다 짧다. 12회차 2차 동결 독립 감사 1회차 F3(2026-12-16) 합류점 이동, docs/research/audit5-tabata-design.md 4.3절"},
 {
 "edge_key": "l_tohoku_main_line|n_tabata_signal|n_oji_tohoku_main",
 "checks": [

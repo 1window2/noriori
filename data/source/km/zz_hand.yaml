@@ -118,8 +118,8 @@
 - {"edge": "e_097213", "km": 1.0, "source": "hand"}
 - {"edge": "e_097214", "km": 0.9, "source": "hand"}
 - {"edge": "e_097601", "km": 0.1, "source": "railforum"}
-- {"edge": "e_097201", "km": 1.5, "source": "hand_estimate"}
-- {"edge": "e_097202", "km": 0.1, "source": "hand_estimate"}
+- {"edge": "e_097201", "km": 1.3, "source": "hand_estimate"}
+- {"edge": "e_097202", "km": 0.3, "source": "hand_estimate"}
 - {"edge": "e_097001", "km": 0.3, "source": "wikipedia:109413483"}
 - {"edge": "e_097002", "km": 1.5, "source": "日本国有鉄道『鉄道停車場一覧 昭和41年3月1日現在』(NDL pid 1873236) コマ138"}
 - {"edge": "e_097003", "km": 1.2, "source": "日本国有鉄道『鉄道停車場一覧 昭和41年3月1日現在』(NDL pid 1873236) コマ138"}

@@ -3653,6 +3653,32 @@ for rid_,lg_,j_,x_,s_ in n.execute("""select j.entity_id,e.lang,j.text,e.text,e.
         c_={v_.get(lg_) for k_,v_ in _byja240.get(jp_,()) if k_[0] in _rn240[rid_] and k_[1] in (None,_rl240[rid_])}-{None}
         if c_ and xp_ not in c_:rows.append((rid_,lg_,j_,x_,jp_,sorted(c_)))
 put('K240 계통 이름의 한국어·영어 토막이 그 일본어 토막 역의 이름과 다름(끝 역 이름·공식 영어를 따라 고칠 것)',rows,30)
+# K241 노드 좌표에 OSM(ODbL) 유래 값 (12회차 2차 동결 독립 감사 1회차 F3: 田端信号場·富山 支線接続点 좌표가 overpass 추출이었음).
+# master.sqlite·node_position에는 OSM 좌표를 넣지 않는다(DESIGN §2.11, ARCHITECTURE). OSM 선형은 osm.yaml → rail-osm.pmtiles에만 간다.
+# 좌표 원천(손 좌표 node_fix.json lat/lon·pos_note, data/overrides/positions, data/source/positions, 흡수한 좌표 행의 근거 hand_rows.json positions)과
+# DB node_position.source를 본다. 출처 칸(source·pos_src)이 OSM이면 실패, 근거 글이 OSM·overpass·ODbL을 말하면서 「OSM 미사용」이 없어도 실패
+# (OSM을 대조로만 본 행은 「OSM 미사용」을 함께 적는다). 읽기·이름의 why에 참고 출처로 적힌 OSM은 좌표가 아니라 보지 않는다
+_osm241=re.compile(r'osm|overpass|odbl|openstreetmap',re.I)
+_root241=os.path.join(ROOT,'data')
+def _txt241(v_,keys_):return ' '.join(str(v_.get(k_) or '') for k_ in keys_)
+def _bad241(src_,note_):return bool(_osm241.search(src_ or '')) or (bool(_osm241.search(note_ or '')) and 'OSM 미사용' not in note_)
+def _rows241(p_):
+    for l_ in open(p_,encoding='utf-8'):
+        l_=l_.strip()
+        if l_.startswith('- {'):yield json.loads(l_[2:])
+rows=[]
+for k_,v_ in json.load(open(os.path.join(_root241,'overrides','node_fix.json'),encoding='utf-8')).items():
+    if isinstance(v_,dict) and (v_.get('lat') is not None or v_.get('lon') is not None or 'pos_note' in v_ or 'pos_src' in v_):
+        if _bad241(str(v_.get('pos_src') or ''),_txt241(v_,('pos_note',))):rows.append((k_,'data/overrides/node_fix.json',_osm241.findall(_txt241(v_,('pos_src','pos_note')))[:3]))
+import glob as _glob241
+for p_ in sorted(_glob241.glob(os.path.join(_root241,'overrides','positions','*.yaml'))+_glob241.glob(os.path.join(_root241,'source','positions','*.yaml'))):
+    for x_ in _rows241(p_):
+        if _bad241(str(x_.get('source') or ''),_txt241(x_,('why','note','pos_note'))):rows.append((x_.get('node'),os.path.relpath(p_,ROOT),_osm241.findall(_txt241(x_,('source','why','note','pos_note')))[:3]))
+for x_ in json.load(open(os.path.join(_root241,'source','provenance','hand_rows.json'),encoding='utf-8'))['rows']:
+    if x_.get('module')=='positions' and _bad241('',x_.get('why') or ''):rows.append((x_.get('key'),'data/source/provenance/hand_rows.json',_osm241.findall(x_.get('why') or '')[:3]))
+for r_ in m.execute('select node_id,source from node_position'):
+    if _osm241.search(r_[1] or ''):rows.append((r_[0],'node_position.source',r_[1]))
+put('K241 노드 좌표에 OSM(ODbL) 유래 값(출처 칸이 OSM이거나 근거 글에 OSM·overpass·ODbL이 있는데 「OSM 미사용」 없음)',rows,30)
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]

@@ -156,6 +156,19 @@ for e in sorted(MY):
     if needs(e) and e not in REG:fails['multiyear_unregistered'].append(f'{e} {summary(e)[:160]}')
 # (2) 없는 ID, (3) 낡은 행
 RNG=re.compile(r'\[[0-9X-]*\.\.[0-9X-]*\]')
+# target 칸의 칸 번호 범위(e_013941~e_013944)는 그 사이 번호를 모두 가리킨다
+IDRANGE=re.compile(r'(?<![A-Za-z0-9_])([en])_(\d{6})~(?:[en]_)?(\d{6})')
+def target_ids(s):
+    out=set(ids_of(s))
+    for p_,a_,b_ in IDRANGE.findall(s or ''):
+        if int(b_)-int(a_)<=200:out|={f'{p_}_{k:06d}' for k in range(int(a_),int(b_)+1)}
+    return out
+EDGE_LABEL=re.compile(r'(?<![A-Za-z0-9_])(e_\d{6}) ([^\s–~,"\[\]]+)–([^\s–~,"\[\]]+)')
+EDGE_ENDS={r[0]:(r[1],r[2]) for r in m.execute('select id,from_node,to_node from edge')}
+NODE_JA=collections.defaultdict(set)
+def _bare_nm(s):return re.sub(r'[（(].*$','',re.sub(r'[（(][^）)]*[）)]','',s or '')).strip()   # 닫히지 않은 괄호 꼬리(「荻窪(옛, 남쪽 출구)」의 「荻窪(옛」)도 뗀다
+for i_,t_ in n.execute("select entity_id,text from name where entity_type='node' and lang='ja'"):NODE_JA[i_].add(_bare_nm(t_))
+def nm_ok(s,node):return _bare_nm(s) in NODE_JA.get(node,())
 for i,r in enumerate(R,2):
     ids=ids_of(r['id'])
     for x in ids:
@@ -165,9 +178,20 @@ for i,r in enumerate(R,2):
         if not needs(e):fails['open_stale'].append(f"{i}행 {r['id']}: 여러 해 범위가 없어짐(풀린 행)")
         elif r['db_now']!=summary(e):fails['open_stale'].append(f"{i}행 {r['id']}: db_now가 지금 DB와 다름 → {summary(e)[:160]}")
         continue
+    # id 칸에 개체가 없는 행(DB-18-tsukiji 꼴)은 target 칸이 가리키는 개체(e_013941~e_013944 같은 번호 범위 포함)로 (2)·(3)을 본다.
+    # 전에는 이런 행을 건너뛰어 이미 풀린 범위·밀린 칸 번호가 남았다 (12회차 2차 동결 독립 감사 1회차 F2, 2026-12-16)
+    if not ids:
+        ids=target_ids(r['target'])
+        for x in ids:
+            if x not in U:fails['open_id_missing'].append(f"{i}행 {r['id'][:60]}: target {x}")
     if not ids:continue
     for g in RNG.findall(r['db_now']):
         if not any(g in v for x in ids for v in vals(x)):fails['open_stale'].append(f"{i}행 {r['id'][:60]}: db_now {g}가 지금 DB에 없음(풀렸거나 값이 바뀜)")
+    # target 칸의 「e_번호 앞역–뒤역」은 그 칸의 두 끝 노드 이름이어야 한다. 칸 번호는 노선이 늘면 밀려 다른 칸을 가리킨다(鏡島 e_012078, 札木 e_009422)
+    for e,a_,b_ in EDGE_LABEL.findall(r['target']):
+        x_=EDGE_ENDS.get(e)
+        if x_ and not ((nm_ok(a_,x_[0]) and nm_ok(b_,x_[1])) or (nm_ok(a_,x_[1]) and nm_ok(b_,x_[0]))):
+            fails['open_edge_label'].append(f"{i}행 {r['id'][:60]}: {e} {a_}–{b_} ≠ 지금 칸 {label(e)}")
 # (4) old_names_fix null
 ONF=json.load(open(os.path.join(ROOT,'data','overrides','old_names_fix.json'),encoding='utf-8'))
 for k,v in ONF.items():
