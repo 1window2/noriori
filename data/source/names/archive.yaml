@@ -4143,8 +4143,8 @@
 - {"entity_type": "archive", "id": "a_watarida", "lang": "ko", "text": "와타리다", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_watarida", "lang": "en", "text": "Watarida", "source": "rule"}
 - {"entity_type": "archive", "id": "a_daikaidoori", "lang": "ja", "text": "大開通", "kana": "だいかいどおり", "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_daikaidoori", "lang": "ko", "text": "다이카이도리", "source": "estimated", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_daikaidoori", "lang": "en", "text": "Daikaidori", "source": "estimated"}
+- {"entity_type": "archive", "id": "a_daikaidoori", "lang": "ko", "text": "다이카이도리", "source": "rule", "checked": "2026-12-16"}
+- {"entity_type": "archive", "id": "a_daikaidoori", "lang": "en", "text": "Daikaidori", "source": "rule"}
 - {"entity_type": "archive", "id": "a_minamiidota", "lang": "ja", "text": "南井戸田", "kana": "みなみいどた", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_minamiidota", "lang": "ko", "text": "미나미이도타", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_minamiidota", "lang": "en", "text": "Minamiidota", "source": "rule"}

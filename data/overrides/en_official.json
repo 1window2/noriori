@@ -27546,6 +27546,12 @@
    "source": "https://www.jreast-timetable.jp/cgi-bin/en/st_search.cgi?mode=0&ekimei={a,e,i,o,u}",
    "type": "company"
   },
+  "n_osawa_ou_main": {
+   "en": "Ōsawa",
+   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:JR%E5%A4%A7%E6%B2%A2%E9%A7%85%EF%BC%88%E5%B1%B1%E5%BD%A2%E7%9C%8C%E3%83%BB%E5%A5%A5%E7%BE%BD%E6%9C%AC%E7%B7%9A%EF%BC%8920241116-P1059787.jpg",
+   "type": "sign",
+   "note": "station name sign photos on Wikimedia Commons (JR East free-standing sign taken 2024-11-16, before the 2024-12-01 all-trains-pass suspension: 'Sekine / Ōsawa / Tōge'; pillar sign File:JR_Ōu_Line_Ōsawa_Station_Platform.jpg: 'Ōsawa'), romaji read from the images: macron kept, no hyphen (audit12 2026-12-16)"
+  },
   "n_oshamambe": {
    "en": "Oshamambe",
    "source": "https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf",
