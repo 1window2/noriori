@@ -696,6 +696,20 @@ for i_,x_,f_,t_ in n.execute("select entity_id,text,valid_from,valid_to from nam
         if (datetime.date.fromisoformat(p_[2])-datetime.date.fromisoformat(q_[0])).days>62:continue
         if any(z_[0]==r_ and z_[3] and z_[2]!=ON and z_[3][3]<q_[0] for z_ in _sp247[i_]):rows.append((i_,x_,t_,r_,sf_))
 put('K247 휴지 뒤 재개한 정차 시작 바로 뒤(62일 안)에 옛 이름이 끝남(개칭하며 재개면 재개일과 개칭일을 같은 근거로 맞출 것)',rows,30)
+# K248 노선 이름의 「ライン」↔「라인」 짝 (12회차 2차 동결 독립 감사 1회차 F2). 같은 노선·같은 (노선 한정, 기간) 이름 행에서 일본어 「ライン」 개수와 한국어 「라인」 개수가
+# 다르거나, 일본어가 「ライン」으로 끝나는데 한국어가 「라인」으로 끝나지 않음. 横浜市営地下鉄グリーンライン이 정식 이름 4号線을 옮긴 「…4호선」, 金沢シーサイドライン이
+# 사업자 이름을 겹친 「요코하마 시사이드라인 카나자와 시사이드선」, 시대 이름 横浜新都市交通金沢シーサイドライン이 「…시사이드선」이었다
+_ln248=collections.defaultdict(dict)
+for i_,lg_,x_,l_,f_,t_ in n.execute("select entity_id,lang,text,line_id,valid_from,valid_to from name where entity_type='line' and lang in ('ja','ko')"):_ln248[i_,l_,f_,t_][lg_]=x_
+rows=[(k_[0],k_[2],k_[3],v_['ja'],v_['ko']) for k_,v_ in sorted(_ln248.items(),key=str) if 'ja' in v_ and 'ko' in v_ and (v_['ja'].count('ライン')!=v_['ko'].count('라인') or (v_['ja'].endswith('ライン') and not v_['ko'].endswith('라인')))]
+put('K248 노선 이름의 일본어 「ライン」과 한국어 「라인」이 짝이 맞지 않음(개수가 다르거나 일본어만 「ライン」으로 끝남, 표시 이름을 옮길 것)',rows,30)
+# K249 닿는 칸에 비-OSM 배포 선형(edge_shape)이 하나도 없는 보간(interpolated) 좌표 노드 (12회차 2차 동결 독립 감사 1회차 F1, check_geometry interp와 같은 꼴).
+# OSM 선형만 닿으면 보간점이 선로에서 25 m 안인지 볼 근거가 없다(濁池 127 m 등 8곳). 비-OSM 1차 근거 좌표로 바꾸거나 좌표를 비우고 audit9-open.csv E 자리에 올릴 것
+_sh249={r_[0] for r_ in m.execute('select edge_id from edge_shape')}
+_adj249=collections.defaultdict(set)
+for e_,a_,b_ in m.execute('select id,from_node,to_node from edge'):_adj249[a_].add(e_);_adj249[b_].add(e_)
+rows=[(i_,sorted(_adj249[i_])) for (i_,) in m.execute("select node_id from node_position where source='interpolated' and lat is not null order by node_id") if not _adj249[i_]&_sh249]
+put('K249 보간 좌표 노드에 닿는 칸에 비-OSM 배포 선형이 없음(OSM 선형만으로는 25 m 근거가 아님, 비-OSM 좌표로 바꾸거나 좌표를 비울 것)',rows,30)
 put('I085 kind가 station 아닌 공개 노드',[r[0] for r in m.execute("select id from node_public where kind<>'station'")])
 # 읽기 근거가 끝내 없어 한국어·영어에 일본어 표기를 그대로 보이는 이름(ja_as_is, redesign §4 결정 6)은 설계대로다.
 # 읽기를 모르는 옛 이름의 병기 「지금 이름 (당시 옛 표기)」(2026-11-08)는 10회차 조사 4차(사용자 지시 2026-12-07)에 없앴다. 그 꼴이 다시 생기면 I091이 막는다

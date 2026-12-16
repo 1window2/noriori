@@ -479,6 +479,8 @@ def judge(c):
     if k=='gauge':
         hit=any(g_==c['gauge'] and f_==c.get('valid_from') and t_==c['valid_to'] for g_,f_,t_ in m.execute('select gauge,valid_from,valid_to from line_gauge where line_id=? and from_node is ? and to_node is ?',(c['line'],c.get('from_node'),c.get('to_node'))))
         return not hit if c.get('absent') else hit
+    # nopos: 그 노드가 있고 좌표가 비어 있음(node_position lat null). 25 m 근거가 없어 수록을 보류한 노드(12회차 2차 동결 독립 감사 1회차 F1: 濁池·御所橋·宝沢乗降場, 2026-12-17)
+    if k=='nopos':return c['node'] in NODES and c['node'] not in POS
     return None
 ELIFE=collections.defaultdict(list)
 for a,b,f_,t_,st_,lg_,r_ in m.execute('select e.from_node,e.to_node,l.valid_from,l.valid_to,l.status,l.legal_abolition,l.close_reason from edge e join edge_life l on l.edge_id=e.id'):ELIFE[frozenset((a,b))].append((f_,t_,st_,lg_,r_))

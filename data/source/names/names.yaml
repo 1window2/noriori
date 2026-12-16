@@ -45854,7 +45854,7 @@
 - {"entity_type": "line", "id": "l_yokohama_subway_line_3", "lang": "ja", "text": "3号線", "kana": "さんごうせん", "source": "noritsubushi"}
 - {"entity_type": "line", "id": "l_yokohama_subway_line_3", "lang": "ko", "text": "요코하마 시영 지하철 3호선", "source": "hand", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_green_line", "lang": "ja", "text": "4号線", "kana": "よんごうせん", "source": "noritsubushi"}
-- {"entity_type": "line", "id": "l_green_line", "lang": "ko", "text": "요코하마 시영 지하철 4호선", "source": "hand", "checked": "2026-11-20"}
+- {"entity_type": "line", "id": "l_green_line", "lang": "ko", "text": "요코하마 시영 지하철 그린라인", "source": "hand", "checked": "2026-12-17"}
 - {"entity_type": "line", "id": "l_higashiyama_line", "lang": "ja", "text": "東山線", "kana": "なごやしえいちかてつひがしやません", "source": "noritsubushi"}
 - {"entity_type": "line", "id": "l_higashiyama_line", "lang": "ko", "text": "나고야 시영 지하철 히가시야마선", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_meijo_meiko_line", "lang": "ja", "text": "名城線・名港線", "kana": "めいじょうせんめいこうせん", "source": "noritsubushi"}
@@ -46572,7 +46572,7 @@
 - {"entity_type": "line", "id": "l_yukarigaoka_line", "lang": "ja", "text": "ユーカリが丘線", "kana": "ゆーかりがおかせん", "source": "noritsubushi"}
 - {"entity_type": "line", "id": "l_yukarigaoka_line", "lang": "ko", "text": "야마만 유카리가오카선", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_kanazawa_seaside_line", "lang": "ja", "text": "金沢シーサイド線", "kana": "かなざわしーさいどせん", "source": "noritsubushi"}
-- {"entity_type": "line", "id": "l_kanazawa_seaside_line", "lang": "ko", "text": "요코하마 시사이드라인 카나자와 시사이드선", "source": "hand", "checked": "2026-11-20"}
+- {"entity_type": "line", "id": "l_kanazawa_seaside_line", "lang": "ko", "text": "카나자와 시사이드라인", "source": "hand", "checked": "2026-12-17"}
 - {"entity_type": "line", "id": "l_astram_line", "lang": "ja", "text": "広島新交通1号線", "kana": "ひろしましんこうつういちごうせん", "source": "noritsubushi"}
 - {"entity_type": "line", "id": "l_astram_line", "lang": "ko", "text": "히로시마 고속교통 신교통 1호선", "source": "hand", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_mount_tsukuba_cable_car", "lang": "ja", "text": "筑波山鋼索鉄道線", "kana": "つくばさんこうさくてつどうせん", "source": "noritsubushi"}
@@ -57505,7 +57505,7 @@
 - {"entity_type": "line", "id": "l_kanazawa_seaside_line", "lang": "ko", "text": "요코하마 신도시교통 카나자와 시사이드선", "source": "line_history", "valid_from": "1989-07-05", "valid_to": "[2001-04-01..2002-03-31]"}
 - {"entity_type": "line", "id": "l_kanazawa_seaside_line", "lang": "en", "text": "Kanazawa Seaside Line", "source": "line_history", "valid_from": "1989-07-05", "valid_to": "[2001-04-01..2002-03-31]"}
 - {"entity_type": "line", "id": "l_kanazawa_seaside_line", "lang": "ja", "text": "横浜新都市交通金沢シーサイドライン", "kana": "よこはましんとしこうつうかなざわしーさいどらいん", "source": "line_history", "valid_from": "[2001-04-01..2002-03-31]", "valid_to": "2013-10-01"}
-- {"entity_type": "line", "id": "l_kanazawa_seaside_line", "lang": "ko", "text": "요코하마 신도시교통 카나자와 시사이드선", "source": "line_history", "valid_from": "[2001-04-01..2002-03-31]", "valid_to": "2013-10-01"}
+- {"entity_type": "line", "id": "l_kanazawa_seaside_line", "lang": "ko", "text": "요코하마 신도시교통 카나자와 시사이드라인", "source": "line_history", "valid_from": "[2001-04-01..2002-03-31]", "valid_to": "2013-10-01"}
 - {"entity_type": "line", "id": "l_kanazawa_seaside_line", "lang": "en", "text": "Kanazawa Seaside Line", "source": "line_history", "valid_from": "[2001-04-01..2002-03-31]", "valid_to": "2013-10-01"}
 - {"entity_type": "line", "id": "l_ekimae_line", "lang": "ja", "text": "土佐電気鉄道江ノ口線", "source": "line_history", "valid_from": "1928-02-16", "valid_to": "[1948-06-03..1951-10-01]"}
 - {"entity_type": "line", "id": "l_ekimae_line", "lang": "ko", "text": "토사 전기철도 에노쿠치선", "source": "line_history", "valid_from": "1928-02-16", "valid_to": "[1948-06-03..1951-10-01]"}

@@ -293,6 +293,17 @@ def flow_of(s,o,day=None):
         other=pr2 if pr2[0] else nx2
     if not other[0]:return 'unknown',None,None,None
     v=vec(s['node_id'],other[0])
+    # 다음 역이 25 m 근거가 없어 좌표를 비운 노드면(12회차 2차 동결 독립 감사 1회차 F1: 濁池·御所橋) 상대 계통을 같은 쪽으로 더 가서 좌표 있는 첫 역으로 방향을 잰다.
+    # 비워 두면 흐름이 unknown이라 환승 번호 원이 붙지 않는다
+    if not v:
+        L_=by_route.get(o['route_id']) or []
+        i_=next((k_ for k_,x_ in enumerate(L_) if x_['seq']==o['seq']),None)
+        j_=next((k_ for k_,x_ in enumerate(L_) if x_['node_id']==other[0]),None)
+        if i_ is not None and j_ is not None and j_!=i_:
+            st_=1 if j_>i_ else -1;k_=j_+st_
+            while v is None and 0<=k_<len(L_):
+                if L_[k_]['node_id']!=s['node_id']:v=vec(s['node_id'],L_[k_]['node_id'])
+                k_+=st_
     mp,mn=neighbors(s['route_id'],s['seq'],is_cur(s),day)
     # 지금 끝 역이라도 화면에는 그 너머 옛·이관 구간 역이 이어 나온다(B안). 비는 쪽은 모든 시기의 이웃으로 채워 방향을 잰다 (디자인 감사 T02, 敦賀 北陸新幹線)
     if not _thru(mp,mn):

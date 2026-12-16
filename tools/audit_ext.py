@@ -817,7 +817,17 @@ def node_for(sid):
         for db in(-1,0,1):
             for i in NGRID.get((int(pt[0]*50)+da,int(pt[1]*50)+db),()):
                 if anames(i)&nms and hav(pos[i],pt)<1.5:o.append((0 if any(opok(q,dbops(i)) for q in ops) else 1,hav(pos[i],pt),i))
+    if not o:
+        # 25 m 근거가 없어 좌표를 비운 노드(濁池·宝沢乗降場 등, 12회차 2차 동결 독립 감사 1회차 F1)는 칸으로 이웃한 노드 좌표가 3 km 안이고 이름이 같으면 그 노드로 본다
+        for i in NOPOS_N:
+            ds_=[hav(pos[x],pt) for x in NOPOS_N[i] if x in pos]
+            if ds_ and min(ds_)<3 and anames(i)&nms:o.append((0 if any(opok(q,dbops(i)) for q in ops) else 1,min(ds_),i))
     return min(o)[2] if o else None
+# 좌표 없는 노드 → 칸으로 이웃한 노드들 (node_for의 대체 판정)
+NOPOS_N=collections.defaultdict(set)
+for a_,b_ in m.execute('select from_node,to_node from edge'):
+    if a_ not in pos:NOPOS_N[a_].add(b_)
+    if b_ not in pos:NOPOS_N[b_].add(a_)
 N2N={sid:node_for(sid) for sid in NS}
 # stop_dates.json 키는 「계통|노드」다. 노드 ID로 비교해야 손 근거가 있는 역이 빠진다 (6회차 2026-11-14)
 HANDST={k.split('|')[-1] for k in OVR('stop_dates.json') if not k.startswith('_')}
@@ -1401,15 +1411,19 @@ def m_nz2(s):
     s=nz(s);s=re.sub(r'(?:臨時乗降場|仮乗降場|乗降場)$','',s)
     return s.replace('ノ','')
 M_N2={}
-for i_ in pos:
+# 좌표 없는 노드(12회차 2차 동결 독립 감사 1회차 F1에서 25 m 근거가 없어 비운 濁池·宝沢乗降場 등)는 칸으로 이웃한 노드 좌표로 거리를 잰다(NOPOS_N)
+for i_ in list(pos)+[x_ for x_ in NOPOS_N if x_ not in pos]:
     for x_ in anames(i_):M_N2.setdefault(m_nz2(x_),set()).add(i_)
+def m_dist(i_,pt):
+    if i_ in pos:return hav(pos[i_],pt)
+    return min((hav(pos[x_],pt) for x_ in NOPOS_N.get(i_,()) if x_ in pos),default=1e9)
 def m_samename(names_,pt,km=3.0):
     """같은 이름(넓은 표기 맞춤, 「…前」 붙음 포함) 노드가 km 안에 있으면 그 노드"""
     ks={m_nz2(x) for x in names_};ks|={k+'前' for k in ks}|{k[:-1] for k in ks if k.endswith('前')}
     # 표기 모음(set)을 정렬해 돈다. 실행마다 고르는 노드가 달라졌다(K100d 糖平) (10-2회차)
     for k in sorted(ks):
         for i_ in sorted(M_N2.get(k,())):
-            if hav(pos[i_],pt)<km:return i_
+            if m_dist(i_,pt)<km:return i_
     return None
 # 열람 전용 노선이 덮는 N05 역: 열람 전용 노선 이름 핵심(끝 「線」 뗌)이 N05 사업자+노선 이름에 들고, 다는 역(at)이 있으면 40km 안, 없으면 핵심이 세 글자 넘거나 판정표에 노선 짝이 있을 때
 M_ARL=[]

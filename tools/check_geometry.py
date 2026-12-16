@@ -549,7 +549,9 @@ for e in sorted(edges):
         F['ratio_old'].append((e,f"{name(e)} 옛 칸 영업 {k} 길이 {l:.2f} {geo[e]['source']}"))
         if e in OPEN_EDGES:allow[(e,'ratio_old')].add('open')
 # 보간 좌표 노드와 제 선형 (12회차 F4). node_position source interpolated인 노드는 닿는 칸 선형(edge_shape, 비-OSM 배포 선형) 가운데 가장 가까운 것에서 25 m 안이어야 한다.
-# 직선 보간점이 굽은 선로에서 벗어나 25~300 m 떨어졌던 것을 선 위 절단점으로 옮겼다(gen_geometry 3i). 닿는 칸에 배포 선형이 없으면(OSM만) 보지 않는다
+# 직선 보간점이 굽은 선로에서 벗어나 25~300 m 떨어졌던 것을 선 위 절단점으로 옮겼다(gen_geometry 3i).
+# 닿는 칸에 배포 선형이 하나도 없으면(OSM 선형만이거나 선형 없음) 보간 좌표가 25 m 안인지 비-OSM 근거로 볼 수 없으므로 실패로 센다(12회차 2차 동결 독립 감사 1회차 F1:
+# 濁池 127 m·本通乗降場 120 m 등 8곳). 고치는 길은 비-OSM 1차 근거(N05·N02·地理院) 좌표로 바꾸거나, 근거가 없으면 좌표를 비우고 audit9-open.csv E 자리에 올리는 것이다(OSM 좌표·선형 복사 금지)
 INTERP=.025
 def _dec(s_):
     i_=0;la_=lo_=0;o_=[]
@@ -569,7 +571,8 @@ _ADJ=collections.defaultdict(list)
 for e_,a_,b_ in m.execute('select id,from_node,to_node from edge'):_ADJ[a_].append(e_);_ADJ[b_].append(e_)
 for n_,la_,lo_ in m.execute("select node_id,lat,lon from node_position where source='interpolated' and lat is not null"):
     es_=[e_ for e_ in _ADJ[n_] if e_ in _SH and len(_SH[e_])>1]
-    if not es_:continue
+    if not es_:
+        F['interp'].append((n_,f"{ja.get(n_,n_)} 보간 좌표인데 닿는 칸({', '.join(sorted(_ADJ[n_])) or '없음'})에 비-OSM 배포 선형이 없어 25 m 근거를 볼 수 없음"));continue
     dd_,e_=min((dline((lo_,la_),_SH[e_]),e_) for e_ in es_)
     if dd_>INTERP:F['interp'].append((n_,f"{ja.get(n_,n_)} 보간 좌표가 닿는 칸 {e_} 선형에서 {dd_*1000:.0f} m"))
 bad=[]
