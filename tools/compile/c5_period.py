@@ -191,12 +191,21 @@ def _era_names():
                 ps_=pfx(o_,lg)
                 if not ps_:break
                 # 노선 이름에 그 사업자 이름이 이미 들어 있으면 겹쳐 적지 않는다(岳南鉄道 + 岳南鉄道線, 八栗ケーブル + 八栗ケーブル, 10-2회차 C4)
-                row[lg]=join_operator(ps_[0],base[lg],lg)
+                b_=base[lg]
+                # 한국어 지금 이름에서 사업자 머리를 떼면 노선 몫이 「선」만 남을 때가 있다(키슈 철도선 → 선, 오사카 모노레일선 → 선).
+                # 그 「선」은 일본어 노선 몫(線·本線·支線)을 따르고(大阪高速鉄道本線 → 본선), 「선」 하나면 다른 노선처럼 사업자 이름에 붙여 쓴다
+                # (고보 임항철도선, 일본 니켈선. 본선·지선은 오나하마 임항철도 본선처럼 띄움, 12회차 판 .35 독립 점검)
+                if lg=='ko' and b_.strip()=='선':
+                    b_=KO_LINE_TAIL.get(base['ja'],'선')
+                    if b_=='선':row[lg]=ps_[0].rstrip()+'선';continue
+                row[lg]=join_operator(ps_[0],b_,lg)
             if len(row)<3:skip.append((l_,o_,'사업자 이름 없음'));continue
             if row['ja']==nm_[('line',l_)]['ja']:continue
             out.append((l_,o_,p_,q_,row))
     return out,skip
 BASE_DAY=FLOOR
+# 사업자 시대 한국어 노선 몫: 일본어 노선 몫이 이름 없는 일반 낱말일 때의 한국어
+KO_LINE_TAIL={'線':'선','本線':'본선','支線':'지선'}
 def _all_member(l_,p_,q_,rows_,kind='member'):
     """[p_, q_) 동안 노선 l_의 영업 칸 끝 노드가 모두, 그 기간을 덮는 kind 행(member·구간 이름 name) 구간(계통 순서로 from_node–to_node 사이) 안에 있으면 True"""
     secs=[]

@@ -2608,11 +2608,14 @@ for sv in SV:
     # 읽기(kana)는 정의 행의 값이다(일본어 위키 첫 문장·사업자 안내의 읽기, 근거는 kana_source). 읽기로도 운행 계통을 찾는다(さいきょう → 埼京線, 11회차 F3)
     names.append(dict(entity_type='service',id=sv['id'],lang='ja',text=sv['ja'],kana=sv.get('kana'),source='hand'))
     names.append(dict(entity_type='service',id=sv['id'],lang='ko',text=sv['ko'],source='hand'))
-    # 옛 안내 이름(長野行新幹線)은 기간 붙은 이름이라 검색에 걸리고 화면 이름은 지금 이름 그대로다. 그 읽기는 찾기 별칭(service_aliases.json kana)에 둔다
-    # (이름 행에 읽기를 두면 같은 기간 한국어·영어 이름 행이 있어야 한다, audit_db I092)
+    # 옛 안내 이름(長野行新幹線)은 기간 붙은 이름이라 검색에 걸리고 화면 이름은 지금 이름 그대로다. 읽기·한국어·영어도 같은 기간 행으로 둔다
+    # (이름 행에 읽기를 두면 같은 기간 한국어·영어 이름 행이 있어야 한다, audit_db I092. 12회차 판 .35 독립 점검: 일본어만 있던 기간 이름 행)
     for h_ in sv.get('name_history') or []:
         if h_.get('ja') and h_['ja']!=sv['ja']:
-            names.append(dict(entity_type='service',id=sv['id'],lang='ja',text=h_['ja'],source='hand',valid_from=h_.get('from'),valid_to=h_.get('to')))
+            p_=dict(source='hand',valid_from=h_.get('from'),valid_to=h_.get('to'))
+            names.append(dict(entity_type='service',id=sv['id'],lang='ja',text=h_['ja'],**({'kana':h_['kana']} if h_.get('kana') else {}),**p_))
+            for lg_ in ('ko','en'):
+                if h_.get(lg_):names.append(dict(entity_type='service',id=sv['id'],lang=lg_,text=h_[lg_],**p_))
 dump('services/services.yaml',svc,'운행 계통')
 dump('names/names.yaml',names,'이름')
 print('운행 계통',len(svc),'판',sum(len(x['editions']) for x in svc),'문제',bad)

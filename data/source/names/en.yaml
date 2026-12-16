@@ -2894,10 +2894,10 @@
 - {"entity_type": "route", "id": "r_sumitomo_metal_mining_kabu_railway", "lang": "en", "text": "Sobiraki~Hadeba", "source": "rule"}
 - {"entity_type": "route", "id": "r_akita_rinkai_railway_line", "lang": "ja", "text": "秋田港～秋田博前", "source": "rule"}
 - {"entity_type": "route", "id": "r_akita_rinkai_railway_line", "lang": "ko", "text": "아키타항~아키타하쿠마에", "source": "rule"}
-- {"entity_type": "route", "id": "r_akita_rinkai_railway_line", "lang": "en", "text": "Akitako~Akitahakumae", "source": "rule"}
+- {"entity_type": "route", "id": "r_akita_rinkai_railway_line", "lang": "en", "text": "Akitako~Akitahaku-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_nagoya_minato_line", "lang": "ja", "text": "山王信号場～ナゴヤ球場正門前", "source": "rule"}
 - {"entity_type": "route", "id": "r_nagoya_minato_line", "lang": "ko", "text": "산노 신호장~나고야큐조세이몬마에", "source": "rule"}
-- {"entity_type": "route", "id": "r_nagoya_minato_line", "lang": "en", "text": "Sanno Signal~Nagoyakyujoseimommae", "source": "rule"}
+- {"entity_type": "route", "id": "r_nagoya_minato_line", "lang": "en", "text": "Sanno Signal~Nagoyakyujōseimonmae", "source": "rule"}
 - {"entity_type": "route", "id": "r_hakata_rinko_line", "lang": "ja", "text": "香椎～福岡ボート前", "source": "rule"}
 - {"entity_type": "route", "id": "r_hakata_rinko_line", "lang": "ko", "text": "카시~후쿠오카보토마에", "source": "rule"}
 - {"entity_type": "route", "id": "r_hakata_rinko_line", "lang": "en", "text": "Kashii~Fukuoka Boat-mae", "source": "rule"}
@@ -2930,7 +2930,7 @@
 - {"entity_type": "route", "id": "r_ube_line_ube_shinkawa_iwahana_old", "lang": "en", "text": "Ube-Shinkawa~Iwahana", "source": "rule"}
 - {"entity_type": "route", "id": "r_tateyama_line_awasuno_tateyama_kari_old", "lang": "ja", "text": "粟巣野～立山仮駅", "source": "rule"}
 - {"entity_type": "route", "id": "r_tateyama_line_awasuno_tateyama_kari_old", "lang": "ko", "text": "아와스노~타테야마카리에키", "source": "rule"}
-- {"entity_type": "route", "id": "r_tateyama_line_awasuno_tateyama_kari_old", "lang": "en", "text": "Awasuno~Tateyamakarieki", "source": "rule"}
+- {"entity_type": "route", "id": "r_tateyama_line_awasuno_tateyama_kari_old", "lang": "en", "text": "Awasuno~Tateyamakari-eki", "source": "rule"}
 - {"entity_type": "route", "id": "r_sanin_main_line_saga_arashiyama_kameoka_old", "lang": "ja", "text": "嵯峨嵐山～亀岡", "source": "rule"}
 - {"entity_type": "route", "id": "r_sanin_main_line_saga_arashiyama_kameoka_old", "lang": "ko", "text": "사가아라시야마~카메오카", "source": "rule"}
 - {"entity_type": "route", "id": "r_sanin_main_line_saga_arashiyama_kameoka_old", "lang": "en", "text": "Saga-Arashiyama~Kameoka", "source": "rule"}
@@ -3030,10 +3030,10 @@
 - {"entity_type": "route", "id": "r_sanyo_main_line_freight_himeji_shijo", "lang": "en", "text": "Himeji~Himejishijo", "source": "rule"}
 - {"entity_type": "route", "id": "r_sanyo_main_line_freight_hyogoko", "lang": "ja", "text": "兵庫～兵庫港", "source": "rule"}
 - {"entity_type": "route", "id": "r_sanyo_main_line_freight_hyogoko", "lang": "ko", "text": "효고~효고항", "source": "rule"}
-- {"entity_type": "route", "id": "r_sanyo_main_line_freight_hyogoko", "lang": "en", "text": "Hyōgo~Hyogoko", "source": "rule"}
+- {"entity_type": "route", "id": "r_sanyo_main_line_freight_hyogoko", "lang": "en", "text": "Hyōgo~Hyōgoko", "source": "rule"}
 - {"entity_type": "route", "id": "r_sanyo_main_line_freight_kobe_shijo", "lang": "ja", "text": "新川～神戸市場", "source": "rule"}
 - {"entity_type": "route", "id": "r_sanyo_main_line_freight_kobe_shijo", "lang": "ko", "text": "신카와~고베시조", "source": "rule"}
-- {"entity_type": "route", "id": "r_sanyo_main_line_freight_kobe_shijo", "lang": "en", "text": "Shinkawa~Kobeshijo", "source": "rule"}
+- {"entity_type": "route", "id": "r_sanyo_main_line_freight_kobe_shijo", "lang": "en", "text": "Shinkawa~Kōbeshijo", "source": "rule"}
 - {"entity_type": "route", "id": "r_kisei_main_line_freight_kumanoji", "lang": "ja", "text": "新宮～熊野地", "source": "rule"}
 - {"entity_type": "route", "id": "r_kisei_main_line_freight_kumanoji", "lang": "ko", "text": "신구~쿠마노지", "source": "rule"}
 - {"entity_type": "route", "id": "r_kisei_main_line_freight_kumanoji", "lang": "en", "text": "Shingū~Kumanoji", "source": "rule"}
@@ -3060,7 +3060,7 @@
 - {"entity_type": "route", "id": "r_kagoshima_main_line_freight_kagoshimako", "lang": "en", "text": "Kagoshima~Kagoshimako", "source": "rule"}
 - {"entity_type": "route", "id": "r_nippo_main_line_freight_oitako", "lang": "ja", "text": "西大分～大分港", "source": "rule"}
 - {"entity_type": "route", "id": "r_nippo_main_line_freight_oitako", "lang": "ko", "text": "니시오이타~오이타항", "source": "rule"}
-- {"entity_type": "route", "id": "r_nippo_main_line_freight_oitako", "lang": "en", "text": "Nishi-ōita~Oitako", "source": "rule"}
+- {"entity_type": "route", "id": "r_nippo_main_line_freight_oitako", "lang": "en", "text": "Nishi-ōita~Ōitako", "source": "rule"}
 - {"entity_type": "route", "id": "r_toyamako_line_freight_okuda_toyama", "lang": "ja", "text": "富山～奥田", "source": "rule"}
 - {"entity_type": "route", "id": "r_toyamako_line_freight_okuda_toyama", "lang": "ko", "text": "도야마~오쿠다", "source": "rule"}
 - {"entity_type": "route", "id": "r_toyamako_line_freight_okuda_toyama", "lang": "en", "text": "Toyama~Okuda", "source": "rule"}

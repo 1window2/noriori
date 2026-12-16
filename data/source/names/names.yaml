@@ -24769,7 +24769,7 @@
 - {"entity_type": "node", "id": "n_umenotsuji", "lang": "en", "text": "Umenotsuji", "source": "official"}
 - {"entity_type": "node", "id": "n_sambashi_dori_1_chome_old", "lang": "ja", "text": "桟橋通一丁目（旧）", "kana": "さんばしどおりいっちょうめ", "source": "wikipedia", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_sambashi_dori_1_chome_old", "lang": "ko", "text": "산바시도리잇초메(구)", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_sambashi_dori_1_chome_old", "lang": "en", "text": "Sambashi-dori 1-chome (old)", "source": "rule"}
+- {"entity_type": "node", "id": "n_sambashi_dori_1_chome_old", "lang": "en", "text": "Sambashidori 1-chome (old)", "source": "wikipedia"}
 - {"entity_type": "node", "id": "n_sambashi_dori_1_chome", "lang": "ja", "text": "桟橋通一丁目", "kana": "さんばしどおりいっちょうめ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_sambashi_dori_1_chome", "lang": "ko", "text": "산바시도리잇초메", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_sambashi_dori_1_chome", "lang": "en", "text": "Sambashidori 1-chome", "source": "official"}
@@ -39541,7 +39541,7 @@
 - {"entity_type": "node", "id": "n_hachimansha", "lang": "en", "text": "Hachimansha", "source": "rule"}
 - {"entity_type": "node", "id": "n_shinmeisha", "lang": "ja", "text": "神明町", "source": "railforum", "kana": "しんめいちょう", "reading_source": "hand:patch"}
 - {"entity_type": "node", "id": "n_shinmeisha", "lang": "ko", "text": "신메이쵸", "source": "rule"}
-- {"entity_type": "node", "id": "n_shinmeisha", "lang": "en", "text": "Shinmeicho", "source": "rule"}
+- {"entity_type": "node", "id": "n_shinmeisha", "lang": "en", "text": "Shimmeicho", "source": "rule"}
 - {"entity_type": "node", "id": "n_nomicho", "lang": "ja", "text": "能見町", "kana": "のみちょう", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_nomicho", "lang": "ko", "text": "노미초", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_nomicho", "lang": "en", "text": "Nomicho", "source": "rule"}
@@ -57580,7 +57580,9 @@
 - {"entity_type": "service", "id": "s_hokuriku_shinkansen", "lang": "ko", "text": "호쿠리쿠 신칸센", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagano_shinkansen", "lang": "ja", "text": "長野新幹線", "kana": "ながのしんかんせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_nagano_shinkansen", "lang": "ko", "text": "나가노 신칸센", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagano_shinkansen", "lang": "ja", "text": "長野行新幹線", "source": "hand", "valid_from": "1997-10-01", "valid_to": "[1998-06-01..1998-06-30]"}
+- {"entity_type": "service", "id": "s_nagano_shinkansen", "lang": "ja", "text": "長野行新幹線", "kana": "ながのゆきしんかんせん", "source": "hand", "valid_from": "1997-10-01", "valid_to": "[1998-06-01..1998-06-30]"}
+- {"entity_type": "service", "id": "s_nagano_shinkansen", "lang": "ko", "text": "나가노행 신칸센", "source": "hand", "valid_from": "1997-10-01", "valid_to": "[1998-06-01..1998-06-30]"}
+- {"entity_type": "service", "id": "s_nagano_shinkansen", "lang": "en", "text": "Nagano-yuki Shinkansen", "source": "hand", "valid_from": "1997-10-01", "valid_to": "[1998-06-01..1998-06-30]"}
 - {"entity_type": "service", "id": "s_chuo_east", "lang": "ja", "text": "中央東線", "kana": "ちゅうおうとうせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_chuo_east", "lang": "ko", "text": "츄오토선", "source": "hand"}
 - {"entity_type": "service", "id": "s_jr_kyoto", "lang": "ja", "text": "JR京都線", "kana": "じぇいあーるきょうとせん", "source": "hand"}
