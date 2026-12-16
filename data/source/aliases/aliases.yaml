@@ -1747,8 +1747,8 @@
 - {"entity_type": "node", "id": "n_kenbyoinmae", "lang": "ja", "text": "広陵中学前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_ujina_2_chome", "lang": "ja", "text": "女専前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_ujina_2_chome", "lang": "ja", "text": "女子大前", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_ujina_2_chome", "lang": "ja", "text": "宇品13丁目", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_ujina_3_chome", "lang": "ja", "text": "10丁目", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_ujina_2_chome", "lang": "ja", "text": "宇品十三丁目", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_ujina_3_chome", "lang": "ja", "text": "十丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_ujina_3_chome", "lang": "ja", "text": "宇品十丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_ujina_4_chome", "lang": "ja", "text": "七丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_ujina_4_chome", "lang": "ja", "text": "宇品七丁目", "kind": "old_title"}
@@ -1842,7 +1842,7 @@
 - {"entity_type": "node", "id": "n_hirai_iyotetsu", "lang": "ja", "text": "平井河原", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_ushibuchi", "lang": "ja", "text": "田窪", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kayamachi_6_chome", "lang": "ja", "text": "三津口", "kind": "old_title"}
-- {"entity_type": "node", "id": "n_honmachi_6_chome", "lang": "ja", "text": "本町7丁目", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_honmachi_6_chome", "lang": "ja", "text": "本町七丁目", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_takasagocho", "lang": "ja", "text": "女学校西", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_takasagocho", "lang": "ja", "text": "北味酒", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_dogo_onsen", "lang": "ja", "text": "道後", "kind": "old_title"}

@@ -472,6 +472,11 @@ def judge(c):
     # 해마다 운휴 공지로 좁힌 연도별 값이 규칙 값(여러 해 범위)으로 되돌아가는 것을 잡는다(叡山ケーブル 2006~2015 12월 운휴, 2026-12-16)
     if k=='seasonoff':
         return any(f_==c['valid_from'] and t_==c['valid_to'] for f_,t_ in m.execute('select s.valid_from,s.valid_to from season_off s join edge e on e.id=s.edge_id where s.line_id=? and ((e.from_node=? and e.to_node=?) or (e.from_node=? and e.to_node=?))',(c['line'],c['a'],c['b'],c['b'],c['a'])))
+    # 12회차 2차 동결 독립 감사 1회차 새 판정. gauge: 그 노선(line)·구간(from_node·to_node, 둘 다 null이면 노선 전체)의 궤간 행(line_gauge) 가운데
+    # 궤간(gauge)·시작(valid_from)·끝(valid_to)이 그대로인 행이 있음. absent면 그 행이 없어야 한다(飯坂東線 노선 전체 두 궤간 겹침, 2026-12-17)
+    if k=='gauge':
+        hit=any(g_==c['gauge'] and f_==c.get('valid_from') and t_==c['valid_to'] for g_,f_,t_ in m.execute('select gauge,valid_from,valid_to from line_gauge where line_id=? and from_node is ? and to_node is ?',(c['line'],c.get('from_node'),c.get('to_node'))))
+        return not hit if c.get('absent') else hit
     return None
 ELIFE=collections.defaultdict(list)
 for a,b,f_,t_,st_,lg_,r_ in m.execute('select e.from_node,e.to_node,l.valid_from,l.valid_to,l.status,l.legal_abolition,l.close_reason from edge e join edge_life l on l.edge_id=e.id'):ELIFE[frozenset((a,b))].append((f_,t_,st_,lg_,r_))

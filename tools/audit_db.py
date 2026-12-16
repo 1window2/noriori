@@ -664,6 +664,23 @@ for r_ in sorted(_rn245):
                 xa_,xb_=base('node',a_,l_),base('node',b_,l_)
                 if xa_ and xb_ and xa_[0]==xb_[0]:rows.append((r_,a_,b_,l_,ja_[0],jb_[0],xa_[0]))
 put('K245 한 계통 안 두 노드의 일본어 지금 이름은 다른데 한국어·영어 지금 이름이 같음(옛 역 표식·구별 이름으로 가를 것)',rows,30)
+# K246 같은 노선·같은 구간(from_node–to_node, 둘 다 비면 노선 전체)의 궤간 행 두 개가 기간이 겹침 (12회차 2차 동결 독립 감사 1회차 F1).
+# 飯坂東線은 노선 전체 762 mm(~1926-11-06)와 1067 mm(1926-04-06~) 행이 반년 겹쳐 한 노선이 두 궤간을 함께 가졌다 → 먼저 改軌한 구간을 나눠 적을 것.
+# 같은 구간에 궤간이 다른 두 행을 일부러 둔 三線軌条·四線軌条·單線並列은 line_gauge.json의 그 구간 행 why에 그 말을 적은 것만 예외다(같은 궤간 두 행은 예외 없이 겹침).
+# 구간 행이 노선 전체 행보다 앞서는 규칙(gauge_on)이 있어 구간이 다른 행끼리의 겹침은 여기서 보지 않는다
+# 모호한 날짜로 맞닿은 경계(龍ヶ崎線 762 ~1915-07-XX / 1067 1915-07-XX~)는 겹침이 아니므로 확실히 겹칠 때(must)만 센다
+_dual246={(x_['line'],x_.get('from_node'),x_.get('to_node')) for x_ in json.load(open(os.path.join(ROOT,'data','overrides','line_gauge.json'),encoding='utf-8')).get('rows',[]) if re.search(r'三線軌条|四線軌条|單線並列|単線並列',x_.get('why') or '')}
+_g246=collections.defaultdict(list)
+for r_ in m.execute('select line_id,from_node,to_node,gauge,system,valid_from,valid_to from line_gauge'):_g246[r_[0],r_[1],r_[2]].append((r_[3],r_[4],r_[5],r_[6]))
+rows=[]
+for k_ in sorted(_g246,key=lambda z:tuple(map(str,z))):
+    v_=_g246[k_]
+    for i0_,a_ in enumerate(v_):
+        for b_ in v_[i0_+1:]:
+            if not must(ivl(a_[2],a_[3]),ivl(b_[2],b_[3])):continue
+            if a_[0]!=b_[0] and k_ in _dual246:continue
+            rows.append((k_[0],k_[1],k_[2],a_,b_))
+put('K246 같은 노선·같은 구간의 궤간 행 두 개가 기간이 겹침(먼저 改軌한 구간을 나눠 적을 것, 三線軌条·四線軌条·單線並列은 why에 적은 것만 예외)',rows,30)
 put('I085 kind가 station 아닌 공개 노드',[r[0] for r in m.execute("select id from node_public where kind<>'station'")])
 # 읽기 근거가 끝내 없어 한국어·영어에 일본어 표기를 그대로 보이는 이름(ja_as_is, redesign §4 결정 6)은 설계대로다.
 # 읽기를 모르는 옛 이름의 병기 「지금 이름 (당시 옛 표기)」(2026-11-08)는 10회차 조사 4차(사용자 지시 2026-12-07)에 없앴다. 그 꼴이 다시 생기면 I091이 막는다

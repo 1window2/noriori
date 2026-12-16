@@ -50896,10 +50896,10 @@
 - {"entity_type": "node", "id": "n_ujina_2_chome", "lang": "ja", "text": "女子大前", "source": "hand", "valid_from": "1950-XX-XX", "valid_to": "[1953-01-01..1953-12-31]", "kana": "じょしだいまえ", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_ujina_2_chome", "lang": "ko", "text": "조시다이마에", "source": "rule", "valid_from": "1950-XX-XX", "valid_to": "[1953-01-01..1953-12-31]", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ujina_2_chome", "lang": "en", "text": "Joshidai-mae", "source": "rule", "valid_from": "1950-XX-XX", "valid_to": "[1953-01-01..1953-12-31]"}
-- {"entity_type": "node", "id": "n_ujina_2_chome", "lang": "ja", "text": "宇品13丁目", "source": "hand", "valid_from": "[1953-01-01..1953-12-31]", "valid_to": "1968-09-01", "kana": "うじなじゅうさんちょうめ", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_ujina_2_chome", "lang": "ja", "text": "宇品十三丁目", "source": "hand", "valid_from": "[1953-01-01..1953-12-31]", "valid_to": "1968-09-01", "kana": "うじなじゅうさんちょうめ", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_ujina_2_chome", "lang": "ko", "text": "우지나주산초메", "source": "rule", "valid_from": "[1953-01-01..1953-12-31]", "valid_to": "1968-09-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ujina_2_chome", "lang": "en", "text": "Ujina 13-chome", "source": "rule", "valid_from": "[1953-01-01..1953-12-31]", "valid_to": "1968-09-01"}
-- {"entity_type": "node", "id": "n_ujina_3_chome", "lang": "ja", "text": "10丁目", "source": "hand", "valid_to": "1960-03-30", "kana": "じゅっちょうめ", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_ujina_3_chome", "lang": "ja", "text": "十丁目", "source": "hand", "valid_to": "1960-03-30", "kana": "じゅっちょうめ", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_ujina_3_chome", "lang": "ko", "text": "줏초메", "source": "rule", "valid_to": "1960-03-30", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_ujina_3_chome", "lang": "en", "text": "10-chome", "source": "rule", "valid_to": "1960-03-30"}
 - {"entity_type": "node", "id": "n_ujina_3_chome", "lang": "ja", "text": "宇品十丁目", "source": "hand", "valid_from": "1960-03-30", "valid_to": "1968-09-01", "kana": "うじなじっちょうめ", "reading_source": "hand:old_names_kana"}
@@ -51111,7 +51111,7 @@
 - {"entity_type": "node", "id": "n_kayamachi_6_chome", "lang": "ja", "text": "三津口", "source": "hand", "valid_to": "1967-01-01", "kana": "みつくち", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_kayamachi_6_chome", "lang": "ko", "text": "미츠쿠치", "source": "rule", "valid_to": "1967-01-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_kayamachi_6_chome", "lang": "en", "text": "Mitsukuchi", "source": "rule", "valid_to": "1967-01-01"}
-- {"entity_type": "node", "id": "n_honmachi_6_chome", "lang": "ja", "text": "本町7丁目", "source": "hand", "valid_to": "1967-01-01", "kana": "ほんまちななちょうめ", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_honmachi_6_chome", "lang": "ja", "text": "本町七丁目", "source": "hand", "valid_to": "1967-01-01", "kana": "ほんまちななちょうめ", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_honmachi_6_chome", "lang": "ko", "text": "혼마치나나초메", "source": "rule", "valid_to": "1967-01-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_honmachi_6_chome", "lang": "en", "text": "Hommachi 7-chome", "source": "rule", "valid_to": "1967-01-01"}
 - {"entity_type": "node", "id": "n_takasagocho", "lang": "ja", "text": "女学校西", "source": "hand", "valid_to": "1952-08-01", "kana": "じょがっこうにし", "reading_source": "hand:old_names_kana"}

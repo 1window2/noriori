@@ -4163,8 +4163,8 @@
 - {"date": "1988-09-01", "type": "close", "line": "l_kamiyamada_line", "edges": ["n_iizuka..n_buzen_kawasaki"], "reason": "abolished", "source": "noritsubushi"}
 - {"date": "1917-03-12", "type": "open_stop", "route": "r_kamiyamada_line", "node": "n_hiratsune", "source": "wikipedia"}
 - {"date": "1913-09-15", "type": "open", "operator": "o_japanese_national_railways", "line": "l_esashi_line", "edges": ["n_goryokaku..n_kamiiso"], "source": "noritsubushi"}
-- {"date": "1930-10-25", "type": "open", "operator": "o_japanese_national_railways", "line": "l_esashi_line", "edges": ["n_kamiiso..n_satsukari"], "source": "noritsubushi"}
-- {"date": "1935-12-10", "type": "open", "operator": "o_japanese_national_railways", "line": "l_esashi_line", "edges": ["n_satsukari..n_yunotai"], "source": "noritsubushi"}
+- {"date": "1930-10-25", "type": "open", "operator": "o_japanese_national_railways", "line": "l_esashi_line", "edges": ["n_kamiiso..n_kikonai"], "source": "noritsubushi"}
+- {"date": "1935-12-10", "type": "open", "operator": "o_japanese_national_railways", "line": "l_esashi_line", "edges": ["n_kikonai..n_yunotai"], "source": "noritsubushi"}
 - {"date": "1936-11-10", "type": "open", "operator": "o_japanese_national_railways", "line": "l_esashi_line", "edges": ["n_yunotai..n_esashi"], "source": "noritsubushi"}
 - {"date": "1987-04-01", "type": "transfer", "edges": ["n_goryokaku..n_esashi"], "from": {"operator": "o_japanese_national_railways", "line": "l_esashi_line"}, "to": {"operator": "o_jr_hokkaido", "line": "l_esashi_line"}, "source": "rule"}
 - {"date": "2016-03-26", "type": "transfer", "edges": ["n_goryokaku..n_kikonai"], "source": "noritsubushi", "from": {"operator": "o_jr_hokkaido", "line": "l_esashi_line"}, "to": {"operator": "o_south_hokkaido_railway_company", "line": "l_donan_isaribi_railway_line"}}
