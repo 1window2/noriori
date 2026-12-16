@@ -249,7 +249,7 @@
 - {"entity_type": "node", "id": "n_nagoya_kyujo_seimonmae", "lang": "en", "text": "Nagoyakyujoseimommae", "source": "rule"}
 - {"entity_type": "node", "id": "n_fukuoka_boat_mae", "lang": "ja", "text": "福岡ボート前", "kana": "ふくおかぼーとまえ", "source": "wikipedia", "reading_source": "hand:patch"}
 - {"entity_type": "node", "id": "n_fukuoka_boat_mae", "lang": "ko", "text": "후쿠오카보토마에", "source": "rule", "checked": "2026-11-08"}
-- {"entity_type": "node", "id": "n_fukuoka_boat_mae", "lang": "en", "text": "Fukuokabotomae", "source": "rule"}
+- {"entity_type": "node", "id": "n_fukuoka_boat_mae", "lang": "en", "text": "Fukuoka Boat-mae", "source": "rule"}
 - {"entity_type": "line", "id": "l_oji_keiben_railway", "lang": "ja", "text": "王子軽便鉄道", "kana": "おうじけいべんてつどう", "source": "wikipedia", "reading_source": "hand:patch"}
 - {"entity_type": "line", "id": "l_oji_keiben_railway", "lang": "ko", "text": "오지 경편철도", "source": "rule", "checked": "2026-11-24"}
 - {"entity_type": "line", "id": "l_oji_keiben_railway", "lang": "en", "text": "Oji Light Railway", "source": "rule"}

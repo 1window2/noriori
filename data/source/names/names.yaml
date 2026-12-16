@@ -39408,7 +39408,7 @@
 - {"entity_type": "node", "id": "n_shireto", "lang": "ko", "text": "시레토", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shireto", "lang": "en", "text": "Shireto", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_rinko", "lang": "ja", "text": "臨港", "kana": "りんこう", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
-- {"entity_type": "node", "id": "n_rinko", "lang": "ko", "text": "린항", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_rinko", "lang": "ko", "text": "린코", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_rinko", "lang": "en", "text": "Rinko", "source": "wikidata"}
 - {"entity_type": "node", "id": "n_irifunecho", "lang": "ja", "text": "入舟町", "kana": "いりふねちょう", "source": "wikipedia+n05", "reading_source": "auto:name_key"}
 - {"entity_type": "node", "id": "n_irifunecho", "lang": "ko", "text": "이리후네초", "source": "rule", "checked": "2026-11-20"}
@@ -51073,7 +51073,7 @@
 - {"entity_type": "node", "id": "n_takamatsu_chikko", "lang": "ko", "text": "칫코", "source": "hand", "valid_to": "1954-01-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_takamatsu_chikko", "lang": "en", "text": "Chikko", "source": "rule", "valid_to": "1954-01-01"}
 - {"entity_type": "node", "id": "n_takamatsu_chikko_old", "lang": "ja", "text": "築港", "source": "wikipedia", "valid_to": "1954-01-01", "kana": "ちっこう", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_takamatsu_chikko_old", "lang": "ko", "text": "칫항", "source": "rule", "valid_to": "1954-01-01", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_takamatsu_chikko_old", "lang": "ko", "text": "칫코", "source": "rule", "valid_to": "1954-01-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_takamatsu_chikko_old", "lang": "en", "text": "Chikko", "source": "rule", "valid_to": "1954-01-01"}
 - {"entity_type": "node", "id": "n_kawaramachi_takamatsu_kotohira", "lang": "ja", "text": "琴電高松", "source": "wikipedia", "valid_to": "1954-01-01", "kana": "ことでんたかまつ", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_kawaramachi_takamatsu_kotohira", "lang": "ko", "text": "코토덴타카마츠", "source": "rule", "valid_to": "1954-01-01", "checked": "2026-11-20"}
@@ -51899,7 +51899,7 @@
 - {"entity_type": "node", "id": "n_shimabara_funatsu", "lang": "ko", "text": "미나미시마바라", "source": "rule", "valid_from": "1960-11-05", "valid_to": "2019-10-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shimabara_funatsu", "lang": "en", "text": "Minami-Shimabara", "source": "rule", "valid_from": "1960-11-05", "valid_to": "2019-10-01"}
 - {"entity_type": "node", "id": "n_shimabarako", "lang": "ja", "text": "島原外港", "source": "hand", "valid_to": "2019-10-01", "kana": "しまばらがいこう", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_shimabarako", "lang": "ko", "text": "시마바라가이항", "source": "rule", "valid_to": "2019-10-01", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_shimabarako", "lang": "ko", "text": "시마바라가이코", "source": "rule", "valid_to": "2019-10-01", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shimabarako", "lang": "en", "text": "Shimabaragaiko", "source": "rule", "valid_to": "2019-10-01"}
 - {"entity_type": "node", "id": "n_heiwadori", "lang": "ja", "text": "小倉", "source": "wikipedia", "valid_from": "1985-01-09", "valid_to": "1998-04-01", "kana": "こくら", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_heiwadori", "lang": "ko", "text": "코쿠라", "source": "rule", "valid_from": "1985-01-09", "valid_to": "1998-04-01", "checked": "2026-11-20"}

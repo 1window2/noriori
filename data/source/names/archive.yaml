@@ -3168,7 +3168,7 @@
 - {"entity_type": "archive", "id": "a_miyoshichounichoume", "lang": "ko", "text": "미요시초니초메", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_miyoshichounichoume", "lang": "en", "text": "Miyoshicho 2-chome", "source": "rule"}
 - {"entity_type": "archive", "id": "a_heisakarinkou", "lang": "ja", "text": "平坂臨港", "kana": "へいさかりんこう", "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_heisakarinkou", "lang": "ko", "text": "헤이사카린항", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_heisakarinkou", "lang": "ko", "text": "헤이사카린코", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_heisakarinkou", "lang": "en", "text": "Heisakarinko", "source": "rule"}
 - {"entity_type": "archive", "id": "a_nishikomeno", "lang": "ja", "text": "西米野", "kana": "にしこめの", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_nishikomeno", "lang": "ko", "text": "니시코메노", "source": "rule", "checked": "2026-11-20"}
