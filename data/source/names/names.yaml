@@ -12850,7 +12850,7 @@
 - {"entity_type": "node", "id": "n_bungo_nakamura", "lang": "en", "text": "Bungo Nakamura", "source": "official"}
 - {"entity_type": "node", "id": "n_noya", "lang": "ja", "text": "野矢", "kana": "のや", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_noya", "lang": "ko", "text": "노야", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_noya", "lang": "en", "text": "No Ya", "source": "official"}
+- {"entity_type": "node", "id": "n_noya", "lang": "en", "text": "Noya", "source": "official"}
 - {"entity_type": "node", "id": "n_yufuin", "lang": "ja", "text": "由布院", "kana": "ゆふいん", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_yufuin", "lang": "ko", "text": "유후인", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_yufuin", "lang": "en", "text": "Yufuin", "source": "official"}
@@ -12874,7 +12874,7 @@
 - {"entity_type": "node", "id": "n_onigase", "lang": "en", "text": "Onigase", "source": "official"}
 - {"entity_type": "node", "id": "n_mukainoharu", "lang": "ja", "text": "向之原", "kana": "むかいのはる", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_mukainoharu", "lang": "ko", "text": "무카이노하루", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_mukainoharu", "lang": "en", "text": "Mukai No Haru", "source": "official"}
+- {"entity_type": "node", "id": "n_mukainoharu", "lang": "en", "text": "Mukainoharu", "source": "official"}
 - {"entity_type": "node", "id": "n_bungo_kokubu", "lang": "ja", "text": "豊後国分", "kana": "ぶんごこくぶ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_bungo_kokubu", "lang": "ko", "text": "분고코쿠부", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_bungo_kokubu", "lang": "en", "text": "Bungo-kokubu", "source": "official"}
@@ -31169,7 +31169,7 @@
 - {"entity_type": "node", "id": "n_ichinotsubo_tsugaru", "lang": "en", "text": "Ichinotsubo", "source": "rule"}
 - {"entity_type": "node", "id": "n_gonokomae", "lang": "ja", "text": "五農校前", "kana": "ごのうこうまえ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_gonokomae", "lang": "ko", "text": "고노코마에", "source": "namuwiki", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_gonokomae", "lang": "en", "text": "Go Nou Kou Mae", "source": "official"}
+- {"entity_type": "node", "id": "n_gonokomae", "lang": "en", "text": "Gonoukoumae", "source": "official"}
 - {"entity_type": "node", "id": "n_tsugaru_iizume", "lang": "ja", "text": "津軽飯詰", "kana": "つがるいいづめ", "source": "noritsubushi", "reading_source": "auto:station_db"}
 - {"entity_type": "node", "id": "n_tsugaru_iizume", "lang": "ko", "text": "츠가루이즈메", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_tsugaru_iizume", "lang": "en", "text": "Tugaruiizume", "source": "official"}

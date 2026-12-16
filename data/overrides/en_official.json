@@ -22080,10 +22080,10 @@
    "type": "company"
   },
   "n_mukainoharu": {
-   "en": "Mukai No Haru",
+   "en": "Mukainoharu",
    "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Mukainoharu_Station_Sign_2.jpg",
    "type": "sign",
-   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; spacing as printed; title-cased"
+   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; title-cased; 한 글자 밑에 한 음절씩 띄운 역명판 배치(MUKAI NO HARU)는 한 낱말로 붙임(설명 규칙·n_shimabara 선례, 12회차 2차 동결 독립 감사 1회차 2026-12-17). JR九州 공식 영어 노선도(rootmap_num.pdf 2022)는 IC 구간 역만 실어 이 역이 없음"
   },
   "n_mukaiyama": {
    "en": "Mukaiyama",
@@ -25709,10 +25709,10 @@
    "type": "company"
   },
   "n_noya": {
-   "en": "No Ya",
+   "en": "Noya",
    "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:%E9%87%8E%E7%9F%A2%E9%A7%85_%E3%83%9B%E3%83%BC%E3%83%A0%E9%A7%85%E5%90%8D%E6%A8%99.jpg",
    "type": "sign",
-   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; small, spaced as printed; title-cased"
+   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; title-cased; 한 글자 밑에 한 음절씩 띄운 역명판 배치(NO YA)는 한 낱말로 붙임(설명 규칙·n_shimabara 선례, 12회차 2차 동결 독립 감사 1회차 2026-12-17). 같은 사진 판독 기록(n_bungo_nakamura note 「NOYA sign」)과 같음. JR九州 공식 영어 노선도(rootmap_num.pdf 2022)는 IC 구간 역만 실어 이 역이 없음"
   },
   "n_nozaki_katamachi": {
    "en": "Nozaki",
@@ -48835,10 +48835,10 @@
    "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Gokasho」 ; 역명판 사진 — 자기 역명판 「Gokashō」 (8회차)"
   },
   "n_gonokomae": {
-   "en": "Go Nou Kou Mae",
+   "en": "Gonoukoumae",
    "source": "https://ekimeihyo.net/e/tsutetsu/",
    "type": "sign",
-   "note": "역명판 사진 — 자기 역명판 「GO NOU KOU MAE」 (8회차)"
+   "note": "역명판 사진 — 자기 역명판 「GO NOU KOU MAE」 (8회차). 한 글자 밑에 한 음절씩 띄운 역명판 배치는 한 낱말로 붙이고 판에 찍힌 철자(NOU·KOU)는 그대로 둠: 같은 津軽鉄道 역명판 행 Ashinokouen·Fukouda·Oozawanai·Tugaruiizume·Togawa와 같은 꼴(설명 규칙·n_shimabara 선례, 12회차 2차 동결 독립 감사 1회차 2026-12-17). 津軽鉄道 영어 안내(tsutetsu.com)는 津軽五所川原–金木 구간 이름만 실어 이 역 영어 표기가 없음. 규칙 꼴 Gonoko-mae는 찾기 별칭"
   },
   "n_goryo": {
    "en": "Goryō",
