@@ -3524,8 +3524,8 @@
 - {"edge": "e_009958", "km": 0.3, "source": "hand"}
 - {"edge": "e_009959", "km": 0.2, "source": "hand"}
 - {"edge": "e_009960", "km": 0.3, "source": "hand"}
-- {"edge": "e_009961", "km": 0.2, "source": "noritsubushi"}
-- {"edge": "e_009962", "km": 0.6, "source": "noritsubushi"}
+- {"edge": "e_009961", "km": 0.2, "source": "noritsubushi+official"}
+- {"edge": "e_009962", "km": 0.6, "source": "noritsubushi+official"}
 - {"edge": "e_009963", "km": 0.4, "source": "noritsubushi"}
 - {"edge": "e_009964", "km": 1.0, "source": "noritsubushi"}
 - {"edge": "e_009965", "km": 0.3, "source": "noritsubushi"}

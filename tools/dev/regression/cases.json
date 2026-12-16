@@ -10266,7 +10266,7 @@ null
 "kind": "archive",
 "name": "井戸田",
 "route": "r_nagoya_main_line",
-"after": "n_yobitsugi",
+"after": "a_minamiidota",
 "before": "n_horita_meitetsu",
 "km": null
 },
@@ -17082,7 +17082,7 @@ null
 {"id": "r8-r9-124", "round": 8, "cause": null, "kind": "archive", "name": "向島", "route": "r_oshiage_line", "after": "n_keisei_hikifune"},
 {"id": "r8-r9-125", "round": 8, "cause": null, "kind": "archive", "name": "武蔵小杉（旧）", "route": "r_nambu_line", "after": "n_musashi_kosugi"},
 {"id": "r8-r9-126", "round": 8, "cause": null, "kind": "archive", "name": "鍋屋町", "route": "r_takaoka_line", "after": "n_takaokacho"},
-{"id": "r8-r9-127", "round": 8, "cause": null, "kind": "archive", "name": "長田神社前", "route": "r_sanyo_main_line_sanyo_dentetsu_hyogo_nishidai_sanyo", "after": "n_dentetsu_hyogo"},
+{"id": "r8-r9-127", "round": 8, "cause": null, "kind": "archive", "name": "長田神社前", "route": "r_sanyo_main_line_sanyo_dentetsu_hyogo_nishidai_sanyo", "after": "a_daikaidoori", "basis": "12회차(2026-12-16): 앞 열람 전용 역 大開通(a_daikaidoori)을 넣어 사슬이 電鉄兵庫–大開通–長田神社前–長田"},
 {"id": "r8-r9-128", "round": 8, "cause": null, "kind": "archive", "name": "永山通", "route": "r_higashiasahikawa_line", "after": "n_atago_asahikawa"},
 {"id": "r8-r9-129", "round": 8, "cause": null, "kind": "archive", "name": "中田仮", "route": "r_tohoku_main_line", "after": "n_kurihashi_old"},
 {"id": "r8-r9-130", "round": 8, "cause": null, "kind": "archive", "name": "中川区役所前", "route": "r_shimonoishiki_line", "after": "n_ninyoshi"},
@@ -19527,6 +19527,21 @@ null
 "a": "n_miyanojin",
 "b": "n_shogunbaimae",
 "basis": "11회차 핫픽스(2026-12-15) H1: 宮の陣 칸 宮の陣–将軍梅前 끝의 25 m 넘는 바늘을 잘라 역 점까지 31.3 m를 수직으로 이어 90° 가짜 L자(판 .29). 먼 바늘 다듬기는 이음 30 m(HOOK_OFF) 안일 때만, 넘으면 원래 선형(岸里玉出·宮の陣은 노선별 승강장으로 나눔)"
-}
+},
+{"id": "r12-indep1-archive-namikibashi", "round": 12, "cause": "indep1-2", "kind": "archive", "name": "並木橋", "route": "r_toyoko_line", "after": "n_shibuya_tokyu_railways", "km": 0.6, "basis": "12회차 2차 동결 독립 점검 1/2회차(판 .33) 지적 반영(2026-12-16) ②: 東横線 並木橋 열람 전용(1937 停車場一覧 0.6 km)"},
+{"id": "r12-indep1-archdates-namikibashi", "round": 12, "cause": "indep1-2", "kind": "archdates", "name": "並木橋", "route": "r_toyoko_line", "opened": "1927-08-28", "closed": "1945-06-01", "basis": "12회차 2차 동결 독립 점검 1/2회차(판 .33) 지적 반영(2026-12-16) ②"},
+{"id": "r12-indep1-archive-watarida", "round": 12, "cause": "indep1-3", "kind": "archive", "name": "渡田", "route": "r_tsurumi_line", "after": "a_kaisuiyokumae", "km": 5.2, "basis": "12회차 2차 동결 독립 점검 1/2회차(판 .33) 지적 반영(2026-12-16) ③: 鶴見線 渡田(1934 停車場一覧, 浜川崎와 다른 역)"},
+{"id": "r12-indep1-archive-daikaidoori", "round": 12, "cause": "indep1-3", "kind": "archive", "name": "大開通", "route": "r_sanyo_main_line_sanyo_dentetsu_hyogo_nishidai_sanyo", "after": "n_dentetsu_hyogo", "km": 0.8, "basis": "12회차 2차 동결 독립 점검 1/2회차(판 .33) 지적 반영(2026-12-16) ③: 山陽 大開通 停留場(여객 끝 1943-11-20, 법적 폐지 1952-08-21)"},
+{"id": "r12-indep1-archdates-daikaidoori", "round": 12, "cause": "indep1-3", "kind": "archdates", "name": "大開通", "route": "r_sanyo_main_line_sanyo_dentetsu_hyogo_nishidai_sanyo", "closed": "1943-11-20", "basis": "12회차 2차 동결 독립 점검 1/2회차(판 .33) 지적 반영(2026-12-16) ③: 1950 전 여객 끝이라 열람 전용"},
+{"id": "r12-indep1-archive-minamiidota", "round": 12, "cause": "indep1-3", "kind": "archive", "name": "南井戸田", "route": "r_nagoya_main_line", "after": "n_yobitsugi", "before": "a_idota", "basis": "12회차 2차 동결 독립 점검 1/2회차(판 .33) 지적 반영(2026-12-16) ③: 名鉄 南井戸田(官報 1917·1923)"},
+{"id": "r12-indep1-archdates-minamiidota", "round": 12, "cause": "indep1-3", "kind": "archdates", "name": "南井戸田", "route": "r_nagoya_main_line", "opened": "1917-03-07", "closed": "1923-06-01", "km_null": true, "basis": "12회차 2차 동결 독립 점검 1/2회차(판 .33) 지적 반영(2026-12-16) ③"},
+{"id": "r12-indep1-archdates-idota-open", "round": 12, "cause": "indep1-3", "kind": "archdates", "name": "井戸田", "route": "r_nagoya_main_line", "opened": "1917-03-07", "basis": "12회차 2차 동결 독립 점검 1/2회차(판 .33) 지적 반영(2026-12-16): 井戸田 개업일 1917-03-19(위키 역 문서) → 1917-03-07(官報 1917-03-16 운수 개시 고시)"},
+{"id": "r12-indep1-archive-yokomachi", "round": 12, "cause": "indep1-3", "kind": "archive", "name": "横町", "route": "r_onoda_line", "after": "n_minami_onoda", "before": "n_minami_nakagawa", "basis": "12회차 2차 동결 독립 점검 1/2회차(판 .33) 지적 반영(2026-12-16) ③: 小野田線 横町(1917 停車場一覧·官報 1921)"},
+{"id": "r12-indep1-archdates-yokomachi", "round": 12, "cause": "indep1-3", "kind": "archdates", "name": "横町", "route": "r_onoda_line", "opened": "1915-11-25", "closed": "1921-08-15", "basis": "12회차 2차 동결 독립 점검 1/2회차(판 .33) 지적 반영(2026-12-16) ③"},
+{"id": "r12-indep1-archive-hakurankaijoumae", "round": 12, "cause": "indep1-3", "kind": "archive", "name": "博覧会場前", "route": "r_tsuyama_line", "after": "n_okayama", "before": "n_hokaiin", "km": 1.1, "basis": "12회차 2차 동결 독립 점검 1/2회차(판 .33) 지적 반영(2026-12-16) ③: 津山線 博覧会場前 仮停留場(1928)"},
+{"id": "r12-indep1-archdates-gyouninzuka", "round": 12, "cause": "indep1-ref", "kind": "archdates", "name": "行人塚", "route": "r_tohoku_main_line", "closed": "1944-11-11", "basis": "12회차 2차 동결 독립 점검 1/2회차(판 .33) 지적 반영(2026-12-16) 참고: 1944-XX-XX → 1944-11-11(인용 위키 판)"},
+{"id": "r12-indep1-nodename-higashieki-ko", "round": 12, "cause": "indep1-1", "kind": "nodename", "node": "n_higashishimonoseki", "lang": "ko", "text": "히가시에키", "basis": "12회차 2차 동결 독립 점검 1/2회차(판 .33) 지적 반영(2026-12-16) ①: 東駅 한국어 규칙 이름"},
+{"id": "r12-indep1-edgekm-matobacho-inarimachi", "round": 12, "cause": "indep1-4", "kind": "edgekm", "a": "n_inarimachi_hiroden", "b": "n_matobacho", "km": 0.2, "basis": "12회차 2차 동결 독립 점검 1/2회차(판 .33) 지적 반영(2026-12-16) ④: 広電 공식 路線一覧 稲荷町–的場町 0.2"},
+{"id": "r12-indep1-edgekm-matobacho-danbara", "round": 12, "cause": "indep1-4", "kind": "edgekm", "a": "n_matobacho", "b": "n_danbara_1_chome", "km": 0.6, "basis": "12회차 2차 동결 독립 점검 1/2회차(판 .33) 지적 반영(2026-12-16) ④: 広電 공식 路線一覧 的場町–段原一丁目 0.6"}
 ]
 }
