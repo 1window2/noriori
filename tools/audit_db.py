@@ -681,6 +681,21 @@ for k_ in sorted(_g246,key=lambda z:tuple(map(str,z))):
             if a_[0]!=b_[0] and k_ in _dual246:continue
             rows.append((k_[0],k_[1],k_[2],a_,b_))
 put('K246 같은 노선·같은 구간의 궤간 행 두 개가 기간이 겹침(먼저 改軌한 구간을 나눠 적을 것, 三線軌条·四線軌条·單線並列은 why에 적은 것만 예외)',rows,30)
+# K247 휴지 뒤 재개한 정차 토막의 시작(S) 바로 뒤 62일 안에 그 노드의 노선 무관 일본어 옛 이름이 끝남(X, S<X) (12회차 2차 동결 독립 감사 1회차 FINDING).
+# 名鉄小牧線 久保一色는 「휴지 중이던 久保一色을 田県神社前으로 개칭하며 재개」인데 재개 1965-03-01(위키 노선 문서)·개칭 1965-03-10(위키 역 문서)으로 출처가 갈려
+# 재개 뒤 9일 동안 옛 이름으로 보였다. 개칭하며 재개한 것이면 두 날을 같은 근거로 맞출 것. 옛 이름이 재개 전(공백 안)에 끝나는 꼴(京津三条 1987-04-01 개칭·05-24 분리)은 화면에 안 보이므로 보지 않는다.
+# 날짜가 범위인 행은 끝·시작이 한 날로 정해진 것만 센다
+_sp247=collections.defaultdict(list)
+for r_,x_,f_,t_ in m.execute('select route_id,node_id,valid_from,valid_to from route_stop_period'):_sp247[x_].append((r_,f_,t_,ivl(f_,t_)))
+rows=[]
+for i_,x_,f_,t_ in n.execute("select entity_id,text,valid_from,valid_to from name where entity_type='node' and lang='ja' and valid_to is not null and line_id is null order by entity_id,valid_to"):
+    p_=ivl(f_,t_)
+    if not p_ or p_[2]!=p_[3]:continue
+    for r_,sf_,st_,q_ in _sp247[i_]:
+        if not q_ or q_[0]!=q_[1] or not q_[0]<p_[2]:continue
+        if (datetime.date.fromisoformat(p_[2])-datetime.date.fromisoformat(q_[0])).days>62:continue
+        if any(z_[0]==r_ and z_[3] and z_[2]!=ON and z_[3][3]<q_[0] for z_ in _sp247[i_]):rows.append((i_,x_,t_,r_,sf_))
+put('K247 휴지 뒤 재개한 정차 시작 바로 뒤(62일 안)에 옛 이름이 끝남(개칭하며 재개면 재개일과 개칭일을 같은 근거로 맞출 것)',rows,30)
 put('I085 kind가 station 아닌 공개 노드',[r[0] for r in m.execute("select id from node_public where kind<>'station'")])
 # 읽기 근거가 끝내 없어 한국어·영어에 일본어 표기를 그대로 보이는 이름(ja_as_is, redesign §4 결정 6)은 설계대로다.
 # 읽기를 모르는 옛 이름의 병기 「지금 이름 (당시 옛 표기)」(2026-11-08)는 10회차 조사 4차(사용자 지시 2026-12-07)에 없앴다. 그 꼴이 다시 생기면 I091이 막는다

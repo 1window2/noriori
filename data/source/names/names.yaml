@@ -49530,9 +49530,9 @@
 - {"entity_type": "node", "id": "n_seto_shiyakusho_mae", "lang": "ja", "text": "追分", "source": "wikipedia", "valid_to": "1958-01-20", "kana": "おいわけ", "reading_source": "hand:old_names"}
 - {"entity_type": "node", "id": "n_seto_shiyakusho_mae", "lang": "ko", "text": "오이와케", "source": "rule", "valid_to": "1958-01-20", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_seto_shiyakusho_mae", "lang": "en", "text": "Oiwake", "source": "rule", "valid_to": "1958-01-20"}
-- {"entity_type": "node", "id": "n_tagata_jinja_mae", "lang": "ja", "text": "久保一色", "source": "wikipedia", "valid_to": "1965-03-10", "kana": "くぼいしき", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_tagata_jinja_mae", "lang": "ko", "text": "쿠보이시키", "source": "rule", "valid_to": "1965-03-10", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_tagata_jinja_mae", "lang": "en", "text": "Kuboishiki", "source": "rule", "valid_to": "1965-03-10"}
+- {"entity_type": "node", "id": "n_tagata_jinja_mae", "lang": "ja", "text": "久保一色", "source": "hand", "valid_to": "1965-03-01", "kana": "くぼいしき", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_tagata_jinja_mae", "lang": "ko", "text": "쿠보이시키", "source": "rule", "valid_to": "1965-03-01", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_tagata_jinja_mae", "lang": "en", "text": "Kuboishiki", "source": "rule", "valid_to": "1965-03-01"}
 - {"entity_type": "node", "id": "n_haguro_meitetsu", "lang": "ja", "text": "明治村口", "source": "wikipedia", "valid_from": "1966-11-03", "valid_to": "1985-10-09", "kana": "めいじむらぐち", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_haguro_meitetsu", "lang": "ko", "text": "메이지무라구치", "source": "rule", "valid_from": "1966-11-03", "valid_to": "1985-10-09", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_haguro_meitetsu", "lang": "en", "text": "Meijimuraguchi", "source": "rule", "valid_from": "1966-11-03", "valid_to": "1985-10-09"}
