@@ -1353,6 +1353,24 @@ put('K25f 위키 노선도에 같은 역 이름이 표시 없이 다른 km로 �
 put('X41 위키 노선 문서 廃駅 절·노선도의 1949년까지 폐역(휴지 포함)이 열람 전용·노드 이름에 없음',k41,60,lvl='warn')
 put('X42 위키 年表 「下り…新線経由、上り…旧線経由」인데 그 노선에 한 방향 칸(edge_one_way) 없음',k42,40,lvl='warn')
 put('X43a 위키 年表 역 開業·新設(1950년 뒤) 날짜가 그 노드 정차 시작·공백 끝에 없음',_dd(k43o),60,lvl='warn')
+# 역 문서 연혁 첫 줄이 1950년 뒤 그 역의 개업(新設開業·…として開業·…間に開業·「：開業」)인데 그 노드 정차가 1년 넘게 앞서 시작함:
+# 정차 시작(open_stop)이 빠져 구간 개업일을 물려받은 역이다. X43a·DOCS는 같은 이름 노드가 여럿이면 문서를 건너뛰어 「川崎駅 (秋田県)」·「住吉駅 (静岡県)」를 놓쳤다.
+# 여기서는 같은 이름 후보를 역 문서 주소의 도도부현·사업자(wdoc_ok)로 좁혀 하나로 정해지면 본다. 손 정차일(stop_dates.json)이 있는 노드는 판정을 마친 것이라 뺀다
+# (12회차 2차 동결 독립 감사 1회차 F1~F3, 2026-12-17)
+OPN43=re.compile(r'新設開業|間に新設|として新設|(?:駅|停留場|停留所|乗降場|仮駅)として開業|間に開業|[：:－\-–]\s*開業|^[^。]*?(?:日|年|月)\s*開業')
+NOT43=re.compile(r'駅舎|駅ビル|専用線|線が開業|線開業|線の開業|開業に伴|開業に合わせ|開業にあわせ|電化開業|周年|延伸開業|開通|ホテル|店|スキー場|センター|デパート|工房|改称|移転|昇格')
+k43n=[]
+for t,e in W.items():
+    h=e.get('hist') or []
+    l_=next((z for z in h if DT.match(z)),None)
+    if not l_:continue
+    d=wdate(DT.match(l_))
+    if int(d[:4])<FY or not OPN43.search(l_) or NOT43.search(l_):continue
+    cs=[x for x in NAMEN.get(nz(re.sub(r'\s*[（(].*$','',e.get('title') or t)),()) if wdoc_ok(e,x)]
+    if len(cs)!=1 or cs[0] in HANDST:continue
+    x=cs[0];ps=[p for p in SPN.get(x,[]) if p and not p[0].startswith('0000')]
+    if ps and int(min(p[0] for p in ps)[:4])<int(d[:4])-1:k43n.append((x,t,d,min(p[0] for p in ps),l_[:80]))
+put('X43c 역 문서 연혁 첫 줄의 1950년 뒤 역 개업보다 정차가 1년 넘게 앞서 시작함(정차 시작이 빠져 구간 개업일을 물려받음)',sorted(k43n),40,lvl='err')
 put('X43b 위키 年表 역 廃止(1950년 뒤) 날짜 뒤에도 정차가 이어짐',_dd(k43c),40,lvl='warn')
 put('X44 위키 年表 구간 譲渡·移管(1950년 뒤) 날짜에 그 구간 칸 사업자·수명 경계가 없음',sorted({r_[:6]:r_ for r_ in k44}.values()),40,lvl='warn')
 put('X45 위키 年表 역 再開·営業再開·復活(1950년 뒤) 날짜가 정차 시작·공백 끝에 없음',_dd(k45),60,lvl='warn')

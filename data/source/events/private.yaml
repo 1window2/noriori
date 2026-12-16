@@ -3203,6 +3203,11 @@
 - {"date": "1965-12-20", "type": "close", "line": "l_hokkaido_takushoku_railway_line", "edges": ["n_urimaku..n_higashi_urimaku"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1967-10-01", "last_service": "1965-12-19"}
 - {"date": "1960-XX-XX", "type": "open_stop", "route": "r_hokkaido_takushoku_railway_line", "node": "n_kumaushi", "source": "wikipedia"}
 - {"date": "1960-XX-XX", "type": "open_stop", "route": "r_hokkaido_takushoku_railway_line", "node": "n_jieitaimae", "source": "wikipedia"}
+- {"date": "1932-11-15", "type": "open_stop", "route": "r_hokkaido_takushoku_railway_line", "node": "n_sahoro", "source": "wikipedia"}
+- {"date": "1932-11-15", "type": "open_stop", "route": "r_hokkaido_takushoku_railway_line", "node": "n_shin_horonai", "source": "wikipedia"}
+- {"date": "1932-11-15", "type": "open_stop", "route": "r_hokkaido_takushoku_railway_line", "node": "n_naka_urimaku", "source": "wikipedia"}
+- {"date": "1936-11-25", "type": "open_stop", "route": "r_hokkaido_takushoku_railway_line", "node": "n_kita_sasakawa", "source": "wikipedia"}
+- {"date": "[1928-12-15..1961-12-31]", "type": "open_stop", "route": "r_hokkaido_takushoku_railway_line", "node": "n_naka_shikaoi", "source": "wikipedia"}
 - {"date": "1918-04-17", "type": "open", "operator": "o_toya_railway", "line": "l_toya_railway_line", "edges": ["n_nishi_nasuno_toya..n_kurobane"], "source": "wikipedia"}
 - {"date": "1968-12-16", "type": "close", "line": "l_toya_railway_line", "edges": ["n_nishi_nasuno_toya..n_kurobane"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1968-12-16"}
 - {"date": "1953-01-12", "type": "open", "operator": "o_ena_railway", "line": "l_ena_railway_line", "edges": ["n_sakaecho..n_ena_ena"], "source": "wikipedia"}
@@ -3247,6 +3252,8 @@
 - {"date": "1968-10-14", "type": "close", "line": "l_bandai_express_electric_railway_line", "edges": ["n_kawageta_bandai_express..n_numajiri"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1969-03-27", "last_service": "1968-10-13"}
 - {"date": "1922-04-21", "type": "open", "operator": "o_akita_chuo_kotsu", "line": "l_akita_chuo_kotsu_line", "edges": ["n_hachirogata_akita_chuo..n_gojonome"], "source": "wikipedia"}
 - {"date": "1969-07-11", "type": "close", "line": "l_akita_chuo_kotsu_line", "edges": ["n_hachirogata_akita_chuo..n_gojonome"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1969-07-11"}
+- {"date": "1950-01-20", "type": "open_stop", "route": "r_akita_chuo_kotsu_line", "node": "n_kawasaki_akita_chuo", "source": "wikipedia"}
+- {"date": "1965-XX-XX", "type": "open_stop", "route": "r_akita_chuo_kotsu_line", "node": "n_kokomae_akita_chuo", "source": "wikipedia"}
 - {"date": "1913-11-16", "type": "open", "operator": "o_shizuoka_railway", "line": "l_sunen_line", "edges": ["n_ote..n_shin_fujieda"], "source": "wikipedia"}
 - {"date": "1914-09-03", "type": "open", "operator": "o_shizuoka_railway", "line": "l_sunen_line", "edges": ["n_shin_fujieda..n_oigawa"], "source": "wikipedia"}
 - {"date": "1924-04-04", "type": "open", "operator": "o_shizuoka_railway", "line": "l_sunen_line", "edges": ["n_oigawa..n_enshu_kando"], "source": "wikipedia"}
@@ -3695,6 +3702,7 @@
 - {"date": "1952-07-05", "type": "open_stop", "route": "r_okuyama_line", "node": "n_oiwake_okuyama", "source": "wikipedia"}
 - {"date": "1952-10-01", "type": "open_stop", "route": "r_okuyama_line", "node": "n_toyooka_okuyama", "source": "wikipedia"}
 - {"date": "1954-XX-XX", "type": "open_stop", "route": "r_okuyama_line", "node": "n_okaji_okuyama", "source": "wikipedia"}
+- {"date": "1961-10-01", "type": "open_stop", "route": "r_okuyama_line", "node": "n_sumiyoshi", "source": "wikipedia"}
 - {"date": "[1950-01-01..1964-11-01]", "type": "close_stop", "route": "r_okuyama_line", "node": "n_shorakuji", "source": "wikipedia"}
 - {"date": "1937-01-10", "type": "open", "operator": "o_kushiro_rinko_railway", "line": "l_shiroyama_line", "edges": ["n_shiroyama..n_higashi_kushiro_kushiro_rinko"], "source": "wikipedia"}
 - {"date": "1963-11-01", "type": "close", "line": "l_shiroyama_line", "edges": ["n_shiroyama..n_higashi_kushiro_kushiro_rinko"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1963-11-01"}

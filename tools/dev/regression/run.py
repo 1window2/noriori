@@ -169,7 +169,9 @@ def judge(c):
         if c.get('periods'):
             return bool(v) and all(any(de(r[1],a) and (r[2]=='ongoing' if b is None else de(r[2],b)) for r in v) for a,b in c['periods'])
         # 시작과 끝은 같은 정차 토막에서 맞아야 한다(전에는 서로 다른 행에서 하나씩 맞아도 통과했다, 9회차 A06)
-        return any(de(r[1],c.get('valid_from')) and de(r[2],c.get('valid_to')) for r in v)
+        # exact면 시작이 글자 그대로 같아야 한다. 범위 기대값([1928-12-15..1961-12-31])은 안에 드는 확정 날(물려받은 구간 개업일 1928-12-15)도 맞음으로 쳐서
+        # 범위를 확정값으로 되돌리는 회귀를 못 잡는다 (12회차 2차 동결 독립 감사 1회차 F1 中鹿追, 2026-12-17)
+        return any((r[1]==c['valid_from'] if c.get('exact') else de(r[1],c.get('valid_from'))) and de(r[2],c.get('valid_to')) for r in v)
     if k=='moved':return any(w==c['new'] and de(d,c['date']) and (not c.get('old') or o==c['old']) for o,w,d in MOVE)
     if k=='mark':return any(kd==c['mark'] and de(f_,c.get('valid_from')) and de(t_,c.get('valid_to')) for kd,f_,t_ in MARK[c['node']])
     # 거짓 연결 지적: 그 역에서 두 노선 사이 분기·끝 이어짐(track_link)이 없어야 한다 (pairs: [[노선, 상대 노선], ...])
