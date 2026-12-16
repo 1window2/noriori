@@ -12,9 +12,9 @@ from compile.c1_overrides import (
 from compile.c2_hubs import (
     _nl,
 )
-# 구획 4(c4_write)에서 받는 이름 15개
+# 구획 4(c4_write)에서 받는 이름 16개
 from compile.c4_write import (
-    BUS,ENDPT,_NFIRST,_NLAST,_NLASTHI,_finish_db,_rl,archive,by_route,check_dates,mp,names,np_,pub,t,
+    BUS,ENDPT,VIEWN,_NFIRST,_NLAST,_NLASTHI,_finish_db,_rl,archive,by_route,check_dates,mp,names,np_,pub,t,
 )
 # 앞 구획이 고리·조건 안에서만 묶는 이름: 묶였으면 받고, 아니면 이 구획에도 없다(한 이름 공간이던 때와 같다)
 from compile import take_bound as _take_bound
@@ -651,10 +651,11 @@ print('이름 괄호를 언어 꼴로',len(_FWP),_FWP[:8])
 check_dates('name',['entity_type','entity_id','lang','text','kana','source','reading_source','source_title','checked','line_id','valid_from','valid_to'],[(x['entity_type'],x['id'],x['lang'],x['text'],x.get('kana'),x.get('source'),x.get('reading_source'),x.get('source_title'),x.get('checked'),x.get('line'),x.get('valid_from'),x.get('valid_to')) for x in names])
 # 열람 전용 이름은 남은 열람 전용 행(drop·drop_stop·exclude로 뺀 것 제외)의 것만 싣는다. 뺀 ID의 이름만 남은 고아 109건(a_yomiurirando_monorail 등, 12회차 M R6)
 _arch_ids={a_['id'] for a_ in archive}
-# 승객 미취급 정식 역(근거 표 staff_only)은 공개 노드·끝 노드가 아니어도 노선 일람에 보이므로 이름을 싣는다 (2026-11-24)
+# 승객 미취급 정식 역(근거 표 staff_only)은 공개 노드·끝 노드가 아니어도 노선 일람에 보이므로 이름을 싣는다 (2026-11-24).
+# 보이기만 하는 노드(route_stop_select *_view, VIEWN)도 같다 (12회차 F1)
 _STAFFN={x_ for x_,v_ in _IDENT.items() if any(k_=='staff' for _,_,k_ in v_)}
 # 원문은 그대로 둔다(기간 없는 행 = 지금 이름, 끝 NULL = 끝 모름). 4열만 t()가 채운다: 기간 없는 행의 시작은 같은 (개체, 언어, 노선 한정)에서 가장 늦게 끝난 기간 행의 끝 (설계 §2.2)
-t('name',['entity_type','entity_id','lang','text','kana','source','reading_source','source_title','checked','line_id','valid_from','valid_to'],[(x['entity_type'],x['id'],x['lang'],x['text'],x.get('kana'),x.get('source'),x.get('reading_source'),x.get('source_title'),x.get('checked'),x.get('line'),x.get('valid_from'),x.get('valid_to')) for x in names if (x['entity_type']!='node' or x['id'] in pub or x['id'] in ENDPT or x['id'] in _STAFFN) and (x['entity_type']!='archive' or x['id'] in _arch_ids)])
+t('name',['entity_type','entity_id','lang','text','kana','source','reading_source','source_title','checked','line_id','valid_from','valid_to'],[(x['entity_type'],x['id'],x['lang'],x['text'],x.get('kana'),x.get('source'),x.get('reading_source'),x.get('source_title'),x.get('checked'),x.get('line'),x.get('valid_from'),x.get('valid_to')) for x in names if (x['entity_type']!='node' or x['id'] in pub or x['id'] in ENDPT or x['id'] in VIEWN or x['id'] in _STAFFN) and (x['entity_type']!='archive' or x['id'] in _arch_ids)])
 # 역·노선별 仮乗降場·臨時駅 기간. 날짜 모름 화면의 표식에 쓴다 (사용자 결정 2026-11-07). valid_to NULL이면 지금도 仮·臨
 # 끝 없는 표식은 지금도 仮·臨이라는 뜻이다 (날짜 원칙: ongoing)
 _stop_mark=sorted({(a,b,c,d,e or 'ongoing') for a,b,c,d,e in _stop_mark})

@@ -2190,8 +2190,10 @@ def sweep2(A, R):
     # S18 공개 노드
     z = A.db.execute("SELECT kind,count(*) FROM node WHERE id IN (SELECT id FROM node_public) GROUP BY 1").fetchall()
     h = A.db.execute("SELECT count(*) FROM node WHERE kind<>'station'").fetchone()[0]
-    # 승하차 불가 끝 노드(분기점·신호장)는 노선 일람에 보여 이름이 있다 (5번 결정 junction-nodes-rule, 2026-11-19). 그 밖의 숨은 노드는 이름이 없다
-    hn = A.db.execute("SELECT count(*) FROM nm.name WHERE entity_type='node' AND entity_id IN (SELECT id FROM node WHERE kind<>'station' AND id NOT IN (SELECT node_id FROM route_stop WHERE is_end_point=1))").fetchone()[0]
+    # 승하차 불가 끝 노드(분기점·신호장)는 노선 일람에 보여 이름이 있다 (5번 결정 junction-nodes-rule, 2026-11-19). 보이기만 하는 노드(route_stop_select *_view,
+    # 숨은 화물선이 아닌 계통)도 노선 일람에 보여 이름이 있다 (12회차 F1, 감사 I084·K243과 같은 기준). 그 밖의 숨은 노드는 이름이 없다
+    hn = A.db.execute("""SELECT count(*) FROM nm.name WHERE entity_type='node' AND entity_id IN (SELECT id FROM node WHERE kind<>'station' AND id NOT IN (SELECT node_id FROM route_stop WHERE is_end_point=1)
+     AND id NOT IN (SELECT s.node_id FROM route_stop_select s JOIN route r ON r.id=s.route_id JOIN line l ON l.id=r.line_id WHERE s.style LIKE '%\\_view' ESCAPE '\\' AND coalesce(l.rule_class,'')<>'hidden'))""").fetchone()[0]
     R.add("S18", "node_public에 숨은 노드가 없는가", f"station만, 끝 노드가 아닌 숨은 {h}개는 이름도 없음", f"{[tuple(q) for q in z]}, 숨은 노드 이름 {hn}행", all(q[0] == "station" for q in z) and hn == 0)
     # S19 이름 채움
     miss = {}

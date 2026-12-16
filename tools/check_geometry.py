@@ -2,7 +2,7 @@
 # 현행 구간의 선형과 역 위치를 재고, 기준을 넘는 항목이 있으면 exit 1로 실패한다
 # 예외는 data/overrides/geometry_exceptions.json에 사유와 함께 적은 것만 허용한다. 쓰이지 않는 예외도 실패다
 # build/master.sqlite와 data/source만 읽으므로 data/imports가 없는 체크아웃에서도 돈다
-import sys,os,json,math,sqlite3,collections
+import sys,os,re,json,math,sqlite3,collections
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 GAP_LINE=.02   # 같은 노선의 이웃 끝 간격 (km)
@@ -531,17 +531,58 @@ for e in sorted(edges):
     if not k or not A or not B:continue
     l=L(geo[e]['coords']);D=d(A,B)
     if l>1.4*D+.15 and l>1.2*k+.2:F['detour'].append((e,f"{name(e)} 폐선 영업 {k} 직선 {D:.2f} 길이 {l:.2f} {geo[e]['source']}"))
+# 옛 칸 영업 km ↔ 선형 길이 (12회차 2차 동결 독립 감사 1회차 F3). 현행 칸의 ratio 잣대(0.8k−0.2 ≤ L ≤ 1.2k+0.2)를 폐선·옛 구간 칸(비-OSM 선형)에도 걸고,
+# 그 차가 0.5 km를 넘는 칸은 원인을 밝혀 두어야 한다: 명목 km(이설 차분·付替 뒤 옛 km 그대로)·선형 자체의 예외는 geometry_exceptions.json(checks ratio_old)에,
+# 역 자리·km 근거가 더 필요한 칸은 미해결 목록(docs/research/audit9-open.csv의 「E 자리」·「H 옛 영업 거리」 행, id 칸에 그 칸 번호)에 둔다. 어디에도 없으면 실패다
+import csv as _csv
+OPEN_EDGES=set()
+_op=os.path.join(ROOT,'docs','research','audit9-open.csv')
+if os.path.exists(_op):
+    for r_ in _csv.DictReader(open(_op,encoding='utf-8-sig')):
+        if (r_.get('bundle') or '').startswith(('E 자리','H 옛 영업 거리')):OPEN_EDGES|=set(re.findall(r'\be_\d+\b',r_.get('id') or ''))
+for e in sorted(edges):
+    if e in cur or e not in geo or geo[e]['source']=='osm':continue
+    k=km.get(e)
+    if not k:continue
+    l=L(geo[e]['coords'])
+    if abs(l-k)>.5 and not(.8*k-.2<=l<=1.2*k+.2):
+        F['ratio_old'].append((e,f"{name(e)} 옛 칸 영업 {k} 길이 {l:.2f} {geo[e]['source']}"))
+        if e in OPEN_EDGES:allow[(e,'ratio_old')].add('open')
+# 보간 좌표 노드와 제 선형 (12회차 F4). node_position source interpolated인 노드는 닿는 칸 선형(edge_shape, 비-OSM 배포 선형) 가운데 가장 가까운 것에서 25 m 안이어야 한다.
+# 직선 보간점이 굽은 선로에서 벗어나 25~300 m 떨어졌던 것을 선 위 절단점으로 옮겼다(gen_geometry 3i). 닿는 칸에 배포 선형이 없으면(OSM만) 보지 않는다
+INTERP=.025
+def _dec(s_):
+    i_=0;la_=lo_=0;o_=[]
+    while i_<len(s_):
+        for k_ in (0,1):
+            sh_=r_=0
+            while True:
+                b_=ord(s_[i_])-63;i_+=1;r_|=(b_&0x1f)<<sh_;sh_+=5
+                if b_<0x20:break
+            v_=~(r_>>1) if r_&1 else r_>>1
+            if k_==0:la_+=v_
+            else:lo_+=v_
+        o_.append((lo_/1e5,la_/1e5))
+    return o_
+_SH={e_:_dec(p_) for e_,p_ in m.execute('select edge_id,polyline from edge_shape')}
+_ADJ=collections.defaultdict(list)
+for e_,a_,b_ in m.execute('select id,from_node,to_node from edge'):_ADJ[a_].append(e_);_ADJ[b_].append(e_)
+for n_,la_,lo_ in m.execute("select node_id,lat,lon from node_position where source='interpolated' and lat is not null"):
+    es_=[e_ for e_ in _ADJ[n_] if e_ in _SH and len(_SH[e_])>1]
+    if not es_:continue
+    dd_,e_=min((dline((lo_,la_),_SH[e_]),e_) for e_ in es_)
+    if dd_>INTERP:F['interp'].append((n_,f"{ja.get(n_,n_)} 보간 좌표가 닿는 칸 {e_} 선형에서 {dd_*1000:.0f} m"))
 bad=[]
 for i,x in enumerate(exc):
     if not str(x.get('reason','')).strip() or not x.get('checks') or not (x.get('edge') or x.get('node')):bad.append(f'예외 {i}: 사유, 검사, 대상 중 빠진 것이 있음')
     for c in x.get('checks',[]):allow[(x.get('edge') or x.get('node'),c)].add(i)
 fails=[]
 tot=collections.Counter()
-for c in ('license','nopos','none','ratio','end','gap','track','spike','detour','tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end'):
+for c in ('license','nopos','none','ratio','ratio_old','interp','end','gap','track','spike','detour','tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end'):
     seen=set()
     for t,s in F[c]:
         tot[c]+=1
-        if (t,c) in allow:used|=allow[(t,c)];continue
+        if (t,c) in allow:used|={i_ for i_ in allow[(t,c)] if i_!='open'};continue
         fails.append((c,t,s))
 for i,x in enumerate(exc):
     if i not in used:bad.append(f"쓰이지 않는 예외: {x.get('edge') or x.get('node')} {x.get('checks')}")

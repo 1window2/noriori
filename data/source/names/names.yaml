@@ -29457,7 +29457,7 @@
 - {"entity_type": "node", "id": "n_akitako", "lang": "ja", "text": "秋田港", "kana": "あきたこう", "source": "noritsubushi", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_akitako", "lang": "ko", "text": "아키타항", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_akitako", "lang": "en", "text": "Akitako", "source": "rule"}
-- {"entity_type": "node", "id": "n_shin_koiwa_signal", "lang": "ja", "text": "新小岩信号場", "source": "noritsubushi"}
+- {"entity_type": "node", "id": "n_shin_koiwa_signal", "lang": "ja", "text": "新小岩信号場", "source": "noritsubushi", "kana": "しんこいわしんごうじょう", "reading_source": "hand:node_fix"}
 - {"entity_type": "node", "id": "n_seibu_chichibu_through", "lang": "ja", "text": "分岐点（西武秩父）", "source": "hand"}
 - {"entity_type": "node", "id": "n_seibu_chichibu_ohanabatake_side", "lang": "ja", "text": "西武秩父（御花畑方）", "source": "noritsubushi"}
 - {"entity_type": "node", "id": "n_seibu_chichibu_kagemori_side", "lang": "ja", "text": "分岐点（御花畑）", "source": "hand"}
@@ -54106,15 +54106,15 @@
 - {"entity_type": "node", "id": "n_tonohama_kagoshima_main", "lang": "ko", "text": "카라하마", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_hitoyoshi_onsen", "lang": "en", "text": "Hitoyoshi Onsen", "source": "official"}
 - {"entity_type": "node", "id": "n_hitoyoshi_onsen", "lang": "ko", "text": "히토요시온센", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_kaho_signal", "lang": "en", "text": "Kahoshingojo", "source": "rule"}
-- {"entity_type": "node", "id": "n_kaho_signal", "lang": "ko", "text": "카호신고조", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_kaho_signal", "lang": "en", "text": "Kaho Signal", "source": "hand"}
+- {"entity_type": "node", "id": "n_kaho_signal", "lang": "ko", "text": "카호 신호장", "source": "hand"}
 - {"entity_type": "node", "id": "n_tsugaruimabetsu", "lang": "en", "text": "Tsugaruimabetsu", "source": "rule"}
 - {"entity_type": "node", "id": "n_tsugaruimabetsu", "lang": "ko", "text": "츠가루이마베츠", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_yoshiokakaitei", "lang": "en", "text": "Yoshiokakaitei", "source": "rule"}
 - {"entity_type": "node", "id": "n_yoshiokakaitei", "lang": "ko", "text": "요시오카카이테이", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_omagari_shinmei", "lang": "en", "text": "Omagari", "source": "rule"}
 - {"entity_type": "node", "id": "n_omagari_shinmei", "lang": "ko", "text": "오마가리", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_higashi_takashima", "lang": "en", "text": "Higashitakashima", "source": "rule"}
+- {"entity_type": "node", "id": "n_higashi_takashima", "lang": "en", "text": "Higashi-Takashima", "source": "hand"}
 - {"entity_type": "node", "id": "n_higashi_takashima", "lang": "ko", "text": "히가시타카시마", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_takashima_freight", "lang": "en", "text": "Takashima", "source": "rule"}
 - {"entity_type": "node", "id": "n_takashima_freight", "lang": "ko", "text": "타카시마", "source": "rule", "checked": "2026-11-20"}
@@ -54134,7 +54134,7 @@
 - {"entity_type": "node", "id": "n_tsukubasancho", "lang": "ko", "text": "츠쿠바산초", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_jukkokutoge_sanroku", "lang": "en", "text": "Jukkoku pass foothills", "source": "official"}
 - {"entity_type": "node", "id": "n_jukkokutoge_sanroku", "lang": "ko", "text": "줏코쿠토게산로쿠", "source": "rule", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_higashi_yokohama", "lang": "en", "text": "Higashiyokohama", "source": "rule"}
+- {"entity_type": "node", "id": "n_higashi_yokohama", "lang": "en", "text": "Higashi-Yokohama", "source": "hand"}
 - {"entity_type": "node", "id": "n_higashi_yokohama", "lang": "ko", "text": "히가시요코하마", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shiminbyoinmae_toyohashi", "lang": "ko", "text": "시민뵤인마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_yamashita_minoo", "lang": "en", "text": "Yamashita", "source": "rule"}

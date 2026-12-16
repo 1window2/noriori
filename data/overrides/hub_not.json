@@ -1,6 +1,11 @@
 [
 
 {
+"node": "n_kanagawa_shimmachi",
+"with": "n_kanagawadori_7_chome",
+"why": "12회차 2차 동결 독립 감사 1회차 F4(2026-12-16): 横浜市電 生麦線 神奈川通七丁目의 보간 좌표(추정, quality approx)를 선 위 km 비율 지점으로 옮기며 京急 神奈川新町과 161 m → 147 m가 되어 근접 150 m 규칙에만 걸림. 역 문서에 乗換 근거가 없고(removed.json hub:hub_kanagawa_shimmachi 「모두 근접뿐」) 거리도 추정 좌표의 값이라 앞 판대로 환승 아님"
+},
+{
 "node": "n_kameido",
 "with": "n_suijinmori",
 "why": "c4:hub_kameido: 都電 水神森(147 m)의 같은 노선 이웃 亀戸駅前(1917~1972)이 亀戸 앞 정류장"

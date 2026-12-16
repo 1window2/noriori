@@ -629,7 +629,13 @@ put('I083 공개 노드 en 없음',[i for i in PUB if not base('node',i,'en')])
 ENDN={r[0] for r in m.execute('select distinct node_id from route_stop where is_end_point=1')}
 # 승객 미취급 정식 역(route_stop_select style staff, 근거 표 node_identity staff_only)도 노선 일람에 보여 이름이 있다 (2026-11-24)
 STAFFN={r[0] for r in m.execute("select distinct node_id from route_stop_select where style like 'staff%'")}
-put('I084 비공개 노드 이름 노출',[i for t,i in nm if t=='node' and i not in pub and i not in ENDN and i not in STAFFN])
+# 보이기만 하고 고를 수 없는 노드(route_stop_select style *_view, 숨은 화물선이 아닌 여객 계통)도 노선 일람에 보여 이름이 있다 (12회차 F1)
+VIEWN={r[0] for r in m.execute("""select distinct s.node_id from route_stop_select s join route r on r.id=s.route_id join line l on l.id=r.line_id
+ where s.style like '%\\_view' escape '\\' and coalesce(l.rule_class,'')<>'hidden'""")}
+put('I084 비공개 노드 이름 노출',[i for t,i in nm if t=='node' and i not in pub and i not in ENDN and i not in STAFFN and i not in VIEWN])
+# K243 보이기만 하는 노드(VIEWN)의 지금 이름이 세 언어 가운데 하나라도 없음 (12회차 2차 동결 독립 감사 1회차 F1). 이름 출력 대상(pub·끝 노드·staff)에 빠져
+# 高島線 東高島·横浜臨港線 東横浜·新金線 新小岩信号場·漆生線/上山田線 嘉穂信号場가 노선 일람에 이름 없이 보였다
+put('K243 보이기만 하는 노드(route_stop_select *_view)의 지금 이름이 ja·ko·en 가운데 없음',[(i,l) for i in sorted(VIEWN) for l in ('ja','ko','en') if not base('node',i,l)],30)
 put('I085 kind가 station 아닌 공개 노드',[r[0] for r in m.execute("select id from node_public where kind<>'station'")])
 # 읽기 근거가 끝내 없어 한국어·영어에 일본어 표기를 그대로 보이는 이름(ja_as_is, redesign §4 결정 6)은 설계대로다.
 # 읽기를 모르는 옛 이름의 병기 「지금 이름 (당시 옛 표기)」(2026-11-08)는 10회차 조사 4차(사용자 지시 2026-12-07)에 없앴다. 그 꼴이 다시 생기면 I091이 막는다
@@ -3645,14 +3651,18 @@ for r_ in n.execute("select entity_id,lang,text,line_id,valid_from,valid_to from
 _byja240=collections.defaultdict(list)
 for k_,v_ in _nm240.items():
     if v_.get('ja'):_byja240[v_['ja']].append((k_,v_))
-rows=[]
+# 토막 수가 다르면(일본어 「広島駅～的場町～稲荷町」 ↔ 영어 「Hiroshima Station~Matoba-cho」) 건너뛰지 않고 그 자체로 잡는다. 두 토막 이상(경유 토막)도 토막마다 대조한다 (12회차 F2)
+rows=[];_cnt240=[]
 for rid_,lg_,j_,x_,s_ in n.execute("""select j.entity_id,e.lang,j.text,e.text,e.source from name j join name e on e.entity_type='route' and e.entity_id=j.entity_id and e.lang in ('ko','en')
  and e.valid_from is null and e.valid_to is null where j.entity_type='route' and j.lang='ja' and j.valid_from is null and j.valid_to is null"""):
-    if rid_ not in _rl240 or j_.count('～')!=1 or x_.count('~')!=1 or s_ not in ('rule','hand','namuwiki'):continue
+    if rid_ not in _rl240 or '～' not in j_:continue
+    if j_.count('～')!=x_.count('~'):_cnt240.append((rid_,lg_,j_,x_,s_));continue
+    if s_ not in ('rule','hand','namuwiki'):continue
     for jp_,xp_ in zip(j_.split('～'),x_.split('~')):
         c_={v_.get(lg_) for k_,v_ in _byja240.get(jp_,()) if k_[0] in _rn240[rid_] and k_[1] in (None,_rl240[rid_])}-{None}
         if c_ and xp_ not in c_:rows.append((rid_,lg_,j_,x_,jp_,sorted(c_)))
 put('K240 계통 이름의 한국어·영어 토막이 그 일본어 토막 역의 이름과 다름(끝 역 이름·공식 영어를 따라 고칠 것)',rows,30)
+put('K240b 계통 이름의 일본어 「～」 토막 수와 한국어·영어 「~」 토막 수가 다름(빠진 토막을 채울 것)',_cnt240,30)
 # K241 노드 좌표에 OSM(ODbL) 유래 값 (12회차 2차 동결 독립 감사 1회차 F3: 田端信号場·富山 支線接続点 좌표가 overpass 추출이었음).
 # master.sqlite·node_position에는 OSM 좌표를 넣지 않는다(DESIGN §2.11, ARCHITECTURE). OSM 선형은 osm.yaml → rail-osm.pmtiles에만 간다.
 # 좌표 원천(손 좌표 node_fix.json lat/lon·pos_note, data/overrides/positions, data/source/positions, 흡수한 좌표 행의 근거 hand_rows.json positions)과

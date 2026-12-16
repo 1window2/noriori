@@ -819,6 +819,8 @@
 - {"entity_type": "node", "id": "n_chiryu_signal", "lang": "en", "text": "Chiryu Signal", "source": "rule"}
 - {"entity_type": "node", "id": "n_sanno_signal", "lang": "ko", "text": "산노 신호장", "source": "rule"}
 - {"entity_type": "node", "id": "n_sanno_signal", "lang": "en", "text": "Sanno Signal", "source": "rule"}
+- {"entity_type": "node", "id": "n_shin_koiwa_signal", "lang": "ko", "text": "신코이와 신호장", "source": "hand"}
+- {"entity_type": "node", "id": "n_shin_koiwa_signal", "lang": "en", "text": "Shin-Koiwa Signal", "source": "hand"}
 - {"entity_type": "node", "id": "n_suita_freight_terminal", "lang": "ja", "text": "吹田信号場", "kana": "すいたしんごうじょう", "source": "wikipedia", "valid_to": "2013-03-16", "reading_source": "hand:patch"}
 - {"entity_type": "node", "id": "n_suita_freight_terminal", "lang": "ko", "text": "스이타 신호장", "source": "wikipedia", "valid_to": "2013-03-16"}
 - {"entity_type": "node", "id": "n_suita_freight_terminal", "lang": "en", "text": "Suita Signal", "source": "wikipedia", "valid_to": "2013-03-16"}

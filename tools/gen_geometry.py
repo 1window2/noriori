@@ -1390,6 +1390,21 @@ for key,fx in OSM_MANUAL.items():
     eid=EKEY[key]
     if eid in GSI_DONE:continue
     rows[eid]=dict(edge=eid,source='osm',coords=fx['coords'])
+# 3i. 보간 좌표 노드를 선로 위로 (12회차 2차 동결 독립 감사 1회차 F4). 위 1단계는 사슬 경로가 확실할 때(own≥.5)만 노드를 선 위 km 비율 지점으로 옮겨,
+# 나머지 보간 노드는 두 이웃 역 직선 위에 남아 굽은 선로(伊香保線·水戸 本一丁目 등)에서 제 선형과 25~300 m 떨어졌다. 칸은 이미 km 비율로 잘렸으므로
+# 닿는 칸이 모두 비-OSM 선형이고 그 노드 쪽 끝이 한 점(1 m 안)으로 모이면 노드를 그 절단점으로 옮긴다. OSM 선형이 닿는 노드는 옮기지 않는다(좌표에 OSM을 쓰지 않음).
+# 감사 check_geometry interp(보간 노드–인접 선형 25 m)가 결과를 본다
+_adj3i=collections.defaultdict(list)
+for e_ in edges:_adj3i[e_['a']].append(e_);_adj3i[e_['b']].append(e_)
+for nd,p_ in pos.items():
+    if p_.get('source')!='interpolated' or p_.get('lat') is None or nd in POS_ORIG or nd in PU:continue
+    es_=[e_ for e_ in _adj3i[nd] if e_['id'] in rows]
+    if not es_ or any(rows[e_['id']]['source']=='osm' for e_ in es_):continue
+    ends_=[tuple(rows[e_['id']]['coords'][0 if e_['a']==nd else -1]) for e_ in es_]
+    if any(seglen(ends_[0],q_)>.001 for q_ in ends_):continue
+    q_=(sum(a_ for a_,_ in ends_)/len(ends_),sum(b_ for _,b_ in ends_)/len(ends_))
+    if seglen(q_,(p_['lon'],p_['lat']))<.0005:continue
+    PU[nd]=(q_[0],q_[1],'interp_on_line');p_.update(lon=round(q_[0],6),lat=round(q_[1],6));st['interp_on_line']+=1
 os.makedirs(os.path.join(SRC,'geometry'),exist_ok=True)
 out=[rows[k] for k in sorted(rows)]
 # 2019년 이전 판은 CC BY 4.0이 아니라 "商用可" 조건이라 다시 허락할 수 없다. 파일을 나눠 조건을 구분한다
