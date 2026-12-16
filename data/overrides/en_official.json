@@ -41495,6 +41495,12 @@
    "evidence": "evidence/ndl_rows/1873236_226_小野本町_3129.jpg",
    "note": "옛 공식 로마자 역 일람(인터넷 공개, 쪽 그림 잘라 읽음), 높음. 島原鉄道. 두 줄, 띄어쓰기 불명(하이픈 없음). 모두 대문자는 첫 글자만 대문자(하이픈 뒤 소문자). n/m 결정 근거 (audit5 r3_names 2026-11-25)"
   },
+  "n_ono_shimabara": {
+   "en": "Ono",
+   "source": "https://en.shimatetsu.co.jp/area/ (web.archive.org 2025-12-06 사본 http://web.archive.org/web/20251206220853/https://en.shimatetsu.co.jp/area/)",
+   "type": "company",
+   "note": "島原鉄道 영어 사이트 Station Information 「小野 (Ono)」 「Ono Station 520-13 Ono-machi, Isahaya-shi, Nagasaki」(2019-10-01 개칭 뒤 이름). 옛 이름 小野本町은 「n_ono_shimabara|小野本町」 행 (12회차 2차 동결 독립 감사 F1 2026-12-16)"
+  },
   "n_abukuma": {
    "en": "Abukuma",
    "source": "https://www.abukyu.co.jp/station/",
@@ -42760,6 +42766,14 @@
    "source": "https://api-public.odpt.org/api/v4/odpt:Station?odpt:operator=odpt.Operator:Toei (en_names/evidence/odpt_toei_station.json)",
    "type": "company",
    "note": "same station shared with Toei; Toei official form (row n_shinjuku_toei)"
+  },
+  "n_shinjuku_keio_new_line|新線新宿": {
+   "en": "Shinjuku",
+   "ja": "新線新宿",
+   "kana": "しんせんしんじゅく",
+   "source": "https://www.keio.co.jp/train/station/station_map/pdf/ko01_newline_shinjuku.pdf (京王電鉄 駅構内図 「新宿【京王新線】 / Shinjuku」) ; https://api-public.odpt.org/api/v4/odpt:Station?odpt:operator=odpt.Operator:Toei (都営 Shinjuku, 행 n_shinjuku_toei)",
+   "type": "company",
+   "note": "新線新宿은 京王·위키의 일본어 안내 호칭(노선 한정 이름 l_keio_line·l_shinjuku_line_toei). 사업자 영어 자료는 이 역을 두 회사 모두 역 이름 그대로 Shinjuku로 적고, 新線新宿 자체의 영어 꼴(Shinsen-Shinjuku 등)은 京王 영어 사이트(https://www.keio.co.jp/english/ , https://www.keio.co.jp/global/routes/stations/)·駅構内図·都営 안내에서 찾지 못함. 규칙 꼴 Shinsenshinjuku와 위키데이터 꼴 Shinsen-Shinjuku는 찾기 별칭 (12회차 2차 동결 독립 감사 F2 2026-12-16)"
   },
   "n_shinonome_tokyo_waterfront_area_rapid_transit": {
    "en": "Shinonome",
@@ -50677,6 +50691,7 @@
   "n_konan_shimpo": "Kōnan-Shimpō",
   "n_tempokuzakae": "Tenpoku-Zakae",
   "n_temmabashi_keihan_old": "Temmabashi",
-  "n_enshushimmura": "Ensyu Shinmura"
+  "n_enshushimmura": "Ensyu Shinmura",
+  "n_shinjuku_keio_new_line": ["Shinsen-Shinjuku", "Shinsenshinjuku"]
  }
 }

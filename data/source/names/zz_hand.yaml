@@ -118,7 +118,7 @@
 - {"entity_type": "node", "id": "n_anjo_meitetsu", "lang": "en", "text": "Anjo", "source": "rule"}
 - {"entity_type": "route", "id": "r_nishio_line_minami_anjo_anjo", "lang": "ja", "text": "南安城～安城", "source": "rule"}
 - {"entity_type": "route", "id": "r_nishio_line_minami_anjo_anjo", "lang": "ko", "text": "미나미안조~안조", "source": "rule"}
-- {"entity_type": "route", "id": "r_nishio_line_minami_anjo_anjo", "lang": "en", "text": "Minami-Anjo~Anjo", "source": "rule"}
+- {"entity_type": "route", "id": "r_nishio_line_minami_anjo_anjo", "lang": "en", "text": "Minami Anjō~Anjo", "source": "rule"}
 - {"entity_type": "node", "id": "n_senri_chuo_kari", "lang": "ja", "text": "千里中央（仮）", "kana": "せんりちゅうおう", "source": "wikipedia", "reading_source": "hand:patch"}
 - {"entity_type": "node", "id": "n_senri_chuo_kari", "lang": "ko", "text": "센리츄오(임시)", "source": "rule"}
 - {"entity_type": "node", "id": "n_senri_chuo_kari", "lang": "en", "text": "Senri-chuo (temp.)", "source": "rule"}
@@ -141,7 +141,7 @@
 - {"entity_type": "line", "id": "l_ohata_line_shimokita", "lang": "en", "text": "Shimokita Kotsu Ohata Line", "source": "hand"}
 - {"entity_type": "route", "id": "r_kuroishi_line_konan", "lang": "ja", "text": "川部～黒石", "source": "hand"}
 - {"entity_type": "route", "id": "r_kuroishi_line_konan", "lang": "ko", "text": "카와베~쿠로이시", "source": "hand"}
-- {"entity_type": "route", "id": "r_kuroishi_line_konan", "lang": "en", "text": "Kawabe~Kuroishi", "source": "hand"}
+- {"entity_type": "route", "id": "r_kuroishi_line_konan", "lang": "en", "text": "Kawabe~Kuroisi", "source": "hand"}
 - {"entity_type": "route", "id": "r_ohata_line_shimokita", "lang": "ja", "text": "下北～大畑", "source": "hand"}
 - {"entity_type": "route", "id": "r_ohata_line_shimokita", "lang": "ko", "text": "시모키타~오하타", "source": "hand"}
 - {"entity_type": "route", "id": "r_ohata_line_shimokita", "lang": "en", "text": "Shimokita~Ohata", "source": "hand"}
@@ -336,7 +336,7 @@
 - {"entity_type": "route", "id": "r_utsube_line_suwa_kintetsu_akahori", "lang": "ja", "text": "諏訪～赤堀", "source": "rule"}
 - {"entity_type": "route", "id": "r_kyoto_line_fushimi_kintetsu_momoyamagoryo_mae", "lang": "ja", "text": "伏見～桃山御陵前", "source": "rule"}
 - {"entity_type": "route", "id": "r_kyoto_line_fushimi_kintetsu_momoyamagoryo_mae", "lang": "ko", "text": "후시미~모모야마고료마에", "source": "rule"}
-- {"entity_type": "route", "id": "r_kyoto_line_fushimi_kintetsu_momoyamagoryo_mae", "lang": "en", "text": "Fushimi~Momoyamagoryo-mae", "source": "rule"}
+- {"entity_type": "route", "id": "r_kyoto_line_fushimi_kintetsu_momoyamagoryo_mae", "lang": "en", "text": "Fushimi~Momoyamagoryomae", "source": "rule"}
 - {"entity_type": "route", "id": "r_wakayama_line_tainose_wakayamashi", "lang": "ja", "text": "田井ノ瀬～紀和", "source": "rule"}
 - {"entity_type": "route", "id": "r_wakayama_line_tainose_wakayamashi", "lang": "ko", "text": "타이노세~키와", "source": "rule"}
 - {"entity_type": "route", "id": "r_wakayama_line_tainose_wakayamashi", "lang": "en", "text": "Tainose~Kiwa", "source": "rule"}
@@ -357,13 +357,13 @@
 - {"entity_type": "route", "id": "r_sanyo_main_line_sanyo_dentetsu_hyogo_nishidai_sanyo", "lang": "en", "text": "Dentetsuhyogo~Nishidai", "source": "rule"}
 - {"entity_type": "route", "id": "r_matsushimaminamiokajima_line_chiyozakibashi_taishobashi", "lang": "ja", "text": "千代崎橋～大正橋", "source": "rule"}
 - {"entity_type": "route", "id": "r_matsushimaminamiokajima_line_chiyozakibashi_taishobashi", "lang": "ko", "text": "치요자키바시~타이쇼바시", "source": "rule"}
-- {"entity_type": "route", "id": "r_matsushimaminamiokajima_line_chiyozakibashi_taishobashi", "lang": "en", "text": "Chiyozakibashi~Taishobashi", "source": "rule"}
+- {"entity_type": "route", "id": "r_matsushimaminamiokajima_line_chiyozakibashi_taishobashi", "lang": "en", "text": "Chiyozakibashi~Taishōbashi", "source": "rule"}
 - {"entity_type": "node", "id": "n_kitano_keifuku", "lang": "ja", "text": "北野", "kana": "きたの", "source": "wikipedia", "reading_source": "hand:patch"}
 - {"entity_type": "node", "id": "n_kitano_keifuku", "lang": "ko", "text": "키타노", "source": "namuwiki"}
 - {"entity_type": "node", "id": "n_kitano_keifuku", "lang": "en", "text": "Kitano", "source": "rule"}
 - {"entity_type": "route", "id": "r_kitano_line_kitano_keifuku_kitano_hakubaicho", "lang": "ja", "text": "北野～北野白梅町", "source": "rule"}
 - {"entity_type": "route", "id": "r_kitano_line_kitano_keifuku_kitano_hakubaicho", "lang": "ko", "text": "키타노~키타노하쿠바이초", "source": "rule"}
-- {"entity_type": "route", "id": "r_kitano_line_kitano_keifuku_kitano_hakubaicho", "lang": "en", "text": "Kitano~Kitano-Hakubaicho", "source": "rule"}
+- {"entity_type": "route", "id": "r_kitano_line_kitano_keifuku_kitano_hakubaicho", "lang": "en", "text": "Kitano~Kitano-Hakubaichō", "source": "rule"}
 - {"entity_type": "node", "id": "n_kuwana_kyobashi", "lang": "ja", "text": "桑名京橋", "kana": "くわなきょうばし", "source": "wikipedia", "reading_source": "hand:patch"}
 - {"entity_type": "node", "id": "n_kuwana_kyobashi", "lang": "ko", "text": "쿠와나쿄바시", "source": "rule"}
 - {"entity_type": "node", "id": "n_kuwana_kyobashi", "lang": "en", "text": "Kuwanakyobashi", "source": "rule"}
@@ -375,7 +375,7 @@
 - {"entity_type": "node", "id": "n_tomida_sangi", "lang": "en", "text": "Tomida", "source": "rule"}
 - {"entity_type": "route", "id": "r_sangi_line_tomida_sangi_oyachi_sangi", "lang": "ja", "text": "富田～大矢知", "source": "rule"}
 - {"entity_type": "route", "id": "r_sangi_line_tomida_sangi_oyachi_sangi", "lang": "ko", "text": "토미다~오야치", "source": "rule"}
-- {"entity_type": "route", "id": "r_sangi_line_tomida_sangi_oyachi_sangi", "lang": "en", "text": "Tomida~Oyachi", "source": "rule"}
+- {"entity_type": "route", "id": "r_sangi_line_tomida_sangi_oyachi_sangi", "lang": "en", "text": "Tomida~Ooyachi", "source": "rule"}
 - {"entity_type": "node", "id": "n_tateyama_kari", "lang": "ja", "text": "立山仮駅", "source": "wikipedia", "kana": "たてやまかりえき", "reading_source": "hand:patch"}
 - {"entity_type": "node", "id": "n_tateyama_kari", "lang": "ko", "text": "타테야마카리에키", "source": "rule", "checked": "2026-11-11"}
 - {"entity_type": "node", "id": "n_tateyama_kari", "lang": "en", "text": "Tateyamakari-eki", "source": "rule", "checked": "2026-11-11"}
@@ -875,7 +875,7 @@
 - {"entity_type": "node", "id": "n_kitauchi_old", "lang": "en", "text": "Kitauchi (old)", "source": "wikidata"}
 - {"entity_type": "route", "id": "r_mikawa_line_chiryu_connecting_line", "lang": "ja", "text": "三河知立（旧）～知立信号所", "kana": "みかわちりゅう～ちりゅうしんごうじょ", "source": "rule", "reading_source": "hand:patch"}
 - {"entity_type": "route", "id": "r_mikawa_line_chiryu_connecting_line", "lang": "ko", "text": "미카와치류(구)~치류 신호소", "source": "rule"}
-- {"entity_type": "route", "id": "r_mikawa_line_chiryu_connecting_line", "lang": "en", "text": "Mikawa Chiryu (old)~Chiryu Signal", "source": "rule"}
+- {"entity_type": "route", "id": "r_mikawa_line_chiryu_connecting_line", "lang": "en", "text": "Mikawa Chiryū (old)~Chiryu Signal", "source": "rule"}
 - {"entity_type": "node", "id": "n_ohira_miike", "lang": "ja", "text": "大平", "kana": "おおひら", "source": "hand", "reading_source": "国土地理院 2万5千分1地形図 荒尾 昭和45年測量"}
 - {"entity_type": "node", "id": "n_ohira_miike", "lang": "ko", "text": "오히라", "source": "rule", "checked": "2026-11-16"}
 - {"entity_type": "node", "id": "n_ohira_miike", "lang": "en", "text": "Ohira", "source": "rule"}
@@ -905,13 +905,13 @@
 - {"entity_type": "node", "id": "n_sendai_senseki_underground", "lang": "en", "text": "Sendai (underground)", "source": "rule"}
 - {"entity_type": "node", "id": "n_shinjuku_keio_new_line", "lang": "ja", "text": "新宿", "kana": "しんじゅく", "source": "hand", "reading_source": "hand:patch"}
 - {"entity_type": "node", "id": "n_shinjuku_keio_new_line", "lang": "ko", "text": "신주쿠", "source": "namuwiki", "checked": "2026-11-24"}
-- {"entity_type": "node", "id": "n_shinjuku_keio_new_line", "lang": "en", "text": "Shinjuku", "source": "rule"}
+- {"entity_type": "node", "id": "n_shinjuku_keio_new_line", "lang": "en", "text": "Shinjuku", "source": "official"}
 - {"entity_type": "node", "id": "n_shinjuku_keio_new_line", "lang": "ja", "text": "新線新宿", "kana": "しんせんしんじゅく", "source": "hand", "line": "l_keio_line", "reading_source": "hand:patch"}
 - {"entity_type": "node", "id": "n_shinjuku_keio_new_line", "lang": "ja", "text": "新線新宿", "kana": "しんせんしんじゅく", "source": "hand", "line": "l_shinjuku_line_toei", "reading_source": "hand:patch"}
 - {"entity_type": "node", "id": "n_shinjuku_keio_new_line", "lang": "ko", "text": "신센신주쿠", "source": "rule", "line": "l_keio_line"}
 - {"entity_type": "node", "id": "n_shinjuku_keio_new_line", "lang": "ko", "text": "신센신주쿠", "source": "rule", "line": "l_shinjuku_line_toei"}
-- {"entity_type": "node", "id": "n_shinjuku_keio_new_line", "lang": "en", "text": "Shinsenshinjuku", "source": "rule", "line": "l_keio_line"}
-- {"entity_type": "node", "id": "n_shinjuku_keio_new_line", "lang": "en", "text": "Shinsenshinjuku", "source": "rule", "line": "l_shinjuku_line_toei"}
+- {"entity_type": "node", "id": "n_shinjuku_keio_new_line", "lang": "en", "text": "Shinjuku", "source": "official", "line": "l_keio_line"}
+- {"entity_type": "node", "id": "n_shinjuku_keio_new_line", "lang": "en", "text": "Shinjuku", "source": "official", "line": "l_shinjuku_line_toei"}
 - {"entity_type": "route", "id": "r_shinetsu_main_line_niigata_old_sekiya", "lang": "ja", "text": "新潟（旧）～関屋", "source": "hand"}
 - {"entity_type": "route", "id": "r_shinetsu_main_line_niigata_old_sekiya", "lang": "ko", "text": "니가타(구)~세키야", "source": "hand"}
 - {"entity_type": "route", "id": "r_shinetsu_main_line_niigata_old_sekiya", "lang": "en", "text": "Niigata (old)~Sekiya", "source": "hand"}

@@ -2093,7 +2093,7 @@
 - {"entity_type": "route", "id": "r_nakanoshima_line", "lang": "en", "text": "Nakanoshima~Temmabashi", "source": "rule"}
 - {"entity_type": "route", "id": "r_uji_line", "lang": "en", "text": "Chushojima~Uji", "source": "rule"}
 - {"entity_type": "route", "id": "r_oto_line", "lang": "en", "text": "Sanjo~Demachiyanagi", "source": "rule"}
-- {"entity_type": "route", "id": "r_iwashimizu_hachimangu_sando_cable", "lang": "en", "text": "Iwashimizu-hachimangu~Cable-hachimangu-sanjo", "source": "rule"}
+- {"entity_type": "route", "id": "r_iwashimizu_hachimangu_sando_cable", "lang": "en", "text": "Cable-hachimangu-guchi~Cable-hachimangu-sanjo", "source": "rule"}
 - {"entity_type": "route", "id": "r_keishin_line", "lang": "en", "text": "Misasagi~Biwako-hamaotsu", "source": "rule"}
 - {"entity_type": "route", "id": "r_ishiyama_sakamoto_line", "lang": "en", "text": "Ishiyamadera~Sakamoto-hieizanguchi", "source": "rule"}
 - {"entity_type": "route", "id": "r_kyoto_main_line", "lang": "en", "text": "Juso~Kyoto-kawaramachi", "source": "rule"}
@@ -2244,7 +2244,7 @@
 - {"entity_type": "route", "id": "r_hakushima_line", "lang": "en", "text": "Hatchobori~Hakushima", "source": "rule"}
 - {"entity_type": "route", "id": "r_loop_line", "lang": "en", "text": "Inari-machi~Hijiyama-shita", "source": "rule"}
 - {"entity_type": "route", "id": "r_miyajima_line", "lang": "en", "text": "Hiroden-nishi-hiroshima~Hiroden-miyajima-guchi", "source": "rule"}
-- {"entity_type": "route", "id": "r_kita_matsue_line", "lang": "en", "text": "Izumoshi~Matsue Shinjiko-Onsen", "source": "rule"}
+- {"entity_type": "route", "id": "r_kita_matsue_line", "lang": "en", "text": "Dentetsu Izumoshi~Matsue Shinjiko-Onsen", "source": "rule"}
 - {"entity_type": "route", "id": "r_taisha_line_ichibata", "lang": "en", "text": "Kawato~Izumotaisha-Mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_kotohira_line", "lang": "en", "text": "Takamatsu-Chikko~Kotoden-Kotohira", "source": "rule"}
 - {"entity_type": "route", "id": "r_nagao_line", "lang": "en", "text": "Kawaramachi~Nagao", "source": "rule"}
@@ -2256,7 +2256,7 @@
 - {"entity_type": "route", "id": "r_johoku_line_iyotetsu", "lang": "en", "text": "Komachi~Heiwadori 1", "source": "rule"}
 - {"entity_type": "route", "id": "r_jonan_line", "lang": "en", "text": "Dogo Onsen~Nishi-Horibata", "source": "rule"}
 - {"entity_type": "route", "id": "r_jonan_line_heiwadori_1_chome_kamiichiman", "lang": "en", "text": "Heiwadori 1~Kamiichiman", "source": "rule"}
-- {"entity_type": "route", "id": "r_honmachi_line", "lang": "en", "text": "Nishi-Horibata~Hommachi 6", "source": "rule"}
+- {"entity_type": "route", "id": "r_honmachi_line", "lang": "en", "text": "Hommachi 1~Hommachi 6", "source": "rule"}
 - {"entity_type": "route", "id": "r_otemachi_line", "lang": "en", "text": "Komachi~Nishi-Horibata", "source": "rule"}
 - {"entity_type": "route", "id": "r_hanazono_line", "lang": "en", "text": "Matsuyama City Station~Minami-Horibata", "source": "rule"}
 - {"entity_type": "route", "id": "r_ino_line", "lang": "en", "text": "Harimayabashi~Ino", "source": "rule"}

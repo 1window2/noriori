@@ -558,6 +558,20 @@ for x in names:
     t_=v_['en']
     if mk_ and not t_.endswith(MARK[mk_]['en'].format('').strip()):t_=MARK[mk_]['en'].format(t_)
     x['text']=t_;x['source']='official'
+# 노드 열쇠(지금 이름) 공식 영어도 기본 이름 행(노선 한정·기간 없음)에 컴파일 때 건다. 생성 단계(en_rules.fix_nodes)는 시드 동결 뒤 돌지 않아,
+# 동결 때 흡수한 손 행(zz_hand.yaml의 新宿 京王新線)이나 동결 뒤 더한 공식 행(温泉前（旧）)이 규칙 출처로 남았다 (12회차 2차 동결 독립 감사 F2).
+# 옛 표식 （旧）은 아래 표식 규칙이 다시 단다. 공식 행에 ja가 있으면 지금 일본어 이름(표식 뗀 꼴)과 같을 때만 건다
+_bja6={x['id']:x['text'] for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and not x.get('valid_to')}
+_EN_BASE_OFF=[]
+for x in names:
+    if x['entity_type']!='node' or x['lang']!='en' or x.get('source')=='official' or x.get('line') or x.get('valid_from') or x.get('valid_to'):continue
+    v_=_OFF6.get(x['id'])
+    if not v_ or x['id'] not in _bja6:continue
+    if v_.get('ja') and _enrO.plainja(re.sub(r'（旧(?: \d{4})?）$','',_bja6[x['id']]))!=_enrO.plainja(v_['ja']):continue
+    m_=re.search(r' \(old(?: \d{4})?\)$',x['text'])
+    _EN_BASE_OFF.append((x['id'],x['text'],v_['en']))
+    x['text']=v_['en']+(m_.group(0) if m_ else '');x['source']='official'
+print('노드 열쇠 공식 영어를 컴파일에서 건 기본 이름 행',len(_EN_BASE_OFF),_EN_BASE_OFF[:6])
 # 옛 역 표식 （旧）·(구)·(old)를 세 언어에 맞춘다 (10-2회차 C6). 앱은 열람 중인 날·노선의 이름 하나만 보이므로 한 언어만 표식이 있으면
 # 같은 역이 언어마다 다른 역처럼 보이거나, 한 노선 일람에 같은 이름 두 줄이 된다.
 #  ① 한 노선에 서던 두 공개 노드의 기본 이름이 어느 언어로든 같고 한쪽이 다른 쪽이 서기 전에 닫혔으면(安芸亀山 → あき亀山: 한국어·영어는 같은 아키카메야마),

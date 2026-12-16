@@ -98,5 +98,6 @@
 "aliases/n_konan_shimpo": "찾기 별칭: 1966 공식 꼴 Konan-Shimbo 앞에 쓰던 규칙 꼴(장음 기호·しんぽ 오독). 이름은 en_official.json rows/n_konan_shimpo (12회차 B1 2026-12-15)",
 "aliases/n_tempokuzakae": "찾기 별칭: 仮乗降場이라 공식 일람 밖, 규칙 m 최종 Tempokuzakae의 위키 꼴(en_jawiki에서 옮김). 이름은 en_official.json rows/n_tempokuzakae (12회차 B1 2026-12-15)",
 "aliases/n_temmabashi_keihan_old": "찾기 별칭: 1946 공식 꼴 Temma-bashi의 위키 꼴(en_jawiki에서 옮김). 이름은 en_official.json rows/n_temmabashi_keihan_old (12회차 B1 2026-12-15)",
-"aliases/n_enshushimmura": "찾기 별칭: 1966 공식 꼴 Enshū-Shimmura 앞에 쓰던 위키 꼴(en_jawiki에서 옮김). 이름은 en_official.json rows/n_enshushimmura (12회차 B1 2026-12-15)"
+"aliases/n_enshushimmura": "찾기 별칭: 1966 공식 꼴 Enshū-Shimmura 앞에 쓰던 위키 꼴(en_jawiki에서 옮김). 이름은 en_official.json rows/n_enshushimmura (12회차 B1 2026-12-15)",
+"aliases/n_shinjuku_keio_new_line": "찾기 별칭: 新線新宿(京王 안내 호칭)의 규칙 꼴 Shinsenshinjuku(앞 노선 한정 영어 이름)와 위키데이터 라벨 꼴 Shinsen-Shinjuku(Q11503937). 사업자 영어 이름은 Shinjuku(en_official.json rows/n_shinjuku_keio_new_line|新線新宿) (12회차 2차 동결 독립 감사 F2 2026-12-16)"
 }

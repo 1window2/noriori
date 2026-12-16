@@ -3683,18 +3683,18 @@
 - {"entity_type": "archive", "id": "a_odawarashinai_hakone_itabashi_second", "lang": "ja", "text": "上板橋", "kana": null, "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_odawarashinai_hakone_itabashi_second", "lang": "ko", "text": "上板橋", "source": "ja_as_is", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_odawarashinai_hakone_itabashi_second", "lang": "en", "text": "上板橋", "source": "ja_as_is"}
-- {"entity_type": "archive", "id": "a_odawarashinai_hakone_itabashi_third", "lang": "ja", "text": "湯本", "kana": null, "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_odawarashinai_hakone_itabashi_third", "lang": "ko", "text": "湯本", "source": "ja_as_is", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_odawarashinai_hakone_itabashi_third", "lang": "en", "text": "湯本", "source": "ja_as_is"}
+- {"entity_type": "archive", "id": "a_odawarashinai_hakone_itabashi_third", "lang": "ja", "text": "湯本", "kana": "ゆもと", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_odawarashinai_hakone_itabashi_third", "lang": "ko", "text": "유모토", "source": "rule", "checked": "2026-12-16"}
+- {"entity_type": "archive", "id": "a_odawarashinai_hakone_itabashi_third", "lang": "en", "text": "Yumoto", "source": "rule"}
 - {"entity_type": "archive", "id": "a_uonuma_shinraikouji_katakai", "lang": "ja", "text": "八島", "kana": null, "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_uonuma_shinraikouji_katakai", "lang": "ko", "text": "八島", "source": "ja_as_is", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_uonuma_shinraikouji_katakai", "lang": "en", "text": "八島", "source": "ja_as_is"}
 - {"entity_type": "archive", "id": "a_inariyama_second", "lang": "ja", "text": "平山", "kana": null, "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_inariyama_second", "lang": "ko", "text": "平山", "source": "ja_as_is", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_inariyama_second", "lang": "en", "text": "平山", "source": "ja_as_is"}
-- {"entity_type": "archive", "id": "a_kinugawa_daiyamuko", "lang": "ja", "text": "新今市", "kana": null, "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_kinugawa_daiyamuko", "lang": "ko", "text": "新今市", "source": "ja_as_is", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_kinugawa_daiyamuko", "lang": "en", "text": "新今市", "source": "ja_as_is"}
+- {"entity_type": "archive", "id": "a_kinugawa_daiyamuko", "lang": "ja", "text": "新今市", "kana": "しんいまいち", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_kinugawa_daiyamuko", "lang": "ko", "text": "신이마이치", "source": "rule", "checked": "2026-12-16"}
+- {"entity_type": "archive", "id": "a_kinugawa_daiyamuko", "lang": "en", "text": "Shin-Imaichi", "source": "rule"}
 - {"entity_type": "archive", "id": "a_anzenbashi", "lang": "ja", "text": "安善橋", "kana": "あんぜんばし", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_anzenbashi", "lang": "ko", "text": "안젠바시", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_anzenbashi", "lang": "en", "text": "Anzembashi", "source": "rule"}
@@ -3734,9 +3734,9 @@
 - {"entity_type": "archive", "id": "a_tsurumi_tsurumi", "lang": "ja", "text": "鶴見仮", "kana": null, "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_tsurumi_tsurumi", "lang": "ko", "text": "鶴見仮", "source": "ja_as_is", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_tsurumi_tsurumi", "lang": "en", "text": "鶴見仮", "source": "ja_as_is"}
-- {"entity_type": "archive", "id": "a_daiyuzan_sagamihirokouji", "lang": "ja", "text": "新小田原", "kana": null, "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_daiyuzan_sagamihirokouji", "lang": "ko", "text": "新小田原", "source": "ja_as_is", "checked": "2026-11-20"}
-- {"entity_type": "archive", "id": "a_daiyuzan_sagamihirokouji", "lang": "en", "text": "新小田原", "source": "ja_as_is"}
+- {"entity_type": "archive", "id": "a_daiyuzan_sagamihirokouji", "lang": "ja", "text": "新小田原", "kana": "しんおだわら", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_daiyuzan_sagamihirokouji", "lang": "ko", "text": "신오다와라", "source": "rule", "checked": "2026-12-16"}
+- {"entity_type": "archive", "id": "a_daiyuzan_sagamihirokouji", "lang": "en", "text": "Shin-Odawara", "source": "rule"}
 - {"entity_type": "archive", "id": "a_kammachi_shigakkoato", "lang": "ja", "text": "公会堂前", "kana": null, "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_kammachi_shigakkoato", "lang": "ko", "text": "公会堂前", "source": "ja_as_is", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_kammachi_shigakkoato", "lang": "en", "text": "公会堂前", "source": "ja_as_is"}

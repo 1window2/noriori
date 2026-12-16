@@ -3632,6 +3632,27 @@ for x_,v_ in OVR('service_aliases.json').items():
     if isinstance(v_,dict) and v_.get('kana'):_ska[v_.get('service')].add(x_)
 rows=[('service',r_[0],r_[1],r_[2]) for r_ in n.execute("select entity_id,text,valid_from from name where entity_type='service' and lang='ja' and (kana is null or kana='')") if not (r_[2] and r_[1] in _ska.get(r_[0],()))]
 put('K239 운행 계통 일본어 이름에 읽기 없음(services.json kana)',rows,30)
+# K240 계통 이름(「A～B」)의 한국어·영어 토막이 그 일본어 토막 역의 한국어·영어 이름과 다름 (12회차 2차 동결 독립 감사 1회차 F7).
+# 시드 동결 뒤에는 생성기(gen_en_names·gen_source)가 계통 이름을 다시 만들지 않아, 끝 역 공식 영어(南安城 Minami Anjō, 黒石 Kuroisi)나 이름 고침(下関 東駅)이
+# 계통 이름에 따라가지 않고 옛 값으로 남았다. 일본어 토막마다 그 계통 노드(정차 행·두 끝)의 같은 글자 이름 행(그 노선 한정·기간 행 포함)을 찾고,
+# 그 행과 같은 노선·기간의 한국어·영어 이름 가운데 하나가 그 언어 토막이어야 한다. 토막 역을 못 찾는 계통(숨은 끝·번역 꼬리)은 건너뛴다
+_rn240=collections.defaultdict(set)
+for r_ in m.execute('select route_id,node_id from route_stop'):_rn240[r_[0]].add(r_[1])
+_rl240={}
+for r_ in m.execute('select id,line_id,from_node,to_node from route'):_rn240[r_[0]]|={r_[2],r_[3]};_rl240[r_[0]]=r_[1]
+_nm240=collections.defaultdict(dict)
+for r_ in n.execute("select entity_id,lang,text,line_id,valid_from,valid_to from name where entity_type='node' and lang in ('ja','ko','en')"):_nm240[(r_[0],r_[3],r_[4],r_[5])][r_[1]]=r_[2]
+_byja240=collections.defaultdict(list)
+for k_,v_ in _nm240.items():
+    if v_.get('ja'):_byja240[v_['ja']].append((k_,v_))
+rows=[]
+for rid_,lg_,j_,x_,s_ in n.execute("""select j.entity_id,e.lang,j.text,e.text,e.source from name j join name e on e.entity_type='route' and e.entity_id=j.entity_id and e.lang in ('ko','en')
+ and e.valid_from is null and e.valid_to is null where j.entity_type='route' and j.lang='ja' and j.valid_from is null and j.valid_to is null"""):
+    if rid_ not in _rl240 or j_.count('～')!=1 or x_.count('~')!=1 or s_ not in ('rule','hand','namuwiki'):continue
+    for jp_,xp_ in zip(j_.split('～'),x_.split('~')):
+        c_={v_.get(lg_) for k_,v_ in _byja240.get(jp_,()) if k_[0] in _rn240[rid_] and k_[1] in (None,_rl240[rid_])}-{None}
+        if c_ and xp_ not in c_:rows.append((rid_,lg_,j_,x_,jp_,sorted(c_)))
+put('K240 계통 이름의 한국어·영어 토막이 그 일본어 토막 역의 이름과 다름(끝 역 이름·공식 영어를 따라 고칠 것)',rows,30)
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]
