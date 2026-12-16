@@ -3366,7 +3366,7 @@
 - {"date": "1959-06-01", "type": "open_stop", "route": "r_kagoshima_main_line", "node": "n_uminoura", "source": "wikipedia"}
 - {"date": "1936-12-15", "type": "open_stop", "route": "r_kagoshima_main_line", "node": "n_satsuma_ohkawa", "source": "wikipedia"}
 - {"date": "1952-05-01", "type": "open_stop", "route": "r_kagoshima_main_line", "node": "n_satsuma_taki", "source": "wikipedia"}
-- {"date": "1955-03-08", "type": "close_stop", "route": "r_kagoshima_main_line", "node": "n_tonohama_kagoshima_main", "source": "wikipedia"}
+- {"date": "1954-09-01", "type": "close_stop", "route": "r_kagoshima_main_line", "node": "n_tonohama_kagoshima_main", "source": "wikipedia"}
 - {"date": "1951-07-23", "type": "open_stop", "route": "r_kagoshima_main_line", "node": "n_tonohama_kagoshima_main", "source": "wikipedia"}
 - {"date": "1914-06-01", "type": "open", "operator": "o_japanese_national_railways", "line": "l_kagoshima_main_line", "edges": ["n_sendai_hisatsu_orange..n_kushikino"], "route": "r_kagoshima_main_line_sendai_kagoshima", "source": "noritsubushi"}
 - {"date": "1913-12-15", "type": "open", "operator": "o_japanese_national_railways", "line": "l_kagoshima_main_line", "edges": ["n_kushikino..n_higashi_ichiki"], "route": "r_kagoshima_main_line_sendai_kagoshima", "source": "noritsubushi"}
@@ -4471,7 +4471,7 @@
 - {"date": "1956-01-07", "type": "open_stop", "route": "r_yumo_line", "node": "n_tosa", "source": "station_database"}
 - {"date": "1956-01-07", "type": "open_stop", "route": "r_yumo_line", "node": "n_tokoroko", "source": "station_database"}
 - {"date": "1956-01-07", "type": "open_stop", "route": "r_yumo_line", "node": "n_nakanotoro", "source": "station_database"}
-- {"date": "1949-10-20", "type": "open_stop", "route": "r_yumo_line", "node": "n_kitami_heiwa", "source": "wikipedia"}
+- {"date": "1949-10-24", "type": "open_stop", "route": "r_yumo_line", "node": "n_kitami_heiwa", "source": "wikipedia"}
 - {"date": "1956-05-01", "type": "open_stop", "route": "r_yumo_line", "node": "n_futamichuo", "source": "station_database"}
 - {"date": "1924-11-17", "type": "open", "operator": "o_japanese_national_railways", "line": "l_aioi_line", "edges": ["n_bihoro..n_tsubetsu"], "source": "noritsubushi"}
 - {"date": "1925-11-15", "type": "open", "operator": "o_japanese_national_railways", "line": "l_aioi_line", "edges": ["n_tsubetsu..n_kitami_aioi"], "source": "noritsubushi"}

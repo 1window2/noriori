@@ -132,7 +132,7 @@ def _link_case(c):
     return not hit if c.get('absent') else bool(hit)
 def de(a,x):
     """날짜 a가 기대값 x에 맞는가. x가 자리표시·없음이면 맞음. x가 해·달 정밀도(1994-XX-XX)나 범위([1957..1958])면 a가 그 안에 들면 맞음
-    (DB가 더 정확한 날을 가진 경우: 名古屋球場正門前 rinji 1987-07-01~1994-10-08)"""
+    (DB가 더 정확한 날을 가진 경우: 名古屋球場正門前 rinji 1987-07-01~1994-10-09)"""
     x=val(x)
     if x is None or a==x:return True
     if not isinstance(a,str) or not isinstance(x,str) or not ('X' in x or x.startswith('[')):return False

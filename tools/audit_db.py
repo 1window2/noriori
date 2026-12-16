@@ -3679,6 +3679,26 @@ for x_ in json.load(open(os.path.join(_root241,'source','provenance','hand_rows.
 for r_ in m.execute('select node_id,source from node_position'):
     if _osm241.search(r_[1] or ''):rows.append((r_[0],'node_position.source',r_[1]))
 put('K241 노드 좌표에 OSM(ODbL) 유래 값(출처 칸이 OSM이거나 근거 글에 OSM·overpass·ODbL이 있는데 「OSM 미사용」 없음)',rows,30)
+# K242 폐지 공백 정차: 정차 기간(route_stop_period) 안에 그 계통에서 그 노드에 닿는 선로(route_edge)의 edge_life가 하나도 없는 공백이 1950 뒤까지 남음
+# (12회차 2차 동결 독립 감사 1회차 F1: 大山·天橋立·筑波山 케이블카가 1944 不要不急 폐지~1951–1965 재개 사이에도 정차로 남았음).
+# 선로가 없으면 열차가 설 수 없다. 八栗ケーブル·屋島ケーブル처럼 정차 기간을 폐지일과 재개일로 두 토막으로 나눈다(stop_dates.json). 운휴(suspended)는 edge_life 행이 있어 공백이 아니다
+_re242=collections.defaultdict(set)
+for r_ in m.execute('select r.route_id,r.edge_id,e.from_node,e.to_node from route_edge r join edge e on e.id=r.edge_id'):
+    _re242[(r_[0],r_[2])].add(r_[1]);_re242[(r_[0],r_[3])].add(r_[1])
+_lf242=collections.defaultdict(list)
+for r_ in m.execute('select edge_id,valid_from,valid_to from edge_life'):_lf242[r_[0]].append((dlo(r_[1]),dhi(r_[2])))
+rows=[]
+for r_ in m.execute('select route_id,node_id,kind,valid_from,valid_to from route_stop_period'):
+    es_=_re242.get((r_[0],r_[1]))
+    if not es_:continue
+    a_,b_=dlo(r_[3]),dhi(r_[4]);c_=a_;g_=[]
+    for f_,t_ in sorted(x_ for e_ in es_ for x_ in _lf242[e_]):
+        if f_>c_ and c_<b_:g_.append((c_,min(f_,b_)))
+        c_=max(c_,t_)
+    if c_<b_:g_.append((c_,b_))
+    for x_,y_ in g_:
+        if y_>FLOOR and x_<y_:rows.append((r_[0],r_[1],r_[2],r_[3],r_[4],x_,y_))
+put('K242 정차 기간 안에 그 노드에 닿는 선로가 모두 없는 폐지 공백이 1950 뒤까지 남음(정차 기간을 폐지일·재개일로 나눌 것)',rows,30)
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]
