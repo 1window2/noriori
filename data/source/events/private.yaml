@@ -1536,7 +1536,7 @@
 - {"date": "1950-04-07", "type": "close_stop", "route": "r_azumada_main_line_azumadasakaue_azumada", "node": "n_honshamae_toyohashi", "source": "wikipedia"}
 - {"date": "1950-04-07", "type": "close_stop", "route": "r_azumada_main_line_azumadasakaue_azumada", "node": "n_azumada_old", "source": "wikipedia"}
 - {"date": "1982-07-31", "type": "open", "operator": "o_toyohashi_railroad", "line": "l_azumada_main_line", "edges": ["n_ihara..n_undo_koen_mae_toyohashi"], "route": "r_azumada_main_line_ihara_undo_koen_mae", "source": "noritsubushi"}
-- {"date": "[1952-10-05..1953-01-08]", "type": "open", "operator": "o_toyohashi_railroad", "line": "l_azumada_main_line", "edges": ["n_ekimae..n_shiminbyoinmae_toyohashi"], "route": "r_azumada_main_line_ekimae_shimin_byoin_mae", "source": "noritsubushi"}
+- {"date": "1952-10-05", "type": "open", "operator": "o_toyohashi_railroad", "line": "l_azumada_main_line", "edges": ["n_ekimae..n_shiminbyoinmae_toyohashi"], "route": "r_azumada_main_line_ekimae_shimin_byoin_mae", "source": "noritsubushi"}
 - {"date": "1973-03-31", "type": "close", "line": "l_azumada_main_line", "edges": ["n_ekimae..n_shiminbyoinmae_toyohashi"], "reason": "abolished", "source": "noritsubushi", "route": "r_azumada_main_line_ekimae_shimin_byoin_mae"}
 - {"date": null, "type": "close_stop", "route": "r_azumada_main_line_ekimae_shimin_byoin_mae", "node": "n_shirokaizu", "source": "noritsubushi"}
 - {"date": null, "type": "close_stop", "route": "r_azumada_main_line_ekimae_shimin_byoin_mae", "node": "n_shiminbyoinmae_toyohashi", "source": "noritsubushi"}
@@ -4342,7 +4342,7 @@
 - {"date": "1967-12-10", "type": "close", "line": "l_shinagawa_line", "edges": ["n_shinagawa_ekimae..n_mita"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1967-12-10"}
 - {"date": "1903-08-22", "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_kanasugi_line", "edges": ["n_mita..n_shimbashi_toei"], "source": "wikipedia"}
 - {"date": "1967-12-10", "type": "close", "line": "l_kanasugi_line", "edges": ["n_mita..n_shimbashi_toei"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1967-12-10"}
-- {"date": null, "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_horaibashi_line", "edges": ["n_shiodome_toei..n_shimbashi_toei"], "source": "wikipedia"}
+- {"date": "1924-06-21", "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_horaibashi_line", "edges": ["n_shiodome_toei..n_shimbashi_toei"], "source": "wikipedia"}
 - {"date": "1909-11-23", "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_horaibashi_line", "edges": ["n_shimbashi_toei..n_toranomon_toei"], "source": "wikipedia"}
 - {"date": "1961-04-01", "type": "close", "line": "l_horaibashi_line", "edges": ["n_shiodome_toei..n_shimbashi_toei"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1961-08-14"}
 - {"date": "1967-12-10", "type": "close", "line": "l_horaibashi_line", "edges": ["n_shimbashi_toei..n_toranomon_toei"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1967-12-10"}
@@ -4475,7 +4475,7 @@
 - {"date": "1905-04-05", "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_ochanomizu_line", "edges": ["n_suidobashi_toei..n_ochanomizu_toei"], "source": "wikipedia"}
 - {"date": "1905-11-23", "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_ochanomizu_line", "edges": ["n_ochanomizu_toei..n_sotokanda_2_chome"], "source": "wikipedia"}
 - {"date": "1907-07-25", "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_ochanomizu_line", "edges": ["n_sotokanda_2_chome..n_manseibashi"], "source": "wikipedia"}
-- {"date": null, "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_ochanomizu_line", "edges": ["n_manseibashi..n_akihabaraekinishiguchi"], "source": "wikipedia"}
+- {"date": "1958-04-25", "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_ochanomizu_line", "edges": ["n_manseibashi..n_akihabaraekinishiguchi"], "source": "wikipedia"}
 - {"date": "1958-04-25", "type": "open", "operator": "o_tokyo_metropolitan_bureau_of_transportation", "line": "l_ochanomizu_line", "edges": ["n_akihabaraekinishiguchi..n_akihabaraekihigashiguchi"], "source": "wikipedia"}
 - {"date": "1970-03-27", "type": "close", "line": "l_ochanomizu_line", "edges": ["n_iidabashi_toei..n_sotokanda_2_chome"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1970-03-27"}
 - {"date": "1971-03-18", "type": "close", "line": "l_ochanomizu_line", "edges": ["n_sotokanda_2_chome..n_manseibashi"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1971-03-18"}
@@ -4872,7 +4872,7 @@
 - {"date": "1911-12-23", "type": "open", "operator": "o_transportation_bureau_city_of_yokohama", "line": "l_hagoromocho_line", "edges": ["n_hagoromocho..n_chojamachi_5_chome"], "source": "wikipedia"}
 - {"date": "1928-08-07", "type": "open", "operator": "o_transportation_bureau_city_of_yokohama", "line": "l_hagoromocho_line", "edges": ["n_chojamachi_5_chome..n_bandobashi"], "source": "wikipedia"}
 - {"date": "1928-08-07", "type": "open", "operator": "o_transportation_bureau_city_of_yokohama", "line": "l_hagoromocho_line", "edges": ["n_bandobashi..n_yoshinocho_1_chome"], "source": "wikipedia"}
-- {"date": null, "type": "open", "operator": "o_transportation_bureau_city_of_yokohama", "line": "l_hagoromocho_line", "edges": ["n_yoshinocho_1_chome..n_yoshinocho_3_chome"], "source": "wikipedia"}
+- {"date": "1913-09-14", "type": "open", "operator": "o_transportation_bureau_city_of_yokohama", "line": "l_hagoromocho_line", "edges": ["n_yoshinocho_1_chome..n_yoshinocho_3_chome"], "source": "wikipedia"}
 - {"date": "1972-04-01", "type": "close", "line": "l_hagoromocho_line", "edges": ["n_honmachi_4_chome_transportation_bureau_city_of_yokohama..n_bandobashi"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1972-04-01"}
 - {"date": "1969-06-01", "type": "close", "line": "l_hagoromocho_line", "edges": ["n_bandobashi..n_yoshinocho_3_chome"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1969-06-01"}
 - {"date": "1951-XX-XX", "type": "open_stop", "route": "r_hagoromocho_line", "node": "n_yokohamabashi", "source": "wikipedia"}

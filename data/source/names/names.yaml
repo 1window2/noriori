@@ -52956,12 +52956,12 @@
 - {"entity_type": "node", "id": "n_shiyakushomae", "lang": "ja", "text": "中鉢石", "source": "hand", "valid_to": "1960-11-17", "kana": "なかはついし", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_shiyakushomae", "lang": "ko", "text": "나카하츠이시", "source": "rule", "valid_to": "1960-11-17", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_shiyakushomae", "lang": "en", "text": "Nakahatsuishi", "source": "rule", "valid_to": "1960-11-17"}
-- {"entity_type": "node", "id": "n_shinkyo", "lang": "ja", "text": "神橋前", "source": "n05", "valid_to": "[1959-XX-XX..1960-XX-XX]", "kana": "しんきょうまえ", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_shinkyo", "lang": "ko", "text": "신쿄마에", "source": "rule", "valid_to": "[1959-XX-XX..1960-XX-XX]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_shinkyo", "lang": "en", "text": "Shinkyo-mae", "source": "rule", "valid_to": "[1959-XX-XX..1960-XX-XX]"}
-- {"entity_type": "node", "id": "n_arasawa", "lang": "ja", "text": "荒沢", "source": "n05", "valid_to": "[1959-XX-XX..1960-XX-XX]", "kana": "あらさわ", "reading_source": "hand:old_names_kana"}
-- {"entity_type": "node", "id": "n_arasawa", "lang": "ko", "text": "아라사와", "source": "rule", "valid_to": "[1959-XX-XX..1960-XX-XX]", "checked": "2026-11-20"}
-- {"entity_type": "node", "id": "n_arasawa", "lang": "en", "text": "Arasawa", "source": "rule", "valid_to": "[1959-XX-XX..1960-XX-XX]"}
+- {"entity_type": "node", "id": "n_shinkyo", "lang": "ja", "text": "神橋前", "source": "hand", "valid_to": "1960-11-17", "kana": "しんきょうまえ", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_shinkyo", "lang": "ko", "text": "신쿄마에", "source": "rule", "valid_to": "1960-11-17", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_shinkyo", "lang": "en", "text": "Shinkyo-mae", "source": "rule", "valid_to": "1960-11-17"}
+- {"entity_type": "node", "id": "n_arasawa", "lang": "ja", "text": "荒沢", "source": "hand", "valid_to": "1960-11-17", "kana": "あらさわ", "reading_source": "hand:old_names_kana"}
+- {"entity_type": "node", "id": "n_arasawa", "lang": "ko", "text": "아라사와", "source": "rule", "valid_to": "1960-11-17", "checked": "2026-11-20"}
+- {"entity_type": "node", "id": "n_arasawa", "lang": "en", "text": "Arasawa", "source": "rule", "valid_to": "1960-11-17"}
 - {"entity_type": "node", "id": "n_denshakomae", "lang": "ja", "text": "地蔵下", "source": "hand", "valid_to": "1960-11-17", "kana": "じぞうした", "reading_source": "hand:old_names_kana"}
 - {"entity_type": "node", "id": "n_denshakomae", "lang": "ko", "text": "지조시타", "source": "rule", "valid_to": "1960-11-17", "checked": "2026-11-20"}
 - {"entity_type": "node", "id": "n_denshakomae", "lang": "en", "text": "Jizoshita", "source": "rule", "valid_to": "1960-11-17"}

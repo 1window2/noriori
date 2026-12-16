@@ -4530,5 +4530,5 @@
 - {"date": "1964-05-11", "type": "close", "line": "l_yanagase_line", "edges": ["n_kinomoto..n_hikida"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1964-05-11"}
 - {"date": "1963-10-01", "type": "close", "line": "l_yanagase_line", "edges": ["n_hikida..n_tsuruga"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1964-05-11", "last_service": "1963-09-30"}
 - {"date": "1957-10-01", "type": "open_stop", "route": "r_yanagase_line", "node": "n_karigaya", "source": "wikipedia"}
-- {"date": null, "type": "open", "operator": "o_japanese_national_railways", "line": "l_shinminato_line", "edges": ["n_nomachi..n_shinminato"], "source": "wikipedia"}
+- {"date": "1918-01-27", "type": "open", "operator": "o_japanese_national_railways", "line": "l_shinminato_line", "edges": ["n_nomachi..n_shinminato"], "source": "wikipedia"}
 - {"date": "1951-04-01", "type": "close", "line": "l_shinminato_line", "edges": ["n_nomachi..n_shinminato"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1951-04-01"}
