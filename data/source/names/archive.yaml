@@ -4154,3 +4154,12 @@
 - {"entity_type": "archive", "id": "a_hakurankaijoumae", "lang": "ja", "text": "博覧会場前", "kana": "はくらんかいじょうまえ", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_hakurankaijoumae", "lang": "ko", "text": "하쿠란카이조마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_hakurankaijoumae", "lang": "en", "text": "Hakurankaijo-mae", "source": "rule"}
+- {"entity_type": "archive", "id": "a_hakurankaijoumae_toyoko", "lang": "ja", "text": "博覧会場前", "kana": "はくらんかいじょうまえ", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_hakurankaijoumae_toyoko", "lang": "ko", "text": "하쿠란카이조마에", "source": "rule", "checked": "2026-12-16"}
+- {"entity_type": "archive", "id": "a_hakurankaijoumae_toyoko", "lang": "en", "text": "Hakurankaijo-mae", "source": "rule"}
+- {"entity_type": "archive", "id": "a_houkaiinkariteishajou", "lang": "ja", "text": "法界院仮停車場", "kana": "ほうかいいんかりていしゃじょう", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_houkaiinkariteishajou", "lang": "ko", "text": "호카이인카리테이샤조", "source": "rule", "checked": "2026-12-16"}
+- {"entity_type": "archive", "id": "a_houkaiinkariteishajou", "lang": "en", "text": "Hokaiinkariteishajo", "source": "rule"}
+- {"entity_type": "archive", "id": "a_takao_tsuyama", "lang": "ja", "text": "高尾", "kana": "たかお", "source": "wikipedia"}
+- {"entity_type": "archive", "id": "a_takao_tsuyama", "lang": "ko", "text": "타카오", "source": "rule", "checked": "2026-12-16"}
+- {"entity_type": "archive", "id": "a_takao_tsuyama", "lang": "en", "text": "Takao", "source": "rule"}

@@ -11030,7 +11030,7 @@
 - {"node": "n_nojomae", "lat": 43.04687, "lon": 142.09658, "quality": "approx", "source": "n05", "checked": "2026-11-08", "why": "農場前(大夕張鉄道) N05 역 점, 수집 EB03_11425005"}
 - {"node": "n_akashicho", "lat": 43.062139, "lon": 142.101917, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_chitosemachi_oyubari", "lat": 43.073778, "lon": 142.104444, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_oyubari", "lat": 43.082889, "lon": 142.100417, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
+- {"node": "n_oyubari", "lat": 43.08134, "lon": 142.10207, "quality": "precise", "source": "hand", "checked": "2026-12-16"}
 - {"node": "n_oyubari_tanzan", "lat": 43.091278, "lon": 142.098417, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_kushiro_yubetsu", "lat": 42.990584, "lon": 144.381983, "quality": "precise", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_shin_kushiro", "lat": 42.992833, "lon": 144.395556, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
@@ -12837,8 +12837,8 @@
 - {"node": "n_kyomachiguchi", "lat": 32.810499, "lon": 130.702157, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_honmyojiguchi", "lat": 32.813606, "lon": 130.700807, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_marugametorimachi", "lat": 34.289948, "lon": 133.796509, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
-- {"node": "n_kameyamakoenmae", "lat": 34.288631, "lon": 133.794475, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
-- {"node": "n_gurandomae", "lat": 34.281997, "lon": 133.79657, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
+- {"node": "n_kameyamakoenmae", "lat": 34.286528, "lon": 133.795388, "quality": "precise", "source": "hand", "checked": "2026-12-16"}
+- {"node": "n_gurandomae", "lat": 34.283824, "lon": 133.796815, "quality": "precise", "source": "hand", "checked": "2026-12-16"}
 - {"node": "n_nakafuhonshamae", "lat": 34.277399, "lon": 133.795628, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_banjin", "lat": 34.273849, "lon": 133.794166, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_tamura_marugame", "lat": 34.27222, "lon": 133.793555, "quality": "approx", "checked": "2026-11-20", "source": "n05"}

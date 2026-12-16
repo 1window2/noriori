@@ -21830,6 +21830,12 @@
    "type": "sign",
    "note": "station name sign photo on Wikimedia Commons, romaji read from the image; small"
   },
+  "n_moritabokujomae": {
+   "en": "Moritabokujyomae",
+   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:MORITABOKUJYOMAE_Station_plate_19970326.jpg",
+   "type": "sign",
+   "note": "station name sign photo on Wikimedia Commons (Nambu Jukan Railway wooden sign, taken 1997-03-26), romaji read from the image: 'MORITABOKUJYOMAE'. All caps title-cased (case after hyphen lower-case) (audit12 2026-12-16)"
+  },
   "n_moritake": {
    "en": "Moritake",
    "source": "https://www.jreast-timetable.jp/cgi-bin/en/st_search.cgi?mode=0&ekimei={a,e,i,o,u}",
@@ -39127,6 +39133,14 @@
    "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:AK-Yakusa-station-name-board.jpg",
    "type": "sign",
    "note": "station name sign photo on Wikimedia Commons, romaji read from the image"
+  },
+  "n_yakusa_aichi_loop|万博八草": {
+   "en": "Bampaku-yakusa",
+   "ja": "万博八草",
+   "kana": "ばんぱくやくさ",
+   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:%E4%B8%87%E5%8D%9A%E5%85%AB%E8%8D%89%E9%A7%85%E5%90%8D%E6%A8%99.jpg",
+   "type": "sign",
+   "note": "station name sign photo on Wikimedia Commons (2005 Aichi Loop Railway sign, station number 18, neighbours Sasabara / Yamaguchi), romaji read from the image: 'Bampaku-yakusa' (mixed case kept as printed, lower-case y after hyphen) (audit12 2026-12-16)"
   },
   "n_yakushido_sendai_city": {
    "en": "Yakushido",
