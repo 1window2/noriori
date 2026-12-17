@@ -866,6 +866,27 @@ void main() {
       expect((await ready()).pack.edition, '2026-11-02');
       expect(marker.existsSync(), isTrue, reason: '다시 복사하지 않았다');
     });
+
+    test('서명이 있는 앱 자산 판과 같은 판 이름이라도 폴더에 서명이 빠졌으면 지우고 다시 복사한다', () async {
+      assets = MemoryAssets(files, edition: '2026-11-02', signed: true);
+      await installPack(paths.datasets, files, edition: '2026-11-02', signed: false);
+      // 크기와 헤더는 유지한 채 본문만 바꾼 타일 파일: 서명 없이 같은 판 이름만으로 통과하면 안 된다
+      final tampered = Uint8List.fromList(files['rail.pmtiles']!)..[files['rail.pmtiles']!.length - 1] ^= 0xff;
+      File(p.join(paths.datasets.path, '2026-11-02', 'rail.pmtiles')).writeAsBytesSync(tampered);
+      final session = await ready();
+      expect(session.pack.edition, '2026-11-02');
+      expect(File(session.pack.railTiles).readAsBytesSync(), files['rail.pmtiles']);
+      expect(File(session.pack.file('manifest.json.sig')).existsSync(), isTrue);
+    });
+
+    test('같은 판 이름 폴더가 최소 앱 빌드 조건으로 탈락하면 기존 폴더를 그대로 쓰지 않고 앱 자산에서 새로 복사한다', () async {
+      await installPack(paths.datasets, files, edition: '2026-11-02', minAppBuild: 99, signed: false);
+      final tampered = Uint8List.fromList(files['rail.pmtiles']!)..[files['rail.pmtiles']!.length - 1] ^= 0xff;
+      File(p.join(paths.datasets.path, '2026-11-02', 'rail.pmtiles')).writeAsBytesSync(tampered);
+      final session = await ready(appBuild: 1);
+      expect(session.pack.edition, '2026-11-02');
+      expect(File(session.pack.railTiles).readAsBytesSync(), files['rail.pmtiles']);
+    });
   });
 
   test('실제 판을 붙인다', () async {

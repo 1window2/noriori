@@ -145,7 +145,7 @@ String manifestOf(Map<String, Uint8List> files, {required String edition, int sc
     });
 
 final class MemoryAssets implements PackAssets {
-  MemoryAssets(this.files, {required this.edition, this.schema = packSchemaVersion, this.minAppBuild});
+  MemoryAssets(this.files, {required this.edition, this.schema = packSchemaVersion, this.minAppBuild, this.signed = false});
 
   final Map<String, Uint8List> files;
   String edition;
@@ -153,6 +153,9 @@ final class MemoryAssets implements PackAssets {
 
   /// 매니페스트의 최소 앱 빌드. 없으면 적지 않는다.
   final int? minAppBuild;
+
+  /// true이면 시험 키로 서명한 `manifest.json.sig`를 함께 돌려준다.
+  final bool signed;
 
   /// 이 파일을 읽을 때 죽는다. 복사 도중의 강제 종료를 흉내 낸다.
   String? failOn;
@@ -171,9 +174,8 @@ final class MemoryAssets implements PackAssets {
   @override
   Future<String> manifestText() async => manifestOf(files, edition: edition, schema: schema, minAppBuild: minAppBuild);
 
-
   @override
-  Future<String?> signatureText() async => null;
+  Future<String?> signatureText() async => signed ? testSign(utf8.encode(await manifestText())) : null;
 }
 
 /// 시험용 매니페스트 서명 키. 씨앗이 고정이라 공개 키도 늘 같다.
