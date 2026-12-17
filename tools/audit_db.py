@@ -710,6 +710,33 @@ _adj249=collections.defaultdict(set)
 for e_,a_,b_ in m.execute('select id,from_node,to_node from edge'):_adj249[a_].add(e_);_adj249[b_].add(e_)
 rows=[(i_,sorted(_adj249[i_])) for (i_,) in m.execute("select node_id from node_position where source='interpolated' and lat is not null order by node_id") if not _adj249[i_]&_sh249]
 put('K249 보간 좌표 노드에 닿는 칸에 비-OSM 배포 선형이 없음(OSM 선형만으로는 25 m 근거가 아님, 비-OSM 좌표로 바꾸거나 좌표를 비울 것)',rows,30)
+# K250 날짜 붙은 이름 행 사이의 빈 틈이 1950년 뒤 정차 기간과 겹침 (12회차 2차 동결 독립 감사 1회차 F2). 앞 행 끝(가장 늦은 날)과 다음 행 시작(가장 이른 날) 사이를
+# 덮는 기간 행이 없으면 그 틈에는 기본 이름(기간 없는 행)이 보인다. 東滝川는 幌倉 끝 1954-11-10·東滝川 시작 1954-12-31로 51일 동안 2025년 뒤 이름 東滝川信号場이 보였다.
+# 기본 이름이 그 틈에 실제로 쓰였다는 기록(renames_n05.json에 같은 노드·같은 글자 행이 틈과 겹침, 本牧三渓園前 1951–1968처럼 지금 이름으로 돌아왔다 다시 바뀐 꼴)이 있으면 뺀다.
+# 노선 무관 이름 행(line_id 없음), 세 언어 모두. 고치는 길은 앞뒤 행의 날을 같은 근거로 잇거나, 그 사이 이름을 기간 행으로 적는 것
+_dflt250={i_:x_ for i_,x_ in n.execute("select entity_id,text from name where entity_type='node' and lang='ja' and line_id is null and valid_from is null and valid_to is null")}
+_n05ok250=collections.defaultdict(list)
+for i_,v_ in OVR('renames_n05.json').items():
+    if i_.startswith('_') or i_ not in _dflt250:continue
+    for r_ in v_:
+        if r_[0]==_dflt250[i_] and ivl(r_[1],r_[2]):_n05ok250[i_].append(ivl(r_[1],r_[2]))
+_sp250=collections.defaultdict(list)
+for x_,f_,t_ in m.execute('select node_id,valid_from_lo,valid_to_hi from route_stop_period'):_sp250[x_].append((f_,t_))
+_rw250=collections.defaultdict(list)
+for i_,lg_,x_,f_,t_,flo_,thi_ in n.execute("select entity_id,lang,text,valid_from,valid_to,valid_from_lo,valid_to_hi from name where entity_type='node' and line_id is null and (valid_from is not null or valid_to is not null)"):_rw250[i_,lg_].append((x_,f_,t_,flo_,thi_))
+rows=[]
+for (i_,lg_),v_ in sorted(_rw250.items()):
+    for x_,f_,t_,flo_,thi_ in v_:
+        if not t_:continue
+        g0_=thi_
+        if any(b_[3]<=g0_<b_[4] for b_ in v_ if b_[:3]!=(x_,f_,t_)):continue
+        nx_=[b_ for b_ in v_ if b_[1] and b_[3]>g0_]
+        if not nx_:continue
+        b_=min(nx_,key=lambda z_:z_[3]);g1_=b_[3]
+        if g1_<=BASE or not any(sf_<g1_ and st_>g0_ and st_>BASE for sf_,st_ in _sp250[i_]):continue
+        if any(q_[0]<g1_ and g0_<q_[3] for q_ in _n05ok250[i_]):continue
+        rows.append((i_,lg_,x_,t_,b_[0],b_[1],_dflt250.get(i_)))
+put('K250 날짜 붙은 이름 행 사이 빈 틈이 1950년 뒤 정차 기간과 겹침(그 틈에 기본 이름이 튀어나옴, 앞뒤 행의 날을 같은 근거로 이을 것)',rows,30)
 put('I085 kind가 station 아닌 공개 노드',[r[0] for r in m.execute("select id from node_public where kind<>'station'")])
 # 읽기 근거가 끝내 없어 한국어·영어에 일본어 표기를 그대로 보이는 이름(ja_as_is, redesign §4 결정 6)은 설계대로다.
 # 읽기를 모르는 옛 이름의 병기 「지금 이름 (당시 옛 표기)」(2026-11-08)는 10회차 조사 4차(사용자 지시 2026-12-07)에 없앴다. 그 꼴이 다시 생기면 I091이 막는다

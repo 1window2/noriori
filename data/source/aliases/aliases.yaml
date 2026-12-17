@@ -63,6 +63,8 @@
 - {"entity_type": "node", "id": "n_shin_yoshino", "lang": "ja", "text": "下頃部", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_beppo", "lang": "ja", "text": "上別保", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nishi_kagura", "lang": "ja", "text": "辺別", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_shin_asahikawa", "lang": "ja", "text": "新旭川", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_bifuka", "lang": "ja", "text": "美深", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_teshiogawa_onsen", "lang": "ja", "text": "南咲来", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_teshio_nakagawa", "lang": "ja", "text": "誉平", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_utanai", "lang": "ja", "text": "宇戸内", "kind": "old_title"}
@@ -194,6 +196,8 @@
 - {"entity_type": "node", "id": "n_iwajuku", "lang": "ja", "text": "大間々", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kawashima", "lang": "ja", "text": "伊佐山", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shishido", "lang": "ja", "text": "太田町", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_shimotsuke_osawa", "lang": "ja", "text": "下野大沢", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_shimotsuke_hanaoka", "lang": "ja", "text": "下野花岡", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_niita", "lang": "ja", "text": "熟田", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_omoshiroyama_kogen", "lang": "ja", "text": "面白山", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_sendai_senseki_old", "lang": "ja", "text": "東七番丁", "kind": "old_title"}
@@ -230,6 +234,8 @@
 - {"entity_type": "node", "id": "n_hon_hachinohe", "lang": "ja", "text": "八戸", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_tanesashi_kaigan", "lang": "ja", "text": "種差", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_akagawa", "lang": "ja", "text": "田名部", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_ogoe", "lang": "ja", "text": "大越", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_mogi", "lang": "ja", "text": "舞木", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kikuta", "lang": "ja", "text": "堀ノ内", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_bandai_atami", "lang": "ja", "text": "熱海", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_bandai_atami", "lang": "ja", "text": "岩代熱海", "kind": "old_title"}
@@ -362,6 +368,7 @@
 - {"entity_type": "node", "id": "n_inashi", "lang": "ja", "text": "伊那町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_ina_matsushima", "lang": "ja", "text": "松島", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_ina_shimmachi", "lang": "ja", "text": "南新町", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_sugisaki", "lang": "ja", "text": "杉崎", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nagiso", "lang": "ja", "text": "三留野", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_nakatsugawa", "lang": "ja", "text": "中津", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_ena", "lang": "ja", "text": "大井", "kind": "old_title"}
@@ -373,6 +380,7 @@
 - {"entity_type": "node", "id": "n_kasado", "lang": "ja", "text": "高宮", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_taki_kisei_main", "lang": "ja", "text": "相可", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_taki_kisei_main", "lang": "ja", "text": "相可口", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_owase", "lang": "ja", "text": "尾鷲", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kumanoshi", "lang": "ja", "text": "紀伊木本", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_ichishi", "lang": "ja", "text": "伊勢田尻", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_yamada_kamiguchi", "lang": "ja", "text": "筋向橋", "kind": "old_title"}
@@ -587,6 +595,7 @@
 - {"entity_type": "node", "id": "n_koboke", "lang": "ja", "text": "西宇", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_oboke", "lang": "ja", "text": "阿波赤野", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shigeto", "lang": "ja", "text": "天坪", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_shingai", "lang": "ja", "text": "新改", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_moji", "lang": "ja", "text": "大里", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_mojiko", "lang": "ja", "text": "門司", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kyushukodaimae", "lang": "ja", "text": "新中原", "kind": "old_title"}
@@ -631,6 +640,7 @@
 - {"entity_type": "node", "id": "n_yufuin", "lang": "ja", "text": "北由布", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_minami_oita", "lang": "ja", "text": "永興", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_bungo_kiyokawa", "lang": "ja", "text": "牧口", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_bungo_taketa", "lang": "ja", "text": "豊後竹田", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_aso_hohi_main", "lang": "ja", "text": "坊中", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_minami_kumamoto", "lang": "ja", "text": "春竹", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shimosone", "lang": "ja", "text": "曽根", "kind": "old_title"}
@@ -647,6 +657,7 @@
 - {"entity_type": "node", "id": "n_usa", "lang": "ja", "text": "長洲", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_bungo_toyooka", "lang": "ja", "text": "頭成", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_higashi_beppu", "lang": "ja", "text": "浜脇", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_saiki", "lang": "ja", "text": "佐伯", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_naokawa", "lang": "ja", "text": "神原", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hyugashi", "lang": "ja", "text": "富高", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_minami_hyuga", "lang": "ja", "text": "岩脇", "kind": "old_title"}
@@ -1042,6 +1053,7 @@
 - {"entity_type": "node", "id": "n_mitakeguchi", "lang": "ja", "text": "御嵩", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_tsushima", "lang": "ja", "text": "新津島", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_machikata", "lang": "ja", "text": "兼平", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_kannonji", "lang": "ja", "text": "観音寺", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_yanaizu_meitetsu", "lang": "ja", "text": "西柳津", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_takehana", "lang": "ja", "text": "栄町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_hashimashiyakushomae", "lang": "ja", "text": "竹鼻", "kind": "old_title"}
@@ -2101,6 +2113,7 @@
 - {"entity_type": "node", "id": "n_sengen", "lang": "ja", "text": "碁盤坂", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kitahiyama", "lang": "ja", "text": "東瀬棚", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shin_totsukawa", "lang": "ja", "text": "中徳富", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_shin_totsukawa", "lang": "ja", "text": "新十津川", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_ishikari_numata", "lang": "ja", "text": "沼田", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_mikasa", "lang": "ja", "text": "幌内太", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_horonai_sumiyoshi", "lang": "ja", "text": "住吉", "kind": "old_title"}
@@ -2317,6 +2330,7 @@
 - {"entity_type": "node", "id": "n_idakiso", "lang": "ja", "text": "山東", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_idakiso", "lang": "ja", "text": "伊太祁曽", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_sando", "lang": "ja", "text": "山東永山", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_oikeyuen", "lang": "ja", "text": "大池遊園", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_yayoi_mizushima_rinkai", "lang": "ja", "text": "福田", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kumanishi", "lang": "ja", "text": "貞元", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_kibogaoka_kokomae", "lang": "ja", "text": "土手ノ内", "kind": "old_title"}
@@ -2427,6 +2441,7 @@
 - {"entity_type": "node", "id": "n_kita_ishiki", "lang": "ja", "text": "兵営前", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shin_seki", "lang": "ja", "text": "美濃関", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_shin_seki", "lang": "ja", "text": "新美濃関", "kind": "old_title"}
+- {"entity_type": "node", "id": "n_shin_seki", "lang": "ja", "text": "新関", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_mino_meitetsu", "lang": "ja", "text": "新美濃町", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_tozanguchi", "lang": "ja", "text": "生石口", "kind": "old_title"}
 - {"entity_type": "node", "id": "n_mitsuizosenjomae", "lang": "ja", "text": "玉", "kind": "old_title"}
