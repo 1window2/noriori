@@ -3616,11 +3616,14 @@ import glob as _glob
 _NK={(t_,i_,l_,li_ or None,f_ or None,u_ or None) for t_,i_,l_,li_,f_,u_ in n.execute('select entity_type,entity_id,lang,line_id,valid_from,valid_to from name')}
 _NK|={(t_,i_,l_,li_ or None,f_ or None,u_ or None) for t_,i_,l_,li_,f_,u_ in n.execute('select entity_type,entity_id,lang,line_id,valid_from,valid_to from name_route')}
 _HIDL229={r_[0] for r_ in m.execute("select id from line where rule_class='hidden'")}
+# 사유를 달고 뺀 열람 전용 ID(archive_lines.json drop·drop_stop·exclude: 이미 기록 노선·화물역·수록 밖)는 컴파일이 싣지 않는다. 그 원천 이름 행은
+# 감사의 대조용으로만 남으므로(tools/audit_ext.py dropped_ja) 손으로 고친 행도 이름 DB에 없는 것이 맞다 (12회차 2026-12-17: 드림랜드선·よみうりランド 한국어 외래어 통일)
+_AF229=OVR('archive_lines.json');_DROP229=set(_AF229.get('drop',{}))|set(_AF229.get('drop_stop',{}))|set(_AF229.get('exclude',{}))
 rows=[]
 for x_ in json.load(open(os.path.join(ROOT,'data','source','provenance','hand_rows.json'),encoding='utf-8'))['rows']:
     if x_['module']!='names' or x_['op'] not in ('add','replace') or x_.get('applied') is False:continue
     t_,i_,l_,li_,f_,u_=[v_ or None for v_ in x_['key'].split('|')]
-    if (t_=='node' and i_ not in pub) or (t_=='line' and i_ in _HIDL229):continue
+    if (t_=='node' and i_ not in pub) or (t_=='line' and i_ in _HIDL229) or (t_=='archive' and i_ in _DROP229):continue
     if (t_,i_,l_,li_,f_,u_) not in _NK:rows.append((i_,l_,li_,f_,u_,x_['origin']))
 put('K229 손 이름 행(시드 동결 때 흡수한 source_patch/names)이 이름 DB에 없음(쓰이지 않는 행, 확인 목록)',rows,60,'warn')
 # K230·K231 방위·新 머리 판정 표(data/overrides/en_prefix_split.json, 10회차 N06, 사용자 결정 2026-12-06). 머리 뒤가 지명인지는 기계 조건으로 정하지 않고

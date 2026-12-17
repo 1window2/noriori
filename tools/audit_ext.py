@@ -648,6 +648,8 @@ def renames(lines_):
             a,b=p.group(1),p.group(2)
             # 「X駅からY駅まで」는 구간이지 개칭이 아니다 (知立 1959 「重原駅から知立駅までの新線開業」, 2026-11-14)
             if t[p.end():p.end()+2]=='まで' or t[p.end(2):p.end(2)+4].lstrip('駅停留場所').startswith('まで'):continue
+            # 「富山駅北停留場を富山駅停留場に統合」은 개칭이 아니라 합침이다 (12회차 2026-12-17)
+            if re.match(r'(?:停留場|停留所|駅)?(?:に|へ)?統合',t[p.end():]):continue
             a=re.sub(r'^.*(?:駅が|駅は|駅も|、)','',a)
             # 조사로 시작하거나(が当) 조사·지시어가 섞인 6자 넘는 구절(駅周辺の地区名·用地取得の手間·隣駅の上久里)은 이름이 아니다 (3회차 근거 조사 2026-11-13)
             frag_=lambda z:bool(re.match(r'^[のがでをにはもとへや]',z) or re.search(r'この|ほか|こと|ような|など',z) or (len(z)>=6 and re.search(r'[のがでをにはも](?=.)',z) and re.search(r'[ぁ-ん]{1}',z)))
@@ -659,7 +661,9 @@ def judge(d,a,b,cands,src):
     if not cands:return
     # 역 문서 연혁에 다른 역(이웃 역·같은 도시 역)의 개칭이 섞여 있으면(宇治駅 문서의 八幡市→石清水八幡宮) 그 문서 역의 개칭이 아니다
     if not any(nz(x)==nz(b) for i in cands for x,*_ in ALLJA[i]):return
-    hit=[(i,x,vt) for i in cands for x,li,vf,vt in ALLJA[i] if nz(x)==nz(a)]
+    # 「JR佐貫」 같은 회사 머리·「・」에서 잘린 이름(ルイス・C.ティファニー庭園美術館前의 「C.ティファニー…」)은 그 이름 끝과 견준다 (12회차 2026-12-17)
+    a_=nz(re.sub(r'^JR','',unicodedata.normalize('NFKC',a)))
+    hit=[(i,x,vt) for i in cands for x,li,vf,vt in ALLJA[i] if nz(x)==nz(a) or nz(x)==a_ or (len(a_)>=4 and nz(x).endswith(a_))]
     # 2 km 안의 다른 노드가 그 옛 이름을 기간 있는 행으로 가지면 이웃 역(이전 전 자리·나눈 노드)의 개칭이다 (3회차 근거 조사 2026-11-13)
     def _near_(i):
         p=pos.get(i)
@@ -675,11 +679,20 @@ for t,e in W.items():
     cur=nz(re.sub(r'\s*[（(].*$','',e.get('title') or t))
     # 같은 이름 역이 여럿이면 그중 하나라도 옛 이름을 가지면 통과로 본다
     for d,a,b in renames(h):judge(d,a,b,set(NAMEN.get(cur,())),t)
-for l,d_ in LDOC.items():
+# 노선 이름 끝 「本線」 앞이 노선 문서 제목인 것(富山地方鉄道富山軌道線本線 → 富山地方鉄道富山軌道線)은 위 노선 문서 대응(LDOC, 노선도 대조에 씀)에 넣지 않고
+# 年表 개칭 대조에만 쓴다. 그 노선 年表의 「木町停留場を荒町停留場に」를 놓쳤다 (12회차 2차 동결 독립 감사 1회차 전수 스캔 2026-12-17)
+_LDOC_RN=dict(LDOC)
+for l in line_routes:
+    if l in LDOC:continue
+    for t in [SRC.get(l,{}).get('name_ja')]+ja['line',l]:
+        t2=re.sub(r'本線$','',t or '')
+        if t2!=(t or '') and t2.endswith('線') and (d_:=doc(t2)) and d_.get('wikitext'):_LDOC_RN[l]=d_;break
+for l,d_ in _LDOC_RN.items():
     wt=d_.get('wikitext') or ''
     seg=re.split(r'\n==+\s*(?:歴史|沿革|年表)\s*==+\n',wt)
     if len(seg)<2:continue
-    body=re.split(r'\n==[^=]',seg[1])[0]
+    # 「== 歴史 ==」 뒤에 「== 年表 ==」가 따로 있는 문서는 두 절을 다 읽는다(전에는 첫 절만 읽어 富山軌道線 年表를 놓쳤다)
+    body='\n'.join(re.split(r'\n==[^=]',x)[0] for x in seg[1:])
     nm2n=nmap(l)
     for d,a,b in renames(body.split('\n')):
         x=nm2n.get(nz(b))
@@ -767,6 +780,102 @@ for (i,li,t_),v in _nr.items():
 put('K11e 위키 年表 개칭의 옛 이름이 노드 이름에 없음',sorted(set(miss_old)),60,lvl='err')
 put('K11f 옛 이름 끝 날짜가 해 범위인데 위키 年表에 정확한 날이 있음',sorted(set(bad_date)),60,lvl='warn')
 put('X40 같은 노드·같은 노선 한정·같은 글자 이름 행이 이어 붙음(앞 행 끝 = 뒤 행 시작)',k40,40,lvl='warn')
+# K11h 역 문서 연혁의 연쇄 개칭: 「X」の名称で開業 → 「Y」に改称 → … 처럼 옛 이름이 앞 줄에만 있는 개칭(札幌市電 1950-03-24 일제 개칭)과
+# 인용부로 둘러싼 개칭(「香枦園駅」から「香櫨園駅」に)·이체자 개칭(枦→櫨: 정규화 표 VARIANTS 밖이라 다른 글자)을 읽어, 1950-01-01 뒤까지 쓰인 옛 이름이
+# 그 노드의 이름 행·옛 표기 별칭에 글자 그대로 있는지 본다. K11e는 한 줄 안의 「AをBに」 짝만 읽고 제목 끝 「停留場」을 떼지 않아 이 둘을 놓쳤다
+# (12회차 2차 동결 독립 감사 1회차 F1·F2 2026-12-17). 같은 날에 DB가 다른 이름 행을 끝내면(그 이름으로 조사해 둔 것) 이체자 짝일 때만 센다
+def _rw(s):
+    """글자 그대로 견줌: NFKC·괄호 부기·끝 「駅·停留場」·빈칸만 뗀다. 이체자는 가르지 않는다(香枦園 ≠ 香櫨園)"""
+    s=unicodedata.normalize('NFKC',s or '');s=re.sub(r'[〈<(（].*?[〉>)）]','',s).replace('【旧】','').replace(' ','').replace('　','')
+    return re.sub(r'(?:仮)?(?:駅|停留場|停留所|電停)$','',s).replace('通り','通')
+def _variant_pair(a,b):
+    """같은 길이에 한자 한두 글자만 다른 짝(香枦園·香櫨園, 東塩竈·東塩釜)"""
+    d_=[(x,y) for x,y in zip(a,b) if x!=y]
+    return len(a)==len(b) and 0<len(d_)<=2 and all('㐀'<=x<='鿿' and '㐀'<=y<='鿿' for x,y in d_)
+_CURN=collections.defaultdict(set)
+for i,v in ALLJA.items():
+    for x,li,vf,vt in v:
+        if vt is None and li is None:_CURN[nz(x)].add(i)
+_QN=r'[「『]([^「」『』\s]{1,24}?)(?:駅|停留場|停留所)?[」』]'
+_UN=r'([^\s、。「」『』（）()・：:のにがはでとを]{2,12}?)(?:仮)?(?:駅|停留場|停留所)(?:[（(][ぁ-ゖー]+[）)])?'
+_HOPEN=(re.compile(_QN+r'の(?:名称|駅名|停留場名)で(?:停留場|駅)?(?:開業|開設)'),re.compile(r'(?:^|[\s：:、のに])'+_UN+r'として(?:新設|改めて|再)?(?:開業|開設|営業再開)'))
+_HREN2=(re.compile(_QN+r'(?:から|より)'+_QN+r'(?:に|へ)(?:再)?(?:改称|改名|名称変更|変更)'),re.compile(r'^(?:駅名を)?'+_UN+r'を'+_UN+r'(?:に|へ)(?:再)?(?:改称|改名)'))
+_HREN1=(re.compile(_QN+r'(?:に|へ)(?:再)?(?:改称|改名|名称変更)'),re.compile(r'(?:^|^駅名を|同時に|、|伴い|により)'+_UN+r'(?:に|へ|と)(?:再)?(?:改称|改名|名称を変更|駅名を変更)'),
+        re.compile(_QN+r'の(?:名称|駅名|停留場名)で(?:停留場|駅)?(?:再|再々)(?:開業|開設)'),re.compile(r'(?:^|[\s：:、のに])'+_UN+r'として(?:改めて|再)(?:開業|開設)|(?:^|[\s：:、のに])'+_UN+r'として営業再開'))
+# 역이 아닌 것의 개칭(노선·자동차선·부역명·화물역·신호장·주소)
+_HSKIP=re.compile(r'自動車線|バス|副駅名|貨物駅|信号場|信号所|停留所名|愛称|路線名|線名|オフレール|町名|地名|所在地|住所|快速|急行|準急|特急|種別|列車')
+_HNOT=re.compile(r'^(?:終着|終点|起点|途中|当|仮|現在|同|新|旅客)$|線$')
+_HDT=re.compile(r'^\s*(\d{4})年(?:\s*[（(][^）)]*[）)])?\s*(?:(\d{1,2})月(?:\s*(\d{1,2})日)?)?')
+def _hcl(x):return re.sub(r'^.*(?:伴い|により|より|合わせて|あわせて)','',x)
+_HFOREIGN=re.compile(r'苗栗|新竹|台北|臺|台湾|慶尚|京畿|全羅|忠清|江原道|光州|釜山|仁川|ソウル|特別市|広域市|満洲|満州|樺太|朝鮮|中華')
+k11h=[];_seen_t=set()
+for t,e in W.items():
+    h=e.get('hist') or [];tt=e.get('title') or t
+    if not h or tt in _seen_t:continue
+    _seen_t.add(tt)
+    # 나라 밖 같은 이름 역 문서(苗栗県 大山·慶尚北道 花山·京畿道 富川)
+    if _HFOREIGN.search(tt+' '.join(b.get('addr') or '' for b in e.get('blocks') or [])):continue
+    cands=_CURN.get(nz(re.sub(r'(?:停留場|停留所|電停)$','',re.sub(r'\s*[（(].*$','',tt))),set())
+    if not cands:continue
+    have={_rw(x) for i in cands for x,*_ in ALLJA[i]}|{_rw(x) for i in cands for x in OLDT[i]}
+    seq=[]
+    for l_ in h:
+        l_=re.sub(r"'''?",'',l_);m_=_HDT.match(l_)
+        if not m_:
+            # 해가 없는 줄(「4月1日：…関急御所駅と改称」)의 개칭은 날을 몰라 앞 이름의 끝을 모르는 것으로 둔다
+            if re.search('改称|改名|開業|名称を変更|駅名を変更',l_):seq.append((None,None,None,False))
+            continue
+        d=wdate(m_)
+        # 「1950年以前」「…頃」처럼 위 끝만 적힌 줄은 날을 모른다
+        if re.match(r'\s*(?:以前|まで|頃|ごろ|ころ)',l_[m_.end():m_.end()+6]):d=None
+        for body in l_[m_.end():].split('。'):
+            body=re.sub(r'^[\s：:\-－–—]+','',body)
+            if not body or _HSKIP.search(body):continue
+            ev=None
+            for P_ in _HREN2:
+                p=P_.search(body)
+                if p and _rw(p.group(2)) in have:ev=(d,_rw(_hcl(p.group(1))),_rw(p.group(2)),True);break
+            if not ev:
+                for P_ in _HREN1:
+                    p=P_.search(body)
+                    if not p:continue
+                    # 「大学が「崇城大学」に改称」처럼 다른 주어의 개칭
+                    if P_ is _HREN1[0] and re.search(r'(?<![駅場])[がは]$',body[:p.start()]):continue
+                    y_=_rw(_hcl(next(g for g in p.groups() if g)))
+                    if _HNOT.search(y_):continue
+                    # 인용부 없는 새 이름이 그 노드 이름에 없으면 무엇의 개칭인지 몰라 앞 이름의 끝만 남긴다
+                    q_=P_ is _HREN1[0] or P_ is _HREN1[2]
+                    ev=(d,None,y_ if (q_ or y_ in have) else None,q_ or y_ in have);break
+            # 연혁 첫 줄의 개업 이름. 인용부가 없으면 약한 근거라 다음 이름이 그 노드 이름일 때만 센다
+            if not ev and not seq:
+                for P_ in _HOPEN:
+                    p=P_.search(body)
+                    if p and not _HNOT.search(_rw(_hcl(p.group(1)))):ev=(None,None,_rw(_hcl(p.group(1))),P_ is _HOPEN[0]);break
+            if not ev and re.search('改称|改名|名称を変更|駅名を変更',body):ev=(d,None,None,False)
+            if ev:seq.append(ev)
+    nm_=[]
+    for d,a,b,st_ in seq:
+        if a:
+            if nm_ and nm_[-1][0]==a:nm_[-1][2]=True
+            else:nm_.append([a,None,True])
+        nm_.append([b,d,st_])
+    for (x,_,sx),(y,d,sy) in zip(nm_,nm_[1:]):
+        if not x or not d or x==y or lohi(d)[1]<=FLOOR or not (sx or (y and sy)):continue
+        if x in have or any(z.endswith(x) or (len(z)>=2 and x.endswith(z)) for z in have):continue
+        # 1950-01-01부터 그 날까지 영업하지 않은 역(1950년 뒤 재개업 앞 이름: 山鼻19条 一中裏·通町筋 手取本町)의 옛 이름은 화면에 나오지 않는다.
+        # 같은 이름 문서에 노드가 여럿이면 하나라도 그러면 넘긴다
+        if any(not any(p_ and p_[0]<lohi(d)[0] and p_[3]>FLOOR for p_ in SPN.get(i,())) for i in cands):continue
+        # 사람이 그 노드 옛 이름이 아니라고 뺀 값(old_names_fix null: 이전한 옛 자리 노드가 가짐)
+        if any(_ONF.get(i+'|'+x,0) is None for i in cands):continue
+        # 이전 전 옛 자리 노드(node_move)나 3 km 안의 닫힌 옛 자리 노드(지금 이름 그대로 문 닫음: 上小田井의 平田橋)가 그 이름을 가짐.
+        # 같은 이름이 다른 때 이웃 정류장에 붙은 것(札幌市電 南16条: 西線16条 → 静修学園前)은 넘기지 않는다
+        if any(frozenset((i,j)) in MOVED or (pos.get(i) and pos.get(j) and hav(pos[i],pos[j])<3 and any(_rw(z)==x and vt is None for z,li,vf,vt in ALLJA[j])
+               and all(p_ and p_[3]<=lohi(d)[1] for p_ in SPN.get(j,()))) for i in cands for j in NAMEN.get(nz(x),()) if j not in cands):continue
+        # 그 날 끝나는 다른 이름 행이 이미 있으면 조사해 둔 표기다(弁天·弁天町). 이체자 짝(香枦園·香櫨園)만 센다
+        ends=[_rw(z) for i in cands for z,li,vf,vt in ALLJA[i] if vt and lohi(vt)[0]<=lohi(d)[1] and lohi(d)[0]<=lohi(vt)[1]]
+        if ends and not any(_variant_pair(x,z) for z in ends):continue
+        k11h.append((tt,d,x,y,tuple(sorted(cands)[:2])))
+put('K11h 역 문서 연혁의 연쇄·인용부·이체자 개칭에서 1950년 뒤까지 쓰인 옛 이름이 노드 이름·옛 표기 별칭에 없음',sorted(set(k11h)),60,lvl='err')
 # 역 문서 연혁의 「信号場に変更」 뒤에도 정차 / 신호장 노드인데 역 문서에 역 개업이 있음
 sig=[];sig2=[]
 NK=dict(m.execute('select id,kind from node').fetchall())
