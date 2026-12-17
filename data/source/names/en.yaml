@@ -2899,7 +2899,7 @@
 - {"entity_type": "route", "id": "r_nagoya_minato_line", "lang": "ko", "text": "산노 신호장~나고야큐조세이몬마에", "source": "rule"}
 - {"entity_type": "route", "id": "r_nagoya_minato_line", "lang": "en", "text": "Sanno Signal~Nagoyakyujōseimonmae", "source": "rule"}
 - {"entity_type": "route", "id": "r_hakata_rinko_line", "lang": "ja", "text": "香椎～福岡ボート前", "source": "rule"}
-- {"entity_type": "route", "id": "r_hakata_rinko_line", "lang": "ko", "text": "카시~후쿠오카보토마에", "source": "rule"}
+- {"entity_type": "route", "id": "r_hakata_rinko_line", "lang": "ko", "text": "카시~후쿠오카보트마에", "source": "rule"}
 - {"entity_type": "route", "id": "r_hakata_rinko_line", "lang": "en", "text": "Kashii~Fukuoka Boat-mae", "source": "rule"}
 - {"entity_type": "route", "id": "r_oji_keiben_railway", "lang": "ja", "text": "苫小牧～第四発電所", "source": "rule"}
 - {"entity_type": "route", "id": "r_oji_keiben_railway", "lang": "ko", "text": "토마코마이~다이욘하츠덴쇼", "source": "rule"}

@@ -859,7 +859,8 @@
 - {"date": "1993-09-11", "type": "close", "line": "l_shima_line", "edges": ["n_shiraki..n_gochi"], "reason": "abolished", "source": "wikipedia", "legal_abolition": "1993-09-11", "route": "r_shima_line_shiraki_gochi"}
 - {"date": "1969-12-15", "type": "open", "operator": "o_kintetsu_railway", "line": "l_toba_line", "edges": ["n_ujiyamada..n_isuzugawa"], "source": "noritsubushi"}
 - {"date": "1970-03-01", "type": "open", "operator": "o_kintetsu_railway", "line": "l_toba_line", "edges": ["n_isuzugawa..n_toba_kintetsu"], "source": "noritsubushi"}
-- {"date": "1918-08-29", "type": "open", "operator": "o_kintetsu_railway", "line": "l_ikoma_cable_line", "edges": ["n_torii_mae..n_ikoma_sanjo"], "source": "noritsubushi"}
+- {"date": "1918-08-29", "type": "open", "operator": "o_kintetsu_railway", "line": "l_ikoma_cable_line", "edges": ["n_torii_mae..n_hozanji"], "source": "noritsubushi"}
+- {"date": "1929-03-27", "type": "open", "operator": "o_kintetsu_railway", "line": "l_ikoma_cable_line", "edges": ["n_hozanji..n_ikoma_sanjo"], "source": "wikipedia"}
 - {"date": "1929-03-27", "type": "open_stop", "route": "r_ikoma_cable_line", "node": "n_umeyashiki_kintetsu", "source": "wikipedia"}
 - {"date": "1929-03-27", "type": "open_stop", "route": "r_ikoma_cable_line", "node": "n_kasumigaoka_kintetsu", "source": "wikipedia"}
 - {"date": "1929-03-27", "type": "open_stop", "route": "r_ikoma_cable_line", "node": "n_ikoma_sanjo", "source": "wikipedia"}

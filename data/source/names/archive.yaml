@@ -2019,7 +2019,7 @@
 - {"entity_type": "archive", "id": "a_kokurazamae", "lang": "ko", "text": "코쿠라자마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_kokurazamae", "lang": "en", "text": "Kokuraza-mae", "source": "rule"}
 - {"entity_type": "archive", "id": "a_sougouguraundomae", "lang": "ja", "text": "総合グラウンド前", "kana": "そうごうぐらうんどまえ", "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_sougouguraundomae", "lang": "ko", "text": "소고구라운도마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_sougouguraundomae", "lang": "ko", "text": "소고그라운드마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_sougouguraundomae", "lang": "en", "text": "Sogoguraundo-mae", "source": "rule"}
 - {"entity_type": "archive", "id": "a_kimachidoori", "lang": "ja", "text": "木町通", "kana": "きまちどおり", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_kimachidoori", "lang": "ko", "text": "키마치도리", "source": "rule", "checked": "2026-11-20"}
@@ -3522,7 +3522,7 @@
 - {"entity_type": "archive", "id": "a_oiage", "lang": "ko", "text": "오이아게", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_oiage", "lang": "en", "text": "Oiage", "source": "rule"}
 - {"entity_type": "archive", "id": "a_kyanpukamae", "lang": "ja", "text": "キャンプカー前", "kana": "きゃんぷかーまえ", "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_kyanpukamae", "lang": "ko", "text": "캰푸카마에", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_kyanpukamae", "lang": "ko", "text": "캠프카마에", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_kyanpukamae", "lang": "en", "text": "Kyampuka-mae", "source": "rule"}
 - {"entity_type": "archive", "id": "a_oosakai", "lang": "ja", "text": "大境", "kana": "おおさかい", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_oosakai", "lang": "ko", "text": "오사카이", "source": "rule", "checked": "2026-11-20"}
@@ -3879,7 +3879,7 @@
 - {"entity_type": "archive", "id": "a_odakyumukogaokayuen_monorail", "lang": "ko", "text": "오다큐무코가오카유엔모노레일선", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_odakyumukogaokayuen_monorail", "lang": "en", "text": "Odakyumukogaokayuen Monorail", "source": "rule"}
 - {"entity_type": "archive", "id": "a_dorimukaihatsudorimurando_line", "lang": "ja", "text": "ドリーム開発ドリームランド線", "kana": "どりーむかいはつどりーむらんどせん", "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_dorimukaihatsudorimurando_line", "lang": "ko", "text": "도리무 개발 도리무란도선", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_dorimukaihatsudorimurando_line", "lang": "ko", "text": "드림 개발 드림랜드선", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_dorimukaihatsudorimurando_line", "lang": "en", "text": "Dorimukaihatsudorimurando Line", "source": "rule"}
 - {"entity_type": "archive", "id": "a_kubiki_railway_line", "lang": "ja", "text": "頸城鉄道線", "kana": "くびきてつどうせん", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_kubiki_railway_line", "lang": "ko", "text": "쿠비키 철도선", "source": "rule", "checked": "2026-11-20"}
@@ -4113,7 +4113,7 @@
 - {"entity_type": "archive", "id": "a_misono_line", "lang": "ko", "text": "미소노선", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_misono_line", "lang": "en", "text": "Misono Line", "source": "rule"}
 - {"entity_type": "archive", "id": "a_yomiurirando_monorail", "lang": "ja", "text": "よみうりランドモノレール", "kana": "よみうりらんどものれーる", "source": "wikipedia"}
-- {"entity_type": "archive", "id": "a_yomiurirando_monorail", "lang": "ko", "text": "요미우리란도모노레루", "source": "rule", "checked": "2026-11-20"}
+- {"entity_type": "archive", "id": "a_yomiurirando_monorail", "lang": "ko", "text": "요미우리랜드모노레일", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "archive", "id": "a_yomiurirando_monorail", "lang": "en", "text": "Yomiurirando Monorail", "source": "rule"}
 - {"entity_type": "archive", "id": "a_keage_line", "lang": "ja", "text": "蹴上線", "kana": "けあげせん", "source": "wikipedia"}
 - {"entity_type": "archive", "id": "a_keage_line", "lang": "ko", "text": "케아게선", "source": "rule", "checked": "2026-11-20"}
