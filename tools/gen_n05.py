@@ -247,9 +247,12 @@ def jd(s):
 def history(rec):
     """연혁 줄: (날짜, 종류 open/close, 구간 끝 역 이름 집합 또는 None=전선). 「** 9月7日」처럼 해가 윗줄에 있는 줄도 읽는다"""
     o=[];year=None
-    for line in (rec.get('wikitext') or '').split('\n'):
+    text=re.sub(r'<!--.*?--!?>','',rec.get('wikitext') or '',flags=re.S)
+    text=re.sub(r'<ref[^>]*/>','',text,flags=re.I)
+    text=re.sub(r'<ref\b[^>]*>.*?</ref\s*>','',text,flags=re.S|re.I)
+    for line in text.split('\n'):
         if not line.startswith('*'):continue
-        x=re.sub(r'<ref[^>]*/>|<ref.*?</ref>|\{\{.*?\}\}|<!--.*?-->','',line)
+        x=re.sub(r'\{\{.*?\}\}','',line)
         x=re.sub(r'\[\[(?:[^\]|]*\|)?([^\]]*)\]\]',r'\1',x)
         m=re.match(r'^\*\s*(\d{4})年',x)
         if m:year=m.group(1)
