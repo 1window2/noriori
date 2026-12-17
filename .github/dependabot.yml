@@ -1,12 +1,11 @@
-# Weekly dependency update pull requests. Each ecosystem's updates come as one grouped pull request.
+# Quarterly dependency update pull requests. Each ecosystem's updates come as one grouped pull request.
 # Actions are pinned to commit hashes with the version in a trailing comment; Dependabot updates both.
 version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
-      day: monday
+      interval: quarterly
     open-pull-requests-limit: 5
     groups:
       actions:
@@ -20,8 +19,7 @@ updates:
       - /packages/noriori_core
       - /packages/noriori_store
     schedule:
-      interval: weekly
-      day: monday
+      interval: quarterly
     open-pull-requests-limit: 5
     groups:
       pub:
@@ -30,8 +28,7 @@ updates:
   - package-ecosystem: gradle
     directory: /apps/noriori/android
     schedule:
-      interval: weekly
-      day: monday
+      interval: quarterly
     open-pull-requests-limit: 5
     groups:
       gradle:
