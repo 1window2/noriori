@@ -100,7 +100,8 @@ def extract(path,minicons=30,root=None):
                 return re.sub(r'\s+',' ',text(td)).strip()
             txt=[x for x in (tdtext(td) for td in tds) if x]
             km='';tx=' '.join(txt)
-            m=re.match(r'^((?:\(?[\d]+\.[\d]+\)?\s*)+)(.*)$',tx)
+            # 숫자 열이 공백으로 구분되게 하여 중첩 수량자 역추적(ReDoS)을 막는다
+            m=re.match(r'^(\(?[0-9]+\.[0-9]+\)?(?:\s+\(?[0-9]+\.[0-9]+\)?)*)\s*(.*)$',tx)
             if m:
                 km=m.group(1).strip();tx=m.group(2).strip()
             ln=[x for td in tds if not imgs(td) or len(tds)==1 for x in links(td)]
