@@ -4,7 +4,7 @@
 
 - **회차 색인**: 아래 표. 회차마다 날짜·머지 커밋·판·범위만 적는다. 회차 문서의 원문(마무리 글, 결정 목록, 할 일 표)은 git 기록에 있다.
 - **주제별 결정**: [decisions/](decisions/)에 주제마다 지금 결정 하나씩(규칙 한 줄, 결정 날짜, 처음 정한 회차, 근거 포인터)만 둔다. 뒤 결정이 대신한 앞 결정은 「대신함」 한 줄로만 남긴다.
-- **지금 남은 목록**: [audit9-open.csv](audit9-open.csv)(1~10-2회차 지적을 모은 하나, 이름은 그대로 둠)와 진행 중인 [audit12-plan.md](audit12-plan.md). 할 일의 입구는 [docs/TODO.md](../TODO.md).
+- **지금 남은 목록**: [audit9-open.csv](audit9-open.csv)(1~10-2회차 지적을 모은 하나, 이름은 그대로 둠). 마지막 회차 기록은 [audit12-plan.md](audit12-plan.md)(2차 동결 달성). 할 일의 입구는 [docs/TODO.md](../TODO.md).
 - **지운 보정 행**: [removed-override-rows.md](removed-override-rows.md)(묶음마다 규칙 한 줄, 커밋, 건수).
 - **원자료**: 조사 원자료(행마다 해 본 경로, 받은 그림·스니펫, 판독 기록)는 저장소 밖 연구 원자료에 있다. 회차별 폴더는 「연구 원자료 audit<n>/」(1회차 audit1, 4회차 audit4r, 9-2회차 audit9-2, 10-2회차 audit10-2)이고, 3차 조사·근거 탐색은 `r3/`·`r4_evidence/`다(읽는 법은 [evidence-2026-11/README.md](evidence-2026-11/README.md)).
 - **그대로 두는 파일**: 보정 행의 근거 칸·코드·시험이 파일 이름이나 줄·절 번호로 가리키는 설계·근거 문서와 JSON은 이름·위치·내용을 바꾸지 않는다(`km-jnr-3sec-2026-11-06.json`·`override-evidence-archive.json`·`regression-cases-archive.json`·`kana-evidence-archive.json`은 도구가 읽거나 쓴다).
@@ -26,4 +26,4 @@
 | 10회차 | 2026-12-04~07 | ff5c649f(2026-12-07) | 2026-12-04.14 | 스키마·구조 갈아엎기(기간 표현 통일, 공개 ID 내부 키, 생성기 구조, compile.py 나누기, 팩 계약), 미룬 리스크·하자·결정 전부, 이어달리기 조사. 진행 기록 [audit10-plan.md](audit10-plan.md), 스키마 [audit10-schema-design.md](audit10-schema-design.md). 원자료 audit10/ |
 | 10-2회차 | 2026-12-07~13 | 8621de85(2026-12-13) | 2026-12-04.17 | 10회차에서 넘긴 것: 현행 역 읽기 근거 칸, 공식 영어, 화면 하자 F1~F8, 저장소 정리. 계획 [audit10-2-plan.md](audit10-2-plan.md). 원자료 audit10-2/ |
 | 11회차 | 2026-12-14~15 | d568fec5(#11), 7d86d01f(#12), a449ff45(#14), b95fb375(#15) | 2026-12-04.30(v0.1.0) | 지도 모양 고르기·일본 밖 가림, JR·그 밖 색 나누기와 범례, 전국 국토지리원 RailCL 선형, 나무위키 제목, **1차 동결(현행)** 달성. 계획 [audit11-plan.md](audit11-plan.md) |
-| 12회차 | 2026-12-15~ | 진행 중(`audit12`) | — | 현행 선형 잔여 마감·영구 감사 2종, 옛 798행 원자료 수집·폐선 선형·**2차 동결**(시드·ID 잠금·redirect), 앱 기능(CSV·S9·P1·smoke), 보안 마감. 계획 [audit12-plan.md](audit12-plan.md) |
+| 12회차 | 2026-12-15~17 | `audit12` `911fdd8f`(머지 전) | 2026-12-16 | 현행 선형 잔여 마감·영구 감사, 옛 구간 원자료 대조·폐선 선형, 시드 동결·`ids.lock`·redirect, 앱 기능(CSV·S9·P1), 보안 마감, **2차 동결(완전 동결)** 달성(독립 전수 감사 2연속 0건). 기록 [audit12-plan.md](audit12-plan.md) |
