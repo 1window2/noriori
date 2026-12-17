@@ -3685,27 +3685,63 @@
   },
   {
    "line": "l_iizakato_line",
+   "from_node": "n_fukushima_ekimae",
+   "to_node": "n_yunomachi",
    "gauge": 762,
    "system": "tram",
    "valid_from": null,
-   "valid_to": "1926-11-06",
+   "valid_to": "1926-04-06",
    "evidence": [
     "ja.wikipedia 福島交通飯坂東線 oldid=109650637 https://ja.wikipedia.org/w/index.php?oldid=109650637 「軌間：1,067 mm（電化以前は762 mm）」(medium)",
-    "鉄道省監督局『地方鉄道及軌道一覧 昭和12年4月1日現在』(NDL インターネット公開, pid 1186026) コマ97 https://dl.ndl.go.jp/pid/1186026/1/97 「福島電氣鐵道 開業線 動力 電氣 軌間 1.067(福島–長岡·長岡–保原·保原–梁川·保原–掛田·伊達驛前)」(high)"
+    "鉄道省監督局『地方鉄道及軌道一覧 昭和12年4月1日現在』(NDL インターネット公開, pid 1186026) コマ97 https://dl.ndl.go.jp/pid/1186026/1/97 「福島電氣鐵道 開業線 動力 電氣 軌間 1.067(福島–長岡·長岡–保原·保原–梁川·保原–掛田·伊達驛前)」(high)",
+    "ja.wikipedia 福島交通飯坂東線 oldid=109650637 https://ja.wikipedia.org/w/index.php?oldid=109650637 「4月には先ず、福島駅前 - 長岡 - 湯野町間が完成…同年12月までに対象全区間…改軌」(medium)"
    ],
-   "why": "信達軌道 762 mm 蒸気"
+   "why": "信達軌道 762 mm 蒸気 (구간: 福島駅前–湯野町)"
   },
   {
    "line": "l_iizakato_line",
+   "from_node": "n_fukushima_ekimae",
+   "to_node": "n_yunomachi",
    "gauge": 1067,
    "system": "tram",
    "valid_from": "1926-04-06",
    "valid_to": "1971-04-12",
    "evidence": [
     "ja.wikipedia 福島交通飯坂東線 oldid=109650637 https://ja.wikipedia.org/w/index.php?oldid=109650637 「軌間：1,067 mm（電化以前は762 mm）」(medium)",
-    "鉄道省監督局『地方鉄道及軌道一覧 昭和12年4月1日現在』(NDL インターネット公開, pid 1186026) コマ97 https://dl.ndl.go.jp/pid/1186026/1/97 「福島電氣鐵道 開業線 動力 電氣 軌間 1.067(福島–長岡·長岡–保原·保原–梁川·保原–掛田·伊達驛前)」(high)"
+    "鉄道省監督局『地方鉄道及軌道一覧 昭和12年4月1日現在』(NDL インターネット公開, pid 1186026) コマ97 https://dl.ndl.go.jp/pid/1186026/1/97 「福島電氣鐵道 開業線 動力 電氣 軌間 1.067(福島–長岡·長岡–保原·保原–梁川·保原–掛田·伊達驛前)」(high)",
+    "ja.wikipedia 福島交通飯坂東線 oldid=109650637 https://ja.wikipedia.org/w/index.php?oldid=109650637 「4月には先ず、福島駅前 - 長岡 - 湯野町間が完成…同年12月までに対象全区間…改軌」(medium)"
    ],
-   "why": "1926-04-06 福島駅前–長岡–湯野町 改軌·電化"
+   "why": "1926-04-06 福島駅前–長岡–湯野町 改軌·電化 (구간: 福島駅前–湯野町)"
+  },
+  {
+   "line": "l_iizakato_line",
+   "from_node": "n_seikogakuimmae",
+   "to_node": "n_date_ekimae",
+   "gauge": 762,
+   "system": "tram",
+   "valid_from": null,
+   "valid_to": "1926-11-06",
+   "evidence": [
+    "ja.wikipedia 福島交通飯坂東線 oldid=109650637 https://ja.wikipedia.org/w/index.php?oldid=109650637 「軌間：1,067 mm（電化以前は762 mm）」(medium)",
+    "鉄道省監督局『地方鉄道及軌道一覧 昭和12年4月1日現在』(NDL インターネット公開, pid 1186026) コマ97 https://dl.ndl.go.jp/pid/1186026/1/97 「福島電氣鐵道 開業線 動力 電氣 軌間 1.067(福島–長岡·長岡–保原·保原–梁川·保原–掛田·伊達驛前)」(high)",
+    "ja.wikipedia 福島交通飯坂東線 oldid=109650637 https://ja.wikipedia.org/w/index.php?oldid=109650637 「4月には先ず、福島駅前 - 長岡 - 湯野町間が完成…同年12月までに対象全区間…改軌」(medium)"
+   ],
+   "why": "信達軌道 762 mm 蒸気, 나머지 구간은 1926년 안에 改軌 (구간: 聖光学院前–伊達駅前)"
+  },
+  {
+   "line": "l_iizakato_line",
+   "from_node": "n_seikogakuimmae",
+   "to_node": "n_date_ekimae",
+   "gauge": 1067,
+   "system": "tram",
+   "valid_from": "1926-11-06",
+   "valid_to": "1967-09-16",
+   "evidence": [
+    "ja.wikipedia 福島交通飯坂東線 oldid=109650637 https://ja.wikipedia.org/w/index.php?oldid=109650637 「軌間：1,067 mm（電化以前は762 mm）」(medium)",
+    "鉄道省監督局『地方鉄道及軌道一覧 昭和12年4月1日現在』(NDL インターネット公開, pid 1186026) コマ97 https://dl.ndl.go.jp/pid/1186026/1/97 「福島電氣鐵道 開業線 動力 電氣 軌間 1.067(福島–長岡·長岡–保原·保原–梁川·保原–掛田·伊達驛前)」(high)",
+    "ja.wikipedia 福島交通飯坂東線 oldid=109650637 https://ja.wikipedia.org/w/index.php?oldid=109650637 「4月には先ず、福島駅前 - 長岡 - 湯野町間が完成…同年12月までに対象全区間…改軌」(medium)"
+   ],
+   "why": "1926-11-06 長岡–伊達駅前 改軌·電化 (구간: 聖光学院前–伊達駅前)"
   },
   {
    "line": "l_ikaho_line",

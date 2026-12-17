@@ -292,6 +292,7 @@ final class NetworkData {
     this.seasonRules = const [],
     this.kmPeriods = const [],
     this.carryoverStops = const {},
+    this.redirects = const [],
     this.floorDate = defaultFloorDate,
     this.asOf,
   });
@@ -353,6 +354,74 @@ final class NetworkData {
   /// 승계 켬일 때 계통에서 정차역으로 보이는 국철 시대 폐역 (`route_stop_carryover`, DESIGN §2.9 E). 계통 → 순번 → 정차 기간.
   /// 기록 화면(PackReader.carryoverStops)과 노선 상세(lineDiagram)가 같은 행을 쓴다 (10-2회차 D4)
   final Map<String, Map<int, NetPeriod>> carryoverStops;
+
+  /// 동결 뒤 은퇴한 공개·기록 ID의 redirect (`id_redirect`, DESIGN §2.10). 기록을 해석할 때만 적용하고 저장된 원본은 고치지 않는다.
+  final List<NetRedirect> redirects;
+}
+
+/// redirect 종류 (DESIGN §2.10 「redirect 규칙」).
+enum RedirectMode {
+  /// 1:1 정정. 새 ID로 옮겨 읽는다.
+  redirect('redirect'),
+
+  /// 1:N 분리. 어느 쪽인지 기록만으로 풀 수 없어 사용자의 답을 기다린다(`needs_input`).
+  split('split'),
+
+  /// 대상 없는 삭제(잘못 만든 역 등). 기록은 `invalid`다.
+  tombstone('tombstone');
+
+  const RedirectMode(this.wire);
+
+  /// `id_redirect.mode`의 값.
+  final String wire;
+
+  static RedirectMode parse(String wire) =>
+      values.firstWhere((mode) => mode.wire == wire, orElse: () => throw FormatException('id_redirect mode: $wire'));
+}
+
+/// `id_redirect` 한 행. split은 옛 ID마다 대상 행이 여럿이고, tombstone은 대상이 없다.
+final class NetRedirect {
+  const NetRedirect({required this.oldId, required this.kind, required this.mode, this.newId});
+
+  final String oldId;
+
+  /// node·line·route·service·operator·archive.
+  final String kind;
+  final RedirectMode mode;
+  final String? newId;
+}
+
+/// ID 하나를 redirect 사슬 끝까지 따라간 결과.
+enum IdFate {
+  /// redirect가 없는 ID. 그대로 읽는다.
+  same,
+
+  /// 1:1 redirect(여러 단계 사슬 포함)로 옮겨 읽는다.
+  moved,
+
+  /// 1:N으로 나뉘었다. [IdResolution.candidates] 가운데 사용자가 고른다.
+  split,
+
+  /// 묘비. 가리킬 대상이 없다.
+  tombstone,
+
+  /// 사슬이 돌아 끝나지 않는다. 빌드가 막지만 팩이 깨졌을 때 앱이 멈추지 않게 invalid로 다룬다.
+  cycle,
+}
+
+final class IdResolution {
+  const IdResolution(this.fate, this.id, {this.candidates = const []});
+
+  final IdFate fate;
+
+  /// 읽을 ID. [IdFate.same]·[IdFate.moved]일 때만 뜻이 있고 그 밖에는 원래 ID다.
+  final String id;
+
+  /// split 대상(팩의 차례).
+  final List<String> candidates;
+
+  /// 그 ID로 해석을 이어갈 수 있는가.
+  bool get usable => fate == IdFate.same || fate == IdFate.moved;
 }
 
 /// 구간의 기간 km 하나. [lineId]가 있으면 그 노선의 것이다.

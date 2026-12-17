@@ -54,6 +54,34 @@ final class DeletedCommands {
         );
   }
 
+  /// 가져온 파일 하나의 기록을 양 끝 승하차로 바꾼다 (DESIGN §10.2 일괄 바꾸기, §2.8 M). 지우지 않은 기록 가운데
+  /// 끝이 통과인 것만 바꾸고 다른 값은 그대로다. 바꿀 것이 없으면 null이다.
+  Future<Change?> filesAlight(List<Ride> rides) {
+    final at = _ref.read(nowProvider)();
+    final before = [
+      for (final ride in rides)
+        if (!ride.isDeleted && (!ride.fromAlighted || !ride.toAlighted)) ride,
+    ];
+    if (before.isEmpty) return Future.value();
+    return _ref.read(sessionProvider).records.apply(
+          Change(
+            before: before,
+            after: [
+              for (final ride in before)
+                ride.piece(
+                  id: ride.rideId,
+                  legs: ride.legs,
+                  transferNodes: ride.transferNodes,
+                  fromAlighted: true,
+                  toAlighted: true,
+                  updatedAt: at,
+                  deletedAt: null,
+                ),
+            ],
+          ),
+        );
+  }
+
   Future<void> undo(Change change) =>
       _ref.read(sessionProvider).records.apply(change.undo(now: _ref.read(nowProvider)()));
 }

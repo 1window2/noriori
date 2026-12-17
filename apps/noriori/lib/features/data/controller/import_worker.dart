@@ -28,5 +28,6 @@ Future<ImportPlan> planImportOffMain(
   required Network network,
   required ImportNames names,
   required Map<String, bool> known,
+  List<ExistingRide> existing = const [],
 }) =>
-    Isolate.run(() => planImport(file, CsvMatcher(network, names), known, idOf: uuidV5));
+    Isolate.run(() => planImport(file, CsvMatcher(network, names), known, idOf: uuidV5, existing: existing));

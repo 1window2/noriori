@@ -117,6 +117,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 		'오키나와',
 	];
 	late final Translations$date$ko date = Translations$date$ko._(_root);
+	late final Translations$pack$ko pack = Translations$pack$ko._(_root);
 }
 
 // Path: app
@@ -204,6 +205,24 @@ class Translations$start$ko {
 
 	/// ko: '코드 $code'
 	String errorCode({required Object code}) => '코드 ${code}';
+
+	/// ko: '기록 파일 내보내기'
+	String get rescue => '기록 파일 내보내기';
+
+	/// ko: '지금 기록을 파일 하나로 공유 · 다른 기기나 재설치 뒤 복원 가능'
+	String get rescueHint => '지금 기록을 파일 하나로 공유 · 다른 기기나 재설치 뒤 복원 가능';
+
+	/// ko: '기록 파일 내보냄'
+	String get rescued => '기록 파일 내보냄';
+
+	/// ko: '백업 형식으로 읽지 못해 원본 파일로 내보냄'
+	String get rescuedRaw => '백업 형식으로 읽지 못해 원본 파일로 내보냄';
+
+	/// ko: '내보낼 기록 파일 없음'
+	String get rescueNone => '내보낼 기록 파일 없음';
+
+	/// ko: '기록 파일 내보내기 실패'
+	String get rescueFailed => '기록 파일 내보내기 실패';
 }
 
 // Path: map
@@ -1066,8 +1085,8 @@ class Translations$data$ko {
 	/// ko: '모든 기록을 파일 하나로 내보내기'
 	String get exportBackupHint => '모든 기록을 파일 하나로 내보내기';
 
-	/// ko: '공유 전 확인: 백업 파일에는 메모·삭제한 기록·가져온 CSV 원문·기기 식별자 포함'
-	String get exportBackupContains => '공유 전 확인: 백업 파일에는 메모·삭제한 기록·가져온 CSV 원문·기기 식별자 포함';
+	/// ko: '공유 전 확인 · 백업 포함: 메모 · 삭제한 기록 · 가져온 CSV 원문과 파일 이름 · 기기 식별자'
+	String get exportBackupContains => '공유 전 확인 · 백업 포함: 메모 · 삭제한 기록 · 가져온 CSV 원문과 파일 이름 · 기기 식별자';
 
 	/// ko: '파일에서 복원'
 	String get restoreFile => '파일에서 복원';
@@ -1129,6 +1148,9 @@ class Translations$data$ko {
 
 	/// ko: '내보내기'
 	String get exportShort => '내보내기';
+
+	/// ko: '다른 사람에게 보낼 때는 「CSV 내보내기 (전체)」 권장'
+	String get exportShareHint => '다른 사람에게 보낼 때는 「CSV 내보내기 (전체)」 권장';
 }
 
 // Path: importing
@@ -1231,6 +1253,113 @@ class Translations$importing$ko {
 
 	/// ko: 'noriori 전체 내보내기 파일 · 기록 $count건 중 없는 것만 추가'
 	String fullHint({required Object count}) => 'noriori 전체 내보내기 파일 · 기록 ${count}건 중 없는 것만 추가';
+
+	/// ko: '양 끝 역을 승하차로'
+	String get alighted => '양 끝 역을 승하차로';
+
+	/// ko: '끄면 양 끝은 통과로 기록'
+	String get alightedHint => '끄면 양 끝은 통과로 기록';
+
+	/// ko: '새 기록'
+	String get groupFresh => '새 기록';
+
+	/// ko: '그대로 추가'
+	String get groupFreshHint => '그대로 추가';
+
+	/// ko: '중복 후보'
+	String get groupDuplicate => '중복 후보';
+
+	/// ko: '같은 노선·구간·날짜의 기록 있음 · 기본 제외'
+	String get groupDuplicateHint => '같은 노선·구간·날짜의 기록 있음 · 기본 제외';
+
+	/// ko: '노선을 찾지 못한 행'
+	String get groupMissed => '노선을 찾지 못한 행';
+
+	/// ko: '눌러서 노선·역 직접 선택 · 그대로 넣으면 완주율에서 제외'
+	String get groupMissedHint => '눌러서 노선·역 직접 선택 · 그대로 넣으면 완주율에서 제외';
+
+	/// ko: '삭제했던 기록'
+	String get groupDeleted => '삭제했던 기록';
+
+	/// ko: '고르면 삭제 표시 해제 · 기본 제외'
+	String get groupDeletedHint => '고르면 삭제 표시 해제 · 기본 제외';
+
+	/// ko: '이미 있는 기록'
+	String get groupExisting => '이미 있는 기록';
+
+	/// ko: '가져온 적 있는 행 · 건너뜀'
+	String get groupExistingHint => '가져온 적 있는 행 · 건너뜀';
+
+	/// ko: '기존: $what'
+	String duplicateOf({required Object what}) => '기존: ${what}';
+
+	/// ko: '직접 선택'
+	String get manualBadge => '직접 선택';
+
+	/// ko: '선택 해제'
+	String get manualClear => '선택 해제';
+
+	/// ko: '직접 선택하기'
+	String get manualPick => '직접 선택하기';
+
+	/// ko: '노선·역 직접 선택'
+	String get manualTitle => '노선·역 직접 선택';
+
+	/// ko: '파일 원문'
+	String get manualOriginal => '파일 원문';
+
+	/// ko: '노선 없음'
+	String get missLine => '노선 없음';
+
+	/// ko: '역 없음'
+	String get missStation => '역 없음';
+
+	/// ko: '경로 없음'
+	String get missPath => '경로 없음';
+
+	/// ko: '노선'
+	String get stepLine => '노선';
+
+	/// ko: '출발역'
+	String get stepFrom => '출발역';
+
+	/// ko: '도착역'
+	String get stepTo => '도착역';
+
+	/// ko: '후보'
+	String get candidates => '후보';
+
+	/// ko: '노선 이름 검색'
+	String get searchHint => '노선 이름 검색';
+
+	/// ko: '찾는 노선 없음'
+	String get noLines => '찾는 노선 없음';
+
+	/// ko: '모든 시기 역 보기'
+	String get allEras => '모든 시기 역 보기';
+
+	/// ko: '날짜가 틀렸거나 지금 없는 역일 때'
+	String get allErasHint => '날짜가 틀렸거나 지금 없는 역일 때';
+
+	/// ko: '이 구간으로'
+	String get manualConfirm => '이 구간으로';
+
+	/// ko: '이 노선으로 갈 수 없는 구간'
+	String get manualNoPath => '이 노선으로 갈 수 없는 구간';
+
+	/// ko: '선택한 구간 없음'
+	String get manualNone => '선택한 구간 없음';
+
+	/// ko: '(other) {기록 $n건을 승하차로 변경}'
+	String alightDone({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '기록 ${n}건을 승하차로 변경',
+	);
+
+	/// ko: '양 끝 승하차로'
+	String get filesAlight => '양 끝 승하차로';
+
+	/// ko: '바꿀 기록 없음'
+	String get filesAlightNone => '바꿀 기록 없음';
 }
 
 // Path: ticket
@@ -1900,6 +2029,93 @@ class Translations$date$ko {
 	String month({required Object year, required Object month}) => '${year}.${month}';
 }
 
+// Path: pack
+class Translations$pack$ko {
+	Translations$pack$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: '사용 중'
+	String get inUse => '사용 중';
+
+	/// ko: '새 데이터 확인'
+	String get check => '새 데이터 확인';
+
+	/// ko: '확인하는 중'
+	String get checking => '확인하는 중';
+
+	/// ko: '최신 데이터 사용 중'
+	String get upToDate => '최신 데이터 사용 중';
+
+	/// ko: '새 데이터 $edition'
+	String available({required Object edition}) => '새 데이터 ${edition}';
+
+	/// ko: '내려받기 크기 $size MB'
+	String size({required Object size}) => '내려받기 크기 ${size} MB';
+
+	/// ko: '내려받기'
+	String get download => '내려받기';
+
+	/// ko: '내려받는 중 $percent%'
+	String downloading({required Object percent}) => '내려받는 중 ${percent}%';
+
+	/// ko: '취소'
+	String get cancel => '취소';
+
+	/// ko: '검증하는 중'
+	String get verifying => '검증하는 중';
+
+	/// ko: '새 데이터 준비 완료 · $edition'
+	String installed({required Object edition}) => '새 데이터 준비 완료 · ${edition}';
+
+	/// ko: '다음 시작 때 자동 적용'
+	String get installedHint => '다음 시작 때 자동 적용';
+
+	/// ko: '지금 적용'
+	String get apply => '지금 적용';
+
+	/// ko: '서명 확인 실패 · 받지 않음'
+	String get refusedSignature => '서명 확인 실패 · 받지 않음';
+
+	/// ko: '데이터 형식 오류 · 받지 않음'
+	String get refusedFormat => '데이터 형식 오류 · 받지 않음';
+
+	/// ko: '이전에 본 것보다 오래된 데이터 · 받지 않음'
+	String get refusedDowngrade => '이전에 본 것보다 오래된 데이터 · 받지 않음';
+
+	/// ko: '새 데이터는 앱 업데이트 필요'
+	String get needsApp => '새 데이터는 앱 업데이트 필요';
+
+	/// ko: '저장 공간 부족 · $size MB 필요'
+	String noSpace({required Object size}) => '저장 공간 부족 · ${size} MB 필요';
+
+	/// ko: '내려받기 실패 · 사용 중인 데이터는 그대로'
+	String get failed => '내려받기 실패 · 사용 중인 데이터는 그대로';
+
+	/// ko: '연결 실패 · 네트워크 확인'
+	String get checkFailed => '연결 실패 · 네트워크 확인';
+
+	/// ko: '공개된 새 데이터 없음 · 현재 버전 유지'
+	String get noRelease => '공개된 새 데이터 없음 · 현재 버전 유지';
+
+	/// ko: '내려받기 취소함'
+	String get cancelled => '내려받기 취소함';
+
+	/// ko: '누를 때만 내려받음 · 서명 확인 뒤 적용'
+	String get hint => '누를 때만 내려받음 · 서명 확인 뒤 적용';
+
+	/// ko: '다시 시도'
+	String get retry => '다시 시도';
+
+	/// ko: '다시 확인'
+	String get recheck => '다시 확인';
+
+	/// ko: '자세히'
+	String get details => '자세히';
+}
+
 // Path: record.status
 class Translations$record$status$ko {
 	Translations$record$status$ko._(this._root);
@@ -2426,6 +2642,12 @@ extension on Translations {
 			'start.restoreAction' => '복원하기',
 			'start.details' => '자세히',
 			'start.errorCode' => ({required Object code}) => '코드 ${code}',
+			'start.rescue' => '기록 파일 내보내기',
+			'start.rescueHint' => '지금 기록을 파일 하나로 공유 · 다른 기기나 재설치 뒤 복원 가능',
+			'start.rescued' => '기록 파일 내보냄',
+			'start.rescuedRaw' => '백업 형식으로 읽지 못해 원본 파일로 내보냄',
+			'start.rescueNone' => '내보낼 기록 파일 없음',
+			'start.rescueFailed' => '기록 파일 내보내기 실패',
 			'map.soloOff' => '모든 노선 보기',
 			'map.add' => '기록',
 			'map.search' => '노선이나 역 찾기',
@@ -2720,7 +2942,7 @@ extension on Translations {
 			'data.exportFailed' => '내보내기 실패',
 			'data.exportBackup' => '백업 파일 내보내기',
 			'data.exportBackupHint' => '모든 기록을 파일 하나로 내보내기',
-			'data.exportBackupContains' => '공유 전 확인: 백업 파일에는 메모·삭제한 기록·가져온 CSV 원문·기기 식별자 포함',
+			'data.exportBackupContains' => '공유 전 확인 · 백업 포함: 메모 · 삭제한 기록 · 가져온 CSV 원문과 파일 이름 · 기기 식별자',
 			'data.restoreFile' => '파일에서 복원',
 			'data.restoreFileHint' => '내보낸 백업 파일 선택',
 			'data.preview.title' => '병합 전 확인',
@@ -2761,6 +2983,7 @@ extension on Translations {
 			'data.closedCopiesHint' => ({required Object days}) => '닫은 뒤 ${days}일간 보관',
 			'data.salvageShort' => '살리기',
 			'data.exportShort' => '내보내기',
+			'data.exportShareHint' => '다른 사람에게 보낼 때는 「CSV 내보내기 (전체)」 권장',
 			'importing.title' => '노리츠부시 기록 가져오기',
 			'importing.entryHint' => '내려받은 CSV를 현재 기록에 추가',
 			'importing.hint' => '노리츠부시 기록 편집 화면 하단에서 내려받은 CSV 선택. 일반판·코멘트판 모두 가능',
@@ -2788,6 +3011,41 @@ extension on Translations {
 			'importing.close' => '닫기',
 			'importing.undo' => '되돌리기',
 			'importing.fullHint' => ({required Object count}) => 'noriori 전체 내보내기 파일 · 기록 ${count}건 중 없는 것만 추가',
+			'importing.alighted' => '양 끝 역을 승하차로',
+			'importing.alightedHint' => '끄면 양 끝은 통과로 기록',
+			'importing.groupFresh' => '새 기록',
+			'importing.groupFreshHint' => '그대로 추가',
+			'importing.groupDuplicate' => '중복 후보',
+			'importing.groupDuplicateHint' => '같은 노선·구간·날짜의 기록 있음 · 기본 제외',
+			'importing.groupMissed' => '노선을 찾지 못한 행',
+			'importing.groupMissedHint' => '눌러서 노선·역 직접 선택 · 그대로 넣으면 완주율에서 제외',
+			'importing.groupDeleted' => '삭제했던 기록',
+			'importing.groupDeletedHint' => '고르면 삭제 표시 해제 · 기본 제외',
+			'importing.groupExisting' => '이미 있는 기록',
+			'importing.groupExistingHint' => '가져온 적 있는 행 · 건너뜀',
+			'importing.duplicateOf' => ({required Object what}) => '기존: ${what}',
+			'importing.manualBadge' => '직접 선택',
+			'importing.manualClear' => '선택 해제',
+			'importing.manualPick' => '직접 선택하기',
+			'importing.manualTitle' => '노선·역 직접 선택',
+			'importing.manualOriginal' => '파일 원문',
+			'importing.missLine' => '노선 없음',
+			'importing.missStation' => '역 없음',
+			'importing.missPath' => '경로 없음',
+			'importing.stepLine' => '노선',
+			'importing.stepFrom' => '출발역',
+			'importing.stepTo' => '도착역',
+			'importing.candidates' => '후보',
+			'importing.searchHint' => '노선 이름 검색',
+			'importing.noLines' => '찾는 노선 없음',
+			'importing.allEras' => '모든 시기 역 보기',
+			'importing.allErasHint' => '날짜가 틀렸거나 지금 없는 역일 때',
+			'importing.manualConfirm' => '이 구간으로',
+			'importing.manualNoPath' => '이 노선으로 갈 수 없는 구간',
+			'importing.manualNone' => '선택한 구간 없음',
+			'importing.alightDone' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건을 승하차로 변경', ), 
+			'importing.filesAlight' => '양 끝 승하차로',
+			'importing.filesAlightNone' => '바꿀 기록 없음',
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
 			'ticket.undo' => '되돌리기',
@@ -2876,6 +3134,8 @@ extension on Translations {
 			'lineDetail.joinsTo' => ({required Object name}) => '${name} →',
 			'lineDetail.visitDated' => '방문일 변경됨',
 			'service.kind' => '운행 계통',
+			_ => null,
+		} ?? switch (path) {
 			'service.none' => '해당일 운행하지 않은 운행 계통',
 			'service.save' => '기록하기',
 			'service.failed' => '기록할 수 없는 구간 · 날짜 확인 필요',
@@ -2918,8 +3178,6 @@ extension on Translations {
 			'remaining.entry' => '추천 보기',
 			'remaining.shortest' => '곧 완주',
 			'remaining.near' => '가까운 곳',
-			_ => null,
-		} ?? switch (path) {
 			'remaining.operators' => '회사별',
 			'remaining.empty' => '남은 구간 없음',
 			'remaining.nearDenied' => '위치 사용 불가 · 설정에서 권한 허용 필요',
@@ -3045,6 +3303,32 @@ extension on Translations {
 			'date.months.11' => '12',
 			'date.day' => ({required Object year, required Object month, required Object day}) => '${year}.${month}.${day}',
 			'date.month' => ({required Object year, required Object month}) => '${year}.${month}',
+			'pack.inUse' => '사용 중',
+			'pack.check' => '새 데이터 확인',
+			'pack.checking' => '확인하는 중',
+			'pack.upToDate' => '최신 데이터 사용 중',
+			'pack.available' => ({required Object edition}) => '새 데이터 ${edition}',
+			'pack.size' => ({required Object size}) => '내려받기 크기 ${size} MB',
+			'pack.download' => '내려받기',
+			'pack.downloading' => ({required Object percent}) => '내려받는 중 ${percent}%',
+			'pack.cancel' => '취소',
+			'pack.verifying' => '검증하는 중',
+			'pack.installed' => ({required Object edition}) => '새 데이터 준비 완료 · ${edition}',
+			'pack.installedHint' => '다음 시작 때 자동 적용',
+			'pack.apply' => '지금 적용',
+			'pack.refusedSignature' => '서명 확인 실패 · 받지 않음',
+			'pack.refusedFormat' => '데이터 형식 오류 · 받지 않음',
+			'pack.refusedDowngrade' => '이전에 본 것보다 오래된 데이터 · 받지 않음',
+			'pack.needsApp' => '새 데이터는 앱 업데이트 필요',
+			'pack.noSpace' => ({required Object size}) => '저장 공간 부족 · ${size} MB 필요',
+			'pack.failed' => '내려받기 실패 · 사용 중인 데이터는 그대로',
+			'pack.checkFailed' => '연결 실패 · 네트워크 확인',
+			'pack.noRelease' => '공개된 새 데이터 없음 · 현재 버전 유지',
+			'pack.cancelled' => '내려받기 취소함',
+			'pack.hint' => '누를 때만 내려받음 · 서명 확인 뒤 적용',
+			'pack.retry' => '다시 시도',
+			'pack.recheck' => '다시 확인',
+			'pack.details' => '자세히',
 			_ => null,
 		};
 	}

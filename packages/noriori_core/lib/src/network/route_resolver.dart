@@ -20,6 +20,12 @@ enum ExpandReason {
 
   /// 고른 역이 그 방향 열차의 승하차를 받지 않는다 (DESIGN §8 한 방향 정차).
   stopDirection,
+
+  /// 기록이 가리키는 ID가 이 판에서 여럿으로 나뉘었다(redirect split). 후보는 [Expansion.candidates] (DESIGN §2.10).
+  splitId,
+
+  /// 기록이 가리키는 ID가 묘비(대상 없는 삭제)이거나 redirect 사슬이 끝나지 않는다 (DESIGN §2.10).
+  retiredId,
 }
 
 /// 이설 구간의 선택지. edge 조합이 아니라 실제로 존재한 시점의 경로다 (DESIGN §2.8 D).
@@ -61,6 +67,7 @@ final class Expansion {
     this.distances = const [],
     this.demoted = false,
     this.around = false,
+    this.candidates = const [],
   });
 
   final ResolveStatus status;
@@ -83,6 +90,9 @@ final class Expansion {
 
   /// 한 방향 운행 때문에 짧은 쪽이 아니라 돌아가는 길로 펼쳤는가 (DESIGN §8 한 방향 운행).
   final bool around;
+
+  /// 기록의 ID가 나뉜 판(redirect split)에서 고를 수 있는 새 ID들 ([ExpandReason.splitId]).
+  final List<String> candidates;
 
   bool get saved => status == ResolveStatus.ok || status == ResolveStatus.partial;
 
@@ -108,6 +118,7 @@ final class Expansion {
         distances: distances ?? this.distances,
         demoted: demoted ?? this.demoted,
         around: around,
+        candidates: candidates,
       );
 }
 
@@ -121,6 +132,18 @@ final class RouteResolver {
   final Network network;
 
   static const _pathLimit = 64;
+
+  /// redirect로 옮겨 읽을 수 없는 ID가 있으면 그 결과. 묘비·순환은 invalid, 1:N 분리는 needs_input(후보와 함께). 모두 옮길 수 있으면 null.
+  static Expansion? redirectStop(Iterable<IdResolution> ids) {
+    if (ids.any((id) => id.fate == IdFate.tombstone || id.fate == IdFate.cycle)) {
+      return const Expansion(status: ResolveStatus.invalid, reason: ExpandReason.retiredId);
+    }
+    final split = [for (final id in ids) if (id.fate == IdFate.split) ...id.candidates];
+    if (split.isNotEmpty) {
+      return Expansion(status: ResolveStatus.needsInput, reason: ExpandReason.splitId, candidates: split);
+    }
+    return null;
+  }
 
   /// 저장 흐름. 그날 경로가 없으면 날짜 모름으로 내려 저장한다 (DESIGN §4.6).
   Expansion record(
@@ -164,6 +187,15 @@ final class RouteResolver {
     /// 선형 목록을 만드는 중이다. 그날도 평행 선형이 둘이면 다시 목록을 만들지 않는다 (무한 재귀 방지).
     bool listing = false,
   }) {
+    // 기록에 저장된 계통·역 ID가 이 판에서 은퇴했으면 읽을 때만 새 ID로 옮긴다. 저장된 원본은 그대로다 (DESIGN §2.10, ARCHITECTURE §7.3 #2)
+    if (network.hasRedirects) {
+      final ids = [network.resolveId(routeId), network.resolveId(a), network.resolveId(b)];
+      final stop = redirectStop(ids);
+      if (stop != null) return stop;
+      routeId = ids[0].id;
+      a = ids[1].id;
+      b = ids[2].id;
+    }
     final route = network.routes[routeId];
     if (route == null) return const Expansion(status: ResolveStatus.unknownRef);
     // 하루로 정해진 날짜가 as_of를 이긴다

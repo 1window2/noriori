@@ -1,42 +1,16 @@
 {
- "inputs": {
-  "overrides": "0cd9eba17cb1c8c66b1606685d8d2ffa80488f81f91b0335bc80530ad65fd66f",
-  "sources.json": "08760cf2c894eed5f63028fe0502c64f9620bf5f4ae49201e48d99f40d577127",
-  "sources.lock": "985fe5af74feaf474241608781789d8a9e0a0198892fce6336b6d6f83e2aee34",
-  "tools": "fff1d069b706038720763edfee21c8ef0e82ea9d404556a003ea618fc381c5bc"
+ "frozen": {
+  "edition": "2026-12-04.32",
+  "note": "시드 동결: data/source와 data/ids.lock이 원본. 생성기는 후보 차이만 제안(data/candidates/seed_diff.json)"
  },
- "source": "ac90a4b24e21d71f9d2e3f640302d4a94bbe23ebb9ec025d54a0569b09c189be",
- "source_files": 32,
- "tools": {
-  "compile.py": "ee7145077537d8cb5dd60dd7e6cde563736e8c98bca6671e4f065dab6d0dee86",
-  "compile/__init__.py": "6ad0183ea978ae234991308179ce0ca2e4450b43a1c0dd2fe4543b7f91d0339f",
-  "compile/c1_overrides.py": "6e176574ce20b6e96eb0491188df11f0eac272d8b9161f11faece1dbc27ff9a8",
-  "compile/c2_hubs.py": "0c260ea402db985dbd71ea01cfc6a97acdb1e3a292ac9827fd723494a8097945",
-  "compile/c3_links.py": "d273bc314b5f1767a58427381ad4898a5d399e7c81e51b9c784f6cab7dedc8d8",
-  "compile/c4_write.py": "8d22b2c62ddf578d6a912fefa0735550091c916392d1b592f4c2587285dd6f49",
-  "compile/c5_period.py": "5f1fbb8f742c3f60783bbb616286731fbf85b49756da0768413c9c5bc84d4fad",
-  "compile/c6_names.py": "82f6870d28aa6d07a3a576fb9da2bdeee15c55a48b5664333af8ed625ba0db61",
-  "compile/c7_report.py": "6e473f133196fb12e207acf7a26028dee3e5fa8c1efbe54c9e7593775b84989a",
-  "conn.py": "f7b42811d0376d11e1bf16d285139cb2e2655414fb35e122db1d0eadb519b204",
-  "en_rules.py": "b4a0c2fe68d61460944d4d4a798d68f2bf19ab9018dd24963596d27655fd7aab",
-  "en_segment.py": "50e51e145fb50e1a7fce3e0079743c6822c5c5ea7e7ccfc3a1ed8061c6cfacc2",
-  "gen_en_names.py": "45242dff4dd551ab7ca99fa16e47f74fc9a3411b5b693369aa76c2d0d75b4749",
-  "gen_extra.py": "aadd50fe87e7e6f625554805383da79effa2e3c04f4f004180e41f30a2061a29",
-  "gen_geometry.py": "6eeb31a5c69381fe5a967b8feae09062d2901fdbe66f5d16ca92e7f99403e199",
-  "gen_n05.py": "553ffd6010cae54b64a235b4cb6f4e59c80aec5caade322f17380aa2c5ad1fbb",
-  "gen_old.py": "cd80f97123ba99c8172141883500ef1a487079a1297ad7ef464b46c7622bdbaa",
-  "gen_renames.py": "388f207dd8c66722ca0695500c93d76e1a10c77cd4112748a984de332fe970f8",
-  "gen_source.py": "ca5876f80840c44589077ee6bcc4baf75203a454bde392b9c5f975e5ff113349",
-  "gen_wiki.py": "a785958cf169dd5c4c75f3316e5fff3b5f27246aed11349a6ce732f48ba78f29",
-  "gsi_match.py": "fa4c432d14bc23455e0a15f5d2a34063360d427aa8f807d1e848bbe050e474c7",
-  "ko.py": "1591eb5907ea9620161723059083ce0ebb7cf5be2901bba50f1d9474d690d57c",
-  "lib.py": "52be9aa679ce5919f63935306d66b4f2fb460968a98261057ec07be69e6e6728",
-  "lock_sources.py": "7e9c70ebda899fe45235593c1fd7bcef6cdfb1fa55a0ab34521f1768a8b2ba23",
-  "n02_stations.py": "85b15fff6d18299b9b7e576157f94213020f9de075cdf24789843f8b3caa29e7",
-  "n05_overlay.py": "550cdd1691c4d66552ba40a4342f4094f75038cfaa61b9c0f01891e727d9f49b",
-  "remap_edges.py": "3d910d71a3987adcff150f53ae81d9bf5cb170b3202dcd8ac8988ed26b23c74c",
-  "rules.py": "3ea8c58b9258f642b5be2f41ae1350a3866c512a37fc95c60e2230af995149dd",
-  "schema.py": "c89a2b68e92f7ebfccabe1d5cd62a2264035300828a6e8d359be39e64aadf174",
-  "wparse.py": "19d0832fa27f938495db8ef5e41998a8aa730c91c0da5989caa2cf12e03302aa"
+ "last_generation": {
+  "inputs": {
+   "overrides": "237ced0d110dbb5b4f471f4bbd4a66ae0fd44b51b953decb094fda707e0773c1",
+   "sources.json": "08760cf2c894eed5f63028fe0502c64f9620bf5f4ae49201e48d99f40d577127",
+   "sources.lock": "985fe5af74feaf474241608781789d8a9e0a0198892fce6336b6d6f83e2aee34",
+   "tools": "4f09cd8887104ffcea9012caee7137604bb3cb501b199d822373a74976b36889"
+  },
+  "source": "4633e5a6e60e84f41fc3d1a7a51e0a4cb3402247307e8f489d145991eb52dcbd",
+  "source_files": 32
  }
 }

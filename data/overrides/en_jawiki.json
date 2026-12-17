@@ -129,14 +129,6 @@
    "_printed": "Kommachi",
    "note": "일본어 위키백과 「米町駅 (石川県)」 정보칸 로마자 'Kommachi', 읽기 こんまち 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
-  "n_konmatsu": {
-   "en": "Konmatsu",
-   "ja": "根松",
-   "title": "根松駅",
-   "revid": "108249267",
-   "_printed": "KONMATSU",
-   "note": "일본어 위키백과 「根松駅」 정보칸 로마자 'KONMATSU', 읽기 こんまつ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
   "n_kotambetsu": {
    "en": "Kotambetsu",
    "ja": "古丹別",
@@ -192,14 +184,6 @@
    "revid": "98391838",
    "_printed": "Namporo",
    "note": "일본어 위키백과 「南幌駅」 정보칸 로마자 'Namporo', 읽기 なんぽろ 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
-  "n_okambara": {
-   "en": "Ōkambara",
-   "ja": "大蒲原",
-   "title": "大蒲原駅",
-   "revid": "110092809",
-   "_printed": "Ōkambara",
-   "note": "일본어 위키백과 「大蒲原駅」 정보칸 로마자 'Ōkambara', 읽기 おおかんばら 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
   "n_sammoji": {
    "en": "Sammoji",
@@ -257,14 +241,6 @@
    "_printed": "Shimmei",
    "note": "일본어 위키백과 「神明駅 (北海道)」 정보칸 로마자 'Shimmei', 읽기 しんめい 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
-  "n_shinmeiguchi": {
-   "en": "Shinmeiguchi",
-   "ja": "神明口",
-   "title": "神明口駅",
-   "revid": "105608888",
-   "_printed": "SHINMEIGUCHI",
-   "note": "일본어 위키백과 「神明口駅」 정보칸 로마자 'SHINMEIGUCHI', 읽기 しんめいぐち 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
   "n_shosambetsu": {
    "en": "Shosambetsu",
    "ja": "初山別",
@@ -296,22 +272,6 @@
    "revid": "110987959",
    "_printed": "Tambaguchi",
    "note": "일본어 위키백과 「丹波口駅」 정보칸 로마자 'Tambaguchi', 읽기 たんばぐち 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
-  "n_temmabashi_keihan_old": {
-   "en": "Temmabashi",
-   "ja": "天満橋（旧）",
-   "title": "天満橋駅",
-   "revid": "111816523",
-   "_printed": "Temmabashi",
-   "note": "일본어 위키백과 「天満橋駅」 정보칸 로마자 'Temmabashi', 읽기 てんまばし 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
-  },
-  "n_tenmabayashi": {
-   "en": "Tenmabayashi",
-   "ja": "天間林",
-   "title": "天間林駅",
-   "revid": "109747638",
-   "_printed": "TENMABAYASHI",
-   "note": "일본어 위키백과 「天間林駅」 정보칸 로마자 'TENMABAYASHI', 읽기 てんまばやし 일치, 노선 이름 확인. 공식 영어 이름을 못 찾은 역의 n/m(ん+b·p·m)·표기 근거(중간) (5회차 2026-11-25)"
   },
   "n_tenmaku": {
    "en": "Temmaku",
@@ -424,22 +384,6 @@
    "revid": "111688649",
    "_printed": "Sempoku",
    "note": "일본어 위키백과 「釧北仮乗降場」 정보칸 로마자 'Sempoku', 읽기 せんぽく 일치, 노선 이름 확인. 1차 대조가 「X駅/X停留場/X電停」 제목만 봐서 놓친 「X仮乗降場」 제목 문서. 폐지·옛 이름 행 키 node|이름 (audit5 r3_names 2026-11-25)"
-  },
-  "n_tempokuzakae|天北栄": {
-   "en": "Tenpoku-Zakae",
-   "ja": "天北栄",
-   "title": "天北栄仮乗降場",
-   "revid": "109455425",
-   "_printed": "Tenpoku-Zakae",
-   "note": "일본어 위키백과 「天北栄仮乗降場」 정보칸 로마자 'Tenpoku-Zakae', 읽기 てんぽくざかえ 일치, 노선 이름 확인. 1차 대조가 「X駅/X停留場/X電停」 제목만 봐서 놓친 「X仮乗降場」 제목 문서. 폐지·옛 이름 행 키 node|이름 (audit5 r3_names 2026-11-25)"
-  },
-  "n_tempokuzakae|天北栄仮乗降場": {
-   "en": "Tenpoku-Zakae",
-   "ja": "天北栄仮乗降場",
-   "title": "天北栄仮乗降場",
-   "revid": "109455425",
-   "_printed": "Tenpoku-Zakae",
-   "note": "일본어 위키백과 「天北栄仮乗降場」 정보칸 로마자 'Tenpoku-Zakae', 읽기 てんぽくざかえ 일치, 노선 이름 확인. 1차 대조가 「X駅/X停留場/X電停」 제목만 봐서 놓친 「X仮乗降場」 제목 문서. 폐지·옛 이름 행 키 node|이름 (audit5 r3_names 2026-11-25)"
   },
   "n_tonbetsu|頓別": {
    "en": "Tombetsu",

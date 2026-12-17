@@ -10,12 +10,18 @@ for f in sorted(glob.glob(os.path.join(ROOT,'data','overrides','**','*.json'),re
         if d:bad.append((os.path.relpath(f,ROOT),d[:5]))
         return dict(p)
     json.load(open(f,encoding='utf-8'),object_pairs_hook=hook)
-# 같은 노드의 좌표가 positions(뒤에 얹힘)와 source_patch/positions의 replace에 함께 있으면 replace가 소리 없이 사라진다 (8회차 2026-12-01: 浦町·津島口)
+# 같은 노드의 좌표가 positions(뒤에 얹힘)와 손 좌표 행(옛 source_patch/positions, 시드 동결 때 data/source/positions로 흡수)에 함께 있으면
+# 손 좌표가 소리 없이 사라진다 (8회차 2026-12-01: 浦町·津島口). 손 좌표 행은 흡수 기록(data/source/provenance/hand_rows.json)에서 찾는다
+_HAND=[x for x in json.load(open(os.path.join(ROOT,'data','source','provenance','hand_rows.json'),encoding='utf-8'))['rows'] if x.get('applied') is not False]
+_hpos=collections.defaultdict(list)
+for x in _HAND:
+    if x['module']=='positions' and x['op'] in ('add','replace'):_hpos[x['key']].append(x)
 _pos=collections.defaultdict(set)
-for f in sorted(glob.glob(os.path.join(ROOT,'data','overrides','positions','*.yaml'))+glob.glob(os.path.join(ROOT,'data','overrides','source_patch','positions','*.yaml'))):
+for k in _hpos:_pos[k].add('hand')
+for f in sorted(glob.glob(os.path.join(ROOT,'data','overrides','positions','*.yaml'))):
     for l in open(f,encoding='utf-8'):
         if l.startswith('- {'):
-            x=json.loads(l[2:]);_pos[x['node']].add('patch' if 'source_patch' in f else 'positions')
+            x=json.loads(l[2:]);_pos[x['node']].add('positions')
 _dup=sorted(k for k,v in _pos.items() if len(v)>1)
 if _dup:sys.exit(f'좌표 보정이 두 곳에 있는 노드: {_dup}')
 if bad:sys.exit(f'보정 파일에 같은 열쇠가 두 번 있습니다: {bad}')
@@ -32,19 +38,15 @@ def _yl(p):
 _two=[]
 _pf=collections.defaultdict(list)
 for f,x in _yl(('positions','*.yaml')):_pf[x['node']].append('positions/'+f)
-for f,x in _yl(('source_patch','positions','*.yaml')):_pf[x['node']].append('source_patch/'+f)
+for k,v in _hpos.items():_pf[k]+=['hand:'+x['origin'] for x in v[:1]]
 for k,v in _ov('node_fix.json').items():
     if v.get('lat') is not None:_pf[k].append('node_fix')
 _two+=[('좌표',k,v) for k,v in sorted(_pf.items()) if len(v)>1]
 _new={x['new_id']:x for x in _ov('node_split.json')}
-for f,x in _yl(('source_patch','positions','*.yaml')):
-    # 나눈 노드는 좌표를 읽은 뒤에 생겨 replace가 닿지 않는다. 좌표는 node_split의 position(또는 add 행) 하나로 둔다
-    if x['node'] in _new and (x['patch']=='replace' or _new[x['node']].get('position')):_two.append(('나눈 노드 좌표',x['node'],f))
+for k,v in _hpos.items():
+    # 나눈 노드는 좌표를 읽은 뒤에 생겨 고친 좌표 행이 닿지 않는다. 좌표는 node_split의 position(또는 손으로 더한 행) 하나로 둔다
+    if k in _new and (any(x['op']=='replace' for x in v) or _new[k].get('position')):_two.append(('나눈 노드 좌표',k,v[0]['origin']))
 _two+=[('나눈 노드 좌표',k,'positions') for k,x in sorted(_new.items()) if x.get('position') and any(v.startswith('positions/') for v in _pf.get(k,()))]
-for _m,_k in (('km','edge'),('geometry','edge'),('positions','node')):
-    _c=collections.defaultdict(list)
-    for f,x in _yl(('source_patch',_m,'*.yaml')):_c[x[_k]].append(f)
-    _two+=[('source_patch/'+_m,k,v) for k,v in sorted(_c.items()) if len(v)>1]
 _ka,_ke,_kv=_ov('kana.json'),_ov('kana_est.json'),_ov('kana_evidence.json')
 _two+=[('읽기 두 표',k,'kana·kana_est') for k in sorted(set(_ka)&set(_ke))]
 _two+=[('확정인데 추정 표',k,'kana_evidence') for k,v in sorted(_kv.items()) if v.get('confirmed') and k in _ke]
@@ -85,7 +87,7 @@ def _ids_in(x,o):
             _ids_in(k_,o);_ids_in(v_,o)
     elif isinstance(x,list):
         for y in x:_ids_in(y,o)
-for f_ in ('moved.json','stop_status.json','stop_suspended.json','node_identity.json','junction_side.json','line_gauge.json','wiki_insert_moves.json','split_period.json','edge_insert.json','km_era_period.json','events_fix.json','suspended.json','hub_split.json'):
+for f_ in ('moved.json','stop_status.json','stop_suspended.json','node_identity.json','junction_side.json','line_gauge.json','wiki_insert_moves.json','split_period.json','edge_insert.json','km_era_period.json','suspended.json','hub_split.json'):
     o_=set();_ids_in(_ov(f_),o_)
     _two+=[('나누기 전에 읽는 보정에 나눈 새 ID(원 노드를 적을 것)',f_,k) for k in sorted(o_)]
 if _two:
@@ -100,8 +102,7 @@ import override_rows as OR
 _NA,_DA=OR.NA,OR.DA
 _PD=os.path.join(ROOT,'data','overrides','provenance')
 _base={k:set(v) for k,v in json.load(open(os.path.join(_PD,'_baseline.json'),encoding='utf-8')).items() if k!='_'}
-# 기준 목록의 딸린 갈래: source_patch 행(열쇠 'source_patch/<모듈>/<파일>'), 읽는 코드가 없는 칸('_unread_fields')
-_base_sp={k:_base.pop(k) for k in [k for k in _base if k.startswith('source_patch/')]}
+# 기준 목록의 딸린 갈래: 읽는 코드가 없는 칸('_unread_fields'). source_patch 갈래는 시드 동결 때 행과 함께 data/source에 흡수했다
 _base_uf=_base.pop('_unread_fields',set())
 # 절대 경로(URL 안의 /home/ 은 빼고)와 구간 번호. 곁 파일의 구간 번호는 remap_edges.py가 보정으로 읽어 번호를 옮기므로 본 파일에 없는 번호를 적지 않는다
 _abs=re.compile(r'(?:(?<![\w.\-/:~])|(?<=file://))/(?:Users|Volumes|private|home)/')
@@ -143,27 +144,12 @@ for name in _names:
         _own=set(_eno.findall(open(os.path.join(ROOT,'data','overrides',name),encoding='utf-8').read()))
         _bad['곁 파일에 본 파일에 없는 구간 번호(remap_edges.py가 보정으로 읽음)']+=[(name,e) for e in sorted(set(_eno.findall(open(os.path.join(_PD,name),encoding='utf-8').read()))-_own)]
 _bad['기준 목록(_baseline.json)의 낡은 행(근거가 생겼거나 행이 없어짐: 목록에서 지울 것)']+=[(n,'파일이 없거나 (가)가 아님') for n in sorted(_base) if n not in _names or n in _NA+_DA]
-# ---- source_patch 행의 근거 칸 (9회차 O01). 원본과 같은 꼴로 얹는 보정 행(data/overrides/source_patch/<모듈>/*.yaml)도 손 보정이라 행마다 why가 있어야 한다.
-# 지금까지 why 없이 들어온 행은 기준 목록에 행 지문(파일#행 내용의 해시)으로 묶어 두고 새 행부터 막는다. 행을 고치면 지문이 바뀌므로 그때 why를 적어야 한다
-# 지문에서 구간 번호(e_000000)는 가린다: remap_edges.py가 번호만 옮긴 행은 같은 행이다(곁 근거 값 지문과 같은 규칙, 11회차 塩尻 옛 자리로 번호 818개가 밀림)
-import hashlib
-_SPD=os.path.join(ROOT,'data','overrides','source_patch');_nsp=0;_seen_sp=collections.defaultdict(set)
-for _mod in sorted(os.listdir(_SPD)):
-    if not os.path.isdir(os.path.join(_SPD,_mod)):continue
-    for _f in sorted(os.listdir(os.path.join(_SPD,_mod))):
-        if not _f.endswith('.yaml'):continue
-        _k=f'source_patch/{_mod}/{_f}'
-        for _l in open(os.path.join(_SPD,_mod,_f),encoding='utf-8'):
-            if not _l.startswith('- '):continue
-            _x=json.loads(_l[2:]);_nsp+=1
-            if _x.get('patch') not in ('add','replace','drop'):_bad['source_patch 행의 patch 칸이 add·replace·drop이 아님'].append((_k,_l[:60]))
-            _w=_x.get('why')
-            if isinstance(_w,str) and len(_w)>=8:
-                if _abs.search(_w):_bad['근거 글에 절대 경로'].append((_k,_l[:60]))
-                continue
-            _h=hashlib.md5(_eno.sub('e_#',json.dumps({a:b for a,b in _x.items() if a!='why'},ensure_ascii=False,sort_keys=True)).encode()).hexdigest()[:10];_seen_sp[_k].add(_h)
-            if _h not in _base_sp.get(_k,set()):_bad['근거(why) 없는 새 source_patch 행(why를 적을 것)'].append((_k,_l[:80]))
-_bad['기준 목록(_baseline.json)의 낡은 행(근거가 생겼거나 행이 없어짐: 목록에서 지울 것)']+=[(k,h) for k,v in sorted(_base_sp.items()) for h in sorted(v-_seen_sp.get(k,set()))]
+# ---- 손 보정 행의 근거 (9회차 O01). 시드 동결 전에는 source_patch 행마다 why를 요구했다. 동결 때 그 행을 data/source에 흡수했고
+# 근거는 data/source/provenance/hand_rows.json에 행마다 남겼다. 흡수 기록의 행마다 근거 글이 있고 절대 경로가 없는지 본다
+_nsp=len(_HAND)
+for x in _HAND:
+    if not isinstance(x.get('why'),str) or len(x['why'])<8:_bad['흡수 기록(hand_rows.json)의 근거 글이 비었음'].append((x['module'],x['key']))
+    elif _abs.search(x['why']):_bad['근거 글에 절대 경로'].append((x['module'],x['key']))
 # ---- 읽는 코드가 없는 칸 (9회차 O03). 보정 행의 칸 이름이 tools 코드 어디에도 따옴표 글자로 나오지 않으면 그 칸은 결과에 닿지 않는다(node_split keep_lines,
 # n05_fix stop_open_range 등). 근거·메모 칸은 뺀다. 지금까지의 38종은 기준 목록(_unread_fields)에 두고 새로 생기는 칸부터 막는다.
 # 열쇠의 반 이상이 ID·이름 꼴인 사전은 자료 값이 열쇠인 표라 건너뛰고 값만 본다
@@ -205,4 +191,4 @@ if _bad:
         print(k,len(v))
         for x in v[:20]:print('  ',*x) if isinstance(x,tuple) else print('  ',x)
     sys.exit(f'보정 행의 근거 자리 검사에 걸렸습니다: {sum(len(v) for v in _bad.values())}')
-print(f'보정 행 근거: (가) {_nrow}행 모두 근거 있음(기준 목록에 남은 근거 미상 {sum(len(v) for v in _base.values())}행), (나) 머리 설명 {len(_NA)}개 파일, source_patch {_nsp}행(기준 목록의 why 없는 행 {sum(len(v) for v in _base_sp.values())}), 읽는 코드 없는 칸 {len(_base_uf)}종(기준 목록)'+f', 곁 근거 값 지문 {_nstamp}행'+(f', 파일 안 _근거 {_ninl}행(곁 파일로 옮길 것: tools/override_rows.py --unify)' if _ninl else ''))
+print(f'보정 행 근거: (가) {_nrow}행 모두 근거 있음(기준 목록에 남은 근거 미상 {sum(len(v) for v in _base.values())}행), (나) 머리 설명 {len(_NA)}개 파일, 손 보정 흡수 기록 {_nsp}행, 읽는 코드 없는 칸 {len(_base_uf)}종(기준 목록)'+f', 곁 근거 값 지문 {_nstamp}행'+(f', 파일 안 _근거 {_ninl}행(곁 파일로 옮길 것: tools/override_rows.py --unify)' if _ninl else ''))

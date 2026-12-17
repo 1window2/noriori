@@ -22,6 +22,9 @@ Uint8List secureRandomBytes() {
 }
 
 /// 기기 ID. 처음 쓸 때 만들고 복원으로 옮기지 않는다.
+/// 앱을 새 세션으로 다시 연다(받은 데이터 「지금 적용」). 시작 문이 바꿔 끼운다.
+final restartProvider = Provider<void Function()>((ref) => () {});
+
 final deviceIdProvider = FutureProvider<String>((ref) {
   final session = ref.watch(sessionProvider);
   return SettingStore(session.db).readOrCreate(

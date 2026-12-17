@@ -187,7 +187,8 @@ def _rep_day(pd):
     return max(d_,lohi(pd[0])[0] or '0000') if pd[0] else d_
 def _change_days(rid,pd):
     """기간 pd 안에서 그 계통의 정차역·선로가 바뀌는 날들(시작 포함, 정렬)"""
-    lo_=lohi(pd[0])[0] or '0000';hi_=(lohi(pd[1])[0] or '9999-12-31') if pd[1] not in (None,'ongoing') else '9999-12-31'
+    # 끝이 범위([A..B]·해·달)면 범위 상한까지의 바뀌는 날도 본다. 범위 안에서 다음 역이 바뀌면(筑波線 土浦 환승 1918~[1950..1979]: 1959-07-01 真鍋 → 新土浦) 거기서 나눈다 (12회차 B4)
+    lo_=lohi(pd[0])[0] or '0000';hi_=(lohi(pd[1])[1] or '9999-12-31') if pd[1] not in (None,'ongoing') else '9999-12-31'
     ds={lo_}
     for x in VR.get(rid) or by_route[rid]:
         for v in (x['valid_from'],x['valid_to']):
@@ -205,8 +206,15 @@ def _change_days(rid,pd):
 def _split_days(ds,pd,fn):
     """기간 pd를 바뀌는 날 ds(정렬)로 나눠 토막마다 fn(그 토막 대표 날)을 부르고, 결과가 같은 이웃 토막은 합친다. [(토막, 결과)]"""
     out=[]
+    elo_,ehi_=lohi(pd[1]) if pd[1] not in (None,'ongoing') else (None,None)
     for i,d in enumerate(ds):
         f_=pd[0] if i==0 else d;u_=pd[1] if i==len(ds)-1 else ds[i+1]
+        # 끝이 범위인 기간을 범위 안의 날에서 나누면, 범위 하한 뒤 토막의 끝은 「그 토막 끝까지 이어졌거나 그 전에 끝남」이라 범위다.
+        # 마지막 토막은 그 날부터 범위 상한 사이에 끝난다 (시작 범위 토막을 범위 상한에서 자르는 c4 규칙과 짝, 12회차 B4)
+        if elo_ and elo_!=ehi_:
+            if i==len(ds)-1:
+                if i>0 and d>elo_:u_=f'[{d}..{ehi_}]'
+            elif ds[i+1]>elo_:u_=f'[{max(elo_,d if i>0 else (lohi(pd[0])[0] or elo_))}..{ds[i+1]}]'
         if i==len(ds)-1:rd=_rep_day((f_,u_))
         elif i==0:
             rd=max(lohi(pd[0])[1] or d if pd[0] else d,FLOOR)
@@ -285,6 +293,17 @@ def flow_of(s,o,day=None):
         other=pr2 if pr2[0] else nx2
     if not other[0]:return 'unknown',None,None,None
     v=vec(s['node_id'],other[0])
+    # 다음 역이 25 m 근거가 없어 좌표를 비운 노드면(12회차 2차 동결 독립 감사 1회차 F1: 濁池·御所橋) 상대 계통을 같은 쪽으로 더 가서 좌표 있는 첫 역으로 방향을 잰다.
+    # 비워 두면 흐름이 unknown이라 환승 번호 원이 붙지 않는다
+    if not v:
+        L_=by_route.get(o['route_id']) or []
+        i_=next((k_ for k_,x_ in enumerate(L_) if x_['seq']==o['seq']),None)
+        j_=next((k_ for k_,x_ in enumerate(L_) if x_['node_id']==other[0]),None)
+        if i_ is not None and j_ is not None and j_!=i_:
+            st_=1 if j_>i_ else -1;k_=j_+st_
+            while v is None and 0<=k_<len(L_):
+                if L_[k_]['node_id']!=s['node_id']:v=vec(s['node_id'],L_[k_]['node_id'])
+                k_+=st_
     mp,mn=neighbors(s['route_id'],s['seq'],is_cur(s),day)
     # 지금 끝 역이라도 화면에는 그 너머 옛·이관 구간 역이 이어 나온다(B안). 비는 쪽은 모든 시기의 이웃으로 채워 방향을 잰다 (디자인 감사 T02, 敦賀 北陸新幹線)
     if not _thru(mp,mn):

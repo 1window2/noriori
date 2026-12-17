@@ -3,6 +3,7 @@
 import sys,os,re,json,csv,collections,math
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+seed_guard('gen_extra.py')   # 시드 동결 뒤에는 data/source를 다시 쓰지 않는다 (tools/lib.py SEED_FORCE)
 import ko,conn,unicodedata,en_rules
 ko.use_namuwiki()   # 한국어 표기에 나무위키·위키데이터 표를 쓴다 (tools/ko.py)
 from gen_en_names import line_name
@@ -242,10 +243,10 @@ for a in arch:
     # 보정 행의 읽기·한국어는 그 역 것이다. 이름 키 행은 같은 이름 열람 전용 역이 한 노선에만 있거나 행의 노선이 그 역 노선일 때만 얹고,
     # 「이름@노선」 행이면 그 행 것을 쓴다. 같은 이름 다른 열람 전용 역에 읽기를 빌려 주지 않는다 (R 갈래 지적, 9회차 N)
     if a['kind']=='stop':
-        if fix and len(_ARCHL[znorm(n)])>1 and not (fix.get('line') and fix.get('line')==a.get('line')):fix={k:v for k,v in fix.items() if k not in ('kana','ko')}
+        if fix and len(_ARCHL[znorm(n)])>1 and not (fix.get('line') and fix.get('line')==a.get('line')):fix={k:v for k,v in fix.items() if k not in ('kana','ko','en')}
         # 「이름@노선」 열쇠는 읽기를 고르는 지금의 노선으로도 맞춘다(노선도 지선 역이 다른 노선으로 옮겨진 뒤: 北方線 片野本町·北九州線 勝山橋, 5회차 2026-11-24)
         if not a.get('_fk2') and f"{n}@{a.get('line')}" in FIX:a['_fk2']=f"{n}@{a.get('line')}";_used.add(a['_fk2'])
-        if a.get('_fk2'):fix=dict(fix,**{k:v for k,v in FIX[a['_fk2']].items() if k in ('kana','ko')})
+        if a.get('_fk2'):fix=dict(fix,**{k:v for k,v in FIX[a['_fk2']].items() if k in ('kana','ko','en')})
     if a['kind']=='stop':
         kana=a.get('add_kana') or fix.get('kana')
         if kana:AKSRC[a['id']]='row' if a.get('add_kana') else 'fix'
@@ -308,6 +309,9 @@ for a in arch:
     if a.get('_noread'):rows.append(dict(entity_type='archive',id=a['id'],lang='en',text=n,source='ja_as_is'))
     # 읽기가 있는 열람 전용 역은 노드와 같은 규칙(en_rules.station_reading, 장음 기호 없는 헵번)으로 영어 이름을 단다. 없으면 앱이 일본어 표기로 보여
     # 영어 화면에서 열람 전용 역 대부분이 한자로 나왔다(839 중 영어 241, 그중 215는 일본어 그대로. 2026-11-18 사용자 지적)
+    # 그 역 공식 영어(옛 공식 역 일람 로마자 등, archive_fix 이름·이름@노선 행의 en)가 있으면 규칙보다 앞선다. 장음 기호는 공식대로 둔다 (12회차 B1: 1946·1966 『鉄道停車場一覧』)
+    elif a['kind']=='stop' and fix.get('en'):
+        rows.append(dict(entity_type='archive',id=a['id'],lang='en',text=en_rules.norm_official(fix['en']),source='official'))
     elif a['kind']=='stop' and kana:
         hk_=kata2hira(kana);e_=en_rules.station_reading(hk_,n);e_=en_rules.fix_station(n,hk_,e_,{}) or e_
         rows.append(dict(entity_type='archive',id=a['id'],lang='en',text=''.join(c for c in unicodedata.normalize('NFD',e_) if c!='\u0304'),source='estimated' if _est(a,n) else 'rule'))
@@ -322,9 +326,9 @@ if _un:raise SystemExit(f'archive_fix.json의 이름@노선 행에 맞는 열람
 def slug(i):return re.sub(r'_line$','',re.sub(r'^[a-z]+_','',i or ''))
 JA={r['id']:r['text'] for r in rows if r['lang']=='ja'}
 NEW={};taken=set();nokana=[]
-# 은퇴한 공개 ID(id_rename.json의 옛 ID: 개명·합침으로 redirect가 걸린 ID)는 다시 쓰지 않는다. 읽기 없는 역의 자리 ID나 겹침 접미사가
+# 은퇴한 공개 ID(동결 전 개명 표 data/source/redirects/id_rename.json의 옛 ID: 개명·합침으로 사라진 ID)는 다시 쓰지 않는다. 읽기 없는 역의 자리 ID나 겹침 접미사가
 # 옛 ID로 돌아가면(志度線 東田町이 中野町의 옛 자리 ID a_shido_kawaramachi_takamatsu_kotohira를 가져감) redirect가 다른 역을 가리킨다 (2026-11-17)
-taken|={r_['old'] for r_ in json.load(open(os.path.join(ROOT,'data','overrides','id_rename.json'),encoding='utf-8'))['rows'] if r_.get('old')}
+taken|={r_['old'] for r_ in json.load(open(os.path.join(ROOT,'data','source','redirects','id_rename.json'),encoding='utf-8'))['rows'] if r_.get('old')}
 # 읽기 근거가 없는 열람 전용 역(사람이 넣은 행)의 ID는 읽기 대신 자리로 정한다: a_<노선>_<앞 역>_<뒤 역> (앞뒤 역은 노드·열람 전용 ID에서 접두사를 뗀 영어 이름).
 # 같은 두 역 사이에 그런 역이 여럿이면 노선 방향 순서대로 second·third…를 붙인다(숫자·해시는 쓰지 않는다, DESIGN §2.10). 열람 전용 노선의 역은 그 열람 전용 노선 ID가 노선 자리다
 _ORD=['','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth']

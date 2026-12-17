@@ -1,0 +1,38 @@
+# 노선. 시드 동결 때 data/overrides(source_patch·events_fix)에서 흡수한 손 보정 행. 행마다 근거는 data/source/provenance/hand_rows.json
+- {"id": "l_kuroishi_line_konan", "name_ja": "黒石線", "type": "rail", "rule_class": "normal", "kana": "こうなんてつどうくろいしせん", "family": "pkonan_railway_company", "closed": true}
+- {"id": "l_ohata_line_shimokita", "name_ja": "大畑線", "type": "rail", "rule_class": "normal", "kana": "しもきたこうつうおおはたせん", "family": "pshimokita_kotsu", "closed": true}
+- {"id": "l_nikko_cable_line", "name_ja": "日光鋼索鉄道線", "type": "cable", "rule_class": "normal", "kana": "にっこうこうさくてつどうせん", "family": "ptobu_railway", "closed": true}
+- {"id": "l_akagi_tozan_railway", "name_ja": "赤城登山鉄道", "type": "cable", "rule_class": "normal", "kana": "あかぎとざんてつどう", "family": "pakagi_tozan_railway", "closed": true}
+- {"id": "l_ikaho_cable_railway", "name_ja": "伊香保ケーブル鉄道", "type": "cable", "rule_class": "normal", "kana": "いかほけーぶるてつどう", "family": "pikaho_cable_railway", "closed": true}
+- {"id": "l_komagatake_cable_line", "name_ja": "駒ヶ岳鋼索線", "type": "cable", "rule_class": "normal", "kana": "こまがたけこうさくせん", "family": "pizuhakone_railway", "closed": true}
+- {"id": "l_yashima_cable", "name_ja": "屋島ケーブル", "type": "cable", "rule_class": "normal", "kana": "やしまけーぶる", "family": "pyashima_tozan_railway", "closed": true}
+- {"id": "l_sumitomo_metal_mining_kabu_railway", "name_ja": "住友金属鉱山下部鉄道", "type": "rail", "rule_class": "normal", "kana": "すみともきんぞくこうざんかぶてつどう", "family": "psumitomo_metal_mining", "closed": true}
+- {"id": "l_akita_rinkai_railway_line", "name_ja": "秋田臨海鉄道線", "type": "rail", "rule_class": "extra", "kana": "あきたりんかいてつどうせん", "family": "pakita_rinkai_railway", "closed": true}
+- {"id": "l_nagoya_minato_line", "name_ja": "名古屋港線", "type": "rail", "rule_class": "extra", "kana": "なごやみなとせん", "family": "jr", "closed": true}
+- {"id": "l_hakata_rinko_line", "name_ja": "博多臨港線", "type": "rail", "rule_class": "extra", "kana": "はかたりんこうせん", "family": "jr", "closed": true}
+- {"id": "l_oji_keiben_railway", "name_ja": "王子軽便鉄道", "type": "rail", "rule_class": "normal", "kana": "おうじけいべんてつどう", "family": "ptomakomai_seishi", "closed": true, "gauge": [{"gauge": 762, "system": "rail", "valid_to": "1951-05-10", "source": "ja.wikipedia 王子軽便鉄道 oldid=110434726 https://ja.wikipedia.org/w/index.php?oldid=110434726 路線データ 「軌間：762mm」(medium)"}]}
+- {"id": "l_miike_railway_tamana_line", "name_ja": "三池鉄道玉名線", "type": "rail", "rule_class": "normal", "family": "pmitsui_miike_port_authority", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "valid_to": "1973-08-01", "source": "ja.wikipedia 三池鉄道 oldid=110174652 https://ja.wikipedia.org/w/index.php?oldid=110174652 路線データ 「軌間：1067mm」(1964-08-11 시점 4선 공통, medium)"}]}
+- {"id": "l_shima_line_freight", "name_ja": "志摩線（貨物）", "type": "rail", "rule_class": "hidden", "family": "pkintetsu_railway", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "ja.wikipedia 真珠港駅 oldid=109413483 「軌間は狭軌（1067 mm）で建設された」"}]}
+- {"id": "l_nemuro_main_line_freight", "name_ja": "根室本線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_hakodate_main_line_freight", "name_ja": "函館本線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_muroran_main_line_freight", "name_ja": "室蘭本線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_hachinohe_line_freight", "name_ja": "八戸線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_ishinomaki_line_freight", "name_ja": "石巻線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_joban_line_freight", "name_ja": "常磐線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_nanao_line_freight", "name_ja": "七尾線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_kansai_main_line_freight", "name_ja": "関西本線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_tokaido_main_line_freight", "name_ja": "東海道本線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_sanyo_main_line_freight", "name_ja": "山陽本線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_kisei_main_line_freight", "name_ja": "紀勢本線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_sanin_main_line_freight", "name_ja": "山陰本線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_yosan_line_freight", "name_ja": "予讃線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_kagoshima_main_line_freight", "name_ja": "鹿児島本線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_nippo_main_line_freight", "name_ja": "日豊本線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_toyamako_line_freight", "name_ja": "富山港線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_nambu_line_freight", "name_ja": "南武線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_miyada_line_freight", "name_ja": "宮田線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_hitahikosan_line_freight", "name_ja": "日田彦山線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_kobukuro_line_freight", "name_ja": "幸袋線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}
+- {"id": "l_aizawa_line", "name_ja": "会沢線", "type": "rail", "rule_class": "hidden", "family": "ptobu_railway", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "ja.wikipedia 東武会沢線 oldid=111432445 Infobox 軌間 1,067 mm (1925-08-05 改軌 뒤)"}]}
+- {"id": "l_ogano_line", "name_ja": "大叶線", "type": "rail", "rule_class": "hidden", "family": "ptobu_railway", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "ja.wikipedia 東武大叶線 oldid=109355819 Infobox 軌間 1,067 mm"}]}
+- {"id": "l_taketoyo_line_freight", "name_ja": "武豊線（貨物）", "type": "rail", "rule_class": "hidden", "family": "jr", "closed": true, "gauge": [{"gauge": 1067, "system": "rail", "source": "모선과 같은 궤간"}]}

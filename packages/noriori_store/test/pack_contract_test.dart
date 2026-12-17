@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
@@ -16,7 +17,7 @@ void main() {
     addTearDown(() => scratch.deleteSync(recursive: true));
   });
 
-  Future<PackMeta> check(({String master, String names}) pack, {int appBuild = 4}) async {
+  Future<PackMeta> check(({String master, String names}) pack, {int appBuild = 6}) async {
     final db = await attachPack(pack);
     addTearDown(db.close);
     return checkPackContract(db, appBuild: appBuild);
@@ -74,6 +75,34 @@ void main() {
     final pack = emptyPack(scratch, minAppBuild: 5);
     await expectLater(check(pack, appBuild: 4), unavailable('앱 빌드 5'));
     expect((await check(pack, appBuild: 5)).minAppBuild, 5);
+  });
+
+  test('redirect 표(id_redirect)가 계약에 들고, 행을 선로망에 싣는다 (DESIGN §2.10, ARCHITECTURE §7.3 #2)', () async {
+    expect(packMasterTables['id_redirect'], ['old_id', 'kind', 'mode', 'new_id']);
+    await expectLater(
+      check(emptyPack(scratch.createTempSync('nocontract'), master: (db) => db.execute("DELETE FROM pack_contract WHERE table_name = 'id_redirect'"))),
+      unavailable('master.id_redirect.'),
+    );
+    final pack = emptyPack(scratch.createTempSync('rows'), master: (db) {
+      for (final (old, kind, mode, target) in [
+        ('n_old', 'node', 'redirect', 'n_new'),
+        ('n_both', 'node', 'split', 'n_east'),
+        ('n_both', 'node', 'split', 'n_west'),
+        ('l_gone', 'line', 'tombstone', null),
+      ]) {
+        putRow(db, 'id_redirect', {'old_id': old, 'kind': kind, 'mode': mode, 'new_id': target});
+      }
+    });
+    await check(pack);
+    final db = await attachPack(pack);
+    addTearDown(db.close);
+    final rows = (await NetworkReader(db).read()).redirects;
+    expect([for (final row in rows) (row.oldId, row.kind, row.mode, row.newId)], [
+      ('n_old', 'node', RedirectMode.redirect, 'n_new'),
+      ('n_both', 'node', RedirectMode.split, 'n_east'),
+      ('n_both', 'node', RedirectMode.split, 'n_west'),
+      ('l_gone', 'line', RedirectMode.tombstone, null),
+    ]);
   });
 
   test('팩이 적어 둔 값이 모자라면 쓰지 않는다', () async {

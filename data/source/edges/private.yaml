@@ -410,9 +410,9 @@
 - {"id": "e_006843", "a": "n_yakuendai", "b": "n_maebara", "seed_line": "l_matsudo_line"}
 - {"id": "e_006844", "a": "n_maebara", "b": "n_shin_tsudanuma", "seed_line": "l_matsudo_line"}
 - {"id": "e_006845", "a": "n_shin_tsudanuma", "b": "n_keisei_tsudanuma", "seed_line": "l_matsudo_line"}
-- {"id": "e_006846", "a": "n_shinjuku_keio", "b": "n_hatsudai", "seed_line": "l_keio_line"}
-- {"id": "e_006847", "a": "n_hatsudai", "b": "n_hatagaya", "seed_line": "l_keio_line"}
-- {"id": "e_006848", "a": "n_hatagaya", "b": "n_sasazuka", "seed_line": "l_keio_line"}
+- {"id": "e_006846", "a": "n_shinjuku_keio", "b": "n_hatsudai", "seed_line": "l_keio_line", "route_only": "r_keio_line_shinjuku_sasazuka_old"}
+- {"id": "e_006847", "a": "n_hatsudai", "b": "n_hatagaya", "seed_line": "l_keio_line", "route_only": "r_keio_line_shinjuku_sasazuka_old"}
+- {"id": "e_006848", "a": "n_hatagaya", "b": "n_sasazuka", "seed_line": "l_keio_line", "route_only": "r_keio_line_shinjuku_sasazuka_old"}
 - {"id": "e_006849", "a": "n_sasazuka", "b": "n_daitabashi", "seed_line": "l_keio_line"}
 - {"id": "e_006850", "a": "n_daitabashi", "b": "n_meidaimae", "seed_line": "l_keio_line"}
 - {"id": "e_006851", "a": "n_meidaimae", "b": "n_shimo_takaido_keio", "seed_line": "l_keio_line"}
@@ -962,7 +962,6 @@
 - {"id": "e_007395", "a": "n_yahagibashi", "b": "n_uto_meitetsu", "seed_line": "l_nagoya_main_line"}
 - {"id": "e_007396", "a": "n_uto_meitetsu", "b": "n_shin_anjo", "seed_line": "l_nagoya_main_line"}
 - {"id": "e_007397", "a": "n_shin_anjo", "b": "n_ushida_meitetsu", "seed_line": "l_nagoya_main_line"}
-- {"id": "e_007398", "a": "n_ushida_meitetsu", "b": "n_higashichiryu", "seed_line": "l_nagoya_main_line"}
 - {"id": "e_007399", "a": "n_higashichiryu", "b": "n_chiryu", "seed_line": "l_nagoya_main_line"}
 - {"id": "e_007400", "a": "n_chiryu", "b": "n_hitotsugi", "seed_line": "l_nagoya_main_line"}
 - {"id": "e_007401", "a": "n_hitotsugi", "b": "n_fujimatsu", "seed_line": "l_nagoya_main_line"}
@@ -1785,8 +1784,8 @@
 - {"id": "e_008218", "a": "n_keihan_zeze", "b": "n_ishiba", "seed_line": "l_ishiyama_sakamoto_line"}
 - {"id": "e_008219", "a": "n_ishiba", "b": "n_shimanoseki", "seed_line": "l_ishiyama_sakamoto_line"}
 - {"id": "e_008220", "a": "n_shimanoseki", "b": "n_biwako_hamaotsu", "seed_line": "l_ishiyama_sakamoto_line"}
-- {"id": "e_008221", "a": "n_biwako_hamaotsu", "b": "n_hamaotsu", "seed_line": "l_ishiyama_sakamoto_line"}
-- {"id": "e_008222", "a": "n_hamaotsu", "b": "n_miidera", "seed_line": "l_ishiyama_sakamoto_line"}
+- {"id": "e_008221", "a": "n_biwako_hamaotsu", "b": "n_hamaotsu", "seed_line": "l_keishin_line", "route_only": "r_keishin_line"}
+- {"id": "e_008222", "a": "n_biwako_hamaotsu", "b": "n_miidera", "seed_line": "l_ishiyama_sakamoto_line"}
 - {"id": "e_008223", "a": "n_miidera", "b": "n_bessho_keihan", "seed_line": "l_ishiyama_sakamoto_line"}
 - {"id": "e_008224", "a": "n_bessho_keihan", "b": "n_otsu_shiyakusho_mae", "seed_line": "l_ishiyama_sakamoto_line"}
 - {"id": "e_008225", "a": "n_otsu_shiyakusho_mae", "b": "n_keihan_otsukyo", "seed_line": "l_ishiyama_sakamoto_line"}
@@ -2242,7 +2241,7 @@
 - {"id": "e_008675", "a": "n_nishidai_toei", "b": "n_takashimadaira", "seed_line": "l_mita_line"}
 - {"id": "e_008676", "a": "n_takashimadaira", "b": "n_shin_takashimadaira", "seed_line": "l_mita_line"}
 - {"id": "e_008677", "a": "n_shin_takashimadaira", "b": "n_nishi_takashimadaira", "seed_line": "l_mita_line"}
-- {"id": "e_008678", "a": "n_shinjuku_toei", "b": "n_shinjuku_sanchome_toei", "seed_line": "l_shinjuku_line_toei"}
+- {"id": "e_008678", "a": "n_shinjuku_keio_new_line", "b": "n_shinjuku_sanchome_toei", "seed_line": "l_shinjuku_line_toei"}
 - {"id": "e_008679", "a": "n_shinjuku_sanchome_toei", "b": "n_akebonobashi", "seed_line": "l_shinjuku_line_toei"}
 - {"id": "e_008680", "a": "n_akebonobashi", "b": "n_ichigaya_toei", "seed_line": "l_shinjuku_line_toei"}
 - {"id": "e_008681", "a": "n_ichigaya_toei", "b": "n_kudanshita_toei", "seed_line": "l_shinjuku_line_toei"}
@@ -7080,14 +7079,14 @@
 - {"id": "e_013513", "a": "n_omachi_2_chome", "b": "n_tanakamachi", "seed_line": "l_akitashinai_line"}
 - {"id": "e_013514", "a": "n_tanakamachi", "b": "n_kenchomae_akita_city", "seed_line": "l_akitashinai_line"}
 - {"id": "e_013515", "a": "n_kenchomae_akita_city", "b": "n_omoteteppomachi", "seed_line": "l_akitashinai_line"}
-- {"id": "e_013516", "a": "n_omoteteppomachi", "b": "n_hiyoshi_akita_city", "seed_line": "l_akitashinai_line"}
+- {"id": "e_013516", "a": "n_omoteteppomachi_junction", "b": "n_hiyoshi_akita_city", "seed_line": "l_akitashinai_line"}
 - {"id": "e_013517", "a": "n_hiyoshi_akita_city", "b": "n_sotoasahikawa", "seed_line": "l_akitashinai_line"}
 - {"id": "e_013518", "a": "n_sotoasahikawa", "b": "n_yatsuyanagi", "seed_line": "l_akitashinai_line"}
 - {"id": "e_013519", "a": "n_yatsuyanagi", "b": "n_shogunno", "seed_line": "l_akitashinai_line"}
 - {"id": "e_013520", "a": "n_shogunno", "b": "n_jieitaimae_akita_city", "seed_line": "l_akitashinai_line"}
 - {"id": "e_013521", "a": "n_jieitaimae_akita_city", "b": "n_ryujindori", "seed_line": "l_akitashinai_line"}
 - {"id": "e_013522", "a": "n_ryujindori", "b": "n_tsuchizaki_akita_city", "seed_line": "l_akitashinai_line"}
-- {"id": "e_013523", "a": "n_omoteteppomachi", "b": "n_shindaikumachi_akita_city", "seed_line": "l_shindaikumachi_line"}
+- {"id": "e_013523", "a": "n_omoteteppomachi_junction", "b": "n_shindaikumachi_akita_city", "seed_line": "l_shindaikumachi_line"}
 - {"id": "e_013524", "a": "n_kawaraishi_kure_city_transportation_bureau", "b": "n_nishi_hondori_3_chome", "seed_line": "l_shinai_line"}
 - {"id": "e_013525", "a": "n_nishi_hondori_3_chome", "b": "n_kurerikkyo", "seed_line": "l_shinai_line"}
 - {"id": "e_013526", "a": "n_kurerikkyo", "b": "n_nishi_hondori_6_chome", "seed_line": "l_shinai_line"}

@@ -1,0 +1,11 @@
+# 별칭. 시드 동결 때 data/overrides(source_patch·events_fix)에서 흡수한 손 보정 행. 행마다 근거는 data/source/provenance/hand_rows.json
+- {"entity_type": "node", "id": "n_tomakomai_oji", "lang": "ja", "text": "山線苫小牧", "kind": "alias"}
+- {"entity_type": "node", "id": "n_tomakomai_oji", "lang": "ja", "text": "山線駅", "kind": "alias"}
+- {"entity_type": "node", "id": "n_takaoka_oji", "lang": "ja", "text": "六哩", "kind": "alias"}
+- {"entity_type": "node", "id": "n_yufure_oji", "lang": "ja", "text": "十二哩", "kind": "alias"}
+- {"entity_type": "node", "id": "n_maruyama_oji", "lang": "ja", "text": "十三哩", "kind": "alias"}
+- {"entity_type": "node", "id": "n_mizutamari_oji", "lang": "ja", "text": "第一", "kind": "alias"}
+- {"entity_type": "node", "id": "n_daisanhatsudensho_oji", "lang": "ja", "text": "牛ノ沢", "kind": "alias"}
+- {"entity_type": "node", "id": "n_daiyonhatsudensho_oji", "lang": "ja", "text": "上千歳", "kind": "alias"}
+- {"entity_type": "node", "id": "n_hinokage_onsen", "lang": "ja", "text": "日之影", "kind": "noritsubushi"}
+- {"entity_type": "node", "id": "n_shinjuku_keio_new_line", "lang": "ja", "text": "新線新宿", "kind": "alias"}

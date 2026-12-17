@@ -130,6 +130,27 @@ class ImportedFilesSection extends ConsumerWidget {
     );
   }
 
+  /// 파일의 기록을 양 끝 승하차로 바꾼다 (DESIGN §10.2 일괄 바꾸기). 되돌릴 수 있다.
+  Future<void> _alight(BuildContext context, WidgetRef ref, List<Ride> rides) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final commands = ref.read(deletedCommandsProvider);
+    final t = context.t.importing;
+    final undo = context.t.record.undo;
+    final change = await commands.filesAlight(rides);
+    if (change == null) {
+      messenger.showSnackBar(SnackBar(content: Text(t.filesAlightNone)));
+      return;
+    }
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(t.alightDone(n: change.after.length)),
+        duration: const Duration(seconds: 5),
+        persist: false,
+        action: SnackBarAction(label: undo, onPressed: () => commands.undo(change)),
+      ),
+    );
+  }
+
   static String _name(Translations$deleted$ko t, String key) =>
       key.contains(':') ? key.substring(key.indexOf(':') + 1) : t.fileOldest;
 
@@ -140,13 +161,30 @@ class ImportedFilesSection extends ConsumerWidget {
     return Column(
       children: [
         for (final MapEntry(:key, :value) in files.entries)
-          ListTile(
-            title: Text(_name(t, key)),
-            subtitle: Text(t.fileRides(n: value.length)),
-            trailing: TextButton(
-              onPressed: () => _delete(context, ref, _name(t, key), value),
-              child: Text(t.fileDelete),
-            ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ListTile(
+                title: Text(_name(t, key)),
+                subtitle: Text(t.fileRides(n: value.length)),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(left: 8, right: 8),
+                child: Wrap(
+                  alignment: WrapAlignment.end,
+                  children: [
+                    TextButton(
+                      onPressed: () => _alight(context, ref, value),
+                      child: Text(context.t.importing.filesAlight),
+                    ),
+                    TextButton(
+                      onPressed: () => _delete(context, ref, _name(t, key), value),
+                      child: Text(t.fileDelete),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
       ],
     );

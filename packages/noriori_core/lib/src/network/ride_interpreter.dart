@@ -24,11 +24,15 @@ final class RideInterpreter implements RecordInterpreter {
   ];
 
   /// 기록의 구간마다 펼친 결과. 구간 끄기가 경로를 나누려고 쓴다.
+  ///
+  /// 구간이 가리키는 노선 ID도 redirect로 본다: 노선이 묘비면 invalid, 나뉘었으면 needs_input이다. 계통·역 ID는 [RouteResolver]가 옮겨 읽는다.
+  /// 저장된 기록의 ID는 고치지 않는다 (DESIGN §2.10).
   List<Expansion> expansions(Ride ride) {
     final raw = ride.dateInput;
     final input = raw == null ? null : DateSpan.parse(raw);
     return [
       for (final leg in ride.legs)
+        RouteResolver.redirectStop([network.resolveId(leg.lineId)]) ??
         _resolver.record(
           leg.routeId,
           leg.fromNode,
@@ -63,6 +67,8 @@ final class RideInterpreter implements RecordInterpreter {
     final legs = <LegDerived>[];
     final edges = <EdgeHit>[];
     final nodes = <String, NodeRole>{};
+    // 갈아탄 역도 이 판의 ID로 옮겨 견준다(펼친 경로의 노드는 옮겨 읽은 ID다)
+    final transfers = {for (final node in ride.transferNodes) _id(node)};
     // 탑승 거리는 유효 날짜 범위의 끝 날 km다. 날짜 모름이면 지금 km다 (DESIGN §2.8 C)
     final kmDay = dated == null ? null : DateSpan.parse(hi);
     var meters = 0;
@@ -95,7 +101,7 @@ final class RideInterpreter implements RecordInterpreter {
         // leg 경계는 갈아탄 곳이 아니다. 같은 열차로 지나간 역은 `transfer_nodes`에 없다
         final alighted = (first && ride.fromAlighted) ||
             (last && ride.toAlighted) ||
-            ride.transferNodes.contains(NodeId(node));
+            transfers.contains(node);
         if (alighted) {
           nodes[node] = NodeRole.alighted;
         } else {
@@ -145,7 +151,7 @@ final class RideInterpreter implements RecordInterpreter {
   VisitDerived visit(Visit visit) {
     final raw = visit.dateInput;
     final date = raw == null ? null : network.rideDate(DateSpan.parse(raw));
-    return VisitDerived(date: date?.raw, groupId: network.data.nodeGroups[visit.nodeId]);
+    return VisitDerived(date: date?.raw, groupId: network.data.nodeGroups[_id(visit.nodeId)]);
   }
 
   /// 유효 날짜 범위의 끝 (DESIGN §2.8 J). 날짜가 없는 기록만 등록일을 상한으로 쓴다.
@@ -199,15 +205,20 @@ final class RideInterpreter implements RecordInterpreter {
 
     if (ride.fromAlighted) {
       final leg = ride.legs.first;
-      final found = rows(expansions.first.legs.firstOrNull?.lineId, leg.routeId, leg.fromNode);
+      final found = rows(expansions.first.legs.firstOrNull?.lineId, _id(leg.routeId), _id(leg.fromNode));
       if (found.isNotEmpty) yield found;
     }
     if (ride.toAlighted) {
       final leg = ride.legs.last;
-      final found = rows(expansions.last.legs.lastOrNull?.lineId, leg.routeId, leg.toNode);
+      final found = rows(expansions.last.legs.lastOrNull?.lineId, _id(leg.routeId), _id(leg.toNode));
       if (found.isNotEmpty) yield found;
     }
   }
+}
+
+/// 기록에 저장된 ID를 이 판에서 읽을 ID로(redirect가 없거나 옮길 수 없으면 그대로).
+extension on RideInterpreter {
+  String _id(String id) => network.resolveId(id).id;
 }
 
 /// 미터를 0.1km로. 표시용 값이고 계산은 미터로 한다.

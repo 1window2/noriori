@@ -132,7 +132,7 @@ def _link_case(c):
     return not hit if c.get('absent') else bool(hit)
 def de(a,x):
     """날짜 a가 기대값 x에 맞는가. x가 자리표시·없음이면 맞음. x가 해·달 정밀도(1994-XX-XX)나 범위([1957..1958])면 a가 그 안에 들면 맞음
-    (DB가 더 정확한 날을 가진 경우: 名古屋球場正門前 rinji 1987-07-01~1994-10-08)"""
+    (DB가 더 정확한 날을 가진 경우: 名古屋球場正門前 rinji 1987-07-01~1994-10-09)"""
     x=val(x)
     if x is None or a==x:return True
     if not isinstance(a,str) or not isinstance(x,str) or not ('X' in x or x.startswith('[')):return False
@@ -169,7 +169,9 @@ def judge(c):
         if c.get('periods'):
             return bool(v) and all(any(de(r[1],a) and (r[2]=='ongoing' if b is None else de(r[2],b)) for r in v) for a,b in c['periods'])
         # 시작과 끝은 같은 정차 토막에서 맞아야 한다(전에는 서로 다른 행에서 하나씩 맞아도 통과했다, 9회차 A06)
-        return any(de(r[1],c.get('valid_from')) and de(r[2],c.get('valid_to')) for r in v)
+        # exact면 시작이 글자 그대로 같아야 한다. 범위 기대값([1928-12-15..1961-12-31])은 안에 드는 확정 날(물려받은 구간 개업일 1928-12-15)도 맞음으로 쳐서
+        # 범위를 확정값으로 되돌리는 회귀를 못 잡는다 (12회차 2차 동결 독립 감사 1회차 F1 中鹿追, 2026-12-17)
+        return any((r[1]==c['valid_from'] if c.get('exact') else de(r[1],c.get('valid_from'))) and de(r[2],c.get('valid_to')) for r in v)
     if k=='moved':return any(w==c['new'] and de(d,c['date']) and (not c.get('old') or o==c['old']) for o,w,d in MOVE)
     if k=='mark':return any(kd==c['mark'] and de(f_,c.get('valid_from')) and de(t_,c.get('valid_to')) for kd,f_,t_ in MARK[c['node']])
     # 거짓 연결 지적: 그 역에서 두 노선 사이 분기·끝 이어짐(track_link)이 없어야 한다 (pairs: [[노선, 상대 노선], ...])
@@ -468,6 +470,17 @@ def judge(c):
     if k=='archorder':
         got=[r[1] for (i_,) in m.execute('select id from archive_stop where route_id=? order by seq is null,seq,rowid',(c['route'],)) for r in NM['archive',i_] if r[0]=='ja' and not r[3] and not r[4] and not r[5] and r[1] in c['names']]
         return got==c['names']
+    # 12회차 3차 새 판정. seasonoff: 그 칸(a–b, 노선 line)의 계절 운휴(season_off) 행 가운데 시작·끝이 그대로(valid_from, valid_to)인 행이 있음.
+    # 해마다 운휴 공지로 좁힌 연도별 값이 규칙 값(여러 해 범위)으로 되돌아가는 것을 잡는다(叡山ケーブル 2006~2015 12월 운휴, 2026-12-16)
+    if k=='seasonoff':
+        return any(f_==c['valid_from'] and t_==c['valid_to'] for f_,t_ in m.execute('select s.valid_from,s.valid_to from season_off s join edge e on e.id=s.edge_id where s.line_id=? and ((e.from_node=? and e.to_node=?) or (e.from_node=? and e.to_node=?))',(c['line'],c['a'],c['b'],c['b'],c['a'])))
+    # 12회차 2차 동결 독립 감사 1회차 새 판정. gauge: 그 노선(line)·구간(from_node·to_node, 둘 다 null이면 노선 전체)의 궤간 행(line_gauge) 가운데
+    # 궤간(gauge)·시작(valid_from)·끝(valid_to)이 그대로인 행이 있음. absent면 그 행이 없어야 한다(飯坂東線 노선 전체 두 궤간 겹침, 2026-12-17)
+    if k=='gauge':
+        hit=any(g_==c['gauge'] and f_==c.get('valid_from') and t_==c['valid_to'] for g_,f_,t_ in m.execute('select gauge,valid_from,valid_to from line_gauge where line_id=? and from_node is ? and to_node is ?',(c['line'],c.get('from_node'),c.get('to_node'))))
+        return not hit if c.get('absent') else hit
+    # nopos: 그 노드가 있고 좌표가 비어 있음(node_position lat null). 25 m 근거가 없어 수록을 보류한 노드(12회차 2차 동결 독립 감사 1회차 F1: 濁池·御所橋·宝沢乗降場, 2026-12-17)
+    if k=='nopos':return c['node'] in NODES and c['node'] not in POS
     return None
 ELIFE=collections.defaultdict(list)
 for a,b,f_,t_,st_,lg_,r_ in m.execute('select e.from_node,e.to_node,l.valid_from,l.valid_to,l.status,l.legal_abolition,l.close_reason from edge e join edge_life l on l.edge_id=e.id'):ELIFE[frozenset((a,b))].append((f_,t_,st_,lg_,r_))

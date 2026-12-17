@@ -128,9 +128,20 @@ final class NetworkReader {
     for (final row in await _rows('SELECT route_id, seq, $_p4 FROM master.route_stop_carryover $_byPeriod')) {
       (carryoverStops[row.read<String>('route_id')] ??= {})[row.read<int>('seq')] = _period(row);
     }
+    // 동결 뒤 은퇴한 ID의 redirect (DESIGN §2.10, ARCHITECTURE §7.3 #2). split은 대상 행이 여럿이고 팩의 차례가 후보 차례다
+    final redirects = [
+      for (final row in await _rows('SELECT old_id, kind, mode, new_id FROM master.id_redirect ORDER BY rowid'))
+        NetRedirect(
+          oldId: row.read('old_id'),
+          kind: row.read('kind'),
+          mode: RedirectMode.parse(row.read('mode')),
+          newId: row.read<String?>('new_id'),
+        ),
+    ];
     return NetworkData(
       floorDate: meta.floorDate,
       carryoverStops: carryoverStops,
+      redirects: redirects,
       asOf: meta.asOf,
       kmPeriods: kmPeriods,
       seasonOff: seasonOff,

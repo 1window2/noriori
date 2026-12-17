@@ -8,9 +8,9 @@
 import os,re,sys,collections
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 팩 스키마 판. 매니페스트·pack_meta·Dart 상수가 모두 이 값이다. 표·열이 바뀌면 올린다
-PACK_SCHEMA=4
+PACK_SCHEMA=5
 # 이 판의 팩을 읽을 수 있는 가장 낮은 앱 빌드 번호(pubspec의 + 뒤). 팩 스키마 판을 올리면 그 판을 읽는 첫 앱 빌드로 올린다
-MIN_APP_BUILD=4
+MIN_APP_BUILD=6
 DART=os.path.join(ROOT,'packages','noriori_store','lib','src','pack','pack_contract.g.dart')
 _TYPE={'T':'TEXT','I':'INTEGER','R':'REAL','D':'TEXT'}
 Col=collections.namedtuple('Col','name type notnull pk ref read derived')
@@ -79,6 +79,7 @@ T('hub_member','master','hub_id:T!>hub node_id:T!>node',pk=('hub_id','node_id'))
 T('junction','master','line_id:T!>line other_line_id:T!>line other_route_id:T>route node_id:T!>node edge_id:T>edge side:T is_continue:I! valid_from:T! valid_to:T! source:T! verified:I!',period=True)
 T('node_position','master','node_id:T*>node lat:R lon:R quality:T! checked:T! source:T!',pack=True)
 T('platform','master','node_id:T*>node lat:R! lon:R! source:T!')
+T('platform_line','master','node_id:T!>node line_id:T!>line lat:R! lon:R! source:T!',pk=('node_id','line_id'))
 T('station_hub','master','id:T* lat:R! lon:R! kind:T! clusters:I!')
 T('station_platform','master','hub_id:T!>station_hub cluster_id:T! node_id:T!>node line_id:T>line lat:R! lon:R!',pack=True)
 T('route_temp_window','master','route_id:T!>route valid_from:T! valid_to:T!',pack=True,period=True)
@@ -123,6 +124,9 @@ T('coverage','master','line_id:T*>line grade:T! routes:T!')
 T('node_move','master','old_node:T!>node new_node:T!>node moved_on:D!',pack=True,pk=('old_node','new_node'))
 T('station_split','master','node_a:T!>node node_b:T!>node valid_from:T valid_to:T! edge_id:T>edge source:T!',period=True,pk=('node_a','node_b'))
 T('pack_meta','master','key:T* value:T!',pack=True)
+# 동결 뒤 은퇴한 공개·기록 ID의 redirect (DESIGN §2.10, ARCHITECTURE §7.3 #2, tools/redirects.py). split은 옛 ID마다 대상 행이 여럿, tombstone은 new_id NULL.
+# 사슬(대상이 다시 은퇴)도 그대로 싣는다: 앱이 끝까지 따라간다. 그래서 new_id는 참조 검사(>표)를 걸지 않고 컴파일 끝에서 redirects.problems로 본다
+T('id_redirect','master','old_id:T! kind:T! mode:T! new_id:T',pack=True,index=['old_id'])
 T('edge_km_period','master','edge_id:T!>edge line_id:T>line valid_from:T! valid_to:T! m:I! source:T!',pack=True,period=True)
 T('route_stop_period','master','route_id:T!>route seq:I! node_id:T!>node kind:T! valid_from:T! valid_to:T!',period=True)
 T('hub_pair','master','hub_id:T!>hub node_a:T!>node node_b:T!>node valid_from:T! valid_to:T! overlap:I! basis:T!',period=True)

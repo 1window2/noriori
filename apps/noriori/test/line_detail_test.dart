@@ -107,7 +107,7 @@ Future<_Rig> _open() async {
   final outcome = await ColdStart(
     paths: StorePaths(dir),
     assets: _FileAssets(),
-    appBuild: 4,
+    appBuild: 6,
     connect: openDirect,
     interpreter: (db) async {
       network = Network(await NetworkReader(db).read());
@@ -164,6 +164,9 @@ final class _FakeShare implements FileShare {
     this.name = name;
     this.bytes = bytes;
   }
+
+  @override
+  Future<void> shareFiles(List<File> files) async => name = files.map((f) => f.path).join(',');
 }
 
 final class _NoFolder implements BackupFolder {

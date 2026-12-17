@@ -21830,6 +21830,12 @@
    "type": "sign",
    "note": "station name sign photo on Wikimedia Commons, romaji read from the image; small"
   },
+  "n_moritabokujomae": {
+   "en": "Moritabokujyomae",
+   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:MORITABOKUJYOMAE_Station_plate_19970326.jpg",
+   "type": "sign",
+   "note": "station name sign photo on Wikimedia Commons (Nambu Jukan Railway wooden sign, taken 1997-03-26), romaji read from the image: 'MORITABOKUJYOMAE'. All caps title-cased (case after hyphen lower-case) (audit12 2026-12-16)"
+  },
   "n_moritake": {
    "en": "Moritake",
    "source": "https://www.jreast-timetable.jp/cgi-bin/en/st_search.cgi?mode=0&ekimei={a,e,i,o,u}",
@@ -22074,10 +22080,10 @@
    "type": "company"
   },
   "n_mukainoharu": {
-   "en": "Mukai No Haru",
+   "en": "Mukainoharu",
    "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:Mukainoharu_Station_Sign_2.jpg",
    "type": "sign",
-   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; spacing as printed; title-cased"
+   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; title-cased; 한 글자 밑에 한 음절씩 띄운 역명판 배치(MUKAI NO HARU)는 한 낱말로 붙임(설명 규칙·n_shimabara 선례, 12회차 2차 동결 독립 감사 1회차 2026-12-17). JR九州 공식 영어 노선도(rootmap_num.pdf 2022)는 IC 구간 역만 실어 이 역이 없음"
   },
   "n_mukaiyama": {
    "en": "Mukaiyama",
@@ -25703,10 +25709,10 @@
    "type": "company"
   },
   "n_noya": {
-   "en": "No Ya",
+   "en": "Noya",
    "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:%E9%87%8E%E7%9F%A2%E9%A7%85_%E3%83%9B%E3%83%BC%E3%83%A0%E9%A7%85%E5%90%8D%E6%A8%99.jpg",
    "type": "sign",
-   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; small, spaced as printed; title-cased"
+   "note": "station name sign photo on Wikimedia Commons, romaji read from the image; all caps; title-cased; 한 글자 밑에 한 음절씩 띄운 역명판 배치(NO YA)는 한 낱말로 붙임(설명 규칙·n_shimabara 선례, 12회차 2차 동결 독립 감사 1회차 2026-12-17). 같은 사진 판독 기록(n_bungo_nakamura note 「NOYA sign」)과 같음. JR九州 공식 영어 노선도(rootmap_num.pdf 2022)는 IC 구간 역만 실어 이 역이 없음"
   },
   "n_nozaki_katamachi": {
    "en": "Nozaki",
@@ -27539,6 +27545,12 @@
    "en": "Osawa",
    "source": "https://www.jreast-timetable.jp/cgi-bin/en/st_search.cgi?mode=0&ekimei={a,e,i,o,u}",
    "type": "company"
+  },
+  "n_osawa_ou_main": {
+   "en": "Ōsawa",
+   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:JR%E5%A4%A7%E6%B2%A2%E9%A7%85%EF%BC%88%E5%B1%B1%E5%BD%A2%E7%9C%8C%E3%83%BB%E5%A5%A5%E7%BE%BD%E6%9C%AC%E7%B7%9A%EF%BC%8920241116-P1059787.jpg",
+   "type": "sign",
+   "note": "station name sign photos on Wikimedia Commons (JR East free-standing sign taken 2024-11-16, before the 2024-12-01 all-trains-pass suspension: 'Sekine / Ōsawa / Tōge'; pillar sign File:JR_Ōu_Line_Ōsawa_Station_Platform.jpg: 'Ōsawa'), romaji read from the images: macron kept, no hyphen (audit12 2026-12-16)"
   },
   "n_oshamambe": {
    "en": "Oshamambe",
@@ -39128,6 +39140,14 @@
    "type": "sign",
    "note": "station name sign photo on Wikimedia Commons, romaji read from the image"
   },
+  "n_yakusa_aichi_loop|万博八草": {
+   "en": "Bampaku-yakusa",
+   "ja": "万博八草",
+   "kana": "ばんぱくやくさ",
+   "source": "역명판 사진 https://commons.wikimedia.org/wiki/File:%E4%B8%87%E5%8D%9A%E5%85%AB%E8%8D%89%E9%A7%85%E5%90%8D%E6%A8%99.jpg",
+   "type": "sign",
+   "note": "station name sign photo on Wikimedia Commons (2005 Aichi Loop Railway sign, station number 18, neighbours Sasabara / Yamaguchi), romaji read from the image: 'Bampaku-yakusa' (mixed case kept as printed, lower-case y after hyphen) (audit12 2026-12-16)"
+  },
   "n_yakushido_sendai_city": {
    "en": "Yakushido",
    "source": "https://www.kotsu.city.sendai.jp/assets/img/subway/station/2026nswe_rail.pdf (en_names/evidence/web/sendai_subway_routemap_2026.pdf, p.2; rendered sendai_subway_routemap_2026-2.png)",
@@ -41475,6 +41495,12 @@
    "evidence": "evidence/ndl_rows/1873236_226_小野本町_3129.jpg",
    "note": "옛 공식 로마자 역 일람(인터넷 공개, 쪽 그림 잘라 읽음), 높음. 島原鉄道. 두 줄, 띄어쓰기 불명(하이픈 없음). 모두 대문자는 첫 글자만 대문자(하이픈 뒤 소문자). n/m 결정 근거 (audit5 r3_names 2026-11-25)"
   },
+  "n_ono_shimabara": {
+   "en": "Ono",
+   "source": "https://en.shimatetsu.co.jp/area/ (web.archive.org 2025-12-06 사본 http://web.archive.org/web/20251206220853/https://en.shimatetsu.co.jp/area/)",
+   "type": "company",
+   "note": "島原鉄道 영어 사이트 Station Information 「小野 (Ono)」 「Ono Station 520-13 Ono-machi, Isahaya-shi, Nagasaki」(2019-10-01 개칭 뒤 이름). 옛 이름 小野本町은 「n_ono_shimabara|小野本町」 행 (12회차 2차 동결 독립 감사 F1 2026-12-16)"
+  },
   "n_abukuma": {
    "en": "Abukuma",
    "source": "https://www.abukyu.co.jp/station/",
@@ -42740,6 +42766,14 @@
    "source": "https://api-public.odpt.org/api/v4/odpt:Station?odpt:operator=odpt.Operator:Toei (en_names/evidence/odpt_toei_station.json)",
    "type": "company",
    "note": "same station shared with Toei; Toei official form (row n_shinjuku_toei)"
+  },
+  "n_shinjuku_keio_new_line|新線新宿": {
+   "en": "Shinjuku",
+   "ja": "新線新宿",
+   "kana": "しんせんしんじゅく",
+   "source": "https://www.keio.co.jp/train/station/station_map/pdf/ko01_newline_shinjuku.pdf (京王電鉄 駅構内図 「新宿【京王新線】 / Shinjuku」) ; https://api-public.odpt.org/api/v4/odpt:Station?odpt:operator=odpt.Operator:Toei (都営 Shinjuku, 행 n_shinjuku_toei)",
+   "type": "company",
+   "note": "新線新宿은 京王·위키의 일본어 안내 호칭(노선 한정 이름 l_keio_line·l_shinjuku_line_toei). 사업자 영어 자료는 이 역을 두 회사 모두 역 이름 그대로 Shinjuku로 적고, 新線新宿 자체의 영어 꼴(Shinsen-Shinjuku 등)은 京王 영어 사이트(https://www.keio.co.jp/english/ , https://www.keio.co.jp/global/routes/stations/)·駅構内図·都営 안내에서 찾지 못함. 규칙 꼴 Shinsenshinjuku와 위키데이터 꼴 Shinsen-Shinjuku는 찾기 별칭 (12회차 2차 동결 독립 감사 F2 2026-12-16)"
   },
   "n_shinonome_tokyo_waterfront_area_rapid_transit": {
    "en": "Shinonome",
@@ -48801,10 +48835,10 @@
    "note": "近江鉄道 2 Day Pass(외국인용, 노선도, 2021-03 PDF) 「Gokasho」 ; 역명판 사진 — 자기 역명판 「Gokashō」 (8회차)"
   },
   "n_gonokomae": {
-   "en": "Go Nou Kou Mae",
+   "en": "Gonoukoumae",
    "source": "https://ekimeihyo.net/e/tsutetsu/",
    "type": "sign",
-   "note": "역명판 사진 — 자기 역명판 「GO NOU KOU MAE」 (8회차)"
+   "note": "역명판 사진 — 자기 역명판 「GO NOU KOU MAE」 (8회차). 한 글자 밑에 한 음절씩 띄운 역명판 배치는 한 낱말로 붙이고 판에 찍힌 철자(NOU·KOU)는 그대로 둠: 같은 津軽鉄道 역명판 행 Ashinokouen·Fukouda·Oozawanai·Tugaruiizume·Togawa와 같은 꼴(설명 규칙·n_shimabara 선례, 12회차 2차 동결 독립 감사 1회차 2026-12-17). 津軽鉄道 영어 안내(tsutetsu.com)는 津軽五所川原–金木 구간 이름만 실어 이 역 영어 표기가 없음. 규칙 꼴 Gonoko-mae는 찾기 별칭"
   },
   "n_goryo": {
    "en": "Goryō",
@@ -50417,15 +50451,6 @@
    "_printed": "Shim-Minomachi",
    "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸(美濃電気軌道 연대선), 높음. 大正10 「Shim Minomachi」, 大正15 「Shim- Minomachi」(OCR 전문 연구 원자료 audit5/r3_names evidence/labfull). 1954-10-01 전 옛 이름 행에 건다. 지금까지 값 Shimminomachi(규칙)는 검색 별칭으로 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
   },
-  "n_tenri_kintetsu_old|丹波市": {
-   "en": "Tambaichi",
-   "ja": "丹波市",
-   "kana": "たんばいち",
-   "source": "鉄道省『鉄道停車場一覧』大正15年(1926) NDL https://dl.ndl.go.jp/pid/1020981/1/84 ; 大正6年(1917) NDL https://dl.ndl.go.jp/pid/3461950/1/56",
-   "type": "official list",
-   "_printed": "Tambaichi",
-   "note": "옛 공식 로마자 역 일람(인터넷 공개) 로마자 칸, 높음. 桜井線 丹波市 행(n_tenri|丹波市와 같은 근거). 이 노드의 이름 이력(丹波市 ~1963-05-25, 天理市 1963-05-25~)이 국철 역 이력과 같아 같은 행을 건다(R3_text 판정). 지금까지 값 Tamba-Ichi(규칙이 丹波를 옛 국명 머리로 끊음)는 검색 별칭으로. 노드가 近鉄 쪽인지 국철 옛 자리인지는 미해결 목록에 올림 (9회차 2026-12-03 R3_text, 연구 원자료 audit9/R3_text)"
-  },
   "n_hidaka_mombetsu|日高門別": {
    "en": "Hidaka-Mombetsu",
    "ja": "日高門別",
@@ -50500,7 +50525,50 @@
    "source": "https://www.naga-den-spmap.com/static/js/main.9b1daaaa.js (長崎電気軌道 공식 운행 정보 지도 정류장 aria-label 「Hamano-machi Arcade」, 연구 원자료 audit10-2/RB_open/evidence/nagaden_spmap_aria_labels.txt)",
    "type": "company",
    "note": "浜町アーケード(2018-08-01~ 蛍茶屋支線의 그 정류장 이름) (10-2회차 2026-12-07)"
-  }
+  },
+  "n_kitabamba": {"en": "Kitabamba", "ja": "北馬場", "kana": "きたばんば", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/178", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_uchinada_old": {"en": "Awagasaki-Yūemmae", "ja": "粟ヶ崎遊園前", "kana": "あわがさきゆうえんまえ", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/435", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_utazushinmachi": {"en": "Utazushimmachi", "ja": "宇多津新町", "kana": "うたづしんまち", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/488", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_edamitsuhommachi|北本町": {"en": "Kitahonmachi", "ja": "北本町", "kana": "きたほんまち", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/523", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_akasaka|延命寺": {"en": "Enmeiji", "ja": "延命寺", "kana": "えんめいじ", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/522", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_haraojima|岡山練馬場": {"en": "Okayama-Rembajō", "ja": "岡山練馬場", "kana": "おかやまれんばじょう", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/481", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_saginoyuonsenmae_old": {"en": "Onsemmae", "ja": "温泉前", "kana": "おんせんまえ", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/478", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_kamihommachi": {"en": "Kami-Hommachi", "ja": "上本町", "kana": "かみほんまち", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/522", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_kinuta_hommura": {"en": "Kinuta-Hommura", "ja": "砧本村", "kana": "きぬたほんむら", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/177", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_koshiensambancho": {"en": "Kōshien-Sambanchō", "ja": "甲子園三番町", "kana": "こうしえんさんばんちょう", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/214", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_hanshimpakumae|甲子園阪神パーク前": {"en": "Kōshien-Hanshinpākumae", "ja": "甲子園阪神パーク前", "kana": "こうしえんはんしんぱーくまえ", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/214", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_kompira": {"en": "Konpira", "ja": "金比羅", "kana": "こんぴら", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/502", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_osakasayamashi|狭山遊園前": {"en": "Sayama-Yūenmae", "ja": "狭山遊園前", "kana": "さやまゆうえんまえ", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/218", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_sambashidori": {"en": "Sanbashi-dōri", "ja": "桟橋通", "kana": "さんばしどおり", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/522", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_shibukawashinmachi": {"en": "Shibukawa-Shimmachi", "ja": "渋川新町", "kana": "しぶかわしんまち", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/509", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_shindenbashi": {"en": "Shinden-bashi", "ja": "新田橋", "kana": "しんでんばし", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/517", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_shimmachi_nishi_nippon": {"en": "Shinmachi", "ja": "新町", "kana": "しんまち", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/522", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_shinmatsusaka": {"en": "Shin-Matsusaka", "ja": "新松阪", "kana": "しんまつさか", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/454", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_tadotsusanbashidori": {"en": "Tadotsu-Sambashidōri", "ja": "多度津桟橋通", "kana": "たどつさんばしどおり", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/488", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_honmachi": {"en": "Honmachi", "ja": "本町", "kana": "ほんまち", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/354", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_honmachi_okazakishinai": {"en": "Honmachi", "ja": "本町", "kana": "ほんまち", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/517", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15)"},
+  "n_okambara": {"en": "Ōkambara", "ja": "大蒲原", "kana": "おおかんばら", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/156", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 1946판(쪽 그림)은 n 꼴 Ōkanbara: 두 공식이 n/m만 엇갈려 더 늦은 1966판을 이름으로, 1946 꼴은 찾기 별칭", "forms": ["Ōkambara", "Ōkanbara"]},
+  "n_temmabashi_keihan_old": {"en": "Temma-bashi", "ja": "天満橋", "kana": "てんまばし", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/445", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 쪽 405 京阪線 「天満橋 てんまばし Temma-bashi」, 1963 이설 전 옛 자리. 1966판 쪽 199의 天満橋는 새 자리(다른 노드)라 근거로 쓰지 않음"},
+  "n_tenmabayashi": {"en": "Temmabayashi", "ja": "天間林", "kana": "てんまばやし", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/151", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 南部縦貫鉄道 坪 5.0·天間林 8.9·七戸 15.4, 인쇄 TEMMA/BAYASHI(줄바꿈)"},
+  "n_shinmeiguchi": {"en": "Shimmeiguchi", "ja": "神明口", "kana": "しんめいぐち", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/192", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 東濃鉄道 駄知線 土岐市·東駄知 사이 1.1 km, 인쇄 SHIMMEI/GUCHI(줄바꿈)"},
+  "n_konmatsu": {"en": "Kommatsu", "ja": "根松", "kana": "こんまつ", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/403", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 静岡鉄道 藤相線 쪽 363, 上吉田 14.7 → 根松 16.9"},
+  "n_konan_shimpo": {"en": "Konan-Shimbo", "ja": "岡南新保", "kana": "こうなんしんぼ", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/222", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 岡山臨港鉄道, 가나 「こうなん しんぼ」(탁점 직접 확대 판독, 앞 OCR 「しんぽ」는 오독)"},
+  "n_teikokusenimae|絹紡前": {"en": "Kembōmae", "ja": "絹紡前", "kana": "けんぼうまえ", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/436", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 北陸鉄道 加南線 大聖寺·粟津温泉 사이 쪽 396 「絹紡前 けんぼうまへ Kembōmae」(南郷 0.9 → 1.4 km)"},
+  "n_asahimachi|朝日チエン会社前": {"en": "Asahi-Chien-Kaishamae", "ja": "朝日チエン会社前", "kana": "あさひちえんかいしゃまえ", "source": "『鉄道停車場一覧 昭和21年3月31日現在』(運輸省鉄道総局 1946, NDL PID 14369071, 퍼블릭 도메인) https://dl.ndl.go.jp/pid/14369071/1/437", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 北陸鉄道 山中線 河南·山中 사이 2.3 km 「朝日チエン會社前 あさひちえんかいしやまへ」"},
+  "n_enshushimmura": {"en": "Enshū-Shimmura", "ja": "遠州新村", "kana": "えんしゅうしんむら", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/185", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 遠州鉄道 奥山線, 인쇄 ENSHŪ-SHIMMURA(장음 기호 그대로). 9회차 DB-08 「공식이 있었는가」의 답"},
+  "n_kintetsu_tomida_kintetsu|近畿日本富田": {"en": "Kinkinippon-Tomita", "ja": "近畿日本富田", "kana": "きんきにっぽんとみだ", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/200", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 近鉄 쪽(코마 200·205·206·208·210) 「KINKI NIPPON-X」·「KINKINIP/PON-KŌRI/YAMA」 꼴, 회사 머리 뒤 하이픈. 가나 「きんきにつぽんとみた」·로마자 TOMITA(DB 읽기 とみだ와 어긋남, 읽기는 미해결로 남김)"},
+  "n_kintetsu_nagashima|近畿日本長島": {"en": "Kinkinippon-Nagashima", "ja": "近畿日本長島", "kana": "きんきにっぽんながしま", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/200", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 近鉄 쪽(코마 200·205·206·208·210) 「KINKI NIPPON-X」·「KINKINIP/PON-KŌRI/YAMA」 꼴, 회사 머리 뒤 하이픈"},
+  "n_kintetsu_yatomi|近畿日本弥富": {"en": "Kinkinippon-Yatomi", "ja": "近畿日本弥富", "kana": "きんきにっぽんやとみ", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/200", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 近鉄 쪽(코마 200·205·206·208·210) 「KINKI NIPPON-X」·「KINKINIP/PON-KŌRI/YAMA」 꼴, 회사 머리 뒤 하이픈"},
+  "n_kintetsu_kanie|近畿日本蟹江": {"en": "Kinkinippon-Kanie", "ja": "近畿日本蟹江", "kana": "きんきにっぽんかにえ", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/200", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 近鉄 쪽(코마 200·205·206·208·210) 「KINKI NIPPON-X」·「KINKINIP/PON-KŌRI/YAMA」 꼴, 회사 머리 뒤 하이픈"},
+  "n_kintetsu_hatta_old|近畿日本八田": {"en": "Kinkinippon-Hatta", "ja": "近畿日本八田", "kana": "きんきにっぽんはった", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/200", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 近鉄 쪽(코마 200·205·206·208·210) 「KINKI NIPPON-X」·「KINKINIP/PON-KŌRI/YAMA」 꼴, 회사 머리 뒤 하이픈"},
+  "n_kintetsu_nagoya|近畿日本名古屋": {"en": "Kinkinippon-Nagoya", "ja": "近畿日本名古屋", "kana": "きんきにっぽんなごや", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/200", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 近鉄 쪽(코마 200·205·206·208·210) 「KINKI NIPPON-X」·「KINKINIP/PON-KŌRI/YAMA」 꼴, 회사 머리 뒤 하이픈"},
+  "n_kintetsu_koriyama|近畿日本郡山": {"en": "Kinkinippon-Kōriyama", "ja": "近畿日本郡山", "kana": "きんきにっぽんこおりやま", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/200", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 近鉄 쪽(코마 200·205·206·208·210) 「KINKI NIPPON-X」·「KINKINIP/PON-KŌRI/YAMA」 꼴, 회사 머리 뒤 하이픈"},
+  "n_kintetsu_yao_old|近畿日本八尾": {"en": "Kinkinippon-Yao", "ja": "近畿日本八尾", "kana": "きんきにっぽんやお", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/200", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 近鉄 쪽(코마 200·205·206·208·210) 「KINKI NIPPON-X」·「KINKINIP/PON-KŌRI/YAMA」 꼴, 회사 머리 뒤 하이픈"},
+  "n_kintetsu_shimoda|近畿日本下田": {"en": "Kinkinippon-Shimoda", "ja": "近畿日本下田", "kana": "きんきにっぽんしもだ", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/200", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 近鉄 쪽(코마 200·205·206·208·210) 「KINKI NIPPON-X」·「KINKINIP/PON-KŌRI/YAMA」 꼴, 회사 머리 뒤 하이픈"},
+  "n_kintetsu_shinjo|近畿日本新庄": {"en": "Kinkinippon-Shinjō", "ja": "近畿日本新庄", "kana": "きんきにっぽんしんじょう", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/200", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 近鉄 쪽(코마 200·205·206·208·210) 「KINKI NIPPON-X」·「KINKINIP/PON-KŌRI/YAMA」 꼴, 회사 머리 뒤 하이픈"},
+  "n_kintetsu_gose|近畿日本御所": {"en": "Kinkinippon-Gose", "ja": "近畿日本御所", "kana": "きんきにっぽんごせ", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/200", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 近鉄 쪽(코마 200·205·206·208·210) 「KINKI NIPPON-X」·「KINKINIP/PON-KŌRI/YAMA」 꼴, 회사 머리 뒤 하이픈"},
+  "n_kintetsu_yokkaichi|近畿日本四日市": {"en": "Kinkinippon-Yokkaichi", "ja": "近畿日本四日市", "kana": "きんきにっぽんよっかいち", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/200", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 近鉄 쪽(코마 200·205·206·208·210) 「KINKI NIPPON-X」·「KINKINIP/PON-KŌRI/YAMA」 꼴, 회사 머리 뒤 하이픈. 같은 이름 두 노드(名古屋線·内部線) 모두 1966년 近鉄 역"},
+  "n_asunarou_yokkaichi_old|近畿日本四日市": {"en": "Kinkinippon-Yokkaichi", "ja": "近畿日本四日市", "kana": "きんきにっぽんよっかいち", "source": "『停車場一覧 昭和41年3月現在』(日本国有鉄道 1966, NDL PID 1873236, 인터넷 공개) https://dl.ndl.go.jp/pid/1873236/1/200", "type": "official list", "note": "옛 공식 로마자 역 일람(쪽 그림 판독), 높음. 모두 대문자 인쇄는 첫 글자·하이픈 뒤 첫 글자만 대문자(audit8 관례), 섞인 대소문자 인쇄는 그대로, 줄바꿈 자리 하이픈 없는 끊김은 붙여 씀 (12회차 B1 2026-12-15). 近鉄 쪽(코마 200·205·206·208·210) 「KINKI NIPPON-X」·「KINKINIP/PON-KŌRI/YAMA」 꼴, 회사 머리 뒤 하이픈. 같은 이름 두 노드(名古屋線·内部線) 모두 1966년 近鉄 역"}
  },
  "aliases": {
   "n_daigakubyoin": "University hospital",
@@ -50615,8 +50683,15 @@
   ],
   "n_sho_tombetsu": "Shō-Tombetsu",
   "n_mino_meitetsu": "Shimminomachi",
-  "n_tenri_kintetsu_old": "Tamba-Ichi",
   "n_manza_kazawaguchi": "Manza,Kazawaguchi",
-  "n_negasa": "Nekasa"
+  "n_negasa": "Nekasa",
+  "n_tenmabayashi": "Tenmabayashi",
+  "n_shinmeiguchi": "Shinmeiguchi",
+  "n_konmatsu": "Konmatsu",
+  "n_konan_shimpo": "Kōnan-Shimpō",
+  "n_tempokuzakae": "Tenpoku-Zakae",
+  "n_temmabashi_keihan_old": "Temmabashi",
+  "n_enshushimmura": "Ensyu Shinmura",
+  "n_shinjuku_keio_new_line": ["Shinsen-Shinjuku", "Shinsenshinjuku"]
  }
 }

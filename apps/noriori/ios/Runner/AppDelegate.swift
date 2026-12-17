@@ -6,6 +6,7 @@ import UniformTypeIdentifiers
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var backupFolder: BackupFolderChannel?
   private var filePick: FilePickChannel?
+  private var storage: StorageChannel?
 
   override func application(
     _ application: UIApplication,
@@ -18,10 +19,37 @@ import UniformTypeIdentifiers
     GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
     backupFolder = BackupFolderChannel(messenger: engineBridge.applicationRegistrar.messenger())
     filePick = FilePickChannel(messenger: engineBridge.applicationRegistrar.messenger())
+    storage = StorageChannel(messenger: engineBridge.applicationRegistrar.messenger())
   }
 }
 
 /// 가져올 파일 하나를 고른다. 사본을 받아 읽으므로 권한을 남기지 않는다.
+/// 데이터 팩을 받기 전에 남은 공간을 본다 (ARCHITECTURE §4.5). 「중요한 용도」 공간은 OS가 비울 수 있는 캐시까지 센다.
+final class StorageChannel: NSObject {
+  private let channel: FlutterMethodChannel
+
+  init(messenger: FlutterBinaryMessenger) {
+    channel = FlutterMethodChannel(name: "app.noriori/storage", binaryMessenger: messenger)
+    super.init()
+    channel.setMethodCallHandler { call, result in
+      guard call.method == "freeBytes" else { return result(FlutterMethodNotImplemented) }
+      guard let args = call.arguments as? [String: Any], let path = args["path"] as? String else {
+        return result(FlutterError(code: "storage", message: "path 없음", details: nil))
+      }
+      do {
+        let values = try URL(fileURLWithPath: path).resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
+        if let free = values.volumeAvailableCapacityForImportantUsage {
+          result(NSNumber(value: free))
+        } else {
+          result(nil)
+        }
+      } catch {
+        result(FlutterError(code: "storage", message: error.localizedDescription, details: nil))
+      }
+    }
+  }
+}
+
 final class FilePickChannel: NSObject, UIDocumentPickerDelegate {
   private var pending: FlutterResult?
 

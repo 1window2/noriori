@@ -629,7 +629,114 @@ put('I083 공개 노드 en 없음',[i for i in PUB if not base('node',i,'en')])
 ENDN={r[0] for r in m.execute('select distinct node_id from route_stop where is_end_point=1')}
 # 승객 미취급 정식 역(route_stop_select style staff, 근거 표 node_identity staff_only)도 노선 일람에 보여 이름이 있다 (2026-11-24)
 STAFFN={r[0] for r in m.execute("select distinct node_id from route_stop_select where style like 'staff%'")}
-put('I084 비공개 노드 이름 노출',[i for t,i in nm if t=='node' and i not in pub and i not in ENDN and i not in STAFFN])
+# 보이기만 하고 고를 수 없는 노드(route_stop_select style *_view, 숨은 화물선이 아닌 여객 계통)도 노선 일람에 보여 이름이 있다 (12회차 F1)
+VIEWN={r[0] for r in m.execute("""select distinct s.node_id from route_stop_select s join route r on r.id=s.route_id join line l on l.id=r.line_id
+ where s.style like '%\\_view' escape '\\' and coalesce(l.rule_class,'')<>'hidden'""")}
+put('I084 비공개 노드 이름 노출',[i for t,i in nm if t=='node' and i not in pub and i not in ENDN and i not in STAFFN and i not in VIEWN])
+# K243 보이기만 하는 노드(VIEWN)의 지금 이름이 세 언어 가운데 하나라도 없음 (12회차 2차 동결 독립 감사 1회차 F1). 이름 출력 대상(pub·끝 노드·staff)에 빠져
+# 高島線 東高島·横浜臨港線 東横浜·新金線 新小岩信号場·漆生線/上山田線 嘉穂信号場가 노선 일람에 이름 없이 보였다
+put('K243 보이기만 하는 노드(route_stop_select *_view)의 지금 이름이 ja·ko·en 가운데 없음',[(i,l) for i in sorted(VIEWN) for l in ('ja','ko','en') if not base('node',i,l)],30)
+# K244 옛 표식 세 언어 짝 (12회차 2차 동결 독립 감사 1회차 F1). 노드·열람 전용 역·계통의 같은 (노선 한정, 기간) 이름 행 가운데 일본어에 （旧）가 있는데
+# 한국어에 (구)나 영어에 (old)가 없으면 그 언어 화면에서 지금 역과 같은 이름으로 보인다(열람 전용 옛 역 武蔵小杉（旧）·東府中（旧） 등 9곳이 그랬음). 표식은 꼬리든 가운데든(계통 新浜松（旧）～八幡) 있으면 된다
+_g244=collections.defaultdict(lambda:collections.defaultdict(list))
+for t_,i_,l_,x_,li_,f_,u_ in n.execute("select entity_type,entity_id,lang,text,line_id,valid_from,valid_to from name where entity_type in ('node','route','archive') and lang in ('ja','ko','en')"):
+    _g244[(t_,i_,li_,f_,u_)][l_].append(x_)
+rows=[]
+for k_,g_ in sorted(_g244.items(),key=lambda z:tuple(map(str,z[0]))):
+    if not any('（旧' in j_ for j_ in g_.get('ja',())):continue
+    for l_,mk_ in (('ko','(구'),('en','(old')):
+        rows+=[(k_[1],k_[0],l_,k_[2],k_[3],k_[4],x_) for x_ in g_.get(l_,()) if mk_ not in x_]
+put('K244 일본어 이름에 （旧）가 있는데 같은 행의 한국어 (구)·영어 (old) 표식이 없음(노드·열람 전용 역·계통, 세 언어 표식을 맞출 것)',rows,30)
+# K245 한 계통(route_stop) 안의 서로 다른 두 노드가 일본어 지금 이름은 다른데 한국어나 영어 지금 이름이 같음 (12회차 2차 동결 독립 감사 1회차 F2).
+# 島原鉄道線 秩父ヶ浦·秩父が浦가 한국어 치치부가우라·영어 Chichibugaura로 같아 노선 일람에 같은 이름 두 줄이 됐다. 옛 역 표식(（旧）·(구)·(old))이나 구별 이름으로 가를 것
+_rn245=collections.defaultdict(set)
+for r_,x_ in m.execute('select route_id,node_id from route_stop'):_rn245[r_].add(x_)
+rows=[]
+for r_ in sorted(_rn245):
+    ns_=sorted(_rn245[r_])
+    for i0_,a_ in enumerate(ns_):
+        ja_=base('node',a_,'ja')
+        if not ja_:continue
+        for b_ in ns_[i0_+1:]:
+            jb_=base('node',b_,'ja')
+            if not jb_ or ja_[0]==jb_[0]:continue
+            for l_ in ('ko','en'):
+                xa_,xb_=base('node',a_,l_),base('node',b_,l_)
+                if xa_ and xb_ and xa_[0]==xb_[0]:rows.append((r_,a_,b_,l_,ja_[0],jb_[0],xa_[0]))
+put('K245 한 계통 안 두 노드의 일본어 지금 이름은 다른데 한국어·영어 지금 이름이 같음(옛 역 표식·구별 이름으로 가를 것)',rows,30)
+# K246 같은 노선·같은 구간(from_node–to_node, 둘 다 비면 노선 전체)의 궤간 행 두 개가 기간이 겹침 (12회차 2차 동결 독립 감사 1회차 F1).
+# 飯坂東線은 노선 전체 762 mm(~1926-11-06)와 1067 mm(1926-04-06~) 행이 반년 겹쳐 한 노선이 두 궤간을 함께 가졌다 → 먼저 改軌한 구간을 나눠 적을 것.
+# 같은 구간에 궤간이 다른 두 행을 일부러 둔 三線軌条·四線軌条·單線並列은 line_gauge.json의 그 구간 행 why에 그 말을 적은 것만 예외다(같은 궤간 두 행은 예외 없이 겹침).
+# 구간 행이 노선 전체 행보다 앞서는 규칙(gauge_on)이 있어 구간이 다른 행끼리의 겹침은 여기서 보지 않는다
+# 모호한 날짜로 맞닿은 경계(龍ヶ崎線 762 ~1915-07-XX / 1067 1915-07-XX~)는 겹침이 아니므로 확실히 겹칠 때(must)만 센다
+_dual246={(x_['line'],x_.get('from_node'),x_.get('to_node')) for x_ in json.load(open(os.path.join(ROOT,'data','overrides','line_gauge.json'),encoding='utf-8')).get('rows',[]) if re.search(r'三線軌条|四線軌条|單線並列|単線並列',x_.get('why') or '')}
+_g246=collections.defaultdict(list)
+for r_ in m.execute('select line_id,from_node,to_node,gauge,system,valid_from,valid_to from line_gauge'):_g246[r_[0],r_[1],r_[2]].append((r_[3],r_[4],r_[5],r_[6]))
+rows=[]
+for k_ in sorted(_g246,key=lambda z:tuple(map(str,z))):
+    v_=_g246[k_]
+    for i0_,a_ in enumerate(v_):
+        for b_ in v_[i0_+1:]:
+            if not must(ivl(a_[2],a_[3]),ivl(b_[2],b_[3])):continue
+            if a_[0]!=b_[0] and k_ in _dual246:continue
+            rows.append((k_[0],k_[1],k_[2],a_,b_))
+put('K246 같은 노선·같은 구간의 궤간 행 두 개가 기간이 겹침(먼저 改軌한 구간을 나눠 적을 것, 三線軌条·四線軌条·單線並列은 why에 적은 것만 예외)',rows,30)
+# K247 휴지 뒤 재개한 정차 토막의 시작(S) 바로 뒤 62일 안에 그 노드의 노선 무관 일본어 옛 이름이 끝남(X, S<X) (12회차 2차 동결 독립 감사 1회차 FINDING).
+# 名鉄小牧線 久保一色는 「휴지 중이던 久保一色을 田県神社前으로 개칭하며 재개」인데 재개 1965-03-01(위키 노선 문서)·개칭 1965-03-10(위키 역 문서)으로 출처가 갈려
+# 재개 뒤 9일 동안 옛 이름으로 보였다. 개칭하며 재개한 것이면 두 날을 같은 근거로 맞출 것. 옛 이름이 재개 전(공백 안)에 끝나는 꼴(京津三条 1987-04-01 개칭·05-24 분리)은 화면에 안 보이므로 보지 않는다.
+# 날짜가 범위인 행은 끝·시작이 한 날로 정해진 것만 센다
+_sp247=collections.defaultdict(list)
+for r_,x_,f_,t_ in m.execute('select route_id,node_id,valid_from,valid_to from route_stop_period'):_sp247[x_].append((r_,f_,t_,ivl(f_,t_)))
+rows=[]
+for i_,x_,f_,t_ in n.execute("select entity_id,text,valid_from,valid_to from name where entity_type='node' and lang='ja' and valid_to is not null and line_id is null order by entity_id,valid_to"):
+    p_=ivl(f_,t_)
+    if not p_ or p_[2]!=p_[3]:continue
+    for r_,sf_,st_,q_ in _sp247[i_]:
+        if not q_ or q_[0]!=q_[1] or not q_[0]<p_[2]:continue
+        if (datetime.date.fromisoformat(p_[2])-datetime.date.fromisoformat(q_[0])).days>62:continue
+        if any(z_[0]==r_ and z_[3] and z_[2]!=ON and z_[3][3]<q_[0] for z_ in _sp247[i_]):rows.append((i_,x_,t_,r_,sf_))
+put('K247 휴지 뒤 재개한 정차 시작 바로 뒤(62일 안)에 옛 이름이 끝남(개칭하며 재개면 재개일과 개칭일을 같은 근거로 맞출 것)',rows,30)
+# K248 노선 이름의 「ライン」↔「라인」 짝 (12회차 2차 동결 독립 감사 1회차 F2). 같은 노선·같은 (노선 한정, 기간) 이름 행에서 일본어 「ライン」 개수와 한국어 「라인」 개수가
+# 다르거나, 일본어가 「ライン」으로 끝나는데 한국어가 「라인」으로 끝나지 않음. 横浜市営地下鉄グリーンライン이 정식 이름 4号線을 옮긴 「…4호선」, 金沢シーサイドライン이
+# 사업자 이름을 겹친 「요코하마 시사이드라인 카나자와 시사이드선」, 시대 이름 横浜新都市交通金沢シーサイドライン이 「…시사이드선」이었다
+_ln248=collections.defaultdict(dict)
+for i_,lg_,x_,l_,f_,t_ in n.execute("select entity_id,lang,text,line_id,valid_from,valid_to from name where entity_type='line' and lang in ('ja','ko')"):_ln248[i_,l_,f_,t_][lg_]=x_
+rows=[(k_[0],k_[2],k_[3],v_['ja'],v_['ko']) for k_,v_ in sorted(_ln248.items(),key=str) if 'ja' in v_ and 'ko' in v_ and (v_['ja'].count('ライン')!=v_['ko'].count('라인') or (v_['ja'].endswith('ライン') and not v_['ko'].endswith('라인')))]
+put('K248 노선 이름의 일본어 「ライン」과 한국어 「라인」이 짝이 맞지 않음(개수가 다르거나 일본어만 「ライン」으로 끝남, 표시 이름을 옮길 것)',rows,30)
+# K249 닿는 칸에 비-OSM 배포 선형(edge_shape)이 하나도 없는 보간(interpolated) 좌표 노드 (12회차 2차 동결 독립 감사 1회차 F1, check_geometry interp와 같은 꼴).
+# OSM 선형만 닿으면 보간점이 선로에서 25 m 안인지 볼 근거가 없다(濁池 127 m 등 8곳). 비-OSM 1차 근거 좌표로 바꾸거나 좌표를 비우고 audit9-open.csv E 자리에 올릴 것
+_sh249={r_[0] for r_ in m.execute('select edge_id from edge_shape')}
+_adj249=collections.defaultdict(set)
+for e_,a_,b_ in m.execute('select id,from_node,to_node from edge'):_adj249[a_].add(e_);_adj249[b_].add(e_)
+rows=[(i_,sorted(_adj249[i_])) for (i_,) in m.execute("select node_id from node_position where source='interpolated' and lat is not null order by node_id") if not _adj249[i_]&_sh249]
+put('K249 보간 좌표 노드에 닿는 칸에 비-OSM 배포 선형이 없음(OSM 선형만으로는 25 m 근거가 아님, 비-OSM 좌표로 바꾸거나 좌표를 비울 것)',rows,30)
+# K250 날짜 붙은 이름 행 사이의 빈 틈이 1950년 뒤 정차 기간과 겹침 (12회차 2차 동결 독립 감사 1회차 F2). 앞 행 끝(가장 늦은 날)과 다음 행 시작(가장 이른 날) 사이를
+# 덮는 기간 행이 없으면 그 틈에는 기본 이름(기간 없는 행)이 보인다. 東滝川는 幌倉 끝 1954-11-10·東滝川 시작 1954-12-31로 51일 동안 2025년 뒤 이름 東滝川信号場이 보였다.
+# 기본 이름이 그 틈에 실제로 쓰였다는 기록(renames_n05.json에 같은 노드·같은 글자 행이 틈과 겹침, 本牧三渓園前 1951–1968처럼 지금 이름으로 돌아왔다 다시 바뀐 꼴)이 있으면 뺀다.
+# 노선 무관 이름 행(line_id 없음), 세 언어 모두. 고치는 길은 앞뒤 행의 날을 같은 근거로 잇거나, 그 사이 이름을 기간 행으로 적는 것
+_dflt250={i_:x_ for i_,x_ in n.execute("select entity_id,text from name where entity_type='node' and lang='ja' and line_id is null and valid_from is null and valid_to is null")}
+_n05ok250=collections.defaultdict(list)
+for i_,v_ in OVR('renames_n05.json').items():
+    if i_.startswith('_') or i_ not in _dflt250:continue
+    for r_ in v_:
+        if r_[0]==_dflt250[i_] and ivl(r_[1],r_[2]):_n05ok250[i_].append(ivl(r_[1],r_[2]))
+_sp250=collections.defaultdict(list)
+for x_,f_,t_ in m.execute('select node_id,valid_from_lo,valid_to_hi from route_stop_period'):_sp250[x_].append((f_,t_))
+_rw250=collections.defaultdict(list)
+for i_,lg_,x_,f_,t_,flo_,thi_ in n.execute("select entity_id,lang,text,valid_from,valid_to,valid_from_lo,valid_to_hi from name where entity_type='node' and line_id is null and (valid_from is not null or valid_to is not null)"):_rw250[i_,lg_].append((x_,f_,t_,flo_,thi_))
+rows=[]
+for (i_,lg_),v_ in sorted(_rw250.items()):
+    for x_,f_,t_,flo_,thi_ in v_:
+        if not t_:continue
+        g0_=thi_
+        if any(b_[3]<=g0_<b_[4] for b_ in v_ if b_[:3]!=(x_,f_,t_)):continue
+        nx_=[b_ for b_ in v_ if b_[1] and b_[3]>g0_]
+        if not nx_:continue
+        b_=min(nx_,key=lambda z_:z_[3]);g1_=b_[3]
+        if g1_<=BASE or not any(sf_<g1_ and st_>g0_ and st_>BASE for sf_,st_ in _sp250[i_]):continue
+        if any(q_[0]<g1_ and g0_<q_[3] for q_ in _n05ok250[i_]):continue
+        rows.append((i_,lg_,x_,t_,b_[0],b_[1],_dflt250.get(i_)))
+put('K250 날짜 붙은 이름 행 사이 빈 틈이 1950년 뒤 정차 기간과 겹침(그 틈에 기본 이름이 튀어나옴, 앞뒤 행의 날을 같은 근거로 이을 것)',rows,30)
 put('I085 kind가 station 아닌 공개 노드',[r[0] for r in m.execute("select id from node_public where kind<>'station'")])
 # 읽기 근거가 끝내 없어 한국어·영어에 일본어 표기를 그대로 보이는 이름(ja_as_is, redesign §4 결정 6)은 설계대로다.
 # 읽기를 모르는 옛 이름의 병기 「지금 이름 (당시 옛 표기)」(2026-11-08)는 10회차 조사 4차(사용자 지시 2026-12-07)에 없앴다. 그 꼴이 다시 생기면 I091이 막는다
@@ -1949,7 +2056,7 @@ put('K35a 한 줄 계통의 route_edge 순번이 경로 순서와 다름',rows,3
 put('K35b 1950 전에 끝난 분모 normal 칸',sorted({(e,ln(a['line_id']),a['valid_to']) for e,v in attr.items() for a in v if a['denominator_class']=='normal' and (a['valid_to_hi'] or '9999')<=BASE}),30)
 # 운휴 수록 기준(DESIGN §17)은 30일 안에 재개한 운휴를 넣지 않는 것이다. 재개 없이 폐지·이관으로 끝난 운휴는 영업의 끝이라 길이를 보지 않는다
 # 짧아도 남길 운휴(suspend 사건의 short_ok, compile과 같은 규칙: 津島口仮乗降場 앞뒤처럼 닿을 정차가 없는 날)는 뺀다
-_SHOK={(v_['line'],v_['date']) for v_ in _load_src('events')+[dict(x_.get('match') or {},**(x_.get('add') or x_.get('set') or {})) for x_ in OVR('events_fix.json')] if v_.get('short_ok') and v_.get('type')=='suspend'}|{(x_['line'],x_['from']) for x_ in OVR('suspended.json')['rows'] if x_.get('short_ok')}
+_SHOK={(v_['line'],v_['date']) for v_ in _load_src('events') if v_.get('short_ok') and v_.get('type')=='suspend'}|{(x_['line'],x_['from']) for x_ in OVR('suspended.json')['rows'] if x_.get('short_ok')}
 rows=[]
 for e,v in LR.items():
     for x,y in zip(v,v[1:]):
@@ -1992,7 +2099,7 @@ for rid,s in rstop.items():
         d=min(pdist(p,q) for q in pl if len(q)>1) if any(len(q)>1 for q in pl) else 0
         if d>.15:rows.append((round(d*1000),rid,nn(x),x))
 put('K37a 역 점이 그 계통 선형에서 150m 넘게 떨어짐',sorted(set(rows),reverse=True),30)
-# 근거로 확정한 역 km(km_confirmed)와 계통 누계 km가 다르면 구간 길이 보정이 빠진 것이다. km_confirmed는 추정 표시만 떼므로 값은 source_patch/km로 맞춰야 한다 (河和線 四海波 24.1/23.7, 7회차 2026-11-14)
+# 근거로 확정한 역 km(km_confirmed)와 계통 누계 km가 다르면 구간 길이 보정이 빠진 것이다. km_confirmed는 추정 표시만 떼므로 값은 data/source/km(옛 source_patch/km)으로 맞춰야 한다 (河和線 四海波 24.1/23.7, 7회차 2026-11-14)
 _KMC_=[x for x in OVR('km_confirmed.json')]
 rows=[]
 for x in _KMC_:
@@ -2826,13 +2933,13 @@ put('K171 병주 토막의 다음 역·끝 역이 그 기간 상대 노선에 �
 # 기준판 키와 사라져도 되는 사유는 tools/dev/regression/transfer_baseline.json에 둔다. 판을 올릴 때 사유를 채우고 기준판을 새로 쓴다(--write는 tools/dev/regression/transfer_baseline.py)
 _tbp=os.path.join(ROOT,'tools','dev','regression','transfer_baseline.json')
 rows=[]
-# 기준판은 추적 파일이라 없으면 멈춘다. 계통·노드 ID가 이 판에 없는 키는 개명 표(id_rename)로 옮겨 다시 보고, 그래도 없으면 「ID가 사라진 키」로 센다.
+# 기준판은 추적 파일이라 없으면 멈춘다. 계통·노드 ID가 이 판에 없는 키는 동결 전 개명 표(data/source/redirects/id_rename.json)로 옮겨 다시 보고, 그래도 없으면 「ID가 사라진 키」로 센다.
 # 전에는 ID가 없는 키를 조용히 건너뛰었다(n_shin_toyohashi_old 8키, 9회차 R4A-06)
 _tb=json.load(open(_tbp,encoding='utf-8'));_why=_tb.get('사유',{})
 _now={f'{r_[0]}|{r_[1]}|{r_[2]}' for r_ in m.execute("select l.route_id,s.node_id,l.other_line_id from route_link l join route_stop s on s.route_id=l.route_id and s.seq=l.seq")}
 _hpn={'|'.join(sorted(r_)) for r_ in m.execute('select node_a,node_b from hub_pair')}
 _rt=set(routes);_grpn=set(GRP)
-_ren172={x_['old']:x_['new'] for x_ in OVR('id_rename.json')['rows'] if x_.get('old') and x_.get('new')}
+_ren172={x_['old']:x_['new'] for x_ in json.load(open(os.path.join(ROOT,'data','source','redirects','id_rename.json'),encoding='utf-8'))['rows'] if x_.get('old') and x_.get('new')}
 def _mv172(i_):
     for _ in range(5):
         if i_ not in _ren172:break
@@ -3448,7 +3555,7 @@ for md_ in ('nodes','edges','lines','routes','operators'):
     try:_ok220|={x_['id'] for x_ in _load220(md_) if isinstance(x_,dict) and x_.get('id')}
     except Exception:pass
 # old·merge 열쇠 밑도 본다(moved.json old 270개는 있어야 하는 노드다). 개명·삭제 기록에 적힌 ID라고 통과시키지 않는다: 보정 행은 지금 ID를 가리켜야 한다.
-# source_patch의 yaml 행도 같은 눈으로 본다 (9회차 B2-09·O01)
+# (시드 동결 전에는 source_patch의 yaml 행도 봤다. 그 행은 data/source에 흡수돼 컴파일의 참조 검사가 본다)
 def _walk220(x_,o_,skip_=('why','note','src','source','evidence','설명','쓰는 곳','basis','from_id')):
     if isinstance(x_,str):
         for y_ in re.split(r'\||\.\.',x_):
@@ -3463,15 +3570,10 @@ _OVD=os.path.join(ROOT,'data','overrides')
 rows=[]
 for p_ in sorted(_glob.glob(os.path.join(_OVD,'*.json'))):
     f_=os.path.basename(p_)
-    # 개명·삭제 기록, ID 잠금 표, 위키 삽입 검토 기록(옛 ID를 남김)은 없는 ID를 적는 것이 일이다
-    if f_ in ('id_rename.json','removed.json','edge_keys.json','as_of.json','wiki_insert_reviewed.json','missing_reviewed.json','noritsubushi_map.json'):continue
+    # 삭제 기록, ID 잠금 표, 위키 삽입 검토 기록(옛 ID를 남김)은 없는 ID를 적는 것이 일이다(개명 기록은 data/source/redirects로 옮겼다)
+    if f_ in ('removed.json','edge_keys.json','as_of.json','wiki_insert_reviewed.json','missing_reviewed.json','noritsubushi_map.json'):continue
     o_=set();_walk220(json.load(open(p_,encoding='utf-8')),o_)
     rows+=[(f_,i_) for i_ in sorted(o_-_ok220)]
-from lib import _rows as _rows220
-for d_ in sorted(os.listdir(os.path.join(_OVD,'source_patch'))):
-    if not os.path.isdir(os.path.join(_OVD,'source_patch',d_)):continue
-    o_=set();_walk220(_rows220(os.path.join(_OVD,'source_patch',d_)),o_)
-    rows+=[('source_patch/'+d_,i_) for i_ in sorted(o_-_ok220)]
 put('K220 보정 파일이 가리키는 ID가 원본·DB·개명 표 어디에도 없음',rows,40)
 # K213 읽기가 있는 이름인데 한국어·영어에 한자·가나가 남음 (DB-07). K170은 출처가 ja_as_is인 행만 봐서 손으로 적은 행(node_fix의 黒田分岐 「黒田 분기점」)과
 # 그 노드 이름으로 만든 계통 이름(「宮古 분기점~黒田 분기점」)을 지나쳤다. 계통 이름은 「～」로 나눈 토막마다, 같은 일본어 이름의 노드에 읽기가 있는데 그 토막에 한자·가나가 남았는지 본다
@@ -3507,23 +3609,23 @@ if os.environ.get('NORIORI_GEN_RAN'):
         d_=json.load(open(os.path.join(_OVD,f_),encoding='utf-8'))
         rows+=[(f_,k_) for k_,v_ in d_.items() if k_ not in ('_','설명') and not k_.startswith('_근거') and k_ not in read_ and not (f_=='old_names_kana.json' and not v_.get('kana'))]
 put('K226 이름·읽기 손 표의 한 번도 읽히지 않은 열쇠(맞는 대상 없음: 행을 지우고 근거는 docs/research로)',rows,40)
-# K229 이름 보정 행(data/overrides/source_patch/names의 add·replace)이 이름 DB 어디에도 없음 (10회차 O02). 넣었다고 믿는 옛 이름·기간 이름이 컴파일 도중
-# 빠져도(정차 기간 밖·겹침·대상 없음) 알리는 곳이 없었다. 행의 (개체, 언어, 노선 한정, 기간)이 name·name_route에 그대로 있어야 한다. 이름을 싣지 않는
-# 숨은 대상(공개 노드가 아닌 노드, 숨은 화물선)은 뺀다. 확인 목록: 행마다 빠진 까닭을 보고 살리거나 지운다
+# K229 손 이름 행이 이름 DB 어디에도 없음 (10회차 O02). 넣었다고 믿는 옛 이름·기간 이름이 컴파일 도중 빠져도(정차 기간 밖·겹침·대상 없음) 알리는 곳이 없었다.
+# 시드 동결 전에는 data/overrides/source_patch/names의 add·replace 행을 봤고, 동결 뒤에는 그 행을 흡수한 기록(data/source/provenance/hand_rows.json의 names 행)을 본다.
+# 행의 (개체, 언어, 노선 한정, 기간)이 name·name_route에 그대로 있어야 한다. 이름을 싣지 않는 숨은 대상(공개 노드가 아닌 노드, 숨은 화물선)은 뺀다. 확인 목록
 import glob as _glob
 _NK={(t_,i_,l_,li_ or None,f_ or None,u_ or None) for t_,i_,l_,li_,f_,u_ in n.execute('select entity_type,entity_id,lang,line_id,valid_from,valid_to from name')}
 _NK|={(t_,i_,l_,li_ or None,f_ or None,u_ or None) for t_,i_,l_,li_,f_,u_ in n.execute('select entity_type,entity_id,lang,line_id,valid_from,valid_to from name_route')}
 _HIDL229={r_[0] for r_ in m.execute("select id from line where rule_class='hidden'")}
+# 사유를 달고 뺀 열람 전용 ID(archive_lines.json drop·drop_stop·exclude: 이미 기록 노선·화물역·수록 밖)는 컴파일이 싣지 않는다. 그 원천 이름 행은
+# 감사의 대조용으로만 남으므로(tools/audit_ext.py dropped_ja) 손으로 고친 행도 이름 DB에 없는 것이 맞다 (12회차 2026-12-17: 드림랜드선·よみうりランド 한국어 외래어 통일)
+_AF229=OVR('archive_lines.json');_DROP229=set(_AF229.get('drop',{}))|set(_AF229.get('drop_stop',{}))|set(_AF229.get('exclude',{}))
 rows=[]
-for f_ in sorted(_glob.glob(os.path.join(ROOT,'data','overrides','source_patch','names','*.yaml'))):
-    for l_ in open(f_,encoding='utf-8'):
-        if not l_.startswith('- '):continue
-        x_=json.loads(l_[2:])
-        if x_.get('patch') not in ('add','replace'):continue
-        if (x_['entity_type']=='node' and x_['id'] not in pub) or (x_['entity_type']=='line' and x_['id'] in _HIDL229):continue
-        if (x_['entity_type'],x_['id'],x_['lang'],x_.get('line') or None,x_.get('valid_from') or None,x_.get('valid_to') or None) not in _NK:
-            rows.append((x_['id'],x_['lang'],x_.get('text'),x_.get('line'),x_.get('valid_from'),x_.get('valid_to'),os.path.basename(f_)))
-put('K229 이름 보정 행(source_patch/names)이 이름 DB에 없음(쓰이지 않는 보정 행, 확인 목록)',rows,60,'warn')
+for x_ in json.load(open(os.path.join(ROOT,'data','source','provenance','hand_rows.json'),encoding='utf-8'))['rows']:
+    if x_['module']!='names' or x_['op'] not in ('add','replace') or x_.get('applied') is False:continue
+    t_,i_,l_,li_,f_,u_=[v_ or None for v_ in x_['key'].split('|')]
+    if (t_=='node' and i_ not in pub) or (t_=='line' and i_ in _HIDL229) or (t_=='archive' and i_ in _DROP229):continue
+    if (t_,i_,l_,li_,f_,u_) not in _NK:rows.append((i_,l_,li_,f_,u_,x_['origin']))
+put('K229 손 이름 행(시드 동결 때 흡수한 source_patch/names)이 이름 DB에 없음(쓰이지 않는 행, 확인 목록)',rows,60,'warn')
 # K230·K231 방위·新 머리 판정 표(data/overrides/en_prefix_split.json, 10회차 N06, 사용자 결정 2026-12-06). 머리 뒤가 지명인지는 기계 조건으로 정하지 않고
 # 이름마다 자료로 가린다. 이름 DB의 규칙 영어 행(노드·열람 전용, 출처 rule…)마다 en_rules의 역 이름 규칙을 그 일본어·읽기로 다시 돌려
 # ① 표에 없어 붙여 둔 머리 낱말(K230 경고: 뒤가 지명인지 가려 표에 행을 더할 것) ② 어느 규칙 이름도 찾지 않는 표 행(K231 오류: 죽은 행, 지울 것)을 센다.
@@ -3640,6 +3742,77 @@ for x_,v_ in OVR('service_aliases.json').items():
     if isinstance(v_,dict) and v_.get('kana'):_ska[v_.get('service')].add(x_)
 rows=[('service',r_[0],r_[1],r_[2]) for r_ in n.execute("select entity_id,text,valid_from from name where entity_type='service' and lang='ja' and (kana is null or kana='')") if not (r_[2] and r_[1] in _ska.get(r_[0],()))]
 put('K239 운행 계통 일본어 이름에 읽기 없음(services.json kana)',rows,30)
+# K240 계통 이름(「A～B」)의 한국어·영어 토막이 그 일본어 토막 역의 한국어·영어 이름과 다름 (12회차 2차 동결 독립 감사 1회차 F7).
+# 시드 동결 뒤에는 생성기(gen_en_names·gen_source)가 계통 이름을 다시 만들지 않아, 끝 역 공식 영어(南安城 Minami Anjō, 黒石 Kuroisi)나 이름 고침(下関 東駅)이
+# 계통 이름에 따라가지 않고 옛 값으로 남았다. 일본어 토막마다 그 계통 노드(정차 행·두 끝)의 같은 글자 이름 행(그 노선 한정·기간 행 포함)을 찾고,
+# 그 행과 같은 노선·기간의 한국어·영어 이름 가운데 하나가 그 언어 토막이어야 한다. 토막 역을 못 찾는 계통(숨은 끝·번역 꼬리)은 건너뛴다
+_rn240=collections.defaultdict(set)
+for r_ in m.execute('select route_id,node_id from route_stop'):_rn240[r_[0]].add(r_[1])
+_rl240={}
+for r_ in m.execute('select id,line_id,from_node,to_node from route'):_rn240[r_[0]]|={r_[2],r_[3]};_rl240[r_[0]]=r_[1]
+_nm240=collections.defaultdict(dict)
+for r_ in n.execute("select entity_id,lang,text,line_id,valid_from,valid_to from name where entity_type='node' and lang in ('ja','ko','en')"):_nm240[(r_[0],r_[3],r_[4],r_[5])][r_[1]]=r_[2]
+_byja240=collections.defaultdict(list)
+for k_,v_ in _nm240.items():
+    if v_.get('ja'):_byja240[v_['ja']].append((k_,v_))
+# 토막 수가 다르면(일본어 「広島駅～的場町～稲荷町」 ↔ 영어 「Hiroshima Station~Matoba-cho」) 건너뛰지 않고 그 자체로 잡는다. 두 토막 이상(경유 토막)도 토막마다 대조한다 (12회차 F2)
+rows=[];_cnt240=[]
+for rid_,lg_,j_,x_,s_ in n.execute("""select j.entity_id,e.lang,j.text,e.text,e.source from name j join name e on e.entity_type='route' and e.entity_id=j.entity_id and e.lang in ('ko','en')
+ and e.valid_from is null and e.valid_to is null where j.entity_type='route' and j.lang='ja' and j.valid_from is null and j.valid_to is null"""):
+    if rid_ not in _rl240 or '～' not in j_:continue
+    if j_.count('～')!=x_.count('~'):_cnt240.append((rid_,lg_,j_,x_,s_));continue
+    if s_ not in ('rule','hand','namuwiki'):continue
+    for jp_,xp_ in zip(j_.split('～'),x_.split('~')):
+        c_={v_.get(lg_) for k_,v_ in _byja240.get(jp_,()) if k_[0] in _rn240[rid_] and k_[1] in (None,_rl240[rid_])}-{None}
+        if c_ and xp_ not in c_:rows.append((rid_,lg_,j_,x_,jp_,sorted(c_)))
+put('K240 계통 이름의 한국어·영어 토막이 그 일본어 토막 역의 이름과 다름(끝 역 이름·공식 영어를 따라 고칠 것)',rows,30)
+put('K240b 계통 이름의 일본어 「～」 토막 수와 한국어·영어 「~」 토막 수가 다름(빠진 토막을 채울 것)',_cnt240,30)
+# K241 노드 좌표에 OSM(ODbL) 유래 값 (12회차 2차 동결 독립 감사 1회차 F3: 田端信号場·富山 支線接続点 좌표가 overpass 추출이었음).
+# master.sqlite·node_position에는 OSM 좌표를 넣지 않는다(DESIGN §2.11, ARCHITECTURE). OSM 선형은 osm.yaml → rail-osm.pmtiles에만 간다.
+# 좌표 원천(손 좌표 node_fix.json lat/lon·pos_note, data/overrides/positions, data/source/positions, 흡수한 좌표 행의 근거 hand_rows.json positions)과
+# DB node_position.source를 본다. 출처 칸(source·pos_src)이 OSM이면 실패, 근거 글이 OSM·overpass·ODbL을 말하면서 「OSM 미사용」이 없어도 실패
+# (OSM을 대조로만 본 행은 「OSM 미사용」을 함께 적는다). 읽기·이름의 why에 참고 출처로 적힌 OSM은 좌표가 아니라 보지 않는다
+_osm241=re.compile(r'osm|overpass|odbl|openstreetmap',re.I)
+_root241=os.path.join(ROOT,'data')
+def _txt241(v_,keys_):return ' '.join(str(v_.get(k_) or '') for k_ in keys_)
+def _bad241(src_,note_):return bool(_osm241.search(src_ or '')) or (bool(_osm241.search(note_ or '')) and 'OSM 미사용' not in note_)
+def _rows241(p_):
+    for l_ in open(p_,encoding='utf-8'):
+        l_=l_.strip()
+        if l_.startswith('- {'):yield json.loads(l_[2:])
+rows=[]
+for k_,v_ in json.load(open(os.path.join(_root241,'overrides','node_fix.json'),encoding='utf-8')).items():
+    if isinstance(v_,dict) and (v_.get('lat') is not None or v_.get('lon') is not None or 'pos_note' in v_ or 'pos_src' in v_):
+        if _bad241(str(v_.get('pos_src') or ''),_txt241(v_,('pos_note',))):rows.append((k_,'data/overrides/node_fix.json',_osm241.findall(_txt241(v_,('pos_src','pos_note')))[:3]))
+import glob as _glob241
+for p_ in sorted(_glob241.glob(os.path.join(_root241,'overrides','positions','*.yaml'))+_glob241.glob(os.path.join(_root241,'source','positions','*.yaml'))):
+    for x_ in _rows241(p_):
+        if _bad241(str(x_.get('source') or ''),_txt241(x_,('why','note','pos_note'))):rows.append((x_.get('node'),os.path.relpath(p_,ROOT),_osm241.findall(_txt241(x_,('source','why','note','pos_note')))[:3]))
+for x_ in json.load(open(os.path.join(_root241,'source','provenance','hand_rows.json'),encoding='utf-8'))['rows']:
+    if x_.get('module')=='positions' and _bad241('',x_.get('why') or ''):rows.append((x_.get('key'),'data/source/provenance/hand_rows.json',_osm241.findall(x_.get('why') or '')[:3]))
+for r_ in m.execute('select node_id,source from node_position'):
+    if _osm241.search(r_[1] or ''):rows.append((r_[0],'node_position.source',r_[1]))
+put('K241 노드 좌표에 OSM(ODbL) 유래 값(출처 칸이 OSM이거나 근거 글에 OSM·overpass·ODbL이 있는데 「OSM 미사용」 없음)',rows,30)
+# K242 폐지 공백 정차: 정차 기간(route_stop_period) 안에 그 계통에서 그 노드에 닿는 선로(route_edge)의 edge_life가 하나도 없는 공백이 1950 뒤까지 남음
+# (12회차 2차 동결 독립 감사 1회차 F1: 大山·天橋立·筑波山 케이블카가 1944 不要不急 폐지~1951–1965 재개 사이에도 정차로 남았음).
+# 선로가 없으면 열차가 설 수 없다. 八栗ケーブル·屋島ケーブル처럼 정차 기간을 폐지일과 재개일로 두 토막으로 나눈다(stop_dates.json). 운휴(suspended)는 edge_life 행이 있어 공백이 아니다
+_re242=collections.defaultdict(set)
+for r_ in m.execute('select r.route_id,r.edge_id,e.from_node,e.to_node from route_edge r join edge e on e.id=r.edge_id'):
+    _re242[(r_[0],r_[2])].add(r_[1]);_re242[(r_[0],r_[3])].add(r_[1])
+_lf242=collections.defaultdict(list)
+for r_ in m.execute('select edge_id,valid_from,valid_to from edge_life'):_lf242[r_[0]].append((dlo(r_[1]),dhi(r_[2])))
+rows=[]
+for r_ in m.execute('select route_id,node_id,kind,valid_from,valid_to from route_stop_period'):
+    es_=_re242.get((r_[0],r_[1]))
+    if not es_:continue
+    a_,b_=dlo(r_[3]),dhi(r_[4]);c_=a_;g_=[]
+    for f_,t_ in sorted(x_ for e_ in es_ for x_ in _lf242[e_]):
+        if f_>c_ and c_<b_:g_.append((c_,min(f_,b_)))
+        c_=max(c_,t_)
+    if c_<b_:g_.append((c_,b_))
+    for x_,y_ in g_:
+        if y_>FLOOR and x_<y_:rows.append((r_[0],r_[1],r_[2],r_[3],r_[4],x_,y_))
+put('K242 정차 기간 안에 그 노드에 닿는 선로가 모두 없는 폐지 공백이 1950 뒤까지 남음(정차 기간을 폐지일·재개일로 나눌 것)',rows,30)
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]

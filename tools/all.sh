@@ -1,7 +1,9 @@
 #!/bin/bash
-# 전체 데이터 재생성: 시드 → data/source → 위키 → 컴파일 → 선형 → 컴파일 → 검증 → ID 잠금 → 앱 시뮬·불변식 → 감사·회귀 대조
+# 데이터 빌드: data/source → 컴파일 → 타일 → 검증 → ID 잠금 → 앱 시뮬·불변식 → 감사·회귀 대조
 # 네트워크를 쓰지 않는다. 원천을 새로 받는 일은 data/README.md의 수집 도구로 따로 한다
-# data/imports가 없는 깨끗한 체크아웃에서는 생성을 건너뛰고 저장소의 data/source를 컴파일하고 검증한다
+# 시드 동결 (ARCHITECTURE §4.1·§4.2): data/source와 data/ids.lock이 원본이다. 기본은 생성 단계를 건너뛰고 저장소의 data/source를 그대로 컴파일하고 검증한다.
+# 시드를 통째로 다시 만들 때만 NORIORI_SEED_FORCE=1 (data/imports 필요, 동결 때 흡수한 손 보정 행이 사라지므로 git diff로 확인).
+# 생성기가 보는 차이만 알고 싶으면 python3 -I tools/gen_source.py (→ data/candidates/seed_diff.json, data/source는 그대로)
 set -eo pipefail
 cd "$(dirname "$0")/.."
 # 보정 파일 열쇠 겹침(뒤 값이 앞 값을 소리 없이 덮음)을 먼저 막는다
@@ -9,10 +11,9 @@ python3 -I tools/check_override_keys.py
 python3 -I tools/check_names.py
 # 스키마 선언(tools/schema.py)에서 만드는 Dart 파일과 DESIGN의 표 목록이 선언과 같은지 본다. 다르면 여기서 멈춘다 (10회차 A06)
 python3 -I tools/schema.py --check
-# NORIORI_SKIP_GEN=1이면 생성 단계를 건너뛰고 지금 data/source로 컴파일부터 한다. 컴파일 단계에서만 읽는 보정(source_patch·stop_dates·hand_tables 등)만 바꿨을 때 쓴다.
-# 생성기가 읽는 보정(이름·읽기·역 삽입 등)을 바꿨으면 생성부터 돌린다
-if [ -z "$NORIORI_SKIP_GEN" ] && [ -f data/imports/noritsubushi/lines.json ]; then
-  # 생성 도중에는 컴파일 단계 보정 행(data/overrides/source_patch)을 얹지 않는다 (tools/lib.py _patch)
+if [ "$NORIORI_SEED_FORCE" = 1 ] && [ -z "$NORIORI_SKIP_GEN" ]; then
+  [ -f data/imports/noritsubushi/lines.json ] || { echo 'NORIORI_SEED_FORCE=1: data/imports가 없어 시드를 다시 만들 수 없습니다'; exit 1; }
+  echo 'NORIORI_SEED_FORCE=1: 시드를 data/imports에서 다시 만들어 data/source를 덮어씁니다(동결 해제)'
   export NORIORI_GEN=1
   # 이 빌드가 생성을 돌렸다는 표시. audit_db가 생성기의 읽기 기록(data/candidates/override_read_*.json)을 이 빌드 것으로 믿고 읽는다 (K226)
   export NORIORI_GEN_RAN=1
@@ -45,9 +46,8 @@ if [ -z "$NORIORI_SKIP_GEN" ] && [ -f data/imports/noritsubushi/lines.json ]; th
   python3 -I tools/gen_stamp.py --write
   unset NORIORI_GEN
 else
-  if [ -n "$NORIORI_SKIP_GEN" ]; then echo 'NORIORI_SKIP_GEN: 생성 단계를 건너뛰고 지금 data/source를 컴파일하고 검증합니다'
-  else echo 'data/imports가 없어 생성 단계를 건너뜁니다. data/source를 컴파일하고 검증만 합니다'; fi
-  # 생성을 돌리지 않으므로 저장소의 data/source가 마지막 생성 결과 그대로인지 지문으로 본다 (tools/gen_stamp.py)
+  echo '시드 동결: 생성 단계를 건너뛰고 저장소의 data/source를 컴파일하고 검증합니다'
+  # 동결 판이면 흡수한 보정 층(source_patch·events_fix)이 되살아나지 않았는지, 동결 전 판이면 data/source가 마지막 생성 결과 그대로인지 본다 (tools/gen_stamp.py)
   python3 -I tools/gen_stamp.py --check
 fi
 python3 -I tools/compile.py | tail -1 | cut -c1-420
@@ -69,8 +69,9 @@ check() {
 }
 check verify python3 -I tools/verify.py
 check check_geometry python3 -I tools/check_geometry.py
-# 공개 ID가 사라지거나 다른 실체로 옮겨 가지 않았는지 (ARCHITECTURE §4.2)
+# 공개 ID가 사라지거나 다른 실체로 옮겨 가지 않았는지: data/ids.lock 대조(삭제·재사용·지문·redirect·이름 규칙) (ARCHITECTURE §4.2, §7.3 #1)
 check check_ids python3 -I tools/check_ids.py
+check test_check_ids python3 -I tools/test_check_ids.py
 # 앱 시뮬 시나리오와 불변식. 위반이 하나라도 있으면 실패다 (ARCHITECTURE §0.1, §4.4)
 check appsim python3 -I tools/appsim.py
 check invariants python3 -I tools/invariants.py
@@ -85,6 +86,9 @@ check audit_db python3 -I tools/audit_db.py
 # 원자료 대조는 data/imports의 로컬 캐시(위키·N05·노리츠부시·station_database)가 있을 때만 한다
 if [ -f data/imports/wiki/station.json ]; then check audit_ext python3 -I tools/audit_ext.py; fi
 check regression python3 -I tools/dev/regression/run.py
+# 미해결 목록(docs/research/audit9-open.csv) 대조: 1950년 뒤 여러 해 범위가 모두 목록에 있는가, 목록의 ID가 DB에 있는가, 풀린 낡은 행이 없는가,
+# 사람이 뺀 옛 이름(old_names_fix null)이 DB에 되살아나지 않았는가 (12회차 2차 동결 독립 점검 1회차 FINDING #1·#2·#4). 빠진 개체는 --write로 Q 행을 더한다
+check open_list python3 -I tools/check_open.py
 # 현황 문서(docs/db-status.md)가 이 빌드와 같은지 알린다. 다르면 tools/status.py로 다시 만든다(실패로 세지 않는다: 원천 대조 값은 로컬에만 있다)
 python3 -I tools/status.py --check | tail -1
 if [ ${#FAILED[@]} -gt 0 ]; then echo "실패한 검사: ${FAILED[*]} (자세한 내용: build/logs/)"; exit 1; fi

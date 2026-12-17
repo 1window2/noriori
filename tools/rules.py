@@ -207,16 +207,19 @@ def insert_point(coords,node_pt,others):
         r=proj_frac(coords,p)
         if r[0]<=1.0 and (best is None or abs(r[1]-d0[1])<best[0]):best=(abs(r[1]-d0[1]),r)
     return best[1] if best else d0
-def edge_insert_id(k):
-    """k번째(1부터) 끼우기 행이 만드는 뒤쪽 칸의 ID"""
-    return 'e_0966%02d'%k
+def edge_insert_id(x):
+    """끼우기 행 x가 만드는 뒤쪽 칸의 ID. 행의 new_edge에 적혀 있다(ID 잠금 때 행에 적음, data/ids.lock의 edge_insert).
+    전에는 행 차례(k번째 → e_0966kk)로 매겨 앞에 행을 더하면 뒤 번호가 밀렸다"""
+    n=x.get('new_edge')
+    if not n or not re.fullmatch(r'e_\d{6}',n):raise SystemExit(f"edge_insert: 끼우기 행에 new_edge(뒤쪽 칸 ID)가 없거나 꼴이 틀립니다: {x.get('node')} {x.get('edge')}")
+    return n
 def edge_insert_geo(geo,pos,ends):
     """끼우기 행마다 {원래 칸: 앞 조각, 새 칸: 뒤 조각}. geo: 칸 -> 원본 선형 행(load_geo), pos: 노드 -> (경도, 위도), ends: 칸 -> (앞 노드, 뒤 노드)(컴파일한 DB).
     컴파일이 행 차례대로 번호를 매기므로 같은 차례로 다시 센다. DB의 칸 끝이 행과 맞지 않으면(번호가 밀림) 멈춘다"""
-    out={};k=0
+    out={}
     for x in ovr('edge_insert.json')['rows']:
         if x.get('merge'):continue
-        k+=1;old,nd,new=x['edge'],x['node'],edge_insert_id(k)
+        old,nd,new=x['edge'],x['node'],edge_insert_id(x)
         if ends.get(old,(None,None))[1]!=nd or ends.get(new,(None,None))[0]!=nd:raise SystemExit(f'edge_insert: {old}·{new}의 끝이 끼운 노드 {nd}와 맞지 않습니다(컴파일 번호와 어긋남)')
         g=geo.get(old)
         if not g or nd not in pos:raise SystemExit(f'edge_insert: {old} 선형이나 {nd} 좌표가 없습니다')

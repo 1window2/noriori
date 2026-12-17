@@ -5,27 +5,40 @@ import '../../../i18n/strings.g.dart';
 
 enum _Blocked { update, retry, noSpace, restoreOnly }
 
+/// 기록 파일 내보내기의 결과.
+enum RescueShown {
+  /// 백업 JSON으로 내보냈다.
+  exported,
+
+  /// 백업으로 읽지 못해 원본(또는 원본의 사본)을 내보냈다.
+  raw,
+
+  /// 내보낼 기록 파일이 없다.
+  none,
+}
+
 /// 앱 본체로 들어갈 수 없을 때의 화면. 어떤 경우에도 기록을 지우는 길을 두지 않는다.
 ///
 /// 예외 원문은 번역되지 않은 개발 문구라 본문에 두지 않는다. 짧은 분류 코드와 함께 「자세히」 안에 접어 둔다
 /// (9회차 점검 B06).
 class BlockedStartScreen extends StatelessWidget {
-  const BlockedStartScreen.update({super.key})
+  const BlockedStartScreen.update({super.key, this.onRescue})
       : _kind = _Blocked.update,
         reason = null,
         code = null,
         onAction = null;
 
-  const BlockedStartScreen.retry({super.key, required this.reason, this.code, this.onAction})
+  const BlockedStartScreen.retry({super.key, required this.reason, this.code, this.onAction, this.onRescue})
       : _kind = _Blocked.retry;
 
-  const BlockedStartScreen.noSpace({super.key, required this.reason, this.code, this.onAction})
+  const BlockedStartScreen.noSpace({super.key, required this.reason, this.code, this.onAction, this.onRescue})
       : _kind = _Blocked.noSpace;
 
   const BlockedStartScreen.restoreOnly({super.key, this.onAction})
       : _kind = _Blocked.restoreOnly,
         reason = null,
-        code = null;
+        code = null,
+        onRescue = null;
 
   final _Blocked _kind;
 
@@ -37,6 +50,9 @@ class BlockedStartScreen extends StatelessWidget {
 
   /// 다시 시도하거나 복원을 시작한다.
   final VoidCallback? onAction;
+
+  /// 기록 파일을 내보낸다 (ARCHITECTURE §3.6 S9). 앱에 들어가지 못해도 기록을 다른 기기로 옮길 수 있다.
+  final Future<RescueShown> Function()? onRescue;
 
   @override
   Widget build(BuildContext context) {
@@ -63,11 +79,65 @@ class BlockedStartScreen extends StatelessWidget {
               if (_kind == _Blocked.retry) Text(start.retryHint, style: text.bodyMedium),
               if (action != null && onAction != null)
                 FilledButton(onPressed: onAction, child: Text(action)),
+              if (onRescue case final rescue?) _RescueButton(rescue: rescue),
               if (reason != null || code != null) _Details(code: code, reason: reason),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 「기록 파일 내보내기」와 한 줄 설명. 도는 동안 단추를 끄고 돌림 표시를 둔다. 결과는 아래 알림으로 알린다.
+class _RescueButton extends StatefulWidget {
+  const _RescueButton({required this.rescue});
+
+  final Future<RescueShown> Function() rescue;
+
+  @override
+  State<_RescueButton> createState() => _RescueButtonState();
+}
+
+class _RescueButtonState extends State<_RescueButton> {
+  bool _busy = false;
+
+  Future<void> _run() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final start = context.t.start;
+    setState(() => _busy = true);
+    String message;
+    try {
+      message = switch (await widget.rescue()) {
+        RescueShown.exported => start.rescued,
+        RescueShown.raw => start.rescuedRaw,
+        RescueShown.none => start.rescueNone,
+      };
+    } on Object {
+      message = start.rescueFailed;
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final start = context.t.start;
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 4,
+      children: [
+        OutlinedButton.icon(
+          onPressed: _busy ? null : _run,
+          icon: _busy
+              ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator(strokeWidth: 2))
+              : const Icon(Icons.ios_share),
+          label: Text(start.rescue),
+        ),
+        Text(start.rescueHint, style: text.bodySmall),
+      ],
     );
   }
 }

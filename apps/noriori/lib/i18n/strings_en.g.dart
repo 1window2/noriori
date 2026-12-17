@@ -114,6 +114,7 @@ class TranslationsEn with BaseTranslations<AppLocale, Translations> implements T
 		'Okinawa',
 	];
 	@override late final _Translations$date$en date = _Translations$date$en._(_root);
+	@override late final _Translations$pack$en pack = _Translations$pack$en._(_root);
 }
 
 // Path: app
@@ -161,6 +162,12 @@ class _Translations$start$en implements Translations$start$ko {
 	@override String get restoreAction => 'Restore';
 	@override String get details => 'Details';
 	@override String errorCode({required Object code}) => 'Code ${code}';
+	@override String get rescue => 'Export ride file';
+	@override String get rescueHint => 'Shares your rides as one file to restore on another device or after reinstalling';
+	@override String get rescued => 'Ride file exported';
+	@override String get rescuedRaw => 'Couldn\'t read it as a backup. Exported the original file';
+	@override String get rescueNone => 'No ride file to export';
+	@override String get rescueFailed => 'Couldn\'t export the ride file';
 }
 
 // Path: map
@@ -519,7 +526,7 @@ class _Translations$data$en implements Translations$data$ko {
 	@override String get exportFailed => 'Export failed';
 	@override String get exportBackup => 'Export backup file';
 	@override String get exportBackupHint => 'All rides in a single file';
-	@override String get exportBackupContains => 'Before sharing: a backup file includes notes, deleted rides, imported CSV rows and a device identifier';
+	@override String get exportBackupContains => 'Before sharing: a backup file includes notes, deleted rides, imported CSV rows and file names, and a device identifier';
 	@override String get restoreFile => 'Restore from a file';
 	@override String get restoreFileHint => 'Choose an exported backup file';
 	@override late final _Translations$data$preview$en preview = _Translations$data$preview$en._(_root);
@@ -543,6 +550,7 @@ class _Translations$data$en implements Translations$data$ko {
 	@override String closedCopiesHint({required Object days}) => 'Kept for ${days} days after closing';
 	@override String get salvageShort => 'Recover';
 	@override String get exportShort => 'Export';
+	@override String get exportShareHint => 'To send to someone else, use Export CSV (full)';
 }
 
 // Path: importing
@@ -597,6 +605,44 @@ class _Translations$importing$en implements Translations$importing$ko {
 	@override String get close => 'Close';
 	@override String get undo => 'Undo';
 	@override String fullHint({required Object count}) => 'Full noriori export. Adds only missing rides (${count} in the file)';
+	@override String get alighted => 'Count both ends as stops';
+	@override String get alightedHint => 'Off: ends are recorded as passing through';
+	@override String get groupFresh => 'New rides';
+	@override String get groupFreshHint => 'Added as is';
+	@override String get groupDuplicate => 'Possible duplicates';
+	@override String get groupDuplicateHint => 'Same line, section and date already recorded. Off by default';
+	@override String get groupMissed => 'Rows with no match';
+	@override String get groupMissedHint => 'Tap to pick the line and stations. Otherwise not counted toward completion';
+	@override String get groupDeleted => 'Deleted rides';
+	@override String get groupDeletedHint => 'Picking restores them. Off by default';
+	@override String get groupExisting => 'Already in your rides';
+	@override String get groupExistingHint => 'Imported before. Skipped';
+	@override String duplicateOf({required Object what}) => 'Existing: ${what}';
+	@override String get manualBadge => 'Picked';
+	@override String get manualClear => 'Clear';
+	@override String get manualPick => 'Pick manually';
+	@override String get manualTitle => 'Pick line and stations';
+	@override String get manualOriginal => 'Original row';
+	@override String get missLine => 'No line';
+	@override String get missStation => 'No station';
+	@override String get missPath => 'No route';
+	@override String get stepLine => 'Line';
+	@override String get stepFrom => 'From';
+	@override String get stepTo => 'To';
+	@override String get candidates => 'Suggestions';
+	@override String get searchHint => 'Search lines';
+	@override String get noLines => 'No matching lines';
+	@override String get allEras => 'Show stations from all eras';
+	@override String get allErasHint => 'If the date is wrong or the station is gone';
+	@override String get manualConfirm => 'Use this section';
+	@override String get manualNoPath => 'Not connected on this line';
+	@override String get manualNone => 'No section picked';
+	@override String alightDone({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Updated ${n} ride',
+		other: 'Updated ${n} rides',
+	);
+	@override String get filesAlight => 'Ends as stops';
+	@override String get filesAlightNone => 'Nothing to change';
 }
 
 // Path: ticket
@@ -963,6 +1009,41 @@ class _Translations$date$en implements Translations$date$ko {
 	@override String month({required Object month, required Object year}) => '${month} ${year}';
 }
 
+// Path: pack
+class _Translations$pack$en implements Translations$pack$ko {
+	_Translations$pack$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get inUse => 'In use';
+	@override String get check => 'Check for new data';
+	@override String get checking => 'Checking';
+	@override String get upToDate => 'Up to date';
+	@override String available({required Object edition}) => 'New data ${edition}';
+	@override String size({required Object size}) => 'Download size ${size} MB';
+	@override String get download => 'Download';
+	@override String downloading({required Object percent}) => 'Downloading ${percent}%';
+	@override String get cancel => 'Cancel';
+	@override String get verifying => 'Verifying';
+	@override String installed({required Object edition}) => 'New data ready: ${edition}';
+	@override String get installedHint => 'Applied automatically on next launch';
+	@override String get apply => 'Apply now';
+	@override String get refusedSignature => 'Signature check failed. Not downloaded';
+	@override String get refusedFormat => 'Invalid data format. Not downloaded';
+	@override String get refusedDowngrade => 'Older than data seen before. Not downloaded';
+	@override String get needsApp => 'New data needs an app update';
+	@override String noSpace({required Object size}) => 'Not enough storage. Needs ${size} MB';
+	@override String get failed => 'Download failed. Current data unchanged';
+	@override String get checkFailed => 'Couldn\'t connect. Check your network';
+	@override String get noRelease => 'No published update yet. Current version kept';
+	@override String get cancelled => 'Download cancelled';
+	@override String get hint => 'Downloads only when you tap. Applied after a signature check';
+	@override String get retry => 'Try again';
+	@override String get recheck => 'Check again';
+	@override String get details => 'Details';
+}
+
 // Path: record.status
 class _Translations$record$status$en implements Translations$record$status$ko {
 	_Translations$record$status$en._(this._root);
@@ -1289,6 +1370,12 @@ extension on TranslationsEn {
 			'start.restoreAction' => 'Restore',
 			'start.details' => 'Details',
 			'start.errorCode' => ({required Object code}) => 'Code ${code}',
+			'start.rescue' => 'Export ride file',
+			'start.rescueHint' => 'Shares your rides as one file to restore on another device or after reinstalling',
+			'start.rescued' => 'Ride file exported',
+			'start.rescuedRaw' => 'Couldn\'t read it as a backup. Exported the original file',
+			'start.rescueNone' => 'No ride file to export',
+			'start.rescueFailed' => 'Couldn\'t export the ride file',
 			'map.soloOff' => 'Show all lines',
 			'map.add' => 'Add ride',
 			'map.search' => 'Search lines and stations',
@@ -1583,7 +1670,7 @@ extension on TranslationsEn {
 			'data.exportFailed' => 'Export failed',
 			'data.exportBackup' => 'Export backup file',
 			'data.exportBackupHint' => 'All rides in a single file',
-			'data.exportBackupContains' => 'Before sharing: a backup file includes notes, deleted rides, imported CSV rows and a device identifier',
+			'data.exportBackupContains' => 'Before sharing: a backup file includes notes, deleted rides, imported CSV rows and file names, and a device identifier',
 			'data.restoreFile' => 'Restore from a file',
 			'data.restoreFileHint' => 'Choose an exported backup file',
 			'data.preview.title' => 'Review before merging',
@@ -1624,6 +1711,7 @@ extension on TranslationsEn {
 			'data.closedCopiesHint' => ({required Object days}) => 'Kept for ${days} days after closing',
 			'data.salvageShort' => 'Recover',
 			'data.exportShort' => 'Export',
+			'data.exportShareHint' => 'To send to someone else, use Export CSV (full)',
 			'importing.title' => 'Import from Noritsubushi',
 			'importing.entryHint' => 'Adds a downloaded CSV to your rides',
 			'importing.hint' => 'Choose the CSV from the bottom of Noritsubushi\'s record editing page. Plain or with comments',
@@ -1651,6 +1739,41 @@ extension on TranslationsEn {
 			'importing.close' => 'Close',
 			'importing.undo' => 'Undo',
 			'importing.fullHint' => ({required Object count}) => 'Full noriori export. Adds only missing rides (${count} in the file)',
+			'importing.alighted' => 'Count both ends as stops',
+			'importing.alightedHint' => 'Off: ends are recorded as passing through',
+			'importing.groupFresh' => 'New rides',
+			'importing.groupFreshHint' => 'Added as is',
+			'importing.groupDuplicate' => 'Possible duplicates',
+			'importing.groupDuplicateHint' => 'Same line, section and date already recorded. Off by default',
+			'importing.groupMissed' => 'Rows with no match',
+			'importing.groupMissedHint' => 'Tap to pick the line and stations. Otherwise not counted toward completion',
+			'importing.groupDeleted' => 'Deleted rides',
+			'importing.groupDeletedHint' => 'Picking restores them. Off by default',
+			'importing.groupExisting' => 'Already in your rides',
+			'importing.groupExistingHint' => 'Imported before. Skipped',
+			'importing.duplicateOf' => ({required Object what}) => 'Existing: ${what}',
+			'importing.manualBadge' => 'Picked',
+			'importing.manualClear' => 'Clear',
+			'importing.manualPick' => 'Pick manually',
+			'importing.manualTitle' => 'Pick line and stations',
+			'importing.manualOriginal' => 'Original row',
+			'importing.missLine' => 'No line',
+			'importing.missStation' => 'No station',
+			'importing.missPath' => 'No route',
+			'importing.stepLine' => 'Line',
+			'importing.stepFrom' => 'From',
+			'importing.stepTo' => 'To',
+			'importing.candidates' => 'Suggestions',
+			'importing.searchHint' => 'Search lines',
+			'importing.noLines' => 'No matching lines',
+			'importing.allEras' => 'Show stations from all eras',
+			'importing.allErasHint' => 'If the date is wrong or the station is gone',
+			'importing.manualConfirm' => 'Use this section',
+			'importing.manualNoPath' => 'Not connected on this line',
+			'importing.manualNone' => 'No section picked',
+			'importing.alightDone' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Updated ${n} ride', other: 'Updated ${n} rides', ), 
+			'importing.filesAlight' => 'Ends as stops',
+			'importing.filesAlightNone' => 'Nothing to change',
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
 			'ticket.undo' => 'Undo',
@@ -1739,6 +1862,8 @@ extension on TranslationsEn {
 			'lineDetail.joinsTo' => ({required Object name}) => '${name} →',
 			'lineDetail.visitDated' => 'Visit date changed',
 			'service.kind' => 'Service',
+			_ => null,
+		} ?? switch (path) {
 			'service.none' => 'Not running on this date',
 			'service.save' => 'Save ride',
 			'service.failed' => 'Can\'t be logged. Check the date',
@@ -1781,8 +1906,6 @@ extension on TranslationsEn {
 			'remaining.entry' => 'See suggestions',
 			'remaining.shortest' => 'Almost complete',
 			'remaining.near' => 'Nearby',
-			_ => null,
-		} ?? switch (path) {
 			'remaining.operators' => 'By operator',
 			'remaining.empty' => 'No sections left',
 			'remaining.nearDenied' => 'Location unavailable. Turn it on in Settings',
@@ -1908,6 +2031,32 @@ extension on TranslationsEn {
 			'date.months.11' => 'Dec',
 			'date.day' => ({required Object month, required Object day, required Object year}) => '${month} ${day}, ${year}',
 			'date.month' => ({required Object month, required Object year}) => '${month} ${year}',
+			'pack.inUse' => 'In use',
+			'pack.check' => 'Check for new data',
+			'pack.checking' => 'Checking',
+			'pack.upToDate' => 'Up to date',
+			'pack.available' => ({required Object edition}) => 'New data ${edition}',
+			'pack.size' => ({required Object size}) => 'Download size ${size} MB',
+			'pack.download' => 'Download',
+			'pack.downloading' => ({required Object percent}) => 'Downloading ${percent}%',
+			'pack.cancel' => 'Cancel',
+			'pack.verifying' => 'Verifying',
+			'pack.installed' => ({required Object edition}) => 'New data ready: ${edition}',
+			'pack.installedHint' => 'Applied automatically on next launch',
+			'pack.apply' => 'Apply now',
+			'pack.refusedSignature' => 'Signature check failed. Not downloaded',
+			'pack.refusedFormat' => 'Invalid data format. Not downloaded',
+			'pack.refusedDowngrade' => 'Older than data seen before. Not downloaded',
+			'pack.needsApp' => 'New data needs an app update',
+			'pack.noSpace' => ({required Object size}) => 'Not enough storage. Needs ${size} MB',
+			'pack.failed' => 'Download failed. Current data unchanged',
+			'pack.checkFailed' => 'Couldn\'t connect. Check your network',
+			'pack.noRelease' => 'No published update yet. Current version kept',
+			'pack.cancelled' => 'Download cancelled',
+			'pack.hint' => 'Downloads only when you tap. Applied after a signature check',
+			'pack.retry' => 'Try again',
+			'pack.recheck' => 'Check again',
+			'pack.details' => 'Details',
 			_ => null,
 		};
 	}

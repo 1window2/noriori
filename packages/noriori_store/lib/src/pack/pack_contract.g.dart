@@ -2,7 +2,7 @@
 // 손으로 고치지 않는다. 선언을 고친 뒤 python3 -I tools/schema.py --write 로 다시 쓴다.
 
 /// 이 앱이 읽는 팩 스키마 판.
-const packSchemaVersion = 4;
+const packSchemaVersion = 5;
 
 /// master.sqlite의 표(뷰 포함) → 앱이 읽는 열. 팩의 pack_contract에서 required = 1인 행과 같다.
 const packMasterTables = <String, List<String>>{
@@ -21,6 +21,7 @@ const packMasterTables = <String, List<String>>{
   'edge_life': ['edge_id', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi', 'status', 'last_service', 'last_service_lo', 'last_service_hi', 'legal_abolition', 'legal_abolition_lo', 'legal_abolition_hi', 'close_reason'],
   'edge_one_way': ['route_id', 'edge_id', 'from_node', 'to_node', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi'],
   'edge_pref': ['edge_id', 'pref', 'km', 'approx'],
+  'id_redirect': ['old_id', 'kind', 'mode', 'new_id'],
   'line': ['id', 'type', 'rule_class'],
   'line_dup': ['line_id', 'node_id', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi'],
   'line_period': ['line_id', 'from_node', 'to_node', 'kind', 'name_ja', 'kana', 'operator_id', 'member_line_id', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi', 'source'],
@@ -122,6 +123,8 @@ const packMasterDdl = <String>[
   'CREATE TABLE edge_pref (edge_id TEXT NOT NULL, pref TEXT NOT NULL, km REAL NOT NULL, approx INTEGER NOT NULL, PRIMARY KEY (edge_id, pref))',
   'CREATE TABLE node_move (old_node TEXT NOT NULL, new_node TEXT NOT NULL, moved_on TEXT NOT NULL, moved_on_lo TEXT NOT NULL, moved_on_hi TEXT NOT NULL, PRIMARY KEY (old_node, new_node))',
   'CREATE TABLE pack_meta (key TEXT NOT NULL PRIMARY KEY, value TEXT NOT NULL)',
+  'CREATE TABLE id_redirect (old_id TEXT NOT NULL, kind TEXT NOT NULL, mode TEXT NOT NULL, new_id TEXT)',
+  'CREATE INDEX ix_id_redirect_old_id_ ON id_redirect(old_id)',
   'CREATE TABLE edge_km_period (edge_id TEXT NOT NULL, line_id TEXT, valid_from TEXT NOT NULL, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL, m INTEGER NOT NULL, source TEXT NOT NULL)',
   'CREATE TABLE line_period (line_id TEXT NOT NULL, from_node TEXT, to_node TEXT, kind TEXT NOT NULL, name_ja TEXT NOT NULL, kana TEXT, operator_id TEXT, member_line_id TEXT, valid_from TEXT, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL, source TEXT NOT NULL)',
   'CREATE TABLE pack_contract (table_name TEXT NOT NULL, column_name TEXT NOT NULL, type TEXT NOT NULL, required INTEGER NOT NULL, PRIMARY KEY (table_name, column_name))',

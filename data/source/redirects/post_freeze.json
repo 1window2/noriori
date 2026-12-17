@@ -1,0 +1,4 @@
+{
+"설명": "동결(1.0.0) 뒤 은퇴한 공개·기록 ID의 redirect (DESIGN §2.10 「redirect 규칙」, ARCHITECTURE §4.2·§7.3 #2). 행: old(은퇴한 ID), kind(node·line·route·service·operator·archive), mode(redirect 1:1 정정 · split 1:N 분리, new는 차례 있는 목록 · tombstone 대상 없는 삭제, new 없음), new, why(근거). 컴파일이 팩 표 id_redirect로 싣고, 앱은 기록을 읽을 때만 적용한다(저장된 원본 ID는 고치지 않음). 사슬은 앱이 끝까지 따라가고 순환·끝 대상 없음은 tools/check_ids.py와 컴파일이 막는다. 행을 더한 뒤 python3 -I tools/check_ids.py --lock으로 옛 ID를 data/ids.lock의 은퇴 목록에 옮긴다. 동결 전(v0.x) 개명 기록은 id_rename.json(팩에 싣지 않음)",
+"rows": []
+}

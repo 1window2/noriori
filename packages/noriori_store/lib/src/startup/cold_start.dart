@@ -12,6 +12,7 @@ import '../db/connection.dart';
 import '../db/user_db.dart';
 import '../pack/pack_folder.dart';
 import '../pack/pack_meta.dart';
+import '../pack/pack_signature.dart';
 import '../records/cache_rebuild.dart';
 import '../records/record_store.dart';
 import 'user_db_file.dart';
@@ -72,6 +73,9 @@ enum StartStage {
 
   /// 팩을 붙여 세션을 여는 중(선로망 읽기, 캐시 다시 만들기)에 멈췄다.
   session,
+
+  /// 어느 단계로도 가르지 못한 예외(S9). 손상도 공간 부족도 아닌 오류가 그대로 올라왔다.
+  unclassified,
 }
 
 /// 파일을 그대로 두었다. 다음 시작에 다시 시도한다.
@@ -105,6 +109,9 @@ final class AppSession {
   final PackFolder _packs;
   final UserDbFile _file;
   final StorePaths _paths;
+
+  /// 앱 지원 폴더. 팩 내려받기가 `datasets/`와 본 최고 판 기록을 여기에 둔다.
+  StorePaths get paths => _paths;
 
   /// 복원 전용 화면이 내보내는 파일.
   List<File> get quarantined => _file.quarantined;
@@ -148,6 +155,7 @@ final class ColdStart {
     this.connect = openBackground,
     this.appUserVersion = userSchemaVersion,
     this.steps = schemaSteps,
+    this.packKeys = manifestPublicKeys,
   });
 
   final StorePaths paths;
@@ -164,11 +172,23 @@ final class ColdStart {
   final int appUserVersion;
   final Map<int, SchemaStep> steps;
 
+  /// 폴더 판의 매니페스트 서명을 확인하는 공개 키 (ARCHITECTURE §4.5). 시험은 자기 키를 넣는다.
+  final List<String> packKeys;
+
   UserDb _open(QueryExecutor executor) =>
       UserDb(executor, version: appUserVersion, steps: steps);
 
   /// [restoring]이면 복원 전용 화면이 쓰는 세션을 연다. 격리한 파일은 그대로 둔다.
-  Future<StartOutcome> run({bool restoring = false}) => _run(restoring: restoring);
+  ///
+  /// 예외를 밖으로 내지 않는다: 어느 단계에도 들지 않는 예외는 S9([StartStage.unclassified])로 재시도 화면에 간다
+  /// (ARCHITECTURE §3.6). 기록 파일은 그대로다.
+  Future<StartOutcome> run({bool restoring = false}) async {
+    try {
+      return await _run(restoring: restoring);
+    } on Object catch (e) {
+      return StartRetryLater('$e', stage: StartStage.unclassified, noSpace: _isNoSpace(e));
+    }
+  }
 
   Future<StartOutcome> _run({required bool restoring, bool packReplaced = false}) async {
     paths.support.createSync(recursive: true);
@@ -196,13 +216,19 @@ final class ColdStart {
       case UserDbAction.open:
         break;
     }
-    final packs = PackFolder(paths.datasets, assets: assets, appBuild: appBuild);
+    final packs = PackFolder(paths.datasets, assets: assets, appBuild: appBuild, publicKeys: packKeys);
     final InstalledPack pack;
     try {
       pack = await packs.select();
     } on Object catch (e) {
       if (_isNoSpace(e)) return StartRetryLater('$e', stage: StartStage.pack, noSpace: true);
-      rethrow;
+      // 고르다가 난 예외(복사 중단, 해시 불일치, 읽을 수 없는 폴더 등)는 판 폴더를 한 번 모두 비우고 다시 고른다.
+      // 다음 고르기는 앱 자산을 새로 복사한다. 세션 단계의 다시 고르기와 같은 표시([packReplaced])를 써 한 번만 한다
+      if (!packReplaced) {
+        packs.discardAll();
+        return _run(restoring: restoring, packReplaced: true);
+      }
+      return StartRetryLater('$e', stage: StartStage.pack);
     }
     final db = _open(connect(paths.userDb, pack: pack.databases));
     final RecordInterpreter reading;

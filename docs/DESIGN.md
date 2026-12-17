@@ -159,7 +159,7 @@ iPhone 미러링으로 실제 앱을 조작해 확인했습니다. 시험 기록
 data/source/       사람이 소유하는 원본 (§2.10)
 ├─ nodes/          역 · 신호장 · 분기점 · 화물역 · 경계 노드 (ID, 종류, 소속 group) — §2.8 B
 ├─ groups/         같은 역으로 치는 노드 묶음 — §2.8 B
-├─ redirects/      데이터 정정으로 합치거나 바꾼 ID — §2.10 (동결 전에는 `data/overrides/id_rename.json`)
+├─ redirects/      데이터 정정으로 합치거나 바꾼 ID — §2.10 (동결 뒤 `post_freeze.json`이 팩 `id_redirect`로, 동결 전 v0.x 기록은 `id_rename.json`)
 ├─ operators/      사업자 (분류는 §2.5)
 ├─ lines/          노선 정체성 (공식 명칭, 종류, 기본 분모 등급)
 ├─ routes/         노선 안의 계통 (본선 · 지선 · 끊긴 부분) — §2.7
@@ -434,7 +434,7 @@ editions:                    # 시기별 판. 기간이 겹치지 않음
 
 **A. 데이터 정정과 실제 변화를 분리**
 - `events/`는 **현실에서 일어난 변화**만 기록. 우리 데이터의 실수(같은 역을 두 ID로 만든 경우 등)는 이벤트가 아니라 git 커밋으로 고침.
-- ID를 합치거나 없앨 때는 `id_rename.json`(동결 뒤 `redirects/`)에 남김. 형식과 절차는 §2.10.
+- ID를 합치거나 없앨 때는 `data/source/redirects/post_freeze.json`에 남김(동결 전 기록은 같은 폴더의 `id_rename.json`). 형식과 절차는 §2.10.
 
 **B. 노드, 역 묶음, 환승 묶음**
 | 단위 | 뜻 | 쓰는 곳 | 예 |
@@ -449,7 +449,7 @@ editions:                    # 시기별 판. 기간이 겹치지 않음
 - 공동 사용역은 노드 하나에 노선별 이름을 둡니다 (§9.2).
 - **같은 이름의 다른 시설** (사용자 결정 2026-11-28, `docs/research/audit6-same-name-stop-split-design.md`): 한 노드에 같은 이름의 다른 시설(노면 정류장과 철도역, 또는 같은 사업자의 다른 자리 정류장 둘)이 묶여 있으면 근거(노선별 정류장 점·지도·사진·문서)로 노드를 노선별로 나눕니다(`node_split.json`). 나눈 두 노드가 같은 역(같은 group)인지는 거리가 아니라 사실로 정합니다(사용자 결정 2026-11-28). 함께 영업했고, 사업자가 한 역·정류장으로 다뤘거나(三軒茶屋·野田), 사업자가 달라도 같은 이름으로 역 앞에서 환승 지점 구실을 했으면 같은 group입니다. 같은 이름이라도 역 앞이 아닌 다른 곳의 시설이었고 역 앞에는 다른 이름의 정류장이 있었으면 다른 group(다른 역, 걸어서 갈아타는 환승)입니다(名古屋市電 大曽根는 大曽根交差点의 정류장이고 역 앞 정류장은 東大曽根). 근거가 없으면 판정 불가로 두고 사용자에게 올립니다. 함께 영업한 적이 없으면 위 규칙대로 다른 group입니다. 같은 group이라도 지도에서는 노선별 승강장 자리(§7.5)에 그립니다. 원 ID는 한쪽이 다른 쪽을 이었다는 공식 자료가 있으면 그 줄기가, 없으면 더 늦게까지 영업한 쪽이 잇습니다(東寺道·新宿駅前). 감사 K173이 의심 쌍(노면 노선 선형이 노드에서 150 m 넘고 다른 노선과 선로 연결 없음)을 알리고, 한 정류장으로 확인된 것은 `same_stop_confirmed.json`으로 닫습니다.
 - 같은 사업자의 같은 역(사업자가 한 역으로 다루는 것)은 신칸센·재래선, 떨어진 승강장까지 한 node입니다. 같은 이름이라도 따로 선 정류장은 위 「같은 이름의 다른 시설」입니다. 경로 탐색이 노선별 부분 그래프라 없는 직통 경로가 생기지 않습니다. 사업자가 다르면 별도 node + 같은 group + hub입니다 (福井의 JR·하피라인 후쿠이 역 `n_fukui`와 えちぜん鉄道 `n_fukui_echizen`). 선로와 승강장이 물리적으로 갈라져 한 노드로 두면 선로에 없는 경로가 생기는 역(京王 新宿·新線新宿, 사용자 결정 2026-11-24)은 같은 사업자라도 같은 group의 두 노드입니다. 예외로 이관으로 사업자가 바뀐 구간은 같은 노드를 씁니다(§2.12). 재래선이 3섹에 넘어가고 JR 신칸센이 남은 福井·富山·芦原温泉도 노드 하나입니다 (redesign 결정 8, 2026-11-08).
-- 두 표에 따로 나오는 같은 역은 `hand_tables` SAME_NODE로 한 노드로 묶습니다. 노선 토막은 「노선」(그 이름의 모든 부품) 또는 「사업자:노선」이고, 같은 이름 노선이 여러 사업자에 있으면(本線·循環線) 사업자를 적습니다(長崎電気軌道 本線·赤迫支線 住吉, 10회차 D37). 합쳐 사라진 ID는 `id_rename.json` merge 행에 남습니다.
+- 두 표에 따로 나오는 같은 역은 `hand_tables` SAME_NODE로 한 노드로 묶습니다. 노선 토막은 「노선」(그 이름의 모든 부품) 또는 「사업자:노선」이고, 같은 이름 노선이 여러 사업자에 있으면(本線·循環線) 사업자를 적습니다(長崎電気軌道 本線·赤迫支線 住吉, 10회차 D37). 합쳐 사라진 ID는 `data/source/redirects/id_rename.json` merge 행에 남습니다.
 - 방문 화면에서 원하면 group 안의 특정 node까지 지정.
 
 **C. 영업km는 구간별 값 하나가 원본**
@@ -718,7 +718,7 @@ head_line: l_futamata_line  # 사슬의 첫 노선. 표시 이름은 names/에
 | 승계 사슬 / carryover (내부) | `lg` / `c` + 번호 | `lg1`, `c1` |
 
 - 이 규칙에 어긋났던 ID는 판 2026-11-03.17에서 다시 매겼습니다 (2026-11-04): 열람 전용 579개는 `a_`+읽기의 로마자(노선은 영어 이름, `a_fukui_railway_seiho_line`), 위키 노선도의 다른 이름 환승 205개는 위 묶음 규칙, 역 이전의 옛 노드 8개는 `_old`(`n_kitamori_hanawa_old` 등), 사업자 `o_keifuku_electric_railroad_b`는 `o_keifuku_electric_railroad_fukui`. 이름에 든 숫자(`n_haneda_airport_terminal_1`)만 남습니다.
-- 시드 동결 전까지 `gen_source.py`·`gen_extra.py`는 추적 파일 `data/ids/id_map.json`으로 내부 키를 이 이름으로 바꿉니다. 내부 키는 원천 개체의 변하지 않는 열쇠(station_database 번호, 원천 표 이름, 노선 이름, 부품 번호, 회사 코드)이고 읽기는 들지 않아, 읽기를 고쳐도 ID가 바뀌지 않습니다. 동결 때 이 표가 `ids.lock`의 근거가 됩니다 (ARCHITECTURE §4.2, 10회차 결정 3-1).
+- 시드 동결(12회차) 전에는 `gen_source.py`·`gen_extra.py`가 추적 파일 `data/ids/id_map.json`으로 내부 키를 이 이름으로 바꿨습니다. 내부 키는 원천 개체의 변하지 않는 열쇠(station_database 번호, 원천 표 이름, 노선 이름, 부품 번호, 회사 코드)이고 읽기는 들지 않아, 읽기를 고쳐도 ID가 바뀌지 않습니다. 동결 때 이 표가 `data/ids.lock`의 근거가 됐습니다 (ARCHITECTURE §4.2, 10회차 결정 3-1).
 - **ID는 재사용하지 않습니다.** 1.0.0 전 시험판은 실제 사용자가 없어 판 사이 ID와 기록을 맞추지 않습니다 (사용자 결정 2026-12-01). 1.0.0 동결 때부터 노드, 노선, 계통, 운행 계통, 사업자, 열람 전용 ID를 추가 전용 `ids.lock`으로 관리합니다. edge, 역 묶음, 승계 사슬 ID는 사용자 기록에 저장하지 않습니다. 역 묶음 ID는 기록에 저장하지 않지만 공개되므로 이름 규칙을 따릅니다.
 
 **redirect 규칙** (1.0.0부터. 그 전에는 두지 않습니다)
@@ -732,6 +732,8 @@ head_line: l_futamata_line  # 사슬의 첫 노선. 표시 이름은 names/에
 
 redirect는 **읽을 때만** 적용하고 사용자 기록의 원본 ID를 다시 쓰지 않습니다. 동기화할 때 기기마다 판이 달라도 안전합니다.
 
+구현(12회차): 행은 `data/source/redirects/post_freeze.json`(`old`, `kind`, `mode` = `redirect`·`split`·`tombstone`, `new`, `why`)에 적고, 컴파일이 팩 표 `id_redirect`(§14.1)로 냅니다. 1:N 분리는 순서 있는 대상 목록이고, 해석 결과(`Expansion.candidates`)에 그 후보를 담아 `needs_input`으로 둡니다. 앱은 `Network.resolveId`로 사슬을 끝까지 따라가고(순환은 멈춤), 기록 해석(`RouteResolver`·`RideInterpreter`)이 split은 `needs_input`, 묘비는 `invalid`로 냅니다. 순환·끝 없는 대상·지금 있는 ID를 옛 ID로 적은 행은 `tools/check_ids.py`와 컴파일이 막습니다.
+
 **변경 유형별 도구**
 | 도구 | 하는 일 |
 |---|---|
@@ -743,7 +745,7 @@ redirect는 **읽을 때만** 적용하고 사용자 기록의 원본 ID를 다�
 ### 2.11 배포 파일
 | 파일 | 내용 | 라이선스 |
 |---|---|---|
-| `master.sqlite` | 노드, 선로, 이벤트 컴파일 결과, km, 계통, 표시 링크, 분모 단위 | CC BY-SA 4.0. 단, 출처가 N05인 좌표(`node_position.source` = `n05`)와 N05에서 만든 승강장 표(`platform`·`station_hub`·`station_platform`)는 国土数値情報 이용 조건(非商用). 행 목록은 `data/NOTICE.md` |
+| `master.sqlite` | 노드, 선로, 이벤트 컴파일 결과, km, 계통, 표시 링크, 분모 단위 | CC BY-SA 4.0. 단, 출처가 N05인 좌표(`node_position.source` = `n05`)와 N05에서 만든 승강장 표(`platform`·`platform_line`·`station_hub`·`station_platform`)는 国土数値情報 이용 조건(非商用). 행 목록은 `data/NOTICE.md` |
 | `names.sqlite` | 표시 이름, 별칭, ja·ko·en·가나 검색 색인. 앱이 ATTACH로 합침 | CC BY-SA 4.0. 표기는 사실 정보로 취급하고 행마다 출처를 둠 |
 | `base.pmtiles` | 일본 윤곽과 도도부현 경계 (앱에 내장, 약 1.9MB) | 국토수치정보 N03을 가공. 출처 표시 |
 | `rail.pmtiles` | 철도 선형과 역 점 | `edge` 레이어는 선형 출처별 조건: N02 2020·2024판 CC BY 4.0, N02 2005·2008·2015판 国土数値情報 이용 조건(商用可), N05 2024판 国土数値情報 이용 조건(非商用), 국토지리원 최적화 벡터 타일 철도 중심선(`gsi.yaml`) 国土地理院コンテンツ利用規約(PDL1.0, 출처·가공 표시). 타일 출처 표시(`-A`)에 N02와 지리원 가공 표시를 함께 적는다. OSM 좌표는 하나도 들어가지 않는다(`gen_tiles` 가드가 멈춤). `station` 레이어는 CC BY-SA 4.0이고 출처가 N05인 점만 非商用. `hubnode`·`platform`·`spoke` 레이어(§7.5)는 N05에서 만들어 非商用 |
@@ -1803,7 +1805,10 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 - 못 맞춘 행은 `unknown_ref` 기록으로 남고 원문이 `import_raw`에 있습니다. 모양이 깨진 행은 확인 화면에만 나오고 저장하지 않습니다. 삭제했던 기록은 사용자가 고를 때만 되살립니다. 맞춘 행의 노선·역 이름표는 직접 저장한 기록과 같이 그날 이름입니다.
 - 올가미의 한 바퀴와 나머지를 한 번에 적은 행(大江戸線 都庁前–光が丘 40.7 km)은 두 구간의 한 기록이 됩니다.
 - 시험 `noritsubushi_round_trip_test`: 노리츠부시 표의 모든 (노선, 이웃 역 쌍)과 노선 전체를 행으로 만들어 가져오고 다시 내보내 견주고, 우리 계통의 모든 가까운 역 쌍을 날짜마다 그날 이름으로 적어 같은 선로·역·노선으로 돌아오는지 봅니다.
-- 아직 없는 것: 수동 선택 화면, 중복 후보 표시, 일괄로 승하차로 바꾸기, 못 맞춘 채 들어간 행을 다시 맞추기.
+- 확인 화면은 구역 목록이다(12회차): 중복 후보(펼침·기본 끔) → 못 맞춘 행(펼침·기본 켬) → 새 기록(50행 넘으면 접힘) → 삭제했던 기록(접힘·기본 끔) → 이미 있는 기록(접힘·고를 수 없음). 구역 머리의 세 상태 체크로 구역째 고른다. 중복 후보는 (탄 노선 집합, 첫 출발역·마지막 도착역의 역 묶음, `date_input` 원문)이 같은 지우지 않은 기록이고 방향을 가린다(`RideKey`). 같은 파일의 같은 행(순번 2 이상)에서 들어온 기록끼리는 중복이 아니다.
+- 못 맞춘 행은 눌러서 수동 선택 화면(`/settings/data/import/match`)에서 노선 → 출발역 → 도착역을 고른다. 역은 행의 날짜에 선 역을 먼저 보이고 「모든 시기 역 보기」로 넓힌다. 순환 방향과 이설 선로는 자동 맞추기처럼 파일의 거리로 고르고(`CsvMatcher.manual`), 갈 수 없는 구간이면 단추를 끈다. 고른 행은 「직접 선택」 표시와 「선택 해제」를 단다.
+- 「양 끝 역을 승하차로」 스위치(기본 끔)는 새로 넣는 기록의 양 끝만 승하차로 둔다. 운행 계통으로 펼친 구간 사이는 통과 그대로다. 이미 가져온 파일은 설정 > 백업과 복원의 파일 목록에서 「양 끝 승하차로」로 한 번에 바꾸고 되돌릴 수 있다(지운 기록은 바꾸지 않음).
+- 아직 없는 것: 못 맞춘 채 들어간 행을 가져온 뒤에 다시 맞추기.
 - CP932는 `tools/gen_cp932.py`가 파이썬 코덱에서 만든 표로 읽습니다. `charset` 2.0.1은 9,604자 중 2,642자를 읽지 못했습니다.
 
 **노리츠부시 대응표** (사용자 결정 2026-11-09: 노선 구성은 공식 기준, 노리츠부시는 대응표로 맞춤)
@@ -1916,7 +1921,7 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 ### 14.1 master.sqlite (읽기 전용)
 **v1에 없는 것**: `lineage_stage`, `route_edge`·`node_position`·`hub_member`·`coverage`·`denominator`의 기간 열, `denominator`의 승계 끔 현행·연도 행. 앱은 `edge_life`·`edge_attr`로 날짜를 판정하고 `denominator_unit`을 합산합니다. 필요해지면 스키마 판을 올려 넣습니다.
 
-**배포 팩**(`pack-master.sqlite`)은 앱이 읽는 표와 열만 넣고(선언의 `pack=True` 표, 「-」 표시가 없는 열. `tools/gen_tiles.py`가 선언에서 읽음) `rule_class: hidden` 노선의 행을 뺍니다. 팩에 없는 표: `coverage`, `denominator`, `edge_link`, `edge_shape`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. `pack_meta`는 팩에 있습니다. 정수 키 `n`과 정수 미터 `m`은 판 안에서만 유효하고 사용자 기록에 저장하지 않습니다 (ARCHITECTURE §4.2). `edge_km_period`는 지금 km와 다른 행이 하나라도 있는 칸의 행을 모두 넣습니다(§2.8 C).
+**배포 팩**(`pack-master.sqlite`)은 앱이 읽는 표와 열만 넣고(선언의 `pack=True` 표, 「-」 표시가 없는 열. `tools/gen_tiles.py`가 선언에서 읽음) `rule_class: hidden` 노선의 행을 뺍니다. 팩에 없는 표: `coverage`, `denominator`, `edge_link`, `edge_shape`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `platform_line`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. `pack_meta`는 팩에 있습니다. 정수 키 `n`과 정수 미터 `m`은 판 안에서만 유효하고 사용자 기록에 저장하지 않습니다 (ARCHITECTURE §4.2). `edge_km_period`는 지금 km와 다른 행이 하나라도 있는 칸의 행을 모두 넣습니다(§2.8 C).
 
 | 테이블 | 열 |
 |---|---|
@@ -1961,10 +1966,12 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | `season_off` / `season_rule` | 계절 운행의 비시즌 기간(노선·계통·칸) / 보통 운행하는 달 (§3.2) |
 | `bus_section` | line_id, pattern, seq, stop_ja, valid_from·to(끝은 다른 표처럼 마지막 운행 다음 날. 원본 `bus_through.json`의 until은 마지막 운행일) — 버스 구간 직통의 정류장 (§8.1) |
 | `platform` (배포 제외) | node_id, lat, lon, source — 노선별 승강장 자리 (§7.5) |
+| `platform_line` (배포 제외) | node_id, line_id, lat, lon, source — 한 역 안에서 노선마다 승강장이 떨어진 경우 그 노선의 승강장 자리(손 행·N05 노선별 점·선형 투영 자동 행). 지도 선 끝이 옆 노선 승강장으로 가로질러 이어지지 않게 `gen_tiles`가 그 노선 선 끝을 제 자리에 잇는다 (§7.5) |
 | `station_hub`(배포 제외) / `station_platform` | id, lat, lon, kind, clusters / hub_id, cluster_id, node_id, line_id, lat, lon — 통합 노드와 연결선 (§7.5) |
 | `line_period` | line_id, from_node?, to_node?, kind, name_ja?, kana?, operator_id?, member_line_id?, valid_from·to, source — 노선 이름·사업자·소속의 기간. 노선 수명(그 노선 소속 칸의 처음~끝) 밖의 행은 내지 않음 |
 | `line_dup` | line_id, node_id, valid_from·to — 면허가 한 회사뿐이던 때 환승·분기 목록에서 빼는 겹친 노선 (§8.1 병주) |
 | `pack_meta` | key, value — 판(edition), 기준일(as_of), 기록 하한(floor_date), 팩 스키마 판(schema_version), 이 팩을 읽는 가장 낮은 앱 빌드(min_app_build) |
+| `id_redirect` | old_id, kind, mode, new_id — 동결 뒤 은퇴한 공개·기록 ID의 redirect (§2.10 「redirect 규칙」, `data/source/redirects/post_freeze.json`). mode `redirect`(1:1), `split`(1:N, 옛 ID마다 대상 행 여럿), `tombstone`(대상 없는 삭제, new_id NULL). 앱은 기록을 해석할 때만 적용(사슬은 끝까지, 원본 ID는 고치지 않음) |
 | `pack_contract` | table_name, column_name, type, required — 팩 계약: 그 파일에 든 표·열(뷰 포함)과 앱이 읽는 열(required = 1). 선언에서 만들고 master·names 두 파일에 각각 있음. 앱이 팩을 고를 때 한 번 읽어 필요한 표·열이 다 있는지 봄 |
 | `closed_section` | 파생: line_id, from_node, to_node, km, abolished, last_service, map_visible (§2.11) |
 | `map_marker` | 파생: id, anchor_node, bearing, line_id, to_node, km, abolished, edges — 위치 미확인 표식 (§7.3). 선형이 없는 폐지 구간에만 만듦. 지금 수는 `docs/db-status.md` |

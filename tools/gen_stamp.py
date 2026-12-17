@@ -8,6 +8,9 @@
 #   python3 -I tools/gen_stamp.py --write            생성 단계 끝에서 (tools/all.sh)
 #   python3 -I tools/gen_stamp.py --check [--strict-inputs]
 # 지문 파일이 아직 없으면(처음 생성을 돌리기 전) --check는 알리기만 한다. 추적하는 파일이라 한 번 커밋된 뒤 사라지면 diff에 보인다
+# 시드 동결 (ARCHITECTURE §4.2 2~4단계): python3 -I tools/gen_stamp.py --freeze 가 마지막 생성 지문을 last_generation으로 남기고 frozen을 적는다.
+#   동결 뒤 data/source는 사람이 고치는 원본이라 생성물 지문과 견주지 않는다. --check는 흡수한 보정 층(data/overrides/source_patch, events_fix.json,
+#   id_rename.json)이 되살아나지 않았는지와 ID 잠금(data/ids.lock)이 있는지만 본다. 시드를 다시 만들면(NORIORI_SEED_FORCE=1 → --write) 동결 표시가 지워진다
 import ast,hashlib,json,os,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC=os.path.join(ROOT,'data','source');OUT=os.path.join(SRC,'.generated.json');T=os.path.join(ROOT,'tools')
@@ -53,6 +56,19 @@ def main(a):
     import re
     ran=set(re.findall(r'python3 -I tools/([a-z0-9_]+\.py)',blk))-{'gen_stamp.py'}
     if ran!=set(GEN):raise SystemExit(f'tools/gen_stamp.py의 GEN이 all.sh 생성 구획과 다릅니다: all.sh에만 {sorted(ran-set(GEN))}, GEN에만 {sorted(set(GEN)-ran)}')
+    if '--freeze' in a:
+        old=json.load(open(OUT,encoding='utf-8')) if os.path.exists(OUT) else {}
+        ed=json.load(open(os.path.join(ROOT,'data','overrides','as_of.json'),encoding='utf-8'))['edition']
+        last=old.get('last_generation') or {k:old[k] for k in ('source','source_files','inputs') if k in old}
+        with open(OUT,'w',encoding='utf-8') as o:json.dump(dict(frozen=dict(edition=ed,note='시드 동결: data/source와 data/ids.lock이 원본. 생성기는 후보 차이만 제안(data/candidates/seed_diff.json)'),last_generation=last),o,ensure_ascii=False,indent=1,sort_keys=True);o.write('\n')
+        print('시드 동결을 적음: 판',ed);return 0
+    if os.path.exists(OUT) and '--write' not in a:
+        old=json.load(open(OUT,encoding='utf-8'))
+        if old.get('frozen'):
+            back=[p for p in (os.path.join('data','overrides','source_patch'),os.path.join('data','overrides','events_fix.json'),os.path.join('data','overrides','id_rename.json')) if os.path.exists(os.path.join(ROOT,p))]
+            if back:raise SystemExit(f'시드 동결 뒤에 흡수한 보정 층이 다시 생겼습니다: {back}. 손 보정은 data/source를 직접 고칩니다(근거는 data/source/provenance/hand_rows.json에 행을 더함)')
+            if not os.path.exists(os.path.join(ROOT,'data','ids.lock')):raise SystemExit('시드 동결 판인데 data/ids.lock이 없습니다 (python3 -I tools/check_ids.py --lock)')
+            print('시드 동결 판',old['frozen']['edition'],'이후: data/source는 사람이 고치는 원본(생성물 지문과 견주지 않음), 흡수한 보정 층 없음, data/ids.lock 있음');return 0
     n=now()
     if '--write' in a:
         with open(OUT,'w',encoding='utf-8') as o:json.dump(n,o,ensure_ascii=False,indent=1,sort_keys=True);o.write('\n')

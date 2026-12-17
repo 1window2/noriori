@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:cryptography/cryptography.dart' show Ed25519;
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 import 'package:path/path.dart' as p;
@@ -144,7 +145,7 @@ String manifestOf(Map<String, Uint8List> files, {required String edition, int sc
     });
 
 final class MemoryAssets implements PackAssets {
-  MemoryAssets(this.files, {required this.edition, this.schema = packSchemaVersion, this.minAppBuild});
+  MemoryAssets(this.files, {required this.edition, this.schema = packSchemaVersion, this.minAppBuild, this.signed = false});
 
   final Map<String, Uint8List> files;
   String edition;
@@ -152,6 +153,9 @@ final class MemoryAssets implements PackAssets {
 
   /// 매니페스트의 최소 앱 빌드. 없으면 적지 않는다.
   final int? minAppBuild;
+
+  /// true이면 시험 키로 서명한 `manifest.json.sig`를 함께 돌려준다.
+  final bool signed;
 
   /// 이 파일을 읽을 때 죽는다. 복사 도중의 강제 종료를 흉내 낸다.
   String? failOn;
@@ -170,25 +174,36 @@ final class MemoryAssets implements PackAssets {
   @override
   Future<String> manifestText() async => manifestOf(files, edition: edition, schema: schema, minAppBuild: minAppBuild);
 
-
   @override
-  Future<String?> signatureText() async => null;
+  Future<String?> signatureText() async => signed ? testSign(utf8.encode(await manifestText())) : null;
 }
 
-/// 폴더에 이미 받아 둔 판을 만든다.
-void installPack(
+/// 시험용 매니페스트 서명 키. 씨앗이 고정이라 공개 키도 늘 같다.
+final _testKeys = Ed25519().newKeyPairFromSeed(List.filled(32, 7));
+
+/// 시험 키의 공개 키(base64). `ColdStart.packKeys`·`PackFolder.publicKeys`에 넣는다.
+Future<String> testPublicKey() async => base64.encode((await (await _testKeys).extractPublicKey()).bytes);
+
+/// [manifest] 바이트에 시험 키로 단 서명(base64 한 줄).
+Future<String> testSign(List<int> manifest) async =>
+    base64.encode((await Ed25519().sign(manifest, keyPair: await _testKeys)).bytes);
+
+/// 폴더에 이미 받아 둔 판을 만든다. 내려받은 판은 서명이 있어야 고르므로 [signed]이면 시험 키로 서명한다.
+Future<void> installPack(
   Directory datasets,
   Map<String, Uint8List> files, {
   required String edition,
   int schema = packSchemaVersion,
   int? minAppBuild,
-}) {
+  bool signed = true,
+}) async {
   final dir = Directory(p.join(datasets.path, edition))..createSync(recursive: true);
   for (final MapEntry(:key, :value) in files.entries) {
     File(p.join(dir.path, key)).writeAsBytesSync(value);
   }
-  File(p.join(dir.path, 'manifest.json'))
-      .writeAsStringSync(manifestOf(files, edition: edition, schema: schema, minAppBuild: minAppBuild));
+  final manifest = manifestOf(files, edition: edition, schema: schema, minAppBuild: minAppBuild);
+  File(p.join(dir.path, 'manifest.json')).writeAsStringSync(manifest);
+  if (signed) File(p.join(dir.path, 'manifest.json.sig')).writeAsStringSync(await testSign(utf8.encode(manifest)));
 }
 
 /// 규칙이 아직 없는 자리. km10은 구간 수이고 메모가 `깨짐`이면 계산에 실패한다.
@@ -268,3 +283,111 @@ Visit sampleVisit(String id, {String? note}) => Visit(
       deviceId: 'd',
       note: note,
     );
+
+/// 시험용 ZIP 묶음. [deflate]이면 DEFLATE(8), 아니면 STORED(0)로 넣는다. 이름은 UTF-8 플래그를 단다.
+///
+/// [declared]에 이름이 있으면 머리말과 중앙 디렉터리에 실제 크기 대신 그 값을 적는다(크기를 속인 묶음, zip bomb 시험).
+/// [zip64]이면 중앙 디렉터리의 크기·자리와 끝 레코드를 모두 ZIP64 덧붙임·끝 레코드로 적는다(4 GiB 넘는 묶음의 꼴).
+Uint8List zipOf(Map<String, List<int>> entries, {bool deflate = true, Map<String, int> declared = const {}, bool zip64 = false}) {
+  final out = BytesBuilder();
+  final central = BytesBuilder();
+  void u16(BytesBuilder b, int v) => b.add([v & 0xff, v >> 8 & 0xff]);
+  void u32(BytesBuilder b, int v) => b.add([v & 0xff, v >> 8 & 0xff, v >> 16 & 0xff, v >> 24 & 0xff]);
+  void u64(BytesBuilder b, int v) {
+    u32(b, v & 0xffffffff);
+    u32(b, v ~/ 0x100000000);
+  }
+
+  for (final MapEntry(:key, :value) in entries.entries) {
+    final name = utf8.encode(key);
+    final data = deflate ? ZLibEncoder(raw: true).convert(value) : value;
+    final method = deflate ? 8 : 0;
+    final crc = crc32(value);
+    final size = declared[key] ?? value.length;
+    final offset = out.length;
+    u32(out, 0x04034b50);
+    u16(out, 20);
+    u16(out, 0x800);
+    u16(out, method);
+    u32(out, 0);
+    u32(out, crc);
+    u32(out, data.length);
+    u32(out, size);
+    u16(out, name.length);
+    u16(out, 0);
+    out
+      ..add(name)
+      ..add(data);
+    u32(central, 0x02014b50);
+    u16(central, 20);
+    u16(central, 20);
+    u16(central, 0x800);
+    u16(central, method);
+    u32(central, 0);
+    u32(central, crc);
+    u32(central, zip64 ? 0xffffffff : data.length);
+    u32(central, zip64 ? 0xffffffff : size);
+    u16(central, name.length);
+    u16(central, zip64 ? 28 : 0);
+    u16(central, 0);
+    u16(central, 0);
+    u16(central, 0);
+    u32(central, 0);
+    u32(central, zip64 ? 0xffffffff : offset);
+    central.add(name);
+    if (zip64) {
+      // 덧붙임 0x0001: 풀린 크기, 압축 크기, 머리말 자리 순서
+      u16(central, 0x0001);
+      u16(central, 24);
+      u64(central, size);
+      u64(central, data.length);
+      u64(central, offset);
+    }
+  }
+  final cdOffset = out.length;
+  final cdSize = central.length;
+  out.add(central.takeBytes());
+  if (zip64) {
+    final z64Offset = out.length;
+    u32(out, 0x06064b50);
+    u64(out, 44);
+    u16(out, 45);
+    u16(out, 45);
+    u32(out, 0);
+    u32(out, 0);
+    u64(out, entries.length);
+    u64(out, entries.length);
+    u64(out, cdSize);
+    u64(out, cdOffset);
+    u32(out, 0x07064b50);
+    u32(out, 0);
+    u64(out, z64Offset);
+    u32(out, 1);
+  }
+  u32(out, 0x06054b50);
+  u16(out, 0);
+  u16(out, 0);
+  u16(out, zip64 ? 0xffff : entries.length);
+  u16(out, zip64 ? 0xffff : entries.length);
+  u32(out, zip64 ? 0xffffffff : cdSize);
+  u32(out, zip64 ? 0xffffffff : cdOffset);
+  u16(out, 0);
+  return out.takeBytes();
+}
+
+final _crcTable = List<int>.generate(256, (n) {
+  var c = n;
+  for (var k = 0; k < 8; k++) {
+    c = (c & 1) != 0 ? 0xedb88320 ^ (c >> 1) : c >> 1;
+  }
+  return c;
+});
+
+/// ZIP의 CRC-32.
+int crc32(List<int> bytes) {
+  var c = 0xffffffff;
+  for (final b in bytes) {
+    c = _crcTable[(c ^ b) & 0xff] ^ (c >> 8);
+  }
+  return c ^ 0xffffffff;
+}
