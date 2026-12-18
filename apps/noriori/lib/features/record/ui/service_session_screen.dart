@@ -8,6 +8,7 @@ import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
+import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/summary_actions.dart';
 import '../../../app/widgets/tap_semantics.dart';
@@ -32,6 +33,13 @@ class ServiceSessionScreen extends ConsumerStatefulWidget {
 }
 
 class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> with GuardedWrite {
+  /// 이 화면의 알림 자리. 화면을 닫으면 그 알림도 함께 사라진다 (13회차 실기기).
+  /// 이 State의 context는 알림 자리보다 위라 ScaffoldMessenger.of(context)는 앞 화면의 것을 찾는다. 열쇠로 집는다
+  final _messenger = GlobalKey<ScaffoldMessengerState>();
+
+  @override
+  ScaffoldMessengerState get noticeMessenger => _messenger.currentState ?? super.noticeMessenger;
+
   @override
   void initState() {
     super.initState();
@@ -58,9 +66,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
     final state = ref.read(serviceSessionProvider);
     final session = context.t.session;
     if (!state.open.contains(stop.node)) {
-      final messenger = ScaffoldMessenger.of(context);
-      messenger.hideCurrentSnackBar();
-      messenger.showSnackBar(SnackBar(content: Text(session.whyClosed), persist: false));
+      showNotice(noticeMessenger, session.whyClosed);
       return;
     }
     if (!controller.asksLap(stop)) return controller.tap(stop);
@@ -75,7 +81,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
 
   Future<void> _save() async {
     final t = context.t.service;
-    final messenger = ScaffoldMessenger.of(context);
+    final messenger = noticeMessenger;
     final router = GoRouter.of(context);
     final commands = ref.read(recordCommandsProvider);
     final outcome = await ref.read(serviceSessionProvider.notifier).save();
@@ -84,7 +90,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
       return;
     }
     if (outcome is! ServiceSaved) {
-      messenger.showSnackBar(SnackBar(content: Text(t.failed), persist: false));
+      showNotice(messenger, t.failed);
       return;
     }
     final saved = outcome;
@@ -124,7 +130,10 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
       return a && b ? tokens.lineUnridden : tokens.selectorGone;
     }
 
-    return Scaffold(
+    // 이 화면의 알림은 이 화면에만 띄운다. 화면을 닫으면 함께 사라져 앞 화면에 남지 않는다 (13회차 실기기)
+    return ScaffoldMessenger(
+      key: _messenger,
+      child: Scaffold(
       appBar: AppBar(
         // 긴 계통 이름은 날짜 칩을 밀어내지 않고 흘려 보인다 (사용자 결정 2026-12-02)
         title: MarqueeText(state.title),
@@ -233,6 +242,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
           ),
         ],
       ),
+    ),
     );
   }
 }

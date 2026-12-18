@@ -10,6 +10,7 @@ import 'deleted_screen.dart';
 import 'format.dart';
 import 'merge_preview_dialog.dart';
 import '../../../app/log.dart';
+import '../../../app/widgets/notice_snack.dart';
 
 /// 백업 파일 내보내기를 가리키는 표. CSV 2종은 [ExportKind]로 가린다.
 const _backupFile = 'backup';
@@ -23,7 +24,7 @@ class DataSettingsScreen extends ConsumerWidget {
     final t = context.t.data;
     final picked = await ref.read(backupControllerProvider.notifier).pick();
     if (picked != null && picked.insideApp) {
-      messenger.showSnackBar(SnackBar(content: Text(t.insideApp)));
+      showNotice(messenger, t.insideApp);
     }
   }
 
@@ -33,11 +34,11 @@ class DataSettingsScreen extends ConsumerWidget {
     try {
       await ref.read(exportBusyProvider.notifier).run(kind, () async {
         final done = await ref.read(exportCommandsProvider).export(kind);
-        if (done.fellBack) messenger.showSnackBar(SnackBar(content: Text(t.exportedUtf8(name: done.name))));
+        if (done.fellBack) showNotice(messenger, t.exportedUtf8(name: done.name));
       });
     } on Object catch (error) {
       logFailure('내보내기 실패', error);
-      messenger.showSnackBar(SnackBar(content: Text(t.exportFailed)));
+      showNotice(messenger, t.exportFailed);
     }
   }
 
@@ -48,7 +49,7 @@ class DataSettingsScreen extends ConsumerWidget {
       await ref.read(exportBusyProvider.notifier).run(_backupFile, send);
     } on Object catch (error) {
       logFailure('내보내기 실패', error);
-      messenger.showSnackBar(SnackBar(content: Text(failed)));
+      showNotice(messenger, failed);
     }
   }
 
@@ -162,7 +163,7 @@ class _ClosedCopiesSectionState extends ConsumerState<ClosedCopiesSection> {
       await job();
     } on Object catch (error) {
       logFailure('격리 사본 작업 실패', error);
-      if (failed != null) messenger.showSnackBar(SnackBar(content: Text(failed)));
+      if (failed != null) showNotice(messenger, failed);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -174,7 +175,7 @@ class _ClosedCopiesSectionState extends ConsumerState<ClosedCopiesSection> {
     return _work(
       () async {
         final count = await ref.read(backupControllerProvider.notifier).exportCopies([copy]);
-        messenger.showSnackBar(SnackBar(content: Text(t.exported(n: count))));
+        showNotice(messenger, t.exported(n: count));
       },
       failed: t.exportFailed,
     );

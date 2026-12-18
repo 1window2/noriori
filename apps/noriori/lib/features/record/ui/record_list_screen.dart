@@ -11,6 +11,7 @@ import '../controller/record_list_controller.dart';
 import '../controller/trip_controller.dart';
 import 'ride_tile.dart';
 import 'trip_screens.dart';
+import '../../../app/widgets/notice_snack.dart';
 
 /// 기록 목록. 밀어서 지우거나 길게 눌러 여러 개를 고르고, 5초 안에 되돌릴 수 있다.
 class RecordListScreen extends ConsumerStatefulWidget {
@@ -26,14 +27,7 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
   void _offerUndo(ScaffoldMessengerState messenger, Change change) {
     final t = context.t.record;
     final commands = ref.read(recordCommandsProvider);
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(t.deleted),
-        duration: const Duration(seconds: 5),
-        persist: false,
-        action: SnackBarAction(label: t.undo, onPressed: () => commands.undo(change)),
-      ),
-    );
+    showNotice(messenger, t.deleted, action: SnackBarAction(label: t.undo, onPressed: () => commands.undo(change)));
   }
 
   Future<void> _delete(RideSummary ride) async {

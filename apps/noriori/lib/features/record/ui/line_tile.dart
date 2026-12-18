@@ -95,7 +95,8 @@ class LineTile extends ConsumerWidget {
                     child: Text(row.startName ?? '', style: text.labelSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                   const SizedBox(width: 8),
-                  Flexible(
+                  // Expanded여야 끝 이름이 칸 오른쪽 끝에 붙는다. Flexible은 글 폭만큼만 차지해 TextAlign.end가 소용없었다(13회차 실기기)
+                  Expanded(
                     child: Text(
                       row.endName ?? '',
                       style: text.labelSmall,

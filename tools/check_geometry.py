@@ -138,9 +138,11 @@ TILE_NEEDLE={}  # 「칸|꼭짓점 번호」 또는 「노드|칸|칸」 -> z14 
 TILE_BACK={} # 「노드|칸」 -> z14 타일 선 끝 바늘 [지나친 길이 m, 벌어짐 m, 꺾인 각]. 회귀 대조(tileback)가 읽는다
 TILE_ST={}   # 역 점 노드 -> z14 타일 station 층 [경도, 위도, ja, ko, en] (타일 안쪽 점만, 버퍼 점 제외)
 TILE_STATION={}  # 노드가 둘 이상인 역 묶음 -> z14 대표 점 [대표 노드, 경도, 위도, ja]. 회귀 대조(tilestation)가 읽는다
-TILE_HUB={}  # 환승역 배치 -> z14 hubnode 점 (경위도, 파일)
+TILE_HUB={}  # (환승역 배치, sc) -> z14 hubnode 점 (경위도, 파일). sc는 폐선 섞인 환승역의 두 벌('a' 모든 승강장, 'o' 지금 승강장만), 섞이지 않으면 ''
+TILE_HUBP={} # (환승역 배치, sc) -> z14 hubnode 속성
+TILE_PLAT={} # (환승역 배치, 승강장 묶음) -> z14 platform 속성
 TILE_STF={}  # 역 점 노드 -> 그 점이 든 파일
-TILE_WALK=collections.defaultdict(list)  # (a, b, 파일) -> z14 walk 조각의 참 끝(타일 안쪽 끝) 경위도
+TILE_WALK=collections.defaultdict(list)  # (a, b, 파일, sc) -> z14 walk 조각의 참 끝(타일 안쪽 끝) 경위도
 WALK_END={}  # 「a|b」 -> 두 끝 가운데 그 역 점에서 더 떨어진 거리(m). 회귀 대조가 읽을 수 있게 남긴다
 _tf=[os.path.join(BUILD,x) for x in ('rail.pmtiles','rail-osm.pmtiles')]
 if os.path.exists(_tf[0]):
@@ -149,7 +151,7 @@ if os.path.exists(_tf[0]):
         if not os.path.exists(p_):continue
         r_=pmtiles.Reader(p_);z_=r_.maxz
         for _,x_,y_,b_ in r_.tiles(z_):
-            dec_=mvt.decode(b_,want={'edge','station','walk','hubnode'})
+            dec_=mvt.decode(b_,want={'edge','station','walk','hubnode','platform'})
             if dec_.get('station'):
                 sx_,sf_=dec_['station']
                 for gt_,pr_,ps_ in sf_:
@@ -161,7 +163,14 @@ if os.path.exists(_tf[0]):
                 for gt_,pr_,ps_ in sf_:
                     if gt_!=1 or 'sh' not in pr_:continue
                     for q_ in ps_:
-                        if 0<=q_[0]<sx_ and 0<=q_[1]<sx_:TILE_HUB[pr_['sh']]=(mvt.to_lonlat(z_,x_,y_,sx_,*q_),os.path.basename(p_))
+                        if 0<=q_[0]<sx_ and 0<=q_[1]<sx_:
+                            k_=(pr_['sh'],pr_.get('sc') or '');TILE_HUB[k_]=(mvt.to_lonlat(z_,x_,y_,sx_,*q_),os.path.basename(p_));TILE_HUBP[k_]=pr_
+            if dec_.get('platform'):
+                sx_,sf_=dec_['platform']
+                for gt_,pr_,ps_ in sf_:
+                    if gt_!=1 or 'sh' not in pr_:continue
+                    for q_ in ps_:
+                        if 0<=q_[0]<sx_ and 0<=q_[1]<sx_:TILE_PLAT[(pr_['sh'],pr_['c'])]=pr_
             if dec_.get('walk'):
                 wx_,wf_=dec_['walk']
                 for gt_,pr_,ls_ in wf_:
@@ -169,7 +178,7 @@ if os.path.exists(_tf[0]):
                     for l_ in ls_:
                         for pc_ in mvt.clip_line(l_,wx_):
                             for q_ in (pc_[0],pc_[-1]):
-                                if 0<q_[0]<wx_ and 0<q_[1]<wx_:TILE_WALK[(pr_['a'],pr_['b'],os.path.basename(p_))].append(mvt.to_lonlat(z_,x_,y_,wx_,*q_))
+                                if 0<q_[0]<wx_ and 0<q_[1]<wx_:TILE_WALK[(pr_['a'],pr_['b'],os.path.basename(p_),pr_.get('sc') or '')].append(mvt.to_lonlat(z_,x_,y_,wx_,*q_))
             lay_=dec_.get('edge')
             if not lay_:continue
             ext_,fs_=lay_
@@ -490,21 +499,47 @@ if os.path.exists(_tf[0]):
     # 아니면 그 역 묶음의 z14 station 점. 5 m 넘게 떨어지면 실패다(walk_end). OSM 선 위 역 점에 닿는 선이 rail.pmtiles에 있으면 OSM 좌표가 섞인 것이라 실패다(ODbL)
     _WG=collections.defaultdict(list)
     for n_,g_ in m.execute('select id,group_id from node_public'):_WG[g_].append(n_)
-    def _mark(k_):
-        if k_ in TILE_HUB:return TILE_HUB[k_]
+    def _mark(k_,sc_=''):
+        # 폐선 섞인 환승역은 선과 같은 sc의 통합 노드에 닿아야 한다. sc 없는 선(끝난 선)은 폐선을 켠 화면의 통합 노드(sc='a')다. 섞이지 않은 끝은 sc 없는 한 벌이다
+        for s_ in ((sc_,'') if sc_ else ('','a')):
+            if (k_,s_) in TILE_HUB:return TILE_HUB[(k_,s_)]
         for n_ in sorted(_WG.get(k_,())):
             if n_ in TILE_ST:return (tuple(TILE_ST[n_][:2]),TILE_STF[n_])
         return None
-    for (a_,b_,fn_),es_ in sorted(TILE_WALK.items()):
+    for (a_,b_,fn_,wsc_),es_ in sorted(TILE_WALK.items()):
         worst_=0.0
         for k_ in (a_,b_):
-            mk_=_mark(k_)
+            mk_=_mark(k_,wsc_)
             if not mk_:F['walk_end'].append((k_,f"간접환승 선 {a_}–{b_} ({fn_}) 끝 {k_}의 지도 표식이 z14 타일에 없음"));continue
             dd_=min(d(mk_[0],q_)*1000 for q_ in es_);worst_=max(worst_,dd_)
             if dd_>5.0:F['walk_end'].append((k_,f"간접환승 선 {a_}–{b_} ({fn_}) 끝이 {k_} 표식에서 {dd_:.1f} m"))
             if fn_=='rail.pmtiles' and mk_[1]!='rail.pmtiles':F['walk_end'].append((k_,f"간접환승 선 {a_}–{b_}이 rail.pmtiles에 있는데 끝 {k_} 표식은 {mk_[1]}(ODbL)"))
-        WALK_END[f'{a_}|{b_}']=round(worst_,1)
-else:print('rail.pmtiles가 없어 타일 검사(tile·tile_len·tile_gap·tile_gap_old·tile_back·tile_turn·tile_needle·station_rep·walk_end)를 건너뜁니다')
+        WALK_END[f'{a_}|{b_}'+(f'|{wsc_}' if wsc_ else '')]=round(worst_,1)
+    # 노선 기준 폐선 (13회차 핫픽스 3). 승강장 묶음의 (노드, 노선) 행이 모두 그 노선으로 끝났으면 z14 platform 점은 closed=1이어야 한다(platform_closed).
+    # 노선이 빈 행은 그 노드의 「노선별 행 없는 나머지 노선」으로 본다. 노드 단위로 보면 한 노드를 함께 쓰던 노선 가운데 하나만 없어진 역(三軒茶屋 玉川線 등)의
+    # 폐선 승강장이 폐선을 꺼도 남는다. 지금 승강장과 폐선 승강장이 섞인 환승역은 통합 노드가 sc='a'·'o' 두 벌, 아니면 sc 없는 한 벌이어야 한다(hub_sc)
+    _LS={}
+    for n_,l_,t_ in m.execute("select s.node_id,r.line_id,max(case when s.valid_to='ongoing' then '9999' else s.valid_to_hi end) from route_stop s join route r on r.id=s.route_id where s.is_stop=1 group by 1,2"):_LS[(n_,l_)]=t_
+    _LA=collections.defaultdict(set);_OL=collections.defaultdict(set)
+    for n_,l_ in _LS:_LA[n_].add(l_)
+    for n_,l_ in m.execute('select node_id,line_id from platform_line union select node_id,line_id from station_platform where line_id is not null'):_OL[n_].add(l_)
+    def _shut(n_,l_):
+        ts_=[_LS[(n_,l_)]] if l_ and (n_,l_) in _LS else [_LS[(n_,x_)] for x_ in _LA[n_]-_OL[n_]] if not l_ else []
+        if not ts_:ts_=[_LS[(n_,x_)] for x_ in _LA[n_]]
+        return bool(ts_) and max(ts_)!='9999'
+    _CL=collections.defaultdict(list)
+    for h_,c_,n_,l_ in m.execute('select hub_id,cluster_id,node_id,line_id from station_platform'):_CL[(h_,c_)].append(_shut(n_,l_))
+    for k_,v_ in sorted(_CL.items()):
+        pr_=TILE_PLAT.get(k_)
+        if pr_ is None:F['platform_closed'].append((k_[1],f"승강장 묶음 {k_[0]} {k_[1]} z14 platform 점이 없음"));continue
+        if int(all(v_))!=pr_.get('closed'):F['platform_closed'].append((k_[1],f"승강장 묶음 {k_[0]} {k_[1]} 노선 기준 closed={int(all(v_))}인데 타일 closed={pr_.get('closed')}"))
+    for h_ in sorted({h_ for h_,_ in _CL}):
+        st_=[all(v_) for (hh_,_),v_ in _CL.items() if hh_==h_];mixed_=any(st_) and not all(st_)
+        have_=sorted(s_ for hh_,s_ in TILE_HUB if hh_==h_)
+        if have_!=(['a','o'] if mixed_ else ['']):F['hub_sc'].append((h_,f"환승역 {h_} 통합 노드 sc {have_} (폐선 섞임 {mixed_})"));continue
+        if mixed_ and TILE_HUBP[(h_,'o')].get('closed')!=0:F['hub_sc'].append((h_,f"환승역 {h_} 폐선 끈 통합 노드(sc=o)가 closed"))
+        if mixed_ and (sum(1 for s_ in st_ if not s_)==1)!=(TILE_HUBP[(h_,'o')].get('one')==1):F['hub_sc'].append((h_,f"환승역 {h_} 지금 승강장 하나인데 one 표시가 맞지 않음"))
+else:print('rail.pmtiles가 없어 타일 검사(tile·tile_len·tile_gap·tile_gap_old·tile_back·tile_turn·tile_needle·station_rep·walk_end·platform_closed·hub_sc)를 건너뜁니다')
 # 예외
 exc=json.load(open(os.path.join(ROOT,'data','overrides','geometry_exceptions.json'),encoding='utf-8'))
 # 구간 예외의 키는 노선|앞 노드|뒤 노드다. edge 번호는 노선이 늘면 밀린다
@@ -581,7 +616,7 @@ for i,x in enumerate(exc):
     for c in x.get('checks',[]):allow[(x.get('edge') or x.get('node'),c)].add(i)
 fails=[]
 tot=collections.Counter()
-for c in ('license','nopos','none','ratio','ratio_old','interp','end','gap','track','spike','detour','tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end'):
+for c in ('license','nopos','none','ratio','ratio_old','interp','end','gap','track','spike','detour','tile','tile_len','tile_gap','tile_gap_old','tile_back','tile_turn','tile_needle','station_rep','walk_end','platform_closed','hub_sc'):
     seen=set()
     for t,s in F[c]:
         tot[c]+=1

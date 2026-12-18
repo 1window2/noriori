@@ -86,7 +86,13 @@ List<Object> yearFilter(int year) => [
 
 /// 환승역 배치(통합 노드·승강장·연결선)와 간접 환승 선의 층. 역 점과 같이 폐선을 끄면 끝난 것을 지우고,
 /// 옛 철도망을 보면 그해에 있던 것만 남긴다 (사용자 지시 2026-11-16)
-const transferLayers = [spokeLayer, walkLayer, platformLayer, hubNodeLayer, hubNameLayer];
+const transferLayers = [spokeCasingLayer, spokeLayer, walkLayer, platformLayer, hubNodeLayer, hubNameLayer];
+
+/// 지금 승강장과 폐선 승강장이 섞인 환승역의 두 벌(타일 속성 `sc`, DESIGN §7.5). `a`는 모든 승강장의 무게중심에 선 통합 노드·연결선·간접 환승선(폐선을 켠 화면과 연도 보기),
+/// `o`는 지금 승강장만으로 다시 잰 것(폐선을 끈 화면)이다. 섞이지 않은 환승역은 `sc`가 없어 어느 화면에서나 보인다.
+/// 지금 승강장이 하나뿐인 환승역은 그 승강장 점과 탄 표시 점이 `a`라 폐선을 끄면 숨고, 그 자리의 `o` 통합 노드(`one` 1)가 일반 역 점 크기로 대신 선다
+List<Object> scFilter({required bool showClosed, int? year}) =>
+    ['!=', ['coalesce', ['get', 'sc'], ''], showClosed || year != null ? 'o' : 'a'];
 
 /// [hubs]를 주면(승차만) 그 환승역만 남기고 간접 환승선도 끈다. 빈 땅에 역이 떠 있으면 안 된다. [names]면 폐역 이름은 z13부터다 (DESIGN §7.2).
 /// [soloNodes]를 주면(노선 단독 보기) 그 노선의 노드가 든 환승역 점·승강장·연결선만 남기고, 간접 환승선(walk)은 끈다(walkLayer에서 [walk] 참).
@@ -94,6 +100,7 @@ const transferLayers = [spokeLayer, walkLayer, platformLayer, hubNodeLayer, hubN
 /// 단독 보기에서 다른 노선의 환승역 점과 주황 도보 연결이 남던 것 (赤羽線 지도의 王子·板橋 근처, 5회차 2026-11-26)
 List<Object> transferFilter({required bool showClosed, int? year, Set<String>? soloNodes, Set<String>? hubs, bool walk = false, bool names = false}) => [
       'all',
+      scFilter(showClosed: showClosed, year: year),
       if (!showClosed) ['==', ['get', 'closed'], 0],
       if (year != null) ...yearFilter(year),
       if (names && soloNodes == null) _closedNameZoom,
@@ -282,10 +289,30 @@ const hubBlockerImage = 'hub-blocker';
 const hubNodeMaxRadius = 7.0;
 const hubNodeStroke = 2.0;
 
+/// 지금 승강장이 하나뿐인 환승역의 폐선 끈 통합 노드(타일 `one` 1)는 일반 역 점과 같은 크기다: 반지름 z9 1.5 → z14 4 (DESIGN §7.5)
+const oneRadius = (1.5, 4.0);
+
+/// `one`이 1인 통합 노드면 [one], 아니면 [hub]
+List<Object> _ifOne(Object one, Object hub) => ['case', ['==', ['coalesce', ['get', 'one'], 0], 1], one, hub];
+
+/// 통합 노드 자리의 반지름(z9 [r9] → z14 [r14]). `one` 1이면 일반 역 점 크기([oneRadius])다
+List<Object> _hubRadius(num r9, num r14) => [
+      'interpolate',
+      ['linear'],
+      ['zoom'],
+      9,
+      _ifOne(oneRadius.$1, r9),
+      14,
+      _ifOne(oneRadius.$2, r14),
+    ];
+
 /// 아무것도 고르지 않는 필터. 단독 보기 전용 층을 단독 보기 밖에서 비운다
 const noneFilter = ['==', ['get', 'closed'], -1];
 const platformLayer = 'platform';
 const spokeLayer = 'spoke';
+
+/// 연결선 바로 아래 얇은 바탕색 테두리. 연결선과 같은 필터를 받는다 ([transferLayers])
+const spokeCasingLayer = 'spoke-casing';
 const walkLayer = 'walk';
 const platformMinZoom = 13.0;
 
@@ -360,15 +387,16 @@ Iterable<({String name, SplitTier tier, bool leftSolid, bool rightSolid})> split
 List<Object> _matchStrings(String key, Set<String> values) => ['match', ['get', key], values.toList()..sort(), true, false];
 
 /// 탄 점 층 하나의 필터. [live]는 지금 역(`closed` 0) 가운데, [closed]는 폐역(`closed` 1) 가운데 칠할 열쇠다.
-/// 둘 다 비면 아무것도 고르지 않는다. 일반 역 층은 환승역 배치에 든 역(`sh`)을 뺀다 (§7.5)
-List<Object> _paintFilter<K>(Set<K> live, Set<K> closed, List<Object> Function(Set<K>) match, {bool station = false}) {
+/// 둘 다 비면 아무것도 고르지 않는다. 일반 역 층은 환승역 배치에 든 역(`sh`)을 뺀다 (§7.5).
+/// 폐선 섞인 환승역의 두 벌(`sc`)은 그 화면의 한 벌만 칠한다. 두 자리에 겹쳐 칠하지 않는다 ([scFilter])
+List<Object> _paintFilter<K>(Set<K> live, Set<K> closed, List<Object> Function(Set<K>) match, {required bool showClosed, bool station = false}) {
   final parts = [
     if (live.isNotEmpty) ['all', ['==', ['get', 'closed'], 0], match(live)],
     if (closed.isNotEmpty) ['all', ['==', ['get', 'closed'], 1], match(closed)],
   ];
   return [
     'all',
-    if (station) ['!', ['has', 'sh']],
+    if (station) ['!', ['has', 'sh']] else scFilter(showClosed: showClosed),
     if (parts.isEmpty) ['==', ['get', 'closed'], -1] else if (parts.length == 1) parts.single else ['any', ...parts],
   ];
 }
@@ -397,12 +425,12 @@ Map<String, List<Object>> markFilters(StationPaints paints, {required bool showC
     for (final state in markStates) {
       for (final tone in markTones) {
         final id = markLayer(base, state, tone);
-        out[id] = _paintFilter(live[id]!, tone == 'closed' && showClosed ? shut[state]! : <K>{}, match, station: station);
+        out[id] = _paintFilter(live[id]!, tone == 'closed' && showClosed ? shut[state]! : <K>{}, match, showClosed: showClosed, station: station);
       }
     }
     if (split != null) {
       for (final code in splitCodes) {
-        out[split(code)!] = _paintFilter(halves[code]!, <K>{}, match, station: station);
+        out[split(code)!] = _paintFilter(halves[code]!, <K>{}, match, showClosed: showClosed, station: station);
       }
     }
   }
@@ -540,7 +568,7 @@ List<Map<String, Object>> _markCircles({
   required String sourceLayer,
   required String suffix,
   required Object radius,
-  required double stroke,
+  required Object stroke,
   required AppTokens tokens,
   Object? opacity,
   double? minzoom,
@@ -567,7 +595,8 @@ List<Map<String, Object>> _markCircles({
 
 /// 반반 표식 층 넷. 왼쪽 녹색·오른쪽 파랑의 그림(그림마다 크기 둘)을 바탕 원과 같은 크기로 띄운다.
 /// [radius]는 바탕 원의 z9·z14 반지름이다. 그림 크기는 배율 [splitTierZoom]에서 큰 그림으로 바뀌고,
-/// 그 사이는 바탕 원 반지름에 테를 더한 바깥 반지름을 그림의 바깥 반지름으로 나눈 비율로 늘이고 줄인다
+/// 그 사이는 바탕 원 반지름에 테를 더한 바깥 반지름을 그림의 바깥 반지름으로 나눈 비율로 늘이고 줄인다.
+/// [one]이면(통합 노드) 지금 승강장이 하나뿐인 환승역의 폐선 끈 통합 노드(`one` 1)는 일반 역 그림([stationSplitTiers])을 일반 역 점 크기([oneRadius])로 띄운다
 List<Map<String, Object>> _splitLayers({
   required String Function(String code) id,
   required String kind,
@@ -578,10 +607,20 @@ List<Map<String, Object>> _splitLayers({
   required (double, double) radius,
   required Object opacity,
   required bool dark,
+  bool one = false,
 }) {
-  final (r9, r14) = radius;
-  double outer(double zoom) => r9 + (r14 - r9) * ((zoom - 9) / 5).clamp(0, 1) + tiers.small.stroke;
-  double ratio(double zoom, SplitTier tier) => double.parse((outer(zoom) / (tier.radius + tier.stroke)).toStringAsFixed(4));
+  double ratio(double zoom, SplitTier tier, (double, double) radius, ({SplitTier small, SplitTier large}) tiers) {
+    final (r9, r14) = radius;
+    final outer = r9 + (r14 - r9) * ((zoom - 9) / 5).clamp(0, 1) + tiers.small.stroke;
+    return double.parse((outer / (tier.radius + tier.stroke)).toStringAsFixed(4));
+  }
+
+  Object size(double zoom, SplitTier Function(({SplitTier small, SplitTier large}) tiers) tier) => one
+      ? _ifOne(ratio(zoom, tier(stationSplitTiers), oneRadius, stationSplitTiers), ratio(zoom, tier(tiers), radius, tiers))
+      : ratio(zoom, tier(tiers), radius, tiers);
+  Object image(String code, {required bool large}) => one
+      ? _ifOne(splitImage('station', code, large: large, dark: dark), splitImage(kind, code, large: large, dark: dark))
+      : splitImage(kind, code, large: large, dark: dark);
   return [
     for (final code in splitCodes)
       {
@@ -594,22 +633,22 @@ List<Map<String, Object>> _splitLayers({
           'icon-image': [
             'step',
             ['zoom'],
-            splitImage(kind, code, large: false, dark: dark),
+            image(code, large: false),
             splitTierZoom,
-            splitImage(kind, code, large: true, dark: dark),
+            image(code, large: true),
           ],
           'icon-size': [
             'interpolate',
             ['linear'],
             ['zoom'],
             9,
-            ratio(9, tiers.small),
+            size(9, (t) => t.small),
             splitTierZoom - 0.001,
-            ratio(splitTierZoom, tiers.small),
+            size(splitTierZoom, (t) => t.small),
             splitTierZoom,
-            ratio(splitTierZoom, tiers.large),
+            size(splitTierZoom, (t) => t.large),
             14,
-            ratio(14, tiers.large),
+            size(14, (t) => t.large),
           ],
           // 지도를 돌려도 왼쪽이 늘 JR이다
           'icon-rotation-alignment': 'viewport',
@@ -691,21 +730,24 @@ Map<String, Object> _stationNameLayer(String source, String id, double minzoom, 
           },
         };
 
-/// 연결선은 선로보다 가늘고 반투명하며 선로 아래에 그린다. 기록과 무관한 표시다 (§7.5)
+/// 연결선은 선로 위, 역 점 아래에 굵기 1의 글자색(`text`) 실선으로 그리고, 바로 아래에 굵기 2의 바탕색(`surface`) 테두리를 깐다.
+/// 라이트·다크 모두 선로와 지도 바탕 어디에서나 또렷하고, 주황 점선인 간접 환승선과 갈린다. 폐선 연결선은 둘 다 불투명도 0.6이다.
+/// 선로 아래에 두면 굵은 탄 선에 묻혀 통합 노드와 승강장이 끊겨 보였다. 기록과 무관한 표시다 (§7.5)
 List<Map<String, Object>> _spokes(AppTokens tokens) => [
-      {
-        'id': spokeLayer,
-        'type': 'line',
-        'source': 'rail',
-        'source-layer': 'spoke',
-        'minzoom': platformMinZoom,
-        'layout': {'line-cap': 'round'},
-        'paint': {
-          'line-color': _hex(tokens.textMuted),
-          'line-width': 1,
-          'line-opacity': ['case', ['==', ['get', 'closed'], 1], 0.2, 0.45],
+      for (final (id, color, width) in [(spokeCasingLayer, tokens.surface, 2), (spokeLayer, tokens.text, 1)])
+        {
+          'id': id,
+          'type': 'line',
+          'source': 'rail',
+          'source-layer': 'spoke',
+          'minzoom': platformMinZoom,
+          'layout': {'line-cap': 'round'},
+          'paint': {
+            'line-color': _hex(color),
+            'line-width': width,
+            'line-opacity': ['case', ['==', ['get', 'closed'], 1], 0.6, 1],
+          },
         },
-      },
     ];
 
 /// 간접 환승(徒歩連絡) 연결선. 서로 다른 역 점 사이를 주황 점선으로 잇는다 (§7.5, 사용자 결정 2026-11-08).
@@ -766,7 +808,7 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
         'source': 'rail',
         'source-layer': 'hubnode',
         'paint': {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 2.8, 14, hubNodeMaxRadius],
+          'circle-radius': _hubRadius(2.8, hubNodeMaxRadius),
           'circle-color': _hex(tokens.surface),
           'circle-stroke-color': [
             'case',
@@ -774,7 +816,8 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
             _hex(tokens.lineClosedUnridden),
             _hex(tokens.lineUnridden),
           ],
-          'circle-stroke-width': hubNodeStroke,
+          // 일반 역 점 크기(`one` 1)면 테도 일반 역 점과 같다
+          'circle-stroke-width': _ifOne(1, hubNodeStroke),
           'circle-opacity': _stationFade,
           'circle-stroke-opacity': _stationFade,
         },
@@ -785,8 +828,9 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
         source: 'rail',
         sourceLayer: 'hubnode',
         suffix: '',
-        radius: const ['interpolate', ['linear'], ['zoom'], 9, 2.8, 14, 7],
-        stroke: 2,
+        radius: _hubRadius(2.8, 7),
+        // 일반 역 점 크기(`one` 1)면 테도 일반 역 탄 표시와 같다
+        stroke: _ifOne(1.5, 2),
         opacity: _hubFade,
         tokens: tokens,
       ),
@@ -800,6 +844,7 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
         radius: (2.8, 7),
         opacity: _hubFade,
         dark: isDarkMapTokens(tokens),
+        one: true,
       ),
     ];
 
@@ -825,15 +870,15 @@ Map<String, Object> _hubCircleBlocker(String id, double? minzoom, List<Object>? 
       'filter': ?filter,
       'layout': {
         'icon-image': hubBlockerImage,
-        // 그림은 반지름 [hubNodeMaxRadius]에 테 두께를 더한 지름이다. 원 반지름 보간(z9 2.8 → z14 7)을 그대로 따른다
+        // 그림은 반지름 [hubNodeMaxRadius]에 테 두께를 더한 지름이다. 원 반지름 보간(z9 2.8 → z14 7, `one` 1이면 일반 역 점 1.5 → 4)을 그대로 따른다
         'icon-size': [
           'interpolate',
           ['linear'],
           ['zoom'],
           9,
-          2.8 / hubNodeMaxRadius,
+          _ifOne(oneRadius.$1 / hubNodeMaxRadius, 2.8 / hubNodeMaxRadius),
           14,
-          1,
+          _ifOne(oneRadius.$2 / hubNodeMaxRadius, 1),
         ],
         'icon-allow-overlap': true,
         'icon-ignore-placement': false,
@@ -1152,11 +1197,12 @@ String railStyle({
             },
           },
         ],
-        ..._spokes(tokens),
         ..._walks(tokens),
         if (osmTiles != null) ..._walks(tokens, 'rail-osm', osmSuffix),
         ..._railLayers('rail', '', tokens),
         if (osmTiles != null) ..._railLayers('rail-osm', osmSuffix, tokens),
+        // 연결선은 선로(rail·rail-osm) 위, 역 점 아래다 (§7.5)
+        ..._spokes(tokens),
         ..._stationDots('rail', '', tokens),
         ..._transfer(tokens),
         if (osmTiles != null) ..._stationDots('rail-osm', osmSuffix, tokens),

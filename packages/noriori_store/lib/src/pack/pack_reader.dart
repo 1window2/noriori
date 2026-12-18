@@ -798,6 +798,19 @@ final class PackReader {
     return [for (final (_, _, _, hit) in ranked.take(limit)) hit];
   }
 
+  /// 검색어 없이 (종류, ID)로 고른 찾기 결과. 최근 검색이 쓴다: 맞은 까닭(옛 이름 등)이 없는 지금 이름이다.
+  /// 이 판에 이름 행이 없는 ID(판이 바뀌어 없어진 항목)는 빠진다. 차례는 [keys] 차례다.
+  Future<List<SearchHit>> searchHitsFor(List<(String, String)> keys) async {
+    if (keys.isEmpty) return const [];
+    final read = await _searchRows(keys);
+    final floor = await _floor();
+    return [
+      for (final key in keys.toSet())
+        if (read.rows[key] case final rows? when rows.isNotEmpty)
+          SearchHit(kind: key.$1, id: key.$2, names: rows, floor: floor, languages: languages),
+    ];
+  }
+
   /// 후보 하나의 순위와 맞은 까닭. 맞은 이름이 없으면(로마자 낱말 가운데만 맞음 등) null이다.
   (int, SearchHit)? _scoreHit(
     SearchMatcher matcher, {

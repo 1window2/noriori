@@ -64,7 +64,7 @@ Future<_Rig> _open() async {
   final outcome = await ColdStart(
     paths: StorePaths(dir),
     assets: _FileAssets(),
-    appBuild: 6,
+    appBuild: 8,
     connect: openDirect,
     interpreter: (db) async {
       final network = Network(await NetworkReader(db).read());
@@ -94,12 +94,17 @@ Future<ProviderContainer> _screen(
   double scale = 1.4,
   String? date,
   String? focusNode,
+  bool bold = false,
 }) async {
   tester.view.physicalSize = Size(width, 740);
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = scale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  if (bold) {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(boldText: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+  }
   LocaleSettings.setLocaleSync(locale);
   addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
   final container = ProviderContainer(overrides: rig.overrides(locale));
@@ -433,6 +438,41 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       }
     });
+
+    // 13회차 실기기: iPhone 굵은 텍스트에서 「JR 홋카이도 · 443.8 k…」로 km가 잘렸다. 잰 폭 칸(SizedBox)을 없애고 km는 제 폭대로 둔다
+    for (final (width, scale) in const [(360.0, 1.0), (360.0, 1.4), (430.0, 1.0)]) {
+      testWidgets('13회차 굵은 텍스트에서도 회사 줄 km는 말줄임·잘림 없이 다 보이고 회사 이름만 흐른다 ($width × $scale)', skip: _skip != null, (tester) async {
+        for (final locale in AppLocale.values) {
+          await _screen(tester, rig, locale, _lineNamed(rig, '根室本線'), width: width, scale: scale, bold: true);
+          final bar = find.byType(AppBar);
+          expect(MediaQuery.boldTextOf(tester.element(bar)), isTrue);
+          expect(tester.widget<AppBar>(bar).centerTitle, isFalse);
+          final km = find.descendant(of: bar, matching: find.byWidgetPredicate((w) => w is Text && (w.data?.endsWith('km') ?? false) && (w.data?.startsWith(' · ') ?? false)));
+          if (km.evaluate().isEmpty) {
+            // 시험 글꼴은 글자마다 1em 폭이라 실기기보다 넓어 360 폭에서는 km 글만으로 제목 칸을 넘는 언어가 있다.
+            // 그때는 회사·km 줄을 통째로 흘리는 쪽이다. 넘침만 없으면 된다. 430 폭은 늘 km 붙박이 쪽이어야 한다
+            expect(width, lessThan(430), reason: locale.languageCode);
+            expect(tester.takeException(), isNull, reason: locale.languageCode);
+            await tester.pumpWidget(const SizedBox());
+            continue;
+          }
+          expect(km, findsOneWidget, reason: locale.languageCode);
+          // km는 흐르는 글도 잰 폭 칸도 아니다
+          expect(find.ancestor(of: km, matching: find.byType(MarqueeText)), findsNothing);
+          expect(find.ancestor(of: km, matching: find.byWidgetPredicate((w) => w is SizedBox && w.width != null && w.width! < width)), findsNothing);
+          final paragraph = tester.renderObject<RenderParagraph>(find.descendant(of: km, matching: find.byType(RichText)));
+          // 그린 폭이 글 제 폭과 같다(잘림·말줄임 없음)
+          expect(paragraph.size.width, greaterThanOrEqualTo(paragraph.getMaxIntrinsicWidth(double.infinity) - 0.5), reason: locale.languageCode);
+          expect(paragraph.didExceedMaxLines, isFalse);
+          expect(tester.getRect(km).right, lessThanOrEqualTo(width), reason: locale.languageCode);
+          // 회사 이름 칸은 km 왼쪽에서 흐르는 글이다
+          final operator = find.descendant(of: bar, matching: find.byType(MarqueeText)).last;
+          expect(tester.getRect(operator).right, lessThanOrEqualTo(tester.getRect(km).left + 0.5), reason: locale.languageCode);
+          expect(tester.takeException(), isNull, reason: locale.languageCode);
+          await tester.pumpWidget(const SizedBox());
+        }
+      });
+    }
 
     testWidgets('B1 km 글조차 제목 칸에 안 들어가면 회사·km 줄을 통째로 흘린다(넘침 없음)', skip: _skip != null, (tester) async {
       await _screen(tester, rig, AppLocale.en, _lineNamed(rig, '東海道本線'), width: 320);

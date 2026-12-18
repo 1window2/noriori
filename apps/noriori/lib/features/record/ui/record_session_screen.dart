@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:collection';
 import 'dart:math' as math;
 
@@ -83,28 +84,115 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
   }
 
   /// 옮기라는 요청을 받는다. 요청은 받는 대로 비워 같은 줄을 다시 청해도 다시 옮긴다.
+  /// 분기에서 뒤로 돌아와 목록 자리를 되살리는 동안은 그 역으로 옮기지 않는다(되살린 자리가 앞선다)
   void _take(int seq) {
     ref.read(recordSessionProvider.notifier).focusTaken();
+    if (_restoring || _restore != null) return;
     _reveal(seq);
+  }
+
+  /// 분기·이관 줄로 넘어가기 직전의 목록 자리와 펼친 접힌 줄. 넘어갈 때마다 하나씩 쌓고 뒤로 돌아오면 꺼낸다.
+  /// 뒤로 돌아오면 넘어가기 전에 보던 자리 그대로다. 돌아온 역으로 옮기던 것은 맨 위로 돌아간 것처럼 보였다 (13회차 실기기)
+  final _trail = <_ListSpot>[];
+
+  /// 뒤로 돌아와 줄이 다 들어오면 되살릴 자리.
+  _ListSpot? _restore;
+
+  /// 되살리기 옮기기의 번호. 다른 옮기기가 시작되면([_revealRun]이 바뀌면) 되살리기는 끝난 것이다
+  int _restoreRun = -1;
+  bool get _restoring => _restoreRun == _revealRun;
+
+  void _onDepth((int, String?, String?)? before, (int, String?, String?) now) {
+    if (before == null) return;
+    final (depth, lineId, routeId) = now;
+    if (depth > before.$1) {
+      // 넘어가기 직전: 목록은 아직 앞 노선의 자리다
+      _trail.add(_ListSpot(
+        lineId: before.$2,
+        routeId: before.$3,
+        offset: _lines.hasClients ? _lines.offset : 0,
+        open: Set.of(_openFolds),
+      ));
+      _restore = null;
+      _revealRun++; // 넘어가면 돌던 옮기기·되살리기는 그만둔다
+      return;
+    }
+    if (depth >= before.$1) return;
+    _ListSpot? back;
+    while (_trail.length > depth) {
+      back = _trail.removeLast();
+    }
+    // 노선을 새로 열어(깊이 0) 돌아온 것이 아니면 되살린다. 돌아간 노선이 쌓아 둔 노선과 같아야 한다
+    if (back == null || back.lineId != lineId || back.routeId != routeId) {
+      _restore = null;
+      return;
+    }
+    _revealRun++; // 돌던 옮기기는 그만둔다
+    _restore = back;
+    _openFolds
+      ..clear()
+      ..addAll(back.open);
+  }
+
+  void _onLines(List<SelectorLine> lines) {
+    final spot = _restore;
+    final state = ref.read(recordSessionProvider);
+    if (spot == null || lines.isEmpty) return;
+    _restore = null;
+    if (state.lineId != spot.lineId || state.routeId != spot.routeId) return;
+    unawaited(_restoreSpot(spot.offset));
+  }
+
+  /// 목록을 [offset] 자리로 되돌린다. 게으르게 그리는 목록은 끝 길이를 어림하므로 닿을 때까지 몇 번 다가간다.
+  /// 목록이 짧아졌으면 갈 수 있는 끝(0..maxScrollExtent)에서 멈춘다
+  Future<void> _restoreSpot(double offset) async {
+    final run = ++_revealRun;
+    _restoreRun = run;
+    try {
+      double? lastMax;
+      for (var step = 0; step < _revealSteps; step++) {
+        await WidgetsBinding.instance.endOfFrame;
+        if (!mounted || run != _revealRun || !_lines.hasClients) return;
+        final max = _lines.position.maxScrollExtent;
+        final to = offset.clamp(0.0, max);
+        _lines.jumpTo(to);
+        if ((to - offset).abs() < 0.5 || max == lastMax) return;
+        lastMax = max;
+      }
+    } finally {
+      if (_restoreRun == run) _restoreRun = -1;
+    }
   }
 
   /// 지금 도는 옮기기의 번호. 새 옮기기가 시작되면 앞의 것은 그만둔다(둘이 번갈아 목록을 끌지 않는다).
   int _revealRun = 0;
 
+  /// 한 프레임을 그리고 기다린다. 기다린 사이 화면을 떠났거나 다른 옮기기가 시작됐으면 거짓이다
+  Future<bool> _nextFrame(int run) async {
+    setState(() {});
+    await WidgetsBinding.instance.endOfFrame;
+    return mounted && run == _revealRun;
+  }
+
   /// 고른 역까지 옮긴다. 줄 높이가 제각각이라 그릴 때까지 다가간다.
   Future<void> _reveal(int seq) async {
     final run = ++_revealRun;
+    // 먼저 한 프레임을 그려 받은 줄이 화면 목록(_shown)에 들어오게 한다. 노선을 넘어가면 옮기라는 요청이 새 줄의 그리기보다 먼저 와서
+    // 앞 노선의 목록에서 번호가 같은 엉뚱한 줄을 찾거나 못 찾고 멈췄다 (13회차 분기·끝 이어짐 넘어가기)
+    if (!await _nextFrame(run)) return;
     // 접힌 줄 안의 역이면 그 줄을 먼저 편다
     for (final line in ref.read(recordSessionProvider).lines) {
       if (line is FoldLine && line.lines.any((l) => l is StopLine && l.row.seq == seq) && _openFolds.add(foldKey(line))) {
-        setState(() {});
-        await WidgetsBinding.instance.endOfFrame;
-        // 한 프레임을 기다린 사이 화면을 떠났을 수 있다
-        if (!mounted || run != _revealRun) return;
+        if (!await _nextFrame(run)) return;
       }
     }
-    final lines = _shown;
-    final target = lines.indexWhere((line) => line is StopLine && line.row.seq == seq);
+    int find() => _shown.indexWhere((line) => line is StopLine && line.row.seq == seq);
+    var target = find();
+    // 아직 들어오지 않았으면 한 프레임 더 기다려 한 번만 다시 찾는다
+    if (target < 0) {
+      if (!await _nextFrame(run)) return;
+      target = find();
+    }
     if (target < 0) return;
     setState(() => _focusLine = target);
     for (var step = 0; step < _revealSteps; step++) {
@@ -112,11 +200,14 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
       if (!mounted || run != _revealRun || !_lines.hasClients) return;
       final found = _focusKey.currentContext;
       if (found != null) {
-        await Scrollable.ensureVisible(found, alignment: 0.3);
+        await Scrollable.ensureVisible(found, alignment: 0.3, duration: Duration.zero);
         return;
       }
-      final jump = (target - _lastBuilt) * 56.0;
-      _lines.jumpTo((_lines.offset + jump).clamp(0.0, _lines.position.maxScrollExtent));
+      // 줄 높이는 그려 본 줄의 평균으로 어림한다(역 줄·분기 줄·안내 상자의 높이가 다르다). 아직 재지 못했으면 역 줄 높이다
+      final position = _lines.position;
+      final row = _lastBuilt > 0 ? (position.pixels + position.viewportDimension) / (_lastBuilt + 1) : 56.0;
+      final jump = (target - _lastBuilt) * row;
+      _lines.jumpTo((_lines.offset + jump).clamp(0.0, position.maxScrollExtent));
     }
     // 다가가기를 다 쓰고도 그 줄을 그리지 못했다. 조용히 끝내지 않고 남긴다 (9회차 앱 2차 점검 B11과 같은 꼴)
     LimitWatch.hit('역으로 옮기기: $_revealSteps번 안에 줄 $target을 그리지 못함');
@@ -170,6 +261,8 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(recordSessionProvider.select((s) => (s.depth, s.lineId, s.routeId)), _onDepth);
+    ref.listen(recordSessionProvider.select((s) => s.lines), (_, next) => _onLines(next));
     ref.listen(recordSessionProvider.select((s) => s.focus), (_, next) {
       if (next != null) _take(next);
     });
@@ -253,7 +346,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     // 한 줄 글의 폭과 높이. 문단 객체는 잰 뒤 바로 돌려준다
     Size sizeOf(String value, TextStyle? style) {
       final painter = TextPainter(
-        text: TextSpan(text: value, style: style),
+        text: TextSpan(text: value, style: drawnStyle(context, style)),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
         // 글자 언어를 넣어야 화면과 같은 글꼴로 잰다. 없으면 일본어 한자가 좁은 대체 글꼴로 재져 칩이 안 내려가고 「JR東…」로 잘렸다 (기기 순회 2026-11-26)
@@ -308,8 +401,13 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
         if (didPop) return;
         if (await confirmLeave(context, ref)) await controller.jumpBack();
       },
+      // 이 화면의 알림(고를 수 없는 역의 이유 등)은 이 화면에만 띄운다. 화면을 닫으면 함께 사라져 앞 화면에 남지 않는다 (13회차 실기기).
+      // 저장 뒤 알림은 승차권(맨 위 오버레이)이라 화면을 닫아도 남는다
+      child: ScaffoldMessenger(
       child: Scaffold(
         appBar: AppBar(
+          // iOS는 기본이 가운데 정렬이라 큰 글자 두 줄 머리글이 가운데로 몰렸다. 늘 왼쪽이다 (13회차 실기기)
+          centerTitle: false,
           // 찾는 동안은 입력 칸이 뒤로 단추에 붙지 않게 띄운다 (10-2회차 B6)
           titleSpacing: query != null ? 8 : 0,
           toolbarHeight: toolbarHeight,
@@ -346,10 +444,12 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
                       final kmWidth = textWidth(context, metaKm, DefaultTextStyle.of(context).style.merge(text.bodySmall)).ceilToDouble() + 1;
                       // km조차 다 들어가지 않을 만큼 좁으면 전처럼 회사·km 줄을 통째로 흘린다
                       if (kmWidth > box.maxWidth) return MarqueeText(metaText, style: text.bodySmall, group: _marquee);
+                      // km는 잰 폭으로 자르지 않고 제 폭대로 둔다. 남는 폭에서 회사 이름만 흐른다.
+                      // 잰 폭 칸(SizedBox)은 굵은 텍스트·글꼴 대체로 그린 글이 몇 px 넓으면 「km」를 잘랐다 (13회차 실기기)
                       return Row(
                         children: [
                           if (metaOperator != null) Flexible(child: MarqueeText(metaOperator, style: text.bodySmall, group: _marquee)),
-                          SizedBox(width: kmWidth, child: Text(metaKm, maxLines: 1, softWrap: false, style: text.bodySmall)),
+                          Text(metaKm, maxLines: 1, softWrap: false, style: text.bodySmall),
                         ],
                       );
                     }),
@@ -463,6 +563,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
         // 저장 줄은 몸통이 아니라 아래 막대 자리에 둔다. 몸통에 두면 안내(SnackBar)가 그 위를 덮어 「기록하기」가 가려졌다 (기기 순회 2026-11-26).
         // 아래 막대 자리면 안내는 그 위에 뜬다
         bottomNavigationBar: SessionSaveBar(state: state, returnBack: widget.returnBack),
+      ),
       ),
     );
   }
@@ -595,3 +696,14 @@ class _TempNotice extends StatelessWidget {
   }
 }
 
+/// 분기로 넘어가기 직전의 목록 자리 (13회차 실기기).
+final class _ListSpot {
+  const _ListSpot({required this.lineId, required this.routeId, required this.offset, required this.open});
+
+  final String? lineId;
+  final String? routeId;
+  final double offset;
+
+  /// 그때 펼쳐 두었던 접힌 줄
+  final Set<String> open;
+}

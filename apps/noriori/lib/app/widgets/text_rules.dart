@@ -72,8 +72,32 @@ String noWidow(String text) {
 /// [noWidow]로 묶어 그리는 글. 화면 읽기에는 이음표(U+2060)·줄 안 바뀌는 빈칸을 거른 글([spoken])을 넘긴다.
 /// `Text(noWidow(...))`는 묶음 표식이 읽기 글에 그대로 섞여 낱말이 끊겨 읽혔다(찾기 결과·출발역 선택 안내·요약, 13회차 재검증).
 /// 화면 글은 모두 이 위젯으로 그린다(시험이 `Text(noWidow(`를 쓴 곳이 없는지 본다)
+/// 일본어 글머리에 오는 전각 여는 괄호·따옴표
+const _openers = '（「『【〔〈《［｛“‘〘〖';
+
+/// 글머리(맨 앞 줄바꿈 바로 뒤 포함)의 전각 여는 괄호를 반각 폭(OpenType `halt`)으로 그린 글 조각.
+/// 전각 여는 괄호는 글자 칸 왼쪽 반이 비어 「（臨）鹿島サッカースタジアム」이 다른 역 이름보다 반 글자 들어가 보였다(13회차).
+/// 글자는 그대로이고 그 한 글자의 폭만 바꾼다. 이름 뒤에 이어 붙는 글(앞에 빈칸이 있는 글)은 줄머리가 아니라 그대로다.
+/// 해당 없으면 보통 [TextSpan]이다. 판·DB의 글은 바꾸지 않는다
+TextSpan japaneseTextSpan(String text, {TextStyle? style, Locale? locale}) {
+  final at = text.startsWith('\n') ? 1 : 0;
+  if (text.length <= at || !_openers.contains(text[at])) return TextSpan(text: text, style: style, locale: locale);
+  return TextSpan(
+    style: style,
+    locale: locale,
+    children: [
+      if (at > 0) TextSpan(text: text.substring(0, at)),
+      TextSpan(text: text[at], style: TextStyle(fontFeatures: [...?style?.fontFeatures, const FontFeature.enable('halt')])),
+      TextSpan(text: text.substring(at + 1)),
+    ],
+  );
+}
+
 class NoWidowText extends StatelessWidget {
-  const NoWidowText(this.text, {super.key, this.style, this.textAlign, this.locale, this.maxLines, this.overflow, this.softWrap});
+  const NoWidowText(this.text, {super.key, this.style, this.textAlign, this.locale, this.maxLines, this.overflow, this.softWrap, this.japanese = false});
+
+  /// 일본어 글이다. 글머리의 전각 여는 괄호를 반각 폭으로 그린다([japaneseTextSpan])
+  final bool japanese;
 
   /// 묶기 전 글.
   final String text;
@@ -87,6 +111,18 @@ class NoWidowText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final shown = noWidow(text);
+    // 글머리 괄호가 없으면 전과 같은 보통 글이다
+    final span = japanese ? japaneseTextSpan(shown, style: style, locale: locale) : null;
+    if (span != null && span.children != null) {
+      return Text.rich(
+        span,
+        textAlign: textAlign,
+        maxLines: maxLines,
+        overflow: overflow,
+        softWrap: softWrap,
+        semanticsLabel: spoken(shown),
+      );
+    }
     return Text(
       shown,
       style: style,
@@ -148,10 +184,15 @@ String parenText(String inner, String? languageCode) => inner.isEmpty
         _ => '($inner)',
       };
 
+/// 화면에 그려질 글꼴. 굵은 텍스트 접근성 설정(iOS 「볼드체 텍스트」)이 켜져 있으면 [Text]처럼 굵게 바꾼다.
+/// 재는 글꼴이 그리는 글꼴보다 가늘면 잰 폭이 모자라 끝 글자가 잘렸다(「443.8 k…」, 13회차 실기기)
+TextStyle? drawnStyle(BuildContext context, TextStyle? style) =>
+    MediaQuery.boldTextOf(context) ? (style ?? const TextStyle()).merge(const TextStyle(fontWeight: FontWeight.bold)) : style;
+
 /// 화면과 같은 글꼴·배율로 잰 한 줄 글의 폭
 double textWidth(BuildContext context, String text, TextStyle? style) {
   final painter = TextPainter(
-    text: TextSpan(text: text, style: style),
+    text: TextSpan(text: text, style: drawnStyle(context, style)),
     textDirection: TextDirection.ltr,
     textScaler: MediaQuery.textScalerOf(context),
     // 글자 언어를 넣어야 화면과 같은 글꼴로 잰다

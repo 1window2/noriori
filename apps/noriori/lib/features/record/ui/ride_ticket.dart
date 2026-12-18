@@ -8,6 +8,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/date_text.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/meter.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_session_controller.dart';
 
@@ -206,9 +207,9 @@ class RideTicket extends StatelessWidget {
                     spacing: 2,
                     children: [
                       Text(data.lineName, style: text.labelMedium),
-                      Text(
-                        '${data.fromName} → ${data.toName}',
-                        style: text.titleLarge?.copyWith(fontSize: 22),
+                      // 출발역이 「（臨）…」처럼 전각 여는 괄호로 시작하면 반각 폭으로 그려 위 노선 이름과 왼쪽 끝을 맞춘다 (13회차)
+                      Text.rich(
+                        japaneseTextSpan('${data.fromName} → ${data.toName}', style: text.titleLarge?.copyWith(fontSize: 22)),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

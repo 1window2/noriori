@@ -190,7 +190,12 @@
     "prompt": "路線・駅を検索",
     "none": "検索結果なし",
     "archive": "閲覧のみ",
-    "formerly": "旧 $name"
+    "formerly": "旧 $name",
+    "recent": "最近の検索",
+    "clearRecent": "履歴を消去",
+    "recentCleared": "履歴を消去済み",
+    "removeRecent": "履歴から削除",
+    "recentRemoved": "履歴から削除済み"
   },
   "session": {
     "laps": {

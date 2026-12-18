@@ -331,6 +331,11 @@ class _Translations$search$ja implements Translations$search$ko {
 	@override String get none => '検索結果なし';
 	@override String get archive => '閲覧のみ';
 	@override String formerly({required Object name}) => '旧 ${name}';
+	@override String get recent => '最近の検索';
+	@override String get clearRecent => '履歴を消去';
+	@override String get recentCleared => '履歴を消去済み';
+	@override String get removeRecent => '履歴から削除';
+	@override String get recentRemoved => '履歴から削除済み';
 }
 
 // Path: session
@@ -1483,6 +1488,11 @@ extension on TranslationsJa {
 			'search.none' => '検索結果なし',
 			'search.archive' => '閲覧のみ',
 			'search.formerly' => ({required Object name}) => '旧 ${name}',
+			'search.recent' => '最近の検索',
+			'search.clearRecent' => '履歴を消去',
+			'search.recentCleared' => '履歴を消去済み',
+			'search.removeRecent' => '履歴から削除',
+			'search.recentRemoved' => '履歴から削除済み',
 			'session.laps' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}周', ), 
 			'session.lapLess' => '1周減らす',
 			'session.lapMore' => '1周増やす',
@@ -1833,13 +1843,13 @@ extension on TranslationsJa {
 			'lineDetail.turnedOn' => '乗車済に変更',
 			'lineDetail.restored' => '記録を復元済',
 			'lineDetail.blockedHidden' => '駅以外の地点で分割になるため解除不可・記録から編集',
+			_ => null,
+		} ?? switch (path) {
 			'lineDetail.blockedPath' => '残る記録の経路・日付が変わるため解除不可・記録から編集',
 			'lineDetail.blockedNoStop' => 'この方向の通過駅で分割になるため解除不可・記録から編集',
 			'lineDetail.blockedOn' => 'ここでは変更不可・駅の選択画面から記録',
 			'lineDetail.visitAdded' => '訪問済に変更',
 			'lineDetail.visitRemoved' => '訪問を削除済',
-			_ => null,
-		} ?? switch (path) {
 			'lineDetail.visitByRide' => '乗降記録による表示・記録から編集',
 			'lineDetail.undo' => '元に戻す',
 			'lineDetail.joinsTo' => ({required Object name}) => '${name} →',

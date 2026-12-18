@@ -335,6 +335,17 @@ AUTO_PLAT,AUTO_TERM=_auto_plat()
 for n_,v_ in AUTO_TERM.items():
     if n_ in PLAT:PLAT[n_]=dict(PLAT[n_],lines={**(PLAT[n_].get('lines') or {}),**v_})
 PLAT.update(AUTO_PLAT)
+# 노드가 서는 노선(정차 행의 노선). 노선별 승강장 자리는 그 노드가 실제로 서는 노선에만 둔다 (13회차 핫픽스 3).
+# N05 노선별 점이 같은 사업자 노면전차 역을 지하철 노드에 붙인 행(浅草 千住線, 六本木 霞町線 등 13행)은 그 노드가 서지 않는 노선이라
+# 환승역 배치 단위·platform_line에 들면 지도에 지하철 노드 이름의 유령 승강장이 섰다. 보정 파일에서 지웠고, 다시 들어와도 여기서 빼고 보고서(warnings)에 남긴다
+_NLINES=collections.defaultdict(set)
+for s_ in stops:
+    if s_['is_stop']:_NLINES[s_['node_id']].add(routes[s_['route_id']]['line'])
+_GHOST=sorted((n_,l_) for n_,x_ in PLAT.items() for l_ in (x_.get('lines') or {}) if l_ not in _NLINES[n_])
+for n_,l_ in _GHOST:
+    PLAT[n_]=dict(PLAT[n_],lines={k_:v_ for k_,v_ in PLAT[n_]['lines'].items() if k_!=l_})
+WARN['platform_line_not_stopping']=_GHOST
+print('서지 않는 노선의 승강장 자리라 뺌',len(_GHOST),_GHOST[:20])
 print('노선별 승강장 자동(공용 노드, 선형 투영)',len(AUTO_PLAT),sorted(AUTO_PLAT)[:80])
 print('종착 노선 승강장 자동(auto_line_terminal)',sum(len(v_) for v_ in AUTO_TERM.values()),sorted((n_,l_) for n_,v_ in AUTO_TERM.items() for l_ in v_))
 t('platform',['node_id','lat','lon','source'],[(n,x['lat'],x['lon'],x.get('source')) for n,x in sorted(PLAT.items())])
@@ -370,12 +381,11 @@ def _layout():
         if x['entity_type']=='node' and x['lang']=='ja' and not x.get('line') and not x.get('valid_from') and x['id'] not in jan:jan[x['id']]=x['text']
     def base(n_):return re.sub(r'（.*?）|\(.*?\)|駅$','',jan.get(n_,n_)).strip()
     # 배치 단위: (노드, 노선). 노선별 자리가 없으면 노드 자리를 그 노드의 나머지 노선이 함께 쓴다
-    nlines=collections.defaultdict(set)
-    for s_ in stops:
-        if s_['is_stop']:nlines[s_['node_id']].add(routes[s_['route_id']]['line'])
+    # 서지 않는 노선의 자리는 위(_GHOST)에서 이미 뺐다. 여기서도 다시 걸러 배치 단위에 들지 않게 한다
+    nlines=_NLINES
     U={}
     for n_,x in PLAT.items():
-        per=x.get('lines') or {}
+        per={l_:v for l_,v in (x.get('lines') or {}).items() if l_ in nlines[n_]}
         rest=sorted(nlines[n_]-set(per))
         for l_,v in per.items():U[(n_,l_)]=(v[0],v[1])
         if rest or not per:U[(n_,None)]=(x['lat'],x['lon'])

@@ -5,6 +5,7 @@ import '../../../app/date_text.dart';
 import '../../../app/log.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/backup_controller.dart';
+import '../../../app/widgets/notice_snack.dart';
 
 /// 건수 넷을 한 줄로. 0건인 것은 뺀다. 달라지는 것이 없으면 그렇게 적는다.
 String previewCounts(Translations t, MergePreview preview) {
@@ -39,15 +40,15 @@ Future<bool> mergeWithPreview(BuildContext context, WidgetRef ref, MergeOffer of
     outcome = await ref.read(backupControllerProvider.notifier).commit(offer);
   } on Object catch (error) {
     logFailure('병합 실패', error); // 한 트랜잭션이라 기록은 그대로다
-    messenger.showSnackBar(SnackBar(content: Text(t.data.refused)));
+    showNotice(messenger, t.data.refused);
     return false;
   }
   switch (outcome) {
     case RestoreUnsaved():
-      messenger.showSnackBar(SnackBar(content: Text(t.data.unsaved)));
+      showNotice(messenger, t.data.unsaved);
       return false;
     case RestoreRefused():
-      messenger.showSnackBar(SnackBar(content: Text(t.data.refused)));
+      showNotice(messenger, t.data.refused);
       return false;
     case RestoreMerged(:final snapshot):
       final text = [
@@ -57,20 +58,18 @@ Future<bool> mergeWithPreview(BuildContext context, WidgetRef ref, MergeOffer of
         // 묻지 않고 합친 병합(새로 들어온 것뿐)도 처음 보는 기기의 파일이었으면 결과에 적는다. 옆의 「되돌리기」로 물린다
         if (offer.preview.unseenDevices > 0) t.data.preview.unseenDevice,
       ].join(' · ');
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(text),
-          duration: const Duration(seconds: 8),
-          persist: false,
-          action: snapshot == null
-              ? null
-              : SnackBarAction(
-                  label: t.data.preview.revert,
-                  onPressed: () {
-                    if (context.mounted) revertWithPreview(context, ref, snapshot);
-                  },
-                ),
-        ),
+      showNotice(
+        messenger,
+        text,
+        duration: const Duration(seconds: 8),
+        action: snapshot == null
+            ? null
+            : SnackBarAction(
+                label: t.data.preview.revert,
+                onPressed: () {
+                  if (context.mounted) revertWithPreview(context, ref, snapshot);
+                },
+              ),
       );
       return true;
   }
@@ -85,11 +84,11 @@ Future<bool> revertWithPreview(BuildContext context, WidgetRef ref, SnapshotEntr
     offer = await ref.read(backupControllerProvider.notifier).offerRevert(entry);
   } on Object catch (error) {
     logFailure('스냅샷 읽기 실패', error);
-    messenger.showSnackBar(SnackBar(content: Text(unreadable)));
+    showNotice(messenger, unreadable);
     return false;
   }
   if (offer == null) {
-    messenger.showSnackBar(SnackBar(content: Text(unreadable)));
+    showNotice(messenger, unreadable);
     return false;
   }
   if (!context.mounted) return false;
@@ -263,7 +262,7 @@ Future<bool> salvageWithPreview(BuildContext context, WidgetRef ref, List<Quaran
     got = await ref.read(backupControllerProvider.notifier).offerSalvage(copies);
   } on Object catch (error) {
     logFailure('살리기 실패', error);
-    messenger.showSnackBar(SnackBar(content: Text(t.salvageNone)));
+    showNotice(messenger, t.salvageNone);
     return false;
   }
   final salvaged = got.salvaged;
@@ -272,7 +271,7 @@ Future<bool> salvageWithPreview(BuildContext context, WidgetRef ref, List<Quaran
   final unreadable = salvaged.unreadable.isEmpty ? null : t.salvageUnreadable;
   if (contents.rowCount == 0) {
     final why = salvaged.tooNew ? t.fileTooNew : t.salvageNone;
-    messenger.showSnackBar(SnackBar(content: Text([why, ?unreadable].join(' · '))));
+    showNotice(messenger, [why, ?unreadable].join(' · '));
     return false;
   }
   if (!context.mounted) return false;

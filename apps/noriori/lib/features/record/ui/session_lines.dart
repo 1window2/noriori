@@ -17,6 +17,7 @@ import 'fold_view.dart';
 import 'one_way_bubble.dart';
 import 'session_painters.dart';
 import 'switchback_mark.dart';
+import '../../../app/widgets/notice_snack.dart';
 
 /// 줄기 칸의 색. 칠하기는 고른 구간, 이미 탄 구간, 영업 상태 순이다.
 class TrunkStyle {
@@ -48,6 +49,53 @@ class TrunkStyle {
     final at = noticeGap(state.lines, line, state.visible, prev: prev);
     return at == null ? null : gap(at) ?? beyond(at);
   }
+
+  /// [line] 위(아래)로 안내 줄을 건너뛴 가장 가까운 줄이 열람 전용 역 줄인가. 목록에 없는 줄(접힌 선형 안)이면 바로 곁 줄 [near]로 본다.
+  /// 바로 곁만 보면 첫 역 앞·끝 역 뒤 열람 전용 역 사이에 폐지 괄호 안내가 끼었을 때 줄기가 그 아래에서 끊겼다
+  /// (都電品川線 北品川 → ~1933 폐지 → 高輪南町 → 品川駅前, 13회차)
+  bool archiveBeside(SelectorLine line, {required bool up, SelectorLine? near}) {
+    final lines = state.lines;
+    final at = lines.indexWhere((l) => identical(l, line));
+    if (at < 0) return near is ArchiveLine;
+    for (var i = up ? at - 1 : at + 1; i >= 0 && i < lines.length; i += up ? -1 : 1) {
+      if (lines[i] is NoticeLine) continue;
+      return lines[i] is ArchiveLine;
+    }
+    return false;
+  }
+
+  /// 줄 하나가 긋는 본선 줄기의 위·아래 토막. 줄 타일과 줄기 이어짐 시험이 이 하나를 쓴다
+  ({TrunkPiece? above, TrunkPiece? below}) ends(SelectorLine line, {SelectorLine? prev, SelectorLine? next}) {
+    switch (line) {
+      case StopLine(:final index):
+        return (
+          above: gap(index - 1) ?? (index == 0 && archiveBeside(line, up: true, near: prev) ? tail : beyond(index - 1)),
+          below: gap(index) ?? (archiveBeside(line, up: false, near: next) ? tail : beyond(index)),
+        );
+      case BranchLine(gap: final at) || EndLine(gap: final at):
+        final piece = gap(at) ?? beyond(at);
+        return (above: piece, below: piece);
+      case ArchiveLine(gap: final at):
+        // 첫 역 앞(-1)의 열람 전용 역은 위로 잇는 것이 없고 아래 첫 역으로 이어진다 (10회차 G1 chugoku_shikoku_2-003)
+        return (
+          above: at < 0 ? (archiveBeside(line, up: true, near: prev) ? tail : null) : gap(at) ?? tail,
+          below: at < 0 ? tail : gap(at) ?? (archiveBeside(line, up: false, near: next) ? tail : null),
+        );
+      case NoticeLine():
+        final piece = noticePiece(line, prev: prev);
+        return (above: piece, below: piece);
+      case FoldLine(:final fold):
+        // 접힌 줄 머리 자리의 본선 칸: 아래로 붙으면 붙는 역 아래 칸, 위로 붙으면 위 칸
+        final at = state.visible.indexWhere((row) => row.seq == fold.anchor);
+        final piece = gap(fold.up ? at - 1 : at);
+        return (above: piece, below: piece);
+    }
+  }
+
+  /// 안내 상자 줄의 줄기. 바로 위 줄(접힌 줄 머리 등)이 아니라 목록에서 상자 위 가장 가까운 역 줄로 칸을 찾고,
+  /// 첫 역 앞·끝 역 뒤 열람 전용 역 괄호면 끝 너머 줄기로 잇는다([notice]).
+  /// 접힌 선형 안 상자는 그 선형의 칸이고, 맨 위가 붙는 역이면 머리 쪽 칸이다 (DESIGN §8.3)
+  TrunkPiece? noticePiece(NoticeLine line, {SelectorLine? prev}) => notice(line, prev: prev);
 
   TrunkPiece? gap(int gap) {
     final rows = state.visible;
@@ -247,29 +295,16 @@ class SessionLineTile extends StatelessWidget {
     return fb == null ? tile : CustomPaint(foregroundPainter: FoldBracketOverlay(fb.pieces, nodeY: fb.nodeY, reach: fb.reach), child: tile);
   }
 
-  Widget _tile(BuildContext context) => switch (line) {
-        final StopLine stop => _StopTile(
-            brackets: brackets,
-            line: stop,
-            above: trunk.gap(stop.index - 1) ?? (stop.index == 0 && prev is ArchiveLine ? trunk.tail : trunk.beyond(stop.index - 1)),
-            below: trunk.gap(stop.index) ?? (next is ArchiveLine ? trunk.tail : trunk.beyond(stop.index)),
-          ),
-        final BranchLine branch => _BranchTile(line: branch, trunk: trunk.gap(branch.gap) ?? trunk.beyond(branch.gap)),
-        final EndLine end => _EndTile(line: end, trunk: trunk.gap(end.gap) ?? trunk.beyond(end.gap)),
-        final ArchiveLine archive => _ArchiveTile(
-            line: archive,
-            // 첫 역 앞(-1)의 열람 전용 역은 위로 잇는 것이 없고 아래 첫 역으로 이어진다 (10회차 G1 chugoku_shikoku_2-003)
-            above: archive.gap < 0 ? (prev is ArchiveLine ? trunk.tail : null) : trunk.gap(archive.gap) ?? trunk.tail,
-            below: archive.gap < 0 ? trunk.tail : trunk.gap(archive.gap) ?? (next is ArchiveLine ? trunk.tail : null),
-          ),
-        final NoticeLine notice => _NoticeTile(line: notice, prev: prev, trunk: trunk),
-        final FoldLine fold => FoldHeadTile(line: fold, trunk: trunk.gap(_anchorIndex(fold)), next: next, prev: prev),
-      };
-
-  /// 접힌 줄 머리 자리의 본선 칸: 아래로 붙으면 붙는 역 아래 칸, 위로 붙으면 위 칸
-  int _anchorIndex(FoldLine fold) {
-    final at = trunk.state.visible.indexWhere((row) => row.seq == fold.fold.anchor);
-    return fold.fold.up ? at - 1 : at;
+  Widget _tile(BuildContext context) {
+    final ends = trunk.ends(line, prev: prev, next: next);
+    return switch (line) {
+      final StopLine stop => _StopTile(brackets: brackets, line: stop, above: ends.above, below: ends.below),
+      final BranchLine branch => _BranchTile(line: branch, trunk: ends.above),
+      final EndLine end => _EndTile(line: end, trunk: ends.above),
+      final ArchiveLine archive => _ArchiveTile(line: archive, above: ends.above, below: ends.below),
+      final NoticeLine notice => _NoticeTile(line: notice, piece: ends.above, trunk: trunk),
+      final FoldLine fold => FoldHeadTile(line: fold, trunk: ends.above, next: next, prev: prev),
+    };
   }
 }
 
@@ -329,24 +364,21 @@ class _StopTile extends ConsumerWidget {
   /// 고를 수 없는 역을 누르면 이유를 알린다 (10-30 승인 목업).
   void _whyNot(BuildContext context, RecordSessionState state) {
     final t = context.t.session;
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        // 임시 운행만 있는 계통은 폐지·운휴가 아니라 그날 임시 열차가 없던 것이다 (사용자 결정 2026-11-19)
-        content: NoWidowText(line.row.viewOnly
-            ? (line.row.noBoarding
-                ? t.whyViewNoBoarding
-                : line.row.staffOnly
-                    ? t.whyViewStaff
-                    : t.whyViewSignal)
-            : state.isTemporary
-                ? t.tempNoRun
-                : line.row.state == StopState.suspended
-                    ? t.whySuspended
-                    : t.whyClosed),
-        persist: false,
-      ),
+    showNotice(
+      ScaffoldMessenger.of(context),
+      // 임시 운행만 있는 계통은 폐지·운휴가 아니라 그날 임시 열차가 없던 것이다 (사용자 결정 2026-11-19)
+      line.row.viewOnly
+          ? (line.row.noBoarding
+              ? t.whyViewNoBoarding
+              : line.row.staffOnly
+                  ? t.whyViewStaff
+                  : t.whyViewSignal)
+          : state.isTemporary
+              ? t.tempNoRun
+              : line.row.state == StopState.suspended
+                  ? t.whySuspended
+                  : t.whyClosed,
+      noWidow: true,
     );
   }
 
@@ -598,8 +630,8 @@ class _StopTile extends ConsumerWidget {
                   final besideName = aside == null || _fitsAfter(
                     context,
                     TextSpan(children: [
-                      TextSpan(
-                        text: noWidow(name),
+                      japaneseTextSpan(
+                        noWidow(name),
                         style: nameLocale == null
                             ? fitLongWord(context, name, baseStyle, nameRoom)
                             : japaneseStyle(fitLongWord(context, name, baseStyle, nameRoom)),
@@ -607,7 +639,7 @@ class _StopTile extends ConsumerWidget {
                       ),
                       if (past != null) TextSpan(text: ' ${past.label}', style: text.labelSmall),
                     ]),
-                    TextSpan(text: '  ${noWidow(aside)}', style: readingStyle, locale: const Locale('ja')),
+                    japaneseTextSpan('  ${noWidow(aside)}', style: readingStyle, locale: const Locale('ja')),
                     nameRoom,
                     // 한 방향 칩은 글자 폭으로 잴 수 없어 넉넉히 더한다
                     extra: oneWay == null ? 0 : 72 * MediaQuery.textScalerOf(context).scale(1),
@@ -627,7 +659,8 @@ class _StopTile extends ConsumerWidget {
                               return Text.rich(
                                 TextSpan(
                                   children: [
-                                    TextSpan(text: shown, style: nameLocale == null ? style : japaneseStyle(style), locale: nameLocale),
+                                    // 글머리 전각 여는 괄호(「（臨）…」)는 반각 폭으로 그려 다른 역 이름과 왼쪽 끝을 맞춘다 (13회차)
+                                    japaneseTextSpan(shown, style: nameLocale == null ? style : japaneseStyle(style), locale: nameLocale),
                                     if (oneWay != null)
                                       WidgetSpan(
                                         alignment: PlaceholderAlignment.middle,
@@ -644,7 +677,7 @@ class _StopTile extends ConsumerWidget {
                                         style: text.labelSmall?.copyWith(color: tokens.textMuted),
                                       ),
                                     if (aside != null && besideName)
-                                      TextSpan(text: '  ${noWidow(aside)}', locale: const Locale('ja'), style: readingStyle),
+                                      japaneseTextSpan('  ${noWidow(aside)}', locale: const Locale('ja'), style: readingStyle),
                                   ],
                                 ),
                               );
@@ -666,7 +699,7 @@ class _StopTile extends ConsumerWidget {
                         ],
                       ),
                       if (aside != null && !besideName)
-                        NoWidowText(aside, locale: const Locale('ja'), style: readingStyle),
+                        NoWidowText(aside, locale: const Locale('ja'), style: readingStyle, japanese: true),
                     ],
                   );
                 }),
@@ -1082,8 +1115,7 @@ class _BranchTile extends ConsumerWidget {
   final BranchLine line;
   final TrunkPiece? trunk;
 
-  void _say(ScaffoldMessengerState messenger, String message) =>
-      messenger.showSnackBar(SnackBar(content: NoWidowText(message), persist: false));
+  void _say(ScaffoldMessengerState messenger, String message) => showNotice(messenger, message, noWidow: true);
 
   Future<void> _open(BuildContext context, WidgetRef ref, String name) async {
     final t = context.t.session;
@@ -1424,9 +1456,7 @@ class _ArchiveTile extends ConsumerWidget {
             : context.t.session.archiveStopNow(name: name, year: stop.closedYear, now: now));
     final km = stop.km;
     final style = closedNameStyle(text, tokens);
-    void onTap() => ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: NoWidowText(message), persist: false),
-        );
+    void onTap() => showNotice(ScaffoldMessenger.of(context), message, noWidow: true);
     // 열람 전용 역 줄도 km를 단위와 함께 말로 읽는다(기록 대상 역 줄과 같은 [spokenKm], 13회차)
     return TapSemantics(
       container: true,
@@ -1459,19 +1489,19 @@ class _ArchiveTile extends ConsumerWidget {
                   child: LayoutBuilder(builder: (context, box) {
                     // 긴 로마자 낱말은 기록 대상 역 줄과 같이 줄인다 (fitLongWord)
                     final fit = fitLongWord(context, name, style, box.maxWidth);
-                    final nameSpan = TextSpan(
-                      text: noWidow(name),
+                    final nameSpan = japaneseTextSpan(
+                      noWidow(name),
                       style: japaneseOnlyLocale(name0: name) == null ? fit : japaneseStyle(fit),
                       locale: japaneseOnlyLocale(name0: name),
                     );
                     final asideStyle = japaneseStyle(text.bodySmall?.copyWith(color: tokens.textClosed));
                     final beside = aside == null ||
-                        _fitsAfter(context, nameSpan, TextSpan(text: '  ${noWidow(aside)}', style: asideStyle, locale: const Locale('ja')), box.maxWidth);
+                        _fitsAfter(context, nameSpan, japaneseTextSpan('  ${noWidow(aside)}', style: asideStyle, locale: const Locale('ja')), box.maxWidth);
                     return Text.rich(
                       TextSpan(children: [
                         nameSpan,
                         if (aside != null)
-                          TextSpan(text: beside ? '  ${noWidow(aside)}' : '\n${noWidow(aside)}', style: asideStyle, locale: const Locale('ja')),
+                          japaneseTextSpan(beside ? '  ${noWidow(aside)}' : '\n${noWidow(aside)}', style: asideStyle, locale: const Locale('ja')),
                       ]),
                     );
                   }),
@@ -1642,10 +1672,12 @@ bool _fitsAfter(BuildContext context, InlineSpan head, InlineSpan tail, double w
 /// 괄호 맨 위 역 바로 아래의 안내 상자 (사용자 결정 2026-11-19). 이관이면 넘어간 날과 노선, 「노선 보기」, 그 노선으로 기록된다는 말을,
 /// 폐지·운휴·개업 전이면 그 해 한 줄만 적는다 (사용자 지시 2026-12-01). 줄기는 상자 왼쪽으로 그대로 지나간다
 class _NoticeTile extends ConsumerWidget {
-  const _NoticeTile({required this.line, required this.prev, required this.trunk});
+  const _NoticeTile({required this.line, required this.piece, required this.trunk});
 
   final NoticeLine line;
-  final SelectorLine? prev;
+
+  /// 상자 왼쪽으로 지나가는 줄기 ([TrunkStyle.noticePiece])
+  final TrunkPiece? piece;
   final TrunkStyle trunk;
 
   /// 괄호 안에서 위치를 몰라 지도에 그리지 못한 구간들(위 역, 아래 역). 이어진 것은 합친다. 괄호 전체면 빈 짝 하나다
@@ -1727,18 +1759,6 @@ class _NoticeTile extends ConsumerWidget {
       if (await confirmLeave(context, ref)) await session.jumpToLine(lineId, at.node);
     }
 
-    // 상자가 놓인 칸의 줄기를 긋는다. 바로 위 줄(접힌 줄 머리 등)이 아니라 목록에서 상자 위 가장 가까운 역 줄로 칸을 찾고,
-    // 첫 역 앞·끝 역 뒤 열람 전용 역 괄호면 끝 너머 줄기로 잇는다([TrunkStyle.notice]).
-    // 접힌 선형 안 상자는 그 선형의 칸이고, 맨 위가 붙는 역이면 머리 쪽 칸이다 (DESIGN §8.3)
-    final style = trunk;
-    final top = line.top.seq;
-    int? gap;
-    if (style is FoldTrunk) {
-      final rows = (style.fold.fold.frame ?? style.fold.fold.rows).rows;
-      final at = rows.indexWhere((row) => row.seq == top);
-      gap = at >= 0 ? at : null;
-    }
-    final piece = style is FoldTrunk ? (gap == null ? null : trunk.gap(gap)) : style.notice(line, prev: prev);
     return CustomPaint(
       painter: foldPaint(context, line, PlainPainter(above: piece, below: piece, lanes: line.lanes, laneStyle: laneStyleOf(tokens))),
       child: Padding(

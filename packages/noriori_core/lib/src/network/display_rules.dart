@@ -257,16 +257,21 @@ final class StopLine extends SelectorLine {
   });
 
   /// 폐지 해를 적을지만 바꾼 줄 (접힌 선형 안 역은 늘 적는다)
-  StopLine withQuiet(bool quiet) => StopLine(
+  StopLine withQuiet(bool quiet) => _copy(quiet: quiet);
+
+  /// 어깨 곡선의 폐선 여부만 바꾼 줄. 바깥에 붙은 접힌 선형이 살아 있으면 어깨도 현행색이다 (DESIGN §8.3)
+  StopLine withBranchGone({bool? up, bool? down}) => _copy(branchUpGone: up, branchDownGone: down);
+
+  StopLine _copy({bool? quiet, bool? branchUpGone, bool? branchDownGone}) => StopLine(
         index: index,
         row: row,
         transfers: transfers,
         branchUp: branchUp,
         branchDown: branchDown,
         small: small,
-        branchUpGone: branchUpGone,
-        branchDownGone: branchDownGone,
-        quiet: quiet,
+        branchUpGone: branchUpGone ?? this.branchUpGone,
+        branchDownGone: branchDownGone ?? this.branchDownGone,
+        quiet: quiet ?? this.quiet,
         returnsTo: returnsTo,
         endUp: endUp,
         endDown: endDown,
@@ -318,6 +323,23 @@ final class BranchLine extends SelectorLine {
     this.endThrough,
     super.lanes,
   });
+
+  /// 바깥에 접힌 선형이 붙어 줄기가 이 줄을 지나 그 머리까지 이어질 때의 줄 (DESIGN §8.3).
+  /// [live]는 접힌 선형 안에 고를 수 있는 역이 있는가다. 살아 있으면 지나가는 줄기도 현행색이다
+  BranchLine withFoldOutside({required bool live}) => BranchLine(
+        gap: gap,
+        at: at,
+        item: item,
+        up: up,
+        stacked: parallel ? stacked : true,
+        stemGone: parallel ? stemGone : stemGone && !live,
+        throughGone: parallel ? throughGone : throughGone && !live,
+        archive: archive,
+        parallel: parallel,
+        stemPast: parallel ? (stemPast ?? true) && !live : stemPast,
+        endThrough: endThrough,
+        lanes: lanes,
+      );
 
   final int gap;
   final SelectorRow at;
@@ -451,7 +473,7 @@ final class NoticeLine extends SelectorLine {
       NoticeLine(kind: kind, top: top, bottom: bottom, lineId: lineId, on: on, year: year, at: at, anyDate: anyDate, lanes: lanes);
 }
 
-/// 그날 다니지 않던 같은 노선 선형 하나 (DESIGN §8.3). 붙는 역 줄 바로 아래(위로 붙으면 바로 위)에 놓인다.
+/// 그날 다니지 않던 같은 노선 선형 하나 (DESIGN §8.3). 붙는 역에 딸린 같은 쪽 분기 줄 바깥(아래로 붙으면 그 분기 줄들 다음, 위로 붙으면 그 앞)에 놓인다.
 /// [lines]는 접힌 선형 안의 줄이다(일반 노선과 같은 줄, 줄 전체를 덮는 괄호는 뺐다). 역이 하나면 접지 않는다
 final class FoldLine extends SelectorLine {
   const FoldLine({required this.fold, required this.at, required this.lines, super.lanes});
@@ -464,24 +486,63 @@ final class FoldLine extends SelectorLine {
   /// 붙는 본선 역 줄의 행.
   final SelectorRow at;
   final List<SelectorLine> lines;
+
+  /// 접힌 선형 안에 그날 고를 수 있는 역이 있다. 머리 색과 그리로 가는 줄기 색이 이것을 따른다
+  bool get live => fold.rows.rows.any((row) => row.selectable);
 }
 
-/// 본선 줄에 접힌 줄을 끼운다 (DESIGN §8.3). 아래로 붙으면 역 줄 바로 뒤, 위로 붙으면 역 줄 바로 앞이다
+/// 본선 줄에 접힌 줄을 끼운다 (DESIGN §8.3). 아래로 붙으면 붙는 역의 같은 쪽 분기 줄(일반·병주·열람 전용) 다음,
+/// 위로 붙으면 맨 위 분기 줄 앞이다. 역 아닌 곳의 분기(midway)·끝 이어짐·열람 전용 역·안내 줄보다는 안쪽이다.
+/// 분기 줄 사이에 끼우면 분기가 자기 역과 떨어지고, 펼친 접힌 선형이 역과 분기 사이를 갈랐다 (越後線 関屋, 信越本線 上沼垂信号場, 13회차).
+/// 그 분기 줄의 줄기는 머리까지 이어지고(stacked), 줄기·어깨 색은 접힌 선형이 살아 있는지도 따진다
 List<SelectorLine> withFolds(List<SelectorLine> main, List<FoldLine> folds) {
+  if (folds.isEmpty) return main;
+  bool sibling(SelectorLine line, int seq, bool up) =>
+      line is BranchLine && line.at.seq == seq && line.up == up && !line.item.link.midway;
+  final lines = List.of(main);
+  // 접힌 줄을 넣을 자리: 줄 번호 앞에 넣는다
+  final at = <int, List<FoldLine>>{};
+  for (var i = 0; i < lines.length; i++) {
+    final stop = lines[i];
+    if (stop is! StopLine) continue;
+    final seq = stop.row.seq;
+    final ups = [for (final f in folds) if (f.fold.up && f.fold.anchor == seq) f];
+    final downs = [for (final f in folds) if (!f.fold.up && f.fold.anchor == seq) f];
+    var out = stop;
+    if (ups.isNotEmpty) {
+      var first = i;
+      while (first > 0 && sibling(lines[first - 1], seq, true)) {
+        first--;
+      }
+      final live = ups.any((f) => f.live);
+      for (var j = first; j < i; j++) {
+        lines[j] = (lines[j] as BranchLine).withFoldOutside(live: live);
+      }
+      if (first < i && live) out = out.withBranchGone(up: false);
+      (at[first] ??= []).addAll(ups);
+    }
+    if (downs.isNotEmpty) {
+      // 역 아닌 곳의 분기는 건너뛰되 그 바깥의 같은 역 분기(열람 전용)까지 본다
+      var last = i;
+      for (var j = i + 1; j < lines.length; j++) {
+        final line = lines[j];
+        if (line is! BranchLine || line.at.seq != seq || line.up) break;
+        if (sibling(line, seq, false)) last = j;
+      }
+      final live = downs.any((f) => f.live);
+      for (var j = i + 1; j <= last; j++) {
+        if (sibling(lines[j], seq, false)) lines[j] = (lines[j] as BranchLine).withFoldOutside(live: live);
+      }
+      if (last > i && live) out = out.withBranchGone(down: false);
+      (at[last + 1] ??= []).addAll(downs);
+    }
+    lines[i] = out;
+  }
   final out = <SelectorLine>[];
   void add(FoldLine fold) => out.add(fold.withLanes(out.isEmpty ? const [] : DisplayRules.lanesBelow(out.last)));
-  for (final line in main) {
-    if (line is StopLine) {
-      for (final f in folds) {
-        if (f.fold.up && f.fold.anchor == line.row.seq) add(f);
-      }
-      out.add(line);
-      for (final f in folds) {
-        if (!f.fold.up && f.fold.anchor == line.row.seq) add(f);
-      }
-    } else {
-      out.add(line);
-    }
+  for (var i = 0; i <= lines.length; i++) {
+    at[i]?.forEach(add);
+    if (i < lines.length) out.add(lines[i]);
   }
   return out;
 }

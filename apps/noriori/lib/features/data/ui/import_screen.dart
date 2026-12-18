@@ -9,6 +9,7 @@ import '../controller/import_controller.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import 'manual_match_screen.dart';
 import 'merge_preview_dialog.dart';
+import '../../../app/widgets/notice_snack.dart';
 
 /// 노리츠부시 CSV 가져오기. 확인을 누르기 전에는 아무것도 쓰지 않는다.
 class ImportScreen extends ConsumerWidget {
@@ -107,7 +108,7 @@ class _Merged extends ConsumerWidget {
     final unreadable = context.t.data.fileUnreadable;
     final offer = await ref.read(backupControllerProvider.notifier).offerRevert(entry);
     if (offer == null) {
-      messenger.showSnackBar(SnackBar(content: Text(unreadable)));
+      showNotice(messenger, unreadable);
       return;
     }
     if (!context.mounted || !await confirmMerge(context, offer)) return;

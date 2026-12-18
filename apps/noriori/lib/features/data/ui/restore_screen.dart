@@ -9,6 +9,7 @@ import 'format.dart';
 import 'merge_preview_dialog.dart';
 import '../platform/channel_file_pick.dart';
 import '../../../app/log.dart';
+import '../../../app/widgets/notice_snack.dart';
 
 /// 복원. 병합만 있으므로 파일을 잘못 골라도 새 기록이 사라지지 않는다.
 ///
@@ -70,7 +71,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
   }
 
   void _say(String text) =>
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+      showNotice(ScaffoldMessenger.of(context), text);
 
   Future<void> _pick() => _work(() async {
         final picked = await ref.read(backupControllerProvider.notifier).pick();

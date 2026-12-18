@@ -102,16 +102,21 @@ void main() {
           expect(layout['icon-ignore-placement'], isFalse);
           expect(layout['icon-padding'], 0);
           expect(layout.keys.where((key) => '$key'.startsWith('text-')), isEmpty);
-          // 그림은 z14 원 크기(반지름 7 + 테)이고 원 반지름 보간(z9 2.8 → z14 7)을 그대로 따른다
-          expect(layout['icon-size'], ['interpolate', ['linear'], ['zoom'], 9, 2.8 / 7, 14, 1]);
+          // 그림은 z14 원 크기(반지름 7 + 테)이고 원 반지름 보간(z9 2.8 → z14 7, one 1이면 일반 역 점 1.5 → 4)을 그대로 따른다
+          const one = ['==', ['coalesce', ['get', 'one'], 0], 1];
+          expect(layout['icon-size'], [
+            'interpolate', ['linear'], ['zoom'],
+            9, ['case', one, 1.5 / 7, 2.8 / 7],
+            14, ['case', one, 4 / 7, 1],
+          ]);
         }
         // 일반 짝은 원 층과 같이 배율 제한·필터 없이 시작하고(화면이 원과 같은 필터를 보낸다), 단독 보기 짝은 noneFilter·z10이다
         expect(plain.containsKey('minzoom'), hub.containsKey('minzoom'));
         expect(plain['filter'], hub['filter']);
         expect(solo['minzoom'], soloTileMinZoom);
         expect(solo['filter'], noneFilter);
-        expect(((hub['paint']! as Map)['circle-radius']! as List).last, hubNodeMaxRadius);
-        expect((hub['paint']! as Map)['circle-stroke-width'], hubNodeStroke);
+        expect((((hub['paint']! as Map)['circle-radius']! as List).last as List).last, hubNodeMaxRadius);
+        expect(((hub['paint']! as Map)['circle-stroke-width'] as List).last, hubNodeStroke);
       });
 
       test('${osm ? 'rail-osm 있음' : 'rail만'}: 환승역 이름은 큰 환승역이 먼저이고 막히면 네 방향으로 비킨다', () {

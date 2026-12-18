@@ -291,7 +291,7 @@ void main() {
       expect(filter, contains('["<=",["coalesce",["get","fy"],0],1965]'));
       expect(filter, isNot(contains('closed')));
       expect(jsonEncode(transferFilter(showClosed: false)), contains('["==",["get","closed"],0]'));
-      expect(transferLayers, containsAll([walkLayer, spokeLayer, platformLayer, hubNodeLayer, hubNameLayer]));
+      expect(transferLayers, containsAll([walkLayer, spokeCasingLayer, spokeLayer, platformLayer, hubNodeLayer, hubNameLayer]));
     });
 
     test('역 이름이 겹치면 지금 역 이름이 먼저다 (都電 岩本町이 都営 岩本町을 가리지 않음)', () {
