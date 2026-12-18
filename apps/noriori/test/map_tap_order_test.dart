@@ -1,0 +1,132 @@
+import 'dart:convert';
+import 'dart:math' as math;
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noriori/app/theme/tokens.dart';
+import 'package:noriori/features/map/map_style.dart';
+import 'package:noriori/features/map/ui/map_home_screen.dart';
+
+/// 환승역 탭 판정과 이름 3단 배치 (DESIGN §7.5, 13회차).
+void main() {
+  group('환승역 탭 판정 차례', () {
+    // 통합 노드는 (0, 0), 승강장 노드는 (13, 0)에 있다(dp)
+    const features = {hubNodeLayer: [(0.0, 0.0)], platformLayer: [(13.0, 0.0)]};
+
+    Future<String?> tap(double x, double y) async {
+      final asked = <(String, double)>[];
+      final hit = await firstTransferHit<String>((layer, reach) async {
+        asked.add((layer, reach));
+        // 지도 엔진처럼 누른 자리 둘레 정사각형(반폭 reach) 안의 것을 돌려준다
+        return [
+          for (final (fx, fy) in features[layer] ?? const <(double, double)>[])
+            if (math.max((fx - x).abs(), (fy - y).abs()) <= reach) layer,
+        ];
+      });
+      return hit?.$1;
+    }
+
+    test('통합 노드 정중앙(12dp 안)은 승강장 노드가 범위 안에 있어도 역 전체다', () async {
+      expect(await tap(0, 0), hubNodeLayer);
+      expect(await tap(3, 2), hubNodeLayer);
+    });
+
+    test('통합 노드 12dp 밖, 승강장 16dp 안은 그 승강장이다', () async {
+      expect(await tap(14, 0), platformLayer);
+    });
+
+    test('통합 노드 가장자리(12~16dp)에 승강장이 없으면 통합 노드로 돌아간다', () async {
+      expect(await tap(-14, 0), hubNodeLayer);
+      expect(await tap(-12.5, 6), hubNodeLayer);
+    });
+
+    test('둘 다 범위 밖이면 없다', () async {
+      expect(await tap(40, 40), isNull);
+    });
+
+    test('차례와 범위는 통합 노드 12dp → 승강장 16dp → 통합 노드 16dp다', () {
+      expect(transferTapSteps, [(hubNodeLayer, 12.0), (platformLayer, 16.0), (hubNodeLayer, 16.0)]);
+      // 안쪽 범위(반폭 12dp)는 원 반지름 7과 테를 덮고 조금 남는다. 승강장 노드 범위(16dp)보다 좁다
+      expect(hubCoreReach, greaterThan(hubNodeMaxRadius + hubNodeStroke));
+      expect(hubCoreReach, lessThan(tapReach));
+    });
+  });
+
+  group('환승역 이름 3단 배치', () {
+    for (final osm in [false, true]) {
+      final layers = [
+        for (final layer in (jsonDecode(railStyle(tiles: 'rail.pmtiles', osmTiles: osm ? 'rail-osm.pmtiles' : null, tokens: AppTokens.light)) as Map)['layers'] as List)
+          layer as Map<String, Object?>,
+      ];
+      int at(String id) => layers.indexWhere((layer) => layer['id'] == id);
+      Map<String, Object?> layer(String id) => layers[at(id)];
+
+      test('${osm ? 'rail-osm 있음' : 'rail만'}: 역 점·이름 < 원 자리 차단 < 환승역 이름 순이다', () {
+        final marks = [
+          stationNameLayer,
+          stationSoloNameLayer,
+          ...markLayers(stationMarkBase),
+          ...stationSplitLayers,
+          if (osm) ...[
+            '$stationNameLayer$osmSuffix',
+            '$stationSoloNameLayer$osmSuffix',
+            for (final id in [...markLayers(stationMarkBase), ...stationSplitLayers]) '$id$osmSuffix',
+          ],
+        ];
+        for (final id in marks) {
+          expect(at(id), greaterThanOrEqualTo(0), reason: id);
+          expect(at(id), lessThan(at(hubCircleBlockerLayer)), reason: id);
+        }
+        expect(at(hubCircleBlockerLayer), lessThan(at(hubNameLayer)));
+        expect(at(hubSoloCircleBlockerLayer), lessThan(at(hubNameLayer)));
+        expect(at(hubSoloNameLayer), at(hubNameLayer) + 1);
+        // 원과 반반 표식은 제자리(일반 역 점 아래 환승 묶음)에 남는다
+        expect(at(hubNodeLayer), lessThan(at(stationNameLayer)));
+        for (final id in [...markLayers(hubMarkBase), ...hubSplitLayers]) {
+          expect(at(id), lessThan(at(stationNameLayer)), reason: id);
+        }
+        // 단독 보기 저배율 GeoJSON 층은 그 위다
+        expect(at(hubSoloNameLayer), lessThan(at(soloStationDotLayer)));
+      });
+
+      test('${osm ? 'rail-osm 있음' : 'rail만'}: 차단 층은 글자 없는 투명 아이콘이고 원과 같은 것을 고른다', () {
+        final hub = layer(hubNodeLayer);
+        final plain = layer(hubCircleBlockerLayer);
+        final solo = layer(hubSoloCircleBlockerLayer);
+        for (final blocker in [plain, solo]) {
+          expect(blocker['type'], 'symbol');
+          expect(blocker['source'], hub['source']);
+          expect(blocker['source-layer'], hub['source-layer']);
+          final layout = blocker['layout']! as Map;
+          expect(layout['icon-image'], hubBlockerImage);
+          expect(layout['icon-allow-overlap'], isTrue);
+          expect(layout['icon-ignore-placement'], isFalse);
+          expect(layout['icon-padding'], 0);
+          expect(layout.keys.where((key) => '$key'.startsWith('text-')), isEmpty);
+          // 그림은 z14 원 크기(반지름 7 + 테)이고 원 반지름 보간(z9 2.8 → z14 7)을 그대로 따른다
+          expect(layout['icon-size'], ['interpolate', ['linear'], ['zoom'], 9, 2.8 / 7, 14, 1]);
+        }
+        // 일반 짝은 원 층과 같이 배율 제한·필터 없이 시작하고(화면이 원과 같은 필터를 보낸다), 단독 보기 짝은 noneFilter·z10이다
+        expect(plain.containsKey('minzoom'), hub.containsKey('minzoom'));
+        expect(plain['filter'], hub['filter']);
+        expect(solo['minzoom'], soloTileMinZoom);
+        expect(solo['filter'], noneFilter);
+        expect(((hub['paint']! as Map)['circle-radius']! as List).last, hubNodeMaxRadius);
+        expect((hub['paint']! as Map)['circle-stroke-width'], hubNodeStroke);
+      });
+
+      test('${osm ? 'rail-osm 있음' : 'rail만'}: 환승역 이름은 큰 환승역이 먼저이고 막히면 네 방향으로 비킨다', () {
+        for (final id in [hubNameLayer, hubSoloNameLayer]) {
+          final layout = layer(id)['layout']! as Map;
+          expect(layout['text-variable-anchor'], ['top', 'bottom', 'left', 'right'], reason: id);
+          expect(layout['text-radial-offset'], isA<num>(), reason: id);
+          expect(layout.containsKey('text-anchor'), isFalse, reason: id);
+          expect(layout.containsKey('text-offset'), isFalse, reason: id);
+          final sort = jsonEncode(layout['symbol-sort-key']);
+          // 노드 수(쉼표 구분 문자열 길이)가 클수록 작은 값 = 먼저 배치, 폐역은 뒤로
+          expect(sort, contains(jsonEncode(['-', ['length', ['coalesce', ['get', 'nodes'], '']]])), reason: id);
+          expect(sort, contains('closed'), reason: id);
+        }
+      });
+    }
+  });
+}

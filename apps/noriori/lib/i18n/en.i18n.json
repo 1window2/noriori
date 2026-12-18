@@ -166,7 +166,9 @@
       "one": "$n badge",
       "other": "$n badges"
     },
-    "visitedClosed": "$n closed"
+    "visitedClosed": "$n closed",
+    "spokenRidden": "$num of $den km",
+    "spokenTotal": "$den km in total"
   },
   "settings": {
     "version": "App version",
@@ -341,7 +343,8 @@
     "laneTerminus": "terminus",
     "spokenLaneNext": "$line, continues to $next",
     "spokenSince": "In service from $year",
-    "spokenNotOpen": "Not open yet"
+    "spokenNotOpen": "Not open yet",
+    "spokenBranchNoEnd": "$line, branch"
   },
   "data": {
     "osBackupLarge": "Over 20 MB: may not fit in Android cloud backup. Choose a backup folder",
@@ -524,7 +527,9 @@
     "completeStamp": "完乗",
     "rideStamp": "乗車",
     "undo": "Undo",
-    "noDate": "Date unknown"
+    "noDate": "Date unknown",
+    "allTime": "All time",
+    "close": "Close"
   },
   "sources": {
     "title": "Data sources",
@@ -804,7 +809,9 @@
     "noVisits": "No station visits. Tap a station on the map to add one",
     "pickerLabel": "Lines through this spot",
     "partlyClosed": "Closed here",
-    "closed": "Closed line"
+    "closed": "Closed line",
+    "lineInfo": "$line line details",
+    "stationPickerLabel": "$station · Lines at this station"
   },
   "prefNames": [
     "Hokkaido",

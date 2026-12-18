@@ -73,10 +73,10 @@ abstract final class OneWayBubble {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(noWidow(title), style: text.labelLarge?.copyWith(color: tokens.surface)),
+                NoWidowText(title, style: text.labelLarge?.copyWith(color: tokens.surface)),
                 if (detail != null) ...[
                   const SizedBox(height: 2),
-                  Text(noWidow(detail), style: text.bodySmall?.copyWith(color: tokens.surface.withValues(alpha: 0.82))),
+                  NoWidowText(detail, style: text.bodySmall?.copyWith(color: tokens.surface.withValues(alpha: 0.82))),
                 ],
               ],
             ),

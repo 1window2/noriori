@@ -40,7 +40,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('노선 중간의 역을 기록 화면에서 그 역에 맞춰 띄운다', (tester) async {
-    app.main();
+    await app.main();
     await _wait(tester, () => find.byType(MapHomeScreen).evaluate().isNotEmpty);
     for (var i = 0; i < 25 && find.byType(Dialog).evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 200));

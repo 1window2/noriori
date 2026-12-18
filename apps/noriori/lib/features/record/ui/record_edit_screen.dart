@@ -22,10 +22,11 @@ class RecordEditScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final ride = ref.watch(rideProvider(rideId));
     final t = context.t.editRide;
+    // 기록을 찾으면 폼이 저장 단추가 든 앱 바와 함께 제 Scaffold를 그린다
+    if (ride case AsyncValue(hasValue: true, value: final found?)) return _Form(ride: found);
     return Scaffold(
       appBar: AppBar(title: Text(t.title)),
       body: switch (ride) {
-        AsyncValue(hasValue: true, value: final found?) => _Form(ride: found),
         AsyncValue(hasValue: true) => Center(child: Text(t.missing)),
         AsyncValue(hasError: true, :final error) => LoadError(error),
         _ => const Center(child: CircularProgressIndicator()),
@@ -205,88 +206,105 @@ class _FormState extends ConsumerState<_Form> {
     final questions = _questions;
     final session = context.t.session;
     final stops = ref.watch(rideStopsProvider(ride.rideId.value)).value ?? const {};
-    Widget field(TextEditingController controller, String label, {String? error, int lines = 1}) =>
+    Widget field(TextEditingController controller, String label, {String? error, int lines = 1, TextInputType? keyboard}) =>
         TextField(
           controller: controller,
           maxLines: lines,
+          keyboardType: keyboard,
           decoration: InputDecoration(labelText: label, errorText: error),
         );
-    return ListView(
-      padding: const EdgeInsets.all(24),
-      children: [
-        for (final leg in ride.legs)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 4),
-            child: Text(_legTitle(leg), style: text.titleMedium),
-          ),
-        const SizedBox(height: 12),
-        field(_date, t.date, error: _badDate ? context.t.session.dateBad : null),
-        field(_times, t.times),
-        field(_train, t.train),
-        field(_car, t.car),
-        field(_note, t.note, lines: 3),
-        const SizedBox(height: 8),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(t.fromAlighted),
-          value: _fromAlighted,
-          onChanged: (value) => setState(() => _fromAlighted = value),
-        ),
-        SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(t.toAlighted),
-          value: _toAlighted,
-          onChanged: (value) => setState(() => _toAlighted = value),
-        ),
-        if (stops.isNotEmpty)
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            title: Text(t.transfers),
-            subtitle: Text(t.transfersHint),
-            children: [
-              for (final MapEntry(:key, :value) in stops.entries)
-                CheckboxListTile(
+    // 저장은 앱 바 오른쪽에 둔다. 목록 끝에 두면 메모를 쓰는 동안 키보드에 가려 닿지 않았다 (13회차)
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(t.title),
+        actions: [
+          TextButton(onPressed: _saving ? null : _save, child: Text(t.save)),
+          const SizedBox(width: 8),
+        ],
+      ),
+      // 끌거나 빈 곳을 누르면 키보드를 내린다. iOS 키보드에 가린 목록 끝 삭제에 닿게 한다 (13회차 재검증)
+      body: GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: ListView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          padding: const EdgeInsets.all(24),
+          children: [
+            for (final leg in ride.legs)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 4),
+                child: Text(_legTitle(leg), style: text.titleMedium),
+              ),
+            const SizedBox(height: 12),
+            // 날짜는 숫자·붙임표만 친다. 한글 자판 대신 숫자 자판을 띄운다
+            field(_date, t.date, error: _badDate ? context.t.session.dateBad : null, keyboard: TextInputType.datetime),
+            field(_times, t.times),
+            field(_train, t.train),
+            field(_car, t.car),
+            field(_note, t.note, lines: 3),
+            const SizedBox(height: 8),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(t.fromAlighted),
+              value: _fromAlighted,
+              onChanged: (value) => setState(() => _fromAlighted = value),
+            ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(t.toAlighted),
+              value: _toAlighted,
+              onChanged: (value) => setState(() => _toAlighted = value),
+            ),
+            if (stops.isNotEmpty)
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: Text(t.transfers),
+                subtitle: Text(t.transfersHint),
+                children: [
+                  for (final MapEntry(:key, :value) in stops.entries)
+                    CheckboxListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(value),
+                      value: _transfers.contains(key),
+                      onChanged: (on) => setState(() {
+                        if (on ?? false) {
+                          _transfers.add(key);
+                        } else {
+                          _transfers.remove(key);
+                        }
+                      }),
+                    ),
+                ],
+              ),
+            for (final question in questions) ...[
+              const SizedBox(height: 8),
+              Text(
+                question.byDirection ? session.chooseDirection : session.chooseRelocation,
+                style: text.titleSmall,
+              ),
+              if (questions.length > 1)
+                Text(_legTitle(question.leg), style: text.bodySmall),
+              for (final answer in [...question.answers, const _Answer(unknown: true)])
+                ListTile(
                   contentPadding: EdgeInsets.zero,
-                  title: Text(value),
-                  value: _transfers.contains(key),
-                  onChanged: (on) => setState(() {
-                    if (on ?? false) {
-                      _transfers.add(key);
-                    } else {
-                      _transfers.remove(key);
-                    }
+                  title: Text(switch (answer) {
+                    _Answer(unknown: true) => session.dontKnow,
+                    _Answer(:final asOf?) => relocationLabel(
+                        context,
+                        question.options,
+                        question.options.firstWhere((option) => option.asOf == asOf),
+                      ),
+                    _ => session.directionKm(km: kmLabel(answer.meters ?? 0)),
                   }),
+                  trailing: _chosen(question.leg, answer) ? const Icon(Icons.check) : null,
+                  onTap: () => setState(() => _answers[_legKey(question.leg)] = answer),
                 ),
             ],
-          ),
-        for (final question in questions) ...[
-          const SizedBox(height: 8),
-          Text(
-            question.byDirection ? session.chooseDirection : session.chooseRelocation,
-            style: text.titleSmall,
-          ),
-          if (questions.length > 1)
-            Text(_legTitle(question.leg), style: text.bodySmall),
-          for (final answer in [...question.answers, const _Answer(unknown: true)])
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(switch (answer) {
-                _Answer(unknown: true) => session.dontKnow,
-                _Answer(:final asOf?) => relocationLabel(
-                    context,
-                    question.options,
-                    question.options.firstWhere((option) => option.asOf == asOf),
-                  ),
-                _ => session.directionKm(km: kmLabel(answer.meters ?? 0)),
-              }),
-              trailing: _chosen(question.leg, answer) ? const Icon(Icons.check) : null,
-              onTap: () => setState(() => _answers[_legKey(question.leg)] = answer),
-            ),
-        ],
-        const SizedBox(height: 16),
-        FilledButton(onPressed: _saving ? null : _save, child: Text(t.save)),
-        TextButton(onPressed: _saving ? null : _delete, child: Text(t.delete)),
-      ],
+            const SizedBox(height: 16),
+            TextButton(onPressed: _saving ? null : _delete, child: Text(t.delete)),
+          ],
+        ),
+      ),
     );
   }
 }

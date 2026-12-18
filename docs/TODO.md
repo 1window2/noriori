@@ -1,9 +1,10 @@
 # 남은 일
 
-남은 일의 목록은 이 파일 하나에서 찾아 들어갑니다. 결정과 완료 기준은 [DESIGN §17](DESIGN.md#17-결정-기록과-todo), 회차 색인은 [research/README.md](research/README.md), 주제별 결정 경위는 [research/decisions/](research/decisions/)에 있습니다. (2026-12-17 갱신)
+남은 일의 목록은 이 파일 하나에서 찾아 들어갑니다. 결정과 완료 기준은 [DESIGN §17](DESIGN.md#17-결정-기록과-todo), 회차 색인은 [research/README.md](research/README.md), 주제별 결정 경위는 [research/decisions/](research/decisions/)에 있습니다. (2026-12-18 갱신)
 
 ## 현황
 
+- **13회차** 완료 (`audit13`): iOS 시뮬레이터·Android 에뮬레이터 전수 시험, 환승역 탭 우선순위·3단 라벨 배치(원 자리 차단 + `symbol-sort-key` + 4방향 앵커)·팝업 헤더/접근성, 폐선 승차권 역대 기준·닫기·자동 닫힘, 남은 구간 `normal` 분모 정합성·지연 분리, 통계 연도 기준 일관성(`yearRiddenNodes`)·숨은 탭 재빌드 방지(`ActiveTabBuilder`), 스낵바–FAB 비겹침, 기록 수정 AppBar 저장·키보드 UX, 검색 쿼리 통합·한국어 어두 청음/탁음 검색(Android profile 36~45 ms 달성), 시작 언어 미러·초기 깜빡임 제거, `NoWidowText` 접근성 정비. 「선로망 변환 격리 이동」은 실측 결과(<0.5 s, 최대 단일 작업 <130 ms) 불필요로 종결.
 - **2차 동결(완전 동결) 달성** (2026-12-17, `audit12` `911fdd8f`, 판 `2026-12-16`, 기준일 `2026-11-20`, 현행 분모 27,319.7 km): 폐선·옛 구간·옛 역까지 독립 전수 감사 2회 연속 0건 PASS(시드 `2026121721`·`2026121722`), 회귀 3,236사례 남음 0, 기계 감사 오류 0. 시드 동결·`data/ids.lock` 잠금·`id_redirect`(팩 schema 5)·판 사이 재해석 시험까지 끝남. 기록은 [research/audit12-plan.md](research/audit12-plan.md).
 - **12회차** 완료 (Track 1~4): 현행 선형 잔여 마감, 옛 구간 원자료 대조·폐선 선형·2차 동결, 앱 기능(CSV 중복 후보·수동 맞춤·일괄 하차, S9 시작 복구 내보내기, P1 서명 팩 온라인 갱신), 보안 마감(`SECURITY.md`·Dependabot·S12 공개 키 지문·S10). 영구 감사 `K240`~`K250`·`X43c`·`K11h`, 선형 감사 `tile_turn`·`tile_needle`·`ratio_old`·`interp`, 미해결 목록 검사 `tools/check_open.py`가 더해짐.
 - **1차 동결(현행)** 은 11회차에 달성(판 `2026-12-04.29`~`.30`, `v0.1.0`): [research/audit11-plan.md](research/audit11-plan.md).
@@ -16,19 +17,19 @@
 
 ## 앱
 
-- 실기기 시험: 환승역 지도의 줌·크기(DESIGN §7.5), 고를 수 없는 역 줄의 접근성 상태, 선로망 변환 격리 이동, 통계·남은 구간·활동 달력의 다시 짓기, 실기기 성능 실측(DESIGN §12).
-- P1 팩 내려받기를 실제 공개 릴리스로 받아 보는 시험(첫 정식 릴리스 뒤).
+- 실기기 최종 확인: 에뮬레이터 환경 한계로 실측하지 못한 항목(실기기 콜드 스타트·네이티브 지도 60fps·VoiceOver/TalkBack 비활성 역 두 번 탭 안내).
+- P1 팩 내려받기를 실제 공개 릴리스로 받아 보는 시험(첫 정식 릴리스 `v1.0.0` 서명 업로드 뒤).
 
 ## 보안 (사용자만 정할 수 있는 것)
 
-- 저장소 설정 Settings → Security에서 GitHub Private Vulnerability Reporting 켜기(지금 꺼짐. `SECURITY.md`는 켠 것을 전제로 하고 안 될 때의 대안을 적음). Dependabot의 pub 워크스페이스 갱신이 실제로 PR을 내는지 확인.
+- GitHub Private Vulnerability Reporting 활성화 완료(12회차). Dependabot의 pub 워크스페이스 갱신이 실제로 PR을 내는지 확인.
 - 서명 열쇠 보관(S01): 암호화된 디스크 이미지로 옮길지. 사용자 결정 「미룸」(2026-12-04). 옮기면 서명 스크립트 경로와 ARCHITECTURE §4.5를 고친다.
 - 옛 커밋 하나(0026ef9b)에 남은 로컬 볼륨 이름(S03): 재작성하면 모든 커밋 해시와 태그가 바뀐다(권고: 하지 않음).
 - CI가 쓰는 액션은 커밋 해시로 고정했다. 판을 올릴 때는 해시와 주석의 판을 함께 바꾼다.
 
 ## 1.0.0 출시
 
-- 남은 순서: 실기기 시험 → 첫 정식 릴리스(1.0.0).
+- 남은 순서: `audit13` 머지 → 버전 `1.0.0+7` 태그 발행 → 오프라인 키 서명·업로드(`tools/release_pack.sh v1.0.0 --upload`, 로컬 서명 APK) → P1 공개 릴리스 1회 실측.
 - 공개 판(태그)을 낼 때 데이터 팩 매니페스트 서명과 팩 업로드는 `tools/release_pack.sh <태그> --upload`(ARCHITECTURE §4.4·§4.5). 저장소는 공개라 모든 커밋이 CI를 돈다.
 - 출시 직전에 연구 원자료의 중복·잘못된 자료를 정리한다(서로 대립하는 「중간」 이상 근거는 참고로 남겨도 됨).
 - 동결 뒤에만 꺼내는 UI 아이디어(지도의 도로 레이어 겹치기 등)는 1.0.0 뒤에 다룬다.

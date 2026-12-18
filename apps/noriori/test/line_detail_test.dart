@@ -741,8 +741,8 @@ void main() {
     addTearDown(container.dispose);
     final watch = Stopwatch()..start();
     final data = (await tester.runAsync(() async {
-      final keep = container.listen(remainingProvider, (_, _) {});
-      final value = await container.read(remainingProvider.future);
+      final keep = container.listen(remainingNearbyProvider, (_, _) {});
+      final value = await container.read(remainingNearbyProvider.future);
       keep.close();
       return value;
     }))!;

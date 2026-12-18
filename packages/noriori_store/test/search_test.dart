@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:noriori_core/noriori_core.dart' show SearchMatcher;
 import 'package:noriori_store/noriori_store.dart';
 import 'package:test/test.dart';
 
@@ -157,4 +158,81 @@ void main() {
     expect(await ids('大曽根 OR 三江線'), isEmpty);
     expect(await ids("' OR 1=1 --"), isEmpty);
   });
+
+  // 13회차 찾기 최적화: 이름 행·별칭을 한 문장으로 읽고 후보를 색인 순위로 좁혀도 결과가 같아야 한다
+  group('찾기 최적화의 회귀', () {
+    const queries = [
+      // 한국어
+      '신주쿠', '야마노테선', '오조네', '하마마츠초', '왓카나이잔교', '역', '신', '다치카와키타', '가나가와',
+      // 영어
+      'Shinjuku', 'ozone', 'Yamanote', 'Nishi-', 'hamanomachi', 'Uryu', 'a', 'Tokyo',
+      // 일본어
+      '新宿', '上野', 'おおぞね', '山手線', '駅', '東', '大蔵',
+      // 옛 이름·별칭·노선 한정 이름
+      '西成線', '営団銀座線', 'ゆいレール', '浜町アーケード', '稚内桟橋',
+    ];
+    String key(SearchHit hit) =>
+        '${hit.kind}|${hit.id}|${hit.match.name}|${hit.matchedText}|${(hit.matchedLines.toList()..sort()).join(',')}';
+
+    test('후보를 색인 순위로 좁혀도(약 100개) 다 읽은 것과 결과·차례·까닭이 같다', () async {
+      for (final text in queries) {
+        final narrow = [for (final hit in await reader.search(text)) key(hit)];
+        final full = [for (final hit in await reader.search(text, narrow: 100000)) key(hit)];
+        expect(narrow, full, reason: text);
+        expect(narrow, isNotEmpty, reason: text);
+      }
+    });
+
+    test('결과에 실은 이름은 이름을 따로 읽은 것과 같다', () async {
+      for (final text in queries) {
+        final hits = await reader.search(text);
+        final nodes = [for (final hit in hits) if (hit.kind == 'node') hit];
+        final services = [for (final hit in hits) if (hit.kind == 'service') hit];
+        final archives = [for (final hit in hits) if (hit.kind == 'archive') hit];
+        final lineIds = {for (final hit in hits) if (hit.kind == 'line') hit.id};
+        final asks = [
+          for (final hit in nodes) (ids: [hit.id], lineId: null, date: null),
+          for (final lineId in lineIds.take(3))
+            for (final hit in nodes.take(5)) (ids: [hit.id], lineId: lineId, date: null),
+        ];
+        final answers = await reader.nodeNamesFor(asks);
+        for (final (i, ask) in asks.indexed) {
+          final hit = nodes.firstWhere((hit) => hit.id == ask.ids.single);
+          expect(hit.name(lineId: ask.lineId), answers[i][hit.id], reason: '$text ${hit.id} ${ask.lineId}');
+        }
+        final serviceNames = await reader.serviceNames([for (final hit in services) hit.id]);
+        for (final hit in services) {
+          expect(hit.name(), serviceNames[hit.id], reason: '$text ${hit.id}');
+        }
+        final archiveNames = await reader.archiveNames([for (final hit in archives) hit.id]);
+        for (final hit in archives) {
+          expect(hit.name(), archiveNames[hit.id], reason: '$text ${hit.id}');
+        }
+      }
+      // 영어 차례로 읽는 판도 같은 차례로 고른다
+      final english = PackReader(db, languages: PackReader.englishFirst);
+      final hit = (await english.search('大曽根')).firstWhere((hit) => hit.id == 'n_ozone');
+      expect(hit.name(), (await english.nodeNames(['n_ozone']))['n_ozone']);
+    });
+  }, skip: skip);
+
+  // 13회차: 한국어 낱말 첫소리를 바꾼 꼴로도 찾되, 검색어 그대로 맞은 것이 늘 먼저다
+  test('다치카와키타로 쳐도 타치카와키타를 찾고, 첫소리를 바꾼 꼴로만 맞은 것은 맨 뒤다', () async {
+    expect(await ids('다치카와키타'), contains('n_tachikawa_kita'));
+    expect((await reader.search('타치카와키타')).first.id, 'n_tachikawa_kita');
+    for (final (typed, swapped) in [('가가와', '카가와'), ('카가와', '가가와'), ('가나가와', '카나가와')]) {
+      final hits = await reader.search(typed);
+      expect(hits, isNotEmpty, reason: typed);
+      // 바꾼 꼴의 이름(카가와 역 등)도 나온다
+      final plain = await reader.search(swapped);
+      expect({for (final hit in hits) hit.id}, contains(plain.first.id), reason: typed);
+      // 검색어 그대로 맞은 이름이 있는 결과는 모두 첫소리를 바꾼 꼴로만 맞은 결과보다 앞이다
+      final literal = SearchMatcher(typed);
+      bool direct(SearchHit hit) => hit.names.values.expand((rows) => rows).any((row) => literal.matches(row.text) || (row.kana != null && literal.matches(row.kana!)));
+      final kinds = [for (final hit in hits) direct(hit)];
+      final lastDirect = kinds.lastIndexOf(true);
+      final firstSwapped = kinds.indexOf(false);
+      if (lastDirect >= 0 && firstSwapped >= 0) expect(lastDirect, lessThan(firstSwapped), reason: '$typed $kinds');
+    }
+  }, skip: skip);
 }

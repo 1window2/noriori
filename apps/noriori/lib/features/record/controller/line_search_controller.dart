@@ -30,12 +30,31 @@ final class SearchRow {
   final String? serviceId;
 }
 
+/// 찾기 DB 조회(색인·이름 행). 글자마다 기다리지 않고 바로 묻는다: 조회가 건당 수 ms라 기다리는 시간이 그대로 지연이 되던 것 (13회차 재검증).
+/// 시험이 바꿔 끼운다
+final searchHitsProvider = Provider<Future<List<SearchHit>> Function(String text)>(
+  (ref) => ref.watch(packReaderProvider).search,
+);
+
+/// 마지막으로 시작한 검색의 차례.
+var _searchTurn = 0;
+
+/// 검색어가 바뀌면 화면이 앞 검색어를 더는 보지 않아 그 검색은 버려진다(autoDispose). 버려졌고 뒤에 새 검색이 시작된 검색은
+/// 다음 DB 쿼리(끝 역 이름·열람 전용 자리)를 내지 않고 빈 결과로 끝낸다: 앞 검색어의 쿼리가 읽기 풀(2개)에 쌓여 새 검색어를 기다리게 하지 않는다 (13회차).
+/// 듣는 이 없이 한 번 읽기만 하는 곳(`read(...future)`)도 바로 버려지므로, 새 검색이 없으면 끝까지 찾는다
 final lineSearchProvider = FutureProvider.autoDispose.family<List<SearchRow>, String>((ref, text) async {
+  final turn = ++_searchTurn;
+  var disposed = false;
+  ref.onDispose(() => disposed = true);
+  bool cancelled() => disposed && turn != _searchTurn;
+
   final reader = ref.watch(packReaderProvider);
+  final search = ref.watch(searchHitsProvider);
   final network = ref.watch(networkProvider);
   final book = ref.watch(nameBookProvider);
   final today = DateSpan.parse(ref.watch(todayProvider));
-  final hits = await reader.search(text);
+  final hits = await search(text);
+  if (cancelled()) return const [];
   final matcher = SearchMatcher(text);
   // 역은 노선마다 이름이 다를 수 있다(西浜町은 螢茶屋支線에서 浜町アーケード). 노선별 이름을 한 번에 읽는다
   final stationLines = <String, List<(String, String)>>{};
@@ -56,16 +75,14 @@ final lineSearchProvider = FutureProvider.autoDispose.family<List<SearchRow>, St
       (byLine[lineId] ??= {}).add(node);
     }
   }
-  final asks = [for (final MapEntry(key: lineId, value: nodes) in byLine.entries) (ids: nodes, lineId: lineId, date: null)];
-  final answers = await reader.nodeNamesFor(asks);
+  // 역·운행 계통·열람 전용 항목의 이름은 찾을 때 읽은 이름 행에서 고른다(DB를 다시 읽지 않는다, 13회차)
+  final nodeHits = {for (final hit in hits) if (hit.kind == 'node') hit.id: hit};
   final stationTitle = <(String, String), String>{
-    for (final (i, ask) in asks.indexed)
-      for (final node in ask.ids) (node, ask.lineId): answers[i][node] ?? node,
+    for (final MapEntry(key: lineId, value: nodes) in byLine.entries)
+      for (final node in nodes) (node, lineId): nodeHits[node]!.name(lineId: lineId),
   };
-  final services = await reader.serviceNames([
-    for (final hit in hits)
-      if (hit.kind == 'service') hit.id,
-  ]);
+  final services = {for (final hit in hits) if (hit.kind == 'service') hit.id: hit.name()};
+  final archiveNames = {for (final hit in hits) if (hit.kind == 'archive') hit.id: hit.name()};
   NetService? service(String id) {
     for (final item in network.data.services) {
       if (item.id == id) return item;
@@ -73,20 +90,20 @@ final lineSearchProvider = FutureProvider.autoDispose.family<List<SearchRow>, St
     return null;
   }
 
-  final ends = await reader.nodeNames([
+  // 운행 계통의 끝 역 이름과 열람 전용 항목의 자리는 함께 읽는다. 없으면 묻지 않는다
+  final endNodes = [
     for (final hit in hits)
       if (hit.kind == 'service')
         if (service(hit.id) case final item? when item.parts.isNotEmpty) ...[
           item.parts.first.from,
           item.parts.last.to,
         ],
-  ]);
-  final archiveIds = [
-    for (final hit in hits)
-      if (hit.kind == 'archive') hit.id,
   ];
-  final archiveNames = await reader.archiveNames(archiveIds);
-  final places = await reader.archivePlaces(archiveIds);
+  final (ends, places) = await (
+    endNodes.isEmpty ? Future.value(const <String, String>{}) : reader.nodeNames(endNodes),
+    archiveNames.isEmpty ? Future.value(const <String, ArchivePlace>{}) : reader.archivePlaces(archiveNames.keys),
+  ).wait;
+  if (cancelled()) return const [];
   final lineNames = book.lines.values.toSet();
   final rows = <SearchRow>[];
   for (final hit in hits) {

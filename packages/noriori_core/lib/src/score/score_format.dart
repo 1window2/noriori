@@ -38,3 +38,12 @@ String percentLabel(Score score) {
   if (hundredths > 0) return '0.0$hundredths%';
   return '<0.01%';
 }
+
+/// 승차권의 완주율 변화 글자 (DESIGN §8.0). 반올림 때문에 앞뒤가 같은 글자로 보이면(분모가 커서 몇백 m가 0.1%에 못 미침)
+/// 오르지 않은 것처럼 읽히므로 「뒤 · +X km」로 처음 탄 거리를 보여 준다.
+String percentChangeLabel(Score before, Score after, {required int newMeters}) {
+  final from = percentLabel(before);
+  final to = percentLabel(after);
+  if (from != to || newMeters <= 0) return '$from → $to';
+  return '$to · +${kmLabel(newMeters)} km';
+}

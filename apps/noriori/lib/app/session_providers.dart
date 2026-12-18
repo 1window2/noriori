@@ -121,6 +121,10 @@ Future<AppLocale?> readLanguage(SettingStore store) async {
 /// 시작할 때 정한 언어. 시험에서는 한국어다.
 final initialLanguageProvider = Provider<AppLocale>((ref) => AppLocale.ko);
 
+/// 고른 언어를 앱 지원 폴더의 한 줄 파일에도 남긴다. 다음 시작의 첫 화면(「준비하는 중」)이 DB를 열기 전에 그 언어로 뜬다
+/// (bootstrap.dart의 writeLanguageMirror). 시험에서는 아무것도 하지 않는다
+final languageMirrorProvider = Provider<Future<void> Function(AppLocale language)>((ref) => (_) async {});
+
 /// 설정의 언어. 고르면 문구와 이름이 그 자리에서 바뀐다.
 final languageProvider = NotifierProvider<LanguageController, AppLocale>(LanguageController.new);
 
@@ -140,6 +144,7 @@ class LanguageController extends Notifier<AppLocale> {
     LocaleSettings.setLocaleSync(next);
     state = next;
     await SettingStore(ref.read(sessionProvider).db).write('language', next.languageCode);
+    await ref.read(languageMirrorProvider)(next);
   }
 }
 
@@ -411,6 +416,17 @@ final riddenNodesProvider = StreamProvider<Set<String>>((ref) {
       .watch(recordQueriesProvider)
       .watchRiddenNodes()
       .map((nodes) => nodes.where(public.contains).toSet());
+});
+
+/// 지나간 역과 그 역을 지난 기록의 최소 `effective_hi`. 통계의 연도 기준만 본다.
+final riddenNodeHisProvider = StreamProvider.autoDispose<Map<String, String?>>((ref) {
+  final public = ref.watch(networkProvider).data.publicNodes;
+  return ref.watch(recordQueriesProvider).watchRiddenNodeHis().map(
+        (his) => {
+          for (final MapEntry(key: node, value: hi) in his.entries)
+            if (public.contains(node)) node: hi,
+        },
+      );
 });
 
 /// 마지막으로 바뀐 시각. 기록이 바뀌면 다시 읽을 화면이 본다.

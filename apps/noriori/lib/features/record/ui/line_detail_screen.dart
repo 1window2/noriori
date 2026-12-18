@@ -358,8 +358,8 @@ class _Header extends ConsumerWidget {
           Row(
             children: [
               Expanded(
-                child: Text(
-                  noWidow(names[strip.startNode] ?? ''),
+                child: NoWidowText(
+                  names[strip.startNode] ?? '',
                   style: text.labelSmall,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -368,8 +368,8 @@ class _Header extends ConsumerWidget {
               const SizedBox(width: 8),
               // 끝 역도 칸 반을 다 쓴다. Flexible이면 글 폭만큼만 차지해 짧은 이름이 오른쪽 끝이 아니라 가운데 가까이에서 시작했다
               Expanded(
-                child: Text(
-                  noWidow(names[strip.endNode] ?? ''),
+                child: NoWidowText(
+                  names[strip.endNode] ?? '',
                   style: text.labelSmall,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -431,7 +431,7 @@ class _SuccessorLink extends ConsumerWidget {
             minimumSize: const Size(48, 48),
             alignment: AlignmentDirectional.centerStart,
           ),
-          child: Text(noWidow(context.t.lineDetail.joinsTo(name: name))),
+          child: NoWidowText(context.t.lineDetail.joinsTo(name: name)),
         ),
       ],
     );
@@ -551,8 +551,8 @@ class _StopRow extends StatelessWidget {
                   child: Align(
                     widthFactor: 1,
                     alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      noWidow(name),
+                    child: NoWidowText(
+                      name,
                       // 긴 로마자 낱말은 낱말 가운데서 끊지 않게 줄인다 (fitLongWord)
                       style: fitLongWord(context, name, text.bodyLarge?.copyWith(color: stop.gone ? tokens.textClosed : tokens.text), box.maxWidth),
                     ),
@@ -569,7 +569,7 @@ class _StopRow extends StatelessWidget {
                         alignment: AlignmentDirectional.centerStart,
                       ),
                       // 계통 이름의 「~」 뒤에서 줄을 바꿀 수 있게 한다. 영어 이름은 그 자리 말고는 끊을 곳이 없어 「Hamayoshid/a」처럼 낱말 가운데서 끊겼다 (기기 순회 2026-11-26)
-                      child: Text(noWidow(t.joinsTo(name: (ref.watch(nameBookProvider).routes[other] ?? other).replaceAllMapped(RegExp('[~～〜]'), (m) => '${m[0]}\u200B')))),
+                      child: NoWidowText(t.joinsTo(name: (ref.watch(nameBookProvider).routes[other] ?? other).replaceAllMapped(RegExp('[~～〜]'), (m) => '${m[0]}\u200B'))),
                     ),
                   ),
               ],
@@ -649,11 +649,11 @@ class _SectionRow extends StatelessWidget {
                       padding: const EdgeInsets.only(right: 12),
                       child: Align(
                         alignment: Alignment.centerLeft,
-                        child: Text(
-                          noWidow([
+                        child: NoWidowText(
+                          [
                             '${kmLabel(section.meters)} km',
                             ?note,
-                          ].join(' · ')),
+                          ].join(' · '),
                           style: text.labelSmall?.copyWith(
                             color: tokens.textMuted,
                             fontFeatures: tabularFigures,

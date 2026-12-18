@@ -151,6 +151,7 @@ List<Override> _overrides(AppSession session, PackWorld world, {void Function()?
       networkProvider.overrideWithValue(world.network),
       initialNameBooksProvider.overrideWithValue(world.books),
       initialLanguageProvider.overrideWithValue(world.language),
+      languageMirrorProvider.overrideWithValue(writeLanguageMirror),
       editionProvider.overrideWithValue(session.pack.edition),
       railTilesProvider.overrideWithValue(session.pack.railTiles),
       osmTilesProvider.overrideWithValue(session.pack.osmRailTiles),

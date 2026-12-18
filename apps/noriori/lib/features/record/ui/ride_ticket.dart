@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
@@ -13,24 +14,62 @@ import '../controller/record_session_controller.dart';
 /// 지금 떠 있는 승차권. 새 표가 오면 먼저 치운다.
 OverlayEntry? _shownTicket;
 
+/// 승차권이 자리 잡은 화면 경로. 저장 직후의 화면 이동(기록 화면 닫기)은 표가 다 내려오기 전이라 세지 않고,
+/// 그 뒤에 경로가 이것과 달라지면 표를 닫는다. 자동 타이머가 없는 화면 읽기 사용자도 다른 화면에 표가 남지 않는다
+String? _ticketHome;
+
+/// 라우터가 마지막으로 알린 경로.
+String? _lastLocation;
+
+/// 지금 떠 있는 승차권을 바로 닫는다.
+void dismissRideTicket() {
+  final entry = _shownTicket;
+  _shownTicket = null;
+  _ticketHome = null;
+  if (entry?.mounted ?? false) entry!.remove();
+}
+
+/// 라우터의 경로가 바뀔 때마다 부른다. 승차권이 자리 잡은 뒤 경로가 바뀌면 닫는다.
+void rideTicketRouteChanged(String location) {
+  _lastLocation = location;
+  final home = _ticketHome;
+  if (home != null && home != location) dismissRideTicket();
+}
+
+/// 앱 라우터(router.dart)의 경로 바뀜을 승차권에 잇는다.
+void watchRideTicketRoutes(GoRouter router) {
+  String location() => router.routerDelegate.currentConfiguration.uri.toString();
+  rideTicketRouteChanged(location());
+  router.routerDelegate.addListener(() => rideTicketRouteChanged(location()));
+}
+
 /// 저장 확인. 표 한 장이 위에서 내려오고 5초 뒤 사라진다. 흐름을 막지 않는다 (DESIGN §8.0).
+/// 닫기 단추로 바로 닫을 수 있고, 다음 저장이 오거나 화면 경로가 바뀌어도 닫힌다.
 void showRideTicket(
   BuildContext context,
   RideTicketData data, {
   required VoidCallback onUndo,
 }) {
   final overlay = Overlay.of(context, rootOverlay: true);
-  if (_shownTicket?.mounted ?? false) _shownTicket!.remove();
+  dismissRideTicket();
   late final OverlayEntry entry;
   void close() {
+    if (identical(_shownTicket, entry)) {
+      _shownTicket = null;
+      _ticketHome = null;
+    }
     if (entry.mounted) entry.remove();
   }
 
   entry = OverlayEntry(
     builder: (context) => _TicketDrop(
       onDone: close,
+      onSettled: () {
+        if (identical(_shownTicket, entry)) _ticketHome = _lastLocation;
+      },
       child: RideTicket(
         data: data,
+        onClose: close,
         onUndo: () {
           close();
           onUndo();
@@ -43,9 +82,12 @@ void showRideTicket(
 }
 
 class _TicketDrop extends StatefulWidget {
-  const _TicketDrop({required this.onDone, required this.child});
+  const _TicketDrop({required this.onDone, required this.onSettled, required this.child});
 
   final VoidCallback onDone;
+
+  /// 다 내려왔다. 이때의 화면 경로를 표의 자리로 삼는다
+  final VoidCallback onSettled;
   final Widget child;
 
   @override
@@ -61,7 +103,9 @@ class _TicketDropState extends State<_TicketDrop> with SingleTickerProviderState
   @override
   void initState() {
     super.initState();
-    _slide.forward();
+    _slide.forward().whenCompleteOrCancel(() {
+      if (mounted) widget.onSettled();
+    });
   }
 
   @override
@@ -87,6 +131,7 @@ class _TicketDropState extends State<_TicketDrop> with SingleTickerProviderState
     super.dispose();
   }
 
+  /// 카드만 차지한다. 아래(bottom)를 두지 않아 닿는 자리와 화면 읽기 영역이 카드 밖 화면을 덮지 않는다
   @override
   Widget build(BuildContext context) => Positioned(
         top: 0,
@@ -103,8 +148,12 @@ class _TicketDropState extends State<_TicketDrop> with SingleTickerProviderState
                 onVerticalDragEnd: (drag) {
                   if ((drag.primaryVelocity ?? 0) < 0) _leave();
                 },
-                // 오버레이에는 글자 기본 모양이 없다
-                child: Material(type: MaterialType.transparency, child: widget.child),
+                // 오버레이에는 글자 기본 모양이 없다. 표가 뜨면 화면 읽기가 내용을 읽는다
+                child: Semantics(
+                  container: true,
+                  liveRegion: true,
+                  child: Material(type: MaterialType.transparency, child: widget.child),
+                ),
               ),
             ),
           ),
@@ -117,10 +166,14 @@ class RideTicket extends StatelessWidget {
     super.key,
     required this.data,
     required this.onUndo,
+    this.onClose,
   });
 
   final RideTicketData data;
   final VoidCallback onUndo;
+
+  /// 닫기 단추(✕). 없으면 단추를 그리지 않는다
+  final VoidCallback? onClose;
 
   static const _stubWidth = 98.0;
 
@@ -132,7 +185,8 @@ class RideTicket extends StatelessWidget {
     final raw = data.dateInput;
     final before = data.before;
     final after = data.after;
-    return PhysicalShape(
+    final close = onClose;
+    final ticket = PhysicalShape(
       clipper: const _TicketShape(stubWidth: _stubWidth),
       color: tokens.paper,
       elevation: 8,
@@ -179,12 +233,33 @@ class RideTicket extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 2),
-                        Text(
-                          '${percentLabel(before)} → ${percentLabel(after)}',
-                          style: text.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            color: tokens.text,
-                          ),
+                        Wrap(
+                          spacing: 6,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              percentChangeLabel(before, after, newMeters: data.newMeters),
+                              style: text.bodySmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: tokens.text,
+                              ),
+                            ),
+                            // 폐지 구간만 처음 탔으면 역대(폐선 포함) 기준의 완주율이다 (DESIGN §8.0)
+                            if (data.allTime)
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  border: Border.all(color: tokens.textMuted),
+                                  borderRadius: BorderRadius.circular(4),
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                                  child: Text(
+                                    t.allTime,
+                                    style: text.labelSmall?.copyWith(color: tokens.textMuted),
+                                  ),
+                                ),
+                              ),
+                          ],
                         ),
                       ],
                       Semantics(
@@ -221,6 +296,25 @@ class RideTicket extends StatelessWidget {
           ),
         ),
       ),
+    );
+    if (close == null) return ticket;
+    // 닫기 단추는 표 오른쪽 위 모서리(절취선 너머)에 48dp 터치 영역으로 늘 보인다
+    return Stack(
+      children: [
+        ticket,
+        Positioned(
+          top: 0,
+          right: 0,
+          child: IconButton(
+            tooltip: t.close,
+            constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+            iconSize: 18,
+            color: tokens.textMuted,
+            icon: const Icon(Icons.close),
+            onPressed: close,
+          ),
+        ),
+      ],
     );
   }
 }

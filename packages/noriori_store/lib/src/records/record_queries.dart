@@ -258,6 +258,14 @@ final class RecordQueries {
         readsFrom: {_db.rideNodeTable},
       ).watch().map((rows) => {for (final row in rows) row.read<String>('node')});
 
+  /// 지나간 역과 그 역을 지난 기록의 최소 `effective_hi`. 연도 기준 통계가 그해 말까지 끝난 기록의 역만 센다
+  /// ([watchUnitHits]와 같은 날짜 기준, DESIGN §5.4). 해석하지 못한 기록만 지난 역은 NULL이다.
+  Stream<Map<String, String?>> watchRiddenNodeHis() => _db.customSelect(
+        'SELECT n.node AS node, min(c.effective_hi) AS hi FROM ride_node n '
+        'LEFT JOIN ride_cache c ON c.ride_id = n.ride_id GROUP BY n.node',
+        readsFrom: {_db.rideNodeTable, _db.rideCacheTable},
+      ).watch().map((rows) => {for (final row in rows) row.read<String>('node'): row.readNullable<String>('hi')});
+
   /// 승하차한 역. 지도의 꽉 찬 원이다 (DESIGN §5.3).
   Stream<Set<String>> watchAlightedNodes() => _db.customSelect(
         "SELECT DISTINCT node FROM ride_node WHERE role = 'alighted'",

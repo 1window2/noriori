@@ -162,7 +162,9 @@
     "badges": {
       "other": "배지 $n개"
     },
-    "visitedClosed": "폐역 $n곳"
+    "visitedClosed": "폐역 $n곳",
+    "spokenRidden": "전체 $den km 중 $num km",
+    "spokenTotal": "전체 $den km"
   },
   "settings": {
     "version": "앱 버전",
@@ -332,7 +334,8 @@
     "laneTerminus": "종점",
     "spokenLaneNext": "$line, $next 이어짐",
     "spokenSince": "$year년부터 영업",
-    "spokenNotOpen": "아직 개업 전"
+    "spokenNotOpen": "아직 개업 전",
+    "spokenBranchNoEnd": "$line, 분기"
   },
   "data": {
     "osBackupLarge": "기록 파일 20MB 초과 · Android 클라우드 백업에서 제외될 수 있음 · 백업 폴더 선택 필요",
@@ -505,7 +508,9 @@
     "completeStamp": "完乗",
     "rideStamp": "乗車",
     "undo": "되돌리기",
-    "noDate": "날짜 모름"
+    "noDate": "날짜 모름",
+    "allTime": "역대",
+    "close": "닫기"
   },
   "sources": {
     "title": "데이터 출처",
@@ -773,7 +778,9 @@
     "noVisits": "역 방문 기록 없음 · 지도에서 역을 눌러 추가",
     "pickerLabel": "이 자리를 지나는 노선",
     "partlyClosed": "이 구간 폐지",
-    "closed": "폐선"
+    "closed": "폐선",
+    "lineInfo": "$line 노선 상세",
+    "stationPickerLabel": "$station · 이 역을 지나는 노선"
   },
   "prefNames": [
     "홋카이도",

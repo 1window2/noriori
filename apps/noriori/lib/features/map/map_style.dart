@@ -273,6 +273,15 @@ const hubNameLayer = 'hubnode-name';
 /// 노선 단독 보기의 환승역 이름 층. 단독 보기가 아니면 아무것도 고르지 않고 꺼 둔다 (10-2회차 A2)
 const hubSoloNameLayer = 'hubnode-name-solo';
 
+/// 통합 노드 원 자리를 다른 기호에서 지키는 투명 아이콘 층과 그 단독 보기 짝, 그 그림 (13회차)
+const hubCircleBlockerLayer = 'hubnode-blocker';
+const hubSoloCircleBlockerLayer = 'hubnode-blocker-solo';
+const hubBlockerImage = 'hub-blocker';
+
+/// 통합 노드 원의 가장 큰 반지름(z14 이상)과 테 두께. 원 자리 차단 그림이 이 크기다
+const hubNodeMaxRadius = 7.0;
+const hubNodeStroke = 2.0;
+
 /// 아무것도 고르지 않는 필터. 단독 보기 전용 층을 단독 보기 밖에서 비운다
 const noneFilter = ['==', ['get', 'closed'], -1];
 const platformLayer = 'platform';
@@ -757,7 +766,7 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
         'source': 'rail',
         'source-layer': 'hubnode',
         'paint': {
-          'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 2.8, 14, 7],
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 2.8, 14, hubNodeMaxRadius],
           'circle-color': _hex(tokens.surface),
           'circle-stroke-color': [
             'case',
@@ -765,7 +774,7 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
             _hex(tokens.lineClosedUnridden),
             _hex(tokens.lineUnridden),
           ],
-          'circle-stroke-width': 2,
+          'circle-stroke-width': hubNodeStroke,
           'circle-opacity': _stationFade,
           'circle-stroke-opacity': _stationFade,
         },
@@ -792,10 +801,45 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
         opacity: _hubFade,
         dark: isDarkMapTokens(tokens),
       ),
+    ];
+
+/// 환승역 이름과 그 아래 원 자리 차단 층. 역 점·이름([_stationMarks], rail·rail-osm 둘 다)보다 위에 둔다.
+/// 지도 엔진은 위 층의 기호부터 자리를 잡으므로 위에서부터 환승역 이름 > 원 자리 차단 > 일반 역 이름 차례가 된다.
+/// 환승역 이름이 일반 역 이름에 밀려 빠지거나, 일반 역 이름이 통합 노드 원을 덮던 것 (13회차 화면 시험)
+List<Map<String, Object>> _hubNames(AppTokens tokens) => [
+      _hubCircleBlocker(hubCircleBlockerLayer, null, null),
+      _hubCircleBlocker(hubSoloCircleBlockerLayer, soloTileMinZoom, noneFilter),
       _hubNameLayer(hubNameLayer, stationLabelMinZoom, transferFilter(showClosed: true, names: true), tokens),
       // 단독 보기의 환승역 이름(z10+). z10 미만은 GeoJSON([soloStationLabelLayer])이 맡는다 (10-2회차 A2)
       _hubNameLayer(hubSoloNameLayer, soloTileMinZoom, noneFilter, tokens),
     ];
+
+/// 통합 노드 원 자리만큼 투명한 그림을 놓아 다른 기호(일반 역 이름)가 그 자리에 오지 못하게 한다. 글자는 없다.
+/// 필터와 배율은 원을 그리는 [hubNodeLayer]와 같다(단독 보기 짝은 [noneFilter]·[soloTileMinZoom]에서 시작해 화면이 바꾼다)
+Map<String, Object> _hubCircleBlocker(String id, double? minzoom, List<Object>? filter) => {
+      'id': id,
+      'type': 'symbol',
+      'source': 'rail',
+      'source-layer': 'hubnode',
+      'minzoom': ?minzoom,
+      'filter': ?filter,
+      'layout': {
+        'icon-image': hubBlockerImage,
+        // 그림은 반지름 [hubNodeMaxRadius]에 테 두께를 더한 지름이다. 원 반지름 보간(z9 2.8 → z14 7)을 그대로 따른다
+        'icon-size': [
+          'interpolate',
+          ['linear'],
+          ['zoom'],
+          9,
+          2.8 / hubNodeMaxRadius,
+          14,
+          1,
+        ],
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': false,
+        'icon-padding': 0,
+      },
+    };
 
 /// 환승역 이름 층 하나. 일반 층과 단독 보기 층이 배율·필터만 다르고 같은 꼴이다
 Map<String, Object> _hubNameLayer(String id, double minzoom, List<Object> filter, AppTokens tokens) =>
@@ -814,10 +858,17 @@ Map<String, Object> _hubNameLayer(String id, double minzoom, List<Object> filter
           ],
           'text-font': ['Noto Sans Regular'],
           'text-size': 11,
-          // 커진 통합 노드(반지름 7, 테 2)와 겹치지 않게 내린다
-          'text-offset': [0, 1.1],
-          'text-anchor': 'top',
-          'symbol-sort-key': ['get', 'closed'],
+          // 커진 통합 노드(반지름 7, 테 2)와 겹치지 않게 원 둘레에서 띄운다. 아래가 막히면 위·왼쪽·오른쪽으로 비켜
+          // 이웃 환승역(新宿–新宿三丁目, 東京–大手町)끼리 서로 밀어내지 않는다 (13회차 재검증)
+          'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
+          'text-radial-offset': 1.0,
+          // 폐역은 뒤로, 같은 갈래에서는 노드가 많은 큰 환승역이 먼저 자리를 잡는다(작은 값이 먼저).
+          // 작은 환승역(新宿三丁目)이 큰 환승역(新宿)을 밀어내던 것 (13회차 재검증)
+          'symbol-sort-key': [
+            '+',
+            ['*', ['coalesce', ['get', 'closed'], 0], 100000],
+            ['-', ['length', ['coalesce', ['get', 'nodes'], '']]],
+          ],
         },
         'paint': {
           'text-color': [
@@ -1114,6 +1165,7 @@ String railStyle({
         if (osmTiles != null) ..._markers('rail-osm', osmSuffix, tokens),
         ..._stationMarks('rail', '', tokens),
         if (osmTiles != null) ..._stationMarks('rail-osm', osmSuffix, tokens),
+        ..._hubNames(tokens),
         ..._soloLabelLayers(tokens),
       ],
     });

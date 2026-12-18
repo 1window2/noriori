@@ -37,7 +37,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('한 방향 운행·정차 화면', (tester) async {
-    app.main();
+    await app.main();
     final ready = DateTime.now().add(const Duration(seconds: 90));
     while (find.byType(MapHomeScreen).evaluate().isEmpty) {
       if (DateTime.now().isAfter(ready)) fail('지도가 뜨지 않았다');

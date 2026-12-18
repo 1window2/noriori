@@ -747,6 +747,8 @@ void main() {
     await _frames(tester, 10);
     await tester.enterText(find.widgetWithText(TextField, '탑승일'), '2026-11-01');
     await _frames(tester, 3);
+    // 저장은 앱 바에 있어 키보드에 가리지 않는다 (13회차)
+    expect(find.descendant(of: find.byType(AppBar), matching: find.text('저장')), findsOneWidget);
     await tester.ensureVisible(find.text('저장'));
     await _frames(tester, 3);
     await tester.tap(find.text('저장'));

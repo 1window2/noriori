@@ -289,6 +289,8 @@ class _Translations$stats$ja implements Translations$stats$ko {
 		other: 'バッジ${n}個',
 	);
 	@override String visitedClosed({required Object n}) => '廃駅${n}駅';
+	@override String spokenRidden({required Object den, required Object num}) => '全${den} km中${num} km';
+	@override String spokenTotal({required Object den}) => '全${den} km';
 }
 
 // Path: settings
@@ -472,6 +474,7 @@ class _Translations$session$ja implements Translations$session$ko {
 	@override String spokenLaneNext({required Object line, required Object next}) => '${line}、${next}へ続く';
 	@override String spokenSince({required Object year}) => '${year}年から営業';
 	@override String get spokenNotOpen => '開業前';
+	@override String spokenBranchNoEnd({required Object line}) => '${line}、分岐';
 }
 
 // Path: data
@@ -637,6 +640,8 @@ class _Translations$ticket$ja implements Translations$ticket$ko {
 	@override String get rideStamp => '乗車';
 	@override String get undo => '元に戻す';
 	@override String get noDate => '日付不明';
+	@override String get allTime => '歴代';
+	@override String get close => '閉じる';
 }
 
 // Path: sources
@@ -951,6 +956,8 @@ class _Translations$mapSheet$ja implements Translations$mapSheet$ko {
 	@override String get pickerLabel => 'この場所を通る路線';
 	@override String get partlyClosed => 'この区間は廃止';
 	@override String get closed => '廃線';
+	@override String lineInfo({required Object line}) => '${line} 路線詳細';
+	@override String stationPickerLabel({required Object station}) => '${station}・この駅を通る路線';
 }
 
 // Path: date
@@ -1452,6 +1459,8 @@ extension on TranslationsJa {
 			'stats.review' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '要確認 ${n}件 · ${km} km', ), 
 			'stats.badges' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: 'バッジ${n}個', ), 
 			'stats.visitedClosed' => ({required Object n}) => '廃駅${n}駅',
+			'stats.spokenRidden' => ({required Object den, required Object num}) => '全${den} km中${num} km',
+			'stats.spokenTotal' => ({required Object den}) => '全${den} km',
 			'settings.language' => '言語',
 			'settings.version' => 'アプリのバージョン',
 			'settings.dataEdition' => 'データのバージョン',
@@ -1604,6 +1613,7 @@ extension on TranslationsJa {
 			'session.spokenLaneNext' => ({required Object line, required Object next}) => '${line}、${next}へ続く',
 			'session.spokenSince' => ({required Object year}) => '${year}年から営業',
 			'session.spokenNotOpen' => '開業前',
+			'session.spokenBranchNoEnd' => ({required Object line}) => '${line}、分岐',
 			'data.osBackupLarge' => '記録ファイル20MB超・Androidのクラウドバックアップ対象外の可能性・バックアップフォルダの選択が必要',
 			'data.title' => 'バックアップと復元',
 			'data.folder' => 'バックアップフォルダ',
@@ -1747,6 +1757,8 @@ extension on TranslationsJa {
 			'ticket.rideStamp' => '乗車',
 			'ticket.undo' => '元に戻す',
 			'ticket.noDate' => '日付不明',
+			'ticket.allTime' => '歴代',
+			'ticket.close' => '閉じる',
 			'sources.title' => 'データの出典',
 			'sources.intro' => '名称・距離・日付などの事実情報を複数の出典から収集。norioriのデータはCC BY-SA 4.0。線路形状は下記の原資料の条件に従い、OSM線路ファイルのみODbL 1.0',
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
@@ -1826,13 +1838,13 @@ extension on TranslationsJa {
 			'lineDetail.blockedOn' => 'ここでは変更不可・駅の選択画面から記録',
 			'lineDetail.visitAdded' => '訪問済に変更',
 			'lineDetail.visitRemoved' => '訪問を削除済',
+			_ => null,
+		} ?? switch (path) {
 			'lineDetail.visitByRide' => '乗降記録による表示・記録から編集',
 			'lineDetail.undo' => '元に戻す',
 			'lineDetail.joinsTo' => ({required Object name}) => '${name} →',
 			'lineDetail.visitDated' => '訪問日を変更済',
 			'service.kind' => '運転系統',
-			_ => null,
-		} ?? switch (path) {
 			'service.none' => 'この日は運行していない運転系統',
 			'service.save' => '記録する',
 			'service.failed' => '記録できない区間・日付の確認が必要',
@@ -1939,6 +1951,8 @@ extension on TranslationsJa {
 			'mapSheet.pickerLabel' => 'この場所を通る路線',
 			'mapSheet.partlyClosed' => 'この区間は廃止',
 			'mapSheet.closed' => '廃線',
+			'mapSheet.lineInfo' => ({required Object line}) => '${line} 路線詳細',
+			'mapSheet.stationPickerLabel' => ({required Object station}) => '${station}・この駅を通る路線',
 			'prefNames.0' => '北海道',
 			'prefNames.1' => '青森',
 			'prefNames.2' => '岩手',

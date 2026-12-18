@@ -3,6 +3,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/meter.dart';
+import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
 
 /// 이름, km, 완주율과 그 아래 얇은 막대가 한 버튼이다.
@@ -26,7 +27,20 @@ class ProgressTile extends StatelessWidget {
     final km = score.started
         ? context.t.stats.ridden(num: kmLabel(score.numMeters), den: total)
         : '$total km';
-    return InkWell(
+    // 한 줄이 한 버튼이다. 「12.3 / 45.6 km」의 빗금을 읽지 않게 말로 풀어 읽는다 (13회차)
+    final label = [
+      title,
+      if (score.started)
+        context.t.stats.spokenRidden(num: kmLabel(score.numMeters), den: total)
+      else
+        context.t.stats.spokenTotal(den: total),
+      percentLabel(score),
+    ].join(', ');
+    return TapSemantics(
+      container: true,
+      label: label,
+      onTap: onTap,
+      child: InkWell(
       onTap: onTap,
       child: DecoratedBox(
         decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tokens.hairline))),
@@ -58,6 +72,7 @@ class ProgressTile extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

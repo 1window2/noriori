@@ -95,24 +95,66 @@ const _koFold = {0xCD78: 0xCD08, 0xC8E0: 0xC870, 0xC96C: 0xC8FC, 0xCE04: 0xCD94,
 /// 영어로 「Mt. Takao」처럼 산을 앞에 붙여 치면 역 이름의 산 읽기(-san·-zan·-yama·-dake)로도 찾는다:
 /// 「Mt. Takao」 → Takaosan·Takaosanguchi. 색인에 「Mt.」 별칭을 넣지 않는 것은 金山(광산)·成田山(절)처럼
 /// 산이 아닌 〜山 이름에 틀린 별칭이 붙기 때문이다 (6회차 2026-11-27).
+///
+/// 한국어 음차는 낱말 첫소리의 예사소리·거센소리가 갈린다(다치카와/타치카와, 가나가와/카가와). 2음절 이상 한국어 검색어는
+/// 낱말 첫 음절의 ㄱ↔ㅋ·ㄷ↔ㅌ·ㅂ↔ㅍ·ㅈ↔ㅊ을 바꾼 꼴로도 찾는다([koreanInitialVariants], 13회차).
 String? searchQuery(String text) {
-  final plain = text.replaceAll('"', '');
-  final folded = foldSearchText(plain);
-  if (folded.isEmpty) return null;
-  final mount = _mount.firstMatch(plain.trim());
-  final rest = mount == null ? '' : foldSearchText(mount.group(1)!);
-  if (rest.isEmpty) return '"$folded"';
-  return ['"$folded"', for (final tail in _mountTails) '"$rest $tail"'].join(' OR ');
+  final variants = searchFoldedVariants(text);
+  if (variants.isEmpty) return null;
+  return [for (final variant in variants) '"$variant"'].join(' OR ');
 }
 
-/// 검색어가 들어맞을 수 있는 접은 꼴들. 옛 이름으로만 맞았는지 가리는 데 쓴다(searchQuery와 같은 「Mt.」 규칙)
+/// 검색어가 들어맞을 수 있는 접은 꼴들. 옛 이름으로만 맞았는지 가리는 데 쓴다(searchQuery와 같은 「Mt.」 규칙).
+/// 한국어 첫소리를 바꾼 꼴([koreanInitialVariants])은 맨 뒤에 둔다
 List<String> searchFoldedVariants(String text) {
+  final primary = _primaryVariants(text);
+  if (primary.isEmpty) return const [];
+  return [
+    ...primary,
+    for (final variant in koreanInitialVariants(text.replaceAll('"', ''))) ?_unlessIn(primary, foldSearchText(variant)),
+  ];
+}
+
+String? _unlessIn(List<String> list, String value) => list.contains(value) ? null : value;
+
+/// 검색어 그대로의 접은 꼴(「Mt.」 꼴 포함). 첫소리를 바꾼 꼴은 들지 않는다
+List<String> _primaryVariants(String text) {
   final plain = text.replaceAll('"', '');
   final folded = foldSearchText(plain);
   if (folded.isEmpty) return const [];
   final mount = _mount.firstMatch(plain.trim());
   final rest = mount == null ? '' : foldSearchText(mount.group(1)!);
   return [folded, if (rest.isNotEmpty) for (final tail in _mountTails) '$rest $tail'];
+}
+
+/// 첫소리를 서로 바꾸는 짝(초성 번호): ㄱ↔ㅋ, ㄷ↔ㅌ, ㅂ↔ㅍ, ㅈ↔ㅊ.
+const _initialSwap = {0: 15, 15: 0, 3: 16, 16: 3, 7: 17, 17: 7, 12: 14, 14: 12};
+
+/// 바꾼 꼴의 상한. 낱말이 많아도 검색어가 끝없이 늘지 않게 한다
+const _initialVariantMax = 7;
+
+/// 한국어 검색어의 낱말 첫 음절(글 첫 음절과 빈칸 바로 뒤 음절)에서 ㄱ↔ㅋ·ㄷ↔ㅌ·ㅂ↔ㅍ·ㅈ↔ㅊ을 바꾼 꼴들(원래 꼴은 빼고).
+/// 한글 음절이 둘 미만인 검색어는 없다(1음절은 너무 많이 맞는다). 낱말 가운데 음절은 바꾸지 않는다 (13회차)
+List<String> koreanInitialVariants(String text) {
+  final runes = text.runes.toList();
+  bool syllable(int rune) => rune >= 0xAC00 && rune <= 0xD7A3;
+  if (runes.where(syllable).length < 2) return const [];
+  final heads = <int>[];
+  for (var i = 0; i < runes.length; i++) {
+    final head = i == 0 || runes[i - 1] == 0x20 || runes[i - 1] == 0x3000;
+    if (head && syllable(runes[i]) && _initialSwap.containsKey((runes[i] - 0xAC00) ~/ 588)) heads.add(i);
+  }
+  final out = <String>[];
+  for (var mask = 1; mask < 1 << heads.length && out.length < _initialVariantMax; mask++) {
+    final next = [...runes];
+    for (final (bit, at) in heads.indexed) {
+      if (mask & (1 << bit) == 0) continue;
+      final code = next[at] - 0xAC00;
+      next[at] = 0xAC00 + _initialSwap[code ~/ 588]! * 588 + code % 588;
+    }
+    out.add(String.fromCharCodes(next));
+  }
+  return out;
 }
 
 final _mount = RegExp(r'^(?:mt\.|mt\s|mount\s)\s*(.*\S)$', caseSensitive: false);
@@ -172,12 +214,25 @@ List<_Unit> _units(String text, {bool spaced = false}) {
 /// 검색어에 그 자리 글자가 없으면 건너뛴다(「hamanomachi」→ Hamano-machi). 검색어에 든 부호는 그대로 맞아야 한다:
 /// 「Nishi-」는 Nishi-Oi에만 맞고 Nishiu·Nishi에는 안 맞는다 (E3). 로마자 검색어는 낱말 첫머리에서만 맞는다([isLatinSearch]).
 final class SearchMatcher {
+  /// 검색어 그대로(「Mt.」 꼴 포함)로 견준다. 첫소리를 바꾼 꼴은 [SearchMatcher.initialVariants]가 따로 본다
   SearchMatcher(String query)
       : latin = isLatinSearch(query),
         _queries = [
-          for (final variant in searchFoldedVariants(query))
+          for (final variant in _primaryVariants(query))
             [for (final unit in _units(variant, spaced: true)) unit.ch],
         ];
+
+  /// 한국어 첫소리를 바꾼 꼴([koreanInitialVariants])로만 견준다. 이 꼴로만 맞은 이름은 검색어 그대로 맞은 이름보다 늘 뒤다.
+  /// 바꿀 꼴이 없으면 [isEmpty]다
+  SearchMatcher.initialVariants(String query)
+      : latin = false,
+        _queries = [
+          for (final variant in koreanInitialVariants(query.replaceAll('"', '')))
+            [for (final unit in _units(foldSearchText(variant), spaced: true)) unit.ch],
+        ];
+
+  /// 견줄 꼴이 없다.
+  bool get isEmpty => _queries.isEmpty;
 
   /// 로마자 검색어인가. 그러면 낱말 첫머리가 아닌 자리는 맞지 않은 것으로 본다.
   final bool latin;

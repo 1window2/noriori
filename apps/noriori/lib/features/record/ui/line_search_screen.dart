@@ -99,11 +99,11 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
             itemBuilder: (context, index) {
               final row = rows[index];
               return ListTile(
-                title: Text(noWidow(row.title)),
-                subtitle: Text(
-                  noWidow(row.serviceId == null
+                title: NoWidowText(row.title),
+                subtitle: NoWidowText(
+                  row.serviceId == null
                       ? row.subtitle
-                      : [context.t.service.kind, if (row.subtitle.isNotEmpty) row.subtitle].join(' · ')),
+                      : [context.t.service.kind, if (row.subtitle.isNotEmpty) row.subtitle].join(' · '),
                 ),
                 // 역 결과(열람 전용 역은 그 자리)는 지도에서 그 역으로 바로 갈 수 있다 (사용자 요청 2026-11-16)
                 trailing: switch (row.fromNode ?? row.focusNode) {

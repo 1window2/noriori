@@ -153,6 +153,14 @@ String? _tail(BuildContext context, SelectorLink link, {required bool gone, bool
 }
 
 /// 열람 전용 역·노선의 끝난 해 꼬리표 `~1968`. 해가 비어 있으면 모르는 해라 역 줄과 같이 `~?`다(`~`만 남기지 않는다).
+/// 분기 줄의 읽기 글. 끝 이름이 없으면 빈 이름을 끼우지 않는다(「오쿠라선,  분기」「branch to 」로 읽히던 것, 13회차)
+String spokenBranchLabel(Translations t, String line, String? next) => next == null || next.isEmpty
+    ? t.session.spokenBranchNoEnd(line: line)
+    : t.session.spokenBranch(line: line, next: next);
+
+/// km를 단위와 함께 읽는 글(「12.3킬로미터」). 역 줄·열람 전용 역 줄·운행 계통 역 줄이 함께 쓴다
+String spokenKm(BuildContext context, num km) => context.t.session.spokenKm(km: km.toStringAsFixed(1));
+
 String _untilYear(BuildContext context, String year) => context.t.session.state.until(year: year.isEmpty ? '?' : year);
 
 /// 폐지 구간의 한 줄. 연도를 모르면 낱말만 적는다.
@@ -326,7 +334,7 @@ class _StopTile extends ConsumerWidget {
     messenger.showSnackBar(
       SnackBar(
         // 임시 운행만 있는 계통은 폐지·운휴가 아니라 그날 임시 열차가 없던 것이다 (사용자 결정 2026-11-19)
-        content: Text(noWidow(line.row.viewOnly
+        content: NoWidowText(line.row.viewOnly
             ? (line.row.noBoarding
                 ? t.whyViewNoBoarding
                 : line.row.staffOnly
@@ -336,7 +344,7 @@ class _StopTile extends ConsumerWidget {
                 ? t.tempNoRun
                 : line.row.state == StopState.suspended
                     ? t.whySuspended
-                    : t.whyClosed)),
+                    : t.whyClosed),
         persist: false,
       ),
     );
@@ -475,7 +483,7 @@ class _StopTile extends ConsumerWidget {
           NetStopDirection(label: 'up') => t.spokenOnlyUp,
           _ => t.spokenOnlyOneWay,
         },
-      if (km != null) t.spokenKm(km: km.toStringAsFixed(1)),
+      if (km != null) spokenKm(context, km),
       status.spoken,
       if (mark != StationMark.none) t.spokenRidden,
       if (saved != null) t.savedAs(line: book.lines[saved] ?? saved),
@@ -488,7 +496,7 @@ class _StopTile extends ConsumerWidget {
     // 이름 오른쪽의 작은 글자들. 이름 첫 줄에 맞춰 조금 내린다
     Widget side(String label, TextStyle? style, {TextAlign? align}) => Padding(
           padding: const EdgeInsets.only(top: 3),
-          child: Text(noWidow(label), textAlign: align, style: style),
+          child: NoWidowText(label, textAlign: align, style: style),
         );
     // 오른쪽 묶음 칸의 글: 「출발·도착」, 몇 역 앞, 상태 꼬리표, km. 그리는 글과 폭을 재는 글이 같은 목록이다
     final away = state.stopsAway(row);
@@ -658,19 +666,19 @@ class _StopTile extends ConsumerWidget {
                         ],
                       ),
                       if (aside != null && !besideName)
-                        Text(noWidow(aside), locale: const Locale('ja'), style: readingStyle),
+                        NoWidowText(aside, locale: const Locale('ja'), style: readingStyle),
                     ],
                   );
                 }),
                 if (saved != null)
-                  Text(
-                    noWidow(t.savedAs(line: book.lines[saved] ?? saved)),
+                  NoWidowText(
+                    t.savedAs(line: book.lines[saved] ?? saved),
                     style: text.bodySmall,
                   ),
                 // 이름까지 바뀐 옛 자리는 역명 바로 아래·환승 목록 위에 「~년 ~로 이전」 (사용자 결정 2026-11-18)
                 if (state.movedNotes[row.node] case final moved?)
-                  Text(
-                    noWidow(t.movedTo(year: moved.year, name: koDirectional(context, moved.name))),
+                  NoWidowText(
+                    t.movedTo(year: moved.year, name: koDirectional(context, moved.name)),
                     style: text.bodySmall?.copyWith(color: tier3 ? tokens.textClosed : tokens.textMuted),
                   ),
                 if (line.laneEnds.isNotEmpty) _LaneEnds(stop: name, ends: line.laneEnds, state: state, lines: book.lines),
@@ -1001,17 +1009,17 @@ class _Transfers extends StatelessWidget {
         if (item.before.isEmpty) continue;
         for (final old in item.before) {
           children.add(
-            Text(
-              noWidow('${_lineName(old.otherLineId)}${_station(context, old)} ${_tail(context, old, gone: true) ?? ''}'),
+            NoWidowText(
+              '${_lineName(old.otherLineId)}${_station(context, old)} ${_tail(context, old, gone: true) ?? ''}',
               style: text.bodySmall?.copyWith(color: tokens.textClosed),
             ),
           );
         }
         // 이관 뒤 폐지되면 선은 3단계이고 글자는 폐선색이다 (DESIGN §8.1)
         children.add(
-          Text(
-            noWidow('${_lineName(item.link.otherLineId)}${_station(context, item.link)} '
-                '${item.gone ? _tail(context, item.link, gone: true, chained: true, suspended: item.suspended) ?? '' : context.t.session.state.since(year: _year(item.link.validFromLo) ?? '?')}'),
+          NoWidowText(
+            '${_lineName(item.link.otherLineId)}${_station(context, item.link)} '
+                '${item.gone ? _tail(context, item.link, gone: true, chained: true, suspended: item.suspended) ?? '' : context.t.session.state.since(year: _year(item.link.validFromLo) ?? '?')}',
             style: text.bodySmall?.copyWith(color: item.gone ? tokens.textClosed : tokens.textMuted),
           ),
         );
@@ -1075,7 +1083,7 @@ class _BranchTile extends ConsumerWidget {
   final TrunkPiece? trunk;
 
   void _say(ScaffoldMessengerState messenger, String message) =>
-      messenger.showSnackBar(SnackBar(content: Text(noWidow(message)), persist: false));
+      messenger.showSnackBar(SnackBar(content: NoWidowText(message), persist: false));
 
   Future<void> _open(BuildContext context, WidgetRef ref, String name) async {
     final t = context.t.session;
@@ -1115,7 +1123,7 @@ class _BranchTile extends ConsumerWidget {
     void onTap() => _open(context, ref, name);
     // 화면에 적는 글을 다 읽는다: 다른 이름 역, 끝난 해·운휴, 이관 앞 노선 (9회차 4차 점검 R4B-17)
     final spoken = [
-      context.t.session.spokenBranch(line: '$name$station', next: arrow ?? ''),
+      spokenBranchLabel(context.t, '$name$station', arrow),
       ?tail,
       for (final old in item.before) '${book.lines[old.otherLineId] ?? ''} ${_tail(context, old, gone: true) ?? ''}'.trim(),
     ].join(', ');
@@ -1194,12 +1202,12 @@ class _BranchTile extends ConsumerWidget {
                           spacing: 10,
                           crossAxisAlignment: WrapCrossAlignment.center,
                           children: [
-                            Text(
-                              noWidow('$name$station'),
+                            NoWidowText(
+                              '$name$station',
                               style: text.bodyMedium?.copyWith(fontSize: 13, color: color),
                             ),
                             if (arrow != null)
-                              Text(noWidow(arrow), style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
+                              NoWidowText(arrow, style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
                           ],
                         ),
                       ),
@@ -1342,8 +1350,8 @@ class _EndTile extends ConsumerWidget {
                   for (final old in line.items.first.before)
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
-                      child: Text(
-                        noWidow('${lineNames[old.otherLineId] ?? old.otherLineId ?? ''}  ${_tail(context, old, gone: true) ?? ''}'),
+                      child: NoWidowText(
+                        '${lineNames[old.otherLineId] ?? old.otherLineId ?? ''}  ${_tail(context, old, gone: true) ?? ''}',
                         style: text.bodyMedium?.copyWith(fontSize: 13, color: tokens.textClosed),
                       ),
                     ),
@@ -1416,10 +1424,21 @@ class _ArchiveTile extends ConsumerWidget {
             : context.t.session.archiveStopNow(name: name, year: stop.closedYear, now: now));
     final km = stop.km;
     final style = closedNameStyle(text, tokens);
-    return InkWell(
-      onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(noWidow(message)), persist: false),
-      ),
+    void onTap() => ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: NoWidowText(message), persist: false),
+        );
+    // 열람 전용 역 줄도 km를 단위와 함께 말로 읽는다(기록 대상 역 줄과 같은 [spokenKm], 13회차)
+    return TapSemantics(
+      container: true,
+      label: [
+        name,
+        ?aside,
+        if (noYear) context.t.session.closedUnknown else context.t.session.spokenClosed(year: stop.closedYear),
+        if (km != null) spokenKm(context, km),
+      ].join(', '),
+      onTap: onTap,
+      child: InkWell(
+      onTap: onTap,
       child: CustomPaint(
         painter: foldPaint(context, line, PlainPainter(
           above: above,
@@ -1469,6 +1488,7 @@ class _ArchiveTile extends ConsumerWidget {
             ),
           ),
         ),
+      ),
       ),
     );
   }
@@ -1739,11 +1759,11 @@ class _NoticeTile extends ConsumerWidget {
                   spacing: 8,
                   children: [
                     // 폐지 띠 「… 지도에 없/음」처럼 마지막 줄에 한 글자만 남지 않게 묶는다 (F4 2026-12-07)
-                    Expanded(child: Text(noWidow(title), style: text.bodySmall?.copyWith(color: colors.title, fontWeight: FontWeight.w700))),
+                    Expanded(child: NoWidowText(title, style: text.bodySmall?.copyWith(color: colors.title, fontWeight: FontWeight.w700))),
                     if (open) Text(t.handOpen, style: text.bodySmall?.copyWith(color: tokens.lineRidden)),
                   ],
                 ),
-                if (body != null) Text(noWidow(body), style: text.bodySmall?.copyWith(color: colors.body)),
+                if (body != null) NoWidowText(body, style: text.bodySmall?.copyWith(color: colors.body)),
               ],
             ),
           ),

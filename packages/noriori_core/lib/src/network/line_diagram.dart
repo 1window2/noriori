@@ -51,6 +51,7 @@ final class DiagramSection {
     this.endYear,
     this.held = true,
     this.counted = true,
+    this.normal = true,
   });
 
   final String routeId;
@@ -79,6 +80,10 @@ final class DiagramSection {
   /// 이 노선의 진행률·가로 띠에 드는 구간이다. 승계 켬에서 뒤 노선이 이어받은 구간(足尾線 桐生–間藤 → わたらせ渓谷線)은
   /// 노선별 집계(scoreTable)처럼 뒤 노선 것이라 들지 않는다. 구간은 그대로 그리고 고칠 수 있다 (10-2회차 D2)
   final bool counted;
+
+  /// 이 노선이 가진 단위 가운데 분모에 드는 것(normal)이 있다. 별선·단락선(extra)이나 분모 밖(outside)만 있는 구간
+  /// (山手線 駒込–田端信号場 1.6 km 등)은 남은 구간·곧 완주에 들지 않는다 (DESIGN §3.1, 13회차)
+  final bool normal;
 
   /// 집계 단위가 없는 구간은 고칠 수 없다.
   bool get editable => units.isNotEmpty;
@@ -145,6 +150,7 @@ LineDiagram lineDiagram(
       final liveUnits = <int>{};
       var held = false;
       var counted = false;
+      var normal = false;
       // 이설된 칸은 지금 선로로 판단한다. 옛 선로만 탔으면 지금 선로는 안 탄 것이다
       final live = cell.where((edge) => !const {LifeState.closed, LifeState.before}.contains(network.lifeOn(edge, day)));
       for (final edge in cell) {
@@ -158,6 +164,7 @@ LineDiagram lineDiagram(
           continue;
         }
         counted = true;
+        normal = normal || unit.normal;
         routeUnits[unit.n] = unit;
         seen[unit.n] = unit;
         if (!live.contains(edge)) continue;
@@ -181,6 +188,7 @@ LineDiagram lineDiagram(
         endYear: live.isEmpty ? _endYear(network, lineId, cell) : null,
         held: held,
         counted: counted || units.isEmpty,
+        normal: normal,
       ));
     }
     Score of(Iterable<NetUnit> units, ScoreBasis basis) =>
@@ -498,6 +506,7 @@ List<DiagramSection> joinSections(Iterable<DiagramSection> sections) {
       endYear: tail.endYear == section.endYear ? tail.endYear : null,
       held: tail.held || section.held,
       counted: tail.counted || section.counted,
+      normal: tail.normal || section.normal,
     );
   }
   return joined;

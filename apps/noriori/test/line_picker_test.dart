@@ -43,7 +43,7 @@ final _network = Network(
 
 const _names = {'a': '현행선', 'c': '일부폐지선', 'd': '폐선선'};
 
-Future<(List<String>, List<String>)> _pump(WidgetTester tester, {Offset at = const Offset(160, 200)}) async {
+Future<(List<String>, List<String>)> _pump(WidgetTester tester, {Offset at = const Offset(160, 200), String? title}) async {
   tester.view.physicalSize = const Size(360, 640);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
@@ -60,6 +60,7 @@ Future<(List<String>, List<String>)> _pump(WidgetTester tester, {Offset at = con
             names: _names,
             onPick: picked.add,
             onInfo: info.add,
+            title: title,
           ),
         ),
       ),
@@ -127,5 +128,32 @@ void main() {
     rect = tester.getRect(card);
     expect(rect.bottom, lessThan(600));
     expect(rect.right, lessThanOrEqualTo(360 - 16));
+  });
+
+  testWidgets('통합 노드로 연 팝업만 맨 위에 역 이름을 달고 팝업 읽기 글에도 역 이름이 든다', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester, title: '新宿');
+    final name = find.text('新宿');
+    expect(name, findsOneWidget);
+    expect(tester.widget<Text>(name).style?.fontSize, Theme.of(tester.element(name)).textTheme.titleSmall?.fontSize);
+    // 역 이름은 노선 줄보다 위다
+    expect(tester.getTopLeft(name).dy, lessThan(tester.getTopLeft(find.text('현행선')).dy));
+    expect(find.bySemanticsLabel('新宿 · 이 역을 지나는 노선'), findsOneWidget);
+    expect(find.bySemanticsLabel('이 자리를 지나는 노선'), findsNothing);
+
+    await _pump(tester);
+    expect(find.text('新宿'), findsNothing);
+    expect(find.bySemanticsLabel('이 자리를 지나는 노선'), findsOneWidget);
+    handle.dispose();
+  });
+
+  testWidgets('정보 단추는 「노선 이름 노선 상세」로 읽는다', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+    for (final name in _names.values) {
+      expect(find.byTooltip('$name 노선 상세'), findsOneWidget, reason: name);
+    }
+    expect(find.byTooltip('노선 상세'), findsNothing);
+    handle.dispose();
   });
 }

@@ -97,4 +97,42 @@ void main() {
       expect(foldedHasPunctuation(foldSearchText('Nishi')), isFalse);
     });
   });
+
+  // 13회차: 한국어 음차의 낱말 첫소리 예사소리·거센소리(다치카와/타치카와)
+  group('한국어 첫소리 바꾼 꼴', () {
+    test('2음절 이상이면 낱말 첫 음절의 ㄱ↔ㅋ·ㄷ↔ㅌ·ㅂ↔ㅍ·ㅈ↔ㅊ을 바꾼다', () {
+      expect(koreanInitialVariants('다치카와키타'), ['타치카와키타']);
+      expect(koreanInitialVariants('타치카와키타'), ['다치카와키타']);
+      expect(koreanInitialVariants('가가와'), ['카가와']);
+      expect(koreanInitialVariants('카가와'), ['가가와']);
+      expect(koreanInitialVariants('부산'), ['푸산']);
+      expect(koreanInitialVariants('지바'), ['치바']);
+    });
+
+    test('빈칸 뒤 낱말 첫 음절도 바꾸고 조합을 모두 만든다', () {
+      expect(koreanInitialVariants('다치카와 기타'), unorderedEquals(['타치카와 기타', '다치카와 키타', '타치카와 키타']));
+    });
+
+    test('1음절 검색어와 낱말 가운데 음절, 짝이 없는 첫소리는 바꾸지 않는다', () {
+      expect(koreanInitialVariants('가'), isEmpty);
+      expect(koreanInitialVariants('역'), isEmpty);
+      // 치(ㅊ)·카(ㅋ)는 낱말 가운데라 그대로다
+      expect(koreanInitialVariants('다치카와').single, '타치카와');
+      expect(koreanInitialVariants('신주쿠'), isEmpty);
+      expect(koreanInitialVariants('Tachikawa'), isEmpty);
+      expect(koreanInitialVariants('立川'), isEmpty);
+    });
+
+    test('FTS 검색어와 접은 꼴에는 바꾼 꼴이 뒤에 붙고, 검색어 그대로의 견주기에는 들지 않는다', () {
+      expect(searchFoldedVariants('다치카와키타'), [foldSearchText('다치카와키타'), foldSearchText('타치카와키타')]);
+      expect(searchQuery('다치카와키타'), '"${foldSearchText('다치카와키타')}" OR "${foldSearchText('타치카와키타')}"');
+      expect(searchQuery('가'), '"${foldSearchText('가')}"');
+      expect(SearchMatcher('다치카와키타').matches('타치카와키타'), isFalse);
+      final initials = SearchMatcher.initialVariants('다치카와키타');
+      expect(initials.isEmpty, isFalse);
+      expect(initials.match('타치카와키타')?.exact, isTrue);
+      expect(initials.matches('다치카와키타'), isFalse);
+      expect(SearchMatcher.initialVariants('신주쿠').isEmpty, isTrue);
+    });
+  });
 }

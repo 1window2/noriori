@@ -168,9 +168,13 @@ class TripDetailScreen extends ConsumerWidget {
           ),
           const Divider(height: 1),
           for (final ride in rides) ...[
-            InkWell(
-              onTap: () => context.push('/record/${ride.rideId.value}'),
-              child: RideTile(ride: ride),
+            Semantics(
+              container: true,
+              button: true,
+              child: InkWell(
+                onTap: () => context.push('/record/${ride.rideId.value}'),
+                child: RideTile(ride: ride),
+              ),
             ),
             const Divider(height: 1),
           ],

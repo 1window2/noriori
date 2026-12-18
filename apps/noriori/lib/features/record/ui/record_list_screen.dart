@@ -115,7 +115,11 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
                 separatorBuilder: (context, index) => const Divider(height: 1),
                 itemBuilder: (context, index) {
                   final ride = list[index];
-                  final tile = InkWell(
+                  // 화면 읽기에 누를 수 있는 줄(버튼)로 읽힌다. 고르기 칸·길게 누르기 동작은 그대로 남긴다 (13회차 재검증)
+                  final tile = Semantics(
+                    container: true,
+                    button: true,
+                    child: InkWell(
                     onTap: picking
                         ? () => _flip(ride.rideId)
                         : () => context.push('/record/${ride.rideId.value}'),
@@ -130,6 +134,7 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
                         Expanded(child: RideTile(ride: ride)),
                       ],
                     ),
+                  ),
                   );
                   if (picking) return tile;
                   return Dismissible(
