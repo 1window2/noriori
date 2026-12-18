@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import 'text_rules.dart';
 
 /// 작은 전환 단추. 선택은 먹색이다.
 class PillToggle<T> extends StatelessWidget {
@@ -347,49 +348,84 @@ class UnderlineTabs<T> extends StatelessWidget {
   final T selected;
   final ValueChanged<T> onChanged;
 
+  /// 좌우 여백
+  static const side = 16.0;
+
+  /// 탭 글 양옆 여유를 합친 폭
+  static const gap = 12.0;
+
+  /// 탭 하나를 누르는 높이의 하한
+  static const minHeight = 48.0;
+
+  TextStyle? _style(BuildContext context, {required bool selected}) {
+    final tokens = context.tokens;
+    return Theme.of(context).textTheme.bodyLarge?.copyWith(
+          fontSize: 15,
+          fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+          color: selected ? tokens.text : tokens.textMuted,
+        );
+  }
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final text = Theme.of(context).textTheme;
+    // 폭은 선택된 꼴(굵게)로 잰다. 고를 때마다 칸이 출렁이지 않는다. 굵은 텍스트 설정도 textWidth가 반영한다
+    final measureStyle = DefaultTextStyle.of(context).style.merge(_style(context, selected: true));
+    final widths = [for (final value in values) textWidth(context, label(value), measureStyle).ceilToDouble()];
     return DecoratedBox(
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tokens.hairline))),
-      child: Padding(
-        padding: const EdgeInsets.only(left: 24),
-        // 글자를 키우거나 말이 길면 옆으로 넘긴다
-        child: SingleChildScrollView(
+      // 칸 나누기 (13회차 실기기: 탭이 왼쪽에 몰려 오른쪽이 비었다)
+      // 1. 가장 긴 탭이 균등 칸에 들어가면 폭을 똑같이 나눈다. 2. 아니면 글 폭에 비례해 나눈다(스크롤 없음).
+      // 3. 글 폭 합이 화면을 넘을 때만 옆으로 넘긴다
+      child: LayoutBuilder(builder: (context, box) {
+        final inner = box.maxWidth - side * 2;
+        final longest = widths.fold(0.0, (a, b) => a > b ? a : b);
+        final total = widths.fold(0.0, (a, b) => a + b) + gap * values.length;
+        if (box.maxWidth.isFinite && longest <= inner / values.length - gap) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: side),
+            child: Row(children: [for (final value in values) Expanded(child: _tab(context, value))]),
+          );
+        }
+        if (box.maxWidth.isFinite && total <= inner) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: side),
+            child: Row(children: [
+              for (final (i, value) in values.indexed) Expanded(flex: ((widths[i] + gap) * 10).round(), child: _tab(context, value)),
+            ]),
+          );
+        }
+        return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          child: Row(
-          spacing: 20,
-          children: [
-            for (final value in values)
-              Semantics(
-                button: true,
-                selected: value == selected,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onChanged(value),
-                  child: Container(
-                    padding: const EdgeInsets.only(top: 14, bottom: 12),
-                    decoration: BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(
-                          width: 2,
-                          color: value == selected ? tokens.text : Colors.transparent,
-                        ),
-                      ),
-                    ),
-                    child: Text(
-                      label(value),
-                      style: text.bodyLarge?.copyWith(
-                        fontSize: 15,
-                        fontWeight: value == selected ? FontWeight.w700 : FontWeight.w400,
-                        color: value == selected ? tokens.text : tokens.textMuted,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
+          padding: const EdgeInsets.symmetric(horizontal: side),
+          child: Row(children: [for (final value in values) _tab(context, value)]),
+        );
+      }),
+    );
+  }
+
+  Widget _tab(BuildContext context, T value) {
+    final tokens = context.tokens;
+    final on = value == selected;
+    return Semantics(
+      button: true,
+      selected: on,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onChanged(value),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: minHeight),
+          alignment: Alignment.center,
+          padding: const EdgeInsets.fromLTRB(gap / 2, 14, gap / 2, 12),
+          decoration: BoxDecoration(
+            border: Border(bottom: BorderSide(width: 2, color: on ? tokens.text : Colors.transparent)),
+          ),
+          child: Text(
+            label(value),
+            maxLines: 1,
+            softWrap: false,
+            textAlign: TextAlign.center,
+            style: _style(context, selected: on),
           ),
         ),
       ),

@@ -148,10 +148,15 @@ String parenText(String inner, String? languageCode) => inner.isEmpty
         _ => '($inner)',
       };
 
+/// 화면에 그려질 글꼴. 굵은 텍스트 접근성 설정(iOS 「볼드체 텍스트」)이 켜져 있으면 [Text]처럼 굵게 바꾼다.
+/// 재는 글꼴이 그리는 글꼴보다 가늘면 잰 폭이 모자라 끝 글자가 잘렸다(「443.8 k…」, 13회차 실기기)
+TextStyle? drawnStyle(BuildContext context, TextStyle? style) =>
+    MediaQuery.boldTextOf(context) ? (style ?? const TextStyle()).merge(const TextStyle(fontWeight: FontWeight.bold)) : style;
+
 /// 화면과 같은 글꼴·배율로 잰 한 줄 글의 폭
 double textWidth(BuildContext context, String text, TextStyle? style) {
   final painter = TextPainter(
-    text: TextSpan(text: text, style: style),
+    text: TextSpan(text: text, style: drawnStyle(context, style)),
     textDirection: TextDirection.ltr,
     textScaler: MediaQuery.textScalerOf(context),
     // 글자 언어를 넣어야 화면과 같은 글꼴로 잰다

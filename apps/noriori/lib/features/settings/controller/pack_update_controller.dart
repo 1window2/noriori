@@ -101,8 +101,11 @@ class PackUpdateController extends Notifier<PackStep> {
     if (state is PackChecking || state is PackDownloading || state is PackVerifying) return;
     state = const PackChecking();
     final alive = ref.keepAlive();
+    // read로 꺼내면 autoDispose가 다음 틀에 내려받기를 버려 HttpClient를 닫는다(「Bad state: Client is closed」, 13회차 실기기).
+    // 일이 끝날 때까지 구독을 쥐고 있다가 finally에서 놓아 fetcher.close가 그때 불리게 한다
+    final sub = ref.listen(packDownloaderProvider, (_, _) {});
     try {
-      final result = await ref.read(packDownloaderProvider).check(currentEdition: ref.read(editionProvider));
+      final result = await sub.read().check(currentEdition: ref.read(editionProvider));
       state = switch (result) {
         PackUpToDate() => const PackCurrent(),
         PackAvailable() => PackOffer(result),
@@ -117,6 +120,7 @@ class PackUpdateController extends Notifier<PackStep> {
       logFailure('데이터 확인 실패', error);
       state = PackStopped(PackStopReason.checkFailed, detail: '$error');
     } finally {
+      sub.close();
       alive.close();
     }
   }
@@ -126,13 +130,15 @@ class PackUpdateController extends Notifier<PackStep> {
     final ready = state;
     if (ready is! PackOffer) return;
     final alive = ref.keepAlive();
-    final pack = ref.read(packDownloaderProvider);
-    _running = pack;
-    final total = ready.offer.totalBytes;
-    state = PackDownloading(received: 0, total: total);
+    // [check]와 같다. 다 받을 때까지 구독을 쥐어 HttpClient가 중간에 닫히지 않게 한다
+    final sub = ref.listen(packDownloaderProvider, (_, _) {});
     var shownAt = DateTime.fromMillisecondsSinceEpoch(0);
     var shownPercent = 0;
     try {
+      final pack = sub.read();
+      _running = pack;
+      final total = ready.offer.totalBytes;
+      state = PackDownloading(received: 0, total: total);
       final result = await pack.download(
         ready.offer,
         onProgress: (received, total) {
@@ -161,6 +167,7 @@ class PackUpdateController extends Notifier<PackStep> {
       if (ref.mounted) state = PackStopped(PackStopReason.failed, detail: '$error');
     } finally {
       _running = null;
+      sub.close();
       alive.close();
     }
   }

@@ -150,11 +150,37 @@ class _Map extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) => MapHomeScreen(
-        notice: const NewsGate(child: BackupNoticeBar()),
-        sheet: const ContinueSheet(),
-        sheetHeight: continueSheetHeight,
-        onFeature: (feature) => _open(context, ref, feature),
+  Widget build(BuildContext context, WidgetRef ref) => _MapWithSheet(onFeature: (feature) => _open(context, ref, feature));
+}
+
+/// 이어서 타기 패널이 잰 접힌 높이를 지도에 넘긴다. 카메라 여백·범례·축척·출처가 실제 패널 높이를 따라간다 (13회차 실기기)
+class _MapWithSheet extends StatefulWidget {
+  const _MapWithSheet({required this.onFeature});
+
+  final void Function(MapFeature feature) onFeature;
+
+  @override
+  State<_MapWithSheet> createState() => _MapWithSheetState();
+}
+
+class _MapWithSheetState extends State<_MapWithSheet> {
+  final _sheetHeight = ValueNotifier<double>(continueSheetHeight);
+
+  @override
+  void dispose() {
+    _sheetHeight.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<double>(
+        valueListenable: _sheetHeight,
+        builder: (context, height, _) => MapHomeScreen(
+          notice: const NewsGate(child: BackupNoticeBar()),
+          sheet: ContinueSheet(height: _sheetHeight),
+          sheetHeight: height,
+          onFeature: widget.onFeature,
+        ),
       );
 }
 

@@ -1074,7 +1074,7 @@ class _Translations$record$view$en implements Translations$record$view$ko {
 	// Translations
 	@override String get lines => 'Lines';
 	@override String get rides => 'Rides';
-	@override String get visits => 'Station visits';
+	@override String get visits => 'Stations';
 	@override String get trips => 'Trips';
 }
 
@@ -1436,7 +1436,7 @@ extension on TranslationsEn {
 			'record.km' => ({required Object km}) => '${km} km',
 			'record.view.lines' => 'Lines',
 			'record.view.rides' => 'Rides',
-			'record.view.visits' => 'Station visits',
+			'record.view.visits' => 'Stations',
 			'record.view.trips' => 'Trips',
 			'record.era.current' => 'Current',
 			'record.era.closed' => 'Closed',

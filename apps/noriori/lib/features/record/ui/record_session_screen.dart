@@ -253,7 +253,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     // 한 줄 글의 폭과 높이. 문단 객체는 잰 뒤 바로 돌려준다
     Size sizeOf(String value, TextStyle? style) {
       final painter = TextPainter(
-        text: TextSpan(text: value, style: style),
+        text: TextSpan(text: value, style: drawnStyle(context, style)),
         textDirection: TextDirection.ltr,
         textScaler: scaler,
         // 글자 언어를 넣어야 화면과 같은 글꼴로 잰다. 없으면 일본어 한자가 좁은 대체 글꼴로 재져 칩이 안 내려가고 「JR東…」로 잘렸다 (기기 순회 2026-11-26)
@@ -310,6 +310,8 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
       },
       child: Scaffold(
         appBar: AppBar(
+          // iOS는 기본이 가운데 정렬이라 큰 글자 두 줄 머리글이 가운데로 몰렸다. 늘 왼쪽이다 (13회차 실기기)
+          centerTitle: false,
           // 찾는 동안은 입력 칸이 뒤로 단추에 붙지 않게 띄운다 (10-2회차 B6)
           titleSpacing: query != null ? 8 : 0,
           toolbarHeight: toolbarHeight,
@@ -346,10 +348,12 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
                       final kmWidth = textWidth(context, metaKm, DefaultTextStyle.of(context).style.merge(text.bodySmall)).ceilToDouble() + 1;
                       // km조차 다 들어가지 않을 만큼 좁으면 전처럼 회사·km 줄을 통째로 흘린다
                       if (kmWidth > box.maxWidth) return MarqueeText(metaText, style: text.bodySmall, group: _marquee);
+                      // km는 잰 폭으로 자르지 않고 제 폭대로 둔다. 남는 폭에서 회사 이름만 흐른다.
+                      // 잰 폭 칸(SizedBox)은 굵은 텍스트·글꼴 대체로 그린 글이 몇 px 넓으면 「km」를 잘랐다 (13회차 실기기)
                       return Row(
                         children: [
                           if (metaOperator != null) Flexible(child: MarqueeText(metaOperator, style: text.bodySmall, group: _marquee)),
-                          SizedBox(width: kmWidth, child: Text(metaKm, maxLines: 1, softWrap: false, style: text.bodySmall)),
+                          Text(metaKm, maxLines: 1, softWrap: false, style: text.bodySmall),
                         ],
                       );
                     }),

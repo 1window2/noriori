@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import 'text_rules.dart';
+
 /// 한 머리글 안의 흘림 글들이 같은 박자로 돌게 묶는다. 짧게 흐르는 글은 가장 긴 글이 끝날 때까지 끝에서 기다린다
 class MarqueeGroup {
   final _spans = <Object, Duration>{};
@@ -83,7 +85,8 @@ class _MarqueeTextState extends State<MarqueeText> with SingleTickerProviderStat
     return LayoutBuilder(
       builder: (context, box) {
         final painter = TextPainter(
-          text: TextSpan(text: widget.text, style: style),
+          // 굵은 텍스트 설정이면 그리는 글처럼 굵게 잰다
+          text: TextSpan(text: widget.text, style: drawnStyle(context, style)),
           textDirection: Directionality.of(context),
           textScaler: MediaQuery.textScalerOf(context),
           locale: Localizations.maybeLocaleOf(context),

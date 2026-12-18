@@ -1031,20 +1031,22 @@ void main() {
     addTearDown(tester.view.reset);
     final container = ProviderContainer(
       overrides: [
+        // 끌어 올려 펼치는 것은 기록이 셋 이상일 때다(적으면 고정 패널, 13회차 실기기)
         continueRowsProvider.overrideWith(
           (ref) async => [
-            const LineRow(
-              line: BrowseLine(
-                lineId: 'l',
-                score: Score(numMeters: 1000, denMeters: 4000, numUnits: 1, denUnits: 2),
+            for (final id in const ['l', 'm', 'n'])
+              LineRow(
+                line: BrowseLine(
+                  lineId: id,
+                  score: const Score(numMeters: 1000, denMeters: 4000, numUnits: 1, denUnits: 2),
+                ),
+                strip: const LineStrip(totalMeters: 4000, segments: [StripSegment(0, 1000)]),
+                startName: id == 'l' ? '처음역' : '다른역',
               ),
-              strip: LineStrip(totalMeters: 4000, segments: [StripSegment(0, 1000)]),
-              startName: '처음역',
-            ),
           ],
         ),
         nameBookProvider.overrideWithValue(
-          const NameBook(lines: {'l': '시험선'}, routes: {}, operators: {}),
+          const NameBook(lines: {'l': '시험선', 'm': '둘째선', 'n': '셋째선'}, routes: {}, operators: {}),
         ),
       ],
     );
@@ -1063,7 +1065,7 @@ void main() {
     expect(find.byType(LineTile), findsNothing);
     await tester.drag(find.text('이어서 타기'), const Offset(0, -500));
     await tester.pumpAndSettle();
-    expect(find.byType(LineTile), findsOneWidget);
+    expect(find.byType(LineTile), findsNWidgets(3));
     expect(find.text('처음역'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
     container.dispose();
