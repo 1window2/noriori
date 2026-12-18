@@ -1,9 +1,12 @@
 import 'dart:convert';
 
+import 'package:flutter/painting.dart' show Color;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/theme/tokens.dart';
 import 'package:noriori/features/map/map_style.dart';
 import 'package:noriori_core/noriori_core.dart' show MarkPaint, StationMark, StationPaints;
+
+String _hex(Color color) => '#${(color.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
 
 /// 환승역의 통합 노드·승강장 노드·연결선 (DESIGN §7.5).
 void main() {
@@ -14,30 +17,47 @@ void main() {
   ];
   int indexOf(String id) => layers.indexWhere((layer) => layer['id'] == id);
 
-  test('연결선은 선로 위·역 점 아래에 굵기 1로 그리고 승강장 노드와 함께 많이 확대한 뒤부터 보인다 (13회차 핫픽스)', () {
-    // 선로(현행·폐선·탄 선) 모두보다 위
-    for (final id in [railLayer, railClosedLayer, railSoloLayer, riddenClosedLayer, riddenOtherLayer, riddenJrLayer]) {
-      expect(indexOf(spokeLayer), greaterThan(indexOf(id)), reason: id);
+  test('연결선은 바탕색 테두리 위 글자색 실선으로 선로 위·역 점 아래에 그리고 많이 확대한 뒤부터 보인다 (13회차 핫픽스)', () {
+    expect(transferLayers, containsAllInOrder([spokeCasingLayer, spokeLayer]));
+    for (final osmTiles in [null, 'rail-osm.pmtiles']) {
+      final ids = [
+        for (final layer in (jsonDecode(railStyle(tiles: 'rail.pmtiles', osmTiles: osmTiles, tokens: AppTokens.light)) as Map)['layers'] as List)
+          (layer as Map)['id'] as String,
+      ];
+      final casing = ids.indexOf(spokeCasingLayer);
+      final spoke = ids.indexOf(spokeLayer);
+      expect(casing, greaterThanOrEqualTo(0), reason: '$osmTiles');
+      expect(spoke, casing + 1, reason: '$osmTiles');
+      // 선로(현행·폐선·탄 선, rail·rail-osm) 모두보다 위
+      final rails = [railLayer, railClosedLayer, railSoloLayer, riddenClosedLayer, riddenOtherLayer, riddenJrLayer];
+      for (final id in [...rails, if (osmTiles != null) for (final r in rails) '$r$osmSuffix']) {
+        expect(ids.indexOf(id), greaterThanOrEqualTo(0), reason: id);
+        expect(casing, greaterThan(ids.indexOf(id)), reason: '$id $osmTiles');
+      }
+      // 역 점·승강장 점·통합 노드보다 아래
+      for (final id in [stationLayer, stationClosedLayer, platformLayer, hubNodeLayer, if (osmTiles != null) '$stationLayer$osmSuffix']) {
+        expect(spoke, lessThan(ids.indexOf(id)), reason: '$id $osmTiles');
+      }
     }
-    // 역 점·승강장 점·통합 노드보다 아래
-    for (final id in [stationLayer, stationClosedLayer, platformLayer, hubNodeLayer]) {
-      expect(indexOf(spokeLayer), lessThan(indexOf(id)), reason: id);
+    for (final id in [spokeCasingLayer, spokeLayer, platformLayer]) {
+      expect(layers[indexOf(id)]['minzoom'], platformMinZoom, reason: id);
     }
-    expect((layers[indexOf(spokeLayer)]['paint'] as Map)['line-width'], 1);
-    for (final id in [spokeLayer, platformLayer]) {
-      expect(layers[indexOf(id)]['minzoom'], platformMinZoom);
+    const opacity = ['case', ['==', ['get', 'closed'], 1], 0.6, 1];
+    for (final tokens in [AppTokens.light, AppTokens.dark]) {
+      final themed = {
+        for (final layer in (jsonDecode(railStyle(tiles: 'rail.pmtiles', tokens: tokens)) as Map)['layers'] as List)
+          (layer as Map)['id']: layer as Map<String, Object?>,
+      };
+      for (final (id, color, width) in [(spokeCasingLayer, tokens.surface, 2), (spokeLayer, tokens.text, 1)]) {
+        final layer = themed[id]!;
+        expect(layer['source-layer'], 'spoke', reason: id);
+        expect((layer['layout'] as Map)['line-cap'], 'round', reason: id);
+        final paint = layer['paint'] as Map;
+        expect(paint['line-color'], _hex(color), reason: id);
+        expect(paint['line-width'], width, reason: id);
+        expect(paint['line-opacity'], equals(opacity), reason: id);
+      }
     }
-  });
-
-  test('OSM 선로가 있어도 연결선은 두 파일의 선로 위·역 점 아래다', () {
-    final osm = [
-      for (final layer in (jsonDecode(railStyle(tiles: 'rail.pmtiles', osmTiles: 'rail-osm.pmtiles', tokens: AppTokens.light)) as Map)['layers'] as List)
-        (layer as Map)['id'],
-    ];
-    expect(osm.indexOf(spokeLayer), greaterThan(osm.indexOf('$railLayer$osmSuffix')));
-    expect(osm.indexOf(spokeLayer), greaterThan(osm.indexOf('$riddenJrLayer$osmSuffix')));
-    expect(osm.indexOf(spokeLayer), lessThan(osm.indexOf(stationLayer)));
-    expect(osm.indexOf(spokeLayer), lessThan(osm.indexOf('$stationLayer$osmSuffix')));
   });
 
   test('폐선 섞인 환승역의 두 벌(sc): 폐선을 켜거나 연도를 보면 a, 끄면 o만 남긴다 (13회차 핫픽스)', () {

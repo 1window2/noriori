@@ -86,7 +86,7 @@ List<Object> yearFilter(int year) => [
 
 /// 환승역 배치(통합 노드·승강장·연결선)와 간접 환승 선의 층. 역 점과 같이 폐선을 끄면 끝난 것을 지우고,
 /// 옛 철도망을 보면 그해에 있던 것만 남긴다 (사용자 지시 2026-11-16)
-const transferLayers = [spokeLayer, walkLayer, platformLayer, hubNodeLayer, hubNameLayer];
+const transferLayers = [spokeCasingLayer, spokeLayer, walkLayer, platformLayer, hubNodeLayer, hubNameLayer];
 
 /// 지금 승강장과 폐선 승강장이 섞인 환승역의 두 벌(타일 속성 `sc`, DESIGN §7.5). `a`는 모든 승강장의 무게중심에 선 통합 노드·연결선·간접 환승선(폐선을 켠 화면과 연도 보기),
 /// `o`는 지금 승강장만으로 다시 잰 것(폐선을 끈 화면)이다. 섞이지 않은 환승역은 `sc`가 없어 어느 화면에서나 보인다.
@@ -310,6 +310,9 @@ List<Object> _hubRadius(num r9, num r14) => [
 const noneFilter = ['==', ['get', 'closed'], -1];
 const platformLayer = 'platform';
 const spokeLayer = 'spoke';
+
+/// 연결선 바로 아래 얇은 바탕색 테두리. 연결선과 같은 필터를 받는다 ([transferLayers])
+const spokeCasingLayer = 'spoke-casing';
 const walkLayer = 'walk';
 const platformMinZoom = 13.0;
 
@@ -727,22 +730,24 @@ Map<String, Object> _stationNameLayer(String source, String id, double minzoom, 
           },
         };
 
-/// 연결선은 선로보다 가늘고 반투명하며 선로 위, 역 점 아래에 그린다. 선로 아래에 두면 굵은 탄 선에 묻혀 통합 노드와 승강장이 끊겨 보였다.
-/// 굵기는 그대로 1이다. 기록과 무관한 표시다 (§7.5)
+/// 연결선은 선로 위, 역 점 아래에 굵기 1의 글자색(`text`) 실선으로 그리고, 바로 아래에 굵기 2의 바탕색(`surface`) 테두리를 깐다.
+/// 라이트·다크 모두 선로와 지도 바탕 어디에서나 또렷하고, 주황 점선인 간접 환승선과 갈린다. 폐선 연결선은 둘 다 불투명도 0.6이다.
+/// 선로 아래에 두면 굵은 탄 선에 묻혀 통합 노드와 승강장이 끊겨 보였다. 기록과 무관한 표시다 (§7.5)
 List<Map<String, Object>> _spokes(AppTokens tokens) => [
-      {
-        'id': spokeLayer,
-        'type': 'line',
-        'source': 'rail',
-        'source-layer': 'spoke',
-        'minzoom': platformMinZoom,
-        'layout': {'line-cap': 'round'},
-        'paint': {
-          'line-color': _hex(tokens.textMuted),
-          'line-width': 1,
-          'line-opacity': ['case', ['==', ['get', 'closed'], 1], 0.2, 0.45],
+      for (final (id, color, width) in [(spokeCasingLayer, tokens.surface, 2), (spokeLayer, tokens.text, 1)])
+        {
+          'id': id,
+          'type': 'line',
+          'source': 'rail',
+          'source-layer': 'spoke',
+          'minzoom': platformMinZoom,
+          'layout': {'line-cap': 'round'},
+          'paint': {
+            'line-color': _hex(color),
+            'line-width': width,
+            'line-opacity': ['case', ['==', ['get', 'closed'], 1], 0.6, 1],
+          },
         },
-      },
     ];
 
 /// 간접 환승(徒歩連絡) 연결선. 서로 다른 역 점 사이를 주황 점선으로 잇는다 (§7.5, 사용자 결정 2026-11-08).
