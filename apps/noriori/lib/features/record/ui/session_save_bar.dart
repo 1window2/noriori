@@ -16,6 +16,7 @@ import 'complete_card.dart';
 import 'ride_ticket.dart';
 import 'session_date.dart' show showUnridable;
 import 'session_lines.dart' show handDate;
+import '../../../app/widgets/notice_snack.dart';
 
 /// 이설 질문의 답. 바깥을 눌러 닫으면 답이 아니라 취소다.
 final class _RelocationAnswer {
@@ -116,7 +117,7 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
       case SaveUnridable():
         await showUnridable(context, t.session.unridableSave);
       case SaveFailed():
-        messenger.showSnackBar(SnackBar(content: Text(t.session.noPath)));
+        showNotice(messenger, t.session.noPath);
       default:
     }
   }

@@ -16,6 +16,7 @@ import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
 import 'session_date.dart';
 import 'session_lines.dart' show closedNote;
+import '../../../app/widgets/notice_snack.dart';
 
 /// 시트를 닫고 그 노선의 역 선택기를 연다.
 Future<void> _record(
@@ -118,9 +119,7 @@ class StationSheet extends ConsumerWidget {
             value: visits.isNotEmpty || alighted,
             onChanged: (_) {
               if (visits.isNotEmpty || !alighted) return unawaited(_toggleVisit(context, ref, visits));
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(context.t.lineDetail.visitByRide), persist: false),
-              );
+              showNotice(ScaffoldMessenger.of(context), context.t.lineDetail.visitByRide);
             },
           ),
         ],

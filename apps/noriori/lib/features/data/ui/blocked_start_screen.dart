@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
+import '../../../app/widgets/notice_snack.dart';
 
 enum _Blocked { update, retry, noSpace, restoreOnly }
 
@@ -118,7 +119,7 @@ class _RescueButtonState extends State<_RescueButton> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-    messenger.showSnackBar(SnackBar(content: Text(message)));
+    showNotice(messenger, message);
   }
 
   @override

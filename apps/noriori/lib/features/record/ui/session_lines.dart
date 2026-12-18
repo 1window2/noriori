@@ -17,6 +17,7 @@ import 'fold_view.dart';
 import 'one_way_bubble.dart';
 import 'session_painters.dart';
 import 'switchback_mark.dart';
+import '../../../app/widgets/notice_snack.dart';
 
 /// 줄기 칸의 색. 칠하기는 고른 구간, 이미 탄 구간, 영업 상태 순이다.
 class TrunkStyle {
@@ -329,24 +330,21 @@ class _StopTile extends ConsumerWidget {
   /// 고를 수 없는 역을 누르면 이유를 알린다 (10-30 승인 목업).
   void _whyNot(BuildContext context, RecordSessionState state) {
     final t = context.t.session;
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        // 임시 운행만 있는 계통은 폐지·운휴가 아니라 그날 임시 열차가 없던 것이다 (사용자 결정 2026-11-19)
-        content: NoWidowText(line.row.viewOnly
-            ? (line.row.noBoarding
-                ? t.whyViewNoBoarding
-                : line.row.staffOnly
-                    ? t.whyViewStaff
-                    : t.whyViewSignal)
-            : state.isTemporary
-                ? t.tempNoRun
-                : line.row.state == StopState.suspended
-                    ? t.whySuspended
-                    : t.whyClosed),
-        persist: false,
-      ),
+    showNotice(
+      ScaffoldMessenger.of(context),
+      // 임시 운행만 있는 계통은 폐지·운휴가 아니라 그날 임시 열차가 없던 것이다 (사용자 결정 2026-11-19)
+      line.row.viewOnly
+          ? (line.row.noBoarding
+              ? t.whyViewNoBoarding
+              : line.row.staffOnly
+                  ? t.whyViewStaff
+                  : t.whyViewSignal)
+          : state.isTemporary
+              ? t.tempNoRun
+              : line.row.state == StopState.suspended
+                  ? t.whySuspended
+                  : t.whyClosed,
+      noWidow: true,
     );
   }
 
@@ -1082,8 +1080,7 @@ class _BranchTile extends ConsumerWidget {
   final BranchLine line;
   final TrunkPiece? trunk;
 
-  void _say(ScaffoldMessengerState messenger, String message) =>
-      messenger.showSnackBar(SnackBar(content: NoWidowText(message), persist: false));
+  void _say(ScaffoldMessengerState messenger, String message) => showNotice(messenger, message, noWidow: true);
 
   Future<void> _open(BuildContext context, WidgetRef ref, String name) async {
     final t = context.t.session;
@@ -1424,9 +1421,7 @@ class _ArchiveTile extends ConsumerWidget {
             : context.t.session.archiveStopNow(name: name, year: stop.closedYear, now: now));
     final km = stop.km;
     final style = closedNameStyle(text, tokens);
-    void onTap() => ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: NoWidowText(message), persist: false),
-        );
+    void onTap() => showNotice(ScaffoldMessenger.of(context), message, noWidow: true);
     // 열람 전용 역 줄도 km를 단위와 함께 말로 읽는다(기록 대상 역 줄과 같은 [spokenKm], 13회차)
     return TapSemantics(
       container: true,

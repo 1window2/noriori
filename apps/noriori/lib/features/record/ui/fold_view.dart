@@ -145,19 +145,12 @@ FoldLayout layoutFolds(
       ctx[l] = c(l, main.gap(f.up ? anchorStop.index - 1 : anchorStop.index), line.lanes);
     }
     if (rejoinAt < 0) continue;
-    // km 순서대로 본선 역 사이에 끼운다. 접힌 줄 안의 역 아닌 줄은 앞 역을 따라간다
-    final groups = <List<SelectorLine>>[];
-    for (final l in inner) {
-      if (l is StopLine || groups.isEmpty) {
-        groups.add([l]);
-      } else {
-        groups.last.add(l);
-      }
-    }
+    // km 순서대로 본선 역 사이에 끼운다. 줄은 주인 역 묶음(위쪽 줄 + 역 + 아래쪽 줄)으로 함께 움직인다
+    final groups = foldGroups(inner);
     final a = stopIndexOf(f.anchor);
     var k = a + 1;
     for (final g in groups) {
-      final km = g.first is StopLine ? (g.first as StopLine).row.kmCum : null;
+      final km = g.whereType<StopLine>().firstOrNull?.row.kmCum;
       while (km != null &&
           k < rejoinAt &&
           (stops[k].row.kmCum ?? double.infinity) < km) {
@@ -219,6 +212,53 @@ FoldLayout layoutFolds(
     d(out[end]).rejoin = color;
   }
   return FoldLayout(out, ctx, decor, open, toggle);
+}
+
+/// 접힌 선형 안 줄을 주인 역 묶음으로 나눈다. 묶음은 「위쪽 줄 + 주인 역 + 아래쪽 줄」이며 본선 역 사이에 통째로 끼운다.
+/// 분기·끝 이어짐 줄의 주인은 붙는 역([BranchLine.at]·[EndLine.at])이고, 역 줄은 자기 자신이다.
+/// 그 밖의 줄(열람 전용 역·괄호 안내 등)은 앞 역을 따르고, 앞 역이 없으면 다음 역을 따른다.
+/// 앞 역만 따르면 접힌 선형 맨 위의 위쪽 분기가 고아 묶음이 되어 본선 역 위로 꽂히고 자기 역과 끊겼다(東北本線 西千曳 南部縦貫鉄道, 2026-12-18)
+List<List<SelectorLine>> foldGroups(List<SelectorLine> inner) {
+  // 주인은 역 줄의 자리(순번)로 가린다. 순환처럼 같은 역이 두 번 나와도 위쪽 줄은 다음, 아래쪽 줄은 앞의 그 역에 붙는다
+  final stopAt = [
+    for (var i = 0; i < inner.length; i++)
+      if (inner[i] is StopLine) i,
+  ];
+  if (stopAt.isEmpty) return inner.isEmpty ? const [] : [List.of(inner)];
+  int seqAt(int i) => (inner[i] as StopLine).row.seq;
+  int? ownerOf(int i, int seq, bool up) {
+    final after = [for (final s in stopAt) if (s > i && seqAt(s) == seq) s];
+    final before = [for (final s in stopAt.reversed) if (s < i && seqAt(s) == seq) s];
+    final first = up ? after : before;
+    final second = up ? before : after;
+    return first.firstOrNull ?? second.firstOrNull;
+  }
+
+  final owners = List<int?>.filled(inner.length, null);
+  for (var i = 0; i < inner.length; i++) {
+    owners[i] = switch (inner[i]) {
+      StopLine() => i,
+      BranchLine(:final at, :final up) => ownerOf(i, at.seq, up),
+      EndLine(:final at, :final up) => ownerOf(i, at.seq, up),
+      _ => null,
+    };
+  }
+  // 주인이 없는 줄: 앞 역, 없으면 다음 역
+  int? prev;
+  for (var i = 0; i < inner.length; i++) {
+    if (inner[i] is StopLine) prev = i;
+    owners[i] ??= prev;
+  }
+  int? next;
+  for (var i = inner.length - 1; i >= 0; i--) {
+    if (inner[i] is StopLine) next = i;
+    owners[i] ??= next;
+  }
+  final byStop = <int, List<SelectorLine>>{for (final s in stopAt) s: []};
+  for (var i = 0; i < inner.length; i++) {
+    byStop[owners[i]!]!.add(inner[i]);
+  }
+  return [for (final s in stopAt) byStop[s]!];
 }
 
 /// 접힌 선형 안의 줄기. 선형 자기 칸의 상태로 칠하고, 머리(위)와 돌아오는 역(아래) 쪽 끝도 잇는다

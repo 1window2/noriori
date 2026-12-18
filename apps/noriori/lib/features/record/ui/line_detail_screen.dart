@@ -21,6 +21,7 @@ import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
 import 'line_stem.dart';
 import 'session_lines.dart' show closedNote;
+import '../../../app/widgets/notice_snack.dart';
 
 /// 노선 상세 (DESIGN §3.3, §8.2). 세로 노선도에서 그 자리에서 고친다.
 class LineDetailScreen extends ConsumerStatefulWidget {
@@ -48,19 +49,15 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
   void _say(String message, {Change? undo}) {
     final messenger = ScaffoldMessenger.of(context);
     final commands = ref.read(recordCommandsProvider);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(message),
-        duration: const Duration(seconds: 5),
-        persist: false,
-        action: undo == null
-            ? null
-            : SnackBarAction(
-                label: context.t.lineDetail.undo,
-                onPressed: () => commands.undo(undo),
-              ),
-      ),
+    showNotice(
+      messenger,
+      message,
+      action: undo == null
+          ? null
+          : SnackBarAction(
+              label: context.t.lineDetail.undo,
+              onPressed: () => commands.undo(undo),
+            ),
     );
   }
 

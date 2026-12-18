@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:collection';
 import 'dart:math' as math;
 
@@ -83,9 +84,83 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
   }
 
   /// 옮기라는 요청을 받는다. 요청은 받는 대로 비워 같은 줄을 다시 청해도 다시 옮긴다.
+  /// 분기에서 뒤로 돌아와 목록 자리를 되살리는 동안은 그 역으로 옮기지 않는다(되살린 자리가 앞선다)
   void _take(int seq) {
     ref.read(recordSessionProvider.notifier).focusTaken();
+    if (_restoring || _restore != null) return;
     _reveal(seq);
+  }
+
+  /// 분기·이관 줄로 넘어가기 직전의 목록 자리와 펼친 접힌 줄. 넘어갈 때마다 하나씩 쌓고 뒤로 돌아오면 꺼낸다.
+  /// 뒤로 돌아오면 넘어가기 전에 보던 자리 그대로다. 돌아온 역으로 옮기던 것은 맨 위로 돌아간 것처럼 보였다 (13회차 실기기)
+  final _trail = <_ListSpot>[];
+
+  /// 뒤로 돌아와 줄이 다 들어오면 되살릴 자리.
+  _ListSpot? _restore;
+
+  /// 되살리기 옮기기의 번호. 다른 옮기기가 시작되면([_revealRun]이 바뀌면) 되살리기는 끝난 것이다
+  int _restoreRun = -1;
+  bool get _restoring => _restoreRun == _revealRun;
+
+  void _onDepth((int, String?, String?)? before, (int, String?, String?) now) {
+    if (before == null) return;
+    final (depth, lineId, routeId) = now;
+    if (depth > before.$1) {
+      // 넘어가기 직전: 목록은 아직 앞 노선의 자리다
+      _trail.add(_ListSpot(
+        lineId: before.$2,
+        routeId: before.$3,
+        offset: _lines.hasClients ? _lines.offset : 0,
+        open: Set.of(_openFolds),
+      ));
+      _restore = null;
+      return;
+    }
+    if (depth >= before.$1) return;
+    _ListSpot? back;
+    while (_trail.length > depth) {
+      back = _trail.removeLast();
+    }
+    // 노선을 새로 열어(깊이 0) 돌아온 것이 아니면 되살린다. 돌아간 노선이 쌓아 둔 노선과 같아야 한다
+    if (back == null || back.lineId != lineId || back.routeId != routeId) {
+      _restore = null;
+      return;
+    }
+    _revealRun++; // 돌던 옮기기는 그만둔다
+    _restore = back;
+    _openFolds
+      ..clear()
+      ..addAll(back.open);
+  }
+
+  void _onLines(List<SelectorLine> lines) {
+    final spot = _restore;
+    final state = ref.read(recordSessionProvider);
+    if (spot == null || lines.isEmpty) return;
+    _restore = null;
+    if (state.lineId != spot.lineId || state.routeId != spot.routeId) return;
+    unawaited(_restoreSpot(spot.offset));
+  }
+
+  /// 목록을 [offset] 자리로 되돌린다. 게으르게 그리는 목록은 끝 길이를 어림하므로 닿을 때까지 몇 번 다가간다.
+  /// 목록이 짧아졌으면 갈 수 있는 끝(0..maxScrollExtent)에서 멈춘다
+  Future<void> _restoreSpot(double offset) async {
+    final run = ++_revealRun;
+    _restoreRun = run;
+    try {
+      double? lastMax;
+      for (var step = 0; step < _revealSteps; step++) {
+        await WidgetsBinding.instance.endOfFrame;
+        if (!mounted || run != _revealRun || !_lines.hasClients) return;
+        final max = _lines.position.maxScrollExtent;
+        final to = offset.clamp(0.0, max);
+        _lines.jumpTo(to);
+        if ((to - offset).abs() < 0.5 || max == lastMax) return;
+        lastMax = max;
+      }
+    } finally {
+      if (_restoreRun == run) _restoreRun = -1;
+    }
   }
 
   /// 지금 도는 옮기기의 번호. 새 옮기기가 시작되면 앞의 것은 그만둔다(둘이 번갈아 목록을 끌지 않는다).
@@ -170,6 +245,8 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(recordSessionProvider.select((s) => (s.depth, s.lineId, s.routeId)), _onDepth);
+    ref.listen(recordSessionProvider.select((s) => s.lines), (_, next) => _onLines(next));
     ref.listen(recordSessionProvider.select((s) => s.focus), (_, next) {
       if (next != null) _take(next);
     });
@@ -308,6 +385,9 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
         if (didPop) return;
         if (await confirmLeave(context, ref)) await controller.jumpBack();
       },
+      // 이 화면의 알림(고를 수 없는 역의 이유 등)은 이 화면에만 띄운다. 화면을 닫으면 함께 사라져 앞 화면에 남지 않는다 (13회차 실기기).
+      // 저장 뒤 알림은 승차권(맨 위 오버레이)이라 화면을 닫아도 남는다
+      child: ScaffoldMessenger(
       child: Scaffold(
         appBar: AppBar(
           // iOS는 기본이 가운데 정렬이라 큰 글자 두 줄 머리글이 가운데로 몰렸다. 늘 왼쪽이다 (13회차 실기기)
@@ -468,6 +548,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
         // 아래 막대 자리면 안내는 그 위에 뜬다
         bottomNavigationBar: SessionSaveBar(state: state, returnBack: widget.returnBack),
       ),
+      ),
     );
   }
 }
@@ -599,3 +680,14 @@ class _TempNotice extends StatelessWidget {
   }
 }
 
+/// 분기로 넘어가기 직전의 목록 자리 (13회차 실기기).
+final class _ListSpot {
+  const _ListSpot({required this.lineId, required this.routeId, required this.offset, required this.open});
+
+  final String? lineId;
+  final String? routeId;
+  final double offset;
+
+  /// 그때 펼쳐 두었던 접힌 줄
+  final Set<String> open;
+}
