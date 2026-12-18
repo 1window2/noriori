@@ -57,7 +57,7 @@
 | 재시작 지도 준비 (`StartReady`까지) | 846~876ms | 같음. 이 가운데 선로망 읽기 668~696ms, 색인 29~37ms |
 | 첫 실행 (팩 복사 포함) | 2.49초 | 설치 뒤 한 번 |
 
-선로망 읽기의 쿼리는 DB 격리에서 돌고 그동안 화면은 시작 화면이므로 시작 쪽에는 **작업 격리를 아직 만들지 않습니다.** 복잡도 규칙대로 기록이 많을 때 재서 예산을 넘으면 넣습니다. 60fps는 아직 재지 않았습니다. 저장 반영 시간은 §2.6에 있습니다.
+선로망 읽기의 쿼리는 DB 격리에서 돌고 그동안 화면은 시작 화면이므로 시작 쪽에는 **작업 격리를 아직 만들지 않습니다.** 복잡도 규칙대로 기록이 많을 때 재서 예산을 넘으면 넣습니다. 13회차(2026-12-18) 실측에서 선로망 변환은 0.5초 미만, 가장 긴 단일 작업은 130ms 미만이라 변환을 격리로 옮기는 일은 하지 않기로 닫았습니다. 60fps는 아직 재지 않았습니다(실기기 확인은 출시 뒤, [TODO.md](TODO.md)). 저장 반영 시간은 §2.6에 있습니다.
 
 9회차 점검(2026-12-03)에서 측정 없이도 분명한 것만 줄였습니다. 이 표의 수치는 그 전 값이고 실기기에서 다시 재지 않았습니다.
 
@@ -495,7 +495,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 표에 없는 새 항목이 생기면 `gen_source.py`(노드·노선·계통·사업자)나 `gen_extra.py`(열람 전용)가 멈춥니다. 동결 전에는 새 노선을 넣을 때 `NORIORI_NEW_IDS=1 bash tools/all.sh`로 표에 없는 항목을 임시 ID(접두사 + `k` + 열쇠 해시, 열람 전용은 규칙 ID)로 낸 뒤 `tools/new_ids.py`가 영어 이름 ID를 표에 더합니다. 겹치면 회사 약칭, 노선 이름 순으로 붙이고, 그래도 겹치면 멈춥니다. 동결 뒤에는 새 ID도 `data/source`에 손으로(또는 후보를 옮겨) 넣고 `ids.lock`에 잠급니다. 동결 전 개명(`data/source/redirects/id_rename.json`, 옛 `data/overrides/id_rename.json`)은 표에 이미 들어 있고, 그 파일은 감사가 옛 ID를 옮겨 보는 데와 열람 전용 ID 재사용을 막는 데만 씁니다.
 
-**1.0.0 전 시험판(v0.x) 사이에는 ID와 기록을 맞추지 않습니다** (실제 사용자가 없음, 사용자 결정 2026-12-01). 아래는 1.0.0 동결 때부터입니다.
+**1.0.0 전 시험판(v0.x) 사이에는 ID와 기록을 맞추지 않습니다** (실제 사용자가 없음, 사용자 결정 2026-12-01). 아래는 1.0.0 동결 때부터이고, 12회차 2차 동결(판 `2026-12-16`)부터 적용 중입니다.
 
 자연키 원장은 만들지 않습니다. 이름과 좌표 격자가 키이면 정정할 때 원장이 다른 역을 같은 역으로 잇거나 같은 역을 끊는데, 그 오류는 조용히 지나갑니다. 재생성 자체를 없애는 쪽이 단순합니다.
 
@@ -531,11 +531,11 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 **끝낸 것**
 - 팩 스키마 2 (2026-11-02): 거리 정수화(`edge_km.m`, `denominator_unit.m`), 분모 기간(`date_lo`, `date_hi`), 정수 키(`edge.n`, `denominator_unit.n`, `station_group.n`), 인덱스(도도부현별 분모 2,164ms → 4.4ms), 검색 색인(`search`), 타일 필드(선로 `n`, `closed`, `fy`, `ty`, 역은 묶음 단위 `station` 레이어에 `g`, `hub`, `closed`, `fy`, `ty`, `node`, `ja`, `ko`, `en`).
-- 지금 팩 스키마는 4입니다(10회차, 2026-12-04). 선언은 `tools/schema.py` 한 곳(`PACK_SCHEMA`)이고 앱 쪽 값은 거기서 만든 `packages/noriori_store/lib/src/pack/pack_contract.g.dart`의 `packSchemaVersion`입니다(`python3 -I tools/schema.py --check`가 대조). 1.0.0 전에는 옛 스키마를 읽는 길을 두지 않고 앱과 팩을 함께 바꿉니다.
+- 지금 팩 스키마는 5입니다(12회차에 redirect 표 `id_redirect`를 더함. 4는 10회차, 2026-12-04). 선언은 `tools/schema.py` 한 곳(`PACK_SCHEMA`)이고 앱 쪽 값은 거기서 만든 `packages/noriori_store/lib/src/pack/pack_contract.g.dart`의 `packSchemaVersion`입니다(`python3 -I tools/schema.py --check`가 대조). 1.0.0 전에는 옛 스키마를 읽는 길을 두지 않고 앱과 팩을 함께 바꿉니다.
 - 스키마 4의 기간: 기간이 있는 표는 모두 `valid_from`·`valid_to`(EDTF 원문)와 `valid_from_lo`·`valid_from_hi`·`valid_to_lo`·`valid_to_hi`(빈 값 없음. 시작 모름은 `0000-01-01`, 영업 중은 `9999-12-31`)를 가집니다. 앱은 4칸을 `NetPeriod.fromRow`로만 읽고 판정은 `date/period.dart`의 함수로 합니다. 기간 표를 읽는 차례는 `ORDER BY valid_from_lo, valid_to_hi, rowid`입니다. `edge_attr`·`edge_life`·`denominator_unit`만 팩에 든 차례(`rowid`)로 읽습니다: 전체 목록의 차례가 노선을 따라가는 차례로 쓰이기 때문이고, 한 칸의 행들은 `Network`가 기간 순으로 다시 세웁니다(`sortByPeriod`).
 - 팩 계약: 팩은 자기가 가진 표·열을 `pack_contract`(표, 열, 타입, 필수)에, 판·기준 시점(`as_of`)·기록 하한(`floor_date`)·스키마 판·최소 앱 빌드를 `pack_meta`에 적습니다. 앱은 팩을 붙인 직후 한 번 검사하고(`checkPackContract`) 그 뒤로는 표나 열이 있는지 묻지 않고 읽습니다(탐침 0곳, `pack_contract_test.dart`가 지킴). 어긋난 팩은 「없는 자료」가 아니라 `PackUnavailable`입니다. 시험용 빈 팩은 같은 선언으로 만듭니다(`emptyPack()`, `packMasterDdl`·`packNamesDdl`).
 - 기준 시점과 기록 하한은 팩에서 읽습니다(`PackMeta` → `NetworkData.asOf`·`floorDate`). Dart 상수 `defaultFloorDate`는 손으로 만든 시험용 선로망의 기본값입니다(`check_boundaries.py`가 쓰는 곳을 지킴). `master.node`를 직접 읽는 곳은 내보내기 이름(`pack_export_names.dart`) 한 곳이고 나머지는 보기 `node_public`입니다.
-- 최소 앱 빌드: `manifest.json`과 `pack_meta`의 `min_app_build`(지금 4, `tools/schema.py` `MIN_APP_BUILD`). 앱 빌드가 이보다 낮으면 그 팩을 고르지 않고(`choosePack`), 붙인 뒤의 계약 검사도 같은 값을 다시 봅니다.
+- 최소 앱 빌드: `manifest.json`과 `pack_meta`의 `min_app_build`(지금 6, `tools/schema.py` `MIN_APP_BUILD`). 앱 빌드가 이보다 낮으면 그 팩을 고르지 않고(`choosePack`), 붙인 뒤의 계약 검사도 같은 값을 다시 봅니다.
 - 불변식의 Dart판: `packages/noriori_store/test/invariants_real_test.dart`가 실제 팩과 앱의 코드(`RouteResolver`·`SelectorBuilder`·`Network`·`PackReader`)로 도달성(저장 흐름, 그날 날짜), 그날 서는 역과 이름, 기간 km(팩의 `edge_km_period` 행과 대조), 계통을 넘는 펼치기와 이설 구간의 답을 봅니다. 빌드의 `tools/invariants.py`는 파이썬으로 다시 짠 길(appsim)이라 앱 코드의 회귀를 보지 못합니다.
 - appsim과 앱의 규칙 짝(10회차 사용자 결정 6): 앱에만 있던 규칙 셋을 `tools/appsim.py`에 옮겼습니다. ① 계통을 넘는 펼치기(`expand_routes`·`expand_cross` ↔ `RouteResolver.acrossRoutes`·`_expandCross`): 날짜 모름은 지금 있는 칸(끝나지 않은 수명 행)으로 먼저 찾고 없을 때만 모든 시대의 칸, 그날 길이 없을 때(`no-path-on-date`)만 날짜 모름으로 내림 ② 그날 이름(`App.name` ↔ `pickNameRow`): 기간 행은 시작의 가장 이른 날부터 `name_end_day`(↔ `nameEndDay`) 전날까지, 같은 단계는 먼저 시작한 행, 날짜 모름에서는 끝나지 않은 노선 고유 기간 행만 ③ 계절 운행(`off_season_on` ↔ `Network.offSeasonOn`): 비시즌 행이 만들어진 범위(기준 시점 해의 다음 해 말) 뒤는 보통 운행 달. 대조표(`tools/core_fixture.py`)는 거리를 그날 km(`edge_km_period`, 앱 `Network._meters`와 같은 고르기)로 적고, `core_parity_test.dart`가 기간 km를 켠 선로망으로 견줍니다.
 - 개업 사건의 사업자(10회차 결정 3-8a): 노선 단위 규칙(뒤에 오는 가장 이른 이관의 `from`)을 첫 어림으로 두고, 사건 재생 중 개업이 연 칸을 처음 넘기는 이관을 만나면 그 `from`으로 소급합니다(`tools/compile.py` `_retro_open`, 빌드 경고 `open_operator_retro`). 구간만 넘긴 이관(大阪メトロ中央線·南港ポートタウン線 2005, 北総線 1988)을 위해 두던 손 행 9개를 지웠습니다(`docs/research/removed-override-rows.md` 10회차 W5).
@@ -543,9 +543,9 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 - 현행 선형 공백: 현행 edge는 모두 선이 있습니다 (`check_geometry`가 검사, OSM 현행 구간 포함).
 - 폐지 구간 선형과 표식 표 `map_marker`: 선이 없는 폐지 구간에만 표식을 만듭니다. 수는 `docs/db-status.md`에 있습니다.
 - 빌드 날짜 고정: `data/overrides/as_of.json`의 `as_of`를 오늘 대신 씁니다.
-- 배포 정리: 배포 팩(`pack-master.sqlite`)에는 **앱이 읽는 표만** 넣습니다(허용 목록 `tools/gen_tiles.py` `PACK_TABLES`, 9회차 A08). 목록의 원천은 앱 코드입니다: `packages/noriori_core`·`noriori_store`가 SQL에서 읽는 표와 `pack_contract_test.dart`의 계약 목록. 컴파일이 새 표를 만들어도 목록에 없으면 팩에 들어가지 않고, 앱이 새 표를 읽기 시작하면 목록에 더합니다. 지금 45개:
-  `archive_branch`, `archive_line`, `archive_node_link`, `archive_stop`, `bus_section`, `closed_section`, `denominator_unit`, `edge`, `edge_attr`, `edge_km`, `edge_km_era`, `edge_km_period`, `edge_life`, `edge_one_way`, `edge_pref`, `line`, `line_dup`, `line_period`, `map_marker`, `node`, `node_move`, `node_position`, `operator`, `pack_contract`, `pack_meta`, `route`, `route_edge`, `route_link`, `route_link_carryover`, `route_link_reverse`, `route_parallel`, `route_stop`, `route_stop_carryover`, `route_stop_gap`, `route_stop_select`, `route_temp_window`, `season_off`, `season_rule`, `service`, `service_edition`, `service_part`, `service_stop`, `station_group`, `station_platform`, `stop_direction` (+ 보기 `node_public`).
-  `pack_meta`와 `pack_contract`는 팩에 남기고 앱이 읽습니다(위 「팩 계약」). 팩에 넣지 않는 표(`master.sqlite`에만): `coverage`, `denominator`, `edge_link`, `edge_shape`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. 안 읽는 열을 빼는 일은 하지 않았습니다 (DESIGN §14.1).
+- 배포 정리: 배포 팩(`pack-master.sqlite`)에는 **앱이 읽는 표만** 넣습니다(허용 목록 `tools/gen_tiles.py` `PACK_TABLES`, 9회차 A08). 목록의 원천은 앱 코드입니다: `packages/noriori_core`·`noriori_store`가 SQL에서 읽는 표와 `pack_contract_test.dart`의 계약 목록. 컴파일이 새 표를 만들어도 목록에 없으면 팩에 들어가지 않고, 앱이 새 표를 읽기 시작하면 목록에 더합니다. 지금 46개:
+  `archive_branch`, `archive_line`, `archive_node_link`, `archive_stop`, `bus_section`, `closed_section`, `denominator_unit`, `edge`, `edge_attr`, `edge_km`, `edge_km_era`, `edge_km_period`, `edge_life`, `edge_one_way`, `edge_pref`, `id_redirect`, `line`, `line_dup`, `line_period`, `map_marker`, `node`, `node_move`, `node_position`, `operator`, `pack_contract`, `pack_meta`, `route`, `route_edge`, `route_link`, `route_link_carryover`, `route_link_reverse`, `route_parallel`, `route_stop`, `route_stop_carryover`, `route_stop_gap`, `route_stop_select`, `route_temp_window`, `season_off`, `season_rule`, `service`, `service_edition`, `service_part`, `service_stop`, `station_group`, `station_platform`, `stop_direction` (+ 보기 `node_public`).
+  `pack_meta`와 `pack_contract`는 팩에 남기고 앱이 읽습니다(위 「팩 계약」). 팩에 넣지 않는 표(`master.sqlite`에만): `coverage`, `denominator`, `edge_link`, `edge_shape`, `hub`, `hub_member`, `hub_pair`, `junction`, `line_gauge`, `platform`, `platform_line`, `route_stop_period`, `station_hub`, `station_split`, `track_link`. 안 읽는 열을 빼는 일은 하지 않았습니다 (DESIGN §14.1).
 - 운행 계통 판과 정차역 (2026-11-08, 스키마 판은 2 그대로): `service_edition`(판 기간, `all_stops`), `service_part.edition`, `service_stop`. 옛 팩을 읽는 길은 스키마 4에서 없앴습니다(표가 빠진 팩은 계약 검사에서 걸림). 별칭(`data/overrides/service_aliases.json`)은 `search`에 노선·운행 계통 항목으로만 넣습니다 (DESIGN §2.7, §14.1).
 - 저장소 정리: `proto/build` 의존 제거, 시나리오 시험은 `tools/appsim.py`.
 - 옛 선로 파일: OSM 폐선 선형을 별도 파일로 내는 일은 `rail-osm.pmtiles`로 끝났습니다.
@@ -587,9 +587,9 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 **판 릴리스 절차** (로컬. 앱 릴리스는 태그를 올리면 `Release`가 IPA·데이터 팩·소스를 올리고, 정식 서명 APK는 로컬에서 만들어 같은 릴리스에 올립니다)
 1. 내용이 바뀌면 `data/overrides/as_of.json`의 `edition`을 올립니다 (§4.5). 태그 때 `Release`가 직전 태그와 비교해 다시 확인합니다.
 2. `bash tools/all.sh`를 `data/imports`가 있는 상태로 돌립니다. 원천 스냅샷이 `data/sources.lock`과 다르면 생성 앞에서 멈춥니다. 컴파일 검사 오류, `verify.py`, `check_geometry.py`, `check_ids.py`(ID 잠금, §4.2), `appsim.py` 시나리오 FAIL, `invariants.py` 위반 중 하나라도 있으면 멈춥니다. 마지막에 `tools/audit_db.py`(설계 규칙), `tools/audit_ext.py`(원자료 대조, `data/imports`가 있을 때), `tools/dev/regression/run.py`(전수 대조 지적 회귀 대조)가 돌고 지금은 단계별 건수만 보입니다. `NORIORI_AUDIT_STRICT=1`이면 오류(err) 항목, 건수 기준선보다 늘어난 항목, 남은 회귀 사례가 있을 때 멈춥니다.
-3. 판 사이 재해석 비교(`tools/repro/mkpacks.py`가 시작점, 미완), 쿼리 계획 검사(미구현).
+3. 판 사이 재해석 시험(`packages/noriori_store/test/cross_edition_test.dart`, 로컬 CI의 store 시험, §7 재해석 행). 쿼리 계획 검사는 기록 DB 색인만 있고(`cold_start_test.dart`) 팩 쿼리는 미구현.
 4. `bash tools/sync_pack.sh`. `check_edition.py`가 앱 자산의 이전 manifest와 비교해, 내용이 바뀌었는데 판이 같으면 멈춥니다. 이전 팩이 없는 깨끗한 체크아웃(CI)에서는 비교할 대상이 없어 검사하지 않습니다.
-5. 시험판은 병합 뒤 `gh release create v0.1.0 --prerelease --target main --notes-file <파일>`로 릴리스와 태그를 함께 만들고(태그만 올리면 `v0.*`은 시험판, 그 밖은 정식으로 만들어짐) 서명 전에 `git fetch --tags`를 합니다. 시험판을 나중에 정식으로 바꾸면 `altstore.json`이 없으므로 워크플로를 다시 돌리고 다시 서명합니다. 태그를 올리면 `Release`가 IPA와 데이터 팩(`noriori-pack-<판>.zip`, `manifest.json`)을 빌드 증명(attestation)과 함께 릴리스에 올립니다. 그 태그를 체크아웃해 `tools/all.sh`를 돌린 이 기기에서 `NORIORI_MANIFEST_KEY=<개인 키 경로> bash tools/release_pack.sh <태그> --upload`가 매니페스트에 서명해 `manifest.json.sig`를 같은 릴리스에 올립니다(§4.5). 정식 APK는 `--into-app`으로 릴리스 팩과 서명을 앱 자산에 넣은 뒤 만듭니다.
+5. 병합 뒤 `gh release create v1.0.0 --target main --notes-file <파일>`로 릴리스와 태그를 함께 만들고(태그만 올려도 됨: `v0.*`은 시험판, 그 밖은 정식으로 만들어짐) 서명 전에 `git fetch --tags`를 합니다. 시험판은 `altstore.json`을 만들지 않으므로 나중에 정식으로 바꾸면 워크플로를 다시 돌리고 다시 서명합니다. 태그를 올리면 `Release`가 IPA와 데이터 팩(`noriori-pack-<판>.zip`, `manifest.json`)을 빌드 증명(attestation)과 함께 릴리스에 올립니다. 그 태그를 체크아웃해 `tools/all.sh`를 돌린 이 기기에서 `NORIORI_MANIFEST_KEY=<개인 키 경로> bash tools/release_pack.sh <태그> --upload`가 매니페스트에 서명해 `manifest.json.sig`를 같은 릴리스에 올립니다(§4.5). 정식 APK는 `--into-app`으로 릴리스 팩과 서명을 앱 자산에 넣은 뒤 만듭니다.
 
 ### 4.5 배포
 
@@ -647,7 +647,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 | 콜드 스타트 → 지도 | 1.5초 | 통합 시험 |
 | 저장 → 지도 | 100ms | 전 구간, 절반 구간 탄 상태 |
 | 통계 | 200ms | 쿼리 계획 검사 + store 벤치 |
-| 검색 | 50ms | 색인 벤치 |
+| 검색 | 50ms | 색인 벤치. 13회차 Android 프로파일 빌드 실측 36~45ms |
 | 기록 화면 첫 프레임 | 300ms | 東海道本線 위젯 벤치 |
 | 탑승일 변경 | 다음 프레임 | 상태표 재적용 벤치 |
 
