@@ -196,6 +196,7 @@ final class RecordSessionState {
   /// 날짜는 [clearDate], 고른 역과 거기서 나온 값(미리 보기·경로·방향·두 방향 거리·노선별 거리·바퀴 수)은 [clearPicks],
   /// 화면을 옮길 역 줄은 [clearFocus]다.
   RecordSessionState copyWith({
+    String? routeId,
     String? dateInput,
     bool clearDate = false,
     StopPick? from,
@@ -234,7 +235,7 @@ final class RecordSessionState {
       RecordSessionState(
         floorDate: floorDate,
         lineId: lineId,
-        routeId: routeId,
+        routeId: routeId ?? this.routeId,
         dateInput: clearDate ? null : dateInput ?? this.dateInput,
         from: clearPicks ? null : from ?? this.from,
         to: clearPicks ? null : to ?? this.to,
@@ -528,18 +529,33 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   /// 분기나 끝 줄로 다른 노선에 넘어간다. 고르던 역은 사라지고 날짜는 이어진다 (DESIGN §8).
   ///
   /// 화면은 고른 역이 있으면 먼저 묻는다.
+  /// 넘어간 노선에서는 갈림 역으로 옮긴다. 다른 이름 역이면 상대 노선의 그 역([SelectorLink.otherNode])이고,
+  /// 돌아올 때는 이 노선의 그 역([at])이다. 상대 역을 보지 않으면 이름이 다른 갈림 역(新八代 ↔ 八代 등)에서 넘어간 노선의 맨 위에 머물렀다 (13회차)
   Future<void> jumpTo(SelectorLink link, SelectorRow at) async {
     final lineId = link.otherLineId;
     if (busy || !canOpen(lineId)) return;
+    final node = link.otherNode ?? at.node;
     _trail.add((lineId: state.lineId!, routeId: state.routeId!, node: at.node));
-    await _move(lineId!, link.otherRouteId ?? _mainRoute(lineId), at.node);
+    await _move(lineId!, _routeFor(lineId, node, link.otherRouteId), node);
   }
 
   /// 이관 구간의 구분선에서 이어받은 노선으로 넘어간다 (DESIGN §8.0.1). [node] 역으로 스크롤한다.
   Future<void> jumpToLine(String lineId, String node) async {
     if (busy || !canOpen(lineId)) return;
     _trail.add((lineId: state.lineId!, routeId: state.routeId!, node: node));
-    await _move(lineId, _mainRoute(lineId), node);
+    await _move(lineId, _routeFor(lineId, node, null), node);
+  }
+
+  /// 넘어갈 노선에서 [node]가 서는 계통. 연결이 가리킨 계통([preferred])이 그 역에 서면 그것이고, 아니면 그 역에 서는
+  /// 그 노선의 계통 가운데 본선이 앞선다. 서는 계통이 없으면 가리킨 계통, 그것도 없으면 본선이다
+  String _routeFor(String lineId, String node, String? preferred) {
+    bool stopsAt(String routeId) => _network.stops(routeId).any((stop) => stop.node == node);
+    if (preferred != null && _network.routes.containsKey(preferred) && stopsAt(preferred)) return preferred;
+    final at = _network.routesAt(node);
+    for (final routeId in _network.routesOfLineMainFirst(lineId)) {
+      if (at.contains(routeId)) return routeId;
+    }
+    return preferred ?? _mainRoute(lineId);
   }
 
   /// 넘어온 노선으로 돌아간다. 돌아갈 곳이 없으면 거짓이다. 전환 중이면 받지 않고 그대로 둔다(참: 화면을 닫지 않는다).
@@ -561,9 +577,31 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       depth: _trail.length,
     );
     if (!await _refresh()) return;
-    for (final row in state.rows) {
-      if (row.node == node) state = state.copyWith(focus: row.seq);
+    // 칩이 없는 계통(본선 줄에 이어 그리거나 접은 계통)을 골랐으면 화면은 본선 줄이다. 계통도 본선으로 맞춘다(탄 칸·뒤로 가기가 화면과 같은 계통을 본다)
+    final main = state.mainRoute;
+    if (main != null && state.routeId != main && !state.chips.contains(state.routeId)) state = state.copyWith(routeId: main);
+    final seq = _rowOf(node);
+    if (seq != null) state = state.copyWith(focus: seq);
+  }
+
+  /// [node]로 옮길 줄. 보이는 본선 줄이 먼저이고, 없으면 접힌 선형 안의 줄(화면이 그 선형을 편다), 그다음 같은 역 묶음의 다른 노드다.
+  /// 고를 수 있는 줄만 찾지 않는다(그날 폐역인 갈림 역도 그 자리로 옮긴다). 어디에도 없으면(그 역을 숨겼다) 옮기지 않는다
+  int? _rowOf(String node) {
+    final group = _network.data.nodeGroups[node];
+    bool same(String other) => other == node;
+    bool grouped(String other) => group != null && _network.data.nodeGroups[other] == group;
+    for (final test in [same, grouped]) {
+      for (final row in state.visible) {
+        if (test(row.node)) return row.seq;
+      }
+      for (final line in state.lines) {
+        if (line is! FoldLine) continue;
+        for (final inner in line.lines) {
+          if (inner is StopLine && test(inner.row.node)) return inner.row.seq;
+        }
+      }
     }
+    return null;
   }
 
   /// 계통 칩을 바꿔도 출발역을 유지한다 (DESIGN §8).

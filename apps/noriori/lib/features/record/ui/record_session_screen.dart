@@ -114,6 +114,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
         open: Set.of(_openFolds),
       ));
       _restore = null;
+      _revealRun++; // 넘어가면 돌던 옮기기·되살리기는 그만둔다
       return;
     }
     if (depth >= before.$1) return;
@@ -166,20 +167,32 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
   /// 지금 도는 옮기기의 번호. 새 옮기기가 시작되면 앞의 것은 그만둔다(둘이 번갈아 목록을 끌지 않는다).
   int _revealRun = 0;
 
+  /// 한 프레임을 그리고 기다린다. 기다린 사이 화면을 떠났거나 다른 옮기기가 시작됐으면 거짓이다
+  Future<bool> _nextFrame(int run) async {
+    setState(() {});
+    await WidgetsBinding.instance.endOfFrame;
+    return mounted && run == _revealRun;
+  }
+
   /// 고른 역까지 옮긴다. 줄 높이가 제각각이라 그릴 때까지 다가간다.
   Future<void> _reveal(int seq) async {
     final run = ++_revealRun;
+    // 먼저 한 프레임을 그려 받은 줄이 화면 목록(_shown)에 들어오게 한다. 노선을 넘어가면 옮기라는 요청이 새 줄의 그리기보다 먼저 와서
+    // 앞 노선의 목록에서 번호가 같은 엉뚱한 줄을 찾거나 못 찾고 멈췄다 (13회차 분기·끝 이어짐 넘어가기)
+    if (!await _nextFrame(run)) return;
     // 접힌 줄 안의 역이면 그 줄을 먼저 편다
     for (final line in ref.read(recordSessionProvider).lines) {
       if (line is FoldLine && line.lines.any((l) => l is StopLine && l.row.seq == seq) && _openFolds.add(foldKey(line))) {
-        setState(() {});
-        await WidgetsBinding.instance.endOfFrame;
-        // 한 프레임을 기다린 사이 화면을 떠났을 수 있다
-        if (!mounted || run != _revealRun) return;
+        if (!await _nextFrame(run)) return;
       }
     }
-    final lines = _shown;
-    final target = lines.indexWhere((line) => line is StopLine && line.row.seq == seq);
+    int find() => _shown.indexWhere((line) => line is StopLine && line.row.seq == seq);
+    var target = find();
+    // 아직 들어오지 않았으면 한 프레임 더 기다려 한 번만 다시 찾는다
+    if (target < 0) {
+      if (!await _nextFrame(run)) return;
+      target = find();
+    }
     if (target < 0) return;
     setState(() => _focusLine = target);
     for (var step = 0; step < _revealSteps; step++) {
@@ -187,11 +200,14 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
       if (!mounted || run != _revealRun || !_lines.hasClients) return;
       final found = _focusKey.currentContext;
       if (found != null) {
-        await Scrollable.ensureVisible(found, alignment: 0.3);
+        await Scrollable.ensureVisible(found, alignment: 0.3, duration: Duration.zero);
         return;
       }
-      final jump = (target - _lastBuilt) * 56.0;
-      _lines.jumpTo((_lines.offset + jump).clamp(0.0, _lines.position.maxScrollExtent));
+      // 줄 높이는 그려 본 줄의 평균으로 어림한다(역 줄·분기 줄·안내 상자의 높이가 다르다). 아직 재지 못했으면 역 줄 높이다
+      final position = _lines.position;
+      final row = _lastBuilt > 0 ? (position.pixels + position.viewportDimension) / (_lastBuilt + 1) : 56.0;
+      final jump = (target - _lastBuilt) * row;
+      _lines.jumpTo((_lines.offset + jump).clamp(0.0, position.maxScrollExtent));
     }
     // 다가가기를 다 쓰고도 그 줄을 그리지 못했다. 조용히 끝내지 않고 남긴다 (9회차 앱 2차 점검 B11과 같은 꼴)
     LimitWatch.hit('역으로 옮기기: $_revealSteps번 안에 줄 $target을 그리지 못함');

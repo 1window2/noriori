@@ -65,6 +65,10 @@ final class FoldDecor {
 
   /// 접힌 줄 머리로 가는 어깨 곡선.
   ({Color color, bool up})? shoulder;
+
+  /// 역 하나뿐인 선형이 붙는 역의 같은 쪽 분기 줄 바깥에 놓였다. 그 분기 줄들의 줄기(stemX)를 따라 내려와 이 줄에서 선형 칸(nodeX)으로 꺾여 든다.
+  /// 붙는 역에서 바로 nodeX로 꺾으면 그 사이 분기 줄의 원을 선이 꿰뚫었다 (越後線 関屋 → 信越本線 분기 → 白山（旧）, 13회차)
+  ({Color color, bool up})? enter;
 }
 
 /// 목록에 펼친 줄과 줄마다의 그림 정보.
@@ -86,10 +90,7 @@ bool debugOpenAllFolds = false;
 /// 접힌 선형 열쇠 (열고 닫음을 기억한다). 줄의 순번은 날짜마다 달라 붙는 역과 선형의 첫 역으로 가린다.
 String foldKey(FoldLine f) => '${f.at.node}:${f.fold.up}:${f.fold.rows.routeId}:${f.fold.rows.rows.first.node}';
 
-Color foldColor(FoldLine f, AppTokens tokens) =>
-    f.fold.rows.rows.any((row) => row.selectable)
-    ? tokens.lineUnridden
-    : tokens.selectorGone;
+Color foldColor(FoldLine f, AppTokens tokens) => f.live ? tokens.lineUnridden : tokens.selectorGone;
 
 /// [lines]의 접힌 줄을 목록에 펼친다. 역이 하나뿐인 선형은 늘 펼치고 머리가 없다.
 /// 본선으로 돌아오는 선형은 옆 본선 역과 km 순서대로 섞는다
@@ -111,6 +112,16 @@ FoldLayout layoutFolds(
       if (l is StopLine) l,
   ];
   int stopIndexOf(int seq) => stops.indexWhere((s) => s.row.seq == seq);
+  // 붙는 역과 접힌 줄 사이에 그 역의 같은 쪽 분기 줄이 있는가 (withFolds가 접힌 줄을 그 바깥에 둔다)
+  bool siblingsBetween(FoldLine fold, StopLine anchor) {
+    final a = lines.indexWhere((l) => identical(l, anchor));
+    final f = lines.indexWhere((l) => identical(l, fold));
+    if (a < 0 || f < 0) return false;
+    final (lo, hi) = a < f ? (a, f) : (f, a);
+    return lines.sublist(lo + 1, hi).any((l) => l is BranchLine && l.at.seq == fold.fold.anchor && l.up == fold.fold.up);
+  }
+
+  final entered = <FoldLine>{};
   // 돌아오는 선형: 본선 줄 사이에 끼울 자리를 먼저 정한다
   final inserts = LinkedHashMap<SelectorLine, List<SelectorLine>>.identity();
   final before = LinkedHashMap<SelectorLine, List<SelectorLine>>.identity();
@@ -121,6 +132,9 @@ FoldLayout layoutFolds(
     final isOpen = f.single || debugOpenAllFolds || open.contains(foldKey(line));
     final anchorStop = stops[stopIndexOf(f.anchor)];
     final rejoinAt = f.rejoin == null ? -1 : stopIndexOf(f.rejoin!);
+    // 역 하나뿐인 선형이 분기 줄 바깥에 놓이면 붙는 역에서 꺾지 않고 분기 줄기를 따라 들어온다([FoldDecor.enter])
+    final enters = f.single && siblingsBetween(line, anchorStop);
+    if (enters) entered.add(line);
     final trunk = FoldTrunk(
       state,
       tokens,
@@ -132,7 +146,7 @@ FoldLayout layoutFolds(
         FoldCtx(fold: line, trunk: trunk, mainPass: pass, color: color, lanes: lanes);
     final inner = line.lines;
     if (f.single) {
-      d(anchorStop).single = (color: color, up: f.up);
+      if (!enters) d(anchorStop).single = (color: color, up: f.up);
     } else {
       d(anchorStop).shoulder = (color: color, up: f.up);
     }
@@ -180,33 +194,45 @@ FoldLayout layoutFolds(
     }
     firstOf[lines[j]] = line;
   }
+  // 접힌 줄 자리(머리가 있으면 머리, 없으면 그 자리에 오는 줄)의 목록 번호
+  final headAt = LinkedHashMap<FoldLine, int>.identity();
   for (final line in lines) {
     if (firstOf[line] case final stop?) out.addAll(before[stop]!);
     if (line is FoldLine) {
-      // 아래로 붙으면 머리 아래로, 위로 붙으면 머리 위로 편다. 머리는 늘 붙는 역 바로 옆이다 (목업과 같다)
+      // 아래로 붙으면 머리 아래로, 위로 붙으면 머리 위로 편다. 머리는 붙는 역의 같은 쪽 분기 줄 바로 바깥이다 (DESIGN §8.3)
       final shownInner = !inserts.containsKey(line) && (line.fold.single || debugOpenAllFolds || open.contains(foldKey(line)));
       if (line.fold.up && shownInner) out.addAll(line.lines);
+      headAt[line] = out.length;
       if (!line.fold.single) out.add(line); // 머리
       if (!line.fold.up && shownInner) out.addAll(line.lines);
       continue;
     }
     out.add(line);
   }
-  // 돌아오는 선형: 머리(또는 꺾여 나간 역)부터 돌아오는 역까지 본선 줄 옆을 지나간다. 분기 원 근처에서는 흐려진다
+  // 분기 줄기를 따라 들어오는 역 하나뿐인 선형: 분기 줄 바로 바깥 줄에서 선형 칸으로 꺾는다
+  for (final line in entered) {
+    final color = foldColor(line, tokens);
+    final at = headAt[line]! - (line.fold.up ? 1 : 0);
+    if (at < 0 || at >= out.length) continue;
+    d(out[at]).enter = (color: color, up: line.fold.up);
+    if (ctx[out[at]] case final c? when identical(c.fold, line)) c.trunk.entersFromStem = true;
+  }
+  // 돌아오는 선형: 머리(또는 꺾여 나간 역)부터 돌아오는 역까지 본선 줄 옆을 지나간다. 분기 원 근처에서는 흐려진다.
+  // 붙는 역이 아니라 접힌 줄 자리부터다. 붙는 역과 머리 사이의 분기 줄 원을 선이 꿰뚫지 않는다 (13회차)
   for (final line in lines) {
     if (line is! FoldLine || line.fold.rejoin == null) continue;
     final color = foldColor(line, tokens);
-    final start = out.indexWhere(
-      (l) => l is StopLine && l.row.seq == line.fold.anchor,
-    );
+    final start = headAt[line]!;
     final end = out.indexWhere(
       (l) => l is StopLine && l.row.seq == line.fold.rejoin,
     );
-    if (start < 0 || end <= start) continue;
-    for (var k = start + 1; k < end; k++) {
+    if (end < start) continue;
+    for (var k = start; k < end; k++) {
       final l = out[k];
       if (ctx.containsKey(l) || identical(l, line)) continue;
       if (l is FoldLine) continue;
+      // 들어오는 줄은 꺾여 든 뒤 그대로 지나간다([FoldDecor.enter])
+      if (decor[l]?.enter != null) continue;
       d(l).pass = color;
     }
     d(out[end]).rejoin = color;
@@ -275,6 +301,18 @@ class FoldTrunk extends TrunkStyle {
   final Color color;
   final bool rejoins;
 
+  /// 역 하나뿐인 선형이 분기 줄기를 따라 들어온다([FoldDecor.enter]). 붙는 역에 닿는 칸은 긋지 않는다.
+  /// 그으면 붙는 역 줄과 이 역 줄 사이의 분기 줄을 건너뛴 토막이 선형 칸에 떠 있었다.
+  /// 들어오는 줄이 이 선형의 역 줄일 때만 [layoutFolds]가 켠다(돌아오는 선형이 본선 줄 옆을 지나 들어오면 그 칸은 긋는다)
+  bool entersFromStem = false;
+
+  /// 접힌 선형 안 상자는 그 선형의 칸이고, 맨 위가 붙는 역이면 머리 쪽 칸이다 (DESIGN §8.3)
+  @override
+  TrunkPiece? noticePiece(NoticeLine line, {SelectorLine? prev}) {
+    final at = (fold.fold.frame ?? fold.fold.rows).rows.indexWhere((row) => row.seq == line.top.seq);
+    return at < 0 ? null : gap(at);
+  }
+
   @override
   TrunkPiece? gap(int gap) {
     // 접힌 선형 안 줄의 칸 번호는 붙는 역(·돌아오는 역)을 더한 행(frame) 기준이다 (DESIGN §8.3)
@@ -283,10 +321,12 @@ class FoldTrunk extends TrunkStyle {
     final rows = frame.rows;
     if (gap < 0 || gap >= rows.length - 1) return null;
     final edges = {fold.fold.anchor, ?fold.fold.rejoin};
+    final anchor = fold.fold.anchor;
+    if (entersFromStem && (rows[gap].seq == anchor || rows[gap + 1].seq == anchor)) return null;
     // 붙는 역·돌아오는 역에 닿는 칸은 머리·돌아오는 곡선으로 잇는다
     if (edges.contains(rows[gap].seq) || edges.contains(rows[gap + 1].seq)) return TrunkPiece(color, foldWidth);
     final open = gap >= frame.openGaps.length || frame.openGaps[gap];
-    return TrunkPiece(open && fold.fold.rows.rows.any((row) => row.selectable) ? color : tokens.selectorGone, foldWidth);
+    return TrunkPiece(open && fold.live ? color : tokens.selectorGone, foldWidth);
   }
 }
 
@@ -332,6 +372,7 @@ class FoldPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const tx = SelectorRuler.trunkX,
         qx = SelectorRuler.nodeX,
+        sx = SelectorRuler.stemX,
         r = SelectorRuler.bend;
     if (shiftOnly) {
       canvas.save();
@@ -354,6 +395,22 @@ class FoldPainter extends CustomPainter {
         paintTrunk(canvas, pass, 0, size.height);
         paintLanes(canvas, size, c.lanes, laneStyle, centerY);
       }
+      // 분기 줄기(stemX)를 따라 내려와 이 역 원으로 꺾여 든다. 원이 끝을 덮는다
+      if (decor?.enter case final e?) {
+        final y = centerY;
+        final path = e.up
+            ? (Path()
+              ..moveTo(sx, size.height)
+              ..lineTo(sx, y + r)
+              ..arcToPoint(Offset(sx + r, y), radius: const Radius.circular(r))
+              ..lineTo(qx, y))
+            : (Path()
+              ..moveTo(sx, 0)
+              ..lineTo(sx, y - r)
+              ..arcToPoint(Offset(sx + r, y), radius: const Radius.circular(r), clockwise: false)
+              ..lineTo(qx, y));
+        canvas.drawPath(path, _p(e.color, foldWidth));
+      }
       canvas.save();
       canvas.translate(padded ? foldShift - foldTextShift : foldShift, 0);
       inner.paint(canvas, size);
@@ -367,6 +424,26 @@ class FoldPainter extends CustomPainter {
       return;
     }
     final y = centerY;
+    // 분기 줄기를 따라 내려온 돌아오는 선형이 이 줄 위쪽에서 선형 칸으로 비켜 서고 그대로 지나간다
+    if (dd.enter case final e?) {
+      const j = 2 * r;
+      final path = e.up
+          ? (Path()
+            ..moveTo(sx, size.height)
+            ..lineTo(sx, size.height - j + r)
+            ..arcToPoint(Offset(sx + r, size.height - j), radius: const Radius.circular(r))
+            ..lineTo(qx - r, size.height - j)
+            ..arcToPoint(Offset(qx, size.height - j - r), radius: const Radius.circular(r), clockwise: false)
+            ..lineTo(qx, 0))
+          : (Path()
+            ..moveTo(sx, 0)
+            ..lineTo(sx, j - r)
+            ..arcToPoint(const Offset(sx + r, j), radius: const Radius.circular(r), clockwise: false)
+            ..lineTo(qx - r, j)
+            ..arcToPoint(const Offset(qx, j + r), radius: const Radius.circular(r))
+            ..lineTo(qx, size.height));
+      canvas.drawPath(path, _p(e.color, foldWidth));
+    }
     if (dd.pass case final color?) {
       final by = branchY;
       if (by == null) {
@@ -507,15 +584,8 @@ class FoldHeadTile extends ConsumerWidget {
       '${state.nameOf(near.node)} › ${state.nameOf(far.node)}',
     ].join('  ');
     final centerY = foldHeadCenterY(context);
-    // 같은 쪽 바깥에 같은 역·같은 방향의 분기·끝 이어짐 줄이 더 있을 때만 줄기를 잇는다. 접힌 선형 안의 줄은 따지지 않는다.
-    // 다른 역에 붙은 줄(아래 역 新得에 위로 붙는 石勝線)이 바로 다음에 와도 이으면, 머리 아래로 막대가 끊긴 채 남았다 (根室本線 落合, 기기 순회 2026-11-26)
-    final outer = f.up ? prev : next;
-    final sameAnchor = switch (outer) {
-      BranchLine(:final at, :final up) => at.seq == f.anchor && up == f.up,
-      EndLine(:final at, :final up) => at.seq == f.anchor && up == f.up,
-      _ => false,
-    };
-    final stacked = sameAnchor && !(layout?.ctx.containsKey(outer) ?? false);
+    final stem = foldHeadStem(line, f.up ? prev : next, layout, temporary: state.isTemporary);
+    Color tone(bool gone) => gone ? tokens.selectorGone : tokens.lineUnridden;
     void onTap() => layout?.toggle(line);
     return TapSemantics(
       expanded: open,
@@ -529,11 +599,11 @@ class FoldHeadTile extends ConsumerWidget {
               goneColor: tokens.selectorGone,
               trunk: trunk,
               color: color,
-              stem: color,
-              through: tokens.lineUnridden,
+              stem: tone(stem.stemGone),
+              through: tone(stem.throughGone),
               background: tokens.surface,
               up: f.up,
-              stacked: stacked,
+              stacked: stem.stacked,
               centerY: centerY,
               lanes: line.lanes,
               laneStyle: laneStyleOf(tokens),
@@ -577,6 +647,29 @@ class FoldHeadTile extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// 접힌 줄 머리의 분기 줄기. [outer]는 머리 바깥(아래로 붙으면 다음, 위로 붙으면 앞) 줄이다.
+/// 같은 쪽 바깥에 같은 역·같은 방향의 분기·끝 이어짐 줄이 더 있을 때만 줄기를 잇는다([stacked]). 접힌 선형 안의 줄은 따지지 않는다.
+/// 다른 역에 붙은 줄(아래 역 新得에 위로 붙는 石勝線)이 바로 다음에 와도 이으면, 머리 아래로 막대가 끊긴 채 남았다 (根室本線 落合, 기기 순회 2026-11-26).
+/// 머리를 지나 바깥 줄로 가는 줄기([throughGone])는 바깥 줄이 모두 폐선이면 흐리고, 역에서 머리까지 오는 줄기([stemGone])는
+/// 접힌 선형이나 바깥 줄이 살아 있으면 현행색이다. 분기 줄([BranchLine.stemGone]·[BranchLine.throughGone])과 같은 규칙이다
+({bool stacked, bool stemGone, bool throughGone}) foldHeadStem(FoldLine line, SelectorLine? outer, FoldLayout? layout, {required bool temporary}) {
+  final f = line.fold;
+  final sameAnchor = switch (outer) {
+    // 역 아닌 곳의 분기(midway)는 줄기에서 바로 갈라져 이 줄기를 잇지 않는다
+    BranchLine(:final at, :final up, :final item) => at.seq == f.anchor && up == f.up && !item.link.midway,
+    EndLine(:final at, :final up) => at.seq == f.anchor && up == f.up,
+    _ => false,
+  };
+  final stacked = sameAnchor && !(layout?.ctx.containsKey(outer) ?? false);
+  final outerGone = !stacked ||
+      switch (outer) {
+        BranchLine(:final stemGone) => stemGone,
+        EndLine(:final items) => !temporary && items.every((item) => item.gone),
+        _ => true,
+      };
+  return (stacked: stacked, stemGone: !line.live && outerGone, throughGone: outerGone);
 }
 
 /// 머리 그림: 분기와 같은 곡선과 원에, 펼쳤거나 본선으로 돌아오면 원에서 선형 쪽으로 줄기가 이어진다

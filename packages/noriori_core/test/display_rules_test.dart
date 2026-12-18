@@ -1265,6 +1265,102 @@ void main() {
     });
   });
 
+  group('접힌 줄 자리 (DESIGN §8.3, 13회차)', () {
+    StopLine stop(int seq, {bool down = false, bool up = false, bool downGone = false, bool upGone = false}) => StopLine(
+          index: seq,
+          row: row(seq, 'n$seq'),
+          transfers: const [],
+          branchUp: up,
+          branchDown: down,
+          small: false,
+          branchUpGone: upGone,
+          branchDownGone: downGone,
+        );
+    BranchLine branch(int seq, {bool up = false, bool gone = true, bool stacked = false, bool midway = false, bool parallel = false, ArchiveBranch? archive}) =>
+        BranchLine(
+          gap: seq,
+          at: row(seq, 'n$seq'),
+          item: DisplayLink(link: link(archive == null ? 'branch' : 'archive', 'x', seq: seq, side: up ? 'up' : 'down', midway: midway), gone: gone),
+          up: up,
+          stacked: stacked,
+          stemGone: gone,
+          throughGone: gone,
+          parallel: parallel,
+          archive: archive,
+        );
+    FoldLine fold(int anchor, {bool up = false, required bool live}) => FoldLine(
+          fold: StitchFold(
+            anchor: anchor,
+            up: up,
+            rows: RouteRows(routeId: 'r', rows: [row(90, 'f', selectable: live)], openGaps: const [], sectionGaps: const [], sectionEnds: const []),
+            period: '~1960',
+            count: 2,
+          ),
+          at: row(anchor, 'n$anchor'),
+          lines: const [],
+        );
+
+    test('아래로 붙으면 같은 역의 분기(일반·열람 전용) 다음, 역 아닌 곳의 분기·끝 이어짐보다 안쪽이다', () {
+      const old = ArchiveBranch(id: 'old', atNode: 'n1', closedYear: '1950');
+      final main = [
+        stop(0),
+        stop(1, down: true, downGone: true),
+        branch(1, stacked: true),
+        branch(1, archive: old),
+        branch(1, midway: true),
+        EndLine(gap: 1, at: row(1, 'n1'), items: const [], up: false),
+        stop(2),
+      ];
+      final f = fold(1, live: true);
+      final out = withFolds(main, [f]);
+      expect([for (final l in out) l.runtimeType], [StopLine, StopLine, BranchLine, BranchLine, FoldLine, BranchLine, EndLine, StopLine]);
+      final regular = out[2] as BranchLine, archive = out[3] as BranchLine, midway = out[5] as BranchLine;
+      // 살아 있는 접힌 선형으로 가는 줄기는 현행색이고 맨 바깥 분기 줄도 그 머리까지 잇는다
+      expect((regular.stacked, regular.stemGone, regular.throughGone), (true, false, false));
+      expect((archive.stacked, archive.stemGone, archive.throughGone), (true, false, false));
+      expect(archive.archive, same(old));
+      expect((midway.stacked, midway.stemGone), (false, true), reason: '역 아닌 곳의 분기는 그대로다');
+      expect((out[1] as StopLine).branchDownGone, isFalse, reason: '어깨도 현행색');
+    });
+
+    test('그날 고를 수 없는 접힌 선형이면 줄기는 잇되 폐선색 그대로다', () {
+      final out = withFolds([stop(1, down: true, downGone: true), branch(1)], [fold(1, live: false)]);
+      expect([for (final l in out) l.runtimeType], [StopLine, BranchLine, FoldLine]);
+      final b = out[1] as BranchLine;
+      expect((b.stacked, b.stemGone, b.throughGone), (true, true, true));
+      expect((out[0] as StopLine).branchDownGone, isTrue);
+    });
+
+    test('위로 붙으면 맨 위 분기 줄 앞이고 맨 위 분기 줄이 머리까지 잇는다', () {
+      final main = [stop(0), branch(1, up: true), branch(1, up: true, stacked: true), stop(1, up: true, upGone: true), stop(2)];
+      final out = withFolds(main, [fold(1, up: true, live: true)]);
+      expect([for (final l in out) l.runtimeType], [StopLine, FoldLine, BranchLine, BranchLine, StopLine, StopLine]);
+      final top = out[2] as BranchLine;
+      expect((top.stacked, top.stemGone, top.throughGone), (true, false, false));
+      expect((out[4] as StopLine).branchUpGone, isFalse);
+    });
+
+    test('병주 줄 바깥이면 분기 줄기가 병주 줄을 지나 머리까지 간다(stemPast)', () {
+      for (final live in [true, false]) {
+        final out = withFolds([stop(1), branch(1, parallel: true)], [fold(1, live: live)]);
+        expect([for (final l in out) l.runtimeType], [StopLine, BranchLine, FoldLine]);
+        expect((out[1] as BranchLine).stemPast, !live, reason: '$live');
+        expect((out[1] as BranchLine).stacked, isFalse, reason: '병주 선 자체는 그대로다');
+      }
+    });
+
+    test('같은 쪽 분기 줄이 없으면 전처럼 붙는 역 바로 곁이고 다른 줄은 그대로다', () {
+      final end = EndLine(gap: 1, at: row(1, 'n1'), items: const [], up: false);
+      final upBranch = branch(1, up: true);
+      final main = [stop(0), upBranch, stop(1, up: true), end, stop(2)];
+      final out = withFolds(main, [fold(1, live: true)]);
+      expect([for (final l in out) l.runtimeType], [StopLine, BranchLine, StopLine, FoldLine, EndLine, StopLine]);
+      expect(out[1], same(upBranch), reason: '반대쪽 분기 줄은 바꾸지 않는다');
+      expect(out[2], same(main[2]));
+      expect(withFolds(main, const []), same(main));
+    });
+  });
+
   group('범위 날짜 (DESIGN §5.4)', () {
     test('범위와 겹치는 연결은 있고, 겹치지 않으면 없다', () {
       final rows = [
