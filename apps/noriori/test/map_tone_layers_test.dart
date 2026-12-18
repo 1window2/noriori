@@ -128,7 +128,9 @@ void main() {
         expect(layer['source-layer'], 'hubnode');
         final paint = layer['paint']! as Map;
         expect(paint['circle-radius'], hub['circle-radius']);
-        expect(paint['circle-stroke-width'], hub['circle-stroke-width']);
+        // 테는 통합 노드와 같다. 일반 역 점 크기(one 1)면 일반 역 탄 표시처럼 1.5다
+        const one = ['==', ['coalesce', ['get', 'one'], 0], 1];
+        expect(paint['circle-stroke-width'], ['case', one, 1.5, (hub['circle-stroke-width']! as List).last]);
         expect(paint['circle-opacity'], isNotNull);
       }
       // 지나감은 바탕색 가운데에 색 테, 밟음은 색으로 꽉 찬 원이다
@@ -164,10 +166,20 @@ void main() {
     test('반반 표식은 화면 기준으로 서고 겹쳐도 다 보이며, 배율 12에서 큰 그림으로 바뀌고 바탕 원과 같은 크기다', () {
       for (final (tokens, dark) in [(AppTokens.light, false), (AppTokens.dark, true)]) {
         final layers = _layers(_style(tokens));
-        for (final (ids, kind, sourceLayer, r9, r14, tiers) in [
-          (stationSplitLayers, 'station', 'station', 2.0, 5.0, stationSplitTiers),
-          (hubSplitLayers, 'hub', 'hubnode', 2.8, 7.0, hubSplitTiers),
+        // 통합 노드의 반반 표식은 one 1(지금 승강장 하나만 남은 환승역의 폐선 끈 통합 노드)이면 일반 역 그림을 일반 역 점 크기(z9 1.5 → z14 4)로 띄운다.
+        // (층, 그림 갈래, 타일 층, z9 반지름, z14 반지름, 그림 크기, one 갈래만 보는가)
+        const one = ['==', ['coalesce', ['get', 'one'], 0], 1];
+        for (final (ids, kind, sourceLayer, r9, r14, tiers, branch) in [
+          (stationSplitLayers, 'station', 'station', 2.0, 5.0, stationSplitTiers, null),
+          (hubSplitLayers, 'hub', 'hubnode', 2.8, 7.0, hubSplitTiers, false),
+          (hubSplitLayers, 'station', 'hubnode', 1.5, 4.0, stationSplitTiers, true),
         ]) {
+          Object? pick(Object? value) {
+            if (branch == null) return value;
+            expect(value, isA<List<Object?>>().having((c) => c[0], 'case', 'case').having((c) => c[1], 'one', one));
+            return (value! as List<Object?>)[branch ? 2 : 3];
+          }
+
           for (final (i, id) in ids.indexed) {
             final layer = _layer(layers, id);
             expect([layer['type'], layer['source-layer']], ['symbol', sourceLayer]);
@@ -175,7 +187,8 @@ void main() {
             expect(layout['icon-rotation-alignment'], 'viewport');
             expect([layout['icon-allow-overlap'], layout['icon-ignore-placement']], [true, true]);
             final code = splitCodes[i];
-            expect(layout['icon-image'], [
+            final image = layout['icon-image']! as List<Object?>;
+            expect([image[0], image[1], pick(image[2]), image[3], pick(image[4])], [
               'step',
               ['zoom'],
               splitImage(kind, code, large: false, dark: dark),
@@ -183,7 +196,7 @@ void main() {
               splitImage(kind, code, large: true, dark: dark),
             ]);
             final size = layout['icon-size']! as List<Object?>;
-            final stops = {for (var k = 3; k < size.length; k += 2) size[k]! as num: size[k + 1]! as num};
+            final stops = {for (var k = 3; k < size.length; k += 2) size[k]! as num: pick(size[k + 1])! as num};
             final stroke = tiers.small.stroke;
             expect(stops[9], closeTo((r9 + stroke) / (tiers.small.radius + stroke), 1e-3));
             expect(stops[14], closeTo((r14 + stroke) / (tiers.large.radius + stroke), 1e-3));
@@ -194,7 +207,7 @@ void main() {
           }
         }
         // 큰 그림의 z14 바깥 반지름은 바탕 원과 같다(크기 1)
-        expect((_layer(layers, hubSplitLayer('dd'))['layout']! as Map)['icon-size'], contains(1.0));
+        expect(((_layer(layers, hubSplitLayer('dd'))['layout']! as Map)['icon-size'] as List).last, contains(1.0));
       }
       final lightNames = splitImages(dark: false).map((image) => image.name).toSet();
       final darkNames = splitImages(dark: true).map((image) => image.name).toSet();
@@ -243,6 +256,8 @@ void main() {
       ]);
       expect(on[markLayer(hubMarkBase, StationMark.stepped, 'closed')], [
         'all',
+        // 폐선을 켠 화면은 폐선 섞인 환승역의 모든 승강장 한 벌(sc a)에 칠한다
+        ['!=', ['coalesce', ['get', 'sc'], ''], 'o'],
         ['any', part(live, ['match', ['get', 'sh'], ['sh_x'], true, false]), part(closed, ['match', ['get', 'sh'], ['sh_x'], true, false])],
       ]);
       final off = markFilters(paints, showClosed: false);

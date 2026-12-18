@@ -385,15 +385,6 @@ with open(gj,'w',encoding='utf-8') as f:
     SH={h:(la,lo,k) for h,la,lo,k,_ in m.execute('select id,lat,lon,kind,clusters from station_hub')}
     NG={nd:g_ for nd,g_ in m.execute('select id,group_id from node')}
     shut_of={}
-    # 연도 슬라이더용 해(fy·ty): 그 점·선을 이루는 노드가 서던 기간의 처음과 끝. 역 점·선로와 같은 칸이다
-    def node_years(nds):
-        sp=[span[x] for x in nds if x in span]
-        p_={}
-        if sp:
-            fs=[year(a) for a,_ in sp if a]
-            if fs:p_['fy']=min(fs)
-            p_['ty']=9999 if any(b=='9999' for _,b in sp) else max(year(b,1) for _,b in sp)
-        return p_
     # 승강장 자리(N05 역 점 등)는 지도에 그리는 그 노선의 선과 어긋날 수 있다 (上野 東北線). 그 노선 선 위 가장 가까운 자리로 옮긴다.
     # 승강장 점은 rail.pmtiles에 쓰므로 N02·지리원 선 위로만 옮긴다. OSM 선뿐이면 원래 자리에 둔다 (ODbL, 11회차)
     def on_own_line(nd,ln,la,lo):
@@ -410,12 +401,41 @@ with open(gj,'w',encoding='utf-8') as f:
         AUDIT['platform_off_line'].append(dict(node=nd,line=ln,nearest_km=round(best[0],3) if best else None))
         AUDIT['platform_on'][f'{nd}|{ln or ""}']='off'
         return la,lo
+    # 노선 단위 정차 기간 (13회차 핫픽스 3). 승강장 묶음·탄 표시 점·연결선의 폐선(closed)과 해(fy·ty)는 노드가 아니라 (노드, 노선)으로 본다.
+    # 한 노드를 함께 쓰던 두 노선 가운데 하나만 없어진 역(三軒茶屋 玉川線·二子玉川·出雲市·小牧·三ノ輪橋·大塚駅前·鷹匠町·水落·日出町二丁目·青森 東北本線)은
+    # 노드로 보면 지금도 서는 역이라 폐선 승강장이 「폐선」을 꺼도·폐지 뒤 해에도 남았고, 그 노드를 탄 기록이 폐선 승강장 점까지 칠했다
+    LSPAN={}
+    for nd,l_,f_,t_ in m.execute("select s.node_id,r.line_id,min(s.valid_from_lo),max(case when s.valid_to='ongoing' then '9999' else s.valid_to_hi end) "
+                                 "from route_stop s join route r on r.id=s.route_id where s.is_stop=1 group by 1,2"):LSPAN[(nd,l_)]=(f_,t_)
+    LINES_AT=collections.defaultdict(set)
+    for nd,l_ in LSPAN:LINES_AT[nd].add(l_)
+    # 제 노선 자리(노선별 승강장 행)가 있는 노선. 노선이 빈 승강장 행은 그 노드의 나머지 노선이 함께 쓴다
+    OWN_LINE=collections.defaultdict(set)
+    for nd,l_ in m.execute('select node_id,line_id from platform_line union select node_id,line_id from station_platform where line_id is not null'):OWN_LINE[nd].add(l_)
+    def pspan(nd,ln):
+        """승강장 행 (노드, 노선)의 정차 기간. 노선이 비면 그 노드의 「노선별 행 없는 나머지 노선」을 합친 기간, 그것도 없으면 노드 전체"""
+        if ln and (nd,ln) in LSPAN:return LSPAN[(nd,ln)]
+        rest=[LSPAN[(nd,l_)] for l_ in sorted(LINES_AT[nd]-OWN_LINE[nd])] if not ln else []
+        if not rest:return span.get(nd,(None,None))
+        fs_=[a for a,_ in rest if a]
+        return (min(fs_) if fs_ else None,max(b for _,b in rest))
+    def pair_years(prs):
+        """승강장 행 (노드, 노선) 목록이 서던 기간의 처음 해·끝 해 (연도 슬라이더)"""
+        sp=[pspan(*x) for x in prs];sp=[x for x in sp if x[1]]
+        p_={}
+        if sp:
+            fs=[year(a) for a,_ in sp if a]
+            if fs:p_['fy']=min(fs)
+            p_['ty']=9999 if any(b=='9999' for _,b in sp) else max(year(b,1) for _,b in sp)
+        return p_
     pts=collections.defaultdict(list)
+    PAIRS=collections.defaultdict(list)   # 승강장 묶음 -> [(노드, 노선)]
     OWN={}   # (묶음, 노드, 노선) -> 그 노선 선 위로 옮긴 승강장 자리
     for h,c,nd,ln,la,lo in m.execute('select hub_id,cluster_id,node_id,line_id,lat,lon from station_platform'):
-        e_=span.get(nd,(None,None))[1] if nd in span else None
+        e_=pspan(nd,ln)[1]
         shut_of.setdefault((h,c),[la,lo,[],[],[]]);shut_of[(h,c)][2].append(nd);shut_of[(h,c)][3].append(e_)
         if ln:shut_of[(h,c)][4].append(ln)
+        PAIRS[(h,c)].append((nd,ln))
         pts[(h,c)].append(on_own_line(nd,ln,la,lo))
         if ln and AUDIT['platform_on'][f'{nd}|{ln}']=='line':OWN[(h,c,nd,ln)]=pts[(h,c)][-1]
     # 묶음 점은 옮긴 점 가운데 다른 점과 가장 가까운 점이다. 평균은 선 사이 빈 곳에 뜬다
@@ -426,17 +446,43 @@ with open(gj,'w',encoding='utf-8') as f:
     for h in list(SH):
         cs=[(v[0],v[1]) for (hh,_),v in shut_of.items() if hh==h]
         if SH[h][2]=='centroid' and cs:SH[h]=(sum(p[0] for p in cs)/len(cs),sum(p[1] for p in cs)/len(cs),SH[h][2])
+    # 묶음 폐선: 그 묶음의 (노드, 노선) 행이 모두 끝났나
+    CLOSED={k_:int(all(x and x!='9999' for x in v[3])) for k_,v in shut_of.items()}
+    # 폐선을 끈 화면의 환승역 (13회차 핫픽스 3). 지금 승강장과 폐선 승강장이 섞인 환승역은 통합 노드·연결선·그 점에 닿는 간접환승 선을 두 벌 낸다:
+    # sc='a'는 모든 승강장의 무게중심(폐선을 켠 화면·연도 보기), sc='o'는 지금 승강장만으로 다시 잰 자리(폐선을 끈 화면). 섞이지 않은 환승역은 sc 없이 한 벌이다.
+    # 지금 승강장이 하나뿐이면 sc='o' 통합 노드를 그 승강장 자리에 일반 역 점 크기(one=1)로 하나만 두고 연결선은 없다. 그 승강장 점·탄 표시 점은 sc='a'라 폐선을 끄면 숨는다
+    SC_O={}      # 환승역 배치 -> (위도, 경도, 지금 승강장 묶음 목록)
+    for h in SH:
+        ks_=sorted(k_ for k_ in shut_of if k_[0]==h);op_=[k_ for k_ in ks_ if not CLOSED[k_]]
+        if not op_ or len(op_)==len(ks_):continue
+        if len(op_)==1:SC_O[h]=(shut_of[op_[0]][0],shut_of[op_[0]][1],op_);continue
+        g_=(sum(shut_of[k_][0] for k_ in op_)/len(op_),sum(shut_of[k_][1] for k_ in op_)/len(op_))
+        # 대표 역을 통합 노드로 쓴 환승역(kind=representative)은 그 자리가 지금 승강장이면 그대로 둔다. 무게중심이 지금 승강장 모두에서 250 m 넘게 떨어지면
+        # 컴파일과 같이 대표 승강장(노드가 가장 많은 묶음, 같으면 전체 중심에 가까운 묶음)을 쓴다
+        rep_=[k_ for k_ in op_ if apart((0,*SH[h][:2]),(0,*shut_of[k_][:2]))<1e-6]
+        if SH[h][2]=='representative' and rep_:g_=tuple(SH[h][:2])
+        elif min(apart((0,*g_),(0,*shut_of[k_][:2])) for k_ in op_)>0.25:
+            k_=min(op_,key=lambda k_:(-len(shut_of[k_][2]),apart((0,*SH[h][:2]),(0,*shut_of[k_][:2])),k_));g_=tuple(shut_of[k_][:2])
+        SC_O[h]=(g_[0],g_[1],op_)
+    ONE_SC={k_ for h,(_,_,op_) in SC_O.items() if len(op_)==1 for k_ in op_}   # 폐선을 끄면 통합 노드가 대신 그리는 승강장 묶음
+    print('폐선 섞인 환승역',len(SC_O),'지금 승강장 하나',sum(1 for v_ in SC_O.values() if len(v_[2])==1))
+    def spoke_(h,c,hla,hlo,la,lo,closed,nds,prs,**sc_):
+        if abs(hla-la)+abs(hlo-lo)>1e-6:
+            put(f,dict(type='Feature',tippecanoe=dict(layer='spoke',minzoom=13),properties=dict(sh=h,closed=closed,nodes=','.join(sorted(set(nds))),**pair_years(prs),**sc_),geometry=dict(type='LineString',coordinates=[[hlo,hla],[lo,la]])))
     for (h,c),(la,lo,nds,ends_,lns) in shut_of.items():
-        closed=int(all(x and x!='9999' for x in ends_))
+        closed=CLOSED[(h,c)];prs=PAIRS[(h,c)]
+        sc_=dict(sc='a') if (h,c) in ONE_SC else {}
         # nodes: 이 승강장을 쓰는 노드, lines: 노선별로 나뉜 경우 그 노선 (비면 그 노드의 모든 노선)
         gs=sorted({gn.get(NG.get(x),0) for x in nds}-{0})
-        put(f,dict(type='Feature',tippecanoe=dict(layer='platform',minzoom=13),properties=dict(sh=h,c=c,g=gs[0] if gs else 0,nodes=','.join(sorted(set(nds))),lines=','.join(sorted(set(lns))),closed=closed,**node_years(nds)),geometry=dict(type='Point',coordinates=[lo,la])))
-        # 탄 표시용: 노드마다 그 승강장 자리에 점 하나 (앱이 노드 id로 고른다)
+        put(f,dict(type='Feature',tippecanoe=dict(layer='platform',minzoom=13),properties=dict(sh=h,c=c,g=gs[0] if gs else 0,nodes=','.join(sorted(set(nds))),lines=','.join(sorted(set(lns))),closed=closed,**pair_years(prs),**sc_),geometry=dict(type='Point',coordinates=[lo,la])))
+        # 탄 표시용: 승강장 행 (노드, 노선)마다 그 승강장 자리에 점 하나 (앱이 노드 id로 고른다). 폐선은 그 노선으로 본다
         for x,e_ in zip(nds,ends_):
-            put(f,dict(type='Feature',tippecanoe=dict(layer='platformmark',minzoom=13),properties=dict(node=x,closed=int(bool(e_ and e_!='9999'))),geometry=dict(type='Point',coordinates=[lo,la])))
+            put(f,dict(type='Feature',tippecanoe=dict(layer='platformmark',minzoom=13),properties=dict(node=x,closed=int(bool(e_ and e_!='9999')),**sc_),geometry=dict(type='Point',coordinates=[lo,la])))
         hla,hlo,_=SH[h]
-        if abs(hla-la)+abs(hlo-lo)>1e-6:
-            put(f,dict(type='Feature',tippecanoe=dict(layer='spoke',minzoom=13),properties=dict(sh=h,closed=closed,nodes=','.join(sorted(set(nds))),**node_years(nds)),geometry=dict(type='LineString',coordinates=[[hlo,hla],[lo,la]])))
+        if h not in SC_O:spoke_(h,c,hla,hlo,la,lo,closed,nds,prs);continue
+        spoke_(h,c,hla,hlo,la,lo,closed,nds,prs,sc='a')
+        ola,olo,op_=SC_O[h]
+        if len(op_)>1 and (h,c) in op_:spoke_(h,c,ola,olo,la,lo,0,nds,prs,sc='o')
     # 선 끝은 그 승강장 묶음의 점에 잇는다. 같은 회사 50 m 안이라 한 묶음이 된 여러 노선 가운데 제 노선 위 승강장 자리가 묶음 점에서 30 m(HOOK_OFF) 넘게 떨어진 노선은
     # 그 자리를 ALT에 둔다. 선 끝에서 묶음 점까지의 이음이 옆으로 꺾이면(joined의 side_turn) 제 자리에 잇는다 (11회차 핫픽스)
     for h,c,nd,ln in m.execute('select hub_id,cluster_id,node_id,line_id from station_platform'):
@@ -456,17 +502,25 @@ with open(gj,'w',encoding='utf-8') as f:
             if l_ is None and not osm_ and apart((0,*op_),(0,*cp_))*1000>HOOK_OFF:ALT[(nd,ln)]=(op_,cp_)
     hub_closed=collections.defaultdict(list)
     for (h,c),v in shut_of.items():hub_closed[h]+=v[3]
+    # 통합 노드의 이름은 대표 노드(station_platform 첫 행)의 이름이다. 폐선을 끈 통합 노드(sc='o')는 지금 승강장의 첫 노드다
+    sp_rows=list(m.execute('select hub_id,cluster_id,node_id from station_platform'))
     rep_node={}
-    for h,c,nd in m.execute('select hub_id,cluster_id,node_id from station_platform'):rep_node.setdefault(h,nd)
-    for h,(la,lo,k) in SH.items():
-        top=rep_node[h];p=dict(sh=h,node=top,nodes=','.join(sorted({x for (hh,cc),v in shut_of.items() if hh==h for x in v[2]})),closed=int(all(x and x!='9999' for x in hub_closed[h])),kind=k)
-        p.update(node_years(p['nodes'].split(',')))
+    for h,c,nd in sp_rows:rep_node.setdefault(h,nd)
+    def hub_(h,la,lo,top,ks,closed,kind,**more):
+        p=dict(sh=h,node=top,nodes=','.join(sorted({x for k_ in ks for x in shut_of[k_][2]})),closed=closed,kind=kind,**more)
+        p.update(pair_years([x for k_ in ks for x in PAIRS[k_]]))
         for l in ('ja','ko','en'):
             if l in label.get(top,{}):p[l]=label[top][l]
         put(f,dict(type='Feature',tippecanoe=dict(layer='hubnode',minzoom=8),properties=p,geometry=dict(type='Point',coordinates=[lo,la])))
-        for x in sorted(set(p['nodes'].split(','))):
-            e_=span.get(x,(None,None))[1] if x in span else None
-            put(f,dict(type='Feature',tippecanoe=dict(layer='hubmark',minzoom=8),properties=dict(node=x,closed=int(bool(e_ and e_!='9999'))),geometry=dict(type='Point',coordinates=[lo,la])))
+    # 탄 표시는 통합 노드 층(hubnode)에 덧그린다. 통합 노드 안의 작은 원(옛 hubmark 층)은 앱이 쓰지 않아 내지 않는다 (DESIGN §7.2)
+    for h,(la,lo,k) in SH.items():
+        ks_=sorted(k_ for k_ in shut_of if k_[0]==h)
+        if h not in SC_O:
+            hub_(h,la,lo,rep_node[h],ks_,int(all(x and x!='9999' for x in hub_closed[h])),k);continue
+        hub_(h,la,lo,rep_node[h],ks_,0,k,sc='a')
+        ola,olo,op_=SC_O[h]
+        top_=next(nd for hh,c,nd in sp_rows if hh==h and (hh,c) in op_)
+        hub_(h,ola,olo,top_,op_,0,k,sc='o',**({'one':1} if len(op_)==1 else {}))
     # 간접환승(徒歩連絡): 채택된 환승 쌍 가운데 지도에서 서로 다른 역 점으로 그려지는 쌍은 대표 점끼리 잇는다 (DESIGN §7.5, 사용자 결정 2026-11-08 주황 점선).
     # 쌍마다 손으로 고르지 않고 이 규칙 하나로 모든 쌍에 적용한다. 함께 서던 기간이 모두 끝났으면 closed
     # 끝점은 그 역의 대표 점이다: 환승역 배치(station_hub)에 든 노드는 그 묶음 중심, 아니면 그 역 묶음의 역 점 (DESIGN §7.5 「대표 노드, 없으면 그 역 노드」).
@@ -486,18 +540,31 @@ with open(gj,'w',encoding='utf-8') as f:
         if not ka or not kb or ka==kb:continue
         k_=tuple(sorted((ka,kb)));walks[k_]=walks.get(k_,True) and bool(u_ and u_!='ongoing');wpt[ka]=pa;wpt[kb]=pb
         fs_,ts_=walk_y.setdefault(k_,([],[]));fs_.append(year(f_));ts_.append(year(u_,1) or 9999)
+    # 끝이 폐선 섞인 환승역(SC_O)인 지금 선은 통합 노드처럼 두 벌이다: sc='a'는 모든 승강장의 무게중심, sc='o'는 지금 승강장 자리에 잇는다.
+    # 끝난 선은 폐선을 끄면 숨으므로 sc 없이 sc='a' 점에 잇는 한 벌이다
+    def wend(k_,sc_):
+        """간접환승 선 끝 k_가 sc_ 화면에서 닿을 점"""
+        if k_[0]=='sh' and sc_=='o' and k_[1] in SC_O:return SC_O[k_[1]][:2]
+        return wpt[k_]
+    WALK_OUT=[]   # (ka, kb, sc, 두 끝 점) 끝 가드가 읽는다
     for (ka,kb),shut in sorted(walks.items()):
-        (la1,lo1),(la2,lo2)=wpt[ka],wpt[kb]
-        wf_=dict(type='Feature',tippecanoe=dict(layer='walk',minzoom=11),properties=dict(a=ka[1],b=kb[1],closed=int(shut),**({'fy':min(walk_y[(ka,kb)][0])} if all(walk_y[(ka,kb)][0]) else {}),ty=max(walk_y[(ka,kb)][1])),geometry=dict(type='LineString',coordinates=[[lo1,la1],[lo2,la2]]))
-        if any(k_[0]=='g' and k_[1] in GOSM for k_ in (ka,kb)):
-            osm_walks.append(json.dumps(wf_,ensure_ascii=False)+'\n');AUDIT['walk_osm'].append(dict(a=ka[1],b=kb[1]))
-        else:put(f,wf_)
-    # 간접환승 선 끝 가드: 두 끝이 그 역의 그린 점(환승역 배치 중심 또는 역 묶음 점)과 같아야 한다. 어긋나면 빌드를 멈춘다
-    for (ka,kb) in walks:
-        for k_ in (ka,kb):
-            ref_=(SH[k_[1]][0],SH[k_[1]][1]) if k_[0]=='sh' else GPT[k_[1]]
-            if apart((0,*wpt[k_]),(0,*ref_))>0.001:raise SystemExit(f'간접환승 선 끝이 역 점과 어긋납니다: {k_} {wpt[k_]} {ref_}')
-    print('간접환승 선',len(walks),'끝난 것',sum(walks.values()),'rail-osm',len(osm_walks))
+        scs_=('a','o') if not shut and any(k_[0]=='sh' and k_[1] in SC_O for k_ in (ka,kb)) else (None,)
+        for sc_ in scs_:
+            (la1,lo1),(la2,lo2)=wend(ka,sc_),wend(kb,sc_)
+            wf_=dict(type='Feature',tippecanoe=dict(layer='walk',minzoom=11),properties=dict(a=ka[1],b=kb[1],closed=int(shut),**({'fy':min(walk_y[(ka,kb)][0])} if all(walk_y[(ka,kb)][0]) else {}),ty=max(walk_y[(ka,kb)][1]),**({'sc':sc_} if sc_ else {})),geometry=dict(type='LineString',coordinates=[[lo1,la1],[lo2,la2]]))
+            WALK_OUT.append((ka,kb,sc_,((la1,lo1),(la2,lo2))))
+            if any(k_[0]=='g' and k_[1] in GOSM for k_ in (ka,kb)):
+                osm_walks.append(json.dumps(wf_,ensure_ascii=False)+'\n');AUDIT['walk_osm'].append(dict(a=ka[1],b=kb[1]))
+            else:put(f,wf_)
+    # 간접환승 선 끝 가드: 두 끝이 그 화면(sc)에서 그 역의 그린 점(환승역 배치 통합 노드 또는 역 묶음 점)과 같아야 한다. 어긋나면 빌드를 멈춘다.
+    # sc='o' 선은 폐선을 끈 통합 노드(SC_O), sc='a'·sc 없는 선은 모든 승강장의 통합 노드(SH)에 닿아야 한다
+    for ka,kb,sc_,ends2_ in WALK_OUT:
+        for k_,pt_ in zip((ka,kb),ends2_):
+            if k_[0]=='sh':ref_=SC_O[k_[1]][:2] if sc_=='o' and k_[1] in SC_O else (SH[k_[1]][0],SH[k_[1]][1])
+            else:ref_=GPT[k_[1]]
+            if apart((0,*pt_),(0,*ref_))>0.001:raise SystemExit(f'간접환승 선 끝이 역 점과 어긋납니다: {k_} sc={sc_} {pt_} {ref_}')
+    WALK_SC=sum(1 for x in WALK_OUT if x[2]=='o')
+    print('간접환승 선',len(walks),'끝난 것',sum(walks.values()),'rail-osm',len(osm_walks),'폐선 끈 화면 따로(sc=o)',WALK_SC)
     for eid,num in m.execute('select id,n from edge'):
         g=geo.get(eid)
         if not g:continue

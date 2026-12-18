@@ -14,11 +14,85 @@ void main() {
   ];
   int indexOf(String id) => layers.indexWhere((layer) => layer['id'] == id);
 
-  test('연결선은 선로 아래에 그리고 승강장 노드와 함께 많이 확대한 뒤부터 보인다', () {
-    expect(indexOf(spokeLayer), lessThan(indexOf(railLayer)));
-    expect(indexOf(spokeLayer), lessThan(indexOf(railClosedLayer)));
+  test('연결선은 선로 위·역 점 아래에 굵기 1로 그리고 승강장 노드와 함께 많이 확대한 뒤부터 보인다 (13회차 핫픽스)', () {
+    // 선로(현행·폐선·탄 선) 모두보다 위
+    for (final id in [railLayer, railClosedLayer, railSoloLayer, riddenClosedLayer, riddenOtherLayer, riddenJrLayer]) {
+      expect(indexOf(spokeLayer), greaterThan(indexOf(id)), reason: id);
+    }
+    // 역 점·승강장 점·통합 노드보다 아래
+    for (final id in [stationLayer, stationClosedLayer, platformLayer, hubNodeLayer]) {
+      expect(indexOf(spokeLayer), lessThan(indexOf(id)), reason: id);
+    }
+    expect((layers[indexOf(spokeLayer)]['paint'] as Map)['line-width'], 1);
     for (final id in [spokeLayer, platformLayer]) {
       expect(layers[indexOf(id)]['minzoom'], platformMinZoom);
+    }
+  });
+
+  test('OSM 선로가 있어도 연결선은 두 파일의 선로 위·역 점 아래다', () {
+    final osm = [
+      for (final layer in (jsonDecode(railStyle(tiles: 'rail.pmtiles', osmTiles: 'rail-osm.pmtiles', tokens: AppTokens.light)) as Map)['layers'] as List)
+        (layer as Map)['id'],
+    ];
+    expect(osm.indexOf(spokeLayer), greaterThan(osm.indexOf('$railLayer$osmSuffix')));
+    expect(osm.indexOf(spokeLayer), greaterThan(osm.indexOf('$riddenJrLayer$osmSuffix')));
+    expect(osm.indexOf(spokeLayer), lessThan(osm.indexOf(stationLayer)));
+    expect(osm.indexOf(spokeLayer), lessThan(osm.indexOf('$stationLayer$osmSuffix')));
+  });
+
+  test('폐선 섞인 환승역의 두 벌(sc): 폐선을 켜거나 연도를 보면 a, 끄면 o만 남긴다 (13회차 핫픽스)', () {
+    const onlyAll = ['!=', ['coalesce', ['get', 'sc'], ''], 'o'];
+    const onlyNow = ['!=', ['coalesce', ['get', 'sc'], ''], 'a'];
+    expect(transferFilter(showClosed: true), contains(equals(onlyAll)));
+    expect(transferFilter(showClosed: false, year: 1960), contains(equals(onlyAll)));
+    expect(transferFilter(showClosed: false), contains(equals(onlyNow)));
+    expect(transferFilter(showClosed: false), isNot(contains(equals(onlyAll))));
+    // 단독 보기·승차만·이름 층도 같은 한 벌을 고른다
+    for (final filter in [
+      transferFilter(showClosed: false, soloNodes: const {'n_a'}),
+      transferFilter(showClosed: false, hubs: const {'sh_a'}),
+      transferFilter(showClosed: false, names: true),
+    ]) {
+      expect(filter, contains(equals(onlyNow)));
+    }
+    // 화면이 정하는 층(통합 노드·이름·원 자리 차단·승강장·연결선·간접 환승선)은 처음 스타일에서 폐선을 켠 화면(a)이다
+    for (final id in [hubNameLayer]) {
+      expect(layers[indexOf(id)]['filter'], contains(equals(onlyAll)), reason: id);
+    }
+  });
+
+  test('지금 승강장 하나만 남은 환승역의 폐선 끈 통합 노드(one 1)는 일반 역 점 크기다 (13회차 핫픽스)', () {
+    const one = ['==', ['coalesce', ['get', 'one'], 0], 1];
+    final station = (layers[indexOf(stationLayer)]['paint'] as Map)['circle-radius'] as List;
+    // 일반 역 점: z9 1.5 → z14 4
+    expect(station, ['interpolate', ['linear'], ['zoom'], 9, 1.5, 14, 4]);
+    final radius = (layers[indexOf(hubNodeLayer)]['paint'] as Map)['circle-radius'];
+    expect(radius, [
+      'interpolate', ['linear'], ['zoom'],
+      9, ['case', one, 1.5, 2.8],
+      14, ['case', one, 4.0, hubNodeMaxRadius],
+    ]);
+    expect((layers[indexOf(hubNodeLayer)]['paint'] as Map)['circle-stroke-width'], ['case', one, 1, hubNodeStroke]);
+    // 탄 표시 원도 같은 크기
+    for (final id in markLayers(hubMarkBase)) {
+      expect((layers[indexOf(id)]['paint'] as Map)['circle-radius'], equals(radius), reason: id);
+    }
+    // 원 자리 차단 그림도 원과 같은 비율
+    final blocker = (layers[indexOf(hubCircleBlockerLayer)]['layout'] as Map)['icon-size'] as List;
+    expect(blocker[4], ['case', one, 1.5 / hubNodeMaxRadius, 2.8 / hubNodeMaxRadius]);
+    expect(blocker[6], ['case', one, 4.0 / hubNodeMaxRadius, 1]);
+    // 반반 표식은 one이면 일반 역 그림을 일반 역 점 크기로 띄운다
+    for (final id in hubSplitLayers) {
+      final layout = layers[indexOf(id)]['layout'] as Map;
+      final image = layout['icon-image'] as List;
+      expect(image[2], isA<List<Object?>>().having((c) => c[0], 'case', 'case').having((c) => c[1], 'cond', one), reason: id);
+      expect(((image[2] as List)[2] as String).startsWith('split-station-'), isTrue, reason: id);
+      expect(((image[2] as List)[3] as String).startsWith('split-hub-'), isTrue, reason: id);
+      final size = layout['icon-size'] as List;
+      for (final i in [4, 6, 8, 10]) {
+        expect(size[i], isA<List<Object?>>().having((c) => c[0], 'case', 'case'), reason: '$id $i');
+        expect(((size[i] as List)[2] as num) < ((size[i] as List)[3] as num), isTrue, reason: '$id $i');
+      }
     }
   });
 
@@ -72,6 +146,27 @@ void main() {
 }
 
 void markTests() {
+  test('폐선 섞인 환승역의 탄 표시도 그 화면의 한 벌(sc)에만 칠해 두 자리에 겹치지 않는다 (13회차 핫픽스)', () {
+    const paints = StationPaints(
+      groups: {7: MarkPaint(StationMark.stepped, jr: StationMark.stepped)},
+      hubs: {'sh_a': MarkPaint(StationMark.passed, jr: StationMark.passed, other: StationMark.passed)},
+      platforms: {'n_a': MarkPaint(StationMark.stepped, jr: StationMark.stepped)},
+    );
+    const onlyAll = ['!=', ['coalesce', ['get', 'sc'], ''], 'o'];
+    const onlyNow = ['!=', ['coalesce', ['get', 'sc'], ''], 'a'];
+    for (final (showClosed, want, not) in [(true, onlyAll, onlyNow), (false, onlyNow, onlyAll)]) {
+      final filters = markFilters(paints, showClosed: showClosed);
+      for (final id in [...markLayers(hubMarkBase), ...hubSplitLayers, ...markLayers(platformMarkBase)]) {
+        expect(filters[id], contains(equals(want)), reason: '$id $showClosed');
+        expect(filters[id], isNot(contains(equals(not))), reason: '$id $showClosed');
+      }
+      // 일반 역은 sc가 없고 환승역 배치에 든 역(sh)만 뺀다
+      for (final id in [...markLayers(stationMarkBase), ...stationSplitLayers]) {
+        expect(filters[id], contains(equals(['!', ['has', 'sh']])), reason: id);
+      }
+    }
+  });
+
   test('환승역의 탄 표시는 통합 노드(sh)와 승강장 노드(node)로 고르고 그 위에 그린다', () {
     const paints = StationPaints(
       hubs: {'sh_b': MarkPaint(StationMark.passed, jr: StationMark.passed), 'sh_a': MarkPaint(StationMark.passed, jr: StationMark.passed)},
@@ -80,10 +175,12 @@ void markTests() {
     final filters = markFilters(paints, showClosed: true);
     expect(filters[markLayer(hubMarkBase, StationMark.passed, 'jr')], [
       'all',
+      ['!=', ['coalesce', ['get', 'sc'], ''], 'o'],
       ['all', ['==', ['get', 'closed'], 0], ['match', ['get', 'sh'], ['sh_a', 'sh_b'], true, false]],
     ]);
     expect(filters[markLayer(platformMarkBase, StationMark.stepped, 'other')], [
       'all',
+      ['!=', ['coalesce', ['get', 'sc'], ''], 'o'],
       ['all', ['==', ['get', 'closed'], 0], ['match', ['get', 'node'], ['n_a'], true, false]],
     ]);
     final layers = [
