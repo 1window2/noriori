@@ -190,7 +190,12 @@
     "prompt": "노선·역 검색",
     "none": "검색 결과 없음",
     "archive": "열람 전용",
-    "formerly": "옛 이름 $name"
+    "formerly": "옛 이름 $name",
+    "recent": "최근 검색",
+    "clearRecent": "검색 기록 지우기",
+    "recentCleared": "검색 기록 지움",
+    "removeRecent": "검색 기록에서 삭제",
+    "recentRemoved": "검색 기록에서 삭제함"
   },
   "session": {
     "laps": {

@@ -47,6 +47,27 @@ void main() {
     }
   });
 
+  test('최근 검색: (종류, ID)로 까닭 없는 결과를 고르고, 판에 없는 ID는 뺀다', () async {
+    final hits = await reader.searchHitsFor([
+      ('node', 'n_tedori_onsen'),
+      ('line', 'l_ginza_line'),
+      ('node', 'n_does_not_exist'),
+      ('line', 'n_ozone'),
+    ]);
+    expect([for (final hit in hits) (hit.kind, hit.id)], [('node', 'n_tedori_onsen'), ('line', 'l_ginza_line')]);
+    for (final hit in hits) {
+      expect(hit.match, SearchMatchKind.current);
+      expect(hit.matchedText, isNull);
+      expect(hit.name(), isNot(hit.id));
+    }
+    // 같은 이름 행을 고른다: 찾아서 나온 결과와 이름이 같다
+    final found = (await reader.search('手取温泉')).firstWhere((hit) => hit.id == 'n_tedori_onsen');
+    expect(hits.first.name(), found.name());
+    final archive = [for (final hit in await reader.search('稚内桟橋')) if (hit.kind == 'archive') hit.id];
+    expect((await reader.searchHitsFor([('archive', archive.first)])).single.name(), isNot(archive.first));
+    expect(await reader.searchHitsFor(const []), isEmpty);
+  }, skip: skip);
+
   test('한국어 음차의 쵸/초·죠/조는 어느 쪽으로 쳐도 찾는다', () async {
     for (final text in ['하마마츠쵸', '하마마츠초']) {
       expect(await ids(text), contains('n_hamamatsucho'), reason: text);

@@ -335,6 +335,11 @@ class _Translations$search$en implements Translations$search$ko {
 	@override String get none => 'No results';
 	@override String get archive => 'View only';
 	@override String formerly({required Object name}) => 'formerly ${name}';
+	@override String get recent => 'Recent';
+	@override String get clearRecent => 'Clear history';
+	@override String get recentCleared => 'History cleared';
+	@override String get removeRecent => 'Remove from history';
+	@override String get recentRemoved => 'Removed from history';
 }
 
 // Path: session
@@ -1514,6 +1519,11 @@ extension on TranslationsEn {
 			'search.none' => 'No results',
 			'search.archive' => 'View only',
 			'search.formerly' => ({required Object name}) => 'formerly ${name}',
+			'search.recent' => 'Recent',
+			'search.clearRecent' => 'Clear history',
+			'search.recentCleared' => 'History cleared',
+			'search.removeRecent' => 'Remove from history',
+			'search.recentRemoved' => 'Removed from history',
 			'session.laps' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} lap', other: '${n} laps', ), 
 			'session.lapLess' => 'Remove a lap',
 			'session.lapMore' => 'Add a lap',
@@ -1864,13 +1874,13 @@ extension on TranslationsEn {
 			'lineDetail.turnedOn' => 'Marked as ridden',
 			'lineDetail.restored' => 'Ride restored',
 			'lineDetail.blockedHidden' => 'Would split at a non-station. Edit the ride instead',
+			_ => null,
+		} ?? switch (path) {
 			'lineDetail.blockedPath' => 'Would change the ride\'s route or date. Edit the ride instead',
 			'lineDetail.blockedNoStop' => 'Would split where trains don\'t stop. Edit the ride instead',
 			'lineDetail.blockedOn' => 'Can\'t be marked here. Log it from the station picker',
 			'lineDetail.visitAdded' => 'Marked as visited',
 			'lineDetail.visitRemoved' => 'Visit removed',
-			_ => null,
-		} ?? switch (path) {
 			'lineDetail.visitByRide' => 'From a ride. Edit that ride to change it',
 			'lineDetail.undo' => 'Undo',
 			'lineDetail.joinsTo' => ({required Object name}) => '${name} →',

@@ -194,7 +194,12 @@
     "prompt": "Search lines and stations",
     "none": "No results",
     "archive": "View only",
-    "formerly": "formerly $name"
+    "formerly": "formerly $name",
+    "recent": "Recent",
+    "clearRecent": "Clear history",
+    "recentCleared": "History cleared",
+    "removeRecent": "Remove from history",
+    "recentRemoved": "Removed from history"
   },
   "session": {
     "laps": {

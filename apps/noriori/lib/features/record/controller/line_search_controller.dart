@@ -15,6 +15,8 @@ final class SearchRow {
     this.fromNode,
     this.focusNode,
     this.serviceId,
+    this.kind,
+    this.id,
   });
 
   final String title;
@@ -28,7 +30,31 @@ final class SearchRow {
 
   /// 운행 계통이면 한 줄 노선도로 간다.
   final String? serviceId;
+
+  /// 이 줄을 낸 찾기 결과의 종류(`line`·`node`·`archive`·`service`)와 ID. 최근 검색이 이것으로 다시 찾는다.
+  /// 시험이 손으로 만든 줄은 비어 있을 수 있다([RecentSearchKey.of]가 나머지 칸에서 고른다)
+  final String? kind;
+  final String? id;
 }
+
+/// 찾기 결과를 줄로 바꿀 때 쓰는 것들. 찾기와 최근 검색이 같은 규칙으로 줄을 만든다.
+final class SearchRowSources {
+  const SearchRowSources({required this.reader, required this.network, required this.book, required this.today});
+
+  final PackReader reader;
+  final Network network;
+  final NameBook book;
+  final DateSpan today;
+}
+
+final searchRowSourcesProvider = Provider<SearchRowSources>(
+  (ref) => SearchRowSources(
+    reader: ref.watch(packReaderProvider),
+    network: ref.watch(networkProvider),
+    book: ref.watch(nameBookProvider),
+    today: DateSpan.parse(ref.watch(todayProvider)),
+  ),
+);
 
 /// 찾기 DB 조회(색인·이름 행). 글자마다 기다리지 않고 바로 묻는다: 조회가 건당 수 ms라 기다리는 시간이 그대로 지연이 되던 것 (13회차 재검증).
 /// 시험이 바꿔 끼운다
@@ -48,14 +74,25 @@ final lineSearchProvider = FutureProvider.autoDispose.family<List<SearchRow>, St
   ref.onDispose(() => disposed = true);
   bool cancelled() => disposed && turn != _searchTurn;
 
-  final reader = ref.watch(packReaderProvider);
+  final sources = ref.watch(searchRowSourcesProvider);
   final search = ref.watch(searchHitsProvider);
-  final network = ref.watch(networkProvider);
-  final book = ref.watch(nameBookProvider);
-  final today = DateSpan.parse(ref.watch(todayProvider));
   final hits = await search(text);
   if (cancelled()) return const [];
-  final matcher = SearchMatcher(text);
+  return searchRowsFor(sources, hits, matcher: SearchMatcher(text), cancelled: cancelled);
+});
+
+bool _never() => false;
+
+/// 찾기 결과를 화면 줄로 바꾼다. 역은 그 역을 지나는 노선마다 한 줄이다.
+/// [matcher]가 없으면(최근 검색) 맞은 까닭(「옛 이름 …」)을 붙이지 않고 기본 부제만 쓴다.
+/// [cancelled]가 참이 되면 다음 DB 쿼리를 내지 않고 빈 결과로 끝낸다.
+Future<List<SearchRow>> searchRowsFor(
+  SearchRowSources sources,
+  List<SearchHit> hits, {
+  SearchMatcher? matcher,
+  bool Function() cancelled = _never,
+}) async {
+  final SearchRowSources(:reader, :network, :book, :today) = sources;
   // 역은 노선마다 이름이 다를 수 있다(西浜町은 螢茶屋支線에서 浜町アーケード). 노선별 이름을 한 번에 읽는다
   final stationLines = <String, List<(String, String)>>{};
   for (final hit in hits) {
@@ -119,6 +156,8 @@ final lineSearchProvider = FutureProvider.autoDispose.family<List<SearchRow>, St
             matcher,
           ),
           lineId: hit.id,
+          kind: hit.kind,
+          id: hit.id,
         ));
       case 'service':
         final name = services[hit.id] ?? hit.id;
@@ -135,6 +174,8 @@ final lineSearchProvider = FutureProvider.autoDispose.family<List<SearchRow>, St
           subtitle: _withReason(span == null || twin ? '' : '${span.$1}–${span.$2}', hit, name, matcher),
           lineId: '',
           serviceId: hit.id,
+          kind: hit.kind,
+          id: hit.id,
         ));
       // 열람 전용 역은 그 계통, 열람 전용 노선은 갈라지는 역을 지나는 노선마다 한 줄이다 (사용자 결정 2026-11-08)
       case 'archive':
@@ -155,6 +196,8 @@ final lineSearchProvider = FutureProvider.autoDispose.family<List<SearchRow>, St
             lineId: route.lineId,
             routeId: routeId,
             focusNode: node,
+            kind: hit.kind,
+            id: hit.id,
           ));
         }
       case 'node':
@@ -163,7 +206,7 @@ final lineSearchProvider = FutureProvider.autoDispose.family<List<SearchRow>, St
             (lineId, routeId, stationTitle[(hit.id, lineId)] ?? hit.id),
         ];
         // 그 노선의 역 이름이 검색어에 맞는 줄이 먼저다(浜町アーケード로 찾으면 다른 언어 UI에서도 螢茶屋支線 줄이 本線 줄 위)
-        final direct = [for (final line in lines) if (hit.matchedLines.contains(line.$1) || matcher.matches(line.$3)) line];
+        final direct = [for (final line in lines) if (hit.matchedLines.contains(line.$1) || (matcher?.matches(line.$3) ?? false)) line];
         for (final (lineId, routeId, title) in [...direct, for (final line in lines) if (!direct.contains(line)) line]) {
           rows.add(SearchRow(
             title: title,
@@ -171,18 +214,20 @@ final lineSearchProvider = FutureProvider.autoDispose.family<List<SearchRow>, St
             lineId: lineId,
             routeId: routeId,
             fromNode: hit.id,
+            kind: hit.kind,
+            id: hit.id,
           ));
         }
     }
   }
   return rows;
-});
+}
 
 /// 화면 이름과 다른 이름으로 맞았으면 그 이름을 부제에 붙인다 (E2). 옛 이름은 「옛 이름 …」, 별칭과 다른 노선의 역 이름은 그 이름이다.
 /// 지금 이름이나 그 읽기(おおぞね, Ozone)로 맞았거나 줄 제목이 검색어에 맞으면 붙이지 않는다.
-String _withReason(String subtitle, SearchHit hit, String title, SearchMatcher matcher) {
+String _withReason(String subtitle, SearchHit hit, String title, SearchMatcher? matcher) {
   final matched = hit.matchedText;
-  if (matched == null || matched == title) return subtitle;
+  if (matcher == null || matched == null || matched == title) return subtitle;
   final String reason;
   switch (hit.match) {
     case SearchMatchKind.old:

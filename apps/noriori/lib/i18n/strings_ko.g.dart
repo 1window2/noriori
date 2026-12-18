@@ -598,6 +598,21 @@ class Translations$search$ko {
 
 	/// ko: '옛 이름 $name'
 	String formerly({required Object name}) => '옛 이름 ${name}';
+
+	/// ko: '최근 검색'
+	String get recent => '최근 검색';
+
+	/// ko: '검색 기록 지우기'
+	String get clearRecent => '검색 기록 지우기';
+
+	/// ko: '검색 기록 지움'
+	String get recentCleared => '검색 기록 지움';
+
+	/// ko: '검색 기록에서 삭제'
+	String get removeRecent => '검색 기록에서 삭제';
+
+	/// ko: '검색 기록에서 삭제함'
+	String get recentRemoved => '검색 기록에서 삭제함';
 }
 
 // Path: session
@@ -2800,6 +2815,11 @@ extension on Translations {
 			'search.none' => '검색 결과 없음',
 			'search.archive' => '열람 전용',
 			'search.formerly' => ({required Object name}) => '옛 이름 ${name}',
+			'search.recent' => '최근 검색',
+			'search.clearRecent' => '검색 기록 지우기',
+			'search.recentCleared' => '검색 기록 지움',
+			'search.removeRecent' => '검색 기록에서 삭제',
+			'search.recentRemoved' => '검색 기록에서 삭제함',
 			'session.laps' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}바퀴', ), 
 			'session.lapLess' => '한 바퀴 줄이기',
 			'session.lapMore' => '한 바퀴 늘리기',
@@ -3150,13 +3170,13 @@ extension on Translations {
 			'lineDetail.turnedOn' => '탑승으로 표시됨',
 			'lineDetail.restored' => '기록 복원됨',
 			'lineDetail.blockedHidden' => '역이 아닌 지점에서 나뉘어 해제 불가 · 기록에서 직접 수정',
+			_ => null,
+		} ?? switch (path) {
 			'lineDetail.blockedPath' => '남은 기록의 경로·날짜가 달라져 해제 불가 · 기록에서 직접 수정',
 			'lineDetail.blockedNoStop' => '이 방향 미정차역에서 나뉘어 해제 불가 · 기록에서 직접 수정',
 			'lineDetail.blockedOn' => '여기서는 표시 불가 · 역 선택 화면에서 기록',
 			'lineDetail.visitAdded' => '방문으로 표시됨',
 			'lineDetail.visitRemoved' => '방문 삭제됨',
-			_ => null,
-		} ?? switch (path) {
 			'lineDetail.visitByRide' => '승하차 기록으로 표시된 역 · 기록에서 직접 수정',
 			'lineDetail.undo' => '되돌리기',
 			'lineDetail.joinsTo' => ({required Object name}) => '${name} →',
