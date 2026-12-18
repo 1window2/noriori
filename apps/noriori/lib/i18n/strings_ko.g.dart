@@ -508,6 +508,12 @@ class Translations$stats$ko {
 
 	/// ko: '폐역 $n곳'
 	String visitedClosed({required Object n}) => '폐역 ${n}곳';
+
+	/// ko: '전체 $den km 중 $num km'
+	String spokenRidden({required Object den, required Object num}) => '전체 ${den} km 중 ${num} km';
+
+	/// ko: '전체 $den km'
+	String spokenTotal({required Object den}) => '전체 ${den} km';
 }
 
 // Path: settings
@@ -982,6 +988,9 @@ class Translations$session$ko {
 
 	/// ko: '아직 개업 전'
 	String get spokenNotOpen => '아직 개업 전';
+
+	/// ko: '$line, 분기'
+	String spokenBranchNoEnd({required Object line}) => '${line}, 분기';
 }
 
 // Path: data
@@ -1381,6 +1390,12 @@ class Translations$ticket$ko {
 
 	/// ko: '날짜 모름'
 	String get noDate => '날짜 모름';
+
+	/// ko: '역대'
+	String get allTime => '역대';
+
+	/// ko: '닫기'
+	String get close => '닫기';
 }
 
 // Path: sources
@@ -1998,6 +2013,12 @@ class Translations$mapSheet$ko {
 
 	/// ko: '폐선'
 	String get closed => '폐선';
+
+	/// ko: '$line 노선 상세'
+	String lineInfo({required Object line}) => '${line} 노선 상세';
+
+	/// ko: '$station · 이 역을 지나는 노선'
+	String stationPickerLabel({required Object station}) => '${station} · 이 역을 지나는 노선';
 }
 
 // Path: date
@@ -2755,6 +2776,8 @@ extension on Translations {
 			'stats.review' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '확인 필요 ${n}건 · ${km} km', ), 
 			'stats.badges' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '배지 ${n}개', ), 
 			'stats.visitedClosed' => ({required Object n}) => '폐역 ${n}곳',
+			'stats.spokenRidden' => ({required Object den, required Object num}) => '전체 ${den} km 중 ${num} km',
+			'stats.spokenTotal' => ({required Object den}) => '전체 ${den} km',
 			'settings.version' => '앱 버전',
 			'settings.dataEdition' => '데이터 버전',
 			'settings.packSummary' => ({required Object stations, required Object lines}) => '역 ${stations}곳 · 노선 ${lines}개',
@@ -2907,6 +2930,7 @@ extension on Translations {
 			'session.spokenLaneNext' => ({required Object line, required Object next}) => '${line}, ${next} 이어짐',
 			'session.spokenSince' => ({required Object year}) => '${year}년부터 영업',
 			'session.spokenNotOpen' => '아직 개업 전',
+			'session.spokenBranchNoEnd' => ({required Object line}) => '${line}, 분기',
 			'data.osBackupLarge' => '기록 파일 20MB 초과 · Android 클라우드 백업에서 제외될 수 있음 · 백업 폴더 선택 필요',
 			'data.title' => '백업과 복원',
 			'data.folder' => '백업 폴더',
@@ -3050,6 +3074,8 @@ extension on Translations {
 			'ticket.rideStamp' => '乗車',
 			'ticket.undo' => '되돌리기',
 			'ticket.noDate' => '날짜 모름',
+			'ticket.allTime' => '역대',
+			'ticket.close' => '닫기',
 			'sources.title' => '데이터 출처',
 			'sources.intro' => '이름·거리·날짜 등 사실 정보를 여러 출처에서 수집. noriori 데이터는 CC BY-SA 4.0. 선로 모양은 아래 원 자료의 조건을 따르며, OSM 선로 파일만 ODbL 1.0',
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
@@ -3129,13 +3155,13 @@ extension on Translations {
 			'lineDetail.blockedOn' => '여기서는 표시 불가 · 역 선택 화면에서 기록',
 			'lineDetail.visitAdded' => '방문으로 표시됨',
 			'lineDetail.visitRemoved' => '방문 삭제됨',
+			_ => null,
+		} ?? switch (path) {
 			'lineDetail.visitByRide' => '승하차 기록으로 표시된 역 · 기록에서 직접 수정',
 			'lineDetail.undo' => '되돌리기',
 			'lineDetail.joinsTo' => ({required Object name}) => '${name} →',
 			'lineDetail.visitDated' => '방문일 변경됨',
 			'service.kind' => '운행 계통',
-			_ => null,
-		} ?? switch (path) {
 			'service.none' => '해당일 운행하지 않은 운행 계통',
 			'service.save' => '기록하기',
 			'service.failed' => '기록할 수 없는 구간 · 날짜 확인 필요',
@@ -3242,6 +3268,8 @@ extension on Translations {
 			'mapSheet.pickerLabel' => '이 자리를 지나는 노선',
 			'mapSheet.partlyClosed' => '이 구간 폐지',
 			'mapSheet.closed' => '폐선',
+			'mapSheet.lineInfo' => ({required Object line}) => '${line} 노선 상세',
+			'mapSheet.stationPickerLabel' => ({required Object station}) => '${station} · 이 역을 지나는 노선',
 			'prefNames.0' => '홋카이도',
 			'prefNames.1' => '아오모리',
 			'prefNames.2' => '이와테',

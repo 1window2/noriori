@@ -49,8 +49,8 @@ final class AppStart {
 Future<AppStart> startApp({bool restoring = false}) async {
   // core가 조용히 끝내던 한도(이어 그리기 반복, 단순 경로 개수)에 닿으면 남긴다
   LimitWatch.onHit = (what) => logFailure('한도에 닿음', what);
-  final support = await getApplicationSupportDirectory();
-  final info = await PackageInfo.fromPlatform();
+  // 서로 기다릴 까닭이 없는 플랫폼 호출은 함께 묻는다 (13회차 콜드 스타트)
+  final (support, info) = await (getApplicationSupportDirectory(), PackageInfo.fromPlatform()).wait;
   final paths = StorePaths(Directory(support.path));
   await const ChannelBackupFolder().excludeFromOsBackup([
     for (final folder in paths.outsideOsBackup) folder.path,
@@ -61,23 +61,66 @@ Future<AppStart> startApp({bool restoring = false}) async {
     assets: const BundlePackAssets(),
     appBuild: int.parse(info.buildNumber),
     interpreter: (db) async {
-      final network = Network(await NetworkReader(db).read());
-      final language = await readLanguage(SettingStore(db)) ?? LocaleSettings.currentLocale;
+      // 언어를 먼저 읽고(이름 책이 그 언어다), 서로 기다리지 않는 나머지는 함께 읽는다 (13회차 콜드 스타트)
+      final settings = SettingStore(db);
+      final language = await readLanguage(settings) ?? LocaleSettings.currentLocale;
       LocaleSettings.setLocaleSync(language);
+      final (data, book, options, theme, mapStyle, _) = await (
+        NetworkReader(db).read(),
+        // 쓰는 것은 지금 언어 1벌이다. 나머지는 언어를 바꿀 때 읽는다 (NameBooks.ensure)
+        PackReader(db, languages: nameLanguages(language)).nameBook(),
+        readDisplayOptions(settings),
+        readThemeChoice(settings),
+        readMapStyleChoice(settings),
+        // 다음 시작의 첫 화면을 이 언어로 띄운다. 거울 파일이 DB와 어긋났으면(백업 복원 등) 여기서 맞춘다
+        syncLanguageMirror(support, language),
+      ).wait;
+      final network = Network(data);
       world = PackWorld(
         network: network,
-        // 쓰는 것은 지금 언어 1벌이다. 나머지는 언어를 바꿀 때 읽는다 (NameBooks.ensure)
-        books: {language: await PackReader(db, languages: nameLanguages(language)).nameBook()},
+        books: {language: book},
         language: language,
-        options: await readDisplayOptions(SettingStore(db)),
-        theme: await readThemeChoice(SettingStore(db)),
-        mapStyle: await readMapStyleChoice(SettingStore(db)),
+        options: options,
+        theme: theme,
+        mapStyle: mapStyle,
       );
       return RideInterpreter(network);
     },
     now: () => DateTime.now().millisecondsSinceEpoch,
   ).run(restoring: restoring);
   return AppStart(outcome, world);
+}
+
+/// 저장한 언어의 거울 파일 이름. 앱 지원 폴더에 언어 코드 한 줄만 둔다
+const _languageMirror = 'language';
+
+/// 언어 거울 파일을 읽는다. 없거나 못 읽거나 모르는 언어면 null이다. `main`이 [runApp] 전에 읽어 시작 화면부터 그 언어로 띄운다
+Future<AppLocale?> readLanguageMirror([Directory? support]) async {
+  try {
+    final folder = support ?? await getApplicationSupportDirectory();
+    final file = File('${folder.path}/$_languageMirror');
+    if (!await file.exists()) return null;
+    final code = (await file.readAsString()).trim();
+    return AppLocale.values.where((value) => value.languageCode == code).firstOrNull;
+  } on Object catch (error) {
+    logFailure('언어 거울 파일을 읽지 못함', error);
+    return null;
+  }
+}
+
+/// 언어를 고를 때 거울 파일에 쓴다. 못 써도 언어 설정(DB)은 그대로라 다음 시작의 첫 화면만 기기 언어로 뜬다
+Future<void> writeLanguageMirror(AppLocale language, [Directory? support]) async {
+  try {
+    final folder = support ?? await getApplicationSupportDirectory();
+    await File('${folder.path}/$_languageMirror').writeAsString(language.languageCode, flush: true);
+  } on Object catch (error) {
+    logFailure('언어 거울 파일을 쓰지 못함', error);
+  }
+}
+
+/// 거울 파일이 [language]와 다르면 맞춘다.
+Future<void> syncLanguageMirror(Directory support, AppLocale language) async {
+  if (await readLanguageMirror(support) != language) await writeLanguageMirror(language, support);
 }
 
 /// 시작이 멈춘 화면의 기록 파일 내보내기 (ARCHITECTURE §3.6 S9). 세션 없이 `user.sqlite`(+`-wal`)의 사본을 읽어 백업 JSON을

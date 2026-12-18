@@ -419,7 +419,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
             else if (stuck)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
-                child: Text(noWidow(t.nonePickable), style: text.bodySmall),
+                child: NoWidowText(t.nonePickable, style: text.bodySmall),
               ),
             Expanded(
               // 긴 노선은 손잡이를 끌어 이동한다. 도쿄에서 오사카까지 약 9,000dp다 (DESIGN §8 역 찾기)
@@ -573,8 +573,8 @@ class _TempNotice extends StatelessWidget {
         children: [
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Text(
-              noWidow(t.tempNotice),
+            child: NoWidowText(
+              t.tempNotice,
               textAlign: TextAlign.center,
               style: text.bodySmall?.copyWith(color: tokens.textMuted),
             ),

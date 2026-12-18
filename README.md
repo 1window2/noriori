@@ -16,14 +16,14 @@ An app for recording how much of Japan's railway network you have ridden. Pick t
 
 ## Install
 
-- **Android**: download the APK from [Releases](https://github.com/1window2/noriori/releases).
+- **Android**: download the APK from the [latest release](https://github.com/1window2/noriori/releases/latest). Release APKs are signed with the project's release key, which stays the same across versions, so a newer APK installs over the old one as an update and keeps your records.
 - **iOS**: add the source below to AltStore or SideStore and install noriori. New versions then show up there as updates. Apps installed with a free Apple ID must be re-signed every 7 days, and AltStore or SideStore picks up updates when it re-signs.
 
   ```
   https://github.com/1window2/noriori/releases/latest/download/altstore.json
   ```
 
-  In AltStore or SideStore, open `Sources`, tap `+` and paste this address. To get the IPA directly, use `noriori-<version>-b<build>.ipa` from Releases. Beta (pre-release) builds are not listed in the source, so until the first full release the address does not work and the IPA is the only way.
+  In AltStore or SideStore, open `Sources`, tap `+` and paste this address. To get the IPA directly, use `noriori-<version>-b<build>.ipa` from Releases. Pre-release builds (0.x) are not listed in the source.
 
 ## Data
 
@@ -39,7 +39,7 @@ If you have material that settles any row (company histories, timetables, 官報
 
 ## Verifying data packs
 
-Data packs on Releases come as `noriori-pack-<edition>.zip` with a separate `manifest.json` and `manifest.json.sig`. The manifest lists the SHA-256 hash and size of every file in the pack and is signed with ed25519 using an offline key. The app accepts a downloaded pack only if the signature matches 1 of these 2 public keys, which are also built into the app (`manifestPublicKeys` in `packages/noriori_store/lib/src/pack/pack_signature.dart`):
+Data packs on Releases come as `noriori-pack-<edition>.zip` with a separate `manifest.json` and `manifest.json.sig`. Every release from 1.0.0 on carries the signature. The manifest lists the SHA-256 hash and size of every file in the pack and is signed with ed25519 using an offline key. The app accepts a downloaded pack only if the signature matches 1 of these 2 public keys, which are also built into the app (`manifestPublicKeys` in `packages/noriori_store/lib/src/pack/pack_signature.dart`):
 
 | Key | SHA-256 of the public key (DER, SubjectPublicKeyInfo) |
 |---|---|

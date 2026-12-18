@@ -54,18 +54,34 @@ final class MapFeature {
         marker = null,
         at = null,
         nodes = const [],
-        lines = const {};
+        lines = const {},
+        hub = false,
+        name = null;
 
   /// 환승역의 승강장 노드나 통합 노드 (DESIGN §7.5). [lines]가 비면 [nodes]의 모든 노선이다.
-  const MapFeature.platform(this.nodes, {this.lines = const {}, this.at})
+  /// [hub]면 통합 노드를 눌러 역 전체를 연 것이고 [name]은 그 역 이름이다.
+  const MapFeature.platform(this.nodes, {this.lines = const {}, this.at, this.hub = false, this.name})
       : node = null,
         edges = const [],
         marker = null;
 
   /// 손가락 범위 안의 선로 전부 (DESIGN §7.4). [at]은 누른 자리의 화면 좌표(논리 픽셀)다.
-  const MapFeature.edges(this.edges, {this.at}) : node = null, marker = null, nodes = const [], lines = const {};
+  const MapFeature.edges(this.edges, {this.at})
+      : node = null,
+        marker = null,
+        nodes = const [],
+        lines = const {},
+        hub = false,
+        name = null;
 
-  const MapFeature.marker(int this.marker) : node = null, edges = const [], at = null, nodes = const [], lines = const {};
+  const MapFeature.marker(int this.marker)
+      : node = null,
+        edges = const [],
+        at = null,
+        nodes = const [],
+        lines = const {},
+        hub = false,
+        name = null;
 
   final String? node;
 
@@ -75,6 +91,27 @@ final class MapFeature {
   final Offset? at;
   final List<String> nodes;
   final Set<String> lines;
+
+  /// 환승역 통합 노드를 눌렀다(역 전체). 팝업 맨 위에 [name]을 단다.
+  final bool hub;
+  final String? name;
+}
+
+/// 손가락 범위(반폭, dp). 통합 노드의 안쪽 범위는 원 반지름 7 + 테 + 여유 4dp다.
+const tapReach = 16.0;
+const hubCoreReach = 12.0;
+
+/// 환승역 탭 판정 차례 (DESIGN §7.5, 13회차). 지도 엔진이 돌려주는 순서는 플랫폼마다 달라 층마다 따로 묻는다:
+/// 통합 노드 안쪽(작은 사각형) → 승강장 노드(손가락 범위) → 통합 노드 가장자리(손가락 범위).
+const transferTapSteps = [(hubNodeLayer, hubCoreReach), (platformLayer, tapReach), (hubNodeLayer, tapReach)];
+
+/// [transferTapSteps] 차례대로 [query]해 처음 맞은 층과 그 첫 기능을 돌려준다. 하나도 없으면 null이다.
+Future<(String layer, T feature)?> firstTransferHit<T>(Future<List<T>> Function(String layer, double reach) query) async {
+  for (final (layer, reach) in transferTapSteps) {
+    final hits = await query(layer, reach);
+    if (hits.isNotEmpty) return (layer, hits.first);
+  }
+  return null;
 }
 
 /// 일본 전체. 첫 화면은 빈 바다 대신 이 범위에 꽉 맞춘다.
@@ -146,16 +183,19 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     // Android는 눌린 자리와 사각형이 물리 픽셀이고 iOS는 논리 픽셀이다
     final android = Theme.of(context).platform == TargetPlatform.android;
     final scale = android ? MediaQuery.devicePixelRatioOf(context) : 1.0;
-    final reach = 16.0 * scale;
+    final language = LocaleSettings.currentLocale.languageCode;
     final origin = (context.findRenderObject() as RenderBox?)?.localToGlobal(Offset.zero) ?? Offset.zero;
     final tap = origin + Offset(point.x / scale, point.y / scale);
-    final box = Rect.fromCenter(
-      center: Offset(point.x, point.y),
-      width: reach * 2,
-      height: reach * 2,
-    );
-    Future<List<Object?>> at(List<String> layers) async =>
-        (await map.queryRenderedFeaturesInRect(box, layers, null)).cast<Object?>();
+    Future<List<Object?>> within(List<String> layers, double reach) async {
+      final box = Rect.fromCenter(
+        center: Offset(point.x, point.y),
+        width: reach * scale * 2,
+        height: reach * scale * 2,
+      );
+      return (await map.queryRenderedFeaturesInRect(box, layers, null)).cast<Object?>();
+    }
+
+    Future<List<Object?>> at(List<String> layers) => within(layers, tapReach);
     final markers = await at([
       for (final suffix in _suffixes) ...['$markerLayer$suffix', '$markerRiddenLayer$suffix'],
     ]);
@@ -165,13 +205,23 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       if (id is num && mounted) sheet(MapFeature.marker(id.toInt()));
       return;
     }
-    // 환승역: 승강장 노드는 그 노선, 통합 노드는 역 전체 (DESIGN §7.5)
-    final transfer = await at([platformLayer, hubNodeLayer]);
-    if (transfer.isNotEmpty) {
-      final props = ((transfer.first! as Map<Object?, Object?>)['properties'] as Map<Object?, Object?>);
+    // 환승역: 승강장 노드는 그 노선, 통합 노드는 역 전체 (DESIGN §7.5). 통합 노드 안쪽이 승강장보다 먼저다
+    final transfer = await firstTransferHit((layer, reach) => within([layer], reach));
+    if (transfer case (final layer, final feature?)) {
+      final props = ((feature as Map<Object?, Object?>)['properties'] as Map<Object?, Object?>);
       List<String> split(Object? v) => v is String && v.isNotEmpty ? v.split(',') : const [];
       final nodes = split(props['nodes']);
-      if (nodes.isNotEmpty && mounted) sheet(MapFeature.platform(nodes, lines: split(props['lines']).toSet(), at: tap));
+      final hub = layer == hubNodeLayer;
+      final name = hub ? (props[language] ?? props['ja']) : null;
+      if (nodes.isNotEmpty && mounted) {
+        sheet(MapFeature.platform(
+          nodes,
+          lines: split(props['lines']).toSet(),
+          at: tap,
+          hub: hub,
+          name: name is String && name.isNotEmpty ? name : null,
+        ));
+      }
       return;
     }
     final stations = await at([
@@ -320,6 +370,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     );
     await _setVisible(map, hubNameLayer, _showNames && solo == null);
     await _setVisible(map, hubSoloNameLayer, _showNames && solo != null);
+    // 원 자리 차단 층은 원을 그리는 통합 노드 층과 같은 것을 고른다. 이름을 꺼도 원 자리는 지킨다
+    final hubCircles = transferFilter(showClosed: showClosed, year: year, soloNodes: solo?.nodes, hubs: hubs);
+    await _setFilter(map, hubCircleBlockerLayer, solo == null ? hubCircles : noneFilter);
+    await _setFilter(map, hubSoloCircleBlockerLayer, solo == null ? noneFilter : hubCircles);
+    await _setVisible(map, hubCircleBlockerLayer, solo == null);
+    await _setVisible(map, hubSoloCircleBlockerLayer, solo != null);
     // 일반 지도의 도로·건물과 가림막. 옛 철도망을 보는 중([year])에도 늘 지금 모습이라 연도와 상관없다 (DESIGN §7.2)
     if (ref.read(baseTilesProvider) != null) {
       final standard = ref.read(mapStyleChoiceProvider) == MapStyleChoice.standard;
@@ -507,6 +563,16 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     return bytes!.buffer.asUint8List();
   }
 
+  /// 통합 노드 원 자리 차단 그림. 지름에 테를 더한 크기의 투명한 정사각형이다. 기기 배율로 그린다
+  Future<Uint8List> _blank(double ratio) async {
+    final side = ((hubNodeMaxRadius * 2 + hubNodeStroke) * ratio).ceil();
+    final recorder = ui.PictureRecorder();
+    Canvas(recorder);
+    final image = await recorder.endRecording().toImage(side, side);
+    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    return bytes!.buffer.asUint8List();
+  }
+
   /// 스타일 JSON을 만들 때 쓴 토큰. onStyleLoadedCallback이 테마 전환 직후에도 같은 테마의 표식 그림을 올리게 맞춘다
   AppTokens? _styleTokens;
 
@@ -520,6 +586,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final red = await _tail(tokens.lineClosedRidden);
     await map.addImage(markerImage, plain);
     await map.addImage(markerRiddenImage, red);
+    await map.addImage(hubBlockerImage, await _blank(ratio));
     // 반반 표식(왼쪽 JR 녹색, 오른쪽 그 밖 파랑). 테마별 이름으로 올려 지도 엔진의 옛 테마 그림 캐시와 섞이지 않게 한다
     for (final image in splitImages(dark: isDarkMapTokens(tokens))) {
       final png = await splitMarkerPng(

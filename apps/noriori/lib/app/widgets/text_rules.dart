@@ -12,6 +12,10 @@ String withKoreanRo(String name) {
 String koDirectional(BuildContext context, String name) =>
     name.isEmpty || Localizations.localeOf(context).languageCode != 'ko' ? name : withKoreanRo(name);
 
+/// 화면 읽기에 넘기는 글. 화면 줄바꿈용 폭 없는 이음표(U+2060)를 빼고 줄 안 바뀌는 빈칸(U+00A0)을 보통 빈칸으로 바꾼다.
+/// [noWidow]·[keepTogether] 등으로 묶은 글이 읽기 글에 섞여도 낱말이 끊겨 읽히지 않게 한 곳에서 거른다 (13회차)
+String spoken(String text) => text.replaceAll('\u2060', '').replaceAll('\u00A0', ' ');
+
 /// 줄을 바꾸지 않는 글. 한글·한자는 글자 사이에서 끊기므로 글자마다 폭 없는 이음표(U+2060)를 넣는다
 String keepTogether(String text) => text.replaceAll(' ', '\u00A0').split('').join('\u2060');
 
@@ -63,6 +67,37 @@ String noWidow(String text) {
       .replaceAllMapped(_chome, (m) => '${m[1]}-\u2060${m[2]}')
       .replaceAllMapped(_arrowPair, (m) => '${m[1]}${_glue(m[2]!)}→${_glue(m[3]!)}');
   return bound.split('\n').map((line) => _cjk.hasMatch(line) ? _bindTail(line) : _bindLastWord(line)).join('\n');
+}
+
+/// [noWidow]로 묶어 그리는 글. 화면 읽기에는 이음표(U+2060)·줄 안 바뀌는 빈칸을 거른 글([spoken])을 넘긴다.
+/// `Text(noWidow(...))`는 묶음 표식이 읽기 글에 그대로 섞여 낱말이 끊겨 읽혔다(찾기 결과·출발역 선택 안내·요약, 13회차 재검증).
+/// 화면 글은 모두 이 위젯으로 그린다(시험이 `Text(noWidow(`를 쓴 곳이 없는지 본다)
+class NoWidowText extends StatelessWidget {
+  const NoWidowText(this.text, {super.key, this.style, this.textAlign, this.locale, this.maxLines, this.overflow, this.softWrap});
+
+  /// 묶기 전 글.
+  final String text;
+  final TextStyle? style;
+  final TextAlign? textAlign;
+  final Locale? locale;
+  final int? maxLines;
+  final TextOverflow? overflow;
+  final bool? softWrap;
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = noWidow(text);
+    return Text(
+      shown,
+      style: style,
+      textAlign: textAlign,
+      locale: locale,
+      maxLines: maxLines,
+      overflow: overflow,
+      softWrap: softWrap,
+      semanticsLabel: spoken(shown),
+    );
+  }
 }
 
 /// 사이 빈칸은 줄 안 바뀌는 빈칸으로, 빈칸이 없으면 폭 없는 이음표로

@@ -479,6 +479,8 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         kmEstimated: estimated,
         before: preview.before,
         after: preview.after,
+        newMeters: preview.newMeters,
+        allTime: preview.allTime,
       ),
     );
   }

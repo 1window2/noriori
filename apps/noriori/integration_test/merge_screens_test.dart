@@ -52,7 +52,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('병합 전 확인·병합 전 기록·되돌리기 화면', (tester) async {
-    app.main();
+    await app.main();
     await _wait(tester, () => find.byType(MapHomeScreen).evaluate().isNotEmpty);
     for (var i = 0; i < 25 && find.byType(Dialog).evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 200));

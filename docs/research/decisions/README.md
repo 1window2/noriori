@@ -13,3 +13,5 @@
 | [network-links.md](network-links.md) | 이음: 같은 노선 이어 그리기, 구간 소속, 끝 이어짐, 병주, 옛 교차 |
 | [app-records.md](app-records.md) | 앱 기록: 보존 기간, 병합 미리보기, 백업 형식, 최소 빌드 |
 | [overrides-policy.md](overrides-policy.md) | 보정 행: 근거 칸, 규칙화, 지운 행, 저장소 정리 |
+
+동결(11회차 1차·12회차 2차)과 ID 잠금·redirect는 주제 파일 없이 규칙 문서가 기준이다: ARCHITECTURE §4.2·§7.3, [data/README.md](../../../data/README.md) 「시드 동결과 ID 잠금」, 경위는 [audit12-plan.md](../audit12-plan.md). 13회차(`v1.0.0` 출시 준비)는 앱 화면만 고쳤고 이 폴더의 결정은 바뀌지 않았다.

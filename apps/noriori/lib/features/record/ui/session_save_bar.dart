@@ -200,19 +200,19 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(noWidow(title), style: text.labelLarge),
-                        if (from != null && to == null) Text(noWidow(t.pickTo), style: text.bodySmall),
+                        NoWidowText(title, style: text.labelLarge),
+                        if (from != null && to == null) NoWidowText(t.pickTo, style: text.bodySmall),
                         if (state.split.isNotEmpty)
-                          Text(
-                            noWidow([
+                          NoWidowText(
+                            [
                               for (final part in state.split)
                                 '${ref.watch(nameBookOnProvider(state.day)).lines[part.lineId] ?? part.lineId} ${kmLabel(part.meters)} km',
-                            ].join(' · ')),
+                            ].join(' · '),
                             style: text.bodySmall,
                           ),
-                        if (detail != null) Text(noWidow(detail), style: text.bodySmall),
-                        if (to != null) Text(noWidow(t.repick), style: text.bodySmall),
-                        if (unsure) Text(noWidow(t.maybeHint), style: text.bodySmall),
+                        if (detail != null) NoWidowText(detail, style: text.bodySmall),
+                        if (to != null) NoWidowText(t.repick, style: text.bodySmall),
+                        if (unsure) NoWidowText(t.maybeHint, style: text.bodySmall),
                       ],
                     ),
                 actions: [

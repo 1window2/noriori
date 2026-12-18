@@ -205,7 +205,7 @@ class LineSheet extends ConsumerWidget {
                       '${kmLabel(scores[lineId]!.denMeters)} km · ${percentLabel(scores[lineId]!)}',
                     ),
               trailing: IconButton(
-                tooltip: context.t.lineDetail.open,
+                tooltip: context.t.mapSheet.lineInfo(line: book.lines[lineId] ?? lineId),
                 icon: const Icon(Icons.info_outline),
                 onPressed: () => _showLine(context, lineId),
               ),
@@ -223,6 +223,7 @@ Future<void> showLinePicker(
   WidgetRef ref, {
   required Offset at,
   required List<TappedLine> lines,
+  String? title,
 }) {
   final names = ref.read(nameBookProvider).lines;
   return showGeneralDialog<void>(
@@ -237,6 +238,7 @@ Future<void> showLinePicker(
         at: at,
         lines: lines,
         names: names,
+        title: title,
         onPick: (lineId) => _record(context, ref, lineId: lineId),
         onInfo: (lineId) => _showLine(context, lineId),
       ),
@@ -253,6 +255,7 @@ class LinePicker extends StatelessWidget {
     required this.names,
     required this.onPick,
     required this.onInfo,
+    this.title,
   });
 
   /// 누른 자리. 화면 좌표(논리 픽셀)다.
@@ -266,6 +269,9 @@ class LinePicker extends StatelessWidget {
   /// 줄 끝의 정보 단추. 노선 상세로 간다.
   final void Function(String lineId) onInfo;
 
+  /// 환승역 통합 노드를 눌러 연 팝업의 역 이름. 맨 위 한 줄로 단다(노선 수는 목록이 보여 주므로 적지 않는다)
+  final String? title;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -277,7 +283,10 @@ class LinePicker extends StatelessWidget {
         scopesRoute: true,
         namesRoute: true,
         explicitChildNodes: true,
-        label: t.pickerLabel,
+        label: switch (title) {
+          final station? => t.stationPickerLabel(station: station),
+          null => t.pickerLabel,
+        },
         child: Material(
           color: tokens.paper,
           surfaceTintColor: Colors.transparent,
@@ -294,6 +303,13 @@ class LinePicker extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (title case final station?)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                      child: ExcludeSemantics(
+                        child: Text(station, style: text.titleSmall?.copyWith(color: tokens.text)),
+                      ),
+                    ),
                   for (final line in lines)
                     _PickerRow(
                       name: names[line.lineId] ?? line.lineId,
@@ -353,7 +369,7 @@ class _PickerRow extends StatelessWidget {
                 Expanded(child: Text(name, style: style?.copyWith(color: color))),
                 if (note case final note?) Text(note, style: noteStyle?.copyWith(color: color)),
                 IconButton(
-                  tooltip: context.t.lineDetail.open,
+                  tooltip: context.t.mapSheet.lineInfo(line: name),
                   constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                   icon: Icon(Icons.info_outline, color: infoColor),
                   onPressed: onInfo,

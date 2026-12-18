@@ -299,10 +299,14 @@ void main() {
         railStyle(tiles: '/x/rail.pmtiles', glyphs: '/x/glyph-{range}.pbf', tokens: AppTokens.light),
       ) as Map<String, Object?>;
       final layers = (style['layers'] as List).cast<Map<String, Object?>>();
-      for (final id in [stationNameLayer, hubNameLayer]) {
-        final layer = layers.firstWhere((l) => l['id'] == id);
-        expect((layer['layout'] as Map)['symbol-sort-key'], ['get', 'closed']);
-      }
+      Object? sortKey(String id) => (layers.firstWhere((l) => l['id'] == id)['layout'] as Map)['symbol-sort-key'];
+      expect(sortKey(stationNameLayer), ['get', 'closed']);
+      // 환승역 이름도 폐역이 뒤다(폐역 가중치가 노드 수 차이보다 크다). 같은 갈래에서는 큰 환승역이 먼저다 (13회차 재검증)
+      expect(sortKey(hubNameLayer), [
+        '+',
+        ['*', ['coalesce', ['get', 'closed'], 0], 100000],
+        ['-', ['length', ['coalesce', ['get', 'nodes'], '']]],
+      ]);
     });
 
     test('내장 배경이 있으면 바다가 바탕이고 경계는 내장 층이다', () {

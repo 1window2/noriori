@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'text_rules.dart';
+
 /// 읽는 글을 따로 주고 안쪽을 가리는 누름 자리 (DESIGN §8.1 접근성).
 ///
 /// 안쪽을 가리면(`excludeSemantics`) 안쪽 InkWell·GestureDetector가 내던 누름 동작도 함께 빠진다.
@@ -51,8 +53,12 @@ class TapSemantics extends StatelessWidget {
         selected: selected,
         expanded: expanded,
         inMutuallyExclusiveGroup: inMutuallyExclusiveGroup,
-        label: label,
-        hint: hint,
+        // 화면 줄바꿈용 이음표·빈칸이 읽기 글에 섞여도 한 곳에서 거른다 ([spoken])
+        label: spoken(label),
+        hint: switch (hint) {
+          final hint? => spoken(hint),
+          null => null,
+        },
         onTap: onTap,
         excludeSemantics: true,
         child: child,

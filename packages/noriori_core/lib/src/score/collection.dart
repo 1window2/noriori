@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import '../network/line_diagram.dart';
+import '../network/network_data.dart';
 import 'scorer.dart';
 
 /// 탄 역 수 배지의 기준 (DESIGN §3.3).
@@ -69,6 +70,40 @@ Set<String> heldBadges(
   };
 }
 
+/// 지나간 역 수(역 묶음 단위). [nodeHis]는 역과 그 역을 지난 기록의 최소 `effective_hi`다.
+/// 연도 기준은 완주율의 분자처럼 그해 말까지 끝난 기록의 역만 센다([hitCounts], DESIGN §5.4).
+/// [yearNodes]를 주면 연도 기준은 그해 분모에 들고 그해 말까지 탄 구간의 끝 역([yearRiddenNodes])만 센다.
+/// 폐지된 지선만 탄 기록의 분기역이 다른 현행 노선에 살아 있어도 그해 탄 구간이 없으면 세지 않는다 (13회차 재검증). 현행·역대는 그대로다
+int passedStationCount(
+  Map<String, String?> nodeHis,
+  Map<String, String> nodeGroups,
+  ScoreBasis basis, {
+  Set<String>? yearNodes,
+}) {
+  final live = basis is BasisYear ? yearNodes : null;
+  return {
+    for (final MapEntry(key: node, value: hi) in nodeHis.entries)
+      if (hitCounts(hi, basis) && (live == null || live.contains(node))) nodeGroups[node] ?? node,
+  }.length;
+}
+
+final _edgeMapCache = Expando<Map<String, NetEdge>>();
+
+/// [year]의 분모에 들고 그해 말까지 탄 단위([unitCounts]·[hitCounts])가 놓인 구간의 양 끝 역.
+/// 폐지된 지선의 분기역(예: 砂川)처럼 그해 본선은 살아 있어도 탄 구간이 그해에 없었으면 들지 않는다 (13회차 재검증)
+Set<String> yearRiddenNodes(NetworkData data, Map<int, String?> hits, int year) {
+  if (hits.isEmpty) return const {};
+  final edges = _edgeMapCache[data] ??= {for (final edge in data.edges) edge.id: edge};
+  final basis = BasisYear(year);
+  final nodes = <String>{};
+  for (final unit in data.units) {
+    if (!hits.containsKey(unit.n)) continue;
+    if (!unitCounts(unit, basis, today: '') || !hitCounts(hits[unit.n], basis)) continue;
+    if (edges[unit.edgeId] case final edge?) nodes.addAll([edge.from, edge.to]);
+  }
+  return nodes;
+}
+
 /// 얻은 배지 수. 지니는 현행 완주 배지와 넘긴 역 수 기준의 합이다.
 int badgeCount({required Set<String> held, required int stations}) =>
     held.length + stationMilestones.where((goal) => stations >= goal).length;
@@ -92,12 +127,13 @@ final class RemainingSection {
   final List<String> nodes;
 }
 
-/// 노선의 안 탄 구간을 이어 붙인다. 폐지되었거나 다른 노선으로 넘어간 구간은 뺀다.
+/// 노선의 안 탄 구간을 이어 붙인다. 폐지되었거나 다른 노선으로 넘어간 구간, 분모 밖(extra·outside) 구간은 뺀다.
+/// 곧 완주·회사별 순서는 분모(현행 완주율)로 정하므로 남은 km도 같은 분모로 맞춘다 (13회차)
 List<RemainingSection> remainingSections(LineDiagram diagram) {
   final out = <RemainingSection>[];
   for (final route in diagram.routes) {
     final open = route.sections
-        .where((section) => !section.ridden && !section.closed && section.held && section.editable)
+        .where((section) => !section.ridden && !section.closed && section.held && section.editable && section.normal)
         .toList();
     for (final joined in joinSections(open)) {
       final inside = <String>{joined.from, joined.to};

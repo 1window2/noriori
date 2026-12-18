@@ -293,6 +293,8 @@ class _Translations$stats$en implements Translations$stats$ko {
 		other: '${n} badges',
 	);
 	@override String visitedClosed({required Object n}) => '${n} closed';
+	@override String spokenRidden({required Object num, required Object den}) => '${num} of ${den} km';
+	@override String spokenTotal({required Object den}) => '${den} km in total';
 }
 
 // Path: settings
@@ -481,6 +483,7 @@ class _Translations$session$en implements Translations$session$ko {
 	@override String spokenLaneNext({required Object line, required Object next}) => '${line}, continues to ${next}';
 	@override String spokenSince({required Object year}) => 'In service from ${year}';
 	@override String get spokenNotOpen => 'Not open yet';
+	@override String spokenBranchNoEnd({required Object line}) => '${line}, branch';
 }
 
 // Path: data
@@ -656,6 +659,8 @@ class _Translations$ticket$en implements Translations$ticket$ko {
 	@override String get rideStamp => '乗車';
 	@override String get undo => 'Undo';
 	@override String get noDate => 'Date unknown';
+	@override String get allTime => 'All time';
+	@override String get close => 'Close';
 }
 
 // Path: sources
@@ -982,6 +987,8 @@ class _Translations$mapSheet$en implements Translations$mapSheet$ko {
 	@override String get pickerLabel => 'Lines through this spot';
 	@override String get partlyClosed => 'Closed here';
 	@override String get closed => 'Closed line';
+	@override String lineInfo({required Object line}) => '${line} line details';
+	@override String stationPickerLabel({required Object station}) => '${station} · Lines at this station';
 }
 
 // Path: date
@@ -1483,6 +1490,8 @@ extension on TranslationsEn {
 			'stats.review' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride needs review · ${km} km', other: '${n} rides need review · ${km} km', ), 
 			'stats.badges' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} badge', other: '${n} badges', ), 
 			'stats.visitedClosed' => ({required Object n}) => '${n} closed',
+			'stats.spokenRidden' => ({required Object num, required Object den}) => '${num} of ${den} km',
+			'stats.spokenTotal' => ({required Object den}) => '${den} km in total',
 			'settings.version' => 'App version',
 			'settings.dataEdition' => 'Data version',
 			'settings.packSummary' => ({required Object stations, required Object lines}) => '${stations} stations · ${lines} lines',
@@ -1635,6 +1644,7 @@ extension on TranslationsEn {
 			'session.spokenLaneNext' => ({required Object line, required Object next}) => '${line}, continues to ${next}',
 			'session.spokenSince' => ({required Object year}) => 'In service from ${year}',
 			'session.spokenNotOpen' => 'Not open yet',
+			'session.spokenBranchNoEnd' => ({required Object line}) => '${line}, branch',
 			'data.osBackupLarge' => 'Over 20 MB: may not fit in Android cloud backup. Choose a backup folder',
 			'data.title' => 'Backup and restore',
 			'data.folder' => 'Backup folder',
@@ -1778,6 +1788,8 @@ extension on TranslationsEn {
 			'ticket.rideStamp' => '乗車',
 			'ticket.undo' => 'Undo',
 			'ticket.noDate' => 'Date unknown',
+			'ticket.allTime' => 'All time',
+			'ticket.close' => 'Close',
 			'sources.title' => 'Data sources',
 			'sources.intro' => 'Facts such as names, distances and dates come from several sources. noriori data: CC BY-SA 4.0. Track shapes follow each source\'s terms; only the OSM track file is ODbL 1.0',
 			'sources.n02.name' => '国土数値情報 鉄道データ (N02)',
@@ -1857,13 +1869,13 @@ extension on TranslationsEn {
 			'lineDetail.blockedOn' => 'Can\'t be marked here. Log it from the station picker',
 			'lineDetail.visitAdded' => 'Marked as visited',
 			'lineDetail.visitRemoved' => 'Visit removed',
+			_ => null,
+		} ?? switch (path) {
 			'lineDetail.visitByRide' => 'From a ride. Edit that ride to change it',
 			'lineDetail.undo' => 'Undo',
 			'lineDetail.joinsTo' => ({required Object name}) => '${name} →',
 			'lineDetail.visitDated' => 'Visit date changed',
 			'service.kind' => 'Service',
-			_ => null,
-		} ?? switch (path) {
 			'service.none' => 'Not running on this date',
 			'service.save' => 'Save ride',
 			'service.failed' => 'Can\'t be logged. Check the date',
@@ -1970,6 +1982,8 @@ extension on TranslationsEn {
 			'mapSheet.pickerLabel' => 'Lines through this spot',
 			'mapSheet.partlyClosed' => 'Closed here',
 			'mapSheet.closed' => 'Closed line',
+			'mapSheet.lineInfo' => ({required Object line}) => '${line} line details',
+			'mapSheet.stationPickerLabel' => ({required Object station}) => '${station} · Lines at this station',
 			'prefNames.0' => 'Hokkaido',
 			'prefNames.1' => 'Aomori',
 			'prefNames.2' => 'Iwate',

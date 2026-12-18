@@ -18,7 +18,7 @@ import 'complete_card.dart';
 import 'line_stem.dart';
 import 'ride_ticket.dart';
 import 'session_date.dart';
-import 'session_lines.dart' show askLap;
+import 'session_lines.dart' show askLap, spokenKm;
 import 'session_save_bar.dart' show LapCounter;
 
 /// 운행 계통 입력. 한 줄 노선도에서 고르고 공식 노선별 분해를 보여 준 뒤 저장한다 (DESIGN §8).
@@ -279,7 +279,7 @@ class _StopRow extends StatelessWidget {
     // 거리에는 단위를 붙인다 (9회차 점검 A20, 4차 점검 R4B-17)
     final spoken = [
       name,
-      session.spokenKm(km: (stop.meters / 1000).toStringAsFixed(1)),
+      spokenKm(context, stop.meters / 1000),
       open ? session.spokenOpen : session.whyClosed,
       if (mark != StationMark.none) session.spokenRidden,
       if (isFrom) session.spokenFrom else if (isTo) session.spokenTo,

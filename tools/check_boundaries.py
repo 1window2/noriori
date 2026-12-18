@@ -99,7 +99,7 @@ CMP={
  'packages/noriori_core/lib/src/score/scorer.dart':(1,'기록의 유효 날짜가 그해 말까지인지'),
  'packages/noriori_store/lib/src/pack/pack_folder.dart':(1,'폴더 이름 정렬'),
  'packages/noriori_store/lib/src/pack/pack_unzip.dart':(1,'묶음 항목을 파일 안 자리(로컬 머리 오프셋) 순서로 정렬'),
- 'packages/noriori_store/lib/src/pack/pack_reader.dart':(2,'臨·仮 표식이 끝난 뒤에도 서는 기간이 있는지 1, 고른 날이 이설일 전인지 1'),
+ 'packages/noriori_store/lib/src/pack/pack_reader.dart':(4,'臨·仮 표식이 끝난 뒤에도 서는 기간이 있는지 1, 고른 날이 이설일 전인지 1, 통합 찾기 이름 행 기간 정렬(_byPeriod) 2'),
 }
 CMP_DIRS=(('packages','noriori_core','lib'),('packages','noriori_store','lib','src','pack'))
 for part in CMP_DIRS:

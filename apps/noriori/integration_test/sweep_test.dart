@@ -142,7 +142,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   testWidgets('고친 계통·검색어를 끝까지 찍는다', (tester) async {
-    app.main();
+    await app.main();
     await _wait(tester, () => find.byType(MapHomeScreen).evaluate().isNotEmpty);
     for (var i = 0; i < 25 && find.byType(Dialog).evaluate().isEmpty; i++) {
       await tester.pump(const Duration(milliseconds: 200));

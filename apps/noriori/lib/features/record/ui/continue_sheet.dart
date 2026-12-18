@@ -81,7 +81,10 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final t = context.t.map;
-    final rows = ref.watch(continueRowsProvider).value ?? const <LineRow>[];
+    final loaded = ref.watch(continueRowsProvider);
+    final rows = loaded.value ?? const <LineRow>[];
+    // 읽는 동안은 「첫 탑승 기록」 안내를 보이지 않는다. 기록이 있는데도 안내가 잠깐 비쳤다 (13회차)
+    final loading = !loaded.hasValue && !loaded.hasError;
     final book = ref.watch(nameBookProvider);
     final first = Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
@@ -181,7 +184,12 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
               ],
             ),
           ),
-          if (rows.isEmpty)
+          if (loading)
+            // 안내와 같은 높이의 빈자리. 시트 높이가 읽기 전후로 출렁이지 않는다
+            SliverToBoxAdapter(
+              child: Visibility(visible: false, maintainSize: true, maintainAnimation: true, maintainState: true, child: first),
+            )
+          else if (rows.isEmpty)
             SliverToBoxAdapter(child: first)
           else if (_open)
             SliverList.builder(
@@ -232,7 +240,13 @@ class _LineCard extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final score = row.line.score;
-    return Material(
+    final left = context.t.map.left(km: kmLabel(score.remainingMeters));
+    // 화면 읽기에 누를 수 있는 카드(버튼)로 노선·비율·남은 거리를 한 번에 읽힌다 (13회차 재검증)
+    return TapSemantics(
+      container: true,
+      label: '$name, ${percentLabel(score)}, $left',
+      onTap: onTap,
+      child: Material(
       color: tokens.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
@@ -264,13 +278,11 @@ class _LineCard extends StatelessWidget {
                 ],
               ),
               LineStripBar(strip: row.strip),
-              Text(
-                context.t.map.left(km: kmLabel(score.remainingMeters)),
-                style: text.labelSmall?.copyWith(color: tokens.textMuted),
-              ),
+              Text(left, style: text.labelSmall?.copyWith(color: tokens.textMuted)),
             ],
           ),
         ),
+      ),
       ),
     );
   }

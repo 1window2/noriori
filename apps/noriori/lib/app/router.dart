@@ -21,6 +21,7 @@ import '../features/record/ui/map_sheets.dart';
 import '../features/record/ui/record_edit_screen.dart';
 import '../features/record/ui/record_home_screen.dart';
 import '../features/record/ui/record_session_screen.dart';
+import '../features/record/ui/ride_ticket.dart' show watchRideTicketRoutes;
 import '../features/record/ui/service_session_screen.dart';
 import '../features/record/ui/trip_screens.dart';
 import '../features/settings/ui/data_sources_screen.dart';
@@ -39,8 +40,14 @@ import 'theme/app_theme.dart';
 /// 하단 탭은 탭별로 스택을 유지한다 (ARCHITECTURE §2.3). 입력은 탭 위의 전체 화면이다.
 GoRouter buildRouter({
   Widget map = const _Map(),
-}) =>
-    GoRouter(
+}) {
+  final router = _buildRouter(map);
+  // 승차권은 화면 경로가 바뀌면 닫는다. 화면 읽기를 써서 스스로 닫히지 않는 표가 다른 화면에 남지 않게 (DESIGN §8.0)
+  watchRideTicketRoutes(router);
+  return router;
+}
+
+GoRouter _buildRouter(Widget map) => GoRouter(
       initialLocation: '/map',
       routes: [
         GoRoute(path: '/search', builder: (context, state) => const LineSearchScreen()),
@@ -79,7 +86,7 @@ GoRouter buildRouter({
         ),
         GoRoute(path: PackUpdateScreen.path, builder: (context, state) => const PackUpdateScreen()),
         StatefulShellRoute.indexedStack(
-          builder: (context, state, shell) => _TabShell(shell: shell),
+          builder: (context, state, shell) => _TabShell(shell: shell, location: state.uri.path),
           branches: [
             _tab('/map', map),
             _tab('/record', const RecordHomeScreen(), routes: [_browse]),
@@ -132,7 +139,7 @@ class _Map extends ConsumerWidget {
     final at = feature.at;
     // 겹친 노선은 화면을 바꾸지 않고 누른 자리 근처에서 고른다 (DESIGN §7.4)
     if (lines.length > 1 && at != null) {
-      await showLinePicker(context, ref, at: at, lines: lines);
+      await showLinePicker(context, ref, at: at, lines: lines, title: feature.hub ? feature.name : null);
       return;
     }
     await showModalBottomSheet<void>(
@@ -178,9 +185,12 @@ final _browse = GoRoute(
 );
 
 class _TabShell extends ConsumerWidget {
-  const _TabShell({required this.shell});
+  const _TabShell({required this.shell, required this.location});
 
   final StatefulNavigationShell shell;
+
+  /// 지금 경로. 기록 탭 첫 화면(`/record`)에서만 「+」 단추를 단다(분류·회사 목록에는 없다)
+  final String location;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -197,6 +207,8 @@ class _TabShell extends ConsumerWidget {
     ];
     return Scaffold(
       body: shell,
+      // 안쪽 화면이 아니라 셸에 달아 셸의 스낵바(되돌리기 등)가 뜨면 단추가 그 위로 비켜선다 (13회차)
+      floatingActionButton: shell.currentIndex == 1 && location == '/record' ? const RecordAddButton() : null,
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
           color: tokens.paper,

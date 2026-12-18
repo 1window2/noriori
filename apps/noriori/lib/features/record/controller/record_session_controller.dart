@@ -360,6 +360,8 @@ final class RideTicketData {
     this.kmEstimated = false,
     this.before,
     this.after,
+    this.newMeters = 0,
+    this.allTime = false,
   });
 
   final String lineName;
@@ -372,6 +374,12 @@ final class RideTicketData {
   final bool kmEstimated;
   final Score? before;
   final Score? after;
+
+  /// 이 기록으로 처음 탄 km. 완주율 글자가 반올림으로 앞뒤 같게 보일 때 덧붙인다 (DESIGN §8.0)
+  final int newMeters;
+
+  /// [before]·[after]가 역대(폐선 포함) 기준이다. 폐지 구간만 처음 탄 기록이다 (DESIGN §8.0)
+  final bool allTime;
 
   /// 이 기록으로 처음 완주했는가.
   bool get completed => (after?.complete ?? false) && !(before?.complete ?? false);
@@ -1206,6 +1214,8 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
         kmEstimated: kmEstimated,
         before: expected?.before,
         after: expected?.after,
+        newMeters: expected?.newMeters ?? 0,
+        allTime: expected?.allTime ?? false,
       ),
     );
   }

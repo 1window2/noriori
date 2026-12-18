@@ -180,6 +180,39 @@ void main() {
     expect(find.text('나무위키'), findsOneWidget);
   });
 
+  testWidgets('기록 탭 첫 화면에서만 셸이 「+」 단추를 달고 스낵바가 뜨면 단추가 그 위로 비켜선다', (tester) async {
+    final router = buildRouter(map: const Text('지도 자리'));
+    await tester.pumpWidget(
+      _app(
+        ProviderScope(
+          overrides: [
+            editionProvider.overrideWithValue('2026-11-02'),
+            packFactsProvider.overrideWith((ref) async => const PackFacts(stations: 1, lines: 1)),
+          ],
+          child: MaterialApp.router(theme: appTheme(Brightness.light), routerConfig: router),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(FloatingActionButton), findsNothing);
+    router.go('/record');
+    await tester.pumpAndSettle();
+    final fab = find.byType(FloatingActionButton);
+    expect(fab, findsOneWidget);
+    expect(find.byTooltip('기록 추가'), findsOneWidget);
+    final resting = tester.getRect(fab);
+    ScaffoldMessenger.of(tester.element(fab)).showSnackBar(const SnackBar(content: Text('되돌리기 안내')));
+    await tester.pumpAndSettle();
+    final snack = tester.getRect(find.byType(SnackBar));
+    expect(tester.getRect(fab).bottom, lessThanOrEqualTo(snack.top));
+    expect(tester.getRect(fab).top, lessThan(resting.top));
+    ScaffoldMessenger.of(tester.element(fab)).removeCurrentSnackBar();
+    await tester.pumpAndSettle();
+    router.go('/settings');
+    await tester.pumpAndSettle();
+    expect(find.byType(FloatingActionButton), findsNothing);
+  });
+
   test('글꼴 라이선스가 앱 라이선스에 들어간다', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
     registerFontLicense();

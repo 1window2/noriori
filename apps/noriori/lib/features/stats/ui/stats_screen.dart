@@ -5,10 +5,12 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/active_tab.dart';
 import '../../../app/widgets/line_strip_bar.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/pills.dart';
+import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/stats_controller.dart';
 import 'pref_tile_map.dart';
@@ -25,7 +27,7 @@ final class _Basis extends Notifier<ScoreBasis> {
 enum _Kind { current, allTime, year }
 
 /// 큰 숫자 하나, 숫자 카드 넷, 그리고 다음 목표. 판정은 core 하나다.
-class StatsScreen extends ConsumerWidget {
+class StatsScreen extends StatelessWidget {
   const StatsScreen({super.key});
 
   Future<void> _pickYear(BuildContext context, WidgetRef ref, String today) async {
@@ -53,8 +55,11 @@ class StatsScreen extends ConsumerWidget {
     if (picked != null) ref.read(_basisProvider.notifier).set(BasisYear(picked));
   }
 
+  // 숨은 탭(다른 탭을 보는 중, 위에 다른 화면)이면 기록이 바뀌어도 다시 구하지 않는다 (ActiveTabBuilder, 13회차)
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) => ActiveTabBuilder(builder: _build);
+
+  Widget _build(BuildContext context, WidgetRef ref) {
     final basis = ref.watch(_basisProvider);
     final table = ref.watch(scoreTableProvider(basis));
     final t = context.t.stats;
@@ -120,30 +125,38 @@ class _EntryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return InkWell(
+    // 화면 읽기에 누를 수 있는 줄(버튼)로 이름과 값을 한 번에 읽힌다 (13회차 재검증)
+    return TapSemantics(
+      container: true,
+      label: value.isEmpty ? label : '$label, $value',
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        child: Row(
-          children: [
-            Expanded(child: Text(label, style: text.titleSmall)),
-            Text(value, style: text.bodySmall),
-            const Icon(Icons.chevron_right, size: 20),
-          ],
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Row(
+            children: [
+              Expanded(child: Text(label, style: text.titleSmall)),
+              Text(value, style: text.bodySmall),
+              const Icon(Icons.chevron_right, size: 20),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-class _Body extends ConsumerWidget {
+class _Body extends StatelessWidget {
   const _Body({required this.data, required this.basis});
 
   final ScoreTable data;
   final ScoreBasis basis;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) => ActiveTabBuilder(builder: _build);
+
+  Widget _build(BuildContext context, WidgetRef ref) {
     final t = context.t.stats;
     final text = Theme.of(context).textTheme;
     final network = ref.watch(networkProvider);
@@ -151,12 +164,27 @@ class _Body extends ConsumerWidget {
     final hits = ref.watch(unitHitsProvider).value ?? const <int, String?>{};
     final nodes = ref.watch(riddenNodesProvider).value ?? const <String>{};
     final total = data.total;
+    // 기간이 없는 누적 값(이번 달, 누적 탑승 거리, 방문)은 현행·역대에서 보이고 연도 기준에서만 숨긴다.
+    // 올해를 골라도 연도 기준이면 숨긴다: 연도 화면의 숫자는 모두 그해 말까지의 기록이다 (13회차)
+    final lifetime = basis is! BasisYear;
     // 방문 역 수는 역 방문과 승하차역의 합이다. 완주율과 별도 지표다 (DESIGN §5.2)
     final stepped = ref.watch(stationMarksProvider).stepped;
-    final visited = stepped.length;
+    final visited = lifetime ? stepped.length : 0;
     final visitedClosed = stepped.difference(network.openGroups).length;
-    final stations = {for (final node in nodes) network.data.nodeGroups[node] ?? node}.length;
-    final month = ref.watch(monthNewMetersProvider);
+    // 연도 기준의 지나간 역은 완주율 분자와 같이 그해 말까지 끝난 기록의 역만 센다 (DESIGN §5.4)
+    final stations = lifetime
+        ? {for (final node in nodes) network.data.nodeGroups[node] ?? node}.length
+        : passedStationCount(
+            ref.watch(riddenNodeHisProvider).value ?? const <String, String?>{},
+            network.data.nodeGroups,
+            basis,
+            // 그해 분모에 들고 그해 말까지 탄 구간의 역만 센다(폐지 지선 분기역이 살아 있어도 탄 구간이 없으면 제외, 13회차 재검증)
+            yearNodes: switch (basis) {
+              BasisYear(:final year) => yearRiddenNodes(network.data, hits, year),
+              _ => null,
+            },
+          );
+    final month = lifetime ? ref.watch(monthNewMetersProvider) : 0;
     final tree = ref.watch(browseTreeProvider(BrowseEra.current)).value;
     final nearly = basis is BasisCurrent ? tree?.nearlyComplete() ?? const <BrowseLine>[] : const <BrowseLine>[];
     final startedLines = data.byLine.values.where((s) => s.started).length;
@@ -194,8 +222,9 @@ class _Body extends ConsumerWidget {
             _Kpi(value: '$startedOperators', label: t.kpi.operators),
           ],
         ),
-        if (ref.watch(totalKm10Provider).value case final km10? when km10 > 0)
-          note(t.totalRidden(km: kmLabel(km10 * 100)), top: 8),
+        if (lifetime)
+          if (ref.watch(totalKm10Provider).value case final km10? when km10 > 0)
+            note(t.totalRidden(km: kmLabel(km10 * 100)), top: 8),
         if (visited > 0)
           note(
             [

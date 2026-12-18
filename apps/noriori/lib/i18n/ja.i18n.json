@@ -162,7 +162,9 @@
     "badges": {
       "other": "バッジ$n個"
     },
-    "visitedClosed": "廃駅$n駅"
+    "visitedClosed": "廃駅$n駅",
+    "spokenRidden": "全$den km中$num km",
+    "spokenTotal": "全$den km"
   },
   "settings": {
     "language": "言語",
@@ -332,7 +334,8 @@
     "laneTerminus": "終点",
     "spokenLaneNext": "$line、$nextへ続く",
     "spokenSince": "$year年から営業",
-    "spokenNotOpen": "開業前"
+    "spokenNotOpen": "開業前",
+    "spokenBranchNoEnd": "$line、分岐"
   },
   "data": {
     "osBackupLarge": "記録ファイル20MB超・Androidのクラウドバックアップ対象外の可能性・バックアップフォルダの選択が必要",
@@ -505,7 +508,9 @@
     "completeStamp": "完乗",
     "rideStamp": "乗車",
     "undo": "元に戻す",
-    "noDate": "日付不明"
+    "noDate": "日付不明",
+    "allTime": "歴代",
+    "close": "閉じる"
   },
   "sources": {
     "title": "データの出典",
@@ -773,7 +778,9 @@
     "noVisits": "駅訪問の記録なし・地図の駅をタップして追加",
     "pickerLabel": "この場所を通る路線",
     "partlyClosed": "この区間は廃止",
-    "closed": "廃線"
+    "closed": "廃線",
+    "lineInfo": "$line 路線詳細",
+    "stationPickerLabel": "$station・この駅を通る路線"
   },
   "prefNames": [
     "北海道",

@@ -18,12 +18,8 @@ class RecordHomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(recordViewProvider);
     final t = context.t.record;
+    // 「+」 단추는 셸(router.dart)의 Scaffold가 단다. 안쪽 Scaffold에 두면 셸의 스낵바가 단추를 가렸다 (13회차)
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        tooltip: t.add,
-        onPressed: () => context.push('/search'),
-        child: const Icon(Icons.add, size: 28),
-      ),
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -68,4 +64,16 @@ class RecordHomeScreen extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// 기록 탭 첫 화면의 「+」 단추. 셸 Scaffold의 floatingActionButton으로 달아 스낵바가 뜨면 Material 기본 동작으로 비켜선다.
+class RecordAddButton extends StatelessWidget {
+  const RecordAddButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => FloatingActionButton(
+        tooltip: context.t.record.add,
+        onPressed: () => context.push('/search'),
+        child: const Icon(Icons.add, size: 28),
+      );
 }

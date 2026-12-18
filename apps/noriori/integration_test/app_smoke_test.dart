@@ -26,7 +26,7 @@ void main() {
 
   testWidgets('앱이 시작되고 네 탭과 설정의 데이터 출처가 열린다', (tester) async {
     final watch = Stopwatch()..start();
-    app.main();
+    await app.main();
     // 첫 실행은 팩 복사가 있어 더 걸린다 (ARCHITECTURE §0.2)
     await _wait(tester, () => find.byIcon(Icons.train_outlined).evaluate().isNotEmpty);
     // ignore: avoid_print

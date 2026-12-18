@@ -54,12 +54,12 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
     context.go('/map');
   }
 
-  Widget _tile(RemainingData data, RemainingSection section, {String? trailing}) {
+  Widget _tile(Map<String, String> names, RemainingSection section, {String? trailing}) {
     final book = ref.read(nameBookProvider);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 24),
       title: Text(book.lines[section.lineId] ?? section.lineId),
-      subtitle: Text('${data.names[section.from] ?? section.from} – ${data.names[section.to] ?? section.to}'),
+      subtitle: Text('${names[section.from] ?? section.from} – ${names[section.to] ?? section.to}'),
       trailing: Text(trailing ?? '${kmLabel(section.meters)} km'),
       onTap: () => _showOnMap(section.lineId),
     );
@@ -76,16 +76,27 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
       case _View.shortest:
         final rows = data.byShortest;
         if (rows.isEmpty) return [center(t.empty)];
-        return [for (final section in rows) _tile(data, section)];
+        return [for (final section in rows) _tile(data.names, section)];
       case _View.near:
-        if (_locating) return [const Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))];
+        const loading = [Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator()))];
+        if (_locating) return loading;
         final here = _here;
         if (here == null) return [center(_denied ? t.nearDenied : t.empty)];
-        final rows = nearbySections(data.all, positions: data.positions, lat: here.$1, lon: here.$2);
+        // 모든 노선의 남은 구간과 역 좌표는 위치를 얻은 뒤에만 읽는다 (13회차)
+        final NearbyData nearby;
+        switch (ref.watch(remainingNearbyProvider)) {
+          case AsyncValue(hasValue: true, value: final value?):
+            nearby = value;
+          case AsyncValue(hasError: true, :final error):
+            return [LoadError(error)];
+          default:
+            return loading;
+        }
+        final rows = nearbySections(nearby.all, positions: nearby.positions, lat: here.$1, lon: here.$2);
         if (rows.isEmpty) return [center(t.nearNone(km: nearbyKm.round()))];
         return [
           for (final (section, km) in rows)
-            _tile(data, section, trailing: t.nearAway(km: km.toStringAsFixed(km < 10 ? 1 : 0))),
+            _tile(nearby.names, section, trailing: t.nearAway(km: km.toStringAsFixed(km < 10 ? 1 : 0))),
         ];
       case _View.operators:
         if (data.groups.isEmpty) return [center(t.empty)];
@@ -96,7 +107,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 4),
               child: Text(book.operators[operator] ?? operator, style: text.titleSmall),
             ),
-            for (final section in sections) _tile(data, section),
+            for (final section in sections) _tile(data.names, section),
           ],
         ];
     }
