@@ -17,6 +17,7 @@ import '../controller/record_session_controller.dart';
 import 'session_date.dart';
 import 'session_lines.dart' show closedNote;
 import '../../../app/widgets/notice_snack.dart';
+import 'record_layout.dart';
 
 /// 시트를 닫고 그 노선의 역 선택기를 연다.
 Future<void> _record(
@@ -459,7 +460,9 @@ class VisitListView extends ConsumerWidget {
     final t = context.t.mapSheet;
     return switch (visits) {
       AsyncValue(hasValue: true, value: final list?) when list.isEmpty => Center(child: Text(t.noVisits)),
+      // 마지막 줄이 셸의 「+」 단추에 가리지 않게 아래를 띄운다. 기록 탭의 다른 세 목록과 같다
       AsyncValue(hasValue: true, value: final list?) => ListView.separated(
+          padding: const EdgeInsets.only(bottom: fabClearance),
           itemCount: list.length,
           separatorBuilder: (context, index) => const Divider(height: 1),
           itemBuilder: (context, index) {

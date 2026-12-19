@@ -21,6 +21,7 @@ import '../controller/line_detail_controller.dart';
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
 import 'line_stem.dart';
+import 'route_label.dart';
 import 'session_lines.dart' show closedNote;
 import '../../../app/widgets/notice_snack.dart';
 
@@ -333,14 +334,23 @@ class _Header extends ConsumerWidget {
     final handedAll = outside && diagram.selfScore.denMeters == 0
         ? diagram.routes.map((r) => r.successorLineId).nonNulls.firstOrNull
         : null;
-    String label(String id) =>
-        network.routes[id]!.role == 'main' ? context.t.session.main : book.routes[id] ?? id;
+    String label(String id) => routeLabel(context, network, book.routes, id);
+    // 폐지 구간이 없는 노선은 「폐지 구간 포함」 줄이 현행 줄과 숫자가 같다. 같은 줄을 두 번 보이지 않는다.
+    // 현행 분모가 없는(모두 폐지된) 노선은 이 줄이 유일한 진행률이라 남긴다
+    final sameAsCurrent = current != null &&
+        current.denMeters > 0 &&
+        allTime != null &&
+        allTime.denMeters == current.denMeters &&
+        allTime.numMeters == current.numMeters;
+    // 칩 줄은 제 여백(16)이 화면 여백이다. 다른 줄만 좌우 16을 두고 칩 줄은 그대로 둔다(겹치면 32가 된다)
+    Widget inset(Widget child) => Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: child);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         spacing: 8,
         children: [
+          for (final child in <Widget>[
           if (handedAll != null)
             _SuccessorLink(lineId: handedAll)
           else ...[
@@ -357,7 +367,7 @@ class _Header extends ConsumerWidget {
                   held: ref.watch(heldBadgesProvider).value?.contains(lineBadge(lineId)) ?? false,
                 ),
               // 역대 완주 배지는 없다. 폐선 포함 진행률은 숫자로만 보인다 (DESIGN §3.3)
-              if (allTime != null) _ScoreRow(label: t.allTime, score: allTime),
+              if (allTime != null && !sameAsCurrent) _ScoreRow(label: t.allTime, score: allTime),
             ],
           ],
           if (ref.watch(unmappedLinesProvider).value?.contains(lineId) ?? false)
@@ -392,6 +402,7 @@ class _Header extends ConsumerWidget {
             width: double.infinity,
             child: FilledButton(onPressed: onRecord, child: Text(t.record)),
           ),
+          ]) inset(child),
           if (diagram.routes.length > 1) ...[
             FilterPillRow(
               pills: [
@@ -403,16 +414,17 @@ class _Header extends ConsumerWidget {
                   ),
               ],
             ),
-            // 구간이 모두 뒤 노선 것인 계통(足尾線 桐生–間藤 → わたらせ渓谷線)은 0 / 44.1 대신 그 노선으로 가는 안내다 (10-2회차 D2)
-            if (route.successorLineId case final next?)
-              _SuccessorLink(lineId: next)
-            // 다 폐지된 계통은 현행 분모가 없다
-            else if (route.current.denMeters > 0)
-              _ScoreRow(label: label(routeId), score: route.current, badge: t.completeCurrent)
-            else
-              _ScoreRow(label: label(routeId), score: route.allTime),
+            inset(
+              // 구간이 모두 뒤 노선 것인 계통(足尾線 桐生–間藤 → わたらせ渓谷線)은 0 / 44.1 대신 그 노선으로 가는 안내다 (10-2회차 D2)
+              switch (route.successorLineId) {
+                final next? => _SuccessorLink(lineId: next),
+                // 다 폐지된 계통은 현행 분모가 없다
+                _ when route.current.denMeters > 0 => _ScoreRow(label: label(routeId), score: route.current, badge: t.completeCurrent),
+                _ => _ScoreRow(label: label(routeId), score: route.allTime),
+              },
+            ),
           ],
-          Text(t.hint, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+          inset(Text(t.hint, style: text.bodySmall?.copyWith(color: tokens.textMuted))),
         ],
       ),
     );
@@ -578,8 +590,11 @@ class _StopRow extends StatelessWidget {
                         minimumSize: const Size(48, _rowHeight),
                         alignment: AlignmentDirectional.centerStart,
                       ),
-                      // 계통 이름의 「~」 뒤에서 줄을 바꿀 수 있게 한다. 영어 이름은 그 자리 말고는 끊을 곳이 없어 「Hamayoshid/a」처럼 낱말 가운데서 끊겼다 (기기 순회 2026-11-26)
-                      child: NoWidowText(t.joinsTo(name: (ref.watch(nameBookProvider).routes[other] ?? other).replaceAllMapped(RegExp('[~～〜]'), (m) => '${m[0]}\u200B'))),
+                      // 계통 이름의 「~」 뒤에서 줄을 바꿀 수 있게 한다. 영어 이름은 그 자리 말고는 끊을 곳이 없어 「Hamayoshid/a」처럼 낱말 가운데서 끊겼다 (기기 순회 2026-11-26).
+                      // 이름은 계통 칩과 같은 규칙이다(본선은 「본선 →」)
+                      child: NoWidowText(t.joinsTo(
+                          name: routeLabel(context, ref.watch(networkProvider), ref.watch(nameBookProvider).routes, other)
+                              .replaceAllMapped(RegExp('[~～〜]'), (m) => '${m[0]}\u200B'))),
                     ),
                   ),
               ],

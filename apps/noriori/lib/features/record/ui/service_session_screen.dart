@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -19,7 +21,7 @@ import 'complete_card.dart';
 import 'line_stem.dart';
 import 'ride_ticket.dart';
 import 'session_date.dart';
-import 'session_lines.dart' show askLap, spokenKm;
+import 'session_lines.dart' show SideColumn, StationAside, askLap, sideColumnOf, spokenKm;
 import 'session_save_bar.dart' show LapCounter;
 
 /// 운행 계통 입력. 한 줄 노선도에서 고르고 공식 노선별 분해를 보여 준 뒤 저장한다 (DESIGN §8).
@@ -122,13 +124,34 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
     final stops = state.stops;
     final marks = ref.watch(stationMarksProvider);
     final network = ref.watch(networkProvider);
+    final ridden = ref.watch(riddenEdgesProvider).value ?? const <int>{};
+    // 이미 탄 칸: 그 칸이 지나는 구간을 모두 탔다. 줄기 칸의 칠하기는 역 선택기와 같은 차례다 (DESIGN §8.0.1)
+    bool riddenGap(int gap) {
+      final edges = gap < state.gapEdges.length ? state.gapEdges[gap] : const <int>{};
+      return edges.isNotEmpty && edges.every(ridden.contains);
+    }
+
     Color? stem(int gap) {
       if (gap < 0 || gap >= stops.length - 1) return null;
       if (state.covers(gap)) return tokens.lineRidden;
+      if (riddenGap(gap)) return tokens.lineRiddenSoft;
       final a = state.open.contains(stops[gap].node);
       final b = state.open.contains(stops[gap + 1].node);
-      return a && b ? tokens.lineUnridden : tokens.selectorGone;
+      return a && b ? tokens.text : tokens.selectorGone;
     }
+
+    // 오른쪽 칸(출발·도착·「+N역」과 km)은 모든 역 줄이 같은 폭이다. 역을 눌러도 이름 칸이 그대로다
+    final maxKm = stops.fold('0.0', (longest, stop) {
+      final label = (stop.meters / 1000).toStringAsFixed(1);
+      return label.length > longest.length ? label : longest;
+    });
+    final trailing = sideColumnOf(
+      context,
+      labels: [session.from, session.to, session.away(n: math.max(99, stops.length))],
+      labelStyle: text.bodySmall?.copyWith(fontWeight: FontWeight.w700),
+      maxKm: maxKm,
+      kmStyle: text.bodySmall?.copyWith(fontFeatures: tabularFigures),
+    );
 
     // 이 화면의 알림은 이 화면에만 띄운다. 화면을 닫으면 함께 사라져 앞 화면에 남지 않는다 (13회차 실기기)
     return ScaffoldMessenger(
@@ -154,9 +177,12 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
               itemCount: stops.length,
               itemBuilder: (context, index) {
                 final stop = stops[index];
+                final name = state.nameOf(stop.node);
                 return _StopRow(
                   stop: stop,
-                  name: state.nameOf(stop.node),
+                  name: name,
+                  aside: StationAside.of(name: name, japanese: state.japanese[stop.node], reading: state.readings[stop.node]),
+                  trailing: trailing,
                   open: state.open.contains(stop.node),
                   isFrom: stop.index == state.from?.index,
                   isTo: stop.index == state.to?.index,
@@ -252,6 +278,8 @@ class _StopRow extends StatelessWidget {
   const _StopRow({
     required this.stop,
     required this.name,
+    required this.aside,
+    required this.trailing,
     required this.open,
     required this.isFrom,
     required this.isTo,
@@ -265,6 +293,12 @@ class _StopRow extends StatelessWidget {
 
   final ServiceStop stop;
   final String name;
+
+  /// 이름 곁의 일본어 이름·읽기 ([StationAside])
+  final String? aside;
+
+  /// 오른쪽 칸의 고정 폭(고른 표시 하나 + km)
+  final SideColumn trailing;
 
   /// 그날 영업하는 역이다.
   final bool open;
@@ -320,36 +354,69 @@ class _StopRow extends StatelessWidget {
             children: [
               const SizedBox(width: lineStemColumn - 10),
               Expanded(
-                child: Text(
-                  name,
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: name),
+                    // 역 선택기와 같이 일본어 이름(다른 언어판)·읽기(일본어판)를 이름 뒤에 작게 단다
+                    if (aside case final note?)
+                      StationAside.span(note, text.bodySmall?.copyWith(color: open ? tokens.textMuted : tokens.textClosed, fontWeight: FontWeight.w400)),
+                  ]),
                   style: text.titleMedium?.copyWith(
                     fontWeight: end ? FontWeight.w700 : FontWeight.w500,
                     color: open ? tokens.text : tokens.textClosed,
                   ),
                 ),
               ),
-              if (end)
-                Text(
-                  isFrom ? session.from : session.to,
-                  style: text.bodySmall?.copyWith(
-                    color: tokens.lineRidden,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              if (away case final count?)
-                Text(
-                  session.away(n: count),
-                  style: text.bodySmall?.copyWith(color: tokens.textMuted),
-                ),
               Padding(
                 padding: const EdgeInsets.only(right: 16),
-                child: Text(
-                  (stop.meters / 1000).toStringAsFixed(1),
-                  style: text.bodySmall?.copyWith(
-                    color: open ? tokens.textMuted : tokens.textClosed,
-                    fontFeatures: tabularFigures,
-                  ),
-                ),
+                // 오른쪽 칸은 늘 같은 폭이다. 「출발」·「+N역」이 붙어도 이름 칸이 줄지 않는다.
+                // 큰 글자·좁은 폭이라 한 줄에 둘 수 없으면(이름 칸이 절반 아래로 줄면) 고른 표시를 km 위 제 줄에 두고 그 자리를 늘 비워 둔다
+                child: Builder(builder: (context) {
+                  final room = (MediaQuery.sizeOf(context).width - lineStemColumn - 16) * .5;
+                  final pickStyle = text.bodySmall?.copyWith(color: tokens.lineRidden, fontWeight: FontWeight.w700);
+                  final pick = end
+                      ? Text(isFrom ? session.from : session.to, style: pickStyle)
+                      : switch (away) {
+                          final count? => Text(session.away(n: count), style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+                          _ => null,
+                        };
+                  final km = Text(
+                    (stop.meters / 1000).toStringAsFixed(1),
+                    style: text.bodySmall?.copyWith(
+                      color: open ? tokens.textMuted : tokens.textClosed,
+                      fontFeatures: tabularFigures,
+                    ),
+                  );
+                  if (trailing.width > room) {
+                    return ConstrainedBox(
+                      constraints: BoxConstraints(minWidth: math.min(math.max(trailing.label, trailing.km), room)),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          pick ??
+                              Visibility(
+                                visible: false,
+                                maintainSize: true,
+                                maintainAnimation: true,
+                                maintainState: true,
+                                child: Text(session.from, style: pickStyle),
+                              ),
+                          km,
+                        ],
+                      ),
+                    );
+                  }
+                  return ConstrainedBox(
+                    constraints: BoxConstraints(minWidth: trailing.width),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      spacing: 10,
+                      children: [?pick, km],
+                    ),
+                  );
+                }),
               ),
             ],
           ),

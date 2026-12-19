@@ -21,7 +21,9 @@ import 'package:noriori/features/record/controller/line_search_controller.dart';
 import 'package:noriori/features/record/controller/record_session_controller.dart';
 import 'package:noriori/features/record/controller/service_session_controller.dart';
 import 'package:noriori/features/record/ui/complete_card.dart';
+import 'package:noriori/app/widgets/pills.dart';
 import 'package:noriori/features/record/ui/line_detail_screen.dart';
+import 'package:noriori/features/record/ui/line_stem.dart';
 import 'package:noriori/features/record/ui/service_session_screen.dart';
 import 'package:noriori/features/data/controller/deleted_controller.dart';
 import 'package:noriori/features/record/controller/trip_controller.dart';
@@ -1570,9 +1572,17 @@ void main() {
     testWidgets('머리에 큰 %, 현행·역대, 구간 km가 나온다', skip: _skip != null, (tester) async {
       await show(tester);
       expect(find.text('현재 구간'), findsOneWidget);
-      expect(find.text('폐지 구간 포함'), findsOneWidget);
+      // 南武線은 폐지 구간이 없어 「폐지 구간 포함」이 현행 줄과 숫자가 같다. 같은 줄을 두 번 보이지 않는다 (14회차)
+      expect(find.text('폐지 구간 포함'), findsNothing);
       expect(find.text('이 노선 기록하기'), findsOneWidget);
       expect(find.textContaining('km'), findsWidgets);
+      expect(tester.takeException(), isNull);
+      // 폐지 구간이 있는 노선(根室本線 富良野–新得)은 두 줄이 다 나온다
+      await tester.pumpWidget(const SizedBox());
+      lineId = 'l_nemuro_main_line';
+      await show(tester);
+      expect(find.text('현재 구간'), findsOneWidget);
+      expect(find.text('폐지 구간 포함'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -1588,6 +1598,129 @@ void main() {
       expect(find.textContaining('/ 7.0 km'), findsWidgets);
       expect(tester.takeException(), isNull);
     });
+
+    // 14회차: 지선 화면의 이어짐 단추가 계통 이름표(「浜川崎支線」 쪽 이름)가 아니라 칩과 같은 「본선 →」이다. 칩 줄은 화면 여백 16에 붙는다(32 아님)
+    testWidgets('이어짐 단추의 계통 이름은 칩 이름과 같고(본선 →), 칩 줄 왼쪽은 화면 여백 16이다', skip: _skip != null, (tester) async {
+      await show(tester);
+      String plain(String? text) => (text ?? '').replaceAll('\u2060', '').replaceAll('\u00A0', ' ').replaceAll('\u200B', '');
+      final pills = tester.widgetList<FilterPill>(find.byType(FilterPill)).toList();
+      final labels = [for (final pill in pills) pill.label];
+      expect(labels, contains('본선'));
+      expect(tester.getRect(find.byType(FilterPill).first).left, closeTo(16, 0.5));
+      // 지선 칩으로 바꾸면 갈림 역의 이어짐 단추가 본선 칩 이름 그대로다
+      await tester.tap(find.byWidget(pills.firstWhere((pill) => pill.label != '본선')));
+      await _frames(tester, 10);
+      final links = [
+        for (final button in tester.widgetList<TextButton>(find.byType(TextButton)))
+          for (final text in tester.widgetList<RichText>(find.descendant(of: find.byWidget(button), matching: find.byType(RichText))))
+            plain(text.text.toPlainText()),
+      ];
+      expect(links, contains('본선 →'));
+      // 계통 진행률 줄의 이름도 같은 함수다
+      expect(find.byWidgetPredicate((w) => w is Text && w.data == pills.firstWhere((pill) => pill.label != '본선').label), findsWidgets);
+      expect(tester.takeException(), isNull);
+    });
+  });
+
+  // 14회차: 출발역만 골랐을 때 한 방향 정차로 갈 수 없는 쪽 역에는 「+N」을 달지 않는다(長崎 電車 昭和町通: 한 방향 열차만 선다).
+  // 거리 힌트가 없는 역은 골라도 길이 없어 저장할 수 없다(같은 판정)
+  testWidgets('운행 계통: 한 방향 정차 역에서 갈 수 없는 쪽 역은 거리 힌트가 없다 (長崎 1계통 昭和町通)', skip: _skip != null, (tester) async {
+    final container = rig.container();
+    addTearDown(container.dispose);
+    final sub = container.listen(serviceSessionProvider, (_, _) {});
+    addTearDown(sub.close);
+    final notifier = container.read(serviceSessionProvider.notifier);
+    await tester.runAsync(() => notifier.open('s_nagasaki_1'));
+    ServiceStop at(String node) => container.read(serviceSessionProvider).stops.firstWhere((s) => s.node == node);
+    final start = at('n_showamachidori');
+    expect(container.read(serviceSessionProvider).open, contains(start.node));
+    notifier.tap(start);
+    final state = container.read(serviceSessionProvider);
+    expect(state.reachable, isNotNull);
+    final others = [for (final stop in state.stops) if (stop.index != start.index && state.open.contains(stop.node)) stop];
+    final away = {for (final stop in others) stop: state.stopsAway(stop)};
+    final blocked = [for (final MapEntry(:key, :value) in away.entries) if (value == null) key];
+    final reachable = [for (final MapEntry(:key, :value) in away.entries) if (value != null) key];
+    expect(blocked, isNotEmpty, reason: '한쪽은 갈 수 없다');
+    expect(reachable, isNotEmpty, reason: '다른 쪽은 간다');
+    // 힌트가 없는 역은 골라도 저장할 경로가 없고, 힌트가 있는 역은 있다
+    for (final (target, ok) in [(blocked.first, false), (reachable.first, true)]) {
+      notifier
+        ..clear()
+        ..tap(start)
+        ..tap(target);
+      expect(container.read(serviceSessionProvider).legs != null, ok, reason: target.node);
+    }
+  });
+
+  // 14회차: 운행 계통 화면의 줄기도 역 선택기와 같은 차례로 칠한다(DESIGN §8.0.1): 고른 구간 > 이미 탄 칸(옅은 색) > 영업 칸(본문 색) > 그날 없는 칸.
+  // 역 이름 곁에는 역 선택기와 같이 일본어 이름(다른 언어판)을 단다
+  testWidgets('운행 계통 화면: 이미 탄 칸은 옅게, 영업 칸은 본문 색이고 역 이름 곁에 일본어 이름이 붙는다 (中央線快速)', skip: _skip != null, (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final ridden = StreamController<Set<int>>.broadcast();
+    addTearDown(ridden.close);
+    final base = rig.container();
+    addTearDown(base.dispose);
+    final container = ProviderContainer(parent: base, overrides: [riddenEdgesProvider.overrideWith((ref) => ridden.stream)]);
+    addTearDown(container.dispose);
+    final router = GoRouter(
+      routes: [
+        GoRoute(path: '/', builder: (context, state) => const Scaffold(body: Text('처음'))),
+        GoRoute(path: '/service', builder: (context, state) => const ServiceSessionScreen(serviceId: 's_chuo_rapid')),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      TranslationProvider(
+        child: UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp.router(
+            theme: appTheme(Brightness.light),
+            locale: const Locale('ko'),
+            supportedLocales: AppLocaleUtils.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            routerConfig: router,
+          ),
+        ),
+      ),
+    );
+    await _frames(tester, 3);
+    unawaited(router.push<void>('/service'));
+    await _frames(tester, 10);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200)));
+    await _frames(tester, 10);
+    final state = container.read(serviceSessionProvider);
+    expect(state.gapEdges, hasLength(state.stops.length - 1));
+    expect(state.gapEdges.every((edges) => edges.isNotEmpty), isTrue, reason: '모든 칸이 구간으로 나뉜다');
+    // 東京–神田를 탄 것으로 한다. 구간 키는 기록 캐시(ride_edge)와 같은 정수 키다
+    ridden.add(state.gapEdges[0]);
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+    await _frames(tester, 5);
+    final tokens = tester.element(find.byType(ServiceSessionScreen)).tokens;
+    final painters = [
+      for (final paint in tester.widgetList<CustomPaint>(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is LineNodePainter)))
+        paint.painter! as LineNodePainter,
+    ];
+    expect(painters.first.below, tokens.lineRiddenSoft, reason: '이미 탄 칸');
+    expect(painters[1].above, tokens.lineRiddenSoft);
+    expect(painters[1].below, tokens.text, reason: '영업 중인 안 탄 칸은 본문 색');
+    // 東京의 일본어 이름이 한국어 이름 곁에 붙는다
+    expect(state.japanese['n_tokyo'], '東京');
+    expect(
+      find.byWidgetPredicate((w) {
+        if (w is! RichText) return false;
+        // 곁 글에는 마지막 줄 외톨이 글자 막기(noWidow)의 이음표가 들어 있어 빼고 본다
+        final shown = w.text.toPlainText().replaceAll('\u2060', '').replaceAll('\u00A0', ' ');
+        return shown.contains('東京') && shown.contains(state.nameOf('n_tokyo'));
+      }),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+    // 화면을 내려 흐르는 글(머리글)의 타이머를 끝낸다
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 10));
   });
 
   // 전수 화면 점검: 모든 노선의 노선 상세(노선도)를 좁은 폰·큰 글자로 끝까지 내려 그리기 오류와 화면에 새어 나온 ID가 없는지 본다.

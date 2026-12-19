@@ -8,7 +8,7 @@ import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
-import 'session_date.dart' show showUnridable;
+import 'session_date.dart' show DateAnswer, SessionDateDialog, showUnridable;
 import 'session_save_bar.dart' show relocationLabel;
 import '../../../app/log.dart';
 import '../../../app/widgets/notice_snack.dart';
@@ -110,6 +110,25 @@ class _FormState extends ConsumerState<_Form> {
           (answer.asOf != null && answer.asOf == leg.resolveAsOf)
       : _answers[_legKey(leg)] == answer;
 
+  /// 날짜 대화상자를 열어 고른 값을 칸에 적는다. 칸의 글이 날짜로 읽히지 않으면 빈 대화상자에서 시작한다
+  Future<void> _pickDate() async {
+    String? current;
+    try {
+      current = parseRideInput(_date.text, today: ref.read(todayProvider));
+    } on FormatException {
+      current = null;
+    }
+    final result = await showDialog<DateAnswer>(
+      context: context,
+      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider)),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      _date.text = result.value?.replaceAll('-XX', '') ?? '';
+      _badDate = false;
+    });
+  }
+
   Future<void> _save() async {
     final String? date;
     try {
@@ -207,12 +226,13 @@ class _FormState extends ConsumerState<_Form> {
     final questions = _questions;
     final session = context.t.session;
     final stops = ref.watch(rideStopsProvider(ride.rideId.value)).value ?? const {};
-    Widget field(TextEditingController controller, String label, {String? error, int lines = 1, TextInputType? keyboard}) =>
+    Widget field(TextEditingController controller, String label,
+            {String? error, int lines = 1, TextInputType? keyboard, String? hint, Widget? suffix}) =>
         TextField(
           controller: controller,
           maxLines: lines,
           keyboardType: keyboard,
-          decoration: InputDecoration(labelText: label, errorText: error),
+          decoration: InputDecoration(labelText: label, errorText: error, hintText: hint, suffixIcon: suffix),
         );
     // 저장은 앱 바 오른쪽에 둔다. 목록 끝에 두면 메모를 쓰는 동안 키보드에 가려 닿지 않았다 (13회차)
     return Scaffold(
@@ -238,7 +258,19 @@ class _FormState extends ConsumerState<_Form> {
               ),
             const SizedBox(height: 12),
             // 날짜는 숫자·붙임표만 친다. 한글 자판 대신 숫자 자판을 띄운다
-            field(_date, t.date, error: _badDate ? context.t.session.dateBad : null, keyboard: TextInputType.datetime),
+            // 적는 꼴(하루·달·해)을 칸 안에 보이고, 오른쪽 달력 단추는 탑승 기록 화면과 같은 날짜 대화상자를 연다(하루·달·해·날짜 모름)
+            field(
+              _date,
+              t.date,
+              error: _badDate ? context.t.session.dateBad : null,
+              keyboard: TextInputType.datetime,
+              hint: session.dateHint,
+              suffix: IconButton(
+                tooltip: session.dateTitle,
+                icon: const Icon(Icons.calendar_today_outlined),
+                onPressed: _saving ? null : _pickDate,
+              ),
+            ),
             field(_times, t.times),
             field(_train, t.train),
             field(_car, t.car),
@@ -302,7 +334,12 @@ class _FormState extends ConsumerState<_Form> {
                 ),
             ],
             const SizedBox(height: 16),
-            TextButton(onPressed: _saving ? null : _delete, child: Text(t.delete)),
+            // 지우기는 되돌릴 수 있어도 위험한 동작이라 경고 색이다
+            TextButton(
+              style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+              onPressed: _saving ? null : _delete,
+              child: Text(t.delete),
+            ),
           ],
         ),
       ),

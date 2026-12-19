@@ -10,6 +10,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import '../controller/trip_controller.dart';
 import 'ride_tile.dart';
+import 'record_layout.dart';
 
 /// 여정 이름을 묻는다. 취소하면 null.
 Future<String?> askTripName(BuildContext context, {String? current}) => showDialog<String>(
@@ -93,7 +94,7 @@ class TripListView extends ConsumerWidget {
           ),
         ),
       AsyncValue(hasValue: true, value: final list?) => ListView.separated(
-          padding: const EdgeInsets.only(bottom: 88),
+          padding: const EdgeInsets.only(bottom: fabClearance),
           itemCount: list.length,
           separatorBuilder: (context, index) => const Divider(height: 1),
           itemBuilder: (context, index) {
