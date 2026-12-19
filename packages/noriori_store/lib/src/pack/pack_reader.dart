@@ -797,6 +797,31 @@ final class PackReader {
     return [for (final (_, _, _, _, hit) in ranked.take(limit)) hit];
   }
 
+  /// [kind](`node`·`line`) 항목마다 이름이 될 수 있는 모든 글: 모든 언어의 이름·읽기, 노선·계통 한정 이름, 옛 이름, 별칭.
+  /// 기록 목록의 실시간 찾기가 내 기록에 나온 항목만 한 번 읽어 앱 안에서 견준다([search]의 상한을 피한다).
+  Future<Map<String, List<String>>> nameTexts(String kind, Iterable<String> ids) async {
+    final all = ids.toSet().toList();
+    final texts = <String, Set<String>>{};
+    for (var start = 0; start < all.length; start += 500) {
+      final part = all.sublist(start, start + 500 > all.length ? all.length : start + 500);
+      // 세 표가 같은 ID 목록을 쓴다. 번호 붙은 자리(?2…)로 한 번만 싣는다
+      final marks = [for (var i = 0; i < part.length; i++) '?${i + 2}'].join(',');
+      final variables = [for (final id in part) Variable.withString(id)];
+      final rows = await _db.customSelect(
+        'SELECT entity_id, text, kana FROM names.name WHERE entity_type = ?1 AND entity_id IN ($marks) '
+        'UNION ALL SELECT entity_id, text, kana FROM names.name_route WHERE entity_type = ?1 AND entity_id IN ($marks) '
+        'UNION ALL SELECT entity_id, text, NULL FROM names.alias WHERE entity_type = ?1 AND entity_id IN ($marks)',
+        variables: [Variable.withString(kind), ...variables],
+      ).get();
+      for (final row in rows) {
+        final bag = texts[row.read<String>('entity_id')] ??= {};
+        bag.add(row.read<String>('text'));
+        if (row.readNullable<String>('kana') case final kana? when kana.isNotEmpty) bag.add(kana);
+      }
+    }
+    return {for (final MapEntry(:key, :value) in texts.entries) key: value.toList()};
+  }
+
   /// 검색어 없이 (종류, ID)로 고른 찾기 결과. 최근 검색이 쓴다: 맞은 까닭(옛 이름 등)이 없는 지금 이름이다.
   /// 이 판에 이름 행이 없는 ID(판이 바뀌어 없어진 항목)는 빠진다. 차례는 [keys] 차례다.
   Future<List<SearchHit>> searchHitsFor(List<(String, String)> keys) async {

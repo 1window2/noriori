@@ -47,6 +47,22 @@ void main() {
     }
   });
 
+  test('기록 목록 찾기의 이름 글: 고른 역·노선만, 모든 언어의 이름과 읽기를 싣고 판에 없는 ID는 뺀다', () async {
+    final nodes = await reader.nameTexts('node', ['n_ozone', 'n_does_not_exist']);
+    expect(nodes.keys, ['n_ozone']);
+    final matchers = {for (final text in ['大曽根', 'おおぞね', '오조네', 'Ozone']) text: SearchMatcher(text)};
+    for (final MapEntry(key: text, value: matcher) in matchers.entries) {
+      expect(nodes['n_ozone']!.any(matcher.matches), isTrue, reason: text);
+    }
+    final lines = await reader.nameTexts('line', ['l_sanko_line']);
+    for (final text in ['三江線', '산코선', 'Sanko']) {
+      expect(lines['l_sanko_line']!.any(SearchMatcher(text).matches), isTrue, reason: text);
+    }
+    // 종류가 다르면 읽지 않는다
+    expect(await reader.nameTexts('line', ['n_ozone']), isEmpty);
+    expect(await reader.nameTexts('node', const []), isEmpty);
+  }, skip: skip);
+
   test('최근 검색: (종류, ID)로 까닭 없는 결과를 고르고, 판에 없는 ID는 뺀다', () async {
     final hits = await reader.searchHitsFor([
       ('node', 'n_tedori_onsen'),

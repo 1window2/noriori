@@ -20,6 +20,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/line_detail_controller.dart';
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
+import '../controller/ride_query_controller.dart' show rideIdsForLineProvider, ridesLocation;
 import 'line_stem.dart';
 import 'route_label.dart';
 import 'session_lines.dart' show closedNote;
@@ -48,14 +49,14 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     super.dispose();
   }
 
-  void _say(String message, {Change? undo}) {
+  void _say(String message, {Change? undo, SnackBarAction? action}) {
     final messenger = ScaffoldMessenger.of(context);
     final commands = ref.read(recordCommandsProvider);
     showNotice(
       messenger,
       message,
       action: undo == null
-          ? null
+          ? action
           : SnackBarAction(
               label: context.t.lineDetail.undo,
               onPressed: () => commands.undo(undo),
@@ -115,7 +116,15 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
       return;
     }
     if ((ref.read(alightedNodesProvider).value ?? const {}).any(same)) {
-      _say(t.visitByRide);
+      // 승하차 기록으로 칠한 역은 그 역을 지난 기록 목록으로 바로 간다 (DESIGN §8.2)
+      final router = GoRouter.of(context);
+      _say(
+        t.visitByRide,
+        action: SnackBarAction(
+          label: context.t.record.showRides,
+          onPressed: () => router.push(ridesLocation(station: stop.node, title: name)),
+        ),
+      );
       return;
     }
     final change = await commands.addVisit(
@@ -330,6 +339,7 @@ class _Header extends ConsumerWidget {
     final big = outside ? diagram.selfScore : (current?.denMeters ?? 0) > 0 ? current! : allTime!;
     final strip = diagramStrip(diagram);
     final route = diagram.routes.firstWhere((r) => r.routeId == routeId);
+    final rideCount = ref.watch(rideIdsForLineProvider(lineId)).value?.length ?? 0;
     // 승계 켬에서 이 노선의 구간이 모두 뒤 노선으로 넘어갔으면(能登線 → のと鉄道能登線) 0 / 0 대신 그 노선으로 가는 안내다 (10-2회차 D2)
     final handedAll = outside && diagram.selfScore.denMeters == 0
         ? diagram.routes.map((r) => r.successorLineId).nonNulls.firstOrNull
@@ -403,6 +413,7 @@ class _Header extends ConsumerWidget {
             child: FilledButton(onPressed: onRecord, child: Text(t.record)),
           ),
           ]) inset(child),
+          if (rideCount > 0) _LineRidesLink(lineId: lineId, count: rideCount),
           if (diagram.routes.length > 1) ...[
             FilterPillRow(
               pills: [
@@ -427,6 +438,25 @@ class _Header extends ConsumerWidget {
           inset(Text(t.hint, style: text.bodySmall?.copyWith(color: tokens.textMuted))),
         ],
       ),
+    );
+  }
+}
+
+/// 「이 노선의 기록 · n건 ›」. 이 노선을 지난 기록이 있을 때만 단다. 누르면 그 기록만 모은 목록으로 간다 (DESIGN §8.2)
+class _LineRidesLink extends ConsumerWidget {
+  const _LineRidesLink({required this.lineId, required this.count});
+
+  final String lineId;
+  final int count;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final name = ref.watch(nameBookProvider).lines[lineId] ?? lineId;
+    return ListTile(
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+      title: Text(context.t.record.lineRides(n: count)),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () => context.push(ridesLocation(lineId: lineId, title: name)),
     );
   }
 }

@@ -120,7 +120,7 @@ void main() {
 
   group('스키마 1에서 올리기', () {
     test('버전 번호와 단계가 한 쌍이다', () {
-      expect(userSchemaVersion, 2);
+      expect(userSchemaVersion, 3);
       expect(backupSteps.keys, [for (var from = 1; from < userSchemaVersion; from++) from]);
     });
 
@@ -132,7 +132,7 @@ void main() {
       final store = session.records;
 
       final version = await session.db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 2);
+      expect(version.read<int>('user_version'), userSchemaVersion);
       expect(File(p.join(paths.support.path, 'user.before-1.sqlite')).existsSync(), isTrue, reason: '올리기 전 사본');
 
       final rides = {for (final ride in await store.allRides()) ride.id: ride};
@@ -160,7 +160,7 @@ void main() {
       expect((await store.trip(const TripId('t')))!.note, '메모');
       expect((await store.trip(const TripId('t_gone')))!.deletedAt, 500);
       final visit = (await store.visit(const VisitId('v')))!;
-      expect([visit.updatedAt, visit.dateInput, visit.nodeExplicit], [31, '2021-01-02', true]);
+      expect([visit.updatedAt, visit.dateInput, visit.nodeExplicit, visit.tone], [31, '2021-01-02', true, null]);
       expect((await store.snapshot()).changeNotes.single.updatedAt, 41);
       expect(await SettingStore(session.db).read('device_id'), '기기');
       expect(await session.db.select(session.db.rideCacheTable).get(), hasLength(2), reason: '캐시는 다시 만든다');
@@ -172,6 +172,45 @@ void main() {
       await db.close();
       expect(_definitions(paths.userDb), _definitions(fresh));
       expect(_definitions(fresh).keys, isNot(contains('table photo')));
+    });
+
+    test('스키마 2의 방문은 갈래 칸이 NULL(역 전체 방문)로 남고 표의 꼴은 새로 만든 DB와 같다', () async {
+      paths.support.createSync(recursive: true);
+      _writeSchema1(paths.userDb);
+      // 스키마 2까지만 올린다. 그 판의 방문 표에는 tone이 없다
+      final two = UserDb(openDirect(paths.userDb), version: 2);
+      final columns = await two.customSelect("SELECT name FROM pragma_table_info('visit')").get();
+      expect(columns.map((row) => row.read<String>('name')), isNot(contains('tone')));
+      await two.close();
+
+      final session = ((await cold().run()) as StartReady).session;
+      final version = await session.db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), 3);
+      expect(File(p.join(paths.support.path, 'user.before-2.sqlite')).existsSync(), isTrue, reason: '올리기 전 사본');
+      final store = session.records;
+      final visit = (await store.visit(const VisitId('v')))!;
+      expect([visit.nodeId.value, visit.dateInput, visit.tone], ['n_a', '2021-01-02', null]);
+      // 올린 DB에 갈래를 고른 방문을 쓰고 읽는다
+      await store.apply(const Change(before: [], after: [
+        Visit(
+          visitId: VisitId('v_jr'),
+          nodeId: NodeId('n_a'),
+          nodeLabel: 'A',
+          nodeExplicit: true,
+          createdAt: 1,
+          updatedAt: 1,
+          deviceId: 'd',
+          tone: RailTone.jr,
+        ),
+      ]));
+      expect((await store.visit(const VisitId('v_jr')))!.tone, RailTone.jr);
+      await session.close();
+
+      final fresh = File(p.join(scratch.path, 'fresh.sqlite'));
+      final db = UserDb(openDirect(fresh));
+      await db.customSelect('SELECT 1').get();
+      await db.close();
+      expect(_definitions(paths.userDb), _definitions(fresh));
     });
 
     test('올린 DB를 다시 열어도 같은 단계를 또 돌리지 않는다', () async {

@@ -93,6 +93,7 @@ Visit visitFromRow(VisitRow row) => Visit(
       deviceId: row.deviceId,
       dateInput: row.dateInput,
       note: row.note,
+      tone: RailTone.parse(row.tone),
     );
 
 VisitTableCompanion visitToRow(Visit visit) => VisitTableCompanion.insert(
@@ -106,6 +107,7 @@ VisitTableCompanion visitToRow(Visit visit) => VisitTableCompanion.insert(
       nodeExplicit: visit.nodeExplicit,
       dateInput: Value(visit.dateInput),
       note: Value(visit.note),
+      tone: Value(visit.tone?.code),
     );
 
 Trip tripFromRow(TripRow row) => Trip(

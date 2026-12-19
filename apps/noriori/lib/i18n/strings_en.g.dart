@@ -39,6 +39,7 @@ class TranslationsEn with BaseTranslations<AppLocale, Translations> implements T
 
 	// Translations
 	@override late final _Translations$app$en app = _Translations$app$en._(_root);
+	@override late final _Translations$common$en common = _Translations$common$en._(_root);
 	@override late final _Translations$tabs$en tabs = _Translations$tabs$en._(_root);
 	@override late final _Translations$start$en start = _Translations$start$en._(_root);
 	@override late final _Translations$map$en map = _Translations$map$en._(_root);
@@ -128,6 +129,17 @@ class _Translations$app$en implements Translations$app$ko {
 	@override String get loadFailed => 'Couldn\'t load. Reopen the app';
 }
 
+// Path: common
+class _Translations$common$en implements Translations$common$ko {
+	_Translations$common$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get jr => 'JR';
+	@override String get nonJr => 'Non-JR';
+}
+
 // Path: tabs
 class _Translations$tabs$en implements Translations$tabs$ko {
 	_Translations$tabs$en._(this._root);
@@ -203,12 +215,12 @@ class _Translations$map$en implements Translations$map$ko {
 	@override String get legendOther => 'Other';
 	@override String get legendOff => 'Off';
 	@override String get legendRiddenJr => 'Ridden · JR/JNR';
-	@override String get legendRiddenOther => 'Ridden · other';
+	@override String get legendRiddenOther => 'Ridden · Non-JR';
 	@override String get legendUnridden => 'Not ridden';
 	@override String get legendPassed => 'Passed through';
 	@override String get legendStepped => 'Got on/off or visited';
 	@override String get legendTransfer => 'Transfer station';
-	@override String get legendMixed => 'JR & other';
+	@override String get legendMixed => 'JR & Non-JR';
 	@override String get legendClosedRidden => 'Closed · ridden';
 	@override String get legendClosedUnridden => 'Closed · not ridden';
 	@override String get legendClosedUnknown => 'Closed · route unknown';
@@ -248,6 +260,51 @@ class _Translations$record$en implements Translations$record$ko {
 	@override String get filterEmpty => 'No matching lines';
 	@override String picked({required Object count}) => '${count} selected';
 	@override String get pickAll => 'Select all';
+	@override String deleteRide({required Object from, required Object to}) => 'Delete: ${from}→${to}';
+	@override String boarded({required Object name}) => 'Boarded at ${name}';
+	@override String gotOff({required Object name}) => 'Got off at ${name}';
+	@override String passedAt({required Object name}) => 'Passed ${name}';
+	@override String get sourceNoritsubushi => 'Noritsubushi';
+	@override String get sourceImported => 'Imported';
+	@override String transfers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} transfer',
+		other: '${n} transfers',
+	);
+	@override String get roleAlighted => 'Alighted';
+	@override String get rolePassed => 'Passed';
+	@override String get search => 'Search rides';
+	@override String get searchHint => 'Line or station';
+	@override String get searchClose => 'Close search';
+	@override String get filterButton => 'Filter';
+	@override String get filterActive => 'Filter on';
+	@override String get sortButton => 'Sort';
+	@override String get sortActive => 'Sort changed';
+	@override String get filterTitle => 'Filter';
+	@override String get matchScope => 'Search in';
+	@override String get matchFrom => 'Boarding station';
+	@override String get matchTo => 'Alighting station';
+	@override String get matchVia => 'Stations en route';
+	@override String get lines => 'Lines';
+	@override String get source => 'Source';
+	@override String get sourceManual => 'Entered';
+	@override String get sortTitle => 'Sort';
+	@override String get sortOrder => 'Order';
+	@override String get descending => 'Descending';
+	@override String get ascending => 'Ascending';
+	@override String get sortBy => 'Sort by';
+	@override String get byRideDate => 'Ride date';
+	@override String get byDistance => 'Distance (km)';
+	@override String get byAdded => 'Date added';
+	@override String get byUpdated => 'Date edited';
+	@override String get reset => 'Reset';
+	@override String get cancel => 'Cancel';
+	@override String get apply => 'OK';
+	@override String get noMatch => 'No matching rides';
+	@override String get resetFilter => 'Reset filter';
+	@override String lineRides({required Object n}) => 'Rides on this line · ${n}';
+	@override String stationRides({required Object n}) => 'Rides through this station · ${n}';
+	@override String get showRides => 'View rides';
+	@override String visitDelete({required Object name}) => 'Delete: ${name}';
 }
 
 // Path: stats
@@ -1019,6 +1076,7 @@ class _Translations$mapSheet$en implements Translations$mapSheet$ko {
 	@override String get unmapped => 'Not on map';
 	@override String get visited => 'I\'ve been to this station';
 	@override String get visitedHint => 'Not counted toward completion. Fills the dot only';
+	@override String visitedTone({required Object tone}) => 'I\'ve been to this station · ${tone}';
 	@override String get noVisits => 'No visits yet · Tap a station on the map or line detail to add';
 	@override String get pickerLabel => 'Lines through this spot';
 	@override String get partlyClosed => 'Closed here';
@@ -1409,6 +1467,8 @@ extension on TranslationsEn {
 		return switch (path) {
 			'app.name' => 'noriori',
 			'app.loadFailed' => 'Couldn\'t load. Reopen the app',
+			'common.jr' => 'JR',
+			'common.nonJr' => 'Non-JR',
 			'tabs.map' => 'Map',
 			'tabs.record' => 'Log',
 			'tabs.stats' => 'Stats',
@@ -1459,12 +1519,12 @@ extension on TranslationsEn {
 			'map.legendOther' => 'Other',
 			'map.legendOff' => 'Off',
 			'map.legendRiddenJr' => 'Ridden · JR/JNR',
-			'map.legendRiddenOther' => 'Ridden · other',
+			'map.legendRiddenOther' => 'Ridden · Non-JR',
 			'map.legendUnridden' => 'Not ridden',
 			'map.legendPassed' => 'Passed through',
 			'map.legendStepped' => 'Got on/off or visited',
 			'map.legendTransfer' => 'Transfer station',
-			'map.legendMixed' => 'JR & other',
+			'map.legendMixed' => 'JR & Non-JR',
 			'map.legendClosedRidden' => 'Closed · ridden',
 			'map.legendClosedUnridden' => 'Closed · not ridden',
 			'map.legendClosedUnknown' => 'Closed · route unknown',
@@ -1517,6 +1577,48 @@ extension on TranslationsEn {
 			'record.filterEmpty' => 'No matching lines',
 			'record.picked' => ({required Object count}) => '${count} selected',
 			'record.pickAll' => 'Select all',
+			'record.deleteRide' => ({required Object from, required Object to}) => 'Delete: ${from}→${to}',
+			'record.boarded' => ({required Object name}) => 'Boarded at ${name}',
+			'record.gotOff' => ({required Object name}) => 'Got off at ${name}',
+			'record.passedAt' => ({required Object name}) => 'Passed ${name}',
+			'record.sourceNoritsubushi' => 'Noritsubushi',
+			'record.sourceImported' => 'Imported',
+			'record.transfers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} transfer', other: '${n} transfers', ), 
+			'record.roleAlighted' => 'Alighted',
+			'record.rolePassed' => 'Passed',
+			'record.search' => 'Search rides',
+			'record.searchHint' => 'Line or station',
+			'record.searchClose' => 'Close search',
+			'record.filterButton' => 'Filter',
+			'record.filterActive' => 'Filter on',
+			'record.sortButton' => 'Sort',
+			'record.sortActive' => 'Sort changed',
+			'record.filterTitle' => 'Filter',
+			'record.matchScope' => 'Search in',
+			'record.matchFrom' => 'Boarding station',
+			'record.matchTo' => 'Alighting station',
+			'record.matchVia' => 'Stations en route',
+			'record.lines' => 'Lines',
+			'record.source' => 'Source',
+			'record.sourceManual' => 'Entered',
+			'record.sortTitle' => 'Sort',
+			'record.sortOrder' => 'Order',
+			'record.descending' => 'Descending',
+			'record.ascending' => 'Ascending',
+			'record.sortBy' => 'Sort by',
+			'record.byRideDate' => 'Ride date',
+			'record.byDistance' => 'Distance (km)',
+			'record.byAdded' => 'Date added',
+			'record.byUpdated' => 'Date edited',
+			'record.reset' => 'Reset',
+			'record.cancel' => 'Cancel',
+			'record.apply' => 'OK',
+			'record.noMatch' => 'No matching rides',
+			'record.resetFilter' => 'Reset filter',
+			'record.lineRides' => ({required Object n}) => 'Rides on this line · ${n}',
+			'record.stationRides' => ({required Object n}) => 'Rides through this station · ${n}',
+			'record.showRides' => 'View rides',
+			'record.visitDelete' => ({required Object name}) => 'Delete: ${name}',
 			'stats.totalRidden' => ({required Object km}) => 'Total distance ridden: ${km} km',
 			'stats.empty' => 'Add a ride to see your completion rate',
 			'stats.current' => 'Current',
@@ -1875,6 +1977,8 @@ extension on TranslationsEn {
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => 'English names, some station coordinates',
 			'sources.wikidata.terms' => 'CC0 1.0',
+			_ => null,
+		} ?? switch (path) {
 			'sources.namuwiki.name' => 'Namuwiki',
 			'sources.namuwiki.use' => 'Korean title spellings. Article text is not used',
 			'sources.namuwiki.terms' => 'Site license CC BY-NC-SA 2.0 KR',
@@ -1919,8 +2023,6 @@ extension on TranslationsEn {
 			'lineDetail.record' => 'Log a ride on this line',
 			'lineDetail.clear' => 'Clear all rides on this line',
 			'lineDetail.hint' => 'Tap a section: ridden or not · Long-press and drag: several sections · Tap a station dot: visited or not',
-			_ => null,
-		} ?? switch (path) {
 			'lineDetail.sectionRidden' => ({required Object from, required Object to}) => '${from} to ${to}, ridden. Tap to clear',
 			'lineDetail.sectionOpen' => ({required Object from, required Object to}) => '${from} to ${to}, not ridden. Tap to mark as ridden',
 			'lineDetail.stopNode' => ({required Object name}) => 'Mark visit at ${name}',
@@ -2064,6 +2166,7 @@ extension on TranslationsEn {
 			'mapSheet.unmapped' => 'Not on map',
 			'mapSheet.visited' => 'I\'ve been to this station',
 			'mapSheet.visitedHint' => 'Not counted toward completion. Fills the dot only',
+			'mapSheet.visitedTone' => ({required Object tone}) => 'I\'ve been to this station · ${tone}',
 			'mapSheet.noVisits' => 'No visits yet · Tap a station on the map or line detail to add',
 			'mapSheet.pickerLabel' => 'Lines through this spot',
 			'mapSheet.partlyClosed' => 'Closed here',

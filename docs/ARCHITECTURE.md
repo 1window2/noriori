@@ -145,10 +145,11 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 |---|---|---|
 | `/map` | 지도 홈. 큰 점수, (+) 버튼 | 하단 탭 |
 | (라우트 없음) | 노선·역·표식 정보 시트, 역 방문 기록 | 지도에서 누르면 앱(`app/router.dart`)이 시트로 띄움 |
-| `/record` | 노선별 목록과 탑승 기록, 여정, 여러 개 선택 삭제 | 하단 탭. (+)는 검색 |
+| `/record` | 노선별 목록과 탑승 기록(휴지통 삭제, 실시간 검색·필터·정렬), 여정, 역 방문, 여러 개 선택 삭제 | 하단 탭. (+)는 검색 |
 | `/record/browse/:era/:category`, `.../:operator` | 분류 → 회사 → 노선. 각 줄에 진행률 막대 | 탭 안 (DESIGN §8.0) |
 | `/record/session` | 역 선택기. 시작점은 `recordSessionProvider`에 먼저 넣고 엶. `?back=1`이면 끝낸 뒤 부른 화면으로 돌아감. 운행 계통은 `/service/:id` | 전체 화면 |
 | `/record/:rideId` | 기록 수정, 재해석 답변 | `needs_input`, `partial` |
+| `/rides?line=…`, `/rides?station=…` (`&title=…`) | 한 노선·한 역(환승역 ID `sh_…`도 됨)을 지난 탑승 기록. 기록 탭의 목록을 그대로 쓰고 앱 바에 필터·정렬·검색 (DESIGN §8.0) | 노선 상세, 역 시트, 승하차 안내의 「기록 보기」에서 진입 |
 | `/search` | 노선·운행 계통·역 통합 검색 | 지도·기록에서 진입 |
 | `/journey` | 여러 노선 한 번에 기록 | 전체 화면 |
 | `/trip/:id` | 여정 하나. 묶인 기록, 이름 바꾸기, 풀기 | 전체 화면 |
@@ -402,7 +403,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | 백업 형식 | 최상위에 `kind`(`noriori-backup`), `format`, `user_version`, `edition`, `app_build`, `exported_at`, `tables`. `format`은 2입니다(2026-12-03): 삭제 표시 행은 내용이 비어 있을 수 있고(기록은 구간 0개), 살아 있는 기록에 구간이 없으면 거부합니다. 형식 1 파일도 읽습니다. 파일은 이름이 아니라 이 머리말로 알아봅니다. 파일의 `user_version`이 앱보다 높으면 복원을 거부하고 앱 갱신을 안내. 더 낮으면 앱의 마이그레이션 순서대로 올려서 병합. 첫 공개 뒤에는 나간 파일을 고칠 수 없으므로 이 머리말은 고정 |
 | 변경 판단 | 폴더에 같은 내용(행 순서 무시)의 파일이 있으면 쓰지 않고 실패로 치지 않음. 시각은 그 파일의 값을 씀. 빈 DB는 쓰지 않음: 재설치 직후일 수 있고 복원을 묻는 것이 먼저임 |
 | 안내 | 지도 홈 안내의 우선순위는 병합 필요 > 실패 > 권한 소실 > 읽지 못한 파일 > 오래됨 > 폴더 없음. 바뀐 기록이 7일 넘게 백업되지 않으면 오래됨. 바뀐 것이 없으면 시간이 지나도 알리지 않음 (`backupNotice`) |
-| 옛 파일 | 표 단위 `backupSteps`로 앱 버전까지 올린 뒤 병합. 단계가 없으면 읽지 못한 파일. 스키마를 올릴 때 마이그레이션(`schemaSteps`)과 한 쌍으로 추가함. 1 → 2(2026-12-04)는 쓰지 않던 `photo` 표를 뗌. 격리 사본에서 살릴 때도 같은 단계를 거침 |
+| 옛 파일 | 표 단위 `backupSteps`로 앱 버전까지 올린 뒤 병합. 단계가 없으면 읽지 못한 파일. 스키마를 올릴 때 마이그레이션(`schemaSteps`)과 한 쌍으로 추가함. 1 → 2(2026-12-04)는 쓰지 않던 `photo` 표를 뗌. 2 → 3(2026-12-19)은 표 꼴이 그대로이고 옛 방문의 `tone`은 없음(null, 역 전체 방문)으로 읽음. 격리 사본에서 살릴 때도 같은 단계를 거침 |
 | 처음 보는 기기 | 들어올 기록을 만든 기기 가운데 이 기기가 처음 보는 기기(이 기기의 ID도, 지금 기록에 남은 ID도 아님)가 있으면 미리보기 창과 결과 안내에 한 줄로 알림(`unseenDeviceIds`). 남에게 받은 파일일 수 있음. 한 번 합친 기기는 그 뒤로 아는 기기. 재설치 뒤 자기 백업도 옛 설치의 ID라 처음 보는 기기임(기기 ID는 복원으로 옮기지 않음). 이 기기의 격리 사본에서 살린 기록과 되돌리기는 보지 않음. 묻는 조건(바뀜·삭제가 있을 때)은 그대로 |
 | 내보낸 백업의 내용 | 설정 > 데이터의 내보내기 아래에 백업 파일에 든 것(메모, 삭제한 기록, 가져온 CSV 원문, 기기 식별자)을 적어 둠. 공유용으로 빼는 것은 정하지 않음 |
 | 복원 전용 화면 | 격리를 둔 채 빈 `user.sqlite`와 팩으로 세션을 열어 병합함. 탭이 없음. 화면을 닫으면 격리 파일을 `quarantine/closed/`로 옮기고 닫은 시각을 표식 파일에 적음(파일 시각은 OS 복원에서 바뀌므로 믿지 않음). 닫은 뒤 180일에 지움. 닫기 전에 죽으면 복원한 행을 지키고 다시 이 화면. 같은 시각에 다시 격리해도 먼저 격리한 파일을 덮어쓰지 않음 |
@@ -420,7 +421,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 이 표가 기준입니다. 사용자 기록의 ID는 UUIDv7, 가져온 행은 UUIDv5입니다. 공통 컬럼은 `id`, `created_at`, `updated_at`, `deleted_at`, `device_id`이고, `ride_leg`는 ride에 묶이며 `setting`은 자연키입니다. 시각은 UTC 밀리초입니다.
 
-스키마 버전(`user_version`)은 2입니다(2026-12-04). 1 → 2에서 외래 키 2개를 선언하고 쓰지 않던 `photo` 표를 뺐습니다. 이관 단계(`schemaSteps`)는 그 버전의 표 꼴을 SQL로 못 박아 적고, 백업 올림 단계(`backupSteps`)와 한 쌍으로 넣습니다.
+스키마 버전(`user_version`)은 3입니다(2026-12-19). 1 → 2(2026-12-04)에서 외래 키 2개를 선언하고 쓰지 않던 `photo` 표를 뺐고, 2 → 3에서 방문에 갈래 칸 `visit.tone`(`jr`·`other`, NULL은 역 전체 방문)을 더했습니다(`ALTER TABLE … ADD COLUMN`, 있는 행은 NULL). 이관 단계(`schemaSteps`)는 그 버전의 표 꼴을 SQL로 못 박아 적고, 백업 올림 단계(`backupSteps`)와 한 쌍으로 넣습니다.
 
 외래 키는 2개입니다: `ride_leg.ride_id → ride.id`(ON DELETE CASCADE), `ride.trip_id → trip.id`(ON DELETE SET NULL). SQLite는 선언만으로는 지키지 않으므로 연결마다 `PRAGMA foreign_keys = ON`을 켭니다(`configureConnection`과 `beforeOpen`). 쓰는 차례는 여정 → 기록 → 구간이고(`RecordStore`가 한 변경 안에서 여정을 앞에 둠), 지우는 차례는 그 거꾸로입니다. 없는 여정을 가리키는 기록(보존 기간이 지나 지운 여정의 기록이 옛 백업에서 올 때)은 묶음을 풀어 씁니다. 여정을 지울 때 외래 키가 하는 일과 같고 `updated_at`은 건드리지 않습니다. 이관하는 동안에는 검사를 끄고(표를 다시 만들 때 딸린 행이 지워지지 않게), 끝에 `PRAGMA foreign_key_check`로 어긋난 행이 없는지 본 뒤 커밋합니다.
 
@@ -433,7 +434,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | `trip` | title, note |
 | `ride` | trip_id?(→ `trip.id`, 지우면 NULL), date_input(입력 원문, 모르면 NULL), times?, train_name?, car_no?, note, service_id?(표시용), transfer_nodes[], from_alighted, to_alighted, dataset_version, import_source?, import_raw? |
 | `ride_leg` | ride_id(→ `ride.id`, 지우면 함께 지움), seq, line_id, route_id, from_node, to_node, direction?, resolve_as_of?, resolve_unknown, line_label, from_label, to_label |
-| `visit` | node_id, node_label, node_explicit, date_input, note |
+| `visit` | node_id, node_label, node_explicit, date_input, note, tone? — tone은 환승역의 한 갈래만 가 본 방문(`jr`·`other`, DESIGN §5.3), NULL이면 역 전체 |
 | `setting` | key, value |
 | `change_report` | 판 사이 변경 내역. 다시 만들 수 없으므로 원본 쪽에 둠 |
 

@@ -139,9 +139,13 @@ final class AppTokens extends ThemeExtension<AppTokens> {
   final Color walkTransfer;
   final Color lineRidden;
 
-  /// 지도에서만 쓰는 JR·国鉄의 탄 구간과 점 (DESIGN §7.1·§7.2). 땅과의 대비는 파랑([lineRidden])과 같다(라이트 4.08, 다크 7.02).
-  /// 진행률 막대·목록·통계·히트맵과 화면의 강조는 회사와 상관없이 늘 파랑이다
+  /// JR·国鉄의 탄 구간과 점 (DESIGN §7.1·§7.2). 땅과의 대비는 파랑([lineRidden])과 같다(라이트 4.08, 다크 7.02).
+  /// 지도와 갈래를 가리는 자리(환승역 방문 토글·방문 꼬리표·기록 줄 끝 역 점, DESIGN §8.0)에서만 쓴다.
+  /// 진행률 막대·통계·히트맵과 화면의 강조는 회사와 상관없이 늘 파랑이다
   final Color lineRiddenJr;
+
+  /// JR 외 회사의 탄 구간과 점([lineRiddenJr]과 같은 자리). 파랑([lineRidden])과 같다.
+  Color get lineRiddenOther => lineRidden;
 
   /// 이미 탄 구간. 지금 고르는 구간([lineRidden])과 구분한다.
   final Color lineRiddenSoft;

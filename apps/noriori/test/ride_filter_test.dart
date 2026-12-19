@@ -1,0 +1,240 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noriori/features/record/controller/ride_filter.dart';
+import 'package:noriori/features/record/controller/ride_query_controller.dart' show stationScopeNodes;
+import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_store/noriori_store.dart';
+
+// 탑승 기록 목록의 찾기·거르기·정렬 (DESIGN §8.2).
+
+RideSummary _ride(
+  String id, {
+  String? date,
+  int? km10,
+  int created = 0,
+  int updated = 0,
+  String line = '노선',
+  String from = '가',
+  String to = '나',
+  String? fromNode,
+  String? toNode,
+  String? service,
+  String? importSource,
+  Set<String> lineIds = const {},
+}) =>
+    RideSummary(
+      rideId: RideId(id),
+      status: ResolveStatus.ok,
+      lineLabel: line,
+      fromLabel: from,
+      toLabel: to,
+      fromNode: fromNode,
+      toNode: toNode,
+      date: date,
+      km10: km10,
+      createdAtMs: created,
+      updatedAtMs: updated,
+      serviceName: service,
+      importSource: importSource,
+      lineIds: lineIds,
+    );
+
+List<String> _ids(Iterable<RideSummary> rides) => [for (final ride in rides) ride.rideId.value];
+
+Set<RailTone> _none(RideSummary ride) => const {};
+
+void main() {
+  group('정렬', () {
+    final rides = [
+      _ride('a', date: '2024-03-02', km10: 100, created: 3, updated: 30),
+      _ride('b', date: null, km10: 500, created: 9, updated: 10),
+      _ride('c', date: '2025-01-01', km10: null, created: 1, updated: 50),
+      _ride('d', date: '2023-12-31', km10: 20, created: 5, updated: 20),
+    ];
+
+    test('탑승일자: 내림·오름 모두 날짜 모름은 맨 아래', () {
+      expect(_ids(sortRides(rides, const RideSort())), ['c', 'a', 'd', 'b']);
+      expect(_ids(sortRides(rides, const RideSort(descending: false))), ['d', 'a', 'c', 'b']);
+    });
+
+    test('거리: 내림·오름 모두 거리 없음은 맨 아래', () {
+      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.distance))), ['b', 'a', 'd', 'c']);
+      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.distance, descending: false))), ['d', 'a', 'b', 'c']);
+    });
+
+    test('추가일자·수정일자: 방향대로', () {
+      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.added))), ['b', 'd', 'a', 'c']);
+      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.added, descending: false))), ['c', 'a', 'd', 'b']);
+      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.updated))), ['c', 'a', 'd', 'b']);
+      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.updated, descending: false))), ['b', 'd', 'a', 'c']);
+    });
+
+    test('같은 값은 탑승일자 → 추가일자 → 수정일자 → 거리 → ID 차례로 가른다', () {
+      final tied = [
+        _ride('z', date: '2024-01-01', km10: 10, created: 1, updated: 1),
+        _ride('y', date: '2024-01-01', km10: 10, created: 1, updated: 1),
+        _ride('x', date: '2024-01-01', km10: 30, created: 1, updated: 1),
+        _ride('w', date: '2024-01-01', km10: 10, created: 1, updated: 2),
+        _ride('v', date: '2024-01-01', km10: 10, created: 2, updated: 1),
+        _ride('u', date: '2025-01-01', km10: 10, created: 0, updated: 0),
+        _ride('t', date: null, km10: 10, created: 9, updated: 9),
+      ];
+      // 거리가 모두 같은 줄 안: 탑승일자 내림 → 추가일자 → 수정일자 → 거리 → ID
+      final byDistance = sortRides(
+        [for (final ride in tied) if (ride.km10 == 10) ride],
+        const RideSort(key: RideSortKey.distance),
+      );
+      expect(_ids(byDistance), ['u', 'v', 'w', 'y', 'z', 't']);
+      // 탑승일자가 같으면 추가 → 수정 → 거리(내림) → ID
+      expect(_ids(sortRides(tied, const RideSort())), ['u', 'v', 'w', 'x', 'y', 'z', 't']);
+      // 입력 차례를 바꿔도 결과는 같다
+      for (var i = 0; i < 5; i++) {
+        final shuffled = [...tied]..shuffle();
+        expect(_ids(sortRides(shuffled, const RideSort())), ['u', 'v', 'w', 'x', 'y', 'z', 't']);
+        expect(_ids(sortRides(shuffled, const RideSort(key: RideSortKey.added))), _ids(sortRides(tied, const RideSort(key: RideSortKey.added))));
+      }
+    });
+
+    test('기본값 판정', () {
+      expect(const RideSort().isDefault, isTrue);
+      expect(const RideSort(descending: false).isDefault, isFalse);
+      expect(const RideSort(key: RideSortKey.distance).isDefault, isFalse);
+    });
+  });
+
+  group('검색어', () {
+    final rides = [
+      _ride('a', line: '야마노테선', from: '신주쿠', to: '시부야', fromNode: 'n_shinjuku', toNode: 'n_shibuya'),
+      _ride('b', line: '주오선', from: '도쿄', to: '다치카와', fromNode: 'n_tokyo', toNode: 'n_tachikawa'),
+      _ride('c', line: '판에 없는 선', from: '옛역', to: '먼역', service: '특급 아즈사', lineIds: {'l_azusa'}),
+    ];
+    const index = RideSearchIndex(
+      nodes: {
+        RideId('a'): RideNodeIndex(
+          fromNode: 'n_shinjuku',
+          toNode: 'n_shibuya',
+          passed: {'n_yoyogi', 'n_harajuku'},
+          alighted: {'n_shinjuku', 'n_shibuya'},
+        ),
+        RideId('b'): RideNodeIndex(
+          fromNode: 'n_tokyo',
+          toNode: 'n_tachikawa',
+          passed: {'n_shinjuku'},
+          alighted: {'n_tokyo', 'n_tachikawa'},
+        ),
+      },
+      nodeNames: {
+        'n_shinjuku': ['新宿', '신주쿠', 'Shinjuku', 'しんじゅく'],
+        'n_shibuya': ['渋谷', '시부야'],
+        'n_yoyogi': ['代々木', '요요기'],
+        'n_harajuku': ['原宿', '하라주쿠'],
+        'n_tokyo': ['東京', '도쿄'],
+        'n_tachikawa': ['立川', '다치카와'],
+      },
+      lineNames: {
+        'l_azusa': ['中央本線', 'Chuo Main Line'],
+      },
+    );
+    List<String> find(String text, [RideFilter filter = const RideFilter()]) =>
+        _ids(applyRideQuery(rides, RideQuery(text: text, filter: filter), tonesOf: _none, index: index));
+
+    test('탄 역·내린 역·구간 안의 역을 모두 본다(다른 언어 이름·읽기 포함)', () {
+      expect(find('新宿'), unorderedEquals(['a', 'b']));
+      expect(find('しんじゅく'), unorderedEquals(['a', 'b']));
+      expect(find('shinjuku'), unorderedEquals(['a', 'b']));
+      expect(find('요요기'), ['a']);
+    });
+
+    test('범위: 승차역만', () {
+      expect(find('新宿', const RideFilter(matchTo: false, matchVia: false)), ['a']);
+    });
+
+    test('범위: 하차역만', () {
+      expect(find('시부야', const RideFilter(matchFrom: false, matchVia: false)), ['a']);
+      expect(find('시부야', const RideFilter(matchTo: false)), isEmpty);
+    });
+
+    test('범위: 구간 포함 역만. 탄 역·내린 역은 구간 안의 역이 아니다', () {
+      expect(find('新宿', const RideFilter(matchFrom: false, matchTo: false)), ['b']);
+      expect(find('하라주쿠', const RideFilter(matchVia: false)), isEmpty);
+    });
+
+    test('노선·운행 계통 이름은 범위와 상관없이 늘 본다', () {
+      const none = RideFilter(matchFrom: false, matchTo: false, matchVia: false);
+      expect(find('야마노테', none), ['a']);
+      expect(find('아즈사', none), ['c']);
+      expect(find('Chuo Main', none), ['c']);
+      expect(find('新宿', none), isEmpty);
+    });
+
+    test('판에 없는 기록은 적힌 라벨로 견준다', () {
+      expect(find('옛역'), ['c']);
+      expect(find('먼역', const RideFilter(matchTo: false)), isEmpty);
+    });
+
+    test('빈 검색어는 거르지 않는다', () {
+      expect(find('  '), hasLength(3));
+    });
+  });
+
+  group('거르기', () {
+    final rides = [
+      _ride('jr', lineIds: {'l_jr'}),
+      _ride('other', lineIds: {'l_other'}),
+      _ride('through', lineIds: {'l_jr', 'l_other'}),
+      _ride('unknown', lineIds: {'l_gone'}),
+      _ride('imported', lineIds: {'l_jr'}, importSource: 'noritsubushi:a.csv'),
+    ];
+    Set<RailTone> tones(RideSummary ride) => {
+          for (final line in ride.lineIds)
+            ...switch (line) {
+              'l_jr' => {RailTone.jr},
+              'l_other' => {RailTone.other},
+              _ => <RailTone>{},
+            },
+        };
+    List<String> keep(RideFilter filter) => _ids(applyRideQuery(rides, RideQuery(filter: filter), tonesOf: tones))..sort();
+
+    test('JR·JR 외. 직통으로 둘 다 지난 기록은 양쪽에 든다', () {
+      expect(keep(const RideFilter()), hasLength(5));
+      expect(keep(const RideFilter(nonJr: false)), ['imported', 'jr', 'through']);
+      expect(keep(const RideFilter(jr: false)), ['other', 'through']);
+      expect(keep(const RideFilter(jr: false, nonJr: false)), isEmpty);
+    });
+
+    test('직접 기록·노리츠부시', () {
+      expect(keep(const RideFilter(imported: false)), ['jr', 'other', 'through', 'unknown']);
+      expect(keep(const RideFilter(manual: false)), ['imported']);
+    });
+
+    test('기본값 판정과 목록을 줄이는 거르기', () {
+      expect(const RideFilter().isDefault, isTrue);
+      expect(const RideFilter(matchVia: false).isDefault, isFalse);
+      expect(const RideFilter(matchVia: false).narrows, isFalse);
+      expect(const RideFilter(jr: false).narrows, isTrue);
+      expect(const RideQuery(text: 'a').narrowing, isTrue);
+      expect(const RideQuery().narrowing, isFalse);
+    });
+  });
+
+  test('역 기준 목록의 노드: 환승역이면 환승역 전체, 아니면 역 묶음', () {
+    final network = Network(
+      const NetworkData(
+        routes: [],
+        edges: [],
+        routeEdges: [],
+        stops: [],
+        attrs: [],
+        lives: [],
+        units: [],
+        publicNodes: {},
+        nodeGroups: {'a1': 'g', 'a2': 'g', 'b1': 'h', 'b2': 'h'},
+        lineOrder: [],
+      ),
+    );
+    const hubOf = {'a1': 'sh_a1', 'c': 'sh_a1'};
+    expect(stationScopeNodes(network, hubOf, 'a1'), {'a1', 'a2', 'c'});
+    expect(stationScopeNodes(network, hubOf, 'sh_a1'), {'a1', 'a2', 'c'});
+    expect(stationScopeNodes(network, hubOf, 'b1'), {'b1', 'b2'});
+    expect(stationScopeNodes(network, hubOf, 'z'), {'z'});
+  });
+}

@@ -1,6 +1,6 @@
 #!/bin/bash
 # 앱 아이콘을 apps/noriori/icon/의 SVG에서 만든다. 쓰는 법: gen_icons.sh [front]. rsvg-convert가 필요하다 (brew install librsvg)
-# Android는 적응형 아이콘(배경색 + 앞그림)과 옛 기기용 PNG, iOS는 AppIcon 세트의 모든 크기를 다시 쓴다
+# Android는 적응형 아이콘(배경색 + 앞그림)과 옛 기기용 PNG, iOS는 AppIcon 세트의 모든 크기, AltStore 소스 아이콘을 다시 쓴다
 set -eo pipefail
 cd "$(dirname "$0")/.."
 name=${1:-front}
@@ -42,5 +42,9 @@ P
   sips -s format bmp "$tmp/a.png" --out "$tmp/a.bmp" >/dev/null
   sips -s format png "$tmp/a.bmp" --out "$set_dir/$file" >/dev/null
 done
+# AltStore·SideStore 소스 아이콘(512px)도 같은 그림·같은 방식(투명도 없음)으로 맞춘다
+rsvg-convert -w 512 -h 512 -b "$bg" "$src/$name.svg" -o "$tmp/a.png"
+sips -s format bmp "$tmp/a.png" --out "$tmp/a.bmp" >/dev/null
+sips -s format png "$tmp/a.bmp" --out distribution/altstore/icon.png >/dev/null
 rm -rf "$tmp"
 echo "아이콘 $name, 배경 $bg"

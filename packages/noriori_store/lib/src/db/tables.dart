@@ -80,6 +80,9 @@ class VisitTable extends Table with RecordColumns {
   BoolColumn get nodeExplicit => boolean()();
   TextColumn get dateInput => text().nullable()();
   TextColumn get note => text().nullable()();
+
+  /// 환승역의 한 갈래만 가 본 방문. `'jr'`·`'other'`이고 NULL이면 역 전체 방문이다 (스키마 3).
+  TextColumn get tone => text().nullable()();
 }
 
 @DataClassName('SettingRow')

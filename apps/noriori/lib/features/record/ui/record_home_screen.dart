@@ -6,9 +6,11 @@ import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tab_title.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/browse_controller.dart';
+import '../controller/ride_query_controller.dart';
 import 'browse_screens.dart';
 import 'map_sheets.dart';
 import 'record_list_screen.dart';
+import 'ride_query_bar.dart';
 import 'trip_screens.dart';
 
 /// 기록 탭. 찾아서 고르는 길과 훑어서 고르는 길을 나란히 둔다.
@@ -18,6 +20,8 @@ class RecordHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final view = ref.watch(recordViewProvider);
+    // 탑승 기록의 찾기·거르기·정렬은 다른 목록을 보다 돌아와도 남는다
+    ref.watch(rideQueryProvider(RideScope.home));
     final t = context.t.record;
     // 「+」 단추는 셸(router.dart)의 Scaffold가 단다. 안쪽 Scaffold에 두면 셸의 스낵바가 단추를 가렸다 (13회차)
     return Scaffold(
@@ -26,13 +30,17 @@ class RecordHomeScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // 탑승 기록에서는 [필터] [정렬] [검색](목록 안 실시간 검색), 다른 목록에서는 노선·역 찾기 하나다 (DESIGN §8.2)
             TabTitle(
               t.title,
-              trailing: IconButton(
-                tooltip: context.t.map.search,
-                icon: const Icon(Icons.search),
-                onPressed: () => context.push('/search'),
-              ),
+              trailing: view == RecordView.rides
+                  ? const RideQueryActions(scope: RideScope.home)
+                  : IconButton(
+                      tooltip: context.t.map.search,
+                      icon: const Icon(Icons.search),
+                      onPressed: () => context.push('/search'),
+                    ),
+              trailingIsIcon: true,
             ),
             UnderlineTabs<RecordView>(
               values: RecordView.values,

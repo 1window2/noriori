@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
@@ -12,11 +13,14 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
+import '../controller/hub_visit_controller.dart';
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
+import '../controller/ride_query_controller.dart' show rideRolesAtStationProvider, ridesLocation;
 import 'session_date.dart';
 import 'session_lines.dart' show closedNote;
 import '../../../app/widgets/notice_snack.dart';
+import '../../../app/widgets/tap_semantics.dart';
 import 'record_layout.dart';
 
 /// 시트를 닫고 그 노선의 역 선택기를 연다.
@@ -44,6 +48,38 @@ void _showLine(BuildContext context, String lineId) {
   router.push('/line/$lineId');
 }
 
+/// 「승하차 기록으로 표시된 역」 안내와 그 역을 지난 기록으로 가는 「기록 보기」 (DESIGN §8.2).
+/// 안내가 시트·카드에 가리지 않게 떠 있는 시트·카드를 먼저 닫는다. 라우터가 없는 자리(시험 화면)에서는 안내만 띄운다.
+void showVisitByRide(BuildContext context, {required String station, String? title}) {
+  final router = GoRouter.maybeOf(context);
+  final messenger = ScaffoldMessenger.of(context);
+  final t = context.t;
+  Navigator.of(context, rootNavigator: true).popUntil((route) => route is! PopupRoute);
+  showNotice(
+    messenger,
+    t.lineDetail.visitByRide,
+    action: router == null
+        ? null
+        : SnackBarAction(
+            label: t.record.showRides,
+            onPressed: () => router.push(ridesLocation(station: station, title: title)),
+          ),
+  );
+}
+
+/// 방문 토글을 저장 중인 역·환승역. 시트·카드가 열린 채라 저장이 끝나기 전에 또 누를 수 있는데,
+/// 그때의 화면 상태는 아직 옛것이라 같은 방문을 두 번 남기게 된다. 끝날 때까지 거듭 누름을 무시한다.
+final _visitsInFlight = <String>{};
+
+Future<void> _guardVisit(String key, Future<void> Function() save) async {
+  if (!_visitsInFlight.add(key)) return;
+  try {
+    await save();
+  } finally {
+    _visitsInFlight.remove(key);
+  }
+}
+
 /// 지도에서 역을 눌렀을 때의 시트. 노선을 고르거나 방문을 남긴다.
 class StationSheet extends ConsumerWidget {
   const StationSheet({super.key, required this.node, required this.name});
@@ -51,28 +87,26 @@ class StationSheet extends ConsumerWidget {
   final String node;
   final String name;
 
-  /// 되돌리기가 시트에 가리지 않도록 시트를 닫는다.
-  Future<void> _toggleVisit(BuildContext context, WidgetRef ref, List<VisitSummary> visits) async {
-    final t = context.t.lineDetail;
-    final messenger = ScaffoldMessenger.of(context);
-    final navigator = Navigator.of(context);
+  /// 시트는 열어 둔 채 저장한다. 스위치가 곧 바뀌고 지도 점도 그 자리에서 갱신되며, 다시 누르면 되돌아가므로
+  /// 되돌리기 안내를 띄우지 않는다 (DESIGN §8.2). 저장이 끝나기 전의 거듭 누름은 무시한다.
+  Future<void> _toggleVisit(WidgetRef ref, List<VisitSummary> visits) {
+    if (_visitsInFlight.contains(node)) return Future.value();
+    // 저장 중에 시트가 닫혀도 되게 필요한 것은 먼저 다 읽어 둔다
     final commands = ref.read(recordCommandsProvider);
-    final change = visits.isNotEmpty
-        ? await commands.deleteVisits(visits.map((visit) => visit.visitId))
-        : await commands.addVisit(
-            node: node,
-            label: name,
-            deviceId: await ref.read(deviceIdProvider.future),
-            id: uuidV7(millis: ref.read(nowProvider)(), randomBytes: secureRandomBytes()),
-          );
-    navigator.pop();
-    if (change == null) return;
-    showUndoSnack(
-      messenger,
-      message: visits.isNotEmpty ? t.visitRemoved : t.visitAdded,
-      undoLabel: t.undo,
-      onUndo: () => commands.undo(change),
-    );
+    final deviceId = ref.read(deviceIdProvider.future);
+    final now = ref.read(nowProvider);
+    return _guardVisit(node, () async {
+      if (visits.isNotEmpty) {
+        await commands.deleteVisits(visits.map((visit) => visit.visitId));
+        return;
+      }
+      await commands.addVisit(
+        node: node,
+        label: name,
+        deviceId: await deviceId,
+        id: uuidV7(millis: now(), randomBytes: secureRandomBytes()),
+      );
+    });
   }
 
   @override
@@ -88,6 +122,7 @@ class StationSheet extends ConsumerWidget {
     ];
     final alighted = (ref.watch(alightedNodesProvider).value ?? const <String>{})
         .any((other) => network.sameStation(other, node));
+    final rides = ref.watch(rideRolesAtStationProvider(node)).value?.length ?? 0;
     final seen = <String>{};
     final routes = [
       for (final routeId in network.routesAtStation(node))
@@ -114,13 +149,24 @@ class StationSheet extends ConsumerWidget {
                 fromNode: node,
               ),
             ),
+          // 이 역(역 묶음·환승역 전체)을 지난 기록이 있으면 그 목록으로 가는 줄 (DESIGN §7.5)
+          if (rides > 0)
+            ListTile(
+              title: Text(context.t.record.stationRides(n: rides)),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () {
+                final router = GoRouter.of(context);
+                Navigator.pop(context);
+                router.push(ridesLocation(station: node, title: name));
+              },
+            ),
           SwitchListTile(
             title: Text(t.visited),
             subtitle: Text(t.visitedHint),
             value: visits.isNotEmpty || alighted,
             onChanged: (_) {
-              if (visits.isNotEmpty || !alighted) return unawaited(_toggleVisit(context, ref, visits));
-              showNotice(ScaffoldMessenger.of(context), context.t.lineDetail.visitByRide);
+              if (visits.isNotEmpty || !alighted) return unawaited(_toggleVisit(ref, visits));
+              showVisitByRide(context, station: node, title: name);
             },
           ),
         ],
@@ -182,9 +228,12 @@ class MarkerSheet extends ConsumerWidget {
 
 /// 지도에서 선로를 눌렀을 때의 시트. 그 구간을 지나는 노선과 완주율을 보여 준다.
 class LineSheet extends ConsumerWidget {
-  const LineSheet({super.key, required this.lineIds});
+  const LineSheet({super.key, required this.lineIds, this.hub});
 
   final List<String> lineIds;
+
+  /// 환승역 통합 노드를 눌러 연 시트면 그 환승역 ID. 아래에 「이 역에 가 봤음」을 단다.
+  final String? hub;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -211,6 +260,7 @@ class LineSheet extends ConsumerWidget {
               ),
               onTap: () => _record(context, ref, lineId: lineId),
             ),
+          if (hub case final hub?) HubVisitPanel(hub: hub),
         ],
       ),
     );
@@ -224,6 +274,7 @@ Future<void> showLinePicker(
   required Offset at,
   required List<TappedLine> lines,
   String? title,
+  String? hub,
 }) {
   final names = ref.read(nameBookProvider).lines;
   return showGeneralDialog<void>(
@@ -241,6 +292,7 @@ Future<void> showLinePicker(
         title: title,
         onPick: (lineId) => _record(context, ref, lineId: lineId),
         onInfo: (lineId) => _showLine(context, lineId),
+        footer: hub == null ? null : HubVisitPanel(hub: hub),
       ),
     ),
   );
@@ -256,6 +308,7 @@ class LinePicker extends StatelessWidget {
     required this.onPick,
     required this.onInfo,
     this.title,
+    this.footer,
   });
 
   /// 누른 자리. 화면 좌표(논리 픽셀)다.
@@ -271,6 +324,10 @@ class LinePicker extends StatelessWidget {
 
   /// 환승역 통합 노드를 눌러 연 팝업의 역 이름. 맨 위 한 줄로 단다(노선 수는 목록이 보여 주므로 적지 않는다)
   final String? title;
+
+  /// 목록 아래에 다는 것. 환승역이면 「이 역에 가 봤음」([HubVisitPanel])이다.
+  /// 카드 폭은 노선 목록이 정하고 이것은 그 폭에 맞춘다.
+  final Widget? footer;
 
   @override
   Widget build(BuildContext context) {
@@ -325,6 +382,218 @@ class LinePicker extends StatelessWidget {
                       onTap: () => onPick(line.lineId),
                       onInfo: () => onInfo(line.lineId),
                     ),
+                  if (footer case final footer?) _NoIntrinsicWidth(child: footer),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// 크기를 물으면 폭 0이라 답한다. 노선 고르기 카드는 [IntrinsicWidth]로 노선 목록 폭에 맞춰지는데,
+/// 아래의 토글과 안내 글이 카드를 넓히지 않고 목록이 정한 폭 안에서 줄을 바꾸게 한다.
+class _NoIntrinsicWidth extends SingleChildRenderObjectWidget {
+  const _NoIntrinsicWidth({required Widget super.child});
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderNoIntrinsicWidth();
+}
+
+class _RenderNoIntrinsicWidth extends RenderProxyBox {
+  @override
+  double computeMinIntrinsicWidth(double height) => 0;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) => 0;
+}
+
+/// 환승역의 「이 역에 가 봤음」 (DESIGN §5.2·§7.5). 노선 고르기 카드와 노선 시트의 맨 아래에 단다.
+///
+/// JR과 JR 외가 함께 서는 역은 갈래마다 토글 두 개, 한 갈래만 서거나 폐선만 닿는 역은 스위치 한 줄이다.
+/// 승하차한 갈래는 켜진 채 자물쇠를 달고, 누르면 [onLocked]를 부른다(기본은 안내).
+class HubVisitPanel extends ConsumerWidget {
+  const HubVisitPanel({super.key, required this.hub, this.onLocked});
+
+  /// 환승역 ID(`sh_` + 노드 ID).
+  final String hub;
+
+  /// 승하차로 켜진 갈래를 눌렀다. [tone]이 null이면 한 줄 스위치다. 없으면 「기록에서 직접 수정」 안내와
+  /// 그 환승역을 지난 기록으로 가는 「기록 보기」를 띄운다.
+  final void Function(BuildContext context, RailTone? tone)? onLocked;
+
+  void _locked(BuildContext context, RailTone? tone) {
+    if (onLocked case final handler?) return handler(context, tone);
+    showVisitByRide(context, station: hub);
+  }
+
+  /// 카드(시트)는 열어 둔 채 저장한다. 토글이 곧 바뀌고 지도 점도 그 자리에서 갱신되며, 다시 누르면
+  /// 되돌아가므로 되돌리기 안내를 띄우지 않는다 (DESIGN §8.2).
+  Future<void> _toggle(WidgetRef ref, HubVisitState state, RailTone? tone, bool on) {
+    final edit = hubVisitToggle(state, tone: tone, on: on);
+    if (edit.isEmpty || _visitsInFlight.contains(hub)) return Future.value();
+    // 저장 중에 카드가 닫혀도 되게 필요한 것은 먼저 다 읽어 둔다
+    final commands = ref.read(recordCommandsProvider);
+    final stationName = ref.read(stationNameProvider);
+    final deviceId = ref.read(deviceIdProvider.future);
+    final now = ref.read(nowProvider);
+    return _guardVisit(hub, () async {
+      final add = edit.add;
+      final label = add == null ? null : await stationName(add.node);
+      await commands.editVisits(
+        remove: [for (final id in edit.remove) VisitId(id)],
+        add: add == null ? null : (node: add.node, label: label ?? add.node, tone: add.tone),
+        deviceId: await deviceId,
+        id: uuidV7(millis: now(), randomBytes: secureRandomBytes()),
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final state = ref.watch(hubVisitProvider(hub));
+    if (state == null) return const SizedBox.shrink();
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final t = context.t.mapSheet;
+    Color colorOf(RailTone tone) => tone == RailTone.jr ? tokens.lineRiddenJr : tokens.lineRiddenOther;
+    String labelOf(RailTone tone) => tone == RailTone.jr ? context.t.common.jr : context.t.common.nonJr;
+    if (!state.split) {
+      final tone = state.tones.firstOrNull;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Divider(height: 1),
+          SwitchListTile(
+            title: Text(t.visited),
+            subtitle: Text(t.visitedHint),
+            value: state.anyOn,
+            activeTrackColor: tone == null ? null : colorOf(tone),
+            onChanged: (_) {
+              if (state.visits.isNotEmpty) return unawaited(_toggle(ref, state, null, false));
+              if (state.locked.isEmpty) return unawaited(_toggle(ref, state, null, true));
+              _locked(context, null);
+            },
+          ),
+        ],
+      );
+    }
+    final order = [RailTone.jr, RailTone.other];
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Divider(height: 1),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(t.visited, style: text.titleSmall?.copyWith(color: tokens.text)),
+              const SizedBox(height: 2),
+              Text(t.visitedHint, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  for (final (i, tone) in order.indexed) ...[
+                    if (i > 0) const SizedBox(width: 8),
+                    Expanded(
+                      child: _ToneToggle(
+                        label: labelOf(tone),
+                        semantics: t.visitedTone(tone: labelOf(tone)),
+                        color: colorOf(tone),
+                        on: state.isOn(tone),
+                        locked: state.locked.contains(tone),
+                        onTap: () {
+                          if (state.locked.contains(tone)) return _locked(context, tone);
+                          unawaited(_toggle(ref, state, tone, !state.visitedAs(tone)));
+                        },
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 갈래 하나의 토글 단추. 켜지면 그 갈래 색의 옅은 바탕·테·꽉 찬 점과 체크(승하차면 자물쇠),
+/// 꺼지면 바탕색·얇은 테·빈 원과 흐린 글자다. 가장 좁은 카드(안쪽 188dp, 단추 90dp)에도
+/// 「JR」·「JR 외」·「JR以外」·「Non-JR」이 체크와 함께 들어가도록 안쪽을 조인다.
+class _ToneToggle extends StatelessWidget {
+  const _ToneToggle({
+    required this.label,
+    required this.semantics,
+    required this.color,
+    required this.on,
+    required this.locked,
+    required this.onTap,
+  });
+
+  final String label;
+  final String semantics;
+  final Color color;
+  final bool on;
+  final bool locked;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
+          fontSize: 13,
+          height: 1.2,
+          color: on ? tokens.text : tokens.textMuted,
+          fontWeight: on ? FontWeight.w600 : FontWeight.w400,
+        );
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(10),
+      side: BorderSide(color: on ? color : tokens.hairline, width: on ? 1.5 : 1),
+    );
+    return TapSemantics(
+      label: semantics,
+      toggled: on,
+      enabled: true,
+      onTap: onTap,
+      child: Material(
+        color: on ? color.withValues(alpha: .12) : tokens.surface,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: shape,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: on ? color : null,
+                      border: Border.all(color: color, width: 1.5),
+                    ),
+                  ),
+                  const SizedBox(width: 5),
+                  Flexible(
+                    child: Text(label, style: style, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis),
+                  ),
+                  if (on) ...[
+                    const SizedBox(width: 3),
+                    Icon(locked ? Icons.lock_outline : Icons.check, size: locked ? 13 : 14, color: color),
+                  ],
                 ],
               ),
             ),
@@ -467,18 +736,31 @@ class VisitListView extends ConsumerWidget {
           separatorBuilder: (context, index) => const Divider(height: 1),
           itemBuilder: (context, index) {
             final visit = list[index];
-            return Dismissible(
+            // 밀어서 지우기 대신 줄 끝의 휴지통(48dp)이다. 탑승 기록 목록과 같다 (DESIGN §8.2)
+            return ListTile(
               key: ValueKey(visit.visitId),
-              direction: DismissDirection.endToStart,
-              onDismissed: (_) => _delete(context, ref, visit),
-              child: ListTile(
-                title: Text(visit.label),
-                onTap: () => _editDate(context, ref, visit),
-                subtitle: Text(
-                  visit.date == null
-                      ? context.t.record.dateUnknown
-                      : dateText(context.t, visit.dateInput!),
-                ),
+              contentPadding: const EdgeInsets.only(left: 16, right: 4),
+              title: switch (visit.tone) {
+                null => Text(visit.label),
+                final tone => Row(
+                    children: [
+                      Flexible(child: Text(visit.label, overflow: TextOverflow.ellipsis)),
+                      const SizedBox(width: 8),
+                      _ToneTag(tone: tone),
+                    ],
+                  ),
+              },
+              onTap: () => _editDate(context, ref, visit),
+              subtitle: Text(
+                visit.date == null
+                    ? context.t.record.dateUnknown
+                    : dateText(context.t, visit.dateInput!),
+              ),
+              trailing: IconButton(
+                tooltip: context.t.record.visitDelete(name: visit.label),
+                constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+                icon: Icon(Icons.delete_outline, color: context.tokens.textMuted),
+                onPressed: () => _delete(context, ref, visit),
               ),
             );
           },
@@ -486,5 +768,30 @@ class VisitListView extends ConsumerWidget {
       AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(visitsProvider)),
       _ => const Center(child: CircularProgressIndicator()),
     };
+  }
+}
+
+/// 방문 목록에서 갈래를 고른 방문의 짧은 꼬리표(JR·JR 외).
+class _ToneTag extends StatelessWidget {
+  const _ToneTag({required this.tone});
+
+  final RailTone tone;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final color = tone == RailTone.jr ? tokens.lineRiddenJr : tokens.lineRiddenOther;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(4),
+        border: Border.all(color: color),
+      ),
+      child: Text(
+        tone == RailTone.jr ? context.t.common.jr : context.t.common.nonJr,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: color),
+        maxLines: 1,
+      ),
+    );
   }
 }

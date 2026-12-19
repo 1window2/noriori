@@ -23,6 +23,13 @@ final class RideSummary {
     this.km10,
     this.serviceId,
     this.serviceName,
+    this.createdAtMs = 0,
+    this.updatedAtMs = 0,
+    this.importSource,
+    this.fromAlighted = false,
+    this.toAlighted = false,
+    this.transferCount = 0,
+    this.lineIds = const {},
   });
 
   final RideId rideId;
@@ -48,6 +55,28 @@ final class RideSummary {
   /// 운행 계통으로 입력한 기록. 표시용이다 (DESIGN §2.7).
   final ServiceId? serviceId;
   final String? serviceName;
+
+  /// 기록을 만든 시각과 마지막으로 고친 시각(`ride.created_at`·`updated_at`, 밀리초).
+  final int createdAtMs;
+  final int updatedAtMs;
+
+  DateTime get createdAt => DateTime.fromMillisecondsSinceEpoch(createdAtMs);
+  DateTime get updatedAt => DateTime.fromMillisecondsSinceEpoch(updatedAtMs);
+
+  /// 가져온 기록의 출처(`ride.import_source`). 앱에서 남긴 기록은 null이다.
+  final String? importSource;
+  bool get imported => importSource != null;
+
+  /// 탄 역·내린 역에서 승하차했다(`ride.from_alighted`·`to_alighted`).
+  final bool fromAlighted;
+  final bool toAlighted;
+
+  /// 여기서 갈아탐으로 찍은 역 수(`ride.transfer_nodes`의 길이).
+  final int transferCount;
+
+  /// 이 기록이 지난 노선. 해석한 탑승 구간(`ride_leg_cache`, 직통으로 지난 노선까지)과 입력한 구간(`ride_leg`)의 노선이다.
+  /// 노선 거르기와 JR·JR 외 분류가 쓴다.
+  final Set<String> lineIds;
 
   /// 하루까지 아는 기록. 활동 캘린더는 이것만 찍는다.
   bool get onExactDay {
@@ -77,7 +106,35 @@ final class RideSummary {
         km10: km10,
         serviceId: serviceId,
         serviceName: service ?? serviceName,
+        createdAtMs: createdAtMs,
+        updatedAtMs: updatedAtMs,
+        importSource: importSource,
+        fromAlighted: fromAlighted,
+        toAlighted: toAlighted,
+        transferCount: transferCount,
+        lineIds: lineIds,
       );
+}
+
+/// 기록 하나가 닿은 역. 실시간 검색의 범위(탄 역·내린 역·구간 안의 역)가 쓴다.
+final class RideNodeIndex {
+  const RideNodeIndex({
+    required this.fromNode,
+    required this.toNode,
+    this.passed = const {},
+    this.alighted = const {},
+  });
+
+  /// 입력한 첫 구간의 탄 역과 끝 구간의 내린 역.
+  final String fromNode;
+  final String toNode;
+
+  /// 해석한 경로에서 지나간 역과 승하차한 역(`ride_node`). 해석하지 못한 기록은 비어 있다.
+  final Set<String> passed;
+  final Set<String> alighted;
+
+  /// 구간에 든 모든 역.
+  Set<String> get all => {fromNode, toNode, ...passed, ...alighted};
 }
 
 /// 판 하나의 변경 내역.
@@ -117,6 +174,7 @@ final class VisitSummary {
     this.dateInput,
     this.date,
     this.note,
+    this.tone,
   });
 
   final VisitId visitId;
@@ -127,6 +185,9 @@ final class VisitSummary {
   /// 계산된 날짜. 기준일보다 이르면 입력값이 있어도 없다 (DESIGN §4.6).
   final String? date;
   final String? note;
+
+  /// 환승역의 한 갈래만 가 본 방문. null이면 역 전체 방문이다.
+  final RailTone? tone;
 }
 
 /// 화면이 지켜보는 쿼리. 지도와 통계는 캐시 없이 여기서 계산한다 (ARCHITECTURE §0.2).
@@ -138,6 +199,11 @@ final class RecordQueries {
   Stream<List<RideSummary>> watchRides() => _db.customSelect(
         '''
         SELECT r.id, r.date_input, r.service_id, r.trip_id, c.date, c.km10, c.resolve_status, c.effective_hi,
+               r.created_at, r.updated_at, r.import_source, r.from_alighted, r.to_alighted,
+               json_array_length(r.transfer_nodes) AS transfer_count,
+               (SELECT group_concat(u.line_id, ',') FROM (
+                  SELECT k.line_id FROM ride_leg_cache k WHERE k.ride_id = r.id
+                  UNION SELECT g.line_id FROM ride_leg g WHERE g.ride_id = r.id) u) AS line_ids,
                first.line_label, first.from_label, last.to_label,
                coalesce(lc.line_id, first.line_id) AS line_id, first.from_node, last.to_node,
                coalesce((SELECT e.line_id FROM ride_leg_cache e WHERE e.ride_id = r.id ORDER BY e.seq DESC LIMIT 1),
@@ -178,6 +244,16 @@ final class RecordQueries {
                 serviceId: switch (row.readNullable<String>('service_id')) {
                   final id? => ServiceId(id),
                   null => null,
+                },
+                createdAtMs: row.read('created_at'),
+                updatedAtMs: row.read('updated_at'),
+                importSource: row.readNullable('import_source'),
+                fromAlighted: row.read<int>('from_alighted') != 0,
+                toAlighted: row.read<int>('to_alighted') != 0,
+                transferCount: row.readNullable<int>('transfer_count') ?? 0,
+                lineIds: switch (row.readNullable<String>('line_ids')) {
+                  final ids? when ids.isNotEmpty => ids.split(',').toSet(),
+                  _ => const <String>{},
                 },
               ),
           ]);
@@ -272,6 +348,77 @@ final class RecordQueries {
         readsFrom: {_db.rideNodeTable},
       ).watch().map((rows) => {for (final row in rows) row.read<String>('node')});
 
+  /// 그 노선을 지난 기록. 해석한 탑승 구간(`ride_leg_cache`, 직통으로 지난 노선까지)과 입력한 구간(`ride_leg`,
+  /// 해석하지 못한 기록)의 노선을 함께 본다. 노선 상세의 기록 목록과 노선 거르기가 쓴다.
+  Stream<Set<RideId>> watchRideIdsForLine(String lineId) => _db.customSelect(
+        'SELECT r.id FROM ride r WHERE r.deleted_at IS NULL AND ('
+        'EXISTS (SELECT 1 FROM ride_leg_cache k WHERE k.ride_id = r.id AND k.line_id = ?1) '
+        'OR EXISTS (SELECT 1 FROM ride_leg g WHERE g.ride_id = r.id AND g.line_id = ?1))',
+        variables: [d.Variable.withString(lineId)],
+        readsFrom: {_db.rideTable, _db.rideLegTable, _db.rideLegCacheTable},
+      ).watch().map((rows) => {for (final row in rows) RideId(row.read<String>('id'))});
+
+  /// [nodes](역 묶음이나 환승역의 노드)에 닿은 기록과 그 역할. 한 기록이 그 역들에서 한 번이라도 승하차했으면
+  /// [NodeRole.alighted], 지나가기만 했으면 [NodeRole.passed]다. 역 기준 기록 목록과 건수가 쓴다.
+  Stream<Map<RideId, NodeRole>> watchRideRolesForNodes(Set<String> nodes) {
+    if (nodes.isEmpty) return Stream.value(const {});
+    final list = nodes.toList()..sort();
+    final marks = List.filled(list.length, '?').join(', ');
+    return _db.customSelect(
+      "SELECT n.ride_id, max(n.role = 'alighted') AS alighted FROM ride_node n "
+      'JOIN ride r ON r.id = n.ride_id AND r.deleted_at IS NULL '
+      'WHERE n.node IN ($marks) GROUP BY n.ride_id',
+      variables: [for (final node in list) d.Variable.withString(node)],
+      readsFrom: {_db.rideNodeTable, _db.rideTable},
+    ).watch().map((rows) => {
+          for (final row in rows)
+            RideId(row.read<String>('ride_id')): row.read<int>('alighted') != 0 ? NodeRole.alighted : NodeRole.passed,
+        });
+  }
+
+  /// 살아 있는 모든 기록의 역. 실시간 검색이 한 번 읽어 역 → 기록 찾아보기 표를 만든다.
+  Stream<Map<RideId, RideNodeIndex>> watchAllRideNodes() => _db.customSelect(
+        '''
+        SELECT r.id AS ride_id, 'from' AS role, g.from_node AS node FROM ride r
+        JOIN ride_leg g ON g.ride_id = r.id AND g.seq = (SELECT min(seq) FROM ride_leg WHERE ride_id = r.id)
+        WHERE r.deleted_at IS NULL
+        UNION ALL
+        SELECT r.id, 'to', g.to_node FROM ride r
+        JOIN ride_leg g ON g.ride_id = r.id AND g.seq = (SELECT max(seq) FROM ride_leg WHERE ride_id = r.id)
+        WHERE r.deleted_at IS NULL
+        UNION ALL
+        SELECT n.ride_id, n.role, n.node FROM ride_node n
+        JOIN ride r ON r.id = n.ride_id AND r.deleted_at IS NULL
+        ''',
+        readsFrom: {_db.rideTable, _db.rideLegTable, _db.rideNodeTable},
+      ).watch().map((rows) {
+        final from = <String, String>{}, to = <String, String>{};
+        final passed = <String, Set<String>>{}, alighted = <String, Set<String>>{};
+        for (final row in rows) {
+          final id = row.read<String>('ride_id');
+          final node = row.read<String>('node');
+          switch (row.read<String>('role')) {
+            case 'from':
+              from[id] = node;
+            case 'to':
+              to[id] = node;
+            case 'alighted':
+              (alighted[id] ??= {}).add(node);
+            default:
+              (passed[id] ??= {}).add(node);
+          }
+        }
+        return {
+          for (final MapEntry(key: id, value: start) in from.entries)
+            RideId(id): RideNodeIndex(
+              fromNode: start,
+              toNode: to[id] ?? start,
+              passed: passed[id] ?? const {},
+              alighted: alighted[id] ?? const {},
+            ),
+        };
+      });
+
   /// 여정 목록. 최근에 탄 것이 먼저다. 기록이 없는 여정은 뺀다.
   Stream<List<TripSummary>> watchTrips() => _db.customSelect(
         'SELECT t.id, t.title, count(r.id) AS rides, coalesce(sum(c.km10), 0) AS km10, '
@@ -304,7 +451,7 @@ final class RecordQueries {
 
   /// 역 방문 목록. 최근 것이 먼저다.
   Stream<List<VisitSummary>> watchVisits() => _db.customSelect(
-        'SELECT v.id, v.node_id, v.node_label, v.date_input, v.note, c.date FROM visit v '
+        'SELECT v.id, v.node_id, v.node_label, v.date_input, v.note, v.tone, c.date FROM visit v '
         'LEFT JOIN visit_cache c ON c.visit_id = v.id '
         'WHERE v.deleted_at IS NULL ORDER BY v.created_at DESC',
         readsFrom: {_db.visitTable, _db.visitCacheTable},
@@ -317,6 +464,7 @@ final class RecordQueries {
                 dateInput: row.readNullable('date_input'),
                 date: row.readNullable('date'),
                 note: row.readNullable('note'),
+                tone: RailTone.parse(row.readNullable<String>('tone')),
               ),
           ]);
 

@@ -392,12 +392,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         ? const StationMarks()
         : solo == null
             ? marks
-            : StationMarks(
-                stepped: marks.stepped.intersection(solo.groups),
-                passed: marks.passed.intersection(solo.groups),
-                steppedNodes: marks.steppedNodes.intersection(solo.nodes),
-                passedNodes: marks.passedNodes.intersection(solo.nodes),
-              );
+            : marks.within(groups: solo.groups, nodes: solo.nodes);
     // 점의 색은 그 점에 닿는 탄 선의 갈래를 따른다(JR 녹색·그 밖 파랑·둘 다 반반, DESIGN §5.3·§7.2)
     final filters = markFilters(
       stationPaints(

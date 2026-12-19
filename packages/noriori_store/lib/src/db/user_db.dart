@@ -7,7 +7,8 @@ part 'user_db.g.dart';
 /// 앱이 아는 `user.sqlite` 스키마 버전.
 ///
 /// 2(2026-12-04): 외래 키 2개(`ride_leg.ride_id`, `ride.trip_id`)를 선언하고 쓰지 않던 `photo` 표를 뺐다.
-const userSchemaVersion = 2;
+/// 3(2026-12-19): 방문에 갈래 칸(`visit.tone`)을 더했다. 옛 방문은 NULL(역 전체 방문)이다.
+const userSchemaVersion = 3;
 
 /// 한 버전을 올리는 단계. 원본 테이블만 다룬다. 캐시는 마이그레이션하지 않고 다시 만든다.
 ///
@@ -16,7 +17,11 @@ const userSchemaVersion = 2;
 typedef SchemaStep = Future<void> Function(UserDb db, Migrator migrator);
 
 /// `from`에서 `from + 1`로 올리는 단계들.
-const Map<int, SchemaStep> schemaSteps = {1: _declareForeignKeys};
+const Map<int, SchemaStep> schemaSteps = {1: _declareForeignKeys, 2: _addVisitTone};
+
+/// 2 → 3. 방문에 갈래 칸을 더한다. 있는 행은 NULL(역 전체 방문)로 남는다.
+/// 열 정의를 새로 만든 DB(드리프트)와 같은 글자로 적어 올린 DB와 새 DB의 표 꼴이 같다.
+Future<void> _addVisitTone(UserDb db, Migrator migrator) => db.customStatement('ALTER TABLE "visit" ADD COLUMN "tone" TEXT NULL');
 
 /// 1 → 2. 외래 키는 있는 표에 덧붙일 수 없어 `ride`와 `ride_leg`를 다시 만든다.
 ///

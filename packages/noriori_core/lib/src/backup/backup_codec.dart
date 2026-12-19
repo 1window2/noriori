@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../date/date_rules.dart';
 import '../ids.dart';
+import '../network/rail_tone.dart';
 import '../records/record.dart';
 import '../records/retention.dart';
 import 'backup_envelope.dart';
@@ -56,11 +57,15 @@ final class BackupContents {
 typedef BackupStep = Map<String, Object?> Function(Map<String, Object?> tables);
 
 /// 스키마를 올릴 때 마이그레이션과 함께 추가한다. 나간 파일은 고칠 수 없다.
-const Map<int, BackupStep> backupSteps = {1: _withoutPhoto};
+const Map<int, BackupStep> backupSteps = {1: _withoutPhoto, 2: _withVisitTone};
 
 /// 1 → 2. 쓰지 않던 `photo` 표를 뺀다. 외래 키는 파일의 꼴을 바꾸지 않는다: 구간은 기록 안에 들어 있고,
 /// 없는 여정을 가리키는 기록은 저장이 지금 DB를 보고 묶음을 푼다(파일만 보고는 알 수 없다).
 Map<String, Object?> _withoutPhoto(Map<String, Object?> tables) => {...tables}..remove('photo');
+
+/// 2 → 3. 방문에 `tone`(갈래) 칸이 생겼다. 옛 파일의 방문에는 이 칸이 없고, 읽을 때 null(역 전체 방문)이다.
+/// 표의 꼴은 그대로라 바꿀 것이 없다.
+Map<String, Object?> _withVisitTone(Map<String, Object?> tables) => tables;
 
 /// 백업 파일 하나. 형식은 첫 공개 뒤에 고칠 수 없으므로 열 이름을 DB 열과 같게 둔다.
 final class BackupFile {
@@ -332,6 +337,7 @@ Map<String, Object?> _visitToJson(Visit visit) => {
       'node_explicit': visit.nodeExplicit,
       'date_input': visit.dateInput,
       'note': visit.note,
+      'tone': visit.tone?.code,
     };
 
 Visit _visitFromJson(Map<String, Object?> json) => Visit(
@@ -345,7 +351,11 @@ Visit _visitFromJson(Map<String, Object?> json) => Visit(
       deviceId: json['device_id']! as String,
       dateInput: fileDate(json['date_input'] as String?),
       note: json['note'] as String?,
+      tone: _tone(json['tone']),
     );
+
+/// 방문의 갈래. 칸이 없는 옛 파일은 null이다. 모르는 값은 행을 버리지 않고 역 전체 방문으로 읽는다.
+RailTone? _tone(Object? value) => value is String ? RailTone.parse(value) : null;
 
 /// 시각 도장의 상한(9999-12-31, 밀리초). 병합은 도장이 큰 쪽이 이기고 수정은 도장에 1을 더한다.
 /// 음수나 터무니없이 큰 값이 든 파일은 우리 앱이 쓴 것이 아니다(보안 점검 2026-12-03)
