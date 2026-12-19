@@ -18,6 +18,7 @@ def url_of(rel):
     if rel.startswith('stationdb/'):return SD
     if rel.startswith('osm/'):return 'https://overpass-api.de/api/interpreter'
     if rel.startswith('n03/'):return 'https://nlftp.mlit.go.jp/ksj/gml/data/N03/N03-2025/'+os.path.basename(rel)
+    if rel.startswith('naturalearth/'):return 'https://naciscdn.org/naturalearth/10m/physical/'+os.path.basename(rel)
     if rel.startswith('glyphs/'):return 'https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/'+os.path.basename(rel)
     if rel.startswith('n02/') or rel.startswith('n05/'):
         y=os.path.basename(rel).split('_')[0]

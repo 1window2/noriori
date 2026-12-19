@@ -740,6 +740,7 @@ class _Translations$sources$en implements Translations$sources$ko {
 	@override late final _Translations$sources$n02$en n02 = _Translations$sources$n02$en._(_root);
 	@override late final _Translations$sources$n05$en n05 = _Translations$sources$n05$en._(_root);
 	@override late final _Translations$sources$n03$en n03 = _Translations$sources$n03$en._(_root);
+	@override late final _Translations$sources$naturalEarth$en naturalEarth = _Translations$sources$naturalEarth$en._(_root);
 	@override late final _Translations$sources$gsi$en gsi = _Translations$sources$gsi$en._(_root);
 	@override late final _Translations$sources$stationDatabase$en stationDatabase = _Translations$sources$stationDatabase$en._(_root);
 	@override late final _Translations$sources$wikipedia$en wikipedia = _Translations$sources$wikipedia$en._(_root);
@@ -1333,8 +1334,20 @@ class _Translations$sources$n03$en implements Translations$sources$n03$ko {
 
 	// Translations
 	@override String get name => 'National Land Numerical Information: Administrative Zones (N03)';
-	@override String get use => 'Outline of Japan, prefecture borders, and per-prefecture distance of sections crossing them';
+	@override String get use => 'Outline of Japan, prefecture borders, per-prefecture distance of sections crossing them, and the shape of some islands in the background';
 	@override String get terms => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。';
+}
+
+// Path: sources.naturalEarth
+class _Translations$sources$naturalEarth$en implements Translations$sources$naturalEarth$ko {
+	_Translations$sources$naturalEarth$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get name => 'Natural Earth';
+	@override String get use => 'Shape of neighbouring land outside Japan (background)';
+	@override String get terms => 'Public domain. Made with Natural Earth';
 }
 
 // Path: sources.gsi
@@ -1963,8 +1976,11 @@ extension on TranslationsEn {
 			'sources.n05.use' => 'Track geometry of closed sections missing from N02 and OpenStreetMap',
 			'sources.n05.terms' => 'MLIT. 国土数値情報 terms of use (non-commercial). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => 'National Land Numerical Information: Administrative Zones (N03)',
-			'sources.n03.use' => 'Outline of Japan, prefecture borders, and per-prefecture distance of sections crossing them',
+			'sources.n03.use' => 'Outline of Japan, prefecture borders, per-prefecture distance of sections crossing them, and the shape of some islands in the background',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
+			'sources.naturalEarth.name' => 'Natural Earth',
+			'sources.naturalEarth.use' => 'Shape of neighbouring land outside Japan (background)',
+			'sources.naturalEarth.terms' => 'Public domain. Made with Natural Earth',
 			'sources.gsi.name' => 'GSI Vector Tiles and Optimised Vector Tiles (Geospatial Information Authority of Japan)',
 			'sources.gsi.use' => 'Track shapes of current sections, part of the track shapes around Tabata',
 			'sources.gsi.terms' => 'GSI Content Terms of Use (Public Data License 1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成',
@@ -1974,11 +1990,11 @@ extension on TranslationsEn {
 			'sources.wikipedia.name' => 'Japanese Wikipedia',
 			'sources.wikipedia.use' => 'Line diagrams, connections, closure history, Japanese readings',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
+			_ => null,
+		} ?? switch (path) {
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => 'English names, some station coordinates',
 			'sources.wikidata.terms' => 'CC0 1.0',
-			_ => null,
-		} ?? switch (path) {
 			'sources.namuwiki.name' => 'Namuwiki',
 			'sources.namuwiki.use' => 'Korean title spellings. Article text is not used',
 			'sources.namuwiki.terms' => 'Site license CC BY-NC-SA 2.0 KR',

@@ -609,8 +609,13 @@
     },
     "n03": {
       "name": "National Land Numerical Information: Administrative Zones (N03)",
-      "use": "Outline of Japan, prefecture borders, and per-prefecture distance of sections crossing them",
+      "use": "Outline of Japan, prefecture borders, per-prefecture distance of sections crossing them, and the shape of some islands in the background",
       "terms": "「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。"
+    },
+    "naturalEarth": {
+      "name": "Natural Earth",
+      "use": "Shape of neighbouring land outside Japan (background)",
+      "terms": "Public domain. Made with Natural Earth"
     },
     "gsi": {
       "name": "GSI Vector Tiles and Optimised Vector Tiles (Geospatial Information Authority of Japan)",

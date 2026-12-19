@@ -649,9 +649,13 @@ if os.path.exists(bb):os.remove(bb)
 subprocess.run([sys.executable,'-I',os.path.join(os.path.dirname(os.path.abspath(__file__)),'base_exclude.py'),'--check'],check=True)
 # outside는 일반 지도(도로·건물)의 가림막이다. 일본 육지를 넓힌 구멍 밖 온 세계를 바다 색으로 덮는다 (tools/gen_base_outside.py, DESIGN §7.2).
 # 세계 면이라 z10까지 타일이 많아 이 단계가 2분쯤 걸린다. 같은 타일은 PMTiles가 한 번만 담아 파일은 거의 늘지 않는다
-BASE_LAYERS=('land.geojson','border.geojson','pref.geojson','outside.geojson')
+# foreign은 일본 밖 땅(Natural Earth 10m, Public Domain)과 실효 지배 밖이라 land에서 뺀 섬(N03)이다. 이름·국경 없는 흐린 땅 색 한 층 (tools/gen_base_foreign.py).
+# 두 파일의 속성은 지문뿐이라 타일에 넣지 않는다(-x)
+from base_exclude import FOREIGN_META
+BASE_LAYERS=('land.geojson','border.geojson','pref.geojson','outside.geojson','foreign.geojson')
 for x in BASE_LAYERS:shutil.copy(os.path.join(BASE,x),os.path.join(BUILD,x))
-subprocess.run(['tippecanoe','-q','-o','base.pmtiles','-Z3','-z10','--no-feature-limit','--no-tile-size-limit','--no-tiny-polygon-reduction','-n','noriori base','-A','「国土数値情報（行政区域データ）」（国土交通省）を加工','-x','land_sha256',*[a for x in BASE_LAYERS for a in ('-L',f'{x[:-8]}:{x}')]],cwd=BUILD,check=True,env=dict(os.environ,TIPPECANOE_MAX_THREADS='1'))
+BASE_ATTR='「国土数値情報（行政区域データ）」（国土交通省）を加工／Natural Earth (Public Domain)'
+subprocess.run(['tippecanoe','-q','-o','base.pmtiles','-Z3','-z10','--no-feature-limit','--no-tile-size-limit','--no-tiny-polygon-reduction','-n','noriori base','-A',BASE_ATTR,*[a for k in FOREIGN_META for a in ('-x',k)],*[a for x in BASE_LAYERS for a in ('-L',f'{x[:-8]}:{x}')]],cwd=BUILD,check=True,env=dict(os.environ,TIPPECANOE_MAX_THREADS='1'))
 for x in BASE_LAYERS:os.remove(os.path.join(BUILD,x))
 for x in os.listdir(BUILD):
     if x.startswith('glyph-') and x.endswith('.pbf'):os.remove(os.path.join(BUILD,x))

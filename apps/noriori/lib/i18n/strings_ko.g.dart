@@ -1582,6 +1582,7 @@ class Translations$sources$ko {
 	late final Translations$sources$n02$ko n02 = Translations$sources$n02$ko._(_root);
 	late final Translations$sources$n05$ko n05 = Translations$sources$n05$ko._(_root);
 	late final Translations$sources$n03$ko n03 = Translations$sources$n03$ko._(_root);
+	late final Translations$sources$naturalEarth$ko naturalEarth = Translations$sources$naturalEarth$ko._(_root);
 	late final Translations$sources$gsi$ko gsi = Translations$sources$gsi$ko._(_root);
 	late final Translations$sources$stationDatabase$ko stationDatabase = Translations$sources$stationDatabase$ko._(_root);
 	late final Translations$sources$wikipedia$ko wikipedia = Translations$sources$wikipedia$ko._(_root);
@@ -2689,11 +2690,29 @@ class Translations$sources$n03$ko {
 	/// ko: '국토수치정보 행정구역 (N03)'
 	String get name => '국토수치정보 행정구역 (N03)';
 
-	/// ko: '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리'
-	String get use => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리';
+	/// ko: '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리, 배경 일부 섬의 모양'
+	String get use => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리, 배경 일부 섬의 모양';
 
 	/// ko: '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。'
 	String get terms => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。';
+}
+
+// Path: sources.naturalEarth
+class Translations$sources$naturalEarth$ko {
+	Translations$sources$naturalEarth$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: 'Natural Earth'
+	String get name => 'Natural Earth';
+
+	/// ko: '일본 밖 주변 땅의 모양 (배경)'
+	String get use => '일본 밖 주변 땅의 모양 (배경)';
+
+	/// ko: 'Public Domain. Made with Natural Earth'
+	String get terms => 'Public Domain. Made with Natural Earth';
 }
 
 // Path: sources.gsi
@@ -3382,8 +3401,11 @@ extension on Translations {
 			'sources.n05.use' => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양',
 			'sources.n05.terms' => '국토교통성. 国土数値情報 이용 조건 (비상업). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => '국토수치정보 행정구역 (N03)',
-			'sources.n03.use' => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리',
+			'sources.n03.use' => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리, 배경 일부 섬의 모양',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
+			'sources.naturalEarth.name' => 'Natural Earth',
+			'sources.naturalEarth.use' => '일본 밖 주변 땅의 모양 (배경)',
+			'sources.naturalEarth.terms' => 'Public Domain. Made with Natural Earth',
 			'sources.gsi.name' => '国土地理院 ベクトルタイル・最適化ベクトルタイル',
 			'sources.gsi.use' => '현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부',
 			'sources.gsi.terms' => '国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成',
@@ -3393,11 +3415,11 @@ extension on Translations {
 			'sources.wikipedia.name' => '일본어 위키백과',
 			'sources.wikipedia.use' => '노선도, 연결, 폐선 이력, 일본어 읽는 법',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
+			_ => null,
+		} ?? switch (path) {
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => '영어 이름, 일부 역 좌표',
 			'sources.wikidata.terms' => 'CC0 1.0',
-			_ => null,
-		} ?? switch (path) {
 			'sources.namuwiki.name' => '나무위키',
 			'sources.namuwiki.use' => '한국어 표제어 표기. 본문은 쓰지 않음',
 			'sources.namuwiki.terms' => '사이트 라이선스 CC BY-NC-SA 2.0 KR',

@@ -46,6 +46,7 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     required this.mapRoadMajor,
     required this.mapRoadExpress,
     required this.mapRoadCasing,
+    required this.mapForeignLand,
   });
 
   static const light = AppTokens(
@@ -78,6 +79,7 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     mapRoadMajor: Color(0xFFF2E7CF),
     mapRoadExpress: Color(0xFFE5D2AA),
     mapRoadCasing: Color(0xFFDDD4C3),
+    mapForeignLand: Color(0xFFDCE3E2),
   );
 
   static const dark = AppTokens(
@@ -110,6 +112,7 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     mapRoadMajor: Color(0xFF2C333F),
     mapRoadExpress: Color(0xFF384150),
     mapRoadCasing: Color(0xFF1A1E25),
+    mapForeignLand: Color(0xFF162632),
   );
 
   final Color land;
@@ -173,6 +176,10 @@ final class AppTokens extends ThemeExtension<AppTokens> {
 
   /// 고속도로·간선 도로의 테두리.
   final Color mapRoadCasing;
+
+  /// 일본 밖 땅(주변국, 실효 지배 밖 섬 포함) (DESIGN §7.2). 이름·국경선 없이 바다 쪽으로 기운 흐린 땅 색이다.
+  /// 일본 땅([land])보다 바다([water])에 가까워 일본이 늘 먼저 보이고, 바다와는 해안선을 알아볼 만큼만 다르다
+  final Color mapForeignLand;
 
   @override
   AppTokens copyWith() => this;

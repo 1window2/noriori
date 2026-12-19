@@ -720,6 +720,7 @@ class _Translations$sources$ja implements Translations$sources$ko {
 	@override late final _Translations$sources$n02$ja n02 = _Translations$sources$n02$ja._(_root);
 	@override late final _Translations$sources$n05$ja n05 = _Translations$sources$n05$ja._(_root);
 	@override late final _Translations$sources$n03$ja n03 = _Translations$sources$n03$ja._(_root);
+	@override late final _Translations$sources$naturalEarth$ja naturalEarth = _Translations$sources$naturalEarth$ja._(_root);
 	@override late final _Translations$sources$gsi$ja gsi = _Translations$sources$gsi$ja._(_root);
 	@override late final _Translations$sources$stationDatabase$ja stationDatabase = _Translations$sources$stationDatabase$ja._(_root);
 	@override late final _Translations$sources$wikipedia$ja wikipedia = _Translations$sources$wikipedia$ja._(_root);
@@ -1301,8 +1302,20 @@ class _Translations$sources$n03$ja implements Translations$sources$n03$ko {
 
 	// Translations
 	@override String get name => '国土数値情報 行政区域データ (N03)';
-	@override String get use => '日本の輪郭と都道府県境、県境をまたぐ区間の都道府県別キロ';
+	@override String get use => '日本の輪郭と都道府県境、県境をまたぐ区間の都道府県別キロ、背景の一部の島の形';
 	@override String get terms => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。';
+}
+
+// Path: sources.naturalEarth
+class _Translations$sources$naturalEarth$ja implements Translations$sources$naturalEarth$ko {
+	_Translations$sources$naturalEarth$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get name => 'Natural Earth';
+	@override String get use => '日本の外の周辺の陸地の形（背景）';
+	@override String get terms => 'パブリックドメイン。Made with Natural Earth';
 }
 
 // Path: sources.gsi
@@ -1931,8 +1944,11 @@ extension on TranslationsJa {
 			'sources.n05.use' => 'N02とOpenStreetMapにない廃止区間の線路形状',
 			'sources.n05.terms' => '国土交通省。国土数値情報の利用条件（非商用）。「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => '国土数値情報 行政区域データ (N03)',
-			'sources.n03.use' => '日本の輪郭と都道府県境、県境をまたぐ区間の都道府県別キロ',
+			'sources.n03.use' => '日本の輪郭と都道府県境、県境をまたぐ区間の都道府県別キロ、背景の一部の島の形',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
+			'sources.naturalEarth.name' => 'Natural Earth',
+			'sources.naturalEarth.use' => '日本の外の周辺の陸地の形（背景）',
+			'sources.naturalEarth.terms' => 'パブリックドメイン。Made with Natural Earth',
 			'sources.gsi.name' => '国土地理院 ベクトルタイル・最適化ベクトルタイル',
 			'sources.gsi.use' => '現行区間の線路形状、田端信号場付近の線路形状の一部',
 			'sources.gsi.terms' => '国土地理院コンテンツ利用規約（公共データ利用規約 第1.0版、PDL1.0）。出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成',
@@ -1942,11 +1958,11 @@ extension on TranslationsJa {
 			'sources.wikipedia.name' => '日本語版ウィキペディア',
 			'sources.wikipedia.use' => '路線図、接続、廃線履歴、読み',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
+			_ => null,
+		} ?? switch (path) {
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => '英語名、一部の駅座標',
 			'sources.wikidata.terms' => 'CC0 1.0',
-			_ => null,
-		} ?? switch (path) {
 			'sources.namuwiki.name' => 'ナムウィキ',
 			'sources.namuwiki.use' => '韓国語の見出し表記。本文は不使用',
 			'sources.namuwiki.terms' => 'サイトライセンス CC BY-NC-SA 2.0 KR',
