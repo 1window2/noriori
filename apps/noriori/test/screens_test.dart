@@ -424,9 +424,10 @@ void main() {
         [networkProvider.overrideWithValue(network)],
       ),
     );
-    expect(find.text('0.8? km'), findsOneWidget);
-    expect(find.text('1.2 km'), findsOneWidget);
-    expect(find.text('0.8 km'), findsNothing);
+    // 거리는 둘째 줄(노선 · 거리 · 날짜)에 든다 (안 B)
+    expect(find.textContaining('시험선 · 0.8? km · '), findsOneWidget);
+    expect(find.textContaining('시험선 · 1.2 km · '), findsOneWidget);
+    expect(find.textContaining('0.8 km'), findsNothing);
   });
 
   testWidgets('통계는 탄 만큼 보여 주고 표시는 내림이다', (tester) async {
@@ -720,7 +721,7 @@ void main() {
       ]),
     );
     await tester.pumpAndSettle();
-    expect(find.text('가 → 나'), findsOneWidget);
+    expect(find.textContaining('가 → '), findsOneWidget);
     expect(find.textContaining('확인 필요'), findsOneWidget);
     expect(find.textContaining('날짜 모름'), findsOneWidget);
   });
@@ -750,10 +751,10 @@ void main() {
       ]),
     );
     await tester.pumpAndSettle();
-    await tester.longPress(find.text('가 → 나'));
+    await tester.longPress(find.textContaining('가 → '));
     await tester.pumpAndSettle();
     expect(find.text('1건 선택'), findsOneWidget);
-    await tester.tap(find.text('다 → 라'));
+    await tester.tap(find.textContaining('다 → '));
     await tester.pumpAndSettle();
     expect(find.text('2건 선택'), findsOneWidget);
     expect(find.text('삭제'), findsOneWidget);

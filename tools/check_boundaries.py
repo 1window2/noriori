@@ -85,6 +85,7 @@ CMP={
  'packages/noriori_core/lib/src/network/display_rules.dart':(49,'화면 날과 연결 끝의 앞뒤(끝났는가·아직 없는가), 토막 가운데 가장 늦게 끝난 것 고르기와 그 정렬, 범위 끝 안에서 시작한 다른 종류 연결(_oneOnDay), 엇갈린 토막(_onePerLine), 운행 토막(하루 원문)과의 겹침, 순번·km·등급 정렬'),
  'packages/noriori_core/lib/src/network/line_stitch.dart':(13,'해 글자(개업·폐지 해)끼리의 앞뒤와 가장 이른·늦은 해, 구간이 속한 끝 날 가운데 늦은 것, 새 선로가 생긴 날'),
  'packages/noriori_core/lib/src/network/line_diagram.dart':(1,'뒤 노선 안내: 넘긴 구간이 가장 긴 노선 고르기(거리 정렬)'),
+ 'packages/noriori_core/lib/src/network/map_tone.dart':(1,'환승역 대표 승강장 노드의 노드 ID 사전순 정렬'),
  'packages/noriori_core/lib/src/network/network.dart':(15,'정렬(본선 먼저, 노드 쌍, 노선 순서·ID) 4, 가장 늦은 끝 고르기 3, 기간의 처음·끝 행 고르기(attrAtEnd) 4, 열린 끝인지 1, 비시즌 행이 만들어진 범위의 끝과의 앞뒤 2, 단위마다 가장 늦게 시작한 소속 행(latestOwners) 1'),
  'packages/noriori_core/lib/src/network/network_news.dart':(6,'소식 정렬 3, 이어지는 영업 기간 잇기(범위 끝을 상한·하한 쌍으로 듦) 2, 오늘까지의 소식만 1'),
  'packages/noriori_core/lib/src/network/ride_interpreter.dart':(4,'유효 날짜 범위의 끝(가장 이른 끝 고르기) 3, 가장 늦은 끝 1'),

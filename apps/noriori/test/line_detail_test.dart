@@ -1453,7 +1453,9 @@ void main() {
       await settle(tester);
       final diagram = container.read(lineDiagramProvider(lineId)).value!;
       expect(diagram.routes.first.sections.take(4).every((s) => s.ridden), isTrue);
-      await tester.tap(find.byType(InkWell).at(2 + 1));
+      // 기록이 있으면 머리에 「이 노선의 기록 · n건」 줄이 하나 더 있다
+      expect(find.text('이 노선의 기록 · 1건'), findsOneWidget);
+      await tester.tap(find.byType(InkWell).at(2 + 1 + 1));
       await settle(tester);
       final after = (await tester.runAsync(rig.rides))!;
       final live = [for (final r in after) if (!r.isDeleted) r];

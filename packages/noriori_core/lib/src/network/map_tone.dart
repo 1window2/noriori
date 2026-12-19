@@ -1,11 +1,11 @@
+import '../date/date_span.dart';
 import '../date/period.dart';
 import 'network.dart';
 import 'network_data.dart';
+import 'rail_tone.dart';
 import 'station_state.dart';
 
-/// 지도에서 탄 선과 점을 칠하는 갈래 (DESIGN §7.1·§7.2). 사업자 분류(§2.5)가 `jr`인 회사(JR 6사와 国鉄)는 녹색,
-/// 그 밖의 회사는 파랑이다. 지금 달리지 않는 구간은 회사와 상관없이 빨강이라 이 갈래에 들지 않는다.
-enum RailTone { jr, other }
+export 'rail_tone.dart';
 
 /// 지도가 갈래를 가리는 날. 지금 지도는 오늘, 옛 철도망(타임 슬라이더)은 그해의 마지막 날이다.
 /// 해 안에 3섹으로 넘어간 구간은 그해부터 넘겨받은 회사의 색이다.
@@ -38,6 +38,9 @@ final class _ToneIndex {
     for (final operator in network.data.operators) {
       jr[operator.id] = operator.category == 'jr';
     }
+    for (final attr in network.data.attrs) {
+      (byLine[attr.lineId] ??= []).add(attr);
+    }
   }
 
   static final _cache = Expando<_ToneIndex>();
@@ -47,6 +50,7 @@ final class _ToneIndex {
   final Map<int, NetEdge> byN = {};
   final Map<String, List<NetEdge>> at = {};
   final Map<String, bool> jr = {};
+  final Map<String, List<NetAttr>> byLine = {};
 
   RailTone tone(String operatorId) => (jr[operatorId] ?? false) ? RailTone.jr : RailTone.other;
 }
@@ -100,6 +104,30 @@ RailTone edgeTone(Network network, String edgeId, {required String day, Set<Stri
   }
   if (hit.length == 1) return hit.single;
   return RailTone.jr;
+}
+
+/// 그날 노선을 맡은 회사의 갈래 (기록 목록의 JR·JR 외 거르기, DESIGN §8.2). 오이토선처럼 둘일 수 있다.
+/// 그날 맡은 회사가 없거나 날짜를 모르면 마지막 회사의 갈래 하나다. 판에 없는 노선은 비어 있다.
+Set<RailTone> lineTones(Network network, String lineId, {DateSpan? date}) {
+  final index = _ToneIndex.of(network);
+  final rows = index.byLine[lineId] ?? const <NetAttr>[];
+  if (rows.isEmpty) return const {};
+  final running = {
+    for (final attr in rows)
+      if (stateOfPeriod(date, attr.period) == PeriodState.yes) index.tone(attr.operatorId),
+  };
+  if (running.isNotEmpty) return running;
+  final last = Network.attrAtEnd(rows, latest: true);
+  return {if (last != null) index.tone(last.operatorId)};
+}
+
+/// 기록 줄 끝 역 점의 갈래 (DESIGN §8.0). 그 끝 노선을 그날 맡은 회사의 갈래이고, 둘이면(같은 선로를 함께 쓰는 노선)
+/// 지도처럼 JR이 먼저다([edgeTone]). 노선을 모르거나 판에 없으면 null이다.
+RailTone? lineEndTone(Network network, String? lineId, {DateSpan? date}) {
+  if (lineId == null) return null;
+  final tones = lineTones(network, lineId, date: date);
+  if (tones.isEmpty) return null;
+  return tones.contains(RailTone.jr) ? RailTone.jr : RailTone.other;
 }
 
 /// 칠할 탄 구간을 갈래로 나눈다. [riddenLines]는 구간 번호 → 그 구간을 지난 기록의 노선이다.
@@ -175,8 +203,11 @@ final class StationPaints {
 /// 점의 색은 그 점에 닿는 탄 선의 갈래를 따른다 (DESIGN §5.3·§7.2).
 ///
 /// 1. 지금 달리는 탄 선이 닿으면 그 갈래(둘이면 반반). 반쪽마다 그 갈래 노드에서 내렸거나 방문했으면 꽉 찬 반쪽이다.
+///    탄 선이 닿지 않는 노드의 역 전체 방문은 그 노드에 서는 갈래의 반쪽을, 갈래를 고른 방문(`visit.tone`)은
+///    그 갈래의 반쪽을 더한다. 타지 않은 갈래라도 더해 반반이 된다.
 /// 2. 폐선만 닿으면 빨강([MarkPaint.closedOnly]). 점 자체가 폐역이면 화면이 갈래와 상관없이 빨강으로 칠한다.
-/// 3. 탄 선이 하나도 닿지 않으면(역 방문만) 그날 그 역에 서는 분모 안 노선의 갈래다.
+/// 3. 탄 선이 하나도 닿지 않으면(역 방문만) 역 전체 방문은 그날 그 역에 서는 분모 안 노선의 갈래 모두,
+///    갈래를 고른 방문만 있으면 고른 갈래만이다.
 ///
 /// [edges]는 지도에 칠한 탄 구간이다. [hubOf]는 승강장 노드 → 환승역(`station_platform.hub_id`)이다.
 StationPaints stationPaints(
@@ -190,37 +221,66 @@ StationPaints stationPaints(
   final data = network.data;
 
   MarkPaint paint(Iterable<String> nodes, StationMark state, {bool single = false}) {
-    // 갈래 → 그 갈래로 밟은 노드가 있는가
+    // 갈래 → 그 갈래 반쪽이 꽉 찼는가
     final ridden = <RailTone, bool>{};
     var closedHit = false;
-    final quiet = <String>[];
+    // 탄 선이 닿지 않는데 승하차·역 전체 방문으로 밟은 노드. [quietClosed]는 폐선만 닿는 노드다
+    final quiet = <String>[], quietClosed = <String>[];
+    // 갈래를 고른 방문(`visit.tone`)의 갈래
+    final toned = <RailTone>{};
     for (final node in nodes) {
       final tones = <RailTone>{};
+      var closedHere = false;
       for (final edge in index.at[node] ?? const <NetEdge>[]) {
         if (edges.of(edge.n) case final tone?) {
           tones.add(tone);
         } else if (edges.closed.contains(edge.n)) {
-          closedHit = true;
+          closedHere = true;
         }
       }
-      final stepped = marks.steppedNodes.contains(node);
+      closedHit = closedHit || closedHere;
+      // 갈래를 고른 방문만 있는 노드는 닿는 탄 선의 반쪽을 채우지 않는다. 반쪽은 방문의 갈래만 채운다
+      final whole = marks.steppedNodes.contains(node) && !marks.tonedOnlyNodes.contains(node);
       for (final tone in tones) {
-        ridden[tone] = (ridden[tone] ?? false) || stepped;
+        ridden[tone] = (ridden[tone] ?? false) || whole;
       }
-      if (tones.isEmpty && stepped) quiet.add(node);
+      if (tones.isEmpty && whole) (closedHere ? quietClosed : quiet).add(node);
+      toned.addAll(marks.visitTones[node] ?? const <RailTone>{});
     }
     if (ridden.isEmpty) {
-      if (closedHit) return MarkPaint(state);
-      final serving = {for (final node in nodes) ...servingTones(network, node, day: day)};
-      for (final tone in serving.isEmpty ? const {RailTone.other} : serving) {
-        ridden[tone] = state == StationMark.stepped;
+      if (toned.isNotEmpty && quiet.isEmpty && quietClosed.isEmpty) {
+        // 갈래를 고른 방문만 있다. 고른 갈래만 칠한다
+        for (final tone in toned) {
+          ridden[tone] = true;
+        }
+      } else {
+        if (closedHit && toned.isEmpty) return MarkPaint(state);
+        // 역 전체 방문은 그날 그 역에 서는 갈래를 모두 칠한다
+        final serving = {for (final node in nodes) ...servingTones(network, node, day: day)};
+        for (final tone in serving.isEmpty ? const {RailTone.other} : serving) {
+          ridden[tone] = state == StationMark.stepped;
+        }
+        for (final tone in toned) {
+          ridden[tone] = true;
+        }
       }
     } else {
-      // 탄 선이 닿지 않는 노드를 방문했으면 그 노드에 서는 갈래의 반쪽이 꽉 찬다
+      // 탄 선이 닿지 않는 노드를 역 전체로 방문했으면 그 노드에 서는 갈래의 반쪽이 꽉 찬다.
+      // 그 갈래를 타지 않았어도 반쪽을 더한다(한 갈래만 타고 다른 갈래 승강장을 방문한 환승역은 반반이다)
       for (final node in quiet) {
+        for (final tone in servingTones(network, node, day: day)) {
+          ridden[tone] = true;
+        }
+      }
+      // 폐선만 닿는 노드에서 내렸으면 이미 탄 갈래의 반쪽만 채운다
+      for (final node in quietClosed) {
         for (final tone in servingTones(network, node, day: day)) {
           if (ridden.containsKey(tone)) ridden[tone] = true;
         }
+      }
+      // 갈래를 고른 방문은 그 갈래를 타지 않았어도 그 반쪽을 채운다
+      for (final tone in toned) {
+        ridden[tone] = true;
       }
     }
     if (single && ridden.length > 1) ridden.remove(RailTone.other);
@@ -263,4 +323,192 @@ StationPaints stationPaints(
       if (stateOf(node) case final state?) node: paint([node], state, single: true),
   };
   return StationPaints(groups: groups, hubs: hubs, platforms: platforms);
+}
+
+/// 환승역 「이 역에 가 봤음」에 쓰는 방문 한 건. [tone]이 null이면 역 전체 방문이다.
+typedef HubVisitRow = ({String id, String node, RailTone? tone});
+
+/// 환승역 하나의 방문 상태 (DESIGN §5.2·§7.5). 노선 고르기 팝업과 노선 시트 아래의 토글이 본다.
+///
+/// 같은 환승역인지는 역 묶음([Network.sameStation])이 아니라 승강장 노드 → 환승역([hubOf])으로 가린다.
+/// 묶음이 갈린 환승역(朝倉·伊野·新宿·京橋·大阪梅田 등)도 한 역으로 본다.
+final class HubVisitState {
+  const HubVisitState({
+    required this.hub,
+    required this.nodes,
+    required this.tones,
+    required this.representatives,
+    required this.wholeNode,
+    required this.visits,
+    required this.toned,
+    required this.whole,
+    required this.locked,
+  });
+
+  /// 환승역 ID(`sh_` + 노드 ID).
+  final String hub;
+
+  /// 이 환승역의 승강장 노드. 사전순이다.
+  final List<String> nodes;
+
+  /// 그날 이 역에 서는 분모 안 노선의 갈래. 비면 폐선만 닿는 역이다.
+  final Set<RailTone> tones;
+
+  /// 갈래 → 그 갈래로 방문을 남길 대표 승강장 노드([hubToneNode]).
+  final Map<RailTone, String> representatives;
+
+  /// 갈래가 하나이거나 폐선만 닿는 역에서 역 전체 방문을 남길 노드.
+  final String wholeNode;
+
+  /// 이 환승역에 남은 방문.
+  final List<HubVisitRow> visits;
+
+  /// 갈래를 고른 방문의 갈래.
+  final Set<RailTone> toned;
+
+  /// 역 전체 방문(`tone == null`)이 있다. 모든 갈래가 켜진 것으로 본다.
+  final bool whole;
+
+  /// 탑승 기록으로 승하차가 찍힌 갈래. 방문을 꺼도 켜진 채다. 갈래가 없는 역(폐선만)은 [RailTone.other]로 적는다.
+  final Set<RailTone> locked;
+
+  /// JR과 JR 외가 함께 서는 역. 갈래마다 토글 두 개를 둔다.
+  bool get split => tones.length > 1;
+
+  /// 그 갈래의 방문이 있다(갈래를 고른 방문이나 역 전체 방문).
+  bool visitedAs(RailTone tone) => whole || toned.contains(tone);
+
+  /// 그 갈래가 켜졌다. 방문했거나 승하차했다.
+  bool isOn(RailTone tone) => visitedAs(tone) || locked.contains(tone);
+
+  /// 한 줄 스위치(갈래가 하나이거나 폐선만)의 켜짐.
+  bool get anyOn => visits.isNotEmpty || locked.isNotEmpty;
+}
+
+/// 환승역 갈래 [tone]의 대표 승강장 노드. 정하는 순서는 결정적이다.
+///
+/// 1. 환승역 ID와 같은 노드(`sh_` 뒤 이름)가 속한 역 묶음 안의 노드
+/// 2. [tone]만 맡는 노드(두 갈래를 함께 맡는 노드보다 먼저)
+/// 3. 환승역 ID와 같은 노드 그 자체
+/// 4. 노드 ID 사전순
+///
+/// 그 갈래가 서는 노드가 없으면 null이다.
+String? hubToneNode(Network network, String hub, Iterable<String> nodes, RailTone tone, {required String day}) {
+  final self = _hubSelf(hub);
+  final data = network.data;
+  final selfGroup = data.nodeGroups[self];
+  final candidates = <(String, Set<RailTone>)>[
+    for (final node in nodes)
+      if (servingTones(network, node, day: day) case final tones when tones.contains(tone)) (node, tones),
+  ];
+  if (candidates.isEmpty) return null;
+  int rank(bool good) => good ? 0 : 1;
+  candidates.sort((a, b) {
+    final (an, at) = a;
+    final (bn, bt) = b;
+    for (final (x, y) in [
+      (rank(selfGroup != null && data.nodeGroups[an] == selfGroup), rank(selfGroup != null && data.nodeGroups[bn] == selfGroup)),
+      (rank(at.length == 1), rank(bt.length == 1)),
+      (rank(an == self), rank(bn == self)),
+    ]) {
+      if (x != y) return x - y;
+    }
+    return an.compareTo(bn);
+  });
+  return candidates.first.$1;
+}
+
+String _hubSelf(String hub) => hub.startsWith('sh_') ? hub.substring(3) : hub;
+
+/// 환승역 [hub]의 방문 상태. [hubOf]는 승강장 노드 → 환승역, [visits]는 모든 방문, [alighted]는 승하차한 노드,
+/// [edges]는 지금 칠한 탄 구간의 갈래다. 내린 노드의 갈래는 그 노드에 닿는 탄 선의 갈래이고, 닿는 탄 선이
+/// 없으면 그 노드에 서는 갈래다.
+HubVisitState hubVisitState(
+  Network network, {
+  required String hub,
+  required Map<String, String> hubOf,
+  required Iterable<HubVisitRow> visits,
+  required Iterable<String> alighted,
+  required RiddenEdgeTones edges,
+  required String day,
+}) {
+  final index = _ToneIndex.of(network);
+  final nodes = [
+    for (final MapEntry(key: node, value: of) in hubOf.entries)
+      if (of == hub) node,
+  ]..sort();
+  final tones = {for (final node in nodes) ...servingTones(network, node, day: day)};
+  final representatives = <RailTone, String>{};
+  for (final tone in tones) {
+    if (hubToneNode(network, hub, nodes, tone, day: day) case final node?) representatives[tone] = node;
+  }
+  final self = _hubSelf(hub);
+  final wholeNode = tones.length == 1
+      ? representatives[tones.single]!
+      : nodes.contains(self) || nodes.isEmpty
+          ? self
+          : nodes.first;
+  final mine = [
+    for (final visit in visits)
+      if (hubOf[visit.node] == hub) visit,
+  ];
+  final locked = <RailTone>{};
+  for (final node in alighted) {
+    if (hubOf[node] != hub) continue;
+    final rode = {
+      for (final edge in index.at[node] ?? const <NetEdge>[]) ?edges.of(edge.n),
+    };
+    final at = rode.isNotEmpty ? rode : servingTones(network, node, day: day);
+    locked.addAll(at.isEmpty ? const {RailTone.other} : at);
+  }
+  return HubVisitState(
+    hub: hub,
+    nodes: nodes,
+    tones: tones,
+    representatives: representatives,
+    wholeNode: wholeNode,
+    visits: mine,
+    toned: {for (final visit in mine) ?visit.tone},
+    whole: mine.any((visit) => visit.tone == null),
+    locked: locked,
+  );
+}
+
+/// 환승역 방문 토글 한 번의 편집. 하나의 변경(`Change`)으로 저장해 되돌리기 한 번으로 돌아온다.
+final class HubVisitEdit {
+  const HubVisitEdit({this.remove = const [], this.add});
+
+  /// 지울 방문 ID.
+  final List<String> remove;
+
+  /// 새로 남길 방문의 (노드, 갈래).
+  final ({String node, RailTone? tone})? add;
+
+  bool get isEmpty => remove.isEmpty && add == null;
+}
+
+/// 갈래 [tone]을 켜거나([on]) 끈다. [tone]이 null이면 한 줄 스위치(역 전체)다.
+///
+/// 끌 때는 그 갈래의 방문만 지운다. 역 전체 방문이 있는데 한 갈래만 끄면 역 전체 방문을 지우고
+/// 반대 갈래의 방문 하나를 남긴다(반대 갈래의 방문이 이미 있으면 남기지 않는다).
+HubVisitEdit hubVisitToggle(HubVisitState state, {required RailTone? tone, required bool on}) {
+  if (tone == null) {
+    if (on) return state.visits.isEmpty ? HubVisitEdit(add: (node: state.wholeNode, tone: null)) : const HubVisitEdit();
+    return HubVisitEdit(remove: [for (final visit in state.visits) visit.id]);
+  }
+  if (on) {
+    if (state.visitedAs(tone)) return const HubVisitEdit();
+    final node = state.representatives[tone];
+    return node == null ? const HubVisitEdit() : HubVisitEdit(add: (node: node, tone: tone));
+  }
+  final remove = [
+    for (final visit in state.visits)
+      if (visit.tone == tone || visit.tone == null) visit.id,
+  ];
+  final opposite = tone.opposite;
+  final keep = state.whole && !state.toned.contains(opposite) && state.representatives[opposite] != null;
+  return HubVisitEdit(
+    remove: remove,
+    add: keep ? (node: state.representatives[opposite]!, tone: opposite) : null,
+  );
 }

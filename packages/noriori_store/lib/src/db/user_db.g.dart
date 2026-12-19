@@ -2314,6 +2314,15 @@ class $VisitTableTable extends VisitTable
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _toneMeta = const VerificationMeta('tone');
+  @override
+  late final GeneratedColumn<String> tone = GeneratedColumn<String>(
+    'tone',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2326,6 +2335,7 @@ class $VisitTableTable extends VisitTable
     nodeExplicit,
     dateInput,
     note,
+    tone,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2413,6 +2423,12 @@ class $VisitTableTable extends VisitTable
         note.isAcceptableOrUnknown(data['note']!, _noteMeta),
       );
     }
+    if (data.containsKey('tone')) {
+      context.handle(
+        _toneMeta,
+        tone.isAcceptableOrUnknown(data['tone']!, _toneMeta),
+      );
+    }
     return context;
   }
 
@@ -2462,6 +2478,10 @@ class $VisitTableTable extends VisitTable
         DriftSqlType.string,
         data['${effectivePrefix}note'],
       ),
+      tone: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}tone'],
+      ),
     );
   }
 
@@ -2482,6 +2502,9 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
   final bool nodeExplicit;
   final String? dateInput;
   final String? note;
+
+  /// 환승역의 한 갈래만 가 본 방문. `'jr'`·`'other'`이고 NULL이면 역 전체 방문이다 (스키마 3).
+  final String? tone;
   const VisitRow({
     required this.id,
     required this.createdAt,
@@ -2493,6 +2516,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
     required this.nodeExplicit,
     this.dateInput,
     this.note,
+    this.tone,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2513,6 +2537,9 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
     if (!nullToAbsent || note != null) {
       map['note'] = Variable<String>(note);
     }
+    if (!nullToAbsent || tone != null) {
+      map['tone'] = Variable<String>(tone);
+    }
     return map;
   }
 
@@ -2532,6 +2559,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
           ? const Value.absent()
           : Value(dateInput),
       note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      tone: tone == null && nullToAbsent ? const Value.absent() : Value(tone),
     );
   }
 
@@ -2551,6 +2579,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
       nodeExplicit: serializer.fromJson<bool>(json['nodeExplicit']),
       dateInput: serializer.fromJson<String?>(json['dateInput']),
       note: serializer.fromJson<String?>(json['note']),
+      tone: serializer.fromJson<String?>(json['tone']),
     );
   }
   @override
@@ -2567,6 +2596,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
       'nodeExplicit': serializer.toJson<bool>(nodeExplicit),
       'dateInput': serializer.toJson<String?>(dateInput),
       'note': serializer.toJson<String?>(note),
+      'tone': serializer.toJson<String?>(tone),
     };
   }
 
@@ -2581,6 +2611,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
     bool? nodeExplicit,
     Value<String?> dateInput = const Value.absent(),
     Value<String?> note = const Value.absent(),
+    Value<String?> tone = const Value.absent(),
   }) => VisitRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -2592,6 +2623,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
     nodeExplicit: nodeExplicit ?? this.nodeExplicit,
     dateInput: dateInput.present ? dateInput.value : this.dateInput,
     note: note.present ? note.value : this.note,
+    tone: tone.present ? tone.value : this.tone,
   );
   VisitRow copyWithCompanion(VisitTableCompanion data) {
     return VisitRow(
@@ -2607,6 +2639,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
           : this.nodeExplicit,
       dateInput: data.dateInput.present ? data.dateInput.value : this.dateInput,
       note: data.note.present ? data.note.value : this.note,
+      tone: data.tone.present ? data.tone.value : this.tone,
     );
   }
 
@@ -2622,7 +2655,8 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
           ..write('nodeLabel: $nodeLabel, ')
           ..write('nodeExplicit: $nodeExplicit, ')
           ..write('dateInput: $dateInput, ')
-          ..write('note: $note')
+          ..write('note: $note, ')
+          ..write('tone: $tone')
           ..write(')'))
         .toString();
   }
@@ -2639,6 +2673,7 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
     nodeExplicit,
     dateInput,
     note,
+    tone,
   );
   @override
   bool operator ==(Object other) =>
@@ -2653,7 +2688,8 @@ class VisitRow extends DataClass implements Insertable<VisitRow> {
           other.nodeLabel == this.nodeLabel &&
           other.nodeExplicit == this.nodeExplicit &&
           other.dateInput == this.dateInput &&
-          other.note == this.note);
+          other.note == this.note &&
+          other.tone == this.tone);
 }
 
 class VisitTableCompanion extends UpdateCompanion<VisitRow> {
@@ -2667,6 +2703,7 @@ class VisitTableCompanion extends UpdateCompanion<VisitRow> {
   final Value<bool> nodeExplicit;
   final Value<String?> dateInput;
   final Value<String?> note;
+  final Value<String?> tone;
   final Value<int> rowid;
   const VisitTableCompanion({
     this.id = const Value.absent(),
@@ -2679,6 +2716,7 @@ class VisitTableCompanion extends UpdateCompanion<VisitRow> {
     this.nodeExplicit = const Value.absent(),
     this.dateInput = const Value.absent(),
     this.note = const Value.absent(),
+    this.tone = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   VisitTableCompanion.insert({
@@ -2692,6 +2730,7 @@ class VisitTableCompanion extends UpdateCompanion<VisitRow> {
     required bool nodeExplicit,
     this.dateInput = const Value.absent(),
     this.note = const Value.absent(),
+    this.tone = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
@@ -2711,6 +2750,7 @@ class VisitTableCompanion extends UpdateCompanion<VisitRow> {
     Expression<bool>? nodeExplicit,
     Expression<String>? dateInput,
     Expression<String>? note,
+    Expression<String>? tone,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2724,6 +2764,7 @@ class VisitTableCompanion extends UpdateCompanion<VisitRow> {
       if (nodeExplicit != null) 'node_explicit': nodeExplicit,
       if (dateInput != null) 'date_input': dateInput,
       if (note != null) 'note': note,
+      if (tone != null) 'tone': tone,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2739,6 +2780,7 @@ class VisitTableCompanion extends UpdateCompanion<VisitRow> {
     Value<bool>? nodeExplicit,
     Value<String?>? dateInput,
     Value<String?>? note,
+    Value<String?>? tone,
     Value<int>? rowid,
   }) {
     return VisitTableCompanion(
@@ -2752,6 +2794,7 @@ class VisitTableCompanion extends UpdateCompanion<VisitRow> {
       nodeExplicit: nodeExplicit ?? this.nodeExplicit,
       dateInput: dateInput ?? this.dateInput,
       note: note ?? this.note,
+      tone: tone ?? this.tone,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2789,6 +2832,9 @@ class VisitTableCompanion extends UpdateCompanion<VisitRow> {
     if (note.present) {
       map['note'] = Variable<String>(note.value);
     }
+    if (tone.present) {
+      map['tone'] = Variable<String>(tone.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2808,6 +2854,7 @@ class VisitTableCompanion extends UpdateCompanion<VisitRow> {
           ..write('nodeExplicit: $nodeExplicit, ')
           ..write('dateInput: $dateInput, ')
           ..write('note: $note, ')
+          ..write('tone: $tone, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7045,6 +7092,7 @@ typedef $$VisitTableTableCreateCompanionBuilder = VisitTableCompanion Function({
   required bool nodeExplicit,
   Value<String?> dateInput,
   Value<String?> note,
+  Value<String?> tone,
   Value<int> rowid,
 });
 typedef $$VisitTableTableUpdateCompanionBuilder = VisitTableCompanion Function({
@@ -7058,6 +7106,7 @@ typedef $$VisitTableTableUpdateCompanionBuilder = VisitTableCompanion Function({
   Value<bool> nodeExplicit,
   Value<String?> dateInput,
   Value<String?> note,
+  Value<String?> tone,
   Value<int> rowid,
 });
 
@@ -7117,6 +7166,11 @@ class $$VisitTableTableFilterComposer
 
   ColumnFilters<String> get note => $composableBuilder(
     column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get tone => $composableBuilder(
+    column: $table.tone,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -7179,6 +7233,11 @@ class $$VisitTableTableOrderingComposer
     column: $table.note,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get tone => $composableBuilder(
+    column: $table.tone,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$VisitTableTableAnnotationComposer
@@ -7221,6 +7280,9 @@ class $$VisitTableTableAnnotationComposer
 
   GeneratedColumn<String> get note =>
       $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<String> get tone =>
+      $composableBuilder(column: $table.tone, builder: (column) => column);
 }
 
 class $$VisitTableTableTableManager
@@ -7261,6 +7323,7 @@ class $$VisitTableTableTableManager
                 Value<bool> nodeExplicit = const Value.absent(),
                 Value<String?> dateInput = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> tone = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VisitTableCompanion(
                 id: id,
@@ -7273,6 +7336,7 @@ class $$VisitTableTableTableManager
                 nodeExplicit: nodeExplicit,
                 dateInput: dateInput,
                 note: note,
+                tone: tone,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7287,6 +7351,7 @@ class $$VisitTableTableTableManager
                 required bool nodeExplicit,
                 Value<String?> dateInput = const Value.absent(),
                 Value<String?> note = const Value.absent(),
+                Value<String?> tone = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => VisitTableCompanion.insert(
                 id: id,
@@ -7299,6 +7364,7 @@ class $$VisitTableTableTableManager
                 nodeExplicit: nodeExplicit,
                 dateInput: dateInput,
                 note: note,
+                tone: tone,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

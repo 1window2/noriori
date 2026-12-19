@@ -11,7 +11,9 @@ import '../features/data/ui/import_screen.dart';
 import '../features/data/ui/manual_match_screen.dart';
 import '../features/data/ui/restore_screen.dart';
 import '../features/map/ui/map_home_screen.dart';
+import '../features/record/controller/hub_visit_controller.dart' show hubOfNodesProvider;
 import '../features/record/controller/record_list_controller.dart' show stationNameProvider;
+import '../features/record/controller/ride_query_controller.dart' show RideScope;
 import '../features/record/ui/browse_screens.dart';
 import '../features/record/ui/continue_sheet.dart';
 import '../features/record/ui/line_detail_screen.dart';
@@ -20,6 +22,7 @@ import '../features/record/ui/line_search_screen.dart';
 import '../features/record/ui/map_sheets.dart';
 import '../features/record/ui/record_edit_screen.dart';
 import '../features/record/ui/record_home_screen.dart';
+import '../features/record/ui/record_list_screen.dart';
 import '../features/record/ui/record_session_screen.dart';
 import '../features/record/ui/ride_ticket.dart' show watchRideTicketRoutes;
 import '../features/record/ui/service_session_screen.dart';
@@ -69,6 +72,17 @@ GoRouter _buildRouter(Widget map) => GoRouter(
           builder: (context, state) => RecordEditScreen(rideId: state.pathParameters['rideId']!),
         ),
         GoRoute(path: '/journey', builder: (context, state) => const JourneyScreen()),
+        // 한 노선·한 역의 탑승 기록. 노선 상세·역 시트·환승역 카드에서 연다 (DESIGN §8.2)
+        GoRoute(
+          path: '/rides',
+          builder: (context, state) {
+            final query = state.uri.queryParameters;
+            return FilteredRidesScreen(
+              scope: RideScope(lineId: query['line'], station: query['station']),
+              title: query['title'],
+            );
+          },
+        ),
         GoRoute(
           path: '/trip/:id',
           builder: (context, state) => TripDetailScreen(tripId: state.pathParameters['id']!),
@@ -144,15 +158,17 @@ class _Map extends ConsumerWidget {
         : tappedLines(ref.read(networkProvider), feature.edges, today: ref.read(todayProvider));
     if (lines.isEmpty) return;
     final at = feature.at;
+    // 환승역 통합 노드를 눌렀으면 아래에 「이 역에 가 봤음」을 단다
+    final hub = feature.hub ? ref.read(hubOfNodesProvider)(feature.nodes) : null;
     // 겹친 노선은 화면을 바꾸지 않고 누른 자리 근처에서 고른다 (DESIGN §7.4)
     if (lines.length > 1 && at != null) {
-      await showLinePicker(context, ref, at: at, lines: lines, title: feature.hub ? feature.name : null);
+      await showLinePicker(context, ref, at: at, lines: lines, title: feature.hub ? feature.name : null, hub: hub);
       return;
     }
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => LineSheet(lineIds: [for (final line in lines) line.lineId]),
+      builder: (context) => LineSheet(lineIds: [for (final line in lines) line.lineId], hub: hub),
     );
   }
 

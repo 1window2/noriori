@@ -310,7 +310,7 @@ final class RecordStore {
             updates: {_db.rideTable},
           );
           await _db.customUpdate(
-            "UPDATE visit SET node_id = '', node_label = '', node_explicit = 0, date_input = NULL, note = NULL "
+            "UPDATE visit SET node_id = '', node_label = '', node_explicit = 0, date_input = NULL, note = NULL, tone = NULL "
             'WHERE deleted_at <= ?',
             variables: [empty],
             updates: {_db.visitTable},
@@ -331,7 +331,8 @@ final class RecordStore {
       'OR import_source IS NOT NULL OR import_raw IS NOT NULL '
       'OR EXISTS (SELECT 1 FROM ride_leg l WHERE l.ride_id = ride.id))';
   static const _visitHasContent =
-      "(node_id <> '' OR node_label <> '' OR node_explicit <> 0 OR date_input IS NOT NULL OR note IS NOT NULL)";
+      "(node_id <> '' OR node_label <> '' OR node_explicit <> 0 OR date_input IS NOT NULL OR note IS NOT NULL "
+      'OR tone IS NOT NULL)';
   static const _tripHasContent = "(title <> '' OR note IS NOT NULL)";
 
   /// 쓰는 차례. 외래 키가 여정 → 기록 → 구간을 요구한다. 구간은 기록 바로 뒤에 쓰고([_writeRide]),

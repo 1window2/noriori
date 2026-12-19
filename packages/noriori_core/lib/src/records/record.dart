@@ -1,4 +1,5 @@
 import '../ids.dart';
+import '../network/rail_tone.dart';
 
 /// 사용자 기록의 공통 부분. 이 값들이 원본이고 나머지는 전부 다시 계산한다.
 sealed class UserRecord {
@@ -360,6 +361,7 @@ final class Visit extends UserRecord {
     super.deletedAt,
     this.dateInput,
     this.note,
+    this.tone,
   });
 
   final VisitId visitId;
@@ -368,6 +370,9 @@ final class Visit extends UserRecord {
   final bool nodeExplicit;
   final String? dateInput;
   final String? note;
+
+  /// 환승역의 한 갈래(JR·JR 외)만 가 본 방문. null이면 역 전체 방문이다(지도는 그 역에 서는 갈래를 모두 칠한다).
+  final RailTone? tone;
 
   @override
   String get id => visitId;
@@ -384,6 +389,7 @@ final class Visit extends UserRecord {
         deletedAt: deletedAt,
         dateInput: input,
         note: note,
+        tone: tone,
       );
 
   @override
@@ -398,5 +404,6 @@ final class Visit extends UserRecord {
         deletedAt: deletedAt,
         dateInput: dateInput,
         note: note,
+        tone: tone,
       );
 }

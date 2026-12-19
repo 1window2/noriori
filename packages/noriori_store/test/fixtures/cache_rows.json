@@ -340,6 +340,7 @@
     "node_id": "n_v1",
     "node_label": "v1",
     "note": null,
+    "tone": null,
     "updated_at": 1000
    },
    {
@@ -353,6 +354,7 @@
     "node_id": "n_v2",
     "node_label": "v2",
     "note": "깨짐",
+    "tone": null,
     "updated_at": 1000
    },
    {
@@ -366,6 +368,7 @@
     "node_id": "n_v3",
     "node_label": "v3",
     "note": null,
+    "tone": null,
     "updated_at": 1000
    }
   ],
@@ -1177,6 +1180,7 @@
     "node_id": "n_v1",
     "node_label": "v1",
     "note": null,
+    "tone": null,
     "updated_at": 2000
    },
    {
@@ -1190,6 +1194,7 @@
     "node_id": "n_v2",
     "node_label": "v2",
     "note": "깨짐",
+    "tone": null,
     "updated_at": 1000
    },
    {
@@ -1203,6 +1208,7 @@
     "node_id": "n_v3",
     "node_label": "v3",
     "note": null,
+    "tone": null,
     "updated_at": 2000
    }
   ],
@@ -2005,6 +2011,7 @@
     "node_id": "n_v1",
     "node_label": "v1",
     "note": null,
+    "tone": null,
     "updated_at": 2000
    },
    {
@@ -2018,6 +2025,7 @@
     "node_id": "n_v2",
     "node_label": "v2",
     "note": null,
+    "tone": null,
     "updated_at": 9000
    },
    {
@@ -2031,6 +2039,7 @@
     "node_id": "n_v3",
     "node_label": "v3",
     "note": null,
+    "tone": null,
     "updated_at": 2000
    },
    {
@@ -2044,6 +2053,7 @@
     "node_id": "n_v4",
     "node_label": "v4",
     "note": null,
+    "tone": null,
     "updated_at": 7
    }
   ],
@@ -2933,6 +2943,7 @@
     "node_id": "n_v1",
     "node_label": "v1",
     "note": null,
+    "tone": null,
     "updated_at": 2000
    },
    {
@@ -2946,6 +2957,7 @@
     "node_id": "n_v2",
     "node_label": "v2",
     "note": null,
+    "tone": null,
     "updated_at": 9000
    },
    {
@@ -2959,6 +2971,7 @@
     "node_id": "n_v3",
     "node_label": "v3",
     "note": null,
+    "tone": null,
     "updated_at": 2000
    },
    {
@@ -2972,6 +2985,7 @@
     "node_id": "n_v4",
     "node_label": "v4",
     "note": null,
+    "tone": null,
     "updated_at": 7
    }
   ],
@@ -3868,6 +3882,7 @@
     "node_id": "n_v1",
     "node_label": "v1",
     "note": null,
+    "tone": null,
     "updated_at": 2000
    },
    {
@@ -3881,6 +3896,7 @@
     "node_id": "n_v2",
     "node_label": "v2",
     "note": null,
+    "tone": null,
     "updated_at": 9000
    },
    {
@@ -3894,6 +3910,7 @@
     "node_id": "n_v3",
     "node_label": "v3",
     "note": null,
+    "tone": null,
     "updated_at": 2000
    },
    {
@@ -3907,6 +3924,7 @@
     "node_id": "n_v4",
     "node_label": "v4",
     "note": null,
+    "tone": null,
     "updated_at": 7
    }
   ],

@@ -42,6 +42,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	// Translations
 	late final Translations$app$ko app = Translations$app$ko._(_root);
+	late final Translations$common$ko common = Translations$common$ko._(_root);
 	late final Translations$tabs$ko tabs = Translations$tabs$ko._(_root);
 	late final Translations$start$ko start = Translations$start$ko._(_root);
 	late final Translations$map$ko map = Translations$map$ko._(_root);
@@ -133,6 +134,21 @@ class Translations$app$ko {
 
 	/// ko: '불러오기 실패 · 앱 다시 열기 필요'
 	String get loadFailed => '불러오기 실패 · 앱 다시 열기 필요';
+}
+
+// Path: common
+class Translations$common$ko {
+	Translations$common$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: 'JR'
+	String get jr => 'JR';
+
+	/// ko: 'JR 외'
+	String get nonJr => 'JR 외';
 }
 
 // Path: tabs
@@ -311,8 +327,8 @@ class Translations$map$ko {
 	/// ko: '탄 구간 · JR·국철'
 	String get legendRiddenJr => '탄 구간 · JR·국철';
 
-	/// ko: '탄 구간 · 그 밖'
-	String get legendRiddenOther => '탄 구간 · 그 밖';
+	/// ko: '탄 구간 · JR 외'
+	String get legendRiddenOther => '탄 구간 · JR 외';
 
 	/// ko: '안 탄 구간'
 	String get legendUnridden => '안 탄 구간';
@@ -326,8 +342,8 @@ class Translations$map$ko {
 	/// ko: '환승역'
 	String get legendTransfer => '환승역';
 
-	/// ko: 'JR·그 밖 함께 탄 역'
-	String get legendMixed => 'JR·그 밖 함께 탄 역';
+	/// ko: 'JR·JR 외 함께 탄 역'
+	String get legendMixed => 'JR·JR 외 함께 탄 역';
 
 	/// ko: '탄 폐선'
 	String get legendClosedRidden => '탄 폐선';
@@ -419,6 +435,134 @@ class Translations$record$ko {
 
 	/// ko: '모두 선택'
 	String get pickAll => '모두 선택';
+
+	/// ko: '삭제: $from→$to'
+	String deleteRide({required Object from, required Object to}) => '삭제: ${from}→${to}';
+
+	/// ko: '$name 승차'
+	String boarded({required Object name}) => '${name} 승차';
+
+	/// ko: '$name 하차'
+	String gotOff({required Object name}) => '${name} 하차';
+
+	/// ko: '$name 통과'
+	String passedAt({required Object name}) => '${name} 통과';
+
+	/// ko: '노리츠부시'
+	String get sourceNoritsubushi => '노리츠부시';
+
+	/// ko: '가져옴'
+	String get sourceImported => '가져옴';
+
+	/// ko: '(other) {갈아탐 $n}'
+	String transfers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '갈아탐 ${n}',
+	);
+
+	/// ko: '승하차'
+	String get roleAlighted => '승하차';
+
+	/// ko: '통과'
+	String get rolePassed => '통과';
+
+	/// ko: '탑승 기록 검색'
+	String get search => '탑승 기록 검색';
+
+	/// ko: '노선·역 이름'
+	String get searchHint => '노선·역 이름';
+
+	/// ko: '검색 닫기'
+	String get searchClose => '검색 닫기';
+
+	/// ko: '필터'
+	String get filterButton => '필터';
+
+	/// ko: '필터 적용 중'
+	String get filterActive => '필터 적용 중';
+
+	/// ko: '정렬'
+	String get sortButton => '정렬';
+
+	/// ko: '정렬 변경됨'
+	String get sortActive => '정렬 변경됨';
+
+	/// ko: '필터'
+	String get filterTitle => '필터';
+
+	/// ko: '검색어 매칭 범위'
+	String get matchScope => '검색어 매칭 범위';
+
+	/// ko: '승차역'
+	String get matchFrom => '승차역';
+
+	/// ko: '하차역'
+	String get matchTo => '하차역';
+
+	/// ko: '구간 포함 역'
+	String get matchVia => '구간 포함 역';
+
+	/// ko: '노선'
+	String get lines => '노선';
+
+	/// ko: '출처'
+	String get source => '출처';
+
+	/// ko: '직접 기록'
+	String get sourceManual => '직접 기록';
+
+	/// ko: '정렬'
+	String get sortTitle => '정렬';
+
+	/// ko: '정렬 방향'
+	String get sortOrder => '정렬 방향';
+
+	/// ko: '내림차순'
+	String get descending => '내림차순';
+
+	/// ko: '오름차순'
+	String get ascending => '오름차순';
+
+	/// ko: '정렬 기준'
+	String get sortBy => '정렬 기준';
+
+	/// ko: '탑승일자'
+	String get byRideDate => '탑승일자';
+
+	/// ko: '거리(km)'
+	String get byDistance => '거리(km)';
+
+	/// ko: '추가일자'
+	String get byAdded => '추가일자';
+
+	/// ko: '수정일자'
+	String get byUpdated => '수정일자';
+
+	/// ko: '초기화'
+	String get reset => '초기화';
+
+	/// ko: '취소'
+	String get cancel => '취소';
+
+	/// ko: '확인'
+	String get apply => '확인';
+
+	/// ko: '조건에 맞는 기록 없음'
+	String get noMatch => '조건에 맞는 기록 없음';
+
+	/// ko: '필터 초기화'
+	String get resetFilter => '필터 초기화';
+
+	/// ko: '이 노선의 기록 · $n건'
+	String lineRides({required Object n}) => '이 노선의 기록 · ${n}건';
+
+	/// ko: '이 역을 지난 기록 · $n건'
+	String stationRides({required Object n}) => '이 역을 지난 기록 · ${n}건';
+
+	/// ko: '기록 보기'
+	String get showRides => '기록 보기';
+
+	/// ko: '삭제: $name'
+	String visitDelete({required Object name}) => '삭제: ${name}';
 }
 
 // Path: stats
@@ -1438,6 +1582,7 @@ class Translations$sources$ko {
 	late final Translations$sources$n02$ko n02 = Translations$sources$n02$ko._(_root);
 	late final Translations$sources$n05$ko n05 = Translations$sources$n05$ko._(_root);
 	late final Translations$sources$n03$ko n03 = Translations$sources$n03$ko._(_root);
+	late final Translations$sources$naturalEarth$ko naturalEarth = Translations$sources$naturalEarth$ko._(_root);
 	late final Translations$sources$gsi$ko gsi = Translations$sources$gsi$ko._(_root);
 	late final Translations$sources$stationDatabase$ko stationDatabase = Translations$sources$stationDatabase$ko._(_root);
 	late final Translations$sources$wikipedia$ko wikipedia = Translations$sources$wikipedia$ko._(_root);
@@ -2072,6 +2217,9 @@ class Translations$mapSheet$ko {
 	/// ko: '완주율 제외 · 지도의 점만 표시'
 	String get visitedHint => '완주율 제외 · 지도의 점만 표시';
 
+	/// ko: '이 역에 가 봤음 · $tone'
+	String visitedTone({required Object tone}) => '이 역에 가 봤음 · ${tone}';
+
 	/// ko: '따로 들른 역 없음 · 지도의 역이나 노선 상세의 역을 눌러 추가'
 	String get noVisits => '따로 들른 역 없음 · 지도의 역이나 노선 상세의 역을 눌러 추가';
 
@@ -2542,11 +2690,29 @@ class Translations$sources$n03$ko {
 	/// ko: '국토수치정보 행정구역 (N03)'
 	String get name => '국토수치정보 행정구역 (N03)';
 
-	/// ko: '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리'
-	String get use => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리';
+	/// ko: '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리, 배경 일부 섬의 모양'
+	String get use => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리, 배경 일부 섬의 모양';
 
 	/// ko: '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。'
 	String get terms => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。';
+}
+
+// Path: sources.naturalEarth
+class Translations$sources$naturalEarth$ko {
+	Translations$sources$naturalEarth$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: 'Natural Earth'
+	String get name => 'Natural Earth';
+
+	/// ko: '일본 밖 주변 땅의 모양 (배경)'
+	String get use => '일본 밖 주변 땅의 모양 (배경)';
+
+	/// ko: 'Public Domain. Made with Natural Earth'
+	String get terms => 'Public Domain. Made with Natural Earth';
 }
 
 // Path: sources.gsi
@@ -2739,6 +2905,8 @@ extension on Translations {
 		return switch (path) {
 			'app.name' => 'noriori',
 			'app.loadFailed' => '불러오기 실패 · 앱 다시 열기 필요',
+			'common.jr' => 'JR',
+			'common.nonJr' => 'JR 외',
 			'tabs.map' => '지도',
 			'tabs.record' => '기록',
 			'tabs.stats' => '통계',
@@ -2789,12 +2957,12 @@ extension on Translations {
 			'map.legendOther' => '그 밖',
 			'map.legendOff' => '표시 꺼짐',
 			'map.legendRiddenJr' => '탄 구간 · JR·국철',
-			'map.legendRiddenOther' => '탄 구간 · 그 밖',
+			'map.legendRiddenOther' => '탄 구간 · JR 외',
 			'map.legendUnridden' => '안 탄 구간',
 			'map.legendPassed' => '지나간 역',
 			'map.legendStepped' => '승하차·방문한 역',
 			'map.legendTransfer' => '환승역',
-			'map.legendMixed' => 'JR·그 밖 함께 탄 역',
+			'map.legendMixed' => 'JR·JR 외 함께 탄 역',
 			'map.legendClosedRidden' => '탄 폐선',
 			'map.legendClosedUnridden' => '안 탄 폐선',
 			'map.legendClosedUnknown' => '위치 미확인 폐선',
@@ -2847,6 +3015,48 @@ extension on Translations {
 			'record.filterEmpty' => '해당 노선 없음',
 			'record.picked' => ({required Object count}) => '${count}건 선택',
 			'record.pickAll' => '모두 선택',
+			'record.deleteRide' => ({required Object from, required Object to}) => '삭제: ${from}→${to}',
+			'record.boarded' => ({required Object name}) => '${name} 승차',
+			'record.gotOff' => ({required Object name}) => '${name} 하차',
+			'record.passedAt' => ({required Object name}) => '${name} 통과',
+			'record.sourceNoritsubushi' => '노리츠부시',
+			'record.sourceImported' => '가져옴',
+			'record.transfers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '갈아탐 ${n}', ), 
+			'record.roleAlighted' => '승하차',
+			'record.rolePassed' => '통과',
+			'record.search' => '탑승 기록 검색',
+			'record.searchHint' => '노선·역 이름',
+			'record.searchClose' => '검색 닫기',
+			'record.filterButton' => '필터',
+			'record.filterActive' => '필터 적용 중',
+			'record.sortButton' => '정렬',
+			'record.sortActive' => '정렬 변경됨',
+			'record.filterTitle' => '필터',
+			'record.matchScope' => '검색어 매칭 범위',
+			'record.matchFrom' => '승차역',
+			'record.matchTo' => '하차역',
+			'record.matchVia' => '구간 포함 역',
+			'record.lines' => '노선',
+			'record.source' => '출처',
+			'record.sourceManual' => '직접 기록',
+			'record.sortTitle' => '정렬',
+			'record.sortOrder' => '정렬 방향',
+			'record.descending' => '내림차순',
+			'record.ascending' => '오름차순',
+			'record.sortBy' => '정렬 기준',
+			'record.byRideDate' => '탑승일자',
+			'record.byDistance' => '거리(km)',
+			'record.byAdded' => '추가일자',
+			'record.byUpdated' => '수정일자',
+			'record.reset' => '초기화',
+			'record.cancel' => '취소',
+			'record.apply' => '확인',
+			'record.noMatch' => '조건에 맞는 기록 없음',
+			'record.resetFilter' => '필터 초기화',
+			'record.lineRides' => ({required Object n}) => '이 노선의 기록 · ${n}건',
+			'record.stationRides' => ({required Object n}) => '이 역을 지난 기록 · ${n}건',
+			'record.showRides' => '기록 보기',
+			'record.visitDelete' => ({required Object name}) => '삭제: ${name}',
 			'stats.totalRidden' => ({required Object km}) => '누적 탑승 거리 ${km} km',
 			'stats.empty' => '기록을 추가하면 완주율 표시',
 			'stats.current' => '현재 노선',
@@ -3191,8 +3401,11 @@ extension on Translations {
 			'sources.n05.use' => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양',
 			'sources.n05.terms' => '국토교통성. 国土数値情報 이용 조건 (비상업). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => '국토수치정보 행정구역 (N03)',
-			'sources.n03.use' => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리',
+			'sources.n03.use' => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리, 배경 일부 섬의 모양',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
+			'sources.naturalEarth.name' => 'Natural Earth',
+			'sources.naturalEarth.use' => '일본 밖 주변 땅의 모양 (배경)',
+			'sources.naturalEarth.terms' => 'Public Domain. Made with Natural Earth',
 			'sources.gsi.name' => '国土地理院 ベクトルタイル・最適化ベクトルタイル',
 			'sources.gsi.use' => '현행 구간의 선로 모양, 田端信号場 일대 선로 모양 일부',
 			'sources.gsi.terms' => '国土地理院コンテンツ利用規約 (公共データ利用規約 第1.0版, PDL1.0). 出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成',
@@ -3202,6 +3415,8 @@ extension on Translations {
 			'sources.wikipedia.name' => '일본어 위키백과',
 			'sources.wikipedia.use' => '노선도, 연결, 폐선 이력, 일본어 읽는 법',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
+			_ => null,
+		} ?? switch (path) {
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => '영어 이름, 일부 역 좌표',
 			'sources.wikidata.terms' => 'CC0 1.0',
@@ -3249,8 +3464,6 @@ extension on Translations {
 			'lineDetail.record' => '이 노선 기록하기',
 			'lineDetail.clear' => '이 노선 탑승 기록 모두 지우기',
 			'lineDetail.hint' => '구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환',
-			_ => null,
-		} ?? switch (path) {
 			'lineDetail.sectionRidden' => ({required Object from, required Object to}) => '${from}~${to}, 탄 구간. 누르면 탑승 표시 해제',
 			'lineDetail.sectionOpen' => ({required Object from, required Object to}) => '${from}~${to}, 안 탄 구간. 누르면 탑승 표시',
 			'lineDetail.stopNode' => ({required Object name}) => '${name} 방문 표시 바꾸기',
@@ -3394,6 +3607,7 @@ extension on Translations {
 			'mapSheet.unmapped' => '지도에 없음',
 			'mapSheet.visited' => '이 역에 가 봤음',
 			'mapSheet.visitedHint' => '완주율 제외 · 지도의 점만 표시',
+			'mapSheet.visitedTone' => ({required Object tone}) => '이 역에 가 봤음 · ${tone}',
 			'mapSheet.noVisits' => '따로 들른 역 없음 · 지도의 역이나 노선 상세의 역을 눌러 추가',
 			'mapSheet.pickerLabel' => '이 자리를 지나는 노선',
 			'mapSheet.partlyClosed' => '이 구간 폐지',

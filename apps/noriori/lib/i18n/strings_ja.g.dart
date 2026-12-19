@@ -39,6 +39,7 @@ class TranslationsJa with BaseTranslations<AppLocale, Translations> implements T
 
 	// Translations
 	@override late final _Translations$app$ja app = _Translations$app$ja._(_root);
+	@override late final _Translations$common$ja common = _Translations$common$ja._(_root);
 	@override late final _Translations$tabs$ja tabs = _Translations$tabs$ja._(_root);
 	@override late final _Translations$start$ja start = _Translations$start$ja._(_root);
 	@override late final _Translations$map$ja map = _Translations$map$ja._(_root);
@@ -128,6 +129,17 @@ class _Translations$app$ja implements Translations$app$ko {
 	@override String get loadFailed => '読み込み失敗・アプリの再起動が必要';
 }
 
+// Path: common
+class _Translations$common$ja implements Translations$common$ko {
+	_Translations$common$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get jr => 'JR';
+	@override String get nonJr => 'JR以外';
+}
+
 // Path: tabs
 class _Translations$tabs$ja implements Translations$tabs$ko {
 	_Translations$tabs$ja._(this._root);
@@ -208,7 +220,7 @@ class _Translations$map$ja implements Translations$map$ko {
 	@override String get legendPassed => '通過した駅';
 	@override String get legendStepped => '乗降・訪問した駅';
 	@override String get legendTransfer => '乗換駅';
-	@override String get legendMixed => 'JRと他社の乗車駅';
+	@override String get legendMixed => 'JRとJR以外の乗車駅';
 	@override String get legendClosedRidden => '乗車済の廃線';
 	@override String get legendClosedUnridden => '未乗車の廃線';
 	@override String get legendClosedUnknown => '位置不明の廃線';
@@ -248,6 +260,50 @@ class _Translations$record$ja implements Translations$record$ko {
 	@override String get filterEmpty => '該当路線なし';
 	@override String picked({required Object count}) => '${count}件選択';
 	@override String get pickAll => 'すべて';
+	@override String deleteRide({required Object from, required Object to}) => '削除: ${from}→${to}';
+	@override String boarded({required Object name}) => '${name} 乗車';
+	@override String gotOff({required Object name}) => '${name} 下車';
+	@override String passedAt({required Object name}) => '${name} 通過';
+	@override String get sourceNoritsubushi => '乗りつぶし';
+	@override String get sourceImported => 'インポート';
+	@override String transfers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '乗換 ${n}',
+	);
+	@override String get roleAlighted => '乗降';
+	@override String get rolePassed => '通過';
+	@override String get search => '乗車記録を検索';
+	@override String get searchHint => '路線名・駅名';
+	@override String get searchClose => '検索を閉じる';
+	@override String get filterButton => '絞り込み';
+	@override String get filterActive => '絞り込み中';
+	@override String get sortButton => '並べ替え';
+	@override String get sortActive => '並べ替え変更中';
+	@override String get filterTitle => '絞り込み';
+	@override String get matchScope => '検索の対象';
+	@override String get matchFrom => '乗車駅';
+	@override String get matchTo => '降車駅';
+	@override String get matchVia => '区間内の駅';
+	@override String get lines => '路線';
+	@override String get source => '出典';
+	@override String get sourceManual => '手入力';
+	@override String get sortTitle => '並べ替え';
+	@override String get sortOrder => '順序';
+	@override String get descending => '降順';
+	@override String get ascending => '昇順';
+	@override String get sortBy => '並べ替えの基準';
+	@override String get byRideDate => '乗車日';
+	@override String get byDistance => '距離(km)';
+	@override String get byAdded => '追加日';
+	@override String get byUpdated => '更新日';
+	@override String get reset => 'リセット';
+	@override String get cancel => 'キャンセル';
+	@override String get apply => 'OK';
+	@override String get noMatch => '条件に合う記録なし';
+	@override String get resetFilter => '絞り込みをリセット';
+	@override String lineRides({required Object n}) => 'この路線の記録 · ${n}件';
+	@override String stationRides({required Object n}) => 'この駅を通った記録 · ${n}件';
+	@override String get showRides => '記録を見る';
+	@override String visitDelete({required Object name}) => '削除: ${name}';
 }
 
 // Path: stats
@@ -664,6 +720,7 @@ class _Translations$sources$ja implements Translations$sources$ko {
 	@override late final _Translations$sources$n02$ja n02 = _Translations$sources$n02$ja._(_root);
 	@override late final _Translations$sources$n05$ja n05 = _Translations$sources$n05$ja._(_root);
 	@override late final _Translations$sources$n03$ja n03 = _Translations$sources$n03$ja._(_root);
+	@override late final _Translations$sources$naturalEarth$ja naturalEarth = _Translations$sources$naturalEarth$ja._(_root);
 	@override late final _Translations$sources$gsi$ja gsi = _Translations$sources$gsi$ja._(_root);
 	@override late final _Translations$sources$stationDatabase$ja stationDatabase = _Translations$sources$stationDatabase$ja._(_root);
 	@override late final _Translations$sources$wikipedia$ja wikipedia = _Translations$sources$wikipedia$ja._(_root);
@@ -988,6 +1045,7 @@ class _Translations$mapSheet$ja implements Translations$mapSheet$ko {
 	@override String get unmapped => '地図に表示なし';
 	@override String get visited => 'この駅に行ったことがある';
 	@override String get visitedHint => '完乗率の対象外・地図の丸のみ表示';
+	@override String visitedTone({required Object tone}) => 'この駅に行ったことがある・${tone}';
 	@override String get noVisits => '立ち寄り記録なし · 地図や路線詳細の駅をタップして追加';
 	@override String get pickerLabel => 'この場所を通る路線';
 	@override String get partlyClosed => 'この区間は廃止';
@@ -1244,8 +1302,20 @@ class _Translations$sources$n03$ja implements Translations$sources$n03$ko {
 
 	// Translations
 	@override String get name => '国土数値情報 行政区域データ (N03)';
-	@override String get use => '日本の輪郭と都道府県境、県境をまたぐ区間の都道府県別キロ';
+	@override String get use => '日本の輪郭と都道府県境、県境をまたぐ区間の都道府県別キロ、背景の一部の島の形';
 	@override String get terms => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。';
+}
+
+// Path: sources.naturalEarth
+class _Translations$sources$naturalEarth$ja implements Translations$sources$naturalEarth$ko {
+	_Translations$sources$naturalEarth$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get name => 'Natural Earth';
+	@override String get use => '日本の外の周辺の陸地の形（背景）';
+	@override String get terms => 'パブリックドメイン。Made with Natural Earth';
 }
 
 // Path: sources.gsi
@@ -1378,6 +1448,8 @@ extension on TranslationsJa {
 		return switch (path) {
 			'app.name' => 'noriori',
 			'app.loadFailed' => '読み込み失敗・アプリの再起動が必要',
+			'common.jr' => 'JR',
+			'common.nonJr' => 'JR以外',
 			'tabs.map' => '地図',
 			'tabs.record' => '記録',
 			'tabs.stats' => '統計',
@@ -1433,7 +1505,7 @@ extension on TranslationsJa {
 			'map.legendPassed' => '通過した駅',
 			'map.legendStepped' => '乗降・訪問した駅',
 			'map.legendTransfer' => '乗換駅',
-			'map.legendMixed' => 'JRと他社の乗車駅',
+			'map.legendMixed' => 'JRとJR以外の乗車駅',
 			'map.legendClosedRidden' => '乗車済の廃線',
 			'map.legendClosedUnridden' => '未乗車の廃線',
 			'map.legendClosedUnknown' => '位置不明の廃線',
@@ -1486,6 +1558,48 @@ extension on TranslationsJa {
 			'record.filterEmpty' => '該当路線なし',
 			'record.picked' => ({required Object count}) => '${count}件選択',
 			'record.pickAll' => 'すべて',
+			'record.deleteRide' => ({required Object from, required Object to}) => '削除: ${from}→${to}',
+			'record.boarded' => ({required Object name}) => '${name} 乗車',
+			'record.gotOff' => ({required Object name}) => '${name} 下車',
+			'record.passedAt' => ({required Object name}) => '${name} 通過',
+			'record.sourceNoritsubushi' => '乗りつぶし',
+			'record.sourceImported' => 'インポート',
+			'record.transfers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '乗換 ${n}', ), 
+			'record.roleAlighted' => '乗降',
+			'record.rolePassed' => '通過',
+			'record.search' => '乗車記録を検索',
+			'record.searchHint' => '路線名・駅名',
+			'record.searchClose' => '検索を閉じる',
+			'record.filterButton' => '絞り込み',
+			'record.filterActive' => '絞り込み中',
+			'record.sortButton' => '並べ替え',
+			'record.sortActive' => '並べ替え変更中',
+			'record.filterTitle' => '絞り込み',
+			'record.matchScope' => '検索の対象',
+			'record.matchFrom' => '乗車駅',
+			'record.matchTo' => '降車駅',
+			'record.matchVia' => '区間内の駅',
+			'record.lines' => '路線',
+			'record.source' => '出典',
+			'record.sourceManual' => '手入力',
+			'record.sortTitle' => '並べ替え',
+			'record.sortOrder' => '順序',
+			'record.descending' => '降順',
+			'record.ascending' => '昇順',
+			'record.sortBy' => '並べ替えの基準',
+			'record.byRideDate' => '乗車日',
+			'record.byDistance' => '距離(km)',
+			'record.byAdded' => '追加日',
+			'record.byUpdated' => '更新日',
+			'record.reset' => 'リセット',
+			'record.cancel' => 'キャンセル',
+			'record.apply' => 'OK',
+			'record.noMatch' => '条件に合う記録なし',
+			'record.resetFilter' => '絞り込みをリセット',
+			'record.lineRides' => ({required Object n}) => 'この路線の記録 · ${n}件',
+			'record.stationRides' => ({required Object n}) => 'この駅を通った記録 · ${n}件',
+			'record.showRides' => '記録を見る',
+			'record.visitDelete' => ({required Object name}) => '削除: ${name}',
 			'stats.decade' => ({required Object year}) => '${year}年代',
 			'stats.totalRidden' => ({required Object km}) => '累計乗車距離 ${km} km',
 			'stats.empty' => '記録を追加すると完乗率を表示',
@@ -1830,8 +1944,11 @@ extension on TranslationsJa {
 			'sources.n05.use' => 'N02とOpenStreetMapにない廃止区間の線路形状',
 			'sources.n05.terms' => '国土交通省。国土数値情報の利用条件（非商用）。「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => '国土数値情報 行政区域データ (N03)',
-			'sources.n03.use' => '日本の輪郭と都道府県境、県境をまたぐ区間の都道府県別キロ',
+			'sources.n03.use' => '日本の輪郭と都道府県境、県境をまたぐ区間の都道府県別キロ、背景の一部の島の形',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
+			'sources.naturalEarth.name' => 'Natural Earth',
+			'sources.naturalEarth.use' => '日本の外の周辺の陸地の形（背景）',
+			'sources.naturalEarth.terms' => 'パブリックドメイン。Made with Natural Earth',
 			'sources.gsi.name' => '国土地理院 ベクトルタイル・最適化ベクトルタイル',
 			'sources.gsi.use' => '現行区間の線路形状、田端信号場付近の線路形状の一部',
 			'sources.gsi.terms' => '国土地理院コンテンツ利用規約（公共データ利用規約 第1.0版、PDL1.0）。出典：国土地理院最適化ベクトルタイル（https://github.com/gsi-cyberjapan/optimal_bvmap）。「国土地理院最適化ベクトルタイル（鉄道中心線）」を加工して作成。出典：国土地理院ベクトルタイル（鉄道中心線）を加工して作成',
@@ -1841,6 +1958,8 @@ extension on TranslationsJa {
 			'sources.wikipedia.name' => '日本語版ウィキペディア',
 			'sources.wikipedia.use' => '路線図、接続、廃線履歴、読み',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
+			_ => null,
+		} ?? switch (path) {
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => '英語名、一部の駅座標',
 			'sources.wikidata.terms' => 'CC0 1.0',
@@ -1888,8 +2007,6 @@ extension on TranslationsJa {
 			'lineDetail.record' => 'この路線を記録する',
 			'lineDetail.clear' => 'この路線の記録をすべて消す',
 			'lineDetail.hint' => '区間をタップ：乗車表示の切替・長押ししてなぞる：複数区間の切替・駅の丸をタップ：訪問表示の切替',
-			_ => null,
-		} ?? switch (path) {
 			'lineDetail.sectionRidden' => ({required Object from, required Object to}) => '${from}〜${to}、乗車済。タップで解除',
 			'lineDetail.sectionOpen' => ({required Object from, required Object to}) => '${from}〜${to}、未乗。タップで乗車済',
 			'lineDetail.stopNode' => ({required Object name}) => '${name}の訪問を切り替える',
@@ -2033,6 +2150,7 @@ extension on TranslationsJa {
 			'mapSheet.unmapped' => '地図に表示なし',
 			'mapSheet.visited' => 'この駅に行ったことがある',
 			'mapSheet.visitedHint' => '完乗率の対象外・地図の丸のみ表示',
+			'mapSheet.visitedTone' => ({required Object tone}) => 'この駅に行ったことがある・${tone}',
 			'mapSheet.noVisits' => '立ち寄り記録なし · 地図や路線詳細の駅をタップして追加',
 			'mapSheet.pickerLabel' => 'この場所を通る路線',
 			'mapSheet.partlyClosed' => 'この区間は廃止',

@@ -2,7 +2,7 @@
 
 | 폴더·파일 | 내용 | 누가 쓰나 |
 |---|---|---|
-| `imports/` | 원천 스냅샷. 출처마다 폴더 하나 (`noritsubushi`, `stationdb`, `wiki`, `wikidata`, `namuwiki`, `n02`, `n03`, `n05`, `osm`, `glyphs`). 재배포하지 않아 저장소에 없음 | 수집 도구 |
+| `imports/` | 원천 스냅샷. 출처마다 폴더 하나 (`noritsubushi`, `stationdb`, `wiki`, `wikidata`, `namuwiki`, `n02`, `n03`, `n05`, `osm`, `glyphs`, `naturalearth`). 재배포하지 않아 저장소에 없음 | 수집 도구 |
 | `ids/id_map.json` | 공개 ID 표(내부 키 → 공개 ID). 내부 키는 원천 개체의 변하지 않는 열쇠이고 읽기는 들지 않음(아래 「공개 ID」). 추적 파일 | `gen_source.py`·`gen_extra.py`가 읽고 `new_ids.py`가 더함 |
 | `candidates/` | 도구가 만든 후보와 보고서. 저장소에 없음 | 기계 |
 | `overrides/` | 사람이 정한 값 (읽기, 노선·사업자 한글 이름, 운전 계통, 옛 폐선 구간 이력, 끼워 넣을 옛 역 목록, 판의 기준일, 역 좌표, 선형 검사 예외). 생성기 안에 있던 손 보정 표는 `hand_tables.json`에 표마다 설명과 함께 있음 | 사람 |

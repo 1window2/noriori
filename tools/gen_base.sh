@@ -1,7 +1,7 @@
 #!/bin/bash
 # N03 행정구역에서 앱에 넣는 기본 배경을 만든다. 원본이 새 판일 때만 돌린다.
 # 쓰는 법: gen_base.sh <N03 prefecture.geojson> <mapshaper-xl 경로> [간격 m]
-# 결과 data/base/land.geojson, border.geojson, pref.geojson은 그대로 두고 gen_tiles가 타일로 묶는다
+# 결과 data/base/land.geojson, border.geojson, pref.geojson, outside.geojson, foreign.geojson은 그대로 두고 gen_tiles가 타일로 묶는다
 set -eo pipefail
 cd "$(dirname "$0")/.."
 src=$1
@@ -22,3 +22,7 @@ rm data/base/.prefs.topo.json
 python3 -I tools/base_exclude.py
 # 일반 지도(도로·건물)의 가림막. land.geojson이 바뀌면 다시 만든다 (tools/gen_base_outside.py)
 python3 -I tools/gen_base_outside.py
+# 주변국 땅(Natural Earth와 뺀 섬). land·outside가 바뀌면 다시 만든다 (tools/gen_base_foreign.py)
+python3 -I tools/gen_base_foreign.py "$ms"
+# 앱 카메라 보정의 일본 육지 상자 (tools/gen_japan_boxes.py)
+python3 -I tools/gen_japan_boxes.py

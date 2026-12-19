@@ -413,6 +413,12 @@ final class Network {
     return a == b || (groups[a] != null && groups[a] == groups[b]);
   }
 
+  /// 그 역의 모든 node. 묶음이 없으면 자기 하나다 (DESIGN §2.8 B). 역 기준 기록 목록이 쓴다.
+  Set<String> stationNodes(String node) {
+    final group = data.nodeGroups[node];
+    return {node, if (group != null) ...?_groupNodes[group]};
+  }
+
   /// 노선도에 그리는 역인가. 신호장과 분기점은 아니다.
   bool isShown(String node) => _shown.contains(node);
 

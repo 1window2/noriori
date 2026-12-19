@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -115,13 +116,66 @@ void main() {
         }
         expect(outside, lessThan(border));
         expect(border, lessThan(rail));
-        // 일반 지도 층은 한데 모여 물 바로 뒤에서 경계 바로 앞까지다
-        expect(ids.sublist(water + 1, border), standardMapLayers);
+        // 일반 지도 층은 한데 모여 물 바로 뒤에 들고, 그 뒤 주변국 땅이 경계 바로 앞에 든다
+        expect(ids.sublist(water + 1, border), [...standardMapLayers, foreignLandLayer]);
         // 철도·역·표식은 모두 가림막 위다
         for (final (i, layer) in layers.indexed) {
           final source = layer['source'];
           if (source == 'rail' || source == 'rail-osm' || source == soloLabelsSource) expect(i, greaterThan(outside), reason: '${layer['id']}');
         }
+      });
+
+      test('$name: 주변국 땅은 가림막 바로 위·도도부현 경계 바로 아래에 늘 보이는 불투명 면이다', () {
+        final layers = _layers(_bundled(tokens));
+        final ids = [for (final layer in layers) layer['id']! as String];
+        final foreign = ids.indexOf(foreignLandLayer);
+        expect(foreignLandLayer, 'foreign-land');
+        expect(ids.where((id) => id == foreignLandLayer), hasLength(1));
+        // water < 일반 지도 층 < foreign-land < pref-border, outside < foreign-land < pref-border
+        expect(ids.indexOf('water'), lessThan(foreign));
+        for (final id in standardMapLayers) {
+          expect(ids.indexOf(id), lessThan(foreign), reason: id);
+        }
+        expect(ids.indexOf(outsideMaskLayer), foreign - 1);
+        expect(ids.indexOf('pref-border'), foreign + 1);
+        expect(ids.indexOf('japan-land'), lessThan(foreign));
+        // 플레인·일반 모두 보인다: 일반 지도 층이 아니고, 꺼진 채로 들지 않는다
+        expect(standardMapLayers, isNot(contains(foreignLandLayer)));
+        final layer = layers[foreign];
+        expect([layer['source'], layer['source-layer'], layer['type']], ['japan', 'foreign', 'fill']);
+        expect(layer['layout'], isNull);
+        expect(layer.containsKey('filter'), isFalse);
+        expect(layer.containsKey('minzoom') || layer.containsKey('maxzoom'), isFalse);
+        // 테두리(국경선·해안선)도 투명도도 없이 토큰 한 색이다
+        expect(layer['paint'], {'fill-color': _hex(tokens.mapForeignLand)});
+        // 철도·역·표식은 모두 주변국 땅 위다
+        for (final (i, l) in layers.indexed) {
+          final source = l['source'];
+          if (source == 'rail' || source == 'rail-osm' || source == soloLabelsSource) expect(i, greaterThan(foreign), reason: '${l['id']}');
+        }
+      });
+
+      test('$name: 온라인 배경의 바다는 z8부터 긋고, 그 아래는 호수·강만 긋는다(일반화된 바다 면이 魚釣島 같은 작은 섬을 덮지 않게)', () {
+        final layers = _layers(_bundled(tokens));
+        final ids = [for (final layer in layers) layer['id']! as String];
+        final inland = layers[ids.indexOf(inlandWaterLayer)], water = layers[ids.indexOf('water')];
+        expect(inlandWaterLayer, 'water-inland');
+        expect(oceanMinZoom, 8.0);
+        // 일본 땅 위·바다 바로 앞, 둘 다 온라인 배경의 water 층을 바다 색으로 칠한다
+        expect(ids.indexOf('japan-land'), lessThan(ids.indexOf(inlandWaterLayer)));
+        expect(ids.indexOf(inlandWaterLayer), ids.indexOf('water') - 1);
+        for (final layer in [inland, water]) {
+          expect([layer['source'], layer['source-layer'], layer['type']], ['base', 'water', 'fill']);
+          expect(layer['paint'], {'fill-color': _hex(tokens.water)});
+          expect(layer['layout'], isNull);
+        }
+        expect(inland['maxzoom'], oceanMinZoom);
+        expect(inland.containsKey('minzoom'), isFalse);
+        expect(inland['filter'], ['!=', ['get', 'class'], 'ocean']);
+        expect(water['minzoom'], oceanMinZoom);
+        expect(water.containsKey('maxzoom') || water.containsKey('filter'), isFalse);
+        // 바다를 빼도 같은 색이다: 바탕이 바다 색이다
+        expect(layers.first['paint'], {'background-color': _hex(tokens.water)});
       });
 
       test('$name: 도로는 class를 하나씩 골라 철도·뱃길·길은 그리지 않는다', () {
@@ -212,6 +266,62 @@ void main() {
       }
     });
 
+    test('주변국 땅 색: 일본 땅보다 바다에 가깝고, 해안선은 알아볼 만하다 (ΔE·대비 불변식)', () {
+      // CIE L*a*b*(D65)와 ΔE76
+      List<double> lab(Color c) {
+        double lin(double v) => v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+        final (r, g, b) = (lin(c.r), lin(c.g), lin(c.b));
+        final x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047;
+        final y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        final z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+        double f(double t) => t > 0.008856 ? math.pow(t, 1 / 3).toDouble() : 7.787 * t + 16 / 116;
+        return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+      }
+
+      double de(Color a, Color b) {
+        final (p, q) = (lab(a), lab(b));
+        return math.sqrt([for (var i = 0; i < 3; i++) (p[i] - q[i]) * (p[i] - q[i])].reduce((a, b) => a + b));
+      }
+
+      double contrast(Color a, Color b) {
+        final (x, y) = (a.computeLuminance(), b.computeLuminance());
+        return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
+      }
+
+      expect(AppTokens.light.mapForeignLand, const Color(0xFFDCE3E2));
+      expect(AppTokens.dark.mapForeignLand, const Color(0xFF162632));
+      for (final tokens in [AppTokens.light, AppTokens.dark]) {
+        final foreign = tokens.mapForeignLand;
+        final seaGap = de(foreign, tokens.water), japanGap = de(foreign, tokens.land);
+        // 바다와 해안선을 알아볼 만큼 다르다(라이트 5.2, 다크 3.4)
+        expect(seaGap, greaterThanOrEqualTo(3));
+        // 일본 땅과는 분명히 다르다(라이트 8.2, 다크 9.3)
+        expect(japanGap, greaterThanOrEqualTo(5));
+        // 흐린 땅: 일본 땅보다 바다 쪽에 있다. 바다와의 차이가 일본 땅과 바다의 차이보다, 일본 땅과의 차이보다 작다
+        expect(seaGap, lessThan(de(tokens.land, tokens.water)));
+        expect(seaGap, lessThan(japanGap));
+        // 글자 대비로는 거의 같은 밝기 띠다: 미승 선(먹)이 주변국 땅 위에서도 일본 땅 위만큼 보인다
+        expect(contrast(foreign, tokens.water), lessThan(1.1));
+        expect(contrast(tokens.lineUnridden, foreign), greaterThan(3));
+        // 강조색이 아니다
+        for (final accent in [tokens.lineRidden, tokens.lineRiddenJr, tokens.lineRiddenSoft, tokens.lineClosedRidden, tokens.walkTransfer]) {
+          expect(foreign, isNot(accent));
+        }
+      }
+    });
+
+    test('지도 탭은 주변국 땅에 반응하지 않는다: 탭 조회는 철도 층 이름을 늘 적어 묻는다', () {
+      final source = File('lib/features/map/ui/map_home_screen.dart').readAsStringSync();
+      expect(source, isNot(contains(foreignLandLayer)));
+      expect(source, isNot(contains('foreignLandLayer')));
+      // queryRenderedFeatures는 층 목록을 꼭 넘긴다(null이면 모든 층을 묻는다)
+      final calls = RegExp(r'queryRenderedFeatures\w*\(([^)]*)\)').allMatches(source).map((m) => m.group(1)!).toList();
+      expect(calls, isNotEmpty);
+      for (final args in calls) {
+        expect(args.split(',').map((a) => a.trim()).elementAt(1), 'layers');
+      }
+    });
+
     test('내장 배경이 없으면 온라인 지도도 일반 지도 층도 가림막도 없다 (9-2회차 결정 4-7)', () {
       final text = railStyle(tiles: '/x/rail.pmtiles', osmTiles: '/x/rail-osm.pmtiles', glyphs: '/x/glyph-{range}.pbf', tokens: AppTokens.light);
       final style = jsonDecode(text) as Map<String, Object?>;
@@ -223,6 +333,9 @@ void main() {
         expect(ids, isNot(contains(id)));
       }
       expect(text, isNot(contains('outside')));
+      // 주변국 땅도 내장 배경에 있다
+      expect(ids, isNot(contains(foreignLandLayer)));
+      expect(text, isNot(contains('foreign')));
       expect(text, isNot(contains('transportation')));
     });
 

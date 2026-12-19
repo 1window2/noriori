@@ -137,6 +137,7 @@ void main() {
       'node_explicit': 0,
       'date_input': null,
       'note': null,
+      'tone': null,
     });
     final trips = {for (final row in await _rows(db, 'trip')) row['id']: row};
     expect(trips['t안']!['title'], '여행');

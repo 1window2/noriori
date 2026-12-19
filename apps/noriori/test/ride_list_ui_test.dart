@@ -1,0 +1,746 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:noriori/app/router.dart';
+import 'package:noriori/app/session_providers.dart';
+import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/widgets/tab_title.dart';
+import 'package:noriori/features/record/controller/record_list_controller.dart';
+import 'package:noriori/features/record/controller/ride_query_controller.dart';
+import 'package:noriori/features/record/ui/map_sheets.dart';
+import 'package:noriori/features/record/ui/record_list_screen.dart';
+import 'package:noriori/features/record/ui/ride_query_bar.dart';
+import 'package:noriori/features/record/ui/ride_tile.dart';
+import 'package:noriori/features/stats/controller/stats_controller.dart';
+import 'package:noriori/i18n/strings.g.dart';
+import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_store/noriori_store.dart';
+
+// 탑승 기록 목록: 휴지통 삭제, 안 B 두 줄, 필터·정렬 팝업, 실시간 검색, 노선·역 기준 목록 (DESIGN §8.2).
+
+const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+
+/// JR 노선 하나(l_jr)와 JR 외 노선 하나(l_pv).
+final _network = Network(
+  const NetworkData(
+    routes: [],
+    edges: [],
+    routeEdges: [],
+    stops: [],
+    attrs: [
+      NetAttr(edgeId: 'e1', lineId: 'l_jr', operatorId: 'jr', lineageId: 'a', carryoverGroup: 'a', period: _ongoing),
+      NetAttr(edgeId: 'e2', lineId: 'l_pv', operatorId: 'pv', lineageId: 'b', carryoverGroup: 'b', period: _ongoing),
+    ],
+    lives: [],
+    units: [],
+    publicNodes: {},
+    nodeGroups: {},
+    operators: [NetOperator(id: 'jr', category: 'jr'), NetOperator(id: 'pv', category: 'generalPrivate')],
+    lineOrder: ['l_jr', 'l_pv'],
+  ),
+);
+
+const _a = RideSummary(
+  rideId: RideId('a'),
+  status: ResolveStatus.ok,
+  lineLabel: '야마노테선',
+  fromLabel: '신주쿠',
+  toLabel: '하라주쿠',
+  lineId: 'l_jr',
+  date: '2024-03-02',
+  dateInput: '2024-03-02',
+  km10: 3660,
+  createdAtMs: 10,
+  updatedAtMs: 10,
+  importSource: 'noritsubushi:a.csv',
+  fromAlighted: true,
+  toAlighted: false,
+  transferCount: 2,
+  lineIds: {'l_jr'},
+);
+
+const _b = RideSummary(
+  rideId: RideId('b'),
+  status: ResolveStatus.ok,
+  lineLabel: '도요코선',
+  fromLabel: '시부야',
+  toLabel: '요코하마',
+  lineId: 'l_pv',
+  date: '2023-01-01',
+  dateInput: '2023-01-01',
+  km10: 242,
+  createdAtMs: 20,
+  updatedAtMs: 20,
+  fromAlighted: true,
+  toAlighted: true,
+  lineIds: {'l_pv'},
+);
+
+const _c = RideSummary(
+  rideId: RideId('c'),
+  status: ResolveStatus.ok,
+  lineLabel: '주오선',
+  fromLabel: '도쿄',
+  toLabel: '다치카와',
+  lineId: 'l_jr',
+  createdAtMs: 30,
+  updatedAtMs: 30,
+  fromAlighted: true,
+  toAlighted: true,
+  lineIds: {'l_jr'},
+);
+
+Finder _row(String from) => find.textContaining('$from → ');
+
+Future<void> _pump(
+  WidgetTester tester,
+  Widget home, {
+  List<Override> overrides = const [],
+  AppLocale locale = AppLocale.ko,
+  double width = 360,
+  double scale = 1.0,
+}) async {
+  LocaleSettings.setLocaleSync(locale);
+  addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+  tester.view.physicalSize = Size(width, 800);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [networkProvider.overrideWithValue(_network), ...overrides],
+      child: TranslationProvider(
+        child: MaterialApp(
+          theme: appTheme(Brightness.light),
+          locale: locale.flutterLocale,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+            child: child!,
+          ),
+          home: home,
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// 기록 탭의 탑승 기록과 같은 짜임: 위의 [필터] [정렬] [검색]과 아래 목록.
+Widget _listHome() => Scaffold(
+      appBar: AppBar(actions: const [RideQueryActions(scope: RideScope.home)]),
+      body: const RecordListScreen(),
+    );
+
+List<Override> _rides(List<RideSummary> rides) => [rideListProvider.overrideWith((ref) => Stream.value(rides))];
+
+double _top(Finder finder) => finder.evaluate().isEmpty ? double.infinity : (finder.evaluate().first.renderObject! as RenderBox).localToGlobal(Offset.zero).dy;
+
+void main() {
+  group('안 B 두 줄', () {
+    for (final locale in AppLocale.values) {
+      testWidgets('●/○ 점, 둘째 줄의 거리·날짜·출처·갈아탐·역할, 휴지통 (${locale.languageCode})', (tester) async {
+        final handle = tester.ensureSemantics();
+        final t = locale.buildSync().record;
+        var deleted = 0;
+        await _pump(
+          tester,
+          Scaffold(body: RideTile(ride: _a, stationRole: NodeRole.passed, onDelete: () => deleted++)),
+          locale: locale,
+        );
+        expect(tester.takeException(), isNull);
+        // 첫 줄: 승하차는 꽉 찬 점, 지나감은 빈 점
+        expect(_row('신주쿠'), findsOneWidget);
+        expect([for (final dot in tester.widgetList<EndDot>(find.byType(EndDot))) dot.filled], [true, false]);
+        // 점과 이름 사이 4dp
+        final dot = tester.getRect(find.byType(EndDot).first);
+        final title = tester.getRect(_row('신주쿠'));
+        expect(dot.left - title.left, lessThan(1));
+        // 화면 읽기는 점을 뜻으로 읽는다
+        expect(find.bySemanticsLabel('${t.boarded(name: '신주쿠')}, ${t.passedAt(name: '하라주쿠')}'), findsOneWidget);
+        // 둘째 줄: 노선 · 거리 · 날짜 · 출처 · 갈아탐 · 역할. 거리는 오른쪽 끝이 아니라 노선 바로 뒤다
+        final meta = find.textContaining('야마노테선 · ${t.km(km: '366.0')} · ');
+        expect(meta, findsOneWidget);
+        final metaText = tester.widget<Text>(meta).data!;
+        expect(metaText, endsWith(' · ${t.sourceNoritsubushi} · ${t.transfers(n: 2)} · ${t.rolePassed}'));
+        expect(tester.widget<Text>(meta).maxLines, 1);
+        // 휴지통: 48dp, 차분한 색, 「삭제: 출발→도착」
+        final trash = find.byTooltip(t.deleteRide(from: '신주쿠', to: '하라주쿠'));
+        expect(trash, findsOneWidget);
+        expect(tester.getSize(trash).width, greaterThanOrEqualTo(48));
+        expect(tester.getSize(trash).height, greaterThanOrEqualTo(48));
+        await tester.tap(trash);
+        expect(deleted, 1);
+        handle.dispose();
+      });
+    }
+
+    testWidgets('긴 역 이름은 한 줄에서 말줄임하고 흐르지 않는다. 출처가 다른 가져오기·직접 기록', (tester) async {
+      const long = RideSummary(
+        rideId: RideId('l'),
+        status: ResolveStatus.ok,
+        lineLabel: '아주 긴 노선 이름 아주 긴 노선 이름',
+        fromLabel: 'Higashi-Hannō-Kōen-mae-Station-Very-Long-Name',
+        toLabel: 'Nishi-Kokubunji-Kōen-mae-Station-Very-Long-Name',
+        importSource: 'other-app',
+        fromAlighted: false,
+        toAlighted: true,
+      );
+      await _pump(tester, const Scaffold(body: Column(children: [RideTile(ride: long), RideTile(ride: _b)])), width: 320);
+      expect(tester.takeException(), isNull);
+      final rich = tester.widget<RichText>(find.descendant(of: find.byType(RideTile).first, matching: find.byType(RichText)).first);
+      expect(rich.maxLines, 1);
+      expect(rich.overflow, TextOverflow.ellipsis);
+      expect([for (final dot in tester.widgetList<EndDot>(find.byType(EndDot))) dot.filled], [false, true, true, true]);
+      expect(find.textContaining(' · 가져옴'), findsOneWidget);
+      // 직접 기록은 출처를 적지 않고, onDelete가 없으면 휴지통도 없다
+      expect(find.textContaining('도요코선 · 24.2 km · '), findsOneWidget);
+      expect(find.textContaining('노리츠부시'), findsNothing);
+      expect(find.byIcon(Icons.delete_outline), findsNothing);
+    });
+    testWidgets('끝 역 점은 그 끝 노선의 갈래 색: JR 초록·JR 외 파랑, 직통은 끝마다, 노선을 모르면 기본 파랑', (tester) async {
+      const mixed = RideSummary(
+        rideId: RideId('m'),
+        status: ResolveStatus.ok,
+        lineLabel: '직통',
+        fromLabel: '가',
+        toLabel: '나',
+        lineId: 'l_jr',
+        toLineId: 'l_pv',
+        date: '2024-03-02',
+        dateInput: '2024-03-02',
+        fromAlighted: true,
+        toAlighted: false,
+        lineIds: {'l_jr', 'l_pv'},
+      );
+      const reverse = RideSummary(
+        rideId: RideId('r'),
+        status: ResolveStatus.ok,
+        lineLabel: '직통',
+        fromLabel: '다',
+        toLabel: '라',
+        lineId: 'l_pv',
+        toLineId: 'l_jr',
+        fromAlighted: false,
+        toAlighted: true,
+        lineIds: {'l_jr', 'l_pv'},
+      );
+      const unresolved = RideSummary(
+        rideId: RideId('u'),
+        status: ResolveStatus.needsInput,
+        lineLabel: '?',
+        fromLabel: '마',
+        toLabel: '바',
+        fromAlighted: true,
+        toAlighted: true,
+      );
+      await _pump(
+        tester,
+        const Scaffold(
+          body: Column(
+            children: [
+              RideTile(ride: _a),
+              RideTile(ride: _b),
+              RideTile(ride: mixed),
+              RideTile(ride: reverse),
+              RideTile(ride: unresolved),
+            ],
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final tokens = tester.element(find.byType(RideTile).first).tokens;
+      expect(tokens.lineRiddenJr, isNot(tokens.lineRiddenOther));
+      final dots = tester.widgetList<EndDot>(find.byType(EndDot)).toList();
+      expect([for (final dot in dots) dot.color], [
+        tokens.lineRiddenJr, tokens.lineRiddenJr, // JR 노선
+        tokens.lineRiddenOther, tokens.lineRiddenOther, // JR 외 노선
+        tokens.lineRiddenJr, tokens.lineRiddenOther, // JR → JR 외 직통
+        tokens.lineRiddenOther, tokens.lineRiddenJr, // JR 외 → JR 직통
+        null, null, // 노선을 모르는 기록
+      ]);
+      // 꽉 찬 점은 그 색으로 채우고, 빈 점은 그 색 1.5dp 테에 바탕색이다
+      BoxDecoration paint(int i) =>
+          tester.widget<Container>(find.descendant(of: find.byType(EndDot).at(i), matching: find.byType(Container))).decoration! as BoxDecoration;
+      expect(paint(4).color, tokens.lineRiddenJr);
+      expect(paint(4).border, isNull);
+      expect(paint(5).color, tokens.surface);
+      expect((paint(5).border! as Border).top.color, tokens.lineRiddenOther);
+      expect((paint(5).border! as Border).top.width, 1.5);
+      expect(paint(8).color, tokens.lineRidden);
+    });
+  });
+
+  group('휴지통 삭제', () {
+    testWidgets('밀어서 지우기는 없고, 휴지통으로 지운 뒤 되돌리기로 살린다. 고르는 동안은 휴지통을 숨긴다', (tester) async {
+      final dir = Directory.systemTemp.createTempSync('ride-trash');
+      final db = UserDb(openDirect(File('${dir.path}/user.sqlite')));
+      final store = RecordStore(db, interpreter: RideInterpreter(_network), now: () => 5000);
+      const leg = RideLeg(
+        seq: 0,
+        lineId: LineId('l_jr'),
+        routeId: RouteId('r'),
+        fromNode: NodeId('n1'),
+        toNode: NodeId('n2'),
+        lineLabel: '야마노테선',
+        fromLabel: '가',
+        toLabel: '나',
+      );
+      const ride = Ride(rideId: RideId('x'), legs: [leg], datasetVersion: 'e', createdAt: 1, updatedAt: 1, deviceId: 'd');
+      await tester.runAsync(() => store.apply(const Change(before: [], after: [ride])));
+      Future<bool> deleted() async => (await tester.runAsync(store.allRides))!.single.isDeleted;
+      const summary = RideSummary(
+        rideId: RideId('x'),
+        status: ResolveStatus.ok,
+        lineLabel: '야마노테선',
+        fromLabel: '가',
+        toLabel: '나',
+        fromAlighted: true,
+        toAlighted: true,
+      );
+      await _pump(tester, _listHome(), overrides: [
+        ..._rides(const [summary, _b]),
+        recordCommandsProvider.overrideWithValue(RecordCommands(store, () => 6000)),
+      ]);
+      expect(find.byType(Dismissible), findsNothing);
+      await tester.drag(_row('가'), const Offset(-300, 0));
+      await tester.pumpAndSettle();
+      expect(await deleted(), isFalse, reason: '밀어서는 지우지 않는다');
+
+      // 고르는 동안에는 줄마다의 휴지통이 없다
+      await tester.longPress(_row('가'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.delete_outline), findsNothing);
+      await tester.tap(find.byTooltip('취소'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.delete_outline), findsNWidgets(2));
+
+      await tester.tap(find.byTooltip('삭제: 가→나'));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump();
+      expect(await deleted(), isTrue);
+      await tester.pump(const Duration(milliseconds: 750));
+      expect(find.text('기록 삭제됨'), findsOneWidget);
+      await tester.tap(find.text('되돌리기'));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump();
+      expect(await deleted(), isFalse);
+      await tester.pumpAndSettle(const Duration(seconds: 6));
+      await tester.runAsync(db.close);
+      dir.deleteSync(recursive: true);
+    });
+
+    testWidgets('역 방문 목록도 밀지 않고 휴지통으로 지운다', (tester) async {
+      await _pump(tester, const Scaffold(body: VisitListView()), overrides: [
+        visitsProvider.overrideWith(
+          (ref) => Stream.value(const [VisitSummary(visitId: VisitId('v'), node: 'n', label: '신주쿠')]),
+        ),
+      ]);
+      expect(find.byType(Dismissible), findsNothing);
+      final trash = find.byTooltip('삭제: 신주쿠');
+      expect(trash, findsOneWidget);
+      expect(tester.getSize(trash).height, greaterThanOrEqualTo(48));
+    });
+
+    testWidgets('역 방문 목록의 휴지통 삭제는 5초 되돌리기를 띄운다', (tester) async {
+      final dir = Directory.systemTemp.createTempSync('visit-trash');
+      final db = UserDb(openDirect(File('${dir.path}/user.sqlite')));
+      final store = RecordStore(db, interpreter: RideInterpreter(_network), now: () => 5000);
+      final commands = RecordCommands(store, () => 6000);
+      await tester.runAsync(() => commands.addVisit(node: 'n', label: '신주쿠', deviceId: 'd', id: 'v1'));
+      await _pump(tester, const Scaffold(body: VisitListView()), overrides: [
+        recordQueriesProvider.overrideWithValue(RecordQueries(db)),
+        recordCommandsProvider.overrideWithValue(commands),
+      ]);
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump();
+      await tester.tap(find.byTooltip('삭제: 신주쿠'));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 750));
+      expect(find.text('방문 삭제됨'), findsOneWidget);
+      expect(find.text('되돌리기'), findsOneWidget);
+      await tester.pumpAndSettle(const Duration(seconds: 6));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+      await tester.runAsync(db.close);
+      dir.deleteSync(recursive: true);
+    });
+  });
+
+  group('필터·정렬', () {
+    testWidgets('필터 팝업: 취소는 버리고 확인은 걸고 초기화는 되돌린다. 깔때기가 차고 강조색이 된다', (tester) async {
+      await _pump(tester, _listHome(), overrides: _rides(const [_a, _b, _c]));
+      final accent = Theme.of(tester.element(find.byType(RecordListScreen))).colorScheme.primary;
+      expect(find.byIcon(Icons.filter_alt_outlined), findsOneWidget);
+      expect(find.byIcon(Icons.filter_alt), findsNothing);
+
+      Future<void> open() async {
+        await tester.tap(find.byWidgetPredicate((w) => w is IconButton && (w.tooltip == '필터' || w.tooltip == '필터 적용 중')));
+        await tester.pumpAndSettle();
+      }
+
+      bool checked(String label) =>
+          tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, label)).value!;
+
+      await open();
+      for (final head in ['검색어 매칭 범위', '노선', '출처']) {
+        expect(find.text(head), findsOneWidget);
+      }
+      for (final label in ['승차역', '하차역', '구간 포함 역', 'JR', 'JR 외', '직접 기록', '노리츠부시']) {
+        expect(checked(label), isTrue, reason: '$label 기본은 켬');
+      }
+      await tester.tap(find.text('JR 외'));
+      await tester.pump();
+      expect(checked('JR 외'), isFalse);
+      await tester.tap(find.text('취소'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.filter_alt_outlined), findsOneWidget, reason: '취소는 버린다');
+      expect(_row('시부야'), findsOneWidget);
+
+      await open();
+      expect(checked('JR 외'), isTrue);
+      await tester.tap(find.text('JR 외'));
+      await tester.tap(find.text('확인'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.filter_alt), findsOneWidget);
+      expect(tester.widget<Icon>(find.byIcon(Icons.filter_alt)).color, accent);
+      expect(find.byTooltip('필터 적용 중'), findsOneWidget);
+      expect(_row('시부야'), findsNothing, reason: 'JR 외 기록이 빠진다');
+      expect(_row('신주쿠'), findsOneWidget);
+      expect(_row('도쿄'), findsOneWidget);
+
+      await open();
+      await tester.tap(find.text('초기화'));
+      await tester.pump();
+      expect(checked('JR 외'), isTrue);
+      await tester.tap(find.text('확인'));
+      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.filter_alt_outlined), findsOneWidget);
+      expect(_row('시부야'), findsOneWidget);
+
+      // 0건이면 조건에 맞는 기록 없음과 필터 초기화
+      await open();
+      await tester.tap(find.text('직접 기록'));
+      await tester.tap(find.text('노리츠부시'));
+      await tester.tap(find.text('확인'));
+      await tester.pumpAndSettle();
+      expect(find.text('조건에 맞는 기록 없음'), findsOneWidget);
+      await tester.tap(find.text('필터 초기화'));
+      await tester.pumpAndSettle();
+      expect(find.text('조건에 맞는 기록 없음'), findsNothing);
+      expect(find.byIcon(Icons.filter_alt_outlined), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('정렬 팝업: 거리 오름차순은 거리 없는 기록을 맨 아래에 두고, 초기화는 탑승일자 내림차순이다', (tester) async {
+      await _pump(tester, _listHome(), overrides: _rides(const [_a, _b, _c]));
+      final accent = Theme.of(tester.element(find.byType(RecordListScreen))).colorScheme.primary;
+      // 기본: 탑승일자 내림차순, 날짜 모름은 맨 아래
+      expect(_top(_row('신주쿠')) < _top(_row('시부야')) && _top(_row('시부야')) < _top(_row('도쿄')), isTrue);
+      expect(tester.widget<Icon>(find.byIcon(Icons.swap_vert)).color, isNot(accent));
+
+      await tester.tap(find.byTooltip('정렬'));
+      await tester.pumpAndSettle();
+      for (final label in ['내림차순', '오름차순', '탑승일자', '거리(km)', '추가일자', '수정일자']) {
+        expect(find.text(label), findsOneWidget);
+      }
+      await tester.tap(find.text('거리(km)'));
+      await tester.tap(find.text('오름차순'));
+      await tester.tap(find.text('확인'));
+      await tester.pumpAndSettle();
+      expect(_top(_row('시부야')) < _top(_row('신주쿠')) && _top(_row('신주쿠')) < _top(_row('도쿄')), isTrue);
+      expect(tester.widget<Icon>(find.byIcon(Icons.swap_vert)).color, accent);
+
+      // 취소는 그대로 둔다
+      await tester.tap(find.byTooltip('정렬 변경됨'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('추가일자'));
+      await tester.tap(find.text('취소'));
+      await tester.pumpAndSettle();
+      expect(_top(_row('시부야')) < _top(_row('신주쿠')), isTrue);
+
+      await tester.tap(find.byTooltip('정렬 변경됨'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('초기화'));
+      await tester.tap(find.text('확인'));
+      await tester.pumpAndSettle();
+      expect(_top(_row('신주쿠')) < _top(_row('시부야')) && _top(_row('시부야')) < _top(_row('도쿄')), isTrue);
+      expect(tester.widget<Icon>(find.byIcon(Icons.swap_vert)).color, isNot(accent));
+    });
+
+    testWidgets('검색: 돋보기로 열어 칠 때마다 거르고, 구간 안의 역 이름(다른 언어)으로도 찾고, X로 닫으면 지운다', (tester) async {
+      await _pump(tester, _listHome(), overrides: [
+        ..._rides(const [_a, _b, _c]),
+        rideSearchIndexProvider.overrideWith(
+          (ref) async => const RideSearchIndex(
+            nodes: {
+              RideId('a'): RideNodeIndex(fromNode: 'n_shinjuku', toNode: 'n_harajuku', passed: {'n_yoyogi'}),
+            },
+            nodeNames: {
+              'n_yoyogi': ['代々木', '요요기'],
+            },
+          ),
+        ),
+      ]);
+      expect(find.byType(TextField), findsNothing);
+      await tester.tap(find.byTooltip('탑승 기록 검색'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsOneWidget);
+      await tester.enterText(find.byType(TextField), '요코');
+      await tester.pumpAndSettle();
+      expect(_row('시부야'), findsOneWidget);
+      expect(_row('신주쿠'), findsNothing);
+      await tester.enterText(find.byType(TextField), '代々木');
+      await tester.pumpAndSettle();
+      expect(_row('신주쿠'), findsOneWidget);
+      expect(_row('시부야'), findsNothing);
+      await tester.enterText(find.byType(TextField), '주오');
+      await tester.pumpAndSettle();
+      expect(_row('도쿄'), findsOneWidget, reason: '노선 이름');
+      // 맞는 기록이 없으면 조건에 맞는 기록 없음
+      await tester.enterText(find.byType(TextField), '없는 역');
+      await tester.pumpAndSettle();
+      expect(find.text('조건에 맞는 기록 없음'), findsOneWidget);
+      // X로 닫으면 검색어를 지우고 접는다
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+      expect(find.byType(TextField), findsNothing);
+      expect(_row('신주쿠'), findsOneWidget);
+      expect(_row('시부야'), findsOneWidget);
+      await tester.tap(find.byTooltip('탑승 기록 검색'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+    });
+  });
+
+  group('좁은 폭·큰 글자', () {
+    for (final locale in AppLocale.values) {
+      testWidgets('세 단추 줄, 필터·정렬 팝업, 검색 줄이 넘치지 않는다 (${locale.languageCode})', (tester) async {
+        final t = locale.buildSync().record;
+        await _pump(
+          tester,
+          Scaffold(
+            body: Column(
+              children: [
+                TabTitle(locale.buildSync().record.title, trailing: const RideQueryActions(scope: RideScope.home), trailingIsIcon: true),
+                const Expanded(child: RecordListScreen()),
+              ],
+            ),
+          ),
+          overrides: _rides(const [_a, _b, _c]),
+          locale: locale,
+          width: 320,
+          scale: 1.3,
+        );
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.byTooltip(t.filterButton));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        for (final label in [t.reset, t.cancel, t.apply, t.matchScope, t.matchVia]) {
+          expect(find.text(label), findsOneWidget, reason: label);
+        }
+        await tester.tap(find.text(t.cancel));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip(t.sortButton));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text(t.byUpdated), findsOneWidget);
+        await tester.tap(find.text(t.cancel));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip(t.search));
+        await tester.pumpAndSettle();
+        expect(find.byType(TextField), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+  });
+
+  group('노선·역 기준 목록', () {
+    testWidgets('/rides?line=과 /rides?station=은 그 기록만 보이고, 역 기준은 역할(승하차·통과)을 적는다', (tester) async {
+      LocaleSettings.setLocaleSync(AppLocale.ko);
+      final router = buildRouter(map: const Text('지도 자리'));
+      await tester.pumpWidget(
+        TranslationProvider(
+          child: ProviderScope(
+            overrides: [
+              editionProvider.overrideWithValue('2026-11-02'),
+              packFactsProvider.overrideWith((ref) async => const PackFacts(stations: 1, lines: 1)),
+              yearlyStatsProvider.overrideWithValue(const []),
+              rideDaysProvider.overrideWithValue(const AsyncData(<RideDay>[])),
+              networkProvider.overrideWithValue(_network),
+              ..._rides(const [_a, _b, _c]),
+              rideIdsForLineProvider('l_pv').overrideWith((ref) => Stream.value({const RideId('b')})),
+              rideRolesAtStationProvider('n_shibuya').overrideWith(
+                (ref) => Stream.value({const RideId('a'): NodeRole.passed, const RideId('b'): NodeRole.alighted}),
+              ),
+            ],
+            child: MaterialApp.router(theme: appTheme(Brightness.light), routerConfig: router),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      unawaited(router.push(ridesLocation(lineId: 'l_pv', title: '도요코선')));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, '도요코선'), findsOneWidget);
+      expect(find.byType(RideQueryActions), findsOneWidget);
+      expect(_row('시부야'), findsOneWidget);
+      expect(_row('신주쿠'), findsNothing);
+      expect(_row('도쿄'), findsNothing);
+      router.pop();
+      await tester.pumpAndSettle();
+
+      unawaited(router.push(ridesLocation(station: 'n_shibuya', title: '시부야')));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(AppBar, '시부야'), findsOneWidget);
+      expect(_row('신주쿠'), findsOneWidget);
+      expect(_row('시부야'), findsOneWidget);
+      expect(_row('도쿄'), findsNothing);
+      expect(find.textContaining(' · 통과'), findsOneWidget);
+      expect(find.textContaining(' · 승하차'), findsOneWidget);
+      // 노선·역 기준 목록의 찾기 상태는 기록 탭의 것과 따로다
+      await tester.tap(find.byTooltip('필터'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('JR'));
+      await tester.tap(find.text('확인'));
+      await tester.pumpAndSettle();
+      expect(_row('신주쿠'), findsNothing);
+      expect(_row('시부야'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('역 시트: 「이 역에 가 봤음」은 시트를 연 채 곧 바뀌고 되돌리기를 띄우지 않는다', (tester) async {
+      LocaleSettings.setLocaleSync(AppLocale.ko);
+      final dir = Directory.systemTemp.createTempSync('station-toggle');
+      final db = UserDb(openDirect(File('${dir.path}/user.sqlite')));
+      final store = RecordStore(db, interpreter: RideInterpreter(_network), now: () => 5000);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            networkProvider.overrideWithValue(_network),
+            nameBookProvider.overrideWithValue(const NameBook(lines: {}, routes: {}, operators: {})),
+            recordQueriesProvider.overrideWithValue(RecordQueries(db)),
+            recordCommandsProvider.overrideWithValue(RecordCommands(store, () => 6000)),
+            deviceIdProvider.overrideWith((ref) async => 'd'),
+            rideRolesAtStationProvider('n_shibuya').overrideWith((ref) => Stream.value(const {})),
+          ],
+          child: TranslationProvider(
+            child: MaterialApp(
+              theme: appTheme(Brightness.light),
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => TextButton(
+                    onPressed: () => showModalBottomSheet<void>(
+                      context: context,
+                      builder: (context) => const StationSheet(node: 'n_shibuya', name: '시부야'),
+                    ),
+                    child: const Text('열기'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Future<void> settle() async {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 750));
+      }
+
+      bool on() => tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value;
+      Future<int> saved() async => (await tester.runAsync(() => RecordQueries(db).watchVisits().first))!.length;
+
+      await tester.tap(find.text('열기'));
+      await tester.pumpAndSettle();
+      expect(on(), isFalse);
+      await tester.tap(find.byType(Switch));
+      await settle();
+      expect(find.byType(StationSheet), findsOneWidget, reason: '시트를 닫지 않는다');
+      expect(on(), isTrue);
+      expect(find.byType(SnackBar), findsNothing, reason: '되돌리기를 띄우지 않는다');
+      expect(await saved(), 1);
+      // 다시 누르면 그 자리에서 꺼진다
+      await tester.tap(find.byType(Switch));
+      await settle();
+      expect(find.byType(StationSheet), findsOneWidget);
+      expect(on(), isFalse);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(await saved(), 0);
+      await tester.pumpAndSettle(const Duration(seconds: 6));
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
+      await tester.runAsync(db.close);
+      dir.deleteSync(recursive: true);
+    });
+
+    testWidgets('역 시트: 「이 역을 지난 기록 · n건」과 승하차 안내의 「기록 보기」가 그 역의 기록으로 간다', (tester) async {
+      LocaleSettings.setLocaleSync(AppLocale.ko);
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) => TextButton(
+                  onPressed: () => showModalBottomSheet<void>(
+                    context: context,
+                    builder: (context) => const StationSheet(node: 'n_shibuya', name: '시부야'),
+                  ),
+                  child: const Text('열기'),
+                ),
+              ),
+            ),
+          ),
+          GoRoute(path: '/rides', builder: (context, state) => Scaffold(body: Text('목록 ${state.uri}'))),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            networkProvider.overrideWithValue(_network),
+            nameBookProvider.overrideWithValue(const NameBook(lines: {}, routes: {}, operators: {})),
+            visitsProvider.overrideWith((ref) => Stream.value(const <VisitSummary>[])),
+            alightedNodesProvider.overrideWith((ref) => Stream.value({'n_shibuya'})),
+            rideRolesAtStationProvider('n_shibuya').overrideWith(
+              (ref) => Stream.value({const RideId('a'): NodeRole.passed, const RideId('b'): NodeRole.alighted}),
+            ),
+          ],
+          child: TranslationProvider(child: MaterialApp.router(theme: appTheme(Brightness.light), routerConfig: router)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final location = ridesLocation(station: 'n_shibuya', title: '시부야');
+
+      await tester.tap(find.text('열기'));
+      await tester.pumpAndSettle();
+      expect(find.text('이 역을 지난 기록 · 2건'), findsOneWidget);
+      await tester.tap(find.text('이 역을 지난 기록 · 2건'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StationSheet), findsNothing, reason: '시트를 닫고 간다');
+      expect(find.text('목록 $location'), findsOneWidget);
+      router.pop();
+      await tester.pumpAndSettle();
+
+      // 승하차로 켜진 「이 역에 가 봤음」: 시트를 닫고 안내와 「기록 보기」
+      await tester.tap(find.text('열기'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(find.byType(StationSheet), findsNothing);
+      expect(find.text('승하차 기록으로 표시된 역 · 기록에서 직접 수정'), findsOneWidget);
+      await tester.tap(find.text('기록 보기'));
+      await tester.pumpAndSettle();
+      expect(find.text('목록 $location'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  });
+}

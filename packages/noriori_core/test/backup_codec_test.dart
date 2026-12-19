@@ -61,11 +61,13 @@ void main() {
             deviceId: 'd',
             dateInput: '2020-01-01',
             note: 'v',
+            tone: RailTone.other,
           ),
         ],
       ),
     );
     final back = BackupFile.decode(file.encode());
+    expect(back.contents.visits.single.tone, RailTone.other);
     expect(back.encode(), file.encode());
     expect(back.contents.rowCount, 3);
     expect(back.contents.stamps, {'t': 2, 'r': 2, 'v': 2});
@@ -230,6 +232,35 @@ void main() {
     expect(back.contents.trips.single.id, 't');
     expect(BackupFile.decode(old, upgradeTo: 2).contents.trips.single.title, 'x');
     expect(() => BackupFile.decode(old, upgradeTo: 2, steps: const {}), throwsFormatException);
+  });
+
+  test('방문의 갈래(tone)는 왕복하고, 칸이 없는 옛 파일과 모르는 값은 역 전체 방문(null)이다', () {
+    Visit visit(RailTone? tone) => Visit(
+          visitId: VisitId('v${tone?.code ?? ''}'),
+          nodeId: const NodeId('n_a'),
+          nodeLabel: 'A',
+          nodeExplicit: true,
+          createdAt: 1,
+          updatedAt: 2,
+          deviceId: 'd',
+          tone: tone,
+        );
+    final text = BackupFile(
+      header: const BackupHeader(userVersion: 2, edition: 'e', appBuild: 1, exportedAt: 1),
+      contents: BackupContents(trips: const [], rides: const [], visits: [visit(null), visit(RailTone.jr), visit(RailTone.other)]),
+    ).encode();
+    final written = jsonDecode(text) as Map<String, Object?>;
+    final rows = (written['tables']! as Map<String, Object?>)['visit']! as List<Object?>;
+    expect([for (final row in rows) (row! as Map<String, Object?>)['tone']], [null, 'jr', 'other']);
+    expect([for (final v in BackupFile.decode(text, upgradeTo: 3).contents.visits) v.tone], [null, RailTone.jr, RailTone.other]);
+    // 스키마 2의 앱이 쓴 파일에는 tone 칸이 없다
+    for (final row in rows) {
+      (row! as Map<String, Object?>).remove('tone');
+    }
+    (rows[1]! as Map<String, Object?>)['tone'] = 'unknown';
+    final old = BackupFile.decode(jsonEncode(written), upgradeTo: 3);
+    expect([for (final v in old.contents.visits) v.tone], [null, null, null]);
+    expect(old.contents.visits.length, 3);
   });
 
   test('설정은 왕복하고 옛 파일에 없어도 읽힌다', () {

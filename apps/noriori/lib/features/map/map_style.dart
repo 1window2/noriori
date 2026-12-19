@@ -1011,6 +1011,18 @@ List<Map<String, Object>> _soloLabelLayers(AppTokens tokens) => [
 /// 온라인 배경의 외국·실효 지배 밖 섬(北方領土·竹島)의 도로와 건물을 덮는다 (DESIGN §7.2, tools/gen_base_outside.py)
 const outsideMaskLayer = 'japan-outside';
 
+/// 온라인 배경(OpenMapTiles `water`)의 바다 면을 긋기 시작하는 배율. 그 아래 바다 면은 일반화되어 魚釣島(4.3km²) 같은 작은 섬을 덮는다.
+/// 바탕(`land` 배경)이 이미 바다 색이라, 그 아래는 호수·강만 긋는 [inlandWaterLayer]가 대신한다 (DESIGN §7.2)
+const oceanMinZoom = 8.0;
+
+/// [oceanMinZoom] 아래에서 온라인 배경의 호수·강만 긋는 층
+const inlandWaterLayer = 'water-inland';
+
+/// 주변국 땅 층. 내장 배경의 `foreign`(일본 밖 땅: Natural Earth 10m와 실효 지배 밖 섬 北方領土·竹島)을 이름·국경선 없이 흐린 땅 색으로 칠한다.
+/// 플레인·일반 지도 모두 늘 보인다([standardMapLayers]에 넣지 않는다). 가림막 바로 위·도도부현 경계 바로 아래다.
+/// 일본 땅이 아니라 눌러도 아무것도 열리지 않는다: 지도 탭은 철도 층만 묻는다 (DESIGN §7.2, tools/gen_base_foreign.py)
+const foreignLandLayer = 'foreign-land';
+
 /// 일반 지도에서만 켜는 층. 스타일에는 늘 꺼진 채로 들어 있고 화면이 보임만 바꾼다. 스타일을 다시 싣지 않아 깜빡이지 않는다
 const standardMapLayers = [
   'base-building',
@@ -1170,15 +1182,35 @@ String railStyle({
               'filter': heatFilter(const {}),
               'paint': {'fill-color': _hex(tokens.lineRidden), 'fill-opacity': opacity},
             },
+          // 온라인 배경의 바다(class ocean)는 [oceanMinZoom]부터 긋는다. 그 아래 바다 면은 일반화되어 작은 섬을 덮는다
+          // (z6 바다 면이 魚釣島를 덮어 센카쿠가 z8 넘어서야 보임, iOS 실화면 2026-12-20). 바탕이 이미 바다 색이라 빼도 같은 색이다
+          {
+            'id': inlandWaterLayer,
+            'type': 'fill',
+            'source': 'base',
+            'source-layer': 'water',
+            'maxzoom': oceanMinZoom,
+            'filter': ['!=', ['get', 'class'], 'ocean'],
+            'paint': {'fill-color': _hex(tokens.water)},
+          },
           {
             'id': 'water',
             'type': 'fill',
             'source': 'base',
             'source-layer': 'water',
+            'minzoom': oceanMinZoom,
             'paint': {'fill-color': _hex(tokens.water)},
           },
           // 일반 지도의 도로·건물과 가림막. 꺼진 채로 넣고 화면이 켠다 (DESIGN §7.2)
           ..._standardLayers(tokens),
+          // 주변국 땅. 불투명이라 온라인 배경의 외국 도로·건물·호수를 덮는다. 테두리(국경선·해안선)는 긋지 않는다
+          {
+            'id': foreignLandLayer,
+            'type': 'fill',
+            'source': 'japan',
+            'source-layer': 'foreign',
+            'paint': {'fill-color': _hex(tokens.mapForeignLand)},
+          },
           {
             'id': 'pref-border',
             'type': 'line',

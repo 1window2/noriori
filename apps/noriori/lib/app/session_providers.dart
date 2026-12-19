@@ -298,7 +298,7 @@ final riddenEdgesProvider = StreamProvider<Set<int>>(
   (ref) => ref.watch(recordQueriesProvider).watchRiddenEdges(),
 );
 
-/// 탄 구간마다 그 구간을 지난 기록의 노선. 지도가 JR·그 밖이 함께 쓰는 선로의 색을 가린다 (DESIGN §7.2).
+/// 탄 구간마다 그 구간을 지난 기록의 노선. 지도가 JR·JR 외가 함께 쓰는 선로의 색을 가린다 (DESIGN §7.2).
 final riddenEdgeLinesProvider = StreamProvider<Map<int, Set<String>>>(
   (ref) => ref.watch(recordQueriesProvider).watchRiddenEdgeLines(),
 );
@@ -340,15 +340,35 @@ final prefScoresProvider = Provider.family<Map<int, Score>, ScoreBasis>(
   ),
 );
 
-/// 지도 점의 상태. 판정은 core 하나다.
-final stationMarksProvider = Provider<StationMarks>(
-  (ref) => stationMarks(
+/// 지도 점의 상태. 판정은 core 하나다. 갈래를 고른 방문(`visit.tone`)은 환승역의 그 반쪽만 칠한다.
+final stationMarksProvider = Provider<StationMarks>((ref) {
+  final visits = ref.watch(visitsProvider).value ?? const <VisitSummary>[];
+  return stationMarks(
     ref.watch(networkProvider),
     alighted: ref.watch(alightedNodesProvider).value ?? const {},
     visited: [
-      for (final visit in ref.watch(visitsProvider).value ?? const <VisitSummary>[]) visit.node,
+      for (final visit in visits)
+        if (visit.tone == null) visit.node,
+    ],
+    tonedVisits: [
+      for (final visit in visits)
+        if (visit.tone case final tone?) (visit.node, tone),
     ],
     ridden: ref.watch(riddenNodesProvider).value ?? const {},
+  );
+});
+
+/// 승강장 노드 → 환승역. 판 하나에서 바뀌지 않아 한 번만 읽는다. 지도 점의 칠(통합 노드 `sh`)과
+/// 환승역 방문 토글이 쓴다 (DESIGN §7.5)
+final stationHubsProvider = FutureProvider<Map<String, String>>((ref) => ref.watch(packReaderProvider).stationHubs());
+
+/// 오늘 지도의 탄 구간 갈래(JR·JR 외·폐선). 환승역 방문 토글이 승하차한 갈래를 가린다.
+final riddenEdgeTonesProvider = Provider<RiddenEdgeTones>(
+  (ref) => riddenEdgeTones(
+    ref.watch(networkProvider),
+    ref.watch(riddenEdgesProvider).value ?? const <int>{},
+    day: ref.watch(todayProvider),
+    riddenLines: ref.watch(riddenEdgeLinesProvider).value ?? const {},
   ),
 );
 

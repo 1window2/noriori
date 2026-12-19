@@ -71,11 +71,14 @@ final class RecordCommands {
   }
 
   /// 역 방문을 남긴다. 완주율과 거리에는 들지 않고 지도의 점만 칠한다 (DESIGN §5.2).
+  ///
+  /// [tone]은 환승역의 한 갈래(JR·JR 외)만 가 본 방문이다. null이면 역 전체 방문이다.
   Future<Change> addVisit({
     required String node,
     required String label,
     required String deviceId,
     required String id,
+    RailTone? tone,
   }) {
     final now = _now();
     return _records.apply(
@@ -90,7 +93,42 @@ final class RecordCommands {
             createdAt: now,
             updatedAt: now,
             deviceId: deviceId,
+            tone: tone,
           ),
+        ],
+      ),
+    );
+  }
+
+  /// 방문 여러 건을 지우고 하나를 남기는 편집을 한 변경으로 저장한다. 환승역 토글이 쓴다.
+  /// 되돌리기 한 번으로 지운 방문이 돌아오고 남긴 방문은 삭제 표시가 된다. 바꿀 것이 없으면 null이다.
+  Future<Change?> editVisits({
+    required Iterable<VisitId> remove,
+    ({String node, String label, RailTone? tone})? add,
+    required String deviceId,
+    required String id,
+  }) async {
+    final gone = [
+      for (final visitId in remove) ?await _records.visit(visitId),
+    ];
+    if (gone.isEmpty && add == null) return null;
+    final now = _now();
+    return _records.apply(
+      Change(
+        before: gone,
+        after: [
+          for (final visit in gone) visit.withDeletedAt(now),
+          if (add != null)
+            Visit(
+              visitId: VisitId(id),
+              nodeId: NodeId(add.node),
+              nodeLabel: add.label,
+              nodeExplicit: true,
+              createdAt: now,
+              updatedAt: now,
+              deviceId: deviceId,
+              tone: add.tone,
+            ),
         ],
       ),
     );

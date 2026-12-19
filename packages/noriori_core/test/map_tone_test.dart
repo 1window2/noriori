@@ -128,16 +128,25 @@ void main() {
     });
   });
 
+  test('기록 줄 끝 역 점: 그 끝 노선을 탄 날 맡은 회사의 갈래, 모르는 노선은 null', () {
+    expect(lineEndTone(network, 'lj'), RailTone.jr);
+    expect(lineEndTone(network, 'lo'), RailTone.other);
+    expect(lineEndTone(network, 'lc'), RailTone.jr, reason: '폐선은 마지막 회사');
+    expect(lineEndTone(network, null), isNull);
+    expect(lineEndTone(network, 'nowhere'), isNull);
+  });
+
   group('점의 칠', () {
     StationPaints paints({
       Set<int> edges = const {},
       List<String> alighted = const [],
       List<String> visited = const [],
+      List<(String, RailTone)> toned = const [],
       List<String> ridden = const [],
       Map<int, Set<String>> lines = const {},
       Map<String, String> hubOf = _hubs,
     }) {
-      final marks = stationMarks(network, alighted: alighted, visited: visited, ridden: ridden);
+      final marks = stationMarks(network, alighted: alighted, visited: visited, ridden: ridden, tonedVisits: toned);
       return stationPaints(
         network,
         marks,
@@ -196,8 +205,9 @@ void main() {
 
     test('탄 선이 닿지 않는 노드를 방문하면 그 노드에 서는 갈래의 반쪽이 꽉 찬다', () {
       // b를 지나 c2에서 내리지 않고 지나갔다(그 밖). 같은 역의 JR 노드 c1은 방문만 했다
+      // c1에는 JR·그 밖 공용선(e3)이 서므로 타지 않은 JR 반쪽도 더해 반반이다
       final out = paints(edges: const {1, 2}, ridden: const ['a', 'b', 'c2'], visited: const ['c1']);
-      expect(out.groups[3], const MarkPaint(StationMark.stepped, other: StationMark.stepped));
+      expect(out.groups[3], const MarkPaint(StationMark.stepped, jr: StationMark.stepped, other: StationMark.stepped));
       // 두 노드 모두 탄 선이 닿으면 방문은 그 노드의 갈래만 꽉 채운다
       final both = paints(edges: const {1, 2, 3}, ridden: const ['a', 'b', 'c1', 'c2', 'd'], visited: const ['c1'], lines: const {3: {'lj'}});
       expect(both.groups[3], const MarkPaint(StationMark.stepped, jr: StationMark.stepped, other: StationMark.passed));
@@ -208,6 +218,198 @@ void main() {
       expect(out.groups, isEmpty);
       expect(out.hubs, isEmpty);
       expect(out.platforms, isEmpty);
+    });
+
+    group('갈래를 고른 방문 (visit.tone)', () {
+      const jrOnly = {3: {'lj'}};
+
+      test('JR만 승하차한 환승역에서 JR 외 방문을 켜면 반반이다', () {
+        // c1에서 JR(e3 lj)로 내렸다. 그 밖 노드 c2는 탄 선이 닿지 않는다
+        final before = paints(edges: const {3}, ridden: const ['c1', 'd'], alighted: const ['c1'], lines: jrOnly);
+        expect(before.hubs['sh_c'], const MarkPaint(StationMark.stepped, jr: StationMark.stepped));
+        final after = paints(
+          edges: const {3},
+          ridden: const ['c1', 'd'],
+          alighted: const ['c1'],
+          lines: jrOnly,
+          toned: const [('c2', RailTone.other)],
+        );
+        expect(after.hubs['sh_c'], const MarkPaint(StationMark.stepped, jr: StationMark.stepped, other: StationMark.stepped));
+      });
+
+      test('JR로 지나가기만 한 환승역에서 JR 외 방문을 켜면 JR 반쪽은 뚫린 채 반반이다', () {
+        final out = paints(
+          edges: const {3},
+          ridden: const ['c1', 'd'],
+          lines: jrOnly,
+          toned: const [('c2', RailTone.other)],
+        );
+        expect(out.hubs['sh_c'], const MarkPaint(StationMark.stepped, jr: StationMark.passed, other: StationMark.stepped));
+      });
+
+      test('타지 않은 JR·JR 외 환승역은 고른 갈래만 칠한다', () {
+        expect(
+          paints(toned: const [('c1', RailTone.jr)]).hubs['sh_c'],
+          const MarkPaint(StationMark.stepped, jr: StationMark.stepped),
+        );
+        expect(
+          paints(toned: const [('c2', RailTone.other)]).hubs['sh_c'],
+          const MarkPaint(StationMark.stepped, other: StationMark.stepped),
+        );
+        expect(
+          paints(toned: const [('c1', RailTone.jr), ('c2', RailTone.other)]).hubs['sh_c'],
+          const MarkPaint(StationMark.stepped, jr: StationMark.stepped, other: StationMark.stepped),
+        );
+      });
+
+      test('한 노드가 두 갈래를 맡는 역은 방문의 갈래로 반쪽을 가린다', () {
+        // d에는 JR·그 밖 공용선(e3)과 3섹(e4)이 선다(盛岡·青森처럼 노드 하나)
+        const hubOf = {'d': 'sh_d'};
+        expect(
+          paints(toned: const [('d', RailTone.other)], hubOf: hubOf).hubs['sh_d'],
+          const MarkPaint(StationMark.stepped, other: StationMark.stepped),
+        );
+        expect(
+          paints(toned: const [('d', RailTone.jr)], hubOf: hubOf).hubs['sh_d'],
+          const MarkPaint(StationMark.stepped, jr: StationMark.stepped),
+        );
+        // JR로 d를 지나갔다. 그 밖 방문은 JR 반쪽을 채우지 않는다
+        final passed = paints(
+          edges: const {3},
+          ridden: const ['c1', 'd'],
+          lines: jrOnly,
+          toned: const [('d', RailTone.other)],
+          hubOf: hubOf,
+        );
+        expect(passed.hubs['sh_d'], const MarkPaint(StationMark.stepped, jr: StationMark.passed, other: StationMark.stepped));
+        // 역 전체 방문은 전처럼 그 노드에 서는 갈래를 모두 채운다
+        expect(
+          paints(visited: const ['d'], hubOf: hubOf).hubs['sh_d'],
+          const MarkPaint(StationMark.stepped, jr: StationMark.stepped, other: StationMark.stepped),
+        );
+      });
+
+      test('갈래 없는 옛 방문은 전과 같다', () {
+        expect(
+          paints(visited: const ['c1']).hubs['sh_c'],
+          const MarkPaint(StationMark.stepped, jr: StationMark.stepped, other: StationMark.stepped),
+        );
+        final marks = stationMarks(network, alighted: const [], visited: const ['c1'], ridden: const []);
+        expect(marks.tonedOnlyNodes, isEmpty);
+        expect(marks.visitTones, isEmpty);
+      });
+
+      test('갈래를 고른 방문도 역 묶음과 노드를 밟은 것으로 센다', () {
+        final marks = stationMarks(
+          network,
+          alighted: const [],
+          visited: const [],
+          ridden: const [],
+          tonedVisits: const [('c2', RailTone.other)],
+        );
+        expect(marks.stepped, {3});
+        expect(marks.steppedNodes, {'c2'});
+        expect(marks.tonedOnlyNodes, {'c2'});
+        expect(marks.visitTones, {'c2': {RailTone.other}});
+      });
+    });
+  });
+
+  group('환승역 방문 토글', () {
+    const jrOnly = {3: {'lj'}};
+
+    HubVisitState state({
+      List<HubVisitRow> visits = const [],
+      List<String> alighted = const [],
+      Set<int> edges = const {},
+      Map<int, Set<String>> lines = const {},
+      String hub = 'sh_c',
+      Map<String, String> hubOf = _hubs,
+    }) =>
+        hubVisitState(
+          network,
+          hub: hub,
+          hubOf: hubOf,
+          visits: visits,
+          alighted: alighted,
+          edges: riddenEdgeTones(network, edges, day: _today, riddenLines: lines),
+          day: _today,
+        );
+
+    test('대표 노드는 그 갈래만 맡는 노드가 먼저이고 결정적이다', () {
+      // c1은 JR·그 밖 공용선(e3), c2는 그 밖(e2)만 맡는다
+      expect(hubToneNode(network, 'sh_c', const ['c2', 'c1'], RailTone.jr, day: _today), 'c1');
+      expect(hubToneNode(network, 'sh_c', const ['c1', 'c2'], RailTone.other, day: _today), 'c2');
+      final s = state();
+      expect(s.split, isTrue);
+      expect(s.representatives, {RailTone.jr: 'c1', RailTone.other: 'c2'});
+    });
+
+    test('대표 노드는 환승역 ID와 같은 노드의 역 묶음 안이 먼저, 그다음 그 노드 자체다', () {
+      // sh_b: b(JR e1·그 밖 e2)와 d(공용 e3·3섹 e4). 둘 다 두 갈래를 맡는다
+      const hubOf = {'b': 'sh_b', 'd': 'sh_b'};
+      expect(hubToneNode(network, 'sh_b', hubOf.keys, RailTone.jr, day: _today), 'b');
+      expect(hubToneNode(network, 'sh_d', hubOf.keys, RailTone.jr, day: _today), 'd');
+      // 같은 묶음 안(c1·c2)이 묶음 밖의 이름 같은 노드보다 먼저다
+      const split = {'c1': 'sh_c2', 'c2': 'sh_c2', 'd': 'sh_c2'};
+      expect(hubToneNode(network, 'sh_c2', split.keys, RailTone.jr, day: _today), 'c1');
+    });
+
+    test('켜면 그 갈래의 대표 노드에 갈래를 고른 방문을 남긴다', () {
+      final s = state();
+      expect(s.isOn(RailTone.jr), isFalse);
+      final edit = hubVisitToggle(s, tone: RailTone.other, on: true);
+      expect(edit.remove, isEmpty);
+      expect(edit.add, (node: 'c2', tone: RailTone.other));
+    });
+
+    test('끄면 그 갈래의 방문만 지운다', () {
+      final s = state(visits: const [
+        (id: 'v1', node: 'c1', tone: RailTone.jr),
+        (id: 'v2', node: 'c2', tone: RailTone.other),
+      ]);
+      expect((s.isOn(RailTone.jr), s.isOn(RailTone.other)), (true, true));
+      final edit = hubVisitToggle(s, tone: RailTone.jr, on: false);
+      expect(edit.remove, ['v1']);
+      expect(edit.add, isNull);
+    });
+
+    test('역 전체 방문이 있을 때 한 갈래를 끄면 역 전체 방문을 지우고 반대 갈래 방문 하나를 남긴다', () {
+      final s = state(visits: const [(id: 'v0', node: 'c1', tone: null)]);
+      expect((s.isOn(RailTone.jr), s.isOn(RailTone.other)), (true, true));
+      final edit = hubVisitToggle(s, tone: RailTone.jr, on: false);
+      expect(edit.remove, ['v0']);
+      expect(edit.add, (node: 'c2', tone: RailTone.other));
+      // 반대 갈래 방문이 이미 있으면 더 남기지 않는다
+      final both = state(visits: const [(id: 'v0', node: 'c1', tone: null), (id: 'v2', node: 'c2', tone: RailTone.other)]);
+      expect(hubVisitToggle(both, tone: RailTone.jr, on: false).add, isNull);
+    });
+
+    test('같은 환승역인지는 승강장 노드 → 환승역으로 가린다 (역 묶음이 갈린 환승역)', () {
+      // d는 c1·c2와 역 묶음이 다르지만 같은 환승역이다
+      const hubOf = {'c1': 'sh_c', 'c2': 'sh_c', 'd': 'sh_c'};
+      final s = state(hubOf: hubOf, visits: const [(id: 'v', node: 'd', tone: RailTone.jr), (id: 'x', node: 'a', tone: null)]);
+      expect(s.visits.map((v) => v.id), ['v']);
+      expect(s.isOn(RailTone.jr), isTrue);
+      expect(s.whole, isFalse);
+    });
+
+    test('승하차한 갈래는 잠긴 채 켜진다', () {
+      final s = state(edges: const {3}, lines: jrOnly, alighted: const ['c1']);
+      expect(s.locked, {RailTone.jr});
+      expect(s.isOn(RailTone.jr), isTrue);
+      expect(s.isOn(RailTone.other), isFalse);
+    });
+
+    test('갈래가 하나인 역은 한 줄 스위치로 역 전체 방문을 남기고 모두 지운다', () {
+      const hubOf = {'a': 'sh_a'};
+      final s = state(hub: 'sh_a', hubOf: hubOf);
+      expect(s.split, isFalse);
+      expect(s.tones, {RailTone.jr});
+      expect(hubVisitToggle(s, tone: null, on: true).add, (node: 'a', tone: null));
+      final on = state(hub: 'sh_a', hubOf: hubOf, visits: const [(id: 'v', node: 'a', tone: RailTone.jr)]);
+      expect(on.anyOn, isTrue);
+      expect(hubVisitToggle(on, tone: null, on: false).remove, ['v']);
     });
   });
 }

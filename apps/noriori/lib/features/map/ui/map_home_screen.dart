@@ -18,6 +18,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/map_places.dart';
 import '../layer_memo.dart';
 import '../fit_camera.dart';
+import '../japan_land_boxes.g.dart';
 import '../map_style.dart';
 import 'map_legend_sheet.dart';
 import 'map_style_picker.dart';
@@ -113,12 +114,6 @@ Future<(String layer, T feature)?> firstTransferHit<T>(Future<List<T>> Function(
   }
   return null;
 }
-
-/// 일본 전체. 첫 화면은 빈 바다 대신 이 범위에 꽉 맞춘다.
-final _japan = LatLngBounds(
-  southwest: const LatLng(30.4, 128.9),
-  northeast: const LatLng(45.6, 145.9),
-);
 
 /// 지도 홈. 지도가 주인공이고 점수는 작은 캡슐이다.
 class MapHomeScreen extends ConsumerStatefulWidget {
@@ -392,12 +387,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         ? const StationMarks()
         : solo == null
             ? marks
-            : StationMarks(
-                stepped: marks.stepped.intersection(solo.groups),
-                passed: marks.passed.intersection(solo.groups),
-                steppedNodes: marks.steppedNodes.intersection(solo.nodes),
-                passedNodes: marks.passedNodes.intersection(solo.nodes),
-              );
+            : marks.within(groups: solo.groups, nodes: solo.nodes);
     // 점의 색은 그 점에 닿는 탄 선의 갈래를 따른다(JR 녹색·그 밖 파랑·둘 다 반반, DESIGN §5.3·§7.2)
     final filters = markFilters(
       stationPaints(
@@ -709,6 +699,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     if (map == null) return null;
     final target = LatLng(camera.lat, camera.lon);
     var moved = CameraPosition(target: target, zoom: camera.zoom);
+    _programMove();
     // newLatLngZoom은 iOS에서 고도를 옛 가운데 위도로 바꾼다. 새 가운데로 바꾸는 newCameraPosition을 쓴다
     await map.moveCamera(CameraUpdate.newCameraPosition(moved));
     try {
@@ -719,13 +710,99 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       final off = math.log(want / width) / math.ln2;
       if (off.abs() < 0.02) return moved;
       moved = CameraPosition(target: target, zoom: camera.zoom - off);
+      _programMove();
       await map.moveCamera(CameraUpdate.newCameraPosition(moved));
     } on Object catch (error) {
       // 배율 바로잡기는 덤이다. 지도가 닫혔거나 보이는 범위를 못 읽으면 첫 이동만으로 둔다
       logFailure('지도 배율 바로잡기 실패', error);
     }
+    _programMove();
     return moved;
   }
+
+  /// 이 때까지 멈춘 카메라는 프로그램이 옮긴 것이다(전국 보기·단독 보기·역 찾기·이동 범위 보정). 손으로 옮긴 것만 보정한다
+  DateTime _quietUntil = DateTime.fromMillisecondsSinceEpoch(0);
+
+  void _programMove([Duration animation = Duration.zero]) =>
+      _quietUntil = DateTime.now().add(animation + const Duration(milliseconds: 700));
+
+  /// 지금 지도 크기의 이동 범위와 최소 배율. 지도 폭이 바뀌거나(회전·분할 화면) 높이가 지금까지보다 커질 때만 다시 구한다.
+  /// 시트를 끌 때도, 키보드로 지도 높이만 줄었다 돌아올 때도 그대로다.
+  ///
+  /// 이동 범위·최소 배율이 바뀌어 지도에 다시 보내지면 MapLibre(`Map::setBounds`)는 지금 자리로 `jumpTo`해 진행 중인 카메라 애니메이션을 그 자리에서 끊는다(iOS·Android 같음).
+  /// 검색에서 「지도에서 보기」를 누르면 키보드가 내려가며 지도 높이가 프레임마다 커졌고, 그때마다 새 범위가 가 역 찾기 이동이 출발점(z4~5)에서 멈췄다 (iOS 실화면 2026-12-20).
+  /// 높이가 줄어든 동안은 더 큰 높이로 구한 범위(조금 더 넓음)를 그대로 쓴다
+  ({double minZoom, GeoBox target})? _limits;
+  Size? _limitsSize;
+
+  ({double minZoom, GeoBox target}) _limitsFor(Size size) {
+    final limits = _limits, last = _limitsSize;
+    if (limits != null && last != null && size.width == last.width && size.height <= last.height) return limits;
+    _limitsSize = size;
+    // 전국 보기([_fitJapan])와 같은 여백. 칩 묶음은 아직 그려지지 않았을 수 있어 안전 여백 + 고정 높이로 어림한다([_overlayBottom]과 같은 값)
+    return _limits = cameraLimits(
+      width: size.width,
+      height: size.height,
+      left: 8,
+      right: 8,
+      top: MediaQuery.paddingOf(context).top + 160 + 8,
+      bottom: widget.sheetHeight + 8,
+      ios: Theme.of(context).platform == TargetPlatform.iOS,
+    );
+  }
+
+  /// 손을 뗀 낮은 배율 지도에 일본 땅이 하나도 안 보이면 지금 배율 그대로 가장 가까운 땅 쪽으로 살짝 되돌린다 (DESIGN §7.2 이동 범위)
+  void _nudgeIntoJapan() {
+    final map = _map;
+    final camera = map?.cameraPosition;
+    final size = _mapSize;
+    if (map == null || camera == null || size == null || DateTime.now().isBefore(_quietUntil)) return;
+    final to = japanNudge(
+      lat: camera.target.latitude,
+      lon: camera.target.longitude,
+      zoom: camera.zoom,
+      width: size.width,
+      height: size.height,
+      top: _overlayBottom(),
+      bottom: widget.sheetHeight,
+      // 오른쪽 아래 지도 스타일·전국 보기 단추 줄(오른쪽 14 + 단추 48 + 틈 8). 넓게 본 지도에서 일본이 그 뒤에만 걸치면 보정한다
+      right: 14 + 48 + 8,
+      boxes: japanLandBoxes,
+    );
+    if (to == null) return;
+    unawaited(_animateTo(CameraPosition(target: LatLng(to.lat, to.lon), zoom: camera.zoom), const Duration(milliseconds: 250)));
+  }
+
+  /// 프로그램이 카메라를 애니메이션으로 옮긴다. 다 옮긴 뒤 실제 자리를 물어 목표와 다르면(애니메이션이 중간에 끊김) 목표로 바로 옮긴다.
+  /// 애니메이션은 지도 옵션이 새로 가거나(`Map::setBounds` → `jumpTo`) 손이 닿으면 끊긴다. 손이 닿은 때는 그대로 둔다
+  Future<void> _animateTo(CameraPosition to, Duration duration) async {
+    final map = _map;
+    if (map == null) return;
+    _programMove(duration);
+    final touched = _touches;
+    await map.animateCamera(CameraUpdate.newCameraPosition(to), duration: duration);
+    if (!mounted || _map != map) return;
+    try {
+      final now = await map.queryCameraPosition();
+      if (!mounted || _map != map || now == null || _touches != touched) return;
+      // 목표 배율에서 4포인트·배율 0.05 넘게 어긋나면 끊긴 것이다
+      final slack = 4 / (512 * math.pow(2, to.zoom)) * 360;
+      final off = (now.target.latitude - to.target.latitude).abs() > slack ||
+          (now.target.longitude - to.target.longitude).abs() > slack ||
+          (now.zoom - to.zoom).abs() > 0.05;
+      if (off) {
+        _programMove();
+        await map.moveCamera(CameraUpdate.newCameraPosition(to));
+      }
+    } on Object catch (error) {
+      // 자리 확인은 덤이다. 지도가 닫혔으면 처음 애니메이션만으로 둔다
+      logFailure('지도 이동 확인 실패', error);
+    }
+    _programMove();
+  }
+
+  /// 손이 지도에 닿은 횟수. 프로그램 이동 중에 손이 닿았으면 끊긴 이동을 다시 하지 않는다
+  int _touches = 0;
 
   /// 지도가 아직 준비되지 않았을 때 받은 역. 스타일이 다 올라오면 옮긴다
   String? _pendingFocus;
@@ -739,17 +816,20 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final at = await ref.read(mapPlacesProvider).positionOf(node);
     if (at == null || !mounted) return;
     _fitted = true;
-    await _map?.animateCamera(CameraUpdate.newLatLngZoom(LatLng(at.$1, at.$2), 14));
+    // newLatLngZoom은 iOS에서 고도를 옛 가운데 위도로 바꿔 배율이 어긋난다(z4 東京 → 根室 z14가 z13.8쯤). 새 가운데로 바꾸는 newCameraPosition을 쓴다
+    await _animateTo(CameraPosition(target: LatLng(at.$1, at.$2), zoom: 14), const Duration(milliseconds: 600));
   }
 
   Future<void> _fitJapan() async {
     final size = _mapSize ?? MediaQuery.sizeOf(context);
     // 단독 보기와 같이 가운데·배율을 직접 구한다 (fitCamera)
     final camera = fitCamera(
-      south: _japan.southwest.latitude,
-      west: _japan.southwest.longitude,
-      north: _japan.northeast.latitude,
-      east: _japan.northeast.longitude,
+      south: japanFitBox.south,
+      west: japanFitBox.west,
+      north: japanFitBox.north,
+      east: japanFitBox.east,
+      // 최소 배율은 이동 범위와 같다. 그보다 멀리 맞추면 지도가 받아들이지 않는다
+      minZoom: _limitsFor(size).minZoom,
       width: size.width,
       height: size.height,
       left: 8,
@@ -801,6 +881,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final sheet = widget.sheet;
     return LayoutBuilder(builder: (context, constraints) {
       final size = constraints.biggest;
+      final limits = _limitsFor(size);
       if (size != _mapSize) {
         _mapSize = size;
         // 단독 보기를 맞춘 뒤 지도 크기가 바뀌었으면(화면 전환 중에 맞춘 경우) 새 크기로 다시 맞춘다
@@ -815,51 +896,61 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       fit: StackFit.expand,
       children: [
         ColoredBox(color: tokens.land),
-        MapLibreMap(
-          styleString: () {
-            _styleTokens = tokens;
-            return railStyle(
-              tiles: ref.watch(railTilesProvider),
-              osmTiles: ref.watch(osmTilesProvider),
-              baseTiles: ref.watch(baseTilesProvider),
-              glyphs: ref.watch(glyphsProvider),
-              tokens: tokens,
-            );
-          }(),
-          initialCameraPosition: const CameraPosition(target: LatLng(36.5, 137.5), zoom: 4.2),
-          minMaxZoomPreference: const MinMaxZoomPreference(3.5, 17.5),
-          rotateGesturesEnabled: false,
-          tiltGesturesEnabled: false,
-          compassEnabled: false,
-          attributionButtonPosition: AttributionButtonPosition.bottomLeft,
-          attributionButtonMargins: math.Point(10, widget.sheetHeight + 10),
-          attributionButtonColor: tokens.textMuted,
-          trackCameraPosition: true,
-          onMapCreated: (map) => _map = map,
-          onMapClick: (point, _) => unawaited(_tapped(point)),
-          onCameraIdle: () {
-            final zoom = _map?.cameraPosition?.zoom;
-            if (zoom != null && (zoom < heatMaxZoom) != _heatInView) {
-              setState(() => _heatInView = zoom < heatMaxZoom);
-            }
-          },
-          onStyleLoadedCallback: () {
-            // 새 스타일의 층은 처음 값이다. 보낸 값을 잊고 모두 다시 보낸다
-            _sent.clear();
-            final map = _map!;
-            _painter = _FilterPaint((layer, filter) => _setFilter(map, layer, filter), _suffixes);
-            // 지도가 새로 만들어졌으면 이미 맡겨진 역부터 보인다
-            final pending = _pendingFocus ?? (_fitted ? null : ref.read(mapFocusProvider)?.node);
-            _pendingFocus = null;
-            if (pending != null) {
-              unawaited(_focusNode(pending));
-            } else if (!_fitted) {
-              _fitted = true;
-              unawaited(_fitJapan());
-            }
-            // 묶음 갱신으로 보낸다. 그사이 깨어난 스트림의 갱신과 겹쳐 돌지 않고 실패도 기록된다
-            unawaited(_addMarkerImages().then((_) => _refreshMap(paint: true)));
-          },
+        // 손이 닿은 것만 센다(끊긴 프로그램 이동을 다시 할지 가린다). 지도 제스처는 그대로 지도로 간다
+        Listener(
+          onPointerDown: (_) => _touches++,
+          child: MapLibreMap(
+            styleString: () {
+              _styleTokens = tokens;
+              return railStyle(
+                tiles: ref.watch(railTilesProvider),
+                osmTiles: ref.watch(osmTilesProvider),
+                baseTiles: ref.watch(baseTilesProvider),
+                glyphs: ref.watch(glyphsProvider),
+                tokens: tokens,
+              );
+            }(),
+            initialCameraPosition: const CameraPosition(target: LatLng(36.5, 137.5), zoom: 4.2),
+            // 이동 범위와 최소 배율 (DESIGN §7.2). 일본이 화면에서 사라질 만큼 멀리 밀거나 줄이지 못한다
+            minMaxZoomPreference: MinMaxZoomPreference(limits.minZoom, 17.5),
+            cameraTargetBounds: CameraTargetBounds(LatLngBounds(
+              southwest: LatLng(limits.target.south, limits.target.west),
+              northeast: LatLng(limits.target.north, limits.target.east),
+            )),
+            rotateGesturesEnabled: false,
+            tiltGesturesEnabled: false,
+            compassEnabled: false,
+            attributionButtonPosition: AttributionButtonPosition.bottomLeft,
+            attributionButtonMargins: math.Point(10, widget.sheetHeight + 10),
+            attributionButtonColor: tokens.textMuted,
+            trackCameraPosition: true,
+            onMapCreated: (map) => _map = map,
+            onMapClick: (point, _) => unawaited(_tapped(point)),
+            onCameraIdle: () {
+              final zoom = _map?.cameraPosition?.zoom;
+              if (zoom != null && (zoom < heatMaxZoom) != _heatInView) {
+                setState(() => _heatInView = zoom < heatMaxZoom);
+              }
+              _nudgeIntoJapan();
+            },
+            onStyleLoadedCallback: () {
+              // 새 스타일의 층은 처음 값이다. 보낸 값을 잊고 모두 다시 보낸다
+              _sent.clear();
+              final map = _map!;
+              _painter = _FilterPaint((layer, filter) => _setFilter(map, layer, filter), _suffixes);
+              // 지도가 새로 만들어졌으면 이미 맡겨진 역부터 보인다
+              final pending = _pendingFocus ?? (_fitted ? null : ref.read(mapFocusProvider)?.node);
+              _pendingFocus = null;
+              if (pending != null) {
+                unawaited(_focusNode(pending));
+              } else if (!_fitted) {
+                _fitted = true;
+                unawaited(_fitJapan());
+              }
+              // 묶음 갱신으로 보낸다. 그사이 깨어난 스트림의 갱신과 겹쳐 돌지 않고 실패도 기록된다
+              unawaited(_addMarkerImages().then((_) => _refreshMap(paint: true)));
+            },
+          ),
         ),
         const MapTopScrim(),
         SafeArea(

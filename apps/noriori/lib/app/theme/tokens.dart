@@ -46,6 +46,7 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     required this.mapRoadMajor,
     required this.mapRoadExpress,
     required this.mapRoadCasing,
+    required this.mapForeignLand,
   });
 
   static const light = AppTokens(
@@ -78,6 +79,7 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     mapRoadMajor: Color(0xFFF2E7CF),
     mapRoadExpress: Color(0xFFE5D2AA),
     mapRoadCasing: Color(0xFFDDD4C3),
+    mapForeignLand: Color(0xFFDCE3E2),
   );
 
   static const dark = AppTokens(
@@ -110,6 +112,7 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     mapRoadMajor: Color(0xFF2C333F),
     mapRoadExpress: Color(0xFF384150),
     mapRoadCasing: Color(0xFF1A1E25),
+    mapForeignLand: Color(0xFF162632),
   );
 
   final Color land;
@@ -139,9 +142,13 @@ final class AppTokens extends ThemeExtension<AppTokens> {
   final Color walkTransfer;
   final Color lineRidden;
 
-  /// 지도에서만 쓰는 JR·国鉄의 탄 구간과 점 (DESIGN §7.1·§7.2). 땅과의 대비는 파랑([lineRidden])과 같다(라이트 4.08, 다크 7.02).
-  /// 진행률 막대·목록·통계·히트맵과 화면의 강조는 회사와 상관없이 늘 파랑이다
+  /// JR·国鉄의 탄 구간과 점 (DESIGN §7.1·§7.2). 땅과의 대비는 파랑([lineRidden])과 같다(라이트 4.08, 다크 7.02).
+  /// 지도와 갈래를 가리는 자리(환승역 방문 토글·방문 꼬리표·기록 줄 끝 역 점, DESIGN §8.0)에서만 쓴다.
+  /// 진행률 막대·통계·히트맵과 화면의 강조는 회사와 상관없이 늘 파랑이다
   final Color lineRiddenJr;
+
+  /// JR 외 회사의 탄 구간과 점([lineRiddenJr]과 같은 자리). 파랑([lineRidden])과 같다.
+  Color get lineRiddenOther => lineRidden;
 
   /// 이미 탄 구간. 지금 고르는 구간([lineRidden])과 구분한다.
   final Color lineRiddenSoft;
@@ -169,6 +176,10 @@ final class AppTokens extends ThemeExtension<AppTokens> {
 
   /// 고속도로·간선 도로의 테두리.
   final Color mapRoadCasing;
+
+  /// 일본 밖 땅(주변국, 실효 지배 밖 섬 포함) (DESIGN §7.2). 이름·국경선 없이 바다 쪽으로 기운 흐린 땅 색이다.
+  /// 일본 땅([land])보다 바다([water])에 가까워 일본이 늘 먼저 보이고, 바다와는 해안선을 알아볼 만큼만 다르다
+  final Color mapForeignLand;
 
   @override
   AppTokens copyWith() => this;
