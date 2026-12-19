@@ -51,7 +51,7 @@ class VisitsScreen extends ConsumerWidget {
                 ),
             ],
           ),
-        AsyncValue(hasError: true, :final error) => LoadError(error),
+        AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(visitsDataProvider)),
         _ => const Center(child: CircularProgressIndicator()),
       },
     );

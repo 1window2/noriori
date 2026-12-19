@@ -1384,6 +1384,9 @@ class Translations$importing$ko {
 
 	/// ko: '바꿀 기록 없음'
 	String get filesAlightNone => '바꿀 기록 없음';
+
+	/// ko: '가져올 행 없음'
+	String get manualMissing => '가져올 행 없음';
 }
 
 // Path: ticket
@@ -1586,6 +1589,9 @@ class Translations$lineDetail$ko {
 
 	/// ko: '방문일 변경됨'
 	String get visitDated => '방문일 변경됨';
+
+	/// ko: '노선 없음'
+	String get missing => '노선 없음';
 }
 
 // Path: service
@@ -1986,6 +1992,9 @@ class Translations$trip$ko {
 
 	/// ko: '여정과 기록 삭제됨'
 	String get deleted => '여정과 기록 삭제됨';
+
+	/// ko: '여정 없음'
+	String get missing => '여정 없음';
 }
 
 // Path: mapSheet
@@ -3090,6 +3099,7 @@ extension on Translations {
 			'importing.alightDone' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건을 승하차로 변경', ), 
 			'importing.filesAlight' => '양 끝 승하차로',
 			'importing.filesAlightNone' => '바꿀 기록 없음',
+			'importing.manualMissing' => '가져올 행 없음',
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
 			'ticket.undo' => '되돌리기',
@@ -3169,9 +3179,9 @@ extension on Translations {
 			'lineDetail.turnedOff' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 수정', ), 
 			'lineDetail.turnedOn' => '탑승으로 표시됨',
 			'lineDetail.restored' => '기록 복원됨',
-			'lineDetail.blockedHidden' => '역이 아닌 지점에서 나뉘어 해제 불가 · 기록에서 직접 수정',
 			_ => null,
 		} ?? switch (path) {
+			'lineDetail.blockedHidden' => '역이 아닌 지점에서 나뉘어 해제 불가 · 기록에서 직접 수정',
 			'lineDetail.blockedPath' => '남은 기록의 경로·날짜가 달라져 해제 불가 · 기록에서 직접 수정',
 			'lineDetail.blockedNoStop' => '이 방향 미정차역에서 나뉘어 해제 불가 · 기록에서 직접 수정',
 			'lineDetail.blockedOn' => '여기서는 표시 불가 · 역 선택 화면에서 기록',
@@ -3181,6 +3191,7 @@ extension on Translations {
 			'lineDetail.undo' => '되돌리기',
 			'lineDetail.joinsTo' => ({required Object name}) => '${name} →',
 			'lineDetail.visitDated' => '방문일 변경됨',
+			'lineDetail.missing' => '노선 없음',
 			'service.kind' => '운행 계통',
 			'service.none' => '해당일 운행하지 않은 운행 계통',
 			'service.save' => '기록하기',
@@ -3277,6 +3288,7 @@ extension on Translations {
 			'trip.delete' => '여정과 기록 삭제',
 			'trip.deleteHint' => '여정의 기록도 삭제 · 5초 안에 되돌리기 가능',
 			'trip.deleted' => '여정과 기록 삭제됨',
+			'trip.missing' => '여정 없음',
 			'mapSheet.beyond' => '이 역 너머 폐지 구간',
 			'mapSheet.unlocated' => '정확한 위치 모름',
 			'mapSheet.rideCount' => ({required Object count}) => '내 탑승 기록 ${count}건',

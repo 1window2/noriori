@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/widgets/load_error.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/import_controller.dart';
 
@@ -77,7 +78,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
     final t = context.t.importing;
     final ready = ref.watch(importControllerProvider);
     if (ready is! ImportReady || widget.index >= ready.plan.rows.length) {
-      return Scaffold(appBar: AppBar(title: Text(t.manualTitle)));
+      return Scaffold(appBar: AppBar(title: Text(t.manualTitle)), body: LoadError.missing(t.manualMissing));
     }
     final row = ready.original.rows[widget.index];
     final network = ref.watch(networkProvider);

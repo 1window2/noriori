@@ -507,7 +507,8 @@
       "other": "記録$n件を乗降扱いに変更済"
     },
     "filesAlight": "両端を乗降に",
-    "filesAlightNone": "変更する記録なし"
+    "filesAlightNone": "変更する記録なし",
+    "manualMissing": "取り込む行なし"
   },
   "ticket": {
     "completeStamp": "完乗",
@@ -632,7 +633,8 @@
     "visitByRide": "乗降記録による表示・記録から編集",
     "undo": "元に戻す",
     "joinsTo": "$name →",
-    "visitDated": "訪問日を変更済"
+    "visitDated": "訪問日を変更済",
+    "missing": "路線なし"
   },
   "service": {
     "kind": "運転系統",
@@ -770,7 +772,8 @@
     },
     "delete": "旅程と記録を削除",
     "deleteHint": "旅程の記録も削除・5秒以内は元に戻す操作が可能",
-    "deleted": "旅程と記録を削除済"
+    "deleted": "旅程と記録を削除済",
+    "missing": "旅程なし"
   },
   "mapSheet": {
     "beyond": "この駅の先の廃止区間",

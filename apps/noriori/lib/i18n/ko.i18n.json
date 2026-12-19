@@ -507,7 +507,8 @@
       "other": "기록 $n건을 승하차로 변경"
     },
     "filesAlight": "양 끝 승하차로",
-    "filesAlightNone": "바꿀 기록 없음"
+    "filesAlightNone": "바꿀 기록 없음",
+    "manualMissing": "가져올 행 없음"
   },
   "ticket": {
     "completeStamp": "完乗",
@@ -632,7 +633,8 @@
     "visitByRide": "승하차 기록으로 표시된 역 · 기록에서 직접 수정",
     "undo": "되돌리기",
     "joinsTo": "$name →",
-    "visitDated": "방문일 변경됨"
+    "visitDated": "방문일 변경됨",
+    "missing": "노선 없음"
   },
   "service": {
     "kind": "운행 계통",
@@ -770,7 +772,8 @@
     },
     "delete": "여정과 기록 삭제",
     "deleteHint": "여정의 기록도 삭제 · 5초 안에 되돌리기 가능",
-    "deleted": "여정과 기록 삭제됨"
+    "deleted": "여정과 기록 삭제됨",
+    "missing": "여정 없음"
   },
   "mapSheet": {
     "beyond": "이 역 너머 폐지 구간",

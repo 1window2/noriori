@@ -106,7 +106,7 @@ class TripListView extends ConsumerWidget {
             );
           },
         ),
-      AsyncValue(hasError: true, :final error) => LoadError(error),
+      AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(tripListProvider)),
       _ => const Center(child: CircularProgressIndicator()),
     };
   }
@@ -150,9 +150,17 @@ class TripDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.trip;
     final text = Theme.of(context).textTheme;
-    final trips = ref.watch(tripListProvider).value ?? const <TripSummary>[];
-    final trip = trips.where((item) => item.tripId.value == tripId).firstOrNull;
-    if (trip == null) return Scaffold(appBar: AppBar());
+    final TripSummary trip;
+    switch (ref.watch(tripListProvider)) {
+      case AsyncValue(hasValue: true, value: final trips?):
+        final found = trips.where((item) => item.tripId.value == tripId).firstOrNull;
+        if (found == null) return Scaffold(appBar: AppBar(), body: LoadError.missing(t.missing));
+        trip = found;
+      case AsyncValue(hasError: true, :final error):
+        return Scaffold(appBar: AppBar(), body: LoadError(error, onRetry: () => ref.invalidate(tripListProvider)));
+      default:
+        return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
+    }
     final rides = (ref.watch(rideListProvider).value ?? const <RideSummary>[])
         .where((ride) => ride.tripId?.value == tripId)
         .toList()

@@ -632,6 +632,7 @@ class _Translations$importing$ja implements Translations$importing$ko {
 	);
 	@override String get filesAlight => '両端を乗降に';
 	@override String get filesAlightNone => '変更する記録なし';
+	@override String get manualMissing => '取り込む行なし';
 }
 
 // Path: ticket
@@ -733,6 +734,7 @@ class _Translations$lineDetail$ja implements Translations$lineDetail$ko {
 	@override String get undo => '元に戻す';
 	@override String joinsTo({required Object name}) => '${name} →';
 	@override String get visitDated => '訪問日を変更済';
+	@override String get missing => '路線なし';
 }
 
 // Path: service
@@ -941,6 +943,7 @@ class _Translations$trip$ja implements Translations$trip$ko {
 	@override String get delete => '旅程と記録を削除';
 	@override String get deleteHint => '旅程の記録も削除・5秒以内は元に戻す操作が可能';
 	@override String get deleted => '旅程と記録を削除済';
+	@override String get missing => '旅程なし';
 }
 
 // Path: mapSheet
@@ -1763,6 +1766,7 @@ extension on TranslationsJa {
 			'importing.alightDone' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を乗降扱いに変更済', ), 
 			'importing.filesAlight' => '両端を乗降に',
 			'importing.filesAlightNone' => '変更する記録なし',
+			'importing.manualMissing' => '取り込む行なし',
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
 			'ticket.undo' => '元に戻す',
@@ -1842,9 +1846,9 @@ extension on TranslationsJa {
 			'lineDetail.turnedOff' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を修正', ), 
 			'lineDetail.turnedOn' => '乗車済に変更',
 			'lineDetail.restored' => '記録を復元済',
-			'lineDetail.blockedHidden' => '駅以外の地点で分割になるため解除不可・記録から編集',
 			_ => null,
 		} ?? switch (path) {
+			'lineDetail.blockedHidden' => '駅以外の地点で分割になるため解除不可・記録から編集',
 			'lineDetail.blockedPath' => '残る記録の経路・日付が変わるため解除不可・記録から編集',
 			'lineDetail.blockedNoStop' => 'この方向の通過駅で分割になるため解除不可・記録から編集',
 			'lineDetail.blockedOn' => 'ここでは変更不可・駅の選択画面から記録',
@@ -1854,6 +1858,7 @@ extension on TranslationsJa {
 			'lineDetail.undo' => '元に戻す',
 			'lineDetail.joinsTo' => ({required Object name}) => '${name} →',
 			'lineDetail.visitDated' => '訪問日を変更済',
+			'lineDetail.missing' => '路線なし',
 			'service.kind' => '運転系統',
 			'service.none' => 'この日は運行していない運転系統',
 			'service.save' => '記録する',
@@ -1950,6 +1955,7 @@ extension on TranslationsJa {
 			'trip.delete' => '旅程と記録を削除',
 			'trip.deleteHint' => '旅程の記録も削除・5秒以内は元に戻す操作が可能',
 			'trip.deleted' => '旅程と記録を削除済',
+			'trip.missing' => '旅程なし',
 			'mapSheet.beyond' => 'この駅の先の廃止区間',
 			'mapSheet.unlocated' => '正確な位置は未確認',
 			'mapSheet.rideCount' => ({required Object count}) => '自分の乗車記録 ${count}件',

@@ -167,7 +167,7 @@ class _ClosedList extends ConsumerWidget {
               ),
           ],
         ),
-      AsyncValue(hasError: true, :final error) => LoadError(error),
+      AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(closedRidesProvider)),
       _ => const Center(child: CircularProgressIndicator()),
     };
   }

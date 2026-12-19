@@ -651,6 +651,7 @@ class _Translations$importing$en implements Translations$importing$ko {
 	);
 	@override String get filesAlight => 'Ends as stops';
 	@override String get filesAlightNone => 'Nothing to change';
+	@override String get manualMissing => 'Import row not found';
 }
 
 // Path: ticket
@@ -753,6 +754,7 @@ class _Translations$lineDetail$en implements Translations$lineDetail$ko {
 	@override String get undo => 'Undo';
 	@override String joinsTo({required Object name}) => '${name} →';
 	@override String get visitDated => 'Visit date changed';
+	@override String get missing => 'Line not found';
 }
 
 // Path: service
@@ -972,6 +974,7 @@ class _Translations$trip$en implements Translations$trip$ko {
 	@override String get delete => 'Delete trip and rides';
 	@override String get deleteHint => 'Also deletes its rides. Undo within 5 seconds';
 	@override String get deleted => 'Trip and rides deleted';
+	@override String get missing => 'Trip not found';
 }
 
 // Path: mapSheet
@@ -1794,6 +1797,7 @@ extension on TranslationsEn {
 			'importing.alightDone' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Updated ${n} ride', other: 'Updated ${n} rides', ), 
 			'importing.filesAlight' => 'Ends as stops',
 			'importing.filesAlightNone' => 'Nothing to change',
+			'importing.manualMissing' => 'Import row not found',
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
 			'ticket.undo' => 'Undo',
@@ -1873,9 +1877,9 @@ extension on TranslationsEn {
 			'lineDetail.turnedOff' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Updated ${n} ride', other: 'Updated ${n} rides', ), 
 			'lineDetail.turnedOn' => 'Marked as ridden',
 			'lineDetail.restored' => 'Ride restored',
-			'lineDetail.blockedHidden' => 'Would split at a non-station. Edit the ride instead',
 			_ => null,
 		} ?? switch (path) {
+			'lineDetail.blockedHidden' => 'Would split at a non-station. Edit the ride instead',
 			'lineDetail.blockedPath' => 'Would change the ride\'s route or date. Edit the ride instead',
 			'lineDetail.blockedNoStop' => 'Would split where trains don\'t stop. Edit the ride instead',
 			'lineDetail.blockedOn' => 'Can\'t be marked here. Log it from the station picker',
@@ -1885,6 +1889,7 @@ extension on TranslationsEn {
 			'lineDetail.undo' => 'Undo',
 			'lineDetail.joinsTo' => ({required Object name}) => '${name} →',
 			'lineDetail.visitDated' => 'Visit date changed',
+			'lineDetail.missing' => 'Line not found',
 			'service.kind' => 'Service',
 			'service.none' => 'Not running on this date',
 			'service.save' => 'Save ride',
@@ -1981,6 +1986,7 @@ extension on TranslationsEn {
 			'trip.delete' => 'Delete trip and rides',
 			'trip.deleteHint' => 'Also deletes its rides. Undo within 5 seconds',
 			'trip.deleted' => 'Trip and rides deleted',
+			'trip.missing' => 'Trip not found',
 			'mapSheet.beyond' => 'Closed section beyond this station',
 			'mapSheet.unlocated' => 'Exact location unknown',
 			'mapSheet.rideCount' => ({required Object count}) => 'Your rides: ${count}',
