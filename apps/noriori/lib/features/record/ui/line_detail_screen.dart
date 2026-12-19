@@ -11,6 +11,7 @@ import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/line_strip_bar.dart';
+import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/pills.dart';
@@ -172,14 +173,26 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
   Widget build(BuildContext context) {
     final t = context.t.lineDetail;
     final book = ref.watch(nameBookProvider);
-    final diagram = ref.watch(lineDiagramProvider(widget.lineId)).value;
+    final diagramValue = ref.watch(lineDiagramProvider(widget.lineId));
     final names = ref.watch(lineStopNamesProvider(widget.lineId)).value ?? const {};
     final marks = ref.watch(stationMarksProvider);
     final network = ref.watch(networkProvider);
     // 두 줄 제목의 둘째 줄이 「선」 한 글자만 남지 않게 묶는다(「나고야 시영 지하철 메이죠/선」, F4 2026-12-07). 잴 때도 같은 글이다
     final title = noWidow(book.lines[widget.lineId] ?? widget.lineId);
-    if (diagram == null || diagram.routes.isEmpty) {
-      return Scaffold(appBar: AppBar(title: Text(title)));
+    // 읽는 중·실패·없는 노선을 빈 화면으로 두지 않는다. 노선도는 탄 단위(unitHitsProvider)에서 나오므로 재시도는 그것을 다시 읽는다
+    final LineDiagram diagram;
+    switch (diagramValue) {
+      case AsyncValue(hasValue: true, value: final found?) when found.routes.isNotEmpty:
+        diagram = found;
+      case AsyncValue(hasValue: true):
+        return Scaffold(appBar: AppBar(title: Text(title)), body: LoadError.missing(t.missing));
+      case AsyncValue(hasError: true, :final error):
+        return Scaffold(
+          appBar: AppBar(title: Text(title)),
+          body: LoadError(error, onRetry: () => ref.invalidate(unitHitsProvider)),
+        );
+      default:
+        return Scaffold(appBar: AppBar(title: Text(title)), body: const Center(child: CircularProgressIndicator()));
     }
     final route = diagram.routes.firstWhere(
       (r) => r.routeId == _routeId,

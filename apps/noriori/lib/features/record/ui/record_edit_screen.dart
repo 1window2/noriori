@@ -29,7 +29,7 @@ class RecordEditScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(t.title)),
       body: switch (ride) {
         AsyncValue(hasValue: true) => Center(child: Text(t.missing)),
-        AsyncValue(hasError: true, :final error) => LoadError(error),
+        AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(rideProvider(rideId))),
         _ => const Center(child: CircularProgressIndicator()),
       },
     );

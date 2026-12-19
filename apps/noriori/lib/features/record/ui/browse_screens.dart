@@ -41,7 +41,7 @@ class _TreeBuilder extends ConsumerWidget {
     browseTreeProvider(era),
   )) {
     AsyncValue(hasValue: true, value: final tree?) => builder(context, tree),
-    AsyncValue(hasError: true, :final error) => LoadError(error),
+    AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(unitHitsProvider)),
     _ => const Center(child: CircularProgressIndicator()),
   };
 }
@@ -328,7 +328,12 @@ class _LineListScreenState extends ConsumerState<LineListScreen> {
                   },
                 );
               }(),
-              AsyncValue(hasError: true, :final error) => LoadError(error),
+              AsyncValue(hasError: true, :final error) => LoadError(
+                  error,
+                  onRetry: () => ref.invalidate(
+                    lineRowsProvider((era: widget.era, category: widget.category, operatorId: widget.operatorId)),
+                  ),
+                ),
               _ => const Center(child: CircularProgressIndicator()),
             },
           ),

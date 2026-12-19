@@ -140,7 +140,7 @@ class NewsHistoryScreen extends ConsumerWidget {
               );
             },
           ),
-        AsyncValue(hasError: true, :final error) => LoadError(error),
+        AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(newsHistoryProvider)),
         _ => const Center(child: CircularProgressIndicator()),
       },
     );

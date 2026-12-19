@@ -88,7 +88,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
           case AsyncValue(hasValue: true, value: final value?):
             nearby = value;
           case AsyncValue(hasError: true, :final error):
-            return [LoadError(error)];
+            return [LoadError(error, onRetry: () => ref.invalidate(remainingNearbyProvider))];
           default:
             return loading;
         }
@@ -140,7 +140,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
           Expanded(
             child: switch (ref.watch(remainingProvider)) {
               AsyncValue(hasValue: true, value: final data?) => ListView(children: _rows(data)),
-              AsyncValue(hasError: true, :final error) => LoadError(error),
+              AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(remainingProvider)),
               _ => const Center(child: CircularProgressIndicator()),
             },
           ),

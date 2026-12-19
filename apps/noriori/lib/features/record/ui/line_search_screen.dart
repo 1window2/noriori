@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../app/session_providers.dart';
 import '../../../app/widgets/guarded_write.dart';
+import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
@@ -170,7 +171,7 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
               return _ResultTile(row: row, onTap: () => _open(row));
             },
           ),
-        AsyncValue(hasError: true, :final error) => _Message('$error'),
+        AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(lineSearchProvider(_text.trim()))),
         _ => const Center(child: CircularProgressIndicator()),
       },
     );

@@ -480,7 +480,7 @@ class VisitListView extends ConsumerWidget {
             );
           },
         ),
-      AsyncValue(hasError: true, :final error) => LoadError(error),
+      AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(visitsProvider)),
       _ => const Center(child: CircularProgressIndicator()),
     };
   }

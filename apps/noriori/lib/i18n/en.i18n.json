@@ -526,7 +526,8 @@
       "other": "Updated $n rides"
     },
     "filesAlight": "Ends as stops",
-    "filesAlightNone": "Nothing to change"
+    "filesAlightNone": "Nothing to change",
+    "manualMissing": "Import row not found"
   },
   "ticket": {
     "completeStamp": "完乗",
@@ -652,7 +653,8 @@
     "visitByRide": "From a ride. Edit that ride to change it",
     "undo": "Undo",
     "joinsTo": "$name →",
-    "visitDated": "Visit date changed"
+    "visitDated": "Visit date changed",
+    "missing": "Line not found"
   },
   "service": {
     "kind": "Service",
@@ -801,7 +803,8 @@
     },
     "delete": "Delete trip and rides",
     "deleteHint": "Also deletes its rides. Undo within 5 seconds",
-    "deleted": "Trip and rides deleted"
+    "deleted": "Trip and rides deleted",
+    "missing": "Trip not found"
   },
   "mapSheet": {
     "beyond": "Closed section beyond this station",

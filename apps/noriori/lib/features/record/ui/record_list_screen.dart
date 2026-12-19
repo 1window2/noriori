@@ -161,7 +161,7 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
               ),
           ],
         ),
-      AsyncValue(hasError: true, :final error) => LoadError(error),
+      AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(rideListProvider)),
       _ => const Center(child: CircularProgressIndicator()),
     };
   }

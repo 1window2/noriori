@@ -104,7 +104,7 @@ class StatsScreen extends StatelessWidget {
           Expanded(
             child: switch (table) {
               AsyncValue(hasValue: true, value: final data?) => _Body(data: data, basis: basis),
-              AsyncValue(hasError: true, :final error) => LoadError(error),
+              AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(unitHitsProvider)),
               _ => const Center(child: CircularProgressIndicator()),
             },
           ),
