@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
@@ -83,19 +84,12 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
             child: Text(t.hint, style: text.bodySmall),
           ),
-          ListTile(
-            title: Text(t.from),
-            trailing: Text(from?.name ?? t.choose),
-            onTap: () => _pick(true),
-          ),
-          ListTile(
-            title: Text(t.to),
-            trailing: Text(to?.name ?? t.choose),
-            onTap: () => _pick(false),
-          ),
-          ListTile(
-            title: Text(context.t.session.dateTitle),
-            trailing: Text(date == null ? context.t.session.dateUnknown : dateText(context.t, date)),
+          _PickRow(label: t.from, value: from?.name, placeholder: t.choose, onTap: () => _pick(true)),
+          _PickRow(label: t.to, value: to?.name, placeholder: t.choose, onTap: () => _pick(false)),
+          _PickRow(
+            label: context.t.session.dateTitle,
+            value: date == null ? context.t.session.dateUnknown : dateText(context.t, date),
+            placeholder: context.t.session.dateUnknown,
             onTap: _editDate,
           ),
           const Divider(height: 1),
@@ -114,6 +108,46 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
             Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(t.none))),
         ],
       ),
+    );
+  }
+}
+
+/// 고르는 줄 하나(출발역·도착역·날짜). 고른 값은 본문 색, 아직 고르지 않았으면 흐린 「선택」이고 오른쪽에 화살표가 있다.
+/// 세 줄이 같은 꼴이라 어느 것이 눌리는 줄인지 한눈에 보인다
+class _PickRow extends StatelessWidget {
+  const _PickRow({required this.label, required this.value, required this.placeholder, required this.onTap});
+
+  final String label;
+
+  /// 고른 값. null이면 아직 고르지 않았다
+  final String? value;
+  final String placeholder;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    return ListTile(
+      title: Text(label),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          // 긴 역 이름이 줄 이름을 밀어내지 않게 줄 폭의 절반까지만 쓴다
+          ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .5),
+            child: Text(
+              value ?? placeholder,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: text.bodyMedium?.copyWith(color: value == null ? tokens.textMuted : tokens.text),
+            ),
+          ),
+          Icon(Icons.chevron_right, color: tokens.textMuted),
+        ],
+      ),
+      onTap: onTap,
     );
   }
 }

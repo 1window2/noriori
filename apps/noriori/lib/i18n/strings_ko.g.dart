@@ -343,6 +343,8 @@ class Translations$map$ko {
 
 	/// ko: '도도부현 탄 비율'
 	String get legendHeat => '도도부현 탄 비율';
+
+	late final Translations$map$chip$ko chip = Translations$map$chip$ko._(_root);
 }
 
 // Path: record
@@ -571,6 +573,9 @@ class Translations$settings$ko {
 
 	/// ko: '끄면 JR에서 이관된 구간은 새 노선으로 집계'
 	String get carryoverHint => '끄면 JR에서 이관된 구간은 새 노선으로 집계';
+
+	/// ko: '지도·기록 공통'
+	String get showClosedHint => '지도·기록 공통';
 }
 
 // Path: search
@@ -1747,8 +1752,8 @@ class Translations$visits$ko {
 
 	// Translations
 
-	/// ko: '방문 역'
-	String get title => '방문 역';
+	/// ko: '가 본 역'
+	String get title => '가 본 역';
 
 	/// ko: '(other) {$n곳}'
 	String count({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
@@ -1766,8 +1771,11 @@ class Translations$visits$ko {
 		other: '도도부현을 모르는 역 ${n}곳',
 	);
 
-	/// ko: '방문한 역 없음'
-	String get empty => '방문한 역 없음';
+	/// ko: '가 본 역 없음'
+	String get empty => '가 본 역 없음';
+
+	/// ko: '승하차 $a · 방문 $b'
+	String breakdown({required Object a, required Object b}) => '승하차 ${a} · 방문 ${b}';
 }
 
 // Path: remaining
@@ -1804,6 +1812,15 @@ class Translations$remaining$ko {
 
 	/// ko: '$km km'
 	String nearAway({required Object km}) => '${km} km';
+
+	/// ko: '설정 열기'
+	String get openSettings => '설정 열기';
+
+	/// ko: '위치 설정 열기'
+	String get openLocation => '위치 설정 열기';
+
+	/// ko: '위치 서비스 꺼짐 · 기기 설정에서 켜기 필요'
+	String get nearOff => '위치 서비스 꺼짐 · 기기 설정에서 켜기 필요';
 }
 
 // Path: news
@@ -1820,8 +1837,8 @@ class Translations$news$ko {
 	/// ko: '철도망 변경 내역'
 	String get history => '철도망 변경 내역';
 
-	/// ko: '기록 변경 내역: 최근 $days일'
-	String keep({required Object days}) => '기록 변경 내역: 최근 ${days}일';
+	/// ko: '최근 $days일 보관'
+	String keep({required Object days}) => '최근 ${days}일 보관';
 
 	/// ko: '확인'
 	String get ok => '확인';
@@ -1851,6 +1868,15 @@ class Translations$news$ko {
 
 	/// ko: '$line 기록 확인 필요'
 	String rideReview({required Object line}) => '${line} 기록 확인 필요';
+
+	/// ko: '기록 변경'
+	String get recordChanges => '기록 변경';
+
+	/// ko: '철도망 변경'
+	String get networkChanges => '철도망 변경';
+
+	/// ko: '최근 $n건'
+	String latest({required Object n}) => '최근 ${n}건';
 }
 
 // Path: journey
@@ -1936,6 +1962,26 @@ class Translations$years$ko {
 	String rides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
 		other: '${n}건',
 	);
+
+	List<String> get monthHead => [
+		'1월',
+		'2월',
+		'3월',
+		'4월',
+		'5월',
+		'6월',
+		'7월',
+		'8월',
+		'9월',
+		'10월',
+		'11월',
+		'12월',
+	];
+	List<String> get weekHead => [
+		'월',
+		'수',
+		'금',
+	];
 }
 
 // Path: trip
@@ -2026,8 +2072,8 @@ class Translations$mapSheet$ko {
 	/// ko: '완주율 제외 · 지도의 점만 표시'
 	String get visitedHint => '완주율 제외 · 지도의 점만 표시';
 
-	/// ko: '역 방문 기록 없음 · 지도에서 역을 눌러 추가'
-	String get noVisits => '역 방문 기록 없음 · 지도에서 역을 눌러 추가';
+	/// ko: '따로 들른 역 없음 · 지도의 역이나 노선 상세의 역을 눌러 추가'
+	String get noVisits => '따로 들른 역 없음 · 지도의 역이나 노선 상세의 역을 눌러 추가';
 
 	/// ko: '이 자리를 지나는 노선'
 	String get pickerLabel => '이 자리를 지나는 노선';
@@ -2159,6 +2205,30 @@ class Translations$pack$ko {
 
 	/// ko: '자세히'
 	String get details => '자세히';
+}
+
+// Path: map.chip
+class Translations$map$chip$ko {
+	Translations$map$chip$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: '승차만'
+	String get ridden => '승차만';
+
+	/// ko: '폐선'
+	String get closed => '폐선';
+
+	/// ko: '역 이름'
+	String get names => '역 이름';
+
+	/// ko: '도도부현'
+	String get heat => '도도부현';
+
+	/// ko: '연도'
+	String get year => '연도';
 }
 
 // Path: record.status
@@ -2730,6 +2800,11 @@ extension on Translations {
 			'map.legendClosedUnknown' => '위치 미확인 폐선',
 			'map.legendWalk' => '도보 환승',
 			'map.legendHeat' => '도도부현 탄 비율',
+			'map.chip.ridden' => '승차만',
+			'map.chip.closed' => '폐선',
+			'map.chip.names' => '역 이름',
+			'map.chip.heat' => '도도부현',
+			'map.chip.year' => '연도',
 			'record.viaService' => ({required Object name}) => '${name} 탑승',
 			'record.empty' => '기록 없음',
 			'record.emptyHint' => '노선별 목록이나 검색에서 첫 탑승 기록',
@@ -2818,6 +2893,7 @@ extension on Translations {
 			'settings.language' => '언어',
 			'settings.carryover' => '사업자 전환 시 기록 승계',
 			'settings.carryoverHint' => '끄면 JR에서 이관된 구간은 새 노선으로 집계',
+			'settings.showClosedHint' => '지도·기록 공통',
 			'search.showOnMap' => '지도에서 보기',
 			'search.hint' => '노선이나 역 이름',
 			'search.prompt' => '노선·역 검색',
@@ -3173,14 +3249,14 @@ extension on Translations {
 			'lineDetail.record' => '이 노선 기록하기',
 			'lineDetail.clear' => '이 노선 탑승 기록 모두 지우기',
 			'lineDetail.hint' => '구간 누르기: 탑승 표시 전환 · 길게 눌러 끌기: 여러 구간 전환 · 역의 점 누르기: 방문 표시 전환',
+			_ => null,
+		} ?? switch (path) {
 			'lineDetail.sectionRidden' => ({required Object from, required Object to}) => '${from}~${to}, 탄 구간. 누르면 탑승 표시 해제',
 			'lineDetail.sectionOpen' => ({required Object from, required Object to}) => '${from}~${to}, 안 탄 구간. 누르면 탑승 표시',
 			'lineDetail.stopNode' => ({required Object name}) => '${name} 방문 표시 바꾸기',
 			'lineDetail.turnedOff' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 수정', ), 
 			'lineDetail.turnedOn' => '탑승으로 표시됨',
 			'lineDetail.restored' => '기록 복원됨',
-			_ => null,
-		} ?? switch (path) {
 			'lineDetail.blockedHidden' => '역이 아닌 지점에서 나뉘어 해제 불가 · 기록에서 직접 수정',
 			'lineDetail.blockedPath' => '남은 기록의 경로·날짜가 달라져 해제 불가 · 기록에서 직접 수정',
 			'lineDetail.blockedNoStop' => '이 방향 미정차역에서 나뉘어 해제 불가 · 기록에서 직접 수정',
@@ -3225,12 +3301,13 @@ extension on Translations {
 			'collection.closedUnknown' => '폐지 연도 미상',
 			'collection.closedAfter' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '탄 지 ${n}년 뒤', ), 
 			'collection.closedTotal' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '이제는 탈 수 없는 구간 ${n}곳 · ${km} km', ), 
-			'visits.title' => '방문 역',
+			'visits.title' => '가 본 역',
 			'visits.count' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}곳', ), 
 			'visits.split' => ({required Object open, required Object closed}) => '현행 ${open}곳 · 폐역 ${closed}곳',
 			'visits.prefs' => ({required Object n}) => '도도부현 ${n} / 47',
 			'visits.unknown' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '도도부현을 모르는 역 ${n}곳', ), 
-			'visits.empty' => '방문한 역 없음',
+			'visits.empty' => '가 본 역 없음',
+			'visits.breakdown' => ({required Object a, required Object b}) => '승하차 ${a} · 방문 ${b}',
 			'remaining.title' => '남은 구간',
 			'remaining.entry' => '추천 보기',
 			'remaining.shortest' => '곧 완주',
@@ -3240,9 +3317,12 @@ extension on Translations {
 			'remaining.nearDenied' => '위치 사용 불가 · 설정에서 권한 허용 필요',
 			'remaining.nearNone' => ({required Object km}) => '${km} km 안에 남은 구간 없음',
 			'remaining.nearAway' => ({required Object km}) => '${km} km',
+			'remaining.openSettings' => '설정 열기',
+			'remaining.openLocation' => '위치 설정 열기',
+			'remaining.nearOff' => '위치 서비스 꺼짐 · 기기 설정에서 켜기 필요',
 			'news.title' => '철도망 변경',
 			'news.history' => '철도망 변경 내역',
-			'news.keep' => ({required Object days}) => '기록 변경 내역: 최근 ${days}일',
+			'news.keep' => ({required Object days}) => '최근 ${days}일 보관',
 			'news.ok' => '확인',
 			'news.lineOpened' => ({required Object line, required Object km}) => '${line} ${km} km 개업',
 			'news.lineClosed' => ({required Object line, required Object km}) => '${line} ${km} km 폐지',
@@ -3252,6 +3332,9 @@ extension on Translations {
 			'news.lineReopened' => ({required Object line, required Object km}) => '${line} ${km} km 개업 · 완주 해제',
 			'news.rideDistance' => ({required Object line, required Object before, required Object after}) => '${line} 기록 거리: ${before} km → ${after} km',
 			'news.rideReview' => ({required Object line}) => '${line} 기록 확인 필요',
+			'news.recordChanges' => '기록 변경',
+			'news.networkChanges' => '철도망 변경',
+			'news.latest' => ({required Object n}) => '최근 ${n}건',
 			'journey.title' => '여러 노선 한 번에 기록',
 			'journey.hint' => '출발역과 도착역을 고르면 경로를 찾아 여정으로 기록',
 			'journey.from' => '출발',
@@ -3273,6 +3356,21 @@ extension on Translations {
 			'years.activityHint' => '색이 진할수록 많이 탄 날',
 			'years.noRides' => '기록 없음',
 			'years.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}건', ), 
+			'years.monthHead.0' => '1월',
+			'years.monthHead.1' => '2월',
+			'years.monthHead.2' => '3월',
+			'years.monthHead.3' => '4월',
+			'years.monthHead.4' => '5월',
+			'years.monthHead.5' => '6월',
+			'years.monthHead.6' => '7월',
+			'years.monthHead.7' => '8월',
+			'years.monthHead.8' => '9월',
+			'years.monthHead.9' => '10월',
+			'years.monthHead.10' => '11월',
+			'years.monthHead.11' => '12월',
+			'years.weekHead.0' => '월',
+			'years.weekHead.1' => '수',
+			'years.weekHead.2' => '금',
 			'trip.make' => '여정으로 묶기',
 			'trip.nameTitle' => '여정 이름',
 			'trip.nameHint' => '간사이 여행',
@@ -3296,7 +3394,7 @@ extension on Translations {
 			'mapSheet.unmapped' => '지도에 없음',
 			'mapSheet.visited' => '이 역에 가 봤음',
 			'mapSheet.visitedHint' => '완주율 제외 · 지도의 점만 표시',
-			'mapSheet.noVisits' => '역 방문 기록 없음 · 지도에서 역을 눌러 추가',
+			'mapSheet.noVisits' => '따로 들른 역 없음 · 지도의 역이나 노선 상세의 역을 눌러 추가',
 			'mapSheet.pickerLabel' => '이 자리를 지나는 노선',
 			'mapSheet.partlyClosed' => '이 구간 폐지',
 			'mapSheet.closed' => '폐선',

@@ -116,9 +116,13 @@ final class RemainingSection {
     required this.to,
     required this.meters,
     this.nodes = const [],
+    this.operatorId,
   });
 
   final String lineId;
+
+  /// 이 구간을 가진 회사. 두 회사가 나눠 가진 노선은 회사 경계에서 구간이 나뉜다. 모르면 null이다.
+  final String? operatorId;
   final String from;
   final String to;
   final int meters;
@@ -129,19 +133,18 @@ final class RemainingSection {
 
 /// 노선의 안 탄 구간을 이어 붙인다. 폐지되었거나 다른 노선으로 넘어간 구간, 분모 밖(extra·outside) 구간은 뺀다.
 /// 곧 완주·회사별 순서는 분모(현행 완주율)로 정하므로 남은 km도 같은 분모로 맞춘다 (13회차)
-List<RemainingSection> remainingSections(LineDiagram diagram) {
+/// [ownerOf]를 주면 회사가 바뀌는 곳에서 구간을 끊고 [RemainingSection.operatorId]를 채운다 (14회차)
+List<RemainingSection> remainingSections(LineDiagram diagram, {String? Function(String edgeId)? ownerOf}) {
   final out = <RemainingSection>[];
   for (final route in diagram.routes) {
     final open = route.sections
         .where((section) => !section.ridden && !section.closed && section.held && section.editable && section.normal)
         .toList();
-    for (final joined in joinSections(open)) {
+    for (final joined in joinSections(open, ownerOf: ownerOf)) {
       final inside = <String>{joined.from, joined.to};
-      var on = false;
+      final edges = joined.edges.toSet();
       for (final section in open) {
-        if (section.from == joined.from) on = true;
-        if (on) inside.addAll([section.from, section.to]);
-        if (section.to == joined.to) on = false;
+        if (section.edges.any(edges.contains)) inside.addAll([section.from, section.to]);
       }
       out.add(
         RemainingSection(
@@ -150,6 +153,7 @@ List<RemainingSection> remainingSections(LineDiagram diagram) {
           to: joined.to,
           meters: joined.meters,
           nodes: inside.toList(),
+          operatorId: ownerOf == null || joined.edges.isEmpty ? null : ownerOf(joined.edges.first),
         ),
       );
     }

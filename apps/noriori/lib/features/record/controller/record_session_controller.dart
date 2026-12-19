@@ -83,7 +83,12 @@ final class RecordSessionState {
     this.origin = const {},
     this.mainRoute,
     this.foreignKm = const {},
+    this.reachable,
   });
+
+  /// 출발역만 골랐을 때 그 역에서 갈 수 있는 역 줄(순번). 한 방향 운행·정차로 [RecordSessionController.tap]이 받지 않을 역은 빠진다.
+  /// null이면 막는 것이 없다(모두 갈 수 있다). 「+N」 힌트가 갈 수 없는 반대 방향 역에 붙지 않게 한다
+  final Set<int>? reachable;
 
   /// 팩이 정한 기준일. 이보다 이른 날짜는 날짜 모름과 같다.
   final String floorDate;
@@ -231,6 +236,7 @@ final class RecordSessionState {
     String? mainRoute,
     Set<int>? foreignKm,
     List<({String lineId, int meters})>? split,
+    Set<int>? reachable,
   }) =>
       RecordSessionState(
         floorDate: floorDate,
@@ -268,6 +274,7 @@ final class RecordSessionState {
         origin: origin ?? this.origin,
         mainRoute: mainRoute ?? this.mainRoute,
         foreignKm: foreignKm ?? this.foreignKm,
+        reachable: clearPicks ? null : reachable ?? this.reachable,
       );
 
   bool isPicked(int seq) =>
@@ -325,6 +332,8 @@ final class RecordSessionState {
   int? stopsAway(SelectorRow row) {
     final start = from;
     if (start == null || to != null || !row.selectable || row.seq == start.seq) return null;
+    // 그 방향으로 갈 수 없는 역(한 방향 운행·정차)에는 거리를 달지 않는다. 눌러도 받지 않는다
+    if (reachable case final open? when !open.contains(row.seq)) return null;
     final between = rowsBetween(start.seq, row.seq);
     return between.isEmpty ? null : between.where((r) => r.selectable && r.seq != start.seq).length;
   }
@@ -1012,7 +1021,35 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
           ways: ways,
           split: _split(preview),
           laps: laps,
+          reachable: to == null ? _reachableFrom(from) : null,
         );
+  }
+
+  /// 출발역 [from]에서 갈 수 있는 역 줄. [tap]과 같은 판정이다: 펼친 결과가 한 방향 운행·정차로 막히면 갈 수 없다.
+  /// 순환은 막히지 않은 방향으로 돌아 닿으면 갈 수 있다. 이 노선에 한 방향 칸·정차가 없으면 펼쳐 보지 않고 null(모두 갈 수 있다)이다
+  Set<int>? _reachableFrom(StopPick from) {
+    final network = _network;
+    final routes = {
+      ?state.routeId,
+      if (state.lineId case final line?) ...network.routesOfLine(line),
+      for (final origin in state.origin.values) origin.routeId,
+    };
+    final directional = state.stopDirections.isNotEmpty ||
+        routes.any((route) => network.hasOneWay(route) || network.data.stopDirections.any((row) => row.routeId == route));
+    if (!directional) return null;
+    final rows = <int, SelectorRow>{
+      for (final row in state.rows) row.seq: row,
+      for (final line in state.lines)
+        if (line is FoldLine)
+          for (final row in line.fold.rows.rows) row.seq: row,
+    };
+    return {
+      for (final row in rows.values)
+        if (row.selectable && row.seq != from.seq)
+          if (_record(from, StopPick(row.seq, row.node)).reason case final reason
+              when reason != ExpandReason.oneWay && reason != ExpandReason.stopDirection)
+            row.seq,
+    };
   }
 
   List<({String lineId, int meters})> _split(Expansion? expansion) {

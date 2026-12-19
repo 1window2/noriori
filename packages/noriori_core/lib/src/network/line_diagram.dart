@@ -485,11 +485,17 @@ SoloLine soloLine(
 }
 
 /// 이어진 구간을 하나로 합친다. 범위 지정과 켜기가 쓴다.
-List<DiagramSection> joinSections(Iterable<DiagramSection> sections) {
+/// [ownerOf]를 주면 구간의 소유(첫 구간의 회사)가 바뀌는 곳에서도 끊는다. 남은 구간이 회사 경계에서 나뉜다 (14회차)
+List<DiagramSection> joinSections(Iterable<DiagramSection> sections, {String? Function(String edgeId)? ownerOf}) {
+  String? owner(DiagramSection section) =>
+      ownerOf == null || section.edges.isEmpty ? null : ownerOf(section.edges.first);
   final joined = <DiagramSection>[];
+  String? tailOwner;
   for (final section in sections) {
     final tail = joined.isEmpty ? null : joined.last;
-    if (tail == null || tail.to != section.from || tail.routeId != section.routeId) {
+    final mine = owner(section);
+    if (tail == null || tail.to != section.from || tail.routeId != section.routeId || mine != tailOwner) {
+      tailOwner = mine;
       joined.add(section);
       continue;
     }

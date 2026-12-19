@@ -135,4 +135,47 @@ void main() {
       expect(SearchMatcher.initialVariants('신주쿠').isEmpty, isTrue);
     });
   });
+
+  // 14회차: 같은 순위 안에서는 낱말 끝에서 깨끗하게 맞은 이름이 먼저다(맞음새 fit)
+  group('맞음새(clean)', () {
+    test('Tokaido는 Tokaido Main Line에 깨끗하게, Tokai-dori에는 부호를 건너뛰어 맞는다', () {
+      final tokaido = SearchMatcher('Tokaido');
+      final main = tokaido.match('Tokaido Main Line')!;
+      final dori = tokaido.match('Tokai-dori')!;
+      // 순위(rank)는 그대로다: 둘 다 첫머리
+      expect((main.rank, dori.rank), (1, 1));
+      expect(main.clean, isTrue);
+      expect(dori.clean, isFalse);
+      expect(main.fit, lessThan(dori.fit));
+      // 낱말 가운데서 끝나도 깨끗하지 않다
+      expect(tokaido.match('Tokaidori')!.clean, isFalse);
+      // 이름 끝·부호 앞에서 끝나면 깨끗하다
+      expect(tokaido.match('Tokaido')!.clean, isTrue);
+      expect(tokaido.match('Tokaido-sen')!.clean, isTrue);
+    });
+
+    test('부호를 건너뛰는 찾기는 그대로 맞되 깨끗하지 않다: hamanomachi → Hamano-machi', () {
+      final found = SearchMatcher('hamanomachi').match('Hamano-machi')!;
+      expect(found.exact, isTrue);
+      expect(found.rank, 0);
+      expect(found.clean, isFalse);
+      // 부호 없이 같은 이름이 있으면 그 꼴이 고른다
+      expect(SearchMatcher('hamanomachi').match('Hamanomachi')!.clean, isTrue);
+    });
+
+    test('검색어의 붙임표는 글자다(E3): Nishi-는 Nishi-Oi에 깨끗하게 맞고 Nishiu·Nishi에는 안 맞는다', () {
+      final hyphen = SearchMatcher('Nishi-');
+      final oi = hyphen.match('Nishi-Ōi')!;
+      expect(oi.rank, 1);
+      expect(oi.clean, isTrue);
+      expect(hyphen.match('Nishiu'), isNull);
+      expect(hyphen.match('Nishi'), isNull);
+    });
+
+    test('색인 꼴(빈칸 없는 꼴)은 낱말 경계를 모르므로 이름 끝이나 부호 앞에서만 깨끗하다', () {
+      final tokaido = SearchMatcher('Tokaido');
+      expect(tokaido.match('t o k a i d o m a i n l i n e', spaced: true)!.clean, isFalse);
+      expect(tokaido.match('t o k a i d o', spaced: true)!.clean, isTrue);
+    });
+  });
 }

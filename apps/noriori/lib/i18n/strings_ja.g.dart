@@ -214,6 +214,7 @@ class _Translations$map$ja implements Translations$map$ko {
 	@override String get legendClosedUnknown => '位置不明の廃線';
 	@override String get legendWalk => '徒歩連絡';
 	@override String get legendHeat => '都道府県の乗車率';
+	@override late final _Translations$map$chip$ja chip = _Translations$map$chip$ja._(_root);
 }
 
 // Path: record
@@ -316,6 +317,7 @@ class _Translations$settings$ja implements Translations$settings$ko {
 	@override String get themeSystem => 'システム設定';
 	@override String get carryover => '事業者変更時に記録を引き継ぐ';
 	@override String get carryoverHint => 'オフにするとJRから移管された区間は新路線として集計';
+	@override String get showClosedHint => '地図・記録で共通';
 }
 
 // Path: search
@@ -823,7 +825,7 @@ class _Translations$visits$ja implements Translations$visits$ko {
 	final TranslationsJa _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => '訪問駅';
+	@override String get title => '行った駅';
 	@override String count({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '${n}駅',
 	);
@@ -832,7 +834,8 @@ class _Translations$visits$ja implements Translations$visits$ko {
 	@override String unknown({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '都道府県不明の駅 ${n}駅',
 	);
-	@override String get empty => '訪問した駅なし';
+	@override String get empty => '行った駅なし';
+	@override String breakdown({required Object a, required Object b}) => '乗降 ${a}駅 · 訪問 ${b}駅';
 }
 
 // Path: remaining
@@ -851,6 +854,9 @@ class _Translations$remaining$ja implements Translations$remaining$ko {
 	@override String get nearDenied => '位置情報を利用不可・設定で許可が必要';
 	@override String nearNone({required Object km}) => '${km} km以内に未乗区間なし';
 	@override String nearAway({required Object km}) => '${km} km';
+	@override String get openSettings => '設定を開く';
+	@override String get openLocation => '位置情報の設定';
+	@override String get nearOff => '位置情報サービスがオフ・端末の設定でオンが必要';
 }
 
 // Path: news
@@ -862,7 +868,7 @@ class _Translations$news$ja implements Translations$news$ko {
 	// Translations
 	@override String get title => '鉄道網の変更';
 	@override String get history => '鉄道網の変更履歴';
-	@override String keep({required Object days}) => '記録の変更履歴: 直近${days}日';
+	@override String keep({required Object days}) => '直近${days}日を保管';
 	@override String get ok => 'OK';
 	@override String lineOpened({required Object line, required Object km}) => '${line} ${km} km 開業';
 	@override String lineClosed({required Object line, required Object km}) => '${line} ${km} km 廃止';
@@ -874,6 +880,9 @@ class _Translations$news$ja implements Translations$news$ko {
 	@override String lineReopened({required Object line, required Object km}) => '${line} ${km} km 開業・完乗解除';
 	@override String rideDistance({required Object line, required Object before, required Object after}) => '${line}の記録の距離：${before} km → ${after} km';
 	@override String rideReview({required Object line}) => '${line}の記録の確認が必要';
+	@override String get recordChanges => '記録の変更';
+	@override String get networkChanges => '路線網の変更';
+	@override String latest({required Object n}) => '最新${n}件';
 }
 
 // Path: journey
@@ -917,6 +926,25 @@ class _Translations$years$ja implements Translations$years$ko {
 	@override String rides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '${n}件',
 	);
+	@override List<String> get monthHead => [
+		'1月',
+		'2月',
+		'3月',
+		'4月',
+		'5月',
+		'6月',
+		'7月',
+		'8月',
+		'9月',
+		'10月',
+		'11月',
+		'12月',
+	];
+	@override List<String> get weekHead => [
+		'月',
+		'水',
+		'金',
+	];
 }
 
 // Path: trip
@@ -960,7 +988,7 @@ class _Translations$mapSheet$ja implements Translations$mapSheet$ko {
 	@override String get unmapped => '地図に表示なし';
 	@override String get visited => 'この駅に行ったことがある';
 	@override String get visitedHint => '完乗率の対象外・地図の丸のみ表示';
-	@override String get noVisits => '駅訪問の記録なし・地図の駅をタップして追加';
+	@override String get noVisits => '立ち寄り記録なし · 地図や路線詳細の駅をタップして追加';
 	@override String get pickerLabel => 'この場所を通る路線';
 	@override String get partlyClosed => 'この区間は廃止';
 	@override String get closed => '廃線';
@@ -1026,6 +1054,20 @@ class _Translations$pack$ja implements Translations$pack$ko {
 	@override String get retry => '再試行';
 	@override String get recheck => '再確認';
 	@override String get details => '詳細';
+}
+
+// Path: map.chip
+class _Translations$map$chip$ja implements Translations$map$chip$ko {
+	_Translations$map$chip$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get ridden => '乗車のみ';
+	@override String get closed => '廃線';
+	@override String get names => '駅名';
+	@override String get heat => '都道府県';
+	@override String get year => '年';
 }
 
 // Path: record.status
@@ -1397,6 +1439,11 @@ extension on TranslationsJa {
 			'map.legendClosedUnknown' => '位置不明の廃線',
 			'map.legendWalk' => '徒歩連絡',
 			'map.legendHeat' => '都道府県の乗車率',
+			'map.chip.ridden' => '乗車のみ',
+			'map.chip.closed' => '廃線',
+			'map.chip.names' => '駅名',
+			'map.chip.heat' => '都道府県',
+			'map.chip.year' => '年',
 			'record.viaService' => ({required Object name}) => '${name}で乗車',
 			'record.empty' => '記録なし',
 			'record.emptyHint' => '路線一覧や検索から最初の乗車を記録',
@@ -1485,6 +1532,7 @@ extension on TranslationsJa {
 			'settings.themeSystem' => 'システム設定',
 			'settings.carryover' => '事業者変更時に記録を引き継ぐ',
 			'settings.carryoverHint' => 'オフにするとJRから移管された区間は新路線として集計',
+			'settings.showClosedHint' => '地図・記録で共通',
 			'search.showOnMap' => '地図で見る',
 			'search.hint' => '路線名・駅名',
 			'search.prompt' => '路線・駅を検索',
@@ -1840,14 +1888,14 @@ extension on TranslationsJa {
 			'lineDetail.record' => 'この路線を記録する',
 			'lineDetail.clear' => 'この路線の記録をすべて消す',
 			'lineDetail.hint' => '区間をタップ：乗車表示の切替・長押ししてなぞる：複数区間の切替・駅の丸をタップ：訪問表示の切替',
+			_ => null,
+		} ?? switch (path) {
 			'lineDetail.sectionRidden' => ({required Object from, required Object to}) => '${from}〜${to}、乗車済。タップで解除',
 			'lineDetail.sectionOpen' => ({required Object from, required Object to}) => '${from}〜${to}、未乗。タップで乗車済',
 			'lineDetail.stopNode' => ({required Object name}) => '${name}の訪問を切り替える',
 			'lineDetail.turnedOff' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を修正', ), 
 			'lineDetail.turnedOn' => '乗車済に変更',
 			'lineDetail.restored' => '記録を復元済',
-			_ => null,
-		} ?? switch (path) {
 			'lineDetail.blockedHidden' => '駅以外の地点で分割になるため解除不可・記録から編集',
 			'lineDetail.blockedPath' => '残る記録の経路・日付が変わるため解除不可・記録から編集',
 			'lineDetail.blockedNoStop' => 'この方向の通過駅で分割になるため解除不可・記録から編集',
@@ -1892,12 +1940,13 @@ extension on TranslationsJa {
 			'collection.closedUnknown' => '廃止年不明',
 			'collection.closedAfter' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '乗車の${n}年後', ), 
 			'collection.closedTotal' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: 'もう乗れない区間 ${n}箇所 · ${km} km', ), 
-			'visits.title' => '訪問駅',
+			'visits.title' => '行った駅',
 			'visits.count' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}駅', ), 
 			'visits.split' => ({required Object open, required Object closed}) => '現行 ${open}駅 · 廃駅 ${closed}駅',
 			'visits.prefs' => ({required Object n}) => '都道府県 ${n} / 47',
 			'visits.unknown' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '都道府県不明の駅 ${n}駅', ), 
-			'visits.empty' => '訪問した駅なし',
+			'visits.empty' => '行った駅なし',
+			'visits.breakdown' => ({required Object a, required Object b}) => '乗降 ${a}駅 · 訪問 ${b}駅',
 			'remaining.title' => '未乗区間',
 			'remaining.entry' => 'おすすめを見る',
 			'remaining.shortest' => 'もうすぐ完乗',
@@ -1907,9 +1956,12 @@ extension on TranslationsJa {
 			'remaining.nearDenied' => '位置情報を利用不可・設定で許可が必要',
 			'remaining.nearNone' => ({required Object km}) => '${km} km以内に未乗区間なし',
 			'remaining.nearAway' => ({required Object km}) => '${km} km',
+			'remaining.openSettings' => '設定を開く',
+			'remaining.openLocation' => '位置情報の設定',
+			'remaining.nearOff' => '位置情報サービスがオフ・端末の設定でオンが必要',
 			'news.title' => '鉄道網の変更',
 			'news.history' => '鉄道網の変更履歴',
-			'news.keep' => ({required Object days}) => '記録の変更履歴: 直近${days}日',
+			'news.keep' => ({required Object days}) => '直近${days}日を保管',
 			'news.ok' => 'OK',
 			'news.lineOpened' => ({required Object line, required Object km}) => '${line} ${km} km 開業',
 			'news.lineClosed' => ({required Object line, required Object km}) => '${line} ${km} km 廃止',
@@ -1919,6 +1971,9 @@ extension on TranslationsJa {
 			'news.lineReopened' => ({required Object line, required Object km}) => '${line} ${km} km 開業・完乗解除',
 			'news.rideDistance' => ({required Object line, required Object before, required Object after}) => '${line}の記録の距離：${before} km → ${after} km',
 			'news.rideReview' => ({required Object line}) => '${line}の記録の確認が必要',
+			'news.recordChanges' => '記録の変更',
+			'news.networkChanges' => '路線網の変更',
+			'news.latest' => ({required Object n}) => '最新${n}件',
 			'journey.title' => '複数路線をまとめて記録',
 			'journey.hint' => '2駅を選ぶと経路を探して旅程として記録',
 			'journey.from' => '出発',
@@ -1940,6 +1995,21 @@ extension on TranslationsJa {
 			'years.activityHint' => '色が濃いほど乗車の多い日',
 			'years.noRides' => '記録なし',
 			'years.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}件', ), 
+			'years.monthHead.0' => '1月',
+			'years.monthHead.1' => '2月',
+			'years.monthHead.2' => '3月',
+			'years.monthHead.3' => '4月',
+			'years.monthHead.4' => '5月',
+			'years.monthHead.5' => '6月',
+			'years.monthHead.6' => '7月',
+			'years.monthHead.7' => '8月',
+			'years.monthHead.8' => '9月',
+			'years.monthHead.9' => '10月',
+			'years.monthHead.10' => '11月',
+			'years.monthHead.11' => '12月',
+			'years.weekHead.0' => '月',
+			'years.weekHead.1' => '水',
+			'years.weekHead.2' => '金',
 			'trip.make' => '旅程にまとめる',
 			'trip.nameTitle' => '旅程の名前',
 			'trip.nameHint' => '関西旅行',
@@ -1963,7 +2033,7 @@ extension on TranslationsJa {
 			'mapSheet.unmapped' => '地図に表示なし',
 			'mapSheet.visited' => 'この駅に行ったことがある',
 			'mapSheet.visitedHint' => '完乗率の対象外・地図の丸のみ表示',
-			'mapSheet.noVisits' => '駅訪問の記録なし・地図の駅をタップして追加',
+			'mapSheet.noVisits' => '立ち寄り記録なし · 地図や路線詳細の駅をタップして追加',
 			'mapSheet.pickerLabel' => 'この場所を通る路線',
 			'mapSheet.partlyClosed' => 'この区間は廃止',
 			'mapSheet.closed' => '廃線',

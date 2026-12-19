@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart' show countLabel;
 
+import '../../../app/widgets/nav_tile.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
@@ -34,12 +35,12 @@ class PackUpdateScreen extends ConsumerWidget {
             trailing: Text(t.inUse, style: theme.textTheme.labelLarge),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: const EdgeInsets.fromLTRB(pageGutter, 0, pageGutter, 8),
             child: Text(t.hint, style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
           ),
           const Divider(height: 1),
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(horizontal: pageGutter, vertical: 16),
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               child: KeyedSubtree(key: ValueKey(step.runtimeType), child: _Body(step: step)),

@@ -68,7 +68,14 @@
     "legendClosedUnridden": "未乗車の廃線",
     "legendClosedUnknown": "位置不明の廃線",
     "legendWalk": "徒歩連絡",
-    "legendHeat": "都道府県の乗車率"
+    "legendHeat": "都道府県の乗車率",
+    "chip": {
+      "ridden": "乗車のみ",
+      "closed": "廃線",
+      "names": "駅名",
+      "heat": "都道府県",
+      "year": "年"
+    }
   },
   "record": {
     "viaService": "$nameで乗車",
@@ -182,7 +189,8 @@
     "themeDark": "ダーク",
     "themeSystem": "システム設定",
     "carryover": "事業者変更時に記録を引き継ぐ",
-    "carryoverHint": "オフにするとJRから移管された区間は新路線として集計"
+    "carryoverHint": "オフにするとJRから移管された区間は新路線として集計",
+    "showClosedHint": "地図・記録で共通"
   },
   "search": {
     "showOnMap": "地図で見る",
@@ -688,7 +696,7 @@
     }
   },
   "visits": {
-    "title": "訪問駅",
+    "title": "行った駅",
     "count": {
       "other": "$n駅"
     },
@@ -697,7 +705,8 @@
     "unknown": {
       "other": "都道府県不明の駅 $n駅"
     },
-    "empty": "訪問した駅なし"
+    "empty": "行った駅なし",
+    "breakdown": "乗降 $a駅 · 訪問 $b駅"
   },
   "remaining": {
     "title": "未乗区間",
@@ -708,12 +717,15 @@
     "empty": "未乗区間なし",
     "nearDenied": "位置情報を利用不可・設定で許可が必要",
     "nearNone": "$km km以内に未乗区間なし",
-    "nearAway": "$km km"
+    "nearAway": "$km km",
+    "openSettings": "設定を開く",
+    "openLocation": "位置情報の設定",
+    "nearOff": "位置情報サービスがオフ・端末の設定でオンが必要"
   },
   "news": {
     "title": "鉄道網の変更",
     "history": "鉄道網の変更履歴",
-    "keep": "記録の変更履歴: 直近$days日",
+    "keep": "直近$days日を保管",
     "ok": "OK",
     "lineOpened": "$line $km km 開業",
     "lineClosed": "$line $km km 廃止",
@@ -724,7 +736,10 @@
     },
     "lineReopened": "$line $km km 開業・完乗解除",
     "rideDistance": "$lineの記録の距離：$before km → $after km",
-    "rideReview": "$lineの記録の確認が必要"
+    "rideReview": "$lineの記録の確認が必要",
+    "recordChanges": "記録の変更",
+    "networkChanges": "路線網の変更",
+    "latest": "最新$n件"
   },
   "journey": {
     "title": "複数路線をまとめて記録",
@@ -753,7 +768,26 @@
     "noRides": "記録なし",
     "rides": {
       "other": "$n件"
-    }
+    },
+    "monthHead": [
+      "1月",
+      "2月",
+      "3月",
+      "4月",
+      "5月",
+      "6月",
+      "7月",
+      "8月",
+      "9月",
+      "10月",
+      "11月",
+      "12月"
+    ],
+    "weekHead": [
+      "月",
+      "水",
+      "金"
+    ]
   },
   "trip": {
     "make": "旅程にまとめる",
@@ -783,7 +817,7 @@
     "unmapped": "地図に表示なし",
     "visited": "この駅に行ったことがある",
     "visitedHint": "完乗率の対象外・地図の丸のみ表示",
-    "noVisits": "駅訪問の記録なし・地図の駅をタップして追加",
+    "noVisits": "立ち寄り記録なし · 地図や路線詳細の駅をタップして追加",
     "pickerLabel": "この場所を通る路線",
     "partlyClosed": "この区間は廃止",
     "closed": "廃線",

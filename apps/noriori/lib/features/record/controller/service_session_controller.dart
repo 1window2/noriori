@@ -17,7 +17,11 @@ final class ServiceSessionState {
     this.stops = const [],
     this.open = const {},
     this.names = const {},
+    this.japanese = const {},
+    this.readings = const {},
     this.lines = const {},
+    this.gapEdges = const [],
+    this.reachable,
     this.from,
     this.to,
     this.up,
@@ -45,7 +49,20 @@ final class ServiceSessionState {
   /// 그날 고를 수 있는 역.
   final Set<String> open;
   final Map<String, String> names;
+
+  /// 역 이름 곁에 작게 적는 일본어 이름. 역 선택기와 같다
+  final Map<String, String> japanese;
+
+  /// 일본어판에서 역 이름 옆에 다는 읽기(히라가나). 다른 언어판은 비어 있다
+  final Map<String, String> readings;
   final Map<String, String> lines;
+
+  /// 화면 행 사이(`stops[g]`–`stops[g + 1]`)마다 지나는 구간(판 안의 정수 키). 서지 않는 역까지 넣어 나눈다.
+  /// 탄 구간(riddenEdgesProvider)과 견주어 이미 탄 칸을 옅게 칠한다 (DESIGN §8.0.1). 나눌 수 없는 칸은 비어 있다
+  final List<Set<int>> gapEdges;
+
+  /// 출발역만 골랐을 때 그 역에서 갈 수 있는 역(전체 목록의 자리). 한 방향 운행·정차로 막힌 역은 빠진다. null이면 막는 것이 없다
+  final Set<int>? reachable;
   final ServiceStop? from;
   final ServiceStop? to;
 
@@ -74,6 +91,8 @@ final class ServiceSessionState {
     if (start == null || to != null || !open.contains(stop.node) || start.index == stop.index) {
       return null;
     }
+    // 그 방향으로 갈 수 없는 역(한 방향 운행·정차)에는 거리를 달지 않는다
+    if (reachable case final ok? when !ok.contains(stop.index)) return null;
     final lo = start.index < stop.index ? start.index : stop.index;
     final hi = start.index < stop.index ? stop.index : start.index;
     return stops.where((s) => s.index > lo && s.index <= hi && open.contains(s.node)).length;
@@ -145,23 +164,39 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     final current = _splitter.edition(service, _network.rideDate(DateSpan.parse(today))) != null;
     final title = (await reader.serviceNames([serviceId]))[serviceId] ?? serviceId;
     if (!ref.mounted || run != _opens) return true;
-    final names = await _namesOn(service, current ? _network.rideDate(DateSpan.parse(today)) : null);
+    final day = current ? _network.rideDate(DateSpan.parse(today)) : null;
+    final (names, aside) = await (_namesOn(service, day), _asideOn(service, day)).wait;
     if (!ref.mounted || run != _opens) return true;
     state = ServiceSessionState(
       service: service,
       title: title,
       dateInput: current ? today : null,
       names: names,
+      japanese: aside.japanese,
+      readings: aside.readings,
     );
     _applyDate();
     return true;
   }
 
   /// 그날의 역 이름. 날짜를 바꾸면 판이 바뀔 수 있어 모든 판의 역을 함께 읽는다
-  Future<Map<String, String>> _namesOn(NetService service, DateSpan? date) => ref.read(packReaderProvider).nodeNames({
+  Future<Map<String, String>> _namesOn(NetService service, DateSpan? date) => ref.read(packReaderProvider).nodeNames(_nodesOf(service), date: date?.lo);
+
+  /// 모든 판의 역
+  Set<String> _nodesOf(NetService service) => {
         for (final edition in service.editions)
           for (final stop in _splitter.stops(service, null, edition: edition)) stop.node,
-      }, date: date?.lo);
+      };
+
+  /// 역 이름 곁의 일본어 이름과 읽기. 역 선택기(RecordSessionController)와 같은 읽기다: 일본어 이름은 늘, 읽기는 일본어판에서만
+  Future<({Map<String, String> japanese, Map<String, String> readings})> _asideOn(NetService service, DateSpan? date) async {
+    final reader = ref.read(packReaderProvider);
+    final nodes = _nodesOf(service);
+    final japaneseRead = reader.nodeNames(nodes, date: date?.lo, languages: const ['ja']);
+    final readingsRead = reader.languages.first == 'ja' ? reader.nodeReadings(nodes, date: date?.lo) : Future.value(const <String, String>{});
+    final (japanese, readings) = await (japaneseRead, readingsRead).wait;
+    return (japanese: japanese, readings: readings);
+  }
 
   /// 날짜를 바꾼 뒤 도는 이름 읽기. 저장은 이것이 끝나기를 기다린다.
   Future<void>? _renaming;
@@ -172,7 +207,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
   /// 날짜를 바꾼 뒤 그날의 역 이름으로 바꾼다.
   Future<void> _rename() async {
     final service = state.service!, input = state.dateInput;
-    final names = await _namesOn(service, _date);
+    final (names, aside) = await (_namesOn(service, _date), _asideOn(service, _date)).wait;
     if (!ref.mounted || state.service != service || state.dateInput != input) return;
     final s = state;
     state = ServiceSessionState(
@@ -184,7 +219,11 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       stops: s.stops,
       open: s.open,
       names: names,
+      japanese: aside.japanese,
+      readings: aside.readings,
       lines: s.lines,
+      gapEdges: s.gapEdges,
+      reachable: s.reachable,
       from: s.from,
       to: s.to,
       up: s.up,
@@ -218,8 +257,60 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       stops: same ? current.stops : [for (final stop in all) if (stop.halts) stop],
       open: _splitter.openOn(service, _date),
       names: current.names,
+      japanese: current.japanese,
+      readings: current.readings,
       lines: ref.read(nameBookOnProvider(_date?.lo)).lines,
     );
+    state = _with(state, gapEdges: _gapEdges());
+  }
+
+  /// 화면 행 사이마다 지나는 구간. 고를 때와 같이 서지 않는 역까지 넣은 목록으로 나눠 펼친다.
+  /// 그날 펼쳐지지 않는 칸(그날 없는 구간)은 날짜 없이 한 번 더 펼친다. 구간 키는 날짜와 상관없다
+  List<Set<int>> _gapEdges() {
+    final stops = state.stops;
+    final interpreter = RideInterpreter(_network);
+    Set<int> edgesOf(List<RideLeg>? legs, String? dateInput) {
+      if (legs == null || legs.isEmpty) return const {};
+      final derived = interpreter.ride(Ride.draft(legs: legs, dateInput: dateInput));
+      return {for (final hit in derived.edges) hit.edge};
+    }
+
+    return [
+      for (var g = 0; g + 1 < stops.length; g++)
+        () {
+          final legs = _legs(stops[g], stops[g + 1], true);
+          final dated = edgesOf(legs, state.dateInput);
+          return dated.isNotEmpty || state.dateInput == null ? dated : edgesOf(legs, null);
+        }(),
+    ];
+  }
+
+  /// 출발역 [from]에서 갈 수 있는 역. 역 선택기의 tap과 같은 판정이다: 나눈 구간을 그 계통으로 펼쳐 한 방향 운행·정차로 막히면 갈 수 없다.
+  /// 고리는 어느 한 방향으로 닿으면 갈 수 있다. 지나는 계통에 한 방향 칸·정차가 없으면 펼쳐 보지 않고 null(모두 갈 수 있다)이다
+  Set<int>? _reachableFrom(ServiceStop from) {
+    final network = _network;
+    final routes = {for (final stop in state.all) if (stop.route.isNotEmpty) stop.route};
+    final directional = routes.any((route) => network.hasOneWay(route) || network.data.stopDirections.any((row) => row.routeId == route));
+    if (!directional) return null;
+    final resolver = RouteResolver(network);
+    final date = _date;
+    bool blocked(List<RideLeg>? legs) {
+      if (legs == null) return false;
+      for (final leg in legs) {
+        final reason = resolver
+            .record(leg.routeId.value, leg.fromNode.value, leg.toNode.value, date: date, direction: leg.direction)
+            .reason;
+        if (reason == ExpandReason.oneWay || reason == ExpandReason.stopDirection) return true;
+      }
+      return false;
+    }
+
+    final closed = state.service!.closed;
+    return {
+      for (final stop in state.stops)
+        if (stop.index != from.index && state.open.contains(stop.node))
+          if (!blocked(_legs(from, stop, true)) || (closed && !blocked(_legs(from, stop, false)))) stop.index,
+    };
   }
 
   /// 판이 바뀌었으면 고른 역을 새 행의 같은 역으로 옮긴다. 새 판에 없으면 null이다.
@@ -246,6 +337,8 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       all: current.all,
       stops: current.stops,
       names: current.names,
+      japanese: current.japanese,
+      readings: current.readings,
       lines: current.lines,
     );
     _applyDate();
@@ -265,7 +358,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       state = current;
       return true;
     }
-    if (to == null) state = _with(state, from: from);
+    if (to == null) state = _with(state, from: from, reachable: _reachableFrom(from));
     return false;
   }
 
@@ -288,6 +381,8 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     List<RideLeg>? legs,
     List<ServiceLegSummary>? summary,
     int? meters,
+    List<Set<int>>? gapEdges,
+    Set<int>? reachable,
   }) =>
       ServiceSessionState(
         service: base.service,
@@ -298,7 +393,11 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         stops: base.stops,
         open: open ?? base.open,
         names: base.names,
+        japanese: base.japanese,
+        readings: base.readings,
         lines: base.lines,
+        gapEdges: gapEdges ?? base.gapEdges,
+        reachable: reachable,
         from: from,
         to: to,
         up: up,
@@ -324,7 +423,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     if (!state.open.contains(stop.node)) return;
     final from = state.from;
     if (from == null || state.to != null) {
-      state = _with(state, from: stop);
+      state = _with(state, from: stop, reachable: _reachableFrom(stop));
     } else if (from.index == stop.index) {
       state = _with(state);
     } else {

@@ -6,6 +6,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
@@ -201,7 +202,8 @@ class _Cell extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(8),
+          // 다 타지 않은 칸은 아래에 가는 막대가 들어갈 자리를 둔다
+          padding: done ? const EdgeInsets.all(8) : const EdgeInsets.fromLTRB(8, 8, 8, 14),
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: 4,
@@ -222,9 +224,23 @@ class _Cell extends StatelessWidget {
         ),
       ),
     );
+    // 다 타지 않은 칸은 맨 아래에 다른 화면과 같은 진행 막대를 가늘게 깐다 (14회차)
+    final body = done
+        ? cell
+        : Stack(
+            children: [
+              Positioned.fill(child: cell),
+              Positioned(
+                left: 10,
+                right: 10,
+                bottom: 7,
+                child: IgnorePointer(child: Meter(ratio: score.ratio, height: 3)),
+              ),
+            ],
+          );
     // 누를 수 없는 칸은 버튼이 아니다. 글만 바꿔 읽는다
     return tap == null
-        ? Semantics(container: true, label: spoken, child: ExcludeSemantics(child: cell))
-        : TapSemantics(container: true, label: spoken, onTap: tap, child: cell);
+        ? Semantics(container: true, label: spoken, child: ExcludeSemantics(child: body))
+        : TapSemantics(container: true, label: spoken, onTap: tap, child: body);
   }
 }

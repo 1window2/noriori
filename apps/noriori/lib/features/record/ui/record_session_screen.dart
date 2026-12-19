@@ -17,6 +17,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/record_session_controller.dart';
 import 'fold_view.dart';
 import 'one_way_bubble.dart';
+import 'route_label.dart';
 import 'session_date.dart';
 import 'session_lines.dart';
 import 'session_painters.dart';
@@ -222,12 +223,6 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     _lines.dispose();
     _queryField.dispose();
     super.dispose();
-  }
-
-  String _routeLabel(String routeId) {
-    final route = ref.read(networkProvider).routes[routeId]!;
-    if (route.role == 'main') return context.t.session.main;
-    return ref.read(nameBookProvider).routes[routeId] ?? routeId;
   }
 
   Future<void> _editDate(RecordSessionController controller, String? current) async {
@@ -441,9 +436,13 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
                   children: [
                     MarqueeText(title, style: titleStyle, group: _marquee),
                     LayoutBuilder(builder: (context, box) {
-                      final kmWidth = textWidth(context, metaKm, DefaultTextStyle.of(context).style.merge(text.bodySmall)).ceilToDouble() + 1;
-                      // km조차 다 들어가지 않을 만큼 좁으면 전처럼 회사·km 줄을 통째로 흘린다
-                      if (kmWidth > box.maxWidth) return MarqueeText(metaText, style: text.bodySmall, group: _marquee);
+                      final metaDrawn = DefaultTextStyle.of(context).style.merge(text.bodySmall);
+                      final kmWidth = textWidth(context, metaKm, metaDrawn).ceilToDouble() + 1;
+                      // 회사 이름 칸이 짧은 회사 이름(「JR East」) 하나도 못 담을 만큼 좁으면 전처럼 회사·km 줄을 통째로 흘린다.
+                      // km만 붙박고 남은 몇 글자 칸에 회사 이름을 흘리면 「st · JR C」 같은 토막만 보였다
+                      final minOperatorSlot = math.max(72.0, textWidth(context, 'JR East', metaDrawn).ceilToDouble());
+                      final cramped = metaOperator == null ? kmWidth > box.maxWidth : box.maxWidth - kmWidth < minOperatorSlot;
+                      if (cramped) return MarqueeText(metaText, style: text.bodySmall, group: _marquee);
                       // km는 잰 폭으로 자르지 않고 제 폭대로 둔다. 남는 폭에서 회사 이름만 흐른다.
                       // 잰 폭 칸(SizedBox)은 굵은 텍스트·글꼴 대체로 그린 글이 몇 px 넓으면 「km」를 잘랐다 (13회차 실기기)
                       return Row(
@@ -457,7 +456,8 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
                 ),
           actions: [
             // 찾는 동안은 날짜 칩을 감춘다. 입력 칸 자리를 넓힌다 (10-2회차 B6)
-            if (!stack && query == null) dateChipWidget,
+            // 제목(흐르는 글)이 날짜 칩에 붙지 않게 띄운다
+            if (!stack && query == null) ...[const SizedBox(width: 8), dateChipWidget],
             if (stack)
               Padding(
                 padding: const EdgeInsets.only(right: 4),
@@ -507,7 +507,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
                 pills: [
                   for (final choice in choices)
                     FilterPill(
-                      label: _routeLabel(choice),
+                      label: routeLabel(context, network, ref.watch(nameBookProvider).routes, choice),
                       selected: choice == chosen,
                       onTap: () => controller.selectRoute(choice),
                       badge: state.tempRoutes.contains(choice) ? t.tempTag : null,
@@ -604,8 +604,9 @@ class _DisplayBar extends ConsumerWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            // 끈 칸은 저장된 값과 상관없이 빈 칸으로 보인다. 다시 켜지면 저장된 값이 돌아온다
             Checkbox(
-              value: value,
+              value: change == null ? false : value,
               onChanged: change == null ? null : (next) => change(next ?? false),
               visualDensity: VisualDensity.compact,
             ),

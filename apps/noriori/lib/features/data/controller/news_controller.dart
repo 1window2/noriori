@@ -9,10 +9,13 @@ const _reportKey = 'news_report_seen';
 
 /// 변경 소식 한 번치. 이름은 화면에 바로 쓴다.
 final class NewsData {
-  const NewsData({required this.items, required this.names, this.changes = const []});
+  const NewsData({required this.items, required this.names, this.changes = const [], this.capped = false});
 
   final List<NewsItem> items;
   final Map<String, String> names;
+
+  /// 철도망 변경이 [newsHistoryLimit]건을 넘어 최근 것만 담았다.
+  final bool capped;
 
   /// 데이터 정정으로 달라진 기록.
   final List<RideChange> changes;
@@ -22,7 +25,7 @@ final class NewsData {
 
 /// 역 이름은 그 사건 날의 이름이다. 폐역은 마지막 날 이름, 개업은 그날 이름이다.
 /// 지금 이름을 쓰면 신호장으로 격하된 역이 「산기아사케 신호장역 폐역」으로 나왔다 (2026-11-21)
-Future<NewsData> _named(Ref ref, List<NewsItem> items, List<RideChange> changes) async {
+Future<NewsData> _named(Ref ref, List<NewsItem> items, List<RideChange> changes, {bool capped = false}) async {
   final reader = ref.watch(packReaderProvider);
   final names = <String, String>{};
   for (final item in items) {
@@ -32,14 +35,23 @@ Future<NewsData> _named(Ref ref, List<NewsItem> items, List<RideChange> changes)
     final got = await reader.nodeNames([node], lineId: item.lineId, date: day);
     names[node] = got[node] ?? (await reader.nodeNames([node]))[node] ?? node;
   }
-  return NewsData(items: items, changes: changes, names: names);
+  return NewsData(items: items, changes: changes, names: names, capped: capped);
 }
 
-/// 지금까지의 소식 전체. 설정의 변경 내역이 쓴다. 최근 200건만 보인다.
+/// 설정의 변경 내역이 보이는 철도망 변경의 최대 건수.
+const newsHistoryLimit = 200;
+
+/// 지금까지의 소식 전체. 설정의 변경 내역이 쓴다. 철도망 변경은 최근 [newsHistoryLimit]건만 보인다.
+/// 기록 변경은 정리가 [keepDays]일 지난 것을 지우므로 따로 자르지 않는다 (ARCHITECTURE §3.4)
 final newsHistoryProvider = FutureProvider.autoDispose<NewsData>((ref) async {
   final items = networkNews(ref.watch(networkProvider), ref.watch(todayProvider));
   final reports = await ref.watch(recordQueriesProvider).watchChangeReports().first;
-  return _named(ref, items.take(200).toList(), [for (final report in reports) ...report.changes]);
+  return _named(
+    ref,
+    items.take(newsHistoryLimit).toList(),
+    [for (final report in reports) ...report.changes],
+    capped: items.length > newsHistoryLimit,
+  );
 });
 
 /// 아직 안 본 소식. 처음 켠 사람에게는 과거 전체가 소식이 아니므로 기준만 남긴다.

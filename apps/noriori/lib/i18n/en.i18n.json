@@ -68,7 +68,14 @@
     "legendClosedUnridden": "Closed · not ridden",
     "legendClosedUnknown": "Closed · route unknown",
     "legendWalk": "Walk transfer",
-    "legendHeat": "Prefecture ridden share"
+    "legendHeat": "Prefecture ridden share",
+    "chip": {
+      "ridden": "Ridden",
+      "closed": "Closed",
+      "names": "Names",
+      "heat": "Prefs",
+      "year": "Year"
+    }
   },
   "record": {
     "viaService": "Via $name",
@@ -90,7 +97,7 @@
     "view": {
       "lines": "Lines",
       "rides": "Rides",
-      "visits": "Stations",
+      "visits": "Visits",
       "trips": "Trips"
     },
     "era": {
@@ -186,7 +193,8 @@
     "themeSystem": "System",
     "language": "Language",
     "carryover": "Carry rides over when operators change",
-    "carryoverHint": "When off, sections transferred from JR count as new lines"
+    "carryoverHint": "When off, sections transferred from JR count as new lines",
+    "showClosedHint": "Applies to Map and Record"
   },
   "search": {
     "showOnMap": "Show on map",
@@ -713,7 +721,7 @@
     }
   },
   "visits": {
-    "title": "Visited stations",
+    "title": "Been there",
     "count": {
       "one": "$n station",
       "other": "$n stations"
@@ -724,7 +732,8 @@
       "one": "$n station with no prefecture",
       "other": "$n stations with no prefecture"
     },
-    "empty": "No stations visited yet"
+    "empty": "No stations yet",
+    "breakdown": "$a got on/off · $b visits"
   },
   "remaining": {
     "title": "Unridden sections",
@@ -735,12 +744,15 @@
     "empty": "No sections left",
     "nearDenied": "Location unavailable. Turn it on in Settings",
     "nearNone": "No unridden sections within $km km",
-    "nearAway": "$km km away"
+    "nearAway": "$km km away",
+    "openSettings": "Open Settings",
+    "openLocation": "Location settings",
+    "nearOff": "Location services are off. Turn them on in Settings"
   },
   "news": {
     "title": "Network changes",
     "history": "Network changes",
-    "keep": "Ride changes: last $days days",
+    "keep": "Last $days days",
     "ok": "OK",
     "lineOpened": "$line: $km km opened",
     "lineClosed": "$line: $km km closed",
@@ -752,7 +764,10 @@
     },
     "lineReopened": "$line: $km km opened, no longer complete",
     "rideDistance": "$line ride: $before km → $after km",
-    "rideReview": "Check your $line ride"
+    "rideReview": "Check your $line ride",
+    "recordChanges": "Record changes",
+    "networkChanges": "Network updates",
+    "latest": "Latest $n"
   },
   "journey": {
     "title": "Log several lines at once",
@@ -783,7 +798,26 @@
     "rides": {
       "one": "$n ride",
       "other": "$n rides"
-    }
+    },
+    "monthHead": [
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "May",
+      "Jun",
+      "Jul",
+      "Aug",
+      "Sep",
+      "Oct",
+      "Nov",
+      "Dec"
+    ],
+    "weekHead": [
+      "Mon",
+      "Wed",
+      "Fri"
+    ]
   },
   "trip": {
     "make": "Group into a trip",
@@ -814,7 +848,7 @@
     "unmapped": "Not on map",
     "visited": "I've been to this station",
     "visitedHint": "Not counted toward completion. Fills the dot only",
-    "noVisits": "No station visits. Tap a station on the map to add one",
+    "noVisits": "No visits yet · Tap a station on the map or line detail to add",
     "pickerLabel": "Lines through this spot",
     "partlyClosed": "Closed here",
     "closed": "Closed line",

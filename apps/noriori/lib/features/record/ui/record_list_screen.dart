@@ -12,6 +12,7 @@ import '../controller/trip_controller.dart';
 import 'ride_tile.dart';
 import 'trip_screens.dart';
 import '../../../app/widgets/notice_snack.dart';
+import 'record_layout.dart';
 
 /// 기록 목록. 밀어서 지우거나 길게 눌러 여러 개를 고르고, 5초 안에 되돌릴 수 있다.
 class RecordListScreen extends ConsumerStatefulWidget {
@@ -104,7 +105,7 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
               ),
             Expanded(
               child: ListView.separated(
-                padding: EdgeInsets.only(bottom: picking ? 16 : 88),
+                padding: EdgeInsets.only(bottom: picking ? 16 : fabClearance),
                 itemCount: list.length,
                 separatorBuilder: (context, index) => const Divider(height: 1),
                 itemBuilder: (context, index) {

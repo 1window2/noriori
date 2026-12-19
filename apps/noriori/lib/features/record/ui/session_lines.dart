@@ -473,9 +473,7 @@ class _StopTile extends ConsumerWidget {
             _ => t.onlyOneWay,
           };
     // 다른 언어판은 일본어 이름, 일본어판은 한자 이름의 읽기(히라가나)를 작게 단다. 읽기 근거가 없으면 한자만이다
-    final japanese = state.japanese[row.node];
-    final reading = state.readings[row.node];
-    final aside = reading ?? (japanese != null && japanese != name ? japanese : null);
+    final aside = StationAside.of(name: name, japanese: state.japanese[row.node], reading: state.readings[row.node]);
 
     // 날짜 모름일 때 예전에만 仮乗降場·臨時駅이었던 역의 작은 표식 (사용자 결정 2026-11-07)
     final past = switch (state.pastMarks[row.node]) {
@@ -532,15 +530,16 @@ class _StopTile extends ConsumerWidget {
         );
     // 오른쪽 묶음 칸의 글: 「출발·도착」, 몇 역 앞, 상태 꼬리표, km. 그리는 글과 폭을 재는 글이 같은 목록이다
     final away = state.stopsAway(row);
-    final sideItems = <({String label, TextStyle? style, TextAlign? align})>[
+    final sideItems = <_SideItem>[
       if (end)
         (
           label: row.seq == state.from?.seq ? t.from : t.to,
           style: text.bodySmall?.copyWith(color: tokens.lineRidden, fontWeight: FontWeight.w700),
           align: null,
+          pick: true,
         ),
-      if (away != null) (label: t.away(n: away), style: text.bodySmall?.copyWith(color: tokens.textMuted), align: null),
-      if (note != null) (label: note, style: text.bodySmall?.copyWith(color: tokens.textClosed), align: TextAlign.end),
+      if (away != null) (label: t.away(n: away), style: text.bodySmall?.copyWith(color: tokens.textMuted), align: null, pick: true),
+      if (note != null) (label: note, style: text.bodySmall?.copyWith(color: tokens.textClosed), align: TextAlign.end, pick: false),
       (
         label: kmText,
         style: text.bodySmall?.copyWith(
@@ -549,10 +548,26 @@ class _StopTile extends ConsumerWidget {
           fontFeatures: tabularFigures,
         ),
         align: null,
+        pick: false,
       ),
     ];
     // 오른쪽 묶음 칸의 폭은 글자 칸의 6할까지다
     final sideMax = (MediaQuery.sizeOf(context).width - SelectorRuler.textX - 12) * .6;
+    // 오른쪽 묶음 칸은 화면의 모든 역 줄이 같은 폭이다(「출발」·「도착」·「+N역」 가운데 가장 긴 것 + km 가장 긴 것).
+    // 역을 눌러 「출발」이 붙거나 떨어져도 이름 칸 폭이 그대로라 줄이 다시 접히거나 높이가 출렁이지 않는다(일본어 （臨）偕楽園 + 한 방향 칩)
+    final pickStyle = text.bodySmall?.copyWith(fontWeight: FontWeight.w700);
+    final column = sideColumnOf(
+      context,
+      labels: [t.from, t.to, t.away(n: math.max(99, state.rows.length))],
+      labelStyle: pickStyle,
+      maxKm: longestKmLabel(state.rows),
+      kmStyle: text.bodySmall?.copyWith(fontFeatures: tabularFigures),
+    );
+    final lockedSide = math.min(column.width, sideMax);
+    // 큰 글자·좁은 폭이라 고른 표시(「출발」·「+N역」)와 km가 한 줄에 안 들어가면 고른 표시는 늘 제 줄이다.
+    // 표시가 없는 줄도 그 줄 자리를 비워 둬 역을 눌러도 줄 수(높이)가 그대로다
+    final stacked = column.width > sideMax;
+    Widget pickSlot(Widget child) => SizedBox(width: lockedSide, child: Align(alignment: AlignmentDirectional.centerEnd, child: child));
     // 고를 수 없는 역도 누르면 이유를 알린다. 화면 읽기의 실행도 같은 일을 한다
     final onTap = row.selectable ? () => _tap(context, ref, state) : () => _whyNot(context, state);
     return TapSemantics(
@@ -624,9 +639,8 @@ class _StopTile extends ConsumerWidget {
                   final asideStyle = text.bodySmall?.copyWith(
                     color: tier3 ? tokens.textClosed : tokens.textMuted,
                   );
-                  final readingStyle = japaneseStyle(asideStyle);
-                  // 이름 칸의 폭 = 글자 칸 - 사이 10 - 오른쪽 묶음 폭. 묶음은 Wrap과 같은 규칙으로 줄을 나눠 잰다
-                  final nameRoom = full.maxWidth - 10 - _wrapWidth(context, sideItems, sideMax, spacing: 10) - 1;
+                  // 이름 칸의 폭 = 글자 칸 - 사이 10 - 오른쪽 묶음 폭. 묶음은 Wrap과 같은 규칙으로 줄을 나눠 잰다. 고정 폭보다 좁아지지 않는다
+                  final nameRoom = full.maxWidth - 10 - math.max(lockedSide, _wrapWidth(context, sideItems, sideMax, spacing: 10)) - 1;
                   final besideName = aside == null || _fitsAfter(
                     context,
                     TextSpan(children: [
@@ -639,7 +653,7 @@ class _StopTile extends ConsumerWidget {
                       ),
                       if (past != null) TextSpan(text: ' ${past.label}', style: text.labelSmall),
                     ]),
-                    japaneseTextSpan('  ${noWidow(aside)}', style: readingStyle, locale: const Locale('ja')),
+                    StationAside.span(aside, asideStyle),
                     nameRoom,
                     // 한 방향 칩은 글자 폭으로 잴 수 없어 넉넉히 더한다
                     extra: oneWay == null ? 0 : 72 * MediaQuery.textScalerOf(context).scale(1),
@@ -676,8 +690,7 @@ class _StopTile extends ConsumerWidget {
                                         text: ' ${past.label}',
                                         style: text.labelSmall?.copyWith(color: tokens.textMuted),
                                       ),
-                                    if (aside != null && besideName)
-                                      japaneseTextSpan('  ${noWidow(aside)}', locale: const Locale('ja'), style: readingStyle),
+                                    if (aside != null && besideName) StationAside.span(aside, asideStyle),
                                   ],
                                 ),
                               );
@@ -689,17 +702,27 @@ class _StopTile extends ConsumerWidget {
                           // 상태 꼬리표는 이름 칸을 밀어내지 않는다. 폭이 모자라면 줄을 바꾼다(360 폭·큰 글자 영어 田端信号場, 5회차 2026-11-26).
                           // 꼬리표 폭은 이 묶음 칸(글자 칸의 6할) 전체까지다. km와 한 줄에 안 들어가면 km가 다음 줄 오른쪽 끝으로 내려간다
                           ConstrainedBox(
-                            constraints: BoxConstraints(maxWidth: sideMax),
+                            constraints: BoxConstraints(minWidth: lockedSide, maxWidth: sideMax),
                             child: Wrap(
                               alignment: WrapAlignment.end,
                               spacing: 10,
-                              children: [for (final item in sideItems) side(item.label, item.style, align: item.align)],
+                              children: [
+                                if (stacked && !sideItems.any((item) => item.pick))
+                                  pickSlot(Visibility(
+                                    visible: false,
+                                    maintainSize: true,
+                                    maintainAnimation: true,
+                                    maintainState: true,
+                                    child: side(t.from, pickStyle),
+                                  )),
+                                for (final item in sideItems)
+                                  stacked && item.pick ? pickSlot(side(item.label, item.style, align: item.align)) : side(item.label, item.style, align: item.align),
+                              ],
                             ),
                           ),
                         ],
                       ),
-                      if (aside != null && !besideName)
-                        NoWidowText(aside, locale: const Locale('ja'), style: readingStyle, japanese: true),
+                      if (aside != null && !besideName) StationAside(aside, style: asideStyle),
                     ],
                   );
                 }),
@@ -1635,9 +1658,86 @@ TextStyle? japaneseStyle(TextStyle? base) {
   );
 }
 
+/// 역 이름 곁에 작게 다는 글. 다른 언어판은 일본어 이름(현지 이름과 다를 때), 일본어판은 한자 이름의 읽기(히라가나)다.
+/// 읽기 근거가 없으면 한자만이다. 역 선택기와 운행 계통 화면이 같은 규칙·같은 꼴로 단다.
+///
+/// 이름 마지막 줄에 이어 붙일 때는 [span], 제 줄에 따로 둘 때는 이 위젯이다
+class StationAside extends StatelessWidget {
+  const StationAside(this.aside, {super.key, this.style});
+
+  final String aside;
+
+  /// 바탕 꼴. 일본어 글꼴로 바꿔 그린다([japaneseStyle])
+  final TextStyle? style;
+
+  /// 이 역에 달 글. 없으면 null이다
+  static String? of({required String name, String? japanese, String? reading}) =>
+      reading ?? (japanese != null && japanese != name ? japanese : null);
+
+  /// 이름 뒤에 두 칸 띄워 이어 붙이는 글
+  static InlineSpan span(String aside, TextStyle? style) =>
+      japaneseTextSpan('  ${noWidow(aside)}', style: japaneseStyle(style), locale: const Locale('ja'));
+
+  @override
+  Widget build(BuildContext context) => NoWidowText(aside, locale: const Locale('ja'), style: japaneseStyle(style), japanese: true);
+}
+
+/// 오른쪽 묶음 칸의 글 하나. [pick]은 고른 표시(「출발」·「도착」·「+N역」)다
+typedef _SideItem = ({String label, TextStyle? style, TextAlign? align, bool pick});
+
+/// 오른쪽 묶음 칸(출발·도착·「+N역」 중 하나와 km)의 고정 폭. 화면의 모든 역 줄이 같은 폭이다.
+/// [width]는 글 하나([labels] 가운데 가장 넓은 것, [label]) + 사이 [gap] + 가장 긴 km 글([km])이다.
+/// 굵은 텍스트 설정과 글자 배율을 따른다([textWidth])
+typedef SideColumn = ({double width, double label, double km});
+
+SideColumn sideColumnOf(
+  BuildContext context, {
+  required List<String> labels,
+  required TextStyle? labelStyle,
+  required String maxKm,
+  required TextStyle? kmStyle,
+  double gap = 10,
+}) {
+  final key = (
+    labels.join('\u0000'),
+    maxKm,
+    labelStyle,
+    kmStyle,
+    gap,
+    MediaQuery.textScalerOf(context),
+    MediaQuery.boldTextOf(context),
+    Localizations.maybeLocaleOf(context),
+  );
+  final hit = _lockedSide;
+  if (hit != null && hit.$1 == key) return hit.$2;
+  var label = 0.0;
+  for (final item in labels) {
+    label = math.max(label, textWidth(context, item, labelStyle).ceilToDouble());
+  }
+  final km = textWidth(context, maxKm, kmStyle).ceilToDouble() + 1;
+  final out = (width: label + gap + km, label: label, km: km);
+  _lockedSide = (key, out);
+  return out;
+}
+
+(Object, SideColumn)? _lockedSide;
+
+/// 줄들의 km 글 가운데 가장 긴 것(숫자는 고정 폭이라 글 길이가 곧 폭이다). 같은 줄 목록이면 다시 세지 않는다
+String longestKmLabel(List<SelectorRow> rows) => _longestKm[rows] ??= () {
+      var longest = '0.0';
+      for (final row in rows) {
+        final km = row.kmCum;
+        final label = km == null ? '?' : '${km.toStringAsFixed(1)}${row.kmEstimated ? '?' : ''}';
+        if (label.length > longest.length) longest = label;
+      }
+      return longest;
+    }();
+
+final _longestKm = Expando<String>();
+
 /// [tail]이 [head] 마지막 줄의 남은 자리에 통째로 들어가는가. 화면과 같은 글자 배율로 잰다.
 /// 오른쪽 묶음 칸([Wrap], 오른쪽 맞춤)의 폭. Wrap과 같은 규칙으로 줄을 나눠 가장 긴 줄의 폭을 잰다. 글 하나는 [max]를 넘지 않는다
-double _wrapWidth(BuildContext context, List<({String label, TextStyle? style, TextAlign? align})> items, double max, {required double spacing}) {
+double _wrapWidth(BuildContext context, List<_SideItem> items, double max, {required double spacing}) {
   var widest = 0.0;
   double? run;
   for (final item in items) {

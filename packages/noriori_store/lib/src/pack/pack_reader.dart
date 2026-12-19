@@ -760,17 +760,18 @@ final class PackReader {
       if (best(initials, indexed) case final rank?) return _initialRank(rank);
       return 0;
     }
-    final order = [for (final candidate in candidates) (first(candidate.indexed), candidate.size, candidate.i, candidate)]
-      ..sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : (a.$2 != b.$2 ? a.$2 - b.$2 : a.$3 - b.$3));
-    final ranked = <(int, int, int, SearchHit)>[];
+    // 색인 글로는 맞음새(낱말 끝에서 깨끗하게 맞았는가)를 알 수 없어 가장 좋은 값(0)으로 둔다. 그래야 아래 끊기가 이름 행의 순위를 앞지르지 않는다
+    final order = [for (final candidate in candidates) (first(candidate.indexed), 0, candidate.size, candidate.i, candidate)]
+      ..sort(_byRank);
+    final ranked = <(int, int, int, int, SearchHit)>[];
     var done = 0;
     while (done < order.length) {
       final part = order.sublist(done, done + narrow > order.length ? order.length : done + narrow);
       done += part.length;
-      final read = await _searchRows([for (final (_, _, _, candidate) in part) (candidate.kind, candidate.id)]);
-      for (final (_, _, _, candidate) in part) {
+      final read = await _searchRows([for (final (_, _, _, _, candidate) in part) (candidate.kind, candidate.id)]);
+      for (final (_, _, _, _, candidate) in part) {
         final key = (candidate.kind, candidate.id);
-        (int, SearchHit)? score(SearchMatcher by) => _scoreHit(
+        (int, int, SearchHit)? score(SearchMatcher by) => _scoreHit(
               by,
               kind: candidate.kind,
               id: candidate.id,
@@ -783,19 +784,17 @@ final class PackReader {
             );
         final hit = score(matcher) ??
             switch (initials.isEmpty ? null : score(initials)) {
-              (final rank, final hit) => (_initialRank(rank), hit),
+              (final rank, final fit, final hit) => (_initialRank(rank), fit, hit),
               null => null,
             };
-        if (hit != null) ranked.add((hit.$1, candidate.size, candidate.i, hit.$2));
+        if (hit != null) ranked.add((hit.$1, hit.$2, candidate.size, candidate.i, hit.$3));
       }
-      ranked.sort((a, b) => a.$1 != b.$1 ? a.$1 - b.$1 : (a.$2 != b.$2 ? a.$2 - b.$2 : a.$3 - b.$3));
+      ranked.sort(_byRank);
       if (done >= order.length || ranked.length < limit) continue;
-      final (rank, size, i, _) = ranked[limit - 1];
-      final (nextRank, nextSize, nextI, _) = order[done];
-      final before = rank != nextRank ? rank < nextRank : (size != nextSize ? size < nextSize : i < nextI);
-      if (before) break;
+      // 상한의 마지막 후보가 아직 읽지 않은 첫 후보보다 (순위, 맞음새, 길이, 차례)로 앞서면 끝낸다
+      if (_byRank(ranked[limit - 1], order[done]) < 0) break;
     }
-    return [for (final (_, _, _, hit) in ranked.take(limit)) hit];
+    return [for (final (_, _, _, _, hit) in ranked.take(limit)) hit];
   }
 
   /// 검색어 없이 (종류, ID)로 고른 찾기 결과. 최근 검색이 쓴다: 맞은 까닭(옛 이름 등)이 없는 지금 이름이다.
@@ -811,8 +810,21 @@ final class PackReader {
     ];
   }
 
-  /// 후보 하나의 순위와 맞은 까닭. 맞은 이름이 없으면(로마자 낱말 가운데만 맞음 등) null이다.
-  (int, SearchHit)? _scoreHit(
+  /// (순위, 맞음새, 길이, 차례) 순서. 맞음새는 같은 순위 안에서 낱말 끝에서 깨끗하게 맞은 이름이 먼저다 (14회차)
+  static int _byRank((int, int, int, int, Object?) a, (int, int, int, int, Object?) b) {
+    if (a.$1 != b.$1) return a.$1 - b.$1;
+    if (a.$2 != b.$2) return a.$2 - b.$2;
+    if (a.$3 != b.$3) return a.$3 - b.$3;
+    return a.$4 - b.$4;
+  }
+
+  /// 맞은 꼴 하나의 비교 값. 순위가 먼저고 같으면 맞음새다. [_rankOf]·[_fitOf]로 되돌린다
+  static int _keyOf(SearchTextMatch match) => match.rank * 2 + match.fit;
+  static int _rankOf(int key) => key ~/ 2;
+  static int _fitOf(int key) => key % 2;
+
+  /// 후보 하나의 (순위, 맞음새)와 맞은 까닭. 맞은 이름이 없으면(로마자 낱말 가운데만 맞음 등) null이다.
+  (int, int, SearchHit)? _scoreHit(
     SearchMatcher matcher, {
     required String kind,
     required String id,
@@ -830,7 +842,7 @@ final class PackReader {
     final lineMatches = <(_SearchName, int)>[];
     final oldMatches = <(_SearchName, int)>[];
     for (final name in names) {
-      final found = [name.text, ?name.kana].map(matcher.match).nonNulls.map((m) => m.rank).fold<int?>(null, _better);
+      final found = [name.text, ?name.kana].map(matcher.match).nonNulls.map(_keyOf).fold<int?>(null, _better);
       if (found == null) continue;
       if (name.ended) {
         old = _better(old, found);
@@ -853,33 +865,34 @@ final class PackReader {
       final order = languages.indexOf(row.lang);
       final score = found.rank * 10 + (order < 0 ? 9 : order);
       if (row.old) {
-        old = _better(old, found.rank);
+        old = _better(old, _keyOf(found));
         if (score < oldAliasRank) (oldAliasText, oldAliasRank) = (row.text, score);
       } else {
-        alias = _better(alias, found.rank);
+        alias = _better(alias, _keyOf(found));
         if (score < aliasTextRank) (aliasText, aliasTextRank) = (row.text, score);
       }
     }
     // 색인에만 있는 꼴(통칭 ゆいレール, 영어 표기의 다른 꼴 등). 원문이 남지 않아 접은 꼴에서 빈칸을 뺀 글을 까닭으로 보인다
     String? indexText;
-    var indexTextRank = 9;
+    var indexTextRank = 99;
     for (final spaced in indexed) {
       final found = matcher.match(spaced, spaced: true);
       if (found == null) continue;
-      if (found.rank < indexTextRank) {
+      if (_keyOf(found) < indexTextRank) {
         indexText = spaced.replaceAll(' ', '');
-        indexTextRank = found.rank;
+        indexTextRank = _keyOf(found);
         // 검색어 그대로인 꼴은 친 글자를 보인다(가타카나를 히라가나로 접은 꼴 대신)
         if (found.exact) indexText = typed;
       }
     }
     if (current == null && lineRank == null && old == null && alias == null && indexText == null) return null;
-    if (current != null) return (current == 0 ? 0 : (current == 1 ? 1 : 2), SearchHit(kind: kind, id: id, names: nameRows, floor: floor, languages: languages));
+    if (current != null) return (_rankOf(current), _fitOf(current), SearchHit(kind: kind, id: id, names: nameRows, floor: floor, languages: languages));
     if (lineRank != null) {
       // 지금 노선 한정 이름으로만 맞았다. 그 노선 줄의 제목이 그 이름이고, 다른 노선 줄에는 까닭으로 붙인다
       final (best, _) = lineMatches.reduce((a, b) => b.$2 < a.$2 ? b : a);
       return (
-        lineRank,
+        _rankOf(lineRank),
+        _fitOf(lineRank),
         SearchHit(
           kind: kind,
           id: id,
@@ -896,11 +909,11 @@ final class PackReader {
       final rank = alias ?? indexTextRank;
       // 색인의 로마자 꼴은 지금 이름의 다른 표기(장음·ん 꼴, 산 읽기)라 까닭을 붙이지 않는다
       final shown = aliasText ?? (isLatinSearch(indexText!) ? null : indexText);
-      return (rank <= 1 ? 1 : 2, SearchHit(kind: kind, id: id, names: nameRows, floor: floor, languages: languages, match: SearchMatchKind.alias, matchedText: shown));
+      return (_rankOf(rank) <= 1 ? 1 : 2, _fitOf(rank), SearchHit(kind: kind, id: id, names: nameRows, floor: floor, languages: languages, match: SearchMatchKind.alias, matchedText: shown));
     }
     // 이름 행의 옛 이름이 먼저고, 없으면 별칭 표의 옛 이름이다
     final shown = oldMatches.isEmpty ? oldAliasText : _sameNameIn(names, oldMatches.reduce((a, b) => b.$2 < a.$2 ? b : a).$1);
-    return (3 + old, SearchHit(kind: kind, id: id, names: nameRows, floor: floor, languages: languages, match: SearchMatchKind.old, matchedText: shown));
+    return (3 + _rankOf(old), _fitOf(old), SearchHit(kind: kind, id: id, names: nameRows, floor: floor, languages: languages, match: SearchMatchKind.old, matchedText: shown));
   }
 
   static int? _better(int? a, int b) => a == null || b < a ? b : a;

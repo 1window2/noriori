@@ -13,6 +13,7 @@ import '../controller/browse_controller.dart';
 import '../controller/record_session_controller.dart';
 import 'line_tile.dart';
 import 'progress_tile.dart';
+import 'record_layout.dart';
 
 String _categoryName(BuildContext context, String category) {
   final t = context.t.record.category;
@@ -56,7 +57,7 @@ class LineBrowseView extends ConsumerWidget {
     return _TreeBuilder(
       era: era,
       builder: (context, tree) => ListView(
-        padding: const EdgeInsets.only(bottom: 88),
+        padding: const EdgeInsets.only(bottom: fabClearance),
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(24, 14, 24, 6),

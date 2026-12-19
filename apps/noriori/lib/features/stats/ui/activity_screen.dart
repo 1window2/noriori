@@ -167,52 +167,99 @@ class _YearGridState extends State<_YearGrid> {
     final lead = first.weekday % 7;
     int week(int offset) => (lead + offset) ~/ 7;
     final weeks = week(count - 1) + 1;
+    // 왼쪽 요일 열(월·수·금). 가장 넓은 글자에 맞춘 폭이고 옆으로 넘겨도 제자리에 있다 (14회차)
+    final weekdays = t.years.weekHead;
+    final scaler = MediaQuery.textScalerOf(context);
+    final dayColumn = weekdays
+            .map((label) => (TextPainter(
+                  text: TextSpan(text: label, style: labelStyle),
+                  textDirection: Directionality.of(context),
+                  textScaler: scaler,
+                  maxLines: 1,
+                )..layout())
+                .width)
+            .fold(0.0, math.max) +
+        6;
     return LayoutBuilder(
       builder: (context, box) {
-        final cell = (box.maxWidth - _gap * (_shownWeeks - 1)) / _shownWeeks;
+        final gridWidth = box.maxWidth - dayColumn;
+        final cell = (gridWidth - _gap * (_shownWeeks - 1)) / _shownWeeks;
         final step = cell + _gap;
         final width = weeks * step - _gap;
+        final height = labelHeight + 7 * step - _gap;
         final focus = DateTime.parse('${widget.focus}T00:00:00Z').difference(first).inDays;
-        final start = (week(focus) + 1) * step - _gap - box.maxWidth;
+        final start = (week(focus) + 1) * step - _gap - gridWidth;
         final scroll = _scroll ??= ScrollController(
-          initialScrollOffset: start.clamp(0, width - box.maxWidth).toDouble(),
+          initialScrollOffset: start.clamp(0, math.max(0, width - gridWidth)).toDouble(),
         );
-        return SingleChildScrollView(
-          controller: scroll,
-          scrollDirection: Axis.horizontal,
-          child: SizedBox(
-            width: width,
-            height: labelHeight + 7 * step - _gap,
-            child: Stack(
-              children: [
-                for (var month = 1; month <= 12; month++)
-                  Positioned(
-                    top: 0,
-                    left: week(DateTime.utc(widget.year, month).difference(first).inDays) * step,
-                    child: Text(t.date.months[month - 1], style: labelStyle),
-                  ),
-                // 날짜 글자는 칸마다 한 번만 만든다
-                for (final (offset, day) in [for (var offset = 0; offset < count; offset++) _key(first.add(Duration(days: offset)))].indexed)
-                  Positioned(
-                    top: labelHeight + (lead + offset) % 7 * step,
-                    left: week(offset) * step,
-                    width: cell,
-                    height: cell,
-                    child: _Day(
-                      key: ValueKey('day-$day'),
-                      // 탄 날은 건수와 거리도 읽는다. 진하기(색)만으로는 전해지지 않는다 (9회차 4차 점검 R4B-17)
-                      label: switch (widget.days[day]) {
-                        null => day,
-                        final ridden => '$day, ${t.years.rides(n: ridden.rides)} · ${kmLabel(ridden.km10 * 100)} km',
-                      },
-                      color: shade(activityLevel(widget.days[day])),
-                      picked: day == widget.picked,
-                      onTap: () => widget.onPick(day),
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: dayColumn,
+              height: height,
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  // 줄은 일요일(0)부터다. 월·수·금은 1·3·5번째 줄이다
+                  for (final (i, label) in weekdays.indexed)
+                    Positioned(
+                      top: labelHeight + (1 + i * 2) * step,
+                      left: 0,
+                      right: 0,
+                      height: cell,
+                      child: ExcludeSemantics(
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(label, style: labelStyle, maxLines: 1, softWrap: false),
+                        ),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
-          ),
+            SizedBox(
+              width: gridWidth,
+              child: SingleChildScrollView(
+                controller: scroll,
+                scrollDirection: Axis.horizontal,
+                child: SizedBox(
+                  width: width,
+                  height: height,
+                  child: Stack(
+                    children: [
+                      for (var month = 1; month <= 12; month++)
+                        Positioned(
+                          top: 0,
+                          left: week(DateTime.utc(widget.year, month).difference(first).inDays) * step,
+                          // 달 머리는 짧은 이름이다. 날짜 글의 달 이름(t.date.months)은 그대로 둔다 (14회차)
+                          child: Text(t.years.monthHead[month - 1], style: labelStyle),
+                        ),
+                      // 날짜 글자는 칸마다 한 번만 만든다
+                      for (final (offset, day) in [for (var offset = 0; offset < count; offset++) _key(first.add(Duration(days: offset)))].indexed)
+                        Positioned(
+                          top: labelHeight + (lead + offset) % 7 * step,
+                          left: week(offset) * step,
+                          width: cell,
+                          height: cell,
+                          child: _Day(
+                            key: ValueKey('day-$day'),
+                            // 탄 날은 건수와 거리도 읽는다. 진하기(색)만으로는 전해지지 않는다 (9회차 4차 점검 R4B-17)
+                            label: switch (widget.days[day]) {
+                              null => day,
+                              final ridden => '$day, ${t.years.rides(n: ridden.rides)} · ${kmLabel(ridden.km10 * 100)} km',
+                            },
+                            color: shade(activityLevel(widget.days[day])),
+                            picked: day == widget.picked,
+                            onTap: () => widget.onPick(day),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
         );
       },
     );

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
@@ -421,14 +422,15 @@ void main() {
     });
 
     testWidgets('B1 회사가 셋인 노선도 km가 흐르는 글 밖에 붙박여 화면 안에 다 보인다', skip: _skip != null, (tester) async {
-      // 시험 글꼴은 글자마다 1em 폭이라 실기기보다 넓다. 360 폭이면 km 글만으로 제목 칸을 넘어 통째로 흐르는 쪽(아래 시험)으로 간다
+      // 시험 글꼴은 글자마다 1em 폭이라 실기기보다 넓다. 좁은 폭이면 km를 뺀 회사 칸이 짧은 회사 이름(「JR East」) 하나도 못 담아
+      // 통째로 흐르는 쪽(아래 시험)으로 간다. 회사 칸이 넉넉한 폭(640)에서 붙박이를 본다 (14회차)
       for (final locale in AppLocale.values) {
-        await _screen(tester, rig, locale, _lineNamed(rig, '東海道本線'), width: 480);
+        await _screen(tester, rig, locale, _lineNamed(rig, '東海道本線'), width: 640);
         final km = find.byWidgetPredicate((w) => w is Text && (w.data?.contains('km') ?? false) && (w.data?.startsWith(' · ') ?? false));
         expect(km, findsOneWidget, reason: locale.languageCode);
         expect(find.ancestor(of: km, matching: find.byType(MarqueeText)), findsNothing);
         final rect = tester.getRect(km);
-        expect(rect.right, lessThanOrEqualTo(480), reason: locale.languageCode);
+        expect(rect.right, lessThanOrEqualTo(640), reason: locale.languageCode);
         // km 글은 제 폭을 다 받아 잘리지 않는다
         final paragraph = tester.renderObject<RenderParagraph>(find.descendant(of: km, matching: find.byType(RichText)));
         expect(paragraph.didExceedMaxLines, isFalse);
@@ -440,7 +442,7 @@ void main() {
     });
 
     // 13회차 실기기: iPhone 굵은 텍스트에서 「JR 홋카이도 · 443.8 k…」로 km가 잘렸다. 잰 폭 칸(SizedBox)을 없애고 km는 제 폭대로 둔다
-    for (final (width, scale) in const [(360.0, 1.0), (360.0, 1.4), (430.0, 1.0)]) {
+    for (final (width, scale) in const [(360.0, 1.0), (360.0, 1.4), (430.0, 1.0), (640.0, 1.0)]) {
       testWidgets('13회차 굵은 텍스트에서도 회사 줄 km는 말줄임·잘림 없이 다 보이고 회사 이름만 흐른다 ($width × $scale)', skip: _skip != null, (tester) async {
         for (final locale in AppLocale.values) {
           await _screen(tester, rig, locale, _lineNamed(rig, '根室本線'), width: width, scale: scale, bold: true);
@@ -449,9 +451,9 @@ void main() {
           expect(tester.widget<AppBar>(bar).centerTitle, isFalse);
           final km = find.descendant(of: bar, matching: find.byWidgetPredicate((w) => w is Text && (w.data?.endsWith('km') ?? false) && (w.data?.startsWith(' · ') ?? false)));
           if (km.evaluate().isEmpty) {
-            // 시험 글꼴은 글자마다 1em 폭이라 실기기보다 넓어 360 폭에서는 km 글만으로 제목 칸을 넘는 언어가 있다.
-            // 그때는 회사·km 줄을 통째로 흘리는 쪽이다. 넘침만 없으면 된다. 430 폭은 늘 km 붙박이 쪽이어야 한다
-            expect(width, lessThan(430), reason: locale.languageCode);
+            // 시험 글꼴은 글자마다 1em 폭이라 실기기보다 넓어 좁은 폭에서는 km를 뺀 회사 칸이 짧은 회사 이름 하나도 못 담는다.
+            // 그때는 회사·km 줄을 통째로 흘리는 쪽이다(「st · JR C」 같은 토막 대신, 14회차). 넘침만 없으면 된다. 640 폭은 늘 km 붙박이 쪽이어야 한다
+            expect(width, lessThan(640), reason: locale.languageCode);
             expect(tester.takeException(), isNull, reason: locale.languageCode);
             await tester.pumpWidget(const SizedBox());
             continue;
@@ -593,5 +595,108 @@ void main() {
       }
       expect(checked, greaterThan(0), reason: '읽기가 제 줄로 내려간 역을 찾지 못했다: $candidates');
     });
+
+    // 14회차: 출발역만 골랐을 때 한 방향 정차로 갈 수 없는 역(常磐線 偕楽園, 下りのみ)에는 「+N」을 달지 않는다. 눌러도 받지 않는 역과 같다
+    testWidgets('14회차 한 방향 정차로 갈 수 없는 역에는 거리 힌트가 없다 (常磐線 水戸→偕楽園)', skip: _skip != null, (tester) async {
+      final container = ProviderContainer(overrides: rig.overrides(AppLocale.ko));
+      addTearDown(container.dispose);
+      final session = container.read(recordSessionProvider.notifier);
+      await tester.runAsync(() async {
+        await session.open(lineId: 'l_joban_line', routeId: 'r_joban_line');
+        await session.setDate('2026-02-20');
+      });
+      SelectorRow at(String node) => container.read(recordSessionProvider).rows.firstWhere((row) => row.node == node);
+      session.tap(at('n_mito'));
+      final state = container.read(recordSessionProvider);
+      expect(state.stopsAway(at('n_kairakuen')), isNull);
+      // 갈 수 있는 쪽 역(水戸 북쪽 勝田)에는 거리가 붙는다
+      expect(state.stopsAway(at('n_katsuta')), isNotNull);
+      expect(session.tap(at('n_kairakuen'))?.kind, OneWayKind.stop, reason: '힌트가 없는 역은 tap도 받지 않는다');
+    });
+
+    // 14회차: 오른쪽 묶음 칸(「출발」·「+N역」·km)은 화면의 모든 역 줄이 같은 폭이다. 역을 눌러도 이름 칸 폭과 줄 높이가 그대로다
+    for (final locale in AppLocale.values) {
+      testWidgets('14회차 역을 눌러 「출발」·「+N역」이 붙어도 이름 칸 폭과 줄 높이가 그대로다 (${locale.languageCode})', skip: _skip != null, (tester) async {
+        final container = await _screen(tester, rig, locale, 'l_joban_line', date: '2026-02-20', focusNode: 'n_mito', width: 360);
+        final state = container.read(recordSessionProvider);
+        final mito = state.rows.firstWhere((row) => row.node == 'n_mito');
+        final at = state.visible.indexWhere((row) => row.seq == mito.seq);
+        final probes = [for (final row in state.visible.sublist(at, math.min(at + 4, state.visible.length))) if (row.selectable) row];
+        Finder tileOf(SelectorRow row) => find.byWidgetPredicate((w) => w is SessionLineTile && w.line is StopLine && (w.line as StopLine).row.seq == row.seq);
+        ({double name, double height})? measure(SelectorRow row) {
+          final tile = tileOf(row);
+          if (tile.evaluate().isEmpty) return null;
+          final name = find.descendant(of: tile, matching: find.byWidgetPredicate((w) => w is Text && w.data == null)).first;
+          final box = tester.renderObject<RenderParagraph>(find.descendant(of: name, matching: find.byType(RichText)));
+          return (name: box.constraints.maxWidth, height: tester.getRect(tile).height);
+        }
+
+        final before = {for (final row in probes) row.seq: measure(row)};
+        expect(before.values.nonNulls, isNotEmpty);
+        container.read(recordSessionProvider.notifier).tap(mito);
+        await _frames(tester, 5);
+        final picked = container.read(recordSessionProvider);
+        expect(picked.from?.seq, mito.seq);
+        expect([for (final row in probes) picked.stopsAway(row)].nonNulls, isNotEmpty, reason: '「+N역」이 붙은 줄이 있다');
+        // 앞뒤 모두 그려진 줄끼리 견준다(목록 끝자락 줄은 다시 그릴 때 빠질 수 있다). 「+N역」이 붙은 줄이 들어 있어야 한다
+        final compared = <SelectorRow>[];
+        for (final row in probes) {
+          final was = before[row.seq];
+          final now = measure(row);
+          if (was == null || now == null) continue;
+          compared.add(row);
+          expect(now.name, closeTo(was.name, 0.5), reason: '${row.node} 이름 칸');
+          expect(now.height, closeTo(was.height, 0.5), reason: '${row.node} 줄 높이');
+        }
+        expect(compared.any((row) => picked.stopsAway(row) != null), isTrue, reason: '「+N역」 줄도 견준다');
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    // 14회차: 「폐역·폐선 표시」를 끄면 아래 칸(옛 역·노선)은 꺼진 채 빈 칸으로 보인다. 저장된 값은 그대로라 다시 켜면 돌아온다
+    testWidgets('14회차 꺼진 하위 체크 칸은 빈 칸으로 보이고 저장된 값은 남는다', skip: _skip != null, (tester) async {
+      final container = await _screen(tester, rig, AppLocale.ko, 'l_joban_line', scale: 1.0);
+      final options = container.read(displayOptionsProvider.notifier);
+      await tester.runAsync(() => options.update(showClosed: true, showArchive: true));
+      await _frames(tester, 5);
+      List<Checkbox> boxes() => tester.widgetList<Checkbox>(find.byType(Checkbox)).toList();
+      expect(boxes()[1].value, isTrue);
+      await tester.runAsync(() => options.update(showClosed: false));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await _frames(tester, 10);
+      expect(boxes()[1].onChanged, isNull, reason: '끈 칸');
+      expect(boxes()[1].value, isFalse, reason: '꺼진 칸은 체크가 보이지 않는다');
+      expect(container.read(displayOptionsProvider).showArchive, isTrue, reason: '저장된 값은 그대로다');
+      await tester.runAsync(() => options.update(showClosed: true));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await _frames(tester, 10);
+      expect(boxes()[1].value, isTrue, reason: '다시 켜면 저장된 값이 돌아온다');
+      expect(tester.takeException(), isNull);
+    });
+
+    // 14회차: 머리글 제목이 날짜 칩에 붙지 않고(사이 8), 회사 이름 칸이 짧은 회사 이름 하나도 못 담으면 회사·km 줄을 통째로 흘린다(「st · JR C」 토막 없음)
+    for (final width in const [360.0, 430.0, 640.0]) {
+      testWidgets('14회차 머리글 제목과 날짜 칩 사이는 8 이상이고, km를 붙박을 때 회사 칸은 72 이상이다 (폭 $width)', skip: _skip != null, (tester) async {
+        for (final locale in AppLocale.values) {
+          await _screen(tester, rig, locale, _lineNamed(rig, '東海道本線'), width: width, scale: 1.0);
+          final bar = find.byType(AppBar);
+          final marquees = find.descendant(of: bar, matching: find.byType(MarqueeText));
+          final title = tester.getRect(marquees.first);
+          final chip = tester.getRect(find.byType(SessionDateChip));
+          expect(chip.left - title.right, greaterThanOrEqualTo(8 - 0.5), reason: locale.languageCode);
+          final km = find.descendant(of: bar, matching: find.byWidgetPredicate((w) => w is Text && (w.data?.startsWith(' · ') ?? false)));
+          if (km.evaluate().isNotEmpty) {
+            // 회사 이름만 흐르는 칸은 짧은 회사 이름 하나를 담을 만큼 넓다
+            expect(tester.getRect(marquees.last).width, greaterThanOrEqualTo(72 - 0.5), reason: locale.languageCode);
+          } else {
+            // 통째로 흐르는 줄에는 회사 이름과 km가 함께 있다
+            final meta = tester.widget<MarqueeText>(marquees.last);
+            expect(meta.text, contains('km'), reason: locale.languageCode);
+          }
+          expect(tester.takeException(), isNull, reason: locale.languageCode);
+          await tester.pumpWidget(const SizedBox());
+        }
+      });
+    }
   });
 }

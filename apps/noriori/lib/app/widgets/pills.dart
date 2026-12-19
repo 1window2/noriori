@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 import '../theme/app_theme.dart';
 import 'text_rules.dart';
@@ -265,6 +269,10 @@ class FilterPill extends StatelessWidget {
 ///
 /// 부모가 높이를 숫자로 정하면 칩의 터치 영역이나 글자 크기가 바뀔 때 칩이 눌려 찌그러진다.
 /// 칩 줄은 항상 이 위젯으로 만든다.
+///
+/// 줄은 늘 화면 왼쪽(글 방향의 시작)에 붙는다. 가운데 맞춤 Column 안에서도 짧은 줄이 가운데로 몰리지 않는다.
+/// [left]가 화면의 좌우 여백이다. 부모는 칩 줄에 좌우 여백을 더 주지 않는다(겹치면 32dp가 된다).
+/// 고른 칩([FilterPill.selected])이 바뀌어 화면 밖에 있으면 그 칩이 보이게 줄을 민다. 이미 보이면 움직이지 않는다
 class FilterPillRow extends StatefulWidget {
   const FilterPillRow({super.key, required this.pills, this.left = 16, this.clip = Clip.hardEdge});
 
@@ -287,6 +295,63 @@ class _FilterPillRowState extends State<FilterPillRow> {
   /// 오른쪽으로 더 밀 칩이 있는가. 있으면 오른쪽 끝을 흐리게 한다
   bool _more = false;
 
+  final _scroll = ScrollController();
+
+  /// 칩마다의 열쇠. 고른 칩을 보이게 밀 때 그 칩의 자리를 찾는다
+  final _keys = <GlobalKey>[];
+
+  /// 고른 칩의 자리들. 칩 줄은 [FilterPill]의 [FilterPill.selected]로 안다
+  static Set<int> _selected(List<Widget> pills) => {
+        for (final (i, pill) in pills.indexed)
+          if (pill is FilterPill && pill.selected) i,
+      };
+
+  @override
+  void didUpdateWidget(FilterPillRow old) {
+    super.didUpdateWidget(old);
+    final before = _selected(old.pills);
+    final fresh = _selected(widget.pills).difference(before);
+    if (fresh.isEmpty) return;
+    final at = fresh.first;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(at));
+  }
+
+  /// [at]번 칩이 줄 밖에 있으면 보이게 민다. 바깥(세로 목록)은 건드리지 않고 이 줄만 민다
+  void _reveal(int at) {
+    if (!mounted || at >= _keys.length || !_scroll.hasClients) return;
+    final object = _keys[at].currentContext?.findRenderObject();
+    if (object == null || !object.attached) return;
+    final position = _scroll.position;
+    final viewport = RenderAbstractViewport.maybeOf(object);
+    if (viewport == null) return;
+    // 칩이 화면 밖이면 양끝 여백(오른쪽 흐림 포함)까지 함께 보이게 민다. 이미 화면 안이면 움직이지 않는다
+    final start = viewport.getOffsetToReveal(object, 0).offset;
+    final end = viewport.getOffsetToReveal(object, 1).offset;
+    final double target;
+    if (position.pixels > start) {
+      target = (start - widget.left).clamp(position.minScrollExtent, position.maxScrollExtent);
+    } else if (position.pixels < end) {
+      final rightPad = widget.clip == Clip.none || at == _keys.length - 1
+          ? widget.left
+          : math.max(widget.left, FilterPillRow.fadeWidth);
+      target = (end + rightPad).clamp(position.minScrollExtent, position.maxScrollExtent);
+    } else {
+      return;
+    }
+    if ((target - position.pixels).abs() < 0.5) return;
+    unawaited(position.animateTo(
+      target,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOutCubic,
+    ));
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   bool _measure(ScrollMetrics metrics, int depth) {
     if (depth != 0 || metrics.axis != Axis.horizontal) return false;
     final more = metrics.extentAfter > 0.5;
@@ -296,31 +361,44 @@ class _FilterPillRowState extends State<FilterPillRow> {
 
   @override
   Widget build(BuildContext context) {
+    while (_keys.length < widget.pills.length) {
+      _keys.add(GlobalKey());
+    }
+    if (_keys.length > widget.pills.length) _keys.removeRange(widget.pills.length, _keys.length);
     final row = NotificationListener<ScrollMetricsNotification>(
       onNotification: (note) => _measure(note.metrics, note.depth),
       child: NotificationListener<ScrollNotification>(
         onNotification: (note) => _measure(note.metrics, note.depth),
         child: SingleChildScrollView(
+          controller: _scroll,
           scrollDirection: Axis.horizontal,
           clipBehavior: widget.clip,
           padding: EdgeInsets.only(left: widget.left, right: widget.left),
-          child: Row(spacing: 8, children: widget.pills),
+          child: Row(spacing: 8, children: [
+            for (final (i, pill) in widget.pills.indexed) KeyedSubtree(key: _keys[i], child: pill),
+          ]),
         ),
       ),
     );
     // 지도 위(자르지 않는 줄)는 칩 그림자가 줄 밖으로 나가므로 흐리게 하지 않는다. 가림막(ShaderMask)이 줄 밖 그림자를 지운다
-    if (widget.clip == Clip.none) return row;
     // 늘 같은 가림막으로 감싼다. 더 밀 칩이 없으면 끝까지 진하다. 가림막을 붙였다 뗐다 하면 줄의 밀린 자리를 잃는다
-    return ShaderMask(
-      blendMode: BlendMode.dstIn,
-      shaderCallback: (rect) {
-        final fade = rect.width <= 0 ? 0.0 : (FilterPillRow.fadeWidth / rect.width).clamp(0.0, 1.0);
-        return LinearGradient(
-          colors: [const Color(0xFF000000), const Color(0xFF000000), Color(_more ? 0x00000000 : 0xFF000000)],
-          stops: [0, 1 - fade, 1],
-        ).createShader(rect);
-      },
-      child: row,
+    final masked = widget.clip == Clip.none
+        ? row
+        : ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) {
+              final fade = rect.width <= 0 ? 0.0 : (FilterPillRow.fadeWidth / rect.width).clamp(0.0, 1.0);
+              return LinearGradient(
+                colors: [const Color(0xFF000000), const Color(0xFF000000), Color(_more ? 0x00000000 : 0xFF000000)],
+                stops: [0, 1 - fade, 1],
+              ).createShader(rect);
+            },
+            child: row,
+          );
+    // 가운데 맞춤 부모(역 선택기의 Column) 안에서도 짧은 칩 줄은 왼쪽에 붙는다
+    return SizedBox(
+      width: double.infinity,
+      child: Align(alignment: AlignmentDirectional.centerStart, child: masked),
     );
   }
 }
