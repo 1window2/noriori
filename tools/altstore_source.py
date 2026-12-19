@@ -9,6 +9,9 @@ import sys,os,json,re
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 META=json.load(open(os.path.join(ROOT,'distribution','altstore','meta.json'),encoding='utf-8'))
 IPA=re.compile(r'^noriori-(\d+\.\d+\.\d+)-b(\d+)\.ipa$')
+# SideStore는 인라인 코드(`…`)를 흰 알약 위 빨간 글로 그리고 짧은 것은 빠뜨리기도 한다. 백틱을 벗겨 모든 글을 같은 색으로 둔다
+INLINE_CODE=re.compile(r'`([^`\n]+)`')
+def plain(text):return INLINE_CODE.sub(r'\1',text)
 def versions(releases,pre=False):
     # 소스에는 정식 릴리스만 넣는다. 빌드 번호 검사(--check-build)는 시험판(pre-release) IPA도 센다
     o=[]
@@ -17,8 +20,9 @@ def versions(releases,pre=False):
         for a in r.get('assets',[]):
             m=IPA.match(a['name'])
             if not m:continue
-            o.append(dict(version=m.group(1),buildVersion=m.group(2),date=r['published_at'],
-                          localizedDescription=(r.get('body') or '').strip() or f"noriori {m.group(1)}",
+            # IPA를 다시 올리면 그 시각이 날짜다
+            o.append(dict(version=m.group(1),buildVersion=m.group(2),date=max(r['published_at'],a.get('updated_at') or ''),
+                          localizedDescription=plain(r.get('body') or '').strip() or f"noriori {m.group(1)}",
                           downloadURL=a['browser_download_url'],size=a['size'],minOSVersion=META['app']['minOSVersion']))
     # 최신이 앞이다
     return sorted(o,key=lambda v:(tuple(int(x) for x in v['version'].split('.')),int(v['buildVersion'])),reverse=True)

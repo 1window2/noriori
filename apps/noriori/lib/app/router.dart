@@ -34,6 +34,7 @@ import '../features/stats/ui/stats_screen.dart';
 import '../features/stats/ui/visits_screen.dart';
 import '../features/stats/ui/years_screen.dart';
 import '../i18n/strings.g.dart';
+import 'log.dart';
 import 'session_providers.dart';
 import 'theme/app_theme.dart';
 
@@ -49,6 +50,12 @@ GoRouter buildRouter({
 
 GoRouter _buildRouter(Widget map) => GoRouter(
       initialLocation: '/map',
+      // 모르는 주소(SideStore·AltStore가 앱을 열며 보내는 `sidestore-app.noriori.<팀>:///` 등)는 오류 화면을 띄우지 않는다.
+      // 앱이 이미 화면을 갖고 있으면 지금 탭·스택·진행 중 입력을 그대로 두고, 첫 화면도 정하기 전이면 지도로 간다
+      onException: (context, state, router) {
+        logFailure('모르는 주소', state.uri);
+        if (router.routerDelegate.currentConfiguration.isEmpty) router.go('/map');
+      },
       routes: [
         GoRoute(path: '/search', builder: (context, state) => const LineSearchScreen()),
         GoRoute(
