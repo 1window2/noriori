@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/widgets/nav_tile.dart';
 import 'package:noriori/features/data/controller/backup_controller.dart';
 import 'package:noriori/features/data/controller/deleted_controller.dart';
 import 'package:noriori/features/data/controller/import_controller.dart';
@@ -379,6 +380,37 @@ void main() {
       expect(find.text(p.unseenDevice), findsNothing);
     });
 
+    // 14회차: 다른 화면으로 가는 줄(복원·가져오기)만 꺾쇠를 달고, 그 자리에서 일하는 줄(지금 백업·내보내기)은 달지 않는다
+    testWidgets('데이터 설정: 화면으로 가는 줄만 꺾쇠가 있다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      await _pump(tester, locale, const DataSettingsScreen(), [
+        backupControllerProvider.overrideWith(() => _FakeBackup()),
+        osBackupLargeProvider.overrideWith((ref) async => false),
+        closedCopiesProvider.overrideWithValue(const []),
+        importedFilesProvider.overrideWith((ref) async => const {}),
+      ]);
+      expect(tester.takeException(), isNull);
+      Future<Finder> row(String title) async {
+        final text = find.text(title);
+        await tester.scrollUntilVisible(text, 120, scrollable: find.byType(Scrollable).first);
+        return find.ancestor(of: text, matching: find.byType(ListTile)).first;
+      }
+
+      // 위에서 아래 차례로 본다(끌어내리며 찾는다)
+      for (final (title, opens) in [
+        (t.data.backupNow, false),
+        (t.data.restore, true),
+        (t.data.exportBackup, false),
+        (t.data.exportCompat, false),
+        (t.data.exportFull, false),
+        (t.importing.title, true),
+      ]) {
+        final tile = await row(title);
+        expect(find.descendant(of: tile, matching: find.byIcon(Icons.chevron_right)), opens ? findsOneWidget : findsNothing, reason: title);
+        if (opens) expect(find.ancestor(of: find.text(title), matching: find.byType(NavTile)), findsOneWidget, reason: title);
+      }
+    });
+
     testWidgets('데이터 설정: 내보내기 아래에 백업 파일에 든 것을 적는다 ($code)', (tester) async {
       final t = locale.buildSync();
       await _pump(tester, locale, const DataSettingsScreen(), [
@@ -592,12 +624,44 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('철도망 변경 내역은 기록 변경의 보관 기간을 맨 위에 적는다 ($code)', (tester) async {
+    // 14회차: 기록 변경과 철도망 변경을 두 갈래로 나눈다. 보관 기간은 기록 변경에만, 200건 상한은 철도망 변경에만 적는다
+    testWidgets('변경 내역: 기록 변경 갈래에만 보관 기간을, 철도망 변경 갈래에만 건수 상한을 적는다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      await _pump(tester, locale, const NewsHistoryScreen(), [
+        nameBookProvider.overrideWithValue(const NameBook(lines: {'l': 'L'}, routes: {}, operators: {})),
+        newsHistoryProvider.overrideWith(
+          (ref) async => const NewsData(
+            items: [],
+            names: {},
+            changes: [RideChange(lineId: 'l', label: 'L', before: 10, after: 12)],
+            capped: true,
+          ),
+        ),
+      ]);
+      final record = find.text(t.news.recordChanges);
+      final network = find.text(t.news.networkChanges);
+      final keep = find.text(t.news.keep(days: keepDays));
+      final latest = find.text(t.news.latest(n: newsHistoryLimit));
+      for (final finder in [record, network, keep, latest]) {
+        expect(finder, findsOneWidget);
+      }
+      // 보관 기간은 기록 변경 머리 바로 아래, 상한은 철도망 변경 머리 바로 아래다
+      final y = tester.getTopLeft;
+      expect(y(record).dy, lessThan(y(keep).dy));
+      expect(y(keep).dy, lessThan(y(network).dy));
+      expect(y(network).dy, lessThan(y(latest).dy));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('변경 내역: 기록 변경이 없으면 그 갈래를 숨기고 상한에 닿지 않으면 건수도 적지 않는다 ($code)', (tester) async {
       final t = locale.buildSync();
       await _pump(tester, locale, const NewsHistoryScreen(), [
         newsHistoryProvider.overrideWith((ref) async => const NewsData(items: [], names: {})),
       ]);
-      expect(find.text(t.news.keep(days: keepDays)), findsOneWidget);
+      expect(find.text(t.news.recordChanges), findsNothing);
+      expect(find.text(t.news.keep(days: keepDays)), findsNothing);
+      expect(find.text(t.news.networkChanges), findsOneWidget);
+      expect(find.text(t.news.latest(n: newsHistoryLimit)), findsNothing);
       expect(tester.takeException(), isNull);
     });
 

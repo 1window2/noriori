@@ -1,0 +1,216 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noriori/app/location.dart';
+import 'package:noriori/app/session_providers.dart';
+import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/widgets/line_strip_bar.dart';
+import 'package:noriori/app/widgets/nav_tile.dart';
+import 'package:noriori/app/widgets/tab_title.dart';
+import 'package:noriori/features/settings/ui/settings_screen.dart';
+import 'package:noriori/features/stats/controller/remaining_controller.dart';
+import 'package:noriori/features/stats/controller/visits_controller.dart';
+import 'package:noriori/features/stats/ui/remaining_screen.dart';
+import 'package:noriori/features/stats/ui/visits_screen.dart';
+import 'package:noriori/i18n/strings.g.dart';
+import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_store/noriori_store.dart';
+
+// 14회차 Batch B: 남은 구간(곧 완주 노선 머리·위치 설정 단추), 가 본 역(승하차·방문 나눔), 설정 제목 줄.
+// 세 언어, 좁은 폭(320), 큰 글자(1.4배)로 본다.
+
+Future<void> _pump(WidgetTester tester, AppLocale locale, Widget home, List<Override> overrides) async {
+  tester.view.physicalSize = const Size(320, 640);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  LocaleSettings.setLocaleSync(locale);
+  await tester.pumpWidget(
+    TranslationProvider(
+      child: ProviderScope(
+        overrides: overrides,
+        child: MaterialApp(
+          theme: appTheme(Brightness.light),
+          locale: Locale(locale.languageCode),
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.4)),
+            child: child!,
+          ),
+          home: home,
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// 위치를 정해 둔 값으로 돌려주고 연 설정을 센다.
+final class _FakeLocation implements LocationSource {
+  _FakeLocation(this.result);
+
+  final LocationResult result;
+  final opened = <String>[];
+
+  @override
+  Future<LocationResult> current() async => result;
+
+  @override
+  Future<void> openAppSettings() async => opened.add('app');
+
+  @override
+  Future<void> openLocationSettings() async => opened.add('location');
+}
+
+Score _score(int num, int den) => Score(numMeters: num, denMeters: den, numUnits: num > 0 ? 1 : 0, denUnits: 2);
+
+/// 노선 m(남은 5 km, 구간 둘)과 노선 n(남은 3 km, 구간 하나).
+RemainingData _remaining() {
+  final m = BrowseLine(lineId: 'm', score: _score(1000, 6000));
+  final n = BrowseLine(lineId: 'n', score: _score(1000, 4000));
+  const ms = [
+    RemainingSection(lineId: 'm', from: 'b', to: 'c', meters: 1000, operatorId: 'o1'),
+    RemainingSection(lineId: 'm', from: 'c', to: 'd', meters: 4000, operatorId: 'o2'),
+  ];
+  const ns = [RemainingSection(lineId: 'n', from: 'x', to: 'y', meters: 3000, operatorId: 'o2')];
+  return RemainingData(
+    groups: [('o1', [ms.first]), ('o2', [...ns, ms.last])],
+    byLine: const {'m': ms, 'n': ns},
+    names: const {'b': 'B역', 'c': 'C역', 'd': 'D역', 'x': 'X역', 'y': 'Y역'},
+    lines: [n, m],
+    strips: const {
+      'm': LineStrip(totalMeters: 6000, segments: [StripSegment(0, 1000)]),
+      'n': LineStrip(totalMeters: 4000, segments: [StripSegment(0, 1000)]),
+    },
+  );
+}
+
+List<Override> _remainingOverrides(LocationSource location) => [
+      remainingProvider.overrideWith((ref) async => _remaining()),
+      nameBookProvider.overrideWithValue(const NameBook(lines: {'m': '엠선', 'n': '엔선'}, routes: {}, operators: {})),
+      locationProvider.overrideWithValue(location),
+    ];
+
+/// 좁은 폭·큰 글자에서는 알약 줄이 가로로 밀린다. 끌어와서 누른다.
+Future<void> _openNear(WidgetTester tester, Translations t) async {
+  await tester.ensureVisible(find.text(t.remaining.near));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(t.remaining.near));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  setUp(() {
+    LocaleSettings.setLocaleSync(AppLocale.ko);
+    addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+  });
+
+  test('가 본 역: 승하차와 역 방문은 겹치지 않고 합이 전체다', () {
+    const data = NetworkData(
+      routes: [],
+      edges: [],
+      routeEdges: [],
+      stops: [],
+      attrs: [],
+      lives: [],
+      units: [],
+      publicNodes: {},
+      nodeGroups: {'a1': 'ga', 'a2': 'ga', 'b': 'gb', 'c': 'gc'},
+      groupNumbers: {'ga': 1, 'gb': 2, 'gc': 3},
+    );
+    // 승하차 a1·a2(같은 묶음)와 b, 역 방문 b(겹침)·c
+    final network = Network(data);
+    final marks = stationMarks(network, alighted: const ['a1', 'a2', 'b'], visited: const ['b', 'c'], ridden: const []);
+    final boarded = boardedCount(data, const ['a1', 'a2', 'b'], marks.stepped);
+    final visits = VisitsData(total: marks.stepped.length, closed: 0, byPref: const [], boarded: boarded);
+    expect((visits.boarded, visits.visitedOnly, visits.total), (2, 1, 3));
+    expect(visits.boarded + visits.visitedOnly, visits.total);
+  });
+
+  for (final locale in AppLocale.values) {
+    final code = locale.languageCode;
+
+    testWidgets('가 본 역: 제목과 승하차·방문 나눔 줄 ($code)', (tester) async {
+      final t = locale.buildSync();
+      await _pump(tester, locale, const VisitsScreen(), [
+        visitsDataProvider.overrideWith((ref) async => const VisitsData(total: 6, closed: 1, byPref: [(13, 3)], boarded: 4)),
+      ]);
+      expect(tester.takeException(), isNull);
+      expect(find.text(t.visits.title), findsOneWidget);
+      final breakdown = find.text(t.visits.breakdown(a: 4, b: 2));
+      expect(breakdown, findsOneWidget);
+      // 나눔 줄은 현행·폐역 줄 바로 위다
+      final split = find.textContaining(t.visits.split(open: 5, closed: 1));
+      expect(tester.getTopLeft(breakdown).dy, lessThan(tester.getTopLeft(split).dy));
+      if (code == 'ko') expect(t.visits.breakdown(a: 4, b: 2), '승하차 4 · 방문 2');
+      if (code == 'en') expect(t.visits.title, 'Been there');
+      if (code == 'ja') expect(t.visits.breakdown(a: 4, b: 2), '乗降 4駅 · 訪問 2駅');
+    });
+
+    testWidgets('남은 구간 곧 완주: 노선 머리(이름·남은 km·위치 띠) 아래에 구간을 들여 둔다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      await _pump(tester, locale, const RemainingScreen(), _remainingOverrides(_FakeLocation(const LocationDenied())));
+      expect(tester.takeException(), isNull);
+      // 노선마다 머리 하나, 위치 띠 하나
+      expect(find.text('엠선'), findsOneWidget);
+      expect(find.text('엔선'), findsOneWidget);
+      expect(find.byType(LineStripBar), findsNWidgets(2));
+      expect(find.text(t.stats.left(km: kmLabel(5000))), findsOneWidget);
+      expect(find.text(t.stats.left(km: kmLabel(3000))), findsOneWidget);
+      // 남은 거리가 짧은 노선이 먼저고, 구간은 그 머리 아래에 들여 있다
+      final n = tester.getTopLeft(find.text('엔선'));
+      final m = tester.getTopLeft(find.text('엠선'));
+      final xy = tester.getTopLeft(find.text('X역 – Y역'));
+      final bc = tester.getTopLeft(find.text('B역 – C역'));
+      expect(n.dy, lessThan(xy.dy));
+      expect(xy.dy, lessThan(m.dy));
+      expect(m.dy, lessThan(bc.dy));
+      expect(xy.dx, greaterThan(n.dx));
+      expect(find.text('C역 – D역'), findsOneWidget);
+    });
+
+    for (final (result, label, opened) in [
+      (const LocationDeniedForever(), locale.buildSync().remaining.openSettings, 'app'),
+      (const LocationServiceOff(), locale.buildSync().remaining.openLocation, 'location'),
+    ]) {
+      testWidgets('남은 구간 가까운 곳: ${result.runtimeType}이면 설정으로 가는 단추 ($code)', (tester) async {
+        final t = locale.buildSync();
+        final location = _FakeLocation(result);
+        await _pump(tester, locale, const RemainingScreen(), _remainingOverrides(location));
+        await _openNear(tester, t);
+        expect(tester.takeException(), isNull);
+        final button = find.widgetWithText(OutlinedButton, label);
+        expect(button, findsOneWidget);
+        await tester.tap(button);
+        await tester.pumpAndSettle();
+        expect(location.opened, [opened]);
+      });
+    }
+
+    testWidgets('남은 구간 가까운 곳: 한 번 거절이면 단추 없이 안내만 ($code)', (tester) async {
+      final t = locale.buildSync();
+      await _pump(tester, locale, const RemainingScreen(), _remainingOverrides(_FakeLocation(const LocationDenied())));
+      await _openNear(tester, t);
+      expect(find.text(t.remaining.nearDenied), findsOneWidget);
+      expect(find.byType(OutlinedButton), findsNothing);
+    });
+
+    testWidgets('설정: 기록·통계와 같은 제목 줄과 폐역·폐선 표시의 적용 범위 ($code)', (tester) async {
+      final t = locale.buildSync();
+      await _pump(tester, locale, const Scaffold(body: SettingsScreen()), [
+        editionProvider.overrideWithValue('2026-12-19'),
+        packFactsProvider.overrideWith((ref) async => const PackFacts(stations: 1, lines: 1)),
+      ]);
+      expect(tester.takeException(), isNull);
+      final title = find.byType(TabTitle);
+      expect(title, findsOneWidget);
+      expect(find.descendant(of: title, matching: find.text(t.tabs.settings)), findsOneWidget);
+      // 제목 글은 화면 여백 선(pageGutter)에서 시작한다
+      expect(tester.getTopLeft(find.text(t.tabs.settings)).dx, pageGutter);
+      expect(find.text(t.settings.showClosedHint), findsOneWidget);
+      // 다른 화면으로 가는 줄은 꺾쇠가 있는 NavTile이다
+      await tester.scrollUntilVisible(find.text(t.settings.data), 120, scrollable: find.byType(Scrollable).first);
+      expect(find.widgetWithText(NavTile, t.settings.data), findsOneWidget);
+      expect(find.descendant(of: find.widgetWithText(NavTile, t.settings.data), matching: find.byIcon(Icons.chevron_right)), findsOneWidget);
+    });
+  }
+}

@@ -256,4 +256,26 @@ void main() {
       if (lastDirect >= 0 && firstSwapped >= 0) expect(lastDirect, lessThan(firstSwapped), reason: '$typed $kinds');
     }
   }, skip: skip);
+
+  // 14회차: 같은 순위 안에서는 낱말 끝에서 깨끗하게 맞은 이름(맞음새 0)이 짧은 이름보다 먼저다
+  test('Tokaido는 Tokaido Main Line이 Tokai-dori보다 먼저다', () async {
+    final hits = [for (final hit in await reader.search('Tokaido')) hit.id];
+    expect(hits, containsAll(['l_tokaido_main_line', 'n_tokai_dori']));
+    expect(hits.indexOf('l_tokaido_main_line'), lessThan(hits.indexOf('n_tokai_dori')));
+    // 부호를 건너뛰는 찾기와 붙임표 규칙(E3)은 그대로다
+    expect(await ids('hamanomachi'), contains('n_nishihamanomachi'));
+    expect(await ids('Nishi-'), isNot(contains('n_nishi')));
+  }, skip: skip);
+
+  test('끊어 읽기(후보를 나눠 읽기)도 (순위, 맞음새, 길이, 차례)를 지킨다', () async {
+    String key(SearchHit hit) => '${hit.kind}|${hit.id}|${hit.match.name}';
+    for (final text in ['Tokaido', 'Tokai', 'Nishi', 'hamanomachi', 'Main']) {
+      for (final limit in [5, 20, 60]) {
+        // 아주 작게 나눠 읽어도 다 읽은 것과 같다
+        final small = [for (final hit in await reader.search(text, limit: limit, narrow: 3)) key(hit)];
+        final full = [for (final hit in await reader.search(text, limit: limit, narrow: 100000)) key(hit)];
+        expect(small, full, reason: '$text $limit');
+      }
+    }
+  }, skip: skip);
 }

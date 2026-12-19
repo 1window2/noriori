@@ -214,6 +214,7 @@ class _Translations$map$en implements Translations$map$ko {
 	@override String get legendClosedUnknown => 'Closed · route unknown';
 	@override String get legendWalk => 'Walk transfer';
 	@override String get legendHeat => 'Prefecture ridden share';
+	@override late final _Translations$map$chip$en chip = _Translations$map$chip$en._(_root);
 }
 
 // Path: record
@@ -320,6 +321,7 @@ class _Translations$settings$en implements Translations$settings$ko {
 	@override String get language => 'Language';
 	@override String get carryover => 'Carry rides over when operators change';
 	@override String get carryoverHint => 'When off, sections transferred from JR count as new lines';
+	@override String get showClosedHint => 'Applies to Map and Record';
 }
 
 // Path: search
@@ -848,7 +850,7 @@ class _Translations$visits$en implements Translations$visits$ko {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get title => 'Visited stations';
+	@override String get title => 'Been there';
 	@override String count({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${n} station',
 		other: '${n} stations',
@@ -859,7 +861,8 @@ class _Translations$visits$en implements Translations$visits$ko {
 		one: '${n} station with no prefecture',
 		other: '${n} stations with no prefecture',
 	);
-	@override String get empty => 'No stations visited yet';
+	@override String get empty => 'No stations yet';
+	@override String breakdown({required Object a, required Object b}) => '${a} got on/off · ${b} visits';
 }
 
 // Path: remaining
@@ -878,6 +881,9 @@ class _Translations$remaining$en implements Translations$remaining$ko {
 	@override String get nearDenied => 'Location unavailable. Turn it on in Settings';
 	@override String nearNone({required Object km}) => 'No unridden sections within ${km} km';
 	@override String nearAway({required Object km}) => '${km} km away';
+	@override String get openSettings => 'Open Settings';
+	@override String get openLocation => 'Location settings';
+	@override String get nearOff => 'Location services are off. Turn them on in Settings';
 }
 
 // Path: news
@@ -889,7 +895,7 @@ class _Translations$news$en implements Translations$news$ko {
 	// Translations
 	@override String get title => 'Network changes';
 	@override String get history => 'Network changes';
-	@override String keep({required Object days}) => 'Ride changes: last ${days} days';
+	@override String keep({required Object days}) => 'Last ${days} days';
 	@override String get ok => 'OK';
 	@override String lineOpened({required Object line, required Object km}) => '${line}: ${km} km opened';
 	@override String lineClosed({required Object line, required Object km}) => '${line}: ${km} km closed';
@@ -902,6 +908,9 @@ class _Translations$news$en implements Translations$news$ko {
 	@override String lineReopened({required Object line, required Object km}) => '${line}: ${km} km opened, no longer complete';
 	@override String rideDistance({required Object line, required Object before, required Object after}) => '${line} ride: ${before} km → ${after} km';
 	@override String rideReview({required Object line}) => 'Check your ${line} ride';
+	@override String get recordChanges => 'Record changes';
+	@override String get networkChanges => 'Network updates';
+	@override String latest({required Object n}) => 'Latest ${n}';
 }
 
 // Path: journey
@@ -947,6 +956,25 @@ class _Translations$years$en implements Translations$years$ko {
 		one: '${n} ride',
 		other: '${n} rides',
 	);
+	@override List<String> get monthHead => [
+		'Jan',
+		'Feb',
+		'Mar',
+		'Apr',
+		'May',
+		'Jun',
+		'Jul',
+		'Aug',
+		'Sep',
+		'Oct',
+		'Nov',
+		'Dec',
+	];
+	@override List<String> get weekHead => [
+		'Mon',
+		'Wed',
+		'Fri',
+	];
 }
 
 // Path: trip
@@ -991,7 +1019,7 @@ class _Translations$mapSheet$en implements Translations$mapSheet$ko {
 	@override String get unmapped => 'Not on map';
 	@override String get visited => 'I\'ve been to this station';
 	@override String get visitedHint => 'Not counted toward completion. Fills the dot only';
-	@override String get noVisits => 'No station visits. Tap a station on the map to add one';
+	@override String get noVisits => 'No visits yet · Tap a station on the map or line detail to add';
 	@override String get pickerLabel => 'Lines through this spot';
 	@override String get partlyClosed => 'Closed here';
 	@override String get closed => 'Closed line';
@@ -1059,6 +1087,20 @@ class _Translations$pack$en implements Translations$pack$ko {
 	@override String get details => 'Details';
 }
 
+// Path: map.chip
+class _Translations$map$chip$en implements Translations$map$chip$ko {
+	_Translations$map$chip$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get ridden => 'Ridden';
+	@override String get closed => 'Closed';
+	@override String get names => 'Names';
+	@override String get heat => 'Prefs';
+	@override String get year => 'Year';
+}
+
 // Path: record.status
 class _Translations$record$status$en implements Translations$record$status$ko {
 	_Translations$record$status$en._(this._root);
@@ -1082,7 +1124,7 @@ class _Translations$record$view$en implements Translations$record$view$ko {
 	// Translations
 	@override String get lines => 'Lines';
 	@override String get rides => 'Rides';
-	@override String get visits => 'Stations';
+	@override String get visits => 'Visits';
 	@override String get trips => 'Trips';
 }
 
@@ -1428,6 +1470,11 @@ extension on TranslationsEn {
 			'map.legendClosedUnknown' => 'Closed · route unknown',
 			'map.legendWalk' => 'Walk transfer',
 			'map.legendHeat' => 'Prefecture ridden share',
+			'map.chip.ridden' => 'Ridden',
+			'map.chip.closed' => 'Closed',
+			'map.chip.names' => 'Names',
+			'map.chip.heat' => 'Prefs',
+			'map.chip.year' => 'Year',
 			'record.viaService' => ({required Object name}) => 'Via ${name}',
 			'record.empty' => 'No rides yet',
 			'record.emptyHint' => 'Log your first ride from the line list or search',
@@ -1444,7 +1491,7 @@ extension on TranslationsEn {
 			'record.km' => ({required Object km}) => '${km} km',
 			'record.view.lines' => 'Lines',
 			'record.view.rides' => 'Rides',
-			'record.view.visits' => 'Stations',
+			'record.view.visits' => 'Visits',
 			'record.view.trips' => 'Trips',
 			'record.era.current' => 'Current',
 			'record.era.closed' => 'Closed',
@@ -1516,6 +1563,7 @@ extension on TranslationsEn {
 			'settings.language' => 'Language',
 			'settings.carryover' => 'Carry rides over when operators change',
 			'settings.carryoverHint' => 'When off, sections transferred from JR count as new lines',
+			'settings.showClosedHint' => 'Applies to Map and Record',
 			'search.showOnMap' => 'Show on map',
 			'search.hint' => 'Line or station name',
 			'search.prompt' => 'Search lines and stations',
@@ -1871,14 +1919,14 @@ extension on TranslationsEn {
 			'lineDetail.record' => 'Log a ride on this line',
 			'lineDetail.clear' => 'Clear all rides on this line',
 			'lineDetail.hint' => 'Tap a section: ridden or not · Long-press and drag: several sections · Tap a station dot: visited or not',
+			_ => null,
+		} ?? switch (path) {
 			'lineDetail.sectionRidden' => ({required Object from, required Object to}) => '${from} to ${to}, ridden. Tap to clear',
 			'lineDetail.sectionOpen' => ({required Object from, required Object to}) => '${from} to ${to}, not ridden. Tap to mark as ridden',
 			'lineDetail.stopNode' => ({required Object name}) => 'Mark visit at ${name}',
 			'lineDetail.turnedOff' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Updated ${n} ride', other: 'Updated ${n} rides', ), 
 			'lineDetail.turnedOn' => 'Marked as ridden',
 			'lineDetail.restored' => 'Ride restored',
-			_ => null,
-		} ?? switch (path) {
 			'lineDetail.blockedHidden' => 'Would split at a non-station. Edit the ride instead',
 			'lineDetail.blockedPath' => 'Would change the ride\'s route or date. Edit the ride instead',
 			'lineDetail.blockedNoStop' => 'Would split where trains don\'t stop. Edit the ride instead',
@@ -1923,12 +1971,13 @@ extension on TranslationsEn {
 			'collection.closedUnknown' => 'Closing year unknown',
 			'collection.closedAfter' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} year after your ride', other: '${n} years after your ride', ), 
 			'collection.closedTotal' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} section you can no longer ride · ${km} km', other: '${n} sections you can no longer ride · ${km} km', ), 
-			'visits.title' => 'Visited stations',
+			'visits.title' => 'Been there',
 			'visits.count' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} station', other: '${n} stations', ), 
 			'visits.split' => ({required Object open, required Object closed}) => '${open} open · ${closed} closed',
 			'visits.prefs' => ({required Object n}) => '${n} of 47 prefectures',
 			'visits.unknown' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} station with no prefecture', other: '${n} stations with no prefecture', ), 
-			'visits.empty' => 'No stations visited yet',
+			'visits.empty' => 'No stations yet',
+			'visits.breakdown' => ({required Object a, required Object b}) => '${a} got on/off · ${b} visits',
 			'remaining.title' => 'Unridden sections',
 			'remaining.entry' => 'See suggestions',
 			'remaining.shortest' => 'Almost complete',
@@ -1938,9 +1987,12 @@ extension on TranslationsEn {
 			'remaining.nearDenied' => 'Location unavailable. Turn it on in Settings',
 			'remaining.nearNone' => ({required Object km}) => 'No unridden sections within ${km} km',
 			'remaining.nearAway' => ({required Object km}) => '${km} km away',
+			'remaining.openSettings' => 'Open Settings',
+			'remaining.openLocation' => 'Location settings',
+			'remaining.nearOff' => 'Location services are off. Turn them on in Settings',
 			'news.title' => 'Network changes',
 			'news.history' => 'Network changes',
-			'news.keep' => ({required Object days}) => 'Ride changes: last ${days} days',
+			'news.keep' => ({required Object days}) => 'Last ${days} days',
 			'news.ok' => 'OK',
 			'news.lineOpened' => ({required Object line, required Object km}) => '${line}: ${km} km opened',
 			'news.lineClosed' => ({required Object line, required Object km}) => '${line}: ${km} km closed',
@@ -1950,6 +2002,9 @@ extension on TranslationsEn {
 			'news.lineReopened' => ({required Object line, required Object km}) => '${line}: ${km} km opened, no longer complete',
 			'news.rideDistance' => ({required Object line, required Object before, required Object after}) => '${line} ride: ${before} km → ${after} km',
 			'news.rideReview' => ({required Object line}) => 'Check your ${line} ride',
+			'news.recordChanges' => 'Record changes',
+			'news.networkChanges' => 'Network updates',
+			'news.latest' => ({required Object n}) => 'Latest ${n}',
 			'journey.title' => 'Log several lines at once',
 			'journey.hint' => 'Pick 2 stations to log the route as a trip',
 			'journey.from' => 'From',
@@ -1971,6 +2026,21 @@ extension on TranslationsEn {
 			'years.activityHint' => 'Darker days had more rides',
 			'years.noRides' => 'No rides',
 			'years.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride', other: '${n} rides', ), 
+			'years.monthHead.0' => 'Jan',
+			'years.monthHead.1' => 'Feb',
+			'years.monthHead.2' => 'Mar',
+			'years.monthHead.3' => 'Apr',
+			'years.monthHead.4' => 'May',
+			'years.monthHead.5' => 'Jun',
+			'years.monthHead.6' => 'Jul',
+			'years.monthHead.7' => 'Aug',
+			'years.monthHead.8' => 'Sep',
+			'years.monthHead.9' => 'Oct',
+			'years.monthHead.10' => 'Nov',
+			'years.monthHead.11' => 'Dec',
+			'years.weekHead.0' => 'Mon',
+			'years.weekHead.1' => 'Wed',
+			'years.weekHead.2' => 'Fri',
 			'trip.make' => 'Group into a trip',
 			'trip.nameTitle' => 'Trip name',
 			'trip.nameHint' => 'Kansai trip',
@@ -1994,7 +2064,7 @@ extension on TranslationsEn {
 			'mapSheet.unmapped' => 'Not on map',
 			'mapSheet.visited' => 'I\'ve been to this station',
 			'mapSheet.visitedHint' => 'Not counted toward completion. Fills the dot only',
-			'mapSheet.noVisits' => 'No station visits. Tap a station on the map to add one',
+			'mapSheet.noVisits' => 'No visits yet · Tap a station on the map or line detail to add',
 			'mapSheet.pickerLabel' => 'Lines through this spot',
 			'mapSheet.partlyClosed' => 'Closed here',
 			'mapSheet.closed' => 'Closed line',

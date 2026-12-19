@@ -68,7 +68,14 @@
     "legendClosedUnridden": "안 탄 폐선",
     "legendClosedUnknown": "위치 미확인 폐선",
     "legendWalk": "도보 환승",
-    "legendHeat": "도도부현 탄 비율"
+    "legendHeat": "도도부현 탄 비율",
+    "chip": {
+      "ridden": "승차만",
+      "closed": "폐선",
+      "names": "역 이름",
+      "heat": "도도부현",
+      "year": "연도"
+    }
   },
   "record": {
     "viaService": "$name 탑승",
@@ -182,7 +189,8 @@
     "themeSystem": "시스템 설정",
     "language": "언어",
     "carryover": "사업자 전환 시 기록 승계",
-    "carryoverHint": "끄면 JR에서 이관된 구간은 새 노선으로 집계"
+    "carryoverHint": "끄면 JR에서 이관된 구간은 새 노선으로 집계",
+    "showClosedHint": "지도·기록 공통"
   },
   "search": {
     "showOnMap": "지도에서 보기",
@@ -688,7 +696,7 @@
     }
   },
   "visits": {
-    "title": "방문 역",
+    "title": "가 본 역",
     "count": {
       "other": "$n곳"
     },
@@ -697,7 +705,8 @@
     "unknown": {
       "other": "도도부현을 모르는 역 $n곳"
     },
-    "empty": "방문한 역 없음"
+    "empty": "가 본 역 없음",
+    "breakdown": "승하차 $a · 방문 $b"
   },
   "remaining": {
     "title": "남은 구간",
@@ -708,12 +717,15 @@
     "empty": "남은 구간 없음",
     "nearDenied": "위치 사용 불가 · 설정에서 권한 허용 필요",
     "nearNone": "$km km 안에 남은 구간 없음",
-    "nearAway": "$km km"
+    "nearAway": "$km km",
+    "openSettings": "설정 열기",
+    "openLocation": "위치 설정 열기",
+    "nearOff": "위치 서비스 꺼짐 · 기기 설정에서 켜기 필요"
   },
   "news": {
     "title": "철도망 변경",
     "history": "철도망 변경 내역",
-    "keep": "기록 변경 내역: 최근 $days일",
+    "keep": "최근 $days일 보관",
     "ok": "확인",
     "lineOpened": "$line $km km 개업",
     "lineClosed": "$line $km km 폐지",
@@ -724,7 +736,10 @@
     },
     "lineReopened": "$line $km km 개업 · 완주 해제",
     "rideDistance": "$line 기록 거리: $before km → $after km",
-    "rideReview": "$line 기록 확인 필요"
+    "rideReview": "$line 기록 확인 필요",
+    "recordChanges": "기록 변경",
+    "networkChanges": "철도망 변경",
+    "latest": "최근 $n건"
   },
   "journey": {
     "title": "여러 노선 한 번에 기록",
@@ -753,7 +768,26 @@
     "noRides": "기록 없음",
     "rides": {
       "other": "$n건"
-    }
+    },
+    "monthHead": [
+      "1월",
+      "2월",
+      "3월",
+      "4월",
+      "5월",
+      "6월",
+      "7월",
+      "8월",
+      "9월",
+      "10월",
+      "11월",
+      "12월"
+    ],
+    "weekHead": [
+      "월",
+      "수",
+      "금"
+    ]
   },
   "trip": {
     "make": "여정으로 묶기",
@@ -783,7 +817,7 @@
     "unmapped": "지도에 없음",
     "visited": "이 역에 가 봤음",
     "visitedHint": "완주율 제외 · 지도의 점만 표시",
-    "noVisits": "역 방문 기록 없음 · 지도에서 역을 눌러 추가",
+    "noVisits": "따로 들른 역 없음 · 지도의 역이나 노선 상세의 역을 눌러 추가",
     "pickerLabel": "이 자리를 지나는 노선",
     "partlyClosed": "이 구간 폐지",
     "closed": "폐선",

@@ -5,7 +5,9 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/widgets/nav_tile.dart';
 import '../../../app/widgets/pills.dart';
+import '../../../app/widgets/tab_title.dart';
 import '../../../i18n/strings.g.dart';
 
 /// 앱 버전 줄.
@@ -22,22 +24,29 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => SafeArea(
-        child: ListView(
+        bottom: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ListTile(
-              title: Text(context.t.settings.dataEdition),
+            // 기록·통계와 같은 제목 줄 (14회차)
+            TabTitle(context.t.tabs.settings),
+            Expanded(child: _list(context, ref)),
+          ],
+        ),
+      );
+
+  Widget _list(BuildContext context, WidgetRef ref) => ListView(
+          children: [
+            NavTile(
+              title: context.t.settings.dataEdition,
               subtitle: switch (ref.watch(packFactsProvider)) {
-                AsyncData(value: final v) =>
-                  Text(context.t.settings.packSummary(
+                AsyncData(value: final v) => context.t.settings.packSummary(
                     stations: countLabel(v.stations),
                     lines: countLabel(v.lines),
-                  )),
+                  ),
                 _ => null,
               },
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [Text(ref.watch(editionProvider)), const Icon(Icons.chevron_right)],
-              ),
+              value: ref.watch(editionProvider),
               // 새 데이터 확인과 내려받기 (ARCHITECTURE §4.5 P1)
               onTap: () => context.push('/settings/pack'),
             ),
@@ -63,9 +72,11 @@ class SettingsScreen extends ConsumerWidget {
                 onChanged: ref.read(themeChoiceProvider.notifier).set,
               ),
             ),
-            for (final (label, value, change) in [
+            for (final (label, hint, value, change) in [
               (
                 context.t.settings.showClosed,
+                // 지도와 기록(노선 고르기·노선 상세)이 같은 설정을 본다
+                context.t.settings.showClosedHint,
                 ref.watch(displayOptionsProvider).showClosed,
                 (bool next) =>
                     ref.read(displayOptionsProvider.notifier).update(showClosed: next),
@@ -73,6 +84,7 @@ class SettingsScreen extends ConsumerWidget {
               // 옛 역·노선은 폐역·폐선 표시가 켜져 있을 때만 보인다. 꺼져 있으면 눌러도 효과가 없으므로 선택기의 막대와 같이 끈다
               (
                 context.t.settings.showArchive,
+                null,
                 ref.watch(displayOptionsProvider).showArchive,
                 ref.watch(displayOptionsProvider).showClosed
                     ? (bool next) => ref.read(displayOptionsProvider.notifier).update(showArchive: next)
@@ -80,23 +92,29 @@ class SettingsScreen extends ConsumerWidget {
               ),
               (
                 context.t.settings.showBranches,
+                null,
                 ref.watch(displayOptionsProvider).showBranches,
                 (bool next) =>
                     ref.read(displayOptionsProvider.notifier).update(showBranches: next),
               ),
             ])
-              SwitchListTile(title: Text(label), value: value, onChanged: change),
+              SwitchListTile(
+                title: Text(label),
+                subtitle: hint == null ? null : Text(hint),
+                value: value,
+                onChanged: change,
+              ),
             SwitchListTile(
               title: Text(context.t.settings.carryover),
               subtitle: Text(context.t.settings.carryoverHint),
               value: ref.watch(carryoverProvider),
               onChanged: (next) => ref.read(displayOptionsProvider.notifier).update(carryover: next),
             ),
-            _Link(title: context.t.settings.data, onTap: () => context.push('/settings/data')),
-            _Link(title: context.t.news.history, onTap: () => context.push('/settings/news')),
-            _Link(title: context.t.deleted.title, onTap: () => context.push('/settings/deleted')),
-            _Link(title: context.t.settings.sources, onTap: () => context.push('/settings/sources')),
-            _Link(
+            NavTile(title: context.t.settings.data, onTap: () => context.push('/settings/data')),
+            NavTile(title: context.t.news.history, onTap: () => context.push('/settings/news')),
+            NavTile(title: context.t.deleted.title, onTap: () => context.push('/settings/deleted')),
+            NavTile(title: context.t.settings.sources, onTap: () => context.push('/settings/sources')),
+            NavTile(
               title: context.t.settings.licenses,
               onTap: () => showLicensePage(
                 context: context,
@@ -108,8 +126,7 @@ class SettingsScreen extends ConsumerWidget {
               trailing: Text(ref.watch(_versionProvider).value ?? ''),
             ),
           ],
-        ),
-      );
+        );
 }
 
 /// 제목 아래의 고르기 단추 한 벌.
@@ -121,7 +138,7 @@ class _Choice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+        padding: const EdgeInsets.fromLTRB(pageGutter, 12, pageGutter, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           spacing: 8,
@@ -130,20 +147,5 @@ class _Choice extends StatelessWidget {
             child,
           ],
         ),
-      );
-}
-
-/// 다른 화면으로 가는 줄.
-class _Link extends StatelessWidget {
-  const _Link({required this.title, required this.onTap});
-
-  final String title;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-        title: Text(title),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
       );
 }

@@ -45,11 +45,13 @@ final class BrowseCategory {
 }
 
 final class BrowseTree {
-  const BrowseTree({required this.era, required this.total, required this.categories});
+  BrowseTree({required this.era, required this.total, required this.categories});
 
   final BrowseEra era;
   final Score total;
   final List<BrowseCategory> categories;
+
+  List<BrowseLine>? _merged;
 
   BrowseCategory? category(String id) {
     for (final item in categories) {
@@ -66,24 +68,16 @@ final class BrowseTree {
     }
   }
 
+  /// 노선마다 한 줄. 두 회사가 나눠 가진 노선은 점수를 더하고 구간을 합친다.
+  /// 회사 줄은 그 회사 몫이므로 노선 전체를 보는 곳(이어서 타기, 곧 완주, 남은 구간)은 이것을 쓴다 (14회차)
+  List<BrowseLine> get mergedLines => _merged ??= _mergeLines(lines);
+
   /// 두 회사가 나눠 가진 노선은 하나로 센다.
-  Map<String, Score> get _byLine {
-    final out = <String, Score>{};
-    // 분모 밖 줄은 요약의 노선 수에 들지 않는다
-    for (final line in lines.where((line) => !line.outside)) {
-      final held = out[line.lineId];
-      final score = line.score;
-      out[line.lineId] = held == null
-          ? score
-          : Score(
-              numMeters: held.numMeters + score.numMeters,
-              denMeters: held.denMeters + score.denMeters,
-              numUnits: held.numUnits + score.numUnits,
-              denUnits: held.denUnits + score.denUnits,
-            );
-    }
-    return out;
-  }
+  Map<String, Score> get _byLine => {
+        // 분모 밖 줄은 요약의 노선 수에 들지 않는다
+        for (final line in mergedLines)
+          if (!line.outside) line.lineId: line.score,
+      };
 
   int get lineCount => _byLine.length;
 
@@ -102,11 +96,40 @@ final class BrowseTree {
   /// 남은 거리가 짧은 노선부터. 다음 여행의 이유가 된다.
   List<BrowseLine> nearlyComplete({int limit = 3}) {
     final open = [
-      for (final line in lines)
+      for (final line in mergedLines)
         if (!line.outside && line.score.started && !line.score.complete) line,
     ]..sort((a, b) => a.score.remainingMeters.compareTo(b.score.remainingMeters));
     return open.take(limit).toList();
   }
+}
+
+/// 같은 노선의 줄을 처음 나온 순서대로 하나로 합친다.
+List<BrowseLine> _mergeLines(Iterable<BrowseLine> lines) {
+  final out = <String, BrowseLine>{};
+  for (final line in lines) {
+    final held = out[line.lineId];
+    if (held == null) {
+      out[line.lineId] = line;
+      continue;
+    }
+    final a = held.score;
+    final b = line.score;
+    out[line.lineId] = BrowseLine(
+      lineId: line.lineId,
+      score: Score(
+        numMeters: a.numMeters + b.numMeters,
+        denMeters: a.denMeters + b.denMeters,
+        numUnits: a.numUnits + b.numUnits,
+        denUnits: a.denUnits + b.denUnits,
+        undecidedUnits: a.undecidedUnits + b.undecidedUnits,
+      ),
+      // 분모 밖 줄은 다른 회사에도 분모 단위가 없을 때만 생기므로 한 노선 안에서 같다
+      outside: held.outside && line.outside,
+      edgeIds: {...held.edgeIds, ...line.edgeIds},
+      riddenEdgeIds: {...held.riddenEdgeIds, ...line.riddenEdgeIds},
+    );
+  }
+  return out.values.toList();
 }
 
 /// 분류의 순서. 노리츠부시의 분류를 따른다 (DESIGN §2.5).

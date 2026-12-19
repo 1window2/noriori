@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/widgets/meter.dart';
 import 'package:noriori/features/stats/controller/collection_controller.dart';
 import 'package:noriori/features/stats/controller/stats_controller.dart';
 import 'package:noriori/features/stats/ui/activity_screen.dart';
@@ -119,6 +120,64 @@ void main() {
       expect(latest.flagsCollection.isSelected.toBoolOrNull(), isTrue, reason: '가장 최근에 탄 날이 처음부터 열려 있다');
       expect(tester.getSemantics(find.byKey(const ValueKey('day-2026-11-03'))).getSemanticsData().label, '2026-11-03');
       handle.dispose();
+    });
+
+    // 14회차: 달 머리는 짧은 달 이름(날짜 글의 달 이름과 따로), 왼쪽 열에 월·수·금이 그 줄과 같은 높이에 있다
+    testWidgets('활동 달력: 짧은 달 머리와 왼쪽 월·수·금 ($code)', (tester) async {
+      final t = locale.buildSync();
+      await _pump(tester, locale, const ActivityScreen(), [
+        networkProvider.overrideWithValue(_emptyNetwork),
+        todayProvider.overrideWithValue('2026-11-03'),
+        rideSummariesProvider.overrideWith((ref) => Stream.value([_ride('a', '2026-11-02', 12)])),
+      ]);
+      expect(tester.takeException(), isNull);
+      // 지금 보이는 달(11월)의 머리
+      expect(find.text(t.years.monthHead[10]), findsOneWidget);
+      expect(t.years.monthHead, hasLength(12));
+      if (code == 'en') expect(t.years.monthHead.first, 'Jan');
+      if (code == 'ko') expect(t.years.monthHead.last, '12월');
+      if (code == 'ja') expect(t.years.monthHead.last, '12月');
+      // 2026-11-02는 월요일, 11-04는 수요일, 11-06은 금요일이다
+      for (final (label, day) in [
+        (t.years.weekHead[0], '2026-11-02'),
+        (t.years.weekHead[1], '2026-11-04'),
+        (t.years.weekHead[2], '2026-11-06'),
+      ]) {
+        final head = find.text(label);
+        expect(head, findsOneWidget, reason: label);
+        final cell = tester.getRect(find.byKey(ValueKey('day-$day')));
+        expect((tester.getCenter(head).dy - cell.center.dy).abs(), lessThan(1.5), reason: '$label $day');
+        // 요일 글은 칸 왼쪽에 따로 있다
+        expect(tester.getRect(head).right, lessThanOrEqualTo(cell.left + 0.5), reason: label);
+      }
+      expect(t.years.weekHead, code == 'en' ? ['Mon', 'Wed', 'Fri'] : (code == 'ko' ? ['월', '수', '금'] : ['月', '水', '金']));
+    });
+
+    testWidgets('수집 칸: 다 타지 않은 칸만 아래에 가는 진행 막대를 깐다 ($code)', (tester) async {
+      final t = locale.buildSync();
+      final nodes = {for (var i = 0; i < 250; i++) 'n$i'};
+      await _pump(tester, locale, const CollectionScreen(), [
+        networkProvider.overrideWithValue(_emptyNetwork),
+        nameBookProvider.overrideWithValue(const NameBook(lines: {}, routes: {}, operators: {})),
+        todayProvider.overrideWithValue('2026-12-04'),
+        unitHitsProvider.overrideWith((ref) => Stream.value(const <int, String?>{})),
+        riddenNodesProvider.overrideWith((ref) => Stream.value(nodes)),
+        heldBadgesProvider.overrideWith((ref) async => const <String>{}),
+        closedRidesProvider.overrideWith((ref) async => (const <ClosedRide>[], const <String, String>{})),
+      ]);
+      await tester.ensureVisible(find.text(t.collection.stations));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(t.collection.stations));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      // 역 100곳은 완주, 나머지 셋(500·1000·3000)은 진행 중이다
+      final meters = tester.widgetList<Meter>(find.byType(Meter)).toList();
+      expect(meters, hasLength(stationMilestones.where((goal) => goal > 250).length));
+      for (final meter in meters) {
+        expect(meter.height, 3);
+      }
+      final done = find.text(t.collection.stationGoal(n: countLabel(100)));
+      expect(find.descendant(of: find.ancestor(of: done, matching: find.byType(Stack)), matching: find.byType(Meter)), findsNothing);
     });
 
     testWidgets('수집 칸: 완주한 칸은 완주라고, 나머지는 퍼센트를 읽는다 ($code)', (tester) async {

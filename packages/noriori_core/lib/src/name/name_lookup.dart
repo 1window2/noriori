@@ -162,7 +162,7 @@ const _mountTails = ['s a n', 'z a n', 'y a m a', 'd a k e', 't a k e'];
 
 /// 검색어가 이름 하나에 맞은 꼴 ([SearchMatcher]).
 final class SearchTextMatch {
-  const SearchTextMatch({required this.exact, required this.prefix, required this.wordStart});
+  const SearchTextMatch({required this.exact, required this.prefix, required this.wordStart, this.clean = true});
 
   /// 이름 전체가 검색어다(이름 쪽 문장 부호는 빼고 본다).
   final bool exact;
@@ -173,8 +173,16 @@ final class SearchTextMatch {
   /// 맞은 자리 앞이 로마자 글자가 아니다(첫머리, 빈칸, 붙임표, 괄호, 한자 뒤 등). 로마자 검색어는 이 자리에서만 맞는다.
   final bool wordStart;
 
+  /// 맞은 자리가 낱말 끝에서 끝나고(이름 끝, 빈칸, 부호, 다음 글자가 낱말 첫머리) 그 사이에서 건너뛴 부호가 없다.
+  /// 같은 순위 안에서 깨끗하게 맞은 이름이 먼저다: 「Tokaido」는 Tokaido Main Line이 Tokai-dori보다 앞이다 (14회차).
+  /// 색인 꼴(빈칸이 없는 꼴)은 낱말 경계를 모르므로 이름 끝이나 부호 앞에서 끝날 때만 깨끗하다.
+  final bool clean;
+
   /// 순위 값. 작을수록 앞이다: 전체 0, 첫머리 1, 그 밖 2.
   int get rank => exact ? 0 : (prefix ? 1 : 2);
+
+  /// 같은 순위 안의 맞음새. 작을수록 앞이다: 깨끗함 0, 그 밖 1.
+  int get fit => clean ? 0 : 1;
 }
 
 /// 로마자만으로 친 검색어인가(한자·가나·한글이 없고 로마자가 있다). 이런 검색어는 낱말 첫머리에서만 맞는다:
@@ -249,12 +257,14 @@ final class SearchMatcher {
         if (latin && !units[start].boundary) continue;
         var at = start;
         var k = 0;
+        var skipped = 0;
         while (k < query.length && at < units.length) {
           if (units[at].ch == query[k]) {
             at++;
             k++;
           } else if (units[at].punct && k > 0) {
             at++;
+            skipped++;
           } else {
             break;
           }
@@ -262,9 +272,15 @@ final class SearchMatcher {
         if (k < query.length) continue;
         final prefix = units.take(start).every((unit) => unit.punct);
         final exact = prefix && units.skip(at).every((unit) => unit.punct);
-        final found = SearchTextMatch(exact: exact, prefix: prefix, wordStart: units[start].boundary);
-        if (best == null || found.rank < best.rank) best = found;
-        if (best.exact) return best;
+        final ends = at >= units.length || units[at].punct || units[at].boundary;
+        final found = SearchTextMatch(
+          exact: exact,
+          prefix: prefix,
+          wordStart: units[start].boundary,
+          clean: ends && skipped == 0,
+        );
+        if (best == null || found.rank < best.rank || (found.rank == best.rank && found.fit < best.fit)) best = found;
+        if (best.exact && best.clean) return best;
       }
     }
     return best;

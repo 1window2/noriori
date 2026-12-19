@@ -8,6 +8,7 @@ import '../controller/backup_controller.dart';
 import 'format.dart';
 import 'merge_preview_dialog.dart';
 import '../platform/channel_file_pick.dart';
+import '../../../app/widgets/nav_tile.dart';
 import '../../../app/log.dart';
 import '../../../app/widgets/notice_snack.dart';
 
@@ -138,7 +139,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
       appBar: AppBar(title: Text(t.restore)),
       body: ListView(
         children: [
-          Padding(padding: const EdgeInsets.all(16), child: Text(t.restoreHint)),
+          Padding(padding: const EdgeInsets.symmetric(horizontal: pageGutter, vertical: 16), child: Text(t.restoreHint)),
           ListTile(
             title: Text(t.folder),
             trailing: Text(folder == null ? t.folderNone : folder.name),
@@ -189,7 +190,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
               onTap: _export,
             ),
             Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(horizontal: pageGutter, vertical: 16),
               child: FilledButton(onPressed: _busy ? null : finish, child: Text(t.finish)),
             ),
           ],

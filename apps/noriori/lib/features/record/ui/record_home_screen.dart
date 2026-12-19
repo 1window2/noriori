@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/widgets/pills.dart';
+import '../../../app/widgets/tab_title.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/browse_controller.dart';
 import 'browse_screens.dart';
@@ -25,19 +26,12 @@ class RecordHomeScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 6, 12, 0),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(t.title, style: Theme.of(context).textTheme.headlineMedium),
-                  ),
-                  IconButton(
-                    tooltip: context.t.map.search,
-                    icon: const Icon(Icons.search),
-                    onPressed: () => context.push('/search'),
-                  ),
-                ],
+            TabTitle(
+              t.title,
+              trailing: IconButton(
+                tooltip: context.t.map.search,
+                icon: const Icon(Icons.search),
+                onPressed: () => context.push('/search'),
               ),
             ),
             UnderlineTabs<RecordView>(

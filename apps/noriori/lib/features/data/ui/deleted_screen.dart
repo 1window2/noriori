@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/widgets/nav_tile.dart';
 import '../../../app/date_text.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
@@ -57,7 +58,7 @@ class DeletedScreen extends ConsumerWidget {
             itemBuilder: (context, index) {
               if (index == 0) {
                 return Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                  padding: const EdgeInsets.fromLTRB(pageGutter, 12, pageGutter, 12),
                   child: Text(t.keep(days: restoreDays), style: Theme.of(context).textTheme.bodySmall),
                 );
               }

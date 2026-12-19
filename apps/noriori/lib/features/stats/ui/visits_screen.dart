@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/nav_tile.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/visits_controller.dart';
 
-/// 방문 역 수와 도도부현별 내역.
+/// 가 본 역 수와 도도부현별 내역.
 class VisitsScreen extends ConsumerWidget {
   const VisitsScreen({super.key});
 
@@ -21,12 +22,14 @@ class VisitsScreen extends ConsumerWidget {
             padding: const EdgeInsets.only(bottom: 24),
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                padding: const EdgeInsets.fromLTRB(pageGutter, 8, pageGutter, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 2,
                   children: [
                     Text(t.count(n: data.total), style: text.headlineMedium),
+                    // 승하차와 역 방문은 겹치지 않게 나눈다: 둘의 합이 위의 수다 (14회차)
+                    Text(t.breakdown(a: data.boarded, b: data.visitedOnly), style: text.bodySmall),
                     Text(
                       [
                         t.split(open: data.total - data.closed, closed: data.closed),
@@ -40,13 +43,13 @@ class VisitsScreen extends ConsumerWidget {
               const Divider(height: 1),
               for (final (pref, count) in data.byPref)
                 ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: pageGutter),
                   title: Text(context.t.prefNames[pref - 1]),
                   trailing: Text(t.count(n: count)),
                 ),
               if (data.unknown > 0)
                 ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: pageGutter),
                   title: Text(t.unknown(n: data.unknown), style: text.bodySmall),
                 ),
             ],

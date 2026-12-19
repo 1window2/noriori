@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/widgets/nav_tile.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/backup_controller.dart';
@@ -93,9 +94,10 @@ class DataSettingsScreen extends ConsumerWidget {
                 : null,
             onTap: controller.run,
           ),
-          ListTile(
-            title: Text(t.restore),
-            subtitle: Text(t.restoreHint),
+          // 다른 화면으로 가는 줄만 꺾쇠를 단다. 내보내기·지금 백업은 그 자리에서 일한다 (14회차)
+          NavTile(
+            title: t.restore,
+            subtitle: t.restoreHint,
             onTap: () => context.push('/settings/data/restore'),
           ),
           ListTile(
@@ -131,9 +133,9 @@ class DataSettingsScreen extends ConsumerWidget {
             ),
           ),
           const ImportedFilesSection(),
-          ListTile(
-            title: Text(context.t.importing.title),
-            subtitle: Text(context.t.importing.entryHint),
+          NavTile(
+            title: context.t.importing.title,
+            subtitle: context.t.importing.entryHint,
             onTap: () => context.push('/settings/data/import'),
           ),
           const ClosedCopiesSection(),

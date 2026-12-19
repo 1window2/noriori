@@ -10,6 +10,7 @@ import '../../../app/widgets/line_strip_bar.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/pills.dart';
+import '../../../app/widgets/tab_title.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/stats_controller.dart';
@@ -63,7 +64,6 @@ class StatsScreen extends StatelessWidget {
     final basis = ref.watch(_basisProvider);
     final table = ref.watch(scoreTableProvider(basis));
     final t = context.t.stats;
-    final text = Theme.of(context).textTheme;
     final today = ref.watch(todayProvider);
     final kind = switch (basis) {
       BasisCurrent() => _Kind.current,
@@ -79,26 +79,21 @@ class StatsScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 2),
-            child: Row(
-              children: [
-                Expanded(child: Text(t.title, style: text.headlineMedium)),
-                PillToggle<_Kind>(
-                  values: _Kind.values,
-                  label: (value) => switch (value) {
-                    _Kind.current => t.current,
-                    _Kind.allTime => t.allTime,
-                    _Kind.year => yearName,
-                  },
-                  selected: kind,
-                  onChanged: (value) => switch (value) {
-                    _Kind.current => ref.read(_basisProvider.notifier).set(const BasisCurrent()),
-                    _Kind.allTime => ref.read(_basisProvider.notifier).set(const BasisAllTime()),
-                    _Kind.year => _pickYear(context, ref, today),
-                  },
-                ),
-              ],
+          TabTitle(
+            t.title,
+            trailing: PillToggle<_Kind>(
+              values: _Kind.values,
+              label: (value) => switch (value) {
+                _Kind.current => t.current,
+                _Kind.allTime => t.allTime,
+                _Kind.year => yearName,
+              },
+              selected: kind,
+              onChanged: (value) => switch (value) {
+                _Kind.current => ref.read(_basisProvider.notifier).set(const BasisCurrent()),
+                _Kind.allTime => ref.read(_basisProvider.notifier).set(const BasisAllTime()),
+                _Kind.year => _pickYear(context, ref, today),
+              },
             ),
           ),
           Expanded(
@@ -171,9 +166,11 @@ class _Body extends StatelessWidget {
     final stepped = ref.watch(stationMarksProvider).stepped;
     final visited = lifetime ? stepped.length : 0;
     final visitedClosed = stepped.difference(network.openGroups).length;
+    // 수집 배지의 역 수 기준은 기간 없는 누적이다. 연도를 골라도 얻은 배지 수는 바뀌지 않는다 (14회차)
+    final lifetimeStations = {for (final node in nodes) network.data.nodeGroups[node] ?? node}.length;
     // 연도 기준의 지나간 역은 완주율 분자와 같이 그해 말까지 끝난 기록의 역만 센다 (DESIGN §5.4)
     final stations = lifetime
-        ? {for (final node in nodes) network.data.nodeGroups[node] ?? node}.length
+        ? lifetimeStations
         : passedStationCount(
             ref.watch(riddenNodeHisProvider).value ?? const <String, String?>{},
             network.data.nodeGroups,
@@ -236,7 +233,8 @@ class _Body extends StatelessWidget {
         // 폐선만 탔어도 기록은 있다. 수집과 연도별로 가는 입구를 숨기지 않는다
         if (hits.isEmpty)
           Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Center(child: Text(t.empty))),
-        if (hits.isNotEmpty && basis is BasisCurrent) ...[
+        // 입구 다섯 줄은 현행·폐선 포함·연도 어디서나 같은 자리에 둔다. 배지·가 본 역 수는 기간 없는 누적 값이다 (14회차)
+        if (hits.isNotEmpty) ...[
           const SizedBox(height: 12),
           _EntryRow(
             label: context.t.remaining.title,
@@ -246,7 +244,7 @@ class _Body extends StatelessWidget {
           _EntryRow(
             label: context.t.collection.title,
             value: t.badges(
-              n: badgeCount(held: ref.watch(heldBadgesProvider).value ?? const {}, stations: stations),
+              n: badgeCount(held: ref.watch(heldBadgesProvider).value ?? const {}, stations: lifetimeStations),
             ),
             onTap: () => context.push('/stats/collection'),
           ),
@@ -260,11 +258,17 @@ class _Body extends StatelessWidget {
             value: '',
             onTap: () => context.push('/stats/activity'),
           ),
-        ],
-        if (visited > 0)
+          if (stepped.isNotEmpty)
+            _EntryRow(
+              label: context.t.visits.title,
+              value: context.t.visits.count(n: stepped.length),
+              onTap: () => context.push('/stats/visits'),
+            ),
+        ] else if (stepped.isNotEmpty)
+          // 역 방문만 있고 탄 기록이 없어도 가 본 역으로 가는 입구는 둔다
           _EntryRow(
             label: context.t.visits.title,
-            value: context.t.visits.count(n: visited),
+            value: context.t.visits.count(n: stepped.length),
             onTap: () => context.push('/stats/visits'),
           ),
         if (nearly.isNotEmpty) ...[

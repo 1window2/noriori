@@ -132,4 +132,31 @@ void main() {
     expect(find.textContaining('누적 탑승 거리'), findsNothing);
     expect(_stations(tester), '2');
   });
+
+  // 14회차: 입구 다섯 줄은 현행·폐선 포함·연도 어디서나 보이고 수집 배지·가 본 역 수는 기간 없는 누적 값이다
+  Future<void> expectEntries(WidgetTester tester) async {
+    final ko = AppLocale.ko.buildSync();
+    for (final label in [ko.remaining.title, ko.collection.title, ko.years.title, ko.years.activity, ko.visits.title]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    // 수집 배지 수: 누적 지나간 역 3곳 기준(배지 0개). 가 본 역: 누적 2곳
+    expect(find.text(ko.stats.badges(n: badgeCount(held: const {}, stations: 3))), findsOneWidget);
+    expect(find.text(ko.visits.count(n: 2)), findsOneWidget);
+  }
+
+  testWidgets('입구 다섯 줄은 폐선 포함에서도 보인다', (tester) async {
+    await _pump(tester);
+    await expectEntries(tester);
+    await tester.tap(find.text('폐선 포함'));
+    await tester.pumpAndSettle();
+    await expectEntries(tester);
+  });
+
+  testWidgets('입구 다섯 줄은 연도 기준에서도 보이고 값은 누적이다', (tester) async {
+    await _pump(tester);
+    await _pickYear(tester, 2024);
+    // 연도 숫자 카드는 그해 말까지(2곳)지만 입구의 값은 누적이다
+    expect(_stations(tester), '2');
+    await expectEntries(tester);
+  });
 }

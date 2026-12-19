@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/widgets/load_error.dart';
+import '../../../app/widgets/nav_tile.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/news_controller.dart';
 
@@ -108,37 +109,53 @@ class _NewsDialog extends ConsumerWidget {
   }
 }
 
-/// 설정의 변경 내역.
+/// 설정의 변경 내역. 기록 변경과 철도망 변경을 두 갈래로 나눈다 (14회차).
+/// 보관 기간(최근 [keepDays]일)은 기록 변경에만 해당한다. 철도망 변경은 데이터에서 다시 만들므로 기간이 없고 건수만 자른다.
 class NewsHistoryScreen extends ConsumerWidget {
   const NewsHistoryScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.news;
+    final text = Theme.of(context).textTheme;
+    Widget head(String title, String? caption) => Padding(
+          padding: const EdgeInsets.fromLTRB(pageGutter, 16, pageGutter, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              Semantics(header: true, child: Text(title, style: text.titleSmall)),
+              if (caption != null) Text(caption, style: text.bodySmall),
+            ],
+          ),
+        );
+    List<Widget> rows(Iterable<Widget> tiles) => [
+          for (final (i, tile) in tiles.indexed) ...[
+            if (i > 0) const Divider(height: 1),
+            tile,
+          ],
+        ];
     return Scaffold(
       appBar: AppBar(title: Text(t.history)),
       body: switch (ref.watch(newsHistoryProvider)) {
-        // 맨 위 한 줄은 기록 변경 내역의 보관 기간이다. 그보다 오래된 내역은 정리가 지운다 (ARCHITECTURE §3.4)
-        AsyncValue(hasValue: true, value: final data?) => ListView.separated(
-            itemCount: data.changes.length + data.items.length + 1,
-            separatorBuilder: (context, index) => const Divider(height: 1),
-            itemBuilder: (context, at) {
-              if (at == 0) {
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                  child: Text(t.keep(days: keepDays), style: Theme.of(context).textTheme.bodySmall),
-                );
-              }
-              final index = at - 1;
-              if (index < data.changes.length) {
-                return ListTile(title: Text(_changed(context, ref, data.changes[index])));
-              }
-              final item = data.items[index - data.changes.length];
-              return ListTile(
-                title: Text(_describe(context, ref, item, data)),
-                subtitle: Text(dateText(context.t, item.date)),
-              );
-            },
+        AsyncValue(hasValue: true, value: final data?) => ListView(
+            padding: const EdgeInsets.only(bottom: 24),
+            children: [
+              // 기록 변경이 없으면 갈래째 숨긴다
+              if (data.changes.isNotEmpty) ...[
+                head(t.recordChanges, t.keep(days: keepDays)),
+                ...rows([for (final change in data.changes) ListTile(title: Text(_changed(context, ref, change)))]),
+                const SizedBox(height: 8),
+              ],
+              head(t.networkChanges, data.capped ? t.latest(n: newsHistoryLimit) : null),
+              ...rows([
+                for (final item in data.items)
+                  ListTile(
+                    title: Text(_describe(context, ref, item, data)),
+                    subtitle: Text(dateText(context.t, item.date)),
+                  ),
+              ]),
+            ],
           ),
         AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(newsHistoryProvider)),
         _ => const Center(child: CircularProgressIndicator()),

@@ -59,10 +59,11 @@ final continueRowsProvider = FutureProvider<List<LineRow>>((ref) async {
     }
   }
   if (tree == null || recent == null) return Completer<List<LineRow>>().future;
-  final byLine = <String, BrowseLine>{};
-  for (final line in tree.lines) {
-    if (line.score.started && !line.score.complete) byLine.putIfAbsent(line.lineId, () => line);
-  }
+  // 두 회사가 나눠 가진 노선은 노선 전체로 본다. 회사 몫만 보이면 %·남은 km·위치 띠가 노선 상세와 어긋난다 (14회차)
+  final byLine = {
+    for (final line in tree.mergedLines)
+      if (line.score.started && !line.score.complete) line.lineId: line,
+  };
   return _rows(ref, [
     for (final id in recent)
       if (byLine[id] != null) byLine[id]!,

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/widgets/nav_tile.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../i18n/strings.g.dart';
@@ -166,7 +167,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
     return [
       SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          padding: const EdgeInsets.fromLTRB(pageGutter, 8, pageGutter, 4),
           child: TextField(
             controller: _search,
             decoration: InputDecoration(
@@ -182,7 +183,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
       if (query.isEmpty && candidates.isNotEmpty)
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            padding: const EdgeInsets.fromLTRB(pageGutter, 8, pageGutter, 0),
             child: Text(t.candidates, style: Theme.of(context).textTheme.labelLarge),
           ),
         ),
@@ -272,7 +273,7 @@ class _Original extends StatelessWidget {
       _ => null,
     };
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+      padding: const EdgeInsets.fromLTRB(pageGutter, 8, pageGutter, 4),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: theme.colorScheme.surfaceContainerHighest,
@@ -363,7 +364,7 @@ class _Bar extends StatelessWidget {
           SafeArea(
             top: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              padding: const EdgeInsets.fromLTRB(pageGutter, 8, pageGutter, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 8,
