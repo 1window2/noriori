@@ -479,6 +479,20 @@ def judge(c):
     if k=='gauge':
         hit=any(g_==c['gauge'] and f_==c.get('valid_from') and t_==c['valid_to'] for g_,f_,t_ in m.execute('select gauge,valid_from,valid_to from line_gauge where line_id=? and from_node is ? and to_node is ?',(c['line'],c.get('from_node'),c.get('to_node'))))
         return not hit if c.get('absent') else hit
+    # 14회차 핫픽스 새 판정. owndot: {node, line, m?} 그 노드에 서는 그 노선의 z14 선에서 m(기본 50) m 안에 폐선을 끈 화면·켠 화면 모두 보이는 제 점(숨기지 않은 역 점·승강장 점·통합 노드)이
+    # 있는가. 선형 검사 결과(check_geometry.json의 own_dot)를 읽는다. 결과가 없으면 판정 자료 없음.
+    # shsplit: {a, b} 두 노드가 모두 환승역 배치(station_platform)에 들고 서로 다른 배치다(神戸三宮–三宮처럼 이름이 다른 역 묶음은 따로).
+    # nosh: {node} 그 노드는 환승역 배치에 들지 않는다(松田: extra 노선만 서는 노드는 보완하지 않음)
+    if k=='owndot':
+        p_=os.path.join(B,'check_geometry.json')
+        OD_=json.load(open(p_,encoding='utf-8')).get('own_dot') if os.path.exists(p_) else None
+        if not OD_:return None
+        v_=OD_.get(f"{c['node']}|{c['line']}")
+        return v_ is not None and all(0<=x_<=c.get('m',50.0) for x_ in v_)
+    if k=='shsplit':
+        ha_={h_ for h_,n_ in m.execute('select hub_id,node_id from station_platform') if n_==c['a']};hb_={h_ for h_,n_ in m.execute('select hub_id,node_id from station_platform') if n_==c['b']}
+        return bool(ha_) and bool(hb_) and not ha_&hb_
+    if k=='nosh':return m.execute('select 1 from station_platform where node_id=?',(c['node'],)).fetchone() is None
     # nopos: 그 노드가 있고 좌표가 비어 있음(node_position lat null). 25 m 근거가 없어 수록을 보류한 노드(12회차 2차 동결 독립 감사 1회차 F1: 濁池·御所橋·宝沢乗降場, 2026-12-17)
     if k=='nopos':return c['node'] in NODES and c['node'] not in POS
     return None
