@@ -44,9 +44,6 @@ abstract final class OneWayBubble {
     if (box == null || !box.attached) return;
     final overlay = Overlay.of(context);
     final route = ModalRoute.of(context);
-    final tokens = context.tokens;
-    final theme = Theme.of(context);
-    final text = theme.textTheme;
     final media = MediaQuery.of(context);
     final origin = box.localToGlobal(Offset.zero);
     // 화면 아래쪽 역이면 위에 띄운다. 기록 막대에 가리지 않게
@@ -57,66 +54,70 @@ abstract final class OneWayBubble {
     final left = fitWithin(anchorX == null ? SelectorRuler.textX - 18 : anchorX - tipX - 7, 8, media.size.width - width - 8);
     // 왼쪽 끝에 붙어 밀린 말풍선도 꼬리는 가리키는 자리에 둔다
     final tipLeft = anchorX == null ? fitWithin(tipX, 0, width - 24) : fitWithin(anchorX - 7 - left, 10, width - 24);
-    final dark = theme.brightness == Brightness.dark;
-    // 꼬리를 카드 쪽으로 1px 밀어 카드 테 위에 얹는다. 꼬리가 카드보다 나중에 그려져 그 자리의 테를 덮는다
-    final tip = Transform.translate(
-      offset: Offset(0, above ? -_Tip.overlap : _Tip.overlap),
-      child: Padding(
-        padding: EdgeInsets.only(left: tipLeft),
-        child: CustomPaint(size: const Size(14, 7), painter: _Tip(fill: tokens.paper, edge: tokens.hairline, up: !above)),
-      ),
-    );
-    final card = Container(
-      width: width,
-      padding: const EdgeInsets.fromLTRB(12, 10, 6, 2),
-      decoration: BoxDecoration(
-        color: tokens.paper,
-        border: Border.all(color: tokens.hairline, width: _Tip.edgeWidth),
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: dark ? const [BoxShadow(color: Color(0x66000000), blurRadius: 12, offset: Offset(0, 4))] : softShadow,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(right: 6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                NoWidowText(title, style: text.labelLarge?.copyWith(color: tokens.text)),
-                if (detail != null) ...[
-                  const SizedBox(height: 2),
-                  NoWidowText(detail, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
-                ],
-              ],
-            ),
-          ),
-          if (action == null)
-            const SizedBox(height: 8)
-          else
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                style: TextButton.styleFrom(
-                  foregroundColor: tokens.lineRidden,
-                  visualDensity: VisualDensity.compact,
-                ),
-                icon: const Icon(Icons.swap_vert, size: 18),
-                label: Text(action),
-                onPressed: () {
-                  dismiss();
-                  onAction();
-                },
-              ),
-            ),
-        ],
-      ),
-    );
     _entry = OverlayEntry(
-      builder: (_) {
+      builder: (overlayContext) {
         // 다른 화면이 위에 올라오면 그리지 않는다
         if (route != null && !route.isCurrent) return const SizedBox.shrink();
+        // 열려 있는 동안 라이트·다크 테마가 바뀌어도 바로 따라가도록 builder 안에서 색을 읽는다
+        final tokens = overlayContext.tokens;
+        final theme = Theme.of(overlayContext);
+        final text = theme.textTheme;
+        final dark = theme.brightness == Brightness.dark;
+        // 꼬리를 카드 쪽으로 1px 밀어 카드 테 위에 얹는다. 꼬리가 카드보다 나중에 그려져 그 자리의 테를 덮는다
+        final tip = Transform.translate(
+          offset: Offset(0, above ? -_Tip.overlap : _Tip.overlap),
+          child: Padding(
+            padding: EdgeInsets.only(left: tipLeft),
+            child: CustomPaint(size: const Size(14, 7), painter: _Tip(fill: tokens.paper, edge: tokens.hairline, up: !above)),
+          ),
+        );
+        final card = Container(
+          width: width,
+          padding: const EdgeInsets.fromLTRB(12, 10, 6, 2),
+          decoration: BoxDecoration(
+            color: tokens.paper,
+            border: Border.all(color: tokens.hairline, width: _Tip.edgeWidth),
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: dark ? const [BoxShadow(color: Color(0x66000000), blurRadius: 12, offset: Offset(0, 4))] : softShadow,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    NoWidowText(title, style: text.labelLarge?.copyWith(color: tokens.text)),
+                    if (detail != null) ...[
+                      const SizedBox(height: 2),
+                      NoWidowText(detail, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+                    ],
+                  ],
+                ),
+              ),
+              if (action == null)
+                const SizedBox(height: 8)
+              else
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    style: TextButton.styleFrom(
+                      foregroundColor: tokens.lineRidden,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    icon: const Icon(Icons.swap_vert, size: 18),
+                    label: Text(action),
+                    onPressed: () {
+                      dismiss();
+                      onAction();
+                    },
+                  ),
+                ),
+            ],
+          ),
+        );
         return Positioned(
           left: left,
           top: above ? null : origin.dy + box.size.height - 4,

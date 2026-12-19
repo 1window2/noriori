@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -323,12 +324,23 @@ class _FilterPillRowState extends State<FilterPillRow> {
     final position = _scroll.position;
     final viewport = RenderAbstractViewport.maybeOf(object);
     if (viewport == null) return;
-    // 칩의 왼쪽이 화면 밖(왼쪽)이면 왼쪽 끝에, 그렇지 않으면 오른쪽 끝에 맞춘다. 보이는 칩은 어느 쪽이든 그대로다
+    // 칩이 화면 밖이면 양끝 여백(오른쪽 흐림 포함)까지 함께 보이게 민다. 이미 화면 안이면 움직이지 않는다
     final start = viewport.getOffsetToReveal(object, 0).offset;
-    final policy = position.pixels > start ? ScrollPositionAlignmentPolicy.keepVisibleAtStart : ScrollPositionAlignmentPolicy.keepVisibleAtEnd;
-    unawaited(position.ensureVisible(
-      object,
-      alignmentPolicy: policy,
+    final end = viewport.getOffsetToReveal(object, 1).offset;
+    final double target;
+    if (position.pixels > start) {
+      target = (start - widget.left).clamp(position.minScrollExtent, position.maxScrollExtent);
+    } else if (position.pixels < end) {
+      final rightPad = widget.clip == Clip.none || at == _keys.length - 1
+          ? widget.left
+          : math.max(widget.left, FilterPillRow.fadeWidth);
+      target = (end + rightPad).clamp(position.minScrollExtent, position.maxScrollExtent);
+    } else {
+      return;
+    }
+    if ((target - position.pixels).abs() < 0.5) return;
+    unawaited(position.animateTo(
+      target,
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
     ));
