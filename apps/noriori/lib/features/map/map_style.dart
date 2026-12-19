@@ -848,15 +848,16 @@ List<Map<String, Object>> _transfer(AppTokens tokens) => [
       ),
     ];
 
-/// 환승역 이름과 그 아래 원 자리 차단 층. 역 점·이름([_stationMarks], rail·rail-osm 둘 다)보다 위에 둔다.
-/// 지도 엔진은 위 층의 기호부터 자리를 잡으므로 위에서부터 환승역 이름 > 원 자리 차단 > 일반 역 이름 차례가 된다.
-/// 환승역 이름이 일반 역 이름에 밀려 빠지거나, 일반 역 이름이 통합 노드 원을 덮던 것 (13회차 화면 시험)
+/// 환승역 이름과 원 자리 차단 층. 역 점·이름([_stationMarks], rail·rail-osm 둘 다)보다 위에 둔다.
+/// 지도 엔진은 위 층의 기호부터 자리를 잡으므로 위에서부터 원 자리 차단 > 환승역 이름 > 일반 역 이름 차례가 된다.
+/// 차단 층이 이름보다 아래면 이웃 환승역 이름(新宿–代々木, 단독 보기 z11 五反田–目黒)이 서로의 원 위에 먼저 앉아
+/// 자리가 뒤바뀐 듯 보였다. 원 자리를 모두 먼저 막고 이름은 그 둘레에만 놓는다 (14회차)
 List<Map<String, Object>> _hubNames(AppTokens tokens) => [
-      _hubCircleBlocker(hubCircleBlockerLayer, null, null),
-      _hubCircleBlocker(hubSoloCircleBlockerLayer, soloTileMinZoom, noneFilter),
       _hubNameLayer(hubNameLayer, stationLabelMinZoom, transferFilter(showClosed: true, names: true), tokens),
       // 단독 보기의 환승역 이름(z10+). z10 미만은 GeoJSON([soloStationLabelLayer])이 맡는다 (10-2회차 A2)
       _hubNameLayer(hubSoloNameLayer, soloTileMinZoom, noneFilter, tokens),
+      _hubCircleBlocker(hubCircleBlockerLayer, null, null),
+      _hubCircleBlocker(hubSoloCircleBlockerLayer, soloTileMinZoom, noneFilter),
     ];
 
 /// 통합 노드 원 자리만큼 투명한 그림을 놓아 다른 기호(일반 역 이름)가 그 자리에 오지 못하게 한다. 글자는 없다.
@@ -906,7 +907,8 @@ Map<String, Object> _hubNameLayer(String id, double minzoom, List<Object> filter
           // 커진 통합 노드(반지름 7, 테 2)와 겹치지 않게 원 둘레에서 띄운다. 아래가 막히면 위·왼쪽·오른쪽으로 비켜
           // 이웃 환승역(新宿–新宿三丁目, 東京–大手町)끼리 서로 밀어내지 않는다 (13회차 재검증)
           'text-variable-anchor': ['top', 'bottom', 'left', 'right'],
-          'text-radial-offset': 1.0,
+          // z14 원 반지름 9px(테 포함)+글자 여백 2px = 11px. 1.15em(12.65px)이면 제 원 차단 그림에 닿지 않는다 (14회차)
+          'text-radial-offset': 1.15,
           // 폐역은 뒤로, 같은 갈래에서는 노드가 많은 큰 환승역이 먼저 자리를 잡는다(작은 값이 먼저).
           // 작은 환승역(新宿三丁目)이 큰 환승역(新宿)을 밀어내던 것 (13회차 재검증)
           'symbol-sort-key': [

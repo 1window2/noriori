@@ -60,7 +60,7 @@ void main() {
       int at(String id) => layers.indexWhere((layer) => layer['id'] == id);
       Map<String, Object?> layer(String id) => layers[at(id)];
 
-      test('${osm ? 'rail-osm 있음' : 'rail만'}: 역 점·이름 < 원 자리 차단 < 환승역 이름 순이다', () {
+      test('${osm ? 'rail-osm 있음' : 'rail만'}: 역 점·이름 < 환승역 이름 < 원 자리 차단 순이다', () {
         final marks = [
           stationNameLayer,
           stationSoloNameLayer,
@@ -74,18 +74,23 @@ void main() {
         ];
         for (final id in marks) {
           expect(at(id), greaterThanOrEqualTo(0), reason: id);
-          expect(at(id), lessThan(at(hubCircleBlockerLayer)), reason: id);
+          expect(at(id), lessThan(at(hubNameLayer)), reason: id);
         }
-        expect(at(hubCircleBlockerLayer), lessThan(at(hubNameLayer)));
-        expect(at(hubSoloCircleBlockerLayer), lessThan(at(hubNameLayer)));
+        // 차단 층 둘은 환승역 이름 층 둘 뒤(엔진이 먼저 자리를 잡는 위)다. 원 자리를 모두 막은 뒤 이름을 놓는다 (14회차)
+        for (final blocker in [hubCircleBlockerLayer, hubSoloCircleBlockerLayer]) {
+          expect(at(blocker), greaterThan(at(hubNameLayer)), reason: blocker);
+          expect(at(blocker), greaterThan(at(hubSoloNameLayer)), reason: blocker);
+        }
         expect(at(hubSoloNameLayer), at(hubNameLayer) + 1);
+        expect(at(hubCircleBlockerLayer), at(hubSoloNameLayer) + 1);
+        expect(at(hubSoloCircleBlockerLayer), at(hubCircleBlockerLayer) + 1);
         // 원과 반반 표식은 제자리(일반 역 점 아래 환승 묶음)에 남는다
         expect(at(hubNodeLayer), lessThan(at(stationNameLayer)));
         for (final id in [...markLayers(hubMarkBase), ...hubSplitLayers]) {
           expect(at(id), lessThan(at(stationNameLayer)), reason: id);
         }
         // 단독 보기 저배율 GeoJSON 층은 그 위다
-        expect(at(hubSoloNameLayer), lessThan(at(soloStationDotLayer)));
+        expect(at(hubSoloCircleBlockerLayer), lessThan(at(soloStationDotLayer)));
       });
 
       test('${osm ? 'rail-osm 있음' : 'rail만'}: 차단 층은 글자 없는 투명 아이콘이고 원과 같은 것을 고른다', () {
@@ -123,7 +128,7 @@ void main() {
         for (final id in [hubNameLayer, hubSoloNameLayer]) {
           final layout = layer(id)['layout']! as Map;
           expect(layout['text-variable-anchor'], ['top', 'bottom', 'left', 'right'], reason: id);
-          expect(layout['text-radial-offset'], isA<num>(), reason: id);
+          expect(layout['text-radial-offset'], 1.15, reason: id);
           expect(layout.containsKey('text-anchor'), isFalse, reason: id);
           expect(layout.containsKey('text-offset'), isFalse, reason: id);
           final sort = jsonEncode(layout['symbol-sort-key']);

@@ -495,6 +495,29 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   void _toggleYear(int thisYear) {
     setState(() => _year = _year == null ? thisYear : null);
     unawaited(_repaint());
+    if (_year != null) _refitJapanAfterLayout();
+  }
+
+  /// 마지막으로 전국 보기에 맞춘 카메라. 그 뒤 손으로 옮겼는지 가린다
+  CameraPosition? _japanCamera;
+
+  /// 지도가 아직 마지막 전국 보기 자리에 그대로인가. 손으로 밀거나 당겼으면 아니다
+  bool _atJapan() {
+    final fitted = _japanCamera;
+    final now = _map?.cameraPosition;
+    if (fitted == null || now == null) return false;
+    return (now.target.latitude - fitted.target.latitude).abs() < 0.01 &&
+        (now.target.longitude - fitted.target.longitude).abs() < 0.01 &&
+        (now.zoom - fitted.zoom).abs() < 0.05;
+  }
+
+  /// 연도·도도부현 판을 켜면 칩 묶음이 길어진다. 전국 보기 그대로면 판이 그려진 뒤 그 아래로 다시 맞춰 北海道가 판에 가리지 않게 한다.
+  /// 손으로 옮긴 지도는 그대로 둔다 (14회차)
+  void _refitJapanAfterLayout() {
+    if (!_atJapan()) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) unawaited(_fitJapan());
+    });
   }
 
   /// 끌 때마다 칠하면 밀린다. 그리는 중이면 마지막 해만 남겼다가 이어서 칠한다.
@@ -680,24 +703,28 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
 
   /// 구한 가운데·배율로 옮긴 뒤, 실제로 보이는 폭을 재어 배율 차이를 한 번 바로잡는다.
   /// iOS는 배율을 고도로 바꿔 옮기는데, 그 변환이 지도 뷰 크기에 따라 0.2배율쯤 크게 나와 끝 역이 화면 가장자리에 붙었다 (기기 순회 2026-11-26 御黒門線)
-  Future<void> _moveTo(({double lat, double lon, double zoom}) camera, Size size) async {
+  /// 마지막으로 옮긴 카메라를 돌려준다(지도가 없으면 null)
+  Future<CameraPosition?> _moveTo(({double lat, double lon, double zoom}) camera, Size size) async {
     final map = _map;
-    if (map == null) return;
+    if (map == null) return null;
     final target = LatLng(camera.lat, camera.lon);
+    var moved = CameraPosition(target: target, zoom: camera.zoom);
     // newLatLngZoom은 iOS에서 고도를 옛 가운데 위도로 바꾼다. 새 가운데로 바꾸는 newCameraPosition을 쓴다
-    await map.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(target: target, zoom: camera.zoom)));
+    await map.moveCamera(CameraUpdate.newCameraPosition(moved));
     try {
       final seen = await map.getVisibleRegion();
       final width = seen.northeast.longitude - seen.southwest.longitude;
       final want = size.width / (512 * math.pow(2, camera.zoom)) * 360;
-      if (width <= 0 || !mounted) return;
+      if (width <= 0 || !mounted) return moved;
       final off = math.log(want / width) / math.ln2;
-      if (off.abs() < 0.02) return;
-      await map.moveCamera(CameraUpdate.newCameraPosition(CameraPosition(target: target, zoom: camera.zoom - off)));
+      if (off.abs() < 0.02) return moved;
+      moved = CameraPosition(target: target, zoom: camera.zoom - off);
+      await map.moveCamera(CameraUpdate.newCameraPosition(moved));
     } on Object catch (error) {
       // 배율 바로잡기는 덤이다. 지도가 닫혔거나 보이는 범위를 못 읽으면 첫 이동만으로 둔다
       logFailure('지도 배율 바로잡기 실패', error);
     }
+    return moved;
   }
 
   /// 지도가 아직 준비되지 않았을 때 받은 역. 스타일이 다 올라오면 옮긴다
@@ -716,7 +743,6 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   }
 
   Future<void> _fitJapan() async {
-    final padding = MediaQuery.paddingOf(context);
     final size = _mapSize ?? MediaQuery.sizeOf(context);
     // 단독 보기와 같이 가운데·배율을 직접 구한다 (fitCamera)
     final camera = fitCamera(
@@ -728,10 +754,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       height: size.height,
       left: 8,
       right: 8,
-      top: padding.top + 96,
+      // 고정 여백(안전 여백 + 96)은 연도 판·도도부현 범례가 열리면 北海道를 덮었다. 단독 보기처럼 칩 묶음 아래 끝에서 잰다 (14회차)
+      top: _overlayBottom() + 8,
       bottom: widget.sheetHeight + 8,
     );
-    await _moveTo(camera, size);
+    final moved = await _moveTo(camera, size);
+    if (moved != null) _japanCamera = moved;
   }
 
   void _toggle(void Function() change) {
@@ -833,6 +861,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
             unawaited(_addMarkerImages().then((_) => _refreshMap(paint: true)));
           },
         ),
+        const MapTopScrim(),
         SafeArea(
           bottom: false,
           child: Padding(
@@ -851,15 +880,16 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
                 FilterPillRow(
                   left: 0,
                   clip: Clip.none,
+                  // 칩은 짧은 이름(map.chip.*)을 쓴다. 범례 시트는 긴 이름 그대로다 (14회차)
                   pills: [
                     FilterPill(
-                      label: t.onlyRidden,
+                      label: t.chip.ridden,
                       selected: _onlyRidden,
                       elevated: true,
                       onTap: () => _toggle(() => _onlyRidden = !_onlyRidden),
                     ),
                     FilterPill(
-                      label: t.closed,
+                      label: t.chip.closed,
                       selected: showClosed,
                       elevated: true,
                       onTap: () => ref
@@ -867,20 +897,23 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
                           .update(showClosed: !showClosed),
                     ),
                     FilterPill(
-                      label: t.names,
+                      label: t.chip.names,
                       selected: _showNames,
                       elevated: true,
                       onTap: () => _toggle(() => _showNames = !_showNames),
                     ),
                     if (ref.watch(baseTilesProvider) != null)
                       FilterPill(
-                        label: t.heat,
+                        label: t.chip.heat,
                         selected: _heat,
                         elevated: true,
-                        onTap: () => _toggle(() => _heat = !_heat),
+                        onTap: () {
+                          _toggle(() => _heat = !_heat);
+                          if (_heat) _refitJapanAfterLayout();
+                        },
                       ),
                     FilterPill(
-                      label: t.year,
+                      label: t.chip.year,
                       selected: _year != null,
                       elevated: true,
                       onTap: () => _toggleYear(int.parse(ref.read(todayProvider).substring(0, 4))),
@@ -895,7 +928,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
                     elevated: true,
                     onTap: () => ref.read(soloLineIdProvider.notifier).set(null),
                   ),
-                if (_heat && _heatInView) const _HeatLegend(),
+                if (_heat && _heatInView) const MapHeatLegend(),
                 if (_year case final year?)
                   _YearPanel(
                     year: year,
@@ -1002,9 +1035,41 @@ class _MapStyleButton extends StatelessWidget {
   }
 }
 
+/// 지도 위쪽 상태 표시줄 자리를 땅색으로 흐리게 덮는 띠. 시계·배터리 글자가 지도 선·이름 위에서도 읽힌다.
+/// 땅색 토큰을 따르므로 라이트·다크 모두 맞고, 손길은 지도로 그대로 지나간다 (14회차)
+class MapTopScrim extends StatelessWidget {
+  const MapTopScrim({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      height: MediaQuery.paddingOf(context).top + 12,
+      child: IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [tokens.land.withValues(alpha: 0.9), tokens.land.withValues(alpha: 0)],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// 히트맵 범례. 칠하는 단계와 같은 옅기로 그린다.
-class _HeatLegend extends StatelessWidget {
-  const _HeatLegend();
+/// 옅은 단계도 판(paper) 위에서 보이게 칸을 키우고 가는 테를 두른다 (14회차)
+class MapHeatLegend extends StatelessWidget {
+  const MapHeatLegend({super.key});
+
+  /// 한 단계 칸 크기
+  static const swatch = Size(24, 10);
 
   @override
   Widget build(BuildContext context) {
@@ -1020,10 +1085,14 @@ class _HeatLegend extends StatelessWidget {
             children: [
               Text('0%', style: Theme.of(context).textTheme.labelSmall),
               for (final opacity in heatLevels)
-                SizedBox(
-                  width: 20,
-                  height: 8,
-                  child: ColoredBox(color: tokens.lineRidden.withValues(alpha: opacity)),
+                SizedBox.fromSize(
+                  size: swatch,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: tokens.lineRidden.withValues(alpha: opacity),
+                      border: Border.all(color: tokens.hairline, width: 0.5),
+                    ),
+                  ),
                 ),
               Text('50%+', style: Theme.of(context).textTheme.labelSmall),
             ],
