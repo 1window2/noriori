@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/pills.dart';
@@ -21,6 +23,26 @@ Future<void> showMapLegend(BuildContext context, {required bool showClosed, requ
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
       builder: (_) => MapLegend(showClosed: showClosed, heat: heat, year: year, planned: planned),
     );
+
+/// 지도의 범례 단추. 예정 기록이 있는가를 처음부터 지켜본다. 누를 때 한 번 읽으면 통계 탭을 열기 전에는
+/// 아직 값이 없어, 앱을 켜고 처음 누른 범례에 「곧 탈 구간」이 빠졌다(v1.0.4 시뮬레이터 시험 2026-12-21)
+class MapLegendAnchor extends ConsumerWidget {
+  const MapLegendAnchor({super.key, required this.visible, required this.showClosed, required this.heat, this.year});
+
+  final bool visible;
+  final bool showClosed;
+  final bool heat;
+  final int? year;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final planned = ref.watch(plannedSummaryProvider.select((summary) => (summary.value?.rides ?? 0) > 0));
+    return MapLegendButton(
+      visible: visible,
+      onPressed: () => showMapLegend(context, showClosed: showClosed, heat: heat, year: year, planned: planned),
+    );
+  }
+}
 
 /// 왼쪽 아래 범례 단추. 44dp 누름 자리 가운데 32dp 둥근 판에 세 줄(녹색·파랑·회색) 아이콘이다. 글자가 없어 언어와 상관없다.
 class MapLegendButton extends StatelessWidget {

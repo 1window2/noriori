@@ -251,6 +251,7 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
                 ),
               if (state.isLap) LapCounter(laps: state.laps, onChanged: controller.setLaps),
               SummaryActions(
+                actionSpacing: 4,
                 summary: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -282,7 +283,7 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
                       ),
                     ),
                   if (from != null)
-                    TextButton(onPressed: controller.clearPicks, child: Text(t.cancel)),
+                    TextButton(style: SummaryActions.compactText, onPressed: controller.clearPicks, child: Text(t.cancel)),
                   FilledButton(
                     onPressed: !ready || writing
                         ? null

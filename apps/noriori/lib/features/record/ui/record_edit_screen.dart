@@ -861,8 +861,12 @@ class _RouteCard extends ConsumerWidget {
           RailTone.other => tokens.lineRiddenOther,
           null => null,
         };
-    final fromName = first?.fromLabel ?? '';
-    final toName = last?.toLabel ?? '';
+    // 두 끝 역은 지금 언어의 그날 이름이다. 읽는 동안과 노선을 찾지 못한 기록은 저장된 이름표다
+    final ends = first == null || last == null || unknown
+        ? null
+        : ref.watch(draftEndNamesProvider(draftEndsKey(raw, first, last))).value;
+    final fromName = ends?.from ?? first?.fromLabel ?? '';
+    final toName = ends?.to ?? last?.toLabel ?? '';
     final fromSpoken = draft.fromAlighted ? t.record.boarded(name: fromName) : t.record.passedAt(name: fromName);
     final toSpoken = draft.toAlighted ? t.record.gotOff(name: toName) : t.record.passedAt(name: toName);
     final lock = !editable ? (stored.serviceId != null ? t.editRide.serviceLocked : t.editRide.multiLineLocked) : null;

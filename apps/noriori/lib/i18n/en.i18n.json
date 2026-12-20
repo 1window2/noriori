@@ -1070,7 +1070,10 @@
     "bannerBody": "Keep if ridden; edit or delete if not",
     "keep": "Keep",
     "tripKm": "$ridden km (+$planned km planned)",
-    "summary": "Upcoming: $n · $km km",
+    "summary": {
+      "one": "Upcoming: $n ride · $km km",
+      "other": "Upcoming: $n rides · $km km"
+    },
     "exportSkipped": "$n planned excluded",
     "section": "Rides",
     "ridden": "Ridden",

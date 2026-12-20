@@ -2539,8 +2539,10 @@ class Translations$planned$ko {
 	/// ko: '$ridden km (+예정 $planned km)'
 	String tripKm({required Object ridden, required Object planned}) => '${ridden} km (+예정 ${planned} km)';
 
-	/// ko: '곧 탈 구간 $n건 · $km km'
-	String summary({required Object n, required Object km}) => '곧 탈 구간 ${n}건 · ${km} km';
+	/// ko: '(other) {곧 탈 구간 $n건 · $km km}'
+	String summary({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '곧 탈 구간 ${n}건 · ${km} km',
+	);
 
 	/// ko: '예정 $n건 제외'
 	String exportSkipped({required Object n}) => '예정 ${n}건 제외';
@@ -3954,7 +3956,7 @@ extension on Translations {
 			'planned.bannerBody' => '탔으면 그대로 두기, 못 탔으면 수정·삭제',
 			'planned.keep' => '그대로 두기',
 			'planned.tripKm' => ({required Object ridden, required Object planned}) => '${ridden} km (+예정 ${planned} km)',
-			'planned.summary' => ({required Object n, required Object km}) => '곧 탈 구간 ${n}건 · ${km} km',
+			'planned.summary' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '곧 탈 구간 ${n}건 · ${km} km', ), 
 			'planned.exportSkipped' => ({required Object n}) => '예정 ${n}건 제외',
 			'planned.section' => '탑승',
 			'planned.ridden' => '탄 기록',

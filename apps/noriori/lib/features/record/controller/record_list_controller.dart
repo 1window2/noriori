@@ -72,6 +72,36 @@ final draftStopsProvider = FutureProvider.autoDispose.family<Map<String, String>
   return ref.watch(packReaderProvider).nodeNames(inside, date: day);
 });
 
+/// 고치는 중인 기록의 한 끝: 그 끝 구간의 노선·계통과 역.
+typedef DraftEnd = ({String lineId, String routeId, String node});
+
+/// 고치는 중인 기록의 두 끝(첫 구간의 출발, 끝 구간의 도착). 글만 담아 같은 값이면 같은 열쇠다.
+typedef DraftEndsKey = ({String? dateInput, DraftEnd from, DraftEnd to});
+
+/// [first]의 출발과 [last]의 도착을 열쇠로 적는다.
+DraftEndsKey draftEndsKey(String? dateInput, RideLeg first, RideLeg last) => (
+      dateInput: dateInput,
+      from: (lineId: first.lineId.value, routeId: first.routeId.value, node: first.fromNode.value),
+      to: (lineId: last.lineId.value, routeId: last.routeId.value, node: last.toNode.value),
+    );
+
+/// 고치는 중인 기록의 두 끝 역의 지금 언어·그날 이름. 기록 수정의 구간 카드가 쓴다.
+/// 저장된 이름표(`fromLabel`·`toLabel`)는 적을 때의 언어라, 언어를 바꾸면 카드만 옛 언어로 남았다(v1.0.4 시뮬레이터 시험 2026-12-21).
+/// 이름이 없는 역(판이 ID를 그대로 돌려준 것)은 null이라 저장된 이름표를 쓰게 둔다.
+final draftEndNamesProvider = FutureProvider.autoDispose.family<({String? from, String? to}), DraftEndsKey>((ref, key) async {
+  final network = ref.watch(networkProvider);
+  final raw = key.dateInput;
+  final day = raw == null ? null : normalizeRideDate(DateSpan.parse(raw), floor: network.floorDate)?.lo;
+  final reader = ref.watch(packReaderProvider);
+  Future<String?> name(DraftEnd end) async {
+    final picked = (await reader.nodeNames([end.node], lineId: end.lineId, routeId: end.routeId, date: day))[end.node];
+    return picked == null || picked == end.node ? null : picked;
+  }
+
+  final (from, to) = await (name(key.from), name(key.to)).wait;
+  return (from: from, to: to);
+});
+
 /// 위치 미확인 표식의 양 끝 역 이름과 그 구간을 지난 기록 수 (DESIGN §7.3).
 final markerFactsProvider = FutureProvider.autoDispose.family<(Map<String, String>, int), MapMarker>((ref, marker) async {
   final names = await ref.watch(packReaderProvider).nodeNames([marker.anchorNode, marker.toNode]);

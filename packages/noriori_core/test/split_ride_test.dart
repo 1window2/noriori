@@ -4,8 +4,8 @@ import 'package:test/test.dart';
 import 'ride_cut_test.dart' show attr, leg, ongoing, relocated, ride, sample, stop, unit;
 
 /// 두 노선이 같은 역의 다른 노드에서 이어진다: A 노선 a1-a2-s1, B 노선 s2-b1. s1·s2는 한 역(長崎 住吉 꼴).
-/// [a2Stops]가 거짓이면 a2는 2021년에 여는 역이다(그 전 날짜의 기록에서는 지나기만 한다).
-Network onward({bool a2Stops = true}) {
+/// [a2Stops]가 거짓이면 a2는 2021년에 여는 역이다(그 전 날짜의 기록에서는 지나기만 한다). [a2Closed]면 1990년에 없어진 역이다.
+Network onward({bool a2Stops = true, bool a2Closed = false}) {
   const edges = {'e1': ('a1', 'a2', 21, 'A'), 'e2': ('a2', 's1', 22, 'A'), 'e3': ('s2', 'b1', 23, 'B')};
   return Network(
     NetworkData(
@@ -24,7 +24,16 @@ Network onward({bool a2Stops = true}) {
       ],
       stops: [
         stop('ra', 1, 'a1'),
-        if (a2Stops)
+        if (a2Closed)
+          const NetStop(
+            routeId: 'ra',
+            seq: 2,
+            node: 'a2',
+            kmCum: 2,
+            isStop: true,
+            period: NetPeriod.fromRow(fromLo: '1950-01-01', fromHi: '1950-01-01', toLo: '1990-03-31', toHi: '1990-03-31'),
+          )
+        else if (a2Stops)
           stop('ra', 2, 'a2')
         else
           const NetStop(
@@ -101,6 +110,24 @@ void main() {
       final again = found.stops.singleWhere((s) => s.node == 'x');
       expect((again.index, again.occurrence), (3, 2));
       expect([for (final s in found.stops) s.occurrence], [1, 1, 2, 2, 2]);
+    });
+
+    // 2026년 小田急 기록의 나누기에 오래전 없어진 옛 南新宿가 나왔다 (v1.0.4 시뮬레이터 시험 2026-12-21)
+    test('날짜를 아는 기록은 그날 없던 역(없어진 역·아직 열지 않은 역)을 후보로 내놓지 않고, 날짜 모름은 다 보인다', () {
+      List<String> nodes(Network net, String? date) =>
+          [for (final s in splittableStops(ride([leg(0, 'ra', 'A', 'a1', 's1')], date: date), net).stops) s.node];
+      final closed = onward(a2Closed: true);
+      expect(nodes(closed, '2026-12-01'), isEmpty);
+      expect(nodes(closed, '1980-05-01'), ['a2']);
+      expect(nodes(closed, null), ['a2']);
+      // 달만 아는 날짜가 폐지일을 걸치면 그날 있었을 수 있다
+      expect(nodes(closed, '1990-03-XX'), ['a2']);
+      final opening = onward(a2Stops: false);
+      expect(nodes(opening, '2020-01-02'), isEmpty);
+      expect(nodes(opening, '2022-01-02'), ['a2']);
+      // 그날 없는 노선 경계는 숨은 노드처럼 센다
+      final boundary = splittableStops(ride([leg(0, 'ra', 'A', 'a1', 'a2'), leg(1, 'ra', 'A', 'a2', 's1')], date: '2026-12-01'), closed);
+      expect(boundary.stops, isEmpty);
     });
 
     test('한 방향 정차역은 끊을 수 없는 까닭이 붙는다', () {

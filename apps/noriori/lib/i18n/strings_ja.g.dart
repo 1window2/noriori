@@ -1191,7 +1191,9 @@ class _Translations$planned$ja implements Translations$planned$ko {
 	@override String get bannerBody => '乗ったらそのまま、乗れなかったら修正・削除';
 	@override String get keep => 'そのまま';
 	@override String tripKm({required Object ridden, required Object planned}) => '${ridden} km（+予定 ${planned} km）';
-	@override String summary({required Object n, required Object km}) => '乗車予定 ${n}件 · ${km} km';
+	@override String summary({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '乗車予定 ${n}件 · ${km} km',
+	);
 	@override String exportSkipped({required Object n}) => '予定 ${n}件を除外';
 	@override String get section => '乗車';
 	@override String get ridden => '乗車済み';
@@ -2381,7 +2383,7 @@ extension on TranslationsJa {
 			'planned.bannerBody' => '乗ったらそのまま、乗れなかったら修正・削除',
 			'planned.keep' => 'そのまま',
 			'planned.tripKm' => ({required Object ridden, required Object planned}) => '${ridden} km（+予定 ${planned} km）',
-			'planned.summary' => ({required Object n, required Object km}) => '乗車予定 ${n}件 · ${km} km',
+			'planned.summary' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '乗車予定 ${n}件 · ${km} km', ), 
 			'planned.exportSkipped' => ({required Object n}) => '予定 ${n}件を除外',
 			'planned.section' => '乗車',
 			'planned.ridden' => '乗車済み',

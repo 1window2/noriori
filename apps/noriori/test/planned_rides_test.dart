@@ -13,6 +13,7 @@ import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/theme/tokens.dart';
 import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/map/map_style.dart';
+import 'package:noriori/features/map/ui/map_legend_sheet.dart';
 import 'package:noriori/features/record/controller/record_session_controller.dart';
 import 'package:noriori/features/record/controller/ride_filter.dart';
 import 'package:noriori/features/record/controller/trip_controller.dart';
@@ -466,6 +467,30 @@ void main() {
       await tester.pump();
       expect(find.byType(NoWidowText), findsNothing);
     });
+  });
+
+  test('통계의 예정 한 줄: 영어는 건수의 단·복수를 가린다', () {
+    expect(AppLocale.en.buildSync().planned.summary(n: 1, km: '12.3'), 'Upcoming: 1 ride · 12.3 km');
+    expect(AppLocale.en.buildSync().planned.summary(n: 3, km: '45.6'), 'Upcoming: 3 rides · 45.6 km');
+    expect(AppLocale.ko.buildSync().planned.summary(n: 3, km: '45.6'), '곧 탈 구간 3건 · 45.6 km');
+    expect(AppLocale.ja.buildSync().planned.summary(n: 1, km: '12.3'), '乗車予定 1件 · 12.3 km');
+  });
+
+  group('지도 범례', () {
+    // 앱을 켜고 통계 탭을 열기 전에 처음 누른 범례에도 「곧 탈 구간」이 있어야 한다. 누를 때 한 번 읽으면 아직 값이 없었다
+    for (final (rides, shown) in [(2, true), (0, false)]) {
+      testWidgets('예정 기록 $rides건이면 첫 누름부터 「곧 탈 구간」이 ${shown ? '있다' : '없다'}', (tester) async {
+        await _pump(
+          tester,
+          const Align(alignment: Alignment.bottomLeft, child: MapLegendAnchor(visible: true, showClosed: false, heat: false)),
+          overrides: [plannedSummaryProvider.overrideWith((ref) => Stream.value((rides: rides, km10: 123)))],
+        );
+        await tester.tap(find.byType(MapLegendButton));
+        await tester.pumpAndSettle();
+        expect(find.byType(MapLegend), findsOneWidget);
+        expect(find.text(AppLocale.ko.buildSync().planned.legend), shown ? findsOneWidget : findsNothing);
+      });
+    }
   });
 
   group('지도 스타일', () {

@@ -1077,15 +1077,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         Positioned(
           left: 0,
           bottom: widget.sheetHeight + 42,
-          child: MapLegendButton(
+          child: MapLegendAnchor(
             visible: legendButtonVisible(sheetHeight: widget.sheetHeight, mapHeight: constraints.maxHeight),
-            onPressed: () => showMapLegend(
-              context,
-              showClosed: showClosed,
-              heat: _heat,
-              year: _year,
-              planned: (ref.read(plannedSummaryProvider).value?.rides ?? 0) > 0,
-            ),
+            showClosed: showClosed,
+            heat: _heat,
+            year: _year,
           ),
         ),
         // 시트가 스스로 높이를 정한다. 끌어 올리면 지도를 덮는다

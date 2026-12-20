@@ -114,4 +114,14 @@ void main() {
     expect((await queries.watchUnitHits(carryover: true, today: '2100-01-01').first).keys, {1, 2});
     expect(await queries.watchRiddenEdges(today: '2100-01-01', excludeRideId: const RideId('none')).first, {1, 2});
   });
+
+  // 구간만 빼고 역은 남기면, 기록 수정에서 고르기를 지워도 고치는 기록의 역이 「탄 역」으로 남았다 (v1.0.4 시뮬레이터 시험 2026-12-21)
+  test('고치는 기록을 뺀 탄 역과 승하차한 역', () async {
+    await store.apply(Change(before: const [], after: [_ride('edit', 'a', 'c'), _ride('other', 'b', 'c')]));
+    expect(await queries.watchRiddenNodes(today: '2100-01-01').first, {'a', 'b', 'c'});
+    expect(await queries.watchAlightedNodes(today: '2100-01-01').first, {'a', 'b', 'c'});
+    expect(await queries.watchRiddenNodes(today: '2100-01-01', excludeRideId: const RideId('edit')).first, {'b', 'c'});
+    expect(await queries.watchAlightedNodes(today: '2100-01-01', excludeRideId: const RideId('edit')).first, {'b', 'c'});
+    expect(await queries.watchRiddenNodes(today: '2100-01-01', excludeRideId: const RideId('none')).first, {'a', 'b', 'c'});
+  });
 }

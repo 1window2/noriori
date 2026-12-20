@@ -1035,7 +1035,9 @@
     "bannerBody": "乗ったらそのまま、乗れなかったら修正・削除",
     "keep": "そのまま",
     "tripKm": "$ridden km（+予定 $planned km）",
-    "summary": "乗車予定 $n件 · $km km",
+    "summary": {
+      "other": "乗車予定 $n件 · $km km"
+    },
     "exportSkipped": "予定 $n件を除外",
     "section": "乗車",
     "ridden": "乗車済み",

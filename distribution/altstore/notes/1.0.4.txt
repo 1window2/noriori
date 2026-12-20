@@ -1,0 +1,29 @@
+Edit where a ride starts and ends, split one ride into several, and log rides you have yet to take.
+
+NEW
+
+Edit Rides
+• Change the departure and arrival stations of a saved ride
+• Swap the departure and arrival stations with one tap, when logging or editing a ride
+• Pick the through service again for an existing ride
+• Clearer station picker in the ride editor
+
+Split Ride
+• Split one ride into several at any station along the route
+• Notes, train and other details are copied to every new ride
+
+Upcoming Rides
+• Log a ride up to 1 year ahead
+• Upcoming sections show as dashed lines on the map, with their own upcoming ticket
+• Upcoming rides are shown separately in the ride list, trips and stats, and stay out of completion rates
+• From 0:00 JST on the day of travel they count as ridden, and past plans ask you to keep, edit or delete them
+
+IMPROVED
+
+Map
+• Clearer contrast for neighbouring countries' land in Light and Dark themes
+
+Data Edition 2026-12-21
+• 45 open questions about past lines and stations resolved
+• 109 km of current track realigned to the GSI railway centre lines
+• 105 km of closed-line track redrawn more accurately

@@ -324,10 +324,10 @@ void main() {
       }
 
       expect((AppTokens.light.linePlannedJr, AppTokens.light.linePlanned), (const Color(0xFF4C9C6C), const Color(0xFF6A88E0)));
-      expect((AppTokens.dark.linePlannedJr, AppTokens.dark.linePlanned), (const Color(0xFF2B7F4C), const Color(0xFF3069C8)));
+      expect((AppTokens.dark.linePlannedJr, AppTokens.dark.linePlanned), (const Color(0xFF308E55), const Color(0xFF3A7AF0)));
       for (final tokens in [AppTokens.light, AppTokens.dark]) {
         for (final (planned, ridden) in [(tokens.linePlannedJr, tokens.lineRiddenJr), (tokens.linePlanned, tokens.lineRiddenOther)]) {
-          // 땅 위에서 보이고(라이트 2.9, 다크 3.4 이상), 탄 선보다는 덜 진하다
+          // 땅 위에서 보이고(라이트 2.9, 다크 4.3 이상), 탄 선보다는 덜 진하다
           expect(contrast(planned, tokens.land), greaterThanOrEqualTo(2.8));
           expect(contrast(planned, tokens.land), lessThan(contrast(ridden, tokens.land)));
           // 탄 선과 구별된다(ΔE 20 이상). 같은 갈래라 아주 멀지는 않다

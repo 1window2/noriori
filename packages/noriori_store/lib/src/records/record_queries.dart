@@ -402,8 +402,10 @@ final class RecordQueries {
   }
 
   /// 지나간 역. 지도와 통계가 묶음으로 세어 쓴다.
-  Stream<Set<String>> watchRiddenNodes({required String today}) {
-    final ridden = _riddenClause('ride_id', today: today);
+  ///
+  /// [excludeRideId]를 주면 그 기록을 뺀다. 기록 수정의 역 선택기가 고치는 기록의 역을 「탄 역」으로 세지 않게 한다.
+  Stream<Set<String>> watchRiddenNodes({required String today, RideId? excludeRideId}) {
+    final ridden = _riddenClause('ride_id', today: today, exclude: _excluded(excludeRideId, const []));
     return _db.customSelect(
       'SELECT DISTINCT node FROM ride_node WHERE ${ridden.sql}',
       variables: ridden.vars,
@@ -423,9 +425,9 @@ final class RecordQueries {
     ).watch().map((rows) => {for (final row in rows) row.read<String>('node'): row.readNullable<String>('hi')});
   }
 
-  /// 승하차한 역. 지도의 꽉 찬 원이다 (DESIGN §5.3).
-  Stream<Set<String>> watchAlightedNodes({required String today}) {
-    final ridden = _riddenClause('ride_id', today: today);
+  /// 승하차한 역. 지도의 꽉 찬 원이다 (DESIGN §5.3). [excludeRideId]는 [watchRiddenNodes]와 같다.
+  Stream<Set<String>> watchAlightedNodes({required String today, RideId? excludeRideId}) {
+    final ridden = _riddenClause('ride_id', today: today, exclude: _excluded(excludeRideId, const []));
     return _db.customSelect(
       "SELECT DISTINCT node FROM ride_node WHERE role = 'alighted' AND ${ridden.sql}",
       variables: ridden.vars,

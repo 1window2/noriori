@@ -420,6 +420,11 @@ final alightedNodesProvider = StreamProvider<Set<String>>(
   (ref) => ref.watch(recordQueriesProvider).watchAlightedNodes(today: ref.watch(todayProvider)),
 );
 
+/// 그 기록을 뺀 승하차한 역. 기록 수정의 역 선택기가 쓴다.
+final alightedNodesExcludingProvider = StreamProvider.autoDispose.family<Set<String>, RideId>(
+  (ref, ride) => ref.watch(recordQueriesProvider).watchAlightedNodes(today: ref.watch(todayProvider), excludeRideId: ride),
+);
+
 /// 도도부현별 완주율. 통계, 수집, 히트맵이 같은 값을 본다.
 final prefScoresProvider = Provider.family<Map<int, Score>, ScoreBasis>(
   (ref, basis) => prefScores(
@@ -432,11 +437,29 @@ final prefScoresProvider = Provider.family<Map<int, Score>, ScoreBasis>(
 );
 
 /// 지도 점의 상태. 판정은 core 하나다. 갈래를 고른 방문(`visit.tone`)은 환승역의 그 반쪽만 칠한다.
-final stationMarksProvider = Provider<StationMarks>((ref) {
+final stationMarksProvider = Provider<StationMarks>(
+  (ref) => _stationMarks(
+    ref,
+    alighted: ref.watch(alightedNodesProvider).value,
+    ridden: ref.watch(riddenNodesProvider).value,
+  ),
+);
+
+/// 그 기록을 뺀 역 표시. 기록 수정의 역 선택기가 고치는 기록의 역을 「탄 역」으로 칠하지 않는다
+/// (구간만 빼고 역은 남아, 고르기를 지워도 그 기록의 역이 탄 역으로 보이던 것, v1.0.4 시뮬레이터 시험 2026-12-21)
+final stationMarksExcludingProvider = Provider.autoDispose.family<StationMarks, RideId>(
+  (ref, ride) => _stationMarks(
+    ref,
+    alighted: ref.watch(alightedNodesExcludingProvider(ride)).value,
+    ridden: ref.watch(riddenNodesExcludingProvider(ride)).value,
+  ),
+);
+
+StationMarks _stationMarks(Ref ref, {required Set<String>? alighted, required Set<String>? ridden}) {
   final visits = ref.watch(visitsProvider).value ?? const <VisitSummary>[];
   return stationMarks(
     ref.watch(networkProvider),
-    alighted: ref.watch(alightedNodesProvider).value ?? const {},
+    alighted: alighted ?? const {},
     visited: [
       for (final visit in visits)
         if (visit.tone == null) visit.node,
@@ -445,9 +468,9 @@ final stationMarksProvider = Provider<StationMarks>((ref) {
       for (final visit in visits)
         if (visit.tone case final tone?) (visit.node, tone),
     ],
-    ridden: ref.watch(riddenNodesProvider).value ?? const {},
+    ridden: ridden ?? const {},
   );
-});
+}
 
 /// 승강장 노드 → 환승역. 판 하나에서 바뀌지 않아 한 번만 읽는다. 지도 점의 칠(통합 노드 `sh`)과
 /// 환승역 방문 토글이 쓴다 (DESIGN §7.5)
@@ -529,6 +552,15 @@ final riddenNodesProvider = StreamProvider<Set<String>>((ref) {
   return ref
       .watch(recordQueriesProvider)
       .watchRiddenNodes(today: ref.watch(todayProvider))
+      .map((nodes) => nodes.where(public.contains).toSet());
+});
+
+/// 그 기록을 뺀 지나간 역. 기록 수정의 역 선택기가 쓴다.
+final riddenNodesExcludingProvider = StreamProvider.autoDispose.family<Set<String>, RideId>((ref, ride) {
+  final public = ref.watch(networkProvider).data.publicNodes;
+  return ref
+      .watch(recordQueriesProvider)
+      .watchRiddenNodes(today: ref.watch(todayProvider), excludeRideId: ride)
       .map((nodes) => nodes.where(public.contains).toSet());
 });
 

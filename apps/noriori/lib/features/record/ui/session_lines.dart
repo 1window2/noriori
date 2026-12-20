@@ -412,7 +412,10 @@ class _StopTile extends ConsumerWidget {
     final row = line.row;
     final picked = state.isPicked(row.seq);
     final end = row.seq == state.from?.seq || row.seq == state.to?.seq;
-    final mark = ref.watch(stationMarksProvider).of(ref.watch(networkProvider), row.node);
+    // 기록 수정이면 고치는 기록의 역은 탄 역으로 칠하지 않는다. 구간(riddenEdgesExcludingProvider)과 같은 기준이다
+    final editing = state.editingRideId;
+    final marks = editing == null ? ref.watch(stationMarksProvider) : ref.watch(stationMarksExcludingProvider(editing));
+    final mark = marks.of(ref.watch(networkProvider), row.node);
     // 보이기만 하는 행(그날 끝이 아닌 신호장·승하차 불가 역)은 고를 수 없어도 흐리게 그리지 않는다
     final tier3 = !row.selectable && !row.viewOnly;
     // 임시 운행만 있는 계통: 운행일이 아닌 날의 역은 영업 역과 같은 크기의 흐린 원·흐린 이름이다(폐역의 작은 원·「~해」와 다르다).

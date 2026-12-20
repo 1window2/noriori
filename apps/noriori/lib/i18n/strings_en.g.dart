@@ -1226,7 +1226,10 @@ class _Translations$planned$en implements Translations$planned$ko {
 	@override String get bannerBody => 'Keep if ridden; edit or delete if not';
 	@override String get keep => 'Keep';
 	@override String tripKm({required Object ridden, required Object planned}) => '${ridden} km (+${planned} km planned)';
-	@override String summary({required Object n, required Object km}) => 'Upcoming: ${n} · ${km} km';
+	@override String summary({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Upcoming: ${n} ride · ${km} km',
+		other: 'Upcoming: ${n} rides · ${km} km',
+	);
 	@override String exportSkipped({required Object n}) => '${n} planned excluded';
 	@override String get section => 'Rides';
 	@override String get ridden => 'Ridden';
@@ -2416,7 +2419,7 @@ extension on TranslationsEn {
 			'planned.bannerBody' => 'Keep if ridden; edit or delete if not',
 			'planned.keep' => 'Keep',
 			'planned.tripKm' => ({required Object ridden, required Object planned}) => '${ridden} km (+${planned} km planned)',
-			'planned.summary' => ({required Object n, required Object km}) => 'Upcoming: ${n} · ${km} km',
+			'planned.summary' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Upcoming: ${n} ride · ${km} km', other: 'Upcoming: ${n} rides · ${km} km', ), 
 			'planned.exportSkipped' => ({required Object n}) => '${n} planned excluded',
 			'planned.section' => 'Rides',
 			'planned.ridden' => 'Ridden',

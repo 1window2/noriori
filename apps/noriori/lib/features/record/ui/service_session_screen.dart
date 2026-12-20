@@ -155,10 +155,10 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
     final ways = state.ways;
     final summary = state.summary;
     final stops = state.stops;
-    final marks = ref.watch(stationMarksProvider);
     final network = ref.watch(networkProvider);
-    // 기록 수정이면 고치는 기록은 이미 탄 칸으로 칠하지 않는다
+    // 기록 수정이면 고치는 기록은 이미 탄 칸·탄 역으로 칠하지 않는다
     final editing = widget.edit?.editingRideId;
+    final marks = editing == null ? ref.watch(stationMarksProvider) : ref.watch(stationMarksExcludingProvider(editing));
     final ridden = (editing == null ? ref.watch(riddenEdgesProvider) : ref.watch(riddenEdgesExcludingProvider(editing))).value ?? const <int>{};
     // 이미 탄 칸: 그 칸이 지나는 구간을 모두 탔다. 줄기 칸의 칠하기는 역 선택기와 같은 차례다 (DESIGN §8.0.1)
     bool riddenGap(int gap) {
@@ -271,6 +271,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
                         style: text.bodySmall,
                       ),
                     SummaryActions(
+                      actionSpacing: 4,
                       summary: Text(
                             switch ((state.from, state.to, state.meters)) {
                               (null, _, _) => session.pickFrom,
@@ -289,7 +290,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
                           ),
                       actions: [
                         if (state.from != null)
-                          TextButton(onPressed: controller.clear, child: Text(session.cancel)),
+                          TextButton(style: SummaryActions.compactText, onPressed: controller.clear, child: Text(session.cancel)),
                         FilledButton(
                           onPressed: state.legs == null || writing
                               ? null

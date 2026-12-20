@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -81,7 +83,7 @@ Ride _ride(List<RideLeg> legs, {String id = 'r1', String? date = '2020-05-XX', S
       serviceId: service,
     );
 
-Widget _app(Ride ride, {AppLocale locale = AppLocale.ko, double scale = 1}) {
+Widget _app(Ride ride, {AppLocale locale = AppLocale.ko, double scale = 1, Future<({String? from, String? to})> Function(DraftEndsKey key)? ends}) {
   final router = GoRouter(
     initialLocation: '/edit',
     routes: [
@@ -100,6 +102,7 @@ Widget _app(Ride ride, {AppLocale locale = AppLocale.ko, double scale = 1}) {
       rideProvider(ride.rideId.value).overrideWith((ref) async => ride),
       // 지나는 역 이름은 판에서 읽는다. 판이 없는 시험이라 비운다
       draftStopsProvider.overrideWith((ref, key) async => const <String, String>{}),
+      if (ends != null) draftEndNamesProvider.overrideWith((ref, key) => ends(key)),
     ],
     child: TranslationProvider(
       child: MediaQuery(
@@ -192,6 +195,45 @@ void main() {
     });
   });
 
+  // 구간만 빼고 역은 남기면, 기록 수정에서 고르기를 지워도 고치는 기록의 역이 「탄 역」으로 남았다 (v1.0.4 시뮬레이터 시험 2026-12-21)
+  test('기록 수정의 역 표시는 고치는 기록을 빼고, 다른 기록의 역은 그대로 칠한다', () async {
+    final network = _network();
+    final dir = Directory.systemTemp.createTempSync('edit-marks');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    final db = UserDb(openDirect(File('${dir.path}/user.sqlite')));
+    addTearDown(db.close);
+    final store = RecordStore(db, interpreter: RideInterpreter(network), now: () => 1000);
+    await store.apply(
+      Change(before: const [], after: [_ride([_leg(0, 'l', 'o', 'a', 'c')], id: 'edit', date: '2020-05-01'), _ride([_leg(0, 'l', 'o', 'd', 'e')], id: 'other', date: '2020-05-01')]),
+    );
+    final container = ProviderContainer(
+      overrides: [
+        networkProvider.overrideWithValue(network),
+        todayProvider.overrideWithValue('2026-12-19'),
+        recordQueriesProvider.overrideWithValue(RecordQueries(db)),
+      ],
+    );
+    addTearDown(container.dispose);
+    const edit = RideId('edit');
+    final subs = [
+      container.listen(stationMarksProvider, (_, _) {}),
+      container.listen(stationMarksExcludingProvider(edit), (_, _) {}),
+    ];
+    addTearDown(() => [for (final sub in subs) sub.close()]);
+    await container.read(riddenNodesProvider.future);
+    await container.read(alightedNodesProvider.future);
+    await container.read(riddenNodesExcludingProvider(edit).future);
+    await container.read(alightedNodesExcludingProvider(edit).future);
+    await container.read(visitsProvider.future);
+    // 이 작은 선로망은 역 묶음이 없어 노드 단위로 본다
+    final all = container.read(stationMarksProvider);
+    final editing = container.read(stationMarksExcludingProvider(edit));
+    expect(all.steppedNodes, {'a', 'c', 'd', 'e'});
+    expect(all.passedNodes, {'b'});
+    expect(editing.steppedNodes, {'d', 'e'});
+    expect(editing.passedNodes, isEmpty);
+  });
+
   testWidgets('구간 카드는 목록 한 줄과 같은 꼴이고, 누를 수 있으면 오른쪽 화살표가 있다', (tester) async {
     tester.view.physicalSize = const Size(390, 1600);
     tester.view.devicePixelRatio = 1;
@@ -209,6 +251,31 @@ void main() {
     await tester.tap(find.text(t.editRide.fromAlighted));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel(RegExp('가 통과, 나 하차')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  // 저장된 이름표는 적을 때의 언어다. 영어로 바꾸면 카드만 「시나가와 → 이케부쿠로」로 남았다 (v1.0.4 시뮬레이터 시험 2026-12-21)
+  testWidgets('구간 카드의 두 끝 역은 지금 언어의 그날 이름이고, 이름이 없으면 저장된 이름표다', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    LocaleSettings.setLocaleSync(AppLocale.en);
+    addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+    final asked = <DraftEndsKey>[];
+    final ride = _ride([_leg(0, 'l', 'o', 'a', 'c', fromLabel: '시나가와', toLabel: '이케부쿠로')], date: '2020-05-01');
+    await tester.pumpWidget(
+      _app(ride, locale: AppLocale.en, ends: (key) async {
+        asked.add(key);
+        return (from: 'Shinagawa', to: null);
+      }),
+    );
+    await tester.pumpAndSettle();
+    expect(asked.map((key) => (key.dateInput, key.from.node, key.from.routeId, key.to.node, key.to.lineId)).toSet(), {('2020-05-01', 'a', 'o', 'c', 'l')});
+    expect(find.textContaining('Shinagawa'), findsOneWidget);
+    expect(find.textContaining('시나가와'), findsNothing);
+    // 이름이 없는 끝은 저장된 이름표 그대로다
+    expect(find.textContaining('이케부쿠로'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('Shinagawa')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

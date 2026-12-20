@@ -1,0 +1,10 @@
+The first release. Record every stretch of Japanese railway you have ridden, from 1950 to today, on an offline map and line diagrams.
+
+NEW
+• Every passenger line in Japan open on or after 1 January 1950, including closed lines
+• Completion by line, operator, prefecture and year
+• Offline map and line diagrams in light and dark
+• Recent searches, with undo when you clear them
+• Signed data pack updates from Settings
+
+Data edition 2026-12-18

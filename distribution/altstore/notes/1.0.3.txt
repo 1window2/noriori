@@ -1,0 +1,26 @@
+A new app icon, a faster ride list, and quicker visit tracking at transfer stations.
+
+NEW
+
+Ride List
+• Search rides by line, station or the stations passed through
+• Filter by JR or non-JR and by source, and sort by date, distance, or when added or edited
+• Open the rides for a line or station straight from its detail sheet
+• Delete with a trash button: undo for 5 seconds, kept for 30 days
+
+Transfer Station Visits
+• Mark JR and non-JR visits with 2 toggles, without closing the sheet
+• Split station markers on the map show each side's visits
+
+New App Icon
+• A flat JNR 103 series 1500 train in the old Chikuhi Line colours
+
+IMPROVED
+• Neighbouring land is drawn in a soft tone, clearly set apart from Japan, in every map style and theme
+• Zoom and pan limits keep Japan on screen
+• Non-JR is now labelled the same way everywhere
+
+FIXED
+• Fixed the iOS map camera stopping short after "Show on map" from search
+
+Data edition 2026-12-20

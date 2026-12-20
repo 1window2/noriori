@@ -1035,7 +1035,9 @@
     "bannerBody": "탔으면 그대로 두기, 못 탔으면 수정·삭제",
     "keep": "그대로 두기",
     "tripKm": "$ridden km (+예정 $planned km)",
-    "summary": "곧 탈 구간 $n건 · $km km",
+    "summary": {
+      "other": "곧 탈 구간 $n건 · $km km"
+    },
     "exportSkipped": "예정 $n건 제외",
     "section": "탑승",
     "ridden": "탄 기록",
