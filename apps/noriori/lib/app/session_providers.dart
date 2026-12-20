@@ -311,6 +311,29 @@ final unitHitsProvider = StreamProvider<Map<int, String?>>(
   (ref) => ref.watch(recordQueriesProvider).watchUnitHits(carryover: ref.watch(carryoverProvider)),
 );
 
+/// 그 기록을 뺀 탄 구간. 기록 수정의 역 선택기가 고치는 기록을 「이미 탄 구간」으로 칠하지 않는다.
+final riddenEdgesExcludingProvider = StreamProvider.autoDispose.family<Set<int>, RideId>(
+  (ref, ride) => ref.watch(recordQueriesProvider).watchRiddenEdgesExcluding(ride),
+);
+
+/// 그 기록을 뺀 탄 단위. 기록 수정의 미리 보기는 고치는 기록을 새 구간으로 바꿔 넣은 값을 센다.
+final unitHitsExcludingProvider = StreamProvider.autoDispose.family<Map<int, String?>, RideId>(
+  (ref, ride) => ref.watch(recordQueriesProvider).watchUnitHitsExcluding(ride, carryover: ref.watch(carryoverProvider)),
+);
+
+/// 그 기록을 뺀 현행 완주표. 기록 수정의 역 선택기 머리가 쓴다.
+final scoreTableExcludingProvider = Provider.autoDispose.family<AsyncValue<ScoreTable>, RideId>(
+  (ref, ride) => ref.watch(unitHitsExcludingProvider(ride)).whenData(
+        (hits) => scoreTable(
+          ref.watch(networkProvider),
+          hits: hits,
+          basis: const BasisCurrent(),
+          carryover: ref.watch(carryoverProvider),
+          today: ref.watch(todayProvider),
+        ),
+      ),
+);
+
 /// 역 방문 목록.
 final visitsProvider = StreamProvider<List<VisitSummary>>(
   (ref) => ref.watch(recordQueriesProvider).watchVisits(),

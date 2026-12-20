@@ -396,7 +396,8 @@
     "spokenLaneNext": "$line、$nextへ続く",
     "spokenSince": "$year年から営業",
     "spokenNotOpen": "開業前",
-    "spokenBranchNoEnd": "$line、分岐"
+    "spokenBranchNoEnd": "$line、分岐",
+    "swapEndpoints": "乗車・降車を入れ替え"
   },
   "data": {
     "osBackupLarge": "記録ファイル20MB超・Androidのクラウドバックアップ対象外の可能性・バックアップフォルダの選択が必要",
@@ -672,7 +673,6 @@
     "apply": "適用",
     "changeLine": "路線変更",
     "reselectTo": "降車駅を再選択",
-    "repickHint": "乗車駅から再選択",
     "needsCheck": "要確認",
     "multiLineLocked": "複数路線の記録・区間変更不可",
     "serviceLocked": "運行系統の記録・区間変更不可",
@@ -680,7 +680,35 @@
     "discardTitle": "未保存の変更",
     "discardBody": "移動すると変更を破棄",
     "discard": "破棄",
-    "keepEditing": "編集を続ける"
+    "keepEditing": "編集を続ける",
+    "split": "記録を分割",
+    "saveBeforeSplit": "保存後に可能",
+    "serviceRepick": "運行系統から選び直し"
+  },
+  "split": {
+    "title": "記録を分割",
+    "pieces": {
+      "other": "記録$n件"
+    },
+    "alightedAdded": "降車駅 +$n",
+    "copied": "メモ・列車などの項目は全ての記録に複製",
+    "lineBoundaries": "路線の境界",
+    "transfers": "乗換駅",
+    "hiddenSkipped": "分岐点$nか所を除外",
+    "alightAtCuts": "分割駅で降車",
+    "apply": {
+      "other": "$n件に分割"
+    },
+    "done": {
+      "other": "記録を$n件に分割"
+    },
+    "occurrence": "$n回目",
+    "cutHere": "ここで分割",
+    "cutOn": "分割",
+    "pickHint": "分割する駅を選択",
+    "whyNoStop": "この方向の列車が停車しない駅",
+    "whyChangesPath": "分割すると経路が変わる",
+    "failed": "分割できません"
   },
   "lineDetail": {
     "soloMap": "地図でこの路線だけ表示",

@@ -17,6 +17,7 @@ import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/record/controller/browse_controller.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/controller/record_session_controller.dart';
+import 'package:noriori/features/record/controller/service_session_controller.dart';
 import 'package:noriori/features/record/ui/browse_screens.dart';
 import 'package:noriori/features/record/ui/continue_sheet.dart';
 import 'package:noriori/features/record/ui/line_search_screen.dart';
@@ -24,6 +25,7 @@ import 'package:noriori/features/record/ui/line_tile.dart';
 import 'package:noriori/features/record/ui/one_way_bubble.dart';
 import 'package:noriori/features/record/ui/record_edit_screen.dart';
 import 'package:noriori/features/record/ui/record_session_screen.dart';
+import 'package:noriori/features/record/ui/service_session_screen.dart';
 import 'package:noriori/features/record/ui/session_date.dart';
 import 'package:noriori/features/record/ui/switchback_mark.dart';
 import 'package:noriori/features/stats/ui/stats_screen.dart';
@@ -1186,7 +1188,8 @@ void main() {
       expect(seeded.to!.node, ride.legs.last.toNode.value);
       expect(seeded.dateInput, ride.dateInput);
       expect(seeded.editPristine, isTrue);
-      expect(find.byWidgetPredicate((widget) => widget is NoWidowText && widget.text == t.editRide.repickHint), findsOneWidget);
+      // 다시 고르기 안내는 저장 줄의 한 줄뿐이다(위아래에 두 번 뜨지 않는다)
+      expect(find.byWidgetPredicate((widget) => widget is NoWidowText && widget.text == t.session.repick), findsOneWidget);
       // 노선 상세로 나가는 단추 대신 노선 변경 단추다
       expect(find.byIcon(Icons.info_outline), findsNothing);
       expect(find.byTooltip(t.editRide.changeLine), findsOneWidget);
@@ -1290,6 +1293,112 @@ void main() {
       expect(find.byType(SimpleDialog), findsNothing);
       expect(find.byType(RecordSessionScreen), findsNothing);
       expect(find.text(t.editRide.changed), findsNothing);
+    });
+
+    testWidgets('기록 수정 선택기는 고치는 기록을 이미 탄 구간·머리 진행률·저장 미리 보기에서 뺀다', skip: _skip != null, (tester) async {
+      _phone(tester);
+      // 이 파일의 다른 시험이 타지 않는 노선이다
+      const line = 'l_ome_line';
+      final (container, ride) = await saved(tester, line, a: 1, b: 6);
+      final network = rig.world.network;
+      final edges = {for (final hit in RideInterpreter(network).ride(ride).edges) hit.edge};
+      await tester.runAsync(() => container.read(unitHitsProvider.future));
+      expect(container.read(scoreTableProvider(const BasisCurrent())).value!.byLine[line]!.numMeters, greaterThan(0));
+      await edit(tester, container, ride);
+      await tester.tap(find.byIcon(Icons.chevron_right));
+      final scoped = await picker(tester, until: (state) => state.to != null && state.ridePreview != null);
+      final state = scoped.read(recordSessionProvider);
+      expect(state.editingRideId, ride.rideId);
+      // 이 기록을 빼면 이 노선을 탄 기록이 없다: 고른 구간이 모두 새로 타는 구간이고 바뀌기 전은 0이다
+      expect(state.ridePreview!.newMeters, greaterThan(0));
+      expect(state.ridePreview!.before?.numMeters ?? 0, 0);
+      expect(scoped.read(riddenEdgesExcludingProvider(ride.rideId)).value!.intersection(edges), isEmpty);
+      expect(scoped.read(scoreTableExcludingProvider(ride.rideId)).value!.byLine[line]?.numMeters ?? 0, 0);
+      // 노선 변경 단추는 맞바꾸기(⇄)와 다른 모양이다
+      expect(find.byIcon(Icons.alt_route), findsOneWidget);
+      // 노선·계통을 바꿔도 고치는 기록은 남는다
+      await tester.runAsync(() => scoped.read(recordSessionProvider.notifier).setDate(null));
+      expect(scoped.read(recordSessionProvider).editingRideId, ride.rideId);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('저장 줄의 ⇄는 출발·도착을 맞바꾸고, 적용하면 두 끝의 승하차도 함께 맞바뀐다', skip: _skip != null, (tester) async {
+      _phone(tester);
+      final (container, ride) = await saved(tester, 'l_nambu_line', a: 1, b: 5);
+      await edit(tester, container, ride);
+      // 탄 역을 통과로 바꿔 둔다
+      await tester.tap(find.text(t.editRide.fromAlighted));
+      await _frames(tester, 3);
+      await tester.tap(find.byIcon(Icons.chevron_right));
+      final scoped = await picker(tester, until: (state) => state.to != null);
+      final before = scoped.read(recordSessionProvider);
+      expect(before.canSwap, isTrue);
+      await tester.tap(find.byTooltip(t.session.swapEndpoints));
+      await _frames(tester, 3);
+      final after = scoped.read(recordSessionProvider);
+      expect((after.from!.node, after.to!.node), (before.to!.node, before.from!.node));
+      expect(after.preview!.meters, before.preview!.meters);
+      await tester.tap(find.widgetWithText(FilledButton, t.editRide.apply));
+      await settle(tester);
+      expect(find.byType(RecordSessionScreen), findsNothing);
+      final switches = tester.widgetList<SwitchListTile>(find.byType(SwitchListTile)).toList();
+      expect((switches[0].value, switches[1].value), (true, false));
+      await tester.tap(find.text(t.editRide.save));
+      await settle(tester);
+      final stored = (await tester.runAsync(() => rig.session.records.ride(ride.rideId)))!;
+      expect((stored.legs.first.fromNode, stored.legs.last.toNode), (ride.legs.last.toNode, ride.legs.first.fromNode));
+      expect((stored.fromAlighted, stored.toAlighted), (true, false));
+    });
+
+    testWidgets('여러 노선에 걸친 운행 계통 기록은 계통으로 다시 골라 고치고 운행 계통이 남는다', skip: _skip != null, (tester) async {
+      _phone(tester);
+      const serviceId = 's_fujikyu';
+      final container = ProviderContainer(overrides: rig.overrides());
+      addTearDown(container.dispose);
+      final service = container.read(serviceSessionProvider.notifier);
+      await tester.runAsync(() => service.open(serviceId));
+      final halts = container.read(serviceSessionProvider).stops.where((stop) => container.read(serviceSessionProvider).open.contains(stop.node)).toList();
+      service.tap(halts.first);
+      service.tap(halts.last);
+      final outcome = (await tester.runAsync(service.save))! as ServiceSaved;
+      final ride = outcome.change.after.single as Ride;
+      final network = rig.world.network;
+      expect({for (final leg in ride.legs) leg.lineId}.length, greaterThan(1));
+      expect(canEditRoute(network, ride), isFalse);
+      expect(canRepickService(network, ride), isTrue);
+      await edit(tester, container, ride);
+      expect(find.text(t.editRide.serviceRepick), findsOneWidget);
+      await tester.tap(find.byIcon(Icons.chevron_right));
+      ProviderContainer? scoped;
+      for (var i = 0; i < 40 && scoped == null; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+        await _frames(tester, 2);
+        final found = find.byType(ServiceSessionScreen);
+        if (found.evaluate().isEmpty) continue;
+        final candidate = ProviderScope.containerOf(tester.element(found));
+        if (candidate.read(serviceSessionProvider).to != null) scoped = candidate;
+      }
+      expect(scoped, isNotNull, reason: '저장된 구간이 다시 골라져야 한다');
+      expect(identical(scoped, container), isFalse);
+      final restored = scoped!.read(serviceSessionProvider);
+      expect((restored.from!.node, restored.to!.node), (halts.first.node, halts.last.node));
+      expect(restored.dateInput, ride.dateInput);
+      // 도착역을 하나 앞으로 당긴다
+      final shorter = restored.stops.where((stop) => restored.open.contains(stop.node)).toList();
+      final controller = scoped.read(serviceSessionProvider.notifier);
+      controller.tap(shorter.first);
+      controller.tap(shorter[shorter.length - 2]);
+      await _frames(tester, 30);
+      await tester.tap(find.widgetWithText(FilledButton, t.editRide.apply));
+      await settle(tester);
+      expect(find.byType(ServiceSessionScreen), findsNothing);
+      expect(find.text(t.editRide.changed), findsOneWidget);
+      await tester.tap(find.text(t.editRide.save));
+      await settle(tester);
+      final stored = (await tester.runAsync(() => rig.session.records.ride(ride.rideId)))!;
+      expect(stored.serviceId?.value, serviceId);
+      expect(stored.legs.last.toNode.value, isNot(ride.legs.last.toNode.value));
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('노선을 찾지 못한 기록은 노선부터 골라 고치고, 탑승일은 기록의 날짜 그대로다', skip: _skip != null, (tester) async {
@@ -1503,6 +1612,44 @@ void main() {
       state = container.read(recordSessionProvider);
       expect((state.from?.node, state.to?.node), ('n_kairakuen', 'n_mito'));
       expect(state.preview?.saved, isTrue);
+    });
+
+    testWidgets('⇄: 한 방향 열차만 서는 역 쪽으로 맞바꾸면 받지 않고 고른 것을 둔다(방향 바꾸기 없음)', skip: _skip != null, (tester) async {
+      final (container, at) = await open(tester, 'l_joban_line', 'r_joban_line', date: '2026-02-20');
+      final session = container.read(recordSessionProvider.notifier);
+      session.tap(at('n_kairakuen'));
+      expect(session.tap(at('n_mito')), isNull);
+      final note = session.swap();
+      expect((note?.kind, note?.canReverse), (OneWayKind.stop, false));
+      final state = container.read(recordSessionProvider);
+      expect((state.from?.node, state.to?.node), ('n_kairakuen', 'n_mito'));
+      expect(state.preview?.saved, isTrue);
+    });
+
+    testWidgets('⇄: 한 방향 순환은 맞바꾸면 갈 수 있는 쪽으로 돌고, 양방향 순환은 같은 선로를 거꾸로 돈다', skip: _skip != null, (tester) async {
+      final (container, at) = await open(tester, 'l_yukarigaoka_line', 'r_yukarigaoka_line');
+      final session = container.read(recordSessionProvider.notifier);
+      session.tap(at('n_chugakko'));
+      expect(session.tap(at('n_joshidai'))?.kind, OneWayKind.around);
+      expect(session.swap(), isNull);
+      var state = container.read(recordSessionProvider);
+      expect((state.from?.node, state.to?.node, state.preview?.meters), ('n_joshidai', 'n_chugakko', 800));
+      // 양방향 순환: 고른 쪽의 반대로 돌아 같은 칸을 지난다
+      final network = rig.world.network;
+      final loop = network.routes.values.firstWhere((route) => route.closed && route.role == 'main' && !network.hasOneWay(route.id));
+      await tester.runAsync(() => session.open(lineId: loop.lineId, routeId: loop.id));
+      final rows = container.read(recordSessionProvider).rows.where((row) => row.selectable).toList();
+      session.tap(rows[1]);
+      session.tap(rows[5]);
+      session.setDirection(seqDown);
+      final before = container.read(recordSessionProvider);
+      final edges = before.preview!.edges.toSet();
+      expect(session.swap(), isNull);
+      state = container.read(recordSessionProvider);
+      expect((state.from?.node, state.to?.node), (rows[5].node, rows[1].node));
+      expect(state.direction, seqUp);
+      expect(state.preview!.edges.toSet(), edges);
+      expect(state.preview!.meters, before.preview!.meters);
     });
 
     testWidgets('하차전용 역은 첫 탭에서 바로 알리고 출발역으로 받지 않는다', skip: _skip != null, (tester) async {

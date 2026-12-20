@@ -53,6 +53,7 @@ class TranslationsJa with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$ticket$ja ticket = _Translations$ticket$ja._(_root);
 	@override late final _Translations$sources$ja sources = _Translations$sources$ja._(_root);
 	@override late final _Translations$editRide$ja editRide = _Translations$editRide$ja._(_root);
+	@override late final _Translations$split$ja split = _Translations$split$ja._(_root);
 	@override late final _Translations$lineDetail$ja lineDetail = _Translations$lineDetail$ja._(_root);
 	@override late final _Translations$service$ja service = _Translations$service$ja._(_root);
 	@override late final _Translations$deleted$ja deleted = _Translations$deleted$ja._(_root);
@@ -538,6 +539,7 @@ class _Translations$session$ja implements Translations$session$ko {
 	@override String spokenSince({required Object year}) => '${year}年から営業';
 	@override String get spokenNotOpen => '開業前';
 	@override String spokenBranchNoEnd({required Object line}) => '${line}、分岐';
+	@override String get swapEndpoints => '乗車・降車を入れ替え';
 }
 
 // Path: data
@@ -763,7 +765,6 @@ class _Translations$editRide$ja implements Translations$editRide$ko {
 	@override String get apply => '適用';
 	@override String get changeLine => '路線変更';
 	@override String get reselectTo => '降車駅を再選択';
-	@override String get repickHint => '乗車駅から再選択';
 	@override String get needsCheck => '要確認';
 	@override String get multiLineLocked => '複数路線の記録・区間変更不可';
 	@override String get serviceLocked => '運行系統の記録・区間変更不可';
@@ -772,6 +773,41 @@ class _Translations$editRide$ja implements Translations$editRide$ko {
 	@override String get discardBody => '移動すると変更を破棄';
 	@override String get discard => '破棄';
 	@override String get keepEditing => '編集を続ける';
+	@override String get split => '記録を分割';
+	@override String get saveBeforeSplit => '保存後に可能';
+	@override String get serviceRepick => '運行系統から選び直し';
+}
+
+// Path: split
+class _Translations$split$ja implements Translations$split$ko {
+	_Translations$split$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => '記録を分割';
+	@override String pieces({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '記録${n}件',
+	);
+	@override String alightedAdded({required Object n}) => '降車駅 +${n}';
+	@override String get copied => 'メモ・列車などの項目は全ての記録に複製';
+	@override String get lineBoundaries => '路線の境界';
+	@override String get transfers => '乗換駅';
+	@override String hiddenSkipped({required Object n}) => '分岐点${n}か所を除外';
+	@override String get alightAtCuts => '分割駅で降車';
+	@override String apply({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '${n}件に分割',
+	);
+	@override String done({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '記録を${n}件に分割',
+	);
+	@override String occurrence({required Object n}) => '${n}回目';
+	@override String get cutHere => 'ここで分割';
+	@override String get cutOn => '分割';
+	@override String get pickHint => '分割する駅を選択';
+	@override String get whyNoStop => 'この方向の列車が停車しない駅';
+	@override String get whyChangesPath => '分割すると経路が変わる';
+	@override String get failed => '分割できません';
 }
 
 // Path: lineDetail
@@ -1805,6 +1841,7 @@ extension on TranslationsJa {
 			'session.spokenSince' => ({required Object year}) => '${year}年から営業',
 			'session.spokenNotOpen' => '開業前',
 			'session.spokenBranchNoEnd' => ({required Object line}) => '${line}、分岐',
+			'session.swapEndpoints' => '乗車・降車を入れ替え',
 			'data.osBackupLarge' => '記録ファイル20MB超・Androidのクラウドバックアップ対象外の可能性・バックアップフォルダの選択が必要',
 			'data.title' => 'バックアップと復元',
 			'data.folder' => 'バックアップフォルダ',
@@ -1973,9 +2010,9 @@ extension on TranslationsJa {
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
 			'sources.wikipedia.name' => '日本語版ウィキペディア',
 			'sources.wikipedia.use' => '路線図、接続、廃線履歴、読み',
-			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			_ => null,
 		} ?? switch (path) {
+			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => '英語名、一部の駅座標',
 			'sources.wikidata.terms' => 'CC0 1.0',
@@ -2020,7 +2057,6 @@ extension on TranslationsJa {
 			'editRide.apply' => '適用',
 			'editRide.changeLine' => '路線変更',
 			'editRide.reselectTo' => '降車駅を再選択',
-			'editRide.repickHint' => '乗車駅から再選択',
 			'editRide.needsCheck' => '要確認',
 			'editRide.multiLineLocked' => '複数路線の記録・区間変更不可',
 			'editRide.serviceLocked' => '運行系統の記録・区間変更不可',
@@ -2029,6 +2065,26 @@ extension on TranslationsJa {
 			'editRide.discardBody' => '移動すると変更を破棄',
 			'editRide.discard' => '破棄',
 			'editRide.keepEditing' => '編集を続ける',
+			'editRide.split' => '記録を分割',
+			'editRide.saveBeforeSplit' => '保存後に可能',
+			'editRide.serviceRepick' => '運行系統から選び直し',
+			'split.title' => '記録を分割',
+			'split.pieces' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件', ), 
+			'split.alightedAdded' => ({required Object n}) => '降車駅 +${n}',
+			'split.copied' => 'メモ・列車などの項目は全ての記録に複製',
+			'split.lineBoundaries' => '路線の境界',
+			'split.transfers' => '乗換駅',
+			'split.hiddenSkipped' => ({required Object n}) => '分岐点${n}か所を除外',
+			'split.alightAtCuts' => '分割駅で降車',
+			'split.apply' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}件に分割', ), 
+			'split.done' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録を${n}件に分割', ), 
+			'split.occurrence' => ({required Object n}) => '${n}回目',
+			'split.cutHere' => 'ここで分割',
+			'split.cutOn' => '分割',
+			'split.pickHint' => '分割する駅を選択',
+			'split.whyNoStop' => 'この方向の列車が停車しない駅',
+			'split.whyChangesPath' => '分割すると経路が変わる',
+			'split.failed' => '分割できません',
 			'lineDetail.soloMap' => '地図でこの路線だけ表示',
 			'lineDetail.current' => '現行',
 			'lineDetail.allTime' => '廃止区間含む',

@@ -205,6 +205,10 @@ final class RecordCommands {
   Future<Change> save(Ride before, Ride after) =>
       _records.apply(Change(before: [before], after: [after]));
 
+  /// 기록 나누기. 원래 기록과 조각을 한 변경으로 쓴다. 되돌리기 한 번이면 나누기 전 기록 하나로 돌아온다 (DESIGN §8.2).
+  Future<Change> split(Ride before, List<Ride> pieces) =>
+      _records.apply(Change(before: [before], after: pieces));
+
   /// 되돌리기는 새 변경이다. 그 사이 나간 백업을 이긴다.
   Future<void> undo(Change change) => _records.apply(change.undo(now: _now()));
 }

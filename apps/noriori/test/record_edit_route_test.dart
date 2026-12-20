@@ -128,8 +128,13 @@ void main() {
       expect(canEditRoute(network, _ride(const [])), isTrue);
     });
 
-    test('운행 계통 기록과 여러 노선 기록은 고칠 수 없다', () {
-      expect(canEditRoute(network, _ride([_leg(0, 'l', 'o', 'a', 'c')], service: const ServiceId('s'))), isFalse);
+    test('한 노선 안의 운행 계통 기록은 고칠 수 있고, 여러 노선에 걸친 운행 계통·여러 노선 기록은 선택기로 고칠 수 없다', () {
+      expect(canEditRoute(network, _ride([_leg(0, 'l', 'o', 'a', 'c')], service: const ServiceId('s'))), isTrue);
+      expect(canEditRoute(network, _ride([_leg(0, 'l', 'o', 'a', 'b'), _leg(1, 'l', 'o', 'b', 'c')], service: const ServiceId('s'))), isTrue);
+      final crossing = _ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')], service: const ServiceId('s'));
+      expect(canEditRoute(network, crossing), isFalse);
+      // 그 계통이 판에 없으면 계통 입력으로도 고를 수 없다
+      expect(canRepickService(network, crossing), isFalse);
       expect(canEditRoute(network, _ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')])), isFalse);
       expect(canEditRoute(network, _ride([_leg(0, 'l', 'o', 'a', 'b'), _leg(1, 'm', 'z', 'p', 'q')])), isFalse);
     });
@@ -207,12 +212,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('운행 계통 기록과 여러 노선 기록은 카드가 잠기고 까닭을 적는다', (tester) async {
+  testWidgets('판에 없는 운행 계통 기록과 여러 노선 기록은 카드가 잠기고 까닭을 적는다', (tester) async {
     tester.view.physicalSize = const Size(390, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final t = AppLocale.ko.buildSync();
-    await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'c')], service: const ServiceId('s'))));
+    // 한 노선 안의 운행 계통 기록은 역 선택기로 고친다
+    await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'c')], service: const ServiceId('s'), id: 'r0')));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    expect(find.text(t.editRide.serviceLocked), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')], service: const ServiceId('s'))));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.chevron_right), findsNothing);
     expect(find.text(t.editRide.serviceLocked), findsOneWidget);

@@ -328,7 +328,10 @@ final class Ride extends UserRecord {
         importRaw: importRaw,
       );
 
-  /// 구간 끄기의 조각. ID, 시각, 구간, 잘린 끝 말고는 전부 복사한다 (ARCHITECTURE §3.4).
+  /// 구간 끄기·기록 나누기의 조각. ID, 시각, 구간, 잘린 끝 말고는 전부 복사한다 (ARCHITECTURE §3.4).
+  ///
+  /// 나눈 조각은 [createdAt]으로 같은 날 안에서 차례를 받고, 한 노선만 남으면 운행 계통을 지우고([dropService]),
+  /// 가져온 원문을 버린다([dropImportRaw]: 원문은 나누기 전 한 줄이라 조각마다 남기면 내보내기가 그 줄을 되풀이한다).
   Ride piece({
     required RideId id,
     required List<RideLeg> legs,
@@ -337,12 +340,15 @@ final class Ride extends UserRecord {
     required bool toAlighted,
     required int updatedAt,
     required int? deletedAt,
+    int? createdAt,
+    bool dropService = false,
+    bool dropImportRaw = false,
   }) =>
       Ride(
         rideId: id,
         legs: legs,
         datasetVersion: datasetVersion,
-        createdAt: createdAt,
+        createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt,
         deviceId: deviceId,
         deletedAt: deletedAt,
@@ -352,12 +358,12 @@ final class Ride extends UserRecord {
         trainName: trainName,
         carNo: carNo,
         note: note,
-        serviceId: serviceId,
+        serviceId: dropService ? null : serviceId,
         transferNodes: transferNodes,
         fromAlighted: fromAlighted,
         toAlighted: toAlighted,
         importSource: importSource,
-        importRaw: importRaw,
+        importRaw: dropImportRaw ? null : importRaw,
       );
 
   @override

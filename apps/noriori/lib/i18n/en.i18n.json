@@ -406,7 +406,8 @@
     "spokenLaneNext": "$line, continues to $next",
     "spokenSince": "In service from $year",
     "spokenNotOpen": "Not open yet",
-    "spokenBranchNoEnd": "$line, branch"
+    "spokenBranchNoEnd": "$line, branch",
+    "swapEndpoints": "Swap ends"
   },
   "data": {
     "osBackupLarge": "Over 20 MB: may not fit in Android cloud backup. Choose a backup folder",
@@ -692,7 +693,6 @@
     "apply": "Apply",
     "changeLine": "Change line",
     "reselectTo": "Pick arrival station again",
-    "repickHint": "Tap departure station to repick",
     "needsCheck": "Needs check",
     "multiLineLocked": "Multi-line ride · Route locked",
     "serviceLocked": "Through-service ride · Route locked",
@@ -700,7 +700,38 @@
     "discardTitle": "Unsaved changes",
     "discardBody": "Leaving discards your changes",
     "discard": "Discard",
-    "keepEditing": "Keep editing"
+    "keepEditing": "Keep editing",
+    "split": "Split ride",
+    "saveBeforeSplit": "Save first",
+    "serviceRepick": "Repick by service"
+  },
+  "split": {
+    "title": "Split ride",
+    "pieces": {
+      "one": "$n ride",
+      "other": "$n rides"
+    },
+    "alightedAdded": "Got off +$n",
+    "copied": "Notes, train and other fields copied to every ride",
+    "lineBoundaries": "Line changes",
+    "transfers": "Transfers",
+    "hiddenSkipped": "$n junctions excluded",
+    "alightAtCuts": "Got off at split stations",
+    "apply": {
+      "one": "Split into $n",
+      "other": "Split into $n"
+    },
+    "done": {
+      "one": "Split into $n ride",
+      "other": "Split into $n rides"
+    },
+    "occurrence": "visit $n",
+    "cutHere": "Split here",
+    "cutOn": "Split",
+    "pickHint": "Pick stations to split at",
+    "whyNoStop": "Trains this way don't stop here",
+    "whyChangesPath": "Splitting would change the route",
+    "failed": "Couldn't split"
   },
   "lineDetail": {
     "soloMap": "Show only this line on the map",

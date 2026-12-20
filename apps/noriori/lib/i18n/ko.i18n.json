@@ -396,7 +396,8 @@
     "spokenLaneNext": "$line, $next 이어짐",
     "spokenSince": "$year년부터 영업",
     "spokenNotOpen": "아직 개업 전",
-    "spokenBranchNoEnd": "$line, 분기"
+    "spokenBranchNoEnd": "$line, 분기",
+    "swapEndpoints": "출발·도착 바꾸기"
   },
   "data": {
     "osBackupLarge": "기록 파일 20MB 초과 · Android 클라우드 백업에서 제외될 수 있음 · 백업 폴더 선택 필요",
@@ -672,7 +673,6 @@
     "apply": "적용",
     "changeLine": "노선 변경",
     "reselectTo": "도착역 다시 선택",
-    "repickHint": "출발역부터 다시 선택",
     "needsCheck": "확인 필요",
     "multiLineLocked": "여러 노선 기록 · 구간 변경 불가",
     "serviceLocked": "운행 계통 기록 · 구간 변경 불가",
@@ -680,7 +680,35 @@
     "discardTitle": "저장 안 한 변경",
     "discardBody": "나가면 변경 내용 삭제",
     "discard": "나가기",
-    "keepEditing": "계속 수정"
+    "keepEditing": "계속 수정",
+    "split": "기록 나누기",
+    "saveBeforeSplit": "저장 뒤 가능",
+    "serviceRepick": "계통으로 다시 고르기"
+  },
+  "split": {
+    "title": "기록 나누기",
+    "pieces": {
+      "other": "기록 $n개"
+    },
+    "alightedAdded": "내린 역 +$n",
+    "copied": "메모·열차 등 나머지 항목은 모든 조각에 복사됨",
+    "lineBoundaries": "노선 경계",
+    "transfers": "갈아탄 역",
+    "hiddenSkipped": "분기점 $n곳 제외",
+    "alightAtCuts": "나눈 역에서 내림",
+    "apply": {
+      "other": "$n개로 나누기"
+    },
+    "done": {
+      "other": "기록 $n개로 나눔"
+    },
+    "occurrence": "$n번째",
+    "cutHere": "여기서 나누기",
+    "cutOn": "나눔",
+    "pickHint": "나눌 역 선택",
+    "whyNoStop": "이 방향 열차가 서지 않는 역",
+    "whyChangesPath": "나누면 경로가 달라짐",
+    "failed": "나누지 못함"
   },
   "lineDetail": {
     "soloMap": "지도에서 이 노선만 보기",

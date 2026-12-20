@@ -1,4 +1,7 @@
+import '../date/date_rules.dart';
 import '../date/date_span.dart';
+import '../date/period.dart';
+import '../score/km_estimate.dart';
 import '../ids.dart';
 import '../records/derived.dart';
 import '../records/record.dart';
@@ -42,11 +45,51 @@ final class CutDone extends CutOutcome {
   final List<Ride> after;
 }
 
-typedef _Hop = ({int leg, String route, String from, String to, String edge, bool off});
+/// 펼친 경로의 한 칸. [at]은 기록 전체에서의 칸 번호다(같은 칸을 두 번 지나는 고리·올가미도 자리로 가른다).
+typedef _Hop = ({int at, int leg, String route, String line, String from, String to, String edge, bool off});
+
+typedef _Walked = ({List<_Hop> hops, List<Expansion> expansions});
+
+/// 기록을 칸 줄로 펼친다. 펼칠 수 없으면 그 까닭이 둘째 값이다.
+(_Walked?, CutOutcome?) _walk(
+  Ride ride,
+  Network network,
+  RideInterpreter interpreter, {
+  required bool Function(ExpandedLeg leg, String edge) off,
+}) {
+  final expansions = interpreter.expansions(ride);
+  final hops = <_Hop>[];
+  for (final (index, expansion) in expansions.indexed) {
+    if (!expansion.saved) return (null, const CutMissed());
+    // 일부만 아는 이설 구간은 노드와 구간이 짝이 맞지 않아 자를 수 없다
+    if (expansion.nodes.length != expansion.edges.length + 1) {
+      return (null, const CutBlocked(CutBlock.changesPath));
+    }
+    final owner = {
+      for (final leg in expansion.legs)
+        for (final edge in leg.edges) edge: leg,
+    };
+    for (final (at, edge) in expansion.edges.indexed) {
+      final leg = owner[edge]!;
+      hops.add((
+        at: hops.length,
+        leg: index,
+        route: leg.routeId,
+        line: leg.lineId,
+        from: expansion.nodes[at],
+        to: expansion.nodes[at + 1],
+        edge: edge,
+        off: off(leg, edge),
+      ));
+    }
+  }
+  if (hops.isEmpty) return (null, const CutMissed());
+  return ((hops: hops, expansions: expansions), null);
+}
 
 /// 기록에서 [offUnits]에 든 구간을 잘라 낸다 (ARCHITECTURE §3.4 `cutSection`).
 ///
-/// 남는 조각의 맨 앞이 원래 ID를 갖고, 끈 구간은 삭제 표시 조각으로 남는다.
+/// 남는 조각의 맨 앞이 원래 ID를 갖고, 끈 구간은 삭제 표시 조각으로 남는다. 조각을 만드는 규칙은 기록 나누기([splitRide])와 같다(`_partition`).
 CutOutcome cutSection(
   Ride ride,
   Network network, {
@@ -57,31 +100,12 @@ CutOutcome cutSection(
   required int now,
 }) {
   final interpreter = RideInterpreter(network);
-  final expansions = interpreter.expansions(ride);
-  final hops = <_Hop>[];
-  for (final (index, expansion) in expansions.indexed) {
-    if (!expansion.saved) return const CutMissed();
-    // 일부만 아는 이설 구간은 노드와 구간이 짝이 맞지 않아 자를 수 없다
-    if (expansion.nodes.length != expansion.edges.length + 1) {
-      return const CutBlocked(CutBlock.changesPath);
-    }
-    final owner = {
-      for (final leg in expansion.legs)
-        for (final edge in leg.edges) edge: leg,
-    };
-    for (final (at, edge) in expansion.edges.indexed) {
-      final leg = owner[edge]!;
-      final unit = network.unitOf(leg.lineId, edge, carryover: carryover);
-      hops.add((
-        leg: index,
-        route: leg.routeId,
-        from: expansion.nodes[at],
-        to: expansion.nodes[at + 1],
-        edge: edge,
-        off: unit != null && offUnits.contains(unit.n),
-      ));
-    }
-  }
+  final (walked, failed) = _walk(ride, network, interpreter, off: (leg, edge) {
+    final unit = network.unitOf(leg.lineId, edge, carryover: carryover);
+    return unit != null && offUnits.contains(unit.n);
+  });
+  if (walked == null) return failed!;
+  final hops = walked.hops;
   if (!hops.any((h) => h.off)) return const CutMissed();
   if (hops.every((h) => h.off)) {
     return CutDone(ride, [ride.withMeta(updatedAt: now, deletedAt: now)]);
@@ -91,46 +115,344 @@ CutOutcome cutSection(
     if (runs.isEmpty || runs.last.first.off != hop.off) runs.add([]);
     runs.last.add(hop);
   }
-  for (final run in runs.skip(1)) {
-    if (!network.isShown(run.first.from)) return const CutBlocked(CutBlock.hiddenNode);
+  return _partition(
+    ride,
+    network,
+    interpreter,
+    walked,
+    runs,
+    deleted: [for (final run in runs) run.first.off],
+    alightAtCuts: false,
+    nameOf: nameOf,
+    newId: newId,
+    now: now,
+  );
+}
+
+/// 기록 나누기의 후보 역 하나 (DESIGN §8.2 기록 나누기).
+final class SplitStop {
+  const SplitStop({
+    required this.index,
+    required this.node,
+    required this.meters,
+    required this.occurrence,
+    this.onward,
+    this.block,
+    this.isLineBoundary = false,
+    this.isTransfer = false,
+  });
+
+  /// 펼친 경로에서 이 역 앞 칸의 수. [splitRide]의 `cutAt`에 넣는 값이다. 고리·여러 바퀴·올가미에서 같은 역도 자리마다 다르다.
+  final int index;
+
+  /// 이 역에 닿은 노드.
+  final String node;
+
+  /// 다음 구간이 같은 역의 다른 노드에서 떠나면 그 노드 (長崎 住吉). 끊는 자리는 하나다.
+  final String? onward;
+
+  /// 출발역에서 이 역까지의 거리(m).
+  final int meters;
+
+  /// 이 기록에서 이 역에 몇 번째로 닿았는가(출발역 포함, 1부터). 2 이상이면 같은 역을 다시 지난 자리다.
+  final int occurrence;
+
+  /// 여기서 끊을 수 없는 까닭. null이면 끊을 수 있다.
+  final CutBlock? block;
+
+  /// 앞뒤 칸의 그날 노선이 다르다.
+  final bool isLineBoundary;
+
+  /// 기록의 갈아탄 역이다.
+  final bool isTransfer;
+
+  bool get canCut => block == null;
+}
+
+/// 기록 나누기의 후보 역들. 펼칠 수 없는 기록이면 비어 있다.
+final class SplitCandidates {
+  const SplitCandidates({this.stops = const [], this.hiddenLineBoundaries = 0, this.meters = 0});
+
+  /// 출발역과 도착역 사이의 표시 역. 신호장·분기점은 빠진다.
+  final List<SplitStop> stops;
+
+  /// 표시하지 않는 노드(분기점·신호장)라 후보에서 빠진 노선 경계의 수. 「노선 경계」 칩이 알린다.
+  final int hiddenLineBoundaries;
+
+  /// 기록 전체의 거리(m).
+  final int meters;
+}
+
+/// 기록을 나눌 수 있는 역 (ARCHITECTURE §3.4 `splitRide`). 끝 역과 표시하지 않는 노드는 빠진다.
+SplitCandidates splittableStops(Ride ride, Network network) {
+  final interpreter = RideInterpreter(network);
+  final (walked, _) = _walk(ride, network, interpreter, off: (_, _) => false);
+  if (walked == null) return const SplitCandidates();
+  final hops = walked.hops;
+  final expansions = walked.expansions;
+  final transfers = {for (final node in ride.transferNodes) node.value};
+  int metersOf(_Hop hop) => network.metersOf([hop.edge], lineId: hop.line, date: expansions[hop.leg].date);
+  final seen = <String, int>{hops.first.from: 1};
+  final stops = <SplitStop>[];
+  var hidden = 0;
+  var meters = 0;
+  for (var p = 1; p < hops.length; p++) {
+    final arrive = hops[p - 1];
+    final depart = hops[p];
+    meters += metersOf(arrive);
+    final node = arrive.to;
+    final onward = depart.from == node ? null : depart.from;
+    final boundary = arrive.line != depart.line;
+    if (!network.isShown(node) && (onward == null || !network.isShown(onward))) {
+      if (boundary) hidden++;
+      continue;
+    }
+    final occurrence = (seen[node] ?? 0) + 1;
+    seen[node] = occurrence;
+    final refused = _refuses(network, arrive, node, expansions[arrive.leg].date, departing: false) ||
+        _refuses(network, depart, depart.from, expansions[depart.leg].date, departing: true);
+    stops.add(SplitStop(
+      index: p,
+      node: network.isShown(node) ? node : onward!,
+      onward: network.isShown(node) ? onward : null,
+      meters: meters,
+      occurrence: occurrence,
+      block: refused ? CutBlock.noStop : null,
+      isLineBoundary: boundary,
+      isTransfer: transfers.contains(node) || (onward != null && transfers.contains(onward)),
+    ));
   }
-  // 끊는 역이 이 기록 방향 열차의 승하차를 받지 않으면(士幌線 黒石平 하행만·電力所前 상행만) 그 역을 끝으로 하는 조각은 탈 수 없는 기록이다
+  meters += metersOf(hops.last);
+  return SplitCandidates(stops: stops, hiddenLineBoundaries: hidden, meters: meters);
+}
+
+/// 기록을 [cutAt]의 역들에서 나눈다 (ARCHITECTURE §3.4 `splitRide`, DESIGN §8.2 기록 나누기).
+///
+/// [cutAt]은 [SplitStop.index]다. 첫 조각이 원래 ID를 갖고 나머지는 [newId]를 차례로 받는다. [alightAtCuts]면 나눈 역에서
+/// 내린 것으로 적는다(서지 않는 노드는 늘 통과다). 나누기 전 갈아탄 역이던 곳은 끄든 켜든 내린 역이다.
+/// 조각을 다시 펼쳐 경로나 날짜가 달라지면 기록을 건드리지 않고 [CutBlocked]다.
+CutOutcome splitRide(
+  Ride ride,
+  Network network, {
+  required Set<int> cutAt,
+  required bool alightAtCuts,
+  required String Function(String node) nameOf,
+  required String Function() newId,
+  required int now,
+  String Function(String lineId)? lineNameOf,
+}) {
+  final interpreter = RideInterpreter(network);
+  final (walked, failed) = _walk(ride, network, interpreter, off: (_, _) => false);
+  if (walked == null) return failed!;
+  final hops = walked.hops;
+  final cuts = [for (final at in cutAt) if (at > 0 && at < hops.length) at]..sort();
+  if (cuts.isEmpty) return const CutMissed();
+  final runs = <List<_Hop>>[];
+  var begin = 0;
+  for (final cut in [...cuts, hops.length]) {
+    runs.add(hops.sublist(begin, cut));
+    begin = cut;
+  }
+  return _partition(
+    ride,
+    network,
+    interpreter,
+    walked,
+    runs,
+    deleted: List.filled(runs.length, false),
+    alightAtCuts: alightAtCuts,
+    nameOf: nameOf,
+    lineNameOf: lineNameOf,
+    newId: newId,
+    now: now,
+  );
+}
+
+/// 나눈 조각 하나의 미리 보기.
+final class SplitPiece {
+  const SplitPiece({required this.from, required this.to, required this.meters, required this.kmEstimated});
+
+  final String from;
+  final String to;
+
+  /// 그 조각의 탑승 거리(m). 펼치지 못하면 null.
+  final int? meters;
+  final bool kmEstimated;
+}
+
+/// 기록 나누기의 미리 보기. 나눌 수 없으면 [block]이 까닭이고 [pieces]는 비어 있다.
+final class SplitPreview {
+  const SplitPreview({this.pieces = const [], this.addedAlighted = 0, this.block});
+
+  final List<SplitPiece> pieces;
+
+  /// 나눈 역에서 내린 것으로 새로 적는 역의 수(원래 갈아탄 역은 세지 않는다).
+  final int addedAlighted;
+  final CutBlock? block;
+}
+
+/// [splitRide]를 저장하지 않고 돌려 조각마다 끝 역과 거리를 보인다. 화면이 끊는 역을 누를 때마다 부른다.
+SplitPreview previewSplit(Ride ride, Network network, {required Set<int> cutAt, required bool alightAtCuts}) {
+  var next = 0;
+  final outcome = splitRide(
+    ride,
+    network,
+    cutAt: cutAt,
+    alightAtCuts: alightAtCuts,
+    nameOf: (node) => node,
+    newId: () => 'preview-${next++}',
+    now: ride.updatedAt,
+  );
+  switch (outcome) {
+    case CutBlocked(:final reason):
+      return SplitPreview(block: reason);
+    case CutMissed():
+      return const SplitPreview();
+    case CutDone(after: final pieces):
+      final interpreter = RideInterpreter(network);
+      final raw = ride.dateInput;
+      final date = raw == null ? null : network.rideDate(DateSpan.parse(raw));
+      final transfers = {for (final node in ride.transferNodes) node.value};
+      var added = 0;
+      for (final piece in pieces.take(pieces.length - 1)) {
+        if (piece.toAlighted && !transfers.contains(piece.legs.last.toNode.value)) added++;
+      }
+      return SplitPreview(
+        addedAlighted: added,
+        pieces: [
+          for (final piece in pieces)
+            () {
+              final derived = interpreter.ride(piece);
+              final first = piece.legs.first, last = piece.legs.last;
+              return SplitPiece(
+                from: first.fromNode.value,
+                to: last.toNode.value,
+                meters: derived.km10 == null ? null : derived.km10! * 100,
+                kmEstimated: rideKmEstimated(
+                  network,
+                  fromLine: first.lineId.value,
+                  from: first.fromNode.value,
+                  toLine: last.lineId.value,
+                  to: last.toNode.value,
+                  date: date,
+                ),
+              );
+            }(),
+        ],
+      );
+  }
+}
+
+/// 칸 덩어리([runs])를 조각 기록으로 만든다. 구간 끄기와 기록 나누기가 함께 쓴다 (ARCHITECTURE §3.4).
+///
+/// - 맨 앞의 남는 조각이 원래 ID, 나머지는 새 ID다. 끈 조각([deleted])은 삭제 표시다.
+/// - 가져온 원문(`import_raw`)은 버리고 출처(`import_source`)는 둔다. 원문은 나누기 전 한 줄이다.
+/// - `created_at`은 같은 JST 날 안에서 경로 차례로 1ms씩 다르다. 날짜 없는 기록의 유효 범위 상한(등록일)을 지킨다.
+/// - 한 노선만 남는 조각은 운행 계통을 지운다. 두 노선 이상이면 둔다.
+/// - 갈아탄 역은 그 역이 안쪽 역인 조각에만 남긴다. 끊는 역은 끝이 되므로 빼고, 대신 그 끝을 내린 것으로 적는다.
+/// - 끊는 역은 [alightAtCuts]면 내린 역, 아니면 통과다. 그날 서지 않는 노드는 늘 통과다.
+/// - 조각을 다시 펼쳐 칸과 날짜가 같아야 한다. 내린 끝 때문에 날짜가 달라지는 조각은 그 끝을 통과로 다시 해 본다.
+CutOutcome _partition(
+  Ride ride,
+  Network network,
+  RideInterpreter interpreter,
+  _Walked walked,
+  List<List<_Hop>> runs, {
+  required List<bool> deleted,
+  required bool alightAtCuts,
+  required String Function(String node) nameOf,
+  required String Function() newId,
+  required int now,
+  String Function(String lineId)? lineNameOf,
+}) {
+  final expansions = walked.expansions;
+  final hops = walked.hops;
+  final transfers = {for (final node in ride.transferNodes) node.value};
+  final alight = <bool>[];
+  final transferCut = <bool>[];
   for (var k = 1; k < runs.length; k++) {
-    final node = runs[k].first.from;
     final arrive = runs[k - 1].last;
     final depart = runs[k].first;
-    if (_refuses(network, arrive, node, expansions[arrive.leg].date, departing: false) ||
-        _refuses(network, depart, node, expansions[depart.leg].date, departing: true)) {
+    if (!network.isShown(arrive.to) && !network.isShown(depart.from)) return const CutBlocked(CutBlock.hiddenNode);
+    // 끊는 역이 이 기록 방향 열차의 승하차를 받지 않으면(士幌線 黒石平 하행만·電力所前 상행만) 그 역을 끝으로 하는 조각은 탈 수 없는 기록이다
+    if (_refuses(network, arrive, arrive.to, expansions[arrive.leg].date, departing: false) ||
+        _refuses(network, depart, depart.from, expansions[depart.leg].date, departing: true)) {
       return const CutBlocked(CutBlock.noStop);
     }
+    final transfer = transfers.contains(arrive.to) || transfers.contains(depart.from);
+    transferCut.add(transfer);
+    alight.add((alightAtCuts || transfer) && _alightable(network, arrive, depart, expansions[arrive.leg].date));
   }
   final before = interpreter.ride(ride);
+  final n = runs.length;
+  final created = ride.createdAt;
+  final sameDay = jstDate(created + n - 1) == jstDate(created);
+  // ID는 한 번만 받는다. 다시 만들어도 같은 조각은 같은 ID다
   var keptFirst = false;
-  final after = <Ride>[];
-  for (final (at, run) in runs.indexed) {
-    final off = run.first.off;
-    final nodes = {for (final hop in run) ...[hop.from, hop.to]};
-    final piece = ride.piece(
-      id: off || keptFirst ? RideId(newId()) : ride.rideId,
-      legs: _legsOf(network, run, hops, ride, expansions, nameOf),
-      transferNodes: [
-        for (final node in ride.transferNodes)
-          if (nodes.contains(node.value)) node,
-      ],
-      fromAlighted: at == 0 && ride.fromAlighted,
-      toAlighted: at == runs.length - 1 && ride.toAlighted,
-      updatedAt: now,
-      deletedAt: off ? now : null,
-    );
+  final ids = <RideId>[];
+  for (final off in deleted) {
+    ids.add(off || keptFirst ? RideId(newId()) : ride.rideId);
     keptFirst = keptFirst || !off;
-    final derived = interpreter.ride(piece);
-    final same = derived.status == ResolveStatus.ok &&
-        _sameEdges(network, derived, run) &&
-        (before.date == null || derived.date == before.date);
-    if (!same) return const CutBlocked(CutBlock.changesPath);
-    after.add(piece);
   }
-  return CutDone(ride, after);
+  // 내린 끝 때문에 날짜가 맞지 않는 조각은 그 끝을 통과로 바꿔 다시 만든다. 끝마다 한 번이면 충분하다
+  for (var attempt = 0; attempt <= alight.length; attempt++) {
+    final after = <Ride>[];
+    final failed = <int>[];
+    for (final (at, run) in runs.indexed) {
+      final off = deleted[at];
+      final legs = _legsOf(network, run, hops, ride, expansions, nameOf, lineNameOf);
+      final pieceEnds = {run.first.from, run.last.to};
+      final inside = {
+        for (var j = 0; j + 1 < run.length; j++) ...[run[j].to, run[j + 1].from],
+      };
+      final piece = ride.piece(
+        id: ids[at],
+        legs: legs,
+        transferNodes: [
+          for (final node in ride.transferNodes)
+            if (!pieceEnds.contains(node.value) && inside.contains(node.value)) node,
+        ],
+        fromAlighted: at == 0 ? ride.fromAlighted : alight[at - 1],
+        toAlighted: at == n - 1 ? ride.toAlighted : alight[at],
+        updatedAt: now,
+        deletedAt: off ? now : null,
+        createdAt: sameDay ? created + at : created - (n - 1 - at),
+        dropService: {for (final leg in legs) leg.lineId}.length < 2,
+        dropImportRaw: true,
+      );
+      final derived = interpreter.ride(piece);
+      final same = derived.status == ResolveStatus.ok &&
+          _sameEdges(network, derived, run) &&
+          (before.date == null || derived.date == before.date);
+      if (!same) failed.add(at);
+      after.add(piece);
+    }
+    if (failed.isEmpty) return CutDone(ride, after);
+    var eased = false;
+    for (final at in failed) {
+      for (final k in [at - 1, at]) {
+        if (k >= 0 && k < alight.length && alight[k] && !transferCut[k]) {
+          alight[k] = false;
+          eased = true;
+        }
+      }
+    }
+    if (!eased) return const CutBlocked(CutBlock.changesPath);
+  }
+  return const CutBlocked(CutBlock.changesPath);
+}
+
+/// 끊는 역에서 내릴 수 있는가. 그날 그 계통이 서는 역이어야 한다(분기점·신호장·그날 서지 않는 역은 통과다).
+bool _alightable(Network network, _Hop arrive, _Hop depart, DateSpan? day) {
+  bool stopsAt(String route, String node) {
+    if (!network.isShown(node)) return false;
+    return network.stops(route).any((stop) =>
+        stop.node == node &&
+        stop.isStop &&
+        (day == null || (stateOfPeriod(day, stop.period).possible && !inStopGap(day, stop))));
+  }
+
+  return stopsAt(arrive.route, arrive.to) || stopsAt(depart.route, depart.from);
 }
 
 bool _sameEdges(Network network, RideDerived derived, List<_Hop> run) {
@@ -151,6 +473,7 @@ List<RideLeg> _legsOf(
   Ride ride,
   List<Expansion> expansions,
   String Function(String node) nameOf,
+  String Function(String lineId)? lineNameOf,
 ) {
   final groups = <List<_Hop>>[];
   for (final hop in run) {
@@ -164,8 +487,8 @@ List<RideLeg> _legsOf(
     final index = group.first.leg;
     final leg = ride.legs[index];
     final whole = all.where((h) => h.leg == index).toList();
-    final atStart = group.first == whole.first;
-    final atEnd = group.last == whole.last;
+    final atStart = group.first.at == whole.first.at;
+    final atEnd = group.last.at == whole.last.at;
     final from = atStart ? leg.fromNode.value : group.first.from;
     final to = atEnd ? leg.toNode.value : group.last.to;
     final sameRoute = group.first.route == leg.routeId.value;
@@ -181,7 +504,7 @@ List<RideLeg> _legsOf(
         resolveAsOf: leg.resolveAsOf ??
             (atStart && atEnd || leg.resolveUnknown ? null : _keptAlignment(network, ride, group, from, to, direction)),
         resolveUnknown: leg.resolveUnknown,
-        lineLabel: leg.lineLabel,
+        lineLabel: sameRoute ? leg.lineLabel : (lineNameOf?.call(network.routes[group.first.route]!.lineId) ?? leg.lineLabel),
         fromLabel: atStart ? leg.fromLabel : nameOf(from),
         toLabel: atEnd ? leg.toLabel : nameOf(to),
       ),

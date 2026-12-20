@@ -330,36 +330,7 @@ class _StopTile extends ConsumerWidget {
     }
   }
 
-  /// 한 방향 운행·정차 때문에 받지 않았거나 돌아가는 길로 받았으면 누른 역 옆에 말풍선을 띄운다 (DESIGN §8).
-  void _explain(BuildContext context, WidgetRef ref, OneWayNote? note) {
-    if (note == null || !context.mounted) return;
-    final t = context.t.session;
-    final state = ref.read(recordSessionProvider);
-    final rows = state.rows.where((row) => row.selectable).toList();
-    final toward = rows.isEmpty ? '' : state.nameOf((note.down ? rows.last : rows.first).node);
-    final name = note.node == null ? '' : state.nameOf(note.node!);
-    final (title, detail) = switch (note.kind) {
-      OneWayKind.stop when note.alight => (t.alightTitle, t.alightDetail),
-      // 막힌 역이 누른 역이 아닐 수 있어(출발역) 제목에 역 이름을 넣는다
-      OneWayKind.stop => (
-          switch (note.label) {
-            'down' => t.stopDownTitle(name: name),
-            'up' => t.stopUpTitle(name: name),
-            _ => t.stopOneWayTitle(name: name),
-          },
-          t.towardOnly(name: toward),
-        ),
-      OneWayKind.section => (t.sectionTitle, t.sectionDetail),
-      OneWayKind.around => (t.aroundTitle, t.aroundDetail(km: kmLabel(note.meters ?? 0))),
-    };
-    OneWayBubble.show(
-      context,
-      title: title,
-      detail: detail,
-      action: note.canReverse ? t.reverse : null,
-      onAction: () => _explain(context, ref, ref.read(recordSessionProvider.notifier).reverse(note)),
-    );
-  }
+  void _explain(BuildContext context, WidgetRef ref, OneWayNote? note) => explainOneWay(context, ref, note);
 
   /// 고를 수 없는 역을 누르면 이유를 알린다 (10-30 승인 목업).
   void _whyNot(BuildContext context, RecordSessionState state) {
@@ -1892,3 +1863,35 @@ class _NoticeTile extends ConsumerWidget {
     );
   }
 }
+
+/// 한 방향 운행·정차 때문에 받지 않았거나 돌아가는 길로 받았으면 [context]의 자리(누른 역, 저장 줄의 맞바꾸기 단추) 옆에 말풍선을 띄운다 (DESIGN §8).
+void explainOneWay(BuildContext context, WidgetRef ref, OneWayNote? note) {
+  if (note == null || !context.mounted) return;
+  final t = context.t.session;
+  final state = ref.read(recordSessionProvider);
+  final rows = state.rows.where((row) => row.selectable).toList();
+  final toward = rows.isEmpty ? '' : state.nameOf((note.down ? rows.last : rows.first).node);
+  final name = note.node == null ? '' : state.nameOf(note.node!);
+  final (title, detail) = switch (note.kind) {
+    OneWayKind.stop when note.alight => (t.alightTitle, t.alightDetail),
+    // 막힌 역이 누른 역이 아닐 수 있어(출발역) 제목에 역 이름을 넣는다
+    OneWayKind.stop => (
+        switch (note.label) {
+          'down' => t.stopDownTitle(name: name),
+          'up' => t.stopUpTitle(name: name),
+          _ => t.stopOneWayTitle(name: name),
+        },
+        t.towardOnly(name: toward),
+      ),
+    OneWayKind.section => (t.sectionTitle, t.sectionDetail),
+    OneWayKind.around => (t.aroundTitle, t.aroundDetail(km: kmLabel(note.meters ?? 0))),
+  };
+  OneWayBubble.show(
+    context,
+    title: title,
+    detail: detail,
+    action: note.canReverse ? t.reverse : null,
+    onAction: () => explainOneWay(context, ref, ref.read(recordSessionProvider.notifier).reverse(note)),
+  );
+}
+

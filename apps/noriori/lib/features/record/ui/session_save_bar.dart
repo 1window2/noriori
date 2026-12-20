@@ -15,7 +15,7 @@ import '../controller/record_session_controller.dart';
 import 'complete_card.dart';
 import 'ride_ticket.dart';
 import 'session_date.dart' show showUnridable;
-import 'session_lines.dart' show handDate;
+import 'session_lines.dart' show explainOneWay, handDate;
 import '../../../app/widgets/notice_snack.dart';
 
 /// 이설 질문의 답. 바깥을 눌러 닫으면 답이 아니라 취소다.
@@ -265,6 +265,16 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
                       ],
                     ),
                 actions: [
+                  // 출발·도착 맞바꾸기. 새 기록과 기록 수정에서 같다. 받지 않으면(한 방향 운행·정차) 단추 옆에 말풍선으로 까닭을 알린다
+                  if (state.canSwap)
+                    Builder(
+                      builder: (context) => IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: t.swapEndpoints,
+                        icon: const Icon(Icons.swap_horiz),
+                        onPressed: writing ? null : () => explainOneWay(context, ref, controller.swap()),
+                      ),
+                    ),
                   if (from != null)
                     TextButton(onPressed: controller.clearPicks, child: Text(t.cancel)),
                   FilledButton(

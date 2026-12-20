@@ -271,6 +271,13 @@ final class RecordQueries {
         readsFrom: {_db.rideEdgeTable},
       ).watch().map((rows) => {for (final row in rows) row.read<int>('edge')});
 
+  /// [ride]를 뺀 탄 구간. 기록 수정의 역 선택기가 고치는 기록을 「이미 탄 구간」으로 세지 않게 한다.
+  Stream<Set<int>> watchRiddenEdgesExcluding(RideId ride) => _db.customSelect(
+        'SELECT DISTINCT edge FROM ride_edge WHERE ride_id <> ?',
+        variables: [d.Variable.withString(ride.value)],
+        readsFrom: {_db.rideEdgeTable},
+      ).watch().map((rows) => {for (final row in rows) row.read<int>('edge')});
+
   /// 탄 구간마다 그 구간을 지난 기록의 노선. 지도가 JR·그 밖이 함께 쓰는 선로의 색을 가린다 (DESIGN §7.2).
   /// 노선은 해석한 탑승 구간(`ride_leg_cache`)의 것이다. 구간이 어느 탑승 구간의 것인지는 `ride_edge.leg_seq`가 안다.
   Stream<Map<int, Set<String>>> watchRiddenEdgeLines() => _db.customSelect(
@@ -481,6 +488,20 @@ final class RecordQueries {
     final unit = _unit(carryover);
     return _db.customSelect(
       'SELECT $unit AS unit, min(effective_hi) AS hi FROM ride_edge GROUP BY 1',
+      readsFrom: {_db.rideEdgeTable},
+    ).watch().map(
+          (rows) => {
+            for (final row in rows) row.read<int>('unit'): row.readNullable<String>('hi'),
+          },
+        );
+  }
+
+  /// [ride]를 뺀 탄 단위와 최소 `effective_hi`. 기록 수정의 미리 보기가 고치는 기록을 바꿔 넣은 값을 센다.
+  Stream<Map<int, String?>> watchUnitHitsExcluding(RideId ride, {required bool carryover}) {
+    final unit = _unit(carryover);
+    return _db.customSelect(
+      'SELECT $unit AS unit, min(effective_hi) AS hi FROM ride_edge WHERE ride_id <> ? GROUP BY 1',
+      variables: [d.Variable.withString(ride.value)],
       readsFrom: {_db.rideEdgeTable},
     ).watch().map(
           (rows) => {

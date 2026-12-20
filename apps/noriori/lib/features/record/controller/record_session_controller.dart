@@ -86,9 +86,14 @@ final class RecordSessionState {
     this.reachable,
     this.editPristine = false,
     this.editReselect = false,
+    this.editingRideId,
   });
 
-  /// 기록 수정으로 연 선택기에서 아직 미리 고른 두 역 그대로다. 첫 누름 전까지 한 줄 안내를 띄운다.
+  /// 기록 수정으로 연 선택기가 고치는 기록. 노선·계통·날짜를 바꿔도 남는다.
+  /// 탄 구간 칠하기·머리의 진행률·저장 미리 보기가 이 기록을 빼고 센다(고친 구간으로 바꿔 넣은 값이다).
+  final RideId? editingRideId;
+
+  /// 기록 수정으로 연 선택기에서 아직 미리 고른 두 역 그대로다. 다시 고르기 안내는 저장 줄의 한 줄이 맡는다(위에 따로 띄우지 않는다).
   final bool editPristine;
 
   /// 기록 수정으로 열었으나 원래 도착역을 그날 고를 수 없어 출발역만 골라 두었다. 도착역을 다시 고르라고 알린다.
@@ -287,6 +292,7 @@ final class RecordSessionState {
         reachable: clearPicks ? null : reachable ?? this.reachable,
         editPristine: editPristine ?? this.editPristine,
         editReselect: editReselect ?? this.editReselect,
+        editingRideId: editingRideId,
       );
 
   bool isPicked(int seq) =>
@@ -352,6 +358,10 @@ final class RecordSessionState {
 
   /// 한 바퀴를 골랐는가.
   bool get isLap => from != null && from?.node == to?.node;
+
+  /// 출발과 도착을 맞바꿀 수 있는가. 두 역이 다 이 줄에 있고 한 바퀴가 아니어야 한다.
+  /// 다른 계통에서 넘겨받은 출발역은 이 줄에 없어 도착역이 될 수 없다.
+  bool get canSwap => from != null && to != null && !isLap && from!.seq != RecordSessionController._carried && to!.seq != RecordSessionController._carried;
 
   /// 하단에 세는 역 수. 고를 수 있는 역만 센다 (DESIGN §8).
   int get pickedStops => {
@@ -454,7 +464,11 @@ final class DraftReady extends DraftOutcome {
     required this.kmEstimated,
     this.demoted = false,
     this.expected,
+    this.preserveService = false,
   }) : assert(legs.isNotEmpty);
+
+  /// 운행 계통 입력으로 다시 고른 구간이다. 기록 수정은 운행 계통을 지우지 않고 저장한다.
+  final bool preserveService;
 
   final List<RideLeg> legs;
   final bool fromAlighted;
@@ -516,10 +530,14 @@ final class EditRouteSeed {
     this.dateInput,
     this.direction,
     this.laps = 1,
+    this.editingRideId,
   });
 
   final String lineId;
   final String? routeId;
+
+  /// 고치는 기록. 선택기는 이 기록을 빼고 탄 구간과 미리 보기를 센다.
+  final RideId? editingRideId;
   final String? fromNode;
   final String? toNode;
 
@@ -618,7 +636,9 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       lineId: lineId,
       routeId: known ? seed.routeId : _mainRoute(lineId),
       dateInput: seed.dateInput,
+      editingRideId: seed.editingRideId,
     );
+    await _loadEditHits();
     if (!await _refresh()) return;
     // 칩이 없는 계통(본선 줄에 이어 그린 계통)이면 화면은 본선 줄이다
     final main = state.mainRoute;
@@ -652,8 +672,8 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     state = state.copyWith(editPristine: true);
   }
 
-  /// 기록 수정에서 다른 노선을 골랐다. 고르던 탑승일을 그대로 두고 연다.
-  Future<void> openLineForEdit({required String lineId, String? routeId, String? fromNode, String? dateInput}) async {
+  /// 기록 수정에서 다른 노선을 골랐다. 고르던 탑승일을 그대로 두고 연다. 고치는 기록([editingRideId])은 주지 않으면 그대로다.
+  Future<void> openLineForEdit({required String lineId, String? routeId, String? fromNode, String? dateInput, RideId? editingRideId}) async {
     if (!canOpen(lineId)) return;
     _trail.clear();
     state = RecordSessionState(
@@ -661,9 +681,31 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       lineId: lineId,
       routeId: routeId ?? _mainRoute(lineId),
       dateInput: dateInput,
+      editingRideId: editingRideId ?? state.editingRideId,
     );
+    await _loadEditHits();
     if (!await _refresh()) return;
     _pickNode(fromNode);
+  }
+
+  /// 고치는 기록을 뺀 탄 단위를 읽어 둔다. 미리 보기가 고르는 순간 이 값을 쓴다.
+  /// 선택기가 살아 있는 동안 듣고 있어 다시 읽지 않는다. 읽지 못하면 빈 값으로 센다(미리 보기만 틀린다).
+  Future<void> _loadEditHits() async {
+    final id = state.editingRideId;
+    if (id == null) return;
+    ref.listen(unitHitsExcludingProvider(id), (_, _) {});
+    try {
+      await ref.read(unitHitsExcludingProvider(id).future);
+    } on Object {
+      // 미리 보기만 쓰는 값이다
+    }
+  }
+
+  /// 탄 단위. 기록 수정이면 고치는 기록을 뺀 값이다.
+  Map<int, String?> get _hits {
+    final id = state.editingRideId;
+    final hits = id == null ? ref.read(unitHitsProvider) : ref.read(unitHitsExcludingProvider(id));
+    return hits.value ?? const {};
   }
 
   /// 출발역을 고른 채 [node]를 도착역으로 눌러 본다. 받았으면 참이다.
@@ -783,6 +825,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       routeId: routeId,
       dateInput: date,
       depth: _trail.length,
+      editingRideId: state.editingRideId,
     );
     if (!await _refresh()) return;
     // 칩이 없는 계통(본선 줄에 이어 그리거나 접은 계통)을 골랐으면 화면은 본선 줄이다. 계통도 본선으로 맞춘다(탄 칸·뒤로 가기가 화면과 같은 계통을 본다)
@@ -825,6 +868,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       routeId: routeId,
       dateInput: state.dateInput,
       depth: _trail.length,
+      editingRideId: state.editingRideId,
     );
     if (!await _refresh() || node == null) return;
     if (state.rows.any((row) => row.node == node && row.selectable)) return _pickNode(node);
@@ -1169,14 +1213,62 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   /// 말풍선의 `방향 바꾸기`. 출발과 도착을 뒤집어 고른다.
   ///
   /// 두 역의 줄이 지금 줄에 없으면(넘겨받은 출발역, 말풍선이 떠 있는 사이 날짜·계통이 바뀜) 고른 것을 그대로 둔다.
+  /// 순환이면 탄 쪽을 반대로 돌린다(같은 선로를 거꾸로 간다). 고른 바퀴 수는 그대로다. 한 방향 순환처럼 반대로 돌 수 없으면 갈 수 있는 쪽이다.
   OneWayNote? reverse(OneWayNote note) {
     if (busy) return null;
-    SelectorRow? at(StopPick pick) => state.rows.where((row) => row.seq == pick.seq && row.node == pick.node).firstOrNull;
-    final from = at(note.to), to = at(note.from);
+    final from = _rowAt(note.to), to = _rowAt(note.from);
     if (from == null || to == null) return null;
+    final way = state.direction ?? (state.to == null ? null : state.preview?.direction);
+    return _repick(from, to, way: way, laps: state.laps);
+  }
+
+  /// 저장 줄의 `⇄`. 출발역과 도착역을 맞바꾼다. 역을 누를 때와 같은 판정이다(한 방향 운행·정차, 하차전용 역).
+  ///
+  /// 받지 않으면 고른 것을 그대로 두고 까닭을 돌려준다. 화면은 말풍선으로 알린다(`방향 바꾸기`는 없다: 원래 고른 것이 그 방향이다).
+  /// 순환이면 탄 쪽을 반대로 돌려 같은 선로를 거꾸로 간 기록이 된다.
+  OneWayNote? swap() {
+    if (busy || !state.canSwap) return null;
+    final from = state.from!, to = state.to!;
+    final a = _rowAt(to), b = _rowAt(from);
+    if (a == null || b == null) return null;
+    final direction = state.direction;
+    final laps = state.laps;
+    final note = _repick(a, b, way: direction ?? state.preview?.direction, laps: laps);
+    if (state.from?.seq == a.seq && state.to?.seq == b.seq) return note;
+    _setPicks(from, to, direction: direction);
+    state = state.copyWith(laps: laps);
+    return note?.withoutReverse;
+  }
+
+  /// 지금 줄(접힌 줄 포함)에서 고른 역의 줄.
+  SelectorRow? _rowAt(StopPick pick) {
+    bool same(SelectorRow row) => row.seq == pick.seq && row.node == pick.node;
+    return state.rows.where(same).firstOrNull ??
+        [
+          for (final line in state.lines)
+            if (line is FoldLine) ...line.fold.rows.rows.where(same),
+        ].firstOrNull;
+  }
+
+  /// [from]에서 [to]로 다시 고른다. 순환에서 [way]로 탔으면 반대쪽으로 돌고, 한 바퀴면 [laps]를 지킨다.
+  OneWayNote? _repick(SelectorRow from, SelectorRow to, {required String? way, required int laps}) {
     _setPicks(null, null);
-    tap(from);
-    return tap(to);
+    final first = tap(from);
+    if (state.from?.seq != from.seq) return first;
+    final note = tap(to);
+    final picked = state.from;
+    final reached = state.to;
+    if (picked == null || reached == null) return note;
+    if (way != null && isLoop && state.ways != null) {
+      final flipped = way == seqUp ? seqDown : seqUp;
+      final reason = _record(picked, reached, direction: flipped).reason;
+      if (reason != ExpandReason.oneWay && reason != ExpandReason.stopDirection) {
+        setDirection(flipped);
+        return null;
+      }
+    }
+    if (state.isLap) state = state.copyWith(laps: laps);
+    return note;
   }
 
   /// 순환에서 같은 역을 다시 누르면 해제와 한 바퀴 중에 고른다 (DESIGN §8).
@@ -1273,7 +1365,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       _network,
       lineIds: [state.lineId!],
       expansions: [expansion],
-      hits: ref.read(unitHitsProvider).value ?? const {},
+      hits: _hits,
       today: ref.read(todayProvider),
       carryover: ref.read(carryoverProvider),
     );
@@ -1565,6 +1657,31 @@ final class OneWayNote {
         canReverse = true,
         node = null,
         label = null;
+
+  const OneWayNote._copy({
+    required this.kind,
+    required this.node,
+    required this.label,
+    required this.down,
+    required this.alight,
+    required this.canReverse,
+    required this.meters,
+    required this.from,
+    required this.to,
+  });
+
+  /// `방향 바꾸기`가 없는 같은 알림. 맞바꾸기를 받지 않았을 때 쓴다: 고른 것이 이미 그 반대다.
+  OneWayNote get withoutReverse => OneWayNote._copy(
+        kind: kind,
+        node: node,
+        label: label,
+        down: down,
+        alight: alight,
+        canReverse: false,
+        meters: meters,
+        from: from,
+        to: to,
+      );
 
   final OneWayKind kind;
 

@@ -53,6 +53,7 @@ class TranslationsEn with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$ticket$en ticket = _Translations$ticket$en._(_root);
 	@override late final _Translations$sources$en sources = _Translations$sources$en._(_root);
 	@override late final _Translations$editRide$en editRide = _Translations$editRide$en._(_root);
+	@override late final _Translations$split$en split = _Translations$split$en._(_root);
 	@override late final _Translations$lineDetail$en lineDetail = _Translations$lineDetail$en._(_root);
 	@override late final _Translations$service$en service = _Translations$service$en._(_root);
 	@override late final _Translations$deleted$en deleted = _Translations$deleted$en._(_root);
@@ -548,6 +549,7 @@ class _Translations$session$en implements Translations$session$ko {
 	@override String spokenSince({required Object year}) => 'In service from ${year}';
 	@override String get spokenNotOpen => 'Not open yet';
 	@override String spokenBranchNoEnd({required Object line}) => '${line}, branch';
+	@override String get swapEndpoints => 'Swap ends';
 }
 
 // Path: data
@@ -783,7 +785,6 @@ class _Translations$editRide$en implements Translations$editRide$ko {
 	@override String get apply => 'Apply';
 	@override String get changeLine => 'Change line';
 	@override String get reselectTo => 'Pick arrival station again';
-	@override String get repickHint => 'Tap departure station to repick';
 	@override String get needsCheck => 'Needs check';
 	@override String get multiLineLocked => 'Multi-line ride · Route locked';
 	@override String get serviceLocked => 'Through-service ride · Route locked';
@@ -792,6 +793,44 @@ class _Translations$editRide$en implements Translations$editRide$ko {
 	@override String get discardBody => 'Leaving discards your changes';
 	@override String get discard => 'Discard';
 	@override String get keepEditing => 'Keep editing';
+	@override String get split => 'Split ride';
+	@override String get saveBeforeSplit => 'Save first';
+	@override String get serviceRepick => 'Repick by service';
+}
+
+// Path: split
+class _Translations$split$en implements Translations$split$ko {
+	_Translations$split$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Split ride';
+	@override String pieces({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} ride',
+		other: '${n} rides',
+	);
+	@override String alightedAdded({required Object n}) => 'Got off +${n}';
+	@override String get copied => 'Notes, train and other fields copied to every ride';
+	@override String get lineBoundaries => 'Line changes';
+	@override String get transfers => 'Transfers';
+	@override String hiddenSkipped({required Object n}) => '${n} junctions excluded';
+	@override String get alightAtCuts => 'Got off at split stations';
+	@override String apply({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Split into ${n}',
+		other: 'Split into ${n}',
+	);
+	@override String done({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Split into ${n} ride',
+		other: 'Split into ${n} rides',
+	);
+	@override String occurrence({required Object n}) => 'visit ${n}';
+	@override String get cutHere => 'Split here';
+	@override String get cutOn => 'Split';
+	@override String get pickHint => 'Pick stations to split at';
+	@override String get whyNoStop => 'Trains this way don\'t stop here';
+	@override String get whyChangesPath => 'Splitting would change the route';
+	@override String get failed => 'Couldn\'t split';
 }
 
 // Path: lineDetail
@@ -1837,6 +1876,7 @@ extension on TranslationsEn {
 			'session.spokenSince' => ({required Object year}) => 'In service from ${year}',
 			'session.spokenNotOpen' => 'Not open yet',
 			'session.spokenBranchNoEnd' => ({required Object line}) => '${line}, branch',
+			'session.swapEndpoints' => 'Swap ends',
 			'data.osBackupLarge' => 'Over 20 MB: may not fit in Android cloud backup. Choose a backup folder',
 			'data.title' => 'Backup and restore',
 			'data.folder' => 'Backup folder',
@@ -2005,9 +2045,9 @@ extension on TranslationsEn {
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
 			'sources.wikipedia.name' => 'Japanese Wikipedia',
 			'sources.wikipedia.use' => 'Line diagrams, connections, closure history, Japanese readings',
-			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			_ => null,
 		} ?? switch (path) {
+			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => 'English names, some station coordinates',
 			'sources.wikidata.terms' => 'CC0 1.0',
@@ -2052,7 +2092,6 @@ extension on TranslationsEn {
 			'editRide.apply' => 'Apply',
 			'editRide.changeLine' => 'Change line',
 			'editRide.reselectTo' => 'Pick arrival station again',
-			'editRide.repickHint' => 'Tap departure station to repick',
 			'editRide.needsCheck' => 'Needs check',
 			'editRide.multiLineLocked' => 'Multi-line ride · Route locked',
 			'editRide.serviceLocked' => 'Through-service ride · Route locked',
@@ -2061,6 +2100,26 @@ extension on TranslationsEn {
 			'editRide.discardBody' => 'Leaving discards your changes',
 			'editRide.discard' => 'Discard',
 			'editRide.keepEditing' => 'Keep editing',
+			'editRide.split' => 'Split ride',
+			'editRide.saveBeforeSplit' => 'Save first',
+			'editRide.serviceRepick' => 'Repick by service',
+			'split.title' => 'Split ride',
+			'split.pieces' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride', other: '${n} rides', ), 
+			'split.alightedAdded' => ({required Object n}) => 'Got off +${n}',
+			'split.copied' => 'Notes, train and other fields copied to every ride',
+			'split.lineBoundaries' => 'Line changes',
+			'split.transfers' => 'Transfers',
+			'split.hiddenSkipped' => ({required Object n}) => '${n} junctions excluded',
+			'split.alightAtCuts' => 'Got off at split stations',
+			'split.apply' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Split into ${n}', other: 'Split into ${n}', ), 
+			'split.done' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Split into ${n} ride', other: 'Split into ${n} rides', ), 
+			'split.occurrence' => ({required Object n}) => 'visit ${n}',
+			'split.cutHere' => 'Split here',
+			'split.cutOn' => 'Split',
+			'split.pickHint' => 'Pick stations to split at',
+			'split.whyNoStop' => 'Trains this way don\'t stop here',
+			'split.whyChangesPath' => 'Splitting would change the route',
+			'split.failed' => 'Couldn\'t split',
 			'lineDetail.soloMap' => 'Show only this line on the map',
 			'lineDetail.current' => 'Current',
 			'lineDetail.allTime' => 'All time',

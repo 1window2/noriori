@@ -56,6 +56,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$ticket$ko ticket = Translations$ticket$ko._(_root);
 	late final Translations$sources$ko sources = Translations$sources$ko._(_root);
 	late final Translations$editRide$ko editRide = Translations$editRide$ko._(_root);
+	late final Translations$split$ko split = Translations$split$ko._(_root);
 	late final Translations$lineDetail$ko lineDetail = Translations$lineDetail$ko._(_root);
 	late final Translations$service$ko service = Translations$service$ko._(_root);
 	late final Translations$deleted$ko deleted = Translations$deleted$ko._(_root);
@@ -1155,6 +1156,9 @@ class Translations$session$ko {
 
 	/// ko: '$line, 분기'
 	String spokenBranchNoEnd({required Object line}) => '${line}, 분기';
+
+	/// ko: '출발·도착 바꾸기'
+	String get swapEndpoints => '출발·도착 바꾸기';
 }
 
 // Path: data
@@ -1672,9 +1676,6 @@ class Translations$editRide$ko {
 	/// ko: '도착역 다시 선택'
 	String get reselectTo => '도착역 다시 선택';
 
-	/// ko: '출발역부터 다시 선택'
-	String get repickHint => '출발역부터 다시 선택';
-
 	/// ko: '확인 필요'
 	String get needsCheck => '확인 필요';
 
@@ -1698,6 +1699,81 @@ class Translations$editRide$ko {
 
 	/// ko: '계속 수정'
 	String get keepEditing => '계속 수정';
+
+	/// ko: '기록 나누기'
+	String get split => '기록 나누기';
+
+	/// ko: '저장 뒤 가능'
+	String get saveBeforeSplit => '저장 뒤 가능';
+
+	/// ko: '계통으로 다시 고르기'
+	String get serviceRepick => '계통으로 다시 고르기';
+}
+
+// Path: split
+class Translations$split$ko {
+	Translations$split$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: '기록 나누기'
+	String get title => '기록 나누기';
+
+	/// ko: '(other) {기록 $n개}'
+	String pieces({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '기록 ${n}개',
+	);
+
+	/// ko: '내린 역 +$n'
+	String alightedAdded({required Object n}) => '내린 역 +${n}';
+
+	/// ko: '메모·열차 등 나머지 항목은 모든 조각에 복사됨'
+	String get copied => '메모·열차 등 나머지 항목은 모든 조각에 복사됨';
+
+	/// ko: '노선 경계'
+	String get lineBoundaries => '노선 경계';
+
+	/// ko: '갈아탄 역'
+	String get transfers => '갈아탄 역';
+
+	/// ko: '분기점 $n곳 제외'
+	String hiddenSkipped({required Object n}) => '분기점 ${n}곳 제외';
+
+	/// ko: '나눈 역에서 내림'
+	String get alightAtCuts => '나눈 역에서 내림';
+
+	/// ko: '(other) {$n개로 나누기}'
+	String apply({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '${n}개로 나누기',
+	);
+
+	/// ko: '(other) {기록 $n개로 나눔}'
+	String done({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '기록 ${n}개로 나눔',
+	);
+
+	/// ko: '$n번째'
+	String occurrence({required Object n}) => '${n}번째';
+
+	/// ko: '여기서 나누기'
+	String get cutHere => '여기서 나누기';
+
+	/// ko: '나눔'
+	String get cutOn => '나눔';
+
+	/// ko: '나눌 역 선택'
+	String get pickHint => '나눌 역 선택';
+
+	/// ko: '이 방향 열차가 서지 않는 역'
+	String get whyNoStop => '이 방향 열차가 서지 않는 역';
+
+	/// ko: '나누면 경로가 달라짐'
+	String get whyChangesPath => '나누면 경로가 달라짐';
+
+	/// ko: '나누지 못함'
+	String get failed => '나누지 못함';
 }
 
 // Path: lineDetail
@@ -3294,6 +3370,7 @@ extension on Translations {
 			'session.spokenSince' => ({required Object year}) => '${year}년부터 영업',
 			'session.spokenNotOpen' => '아직 개업 전',
 			'session.spokenBranchNoEnd' => ({required Object line}) => '${line}, 분기',
+			'session.swapEndpoints' => '출발·도착 바꾸기',
 			'data.osBackupLarge' => '기록 파일 20MB 초과 · Android 클라우드 백업에서 제외될 수 있음 · 백업 폴더 선택 필요',
 			'data.title' => '백업과 복원',
 			'data.folder' => '백업 폴더',
@@ -3462,9 +3539,9 @@ extension on Translations {
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
 			'sources.wikipedia.name' => '일본어 위키백과',
 			'sources.wikipedia.use' => '노선도, 연결, 폐선 이력, 일본어 읽는 법',
-			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			_ => null,
 		} ?? switch (path) {
+			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => '영어 이름, 일부 역 좌표',
 			'sources.wikidata.terms' => 'CC0 1.0',
@@ -3509,7 +3586,6 @@ extension on Translations {
 			'editRide.apply' => '적용',
 			'editRide.changeLine' => '노선 변경',
 			'editRide.reselectTo' => '도착역 다시 선택',
-			'editRide.repickHint' => '출발역부터 다시 선택',
 			'editRide.needsCheck' => '확인 필요',
 			'editRide.multiLineLocked' => '여러 노선 기록 · 구간 변경 불가',
 			'editRide.serviceLocked' => '운행 계통 기록 · 구간 변경 불가',
@@ -3518,6 +3594,26 @@ extension on Translations {
 			'editRide.discardBody' => '나가면 변경 내용 삭제',
 			'editRide.discard' => '나가기',
 			'editRide.keepEditing' => '계속 수정',
+			'editRide.split' => '기록 나누기',
+			'editRide.saveBeforeSplit' => '저장 뒤 가능',
+			'editRide.serviceRepick' => '계통으로 다시 고르기',
+			'split.title' => '기록 나누기',
+			'split.pieces' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}개', ), 
+			'split.alightedAdded' => ({required Object n}) => '내린 역 +${n}',
+			'split.copied' => '메모·열차 등 나머지 항목은 모든 조각에 복사됨',
+			'split.lineBoundaries' => '노선 경계',
+			'split.transfers' => '갈아탄 역',
+			'split.hiddenSkipped' => ({required Object n}) => '분기점 ${n}곳 제외',
+			'split.alightAtCuts' => '나눈 역에서 내림',
+			'split.apply' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}개로 나누기', ), 
+			'split.done' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}개로 나눔', ), 
+			'split.occurrence' => ({required Object n}) => '${n}번째',
+			'split.cutHere' => '여기서 나누기',
+			'split.cutOn' => '나눔',
+			'split.pickHint' => '나눌 역 선택',
+			'split.whyNoStop' => '이 방향 열차가 서지 않는 역',
+			'split.whyChangesPath' => '나누면 경로가 달라짐',
+			'split.failed' => '나누지 못함',
 			'lineDetail.soloMap' => '지도에서 이 노선만 보기',
 			'lineDetail.current' => '현재 구간',
 			'lineDetail.allTime' => '폐지 구간 포함',

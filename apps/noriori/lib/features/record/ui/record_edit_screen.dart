@@ -13,8 +13,11 @@ import '../../../i18n/strings.g.dart';
 import '../controller/line_search_controller.dart' show SearchRow;
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
+import '../controller/service_session_controller.dart';
 import 'line_search_screen.dart';
 import 'record_session_screen.dart';
+import 'record_split_screen.dart';
+import 'service_session_screen.dart';
 import 'ride_tile.dart' show EndDot;
 import 'session_date.dart' show DateAnswer, SessionDateDialog, showUnridable;
 import 'session_save_bar.dart' show relocationLabel;
@@ -77,12 +80,13 @@ String? _anchorRoute(Network network, List<RideLeg> legs) {
 
 /// 기록 수정에서 구간을 역 선택기로 다시 고를 수 있는가.
 ///
-/// 운행 계통 기록은 아니다(계통 입력 화면의 기록이다). 구간이 없거나 노선을 찾지 못한 가져오기 기록은 노선을 새로 골라 고친다.
+/// 구간이 없거나 노선을 찾지 못한 가져오기 기록은 노선을 새로 골라 고친다.
 /// 구간이 하나, 여러 바퀴, 한 노선의 여러 계통, 한 선택기 줄(같은 노선의 계통·이관 노선)로 이어진 구간이면 된다.
-/// 여러 노선을 한 번에 기록한 것은 아니다.
+/// 여러 노선을 한 번에 기록한 것은 아니다. 운행 계통 기록도 한 선택기 줄에 들면 된다(구간을 바꾸면 운행 계통을 지운다).
+/// 여러 노선에 걸친 운행 계통 기록은 계통 입력 화면으로 다시 고른다([canRepickService]).
 bool canEditRoute(Network network, Ride ride) {
-  if (ride.serviceId != null) return false;
   final legs = ride.legs;
+  if (ride.serviceId != null && legs.isEmpty) return false;
   if (legs.isEmpty || legs.first.routeId.value == unmatchedRef) return true;
   if (legs.length == 1) return true;
   if (_isLaps(network, legs)) return true;
@@ -93,8 +97,14 @@ bool canEditRoute(Network network, Ride ride) {
   return _anchorRoute(network, legs) != null;
 }
 
+/// 역 선택기로 고칠 수 없는 운행 계통 기록을 계통 입력 화면으로 다시 고를 수 있는가. 그 계통이 지금 판에 있어야 한다.
+bool canRepickService(Network network, Ride ride) {
+  final id = ride.serviceId;
+  return id != null && !canEditRoute(network, ride) && network.data.services.any((service) => service.id == id.value);
+}
+
 /// 저장된 구간으로 선택기를 여는 값.
-EditRouteSeed _seedOf(Network network, List<RideLeg> legs, String? dateInput) {
+EditRouteSeed _seedOf(Network network, List<RideLeg> legs, String? dateInput, RideId ride) {
   final first = legs.first;
   final last = legs.last;
   final crossLine = legs.length > 1 && !legs.every((leg) => leg.lineId == first.lineId);
@@ -109,6 +119,7 @@ EditRouteSeed _seedOf(Network network, List<RideLeg> legs, String? dateInput) {
     dateInput: dateInput,
     direction: first.direction,
     laps: _isLaps(network, legs) ? legs.length : 1,
+    editingRideId: ride,
   );
 }
 
@@ -144,6 +155,9 @@ class _FormState extends ConsumerState<_Form> {
 
   /// 선택기가 구간을 판정한 날. 구간의 이름과 경로 답은 이 날의 것이다.
   String? _pickedDate;
+
+  /// 고친 구간이 운행 계통 입력에서 왔다. 저장해도 운행 계통을 지우지 않는다.
+  bool _keepService = false;
   bool _badDate = false;
   bool _saving = false;
 
@@ -219,7 +233,7 @@ class _FormState extends ConsumerState<_Form> {
       toAlighted: _toAlighted,
       transferNodes: transfers,
       legs: changed ? legs ?? _legs : null,
-      clearService: changed && ride.serviceId != null,
+      clearService: changed && ride.serviceId != null && !_keepService,
     );
     if (!answered) return after;
     for (final MapEntry(:key, value: answer) in _answers.entries) {
@@ -248,6 +262,23 @@ class _FormState extends ConsumerState<_Form> {
         !setEquals(_transfers, {for (final node in ride.transferNodes) node.value}) ||
         _answers.isNotEmpty ||
         _legsChanged;
+  }
+
+  /// 나눌 수 있는 역이 있는 기록인가. 저장된 기록이 해석되고(ok) 끊을 수 있는 안쪽 역이 하나라도 있어야 한다.
+  /// 기록마다 한 번만 펼친다.
+  (Ride, bool)? _splitsCache;
+  bool _splitsOf(Network network, Ride ride) {
+    final cached = _splitsCache;
+    if (cached != null && identical(cached.$1, ride)) return cached.$2;
+    var can = false;
+    try {
+      can = RideInterpreter(network).ride(ride).status == ResolveStatus.ok &&
+          splittableStops(ride, network).stops.any((stop) => stop.canCut);
+    } on Object catch (error) {
+      logFailure('나눌 역 읽기 실패', error);
+    }
+    _splitsCache = (ride, can);
+    return can;
   }
 
   /// 경로가 갈려 답이 필요한 구간. 같은 구간을 여러 번 돌았으면 한 번만 묻는다.
@@ -332,21 +363,66 @@ class _FormState extends ConsumerState<_Form> {
         MaterialPageRoute(builder: (context) => LineSearchScreen(onPick: (row) => Navigator.pop(context, row))),
       );
       if (row == null || !mounted) return;
-      result = await _openPicker(EditRouteSeed(lineId: row.lineId, routeId: row.routeId, dateInput: date), line: row);
+      result = await _openPicker(
+        EditRouteSeed(lineId: row.lineId, routeId: row.routeId, dateInput: date, editingRideId: widget.ride.rideId),
+        line: row,
+      );
     } else {
-      result = await _openPicker(_seedOf(network, _legs, date));
+      result = await _openPicker(_seedOf(network, _legs, date, widget.ride.rideId));
     }
     if (result == null || !mounted) return;
     _apply(result);
   }
 
+  /// 여러 노선에 걸친 운행 계통 기록을 계통 입력 화면으로 다시 고른다. 기록 탭의 입력 상태를 건드리지 않게 제 범위로 덮어 연다.
+  Future<void> _editService() async {
+    final service = widget.ride.serviceId;
+    if (service == null) return;
+    final result = await Navigator.of(context).push<DraftReady>(
+      MaterialPageRoute(
+        builder: (context) => ProviderScope(
+          overrides: [serviceSessionProvider.overrideWith(ServiceSessionController.new)],
+          child: ServiceSessionScreen(
+            serviceId: service.value,
+            edit: ServiceEditSeed(legs: _legs, dateInput: _draftDate, editingRideId: widget.ride.rideId),
+          ),
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+    _apply(result);
+  }
+
+  /// 「기록 나누기」. 저장된 기록을 나눈다. 나누면 이 화면도 닫고 부른 곳(목록·여정·활동)으로 돌아간다.
+  Future<void> _split() async {
+    final router = GoRouter.of(context);
+    final done = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (context) => RecordSplitScreen(ride: widget.ride)),
+    );
+    if (done != true || !mounted) return;
+    setState(() => _leaving = true);
+    router.pop();
+  }
+
   /// 선택기가 돌려준 구간을 넣는다. 바뀐 끝의 승하차만 선택기의 값으로 바꾸고, 그대로인 끝은 고친 값을 둔다.
+  /// 출발과 도착을 맞바꿨으면(⇄) 두 끝의 승하차도 함께 맞바꾼다. 새 끝이 승하차할 수 없는 노드면 통과다.
   void _apply(DraftReady result) {
     final previous = _legs;
+    final swapped = previous.isNotEmpty &&
+        result.legs.first.fromNode == previous.last.toNode &&
+        result.legs.last.toNode == previous.first.fromNode &&
+        previous.first.fromNode != previous.last.toNode;
     setState(() {
-      if (previous.isEmpty || result.legs.first.fromNode != previous.first.fromNode) _fromAlighted = result.fromAlighted;
-      if (previous.isEmpty || result.legs.last.toNode != previous.last.toNode) _toAlighted = result.toAlighted;
+      if (swapped) {
+        final (from, to) = (_toAlighted, _fromAlighted);
+        _fromAlighted = result.fromAlighted && from;
+        _toAlighted = result.toAlighted && to;
+      } else {
+        if (previous.isEmpty || result.legs.first.fromNode != previous.first.fromNode) _fromAlighted = result.fromAlighted;
+        if (previous.isEmpty || result.legs.last.toNode != previous.last.toNode) _toAlighted = result.toAlighted;
+      }
       _legs = result.legs;
+      _keepService = result.preserveService;
       _pickedDate = result.dateInput;
       _date.text = result.dateInput?.replaceAll('-XX', '') ?? '';
       _badDate = false;
@@ -357,6 +433,7 @@ class _FormState extends ConsumerState<_Form> {
   /// `원래대로`. 구간과 두 끝의 승하차를 저장된 값으로 돌린다. 고른 갈아탄 역은 그대로다.
   void _reset() => setState(() {
         _legs = widget.ride.legs;
+        _keepService = false;
         _pickedDate = null;
         _fromAlighted = widget.ride.fromAlighted;
         _toAlighted = widget.ride.toAlighted;
@@ -520,6 +597,9 @@ class _FormState extends ConsumerState<_Form> {
     // 날짜나 구간을 바꿔 그날 탈 수 없으면 카드가 빨갛다. 저장은 막지 않는다: 누르면 이유를 알린다
     final unridable = (draft.dateInput != ride.dateInput || changed) && RideInterpreter(network).unridable(draft);
     final editable = canEditRoute(network, ride);
+    final byService = canRepickService(network, ride);
+    final splits = _splitsOf(network, ride);
+    final dirty = _dirty;
     Widget field(TextEditingController controller, String label,
             {String? error, int lines = 1, TextInputType? keyboard, String? hint, Widget? suffix}) =>
         TextField(
@@ -555,17 +635,31 @@ class _FormState extends ConsumerState<_Form> {
                 stored: ride,
                 changed: changed,
                 unridable: unridable,
-                editable: editable,
-                onTap: _saving || !editable ? null : _editRoute,
+                editable: editable || byService,
+                byService: byService,
+                onTap: _saving || !(editable || byService) ? null : (editable ? _editRoute : _editService),
               ),
-              if (changed)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton.icon(
-                    onPressed: _saving ? null : _reset,
-                    icon: const Icon(Icons.undo, size: 18),
-                    label: Text(t.reset),
-                  ),
+              if (changed || splits)
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 4,
+                  children: [
+                    if (changed)
+                      TextButton.icon(
+                        onPressed: _saving ? null : _reset,
+                        icon: const Icon(Icons.undo, size: 18),
+                        label: Text(t.reset),
+                      ),
+                    // 저장하지 않은 고친 값이 있으면 나누지 않는다. 나눈 첫 조각이 고치기 전 값으로 덮어쓰지 않게 한다
+                    if (splits)
+                      TextButton.icon(
+                        onPressed: _saving || dirty ? null : _split,
+                        icon: const Icon(Icons.content_cut, size: 18),
+                        label: Text(t.split),
+                      ),
+                    if (splits && dirty)
+                      Text(t.saveBeforeSplit, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+                  ],
                 ),
               const SizedBox(height: 16),
               for (final question in questions) ...[
@@ -673,7 +767,11 @@ class _RouteCard extends ConsumerWidget {
     required this.unridable,
     required this.editable,
     required this.onTap,
+    this.byService = false,
   });
+
+  /// 누르면 역 선택기가 아니라 운행 계통 입력 화면으로 다시 고른다.
+  final bool byService;
 
   /// 고치는 중인 기록.
   final Ride draft;
@@ -817,6 +915,7 @@ class _RouteCard extends ConsumerWidget {
             ],
           ),
         if (lock != null) Text(lock, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+        if (byService) Text(t.editRide.serviceRepick, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
       ],
     );
     final border = Border.all(color: unridable ? scheme.error : tokens.hairline);
@@ -847,7 +946,7 @@ class _RouteCard extends ConsumerWidget {
     return TapSemantics(
       container: true,
       label: label,
-      hint: t.editRide.routeEdit,
+      hint: byService ? t.editRide.serviceRepick : t.editRide.routeEdit,
       enabled: onTap != null,
       onTap: onTap,
       child: Material(
