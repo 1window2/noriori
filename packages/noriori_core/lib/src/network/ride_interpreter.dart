@@ -178,9 +178,7 @@ final class RideInterpreter implements RecordInterpreter {
   }
 
   /// 기간들 가운데 가장 늦은 끝. 끝이 없는 기간은 영업 중이다.
-  String _latestEnd(Iterable<NetPeriod> periods) => periods
-      .map((period) => period.toHi)
-      .reduce((end, to) => to.compareTo(end) > 0 ? to : end);
+  String _latestEnd(Iterable<NetPeriod> periods) => periods.map((period) => period.toHi).reduce(later);
 
   /// 입력한 날에 아직 개업하지 않았거나 정차 기간 사이라 서지 않은 승하차역이 있는가.
   bool _beforeStop(Ride ride, DateSpan date, List<Expansion> expansions) => _endStops(ride, expansions).any(

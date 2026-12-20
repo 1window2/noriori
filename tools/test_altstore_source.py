@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # tools/altstore_source.py 단위 시험. 만든 소스가 AltStore·SideStore 형식에 맞는가와 실패 조건마다 걸리는지 본다.
 #   python3 -I tools/test_altstore_source.py      (tools/all.sh가 부른다)
-import os,sys,copy,json,struct,tempfile,unittest
+import os,sys,copy,struct,tempfile,unittest
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import altstore_source as A
 

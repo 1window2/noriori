@@ -256,11 +256,11 @@ final class CsvExporter {
 
   /// 그 노선이 그 구간에서 그 역에 선 마지막 날. 지금도 서면 없다.
   String? _lastDay(String routeId, String node, String lineId, List<String> edges) {
-    String? first(Iterable<String> days) => days.isEmpty ? null : days.reduce((a, b) => a.compareTo(b) < 0 ? a : b);
+    String? first(Iterable<String> days) => days.isEmpty ? null : days.reduce(earlier);
     String? last(Iterable<NetPeriod> periods) =>
         periods.isEmpty || periods.any((period) => !period.ended)
             ? null
-            : periods.map((period) => period.toHi).reduce((a, b) => a.compareTo(b) > 0 ? a : b);
+            : periods.map((period) => period.toHi).reduce(later);
     final end = first([
       ?last([for (final stop in network.stops(routeId)) if (stop.node == node) stop.period]),
       for (final edge in edges) ...[

@@ -6,6 +6,7 @@ import sys,os,json,re,sqlite3,collections,math
 HERE=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
 from lib import lohi
+from common import decode_polyline
 B=sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'build')
 C=json.load(open(os.path.join(HERE,'cases.json'),encoding='utf-8'))['cases']
 m=sqlite3.connect(os.path.join(B,'master.sqlite'));n=sqlite3.connect(os.path.join(B,'names.sqlite'))
@@ -314,16 +315,7 @@ def judge(c):
         def _sh(ab_):
             r_=m.execute('select s.polyline,e.from_node from edge e join edge_shape s on s.edge_id=e.id where (e.from_node=? and e.to_node=?) or (e.from_node=? and e.to_node=?)',(ab_[0],ab_[1],ab_[1],ab_[0])).fetchone()
             if not r_:return None
-            out_=[];i_=0;la_=lo_=0;s_=r_[0]
-            while i_<len(s_):
-                v_=[]
-                for _ in range(2):
-                    q_=sh_=0
-                    while True:
-                        b_=ord(s_[i_])-63;i_+=1;q_|=(b_&0x1f)<<sh_;sh_+=5
-                        if b_<0x20:break
-                    v_.append(~(q_>>1) if q_&1 else q_>>1)
-                la_+=v_[0];lo_+=v_[1];out_.append((la_/1e5,lo_/1e5))
+            out_=decode_polyline(r_[0])
             return out_[0] if r_[1]==c['node'] else out_[-1]
         p1_,p2_=_sh(c['e1']),_sh(c['e2'])
         if not p1_ or not p2_:return False
@@ -344,16 +336,7 @@ def judge(c):
         ok_=[]
         for e_,a_,b_,s_ in m.execute('select e.id,e.from_node,e.to_node,s.polyline from edge e join edge_shape s on s.edge_id=e.id'):
             if {a_,b_}!={c['a'],c['b']} or e_ not in TE_:continue
-            out_=[];i_=0;la_=lo_=0
-            while i_<len(s_):
-                v_=[]
-                for _ in range(2):
-                    q_=sh_=0
-                    while True:
-                        b2_=ord(s_[i_])-63;i_+=1;q_|=(b2_&0x1f)<<sh_;sh_+=5
-                        if b2_<0x20:break
-                    v_.append(~(q_>>1) if q_&1 else q_>>1)
-                la_+=v_[0];lo_+=v_[1];out_.append((lo_/1e5,la_/1e5))
+            out_=decode_polyline(s_,order='lonlat')
             j_=0 if a_==c['node'] else 1;p1_=TE_[e_][j_];p2_=out_[0 if j_==0 else -1]
             ok_.append(math.hypot((p1_[0]-p2_[0])*111320*math.cos(math.radians(p1_[1])),(p1_[1]-p2_[1])*110570)<=c.get('m',2.0))
         return bool(ok_) and any(ok_)

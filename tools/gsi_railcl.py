@@ -13,15 +13,11 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import IMP
 import mvt
 from gsi_match import tiles_for
+from common import file_sha256 as sha
 OUT=os.path.join(IMP,'gsi','optimal_bvmap-v1')
 URL='https://cyberjapandata.gsi.go.jp/xyz/optimal_bvmap-v1/{z}/{x}/{y}.pbf'
 JOIN_M=0.3
 KEEP=('vt_code','vt_rtcode','vt_sngldbl','vt_railstate','vt_lvorder','vt_flag17')
-def sha(p):
-    h=hashlib.sha256()
-    with open(p,'rb') as f:
-        for b in iter(lambda:f.read(1<<20),b''):h.update(b)
-    return h.hexdigest()
 def main(db,man):
     os.makedirs(OUT,exist_ok=True)
     msha=sha(man);rows=[json.loads(l) for l in open(man,encoding='utf-8') if l.strip()]

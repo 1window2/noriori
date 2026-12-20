@@ -13,14 +13,11 @@
 #   id_rename.json)이 되살아나지 않았는지와 ID 잠금(data/ids.lock)이 있는지만 본다. 시드를 다시 만들면(NORIORI_SEED_FORCE=1 → --write) 동결 표시가 지워진다
 import ast,hashlib,json,os,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0,os.path.join(ROOT,'tools'))
+from common import file_sha256 as sha
 SRC=os.path.join(ROOT,'data','source');OUT=os.path.join(SRC,'.generated.json');T=os.path.join(ROOT,'tools')
 # 생성 단계가 돌리는 도구 (tools/all.sh의 생성 구획과 같아야 한다: --check가 all.sh를 읽어 대조한다)
 GEN=('n02_stations.py','gen_renames.py','gen_old.py','gen_n05.py','gen_source.py','gen_wiki.py','gen_extra.py','remap_edges.py','lock_sources.py','compile.py','gen_en_names.py','gen_geometry.py')
-def sha(p):
-    h=hashlib.sha256()
-    with open(p,'rb') as f:
-        for b in iter(lambda:f.read(1<<20),b''):h.update(b)
-    return h.hexdigest()
 def tree(base,skip=()):
     """폴더의 (상대 경로 → 지문). 점으로 시작하는 파일과 skip 폴더는 뺀다"""
     out={}

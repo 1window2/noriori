@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 # data/imports의 스냅샷 판을 data/sources.lock에 적는다: 경로, 크기, sha256, 받은 날, 원천 URL, 도구 버전
 # 받은 날은 파일 mtime이다. 체크아웃이나 복사로 mtime이 바뀌어도 sha256이 같으면 처음 적은 날을 유지한다
-import sys,os,json,gzip,hashlib,datetime,platform,subprocess,urllib.parse
+import sys,os,json,gzip,datetime,platform,subprocess,urllib.parse
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+from common import file_sha256 as sha
 OUT=os.path.join(ROOT,'data','sources.lock')
 WIKI='https://ja.wikipedia.org/w/api.php'
 SD='https://github.com/Seo-4d696b75/station_database'
@@ -31,11 +32,6 @@ def url_of(rel):
         if r.get('title') and r.get('revid'):return f"https://ja.wikipedia.org/w/index.php?title={urllib.parse.quote(r['title'])}&oldid={r['revid']}"
         return WIKI
     return None
-def sha(p):
-    h=hashlib.sha256()
-    with open(p,'rb') as f:
-        for b in iter(lambda:f.read(1<<20),b''):h.update(b)
-    return h.hexdigest()
 def tippecanoe():
     try:
         r=subprocess.run(['tippecanoe','--version'],capture_output=True,text=True)

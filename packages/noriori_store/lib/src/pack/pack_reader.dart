@@ -4,14 +4,10 @@ import 'package:drift/drift.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../db/user_db.dart';
-import '../records/record_queries.dart';
-import 'network_reader.dart' show periodOfRow;
-import 'pack_contract.g.dart';
+import '../records/record_summaries.dart';
+import 'network_reader.dart' show byPeriodOrder, periodColumns, periodOfRow, sqlMarks;
 import 'pack_export_names.dart';
 import 'pack_meta.dart';
-
-/// 이 코드가 읽을 수 있는 데이터 팩의 스키마. 표 선언(tools/schema.py)에서 만든 값이다.
-const supportedPackSchema = packSchemaVersion;
 
 /// 팩의 규모. 판이 붙었는지 화면과 시험에서 확인하는 값이다.
 final class PackSummary {
@@ -194,7 +190,7 @@ final class PackReader {
       lineRows: await _nameRows('line', [for (final row in changed) row.read('entity_id')]),
       members: [
         for (final row in await _db.customSelect(
-          'SELECT line_id, member_line_id, valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi FROM master.line_period '
+          'SELECT line_id, member_line_id, $periodColumns FROM master.line_period '
           "WHERE kind = 'member' AND member_line_id IS NOT NULL AND member_line_id != '' "
           "AND ifnull(from_node, '') = '' AND ifnull(to_node, '') = ''",
         ).get())
@@ -230,7 +226,7 @@ final class PackReader {
     final routeStations = <String, Map<String, String>>{};
     // 계통 한정 이름(尼崎港線의 尼崎仮乗降場)도 그 계통에서 받는다. 같은 글자의 이름이 둘이면 뒤 기간의 것이다
     for (final row in await _db
-        .customSelect("SELECT route_id, text, entity_id FROM names.name_route WHERE lang = 'ja' AND entity_type = 'node' $_byPeriod")
+        .customSelect("SELECT route_id, text, entity_id FROM names.name_route WHERE lang = 'ja' AND entity_type = 'node' $byPeriodOrder")
         .get()) {
       for (final key in importIndexKeys(row.read('text'))) {
         (routeStations[row.read<String>('route_id')] ??= {})[key] = row.read('entity_id');
@@ -250,11 +246,8 @@ final class PackReader {
     );
   }
 
-  /// 기간 표를 읽는 차례: 기간 순, 기간이 같으면 팩에 든 차례.
-  static const _byPeriod = 'ORDER BY valid_from_lo, valid_to_hi, rowid';
-
   /// 이름 행의 열. 기본 행(「지금 이름」)은 시작 원문이 없고 끝이 없는 행이다.
-  static const _nameColumns = 'text, kana, line_id, valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi, '
+  static const _nameColumns = 'text, kana, line_id, $periodColumns, '
       "(valid_from IS NULL AND (valid_to IS NULL OR valid_to = 'ongoing')) AS base";
 
   Future<String> _floor() async => (await PackMeta.of(_db)).floorDate;
@@ -264,7 +257,7 @@ final class PackReader {
     final floor = await _floor();
     final rows = await _db.customSelect(
       'SELECT entity_type, entity_id, $_nameColumns FROM names.name '
-      "WHERE lang = 'ja' AND entity_type IN ('node', 'line', 'operator') $_byPeriod",
+      "WHERE lang = 'ja' AND entity_type IN ('node', 'line', 'operator') $byPeriodOrder",
     ).get();
     final grouped = <String, Map<String, List<NameRow>>>{};
     for (final row in rows) {
@@ -382,7 +375,7 @@ final class PackReader {
   Future<({double south, double west, double north, double east})?> boundsOf(Iterable<String> nodes) async {
     final list = nodes.toSet().toList();
     if (list.isEmpty) return null;
-    final marks = List.filled(list.length, '?').join(', ');
+    final marks = sqlMarks(list.length);
     final row = await _db.customSelect(
       'SELECT min(lat) AS s, min(lon) AS w, max(lat) AS n, max(lon) AS e '
       'FROM master.node_position WHERE node_id IN ($marks)',
@@ -551,7 +544,7 @@ final class PackReader {
     if (ids.isEmpty) return const {};
     final rows = await _db.customSelect(
       'SELECT entity_id, lang, $_nameColumns FROM names.name_route '
-      "WHERE entity_type = 'node' AND route_id = ? AND entity_id IN (${List.filled(ids.length, '?').join(',')}) $_byPeriod",
+      "WHERE entity_type = 'node' AND route_id = ? AND entity_id IN (${sqlMarks(ids.length)}) $byPeriodOrder",
       variables: [Variable.withString(routeId), for (final id in ids) Variable.withString(id)],
     ).get();
     final grouped = <String, Map<String, List<NameRow>>>{};
@@ -577,9 +570,9 @@ final class PackReader {
   Future<Map<String, String>> pastTempMarks(Iterable<String> ids, String lineId, {String? routeId}) async {
     final list = ids.toSet().toList();
     if (list.isEmpty) return const {};
-    final marks = List.filled(list.length, '?').join(',');
+    final marks = sqlMarks(list.length);
     final routed = routeId != null;
-    const columns = 'node_id, kind, valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi';
+    const columns = 'node_id, kind, $periodColumns';
     final rows = await _db.customSelect(
       'SELECT $columns, 0 AS routed FROM names.stop_mark '
       'WHERE line_id = ? AND node_id IN ($marks)'
@@ -610,7 +603,7 @@ final class PackReader {
     // 정식 역으로 올랐다: 표식이 끝난 뒤에도 그 노선(계통 한정 표식이면 그 계통)에서 서는 기간이 있다
     final stops = await _db.customSelect(
       'SELECT s.node_id, s.route_id, s.valid_to_hi FROM master.route_stop s JOIN master.route r ON r.id = s.route_id '
-      'WHERE s.is_stop = 1 AND r.line_id = ? AND s.node_id IN (${List.filled(past.length, '?').join(',')})',
+      'WHERE s.is_stop = 1 AND r.line_id = ? AND s.node_id IN (${sqlMarks(past.length)})',
       variables: [Variable.withString(lineId), for (final id in past) Variable.withString(id)],
     ).get();
     final promoted = <String>{};
@@ -677,10 +670,10 @@ final class PackReader {
 
   Future<Map<String, Map<String, List<NameRow>>>> _nameRows(String type, List<String> ids) async {
     if (ids.isEmpty) return const {};
-    final marks = List.filled(ids.length, '?').join(',');
+    final marks = sqlMarks(ids.length);
     final rows = await _db.customSelect(
       'SELECT entity_id, lang, $_nameColumns FROM names.name '
-      'WHERE entity_type = ? AND entity_id IN ($marks) $_byPeriod',
+      'WHERE entity_type = ? AND entity_id IN ($marks) $byPeriodOrder',
       variables: [Variable.withString(type), for (final id in ids) Variable.withString(id)],
     ).get();
     final grouped = <String, Map<String, List<NameRow>>>{};
@@ -975,8 +968,8 @@ final class PackReader {
     final kinds = {for (final (kind, _) in keys) kind}.toList();
     for (var start = 0; start < ids.length; start += 300) {
       final part = ids.sublist(start, start + 300 > ids.length ? ids.length : start + 300);
-      final marks = List.filled(part.length, '?').join(',');
-      final kindMarks = List.filled(kinds.length, '?').join(',');
+      final marks = sqlMarks(part.length);
+      final kindMarks = sqlMarks(kinds.length);
       final variables = [for (final id in part) Variable.withString(id)];
       final kindVariables = [for (final kind in kinds) Variable.withString(kind)];
       const nulls = 'NULL AS kana, NULL AS line_id, NULL AS valid_from_lo, NULL AS valid_from_hi, NULL AS valid_to_lo, NULL AS valid_to_hi, 0 AS base';
@@ -1027,7 +1020,7 @@ final class PackReader {
     }
     final grouped = <(String, String), Map<String, List<NameRow>>>{};
     for (final MapEntry(:key, value: list) in periodRows.entries) {
-      // [_byPeriod]와 같은 차례(시작 하한, 끝 상한, 행 번호)
+      // [byPeriodOrder]와 같은 차례(시작 하한, 끝 상한, 행 번호)
       list.sort((a, b) {
         final from = a.$2.compareTo(b.$2);
         if (from != 0) return from;
@@ -1045,12 +1038,12 @@ final class PackReader {
   Future<List<SelectorLink>> routeLinks(String routeId, {bool carryover = false}) async {
     // 승계 켬이면 국철 시대 구선로도 잇는다 (route_link_carryover, DESIGN §2.9 E)
     const columns = 'seq, kind, side, flow, at_edge, other_line_id, other_route_id, other_node, '
-        'next_stop_node, terminal_node, valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi';
+        'next_stop_node, terminal_node, $periodColumns';
     // 스위치백 직통 표식 기간(route_link_reverse, 11회차 S3)
     final spans = <(int, String?, String?), List<ReverseSpan>>{};
     final reverse = await _db.customSelect(
-      'SELECT seq, other_line_id, next_stop_node, valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi '
-      'FROM master.route_link_reverse WHERE route_id = ? $_byPeriod',
+      'SELECT seq, other_line_id, next_stop_node, $periodColumns '
+      'FROM master.route_link_reverse WHERE route_id = ? $byPeriodOrder',
       variables: [Variable.withString(routeId)],
     ).get();
     for (final row in reverse) {
@@ -1105,7 +1098,7 @@ final class PackReader {
   /// 토막의 날짜는 하루로 적는다. 범위로 적힌 토막이 생기면 넓은 쪽(가장 이른 시작, 가장 늦은 끝)이다
   Future<List<({String from, String to})>> tempWindows(String routeId) async {
     final rows = await _db.customSelect(
-      'SELECT valid_from_lo, valid_to_hi FROM master.route_temp_window WHERE route_id = ? $_byPeriod',
+      'SELECT valid_from_lo, valid_to_hi FROM master.route_temp_window WHERE route_id = ? $byPeriodOrder',
       variables: [Variable(routeId)],
     ).get();
     return [for (final row in rows) (from: row.read<String>('valid_from_lo'), to: row.read<String>('valid_to_hi'))];
@@ -1120,7 +1113,7 @@ final class PackReader {
     if (list.isEmpty) return const {};
     final rows = await _db.customSelect(
       'SELECT old_node, new_node, moved_on_lo, moved_on_hi FROM master.node_move '
-      'WHERE moved_on IS NOT NULL AND old_node IN (${List.filled(list.length, '?').join(',')}) ORDER BY moved_on_lo, moved_on_hi, rowid',
+      'WHERE moved_on IS NOT NULL AND old_node IN (${sqlMarks(list.length)}) ORDER BY moved_on_lo, moved_on_hi, rowid',
       variables: [for (final id in list) Variable.withString(id)],
     ).get();
     final moves = {
@@ -1139,7 +1132,7 @@ final class PackReader {
     final newRows = await _nameRows('node', {for (final m in moves.values) m.node}.toList());
     final floor = await _floor();
     String? shown(({String node, String on, String year}) m, List<String> langs) =>
-        _pick(newRows[m.node], langs, lineId: lineId, date: date == null || date.compareTo(m.on) >= 0 ? date : m.on, floor: floor);
+        _pick(newRows[m.node], langs, lineId: lineId, date: date == null ? null : later(date, m.on), floor: floor);
     String core(String s) => s.replaceAll(RegExp(r'\s*[（(](旧|구)[)）]\s*$'), '').trim();
     return {
       for (final MapEntry(key: old, value: m) in moves.entries)
@@ -1153,7 +1146,7 @@ final class PackReader {
   /// 한 순번에 기간 행이 둘이면 뒤 기간의 것이다
   Future<Map<int, NetPeriod>> carryoverStops(String routeId) async {
     final rows = await _db.customSelect(
-      'SELECT seq, valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi FROM master.route_stop_carryover WHERE route_id = ? $_byPeriod',
+      'SELECT seq, $periodColumns FROM master.route_stop_carryover WHERE route_id = ? $byPeriodOrder',
       variables: [Variable.withString(routeId)],
     ).get();
     return {for (final row in rows) row.read<int>('seq'): periodOfRow(row)};
@@ -1217,7 +1210,7 @@ final class PackReader {
     final rows = await _db.customSelect(
       'SELECT DISTINCT l.archive_id, l.node_id, s.valid_to_lo, s.valid_to_hi FROM master.archive_node_link l '
       'JOIN master.archive_stop s ON s.id = l.archive_id '
-      'WHERE l.node_id IN (${List.filled(list.length, '?').join(',')}) AND l.route_id IN (${List.filled(routeList.length, '?').join(',')}) '
+      'WHERE l.node_id IN (${sqlMarks(list.length)}) AND l.route_id IN (${sqlMarks(routeList.length)}) '
       'ORDER BY l.archive_id, l.node_id',
       variables: [for (final id in list) Variable.withString(id), for (final id in routeList) Variable.withString(id)],
     ).get();
@@ -1232,7 +1225,7 @@ final class PackReader {
     final ids = [for (final x in linkIds) if (x.startsWith('link:')) x.substring(5)];
     if (ids.isEmpty) return const {};
     final rows = await _db.customSelect(
-      'SELECT id, line_id FROM master.archive_stop WHERE id IN (${List.filled(ids.length, '?').join(',')})',
+      'SELECT id, line_id FROM master.archive_stop WHERE id IN (${sqlMarks(ids.length)})',
       variables: [for (final id in ids) Variable.withString(id)],
     ).get();
     final lineOf = {for (final row in rows) row.read<String>('id'): row.readNullable<String>('line_id')};
@@ -1252,10 +1245,10 @@ final class PackReader {
   Future<List<ArchiveBranch>> archiveBranches(Iterable<String> nodes, {Iterable<String>? routes}) async {
     final list = nodes.toSet().toList();
     if (list.isEmpty) return const [];
-    final marks = List.filled(list.length, '?').join(',');
+    final marks = sqlMarks(list.length);
     final routeList = routes?.toSet().toList();
     if (routeList != null && routeList.isEmpty) return const [];
-    final routeMarks = routeList == null ? '' : List.filled(routeList.length, '?').join(',');
+    final routeMarks = routeList == null ? '' : sqlMarks(routeList.length);
     final rows = await _db.customSelect(
       routeList == null
           ? 'SELECT id, at_node, valid_to_lo, valid_to_hi FROM master.archive_line WHERE at_node IN ($marks) ORDER BY rowid'
@@ -1281,7 +1274,7 @@ final class PackReader {
   Future<Map<String, ArchivePlace>> archivePlaces(Iterable<String> ids) async {
     final list = ids.toSet().toList();
     if (list.isEmpty) return const {};
-    final marks = List.filled(list.length, '?').join(',');
+    final marks = sqlMarks(list.length);
     final variables = [for (final id in list) Variable.withString(id)];
     // 역과 노선을 한 문장으로 읽는다. 같은 ID면 노선 행이 뒤라 앞 것을 덮는다(두 문장으로 읽던 때와 같다)
     final rows = await _db.customSelect(

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 # tools/check_ids.py·tools/redirects.py 단위 시험 (ARCHITECTURE §7.3 #1). 작은 가짜 잠금·빌드로 실패 조건마다 걸리는지 본다.
 #   python3 -I tools/test_check_ids.py      (tools/all.sh가 check_ids 뒤에 부른다)
-import os,sys,copy,unittest
+import os,sys,unittest
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import check_ids as C
 import redirects as R
@@ -16,7 +16,6 @@ def build():
 INS=[{'node':'n_beta','edge':'e_000001','new_edge':'e_096601'}]
 def first():
     return C.make_lock(None,build(),[],'test',INS,seed_retired=[('n_old_name','id_rename:rename',['n_alpha']),('n_beta','id_map',[])],seed_edges={'e_000099','e_000001'})
-def cats(bad):return set(bad)
 def has(bad,word):return any(word in k for k in bad)
 class Lock(unittest.TestCase):
     def test_clean(self):

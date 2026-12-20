@@ -2,7 +2,7 @@
 # 로컬 QA: 현행 N02 선형을 OSM 경로와 겹쳐 본다. 결과는 공개 데이터에 넣지 않는다 (설계 §2.11)
 #   python3 -I tools/dev/geo_qa.py [허용 km]
 # 다른 노선 선로를 탔거나 평행선으로 돌아간 구간을 찾는다. 결과: data/candidates/geo_qa.json
-import sys,os,json,math,collections
+import sys,os,json,math
 T=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,T)
 src=open(os.path.join(T,'gen_geometry.py'),encoding='utf-8').read()

@@ -463,15 +463,15 @@ final class RouteResolver {
 
   /// 경로의 칸이 모두 함께 있던 날이 있는가. 옛 선로와 새 선로를 섞은 고리 경로를 뺀다.
   bool _oneDay(List<_Hop> path) {
-    var lo = '0000-01-01';
+    var lo = NetPeriod.minDate;
     var hi = DateSpan.maxDate;
     for (final hop in path) {
       final rows = network.attrsOfEdge(hop.edge);
       if (rows.isEmpty) continue;
-      final from = rows.map((r) => r.period.fromLo).reduce((x, y) => x.compareTo(y) <= 0 ? x : y);
-      final to = rows.map((r) => r.period.toHi).reduce((x, y) => x.compareTo(y) >= 0 ? x : y);
-      if (from.compareTo(lo) > 0) lo = from;
-      if (to.compareTo(hi) < 0) hi = to;
+      final from = rows.map((r) => r.period.fromLo).reduce(earlier);
+      final to = rows.map((r) => r.period.toHi).reduce(later);
+      lo = later(lo, from);
+      hi = earlier(hi, to);
     }
     return lo.compareTo(hi) < 0;
   }
