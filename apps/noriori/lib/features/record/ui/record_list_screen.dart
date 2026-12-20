@@ -9,6 +9,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import '../controller/ride_query_controller.dart';
 import '../controller/trip_controller.dart';
+import 'planned_banner.dart';
 import 'ride_query_bar.dart';
 import 'ride_tile.dart';
 import 'trip_screens.dart';
@@ -111,6 +112,8 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
     return Column(
       children: [
         if (query.searchOpen) RideSearchBar(scope: widget.scope),
+        // 지난 예정의 확인 띠. 기록 탭 첫 화면에만 둔다 (DESIGN §5.5)
+        if (widget.scope == RideScope.home && !picking) const PlannedBanner(),
         Expanded(child: body),
       ],
     );

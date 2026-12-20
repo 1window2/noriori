@@ -65,6 +65,18 @@ def edtf_range(v):
     raise ValueError(f"EDTF 해석 불가: {v!r}")
 
 
+def is_planned_input(date_input, today):
+    """예정 기록(「곧 탈 구간」, DESIGN §5.5)인가: 입력 날짜의 하한이 오늘보다 뒤다.
+    앱 isPlannedInput(core date_rules.dart)과 SQL `replace(replace(date_input,'XX','01'),'X','0') > ?`와 같다."""
+    if date_input is None:
+        return False
+    try:
+        lo = edtf_range(date_input)[0]
+    except ValueError:
+        return False
+    return lo is not None and lo > today
+
+
 def state_on(d, f_lo, f_hi, t_lo, t_hi):
     """날짜 d(EDTF)가 [from, to) 기간에 대해 어떤 상태인가.
     범위 날짜는 겹치면 탈 수 있고, 다 들어가야 yes (§5.4).
@@ -1150,6 +1162,9 @@ class App:
             den = {k: v for k, v in den.items() if v["edge_id"] in scope_edges}
         hit = set()
         for r in rides:
+            # 예정 기록은 그날 0시(JST)가 올 때까지 어느 기준에도 들지 않는다 (앱 RecordQueries._riddenClause)
+            if is_planned_input(r.get("date"), self.today):
+                continue
             if basis not in ("alltime", "current"):
                 if self.effective_hi(r) > f"{basis}-12-31":
                     continue
@@ -1739,6 +1754,30 @@ def scenarios(A, R):
     k2 = round(sum(v["km"] for v in A.denom_units("current", "on").values()), 1)
     A.today = save
     R.add("K-date", "현행 분모가 오늘 날짜로 바뀌는가 (§2.8 J)", "2018-03-31→04-01 차이 108.1 (三江線)", f"{k1} → {k2}, 차이 {round(k1 - k2, 1)}", approx(k1 - k2, 108.1), "denominator 표의 current는 한 값이라 denominator_unit으로 계산해야 함")
+
+    # ---- P. 곧 탈 구간 (DESIGN §5.5) -----------------------------------
+    import datetime
+    def plus(day, n):
+        return (datetime.date.fromisoformat(day) + datetime.timedelta(days=n)).isoformat()
+    es = {e for e, rows in A._attrs.items() if any(a["line_id"] == "l_joban_line" for a in rows)}
+    st = A.record("r_joban_line", "n_mito", "n_katsuta", A.today)
+    base = A.ride_of(st)
+    def ridden(date):
+        return A.completion([dict(base, date=date)], "current", "on", es)["num_units"]
+    got = {k: ridden(d) for k, d in (("today", A.today), ("tomorrow", plus(A.today, 1)), ("month", A.today[:7] + "-XX"),
+                                       ("next_year", f"{int(A.today[:4]) + 1}-XX-XX"), ("undated", None))}
+    R.add("P1", "예정 기록은 완주에 들지 않는다 (오늘·오늘이 든 달·날짜 모름은 든다, 내일·다음 해는 빠진다)", "오늘·달·모름 > 0, 내일·다음 해 0",
+          got, got["today"] > 0 and got["month"] == got["today"] and got["undated"] == got["today"] and got["tomorrow"] == 0 and got["next_year"] == 0)
+    save = A.today
+    day = plus(save, 1)
+    before = ridden(day)
+    A.today = day
+    after = ridden(day)
+    A.today = save
+    R.add("P2", "자정이 지나 그날이 오면 저절로 탄 기록 (A.today 넘김)", "전날 0 → 그날 > 0", f"{before} → {after}", before == 0 and after > 0)
+    parity = [(d, t) for d in (None, save, day, save[:7] + "-XX", f"{save[:3]}X-XX-XX", f"{int(save[:4]) + 1}-XX-XX") for t in (save, day)
+              if is_planned_input(d, t) != (d is not None and d.replace("XX", "01").replace("X", "0") > t)]
+    R.add("P3", "예정 판정의 Python ↔ SQL 식 짝 (replace(replace(date_input,'XX','01'),'X','0') > 오늘)", "어긋남 0", parity, not parity)
 
     # ---- L. 기록 승계 부가 ----------------------------------------------
     r = "r_shinetsu_main_line"

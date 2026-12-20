@@ -120,6 +120,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	];
 	late final Translations$date$ko date = Translations$date$ko._(_root);
 	late final Translations$pack$ko pack = Translations$pack$ko._(_root);
+	late final Translations$planned$ko planned = Translations$planned$ko._(_root);
 }
 
 // Path: app
@@ -1556,6 +1557,9 @@ class Translations$ticket$ko {
 	/// ko: '乗車'
 	String get rideStamp => '乗車';
 
+	/// ko: '予定'
+	String get plannedStamp => '予定';
+
 	/// ko: '되돌리기'
 	String get undo => '되돌리기';
 
@@ -2477,6 +2481,78 @@ class Translations$pack$ko {
 
 	/// ko: '자세히'
 	String get details => '자세히';
+}
+
+// Path: planned
+class Translations$planned$ko {
+	Translations$planned$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: '예정'
+	String get badge => '예정';
+
+	/// ko: 'D-$n'
+	String daysLeft({required Object n}) => 'D-${n}';
+
+	/// ko: '곧 탈 구간'
+	String get legend => '곧 탈 구간';
+
+	/// ko: '그날 0시(JST)부터 탄 기록'
+	String get dateNote => '그날 0시(JST)부터 탄 기록';
+
+	/// ko: '앞으로 탈 기록은 하루까지 입력'
+	String get exactDay => '앞으로 탈 기록은 하루까지 입력';
+
+	/// ko: '1년 뒤까지 입력'
+	String get tooFar => '1년 뒤까지 입력';
+
+	/// ko: '예정 저장'
+	String get save => '예정 저장';
+
+	/// ko: '예정 추가'
+	String get added => '예정 추가';
+
+	/// ko: '곧 탈 승차권'
+	String get ticket => '곧 탈 승차권';
+
+	/// ko: '타면 새 구간 $km km'
+	String newKm({required Object km}) => '타면 새 구간 ${km} km';
+
+	/// ko: '새 구간 없음'
+	String get noNew => '새 구간 없음';
+
+	/// ko: '예정으로 바뀌면 통계에서 빠짐'
+	String get becomes => '예정으로 바뀌면 통계에서 빠짐';
+
+	/// ko: '지난 예정 $n건'
+	String bannerTitle({required Object n}) => '지난 예정 ${n}건';
+
+	/// ko: '탔으면 그대로 두기, 못 탔으면 수정·삭제'
+	String get bannerBody => '탔으면 그대로 두기, 못 탔으면 수정·삭제';
+
+	/// ko: '그대로 두기'
+	String get keep => '그대로 두기';
+
+	/// ko: '$ridden km (+예정 $planned km)'
+	String tripKm({required Object ridden, required Object planned}) => '${ridden} km (+예정 ${planned} km)';
+
+	/// ko: '곧 탈 구간 $n건 · $km km'
+	String summary({required Object n, required Object km}) => '곧 탈 구간 ${n}건 · ${km} km';
+
+	/// ko: '예정 $n건 제외'
+	String exportSkipped({required Object n}) => '예정 ${n}건 제외';
+
+	/// ko: '탑승'
+	String get section => '탑승';
+
+	/// ko: '탄 기록'
+	String get ridden => '탄 기록';
+
+	/// ko: '+예정 $n'
+	String plus({required Object n}) => '+예정 ${n}';
 }
 
 // Path: map.chip
@@ -3513,6 +3589,7 @@ extension on Translations {
 			'importing.manualMissing' => '가져올 행 없음',
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
+			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => '되돌리기',
 			'ticket.noDate' => '날짜 모름',
 			'ticket.allTime' => '역대',
@@ -3538,9 +3615,9 @@ extension on Translations {
 			'sources.stationDatabase.use' => '역 목록과 좌표',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
 			'sources.wikipedia.name' => '일본어 위키백과',
-			'sources.wikipedia.use' => '노선도, 연결, 폐선 이력, 일본어 읽는 법',
 			_ => null,
 		} ?? switch (path) {
+			'sources.wikipedia.use' => '노선도, 연결, 폐선 이력, 일본어 읽는 법',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => '영어 이름, 일부 역 좌표',
@@ -3861,6 +3938,27 @@ extension on Translations {
 			'pack.retry' => '다시 시도',
 			'pack.recheck' => '다시 확인',
 			'pack.details' => '자세히',
+			'planned.badge' => '예정',
+			'planned.daysLeft' => ({required Object n}) => 'D-${n}',
+			'planned.legend' => '곧 탈 구간',
+			'planned.dateNote' => '그날 0시(JST)부터 탄 기록',
+			'planned.exactDay' => '앞으로 탈 기록은 하루까지 입력',
+			'planned.tooFar' => '1년 뒤까지 입력',
+			'planned.save' => '예정 저장',
+			'planned.added' => '예정 추가',
+			'planned.ticket' => '곧 탈 승차권',
+			'planned.newKm' => ({required Object km}) => '타면 새 구간 ${km} km',
+			'planned.noNew' => '새 구간 없음',
+			'planned.becomes' => '예정으로 바뀌면 통계에서 빠짐',
+			'planned.bannerTitle' => ({required Object n}) => '지난 예정 ${n}건',
+			'planned.bannerBody' => '탔으면 그대로 두기, 못 탔으면 수정·삭제',
+			'planned.keep' => '그대로 두기',
+			'planned.tripKm' => ({required Object ridden, required Object planned}) => '${ridden} km (+예정 ${planned} km)',
+			'planned.summary' => ({required Object n, required Object km}) => '곧 탈 구간 ${n}건 · ${km} km',
+			'planned.exportSkipped' => ({required Object n}) => '예정 ${n}건 제외',
+			'planned.section' => '탑승',
+			'planned.ridden' => '탄 기록',
+			'planned.plus' => ({required Object n}) => '+예정 ${n}',
 			_ => null,
 		};
 	}

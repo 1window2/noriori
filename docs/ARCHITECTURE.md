@@ -354,6 +354,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | 분기 기간 | `route_link`의 기간을 씀 |
 | 계통 칩 | 본선은 `본선`, 나머지는 `route` 이름(양 끝 역). `alias`는 CSV 변환 전용 |
 | 오늘 | 기기 시간대가 아니라 JST (DESIGN §2.2) |
+| 예정 기록 | 저장 열이 없습니다. `date_input`의 하한이 오늘보다 뒤면 예정(DESIGN §5.5). 탄 기록을 세는 `RecordQueries`의 모든 쿼리는 `required String today`를 받아 한 조건(`_riddenClause`, `ride_id NOT IN (예정 기록)`)으로 빼고 `ride` 표도 지켜봅니다. 앱은 `todayProvider`를 지켜봐 자정이 지나면 다시 구독하므로 그날이 온 예정은 저절로 탄 기록이 됩니다. 지난 예정의 확인은 설정 `planned.ack_through`(백업 대상, 병합은 늦은 날) 하나입니다 |
 | ID 정정 | 1.0.0부터. 1.0.0 전 시험판 사이에는 두지 않음 (DESIGN §2.10, 사용자 결정 2026-12-01) |
 | 역 방문 | `visit`은 노드와 `date_input`을 저장하고 묶음과 날짜는 파생. 묶음 ID는 판마다 바뀔 수 있음 |
 | 역 이전 | 노드 기준(선로 위 km가 바뀌면 옛·새 노드 + `data/overrides/moved.json`, 높이만 바뀌면 노드 하나)은 DESIGN §2.2 「역 위치 이동」이 유일한 기준입니다 (사용자 결정, 2026-11-04). 새 판에서 역이 나뉘어 기록의 노드가 그날의 자리와 달라지면 그 기록은 날짜 모름이 됨. 1.0.0 전에는 맞추지 않음 (사용자 결정 2026-12-01) |

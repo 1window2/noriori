@@ -570,6 +570,7 @@
   "ticket": {
     "completeStamp": "完乗",
     "rideStamp": "乗車",
+    "plannedStamp": "予定",
     "undo": "元に戻す",
     "noDate": "日付不明",
     "allTime": "歴代",
@@ -1016,5 +1017,28 @@
     "retry": "再試行",
     "recheck": "再確認",
     "details": "詳細"
+  },
+  "planned": {
+    "badge": "予定",
+    "daysLeft": "あと$n日",
+    "legend": "乗車予定",
+    "dateNote": "当日0時(JST)から乗車記録",
+    "exactDay": "予定は日付まで入力",
+    "tooFar": "1年先まで入力",
+    "save": "予定を保存",
+    "added": "予定を追加",
+    "ticket": "乗車予定券",
+    "newKm": "乗れば新区間 $km km",
+    "noNew": "新区間なし",
+    "becomes": "予定にすると統計から除外",
+    "bannerTitle": "過ぎた予定 $n件",
+    "bannerBody": "乗ったらそのまま、乗れなかったら修正・削除",
+    "keep": "そのまま",
+    "tripKm": "$ridden km（+予定 $planned km）",
+    "summary": "乗車予定 $n件 · $km km",
+    "exportSkipped": "予定 $n件を除外",
+    "section": "乗車",
+    "ridden": "乗車済み",
+    "plus": "+予定 $n"
   }
 }

@@ -77,7 +77,7 @@ final class SectionCommands {
     final units = {
       for (final section in sections) ...section.units,
     };
-    final ids = await _ref.read(recordQueriesProvider).ridesCovering(units, carryover: _ref.read(carryoverProvider));
+    final ids = await _ref.read(recordQueriesProvider).ridesCovering(units, carryover: _ref.read(carryoverProvider), today: _ref.read(todayProvider));
     if (ids.isEmpty) return const SectionUntouched();
     final rides = [
       for (final id in ids) ?await session.records.ride(id),
@@ -136,6 +136,7 @@ final class SectionCommands {
         deleted,
         section.units,
         network: network,
+        today: _ref.read(todayProvider),
         carryover: _ref.read(carryoverProvider),
       );
       if (found != null) {

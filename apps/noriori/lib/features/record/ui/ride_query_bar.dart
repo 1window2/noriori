@@ -163,6 +163,10 @@ Future<RideFilter?> showRideFilterDialog(BuildContext context, RideFilter curren
                   _sectionHead(context, t.source),
                   check(t.sourceManual, draft.manual, (on) => draft.copyWith(manual: on)),
                   check(t.sourceNoritsubushi, draft.imported, (on) => draft.copyWith(imported: on)),
+                  // 탄 기록과 예정 기록(「곧 탈 구간」, DESIGN §5.5)
+                  _sectionHead(context, context.t.planned.section),
+                  check(context.t.planned.ridden, draft.ridden, (on) => draft.copyWith(ridden: on)),
+                  check(context.t.planned.badge, draft.planned, (on) => draft.copyWith(planned: on)),
                 ],
               ),
               actionsAlignment: MainAxisAlignment.spaceBetween,

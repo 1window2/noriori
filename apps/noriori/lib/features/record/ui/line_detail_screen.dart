@@ -339,7 +339,9 @@ class _Header extends ConsumerWidget {
     final big = outside ? diagram.selfScore : (current?.denMeters ?? 0) > 0 ? current! : allTime!;
     final strip = diagramStrip(diagram);
     final route = diagram.routes.firstWhere((r) => r.routeId == routeId);
-    final rideCount = ref.watch(rideIdsForLineProvider(lineId)).value?.length ?? 0;
+    final rideIds = ref.watch(rideIdsForLineProvider(lineId)).value ?? const <RideId>{};
+    final rideCount = rideIds.length;
+    final plannedCount = rideIds.intersection(ref.watch(plannedRideIdsProvider)).length;
     // 승계 켬에서 이 노선의 구간이 모두 뒤 노선으로 넘어갔으면(能登線 → のと鉄道能登線) 0 / 0 대신 그 노선으로 가는 안내다 (10-2회차 D2)
     final handedAll = outside && diagram.selfScore.denMeters == 0
         ? diagram.routes.map((r) => r.successorLineId).nonNulls.firstOrNull
@@ -413,7 +415,7 @@ class _Header extends ConsumerWidget {
             child: FilledButton(onPressed: onRecord, child: Text(t.record)),
           ),
           ]) inset(child),
-          if (rideCount > 0) _LineRidesLink(lineId: lineId, count: rideCount),
+          if (rideCount > 0) _LineRidesLink(lineId: lineId, count: rideCount - plannedCount, planned: plannedCount),
           if (diagram.routes.length > 1) ...[
             FilterPillRow(
               pills: [
@@ -444,17 +446,23 @@ class _Header extends ConsumerWidget {
 
 /// 「이 노선의 기록 · n건 ›」. 이 노선을 지난 기록이 있을 때만 단다. 누르면 그 기록만 모은 목록으로 간다 (DESIGN §8.2)
 class _LineRidesLink extends ConsumerWidget {
-  const _LineRidesLink({required this.lineId, required this.count});
+  const _LineRidesLink({required this.lineId, required this.count, this.planned = 0});
 
   final String lineId;
+
+  /// 탄 기록 수. 예정 기록([planned])은 따로 센다 (DESIGN §5.5)
   final int count;
+  final int planned;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final name = ref.watch(nameBookProvider).lines[lineId] ?? lineId;
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-      title: Text(context.t.record.lineRides(n: count)),
+      title: Text([
+        context.t.record.lineRides(n: count),
+        if (planned > 0) context.t.planned.plus(n: planned),
+      ].join(' · ')),
       trailing: const Icon(Icons.chevron_right),
       onTap: () => context.push(ridesLocation(lineId: lineId, title: name)),
     );

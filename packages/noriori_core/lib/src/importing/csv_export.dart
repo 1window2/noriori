@@ -364,10 +364,12 @@ final class CsvExporter {
     ];
   }
 
-  String compat(Iterable<Ride> rides) {
+  /// 노리츠부시는 들어온 행을 모두 탄 기록으로 센다. [today]를 주면 그 뒤의 예정 기록(「곧 탈 구간」)은 적지 않는다.
+  /// 뺀 건수는 [plannedCount]가 센다 (DESIGN §10.3).
+  String compat(Iterable<Ride> rides, {String? today}) {
     final all = [
       for (final ride in rides)
-        if (!ride.isDeleted) ...rows(ride),
+        if (!ride.isDeleted && (today == null || !isPlannedInput(ride.dateInput, today))) ...rows(ride),
     ];
     final comments = all.any((row) => row.comment != null);
     final out = StringBuffer(_line([..._compatColumns, if (comments) _commentColumn]));
@@ -469,6 +471,10 @@ final class CsvExporter {
     return out.toString();
   }
 }
+
+/// 호환판에서 빠지는 예정 기록의 수. 화면이 「예정 n건 제외」로 알린다.
+int plannedCount(Iterable<Ride> rides, {required String today}) =>
+    rides.where((ride) => !ride.isDeleted && isPlannedInput(ride.dateInput, today)).length;
 
 /// 호환판은 CP932다. 못 적는 글자가 있으면 BOM 붙은 UTF-8로 내려간다.
 CsvBytes compatBytes(String text) {

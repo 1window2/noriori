@@ -313,8 +313,26 @@ void main() {
       [deleted('old', 10, 'c', 'd'), deleted('new', 20, 'c', 'd'), deleted('other', 30, 'a', 'b')],
       {4},
       network: network,
+      today: '2026-01-01',
     );
     expect(found?.rideId.value, 'new');
+    // 예정 기록(「곧 탈 구간」)의 삭제 조각은 켜기가 되살리지 않는다. 더 최근이어도 탄 조각을 고른다
+    final planned = deleted('planned', 40, 'c', 'd').edited(
+      dateInput: '2026-02-01',
+      times: null,
+      trainName: null,
+      carNo: null,
+      note: null,
+      fromAlighted: false,
+      toAlighted: false,
+    );
+    expect(
+      restorableRide([deleted('new', 20, 'c', 'd'), planned], {4}, network: network, today: '2026-01-01')?.rideId.value,
+      'new',
+    );
+    expect(restorableRide([planned], {4}, network: network, today: '2026-01-01'), isNull);
+    // 그날이 오면 탄 기록이라 되살린다
+    expect(restorableRide([planned], {4}, network: network, today: '2026-02-01')?.rideId.value, 'planned');
   });
 
   test('되살릴 조각이 없으면 날짜 없는 기록을 만들고 끝은 통과다', () {

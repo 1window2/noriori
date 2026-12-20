@@ -70,7 +70,11 @@ String _meta(BuildContext context, TripSummary trip) {
   return [
     ?dates,
     t.trip.rides(n: trip.rides),
-    t.record.km(km: kmLabel(trip.km10 * 100)),
+    // 예정 기록(「곧 탈 구간」)이 섞이면 탄 거리와 예정 거리를 나눠 적는다 (DESIGN §5.5)
+    if (trip.plannedRides > 0)
+      t.planned.tripKm(ridden: kmLabel(trip.km10 * 100), planned: kmLabel(trip.plannedKm10 * 100))
+    else
+      t.record.km(km: kmLabel(trip.km10 * 100)),
   ].join(' · ');
 }
 

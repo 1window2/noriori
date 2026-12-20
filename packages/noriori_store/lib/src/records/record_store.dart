@@ -11,9 +11,13 @@ import 'record_mapper.dart';
 /// 얻은 배지의 설정 키. 값은 배지 이름의 JSON 목록이다 (DESIGN §3.3).
 const badgeSetting = 'badges.earned';
 
+/// 「곧 탈 구간」의 지난 예정을 「그대로 두기」로 확인한 마지막 날(JST, `YYYY-MM-DD`) (DESIGN §5.5).
+/// 그날까지 탈 날이 온 예정 기록은 다시 묻지 않는다. 기록을 고치지 않고 이 값 하나만 쓴다.
+const plannedAckSetting = 'planned.ack_through';
+
 /// 백업에 넣는 설정. `device_id`와 폴더 주소처럼 기기에 묶인 값은 옮기지 않는다.
 /// 얻은 배지도 넣는다: 한 번 얻은 배지는 기기를 바꾸거나 복원해도 잃지 않는다(9회차 점검 A17).
-const backedUpSettings = ['theme', 'language', 'carryover', 'show_closed', 'show_archive', 'show_branches', badgeSetting];
+const backedUpSettings = ['theme', 'language', 'carryover', 'show_closed', 'show_archive', 'show_branches', badgeSetting, plannedAckSetting];
 
 /// 사용자 기록을 쓰는 유일한 곳. 동기화가 끼어들 자리도 여기다.
 ///
@@ -85,6 +89,10 @@ final class RecordStore {
             await _mergeBadges(value);
             continue;
           }
+          if (key == plannedAckSetting) {
+            await _mergePlannedAck(value);
+            continue;
+          }
           // 옛 파일이 지금 고른 설정을 덮지 않는다. 재설치 뒤처럼 빈 값만 채운다
           await _db.into(_db.settingTable).insert(
                 SettingTableCompanion.insert(key: key, value: value),
@@ -141,6 +149,16 @@ final class RecordStore {
     if (merged.isEmpty || merged.length == parse(local?.value).length) return;
     await _db.into(_db.settingTable).insertOnConflictUpdate(
           SettingTableCompanion.insert(key: badgeSetting, value: jsonEncode(merged.toList()..sort())),
+        );
+  }
+
+  /// 확인한 날은 늦은 쪽을 남긴다: 다른 기기에서 확인한 지난 예정을 다시 묻지 않는다. 날짜가 아닌 값은 버린다.
+  Future<void> _mergePlannedAck(String incoming) async {
+    if (!RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(incoming)) return;
+    final local = await (_db.select(_db.settingTable)..where((t) => t.key.equals(plannedAckSetting))).getSingleOrNull();
+    if (local != null && local.value.compareTo(incoming) >= 0) return;
+    await _db.into(_db.settingTable).insertOnConflictUpdate(
+          SettingTableCompanion.insert(key: plannedAckSetting, value: incoming),
         );
   }
 

@@ -19,7 +19,7 @@ import 'record_session_screen.dart';
 import 'record_split_screen.dart';
 import 'service_session_screen.dart';
 import 'ride_tile.dart' show EndDot;
-import 'session_date.dart' show DateAnswer, SessionDateDialog, showUnridable;
+import 'session_date.dart' show DateAnswer, PlannedPill, SessionDateDialog, plannedLabel, rideDateRefusal, showUnridable;
 import 'session_save_bar.dart' show relocationLabel;
 import '../../../app/log.dart';
 import '../../../app/widgets/notice_snack.dart';
@@ -123,11 +123,6 @@ EditRouteSeed _seedOf(Network network, List<RideLeg> legs, String? dateInput, Ri
   );
 }
 
-/// 운행 계통의 지금 언어 이름. 잠긴 구간 카드의 둘째 줄이 쓴다.
-final _serviceNameProvider = FutureProvider.autoDispose.family<String?, String>(
-  (ref, id) async => (await ref.watch(packReaderProvider).serviceNames([id]))[id],
-);
-
 class _Form extends ConsumerStatefulWidget {
   const _Form({required this.ride});
 
@@ -204,10 +199,21 @@ class _FormState extends ConsumerState<_Form> {
 
   bool get _legsChanged => draftLegsKey(_legs) != draftLegsKey(widget.ride.legs);
 
+  /// 날짜 칸의 글을 탑승일로 읽는다. 1년 뒤까지의 앞날을 하루로 받는다(「곧 탈 구간」, DESIGN §5.5).
+  ///
+  /// 칸을 고치지 않았으면 저장된 날짜 그대로다: 1년보다 먼 날짜로 들어온 기록도 메모·시각만 고쳐 저장할 수 있다.
+  /// 읽을 수 없으면 [FormatException].
+  String? _readDate(String text) {
+    final stored = widget.ride.dateInput;
+    if (stored != null && text.trim() == stored.replaceAll('-XX', '')) return stored;
+    final today = ref.read(todayProvider);
+    return parseRideInput(text, today: today, horizon: futureHorizon(today));
+  }
+
   /// 날짜 칸의 값. 날짜로 읽히지 않으면 `valid`가 거짓이다.
   ({bool valid, String? value}) get _parsed {
     try {
-      return (valid: true, value: parseRideInput(_date.text, today: ref.read(todayProvider)));
+      return (valid: true, value: _readDate(_date.text));
     } on FormatException {
       return (valid: false, value: null);
     }
@@ -328,13 +334,13 @@ class _FormState extends ConsumerState<_Form> {
   Future<void> _pickDate() async {
     String? current;
     try {
-      current = parseRideInput(_date.text, today: ref.read(todayProvider));
+      current = _readDate(_date.text);
     } on FormatException {
       current = null;
     }
     final result = await showDialog<DateAnswer>(
       context: context,
-      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider)),
+      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider), allowFuture: true),
     );
     if (result == null || !mounted) return;
     setState(() {
@@ -445,7 +451,7 @@ class _FormState extends ConsumerState<_Form> {
     final network = ref.read(networkProvider);
     final day = date == null ? null : normalizeRideDate(DateSpan.parse(date), floor: network.floorDate)?.lo;
     final book = ref.read(nameBookOnProvider(day));
-    final names = await ref.read(packReaderProvider).nodeNames(
+    final names = await ref.read(nodeNamesOnProvider)(
       [for (final leg in legs) ...[leg.fromNode.value, leg.toNode.value]],
       date: day,
     );
@@ -462,7 +468,7 @@ class _FormState extends ConsumerState<_Form> {
   Future<void> _save() async {
     final String? date;
     try {
-      date = parseRideInput(_date.text, today: ref.read(todayProvider));
+      date = _readDate(_date.text);
     } on FormatException {
       setState(() => _badDate = true);
       return;
@@ -633,6 +639,7 @@ class _FormState extends ConsumerState<_Form> {
               _RouteCard(
                 draft: draft,
                 stored: ride,
+                today: ref.watch(todayProvider),
                 changed: changed,
                 unridable: unridable,
                 editable: editable || byService,
@@ -690,7 +697,7 @@ class _FormState extends ConsumerState<_Form> {
               field(
                 _date,
                 t.date,
-                error: _badDate ? context.t.session.dateBad : null,
+                error: _badDate ? rideDateRefusal(context, _date.text, today: ref.watch(todayProvider), allowFuture: true) : null,
                 keyboard: TextInputType.datetime,
                 hint: session.dateHint,
                 suffix: IconButton(
@@ -767,8 +774,12 @@ class _RouteCard extends ConsumerWidget {
     required this.unridable,
     required this.editable,
     required this.onTap,
+    required this.today,
     this.byService = false,
   });
+
+  /// 오늘(JST). 예정 기록(「곧 탈 구간」)의 「예정 · D-n」을 정한다.
+  final String today;
 
   /// 누르면 역 선택기가 아니라 운행 계통 입력 화면으로 다시 고른다.
   final bool byService;
@@ -821,7 +832,7 @@ class _RouteCard extends ConsumerWidget {
         ? distinct([for (final leg in legs) leg.lineLabel])
         : distinct(expanded);
     final serviceId = draft.serviceId;
-    final serviceName = serviceId == null ? null : ref.watch(_serviceNameProvider(serviceId.value)).value;
+    final serviceName = serviceId == null ? null : ref.watch(serviceNameProvider(serviceId.value)).value;
     final laps = _isLaps(network, legs) ? legs.length : 1;
     final resolved = !unknown && expansions.isNotEmpty && expansions.every((e) => e.saved && e.meters != null);
     final meters = !resolved ? null : (laps > 1 ? expansions.first.meters! : expansions.fold(0, (sum, e) => sum + e.meters!));
@@ -855,6 +866,9 @@ class _RouteCard extends ConsumerWidget {
     final fromSpoken = draft.fromAlighted ? t.record.boarded(name: fromName) : t.record.passedAt(name: fromName);
     final toSpoken = draft.toAlighted ? t.record.gotOff(name: toName) : t.record.passedAt(name: toName);
     final lock = !editable ? (stored.serviceId != null ? t.editRide.serviceLocked : t.editRide.multiLineLocked) : null;
+    // 예정 기록(「곧 탈 구간」, DESIGN §5.5). 지난 날의 기록을 앞날로 바꾸는 중이면 통계에서 빠진다고 알린다
+    final plannedText = plannedLabel(context, raw, today);
+    final becomesPlanned = plannedText != null && !isPlannedInput(stored.dateInput, today);
     Widget pill(String label, {Color? background, Color? foreground}) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
           decoration: BoxDecoration(
@@ -897,15 +911,18 @@ class _RouteCard extends ConsumerWidget {
           ExcludeSemantics(
             child: Text(meta, style: text.bodySmall?.copyWith(color: tokens.textMuted, fontFeatures: tabularFigures)),
           ),
-        if (unknown || changed)
+        if (unknown || changed || plannedText != null)
           Wrap(
             spacing: 6,
             runSpacing: 4,
             children: [
+              if (plannedText != null) PlannedPill(label: plannedText),
               if (unknown) pill(t.editRide.needsCheck),
               if (changed) pill(t.editRide.changed, background: scheme.primaryContainer, foreground: scheme.primary),
             ],
           ),
+        // 탄 기록을 앞날로 옮기면 통계에서 빠진다고 한 줄 알린다
+        if (becomesPlanned) Text(t.planned.becomes, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
         if (unridable)
           Row(
             spacing: 4,
@@ -924,6 +941,7 @@ class _RouteCard extends ConsumerWidget {
       if (first != null) ...[fromSpoken, toSpoken] else t.editRide.route,
       if (lineText.isNotEmpty) lineText,
       ?kmText,
+      ?plannedText,
       if (unknown) t.editRide.needsCheck,
       if (changed) t.editRide.changed,
       if (unridable) t.editRide.unridableHere,

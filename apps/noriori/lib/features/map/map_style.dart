@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:ui' show Color;
 
-import 'package:noriori_core/noriori_core.dart' show MarkPaint, StationMark, StationPaints;
+import 'package:noriori_core/noriori_core.dart' show MarkPaint, Network, StationMark, StationPaints, riddenEdgeTones;
 
 import '../../app/theme/tokens.dart';
 import '../../i18n/strings.g.dart';
@@ -32,6 +32,12 @@ List<Object> _width(List<num> widths, {double scale = 1}) => [
 
 const _unridden = [0.4, 0.8, 1.4, 2.2, 3.6];
 const _ridden = [1.8, 2.4, 3.2, 4.4, 6.0];
+
+/// 「곧 탈 구간」 점선. 탄 선의 약 0.75배다 (DESIGN §5.5).
+const plannedWidths = [1.2, 1.8, 2.4, 3.4, 4.6];
+
+/// 둥근 끝의 짧은 점. 둥근 끝이 이어 붙어 실선이 되지 않을 만큼 띄우고, 폐선의 각진 `[3, 2]`·도보 환승 `[1, 2]`와 다르다.
+const plannedDash = [1.0, 2.6];
 
 /// 폐선은 현행보다 흐리지만 전국 화면에서 보일 만큼은 굵다. 켜고 끄는 차이가 보여야 한다.
 const _closedUnridden = [1.0, 1.3, 1.6, 2.2, 3.2];
@@ -118,6 +124,31 @@ List<Object> transferFilter({required bool showClosed, int? year, Set<String>? s
             for (final n in soloNodes) ['in', ',$n,', ['concat', ',', ['coalesce', ['get', 'nodes'], ''], ',']],
           ],
     ];
+
+/// 「곧 탈 구간」 점선의 필터. 폐선 여부(`closed`)를 묻지 않는다: 예정 구간은 그날 다니는 선로다.
+List<Object> plannedFilter(Set<int> edges) => edges.isEmpty ? ['==', ['get', 'n'], -1] : _matchInts('n', edges);
+
+/// 지도에 그릴 예정 구간과 그 갈래 (DESIGN §5.5).
+///
+/// 탄 구간이 늘 이긴다: 예정 구간에서 탄 구간을 뺀다(`rail`·`rail-osm` 두 파일을 가로질러도 같은 정수 키다).
+/// 갈래는 예정 기록의 노선으로 가리고, 오늘 폐선으로 가려진 것은 JR 외(파랑)로 둔다.
+/// 해 보기·「승차만 보기」에서는 그리지 않고, 단독 보기에서는 그 노선의 구간만 남긴다.
+({Set<int> jr, Set<int> other}) plannedPaint(
+  Network network, {
+  required Set<int> planned,
+  required Set<int> ridden,
+  required Map<int, Set<String>> plannedLines,
+  required String today,
+  Set<int>? soloEdges,
+  bool hidden = false,
+}) {
+  if (hidden || planned.isEmpty) return (jr: const {}, other: const {});
+  var only = planned.difference(ridden);
+  if (soloEdges != null) only = only.intersection(soloEdges);
+  if (only.isEmpty) return (jr: const {}, other: const {});
+  final tones = riddenEdgeTones(network, only, day: today, riddenLines: plannedLines);
+  return (jr: tones.jr, other: {...tones.other, ...tones.closed});
+}
 
 /// 안 탄 선까지 그리는 층의 필터. [only]를 주면 그 구간만 남긴다 (노선 단독 보기).
 List<Object> railFilter({required bool closed, Set<int>? only, int? year}) => [
@@ -209,6 +240,13 @@ const riddenJrLayer = 'rail-ridden-jr';
 /// 아래에서 위로.
 const riddenCurrentLayers = [riddenOtherLayer, riddenJrLayer];
 const riddenClosedLayer = 'rail-closed-ridden';
+
+/// 「곧 탈 구간」 점선. 미승 선 위, 탄 선 아래다: 탄 선이 덮으면 탄 것이 보인다 (DESIGN §5.5)
+const plannedOtherLayer = 'rail-planned-other';
+const plannedJrLayer = 'rail-planned-jr';
+
+/// 아래에서 위로.
+const plannedLayers = [plannedOtherLayer, plannedJrLayer];
 
 /// OSM 파일의 같은 층. 선로가 두 파일로 나뉘어도 칠하기와 표시는 한 벌이다.
 const osmSuffix = '-osm';
@@ -482,6 +520,21 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
           'line-width': _width(_soloUnridden),
         },
       },
+      // 예정 점선. 그 밖(파랑) 위에 JR(녹색)이고 탄 선(폐선 포함)보다 아래다
+      for (final (id, color) in [(plannedOtherLayer, tokens.linePlanned), (plannedJrLayer, tokens.linePlannedJr)])
+        {
+          'id': '$id$suffix',
+          'type': 'line',
+          'source': source,
+          'source-layer': 'edge',
+          'filter': plannedFilter(const {}),
+          'layout': {'line-cap': 'round', 'line-join': 'round'},
+          'paint': {
+            'line-color': _hex(color),
+            'line-width': _width(plannedWidths),
+            'line-dasharray': plannedDash,
+          },
+        },
       {
         'id': '$riddenClosedLayer$suffix',
         'type': 'line',

@@ -602,18 +602,18 @@ void main() {
       final commands = container.read(tripCommandsProvider);
       await commands.make('간사이 여행', [a.rideId, b.rideId]);
       final queries = container.read(recordQueriesProvider);
-      final trips = await queries.watchTrips().first;
+      final trips = await queries.watchTrips(today: '2100-01-01').first;
       final trip = trips.singleWhere((item) => item.title == '간사이 여행');
       expect(trip.rides, 2);
       expect(trip.km10, greaterThan(0));
       await commands.rename(trip.tripId, '오사카 여행');
-      expect((await queries.watchTrips().first).single.title, '오사카 여행');
+      expect((await queries.watchTrips(today: '2100-01-01').first).single.title, '오사카 여행');
       final change = (await commands.dissolve(trip.tripId))!;
-      expect(await queries.watchTrips().first, isEmpty);
+      expect(await queries.watchTrips(today: '2100-01-01').first, isEmpty);
       expect((await records.ride(a.rideId))!.tripId, isNull);
       expect((await records.ride(a.rideId))!.deletedAt, isNull);
       await commands.undo(change);
-      expect((await queries.watchTrips().first).single.rides, 2);
+      expect((await queries.watchTrips(today: '2100-01-01').first).single.rides, 2);
       expect((await records.ride(b.rideId))!.tripId, trip.tripId);
       final now = await records.ride(a.rideId);
       final other = await records.ride(b.rideId);
@@ -659,7 +659,7 @@ void main() {
       await records.apply(Change(before: const [], after: [a, b, visit, stale]));
       final trips = container.read(tripCommandsProvider);
       await trips.make('지운 여행', [a.rideId, b.rideId]);
-      final trip = (await container.read(recordQueriesProvider).watchTrips().first).singleWhere((t) => t.title == '지운 여행');
+      final trip = (await container.read(recordQueriesProvider).watchTrips(today: '2100-01-01').first).singleWhere((t) => t.title == '지운 여행');
       await trips.deleteWithRides(trip.tripId);
       final listed = await container.read(deletedRecordsProvider.future);
       expect(listed.whereType<Visit>().map((v) => v.visitId), contains(visit.visitId));
@@ -1496,6 +1496,8 @@ void main() {
       final far = container.read(lineDiagramProvider(lineId)).value!.routes.first.sections[6];
       final made = await tester.runAsync(() => commands.turnOn(lineId, [far]));
       expect((made! as SectionOn).restored, isFalse);
+      // 저장이 깨운 화면 쿼리를 먼저 돌린다(첫 켜기와 같다). 탄 기록 쿼리는 이제 ride 표도 지켜본다
+      await settle(tester);
       live = (await tester.runAsync(rig.rides))!.where((r) => !r.isDeleted).toList();
       final undated = live.singleWhere((r) => r.dateInput == null);
       expect((undated.fromAlighted, undated.toAlighted), (false, false));

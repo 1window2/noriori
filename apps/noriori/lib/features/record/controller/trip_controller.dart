@@ -8,7 +8,7 @@ export 'package:noriori_store/noriori_store.dart' show TripSummary;
 
 /// 여정 목록. 기록이 하나도 없는 여정은 보이지 않는다.
 final tripListProvider = StreamProvider<List<TripSummary>>(
-  (ref) => ref.watch(recordQueriesProvider).watchTrips(),
+  (ref) => ref.watch(recordQueriesProvider).watchTrips(today: ref.watch(todayProvider)),
 );
 
 final tripCommandsProvider = Provider<TripCommands>(TripCommands.new);

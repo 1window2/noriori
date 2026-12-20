@@ -302,6 +302,46 @@ void main() {
       }
     });
 
+    test('곧 탈 구간 점선 색: 탄 선과 같은 갈래이고 한 단계 물러선다 (ΔE·대비 불변식, DESIGN §5.5)', () {
+      List<double> lab(Color c) {
+        double lin(double v) => v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+        final (r, g, b) = (lin(c.r), lin(c.g), lin(c.b));
+        final x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047;
+        final y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        final z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+        double f(double t) => t > 0.008856 ? math.pow(t, 1 / 3).toDouble() : 7.787 * t + 16 / 116;
+        return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+      }
+
+      double de(Color a, Color b) {
+        final (p, q) = (lab(a), lab(b));
+        return math.sqrt([for (var i = 0; i < 3; i++) (p[i] - q[i]) * (p[i] - q[i])].reduce((a, b) => a + b));
+      }
+
+      double contrast(Color a, Color b) {
+        final (x, y) = (a.computeLuminance(), b.computeLuminance());
+        return (x > y ? x + 0.05 : y + 0.05) / (x > y ? y + 0.05 : x + 0.05);
+      }
+
+      expect((AppTokens.light.linePlannedJr, AppTokens.light.linePlanned), (const Color(0xFF4C9C6C), const Color(0xFF6A88E0)));
+      expect((AppTokens.dark.linePlannedJr, AppTokens.dark.linePlanned), (const Color(0xFF2B7F4C), const Color(0xFF3069C8)));
+      for (final tokens in [AppTokens.light, AppTokens.dark]) {
+        for (final (planned, ridden) in [(tokens.linePlannedJr, tokens.lineRiddenJr), (tokens.linePlanned, tokens.lineRiddenOther)]) {
+          // 땅 위에서 보이고(라이트 2.9, 다크 3.4 이상), 탄 선보다는 덜 진하다
+          expect(contrast(planned, tokens.land), greaterThanOrEqualTo(2.8));
+          expect(contrast(planned, tokens.land), lessThan(contrast(ridden, tokens.land)));
+          // 탄 선과 구별된다(ΔE 20 이상). 같은 갈래라 아주 멀지는 않다
+          expect(de(planned, ridden), inInclusiveRange(18, 40));
+          // 미승 선(먹)·폐선 빨강·도보 주황과 헷갈리지 않는다
+          expect(de(planned, tokens.lineUnridden), greaterThanOrEqualTo(35));
+          expect(de(planned, tokens.lineClosedRidden), greaterThanOrEqualTo(60));
+          expect(de(planned, tokens.walkTransfer), greaterThanOrEqualTo(60));
+        }
+        // JR 녹색과 그 밖 파랑은 점선끼리도 갈린다
+        expect(de(tokens.linePlannedJr, tokens.linePlanned), greaterThanOrEqualTo(60));
+      }
+    });
+
     test('지도 탭은 주변국 땅에 반응하지 않는다: 탭 조회는 철도 층 이름을 늘 적어 묻는다', () {
       final source = File('lib/features/map/ui/map_home_screen.dart').readAsStringSync();
       expect(source, isNot(contains(foreignLandLayer)));

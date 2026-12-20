@@ -64,7 +64,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
   Future<void> _editDate(String? current) async {
     final result = await showDialog<DateAnswer>(
       context: context,
-      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider)),
+      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider), allowFuture: true),
     );
     if (result == null) return;
     // 고른 구간을 그날 탈 수 없으면 날짜를 바꾸지 않고 경고한다 (DESIGN §8.0.1 탑승일)
@@ -107,6 +107,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
     final saved = outcome;
     if (saved.ticket.completed && mounted) await showCompleteCard(context, saved.ticket);
     if (!mounted) return;
+    if (saved.ticket.planned) showNotice(messenger, context.t.planned.added);
     showRideTicket(
       context,
       saved.ticket,
@@ -142,7 +143,15 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
     final today = ref.watch(todayProvider);
     // 기준일보다 이른 날짜는 입력해도 날짜 모름이다 (DESIGN §4.6)
     final known = raw != null && ref.watch(networkProvider).rideDate(DateSpan.parse(raw)) != null;
-    final dateChip = !known ? session.dateUnknown : (raw == today ? session.today : dateText(context.t, raw));
+    final planned = isPlannedInput(raw, today);
+    final dateChip = !known
+        ? session.dateUnknown
+        : raw == today
+            ? session.today
+            // 앞날은 「예정 · 2027.5.1」이다 (DESIGN §5.5)
+            : planned
+                ? '${context.t.planned.badge} · ${dateText(context.t, raw)}'
+                : dateText(context.t, raw);
     final ways = state.ways;
     final summary = state.summary;
     final stops = state.stops;
@@ -285,7 +294,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
                           onPressed: state.legs == null || writing
                               ? null
                               : () => guarded(widget.edit == null ? _save : _commit, failed: t.failed),
-                          child: Text(widget.edit == null ? t.save : context.t.editRide.apply),
+                          child: Text(widget.edit != null ? context.t.editRide.apply : planned ? context.t.planned.save : t.save),
                         ),
                       ],
                     ),

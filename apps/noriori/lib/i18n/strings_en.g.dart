@@ -117,6 +117,7 @@ class TranslationsEn with BaseTranslations<AppLocale, Translations> implements T
 	];
 	@override late final _Translations$date$en date = _Translations$date$en._(_root);
 	@override late final _Translations$pack$en pack = _Translations$pack$en._(_root);
+	@override late final _Translations$planned$en planned = _Translations$planned$en._(_root);
 }
 
 // Path: app
@@ -724,6 +725,7 @@ class _Translations$ticket$en implements Translations$ticket$ko {
 	// Translations
 	@override String get completeStamp => '完乗';
 	@override String get rideStamp => '乗車';
+	@override String get plannedStamp => '予定';
 	@override String get undo => 'Undo';
 	@override String get noDate => 'Date unknown';
 	@override String get allTime => 'All time';
@@ -1199,6 +1201,36 @@ class _Translations$pack$en implements Translations$pack$ko {
 	@override String get retry => 'Try again';
 	@override String get recheck => 'Check again';
 	@override String get details => 'Details';
+}
+
+// Path: planned
+class _Translations$planned$en implements Translations$planned$ko {
+	_Translations$planned$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get badge => 'Planned';
+	@override String daysLeft({required Object n}) => 'D-${n}';
+	@override String get legend => 'Upcoming';
+	@override String get dateNote => 'Counts as ridden from 0:00 JST that day';
+	@override String get exactDay => 'Planned rides need an exact day';
+	@override String get tooFar => 'Up to 1 year ahead';
+	@override String get save => 'Save plan';
+	@override String get added => 'Plan added';
+	@override String get ticket => 'Upcoming ticket';
+	@override String newKm({required Object km}) => 'New when ridden: ${km} km';
+	@override String get noNew => 'No new sections';
+	@override String get becomes => 'Planned rides stay out of stats';
+	@override String bannerTitle({required Object n}) => 'Past plans: ${n}';
+	@override String get bannerBody => 'Keep if ridden; edit or delete if not';
+	@override String get keep => 'Keep';
+	@override String tripKm({required Object ridden, required Object planned}) => '${ridden} km (+${planned} km planned)';
+	@override String summary({required Object n, required Object km}) => 'Upcoming: ${n} · ${km} km';
+	@override String exportSkipped({required Object n}) => '${n} planned excluded';
+	@override String get section => 'Rides';
+	@override String get ridden => 'Ridden';
+	@override String plus({required Object n}) => '+${n} planned';
 }
 
 // Path: map.chip
@@ -2019,6 +2051,7 @@ extension on TranslationsEn {
 			'importing.manualMissing' => 'Import row not found',
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
+			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => 'Undo',
 			'ticket.noDate' => 'Date unknown',
 			'ticket.allTime' => 'All time',
@@ -2044,9 +2077,9 @@ extension on TranslationsEn {
 			'sources.stationDatabase.use' => 'Station list and coordinates',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
 			'sources.wikipedia.name' => 'Japanese Wikipedia',
-			'sources.wikipedia.use' => 'Line diagrams, connections, closure history, Japanese readings',
 			_ => null,
 		} ?? switch (path) {
+			'sources.wikipedia.use' => 'Line diagrams, connections, closure history, Japanese readings',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => 'English names, some station coordinates',
@@ -2367,6 +2400,27 @@ extension on TranslationsEn {
 			'pack.retry' => 'Try again',
 			'pack.recheck' => 'Check again',
 			'pack.details' => 'Details',
+			'planned.badge' => 'Planned',
+			'planned.daysLeft' => ({required Object n}) => 'D-${n}',
+			'planned.legend' => 'Upcoming',
+			'planned.dateNote' => 'Counts as ridden from 0:00 JST that day',
+			'planned.exactDay' => 'Planned rides need an exact day',
+			'planned.tooFar' => 'Up to 1 year ahead',
+			'planned.save' => 'Save plan',
+			'planned.added' => 'Plan added',
+			'planned.ticket' => 'Upcoming ticket',
+			'planned.newKm' => ({required Object km}) => 'New when ridden: ${km} km',
+			'planned.noNew' => 'No new sections',
+			'planned.becomes' => 'Planned rides stay out of stats',
+			'planned.bannerTitle' => ({required Object n}) => 'Past plans: ${n}',
+			'planned.bannerBody' => 'Keep if ridden; edit or delete if not',
+			'planned.keep' => 'Keep',
+			'planned.tripKm' => ({required Object ridden, required Object planned}) => '${ridden} km (+${planned} km planned)',
+			'planned.summary' => ({required Object n, required Object km}) => 'Upcoming: ${n} · ${km} km',
+			'planned.exportSkipped' => ({required Object n}) => '${n} planned excluded',
+			'planned.section' => 'Rides',
+			'planned.ridden' => 'Ridden',
+			'planned.plus' => ({required Object n}) => '+${n} planned',
 			_ => null,
 		};
 	}

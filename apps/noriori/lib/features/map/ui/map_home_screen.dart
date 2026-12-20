@@ -330,6 +330,16 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final year = _year;
     // 옛 철도망을 보는 중이면 폐선을 끈 설정보다 그해의 모습이 먼저다
     final showClosed = year != null || ref.read(displayOptionsProvider).showClosed;
+    // 「곧 탈 구간」 점선: 탄 구간이 이긴다. 해 보기·승차만 보기에서는 그리지 않고 단독 보기는 그 노선만이다 (DESIGN §5.5)
+    final planned = plannedPaint(
+      ref.read(networkProvider),
+      planned: ref.read(plannedEdgesProvider).value ?? const {},
+      ridden: ref.read(riddenEdgesProvider).value ?? const {},
+      plannedLines: ref.read(plannedEdgeLinesProvider).value ?? const {},
+      today: ref.read(todayProvider),
+      soloEdges: solo?.edges,
+      hidden: year != null || _onlyRidden,
+    );
     for (final suffix in _suffixes) {
       await _setFilter(map, '$railLayer$suffix', railFilter(closed: false, only: solo?.edges, year: year));
       await _setFilter(map, '$railClosedLayer$suffix', railFilter(closed: true, only: solo?.edges, year: year));
@@ -339,6 +349,8 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await _setVisible(map, '$railClosedLayer$suffix', showClosed && !_onlyRidden);
       await _setVisible(map, '$riddenClosedLayer$suffix', showClosed);
       await _setVisible(map, '$stationClosedLayer$suffix', showClosed);
+      await _setFilter(map, '$plannedOtherLayer$suffix', plannedFilter(planned.other));
+      await _setFilter(map, '$plannedJrLayer$suffix', plannedFilter(planned.jr));
       // 단독 보기는 이름을 멀리서도 다는 따로 된 층이다. 전국 지도의 층(DESIGN §7.2 배율)은 단독 보기에서 끈다 (10-2회차 A2)
       await _setVisible(map, '$stationNameLayer$suffix', _showNames && solo == null);
       await _setVisible(map, '$stationSoloNameLayer$suffix', _showNames && solo != null);
@@ -852,6 +864,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     ref.listen(riddenEdgesProvider, (_, next) => _refreshMap(paint: true));
     // 함께 쓰는 선로의 색은 탄 노선을 따른다. 노선을 다 읽으면 다시 칠한다
     ref.listen(riddenEdgeLinesProvider, (_, next) => _refreshMap(paint: true));
+    // 예정 기록을 더하거나 고치거나 그날이 오면 점선을 바로 다시 그린다
+    ref.listen(plannedEdgesProvider, (_, next) => _refreshMap());
+    ref.listen(plannedEdgeLinesProvider, (_, next) => _refreshMap());
     ref.listen(stationHubsProvider, (_, next) => _refreshMap());
     ref.listen(riddenNodesProvider, (_, next) => _refreshMap());
     ref.listen(stationMarksProvider, (_, next) => _refreshMap());
@@ -1064,7 +1079,13 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
           bottom: widget.sheetHeight + 42,
           child: MapLegendButton(
             visible: legendButtonVisible(sheetHeight: widget.sheetHeight, mapHeight: constraints.maxHeight),
-            onPressed: () => showMapLegend(context, showClosed: showClosed, heat: _heat, year: _year),
+            onPressed: () => showMapLegend(
+              context,
+              showClosed: showClosed,
+              heat: _heat,
+              year: _year,
+              planned: (ref.read(plannedSummaryProvider).value?.rides ?? 0) > 0,
+            ),
           ),
         ),
         // 시트가 스스로 높이를 정한다. 끌어 올리면 지도를 덮는다

@@ -94,7 +94,7 @@ void main() {
     expect((await store.ride(const RideId('r')))!.legs.single.toNode.value, 'b');
     expect((await store.ride(const RideId('p-1')))!.importRaw, isNull);
     // 나눈 뒤에도 탄 구간은 그대로다
-    expect(await queries.watchRiddenEdges().first, {1, 2, 3});
+    expect(await queries.watchRiddenEdges(today: '2100-01-01').first, {1, 2, 3});
 
     clock = 3000;
     await store.apply(change.undo(now: clock));
@@ -108,10 +108,10 @@ void main() {
 
   test('고치는 기록을 뺀 탄 구간과 탄 단위', () async {
     await store.apply(Change(before: const [], after: [_ride('edit', 'a', 'c'), _ride('other', 'b', 'c')]));
-    expect(await queries.watchRiddenEdges().first, {1, 2});
-    expect(await queries.watchRiddenEdgesExcluding(const RideId('edit')).first, {2});
-    expect((await queries.watchUnitHitsExcluding(const RideId('edit'), carryover: true).first).keys, {2});
-    expect((await queries.watchUnitHits(carryover: true).first).keys, {1, 2});
-    expect(await queries.watchRiddenEdgesExcluding(const RideId('none')).first, {1, 2});
+    expect(await queries.watchRiddenEdges(today: '2100-01-01').first, {1, 2});
+    expect(await queries.watchRiddenEdges(today: '2100-01-01', excludeRideId: const RideId('edit')).first, {2});
+    expect((await queries.watchUnitHits(carryover: true, today: '2100-01-01', excludeRideId: const RideId('edit')).first).keys, {2});
+    expect((await queries.watchUnitHits(carryover: true, today: '2100-01-01').first).keys, {1, 2});
+    expect(await queries.watchRiddenEdges(today: '2100-01-01', excludeRideId: const RideId('none')).first, {1, 2});
   });
 }

@@ -124,6 +124,7 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
         final commands = ref.read(recordCommandsProvider);
         if (ticket.completed) await showCompleteCard(context, ticket);
         if (!mounted) return;
+        if (ticket.planned) showNotice(messenger, t.planned.added);
         showRideTicket(
           context,
           ticket,
@@ -196,15 +197,20 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
     final ride = state.ridePreview;
     final before = ride?.before;
     final after = ride?.after;
+    // 예정 기록(「곧 탈 구간」)은 완주율이 오르지 않는다: 오르는 값 대신 「타면 새 구간」이다 (DESIGN §5.5)
+    final planned = isPlannedInput(state.dateInput, ref.watch(todayProvider));
     final detail = ride == null
         ? null
         : [
+            if (planned) context.t.planned.badge,
             t.stops(n: state.pickedStops),
-            if (ride.newMeters > 0)
+            if (planned)
+              ride.newMeters > 0 ? context.t.planned.newKm(km: kmLabel(ride.newMeters)) : context.t.planned.noNew
+            else if (ride.newMeters > 0)
               t.fresh(km: kmLabel(ride.newMeters))
             else if (ride.counted)
               t.noFresh,
-            if (before != null && after != null && ride.newMeters > 0)
+            if (!planned && before != null && after != null && ride.newMeters > 0)
               t.change(before: percentLabel(before), after: percentLabel(after)),
           ].join(' · ');
     final unsure = state.rows.any((row) => row.state == StopState.maybe && state.isPicked(row.seq));
@@ -284,7 +290,13 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
                             final commit? => () => guarded(() => _commit(commit), failed: t.saveFailed),
                             null => () => guarded(_save, failed: t.saveFailed),
                           },
-                    child: Text(widget.onCommit == null ? t.save : context.t.editRide.apply),
+                    child: Text(
+                      widget.onCommit != null
+                          ? context.t.editRide.apply
+                          : planned
+                              ? context.t.planned.save
+                              : t.save,
+                    ),
                   ),
                 ],
               ),

@@ -20,7 +20,7 @@ export 'src/pack/pack_reader.dart'
 export 'src/records/cache_rebuild.dart' show CacheRebuild;
 export 'src/records/content_id.dart';
 export 'src/records/record_queries.dart';
-export 'src/records/record_store.dart' show RecordStore, TidyReport, badgeSetting;
+export 'src/records/record_store.dart' show RecordStore, TidyReport, badgeSetting, plannedAckSetting;
 export 'src/records/setting_store.dart';
 export 'src/startup/cold_start.dart';
 export 'src/startup/quarantine_salvage.dart';

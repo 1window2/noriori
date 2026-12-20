@@ -29,6 +29,7 @@ final class RideSort {
 ///
 /// [matchFrom]·[matchTo]·[matchVia]는 검색어가 견줄 역의 범위(탄 역·내린 역·구간 안의 역)다. 노선·운행 계통 이름은 늘 견준다.
 /// [jr]·[nonJr]는 기록이 지난 노선의 회사 갈래, [manual]·[imported]는 출처(앱에서 남김·가져옴)다.
+/// [ridden]·[planned]는 탄 기록과 예정 기록(「곧 탈 구간」, DESIGN §5.5)이다.
 final class RideFilter {
   const RideFilter({
     this.matchFrom = true,
@@ -38,6 +39,8 @@ final class RideFilter {
     this.nonJr = true,
     this.manual = true,
     this.imported = true,
+    this.ridden = true,
+    this.planned = true,
   });
 
   final bool matchFrom;
@@ -47,12 +50,14 @@ final class RideFilter {
   final bool nonJr;
   final bool manual;
   final bool imported;
+  final bool ridden;
+  final bool planned;
 
   /// 기본값에서 벗어난 것이 있는가. 깔때기 아이콘을 채운다.
   bool get isDefault => this == const RideFilter();
 
   /// 목록을 줄이는 거르기(노선 갈래·출처)가 걸렸는가. 검색어 범위는 검색어가 있을 때만 목록을 바꾼다.
-  bool get narrows => !(jr && nonJr && manual && imported);
+  bool get narrows => !(jr && nonJr && manual && imported && ridden && planned);
 
   RideFilter copyWith({
     bool? matchFrom,
@@ -62,6 +67,8 @@ final class RideFilter {
     bool? nonJr,
     bool? manual,
     bool? imported,
+    bool? ridden,
+    bool? planned,
   }) =>
       RideFilter(
         matchFrom: matchFrom ?? this.matchFrom,
@@ -71,6 +78,8 @@ final class RideFilter {
         nonJr: nonJr ?? this.nonJr,
         manual: manual ?? this.manual,
         imported: imported ?? this.imported,
+        ridden: ridden ?? this.ridden,
+        planned: planned ?? this.planned,
       );
 
   @override
@@ -82,10 +91,12 @@ final class RideFilter {
       other.jr == jr &&
       other.nonJr == nonJr &&
       other.manual == manual &&
-      other.imported == imported;
+      other.imported == imported &&
+      other.ridden == ridden &&
+      other.planned == planned;
 
   @override
-  int get hashCode => Object.hash(matchFrom, matchTo, matchVia, jr, nonJr, manual, imported);
+  int get hashCode => Object.hash(matchFrom, matchTo, matchVia, jr, nonJr, manual, imported, ridden, planned);
 }
 
 /// 목록 하나의 찾기 상태. 검색 입력 줄이 열렸는가, 검색어, 거르기, 정렬.
@@ -163,8 +174,10 @@ final class RideTextHits {
 
 /// 거르기를 지나는가. [tones]는 기록이 지난 노선의 회사 갈래다(직통으로 둘 다면 양쪽에 맞는다).
 /// 갈래를 모르는 기록(판에 없는 노선)은 갈래 거르기를 걸었을 때만 빠진다.
-bool ridePasses(RideSummary ride, RideFilter filter, Set<RailTone> tones) {
+/// [today]를 주면 예정 기록(그날이 오지 않은 기록)을 [RideFilter.planned]로, 나머지를 [RideFilter.ridden]으로 거른다.
+bool ridePasses(RideSummary ride, RideFilter filter, Set<RailTone> tones, {String? today}) {
   if (!(ride.imported ? filter.imported : filter.manual)) return false;
+  if (today != null && !(isPlannedInput(ride.dateInput, today) ? filter.planned : filter.ridden)) return false;
   if (filter.jr && filter.nonJr) return true;
   return (filter.jr && tones.contains(RailTone.jr)) || (filter.nonJr && tones.contains(RailTone.other));
 }
@@ -175,12 +188,13 @@ List<RideSummary> applyRideQuery(
   RideQuery query, {
   required Set<RailTone> Function(RideSummary ride) tonesOf,
   RideSearchIndex index = const RideSearchIndex(),
+  String? today,
 }) {
   final text = query.text.trim();
   final hits = text.isEmpty ? null : RideTextHits(text, index);
   final kept = [
     for (final ride in rides)
-      if (ridePasses(ride, query.filter, tonesOf(ride)) && (hits == null || hits.matches(ride, query.filter))) ride,
+      if (ridePasses(ride, query.filter, tonesOf(ride), today: today) && (hits == null || hits.matches(ride, query.filter))) ride,
   ];
   return sortRides(kept, query.sort);
 }

@@ -85,6 +85,25 @@ final stationNameProvider = Provider<Future<String?> Function(String node)>(
   (ref) => (node) async => (await ref.read(packReaderProvider).nodeNames([node]))[node],
 );
 
+/// 운행 계통의 지금 언어 이름. 기록 수정 화면의 구간 카드가 쓴다.
+final serviceNameProvider = FutureProvider.autoDispose.family<String?, String>(
+  (ref, id) async => (await ref.watch(packReaderProvider).serviceNames([id]))[id],
+);
+
+/// 여러 역의 [date] 기준 이름을 읽는 길. 화면은 저장소 객체를 직접 부르지 않는다 (ARCHITECTURE §2.2).
+final nodeNamesOnProvider = Provider<Future<Map<String, String>> Function(Iterable<String> nodes, {String? date})>(
+  (ref) => (nodes, {date}) => ref.read(packReaderProvider).nodeNames(nodes, date: date),
+);
+
+/// 기록이 지나는 역의 탑승일 이름. 나누기 화면의 줄과 조각의 이름표가 쓴다.
+final rideNodeNamesProvider = FutureProvider.autoDispose.family<Map<String, String>, Ride>((ref, ride) {
+  final network = ref.watch(networkProvider);
+  final raw = ride.dateInput;
+  final day = raw == null ? null : normalizeRideDate(DateSpan.parse(raw), floor: network.floorDate)?.lo;
+  final nodes = {for (final expansion in RideInterpreter(network).expansions(ride)) ...expansion.nodes};
+  return ref.watch(packReaderProvider).nodeNames(nodes, date: day);
+});
+
 final recordCommandsProvider = Provider<RecordCommands>(
   (ref) => RecordCommands(ref.watch(sessionProvider).records, ref.watch(nowProvider)),
 );

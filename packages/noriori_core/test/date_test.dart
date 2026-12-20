@@ -157,4 +157,94 @@ void main() {
     expect(parseRideInput('2026-12-01', today: '2026-12-01'), '2026-12-01');
     expect(() => parseRideInput('2026-12-02', today: '2026-12-01'), throwsFormatException);
   });
+
+  group('곧 탈 구간 (DESIGN §5.5)', () {
+    const today = '2026-12-21';
+    final horizon = futureHorizon(today);
+
+    test('앞날은 1년 뒤까지 하루로만 받는다', () {
+      expect(horizon, '2027-12-21');
+      expect(parseRideInput('2026-12-22', today: today, horizon: horizon), '2026-12-22');
+      expect(parseRideInput('2027.12.21', today: today, horizon: horizon), '2027-12-21');
+      expect(() => parseRideInput('2027-12-22', today: today, horizon: horizon), throwsFormatException);
+      // 달·해로 적은 앞날은 D-n이 없다
+      expect(() => parseRideInput('2027-01', today: today, horizon: horizon), throwsFormatException);
+      expect(() => parseRideInput('2027', today: today, horizon: horizon), throwsFormatException);
+      expect(parseRideInput('2027-01', today: today, horizon: horizon, exactFutureOnly: false), '2027-01-XX');
+      // 오늘이 든 달·해·연대는 지난 날짜와 같다
+      expect(parseRideInput('2026-12', today: today, horizon: horizon), '2026-12-XX');
+      expect(parseRideInput('2026', today: today, horizon: horizon), '2026-XX-XX');
+      expect(parseRideInput('202X', today: today, horizon: horizon), '202X-XX-XX');
+      expect(parseRideInput('', today: today, horizon: horizon), isNull);
+      // 지평이 없으면 예전처럼 오늘까지다(역 방문)
+      expect(() => parseRideInput('2026-12-22', today: today), throwsFormatException);
+    });
+
+    test('1년 뒤는 윤일을 2월 28일로 내린다', () {
+      expect(futureHorizon('2028-02-29'), '2029-02-28');
+      expect(futureHorizon('2027-02-28'), '2028-02-28');
+      expect(futureHorizon('2027-12-31'), '2028-12-31');
+    });
+
+    test('예정은 날짜의 하한이 오늘보다 뒤다', () {
+      expect(isPlannedInput(null, today), isFalse);
+      expect(isPlannedInput('2026-12-21', today), isFalse);
+      expect(isPlannedInput('2026-12-22', today), isTrue);
+      expect(isPlannedInput('2026-12-XX', today), isFalse);
+      expect(isPlannedInput('2027-01-XX', today), isTrue);
+      expect(isPlannedInput('2027-XX-XX', today), isTrue);
+      expect(isPlannedInput('202X-XX-XX', today), isFalse);
+      expect(isPlannedInput('203X-XX-XX', today), isTrue);
+      expect(isPlannedInput('엉터리', today), isFalse);
+    });
+
+    test('D-n', () {
+      expect(plannedDaysLeft('2026-12-22', today), 1);
+      expect(plannedDaysLeft('2027-01-01', today), 11);
+      expect(plannedDaysLeft('2026-12-21', today), isNull);
+      expect(plannedDaysLeft(null, today), isNull);
+      // 윤년을 넘는다
+      expect(plannedDaysLeft('2028-03-01', '2028-02-28'), 2);
+    });
+
+    test('지난 예정: 그날 전에 저장했고 확인한 날보다 뒤', () {
+      // 2026-12-20 10:00 JST에 저장
+      final saved = DateTime.utc(2026, 12, 20, 1).millisecondsSinceEpoch;
+      Ride ride(String? date, {int? at, int? deleted}) => Ride(
+            rideId: const RideId('r'),
+            legs: const [],
+            datasetVersion: '',
+            createdAt: at ?? saved,
+            updatedAt: at ?? saved,
+            deviceId: 'd',
+            dateInput: date,
+            deletedAt: deleted,
+          );
+      // 아직 그날이 아니다
+      expect(isPendingGraduation(ride('2026-12-22'), today: today, ackThrough: null), isFalse);
+      // 그날이 왔다
+      expect(isPendingGraduation(ride('2026-12-21'), today: today, ackThrough: null), isTrue);
+      expect(isPendingGraduation(ride('2026-12-21'), today: '2026-12-30', ackThrough: null), isTrue);
+      // 확인한 날까지는 다시 묻지 않는다
+      expect(isPendingGraduation(ride('2026-12-21'), today: today, ackThrough: '2026-12-21'), isFalse);
+      expect(isPendingGraduation(ride('2026-12-21'), today: today, ackThrough: '2026-12-20'), isTrue);
+      // 그날 뒤에 저장한 기록은 탄 뒤에 적은 것이다
+      expect(isPendingGraduation(ride('2026-12-20'), today: today, ackThrough: null), isFalse);
+      expect(isPendingGraduation(ride('2015-03-14'), today: today, ackThrough: null), isFalse);
+      // 날짜 모름·지운 기록은 묻지 않는다
+      expect(isPendingGraduation(ride(null), today: today, ackThrough: null), isFalse);
+      expect(isPendingGraduation(ride('2026-12-21', deleted: saved), today: today, ackThrough: null), isFalse);
+      // 그날 0시(JST) 직전에 저장해도 예정이었다. 0시 이후면 아니다
+      final eve = DateTime.utc(2026, 12, 20, 14, 59).millisecondsSinceEpoch;
+      final midnight = DateTime.utc(2026, 12, 20, 15).millisecondsSinceEpoch;
+      expect(isPendingGraduation(ride('2026-12-21', at: eve), today: today, ackThrough: null), isTrue);
+      expect(isPendingGraduation(ride('2026-12-21', at: midnight), today: today, ackThrough: null), isFalse);
+      // 전체판 CSV로 들어와 고친 시각이 0인 옛 기록은 만든 시각을 본다
+      final old = DateTime.utc(2015, 3, 20).millisecondsSinceEpoch;
+      expect(
+        pendingGraduation(dateInput: '2015-03-14', createdAt: old, updatedAt: 0, today: today, ackThrough: null),
+        isFalse,
+      );
+    });
+  });
 }

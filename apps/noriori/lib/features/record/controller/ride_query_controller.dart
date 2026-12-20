@@ -127,6 +127,7 @@ final rideListResultProvider = Provider.autoDispose.family<AsyncValue<RideListRe
   final all = ref.watch(rideSummariesProvider);
   final query = ref.watch(rideQueryProvider(scope));
   final network = ref.watch(networkProvider);
+  final today = ref.watch(todayProvider);
   AsyncValue<Set<RideId>>? only;
   var roles = const <RideId, NodeRole>{};
   if (scope.lineId case final lineId?) {
@@ -147,7 +148,7 @@ final rideListResultProvider = Provider.autoDispose.family<AsyncValue<RideListRe
     final within = only?.value;
     final scoped = within == null ? rides : [for (final ride in rides) if (within.contains(ride.rideId)) ride];
     return RideListResult(
-      rides: applyRideQuery(scoped, query, tonesOf: (ride) => rideTones(network, ride), index: index),
+      rides: applyRideQuery(scoped, query, tonesOf: (ride) => rideTones(network, ride), index: index, today: today),
       total: scoped.length,
       roles: roles,
     );

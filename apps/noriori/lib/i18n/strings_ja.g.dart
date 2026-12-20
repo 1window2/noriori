@@ -117,6 +117,7 @@ class TranslationsJa with BaseTranslations<AppLocale, Translations> implements T
 	];
 	@override late final _Translations$date$ja date = _Translations$date$ja._(_root);
 	@override late final _Translations$pack$ja pack = _Translations$pack$ja._(_root);
+	@override late final _Translations$planned$ja planned = _Translations$planned$ja._(_root);
 }
 
 // Path: app
@@ -704,6 +705,7 @@ class _Translations$ticket$ja implements Translations$ticket$ko {
 	// Translations
 	@override String get completeStamp => '完乗';
 	@override String get rideStamp => '乗車';
+	@override String get plannedStamp => '予定';
 	@override String get undo => '元に戻す';
 	@override String get noDate => '日付不明';
 	@override String get allTime => '歴代';
@@ -1164,6 +1166,36 @@ class _Translations$pack$ja implements Translations$pack$ko {
 	@override String get retry => '再試行';
 	@override String get recheck => '再確認';
 	@override String get details => '詳細';
+}
+
+// Path: planned
+class _Translations$planned$ja implements Translations$planned$ko {
+	_Translations$planned$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get badge => '予定';
+	@override String daysLeft({required Object n}) => 'あと${n}日';
+	@override String get legend => '乗車予定';
+	@override String get dateNote => '当日0時(JST)から乗車記録';
+	@override String get exactDay => '予定は日付まで入力';
+	@override String get tooFar => '1年先まで入力';
+	@override String get save => '予定を保存';
+	@override String get added => '予定を追加';
+	@override String get ticket => '乗車予定券';
+	@override String newKm({required Object km}) => '乗れば新区間 ${km} km';
+	@override String get noNew => '新区間なし';
+	@override String get becomes => '予定にすると統計から除外';
+	@override String bannerTitle({required Object n}) => '過ぎた予定 ${n}件';
+	@override String get bannerBody => '乗ったらそのまま、乗れなかったら修正・削除';
+	@override String get keep => 'そのまま';
+	@override String tripKm({required Object ridden, required Object planned}) => '${ridden} km（+予定 ${planned} km）';
+	@override String summary({required Object n, required Object km}) => '乗車予定 ${n}件 · ${km} km';
+	@override String exportSkipped({required Object n}) => '予定 ${n}件を除外';
+	@override String get section => '乗車';
+	@override String get ridden => '乗車済み';
+	@override String plus({required Object n}) => '+予定 ${n}';
 }
 
 // Path: map.chip
@@ -1984,6 +2016,7 @@ extension on TranslationsJa {
 			'importing.manualMissing' => '取り込む行なし',
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
+			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => '元に戻す',
 			'ticket.noDate' => '日付不明',
 			'ticket.allTime' => '歴代',
@@ -2009,9 +2042,9 @@ extension on TranslationsJa {
 			'sources.stationDatabase.use' => '駅一覧と座標',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
 			'sources.wikipedia.name' => '日本語版ウィキペディア',
-			'sources.wikipedia.use' => '路線図、接続、廃線履歴、読み',
 			_ => null,
 		} ?? switch (path) {
+			'sources.wikipedia.use' => '路線図、接続、廃線履歴、読み',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => '英語名、一部の駅座標',
@@ -2332,6 +2365,27 @@ extension on TranslationsJa {
 			'pack.retry' => '再試行',
 			'pack.recheck' => '再確認',
 			'pack.details' => '詳細',
+			'planned.badge' => '予定',
+			'planned.daysLeft' => ({required Object n}) => 'あと${n}日',
+			'planned.legend' => '乗車予定',
+			'planned.dateNote' => '当日0時(JST)から乗車記録',
+			'planned.exactDay' => '予定は日付まで入力',
+			'planned.tooFar' => '1年先まで入力',
+			'planned.save' => '予定を保存',
+			'planned.added' => '予定を追加',
+			'planned.ticket' => '乗車予定券',
+			'planned.newKm' => ({required Object km}) => '乗れば新区間 ${km} km',
+			'planned.noNew' => '新区間なし',
+			'planned.becomes' => '予定にすると統計から除外',
+			'planned.bannerTitle' => ({required Object n}) => '過ぎた予定 ${n}件',
+			'planned.bannerBody' => '乗ったらそのまま、乗れなかったら修正・削除',
+			'planned.keep' => 'そのまま',
+			'planned.tripKm' => ({required Object ridden, required Object planned}) => '${ridden} km（+予定 ${planned} km）',
+			'planned.summary' => ({required Object n, required Object km}) => '乗車予定 ${n}件 · ${km} km',
+			'planned.exportSkipped' => ({required Object n}) => '予定 ${n}件を除外',
+			'planned.section' => '乗車',
+			'planned.ridden' => '乗車済み',
+			'planned.plus' => ({required Object n}) => '+予定 ${n}',
 			_ => null,
 		};
 	}

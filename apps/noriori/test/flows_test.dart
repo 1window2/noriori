@@ -1485,11 +1485,11 @@ void main() {
     await tester.runAsync(
       () => commands.addVisit(node: node, label: '시험역', deviceId: 'd', id: 'visit-1'),
     );
-    final visits = (await tester.runAsync(() => queries.watchVisits().first))!;
+    final visits = (await tester.runAsync(() => queries.watchVisits(today: '2100-01-01').first))!;
     expect(visits.single.label, '시험역');
     expect((await tester.runAsync(rig.live))!.length, before);
     await tester.runAsync(() => commands.deleteVisit(const VisitId('visit-1')));
-    expect((await tester.runAsync(() => queries.watchVisits().first))!, isEmpty);
+    expect((await tester.runAsync(() => queries.watchVisits(today: '2100-01-01').first))!, isEmpty);
   });
 
   /// 北陸本線을 열고 [from], [to] 역을 골라 저장한다. 저장한 기록과 목록의 요약을 돌려준다 (DESIGN §8.0.1 이관 구간).

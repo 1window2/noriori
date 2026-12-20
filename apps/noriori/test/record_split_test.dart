@@ -72,14 +72,14 @@ RideLeg _leg(int seq, String line, String route, String from, String to) => Ride
       toLabel: _names[to]!,
     );
 
-Ride _ride({List<String> transfers = const [], bool alighted = true}) => Ride(
+Ride _ride({List<String> transfers = const [], bool alighted = true, String? date = '2020-05-01'}) => Ride(
       rideId: const RideId('r1'),
       legs: [_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')],
       datasetVersion: 'x',
       createdAt: 1000,
       updatedAt: 1000,
       deviceId: 'd',
-      dateInput: '2020-05-01',
+      dateInput: date,
       note: '메모',
       trainName: '열차',
       transferNodes: [for (final node in transfers) NodeId(node)],
@@ -165,6 +165,64 @@ Finder _noWidow(String text) => find.byWidgetPredicate((widget) => widget is NoW
 
 void main() {
   final t = AppLocale.ko.buildSync();
+
+  group('곧 탈 구간 (DESIGN §5.5)', () {
+    testWidgets('1년보다 먼 날짜로 들어온 기록도 날짜 칸을 고치지 않으면 메모만 고쳐 저장한다', (tester) async {
+      _phone(tester);
+      final rig = await _open(tester, _ride(date: '2099-01-01'));
+      await tester.pumpWidget(_app(rig, home: const RecordEditScreen(rideId: 'r1')));
+      await _settle(tester);
+      await tester.enterText(find.widgetWithText(TextField, t.editRide.note), '고친 메모');
+      await _settle(tester, 5);
+      await tester.tap(find.widgetWithText(TextButton, t.editRide.save));
+      await _settle(tester, 60);
+      expect(find.text(t.session.dateBad), findsNothing);
+      final saved = (await tester.runAsync(rig.live))!.single;
+      expect((saved.note, saved.dateInput), ('고친 메모', '2099-01-01'));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('지난 기록을 앞날로 바꾸면 「예정 · D-n」과 통계에서 빠진다는 한 줄, 달로만 적은 앞날은 하루까지 적으라고 막는다', (tester) async {
+      _phone(tester, width: 320);
+      final rig = await _open(tester, _ride());
+      await tester.pumpWidget(_app(rig, home: const RecordEditScreen(rideId: 'r1')));
+      await _settle(tester);
+      final date = find.widgetWithText(TextField, t.editRide.date);
+      // 오늘은 2026-12-19다
+      await tester.enterText(date, '2026-12-24');
+      await _settle(tester, 5);
+      expect(find.text('${t.planned.badge} · ${t.planned.daysLeft(n: 5)}'), findsOneWidget);
+      expect(find.text(t.planned.becomes), findsOneWidget);
+      await tester.enterText(date, '2027-01');
+      await _settle(tester, 5);
+      await tester.tap(find.widgetWithText(TextButton, t.editRide.save));
+      await _settle(tester, 10);
+      expect(find.text(t.planned.exactDay), findsOneWidget);
+      await tester.enterText(date, '2028-01-05');
+      await tester.tap(find.widgetWithText(TextButton, t.editRide.save));
+      await _settle(tester, 10);
+      expect(find.text(t.planned.tooFar), findsOneWidget);
+      expect((await tester.runAsync(rig.live))!.single.dateInput, '2020-05-01');
+      await tester.enterText(date, '2026-12-24');
+      await tester.tap(find.widgetWithText(TextButton, t.editRide.save));
+      await _settle(tester, 60);
+      expect((await tester.runAsync(rig.live))!.single.dateInput, '2026-12-24');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('예정 기록을 나눌 때는 「내린 역 +n」을 보이지 않는다', (tester) async {
+      _phone(tester);
+      final ride = _ride(date: '2026-12-24');
+      final rig = await _open(tester, ride);
+      await tester.pumpWidget(_app(rig, home: RecordSplitScreen(ride: ride)));
+      await _settle(tester);
+      await tester.tap(find.text('나역'));
+      await _settle(tester, 5);
+      expect(find.text(t.split.pieces(n: 2)), findsOneWidget);
+      expect(find.textContaining(t.split.alightedAdded(n: 1)), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+  });
 
   testWidgets('기록 수정의 「기록 나누기」는 고친 것이 있으면 막히고 「저장 뒤 가능」을 적는다', (tester) async {
     _phone(tester);

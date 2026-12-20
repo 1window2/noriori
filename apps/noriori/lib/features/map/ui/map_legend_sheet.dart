@@ -13,13 +13,13 @@ import '../map_style.dart';
 bool legendButtonVisible({required double sheetHeight, required double mapHeight}) => sheetHeight < mapHeight * 0.5;
 
 /// 지도 범례 시트를 연다 (DESIGN §7.2). 다른 시트처럼 끌기 손잡이는 없고 화면 높이의 7할까지다.
-Future<void> showMapLegend(BuildContext context, {required bool showClosed, required bool heat, int? year}) =>
+Future<void> showMapLegend(BuildContext context, {required bool showClosed, required bool heat, int? year, bool planned = false}) =>
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: context.tokens.paper,
       isScrollControlled: true,
       constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.7),
-      builder: (_) => MapLegend(showClosed: showClosed, heat: heat, year: year),
+      builder: (_) => MapLegend(showClosed: showClosed, heat: heat, year: year, planned: planned),
     );
 
 /// 왼쪽 아래 범례 단추. 44dp 누름 자리 가운데 32dp 둥근 판에 세 줄(녹색·파랑·회색) 아이콘이다. 글자가 없어 언어와 상관없다.
@@ -102,11 +102,14 @@ class LegendIconPainter extends CustomPainter {
 /// 견본은 지도와 같은 토큰·굵기(z11 선 굵기, 점선 비율, 역 원·반반 표식·꼬리)로 그린다.
 /// 폐선 묶음은 늘 보이고, 폐선을 끄면 흐리게 하고 「표시 꺼짐」을 단다. 켜고 끄는 단추는 지도의 칩 하나뿐이다
 class MapLegend extends StatelessWidget {
-  const MapLegend({super.key, required this.showClosed, required this.heat, this.year});
+  const MapLegend({super.key, required this.showClosed, required this.heat, this.year, this.planned = false});
 
   final bool showClosed;
   final bool heat;
   final int? year;
+
+  /// 예정 기록(「곧 탈 구간」)이 있다. 있을 때만 그 점선 줄을 단다 (DESIGN §5.5)
+  final bool planned;
 
   @override
   Widget build(BuildContext context) {
@@ -126,6 +129,11 @@ class MapLegend extends StatelessWidget {
               rows: [
                 _Row(label: t.legendRiddenJr, swatch: _LineSwatch(color: tokens.lineRiddenJr, width: 3.2)),
                 _Row(label: t.legendRiddenOther, swatch: _LineSwatch(color: tokens.lineRidden, width: 3.2)),
+                if (planned)
+                  _Row(
+                    label: context.t.planned.legend,
+                    swatch: _PlannedSwatch(left: tokens.linePlannedJr, right: tokens.linePlanned, width: plannedWidths[2].toDouble()),
+                  ),
                 _Row(label: t.legendUnridden, swatch: _LineSwatch(color: tokens.lineUnridden, width: 1.4)),
               ],
             ),
@@ -279,6 +287,33 @@ class _LineSwatch extends CustomPainter {
 
   @override
   bool shouldRepaint(_LineSwatch old) => old.color != color || old.width != width || old.dash != dash || old.round != round;
+}
+
+/// 「곧 탈 구간」 견본. 지도와 같은 둥근 끝 점선이고 앞 반은 JR(녹색), 뒤 반은 그 밖(파랑)이다.
+class _PlannedSwatch extends CustomPainter {
+  const _PlannedSwatch({required this.left, required this.right, required this.width});
+
+  final Color left;
+  final Color right;
+  final double width;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final y = size.height / 2;
+    const inset = 6.0;
+    final on = plannedDash[0] * width, off = plannedDash[1] * width;
+    final middle = size.width / 2;
+    for (var x = inset + width / 2; x < size.width - inset; x += on + off) {
+      final paint = Paint()
+        ..color = x < middle ? left : right
+        ..strokeWidth = width
+        ..strokeCap = StrokeCap.round;
+      canvas.drawLine(Offset(x, y), Offset(math.min(x + on, size.width - inset), y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PlannedSwatch old) => old.left != left || old.right != right || old.width != width;
 }
 
 /// 역 원 견본. 지나감은 바탕색 가운데에 색 테, 밟음은 꽉 찬 원이다 (DESIGN §5.3)

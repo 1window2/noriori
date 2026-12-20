@@ -570,6 +570,7 @@
   "ticket": {
     "completeStamp": "完乗",
     "rideStamp": "乗車",
+    "plannedStamp": "予定",
     "undo": "되돌리기",
     "noDate": "날짜 모름",
     "allTime": "역대",
@@ -1016,5 +1017,28 @@
     "retry": "다시 시도",
     "recheck": "다시 확인",
     "details": "자세히"
+  },
+  "planned": {
+    "badge": "예정",
+    "daysLeft": "D-$n",
+    "legend": "곧 탈 구간",
+    "dateNote": "그날 0시(JST)부터 탄 기록",
+    "exactDay": "앞으로 탈 기록은 하루까지 입력",
+    "tooFar": "1년 뒤까지 입력",
+    "save": "예정 저장",
+    "added": "예정 추가",
+    "ticket": "곧 탈 승차권",
+    "newKm": "타면 새 구간 $km km",
+    "noNew": "새 구간 없음",
+    "becomes": "예정으로 바뀌면 통계에서 빠짐",
+    "bannerTitle": "지난 예정 $n건",
+    "bannerBody": "탔으면 그대로 두기, 못 탔으면 수정·삭제",
+    "keep": "그대로 두기",
+    "tripKm": "$ridden km (+예정 $planned km)",
+    "summary": "곧 탈 구간 $n건 · $km km",
+    "exportSkipped": "예정 $n건 제외",
+    "section": "탑승",
+    "ridden": "탄 기록",
+    "plus": "+예정 $n"
   }
 }

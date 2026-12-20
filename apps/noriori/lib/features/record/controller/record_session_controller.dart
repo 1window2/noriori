@@ -394,6 +394,7 @@ final class RideTicketData {
     this.after,
     this.newMeters = 0,
     this.allTime = false,
+    this.daysLeft,
   });
 
   final String lineName;
@@ -413,8 +414,13 @@ final class RideTicketData {
   /// [before]·[after]가 역대(폐선 포함) 기준이다. 폐지 구간만 처음 탄 기록이다 (DESIGN §8.0)
   final bool allTime;
 
-  /// 이 기록으로 처음 완주했는가.
-  bool get completed => (after?.complete ?? false) && !(before?.complete ?? false);
+  /// 예정 기록(「곧 탈 구간」)이면 그날까지 남은 날. 완주율이 오르지 않으므로 [before]·[after]는 없고
+  /// [newMeters]는 「타면 새 구간」이다 (DESIGN §5.5).
+  final int? daysLeft;
+  bool get planned => daysLeft != null;
+
+  /// 이 기록으로 처음 완주했는가. 예정은 아직 탄 것이 아니다.
+  bool get completed => !planned && (after?.complete ?? false) && !(before?.complete ?? false);
 }
 
 /// 경로가 둘이다. 어느 쪽으로 탔는지 묻는다.
@@ -1614,6 +1620,8 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     );
     final change = await session.records.apply(Change(before: const [], after: [ride]));
     final expected = ready.expected;
+    // 예정 기록은 완주율이 오르지 않는다: 「곧 탈 승차권」에 남은 날과 타면 새 구간만 싣는다 (DESIGN §5.5)
+    final daysLeft = plannedDaysLeft(ready.dateInput, ref.read(todayProvider));
     return SaveDone(
       change,
       ticket: RideTicketData(
@@ -1624,10 +1632,11 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
         dateInput: ready.demoted ? null : ready.dateInput,
         meters: ready.meters,
         kmEstimated: ready.kmEstimated,
-        before: expected?.before,
-        after: expected?.after,
+        before: daysLeft == null ? expected?.before : null,
+        after: daysLeft == null ? expected?.after : null,
         newMeters: expected?.newMeters ?? 0,
-        allTime: expected?.allTime ?? false,
+        allTime: daysLeft == null && (expected?.allTime ?? false),
+        daysLeft: daysLeft,
       ),
     );
   }

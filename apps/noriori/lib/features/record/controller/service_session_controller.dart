@@ -248,6 +248,43 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         }
       }
     }
+    _restoreByEdges(stored);
+  }
+
+  /// 계통·두 끝으로 맞지 않으면(판이 바뀌어 구간의 계통·노드가 달라진 기록) 지나는 구간 집합으로 맞춘다.
+  /// 두 끝은 같은 역 묶음이면 되고, 펼친 구간 집합이 같아야 한다. 맞는 후보가 둘 이상이면 고르지 않는다(처음부터 고른다)
+  void _restoreByEdges(List<RideLeg> stored) {
+    final interpreter = RideInterpreter(_network);
+    Set<int> edgesOf(List<RideLeg> legs) => {
+          for (final hit in interpreter.ride(Ride.draft(legs: legs, dateInput: state.dateInput)).edges) hit.edge,
+        };
+    final want = edgesOf(stored);
+    if (want.isEmpty) return;
+    final groups = _network.data.nodeGroups;
+    String group(String node) => groups[node] ?? node;
+    bool near(ServiceStop stop, NodeId node) =>
+        group(stop.node) == group(node.value) || (stop.onward != null && group(stop.onward!) == group(node.value));
+    final froms = [for (final stop in state.stops) if (near(stop, stored.first.fromNode)) stop];
+    final tos = [for (final stop in state.stops) if (near(stop, stored.last.toNode)) stop];
+    final closed = state.service!.closed;
+    final found = <({ServiceStop from, ServiceStop to, bool? up, int laps})>[];
+    for (final from in froms) {
+      for (final to in tos) {
+        final lap = from.node == to.node;
+        if (lap && !closed) continue;
+        for (final up in closed ? const [true, false] : const [true]) {
+          final once = _legs(from, lap ? from : to, up);
+          if (once == null || once.isEmpty) continue;
+          final got = edgesOf(once);
+          if (got.length != want.length || !got.containsAll(want)) continue;
+          final laps = lap && stored.length % once.length == 0 ? stored.length ~/ once.length : 1;
+          found.add((from: from, to: lap ? from : to, up: closed ? up : null, laps: clampLaps(laps)));
+        }
+      }
+    }
+    if (found.length != 1) return;
+    final only = found.single;
+    _pick(only.from, only.to, only.up, only.laps);
   }
 
   /// 기록 수정의 「적용」. 저장하지 않고 고른 구간을 돌려준다. 운행 계통은 그대로 둔다([DraftReady.preserveService]).
@@ -657,6 +694,8 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       carryover: ref.read(carryoverProvider),
     );
     final change = await session.records.apply(Change(before: const [], after: [ride]));
+    // 예정 기록은 완주율이 오르지 않는다 (DESIGN §5.5)
+    final daysLeft = plannedDaysLeft(dateInput, ref.read(todayProvider));
     return ServiceSaved(
       change,
       ticket: RideTicketData(
@@ -666,10 +705,11 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         dateInput: demoted ? null : dateInput,
         meters: meters,
         kmEstimated: estimated,
-        before: preview.before,
-        after: preview.after,
+        before: daysLeft == null ? preview.before : null,
+        after: daysLeft == null ? preview.after : null,
         newMeters: preview.newMeters,
-        allTime: preview.allTime,
+        allTime: daysLeft == null && preview.allTime,
+        daysLeft: daysLeft,
       ),
     );
   }

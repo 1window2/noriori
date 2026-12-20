@@ -14,14 +14,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import 'line_stem.dart';
 
-/// 기록이 지나는 역의 탑승일 이름. 나누기 화면의 줄과 조각의 이름표가 쓴다.
-final rideNodeNamesProvider = FutureProvider.autoDispose.family<Map<String, String>, Ride>((ref, ride) {
-  final network = ref.watch(networkProvider);
-  final raw = ride.dateInput;
-  final day = raw == null ? null : normalizeRideDate(DateSpan.parse(raw), floor: network.floorDate)?.lo;
-  final nodes = {for (final expansion in RideInterpreter(network).expansions(ride)) ...expansion.nodes};
-  return ref.watch(packReaderProvider).nodeNames(nodes, date: day);
-});
+export '../controller/record_list_controller.dart' show rideNodeNamesProvider;
 
 /// 기록 나누기 (DESIGN §8.2 기록 나누기, ARCHITECTURE §3.4 `splitRide`).
 ///
@@ -193,7 +186,9 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
                     ),
                   if (preview.block case final block?)
                     NoWidowText(_why(block), style: text.bodySmall?.copyWith(color: Theme.of(context).colorScheme.error)),
-                  if (preview.addedAlighted > 0) Text(t.alightedAdded(n: preview.addedAlighted), style: text.bodySmall),
+                  // 예정 기록(「곧 탈 구간」)은 아직 통계에 들지 않으므로 「내린 역 +n」을 보이지 않는다 (DESIGN §5.5)
+                  if (preview.addedAlighted > 0 && !isPlannedInput(ride.dateInput, ref.watch(todayProvider)))
+                    Text(t.alightedAdded(n: preview.addedAlighted), style: text.bodySmall),
                 ],
                 NoWidowText(t.copied, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
               ],

@@ -78,7 +78,7 @@ for part in (('packages','noriori_core','lib'),('packages','noriori_store','lib'
 # 남은 것은 「그날 유효한가·잇닿는가·겹치는가」가 아닌 비교다: 정렬, 가장 이른·늦은 날 고르기, 하루와 하루의 앞뒤
 CMP={
  'packages/noriori_core/lib/src/backup/backup_codec.dart':(1,'백업 파일 이름 정렬'),
- 'packages/noriori_core/lib/src/date/date_rules.dart':(3,'기준일과의 앞뒤 2, 탑승일이 오늘 뒤인지 1'),
+ 'packages/noriori_core/lib/src/date/date_rules.dart':(8,'기준일과의 앞뒤 2, 탑승일이 오늘·1년 뒤인지 2, 예정인지 1, 지난 예정(그날이 왔는가·그 전에 저장했는가·확인한 날 뒤인가) 3'),
  'packages/noriori_core/lib/src/date/date_span.dart':(1,'범위 원문이 거꾸로인지'),
  'packages/noriori_core/lib/src/importing/csv_export.dart':(3,'가장 이른·늦은 날 고르기 2, 순번 정렬 1'),
  'packages/noriori_core/lib/src/importing/csv_import.dart':(2,'후보 계통 정렬(본선 먼저, ID)'),
