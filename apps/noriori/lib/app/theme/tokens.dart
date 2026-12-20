@@ -79,7 +79,7 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     mapRoadMajor: Color(0xFFF2E7CF),
     mapRoadExpress: Color(0xFFE5D2AA),
     mapRoadCasing: Color(0xFFDDD4C3),
-    mapForeignLand: Color(0xFFDCE3E2),
+    mapForeignLand: Color(0xFFD3D3D0),
   );
 
   static const dark = AppTokens(
@@ -112,7 +112,7 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     mapRoadMajor: Color(0xFF2C333F),
     mapRoadExpress: Color(0xFF384150),
     mapRoadCasing: Color(0xFF1A1E25),
-    mapForeignLand: Color(0xFF162632),
+    mapForeignLand: Color(0xFF222B33),
   );
 
   final Color land;

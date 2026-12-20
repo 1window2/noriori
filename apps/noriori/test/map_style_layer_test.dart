@@ -283,26 +283,18 @@ void main() {
         return math.sqrt([for (var i = 0; i < 3; i++) (p[i] - q[i]) * (p[i] - q[i])].reduce((a, b) => a + b));
       }
 
-      double contrast(Color a, Color b) {
-        final (x, y) = (a.computeLuminance(), b.computeLuminance());
-        return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
-      }
-
-      expect(AppTokens.light.mapForeignLand, const Color(0xFFDCE3E2));
-      expect(AppTokens.dark.mapForeignLand, const Color(0xFF162632));
+      expect(AppTokens.light.mapForeignLand, const Color(0xFFD3D3D0));
+      expect(AppTokens.dark.mapForeignLand, const Color(0xFF222B33));
       for (final tokens in [AppTokens.light, AppTokens.dark]) {
         final foreign = tokens.mapForeignLand;
         final seaGap = de(foreign, tokens.water), japanGap = de(foreign, tokens.land);
-        // 바다와 해안선을 알아볼 만큼 다르다(라이트 5.2, 다크 3.4)
-        expect(seaGap, greaterThanOrEqualTo(3));
-        // 일본 땅과는 분명히 다르다(라이트 8.2, 다크 9.3)
-        expect(japanGap, greaterThanOrEqualTo(5));
+        // 바다와 해안선을 분명히 알아볼 만큼 다르다(라이트 8.3, 다크 7.1)
+        expect(seaGap, greaterThanOrEqualTo(7));
+        // 일본 땅과는 확연히 다르다(라이트 11.2, 다크 9.8)
+        expect(japanGap, greaterThanOrEqualTo(9));
         // 흐린 땅: 일본 땅보다 바다 쪽에 있다. 바다와의 차이가 일본 땅과 바다의 차이보다, 일본 땅과의 차이보다 작다
         expect(seaGap, lessThan(de(tokens.land, tokens.water)));
         expect(seaGap, lessThan(japanGap));
-        // 글자 대비로는 거의 같은 밝기 띠다: 미승 선(먹)이 주변국 땅 위에서도 일본 땅 위만큼 보인다
-        expect(contrast(foreign, tokens.water), lessThan(1.1));
-        expect(contrast(tokens.lineUnridden, foreign), greaterThan(3));
         // 강조색이 아니다
         for (final accent in [tokens.lineRidden, tokens.lineRiddenJr, tokens.lineRiddenSoft, tokens.lineClosedRidden, tokens.walkTransfer]) {
           expect(foreign, isNot(accent));

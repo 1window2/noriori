@@ -148,7 +148,7 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 | `/record` | 노선별 목록과 탑승 기록(휴지통 삭제, 실시간 검색·필터·정렬), 여정, 역 방문, 여러 개 선택 삭제 | 하단 탭. (+)는 검색 |
 | `/record/browse/:era/:category`, `.../:operator` | 분류 → 회사 → 노선. 각 줄에 진행률 막대 | 탭 안 (DESIGN §8.0) |
 | `/record/session` | 역 선택기. 시작점은 `recordSessionProvider`에 먼저 넣고 엶. `?back=1`이면 끝낸 뒤 부른 화면으로 돌아감. 운행 계통은 `/service/:id` | 전체 화면 |
-| `/record/:rideId` | 기록 수정, 재해석 답변 | `needs_input`, `partial` |
+| `/record/:rideId` | 기록 수정, 재해석 답변. 맨 위 구간 카드를 누르면 역 선택기(`RecordSessionScreen(edit:)`)로 출발·도착역과 노선을 다시 고름(「적용」은 저장하지 않고 `DraftReady`를 돌려줌). 노선을 찾지 못한 가져오기 기록은 노선 검색(고르기 전용)부터. 운행 계통·여러 노선 기록은 잠김. 고친 것이 있으면 닫기 전에 물음 (DESIGN §2.8 J) | `needs_input`, `partial` |
 | `/rides?line=…`, `/rides?station=…` (`&title=…`) | 한 노선·한 역(환승역 ID `sh_…`도 됨)을 지난 탑승 기록. 기록 탭의 목록을 그대로 쓰고 앱 바에 필터·정렬·검색 (DESIGN §8.0) | 노선 상세, 역 시트, 승하차 안내의 「기록 보기」에서 진입 |
 | `/search` | 노선·운행 계통·역 통합 검색 | 지도·기록에서 진입 |
 | `/journey` | 여러 노선 한 번에 기록 | 전체 화면 |
@@ -169,6 +169,7 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 - 루트 provider는 `sessionProvider`(`AppSession`)이고 값은 시작 때 고른 데이터 팩과 연결입니다. 선로망은 `networkProvider`(`Network`)입니다. **한 세션 안에서는 바뀌지 않습니다** (§3.6). 그래서 화면에는 팩 교체를 처리하는 코드가 없습니다.
 - 사용자 기록은 drift `watch`로 흐르되, 지도·통계 쪽은 묶어서 한 번만 다시 계산합니다.
 - **입력 상태는 `recordSessionProvider`(`RecordSessionController`, `RecordSessionState`) 하나가 소유합니다.** 분기 줄을 탭해 다른 노선으로 넘어가도 살아 있어야 하고(DESIGN §8), 5초 되돌리기도 앞 노선 선택을 복원해야 합니다. 화면별 `autoDispose` 상태로는 담을 수 없습니다.
+- 기록 수정의 역 선택기는 `recordSessionProvider`를 제 `ProviderScope`로 덮은 범위에서 엽니다. 그래서 기록 탭의 입력 상태(고르던 역·노선)를 건드리지 않습니다. 이 범위의 화면은 범위 밖 라우트(노선 상세)로 나가지 않고, 노선 변경은 고르기 전용 검색으로 탑승일을 이어 엽니다. 판정은 저장과 같은 `draft()`이고, 기록 수정 화면이 돌려받은 구간으로 같은 기록을 고칩니다.
 - 세션 안의 선택은 `from(route, seq, node)`, `to(route, seq, node)`입니다. 계통 칩을 바꿔도 출발역을 유지하고, 운행 계통 입력이면 `serviceId`를 듭니다.
 - 선택기의 전환(계통·날짜 바꾸기, 분기로 넘어가기)은 한 번에 하나입니다. 줄을 다시 읽는 동안과 저장하는 동안(`busy`)에는 역 누르기·다음 전환·저장을 받지 않습니다. 노선 열기만 앞선 전환을 밀어내고, 밀려난 전환은 뒤처리(고른 역 옮기기)를 하지 않습니다 (9회차 2026-12-03).
 - 설정은 `setting` 테이블이 원본이고 provider는 그 캐시입니다.

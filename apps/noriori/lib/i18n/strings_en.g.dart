@@ -776,6 +776,22 @@ class _Translations$editRide$en implements Translations$editRide$ko {
 	@override String get delete => 'Delete';
 	@override String get unridable => 'Closed, not yet open, suspended or not stopping. No changes made';
 	@override String get failed => 'Couldn\'t save. No changes made';
+	@override String get route => 'Route';
+	@override String get routeEdit => 'Change route';
+	@override String get changed => 'Changed';
+	@override String get reset => 'Revert';
+	@override String get apply => 'Apply';
+	@override String get changeLine => 'Change line';
+	@override String get reselectTo => 'Pick arrival station again';
+	@override String get repickHint => 'Tap departure station to repick';
+	@override String get needsCheck => 'Needs check';
+	@override String get multiLineLocked => 'Multi-line ride · Route locked';
+	@override String get serviceLocked => 'Through-service ride · Route locked';
+	@override String get unridableHere => 'Not rideable on this date';
+	@override String get discardTitle => 'Unsaved changes';
+	@override String get discardBody => 'Leaving discards your changes';
+	@override String get discard => 'Discard';
+	@override String get keepEditing => 'Keep editing';
 }
 
 // Path: lineDetail
@@ -2029,6 +2045,22 @@ extension on TranslationsEn {
 			'editRide.delete' => 'Delete',
 			'editRide.unridable' => 'Closed, not yet open, suspended or not stopping. No changes made',
 			'editRide.failed' => 'Couldn\'t save. No changes made',
+			'editRide.route' => 'Route',
+			'editRide.routeEdit' => 'Change route',
+			'editRide.changed' => 'Changed',
+			'editRide.reset' => 'Revert',
+			'editRide.apply' => 'Apply',
+			'editRide.changeLine' => 'Change line',
+			'editRide.reselectTo' => 'Pick arrival station again',
+			'editRide.repickHint' => 'Tap departure station to repick',
+			'editRide.needsCheck' => 'Needs check',
+			'editRide.multiLineLocked' => 'Multi-line ride · Route locked',
+			'editRide.serviceLocked' => 'Through-service ride · Route locked',
+			'editRide.unridableHere' => 'Not rideable on this date',
+			'editRide.discardTitle' => 'Unsaved changes',
+			'editRide.discardBody' => 'Leaving discards your changes',
+			'editRide.discard' => 'Discard',
+			'editRide.keepEditing' => 'Keep editing',
 			'lineDetail.soloMap' => 'Show only this line on the map',
 			'lineDetail.current' => 'Current',
 			'lineDetail.allTime' => 'All time',

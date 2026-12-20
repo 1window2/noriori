@@ -14,8 +14,10 @@ import '../../../app/widgets/marquee_text.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
+import '../controller/line_search_controller.dart' show SearchRow;
 import '../controller/record_session_controller.dart';
 import 'fold_view.dart';
+import 'line_search_screen.dart';
 import 'one_way_bubble.dart';
 import 'route_label.dart';
 import 'session_date.dart';
@@ -24,11 +26,23 @@ import 'session_painters.dart';
 import 'session_save_bar.dart';
 
 /// 역 선택기 (DESIGN §8, §8.1). 세로 노선도 한 줄에서 두 번 탭한다.
+///
+/// [edit]를 주면 기록 수정의 선택기다 (ARCHITECTURE §2.3 `/record/:rideId`, §2.4). 부른 쪽이 `recordSessionProvider`를
+/// 제 ProviderScope로 덮어 연다: 기록 탭의 입력 상태를 건드리지 않는다. 단추는 「적용」이고 판정한 구간([DraftReady])을 돌려주며
+/// 닫는다. 노선 상세로 가는 단추 대신 노선 변경 단추를 단다(바깥 화면으로 나가면 덮은 범위를 벗어난다).
 class RecordSessionScreen extends ConsumerStatefulWidget {
-  const RecordSessionScreen({super.key, this.returnBack = false});
+  const RecordSessionScreen({super.key, this.returnBack = false, this.edit, this.editLine});
 
   /// 저장하면 온 목록으로 돌아간다. 이어서 다른 노선을 기록하기 좋다.
   final bool returnBack;
+
+  /// 기록 수정으로 열 때 미리 고를 구간.
+  final EditRouteSeed? edit;
+
+  /// 기록 수정에서 노선을 새로 골라 열 때의 그 노선(확인 필요 기록 고치기). [edit]의 탑승일을 쓴다.
+  final SearchRow? editLine;
+
+  bool get editing => edit != null;
 
   @override
   ConsumerState<RecordSessionScreen> createState() => _RecordSessionScreenState();
@@ -77,6 +91,17 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
   @override
   void initState() {
     super.initState();
+    // 기록 수정이면 첫 그림 뒤에 연다. 그리는 중에는 상태를 바꿀 수 없다
+    if (widget.edit case final seed?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final controller = ref.read(recordSessionProvider.notifier);
+        final line = widget.editLine;
+        unawaited(line == null
+            ? controller.openForEdit(seed)
+            : controller.openLineForEdit(lineId: line.lineId, routeId: line.routeId, fromNode: line.fromNode, dateInput: seed.dateInput));
+      });
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final focus = ref.read(recordSessionProvider).focus;
@@ -223,6 +248,20 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     _lines.dispose();
     _queryField.dispose();
     super.dispose();
+  }
+
+  /// 기록 수정에서 노선을 바꾼다. 고르기 전용 검색을 열고, 고른 노선을 고르던 탑승일 그대로 연다.
+  Future<void> _changeLine(RecordSessionController controller) async {
+    final row = await Navigator.of(context).push<SearchRow>(
+      MaterialPageRoute(builder: (context) => LineSearchScreen(onPick: (row) => Navigator.pop(context, row))),
+    );
+    if (row == null || !mounted) return;
+    await controller.openLineForEdit(
+      lineId: row.lineId,
+      routeId: row.routeId,
+      fromNode: row.fromNode,
+      dateInput: ref.read(recordSessionProvider).dateInput,
+    );
   }
 
   Future<void> _editDate(RecordSessionController controller, String? current) async {
@@ -466,12 +505,20 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     Row(mainAxisSize: MainAxisSize.min, children: [
-                      IconButton(
-                        visualDensity: VisualDensity.compact,
-                        tooltip: context.t.lineDetail.open,
-                        icon: const Icon(Icons.info_outline),
-                        onPressed: () => context.push('/line/$shownLine'),
-                      ),
+                      if (widget.editing)
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          tooltip: context.t.editRide.changeLine,
+                          icon: const Icon(Icons.swap_horiz),
+                          onPressed: () => _changeLine(controller),
+                        )
+                      else
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          tooltip: context.t.lineDetail.open,
+                          icon: const Icon(Icons.info_outline),
+                          onPressed: () => context.push('/line/$shownLine'),
+                        ),
                       IconButton(
                         visualDensity: VisualDensity.compact,
                         tooltip: t.findStop,
@@ -485,11 +532,18 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
                 ),
               )
             else ...[
-              IconButton(
-                tooltip: context.t.lineDetail.open,
-                icon: const Icon(Icons.info_outline),
-                onPressed: () => context.push('/line/$shownLine'),
-              ),
+              if (widget.editing)
+                IconButton(
+                  tooltip: context.t.editRide.changeLine,
+                  icon: const Icon(Icons.swap_horiz),
+                  onPressed: () => _changeLine(controller),
+                )
+              else
+                IconButton(
+                  tooltip: context.t.lineDetail.open,
+                  icon: const Icon(Icons.info_outline),
+                  onPressed: () => context.push('/line/$shownLine'),
+                ),
               IconButton(
                 tooltip: t.findStop,
                 icon: Icon(query == null ? Icons.search : Icons.close),
@@ -513,6 +567,15 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
                       badge: state.tempRoutes.contains(choice) ? t.tempTag : null,
                     ),
                 ],
+              ),
+            // 기록 수정: 원래 도착역을 그날 고를 수 없었거나, 미리 고른 두 역 그대로면 한 줄로 알린다
+            if (widget.editing && (state.editReselect || state.editPristine))
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                child: NoWidowText(
+                  state.editReselect ? context.t.editRide.reselectTo : context.t.editRide.repickHint,
+                  style: text.bodySmall?.copyWith(color: state.editReselect ? Theme.of(context).colorScheme.error : tokens.textMuted),
+                ),
               ),
             if (state.isTemporary)
               _TempNotice(state: state, onDay: (day) => _setDate(controller, day))
@@ -562,7 +625,11 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
         ),
         // 저장 줄은 몸통이 아니라 아래 막대 자리에 둔다. 몸통에 두면 안내(SnackBar)가 그 위를 덮어 「기록하기」가 가려졌다 (기기 순회 2026-11-26).
         // 아래 막대 자리면 안내는 그 위에 뜬다
-        bottomNavigationBar: SessionSaveBar(state: state, returnBack: widget.returnBack),
+        bottomNavigationBar: SessionSaveBar(
+          state: state,
+          returnBack: widget.returnBack,
+          onCommit: widget.editing ? (ready) => Navigator.of(context).pop(ready) : null,
+        ),
       ),
       ),
     );

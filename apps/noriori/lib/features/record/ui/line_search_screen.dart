@@ -16,8 +16,13 @@ import '../controller/recent_search_controller.dart';
 import '../controller/record_session_controller.dart';
 
 /// 노선과 역 검색. 고르면 역 선택기로 간다.
+///
+/// [onPick]을 주면 고르기 전용이다(기록 수정의 노선 변경): 여러 노선 기록·지도 단추·운행 계통을 빼고,
+/// 역 선택기를 열지 않고 최근 검색에도 남기지 않고 고른 줄만 넘긴다.
 class LineSearchScreen extends ConsumerStatefulWidget {
-  const LineSearchScreen({super.key});
+  const LineSearchScreen({super.key, this.onPick});
+
+  final ValueChanged<SearchRow>? onPick;
 
   @override
   ConsumerState<LineSearchScreen> createState() => _LineSearchScreenState();
@@ -35,7 +40,15 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
     super.dispose();
   }
 
-  Future<void> _open(SearchRow row) => guarded(() async {
+  Future<void> _open(SearchRow row) {
+    if (widget.onPick case final pick?) {
+      pick(row);
+      return Future.value();
+    }
+    return _openSession(row);
+  }
+
+  Future<void> _openSession(SearchRow row) => guarded(() async {
         final recent = ref.read(recentSearchProvider.notifier);
         final service = row.serviceId;
         if (service != null) {
@@ -76,7 +89,12 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
     final results = _text.trim().isEmpty ? null : ref.watch(lineSearchProvider(_text.trim()));
     final scaler = MediaQuery.textScalerOf(context);
     final theme = Theme.of(context);
-    final recent = ref.watch(recentSearchProvider);
+    final picking = widget.onPick != null;
+    // 고르기 전용이면 운행 계통 줄은 뺀다. 기록 수정은 노선의 역을 고른다
+    final recent = [
+      for (final item in ref.watch(recentSearchProvider))
+        if (!picking || item.row.serviceId == null) item,
+    ];
     return Scaffold(
       appBar: AppBar(
         // 큰 글자에서 입력 글이 위아래로 잘리지 않게 높인다 (10-2회차 B6)
@@ -110,12 +128,13 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
         null => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              ListTile(
-                leading: const Icon(Icons.alt_route),
-                title: Text(context.t.journey.title),
-                subtitle: Text(context.t.journey.hint),
-                onTap: () => context.push('/journey'),
-              ),
+              if (!picking)
+                ListTile(
+                  leading: const Icon(Icons.alt_route),
+                  title: Text(context.t.journey.title),
+                  subtitle: Text(context.t.journey.hint),
+                  onTap: () => context.push('/journey'),
+                ),
               if (recent.isEmpty)
                 Expanded(child: _Message(t.prompt))
               else ...[
@@ -147,6 +166,7 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
                       return _ResultTile(
                         key: ValueKey(item.key),
                         row: item.row,
+                        showMap: !picking,
                         leading: Icon(Icons.history, size: 20, color: theme.colorScheme.onSurfaceVariant),
                         remove: IconButton(
                           tooltip: t.removeRecent,
@@ -163,14 +183,19 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
               ],
             ],
           ),
-        AsyncValue(hasValue: true, value: final rows?) when rows.isEmpty => _Message(t.none),
-        AsyncValue(hasValue: true, value: final rows?) => ListView.builder(
-            itemCount: rows.length,
-            itemBuilder: (context, index) {
-              final row = rows[index];
-              return _ResultTile(row: row, onTap: () => _open(row));
-            },
-          ),
+        AsyncValue(hasValue: true, value: final found?) => switch ([
+            for (final row in found)
+              if (!picking || row.serviceId == null) row,
+          ]) {
+            [] => _Message(t.none),
+            final rows => ListView.builder(
+                itemCount: rows.length,
+                itemBuilder: (context, index) {
+                  final row = rows[index];
+                  return _ResultTile(row: row, showMap: !picking, onTap: () => _open(row));
+                },
+              ),
+          },
         AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(lineSearchProvider(_text.trim()))),
         _ => const Center(child: CircularProgressIndicator()),
       },
@@ -183,9 +208,12 @@ final _fullTarget = IconButton.styleFrom(minimumSize: const Size.square(48), tap
 
 /// 찾기 결과와 최근 검색이 같이 쓰는 한 줄. 역(열람 전용 역은 그 자리)은 지도 단추가 붙는다.
 class _ResultTile extends ConsumerWidget {
-  const _ResultTile({super.key, required this.row, required this.onTap, this.leading, this.remove});
+  const _ResultTile({super.key, required this.row, required this.onTap, this.leading, this.remove, this.showMap = true});
 
   final SearchRow row;
+
+  /// 지도 단추를 단다. 고르기 전용 검색에서는 달지 않는다(지도로 가면 고르던 화면을 떠난다).
+  final bool showMap;
   final VoidCallback onTap;
   final Widget? leading;
 
@@ -196,7 +224,7 @@ class _ResultTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     // 역 결과(열람 전용 역은 그 자리)는 지도에서 그 역으로 바로 갈 수 있다 (사용자 요청 2026-11-16)
-    final map = switch (row.fromNode ?? row.focusNode) {
+    final map = switch (showMap ? row.fromNode ?? row.focusNode : null) {
       null => null,
       final node => IconButton(
           tooltip: t.search.showOnMap,

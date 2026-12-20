@@ -1650,6 +1650,54 @@ class Translations$editRide$ko {
 
 	/// ko: '저장 실패 · 기록 변경 없음'
 	String get failed => '저장 실패 · 기록 변경 없음';
+
+	/// ko: '구간'
+	String get route => '구간';
+
+	/// ko: '구간 변경'
+	String get routeEdit => '구간 변경';
+
+	/// ko: '변경됨'
+	String get changed => '변경됨';
+
+	/// ko: '원래대로'
+	String get reset => '원래대로';
+
+	/// ko: '적용'
+	String get apply => '적용';
+
+	/// ko: '노선 변경'
+	String get changeLine => '노선 변경';
+
+	/// ko: '도착역 다시 선택'
+	String get reselectTo => '도착역 다시 선택';
+
+	/// ko: '출발역부터 다시 선택'
+	String get repickHint => '출발역부터 다시 선택';
+
+	/// ko: '확인 필요'
+	String get needsCheck => '확인 필요';
+
+	/// ko: '여러 노선 기록 · 구간 변경 불가'
+	String get multiLineLocked => '여러 노선 기록 · 구간 변경 불가';
+
+	/// ko: '운행 계통 기록 · 구간 변경 불가'
+	String get serviceLocked => '운행 계통 기록 · 구간 변경 불가';
+
+	/// ko: '이 날짜에 탈 수 없는 구간'
+	String get unridableHere => '이 날짜에 탈 수 없는 구간';
+
+	/// ko: '저장 안 한 변경'
+	String get discardTitle => '저장 안 한 변경';
+
+	/// ko: '나가면 변경 내용 삭제'
+	String get discardBody => '나가면 변경 내용 삭제';
+
+	/// ko: '나가기'
+	String get discard => '나가기';
+
+	/// ko: '계속 수정'
+	String get keepEditing => '계속 수정';
 }
 
 // Path: lineDetail
@@ -3454,6 +3502,22 @@ extension on Translations {
 			'editRide.delete' => '삭제',
 			'editRide.unridable' => '폐지·개업 전·운휴 또는 미정차 · 기록 변경 없음',
 			'editRide.failed' => '저장 실패 · 기록 변경 없음',
+			'editRide.route' => '구간',
+			'editRide.routeEdit' => '구간 변경',
+			'editRide.changed' => '변경됨',
+			'editRide.reset' => '원래대로',
+			'editRide.apply' => '적용',
+			'editRide.changeLine' => '노선 변경',
+			'editRide.reselectTo' => '도착역 다시 선택',
+			'editRide.repickHint' => '출발역부터 다시 선택',
+			'editRide.needsCheck' => '확인 필요',
+			'editRide.multiLineLocked' => '여러 노선 기록 · 구간 변경 불가',
+			'editRide.serviceLocked' => '운행 계통 기록 · 구간 변경 불가',
+			'editRide.unridableHere' => '이 날짜에 탈 수 없는 구간',
+			'editRide.discardTitle' => '저장 안 한 변경',
+			'editRide.discardBody' => '나가면 변경 내용 삭제',
+			'editRide.discard' => '나가기',
+			'editRide.keepEditing' => '계속 수정',
 			'lineDetail.soloMap' => '지도에서 이 노선만 보기',
 			'lineDetail.current' => '현재 구간',
 			'lineDetail.allTime' => '폐지 구간 포함',

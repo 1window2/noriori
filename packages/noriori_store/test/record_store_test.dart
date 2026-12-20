@@ -140,6 +140,43 @@ void main() {
       expect(undone.after.single.updatedAt, greaterThan(edit.after.single.updatedAt));
     });
 
+    test('구간을 고친 기록은 같은 ID에서 구간·캐시가 바뀌고 여정이 남으며, 되돌리면 원래 구간이 돌아온다', () async {
+      await store.apply(insert(const Trip(tripId: TripId('t'), title: '여정', createdAt: 1, updatedAt: 0, deviceId: 'd')));
+      final first = await store.apply(insert(sampleRide('r').inTrip(const TripId('t'))));
+      expect((await store.ride(const RideId('r')))!.tripId, const TripId('t'));
+      final before = first.after.single as Ride;
+      final edited = before.edited(
+        dateInput: '2020-01-01',
+        times: null,
+        trainName: before.trainName,
+        carNo: null,
+        note: null,
+        fromAlighted: false,
+        toAlighted: true,
+        legs: const [
+          RideLeg(seq: 0, lineId: LineId('l_b'), routeId: RouteId('r_b'), fromNode: NodeId('n_c'), toNode: NodeId('n_d'), lineLabel: 'B線', fromLabel: 'C', toLabel: 'D'),
+          RideLeg(seq: 1, lineId: LineId('l_b'), routeId: RouteId('r_b'), fromNode: NodeId('n_d'), toNode: NodeId('n_e'), lineLabel: 'B線', fromLabel: 'D', toLabel: 'E'),
+        ],
+      );
+      clock = 2000;
+      final edit = await store.apply(Change(before: [before], after: [edited]));
+      final saved = (await store.ride(const RideId('r')))!;
+      expect(saved.legs.map((leg) => leg.routeId), [const RouteId('r_b'), const RouteId('r_b')]);
+      expect(saved.tripId, const TripId('t'));
+      expect(saved.fromAlighted, isFalse);
+      expect((await db.select(db.rideCacheTable).getSingle()).km10, 2);
+      expect(await db.select(db.rideEdgeTable).get(), hasLength(2));
+      expect((await store.allRides()).where((ride) => !ride.isDeleted), hasLength(1));
+      clock = 3000;
+      await store.apply(edit.undo(now: clock));
+      final back = (await store.ride(const RideId('r')))!;
+      expect(back.legs.single.routeId, const RouteId('r_a'));
+      expect(back.tripId, const TripId('t'));
+      expect(back.fromAlighted, isTrue);
+      expect((await db.select(db.rideCacheTable).getSingle()).km10, 1);
+      expect(await db.select(db.rideEdgeTable).get(), hasLength(1));
+    });
+
     test('새 행은 삭제 표시가 되고 지워지지 않는다', () async {
       final saved = await store.apply(insert(sampleRide('r')));
       await store.apply(saved.undo(now: clock));

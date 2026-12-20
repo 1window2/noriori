@@ -279,7 +279,7 @@ void main() {
           networkProvider.overrideWithValue(_network()),
           todayProvider.overrideWithValue('2026-12-19'),
           rideProvider('r1').overrideWith((ref) async => ride),
-          rideStopsProvider('r1').overrideWith((ref) async => const <String, String>{}),
+          nameBookProvider.overrideWithValue(const NameBook(lines: {}, routes: {}, operators: {})),
         ],
       ));
       await tester.pumpAndSettle();

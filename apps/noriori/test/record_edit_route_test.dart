@@ -1,0 +1,318 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:noriori/app/session_providers.dart';
+import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/features/record/controller/record_list_controller.dart';
+import 'package:noriori/features/record/ui/record_edit_screen.dart';
+import 'package:noriori/i18n/strings.g.dart';
+import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_store/noriori_store.dart';
+
+// 기록 수정의 구간 카드: 고칠 수 있는 기록 판정, 잠긴 카드, 그날 탈 수 없는 구간의 빨간 카드, 닫기 확인, 좁은 폭·큰 글자.
+// 판 없이 작은 선로망으로 본다. 역 선택기를 거치는 흐름은 실제 판으로 flows_test가 본다.
+
+/// 2000년에 연 계통 o(a–b–c–d–e, 노선 l)와 순환 계통 z(p–q–r–p, 노선 m), 노선 k의 계통 k1(e–f).
+const _opened = NetPeriod.fromRow(fromLo: '2000-01-01', fromHi: '2000-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+
+Network _network() {
+  NetStop stop(String route, int seq, String node) =>
+      NetStop(routeId: route, seq: seq, node: node, kmCum: seq.toDouble(), isStop: true, period: _opened);
+  const edges = [('ab', 'a', 'b', 'l'), ('bc', 'b', 'c', 'l'), ('cd', 'c', 'd', 'l'), ('de', 'd', 'e', 'l'), ('ef', 'e', 'f', 'k'), ('pq', 'p', 'q', 'm'), ('qr', 'q', 'r', 'm'), ('rp', 'r', 'p', 'm')];
+  return Network(
+    NetworkData(
+      routes: const [
+        NetRoute(id: 'o', lineId: 'l', role: 'main', fromNode: 'a', toNode: 'e', closed: false),
+        NetRoute(id: 'k1', lineId: 'k', role: 'main', fromNode: 'e', toNode: 'f', closed: false),
+        NetRoute(id: 'z', lineId: 'm', role: 'main', fromNode: 'p', toNode: 'p', closed: true),
+      ],
+      edges: [
+        for (final (i, (id, from, to, _)) in edges.indexed) NetEdge(id: id, n: i + 1, from: from, to: to, meters: 1000),
+      ],
+      routeEdges: const [
+        NetRouteEdge(routeId: 'o', seq: 0, edgeId: 'ab'),
+        NetRouteEdge(routeId: 'o', seq: 1, edgeId: 'bc'),
+        NetRouteEdge(routeId: 'o', seq: 2, edgeId: 'cd'),
+        NetRouteEdge(routeId: 'o', seq: 3, edgeId: 'de'),
+        NetRouteEdge(routeId: 'k1', seq: 0, edgeId: 'ef'),
+        NetRouteEdge(routeId: 'z', seq: 0, edgeId: 'pq'),
+        NetRouteEdge(routeId: 'z', seq: 1, edgeId: 'qr'),
+        NetRouteEdge(routeId: 'z', seq: 2, edgeId: 'rp'),
+      ],
+      stops: [
+        for (final (seq, node) in ['a', 'b', 'c', 'd', 'e'].indexed) stop('o', seq, node),
+        stop('k1', 0, 'e'),
+        stop('k1', 1, 'f'),
+        for (final (seq, node) in ['p', 'q', 'r', 'p'].indexed) stop('z', seq, node),
+      ],
+      attrs: [
+        for (final (id, _, _, line) in edges)
+          NetAttr(edgeId: id, lineId: line, operatorId: 'o', lineageId: 'lg_$line', carryoverGroup: 'c_$line', period: _opened),
+      ],
+      lives: [for (final (id, _, _, _) in edges) NetLife(edgeId: id, suspended: false, period: _opened)],
+      units: const [],
+      publicNodes: const {'a', 'b', 'c', 'd', 'e', 'f', 'p', 'q', 'r'},
+      nodeGroups: const {},
+    ),
+  );
+}
+
+RideLeg _leg(int seq, String line, String route, String from, String to, {String fromLabel = '가', String toLabel = '나'}) => RideLeg(
+      seq: seq,
+      lineId: LineId(line),
+      routeId: RouteId(route),
+      fromNode: NodeId(from),
+      toNode: NodeId(to),
+      lineLabel: '노선 $line',
+      fromLabel: fromLabel,
+      toLabel: toLabel,
+    );
+
+Ride _ride(List<RideLeg> legs, {String id = 'r1', String? date = '2020-05-XX', ServiceId? service}) => Ride(
+      rideId: RideId(id),
+      legs: legs,
+      datasetVersion: 'x',
+      createdAt: 1,
+      updatedAt: 1,
+      deviceId: 'd',
+      dateInput: date,
+      serviceId: service,
+    );
+
+Widget _app(Ride ride, {AppLocale locale = AppLocale.ko, double scale = 1}) {
+  final router = GoRouter(
+    initialLocation: '/edit',
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (context, state) => const Scaffold(body: Text('처음')),
+        routes: [GoRoute(path: 'edit', builder: (context, state) => RecordEditScreen(rideId: ride.rideId.value))],
+      ),
+    ],
+  );
+  return ProviderScope(
+    overrides: [
+      networkProvider.overrideWithValue(_network()),
+      todayProvider.overrideWithValue('2026-12-19'),
+      nameBookProvider.overrideWithValue(const NameBook(lines: {'l': '노선 엘', 'k': '노선 케이', 'm': '순환선'}, routes: {}, operators: {})),
+      rideProvider(ride.rideId.value).overrideWith((ref) async => ride),
+      // 지나는 역 이름은 판에서 읽는다. 판이 없는 시험이라 비운다
+      draftStopsProvider.overrideWith((ref, key) async => const <String, String>{}),
+    ],
+    child: TranslationProvider(
+      child: MediaQuery(
+        data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+        child: MaterialApp.router(
+          theme: appTheme(Brightness.light),
+          locale: Locale(locale.languageCode),
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          routerConfig: router,
+        ),
+      ),
+    ),
+  );
+}
+
+void main() {
+  group('고칠 수 있는 구간', () {
+    final network = _network();
+
+    test('구간 하나·여러 바퀴·한 노선·노선을 찾지 못한 기록은 고칠 수 있다', () {
+      expect(canEditRoute(network, _ride([_leg(0, 'l', 'o', 'a', 'c')])), isTrue);
+      expect(canEditRoute(network, _ride([for (var i = 0; i < 3; i++) _leg(i, 'm', 'z', 'p', 'p')])), isTrue);
+      expect(canEditRoute(network, _ride([_leg(0, 'l', 'o', 'a', 'b'), _leg(1, 'l', 'o', 'b', 'c')])), isTrue);
+      expect(canEditRoute(network, _ride([_leg(0, unmatchedRef, unmatchedRef, unmatchedRef, unmatchedRef)])), isTrue);
+      expect(canEditRoute(network, _ride(const [])), isTrue);
+    });
+
+    test('운행 계통 기록과 여러 노선 기록은 고칠 수 없다', () {
+      expect(canEditRoute(network, _ride([_leg(0, 'l', 'o', 'a', 'c')], service: const ServiceId('s'))), isFalse);
+      expect(canEditRoute(network, _ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')])), isFalse);
+      expect(canEditRoute(network, _ride([_leg(0, 'l', 'o', 'a', 'b'), _leg(1, 'm', 'z', 'p', 'q')])), isFalse);
+    });
+
+    test('이관 구간에서 출발해 원래 노선으로 넘어간 기록도 양방향 모두 고칠 수 있다', () {
+      const before = NetPeriod.fromRow(fromLo: '2000-01-01', fromHi: '2000-01-01', toLo: '2010-03-31', toHi: '2010-03-31');
+      const after = NetPeriod.fromRow(fromLo: '2010-04-01', fromHi: '2010-04-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+      NetStop stop(String route, int seq, String node) =>
+          NetStop(routeId: route, seq: seq, node: node, kmCum: seq.toDouble(), isStop: true, period: _opened);
+      final handed = Network(
+        NetworkData(
+          routes: const [
+            NetRoute(id: 'o', lineId: 'l', role: 'main', fromNode: 'a', toNode: 'd', closed: false),
+            NetRoute(id: 'h', lineId: 'h_line', role: 'main', fromNode: 'c', toNode: 'd', closed: false),
+          ],
+          edges: const [
+            NetEdge(id: 'ab', n: 1, from: 'a', to: 'b', meters: 1000),
+            NetEdge(id: 'bc', n: 2, from: 'b', to: 'c', meters: 1000),
+            NetEdge(id: 'cd', n: 3, from: 'c', to: 'd', meters: 1000),
+          ],
+          routeEdges: const [
+            NetRouteEdge(routeId: 'o', seq: 0, edgeId: 'ab'),
+            NetRouteEdge(routeId: 'o', seq: 1, edgeId: 'bc'),
+            NetRouteEdge(routeId: 'o', seq: 2, edgeId: 'cd'),
+            NetRouteEdge(routeId: 'h', seq: 0, edgeId: 'cd'),
+          ],
+          stops: [
+            stop('o', 0, 'a'),
+            stop('o', 1, 'b'),
+            stop('o', 2, 'c'),
+            stop('o', 3, 'd'),
+            stop('h', 0, 'c'),
+            stop('h', 1, 'd'),
+          ],
+          attrs: const [
+            NetAttr(edgeId: 'ab', lineId: 'l', operatorId: 'o', lineageId: 'lg_l', carryoverGroup: 'c_l', period: _opened),
+            NetAttr(edgeId: 'bc', lineId: 'l', operatorId: 'o', lineageId: 'lg_l', carryoverGroup: 'c_l', period: _opened),
+            NetAttr(edgeId: 'cd', lineId: 'l', operatorId: 'o', lineageId: 'lg_l', carryoverGroup: 'c_l', period: before),
+            NetAttr(edgeId: 'cd', lineId: 'h_line', operatorId: 'oh', lineageId: 'lg_l', carryoverGroup: 'c_l', period: after),
+          ],
+          lives: const [
+            NetLife(edgeId: 'ab', suspended: false, period: _opened),
+            NetLife(edgeId: 'bc', suspended: false, period: _opened),
+            NetLife(edgeId: 'cd', suspended: false, period: _opened),
+          ],
+          units: const [],
+          publicNodes: const {'a', 'b', 'c', 'd'},
+          nodeGroups: const {},
+        ),
+      );
+      // 원래 노선 → 이관 노선
+      expect(canEditRoute(handed, _ride([_leg(0, 'l', 'o', 'a', 'c'), _leg(1, 'h_line', 'h', 'c', 'd')])), isTrue);
+      // 이관 노선에서 출발 → 원래 노선 (첫 구간이 h라도 o 줄로 복원 가능해야 한다)
+      expect(canEditRoute(handed, _ride([_leg(0, 'h_line', 'h', 'd', 'c'), _leg(1, 'l', 'o', 'c', 'a')])), isTrue);
+    });
+  });
+
+  testWidgets('구간 카드는 목록 한 줄과 같은 꼴이고, 누를 수 있으면 오른쪽 화살표가 있다', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'c')])));
+    await tester.pumpAndSettle();
+    final t = AppLocale.ko.buildSync();
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    expect(find.textContaining('노선 엘'), findsOneWidget);
+    expect(find.textContaining('2.0'), findsOneWidget);
+    expect(find.text(t.editRide.changed), findsNothing);
+    expect(find.text(t.editRide.reset), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('가 승차, 나 하차')), findsOneWidget);
+    // 승하차 스위치를 끄면 카드의 점과 읽기가 바로 따라온다
+    await tester.tap(find.text(t.editRide.fromAlighted));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel(RegExp('가 통과, 나 하차')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('운행 계통 기록과 여러 노선 기록은 카드가 잠기고 까닭을 적는다', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final t = AppLocale.ko.buildSync();
+    await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'c')], service: const ServiceId('s'))));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    expect(find.text(t.editRide.serviceLocked), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')], id: 'r2')));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.chevron_right), findsNothing);
+    expect(find.text(t.editRide.multiLineLocked), findsOneWidget);
+    // 여러 노선은 「A → B」로 적는다
+    expect(find.textContaining('노선 엘 → 노선 케이'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('노선을 찾지 못한 기록은 확인 필요로 보이고 누를 수 있다', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final t = AppLocale.ko.buildSync();
+    await tester.pumpWidget(_app(_ride([_leg(0, unmatchedRef, unmatchedRef, unmatchedRef, unmatchedRef, fromLabel: '赤', toLabel: '青')])));
+    await tester.pumpAndSettle();
+    expect(find.text(t.editRide.needsCheck), findsOneWidget);
+    expect(find.byIcon(Icons.chevron_right), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('그날 탈 수 없는 날짜를 적으면 카드가 빨갛게 알리고, 저장을 누르면 까닭을 띄우고 적은 날짜는 남는다', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final t = AppLocale.ko.buildSync();
+    await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'c')])));
+    await tester.pumpAndSettle();
+    expect(find.text(t.editRide.unridableHere), findsNothing);
+    await tester.enterText(find.widgetWithText(TextField, t.editRide.date), '1990-06-01');
+    await tester.pumpAndSettle();
+    expect(find.text(t.editRide.unridableHere), findsOneWidget);
+    expect(find.byIcon(Icons.error_outline), findsOneWidget);
+    final save = tester.widget<TextButton>(find.widgetWithText(TextButton, t.editRide.save));
+    expect(save.onPressed, isNotNull);
+    await tester.tap(find.widgetWithText(TextButton, t.editRide.save));
+    await tester.pumpAndSettle();
+    expect(find.text(t.session.unridableTitle), findsOneWidget);
+    await tester.tap(find.text(t.session.unridableOk));
+    await tester.pumpAndSettle();
+    expect(tester.widget<TextField>(find.widgetWithText(TextField, t.editRide.date)).controller?.text, '1990-06-01');
+    // 탈 수 있는 날로 고치면 빨간 카드가 사라진다
+    await tester.enterText(find.widgetWithText(TextField, t.editRide.date), '2010');
+    await tester.pumpAndSettle();
+    expect(find.text(t.editRide.unridableHere), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('고친 것이 있으면 닫기 전에 묻고, 계속 수정하면 남고 나가면 닫힌다', (tester) async {
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final t = AppLocale.ko.buildSync();
+    await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'c')])));
+    await tester.pumpAndSettle();
+    // 고친 것이 없으면 묻지 않고 닫힌다
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byType(RecordEditScreen), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'c')])));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, t.editRide.note), '메모');
+    await tester.pumpAndSettle();
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.text(t.editRide.discardTitle), findsOneWidget);
+    await tester.tap(find.text(t.editRide.keepEditing));
+    await tester.pumpAndSettle();
+    expect(find.byType(RecordEditScreen), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(t.editRide.discard));
+    await tester.pumpAndSettle();
+    expect(find.byType(RecordEditScreen), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final locale in AppLocale.values) {
+    testWidgets('좁은 폭·큰 글자에서도 구간 카드가 넘치지 않는다 (${locale.languageCode})', (tester) async {
+      tester.view.physicalSize = const Size(320, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      LocaleSettings.setLocaleSync(locale);
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+      final long = [
+        _leg(0, 'l', 'o', 'a', 'e', fromLabel: '아주 긴 이름의 출발역 히가시나카노', toLabel: '아주 긴 이름의 도착역 니시후나바시'),
+      ];
+      await tester.pumpWidget(_app(_ride(long), locale: locale, scale: 2));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')], id: 'r3'), locale: locale, scale: 2));
+      await tester.pumpAndSettle();
+      expect(find.text(locale.buildSync().editRide.multiLineLocked), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+}

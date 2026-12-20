@@ -756,6 +756,22 @@ class _Translations$editRide$ja implements Translations$editRide$ko {
 	@override String get delete => '削除';
 	@override String get unridable => '廃止・開業前・運休または通過・記録の変更なし';
 	@override String get failed => '保存失敗・記録の変更なし';
+	@override String get route => '区間';
+	@override String get routeEdit => '区間変更';
+	@override String get changed => '変更あり';
+	@override String get reset => '元に戻す';
+	@override String get apply => '適用';
+	@override String get changeLine => '路線変更';
+	@override String get reselectTo => '降車駅を再選択';
+	@override String get repickHint => '乗車駅から再選択';
+	@override String get needsCheck => '要確認';
+	@override String get multiLineLocked => '複数路線の記録・区間変更不可';
+	@override String get serviceLocked => '運行系統の記録・区間変更不可';
+	@override String get unridableHere => 'この日は乗車不可の区間';
+	@override String get discardTitle => '未保存の変更';
+	@override String get discardBody => '移動すると変更を破棄';
+	@override String get discard => '破棄';
+	@override String get keepEditing => '編集を続ける';
 }
 
 // Path: lineDetail
@@ -1997,6 +2013,22 @@ extension on TranslationsJa {
 			'editRide.delete' => '削除',
 			'editRide.unridable' => '廃止・開業前・運休または通過・記録の変更なし',
 			'editRide.failed' => '保存失敗・記録の変更なし',
+			'editRide.route' => '区間',
+			'editRide.routeEdit' => '区間変更',
+			'editRide.changed' => '変更あり',
+			'editRide.reset' => '元に戻す',
+			'editRide.apply' => '適用',
+			'editRide.changeLine' => '路線変更',
+			'editRide.reselectTo' => '降車駅を再選択',
+			'editRide.repickHint' => '乗車駅から再選択',
+			'editRide.needsCheck' => '要確認',
+			'editRide.multiLineLocked' => '複数路線の記録・区間変更不可',
+			'editRide.serviceLocked' => '運行系統の記録・区間変更不可',
+			'editRide.unridableHere' => 'この日は乗車不可の区間',
+			'editRide.discardTitle' => '未保存の変更',
+			'editRide.discardBody' => '移動すると変更を破棄',
+			'editRide.discard' => '破棄',
+			'editRide.keepEditing' => '編集を続ける',
 			'lineDetail.soloMap' => '地図でこの路線だけ表示',
 			'lineDetail.current' => '現行',
 			'lineDetail.allTime' => '廃止区間含む',

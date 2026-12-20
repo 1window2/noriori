@@ -84,7 +84,15 @@ final class RecordSessionState {
     this.mainRoute,
     this.foreignKm = const {},
     this.reachable,
+    this.editPristine = false,
+    this.editReselect = false,
   });
+
+  /// 기록 수정으로 연 선택기에서 아직 미리 고른 두 역 그대로다. 첫 누름 전까지 한 줄 안내를 띄운다.
+  final bool editPristine;
+
+  /// 기록 수정으로 열었으나 원래 도착역을 그날 고를 수 없어 출발역만 골라 두었다. 도착역을 다시 고르라고 알린다.
+  final bool editReselect;
 
   /// 출발역만 골랐을 때 그 역에서 갈 수 있는 역 줄(순번). 한 방향 운행·정차로 [RecordSessionController.tap]이 받지 않을 역은 빠진다.
   /// null이면 막는 것이 없다(모두 갈 수 있다). 「+N」 힌트가 갈 수 없는 반대 방향 역에 붙지 않게 한다
@@ -237,6 +245,8 @@ final class RecordSessionState {
     Set<int>? foreignKm,
     List<({String lineId, int meters})>? split,
     Set<int>? reachable,
+    bool? editPristine,
+    bool? editReselect,
   }) =>
       RecordSessionState(
         floorDate: floorDate,
@@ -275,6 +285,8 @@ final class RecordSessionState {
         mainRoute: mainRoute ?? this.mainRoute,
         foreignKm: foreignKm ?? this.foreignKm,
         reachable: clearPicks ? null : reachable ?? this.reachable,
+        editPristine: editPristine ?? this.editPristine,
+        editReselect: editReselect ?? this.editReselect,
       );
 
   bool isPicked(int seq) =>
@@ -426,6 +438,104 @@ final class SaveFailed extends SaveOutcome {
   final ExpandReason? reason;
 }
 
+/// 고른 구간을 기록으로 만들기 전의 판정. 저장과 기록 수정의 「적용」이 함께 쓴다.
+sealed class DraftOutcome {
+  const DraftOutcome();
+}
+
+/// 그대로 기록할 수 있는 구간. 구간은 비어 있지 않고 이름은 탑승일의 이름이다.
+final class DraftReady extends DraftOutcome {
+  DraftReady({
+    required this.legs,
+    required this.fromAlighted,
+    required this.toAlighted,
+    required this.dateInput,
+    required this.meters,
+    required this.kmEstimated,
+    this.demoted = false,
+    this.expected,
+  }) : assert(legs.isNotEmpty);
+
+  final List<RideLeg> legs;
+  final bool fromAlighted;
+  final bool toAlighted;
+
+  /// 선택기의 탑승일(EDTF). null은 날짜 모름이다. 기록 수정은 이 날짜를 칸에 되돌려 적는다.
+  final String? dateInput;
+
+  /// 바퀴 수까지 곱한 거리.
+  final int meters;
+  final bool kmEstimated;
+
+  /// 기준일보다 이른 날짜라 날짜 모름으로 펼쳤다.
+  final bool demoted;
+
+  /// 저장하면 얼마나 오르는가. 승차권이 쓴다.
+  final RidePreview? expected;
+}
+
+/// 경로가 둘이다. 어느 쪽으로 탔는지 묻는다.
+final class DraftAskDirection extends DraftOutcome {
+  const DraftAskDirection({required this.upMeters, required this.downMeters});
+
+  final int upMeters;
+  final int downMeters;
+}
+
+/// 이설 구간이다. 어느 시기의 선로였는지 묻는다.
+final class DraftAskRelocation extends DraftOutcome {
+  const DraftAskRelocation(this.options);
+
+  final List<RelocationOption> options;
+}
+
+/// 그날 그 구간을 탈 수 없다 (DESIGN §2.8 J).
+final class DraftUnridable extends DraftOutcome {
+  const DraftUnridable();
+}
+
+/// 줄을 다시 읽는 중이거나 앞선 판정이 끝나지 않았다. 받지 않았다.
+final class DraftBusy extends DraftOutcome {
+  const DraftBusy();
+}
+
+final class DraftFailed extends DraftOutcome {
+  const DraftFailed(this.reason);
+
+  final ExpandReason? reason;
+}
+
+/// 기록 수정이 선택기를 여는 값. 저장된 구간의 첫 계통과 두 끝 역이다 (ARCHITECTURE §2.3 `/record/:rideId`).
+final class EditRouteSeed {
+  const EditRouteSeed({
+    required this.lineId,
+    required this.routeId,
+    this.fromNode,
+    this.toNode,
+    this.lastRouteId,
+    this.dateInput,
+    this.direction,
+    this.laps = 1,
+  });
+
+  final String lineId;
+  final String? routeId;
+  final String? fromNode;
+  final String? toNode;
+
+  /// 마지막 구간의 계통. 같은 노선의 다른 계통으로 끝났으면 그 계통에서 도착역을 찾는다.
+  final String? lastRouteId;
+
+  /// 기록 수정 화면의 탑승일(EDTF). 하루·달·해·날짜 모름 그대로 연다.
+  final String? dateInput;
+
+  /// 순환에서 탄 방향.
+  final String? direction;
+
+  /// 한 바퀴 기록의 바퀴 수.
+  final int laps;
+}
+
 /// 노선 화면 머리의 길이를 재는 그날의 단위. 노선·날짜·승계가 같으면 같은 값이라 한 번만 구한다:
 /// 구하려면 팩의 구간 소속 행 전부를 훑는다. 화면이 역을 누를 때마다 다시 구하지 않는다.
 final lineUnitsProvider = Provider.autoDispose.family<Set<NetUnit>, ({String line, String day, bool carryover})>(
@@ -492,6 +602,95 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
         if (row.node == focusNode) state = state.copyWith(focus: row.seq);
       }
     }
+  }
+
+  /// 기록 수정으로 선택기를 연다. 탑승일은 기록 수정 화면의 값 그대로다(오늘로 바꾸지 않는다).
+  /// 출발역을 고르고 도착역을 눌러 본다. 그날 도착역을 고를 수 없으면 출발역만 남기고 [RecordSessionState.editReselect]를 세운다.
+  /// 고른 두 역 가운데 위쪽 역으로 화면을 옮겨 고른 구간이 아래로 펼쳐지게 한다.
+  Future<void> openForEdit(EditRouteSeed seed) async {
+    final network = _network;
+    final known = seed.routeId != null && network.routes.containsKey(seed.routeId);
+    final lineId = known ? network.routes[seed.routeId]!.lineId : seed.lineId;
+    if (!canOpen(lineId)) return;
+    _trail.clear();
+    state = RecordSessionState(
+      floorDate: network.floorDate,
+      lineId: lineId,
+      routeId: known ? seed.routeId : _mainRoute(lineId),
+      dateInput: seed.dateInput,
+    );
+    if (!await _refresh()) return;
+    // 칩이 없는 계통(본선 줄에 이어 그린 계통)이면 화면은 본선 줄이다
+    final main = state.mainRoute;
+    if (main != null && state.routeId != main && !state.chips.contains(state.routeId)) state = state.copyWith(routeId: main);
+    final fromNode = seed.fromNode;
+    final toNode = seed.toNode;
+    if (fromNode == null) return;
+    _pickNode(fromNode);
+    final from = state.from;
+    if (from == null || toNode == null) {
+      if (from != null) state = state.copyWith(editReselect: true);
+      return;
+    }
+    var reached = _tapTo(toNode);
+    final last = seed.lastRouteId;
+    if (!reached && last != null && last != state.routeId && network.routes.containsKey(last)) {
+      await selectRoute(last);
+      reached = state.from != null && _tapTo(toNode);
+    }
+    if (!reached) {
+      if (state.from case final picked?) state = state.copyWith(editReselect: true, focus: picked.seq);
+      return;
+    }
+    if (isLoop && seed.direction != null && (state.ways != null || state.isLap)) setDirection(seed.direction!);
+    if (state.isLap && seed.laps > 1) setLaps(seed.laps);
+    final a = state.from?.seq, b = state.to?.seq;
+    if (a != null && b != null) {
+      final top = a == _carried ? b : (b == _carried ? a : min(a, b));
+      state = state.copyWith(focus: top);
+    }
+    state = state.copyWith(editPristine: true);
+  }
+
+  /// 기록 수정에서 다른 노선을 골랐다. 고르던 탑승일을 그대로 두고 연다.
+  Future<void> openLineForEdit({required String lineId, String? routeId, String? fromNode, String? dateInput}) async {
+    if (!canOpen(lineId)) return;
+    _trail.clear();
+    state = RecordSessionState(
+      floorDate: _network.floorDate,
+      lineId: lineId,
+      routeId: routeId ?? _mainRoute(lineId),
+      dateInput: dateInput,
+    );
+    if (!await _refresh()) return;
+    _pickNode(fromNode);
+  }
+
+  /// 출발역을 고른 채 [node]를 도착역으로 눌러 본다. 받았으면 참이다.
+  /// 같은 역이 여러 줄이면(순환·올가미) 받는 줄을 찾는다. 출발역과 같은 역이면 순환에서 한 바퀴다
+  bool _tapTo(String node) {
+    final from = state.from;
+    if (from == null) return false;
+    if (from.node == node) {
+      if (!isLoop) return false;
+      pickLap();
+      return state.to != null;
+    }
+    final candidates = <SelectorRow>[
+      for (final row in state.rows)
+        if (row.node == node && row.selectable && row.seq != from.seq) row,
+      for (final line in state.lines)
+        if (line is FoldLine)
+          for (final row in line.fold.rows.rows)
+            if (row.node == node && row.selectable && row.seq != from.seq) row,
+    ];
+    for (final row in candidates) {
+      tap(row);
+      if (state.to != null) return true;
+      // 받지 않았으면 출발역만 남아 있다. 다음 줄을 눌러 본다
+      if (state.from?.seq != from.seq) return false;
+    }
+    return false;
   }
 
   /// 그 역 줄로 화면을 옮긴다
@@ -914,6 +1113,8 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
   /// 줄을 다시 읽는 중이거나 저장 중이면 받지 않는다([busy]). 화면의 줄이 곧 바뀌어 누른 순번이 다른 역이 될 수 있다.
   OneWayNote? tap(SelectorRow row) {
     if (busy || !row.selectable) return null;
+    // 기록 수정의 안내는 사용자가 처음 누르면 거둔다
+    if (state.editPristine || state.editReselect) state = state.copyWith(editPristine: false, editReselect: false);
     final from = state.from;
     final to = state.to;
     final pick = StopPick(row.seq, row.node);
@@ -1206,31 +1407,41 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     }
   }
 
-  Future<SaveOutcome> _save({String? direction, String? asOf, required bool resolveUnknown}) async {
+  /// 고른 구간을 기록할 구간으로 만든다. 저장하지 않는다. 묻는 것이 있으면 묻는 값을 돌려주고 답을 넣어 다시 부른다.
+  /// 기록 수정의 「적용」이 이것만 부르고 구간을 기록 수정 화면에 돌려준다 (ARCHITECTURE §2.3 `/record/:rideId`).
+  Future<DraftOutcome> draft({String? direction, String? asOf, bool resolveUnknown = false}) async {
+    if (busy) return const DraftBusy();
+    _saving = true;
+    try {
+      return await _drafted(direction: direction, asOf: asOf, resolveUnknown: resolveUnknown);
+    } finally {
+      _saving = false;
+    }
+  }
+
+  Future<DraftOutcome> _drafted({String? direction, String? asOf, required bool resolveUnknown}) async {
     final from = state.from;
     final to = state.to;
-    if (from == null || to == null) return const SaveFailed(null);
+    if (from == null || to == null) return const DraftFailed(null);
     final chosen = direction ?? state.direction;
     final result =
         _record(from, to, direction: chosen, asOf: asOf, resolveUnknown: resolveUnknown);
     // 그날 경로가 없으면 날짜 모름으로 내리지 않고 경고한다. 기준일 이전은 내린다 (DESIGN §2.8 J)
     if (result.demoted && result.status != ResolveStatus.invalid && _network.rideDate(_date) != null) {
-      return const SaveUnridable();
+      return const DraftUnridable();
     }
     switch (result) {
       case Expansion(reason: ExpandReason.ambiguousPath):
         final up = _record(from, to, direction: seqUp);
         final down = _record(from, to, direction: seqDown);
-        if (up.meters == null || down.meters == null) return SaveFailed(result.reason);
-        return SaveAskDirection(upMeters: up.meters!, downMeters: down.meters!);
+        if (up.meters == null || down.meters == null) return DraftFailed(result.reason);
+        return DraftAskDirection(upMeters: up.meters!, downMeters: down.meters!);
       case Expansion(reason: ExpandReason.relocatedParallel):
-        return SaveAskRelocation(result.options);
+        return DraftAskRelocation(result.options);
       case Expansion(saved: false):
-        return SaveFailed(result.reason);
+        return DraftFailed(result.reason);
       default:
     }
-    final session = ref.read(sessionProvider);
-    final now = ref.read(nowProvider)();
     final lineId = state.lineId!;
     final route = _pickRoute(from, to);
     final closed = _network.routes[route]!.closed;
@@ -1263,20 +1474,54 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
               ),
           ]);
     final legs = await legsRead;
+    if (legs.isEmpty) return DraftFailed(result.reason);
+    // 유효 범위가 비거나 고른 역에 그날 서지 않으면 기록하지 않는다
+    final check = Ride.draft(legs: legs, dateInput: dateInput, fromAlighted: fromAlighted, toAlighted: toAlighted);
+    if (RideInterpreter(_network).unridable(check)) return const DraftUnridable();
+    return DraftReady(
+      legs: legs,
+      fromAlighted: fromAlighted,
+      toAlighted: toAlighted,
+      dateInput: dateInput,
+      meters: (result.meters ?? 0) * laps,
+      kmEstimated: kmEstimated,
+      demoted: result.demoted,
+      expected: expected,
+    );
+  }
+
+  Future<SaveOutcome> _save({String? direction, String? asOf, required bool resolveUnknown}) async {
+    final drafted = await _drafted(direction: direction, asOf: asOf, resolveUnknown: resolveUnknown);
+    final DraftReady ready;
+    switch (drafted) {
+      case DraftReady():
+        ready = drafted;
+      case DraftAskDirection(:final upMeters, :final downMeters):
+        return SaveAskDirection(upMeters: upMeters, downMeters: downMeters);
+      case DraftAskRelocation(:final options):
+        return SaveAskRelocation(options);
+      case DraftUnridable():
+        return const SaveUnridable();
+      case DraftBusy():
+        return const SaveBusy();
+      case DraftFailed(:final reason):
+        return SaveFailed(reason);
+    }
+    final session = ref.read(sessionProvider);
+    final now = ref.read(nowProvider)();
     final ride = Ride(
       rideId: RideId(uuidV7(millis: now, randomBytes: secureRandomBytes())),
       datasetVersion: session.pack.edition,
       createdAt: now,
       updatedAt: now,
       deviceId: await ref.read(deviceIdProvider.future),
-      dateInput: dateInput,
-      fromAlighted: fromAlighted,
-      toAlighted: toAlighted,
-      legs: legs,
+      dateInput: ready.dateInput,
+      fromAlighted: ready.fromAlighted,
+      toAlighted: ready.toAlighted,
+      legs: ready.legs,
     );
-    // 유효 범위가 비거나 고른 역에 그날 서지 않으면 저장하지 않는다
-    if (RideInterpreter(_network).unridable(ride)) return const SaveUnridable();
     final change = await session.records.apply(Change(before: const [], after: [ride]));
+    final expected = ready.expected;
     return SaveDone(
       change,
       ticket: RideTicketData(
@@ -1284,9 +1529,9 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
         fromName: ride.legs.first.fromLabel,
         toName: ride.legs.first.toLabel,
         // 기준일보다 이른 날짜는 설명 없이 날짜 모름이다 (DESIGN §4.6)
-        dateInput: result.demoted ? null : dateInput,
-        meters: (result.meters ?? 0) * laps,
-        kmEstimated: kmEstimated,
+        dateInput: ready.demoted ? null : ready.dateInput,
+        meters: ready.meters,
+        kmEstimated: ready.kmEstimated,
         before: expected?.before,
         after: expected?.after,
         newMeters: expected?.newMeters ?? 0,

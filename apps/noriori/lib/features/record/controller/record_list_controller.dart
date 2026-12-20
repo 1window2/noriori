@@ -14,19 +14,62 @@ final rideProvider = FutureProvider.autoDispose.family<Ride?, String>(
   (ref, id) => ref.watch(sessionProvider).records.ride(RideId(id)),
 );
 
-/// 기록 경로 위의 표시 역과 이름. `여기서 갈아탐`을 고른다.
-final rideStopsProvider = FutureProvider.autoDispose.family<Map<String, String>, String>((ref, id) async {
-  final ride = await ref.watch(rideProvider(id).future);
-  if (ride == null) return const {};
+/// 기록 수정 화면의 고치는 중인 구간과 탑승일. 값으로 같아야 한다: 화면이 그릴 때마다 새 기록을 만들어도 같은 열쇠다.
+typedef DraftStopsKey = (String? dateInput, String legsKey);
+
+/// 구간 하나를 열쇠 글로 적는 칸 구분. ID에 나오지 않는 글자다.
+const _field = '\u0001';
+const _leg = '\u0002';
+
+/// [legs]의 열쇠 글. 계통·두 끝·방향·경로 답을 적는다. 이름은 넣지 않는다(펼치기에 들지 않는다).
+String draftLegsKey(List<RideLeg> legs) => [
+      for (final leg in legs)
+        [
+          leg.lineId.value,
+          leg.routeId.value,
+          leg.fromNode.value,
+          leg.toNode.value,
+          leg.direction ?? '',
+          leg.resolveAsOf ?? '',
+          leg.resolveUnknown ? '1' : '',
+        ].join(_field),
+    ].join(_leg);
+
+List<RideLeg> _legsOf(String key) => [
+      if (key.isNotEmpty)
+        for (final (seq, raw) in key.split(_leg).indexed)
+          switch (raw.split(_field)) {
+            [final line, final route, final from, final to, final direction, final asOf, final unknown] => RideLeg(
+                seq: seq,
+                lineId: LineId(line),
+                routeId: RouteId(route),
+                fromNode: NodeId(from),
+                toNode: NodeId(to),
+                direction: direction.isEmpty ? null : direction,
+                resolveAsOf: asOf.isEmpty ? null : asOf,
+                resolveUnknown: unknown.isNotEmpty,
+                lineLabel: '',
+                fromLabel: '',
+                toLabel: '',
+              ),
+            _ => throw FormatException('구간 열쇠', raw),
+          },
+    ];
+
+/// 고치는 중인 구간 위의 표시 역과 그날 이름. `여기서 갈아탐`을 고른다. 구간이나 탑승일을 바꾸면 다시 구한다.
+final draftStopsProvider = FutureProvider.autoDispose.family<Map<String, String>, DraftStopsKey>((ref, key) async {
+  final (dateInput, legsKey) = key;
   final network = ref.watch(networkProvider);
+  final draft = Ride.draft(legs: _legsOf(legsKey), dateInput: dateInput);
   final nodes = [
-    for (final expansion in RideInterpreter(network).expansions(ride))
+    for (final expansion in RideInterpreter(network).expansions(draft))
       for (final node in expansion.nodes)
         if (network.isShown(node)) node,
   ];
   if (nodes.length < 3) return const {};
   final inside = nodes.sublist(1, nodes.length - 1);
-  return ref.watch(packReaderProvider).nodeNames(inside);
+  final day = dateInput == null ? null : normalizeRideDate(DateSpan.parse(dateInput), floor: network.floorDate)?.lo;
+  return ref.watch(packReaderProvider).nodeNames(inside, date: day);
 });
 
 /// 위치 미확인 표식의 양 끝 역 이름과 그 구간을 지난 기록 수 (DESIGN §7.3).

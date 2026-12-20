@@ -131,6 +131,21 @@ final class RideLeg {
   final String fromLabel;
   final String toLabel;
 
+  /// 표시 이름만 바꾼 사본. 기록 수정이 고친 탑승일의 이름으로 다시 적는다.
+  RideLeg labeled({required String lineLabel, required String fromLabel, required String toLabel}) => RideLeg(
+        seq: seq,
+        lineId: lineId,
+        routeId: routeId,
+        fromNode: fromNode,
+        toNode: toNode,
+        direction: direction,
+        resolveAsOf: resolveAsOf,
+        resolveUnknown: resolveUnknown,
+        lineLabel: lineLabel,
+        fromLabel: fromLabel,
+        toLabel: toLabel,
+      );
+
   /// 경로 답만 바꾼 사본.
   RideLeg _answered({required String? direction, required String? asOf, required bool unknown}) => RideLeg(
         seq: seq,
@@ -218,6 +233,10 @@ final class Ride extends UserRecord {
   String get id => rideId;
 
   /// 사용자가 고친 사본. 날짜를 바꾸면 경로 답을 지우고 다시 펼친다 (DESIGN §2.8 J).
+  ///
+  /// [legs]를 주면 구간을 그것으로 바꾼다. 역 선택기가 고친 날짜로 이미 펼친 구간이라 경로 답을 지우지 않는다.
+  /// 빈 구간은 받지 않는다. [clearService]면 운행 계통을 지운다(구간을 바꾸면 그 계통의 기록이 아니다).
+  /// ID·여정·가져온 원문·만든 시각·판·기기는 그대로다.
   Ride edited({
     required String? dateInput,
     required String? times,
@@ -227,18 +246,22 @@ final class Ride extends UserRecord {
     required bool fromAlighted,
     required bool toAlighted,
     List<NodeId>? transferNodes,
+    List<RideLeg>? legs,
+    bool clearService = false,
   }) {
+    if (legs != null && legs.isEmpty) throw ArgumentError.value(legs, 'legs', '구간이 없다');
     final moved = dateInput != this.dateInput;
     return Ride(
       rideId: rideId,
-      legs: [
-        for (final leg in legs)
-          leg._answered(
-            direction: leg.direction,
-            asOf: moved ? null : leg.resolveAsOf,
-            unknown: !moved && leg.resolveUnknown,
-          ),
-      ],
+      legs: legs ??
+          [
+            for (final leg in this.legs)
+              leg._answered(
+                direction: leg.direction,
+                asOf: moved ? null : leg.resolveAsOf,
+                unknown: !moved && leg.resolveUnknown,
+              ),
+          ],
       datasetVersion: datasetVersion,
       createdAt: createdAt,
       updatedAt: updatedAt,
@@ -250,7 +273,7 @@ final class Ride extends UserRecord {
       trainName: trainName,
       carNo: carNo,
       note: note,
-      serviceId: serviceId,
+      serviceId: clearService ? null : serviceId,
       transferNodes: transferNodes ?? this.transferNodes,
       fromAlighted: fromAlighted,
       toAlighted: toAlighted,
