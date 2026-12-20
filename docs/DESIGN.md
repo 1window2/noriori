@@ -762,8 +762,8 @@ redirect는 **읽을 때만** 적용하고 사용자 기록의 원본 ID를 다�
 |---|---|---|
 | `n02.yaml` | N02 2020·2024판 | `rail.pmtiles` |
 | `n02_legacy.yaml` | N02 2005·2008·2015판 | `rail.pmtiles` |
-| `n05.yaml` | N05 2024판. N02와 OSM으로 못 찾은 폐선 구간만 | `rail.pmtiles` |
-| `gsi.yaml` | 국토지리원 최적화 벡터 타일(optimal_bvmap-v1 z16) 철도 중심선(RailCL), 2026-12-14 수집. 받은 타일이 덮는 현행 구간(안내 선형: N02·N02 옛 판·OSM·보정 행) 가운데 대응이 맞은 것만. 좌표는 모두 RailCL 것 | `rail.pmtiles` |
+| `n05.yaml` | N05 2024판. N02·OSM·RailCL로 못 찾은 폐선 구간만 | `rail.pmtiles` |
+| `gsi.yaml` | 국토지리원 최적화 벡터 타일(optimal_bvmap-v1 z16) 철도 중심선(RailCL), 2026-12-14 수집(2026-12-21 보충 타일 449장 추가). 받은 타일이 덮는 현행 구간(안내 선형: N02·N02 옛 판·OSM·보정 행) 가운데 대응이 맞은 것, 그리고 N05 폐선 구간 가운데 선로가 남아 RailCL과 대응이 맞은 것(2026-12-21, 노면 궤도는 路面 종류만·길이 비 0.9~1.1)만. 좌표는 모두 RailCL 것 | `rail.pmtiles` |
 | `osm.yaml` | OpenStreetMap | `rail-osm.pmtiles`만 |
 
 | 순서 | 선형을 찾는 곳 (`tools/gen_geometry.py`) |
