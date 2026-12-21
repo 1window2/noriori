@@ -10,6 +10,18 @@ final class _NodeInterpreter implements RecordInterpreter {
   @override
   RideDerived ride(Ride ride) {
     if (ride.note == '깨짐') throw StateError('깨짐');
+    // 펼치지 못한 기록(needs_input)
+    if (ride.note == '모름') return const RideDerived(status: ResolveStatus.needsInput);
+    // 1.0.4 꼴: 입력은 이관 전 노선, 해석은 그날 주인 노선이고 화면 노선은 구간 한정 소속이다
+    if (ride.note == '이관') {
+      return RideDerived(
+        status: ResolveStatus.ok,
+        km10: 1,
+        legs: [
+          LegDerived(seq: 0, lineId: const LineId('l_new'), routeId: ride.legs.first.routeId, km10: 1, shownLineId: const LineId('l_member')),
+        ],
+      );
+    }
     final through = ride.note == '직통';
     return RideDerived(
       status: ResolveStatus.ok,
@@ -145,6 +157,20 @@ void main() {
     expect(csv.transferCount, 0);
     expect(csv.lineIds, {'l_b'});
     expect(csv.named(line: '새 이름').importSource, 'noritsubushi');
+  });
+
+  test('노선 거르기의 노선: 해석한 기록은 해석 노선만, 펼치지 못한 기록만 입력 노선도 본다 (그날 설계 §6)', () async {
+    await put([
+      _ride('handed', line: 'l_old', note: '이관'),
+      _ride('pending', line: 'l_b', note: '모름'),
+    ]);
+    final rides = {
+      for (final ride in await queries.watchRides().first) ride.rideId.value: ride,
+    };
+    expect(rides['handed']!.lineIds, {'l_new'}, reason: '입력에 남은 이관 전 노선으로 걸리지 않는다');
+    expect((rides['handed']!.lineId, rides['handed']!.shownLineId), ('l_new', 'l_member'));
+    expect(rides['pending']!.lineIds, {'l_b'});
+    expect(rides['pending']!.shownLineId, isNull);
   });
 
   test('기록 목록의 끝 역할(fromRole·toRole)은 ride_node와 같고, 화면의 끝은 깃발과 역할을 함께 본다', () async {

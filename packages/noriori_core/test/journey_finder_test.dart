@@ -42,6 +42,18 @@ Network _network() => Network(
 
 void main() {
   DateSpan day(String raw) => DateSpan.parse(raw);
+
+  group('그날 소속·막 탄 자리 (그날 설계 §2.1·§2.6)', () {
+    test('같은 사슬이라도 그날 그 칸을 가진 노선의 계통만 지난다(노선 차례가 앞선 옛 노선이 아님)', () {
+      final network = _ownership();
+      expect([for (final leg in findJourney(network, 'a', 'b', date: day('2010-05-05'), today: '2026-12-04')!.legs) leg.routeId], ['r_new']);
+      expect([for (final leg in findJourney(network, 'a', 'b', date: day('1990-05-05'), today: '2026-12-04')!.legs) leg.routeId], ['r_old']);
+    });
+
+    test('막 탄 자리에서 곧바로 갈아타지 않는다: 서지 않고 지나는 계통으로 그 역에서 떠나는 길은 없다', () {
+      expect(planJourney(_ownership(), 's', 'q', date: day('2010-05-05'), today: '2026-12-04'), isA<JourneyMiss>());
+    });
+  });
   List<String> routes(Journey? journey) => [for (final leg in journey?.legs ?? const <JourneyLeg>[]) leg.routeId];
 
   test('한 방향 칸은 운행 방향으로는 그대로 지난다', () {
@@ -117,17 +129,61 @@ void main() {
   test('기억하는 날 수를 넘으면 가장 오래 안 쓴 것부터 버린다', () {
     final network = _network();
     final start = debugJourneyGraphBuilds;
-    for (final date in ['2001-01-01', '2002-01-01', '2003-01-01', '2004-01-01']) {
+    for (final date in ['2001-01-01', '2002-01-01', '2003-01-01', '2004-01-01', '2005-01-01', '2006-01-01']) {
       findJourney(network, 'p', 'q', date: day(date), today: '2026-12-04');
     }
-    expect(debugJourneyGraphBuilds - start, 4);
-    // 2001을 다시 써서 맨 뒤로 보낸 뒤 다섯째 날을 넣으면 2002가 밀려난다
-    findJourney(network, 'p', 'q', date: day('2001-01-01'), today: '2026-12-04');
-    findJourney(network, 'p', 'q', date: day('2005-01-01'), today: '2026-12-04');
-    expect(debugJourneyGraphBuilds - start, 5);
-    findJourney(network, 'p', 'q', date: day('2001-01-01'), today: '2026-12-04');
-    expect(debugJourneyGraphBuilds - start, 5);
-    findJourney(network, 'p', 'q', date: day('2002-01-01'), today: '2026-12-04');
     expect(debugJourneyGraphBuilds - start, 6);
+    // 2001을 다시 써서 맨 뒤로 보낸 뒤 일곱째 날을 넣으면 2002가 밀려난다
+    findJourney(network, 'p', 'q', date: day('2001-01-01'), today: '2026-12-04');
+    findJourney(network, 'p', 'q', date: day('2007-01-01'), today: '2026-12-04');
+    expect(debugJourneyGraphBuilds - start, 7);
+    findJourney(network, 'p', 'q', date: day('2001-01-01'), today: '2026-12-04');
+    expect(debugJourneyGraphBuilds - start, 7);
+    findJourney(network, 'p', 'q', date: day('2002-01-01'), today: '2026-12-04');
+    expect(debugJourneyGraphBuilds - start, 8);
   });
 }
+
+/// 그날 소속·막 탄 자리 시험용 망 (v1.0.5 그날 설계 §2.1·§2.6).
+/// ab: 2000년 전에는 old, 그 뒤는 new가 가진 칸(같은 사슬). 두 계통 모두 a·b에 선다. 노선 차례는 old가 먼저다.
+/// st: 계통 rs(s–t). 계통 rp(p–s–q)는 s에 서지 않고 지난다.
+Network _ownership() {
+  const from2000 = NetPeriod.fromRow(fromLo: '2000-01-01', fromHi: '2000-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+  NetAttr attr(String edge, String line, NetPeriod period) =>
+      NetAttr(edgeId: edge, lineId: line, operatorId: 'o', lineageId: 'lg-ab', carryoverGroup: 'c', period: period);
+  return Network(NetworkData(
+    routes: const [
+      NetRoute(id: 'r_old', lineId: 'old', role: 'main', fromNode: 'a', toNode: 'b', closed: false),
+      NetRoute(id: 'r_new', lineId: 'new', role: 'main', fromNode: 'a', toNode: 'b', closed: false),
+      NetRoute(id: 'rs', lineId: 'ls', role: 'main', fromNode: 's', toNode: 't', closed: false),
+      NetRoute(id: 'rp', lineId: 'lp', role: 'main', fromNode: 'p', toNode: 'q', closed: false),
+    ],
+    edges: const [
+      NetEdge(id: 'ab', n: 1, from: 'a', to: 'b', meters: 1000),
+      NetEdge(id: 'st', n: 2, from: 's', to: 't', meters: 1000),
+      NetEdge(id: 'ps', n: 3, from: 'p', to: 's', meters: 1000),
+      NetEdge(id: 'sq', n: 4, from: 's', to: 'q', meters: 1000),
+    ],
+    routeEdges: const [
+      NetRouteEdge(routeId: 'r_old', seq: 0, edgeId: 'ab'),
+      NetRouteEdge(routeId: 'r_new', seq: 0, edgeId: 'ab'),
+      NetRouteEdge(routeId: 'rs', seq: 0, edgeId: 'st'),
+      NetRouteEdge(routeId: 'rp', seq: 0, edgeId: 'ps'),
+      NetRouteEdge(routeId: 'rp', seq: 1, edgeId: 'sq'),
+    ],
+    stops: [
+      _stop('r_old', 0, 'a'), _stop('r_old', 1, 'b'), _stop('r_new', 0, 'a'), _stop('r_new', 1, 'b'),
+      _stop('rs', 0, 's'), _stop('rs', 1, 't'),
+      _stop('rp', 0, 'p'),
+      const NetStop(routeId: 'rp', seq: 1, node: 's', kmCum: null, isStop: false, period: _ongoing),
+      _stop('rp', 2, 'q'),
+    ],
+    attrs: [attr('ab', 'old', _before2000), attr('ab', 'new', from2000), _attr('st', 'ls'), _attr('ps', 'lp'), _attr('sq', 'lp')],
+    lives: [for (final e in const ['ab', 'st', 'ps', 'sq']) NetLife(edgeId: e, suspended: false, period: _ongoing)],
+    units: const [],
+    publicNodes: const {'a', 'b', 's', 't', 'p', 'q'},
+    nodeGroups: const {},
+    lineOrder: const ['old', 'new', 'ls', 'lp'],
+  ));
+}
+

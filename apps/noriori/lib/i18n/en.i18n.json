@@ -259,7 +259,8 @@
     "clearRecent": "Clear history",
     "recentCleared": "History cleared",
     "removeRecent": "Remove from history",
-    "recentRemoved": "Removed from history"
+    "recentRemoved": "Removed from history",
+    "stationIdleNow": "No stop now"
   },
   "session": {
     "laps": {
@@ -891,7 +892,19 @@
     "boundaryThrough": "Through service",
     "boundaryPassed": "Passed",
     "boundaryTransfer": "Transfer",
-    "boundaryLoading": "Checking"
+    "boundaryLoading": "Checking",
+    "seamThrough": "Handed over $date · through",
+    "seamThroughUndated": "Handed over · through",
+    "seam": "Handed over $date",
+    "seamUndated": "Handed over",
+    "noStopFrom": "No line stops at origin that day",
+    "noStopTo": "No line stops at destination that day",
+    "suspendedMiss": "$lines suspended that day",
+    "detour": "$lines suspended · detour",
+    "stationIdleDay": "No stop that day",
+    "stationIdlePeriod": "No stop in that period",
+    "stationIdleNow": "No stop now",
+    "linesMore": "+$n"
   },
   "years": {
     "title": "By year",

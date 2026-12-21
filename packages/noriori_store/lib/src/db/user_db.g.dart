@@ -4411,8 +4411,26 @@ class $RideLegCacheTableTable extends RideLegCacheTable
     type: DriftSqlType.int,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _shownLineIdMeta = const VerificationMeta(
+    'shownLineId',
+  );
   @override
-  List<GeneratedColumn> get $columns => [rideId, seq, lineId, routeId, km10];
+  late final GeneratedColumn<String> shownLineId = GeneratedColumn<String>(
+    'shown_line_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    rideId,
+    seq,
+    lineId,
+    routeId,
+    km10,
+    shownLineId,
+  ];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -4465,6 +4483,15 @@ class $RideLegCacheTableTable extends RideLegCacheTable
     } else if (isInserting) {
       context.missing(_km10Meta);
     }
+    if (data.containsKey('shown_line_id')) {
+      context.handle(
+        _shownLineIdMeta,
+        shownLineId.isAcceptableOrUnknown(
+          data['shown_line_id']!,
+          _shownLineIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -4494,6 +4521,10 @@ class $RideLegCacheTableTable extends RideLegCacheTable
         DriftSqlType.int,
         data['${effectivePrefix}km10'],
       )!,
+      shownLineId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shown_line_id'],
+      ),
     );
   }
 
@@ -4509,12 +4540,17 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
   final String lineId;
   final String routeId;
   final int km10;
+
+  /// 화면 노선. 그날 구간 한정 소속(只見線 会津若松–会津坂下 1971년 전 = 会津線)이면 그 소속 노선이고, 같으면 NULL이다.
+  /// 목록 노선 이름만 쓴다. 거르기·집계는 [lineId]다 (스키마 5, v1.0.5 그날 설계 §4.2).
+  final String? shownLineId;
   const RideLegCacheRow({
     required this.rideId,
     required this.seq,
     required this.lineId,
     required this.routeId,
     required this.km10,
+    this.shownLineId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4524,6 +4560,9 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
     map['line_id'] = Variable<String>(lineId);
     map['route_id'] = Variable<String>(routeId);
     map['km10'] = Variable<int>(km10);
+    if (!nullToAbsent || shownLineId != null) {
+      map['shown_line_id'] = Variable<String>(shownLineId);
+    }
     return map;
   }
 
@@ -4534,6 +4573,9 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
       lineId: Value(lineId),
       routeId: Value(routeId),
       km10: Value(km10),
+      shownLineId: shownLineId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shownLineId),
     );
   }
 
@@ -4548,6 +4590,7 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
       lineId: serializer.fromJson<String>(json['lineId']),
       routeId: serializer.fromJson<String>(json['routeId']),
       km10: serializer.fromJson<int>(json['km10']),
+      shownLineId: serializer.fromJson<String?>(json['shownLineId']),
     );
   }
   @override
@@ -4559,6 +4602,7 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
       'lineId': serializer.toJson<String>(lineId),
       'routeId': serializer.toJson<String>(routeId),
       'km10': serializer.toJson<int>(km10),
+      'shownLineId': serializer.toJson<String?>(shownLineId),
     };
   }
 
@@ -4568,12 +4612,14 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
     String? lineId,
     String? routeId,
     int? km10,
+    Value<String?> shownLineId = const Value.absent(),
   }) => RideLegCacheRow(
     rideId: rideId ?? this.rideId,
     seq: seq ?? this.seq,
     lineId: lineId ?? this.lineId,
     routeId: routeId ?? this.routeId,
     km10: km10 ?? this.km10,
+    shownLineId: shownLineId.present ? shownLineId.value : this.shownLineId,
   );
   RideLegCacheRow copyWithCompanion(RideLegCacheTableCompanion data) {
     return RideLegCacheRow(
@@ -4582,6 +4628,9 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
       lineId: data.lineId.present ? data.lineId.value : this.lineId,
       routeId: data.routeId.present ? data.routeId.value : this.routeId,
       km10: data.km10.present ? data.km10.value : this.km10,
+      shownLineId: data.shownLineId.present
+          ? data.shownLineId.value
+          : this.shownLineId,
     );
   }
 
@@ -4592,13 +4641,15 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
           ..write('seq: $seq, ')
           ..write('lineId: $lineId, ')
           ..write('routeId: $routeId, ')
-          ..write('km10: $km10')
+          ..write('km10: $km10, ')
+          ..write('shownLineId: $shownLineId')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode => Object.hash(rideId, seq, lineId, routeId, km10);
+  int get hashCode =>
+      Object.hash(rideId, seq, lineId, routeId, km10, shownLineId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -4607,7 +4658,8 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
           other.seq == this.seq &&
           other.lineId == this.lineId &&
           other.routeId == this.routeId &&
-          other.km10 == this.km10);
+          other.km10 == this.km10 &&
+          other.shownLineId == this.shownLineId);
 }
 
 class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
@@ -4616,6 +4668,7 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
   final Value<String> lineId;
   final Value<String> routeId;
   final Value<int> km10;
+  final Value<String?> shownLineId;
   final Value<int> rowid;
   const RideLegCacheTableCompanion({
     this.rideId = const Value.absent(),
@@ -4623,6 +4676,7 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
     this.lineId = const Value.absent(),
     this.routeId = const Value.absent(),
     this.km10 = const Value.absent(),
+    this.shownLineId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RideLegCacheTableCompanion.insert({
@@ -4631,6 +4685,7 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
     required String lineId,
     required String routeId,
     required int km10,
+    this.shownLineId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : rideId = Value(rideId),
        seq = Value(seq),
@@ -4643,6 +4698,7 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
     Expression<String>? lineId,
     Expression<String>? routeId,
     Expression<int>? km10,
+    Expression<String>? shownLineId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -4651,6 +4707,7 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
       if (lineId != null) 'line_id': lineId,
       if (routeId != null) 'route_id': routeId,
       if (km10 != null) 'km10': km10,
+      if (shownLineId != null) 'shown_line_id': shownLineId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -4661,6 +4718,7 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
     Value<String>? lineId,
     Value<String>? routeId,
     Value<int>? km10,
+    Value<String?>? shownLineId,
     Value<int>? rowid,
   }) {
     return RideLegCacheTableCompanion(
@@ -4669,6 +4727,7 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
       lineId: lineId ?? this.lineId,
       routeId: routeId ?? this.routeId,
       km10: km10 ?? this.km10,
+      shownLineId: shownLineId ?? this.shownLineId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -4691,6 +4750,9 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
     if (km10.present) {
       map['km10'] = Variable<int>(km10.value);
     }
+    if (shownLineId.present) {
+      map['shown_line_id'] = Variable<String>(shownLineId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -4705,6 +4767,7 @@ class RideLegCacheTableCompanion extends UpdateCompanion<RideLegCacheRow> {
           ..write('lineId: $lineId, ')
           ..write('routeId: $routeId, ')
           ..write('km10: $km10, ')
+          ..write('shownLineId: $shownLineId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -8362,6 +8425,7 @@ typedef $$RideLegCacheTableTableCreateCompanionBuilder =
       required String lineId,
       required String routeId,
       required int km10,
+      Value<String?> shownLineId,
       Value<int> rowid,
     });
 typedef $$RideLegCacheTableTableUpdateCompanionBuilder =
@@ -8371,6 +8435,7 @@ typedef $$RideLegCacheTableTableUpdateCompanionBuilder =
       Value<String> lineId,
       Value<String> routeId,
       Value<int> km10,
+      Value<String?> shownLineId,
       Value<int> rowid,
     });
 
@@ -8405,6 +8470,11 @@ class $$RideLegCacheTableTableFilterComposer
 
   ColumnFilters<int> get km10 => $composableBuilder(
     column: $table.km10,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shownLineId => $composableBuilder(
+    column: $table.shownLineId,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -8442,6 +8512,11 @@ class $$RideLegCacheTableTableOrderingComposer
     column: $table.km10,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get shownLineId => $composableBuilder(
+    column: $table.shownLineId,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$RideLegCacheTableTableAnnotationComposer
@@ -8467,6 +8542,11 @@ class $$RideLegCacheTableTableAnnotationComposer
 
   GeneratedColumn<int> get km10 =>
       $composableBuilder(column: $table.km10, builder: (column) => column);
+
+  GeneratedColumn<String> get shownLineId => $composableBuilder(
+    column: $table.shownLineId,
+    builder: (column) => column,
+  );
 }
 
 class $$RideLegCacheTableTableTableManager
@@ -8510,6 +8590,7 @@ class $$RideLegCacheTableTableTableManager
                 Value<String> lineId = const Value.absent(),
                 Value<String> routeId = const Value.absent(),
                 Value<int> km10 = const Value.absent(),
+                Value<String?> shownLineId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RideLegCacheTableCompanion(
                 rideId: rideId,
@@ -8517,6 +8598,7 @@ class $$RideLegCacheTableTableTableManager
                 lineId: lineId,
                 routeId: routeId,
                 km10: km10,
+                shownLineId: shownLineId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8526,6 +8608,7 @@ class $$RideLegCacheTableTableTableManager
                 required String lineId,
                 required String routeId,
                 required int km10,
+                Value<String?> shownLineId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RideLegCacheTableCompanion.insert(
                 rideId: rideId,
@@ -8533,6 +8616,7 @@ class $$RideLegCacheTableTableTableManager
                 lineId: lineId,
                 routeId: routeId,
                 km10: km10,
+                shownLineId: shownLineId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

@@ -9,6 +9,7 @@ final class RideSummary {
     required this.fromLabel,
     required this.toLabel,
     this.lineId,
+    this.shownLineId,
     this.toLineId,
     this.fromNode,
     this.toNode,
@@ -39,6 +40,9 @@ final class RideSummary {
   final String toLabel;
   /// 탄 역이 있는 노선(첫 구간).
   final String? lineId;
+
+  /// 첫 구간의 화면 노선. 그날 구간 한정 소속이면 그 소속 노선이고, 아니면 null이다(이름은 [lineId]로 고름).
+  final String? shownLineId;
 
   /// 내린 역이 있는 노선(끝 구간). 여러 노선에 걸친 기록은 [lineId]와 다르다.
   final String? toLineId;
@@ -109,6 +113,7 @@ final class RideSummary {
         fromLabel: from ?? fromLabel,
         toLabel: to ?? toLabel,
         lineId: lineId,
+        shownLineId: shownLineId,
         toLineId: toLineId,
         fromNode: fromNode,
         toNode: toNode,

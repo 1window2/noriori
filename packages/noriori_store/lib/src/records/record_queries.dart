@@ -48,11 +48,15 @@ final class RecordQueries {
                (SELECT min(n.role) FROM ride_node n WHERE n.ride_id = r.id AND n.node = first.from_node) AS from_role,
                (SELECT min(n.role) FROM ride_node n WHERE n.ride_id = r.id AND n.node = last.to_node) AS to_role,
                json_array_length(r.transfer_nodes) AS transfer_count,
-               (SELECT group_concat(u.line_id, ',') FROM (
-                  SELECT k.line_id FROM ride_leg_cache k WHERE k.ride_id = r.id
-                  UNION SELECT g.line_id FROM ride_leg g WHERE g.ride_id = r.id) u) AS line_ids,
+               -- 해석한 기록은 해석 노선만, 펼치지 못한 기록만 입력 노선도 본다. 입력에 남은 이관 전 노선(江差線)으로
+               -- 이관 뒤 기록이 걸러지지 않게 한다 (v1.0.5 그날 설계 §6)
+               CASE WHEN c.resolve_status IN ('ok', 'partial')
+                    THEN (SELECT group_concat(DISTINCT k.line_id) FROM ride_leg_cache k WHERE k.ride_id = r.id)
+                    ELSE (SELECT group_concat(u.line_id, ',') FROM (
+                            SELECT k.line_id FROM ride_leg_cache k WHERE k.ride_id = r.id
+                            UNION SELECT g.line_id FROM ride_leg g WHERE g.ride_id = r.id) u) END AS line_ids,
                first.line_label, first.from_label, last.to_label,
-               coalesce(lc.line_id, first.line_id) AS line_id, first.from_node, last.to_node,
+               coalesce(lc.line_id, first.line_id) AS line_id, lc.shown_line_id, first.from_node, last.to_node,
                coalesce((SELECT e.line_id FROM ride_leg_cache e WHERE e.ride_id = r.id ORDER BY e.seq DESC LIMIT 1),
                         last.line_id) AS to_line_id,
                CASE WHEN c.resolve_status IN ('ok', 'partial') THEN c.date
@@ -77,6 +81,7 @@ final class RecordQueries {
                 fromLabel: row.read('from_label'),
                 toLabel: row.read('to_label'),
                 lineId: row.read('line_id'),
+                shownLineId: row.readNullable('shown_line_id'),
                 toLineId: row.read('to_line_id'),
                 fromNode: row.read('from_node'),
                 toNode: row.read('to_node'),

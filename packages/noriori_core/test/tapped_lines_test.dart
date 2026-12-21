@@ -106,7 +106,12 @@ final station = Network(
       NetEdge(id: 'eq', n: 12, from: 'x', to: 'v', meters: 100),
       NetEdge(id: 'er', n: 13, from: 'y', to: 'w', meters: 100),
     ],
-    routeEdges: const [],
+    // 판정은 그 역에 닿는 그날 칸으로 한다(그날 설계 §5.1)
+    routeEdges: const [
+      NetRouteEdge(routeId: 'rp', seq: 0, edgeId: 'ep'),
+      NetRouteEdge(routeId: 'rq', seq: 0, edgeId: 'eq'),
+      NetRouteEdge(routeId: 'rr', seq: 0, edgeId: 'er'),
+    ],
     stops: [
       for (final (route, node) in const [('rp', 'x'), ('rq', 'x'), ('rr', 'y')])
         NetStop(routeId: route, seq: 0, node: node, kmCum: 0, isStop: true, period: span('1900-01-01', DateSpan.maxDate)),
@@ -116,7 +121,11 @@ final station = Network(
       attr('eq', 'q', span('1900-01-01', '1970-01-01')),
       attr('er', 'r', span('1900-01-01', DateSpan.maxDate)),
     ],
-    lives: const [],
+    lives: [
+      NetLife(edgeId: 'ep', suspended: false, period: span('1900-01-01', DateSpan.maxDate)),
+      NetLife(edgeId: 'eq', suspended: false, period: span('1900-01-01', '1970-01-01')),
+      NetLife(edgeId: 'er', suspended: false, period: span('1900-01-01', DateSpan.maxDate)),
+    ],
     units: const [],
     publicNodes: const {'x', 'y'},
     nodeGroups: const {},

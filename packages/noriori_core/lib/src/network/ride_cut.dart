@@ -5,6 +5,7 @@ import '../score/km_estimate.dart';
 import '../ids.dart';
 import '../records/derived.dart';
 import '../records/record.dart';
+import 'leg_line.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'ride_interpreter.dart';
@@ -487,6 +488,8 @@ List<RideLeg> _legsOf(
     groups.last.add(hop);
   }
   final legs = <RideLeg>[];
+  final raw = ride.dateInput;
+  final day = raw == null ? null : network.rideDate(DateSpan.parse(raw));
   for (final group in groups) {
     final index = group.first.leg;
     final leg = ride.legs[index];
@@ -497,10 +500,14 @@ List<RideLeg> _legsOf(
     final to = atEnd ? leg.toNode.value : group.last.to;
     final sameRoute = group.first.route == leg.routeId.value;
     final direction = atStart && atEnd ? leg.direction : leg.direction ?? expansions[index].direction;
+    // 다른 계통 조각은 그날 소속 노선(id)으로 적고 이름표는 그날 화면 노선이다 (v1.0.5 그날 설계 §4.4)
+    final piece = sameRoute
+        ? null
+        : legLineOf(network, RouteResolver(network).record(group.first.route, from, to, date: day), group.first.route, day);
     legs.add(
       RideLeg(
         seq: legs.length,
-        lineId: sameRoute ? leg.lineId : LineId(network.routes[group.first.route]!.lineId),
+        lineId: piece == null ? leg.lineId : LineId(piece.id),
         routeId: RouteId(group.first.route),
         fromNode: NodeId(from),
         toNode: NodeId(to),
@@ -508,7 +515,7 @@ List<RideLeg> _legsOf(
         resolveAsOf: leg.resolveAsOf ??
             (atStart && atEnd || leg.resolveUnknown ? null : _keptAlignment(network, ride, group, from, to, direction)),
         resolveUnknown: leg.resolveUnknown,
-        lineLabel: sameRoute ? leg.lineLabel : (lineNameOf?.call(network.routes[group.first.route]!.lineId) ?? leg.lineLabel),
+        lineLabel: piece == null ? leg.lineLabel : (lineNameOf?.call(piece.shown) ?? leg.lineLabel),
         fromLabel: atStart ? leg.fromLabel : nameOf(from),
         toLabel: atEnd ? leg.toLabel : nameOf(to),
       ),

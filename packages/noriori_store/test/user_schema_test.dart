@@ -120,7 +120,7 @@ void main() {
 
   group('스키마 1에서 올리기', () {
     test('버전 번호와 단계가 한 쌍이다', () {
-      expect(userSchemaVersion, 4);
+      expect(userSchemaVersion, 5);
       expect(backupSteps.keys, [for (var from = 1; from < userSchemaVersion; from++) from]);
     });
 
@@ -234,8 +234,11 @@ void main() {
 
       final session = ((await cold().run()) as StartReady).session;
       final version = await session.db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 4);
+      expect(version.read<int>('user_version'), 5);
       expect(File(p.join(paths.support.path, 'user.before-3.sqlite')).existsSync(), isTrue, reason: '올리기 전 사본');
+      // 스키마 5: 다시 만든 해석 캐시에 화면 노선 칸이 있다
+      final cacheColumns = await session.db.customSelect("SELECT name FROM pragma_table_info('ride_leg_cache')").get();
+      expect([for (final row in cacheColumns) row.read<String>('name')], contains('shown_line_id'));
       final store = session.records;
       final before = {for (final ride in await store.allRides()) ride.id: ride};
       expect([for (final id in ['j1', 'j2', 'j3']) (before[id]!.journeyId, before[id]!.journeySeq)], everyElement((null, null)));

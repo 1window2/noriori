@@ -288,7 +288,7 @@ void main() {
         ),
       ],
     );
-    expect(backupSteps.keys, [1, 2, 3]);
+    expect(backupSteps.keys, [1, 2, 3, 4]);
     final text = const BackupFile(
       header: BackupHeader(userVersion: 4, edition: 'e', appBuild: 1, exportedAt: 1),
       contents: BackupContents(trips: [], rides: [bound], visits: []),

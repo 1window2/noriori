@@ -165,3 +165,28 @@ void sortByPeriod<T>(List<T> rows, NetPeriod Function(T row) of) {
 /// 두 날 가운데 이른 날·늦은 날.
 String earlier(String a, String b) => _le(a, b) ? a : b;
 String later(String a, String b) => _le(a, b) ? b : a;
+
+/// 확실한 구간 [처음, 끝)들. 비면(처음 ≥ 끝) 없는 구간이다.
+typedef DaySpan = (String lo, String hi);
+
+/// 구간 [span]에서 기간 [gap]의 넓은 쪽(처음 하한 ~ 끝 상한)을 뺀 나머지 구간들 (한 번에 기록 ①½, v1.0.5 그날 설계 §2.5).
+List<DaySpan> spanWithout(DaySpan span, NetPeriod gap) {
+  final (lo, hi) = span;
+  return [
+    if (_lt(lo, earlier(hi, gap.fromLo))) (lo, earlier(hi, gap.fromLo)),
+    if (_lt(later(lo, gap.toHi), hi)) (later(lo, gap.toHi), hi),
+  ];
+}
+
+/// 두 구간 묶음이 함께 있는 마지막 날의 다음 날(겹친 구간의 끝 가운데 가장 늦은 것). 겹치지 않으면 null이다.
+String? lastSharedEnd(Iterable<DaySpan> a, Iterable<DaySpan> b) {
+  String? best;
+  for (final (aLo, aHi) in a) {
+    for (final (bLo, bHi) in b) {
+      final hi = earlier(aHi, bHi);
+      if (!_lt(later(aLo, bLo), hi)) continue;
+      if (best == null || _lt(best, hi)) best = hi;
+    }
+  }
+  return best;
+}

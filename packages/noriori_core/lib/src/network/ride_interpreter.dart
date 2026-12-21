@@ -4,6 +4,7 @@ import '../date/period.dart';
 import '../ids.dart';
 import '../records/derived.dart';
 import '../records/record.dart';
+import 'leg_line.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'route_resolver.dart';
@@ -79,11 +80,19 @@ final class RideInterpreter implements RecordInterpreter {
       }
       for (final leg in expansion.legs) {
         final seq = legs.length;
+        final shown = shownLineOf(
+          network,
+          leg.lineId,
+          leg.routeId,
+          {for (final edge in leg.edges) ...[network.edges[edge]!.from, network.edges[edge]!.to]},
+          dated,
+        );
         legs.add(LegDerived(
           seq: seq,
           lineId: LineId(leg.lineId),
           routeId: RouteId(leg.routeId),
           km10: km10(network.metersOf(leg.edges, lineId: leg.lineId, date: kmDay)),
+          shownLineId: shown == leg.lineId ? null : LineId(shown),
         ));
         for (final edge in leg.edges) {
           edges.add(EdgeHit(

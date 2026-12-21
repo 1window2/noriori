@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/text_rules.dart';
@@ -61,6 +62,7 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
               routeId: row.routeId,
               fromNode: row.fromNode,
               focusNode: row.focusNode,
+              dateUnknown: row.dim,
             );
         // 연 결과만 최근 검색에 남는다. 지도 단추와 여러 노선 기록은 남기지 않는다
         unawaited(recent.record(row));
@@ -237,11 +239,14 @@ class _ResultTile extends ConsumerWidget {
         ),
     };
     final buttons = [?map, ?remove];
+    // 지금 서지 않는 노선의 역 줄은 흐리게 적는다 (v1.0.5 그날 설계 §5.3)
+    final dim = row.dim ? TextStyle(color: context.tokens.textClosed) : null;
     return ListTile(
       leading: leading,
-      title: NoWidowText(row.title),
+      title: NoWidowText(row.title, style: dim),
       subtitle: NoWidowText(
         row.serviceId == null ? row.subtitle : [t.service.kind, if (row.subtitle.isNotEmpty) row.subtitle].join(' · '),
+        style: dim,
       ),
       trailing: switch (buttons) {
         [] => null,

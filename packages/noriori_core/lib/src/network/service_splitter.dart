@@ -4,6 +4,7 @@ import '../date/period.dart';
 import '../ids.dart';
 import '../records/derived.dart';
 import '../records/record.dart';
+import 'leg_line.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'ride_interpreter.dart';
@@ -188,7 +189,13 @@ final class ServiceSplitter {
           fromNode: NodeId(nodeOn(slice.first)),
           toNode: NodeId(nodeOn(slice.last)),
           direction: _direction(route, slice, date),
-          lineLabel: lineName(route.lineId),
+          // 이름표만 그날 화면 노선(이관 뒤면 그날 주인, 구간 한정 소속이면 그 소속)이다. 저장 ID는 계통의 노선 그대로다 (그날 설계 §4.4)
+          lineLabel: lineName(legLineOf(
+            network,
+            RouteResolver(network).record(route.id, nodeOn(slice.first), nodeOn(slice.last), date: network.rideDate(date)),
+            route.id,
+            network.rideDate(date),
+          ).shown),
           fromLabel: nodeName(slice.first.node),
           toLabel: nodeName(slice.last.node),
         ),

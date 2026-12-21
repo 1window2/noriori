@@ -43,6 +43,7 @@ final class CacheWriter {
           lineId: leg.lineId,
           routeId: leg.routeId,
           km10: leg.km10,
+          shownLineId: Value(leg.shownLineId),
         ),
     ]);
     batch.insertAll(_db.rideEdgeTable, [

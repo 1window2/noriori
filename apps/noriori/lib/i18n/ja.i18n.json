@@ -253,7 +253,8 @@
     "clearRecent": "履歴を消去",
     "recentCleared": "履歴を消去済み",
     "removeRecent": "履歴から削除",
-    "recentRemoved": "履歴から削除済み"
+    "recentRemoved": "履歴から削除済み",
+    "stationIdleNow": "現在停車なし"
   },
   "session": {
     "laps": {
@@ -857,7 +858,19 @@
     "boundaryThrough": "直通あり",
     "boundaryPassed": "通過",
     "boundaryTransfer": "乗り換え",
-    "boundaryLoading": "確認中"
+    "boundaryLoading": "確認中",
+    "seamThrough": "$date 移管・以降直通",
+    "seamThroughUndated": "移管・以降直通",
+    "seam": "$date 移管",
+    "seamUndated": "移管",
+    "noStopFrom": "出発駅に当日停車する路線なし",
+    "noStopTo": "到着駅に当日停車する路線なし",
+    "suspendedMiss": "$lines 当日運休",
+    "detour": "$lines 当日運休・迂回経路",
+    "stationIdleDay": "当日停車なし",
+    "stationIdlePeriod": "当時停車なし",
+    "stationIdleNow": "現在停車なし",
+    "linesMore": "他$n"
   },
   "years": {
     "title": "年別",

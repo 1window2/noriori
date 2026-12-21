@@ -132,6 +132,36 @@ final class NameBook {
   }
 }
 
+/// [PackReader.legLabels]의 물음 하나. [id]는 구간의 노선, [shown]은 화면 노선([legLineOf])이다.
+final class LegAsk {
+  const LegAsk({required this.id, required this.shown, this.routeId, required this.from, required this.to, this.day});
+
+  final String id;
+  final String shown;
+  final String? routeId;
+  final String from;
+  final String to;
+
+  /// 이 구간만 다른 날 이름으로 고를 때 그 날. 없으면 [PackReader.legLabels]의 날이다.
+  final String? day;
+
+  @override
+  bool operator ==(Object other) =>
+      other is LegAsk &&
+      other.id == id &&
+      other.shown == shown &&
+      other.routeId == routeId &&
+      other.from == from &&
+      other.to == to &&
+      other.day == day;
+
+  @override
+  int get hashCode => Object.hash(id, shown, routeId, from, to, day);
+}
+
+/// DB마다 언어 차례별 이름 책. 세션 안에서 팩은 바뀌지 않는다(판을 바꾸면 DB가 다시 열림).
+final _books = Expando<Map<String, NameBook>>('name books');
+
 /// 데이터 팩을 읽는 쿼리. 앱 코드는 `node`가 아니라 `node_public`을 읽는다
 /// (숨은 노드의 내보내기 이름만 `pack_export_names.dart`가 `node`에서 읽는다. tools/check_boundaries.py가 본다).
 ///
@@ -448,6 +478,38 @@ final class PackReader {
     };
   }
 
+  /// 구간들의 그날 이름표 (v1.0.5 그날 설계 §4.3). 노선은 그날 이름 책의 화면 노선([LegAsk.shown]) 이름이고,
+  /// 역은 [nodeNames]의 규칙(계통 한정 > 노선 한정([LegAsk.id]) > 기간)으로 고른다. [day]가 null이면 지금 이름이다.
+  /// 한 번에 기록 요약·경계 줄과 저장 이름표, 기록 수정의 이름표가 같은 이름을 쓴다.
+  Future<List<({String line, String from, String to})>> legLabels(List<LegAsk> asks, {String? day}) async {
+    final base = await _cachedBook();
+    final books = <String?, NameBook>{};
+    final nodes = await _nameRows('node', {for (final ask in asks) ...[ask.from, ask.to]}.toList());
+    final routed = <String, Map<String, Map<String, List<NameRow>>>>{};
+    for (final route in {for (final ask in asks) ?ask.routeId}) {
+      routed[route] = await _routeNameRows(route, {
+        for (final ask in asks)
+          if (ask.routeId == route) ...[ask.from, ask.to],
+      }.toList());
+    }
+    final floor = await _floor();
+    String node(LegAsk ask, String id) =>
+        languages
+            .map((lang) =>
+                pickName(routed[ask.routeId]?[id]?[lang] ?? const [], lineId: ask.id, date: ask.day ?? day, floor: floor) ??
+                pickName(nodes[id]?[lang] ?? const [], lineId: ask.id, date: ask.day ?? day, floor: floor))
+            .nonNulls
+            .firstOrNull ??
+        id;
+    return [
+      for (final ask in asks)
+        () {
+          final book = books[ask.day ?? day] ??= base.on(ask.day ?? day);
+          return (line: book.lines[ask.shown] ?? book.lines[ask.id] ?? ask.shown, from: node(ask, ask.from), to: node(ask, ask.to));
+        }(),
+    ];
+  }
+
   /// 여러 물음의 역 이름을 한 문장으로 읽는다. 답은 물음 차례대로이고, 물음마다 [nodeNames]를 부른 것과 같다.
   /// CSV 가져오기가 행마다 이름을 따로 읽지 않게 한다 (9회차 앱 2차 점검 B08). 계통 한정 이름은 다루지 않는다.
   Future<List<Map<String, String>>> nodeNamesFor(List<({Iterable<String> ids, String? lineId, String? date})> asks) async {
@@ -626,15 +688,20 @@ final class PackReader {
   /// 臨時駅은 머리 「（臨）」(10-2회차 C5), 仮乗降場은 그때 정식 표기의 꼬리(仮乗降場·臨時乗降場·乗降場·仮停車場·仮駅, tools/compile/c6_names.py MARK·_MARK_TAILS)
   static final _markedName = RegExp(r'^[(（]臨[)）]|(?:仮乗降場|臨時乗降場|乗降場|仮停車場|仮駅|臨時駅)$');
 
+  /// 이 DB·이 언어 차례의 이름 책. 목록이 바뀔 때마다 이름 표 전체를 다시 읽지 않는다.
+  Future<NameBook> _cachedBook() async {
+    final kept = _books[_db] ??= {};
+    return kept[languages.join(',')] ??= await nameBook();
+  }
+
   /// 기록 목록의 이름을 지금 판으로 바꾼다. 표기 정정이 옛 기록에도 보이고, 판에 없는 ID는
   /// 저장 당시 라벨로 남는다.
   Future<List<RideSummary>> currentNames(List<RideSummary> rides) async {
     final nodes = await _nameRows('node', {
       for (final ride in rides) ...[?ride.fromNode, ?ride.toNode],
     }.toList());
-    final lines = await _nameRows('line', {
-      for (final ride in rides) ?ride.lineId,
-    }.toList());
+    final book = await _cachedBook();
+    final books = <String?, NameBook>{};
     final services = await serviceNames([
       for (final ride in rides) ?ride.serviceId?.value,
     ]);
@@ -646,8 +713,11 @@ final class PackReader {
           final date = ride.effectiveHi ?? (raw == null ? null : DateSpan.parse(raw).lo);
           String? node(String? id) =>
               _pick(nodes[id], languages, lineId: ride.lineId, date: date, floor: floor);
+          // 노선 이름은 그날 이름 책에서 화면 노선(구간 한정 소속이면 그 노선)으로 고른다. 노선 전체 소속도 이름 책이 안다
+          final then = books[date] ??= book.on(date);
+          final line = ride.shownLineId ?? ride.lineId;
           return ride.named(
-            line: _pick(lines[ride.lineId], languages, lineId: ride.lineId, date: date, floor: floor),
+            line: line == null ? null : then.lines[line],
             from: node(ride.fromNode),
             to: node(ride.toNode),
             service: services[ride.serviceId?.value],

@@ -766,6 +766,9 @@ class Translations$search$ko {
 
 	/// ko: '검색 기록에서 삭제함'
 	String get recentRemoved => '검색 기록에서 삭제함';
+
+	/// ko: '지금 정차 없음'
+	String get stationIdleNow => '지금 정차 없음';
 }
 
 // Path: session
@@ -2205,6 +2208,42 @@ class Translations$journey$ko {
 
 	/// ko: '확인 중'
 	String get boundaryLoading => '확인 중';
+
+	/// ko: '$date 이관 · 이후 직통'
+	String seamThrough({required Object date}) => '${date} 이관 · 이후 직통';
+
+	/// ko: '이관 · 이후 직통'
+	String get seamThroughUndated => '이관 · 이후 직통';
+
+	/// ko: '$date 이관'
+	String seam({required Object date}) => '${date} 이관';
+
+	/// ko: '이관'
+	String get seamUndated => '이관';
+
+	/// ko: '출발역에 그날 서는 노선 없음'
+	String get noStopFrom => '출발역에 그날 서는 노선 없음';
+
+	/// ko: '도착역에 그날 서는 노선 없음'
+	String get noStopTo => '도착역에 그날 서는 노선 없음';
+
+	/// ko: '$lines 그날 운휴'
+	String suspendedMiss({required Object lines}) => '${lines} 그날 운휴';
+
+	/// ko: '$lines 그날 운휴 · 우회 경로'
+	String detour({required Object lines}) => '${lines} 그날 운휴 · 우회 경로';
+
+	/// ko: '그날 정차 없음'
+	String get stationIdleDay => '그날 정차 없음';
+
+	/// ko: '그 시기 정차 없음'
+	String get stationIdlePeriod => '그 시기 정차 없음';
+
+	/// ko: '지금 정차 없음'
+	String get stationIdleNow => '지금 정차 없음';
+
+	/// ko: '외 $n'
+	String linesMore({required Object n}) => '외 ${n}';
 }
 
 // Path: years
@@ -3334,6 +3373,7 @@ extension on Translations {
 			'search.recentCleared' => '검색 기록 지움',
 			'search.removeRecent' => '검색 기록에서 삭제',
 			'search.recentRemoved' => '검색 기록에서 삭제함',
+			'search.stationIdleNow' => '지금 정차 없음',
 			'session.laps' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}바퀴', ), 
 			'session.lapLess' => '한 바퀴 줄이기',
 			'session.lapMore' => '한 바퀴 늘리기',
@@ -3633,9 +3673,9 @@ extension on Translations {
 			'sources.stationDatabase.name' => 'station_database',
 			'sources.stationDatabase.use' => '역 목록과 좌표',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
-			'sources.wikipedia.name' => '일본어 위키백과',
 			_ => null,
 		} ?? switch (path) {
+			'sources.wikipedia.name' => '일본어 위키백과',
 			'sources.wikipedia.use' => '노선도, 연결, 폐선 이력, 일본어 읽는 법',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
@@ -3818,6 +3858,18 @@ extension on Translations {
 			'journey.boundaryPassed' => '통과',
 			'journey.boundaryTransfer' => '환승',
 			'journey.boundaryLoading' => '확인 중',
+			'journey.seamThrough' => ({required Object date}) => '${date} 이관 · 이후 직통',
+			'journey.seamThroughUndated' => '이관 · 이후 직통',
+			'journey.seam' => ({required Object date}) => '${date} 이관',
+			'journey.seamUndated' => '이관',
+			'journey.noStopFrom' => '출발역에 그날 서는 노선 없음',
+			'journey.noStopTo' => '도착역에 그날 서는 노선 없음',
+			'journey.suspendedMiss' => ({required Object lines}) => '${lines} 그날 운휴',
+			'journey.detour' => ({required Object lines}) => '${lines} 그날 운휴 · 우회 경로',
+			'journey.stationIdleDay' => '그날 정차 없음',
+			'journey.stationIdlePeriod' => '그 시기 정차 없음',
+			'journey.stationIdleNow' => '지금 정차 없음',
+			'journey.linesMore' => ({required Object n}) => '외 ${n}',
 			'years.title' => '연도별',
 			'years.activity' => '활동',
 			'years.distance' => '거리',

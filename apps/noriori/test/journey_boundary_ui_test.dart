@@ -118,7 +118,9 @@ Future<void> _pump(
       networkProvider.overrideWithValue(_network()),
       nameBookProvider.overrideWithValue(_book),
       todayProvider.overrideWithValue(today),
-      legNamesProvider.overrideWith((ref, pair) async => {pair.$1: names[pair.$1]!, pair.$2: names[pair.$2]!}),
+      legLabelsProvider.overrideWith((ref, journey) async => [
+            for (final leg in journey.legs) (line: _book.lines[leg.lineId] ?? leg.lineId, from: names[leg.from]!, to: names[leg.to]!),
+          ]),
       boundaryLinksProvider.overrideWith((ref, key) => links?.call(key) ?? Future.value((_linksOf(key.a), _linksOf(key.b)))),
       ...overrides,
     ],
@@ -211,6 +213,88 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  // 이관 이음매: x 경계(직통 근거 C)에 이음매를 단 경로. 스위치는 처음 꺼지고 「직통 가능」 대신 「{날짜} 이관 · 이후 직통」이다
+  Override seamAt(String? raw, {List<String> detour = const []}) => journeyProvider.overrideWith((ref, pick) {
+        final found = planJourney(_network(), pick.from, pick.to,
+            date: pick.date == null ? null : DateSpan.parse(pick.date!), today: '2026-12-19') as Journey;
+        return Journey(found.legs,
+            day: found.day,
+            dated: found.dated,
+            seams: [SeamInfo(raw), for (var i = 2; i < found.legs.length; i++) null],
+            detour: detour);
+      });
+
+  for (final locale in AppLocale.values) {
+    testWidgets('이음매 경계: 스위치 처음 꺼짐, 「{날짜} 이관 · 이후 직통」, 320폭·2.0배에서 넘치지 않음 (${locale.languageCode})', (tester) async {
+      await _pump(tester, locale: locale, width: 320, scale: 2.0, overrides: [seamAt('1997-10-01', detour: const ['l3'])]);
+      final t = locale.buildSync();
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      expect(find.text(t.journey.seamThrough(date: dateText(t, '1997-10-01'))), findsOneWidget);
+      expect(find.text(t.journey.boundaryThrough), findsNothing);
+      expect(find.text(t.journey.detour(lines: _book.lines['l3']!)), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('이관일을 모르는 이음매는 날짜 없이 「이관 · 이후 직통」', (tester) async {
+    await _pump(tester, overrides: [seamAt(null)]);
+    expect(find.text(AppLocale.ko.buildSync().journey.seamThroughUndated), findsOneWidget);
+  });
+
+  for (final locale in AppLocale.values) {
+    testWidgets('길 없음: 까닭(그날 운휴 노선)을 적고 320폭·2.0배에서 넘치지 않는다 (${locale.languageCode})', (tester) async {
+      await _pump(tester, locale: locale, width: 320, scale: 2.0, overrides: [
+        journeyProvider.overrideWith((ref, pick) => const JourneyMiss(from: JourneyMissReason.suspended, suspendedLines: ['l1', 'l2'])),
+      ]);
+      final t = locale.buildSync().journey;
+      expect(find.text(t.suspendedMiss(lines: '${_book.lines['l1']} · ${_book.lines['l2']}')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  group('역 고르기 노선 줄', () {
+    Future<void> pumpNames(WidgetTester tester, List<String> names, {AppLocale locale = AppLocale.ko, String? tail}) async {
+      LocaleSettings.setLocaleSync(locale);
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final t = locale.buildSync().journey;
+      await tester.pumpWidget(MaterialApp(
+        home: MediaQuery(
+          data: const MediaQueryData(size: Size(320, 800), textScaler: TextScaler.linear(2.0)),
+          child: Scaffold(
+            body: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: LineNamesText(names: names, tail: tail, more: (n) => t.linesMore(n: n)),
+            ),
+          ),
+        ),
+      ));
+    }
+
+    String shown(WidgetTester tester) => tester.widget<Text>(find.descendant(of: find.byType(LineNamesText), matching: find.byType(Text))).data!;
+
+    for (final locale in AppLocale.values) {
+      testWidgets('넘치면 두 줄에 맞게 줄이고 「외 n」을 붙인다 (${locale.languageCode})', (tester) async {
+        final names = [for (var i = 0; i < 12; i++) 'Very Long Railway Line Name $i'];
+        await pumpNames(tester, names, locale: locale);
+        final t = locale.buildSync().journey;
+        final text = shown(tester);
+        final n = RegExp(r'\d+').allMatches(text.split(LineNamesText.separator).last).map((m) => int.parse(m.group(0)!)).last;
+        final kept = text.split(LineNamesText.separator).length - 1;
+        expect(text.endsWith(t.linesMore(n: n)), isTrue, reason: text);
+        expect(kept + n, names.length);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('들어가면 모두 「 · 」로 잇고 꼬리 글을 끝에 단다', (tester) async {
+      await pumpNames(tester, const ['A', 'B'], tail: 'idle');
+      expect(shown(tester), 'A · B · idle');
+    });
+  });
 
   testWidgets('기록 수정: 구조상 서지 않는 끝(분기점)의 승하차 스위치는 꺼져 있고 「통과」다. 서는 끝은 그대로 고칠 수 있다', (tester) async {
     tester.view.physicalSize = const Size(390, 1600);

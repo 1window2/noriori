@@ -442,6 +442,20 @@ final class Network {
       });
   }
 
+  /// 노선 표 순서의 자리. 표에 없는 노선은 맨 뒤다.
+  int lineRankOf(String lineId) => _lineRank[lineId] ?? _lineRank.length;
+
+  /// 칸을 지나는 계통들(팩 차례).
+  List<String> routesOfEdge(String edge) => _edgeRoutes[edge] ?? const [];
+  late final Map<String, List<String>> _edgeRoutes = () {
+    final out = <String, List<String>>{};
+    for (final row in data.routeEdges) {
+      final list = out[row.edgeId] ??= [];
+      if (!list.contains(row.routeId)) list.add(row.routeId);
+    }
+    return out;
+  }();
+
   late final Map<String, int> _lineRank = {
     for (final (index, line) in data.lineOrder.indexed) line: index,
   };
@@ -741,6 +755,60 @@ final class Network {
       _ => Usable.ok,
     };
   }
+
+  /// 생성 흐름(한 번에 기록 길찾기·역 고르기) 전용. [routeId]의 노선 **자신이** [day]에 [edge]를 가지는가.
+  /// 같은 사슬의 다른 노선 행은 보지 않는다(해석의 [edgeUsable]과 다름, v1.0.5 그날 설계 §2.1).
+  /// 날짜를 모르면(null) 그 노선이 그 칸을 가진 적이 있으면 탄다.
+  /// [passSuspended]면 칸 수명의 운휴·비시즌도 지날 수 있다(폐지·개업 전만 막음).
+  Usable edgeOwned(String routeId, String edge, DateSpan? day, {bool passSuspended = false}) {
+    final own = attrsOf(edge, routes[routeId]!.lineId);
+    if (day == null) return own.isEmpty ? Usable.no : Usable.ok;
+    var state = PeriodState.unknown;
+    for (final attr in own) {
+      final at = stateOfPeriod(day, attr.period);
+      if (at == PeriodState.yes) {
+        state = at;
+        break;
+      }
+      if (at == PeriodState.maybe) state = at;
+    }
+    if (!state.possible) return Usable.no;
+    var life = lifeOn(edge, day);
+    if (passSuspended && const {LifeState.suspended, LifeState.offSeason, LifeState.maybeSuspended}.contains(life)) {
+      life = LifeState.open;
+    }
+    return switch (life) {
+      LifeState.suspended => Usable.suspended,
+      LifeState.offSeason => Usable.offSeason,
+      LifeState.maybeSuspended => Usable.maybe,
+      LifeState.before || LifeState.closed => Usable.no,
+      LifeState.maybeOpen => Usable.maybe,
+      _ when state == PeriodState.maybe => Usable.maybe,
+      _ => Usable.ok,
+    };
+  }
+
+  /// 그날 그 칸의 주인 노선. 범위 날짜면 범위 내내 확실한(yes) 행의 노선이고, 없으면 null이다.
+  /// [lineId]를 주면 그 노선의 사슬 행만 본다(같은 칸을 따로 가진 다른 노선은 보지 않음).
+  String? ownerOn(String edge, DateSpan day, {String? lineId}) => ownerRowOn(edge, day, lineId: lineId)?.lineId;
+
+  /// [ownerOn]의 행.
+  NetAttr? ownerRowOn(String edge, DateSpan day, {String? lineId}) {
+    final lineages = lineId == null ? null : {for (final attr in attrsOf(edge, lineId)) attr.lineageId};
+    for (final attr in attrsOfEdge(edge)) {
+      if (lineages != null && !lineages.contains(attr.lineageId)) continue;
+      if (stateOfPeriod(day, attr.period) == PeriodState.yes) return attr;
+    }
+    return null;
+  }
+
+  /// [route]가 그날 [node]를 지나기만 한다: 그날 기간이 가능한 정차 행(`is_stop`)이 하나도 없다.
+  /// 날짜를 모르면 정차 행이 아예 없을 때다. 분기점·옛 선형 이음처럼 앉은 채 지나는 자리다 (v1.0.5 그날 설계 §2.2).
+  bool passesOn(String route, String node, DateSpan? day) => !stops(route).any(
+      (stop) => stop.node == node && stop.isStop && (day == null || stateOfPeriod(day, stop.period).possible));
+
+  /// [route]가 그날 [node]에 정차 행이 있는데 서지 않는다(정차 공백 등). 그 자리에서는 갈아타지 않는다.
+  bool idleOn(String route, String node, DateSpan? day) => !stopsOn(route, node, day) && !passesOn(route, node, day);
 
   /// 구간 수명에서 나온 날짜들. 이설의 선택지를 만들 때 쓴다.
   Iterable<String> lifeDates(String routeId) sync* {

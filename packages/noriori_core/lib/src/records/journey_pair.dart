@@ -1,4 +1,7 @@
+import '../ids.dart';
 import '../network/journey_finder.dart';
+import '../network/network.dart';
+import '../network/ride_interpreter.dart';
 import 'record.dart';
 
 /// 한 번에 기록에서 기록 하나가 될 구간 묶음 (DESIGN §6.1, v1.0.5 설계 §12.2).
@@ -106,4 +109,45 @@ List<(Ride, Ride)> journeyNeighborEdits(
         ),
       ),
   ];
+}
+
+/// 경로 구간마다 이름을 고를 날. 저장 뒤 기록 목록이 쓰는 날(기록의 유효 범위 끝 `effective_hi`)과 같게 한다:
+/// 날짜가 있으면 그날(범위면 노선·정차가 끝난 날까지로 줄인 끝), 날짜 모름이면 [createdAt]의 날을 노선·정차가 끝난 날로
+/// 줄인 날이다(폐선은 마지막 영업 때 이름). 그래서 요약 이름 = 저장 뒤 목록 이름이다 (v1.0.5 그날 설계 §8.2).
+/// 구간은 기본 경계(모두 내려서 환승)로 묶은 기록 단위로 본다.
+List<String?> journeyNameDays(Network network, Journey journey, {required int createdAt}) {
+  if (journey.legs.isEmpty) return const [];
+  final date = journey.dated ? journey.day?.raw : null;
+  final interpreter = RideInterpreter(network);
+  final out = <String?>[];
+  for (final part in journeyParts(journey.legs, List.filled(journey.legs.length - 1, true))) {
+    final ride = Ride(
+      rideId: const RideId('journey'),
+      datasetVersion: '',
+      createdAt: createdAt,
+      updatedAt: createdAt,
+      deviceId: '',
+      dateInput: date,
+      fromAlighted: part.fromAlighted,
+      toAlighted: part.toAlighted,
+      transferNodes: [for (final node in part.transferNodes) NodeId(node)],
+      legs: [
+        for (final (seq, leg) in part.legs.indexed)
+          RideLeg(
+            seq: seq,
+            lineId: LineId(leg.lineId),
+            routeId: RouteId(leg.routeId),
+            fromNode: NodeId(leg.from),
+            toNode: NodeId(leg.to),
+            lineLabel: '',
+            fromLabel: '',
+            toLabel: '',
+          ),
+      ],
+    );
+    final derived = interpreter.ride(ride);
+    final day = derived.effectiveHi ?? (journey.dated ? journey.day?.hi : null);
+    out.addAll(List.filled(part.legs.length, day));
+  }
+  return out;
 }

@@ -253,7 +253,8 @@
     "clearRecent": "검색 기록 지우기",
     "recentCleared": "검색 기록 지움",
     "removeRecent": "검색 기록에서 삭제",
-    "recentRemoved": "검색 기록에서 삭제함"
+    "recentRemoved": "검색 기록에서 삭제함",
+    "stationIdleNow": "지금 정차 없음"
   },
   "session": {
     "laps": {
@@ -857,7 +858,19 @@
     "boundaryThrough": "직통 가능",
     "boundaryPassed": "통과",
     "boundaryTransfer": "환승",
-    "boundaryLoading": "확인 중"
+    "boundaryLoading": "확인 중",
+    "seamThrough": "$date 이관 · 이후 직통",
+    "seamThroughUndated": "이관 · 이후 직통",
+    "seam": "$date 이관",
+    "seamUndated": "이관",
+    "noStopFrom": "출발역에 그날 서는 노선 없음",
+    "noStopTo": "도착역에 그날 서는 노선 없음",
+    "suspendedMiss": "$lines 그날 운휴",
+    "detour": "$lines 그날 운휴 · 우회 경로",
+    "stationIdleDay": "그날 정차 없음",
+    "stationIdlePeriod": "그 시기 정차 없음",
+    "stationIdleNow": "지금 정차 없음",
+    "linesMore": "외 $n"
   },
   "years": {
     "title": "연도별",

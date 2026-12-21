@@ -404,6 +404,7 @@ class _Translations$search$en implements Translations$search$ko {
 	@override String get recentCleared => 'History cleared';
 	@override String get removeRecent => 'Remove from history';
 	@override String get recentRemoved => 'Removed from history';
+	@override String get stationIdleNow => 'No stop now';
 }
 
 // Path: session
@@ -1055,6 +1056,18 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String get boundaryPassed => 'Passed';
 	@override String get boundaryTransfer => 'Transfer';
 	@override String get boundaryLoading => 'Checking';
+	@override String seamThrough({required Object date}) => 'Handed over ${date} · through';
+	@override String get seamThroughUndated => 'Handed over · through';
+	@override String seam({required Object date}) => 'Handed over ${date}';
+	@override String get seamUndated => 'Handed over';
+	@override String get noStopFrom => 'No line stops at origin that day';
+	@override String get noStopTo => 'No line stops at destination that day';
+	@override String suspendedMiss({required Object lines}) => '${lines} suspended that day';
+	@override String detour({required Object lines}) => '${lines} suspended · detour';
+	@override String get stationIdleDay => 'No stop that day';
+	@override String get stationIdlePeriod => 'No stop in that period';
+	@override String get stationIdleNow => 'No stop now';
+	@override String linesMore({required Object n}) => '+${n}';
 }
 
 // Path: years
@@ -1788,6 +1801,7 @@ extension on TranslationsEn {
 			'search.recentCleared' => 'History cleared',
 			'search.removeRecent' => 'Remove from history',
 			'search.recentRemoved' => 'Removed from history',
+			'search.stationIdleNow' => 'No stop now',
 			'session.laps' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} lap', other: '${n} laps', ), 
 			'session.lapLess' => 'Remove a lap',
 			'session.lapMore' => 'Add a lap',
@@ -2087,9 +2101,9 @@ extension on TranslationsEn {
 			'sources.stationDatabase.name' => 'station_database',
 			'sources.stationDatabase.use' => 'Station list and coordinates',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
-			'sources.wikipedia.name' => 'Japanese Wikipedia',
 			_ => null,
 		} ?? switch (path) {
+			'sources.wikipedia.name' => 'Japanese Wikipedia',
 			'sources.wikipedia.use' => 'Line diagrams, connections, closure history, Japanese readings',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
@@ -2272,6 +2286,18 @@ extension on TranslationsEn {
 			'journey.boundaryPassed' => 'Passed',
 			'journey.boundaryTransfer' => 'Transfer',
 			'journey.boundaryLoading' => 'Checking',
+			'journey.seamThrough' => ({required Object date}) => 'Handed over ${date} · through',
+			'journey.seamThroughUndated' => 'Handed over · through',
+			'journey.seam' => ({required Object date}) => 'Handed over ${date}',
+			'journey.seamUndated' => 'Handed over',
+			'journey.noStopFrom' => 'No line stops at origin that day',
+			'journey.noStopTo' => 'No line stops at destination that day',
+			'journey.suspendedMiss' => ({required Object lines}) => '${lines} suspended that day',
+			'journey.detour' => ({required Object lines}) => '${lines} suspended · detour',
+			'journey.stationIdleDay' => 'No stop that day',
+			'journey.stationIdlePeriod' => 'No stop in that period',
+			'journey.stationIdleNow' => 'No stop now',
+			'journey.linesMore' => ({required Object n}) => '+${n}',
 			'years.title' => 'By year',
 			'years.activity' => 'Activity',
 			'years.distance' => 'Distance',

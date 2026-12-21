@@ -112,6 +112,21 @@ void main() {
       expect([call.toggle, call.through, call.defaultAlighted], [true, true, true]);
     });
 
+    test('이음매(이관 지점): 토글이면 처음 꺼짐, 환승 고정이면 그대로 켜짐, 이음매는 판정에 실린다 (그날 설계 §3.4)', () {
+      const seam = SeamInfo('1997-10-01');
+      final through = judgeBoundary(_network(), _leg('l1', 'r1', 'a', 'x'), _leg('l2', 'r2', 'x', 'r'),
+          linksA: [_link(1, 'continue', 'l2', side: 'down', next: 'q')], linksB: const [], day: day, seam: seam);
+      expect([through.toggle, through.through, through.defaultAlighted], [true, true, false]);
+      expect(through.seam, seam);
+      expect(through, isNot(through.withSeam(null)), reason: '이음매도 같음에 든다');
+      final early = judgeBoundaryEarly(_network(), _leg('l1', 'r1', 'a', 'x'), _leg('l2', 'r2', 'x', 'r'), day: day, seam: seam);
+      expect(early?.seam, early == null ? null : seam);
+      // 환승 고정(X)·통과(P)는 이음매가 있어도 자동이다
+      expect(const BoundaryCall(BoundaryKind.cut, seam: seam).defaultAlighted, isTrue);
+      expect(const BoundaryCall(BoundaryKind.passed, seam: seam).defaultAlighted, isFalse);
+      expect(SeamInfo.of('2015-03-14', '2015-03-14'), const SeamInfo('2015-03-14'));
+    });
+
     test('R: 연결은 있으나 반대쪽에서 들어오면 방향 전환', () {
       // c→x는 순번이 작아지는 쪽(분기 자리 up)이다. 연결은 down 쪽이다
       final call = judge(_network(), _leg('l1', 'r1', 'c', 'x'), _leg('l2', 'r2', 'x', 'r'),

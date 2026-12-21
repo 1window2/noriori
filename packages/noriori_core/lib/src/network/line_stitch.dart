@@ -3,6 +3,7 @@ import '../date/period.dart';
 import '../limits.dart';
 import 'display_lines.dart';
 import 'display_rules.dart';
+import 'leg_line.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'selector.dart';
@@ -149,7 +150,7 @@ final class LineStitcher {
         for (final m in network.data.members)
           if (m.memberOf == lineId)
             for (final r in network.routesOfLine(m.lineId))
-              if (m.fromNode == null || _seqs(network, r, m) != null) r,
+              if (m.fromNode == null || memberSpanOn(network, r, m) != null) r,
         ...earlierBypasses(network, lineId),
       }.toList();
 
@@ -199,9 +200,9 @@ final class LineStitcher {
     for (final m in network.data.members) {
       if (m.memberOf != lineId || m.fromNode == null || !m.on(date.lo)) continue;
       // 이 노선 계통이 그 구간을 이미 지나면 조각이 아니다(徳島線 佃–阿波池田 자기 칸, 有楽町線 小竹向原–池袋 나란한 선로)
-      if (network.routesOfLine(lineId).any((r) => _seqs(network, r, m) != null)) continue;
+      if (network.routesOfLine(lineId).any((r) => memberSpanOn(network, r, m) != null)) continue;
       for (final r in network.routesOfLine(m.lineId)) {
-        final at = _seqs(network, r, m);
+        final at = memberSpanOn(network, r, m);
         if (at == null) continue;
         final p = LinePiece(from: at.$1, to: at.$2, until: m.until);
         final had = out[r];
@@ -209,16 +210,6 @@ final class LineStitcher {
       }
     }
     return out;
-  }
-
-  static (int, int)? _seqs(Network network, String route, NetMember m) {
-    int? a, b;
-    for (final stop in network.stops(route)) {
-      if (stop.node == m.fromNode) a ??= stop.seq;
-      if (stop.node == m.toNode) b = stop.seq;
-    }
-    if (a == null || b == null) return null;
-    return a <= b ? (a, b) : (b, a);
   }
 }
 

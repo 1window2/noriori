@@ -12,6 +12,7 @@ import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/edit_route_rules.dart';
+import '../controller/journey_controller.dart' show rideLegLabelsProvider;
 import '../controller/line_search_controller.dart' show SearchRow;
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
@@ -371,20 +372,11 @@ class _FormState extends ConsumerState<_Form> {
 
   /// 구간 이름을 [date]의 이름으로 다시 적는다. 선택기에서 고른 뒤 탑승일을 또 바꿨을 때만 쓴다.
   Future<List<RideLeg>> _relabel(List<RideLeg> legs, String? date) async {
-    final network = ref.read(networkProvider);
-    final day = network.rideDayOf(date);
-    final book = ref.read(nameBookOnProvider(day));
-    final names = await ref.read(nodeNamesOnProvider)(
-      [for (final leg in legs) ...[leg.fromNode.value, leg.toNode.value]],
-      date: day,
-    );
+    // 구간마다 그날 펼친 노선의 이름과 그날 역 이름이다 (그날 설계 §4.4)
+    final labels = await ref.read(rideLegLabelsProvider)(legs, date);
     return [
-      for (final leg in legs)
-        leg.labeled(
-          lineLabel: book.lines[leg.lineId.value] ?? leg.lineLabel,
-          fromLabel: names[leg.fromNode.value] ?? leg.fromLabel,
-          toLabel: names[leg.toNode.value] ?? leg.toLabel,
-        ),
+      for (final (i, leg) in legs.indexed)
+        leg.labeled(lineLabel: labels[i].line, fromLabel: labels[i].from, toLabel: labels[i].to),
     ];
   }
 

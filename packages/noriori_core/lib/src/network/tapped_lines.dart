@@ -1,6 +1,7 @@
 import '../date/date_span.dart';
 import '../date/period.dart';
 import 'network.dart';
+import 'station_lines.dart';
 
 /// 지도에서 누른 자리의 노선이 그 자리에서 어떤 상태인가 (DESIGN §7.4).
 enum TappedLineKind {
@@ -81,7 +82,8 @@ List<TappedLine> tappedLines(Network network, Iterable<int> tiles, {required Str
 /// 환승역의 승강장 노드나 통합 노드를 눌렀을 때 띄울 노선 (DESIGN §7.5).
 ///
 /// [nodes]에 정차하는 노선을 모으고, [only]를 주면 그 노선만 남긴다(노선별로 나뉜 승강장).
-/// 갈래와 순서는 [tappedLines]와 같고, 판정은 그 역에 닿는 선로로 한다.
+/// 갈래는 그 역의 오늘 상태([stationLinesOn])다: 서는 노선·운휴는 현행, 노선은 영업하나 이 역에 안 서면 일부 폐지,
+/// 노선이 영업하지 않으면 폐선이다 (v1.0.5 그날 설계 §5.3). 차례는 갈래 다음 노선 표 차례다.
 List<TappedLine> stationLines(
   Network network,
   Iterable<String> nodes, {
@@ -95,12 +97,24 @@ List<TappedLine> stationLines(
         if (network.routes[route] case final r?) r.lineId,
   };
   final wanted = only.isEmpty ? served : served.intersection(only);
-  final tiles = [
-    for (final edge in network.edges.values)
-      if (at.contains(edge.from) || at.contains(edge.to)) edge.n,
-  ];
-  return [
-    for (final row in tappedLines(network, tiles, today: today))
-      if (wanted.contains(row.lineId)) row,
-  ];
+  final day = DateSpan.parse(today);
+  final best = <String, TappedLineKind>{};
+  for (final group in {for (final node in at) network.data.nodeGroups[node] ?? node}) {
+    final node = at.firstWhere((n) => (network.data.nodeGroups[n] ?? n) == group);
+    for (final line in stationLinesOn(network, node, day)) {
+      if (!wanted.contains(line.lineId)) continue;
+      final kind = switch (line.kind) {
+        StationLineKind.stops || StationLineKind.suspended => TappedLineKind.current,
+        StationLineKind.notHere => TappedLineKind.partlyClosed,
+        StationLineKind.closed => TappedLineKind.closed,
+      };
+      final held = best[line.lineId];
+      if (held == null || kind.index < held.index) best[line.lineId] = kind;
+    }
+  }
+  return [for (final MapEntry(:key, :value) in best.entries) TappedLine(lineId: key, kind: value)]
+    ..sort((a, b) {
+      final kind = a.kind.index.compareTo(b.kind.index);
+      return kind != 0 ? kind : network.lineRankOf(a.lineId).compareTo(network.lineRankOf(b.lineId));
+    });
 }

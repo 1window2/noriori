@@ -1,11 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_store/noriori_store.dart';
 
 import '../../../app/session_providers.dart';
 
-/// 고른 두 역의 경로. 날짜가 바뀌면 다시 찾는다.
+/// 고른 두 역의 경로. 날짜가 바뀌면 다시 찾는다. 길이 없으면 까닭([JourneyMiss])이다.
 final journeyProvider = Provider.autoDispose
-    .family<Journey?, ({String from, String to, String? date})>((ref, pick) => findJourney(
+    .family<JourneyResult, ({String from, String to, String? date})>((ref, pick) => planJourney(
           ref.watch(networkProvider),
           pick.from,
           pick.to,
@@ -13,10 +14,23 @@ final journeyProvider = Provider.autoDispose
           today: ref.watch(todayProvider),
         ));
 
-/// 구간 양 끝 역의 이름.
-final legNamesProvider = FutureProvider.autoDispose.family<Map<String, String>, (String, String)>(
-  (ref, pair) => ref.watch(packReaderProvider).nodeNames([pair.$1, pair.$2]),
-);
+/// 경로 구간마다의 그날 이름표(노선·두 끝 역). 요약 줄·경계 줄·여정 제목·저장 이름표가 같은 값을 쓴다 (v1.0.5 그날 설계 §4.4).
+/// 이름을 고르는 날은 저장 뒤 기록 목록과 같은 날([journeyNameDays])이라 요약 이름이 저장 뒤 목록 이름과 같다.
+final legLabelsProvider =
+    FutureProvider.autoDispose.family<List<({String line, String from, String to})>, Journey>((ref, journey) {
+  final network = ref.watch(networkProvider);
+  final resolver = RouteResolver(network);
+  final day = journey.dated ? journey.day : null;
+  final days = journeyNameDays(network, journey, createdAt: ref.read(nowProvider)());
+  final asks = [
+    for (final (i, leg) in journey.legs.indexed)
+      () {
+        final line = legLineOf(network, resolver.record(leg.routeId, leg.from, leg.to, date: day), leg.routeId, day);
+        return LegAsk(id: line.id, shown: line.shown, routeId: leg.routeId, from: leg.from, to: leg.to, day: days[i]);
+      }(),
+  ];
+  return ref.watch(packReaderProvider).legLabels(asks);
+});
 
 /// 경계 앞뒤 두 계통의 선로 연결(route_link). 날짜 모름 경로([Journey.day]가 null)는 승계 표 연결까지 읽는다 (v1.0.5 설계 §3.2).
 final boundaryLinksProvider = FutureProvider.autoDispose
@@ -37,13 +51,16 @@ final boundaryCallProvider = Provider.autoDispose.family<BoundaryState, ({Journe
   final b = key.journey.legs[key.index + 1];
   final day = key.journey.day;
   final dated = key.journey.dated;
-  final early = judgeBoundaryEarly(network, a, b, day: day, dated: dated);
+  final seam = key.journey.seamAt(key.index);
+  final early = judgeBoundaryEarly(network, a, b, day: day, dated: dated, seam: seam);
   if (early != null) return (call: early, loading: false);
   final links = ref.watch(boundaryLinksProvider((a: a.routeId, b: b.routeId, carry: day == null)));
   return switch (links) {
     AsyncData(value: (final linksA, final linksB)) =>
-      (call: judgeBoundary(network, a, b, linksA: linksA, linksB: linksB, day: day, dated: dated), loading: false),
-    AsyncError() => (call: const BoundaryCall(BoundaryKind.unknown), loading: false),
+      (call: judgeBoundary(network, a, b, linksA: linksA, linksB: linksB, day: day, dated: dated, seam: seam),
+        loading: false
+      ),
+    AsyncError() => (call: BoundaryCall(BoundaryKind.unknown, seam: seam), loading: false),
     _ => (call: null, loading: true),
   };
 });
@@ -64,15 +81,13 @@ final class JourneyCommands {
   Future<Change?> save(Journey journey, {required String title, required String? date, required List<bool> alight}) async {
     final session = _ref.read(sessionProvider);
     final network = _ref.read(networkProvider);
-    final book = _ref.read(nameBookProvider);
-    final names = await _ref.read(packReaderProvider).nodeNames({
-      for (final leg in journey.legs) ...[leg.from, leg.to],
-    });
+    final labels = await _ref.read(legLabelsProvider(journey).future);
     final device = await _ref.read(deviceIdProvider.future);
     final now = _ref.read(nowProvider)();
     final resolver = RouteResolver(network);
     final day = date == null ? null : DateSpan.parse(date);
     String id() => newUuid(now);
+    final labelOf = {for (final (i, leg) in journey.legs.indexed) leg: labels[i]};
     RideLeg legOf(int seq, JourneyLeg leg) => RideLeg(
           seq: seq,
           lineId: LineId(leg.lineId),
@@ -80,9 +95,9 @@ final class JourneyCommands {
           fromNode: NodeId(leg.from),
           toNode: NodeId(leg.to),
           direction: network.routes[leg.routeId]!.closed ? resolver.record(leg.routeId, leg.from, leg.to, date: day).direction : null,
-          lineLabel: book.lines[leg.lineId] ?? leg.lineId,
-          fromLabel: names[leg.from] ?? leg.from,
-          toLabel: names[leg.to] ?? leg.to,
+          lineLabel: labelOf[leg]!.line,
+          fromLabel: labelOf[leg]!.from,
+          toLabel: labelOf[leg]!.to,
         );
     final trip = Trip(tripId: TripId(id()), title: title, createdAt: now, updatedAt: now, deviceId: device);
     final made = [
@@ -111,3 +126,22 @@ final class JourneyCommands {
   Future<void> undo(Change change) =>
       _ref.read(sessionProvider).records.apply(change.undo(now: _ref.read(nowProvider)()));
 }
+
+/// 기록 구간을 그 탑승일 이름표로 다시 붙이는 함수. 구간마다 그날 펼친 노선(이관 뒤면 그날 주인, 구간 한정 소속이면 그 소속)의
+/// 이름과 그날 역 이름이다. 기록 수정이 날짜를 바꿨을 때 쓴다 (그날 설계 §4.4).
+final rideLegLabelsProvider =
+    Provider<Future<List<({String line, String from, String to})>> Function(List<RideLeg> legs, String? date)>((ref) {
+  final network = ref.watch(networkProvider);
+  final reader = ref.watch(packReaderProvider);
+  return (legs, date) {
+    final span = date == null ? null : network.rideDate(DateSpan.parse(date));
+    final expansions = RideInterpreter(network).expansions(Ride.draft(legs: legs, dateInput: date));
+    return reader.legLabels([
+      for (final (i, leg) in legs.indexed)
+        () {
+          final line = legLineOf(network, expansions[i], leg.routeId.value, span);
+          return LegAsk(id: line.id, shown: line.shown, routeId: leg.routeId.value, from: leg.fromNode.value, to: leg.toNode.value);
+        }(),
+    ], day: network.rideDayOf(date));
+  };
+});

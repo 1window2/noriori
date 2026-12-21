@@ -57,7 +57,10 @@ final class BackupContents {
 typedef BackupStep = Map<String, Object?> Function(Map<String, Object?> tables);
 
 /// 스키마를 올릴 때 마이그레이션과 함께 추가한다. 나간 파일은 고칠 수 없다.
-const Map<int, BackupStep> backupSteps = {1: _withoutPhoto, 2: _withVisitTone, 3: _withJourney};
+const Map<int, BackupStep> backupSteps = {1: _withoutPhoto, 2: _withVisitTone, 3: _withJourney, 4: _withShownLineCache};
+
+/// 4 → 5. 해석 캐시에 화면 노선 칸이 생겼다. 백업에는 캐시가 없어 파일의 꼴은 그대로다.
+Map<String, Object?> _withShownLineCache(Map<String, Object?> tables) => tables;
 
 /// 1 → 2. 쓰지 않던 `photo` 표를 뺀다. 외래 키는 파일의 꼴을 바꾸지 않는다: 구간은 기록 안에 들어 있고,
 /// 없는 여정을 가리키는 기록은 저장이 지금 DB를 보고 묶음을 푼다(파일만 보고는 알 수 없다).

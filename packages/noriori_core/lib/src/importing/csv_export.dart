@@ -6,6 +6,7 @@ import '../date/date_span.dart';
 import '../date/period.dart';
 import '../ids.dart';
 import '../name/name_lookup.dart';
+import '../network/leg_line.dart';
 import '../network/network.dart';
 import '../network/network_data.dart';
 import '../network/route_resolver.dart';
@@ -191,6 +192,8 @@ final class CsvExporter {
   }
 
   String? _nameOf(String lineId, String routeId, String from, String to) {
+    // 계통의 노선이 아닌 조각(이관 뒤 옛 계통 위의 새 노선 구간)은 계통 이름(江差線)이 아니라 그 노선 이름이다 (그날 설계 §4.4)
+    if (network.routes[routeId] case final route? when route.lineId != lineId) return names.lines[lineId];
     for (final name in names.routeNames[routeId] ?? const <String>[]) {
       final span = _span(name, routeId);
       if (span == null) return name;
@@ -407,7 +410,17 @@ final class CsvExporter {
         out.write(
           _line([
             _text(cells?.company ?? names.operators[company] ?? company),
-            _text(cells?.line ?? _lineName(leg.lineId.value, leg.routeId.value, leg.fromNode.value, leg.toNode.value, label: leg.lineLabel)),
+            // 읽는 칸은 펼침의 그날 화면 노선이다(이관 뒤 1.0.4 꼴 입력 江差線 → 道南いさりび). ID 칸은 입력 그대로다
+            _text(cells?.line ??
+                _lineName(
+                  expansion.legs.isEmpty
+                      ? leg.lineId.value
+                      : legLineOf(network, expansion, leg.routeId.value, network.rideDate(expansion.date)).shown,
+                  leg.routeId.value,
+                  leg.fromNode.value,
+                  leg.toNode.value,
+                  label: leg.lineLabel,
+                )),
             _text(cells?.from ?? _station(leg.routeId.value, leg.fromNode.value, leg.fromLabel)),
             _text(cells?.to ?? _station(leg.routeId.value, leg.toNode.value, leg.toLabel)),
             _km(cells?.meters ?? expansion.meters ?? 0),

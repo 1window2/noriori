@@ -17,6 +17,7 @@ final class SearchRow {
     this.serviceId,
     this.kind,
     this.id,
+    this.dim = false,
   });
 
   final String title;
@@ -35,6 +36,9 @@ final class SearchRow {
   /// 시험이 손으로 만든 줄은 비어 있을 수 있다([RecentSearchKey.of]가 나머지 칸에서 고른다)
   final String? kind;
   final String? id;
+
+  /// 지금 이 역에 서지 않는 노선(폐역·폐선)의 역 줄. 흐리게 아래에 두고, 누르면 날짜 모름으로 연다 (v1.0.5 그날 설계 §5.3).
+  final bool dim;
 }
 
 /// 찾기 결과를 줄로 바꿀 때 쓰는 것들. 찾기와 최근 검색이 같은 규칙으로 줄을 만든다.
@@ -201,21 +205,36 @@ Future<List<SearchRow>> searchRowsFor(
           ));
         }
       case 'node':
+        // 노선마다 한 줄이다. 차례는 검색어 직접 맞음 → 오늘 상태(서는 노선·운휴 → 지금 안 섬 → 폐선) → 노선 표 차례다
+        final kinds = {for (final line in stationLinesOn(network, hit.id, today)) line.lineId: line};
+        int rankOf((String, String, String) line) => kinds[line.$1]?.kind.index ?? StationLineKind.values.length;
         final lines = [
           for (final (lineId, routeId) in stationLines[hit.id] ?? const <(String, String)>[])
             (lineId, routeId, stationTitle[(hit.id, lineId)] ?? hit.id),
-        ];
+        ]..sort((a, b) {
+            final kind = rankOf(a).compareTo(rankOf(b));
+            return kind != 0 ? kind : network.lineRankOf(a.$1).compareTo(network.lineRankOf(b.$1));
+          });
         // 그 노선의 역 이름이 검색어에 맞는 줄이 먼저다(浜町アーケード로 찾으면 다른 언어 UI에서도 螢茶屋支線 줄이 本線 줄 위)
         final direct = [for (final line in lines) if (hit.matchedLines.contains(line.$1) || (matcher?.matches(line.$3) ?? false)) line];
         for (final (lineId, routeId, title) in [...direct, for (final line in lines) if (!direct.contains(line)) line]) {
+          final state = kinds[lineId];
+          final note = switch (state?.kind) {
+            StationLineKind.suspended => state!.offSeason ? t.session.state.offSeason : t.session.state.suspended,
+            StationLineKind.notHere => t.search.stationIdleNow,
+            StationLineKind.closed => t.mapSheet.closed,
+            _ => null,
+          };
+          final name = book.lines[lineId] ?? lineId;
           rows.add(SearchRow(
             title: title,
-            subtitle: _withReason(book.lines[lineId] ?? lineId, hit, title, matcher),
+            subtitle: _withReason(note == null ? name : '$name · $note', hit, title, matcher),
             lineId: lineId,
             routeId: routeId,
             fromNode: hit.id,
             kind: hit.kind,
             id: hit.id,
+            dim: state?.kind == StationLineKind.notHere || state?.kind == StationLineKind.closed,
           ));
         }
     }

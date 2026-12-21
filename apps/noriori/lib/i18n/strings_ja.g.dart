@@ -398,6 +398,7 @@ class _Translations$search$ja implements Translations$search$ko {
 	@override String get recentCleared => '履歴を消去済み';
 	@override String get removeRecent => '履歴から削除';
 	@override String get recentRemoved => '履歴から削除済み';
+	@override String get stationIdleNow => '現在停車なし';
 }
 
 // Path: session
@@ -1021,6 +1022,18 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String get boundaryPassed => '通過';
 	@override String get boundaryTransfer => '乗り換え';
 	@override String get boundaryLoading => '確認中';
+	@override String seamThrough({required Object date}) => '${date} 移管・以降直通';
+	@override String get seamThroughUndated => '移管・以降直通';
+	@override String seam({required Object date}) => '${date} 移管';
+	@override String get seamUndated => '移管';
+	@override String get noStopFrom => '出発駅に当日停車する路線なし';
+	@override String get noStopTo => '到着駅に当日停車する路線なし';
+	@override String suspendedMiss({required Object lines}) => '${lines} 当日運休';
+	@override String detour({required Object lines}) => '${lines} 当日運休・迂回経路';
+	@override String get stationIdleDay => '当日停車なし';
+	@override String get stationIdlePeriod => '当時停車なし';
+	@override String get stationIdleNow => '現在停車なし';
+	@override String linesMore({required Object n}) => '他${n}';
 }
 
 // Path: years
@@ -1751,6 +1764,7 @@ extension on TranslationsJa {
 			'search.recentCleared' => '履歴を消去済み',
 			'search.removeRecent' => '履歴から削除',
 			'search.recentRemoved' => '履歴から削除済み',
+			'search.stationIdleNow' => '現在停車なし',
 			'session.laps' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}周', ), 
 			'session.lapLess' => '1周減らす',
 			'session.lapMore' => '1周増やす',
@@ -2050,9 +2064,9 @@ extension on TranslationsJa {
 			'sources.stationDatabase.name' => 'station_database',
 			'sources.stationDatabase.use' => '駅一覧と座標',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
-			'sources.wikipedia.name' => '日本語版ウィキペディア',
 			_ => null,
 		} ?? switch (path) {
+			'sources.wikipedia.name' => '日本語版ウィキペディア',
 			'sources.wikipedia.use' => '路線図、接続、廃線履歴、読み',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
@@ -2235,6 +2249,18 @@ extension on TranslationsJa {
 			'journey.boundaryPassed' => '通過',
 			'journey.boundaryTransfer' => '乗り換え',
 			'journey.boundaryLoading' => '確認中',
+			'journey.seamThrough' => ({required Object date}) => '${date} 移管・以降直通',
+			'journey.seamThroughUndated' => '移管・以降直通',
+			'journey.seam' => ({required Object date}) => '${date} 移管',
+			'journey.seamUndated' => '移管',
+			'journey.noStopFrom' => '出発駅に当日停車する路線なし',
+			'journey.noStopTo' => '到着駅に当日停車する路線なし',
+			'journey.suspendedMiss' => ({required Object lines}) => '${lines} 当日運休',
+			'journey.detour' => ({required Object lines}) => '${lines} 当日運休・迂回経路',
+			'journey.stationIdleDay' => '当日停車なし',
+			'journey.stationIdlePeriod' => '当時停車なし',
+			'journey.stationIdleNow' => '現在停車なし',
+			'journey.linesMore' => ({required Object n}) => '他${n}',
 			'years.title' => '年別',
 			'years.activity' => 'アクティビティ',
 			'years.distance' => '距離',

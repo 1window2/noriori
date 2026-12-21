@@ -161,6 +161,10 @@ class RideLegCacheTable extends Table {
   TextColumn get routeId => text()();
   IntColumn get km10 => integer()();
 
+  /// 화면 노선. 그날 구간 한정 소속(只見線 会津若松–会津坂下 1971년 전 = 会津線)이면 그 소속 노선이고, 같으면 NULL이다.
+  /// 목록 노선 이름만 쓴다. 거르기·집계는 [lineId]다 (스키마 5, v1.0.5 그날 설계 §4.2).
+  TextColumn get shownLineId => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {rideId, seq};
 }

@@ -10,7 +10,9 @@ part 'user_db.g.dart';
 /// 3(2026-12-19): 방문에 갈래 칸(`visit.tone`)을 더했다. 옛 방문은 NULL(역 전체 방문)이다.
 /// 4(2026-12-21): 기록에 한 번에 기록 묶음 칸 2개(`ride.journey_id`·`journey_seq`)를 더했다. 옛 기록은 NULL이고
 /// 세션을 연 뒤 옛 기록 채움(`planJourneyFill`)이 다시 묶는다.
-const userSchemaVersion = 4;
+/// 5(2026-12-21): 해석 캐시에 화면 노선 칸(`ride_leg_cache.shown_line_id`)을 더했다. 원본 표는 그대로이고, 올릴 때
+/// 캐시 표를 새 꼴로 다시 만든다. 이미 4를 깐 기기도 새 칸을 받으려면 버전이 올라야 한다.
+const userSchemaVersion = 5;
 
 /// 한 버전을 올리는 단계. 원본 테이블만 다룬다. 캐시는 마이그레이션하지 않고 다시 만든다.
 ///
@@ -19,7 +21,10 @@ const userSchemaVersion = 4;
 typedef SchemaStep = Future<void> Function(UserDb db, Migrator migrator);
 
 /// `from`에서 `from + 1`로 올리는 단계들.
-const Map<int, SchemaStep> schemaSteps = {1: _declareForeignKeys, 2: _addVisitTone, 3: _addJourney};
+const Map<int, SchemaStep> schemaSteps = {1: _declareForeignKeys, 2: _addVisitTone, 3: _addJourney, 4: _cacheShownLine};
+
+/// 4 → 5. 원본 표는 바꾸지 않는다. 캐시 표는 올린 뒤 늘 다시 만들어 화면 노선 칸을 받는다.
+Future<void> _cacheShownLine(UserDb db, Migrator migrator) async {}
 
 /// 3 → 4. 기록에 한 번에 기록 묶음 칸 2개와 그 인덱스를 더한다. 있는 행은 NULL(묶음 없음)로 남는다.
 /// 인덱스는 열 때 도는 문장([recordIndexesAt])과 같은 글자로 만든다. 올린 DB와 새 DB의 꼴이 같다.

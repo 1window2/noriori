@@ -30,6 +30,7 @@ Future<void> _record(
   required String lineId,
   String? routeId,
   String? fromNode,
+  bool dateUnknown = false,
 }) async {
   final router = GoRouter.of(context);
   Navigator.pop(context);
@@ -37,6 +38,7 @@ Future<void> _record(
         lineId: lineId,
         routeId: routeId,
         fromNode: fromNode,
+        dateUnknown: dateUnknown,
       );
   await router.push('/record/session?back=1');
 }
@@ -159,11 +161,11 @@ class StationSheet extends ConsumerWidget {
     ];
     final alighted = (ref.watch(alightedNodesProvider).value ?? const <String>{})
         .any((other) => network.sameStation(other, node));
-    final seen = <String>{};
-    final routes = [
-      for (final routeId in network.routesAtStation(node))
-        if (seen.add(network.routes[routeId]!.lineId)) routeId,
-    ];
+    // 노선은 오늘 상태로 줄 세운다: 서는 노선·운휴 → 지금 안 서는 노선 → 폐선. 뒤의 둘은 흐리게 적고 날짜 모름으로 연다
+    // (v1.0.5 그날 설계 §5.3)
+    final lines = stationLinesOn(network, node, DateSpan.parse(ref.watch(todayProvider)));
+    final state = context.t.session.state;
+    final closed = context.tokens.textClosed;
     return SafeArea(
       child: ListView(
         shrinkWrap: true,
@@ -173,18 +175,29 @@ class StationSheet extends ConsumerWidget {
             padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
             child: Text(name, style: text.titleLarge),
           ),
-          for (final routeId in routes)
-            ListTile(
-              title: Text(book.lines[network.routes[routeId]!.lineId] ?? routeId),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => _record(
-                context,
-                ref,
-                lineId: network.routes[routeId]!.lineId,
-                routeId: routeId,
-                fromNode: node,
-              ),
-            ),
+          for (final line in lines)
+            () {
+              final dim = line.kind == StationLineKind.notHere || line.kind == StationLineKind.closed;
+              final note = switch (line.kind) {
+                StationLineKind.stops => null,
+                StationLineKind.suspended => line.offSeason ? state.offSeason : state.suspended,
+                StationLineKind.notHere => context.t.search.stationIdleNow,
+                StationLineKind.closed => t.closed,
+              };
+              return ListTile(
+                title: Text(book.lines[line.lineId] ?? line.lineId, style: dim ? TextStyle(color: closed) : null),
+                subtitle: note == null ? null : Text(note, style: dim ? TextStyle(color: closed) : null),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => _record(
+                  context,
+                  ref,
+                  lineId: line.lineId,
+                  routeId: line.routeId,
+                  fromNode: node,
+                  dateUnknown: dim,
+                ),
+              );
+            }(),
           StationRidesTile(station: node, title: name),
           SwitchListTile(
             title: Text(t.visited),
