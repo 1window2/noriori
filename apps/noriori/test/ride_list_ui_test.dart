@@ -11,6 +11,7 @@ import 'package:noriori/app/router.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/tab_title.dart';
+import 'package:noriori/features/map/ui/map_home_screen.dart' show MapFeature;
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/controller/ride_query_controller.dart';
 import 'package:noriori/features/record/ui/journey_bracket.dart';
@@ -809,6 +810,119 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('목록 $location'), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('노선 시트·노선 고르기 카드: 역을 눌러 열면 「이 역을 지난 기록」을 달고 누르면 그 역의 기록으로 간다', (tester) async {
+      LocaleSettings.setLocaleSync(AppLocale.ko);
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      // 승강장 노드는 이름을 들고 오지 않는다. 라우터와 같은 길로 제목을 채운다
+      final rides = (await featureStation(const MapFeature.platform(['n_shibuya']), (node) async => '시부야'))!;
+      const lines = [TappedLine(lineId: 'l_jr', kind: TappedLineKind.current), TappedLine(lineId: 'l_pv', kind: TappedLineKind.current)];
+      final router = GoRouter(
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) => Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) => Column(
+                  children: [
+                    TextButton(
+                      onPressed: () => showModalBottomSheet<void>(
+                        context: context,
+                        builder: (context) => LineSheet(lineIds: const ['l_jr', 'l_pv'], station: rides.station, stationName: rides.title),
+                      ),
+                      child: const Text('시트'),
+                    ),
+                    TextButton(
+                      onPressed: () => showLinePicker(context, ref, at: const Offset(180, 200), lines: lines, station: rides.station, stationName: rides.title),
+                      child: const Text('카드'),
+                    ),
+                    TextButton(
+                      onPressed: () => showLinePicker(context, ref, at: const Offset(180, 200), lines: lines),
+                      child: const Text('선로 카드'),
+                    ),
+                    TextButton(
+                      onPressed: () => showLinePicker(context, ref, at: const Offset(180, 200), lines: lines, station: 'n_none', stationName: '없음'),
+                      child: const Text('빈 카드'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          GoRoute(path: '/rides', builder: (context, state) => Scaffold(body: Text('목록 ${state.uri}'))),
+        ],
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            networkProvider.overrideWithValue(_network),
+            nameBookProvider.overrideWithValue(const NameBook(lines: {'l_jr': '야마노테선', 'l_pv': '도요코선'}, routes: {}, operators: {})),
+            scoreTableProvider(const BasisCurrent()).overrideWithValue(const AsyncValue.loading()),
+            plannedRideIdsProvider.overrideWithValue({const RideId('c')}),
+            rideRolesAtStationProvider('n_shibuya').overrideWith(
+              (ref) => Stream.value({const RideId('a'): NodeRole.passed, const RideId('b'): NodeRole.alighted, const RideId('c'): NodeRole.alighted}),
+            ),
+            rideRolesAtStationProvider('n_none').overrideWith((ref) => Stream.value(const {})),
+          ],
+          child: TranslationProvider(child: MaterialApp.router(theme: appTheme(Brightness.light), routerConfig: router)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final location = ridesLocation(station: 'n_shibuya', title: '시부야');
+      // 탄 기록과 예정 기록을 나눠 센다. 건수는 역 기준 목록과 같은 공급자에서 온다
+      const label = '이 역을 지난 기록 · 2건 · +예정 1';
+
+      // 노선 시트: 노선 줄 아래
+      await tester.tap(find.text('시트'));
+      await tester.pumpAndSettle();
+      expect(find.text(label), findsOneWidget);
+      expect(tester.getTopLeft(find.text(label)).dy, greaterThan(tester.getTopLeft(find.text('도요코선')).dy));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(find.byType(LineSheet), findsNothing, reason: '시트를 닫고 간다');
+      expect(find.text('목록 $location'), findsOneWidget);
+      router.pop();
+      await tester.pumpAndSettle();
+
+      // 선로를 눌러 연 카드에는 없다. 카드 폭은 노선 목록이 정하고 타일이 넓히지 않는다
+      await tester.tap(find.text('선로 카드'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('이 역을 지난 기록'), findsNothing);
+      final plain = tester.getSize(find.byType(IntrinsicWidth)).width;
+      Navigator.of(tester.element(find.byType(LinePicker))).pop();
+      await tester.pumpAndSettle();
+
+      // 0건이면 타일을 그리지 않는다
+      await tester.tap(find.text('빈 카드'));
+      await tester.pumpAndSettle();
+      expect(find.byType(StationRidesTile), findsOneWidget);
+      expect(find.textContaining('이 역을 지난 기록'), findsNothing);
+      Navigator.of(tester.element(find.byType(LinePicker))).pop();
+      await tester.pumpAndSettle();
+
+      // 노선 고르기 카드: 노선 줄 아래, 조인 줄
+      await tester.tap(find.text('카드'));
+      await tester.pumpAndSettle();
+      expect(find.text(label), findsOneWidget);
+      expect(tester.getSize(find.byType(IntrinsicWidth)).width, plain);
+      expect(tester.widget<ListTile>(find.ancestor(of: find.text(label), matching: find.byType(ListTile))).dense, isTrue);
+      expect(tester.getTopLeft(find.text(label)).dy, greaterThan(tester.getTopLeft(find.text('도요코선')).dy));
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+      expect(find.byType(LinePicker), findsNothing, reason: '카드를 닫고 간다');
+      expect(find.text('목록 $location'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
+    test('지도에서 연 팝업의 역과 제목: 승강장 노드는 역 이름을 읽고, 통합 노드는 그 이름, 선로는 없다', () async {
+      Future<String?> nameOf(String node) async => {'n_shibuya': '시부야'}[node];
+      expect(await featureStation(const MapFeature.platform(['n_shibuya', 'n_other']), nameOf), (station: 'n_shibuya', title: '시부야'));
+      expect(await featureStation(const MapFeature.platform(['n_shibuya'], hub: true, name: '시부야역'), nameOf), (station: 'n_shibuya', title: '시부야역'));
+      expect(await featureStation(const MapFeature.platform(['n_x']), nameOf), (station: 'n_x', title: 'n_x'));
+      expect(await featureStation(const MapFeature.edges([1, 2]), nameOf), isNull);
     });
   });
 }

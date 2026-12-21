@@ -60,7 +60,7 @@ List<Object> transferFilter({required bool showClosed, int? year, Set<String>? s
           ],
     ];
 
-/// 「곧 탈 구간」 점선의 필터. 폐선 여부(`closed`)를 묻지 않는다: 예정 구간은 그날 다니는 선로다.
+/// 「곧 탈 구간」 흐린 실선의 필터. 폐선 여부(`closed`)를 묻지 않는다: 예정 구간은 그날 다니는 선로다.
 List<Object> plannedFilter(Set<int> edges) => edges.isEmpty ? ['==', ['get', 'n'], -1] : _matchInts('n', edges);
 
 /// 지도에 그릴 예정 구간과 그 갈래 (DESIGN §5.5).

@@ -80,6 +80,49 @@ Future<void> _guardVisit(String key, Future<void> Function() save) async {
   }
 }
 
+/// 「이 역을 지난 기록 · n건」 (DESIGN §7.5). 역 시트·노선 시트·노선 고르기 카드가 함께 쓴다.
+///
+/// [station]의 역 묶음·환승역 전체를 지난 기록을 세고, 탄 기록과 예정 기록을 나눠 적는다(「… n건 · +예정 m」, DESIGN §5.5).
+/// 0건이면 아무것도 그리지 않는다. 누르면 떠 있는 시트·카드를 닫고 그 역의 기록 목록(`/rides?station=`)으로 간다.
+class StationRidesTile extends ConsumerWidget {
+  const StationRidesTile({super.key, required this.station, required this.title, this.dense = false});
+
+  /// 노드 ID나 환승역 ID(`sh_` + 노드 ID).
+  final String station;
+
+  /// 기록 목록의 앱 바 제목(역 이름).
+  final String title;
+
+  /// 노선 고르기 카드 안이다. 줄을 조이고 위에 구분선을 그어 노선 줄과 가른다.
+  final bool dense;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final rideIds = ref.watch(rideRolesAtStationProvider(station)).value?.keys.toSet() ?? const <RideId>{};
+    if (rideIds.isEmpty) return const SizedBox.shrink();
+    final plannedIds = rideIds.intersection(ref.watch(plannedRideIdsProvider));
+    final tile = ListTile(
+      dense: dense,
+      title: Text([
+        context.t.record.stationRides(n: rideIds.length - plannedIds.length),
+        if (plannedIds.isNotEmpty) context.t.planned.plus(n: plannedIds.length),
+      ].join(' · ')),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: () {
+        final router = GoRouter.of(context);
+        Navigator.pop(context);
+        router.push(ridesLocation(station: station, title: title));
+      },
+    );
+    if (!dense) return tile;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [const Divider(height: 1), tile],
+    );
+  }
+}
+
 /// 지도에서 역을 눌렀을 때의 시트. 노선을 고르거나 방문을 남긴다.
 class StationSheet extends ConsumerWidget {
   const StationSheet({super.key, required this.node, required this.name});
@@ -116,10 +159,6 @@ class StationSheet extends ConsumerWidget {
     ];
     final alighted = (ref.watch(alightedNodesProvider).value ?? const <String>{})
         .any((other) => network.sameStation(other, node));
-    // 탄 기록과 예정 기록을 나눠 센다: 「지난 기록 n건 · +예정 m」 (DESIGN §5.5)
-    final rideIds = ref.watch(rideRolesAtStationProvider(node)).value?.keys.toSet() ?? const <RideId>{};
-    final plannedIds = rideIds.intersection(ref.watch(plannedRideIdsProvider));
-    final rides = rideIds.length;
     final seen = <String>{};
     final routes = [
       for (final routeId in network.routesAtStation(node))
@@ -146,20 +185,7 @@ class StationSheet extends ConsumerWidget {
                 fromNode: node,
               ),
             ),
-          // 이 역(역 묶음·환승역 전체)을 지난 기록이 있으면 그 목록으로 가는 줄 (DESIGN §7.5)
-          if (rides > 0)
-            ListTile(
-              title: Text([
-                context.t.record.stationRides(n: rides - plannedIds.length),
-                if (plannedIds.isNotEmpty) context.t.planned.plus(n: plannedIds.length),
-              ].join(' · ')),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () {
-                final router = GoRouter.of(context);
-                Navigator.pop(context);
-                router.push(ridesLocation(station: node, title: name));
-              },
-            ),
+          StationRidesTile(station: node, title: name),
           SwitchListTile(
             title: Text(t.visited),
             subtitle: Text(t.visitedHint),
@@ -228,12 +254,18 @@ class MarkerSheet extends ConsumerWidget {
 
 /// 지도에서 선로를 눌렀을 때의 시트. 그 구간을 지나는 노선과 완주율을 보여 준다.
 class LineSheet extends ConsumerWidget {
-  const LineSheet({super.key, required this.lineIds, this.hub});
+  const LineSheet({super.key, required this.lineIds, this.hub, this.station, this.stationName});
 
   final List<String> lineIds;
 
   /// 환승역 통합 노드를 눌러 연 시트면 그 환승역 ID. 아래에 「이 역에 가 봤음」을 단다.
   final String? hub;
+
+  /// 역(승강장 노드·통합 노드)을 눌러 연 시트면 그 노드. 노선 줄 아래에 「이 역을 지난 기록」([StationRidesTile])을 단다.
+  final String? station;
+
+  /// [station]의 역 이름. 기록 목록의 제목이다.
+  final String? stationName;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -260,6 +292,7 @@ class LineSheet extends ConsumerWidget {
               ),
               onTap: () => _record(context, ref, lineId: lineId),
             ),
+          if (station case final station?) StationRidesTile(station: station, title: stationName ?? station),
           if (hub case final hub?) HubVisitPanel(hub: hub),
         ],
       ),
@@ -275,6 +308,8 @@ Future<void> showLinePicker(
   required List<TappedLine> lines,
   String? title,
   String? hub,
+  String? station,
+  String? stationName,
 }) {
   final names = ref.read(nameBookProvider).lines;
   return showGeneralDialog<void>(
@@ -292,7 +327,17 @@ Future<void> showLinePicker(
         title: title,
         onPick: (lineId) => _record(context, ref, lineId: lineId),
         onInfo: (lineId) => _showLine(context, lineId),
-        footer: hub == null ? null : HubVisitPanel(hub: hub),
+        // 역을 눌러 연 카드면 「이 역을 지난 기록」, 환승역 통합 노드면 그 아래에 「이 역에 가 봤음」을 단다
+        footer: station == null && hub == null
+            ? null
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (station != null) StationRidesTile(station: station, title: stationName ?? station, dense: true),
+                  if (hub != null) HubVisitPanel(hub: hub),
+                ],
+              ),
       ),
     ),
   );
@@ -325,7 +370,8 @@ class LinePicker extends StatelessWidget {
   /// 환승역 통합 노드를 눌러 연 팝업의 역 이름. 맨 위 한 줄로 단다(노선 수는 목록이 보여 주므로 적지 않는다)
   final String? title;
 
-  /// 목록 아래에 다는 것. 환승역이면 「이 역에 가 봤음」([HubVisitPanel])이다.
+  /// 목록 아래에 다는 것. 역을 눌러 열었으면 「이 역을 지난 기록」([StationRidesTile]),
+  /// 환승역 통합 노드면 그 아래에 「이 역에 가 봤음」([HubVisitPanel])이다.
   /// 카드 폭은 노선 목록이 정하고 이것은 그 폭에 맞춘다.
   final Widget? footer;
 

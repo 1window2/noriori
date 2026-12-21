@@ -497,7 +497,7 @@ void main() {
     String style(AppTokens tokens) =>
         railStyle(tiles: '/x/rail.pmtiles', osmTiles: '/x/rail-osm.pmtiles', baseTiles: '/x/base.pmtiles', glyphs: '/x/glyph-{range}.pbf', tokens: tokens);
 
-    test('예정 점선 층은 미승 선 위·탄 선 아래이고 둥근 끝 [1, 2.6] 점선, 굵기는 탄 선의 약 0.75배다', () {
+    test('곧 탈 구간 층은 미승 선 위·탄 선 아래이고 dasharray 없는 둥근 끝 흐린 실선이다', () {
       for (final tokens in [AppTokens.light, AppTokens.dark]) {
         final layers = ((jsonDecode(style(tokens)) as Map<String, Object?>)['layers']! as List<Object?>).cast<Map<String, Object?>>();
         final ids = [for (final layer in layers) layer['id']! as String];
@@ -511,8 +511,9 @@ void main() {
             expect(at(id), lessThan(at(riddenJrLayer)));
             final layer = layers[at(id)];
             final paint = layer['paint']! as Map<String, Object?>;
-            expect(paint['line-dasharray'], plannedDash);
+            expect(paint.containsKey('line-dasharray'), isFalse);
             expect((layer['layout']! as Map<String, Object?>)['line-cap'], 'round');
+            expect((layer['layout']! as Map<String, Object?>)['line-join'], 'round');
             // 폐선 여부를 묻지 않는다
             expect(jsonEncode(layer['filter']), isNot(contains('closed')));
           }
@@ -520,10 +521,11 @@ void main() {
           expect(at(plannedJrLayer), lessThan(ids.indexOf('$stationLayer$suffix')));
         }
         final jr = layers.firstWhere((l) => l['id'] == plannedJrLayer)['paint']! as Map<String, Object?>;
-        expect(jr['line-color'], '#${(tokens.linePlannedJr.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}');
+        expect(jr['line-color'], '#${(tokens.mapLinePlannedJr.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}');
+        final other = layers.firstWhere((l) => l['id'] == plannedOtherLayer)['paint']! as Map<String, Object?>;
+        expect(other['line-color'], '#${(tokens.mapLinePlanned.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}');
       }
-      expect(plannedDash, [1.0, 2.6]);
-      expect(plannedWidths, [1.2, 1.8, 2.4, 3.4, 4.6]);
+      expect(plannedWidths, [1.6, 2.0, 2.4, 3.4, 4.6]);
       expect(plannedFilter(const {}), ['==', ['get', 'n'], -1]);
       expect(jsonEncode(plannedFilter({12, 3})), contains('"3","12"'));
     });

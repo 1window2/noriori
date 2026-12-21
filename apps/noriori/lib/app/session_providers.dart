@@ -165,12 +165,12 @@ final riddenEdgeLinesProvider = StreamProvider<Map<int, Set<String>>>(
   (ref) => ref.watch(recordQueriesProvider).watchRiddenEdgeLines(today: ref.watch(todayProvider)),
 );
 
-/// 예정 기록이 지날 구간. 지도의 점선이 쓴다. 탄 구간과 겹치는 것은 지도가 뺀다(탄 것이 이긴다).
+/// 예정 기록이 지날 구간. 지도의 곧 탈 선(흐린 실선)이 쓴다. 탄 구간과 겹치는 것은 지도가 뺀다(탄 것이 이긴다).
 final plannedEdgesProvider = StreamProvider<Set<int>>(
   (ref) => ref.watch(recordQueriesProvider).watchPlannedEdges(today: ref.watch(todayProvider)),
 );
 
-/// 예정 구간마다 그 구간을 지날 기록의 노선. 점선의 JR·JR 외 색을 가린다.
+/// 예정 구간마다 그 구간을 지날 기록의 노선. 곧 탈 선의 JR·JR 외 색을 가린다.
 final plannedEdgeLinesProvider = StreamProvider<Map<int, Set<String>>>(
   (ref) => ref.watch(recordQueriesProvider).watchPlannedEdgeLines(today: ref.watch(todayProvider)),
 );

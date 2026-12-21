@@ -329,7 +329,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final year = _year;
     // 옛 철도망을 보는 중이면 폐선을 끈 설정보다 그해의 모습이 먼저다
     final showClosed = year != null || ref.read(displayOptionsProvider).showClosed;
-    // 「곧 탈 구간」 점선: 탄 구간이 이긴다. 해 보기·승차만 보기에서는 그리지 않고 단독 보기는 그 노선만이다 (DESIGN §5.5)
+    // 「곧 탈 구간」 흐린 실선: 탄 구간이 이긴다. 해 보기·승차만 보기에서는 그리지 않고 단독 보기는 그 노선만이다 (DESIGN §5.5)
     final planned = plannedPaint(
       ref.read(networkProvider),
       planned: ref.read(plannedEdgesProvider).value ?? const {},

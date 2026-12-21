@@ -38,11 +38,8 @@ List<Object> _width(List<num> widths, {double scale = 1}) => [
 const _unridden = [0.4, 0.8, 1.4, 2.2, 3.6];
 const _ridden = [1.8, 2.4, 3.2, 4.4, 6.0];
 
-/// 「곧 탈 구간」 점선. 탄 선의 약 0.75배다 (DESIGN §5.5).
-const plannedWidths = [1.2, 1.8, 2.4, 3.4, 4.6];
-
-/// 둥근 끝의 짧은 점. 둥근 끝이 이어 붙어 실선이 되지 않을 만큼 띄우고, 폐선의 각진 `[3, 2]`·도보 환승 `[1, 2]`와 다르다.
-const plannedDash = [1.0, 2.6];
+/// 「곧 탈 구간」 흐린 실선 (DESIGN §5.5). 모든 줌에서 미승 선(전국·단독 보기 중 굵은 쪽)보다 0.2 이상 굵고 탄 선보다는 가늘다.
+const plannedWidths = [1.6, 2.0, 2.4, 3.4, 4.6];
 
 /// 폐선은 현행보다 흐리지만 전국 화면에서 보일 만큼은 굵다. 켜고 끄는 차이가 보여야 한다.
 const _closedUnridden = [1.0, 1.3, 1.6, 2.2, 3.2];
@@ -246,8 +243,8 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
           'line-width': _width(_soloUnridden),
         },
       },
-      // 예정 점선. 그 밖(파랑) 위에 JR(녹색)이고 탄 선(폐선 포함)보다 아래다
-      for (final (id, color) in [(plannedOtherLayer, tokens.linePlanned), (plannedJrLayer, tokens.linePlannedJr)])
+      // 곧 탈 구간 흐린 실선. 그 밖(파랑) 위에 JR(녹색)이고 탄 선(폐선 포함)보다 아래다
+      for (final (id, color) in [(plannedOtherLayer, tokens.mapLinePlanned), (plannedJrLayer, tokens.mapLinePlannedJr)])
         {
           'id': '$id$suffix',
           'type': 'line',
@@ -258,7 +255,6 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
           'paint': {
             'line-color': _hex(color),
             'line-width': _width(plannedWidths),
-            'line-dasharray': plannedDash,
           },
         },
       {

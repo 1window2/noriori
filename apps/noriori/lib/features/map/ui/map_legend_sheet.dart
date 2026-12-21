@@ -130,7 +130,7 @@ class MapLegend extends StatelessWidget {
   final bool heat;
   final int? year;
 
-  /// 예정 기록(「곧 탈 구간」)이 있다. 있을 때만 그 점선 줄을 단다 (DESIGN §5.5)
+  /// 예정 기록(「곧 탈 구간」)이 있다. 있을 때만 그 흐린 실선 줄을 단다 (DESIGN §5.5)
   final bool planned;
 
   @override
@@ -154,7 +154,7 @@ class MapLegend extends StatelessWidget {
                 if (planned)
                   _Row(
                     label: context.t.planned.legend,
-                    swatch: _PlannedSwatch(left: tokens.linePlannedJr, right: tokens.linePlanned, width: plannedWidths[2].toDouble()),
+                    swatch: _PlannedSwatch(left: tokens.mapLinePlannedJr, right: tokens.mapLinePlanned, width: plannedWidths[2].toDouble()),
                   ),
                 _Row(label: t.legendUnridden, swatch: _LineSwatch(color: tokens.lineUnridden, width: 1.4)),
               ],
@@ -311,7 +311,7 @@ class _LineSwatch extends CustomPainter {
   bool shouldRepaint(_LineSwatch old) => old.color != color || old.width != width || old.dash != dash || old.round != round;
 }
 
-/// 「곧 탈 구간」 견본. 지도와 같은 둥근 끝 점선이고 앞 반은 JR(녹색), 뒤 반은 그 밖(파랑)이다.
+/// 「곧 탈 구간」 견본. 지도와 같은 둥근 끝 흐린 실선이고 앞 반은 JR(녹색), 뒤 반은 그 밖(파랑)이다.
 class _PlannedSwatch extends CustomPainter {
   const _PlannedSwatch({required this.left, required this.right, required this.width});
 
@@ -323,14 +323,18 @@ class _PlannedSwatch extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final y = size.height / 2;
     const inset = 6.0;
-    final on = plannedDash[0] * width, off = plannedDash[1] * width;
     final middle = size.width / 2;
-    for (var x = inset + width / 2; x < size.width - inset; x += on + off) {
+    // 한 줄을 반씩 잘라 칠한다. 가운데에서 둥근 끝이 겹치지 않는다
+    for (final (color, clip) in [(left, Rect.fromLTRB(0, 0, middle, size.height)), (right, Rect.fromLTRB(middle, 0, size.width, size.height))]) {
       final paint = Paint()
-        ..color = x < middle ? left : right
+        ..color = color
         ..strokeWidth = width
         ..strokeCap = StrokeCap.round;
-      canvas.drawLine(Offset(x, y), Offset(math.min(x + on, size.width - inset), y), paint);
+      canvas
+        ..save()
+        ..clipRect(clip)
+        ..drawLine(Offset(inset, y), Offset(size.width - inset, y), paint)
+        ..restore();
     }
   }
 

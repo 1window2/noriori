@@ -21,7 +21,7 @@ const riddenJrLayer = 'rail-ridden-jr';
 const riddenCurrentLayers = [riddenOtherLayer, riddenJrLayer];
 const riddenClosedLayer = 'rail-closed-ridden';
 
-/// 「곧 탈 구간」 점선. 미승 선 위, 탄 선 아래다: 탄 선이 덮으면 탄 것이 보인다 (DESIGN §5.5)
+/// 「곧 탈 구간」 흐린 실선. 미승 선 위, 탄 선 아래다: 탄 선이 덮으면 탄 것이 보인다 (DESIGN §5.5)
 const plannedOtherLayer = 'rail-planned-other';
 const plannedJrLayer = 'rail-planned-jr';
 

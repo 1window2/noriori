@@ -124,6 +124,16 @@ GoRouter _buildRouter(Widget map) => GoRouter(
       ],
     );
 
+/// 역(승강장 노드·통합 노드)을 눌러 연 팝업의 「이 역을 지난 기록」이 셀 역과 기록 목록 제목 (DESIGN §7.5). 선로를 눌렀으면 null이다.
+///
+/// 기록 목록은 보통 노드도 환승역 전체로 넓혀 세므로 통합 노드인지와 상관없이 첫 노드를 쓴다.
+/// 승강장 노드는 이름을 들고 오지 않아 [nameOf]로 읽고, 그것도 없으면 노드 ID다.
+Future<({String station, String title})?> featureStation(MapFeature feature, Future<String?> Function(String node) nameOf) async {
+  final station = feature.nodes.firstOrNull;
+  if (station == null) return null;
+  return (station: station, title: feature.name ?? await nameOf(station) ?? station);
+}
+
 /// 지도와 기록을 앱이 잇는다. 기능끼리는 서로를 모른다.
 class _Map extends ConsumerWidget {
   const _Map();
@@ -160,15 +170,33 @@ class _Map extends ConsumerWidget {
     final at = feature.at;
     // 환승역 통합 노드를 눌렀으면 아래에 「이 역에 가 봤음」을 단다
     final hub = feature.hub ? ref.read(hubOfNodesProvider)(feature.nodes) : null;
+    // 역(승강장 노드·통합 노드)을 눌렀으면 「이 역을 지난 기록」을 단다 (DESIGN §7.5)
+    final rides = await featureStation(feature, ref.read(stationNameProvider));
+    final (station, stationName) = (rides?.station, rides?.title);
+    if (!context.mounted) return;
     // 겹친 노선은 화면을 바꾸지 않고 누른 자리 근처에서 고른다 (DESIGN §7.4)
     if (lines.length > 1 && at != null) {
-      await showLinePicker(context, ref, at: at, lines: lines, title: feature.hub ? feature.name : null, hub: hub);
+      await showLinePicker(
+        context,
+        ref,
+        at: at,
+        lines: lines,
+        title: feature.hub ? feature.name : null,
+        hub: hub,
+        station: station,
+        stationName: stationName,
+      );
       return;
     }
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => LineSheet(lineIds: [for (final line in lines) line.lineId], hub: hub),
+      builder: (context) => LineSheet(
+        lineIds: [for (final line in lines) line.lineId],
+        hub: hub,
+        station: station,
+        stationName: stationName,
+      ),
     );
   }
 

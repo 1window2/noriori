@@ -302,7 +302,7 @@ void main() {
       }
     });
 
-    test('곧 탈 구간 점선 색: 탄 선과 같은 갈래이고 한 단계 물러선다 (ΔE·대비 불변식, DESIGN §5.5)', () {
+    test('곧 탈 구간 흐린 실선 색: 탄 선과 같은 갈래이고 한 단계 물러선다 (ΔE·대비 불변식, DESIGN §5.5·§7.1)', () {
       List<double> lab(Color c) {
         double lin(double v) => v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
         final (r, g, b) = (lin(c.r), lin(c.g), lin(c.b));
@@ -323,22 +323,53 @@ void main() {
         return (x > y ? x + 0.05 : y + 0.05) / (x > y ? y + 0.05 : x + 0.05);
       }
 
+      expect((AppTokens.light.mapLinePlannedJr, AppTokens.light.mapLinePlanned), (const Color(0xFF62B180), const Color(0xFF75A3E9)));
+      expect((AppTokens.dark.mapLinePlannedJr, AppTokens.dark.mapLinePlanned), (const Color(0xFF27784A), const Color(0xFF3E6AA4)));
+      // 지도 밖(목록·승차권·배너·날짜 대화상자)의 예정 색은 그대로다
       expect((AppTokens.light.linePlannedJr, AppTokens.light.linePlanned), (const Color(0xFF4C9C6C), const Color(0xFF6A88E0)));
       expect((AppTokens.dark.linePlannedJr, AppTokens.dark.linePlanned), (const Color(0xFF308E55), const Color(0xFF3A7AF0)));
       for (final tokens in [AppTokens.light, AppTokens.dark]) {
-        for (final (planned, ridden) in [(tokens.linePlannedJr, tokens.lineRiddenJr), (tokens.linePlanned, tokens.lineRiddenOther)]) {
-          // 땅 위에서 보이고(라이트 2.9, 다크 4.3 이상), 탄 선보다는 덜 진하다
-          expect(contrast(planned, tokens.land), greaterThanOrEqualTo(2.8));
+        for (final (planned, ridden) in [(tokens.mapLinePlannedJr, tokens.lineRiddenJr), (tokens.mapLinePlanned, tokens.lineRiddenOther)]) {
+          // 탄 선 색을 땅 쪽으로 40% 섞은 불투명 색이다(채널마다 반올림 1 이내)
+          for (final (p, r, l) in [(planned.r, ridden.r, tokens.land.r), (planned.g, ridden.g, tokens.land.g), (planned.b, ridden.b, tokens.land.b)]) {
+            expect(((p - (r * 0.6 + l * 0.4)) * 255).abs(), lessThanOrEqualTo(1));
+          }
+          expect(planned.a, 1);
+          // 땅 위에서 보이고(라이트 2.27 이상), 탄 선보다는 덜 진하다
+          expect(contrast(planned, tokens.land), greaterThanOrEqualTo(2.2));
           expect(contrast(planned, tokens.land), lessThan(contrast(ridden, tokens.land)));
-          // 탄 선과 구별된다(ΔE 20 이상). 같은 갈래라 아주 멀지는 않다
-          expect(de(planned, ridden), inInclusiveRange(18, 40));
+          // 탄 선과 구별된다. 같은 갈래라 아주 멀지는 않다
+          expect(de(planned, ridden), inInclusiveRange(25, 45));
           // 미승 선(먹)·폐선 빨강·도보 주황과 헷갈리지 않는다
-          expect(de(planned, tokens.lineUnridden), greaterThanOrEqualTo(35));
+          expect(de(planned, tokens.lineUnridden), greaterThanOrEqualTo(33));
           expect(de(planned, tokens.lineClosedRidden), greaterThanOrEqualTo(60));
           expect(de(planned, tokens.walkTransfer), greaterThanOrEqualTo(60));
         }
-        // JR 녹색과 그 밖 파랑은 점선끼리도 갈린다
-        expect(de(tokens.linePlannedJr, tokens.linePlanned), greaterThanOrEqualTo(60));
+        // JR 녹색과 그 밖 파랑은 곧 탈 선끼리도 갈린다
+        expect(de(tokens.mapLinePlannedJr, tokens.mapLinePlanned), greaterThanOrEqualTo(60));
+      }
+    });
+
+    test('곧 탈 구간 굵기: 모든 줌에서 미승 선(전국·단독 보기)보다 0.2 이상 굵고 탄 선보다 가늘다 (DESIGN §5.5)', () {
+      List<num> widths(Map<String, Object?> layer) {
+        final expr = (layer['paint']! as Map<String, Object?>)['line-width']! as List<Object?>;
+        // ['interpolate', ['linear'], ['zoom'], z4, w, z8, w, ...]
+        return [for (var i = 4; i < expr.length; i += 2) expr[i]! as num];
+      }
+
+      for (final tokens in [AppTokens.light, AppTokens.dark]) {
+        final layers = _layers(_bundled(tokens));
+        Map<String, Object?> layer(String id) => layers.firstWhere((l) => l['id'] == id);
+        final unridden = widths(layer(railLayer)), solo = widths(layer(railSoloLayer)), ridden = widths(layer(riddenJrLayer));
+        expect(widths(layer(riddenOtherLayer)), ridden);
+        for (final id in plannedLayers) {
+          final planned = widths(layer(id));
+          expect(planned, plannedWidths);
+          for (var i = 0; i < planned.length; i++) {
+            expect(planned[i], greaterThanOrEqualTo(math.max(unridden[i], solo[i]) + 0.2 - 1e-9), reason: '$id z${[4, 8, 11, 14, 17][i]}');
+            expect(planned[i], lessThan(ridden[i]), reason: '$id z${[4, 8, 11, 14, 17][i]}');
+          }
+        }
       }
     });
 
