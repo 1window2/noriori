@@ -16,6 +16,9 @@ class JourneyBracket extends StatelessWidget {
   static const left = 6.0;
   static const width = 8.0;
 
+  /// 고르는 동안 체크 상자를 이만큼 오른쪽으로 민다. 괄호 가로 표시 끝과 체크 상자 그림 사이가 보통 때 글자와의 사이(약 10dp)와 같아진다.
+  static const pickInset = 8.0;
+
   @override
   Widget build(BuildContext context) {
     if (part == BracketPart.none) return const SizedBox.shrink();

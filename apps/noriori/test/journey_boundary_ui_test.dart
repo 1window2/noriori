@@ -106,6 +106,7 @@ Future<void> _pump(
   bool withStations = true,
   Future<(List<SelectorLink>, List<SelectorLink>)> Function(({String a, String b, bool carry}) key)? links,
   bool settle = true,
+  Map<String, String> names = _names,
 }) async {
   LocaleSettings.setLocaleSync(locale);
   addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
@@ -117,7 +118,7 @@ Future<void> _pump(
       networkProvider.overrideWithValue(_network()),
       nameBookProvider.overrideWithValue(_book),
       todayProvider.overrideWithValue(today),
-      legNamesProvider.overrideWith((ref, pair) async => {pair.$1: _names[pair.$1]!, pair.$2: _names[pair.$2]!}),
+      legNamesProvider.overrideWith((ref, pair) async => {pair.$1: names[pair.$1]!, pair.$2: names[pair.$2]!}),
       boundaryLinksProvider.overrideWith((ref, key) => links?.call(key) ?? Future.value((_linksOf(key.a), _linksOf(key.b)))),
       ...overrides,
     ],
@@ -154,6 +155,14 @@ void main() {
     // 다른 노드로 갈아탄 경계는 두 역 이름을 잇는다
     expect(find.text('${_names['y1']} → ${_names['y2']}'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, t.save)).onPressed, isNotNull);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('도보 환승(다른 노드)이라도 두 노드 이름이 같으면 역 이름을 한 번만 적는다', (tester) async {
+    await _pump(tester, names: {..._names, 'y2': _names['y1']!});
+    // 경계 줄은 이름 하나, 「이름 → 같은 이름」은 없다 (구간 줄의 「앞 → 뒤」는 따로다)
+    expect(find.text(_names['y1']!), findsOneWidget);
+    expect(find.text('${_names['y1']} → ${_names['y1']}'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

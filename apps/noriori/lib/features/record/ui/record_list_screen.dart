@@ -195,9 +195,13 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
                       child: Row(
                         children: [
                           if (picking)
-                            Checkbox(
-                              value: _picked.contains(ride.rideId),
-                              onChanged: (_) => _flip(ride.rideId),
+                            // 괄호 가로 표시와 체크 상자 사이를 띄운다. 괄호가 없는 줄도 같이 밀어 줄마다 폭이 같다
+                            Padding(
+                              padding: const EdgeInsets.only(left: JourneyBracket.pickInset),
+                              child: Checkbox(
+                                value: _picked.contains(ride.rideId),
+                                onChanged: (_) => _flip(ride.rideId),
+                              ),
                             ),
                           Expanded(
                             child: RideTile(

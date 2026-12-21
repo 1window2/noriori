@@ -408,7 +408,7 @@ class LinePicker extends StatelessWidget {
                 children: [
                   if (title case final station?)
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                      padding: const EdgeInsets.fromLTRB(_PickerRow.inset, 8, _PickerRow.inset, 4),
                       child: ExcludeSemantics(
                         child: Text(station, style: text.titleSmall?.copyWith(color: tokens.text)),
                       ),
@@ -428,7 +428,14 @@ class LinePicker extends StatelessWidget {
                       onTap: () => onPick(line.lineId),
                       onInfo: () => onInfo(line.lineId),
                     ),
-                  if (footer case final footer?) _NoIntrinsicWidth(child: footer),
+                  // 아래 줄(이 역을 지난 기록·가 봤음 스위치)의 글자도 노선 줄과 같은 자리에서 시작한다. 앱 기본(24dp)이 아니라 카드 안쪽 여백이다
+                  if (footer case final footer?)
+                    _NoIntrinsicWidth(
+                      child: ListTileTheme.merge(
+                        contentPadding: const EdgeInsets.symmetric(horizontal: _PickerRow.inset),
+                        child: footer,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -669,13 +676,16 @@ class _PickerRow extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onInfo;
 
+  /// 카드 안 글자의 왼쪽 여백. 제목·노선 줄·아래 줄이 같은 자리에서 시작한다.
+  static const inset = 16.0;
+
   @override
   Widget build(BuildContext context) => InkWell(
         onTap: onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 48),
           child: Padding(
-            padding: const EdgeInsets.only(left: 16),
+            padding: const EdgeInsets.only(left: inset),
             child: Row(
               spacing: 8,
               children: [

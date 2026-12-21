@@ -621,6 +621,13 @@ void main() {
       final box = tester.getRect(find.byType(Checkbox).first);
       final bracket = tester.getRect(find.byType(JourneyBracket).first);
       expect(bracket.right, lessThanOrEqualTo(box.center.dx - 9), reason: '체크 상자의 그림(가운데 18dp)보다 왼쪽');
+      // 가로 표시 끝(괄호 칸 오른쪽)과 체크 상자 그림 사이가 붙지 않는다
+      expect(box.center.dx - 9 - bracket.right, greaterThanOrEqualTo(8));
+      // 괄호가 있는 줄과 없는 줄의 체크 상자·기록 줄 자리가 같다 (괄호는 폭을 늘리지 않는다)
+      final boxes = [for (final e in find.byType(Checkbox).evaluate()) tester.getRect(find.byWidget(e.widget)).left];
+      expect(boxes.toSet(), hasLength(1));
+      final tiles = [for (final e in find.byType(RideTile).evaluate()) tester.getRect(find.byWidget(e.widget))];
+      expect(tiles.map((r) => (r.left, r.width)).toSet(), hasLength(1));
       await tester.tap(find.byTooltip('취소'));
       await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(tester.element(find.byType(RecordListScreen)));
@@ -933,6 +940,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(label), findsOneWidget);
       expect(tester.getTopLeft(find.text(label)).dy, greaterThan(tester.getTopLeft(find.text('도요코선')).dy));
+      // 글자 왼쪽 시작이 노선 줄과 같다 (앱 기본 24dp 여백으로 더 들여 쓰지 않는다)
+      expect(tester.getTopLeft(find.text(label)).dx, tester.getTopLeft(find.text('도요코선')).dx);
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       expect(find.byType(LineSheet), findsNothing, reason: '시트를 닫고 간다');
@@ -963,6 +972,8 @@ void main() {
       expect(tester.getSize(find.byType(IntrinsicWidth)).width, plain);
       expect(tester.widget<ListTile>(find.ancestor(of: find.text(label), matching: find.byType(ListTile))).dense, isTrue);
       expect(tester.getTopLeft(find.text(label)).dy, greaterThan(tester.getTopLeft(find.text('도요코선')).dy));
+      // 글자 왼쪽 시작이 노선 줄과 같다 (앱 기본 24dp 여백으로 더 들여 쓰지 않는다)
+      expect(tester.getTopLeft(find.text(label)).dx, tester.getTopLeft(find.text('도요코선')).dx);
       await tester.tap(find.text(label));
       await tester.pumpAndSettle();
       expect(find.byType(LinePicker), findsNothing, reason: '카드를 닫고 간다');

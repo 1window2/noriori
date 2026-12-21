@@ -219,7 +219,7 @@ class _LegRow extends ConsumerWidget {
   }
 }
 
-/// 두 구간 사이의 경계 줄 (v1.0.5 설계 §3.4). 왼쪽은 역 이름(다른 노드면 「앞 역 → 뒤 역」), 오른쪽은 판정이다.
+/// 두 구간 사이의 경계 줄 (v1.0.5 설계 §3.4). 왼쪽은 역 이름(이름이 다른 두 노드면 「앞 역 → 뒤 역」), 오른쪽은 판정이다.
 /// 고를 수 있으면 「내려서 환승」 스위치(직통 근거가 있으면 「직통 가능」을 곁들임), 통과 고정은 「통과」, 환승 고정은 「환승」이다.
 /// 큰 글자·좁은 폭에서는 역 이름과 판정 글이 줄을 바꾸고 스위치는 오른쪽에 붙박는다.
 class _BoundaryRow extends ConsumerWidget {
@@ -237,7 +237,10 @@ class _BoundaryRow extends ConsumerWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final names = ref.watch(legNamesProvider((from, to))).value ?? const <String, String>{};
-    final station = from == to ? (names[from] ?? '') : '${names[from] ?? ''} → ${names[to] ?? ''}';
+    final fromName = names[from] ?? '';
+    final toName = names[to] ?? '';
+    // 다른 노드라도 이름이 같으면(같은 역의 다른 회사·다른 승강장 노드) 한 번만 적는다
+    final station = from == to || fromName == toName ? fromName : '$fromName → $toName';
     final call = state.call;
     final muted = text.bodySmall?.copyWith(color: tokens.textMuted);
     final Widget? side;
