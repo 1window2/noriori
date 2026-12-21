@@ -5,9 +5,10 @@
 An app for recording how much of Japan's railway network you have ridden. Pick the stretch you rode and it is painted on the map, with completion rates by line, operator and prefecture.
 
 - Covers every passenger line in Japan that was open on or after 1 January 1950, including lines that have since closed: JR and the former JNR, private railways, subways, trams, monorails, AGT, cable cars, and the few guideway bus, trolleybus and maglev lines run as railways. Lines and stations that closed before 1950 are shown for reference only and cannot be recorded.
-- Rides can be dated. Stations, distances, transfers and through services follow the network as it was on that day, so a ride on a line that has since closed or been renamed is recorded as it was.
+- Rides can be dated. Stations, distances, transfers and through services follow the network as it was on that day, so a ride on a line that has since closed or been renamed is recorded as it was. Transfer stations follow official operator guidance, not shared names alone.
 - Saved rides can be edited: change the departure and arrival stations, swap them with one tap, pick the through service again, or split one ride into several at any station along the route.
-- Upcoming rides can be logged up to 1 year ahead. They show as dashed lines on the map, stay out of completion rates, and count as ridden from 0:00 JST on the day of travel.
+- Upcoming rides can be logged up to 1 year ahead. They show as faded lines on the map, stay out of completion rates, and count as ridden from 0:00 JST on the day of travel.
+- A trip across several lines can be logged in one go. Each change of legal line has a switch for whether you actually changed trains there, and rides saved together are grouped in the ride list in travel order.
 - The ride list can be searched by line, station or stations passed through, filtered and sorted; deleted rides can be undone for 5 seconds and are kept for 30 days.
 - The map and line diagrams work offline. Pick a map style; JR (and the former JNR) and other operators are drawn in different colours, and neighbouring countries' land is drawn in a soft contrasting tone.
 - Records stay on your device and are backed up automatically to a folder you choose. No account, no ads.
@@ -32,7 +33,7 @@ An app for recording how much of Japan's railway network you have ridden. Pick t
 
 Line composition and ownership follow official sources (the MLIT railway handbook 鉄道要覧 and legal records). Track geometry comes from the National Land Numerical Information datasets (N02, N05) and OpenStreetMap. Current sections across Japan follow the railway centre lines of the GSI optimised vector tiles (国土地理院最適化ベクトルタイル, used under the GSI terms of use, PDL 1.0), and a few sections are traced from GSI vector tiles and aerial photos. Station lists, dates, distances and readings are cross-checked against company histories, official statistics, the National Diet Library's digitised collections and Wikipedia. A fact is used only when 1 primary source or 2 independent secondary sources support it, and the source is kept with every corrected row. The only exception is readings found only in the railforum station lists, which are used and marked as resting on a single source. Dates are actual service dates. When only a range is known, the range is stored as is.
 
-The current edition is `2026-12-21` (reference date 2026-11-20, 27,319.7 km of current route). 9,983 of the 10,029 current sections (99.5%) are drawn from the GSI railway centre lines. The database and its public IDs are frozen: two consecutive independent full audits found no errors, and IDs are locked across editions (`data/ids.lock`, with redirects for merged or renamed entities). Sources and licences per file are in [data/NOTICE.md](data/NOTICE.md).
+The current edition is `2026-12-21.1` (reference date 2026-11-20, 27,319.7 km of current route). 9,983 of the 10,029 current sections (99.5%) are drawn from the GSI railway centre lines. The database and its public IDs are frozen: two consecutive independent full audits found no errors, and IDs are locked across editions (`data/ids.lock`, with redirects for merged or renamed entities). Sources and licences per file are in [data/NOTICE.md](data/NOTICE.md).
 
 ## Help wanted
 

@@ -1,0 +1,25 @@
+Log multi-line trips exactly as you rode them, see them grouped in the ride list, and spot upcoming rides at any zoom.
+
+NEW
+
+Multi-Line Trips
+• Each change of legal line now has its own row with a "Changed trains" switch
+• The switch starts on; turn it off when you stayed on the same train, and "Through service" marks where trains can run through
+• Junctions where a train cannot stop are passed automatically, and walks or cut track are always changes
+• Consecutive sections of one legal line are saved as one ride
+• Rides saved together are grouped with a bracket in the ride list when sorted by ride date or date added, always in travel order
+
+Transfer Stations
+• "Rides through this station" now also opens from transfer station and platform popups
+
+IMPROVED
+
+Map
+• Upcoming sections are drawn as a faded solid line, easier to see when zoomed in or out
+
+Ride Date
+• The default ride date changes at 4:00 JST, so a late-night ride after midnight is dated to the day it started
+• Editing one end of a ride saved together keeps the next ride's end in step
+
+Data Edition 2026-12-21.1
+• Transfers now follow official operator guidance: same-named stations that are not transfer stations, such as Nakatsu (Hankyu and Osaka Metro), are no longer linked
