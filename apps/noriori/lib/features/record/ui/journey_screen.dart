@@ -38,7 +38,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   late _Station? _from = widget.initialFrom;
   late _Station? _to = widget.initialTo;
 
-  /// 경유역(넣은 차례)과 경유마다의 「여기서 갈아탐」 (v1.0.5 경로 후보 설계 §2)
+  /// 경유역(넣은 차례)과 경유마다의 「여기서 갈아탐」 (v1.1.0 경로 후보 설계 §2)
   late final _via = <_Station>[...widget.initialVia];
   late final _viaChange = [for (final _ in widget.initialVia) false];
 
@@ -46,7 +46,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   late String? _date = ref.read(rideDefaultDateProvider);
 
   /// 사용자가 바꾼 경계 스위치. 열쇠는 (앞 구간 끝, 뒤 구간 처음, 앞 계통, 뒤 계통)이다. 질의가 바뀌어 경로가 다시 나오면
-  /// 고른 후보에 있는 열쇠만 이어 쓰고 나머지는 버린다. 후보를 바꿀 때는 지우지 않는다 (v1.0.5 설계 §3.4, 경로 후보 설계 §3.4)
+  /// 고른 후보에 있는 열쇠만 이어 쓰고 나머지는 버린다. 후보를 바꿀 때는 지우지 않는다 (v1.1.0 설계 §3.4, 경로 후보 설계 §3.4)
   final _alight = <_BoundaryKey, bool>{};
 
   /// 고른 후보의 칸 열. 질의가 바뀌어도 같은 칸 열이 다시 나오면 그것을 고른다. null이면 첫 후보다
@@ -246,7 +246,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 4),
               child: Text('${kmLabel(journey.meters)} km', style: text.titleLarge),
             ),
-            // 줄은 구간마다, 경계 줄은 모든 구간 사이에 둔다(같은 노선 계통 변경도, v1.0.5 설계 §12.2)
+            // 줄은 구간마다, 경계 줄은 모든 구간 사이에 둔다(같은 노선 계통 변경도, v1.1.0 설계 §12.2)
             for (final (i, leg) in legs.indexed) ...[
               _LegRow(label: labels?[i], leg: leg, day: journey.dated ? journey.day : null),
               if (i + 1 < legs.length)
@@ -297,7 +297,7 @@ String _summaryText(Translations t, Network network, Journey journey, List<({Str
   return '$head$more · ${kmLabel(journey.meters)} km';
 }
 
-/// 길이 없을 때의 안내 (v1.0.5 그날 설계 §2.5). 운휴 칸을 지나면 길이 나오면 그 노선, 끝 역에 그날 서는 노선이 없으면
+/// 길이 없을 때의 안내 (v1.1.0 그날 설계 §2.5). 운휴 칸을 지나면 길이 나오면 그 노선, 끝 역에 그날 서는 노선이 없으면
 /// 그 역, 그 밖은 「이어지는 경로 없음」이다.
 String _missText(Translations t, JourneyMiss miss, String Function(List<String>) lineNames) {
   if (miss.via) return t.journey.viaNone;
@@ -525,7 +525,7 @@ class _LegRow extends ConsumerWidget {
   }
 }
 
-/// 두 구간 사이의 경계 줄 (v1.0.5 설계 §3.4). 왼쪽은 역 이름(이름이 다른 두 노드면 「앞 역 → 뒤 역」), 오른쪽은 판정이다.
+/// 두 구간 사이의 경계 줄 (v1.1.0 설계 §3.4). 왼쪽은 역 이름(이름이 다른 두 노드면 「앞 역 → 뒤 역」), 오른쪽은 판정이다.
 /// 고를 수 있으면 「내려서 환승」 스위치(직통 근거가 있으면 「직통 가능」을 곁들임), 통과 고정은 「통과」, 환승 고정은 「환승」이다.
 /// 큰 글자·좁은 폭에서는 역 이름과 판정 글이 줄을 바꾸고 스위치는 오른쪽에 붙박는다.
 class _BoundaryRow extends ConsumerWidget {
@@ -634,7 +634,7 @@ class _BoundaryRow extends ConsumerWidget {
   }
 }
 
-/// 한 번에 기록의 역 고르기 (v1.0.5 그날 설계 §5.3·§13). 역 묶음(같은 역)당 한 줄이고, 부제는 판정일에 그 역에 서는 노선을
+/// 한 번에 기록의 역 고르기 (v1.1.0 그날 설계 §5.3·§13). 역 묶음(같은 역)당 한 줄이고, 부제는 판정일에 그 역에 서는 노선을
 /// 노선 표 차례로 「 · 」로 잇는다(두 줄을 넘으면 「외 n」). 서는 노선이 없고 운휴만 있으면 그 노선과 「운휴」·「휴무」,
 /// 둘 다 없으면 흐리게 목록 아래로 내리고 「그날 정차 없음」을 붙인다. 흐린 줄도 고를 수 있다(길찾기가 까닭을 안내).
 ///

@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-/// 앱 팩으로 본 한 번에 기록의 그날 소속·그날 서는 노드·그날 이름 (v1.0.5 그날 설계 §8 고정 사례).
+/// 앱 팩으로 본 한 번에 기록의 그날 소속·그날 서는 노드·그날 이름 (v1.1.0 그날 설계 §8 고정 사례).
 /// 木古内·小倉 결함과 이관 이음매의 회귀를 막는다.
 void main() {
   final master = File('../../apps/noriori/assets/pack/master.sqlite');

@@ -478,7 +478,7 @@ final class PackReader {
     };
   }
 
-  /// 구간들의 그날 이름표 (v1.0.5 그날 설계 §4.3). 노선은 그날 이름 책의 화면 노선([LegAsk.shown]) 이름이고,
+  /// 구간들의 그날 이름표 (v1.1.0 그날 설계 §4.3). 노선은 그날 이름 책의 화면 노선([LegAsk.shown]) 이름이고,
   /// 역은 [nodeNames]의 규칙(계통 한정 > 노선 한정([LegAsk.id]) > 기간)으로 고른다. [day]가 null이면 지금 이름이다.
   /// 한 번에 기록 요약·경계 줄과 저장 이름표, 기록 수정의 이름표가 같은 이름을 쓴다.
   Future<List<({String line, String from, String to})>> legLabels(List<LegAsk> asks, {String? day}) async {

@@ -21,7 +21,7 @@ final class JourneyLeg {
     this.direction,
   });
 
-  /// 그날 이 구간 모든 칸의 주인 노선(계통의 노선). 날짜가 정해진 흐름은 그날 소속만 쓴다 (v1.0.5 그날 설계 §2.6).
+  /// 그날 이 구간 모든 칸의 주인 노선(계통의 노선). 날짜가 정해진 흐름은 그날 소속만 쓴다 (v1.1.0 그날 설계 §2.6).
   final String lineId;
   final String routeId;
   final String from;
@@ -29,7 +29,7 @@ final class JourneyLeg {
   final int meters;
 
   /// 닫힌 계통(고리)에서 길이 도는 방향(`seq_up`·`seq_down`). 닫히지 않은 계통은 null이다. 고리의 긴 쪽을 도는 후보도
-  /// 펼치기·경계 판정·이름·저장이 같은 칸을 보게 한다 (v1.0.5 경로 후보 설계 §1.6).
+  /// 펼치기·경계 판정·이름·저장이 같은 칸을 보게 한다 (v1.1.0 경로 후보 설계 §1.6).
   final String? direction;
 
   @override
@@ -46,7 +46,7 @@ final class JourneyLeg {
   int get hashCode => Object.hash(lineId, routeId, from, to, meters, direction);
 }
 
-/// 경유역이 한 계통 구간 가운데라 같은 계통을 두 구간으로 쪼갠 경계 (v1.0.5 경로 후보 설계 §2.3·§10-1).
+/// 경유역이 한 계통 구간 가운데라 같은 계통을 두 구간으로 쪼갠 경계 (v1.1.0 경로 후보 설계 §2.3·§10-1).
 final class ViaSplit {
   const ViaSplit(this.boundary, {required this.glue, required this.change});
 
@@ -68,7 +68,7 @@ final class ViaSplit {
 }
 
 /// 이관 이음매(같은 옛 노선의 칸이 그날 두 노선으로 나뉜 자리)에서 이어 달린 경계. [raw]는 이관일의 EDTF 꼴이다.
-/// 10년·범위처럼 하루·달·해로 말할 수 없으면 null이다(날짜 없이 적음, v1.0.5 그날 설계 §2.3).
+/// 10년·범위처럼 하루·달·해로 말할 수 없으면 null이다(날짜 없이 적음, v1.1.0 그날 설계 §2.3).
 final class SeamInfo {
   const SeamInfo(this.raw);
 
@@ -117,11 +117,11 @@ final class Journey extends JourneyResult {
 
   /// 길을 찾은 망의 날. 입력한 날(정규화한 탑승일), 날짜 모름이면 오늘(또는 두 끝이 함께 선 마지막 날),
   /// 기준일 이전 원문이면 기준일, 그래도 길이 없어 모든 날로 넓혔으면 null이다.
-  /// 경계 판정(`judgeBoundary`)이 같은 날로 정차·연결을 본다 (v1.0.5 설계 §3.2).
+  /// 경계 판정(`judgeBoundary`)이 같은 날로 정차·연결을 본다 (v1.1.0 설계 §3.2).
   final DateSpan? day;
 
   /// [day]가 입력한 날인가. 날짜 모름이면 거짓이다. 그때 [day]는 길을 찾을 망일 뿐이라 경계의 정차는 구조로 본다
-  /// (v1.0.5 설계 §13.4).
+  /// (v1.1.0 설계 §13.4).
   final bool dated;
 
   /// 경계마다(앞 구간 i, 뒤 구간 i + 1) 이관 이음매로 이어 달렸으면 그 정보. 비어 있으면 이음매가 없다.
@@ -152,7 +152,7 @@ final class Journey extends JourneyResult {
 
   int get meters => legs.fold(0, (sum, leg) => sum + leg.meters);
 
-  /// 칸 열 (칸, 노선). 후보를 고른 것을 질의가 바뀌어도 알아보는 열쇠다 (v1.0.5 경로 후보 설계 §3.4).
+  /// 칸 열 (칸, 노선). 후보를 고른 것을 질의가 바뀌어도 알아보는 열쇠다 (v1.1.0 경로 후보 설계 §3.4).
   String get pathKey => [
     for (final (i, leg) in legs.indexed)
       for (final edge in i < edges.length ? edges[i] : const <String>[]) '$edge/${leg.lineId}',
@@ -201,7 +201,7 @@ enum JourneyMissReason {
   suspended,
 }
 
-/// 길이 없다. 날짜가 있으면 끝 역마다 까닭과, 운휴 칸을 지나면 길이 나오는 노선들을 싣는다 (v1.0.5 그날 설계 §2.5).
+/// 길이 없다. 날짜가 있으면 끝 역마다 까닭과, 운휴 칸을 지나면 길이 나오는 노선들을 싣는다 (v1.1.0 그날 설계 §2.5).
 final class JourneyMiss extends JourneyResult {
   const JourneyMiss({
     this.from = JourneyMissReason.none,
@@ -338,14 +338,14 @@ Journey? findJourney(Network network, String from, String to, {DateSpan? date, r
       JourneyMiss() => null,
     };
 
-/// 그날 소속·그날 서는 노드만으로 두 역을 잇는다 (v1.0.5 그날 설계 §2).
+/// 그날 소속·그날 서는 노드만으로 두 역을 잇는다 (v1.1.0 그날 설계 §2).
 ///
 /// - 하루·범위 날짜: 그날 망. 운휴·비시즌 칸은 지나지 않고, 그 칸 때문에 돌아가면 [Journey.detour]에 적는다.
 /// - 날짜 모름: 오늘 망 → 두 끝 역이 함께 선 마지막 날의 망 → 모든 날의 망. 앞의 둘은 운휴 칸도 지난다.
 /// - 기준일 이전 원문: 오늘 대신 기준일 망부터 찾는다. 저장은 날짜 모름이다.
 ///
 /// [via]는 차례대로 지날 경유역(역 묶음으로 본다), [viaChange]는 경유마다 「여기서 갈아탐」이다. 켜면 그 역에서 내리거나
-/// 갈아타는 길만 찾고, 같은 계통을 그 역에서 다시 타는 것도 갈아탐으로 친다 (v1.0.5 경로 후보 설계 §2.2).
+/// 갈아타는 길만 찾고, 같은 계통을 그 역에서 다시 타는 것도 갈아탐으로 친다 (v1.1.0 경로 후보 설계 §2.2).
 ///
 /// 짜임: 그날 망([_Graph], 날마다 한 번 만들고 기억), 그날 노드 상태([_Rules]), 한 망 찾기([_search])로 나눈다.
 /// 경로 후보([JourneyChoiceRun])는 같은 망·같은 규칙 위에 뺀 칸·비용 종류만 바꿔 찾는다.
@@ -485,7 +485,7 @@ final class _Graph {
   final Map<String, List<_Seam>> seams;
 
   /// 운행계통 이음: 그날 판이 맞는 운행계통의 이웃한 두 부분이 같은 노드에서 다른 계통으로 이어진다.
-  /// `노드\u0000앞 계통\u0000뒤 계통`(양쪽 차례 모두)이다 (v1.0.5 경로 후보 설계 §1.2).
+  /// `노드\u0000앞 계통\u0000뒤 계통`(양쪽 차례 모두)이다 (v1.1.0 경로 후보 설계 §1.2).
   final Set<String> serviceJoins;
 }
 
@@ -496,7 +496,7 @@ final _graphs = Expando<Map<String, _Graph>>('journey graphs');
 /// 기억해 두는 날 수. 날짜 모름 찾기가 오늘·두 끝이 함께 선 마지막 날·「모든 날」을 쓴다.
 const _graphsKept = 6;
 
-/// 선로망마다 기억할 날 수를 바꾼 값. 작업 isolate는 메모리를 아끼려고 둘만 둔다 (v1.0.5 경로 후보 설계 §3.5).
+/// 선로망마다 기억할 날 수를 바꾼 값. 작업 isolate는 메모리를 아끼려고 둘만 둔다 (v1.1.0 경로 후보 설계 §3.5).
 final _keptOf = Expando<int>('journey graphs kept');
 
 /// [network]의 그날 망을 [count]개까지 기억한다.
@@ -735,7 +735,7 @@ int _order(_Cost a, _Cost b) {
 
 bool _better(_Cost cost, _Cost? held) => held == null || _order(cost, held) < 0;
 
-/// 찾기의 비용 종류 (v1.0.5 경로 후보 설계 §1.2).
+/// 찾기의 비용 종류 (v1.1.0 경로 후보 설계 §1.2).
 enum _CostKind {
   /// 첫 후보: (거리 + 갈아탐, 묵은 칸, −운행계통 이음, 新幹線 칸). 이음 수는 정확히 같은 비용의 동률만 가른다.
   first,
@@ -974,7 +974,7 @@ _Found? _search(
 /// 길 위 한 자리: 노드, 계통, 경유 층, 이 자리로 온 칸(칸을 타지 않았으면 null), 이 자리에서 시작한 이음매.
 typedef _Mark = ({String node, String route, int layer, String? edge, SeamInfo? seam});
 
-/// 되짚어 구간을 만든다 (v1.0.5 경로 후보 설계 §1.6).
+/// 되짚어 구간을 만든다 (v1.1.0 경로 후보 설계 §1.6).
 ///
 /// - 계통이 바뀌거나 칸을 타지 않고 같은 계통을 다시 탄 자리(경유 다시 타기)에서 끊는다.
 /// - 칸을 타고 경유 층이 오른 자리(경유를 지나감)에서도 끊는다. 그 노드는 앞 구간의 끝이자 뒤 구간의 처음이다.

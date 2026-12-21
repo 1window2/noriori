@@ -267,7 +267,7 @@ final class RecordCommands {
   ///
   /// 한 번에 기록 묶음의 기록이고 끝의 승하차를 바꿨으면, 그 끝에서 맞닿은 이웃 기록이 정확히 하나일 때 이웃의 반대쪽
   /// 승하차도 같은 값으로 바꿔 한 변경으로 저장한다(되돌리기 한 번에 함께 돌아온다). 이웃이 없거나 둘 이상(나누기 조각)이면
-  /// 이 기록만 저장한다 (DESIGN §6.1, v1.0.5 설계 §3.6·§13.2).
+  /// 이 기록만 저장한다 (DESIGN §6.1, v1.1.0 설계 §3.6·§13.2).
   Future<Change> save(Ride before, Ride after) async {
     final journey = after.journeyId;
     final network = this.network;

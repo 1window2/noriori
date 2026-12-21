@@ -25,18 +25,18 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori/main.dart' as app;
 import 'package:noriori_core/noriori_core.dart';
 
-/// v1.0.5 기능을 세 언어로 차례로 띄워 찍는다 (docs/research/v1.0.5-design.md §10 회귀·화면).
+/// v1.1.0 기능을 세 언어로 차례로 띄워 찍는다 (docs/research/v1.1.0-design.md §10 회귀·화면).
 ///
 /// 한 번에 기록 경계 줄, 기록 목록 괄호(탑승일자 내림·오름, 거리), 기록 수정의 끝 역 스위치, 지도의 곧 탈 구간(축소·확대·어두움),
 /// 범례, 환승역 팝업의 「이 역을 지난 기록」, 中津(阪急) 시트, 큰 글자. `tools/dev/tour.sh`가 `TOUR_SHOT:` 줄마다 갈무리한다.
 ///
 /// 시험 기록은 앱의 실제 명령(JourneyCommands.save)으로 만들고 끝에 되돌린다. 되돌리기는 삭제 표시를 남기므로
 /// 시험용 기기에서만 돌리고, 사용자 기기 상태는 밖에서 사용자 DB 사본으로 되살린다.
-/// `--dart-define=V105_LANGS=ko,en`처럼 언어를 고를 수 있다(기본 세 언어).
-/// `--dart-define=V105_SCENES=3,4c,9a`처럼 장면을 고를 수 있다(기본 전부). 시험 기록은 장면과 무관하게 늘 넣고 되돌린다.
-const _langsDefine = String.fromEnvironment('V105_LANGS');
+/// `--dart-define=V110_LANGS=ko,en`처럼 언어를 고를 수 있다(기본 세 언어).
+/// `--dart-define=V110_SCENES=3,4c,9a`처럼 장면을 고를 수 있다(기본 전부). 시험 기록은 장면과 무관하게 늘 넣고 되돌린다.
+const _langsDefine = String.fromEnvironment('V110_LANGS');
 final _langs = _langsDefine.isEmpty ? const ['ko', 'en', 'ja'] : _langsDefine.split(',');
-const _scenesDefine = String.fromEnvironment('V105_SCENES');
+const _scenesDefine = String.fromEnvironment('V110_SCENES');
 final _scenes = _scenesDefine.isEmpty ? null : _scenesDefine.split(',').toSet();
 
 /// 장면 [id]를 찍는가. 번호만 주면(`4`) 그 번호의 갈래 장면(`4a`·`4b`…)도 찍는다
@@ -119,7 +119,7 @@ final class _MapDriver {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('v1.0.5 화면 순회', (tester) async {
+  testWidgets('v1.1.0 화면 순회', (tester) async {
     await app.main();
     await _wait(tester, () => find.byType(MapHomeScreen).evaluate().isNotEmpty, limit: const Duration(seconds: 90));
     // 판이 바뀌면 뜨는 안내를 닫는다

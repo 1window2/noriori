@@ -250,7 +250,7 @@ enum BracketPart { none, first, middle, last }
 /// 목록 한 줄: 기록과 괄호 자리.
 typedef RideRow = ({RideSummary ride, BracketPart part});
 
-/// 정렬한 목록에서 한 번에 기록 묶음을 붙여 세운다 (docs/research/v1.0.5-design.md §4.3).
+/// 정렬한 목록에서 한 번에 기록 묶음을 붙여 세운다 (docs/research/v1.1.0-design.md §4.3).
 ///
 /// 탑승일자·추가일자 정렬에서만 묶는다. 거리·수정일자 정렬은 묶음이 흩어지는 것이 정렬의 뜻이라 묶지 않는다.
 /// 묶음은 첫 기록이 선 자리에 서고, 오름·내림은 묶음 사이 차례에만 듣는다. 묶음 안은 늘 출발 노선 → 도착 노선

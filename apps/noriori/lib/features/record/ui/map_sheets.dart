@@ -162,7 +162,7 @@ class StationSheet extends ConsumerWidget {
     final alighted = (ref.watch(alightedNodesProvider).value ?? const <String>{})
         .any((other) => network.sameStation(other, node));
     // 노선은 오늘 상태로 줄 세운다: 서는 노선·운휴 → 지금 안 서는 노선 → 폐선. 뒤의 둘은 흐리게 적고 날짜 모름으로 연다
-    // (v1.0.5 그날 설계 §5.3)
+    // (v1.1.0 그날 설계 §5.3)
     final lines = stationLinesOn(network, node, DateSpan.parse(ref.watch(todayProvider)));
     final state = context.t.session.state;
     final closed = context.tokens.textClosed;

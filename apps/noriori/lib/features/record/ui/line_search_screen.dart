@@ -239,7 +239,7 @@ class _ResultTile extends ConsumerWidget {
         ),
     };
     final buttons = [?map, ?remove];
-    // 지금 서지 않는 노선의 역 줄은 흐리게 적는다 (v1.0.5 그날 설계 §5.3)
+    // 지금 서지 않는 노선의 역 줄은 흐리게 적는다 (v1.1.0 그날 설계 §5.3)
     final dim = row.dim ? TextStyle(color: context.tokens.textClosed) : null;
     return ListTile(
       leading: leading,

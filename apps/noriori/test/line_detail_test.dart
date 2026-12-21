@@ -830,7 +830,7 @@ void main() {
     final change = await container.read(journeyCommandsProvider).save(journey, title: '한 번에', date: '2026-11-02', alight: alight);
     expect(change, isNotNull);
     final rides = change!.after.whereType<Ride>().toList();
-    // 이어진 같은 노선 구간은 한 기록이다(v1.0.5 설계 §12.2)
+    // 이어진 같은 노선 구간은 한 기록이다(v1.1.0 설계 §12.2)
     final parts = journeyParts(journey.legs, alight);
     expect(rides, hasLength(parts.length));
     for (final (i, ride) in rides.indexed) {
@@ -841,7 +841,7 @@ void main() {
       final saved = (await rig.session.records.ride(ride.rideId))!;
       expect([saved.journeyId, saved.journeySeq], [rides.first.rideId, i]);
     }
-    // 1.0.5에서 저장한 묶음은 채움의 씨앗이 아니다
+    // 1.1.0에서 저장한 묶음은 채움의 씨앗이 아니다
     expect(planJourneyFill(await rig.session.records.journeyCandidates(), (node) => node, now: rides.first.createdAt), isEmpty);
     final trip = change.after.whereType<Trip>().single;
     await rig.session.records.apply(Change(before: change.after, after: [
@@ -850,7 +850,7 @@ void main() {
     expect((await rig.session.records.trip(trip.tripId))!.isDeleted, isTrue);
   });
 
-  group('한 번에 기록 경계 (v1.0.5 설계 §3·§12)', () {
+  group('한 번에 기록 경계 (v1.1.0 설계 §3·§12)', () {
     // 같은 판·같은 기록 저장소를 다른 시험과 나눠 쓰므로 남긴 기록을 지운다
     tearDown(() async {
       final all = await rig.session.records.snapshot();

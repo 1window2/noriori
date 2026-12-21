@@ -169,7 +169,7 @@ String later(String a, String b) => _le(a, b) ? b : a;
 /// 확실한 구간 [처음, 끝)들. 비면(처음 ≥ 끝) 없는 구간이다.
 typedef DaySpan = (String lo, String hi);
 
-/// 구간 [span]에서 기간 [gap]의 넓은 쪽(처음 하한 ~ 끝 상한)을 뺀 나머지 구간들 (한 번에 기록 ①½, v1.0.5 그날 설계 §2.5).
+/// 구간 [span]에서 기간 [gap]의 넓은 쪽(처음 하한 ~ 끝 상한)을 뺀 나머지 구간들 (한 번에 기록 ①½, v1.1.0 그날 설계 §2.5).
 List<DaySpan> spanWithout(DaySpan span, NetPeriod gap) {
   final (lo, hi) = span;
   return [

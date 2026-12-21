@@ -1,6 +1,6 @@
 import 'retention.dart';
 
-// 옛 기록의 한 번에 기록 묶음 채움 (docs/research/v1.0.5-design.md §4.2·§11.4, DESIGN §6.1).
+// 옛 기록의 한 번에 기록 묶음 채움 (docs/research/v1.1.0-design.md §4.2·§11.4, DESIGN §6.1).
 //
 // 1.0.4까지의 「여러 노선 한 번에 기록」은 노선마다 한 기록을 같은 시각(`created_at`)에 저장했다. 묶음 칸이 생긴 뒤
 // 그 기록들을 다시 한 묶음으로 잇는다. 같은 기기에서 ±[fillWindowMs] 안에 만든 기록은 한 번에 기록과 그 나누기 조각

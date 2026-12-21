@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-/// 실제 판으로 본 한 번에 기록의 경로 후보·경유역 고정 사례 (v1.0.5 경로 후보 설계 §6.2).
+/// 실제 판으로 본 한 번에 기록의 경로 후보·경유역 고정 사례 (v1.1.0 경로 후보 설계 §6.2).
 void main() {
   final master = File('../../build/master.sqlite');
   final names = File('../../build/names.sqlite');

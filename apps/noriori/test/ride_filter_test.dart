@@ -245,7 +245,7 @@ void main() {
   });
 
   group('한 번에 기록 묶음', () {
-    // 1.0.5 묶음 j(3건, 둘째를 나눈 조각 j2b는 같은 차례), 따로 남긴 x·y, 날짜를 따로 고친 묶음 k의 한 건
+    // 1.1.0 묶음 j(3건, 둘째를 나눈 조각 j2b는 같은 차례), 따로 남긴 x·y, 날짜를 따로 고친 묶음 k의 한 건
     final rides = [
       _ride('j1', date: '2024-05-01', created: 100, journey: 'j1', seq: 0),
       _ride('j2', date: '2024-05-01', created: 100, journey: 'j1', seq: 1),

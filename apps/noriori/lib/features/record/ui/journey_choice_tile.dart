@@ -6,7 +6,7 @@ import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/journey_controller.dart';
 
-/// 후보 요약 한 줄 (v1.0.5 경로 후보 설계 §3.3). 1.0.5의 기본 모양은 글자 요약이다: 노선 이름을 「 · 」로 잇고
+/// 후보 요약 한 줄 (v1.1.0 경로 후보 설계 §3.3). 1.1.0의 기본 모양은 글자 요약이다: 노선 이름을 「 · 」로 잇고
 /// 환승 수·km를 단다. 노선이 많아 두 줄에 안 들어갈 때의 표시 방식과 노선 색·엠블럼은 다음 토의(설계 §10)라,
 /// 바뀔 때는 이 위젯 안만 바뀐다. 모델([JourneySummary])은 노선 열·구간 km·환승역·표시 노선·계통 이름을 이미 든다.
 class JourneyChoiceTile extends StatelessWidget {

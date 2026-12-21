@@ -133,7 +133,7 @@ final class RecordStore {
         return change.after.length;
       });
 
-  /// 옛 기록 채움의 후보 (docs/research/v1.0.5-design.md §4.2). 구간이 있는 모든 기록의 묶음 칸과 첫·끝 역이다.
+  /// 옛 기록 채움의 후보 (docs/research/v1.1.0-design.md §4.2). 구간이 있는 모든 기록의 묶음 칸과 첫·끝 역이다.
   /// 거르기(가져옴·운행 계통·구간 수·휴지통 기간)는 [planJourneyFill]이 한다.
   Future<List<FillCandidate>> journeyCandidates() async {
     final rows = await _db.customSelect(

@@ -18,7 +18,7 @@ final journeyProvider = Provider.autoDispose
           today: ref.watch(todayProvider),
         ));
 
-/// 경로 구간마다의 그날 이름표(노선·두 끝 역). 요약 줄·경계 줄·여정 제목·저장 이름표가 같은 값을 쓴다 (v1.0.5 그날 설계 §4.4).
+/// 경로 구간마다의 그날 이름표(노선·두 끝 역). 요약 줄·경계 줄·여정 제목·저장 이름표가 같은 값을 쓴다 (v1.1.0 그날 설계 §4.4).
 /// 이름을 고르는 날은 저장 뒤 기록 목록과 같은 날([journeyNameDays])이라 요약 이름이 저장 뒤 목록 이름과 같다.
 final legLabelsProvider =
     FutureProvider.autoDispose.family<List<({String line, String from, String to})>, Journey>((ref, journey) {
@@ -37,7 +37,7 @@ final legLabelsProvider =
   return ref.watch(packReaderProvider).legLabels(asks);
 });
 
-/// 경계 앞뒤 두 계통의 선로 연결(route_link). 날짜 모름 경로([Journey.day]가 null)는 승계 표 연결까지 읽는다 (v1.0.5 설계 §3.2).
+/// 경계 앞뒤 두 계통의 선로 연결(route_link). 날짜 모름 경로([Journey.day]가 null)는 승계 표 연결까지 읽는다 (v1.1.0 설계 §3.2).
 final boundaryLinksProvider = FutureProvider.autoDispose
     .family<(List<SelectorLink>, List<SelectorLink>), ({String a, String b, bool carry})>((ref, key) async {
   final reader = ref.watch(packReaderProvider);
@@ -49,7 +49,7 @@ final boundaryLinksProvider = FutureProvider.autoDispose
 typedef BoundaryState = ({BoundaryCall? call, bool loading});
 
 /// 경계 [index](앞 구간 index, 뒤 구간 index + 1)의 판정. 연결 없이 정할 수 있으면(P·S) 연결을 읽지 않는다.
-/// 읽기에 실패하면 판정할 근거가 없는 U로 둔다 (v1.0.5 설계 §3.4).
+/// 읽기에 실패하면 판정할 근거가 없는 U로 둔다 (v1.1.0 설계 §3.4).
 final boundaryCallProvider = Provider.autoDispose.family<BoundaryState, ({Journey journey, int index})>((ref, key) {
   final network = ref.watch(networkProvider);
   final a = key.journey.legs[key.index];
@@ -177,7 +177,7 @@ final class JourneyCommands {
   ///
   /// [alight]는 경계마다의 「내려서 환승」이고 길이는 구간 수 − 1이다. 이어진 같은 노선 구간은 한 기록의 여러 구간으로 합치고
   /// 그 사이 켜진 경계는 갈아탄 역(`transfer_nodes`)이 된다. 노선이 바뀌는 경계는 앞 기록의 도착·뒤 기록의 출발 승하차 짝이다
-  /// (v1.0.5 설계 §12.2).
+  /// (v1.1.0 설계 §12.2).
   Future<Change?> save(Journey journey, {required String title, required String? date, required List<bool> alight}) async {
     final session = _ref.read(sessionProvider);
     final network = _ref.read(networkProvider);

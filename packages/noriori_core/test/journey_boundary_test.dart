@@ -1,7 +1,7 @@
 import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
-// 한 번에 기록의 경계 판정 (DESIGN §6.1, v1.0.5 설계 §3.3·§11.1·§12.1). 실제 판 사례는 store의 journey_boundary_real_test다.
+// 한 번에 기록의 경계 판정 (DESIGN §6.1, v1.1.0 설계 §3.3·§11.1·§12.1). 실제 판 사례는 store의 journey_boundary_real_test다.
 
 const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 

@@ -2,7 +2,7 @@ import '../date/date_span.dart';
 import '../date/period.dart';
 import 'network.dart';
 
-/// 그날 역에서 노선이 어떤 상태인가 (v1.0.5 그날 설계 §5.1). 차례가 곧 보이는 차례다.
+/// 그날 역에서 노선이 어떤 상태인가 (v1.1.0 그날 설계 §5.1). 차례가 곧 보이는 차례다.
 enum StationLineKind {
   /// 그날 서고 탈 칸이 있다.
   stops,

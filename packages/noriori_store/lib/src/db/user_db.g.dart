@@ -4542,7 +4542,7 @@ class RideLegCacheRow extends DataClass implements Insertable<RideLegCacheRow> {
   final int km10;
 
   /// 화면 노선. 그날 구간 한정 소속(只見線 会津若松–会津坂下 1971년 전 = 会津線)이면 그 소속 노선이고, 같으면 NULL이다.
-  /// 목록 노선 이름만 쓴다. 거르기·집계는 [lineId]다 (스키마 5, v1.0.5 그날 설계 §4.2).
+  /// 목록 노선 이름만 쓴다. 거르기·집계는 [lineId]다 (스키마 5, v1.1.0 그날 설계 §4.2).
   final String? shownLineId;
   const RideLegCacheRow({
     required this.rideId,

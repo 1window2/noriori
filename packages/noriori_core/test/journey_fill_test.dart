@@ -1,7 +1,7 @@
 import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
-// 옛 기록의 한 번에 기록 묶음 채움 (docs/research/v1.0.5-design.md §4.2·§11.4).
+// 옛 기록의 한 번에 기록 묶음 채움 (docs/research/v1.1.0-design.md §4.2·§11.4).
 
 const _day = 24 * 60 * 60 * 1000;
 const _now = 400 * _day;
@@ -175,7 +175,7 @@ void main() {
     expect(_plan(gone.reversed.toList()).toSet(), fills.toSet(), reason: '차례와 상관없이 같은 답이다');
   });
 
-  test('1.0.5에서 저장한 묶음(모두 값이 있음)은 씨앗이 아니다. 나눈 조각의 같은 차례도 그대로 둔다', () {
+  test('1.1.0에서 저장한 묶음(모두 값이 있음)은 씨앗이 아니다. 나눈 조각의 같은 차례도 그대로 둔다', () {
     final rows = [
       _row('a', 'p', 'q', journey: 'a', seq: 0),
       _row('b', 'q', 'x', journey: 'a', seq: 1),

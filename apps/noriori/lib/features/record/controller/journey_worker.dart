@@ -5,7 +5,7 @@ import 'dart:isolate';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
-// 한 번에 기록의 경로 후보를 작업 isolate에서 찾는다 (v1.0.5 경로 후보 설계 §3.5).
+// 한 번에 기록의 경로 후보를 작업 isolate에서 찾는다 (v1.1.0 경로 후보 설계 §3.5).
 // 후보 찾기는 찾기를 열 번 넘게 돌아 길게는 수백 ms라 UI isolate에서 돌리지 않는다.
 // isolate는 팩을 읽기 전용으로 따로 열어 자기 선로망을 만든다(메인의 선로망을 복사해 보내지 않음).
 // 같은 isolate 그룹이라 결과 객체는 그대로 넘어온다.

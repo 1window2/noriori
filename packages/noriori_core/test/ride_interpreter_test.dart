@@ -1,7 +1,7 @@
 import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
-// 해석 규칙: 구조상 서지 않는 끝은 내림이 아니다 (DESIGN §2.8 해석 규칙, v1.0.5 설계 §3.7).
+// 해석 규칙: 구조상 서지 않는 끝은 내림이 아니다 (DESIGN §2.8 해석 규칙, v1.1.0 설계 §3.7).
 
 const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 const _gap = NetPeriod.fromRow(fromLo: '2000-01-01', fromHi: '2000-01-01', toLo: '2010-01-01', toHi: '2010-01-01');

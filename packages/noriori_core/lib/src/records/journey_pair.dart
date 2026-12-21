@@ -4,7 +4,7 @@ import '../network/network.dart';
 import '../network/ride_interpreter.dart';
 import 'record.dart';
 
-/// 한 번에 기록에서 기록 하나가 될 구간 묶음 (DESIGN §6.1, v1.0.5 설계 §12.2).
+/// 한 번에 기록에서 기록 하나가 될 구간 묶음 (DESIGN §6.1, v1.1.0 설계 §12.2).
 final class JourneyPart {
   const JourneyPart({
     required this.legs,
@@ -30,7 +30,7 @@ final class JourneyPart {
 ///
 /// [viaSplits]는 경유에서 같은 계통을 쪼갠 경계([Journey.viaSplits])다. 그 경계의 「내림」이 꺼졌고 붙일 수 있으면
 /// ([ViaSplit.glue]) 두 구간을 한 구간으로 붙인다. 붙일 수 없으면(되짚기·고리 긴 쪽) 두 구간 그대로 갈아탄 역 없이 둔다
-/// (v1.0.5 경로 후보 설계 §2.4·§10-1).
+/// (v1.1.0 경로 후보 설계 §2.4·§10-1).
 List<JourneyPart> journeyParts(List<JourneyLeg> legs, List<bool> alight, {List<ViaSplit> viaSplits = const []}) {
   if (alight.length != (legs.isEmpty ? 0 : legs.length - 1)) {
     throw ArgumentError.value(alight.length, 'alight', '경계 수와 다르다');
@@ -83,7 +83,7 @@ ViaSplit? _splitAt(List<ViaSplit> splits, int boundary) {
   return null;
 }
 
-/// 기록 수정에서 끝의 승하차를 바꾼 기록의 이웃 (v1.0.5 설계 §3.6). 같은 한 번에 기록 묶음에서 살아 있고,
+/// 기록 수정에서 끝의 승하차를 바꾼 기록의 이웃 (v1.1.0 설계 §3.6). 같은 한 번에 기록 묶음에서 살아 있고,
 /// 바꾼 끝 노드와 역 묶음이 같은 반대쪽 끝을 가진 기록이 정확히 하나면 그것이다. 없거나 둘 이상(나누기 조각 등)이면 null이다.
 ///
 /// [toEnd]면 도착 끝을 바꿨고 이웃은 그 역에서 출발한 기록이다. [groupOf]는 노드의 역 묶음(이 판의 ID로 옮겨 읽은 값)이다.
@@ -103,7 +103,7 @@ Ride? journeyNeighbor(Ride after, Iterable<Ride> siblings, {required bool toEnd,
   return found.length == 1 ? found.single : null;
 }
 
-/// 기록 수정에서 끝의 승하차를 바꿨을 때 함께 바꿀 이웃 기록들 (v1.0.5 설계 §3.6·§13.2). [before]→[after]에서 바뀐 끝마다
+/// 기록 수정에서 끝의 승하차를 바꿨을 때 함께 바꿀 이웃 기록들 (v1.1.0 설계 §3.6·§13.2). [before]→[after]에서 바뀐 끝마다
 /// [journeyNeighbor]로 이웃을 찾아, 도착 끝을 바꿨으면 이웃의 출발 끝을, 출발 끝을 바꿨으면 이웃의 도착 끝을 같은 값으로 둔다.
 ///
 /// 같은 이웃이 두 끝 모두에 걸리면(두 기록 묶음의 처음과 끝이 같은 역) 두 변경을 모아 그 이웃 하나로 만든다.
@@ -146,7 +146,7 @@ List<(Ride, Ride)> journeyNeighborEdits(
 
 /// 경로 구간마다 이름을 고를 날. 저장 뒤 기록 목록이 쓰는 날(기록의 유효 범위 끝 `effective_hi`)과 같게 한다:
 /// 날짜가 있으면 그날(범위면 노선·정차가 끝난 날까지로 줄인 끝), 날짜 모름이면 [createdAt]의 날을 노선·정차가 끝난 날로
-/// 줄인 날이다(폐선은 마지막 영업 때 이름). 그래서 요약 이름 = 저장 뒤 목록 이름이다 (v1.0.5 그날 설계 §8.2).
+/// 줄인 날이다(폐선은 마지막 영업 때 이름). 그래서 요약 이름 = 저장 뒤 목록 이름이다 (v1.1.0 그날 설계 §8.2).
 /// 구간은 기본 경계(모두 내려서 환승)로 묶은 기록 단위로 본다.
 List<String?> journeyNameDays(Network network, Journey journey, {required int createdAt}) {
   if (journey.legs.isEmpty) return const [];

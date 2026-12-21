@@ -235,7 +235,7 @@ final class Network {
   /// [route] 열차가 [day]에 [node]에 서서 승객이 타고 내릴 수 있는가. 표시 역이고, 정차 행이 그날 기간 안이며 정차 공백이 아니어야 한다.
   /// 날짜를 모르면(null) 정차한 적이 있으면 선다. 범위 날짜는 그 안 어느 날이든 서면 선다.
   ///
-  /// [direction]은 정차 판정용 계통 순서 방향(`seq_up`·`seq_down`)이다. route_link의 `side`(`up`·`down`) 이름과 다르다 (v1.0.5 설계 §11.1).
+  /// [direction]은 정차 판정용 계통 순서 방향(`seq_up`·`seq_down`)이다. route_link의 `side`(`up`·`down`) 이름과 다르다 (v1.1.0 설계 §11.1).
   /// [direction]과 [departing]을 둘 다 주면 한 방향 정차(`stop_direction`)가 그 방향·그 쪽 승하차를 막는지도 본다.
   bool stopsOn(String route, String node, DateSpan? day, {bool? departing, String? direction}) {
     if (!isShown(node)) return false;
@@ -757,7 +757,7 @@ final class Network {
   }
 
   /// 생성 흐름(한 번에 기록 길찾기·역 고르기) 전용. [routeId]의 노선 **자신이** [day]에 [edge]를 가지는가.
-  /// 같은 사슬의 다른 노선 행은 보지 않는다(해석의 [edgeUsable]과 다름, v1.0.5 그날 설계 §2.1).
+  /// 같은 사슬의 다른 노선 행은 보지 않는다(해석의 [edgeUsable]과 다름, v1.1.0 그날 설계 §2.1).
   /// 날짜를 모르면(null) 그 노선이 그 칸을 가진 적이 있으면 탄다.
   /// [passSuspended]면 칸 수명의 운휴·비시즌도 지날 수 있다(폐지·개업 전만 막음).
   Usable edgeOwned(String routeId, String edge, DateSpan? day, {bool passSuspended = false}) {
@@ -803,7 +803,7 @@ final class Network {
   }
 
   /// [route]가 그날 [node]를 지나기만 한다: 그날 기간이 가능한 정차 행(`is_stop`)이 하나도 없다.
-  /// 날짜를 모르면 정차 행이 아예 없을 때다. 분기점·옛 선형 이음처럼 앉은 채 지나는 자리다 (v1.0.5 그날 설계 §2.2).
+  /// 날짜를 모르면 정차 행이 아예 없을 때다. 분기점·옛 선형 이음처럼 앉은 채 지나는 자리다 (v1.1.0 그날 설계 §2.2).
   bool passesOn(String route, String node, DateSpan? day) => !stops(route).any(
       (stop) => stop.node == node && stop.isStop && (day == null || stateOfPeriod(day, stop.period).possible));
 
