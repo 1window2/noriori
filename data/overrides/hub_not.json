@@ -133,5 +133,20 @@
 {"node": "n_narita_airport_terminal_1", "with": "n_higashi_narita_shibayama", "why": "成田空港(제1터미널)–東成田 494 m: 걸어서 잇는 지하 통로는 空港第2ビル–東成田뿐. 좌표를 승강장으로 고쳐(8회차 E) 같은 hub의 거리 안에 들어온 쌍이라 뺌"},
 {"node": "n_narita_airport_terminal_1_keisei", "with": "n_higashi_narita_shibayama", "why": "成田空港(제1터미널)–東成田 494 m: 걸어서 잇는 지하 통로는 空港第2ビル–東成田뿐. 좌표를 승강장으로 고쳐(8회차 E) 같은 hub의 거리 안에 들어온 쌍이라 뺌"},
 {"node": "n_shimonoseki", "with": "n_suisankaikan", "why": "大和町線의 山陽本線 환승은 下関駅 정류장(n_shimonoseki_sanyo) 하나. 현행 下関 좌표를 N02로 옮기며 150 m 규칙에 걸린 가짜 환승(1954-04-28~1969-10-30), 환승은 거리로 정하지 않음 (8회차 2026-12-01)"},
-{"node": "n_shimonoseki", "with": "n_gyokyomae", "why": "大和町線의 山陽本線 환승은 下関駅 정류장(n_shimonoseki_sanyo) 하나. 현행 下関 좌표를 N02로 옮기며 150 m 규칙에 걸린 가짜 환승(1954-04-28~1969-10-30), 환승은 거리로 정하지 않음 (8회차 2026-12-01)"}
+{"node": "n_shimonoseki", "with": "n_gyokyomae", "why": "大和町線의 山陽本線 환승은 下関駅 정류장(n_shimonoseki_sanyo) 하나. 현행 下関 좌표를 N02로 옮기며 150 m 규칙에 걸린 가짜 환승(1954-04-28~1969-10-30), 환승은 거리로 정하지 않음 (8회차 2026-12-01)"},
+{
+"node": "n_usuki_ibusuki_makurazaki",
+"with": "n_wakida",
+"why": "JR九州 宇宿 역 안내·鹿児島市電 公式 電車路線・系統図 어디에도 乗換 안내 없음. 150 m 근접 규칙에만 걸림 (같은 이름 자동 규칙 폐지 뒤 근접 150 m 쌍 공식 안내 대조, 2026-12-21)"
+},
+{
+"node": "n_nishi_urakami",
+"with": "n_showamachidori",
+"why": "長崎電気軌道 公式 路線案内図에서 JR西浦上은 住吉 쪽에 배치되고 昭和町通에는 乗換 안내 없음. 150 m 근접 규칙에만 걸림 (같은 이름 자동 규칙 폐지 뒤 근접 150 m 쌍 공식 안내 대조, 2026-12-21)"
+},
+{
+"node": "n_higashikohama",
+"with": "n_kohama",
+"why": "阪堺 公式 노선도·「他線との主要連絡」에 東粉浜–南海 표시 없음, 南海 粉浜 역 안내에 乗換案内 없음(住吉鳥居前·住吉大社에는 있음). 150 m 근접 규칙에만 걸림 (같은 이름 자동 규칙 폐지 뒤 근접 150 m 쌍 공식 안내 대조, 2026-12-21)"
+}
 ]

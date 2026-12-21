@@ -65,7 +65,9 @@ _two+=[('위키 로마자와 사람 영어',k,'en_jawiki·en_fix') for k in sort
 _two+=[('공식이 있는 영어',k,'node_fix') for k,v in _ov('node_fix.json').items() if v.get('en') and k in _eo|_ej and k not in _new]
 _jp,_jj={frozenset(x) for x in _ov('hub_pairs.json')},{frozenset((x['node'],x['with'])) for x in _ov('hub_join.json')}
 _jn,_js={frozenset((x['node'],x['with'])) for x in _ov('hub_not.json')},{frozenset((x['node'],x['from'])) for x in _ov('hub_split.json')}
-_two+=[('환승 손 표 겹침',sorted(x),'') for x in sorted((_jp&_jj)|((_jp|_jj)&_jn)|(_jj&_js),key=sorted)]
+_jo=[frozenset((x['node'],x['with'])) for x in _ov('hub_official.json')]
+_two+=[('환승 손 표 겹침',sorted(x),'') for x in sorted((_jp&_jj)|((_jp|_jj|set(_jo))&_jn)|(_jj&_js)|(set(_jo)&(_jp|_jj)),key=sorted)]
+_two+=[('공식 환승 표 같은 쌍 두 번',sorted(x),'') for x in sorted({x for x in _jo if _jo.count(x)>1},key=sorted)]
 # 역 이전 사실은 wiki_insert_moves.json(옛 자리 노드를 끼우는 행의 new_node)과 moved.json(old·new·date) 두 곳에 걸쳐 있다. 한쪽만 고치면 옛 자리 노드와 이전 쌍이 어긋난다.
 # new_node가 있는 끼우기 행은 moved.json에 같은 쌍이 있어야 하고, 이전 쌍이 아니면 not_moved에 사유를 적는다 (9회차 B2-10).
 # 이전일은 moved.json의 date 하나만 원천이다. 끼우기 행의 moved 칸은 읽는 코드가 없는 사본이라 185칸을 지웠고 다시 적으면 멈춘다 (9회차 규칙 정리 2026-12-04)

@@ -1497,6 +1497,8 @@ rows=[]
 # 두 역이 함께 선 날이 없으면 환승 쌍이 될 수 없다(compile hub_rule ①, 같은 역 묶음만 합치는 행: 奥津軽いまべつ). 손 쌍 표는 노드 ID 쌍이다(2회차 B3)
 for x in OVR('hub_join.json'):
     if frozenset((x['node'],x['with'])) not in HP and cowork(x['node'],x['with']) and not NLINES[x['node']]&NLINES[x['with']]:rows.append(('hub_join',x['node'],x['with']))
+for x in OVR('hub_official.json'):
+    if frozenset((x['node'],x['with'])) not in HP:rows.append(('hub_official',x['node'],x['with']))
 NBYJA=collections.defaultdict(set)
 for (t_,i_),v_ in nm.items():
     if t_=='node':
@@ -1505,7 +1507,7 @@ for a_,b_ in OVR('hub_pairs.json'):
     A_,B_=({a_},{b_}) if a_.startswith('n_') and b_.startswith('n_') else (NBYJA.get(znorm_(a_),set()),NBYJA.get(znorm_(b_),set()))
     if not any(cowork(p,q) for p in A_ for q in B_):continue
     if not any(frozenset((p,q)) in HP for p in A_ for q in B_):rows.append(('hub_pairs',a_,b_))
-put('K06b hub_join·hub_pairs 행이 환승 쌍이 안 됨',rows,30)
+put('K06b hub_join·hub_pairs·hub_official 행이 환승 쌍이 안 됨',rows,30)
 HM=collections.defaultdict(set)
 for h_,x in m.execute('select hub_id,node_id from hub_member'):HM[h_].add(x)
 put('K06c hub 이름의 노드가 그 hub에 없음',[(h_,'n_'+h_[4:]) for h_ in HM if ('n_'+h_[4:]) in GRP and ('n_'+h_[4:]) not in HM[h_]],30)
