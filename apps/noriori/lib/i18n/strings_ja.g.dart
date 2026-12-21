@@ -272,6 +272,9 @@ class _Translations$record$ja implements Translations$record$ko {
 	);
 	@override String get roleAlighted => '乗降';
 	@override String get rolePassed => '通過';
+	@override String connectedRides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '乗り継ぎ記録 ${n}件',
+	);
 	@override String get search => '乗車記録を検索';
 	@override String get searchHint => '路線名・駅名';
 	@override String get searchClose => '検索を閉じる';
@@ -1650,6 +1653,7 @@ extension on TranslationsJa {
 			'record.transfers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '乗換 ${n}', ), 
 			'record.roleAlighted' => '乗降',
 			'record.rolePassed' => '通過',
+			'record.connectedRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '乗り継ぎ記録 ${n}件', ), 
 			'record.search' => '乗車記録を検索',
 			'record.searchHint' => '路線名・駅名',
 			'record.searchClose' => '検索を閉じる',
@@ -2041,9 +2045,9 @@ extension on TranslationsJa {
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
 			'sources.wikipedia.name' => '日本語版ウィキペディア',
 			'sources.wikipedia.use' => '路線図、接続、廃線履歴、読み',
-			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			_ => null,
 		} ?? switch (path) {
+			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => '英語名、一部の駅座標',
 			'sources.wikidata.terms' => 'CC0 1.0',

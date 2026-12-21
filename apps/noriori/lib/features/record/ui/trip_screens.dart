@@ -8,6 +8,7 @@ import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
+import '../controller/ride_filter.dart' show orderJourneys;
 import '../controller/trip_controller.dart';
 import 'ride_tile.dart';
 import 'record_layout.dart';
@@ -166,11 +167,14 @@ class TripDetailScreen extends ConsumerWidget {
       default:
         return Scaffold(appBar: AppBar(), body: const Center(child: CircularProgressIndicator()));
     }
-    final rides = (ref.watch(rideListProvider).value ?? const <RideSummary>[])
-        .where((ride) => ride.tripId?.value == tripId)
-        .toList()
-        .reversed
-        .toList();
+    // 오래된 기록부터. 한 번에 기록 묶음 안은 출발 노선부터 세운다(괄호는 그리지 않는다, DESIGN §6.1)
+    final rides = orderJourneys(
+      (ref.watch(rideListProvider).value ?? const <RideSummary>[])
+          .where((ride) => ride.tripId?.value == tripId)
+          .toList()
+          .reversed
+          .toList(),
+    );
     return Scaffold(
       appBar: AppBar(title: Text(trip.title)),
       body: ListView(

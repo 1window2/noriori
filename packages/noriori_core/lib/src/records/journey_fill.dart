@@ -1,0 +1,205 @@
+import 'retention.dart';
+
+// 옛 기록의 한 번에 기록 묶음 채움 (docs/research/v1.0.5-design.md §4.2·§11.4, DESIGN §6.1).
+//
+// 1.0.4까지의 「여러 노선 한 번에 기록」은 노선마다 한 기록을 같은 시각(`created_at`)에 저장했다. 묶음 칸이 생긴 뒤
+// 그 기록들을 다시 한 묶음으로 잇는다. 같은 기기에서 ±[fillWindowMs] 안에 만든 기록은 한 번에 기록과 그 나누기 조각
+// 말고는 생기지 않는다. 그 안에서 역이 끊김 없이 이어지는 사슬 하나가 설 때만 묶는다.
+
+/// 채움 후보 한 행. 저장소가 `ride`와 첫·끝 구간에서 읽는다.
+final class FillCandidate {
+  const FillCandidate({
+    required this.rideId,
+    required this.deviceId,
+    required this.createdAt,
+    required this.legCount,
+    required this.fromNode,
+    required this.toNode,
+    this.deletedAt,
+    this.importSource,
+    this.serviceId,
+    this.journeyId,
+    this.journeySeq,
+  });
+
+  final String rideId;
+  final String deviceId;
+  final int createdAt;
+  final int? deletedAt;
+  final String? importSource;
+  final String? serviceId;
+  final int legCount;
+
+  /// 첫 구간의 탄 역과 끝 구간의 내린 역.
+  final String fromNode;
+  final String toNode;
+  final String? journeyId;
+  final int? journeySeq;
+}
+
+/// 기록 하나에 쓸 묶음과 차례.
+final class JourneyFill {
+  const JourneyFill({required this.rideId, required this.journeyId, required this.seq});
+
+  final String rideId;
+  final String journeyId;
+  final int seq;
+
+  @override
+  bool operator ==(Object other) =>
+      other is JourneyFill && other.rideId == rideId && other.journeyId == journeyId && other.seq == seq;
+
+  @override
+  int get hashCode => Object.hash(rideId, journeyId, seq);
+
+  @override
+  String toString() => 'JourneyFill($rideId → $journeyId #$seq)';
+}
+
+/// 같은 묶음을 찾는 시각 창(밀리초). 나누기 조각의 만든 시각은 원래 시각에서 조각 수만큼 벗어난다
+/// (`ride_cut.dart`). 조각 수에 기대지 않는 상수로 둔다.
+const fillWindowMs = 32;
+
+/// 바꿔 쓸 행만 돌려준다. 같은 자료면 기기와 상관없이 같은 답이다(병합이 수렴한다). 두 번 돌리면 두 번째는 빈 목록이다.
+///
+/// [groupOf]는 역 묶음(환승역)이다. 앞 기록의 내린 역과 뒤 기록의 탄 역이 같은 묶음이면 이어진다.
+/// 휴지통의 기록도 되살릴 수 있는 동안([restoreDays])은 사슬에 든다: 1.0.4의 나누기가 끈 조각을 휴지통에 두었다.
+List<JourneyFill> planJourneyFill(
+  List<FillCandidate> rows,
+  String Function(String node) groupOf, {
+  required int now,
+}) {
+  final cutoff = restoreCutoff(now);
+  final pool = [
+    for (final row in rows)
+      if (row.importSource == null &&
+          row.serviceId == null &&
+          row.legCount == 1 &&
+          (row.deletedAt == null || row.deletedAt! > cutoff))
+        _Row(row, groupOf(row.fromNode), groupOf(row.toNode)),
+  ];
+  final byDevice = <String, List<_Row>>{};
+  for (final row in pool) {
+    (byDevice[row.source.deviceId] ??= []).add(row);
+  }
+  for (final rows in byDevice.values) {
+    rows.sort(_byTime);
+  }
+  final devices = byDevice.keys.toList()..sort();
+
+  // 한 바퀴의 결과가 다음 바퀴의 씨앗을 바꿀 수 있어 더 바뀌지 않을 때까지 돈다. 바퀴마다 묶이지 않은 기록이 줄거나
+  // 차례가 굳으므로 몇 바퀴 안에 멈춘다. 상한은 안전판이다.
+  for (var pass = 0; pass < 8; pass++) {
+    var changed = false;
+    for (final device in devices) {
+      final rows = byDevice[device]!;
+      for (final seed in _seeds(rows)) {
+        if (!seed.must.any((row) => row.journeyId == null)) continue;
+        final near = [
+          for (final row in rows)
+            if ((row.source.createdAt - seed.at).abs() <= fillWindowMs) row,
+        ];
+        final chain = _chain(near, seed.must);
+        if (chain == null || chain.length < 2) continue;
+        final ids = {for (final row in chain) ?row.journeyId};
+        // 한 기록만 낀 씨앗은 이미 있는 묶음에 끼울 때만 묶는다. 묶음이 서로 다르면 어느 쪽인지 모른다
+        if (ids.length > 1 || (!seed.sameTime && ids.isEmpty)) continue;
+        final journey = ids.isEmpty ? chain.first.source.rideId : ids.single;
+        // 이미 묶인 형제가 사슬 밖에도 있으면 차례를 다시 매길 수 없다
+        if (ids.isNotEmpty && rows.any((row) => row.journeyId == journey && !chain.contains(row))) continue;
+        for (final (i, row) in chain.indexed) {
+          if (row.journeyId != journey || row.journeySeq != i) {
+            row
+              ..journeyId = journey
+              ..journeySeq = i;
+            changed = true;
+          }
+        }
+      }
+    }
+    if (!changed) break;
+  }
+  return [
+    for (final row in pool)
+      if (row.journeyId != row.source.journeyId || row.journeySeq != row.source.journeySeq)
+        JourneyFill(rideId: row.source.rideId, journeyId: row.journeyId!, seq: row.journeySeq!),
+  ];
+}
+
+/// 채우는 동안 바뀌는 묶음 칸을 품은 후보.
+final class _Row {
+  _Row(this.source, this.fromGroup, this.toGroup)
+      : journeyId = source.journeyId,
+        journeySeq = source.journeySeq;
+
+  final FillCandidate source;
+  final String fromGroup;
+  final String toGroup;
+  String? journeyId;
+  int? journeySeq;
+}
+
+int _byTime(_Row a, _Row b) {
+  final order = a.source.createdAt.compareTo(b.source.createdAt);
+  return order != 0 ? order : a.source.rideId.compareTo(b.source.rideId);
+}
+
+/// 씨앗: 반드시 사슬에 들어야 할 기록과 창의 가운데 시각. 시각 오름차순이다. [sameTime]은 첫째 갈래다.
+///
+/// - 같은 시각에 2건 이상이고 그중 묶이지 않은 기록이 있음(1.0.4의 한 번에 기록)
+/// - 묶이지 않은 기록의 창 안에 이미 묶인 기록이 있음(되살린 나누기 조각 하나, 병합이 null로 덮은 행)
+List<({int at, List<_Row> must, bool sameTime})> _seeds(List<_Row> rows) {
+  final seeds = <({int at, List<_Row> must, bool sameTime})>[];
+  for (var i = 0; i < rows.length;) {
+    var j = i;
+    while (j < rows.length && rows[j].source.createdAt == rows[i].source.createdAt) {
+      j++;
+    }
+    final same = rows.sublist(i, j);
+    if (same.length >= 2 && same.any((row) => row.journeyId == null)) {
+      seeds.add((at: rows[i].source.createdAt, must: same, sameTime: true));
+    }
+    i = j;
+  }
+  for (final row in rows) {
+    if (row.journeyId != null) continue;
+    final at = row.source.createdAt;
+    final bound = rows.any(
+      (other) => other.journeyId != null && (other.source.createdAt - at).abs() <= fillWindowMs,
+    );
+    if (bound) seeds.add((at: at, must: [row], sameTime: false));
+  }
+  seeds.sort((a, b) {
+    final order = a.at.compareTo(b.at);
+    return order != 0 ? order : a.must.first.source.rideId.compareTo(b.must.first.source.rideId);
+  });
+  return seeds;
+}
+
+/// [near] 안에서 [must]를 모두 품고 갈래 없이 끝까지 이어지는 사슬. 서지 않으면 null이다.
+///
+/// 앞 기록의 내린 역 묶음과 뒤 기록의 탄 역 묶음이 같으면 잇는다. 시작은 어느 기록에서도 이어 들어오지 않는 기록이다.
+/// 다음이 둘 이상이면(갈래) 그 시작은 실패다. 창 안의 낯선 기록은 사슬에 맞지 않으면 빠진다.
+List<_Row>? _chain(List<_Row> near, List<_Row> must) {
+  final starts = [
+    for (final row in near)
+      if (!near.any((other) => !identical(other, row) && other.toGroup == row.fromGroup)) row,
+  ];
+  for (final start in starts) {
+    final path = [start];
+    var current = start;
+    while (true) {
+      final nexts = [
+        for (final row in near)
+          if (!path.contains(row) && row.fromGroup == current.toGroup) row,
+      ];
+      if (nexts.length != 1) {
+        if (nexts.isEmpty && must.every(path.contains)) return path;
+        break;
+      }
+      current = nexts.single;
+      path.add(current);
+    }
+  }
+  return null;
+}

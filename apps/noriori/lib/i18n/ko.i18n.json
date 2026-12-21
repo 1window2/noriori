@@ -144,6 +144,9 @@
     },
     "roleAlighted": "승하차",
     "rolePassed": "통과",
+    "connectedRides": {
+      "other": "이어 탄 기록 $n건"
+    },
     "search": "탑승 기록 검색",
     "searchHint": "노선·역 이름",
     "searchClose": "검색 닫기",

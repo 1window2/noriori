@@ -36,6 +36,7 @@ export 'src/pack/pack_choice.dart';
 export 'src/records/ride_changes.dart';
 export 'src/records/change.dart';
 export 'src/records/derived.dart';
+export 'src/records/journey_fill.dart';
 export 'src/records/merge.dart';
 export 'src/records/merge_preview.dart';
 export 'src/records/retention.dart';

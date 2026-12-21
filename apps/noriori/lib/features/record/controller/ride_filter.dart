@@ -243,3 +243,72 @@ int _nullsLast(Comparable<dynamic>? a, Comparable<dynamic>? b, {required bool de
   final order = a.compareTo(b);
   return descending ? -order : order;
 }
+
+/// 목록 한 줄이 한 번에 기록 괄호의 어디에 있는가 (DESIGN §6.1).
+enum BracketPart { none, first, middle, last }
+
+/// 목록 한 줄: 기록과 괄호 자리.
+typedef RideRow = ({RideSummary ride, BracketPart part});
+
+/// 정렬한 목록에서 한 번에 기록 묶음을 붙여 세운다 (docs/research/v1.0.5-design.md §4.3).
+///
+/// 탑승일자·추가일자 정렬에서만 묶는다. 거리·수정일자 정렬은 묶음이 흩어지는 것이 정렬의 뜻이라 묶지 않는다.
+/// 묶음은 첫 기록이 선 자리에 서고, 오름·내림은 묶음 사이 차례에만 듣는다. 묶음 안은 늘 출발 노선 → 도착 노선
+/// (`journeySeq`, 만든 시각, ID)이다. 탑승일자 정렬에서는 날짜를 따로 고친 기록이 묶음에서 빠져 자기 날짜에 선다.
+/// 거르기·검색 뒤 남은 것끼리 묶으므로 하나만 남으면 괄호가 없다.
+List<RideRow> groupRides(List<RideSummary> sorted, RideSort sort) {
+  if (sort.key != RideSortKey.rideDate && sort.key != RideSortKey.added) {
+    return [for (final ride in sorted) (ride: ride, part: BracketPart.none)];
+  }
+  Object? key(RideSummary ride) => switch (ride.journeyId) {
+        null => null,
+        final id => sort.key == RideSortKey.rideDate ? (id, ride.dateInput) : id,
+      };
+  return [
+    for (final bucket in _buckets(sorted, key))
+      if (bucket.length < 2)
+        (ride: bucket.single, part: BracketPart.none)
+      else
+        for (final (i, ride) in bucket.indexed)
+          (
+            ride: ride,
+            part: i == 0 ? BracketPart.first : (i == bucket.length - 1 ? BracketPart.last : BracketPart.middle),
+          ),
+  ];
+}
+
+/// 한 번에 기록 묶음 안의 기록을 출발 노선부터 세운다. 묶음은 첫 기록이 선 자리에 선다. 여정 화면이 쓴다
+/// (여정 안은 이미 한 묶음이라 괄호는 그리지 않는다).
+List<RideSummary> orderJourneys(List<RideSummary> rides) => [
+      for (final bucket in _buckets(rides, (ride) => ride.journeyId)) ...bucket,
+    ];
+
+/// [key]가 같은 기록을 첫 등장 자리에 모으고 묶음 안을 차례대로 세운다. 키가 null이면 혼자다.
+List<List<RideSummary>> _buckets(List<RideSummary> rides, Object? Function(RideSummary ride) key) {
+  final buckets = <List<RideSummary>>[];
+  final at = <Object, List<RideSummary>>{};
+  for (final ride in rides) {
+    final k = key(ride);
+    if (k == null) {
+      buckets.add([ride]);
+      continue;
+    }
+    final bucket = at[k];
+    if (bucket != null) {
+      bucket.add(ride);
+    } else {
+      buckets.add(at[k] = [ride]);
+    }
+  }
+  for (final bucket in buckets) {
+    if (bucket.length > 1) bucket.sort(_inJourney);
+  }
+  return buckets;
+}
+
+int _inJourney(RideSummary a, RideSummary b) {
+  final seq = (a.journeySeq ?? 0).compareTo(b.journeySeq ?? 0);
+  if (seq != 0) return seq;
+  final created = a.createdAtMs.compareTo(b.createdAtMs);
+  return created != 0 ? created : a.rideId.value.compareTo(b.rideId.value);
+}

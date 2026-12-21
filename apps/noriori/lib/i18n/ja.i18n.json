@@ -144,6 +144,9 @@
     },
     "roleAlighted": "乗降",
     "rolePassed": "通過",
+    "connectedRides": {
+      "other": "乗り継ぎ記録 $n件"
+    },
     "search": "乗車記録を検索",
     "searchHint": "路線名・駅名",
     "searchClose": "検索を閉じる",

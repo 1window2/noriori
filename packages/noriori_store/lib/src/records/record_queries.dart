@@ -44,6 +44,7 @@ final class RecordQueries {
         '''
         SELECT r.id, r.date_input, r.service_id, r.trip_id, c.date, c.km10, c.resolve_status, c.effective_hi,
                r.created_at, r.updated_at, r.import_source, r.from_alighted, r.to_alighted,
+               r.journey_id, r.journey_seq,
                json_array_length(r.transfer_nodes) AS transfer_count,
                (SELECT group_concat(u.line_id, ',') FROM (
                   SELECT k.line_id FROM ride_leg_cache k WHERE k.ride_id = r.id
@@ -99,6 +100,11 @@ final class RecordQueries {
                   final ids? when ids.isNotEmpty => ids.split(',').toSet(),
                   _ => const <String>{},
                 },
+                journeyId: switch (row.readNullable<String>('journey_id')) {
+                  final id? => RideId(id),
+                  null => null,
+                },
+                journeySeq: row.readNullable<int>('journey_seq'),
               ),
           ]);
 

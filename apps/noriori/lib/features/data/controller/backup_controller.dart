@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../app/session_providers.dart';
 import '../platform/channel_backup_folder.dart';
+import '../../../app/journey_fill_runner.dart';
 import '../../../app/log.dart';
 import 'merge_offer.dart';
 
@@ -201,6 +202,8 @@ class BackupController extends Notifier<BackupState> {
         folder: ref.read(backupFolderProvider),
         records: ref.read(sessionProvider).records,
         premerge: _premerge,
+        // 병합·되돌리기 뒤 옛 한 번에 기록 묶음을 다시 채운다 (DESIGN §6.1)
+        afterWrite: () => runJourneyFill(ref.read(sessionProvider).records, ref.read(networkProvider)),
       );
 
   Future<List<BackupCandidate>> candidates() => _restore.candidates();

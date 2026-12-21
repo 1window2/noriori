@@ -57,7 +57,7 @@ final class BackupContents {
 typedef BackupStep = Map<String, Object?> Function(Map<String, Object?> tables);
 
 /// 스키마를 올릴 때 마이그레이션과 함께 추가한다. 나간 파일은 고칠 수 없다.
-const Map<int, BackupStep> backupSteps = {1: _withoutPhoto, 2: _withVisitTone};
+const Map<int, BackupStep> backupSteps = {1: _withoutPhoto, 2: _withVisitTone, 3: _withJourney};
 
 /// 1 → 2. 쓰지 않던 `photo` 표를 뺀다. 외래 키는 파일의 꼴을 바꾸지 않는다: 구간은 기록 안에 들어 있고,
 /// 없는 여정을 가리키는 기록은 저장이 지금 DB를 보고 묶음을 푼다(파일만 보고는 알 수 없다).
@@ -66,6 +66,20 @@ Map<String, Object?> _withoutPhoto(Map<String, Object?> tables) => {...tables}..
 /// 2 → 3. 방문에 `tone`(갈래) 칸이 생겼다. 옛 파일의 방문에는 이 칸이 없고, 읽을 때 null(역 전체 방문)이다.
 /// 표의 꼴은 그대로라 바꿀 것이 없다.
 Map<String, Object?> _withVisitTone(Map<String, Object?> tables) => tables;
+
+/// 3 → 4. 기록에 한 번에 기록 묶음 칸 2개(`journey_id`·`journey_seq`)가 생겼다. 옛 파일의 기록마다 null을 넣는다.
+/// 묶음은 병합 뒤 옛 기록 채움이 다시 찾는다 (`planJourneyFill`).
+Map<String, Object?> _withJourney(Map<String, Object?> tables) {
+  final rides = tables['ride'];
+  if (rides is! List<Object?>) return tables;
+  return {
+    ...tables,
+    'ride': [
+      for (final ride in rides)
+        if (ride is Map<String, Object?>) {...ride, 'journey_id': null, 'journey_seq': null} else ride,
+    ],
+  };
+}
 
 /// 백업 파일 하나. 형식은 첫 공개 뒤에 고칠 수 없으므로 열 이름을 DB 열과 같게 둔다.
 final class BackupFile {
@@ -292,6 +306,8 @@ Map<String, Object?> _rideToJson(Ride ride) => {
       'dataset_version': ride.datasetVersion,
       'import_source': ride.importSource,
       'import_raw': ride.importRaw,
+      'journey_id': ride.journeyId,
+      'journey_seq': ride.journeySeq,
       'legs': ride.legs.map(_legToJson).toList(),
     };
 
@@ -317,6 +333,8 @@ Ride _rideFromJson(Map<String, Object?> json) => Ride(
       datasetVersion: json['dataset_version']! as String,
       importSource: json['import_source'] as String?,
       importRaw: json['import_raw'] as String?,
+      journeyId: _map(json['journey_id'], RideId.new),
+      journeySeq: json['journey_seq'] as int?,
       legs: _legs(json),
     );
 

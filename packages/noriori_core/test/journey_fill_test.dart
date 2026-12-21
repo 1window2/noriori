@@ -1,0 +1,198 @@
+import 'package:noriori_core/noriori_core.dart';
+import 'package:test/test.dart';
+
+// 옛 기록의 한 번에 기록 묶음 채움 (docs/research/v1.0.5-design.md §4.2·§11.4).
+
+const _day = 24 * 60 * 60 * 1000;
+const _now = 400 * _day;
+const _t = _now - 10 * _day;
+
+FillCandidate _row(
+  String id,
+  String from,
+  String to, {
+  int at = _t,
+  String device = 'd',
+  int? deleted,
+  String? journey,
+  int? seq,
+  String? source,
+  String? service,
+  int legs = 1,
+}) =>
+    FillCandidate(
+      rideId: id,
+      deviceId: device,
+      createdAt: at,
+      deletedAt: deleted,
+      importSource: source,
+      serviceId: service,
+      legCount: legs,
+      fromNode: from,
+      toNode: to,
+      journeyId: journey,
+      journeySeq: seq,
+    );
+
+List<JourneyFill> _plan(List<FillCandidate> rows, {Map<String, String> groups = const {}}) =>
+    planJourneyFill(rows, (node) => groups[node] ?? node, now: _now);
+
+/// 채움 결과를 써 넣은 후보. 두 번째로 돌릴 때 쓴다.
+List<FillCandidate> _applied(List<FillCandidate> rows, List<JourneyFill> fills) {
+  final by = {for (final fill in fills) fill.rideId: fill};
+  return [
+    for (final row in rows)
+      switch (by[row.rideId]) {
+        null => row,
+        final fill => _row(
+            row.rideId,
+            row.fromNode,
+            row.toNode,
+            at: row.createdAt,
+            device: row.deviceId,
+            deleted: row.deletedAt,
+            journey: fill.journeyId,
+            seq: fill.seq,
+            source: row.importSource,
+            service: row.serviceId,
+            legs: row.legCount,
+          ),
+      },
+  ];
+}
+
+/// 기록 ID → (묶음, 차례).
+Map<String, (String, int)> _byRide(List<JourneyFill> fills) => {
+      for (final fill in fills) fill.rideId: (fill.journeyId, fill.seq),
+    };
+
+void main() {
+  test('같은 시각 3건이 역으로 이어지면 출발 노선부터 한 묶음이다', () {
+    // ID 차례와 역 차례가 다르다
+    final rows = [_row('z', 'b', 'c'), _row('a', 'c', 'd'), _row('m', 'a', 'b')];
+    final fills = _plan(rows);
+    expect(_byRide(fills), {'m': ('m', 0), 'z': ('m', 1), 'a': ('m', 2)});
+    expect(_plan(_applied(rows, fills)), isEmpty, reason: '두 번 돌려도 바꿀 것이 없다');
+  });
+
+  test('환승역 묶음이 같으면 다른 노드라도 이어진다', () {
+    final rows = [_row('r1', 'a', 'b1'), _row('r2', 'b2', 'c')];
+    expect(_plan(rows), isEmpty, reason: '묶음을 모르면 끊긴다');
+    expect(_byRide(_plan(rows, groups: {'b1': 'g', 'b2': 'g'})), {'r1': ('r1', 0), 'r2': ('r1', 1)});
+  });
+
+  test('1.0.4 나누기 조각(+1ms, −1ms, 휴지통 조각)도 사슬에 든다', () {
+    final rows = [
+      _row('r1', 'a', 'b'),
+      // r2를 같은 날 안에서 나눔: 조각은 T, T+1
+      _row('r2', 'b', 'x'),
+      _row('r2b', 'x', 'c', at: _t + 1),
+      // r3를 날짜 경계에서 나눔: 조각은 T−1(끈 조각, 휴지통), T
+      _row('r3a', 'c', 'y', at: _t - 1, deleted: _now - 5 * _day),
+      _row('r3', 'y', 'd'),
+    ];
+    final fills = _plan(rows);
+    expect(_byRide(fills), {
+      'r1': ('r1', 0),
+      'r2': ('r1', 1),
+      'r2b': ('r1', 2),
+      'r3a': ('r1', 3),
+      'r3': ('r1', 4),
+    });
+    expect(_plan(_applied(rows, fills)), isEmpty);
+  });
+
+  test('되살릴 수 없는 휴지통 조각이 빠져 사슬이 끊기면 묶지 않는다', () {
+    final rows = [
+      _row('r1', 'a', 'b'),
+      _row('r2a', 'b', 'x', at: _t - 1, deleted: _now - 40 * _day),
+      _row('r2', 'x', 'c'),
+    ];
+    expect(_plan(rows), isEmpty);
+  });
+
+  test('이미 묶인 형제 사이에 끼우면 묶음 전체의 차례를 다시 매긴다', () {
+    final rows = [
+      _row('a', 'p', 'q', journey: 'a', seq: 0),
+      _row('c', 'r', 's', journey: 'a', seq: 1),
+      // 되살린 나누기 조각 하나(같은 시각 짝이 없다)
+      _row('b', 'q', 'r', at: _t + 1),
+    ];
+    final fills = _plan(rows);
+    expect(_byRide(fills), {'b': ('a', 1), 'c': ('a', 2)});
+    expect(_plan(_applied(rows, fills)), isEmpty);
+  });
+
+  test('병합이 묶음을 null로 덮은 행은 다시 같은 묶음으로 채운다', () {
+    final rows = [
+      _row('a', 'p', 'q', journey: 'a', seq: 0),
+      _row('b', 'q', 'r'),
+      _row('c', 'r', 's', journey: 'a', seq: 2),
+    ];
+    expect(_byRide(_plan(rows)), {'b': ('a', 1)});
+  });
+
+  test('갈래가 있으면 사슬이 서지 않아 묶지 않는다', () {
+    final rows = [_row('r1', 'a', 'b'), _row('r2', 'b', 'c'), _row('r3', 'b', 'd')];
+    expect(_plan(rows), isEmpty);
+  });
+
+  test('창 안의 낯선 기록은 사슬에 맞지 않으면 빠진다', () {
+    final rows = [
+      _row('r1', 'a', 'b'),
+      _row('r2', 'b', 'c'),
+      _row('odd', 'x', 'y', at: _t + 5),
+      // 창 밖의 이어지는 기록도 빠진다
+      _row('far', 'c', 'd', at: _t + 33),
+    ];
+    expect(_byRide(_plan(rows)), {'r1': ('r1', 0), 'r2': ('r1', 1)});
+  });
+
+  test('가져온 기록·운행 계통 기록·여러 구간 기록·다른 기기의 기록은 후보가 아니다', () {
+    expect(_plan([_row('r1', 'a', 'b', source: 'csv'), _row('r2', 'b', 'c', source: 'csv')]), isEmpty);
+    expect(_plan([_row('r1', 'a', 'b', service: 's'), _row('r2', 'b', 'c')]), isEmpty);
+    expect(_plan([_row('r1', 'a', 'b', legs: 2), _row('r2', 'b', 'c')]), isEmpty);
+    expect(_plan([_row('r1', 'a', 'b'), _row('r2', 'b', 'c', device: 'e')]), isEmpty);
+  });
+
+  test('1.0.5에서 저장한 묶음(모두 값이 있음)은 씨앗이 아니다. 나눈 조각의 같은 차례도 그대로 둔다', () {
+    final rows = [
+      _row('a', 'p', 'q', journey: 'a', seq: 0),
+      _row('b', 'q', 'x', journey: 'a', seq: 1),
+      _row('b2', 'x', 'r', at: _t + 1, journey: 'a', seq: 1),
+      _row('c', 'r', 's', journey: 'a', seq: 2),
+    ];
+    expect(_plan(rows), isEmpty);
+  });
+
+  test('묶인 형제 둘이 다른 묶음이면 끼우지 않는다', () {
+    final rows = [
+      _row('a', 'p', 'q', journey: 'a', seq: 0),
+      _row('b', 'q', 'r', at: _t + 1),
+      _row('c', 'r', 's', journey: 'c', seq: 0),
+    ];
+    expect(_plan(rows), isEmpty);
+  });
+
+  test('기기 둘에서 같은 자료면 차례와 상관없이 같은 답이다', () {
+    final rows = [
+      _row('r1', 'a', 'b'),
+      _row('r2', 'b', 'x'),
+      _row('r2b', 'x', 'c', at: _t + 1),
+      _row('r3', 'c', 'd'),
+      _row('s1', 'k', 'l', device: 'e', at: _t + 3),
+      _row('s2', 'l', 'm', device: 'e', at: _t + 3),
+    ];
+    final one = _plan(rows);
+    final other = _plan(rows.reversed.toList());
+    expect(other.toSet(), one.toSet());
+    expect(_byRide(one), {
+      'r1': ('r1', 0),
+      'r2': ('r1', 1),
+      'r2b': ('r1', 2),
+      'r3': ('r1', 3),
+      's1': ('s1', 0),
+      's2': ('s1', 1),
+    });
+  });
+}

@@ -120,7 +120,7 @@ void main() {
 
   group('스키마 1에서 올리기', () {
     test('버전 번호와 단계가 한 쌍이다', () {
-      expect(userSchemaVersion, 3);
+      expect(userSchemaVersion, 4);
       expect(backupSteps.keys, [for (var from = 1; from < userSchemaVersion; from++) from]);
     });
 
@@ -185,7 +185,7 @@ void main() {
 
       final session = ((await cold().run()) as StartReady).session;
       final version = await session.db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 3);
+      expect(version.read<int>('user_version'), userSchemaVersion);
       expect(File(p.join(paths.support.path, 'user.before-2.sqlite')).existsSync(), isTrue, reason: '올리기 전 사본');
       final store = session.records;
       final visit = (await store.visit(const VisitId('v')))!;
@@ -211,6 +211,83 @@ void main() {
       await db.customSelect('SELECT 1').get();
       await db.close();
       expect(_definitions(paths.userDb), _definitions(fresh));
+    });
+
+    test('스키마 3(1.0.4)의 기록은 묶음 칸이 NULL로 올라오고, 채움이 한 번에 기록을 다시 묶는다', () async {
+      paths.support.createSync(recursive: true);
+      _writeSchema1(paths.userDb);
+      // 스키마 3까지만 올린다. 그 판의 기록 표에는 묶음 칸이 없다
+      final three = UserDb(openDirect(paths.userDb), version: 3);
+      final columns = await three.customSelect("SELECT name FROM pragma_table_info('ride')").get();
+      expect(columns.map((row) => row.read<String>('name')), isNot(contains('journey_id')));
+      // 1.0.4의 한 번에 기록: 같은 기기·같은 시각에 노선마다 한 기록
+      for (final (id, from, to) in [('j2', 'n_b', 'n_c'), ('j1', 'n_a', 'n_b'), ('j3', 'n_c', 'n_d')]) {
+        await three.customStatement(
+          "INSERT INTO ride (id, created_at, updated_at, deleted_at, device_id, transfer_nodes, from_alighted, to_alighted, "
+          "dataset_version) VALUES ('$id', 5000, 5000, NULL, 'd', '[]', 1, 1, 'e')",
+        );
+        await three.customStatement(
+          "INSERT INTO ride_leg VALUES ('$id', 0, 'l_a', 'r_a', '$from', '$to', NULL, NULL, 0, '線', 'A', 'B')",
+        );
+      }
+      await three.close();
+
+      final session = ((await cold().run()) as StartReady).session;
+      final version = await session.db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), 4);
+      expect(File(p.join(paths.support.path, 'user.before-3.sqlite')).existsSync(), isTrue, reason: '올리기 전 사본');
+      final store = session.records;
+      final before = {for (final ride in await store.allRides()) ride.id: ride};
+      expect([for (final id in ['j1', 'j2', 'j3']) (before[id]!.journeyId, before[id]!.journeySeq)], everyElement((null, null)));
+      final indexes = await session.db.customSelect("SELECT name FROM pragma_index_list('ride')").get();
+      expect(indexes.map((row) => row.read<String>('name')), contains('ride_journey'));
+
+      expect(await store.fillOldJourneys((node) => node), 3);
+      final after = {for (final ride in await store.allRides()) ride.id: ride};
+      expect([for (final id in ['j1', 'j2', 'j3']) (after[id]!.journeyId, after[id]!.journeySeq)], [
+        (const RideId('j1'), 0),
+        (const RideId('j1'), 1),
+        (const RideId('j1'), 2),
+      ]);
+      expect([for (final id in ['j1', 'j2', 'j3']) after[id]!.updatedAt], everyElement(5000), reason: '사용자가 고친 것이 아니다');
+      // 가져온 기록(같은 시각의 r1·r2)은 묶지 않는다
+      expect(after['r1']!.journeyId, isNull);
+      expect(await store.fillOldJourneys((node) => node), 0, reason: '두 번째는 바꿀 것이 없다');
+      final listed = {for (final ride in await RecordQueries(session.db).watchRides().first) ride.rideId.value: ride};
+      expect((listed['j3']!.journeyId, listed['j3']!.journeySeq), (const RideId('j1'), 2));
+      await session.close();
+
+      final fresh = File(p.join(scratch.path, 'fresh.sqlite'));
+      final db = UserDb(openDirect(fresh));
+      await db.customSelect('SELECT 1').get();
+      await db.close();
+      expect(_definitions(paths.userDb), _definitions(fresh));
+    });
+
+    test('채움은 updated_at·변경 내역을 바꾸지 않고 목록 스트림에 알린다', () async {
+      final db = await open('fill');
+      final store = RecordStore(db, interpreter: StubInterpreter(), now: () => 9000);
+      await store.apply(Change(before: const [], after: [sampleRide('a'), sampleRide('b')]));
+      final stamps = {for (final ride in await store.allRides()) ride.id: ride.updatedAt};
+      final notes = (await store.snapshot()).changeNotes.length;
+      final seen = <List<String?>>[];
+      final watching = RecordQueries(db).watchRides().listen((rows) => seen.add([for (final r in rows) r.journeyId?.value]));
+      addTearDown(watching.cancel);
+      await pumpEventQueue();
+      expect(
+        await store.fillJourneys(const [
+          JourneyFill(rideId: 'a', journeyId: 'a', seq: 0),
+          JourneyFill(rideId: 'b', journeyId: 'a', seq: 1),
+        ]),
+        2,
+      );
+      expect(await store.fillJourneys(const []), 0);
+      final rides = {for (final ride in await store.allRides()) ride.id: ride};
+      expect({for (final MapEntry(:key, :value) in rides.entries) key: value.updatedAt}, stamps);
+      expect([rides['a']!.journeySeq, rides['b']!.journeyId], [0, const RideId('a')]);
+      expect((await store.snapshot()).changeNotes, hasLength(notes));
+      await pumpEventQueue();
+      expect(seen.last, ['a', 'a']);
     });
 
     test('올린 DB를 다시 열어도 같은 단계를 또 돌리지 않는다', () async {
@@ -483,6 +560,91 @@ void main() {
       expect((await store.ride(const RideId('r2')))!.tripId, isNull);
       expect(await SettingStore(db).read('theme'), 'dark');
       expect(((await restore.merge('noriori-500.json')) as RestoreMerged).taken, 0);
+    });
+
+    /// 1.0.4(스키마 3)의 앱이 쓴 파일. 기록에 묶음 칸이 없다. [ids]의 기록은 같은 시각에 역으로 이어진다.
+    String backup3({required int updatedAt, List<String> ids = const ['k1', 'k2', 'k3']}) => jsonEncode({
+          'kind': 'noriori-backup',
+          'format': 2,
+          'user_version': 3,
+          'edition': '2026-12-21',
+          'app_build': 11,
+          'exported_at': 7000,
+          'tables': {
+            'trip': const <Object>[],
+            'ride': [
+              for (final id in ids)
+                {
+                  'id': id,
+                  'created_at': 6000,
+                  'updated_at': updatedAt,
+                  'deleted_at': null,
+                  'device_id': 'old',
+                  'trip_id': null,
+                  'date_input': '2024-05-01',
+                  'times': null,
+                  'train_name': null,
+                  'car_no': null,
+                  'note': null,
+                  'service_id': null,
+                  'transfer_nodes': const <String>[],
+                  'from_alighted': true,
+                  'to_alighted': true,
+                  'dataset_version': '2026-12-21',
+                  'import_source': null,
+                  'import_raw': null,
+                  'legs': [
+                    {
+                      'seq': 0,
+                      'line_id': 'l_a',
+                      'route_id': 'r_a',
+                      'from_node': 'n_${id.substring(1)}',
+                      'to_node': 'n_${int.parse(id.substring(1)) + 1}',
+                      'direction': null,
+                      'resolve_as_of': null,
+                      'resolve_unknown': false,
+                      'line_label': '線',
+                      'from_label': 'A',
+                      'to_label': 'B',
+                    },
+                  ],
+                },
+            ],
+            'visit': const <Object>[],
+            'setting': const <Object>[],
+            'change_report': const <Object>[],
+          },
+        });
+
+    test('스키마 3의 백업을 병합하면 채움이 한 번에 기록을 묶고, null로 덮은 행도 다시 채운다', () async {
+      final db = await open('journey-backup');
+      final store = RecordStore(db, interpreter: StubInterpreter(), now: () => 9000);
+      final folder = LocalBackupFolder(Directory(p.join(scratch.path, 'folder')));
+      await folder.write('noriori-7000.json', backup3(updatedAt: 6000));
+      var filled = 0;
+      final restore = BackupRestore(
+        folder: folder,
+        records: store,
+        afterWrite: () async => filled += await store.fillOldJourneys((node) => node),
+      );
+      expect(((await restore.merge('noriori-7000.json')) as RestoreMerged).taken, 3);
+      expect(filled, 3);
+      Future<List<(String?, int?)>> bundle() async {
+        final rides = {for (final ride in await store.allRides()) ride.id: ride};
+        return [for (final id in ['k1', 'k2', 'k3']) (rides[id]!.journeyId?.value, rides[id]!.journeySeq)];
+      }
+
+      expect(await bundle(), [('k1', 0), ('k1', 1), ('k1', 2)]);
+      // 더 새 시각의 옛 행 하나가 묶음을 null로 덮는다. 채움이 같은 묶음으로 되돌린다
+      await folder.write('noriori-7001.json', backup3(updatedAt: 6500, ids: ['k2']));
+      expect(((await restore.merge('noriori-7001.json')) as RestoreMerged).taken, 1);
+      expect(filled, 4);
+      expect(await bundle(), [('k1', 0), ('k1', 1), ('k1', 2)]);
+      // 되돌리기도 같은 길로 채운다
+      final snapshot = await store.snapshot();
+      await db.customStatement('UPDATE ride SET journey_id = NULL, journey_seq = NULL');
+      await restore.revertTo(snapshot);
+      expect(await bundle(), [('k1', 0), ('k1', 1), ('k1', 2)]);
     });
 
     test('지금 쓰는 백업에는 photo 표가 없고 다시 읽힌다', () async {

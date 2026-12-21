@@ -8,6 +8,7 @@ import 'package:path_provider/path_provider.dart';
 import '../features/data/platform/channel_backup_folder.dart';
 import '../i18n/strings.g.dart';
 import 'bundle_pack_assets.dart';
+import 'journey_fill_runner.dart';
 import 'log.dart';
 import 'session_providers.dart';
 
@@ -88,6 +89,10 @@ Future<AppStart> startApp({bool restoring = false}) async {
     },
     now: () => DateTime.now().millisecondsSinceEpoch,
   ).run(restoring: restoring);
+  // 세션이 준비되면 옛 한 번에 기록 묶음을 한 번 채운다. 실패해도 시작을 막지 않는다
+  if ((outcome, world) case (StartReady(:final session), final PackWorld ready?)) {
+    await runJourneyFill(session.records, ready.network);
+  }
   return AppStart(outcome, world);
 }
 

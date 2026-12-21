@@ -16,6 +16,7 @@ import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/file_share.dart';
 import 'package:noriori/features/data/controller/export_controller.dart';
 import 'package:noriori/features/data/controller/news_controller.dart';
+import 'package:noriori/features/record/controller/journey_controller.dart';
 import 'package:noriori/features/record/controller/line_detail_controller.dart';
 import 'package:noriori/features/record/controller/line_search_controller.dart';
 import 'package:noriori/features/record/controller/record_session_controller.dart';
@@ -794,6 +795,56 @@ void main() {
       await store.delete('news_seen');
     });
   }, skip: _skip != null);
+
+  test('여러 노선 한 번에 기록: 묶음은 첫 기록의 ID, 차례는 출발 노선부터', skip: _skip, () async {
+    final network = rig.network;
+    final day = DateSpan.parse('2026-11-02');
+    final interpreter = RideInterpreter(network);
+    final stops = [
+      for (final route in network.routes.values)
+        if (route.role == 'main')
+          ...network
+              .stops(route.id)
+              .where((stop) =>
+                  stop.isStop && network.isShown(stop.node) && stateOfPeriod(day, stop.period) == PeriodState.yes)
+              .map((stop) => stop.node),
+    ];
+    final random = math.Random(5);
+    Journey? journey;
+    for (var run = 0; run < 400 && journey == null; run++) {
+      final found = findJourney(
+        network,
+        stops[random.nextInt(stops.length)],
+        stops[random.nextInt(stops.length)],
+        date: day,
+        today: '2026-11-02',
+      );
+      if (found != null && found.legs.length >= 3) journey = found;
+    }
+    expect(journey, isNotNull, reason: '노선 셋 이상을 잇는 경로');
+    final container = rig.container();
+    addTearDown(container.dispose);
+    await container.read(deviceIdProvider.future);
+    final change = await container.read(journeyCommandsProvider).save(journey!, title: '한 번에', date: '2026-11-02');
+    expect(change, isNotNull);
+    final rides = change!.after.whereType<Ride>().toList();
+    expect(rides, hasLength(journey.legs.length));
+    for (final (i, ride) in rides.indexed) {
+      expect([ride.journeyId, ride.journeySeq], [rides.first.rideId, i]);
+      expect(ride.legs.single.fromNode.value, journey.legs[i].from);
+      expect(interpreter.unridable(ride), isFalse);
+      // 저장한 행에도 그대로 있다
+      final saved = (await rig.session.records.ride(ride.rideId))!;
+      expect([saved.journeyId, saved.journeySeq], [rides.first.rideId, i]);
+    }
+    // 1.0.5에서 저장한 묶음은 채움의 씨앗이 아니다
+    expect(planJourneyFill(await rig.session.records.journeyCandidates(), (node) => node, now: rides.first.createdAt), isEmpty);
+    final trip = change.after.whereType<Trip>().single;
+    await rig.session.records.apply(Change(before: change.after, after: [
+      for (final row in change.after) row.withDeletedAt(99999999),
+    ]));
+    expect((await rig.session.records.trip(trip.tripId))!.isDeleted, isTrue);
+  });
 
   test('두 역을 노선을 넘어 잇고 구간마다 재해석된다', skip: _skip, () {
     final network = rig.network;

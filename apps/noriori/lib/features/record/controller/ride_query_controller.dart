@@ -114,10 +114,14 @@ Set<RailTone> rideTones(Network network, RideSummary ride) {
 }
 
 /// 목록에 보일 기록. [total]은 거르기 전 그 자리의 건수, [roles]는 역 기준 목록에서 기록마다 그 역의 역할이다.
+///
+/// [rides]는 거르고 정렬한 차례, [rows]는 그것을 한 번에 기록 묶음으로 붙여 세운 화면의 줄이다([groupRides]).
 final class RideListResult {
-  const RideListResult({required this.rides, required this.total, this.roles = const {}});
+  RideListResult({required this.rides, required this.total, this.roles = const {}, List<RideRow>? rows})
+      : rows = rows ?? [for (final ride in rides) (ride: ride, part: BracketPart.none)];
 
   final List<RideSummary> rides;
+  final List<RideRow> rows;
   final int total;
   final Map<RideId, NodeRole> roles;
 }
@@ -147,8 +151,10 @@ final rideListResultProvider = Provider.autoDispose.family<AsyncValue<RideListRe
   return all.whenData((rides) {
     final within = only?.value;
     final scoped = within == null ? rides : [for (final ride in rides) if (within.contains(ride.rideId)) ride];
+    final sorted = applyRideQuery(scoped, query, tonesOf: (ride) => rideTones(network, ride), index: index, today: today);
     return RideListResult(
-      rides: applyRideQuery(scoped, query, tonesOf: (ride) => rideTones(network, ride), index: index, today: today),
+      rides: sorted,
+      rows: groupRides(sorted, query.sort),
       total: scoped.length,
       roles: roles,
     );

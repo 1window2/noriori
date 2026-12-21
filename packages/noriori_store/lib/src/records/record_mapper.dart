@@ -44,6 +44,8 @@ Ride rideFromRow(RideRow row, List<RideLegRow> legs) => Ride(
       toAlighted: row.toAlighted,
       importSource: row.importSource,
       importRaw: row.importRaw,
+      journeyId: row.journeyId == null ? null : RideId(row.journeyId!),
+      journeySeq: row.journeySeq,
     );
 
 RideTableCompanion rideToRow(Ride ride) => RideTableCompanion.insert(
@@ -65,6 +67,8 @@ RideTableCompanion rideToRow(Ride ride) => RideTableCompanion.insert(
       datasetVersion: ride.datasetVersion,
       importSource: Value(ride.importSource),
       importRaw: Value(ride.importRaw),
+      journeyId: Value(ride.journeyId),
+      journeySeq: Value(ride.journeySeq),
     );
 
 RideLegTableCompanion legToRow(RideId ride, RideLeg leg) => RideLegTableCompanion.insert(

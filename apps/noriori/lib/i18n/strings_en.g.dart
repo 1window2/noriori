@@ -273,6 +273,10 @@ class _Translations$record$en implements Translations$record$ko {
 	);
 	@override String get roleAlighted => 'Alighted';
 	@override String get rolePassed => 'Passed';
+	@override String connectedRides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} connected ride',
+		other: '${n} connected rides',
+	);
 	@override String get search => 'Search rides';
 	@override String get searchHint => 'Line or station';
 	@override String get searchClose => 'Close search';
@@ -1686,6 +1690,7 @@ extension on TranslationsEn {
 			'record.transfers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} transfer', other: '${n} transfers', ), 
 			'record.roleAlighted' => 'Alighted',
 			'record.rolePassed' => 'Passed',
+			'record.connectedRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} connected ride', other: '${n} connected rides', ), 
 			'record.search' => 'Search rides',
 			'record.searchHint' => 'Line or station',
 			'record.searchClose' => 'Close search',
@@ -2077,9 +2082,9 @@ extension on TranslationsEn {
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
 			'sources.wikipedia.name' => 'Japanese Wikipedia',
 			'sources.wikipedia.use' => 'Line diagrams, connections, closure history, Japanese readings',
-			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			_ => null,
 		} ?? switch (path) {
+			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => 'English names, some station coordinates',
 			'sources.wikidata.terms' => 'CC0 1.0',

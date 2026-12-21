@@ -69,6 +69,7 @@ final class BackupRestore {
     this.appUserVersion = userSchemaVersion,
     this.steps = backupSteps,
     this.premerge,
+    this.afterWrite,
   });
 
   final BackupFolder folder;
@@ -79,6 +80,10 @@ final class BackupRestore {
   /// 병합 직전에 지금 기록을 남기는 길. 앱은 늘 준다: 백업 폴더가 없으면 앱 안 폴더에 쓴다.
   /// null이면 스냅샷 없이 합친다(되돌릴 사본이 필요 없는 시험).
   final PremergeSnapshot? premerge;
+
+  /// 병합·되돌리기로 기록을 쓴 뒤 한 번 부른다. 앱은 옛 기록 채움을 건다: 옛 백업의 기록은 묶음 칸이 비어 있고,
+  /// 더 새 시각의 옛 행이 채운 묶음을 null로 덮을 수도 있다. 백업 파일·전체판 CSV·격리 사본·되돌리기가 모두 이 길이다.
+  final Future<void> Function()? afterWrite;
 
   /// 머리말로 알아본다. 이름이 비슷해도 noriori 백업이 아니면 고를 수 없다. 새 파일이 먼저다.
   ///
@@ -154,6 +159,7 @@ final class BackupRestore {
     final kept = await premerge?.keep(contents);
     if (kept is SnapshotFailed) return const RestoreUnsaved();
     final taken = await records.merge(contents);
+    await afterWrite?.call();
     return RestoreMerged(taken, snapshot: kept is SnapshotKept ? kept.entry : null);
   }
 
@@ -163,6 +169,7 @@ final class BackupRestore {
     final kept = await premerge?.keepNow();
     if (kept is SnapshotFailed) return const RestoreUnsaved();
     final written = await records.revertTo(to);
+    await afterWrite?.call();
     return RestoreMerged(written, snapshot: kept is SnapshotKept ? kept.entry : null);
   }
 }

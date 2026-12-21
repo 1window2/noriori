@@ -20,7 +20,7 @@ final legNamesProvider = FutureProvider.autoDispose.family<Map<String, String>, 
 
 final journeyCommandsProvider = Provider<JourneyCommands>(JourneyCommands.new);
 
-/// 노선마다 한 건씩 저장하고 여정 하나로 묶는다 (DESIGN §6.1).
+/// 노선마다 한 건씩 저장하고 여정 하나와 한 번에 기록 묶음 하나로 묶는다 (DESIGN §6.1).
 final class JourneyCommands {
   const JourneyCommands(this._ref);
 
@@ -40,7 +40,7 @@ final class JourneyCommands {
     final day = date == null ? null : DateSpan.parse(date);
     String id() => newUuid(now);
     final trip = Trip(tripId: TripId(id()), title: title, createdAt: now, updatedAt: now, deviceId: device);
-    final rides = [
+    final made = [
       for (final leg in journey.legs)
         Ride(
           rideId: RideId(id()),
@@ -67,6 +67,8 @@ final class JourneyCommands {
           ],
         ),
     ];
+    // 한 번에 기록 묶음은 첫 기록의 ID, 차례는 출발 노선부터 (DESIGN §6.1)
+    final rides = [for (final (i, ride) in made.indexed) ride.inJourney(made.first.rideId, i)];
     final interpreter = RideInterpreter(network);
     if (rides.any(interpreter.unridable)) return null;
     return session.records.apply(Change(before: const [], after: [trip, ...rides]));

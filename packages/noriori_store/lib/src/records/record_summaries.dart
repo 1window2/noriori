@@ -26,6 +26,8 @@ final class RideSummary {
     this.toAlighted = false,
     this.transferCount = 0,
     this.lineIds = const {},
+    this.journeyId,
+    this.journeySeq,
   });
 
   final RideId rideId;
@@ -74,6 +76,10 @@ final class RideSummary {
   /// 노선 거르기와 JR·JR 외 분류가 쓴다.
   final Set<String> lineIds;
 
+  /// 여러 노선 한 번에 기록의 묶음과 그 안 차례(`ride.journey_id`·`journey_seq`). 목록이 괄호로 묶는다.
+  final RideId? journeyId;
+  final int? journeySeq;
+
   /// 하루까지 아는 기록. 활동 캘린더는 이것만 찍는다.
   bool get onExactDay {
     final day = date;
@@ -109,6 +115,8 @@ final class RideSummary {
         toAlighted: toAlighted,
         transferCount: transferCount,
         lineIds: lineIds,
+        journeyId: journeyId,
+        journeySeq: journeySeq,
       );
 }
 

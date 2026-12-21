@@ -24,6 +24,8 @@ const fullRide = Ride(
   toAlighted: false,
   importSource: 'csv',
   importRaw: '원문',
+  journeyId: RideId('r0'),
+  journeySeq: 2,
   legs: [
     RideLeg(
       seq: 0,
@@ -76,6 +78,7 @@ void main() {
     expect(ride.legs.single.direction, 'seq_up');
     expect(ride.legs.single.resolveUnknown, isTrue);
     expect(ride.transferNodes, [const NodeId('n_b')]);
+    expect([ride.journeyId, ride.journeySeq], [const RideId('r0'), 2]);
   });
 
   test('잘린 파일은 거부한다', () {
@@ -261,6 +264,64 @@ void main() {
     final old = BackupFile.decode(jsonEncode(written), upgradeTo: 3);
     expect([for (final v in old.contents.visits) v.tone], [null, null, null]);
     expect(old.contents.visits.length, 3);
+  });
+
+  test('스키마 3의 파일은 올림 단계 3이 기록마다 묶음 칸(null)을 넣고, 지금 파일은 묶음을 왕복한다', () {
+    const bound = Ride(
+      rideId: RideId('b'),
+      datasetVersion: 'e',
+      createdAt: 1,
+      updatedAt: 2,
+      deviceId: 'd',
+      journeyId: RideId('a'),
+      journeySeq: 1,
+      legs: [
+        RideLeg(
+          seq: 0,
+          lineId: LineId('l'),
+          routeId: RouteId('r'),
+          fromNode: NodeId('n_a'),
+          toNode: NodeId('n_b'),
+          lineLabel: '線',
+          fromLabel: 'A',
+          toLabel: 'B',
+        ),
+      ],
+    );
+    expect(backupSteps.keys, [1, 2, 3]);
+    final text = const BackupFile(
+      header: BackupHeader(userVersion: 4, edition: 'e', appBuild: 1, exportedAt: 1),
+      contents: BackupContents(trips: [], rides: [bound], visits: []),
+    ).encode();
+    final now = BackupFile.decode(text, upgradeTo: 4).contents.rides.single;
+    expect([now.journeyId, now.journeySeq], [const RideId('a'), 1]);
+
+    // 스키마 3의 앱(1.0.4)이 쓴 파일에는 두 칸이 없다
+    final written = jsonDecode(text) as Map<String, Object?>;
+    written['user_version'] = 3;
+    final rows = (written['tables']! as Map<String, Object?>)['ride']! as List<Object?>;
+    for (final row in rows) {
+      (row! as Map<String, Object?>)
+        ..remove('journey_id')
+        ..remove('journey_seq');
+    }
+    Map<String, Object?>? upgraded;
+    final old = BackupFile.decode(
+      jsonEncode(written),
+      upgradeTo: 4,
+      steps: {
+        ...backupSteps,
+        3: (tables) => upgraded = backupSteps[3]!(tables),
+      },
+    );
+    final ride = (upgraded!['ride']! as List<Object?>).single! as Map<String, Object?>;
+    expect(ride.containsKey('journey_id') && ride.containsKey('journey_seq'), isTrue);
+    expect([ride['journey_id'], ride['journey_seq']], [null, null]);
+    final back = old.contents.rides.single;
+    expect([back.journeyId, back.journeySeq, back.legs.single.toLabel], [null, null, 'B']);
+    // 한 단계 모자라면 읽지 못한다
+    expect(() => BackupFile.decode(jsonEncode(written), upgradeTo: 4, steps: {1: backupSteps[1]!, 2: backupSteps[2]!}),
+        throwsFormatException);
   });
 
   test('설정은 왕복하고 옛 파일에 없어도 읽힌다', () {

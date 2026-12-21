@@ -190,6 +190,8 @@ final class Ride extends UserRecord {
     this.toAlighted = true,
     this.importSource,
     this.importRaw,
+    this.journeyId,
+    this.journeySeq,
   });
 
   /// 판정용 기록. 저장하지 않는다: 고른 구간을 그날 탈 수 있는지, 거리가 얼마인지 해석에 물을 때만 쓴다.
@@ -228,6 +230,13 @@ final class Ride extends UserRecord {
   final String? importSource;
   final String? importRaw;
   final List<RideLeg> legs;
+
+  /// 여러 노선 한 번에 기록의 묶음. 그때 만든 첫 기록의 ID다. 따로 남긴 기록은 null이다 (DESIGN §6.1).
+  /// 여정(`tripId`)과 달리 화면에서 묶거나 풀지 않고, 목록이 한 묶음으로 괄호를 그리는 근거만 된다.
+  final RideId? journeyId;
+
+  /// 묶음 안 차례(출발 노선 0부터). 나눈 조각은 원래 값을 물려받아 같은 값이 둘 이상일 수 있다.
+  final int? journeySeq;
 
   @override
   String get id => rideId;
@@ -279,6 +288,8 @@ final class Ride extends UserRecord {
       toAlighted: toAlighted,
       importSource: importSource,
       importRaw: importRaw,
+      journeyId: journeyId,
+      journeySeq: journeySeq,
     );
   }
 
@@ -326,9 +337,37 @@ final class Ride extends UserRecord {
         toAlighted: toAlighted,
         importSource: importSource,
         importRaw: importRaw,
+        journeyId: journeyId,
+        journeySeq: journeySeq,
+      );
+
+  /// 한 번에 기록 묶음만 바꾼 사본. 저장과 옛 기록 채움이 쓴다. 기록의 내용은 그대로다.
+  Ride inJourney(RideId? journey, int? seq) => Ride(
+        rideId: rideId,
+        legs: legs,
+        datasetVersion: datasetVersion,
+        createdAt: createdAt,
+        updatedAt: updatedAt,
+        deviceId: deviceId,
+        deletedAt: deletedAt,
+        tripId: tripId,
+        dateInput: dateInput,
+        times: times,
+        trainName: trainName,
+        carNo: carNo,
+        note: note,
+        serviceId: serviceId,
+        transferNodes: transferNodes,
+        fromAlighted: fromAlighted,
+        toAlighted: toAlighted,
+        importSource: importSource,
+        importRaw: importRaw,
+        journeyId: journey,
+        journeySeq: seq,
       );
 
   /// 구간 끄기·기록 나누기의 조각. ID, 시각, 구간, 잘린 끝 말고는 전부 복사한다 (ARCHITECTURE §3.4).
+  /// 한 번에 기록 묶음과 그 차례도 같은 값을 물려받는다.
   ///
   /// 나눈 조각은 [createdAt]으로 같은 날 안에서 차례를 받고, 한 노선만 남으면 운행 계통을 지우고([dropService]),
   /// 가져온 원문을 버린다([dropImportRaw]: 원문은 나누기 전 한 줄이라 조각마다 남기면 내보내기가 그 줄을 되풀이한다).
@@ -364,6 +403,8 @@ final class Ride extends UserRecord {
         toAlighted: toAlighted,
         importSource: importSource,
         importRaw: dropImportRaw ? null : importRaw,
+        journeyId: journeyId,
+        journeySeq: journeySeq,
       );
 
   @override

@@ -9,6 +9,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import '../controller/ride_query_controller.dart';
 import '../controller/trip_controller.dart';
+import 'journey_bracket.dart';
 import 'planned_banner.dart';
 import 'ride_query_bar.dart';
 import 'ride_tile.dart';
@@ -119,9 +120,19 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
     );
   }
 
+  /// [first]에서 시작하는 묶음의 줄 수.
+  static int _bundleSize(List<RideRow> rows, int first) {
+    var last = first;
+    while (last < rows.length - 1 && rows[last].part != BracketPart.last) {
+      last++;
+    }
+    return last - first + 1;
+  }
+
   Widget _list(RideListResult found, bool picking) {
     final t = context.t.record;
     final list = found.rides;
+    final rows = found.rows;
     return Column(
       children: [
         if (picking)
@@ -148,35 +159,53 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
         Expanded(
           child: ListView.separated(
             padding: EdgeInsets.only(bottom: _bottom),
-            itemCount: list.length,
-            separatorBuilder: (context, index) => const Divider(height: 1),
+            itemCount: rows.length,
+            // 한 번에 기록 묶음 안의 구분선은 괄호 자리를 비워 세로선을 끊지 않는다 (DESIGN §6.1)
+            separatorBuilder: (context, index) => switch (rows[index].part) {
+              BracketPart.first || BracketPart.middle => const Divider(height: 1, indent: 16),
+              _ => const Divider(height: 1),
+            },
             itemBuilder: (context, index) {
-              final ride = list[index];
+              final (:ride, :part) = rows[index];
               // 화면 읽기에 누를 수 있는 줄(버튼)로 읽힌다. 고르기 칸·길게 누르기 동작은 그대로 남긴다 (13회차 재검증)
               return Semantics(
                 key: ValueKey(ride.rideId),
                 container: true,
                 button: true,
-                child: InkWell(
-                  onTap: picking ? () => _flip(ride.rideId) : () => context.push('/record/${ride.rideId.value}'),
-                  onLongPress: () => _flip(ride.rideId),
-                  child: Row(
-                    children: [
-                      if (picking)
-                        Checkbox(
-                          value: _picked.contains(ride.rideId),
-                          onChanged: (_) => _flip(ride.rideId),
-                        ),
-                      Expanded(
-                        child: RideTile(
-                          ride: ride,
-                          stationRole: found.roles[ride.rideId],
-                          // 고르는 동안에는 줄마다의 휴지통을 숨긴다. 위 줄의 「삭제」가 한꺼번에 지운다
-                          onDelete: picking ? null : () => _delete(ride),
-                        ),
+                // 묶음 첫 줄은 묶음의 건수를 먼저 읽는다
+                label: part == BracketPart.first ? t.connectedRides(n: _bundleSize(rows, index)) : null,
+                child: Stack(
+                  children: [
+                    InkWell(
+                      onTap: picking ? () => _flip(ride.rideId) : () => context.push('/record/${ride.rideId.value}'),
+                      onLongPress: () => _flip(ride.rideId),
+                      child: Row(
+                        children: [
+                          if (picking)
+                            Checkbox(
+                              value: _picked.contains(ride.rideId),
+                              onChanged: (_) => _flip(ride.rideId),
+                            ),
+                          Expanded(
+                            child: RideTile(
+                              ride: ride,
+                              stationRole: found.roles[ride.rideId],
+                              // 고르는 동안에는 줄마다의 휴지통을 숨긴다. 위 줄의 「삭제」가 한꺼번에 지운다
+                              onDelete: picking ? null : () => _delete(ride),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                    if (part != BracketPart.none)
+                      Positioned(
+                        left: JourneyBracket.left,
+                        top: 0,
+                        bottom: 0,
+                        width: JourneyBracket.width,
+                        child: JourneyBracket(part: part),
+                      ),
+                  ],
                 ),
               );
             },

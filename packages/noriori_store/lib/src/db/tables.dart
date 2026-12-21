@@ -45,6 +45,11 @@ class RideTable extends Table with RecordColumns {
   TextColumn get datasetVersion => text()();
   TextColumn get importSource => text().nullable()();
   TextColumn get importRaw => text().nullable()();
+
+  /// 여러 노선 한 번에 기록의 묶음(그때 만든 첫 기록의 ID)과 그 안 차례 (스키마 4). 따로 남긴 기록은 NULL이다.
+  /// 인덱스는 다른 원본 인덱스처럼 열 때 만든다(`recordIndexesAt`).
+  TextColumn get journeyId => text().nullable()();
+  IntColumn get journeySeq => integer().nullable()();
 }
 
 @DataClassName('RideLegRow')

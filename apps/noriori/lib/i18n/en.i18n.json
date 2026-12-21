@@ -145,6 +145,10 @@
     },
     "roleAlighted": "Alighted",
     "rolePassed": "Passed",
+    "connectedRides": {
+      "one": "$n connected ride",
+      "other": "$n connected rides"
+    },
     "search": "Search rides",
     "searchHint": "Line or station",
     "searchClose": "Close search",

@@ -464,6 +464,11 @@ class Translations$record$ko {
 	/// ko: '통과'
 	String get rolePassed => '통과';
 
+	/// ko: '(other) {이어 탄 기록 $n건}'
+	String connectedRides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '이어 탄 기록 ${n}건',
+	);
+
 	/// ko: '탑승 기록 검색'
 	String get search => '탑승 기록 검색';
 
@@ -3219,6 +3224,7 @@ extension on Translations {
 			'record.transfers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '갈아탐 ${n}', ), 
 			'record.roleAlighted' => '승하차',
 			'record.rolePassed' => '통과',
+			'record.connectedRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '이어 탄 기록 ${n}건', ), 
 			'record.search' => '탑승 기록 검색',
 			'record.searchHint' => '노선·역 이름',
 			'record.searchClose' => '검색 닫기',
@@ -3610,9 +3616,9 @@ extension on Translations {
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
 			'sources.wikipedia.name' => '일본어 위키백과',
 			'sources.wikipedia.use' => '노선도, 연결, 폐선 이력, 일본어 읽는 법',
-			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			_ => null,
 		} ?? switch (path) {
+			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => '영어 이름, 일부 역 좌표',
 			'sources.wikidata.terms' => 'CC0 1.0',

@@ -58,6 +58,8 @@ void main() {
         transferNodes: const [NodeId('n_b')],
         importSource: 'noritsubushi:a.csv',
         importRaw: '원문',
+        journeyId: RideId(id),
+        journeySeq: 0,
       );
 
   Visit goneVisit(String id, int daysAgo, {int extra = 0}) => Visit(
@@ -120,6 +122,8 @@ void main() {
       'dataset_version': '',
       'import_source': null,
       'import_raw': null,
+      'journey_id': null,
+      'journey_seq': null,
     });
     final legs = await _rows(db, 'ride_leg');
     expect({for (final leg in legs) leg['ride_id']}, {'안', 'live'});

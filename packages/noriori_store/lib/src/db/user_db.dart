@@ -8,7 +8,9 @@ part 'user_db.g.dart';
 ///
 /// 2(2026-12-04): 외래 키 2개(`ride_leg.ride_id`, `ride.trip_id`)를 선언하고 쓰지 않던 `photo` 표를 뺐다.
 /// 3(2026-12-19): 방문에 갈래 칸(`visit.tone`)을 더했다. 옛 방문은 NULL(역 전체 방문)이다.
-const userSchemaVersion = 3;
+/// 4(2026-12-21): 기록에 한 번에 기록 묶음 칸 2개(`ride.journey_id`·`journey_seq`)를 더했다. 옛 기록은 NULL이고
+/// 세션을 연 뒤 옛 기록 채움(`planJourneyFill`)이 다시 묶는다.
+const userSchemaVersion = 4;
 
 /// 한 버전을 올리는 단계. 원본 테이블만 다룬다. 캐시는 마이그레이션하지 않고 다시 만든다.
 ///
@@ -17,7 +19,22 @@ const userSchemaVersion = 3;
 typedef SchemaStep = Future<void> Function(UserDb db, Migrator migrator);
 
 /// `from`에서 `from + 1`로 올리는 단계들.
-const Map<int, SchemaStep> schemaSteps = {1: _declareForeignKeys, 2: _addVisitTone};
+const Map<int, SchemaStep> schemaSteps = {1: _declareForeignKeys, 2: _addVisitTone, 3: _addJourney};
+
+/// 3 → 4. 기록에 한 번에 기록 묶음 칸 2개와 그 인덱스를 더한다. 있는 행은 NULL(묶음 없음)로 남는다.
+/// 인덱스는 열 때 도는 문장([recordIndexesAt])과 같은 글자로 만든다. 올린 DB와 새 DB의 꼴이 같다.
+Future<void> _addJourney(UserDb db, Migrator migrator) async {
+  for (final statement in [
+    'ALTER TABLE "ride" ADD COLUMN "journey_id" TEXT NULL',
+    'ALTER TABLE "ride" ADD COLUMN "journey_seq" INTEGER NULL',
+    rideJourneyIndex,
+  ]) {
+    await db.customStatement(statement);
+  }
+}
+
+/// 한 번에 기록 묶음으로 같은 묶음의 기록을 찾는 인덱스 (스키마 4).
+const rideJourneyIndex = 'CREATE INDEX IF NOT EXISTS ride_journey ON ride (journey_id)';
 
 /// 2 → 3. 방문에 갈래 칸을 더한다. 있는 행은 NULL(역 전체 방문)로 남는다.
 /// 열 정의를 새로 만든 DB(드리프트)와 같은 글자로 적어 올린 DB와 새 DB의 표 꼴이 같다.
@@ -73,6 +90,9 @@ const recordIndexes = [
   'CREATE INDEX IF NOT EXISTS visit_node ON visit (node_id)',
   'CREATE INDEX IF NOT EXISTS ride_deleted ON ride (deleted_at) WHERE deleted_at IS NOT NULL',
 ];
+
+/// 버전마다 [recordIndexes]에 더하는 인덱스. 그 열이 생긴 버전부터 연다(옛 버전으로 여는 시험·격리 사본 읽기).
+List<String> recordIndexesAt(int version) => [...recordIndexes, if (version >= 4) rideJourneyIndex];
 
 @DriftDatabase(
   tables: [
@@ -130,7 +150,7 @@ class UserDb extends _$UserDb {
         // 연결 설정([configureConnection])을 거치지 않은 연결(메모리 DB)도 여기서 켠다
         beforeOpen: (_) async {
           await customStatement('PRAGMA foreign_keys = ON');
-          for (final statement in recordIndexes) {
+          for (final statement in recordIndexesAt(_version)) {
             await customStatement(statement);
           }
         },

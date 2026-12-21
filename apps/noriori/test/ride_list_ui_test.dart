@@ -13,6 +13,7 @@ import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/tab_title.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/controller/ride_query_controller.dart';
+import 'package:noriori/features/record/ui/journey_bracket.dart';
 import 'package:noriori/features/record/ui/map_sheets.dart';
 import 'package:noriori/features/record/ui/record_list_screen.dart';
 import 'package:noriori/features/record/ui/ride_query_bar.dart';
@@ -560,6 +561,73 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+  });
+
+  group('한 번에 기록 괄호', () {
+    RideSummary part(String id, int seq, String from, String to) => RideSummary(
+          rideId: RideId(id),
+          status: ResolveStatus.ok,
+          lineLabel: 'Very long line name for the narrow layout check',
+          fromLabel: from,
+          toLabel: to,
+          lineId: 'l_jr',
+          date: '2024-05-01',
+          dateInput: '2024-05-01',
+          km10: 1234,
+          createdAtMs: 40,
+          updatedAtMs: 40,
+          fromAlighted: seq == 0,
+          toAlighted: seq == 2,
+          lineIds: const {'l_jr'},
+          journeyId: const RideId('j1'),
+          journeySeq: seq,
+        );
+    // 목록 차례와 묶음 차례가 다르게 넣는다
+    final bundle = [part('j3', 2, '다', '라'), part('j1', 0, '가', '나'), part('j2', 1, '나', '다')];
+
+    for (final locale in AppLocale.values) {
+      testWidgets('묶음은 출발 노선부터 괄호로 잇고 좁은 폭·큰 글자에서도 넘치지 않는다 (${locale.languageCode})', (tester) async {
+        final handle = tester.ensureSemantics();
+        final t = locale.buildSync().record;
+        await _pump(tester, _listHome(), overrides: _rides([...bundle, _b]), locale: locale, width: 320, scale: 2.0);
+        expect(tester.takeException(), isNull);
+        final brackets = tester.widgetList<JourneyBracket>(find.byType(JourneyBracket)).toList();
+        expect(brackets.map((b) => b.part), [BracketPart.first, BracketPart.middle, BracketPart.last]);
+        expect(_top(_row('가')), lessThan(_top(_row('나'))));
+        expect(_top(_row('나')), lessThan(_top(_row('다'))));
+        // 괄호는 줄 왼쪽 여백(24dp) 안이고 줄의 폭을 바꾸지 않는다
+        for (final rect in [for (final e in find.byType(JourneyBracket).evaluate()) tester.getRect(find.byWidget(e.widget))]) {
+          expect(rect.left, JourneyBracket.left);
+          expect(rect.right, lessThanOrEqualTo(24));
+        }
+        final tiles = [for (final e in find.byType(RideTile).evaluate()) tester.getRect(find.byWidget(e.widget))];
+        expect(tiles.map((r) => r.width).toSet(), hasLength(1), reason: '묶인 줄과 혼자인 줄의 폭이 같다');
+        // 묶음 안 구분선은 괄호 자리를 비운다
+        final dividers = tester.widgetList<Divider>(find.byType(Divider)).toList();
+        expect(dividers.where((d) => d.indent == 16), hasLength(2));
+        // 화면 읽기는 묶음 첫 줄에서 건수를 먼저 읽는다
+        expect(find.bySemanticsLabel(RegExp('^${RegExp.escape(t.connectedRides(n: 3))}')), findsOneWidget);
+        handle.dispose();
+      });
+    }
+
+    testWidgets('고르는 동안 괄호는 체크박스 왼쪽에 있고, 거리 정렬에서는 풀린다', (tester) async {
+      // 고르기 머리 줄은 다른 좁은 폭 시험과 같은 1.3배로 본다
+      await _pump(tester, _listHome(), overrides: _rides([...bundle, _b]), width: 320, scale: 1.3);
+      await tester.longPress(_row('가'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      final box = tester.getRect(find.byType(Checkbox).first);
+      final bracket = tester.getRect(find.byType(JourneyBracket).first);
+      expect(bracket.right, lessThanOrEqualTo(box.center.dx - 9), reason: '체크 상자의 그림(가운데 18dp)보다 왼쪽');
+      await tester.tap(find.byTooltip('취소'));
+      await tester.pumpAndSettle();
+      final container = ProviderScope.containerOf(tester.element(find.byType(RecordListScreen)));
+      container.read(rideQueryProvider(RideScope.home).notifier).setSort(const RideSort(key: RideSortKey.distance));
+      await tester.pumpAndSettle();
+      expect(find.byType(JourneyBracket), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('노선·역 기준 목록', () {

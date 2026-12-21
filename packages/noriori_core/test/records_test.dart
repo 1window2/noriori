@@ -298,4 +298,67 @@ void main() {
     expect([draft.deviceId, draft.datasetVersion, draft.createdAt, draft.updatedAt], ['', '', 0, 0]);
     expect([draft.tripId, draft.serviceId, draft.note, draft.deletedAt], everyElement(isNull));
   });
+
+  group('한 번에 기록 묶음', () {
+    const bound = Ride(
+      rideId: RideId('r'),
+      datasetVersion: 'e',
+      createdAt: 1,
+      updatedAt: 2,
+      deviceId: 'd',
+      journeyId: RideId('j'),
+      journeySeq: 3,
+      legs: [
+        RideLeg(
+          seq: 0,
+          lineId: LineId('l'),
+          routeId: RouteId('r'),
+          fromNode: NodeId('a'),
+          toNode: NodeId('b'),
+          lineLabel: '',
+          fromLabel: '',
+          toLabel: '',
+        ),
+      ],
+    );
+
+    test('고치기·여정·조각·시각 사본이 묶음과 차례를 물려받는다', () {
+      final copies = <Ride>[
+        bound.edited(
+          dateInput: '2020-01-01',
+          times: null,
+          trainName: null,
+          carNo: null,
+          note: null,
+          fromAlighted: false,
+          toAlighted: true,
+        ),
+        bound.answered((_) => true, asOf: '2020-01-01'),
+        bound.inTrip(const TripId('t')),
+        bound.piece(
+          id: const RideId('p'),
+          legs: bound.legs,
+          transferNodes: const [],
+          fromAlighted: true,
+          toAlighted: true,
+          updatedAt: 9,
+          deletedAt: 9,
+          createdAt: 2,
+        ),
+        bound.withDeletedAt(5) as Ride,
+        bound.stamped(7) as Ride,
+      ];
+      for (final copy in copies) {
+        expect([copy.journeyId, copy.journeySeq], [const RideId('j'), 3]);
+      }
+    });
+
+    test('묶음만 바꾼 사본은 나머지가 그대로다', () {
+      final moved = bound.inJourney(const RideId('k'), 0);
+      expect([moved.journeyId, moved.journeySeq], [const RideId('k'), 0]);
+      expect([moved.rideId, moved.createdAt, moved.updatedAt, moved.legs.single.toNode], [const RideId('r'), 1, 2, const NodeId('b')]);
+      final loose = bound.inJourney(null, null);
+      expect([loose.journeyId, loose.journeySeq], [null, null]);
+    });
+  });
 }

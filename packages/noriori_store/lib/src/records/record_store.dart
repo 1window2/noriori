@@ -133,6 +133,55 @@ final class RecordStore {
         return change.after.length;
       });
 
+  /// 옛 기록 채움의 후보 (docs/research/v1.0.5-design.md §4.2). 구간이 있는 모든 기록의 묶음 칸과 첫·끝 역이다.
+  /// 거르기(가져옴·운행 계통·구간 수·휴지통 기간)는 [planJourneyFill]이 한다.
+  Future<List<FillCandidate>> journeyCandidates() async {
+    final rows = await _db.customSelect(
+      'SELECT r.id, r.device_id, r.created_at, r.deleted_at, r.import_source, r.service_id, r.journey_id, r.journey_seq, '
+      'count(*) AS legs, '
+      '(SELECT f.from_node FROM ride_leg f WHERE f.ride_id = r.id ORDER BY f.seq LIMIT 1) AS from_node, '
+      '(SELECT t.to_node FROM ride_leg t WHERE t.ride_id = r.id ORDER BY t.seq DESC LIMIT 1) AS to_node '
+      'FROM ride r JOIN ride_leg g ON g.ride_id = r.id GROUP BY r.id',
+      readsFrom: {_db.rideTable, _db.rideLegTable},
+    ).get();
+    return [
+      for (final row in rows)
+        FillCandidate(
+          rideId: row.read('id'),
+          deviceId: row.read('device_id'),
+          createdAt: row.read('created_at'),
+          deletedAt: row.readNullable('deleted_at'),
+          importSource: row.readNullable('import_source'),
+          serviceId: row.readNullable('service_id'),
+          legCount: row.read('legs'),
+          fromNode: row.read('from_node'),
+          toNode: row.read('to_node'),
+          journeyId: row.readNullable('journey_id'),
+          journeySeq: row.readNullable('journey_seq'),
+        ),
+    ];
+  }
+
+  /// 옛 기록에 묶음과 차례를 쓴다. 사용자가 고친 것이 아니라 `updated_at`과 변경 내역은 그대로다.
+  /// 같은 자료면 기기마다 같은 값이 나오므로 시각을 찍지 않아도 병합이 수렴한다. 쓴 행 수를 돌려준다.
+  Future<int> fillJourneys(List<JourneyFill> fills) async {
+    if (fills.isEmpty) return 0;
+    await _db.transaction(() async {
+      for (final fill in fills) {
+        await _db.customUpdate(
+          'UPDATE ride SET journey_id = ?, journey_seq = ? WHERE id = ?',
+          variables: [Variable.withString(fill.journeyId), Variable.withInt(fill.seq), Variable.withString(fill.rideId)],
+          updates: {_db.rideTable},
+        );
+      }
+    });
+    return fills.length;
+  }
+
+  /// 후보를 읽어 채움을 계획하고 쓴다. 세션을 연 직후와 병합·되돌리기 뒤에 돈다. [groupOf]는 역 묶음이다.
+  Future<int> fillOldJourneys(String Function(String node) groupOf) async =>
+      fillJourneys(planJourneyFill(await journeyCandidates(), groupOf, now: now()));
+
   /// 얻은 배지는 고른 설정이 아니라 쌓이는 것이라 두 쪽을 합친다. 읽을 수 없는 값은 버린다.
   Future<void> _mergeBadges(String incoming) async {
     Set<String> parse(String? raw) {
@@ -323,7 +372,8 @@ final class RecordStore {
           await _db.customUpdate(
             'UPDATE ride SET trip_id = NULL, date_input = NULL, times = NULL, train_name = NULL, car_no = NULL, '
             "note = NULL, service_id = NULL, transfer_nodes = '[]', from_alighted = 0, to_alighted = 0, "
-            "dataset_version = '', import_source = NULL, import_raw = NULL WHERE deleted_at <= ?",
+            "dataset_version = '', import_source = NULL, import_raw = NULL, journey_id = NULL, journey_seq = NULL "
+            'WHERE deleted_at <= ?',
             variables: [empty],
             updates: {_db.rideTable},
           );
@@ -346,7 +396,7 @@ final class RecordStore {
   static const _rideHasContent = "(dataset_version <> '' OR trip_id IS NOT NULL OR date_input IS NOT NULL "
       'OR times IS NOT NULL OR train_name IS NOT NULL OR car_no IS NOT NULL OR note IS NOT NULL '
       "OR service_id IS NOT NULL OR transfer_nodes <> '[]' OR from_alighted <> 0 OR to_alighted <> 0 "
-      'OR import_source IS NOT NULL OR import_raw IS NOT NULL '
+      'OR import_source IS NOT NULL OR import_raw IS NOT NULL OR journey_id IS NOT NULL OR journey_seq IS NOT NULL '
       'OR EXISTS (SELECT 1 FROM ride_leg l WHERE l.ride_id = ride.id))';
   static const _visitHasContent =
       "(node_id <> '' OR node_label <> '' OR node_explicit <> 0 OR date_input IS NOT NULL OR note IS NOT NULL "
