@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 데이터 팩 매니페스트(manifest.json)에 ed25519 서명을 붙이고 확인한다 (DESIGN §2.11, ARCHITECTURE §4.5).
-# 개인 키는 저장소와 CI에 두지 않는다. 판을 내는 사람이 오프라인 보관 장소의 키로 서명한다.
+# 개인 키는 저장소에 두지 않는다. 공개 판은 Release 워크플로의 publish 잡이 GitHub Environment `release`의 비밀값으로 서명하고(2026-12-21), 로컬 tools/release_pack.sh는 오프라인 대안이다.
 # 공개 키는 data/keys/manifest-ed25519-*.pub.pem 이고 앱에도 같은 값이 들어 있다(packages/noriori_store/lib/src/pack/pack_signature.dart).
 #   python3 -I tools/sign_manifest.py sign <개인 키.pem> [폴더]   폴더(기본 build)의 manifest.json에 서명해 manifest.json.sig를 쓴다
 #   python3 -I tools/sign_manifest.py verify [폴더]               manifest.json.sig가 공개 키 가운데 하나로 맞는지 본다. 서명이 없으면 알리고 0으로 끝난다

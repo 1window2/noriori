@@ -1951,7 +1951,7 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 | manifest | 판, `schema_version`, 최소 앱 버전, 파일 해시. 서명은 `manifest.json.sig` (ed25519, `tools/sign_manifest.py`). 앱 빌드가 최소 앱 버전보다 낮으면 그 판을 쓰지 않음 (§2.11) |
 | 교체 | 판 폴더 단위. 다음 시작에 적용 (ARCHITECTURE §3.6) |
 | 잘못 낸 판 | 번호를 올린 고침 판(`YYYY-MM-DD.N`)으로 덮음. 비교 규칙은 ARCHITECTURE §4.5 |
-| 서명 키 | 공개키 2개를 앱에 내장. 하나를 잃어도 교체 가능. 서명은 사람이 오프라인 키로 함(공개 판은 `tools/release_pack.sh <태그>`가 CI 매니페스트를 확인한 뒤 `tools/sign_manifest.py`로 서명, ARCHITECTURE §4.5, 2026-11-28). 공개 키는 `data/keys/manifest-ed25519-*.pub.pem`과 앱 상수 `manifestPublicKeys` |
+| 서명 키 | 공개키 2개를 앱에 내장. 하나를 잃어도 교체 가능. 서명은 `Release` 워크플로의 `publish` 잡이 GitHub Environment `release`의 비밀값으로 `tools/sign_manifest.py`를 돌려 함(2026-12-21, 그전에는 사람이 오프라인 키로 함. 로컬 `tools/release_pack.sh <태그>`는 수동·오프라인 대안, ARCHITECTURE §4.5). 공개 키는 `data/keys/manifest-ed25519-*.pub.pem`과 앱 상수 `manifestPublicKeys` |
 | 재계산 | 시작할 때 기록을 다시 해석하고 변경 내역을 보여 줌 |
 | 짝 맞춤 | 지도 칠하기는 edge 기준이고 타일의 정수 번호 `n`은 판 안에서만 유효하므로 `master`, `names`, `rail.pmtiles`, `rail-osm.pmtiles`는 같은 판만 씀 (ARCHITECTURE §4.2) |
 | 기본 배경 | 일본 윤곽과 도도부현 경계, 일반 지도의 가림막, 주변국 땅(Natural Earth 10m, Public Domain, §7.2)을 앱에 내장. OpenFreeMap(호수·강, 일반 지도의 도로·건물)은 SLA가 없으므로 없어도 지도가 보여야 함 |
@@ -2057,7 +2057,7 @@ MapLibre의 512px 타일 기준입니다. 360dp 폭에서 일본 전체는 z4 �
 
 ## 15. 기술 스택
 
-Flutter · MapLibre(`maplibre_gl`) + PMTiles · OpenFreeMap 배경지도 · drift(SQLite, FTS5) · Riverpod · slang · Python 파이프라인(표준 라이브러리, tippecanoe) · GitHub Actions 워크플로 6개(`CI`가 부르는 `Data`, `Flutter`, `Android` 디버그 서명 APK, `iOS` 서명 없는 IPA와 태그마다 도는 `Release`. ARCHITECTURE §4.4) · (나중에) 서버는 Docker 단일 컨테이너. 판 릴리스 검사는 로컬 절차입니다 (ARCHITECTURE §4.4). 정식 서명 키는 로컬에만 두고 CI에 두지 않습니다 (ARCHITECTURE §4.5).
+Flutter · MapLibre(`maplibre_gl`) + PMTiles · OpenFreeMap 배경지도 · drift(SQLite, FTS5) · Riverpod · slang · Python 파이프라인(표준 라이브러리, tippecanoe) · GitHub Actions 워크플로 6개(`CI`가 부르는 `Data`, `Flutter`, `Android` 디버그 서명 APK, `iOS` 서명 없는 IPA와 태그마다 도는 `Release`(정식 서명 APK·매니페스트 서명 포함). ARCHITECTURE §4.4) · (나중에) 서버는 Docker 단일 컨테이너. 판 릴리스 검사는 로컬 절차입니다 (ARCHITECTURE §4.4). 정식 서명 비밀값은 GitHub Environment `release`에 두고 `Release`의 `publish` 잡만 읽습니다. 빌드 잡에는 주지 않습니다 (ARCHITECTURE §4.5).
 
 **라이선스**: 코드 Apache-2.0, 데이터 CC BY-SA 4.0. 위키백과, station_database와 같은 라이선스입니다. 선형과 N05에서 온 좌표·승강장 행은 다시 허락하지 않고 원 자료의 조건을 파일별로 따릅니다 (`data/source/geometry/LICENSE.md`, §2.11). 어느 파일·행이 예외인지는 `NOTICE`와 `data/NOTICE.md`가 기준입니다.
 
@@ -2110,7 +2110,7 @@ Flutter · MapLibre(`maplibre_gl`) + PMTiles · OpenFreeMap 배경지도 · drif
 | 이름·폴더 | `noriori` (소문자), `Projects/noriori`. 모든 작업은 이 폴더에서 로컬로 (2026-11-01) |
 | GitHub | 공개 저장소 `1window2/noriori` (2026-11-26). 5회차와 인용문·데이터 출처 정리, 규칙 전수 점검을 마친 뒤 옛 비공개 저장소에서 새 저장소로 옮겨 공개함. 옛 저장소의 PR 기록은 저장소 밖에 보관함 (사용자 결정 2026-11-24·11-26) |
 | 첫 정식 공개 범위 | 정한 전체 범위를 갖춘 v1.0. 출시가 늦어져도 완성품으로 냄 (2026-11-01) |
-| 앱 ID·서명 | 앱 ID `app.noriori`. 정식 서명 키는 개발자 로컬 보관소에만 두고 CI에 두지 않음. CI는 디버그 서명만 (ARCHITECTURE §4.5) |
+| 앱 ID·서명 | 앱 ID `app.noriori`. 정식 서명 키 원본은 개발자 로컬 보관소, 같은 키를 GitHub Environment `release` 비밀값에 둠. 태그 릴리스의 `publish` 잡이 서명 없는 APK를 `apksigner`로 서명(2026-12-21). PR·main CI는 디버그 서명만 (ARCHITECTURE §4.5) |
 | 앱 아이콘 | 전면 안 적용: 뚱뚱한 정사각형 차체, 행선 표시에 の, 야마노테 초록 띠. 크림·회색 바탕 (사용자 결정, 2026-11-04). 다른 후보안은 지움(git 기록에 있음). AltStore·SideStore 소스 배너는 `distribution/altstore/` |
 | 탑승 기준일 | 1950-01-01 (2026-11-04). §4.6 |
 | 탈 수 없는 날짜 | §2.8 J (2026-11-04) |

@@ -28,7 +28,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: flutter pub get --enforce-lockfile
-      # 정식 서명 키는 CI에 두지 않는다. 릴리스 빌드가 되는지만 보고, 디버그 서명 APK를 잠깐 보관한다
+      # 정식 서명은 Release 워크플로의 publish 잡만 한다(Environment `release`, 2026-12-21). 여기서는 릴리스 빌드가 되는지만 보고, 디버그 서명 APK를 잠깐 보관한다
       - name: 릴리스 빌드
         working-directory: apps/noriori
         env:

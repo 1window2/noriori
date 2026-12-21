@@ -14,6 +14,8 @@ val releaseKey = Properties().apply {
 val hasReleaseKey = releaseKey.containsKey("storeFile")
 // 내 기기에서 릴리스 동작만 볼 때 쓴다. 이 빌드를 배포하면 안 된다
 val debugSigning = System.getenv("NORIORI_DEBUG_SIGNING") == "1"
+// Release 워크플로의 android 잡이 쓴다. 키 없이 서명 안 된 APK만 만들고, 서명은 비밀값을 가진 publish 잡이 apksigner로 한다
+val unsignedRelease = System.getenv("NORIORI_UNSIGNED_RELEASE") == "1"
 
 android {
     namespace = "app.noriori"
@@ -55,6 +57,7 @@ android {
             signingConfig = when {
                 hasReleaseKey -> signingConfigs.getByName("release")
                 debugSigning -> signingConfigs.getByName("debug")
+                // unsignedRelease도 여기로 온다: 서명 없이 만든다
                 else -> null
             }
         }
@@ -63,7 +66,7 @@ android {
 
 tasks.matching { it.name == "assembleRelease" || it.name == "bundleRelease" }.configureEach {
     doFirst {
-        if (!hasReleaseKey && !debugSigning) {
+        if (!hasReleaseKey && !debugSigning && !unsignedRelease) {
             throw GradleException(
                 "릴리스 키가 없습니다. android/key.properties.example을 보고 key.properties를 만드세요.",
             )
