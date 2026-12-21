@@ -870,7 +870,26 @@
     "stationIdleDay": "当日停車なし",
     "stationIdlePeriod": "当時停車なし",
     "stationIdleNow": "現在停車なし",
-    "linesMore": "他$n"
+    "linesMore": "他$n",
+    "route": "経路",
+    "routesTitle": "経路候補",
+    "routesLoading": "他の経路を検索中",
+    "routeOf": "$i/$n",
+    "changes": {
+      "other": "乗換$n回"
+    },
+    "changesNone": "乗換なし",
+    "throughCount": "直通あり$n",
+    "viaLabel": "$name経由",
+    "via": "経由",
+    "viaN": "経由$n",
+    "viaAdd": "経由駅を追加",
+    "viaRemove": "経由駅を削除",
+    "viaChange": "ここで乗り換え",
+    "viaSame": "出発・到着・経由と同じ駅",
+    "viaNone": "経由駅を通る経路なし",
+    "boundaryStop": "下車",
+    "boundaryVia": "経由"
   },
   "years": {
     "title": "年別",

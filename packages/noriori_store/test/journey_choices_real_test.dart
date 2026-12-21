@@ -1,0 +1,202 @@
+import 'dart:io';
+
+import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_store/noriori_store.dart';
+import 'package:test/test.dart';
+
+import 'support.dart';
+
+/// 실제 판으로 본 한 번에 기록의 경로 후보·경유역 고정 사례 (v1.0.5 경로 후보 설계 §6.2).
+void main() {
+  final master = File('../../build/master.sqlite');
+  final names = File('../../build/names.sqlite');
+  final skip = needsPack([master, names], '판이 없다');
+  const today = '2026-12-21';
+  final day = DateSpan.parse(today);
+
+  late UserDb db;
+  late PackReader reader;
+  late Network network;
+
+  setUpAll(() async {
+    if (skip != null) return;
+    db = UserDb(openDirect(File(':memory:')));
+    await db.customStatement("ATTACH 'file:${master.absolute.path}?mode=ro&immutable=1' AS master");
+    await db.customStatement("ATTACH 'file:${names.absolute.path}?mode=ro&immutable=1' AS names");
+    reader = PackReader(db);
+    network = Network(await NetworkReader(db).read());
+  });
+
+  tearDownAll(() async {
+    if (skip == null) await db.close();
+  });
+
+  JourneyChoices find(String from, String to, {List<String> via = const [], List<bool> viaChange = const []}) =>
+      planJourneyChoices(network, from, to, date: day, today: today, via: via, viaChange: viaChange);
+  List<String> lines(Journey journey) => [for (final leg in journey.legs) leg.lineId];
+  List<String> routes(Journey journey) => [for (final leg in journey.legs) leg.routeId];
+  String describe(JourneyChoices found) =>
+      [for (final choice in found.all) '${choice.slot.name}: ${routes(choice.journey).join(' > ')}'].join('\n');
+  Journey first(JourneyChoices found) => found.first as Journey;
+  Iterable<Journey> all(JourneyChoices found) => [for (final choice in found.all) choice.journey];
+  Journey? slot(JourneyChoices found, ChoiceSlot slot) =>
+      [for (final choice in found.others) if (choice.slot == slot) choice.journey].firstOrNull;
+
+  Future<List<BoundaryCall>> calls(Journey journey) async => [
+        for (var i = 0; i + 1 < journey.legs.length; i++)
+          judgeBoundaryEarly(network, journey.legs[i], journey.legs[i + 1],
+                  day: journey.day, dated: journey.dated, seam: journey.seamAt(i), via: journey.viaAt(i)) ??
+              judgeBoundary(network, journey.legs[i], journey.legs[i + 1],
+                  linksA: await reader.routeLinks(journey.legs[i].routeId),
+                  linksB: await reader.routeLinks(journey.legs[i + 1].routeId),
+                  day: journey.day,
+                  dated: journey.dated,
+                  seam: journey.seamAt(i)),
+      ];
+
+  test('新宿→東京: 丸ノ内線이 첫 후보, 山手→中央→東北(中央快速) 후보', () {
+    final found = find('n_shinjuku', 'n_tokyo');
+    expect(lines(first(found)), ['l_marunouchi_line'], reason: describe(found));
+    expect(all(found).map(lines), contains(equals(['l_yamanote_line', 'l_chuo_main_line', 'l_tohoku_main_line'])), reason: describe(found));
+  }, skip: skip);
+
+  test('渋谷→上野: 銀座線이 첫 후보, 山手線(田端) 후보', () {
+    final found = find('n_shibuya', 'n_ueno');
+    expect(lines(first(found)), ['l_ginza_line'], reason: describe(found));
+    expect(all(found).any((journey) => journey.legs.first.routeId == 'r_yamanote_line' && journey.legs.first.to == 'n_tabata_tohoku_main'),
+        isTrue, reason: describe(found));
+  }, skip: skip);
+
+  test('横浜→大宮: 東海道→東北가 첫 후보, 品鶴·大崎 경유 후보, 市営3号線 新横浜 줄기는 없음', () {
+    final found = find('n_yokohama', 'n_omiya');
+    expect(lines(first(found)), ['l_tokaido_main_line', 'l_tohoku_main_line'], reason: describe(found));
+    expect(all(found).map(routes), contains(contains('r_osaki_branch_line')), reason: describe(found));
+    expect(slot(found, ChoiceSlot.trunk), isNull, reason: describe(found));
+  }, skip: skip);
+
+  test('大宮→千葉: 総武 快速(東京 경유)·各停(錦糸町 경유) 둘 다', () {
+    final found = find('n_omiya', 'n_chiba');
+    final ways = all(found).map(routes).toList();
+    expect(ways.any((way) => way.contains('r_sobu_main_line_ochanomizu_kinshicho')), isTrue, reason: describe(found));
+    expect(ways.any((way) => way.last == 'r_sobu_main_line' && !way.contains('r_sobu_main_line_ochanomizu_kinshicho')), isTrue,
+        reason: describe(found));
+  }, skip: skip);
+
+  test('大阪→天王寺: 環状線이 첫 후보, 新今宮에서 関西本線 후보', () {
+    final found = find('n_osaka', 'n_tennoji');
+    expect(lines(first(found)), ['l_osaka_loop_line'], reason: describe(found));
+    expect(all(found).map(lines), contains(equals(['l_osaka_loop_line', 'l_kansai_main_line'])), reason: describe(found));
+  }, skip: skip);
+
+  test('池袋→品川: 山手線 東側(田端 경유) 후보', () {
+    final found = find('n_ikebukuro', 'n_shinagawa');
+    expect(all(found).any((journey) => journey.legs.first.routeId == 'r_yamanote_line' && journey.legs.first.to == 'n_tabata_tohoku_main'),
+        isTrue, reason: describe(found));
+  }, skip: skip);
+
+  test('大阪梅田→京都河原町: 동률 키로 宝塚本線→京都本線(운행계통 이음)이 첫 후보', () {
+    expect(routes(first(find('n_osaka_umeda_hankyu', 'n_kyoto_kawaramachi'))), ['r_takarazuka_main_line', 'r_kyoto_main_line']);
+  }, skip: skip);
+
+  test('東京→金沢: 동률 키로 東北→上越→北陸新幹線이 첫 후보, 형제 하나', () {
+    final found = find('n_tokyo', 'n_kanazawa');
+    expect(lines(first(found)), ['l_tohoku_shinkansen', 'l_joetsu_shinkansen', 'l_hokuriku_shinkansen'], reason: describe(found));
+    expect([for (final choice in found.others) if (choice.slot == ChoiceSlot.sibling) choice], hasLength(1), reason: describe(found));
+  }, skip: skip);
+
+  test('新幹線 줄기: 東京→博多·広島, 名古屋→大阪, 大阪→博多, 東京→新大阪', () {
+    for (final (from, to, want) in [
+      ('n_tokyo', 'n_hakata', ['l_tokaido_shinkansen', 'l_sanyo_shinkansen']),
+      ('n_tokyo', 'n_hiroshima', ['l_tokaido_shinkansen', 'l_sanyo_shinkansen']),
+      ('n_nagoya', 'n_osaka', ['l_tokaido_shinkansen', 'l_tokaido_main_line']),
+      ('n_osaka', 'n_hakata', ['l_tokaido_main_line', 'l_sanyo_shinkansen']),
+      ('n_tokyo', 'n_shin_osaka', ['l_tokaido_shinkansen']),
+    ]) {
+      final found = find(from, to);
+      expect(lines(slot(found, ChoiceSlot.trunk)!), want, reason: '$from → $to\n${describe(found)}');
+    }
+    expect(all(find('n_tokyo', 'n_shin_osaka')).map(lines), contains(contains('l_chuo_main_line')));
+  }, skip: skip);
+
+  test('北陸 줄기: 金沢→新大阪·名古屋, 富山→京都는 北陸新幹線→敦賀→北陸本線→米原→東海道新幹線 (가지치기)', () {
+    for (final (from, to) in [('n_kanazawa', 'n_shin_osaka'), ('n_kanazawa', 'n_nagoya'), ('n_toyama', 'n_kyoto')]) {
+      final found = find(from, to);
+      final trunk = slot(found, ChoiceSlot.trunk);
+      expect(trunk == null ? null : lines(trunk), ['l_hokuriku_shinkansen', 'l_hokuriku_main_line', 'l_tokaido_shinkansen'],
+          reason: '$from → $to\n${describe(found)}');
+      expect(trunk!.legs[1].from, 'n_tsuruga');
+      expect(trunk.legs[1].to, 'n_maibara');
+    }
+  }, skip: skip);
+
+  test('盛岡→横手 오늘: 운휴 北上線은 후보에 없다', () {
+    final found = find('n_morioka', 'n_yokote');
+    expect(all(found).expand(lines), isNot(contains('l_kitakami_line')), reason: describe(found));
+  }, skip: skip);
+
+  test('都庁前→両国: 大江戸線 두 방향 모두, 갈림 역으로 갈리고, 긴 쪽은 그 방향 칸 그대로 저장된다', () {
+    final found = find('n_tochomae', 'n_ryogoku');
+    final oedo = [for (final journey in all(found)) if (journey.legs.length == 1 && journey.legs.single.routeId == 'r_oedo_line') journey];
+    expect(oedo.map((journey) => journey.legs.single.direction).toSet(), {seqUp, seqDown}, reason: describe(found));
+    expect(oedo.map((journey) => found.viaLabels[journey.pathKey]).nonNulls.toSet(), hasLength(2));
+    final long = oedo.reduce((a, b) => a.meters > b.meters ? a : b);
+    final leg = long.legs.single;
+    final ride = Ride.draft(dateInput: today, legs: [
+      RideLeg(
+        seq: 0,
+        lineId: LineId(leg.lineId),
+        routeId: RouteId(leg.routeId),
+        fromNode: NodeId(leg.from),
+        toNode: NodeId(leg.to),
+        direction: leg.direction,
+        lineLabel: '',
+        fromLabel: '',
+        toLabel: '',
+      ),
+    ]);
+    expect(RideInterpreter(network).expansions(ride).single.edges, long.edges.single);
+  }, skip: skip);
+
+  test('新船橋→大貫, 南与野→田端: 화면에서 같은 두 후보가 갈림 역으로 갈려 둘 다 남는다', () {
+    for (final (from, to) in [('n_shin_funabashi', 'n_onuki'), ('n_minami_yono', 'n_tabata_tohoku_main')]) {
+      final found = find(from, to);
+      expect(found.viaLabels, isNotEmpty, reason: '$from → $to\n${describe(found)}');
+    }
+  }, skip: skip);
+
+  test('東京→(上野, 갈아탐)→大宮: 東北本線 두 구간, 上野 V 처음 켜짐', () async {
+    final journey = first(find('n_tokyo', 'n_omiya', via: ['n_ueno'], viaChange: [true]));
+    expect(routes(journey), ['r_tohoku_main_line', 'r_tohoku_main_line']);
+    expect(journey.legs.first.to, 'n_ueno');
+    final call = (await calls(journey)).single;
+    expect((call.kind, call.defaultAlighted), (BoundaryKind.via, true));
+  }, skip: skip);
+
+  test('東京→(上野)→大宮: V 처음 꺼짐, 저장은 한 구간', () async {
+    final journey = first(find('n_tokyo', 'n_omiya', via: ['n_ueno']));
+    expect(routes(journey), ['r_tohoku_main_line', 'r_tohoku_main_line']);
+    final call = (await calls(journey)).single;
+    expect((call.kind, call.defaultAlighted), (BoundaryKind.via, false));
+    final part = journeyParts(journey.legs, [call.defaultAlighted], viaSplits: journey.viaSplits).single;
+    expect([for (final leg in part.legs) (leg.from, leg.to)], [('n_tokyo', 'n_omiya')]);
+  }, skip: skip);
+
+  test('鶴見→(海芝浦)→川崎: 浅野→海芝浦→浅野 되짚기', () {
+    final journey = first(find('n_tsurumi', 'n_kawasaki', via: ['n_umi_shibaura']));
+    final branch = [for (final leg in journey.legs) if (leg.routeId == 'r_tsurumi_line_asano_umi_shibaura') (leg.from, leg.to)];
+    expect(branch, [('n_asano', 'n_umi_shibaura'), ('n_umi_shibaura', 'n_asano')]);
+  }, skip: skip);
+
+  test('경유 3개 장거리 3쌍: 길이 있고 찾기는 예산 8번', () {
+    for (final (from, via, to) in [
+      ('n_wakkanai', ['n_sapporo', 'n_sendai_senseki', 'n_osaka'], 'n_makurazaki'),
+      ('n_tokyo', ['n_nagano', 'n_kanazawa', 'n_kyoto'], 'n_hakata'),
+      ('n_aomori', ['n_niigata', 'n_nagoya', 'n_okayama'], 'n_kagoshima_chuo'),
+    ]) {
+      final run = JourneyChoiceRun(network, from, to, date: day, today: today, via: via, viaChange: const [false, false, false]);
+      while (run.step()) {}
+      expect(run.first, isA<Journey>(), reason: '$from → $to');
+      expect(run.searches, lessThanOrEqualTo(choiceBudget(3)));
+    }
+  }, skip: skip);
+}

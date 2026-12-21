@@ -904,7 +904,27 @@
     "stationIdleDay": "No stop that day",
     "stationIdlePeriod": "No stop in that period",
     "stationIdleNow": "No stop now",
-    "linesMore": "+$n"
+    "linesMore": "+$n",
+    "route": "Route",
+    "routesTitle": "Routes",
+    "routesLoading": "Finding other routes",
+    "routeOf": "$i/$n",
+    "changes": {
+      "one": "$n change",
+      "other": "$n changes"
+    },
+    "changesNone": "No change",
+    "throughCount": "$n through",
+    "viaLabel": "via $name",
+    "via": "Via",
+    "viaN": "Via $n",
+    "viaAdd": "Add via station",
+    "viaRemove": "Remove via station",
+    "viaChange": "Changed here",
+    "viaSame": "Same as another stop",
+    "viaNone": "No route via these stations",
+    "boundaryStop": "Got off",
+    "boundaryVia": "Via"
   },
   "years": {
     "title": "By year",

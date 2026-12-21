@@ -1068,6 +1068,26 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String get stationIdlePeriod => 'No stop in that period';
 	@override String get stationIdleNow => 'No stop now';
 	@override String linesMore({required Object n}) => '+${n}';
+	@override String get route => 'Route';
+	@override String get routesTitle => 'Routes';
+	@override String get routesLoading => 'Finding other routes';
+	@override String routeOf({required Object i, required Object n}) => '${i}/${n}';
+	@override String changes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} change',
+		other: '${n} changes',
+	);
+	@override String get changesNone => 'No change';
+	@override String throughCount({required Object n}) => '${n} through';
+	@override String viaLabel({required Object name}) => 'via ${name}';
+	@override String get via => 'Via';
+	@override String viaN({required Object n}) => 'Via ${n}';
+	@override String get viaAdd => 'Add via station';
+	@override String get viaRemove => 'Remove via station';
+	@override String get viaChange => 'Changed here';
+	@override String get viaSame => 'Same as another stop';
+	@override String get viaNone => 'No route via these stations';
+	@override String get boundaryStop => 'Got off';
+	@override String get boundaryVia => 'Via';
 }
 
 // Path: years
@@ -2298,6 +2318,23 @@ extension on TranslationsEn {
 			'journey.stationIdlePeriod' => 'No stop in that period',
 			'journey.stationIdleNow' => 'No stop now',
 			'journey.linesMore' => ({required Object n}) => '+${n}',
+			'journey.route' => 'Route',
+			'journey.routesTitle' => 'Routes',
+			'journey.routesLoading' => 'Finding other routes',
+			'journey.routeOf' => ({required Object i, required Object n}) => '${i}/${n}',
+			'journey.changes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} change', other: '${n} changes', ), 
+			'journey.changesNone' => 'No change',
+			'journey.throughCount' => ({required Object n}) => '${n} through',
+			'journey.viaLabel' => ({required Object name}) => 'via ${name}',
+			'journey.via' => 'Via',
+			'journey.viaN' => ({required Object n}) => 'Via ${n}',
+			'journey.viaAdd' => 'Add via station',
+			'journey.viaRemove' => 'Remove via station',
+			'journey.viaChange' => 'Changed here',
+			'journey.viaSame' => 'Same as another stop',
+			'journey.viaNone' => 'No route via these stations',
+			'journey.boundaryStop' => 'Got off',
+			'journey.boundaryVia' => 'Via',
 			'years.title' => 'By year',
 			'years.activity' => 'Activity',
 			'years.distance' => 'Distance',

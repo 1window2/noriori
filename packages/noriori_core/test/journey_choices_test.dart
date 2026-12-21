@@ -1,0 +1,367 @@
+import 'package:noriori_core/noriori_core.dart';
+import 'package:test/test.dart';
+
+// 한 번에 기록의 경로 후보와 경유역 (v1.0.5 경로 후보 설계 §1·§2·§6.1).
+
+const _always = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+const _today = '2026-12-21';
+
+typedef _Line = ({String id, String line, List<String> nodes, List<int> meters});
+
+_Line _r(String id, String line, List<String> nodes, List<int> meters) => (id: id, line: line, nodes: nodes, meters: meters);
+
+/// 계통마다 칸을 따로 만드는 시험 망. 처음과 끝 노드가 같으면 닫힌 계통이다. [passOnly]는 서지 않고 지나는 (계통, 노드),
+/// [suspended]는 운휴 중인 계통이다.
+Network _net(
+  List<_Line> routes, {
+  Set<String> shinkansen = const {},
+  Map<String, String> groups = const {},
+  List<NetService> services = const [],
+  Set<(String, String)> passOnly = const {},
+  Set<String> suspended = const {},
+}) {
+  final edges = <NetEdge>[];
+  final routeEdges = <NetRouteEdge>[];
+  final stops = <NetStop>[];
+  final attrs = <NetAttr>[];
+  final lives = <NetLife>[];
+  for (final route in routes) {
+    for (var k = 0; k + 1 < route.nodes.length; k++) {
+      final id = '${route.id}_$k';
+      edges.add(NetEdge(id: id, n: edges.length + 1, from: route.nodes[k], to: route.nodes[k + 1], meters: route.meters[k]));
+      routeEdges.add(NetRouteEdge(routeId: route.id, seq: k, edgeId: id));
+      attrs.add(NetAttr(edgeId: id, lineId: route.line, operatorId: 'o', lineageId: 'lg-${route.line}', carryoverGroup: 'c', period: _always));
+      lives.add(NetLife(edgeId: id, suspended: suspended.contains(route.id), period: _always));
+    }
+    for (final (seq, node) in route.nodes.indexed) {
+      stops.add(NetStop(
+          routeId: route.id, seq: seq, node: node, kmCum: null, isStop: !passOnly.contains((route.id, node)), period: _always));
+    }
+  }
+  return Network(NetworkData(
+    routes: [
+      for (final route in routes)
+        NetRoute(
+          id: route.id,
+          lineId: route.line,
+          role: 'main',
+          fromNode: route.nodes.first,
+          toNode: route.nodes.last,
+          closed: route.nodes.first == route.nodes.last,
+        ),
+    ],
+    edges: edges,
+    routeEdges: routeEdges,
+    stops: stops,
+    attrs: attrs,
+    lives: lives,
+    units: const [],
+    publicNodes: {for (final route in routes) ...route.nodes},
+    nodeGroups: groups,
+    services: services,
+    shinkansenLines: shinkansen,
+  ));
+}
+
+NetService _service(String id, List<(String, String, String)> parts) => NetService(
+      id: id,
+      closed: false,
+      editions: [
+        NetServiceEdition(parts: [for (final (route, from, to) in parts) NetServicePart(routeId: route, from: from, to: to)]),
+      ],
+    );
+
+List<String> _routes(Journey journey) => [for (final leg in journey.legs) leg.routeId];
+
+void main() {
+  final day = DateSpan.parse(_today);
+  JourneyChoices choices(Network network, String from, String to,
+          {DateSpan? date, List<String> via = const [], List<bool> viaChange = const []}) =>
+      planJourneyChoices(network, from, to, date: date, today: _today, via: via, viaChange: viaChange);
+  List<List<String>> others(JourneyChoices found) => [for (final choice in found.others) _routes(choice.journey)];
+
+  group('첫 후보·동률 키 (§1.2)', () {
+    // 같은 거리·같은 환승 둘: a1→b1(m에서 갈아탐)과 x1→y1(운행계통이 m에서 한 열차로 적음)
+    Network tie() => _net([
+          _r('a1', 'la', ['a', 'm'], [5000]),
+          _r('b1', 'lb', ['m', 'z'], [5000]),
+          _r('x1', 'lx', ['a', 'm'], [5000]),
+          _r('y1', 'ly', ['m', 'z'], [5000]),
+        ], services: [
+          _service('s', [('x1', 'a', 'm'), ('y1', 'm', 'z')]),
+        ]);
+
+    test('경유가 없으면 첫 후보는 planJourney와 같다', () {
+      final network = tie();
+      expect(choices(network, 'a', 'z', date: day).first, planJourney(network, 'a', 'z', date: day, today: _today));
+    });
+
+    test('비용이 정확히 같으면 운행계통 이음이 많은 길이 첫 후보다. C_alt는 이음을 환승으로 세지 않는다', () {
+      final journey = findJourney(tie(), 'a', 'z', date: day, today: _today)!;
+      expect(_routes(journey), ['x1', 'y1']);
+      expect(journey.cost, 10000);
+    });
+  });
+
+  group('칸 빼기·거르기 (§1.1·§1.4)', () {
+    // 첫 후보 r1(a→c) + r2(c→d). r3은 c→d만 조금 다른 근소한 변형, r4는 a→c를 아주 다르게 간다
+    Network spread() => _net([
+          _r('r1', 'l1', ['a', 'b', 'c'], [5000, 5000]),
+          _r('r2', 'l2', ['c', 'd'], [2000]),
+          _r('r3', 'l3', ['c', 'z', 'd'], [1000, 1100]),
+          _r('r4', 'l4', ['a', 'w', 'c'], [6000, 6000]),
+        ]);
+
+    test('다른 계통으로 돌아가는 길은 후보, 겹치지 않는 거리가 3 km 미만이고 25% 미만인 변형은 뺀다', () {
+      final found = choices(spread(), 'a', 'd', date: day);
+      expect(_routes(found.first as Journey), ['r1', 'r2']);
+      expect(others(found), [
+        ['r4', 'r2'],
+      ]);
+    });
+
+    test('역 묶음을 두 번 지나는 길은 후보가 아니다', () {
+      // r7은 같은 역 묶음 B의 두 노드(b2·b3)를 지난다. 묶음이 없으면 후보다
+      Network network(Map<String, String> groups) => _net([
+            _r('r1', 'l1', ['a', 'b', 'c', 'd'], [2000, 2000, 2000]),
+            _r('r7', 'l7', ['a', 'b2', 'm', 'b3', 'd'], [1000, 1000, 1000, 4000]),
+          ], groups: groups);
+      expect(others(choices(network(const {}), 'a', 'd', date: day)), [
+        ['r7'],
+      ]);
+      expect(others(choices(network(const {'b2': 'B', 'b3': 'B'}), 'a', 'd', date: day)), isEmpty);
+    });
+
+    test('같은 입력이면 늘 같은 후보다. 계통을 다른 차례로 넣은 망에서도 같다', () {
+      final lines = [
+        _r('r1', 'l1', ['a', 'b', 'c'], [5000, 5000]),
+        _r('r2', 'l2', ['c', 'd'], [2000]),
+        _r('r3', 'l3', ['c', 'z', 'd'], [1000, 1100]),
+        _r('r4', 'l4', ['a', 'w', 'c'], [6000, 6000]),
+      ];
+      String keys(Network network) => [for (final choice in choices(network, 'a', 'd', date: day).all) choice.journey.pathKey].join('|');
+      final once = keys(_net(lines));
+      expect(keys(_net(lines)), once);
+      expect(keys(_net(lines.reversed.toList())), once);
+    });
+  });
+
+  group('新幹線 줄기·형제 (§1.2·§1.4)', () {
+    test('新幹線 칸 무게 0의 길이 거리 상한을 넘으면 버리고, 상한 안의 新幹線 길을 줄기 자리에 둔다', () {
+      final network = _net([
+        _r('r1', 'l1', ['a', 'b', 'd'], [10000, 10000]),
+        _r('sh1', 'S1', ['a', 'c'], [15000]),
+        _r('r2', 'l2', ['c', 'd'], [5000]),
+        _r('sh2', 'S2', ['a', 'e', 'd'], [100000, 100000]),
+      ], shinkansen: {
+        'S1',
+        'S2'
+      });
+      final found = choices(network, 'a', 'd', date: day);
+      expect(_routes(found.first as Journey), ['r1']);
+      final trunk = found.others.where((choice) => choice.slot == ChoiceSlot.trunk).single;
+      expect(_routes(trunk.journey), ['sh1', 'r2']);
+    });
+
+    test('같은 두 역 사이를 新幹線과 재래선이 나란히 이으면 형제 하나를 기준 바로 뒤에 둔다', () {
+      final network = _net([
+        _r('r1', 'l1', ['a', 'm'], [40000]),
+        _r('r2', 'l2', ['m', 'z'], [30000]),
+        _r('sh', 'S', ['m', 'z'], [30000]),
+      ], shinkansen: {
+        'S'
+      });
+      final found = choices(network, 'a', 'z', date: day);
+      expect(_routes(found.first as Journey), ['r1', 'r2']);
+      expect([for (final choice in found.others) choice.slot], [ChoiceSlot.sibling]);
+      expect(_routes(found.others.single.journey), ['r1', 'sh']);
+    });
+  });
+
+  group('날짜와 운휴 (H5)', () {
+    Network down() => _net([
+          _r('r1', 'l1', ['a', 'b', 'c'], [5000, 5000]),
+          _r('r2', 'l2', ['a', 'x', 'c'], [6000, 6000]),
+        ], suspended: {
+          'r2'
+        });
+
+    test('날짜가 있으면 그날 운휴 노선은 다른 후보에 없다. 날짜를 모르면 있다', () {
+      expect(others(choices(down(), 'a', 'c', date: day)), isEmpty);
+      expect(others(choices(down(), 'a', 'c')), [
+        ['r2'],
+      ]);
+    });
+  });
+
+  group('경유역 (§2)', () {
+    Network line() => _net([
+          _r('r1', 'l1', ['a', 'b', 'c', 'd'], [2000, 2000, 2000]),
+        ]);
+
+    test('지나기만 하는 경유는 같은 계통을 두 구간으로 쪼개고, V 처음 값은 꺼짐, 꺼진 채 저장하면 한 구간이다', () {
+      final network = line();
+      final journey = choices(network, 'a', 'd', date: day, via: ['c']).first as Journey;
+      expect([for (final leg in journey.legs) (leg.routeId, leg.from, leg.to)], [('r1', 'a', 'c'), ('r1', 'c', 'd')]);
+      expect(journey.viaSplits, [const ViaSplit(0, glue: true, change: false)]);
+      expect(journey.cost, 6000);
+      final call = judgeBoundaryEarly(network, journey.legs[0], journey.legs[1], day: day, via: journey.viaAt(0))!;
+      expect(call.kind, BoundaryKind.via);
+      expect((call.toggle, call.through, call.defaultAlighted), (true, false, viaSplitDefault));
+      final glued = journeyParts(journey.legs, [false], viaSplits: journey.viaSplits).single;
+      expect([for (final leg in glued.legs) (leg.from, leg.to, leg.meters)], [('a', 'd', 6000)]);
+      final split = journeyParts(journey.legs, [true], viaSplits: journey.viaSplits).single;
+      expect(split.legs.length, 2);
+      expect(split.transferNodes, ['c']);
+    });
+
+    test('「여기서 갈아탐」이면 그 경유 노드에서만 같은 계통을 다시 탄다. V 처음 값은 켜짐이다', () {
+      final network = line();
+      final journey = choices(network, 'a', 'd', date: day, via: ['c'], viaChange: [true]).first as Journey;
+      expect([for (final leg in journey.legs) (leg.from, leg.to)], [('a', 'c'), ('c', 'd')]);
+      expect(journey.viaSplits, [const ViaSplit(0, glue: true, change: true)]);
+      expect(journey.cost, 9000);
+      expect(judgeBoundaryEarly(network, journey.legs[0], journey.legs[1], day: day, via: journey.viaAt(0))!.defaultAlighted, isTrue);
+    });
+
+    test('경유가 노선이 바뀌는 역이면 쪼개지 않고 그 경계 그대로다', () {
+      final network = _net([
+        _r('r1', 'l1', ['a', 'b'], [2000]),
+        _r('r2', 'l2', ['b', 'c'], [2000]),
+      ]);
+      final journey = choices(network, 'a', 'c', date: day, via: ['b']).first as Journey;
+      expect(_routes(journey), ['r1', 'r2']);
+      expect(journey.viaSplits, isEmpty);
+    });
+
+    test('서지 않는 노드가 경유면 통과 고정(P)이 V보다 먼저다', () {
+      final network = _net([
+        _r('r1', 'l1', ['a', 'b', 'c'], [2000, 2000]),
+      ], passOnly: {
+        ('r1', 'b')
+      });
+      final journey = choices(network, 'a', 'c', date: day, via: ['b']).first as Journey;
+      final call = judgeBoundaryEarly(network, journey.legs[0], journey.legs[1], day: day, via: journey.viaAt(0))!;
+      expect((call.kind, call.toggle, call.defaultAlighted), (BoundaryKind.passed, false, false));
+    });
+
+    test('막다른 지선 끝을 경유로 넣으면 되짚어 돌아온다. 되짚은 두 구간은 붙이지 않는다', () {
+      final network = _net([
+        _r('r1', 'l1', ['a', 'b', 'c'], [2000, 2000]),
+        _r('r2', 'l2', ['b', 't'], [1000]),
+      ]);
+      final journey = choices(network, 'a', 'c', date: day, via: ['t']).first as Journey;
+      expect([for (final leg in journey.legs) (leg.routeId, leg.from, leg.to)], [
+        ('r1', 'a', 'b'),
+        ('r2', 'b', 't'),
+        ('r2', 't', 'b'),
+        ('r1', 'b', 'c'),
+      ]);
+      expect(journey.viaSplits, [const ViaSplit(1, glue: false, change: false)]);
+      final parts = journeyParts(journey.legs, [true, false, true], viaSplits: journey.viaSplits);
+      expect([for (final part in parts) part.legs.length], [1, 2, 1]);
+    });
+
+    test('계통 가운데의 경유역에서는 내려서 되짚을 수 있고 갈아탐 무게가 붙는다. 경유가 아닌 가운데에서는 되짚지 않는다', () {
+      final network = _net([
+        _r('r1', 'l1', ['a', 'b', 't', 'u'], [2000, 1000, 1000]),
+        _r('r2', 'l2', ['b', 'c'], [2000]),
+      ]);
+      final journey = choices(network, 'a', 'c', date: day, via: ['t']).first as Journey;
+      expect([for (final leg in journey.legs) (leg.routeId, leg.from, leg.to)], [
+        ('r1', 'a', 't'),
+        ('r1', 't', 'b'),
+        ('r2', 'b', 'c'),
+      ]);
+      expect(journey.viaSplits, [const ViaSplit(0, glue: false, change: false)]);
+      expect(journey.cost, 6000 + 3000 + 3000);
+    });
+
+    test('경유 때문에만 길이 없으면 그렇다고 알린다', () {
+      final network = _net([
+        _r('r1', 'l1', ['a', 'b'], [2000]),
+        _r('r9', 'l9', ['p', 'q'], [2000]),
+      ]);
+      final miss = choices(network, 'a', 'b', date: day, via: ['p']).first;
+      expect(miss, isA<JourneyMiss>());
+      expect((miss as JourneyMiss).via, isTrue);
+      expect((planJourney(network, 'a', 'q', date: day, today: _today) as JourneyMiss).via, isFalse);
+    });
+  });
+
+  group('닫힌 계통 방향 (§1.6)', () {
+    // 고리 x→y→z→x: xy 100, yz 200, zx 400
+    Network loop() => _net([
+          _r('o', 'm', ['x', 'y', 'z', 'x'], [100, 200, 400]),
+        ]);
+
+    test('고리의 긴 쪽 후보는 그 방향과 거리를 구간에 싣고, 펼친 칸도 같다', () {
+      final network = loop();
+      final found = choices(network, 'y', 'z', date: day);
+      final short = (found.first as Journey).legs.single;
+      expect((short.direction, short.meters), (seqUp, 200));
+      final long = found.others.single.journey;
+      expect((long.legs.single.direction, long.meters), (seqDown, 500));
+      expect(long.legs.single == short, isFalse);
+      expect(long.edges, [
+        ['o_0', 'o_2'],
+      ]);
+      final ride = Ride.draft(dateInput: _today, legs: [
+        RideLeg(
+          seq: 0,
+          lineId: const LineId('m'),
+          routeId: const RouteId('o'),
+          fromNode: const NodeId('y'),
+          toNode: const NodeId('z'),
+          direction: long.legs.single.direction,
+          lineLabel: '',
+          fromLabel: '',
+          toLabel: '',
+        ),
+      ]);
+      expect(RideInterpreter(network).expansions(ride).single.edges, ['o_0', 'o_2']);
+      // 날짜 모름이어도 이름 날이 비지 않는다(방향을 묻는 needsInput이 아님)
+      final undated = choices(network, 'y', 'z').others.single.journey;
+      expect(journeyNameDays(network, undated, createdAt: DateTime.utc(2026, 12, 21).millisecondsSinceEpoch).single, isNotNull);
+    });
+
+    test('경유로 긴 쪽을 돌면 구간마다 방향을 싣고, 같은 방향이면 붙일 수 있다', () {
+      final journey = choices(loop(), 'y', 'z', date: day, via: ['x']).first as Journey;
+      expect([for (final leg in journey.legs) (leg.from, leg.to, leg.direction, leg.meters)], [
+        ('y', 'x', seqDown, 100),
+        ('x', 'z', seqDown, 400),
+      ]);
+      expect(journey.viaSplits.single.glue, isTrue);
+    });
+  });
+
+  group('요약 (§3.3)', () {
+    test('환승 수는 처음 값이 내림인 경계 수, 직통 가능은 그 가운데 직통 근거가 있는 수', () {
+      final network = _net([
+        _r('r1', 'l1', ['a', 'b'], [2000]),
+        _r('r2', 'l2', ['b', 'c'], [2000]),
+        _r('r3', 'l3', ['c', 'd'], [2000]),
+      ], services: [
+        _service('s', [('r1', 'a', 'b'), ('r2', 'b', 'c')]),
+      ]);
+      final journey = findJourney(network, 'a', 'd', date: day, today: _today)!;
+      const calls = [BoundaryCall(BoundaryKind.service), BoundaryCall(BoundaryKind.unknown)];
+      final summary = summarize(network, journey, calls: calls);
+      expect((summary.alights, summary.throughs, summary.meters), (2, 1, 6000));
+      expect([for (final leg in summary.legs) leg.lineId], ['l1', 'l2', 'l3']);
+      expect([for (final stop in summary.changes) stop.node], ['b', 'c']);
+    });
+
+    test('같은 노선·같은 끝인데 계통이 다르면 그 구간에 계통 이름을 보인다', () {
+      final network = _net([
+        _r('p', 'l1', ['a', 'b', 'z'], [2000, 2000]),
+        _r('q', 'l1', ['a', 'c', 'z'], [3000, 3000]),
+      ]);
+      final found = choices(network, 'a', 'z', date: day);
+      final journeys = [for (final choice in found.all) choice.journey];
+      expect(journeys.length, 2);
+      final summaries = summarizeChoices(network, journeys, [const [], const []], viaLabels: found.viaLabels);
+      expect([for (final summary in summaries) summary.legs.single.showRoute], [true, true]);
+    });
+  });
+}

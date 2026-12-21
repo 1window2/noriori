@@ -122,6 +122,9 @@ Future<void> _pump(
             for (final leg in journey.legs) (line: _book.lines[leg.lineId] ?? leg.lineId, from: names[leg.from]!, to: names[leg.to]!),
           ]),
       boundaryLinksProvider.overrideWith((ref, key) => links?.call(key) ?? Future.value((_linksOf(key.a), _linksOf(key.b)))),
+      // 후보는 작업 isolate 없이 같은 함수로 찾는다
+      journeyWorkerProvider.overrideWith((ref) async => null),
+      journeyLinksProvider.overrideWithValue((route, carry) async => _linksOf(route)),
       ...overrides,
     ],
     child: TranslationProvider(

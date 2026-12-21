@@ -870,7 +870,26 @@
     "stationIdleDay": "그날 정차 없음",
     "stationIdlePeriod": "그 시기 정차 없음",
     "stationIdleNow": "지금 정차 없음",
-    "linesMore": "외 $n"
+    "linesMore": "외 $n",
+    "route": "경로",
+    "routesTitle": "경로 후보",
+    "routesLoading": "다른 경로 찾는 중",
+    "routeOf": "$i/$n",
+    "changes": {
+      "other": "환승 $n회"
+    },
+    "changesNone": "환승 없음",
+    "throughCount": "직통 가능 $n",
+    "viaLabel": "$name 경유",
+    "via": "경유",
+    "viaN": "경유 $n",
+    "viaAdd": "경유역 추가",
+    "viaRemove": "경유역 빼기",
+    "viaChange": "여기서 갈아탐",
+    "viaSame": "출발·도착·경유와 같은 역",
+    "viaNone": "경유역을 지나는 경로 없음",
+    "boundaryStop": "내림",
+    "boundaryVia": "경유"
   },
   "years": {
     "title": "연도별",

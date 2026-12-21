@@ -28,13 +28,20 @@ enum BoundaryKind {
 
   /// W: 다른 노드로 걸어서 갈아탔다.
   walk,
+
+  /// V: 경유역이 한 계통 구간 가운데라 같은 계통을 두 구간으로 쪼갰다. 스위치는 그 역을 내린 역으로 넣을지만 정한다(길은 그대로).
+  /// 판정 차례는 P → S → V다 (v1.0.5 경로 후보 설계 §2.3).
+  via,
 }
 
 /// 경계 하나의 판정. [toggle]이면 화면이 「내려서 환승」 스위치를 단다.
 final class BoundaryCall {
-  const BoundaryCall(this.kind, {this.seam});
+  const BoundaryCall(this.kind, {this.seam, this.viaChange = false});
 
   final BoundaryKind kind;
+
+  /// V 경계의 경유에서 「여기서 갈아탐」을 켰다. V 스위치의 처음 값이다.
+  final bool viaChange;
 
   /// 이관 이음매로 이어 달린 경계면 그 정보([Journey.seams]). 판정(`kind`)은 그대로 두고 기본값과 글만 바꾼다 (v1.0.5 그날 설계 §3).
   final SeamInfo? seam;
@@ -52,24 +59,27 @@ final class BoundaryCall {
       };
 
   /// 처음 값. 자동 고정(P·W·X)이 먼저다: 통과 고정만 꺼짐이고 환승 고정은 켜짐이다.
-  /// 스위치가 뜨는 경계는 이관 이음매면 꺼짐(이후 직통, 사용자 결정 2026-12-21), 그 밖은 켜짐이다 (v1.0.5 설계 §12.1).
+  /// 스위치가 뜨는 경계는 이관 이음매면 꺼짐(이후 직통, 사용자 결정 2026-12-21), V면 그 경유의 「여기서 갈아탐」(처음 꺼짐,
+  /// 사용자 결정 2026-12-21), 그 밖은 켜짐이다 (v1.0.5 설계 §12.1, 경로 후보 설계 §2.3).
   bool get defaultAlighted {
     if (!toggle) return kind != BoundaryKind.passed;
     if (seam != null) return false;
+    if (kind == BoundaryKind.via) return viaChange;
     return true;
   }
 
   /// 같은 판정에 이음매만 붙인다.
-  BoundaryCall withSeam(SeamInfo? seam) => seam == this.seam ? this : BoundaryCall(kind, seam: seam);
+  BoundaryCall withSeam(SeamInfo? seam) => seam == this.seam ? this : BoundaryCall(kind, seam: seam, viaChange: viaChange);
 
   @override
-  bool operator ==(Object other) => other is BoundaryCall && other.kind == kind && other.seam == seam;
+  bool operator ==(Object other) =>
+      other is BoundaryCall && other.kind == kind && other.seam == seam && other.viaChange == viaChange;
 
   @override
-  int get hashCode => Object.hash(kind, seam);
+  int get hashCode => Object.hash(kind, seam, viaChange);
 
   @override
-  String toString() => 'BoundaryCall(${kind.name}${seam == null ? '' : ', seam ${seam!.raw}'})';
+  String toString() => 'BoundaryCall(${kind.name}${seam == null ? '' : ', seam ${seam!.raw}'}${viaChange ? ', viaChange' : ''})';
 }
 
 /// 날짜 [day]에 기간 [period]가 걸칠 수 있는가. 날짜 모름이면 늘 참이다. 범위 날짜는 하나라도 겹치면 참이라
@@ -82,8 +92,10 @@ bool _possible(DateSpan? day, NetPeriod period) => day == null || stateOfPeriod(
 /// 구조로 본다. 오늘의 정차 공백으로 통과를 잠그지 않는다 (v1.0.5 설계 §13.4).
 ///
 /// [seam]은 이 경계의 이음매([Journey.seamAt])다. 판정 결과에 그대로 붙는다.
+///
+/// [via]는 이 경계가 경유 쪼갬([Journey.viaAt])이면 그것이다. P·S가 아니면 V를 돌려준다(경로 후보 설계 §2.3).
 BoundaryCall? judgeBoundaryEarly(Network net, JourneyLeg a, JourneyLeg b,
-    {required DateSpan? day, bool dated = true, SeamInfo? seam}) {
+    {required DateSpan? day, bool dated = true, SeamInfo? seam, ViaSplit? via}) {
   final x = a.to;
   final y = b.from;
   final stopDay = dated ? day : null;
@@ -95,6 +107,7 @@ BoundaryCall? judgeBoundaryEarly(Network net, JourneyLeg a, JourneyLeg b,
     }
   }
   if (_inService(net, a, b, day)) return BoundaryCall(BoundaryKind.service, seam: seam);
+  if (via != null) return BoundaryCall(BoundaryKind.via, seam: seam, viaChange: via.change);
   return null;
 }
 
@@ -109,8 +122,9 @@ BoundaryCall judgeBoundary(
   required DateSpan? day,
   bool dated = true,
   SeamInfo? seam,
+  ViaSplit? via,
 }) {
-  final early = judgeBoundaryEarly(net, a, b, day: day, dated: dated, seam: seam);
+  final early = judgeBoundaryEarly(net, a, b, day: day, dated: dated, seam: seam, via: via);
   if (early != null) return early;
   final x = a.to;
   final y = b.from;
@@ -175,7 +189,7 @@ bool _inService(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day) {
 
 /// 구간이 지나는 노드. 펼치지 못하면 두 끝만이다.
 List<String> _path(Network net, JourneyLeg leg, DateSpan? day) {
-  final nodes = RouteResolver(net).record(leg.routeId, leg.from, leg.to, date: day).nodes;
+  final nodes = RouteResolver(net).record(leg.routeId, leg.from, leg.to, date: day, direction: leg.direction).nodes;
   return nodes.length >= 2 ? nodes : [leg.from, leg.to];
 }
 

@@ -2244,6 +2244,59 @@ class Translations$journey$ko {
 
 	/// ko: '외 $n'
 	String linesMore({required Object n}) => '외 ${n}';
+
+	/// ko: '경로'
+	String get route => '경로';
+
+	/// ko: '경로 후보'
+	String get routesTitle => '경로 후보';
+
+	/// ko: '다른 경로 찾는 중'
+	String get routesLoading => '다른 경로 찾는 중';
+
+	/// ko: '$i/$n'
+	String routeOf({required Object i, required Object n}) => '${i}/${n}';
+
+	/// ko: '(other) {환승 $n회}'
+	String changes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '환승 ${n}회',
+	);
+
+	/// ko: '환승 없음'
+	String get changesNone => '환승 없음';
+
+	/// ko: '직통 가능 $n'
+	String throughCount({required Object n}) => '직통 가능 ${n}';
+
+	/// ko: '$name 경유'
+	String viaLabel({required Object name}) => '${name} 경유';
+
+	/// ko: '경유'
+	String get via => '경유';
+
+	/// ko: '경유 $n'
+	String viaN({required Object n}) => '경유 ${n}';
+
+	/// ko: '경유역 추가'
+	String get viaAdd => '경유역 추가';
+
+	/// ko: '경유역 빼기'
+	String get viaRemove => '경유역 빼기';
+
+	/// ko: '여기서 갈아탐'
+	String get viaChange => '여기서 갈아탐';
+
+	/// ko: '출발·도착·경유와 같은 역'
+	String get viaSame => '출발·도착·경유와 같은 역';
+
+	/// ko: '경유역을 지나는 경로 없음'
+	String get viaNone => '경유역을 지나는 경로 없음';
+
+	/// ko: '내림'
+	String get boundaryStop => '내림';
+
+	/// ko: '경유'
+	String get boundaryVia => '경유';
 }
 
 // Path: years
@@ -3870,6 +3923,23 @@ extension on Translations {
 			'journey.stationIdlePeriod' => '그 시기 정차 없음',
 			'journey.stationIdleNow' => '지금 정차 없음',
 			'journey.linesMore' => ({required Object n}) => '외 ${n}',
+			'journey.route' => '경로',
+			'journey.routesTitle' => '경로 후보',
+			'journey.routesLoading' => '다른 경로 찾는 중',
+			'journey.routeOf' => ({required Object i, required Object n}) => '${i}/${n}',
+			'journey.changes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '환승 ${n}회', ), 
+			'journey.changesNone' => '환승 없음',
+			'journey.throughCount' => ({required Object n}) => '직통 가능 ${n}',
+			'journey.viaLabel' => ({required Object name}) => '${name} 경유',
+			'journey.via' => '경유',
+			'journey.viaN' => ({required Object n}) => '경유 ${n}',
+			'journey.viaAdd' => '경유역 추가',
+			'journey.viaRemove' => '경유역 빼기',
+			'journey.viaChange' => '여기서 갈아탐',
+			'journey.viaSame' => '출발·도착·경유와 같은 역',
+			'journey.viaNone' => '경유역을 지나는 경로 없음',
+			'journey.boundaryStop' => '내림',
+			'journey.boundaryVia' => '경유',
 			'years.title' => '연도별',
 			'years.activity' => '활동',
 			'years.distance' => '거리',

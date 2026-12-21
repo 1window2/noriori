@@ -1034,6 +1034,25 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String get stationIdlePeriod => '当時停車なし';
 	@override String get stationIdleNow => '現在停車なし';
 	@override String linesMore({required Object n}) => '他${n}';
+	@override String get route => '経路';
+	@override String get routesTitle => '経路候補';
+	@override String get routesLoading => '他の経路を検索中';
+	@override String routeOf({required Object i, required Object n}) => '${i}/${n}';
+	@override String changes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '乗換${n}回',
+	);
+	@override String get changesNone => '乗換なし';
+	@override String throughCount({required Object n}) => '直通あり${n}';
+	@override String viaLabel({required Object name}) => '${name}経由';
+	@override String get via => '経由';
+	@override String viaN({required Object n}) => '経由${n}';
+	@override String get viaAdd => '経由駅を追加';
+	@override String get viaRemove => '経由駅を削除';
+	@override String get viaChange => 'ここで乗り換え';
+	@override String get viaSame => '出発・到着・経由と同じ駅';
+	@override String get viaNone => '経由駅を通る経路なし';
+	@override String get boundaryStop => '下車';
+	@override String get boundaryVia => '経由';
 }
 
 // Path: years
@@ -2261,6 +2280,23 @@ extension on TranslationsJa {
 			'journey.stationIdlePeriod' => '当時停車なし',
 			'journey.stationIdleNow' => '現在停車なし',
 			'journey.linesMore' => ({required Object n}) => '他${n}',
+			'journey.route' => '経路',
+			'journey.routesTitle' => '経路候補',
+			'journey.routesLoading' => '他の経路を検索中',
+			'journey.routeOf' => ({required Object i, required Object n}) => '${i}/${n}',
+			'journey.changes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '乗換${n}回', ), 
+			'journey.changesNone' => '乗換なし',
+			'journey.throughCount' => ({required Object n}) => '直通あり${n}',
+			'journey.viaLabel' => ({required Object name}) => '${name}経由',
+			'journey.via' => '経由',
+			'journey.viaN' => ({required Object n}) => '経由${n}',
+			'journey.viaAdd' => '経由駅を追加',
+			'journey.viaRemove' => '経由駅を削除',
+			'journey.viaChange' => 'ここで乗り換え',
+			'journey.viaSame' => '出発・到着・経由と同じ駅',
+			'journey.viaNone' => '経由駅を通る経路なし',
+			'journey.boundaryStop' => '下車',
+			'journey.boundaryVia' => '経由',
 			'years.title' => '年別',
 			'years.activity' => 'アクティビティ',
 			'years.distance' => '距離',

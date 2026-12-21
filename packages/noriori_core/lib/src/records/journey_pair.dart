@@ -27,9 +27,35 @@ final class JourneyPart {
 /// 승하차 짝이다. 맨 처음과 맨 끝은 승하차다.
 ///
 /// [alight]는 경계마다의 「내려서 환승」이고 길이는 구간 수 − 1이다.
-List<JourneyPart> journeyParts(List<JourneyLeg> legs, List<bool> alight) {
+///
+/// [viaSplits]는 경유에서 같은 계통을 쪼갠 경계([Journey.viaSplits])다. 그 경계의 「내림」이 꺼졌고 붙일 수 있으면
+/// ([ViaSplit.glue]) 두 구간을 한 구간으로 붙인다. 붙일 수 없으면(되짚기·고리 긴 쪽) 두 구간 그대로 갈아탄 역 없이 둔다
+/// (v1.0.5 경로 후보 설계 §2.4·§10-1).
+List<JourneyPart> journeyParts(List<JourneyLeg> legs, List<bool> alight, {List<ViaSplit> viaSplits = const []}) {
   if (alight.length != (legs.isEmpty ? 0 : legs.length - 1)) {
     throw ArgumentError.value(alight.length, 'alight', '경계 수와 다르다');
+  }
+  if (viaSplits.any((split) => split.glue && !alight[split.boundary])) {
+    final glued = <JourneyLeg>[];
+    final kept = <bool>[];
+    for (var i = 0; i < legs.length; i++) {
+      final split = i == 0 ? null : _splitAt(viaSplits, i - 1);
+      if (split != null && split.glue && !alight[i - 1]) {
+        final before = glued.removeLast();
+        glued.add(JourneyLeg(
+          lineId: before.lineId,
+          routeId: before.routeId,
+          from: before.from,
+          to: legs[i].to,
+          meters: before.meters + legs[i].meters,
+          direction: before.direction,
+        ));
+        continue;
+      }
+      if (i > 0) kept.add(alight[i - 1]);
+      glued.add(legs[i]);
+    }
+    return journeyParts(glued, kept);
   }
   final parts = <JourneyPart>[];
   var start = 0;
@@ -48,6 +74,13 @@ List<JourneyPart> journeyParts(List<JourneyLeg> legs, List<bool> alight) {
     transfers = <String>[];
   }
   return parts;
+}
+
+ViaSplit? _splitAt(List<ViaSplit> splits, int boundary) {
+  for (final split in splits) {
+    if (split.boundary == boundary) return split;
+  }
+  return null;
 }
 
 /// 기록 수정에서 끝의 승하차를 바꾼 기록의 이웃 (v1.0.5 설계 §3.6). 같은 한 번에 기록 묶음에서 살아 있고,
@@ -120,7 +153,7 @@ List<String?> journeyNameDays(Network network, Journey journey, {required int cr
   final date = journey.dated ? journey.day?.raw : null;
   final interpreter = RideInterpreter(network);
   final out = <String?>[];
-  for (final part in journeyParts(journey.legs, List.filled(journey.legs.length - 1, true))) {
+  for (final part in journeyParts(journey.legs, List.filled(journey.legs.length - 1, true), viaSplits: journey.viaSplits)) {
     final ride = Ride(
       rideId: const RideId('journey'),
       datasetVersion: '',
@@ -139,6 +172,7 @@ List<String?> journeyNameDays(Network network, Journey journey, {required int cr
             routeId: RouteId(leg.routeId),
             fromNode: NodeId(leg.from),
             toNode: NodeId(leg.to),
+            direction: leg.direction,
             lineLabel: '',
             fromLabel: '',
             toLabel: '',
