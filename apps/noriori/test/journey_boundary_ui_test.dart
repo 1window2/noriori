@@ -9,6 +9,7 @@ import 'package:noriori/app/date_text.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/features/record/controller/journey_controller.dart';
+import 'package:noriori/features/record/controller/journey_display.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/ui/journey_screen.dart';
 import 'package:noriori/features/record/ui/record_edit_screen.dart';
@@ -124,6 +125,11 @@ Future<void> _pump(
       boundaryLinksProvider.overrideWith((ref, key) => links?.call(key) ?? Future.value((_linksOf(key.a), _linksOf(key.b)))),
       // 후보는 작업 isolate 없이 같은 함수로 찾는다
       journeyWorkerProvider.overrideWith((ref) async => null),
+      // 1.1.0 후보 표시: 색·계통 표가 빈 팩
+      routeMarksProvider.overrideWith((ref) async => RouteMarks.empty),
+      sameNamedProvider.overrideWith((ref) async => const <String, String>{}),
+      serviceNamesProvider.overrideWith((ref) async => const <String, String>{}),
+      nodeNamesOnProvider.overrideWithValue((nodes, {date}) async => {for (final n in nodes) n: names[n] ?? n}),
       journeyLinksProvider.overrideWithValue((route, carry) async => _linksOf(route)),
       ...overrides,
     ],
@@ -156,7 +162,9 @@ void main() {
     expect(find.text(t.boundaryAlight), findsOneWidget);
     expect(find.text(t.boundaryThrough), findsOneWidget);
     expect(find.text(t.boundaryPassed), findsOneWidget);
-    expect(find.text(t.boundaryTransfer), findsNWidgets(2));
+    // 환승 고정 하나, 도보 환승은 주황 점선 줄기와 「도보 환승」 (1.1.0 세로 상세)
+    expect(find.text(t.boundaryTransfer), findsOneWidget);
+    expect(find.text(t.walkTransfer), findsOneWidget);
     // 다른 노드로 갈아탄 경계는 두 역 이름을 잇는다
     expect(find.text('${_names['y1']} → ${_names['y2']}'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, t.save)).onPressed, isNotNull);

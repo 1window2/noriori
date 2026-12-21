@@ -1088,6 +1088,56 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String get viaNone => 'No route via these stations';
 	@override String get boundaryStop => 'Got off';
 	@override String get boundaryVia => 'Via';
+	@override String get boundaryStayed => 'Stayed on the train';
+	@override String get figure => 'Route map';
+	@override String get figureExpand => 'Expand';
+	@override String get figureCollapse => 'Collapse';
+	@override String get done => 'Done';
+	@override String get comboChecking => 'Checking combined route';
+	@override String get comboTitle => 'Combined route';
+	@override String comboAdded({required Object n}) => 'Combined route added · Route ${n}';
+	@override String comboFallback({required Object n}) => 'No combined route · Route ${n} instead';
+	@override String alsoChanged({required Object ranges}) => '${ranges} also changed';
+	@override String span({required Object a, required Object b}) => '${a}–${b}';
+	@override String get listSep => ', ';
+	@override String recordedAs({required Object line}) => 'Recorded as ${line}';
+	@override String get autoService => 'Through route';
+	@override String get pickService => 'Choose service';
+	@override String get changeService => 'Change';
+	@override String servicesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} service',
+		other: '${n} services',
+	);
+	@override String get serviceTitle => 'Services on this section';
+	@override String get serviceNote => 'Display only · Recorded line unchanged';
+	@override String serviceNone({required Object line}) => 'Not set · ${line}';
+	@override String servicePasses({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Passes ${n} station here',
+		other: 'Passes ${n} stations here',
+	);
+	@override String serviceAlso({required Object range}) => 'Also covers ${range}';
+	@override String serviceBundled({required Object range, required Object name}) => '${range} also set to ${name}';
+	@override String get noneHint => 'No route chosen · Tap a route';
+	@override String get noRoute => 'No route chosen';
+	@override String get chooseRoute => 'Choose a route';
+	@override String otherRoutes({required Object n}) => 'Other routes ${n}';
+	@override String sameAsFirst({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Same as 1 · ${n} line',
+		other: 'Same as 1 · ${n} lines',
+	);
+	@override String get linesShow => 'Show lines';
+	@override String get linesHide => 'Hide lines';
+	@override String get viaHint => 'Not here? Add a via station';
+	@override String get viaFull => 'Change via stations';
+	@override String linesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} line',
+		other: '${n} lines',
+	);
+	@override String candidate({required Object n}) => 'Route ${n}';
+	@override String get stopBoard => 'Board';
+	@override String get stopExit => 'Exit';
+	@override String get walkTransfer => 'Walk';
+	@override String viaChip({required Object i, required Object name}) => 'Via ${i} · ${name}';
 }
 
 // Path: years
@@ -1525,7 +1575,7 @@ class _Translations$sources$wikidata$en implements Translations$sources$wikidata
 
 	// Translations
 	@override String get name => 'Wikidata';
-	@override String get use => 'English names, some station coordinates';
+	@override String get use => 'English names, some station coordinates, line colours (approx.)';
 	@override String get terms => 'CC0 1.0';
 }
 
@@ -2127,7 +2177,7 @@ extension on TranslationsEn {
 			'sources.wikipedia.use' => 'Line diagrams, connections, closure history, Japanese readings',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
-			'sources.wikidata.use' => 'English names, some station coordinates',
+			'sources.wikidata.use' => 'English names, some station coordinates, line colours (approx.)',
 			'sources.wikidata.terms' => 'CC0 1.0',
 			'sources.namuwiki.name' => 'Namuwiki',
 			'sources.namuwiki.use' => 'Korean title spellings. Article text is not used',
@@ -2335,6 +2385,44 @@ extension on TranslationsEn {
 			'journey.viaNone' => 'No route via these stations',
 			'journey.boundaryStop' => 'Got off',
 			'journey.boundaryVia' => 'Via',
+			'journey.boundaryStayed' => 'Stayed on the train',
+			'journey.figure' => 'Route map',
+			'journey.figureExpand' => 'Expand',
+			'journey.figureCollapse' => 'Collapse',
+			'journey.done' => 'Done',
+			'journey.comboChecking' => 'Checking combined route',
+			'journey.comboTitle' => 'Combined route',
+			'journey.comboAdded' => ({required Object n}) => 'Combined route added · Route ${n}',
+			'journey.comboFallback' => ({required Object n}) => 'No combined route · Route ${n} instead',
+			'journey.alsoChanged' => ({required Object ranges}) => '${ranges} also changed',
+			'journey.span' => ({required Object a, required Object b}) => '${a}–${b}',
+			'journey.listSep' => ', ',
+			'journey.recordedAs' => ({required Object line}) => 'Recorded as ${line}',
+			'journey.autoService' => 'Through route',
+			'journey.pickService' => 'Choose service',
+			'journey.changeService' => 'Change',
+			'journey.servicesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} service', other: '${n} services', ), 
+			'journey.serviceTitle' => 'Services on this section',
+			'journey.serviceNote' => 'Display only · Recorded line unchanged',
+			'journey.serviceNone' => ({required Object line}) => 'Not set · ${line}',
+			'journey.servicePasses' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Passes ${n} station here', other: 'Passes ${n} stations here', ), 
+			'journey.serviceAlso' => ({required Object range}) => 'Also covers ${range}',
+			'journey.serviceBundled' => ({required Object range, required Object name}) => '${range} also set to ${name}',
+			'journey.noneHint' => 'No route chosen · Tap a route',
+			'journey.noRoute' => 'No route chosen',
+			'journey.chooseRoute' => 'Choose a route',
+			'journey.otherRoutes' => ({required Object n}) => 'Other routes ${n}',
+			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Same as 1 · ${n} line', other: 'Same as 1 · ${n} lines', ), 
+			'journey.linesShow' => 'Show lines',
+			'journey.linesHide' => 'Hide lines',
+			'journey.viaHint' => 'Not here? Add a via station',
+			'journey.viaFull' => 'Change via stations',
+			'journey.linesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} line', other: '${n} lines', ), 
+			'journey.candidate' => ({required Object n}) => 'Route ${n}',
+			'journey.stopBoard' => 'Board',
+			'journey.stopExit' => 'Exit',
+			'journey.walkTransfer' => 'Walk',
+			'journey.viaChip' => ({required Object i, required Object name}) => 'Via ${i} · ${name}',
 			'years.title' => 'By year',
 			'years.activity' => 'Activity',
 			'years.distance' => 'Distance',

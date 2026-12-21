@@ -2194,8 +2194,8 @@ class Translations$journey$ko {
 		other: '기록 ${n}건 저장',
 	);
 
-	/// ko: '내려서 환승'
-	String get boundaryAlight => '내려서 환승';
+	/// ko: '내려서 환승함'
+	String get boundaryAlight => '내려서 환승함';
 
 	/// ko: '직통 가능'
 	String get boundaryThrough => '직통 가능';
@@ -2297,6 +2297,128 @@ class Translations$journey$ko {
 
 	/// ko: '경유'
 	String get boundaryVia => '경유';
+
+	/// ko: '같은 열차로 직통'
+	String get boundaryStayed => '같은 열차로 직통';
+
+	/// ko: '경로 그림'
+	String get figure => '경로 그림';
+
+	/// ko: '펼치기'
+	String get figureExpand => '펼치기';
+
+	/// ko: '접기'
+	String get figureCollapse => '접기';
+
+	/// ko: '완료'
+	String get done => '완료';
+
+	/// ko: '조합 경로 확인 중'
+	String get comboChecking => '조합 경로 확인 중';
+
+	/// ko: '조합 경로'
+	String get comboTitle => '조합 경로';
+
+	/// ko: '조합 경로 추가 · ${n}번 후보'
+	String comboAdded({required Object n}) => '조합 경로 추가 · ${n}번 후보';
+
+	/// ko: '조합 경로 없음 · ${n}번 후보로 변경'
+	String comboFallback({required Object n}) => '조합 경로 없음 · ${n}번 후보로 변경';
+
+	/// ko: '$ranges 구간도 함께 변경'
+	String alsoChanged({required Object ranges}) => '${ranges} 구간도 함께 변경';
+
+	/// ko: '$a～$b'
+	String span({required Object a, required Object b}) => '${a}～${b}';
+
+	/// ko: ', '
+	String get listSep => ', ';
+
+	/// ko: '기록 노선 $line'
+	String recordedAs({required Object line}) => '기록 노선 ${line}';
+
+	/// ko: '직통 계통'
+	String get autoService => '직통 계통';
+
+	/// ko: '운행 계통 고르기'
+	String get pickService => '운행 계통 고르기';
+
+	/// ko: '바꾸기'
+	String get changeService => '바꾸기';
+
+	/// ko: '(other) {계통 $n}'
+	String servicesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '계통 ${n}',
+	);
+
+	/// ko: '이 구간의 운행 계통'
+	String get serviceTitle => '이 구간의 운행 계통';
+
+	/// ko: '표시용 · 기록 노선은 그대로'
+	String get serviceNote => '표시용 · 기록 노선은 그대로';
+
+	/// ko: '정하지 않음 · $line'
+	String serviceNone({required Object line}) => '정하지 않음 · ${line}';
+
+	/// ko: '(other) {이 구간 ${n}역 통과}'
+	String servicePasses({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '이 구간 ${n}역 통과',
+	);
+
+	/// ko: '${range}도 함께'
+	String serviceAlso({required Object range}) => '${range}도 함께';
+
+	/// ko: '$range 구간도 함께 $name'
+	String serviceBundled({required Object range, required Object name}) => '${range} 구간도 함께 ${name}';
+
+	/// ko: '경로 미선택 · 경로를 누르면 선택'
+	String get noneHint => '경로 미선택 · 경로를 누르면 선택';
+
+	/// ko: '경로 미선택'
+	String get noRoute => '경로 미선택';
+
+	/// ko: '경로 고르기'
+	String get chooseRoute => '경로 고르기';
+
+	/// ko: '다른 경로 $n'
+	String otherRoutes({required Object n}) => '다른 경로 ${n}';
+
+	/// ko: '(other) {1번과 같음 · 노선 $n}'
+	String sameAsFirst({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '1번과 같음 · 노선 ${n}',
+	);
+
+	/// ko: '노선 이름 보기'
+	String get linesShow => '노선 이름 보기';
+
+	/// ko: '노선 이름 접기'
+	String get linesHide => '노선 이름 접기';
+
+	/// ko: '원하는 경로가 없으면 경유역 추가'
+	String get viaHint => '원하는 경로가 없으면 경유역 추가';
+
+	/// ko: '경유역 바꾸기'
+	String get viaFull => '경유역 바꾸기';
+
+	/// ko: '(other) {노선 $n}'
+	String linesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '노선 ${n}',
+	);
+
+	/// ko: '${n}번 후보'
+	String candidate({required Object n}) => '${n}번 후보';
+
+	/// ko: '승차'
+	String get stopBoard => '승차';
+
+	/// ko: '하차'
+	String get stopExit => '하차';
+
+	/// ko: '도보 환승'
+	String get walkTransfer => '도보 환승';
+
+	/// ko: '경유 $i · $name'
+	String viaChip({required Object i, required Object name}) => '경유 ${i} · ${name}';
 }
 
 // Path: years
@@ -3091,8 +3213,8 @@ class Translations$sources$wikidata$ko {
 	/// ko: 'Wikidata'
 	String get name => 'Wikidata';
 
-	/// ko: '영어 이름, 일부 역 좌표'
-	String get use => '영어 이름, 일부 역 좌표';
+	/// ko: '영어 이름, 일부 역 좌표, 노선 색(근사)'
+	String get use => '영어 이름, 일부 역 좌표, 노선 색(근사)';
 
 	/// ko: 'CC0 1.0'
 	String get terms => 'CC0 1.0';
@@ -3732,7 +3854,7 @@ extension on Translations {
 			'sources.wikipedia.use' => '노선도, 연결, 폐선 이력, 일본어 읽는 법',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
-			'sources.wikidata.use' => '영어 이름, 일부 역 좌표',
+			'sources.wikidata.use' => '영어 이름, 일부 역 좌표, 노선 색(근사)',
 			'sources.wikidata.terms' => 'CC0 1.0',
 			'sources.namuwiki.name' => '나무위키',
 			'sources.namuwiki.use' => '한국어 표제어 표기. 본문은 쓰지 않음',
@@ -3906,7 +4028,7 @@ extension on Translations {
 			'journey.none' => '이어지는 경로 없음',
 			'journey.stationHint' => '역 이름',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 저장', ), 
-			'journey.boundaryAlight' => '내려서 환승',
+			'journey.boundaryAlight' => '내려서 환승함',
 			'journey.boundaryThrough' => '직통 가능',
 			'journey.boundaryPassed' => '통과',
 			'journey.boundaryTransfer' => '환승',
@@ -3940,6 +4062,44 @@ extension on Translations {
 			'journey.viaNone' => '경유역을 지나는 경로 없음',
 			'journey.boundaryStop' => '내림',
 			'journey.boundaryVia' => '경유',
+			'journey.boundaryStayed' => '같은 열차로 직통',
+			'journey.figure' => '경로 그림',
+			'journey.figureExpand' => '펼치기',
+			'journey.figureCollapse' => '접기',
+			'journey.done' => '완료',
+			'journey.comboChecking' => '조합 경로 확인 중',
+			'journey.comboTitle' => '조합 경로',
+			'journey.comboAdded' => ({required Object n}) => '조합 경로 추가 · ${n}번 후보',
+			'journey.comboFallback' => ({required Object n}) => '조합 경로 없음 · ${n}번 후보로 변경',
+			'journey.alsoChanged' => ({required Object ranges}) => '${ranges} 구간도 함께 변경',
+			'journey.span' => ({required Object a, required Object b}) => '${a}～${b}',
+			'journey.listSep' => ', ',
+			'journey.recordedAs' => ({required Object line}) => '기록 노선 ${line}',
+			'journey.autoService' => '직통 계통',
+			'journey.pickService' => '운행 계통 고르기',
+			'journey.changeService' => '바꾸기',
+			'journey.servicesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '계통 ${n}', ), 
+			'journey.serviceTitle' => '이 구간의 운행 계통',
+			'journey.serviceNote' => '표시용 · 기록 노선은 그대로',
+			'journey.serviceNone' => ({required Object line}) => '정하지 않음 · ${line}',
+			'journey.servicePasses' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '이 구간 ${n}역 통과', ), 
+			'journey.serviceAlso' => ({required Object range}) => '${range}도 함께',
+			'journey.serviceBundled' => ({required Object range, required Object name}) => '${range} 구간도 함께 ${name}',
+			'journey.noneHint' => '경로 미선택 · 경로를 누르면 선택',
+			'journey.noRoute' => '경로 미선택',
+			'journey.chooseRoute' => '경로 고르기',
+			'journey.otherRoutes' => ({required Object n}) => '다른 경로 ${n}',
+			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '1번과 같음 · 노선 ${n}', ), 
+			'journey.linesShow' => '노선 이름 보기',
+			'journey.linesHide' => '노선 이름 접기',
+			'journey.viaHint' => '원하는 경로가 없으면 경유역 추가',
+			'journey.viaFull' => '경유역 바꾸기',
+			'journey.linesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선 ${n}', ), 
+			'journey.candidate' => ({required Object n}) => '${n}번 후보',
+			'journey.stopBoard' => '승차',
+			'journey.stopExit' => '하차',
+			'journey.walkTransfer' => '도보 환승',
+			'journey.viaChip' => ({required Object i, required Object name}) => '경유 ${i} · ${name}',
 			'years.title' => '연도별',
 			'years.activity' => '활동',
 			'years.distance' => '거리',

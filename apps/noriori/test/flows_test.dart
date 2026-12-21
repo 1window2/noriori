@@ -1179,8 +1179,9 @@ void main() {
       final global = container.read(recordSessionProvider);
       final count = (await tester.runAsync(rig.live))!.length;
       await edit(tester, container, ride);
-      expect(find.byIcon(Icons.chevron_right), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      // 맨 위가 구간 카드다. 그 아래 화살표는 겹치는 구간의 표시용 운행 계통 줄(1.1.0)이다
+      expect(find.byIcon(Icons.chevron_right), findsWidgets);
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
       final scoped = await picker(tester, until: (state) => state.to != null);
       expect(identical(scoped, container), isFalse);
       final seeded = scoped.read(recordSessionProvider);
@@ -1236,8 +1237,8 @@ void main() {
       await tester.tap(boxes.first);
       await _frames(tester, 3);
       // 그 역을 지나지 않게 구간을 줄인다
-      await tester.ensureVisible(find.byIcon(Icons.chevron_right));
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.ensureVisible(find.byIcon(Icons.chevron_right).first);
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
       final scoped = await picker(tester, until: (state) => state.to != null);
       final session = scoped.read(recordSessionProvider.notifier);
       final rows = scoped.read(recordSessionProvider).rows;
@@ -1285,7 +1286,7 @@ void main() {
       final ride = (outcome! as SaveDone).change.after.single as Ride;
       expect(ride.legs.single.direction, isNotNull);
       await edit(tester, container, ride);
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
       final scoped = await picker(tester, until: (state) => state.to != null);
       expect(scoped.read(recordSessionProvider).direction ?? scoped.read(recordSessionProvider).preview?.direction, ride.legs.single.direction);
       await tester.tap(find.widgetWithText(FilledButton, t.editRide.apply));
@@ -1305,7 +1306,7 @@ void main() {
       await tester.runAsync(() => container.read(unitHitsProvider.future));
       expect(container.read(scoreTableProvider(const BasisCurrent())).value!.byLine[line]!.numMeters, greaterThan(0));
       await edit(tester, container, ride);
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
       final scoped = await picker(tester, until: (state) => state.to != null && state.ridePreview != null);
       final state = scoped.read(recordSessionProvider);
       expect(state.editingRideId, ride.rideId);
@@ -1329,7 +1330,7 @@ void main() {
       // 탄 역을 통과로 바꿔 둔다
       await tester.tap(find.text(t.editRide.fromAlighted));
       await _frames(tester, 3);
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
       final scoped = await picker(tester, until: (state) => state.to != null);
       final before = scoped.read(recordSessionProvider);
       expect(before.canSwap, isTrue);
@@ -1368,7 +1369,7 @@ void main() {
       expect(canRepickService(network, ride), isTrue);
       await edit(tester, container, ride);
       expect(find.text(t.editRide.serviceRepick), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
       ProviderContainer? scoped;
       for (var i = 0; i < 40 && scoped == null; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
@@ -1429,7 +1430,7 @@ void main() {
       await tester.runAsync(() => rig.session.records.apply(const Change(before: [], after: [ride])));
       await edit(tester, container, ride);
       expect(find.text(t.editRide.needsCheck), findsOneWidget);
-      await tester.tap(find.byIcon(Icons.chevron_right));
+      await tester.tap(find.byIcon(Icons.chevron_right).first);
       await _frames(tester, 10);
       // 고르기 전용 검색: 여러 노선 기록 줄이 없다
       expect(find.text(t.journey.title), findsNothing);

@@ -640,7 +640,7 @@
     },
     "wikidata": {
       "name": "Wikidata",
-      "use": "English names, some station coordinates",
+      "use": "English names, some station coordinates, line colours (approx.)",
       "terms": "CC0 1.0"
     },
     "namuwiki": {
@@ -924,7 +924,57 @@
     "viaSame": "Same as another stop",
     "viaNone": "No route via these stations",
     "boundaryStop": "Got off",
-    "boundaryVia": "Via"
+    "boundaryVia": "Via",
+    "boundaryStayed": "Stayed on the train",
+    "figure": "Route map",
+    "figureExpand": "Expand",
+    "figureCollapse": "Collapse",
+    "done": "Done",
+    "comboChecking": "Checking combined route",
+    "comboTitle": "Combined route",
+    "comboAdded": "Combined route added · Route $n",
+    "comboFallback": "No combined route · Route $n instead",
+    "alsoChanged": "$ranges also changed",
+    "span": "$a–$b",
+    "listSep": ", ",
+    "recordedAs": "Recorded as $line",
+    "autoService": "Through route",
+    "pickService": "Choose service",
+    "changeService": "Change",
+    "servicesCount": {
+      "one": "$n service",
+      "other": "$n services"
+    },
+    "serviceTitle": "Services on this section",
+    "serviceNote": "Display only · Recorded line unchanged",
+    "serviceNone": "Not set · $line",
+    "servicePasses": {
+      "one": "Passes $n station here",
+      "other": "Passes $n stations here"
+    },
+    "serviceAlso": "Also covers $range",
+    "serviceBundled": "$range also set to $name",
+    "noneHint": "No route chosen · Tap a route",
+    "noRoute": "No route chosen",
+    "chooseRoute": "Choose a route",
+    "otherRoutes": "Other routes $n",
+    "sameAsFirst": {
+      "one": "Same as 1 · $n line",
+      "other": "Same as 1 · $n lines"
+    },
+    "linesShow": "Show lines",
+    "linesHide": "Hide lines",
+    "viaHint": "Not here? Add a via station",
+    "viaFull": "Change via stations",
+    "linesCount": {
+      "one": "$n line",
+      "other": "$n lines"
+    },
+    "candidate": "Route $n",
+    "stopBoard": "Board",
+    "stopExit": "Exit",
+    "walkTransfer": "Walk",
+    "viaChip": "Via $i · $name"
   },
   "years": {
     "title": "By year",

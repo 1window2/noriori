@@ -3,72 +3,439 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/tap_semantics.dart';
+import '../../../app/theme/tokens.dart';
 import '../../../i18n/strings.g.dart';
-import '../controller/journey_controller.dart';
+import '../controller/journey_display.dart';
+import 'line_mark.dart';
+import 'route_strip.dart';
 
-/// 후보 요약 한 줄 (v1.1.0 경로 후보 설계 §3.3). 1.1.0의 기본 모양은 글자 요약이다: 노선 이름을 「 · 」로 잇고
-/// 환승 수·km를 단다. 노선이 많아 두 줄에 안 들어갈 때의 표시 방식과 노선 색·엠블럼은 다음 토의(설계 §10)라,
-/// 바뀔 때는 이 위젯 안만 바뀐다. 모델([JourneySummary])은 노선 열·구간 km·환승역·표시 노선·계통 이름을 이미 든다.
-class JourneyChoiceTile extends StatelessWidget {
-  const JourneyChoiceTile({super.key, required this.view, required this.selected, required this.onTap});
+// 후보 타일 (docs/research/v1.1.0-candidate-list.md §3): 띠 + km, 「환승역 사슬」 제목, 부제.
+// - 사슬: `▌노선 › ●환승역 › ▌노선`. 말줄임·「n개 더」가 없고, 줄은 덩어리(노선 낱말·역 이름) 사이에서만 바뀐다.
+// - 2번부터: 1번과 같은 구간 묶음(2구간 이상)은 「1번과 같음 · 노선 n」 알약으로 접고, 1번과 다른 구간은 굵기로만 가른다(밑줄 없음,
+//   사용자 지적 2026-12-22).
+// - 4줄을 넘으면 1번 대비, 그래도 넘치고 압축이 2줄 이상 아끼면 노선 이름 대신 색 눈금(「노선 이름 보기」로 그 자리에서 펼침).
 
-  final JourneyChoiceView view;
-  final bool selected;
-  final VoidCallback onTap;
+/// 사슬의 꼴: 전체 / 1번 대비(같은 묶음 접음) / 압축(노선 이름 대신 색 눈금).
+enum ChainForm { full, relative, compact }
 
-  /// 노선 열. 계통으로 갈라야 하는 구간은 「노선(계통)」이다.
-  static String linesOf(JourneyChoiceView view) => [
-        for (final (i, line) in view.lines.indexed) view.routes[i] == null ? line : '$line(${view.routes[i]})',
-      ].join(' · ');
+/// 사슬 한 덩어리. 줄바꿈은 덩어리 사이에서만 한다(역 이름은 끊지 않는다).
+final class ChainUnit {
+  const ChainUnit(this.width, this.child);
 
-  /// 부제: 「환승 n · 직통 가능 k · ○○ 경유」.
-  static String noteOf(Translations t, JourneyChoiceView view) {
-    final summary = view.summary;
+  final double width;
+  final Widget child;
+}
+
+/// 줄 예산. 넘으면 1번 대비 → 압축 차례로 줄여 본다.
+const chainBudget = 4;
+
+/// 압축은 이만큼 줄을 아낄 때만 쓴다(역 이름이 길이를 정하는 도심 경로에서 노선 이름만 잃는 것을 막음).
+const compactSaving = 2;
+
+class _ChainBuilder {
+  _ChainBuilder(this.context, this.choice, this.form);
+
+  final BuildContext context;
+  final ChoiceView choice;
+  final ChainForm form;
+
+  late final AppTokens tokens = context.tokens;
+  late final TextTheme text = Theme.of(context).textTheme;
+  late final TextScaler scaler = MediaQuery.textScalerOf(context);
+  late final Translations t = context.t;
+  late final bool second = choice.index > 0;
+  late final bool cjk = Localizations.localeOf(context).languageCode == 'ja';
+
+  double _textWidth(String s, TextStyle style) {
+    if (s.isEmpty) return 0;
+    final painter = TextPainter(text: TextSpan(text: s, style: style), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
+    final w = painter.width;
+    painter.dispose();
+    return w;
+  }
+
+  TextStyle get _sepStyle => text.bodyMedium!.copyWith(color: tokens.textMuted);
+
+  TextStyle _lineStyle(int k) {
+    final base = text.bodyMedium!.copyWith(color: tokens.text);
+    if (!second) return base;
+    return choice.diff.contains(k) ? base.copyWith(fontWeight: FontWeight.w600) : base.copyWith(color: tokens.textMuted);
+  }
+
+  TextStyle _stopStyle(int k) {
+    final base = text.bodyMedium!.copyWith(fontWeight: FontWeight.w600, color: tokens.text);
+    final stop = choice.stops[k];
+    if (stop.mark == StopMark.via) return base.copyWith(fontWeight: FontWeight.w400, color: tokens.textMuted);
+    // 2번부터: 앞뒤 구간이 모두 1번과 같으면 흐리게, 갈림·합류 역은 그대로
+    if (second && !choice.diff.contains(k) && !choice.diff.contains(k + 1)) return base.copyWith(color: tokens.textMuted);
+    return base;
+  }
+
+  /// 노선 한 구간: 첫 낱말에 배지(또는 색 칩), 끝 낱말에 뒤 구분자. 일본어는 한 덩어리.
+  List<ChainUnit> _line(int k, String tail) {
+    final segment = choice.segments[k];
+    final words = cjk ? [segment.name] : segment.name.split(' ');
+    final style = _lineStyle(k);
+    final mark = segment.mark;
+    final markW = LineMark.widthOf(context, code: mark.code, shape: mark.shape) + 4;
     return [
-      if (summary.alights == 0) t.journey.changesNone else t.journey.changes(n: summary.alights),
-      if (summary.throughs > 0) t.journey.throughCount(n: summary.throughs),
-      if (view.via != null) t.journey.viaLabel(name: view.via!),
-    ].join(' · ');
+      for (final (i, word) in words.indexed)
+        () {
+          final last = i == words.length - 1;
+          final body = last ? word : '$word ';
+          final w = (i == 0 ? markW : 0) + _textWidth(body, style) + (last ? _textWidth(tail, _sepStyle) : 0);
+          return ChainUnit(
+            w,
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (i == 0) ...[LineMark(code: mark.code, shape: mark.shape, color: mark.color, neutral: k), const SizedBox(width: 4)],
+                Flexible(
+                  child: Text.rich(TextSpan(children: [
+                    TextSpan(text: body, style: style),
+                    if (last && tail.isNotEmpty) TextSpan(text: tail, style: _sepStyle),
+                  ])),
+                ),
+              ],
+            ),
+          );
+        }(),
+    ];
+  }
+
+  /// 색 눈금(압축 꼴에서 노선 이름 대신). 띠의 조각과 차례가 같다.
+  ChainUnit _tick(int k, String tail) {
+    final color = colorOfHex(choice.segments[k].mark.color) ?? routeNeutral(context, k);
+    final h = scaler.scale(14);
+    return ChainUnit(
+      5 + 3 + _textWidth(tail, _sepStyle),
+      Row(mainAxisSize: MainAxisSize.min, children: [
+        Container(width: 5, height: h, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(1.5))),
+        const SizedBox(width: 3),
+        if (tail.isNotEmpty) Text(tail, style: _sepStyle),
+      ]),
+    );
+  }
+
+  ChainUnit _stop(int k, String tail) {
+    final stop = choice.stops[k];
+    final style = _stopStyle(k);
+    final dot = scaler.scale(11);
+    final walk = stop.mark == StopMark.walk;
+    final label = walk ? '${stop.name} ⇢${stop.walkName == null ? '' : ' ${stop.walkName}'}' : stop.name;
+    final w = dot + 3 + _textWidth(label, style) + _textWidth(tail, _sepStyle);
+    return ChainUnit(
+      w,
+      Row(mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(width: dot, height: dot, child: CustomPaint(painter: _StopDotPainter(stop, tokens))),
+        const SizedBox(width: 3),
+        Flexible(
+          child: Text.rich(TextSpan(children: [
+            if (walk) ...[
+              TextSpan(text: stop.name, style: style),
+              TextSpan(text: ' ⇢', style: style.copyWith(color: tokens.walkTransfer)),
+              if (stop.walkName != null) TextSpan(text: ' ${stop.walkName}', style: style),
+            ] else
+              TextSpan(text: label, style: style),
+            if (tail.isNotEmpty) TextSpan(text: tail, style: _sepStyle),
+          ])),
+        ),
+      ]),
+    );
+  }
+
+  ChainUnit _same(int n, String tail) {
+    final style = text.bodySmall!.copyWith(color: tokens.textMuted);
+    final label = t.journey.sameAsFirst(n: n);
+    return ChainUnit(
+      16 + _textWidth(label, style) + _textWidth(tail, _sepStyle),
+      Row(mainAxisSize: MainAxisSize.min, children: [
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(color: tokens.textMuted.withValues(alpha: 0.12), borderRadius: BorderRadius.circular(4)),
+            child: Text(label, style: style),
+          ),
+        ),
+        if (tail.isNotEmpty) Text(tail, style: _sepStyle),
+      ]),
+    );
+  }
+
+  List<ChainUnit> build() {
+    final out = <ChainUnit>[];
+    final n = choice.segments.length;
+    final compact = form == ChainForm.compact;
+    final fold = form == ChainForm.full ? const <int, int>{} : choice.same;
+    const arrow = ' › ';
+    final gap = compact ? '  ' : arrow;
+    var k = 0;
+    while (k < n) {
+      final end = fold[k];
+      if (end != null) {
+        out.add(_same(end - k, end < n ? arrow : ''));
+        k = end;
+        if (k < n) out.add(_stop(k - 1, arrow));
+        continue;
+      }
+      final last = k == n - 1;
+      final stop = last || k >= choice.stops.length ? null : choice.stops[k];
+      final stay = stop != null && stop.mark == StopMark.stay;
+      final keep = !compact || (second && choice.diff.contains(k));
+      final tail = last ? '' : (stay ? ' · ' : (compact && !keep ? '' : gap));
+      if (keep) {
+        out.addAll(_line(k, tail));
+      } else {
+        out.add(_tick(k, tail));
+      }
+      if (stop != null && !stay) out.add(_stop(k, gap));
+      k++;
+    }
+    return out;
+  }
+}
+
+/// [units]를 [width]에 채울 때의 줄 수(Wrap과 같은 탐욕 배치, 줄보다 긴 덩어리는 안에서 줄을 바꾼다).
+int chainLines(List<ChainUnit> units, double width) {
+  var lines = 1;
+  var cur = 0.0;
+  for (final unit in units) {
+    var w = unit.width;
+    if (cur > 0 && cur + w > width + 0.5) {
+      lines++;
+      cur = 0;
+    }
+    while (w > width + 0.5) {
+      w -= width;
+      lines++;
+    }
+    cur += w;
+  }
+  return lines;
+}
+
+/// 꼴 고르기(v1.1.0-candidate-list.md §3.3): 전체가 예산 안이면 전체, 아니면 1번 대비, 그래도 넘치면 압축이 2줄 이상 아낄 때만 압축.
+ChainForm pickChainForm(BuildContext context, ChoiceView choice, double width) {
+  final full = chainLines(_ChainBuilder(context, choice, ChainForm.full).build(), width);
+  if (full <= chainBudget) return ChainForm.full;
+  var best = full;
+  var form = ChainForm.full;
+  if (choice.index > 0 && choice.same.isNotEmpty) {
+    final rel = chainLines(_ChainBuilder(context, choice, ChainForm.relative).build(), width);
+    if (rel <= chainBudget) return ChainForm.relative;
+    if (rel < best) {
+      best = rel;
+      form = ChainForm.relative;
+    }
+  }
+  final compact = chainLines(_ChainBuilder(context, choice, ChainForm.compact).build(), width);
+  return compact <= best - compactSaving ? ChainForm.compact : form;
+}
+
+/// 사슬 그림. 말줄임이 없고, 덩어리 사이에서만 줄을 바꾼다.
+class ChainView extends StatelessWidget {
+  const ChainView({super.key, required this.choice, required this.form});
+
+  final ChoiceView choice;
+  final ChainForm form;
+
+  @override
+  Widget build(BuildContext context) => Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        runSpacing: 2,
+        children: [for (final unit in _ChainBuilder(context, choice, form).build()) unit.child],
+      );
+}
+
+/// 경계 점: 내림 = 꽉 찬 점, 직통 가능 = 작은 점 + 겹고리, 도보 = 주황 점, 경유 = 마름모(내리지 않으면 흐림).
+class _StopDotPainter extends CustomPainter {
+  _StopDotPainter(this.stop, this.tokens);
+
+  final ChainStop stop;
+  final AppTokens tokens;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = size.center(Offset.zero);
+    final r = size.width * 0.3;
+    if (stop.via) {
+      final d = r * 1.3;
+      final path = Path()
+        ..moveTo(c.dx, c.dy - d)
+        ..lineTo(c.dx + d, c.dy)
+        ..lineTo(c.dx, c.dy + d)
+        ..lineTo(c.dx - d, c.dy)
+        ..close();
+      canvas.drawPath(path, Paint()..color = stop.mark == StopMark.via ? tokens.textMuted : tokens.lineRidden);
+      return;
+    }
+    switch (stop.mark) {
+      case StopMark.alight:
+        canvas.drawCircle(c, r, Paint()..color = tokens.lineRidden);
+      case StopMark.through:
+        canvas.drawCircle(c, r * 0.8, Paint()..color = tokens.lineRidden);
+        canvas.drawCircle(
+            c,
+            size.width / 2 - 0.75,
+            Paint()
+              ..color = tokens.lineRidden
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 1.2);
+      case StopMark.walk:
+        canvas.drawCircle(c, r, Paint()..color = tokens.walkTransfer);
+      case StopMark.via:
+      case StopMark.stay:
+        break;
+    }
   }
 
   @override
+  bool shouldRepaint(_StopDotPainter old) => old.stop != stop;
+}
+
+/// 후보의 띠 조각(표시 구간 단위, 경계는 처음 값). [emphasis]면 1번과 같은 구간을 흐린다.
+({List<StripPiece> pieces, List<StripCut> cuts}) choiceStrip(BuildContext context, ChoiceView choice, {bool emphasis = false}) {
+  var neutral = 0;
+  final pieces = [
+    for (final (k, segment) in choice.segments.indexed)
+      StripPiece(segment.meters, colorOfHex(segment.mark.color) ?? routeNeutral(context, neutral++),
+          strong: !emphasis || choice.diff.contains(k)),
+  ];
+  final cuts = [
+    for (final stop in choice.stops)
+      switch (stop.mark) {
+        StopMark.walk => StripCut.walk,
+        StopMark.stay || StopMark.via => StripCut.through,
+        _ => StripCut.alight,
+      },
+  ];
+  return (pieces: pieces, cuts: cuts);
+}
+
+/// km 차이 글(±0.0 km 포함).
+String kmDeltaText(int meters) {
+  if (meters == 0) return '±0.0 km';
+  return '${meters > 0 ? '+' : '−'}${kmLabel(meters.abs())} km';
+}
+
+/// 후보 타일. 고른 타일은 라디오 + 옅은 바탕(기록 파랑 6%). [highlighted]면 왼쪽에 강조 띠(상세 「다른 경로」에서 왔을 때).
+class JourneyChoiceTile extends StatelessWidget {
+  const JourneyChoiceTile({
+    super.key,
+    required this.choice,
+    required this.base,
+    required this.selected,
+    required this.onTap,
+    this.highlighted = false,
+    this.expanded = false,
+    this.onExpand,
+  });
+
+  final ChoiceView choice;
+
+  /// 1번 후보(km 차이 기준).
+  final ChoiceView base;
+  final bool selected;
+  final bool highlighted;
+
+  /// 압축 꼴을 펼쳐 노선 이름을 보인다.
+  final bool expanded;
+  final VoidCallback onTap;
+  final VoidCallback? onExpand;
+
+  @override
   Widget build(BuildContext context) {
-    final t = context.t;
+    final t = context.t.journey;
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
-    final summary = view.summary;
-    final lines = linesOf(view);
-    final km = '${kmLabelOf(summary.meters, estimated: summary.estimated)} km';
-    final note = noteOf(t, view);
-    return TapSemantics(
-      selected: selected,
-      inMutuallyExclusiveGroup: true,
-      label: '$lines, $km, $note',
-      onTap: onTap,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 10, 24, 10),
-          child: Row(
-            spacing: 12,
-            children: [
-              Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
-                  color: selected ? Theme.of(context).colorScheme.primary : tokens.textMuted),
-              Expanded(
-                child: Column(
+    final accent = Theme.of(context).colorScheme.primary;
+    final second = choice.index > 0;
+    final km = '${kmLabelOf(choice.meters, estimated: choice.estimated)} km';
+    final delta = second ? kmDeltaText(choice.meters - base.meters) : null;
+    final note = [
+      t.linesCount(n: choice.segments.length),
+      if (choice.alights == 0) t.changesNone else t.changes(n: choice.alights),
+      if (choice.throughs > 0) t.throughCount(n: choice.throughs),
+    ].join(' · ');
+    final shape = choiceStrip(context, choice, emphasis: second);
+    final names = [
+      for (final (k, segment) in choice.segments.indexed) ...[segment.name, if (k < choice.stops.length) choice.stops[k].name],
+    ].join(', ');
+    return LayoutBuilder(builder: (context, box) {
+      // 글 폭 = 타일 폭 − 왼쪽 16 − 라디오 24 − 틈 12 − 오른쪽 20
+      final width = box.maxWidth - 72;
+      final picked = pickChainForm(context, choice, width);
+      final compact = picked == ChainForm.compact;
+      final form = compact && expanded ? (second && choice.same.isNotEmpty ? ChainForm.relative : ChainForm.full) : picked;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          TapSemantics(
+            selected: selected,
+            inMutuallyExclusiveGroup: true,
+            label: [t.candidate(n: choice.index + 1), names, km, note, ?delta].join(', '),
+            onTap: onTap,
+            child: InkWell(
+              onTap: onTap,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: selected ? tokens.lineRidden.withValues(alpha: 0.06) : null,
+                  border: highlighted ? Border(left: BorderSide(color: accent, width: 3)) : null,
+                ),
+                padding: EdgeInsets.fromLTRB(highlighted ? 13 : 16, 10, 20, compact ? 2 : 10),
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
+                  spacing: 12,
                   children: [
-                    Text(lines, maxLines: 2, overflow: TextOverflow.ellipsis, style: text.bodyLarge),
-                    Text(note, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+                    Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+                        color: selected ? accent : tokens.textMuted),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: 6,
+                        children: [
+                          if (choice.combined)
+                            Text(t.comboTitle, style: text.labelMedium?.copyWith(color: accent, fontWeight: FontWeight.w600)),
+                          Row(
+                            spacing: 10,
+                            children: [
+                              Expanded(child: RouteStrip(pieces: shape.pieces, cuts: shape.cuts, height: 6)),
+                              Text(km, style: text.bodyMedium?.copyWith(fontFeatures: tabularFigures)),
+                            ],
+                          ),
+                          ChainView(choice: choice, form: form),
+                          Text.rich(
+                            TextSpan(children: [
+                              TextSpan(text: note),
+                              if (delta != null) TextSpan(text: ' · $delta', style: TextStyle(fontFeatures: tabularFigures, color: tokens.text)),
+                            ]),
+                            style: text.bodySmall?.copyWith(color: tokens.textMuted),
+                          ),
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
-              Text(km, style: text.bodyMedium),
-            ],
+            ),
           ),
-        ),
-      ),
-    );
+          if (compact && onExpand != null)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(44, 0, 16, 4),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  key: ValueKey('choice-lines-${choice.index}'),
+                  onPressed: onExpand,
+                  icon: Icon(expanded ? Icons.expand_less : Icons.expand_more, size: 18),
+                  label: Text(expanded ? t.linesHide : t.linesShow),
+                ),
+              ),
+            ),
+        ],
+      );
+    });
   }
 }

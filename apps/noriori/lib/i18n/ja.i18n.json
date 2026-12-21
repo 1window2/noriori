@@ -619,7 +619,7 @@
     },
     "wikidata": {
       "name": "Wikidata",
-      "use": "英語名、一部の駅座標",
+      "use": "英語名、一部の駅座標、路線色（近似）",
       "terms": "CC0 1.0"
     },
     "namuwiki": {
@@ -854,7 +854,7 @@
     "saved": {
       "other": "記録$n件を保存"
     },
-    "boundaryAlight": "降りて乗り換え",
+    "boundaryAlight": "降りて乗り換えた",
     "boundaryThrough": "直通あり",
     "boundaryPassed": "通過",
     "boundaryTransfer": "乗り換え",
@@ -889,7 +889,53 @@
     "viaSame": "出発・到着・経由と同じ駅",
     "viaNone": "経由駅を通る経路なし",
     "boundaryStop": "下車",
-    "boundaryVia": "経由"
+    "boundaryVia": "経由",
+    "boundaryStayed": "同じ列車で直通",
+    "figure": "経路図",
+    "figureExpand": "開く",
+    "figureCollapse": "閉じる",
+    "done": "完了",
+    "comboChecking": "組み合わせ経路を確認中",
+    "comboTitle": "組み合わせ経路",
+    "comboAdded": "組み合わせ経路を追加・候補$n",
+    "comboFallback": "組み合わせ経路なし・候補${n}に変更",
+    "alsoChanged": "${ranges}も変更",
+    "span": "$a～$b",
+    "listSep": "、",
+    "recordedAs": "記録路線 $line",
+    "autoService": "直通系統",
+    "pickService": "運行系統を選択",
+    "changeService": "変更",
+    "servicesCount": {
+      "other": "系統$n"
+    },
+    "serviceTitle": "この区間の運行系統",
+    "serviceNote": "表示のみ・記録路線はそのまま",
+    "serviceNone": "指定なし・$line",
+    "servicePasses": {
+      "other": "この区間${n}駅通過"
+    },
+    "serviceAlso": "${range}も含む",
+    "serviceBundled": "${range}も${name}に",
+    "noneHint": "経路未選択・経路をタップ",
+    "noRoute": "経路未選択",
+    "chooseRoute": "経路を選択",
+    "otherRoutes": "他の経路$n",
+    "sameAsFirst": {
+      "other": "1と同じ・${n}路線"
+    },
+    "linesShow": "路線名を表示",
+    "linesHide": "路線名を隠す",
+    "viaHint": "目的の経路がなければ経由駅を追加",
+    "viaFull": "経由駅を変更",
+    "linesCount": {
+      "other": "${n}路線"
+    },
+    "candidate": "候補$n",
+    "stopBoard": "乗車",
+    "stopExit": "降車",
+    "walkTransfer": "徒歩連絡",
+    "viaChip": "経由$i・$name"
   },
   "years": {
     "title": "年別",

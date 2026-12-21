@@ -13,12 +13,15 @@ import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/edit_route_rules.dart';
 import '../controller/journey_controller.dart' show rideLegLabelsProvider;
+import '../controller/journey_display.dart' show routeMarksProvider, sameNamedProvider, serviceNamesProvider;
 import '../controller/line_search_controller.dart' show SearchRow;
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
 import '../controller/service_session_controller.dart';
 import 'line_search_screen.dart';
 import 'record_session_screen.dart';
+import 'journey_detail.dart' show ServicePickSheet, ServiceRow;
+import 'line_mark.dart';
 import 'record_split_screen.dart';
 import 'service_session_screen.dart';
 import 'ride_tile.dart' show EndDot;
@@ -121,7 +124,9 @@ class _FormState extends ConsumerState<_Form> {
     return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 
-  bool get _legsChanged => draftLegsKey(_legs) != draftLegsKey(widget.ride.legs);
+  bool get _legsChanged =>
+      draftLegsKey(_legs) != draftLegsKey(widget.ride.legs) ||
+      [for (final leg in _legs) leg.shownServiceId].join('|') != [for (final leg in widget.ride.legs) leg.shownServiceId].join('|');
 
   /// 날짜 칸의 글을 탑승일로 읽는다. 1년 뒤까지의 앞날을 하루로 받는다(「곧 탈 구간」, DESIGN §5.5).
   ///
@@ -351,7 +356,14 @@ class _FormState extends ConsumerState<_Form> {
         if (previous.isEmpty || result.legs.first.fromNode != previous.first.fromNode) _fromAlighted = result.fromAlighted;
         if (previous.isEmpty || result.legs.last.toNode != previous.last.toNode) _toAlighted = result.toAlighted;
       }
-      _legs = result.legs;
+      // 선택기는 표시용 계통을 모른다. 같은 계통·같은 두 끝인 구간은 고른 계통을 이어 둔다
+      final shown = {for (final leg in previous) (leg.routeId, leg.fromNode, leg.toNode): leg.shownServiceId};
+      _legs = [
+        for (final leg in result.legs)
+          leg.shownServiceId == null && shown[(leg.routeId, leg.fromNode, leg.toNode)] != null
+              ? leg.withShownService(shown[(leg.routeId, leg.fromNode, leg.toNode)])
+              : leg,
+      ];
       _keepService = result.preserveService;
       _pickedDate = result.dateInput;
       _date.text = dateFieldText(result.dateInput) ?? '';
@@ -378,6 +390,57 @@ class _FormState extends ConsumerState<_Form> {
       for (final (i, leg) in legs.indexed)
         leg.labeled(lineLabel: labels[i].line, fromLabel: labels[i].from, toLabel: labels[i].to),
     ];
+  }
+
+  /// 겹치는 구간의 표시용 운행 계통을 고른다 (v1.1.0-candidate-display.md §6.4). 한 노선 기록(여정·운행 계통 기록 아님)만이다.
+  /// 「정하지 않음」이면 법적 노선 그대로다. 기록 노선은 바뀌지 않는다.
+  Future<void> _pickShown(int i) async {
+    final t = context.t.journey;
+    final network = ref.read(networkProvider);
+    final marks = ref.read(routeMarksProvider).value;
+    if (marks == null) return;
+    final sameNamed = ref.read(sameNamedProvider).value ?? const <String, String>{};
+    final serviceNames = ref.read(serviceNamesProvider).value ?? const <String, String>{};
+    final journey = _shownJourney(_legs, _draftDate);
+    final picks = [for (final leg in _legs) leg.shownServiceId];
+    final options = serviceOptions(network, journey, const [],
+        leg: i, picks: picks, alighted: const [], day: journey.day, marks: marks, sameNamed: sameNamed);
+    if (options.isEmpty) return;
+    final names = await ref.read(nodeNamesOnProvider)({for (final o in options) ...[o.first, o.last]}, date: journey.day?.hi);
+    if (!mounted) return;
+    final leg = _legs[i];
+    final at = journey.day?.hi;
+    final rows = <ServiceRow>[
+      for (final o in options)
+        () {
+          final over = marks.serviceOver(o.serviceId, routeId: leg.routeId.value, from: leg.fromNode.value, to: leg.toNode.value, day: at);
+          final row = over.length == 1 ? over.single : (over.isEmpty ? marks.service(o.serviceId, day: at) : null);
+          return (
+            id: o.serviceId,
+            name: serviceNames[o.serviceId] ?? o.serviceId,
+            code: row?.code,
+            shape: row?.code == null ? null : row?.shape,
+            color: row?.color ?? (over.isEmpty ? null : over.first.color),
+            span: t.span(a: names[o.first] ?? o.first, b: names[o.last] ?? o.last),
+            passes: o.passes,
+            also: null,
+          );
+        }(),
+    ];
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => ServicePickSheet(
+        title: t.span(a: leg.fromLabel, b: leg.toLabel),
+        legal: leg.lineLabel,
+        current: leg.shownServiceId,
+        rows: rows,
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    setState(() => _legs = [
+          for (final (j, item) in _legs.indexed) j == i ? item.withShownService(chosen.isEmpty ? null : chosen) : item,
+        ]);
   }
 
   Future<void> _save() async {
@@ -564,6 +627,9 @@ class _FormState extends ConsumerState<_Form> {
                 byService: byService,
                 onTap: _saving || !(editable || byService) ? null : (editable ? _editRoute : _editService),
               ),
+              // 겹치는 구간(고를 운행 계통이 있음)의 표시용 계통. 한 노선 기록만이다: 여정은 한 번에 기록 화면, 계통 기록은 계통 입력이 맡는다
+              if (editable && ride.journeyId == null && ride.serviceId == null && !needsNewLine(network, _legs))
+                _ShownServiceRows(legs: _legs, date: draftDate, onTap: _saving ? null : _pickShown),
               if (changed || splits)
                 Wrap(
                   crossAxisAlignment: WrapCrossAlignment.center,
@@ -682,6 +748,86 @@ class _FormState extends ConsumerState<_Form> {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// 한 노선 기록의 구간을 표시용 운행 계통 판정에 넘길 경로로 바꾼다(거리는 쓰지 않음).
+Journey _shownJourney(List<RideLeg> legs, String? date) {
+  final day = date == null ? null : DateSpan.parse(date);
+  return Journey(
+    [
+      for (final leg in legs)
+        JourneyLeg(
+          lineId: leg.lineId.value,
+          routeId: leg.routeId.value,
+          from: leg.fromNode.value,
+          to: leg.toNode.value,
+          meters: 0,
+          direction: leg.direction,
+        ),
+    ],
+    day: day,
+    dated: day != null,
+  );
+}
+
+/// 겹치는 구간의 표시용 운행 계통 줄 (v1.1.0-candidate-display.md §6.4). 고를 계통이 있는 구간마다 한 줄이고, 고른 계통이 있으면 기호·이름과
+/// 「기록 노선 …」, 없으면 「운행 계통 고르기 · 계통 n ›」이다. 고를 계통이 없으면 아무것도 그리지 않는다.
+class _ShownServiceRows extends ConsumerWidget {
+  const _ShownServiceRows({required this.legs, required this.date, required this.onTap});
+
+  final List<RideLeg> legs;
+  final String? date;
+  final ValueChanged<int>? onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final marks = ref.watch(routeMarksProvider).value;
+    final sameNamed = ref.watch(sameNamedProvider).value;
+    if (marks == null || sameNamed == null || legs.isEmpty) return const SizedBox.shrink();
+    final network = ref.watch(networkProvider);
+    final names = ref.watch(serviceNamesProvider).value ?? const <String, String>{};
+    final journey = _shownJourney(legs, date);
+    final List<LegMark> shown;
+    try {
+      shown = legMarks(network, journey, const [],
+          picks: [for (final leg in legs) leg.shownServiceId], day: journey.day, marks: marks, sameNamed: sameNamed);
+    } on Object {
+      return const SizedBox.shrink();
+    }
+    final t = context.t.journey;
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final accent = Theme.of(context).colorScheme.primary;
+    final rows = [for (final (i, mark) in shown.indexed) if (mark.options.isNotEmpty) i];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final i in rows)
+          () {
+            final mark = shown[i];
+            final picked = mark.source == LegMarkSource.picked ? mark.serviceId : null;
+            return ListTile(
+              key: ValueKey('edit-shown-service-$i'),
+              contentPadding: EdgeInsets.zero,
+              enabled: onTap != null,
+              onTap: onTap == null ? null : () => onTap!(i),
+              leading: LineMark(code: mark.code, shape: mark.shape, color: mark.color),
+              title: Text(picked == null ? '${t.pickService} · ${t.servicesCount(n: mark.options.length)}' : (names[picked] ?? picked),
+                  style: picked == null ? text.bodyMedium?.copyWith(color: accent) : null),
+              subtitle: Text(
+                [
+                  if (rows.length > 1 || legs.length > 1) t.span(a: legs[i].fromLabel, b: legs[i].toLabel),
+                  if (picked != null) t.recordedAs(line: legs[i].lineLabel) else t.serviceNote,
+                ].join(' · '),
+                style: text.bodySmall?.copyWith(color: tokens.textMuted),
+              ),
+              trailing: Icon(Icons.chevron_right, color: tokens.textMuted),
+            );
+          }(),
+      ],
     );
   }
 }

@@ -619,7 +619,7 @@
     },
     "wikidata": {
       "name": "Wikidata",
-      "use": "영어 이름, 일부 역 좌표",
+      "use": "영어 이름, 일부 역 좌표, 노선 색(근사)",
       "terms": "CC0 1.0"
     },
     "namuwiki": {
@@ -854,7 +854,7 @@
     "saved": {
       "other": "기록 $n건 저장"
     },
-    "boundaryAlight": "내려서 환승",
+    "boundaryAlight": "내려서 환승함",
     "boundaryThrough": "직통 가능",
     "boundaryPassed": "통과",
     "boundaryTransfer": "환승",
@@ -889,7 +889,53 @@
     "viaSame": "출발·도착·경유와 같은 역",
     "viaNone": "경유역을 지나는 경로 없음",
     "boundaryStop": "내림",
-    "boundaryVia": "경유"
+    "boundaryVia": "경유",
+    "boundaryStayed": "같은 열차로 직통",
+    "figure": "경로 그림",
+    "figureExpand": "펼치기",
+    "figureCollapse": "접기",
+    "done": "완료",
+    "comboChecking": "조합 경로 확인 중",
+    "comboTitle": "조합 경로",
+    "comboAdded": "조합 경로 추가 · ${n}번 후보",
+    "comboFallback": "조합 경로 없음 · ${n}번 후보로 변경",
+    "alsoChanged": "$ranges 구간도 함께 변경",
+    "span": "$a～$b",
+    "listSep": ", ",
+    "recordedAs": "기록 노선 $line",
+    "autoService": "직통 계통",
+    "pickService": "운행 계통 고르기",
+    "changeService": "바꾸기",
+    "servicesCount": {
+      "other": "계통 $n"
+    },
+    "serviceTitle": "이 구간의 운행 계통",
+    "serviceNote": "표시용 · 기록 노선은 그대로",
+    "serviceNone": "정하지 않음 · $line",
+    "servicePasses": {
+      "other": "이 구간 ${n}역 통과"
+    },
+    "serviceAlso": "${range}도 함께",
+    "serviceBundled": "$range 구간도 함께 $name",
+    "noneHint": "경로 미선택 · 경로를 누르면 선택",
+    "noRoute": "경로 미선택",
+    "chooseRoute": "경로 고르기",
+    "otherRoutes": "다른 경로 $n",
+    "sameAsFirst": {
+      "other": "1번과 같음 · 노선 $n"
+    },
+    "linesShow": "노선 이름 보기",
+    "linesHide": "노선 이름 접기",
+    "viaHint": "원하는 경로가 없으면 경유역 추가",
+    "viaFull": "경유역 바꾸기",
+    "linesCount": {
+      "other": "노선 $n"
+    },
+    "candidate": "${n}번 후보",
+    "stopBoard": "승차",
+    "stopExit": "하차",
+    "walkTransfer": "도보 환승",
+    "viaChip": "경유 $i · $name"
   },
   "years": {
     "title": "연도별",

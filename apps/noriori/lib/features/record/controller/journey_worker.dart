@@ -102,6 +102,29 @@ Future<List<BoundaryCall>> journeyCalls(Network network, LinksOf links, Journey 
   return out;
 }
 
+/// 조합 경로 검증의 답 (구현 설계 §1). 통과하면 [check]에 경로가 있고 [calls]가 그 경로의 경계 판정이다.
+final class ComboAnswer {
+  const ComboAnswer(this.check, this.calls);
+
+  final ComboCheck check;
+  final List<BoundaryCall> calls;
+}
+
+/// 경로 그림에서 고른 갈래를 이은 칸 열 [steps]를 검증하고, 통과하면 경계를 판정한다. 작업 isolate와 시험이 같은 함수를 쓴다.
+/// [first]는 이 질의의 첫 후보다(날·날짜 있음·우회 상한을 거기서 받음).
+Future<ComboAnswer> computeCombo(
+  Network network,
+  LinksOf links,
+  JourneyQuery query,
+  List<ComboStep> steps, {
+  required Journey first,
+}) async {
+  final check = verifyJourneyCombo(network, query.from, query.to, steps,
+      first: first, date: query.span, via: query.via, viaChange: query.viaChange);
+  final journey = check.journey;
+  return ComboAnswer(check, journey == null ? const [] : await journeyCalls(network, links, journey));
+}
+
 /// 작업 isolate. [start]로 띄우고 [close]로 끈다.
 final class JourneyWorker {
   JourneyWorker._(this._isolate, this._requests, this._replies);
@@ -110,7 +133,9 @@ final class JourneyWorker {
   final SendPort _requests;
   final ReceivePort _replies;
   final _waiting = <int, Completer<ChoicesAnswer?>>{};
+  final _combos = <int, Completer<ComboAnswer?>>{};
   var _generation = 0;
+  var _comboId = 0;
   var _closed = false;
 
   /// 팩을 읽기 전용으로 여는 isolate를 띄운다. 선로망을 다 읽은 뒤에 돌아온다.
@@ -126,8 +151,22 @@ final class JourneyWorker {
   }
 
   void _take(Object? message) {
-    final (int generation, ChoicesAnswer? answer) = message! as (int, ChoicesAnswer?);
-    _waiting.remove(generation)?.complete(answer);
+    switch (message) {
+      case (final int generation, final ChoicesAnswer? answer):
+        _waiting.remove(generation)?.complete(answer);
+      case ('combo', final int id, final ComboAnswer? answer):
+        _combos.remove(id)?.complete(answer);
+    }
+  }
+
+  /// 조합 경로를 검증한다. 검증은 허용 칸만 보는 찾기 한 번이라(실측 최대 9 ms) 후보 찾기를 낡게 하지 않는다.
+  Future<ComboAnswer?> verify(JourneyQuery query, List<ComboStep> steps, {required Journey first}) {
+    if (_closed) return Future.value();
+    final id = ++_comboId;
+    final done = Completer<ComboAnswer?>();
+    _combos[id] = done;
+    _requests.send(('combo', id, query, steps, first, _replies.sendPort));
+    return done.future;
   }
 
   /// 후보를 묻는다. 새 질의가 먼저 오면 이 질의는 null로 끝난다.
@@ -152,6 +191,10 @@ final class JourneyWorker {
       waiting.complete(null);
     }
     _waiting.clear();
+    for (final waiting in _combos.values) {
+      waiting.complete(null);
+    }
+    _combos.clear();
     _requests.send(null);
     _replies.close();
     _isolate.kill(priority: Isolate.beforeNextEvent);
@@ -170,6 +213,18 @@ Future<void> _main((SendPort, PackDatabases) start) async {
   var latest = 0;
   await for (final message in requests) {
     if (message == null) break;
+    if (message case ('combo', final int id, final JourneyQuery query, final List<ComboStep> steps, final Journey first, final SendPort reply)) {
+      unawaited(() async {
+        ComboAnswer? answer;
+        try {
+          answer = await computeCombo(network, (route, carry) => reader.routeLinks(route, carryover: carry), query, steps, first: first);
+        } on Object {
+          answer = null;
+        }
+        reply.send(('combo', id, answer));
+      }());
+      continue;
+    }
     final (int generation, JourneyQuery query, String today, SendPort reply) = message as (int, JourneyQuery, String, SendPort);
     latest = generation;
     unawaited(() async {

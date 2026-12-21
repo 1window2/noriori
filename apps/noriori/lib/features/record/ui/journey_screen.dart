@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -10,13 +12,24 @@ import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/journey_controller.dart';
+import '../controller/journey_display.dart';
 import '../controller/line_search_controller.dart';
-import 'journey_choice_tile.dart';
+import '../controller/record_list_controller.dart' show nodeNamesOnProvider;
+import 'journey_choice_sheet.dart';
+import 'journey_detail.dart';
+import 'line_mark.dart';
+import 'route_figure.dart';
+import 'route_strip.dart';
 import 'session_date.dart';
 
 typedef _Station = ({String node, String name});
 
 /// 여러 노선 한 번에 기록. 환승이 많은 여행을 노선마다 따로 넣지 않게 한다.
+///
+/// 1.1.0 후보 표시 (docs/research/v1.1.0-candidate-display.md·v1.1.0-display-impl.md):
+/// - 입력 아래 「경로」 줄(첫 노선 이름 · km, `i/n ›`)과, 갈림이 있으면 경로 그림 입구(미니 띠). 후보가 하나면 화살표·입구·시트가 없다.
+/// - 상세는 역마다 한 줄 세로 노선도이고, 「기록하기」는 화면 아래에 붙박는다.
+/// - 경로 그림에서 지금 경로의 갈래를 다시 누르면 선택 해제(「경로 미선택」), 후보 밖 조합은 검증하는 동안 저장을 막는다.
 class JourneyScreen extends ConsumerStatefulWidget {
   const JourneyScreen({
     super.key,
@@ -49,11 +62,38 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   /// 고른 후보에 있는 열쇠만 이어 쓰고 나머지는 버린다. 후보를 바꿀 때는 지우지 않는다 (v1.1.0 설계 §3.4, 경로 후보 설계 §3.4)
   final _alight = <_BoundaryKey, bool>{};
 
-  /// 고른 후보의 칸 열. 질의가 바뀌어도 같은 칸 열이 다시 나오면 그것을 고른다. null이면 첫 후보다
-  String? _chosen;
+  /// 계통 고르기가 이웃을 묶으며 바꾼 경계(사용자가 직접 바꾼 값으로 세지 않음, v1.1.0-candidate-display.md §6.3). 사용자 값이 앞선다.
+  final _bound = <_BoundaryKey, bool>{};
+
+  /// 후보(칸 열)마다 구간별로 고른 표시용 운행 계통. 「정하지 않음」은 null이다.
+  final _services = <String, List<String?>>{};
+
+  /// 후보 고르기 상태(시트·상세가 함께 봄).
+  final _route = RoutePick();
 
   /// [_alight]를 마지막으로 정리한 질의
   JourneyQuery? _tidied;
+
+  /// 마지막으로 그린 질의(바뀌면 선택 해제·검증·알림을 비움)
+  JourneyQuery? _shown;
+
+  @override
+  void initState() {
+    super.initState();
+    _route.addListener(_routeChanged);
+  }
+
+  void _routeChanged() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _route
+      ..removeListener(_routeChanged)
+      ..dispose();
+    super.dispose();
+  }
 
   Future<_Station?> _ask() => showDialog<_Station>(
         context: context,
@@ -77,20 +117,25 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     });
   }
 
-  Future<void> _addVia() async {
+  /// 경유역을 더한다. [replace]면(이미 가득) 마지막 경유역을 바꾼다.
+  Future<void> _addVia({bool replace = false}) async {
     final messenger = ScaffoldMessenger.of(context);
     final same = context.t.journey.viaSame;
     final picked = await _ask();
     if (picked == null || !mounted) return;
     final network = ref.read(networkProvider);
-    final taken = [?_from, ?_to, ..._via];
+    final taken = [?_from, ?_to, for (final (i, via) in _via.indexed) if (!(replace && i == _via.length - 1)) via];
     if (taken.any((station) => network.sameStation(station.node, picked.node))) {
       messenger.showSnackBar(SnackBar(content: Text(same)));
       return;
     }
     setState(() {
-      _via.add(picked);
-      _viaChange.add(false);
+      if (replace && _via.isNotEmpty) {
+        _via[_via.length - 1] = picked;
+      } else {
+        _via.add(picked);
+        _viaChange.add(false);
+      }
     });
   }
 
@@ -102,14 +147,15 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     if (result != null) setState(() => _date = result.value);
   }
 
-  Future<void> _save(Journey journey, List<bool> alight) async {
+  Future<void> _save(Journey journey, List<bool> alight, List<String?> services) async {
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final t = context.t;
     final commands = ref.read(journeyCommandsProvider);
     // 여정 제목은 첫 구간 출발·끝 구간 도착의 그날 이름이다
     final labels = await ref.read(legLabelsProvider(journey).future);
-    final change = await commands.save(journey, title: '${labels.first.from} → ${labels.last.to}', date: _date, alight: alight);
+    final change = await commands.save(journey,
+        title: '${labels.first.from} → ${labels.last.to}', date: _date, alight: alight, services: services);
     if (change == null) {
       if (mounted) await showUnridable(context, t.session.unridableSave);
       return;
@@ -123,19 +169,144 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     );
   }
 
-  Future<void> _openChoices(List<JourneyChoiceView> views, String selected) async {
+  /// 후보 시트를 연다. [expand]면 경로 그림을 펼친 채로, [highlight]는 강조할 후보(「다른 경로 n」).
+  Future<void> _openChoices(JourneyQuery query, {bool expand = false, Set<int> highlight = const {}}) async {
+    if (expand) _route.expanded = true;
+    _route.highlight = highlight;
     final picked = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
-      builder: (context) => _ChoiceSheet(views: views, selected: selected),
+      builder: (context) => JourneyChoiceSheet(
+        query: query,
+        pick: _route,
+        viaFull: _via.length >= maxVia,
+        onBranch: (display, branch) => _tapBranch(query, display, branch),
+      ),
     );
-    if (picked != null && mounted) setState(() => _chosen = picked);
+    if (!mounted) return;
+    _route
+      ..highlight = const {}
+      ..notice = null;
+    setState(() {});
+    if (picked == viaPickResult) await _addVia(replace: _via.length >= maxVia);
+  }
+
+  /// 경로 그림의 갈래를 눌렀다 (v1.1.0-candidate-display.md §3·§5).
+  Future<void> _tapBranch(JourneyQuery query, JourneyDisplay display, int branch) async {
+    if (_route.pending) return;
+    final t = context.t.journey;
+    final current = _route.currentIn(display);
+    String rangesOf(int? before, int after) => [
+          for (final r in display.tree.changedRanges(before, after, tapped: branch))
+            t.span(a: display.nameOf(r.from), b: display.nameOf(r.to)),
+        ].join(t.listSep);
+    switch (display.tree.tap(current, branch)) {
+      case RouteTapClear():
+        _route.clear();
+      case RouteTapCandidate(:final candidate):
+        final ranges = rangesOf(current, candidate);
+        _route.choose(display.choices[candidate].journey.pathKey, reveal: true);
+        if (ranges.isNotEmpty) _route.show(RouteNotice(t.alsoChanged(ranges: ranges)));
+      case RouteTapCombo(:final steps, :final fallback):
+        final first = display.first;
+        if (first == null) return;
+        _route.setPending(true);
+        final answer = await ref.read(comboVerifierProvider)(query, steps, first);
+        if (!mounted) return;
+        _route.setPending(false);
+        final journey = answer?.check.journey;
+        if (answer != null && journey != null) {
+          ref.read(journeyCombosProvider(query).notifier).add((journey: journey, calls: answer.calls));
+          // 목록 끝에 붙는다(이미 있던 칸 열이면 그 자리)
+          final at = display.indexOf(journey);
+          _route.choose(journey.pathKey, reveal: true);
+          _route.show(RouteNotice(t.comboAdded(n: (at < 0 ? display.choices.length : at) + 1)));
+        } else {
+          final ranges = rangesOf(current, fallback);
+          _route.choose(display.choices[fallback].journey.pathKey, reveal: true);
+          _route.show(RouteNotice(t.comboFallback(n: fallback + 1), ranges.isEmpty ? null : t.alsoChanged(ranges: ranges)));
+        }
+    }
+  }
+
+  /// 겹치는 구간의 운행 계통 고르기 (v1.1.0-candidate-display.md §6).
+  Future<void> _openService(
+    Journey journey,
+    int leg,
+    List<BoundaryCall> calls,
+    List<bool> alight,
+    List<String?> picks,
+    Set<int> touched,
+    List<({String line, String from, String to})> labels,
+  ) async {
+    final t = context.t.journey;
+    final messenger = ScaffoldMessenger.of(context);
+    final network = ref.read(networkProvider);
+    final marks = ref.read(routeMarksProvider).value ?? RouteMarks.empty;
+    final sameNamed = ref.read(sameNamedProvider).value ?? const <String, String>{};
+    final serviceNames = ref.read(serviceNamesProvider).value ?? const <String, String>{};
+    final day = journey.day;
+    final options = serviceOptions(network, journey, calls,
+        leg: leg, picks: picks, alighted: alight, touched: touched, day: day, marks: marks, sameNamed: sameNamed);
+    if (options.isEmpty) return;
+    final nodes = {for (final o in options) ...[o.first, o.last]};
+    final names = await ref.read(nodeNamesOnProvider)(nodes, date: day?.hi);
+    if (!mounted) return;
+    final mine = journey.legs[leg];
+    final rows = <ServiceRow>[
+      for (final o in options)
+        () {
+          final over = marks.serviceOver(o.serviceId, routeId: mine.routeId, from: mine.from, to: mine.to, day: day?.hi);
+          final row = over.length == 1 ? over.single : (over.isEmpty ? marks.service(o.serviceId, day: day?.hi) : null);
+          final reach = o.reachFrom < leg || o.reachTo > leg;
+          return (
+            id: o.serviceId,
+            name: serviceNames[o.serviceId] ?? o.serviceId,
+            code: row?.code,
+            shape: row?.code == null ? null : row?.shape,
+            color: row?.color ?? (over.isEmpty ? null : over.first.color),
+            span: t.span(a: names[o.first] ?? o.first, b: names[o.last] ?? o.last),
+            passes: o.passes,
+            also: reach && o.reachFrom < labels.length && o.reachTo < labels.length
+                ? t.span(a: labels[o.reachFrom].from, b: labels[o.reachTo].to)
+                : null,
+          );
+        }(),
+    ];
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => ServicePickSheet(
+        title: t.span(a: labels[leg].from, b: labels[leg].to),
+        legal: labels[leg].line,
+        current: leg < picks.length ? picks[leg] : null,
+        rows: rows,
+      ),
+    );
+    if (chosen == null || !mounted) return;
+    final service = chosen.isEmpty ? null : chosen;
+    final result = pickLegService(network, journey, calls,
+        leg: leg, serviceId: service, picks: picks, alighted: alight, touched: touched, day: day);
+    final legs = journey.legs;
+    setState(() {
+      _services[journey.pathKey] = result.picks;
+      for (final MapEntry(key: b, value: v) in result.boundaries.entries) {
+        if (b + 1 >= legs.length) continue;
+        final key = _keyOf(legs[b], legs[b + 1]);
+        v == null ? _bound.remove(key) : _bound[key] = v;
+      }
+    });
+    if (service != null && result.also.isNotEmpty) {
+      final ranges = [for (final r in result.also) t.span(a: labels[r.from].from, b: labels[r.to].to)].join(t.listSep);
+      messenger.showSnackBar(SnackBar(content: Text(t.serviceBundled(range: ranges, name: serviceNames[service] ?? service))));
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final t = context.t.journey;
     final text = Theme.of(context).textTheme;
+    final tokens = context.tokens;
     final from = _from;
     final to = _to;
     final date = _date;
@@ -144,18 +315,24 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final query = from == null || to == null || from.node == to.node
         ? null
         : JourneyQuery(from: from.node, to: to.node, date: date, via: [for (final via in _via) via.node], viaChange: _viaChange);
+    if (query != _shown) {
+      _shown = query;
+      _route.resetForQuery();
+    }
     // 경유가 없으면 첫 후보는 UI isolate에서 바로 찾는다. 경유가 있으면 첫 후보도 작업 isolate에서 온다
     final direct = query == null || query.via.isNotEmpty ? null : ref.watch(journeyProvider((from: query.from, to: query.to, date: date)));
     final answer = query == null ? null : ref.watch(journeyChoicesProvider(query)).value;
-    final views = query == null ? null : ref.watch(journeyChoiceViewsProvider(query)).value;
+    final display = query == null ? null : ref.watch(journeyDisplayProvider(query)).value;
     final result = direct ?? answer?.choices.first;
     final first = result is Journey ? result : null;
-    final listed = views != null && answer != null;
-    // 고른 후보: 목록이 오면 기억한 칸 열, 없으면 첫 후보
-    final chosen = listed ? views.where((view) => view.journey.pathKey == _chosen).firstOrNull : null;
-    final journey = chosen?.journey ?? first;
+    final listed = display != null && display.choices.isNotEmpty;
+    // 고른 후보: 표시가 오면 기억한 칸 열(선택 해제면 null), 오기 전에는 첫 후보
+    final current = listed ? _route.currentIn(display) : null;
+    final cleared = listed && current == null;
+    // 1번은 바로 찾은 첫 후보와 같은 경로다(목록이 오기 전과 뒤에 같은 객체를 써 판정을 다시 읽지 않게)
+    final journey = listed ? (current == null ? null : (current == 0 && first != null ? first : display.choices[current].journey)) : first;
     // 기억한 선택이 첫 후보가 아니면 목록이 올 때까지 저장하지 않는다(고른 적 없는 길이 저장되지 않게, 설계 §3.1)
-    final waiting = !listed && _chosen != null && _chosen != first?.pathKey;
+    final waiting = !listed && _route.chosen != null && _route.chosen != first?.pathKey;
     final labels = journey == null ? null : ref.watch(legLabelsProvider(journey)).value;
     // 운휴·우회 안내의 노선 이름은 입력한 날 이름이다
     final dayBook = ref.watch(nameBookOnProvider(date == null ? null : DateSpan.parse(date).hi));
@@ -170,16 +347,36 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     if (query != _tidied && journey != null && !waiting && (listed || query?.via.isEmpty == true)) {
       _tidied = query;
       _alight.removeWhere((key, _) => !keys.contains(key));
+      _bound.removeWhere((key, _) => !keys.contains(key));
     }
     bool valueOf(int i) {
       final call = states[i].call;
       if (call == null) return true;
-      return call.toggle ? (_alight[keys[i]] ?? call.defaultAlighted) : call.defaultAlighted;
+      return call.toggle ? (_alight[keys[i]] ?? _bound[keys[i]] ?? call.defaultAlighted) : call.defaultAlighted;
     }
 
     final loading = states.any((state) => state.loading);
-    final selected = journey == null || !listed ? 0 : views.indexWhere((view) => view.journey.pathKey == journey.pathKey);
     final network = ref.watch(networkProvider);
+    final routeMarks = ref.watch(routeMarksProvider).value;
+    final sameNamed = ref.watch(sameNamedProvider).value ?? const <String, String>{};
+    final serviceNames = ref.watch(serviceNamesProvider).value ?? const <String, String>{};
+    // 지금 값으로 구간 표시(고른 계통·직통 묶음). 판정을 다 읽은 뒤에만 정한다
+    final calls = loading || journey == null ? null : [for (final s in states) s.call!];
+    final alight = [for (var i = 0; i < states.length; i++) valueOf(i)];
+    final picks = journey == null ? const <String?>[] : (_services[journey.pathKey] ?? const <String?>[]);
+    final touched = {for (var i = 0; i < keys.length; i++) if (_alight.containsKey(keys[i])) i};
+    final marks = calls == null || journey == null
+        ? null
+        : legMarks(network, journey, calls, alighted: alight, picks: picks, marks: routeMarks, sameNamed: sameNamed);
+    final segments = marks == null || labels == null ? null : displaySegments(network, journey!, marks, labels, serviceNames: serviceNames);
+    // 저장하는 계통은 사용자가 고른 것만이다(자동 직통 계통은 표시만)
+    final saved = marks == null ? const <String?>[] : [for (final m in marks) m.source == LegMarkSource.picked ? m.serviceId : null];
+    final many = listed && display.choices.length > 1;
+    final figure = many && display.tree.branches.isNotEmpty;
+    final forks = listed && current != null && many ? display.forksOf(current) : ForkMarks.none;
+    void openForks(Set<int> others) => _openChoices(query!, expand: true, highlight: others);
+    final blocked = cleared || _route.pending;
+    final canSave = journey != null && !writing && !loading && !waiting && !blocked && calls != null;
     return Scaffold(
       appBar: AppBar(title: Text(t.title)),
       body: ListView(
@@ -227,51 +424,89 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                 ),
               ),
             ),
-          if (journey != null) ...[
+          if (first != null && (journey != null || cleared)) ...[
             // 운휴·우회 안내는 질의 단위로 한 번이다(첫 후보의 것)
-            if (first != null && first.detour.isNotEmpty)
+            if (first.detour.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-                child: Text(t.detour(lines: lineNames(first.detour)), style: text.bodySmall?.copyWith(color: context.tokens.textMuted)),
+                child: Text(t.detour(lines: lineNames(first.detour)), style: text.bodySmall?.copyWith(color: tokens.textMuted)),
               ),
             _ChoiceRow(
               label: t.route,
-              summary: _summaryText(context.t, network, journey, labels),
-              count: listed ? views.length : null,
-              index: selected < 0 ? 0 : selected,
-              onTap: listed && views.length > 1 ? () => _openChoices(views, journey.pathKey) : null,
+              summary: cleared ? t.noRoute : _summaryText(context.t, segments, journey ?? first),
+              count: listed ? display.choices.length : null,
+              index: current,
+              muted: cleared,
+              onTap: many ? () => _openChoices(query!) : null,
             ),
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 4),
-              child: Text('${kmLabel(journey.meters)} km', style: text.titleLarge),
-            ),
-            // 줄은 구간마다, 경계 줄은 모든 구간 사이에 둔다(같은 노선 계통 변경도, v1.1.0 설계 §12.2)
-            for (final (i, leg) in legs.indexed) ...[
-              _LegRow(label: labels?[i], leg: leg, day: journey.dated ? journey.day : null),
-              if (i + 1 < legs.length)
-                _BoundaryRow(
-                  from: leg.to,
-                  to: legs[i + 1].from,
-                  fromName: labels?[i].to ?? '',
-                  toName: labels?[i + 1].from ?? '',
-                  state: states[i],
-                  value: valueOf(i),
-                  onChanged: (value) => setState(() => _alight[keys[i]] = value),
+            if (figure)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: FigureEntry(
+                  key: const ValueKey('journey-figure-entry'),
+                  display: display,
+                  current: current,
+                  names: false,
+                  onTap: () => _openChoices(query!, expand: true),
                 ),
-            ],
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: FilledButton(
-                onPressed: writing || loading || waiting
-                    ? null
-                    : () => guarded(
-                          () => _save(journey, [for (var i = 0; i < states.length; i++) valueOf(i)]),
-                          failed: context.t.session.saveFailed,
-                        ),
-                child: Text(t.save),
               ),
-            ),
+            const Divider(height: 1),
+            if (cleared)
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(t.noneHint, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: tokens.textMuted)),
+              )
+            else if (journey != null) ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
+                  children: [
+                    Text('${kmLabelOf(journey.meters, estimated: _estimated(network, journey))} km', style: text.titleLarge),
+                    if (segments != null && segments.length > 1) _HeaderStrip(segments: segments, journey: journey, alight: alight),
+                  ],
+                ),
+              ),
+              // 역마다 한 줄. 구간 띠는 역 사이(같은 노선 계통 변경 경계도 줄로 둔다, v1.1.0 설계 §12.2)
+              JourneyStationRow(
+                name: labels?.first.from ?? '',
+                role: StationRole.board,
+                forks: forks.atRow[0]?.length ?? 0,
+                onFork: forks.atRow[0] == null ? null : () => openForks(forks.atRow[0]!),
+              ),
+              for (final (i, leg) in legs.indexed) ...[
+                if (marks != null && labels != null && i < labels.length)
+                  JourneyLegBand(
+                    mark: marks[i],
+                    name: marks[i].serviceId != null ? (serviceNames[marks[i].serviceId] ?? marks[i].serviceId!) : labels[i].line,
+                    legal: labels[i].line,
+                    km: '${kmLabelOf(leg.meters, estimated: network.kmEstimatedBetween(leg.lineId, leg.from, leg.to, date: journey.dated ? journey.day : null))} km',
+                    options: marks[i].options.length,
+                    onPick: marks[i].pickable && !_route.pending
+                        ? () => _openService(journey, i, calls!, alight, picks, touched, labels)
+                        : null,
+                    forks: forks.atLeg[i]?.length ?? 0,
+                    onFork: forks.atLeg[i] == null ? null : () => openForks(forks.atLeg[i]!),
+                  )
+                else
+                  const SizedBox(height: 30),
+                if (i + 1 < legs.length)
+                  JourneyStationRow(
+                    key: ValueKey('journey-boundary-$i'),
+                    name: _boundaryName(leg, legs[i + 1], labels, i),
+                    role: StationRole.boundary,
+                    call: states[i].call,
+                    loading: states[i].loading,
+                    value: valueOf(i),
+                    onChanged: (value) => setState(() => _alight[keys[i]] = value),
+                    forks: forks.atRow[i + 1]?.length ?? 0,
+                    onFork: forks.atRow[i + 1] == null ? null : () => openForks(forks.atRow[i + 1]!),
+                  ),
+              ],
+              JourneyStationRow(name: labels?.last.to ?? '', role: StationRole.exit),
+              const SizedBox(height: 24),
+            ],
           ] else if (result case final JourneyMiss miss)
             Padding(
               padding: const EdgeInsets.all(24),
@@ -279,22 +514,90 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
             ),
         ],
       ),
+      // 「기록하기」는 붙박이. 막힌 까닭(선택 해제·조합 확인 중)을 단추 위에 적는다
+      bottomNavigationBar: first == null
+          ? null
+          : SafeArea(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.surface,
+                  border: Border(top: BorderSide(color: tokens.hairline)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 4,
+                    children: [
+                      if (blocked)
+                        Text(
+                          _route.pending ? t.comboChecking : t.noRoute,
+                          key: const ValueKey('journey-save-blocked'),
+                          textAlign: TextAlign.center,
+                          style: text.bodySmall?.copyWith(color: tokens.textMuted),
+                        ),
+                      FilledButton(
+                        key: const ValueKey('journey-save'),
+                        onPressed: canSave
+                            ? () => guarded(() => _save(journey, alight, saved), failed: context.t.session.saveFailed)
+                            : null,
+                        child: Text(t.save),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }
 
-/// 후보 고르기 줄의 요약: 고른 후보의 첫 노선 이름(노선이 둘 이상이면 「외 n」)과 km.
-String _summaryText(Translations t, Network network, Journey journey, List<({String line, String from, String to})>? labels) {
-  final names = <String>[];
-  String? last;
-  for (final (i, leg) in journey.legs.indexed) {
-    if (leg.lineId == last) continue;
-    last = leg.lineId;
-    names.add(labels == null || i >= labels.length ? '' : labels[i].line);
+/// 상세 머리 띠: 지금 값의 표시 구간(내림 = 틈, 직통 = 금, 도보 = 점).
+class _HeaderStrip extends StatelessWidget {
+  const _HeaderStrip({required this.segments, required this.journey, required this.alight});
+
+  final List<DisplaySegment> segments;
+  final Journey journey;
+  final List<bool> alight;
+
+  @override
+  Widget build(BuildContext context) {
+    final legs = journey.legs;
+    return RouteStrip(
+      height: 8,
+      pieces: [
+        for (final (k, s) in segments.indexed) StripPiece(s.meters, colorOfHexOr(context, s.mark.color, k)),
+      ],
+      cuts: [
+        for (var k = 0; k + 1 < segments.length; k++)
+          () {
+            final b = segments[k].last;
+            if (legs[b].to != legs[b + 1].from) return StripCut.walk;
+            return b < alight.length && alight[b] ? StripCut.alight : StripCut.through;
+          }(),
+      ],
+    );
   }
-  final head = names.isEmpty ? '' : names.first;
-  final more = names.length > 1 ? ' ${t.journey.linesMore(n: names.length - 1)}' : '';
-  return '$head$more · ${kmLabel(journey.meters)} km';
+}
+
+/// km가 추정인 구간이 있다.
+bool _estimated(Network network, Journey journey) => journey.legs.any(
+    (leg) => network.kmEstimatedBetween(leg.lineId, leg.from, leg.to, date: journey.dated ? journey.day : null));
+
+/// 경계 줄 이름. 다른 노드라도 이름이 같으면(같은 역의 다른 회사·다른 승강장 노드) 한 번만 적는다.
+String _boundaryName(JourneyLeg a, JourneyLeg b, List<({String line, String from, String to})>? labels, int i) {
+  if (labels == null || i + 1 >= labels.length) return '';
+  final x = labels[i].to;
+  final y = labels[i + 1].from;
+  return a.to == b.from || x == y ? x : '$x → $y';
+}
+
+/// 경로 줄의 요약: 고른 후보의 첫 표시 이름(계통을 고르면 계통 이름, 구간이 둘 이상이면 「외 n」)과 km.
+String _summaryText(Translations t, List<DisplaySegment>? segments, Journey journey) {
+  if (segments == null || segments.isEmpty) return '${kmLabel(journey.meters)} km';
+  final more = segments.length > 1 ? ' ${t.journey.linesMore(n: segments.length - 1)}' : '';
+  return '${segments.first.name}$more · ${kmLabel(journey.meters)} km';
 }
 
 /// 길이 없을 때의 안내 (v1.1.0 그날 설계 §2.5). 운휴 칸을 지나면 길이 나오면 그 노선, 끝 역에 그날 서는 노선이 없으면
@@ -403,18 +706,29 @@ class _ViaRow extends StatelessWidget {
   }
 }
 
-/// 후보 고르기 줄 (경로 후보 설계 §3.1). 경로가 있으면 처음부터 있고, 찾는 동안·찾은 뒤 높이가 같다.
-/// 찾는 중이면 오른쪽에 작은 진행 표시이고 누를 수 없다. 다 찾으면 「i/n >」이고, 후보가 하나면 누를 수 없다.
+/// 경로 줄 (경로 후보 설계 §3.1). 경로가 있으면 처음부터 있고, 찾는 동안·찾은 뒤 높이가 같다.
+/// 찾는 중이면 오른쪽에 작은 진행 표시이고 누를 수 없다. 다 찾으면 「i/n ›」이고, 후보가 하나면 화살표·누름이 없다(처음 쓰는 사용자 단순화).
+/// 선택 해제면 요약이 흐린 「경로 미선택」이고 번호 없이 화살표만 있다.
 class _ChoiceRow extends StatelessWidget {
-  const _ChoiceRow({required this.label, required this.summary, required this.count, required this.index, required this.onTap});
+  const _ChoiceRow({
+    required this.label,
+    required this.summary,
+    required this.count,
+    required this.index,
+    required this.onTap,
+    this.muted = false,
+  });
 
   final String label;
   final String summary;
 
   /// 후보 수. null이면 찾는 중이다.
   final int? count;
-  final int index;
+
+  /// 고른 후보 번호. null이면 선택 해제다.
+  final int? index;
   final VoidCallback? onTap;
+  final bool muted;
 
   @override
   Widget build(BuildContext context) {
@@ -422,6 +736,7 @@ class _ChoiceRow extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final count = this.count;
+    final index = this.index;
     final end = count == null
         ? Semantics(
             label: t.routesLoading,
@@ -431,13 +746,14 @@ class _ChoiceRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 4,
             children: [
-              Text(t.routeOf(i: index + 1, n: count), style: text.bodyMedium?.copyWith(color: tokens.textMuted)),
+              if (count > 1 && index != null) Text(t.routeOf(i: index + 1, n: count), style: text.bodyMedium?.copyWith(color: tokens.textMuted)),
               if (onTap != null) Icon(Icons.chevron_right, color: tokens.textMuted),
             ],
           );
-    // 끝의 「i/n >」도 제목 줄 안에 둔다. 이름표가 폭의 절반을 넘는 큰 글자에서는 요약을 빼고 이름표가 줄을 바꾼다
-    // (요약은 아래 구간 줄에 그대로 있다)
+    // 끝의 「i/n ›」도 제목 줄 안에 둔다. 이름표가 폭의 절반을 넘는 큰 글자에서는 요약을 빼고 이름표가 줄을 바꾼다
+    // (요약은 아래 상세에 그대로 있다)
     return ListTile(
+      key: const ValueKey('journey-route-row'),
       contentPadding: const EdgeInsets.fromLTRB(24, 0, 16, 0),
       title: LayoutBuilder(builder: (context, box) {
         final painter = TextPainter(
@@ -457,7 +773,7 @@ class _ChoiceRow extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.end,
-                    style: text.bodyMedium?.copyWith(color: tokens.text)),
+                    style: text.bodyMedium?.copyWith(color: muted ? tokens.textMuted : tokens.text)),
               ),
             ] else
               Expanded(child: Text(label)),
@@ -466,170 +782,6 @@ class _ChoiceRow extends StatelessWidget {
         );
       }),
       onTap: onTap,
-    );
-  }
-}
-
-/// 후보 목록 시트. 고르면 그 후보의 칸 열을 돌려주고 닫힌다.
-class _ChoiceSheet extends StatelessWidget {
-  const _ChoiceSheet({required this.views, required this.selected});
-
-  final List<JourneyChoiceView> views;
-  final String selected;
-
-  @override
-  Widget build(BuildContext context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-              child: Text(context.t.journey.routesTitle, style: Theme.of(context).textTheme.titleMedium),
-            ),
-            Flexible(
-              child: ListView(
-                shrinkWrap: true,
-                children: [
-                  for (final view in views)
-                    JourneyChoiceTile(
-                      view: view,
-                      selected: view.journey.pathKey == selected,
-                      onTap: () => Navigator.pop(context, view.journey.pathKey),
-                    ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-}
-
-/// 구간 줄. 노선·역 이름은 그날 이름표([legLabelsProvider])다. 읽는 동안은 비워 둔다.
-class _LegRow extends ConsumerWidget {
-  const _LegRow({required this.label, required this.leg, required this.day});
-
-  final ({String line, String from, String to})? label;
-  final JourneyLeg leg;
-  final DateSpan? day;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final estimated = ref.watch(networkProvider).kmEstimatedBetween(leg.lineId, leg.from, leg.to, date: day);
-    return ListTile(
-      contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-      title: Text(label?.line ?? ''),
-      subtitle: Text('${label?.from ?? ''} → ${label?.to ?? ''}'),
-      trailing: Text('${kmLabelOf(leg.meters, estimated: estimated)} km'),
-    );
-  }
-}
-
-/// 두 구간 사이의 경계 줄 (v1.1.0 설계 §3.4). 왼쪽은 역 이름(이름이 다른 두 노드면 「앞 역 → 뒤 역」), 오른쪽은 판정이다.
-/// 고를 수 있으면 「내려서 환승」 스위치(직통 근거가 있으면 「직통 가능」을 곁들임), 통과 고정은 「통과」, 환승 고정은 「환승」이다.
-/// 큰 글자·좁은 폭에서는 역 이름과 판정 글이 줄을 바꾸고 스위치는 오른쪽에 붙박는다.
-class _BoundaryRow extends ConsumerWidget {
-  const _BoundaryRow({
-    required this.from,
-    required this.to,
-    required this.fromName,
-    required this.toName,
-    required this.state,
-    required this.value,
-    required this.onChanged,
-  });
-
-  final String from;
-  final String to;
-
-  /// 앞 구간 도착·뒤 구간 출발의 그날 이름.
-  final String fromName;
-  final String toName;
-  final BoundaryState state;
-  final bool value;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.t.journey;
-    final tokens = context.tokens;
-    final text = Theme.of(context).textTheme;
-    // 다른 노드라도 이름이 같으면(같은 역의 다른 회사·다른 승강장 노드) 한 번만 적는다
-    final station = from == to || fromName == toName ? fromName : '$fromName → $toName';
-    final call = state.call;
-    final muted = text.bodySmall?.copyWith(color: tokens.textMuted);
-    final Widget? side;
-    final String? fixed;
-    if (state.loading || call == null) {
-      side = Semantics(
-        label: t.boundaryLoading,
-        child: const SizedBox.square(dimension: 16, child: CircularProgressIndicator(strokeWidth: 2)),
-      );
-      fixed = null;
-    } else if (call.toggle) {
-      side = Switch(
-        value: value,
-        onChanged: onChanged,
-        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      );
-      fixed = null;
-    } else {
-      side = null;
-      fixed = call.kind == BoundaryKind.passed ? t.boundaryPassed : t.boundaryTransfer;
-    }
-    // V 경계(경유역이 한 계통 구간 가운데): 스위치 이름은 「내림」, 작은 글은 「경유」다 (경로 후보 설계 §3.2)
-    final via = call?.kind == BoundaryKind.via;
-    // 이관 이음매의 작은 글: 스위치 경계는 「{날짜} 이관 · 이후 직통」(「직통 가능」을 대신함), 고정 경계는 「{날짜} 이관」 (§3)
-    final seam = call?.seam;
-    final seamDate = seam?.raw == null ? null : dateText(context.t, seam!.raw!);
-    final String? note = switch (call) {
-      null => null,
-      _ when via => t.boundaryVia,
-      _ when seam != null && call.toggle => seamDate == null ? t.seamThroughUndated : t.seamThrough(date: seamDate),
-      _ when seam != null => seamDate == null ? t.seamUndated : t.seam(date: seamDate),
-      _ when call.toggle && call.through => t.boundaryThrough,
-      _ => null,
-    };
-    final small = text.labelSmall?.copyWith(color: tokens.textMuted);
-    return MergeSemantics(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 36),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(24, 2, 24, 2),
-          child: Row(
-            spacing: 12,
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(station, style: muted),
-                    if (call != null && call.toggle)
-                      Wrap(
-                        spacing: 6,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(via ? t.boundaryStop : t.boundaryAlight, style: text.bodyMedium),
-                          if (note != null) Text(note, style: small),
-                        ],
-                      )
-                    else if (note != null)
-                      Text(note, style: small),
-                  ],
-                ),
-              ),
-              if (fixed != null)
-                // 고정 글은 짧다. 큰 글자에서 역 이름 칸을 다 빼앗지 않게 폭의 절반까지만 쓴다
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .4),
-                  child: Text(fixed, style: text.bodyMedium, textAlign: TextAlign.end),
-                ),
-              ?side,
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

@@ -147,6 +147,10 @@ M=[
  ('현행 분기 폐역은 남김',CORE+'network/display_rules.dart',"(options.showClosed || !_isGoneStop(row) || branch(row))","(options.showClosed || !_isGoneStop(row))"),
  ('역 사이 분기는 어깨가 없음',CORE+'network/display_rules.dart',"final downs = inner.where((item) => item.link.side != 'up' && !item.link.midway).toList();","final downs = inner.where((item) => item.link.side != 'up').toList();"),
  ('식별 색은 그날 행이 먼저',CORE+'network/route_marks.dart',"        if (state == PeriodState.yes) return row;\n",""),
+ ('역 배지는 그 역에 서는 계통만',CORE+'network/station_services.dart',"        if (!stop.halts) continue;\n",""),
+ ('역 배지에서 넓은 계통 뺌',CORE+'network/station_services.dart',"      if (!rows.wide(id)) (id: id,","      if (true) (id: id,"),
+ ('역 배지는 노선과 이름이 같은 계통 먼저',CORE+'network/station_services.dart',"    if (a.twin != b.twin) return a.twin ? -1 : 1;\n",""),
+ ('흐린 역 줄은 마지막으로 선 날',CORE+'network/station_services.dart',"  return dayBefore(latest!);","  return latest;"),
  ('식별 색 구간 행이 노선 전체 행보다 먼저',CORE+'network/route_marks.dart',"    if (span == null || sections.isEmpty) return [?whole];","    return [?whole];"),
 ]
 # 규칙을 깨뜨린 코드는 끝나지 않을 수 있다(동기 코드가 맴돌면 시험 러너의 제한 시간도 끊지 못한다). 꾸러미마다 제한 시간을 두고, 넘으면 그 프로세스 묶음을

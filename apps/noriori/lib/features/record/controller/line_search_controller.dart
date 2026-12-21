@@ -4,6 +4,7 @@ import 'package:noriori_store/noriori_store.dart';
 
 import '../../../app/session_providers.dart';
 import '../../../i18n/strings.g.dart';
+import 'journey_display.dart' show routeMarksProvider, sameNamedProvider;
 
 /// 검색 결과 한 줄. 역을 찾으면 그 역을 지나는 노선마다 한 줄이다.
 final class SearchRow {
@@ -263,3 +264,22 @@ String _withSpan(String name, String? from, String? to) {
   final cjk = RegExp(r'[\u3040-\u30ff\u4e00-\u9fff]').hasMatch(name);
   return cjk ? '$name（$from～$to）' : '$name ($from~$to)';
 }
+
+/// 역 줄의 운행 계통 기호 하나(배지 또는 색 칩).
+typedef StationBadge = ({String id, String? code, String? shape, int? color});
+
+/// 검색 역 줄(역 · 법적 노선)에 다는 운행 계통 기호 (1.1.0 검색 배지 설계). 지금 노선 줄은 오늘 그 역에 서는 계통,
+/// 흐린 줄(지금 서지 않는 노선)은 그 노선이 그 역에서 마지막으로 영업한 날의 계통이다. 기호·색 행이 없는 계통은 뺀다
+/// (회색 칩은 뜻이 없음). 차례는 [stationServices]: 노선과 이름이 같은 계통, 그 노선에서 서는 역이 많은 계통 순이다.
+final stationBadgesProvider =
+    FutureProvider.autoDispose.family<List<StationBadge>, ({String node, String lineId, bool dim})>((ref, key) async {
+  final network = ref.watch(networkProvider);
+  final (marks, sameNamed) = await (ref.watch(routeMarksProvider.future), ref.watch(sameNamedProvider.future)).wait;
+  final String? day = key.dim ? stationLineLastDay(network, key.node, key.lineId) : ref.watch(todayProvider);
+  if (day == null) return const [];
+  final services = stationServices(network, key.node, key.lineId, day: DateSpan.parse(day), marks: marks, sameNamed: sameNamed);
+  return [
+    for (final id in services)
+      if (marks.service(id, day: day) case final row?) (id: id, code: row.code, shape: row.code == null ? null : row.shape, color: row.color),
+  ];
+});

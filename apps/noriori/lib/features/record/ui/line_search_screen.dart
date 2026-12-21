@@ -15,6 +15,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/line_search_controller.dart';
 import '../controller/recent_search_controller.dart';
 import '../controller/record_session_controller.dart';
+import 'line_mark.dart';
 
 /// 노선과 역 검색. 고르면 역 선택기로 간다.
 ///
@@ -238,7 +239,10 @@ class _ResultTile extends ConsumerWidget {
           },
         ),
     };
-    final buttons = [?map, ?remove];
+    // 역 줄은 그 역에 서는 운행 계통 기호를 지도 단추 왼쪽에 오른쪽 맞춤으로 단다 (1.1.0 검색 배지)
+    final node = row.serviceId == null ? row.fromNode ?? row.focusNode : null;
+    final badges = node == null ? null : _StationBadges(node: node, lineId: row.lineId, dim: row.dim);
+    final buttons = [?badges, ?map, ?remove];
     // 지금 서지 않는 노선의 역 줄은 흐리게 적는다 (v1.1.0 그날 설계 §5.3)
     final dim = row.dim ? TextStyle(color: context.tokens.textClosed) : null;
     return ListTile(
@@ -254,6 +258,57 @@ class _ResultTile extends ConsumerWidget {
         _ => Row(mainAxisSize: MainAxisSize.min, children: buttons),
       },
       onTap: onTap,
+    );
+  }
+}
+
+/// 역 줄의 운행 계통 기호: 3개까지, 넘으면 같은 크기의 중립 「+n」. 좁은 폭·큰 글자에서는 줄 폭의 30% 안에 드는 만큼만 보이고
+/// 나머지를 「+n」에 센다. 흐린 줄은 기호도 흐리게 둔다. 읽는 동안·계통이 없으면 아무것도 그리지 않는다.
+class _StationBadges extends ConsumerWidget {
+  const _StationBadges({required this.node, required this.lineId, required this.dim});
+
+  /// 한 줄에 보일 기호의 최대 수.
+  static const most = 3;
+
+  final String node;
+  final String lineId;
+  final bool dim;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final badges = ref.watch(stationBadgesProvider((node: node, lineId: lineId, dim: dim))).value ?? const <StationBadge>[];
+    if (badges.isEmpty) return const SizedBox.shrink();
+    const gap = 4.0;
+    final room = MediaQuery.sizeOf(context).width * 0.3;
+    final more = MoreMark.widthOf(context, count: badges.length);
+    final shown = <StationBadge>[];
+    var used = 0.0;
+    for (final (i, badge) in badges.indexed) {
+      if (shown.length == most) break;
+      final w = LineMark.widthOf(context, code: badge.code, shape: badge.shape) + gap;
+      // 뒤에 더 있으면 「+n」 자리를 남긴다
+      final tail = i + 1 < badges.length ? more + gap : 0;
+      if (shown.isNotEmpty && used + w + tail > room) break;
+      shown.add(badge);
+      used += w;
+    }
+    final rest = badges.length - shown.length;
+    return Opacity(
+      opacity: dim ? 0.45 : 1,
+      child: ExcludeSemantics(
+        child: Padding(
+          padding: const EdgeInsets.only(right: 4),
+          child: Row(
+            key: ValueKey('station-badges-$node-$lineId'),
+            mainAxisSize: MainAxisSize.min,
+            spacing: gap,
+            children: [
+              for (final badge in shown) LineMark(code: badge.code, shape: badge.shape, color: badge.color),
+              if (rest > 0) MoreMark(count: rest),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

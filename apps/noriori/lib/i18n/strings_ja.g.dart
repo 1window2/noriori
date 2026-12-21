@@ -1017,7 +1017,7 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String saved({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '記録${n}件を保存',
 	);
-	@override String get boundaryAlight => '降りて乗り換え';
+	@override String get boundaryAlight => '降りて乗り換えた';
 	@override String get boundaryThrough => '直通あり';
 	@override String get boundaryPassed => '通過';
 	@override String get boundaryTransfer => '乗り換え';
@@ -1053,6 +1053,52 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String get viaNone => '経由駅を通る経路なし';
 	@override String get boundaryStop => '下車';
 	@override String get boundaryVia => '経由';
+	@override String get boundaryStayed => '同じ列車で直通';
+	@override String get figure => '経路図';
+	@override String get figureExpand => '開く';
+	@override String get figureCollapse => '閉じる';
+	@override String get done => '完了';
+	@override String get comboChecking => '組み合わせ経路を確認中';
+	@override String get comboTitle => '組み合わせ経路';
+	@override String comboAdded({required Object n}) => '組み合わせ経路を追加・候補${n}';
+	@override String comboFallback({required Object n}) => '組み合わせ経路なし・候補${n}に変更';
+	@override String alsoChanged({required Object ranges}) => '${ranges}も変更';
+	@override String span({required Object a, required Object b}) => '${a}～${b}';
+	@override String get listSep => '、';
+	@override String recordedAs({required Object line}) => '記録路線 ${line}';
+	@override String get autoService => '直通系統';
+	@override String get pickService => '運行系統を選択';
+	@override String get changeService => '変更';
+	@override String servicesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '系統${n}',
+	);
+	@override String get serviceTitle => 'この区間の運行系統';
+	@override String get serviceNote => '表示のみ・記録路線はそのまま';
+	@override String serviceNone({required Object line}) => '指定なし・${line}';
+	@override String servicePasses({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: 'この区間${n}駅通過',
+	);
+	@override String serviceAlso({required Object range}) => '${range}も含む';
+	@override String serviceBundled({required Object range, required Object name}) => '${range}も${name}に';
+	@override String get noneHint => '経路未選択・経路をタップ';
+	@override String get noRoute => '経路未選択';
+	@override String get chooseRoute => '経路を選択';
+	@override String otherRoutes({required Object n}) => '他の経路${n}';
+	@override String sameAsFirst({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '1と同じ・${n}路線',
+	);
+	@override String get linesShow => '路線名を表示';
+	@override String get linesHide => '路線名を隠す';
+	@override String get viaHint => '目的の経路がなければ経由駅を追加';
+	@override String get viaFull => '経由駅を変更';
+	@override String linesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '${n}路線',
+	);
+	@override String candidate({required Object n}) => '候補${n}';
+	@override String get stopBoard => '乗車';
+	@override String get stopExit => '降車';
+	@override String get walkTransfer => '徒歩連絡';
+	@override String viaChip({required Object i, required Object name}) => '経由${i}・${name}';
 }
 
 // Path: years
@@ -1487,7 +1533,7 @@ class _Translations$sources$wikidata$ja implements Translations$sources$wikidata
 
 	// Translations
 	@override String get name => 'Wikidata';
-	@override String get use => '英語名、一部の駅座標';
+	@override String get use => '英語名、一部の駅座標、路線色（近似）';
 	@override String get terms => 'CC0 1.0';
 }
 
@@ -2089,7 +2135,7 @@ extension on TranslationsJa {
 			'sources.wikipedia.use' => '路線図、接続、廃線履歴、読み',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
-			'sources.wikidata.use' => '英語名、一部の駅座標',
+			'sources.wikidata.use' => '英語名、一部の駅座標、路線色（近似）',
 			'sources.wikidata.terms' => 'CC0 1.0',
 			'sources.namuwiki.name' => 'ナムウィキ',
 			'sources.namuwiki.use' => '韓国語の見出し表記。本文は不使用',
@@ -2263,7 +2309,7 @@ extension on TranslationsJa {
 			'journey.none' => 'つながる経路なし',
 			'journey.stationHint' => '駅名',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を保存', ), 
-			'journey.boundaryAlight' => '降りて乗り換え',
+			'journey.boundaryAlight' => '降りて乗り換えた',
 			'journey.boundaryThrough' => '直通あり',
 			'journey.boundaryPassed' => '通過',
 			'journey.boundaryTransfer' => '乗り換え',
@@ -2297,6 +2343,44 @@ extension on TranslationsJa {
 			'journey.viaNone' => '経由駅を通る経路なし',
 			'journey.boundaryStop' => '下車',
 			'journey.boundaryVia' => '経由',
+			'journey.boundaryStayed' => '同じ列車で直通',
+			'journey.figure' => '経路図',
+			'journey.figureExpand' => '開く',
+			'journey.figureCollapse' => '閉じる',
+			'journey.done' => '完了',
+			'journey.comboChecking' => '組み合わせ経路を確認中',
+			'journey.comboTitle' => '組み合わせ経路',
+			'journey.comboAdded' => ({required Object n}) => '組み合わせ経路を追加・候補${n}',
+			'journey.comboFallback' => ({required Object n}) => '組み合わせ経路なし・候補${n}に変更',
+			'journey.alsoChanged' => ({required Object ranges}) => '${ranges}も変更',
+			'journey.span' => ({required Object a, required Object b}) => '${a}～${b}',
+			'journey.listSep' => '、',
+			'journey.recordedAs' => ({required Object line}) => '記録路線 ${line}',
+			'journey.autoService' => '直通系統',
+			'journey.pickService' => '運行系統を選択',
+			'journey.changeService' => '変更',
+			'journey.servicesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '系統${n}', ), 
+			'journey.serviceTitle' => 'この区間の運行系統',
+			'journey.serviceNote' => '表示のみ・記録路線はそのまま',
+			'journey.serviceNone' => ({required Object line}) => '指定なし・${line}',
+			'journey.servicePasses' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: 'この区間${n}駅通過', ), 
+			'journey.serviceAlso' => ({required Object range}) => '${range}も含む',
+			'journey.serviceBundled' => ({required Object range, required Object name}) => '${range}も${name}に',
+			'journey.noneHint' => '経路未選択・経路をタップ',
+			'journey.noRoute' => '経路未選択',
+			'journey.chooseRoute' => '経路を選択',
+			'journey.otherRoutes' => ({required Object n}) => '他の経路${n}',
+			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '1と同じ・${n}路線', ), 
+			'journey.linesShow' => '路線名を表示',
+			'journey.linesHide' => '路線名を隠す',
+			'journey.viaHint' => '目的の経路がなければ経由駅を追加',
+			'journey.viaFull' => '経由駅を変更',
+			'journey.linesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}路線', ), 
+			'journey.candidate' => ({required Object n}) => '候補${n}',
+			'journey.stopBoard' => '乗車',
+			'journey.stopExit' => '降車',
+			'journey.walkTransfer' => '徒歩連絡',
+			'journey.viaChip' => ({required Object i, required Object name}) => '経由${i}・${name}',
 			'years.title' => '年別',
 			'years.activity' => 'アクティビティ',
 			'years.distance' => '距離',

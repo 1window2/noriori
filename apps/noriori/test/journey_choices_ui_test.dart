@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/features/record/controller/journey_controller.dart';
+import 'package:noriori/features/record/controller/journey_display.dart';
+import 'package:noriori/features/record/controller/record_list_controller.dart' show nodeNamesOnProvider;
 import 'package:noriori/features/record/ui/journey_choice_tile.dart';
 import 'package:noriori/features/record/ui/journey_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
@@ -93,6 +95,11 @@ Future<void> _pump(
           ]),
       boundaryLinksProvider.overrideWith((ref, key) async => (const <SelectorLink>[], const <SelectorLink>[])),
       journeyWorkerProvider.overrideWith((ref) async => null),
+      // 1.1.0 후보 표시: 색·계통 표가 빈 팩
+      routeMarksProvider.overrideWith((ref) async => RouteMarks.empty),
+      sameNamedProvider.overrideWith((ref) async => const <String, String>{}),
+      serviceNamesProvider.overrideWith((ref) async => const <String, String>{}),
+      nodeNamesOnProvider.overrideWithValue((nodes, {date}) async => {for (final n in nodes) n: _names[n] ?? n}),
       journeyLinksProvider.overrideWithValue((route, carry) async => const <SelectorLink>[]),
     ],
     child: TranslationProvider(
@@ -131,8 +138,9 @@ void main() {
     await tester.tap(find.byType(JourneyChoiceTile).at(1));
     await tester.pumpAndSettle();
     expect(find.text(t.routeOf(i: 2, n: 2)), findsOneWidget);
-    expect(find.text('Tōhoku Main Line (extended name)'), findsOneWidget);
-    expect(find.text('Kagoshima Main Line (extended name)'), findsNothing);
+    // 경로 줄 요약과 상세 구간 띠가 고른 후보의 노선이다
+    expect(find.textContaining('Tōhoku Main Line (extended name)'), findsWidgets);
+    expect(find.textContaining('Kagoshima Main Line (extended name)'), findsNothing);
   });
 
   testWidgets('경유가 한 계통 가운데면 V 경계 줄: 「내림」 처음 꺼짐과 「경유」, 「여기서 갈아탐」을 켜면 켜짐', (tester) async {

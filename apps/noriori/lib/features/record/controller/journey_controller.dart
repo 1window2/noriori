@@ -178,7 +178,16 @@ final class JourneyCommands {
   /// [alight]는 경계마다의 「내려서 환승」이고 길이는 구간 수 − 1이다. 이어진 같은 노선 구간은 한 기록의 여러 구간으로 합치고
   /// 그 사이 켜진 경계는 갈아탄 역(`transfer_nodes`)이 된다. 노선이 바뀌는 경계는 앞 기록의 도착·뒤 기록의 출발 승하차 짝이다
   /// (v1.1.0 설계 §12.2).
-  Future<Change?> save(Journey journey, {required String title, required String? date, required List<bool> alight}) async {
+  ///
+  /// [services]는 구간마다 사용자가 고른 표시용 운행 계통이다(고르지 않았으면 null, 「정하지 않음」 = 법적 노선 그대로).
+  /// 기록 구간의 `shownServiceId`로 옮긴다 (v1.1.0-candidate-display.md §6.3).
+  Future<Change?> save(
+    Journey journey, {
+    required String title,
+    required String? date,
+    required List<bool> alight,
+    List<String?> services = const [],
+  }) async {
     final session = _ref.read(sessionProvider);
     final network = _ref.read(networkProvider);
     final labels = await _ref.read(legLabelsProvider(journey).future);
@@ -194,7 +203,7 @@ final class JourneyCommands {
       return (line: labels[start].line, from: labels[start].from, to: labels[end].to);
     }
 
-    RideLeg legOf(int seq, JourneyLeg leg) {
+    RideLeg legOf(int seq, JourneyLeg leg, String? service) {
       final label = labelOf(leg);
       return RideLeg(
         seq: seq,
@@ -207,12 +216,14 @@ final class JourneyCommands {
         lineLabel: label.line,
         fromLabel: label.from,
         toLabel: label.to,
+        shownServiceId: service,
       );
     }
 
     final trip = Trip(tripId: TripId(id()), title: title, createdAt: now, updatedAt: now, deviceId: device);
     final made = [
-      for (final part in journeyParts(journey.legs, alight, viaSplits: journey.viaSplits))
+      for (final part in journeyParts(journey.legs, alight,
+          viaSplits: journey.viaSplits, services: services.any((s) => s != null) ? services : const []))
         Ride(
           rideId: RideId(id()),
           datasetVersion: session.pack.edition,
@@ -224,7 +235,7 @@ final class JourneyCommands {
           fromAlighted: part.fromAlighted,
           toAlighted: part.toAlighted,
           transferNodes: [for (final node in part.transferNodes) NodeId(node)],
-          legs: [for (final (seq, leg) in part.legs.indexed) legOf(seq, leg)],
+          legs: [for (final (seq, leg) in part.legs.indexed) legOf(seq, leg, part.serviceAt(seq))],
         ),
     ];
     // 한 번에 기록 묶음은 첫 기록의 ID, 차례는 합친 뒤 기록의 차례다(출발 노선부터, DESIGN §6.1)

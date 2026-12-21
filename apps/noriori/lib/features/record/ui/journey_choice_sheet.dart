@@ -1,0 +1,423 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/tap_semantics.dart';
+import '../../../i18n/strings.g.dart';
+import '../controller/journey_controller.dart';
+import '../controller/journey_display.dart';
+import 'journey_choice_tile.dart';
+import 'route_figure.dart';
+
+// 후보 시트 (1.1.0 후보 표시, docs/research/v1.1.0-candidate-display.md §2·§3·§4).
+// - 접힘(처음): 머리에 경로 그림 미니 띠. 타일을 누르면 고르고 닫는다.
+// - 펼침: 위 = 세로 그림 칸(화면 높이 42%까지, 자체 스크롤), 아래 = 목록. 타일·갈래 누름은 고르기만 하고 「완료」로 닫는다.
+// - 목록을 누르면 그림이, 그림 갈래를 누르면 목록이 따라 바뀐다(220 ms). 지금 경로의 갈래를 다시 누르면 선택 해제(저장 막힘).
+// - 후보 밖 조합을 검증하는 동안은 목록·그림·완료·경유역 추가를 막는다. 결과는 시트 아래 떠 있는 알림(되돌리기 단추 없음).
+
+/// 시트가 경유역 고르기로 가라고 돌려주는 값.
+const viaPickResult = '\u0000via';
+
+/// 떠 있는 알림 한 줄(+ 함께 바뀐 구간).
+final class RouteNotice {
+  const RouteNotice(this.title, [this.detail]);
+
+  final String title;
+  final String? detail;
+}
+
+/// 시트와 상세가 함께 보는 고르기 상태. 고른 후보는 바로 상세에 반영된다(완료 없이 내려 닫아도 남는다).
+final class RoutePick extends ChangeNotifier {
+  /// 고른 후보의 칸 열. null이면 1번(기본 후보)이다.
+  String? chosen;
+
+  /// 그림에서 지금 경로의 갈래를 다시 눌러 선택을 풀었다. 저장을 막는다.
+  bool cleared = false;
+
+  /// 시트의 그림 펼침. 기록 화면 동안 기억한다.
+  bool expanded = false;
+
+  /// 조합 경로 검증 중. 저장·고르기를 막는다.
+  bool pending = false;
+
+  RouteNotice? notice;
+
+  /// 상세 「다른 경로 n」에서 열었을 때 강조할 후보.
+  Set<int> highlight = const {};
+
+  /// 그림에서 고른 후보를 목록에 보이게 하라는 신호.
+  int reveal = 0;
+
+  /// 지금 고른 후보 번호. 선택 해제면 null, 기억한 칸 열이 목록에 없으면 1번이다.
+  int? currentIn(JourneyDisplay display) {
+    if (cleared) return null;
+    final key = chosen;
+    if (key == null) return 0;
+    final at = display.choices.indexWhere((c) => c.journey.pathKey == key);
+    return at < 0 ? 0 : at;
+  }
+
+  void choose(String key, {bool reveal = false}) {
+    chosen = key;
+    cleared = false;
+    notice = null;
+    if (reveal) this.reveal++;
+    notifyListeners();
+  }
+
+  void clear() {
+    cleared = true;
+    notice = null;
+    notifyListeners();
+  }
+
+  void setExpanded(bool value) {
+    expanded = value;
+    notifyListeners();
+  }
+
+  void setPending(bool value) {
+    pending = value;
+    if (value) notice = null;
+    notifyListeners();
+  }
+
+  void show(RouteNotice? value) {
+    debugPrint('SHOW ${value?.title} ${StackTrace.current.toString().split('\n').take(3).join('|')}');
+    notice = value;
+    notifyListeners();
+  }
+
+  void setHighlight(Set<int> value) {
+    highlight = value;
+    notifyListeners();
+  }
+
+  /// 질의가 바뀌었다: 선택 해제·검증·알림을 비운다(고른 칸 열은 남겨 같은 길이 다시 나오면 고른다).
+  void resetForQuery() {
+    cleared = false;
+    pending = false;
+    notice = null;
+    highlight = const {};
+  }
+}
+
+/// 후보 시트. [onBranch]는 그림 갈래 누름(화면이 고르기·조합 검증을 맡는다)이다.
+class JourneyChoiceSheet extends ConsumerStatefulWidget {
+  const JourneyChoiceSheet({super.key, required this.query, required this.pick, required this.onBranch, required this.viaFull});
+
+  final JourneyQuery query;
+  final RoutePick pick;
+  final void Function(JourneyDisplay display, int branch) onBranch;
+
+  /// 경유가 이미 가득(3곳)이라 「경유역 바꾸기」다.
+  final bool viaFull;
+
+  @override
+  ConsumerState<JourneyChoiceSheet> createState() => _JourneyChoiceSheetState();
+}
+
+class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
+  final _lines = <int>{};
+  final _tileKeys = <int, GlobalKey>{};
+  late int _seen = widget.pick.reveal;
+  RouteNotice? _timed;
+  Timer? _timer;
+
+  RoutePick get pick => widget.pick;
+
+  GlobalKey _keyOf(int i) => _tileKeys[i] ??= GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    pick.addListener(_changed);
+    // 「다른 경로」에서 열었으면 강조한 첫 후보를 보인다
+    if (pick.highlight.isNotEmpty) _revealSoon(pick.highlight.reduce((a, b) => a < b ? a : b));
+  }
+
+  void _changed() {
+    if (!mounted) return;
+    if (pick.reveal != _seen) {
+      _seen = pick.reveal;
+      final display = ref.read(journeyDisplayProvider(widget.query)).value;
+      final at = display == null ? null : pick.currentIn(display);
+      if (at != null) _revealSoon(at);
+    }
+    // 알림은 6초 뒤 저절로 사라진다
+    if (!identical(pick.notice, _timed)) {
+      _timed = pick.notice;
+      _timer?.cancel();
+      if (_timed != null) {
+        final shown = _timed;
+        _timer = Timer(const Duration(seconds: 6), () {
+          if (identical(pick.notice, shown)) pick.show(null);
+        });
+      }
+    }
+    setState(() {});
+  }
+
+  /// 후보 타일이 목록에 보이게 한다(목록 위쪽, 아래쪽 알림에 가리지 않게).
+  void _revealSoon(int i) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final ctx = _keyOf(i).currentContext;
+      if (ctx == null || !ctx.mounted) return;
+      await Scrollable.ensureVisible(ctx, duration: const Duration(milliseconds: 250), alignment: 0.05);
+    });
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    pick.removeListener(_changed);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final display = ref.watch(journeyDisplayProvider(widget.query)).value;
+    final t = context.t.journey;
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final accent = Theme.of(context).colorScheme.primary;
+    final height = MediaQuery.sizeOf(context).height;
+    if (display == null || display.choices.isEmpty) {
+      return const SafeArea(child: Padding(padding: EdgeInsets.all(32), child: Center(child: CircularProgressIndicator())));
+    }
+    final pending = pick.pending;
+    final current = pick.currentIn(display);
+    final expanded = pick.expanded;
+    final many = display.choices.length > 1 && display.tree.branches.isNotEmpty;
+    // 펼침에서는 고르기만 하고 「완료」로 닫는다
+    final stay = expanded && many;
+    final figure = IgnorePointer(
+      ignoring: pending,
+      child: RouteFigure(display: display, current: current, onBranch: (branch) => widget.onBranch(display, branch)),
+    );
+    final tiles = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final choice in display.choices)
+          KeyedSubtree(
+            key: ValueKey('choice-tile-${choice.index}'),
+            child: KeyedSubtree(
+              key: _keyOf(choice.index),
+              child: JourneyChoiceTile(
+                choice: choice,
+                base: display.choices.first,
+                selected: choice.index == current,
+                highlighted: pick.highlight.contains(choice.index),
+                expanded: _lines.contains(choice.index),
+                onTap: () {
+                  pick.choose(choice.journey.pathKey);
+                  if (!stay) Navigator.pop(context);
+                },
+                onExpand: () => setState(() => _lines.contains(choice.index) ? _lines.remove(choice.index) : _lines.add(choice.index)),
+              ),
+            ),
+          ),
+      ],
+    );
+    Widget? status;
+    if (pending) {
+      status = Row(
+        key: const ValueKey('choice-pending'),
+        spacing: 8,
+        children: [
+          Semantics(
+            label: t.comboChecking,
+            child: const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)),
+          ),
+          Expanded(child: Text(t.comboChecking, style: text.bodySmall?.copyWith(color: tokens.textMuted))),
+        ],
+      );
+    } else if (current == null) {
+      status = Row(
+        key: const ValueKey('choice-none'),
+        spacing: 8,
+        children: [
+          Icon(Icons.info_outline, size: 16, color: tokens.textMuted),
+          Expanded(child: Text(t.noneHint, style: text.bodySmall?.copyWith(color: tokens.textMuted))),
+        ],
+      );
+    }
+    final panel = DecoratedBox(
+      key: const ValueKey('choice-figure'),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: tokens.hairline)),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TapSemantics(
+            label: '${t.figure}, ${t.figureCollapse}',
+            onTap: () => pick.setExpanded(false),
+            child: InkWell(
+              key: const ValueKey('choice-figure-collapse'),
+              onTap: () => pick.setExpanded(false),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 8, 8, 6),
+                child: Row(
+                  spacing: 6,
+                  children: [
+                    Icon(Icons.account_tree_outlined, size: 16, color: tokens.textMuted),
+                    Expanded(
+                      child: Text(t.figure, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.labelLarge?.copyWith(color: tokens.textMuted)),
+                    ),
+                    Flexible(child: Text(t.figureCollapse, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.labelLarge?.copyWith(color: accent))),
+                    Icon(Icons.expand_less, size: 20, color: accent),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Divider(height: 1, color: tokens.hairline),
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: height * 0.42),
+            child: SingleChildScrollView(
+              key: const ValueKey('choice-figure-scroll'),
+              padding: const EdgeInsets.fromLTRB(4, 8, 4, 12),
+              child: figure,
+            ),
+          ),
+        ],
+      ),
+    );
+    final mini = FigureEntry(
+      key: const ValueKey('choice-mini'),
+      display: display,
+      current: current,
+      label: t.figureExpand,
+      onTap: () => pick.setExpanded(true),
+    );
+    final notice = pick.notice;
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: height * 0.92),
+      child: SafeArea(
+        child: Stack(
+          children: [
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // 머리: 제목 + 완료(고르기만 하는 상태에서만)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 12, 0),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(t.routesTitle, style: text.titleMedium)),
+                        if (stay)
+                          TextButton(
+                            key: const ValueKey('choice-done'),
+                            onPressed: pending ? null : () => Navigator.pop(context),
+                            child: Text(t.done),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+                // 경유역 유도(작게, 목록·그림 위)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton.icon(
+                      key: const ValueKey('choice-via'),
+                      onPressed: pending ? null : () => Navigator.pop(context, viaPickResult),
+                      icon: Icon(widget.viaFull ? Icons.edit_location_alt_outlined : Icons.add_location_alt_outlined, size: 18),
+                      label: Text(widget.viaFull ? t.viaFull : t.viaHint, style: text.bodySmall?.copyWith(color: pending ? null : accent)),
+                    ),
+                  ),
+                ),
+                if (many)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+                    child: AnimatedSize(
+                      duration: const Duration(milliseconds: 250),
+                      curve: Curves.easeOut,
+                      alignment: Alignment.topCenter,
+                      child: expanded ? panel : mini,
+                    ),
+                  ),
+                if (status != null) Padding(padding: const EdgeInsets.fromLTRB(24, 0, 24, 8), child: status),
+                Divider(height: 1, color: tokens.hairline),
+                Flexible(
+                  child: AnimatedOpacity(
+                    duration: const Duration(milliseconds: 200),
+                    opacity: pending ? 0.5 : 1,
+                    child: IgnorePointer(
+                      ignoring: pending,
+                      child: ListView(
+                        key: const ValueKey('choice-list'),
+                        shrinkWrap: true,
+                        padding: EdgeInsets.only(bottom: notice == null ? 8 : 96),
+                        children: [tiles],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (notice != null)
+              Positioned(left: 12, right: 12, bottom: 12, child: NoticeCard(notice: notice, onClose: () => pick.show(null))),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 떠 있는 알림(스낵바 꼴, 어두운 바탕). 되돌리기 단추는 두지 않는다(사용자 결정 2026-12-22): 바뀐 것은 그림·목록에 바로 보이고,
+/// 앞 경로는 목록에서 한 번에 다시 고를 수 있다.
+class NoticeCard extends StatelessWidget {
+  const NoticeCard({super.key, required this.notice, required this.onClose});
+
+  final RouteNotice notice;
+  final VoidCallback onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final text = Theme.of(context).textTheme;
+    final ink = scheme.onInverseSurface;
+    return Semantics(
+      liveRegion: true,
+      child: Material(
+        key: const ValueKey('choice-notice'),
+        color: scheme.inverseSurface,
+        elevation: 6,
+        borderRadius: BorderRadius.circular(10),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 10, 4, 10),
+          child: Row(
+            spacing: 4,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 2,
+                  children: [
+                    Text(notice.title, style: text.bodyMedium?.copyWith(color: ink, fontWeight: FontWeight.w600)),
+                    if (notice.detail != null) Text(notice.detail!, style: text.bodySmall?.copyWith(color: ink)),
+                  ],
+                ),
+              ),
+              IconButton(
+                key: const ValueKey('choice-notice-close'),
+                tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                onPressed: onClose,
+                icon: Icon(Icons.close, size: 18, color: ink),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

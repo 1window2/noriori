@@ -1,0 +1,145 @@
+import '../date/date_rules.dart';
+import '../date/date_span.dart';
+import '../date/period.dart';
+import 'network.dart';
+import 'route_marks.dart';
+import 'service_splitter.dart';
+
+// 찾기 결과의 역 줄(역 − 법적 노선)에 붙이는 운행 계통 배지 (1.1.0, 사용자 확정 2026-12-22).
+// - 그 역에 그날 서고, 그 역에서 그 법적 노선 위를 달리는 계통만 붙인다.
+// - 지금 노선 줄은 오늘, 지금 서지 않는(흐린) 노선 줄은 그 역에서 그 노선이 마지막으로 다닌 날의 계통이다. 역대 모든 계통은 붙이지
+//   않는다(줄이 부풀고 오래전 계통이 지금 것처럼 보임).
+// - 넓은 계통(노선 총칭)은 뺀다. 차례: 법적 노선과 이름이 같은 계통 → 그 노선 위에서 서는 역이 많은 계통 → 계통 ID.
+
+/// 역 [node](같은 역 묶음 포함)에서 법적 노선 [lineId]를 달리고 [day]에 그 역에 서는 운행 계통(차례대로).
+/// [day]가 null이면 지금 판이고 끝난 계통은 뺀다. [sameNamed]는 법적 노선과 이름이 같은 계통(계통 → 노선)이다.
+/// 검색 결과 줄마다 부르므로 그날의 「노선 → 노드 → 계통」 색인을 선로망·날마다 한 번 만들어 기억한다.
+List<String> stationServices(
+  Network network,
+  String node,
+  String lineId, {
+  required DateSpan? day,
+  RouteMarks? marks,
+  Map<String, String> sameNamed = const {},
+}) {
+  final index = _StationIndex.of(network, day);
+  final rows = marks ?? RouteMarks.empty;
+  final byNode = index.byLine[lineId];
+  if (byNode == null) return const [];
+  final ids = <String>{
+    for (final n in network.stationNodes(node)) ...?byNode[n],
+  };
+  final found = [
+    for (final id in ids)
+      if (!rows.wide(id)) (id: id, twin: sameNamed[id] == lineId, stops: index.stopsOnLine['$id\u0000$lineId'] ?? 0),
+  ];
+  found.sort((a, b) {
+    if (a.twin != b.twin) return a.twin ? -1 : 1;
+    if (a.stops != b.stops) return b.stops - a.stops;
+    return a.id.compareTo(b.id);
+  });
+  return [for (final s in found) s.id];
+}
+
+/// 그날 계통 정차 색인: 노선 → 그 노선 위에서 서는 노드 → 계통, 그리고 (계통, 노선)마다 그 노선 위에서 서는 역 수.
+final class _StationIndex {
+  _StationIndex(this.byLine, this.stopsOnLine);
+
+  static final _memo = Expando<Map<String, _StationIndex>>('station services index');
+
+  /// 기억하는 날 수(오늘과 흐린 줄의 마지막 날 몇 개).
+  static const _kept = 8;
+
+  final Map<String, Map<String, Set<String>>> byLine;
+  final Map<String, int> stopsOnLine;
+
+  static _StationIndex of(Network network, DateSpan? day) {
+    final kept = _memo[network] ??= {};
+    final key = day == null ? '' : '${day.lo}~${day.hi}';
+    final hit = kept.remove(key);
+    if (hit != null) return kept[key] = hit;
+    final built = _build(network, day);
+    if (kept.length >= _kept) kept.remove(kept.keys.first);
+    return kept[key] = built;
+  }
+
+  static _StationIndex _build(Network network, DateSpan? day) {
+    final splitter = ServiceSplitter(network);
+    String? lineOf(String route) => network.routes[route]?.lineId;
+    final byLine = <String, Map<String, Set<String>>>{};
+    final counts = <String, int>{};
+    for (final service in network.data.services) {
+      final edition = splitter.edition(service, day);
+      if (edition == null || (day == null && edition.period.ended)) continue;
+      final stops = splitter.stops(service, day, edition: edition);
+      for (var k = 0; k < stops.length; k++) {
+        final stop = stops[k];
+        if (!stop.halts) continue;
+        // 이 역으로 들어온 부분과 이 역에서 나가는 부분의 노선. 둘 중 하나가 그 노선이면 그 노선 위에서 선다
+        final lines = {lineOf(stop.route), if (k + 1 < stops.length) lineOf(stops[k + 1].route)}.nonNulls;
+        for (final line in lines) {
+          final nodes = byLine[line] ??= {};
+          (nodes[stop.node] ??= {}).add(service.id);
+          if (stop.onward case final onward?) (nodes[onward] ??= {}).add(service.id);
+          final count = '${service.id}\u0000$line';
+          counts[count] = (counts[count] ?? 0) + 1;
+        }
+      }
+    }
+    return _StationIndex(byLine, counts);
+  }
+}
+
+/// 역 [node]에서 법적 노선 [lineId]가 마지막으로 그 역에 선 날. 그 역 묶음의 그 노선 계통 정차 행과, 그 역에 닿는 그 노선 소속 칸
+/// 가운데 끝이 가장 늦은 것의 전날이다(끝이 범위면 확실한 쪽, 늦은 시작 `toLo`). 아직 다니면(끝이 열림) null이다.
+String? stationLineLastDay(Network network, String node, String lineId) {
+  String? latest;
+  var open = false;
+  void take(NetPeriod period) {
+    if (!period.ended) {
+      open = true;
+      return;
+    }
+    if (latest == null || period.toLo.compareTo(latest!) > 0) latest = period.toLo;
+  }
+
+  for (final n in network.stationNodes(node)) {
+    for (final route in network.routesAt(n)) {
+      if (network.routes[route]?.lineId != lineId) continue;
+      final stops = [for (final stop in network.stops(route)) if (stop.node == n && stop.isStop) stop];
+      if (stops.isEmpty) continue;
+      // 정차 행과 칸 소속 가운데 이른 쪽이 그 역에서 그 노선이 끝난 때다
+      String? stopEnd;
+      var stopOpen = false;
+      for (final stop in stops) {
+        if (!stop.period.ended) {
+          stopOpen = true;
+        } else if (stopEnd == null || stop.period.toLo.compareTo(stopEnd) > 0) {
+          stopEnd = stop.period.toLo;
+        }
+      }
+      String? edgeEnd;
+      var edgeOpen = false;
+      for (final hop in network.hops(route)) {
+        if (hop.a != n && hop.b != n) continue;
+        for (final attr in network.attrsOfEdge(hop.edge)) {
+          if (attr.lineId != lineId) continue;
+          if (!attr.period.ended) {
+            edgeOpen = true;
+          } else if (edgeEnd == null || attr.period.toLo.compareTo(edgeEnd) > 0) {
+            edgeEnd = attr.period.toLo;
+          }
+        }
+      }
+      final ends = [if (!stopOpen) stopEnd, if (!edgeOpen) edgeEnd].nonNulls.toList();
+      if (ends.isEmpty) {
+        if (stopOpen && (edgeOpen || edgeEnd == null)) open = true;
+        continue;
+      }
+      ends.sort();
+      take(NetPeriod.fromRow(fromLo: NetPeriod.minDate, fromHi: NetPeriod.minDate, toLo: ends.first, toHi: ends.first));
+    }
+  }
+  if (open || latest == null) return null;
+  return dayBefore(latest!);
+}
