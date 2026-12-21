@@ -1,0 +1,176 @@
+import 'dart:io';
+
+import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_store/noriori_store.dart';
+import 'package:test/test.dart';
+
+import 'support.dart';
+
+/// 실제 판으로 본 1.1.0 후보 표시 고정 사례: 新幹線 승격, 조합 경로 검증, 경로 그림, 구간 표시(v1.1.0-candidate-display.md·v1.1.0-service-display.md).
+void main() {
+  final master = File('../../build/master.sqlite');
+  final names = File('../../build/names.sqlite');
+  final skip = needsPack([master, names], '판이 없다');
+  const today = '2026-12-21';
+  final day = DateSpan.parse(today);
+
+  late UserDb db;
+  late PackReader reader;
+  late Network network;
+
+  setUpAll(() async {
+    if (skip != null) return;
+    db = UserDb(openDirect(File(':memory:')));
+    await db.customStatement("ATTACH 'file:${master.absolute.path}?mode=ro&immutable=1' AS master");
+    await db.customStatement("ATTACH 'file:${names.absolute.path}?mode=ro&immutable=1' AS names");
+    reader = PackReader(db);
+    network = Network(await NetworkReader(db).read());
+  });
+
+  tearDownAll(() async {
+    if (skip == null) await db.close();
+  });
+
+  JourneyChoices find(String from, String to) => planJourneyChoices(network, from, to, date: day, today: today);
+  List<String> lines(Journey journey) => [for (final leg in journey.legs) leg.lineId];
+  int shinkansenMeters(Journey journey) => [
+        for (final (i, leg) in journey.legs.indexed)
+          if (network.data.shinkansenLines.contains(leg.lineId))
+            for (final edge in journey.edges[i]) network.edges[edge]!.meters,
+      ].fold(0, (sum, m) => sum + m);
+
+  Future<List<BoundaryCall>> calls(Journey journey) async => [
+        for (var i = 0; i + 1 < journey.legs.length; i++)
+          judgeBoundaryEarly(network, journey.legs[i], journey.legs[i + 1],
+                  day: journey.day, dated: journey.dated, seam: journey.seamAt(i), via: journey.viaAt(i)) ??
+              judgeBoundary(network, journey.legs[i], journey.legs[i + 1],
+                  linksA: await reader.routeLinks(journey.legs[i].routeId),
+                  linksB: await reader.routeLinks(journey.legs[i + 1].routeId),
+                  day: journey.day,
+                  dated: journey.dated,
+                  seam: journey.seamAt(i)),
+      ];
+
+  // 넓은 계통 표식(service_color.wide)은 데이터 판이 채우므로 여기서는 셋을 가짜 행으로 둔다
+  final wide = RouteMarks(services: const [
+    RouteMark(owner: 's_chuo_east', wide: true),
+    RouteMark(owner: 's_chuo_west', wide: true),
+    RouteMark(owner: 's_joban', wide: true),
+  ]);
+
+  group('新幹線 승격 (문턱 100 km)', () {
+    test('東京→博多: 1번이 新幹線 줄기(東海道·山陽新幹線), 첫 후보는 2번', () {
+      final found = find('n_tokyo', 'n_hakata');
+      expect(found.promoted, isTrue);
+      final preferred = found.preferred!;
+      expect(shinkansenMeters(preferred) * 2, greaterThanOrEqualTo(preferred.meters));
+      expect({...lines(preferred)}, containsAll(['l_tokaido_shinkansen', 'l_sanyo_shinkansen']));
+      expect(found.all[1].slot, ChoiceSlot.first);
+      final picked = planJourneyDefault(network, 'n_tokyo', 'n_hakata', date: day, today: today);
+      expect(picked.promoted, isTrue);
+      expect((picked.preferred as Journey).pathKey, preferred.pathKey, reason: '화면 isolate의 기본 후보 = 목록 1번');
+    });
+
+    test('新宿→東京·東京→大宮(도심·100 km 미만)은 그대로', () {
+      for (final (from, to) in [('n_shinjuku', 'n_tokyo'), ('n_tokyo', 'n_omiya'), ('n_hakata', 'n_kokura')]) {
+        final found = find(from, to);
+        expect(found.promoted, isFalse, reason: '$from→$to');
+        expect(found.preferred!.pathKey, (found.first as Journey).pathKey);
+        expect(planJourneyDefault(network, from, to, date: day, today: today).trunk, isNull);
+      }
+      expect(lines(find('n_shinjuku', 'n_tokyo').preferred!), ['l_marunouchi_line']);
+    });
+  }, skip: skip);
+
+  group('조합 경로·경로 그림', () {
+    test('그림의 조합은 엔진이 검증하고, 통과하면 그 칸 열 그대로다. 노드 침범 없음', () {
+      var combos = 0;
+      var passed = 0;
+      for (final (from, to) in [('n_yokohama', 'n_omiya'), ('n_shinjuku', 'n_tokyo'), ('n_tokyo', 'n_hakata'), ('n_shibuya', 'n_ueno')]) {
+        final found = find(from, to);
+        final journeys = [for (final choice in found.all) choice.journey];
+        final first = found.first as Journey;
+        final tree = buildRouteTree(network, journeys, from: from, to: to, day: first.day);
+        expect(tree.intrusions, isEmpty, reason: '$from→$to');
+        expect(tree.paths.length, journeys.length);
+        for (var c = 0; c < journeys.length; c++) {
+          // 후보 자신의 칸 열은 늘 검증을 통과한다
+          final again = planJourneyCombo(network, from, to, journeySteps(journeys[c]), first: first, date: day);
+          expect(again?.pathKey, journeys[c].pathKey, reason: '$from→$to 후보 ${c + 1}');
+          for (final branch in tree.branches) {
+            final tap = tree.tap(c, branch.id);
+            if (tap is! RouteTapCombo) continue;
+            combos++;
+            expect(tap.branches, contains(branch.id));
+            expect(tree.paths[tap.fallback], contains(branch.id));
+            final made = planJourneyCombo(network, from, to, tap.steps, first: first, date: day);
+            if (made == null) continue;
+            passed++;
+            expect(journeySteps(made), tap.steps);
+          }
+        }
+      }
+      expect(combos, greaterThan(0));
+      expect(passed, greaterThan(0));
+    });
+
+    test('이어지지 않는 칸 열은 실패한다', () {
+      final found = find('n_yokohama', 'n_omiya');
+      final first = found.first as Journey;
+      final steps = journeySteps(first);
+      expect(planJourneyCombo(network, 'n_yokohama', 'n_omiya', steps.reversed.toList(), first: first, date: day), isNull);
+      expect(planJourneyCombo(network, 'n_yokohama', 'n_omiya', steps.sublist(1), first: first, date: day), isNull);
+    });
+  }, skip: skip);
+
+  group('구간 표시 legMarks', () {
+    test('新宿→東京 山手→中央→東北 후보는 中央快速線 하나(토글과 무관)', () async {
+      final found = find('n_shinjuku', 'n_tokyo');
+      final journey = found.all
+          .map((choice) => choice.journey)
+          .firstWhere((j) => lines(j).join(',') == 'l_yamanote_line,l_chuo_main_line,l_tohoku_main_line');
+      final judged = await calls(journey);
+      final shown = legMarks(network, journey, judged, marks: wide);
+      expect([for (final m in shown) m.serviceId], everyElement('s_chuo_rapid'));
+      expect({for (final m in shown) m.run}.length, 1);
+      final down = legMarks(network, journey, judged, alighted: List.filled(judged.length, true), marks: wide);
+      expect([for (final m in down) m.serviceId], everyElement('s_chuo_rapid'));
+    });
+
+    test('東北新幹線 福島→仙台는 秋田新幹線으로 불리지 않고 고를 거리로 남는다', () {
+      final journey = find('n_fukushima_ou_main', 'n_sendai_senseki')
+          .all
+          .map((choice) => choice.journey)
+          .firstWhere((j) => lines(j).join(',') == 'l_tohoku_shinkansen');
+      final shown = legMarks(network, journey, const [], marks: wide).single;
+      expect(shown.serviceId, isNot('s_akita_shinkansen'));
+      expect(shown.source, LegMarkSource.legal);
+      expect(shown.options, contains('s_akita_shinkansen'));
+    });
+
+    test('東京→上野 東北本線: 계통이 겹쳐 법적 노선, 고르면 이웃 묶기 범위가 나온다', () async {
+      final journey = find('n_tokyo', 'n_ueno').all.map((choice) => choice.journey).firstWhere((j) => lines(j).join(',') == 'l_tohoku_main_line');
+      final shown = legMarks(network, journey, const [], marks: wide).single;
+      expect(shown.source, LegMarkSource.legal);
+      // 고리 계통(services.json `closed`)도 덮음에 든다: 山手線
+      expect(shown.options, containsAll(['s_keihin_tohoku', 's_yamanote_loop', 's_ueno_tokyo', 's_utsunomiya', 's_takasaki']));
+      final options = serviceOptions(network, journey, const [], leg: 0, alighted: const [], marks: wide);
+      expect({for (final o in options) o.serviceId}, shown.options.toSet());
+      final picked = pickLegService(network, journey, const [], leg: 0, serviceId: 's_keihin_tohoku', alighted: const []);
+      expect(legMarks(network, journey, const [], picks: picked.picks, marks: wide).single.serviceId, 's_keihin_tohoku');
+    });
+
+    test('고리 계통: 大阪環状線 구간(大阪→京橋, 天王寺 넘어 鶴橋→大阪)을 大阪環状線 계통이 덮는다', () {
+      for (final (from, to) in [('n_osaka', 'n_kyobashi'), ('n_tsuruhashi', 'n_osaka')]) {
+        final journey = find(from, to)
+            .all
+            .map((choice) => choice.journey)
+            .firstWhere((j) => j.legs.every((leg) => leg.lineId == 'l_osaka_loop_line'), orElse: () => throw StateError('$from→$to'));
+        final shown = legMarks(network, journey, const [], marks: wide);
+        expect([for (final m in shown) ...m.options], contains('s_osaka_loop'), reason: '$from→$to');
+        expect({for (final o in serviceOptions(network, journey, const [], leg: 0, alighted: const [], marks: wide)) o.serviceId},
+            contains('s_osaka_loop'));
+      }
+    });
+  }, skip: skip);
+}

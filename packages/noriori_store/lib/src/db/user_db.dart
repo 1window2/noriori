@@ -12,7 +12,8 @@ part 'user_db.g.dart';
 /// 세션을 연 뒤 옛 기록 채움(`planJourneyFill`)이 다시 묶는다.
 /// 5(2026-12-21): 해석 캐시에 화면 노선 칸(`ride_leg_cache.shown_line_id`)을 더했다. 원본 표는 그대로이고, 올릴 때
 /// 캐시 표를 새 꼴로 다시 만든다. 이미 4를 깐 기기도 새 칸을 받으려면 버전이 올라야 한다.
-const userSchemaVersion = 5;
+/// 6(2026-12-22, 1.1.0): 기록 구간에 표시용 운행 계통 칸(`ride_leg.shown_service_id`)을 더했다. 옛 구간은 NULL(고르지 않음)이다.
+const userSchemaVersion = 6;
 
 /// 한 버전을 올리는 단계. 원본 테이블만 다룬다. 캐시는 마이그레이션하지 않고 다시 만든다.
 ///
@@ -21,7 +22,18 @@ const userSchemaVersion = 5;
 typedef SchemaStep = Future<void> Function(UserDb db, Migrator migrator);
 
 /// `from`에서 `from + 1`로 올리는 단계들.
-const Map<int, SchemaStep> schemaSteps = {1: _declareForeignKeys, 2: _addVisitTone, 3: _addJourney, 4: _cacheShownLine};
+const Map<int, SchemaStep> schemaSteps = {
+  1: _declareForeignKeys,
+  2: _addVisitTone,
+  3: _addJourney,
+  4: _cacheShownLine,
+  5: _addShownService,
+};
+
+/// 5 → 6. 기록 구간에 표시용 운행 계통 칸을 더한다. 있는 행은 NULL(고르지 않음)로 남는다.
+/// 열 정의를 새로 만든 DB(드리프트)와 같은 글자로 적어 올린 DB와 새 DB의 표 꼴이 같다.
+Future<void> _addShownService(UserDb db, Migrator migrator) =>
+    db.customStatement('ALTER TABLE "ride_leg" ADD COLUMN "shown_service_id" TEXT NULL');
 
 /// 4 → 5. 원본 표는 바꾸지 않는다. 캐시 표는 올린 뒤 늘 다시 만들어 화면 노선 칸을 받는다.
 Future<void> _cacheShownLine(UserDb db, Migrator migrator) async {}

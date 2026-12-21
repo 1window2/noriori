@@ -196,6 +196,12 @@ void main() {
     expect(off.deletedAt, 500);
   });
 
+  test('표시용 계통은 같은 계통 조각에 그대로 남는다 (1.1.0 사용자 스키마 6)', () {
+    final picked = leg(0, 'rl', 'l', 'a', 'd').withShownService('s_x');
+    final done = cut(network, ride([picked], date: '2020-01-02'), {3, 2}) as CutDone;
+    expect([for (final r in done.after) r.legs.single.shownServiceId], ['s_x', 's_x', 's_x']);
+  });
+
   test('경로 외 열은 전부 복사하고 잘린 끝만 통과가 된다', () {
     final done = cut(network, ride([leg(0, 'rl', 'l', 'a', 'd')], date: '2020-01-02'), {2, 3}) as CutDone;
     final [front, off, back] = done.after;

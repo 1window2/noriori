@@ -292,6 +292,10 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | `prefScores` | 탄 단위 → 도도부현별 완주율. 경계 구간은 `edge_pref`로 나눔 | §8.0 |
 | `percentLabel`, `kmLabel`, `countLabel`, `dateLabel` | 값 → 화면 글자. 표기 규칙은 한 곳에만 | §8.0 |
 | `findJourney` | 출발, 도착, 날짜 → 여러 노선 경로 | §6 |
+| `planJourneyDefault`, `planJourneyChoices` (`journey_choices.dart`) | 출발, 도착, 날짜 → 기본 후보(첫 후보가 100 km 이상이고 新幹線 줄기가 추정 시간 40%·30분 넘게 빠르면 줄기를 1번으로 올림)·후보 목록 | §6 |
+| `verifyJourneyCombo` (`journey_choices.dart`) | 경로 그림에서 이은 칸 열 → 검증한 경로 또는 실패 사유(`ComboFailure`). 저장 해석으로 다시 펼친 칸이 같아야 통과 | §6, 구현 설계 `v1.1.0-display-impl.md` §1 |
+| `buildRouteTree` (`route_tree.dart`) | 후보 경로들 → 경로 그림(갈래·노드·레인·조합, 누름 → 해제·후보·조합, 대체 후보, 함께 바뀐 구간). 배치는 노드 침범 최소가 1순위 | §6, 구현 설계 §2 |
+| `legMarks`, `serviceOptions`, `pickLegService` (`leg_marks.dart`) | 경로, 경계 판정, 고른 계통, 식별 색·기호(`RouteMarks`) → 구간마다 보이는 이름(고른 계통 > 직통 줄 전체를 덮는 넓지 않은 계통 하나 > 법적 노선)·색·기호, 고를 계통과 이웃 묶기 | §6 |
 | `yearlyStats`, `dailyActivity`, `closedRides`, `remainingSections` | 탄 기록 → 연도별, 활동, 폐선 컬렉션, 남은 구간 | §6 |
 | `networkNews` | 판 → 노선·역 신설과 폐지 소식 | §6 |
 | `parseNoritsubushiCsv`, `CsvMatcher`, `planImport`, `importedRide`, `CsvExporter` | 노리츠부시 CSV 읽기, 맞추기, 계획, 기록 만들기, 내보내기 | §10 |
@@ -410,7 +414,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | 백업 형식 | 최상위에 `kind`(`noriori-backup`), `format`, `user_version`, `edition`, `app_build`, `exported_at`, `tables`. `format`은 2입니다(2026-12-03): 삭제 표시 행은 내용이 비어 있을 수 있고(기록은 구간 0개), 살아 있는 기록에 구간이 없으면 거부합니다. 형식 1 파일도 읽습니다. 파일은 이름이 아니라 이 머리말로 알아봅니다. 파일의 `user_version`이 앱보다 높으면 복원을 거부하고 앱 갱신을 안내. 더 낮으면 앱의 마이그레이션 순서대로 올려서 병합. 첫 공개 뒤에는 나간 파일을 고칠 수 없으므로 이 머리말은 고정 |
 | 변경 판단 | 폴더에 같은 내용(행 순서 무시)의 파일이 있으면 쓰지 않고 실패로 치지 않음. 시각은 그 파일의 값을 씀. 빈 DB는 쓰지 않음: 재설치 직후일 수 있고 복원을 묻는 것이 먼저임 |
 | 안내 | 지도 홈 안내의 우선순위는 병합 필요 > 실패 > 권한 소실 > 읽지 못한 파일 > 오래됨 > 폴더 없음. 바뀐 기록이 7일 넘게 백업되지 않으면 오래됨. 바뀐 것이 없으면 시간이 지나도 알리지 않음 (`backupNotice`) |
-| 옛 파일 | 표 단위 `backupSteps`로 앱 버전까지 올린 뒤 병합. 단계가 없으면 읽지 못한 파일. 스키마를 올릴 때 마이그레이션(`schemaSteps`)과 한 쌍으로 추가함. 1 → 2(2026-12-04)는 쓰지 않던 `photo` 표를 뗌. 2 → 3(2026-12-19)은 표 꼴이 그대로이고 옛 방문의 `tone`은 없음(null, 역 전체 방문)으로 읽음. 3 → 4(2026-12-21)는 기록마다 `journey_id`·`journey_seq`를 null로 넣고, 병합 뒤 채움이 묶음을 다시 찾음. 4 → 5(2026-12-21)는 백업 꼴이 그대로임(바뀐 칸은 해석 캐시뿐). 격리 사본에서 살릴 때도 같은 단계를 거침 |
+| 옛 파일 | 표 단위 `backupSteps`로 앱 버전까지 올린 뒤 병합. 단계가 없으면 읽지 못한 파일. 스키마를 올릴 때 마이그레이션(`schemaSteps`)과 한 쌍으로 추가함. 1 → 2(2026-12-04)는 쓰지 않던 `photo` 표를 뗌. 2 → 3(2026-12-19)은 표 꼴이 그대로이고 옛 방문의 `tone`은 없음(null, 역 전체 방문)으로 읽음. 3 → 4(2026-12-21)는 기록마다 `journey_id`·`journey_seq`를 null로 넣고, 병합 뒤 채움이 묶음을 다시 찾음. 4 → 5(2026-12-21)는 백업 꼴이 그대로임(바뀐 칸은 해석 캐시뿐). 5 → 6(2026-12-22)은 구간마다 `shown_service_id`를 null로 넣음(고른 계통 없음, 법적 노선 표시). 격리 사본에서 살릴 때도 같은 단계를 거침 |
 | 처음 보는 기기 | 들어올 기록을 만든 기기 가운데 이 기기가 처음 보는 기기(이 기기의 ID도, 지금 기록에 남은 ID도 아님)가 있으면 미리보기 창과 결과 안내에 한 줄로 알림(`unseenDeviceIds`). 남에게 받은 파일일 수 있음. 한 번 합친 기기는 그 뒤로 아는 기기. 재설치 뒤 자기 백업도 옛 설치의 ID라 처음 보는 기기임(기기 ID는 복원으로 옮기지 않음). 이 기기의 격리 사본에서 살린 기록과 되돌리기는 보지 않음. 묻는 조건(바뀜·삭제가 있을 때)은 그대로 |
 | 내보낸 백업의 내용 | 설정 > 데이터의 내보내기 아래에 백업 파일에 든 것(메모, 삭제한 기록, 가져온 CSV 원문, 기기 식별자)을 적어 둠. 공유용으로 빼는 것은 정하지 않음 |
 | 복원 전용 화면 | 격리를 둔 채 빈 `user.sqlite`와 팩으로 세션을 열어 병합함. 탭이 없음. 화면을 닫으면 격리 파일을 `quarantine/closed/`로 옮기고 닫은 시각을 표식 파일에 적음(파일 시각은 OS 복원에서 바뀌므로 믿지 않음). 닫은 뒤 180일에 지움. 닫기 전에 죽으면 복원한 행을 지키고 다시 이 화면. 같은 시각에 다시 격리해도 먼저 격리한 파일을 덮어쓰지 않음 |
@@ -428,7 +432,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 이 표가 기준입니다. 사용자 기록의 ID는 UUIDv7, 가져온 행은 UUIDv5입니다. 공통 컬럼은 `id`, `created_at`, `updated_at`, `deleted_at`, `device_id`이고, `ride_leg`는 ride에 묶이며 `setting`은 자연키입니다. 시각은 UTC 밀리초입니다.
 
-스키마 버전(`user_version`)은 5입니다(2026-12-21). 1 → 2(2026-12-04)에서 외래 키 2개를 선언하고 쓰지 않던 `photo` 표를 뺐고, 2 → 3(2026-12-19)에서 방문에 갈래 칸 `visit.tone`(`jr`·`other`, NULL은 역 전체 방문)을, 3 → 4에서 기록에 한 번에 기록 묶음 칸 `ride.journey_id`·`journey_seq`를 더했습니다(`ALTER TABLE … ADD COLUMN`, 있는 행은 NULL. 옛 기록은 세션을 연 뒤 채움이 다시 묶음, DESIGN §6.1). 4 → 5에서 해석 캐시 `ride_leg_cache`에 그날 화면 노선 `shown_line_id`(저장 노선과 다를 때만)를 더했습니다. 원본 표는 그대로이고(이관 단계는 빔) 버전이 오를 때 캐시 표를 새 꼴로 다시 만들어 다음 해석이 채웁니다. 이관 단계(`schemaSteps`)는 그 버전의 표 꼴을 SQL로 못 박아 적고, 백업 올림 단계(`backupSteps`)와 한 쌍으로 넣습니다.
+스키마 버전(`user_version`)은 6입니다(2026-12-22). 1 → 2(2026-12-04)에서 외래 키 2개를 선언하고 쓰지 않던 `photo` 표를 뺐고, 2 → 3(2026-12-19)에서 방문에 갈래 칸 `visit.tone`(`jr`·`other`, NULL은 역 전체 방문)을, 3 → 4에서 기록에 한 번에 기록 묶음 칸 `ride.journey_id`·`journey_seq`를 더했습니다(`ALTER TABLE … ADD COLUMN`, 있는 행은 NULL. 옛 기록은 세션을 연 뒤 채움이 다시 묶음, DESIGN §6.1). 4 → 5에서 해석 캐시 `ride_leg_cache`에 그날 화면 노선 `shown_line_id`(저장 노선과 다를 때만)를 더했습니다. 원본 표는 그대로이고(이관 단계는 빔) 버전이 오를 때 캐시 표를 새 꼴로 다시 만들어 다음 해석이 채웁니다. 5 → 6에서 구간에 표시용 계통 칸 `ride_leg.shown_service_id`를 더했습니다(`ALTER TABLE … ADD COLUMN`, 있는 행은 NULL = 고른 계통 없음). 이관 단계(`schemaSteps`)는 그 버전의 표 꼴을 SQL로 못 박아 적고, 백업 올림 단계(`backupSteps`)와 한 쌍으로 넣습니다.
 
 외래 키는 2개입니다: `ride_leg.ride_id → ride.id`(ON DELETE CASCADE), `ride.trip_id → trip.id`(ON DELETE SET NULL). SQLite는 선언만으로는 지키지 않으므로 연결마다 `PRAGMA foreign_keys = ON`을 켭니다(`configureConnection`과 `beforeOpen`). 쓰는 차례는 여정 → 기록 → 구간이고(`RecordStore`가 한 변경 안에서 여정을 앞에 둠), 지우는 차례는 그 거꾸로입니다. 없는 여정을 가리키는 기록(보존 기간이 지나 지운 여정의 기록이 옛 백업에서 올 때)은 묶음을 풀어 씁니다. 여정을 지울 때 외래 키가 하는 일과 같고 `updated_at`은 건드리지 않습니다. 이관하는 동안에는 검사를 끄고(표를 다시 만들 때 딸린 행이 지워지지 않게), 끝에 `PRAGMA foreign_key_check`로 어긋난 행이 없는지 본 뒤 커밋합니다.
 
@@ -440,7 +444,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 |---|---|
 | `trip` | title, note |
 | `ride` | trip_id?(→ `trip.id`, 지우면 NULL), date_input(입력 원문, 모르면 NULL), times?, train_name?, car_no?, note, service_id?(표시용), transfer_nodes[], from_alighted, to_alighted, dataset_version, import_source?, import_raw?, journey_id?(한 번에 기록 묶음, 첫 기록의 ID), journey_seq?(묶음 안 차례) |
-| `ride_leg` | ride_id(→ `ride.id`, 지우면 함께 지움), seq, line_id, route_id, from_node, to_node, direction?, resolve_as_of?, resolve_unknown, line_label, from_label, to_label |
+| `ride_leg` | ride_id(→ `ride.id`, 지우면 함께 지움), seq, line_id, route_id, from_node, to_node, direction?, resolve_as_of?, resolve_unknown, line_label, from_label, to_label, shown_service_id?(사용자가 고른 표시용 운행 계통, 스키마 6. 해석·완주율·거리에는 쓰지 않음) |
 | `visit` | node_id, node_label, node_explicit, date_input, note, tone? — tone은 환승역의 한 갈래만 가 본 방문(`jr`·`other`, DESIGN §5.3), NULL이면 역 전체 |
 | `setting` | key, value |
 | `change_report` | 판 사이 변경 내역. 다시 만들 수 없으므로 원본 쪽에 둠 |
@@ -539,7 +543,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 
 **끝낸 것**
 - 팩 스키마 2 (2026-11-02): 거리 정수화(`edge_km.m`, `denominator_unit.m`), 분모 기간(`date_lo`, `date_hi`), 정수 키(`edge.n`, `denominator_unit.n`, `station_group.n`), 인덱스(도도부현별 분모 2,164ms → 4.4ms), 검색 색인(`search`), 타일 필드(선로 `n`, `closed`, `fy`, `ty`, 역은 묶음 단위 `station` 레이어에 `g`, `hub`, `closed`, `fy`, `ty`, `node`, `ja`, `ko`, `en`).
-- 지금 팩 스키마는 5입니다(12회차에 redirect 표 `id_redirect`를 더함. 4는 10회차, 2026-12-04). 선언은 `tools/schema.py` 한 곳(`PACK_SCHEMA`)이고 앱 쪽 값은 거기서 만든 `packages/noriori_store/lib/src/pack/pack_contract.g.dart`의 `packSchemaVersion`입니다(`python3 -I tools/schema.py --check`가 대조). 1.0.0 전에는 옛 스키마를 읽는 길을 두지 않고 앱과 팩을 함께 바꿉니다.
+- 지금 팩 스키마는 6입니다(1.1.0에 경로 표시의 식별 색 표 `line_color`·`service_color`를 더함: 기간 6열 + 구간 열 `route_id`·`from_node`·`to_node`(NULL이면 전체) + `hex`·`code`·`shape`(+ 계통 `wide`), 근거 `src`는 배포 제외. 앱은 `PackReader.routeMarks()`로 한 번 읽어 `RouteMarks`(core)로 그날·칸 단위로 고름. 그 뒤 색·기호·꼴 보충은 같은 스키마의 데이터 판만으로 나감. 5는 12회차 redirect 표 `id_redirect`, 4는 10회차, 2026-12-04). 선언은 `tools/schema.py` 한 곳(`PACK_SCHEMA`)이고 앱 쪽 값은 거기서 만든 `packages/noriori_store/lib/src/pack/pack_contract.g.dart`의 `packSchemaVersion`입니다(`python3 -I tools/schema.py --check`가 대조). 1.0.0 전에는 옛 스키마를 읽는 길을 두지 않고 앱과 팩을 함께 바꿉니다.
 - 스키마 4의 기간: 기간이 있는 표는 모두 `valid_from`·`valid_to`(EDTF 원문)와 `valid_from_lo`·`valid_from_hi`·`valid_to_lo`·`valid_to_hi`(빈 값 없음. 시작 모름은 `0000-01-01`, 영업 중은 `9999-12-31`)를 가집니다. 앱은 4칸을 `NetPeriod.fromRow`로만 읽고 판정은 `date/period.dart`의 함수로 합니다. 기간 표를 읽는 차례는 `ORDER BY valid_from_lo, valid_to_hi, rowid`입니다. `edge_attr`·`edge_life`·`denominator_unit`만 팩에 든 차례(`rowid`)로 읽습니다: 전체 목록의 차례가 노선을 따라가는 차례로 쓰이기 때문이고, 한 칸의 행들은 `Network`가 기간 순으로 다시 세웁니다(`sortByPeriod`).
 - 팩 계약: 팩은 자기가 가진 표·열을 `pack_contract`(표, 열, 타입, 필수)에, 판·기준 시점(`as_of`)·기록 하한(`floor_date`)·스키마 판·최소 앱 빌드를 `pack_meta`에 적습니다. 앱은 팩을 붙인 직후 한 번 검사하고(`checkPackContract`) 그 뒤로는 표나 열이 있는지 묻지 않고 읽습니다(탐침 0곳, `pack_contract_test.dart`가 지킴). 어긋난 팩은 「없는 자료」가 아니라 `PackUnavailable`입니다. 시험용 빈 팩은 같은 선언으로 만듭니다(`emptyPack()`, `packMasterDdl`·`packNamesDdl`).
 - 기준 시점과 기록 하한은 팩에서 읽습니다(`PackMeta` → `NetworkData.asOf`·`floorDate`). Dart 상수 `defaultFloorDate`는 손으로 만든 시험용 선로망의 기본값입니다(`check_boundaries.py`가 쓰는 곳을 지킴). `master.node`를 직접 읽는 곳은 내보내기 이름(`pack_export_names.dart`) 한 곳이고 나머지는 보기 `node_public`입니다.

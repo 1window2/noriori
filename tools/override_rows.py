@@ -109,6 +109,8 @@ ROWS={
  'n05_fix.json':lambda d:(('lines/'+k,v,ev(v)) for k,v in d['lines'].items()),
  'split_period.json':lambda d:((x['a']+'|'+x['b'],x,ev(x)) for x in d),
  'services.json':lambda d:((s['id']+'/'+str(e.get('from')),e,ev(e)) for s in d for e in s['editions']),
+ # 식별 색 행: 근거는 값 있는 칸의 *_src(color_src·code_src·shape_src). 칸별 근거 검사는 tools/colors.py(컴파일·감사 K251)
+ 'line_color.json':lambda d:(('|'.join(str(x.get(k) or '') for k in ('line','route','from','to','valid_from')),x,' '.join(x[k] for k in ('color_src','code_src','shape_src') if x.get(k)) or None) for x in d['rows']),
  'renames_n05.json':lambda d:((n+'|'+r[0],r,str(r[3]) if len(r)>3 and str(r[3]).startswith('E') else None) for n,v in d.items() if not n.startswith('_') for r in v),
 }
 # 그 밖의 (가): 행이 사전·목록 꼴이고 근거 칸이 다 차 있는 파일. 일반 규칙(사전 행은 근거 칸, 목록 행은 근거 글)으로 본다
@@ -131,7 +133,7 @@ def _r_generic(d):
         elif isinstance(x,list):
             s=json.dumps(x,ensure_ascii=False);yield k,x,s if re.search(r'http|wikipedia|위키|官報|근거|결정|확인|조사|N05|NDL|공식|rev\d|oldid|회차|사용자|\d{4}-\d\d-\d\d\)',s) else None
         else:yield k,x,None
-GEN=('bus_through.json','closed_geometry.json','edge_insert.json','en_jawiki.json','en_prefix_split.json','freight_hidden.json','geometry_exceptions.json','hub_join.json','hub_not.json','hub_official.json','hub_split.json','junction_side.json','kana_evidence.json','kana_fix.json','km_confirmed.json','km_era_period.json','km_fix.json','line_gauge.json','line_history.json','map_join.json','moved.json','node_identity.json','node_split.json','noritsubushi_map.json','official_lines.json','old_hand.json','old_history.json','old_names_kana.json','one_way.json','osm_manual.json','parallel_runs.json','seasons.json','service_aliases.json','stop_direction.json','stop_status.json','stop_suspended.json','tram_systems.json','wiki_insert_moves.json','wiki_insert_reviewed.json','wiki_insert_stations.json')
+GEN=('badge_policy.json','bus_through.json','closed_geometry.json','edge_insert.json','en_jawiki.json','en_prefix_split.json','freight_hidden.json','geometry_exceptions.json','hub_join.json','hub_not.json','hub_official.json','hub_split.json','junction_side.json','kana_evidence.json','kana_fix.json','km_confirmed.json','km_era_period.json','km_fix.json','line_gauge.json','line_history.json','map_join.json','moved.json','node_identity.json','node_split.json','noritsubushi_map.json','official_lines.json','old_hand.json','old_history.json','old_names_kana.json','one_way.json','osm_manual.json','parallel_runs.json','seasons.json','service_aliases.json','stop_direction.json','stop_status.json','stop_suspended.json','tram_systems.json','wiki_insert_moves.json','wiki_insert_reviewed.json','wiki_insert_stations.json')
 # (나) 규칙·추정·번역 표, (다) 설정·열쇠
 NA=('kana_est.json','lines_ja.json','lines_en.json','lines_ko.json','operators_ko.json','names_ko.json','line_fix.json','kanji_readings.json','wikidata_labels.json')
 DA=('as_of.json','edge_keys.json')

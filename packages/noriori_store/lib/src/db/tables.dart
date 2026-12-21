@@ -71,6 +71,9 @@ class RideLegTable extends Table {
   TextColumn get fromLabel => text()();
   TextColumn get toLabel => text()();
 
+  /// 표시용 운행 계통(사용자가 겹치는 구간에서 고른 계통, 스키마 6). 해석·집계는 보지 않는다. 고르지 않았으면 NULL이다.
+  TextColumn get shownServiceId => text().nullable()();
+
   @override
   Set<Column<Object>> get primaryKey => {rideId, seq};
 }

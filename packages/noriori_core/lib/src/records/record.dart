@@ -113,6 +113,7 @@ final class RideLeg {
     this.direction,
     this.resolveAsOf,
     this.resolveUnknown = false,
+    this.shownServiceId,
   });
 
   final int seq;
@@ -131,6 +132,26 @@ final class RideLeg {
   final String fromLabel;
   final String toLabel;
 
+  /// 표시용 운행 계통(사용자가 겹치는 구간에서 고른 계통, 스키마 6). 보이는 이름·색만 바꾸고 해석·진행률·통계는 [lineId] 구간
+  /// 그대로다. 판이 바뀌어 그 계통이 구간을 덮지 않으면 표시에서 무시한다 (v1.1.0-candidate-display.md §6.3).
+  final String? shownServiceId;
+
+  /// 표시용 운행 계통만 바꾼 사본.
+  RideLeg withShownService(String? serviceId) => RideLeg(
+        seq: seq,
+        lineId: lineId,
+        routeId: routeId,
+        fromNode: fromNode,
+        toNode: toNode,
+        direction: direction,
+        resolveAsOf: resolveAsOf,
+        resolveUnknown: resolveUnknown,
+        lineLabel: lineLabel,
+        fromLabel: fromLabel,
+        toLabel: toLabel,
+        shownServiceId: serviceId,
+      );
+
   /// 표시 이름만 바꾼 사본. 기록 수정이 고친 탑승일의 이름으로 다시 적는다.
   RideLeg labeled({required String lineLabel, required String fromLabel, required String toLabel}) => RideLeg(
         seq: seq,
@@ -144,6 +165,7 @@ final class RideLeg {
         lineLabel: lineLabel,
         fromLabel: fromLabel,
         toLabel: toLabel,
+        shownServiceId: shownServiceId,
       );
 
   /// 경로 답만 바꾼 사본.
@@ -159,6 +181,7 @@ final class RideLeg {
         lineLabel: lineLabel,
         fromLabel: fromLabel,
         toLabel: toLabel,
+        shownServiceId: shownServiceId,
       );
 }
 

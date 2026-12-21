@@ -282,6 +282,7 @@ final class NetworkData {
     this.operators = const [],
     this.lineOrder = const [],
     this.shinkansenLines = const {},
+    this.lineTypes = const {},
     this.edgePrefs = const [],
     this.eraMeters = const {},
     this.oneWays = const [],
@@ -327,6 +328,10 @@ final class NetworkData {
 
   /// 신칸센 노선 ID 집합 (`master.line.rule_class = 'shinkansen'`). 단독 보기 저배율 주요역 가중치(신칸센 3점·일반 1점)에 쓴다.
   final Set<String> shinkansenLines;
+
+  /// 노선 종별(`master.line.type`: rail·subway·tram 등). 기본 후보 고르기의 추정 시간이 쓴다(v1.1.0-service-display.md §1.3).
+  /// 손으로 만든 선로망은 비어 있고 그때는 재래선으로 본다.
+  final Map<String, String> lineTypes;
   final List<NetEdgePref> edgePrefs;
 
   /// 3섹 전환 때 営業キロ를 다시 정한 구간의 국철·JR 시대 길이. 키는 `노선\u0000edge` (DESIGN §2.8 E)

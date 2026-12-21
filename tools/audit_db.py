@@ -3802,6 +3802,40 @@ for r_ in m.execute('select route_id,node_id,kind,valid_from,valid_to from route
     for x_,y_ in g_:
         if y_>FLOOR and x_<y_:rows.append((r_[0],r_[1],r_[2],r_[3],r_[4],x_,y_))
 put('K242 정차 기간 안에 그 노드에 닿는 선로가 모두 없는 폐지 공백이 1950 뒤까지 남음(정차 기간을 폐지일·재개일로 나눌 것)',rows,30)
+# K251 경로 표시의 식별 색·노선 기호 (팩 스키마 6, docs/research/v1.1.0-route-display-design.md §5.4·§7.1·§8.1). 색은 대문자 RRGGBB, 같은 대상·구간의 행끼리 기간이 겹치지 않음,
+# 행마다 근거 글, 꼴은 어휘 안, 노선 기호 꼴을 막은 운영사(badge_policy.json)의 노선과 그 노선을 지나는 계통 행에는 꼴이 없음.
+# 보정 행(line_color.json 행, services.json 계통 행과 marks)의 값 있는 칸마다 근거(*_src)가 있음 (tools/colors.py, 컴파일도 같은 규칙으로 멈춘다)
+import colors as _c251
+_rl251={r_[0]:r_[1] for r_ in m.execute('select id,line_id from route')}
+_sv251=collections.defaultdict(set)
+for r_ in m.execute('select service_id,route_id from service_part'):_sv251[r_[0]].add(_rl251.get(r_[1]))
+_op251=collections.defaultdict(list)
+for r_ in m.execute('select line_id,operator_id,valid_from_lo,valid_to_hi from edge_attr where operator_id is not null'):_op251[r_[0]].append((r_[1],r_[2],r_[3]))
+_no251={x_['operator'] for x_ in OVR('badge_policy.json')['rows'] if x_.get('allow_shape') is False}
+rows=[];rows_p=[];rows_s=[];rows_b=[]
+for t_,o_ in (('line_color','line_id'),('service_color','service_id')):
+    by_=collections.defaultdict(list)
+    for r_ in m.execute(f'select {o_},route_id,from_node,to_node,valid_from_lo,valid_to_hi,hex,shape,src from {t_}'):
+        if (r_[6] is not None or t_=='line_color') and not _c251.HEX6.fullmatch(r_[6] or ''):rows.append((r_[0],t_,r_[6]))
+        if not (r_[8] or '').strip():rows_s.append((r_[0],t_,'src'))
+        if r_[7] is not None:
+            try:ok_=_c251.shape_ok(json.loads(r_[7]))
+            except ValueError:ok_=False
+            if not ok_:rows.append((r_[0],t_,'shape',r_[7]))
+            ls_=_sv251.get(r_[0],()) if t_=='service_color' else {r_[0]}
+            if any(op_ in _no251 and f_<r_[5] and r_[4]<u_ for l_ in ls_ for op_,f_,u_ in _op251.get(l_,())):rows_b.append((r_[0],t_,r_[7]))
+        by_[(r_[0],r_[1],r_[2],r_[3])].append((r_[4],r_[5]))
+    for k_,ps_ in by_.items():
+        ps_.sort()
+        rows_p+=[(k_[0],t_,k_[1:],a_,b_) for a_,b_ in zip(ps_,ps_[1:]) if b_[0]<a_[1]]
+for x_ in OVR('line_color.json')['rows']:
+    rows_s+=[(x_.get('line'),'line_color.json',f_,b_) for f_,_,_,b_ in _c251.check(x_,'line') if b_]
+for s_ in OVR('services.json'):
+    for x_ in [s_]+list(s_.get('marks') or []):rows_s+=[(s_['id'],'services.json',f_,b_) for f_,_,_,b_ in _c251.check(x_,'service') if b_]
+put('K251a 식별 색 hex가 대문자 RRGGBB가 아니거나 기호 꼴이 어휘 밖',rows,30)
+put('K251b 같은 노선·계통·구간의 식별 색 행끼리 기간이 겹침',rows_p,30)
+put('K251c 식별 색·기호·꼴 칸에 근거 없음(또는 칸 값이 규칙 밖, tools/colors.py)',rows_s,30)
+put('K251d 노선 기호 꼴을 막은 운영사(badge_policy.json)의 노선·계통 행에 꼴이 남음',rows_b,30)
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]

@@ -11,10 +11,17 @@ final class JourneyPart {
     required this.transferNodes,
     required this.fromAlighted,
     required this.toAlighted,
+    this.services = const [],
   });
 
   /// 이 기록의 구간. 같은 법적 노선을 이어 탄 계통이면 둘 이상이다.
   final List<JourneyLeg> legs;
+
+  /// [legs]와 짝인 표시용 운행 계통(`RideLeg.shownServiceId`). 고르지 않았으면 null이고, 고른 것이 없는 경로면 비어 있다.
+  final List<String?> services;
+
+  /// 구간 [index]의 표시용 운행 계통.
+  String? serviceAt(int index) => index < services.length ? services[index] : null;
 
   /// 묶음 안 경계에서 내려서 갈아탄 역.
   final List<String> transferNodes;
@@ -31,12 +38,22 @@ final class JourneyPart {
 /// [viaSplits]는 경유에서 같은 계통을 쪼갠 경계([Journey.viaSplits])다. 그 경계의 「내림」이 꺼졌고 붙일 수 있으면
 /// ([ViaSplit.glue]) 두 구간을 한 구간으로 붙인다. 붙일 수 없으면(되짚기·고리 긴 쪽) 두 구간 그대로 갈아탄 역 없이 둔다
 /// (v1.1.0 경로 후보 설계 §2.4·§10-1).
-List<JourneyPart> journeyParts(List<JourneyLeg> legs, List<bool> alight, {List<ViaSplit> viaSplits = const []}) {
+///
+/// [services]는 구간마다 사용자가 고른 표시용 운행 계통이다(v1.1.0-candidate-display.md §6.3). 기록의 구간으로 그대로 옮기고, 붙인
+/// 두 구간은 둘이 같을 때만 남긴다.
+List<JourneyPart> journeyParts(
+  List<JourneyLeg> legs,
+  List<bool> alight, {
+  List<ViaSplit> viaSplits = const [],
+  List<String?> services = const [],
+}) {
   if (alight.length != (legs.isEmpty ? 0 : legs.length - 1)) {
     throw ArgumentError.value(alight.length, 'alight', '경계 수와 다르다');
   }
+  String? serviceOf(int i) => i < services.length ? services[i] : null;
   if (viaSplits.any((split) => split.glue && !alight[split.boundary])) {
     final glued = <JourneyLeg>[];
+    final gluedServices = <String?>[];
     final kept = <bool>[];
     for (var i = 0; i < legs.length; i++) {
       final split = i == 0 ? null : _splitAt(viaSplits, i - 1);
@@ -50,12 +67,15 @@ List<JourneyPart> journeyParts(List<JourneyLeg> legs, List<bool> alight, {List<V
           meters: before.meters + legs[i].meters,
           direction: before.direction,
         ));
+        final held = gluedServices.removeLast();
+        gluedServices.add(held == serviceOf(i) ? held : null);
         continue;
       }
       if (i > 0) kept.add(alight[i - 1]);
       glued.add(legs[i]);
+      gluedServices.add(serviceOf(i));
     }
-    return journeyParts(glued, kept);
+    return journeyParts(glued, kept, services: gluedServices.any((s) => s != null) ? gluedServices : const []);
   }
   final parts = <JourneyPart>[];
   var start = 0;
@@ -68,7 +88,13 @@ List<JourneyPart> journeyParts(List<JourneyLeg> legs, List<bool> alight, {List<V
       continue;
     }
     final to = i == legs.length || alight[i - 1];
-    parts.add(JourneyPart(legs: legs.sublist(start, i), transferNodes: transfers, fromAlighted: from, toAlighted: to));
+    parts.add(JourneyPart(
+      legs: legs.sublist(start, i),
+      transferNodes: transfers,
+      fromAlighted: from,
+      toAlighted: to,
+      services: services.isEmpty ? const [] : [for (var k = start; k < i; k++) serviceOf(k)],
+    ));
     start = i;
     from = to;
     transfers = <String>[];

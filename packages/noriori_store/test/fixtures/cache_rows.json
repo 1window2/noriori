@@ -188,6 +188,7 @@
     "ride_id": "b",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -203,6 +204,7 @@
     "ride_id": "b",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -218,6 +220,7 @@
     "ride_id": "b",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -233,6 +236,7 @@
     "ride_id": "b",
     "route_id": "r_a",
     "seq": 3,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -248,6 +252,7 @@
     "ride_id": "c",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -263,6 +268,7 @@
     "ride_id": "d",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -278,6 +284,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -293,6 +300,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -308,6 +316,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -323,6 +332,7 @@
     "ride_id": "t2",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -338,6 +348,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    }
@@ -1067,6 +1078,7 @@
     "ride_id": "c",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1082,6 +1094,7 @@
     "ride_id": "d",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1097,6 +1110,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1112,6 +1126,7 @@
     "ride_id": "b",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1127,6 +1142,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1142,6 +1158,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1157,6 +1174,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1172,6 +1190,7 @@
     "ride_id": "t2",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1187,6 +1206,7 @@
     "ride_id": "f",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1202,6 +1222,7 @@
     "ride_id": "f",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    }
@@ -1861,6 +1882,7 @@
     "ride_id": "c",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1876,6 +1898,7 @@
     "ride_id": "d",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1891,6 +1914,7 @@
     "ride_id": "b",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1906,6 +1930,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1921,6 +1946,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1936,6 +1962,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1951,6 +1978,7 @@
     "ride_id": "t2",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1966,6 +1994,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1981,6 +2010,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -1996,6 +2026,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2011,6 +2042,7 @@
     "ride_id": "g",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2026,6 +2058,7 @@
     "ride_id": "g",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2041,6 +2074,7 @@
     "ride_id": "f",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2056,6 +2090,7 @@
     "ride_id": "f",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    }
@@ -2818,6 +2853,7 @@
     "ride_id": "c",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2833,6 +2869,7 @@
     "ride_id": "d",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2848,6 +2885,7 @@
     "ride_id": "b",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2863,6 +2901,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2878,6 +2917,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2893,6 +2933,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2908,6 +2949,7 @@
     "ride_id": "t2",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2923,6 +2965,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2938,6 +2981,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2953,6 +2997,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2968,6 +3013,7 @@
     "ride_id": "g",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2983,6 +3029,7 @@
     "ride_id": "g",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -2998,6 +3045,7 @@
     "ride_id": "f",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3013,6 +3061,7 @@
     "ride_id": "f",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    }
@@ -3782,6 +3831,7 @@
     "ride_id": "c",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3797,6 +3847,7 @@
     "ride_id": "d",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3812,6 +3863,7 @@
     "ride_id": "b",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3827,6 +3879,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3842,6 +3895,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3857,6 +3911,7 @@
     "ride_id": "t1",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3872,6 +3927,7 @@
     "ride_id": "t2",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3887,6 +3943,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3902,6 +3959,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3917,6 +3975,7 @@
     "ride_id": "a",
     "route_id": "r_a",
     "seq": 2,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3932,6 +3991,7 @@
     "ride_id": "g",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3947,6 +4007,7 @@
     "ride_id": "g",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3962,6 +4023,7 @@
     "ride_id": "f",
     "route_id": "r_a",
     "seq": 0,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    },
@@ -3977,6 +4039,7 @@
     "ride_id": "f",
     "route_id": "r_a",
     "seq": 1,
+    "shown_service_id": null,
     "to_label": "B",
     "to_node": "n_b"
    }

@@ -1,0 +1,103 @@
+import 'package:noriori_core/noriori_core.dart';
+import 'package:test/test.dart';
+
+/// 경로 표시의 식별 색·노선 기호 고르기 (팩 스키마 6, docs/research/v1.1.0-route-display-design.md §6.4, 공통 설계 §3.3).
+void main() {
+  NetPeriod span(String fromLo, String toHi, {String? fromHi, String? toLo}) =>
+      NetPeriod.fromRow(fromLo: fromLo, fromHi: fromHi ?? fromLo, toLo: toLo ?? toHi, toHi: toHi);
+
+  group('그날의 행', () {
+    // 2018년에 기호를 들인 노선: 앞 기간 색, 뒤 기간 색·기호 (기간 칸은 고침용, 설계 §7.1)
+    final before = RouteMark(owner: 'l_x', period: span(NetPeriod.minDate, '2018-03-17'), color: 0x0072BC);
+    final after = RouteMark(owner: 'l_x', period: span('2018-03-17', DateSpan.maxDate), color: 0x0072BC, code: 'A');
+    final marks = RouteMarks(lines: [before, after]);
+
+    test('그날에 맞는 기간 행', () {
+      expect(marks.line('l_x', day: '2000-01-01'), before);
+      expect(marks.line('l_x', day: '2018-03-17'), after);
+    });
+
+    test('날짜를 모르면 열린 기간 행', () {
+      expect(marks.line('l_x'), after);
+    });
+
+    test('맞는 행이 없으면 열린 기간 행, 그것도 없으면 가장 늦게 시작한 행', () {
+      final ended = RouteMarks(lines: [
+        RouteMark(owner: 'l_y', period: span('1960-01-01', '1970-01-01'), color: 1),
+        RouteMark(owner: 'l_y', period: span('1970-01-01', '1980-01-01'), color: 2),
+      ]);
+      expect(ended.line('l_y', day: '1990-01-01')!.color, 2);
+      expect(ended.line('l_y')!.color, 2);
+      expect(ended.line('l_y', day: '1965-01-01')!.color, 1);
+    });
+
+    test('확실한 행이 아마인 행보다 먼저', () {
+      final fuzzy = RouteMark(owner: 'l_z', period: span('1960-01-01', '1970-12-31', toLo: '1970-01-01'), color: 1);
+      final sure = RouteMark(owner: 'l_z', period: span('1970-06-01', DateSpan.maxDate), color: 2);
+      expect(RouteMarks(lines: [fuzzy, sure]).line('l_z', day: '1970-07-01'), sure);
+    });
+
+    test('행이 없으면 없음', () {
+      expect(marks.line('l_none'), isNull);
+      expect(marks.lineOver('l_none', routeId: 'r', from: 'a', to: 'b'), isEmpty);
+      expect(RouteMarks.empty.isEmpty, isTrue);
+    });
+  });
+
+  group('구간 단위', () {
+    // JR西日本 東海道本線처럼 애칭 구간마다 기호가 있는 노선: 米原–京都(A, 琵琶湖線)·京都–大阪(A, JR京都線)은 구간 행, 나머지는 노선 전체 행
+    const whole = RouteMark(owner: 'l_t', color: 0x0072BC);
+    const biwako = RouteMark(owner: 'l_t', routeId: 'r_t', fromNode: 'n_maibara', toNode: 'n_kyoto', color: 0x0072BC, code: 'A');
+    const kyoto = RouteMark(owner: 'l_t', routeId: 'r_t', fromNode: 'n_kyoto', toNode: 'n_osaka', color: 0x0072BC, code: 'A', shape: '{"frame":"square"}');
+    final marks = RouteMarks(
+      lines: [whole, biwako, kyoto],
+      seqs: {
+        'r_t': {'n_nagoya': [0], 'n_maibara': [10], 'n_kyoto': [20], 'n_osaka': [30], 'n_kobe': [40]},
+      },
+    );
+
+    test('구간 행이 그 칸을 덮으면 노선 전체 행보다 먼저', () {
+      expect(marks.lineOver('l_t', routeId: 'r_t', from: 'n_maibara', to: 'n_kyoto'), [biwako]);
+      expect(marks.lineOver('l_t', routeId: 'r_t', from: 'n_osaka', to: 'n_kyoto'), [kyoto]);
+    });
+
+    test('구간에 걸친 행을 구간 순서대로 모두 돌려준다', () {
+      expect(marks.lineOver('l_t', routeId: 'r_t', from: 'n_maibara', to: 'n_osaka'), [biwako, kyoto]);
+      expect(marks.lineOver('l_t', routeId: 'r_t', from: 'n_nagoya', to: 'n_kyoto'), [whole, biwako]);
+      expect(marks.lineOver('l_t', routeId: 'r_t', from: 'n_osaka', to: 'n_kobe'), [whole]);
+    });
+
+    test('구간을 못 정하면 노선 전체 행', () {
+      expect(marks.lineOver('l_t', routeId: 'r_other', from: 'n_maibara', to: 'n_kyoto'), [whole]);
+      expect(marks.lineOver('l_t', routeId: 'r_t', from: 'n_unknown', to: 'n_kyoto'), [whole]);
+      expect(marks.lineOver('l_t', routeId: 'r_t', from: 'n_kyoto', to: 'n_kyoto'), [whole]);
+    });
+
+    test('노선 전체 행 고르기는 구간 행을 보지 않는다', () {
+      expect(marks.line('l_t'), whole);
+    });
+
+    test('고리 계통은 가장 짧은 범위', () {
+      // 山手線처럼 처음 역에 다시 서는 계통: 끝 역(순번 0과 4)에서 한 칸 앞까지
+      const loop = RouteMark(owner: 'l_l', routeId: 'r_l', fromNode: 'n_c', toNode: 'n_a', code: 'Y');
+      final ring = RouteMarks(lines: [const RouteMark(owner: 'l_l', color: 1), loop], seqs: {
+        'r_l': {'n_a': [0, 4], 'n_b': [1], 'n_c': [3], 'n_d': [2]},
+      });
+      expect(ring.lineOver('l_l', routeId: 'r_l', from: 'n_c', to: 'n_a').single.code, 'Y');
+      expect(ring.lineOver('l_l', routeId: 'r_l', from: 'n_a', to: 'n_b').single.code, isNull);
+    });
+  });
+
+  test('운행 계통 행과 넓은 계통 표식', () {
+    final marks = RouteMarks(services: [
+      const RouteMark(owner: 's_chuo_rapid', color: 0xF15A22, code: 'JC'),
+      const RouteMark(owner: 's_chuo_east', wide: true),
+    ]);
+    expect(marks.service('s_chuo_rapid')!.code, 'JC');
+    expect(marks.service('s_chuo_east')!.color, isNull);
+    expect(marks.wide('s_chuo_east'), isTrue);
+    expect(marks.wide('s_chuo_rapid'), isFalse);
+    expect(marks.wide('s_none'), isFalse);
+    expect(marks.line('s_chuo_rapid'), isNull);
+  });
+}

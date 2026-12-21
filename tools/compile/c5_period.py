@@ -271,5 +271,82 @@ for l in lines.values():
         if to_=='ongoing' and v_ and v_[1]!='9999-12-31':to_=v_[2]
         _lg.append((l['id'],g.get('from_node'),g.get('to_node'),g.get('gauge'),g['system'],g.get('valid_from'),to_,g.get('source')))
 t('line_gauge',['line_id','from_node','to_node','gauge','system','valid_from','valid_to','source'],_lg)
+# ---- 경로 표시의 식별 색·노선 기호·기호 꼴 (팩 스키마 6, docs/research/v1.1.0-route-display-design.md §5.4·§6·§7.1, 구간 열은 공통 설계 §3.2) ----
+# 노선은 data/overrides/line_color.json의 행, 운행 계통은 data/overrides/services.json 행의 같은 이름 칸(color·code·shape·wide와 근거 *_src)과 marks(구간·기간 행)다.
+# 칸마다 값이 있으면 근거(*_src)가 있어야 한다. 꺼진 출처(data/sources.json의 wikidata)를 근거로 한 칸은 뺀다. 운영사가 노선 기호 꼴을 막으면(badge_policy.json)
+# 그 운영사 노선과 그 노선을 지나는 계통 행의 꼴을 비운다(앱은 공통 배지로 그림)
+import colors as _colors
+_RLINE={r_[0]:r_[1] for r_ in db.execute('select id,line_id from route')}
+_RNODES=collections.defaultdict(set)
+for r_ in db.execute('select route_id,node_id from route_stop'):_RNODES[r_[0]].add(r_[1])
+_SVROUTES=collections.defaultdict(set)
+for r_ in db.execute('select service_id,route_id from service_part'):_SVROUTES[r_[0]].add(r_[1])
+_LOPS=collections.defaultdict(list)
+for r_ in db.execute('select line_id,operator_id,valid_from_lo,valid_to_hi from edge_attr where operator_id is not null'):_LOPS[r_[0]].append((r_[1],r_[2],r_[3]))
+_BP={x_['operator']:x_ for x_ in ovr('badge_policy.json')['rows']}
+for o_ in _BP:
+    if o_ not in ops:err('badge_policy_operator',o_)
+_NOSHAPE={o_ for o_,x_ in _BP.items() if x_.get('allow_shape') is False}
+def _blocked(lines_,lo_,hi_):
+    """그 기간에 그 노선들 칸을 맡은 운영사 가운데 노선 기호 꼴을 막은 곳이 있는가"""
+    return any(o_ in _NOSHAPE and f_<hi_ and lo_<u_ for l_ in lines_ for o_,f_,u_ in _LOPS.get(l_,()))
+_color_drop=collections.Counter()
+def _mark(owner_,kind_,x_,base_=None):
+    """보정 행(노선 행·계통 칸·marks 원소) 하나 → (구간 3열, 기간 2열, hex, code, shape, wide, src) 또는 None.
+    base_는 계통 행의 머리 칸(marks 원소가 적지 않은 wide를 물려받는다)"""
+    sec_=(x_.get('route') or None,x_.get('from') or None,x_.get('to') or None)
+    if any(sec_) and not all(sec_):err('color_section_partial',(kind_,owner_,sec_));return None
+    if sec_[0]:
+        if sec_[0] not in _RLINE:err('color_section_route',(kind_,owner_,sec_[0]));return None
+        if kind_=='line' and _RLINE[sec_[0]]!=owner_:err('color_section_route',(kind_,owner_,sec_[0],'다른 노선의 계통'));return None
+        if kind_=='service' and sec_[0] not in _SVROUTES.get(owner_,()):err('color_section_route',(kind_,owner_,sec_[0],'계통이 지나지 않는 계통'));return None
+        if sec_[1]==sec_[2] or not {sec_[1],sec_[2]}<=_RNODES[sec_[0]]:err('color_section_node',(kind_,owner_,sec_));return None
+    v_={}
+    for f_,val_,s_,bad_ in _colors.check(x_,kind_):
+        if bad_:err('color_field_bad',(kind_,owner_,f_,val_,bad_));continue
+        if 'wikidata' in s_.lower() and not source_on('wikidata'):_color_drop[(kind_,f_)]+=1;continue
+        v_[f_]=(val_,s_)
+    wide_=v_.get('wide') or (base_ is not None and _colors.given(base_,'wide') and (True,base_.get('wide_src')))
+    if not v_ or (set(v_)=={'wide'} and any(sec_)):return None
+    if kind_=='line' and 'color' not in v_:err('line_color_no_hex',(owner_,sec_));return None
+    lo_,_,_,hi_=per4(x_.get('valid_from'),x_.get('valid_to') or 'ongoing')
+    lines_={_RLINE[r_] for r_ in _SVROUTES.get(owner_,())} if kind_=='service' else {owner_}
+    shape_=v_.get('shape')
+    if shape_ and _blocked(lines_,lo_,hi_):shape_=None
+    src_=' | '.join(f'{f_}: {s_}' for f_,(_,s_) in v_.items())
+    if wide_ and 'wide' not in v_:src_+=f' | wide: {wide_[1]}'
+    return (sec_,(x_.get('valid_from'),x_.get('valid_to') or 'ongoing'),_colors.hex_of(v_['color'][0]) if 'color' in v_ else None,
+            v_['code'][0] if 'code' in v_ else None,_colors.shape_text(shape_[0]) if shape_ else None,int(bool(wide_)),src_)
+def _no_overlap(kind_,rows_):
+    """같은 대상·구간의 행끼리 기간이 겹치면 오류다. 그날 행이 둘이면 어느 색인지 정할 수 없다"""
+    by_=collections.defaultdict(list)
+    for r_ in rows_:by_[(r_[0],)+r_[1]].append(per4(*r_[2]))
+    for k_,ps_ in by_.items():
+        ps_.sort()
+        for a_,b_ in zip(ps_,ps_[1:]):
+            if b_[0]<a_[3]:err('color_period_overlap',(kind_,k_,a_,b_))
+_lc=[]
+for x_ in ovr('line_color.json')['rows']:
+    if x_.get('line') not in lines:err('line_color_line',x_.get('line'));continue
+    m_=_mark(x_['line'],'line',x_)
+    if m_:_lc.append((x_['line'],)+m_)
+_no_overlap('line',_lc)
+t('line_color',['line_id','route_id','from_node','to_node','valid_from','valid_to','hex','code','shape','src'],
+  [(o_,)+sec_+per_+(h_,c_,s_,src_) for o_,sec_,per_,h_,c_,s_,w_,src_ in _lc])
+_sc=[];_svid={r_[0] for r_ in db.execute('select id from service')}
+for s0_ in ovr('services.json'):
+    # 정의에는 있는데 컴파일한 계통(data/source/services)에 없으면 색이 소리 없이 빠진다. 계통부터 시드에 넣는다
+    if s0_['id'] not in _svid:
+        if any(_colors.given(x_,f_) for x_ in [s0_]+list(s0_.get('marks') or []) for f_ in _colors.FIELDS):err('color_service_unknown',s0_['id'])
+        continue
+    m_=_mark(s0_['id'],'service',s0_)
+    if m_:_sc.append((s0_['id'],)+m_)
+    for x_ in s0_.get('marks') or []:
+        m_=_mark(s0_['id'],'service',x_,base_=s0_)
+        if m_:_sc.append((s0_['id'],)+m_)
+_no_overlap('service',_sc)
+t('service_color',['service_id','route_id','from_node','to_node','valid_from','valid_to','hex','code','shape','wide','src'],
+  [(o_,)+sec_+per_+(h_,c_,s_,w_,src_) for o_,sec_,per_,h_,c_,s_,w_,src_ in _sc])
+print('식별 색 행: 노선',len(_lc),'계통',len(_sc),'꼴 막음 운영사',sorted(_NOSHAPE),'꺼진 출처로 뺀 칸',dict(_color_drop))
 _finish_db()
 db.commit();db.close()

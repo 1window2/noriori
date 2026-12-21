@@ -130,6 +130,22 @@ out+=f"""
 |---|---|---|
 """
 for s_,c_,k_ in m.execute('select geometry_source,count(*),sum(km) from edge e join edge_km k on k.edge_id=e.id group by 1 order by 2 desc'):out+=f'| {GSRC.get(s_,s_)} | {c_} | {km(k_)} |\n'
+def _colors_md():
+    """현행 노선 가운데 식별 색이 있는 노선 수와 km 몫, 행 수 (docs/research/v1.1.0-route-display-design.md §8.1). 표가 없는 옛 판이면 빈 글"""
+    if 'line_color' not in TABLES:return '이 판에는 식별 색 표가 없습니다.\n'
+    cur_=dict(m.execute("select a.line_id,sum(k.km) from edge_attr a join edge_km k on k.edge_id=a.edge_id join edge_life l on l.edge_id=a.edge_id "
+                        "where a.valid_to='ongoing' and l.valid_to='ongoing' and l.status='open' and a.denominator_class!='hidden' group by a.line_id"))
+    col_={r_[0] for r_ in m.execute("select line_id from line_color where route_id is null")}
+    t_=sum(cur_.values()) or 1;k_=sum(v_ for l_,v_ in cur_.items() if l_ in col_)
+    by_=dict(m.execute("select case when src like '%wikidata%' then 'wikidata' else 'hand' end,count(*) from line_color group by 1"))
+    sv_=m.execute("select count(*),sum(hex is not null),sum(code is not null),sum(shape is not null),sum(wide) from service_color where route_id is null").fetchone()
+    return f"""| 항목 | 값 |
+|---|---|
+| 현행 노선 가운데 노선 색 있음 | {sum(1 for l_ in cur_ if l_ in col_)} / {len(cur_)} (현행 km {km(k_)} / {km(t_)}, {100*k_/t_:.1f}%) |
+| 노선 색 행 (Wikidata P465 근사 / 손·공식) | {by_.get('wikidata',0)} / {by_.get('hand',0)} (구간 행 {one("select count(*) from line_color where route_id is not null")}) |
+| 노선 기호 행 / 꼴 행 | {one('select count(*) from line_color where code is not null')} / {one('select count(*) from line_color where shape is not null')} |
+| 운행 계통 행: 색 / 기호 / 꼴 / 넓은 계통 | {sv_[1] or 0} / {sv_[2] or 0} / {sv_[3] or 0} / {sv_[4] or 0} (계통 {one('select count(*) from service')}개 중 행 {sv_[0]}) |
+"""
 # 현행 칸(edge_attr 영업 중, 운휴 포함)의 구성과 지금 그리는 선의 출처. 출처는 원본 선형(data/source/geometry)의 source이고,
 # 컴파일이 분기점을 끼워 나눈 칸(edge_insert)은 나누기 전 칸의 선형을 잘라 쓰므로 그 칸의 출처로 센다 (11회차 1차 전수 점검 보완 2)
 import lib as _lib
@@ -175,6 +191,9 @@ out+=f"""
 
 파일마다 읽는 곳과 뜻은 [data/README.md](../data/README.md)에 있습니다. 한자로 추정한 읽기(`kana_est.json`, 한글 이름 출처 `estimated`)는 {est}건, 운행 계통은 {one('select count(*) from service')}개입니다.
 
+## 경로 표시 식별 색·노선 기호 (팩 스키마 6)
+
+{_colors_md()}
 ## 알려진 한계
 
 - **폐선 선형**: N02와 OSM 어느 쪽에서도 길이가 맞는 경로를 찾지 못한 폐선 구간은 선이 없습니다. OSM 선형은 ODbL이라 `rail-osm.pmtiles`로 따로 냅니다.

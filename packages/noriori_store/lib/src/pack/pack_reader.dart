@@ -162,6 +162,9 @@ final class LegAsk {
 /// DB마다 언어 차례별 이름 책. 세션 안에서 팩은 바뀌지 않는다(판을 바꾸면 DB가 다시 열림).
 final _books = Expando<Map<String, NameBook>>('name books');
 
+/// DB마다 식별 색·노선 기호 표. 팩을 붙인 뒤 처음 물을 때 한 번 읽는다.
+final _marks = Expando<RouteMarks>('route marks');
+
 /// 데이터 팩을 읽는 쿼리. 앱 코드는 `node`가 아니라 `node_public`을 읽는다
 /// (숨은 노드의 내보내기 이름만 `pack_export_names.dart`가 `node`에서 읽는다. tools/check_boundaries.py가 본다).
 ///
@@ -440,6 +443,46 @@ final class PackReader {
       for (final row in rows)
         if (want.contains(row.read<int>('n'))) row.read<int>('n'): row.read<int>('pref'),
     };
+  }
+
+  /// 경로 표시의 식별 색·노선 기호·기호 꼴 (팩 `line_color`·`service_color`, 스키마 6). 두 표를 한 번 읽어 DB마다 들고 있다.
+  /// 구간 열이 NULL이면 노선(계통) 전체 행이다. 구간 행이 가리키는 계통의 노드 순번도 함께 읽어 [RouteMarks.lineOver]·[RouteMarks.serviceOver]가 칸 단위로 고른다.
+  Future<RouteMarks> routeMarks() async => _marks[_db] ??= await _readMarks();
+
+  Future<RouteMarks> _readMarks() async {
+    Future<List<RouteMark>> read(String table, String owner, String wide) async => [
+          for (final row in await _db
+              .customSelect('SELECT $owner AS owner, route_id, from_node, to_node, $periodColumns, hex, code, shape, $wide AS wide '
+                  'FROM master.$table $byPeriodOrder')
+              .get())
+            RouteMark(
+              owner: row.read('owner'),
+              routeId: row.read('route_id'),
+              fromNode: row.read('from_node'),
+              toNode: row.read('to_node'),
+              period: periodOfRow(row),
+              color: switch (row.read<String?>('hex')) {
+                final hex? => int.parse(hex, radix: 16),
+                null => null,
+              },
+              code: row.read('code'),
+              shape: row.read('shape'),
+              wide: row.read<int>('wide') == 1,
+            ),
+        ];
+    final lines = await read('line_color', 'line_id', '0');
+    final services = await read('service_color', 'service_id', 'wide');
+    final routes = {for (final row in [...lines, ...services]) ?row.routeId};
+    final seqs = <String, Map<String, List<int>>>{};
+    if (routes.isNotEmpty) {
+      for (final row in await _db.customSelect(
+        'SELECT route_id, seq, node_id FROM master.route_stop WHERE route_id IN (${sqlMarks(routes.length)}) ORDER BY route_id, seq',
+        variables: [for (final id in routes) Variable.withString(id)],
+      ).get()) {
+        ((seqs[row.read<String>('route_id')] ??= {})[row.read<String>('node_id')] ??= []).add(row.read<int>('seq'));
+      }
+    }
+    return RouteMarks(lines: lines, services: services, seqs: seqs);
   }
 
   /// 운행 계통의 화면 이름.

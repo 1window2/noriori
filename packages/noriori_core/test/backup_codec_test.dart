@@ -288,7 +288,7 @@ void main() {
         ),
       ],
     );
-    expect(backupSteps.keys, [1, 2, 3, 4]);
+    expect(backupSteps.keys, [1, 2, 3, 4, 5]);
     final text = const BackupFile(
       header: BackupHeader(userVersion: 4, edition: 'e', appBuild: 1, exportedAt: 1),
       contents: BackupContents(trips: [], rides: [bound], visits: []),
@@ -322,6 +322,71 @@ void main() {
     // 한 단계 모자라면 읽지 못한다
     expect(() => BackupFile.decode(jsonEncode(written), upgradeTo: 4, steps: {1: backupSteps[1]!, 2: backupSteps[2]!}),
         throwsFormatException);
+  });
+
+  test('스키마 5의 파일은 올림 단계 5가 구간마다 표시용 계통 칸(null)을 넣고, 지금 파일은 그 칸을 왕복한다', () {
+    RideLeg leg(int seq, String? service) => RideLeg(
+          seq: seq,
+          lineId: const LineId('l'),
+          routeId: const RouteId('r'),
+          fromNode: NodeId('n_$seq'),
+          toNode: NodeId('n_${seq + 1}'),
+          lineLabel: '線',
+          fromLabel: 'A',
+          toLabel: 'B',
+          shownServiceId: service,
+        );
+    final ride = Ride(
+      rideId: const RideId('s'),
+      datasetVersion: 'e',
+      createdAt: 1,
+      updatedAt: 2,
+      deviceId: 'd',
+      legs: [leg(0, 's_keihin_tohoku'), leg(1, null)],
+    );
+    final text = BackupFile(
+      header: const BackupHeader(userVersion: 6, edition: 'e', appBuild: 1, exportedAt: 1),
+      contents: BackupContents(trips: const [], rides: [ride], visits: const []),
+    ).encode();
+    final now = BackupFile.decode(text, upgradeTo: 6).contents.rides.single;
+    expect([for (final l in now.legs) l.shownServiceId], ['s_keihin_tohoku', null]);
+    // 표시용 계통만 다른 기록은 내용이 다르다(병합 미리보기 「바뀜」)
+    expect(sameRecordContent(ride, now), isTrue);
+    final other = Ride(
+      rideId: const RideId('s'),
+      datasetVersion: 'e',
+      createdAt: 1,
+      updatedAt: 3,
+      deviceId: 'd',
+      legs: [leg(0, null), leg(1, null)],
+    );
+    expect(sameRecordContent(ride, other), isFalse);
+
+    // 스키마 5의 앱(1.0.x)이 쓴 파일에는 칸이 없다
+    final written = jsonDecode(text) as Map<String, Object?>;
+    written['user_version'] = 5;
+    final rows = (written['tables']! as Map<String, Object?>)['ride']! as List<Object?>;
+    for (final row in rows) {
+      for (final l in (row! as Map<String, Object?>)['legs']! as List<Object?>) {
+        (l! as Map<String, Object?>).remove('shown_service_id');
+      }
+    }
+    Map<String, Object?>? upgraded;
+    final old = BackupFile.decode(
+      jsonEncode(written),
+      upgradeTo: 6,
+      steps: {
+        ...backupSteps,
+        5: (tables) => upgraded = backupSteps[5]!(tables),
+      },
+    );
+    final legs = ((upgraded!['ride']! as List<Object?>).single! as Map<String, Object?>)['legs']! as List<Object?>;
+    expect([for (final l in legs) (l! as Map<String, Object?>).containsKey('shown_service_id')], [true, true]);
+    expect([for (final l in old.contents.rides.single.legs) l.shownServiceId], [null, null]);
+    expect(old.contents.rides.single.legs.last.toLabel, 'B');
+    // 고친 기록(이름표만 바꿈)·잘린 기록도 칸을 지닌다
+    expect(now.legs.first.labeled(lineLabel: 'x', fromLabel: 'y', toLabel: 'z').shownServiceId, 's_keihin_tohoku');
+    expect(now.legs.first.withShownService(null).shownServiceId, isNull);
   });
 
   test('설정은 왕복하고 옛 파일에 없어도 읽힌다', () {

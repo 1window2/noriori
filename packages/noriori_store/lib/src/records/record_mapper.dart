@@ -19,6 +19,7 @@ RideLeg legFromRow(RideLegRow row) => RideLeg(
       lineLabel: row.lineLabel,
       fromLabel: row.fromLabel,
       toLabel: row.toLabel,
+      shownServiceId: row.shownServiceId,
     );
 
 Ride rideFromRow(RideRow row, List<RideLegRow> legs) => Ride(
@@ -84,6 +85,7 @@ RideLegTableCompanion legToRow(RideId ride, RideLeg leg) => RideLegTableCompanio
       lineLabel: leg.lineLabel,
       fromLabel: leg.fromLabel,
       toLabel: leg.toLabel,
+      shownServiceId: Value(leg.shownServiceId),
     );
 
 Visit visitFromRow(VisitRow row) => Visit(

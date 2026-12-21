@@ -113,6 +113,16 @@ M=[
  ('날짜가 있으면 다른 후보도 운휴 제외',CORE+'network/journey_choices.dart',"    final allow = !first.dated;","    final allow = true;"),
  ('근소한 변형은 후보가 아님',CORE+'network/journey_choices.dart',"      if (own < nearOwnMeters && own < total * nearOwnShare) return false;\n",""),
  ('역 묶음 다시 지나기는 후보가 아님',CORE+'network/journey_choices.dart',"    if (_revisits(network, journey)) return false;\n",""),
+ ('新幹線 승격은 첫 후보 100 km 이상만',CORE+'network/journey_choices.dart',"    if (first.meters < preferMinMeters || trunk.pathKey == first.pathKey || !trunkSlot(trunk)) return false;","    if (trunk.pathKey == first.pathKey || !trunkSlot(trunk)) return false;"),
+ ('新幹線 승격은 추정 시간 40%·30분 단축',CORE+'network/journey_choices.dart',"    return fast <= slow * preferShare && slow - fast >= preferMinutes;","    return true;"),
+ ('조합은 우회 상한 안만',CORE+'network/journey_choices.dart',"  if (found.cost > _Pick(network, first).trunkCap) return const ComboCheck.failed(ComboFailure.detour);\n",""),
+ ('조합은 같은 역 두 번 지나지 않음',CORE+'network/journey_choices.dart',"      if (!seen.add(g)) return ComboCheck.failed(ComboFailure.revisit, g);\n",""),
+ ('경로 그림은 노드에서만 갈래를 바꿔 잇는다',CORE+'network/route_tree.dart',"              if (junction.stops && junction.uppers.contains(here)) ...junction.lowers,","              if (junction.uppers.contains(here)) ...junction.lowers,"),
+ ('법적 노선도 기본 계통',CORE+'network/leg_marks.dart',"      if (!own.any((s) => sameNamed[s] == line)) own.add('\\u0000$line');\n",""),
+ ('넓은 계통은 구간 이름이 되지 않음',CORE+'network/leg_marks.dart',"        if (!marks.wide(s) && covers(s, routeId, edges)) s,","        if (covers(s, routeId, edges)) s,"),
+ ('고리 계통은 폐지가 아님',CORE+'network/leg_marks.dart',"          if (edition == null || (day == null && edition.period.ended)) return null;","          if (edition == null || s.closed || (day == null && edition.period.ended)) return null;"),
+ ('사용자가 내림을 켠 경계는 계통 묶기가 넘지 않음',CORE+'network/leg_marks.dart',"      !(touched.contains(b) && b < alighted.length && alighted[b]);","      true;"),
+ ('구간 나누기는 같은 계통 조각에 고른 계통을 남김',CORE+'network/ride_cut.dart',"shownServiceId: sameRoute ? leg.shownServiceId : null","shownServiceId: null"),
  ('갈아타지 않은 경유는 저장 때 붙임',CORE+'records/journey_pair.dart',"  if (viaSplits.any((split) => split.glue && !alight[split.boundary])) {","  if (false) {"),
  ('이관 이음매 경계는 처음 꺼짐',CORE+'network/journey_boundary.dart',"    if (seam != null) return false;\n",""),
  ('길찾기는 그날 주인 노선만',CORE+'network/journey_finder.dart',"      final state = network.edgeOwned(route, hop.edge, day);\n      final suspended","      final state = network.edgeUsable(route, hop.edge, day);\n      final suspended"),
@@ -136,6 +146,8 @@ M=[
  ('폐역을 끄면 숨김',CORE+'network/display_rules.dart',"if ((options.showClosed || !_isGoneStop(row) || branch(row)) &&","if ((true) &&"),
  ('현행 분기 폐역은 남김',CORE+'network/display_rules.dart',"(options.showClosed || !_isGoneStop(row) || branch(row))","(options.showClosed || !_isGoneStop(row))"),
  ('역 사이 분기는 어깨가 없음',CORE+'network/display_rules.dart',"final downs = inner.where((item) => item.link.side != 'up' && !item.link.midway).toList();","final downs = inner.where((item) => item.link.side != 'up').toList();"),
+ ('식별 색은 그날 행이 먼저',CORE+'network/route_marks.dart',"        if (state == PeriodState.yes) return row;\n",""),
+ ('식별 색 구간 행이 노선 전체 행보다 먼저',CORE+'network/route_marks.dart',"    if (span == null || sections.isEmpty) return [?whole];","    return [?whole];"),
 ]
 # 규칙을 깨뜨린 코드는 끝나지 않을 수 있다(동기 코드가 맴돌면 시험 러너의 제한 시간도 끊지 못한다). 꾸러미마다 제한 시간을 두고, 넘으면 그 프로세스 묶음을
 # 끝내고 「잡음(끝나지 않음)」으로 센다. 제한은 고치지 않은 코드에서 걸린 시간의 4배(적어도 120초)

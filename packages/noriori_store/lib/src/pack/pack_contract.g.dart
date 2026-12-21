@@ -2,7 +2,7 @@
 // 손으로 고치지 않는다. 선언을 고친 뒤 python3 -I tools/schema.py --write 로 다시 쓴다.
 
 /// 이 앱이 읽는 팩 스키마 판.
-const packSchemaVersion = 5;
+const packSchemaVersion = 6;
 
 /// master.sqlite의 표(뷰 포함) → 앱이 읽는 열. 팩의 pack_contract에서 required = 1인 행과 같다.
 const packMasterTables = <String, List<String>>{
@@ -23,6 +23,7 @@ const packMasterTables = <String, List<String>>{
   'edge_pref': ['edge_id', 'pref', 'km', 'approx'],
   'id_redirect': ['old_id', 'kind', 'mode', 'new_id'],
   'line': ['id', 'type', 'rule_class'],
+  'line_color': ['line_id', 'route_id', 'from_node', 'to_node', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi', 'hex', 'code', 'shape'],
   'line_dup': ['line_id', 'node_id', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi'],
   'line_period': ['line_id', 'from_node', 'to_node', 'kind', 'name_ja', 'kana', 'operator_id', 'member_line_id', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi', 'source'],
   'map_marker': ['id', 'anchor_node', 'bearing', 'line_id', 'to_node', 'km', 'abolished', 'abolished_lo', 'abolished_hi', 'edges'],
@@ -47,6 +48,7 @@ const packMasterTables = <String, List<String>>{
   'season_off': ['line_id', 'route_id', 'edge_id', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi'],
   'season_rule': ['line_id', 'route_id', 'from_month', 'to_month', 'source'],
   'service': ['id', 'closed', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi'],
+  'service_color': ['service_id', 'route_id', 'from_node', 'to_node', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi', 'hex', 'code', 'shape', 'wide'],
   'service_edition': ['service_id', 'edition', 'valid_from', 'valid_from_lo', 'valid_from_hi', 'valid_to', 'valid_to_lo', 'valid_to_hi', 'all_stops'],
   'service_part': ['service_id', 'edition', 'seq', 'route_id', 'from_node', 'to_node'],
   'service_stop': ['service_id', 'edition', 'seq', 'node_id'],
@@ -127,6 +129,8 @@ const packMasterDdl = <String>[
   'CREATE INDEX ix_id_redirect_old_id_ ON id_redirect(old_id)',
   'CREATE TABLE edge_km_period (edge_id TEXT NOT NULL, line_id TEXT, valid_from TEXT NOT NULL, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL, m INTEGER NOT NULL, source TEXT NOT NULL)',
   'CREATE TABLE line_period (line_id TEXT NOT NULL, from_node TEXT, to_node TEXT, kind TEXT NOT NULL, name_ja TEXT NOT NULL, kana TEXT, operator_id TEXT, member_line_id TEXT, valid_from TEXT, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL, source TEXT NOT NULL)',
+  'CREATE TABLE line_color (line_id TEXT NOT NULL, route_id TEXT, from_node TEXT, to_node TEXT, valid_from TEXT, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL, hex TEXT NOT NULL, code TEXT, shape TEXT, PRIMARY KEY (line_id, route_id, from_node, to_node, valid_from_lo))',
+  'CREATE TABLE service_color (service_id TEXT NOT NULL, route_id TEXT, from_node TEXT, to_node TEXT, valid_from TEXT, valid_from_lo TEXT NOT NULL, valid_from_hi TEXT NOT NULL, valid_to TEXT NOT NULL, valid_to_lo TEXT NOT NULL, valid_to_hi TEXT NOT NULL, hex TEXT, code TEXT, shape TEXT, wide INTEGER NOT NULL, PRIMARY KEY (service_id, route_id, from_node, to_node, valid_from_lo))',
   'CREATE TABLE pack_contract (table_name TEXT NOT NULL, column_name TEXT NOT NULL, type TEXT NOT NULL, required INTEGER NOT NULL, PRIMARY KEY (table_name, column_name))',
   'CREATE VIEW node_public AS select * from node where id in (select node_id from route_stop where is_stop=1)',
 ];

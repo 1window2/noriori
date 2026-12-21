@@ -120,7 +120,7 @@ void main() {
 
   group('스키마 1에서 올리기', () {
     test('버전 번호와 단계가 한 쌍이다', () {
-      expect(userSchemaVersion, 5);
+      expect(userSchemaVersion, 6);
       expect(backupSteps.keys, [for (var from = 1; from < userSchemaVersion; from++) from]);
     });
 
@@ -234,7 +234,7 @@ void main() {
 
       final session = ((await cold().run()) as StartReady).session;
       final version = await session.db.customSelect('PRAGMA user_version').getSingle();
-      expect(version.read<int>('user_version'), 5);
+      expect(version.read<int>('user_version'), userSchemaVersion);
       expect(File(p.join(paths.support.path, 'user.before-3.sqlite')).existsSync(), isTrue, reason: '올리기 전 사본');
       // 스키마 5: 다시 만든 해석 캐시에 화면 노선 칸이 있다
       final cacheColumns = await session.db.customSelect("SELECT name FROM pragma_table_info('ride_leg_cache')").get();
@@ -261,6 +261,71 @@ void main() {
       await session.close();
 
       final fresh = File(p.join(scratch.path, 'fresh.sqlite'));
+      final db = UserDb(openDirect(fresh));
+      await db.customSelect('SELECT 1').get();
+      await db.close();
+      expect(_definitions(paths.userDb), _definitions(fresh));
+    });
+
+    test('스키마 5(1.0.x)의 구간은 표시용 계통 칸이 NULL로 올라오고, 고른 계통은 저장·수정·백업을 거쳐 남는다', () async {
+      paths.support.createSync(recursive: true);
+      _writeSchema1(paths.userDb);
+      // 스키마 5까지만 올린다. 그 판의 구간 표에는 표시용 계통 칸이 없다
+      final five = UserDb(openDirect(paths.userDb), version: 5);
+      final columns = await five.customSelect("SELECT name FROM pragma_table_info('ride_leg')").get();
+      expect(columns.map((row) => row.read<String>('name')), isNot(contains('shown_service_id')));
+      await five.customStatement(
+        "INSERT INTO ride (id, created_at, updated_at, deleted_at, device_id, transfer_nodes, from_alighted, to_alighted, "
+        "dataset_version) VALUES ('s5', 5000, 5000, NULL, 'd', '[]', 1, 1, 'e')",
+      );
+      await five.customStatement("INSERT INTO ride_leg VALUES ('s5', 0, 'l_a', 'r_a', 'n_a', 'n_b', NULL, NULL, 0, '線', 'A', 'B')");
+      await five.close();
+
+      final session = ((await cold().run()) as StartReady).session;
+      final version = await session.db.customSelect('PRAGMA user_version').getSingle();
+      expect(version.read<int>('user_version'), 6);
+      expect(File(p.join(paths.support.path, 'user.before-5.sqlite')).existsSync(), isTrue, reason: '올리기 전 사본');
+      final store = session.records;
+      final old = (await store.allRides()).firstWhere((ride) => ride.id == 's5');
+      expect([old.legs.single.shownServiceId, old.legs.single.lineLabel, old.updatedAt], [null, '線', 5000]);
+
+      // 고른 계통을 저장하고, 이름표만 고친 수정에도 남는다
+      final picked = sampleRide('p', legs: 2);
+      final withService = picked.piece(
+        id: picked.rideId,
+        legs: [picked.legs.first.withShownService('s_keihin_tohoku'), picked.legs.last],
+        transferNodes: picked.transferNodes,
+        fromAlighted: picked.fromAlighted,
+        toAlighted: picked.toAlighted,
+        updatedAt: 1,
+        deletedAt: null,
+      );
+      await store.apply(Change(before: const [], after: [withService]));
+      final saved = (await store.allRides()).firstWhere((ride) => ride.id == 'p');
+      expect([for (final leg in saved.legs) leg.shownServiceId], ['s_keihin_tohoku', null]);
+      final relabeled = saved.piece(
+        id: saved.rideId,
+        legs: [for (final leg in saved.legs) leg.labeled(lineLabel: '新', fromLabel: leg.fromLabel, toLabel: leg.toLabel)],
+        transferNodes: saved.transferNodes,
+        fromAlighted: saved.fromAlighted,
+        toAlighted: saved.toAlighted,
+        updatedAt: 2,
+        deletedAt: null,
+      );
+      await store.apply(Change(before: [saved], after: [relabeled]));
+      final edited = (await store.allRides()).firstWhere((ride) => ride.id == 'p');
+      expect([for (final leg in edited.legs) (leg.lineLabel, leg.shownServiceId)], [('新', 's_keihin_tohoku'), ('新', null)]);
+      // 백업에 들어가고 다시 읽힌다
+      final snapshot = await store.snapshot();
+      final text = BackupFile(
+        header: const BackupHeader(userVersion: userSchemaVersion, edition: 'e', appBuild: 1, exportedAt: 1),
+        contents: snapshot,
+      ).encode();
+      final back = BackupFile.decode(text, upgradeTo: userSchemaVersion).contents.rides.firstWhere((ride) => ride.id == 'p');
+      expect([for (final leg in back.legs) leg.shownServiceId], ['s_keihin_tohoku', null]);
+      await session.close();
+
+      final fresh = File(p.join(scratch.path, 'fresh6.sqlite'));
       final db = UserDb(openDirect(fresh));
       await db.customSelect('SELECT 1').get();
       await db.close();

@@ -81,6 +81,8 @@ CMP={
  'packages/noriori_core/lib/src/date/date_rules.dart':(8,'기준일과의 앞뒤 2, 탑승일이 오늘·1년 뒤인지 2, 예정인지 1, 지난 예정(그날이 왔는가·그 전에 저장했는가·확인한 날 뒤인가) 3'),
  'packages/noriori_core/lib/src/date/date_span.dart':(1,'범위 원문이 거꾸로인지'),
  'packages/noriori_core/lib/src/importing/csv_export.dart':(1,'순번 정렬'),
+ 'packages/noriori_core/lib/src/network/leg_marks.dart':(1,'고를 계통 정렬(계통 ID)'),
+ 'packages/noriori_core/lib/src/network/route_tree.dart':(2,'경로 그림 한 층의 갈래 정렬(레인 자리, 갈래 번호)'),
  'packages/noriori_core/lib/src/importing/csv_import.dart':(2,'후보 계통 정렬(본선 먼저, ID)'),
  'packages/noriori_core/lib/src/network/display_rules.dart':(48,'화면 날과 연결 끝의 앞뒤(끝났는가·아직 없는가), 토막 가운데 가장 늦게 끝난 것 고르기와 그 정렬, 범위 끝 안에서 시작한 다른 종류 연결(_oneOnDay), 엇갈린 토막(_onePerLine), 운행 토막(하루 원문)과의 겹침, 순번·km·등급 정렬'),
  'packages/noriori_core/lib/src/network/line_stitch.dart':(6,'해 글자(개업·폐지 해)와 속한 기간이 끝난 해의 앞뒤 3, 옛 선형이 닫힌 뒤까지 열린 칸 1, 역마다 가장 이른 개업 해 2'),

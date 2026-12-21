@@ -518,6 +518,8 @@ List<RideLeg> _legsOf(
         lineLabel: piece == null ? leg.lineLabel : (lineNameOf?.call(piece.shown) ?? leg.lineLabel),
         fromLabel: atStart ? leg.fromLabel : nameOf(from),
         toLabel: atEnd ? leg.toLabel : nameOf(to),
+        // 표시용 계통은 같은 계통 조각에 그대로 남는다(계통이 구간 일부도 덮으므로). 다른 계통 조각은 고르지 않은 것이다
+        shownServiceId: sameRoute ? leg.shownServiceId : null,
       ),
     );
   }

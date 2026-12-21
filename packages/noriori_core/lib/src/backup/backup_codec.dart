@@ -57,7 +57,35 @@ final class BackupContents {
 typedef BackupStep = Map<String, Object?> Function(Map<String, Object?> tables);
 
 /// 스키마를 올릴 때 마이그레이션과 함께 추가한다. 나간 파일은 고칠 수 없다.
-const Map<int, BackupStep> backupSteps = {1: _withoutPhoto, 2: _withVisitTone, 3: _withJourney, 4: _withShownLineCache};
+const Map<int, BackupStep> backupSteps = {
+  1: _withoutPhoto,
+  2: _withVisitTone,
+  3: _withJourney,
+  4: _withShownLineCache,
+  5: _withShownService,
+};
+
+/// 5 → 6. 기록 구간에 표시용 운행 계통 칸(`shown_service_id`)이 생겼다. 옛 파일의 구간마다 null(고르지 않음)을 넣는다.
+Map<String, Object?> _withShownService(Map<String, Object?> tables) {
+  final rides = tables['ride'];
+  if (rides is! List<Object?>) return tables;
+  return {
+    ...tables,
+    'ride': [
+      for (final ride in rides)
+        if (ride is Map<String, Object?> && ride['legs'] is List<Object?>)
+          {
+            ...ride,
+            'legs': [
+              for (final leg in ride['legs']! as List<Object?>)
+                if (leg is Map<String, Object?>) {...leg, 'shown_service_id': null} else leg,
+            ],
+          }
+        else
+          ride,
+    ],
+  };
+}
 
 /// 4 → 5. 해석 캐시에 화면 노선 칸이 생겼다. 백업에는 캐시가 없어 파일의 꼴은 그대로다.
 Map<String, Object?> _withShownLineCache(Map<String, Object?> tables) => tables;
@@ -278,6 +306,7 @@ Map<String, Object?> _legToJson(RideLeg leg) => {
       'line_label': leg.lineLabel,
       'from_label': leg.fromLabel,
       'to_label': leg.toLabel,
+      'shown_service_id': leg.shownServiceId,
     };
 
 RideLeg _legFromJson(Map<String, Object?> json) => RideLeg(
@@ -292,6 +321,7 @@ RideLeg _legFromJson(Map<String, Object?> json) => RideLeg(
       lineLabel: json['line_label']! as String,
       fromLabel: json['from_label']! as String,
       toLabel: json['to_label']! as String,
+      shownServiceId: json['shown_service_id'] as String?,
     );
 
 Map<String, Object?> _rideToJson(Ride ride) => {

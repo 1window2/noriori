@@ -749,7 +749,14 @@ enum _CostKind {
 
 /// 찾기 조건. 기본값이면 경유 없는 첫 후보 찾기다.
 final class _Ask {
-  const _Ask({this.kind = _CostKind.first, this.banned = const {}, this.via = const [], this.viaChange = const [], this.cap});
+  const _Ask({
+    this.kind = _CostKind.first,
+    this.banned = const {},
+    this.via = const [],
+    this.viaChange = const [],
+    this.cap,
+    this.only,
+  });
 
   /// 경유역 원문(노드 ID)을 그 역 묶음의 노드 집합으로 바꾼다.
   factory _Ask.of(Network network, List<String> via, List<bool> viaChange) => via.isEmpty
@@ -759,8 +766,14 @@ final class _Ask {
           viaChange: [for (var i = 0; i < via.length; i++) i < viaChange.length && viaChange[i]],
         );
 
-  _Ask copy({_CostKind? kind, Set<String>? banned, int? cap}) =>
-      _Ask(kind: kind ?? this.kind, banned: banned ?? this.banned, via: via, viaChange: viaChange, cap: cap ?? this.cap);
+  _Ask copy({_CostKind? kind, Set<String>? banned, int? cap, Set<String>? only}) => _Ask(
+        kind: kind ?? this.kind,
+        banned: banned ?? this.banned,
+        via: via,
+        viaChange: viaChange,
+        cap: cap ?? this.cap,
+        only: only ?? this.only,
+      );
 
   final _CostKind kind;
 
@@ -775,7 +788,14 @@ final class _Ask {
 
   /// trunk 가지치기 상한(`C_alt`).
   final int? cap;
+
+  /// 허용 칸: `칸\u0000계통`. 있으면 이 밖의 칸(이관 이음 칸 포함)은 타지 않는다. 사용자가 경로 그림에서 고른 갈래의 조합을
+  /// 검증하는 찾기다(조합 칸 열만 허용, v1.1.0-route-tree.md §5.2).
+  final Set<String>? only;
 }
+
+/// [Journey.edges]와 짝인 허용 칸 열쇠.
+String _onlyKey(String edge, String route) => '$edge\u0000$route';
 
 _Cost _costOf(_CostKind kind, _Tally t) => switch (kind) {
   _CostKind.first => (t.weighted, t.stale, t.joins, t.shink),
@@ -809,6 +829,7 @@ _Found? _search(
   final via = ask.via;
   final viaChange = ask.viaChange;
   final cap = kind == _CostKind.trunk ? ask.cap : null;
+  final only = ask.only;
   List<String> sameStation(String node) => graph.members[groups[node]] ?? [node];
   final goal = sameStation(to).toSet();
   String key(String node, String route, int layer) => '$node\u0000$route\u0000$layer';
@@ -877,6 +898,7 @@ _Found? _search(
     final passed = step.layer > 0 && back[state(step.node, step.routeId, step.fresh, step.layer)]?.layer == step.layer - 1;
     for (final hop in hops) {
       if (hop.routeId != step.routeId || !usable(hop.suspended) || banned.contains(hop.edge)) continue;
+      if (only != null && !only.contains(_onlyKey(hop.edge, hop.routeId))) continue;
       if (again && !rules.leaves(step.routeId, step.node, hop.node)) continue;
       // 타고 온 칸을 바로 되짚기: 그 계통이 끝나는 막다른 곳이면 열차가 돌아 나가 무게가 없다. 계통 가운데면 내려서 반대 방향을
       // 다시 타는 것이라 막 지난 경유역에서만 되고 갈아탐 무게가 붙는다. 그래야 닫힌 계통에서 경유역까지 갔다 무게 없이
@@ -907,6 +929,7 @@ _Found? _search(
     // 이관 이음매에서 이어 달린다. 환승 무게 없이 뒤 칸을 실제로 타고 나갈 때만이다
     for (final seam in graph.seams['${step.node}\u0000${step.routeId}'] ?? const <_Seam>[]) {
       if (!usable(seam.suspended) || banned.contains(seam.edge)) continue;
+      if (only != null && !only.contains(_onlyKey(seam.edge, seam.routeId))) continue;
       if (rules.idle(step.routeId, step.node) || rules.idle(seam.routeId, step.node)) continue;
       go(
         seam.node,

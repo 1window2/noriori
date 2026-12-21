@@ -1720,6 +1720,17 @@ class $RideLegTableTable extends RideLegTable
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _shownServiceIdMeta = const VerificationMeta(
+    'shownServiceId',
+  );
+  @override
+  late final GeneratedColumn<String> shownServiceId = GeneratedColumn<String>(
+    'shown_service_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     rideId,
@@ -1734,6 +1745,7 @@ class $RideLegTableTable extends RideLegTable
     lineLabel,
     fromLabel,
     toLabel,
+    shownServiceId,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -1845,6 +1857,15 @@ class $RideLegTableTable extends RideLegTable
     } else if (isInserting) {
       context.missing(_toLabelMeta);
     }
+    if (data.containsKey('shown_service_id')) {
+      context.handle(
+        _shownServiceIdMeta,
+        shownServiceId.isAcceptableOrUnknown(
+          data['shown_service_id']!,
+          _shownServiceIdMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -1902,6 +1923,10 @@ class $RideLegTableTable extends RideLegTable
         DriftSqlType.string,
         data['${effectivePrefix}to_label'],
       )!,
+      shownServiceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}shown_service_id'],
+      ),
     );
   }
 
@@ -1925,6 +1950,9 @@ class RideLegRow extends DataClass implements Insertable<RideLegRow> {
   final String lineLabel;
   final String fromLabel;
   final String toLabel;
+
+  /// 표시용 운행 계통(사용자가 겹치는 구간에서 고른 계통, 스키마 6). 해석·집계는 보지 않는다. 고르지 않았으면 NULL이다.
+  final String? shownServiceId;
   const RideLegRow({
     required this.rideId,
     required this.seq,
@@ -1938,6 +1966,7 @@ class RideLegRow extends DataClass implements Insertable<RideLegRow> {
     required this.lineLabel,
     required this.fromLabel,
     required this.toLabel,
+    this.shownServiceId,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1958,6 +1987,9 @@ class RideLegRow extends DataClass implements Insertable<RideLegRow> {
     map['line_label'] = Variable<String>(lineLabel);
     map['from_label'] = Variable<String>(fromLabel);
     map['to_label'] = Variable<String>(toLabel);
+    if (!nullToAbsent || shownServiceId != null) {
+      map['shown_service_id'] = Variable<String>(shownServiceId);
+    }
     return map;
   }
 
@@ -1979,6 +2011,9 @@ class RideLegRow extends DataClass implements Insertable<RideLegRow> {
       lineLabel: Value(lineLabel),
       fromLabel: Value(fromLabel),
       toLabel: Value(toLabel),
+      shownServiceId: shownServiceId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(shownServiceId),
     );
   }
 
@@ -2000,6 +2035,7 @@ class RideLegRow extends DataClass implements Insertable<RideLegRow> {
       lineLabel: serializer.fromJson<String>(json['lineLabel']),
       fromLabel: serializer.fromJson<String>(json['fromLabel']),
       toLabel: serializer.fromJson<String>(json['toLabel']),
+      shownServiceId: serializer.fromJson<String?>(json['shownServiceId']),
     );
   }
   @override
@@ -2018,6 +2054,7 @@ class RideLegRow extends DataClass implements Insertable<RideLegRow> {
       'lineLabel': serializer.toJson<String>(lineLabel),
       'fromLabel': serializer.toJson<String>(fromLabel),
       'toLabel': serializer.toJson<String>(toLabel),
+      'shownServiceId': serializer.toJson<String?>(shownServiceId),
     };
   }
 
@@ -2034,6 +2071,7 @@ class RideLegRow extends DataClass implements Insertable<RideLegRow> {
     String? lineLabel,
     String? fromLabel,
     String? toLabel,
+    Value<String?> shownServiceId = const Value.absent(),
   }) => RideLegRow(
     rideId: rideId ?? this.rideId,
     seq: seq ?? this.seq,
@@ -2047,6 +2085,9 @@ class RideLegRow extends DataClass implements Insertable<RideLegRow> {
     lineLabel: lineLabel ?? this.lineLabel,
     fromLabel: fromLabel ?? this.fromLabel,
     toLabel: toLabel ?? this.toLabel,
+    shownServiceId: shownServiceId.present
+        ? shownServiceId.value
+        : this.shownServiceId,
   );
   RideLegRow copyWithCompanion(RideLegTableCompanion data) {
     return RideLegRow(
@@ -2066,6 +2107,9 @@ class RideLegRow extends DataClass implements Insertable<RideLegRow> {
       lineLabel: data.lineLabel.present ? data.lineLabel.value : this.lineLabel,
       fromLabel: data.fromLabel.present ? data.fromLabel.value : this.fromLabel,
       toLabel: data.toLabel.present ? data.toLabel.value : this.toLabel,
+      shownServiceId: data.shownServiceId.present
+          ? data.shownServiceId.value
+          : this.shownServiceId,
     );
   }
 
@@ -2083,7 +2127,8 @@ class RideLegRow extends DataClass implements Insertable<RideLegRow> {
           ..write('resolveUnknown: $resolveUnknown, ')
           ..write('lineLabel: $lineLabel, ')
           ..write('fromLabel: $fromLabel, ')
-          ..write('toLabel: $toLabel')
+          ..write('toLabel: $toLabel, ')
+          ..write('shownServiceId: $shownServiceId')
           ..write(')'))
         .toString();
   }
@@ -2102,6 +2147,7 @@ class RideLegRow extends DataClass implements Insertable<RideLegRow> {
     lineLabel,
     fromLabel,
     toLabel,
+    shownServiceId,
   );
   @override
   bool operator ==(Object other) =>
@@ -2118,7 +2164,8 @@ class RideLegRow extends DataClass implements Insertable<RideLegRow> {
           other.resolveUnknown == this.resolveUnknown &&
           other.lineLabel == this.lineLabel &&
           other.fromLabel == this.fromLabel &&
-          other.toLabel == this.toLabel);
+          other.toLabel == this.toLabel &&
+          other.shownServiceId == this.shownServiceId);
 }
 
 class RideLegTableCompanion extends UpdateCompanion<RideLegRow> {
@@ -2134,6 +2181,7 @@ class RideLegTableCompanion extends UpdateCompanion<RideLegRow> {
   final Value<String> lineLabel;
   final Value<String> fromLabel;
   final Value<String> toLabel;
+  final Value<String?> shownServiceId;
   final Value<int> rowid;
   const RideLegTableCompanion({
     this.rideId = const Value.absent(),
@@ -2148,6 +2196,7 @@ class RideLegTableCompanion extends UpdateCompanion<RideLegRow> {
     this.lineLabel = const Value.absent(),
     this.fromLabel = const Value.absent(),
     this.toLabel = const Value.absent(),
+    this.shownServiceId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   RideLegTableCompanion.insert({
@@ -2163,6 +2212,7 @@ class RideLegTableCompanion extends UpdateCompanion<RideLegRow> {
     required String lineLabel,
     required String fromLabel,
     required String toLabel,
+    this.shownServiceId = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : rideId = Value(rideId),
        seq = Value(seq),
@@ -2187,6 +2237,7 @@ class RideLegTableCompanion extends UpdateCompanion<RideLegRow> {
     Expression<String>? lineLabel,
     Expression<String>? fromLabel,
     Expression<String>? toLabel,
+    Expression<String>? shownServiceId,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2202,6 +2253,7 @@ class RideLegTableCompanion extends UpdateCompanion<RideLegRow> {
       if (lineLabel != null) 'line_label': lineLabel,
       if (fromLabel != null) 'from_label': fromLabel,
       if (toLabel != null) 'to_label': toLabel,
+      if (shownServiceId != null) 'shown_service_id': shownServiceId,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2219,6 +2271,7 @@ class RideLegTableCompanion extends UpdateCompanion<RideLegRow> {
     Value<String>? lineLabel,
     Value<String>? fromLabel,
     Value<String>? toLabel,
+    Value<String?>? shownServiceId,
     Value<int>? rowid,
   }) {
     return RideLegTableCompanion(
@@ -2234,6 +2287,7 @@ class RideLegTableCompanion extends UpdateCompanion<RideLegRow> {
       lineLabel: lineLabel ?? this.lineLabel,
       fromLabel: fromLabel ?? this.fromLabel,
       toLabel: toLabel ?? this.toLabel,
+      shownServiceId: shownServiceId ?? this.shownServiceId,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2277,6 +2331,9 @@ class RideLegTableCompanion extends UpdateCompanion<RideLegRow> {
     if (toLabel.present) {
       map['to_label'] = Variable<String>(toLabel.value);
     }
+    if (shownServiceId.present) {
+      map['shown_service_id'] = Variable<String>(shownServiceId.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -2298,6 +2355,7 @@ class RideLegTableCompanion extends UpdateCompanion<RideLegRow> {
           ..write('lineLabel: $lineLabel, ')
           ..write('fromLabel: $fromLabel, ')
           ..write('toLabel: $toLabel, ')
+          ..write('shownServiceId: $shownServiceId, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -6849,6 +6907,7 @@ typedef $$RideLegTableTableCreateCompanionBuilder =
       required String lineLabel,
       required String fromLabel,
       required String toLabel,
+      Value<String?> shownServiceId,
       Value<int> rowid,
     });
 typedef $$RideLegTableTableUpdateCompanionBuilder =
@@ -6865,6 +6924,7 @@ typedef $$RideLegTableTableUpdateCompanionBuilder =
       Value<String> lineLabel,
       Value<String> fromLabel,
       Value<String> toLabel,
+      Value<String?> shownServiceId,
       Value<int> rowid,
     });
 
@@ -6951,6 +7011,11 @@ class $$RideLegTableTableFilterComposer
 
   ColumnFilters<String> get toLabel => $composableBuilder(
     column: $table.toLabel,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get shownServiceId => $composableBuilder(
+    column: $table.shownServiceId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -7042,6 +7107,11 @@ class $$RideLegTableTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get shownServiceId => $composableBuilder(
+    column: $table.shownServiceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$RideTableTableOrderingComposer get rideId {
     final $$RideTableTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -7112,6 +7182,11 @@ class $$RideLegTableTableAnnotationComposer
   GeneratedColumn<String> get toLabel =>
       $composableBuilder(column: $table.toLabel, builder: (column) => column);
 
+  GeneratedColumn<String> get shownServiceId => $composableBuilder(
+    column: $table.shownServiceId,
+    builder: (column) => column,
+  );
+
   $$RideTableTableAnnotationComposer get rideId {
     final $$RideTableTableAnnotationComposer composer = $composerBuilder(
       composer: this,
@@ -7176,6 +7251,7 @@ class $$RideLegTableTableTableManager
                 Value<String> lineLabel = const Value.absent(),
                 Value<String> fromLabel = const Value.absent(),
                 Value<String> toLabel = const Value.absent(),
+                Value<String?> shownServiceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RideLegTableCompanion(
                 rideId: rideId,
@@ -7190,6 +7266,7 @@ class $$RideLegTableTableTableManager
                 lineLabel: lineLabel,
                 fromLabel: fromLabel,
                 toLabel: toLabel,
+                shownServiceId: shownServiceId,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -7206,6 +7283,7 @@ class $$RideLegTableTableTableManager
                 required String lineLabel,
                 required String fromLabel,
                 required String toLabel,
+                Value<String?> shownServiceId = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => RideLegTableCompanion.insert(
                 rideId: rideId,
@@ -7220,6 +7298,7 @@ class $$RideLegTableTableTableManager
                 lineLabel: lineLabel,
                 fromLabel: fromLabel,
                 toLabel: toLabel,
+                shownServiceId: shownServiceId,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

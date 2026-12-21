@@ -42,12 +42,12 @@
 | [国土数値情報 鉄道時系列データ (N05)](https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-N05-2024.html), 일본 국토교통성 | N02와 OSM에 없는 폐선 구간의 선로 모양 (`source/geometry/n05.yaml`), OSM 폐선 경로의 대조 (`overrides/closed_geometry.json`) | 国土数値情報 이용 조건 (非商用). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成 |
 | [station_database](https://github.com/Seo-4d696b75/station_database), Seo-4d696b75 | 역 목록과 좌표의 시드 | CC BY-SA 4.0 |
 | [일본어 위키백과](https://ja.wikipedia.org/) | 노선도, 분기와 연결, 폐선 구간의 이력과 거리, 역명의 옛 표기와 읽기 | CC BY-SA 4.0 |
-| [Wikidata](https://www.wikidata.org/) | 영어 이름, 일부 역 좌표 | CC0 1.0 |
+| [Wikidata](https://www.wikidata.org/) | 영어 이름, 일부 역 좌표, 경로 표시의 노선·운행 계통 식별 색(P465, 근사. 사본 `source/colors/wikidata_p465.json` → `overrides/line_color.json`·`overrides/services.json`의 color → `master.sqlite`의 `line_color`·`service_color`) | CC0 1.0 |
 | [나무위키](https://namu.wiki/) | 한국어 표제어 표기. 문서 본문은 쓰지 않음 | 사이트 라이선스 CC BY-NC-SA 2.0 KR. 표제어 표기는 사실 정보로 취급 |
 | [노리츠부시](https://www.noritsubushi.org/) (乗りつぶし) | 영업거리, 역 순서, 개업일과 폐지일의 뼈대, 일본어 표기 | 사실 정보로 취급. 사이트의 문장과 이미지는 쓰지 않음 |
 | [영어 위키백과](https://en.wikipedia.org/) | 일부 영어 이름의 대조 | CC BY-SA 4.0 |
 | [Wikimedia Commons](https://commons.wikimedia.org/) | 역명판·옛 사진·노선도 판독(영어 표기, 옛 이름, 정류장 자리). 사진은 저장소에 넣지 않고 읽은 표기만 근거 칸에 적음 | 파일마다 다름. 판독한 표기는 사실 정보로 취급 |
-| 철도 사업자 공식 사이트·시각표·역 안내 | 영어 공식 이름, 운행 사실(직통·정차·계절 운행) | 사실 정보로 취급. 문장과 이미지는 쓰지 않음 |
+| 철도 사업자 공식 사이트·시각표·역 안내 | 영어 공식 이름, 운행 사실(직통·정차·계절 운행), 노선 기호 글자·기호 꼴의 관찰(행마다 근거 칸. 로고·서체·그림 파일은 쓰지 않고 앱이 어휘로 직접 그림. 노선 기호를 막은 운영사는 `overrides/badge_policy.json`) | 사실 정보로 취급. 문장과 이미지는 쓰지 않음 |
 | [公共交通オープンデータセンター](https://www.odpt.org/) (東京都交通局 데이터) | 都営 역의 영어 공식 이름 대조 | 公共交通オープンデータ基本ライセンス. 역 이름은 사실 정보로 취급 |
 | [国立国会図書館デジタルコレクション](https://dl.ndl.go.jp/) | 옛 역 이름·읽기·개업일과 폐지일의 근거 (인터넷 공개 자료의 검색 결과 발췌만) | 사실 정보로 취급. 근거 칸에는 짧은 발췌와 자료 번호만 둠 |
 | [国立公文書館デジタルアーカイブ](https://www.digital.archives.go.jp/) | 면허·폐지 공문서의 날짜 근거 | 사실 정보로 취급 |
