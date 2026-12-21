@@ -206,7 +206,6 @@ class _Translations$map$ja implements Translations$map$ko {
 	@override String get firstRideHint => '路線を選んで2駅をタップ';
 	@override String left({required Object km}) => '残り ${km} km';
 	@override String get continueTitle => '乗りつぶし中の路線';
-	@override String get onlyRidden => '乗車済のみ';
 	@override String get sheetHandle => '乗りつぶし中の路線一覧を開く';
 	@override String get year => '年';
 	@override String get yearHint => 'その年までの乗車区間のみ色表示';
@@ -633,7 +632,6 @@ class _Translations$importing$ja implements Translations$importing$ko {
 	@override String missed({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '一致しなかった行 ${count}件',
 	);
-	@override String get missedHint => '記録に残り、完乗率の対象外';
 	@override String broken({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '読み込めなかった行 ${count}件',
 	);
@@ -1575,7 +1573,6 @@ extension on TranslationsJa {
 			'map.firstRideHint' => '路線を選んで2駅をタップ',
 			'map.left' => ({required Object km}) => '残り ${km} km',
 			'map.continueTitle' => '乗りつぶし中の路線',
-			'map.onlyRidden' => '乗車済のみ',
 			'map.sheetHandle' => '乗りつぶし中の路線一覧を開く',
 			'map.year' => '年',
 			'map.yearHint' => 'その年までの乗車区間のみ色表示',
@@ -1967,7 +1964,6 @@ extension on TranslationsJa {
 			'importing.existing' => 'すでにある記録',
 			'importing.deleted' => '削除した記録も再度取り込む',
 			'importing.missed' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '一致しなかった行 ${count}件', ), 
-			'importing.missedHint' => '記録に残り、完乗率の対象外',
 			'importing.broken' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '読み込めなかった行 ${count}件', ), 
 			'importing.brokenHint' => '形式エラーのため対象外',
 			'importing.kmDiffers' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '距離が異なる行 ${count}件', ), 
@@ -2044,10 +2040,10 @@ extension on TranslationsJa {
 			'sources.stationDatabase.use' => '駅一覧と座標',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
 			'sources.wikipedia.name' => '日本語版ウィキペディア',
-			_ => null,
-		} ?? switch (path) {
 			'sources.wikipedia.use' => '路線図、接続、廃線履歴、読み',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
+			_ => null,
+		} ?? switch (path) {
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => '英語名、一部の駅座標',
 			'sources.wikidata.terms' => 'CC0 1.0',

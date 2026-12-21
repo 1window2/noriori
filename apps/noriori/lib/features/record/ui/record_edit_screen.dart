@@ -4,12 +4,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
+import '../controller/edit_route_rules.dart';
 import '../controller/line_search_controller.dart' show SearchRow;
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
@@ -23,6 +25,8 @@ import 'session_date.dart' show DateAnswer, PlannedPill, SessionDateDialog, plan
 import 'session_save_bar.dart' show relocationLabel;
 import '../../../app/log.dart';
 import '../../../app/widgets/notice_snack.dart';
+
+export '../controller/edit_route_rules.dart' show canEditRoute, canRepickService;
 
 /// 기록 수정과 재해석 답변 (ARCHITECTURE §2.3 `/record/:rideId`).
 class RecordEditScreen extends ConsumerWidget {
@@ -47,82 +51,6 @@ class RecordEditScreen extends ConsumerWidget {
   }
 }
 
-/// 구간이 없거나 가져오기에서 노선을 찾지 못한 기록. 노선을 새로 골라 고친다.
-bool _needsLine(Network network, List<RideLeg> legs) =>
-    legs.isEmpty || legs.first.routeId.value == unmatchedRef || !network.routes.containsKey(legs.first.routeId.value);
-
-/// 순환 계통을 같은 역에서 여러 바퀴 돈 기록 (DESIGN §2.8 G).
-bool _isLaps(Network network, List<RideLeg> legs) {
-  if (legs.length < 2) return false;
-  final first = legs.first;
-  if (first.fromNode != first.toNode || !(network.routes[first.routeId.value]?.closed ?? false)) return false;
-  return legs.every((leg) => leg.routeId == first.routeId && leg.fromNode == first.fromNode && leg.toNode == first.toNode);
-}
-
-/// 한 선택기 줄(같은 노선 계통·이관 노선)이 모든 구간과 두 끝역을 품는 기준 계통을 찾는다.
-/// 이관 구간 역에서 출발하면 첫 구간이 이어받은 노선 계통이라 첫 구간만으로 판정하면 놓친다.
-String? _anchorRoute(Network network, List<RideLeg> legs) {
-  final selector = SelectorBuilder(network);
-  final seen = <String>{};
-  for (final leg in legs) {
-    final id = leg.routeId.value;
-    if (!seen.add(id)) continue;
-    final route = network.routes[id];
-    if (route == null) continue;
-    final strip = {id, ...network.routesOfLine(route.lineId), ...selector.handRoutes(id)};
-    if (!legs.every((item) => strip.contains(item.routeId.value))) continue;
-    bool stopsAt(String node) =>
-        strip.any((r) => network.routes.containsKey(r) && network.stops(r).any((stop) => stop.node == node));
-    if (stopsAt(legs.first.fromNode.value) && stopsAt(legs.last.toNode.value)) return id;
-  }
-  return null;
-}
-
-/// 기록 수정에서 구간을 역 선택기로 다시 고를 수 있는가.
-///
-/// 구간이 없거나 노선을 찾지 못한 가져오기 기록은 노선을 새로 골라 고친다.
-/// 구간이 하나, 여러 바퀴, 한 노선의 여러 계통, 한 선택기 줄(같은 노선의 계통·이관 노선)로 이어진 구간이면 된다.
-/// 여러 노선을 한 번에 기록한 것은 아니다. 운행 계통 기록도 한 선택기 줄에 들면 된다(구간을 바꾸면 운행 계통을 지운다).
-/// 여러 노선에 걸친 운행 계통 기록은 계통 입력 화면으로 다시 고른다([canRepickService]).
-bool canEditRoute(Network network, Ride ride) {
-  final legs = ride.legs;
-  if (ride.serviceId != null && legs.isEmpty) return false;
-  if (legs.isEmpty || legs.first.routeId.value == unmatchedRef) return true;
-  if (legs.length == 1) return true;
-  if (_isLaps(network, legs)) return true;
-  if (legs.every((leg) => leg.lineId == legs.first.lineId)) return true;
-  for (var i = 0; i + 1 < legs.length; i++) {
-    if (legs[i].toNode != legs[i + 1].fromNode) return false;
-  }
-  return _anchorRoute(network, legs) != null;
-}
-
-/// 역 선택기로 고칠 수 없는 운행 계통 기록을 계통 입력 화면으로 다시 고를 수 있는가. 그 계통이 지금 판에 있어야 한다.
-bool canRepickService(Network network, Ride ride) {
-  final id = ride.serviceId;
-  return id != null && !canEditRoute(network, ride) && network.data.services.any((service) => service.id == id.value);
-}
-
-/// 저장된 구간으로 선택기를 여는 값.
-EditRouteSeed _seedOf(Network network, List<RideLeg> legs, String? dateInput, RideId ride) {
-  final first = legs.first;
-  final last = legs.last;
-  final crossLine = legs.length > 1 && !legs.every((leg) => leg.lineId == first.lineId);
-  final anchorId = crossLine ? _anchorRoute(network, legs) : null;
-  final anchor = anchorId == null ? null : network.routes[anchorId];
-  return EditRouteSeed(
-    lineId: anchor?.lineId ?? first.lineId.value,
-    routeId: anchor?.id ?? first.routeId.value,
-    fromNode: first.fromNode.value,
-    toNode: last.toNode.value,
-    lastRouteId: anchor?.id ?? last.routeId.value,
-    dateInput: dateInput,
-    direction: first.direction,
-    laps: _isLaps(network, legs) ? legs.length : 1,
-    editingRideId: ride,
-  );
-}
-
 class _Form extends ConsumerStatefulWidget {
   const _Form({required this.ride});
 
@@ -133,7 +61,7 @@ class _Form extends ConsumerStatefulWidget {
 }
 
 class _FormState extends ConsumerState<_Form> {
-  late final _date = TextEditingController(text: widget.ride.dateInput?.replaceAll('-XX', ''));
+  late final _date = TextEditingController(text: dateFieldText(widget.ride.dateInput));
   late final _times = TextEditingController(text: widget.ride.times);
   late final _train = TextEditingController(text: widget.ride.trainName);
   late final _car = TextEditingController(text: widget.ride.carNo);
@@ -187,11 +115,6 @@ class _FormState extends ConsumerState<_Form> {
     super.dispose();
   }
 
-  String? _text(TextEditingController field) {
-    final value = field.text.trim();
-    return value.isEmpty ? null : value;
-  }
-
   static String? _plain(String? value) {
     final trimmed = value?.trim();
     return trimmed == null || trimmed.isEmpty ? null : trimmed;
@@ -205,7 +128,7 @@ class _FormState extends ConsumerState<_Form> {
   /// 읽을 수 없으면 [FormatException].
   String? _readDate(String text) {
     final stored = widget.ride.dateInput;
-    if (stored != null && text.trim() == stored.replaceAll('-XX', '')) return stored;
+    if (stored != null && text.trim() == dateFieldText(stored)) return stored;
     final today = ref.read(todayProvider);
     return parseRideInput(text, today: today, horizon: futureHorizon(today));
   }
@@ -231,10 +154,10 @@ class _FormState extends ConsumerState<_Form> {
     final changed = _legsChanged;
     var after = ride.edited(
       dateInput: date,
-      times: _text(_times),
-      trainName: _text(_train),
-      carNo: _text(_car),
-      note: _text(_note),
+      times: _plain(_times.text),
+      trainName: _plain(_train.text),
+      carNo: _plain(_car.text),
+      note: _plain(_note.text),
       fromAlighted: _fromAlighted,
       toAlighted: _toAlighted,
       transferNodes: transfers,
@@ -258,11 +181,11 @@ class _FormState extends ConsumerState<_Form> {
   /// 고친 것이 있는가. 있으면 닫기 전에 묻는다.
   bool get _dirty {
     final ride = widget.ride;
-    return _date.text.trim() != (ride.dateInput?.replaceAll('-XX', '') ?? '') ||
-        _text(_times) != _plain(ride.times) ||
-        _text(_train) != _plain(ride.trainName) ||
-        _text(_car) != _plain(ride.carNo) ||
-        _text(_note) != _plain(ride.note) ||
+    return _date.text.trim() != (dateFieldText(ride.dateInput) ?? '') ||
+        _plain(_times.text) != _plain(ride.times) ||
+        _plain(_train.text) != _plain(ride.trainName) ||
+        _plain(_car.text) != _plain(ride.carNo) ||
+        _plain(_note.text) != _plain(ride.note) ||
         _fromAlighted != ride.fromAlighted ||
         _toAlighted != ride.toAlighted ||
         !setEquals(_transfers, {for (final node in ride.transferNodes) node.value}) ||
@@ -344,7 +267,7 @@ class _FormState extends ConsumerState<_Form> {
     );
     if (result == null || !mounted) return;
     setState(() {
-      _date.text = result.value?.replaceAll('-XX', '') ?? '';
+      _date.text = dateFieldText(result.value) ?? '';
       _badDate = false;
     });
   }
@@ -364,7 +287,7 @@ class _FormState extends ConsumerState<_Form> {
     final network = ref.read(networkProvider);
     final date = _draftDate;
     final DraftReady? result;
-    if (_needsLine(network, _legs)) {
+    if (needsNewLine(network, _legs)) {
       final row = await Navigator.of(context).push<SearchRow>(
         MaterialPageRoute(builder: (context) => LineSearchScreen(onPick: (row) => Navigator.pop(context, row))),
       );
@@ -374,7 +297,7 @@ class _FormState extends ConsumerState<_Form> {
         line: row,
       );
     } else {
-      result = await _openPicker(_seedOf(network, _legs, date, widget.ride.rideId));
+      result = await _openPicker(editSeedOf(network, _legs, date, widget.ride.rideId));
     }
     if (result == null || !mounted) return;
     _apply(result);
@@ -430,7 +353,7 @@ class _FormState extends ConsumerState<_Form> {
       _legs = result.legs;
       _keepService = result.preserveService;
       _pickedDate = result.dateInput;
-      _date.text = result.dateInput?.replaceAll('-XX', '') ?? '';
+      _date.text = dateFieldText(result.dateInput) ?? '';
       _badDate = false;
       _answers.clear();
     });
@@ -449,7 +372,7 @@ class _FormState extends ConsumerState<_Form> {
   /// 구간 이름을 [date]의 이름으로 다시 적는다. 선택기에서 고른 뒤 탑승일을 또 바꿨을 때만 쓴다.
   Future<List<RideLeg>> _relabel(List<RideLeg> legs, String? date) async {
     final network = ref.read(networkProvider);
-    final day = date == null ? null : normalizeRideDate(DateSpan.parse(date), floor: network.floorDate)?.lo;
+    final day = network.rideDayOf(date);
     final book = ref.read(nameBookOnProvider(day));
     final names = await ref.read(nodeNamesOnProvider)(
       [for (final leg in legs) ...[leg.fromNode.value, leg.toNode.value]],
@@ -803,7 +726,7 @@ class _RouteCard extends ConsumerWidget {
     final network = ref.watch(networkProvider);
     final legs = draft.legs;
     final raw = draft.dateInput;
-    final span = raw == null ? null : normalizeRideDate(DateSpan.parse(raw), floor: network.floorDate);
+    final span = raw == null ? null : network.rideDate(DateSpan.parse(raw));
     final book = ref.watch(nameBookOnProvider(span?.lo));
     List<Expansion> expansions;
     try {
@@ -833,7 +756,7 @@ class _RouteCard extends ConsumerWidget {
         : distinct(expanded);
     final serviceId = draft.serviceId;
     final serviceName = serviceId == null ? null : ref.watch(serviceNameProvider(serviceId.value)).value;
-    final laps = _isLaps(network, legs) ? legs.length : 1;
+    final laps = isLapRide(network, legs) ? legs.length : 1;
     final resolved = !unknown && expansions.isNotEmpty && expansions.every((e) => e.saved && e.meters != null);
     final meters = !resolved ? null : (laps > 1 ? expansions.first.meters! : expansions.fold(0, (sum, e) => sum + e.meters!));
     final first = legs.firstOrNull;

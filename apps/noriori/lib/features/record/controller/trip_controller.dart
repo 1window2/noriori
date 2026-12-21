@@ -31,7 +31,7 @@ final class TripCommands {
   Future<Change> make(String title, Iterable<RideId> ids) async {
     final now = _now;
     final trip = Trip(
-      tripId: TripId(uuidV7(millis: now, randomBytes: secureRandomBytes())),
+      tripId: TripId(newUuid(now)),
       title: title,
       createdAt: now,
       updatedAt: now,

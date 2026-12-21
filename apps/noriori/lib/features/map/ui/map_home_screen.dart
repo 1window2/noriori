@@ -1,7 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -22,6 +20,7 @@ import '../japan_land_boxes.g.dart';
 import '../map_style.dart';
 import 'map_legend_sheet.dart';
 import 'map_style_picker.dart';
+import 'marker_images.dart';
 import 'split_marker.dart';
 
 /// 탑승 칠하기 (ARCHITECTURE §2.6 후보 A). 방식이 바뀌어도 화면은 이 뒤를 모른다.
@@ -453,7 +452,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
         _soloLabelsKey = null;
         try {
           await map.setGeoJsonSource(soloLabelsSource, emptyGeoJson);
-        } catch (_) {}
+        } catch (e) {
+          logFailure('단독 이름표 소스 실패', e);
+        }
       }
       return;
     }
@@ -471,7 +472,9 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       try {
         await map.setGeoJsonSource(soloLabelsSource, geojson);
         _soloLabelsKey = key;
-      } catch (_) {}
+      } catch (e) {
+        logFailure('단독 이름표 소스 실패', e);
+      }
     }
     await _setVisible(map, soloStationDotLayer, true);
     await _setVisible(map, soloStationLabelLayer, true);
@@ -568,36 +571,6 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     }
   }
 
-  /// 꼬리 그림. 위로 갈수록 사라지는 점선이다. 16dp를 세 배로 그린다.
-  /// 지도 라이브러리가 PNG를 화면 배율로 읽으므로 3배 화면에서 제 크기다.
-  Future<Uint8List> _tail(Color color) async {
-    const width = 12.0;
-    const height = 48.0;
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder);
-    for (var dash = 0; dash < 3; dash++) {
-      final paint = Paint()
-        ..color = color.withValues(alpha: 1 - dash * .3)
-        ..strokeWidth = 7
-        ..strokeCap = StrokeCap.round;
-      final bottom = height - dash * 16.0 - 4;
-      canvas.drawLine(Offset(width / 2, bottom), Offset(width / 2, bottom - 7), paint);
-    }
-    final image = await recorder.endRecording().toImage(width.toInt(), height.toInt());
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    return bytes!.buffer.asUint8List();
-  }
-
-  /// 통합 노드 원 자리 차단 그림. 지름에 테를 더한 크기의 투명한 정사각형이다. 기기 배율로 그린다
-  Future<Uint8List> _blank(double ratio) async {
-    final side = ((hubNodeMaxRadius * 2 + hubNodeStroke) * ratio).ceil();
-    final recorder = ui.PictureRecorder();
-    Canvas(recorder);
-    final image = await recorder.endRecording().toImage(side, side);
-    final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
-    return bytes!.buffer.asUint8List();
-  }
-
   /// 스타일 JSON을 만들 때 쓴 토큰. onStyleLoadedCallback이 테마 전환 직후에도 같은 테마의 표식 그림을 올리게 맞춘다
   AppTokens? _styleTokens;
 
@@ -607,11 +580,11 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
     final tokens = _styleTokens ?? context.tokens;
     // 반반 표식은 기기 배율로 그린다. 지도 라이브러리가 그림을 화면 배율로 읽어 바탕 원과 같은 dp가 된다
     final ratio = math.max(1.0, MediaQuery.devicePixelRatioOf(context));
-    final plain = await _tail(tokens.lineClosedUnridden);
-    final red = await _tail(tokens.lineClosedRidden);
+    final plain = await markerTailImage(tokens.lineClosedUnridden);
+    final red = await markerTailImage(tokens.lineClosedRidden);
     await map.addImage(markerImage, plain);
     await map.addImage(markerRiddenImage, red);
-    await map.addImage(hubBlockerImage, await _blank(ratio));
+    await map.addImage(hubBlockerImage, await hubBlankImage(ratio));
     // 반반 표식(왼쪽 JR 녹색, 오른쪽 그 밖 파랑). 테마별 이름으로 올려 지도 엔진의 옛 테마 그림 캐시와 섞이지 않게 한다
     for (final image in splitImages(dark: isDarkMapTokens(tokens))) {
       final png = await splitMarkerPng(
@@ -983,48 +956,23 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _SearchBar(label: t.search, score: score),
-                FilterPillRow(
-                  left: 0,
-                  clip: Clip.none,
-                  // 칩은 짧은 이름(map.chip.*)을 쓴다. 범례 시트는 긴 이름 그대로다 (14회차)
-                  pills: [
-                    FilterPill(
-                      label: t.chip.ridden,
-                      selected: _onlyRidden,
-                      elevated: true,
-                      onTap: () => _toggle(() => _onlyRidden = !_onlyRidden),
-                    ),
-                    FilterPill(
-                      label: t.chip.closed,
-                      selected: showClosed,
-                      elevated: true,
-                      onTap: () => ref
-                          .read(displayOptionsProvider.notifier)
-                          .update(showClosed: !showClosed),
-                    ),
-                    FilterPill(
-                      label: t.chip.names,
-                      selected: _showNames,
-                      elevated: true,
-                      onTap: () => _toggle(() => _showNames = !_showNames),
-                    ),
-                    if (ref.watch(baseTilesProvider) != null)
-                      FilterPill(
-                        label: t.chip.heat,
-                        selected: _heat,
-                        elevated: true,
-                        onTap: () {
-                          _toggle(() => _heat = !_heat);
-                          if (_heat) _refitJapanAfterLayout();
-                        },
-                      ),
-                    FilterPill(
-                      label: t.chip.year,
-                      selected: _year != null,
-                      elevated: true,
-                      onTap: () => _toggleYear(int.parse(ref.read(todayProvider).substring(0, 4))),
-                    ),
-                  ],
+                _MapFilterChips(
+                  onlyRidden: _onlyRidden,
+                  showClosed: showClosed,
+                  showNames: _showNames,
+                  heatChip: ref.watch(baseTilesProvider) != null,
+                  heat: _heat,
+                  year: _year != null,
+                  onRidden: () => _toggle(() => _onlyRidden = !_onlyRidden),
+                  onClosed: () => ref
+                      .read(displayOptionsProvider.notifier)
+                      .update(showClosed: !showClosed),
+                  onNames: () => _toggle(() => _showNames = !_showNames),
+                  onHeat: () {
+                    _toggle(() => _heat = !_heat);
+                    if (_heat) _refitJapanAfterLayout();
+                  },
+                  onYear: () => _toggleYear(int.parse(ref.read(todayProvider).substring(0, 4))),
                 ),
                 if (ref.watch(soloLineIdProvider) case final solo?)
                   FilterPill(
@@ -1089,6 +1037,79 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       ],
     );
     });
+  }
+}
+
+/// 지도 위의 필터 칩 묶음: 승차만·폐선·역 이름·도도부현(내장 배경이 있을 때만, [heatChip])·연도 (DESIGN §7.2).
+/// 칩의 상태와 누름은 지도 화면이 쥔다. 이 위젯은 그리기만 한다
+class _MapFilterChips extends StatelessWidget {
+  const _MapFilterChips({
+    required this.onlyRidden,
+    required this.showClosed,
+    required this.showNames,
+    required this.heatChip,
+    required this.heat,
+    required this.year,
+    required this.onRidden,
+    required this.onClosed,
+    required this.onNames,
+    required this.onHeat,
+    required this.onYear,
+  });
+
+  final bool onlyRidden;
+  final bool showClosed;
+  final bool showNames;
+  final bool heatChip;
+  final bool heat;
+  final bool year;
+  final VoidCallback onRidden;
+  final VoidCallback onClosed;
+  final VoidCallback onNames;
+  final VoidCallback onHeat;
+  final VoidCallback onYear;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.map;
+    return FilterPillRow(
+      left: 0,
+      clip: Clip.none,
+      // 칩은 짧은 이름(map.chip.*)을 쓴다. 범례 시트는 긴 이름 그대로다 (14회차)
+      pills: [
+        FilterPill(
+          label: t.chip.ridden,
+          selected: onlyRidden,
+          elevated: true,
+          onTap: onRidden,
+        ),
+        FilterPill(
+          label: t.chip.closed,
+          selected: showClosed,
+          elevated: true,
+          onTap: onClosed,
+        ),
+        FilterPill(
+          label: t.chip.names,
+          selected: showNames,
+          elevated: true,
+          onTap: onNames,
+        ),
+        if (heatChip)
+          FilterPill(
+            label: t.chip.heat,
+            selected: heat,
+            elevated: true,
+            onTap: onHeat,
+          ),
+        FilterPill(
+          label: t.chip.year,
+          selected: year,
+          elevated: true,
+          onTap: onYear,
+        ),
+      ],
+    );
   }
 }
 

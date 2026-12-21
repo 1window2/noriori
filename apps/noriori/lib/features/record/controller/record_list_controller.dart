@@ -68,7 +68,7 @@ final draftStopsProvider = FutureProvider.autoDispose.family<Map<String, String>
   ];
   if (nodes.length < 3) return const {};
   final inside = nodes.sublist(1, nodes.length - 1);
-  final day = dateInput == null ? null : normalizeRideDate(DateSpan.parse(dateInput), floor: network.floorDate)?.lo;
+  final day = network.rideDayOf(dateInput);
   return ref.watch(packReaderProvider).nodeNames(inside, date: day);
 });
 
@@ -90,8 +90,7 @@ DraftEndsKey draftEndsKey(String? dateInput, RideLeg first, RideLeg last) => (
 /// 이름이 없는 역(판이 ID를 그대로 돌려준 것)은 null이라 저장된 이름표를 쓰게 둔다.
 final draftEndNamesProvider = FutureProvider.autoDispose.family<({String? from, String? to}), DraftEndsKey>((ref, key) async {
   final network = ref.watch(networkProvider);
-  final raw = key.dateInput;
-  final day = raw == null ? null : normalizeRideDate(DateSpan.parse(raw), floor: network.floorDate)?.lo;
+  final day = network.rideDayOf(key.dateInput);
   final reader = ref.watch(packReaderProvider);
   Future<String?> name(DraftEnd end) async {
     final picked = (await reader.nodeNames([end.node], lineId: end.lineId, routeId: end.routeId, date: day))[end.node];
@@ -128,8 +127,7 @@ final nodeNamesOnProvider = Provider<Future<Map<String, String>> Function(Iterab
 /// 기록이 지나는 역의 탑승일 이름. 나누기 화면의 줄과 조각의 이름표가 쓴다.
 final rideNodeNamesProvider = FutureProvider.autoDispose.family<Map<String, String>, Ride>((ref, ride) {
   final network = ref.watch(networkProvider);
-  final raw = ride.dateInput;
-  final day = raw == null ? null : normalizeRideDate(DateSpan.parse(raw), floor: network.floorDate)?.lo;
+  final day = network.rideDayOf(ride.dateInput);
   final nodes = {for (final expansion in RideInterpreter(network).expansions(ride)) ...expansion.nodes};
   return ref.watch(packReaderProvider).nodeNames(nodes, date: day);
 });
@@ -191,6 +189,18 @@ final class RecordCommands {
       ),
     );
   }
+
+  /// 이 기기에서 새 방문을 남긴다. 방문 ID는 [deviceId]를 받은 뒤의 지금 시각으로 만든다. 지도 시트와 노선 상세가 쓴다.
+  Future<Change> addVisitNow({required String node, required String label, required Future<String> deviceId}) async =>
+      addVisit(node: node, label: label, deviceId: await deviceId, id: newUuid(_now()));
+
+  /// [editVisits]와 같고 방문 ID는 [deviceId]를 받은 뒤의 지금 시각으로 만든다. 환승역 토글이 쓴다.
+  Future<Change?> editVisitsNow({
+    required Iterable<VisitId> remove,
+    ({String node, String label, RailTone? tone})? add,
+    required Future<String> deviceId,
+  }) async =>
+      editVisits(remove: remove, add: add, deviceId: await deviceId, id: newUuid(_now()));
 
   /// 방문 여러 건을 지우고 하나를 남기는 편집을 한 변경으로 저장한다. 환승역 토글이 쓴다.
   /// 되돌리기 한 번으로 지운 방문이 돌아오고 남긴 방문은 삭제 표시가 된다. 바꿀 것이 없으면 null이다.

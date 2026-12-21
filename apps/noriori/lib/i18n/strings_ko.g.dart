@@ -296,9 +296,6 @@ class Translations$map$ko {
 	/// ko: '이어서 타기'
 	String get continueTitle => '이어서 타기';
 
-	/// ko: '승차만'
-	String get onlyRidden => '승차만';
-
 	/// ko: '이어서 타기 목록 펼치기'
 	String get sheetHandle => '이어서 타기 목록 펼치기';
 
@@ -1382,9 +1379,6 @@ class Translations$importing$ko {
 	String missed({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
 		other: '노선을 찾지 못한 행 ${count}건',
 	);
-
-	/// ko: '기록에는 남고 완주율에서 제외'
-	String get missedHint => '기록에는 남고 완주율에서 제외';
 
 	/// ko: '(other) {읽지 못한 행 $count건}'
 	String broken({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
@@ -3148,7 +3142,6 @@ extension on Translations {
 			'map.firstRideHint' => '노선 선택 후 역 2개 누르기',
 			'map.left' => ({required Object km}) => '${km} km 남음',
 			'map.continueTitle' => '이어서 타기',
-			'map.onlyRidden' => '승차만',
 			'map.sheetHandle' => '이어서 타기 목록 펼치기',
 			'map.year' => '연도',
 			'map.yearHint' => '그해까지 탄 구간만 색 표시',
@@ -3540,7 +3533,6 @@ extension on Translations {
 			'importing.existing' => '이미 있는 기록',
 			'importing.deleted' => '삭제했던 기록도 다시 넣기',
 			'importing.missed' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선을 찾지 못한 행 ${count}건', ), 
-			'importing.missedHint' => '기록에는 남고 완주율에서 제외',
 			'importing.broken' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '읽지 못한 행 ${count}건', ), 
 			'importing.brokenHint' => '형식 오류로 제외',
 			'importing.kmDiffers' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '거리가 다른 행 ${count}건', ), 
@@ -3617,10 +3609,10 @@ extension on Translations {
 			'sources.stationDatabase.use' => '역 목록과 좌표',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
 			'sources.wikipedia.name' => '일본어 위키백과',
-			_ => null,
-		} ?? switch (path) {
 			'sources.wikipedia.use' => '노선도, 연결, 폐선 이력, 일본어 읽는 법',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
+			_ => null,
+		} ?? switch (path) {
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => '영어 이름, 일부 역 좌표',
 			'sources.wikidata.terms' => 'CC0 1.0',

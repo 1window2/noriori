@@ -1,25 +1,22 @@
 import 'dart:async';
 import 'dart:convert';
-import 'dart:math';
-import 'dart:typed_data';
 
-import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
 import '../i18n/strings.g.dart';
+import 'new_uuid.dart';
+import 'settings_providers.dart';
+
+export 'new_uuid.dart';
+export 'settings_providers.dart';
 
 /// 지금 세션. 세션 안에서 데이터 팩은 바뀌지 않으므로 화면은 판 교체를 모른다.
 final sessionProvider = Provider<AppSession>(
   (ref) => throw UnimplementedError('시작 결과로 덮어쓴다'),
 );
-
-/// UUIDv7에 넣는 난수 10바이트.
-Uint8List secureRandomBytes() {
-  final random = Random.secure();
-  return Uint8List.fromList([for (var i = 0; i < 10; i++) random.nextInt(256)]);
-}
 
 /// 기기 ID. 처음 쓸 때 만들고 복원으로 옮기지 않는다.
 /// 앱을 새 세션으로 다시 연다(받은 데이터 「지금 적용」). 시작 문이 바꿔 끼운다.
@@ -29,7 +26,7 @@ final deviceIdProvider = FutureProvider<String>((ref) {
   final session = ref.watch(sessionProvider);
   return SettingStore(session.db).readOrCreate(
     'device_id',
-    () => uuidV7(millis: ref.read(nowProvider)(), randomBytes: secureRandomBytes()),
+    () => newUuid(ref.read(nowProvider)()),
   );
 });
 
@@ -106,159 +103,9 @@ List<String> nameLanguages(AppLocale locale) => switch (locale) {
       AppLocale.ja => PackReader.japaneseFirst,
     };
 
-/// 기기 언어. 세 언어가 아니면 영어다.
-AppLocale deviceLanguage(String code) =>
-    AppLocale.values.firstWhere((value) => value.languageCode == code, orElse: () => AppLocale.en);
-
-Future<AppLocale?> readLanguage(SettingStore store) async {
-  final name = await store.read('language');
-  for (final value in AppLocale.values) {
-    if (value.languageCode == name) return value;
-  }
-  return null;
-}
-
-/// 시작할 때 정한 언어. 시험에서는 한국어다.
-final initialLanguageProvider = Provider<AppLocale>((ref) => AppLocale.ko);
-
-/// 고른 언어를 앱 지원 폴더의 한 줄 파일에도 남긴다. 다음 시작의 첫 화면(「준비하는 중」)이 DB를 열기 전에 그 언어로 뜬다
-/// (bootstrap.dart의 writeLanguageMirror). 시험에서는 아무것도 하지 않는다
-final languageMirrorProvider = Provider<Future<void> Function(AppLocale language)>((ref) => (_) async {});
-
-/// 설정의 언어. 고르면 문구와 이름이 그 자리에서 바뀐다.
-final languageProvider = NotifierProvider<LanguageController, AppLocale>(LanguageController.new);
-
-class LanguageController extends Notifier<AppLocale> {
-  /// 마지막으로 고른 차례. 이름을 읽는 동안 다른 언어를 또 고르면 앞의 것은 버린다.
-  int _turn = 0;
-
-  @override
-  AppLocale build() => ref.watch(initialLanguageProvider);
-
-  /// 그 언어의 이름을 먼저 읽고 문구와 이름을 한 번에 바꾼다. 문구만 먼저 바뀌어 옛 언어의
-  /// 노선·회사 이름이 섞여 보이는 틈이 없다.
-  Future<void> set(AppLocale next) async {
-    final turn = ++_turn;
-    await ref.read(nameBooksProvider.notifier).ensure(next);
-    if (turn != _turn) return;
-    LocaleSettings.setLocaleSync(next);
-    state = next;
-    await SettingStore(ref.read(sessionProvider).db).write('language', next.languageCode);
-    await ref.read(languageMirrorProvider)(next);
-  }
-}
-
 final packReaderProvider = Provider<PackReader>(
   (ref) => PackReader(ref.watch(sessionProvider).db, languages: nameLanguages(ref.watch(languageProvider))),
 );
-
-enum ThemeChoice {
-  light(ThemeMode.light),
-  dark(ThemeMode.dark),
-  system(ThemeMode.system);
-
-  const ThemeChoice(this.mode);
-
-  final ThemeMode mode;
-}
-
-/// 시작할 때 읽은 테마. 시험에서는 기본값이다.
-final initialThemeProvider = Provider<ThemeChoice>((ref) => ThemeChoice.system);
-
-/// 테마는 라이트·다크·시스템 세 가지다 (DESIGN §7.1).
-final themeChoiceProvider = NotifierProvider<ThemeController, ThemeChoice>(ThemeController.new);
-
-Future<ThemeChoice> readThemeChoice(SettingStore store) async {
-  final name = await store.read('theme');
-  return ThemeChoice.values.firstWhere((value) => value.name == name, orElse: () => ThemeChoice.system);
-}
-
-class ThemeController extends Notifier<ThemeChoice> {
-  @override
-  ThemeChoice build() => ref.watch(initialThemeProvider);
-
-  Future<void> set(ThemeChoice next) async {
-    state = next;
-    await SettingStore(ref.read(sessionProvider).db).write('theme', next.name);
-  }
-}
-
-/// 지도 스타일. 플레인은 땅·물·도도부현 경계와 철도만, 일반은 도로와 건물을 더한다 (DESIGN §7.2). 기본은 플레인이다
-enum MapStyleChoice { plain, standard }
-
-/// 시작할 때 읽은 지도 스타일. 시험에서는 기본값이다.
-final initialMapStyleProvider = Provider<MapStyleChoice>((ref) => MapStyleChoice.plain);
-
-final mapStyleChoiceProvider = NotifierProvider<MapStyleController, MapStyleChoice>(MapStyleController.new);
-
-/// 저장된 지도 스타일. 없거나 모르는 값이면 플레인이다
-Future<MapStyleChoice> readMapStyleChoice(SettingStore store) async {
-  final name = await store.read('map_style');
-  return MapStyleChoice.values.firstWhere((value) => value.name == name, orElse: () => MapStyleChoice.plain);
-}
-
-class MapStyleController extends Notifier<MapStyleChoice> {
-  @override
-  MapStyleChoice build() => ref.watch(initialMapStyleProvider);
-
-  Future<void> set(MapStyleChoice next) async {
-    state = next;
-    await SettingStore(ref.read(sessionProvider).db).write('map_style', next.name);
-  }
-}
-
-/// 시작할 때 읽은 표시 설정. 시험에서는 기본값이다.
-final initialDisplayOptionsProvider = Provider<DisplayOptions>((ref) => const DisplayOptions());
-
-/// 폐역·폐선 표시는 지도와 기록 화면이 하나다 (DESIGN §8).
-final displayOptionsProvider =
-    NotifierProvider<DisplayOptionsController, DisplayOptions>(DisplayOptionsController.new);
-
-Future<DisplayOptions> readDisplayOptions(SettingStore store) async {
-  Future<bool> flag(String key) async => await store.read(key) != '0';
-  return DisplayOptions(
-    showClosed: await flag('show_closed'),
-    showArchive: await flag('show_archive'),
-    showBranches: await flag('show_branches'),
-    carryover: await flag('carryover'),
-  );
-}
-
-final class DisplayOptionsController extends Notifier<DisplayOptions> {
-  @override
-  DisplayOptions build() => ref.watch(initialDisplayOptionsProvider);
-
-  Future<void> set(DisplayOptions next) async {
-    state = next;
-    final store = SettingStore(ref.read(sessionProvider).db);
-    await store.write('show_closed', next.showClosed ? '1' : '0');
-    await store.write('show_archive', next.showArchive ? '1' : '0');
-    await store.write('show_branches', next.showBranches ? '1' : '0');
-    await store.write('carryover', next.carryover ? '1' : '0');
-  }
-
-  Future<void> update({bool? showClosed, bool? showArchive, bool? showBranches, bool? carryover}) => set(
-        DisplayOptions(
-          showClosed: showClosed ?? state.showClosed,
-          showArchive: showArchive ?? state.showArchive,
-          showBranches: showBranches ?? state.showBranches,
-          carryover: carryover ?? state.carryover,
-        ),
-      );
-}
-
-/// UTC 밀리초. 시험에서 시계를 바꿀 수 있게 둔다.
-final nowProvider = Provider<int Function()>(
-  (ref) => () => DateTime.now().millisecondsSinceEpoch,
-);
-
-/// 앱의 "오늘"은 기기 시간대가 아니라 JST다. 켜 둔 채 자정을 넘기면 다시 계산한다.
-final todayProvider = Provider<String>((ref) {
-  final now = ref.watch(nowProvider)();
-  final midnight = Timer(Duration(milliseconds: millisToNextJstDay(now)), ref.invalidateSelf);
-  ref.onDispose(midnight.cancel);
-  return jstDate(now);
-});
 
 /// 삭제한 기록의 정리 (ARCHITECTURE §3.4). 세션에 한 번 돈다. 자동 백업은 이것이 끝난 뒤에 쓴다:
 /// 먼저 쓰면 비우기 전의 내용이 한 번 더 백업에 실린다.
@@ -392,13 +239,7 @@ final unitHitsExcludingProvider = StreamProvider.autoDispose.family<Map<int, Str
 /// 그 기록을 뺀 현행 완주표. 기록 수정의 역 선택기 머리가 쓴다.
 final scoreTableExcludingProvider = Provider.autoDispose.family<AsyncValue<ScoreTable>, RideId>(
   (ref, ride) => ref.watch(unitHitsExcludingProvider(ride)).whenData(
-        (hits) => scoreTable(
-          ref.watch(networkProvider),
-          hits: hits,
-          basis: const BasisCurrent(),
-          carryover: ref.watch(carryoverProvider),
-          today: ref.watch(todayProvider),
-        ),
+        (hits) => _tableOf(ref, hits, const BasisCurrent()),
       ),
 );
 
@@ -547,22 +388,23 @@ final undatedUnitsProvider = StreamProvider<Set<int>>(
 );
 
 /// 지나간 역. 신호장 같은 숨은 노드는 역이 아니다.
-final riddenNodesProvider = StreamProvider<Set<String>>((ref) {
-  final public = ref.watch(networkProvider).data.publicNodes;
-  return ref
-      .watch(recordQueriesProvider)
-      .watchRiddenNodes(today: ref.watch(todayProvider))
-      .map((nodes) => nodes.where(public.contains).toSet());
-});
+final riddenNodesProvider = StreamProvider<Set<String>>(
+  (ref) => _publicOnly(ref, ref.watch(recordQueriesProvider).watchRiddenNodes(today: ref.watch(todayProvider))),
+);
 
 /// 그 기록을 뺀 지나간 역. 기록 수정의 역 선택기가 쓴다.
-final riddenNodesExcludingProvider = StreamProvider.autoDispose.family<Set<String>, RideId>((ref, ride) {
+final riddenNodesExcludingProvider = StreamProvider.autoDispose.family<Set<String>, RideId>(
+  (ref, ride) => _publicOnly(
+    ref,
+    ref.watch(recordQueriesProvider).watchRiddenNodes(today: ref.watch(todayProvider), excludeRideId: ride),
+  ),
+);
+
+/// [source]의 노드 가운데 역만 남긴다. 신호장 같은 숨은 노드는 역이 아니다.
+Stream<Set<String>> _publicOnly(Ref ref, Stream<Set<String>> source) {
   final public = ref.watch(networkProvider).data.publicNodes;
-  return ref
-      .watch(recordQueriesProvider)
-      .watchRiddenNodes(today: ref.watch(todayProvider), excludeRideId: ride)
-      .map((nodes) => nodes.where(public.contains).toSet());
-});
+  return source.map((nodes) => nodes.where(public.contains).toSet());
+}
 
 /// 지나간 역과 그 역을 지난 기록의 최소 `effective_hi`. 통계의 연도 기준만 본다.
 final riddenNodeHisProvider = StreamProvider.autoDispose<Map<String, String?>>((ref) {
@@ -588,15 +430,22 @@ final recentLinesProvider = StreamProvider<List<String>>(
 /// 저장 뒤 바뀐 탄 단위로 다시 계산한다. 판정은 core 하나다.
 final scoreTableProvider = Provider.family<AsyncValue<ScoreTable>, ScoreBasis>(
   (ref, basis) => ref.watch(unitHitsProvider).whenData(
-        (hits) => scoreTable(
-          ref.watch(networkProvider),
-          hits: hits,
-          basis: basis,
-          carryover: ref.watch(carryoverProvider),
-          today: ref.watch(todayProvider),
-        ),
+        (hits) => _tableOf(ref, hits, basis),
       ),
 );
+
+/// [hits]로 [basis] 기준 완주표를 센다. 선로망·이월·오늘은 provider에서 받는다: 보통은 지켜보고([watch]),
+/// 판정 도중 한 번 셀 때는 읽기만 한다.
+ScoreTable _tableOf(Ref ref, Map<int, String?> hits, ScoreBasis basis, {bool watch = true}) {
+  T get<T>(ProviderListenable<T> provider) => watch ? ref.watch(provider) : ref.read(provider);
+  return scoreTable(
+    get(networkProvider),
+    hits: hits,
+    basis: basis,
+    carryover: get(carryoverProvider),
+    today: get(todayProvider),
+  );
+}
 
 /// 굳혀도 되는 탄 단위: 지난 예정 중 아직 확인하지 않은 기록을 뺀다. 없으면 [unitHitsProvider]와 같다.
 ///
@@ -651,7 +500,7 @@ Set<String> _badgesFrom(Ref ref, Set<String> earned, Map<int, String?> hits) {
   final network = ref.read(networkProvider);
   final today = ref.read(todayProvider);
   final carryover = ref.read(carryoverProvider);
-  final table = scoreTable(network, hits: hits, basis: const BasisCurrent(), carryover: carryover, today: today);
+  final table = _tableOf(ref, hits, const BasisCurrent(), watch: false);
   return heldBadges(
     earned,
     lines: table.byLine,

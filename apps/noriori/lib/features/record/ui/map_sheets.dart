@@ -94,18 +94,12 @@ class StationSheet extends ConsumerWidget {
     // 저장 중에 시트가 닫혀도 되게 필요한 것은 먼저 다 읽어 둔다
     final commands = ref.read(recordCommandsProvider);
     final deviceId = ref.read(deviceIdProvider.future);
-    final now = ref.read(nowProvider);
     return _guardVisit(node, () async {
       if (visits.isNotEmpty) {
         await commands.deleteVisits(visits.map((visit) => visit.visitId));
         return;
       }
-      await commands.addVisit(
-        node: node,
-        label: name,
-        deviceId: await deviceId,
-        id: uuidV7(millis: now(), randomBytes: secureRandomBytes()),
-      );
+      await commands.addVisitNow(node: node, label: name, deviceId: deviceId);
     });
   }
 
@@ -444,15 +438,13 @@ class HubVisitPanel extends ConsumerWidget {
     final commands = ref.read(recordCommandsProvider);
     final stationName = ref.read(stationNameProvider);
     final deviceId = ref.read(deviceIdProvider.future);
-    final now = ref.read(nowProvider);
     return _guardVisit(hub, () async {
       final add = edit.add;
       final label = add == null ? null : await stationName(add.node);
-      await commands.editVisits(
+      await commands.editVisitsNow(
         remove: [for (final id in edit.remove) VisitId(id)],
         add: add == null ? null : (node: add.node, label: label ?? add.node, tone: add.tone),
-        deviceId: await deviceId,
-        id: uuidV7(millis: now(), randomBytes: secureRandomBytes()),
+        deviceId: deviceId,
       );
     });
   }

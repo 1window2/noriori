@@ -417,7 +417,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
   Set<int>? _reachableFrom(ServiceStop from) {
     final network = _network;
     final routes = {for (final stop in state.all) if (stop.route.isNotEmpty) stop.route};
-    final directional = routes.any((route) => network.hasOneWay(route) || network.data.stopDirections.any((row) => row.routeId == route));
+    final directional = routes.any(network.isDirectional);
     if (!directional) return null;
     final resolver = RouteResolver(network);
     final date = _date;
@@ -671,7 +671,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     final ride = _splitter.ride(
       service,
       legs,
-      id: RideId(uuidV7(millis: now, randomBytes: secureRandomBytes())),
+      id: RideId(newUuid(now)),
       dateInput: dateInput,
       datasetVersion: session.pack.edition,
       deviceId: await ref.read(deviceIdProvider.future),

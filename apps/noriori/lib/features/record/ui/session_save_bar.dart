@@ -13,7 +13,6 @@ import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
 import 'complete_card.dart';
-import 'ride_ticket.dart';
 import 'session_date.dart' show showUnridable;
 import 'session_lines.dart' show explainOneWay, handDate;
 import '../../../app/widgets/notice_snack.dart';
@@ -102,34 +101,39 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
     return option == null ? (direction: null, asOf: null, unknown: true) : (direction: null, asOf: option.asOf, unknown: false);
   }
 
+  /// 판정이 방향이나 이설 시기를 되물었으면 답을 받아 [retry]로 다시 판정한다. 묻지 않았으면 [outcome] 그대로다.
+  /// 답하지 않고 닫았거나 그사이 화면이 사라졌으면 null이다. 저장과 기록 수정의 「적용」이 같이 쓴다.
+  Future<T?> _answerFor<T extends Object>(T outcome, Future<T> Function(_PathAnswer answer) retry) async {
+    final asked = switch (outcome) {
+      SaveAskDirection(:final upMeters, :final downMeters) ||
+      DraftAskDirection(:final upMeters, :final downMeters) =>
+        _askDirection(upMeters, downMeters),
+      SaveAskRelocation(:final options) || DraftAskRelocation(:final options) => _askRelocation(options),
+      _ => null,
+    };
+    if (asked == null) return outcome;
+    final answer = await asked;
+    if (answer == null || !mounted) return null;
+    return retry(answer);
+  }
+
   Future<void> _save() async {
     final controller = ref.read(recordSessionProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final t = context.t;
-    var outcome = await controller.save();
+    final first = await controller.save();
     if (!mounted) return;
-    final answer = switch (outcome) {
-      SaveAskDirection(:final upMeters, :final downMeters) => await _askDirection(upMeters, downMeters),
-      SaveAskRelocation(:final options) => await _askRelocation(options),
-      _ => null,
-    };
-    if (outcome is SaveAskDirection || outcome is SaveAskRelocation) {
-      if (answer == null || !mounted) return;
-      outcome = await controller.save(direction: answer.direction, asOf: answer.asOf, resolveUnknown: answer.unknown);
-    }
-    if (!mounted) return;
+    final outcome = await _answerFor(
+      first,
+      (answer) => controller.save(direction: answer.direction, asOf: answer.asOf, resolveUnknown: answer.unknown),
+    );
+    if (outcome == null || !mounted) return;
     switch (outcome) {
       case SaveDone(:final change, :final ticket):
         final commands = ref.read(recordCommandsProvider);
-        if (ticket.completed) await showCompleteCard(context, ticket);
+        await showSavedRide(context, messenger, ticket, change, commands);
         if (!mounted) return;
-        if (ticket.planned) showNotice(messenger, t.planned.added);
-        showRideTicket(
-          context,
-          ticket,
-          onUndo: () => commands.undo(change),
-        );
         if (widget.returnBack) {
           router.pop();
         } else {
@@ -148,18 +152,13 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
     final controller = ref.read(recordSessionProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
     final t = context.t;
-    var outcome = await controller.draft();
+    final first = await controller.draft();
     if (!mounted) return;
-    final answer = switch (outcome) {
-      DraftAskDirection(:final upMeters, :final downMeters) => await _askDirection(upMeters, downMeters),
-      DraftAskRelocation(:final options) => await _askRelocation(options),
-      _ => null,
-    };
-    if (outcome is DraftAskDirection || outcome is DraftAskRelocation) {
-      if (answer == null || !mounted) return;
-      outcome = await controller.draft(direction: answer.direction, asOf: answer.asOf, resolveUnknown: answer.unknown);
-    }
-    if (!mounted) return;
+    final outcome = await _answerFor(
+      first,
+      (answer) => controller.draft(direction: answer.direction, asOf: answer.asOf, resolveUnknown: answer.unknown),
+    );
+    if (outcome == null || !mounted) return;
     switch (outcome) {
       case DraftReady():
         commit(outcome);

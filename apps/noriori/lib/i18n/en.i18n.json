@@ -51,7 +51,6 @@
     "firstRideHint": "Pick a line and tap 2 stations",
     "left": "$km km to go",
     "continueTitle": "Continue riding",
-    "onlyRidden": "Ridden only",
     "sheetHandle": "Show all lines in progress",
     "year": "Year",
     "yearHint": "Only sections ridden by that year",
@@ -519,7 +518,6 @@
       "one": "$count row with no matching line",
       "other": "$count rows with no matching line"
     },
-    "missedHint": "Kept as rides, not counted toward completion",
     "broken": {
       "one": "$count row unreadable",
       "other": "$count rows unreadable"

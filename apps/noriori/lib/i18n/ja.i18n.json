@@ -51,7 +51,6 @@
     "firstRideHint": "路線を選んで2駅をタップ",
     "left": "残り $km km",
     "continueTitle": "乗りつぶし中の路線",
-    "onlyRidden": "乗車済のみ",
     "sheetHandle": "乗りつぶし中の路線一覧を開く",
     "year": "年",
     "yearHint": "その年までの乗車区間のみ色表示",
@@ -505,7 +504,6 @@
     "missed": {
       "other": "一致しなかった行 $count件"
     },
-    "missedHint": "記録に残り、完乗率の対象外",
     "broken": {
       "other": "読み込めなかった行 $count件"
     },

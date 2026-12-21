@@ -6,44 +6,9 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
 import '../../../app/session_providers.dart';
+import 'record_session_types.dart';
 
-final class StopPick {
-  const StopPick(this.seq, this.node);
-
-  final int seq;
-  final String node;
-}
-
-/// 고른 경로가 지나는 줄. 순환 계통의 짧은 쪽은 seq 끝을 넘으므로 범위로 셀 수 없다.
-final class PickedPath {
-  const PickedPath({required this.stops, required this.below});
-
-  final Set<int> stops;
-
-  /// 아래쪽 선이 경로에 드는 줄의 seq.
-  final Set<int> below;
-
-  /// [rows]는 줄기에 서는 줄이다. 접힌 줄 안의 줄까지 지나는 줄로 보려면 [all]을 준다.
-  factory PickedPath.of(List<SelectorRow> rows, List<String> nodes, {List<SelectorRow>? all}) {
-    String pair(String a, String b) => a.compareTo(b) < 0 ? '$a\u0000$b' : '$b\u0000$a';
-    final shown = {for (final row in rows) row.node};
-    final walked = nodes.where(shown.contains).toList();
-    final joined = {
-      for (var i = 0; i + 1 < walked.length; i++) pair(walked[i], walked[i + 1]),
-    };
-    final below = <int>{
-      for (var i = 0; i + 1 < rows.length; i++)
-        if (joined.contains(pair(rows[i].node, rows[i + 1].node))) rows[i].seq,
-    };
-    return PickedPath(
-      stops: {
-        for (final row in all ?? rows)
-          if (nodes.contains(row.node)) row.seq,
-      },
-      below: below,
-    );
-  }
-}
+export 'record_session_types.dart';
 
 /// 입력 상태는 이 값 하나가 소유한다 (ARCHITECTURE §2.4).
 final class RecordSessionState {
@@ -368,196 +333,6 @@ final class RecordSessionState {
         for (final row in rows)
           if (row.selectable && isPicked(row.seq)) row.seq,
       }.length;
-}
-
-sealed class SaveOutcome {
-  const SaveOutcome();
-}
-
-final class SaveDone extends SaveOutcome {
-  const SaveDone(this.change, {required this.ticket});
-
-  final Change change;
-  final RideTicketData ticket;
-}
-
-/// 승차권에 찍는 값.
-final class RideTicketData {
-  const RideTicketData({
-    required this.lineName,
-    required this.fromName,
-    required this.toName,
-    required this.dateInput,
-    required this.meters,
-    this.kmEstimated = false,
-    this.before,
-    this.after,
-    this.newMeters = 0,
-    this.allTime = false,
-    this.daysLeft,
-  });
-
-  final String lineName;
-  final String fromName;
-  final String toName;
-  final String? dateInput;
-  final int meters;
-
-  /// 탄 역이나 내린 역의 km가 추정값이다 (DESIGN §4.5).
-  final bool kmEstimated;
-  final Score? before;
-  final Score? after;
-
-  /// 이 기록으로 처음 탄 km. 완주율 글자가 반올림으로 앞뒤 같게 보일 때 덧붙인다 (DESIGN §8.0)
-  final int newMeters;
-
-  /// [before]·[after]가 역대(폐선 포함) 기준이다. 폐지 구간만 처음 탄 기록이다 (DESIGN §8.0)
-  final bool allTime;
-
-  /// 예정 기록(「곧 탈 구간」)이면 그날까지 남은 날. 완주율이 오르지 않으므로 [before]·[after]는 없고
-  /// [newMeters]는 「타면 새 구간」이다 (DESIGN §5.5).
-  final int? daysLeft;
-  bool get planned => daysLeft != null;
-
-  /// 이 기록으로 처음 완주했는가. 예정은 아직 탄 것이 아니다.
-  bool get completed => !planned && (after?.complete ?? false) && !(before?.complete ?? false);
-}
-
-/// 경로가 둘이다. 어느 쪽으로 탔는지 묻는다.
-final class SaveAskDirection extends SaveOutcome {
-  const SaveAskDirection({required this.upMeters, required this.downMeters});
-
-  final int upMeters;
-  final int downMeters;
-}
-
-/// 이설 구간이다. 어느 시기의 선로였는지 묻는다.
-final class SaveAskRelocation extends SaveOutcome {
-  const SaveAskRelocation(this.options);
-
-  final List<RelocationOption> options;
-}
-
-/// 그날 그 구간을 탈 수 없다. 경고하고 저장하지 않는다 (DESIGN §2.8 J).
-final class SaveUnridable extends SaveOutcome {
-  const SaveUnridable();
-}
-
-/// 노선·계통·날짜를 바꾸는 중이거나 앞선 저장이 끝나지 않았다. 받지 않았고 화면은 아무것도 하지 않는다.
-final class SaveBusy extends SaveOutcome {
-  const SaveBusy();
-}
-
-final class SaveFailed extends SaveOutcome {
-  const SaveFailed(this.reason);
-
-  final ExpandReason? reason;
-}
-
-/// 고른 구간을 기록으로 만들기 전의 판정. 저장과 기록 수정의 「적용」이 함께 쓴다.
-sealed class DraftOutcome {
-  const DraftOutcome();
-}
-
-/// 그대로 기록할 수 있는 구간. 구간은 비어 있지 않고 이름은 탑승일의 이름이다.
-final class DraftReady extends DraftOutcome {
-  DraftReady({
-    required this.legs,
-    required this.fromAlighted,
-    required this.toAlighted,
-    required this.dateInput,
-    required this.meters,
-    required this.kmEstimated,
-    this.demoted = false,
-    this.expected,
-    this.preserveService = false,
-  }) : assert(legs.isNotEmpty);
-
-  /// 운행 계통 입력으로 다시 고른 구간이다. 기록 수정은 운행 계통을 지우지 않고 저장한다.
-  final bool preserveService;
-
-  final List<RideLeg> legs;
-  final bool fromAlighted;
-  final bool toAlighted;
-
-  /// 선택기의 탑승일(EDTF). null은 날짜 모름이다. 기록 수정은 이 날짜를 칸에 되돌려 적는다.
-  final String? dateInput;
-
-  /// 바퀴 수까지 곱한 거리.
-  final int meters;
-  final bool kmEstimated;
-
-  /// 기준일보다 이른 날짜라 날짜 모름으로 펼쳤다.
-  final bool demoted;
-
-  /// 저장하면 얼마나 오르는가. 승차권이 쓴다.
-  final RidePreview? expected;
-}
-
-/// 경로가 둘이다. 어느 쪽으로 탔는지 묻는다.
-final class DraftAskDirection extends DraftOutcome {
-  const DraftAskDirection({required this.upMeters, required this.downMeters});
-
-  final int upMeters;
-  final int downMeters;
-}
-
-/// 이설 구간이다. 어느 시기의 선로였는지 묻는다.
-final class DraftAskRelocation extends DraftOutcome {
-  const DraftAskRelocation(this.options);
-
-  final List<RelocationOption> options;
-}
-
-/// 그날 그 구간을 탈 수 없다 (DESIGN §2.8 J).
-final class DraftUnridable extends DraftOutcome {
-  const DraftUnridable();
-}
-
-/// 줄을 다시 읽는 중이거나 앞선 판정이 끝나지 않았다. 받지 않았다.
-final class DraftBusy extends DraftOutcome {
-  const DraftBusy();
-}
-
-final class DraftFailed extends DraftOutcome {
-  const DraftFailed(this.reason);
-
-  final ExpandReason? reason;
-}
-
-/// 기록 수정이 선택기를 여는 값. 저장된 구간의 첫 계통과 두 끝 역이다 (ARCHITECTURE §2.3 `/record/:rideId`).
-final class EditRouteSeed {
-  const EditRouteSeed({
-    required this.lineId,
-    required this.routeId,
-    this.fromNode,
-    this.toNode,
-    this.lastRouteId,
-    this.dateInput,
-    this.direction,
-    this.laps = 1,
-    this.editingRideId,
-  });
-
-  final String lineId;
-  final String? routeId;
-
-  /// 고치는 기록. 선택기는 이 기록을 빼고 탄 구간과 미리 보기를 센다.
-  final RideId? editingRideId;
-  final String? fromNode;
-  final String? toNode;
-
-  /// 마지막 구간의 계통. 같은 노선의 다른 계통으로 끝났으면 그 계통에서 도착역을 찾는다.
-  final String? lastRouteId;
-
-  /// 기록 수정 화면의 탑승일(EDTF). 하루·달·해·날짜 모름 그대로 연다.
-  final String? dateInput;
-
-  /// 순환에서 탄 방향.
-  final String? direction;
-
-  /// 한 바퀴 기록의 바퀴 수.
-  final int laps;
 }
 
 /// 노선 화면 머리의 길이를 재는 그날의 단위. 노선·날짜·승계가 같으면 같은 값이라 한 번만 구한다:
@@ -1012,46 +787,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     final screen = await SessionScreenBuilder(network, reader, ref.read(displayRulesProvider))
         .build(state.lineId!, routeId: state.routeId, date: date, options: ref.read(displayOptionsProvider));
     final SessionScreen(:chip, :chips, :stitched, :visible, :rows, :lines, :parallels, :stops, :branches) = screen;
-    // 화면 단계에서 만든 연결(직통 노선의 반대 방향 환승)의 역도 이름을 가져온다. 데이터 연결만 모으면 노드 ID가 보였다 (5회차 R18)
-    Iterable<String> drawnStops(List<SelectorLine> ls) sync* {
-      for (final l in ls) {
-        if (l is StopLine) {
-          for (final g in l.transfers) {
-            for (final d in g.items) {
-              yield* [?d.link.otherNode, ?d.link.nextStop, ?d.link.terminal];
-            }
-          }
-        } else if (l is FoldLine) {
-          yield* drawnStops(l.lines);
-        }
-      }
-    }
-
-    final ids = <String>{
-      ...drawnStops(lines),
-      for (final run in parallels) ...[?run.inNext, ?run.inTerminal, ?run.outNext, ?run.outTerminal],
-      for (final l in lines)
-        if (l is StopLine)
-          for (final end in l.laneEnds) ?end.item.link.otherNode,
-      for (final row in rows) row.node,
-      for (final row in rows)
-        for (final link in [...row.links, ...row.goneLinks]) ...[
-          ?link.otherNode,
-          ?link.nextStop,
-          ?link.terminal,
-        ],
-    };
-    // 끝난 연결 줄의 상대 역은 그 연결이 끝난 날 전날, 상대 노선의 이름이다 (4회차 kyushu_2-007: 臼ノ浦線 「松浦線 다음 上佐々」)
-    final endedIds = <(String?, String), Set<String>>{};
-    // 병주 끝 이름표의 상대 역도 함께
-    final ends = [for (final l in lines) if (l is StopLine) for (final end in l.laneEnds) end.item.link];
-    for (final links in [for (final row in rows) [...row.links, ...row.goneLinks], ends]) {
-      for (final link in links) {
-        final day = endedLinkNameDay(link, date);
-        if (day == null) continue;
-        (endedIds[(link.otherLineId, day)] ??= {}).addAll([?link.otherNode, ?link.nextStop, ?link.terminal]);
-      }
-    }
+    final (:ids, ended: endedIds) = _nameTargets(screen, date);
     final endedKeys = endedIds.keys.toList();
     final japaneseUi = reader.languages.first == 'ja';
     final rowNodes = [for (final row in rows) row.node];
@@ -1333,8 +1069,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
       if (state.lineId case final line?) ...network.routesOfLine(line),
       for (final origin in state.origin.values) origin.routeId,
     };
-    final directional = state.stopDirections.isNotEmpty ||
-        routes.any((route) => network.hasOneWay(route) || network.data.stopDirections.any((row) => row.routeId == route));
+    final directional = state.stopDirections.isNotEmpty || routes.any(network.isDirectional);
     if (!directional) return null;
     final rows = <int, SelectorRow>{
       for (final row in state.rows) row.seq: row,
@@ -1608,7 +1343,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     final session = ref.read(sessionProvider);
     final now = ref.read(nowProvider)();
     final ride = Ride(
-      rideId: RideId(uuidV7(millis: now, randomBytes: secureRandomBytes())),
+      rideId: RideId(newUuid(now)),
       datasetVersion: session.pack.edition,
       createdAt: now,
       updatedAt: now,
@@ -1750,4 +1485,51 @@ Map<String, String> openingDays(Iterable<SelectorRow> rows, String day) {
   }
   out.removeWhere((node, _) => dated.contains(node));
   return out;
+}
+
+/// 줄을 그리려면 이름을 읽어야 하는 노드 ID([ids])와, 끝난 연결 줄의 상대 역([ended], (상대 노선, 이름 날)마다).
+/// 화면을 만든 뒤 `_read`가 한꺼번에 읽는다. 선로망·판을 보지 않는 순수 계산이다.
+({Set<String> ids, Map<(String?, String), Set<String>> ended}) _nameTargets(SessionScreen screen, DateSpan? date) {
+  final SessionScreen(:parallels, :rows, :lines) = screen;
+  // 화면 단계에서 만든 연결(직통 노선의 반대 방향 환승)의 역도 이름을 가져온다. 데이터 연결만 모으면 노드 ID가 보였다 (5회차 R18)
+  Iterable<String> drawnStops(List<SelectorLine> ls) sync* {
+    for (final l in ls) {
+      if (l is StopLine) {
+        for (final g in l.transfers) {
+          for (final d in g.items) {
+            yield* [?d.link.otherNode, ?d.link.nextStop, ?d.link.terminal];
+          }
+        }
+      } else if (l is FoldLine) {
+        yield* drawnStops(l.lines);
+      }
+    }
+  }
+
+  final ids = <String>{
+    ...drawnStops(lines),
+    for (final run in parallels) ...[?run.inNext, ?run.inTerminal, ?run.outNext, ?run.outTerminal],
+    for (final l in lines)
+      if (l is StopLine)
+        for (final end in l.laneEnds) ?end.item.link.otherNode,
+    for (final row in rows) row.node,
+    for (final row in rows)
+      for (final link in [...row.links, ...row.goneLinks]) ...[
+        ?link.otherNode,
+        ?link.nextStop,
+        ?link.terminal,
+      ],
+  };
+  // 끝난 연결 줄의 상대 역은 그 연결이 끝난 날 전날, 상대 노선의 이름이다 (4회차 kyushu_2-007: 臼ノ浦線 「松浦線 다음 上佐々」)
+  final endedIds = <(String?, String), Set<String>>{};
+  // 병주 끝 이름표의 상대 역도 함께
+  final ends = [for (final l in lines) if (l is StopLine) for (final end in l.laneEnds) end.item.link];
+  for (final links in [for (final row in rows) [...row.links, ...row.goneLinks], ends]) {
+    for (final link in links) {
+      final day = endedLinkNameDay(link, date);
+      if (day == null) continue;
+      (endedIds[(link.otherLineId, day)] ??= {}).addAll([?link.otherNode, ?link.nextStop, ?link.terminal]);
+    }
+  }
+  return (ids: ids, ended: endedIds);
 }

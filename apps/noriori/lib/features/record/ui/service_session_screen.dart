@@ -20,7 +20,6 @@ import '../controller/record_session_controller.dart' show DraftFailed, DraftRea
 import '../controller/service_session_controller.dart';
 import 'complete_card.dart';
 import 'line_stem.dart';
-import 'ride_ticket.dart';
 import 'session_date.dart';
 import 'session_lines.dart' show SideColumn, StationAside, askLap, sideColumnOf, spokenKm;
 import 'session_save_bar.dart' show LapCounter;
@@ -104,15 +103,8 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
       showNotice(messenger, t.failed);
       return;
     }
-    final saved = outcome;
-    if (saved.ticket.completed && mounted) await showCompleteCard(context, saved.ticket);
+    await showSavedRide(context, messenger, outcome.ticket, outcome.change, commands);
     if (!mounted) return;
-    if (saved.ticket.planned) showNotice(messenger, context.t.planned.added);
-    showRideTicket(
-      context,
-      saved.ticket,
-      onUndo: () => commands.undo(saved.change),
-    );
     router.pop();
   }
 

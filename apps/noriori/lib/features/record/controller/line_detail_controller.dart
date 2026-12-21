@@ -68,7 +68,7 @@ final class SectionCommands {
 
   final Ref _ref;
 
-  String _id() => uuidV7(millis: _ref.read(nowProvider)(), randomBytes: secureRandomBytes());
+  String _id() => newUuid(_ref.read(nowProvider)());
 
   /// 덮는 기록을 전부 자른다. 하나라도 막히면 아무것도 고치지 않는다.
   Future<SectionEdit> turnOff(String lineId, Iterable<DiagramSection> sections) async {

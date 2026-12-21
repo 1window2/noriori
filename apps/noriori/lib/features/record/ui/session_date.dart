@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/date_text.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
@@ -77,7 +78,7 @@ class SessionDateDialog extends StatefulWidget {
 
 class _SessionDateDialogState extends State<SessionDateDialog> {
   late final _field = TextEditingController(
-    text: widget.current?.replaceAll('-XX', ''),
+    text: dateFieldText(widget.current),
   );
   String? _error;
 

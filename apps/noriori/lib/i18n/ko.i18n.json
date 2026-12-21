@@ -51,7 +51,6 @@
     "firstRideHint": "노선 선택 후 역 2개 누르기",
     "left": "$km km 남음",
     "continueTitle": "이어서 타기",
-    "onlyRidden": "승차만",
     "sheetHandle": "이어서 타기 목록 펼치기",
     "year": "연도",
     "yearHint": "그해까지 탄 구간만 색 표시",
@@ -505,7 +504,6 @@
     "missed": {
       "other": "노선을 찾지 못한 행 $count건"
     },
-    "missedHint": "기록에는 남고 완주율에서 제외",
     "broken": {
       "other": "읽지 못한 행 $count건"
     },

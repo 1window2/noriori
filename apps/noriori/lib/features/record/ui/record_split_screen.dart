@@ -14,8 +14,6 @@ import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import 'line_stem.dart';
 
-export '../controller/record_list_controller.dart' show rideNodeNamesProvider;
-
 /// 기록 나누기 (DESIGN §8.2 기록 나누기, ARCHITECTURE §3.4 `splitRide`).
 ///
 /// 저장된 기록의 경로를 세로 노선도 한 줄로 보이고, 안쪽 역을 눌러 끊는 자리를 고른다. 「노선 경계」·「갈아탄 역」 칩은
@@ -45,8 +43,7 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
 
   /// 탑승일(범위면 첫날). 날짜를 모르면 null.
   String? get _day {
-    final raw = widget.ride.dateInput;
-    return raw == null ? null : normalizeRideDate(DateSpan.parse(raw), floor: _network.floorDate)?.lo;
+    return _network.rideDayOf(widget.ride.dateInput);
   }
 
   /// 탑승일의 역 이름. 읽기 전에는 저장된 이름표와 노드 ID다.
@@ -113,7 +110,7 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
         alightAtCuts: _alight,
         nameOf: (node) => names[node] ?? node,
         lineNameOf: (line) => book.lines[line] ?? line,
-        newId: () => uuidV7(millis: now + ++next, randomBytes: secureRandomBytes()),
+        newId: () => newUuid(now + ++next),
         now: now,
       );
       if (outcome is! CutDone) {

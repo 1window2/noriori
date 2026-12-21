@@ -206,7 +206,6 @@ class _Translations$map$en implements Translations$map$ko {
 	@override String get firstRideHint => 'Pick a line and tap 2 stations';
 	@override String left({required Object km}) => '${km} km to go';
 	@override String get continueTitle => 'Continue riding';
-	@override String get onlyRidden => 'Ridden only';
 	@override String get sheetHandle => 'Show all lines in progress';
 	@override String get year => 'Year';
 	@override String get yearHint => 'Only sections ridden by that year';
@@ -647,7 +646,6 @@ class _Translations$importing$en implements Translations$importing$ko {
 		one: '${count} row with no matching line',
 		other: '${count} rows with no matching line',
 	);
-	@override String get missedHint => 'Kept as rides, not counted toward completion';
 	@override String broken({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${count} row unreadable',
 		other: '${count} rows unreadable',
@@ -1611,7 +1609,6 @@ extension on TranslationsEn {
 			'map.firstRideHint' => 'Pick a line and tap 2 stations',
 			'map.left' => ({required Object km}) => '${km} km to go',
 			'map.continueTitle' => 'Continue riding',
-			'map.onlyRidden' => 'Ridden only',
 			'map.sheetHandle' => 'Show all lines in progress',
 			'map.year' => 'Year',
 			'map.yearHint' => 'Only sections ridden by that year',
@@ -2003,7 +2000,6 @@ extension on TranslationsEn {
 			'importing.existing' => 'Already in your rides',
 			'importing.deleted' => 'Also restore deleted rides',
 			'importing.missed' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} row with no matching line', other: '${count} rows with no matching line', ), 
-			'importing.missedHint' => 'Kept as rides, not counted toward completion',
 			'importing.broken' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} row unreadable', other: '${count} rows unreadable', ), 
 			'importing.brokenHint' => 'Malformed, not imported',
 			'importing.kmDiffers' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} row differs in distance', other: '${count} rows differ in distance', ), 
@@ -2080,10 +2076,10 @@ extension on TranslationsEn {
 			'sources.stationDatabase.use' => 'Station list and coordinates',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
 			'sources.wikipedia.name' => 'Japanese Wikipedia',
-			_ => null,
-		} ?? switch (path) {
 			'sources.wikipedia.use' => 'Line diagrams, connections, closure history, Japanese readings',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
+			_ => null,
+		} ?? switch (path) {
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => 'English names, some station coordinates',
 			'sources.wikidata.terms' => 'CC0 1.0',

@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
-import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
@@ -16,8 +15,14 @@ import '../controller/record_session_controller.dart';
 import 'fold_view.dart';
 import 'one_way_bubble.dart';
 import 'session_painters.dart';
+import 'session_text.dart';
 import 'switchback_mark.dart';
 import '../../../app/widgets/notice_snack.dart';
+
+export 'session_text.dart'
+    show closedNameStyle, closedNote, handDate, handDateText, japaneseOnlyLocale, japaneseStyle, longestKmLabel, spokenBranchLabel, spokenKm, withoutSharedPrefix;
+
+part 'session_line_tiles.dart';
 
 /// 줄기 칸의 색. 칠하기는 고른 구간, 이미 탄 구간, 영업 상태 순이다.
 class TrunkStyle {
@@ -182,39 +187,6 @@ List<List<BracketPiece>> bracketPieces(List<SelectorLine> lines, AppTokens token
     }
   }
   return out;
-}
-
-String? _year(String? raw) => raw?.substring(0, 4);
-
-/// `~1985`, `1987~`. 이관 뒤 폐지된 노선은 `1989~2006`이다 (DESIGN §8.1).
-String? _tail(BuildContext context, SelectorLink link, {required bool gone, bool chained = false, bool suspended = false}) {
-  final t = context.t.session.state;
-  // 상대 노선 칸이 운휴로 끊긴 연결은 끝난 해가 아니라 운휴 중이다 (10회차 G1 kanto_3-007)
-  if (suspended) return context.t.session.suspendedSection;
-  final end = link.validToHi;
-  final from = _year(link.validFromLo);
-  if (end != null && end != DateSpan.maxDate && gone) {
-    final year = _year(end) ?? '?';
-    return chained && from != null ? t.span(from: from, to: year) : t.until(year: year);
-  }
-  return gone && from != null ? t.since(year: from) : null;
-}
-
-/// 열람 전용 역·노선의 끝난 해 꼬리표 `~1968`. 해가 비어 있으면 모르는 해라 역 줄과 같이 `~?`다(`~`만 남기지 않는다).
-/// 분기 줄의 읽기 글. 끝 이름이 없으면 빈 이름을 끼우지 않는다(「오쿠라선,  분기」「branch to 」로 읽히던 것, 13회차)
-String spokenBranchLabel(Translations t, String line, String? next) => next == null || next.isEmpty
-    ? t.session.spokenBranchNoEnd(line: line)
-    : t.session.spokenBranch(line: line, next: next);
-
-/// km를 단위와 함께 읽는 글(「12.3킬로미터」). 역 줄·열람 전용 역 줄·운행 계통 역 줄이 함께 쓴다
-String spokenKm(BuildContext context, num km) => context.t.session.spokenKm(km: km.toStringAsFixed(1));
-
-String _untilYear(BuildContext context, String year) => context.t.session.state.until(year: year.isEmpty ? '?' : year);
-
-/// 폐지 구간의 한 줄. 연도를 모르면 낱말만 적는다.
-String closedNote(BuildContext context, String year) {
-  final t = context.t.session;
-  return year == '?' ? t.closedUnknown : t.closedSection(year: year);
 }
 
 /// 고른 역이 있으면 넘어가기 전에 묻는다. 없으면 그대로 넘어간다 (DESIGN §8).
@@ -504,7 +476,7 @@ class _StopTile extends ConsumerWidget {
         );
     // 오른쪽 묶음 칸의 글: 「출발·도착」, 몇 역 앞, 상태 꼬리표, km. 그리는 글과 폭을 재는 글이 같은 목록이다
     final away = state.stopsAway(row);
-    final sideItems = <_SideItem>[
+    final sideItems = <SideItem>[
       if (end)
         (
           label: row.seq == state.from?.seq ? t.from : t.to,
@@ -614,8 +586,8 @@ class _StopTile extends ConsumerWidget {
                     color: tier3 ? tokens.textClosed : tokens.textMuted,
                   );
                   // 이름 칸의 폭 = 글자 칸 - 사이 10 - 오른쪽 묶음 폭. 묶음은 Wrap과 같은 규칙으로 줄을 나눠 잰다. 고정 폭보다 좁아지지 않는다
-                  final nameRoom = full.maxWidth - 10 - math.max(lockedSide, _wrapWidth(context, sideItems, sideMax, spacing: 10)) - 1;
-                  final besideName = aside == null || _fitsAfter(
+                  final nameRoom = full.maxWidth - 10 - math.max(lockedSide, sideWrapWidth(context, sideItems, sideMax, spacing: 10)) - 1;
+                  final besideName = aside == null || fitsAfterLastLine(
                     context,
                     TextSpan(children: [
                       japaneseTextSpan(
@@ -742,7 +714,7 @@ String _linkStation(SelectorLink link, RecordSessionState state, String stop) {
 
 /// 연결 뒤의 끝난 해·운휴 중. 임시 운행만 있는 계통은 붙이지 않는다
 String? _itemTail(BuildContext context, DisplayLink item, RecordSessionState state, {bool chained = false}) =>
-    state.isTemporary ? null : _tail(context, item.link, gone: item.gone, chained: chained, suspended: item.suspended);
+    state.isTemporary ? null : linkYearTail(context, item.link, gone: item.gone, chained: chained, suspended: item.suspended);
 
 /// 병주 끝 이름표의 상대 노선 이름(다른 이름 역이면 괄호)과 이어지는 노선 이름들
 (String, List<String>) _laneEndNames(BuildContext context, LaneEnd end, RecordSessionState state, Map<String, String> lines, String stop) {
@@ -774,11 +746,11 @@ List<String> _transferSpoken(
     for (final item in group.items) {
       if (item.before.isEmpty) continue;
       for (final old in item.before) {
-        out.add('${lines[old.otherLineId] ?? ''}${station(old)} ${_tail(context, old, gone: true) ?? ''}'.trim());
+        out.add('${lines[old.otherLineId] ?? ''}${station(old)} ${linkYearTail(context, old, gone: true) ?? ''}'.trim());
       }
       final tail = item.gone
-          ? _tail(context, item.link, gone: true, chained: true, suspended: item.suspended) ?? ''
-          : context.t.session.state.since(year: _year(item.link.validFromLo) ?? '?');
+          ? linkYearTail(context, item.link, gone: true, chained: true, suspended: item.suspended) ?? ''
+          : context.t.session.state.since(year: yearOfRaw(item.link.validFromLo) ?? '?');
       out.add('${lines[item.link.otherLineId] ?? ''}${station(item.link)} $tail'.trim());
     }
     final entries = _entriesOf(
@@ -968,21 +940,6 @@ List<_Entry> _entriesOf(
   return out;
 }
 
-/// 이름을 낱말로 나눈다. 빈칸 말고도 로마자와 한글·가나·한자가 바뀌는 자리에서 나눈다(「Osaka Metro御堂筋線」 → Osaka, Metro, 御堂筋線)
-final _word = RegExp(r"[A-Za-z0-9&.'’\-]+|[^\sA-Za-z0-9&.'’\-]+");
-
-/// [first]와 낱말 단위로 겹치는 앞부분(회사 앞머리)을 뗀다. 남는 것이 없으면 그대로다.
-/// 여러 낱말 앞머리는 통째로 뗀다. 「Osaka Metro四つ橋線」은 「Osaka」만 떼어 「Metro四つ橋線」이 되던 것을 「四つ橋線」으로 (화면 순회)
-String withoutSharedPrefix(String name, String first) {
-  final a = _word.allMatches(name).toList();
-  final b = [for (final m in _word.allMatches(first)) m[0]];
-  var n = 0;
-  while (n < a.length && n < b.length && a[n][0] == b[n]) {
-    n++;
-  }
-  return n == 0 || n == a.length ? name : name.substring(a[n].start);
-}
-
 /// 역 이름 아래의 환승 목록. 묶음이 둘 이상이면 번호를 붙인다 (DESIGN §8.1).
 class _Transfers extends StatelessWidget {
   const _Transfers({
@@ -1040,7 +997,7 @@ class _Transfers extends StatelessWidget {
         for (final old in item.before) {
           children.add(
             NoWidowText(
-              '${_lineName(old.otherLineId)}${_station(context, old)} ${_tail(context, old, gone: true) ?? ''}',
+              '${_lineName(old.otherLineId)}${_station(context, old)} ${linkYearTail(context, old, gone: true) ?? ''}',
               style: text.bodySmall?.copyWith(color: tokens.textClosed),
             ),
           );
@@ -1049,7 +1006,7 @@ class _Transfers extends StatelessWidget {
         children.add(
           NoWidowText(
             '${_lineName(item.link.otherLineId)}${_station(context, item.link)} '
-                '${item.gone ? _tail(context, item.link, gone: true, chained: true, suspended: item.suspended) ?? '' : context.t.session.state.since(year: _year(item.link.validFromLo) ?? '?')}',
+                '${item.gone ? linkYearTail(context, item.link, gone: true, chained: true, suspended: item.suspended) ?? '' : context.t.session.state.since(year: yearOfRaw(item.link.validFromLo) ?? '?')}',
             style: text.bodySmall?.copyWith(color: item.gone ? tokens.textClosed : tokens.textMuted),
           ),
         );
@@ -1104,445 +1061,6 @@ class _NumberMark extends StatelessWidget {
       ),
     ));
   }
-}
-
-class _BranchTile extends ConsumerWidget {
-  const _BranchTile({required this.line, required this.trunk});
-
-  final BranchLine line;
-  final TrunkPiece? trunk;
-
-  void _say(ScaffoldMessengerState messenger, String message) => showNotice(messenger, message, noWidow: true);
-
-  Future<void> _open(BuildContext context, WidgetRef ref, String name) async {
-    final t = context.t.session;
-    final messenger = ScaffoldMessenger.of(context);
-    final session = ref.read(recordSessionProvider.notifier);
-    final link = line.item.link;
-    if (line.archive != null || !session.canOpen(link.otherLineId)) {
-      return _say(messenger, t.archiveLine(name: name));
-    }
-    if (await confirmLeave(context, ref)) await session.jumpTo(link, line.at);
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(recordSessionProvider);
-    final book = ref.watch(nameBookOnProvider(state.day));
-    final tokens = context.tokens;
-    final text = Theme.of(context).textTheme;
-    final item = line.item;
-    final link = item.link;
-    final archive = line.archive;
-    final name = archive != null
-        ? state.archiveNames[archive.id] ?? archive.id
-        : book.lines[link.otherLineId] ?? link.otherLineId ?? '';
-    final next = link.nextStop == null ? null : state.linkNameOf(link, link.nextStop!);
-    final last = link.terminal == null ? null : state.linkNameOf(link, link.terminal!);
-    final arrow = next == null ? null : (last == null || last == next ? next : '$next › $last');
-    final at = state.nameOf(line.at.node);
-    final other = link.otherNode == null ? '' : state.linkNameOf(link, link.otherNode!);
-    final station = other == at ? '' : parenthesized(context, other);
-    final tail = archive != null ? _untilYear(context, archive.closedYear) : _tail(context, link, gone: item.gone, suspended: item.suspended);
-    final color = item.gone ? tokens.textClosed : tokens.textMuted;
-    // 옛 이름 줄의 높이는 글자 크기를 따른다. 그림의 곡선 위치가 이 값을 쓴다
-    // 옛 이름은 노선 이름과 같은 크기로 적는다(위아래 줄 글자 크기가 달라 보이던 것, 실화면 2026-11-19)
-    final oldHeight = MediaQuery.textScalerOf(context).scale(19);
-    final centerY = 24.0 + item.before.length * oldHeight;
-    void onTap() => _open(context, ref, name);
-    // 화면에 적는 글을 다 읽는다: 다른 이름 역, 끝난 해·운휴, 이관 앞 노선 (9회차 4차 점검 R4B-17)
-    final spoken = [
-      spokenBranchLabel(context.t, '$name$station', arrow),
-      ?tail,
-      for (final old in item.before) '${book.lines[old.otherLineId] ?? ''} ${_tail(context, old, gone: true) ?? ''}'.trim(),
-    ].join(', ');
-    return TapSemantics(
-      container: true,
-      label: spoken,
-      onTap: onTap,
-      child: InkWell(
-        onTap: onTap,
-        child: CustomPaint(
-          painter: foldPaint(context, line, BranchPainter(
-            compact: foldCompact(context, line),
-            goneColor: tokens.selectorGone,
-            trunk: trunk,
-            color: item.gone ? tokens.selectorGone : tokens.lineUnridden,
-            stem: line.stemGone ? tokens.selectorGone : tokens.lineUnridden,
-            through: line.throughGone ? tokens.selectorGone : tokens.lineUnridden,
-            background: tokens.surface,
-            up: line.up,
-            stacked: line.stacked,
-            endThrough: switch (line.endThrough) {
-              null => null,
-              true => tokens.selectorGone,
-              false => tokens.lineUnridden,
-            },
-            centerY: centerY,
-            fromTrunk: link.midway,
-            parallel: line.parallel,
-            stemPast: switch (line.stemPast) {
-              null => null,
-              true => tokens.selectorGone,
-              false => tokens.lineUnridden,
-            },
-            lanes: line.lanes,
-            laneStyle: laneStyleOf(tokens),
-          ), centerY: centerY, branchY: centerY),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: 48 + item.before.length * oldHeight),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(SelectorRuler.textX, 0, 12, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // 이 줄의 높이가 곡선 자리(centerY)를 정하므로 한 줄로 못 박는다. 좁은 폭에서 긴 노선 이름이 두 줄로 접혀
-                  // 아래 줄과 겹치지 않게 이름만 줄이고(…) 끝난 해는 남긴다 (9회차 4차 점검 R4B-09)
-                  for (final old in item.before)
-                    SizedBox(
-                      height: oldHeight,
-                      child: Row(
-                        // 글자는 전처럼 줄 위쪽에 붙는다
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Flexible(
-                            child: Text(
-                              book.lines[old.otherLineId] ?? '',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.bodyMedium?.copyWith(fontSize: 13, color: tokens.textClosed),
-                            ),
-                          ),
-                          Text(
-                            ' ${_tail(context, old, gone: true) ?? ''}',
-                            maxLines: 1,
-                            softWrap: false,
-                            style: text.bodyMedium?.copyWith(fontSize: 13, color: tokens.textClosed),
-                          ),
-                        ],
-                      ),
-                    ),
-                  Row(
-                    spacing: 8,
-                    children: [
-                      Expanded(
-                        child: Wrap(
-                          spacing: 10,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          children: [
-                            NoWidowText(
-                              '$name$station',
-                              style: text.bodyMedium?.copyWith(fontSize: 13, color: color),
-                            ),
-                            if (arrow != null)
-                              NoWidowText(arrow, style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
-                          ],
-                        ),
-                      ),
-                      if (tail != null)
-                        Text(tail, style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EndTile extends ConsumerWidget {
-  const _EndTile({required this.line, required this.trunk});
-
-  final EndLine line;
-  final TrunkPiece? trunk;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(recordSessionProvider);
-    final book = ref.watch(nameBookOnProvider(state.day));
-    final tokens = context.tokens;
-    final text = Theme.of(context).textTheme;
-    final first = line.items.first.link;
-    final name = book.lines[first.otherLineId] ?? first.otherLineId ?? '';
-    final nexts = {
-      for (final item in line.items)
-        if (item.link.nextStop != null) state.linkNameOf(item.link, item.link.nextStop!),
-    }.toList();
-    final where = nexts.length > 1
-        ? context.t.session.bound(names: nexts.join('·'))
-        : nexts.firstOrNull;
-    final session = ref.read(recordSessionProvider.notifier);
-    // 임시 운행만 있는 계통의 끝 이어짐(직통)은 상대 노선이 살아 있으면 어느 날에도 살아 있게 그린다 (사용자 결정 2026-11-19)
-    final gone = !state.isTemporary && line.items.every((item) => item.gone);
-    final color = gone ? tokens.textClosed : tokens.textMuted;
-    // 끝난 이어짐은 분기 줄처럼 끝난 해를 붙인다 (실화면 검수 2026-11-08, 川内의 宮之城線)
-    final tail = gone ? _tail(context, first, gone: true, suspended: line.items.first.suspended) : null;
-    // 그날(날짜 모름이면 어느 때든) 진행 방향을 바꿔 들어가는 직통(스위치백)이 있던 끝 이어짐이면 선 왼쪽에 표식을 둔다.
-    // 문구는 걸리는 표식 기간이 모두 끝났으면 「있었습니다」다 (11회차 S3)
-    final date = state.date;
-    final reverse = [for (final item in line.items) ?reverseOn(item.link, date)];
-    final t = context.t.session;
-    // 한국어 문구는 조사까지 노선 이름에 붙여 넘긴다(「도호쿠 본선으로」·「모노레일로」)
-    final toLine = koDirectional(context, name);
-    final mark = reverse.isEmpty
-        ? null
-        : SwitchbackMark(
-            color: color,
-            spoken: t.spokenReverse,
-            message: reverse.contains(ReverseState.now) ? t.reverseNow(line: toLine) : t.reverseUsed(line: toLine),
-          );
-    final tile = InkWell(
-      onTap: session.canOpen(first.otherLineId)
-          ? () async {
-              if (await confirmLeave(context, ref)) await session.jumpTo(first, line.at);
-            }
-          : null,
-      child: CustomPaint(
-        painter: foldPaint(context, line, EndPainter(
-          compact: foldCompact(context, line),
-          // 묶음의 선은 그 묶음에 현행이 하나라도 있으면 현행색 하나로 옅어진다. 글줄(번호·이름)은 줄마다 제 색이다 (사용자 결정 2026-11-20)
-          color: (line.stackOf > 1 ? !line.stackLive : gone) ? tokens.selectorGone : tokens.lineUnridden,
-          up: line.up,
-          parallel: line.parallel,
-          trunkThrough: line.trunkThrough,
-          trunkColor: line.trunkGone && !state.isTemporary ? tokens.selectorGone : tokens.lineUnridden,
-          stackAt: line.stackAt,
-          stackOf: line.stackOf,
-          trunk: trunk,
-          lanes: line.lanes,
-          laneStyle: laneStyleOf(tokens),
-          background: tokens.surface,
-        )),
-        child: ConstrainedBox(
-          // 같은 끝의 직통이 여럿이면 줄마다 속이 찬 번호를 붙이고, 번호 옆 스위치백 표식과 헷갈리지 않게 줄 간격을 넉넉히 둔다 (사용자 결정 2026-11-19)
-          constraints: const BoxConstraints(minHeight: 48),
-          child: line.stackOf > 1
-              ? Stack(
-                  // 글줄이 줄 높이(48) 안에서 가운데에 오게 제약을 그대로 넘긴다. 번호도 같은 가운데다
-                  fit: StackFit.passthrough,
-                  children: [
-                    Positioned(
-                      left: SelectorRuler.textX - 27,
-                      top: 0,
-                      bottom: 0,
-                      child: Center(
-                        child: Container(
-                          width: 18,
-                          height: 18,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(shape: BoxShape.circle, color: gone ? tokens.textClosed : tokens.textMuted),
-                          // 원 크기가 고정이라 숫자도 글자 크기 설정을 따르지 않는다(환승 캡슐 번호와 같다). 큰 글자에서 숫자가 원 밖으로 잘렸다 (실화면 2026-11-19)
-                          child: Text(
-                            '${line.stackAt + 1}',
-                            textScaler: TextScaler.noScaling,
-                            style: text.labelSmall?.copyWith(fontSize: 11, height: 1, fontWeight: FontWeight.w700, color: tokens.surface),
-                          ),
-                        ),
-                      ),
-                    ),
-                    _endText(context, text, tokens, book.lines, name, where, tail, color),
-                  ],
-                )
-              : _endText(context, text, tokens, book.lines, name, where, tail, color),
-        ),
-      ),
-    );
-    if (mark == null) return tile;
-    // 표식 오른쪽 끝은 이어짐 선에서 6 떨어진다. 눌림 영역은 표식과 같은 중심이다
-    final dash = trunk == null ? SelectorRuler.trunkX : SelectorRuler.stemX;
-    final hit = SwitchbackMark.hitOf(context);
-    final center = dash - 6 - SwitchbackMark.sideOf(context) / 2;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        tile,
-        Positioned(left: center - hit / 2, top: 0, bottom: 0, width: hit, child: Center(child: mark)),
-      ],
-    );
-  }
-
-  Widget _endText(BuildContext context, TextTheme text, AppTokens tokens, Map<String, String> lineNames, String name, String? where, String? tail, Color color) =>
-      Padding(
-            padding: const EdgeInsets.fromLTRB(SelectorRuler.textX, 0, 12, 0),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              // 이어받기 전 노선(같은 사슬)은 같은 줄 묶음 안에서 바로 위에 이름과 끝난 해만 적는다. 간격 없이 붙여 한 노선의 이어짐으로 읽힌다
-              // (佐世保: 松浦線 ~1988 / 松浦鉄道西九州線 ~2020 → 환승, 사용자 결정 2026-11-19)
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final old in line.items.first.before)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: NoWidowText(
-                        '${lineNames[old.otherLineId] ?? old.otherLineId ?? ''}  ${_tail(context, old, gone: true) ?? ''}',
-                        style: text.bodyMedium?.copyWith(fontSize: 13, color: tokens.textClosed),
-                      ),
-                    ),
-                  // 폭이 모자라면 방면 역·노선 이름을 말줄임하고 끝난 해는 끝까지 보인다 (실화면 2026-11-19)
-                  // 끝난 해는 끝까지 보이고, 모자라면 방면 역부터, 그다음 노선 이름을 말줄임한다.
-                  // 끝 글자는 줄 폭의 60%까지만 차지해 아주 좁거나 글자가 클 때도 넘치지 않는다 (실화면 2026-11-19)
-                  LayoutBuilder(
-                    builder: (context, box) => Row(
-                      spacing: 10,
-                      children: [
-                        // 노선 이름과 방면 역을 한 글줄로 이어 남는 폭을 다 쓰고, 넘치면 끝(방면 역)부터 말줄임한다.
-                        // 비율로 폭을 나누면 자리가 남아도 방면 역이 일찍 잘린다 (실화면 2026-11-19 新潟)
-                        Flexible(
-                          child: Text.rich(
-                            TextSpan(
-                              style: text.bodyMedium?.copyWith(fontSize: 13, color: color),
-                              children: [
-                                TextSpan(text: noWidow(name)),
-                                if (where != null) ...[
-                                  const WidgetSpan(child: SizedBox(width: 10)),
-                                  TextSpan(text: noWidow(where), style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
-                                ],
-                              ],
-                            ),
-                            // 방면 역이 「Nishitetsu Tenjin-Omuta Line K…」로 잘리지 않게 네 줄까지 접는다. 긴 영어 노선 이름은 이름만으로 두 줄을 써서
-                            // 기본 글자에서도 두 줄로는 방면 역이 잘렸다 (Osaka City Tram Uehommachishimoajiharacho Line). 줄 높이는 최소 48에서 늘어난다 (기기 순회 2026-11-26·27)
-                            maxLines: 4,
-                            overflow: TextOverflow.ellipsis,
-                            // 말줄임한 글의 실제 폭만 차지한다. 부모 폭을 다 잡으면 꼬리(끝 역) 앞에 빈칸이 벌어진다
-                            textWidthBasis: TextWidthBasis.longestLine,
-                          ),
-                        ),
-                        if (tail != null)
-                          ConstrainedBox(
-                            constraints: BoxConstraints(maxWidth: box.maxWidth * .6),
-                            child: Text(tail, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.bodySmall?.copyWith(fontSize: 11.5, color: color)),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-}
-
-class _ArchiveTile extends ConsumerWidget {
-  const _ArchiveTile({required this.line, required this.above, required this.below});
-
-  final ArchiveLine line;
-  final TrunkPiece? above;
-  final TrunkPiece? below;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final state = ref.watch(recordSessionProvider);
-    final tokens = context.tokens;
-    final text = Theme.of(context).textTheme;
-    final stop = line.stop;
-    final name = state.archiveNames[stop.id] ?? stop.id;
-    final aside = state.archiveAside[stop.id];
-    final year = _untilYear(context, stop.closedYear);
-    final now = state.archiveNow[stop.id];
-    // 폐지 해를 모르면(「?」) 해 없는 문장을 쓴다. 「closed in ?」「（?年廃止）」로 보였다 (기기 순회 2026-11-26)
-    final noYear = stop.closedYear.isEmpty || stop.closedYear == '?';
-    final message = now == null
-        ? (noYear ? context.t.session.archiveStopNoYear(name: name) : context.t.session.archiveStop(name: name, year: stop.closedYear))
-        : (noYear
-            ? context.t.session.archiveStopNowNoYear(name: name, now: now)
-            : context.t.session.archiveStopNow(name: name, year: stop.closedYear, now: now));
-    final km = stop.km;
-    final style = closedNameStyle(text, tokens);
-    void onTap() => showNotice(ScaffoldMessenger.of(context), message, noWidow: true);
-    // 열람 전용 역 줄도 km를 단위와 함께 말로 읽는다(기록 대상 역 줄과 같은 [spokenKm], 13회차)
-    return TapSemantics(
-      container: true,
-      label: [
-        name,
-        ?aside,
-        if (noYear) context.t.session.closedUnknown else context.t.session.spokenClosed(year: stop.closedYear),
-        if (km != null) spokenKm(context, km),
-      ].join(', '),
-      onTap: onTap,
-      child: InkWell(
-      onTap: onTap,
-      child: CustomPaint(
-        painter: foldPaint(context, line, PlainPainter(
-          above: above,
-          below: below,
-          node: tokens.textClosed,
-          lanes: line.lanes,
-          laneStyle: laneStyleOf(tokens),
-        )),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 36),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(SelectorRuler.textX, 8, 12, 8),
-            child: Row(
-              spacing: 10,
-              children: [
-                // 일본어 이름·읽기는 기록 대상 역 줄과 같은 규칙: 이름 마지막 줄에 통째로 들어가면 바로 뒤, 넘치면 다음 줄 맨 앞부터 (사용자 결정 2026-11-16)
-                Expanded(
-                  child: LayoutBuilder(builder: (context, box) {
-                    // 긴 로마자 낱말은 기록 대상 역 줄과 같이 줄인다 (fitLongWord)
-                    final fit = fitLongWord(context, name, style, box.maxWidth);
-                    final nameSpan = japaneseTextSpan(
-                      noWidow(name),
-                      style: japaneseOnlyLocale(name0: name) == null ? fit : japaneseStyle(fit),
-                      locale: japaneseOnlyLocale(name0: name),
-                    );
-                    final asideStyle = japaneseStyle(text.bodySmall?.copyWith(color: tokens.textClosed));
-                    final beside = aside == null ||
-                        _fitsAfter(context, nameSpan, japaneseTextSpan('  ${noWidow(aside)}', style: asideStyle, locale: const Locale('ja')), box.maxWidth);
-                    return Text.rich(
-                      TextSpan(children: [
-                        nameSpan,
-                        if (aside != null)
-                          japaneseTextSpan(beside ? '  ${noWidow(aside)}' : '\n${noWidow(aside)}', style: asideStyle, locale: const Locale('ja')),
-                      ]),
-                    );
-                  }),
-                ),
-                Text(year, style: text.bodySmall?.copyWith(color: tokens.textClosed)),
-                Text(
-                  km == null ? '?' : km.toStringAsFixed(1),
-                  style: text.bodySmall?.copyWith(
-                    color: tokens.textClosed,
-                    fontFeatures: tabularFigures,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-      ),
-    );
-  }
-}
-
-/// 이관 날짜를 화면 언어의 날짜 꼴로 적는다(한국어·일본어 `2024.3.16`, 영어 `Mar 16, 2024`). 모르는 자리는 뺀다
-String handDateText(Translations t, String raw) {
-  final parts = raw.split('-');
-  final known = <String>[parts.first];
-  for (final part in parts.skip(1)) {
-    final n = int.tryParse(part);
-    if (n == null || n < 1 || n > (known.length == 1 ? 12 : 31)) break;
-    known.add(part);
-  }
-  return int.tryParse(known.first) == null && !known.first.contains('X') ? handDate(raw) : dateText(t, known.join('-'));
-}
-
-/// `2024-03-16` → `2024.3.16`. 모르는 자리는 뺀다. 이설 기간 칩처럼 언어와 상관없이 짧게 적는 자리에 쓴다
-String handDate(String raw) {
-  final parts = raw.split('-');
-  final out = <String>[parts[0]];
-  for (final part in parts.skip(1)) {
-    final n = int.tryParse(part);
-    if (n == null) break;
-    out.add('$n');
-  }
-  return out.join('.');
 }
 
 /// 이름 뒤의 한 방향 정차 칩. 화살표는 화면의 위아래, 글은 상·하행 이름이다. 하차전용은 화살표 없이 글만이다 (DESIGN §8 한 방향 정차).
@@ -1603,35 +1121,6 @@ class _OneWayChip extends StatelessWidget {
   return (height: height, top: top, centerY: top + lineHeight / 2, big: !small);
 }
 
-/// 기록할 수 없는 폐역 줄과 열람 전용 역 줄의 이름은 같은 글자다. 예전에는 역 줄 16px·열람 전용 줄 14px로 갈려
-/// 한 노선 일람에서 폐역 글씨 크기가 제각각이었다 (西鉄 甘木線 将軍梅前·富安, 사용자 지적 2026-11-18)
-TextStyle? closedNameStyle(TextTheme text, AppTokens tokens) =>
-    text.titleMedium?.copyWith(fontWeight: FontWeight.w400, color: tokens.textClosed);
-
-final _hangul = RegExp(r'[\uAC00-\uD7A3\u3131-\u318E]');
-final _kanjiKana = RegExp(r'[\u3040-\u30FF\u3400-\u9FFF]');
-
-/// 한국어·영어 이름이 없어 일본어 표기 그대로 보이는 이름은 일본어 글꼴 모양으로 그린다. 앱 글꼴(Pretendard)에 한자가 없어
-/// 로캘 없이 그리면 시스템 대체 글꼴(중국어 모양)이 골라져 한글 이름보다 크고 모양이 다르다 (2026-11-18)
-Locale? japaneseOnlyLocale({required String name0}) =>
-    _kanjiKana.hasMatch(name0) && !_hangul.hasMatch(name0) ? const Locale('ja') : null;
-
-/// 일본어 글자(일본어로만 보이는 이름, 이름 옆 일본어·읽기)는 한 일본어 글꼴로, 한글과 같아 보이는 크기로 그린다.
-/// 앱 글꼴 Pretendard에는 한국 표준 한자(KS X 1001)만 있어, 競·馬·場·前은 Pretendard 한자(한글과 같은 크기, 약 0.87em)로,
-/// 将·国·蛍 같은 일본 신자체는 시스템 일본어 글꼴(1em)로 섞여 그려졌다. 그래서 같은 일본어 이름인 競馬場前과 将軍梅前의 크기가 달랐다
-/// (西鉄 甘木線, 사용자 지적 2026-11-18: 일본어만 있는 이름은 한국어 역 이름과 같은 크기). 줄 높이는 원래 글자와 같게 두어 줄기 정렬이 그대로다
-const _jaScale = 0.875;
-TextStyle? japaneseStyle(TextStyle? base) {
-  if (base == null) return null;
-  final size = base.fontSize ?? 14;
-  return base.copyWith(
-    fontFamily: 'Hiragino Sans',
-    fontFamilyFallback: const ['Hiragino Kaku Gothic ProN', 'Noto Sans CJK JP', 'Noto Sans JP'],
-    fontSize: size * _jaScale,
-    height: (base.height ?? 1.3) / _jaScale,
-  );
-}
-
 /// 역 이름 곁에 작게 다는 글. 다른 언어판은 일본어 이름(현지 이름과 다를 때), 일본어판은 한자 이름의 읽기(히라가나)다.
 /// 읽기 근거가 없으면 한자만이다. 역 선택기와 운행 계통 화면이 같은 규칙·같은 꼴로 단다.
 ///
@@ -1655,9 +1144,6 @@ class StationAside extends StatelessWidget {
   @override
   Widget build(BuildContext context) => NoWidowText(aside, locale: const Locale('ja'), style: japaneseStyle(style), japanese: true);
 }
-
-/// 오른쪽 묶음 칸의 글 하나. [pick]은 고른 표시(「출발」·「도착」·「+N역」)다
-typedef _SideItem = ({String label, TextStyle? style, TextAlign? align, bool pick});
 
 /// 오른쪽 묶음 칸(출발·도착·「+N역」 중 하나와 km)의 고정 폭. 화면의 모든 역 줄이 같은 폭이다.
 /// [width]는 글 하나([labels] 가운데 가장 넓은 것, [label]) + 사이 [gap] + 가장 긴 km 글([km])이다.
@@ -1695,177 +1181,6 @@ SideColumn sideColumnOf(
 }
 
 (Object, SideColumn)? _lockedSide;
-
-/// 줄들의 km 글 가운데 가장 긴 것(숫자는 고정 폭이라 글 길이가 곧 폭이다). 같은 줄 목록이면 다시 세지 않는다
-String longestKmLabel(List<SelectorRow> rows) => _longestKm[rows] ??= () {
-      var longest = '0.0';
-      for (final row in rows) {
-        final km = row.kmCum;
-        final label = km == null ? '?' : '${km.toStringAsFixed(1)}${row.kmEstimated ? '?' : ''}';
-        if (label.length > longest.length) longest = label;
-      }
-      return longest;
-    }();
-
-final _longestKm = Expando<String>();
-
-/// [tail]이 [head] 마지막 줄의 남은 자리에 통째로 들어가는가. 화면과 같은 글자 배율로 잰다.
-/// 오른쪽 묶음 칸([Wrap], 오른쪽 맞춤)의 폭. Wrap과 같은 규칙으로 줄을 나눠 가장 긴 줄의 폭을 잰다. 글 하나는 [max]를 넘지 않는다
-double _wrapWidth(BuildContext context, List<_SideItem> items, double max, {required double spacing}) {
-  var widest = 0.0;
-  double? run;
-  for (final item in items) {
-    final width = math.min(textWidth(context, noWidow(item.label), item.style).ceilToDouble(), max);
-    if (run != null && run + spacing + width > max) {
-      widest = math.max(widest, run);
-      run = width;
-    } else {
-      run = run == null ? width : run + spacing + width;
-    }
-  }
-  return math.max(widest, run ?? 0);
-}
-
-bool _fitsAfter(BuildContext context, InlineSpan head, InlineSpan tail, double width, {double extra = 0}) {
-  TextPainter paint(InlineSpan span, double max) => TextPainter(
-        text: span,
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        locale: Localizations.maybeLocaleOf(context),
-      )..layout(maxWidth: max);
-  final first = paint(head, width);
-  final lines = first.computeLineMetrics();
-  final used = (lines.isEmpty ? 0.0 : lines.last.width) + extra;
-  first.dispose();
-  final second = paint(tail, double.infinity);
-  final need = second.width;
-  second.dispose();
-  return used + need <= width;
-}
-
-/// 괄호 맨 위 역 바로 아래의 안내 상자 (사용자 결정 2026-11-19). 이관이면 넘어간 날과 노선, 「노선 보기」, 그 노선으로 기록된다는 말을,
-/// 폐지·운휴·개업 전이면 그 해 한 줄만 적는다 (사용자 지시 2026-12-01). 줄기는 상자 왼쪽으로 그대로 지나간다
-class _NoticeTile extends ConsumerWidget {
-  const _NoticeTile({required this.line, required this.piece, required this.trunk});
-
-  final NoticeLine line;
-
-  /// 상자 왼쪽으로 지나가는 줄기 ([TrunkStyle.noticePiece])
-  final TrunkPiece? piece;
-  final TrunkStyle trunk;
-
-  /// 괄호 안에서 위치를 몰라 지도에 그리지 못한 구간들(위 역, 아래 역). 이어진 것은 합친다. 괄호 전체면 빈 짝 하나다
-  List<(String, String)?> _unlocated(WidgetRef ref) {
-    final style = trunk;
-    final rows = style is FoldTrunk ? (style.fold.fold.frame ?? style.fold.fold.rows).rows : style.state.visible;
-    final top = line.top.seq == null ? -1 : rows.indexWhere((row) => row.seq == line.top.seq);
-    final bottom = line.bottom.seq == null ? -1 : rows.indexWhere((row) => row.seq == line.bottom.seq);
-    if (top < 0 || bottom < top) return const [];
-    int at(String node) => rows.indexWhere((row) => row.node == node, top);
-    final found = <(int, int)>{
-      for (final m in ref.watch(mapMarkersProvider).value ?? const <MapMarker>[])
-        if (m.lineId == style.state.lineId)
-          if ((at(m.anchorNode), at(m.toNode)) case (final a, final b) when a >= 0 && b >= 0 && a <= bottom && b <= bottom) (math.min(a, b), math.max(a, b)),
-    }.toList()
-      ..sort((a, b) => a.$1.compareTo(b.$1));
-    final merged = <(int, int)>[];
-    for (final part in found) {
-      if (merged.isNotEmpty && part.$1 <= merged.last.$2) {
-        merged.last = (merged.last.$1, math.max(merged.last.$2, part.$2));
-      } else {
-        merged.add(part);
-      }
-    }
-    return [
-      for (final (a, b) in merged)
-        if (a == top && b == bottom) null else (rows[a].node, rows[b].node),
-    ];
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final tokens = context.tokens;
-    final text = Theme.of(context).textTheme;
-    final t = context.t.session;
-    final colors = noticeTone(line.kind, tokens);
-    final book = ref.watch(nameBookOnProvider(ref.watch(recordSessionProvider.select((s) => s.day))));
-    final session = ref.read(recordSessionProvider.notifier);
-    final lineId = line.lineId;
-    final year = line.year ?? '?';
-    final title = switch (line.kind) {
-      // 이관 날짜가 없으면 날짜 자리를 비운 문장(「부터 ○○선」)이 아니라 노선 이름만 적는다
-      NoticeKind.hand => (line.on ?? '').isEmpty
-          ? book.lines[lineId] ?? lineId ?? ''
-          : t.handSince(date: handDateText(context.t, line.on!), line: book.lines[lineId] ?? lineId ?? ''),
-      // 지도에 선형이 없는 폐지 구간이면 함께 적는다 (DESIGN §8.0.1, §7.3)
-      NoticeKind.closed => () {
-          final note = closedNote(context, year), parts = _unlocated(ref);
-          if (parts.isEmpty) return note;
-          if (parts.contains(null)) return t.closedOffMap(note: note);
-          final state = trunk.state;
-          return t.closedPartOffMap(
-            note: note,
-            parts: [for (final (from, to) in parts.nonNulls) t.stretch(from: state.nameOf(from), to: state.nameOf(to))].join(', '),
-          );
-        }(),
-      NoticeKind.suspended => line.year == null ? t.suspendedSection : t.state.suspendedSince(year: line.year!),
-      // 개업 해를 모르면 「?년 개업」이 아니라 해 없는 글이다(폐지 쪽 closedNote와 같은 꼴)
-      NoticeKind.before => year == '?' ? t.spokenNotOpen : t.openedSection(year: year),
-      NoticeKind.season => t.seasonSection,
-    };
-    final body = switch (line.kind) {
-      NoticeKind.hand => t.handNote,
-      NoticeKind.closed || NoticeKind.suspended || NoticeKind.before => null,
-      NoticeKind.season => () {
-          final months = year.split('-');
-          // 달 이름은 번역 파일의 것을 쓴다(영어는 Jan…, 한국어·일본어는 숫자). 코드에 영어 이름을 따로 두지 않는다
-          String month(String m) {
-            final n = int.tryParse(m) ?? 0;
-            return n < 1 || n > 12 ? m : context.t.date.months[n - 1];
-          }
-          return line.anyDate ? t.noticeSeasonAnySub(from: month(months.first), to: month(months.last)) : t.noticeSeasonSub(from: month(months.first), to: month(months.last));
-        }(),
-    };
-    final open = lineId != null && session.canOpen(lineId);
-    Future<void> go() async {
-      final at = line.at;
-      if (lineId == null || at == null) return;
-      if (await confirmLeave(context, ref)) await session.jumpToLine(lineId, at.node);
-    }
-
-    return CustomPaint(
-      painter: foldPaint(context, line, PlainPainter(above: piece, below: piece, lanes: line.lanes, laneStyle: laneStyleOf(tokens))),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(SelectorRuler.textX - 12, 6, 12, 8),
-        child: InkWell(
-          onTap: open ? go : null,
-          borderRadius: BorderRadius.circular(10),
-          child: Container(
-            width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(12, 9, 12, 10),
-            decoration: BoxDecoration(color: colors.box, borderRadius: BorderRadius.circular(10)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: 3,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 8,
-                  children: [
-                    // 폐지 띠 「… 지도에 없/음」처럼 마지막 줄에 한 글자만 남지 않게 묶는다 (F4 2026-12-07)
-                    Expanded(child: NoWidowText(title, style: text.bodySmall?.copyWith(color: colors.title, fontWeight: FontWeight.w700))),
-                    if (open) Text(t.handOpen, style: text.bodySmall?.copyWith(color: tokens.lineRidden)),
-                  ],
-                ),
-                if (body != null) NoWidowText(body, style: text.bodySmall?.copyWith(color: colors.body)),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// 한 방향 운행·정차 때문에 받지 않았거나 돌아가는 길로 받았으면 [context]의 자리(누른 역, 저장 줄의 맞바꾸기 단추) 옆에 말풍선을 띄운다 (DESIGN §8).
 void explainOneWay(BuildContext context, WidgetRef ref, OneWayNote? note) {

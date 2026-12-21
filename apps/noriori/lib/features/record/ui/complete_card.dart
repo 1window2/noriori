@@ -10,10 +10,30 @@ import '../../../app/file_share.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../i18n/strings.g.dart';
+import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
 import 'ride_ticket.dart';
 import '../../../app/log.dart';
 import '../../../app/widgets/notice_snack.dart';
+
+/// 저장한 기록을 알린다: 처음 완주면 축하 카드, 예정 기록이면 안내, 그리고 되돌리기가 달린 승차권.
+/// 축하 카드를 닫는 사이 화면이 사라지면 그 뒤는 띄우지 않는다. 노선 선택기와 운행 계통 입력의 저장이 같이 쓴다.
+Future<void> showSavedRide(
+  BuildContext context,
+  ScaffoldMessengerState messenger,
+  RideTicketData ticket,
+  Change change,
+  RecordCommands commands,
+) async {
+  if (ticket.completed && context.mounted) await showCompleteCard(context, ticket);
+  if (!context.mounted) return;
+  if (ticket.planned) showNotice(messenger, context.t.planned.added);
+  showRideTicket(
+    context,
+    ticket,
+    onUndo: () => commands.undo(change),
+  );
+}
 
 /// 노선을 처음 완주하면 축하 카드를 띄운다. 닫기가 있고 흐름을 막지 않는다 (DESIGN §3.3).
 Future<void> showCompleteCard(BuildContext context, RideTicketData data) => showDialog<void>(

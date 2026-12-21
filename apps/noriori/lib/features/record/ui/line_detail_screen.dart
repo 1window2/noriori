@@ -127,12 +127,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
       );
       return;
     }
-    final change = await commands.addVisit(
-      node: stop.node,
-      label: name,
-      deviceId: await ref.read(deviceIdProvider.future),
-      id: uuidV7(millis: ref.read(nowProvider)(), randomBytes: secureRandomBytes()),
-    );
+    final change = await commands.addVisitNow(node: stop.node, label: name, deviceId: ref.read(deviceIdProvider.future));
     if (mounted) _say(t.visitAdded, undo: change);
   }
 
