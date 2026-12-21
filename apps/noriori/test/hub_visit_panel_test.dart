@@ -262,7 +262,7 @@ void main() {
     expect(find.byIcon(Icons.check), findsOneWidget, reason: 'JR 토글이 곧 켜진다');
     expect(find.byType(SnackBar), findsNothing, reason: '되돌리기를 띄우지 않는다');
     expect(find.text(t.visitAdded), findsNothing);
-    final saved = (await tester.runAsync(() => RecordQueries(db).watchVisits().first))!;
+    final saved = (await tester.runAsync(() => RecordQueries(db).watchVisits(today: '2100-01-01').first))!;
     expect([for (final v in saved) (v.node, v.tone)], [('x1', RailTone.jr)]);
 
     // 다시 누르면 그 자리에서 되돌아간다
@@ -271,7 +271,7 @@ void main() {
     expect(find.byType(LineSheet), findsOneWidget);
     expect(find.byIcon(Icons.check), findsNothing);
     expect(find.byType(SnackBar), findsNothing);
-    expect((await tester.runAsync(() => RecordQueries(db).watchVisits().first))!, isEmpty);
+    expect((await tester.runAsync(() => RecordQueries(db).watchVisits(today: '2100-01-01').first))!, isEmpty);
 
     // 승하차로 잠긴 갈래는 시트를 닫고 안내를 띄운다
     locked = const {RailTone.other};

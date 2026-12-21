@@ -83,7 +83,7 @@ void main() {
       for (final key in ['ridden', 'closed', 'names', 'heat', 'year']) {
         expect(source, contains('label: t.chip.$key,'), reason: key);
       }
-      for (final old in ['t.onlyRidden', 'label: t.closed', 'label: t.names', 'label: t.heat', 'label: t.year']) {
+      for (final old in ['label: t.closed', 'label: t.names', 'label: t.heat', 'label: t.year']) {
         expect(source, isNot(contains(old)), reason: old);
       }
       expect(source, contains('clip: Clip.none'));

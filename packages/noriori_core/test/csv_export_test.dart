@@ -170,6 +170,18 @@ void main() {
       expect(rows.first.comment, '메모 2015');
     });
 
+    test('호환판은 예정 기록(「곧 탈 구간」)을 넣지 않고, 전체판은 그대로 넣는다', () {
+      final rides = [ride(date: '2020-03-04'), ride(date: '2027-05-01', id: 'r2')];
+      final one = parseNoritsubushiCsv(exporter.compat([rides.first])).rides.length;
+      expect(parseNoritsubushiCsv(exporter.compat(rides, today: '2026-12-21')).rides, hasLength(one));
+      expect(plannedCount(rides, today: '2026-12-21'), 1);
+      // 그날이 오면 탄 기록이다
+      expect(parseNoritsubushiCsv(exporter.compat(rides, today: '2027-05-01')).rides, hasLength(one * 2));
+      expect(plannedCount(rides, today: '2027-05-01'), 0);
+      final full = parseFullCsv(exporter.full(BackupContents(trips: const [], rides: rides, visits: const [])), deviceId: 'd');
+      expect({for (final r in full.rides) r.rideId.value: r.dateInput}, {'r1': '2020-03-04', 'r2': '2027-05-01'});
+    });
+
     test('지운 기록은 넣지 않는다', () {
       final file = parseNoritsubushiCsv(exporter.compat([ride().withDeletedAt(9) as Ride]));
       expect(file.rides, isEmpty);

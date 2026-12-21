@@ -9,7 +9,7 @@
 - 표의 행은 근거(sources·why)를 반드시 가진다. why에 다른 edge ID를 쓰지 않는다.
 돌리기: python3 -I tools/dev/freight_hidden.py  (표를 고친 뒤 한 번. 결과 yaml을 함께 커밋한다)
 """
-import json,os,sys,re,sqlite3
+import json,os,sys,re
 ROOT=os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
 import ko,en_rules

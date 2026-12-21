@@ -34,6 +34,8 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     required this.lineRiddenJr,
     required this.lineRiddenSoft,
     required this.lineClosedRidden,
+    required this.linePlannedJr,
+    required this.linePlanned,
     required this.onAccent,
     required this.noticeHand,
     required this.noticeClosed,
@@ -67,6 +69,8 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     lineRiddenJr: Color(0xFF00873C),
     lineRiddenSoft: Color(0xFFBFD6F8),
     lineClosedRidden: Color(0xFFC8352B),
+    linePlannedJr: Color(0xFF4C9C6C),
+    linePlanned: Color(0xFF6A88E0),
     onAccent: Color(0xFFFFFFFF),
     noticeHand: NoticeTone(bracket: Color(0xFF5C6066), box: Color(0xFFEDE6D8), title: Color(0xFF1F2328), body: Color(0xFF5C6066)),
     noticeClosed: NoticeTone(bracket: Color(0xFFB9675B), box: Color(0xFFF6E2DD), title: Color(0xFF8E3324), body: Color(0xFF7E4A41)),
@@ -79,7 +83,7 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     mapRoadMajor: Color(0xFFF2E7CF),
     mapRoadExpress: Color(0xFFE5D2AA),
     mapRoadCasing: Color(0xFFDDD4C3),
-    mapForeignLand: Color(0xFFDCE3E2),
+    mapForeignLand: Color(0xFFD3D3D0),
   );
 
   static const dark = AppTokens(
@@ -100,6 +104,8 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     lineRiddenJr: Color(0xFF34B868),
     lineRiddenSoft: Color(0xFF27476F),
     lineClosedRidden: Color(0xFFFF6B60),
+    linePlannedJr: Color(0xFF308E55),
+    linePlanned: Color(0xFF3A7AF0),
     onAccent: Color(0xFF0B1320),
     noticeHand: NoticeTone(bracket: Color(0xFFA7ADB5), box: Color(0xFF2B2F36), title: Color(0xFFE8EAED), body: Color(0xFFA7ADB5)),
     noticeClosed: NoticeTone(bracket: Color(0xFFD98A80), box: Color(0xFF3A2624), title: Color(0xFFFFB3A8), body: Color(0xFFD9A59D)),
@@ -112,7 +118,7 @@ final class AppTokens extends ThemeExtension<AppTokens> {
     mapRoadMajor: Color(0xFF2C333F),
     mapRoadExpress: Color(0xFF384150),
     mapRoadCasing: Color(0xFF1A1E25),
-    mapForeignLand: Color(0xFF162632),
+    mapForeignLand: Color(0xFF222B33),
   );
 
   final Color land;
@@ -153,6 +159,12 @@ final class AppTokens extends ThemeExtension<AppTokens> {
   /// 이미 탄 구간. 지금 고르는 구간([lineRidden])과 구분한다.
   final Color lineRiddenSoft;
   final Color lineClosedRidden;
+
+  /// 「곧 탈 구간」(예정 기록)의 점선 (DESIGN §5.5·§7.2). 탄 선의 녹색·파랑과 같은 갈래이고 한 단계 물러선 색이다:
+  /// 탄 선보다 덜 진하고 미승 선(먹)보다는 분명하다. 시험이 ΔE·대비로 지킨다.
+  /// 지도·범례·기록 목록의 예정 표시(속 빈 끝 점, 「예정」 칩)에만 쓴다
+  final Color linePlannedJr;
+  final Color linePlanned;
 
   /// 파랑 위의 글자.
   final Color onAccent;

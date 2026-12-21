@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 # 완성된 DB를 독립 자료와 대조한다. 결과는 build/verify.json
-import sys,os,json,csv,sqlite3,collections,re,glob
+import sys,os,json,csv,collections,re,glob
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from rules import FLOOR
-m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'));n=sqlite3.connect(os.path.join(BUILD,'names.sqlite'))
+from common import open_ro
+m=open_ro(os.path.join(BUILD,'master.sqlite'));n=open_ro(os.path.join(BUILD,'names.sqlite'))
 R={}
 ja=collections.defaultdict(list)
 for i,t in n.execute("select entity_id,text from name where entity_type='node' and lang='ja'"):ja[i].append(t)

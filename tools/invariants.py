@@ -6,7 +6,7 @@
 # 4. 구간 끄기: 조각을 다시 펼치면 원래 구간이 그대로 나오는가
 # 6. 추정 km: 이웃 역 km·좌표를 그대로 받아 0 km 칸이 된 정차가 없는가
 # 5. 가짜 역: 한 계통에 같은 역이 두 노드로 겹쳐 서지 않는가 (옛 이름·다른 노선 역이 따로 정차역이 된 꼴)
-import collections,datetime,json,os,random,sys,time
+import collections,datetime,os,random,sys,time
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import appsim
 from appsim import App,FLOOR,MAXD

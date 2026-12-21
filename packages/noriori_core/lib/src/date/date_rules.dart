@@ -1,3 +1,4 @@
+import '../records/record.dart';
 import 'date_span.dart';
 import 'period.dart';
 
@@ -92,11 +93,86 @@ String? parseDateInput(String text) {
 }
 
 /// 사용자가 쓴 탑승일. [parseDateInput]에 더해 [today] 뒤의 날은 받지 않는다.
-String? parseRideInput(String text, {required String today}) {
+///
+/// [horizon]을 주면 「곧 탈 구간」(DESIGN §5.5)을 받는다: 그날까지의 앞날을 받고, [exactFutureOnly]이면
+/// 앞날은 하루까지 정한 날짜만 받는다. 달·해로 적은 앞날(`2027-01`)은 D-n이 없고 그달 1일에 미리 탄 기록이 되어 버린다.
+/// [horizon]이 없으면 예전처럼 오늘까지다(역 방문).
+String? parseRideInput(String text, {required String today, String? horizon, bool exactFutureOnly = true}) {
   final value = parseDateInput(text);
-  if (value != null && DateSpan.parse(value).lo.compareTo(today) > 0) throw FormatException('앞날이다', text);
+  if (value == null) return null;
+  final span = DateSpan.parse(value);
+  if (span.lo.compareTo(today) <= 0) return value;
+  if (horizon == null) throw FormatException('앞날이다', text);
+  if (span.lo.compareTo(horizon) > 0) throw FormatException('너무 먼 앞날이다', text);
+  if (exactFutureOnly && !span.isDay) throw FormatException('앞날은 하루까지 적는다', text);
   return value;
 }
+
+/// 「곧 탈 구간」으로 적을 수 있는 마지막 날: 오늘부터 1년 뒤. 2월 29일의 1년 뒤는 2월 28일이다.
+String futureHorizon(String today) {
+  final year = int.parse(today.substring(0, 4)) + 1;
+  final mmdd = today.substring(5);
+  final day = mmdd == '02-29' ? '02-28' : mmdd;
+  return '${'$year'.padLeft(4, '0')}-$day';
+}
+
+/// 앞으로 탈 기록(「곧 탈 구간」)인가. 날짜의 하한이 오늘보다 뒤면 예정이다 (DESIGN §5.5).
+///
+/// DB에 따로 적지 않고 날짜만으로 정한다: 그날 0시(JST)가 되면 저절로 탄 기록이 된다.
+/// SQL 쪽의 같은 판정은 `replace(replace(date_input,'XX','01'),'X','0') > ?`이다(RecordQueries, 짝 시험이 지킨다).
+bool isPlannedInput(String? dateInput, String today) {
+  if (dateInput == null) return false;
+  final DateSpan span;
+  try {
+    span = DateSpan.parse(dateInput);
+  } on FormatException {
+    return false;
+  }
+  return span.lo.compareTo(today) > 0;
+}
+
+/// 예정 기록이 그날까지 며칠 남았나. 예정이 아니면 null이다. 내일이면 1이다.
+int? plannedDaysLeft(String? dateInput, String today) {
+  if (!isPlannedInput(dateInput, today)) return null;
+  final lo = DateSpan.parse(dateInput!).lo;
+  return DateTime.parse('${lo}T00:00:00Z').difference(DateTime.parse('${today}T00:00:00Z')).inDays;
+}
+
+/// 예정으로 적었다가 그날이 와서 탄 기록이 된 것 중 아직 사용자가 확인하지 않은 기록인가 (DESIGN §5.5).
+///
+/// 「예정으로 적었다」는 마지막 저장 시각(JST 날짜)이 탈 날보다 앞인 것으로 안다. 마지막 저장은 만든 시각과 고친 시각 중 늦은 쪽이다:
+/// 전체판 CSV로 들어온 기록은 고친 시각이 0이라 고친 시각만 보면 옛 기록이 모두 예정이었던 것처럼 보인다.
+/// [ackThrough]는 「그대로 두기」로 확인한 마지막 날(`planned.ack_through`)이고 그날까지의 기록은 다시 묻지 않는다.
+bool pendingGraduation({
+  required String? dateInput,
+  required int createdAt,
+  required int updatedAt,
+  bool deleted = false,
+  required String today,
+  required String? ackThrough,
+}) {
+  if (deleted || dateInput == null) return false;
+  final String lo;
+  try {
+    lo = DateSpan.parse(dateInput).lo;
+  } on FormatException {
+    return false;
+  }
+  if (lo.compareTo(today) > 0) return false;
+  final saved = jstDate(createdAt > updatedAt ? createdAt : updatedAt);
+  if (saved.compareTo(lo) >= 0) return false;
+  return ackThrough == null || lo.compareTo(ackThrough) > 0;
+}
+
+/// [pendingGraduation]의 기록판.
+bool isPendingGraduation(Ride ride, {required String today, required String? ackThrough}) => pendingGraduation(
+      dateInput: ride.dateInput,
+      createdAt: ride.createdAt,
+      updatedAt: ride.updatedAt,
+      deleted: ride.isDeleted,
+      today: today,
+      ackThrough: ackThrough,
+    );
 
 /// 화면에 보이는 날짜. 저장은 EDTF이고 사용자는 사람의 글로 본다.
 ///

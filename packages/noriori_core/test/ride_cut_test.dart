@@ -34,7 +34,7 @@ NetUnit unit(int n, String edge, String line, int meters) => NetUnit(
 
 /// 곧은 노선 a-b-h-c-d. h는 숨은 분기점이고 m 노선이 h-p로 이어진다.
 /// 고리 x-y-z는 닫힌 계통이다.
-Network sample() {
+Network sample({List<NetStopDirection> stopDirections = const []}) {
   const edges = {
     'ab': ('a', 'b', 1),
     'bh': ('b', 'h', 2),
@@ -92,6 +92,7 @@ Network sample() {
       ],
       publicNodes: const {'a', 'b', 'c', 'd', 'p', 'x', 'y', 'z'},
       nodeGroups: const {},
+      stopDirections: stopDirections,
     ),
   );
 }
@@ -198,16 +199,17 @@ void main() {
   test('경로 외 열은 전부 복사하고 잘린 끝만 통과가 된다', () {
     final done = cut(network, ride([leg(0, 'rl', 'l', 'a', 'd')], date: '2020-01-02'), {2, 3}) as CutDone;
     final [front, off, back] = done.after;
+    // 조각은 같은 JST 날 안에서 경로 차례로 1ms씩 다르다. 가져온 원문은 버리고 출처는 둔다
+    expect([for (final piece in done.after) piece.createdAt], [100, 101, 102]);
     for (final piece in done.after) {
       expect(piece.dateInput, '2020-01-02');
-      expect(piece.createdAt, 100);
       expect(piece.tripId?.value, 'trip');
       expect(piece.times, '09:00');
       expect(piece.trainName, '열차');
       expect(piece.carNo, '3');
       expect(piece.note, '메모');
       expect(piece.importSource, 'file.csv');
-      expect(piece.importRaw, 'raw');
+      expect(piece.importRaw, isNull);
       expect(piece.deviceId, 'dev');
       expect(piece.updatedAt, 500);
     }
@@ -311,8 +313,26 @@ void main() {
       [deleted('old', 10, 'c', 'd'), deleted('new', 20, 'c', 'd'), deleted('other', 30, 'a', 'b')],
       {4},
       network: network,
+      today: '2026-01-01',
     );
     expect(found?.rideId.value, 'new');
+    // 예정 기록(「곧 탈 구간」)의 삭제 조각은 켜기가 되살리지 않는다. 더 최근이어도 탄 조각을 고른다
+    final planned = deleted('planned', 40, 'c', 'd').edited(
+      dateInput: '2026-02-01',
+      times: null,
+      trainName: null,
+      carNo: null,
+      note: null,
+      fromAlighted: false,
+      toAlighted: false,
+    );
+    expect(
+      restorableRide([deleted('new', 20, 'c', 'd'), planned], {4}, network: network, today: '2026-01-01')?.rideId.value,
+      'new',
+    );
+    expect(restorableRide([planned], {4}, network: network, today: '2026-01-01'), isNull);
+    // 그날이 오면 탄 기록이라 되살린다
+    expect(restorableRide([planned], {4}, network: network, today: '2026-02-01')?.rideId.value, 'planned');
   });
 
   test('되살릴 조각이 없으면 날짜 없는 기록을 만들고 끝은 통과다', () {

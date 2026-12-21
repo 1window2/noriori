@@ -18,12 +18,6 @@ final class NetworkReader {
 
   Future<List<QueryRow>> _rows(String sql) => _db.customSelect(sql).get();
 
-  /// 기간 표의 4열. 모든 기간 표가 같은 이름·같은 뜻이다.
-  static const _p4 = 'valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi';
-
-  /// 기간 표를 읽는 차례: 기간 순, 기간이 같으면 팩을 만든 차례. 차례를 적지 않으면 인덱스나 실행 계획에 따라 행 순서가 달라진다.
-  static const _byPeriod = 'ORDER BY valid_from_lo, valid_to_hi, rowid';
-
   Future<NetworkData> read() async {
     final meta = await PackMeta.of(_db);
     final routes = await _rows(
@@ -38,19 +32,19 @@ final class NetworkReader {
     );
     // 계통의 역 순서가 먼저다. 한 자리(계통·순번)에 정차 기간 행은 하나다
     final stops = await _rows('''
-      SELECT route_id, seq, node_id, km_cum, is_stop, is_end_point, km_estimated, $_p4
+      SELECT route_id, seq, node_id, km_cum, is_stop, is_end_point, km_estimated, $periodColumns
       FROM master.route_stop ORDER BY route_id, seq
     ''');
     // 구간 소속·수명·단위는 팩을 만든 차례(노선을 따라가는 순서)로 읽고, 한 구간 안의 기간 순은 Network가 세운다.
     // 전역 차례는 「그날의 회사들」의 나열 순서 같은 곳에 그대로 드러나서 기간 순으로 바꾸지 않는다.
     // 기간의 처음·끝을 묻는 곳은 차례가 아니라 Network.attrAtEnd로 고른다 (9회차 점검 A11, 4차 R4B-13)
     final attrs = await _rows('''
-      SELECT edge_id, line_id, operator_id, lineage_id, carryover_group, $_p4
+      SELECT edge_id, line_id, operator_id, lineage_id, carryover_group, $periodColumns
       FROM master.edge_attr ORDER BY rowid
     ''');
-    final lives = await _rows('SELECT edge_id, status, $_p4 FROM master.edge_life ORDER BY rowid');
+    final lives = await _rows('SELECT edge_id, status, $periodColumns FROM master.edge_life ORDER BY rowid');
     final units = await _rows('''
-      SELECT n, unit_key, carryover, edge_id, m, class, $_p4
+      SELECT n, unit_key, carryover, edge_id, m, class, $periodColumns
       FROM master.denominator_unit ORDER BY rowid
     ''');
     final nodes = await _rows('SELECT id, group_id FROM master.node_public');
@@ -59,48 +53,48 @@ final class NetworkReader {
     final prefs = await _rows('SELECT edge_id, pref, km FROM master.edge_pref');
     // 기간별 노선 소속 (DESIGN §8.3)
     final members = await _rows(
-      'SELECT line_id, member_line_id, from_node, to_node, $_p4 FROM master.line_period '
-      "WHERE kind = 'member' AND member_line_id IS NOT NULL AND member_line_id != '' $_byPeriod",
+      'SELECT line_id, member_line_id, from_node, to_node, $periodColumns FROM master.line_period '
+      "WHERE kind = 'member' AND member_line_id IS NOT NULL AND member_line_id != '' $byPeriodOrder",
     );
     // 같은 면허 구간을 다른 노선으로도 둔 역 (2026-11-30)
-    final dups = await _rows('SELECT line_id, node_id, $_p4 FROM master.line_dup $_byPeriod');
+    final dups = await _rows('SELECT line_id, node_id, $periodColumns FROM master.line_dup $byPeriodOrder');
     // 정차 기간 사이 서지 않은 때
     final gapsOf = <String, List<NetPeriod>>{};
-    for (final row in await _rows('SELECT route_id, seq, $_p4 FROM master.route_stop_gap $_byPeriod')) {
-      (gapsOf['${row.read<String>('route_id')}|${row.read<int>('seq')}'] ??= []).add(_period(row));
+    for (final row in await _rows('SELECT route_id, seq, $periodColumns FROM master.route_stop_gap $byPeriodOrder')) {
+      (gapsOf['${row.read<String>('route_id')}|${row.read<int>('seq')}'] ??= []).add(periodOfRow(row));
     }
     // 끝 노드로 고를 수 있는 서지 않는 기간과 그날 노드의 정체 (5번 결정 2026-11-21)
     final selectOf = <String, List<NetSelectSpan>>{};
-    for (final row in await _rows('SELECT route_id, seq, $_p4, style FROM master.route_stop_select $_byPeriod')) {
+    for (final row in await _rows('SELECT route_id, seq, $periodColumns, style FROM master.route_stop_select $byPeriodOrder')) {
       (selectOf['${row.read<String>('route_id')}|${row.read<int>('seq')}'] ??= [])
-          .add(NetSelectSpan(period: _period(row), style: row.read('style')));
+          .add(NetSelectSpan(period: periodOfRow(row), style: row.read('style')));
     }
     final era = await _rows('SELECT edge_id, line_id, m FROM master.edge_km_era');
     // 한 방향 운행 칸과 한 방향 정차 (DESIGN §8)
     final oneWays = [
-      for (final row in await _rows('SELECT route_id, edge_id, from_node, to_node, $_p4 FROM master.edge_one_way $_byPeriod'))
+      for (final row in await _rows('SELECT route_id, edge_id, from_node, to_node, $periodColumns FROM master.edge_one_way $byPeriodOrder'))
         NetOneWay(
           routeId: row.read('route_id'),
           edgeId: row.read('edge_id'),
           from: row.read('from_node'),
           to: row.read('to_node'),
-          period: _period(row),
+          period: periodOfRow(row),
         ),
     ];
     final stopDirections = [
-      for (final row in await _rows('SELECT route_id, node_id, direction, label, use, $_p4 FROM master.stop_direction $_byPeriod'))
+      for (final row in await _rows('SELECT route_id, node_id, direction, label, use, $periodColumns FROM master.stop_direction $byPeriodOrder'))
         NetStopDirection(
           routeId: row.read('route_id'),
           node: row.read('node_id'),
           direction: row.read('direction'),
           label: row.readNullable('label'),
           use: row.readNullable('use'),
-          period: _period(row),
+          period: periodOfRow(row),
         ),
     ];
     final seasonOff = [
-      for (final row in await _rows('SELECT line_id, route_id, edge_id, $_p4 FROM master.season_off $_byPeriod'))
-        NetSeasonOff(lineId: row.read('line_id'), routeId: row.readNullable('route_id'), edge: row.read('edge_id'), period: _period(row)),
+      for (final row in await _rows('SELECT line_id, route_id, edge_id, $periodColumns FROM master.season_off $byPeriodOrder'))
+        NetSeasonOff(lineId: row.read('line_id'), routeId: row.readNullable('route_id'), edge: row.read('edge_id'), period: periodOfRow(row)),
     ];
     final seasonRules = [
       for (final row in await _rows('SELECT line_id, route_id, from_month, to_month FROM master.season_rule ORDER BY rowid'))
@@ -111,22 +105,22 @@ final class NetworkReader {
     final kmPeriods = [
       if (periodKm)
         for (final row in await _rows(
-          'SELECT edge_id, line_id, $_p4, m FROM master.edge_km_period '
+          'SELECT edge_id, line_id, $periodColumns, m FROM master.edge_km_period '
           'WHERE edge_id IN (SELECT p.edge_id FROM master.edge_km_period p '
           'LEFT JOIN master.edge_km_era r ON r.edge_id = p.edge_id AND r.line_id = p.line_id '
-          'LEFT JOIN master.edge_km k ON k.edge_id = p.edge_id WHERE p.m IS NOT coalesce(r.m, k.m)) $_byPeriod',
+          'LEFT JOIN master.edge_km k ON k.edge_id = p.edge_id WHERE p.m IS NOT coalesce(r.m, k.m)) $byPeriodOrder',
         ))
           NetKmPeriod(
             edgeId: row.read('edge_id'),
             lineId: _text(row.readNullable('line_id')),
-            period: _period(row),
+            period: periodOfRow(row),
             meters: row.read('m'),
           ),
     ];
     // 승계 켬의 국철 시대 폐역. 한 순번에 기간 행이 둘이면 뒤 기간의 것이다 (PackReader.carryoverStops와 같다)
     final carryoverStops = <String, Map<int, NetPeriod>>{};
-    for (final row in await _rows('SELECT route_id, seq, $_p4 FROM master.route_stop_carryover $_byPeriod')) {
-      (carryoverStops[row.read<String>('route_id')] ??= {})[row.read<int>('seq')] = _period(row);
+    for (final row in await _rows('SELECT route_id, seq, $periodColumns FROM master.route_stop_carryover $byPeriodOrder')) {
+      (carryoverStops[row.read<String>('route_id')] ??= {})[row.read<int>('seq')] = periodOfRow(row);
     }
     // 동결 뒤 은퇴한 ID의 redirect (DESIGN §2.10, ARCHITECTURE §7.3 #2). split은 대상 행이 여럿이고 팩의 차례가 후보 차례다
     final redirects = [
@@ -186,7 +180,7 @@ final class NetworkReader {
             isStop: row.read<int>('is_stop') != 0,
             isEndPoint: row.read<int>('is_end_point') != 0,
             kmEstimated: row.read<int>('km_estimated') != 0,
-            period: _period(row),
+            period: periodOfRow(row),
             gaps: gapsOf['${row.read<String>('route_id')}|${row.read<int>('seq')}'] ?? const [],
             selectSpans: selectOf['${row.read<String>('route_id')}|${row.read<int>('seq')}'] ?? const [],
           ),
@@ -199,7 +193,7 @@ final class NetworkReader {
             operatorId: row.read('operator_id'),
             lineageId: row.read('lineage_id'),
             carryoverGroup: row.read('carryover_group'),
-            period: _period(row),
+            period: periodOfRow(row),
           ),
       ],
       lives: [
@@ -207,7 +201,7 @@ final class NetworkReader {
           NetLife(
             edgeId: row.read('edge_id'),
             suspended: row.read<String>('status') == 'suspended',
-            period: _period(row),
+            period: periodOfRow(row),
           ),
       ],
       units: [
@@ -219,7 +213,7 @@ final class NetworkReader {
             edgeId: row.read('edge_id'),
             meters: row.read('m'),
             normal: row.read<String>('class') == 'normal',
-            period: _period(row),
+            period: periodOfRow(row),
           ),
       ],
       publicNodes: {for (final row in nodes) row.read<String>('id')},
@@ -246,12 +240,12 @@ final class NetworkReader {
             memberOf: row.read('member_line_id'),
             fromNode: _text(row.readNullable('from_node')),
             toNode: _text(row.readNullable('to_node')),
-            period: _period(row),
+            period: periodOfRow(row),
           ),
       ],
       lineDups: [
         for (final row in dups)
-          NetLineDup(lineId: row.read('line_id'), node: row.read('node_id'), period: _period(row)),
+          NetLineDup(lineId: row.read('line_id'), node: row.read('node_id'), period: periodOfRow(row)),
       ],
       eraMeters: {
         for (final row in era) '${row.read<String>('line_id')}\u0000${row.read<String>('edge_id')}': row.read<int>('m'),
@@ -287,12 +281,12 @@ final class NetworkReader {
     }
     final editionsOf = <String, List<NetServiceEdition>>{};
     for (final row in await _rows('''
-      SELECT service_id, edition, $_p4, all_stops
+      SELECT service_id, edition, $periodColumns, all_stops
       FROM master.service_edition ORDER BY service_id, edition
     ''')) {
       final key = '${row.read<String>('service_id')}|${row.read<int>('edition')}';
       (editionsOf[row.read<String>('service_id')] ??= []).add(NetServiceEdition(
-        period: _period(row),
+        period: periodOfRow(row),
         parts: partsOf[key] ?? const [],
         stops: row.read<int>('all_stops') == 1 ? null : (stopsOf[key] ?? const {}),
       ));
@@ -307,10 +301,17 @@ final class NetworkReader {
     ];
   }
 
-  static NetPeriod _period(QueryRow row) => periodOfRow(row);
-
   static String? _text(String? value) => value == null || value.isEmpty ? null : value;
 }
+
+/// 기간 표의 4열. 모든 기간 표가 같은 이름·같은 뜻이다.
+const periodColumns = 'valid_from_lo, valid_from_hi, valid_to_lo, valid_to_hi';
+
+/// 기간 표를 읽는 차례: 기간 순, 기간이 같으면 팩을 만든 차례. 차례를 적지 않으면 인덱스나 실행 계획에 따라 행 순서가 달라진다.
+const byPeriodOrder = 'ORDER BY valid_from_lo, valid_to_hi, rowid';
+
+/// `IN (...)`에 넣을 자리표 [n]개.
+String sqlMarks(int n) => List.filled(n, '?').join(',');
 
 /// 기간 표 행의 4열. 팩 4에서는 넷 다 비지 않는다.
 NetPeriod periodOfRow(QueryRow row) => NetPeriod.fromRow(

@@ -217,9 +217,9 @@ void main() {
           'ride_node': await _rows(db, 'ride_node'),
           'visit_cache': await _rows(db, 'visit_cache'),
           'rides': [for (final ride in await queries.watchRides().first) ride.rideId.value],
-          'visits': [for (final visit in await queries.watchVisits().first) visit.node],
-          'km': await queries.watchTotalKm10().first,
-          'edges': await queries.watchRiddenEdges().first,
+          'visits': [for (final visit in await queries.watchVisits(today: '2100-01-01').first) visit.node],
+          'km': await queries.watchTotalKm10(today: '2100-01-01').first,
+          'edges': await queries.watchRiddenEdges(today: '2100-01-01').first,
         };
     final before = await seen();
     expect(before['rides'], unorderedEquals(['live1', 'live2']));

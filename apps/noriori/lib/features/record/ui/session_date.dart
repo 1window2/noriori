@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/date_text.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
@@ -50,9 +51,17 @@ final class DateAnswer {
   final String? value;
 }
 
-/// 하루, 달, 해를 받는다. 달력에 없는 날짜와 앞날은 받지 않는다.
+/// 하루, 달, 해를 받는다. 달력에 없는 날짜는 받지 않는다.
+///
+/// [allowFuture]면 1년 뒤까지의 앞날을 하루로 받는다(「곧 탈 구간」, DESIGN §5.5). 아니면 오늘까지다(역 방문).
 class SessionDateDialog extends StatefulWidget {
-  const SessionDateDialog({super.key, required this.current, required this.today, required this.firstYear});
+  const SessionDateDialog({
+    super.key,
+    required this.current,
+    required this.today,
+    required this.firstYear,
+    this.allowFuture = false,
+  });
 
   final String? current;
   final String today;
@@ -60,20 +69,51 @@ class SessionDateDialog extends StatefulWidget {
   /// 달력의 첫 해. 팩이 정한 기준일의 해다.
   final int firstYear;
 
+  /// 앞날(예정 기록)을 받는가.
+  final bool allowFuture;
+
   @override
   State<SessionDateDialog> createState() => _SessionDateDialogState();
 }
 
 class _SessionDateDialogState extends State<SessionDateDialog> {
   late final _field = TextEditingController(
-    text: widget.current?.replaceAll('-XX', ''),
+    text: dateFieldText(widget.current),
   );
   String? _error;
+
+  String? get _horizon => widget.allowFuture ? futureHorizon(widget.today) : null;
+
+  /// 지금 적힌 글이 받을 수 있는 예정(앞날 하루)인가. 칩과 한 줄 안내가 따른다.
+  bool _planned = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _planned = _plannedNow();
+    _field.addListener(_watch);
+  }
+
+  bool _plannedNow() {
+    if (!widget.allowFuture) return false;
+    try {
+      return isPlannedInput(parseRideInput(_field.text, today: widget.today, horizon: _horizon), widget.today);
+    } on FormatException {
+      return false;
+    }
+  }
+
+  void _watch() {
+    final planned = _plannedNow();
+    if (planned != _planned) setState(() => _planned = planned);
+  }
+
+  String _refusal() => rideDateRefusal(context, _field.text, today: widget.today, allowFuture: widget.allowFuture);
 
   void _apply() {
     final t = context.t.session;
     try {
-      final value = parseRideInput(_field.text, today: widget.today);
+      final value = parseRideInput(_field.text, today: widget.today, horizon: _horizon);
       // 달력의 첫 해보다 이른 날짜는 받지 않는다. 달력(showDatePicker)은 막는데 글로 적으면 통과해 날짜 모름으로 조용히 바뀌었다 (10-2회차 Q5)
       if (value != null && int.parse(DateSpan.parse(value).lo.substring(0, 4)) < widget.firstYear) {
         setState(() => _error = t.dateTooEarly(year: widget.firstYear));
@@ -81,7 +121,7 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
       }
       Navigator.pop(context, DateAnswer(value));
     } on FormatException {
-      setState(() => _error = t.dateBad);
+      setState(() => _error = _refusal());
     }
   }
 
@@ -91,11 +131,13 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
     // 달력은 기준일의 해부터다. 그보다 이른 날짜는 날짜 모름이라 고를 것이 없다 (DESIGN §4.6)
     final first = DateTime(widget.firstYear);
     final at = raw == null ? now : DateTime.parse(DateSpan.parse(raw).lo);
+    final last = widget.allowFuture ? DateTime.parse(_horizon!) : now;
+    final initial = at.isBefore(first) ? first : (at.isAfter(last) ? last : at);
     final picked = await showDatePicker(
       context: context,
       firstDate: first,
-      lastDate: now,
-      initialDate: at.isBefore(first) ? first : at,
+      lastDate: last,
+      initialDate: initial,
     );
     if (picked == null) return;
     final mm = '${picked.month}'.padLeft(2, '0');
@@ -105,6 +147,7 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
 
   @override
   void dispose() {
+    _field.removeListener(_watch);
     _field.dispose();
     super.dispose();
   }
@@ -125,8 +168,8 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
                 errorText: _error,
               ),
             ),
-            // 오늘은 누르면 바로 적용한다 (사용자 요청 2026-11-08)
-            Row(
+            // 오늘은 누르면 바로 적용한다 (사용자 요청 2026-11-08). 좁은 폭·큰 글자에서는 줄을 바꾼다
+            Wrap(
               children: [
                 TextButton(onPressed: _pick, child: Text(t.datePick)),
                 TextButton(
@@ -135,6 +178,26 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
                 ),
               ],
             ),
+            // 앞날을 적으면 「예정」과 그날부터 탄 기록이 된다는 한 줄. 달·해로 적은 앞날은 하루까지 적으라고 알린다
+            if (_planned)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 6),
+                child: Row(
+                  spacing: 8,
+                  children: [
+                    PlannedPill(label: context.t.planned.badge),
+                    Expanded(child: Text(context.t.planned.dateNote, style: Theme.of(context).textTheme.bodySmall)),
+                  ],
+                ),
+              )
+            else if (widget.allowFuture)
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(context.t.planned.exactDay, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
+                ),
+              ),
             // 날짜 모름 화면의 기준을 알린다: 역은 모든 시기, 연결(직통·환승)은 마지막 상태 (사용자 결정 2026-11-19)
             Align(
               alignment: Alignment.centerLeft,
@@ -153,6 +216,56 @@ class _SessionDateDialogState extends State<SessionDateDialog> {
       ],
     );
   }
+}
+
+/// 탑승일 칸의 글을 받지 않은 까닭. 앞날을 받는 화면은 앞날의 꼴(하루까지)과 1년을 따로 알린다 (DESIGN §5.5).
+String rideDateRefusal(BuildContext context, String text, {required String today, required bool allowFuture}) {
+  final t = context.t;
+  if (allowFuture) {
+    String? loose;
+    try {
+      loose = parseDateInput(text);
+    } on FormatException {
+      loose = null;
+    }
+    if (loose != null && isPlannedInput(loose, today)) {
+      return DateSpan.parse(loose).lo.compareTo(futureHorizon(today)) > 0 ? t.planned.tooFar : t.planned.exactDay;
+    }
+  }
+  return t.session.dateBad;
+}
+
+/// 「예정」 칩. 점선 색의 테두리만 있는 작은 알약이다 (DESIGN §5.5). 기록 목록·여정·날짜 칩이 함께 쓴다.
+class PlannedPill extends StatelessWidget {
+  const PlannedPill({super.key, required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: tokens.linePlanned),
+      ),
+      child: Text(
+        label,
+        maxLines: 1,
+        softWrap: false,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(color: tokens.linePlanned, fontWeight: FontWeight.w600),
+      ),
+    );
+  }
+}
+
+/// 예정 기록의 짧은 이름: 「예정 · D-3」. 오늘이 그날이거나 지났으면 null이다.
+String? plannedLabel(BuildContext context, String? dateInput, String today) {
+  final days = plannedDaysLeft(dateInput, today);
+  if (days == null) return null;
+  final t = context.t.planned;
+  return '${t.badge} · ${t.daysLeft(n: days)}';
 }
 
 /// 그날 그 구간을 탈 수 없다는 경고. 저장이나 날짜 변경을 받지 않았음을 [body]로 알린다 (DESIGN §2.8 J).

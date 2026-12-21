@@ -199,6 +199,80 @@ void main() {
       expect(got.importSource, 'csv');
       expect(got.createdAt, 1);
     });
+
+    const picked = RideLeg(
+      seq: 0,
+      lineId: LineId('l2'),
+      routeId: RouteId('r2'),
+      fromNode: NodeId('c'),
+      toNode: NodeId('d'),
+      resolveAsOf: '2011-02-02',
+      lineLabel: '새 노선',
+      fromLabel: '다',
+      toLabel: '라',
+    );
+    const serviced = Ride(
+      rideId: RideId('s'),
+      datasetVersion: 'e',
+      createdAt: 1,
+      updatedAt: 2,
+      deviceId: 'dev',
+      tripId: TripId('t'),
+      dateInput: '2010-01-01',
+      serviceId: ServiceId('svc'),
+      importSource: 'csv',
+      importRaw: 'raw',
+      legs: [picked],
+    );
+
+    Ride swap(Ride from, {List<RideLeg>? legs, bool clearService = false, String? date = '2011-02-02'}) => from.edited(
+          dateInput: date,
+          times: null,
+          trainName: null,
+          carNo: null,
+          note: null,
+          fromAlighted: true,
+          toAlighted: true,
+          legs: legs,
+          clearService: clearService,
+        );
+
+    test('구간을 주면 그 구간을 그대로 쓰고 날짜가 바뀌어도 경로 답을 지우지 않는다', () {
+      final got = swap(ride, legs: const [picked]);
+      expect(got.legs.single.routeId, const RouteId('r2'));
+      expect(got.legs.single.fromNode, const NodeId('c'));
+      expect(got.legs.single.resolveAsOf, '2011-02-02');
+      expect(got.legs.single.lineLabel, '새 노선');
+    });
+
+    test('구간을 주지 않으면 전처럼 날짜가 바뀌면 경로 답을 지운다', () {
+      final got = swap(ride);
+      expect(got.legs.single.routeId, const RouteId('r'));
+      expect(got.legs.single.resolveAsOf, isNull);
+    });
+
+    test('빈 구간은 받지 않는다', () {
+      expect(() => swap(ride, legs: const []), throwsArgumentError);
+    });
+
+    test('운행 계통 지우기는 계통만 비우고 ID·여정·가져온 원문·만든 시각·판·기기는 남긴다', () {
+      final got = swap(serviced, legs: const [picked], clearService: true);
+      expect(got.serviceId, isNull);
+      expect(got.rideId, const RideId('s'));
+      expect(got.tripId, const TripId('t'));
+      expect(got.importSource, 'csv');
+      expect(got.importRaw, 'raw');
+      expect(got.createdAt, 1);
+      expect(got.datasetVersion, 'e');
+      expect(got.deviceId, 'dev');
+      expect(swap(serviced).serviceId, const ServiceId('svc'));
+    });
+
+    test('표시 이름만 바꾼 구간은 나머지가 그대로다', () {
+      final got = picked.labeled(lineLabel: 'A', fromLabel: 'B', toLabel: 'C');
+      expect((got.lineLabel, got.fromLabel, got.toLabel), ('A', 'B', 'C'));
+      expect((got.routeId, got.fromNode, got.toNode, got.resolveAsOf), (picked.routeId, picked.fromNode, picked.toNode, picked.resolveAsOf));
+    });
   });
 
   test('바퀴 수는 1에서 한도까지다', () {

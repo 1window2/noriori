@@ -131,6 +131,21 @@ final class RideLeg {
   final String fromLabel;
   final String toLabel;
 
+  /// 표시 이름만 바꾼 사본. 기록 수정이 고친 탑승일의 이름으로 다시 적는다.
+  RideLeg labeled({required String lineLabel, required String fromLabel, required String toLabel}) => RideLeg(
+        seq: seq,
+        lineId: lineId,
+        routeId: routeId,
+        fromNode: fromNode,
+        toNode: toNode,
+        direction: direction,
+        resolveAsOf: resolveAsOf,
+        resolveUnknown: resolveUnknown,
+        lineLabel: lineLabel,
+        fromLabel: fromLabel,
+        toLabel: toLabel,
+      );
+
   /// 경로 답만 바꾼 사본.
   RideLeg _answered({required String? direction, required String? asOf, required bool unknown}) => RideLeg(
         seq: seq,
@@ -218,6 +233,10 @@ final class Ride extends UserRecord {
   String get id => rideId;
 
   /// 사용자가 고친 사본. 날짜를 바꾸면 경로 답을 지우고 다시 펼친다 (DESIGN §2.8 J).
+  ///
+  /// [legs]를 주면 구간을 그것으로 바꾼다. 역 선택기가 고친 날짜로 이미 펼친 구간이라 경로 답을 지우지 않는다.
+  /// 빈 구간은 받지 않는다. [clearService]면 운행 계통을 지운다(구간을 바꾸면 그 계통의 기록이 아니다).
+  /// ID·여정·가져온 원문·만든 시각·판·기기는 그대로다.
   Ride edited({
     required String? dateInput,
     required String? times,
@@ -227,18 +246,22 @@ final class Ride extends UserRecord {
     required bool fromAlighted,
     required bool toAlighted,
     List<NodeId>? transferNodes,
+    List<RideLeg>? legs,
+    bool clearService = false,
   }) {
+    if (legs != null && legs.isEmpty) throw ArgumentError.value(legs, 'legs', '구간이 없다');
     final moved = dateInput != this.dateInput;
     return Ride(
       rideId: rideId,
-      legs: [
-        for (final leg in legs)
-          leg._answered(
-            direction: leg.direction,
-            asOf: moved ? null : leg.resolveAsOf,
-            unknown: !moved && leg.resolveUnknown,
-          ),
-      ],
+      legs: legs ??
+          [
+            for (final leg in this.legs)
+              leg._answered(
+                direction: leg.direction,
+                asOf: moved ? null : leg.resolveAsOf,
+                unknown: !moved && leg.resolveUnknown,
+              ),
+          ],
       datasetVersion: datasetVersion,
       createdAt: createdAt,
       updatedAt: updatedAt,
@@ -250,7 +273,7 @@ final class Ride extends UserRecord {
       trainName: trainName,
       carNo: carNo,
       note: note,
-      serviceId: serviceId,
+      serviceId: clearService ? null : serviceId,
       transferNodes: transferNodes ?? this.transferNodes,
       fromAlighted: fromAlighted,
       toAlighted: toAlighted,
@@ -305,7 +328,10 @@ final class Ride extends UserRecord {
         importRaw: importRaw,
       );
 
-  /// 구간 끄기의 조각. ID, 시각, 구간, 잘린 끝 말고는 전부 복사한다 (ARCHITECTURE §3.4).
+  /// 구간 끄기·기록 나누기의 조각. ID, 시각, 구간, 잘린 끝 말고는 전부 복사한다 (ARCHITECTURE §3.4).
+  ///
+  /// 나눈 조각은 [createdAt]으로 같은 날 안에서 차례를 받고, 한 노선만 남으면 운행 계통을 지우고([dropService]),
+  /// 가져온 원문을 버린다([dropImportRaw]: 원문은 나누기 전 한 줄이라 조각마다 남기면 내보내기가 그 줄을 되풀이한다).
   Ride piece({
     required RideId id,
     required List<RideLeg> legs,
@@ -314,12 +340,15 @@ final class Ride extends UserRecord {
     required bool toAlighted,
     required int updatedAt,
     required int? deletedAt,
+    int? createdAt,
+    bool dropService = false,
+    bool dropImportRaw = false,
   }) =>
       Ride(
         rideId: id,
         legs: legs,
         datasetVersion: datasetVersion,
-        createdAt: createdAt,
+        createdAt: createdAt ?? this.createdAt,
         updatedAt: updatedAt,
         deviceId: deviceId,
         deletedAt: deletedAt,
@@ -329,12 +358,12 @@ final class Ride extends UserRecord {
         trainName: trainName,
         carNo: carNo,
         note: note,
-        serviceId: serviceId,
+        serviceId: dropService ? null : serviceId,
         transferNodes: transferNodes,
         fromAlighted: fromAlighted,
         toAlighted: toAlighted,
         importSource: importSource,
-        importRaw: importRaw,
+        importRaw: dropImportRaw ? null : importRaw,
       );
 
   @override

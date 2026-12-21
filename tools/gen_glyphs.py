@@ -2,9 +2,10 @@
 # 지도 역 이름에 쓰는 글자만 추려 글리프를 앱에 넣는다. 인터넷이 없어도 이름이 보여야 한다.
 # 지도 엔진은 범위 파일 하나가 없으면 그 타일의 이름을 통째로 그리지 않으므로, 쓰는 범위는 전부 만든다.
 # 원본은 OpenFreeMap의 Noto Sans Regular다 (SIL OFL 1.1). 받은 파일은 data/imports/glyphs에 남긴다
-import sys,os,sqlite3,urllib.request
+import sys,os,urllib.request
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+from common import open_ro
 CACHE=os.path.join(ROOT,'data','imports','glyphs')
 OUT=os.path.join(ROOT,'data','base','glyphs')
 # 깨끗한 체크아웃에는 원본이 없다. 저장소의 글리프를 그대로 쓰고 네트워크를 쓰지 않는다
@@ -12,7 +13,7 @@ if not os.path.isdir(CACHE):
     print('글리프 원본이 없어 data/base/glyphs를 그대로 씁니다');sys.exit()
 URL='https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/{}.pbf'
 UA={'User-Agent':'noriori-data'}
-nm=sqlite3.connect(os.path.join(BUILD,'names.sqlite'))
+nm=open_ro(os.path.join(BUILD,'names.sqlite'))
 chars=set()
 for lang in ('ja','ko','en'):
     for (x,) in nm.execute("select text from name where entity_type='node' and lang=? and line_id is null",(lang,)):chars.update(map(ord,x))

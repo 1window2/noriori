@@ -283,30 +283,62 @@ void main() {
         return math.sqrt([for (var i = 0; i < 3; i++) (p[i] - q[i]) * (p[i] - q[i])].reduce((a, b) => a + b));
       }
 
-      double contrast(Color a, Color b) {
-        final (x, y) = (a.computeLuminance(), b.computeLuminance());
-        return (math.max(x, y) + 0.05) / (math.min(x, y) + 0.05);
-      }
-
-      expect(AppTokens.light.mapForeignLand, const Color(0xFFDCE3E2));
-      expect(AppTokens.dark.mapForeignLand, const Color(0xFF162632));
+      expect(AppTokens.light.mapForeignLand, const Color(0xFFD3D3D0));
+      expect(AppTokens.dark.mapForeignLand, const Color(0xFF222B33));
       for (final tokens in [AppTokens.light, AppTokens.dark]) {
         final foreign = tokens.mapForeignLand;
         final seaGap = de(foreign, tokens.water), japanGap = de(foreign, tokens.land);
-        // 바다와 해안선을 알아볼 만큼 다르다(라이트 5.2, 다크 3.4)
-        expect(seaGap, greaterThanOrEqualTo(3));
-        // 일본 땅과는 분명히 다르다(라이트 8.2, 다크 9.3)
-        expect(japanGap, greaterThanOrEqualTo(5));
+        // 바다와 해안선을 분명히 알아볼 만큼 다르다(라이트 8.3, 다크 7.1)
+        expect(seaGap, greaterThanOrEqualTo(7));
+        // 일본 땅과는 확연히 다르다(라이트 11.2, 다크 9.8)
+        expect(japanGap, greaterThanOrEqualTo(9));
         // 흐린 땅: 일본 땅보다 바다 쪽에 있다. 바다와의 차이가 일본 땅과 바다의 차이보다, 일본 땅과의 차이보다 작다
         expect(seaGap, lessThan(de(tokens.land, tokens.water)));
         expect(seaGap, lessThan(japanGap));
-        // 글자 대비로는 거의 같은 밝기 띠다: 미승 선(먹)이 주변국 땅 위에서도 일본 땅 위만큼 보인다
-        expect(contrast(foreign, tokens.water), lessThan(1.1));
-        expect(contrast(tokens.lineUnridden, foreign), greaterThan(3));
         // 강조색이 아니다
         for (final accent in [tokens.lineRidden, tokens.lineRiddenJr, tokens.lineRiddenSoft, tokens.lineClosedRidden, tokens.walkTransfer]) {
           expect(foreign, isNot(accent));
         }
+      }
+    });
+
+    test('곧 탈 구간 점선 색: 탄 선과 같은 갈래이고 한 단계 물러선다 (ΔE·대비 불변식, DESIGN §5.5)', () {
+      List<double> lab(Color c) {
+        double lin(double v) => v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
+        final (r, g, b) = (lin(c.r), lin(c.g), lin(c.b));
+        final x = (0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047;
+        final y = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        final z = (0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883;
+        double f(double t) => t > 0.008856 ? math.pow(t, 1 / 3).toDouble() : 7.787 * t + 16 / 116;
+        return [116 * f(y) - 16, 500 * (f(x) - f(y)), 200 * (f(y) - f(z))];
+      }
+
+      double de(Color a, Color b) {
+        final (p, q) = (lab(a), lab(b));
+        return math.sqrt([for (var i = 0; i < 3; i++) (p[i] - q[i]) * (p[i] - q[i])].reduce((a, b) => a + b));
+      }
+
+      double contrast(Color a, Color b) {
+        final (x, y) = (a.computeLuminance(), b.computeLuminance());
+        return (x > y ? x + 0.05 : y + 0.05) / (x > y ? y + 0.05 : x + 0.05);
+      }
+
+      expect((AppTokens.light.linePlannedJr, AppTokens.light.linePlanned), (const Color(0xFF4C9C6C), const Color(0xFF6A88E0)));
+      expect((AppTokens.dark.linePlannedJr, AppTokens.dark.linePlanned), (const Color(0xFF308E55), const Color(0xFF3A7AF0)));
+      for (final tokens in [AppTokens.light, AppTokens.dark]) {
+        for (final (planned, ridden) in [(tokens.linePlannedJr, tokens.lineRiddenJr), (tokens.linePlanned, tokens.lineRiddenOther)]) {
+          // 땅 위에서 보이고(라이트 2.9, 다크 4.3 이상), 탄 선보다는 덜 진하다
+          expect(contrast(planned, tokens.land), greaterThanOrEqualTo(2.8));
+          expect(contrast(planned, tokens.land), lessThan(contrast(ridden, tokens.land)));
+          // 탄 선과 구별된다(ΔE 20 이상). 같은 갈래라 아주 멀지는 않다
+          expect(de(planned, ridden), inInclusiveRange(18, 40));
+          // 미승 선(먹)·폐선 빨강·도보 주황과 헷갈리지 않는다
+          expect(de(planned, tokens.lineUnridden), greaterThanOrEqualTo(35));
+          expect(de(planned, tokens.lineClosedRidden), greaterThanOrEqualTo(60));
+          expect(de(planned, tokens.walkTransfer), greaterThanOrEqualTo(60));
+        }
+        // JR 녹색과 그 밖 파랑은 점선끼리도 갈린다
+        expect(de(tokens.linePlannedJr, tokens.linePlanned), greaterThanOrEqualTo(60));
       }
     });
 

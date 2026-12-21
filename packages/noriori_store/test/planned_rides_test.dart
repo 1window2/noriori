@@ -1,0 +1,256 @@
+import 'dart:io';
+
+import 'package:drift/drift.dart' as d;
+import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_store/noriori_store.dart';
+import 'package:test/test.dart';
+
+// 「곧 탈 구간」(DESIGN §5.5): 예정 기록은 날짜로만 정하고, 탄 기록을 세는 쿼리 어디에도 새지 않는다.
+
+const _always = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+const _today = '2026-12-21';
+
+/// 곧은 노선 a-b-c-d-e. 칸마다 1 km다.
+Network _line() {
+  const nodes = ['a', 'b', 'c', 'd', 'e'];
+  final edges = [for (var i = 0; i + 1 < nodes.length; i++) (id: '${nodes[i]}${nodes[i + 1]}', n: i + 1, from: nodes[i], to: nodes[i + 1])];
+  return Network(
+    NetworkData(
+      routes: const [NetRoute(id: 'rl', lineId: 'l', role: 'main', fromNode: 'a', toNode: 'e', closed: false)],
+      edges: [for (final e in edges) NetEdge(id: e.id, n: e.n, from: e.from, to: e.to, meters: 1000)],
+      routeEdges: [for (final e in edges) NetRouteEdge(routeId: 'rl', seq: e.n, edgeId: e.id)],
+      stops: [
+        for (final (i, node) in nodes.indexed)
+          NetStop(routeId: 'rl', seq: i + 1, node: node, kmCum: i.toDouble(), isStop: true, period: _always),
+      ],
+      attrs: [
+        for (final e in edges)
+          NetAttr(edgeId: e.id, lineId: 'l', operatorId: 'o', lineageId: 'lg', carryoverGroup: 'c', period: _always),
+      ],
+      lives: [for (final e in edges) NetLife(edgeId: e.id, suspended: false, period: _always)],
+      units: [
+        for (final e in edges)
+          NetUnit(n: e.n, key: 'lg:${e.id}', carryover: true, edgeId: e.id, meters: 1000, normal: true, period: _always),
+      ],
+      publicNodes: nodes.toSet(),
+      nodeGroups: const {},
+    ),
+  );
+}
+
+/// 2026-12-20 10:00 JST. 예정을 적은 때.
+final _saved = DateTime.utc(2026, 12, 20, 1).millisecondsSinceEpoch;
+
+Ride _ride(String id, String from, String to, String? date, {TripId? trip, int? at}) => Ride(
+      rideId: RideId(id),
+      legs: [
+        RideLeg(
+          seq: 0,
+          lineId: const LineId('l'),
+          routeId: const RouteId('rl'),
+          fromNode: NodeId(from),
+          toNode: NodeId(to),
+          lineLabel: 'L',
+          fromLabel: from,
+          toLabel: to,
+        ),
+      ],
+      datasetVersion: 'v1',
+      createdAt: at ?? _saved,
+      updatedAt: at ?? _saved,
+      deviceId: 'dev',
+      dateInput: date,
+      tripId: trip,
+    );
+
+Visit _visit(String id, String node, String? date) => Visit(
+      visitId: VisitId(id),
+      nodeId: NodeId(node),
+      nodeLabel: node,
+      nodeExplicit: true,
+      createdAt: _saved,
+      updatedAt: _saved,
+      deviceId: 'dev',
+      dateInput: date,
+    );
+
+void main() {
+  late UserDb db;
+  late RecordStore store;
+  late RecordQueries queries;
+  final network = _line();
+  var clock = 0;
+
+  setUp(() {
+    final dir = Directory.systemTemp.createTempSync('planned-rides');
+    addTearDown(() => dir.deleteSync(recursive: true));
+    db = UserDb(openDirect(File('${dir.path}/user.sqlite')));
+    addTearDown(db.close);
+    clock = _saved;
+    store = RecordStore(db, interpreter: RideInterpreter(network), now: () => clock);
+    queries = RecordQueries(db);
+  });
+
+  test('Dart isPlannedInput와 SQL 판정은 같다', () async {
+    const inputs = [
+      null,
+      '2026-12-20',
+      '2026-12-21',
+      '2026-12-22',
+      '2027-05-01',
+      '2026-12-XX',
+      '2027-01-XX',
+      '2026-11-XX',
+      '2026-XX-XX',
+      '2027-XX-XX',
+      '202X-XX-XX',
+      '203X-XX-XX',
+      '201X-XX-XX',
+      '1987-04-01',
+    ];
+    const days = [_today, '2026-12-22', '2026-12-31', '2027-01-01', '2030-01-01', '2026-01-01'];
+    for (final today in days) {
+      for (final input in inputs) {
+        final row = await db.customSelect(
+          'SELECT (?1 IS NOT NULL AND ${RecordQueries.plannedLo('?1')} > ?2) AS planned',
+          variables: [d.Variable<String>(input), d.Variable.withString(today)],
+        ).getSingle();
+        expect(row.read<int>('planned') != 0, isPlannedInput(input, today), reason: '$input @ $today');
+      }
+    }
+  });
+
+  /// 탄 기록을 세는 모든 쿼리의 답. 예정 기록을 더해도 같아야 한다.
+  Future<Map<String, Object?>> ridden(String today) async => {
+        'edges': await queries.watchRiddenEdges(today: today).first,
+        'edgesExcl': await queries.watchRiddenEdges(today: today, excludeRideId: const RideId('past')).first,
+        'edgeLines': await queries.watchRiddenEdgeLines(today: today).first,
+        'years': await queries.watchRiddenEdgeYears(today: today).first,
+        'lastYears': await queries.lastRideYears(carryover: true, today: today),
+        'nodes': await queries.watchRiddenNodes(today: today).first,
+        'nodeHis': await queries.watchRiddenNodeHis(today: today).first,
+        'alighted': await queries.watchAlightedNodes(today: today).first,
+        'units': await queries.watchUnitHits(carryover: true, today: today).first,
+        'unitsOff': await queries.watchUnitHits(carryover: false, today: today).first,
+        'unitsExcl': await queries.watchUnitHits(carryover: true, today: today, excludeRideId: const RideId('past')).first,
+        'km': await queries.watchTotalKm10(today: today).first,
+        'undated': await queries.watchUndatedUnits(today: today).first,
+        'review': await queries.watchReview(today: today).first,
+        'visits': [for (final v in await queries.watchVisits(today: today).first) v.visitId.value],
+        'covering': await queries.ridesCovering({1, 2, 3, 4}, carryover: true, today: today),
+        'trips': [
+          for (final t in await queries.watchTrips(today: today).first) (t.title, t.km10),
+        ],
+      };
+
+  test('예정 기록 하나를 더해도 탄 기록의 쿼리는 모두 그대로이고, 그날이 오면 저절로 탄 기록이 된다', () async {
+    const trip = TripId('t');
+    await store.apply(Change(before: const [], after: [
+      Trip(tripId: trip, title: '여행', createdAt: _saved, updatedAt: _saved, deviceId: 'dev'),
+      _ride('past', 'a', 'b', '2015-03-14', trip: trip),
+      _ride('undated', 'b', 'c', null),
+      _visit('v', 'a', '2015-03-14'),
+    ]));
+    final before = await ridden(_today);
+    expect(before['edges'], {1, 2});
+
+    await store.apply(Change(before: const [], after: [
+      _ride('plan', 'c', 'e', '2026-12-24', trip: trip),
+      // 앞날로 들어온 방문(파일)도 미리 칠하지 않는다
+      _visit('vplan', 'e', '2026-12-24'),
+    ]));
+    expect(await ridden(_today), before);
+    // 그 전날까지도 예정이다
+    expect(await ridden('2026-12-23'), before);
+
+    // 예정만 따로 보인다
+    expect(await queries.watchPlannedEdges(today: _today).first, {3, 4});
+    expect((await queries.watchPlannedEdgeLines(today: _today).first).keys.toSet(), {3, 4});
+    expect(await queries.watchPlannedSummary(today: _today).first, (rides: 1, km10: 20));
+    final trips = await queries.watchTrips(today: _today).first;
+    expect((trips.single.rides, trips.single.km10, trips.single.plannedRides, trips.single.plannedKm10), (2, 10, 1, 20));
+    // 기록 목록과 역·노선 목록에는 든다(화면이 「예정」으로 보인다)
+    expect((await queries.watchRides().first).map((r) => r.rideId.value), contains('plan'));
+    expect(await queries.watchRideIdsForLine('l').first, contains(const RideId('plan')));
+
+    // 자정이 지나 그날이 오면 탄 기록이다
+    final after = await ridden('2026-12-24');
+    expect(after['edges'], {1, 2, 3, 4});
+    expect((after['units']! as Map).keys.toSet(), {1, 2, 3, 4});
+    expect(after['km'], 40);
+    expect(after['visits'], containsAll(['v', 'vplan']));
+    expect(after['covering'], containsAll([const RideId('past'), const RideId('plan')]));
+    expect(await queries.watchPlannedEdges(today: '2026-12-24').first, isEmpty);
+    expect(await queries.watchPlannedSummary(today: '2026-12-24').first, (rides: 0, km10: 0));
+  });
+
+  test('날짜만 고쳐 예정이 되거나 풀리면 지켜보는 쿼리가 다시 센다', () async {
+    final saved = await store.apply(Change(before: const [], after: [_ride('r', 'a', 'c', '2015-03-14')]));
+    final stream = queries.watchRiddenEdges(today: _today);
+    final seen = <Set<int>>[];
+    final sub = stream.listen(seen.add);
+    addTearDown(sub.cancel);
+    await pumpEventQueue();
+    final ride = saved.after.single as Ride;
+    clock += 1000;
+    await store.apply(Change(before: [ride], after: [
+      ride.edited(dateInput: '2027-01-05', times: null, trainName: null, carNo: null, note: null, fromAlighted: true, toAlighted: true),
+    ]));
+    await pumpEventQueue();
+    expect(seen.first, {1, 2});
+    expect(seen.last, isEmpty);
+  });
+
+  test('지난 예정: SQL과 Dart가 같은 기록을 고르고, 확인한 날 뒤의 것만 묻는다', () async {
+    final late = DateTime.utc(2026, 12, 23).millisecondsSinceEpoch;
+    await store.apply(Change(before: const [], after: [
+      _ride('due', 'a', 'b', '2026-12-21'),
+      _ride('soon', 'b', 'c', '2026-12-22'),
+      _ride('old', 'c', 'd', '2015-03-14'),
+      _ride('none', 'd', 'e', null),
+    ]));
+    // 그날 뒤에 적은 기록은 예정이 아니었다
+    clock = late;
+    await store.apply(Change(before: const [], after: [_ride('after', 'a', 'b', '2026-12-22', at: late)]));
+    final rides = await store.allRides();
+    for (final (today, ack) in [(_today, null), ('2026-12-22', null), ('2026-12-22', '2026-12-21'), ('2026-12-30', '2026-12-22'), ('2026-12-20', null)]) {
+      final sql = await queries.watchPendingGraduatedRides(today: today, ackThrough: ack).first;
+      final dart = [
+        for (final r in rides)
+          if (isPendingGraduation(r, today: today, ackThrough: ack)) r.rideId,
+      ];
+      expect(sql.toSet(), dart.toSet(), reason: '$today / $ack');
+    }
+    expect(await queries.watchPendingGraduatedRides(today: '2026-12-22', ackThrough: null).first, [const RideId('due'), const RideId('soon')]);
+    expect(await queries.watchPendingGraduatedRides(today: '2026-12-22', ackThrough: '2026-12-21').first, [const RideId('soon')]);
+  });
+
+  test('구간 끄기는 예정 기록을 자르지 않는다', () async {
+    await store.apply(Change(before: const [], after: [
+      _ride('past', 'a', 'c', '2015-03-14'),
+      _ride('plan', 'a', 'c', '2027-01-05'),
+    ]));
+    expect(await queries.ridesCovering({1}, carryover: true, today: _today), [const RideId('past')]);
+    expect((await queries.ridesCovering({1}, carryover: true, today: '2027-01-05')).toSet(), {const RideId('past'), const RideId('plan')});
+  });
+
+  test('확인한 날은 백업에 들고 병합은 늦은 날을 남긴다', () async {
+    final settings = SettingStore(db);
+    await settings.write(plannedAckSetting, '2026-12-21');
+    expect((await store.snapshot()).settings[plannedAckSetting], '2026-12-21');
+    BackupContents incoming(String value) => BackupContents(trips: const [], rides: const [], visits: const [], settings: {plannedAckSetting: value});
+    await store.merge(incoming('2026-12-01'));
+    expect(await settings.read(plannedAckSetting), '2026-12-21');
+    await store.merge(incoming('2027-01-02'));
+    expect(await settings.read(plannedAckSetting), '2027-01-02');
+    await store.merge(incoming('엉터리'));
+    expect(await settings.read(plannedAckSetting), '2027-01-02');
+    // 파일로 오간다
+    final file = BackupFile(
+      header: const BackupHeader(userVersion: userSchemaVersion, edition: 'e', appBuild: 1, exportedAt: 0),
+      contents: await store.snapshot(),
+    );
+    final back = BackupFile.decode(file.encode());
+    expect(back.contents.settings[plannedAckSetting], '2027-01-02');
+  });
+}

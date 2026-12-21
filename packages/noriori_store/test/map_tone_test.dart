@@ -50,7 +50,7 @@ void main() {
 
     test('구간마다 그 구간을 지난 기록의 노선을 모은다', () async {
       await store.apply(Change(before: const [], after: [ride('r1', ['l_jr', 'l_other']), ride('r2', ['l_other'])]));
-      final lines = await RecordQueries(db).watchRiddenEdgeLines().first;
+      final lines = await RecordQueries(db).watchRiddenEdgeLines(today: '2100-01-01').first;
       expect(lines, {
         0: {'l_jr', 'l_other'},
         1: {'l_other'},

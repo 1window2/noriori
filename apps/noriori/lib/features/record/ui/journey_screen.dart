@@ -41,7 +41,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   Future<void> _editDate() async {
     final result = await showDialog<DateAnswer>(
       context: context,
-      builder: (context) => SessionDateDialog(current: _date, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider)),
+      builder: (context) => SessionDateDialog(current: _date, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider), allowFuture: true),
     );
     if (result != null) setState(() => _date = result.value);
   }

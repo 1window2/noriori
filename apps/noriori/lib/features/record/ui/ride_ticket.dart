@@ -187,6 +187,7 @@ class RideTicket extends StatelessWidget {
     final before = data.before;
     final after = data.after;
     final close = onClose;
+    final daysLeft = data.daysLeft;
     final ticket = PhysicalShape(
       clipper: const _TicketShape(stubWidth: _stubWidth),
       color: tokens.paper,
@@ -194,6 +195,8 @@ class RideTicket extends StatelessWidget {
       shadowColor: Colors.black54,
       child: CustomPaint(
         painter: _Perforation(color: tokens.track, stubWidth: _stubWidth),
+        // 「곧 탈 승차권」은 점선 테두리다: 아직 탄 표가 아니다 (DESIGN §5.5)
+        foregroundPainter: daysLeft == null ? null : _PlannedBorder(color: tokens.linePlanned, stubWidth: _stubWidth),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 14, 0, 12),
           child: Row(
@@ -206,6 +209,11 @@ class RideTicket extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: 2,
                     children: [
+                      if (daysLeft != null)
+                        Text(
+                          '${context.t.planned.ticket} · ${context.t.planned.daysLeft(n: daysLeft)}',
+                          style: text.labelSmall?.copyWith(color: tokens.linePlanned, fontWeight: FontWeight.w700),
+                        ),
                       Text(data.lineName, style: text.labelMedium),
                       // 출발역이 「（臨）…」처럼 전각 여는 괄호로 시작하면 반각 폭으로 그려 위 노선 이름과 왼쪽 끝을 맞춘다 (13회차)
                       Text.rich(
@@ -220,6 +228,11 @@ class RideTicket extends StatelessWidget {
                         ].join(' · '),
                         style: text.bodySmall,
                       ),
+                      if (daysLeft != null)
+                        Text(
+                          data.newMeters > 0 ? context.t.planned.newKm(km: kmLabel(data.newMeters)) : context.t.planned.noNew,
+                          style: text.bodySmall?.copyWith(fontWeight: FontWeight.w700, color: tokens.text),
+                        ),
                       // 기준일보다 이른 날짜는 날짜 모름으로만 보이고 설명하지 않는다 (DESIGN §4.6)
                       if (before != null && after != null) ...[
                         const SizedBox(height: 6),
@@ -288,8 +301,9 @@ class RideTicket extends StatelessWidget {
                 width: _stubWidth,
                 child: Center(
                   child: RideStamp(
-                    label: data.completed ? t.completeStamp : t.rideStamp,
+                    label: data.planned ? t.plannedStamp : data.completed ? t.completeStamp : t.rideStamp,
                     date: raw,
+                    color: data.planned ? tokens.linePlanned : null,
                   ),
                 ),
               ),
@@ -321,14 +335,17 @@ class RideTicket extends StatelessWidget {
 }
 
 class RideStamp extends StatelessWidget {
-  const RideStamp({super.key, required this.label, required this.date});
+  const RideStamp({super.key, required this.label, required this.date, this.color});
 
   final String label;
   final String? date;
 
+  /// 도장 색. 없으면 빨강이다. 예정 표는 점선 색이다
+  final Color? color;
+
   @override
   Widget build(BuildContext context) {
-    final color = context.tokens.lineClosedRidden;
+    final color = this.color ?? context.tokens.lineClosedRidden;
     final day = date;
     final short = day != null && DateSpan.parse(day).isDay
         ? '${int.parse(day.substring(5, 7))}.${int.parse(day.substring(8, 10))}'
@@ -404,6 +421,32 @@ class _TicketShape extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(_TicketShape old) => old.stubWidth != stubWidth;
+}
+
+/// 「곧 탈 승차권」의 점선 테두리. 표 윤곽([_TicketShape])을 따라 짧은 점으로 긋는다.
+class _PlannedBorder extends CustomPainter {
+  const _PlannedBorder({required this.color, required this.stubWidth});
+
+  final Color color;
+  final double stubWidth;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final outline = _TicketShape(stubWidth: stubWidth).getClip(size);
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    for (final metric in outline.computeMetrics()) {
+      for (var d = 0.0; d < metric.length; d += 9) {
+        canvas.drawPath(metric.extractPath(d, math.min(d + 4, metric.length)), paint);
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PlannedBorder old) => old.color != color || old.stubWidth != stubWidth;
 }
 
 class _Perforation extends CustomPainter {

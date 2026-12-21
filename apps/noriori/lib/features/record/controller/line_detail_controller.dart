@@ -68,7 +68,7 @@ final class SectionCommands {
 
   final Ref _ref;
 
-  String _id() => uuidV7(millis: _ref.read(nowProvider)(), randomBytes: secureRandomBytes());
+  String _id() => newUuid(_ref.read(nowProvider)());
 
   /// 덮는 기록을 전부 자른다. 하나라도 막히면 아무것도 고치지 않는다.
   Future<SectionEdit> turnOff(String lineId, Iterable<DiagramSection> sections) async {
@@ -77,7 +77,7 @@ final class SectionCommands {
     final units = {
       for (final section in sections) ...section.units,
     };
-    final ids = await _ref.read(recordQueriesProvider).ridesCovering(units, carryover: _ref.read(carryoverProvider));
+    final ids = await _ref.read(recordQueriesProvider).ridesCovering(units, carryover: _ref.read(carryoverProvider), today: _ref.read(todayProvider));
     if (ids.isEmpty) return const SectionUntouched();
     final rides = [
       for (final id in ids) ?await session.records.ride(id),
@@ -136,6 +136,7 @@ final class SectionCommands {
         deleted,
         section.units,
         network: network,
+        today: _ref.read(todayProvider),
         carryover: _ref.read(carryoverProvider),
       );
       if (found != null) {

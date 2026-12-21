@@ -10,7 +10,7 @@ final closedRidesProvider = FutureProvider.autoDispose<(List<ClosedRide>, Map<St
   final today = ref.watch(todayProvider);
   final carryover = ref.watch(carryoverProvider);
   final table = scoreTable(network, hits: hits, basis: const BasisAllTime(), carryover: carryover, today: today);
-  final lastYears = await ref.watch(recordQueriesProvider).lastRideYears(carryover: carryover);
+  final lastYears = await ref.watch(recordQueriesProvider).lastRideYears(carryover: carryover, today: today);
   final rides = closedRides(
     network,
     lines: startedLines(table),

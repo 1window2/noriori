@@ -519,16 +519,18 @@ List<DiagramSection> joinSections(Iterable<DiagramSection> sections, {String? Fu
 }
 
 /// 켜기: 그 구간과 정확히 같은 삭제 조각 중 가장 최근 하나 (ARCHITECTURE §3.4).
+/// 예정 기록(「곧 탈 구간」)은 되살리지 않는다: 켜기는 탄 구간을 만드는 일이다.
 Ride? restorableRide(
   Iterable<Ride> rides,
   Set<int> units, {
   required Network network,
+  required String today,
   bool carryover = true,
 }) {
   final interpreter = RideInterpreter(network);
   Ride? best;
   for (final ride in rides) {
-    if (!ride.isDeleted) continue;
+    if (!ride.isDeleted || isPlannedInput(ride.dateInput, today)) continue;
     if (best != null && ride.updatedAt <= best.updatedAt) continue;
     final derived = interpreter.ride(ride);
     if (derived.status != ResolveStatus.ok) continue;

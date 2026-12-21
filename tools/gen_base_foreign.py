@@ -13,9 +13,10 @@
 #   3. N03에서 AREAS의 섬(남쿠릴 6개 촌, 根室市 중 서단 145.83E 동쪽 = 歯舞群島, 隠岐の島町 중 竹島 상자)을 골라
 #      gen_base.sh와 같은 30m 간격으로 줄여 넣는다. 고른 건수는 원본 판과 맞춰 둔다(판이 바뀌면 멈춘다).
 #   4. 속성은 지문(land_sha256과 원본 sha256)만 둔다. 타일에는 넣지 않는다 (gen_tiles -x). 점검은 tools/base_exclude.py --check
-import hashlib,io,json,math,os,shutil,subprocess,sys,tempfile,zipfile,struct
+import io,json,os,shutil,subprocess,sys,tempfile,zipfile,struct
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from base_exclude import AREAS,BASE,land_sha,outside_holes,ring_area,interior_point,in_rings,foreign_zone
+from common import file_sha256 as sha
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..')
 IMP=os.path.join(ROOT,'data','imports')
 OUT=os.path.join(BASE,'foreign.geojson')
@@ -31,12 +32,6 @@ PICK={
     '01223':(lambda b:b[0]>=145.83,712),                                          # 根室市 중 歯舞群島
     '32528':(lambda b:b[0]>=131.8 and b[2]<=131.95 and b[1]>=37.2 and b[3]<=37.3,54),  # 隠岐の島町 중 竹島
 }
-
-def sha(p):
-    h=hashlib.sha256()
-    with open(p,'rb') as f:
-        for b in iter(lambda:f.read(1<<20),b''):h.update(b)
-    return h.hexdigest()
 
 def read_shp(data):
     """다각형 shapefile(.shp 바이트)의 고리 목록을 모양마다 돌려준다"""

@@ -3,7 +3,7 @@
 - {"node": "n_nukabira_dam", "lat": 43.37092, "lon": 143.21625, "quality": "approx", "source": "wikipedia", "checked": "2026-11-08", "why": "糠平ダム(士幌線) 위키 문서 좌표, 수집 EB03_11207015"}
 - {"node": "n_tempokuzakae", "lat": 44.82261, "lon": 142.26861, "quality": "approx", "source": "n05", "checked": "2026-11-08", "why": "天北栄(天北線) N05 역 점, 수집 EB03_11238003"}
 - {"node": "n_kitatombetsu", "lat": 45.13506, "lon": 142.35593, "quality": "approx", "source": "n05", "checked": "2026-11-08", "why": "北頓別(天北線) N05 역 점, 수집 EB03_11238017"}
-- {"node": "n_nojomae", "lat": 43.04687, "lon": 142.09658, "quality": "approx", "source": "n05", "checked": "2026-11-08", "why": "農場前(大夕張鉄道) N05 역 점, 수집 EB03_11425005"}
+- {"node": "n_nojomae", "lat": 43.0346349, "lon": 142.0996361, "quality": "approx", "source": "hand", "checked": "2026-12-21", "why": "農場前(大夕張鉄道) 자리: 공식 km シューパロ湖–農場前 0.1(합 3.4)과 ja.wikipedia 「シューパロ湖駅は若干南大夕張駅方に寄ったほぼ同位置」에 따라 옛 선로 위 シューパロ湖에서 0.1 km 지점(옛 선로 シューパロ湖→明石町 3,392 m, 공식 합 3.4 km와 맞음). 앞 N05 점은 약 1.48 km 북쪽으로 밀려 있었음. 정밀도 ±100 m(25 m 기준 미달, 틀린 점을 바로잡는 값) (Wave 1 2026-12-20) / 앞 값 43.04687,142.09658 (옛 N05 역 점 43.04687,142.09658은 공식 km와 1.4 km 어긋나 바꿈)"}
 - {"node": "n_chuo_1_chome", "lat": 38.26294, "lon": 140.88038, "quality": "approx", "source": "n05", "checked": "2026-11-08", "why": "中央一丁目(循環線 花京院–仙台駅前) N05 역 점, 수집 EB03_12303020"}
 - {"node": "n_oana", "lat": 36.79197, "lon": 138.98595, "quality": "approx", "source": "n05", "checked": "2026-11-08", "why": "大穴(上越線) N05 역 점, 수집 EB03_13205016"}
 - {"node": "n_bampakuchuo", "lat": 36.00782, "lon": 140.15846, "quality": "approx", "source": "n05", "checked": "2026-11-08", "why": "万博中央(常磐線) N05 역 점, 수집 EB03_13211023"}

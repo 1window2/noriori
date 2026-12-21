@@ -1,26 +1,16 @@
 # -*- coding: utf-8 -*-
 # 사용: python3 -I tools/n05_reloc_find.py data/candidates/reloc_cand.json. data/imports가 있는 체크아웃에서만 돈다
 # N05에서 1950년 이후 폐지된 선로 중 DB 선형과 떨어진 부분 (옛 선로, 이설 전 경로, 빠진 구간 후보)
-import sys,json,zipfile,math,collections,sqlite3,re
-sys.path.insert(0,'tools')
+import sys,json,zipfile,math,collections,re
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT/'tools'))
 from lib import IMP,BUILD
+from common import open_ro
 import os
-def dec(s):
-    i=0;lat=lon=0;o=[]
-    while i<len(s):
-        for k in (0,1):
-            sh=r=0
-            while True:
-                b=ord(s[i])-63;i+=1;r|=(b&31)<<sh;sh+=5
-                if b<32:break
-            d=~(r>>1) if r&1 else r>>1
-            if k==0:lat+=d
-            else:lon+=d
-        o.append((lon/1e5,lat/1e5))
-    return o
 def km(a,b):
     q=math.radians((a[1]+b[1])/2);return math.hypot((a[1]-b[1])*111.2,(a[0]-b[0])*111.2*math.cos(q))
-m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
+m=open_ro(os.path.join(BUILD,'master.sqlite'))
 GC=500;G=collections.defaultdict(list)
 import glob
 def shapes():

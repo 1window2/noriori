@@ -94,18 +94,12 @@ class StationSheet extends ConsumerWidget {
     // 저장 중에 시트가 닫혀도 되게 필요한 것은 먼저 다 읽어 둔다
     final commands = ref.read(recordCommandsProvider);
     final deviceId = ref.read(deviceIdProvider.future);
-    final now = ref.read(nowProvider);
     return _guardVisit(node, () async {
       if (visits.isNotEmpty) {
         await commands.deleteVisits(visits.map((visit) => visit.visitId));
         return;
       }
-      await commands.addVisit(
-        node: node,
-        label: name,
-        deviceId: await deviceId,
-        id: uuidV7(millis: now(), randomBytes: secureRandomBytes()),
-      );
+      await commands.addVisitNow(node: node, label: name, deviceId: deviceId);
     });
   }
 
@@ -122,7 +116,10 @@ class StationSheet extends ConsumerWidget {
     ];
     final alighted = (ref.watch(alightedNodesProvider).value ?? const <String>{})
         .any((other) => network.sameStation(other, node));
-    final rides = ref.watch(rideRolesAtStationProvider(node)).value?.length ?? 0;
+    // 탄 기록과 예정 기록을 나눠 센다: 「지난 기록 n건 · +예정 m」 (DESIGN §5.5)
+    final rideIds = ref.watch(rideRolesAtStationProvider(node)).value?.keys.toSet() ?? const <RideId>{};
+    final plannedIds = rideIds.intersection(ref.watch(plannedRideIdsProvider));
+    final rides = rideIds.length;
     final seen = <String>{};
     final routes = [
       for (final routeId in network.routesAtStation(node))
@@ -152,7 +149,10 @@ class StationSheet extends ConsumerWidget {
           // 이 역(역 묶음·환승역 전체)을 지난 기록이 있으면 그 목록으로 가는 줄 (DESIGN §7.5)
           if (rides > 0)
             ListTile(
-              title: Text(context.t.record.stationRides(n: rides)),
+              title: Text([
+                context.t.record.stationRides(n: rides - plannedIds.length),
+                if (plannedIds.isNotEmpty) context.t.planned.plus(n: plannedIds.length),
+              ].join(' · ')),
               trailing: const Icon(Icons.chevron_right),
               onTap: () {
                 final router = GoRouter.of(context);
@@ -438,15 +438,13 @@ class HubVisitPanel extends ConsumerWidget {
     final commands = ref.read(recordCommandsProvider);
     final stationName = ref.read(stationNameProvider);
     final deviceId = ref.read(deviceIdProvider.future);
-    final now = ref.read(nowProvider);
     return _guardVisit(hub, () async {
       final add = edit.add;
       final label = add == null ? null : await stationName(add.node);
-      await commands.editVisits(
+      await commands.editVisitsNow(
         remove: [for (final id in edit.remove) VisitId(id)],
         add: add == null ? null : (node: add.node, label: label ?? add.node, tone: add.tone),
-        deviceId: await deviceId,
-        id: uuidV7(millis: now(), randomBytes: secureRandomBytes()),
+        deviceId: deviceId,
       );
     });
   }

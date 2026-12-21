@@ -147,6 +147,10 @@ final class Network {
   /// 한 방향 칸이 있는 계통인가.
   bool hasOneWay(String routeId) => _oneWayRoutes.contains(routeId);
   late final Set<String> _oneWayRoutes = {for (final row in data.oneWays) row.routeId};
+
+  /// 방향을 따지는 계통인가: 한 방향 칸이 있거나 한 방향 열차만 서는 역이 있다.
+  bool isDirectional(String routeId) => _directionalRoutes.contains(routeId);
+  late final Set<String> _directionalRoutes = {..._oneWayRoutes, for (final row in data.stopDirections) row.routeId};
   final Map<String, List<NetStopDirection>> _stopDirection = {};
 
   /// 그 계통에서 그 칸을 [from]에서 [to]로 지날 수 있는가 (DESIGN §8 한 방향 운행).
@@ -238,6 +242,9 @@ final class Network {
 
   /// 탑승일로 쓸 날짜. 기준일보다 이르면 날짜 모름이다.
   DateSpan? rideDate(DateSpan? date) => normalizeRideDate(date, floor: floorDate);
+
+  /// 기록 원문 날짜에서 탑승일로 쓸 첫날. 원문이 없거나 기준일보다 이르면 null이다.
+  String? rideDayOf(String? raw) => raw == null ? null : rideDate(DateSpan.parse(raw))?.lo;
 
   /// 지금 달리지 않는 구간의 정수 키. 타일의 `closed` 값과 같다.
   late final Set<int> closedEdges = () {

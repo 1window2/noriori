@@ -7,7 +7,7 @@
 #   mode tombstone  대상 없는 삭제(잘못 만든 역 등). new 없음. 앱은 invalid
 # 사슬(a → b, b → c)은 그대로 둘 수 있다: 앱이 끝까지 따라간다(여러 판을 건너뛴 갱신). 순환과 끝이 지금 판에 없는 대상은 실패다.
 # 동결 전 개명 기록(data/source/redirects/id_rename.json)은 실제 사용자 기록이 없던 v0.x 사이의 것이라 팩에 싣지 않는다(ids.lock의 은퇴 목록에만 든다)
-import json,os,re
+import json,os
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DIR=os.path.join(ROOT,'data','source','redirects')
 POST=os.path.join(DIR,'post_freeze.json')

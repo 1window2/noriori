@@ -220,7 +220,7 @@ void main() {
       expect((await store.visit(const VisitId('jr')))!.tone, RailTone.jr);
       expect((await store.visit(const VisitId('whole')))!.tone, isNull);
       final listed = {
-        for (final v in await queries.watchVisits().first)
+        for (final v in await queries.watchVisits(today: '2100-01-01').first)
           v.visitId.value: v.tone,
       };
       expect(listed, {

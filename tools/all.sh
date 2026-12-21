@@ -72,6 +72,8 @@ check check_geometry python3 -I tools/check_geometry.py
 # 공개 ID가 사라지거나 다른 실체로 옮겨 가지 않았는지: data/ids.lock 대조(삭제·재사용·지문·redirect·이름 규칙) (ARCHITECTURE §4.2, §7.3 #1)
 check check_ids python3 -I tools/check_ids.py
 check test_check_ids python3 -I tools/test_check_ids.py
+# AltStore·SideStore 소스(영어 노트·태그 고정 그림 주소·PNG 크기·Info.plist 권한)가 두 앱의 형식에 맞는가
+check test_altstore_source python3 -I tools/test_altstore_source.py
 # 앱 시뮬 시나리오와 불변식. 위반이 하나라도 있으면 실패다 (ARCHITECTURE §0.1, §4.4)
 check appsim python3 -I tools/appsim.py
 check invariants python3 -I tools/invariants.py

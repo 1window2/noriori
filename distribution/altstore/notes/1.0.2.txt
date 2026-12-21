@@ -1,0 +1,15 @@
+Transfer hubs across Japan are fixed, and the app gets a round of polish.
+
+IMPROVED
+• Through services such as the Shonan-Shinjuku Line show ridden sections and kanji with readings
+• Lines run by several operators, such as the Tokaido Main Line, report progress for the whole line
+• Shorter English chip labels on the map
+• Stats keep the 5 menu rows in every mode, with clearer visited-station wording
+• Activity charts by month and weekday, and progress bars in Collection
+• Better English search ranking
+
+FIXED
+• Fixed missing or misplaced platform dots and links at transfer stations across Japan
+• Fixed transfer station labels covering or swapping with neighbouring circles
+
+Data edition 2026-12-19

@@ -222,6 +222,9 @@ class _Body extends StatelessWidget {
         if (lifetime)
           if (ref.watch(totalKm10Provider).value case final km10? when km10 > 0)
             note(t.totalRidden(km: kmLabel(km10 * 100)), top: 8),
+        // 예정 기록(「곧 탈 구간」)은 완주율의 분자·분모 밖이다. 있으면 따로 한 줄 (DESIGN §5.5)
+        if (ref.watch(plannedSummaryProvider).value case final planned? when planned.rides > 0)
+          note(context.t.planned.summary(n: planned.rides, km: kmLabel(planned.km10 * 100)), top: 8),
         if (visited > 0)
           note(
             [

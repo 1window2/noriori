@@ -1,10 +1,15 @@
 import 'dart:convert';
 import 'dart:ui' show Color;
 
-import 'package:noriori_core/noriori_core.dart' show MarkPaint, StationMark, StationPaints;
+import 'package:noriori_core/noriori_core.dart' show StationMark, StationPaints;
 
 import '../../app/theme/tokens.dart';
 import '../../i18n/strings.g.dart';
+import 'map_filters.dart';
+import 'map_layer_ids.dart';
+
+export 'map_filters.dart';
+export 'map_layer_ids.dart';
 
 /// 역 이름표가 보이기 시작하는 배율. 단독 보기를 맞출 때 이 배율 아래면 이름표 폭을 셈하지 않는다 (F5 2026-12-07)
 const stationLabelMinZoom = 9.5;
@@ -33,30 +38,18 @@ List<Object> _width(List<num> widths, {double scale = 1}) => [
 const _unridden = [0.4, 0.8, 1.4, 2.2, 3.6];
 const _ridden = [1.8, 2.4, 3.2, 4.4, 6.0];
 
+/// 「곧 탈 구간」 점선. 탄 선의 약 0.75배다 (DESIGN §5.5).
+const plannedWidths = [1.2, 1.8, 2.4, 3.4, 4.6];
+
+/// 둥근 끝의 짧은 점. 둥근 끝이 이어 붙어 실선이 되지 않을 만큼 띄우고, 폐선의 각진 `[3, 2]`·도보 환승 `[1, 2]`와 다르다.
+const plannedDash = [1.0, 2.6];
+
 /// 폐선은 현행보다 흐리지만 전국 화면에서 보일 만큼은 굵다. 켜고 끄는 차이가 보여야 한다.
 const _closedUnridden = [1.0, 1.3, 1.6, 2.2, 3.2];
 
 /// 단독 보기의 미승 현행선. 노선 하나만 남는 화면이라 도도부현 경계선보다 굵어야 보인다. 폐선 이상, 탄 선 이하다.
 /// 전국 굵기(_unridden)로는 긴 노선(常磐線·上越新幹線)이 경계선과 구별되지 않았다 (기기 순회 2026-11-26)
 const _soloUnridden = [1.4, 1.8, 2.0, 2.6, 3.6];
-
-List<Object> _matchInts(String key, Set<int> values) => [
-      'match',
-      ['to-string', ['get', key]],
-      [for (final value in values.toList()..sort()) '$value'],
-      true,
-      false,
-    ];
-
-/// 탄 구간만 고르는 필터. `match`의 값은 문자열로 준다. Android의 식 변환이 배열 첫 값을
-/// 연산자로 읽어 문자열로 바꾸므로, 숫자 배열은 형식이 섞여 조용히 무시된다.
-List<Object> riddenFilter(Set<int> edges, {required bool closed}) => [
-      'all',
-      ['==', ['get', 'closed'], if (closed) 1 else 0],
-      if (edges.isEmpty) ['==', ['get', 'n'], -1] else _matchInts('n', edges),
-    ];
-
-const heatLayer = 'pref-heat-';
 
 /// 이보다 확대하면 히트맵이 사라지고 선로가 보인다.
 const heatMaxZoom = 9.5;
@@ -73,91 +66,6 @@ int? heatLevel(double ratio) => ratio <= 0
         < 0.5 => 2,
         _ => 3,
       };
-
-/// 그 단계에 드는 도도부현만 고른다.
-List<Object> heatFilter(Set<int> prefs) =>
-    prefs.isEmpty ? ['==', ['get', 'pref'], -1] : _matchInts('pref', prefs);
-
-/// 그해에 있던 것만 남긴다. 그해 안에 생기거나 없어진 것도 든다 (타임 슬라이더).
-List<Object> yearFilter(int year) => [
-      ['<=', ['coalesce', ['get', 'fy'], 0], year],
-      ['>=', ['coalesce', ['get', 'ty'], 9999], year],
-    ];
-
-/// 환승역 배치(통합 노드·승강장·연결선)와 간접 환승 선의 층. 역 점과 같이 폐선을 끄면 끝난 것을 지우고,
-/// 옛 철도망을 보면 그해에 있던 것만 남긴다 (사용자 지시 2026-11-16)
-const transferLayers = [spokeCasingLayer, spokeLayer, walkLayer, platformLayer, hubNodeLayer, hubNameLayer];
-
-/// 지금 승강장과 폐선 승강장이 섞인 환승역의 두 벌(타일 속성 `sc`, DESIGN §7.5). `a`는 모든 승강장의 무게중심에 선 통합 노드·연결선·간접 환승선(폐선을 켠 화면과 연도 보기),
-/// `o`는 지금 승강장만으로 다시 잰 것(폐선을 끈 화면)이다. 섞이지 않은 환승역은 `sc`가 없어 어느 화면에서나 보인다.
-/// 지금 승강장이 하나뿐인 환승역은 그 승강장 점과 탄 표시 점이 `a`라 폐선을 끄면 숨고, 그 자리의 `o` 통합 노드(`one` 1)가 일반 역 점 크기로 대신 선다
-List<Object> scFilter({required bool showClosed, int? year}) =>
-    ['!=', ['coalesce', ['get', 'sc'], ''], showClosed || year != null ? 'o' : 'a'];
-
-/// [hubs]를 주면(승차만) 그 환승역만 남기고 간접 환승선도 끈다. 빈 땅에 역이 떠 있으면 안 된다. [names]면 폐역 이름은 z13부터다 (DESIGN §7.2).
-/// [soloNodes]를 주면(노선 단독 보기) 그 노선의 노드가 든 환승역 점·승강장·연결선만 남기고, 간접 환승선(walk)은 끈다(walkLayer에서 [walk] 참).
-/// 단독 보기의 이름([names]와 [soloNodes]를 함께 주면, [hubSoloNameLayer])은 폐역 이름의 z13 문턱 없이 [soloStationLabelMinZoom]부터다.
-/// 단독 보기에서 다른 노선의 환승역 점과 주황 도보 연결이 남던 것 (赤羽線 지도의 王子·板橋 근처, 5회차 2026-11-26)
-List<Object> transferFilter({required bool showClosed, int? year, Set<String>? soloNodes, Set<String>? hubs, bool walk = false, bool names = false}) => [
-      'all',
-      scFilter(showClosed: showClosed, year: year),
-      if (!showClosed) ['==', ['get', 'closed'], 0],
-      if (year != null) ...yearFilter(year),
-      if (names && soloNodes == null) _closedNameZoom,
-      if (hubs != null)
-        if (walk || hubs.isEmpty)
-          ['==', ['get', 'closed'], -1]
-        else
-          ['match', ['get', 'sh'], hubs.toList()..sort(), true, false],
-      if (soloNodes != null)
-        if (walk || soloNodes.isEmpty)
-          ['==', ['get', 'closed'], -1]
-        else
-          [
-            'any',
-            for (final n in soloNodes) ['in', ',$n,', ['concat', ',', ['coalesce', ['get', 'nodes'], ''], ',']],
-          ],
-    ];
-
-/// 안 탄 선까지 그리는 층의 필터. [only]를 주면 그 구간만 남긴다 (노선 단독 보기).
-List<Object> railFilter({required bool closed, Set<int>? only, int? year}) => [
-      'all',
-      ['==', ['get', 'closed'], if (closed) 1 else 0],
-      if (year != null) ...yearFilter(year),
-      if (only != null)
-        if (only.isEmpty) ['==', ['get', 'n'], -1] else _matchInts('n', only),
-    ];
-
-/// 역 점. [ridden]을 주면 그 역 묶음만 남긴다. 승차만 볼 때 빈 땅에 역이 떠 있으면 안 된다.
-List<Object> stationFilter({required bool closed, Set<int>? ridden, int? year}) => [
-      'all',
-      // 환승역 배치에 들어간 역은 통합 노드·승강장 노드가 대신 그린다 (§7.5)
-      ['!', ['has', 'sh']],
-      ['==', ['get', 'closed'], if (closed) 1 else 0],
-      if (year != null) ...yearFilter(year),
-      if (ridden != null)
-        if (ridden.isEmpty) ['==', ['get', 'g'], -1] else _matchInts('g', ridden),
-    ];
-
-/// 위치 미확인 표식. 비면 아무것도 고르지 않는다.
-List<Object> markerFilter(Set<int> ids) =>
-    ids.isEmpty ? ['==', ['get', 'm'], -1] : _matchInts('m', ids);
-
-/// 폐역 이름은 z13부터다 (DESIGN §7.2). 환승역 이름도 같다.
-const _closedNameZoom = ['any', ['!=', ['get', 'closed'], 1], ['>=', ['zoom'], 13]];
-
-/// 역 이름. 폐선을 끄면 폐역 이름도 함께 지운다.
-/// [solo]면(노선 단독 보기의 [stationSoloNameLayer]) 일반역 z12·폐역 z13 문턱 없이 층의 [soloStationLabelMinZoom]부터 단다 (10-2회차 A2)
-List<Object> stationNameFilter({required bool showClosed, Set<int>? ridden, int? year, bool solo = false}) => [
-      'all',
-      ['!', ['has', 'sh']],
-      if (year != null) ...yearFilter(year),
-      if (!solo) _closedNameZoom,
-      if (!solo) ['any', ['==', ['get', 'closed'], 1], ['==', ['get', 'hub'], 1], ['>=', ['zoom'], 12]],
-      if (!showClosed) ['==', ['get', 'closed'], 0],
-      if (ridden != null)
-        if (ridden.isEmpty) ['==', ['get', 'g'], -1] else _matchInts('g', ridden),
-    ];
 
 /// 환승역은 z8.5~9.5, 일반역은 z10~11에 서서히 나타난다 (DESIGN §7.2).
 const _stationFade = [
@@ -195,35 +103,6 @@ const _hubFade = [
   9.5,
   1,
 ];
-
-const railLayer = 'rail';
-
-/// 단독 보기의 미승 현행선을 굵게 덧그리는 층. 단독 보기가 아니면 아무것도 고르지 않는다
-const railSoloLayer = 'rail-solo';
-const railClosedLayer = 'rail-closed';
-
-/// 지금 달리는 탄 선. JR·国鉄은 녹색 층, 그 밖의 회사는 파랑 층이고 녹색이 늘 위다 (DESIGN §7.2)
-const riddenOtherLayer = 'rail-ridden-other';
-const riddenJrLayer = 'rail-ridden-jr';
-
-/// 아래에서 위로.
-const riddenCurrentLayers = [riddenOtherLayer, riddenJrLayer];
-const riddenClosedLayer = 'rail-closed-ridden';
-
-/// OSM 파일의 같은 층. 선로가 두 파일로 나뉘어도 칠하기와 표시는 한 벌이다.
-const osmSuffix = '-osm';
-const markerLayer = 'marker';
-const markerRiddenLayer = 'marker-ridden';
-const markerImage = 'tail';
-const markerRiddenImage = 'tail-ridden';
-const stationLayer = 'station';
-const stationNameLayer = 'station-name';
-
-/// 노선 단독 보기의 저배율(z5~z10 미만) 역 점·이름 GeoJSON 출처와 층.
-/// 벡터 타일에 역 점이 없는 z5~z9 구간에서도 긴 노선(東海道本線 등)의 양 끝 역과 주요 역 이름을 보여 준다 (10-2회차 A2).
-const soloLabelsSource = 'solo-labels';
-const soloStationDotLayer = 'station-solo-dot';
-const soloStationLabelLayer = 'station-solo-label';
 
 /// 빈 GeoJSON FeatureCollection.
 const emptyGeoJson = <String, Object>{
@@ -269,22 +148,6 @@ Map<String, Object> soloLabelsGeoJson(
   };
 }
 
-/// 노선 단독 보기의 역 이름 층. 단독 보기가 아니면 아무것도 고르지 않고 꺼 둔다 (10-2회차 A2)
-const stationSoloNameLayer = 'station-name-solo';
-const stationClosedLayer = 'station-closed';
-
-/// 환승역 (DESIGN §7.5). 통합 노드는 늘 보이고 승강장 노드와 연결선은 많이 확대한 뒤부터다.
-const hubNodeLayer = 'hubnode';
-const hubNameLayer = 'hubnode-name';
-
-/// 노선 단독 보기의 환승역 이름 층. 단독 보기가 아니면 아무것도 고르지 않고 꺼 둔다 (10-2회차 A2)
-const hubSoloNameLayer = 'hubnode-name-solo';
-
-/// 통합 노드 원 자리를 다른 기호에서 지키는 투명 아이콘 층과 그 단독 보기 짝, 그 그림 (13회차)
-const hubCircleBlockerLayer = 'hubnode-blocker';
-const hubSoloCircleBlockerLayer = 'hubnode-blocker-solo';
-const hubBlockerImage = 'hub-blocker';
-
 /// 통합 노드 원의 가장 큰 반지름(z14 이상)과 테 두께. 원 자리 차단 그림이 이 크기다
 const hubNodeMaxRadius = 7.0;
 const hubNodeStroke = 2.0;
@@ -306,48 +169,7 @@ List<Object> _hubRadius(num r9, num r14) => [
       _ifOne(oneRadius.$2, r14),
     ];
 
-/// 아무것도 고르지 않는 필터. 단독 보기 전용 층을 단독 보기 밖에서 비운다
-const noneFilter = ['==', ['get', 'closed'], -1];
-const platformLayer = 'platform';
-const spokeLayer = 'spoke';
-
-/// 연결선 바로 아래 얇은 바탕색 테두리. 연결선과 같은 필터를 받는다 ([transferLayers])
-const spokeCasingLayer = 'spoke-casing';
-const walkLayer = 'walk';
 const platformMinZoom = 13.0;
-
-/// 탄 점의 갈래. 아래에서 위로 쌓는다: 폐선(빨강), 그 밖(파랑), JR(녹색) (DESIGN §5.3·§7.2)
-const markTones = ['closed', 'other', 'jr'];
-
-/// 점의 두 상태. 지나감은 뚫린 원, 밟음(승하차·방문)은 꽉 찬 원이다.
-const markStates = [StationMark.passed, StationMark.stepped];
-
-/// 탄 점 층의 바탕. 일반 역(타일 `station`, 열쇠 `g`), 환승역의 통합 노드(`hubnode`, `sh`), 승강장 노드(`platformmark`, `node`)
-const stationMarkBase = 'station';
-const hubMarkBase = 'hubnode';
-const platformMarkBase = 'platform';
-
-/// 탄 점 층 하나의 이름. `station-passed-jr`처럼 바탕·상태·갈래다
-String markLayer(String base, StationMark state, String tone) => '$base-${state.name}-$tone';
-
-/// 바탕 하나의 탄 점 층 여섯. 아래에서 위로다
-List<String> markLayers(String base) => [
-      for (final state in markStates)
-        for (final tone in markTones) markLayer(base, state, tone),
-    ];
-
-/// 반반 표식의 네 꼴. 앞 글자가 왼쪽(JR 녹색), 뒤 글자가 오른쪽(그 밖 파랑)이고 r은 뚫린 반쪽(지나감), d는 꽉 찬 반쪽(밟음)이다
-const splitCodes = ['rr', 'rd', 'dr', 'dd'];
-
-/// 반반 표식 층. 일반 역은 `station-split-*`, 환승역은 `hub-split-*`다
-String stationSplitLayer(String code) => 'station-split-$code';
-String hubSplitLayer(String code) => 'hub-split-$code';
-List<String> get stationSplitLayers => [for (final code in splitCodes) stationSplitLayer(code)];
-List<String> get hubSplitLayers => [for (final code in splitCodes) hubSplitLayer(code)];
-
-/// 그 칠의 반반 꼴.
-String splitCode(MarkPaint paint) =>
-    '${paint.jr == StationMark.stepped ? 'd' : 'r'}${paint.other == StationMark.stepped ? 'd' : 'r'}';
 
 /// 반반 표식 그림의 크기 하나(dp). 그림은 화면이 띄울 때마다 토큰 색으로 그린다(map_home_screen의 _addMarkerImages).
 typedef SplitTier = ({double radius, double stroke});
@@ -381,64 +203,6 @@ Iterable<({String name, SplitTier tier, bool leftSolid, bool rightSolid})> split
       }
     }
   }
-}
-
-/// 열쇠 [key]의 값이 [values]에 드는 점. 문자열 열쇠다.
-List<Object> _matchStrings(String key, Set<String> values) => ['match', ['get', key], values.toList()..sort(), true, false];
-
-/// 탄 점 층 하나의 필터. [live]는 지금 역(`closed` 0) 가운데, [closed]는 폐역(`closed` 1) 가운데 칠할 열쇠다.
-/// 둘 다 비면 아무것도 고르지 않는다. 일반 역 층은 환승역 배치에 든 역(`sh`)을 뺀다 (§7.5).
-/// 폐선 섞인 환승역의 두 벌(`sc`)은 그 화면의 한 벌만 칠한다. 두 자리에 겹쳐 칠하지 않는다 ([scFilter])
-List<Object> _paintFilter<K>(Set<K> live, Set<K> closed, List<Object> Function(Set<K>) match, {required bool showClosed, bool station = false}) {
-  final parts = [
-    if (live.isNotEmpty) ['all', ['==', ['get', 'closed'], 0], match(live)],
-    if (closed.isNotEmpty) ['all', ['==', ['get', 'closed'], 1], match(closed)],
-  ];
-  return [
-    'all',
-    if (station) ['!', ['has', 'sh']] else scFilter(showClosed: showClosed),
-    if (parts.isEmpty) ['==', ['get', 'closed'], -1] else if (parts.length == 1) parts.single else ['any', ...parts],
-  ];
-}
-
-/// 탄 점 층마다의 필터. 열쇠는 꼬리(`-osm`) 없는 층 이름이다 (DESIGN §5.3·§7.2).
-///
-/// - 점 자체가 폐역이면 갈래와 상관없이 폐선 층(빨강)이다. 폐선을 끄면 그리지 않는다.
-/// - 지금 역은 칠의 갈래대로 JR(녹색)·그 밖(파랑) 원, 둘 다면 반반 표식이다. 승강장 노드는 반반이 없다.
-/// - 지금 역인데 폐선만 탔으면 폐선을 켰을 때만 빨강이고, 끄면 칠하지 않는다.
-Map<String, List<Object>> markFilters(StationPaints paints, {required bool showClosed}) {
-  final out = <String, List<Object>>{};
-  void place<K>(String base, String? Function(String code)? split, Map<K, MarkPaint> map, List<Object> Function(Set<K>) match, {bool station = false}) {
-    final live = {for (final id in markLayers(base)) id: <K>{}};
-    final shut = {for (final state in markStates) state: <K>{}};
-    final halves = {for (final code in splitCodes) code: <K>{}};
-    for (final MapEntry(key: key, value: paint) in map.entries) {
-      shut[paint.state]!.add(key);
-      if (paint.closedOnly) {
-        if (showClosed) live[markLayer(base, paint.state, 'closed')]!.add(key);
-      } else if (paint.split && split != null) {
-        halves[splitCode(paint)]!.add(key);
-      } else {
-        live[markLayer(base, paint.state, paint.jr != null ? 'jr' : 'other')]!.add(key);
-      }
-    }
-    for (final state in markStates) {
-      for (final tone in markTones) {
-        final id = markLayer(base, state, tone);
-        out[id] = _paintFilter(live[id]!, tone == 'closed' && showClosed ? shut[state]! : <K>{}, match, showClosed: showClosed, station: station);
-      }
-    }
-    if (split != null) {
-      for (final code in splitCodes) {
-        out[split(code)!] = _paintFilter(halves[code]!, <K>{}, match, showClosed: showClosed, station: station);
-      }
-    }
-  }
-
-  place<int>(stationMarkBase, stationSplitLayer, paints.groups, (values) => _matchInts('g', values), station: true);
-  place<String>(hubMarkBase, hubSplitLayer, paints.hubs, (values) => _matchStrings('sh', values));
-  place<String>(platformMarkBase, null, paints.platforms, (values) => _matchStrings('node', values));
-  return out;
 }
 
 /// 아무것도 칠하지 않은 탄 점 필터. 스타일의 처음 값이다
@@ -482,6 +246,21 @@ List<Map<String, Object>> _railLayers(String source, String suffix, AppTokens to
           'line-width': _width(_soloUnridden),
         },
       },
+      // 예정 점선. 그 밖(파랑) 위에 JR(녹색)이고 탄 선(폐선 포함)보다 아래다
+      for (final (id, color) in [(plannedOtherLayer, tokens.linePlanned), (plannedJrLayer, tokens.linePlannedJr)])
+        {
+          'id': '$id$suffix',
+          'type': 'line',
+          'source': source,
+          'source-layer': 'edge',
+          'filter': plannedFilter(const {}),
+          'layout': {'line-cap': 'round', 'line-join': 'round'},
+          'paint': {
+            'line-color': _hex(color),
+            'line-width': _width(plannedWidths),
+            'line-dasharray': plannedDash,
+          },
+        },
       {
         'id': '$riddenClosedLayer$suffix',
         'type': 'line',
@@ -1007,36 +786,9 @@ List<Map<String, Object>> _soloLabelLayers(AppTokens tokens) => [
       },
     ];
 
-/// 일반 지도(도로·건물)의 가림막 층. 내장 배경의 `outside`(일본 육지를 약 5km 넓힌 구멍 밖 온 세계)를 바다 색으로 칠해
-/// 온라인 배경의 외국·실효 지배 밖 섬(北方領土·竹島)의 도로와 건물을 덮는다 (DESIGN §7.2, tools/gen_base_outside.py)
-const outsideMaskLayer = 'japan-outside';
-
 /// 온라인 배경(OpenMapTiles `water`)의 바다 면을 긋기 시작하는 배율. 그 아래 바다 면은 일반화되어 魚釣島(4.3km²) 같은 작은 섬을 덮는다.
 /// 바탕(`land` 배경)이 이미 바다 색이라, 그 아래는 호수·강만 긋는 [inlandWaterLayer]가 대신한다 (DESIGN §7.2)
 const oceanMinZoom = 8.0;
-
-/// [oceanMinZoom] 아래에서 온라인 배경의 호수·강만 긋는 층
-const inlandWaterLayer = 'water-inland';
-
-/// 주변국 땅 층. 내장 배경의 `foreign`(일본 밖 땅: Natural Earth 10m와 실효 지배 밖 섬 北方領土·竹島)을 이름·국경선 없이 흐린 땅 색으로 칠한다.
-/// 플레인·일반 지도 모두 늘 보인다([standardMapLayers]에 넣지 않는다). 가림막 바로 위·도도부현 경계 바로 아래다.
-/// 일본 땅이 아니라 눌러도 아무것도 열리지 않는다: 지도 탭은 철도 층만 묻는다 (DESIGN §7.2, tools/gen_base_foreign.py)
-const foreignLandLayer = 'foreign-land';
-
-/// 일반 지도에서만 켜는 층. 스타일에는 늘 꺼진 채로 들어 있고 화면이 보임만 바꾼다. 스타일을 다시 싣지 않아 깜빡이지 않는다
-const standardMapLayers = [
-  'base-building',
-  'base-road-service',
-  'base-road-minor',
-  'base-road-tertiary',
-  'base-road-secondary',
-  'base-road-primary',
-  'base-road-trunk-casing',
-  'base-road-motorway-casing',
-  'base-road-trunk',
-  'base-road-motorway',
-  outsideMaskLayer,
-];
 
 /// 도로 굵기. 철도선(미승 [_unridden], 탑승 [_ridden])보다 옅은 종이색이라 굵어도 선로를 누르지 않는다.
 /// 처음 보이는 배율에서 가늘게 시작해 거리 배율(z17.5)에서 길 폭이 된다

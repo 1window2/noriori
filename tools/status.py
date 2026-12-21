@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 # docs/db-status.md를 빌드 결과에서 만든다. 수치는 손으로 고치지 않는다
-import sys,os,json,sqlite3,collections
+import sys,os,json,collections
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
 from rules import FLOOR,ovr,dhi
+from common import open_ro
 # 원천 대조 값(audit_ext, gen_report, n_totals)은 로컬에만 있다. 없으면 그 줄을 빼고 알린다
 # --check: 문서를 쓰지 않고 지금 문서가 빌드 결과와 같은지만 알린다(tools/all.sh 끝. 9회차 DB-19: 문서 수치가 판과 달라진 채 남았음)
 CHECK='--check' in sys.argv
@@ -11,8 +12,8 @@ _args=[a_ for a_ in sys.argv[1:] if a_!='--check']
 OUT=_args[0] if _args else os.path.join(ROOT,'docs','db-status.md')
 def opt(p):
     return json.load(open(p,encoding='utf-8')) if os.path.exists(p) else None
-m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
-n=sqlite3.connect(os.path.join(BUILD,'names.sqlite'))
+m=open_ro(os.path.join(BUILD,'master.sqlite'))
+n=open_ro(os.path.join(BUILD,'names.sqlite'))
 rep=json.load(open(os.path.join(BUILD,'report.json'),encoding='utf-8'))
 TABLES={r_[0] for r_ in m.execute("select name from sqlite_master where type='table'")}
 ver=json.load(open(os.path.join(BUILD,'verify.json'),encoding='utf-8'))

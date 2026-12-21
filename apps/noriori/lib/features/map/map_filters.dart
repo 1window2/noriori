@@ -1,0 +1,187 @@
+// 지도 층의 필터 식(MapLibre expression). 탄 구간·역·환승역·탄 점을 고르는 식을 만든다. map_style.dart가 다시 내보낸다.
+import 'package:noriori_core/noriori_core.dart' show MarkPaint, Network, StationPaints, riddenEdgeTones;
+
+import 'map_layer_ids.dart';
+
+List<Object> _matchInts(String key, Set<int> values) => [
+      'match',
+      ['to-string', ['get', key]],
+      [for (final value in values.toList()..sort()) '$value'],
+      true,
+      false,
+    ];
+
+/// 탄 구간만 고르는 필터. `match`의 값은 문자열로 준다. Android의 식 변환이 배열 첫 값을
+/// 연산자로 읽어 문자열로 바꾸므로, 숫자 배열은 형식이 섞여 조용히 무시된다.
+List<Object> riddenFilter(Set<int> edges, {required bool closed}) => [
+      'all',
+      ['==', ['get', 'closed'], if (closed) 1 else 0],
+      if (edges.isEmpty) ['==', ['get', 'n'], -1] else _matchInts('n', edges),
+    ];
+
+/// 그 단계에 드는 도도부현만 고른다.
+List<Object> heatFilter(Set<int> prefs) =>
+    prefs.isEmpty ? ['==', ['get', 'pref'], -1] : _matchInts('pref', prefs);
+
+/// 그해에 있던 것만 남긴다. 그해 안에 생기거나 없어진 것도 든다 (타임 슬라이더).
+List<Object> yearFilter(int year) => [
+      ['<=', ['coalesce', ['get', 'fy'], 0], year],
+      ['>=', ['coalesce', ['get', 'ty'], 9999], year],
+    ];
+
+/// 지금 승강장과 폐선 승강장이 섞인 환승역의 두 벌(타일 속성 `sc`, DESIGN §7.5). `a`는 모든 승강장의 무게중심에 선 통합 노드·연결선·간접 환승선(폐선을 켠 화면과 연도 보기),
+/// `o`는 지금 승강장만으로 다시 잰 것(폐선을 끈 화면)이다. 섞이지 않은 환승역은 `sc`가 없어 어느 화면에서나 보인다.
+/// 지금 승강장이 하나뿐인 환승역은 그 승강장 점과 탄 표시 점이 `a`라 폐선을 끄면 숨고, 그 자리의 `o` 통합 노드(`one` 1)가 일반 역 점 크기로 대신 선다
+List<Object> scFilter({required bool showClosed, int? year}) =>
+    ['!=', ['coalesce', ['get', 'sc'], ''], showClosed || year != null ? 'o' : 'a'];
+
+/// [hubs]를 주면(승차만) 그 환승역만 남기고 간접 환승선도 끈다. 빈 땅에 역이 떠 있으면 안 된다. [names]면 폐역 이름은 z13부터다 (DESIGN §7.2).
+/// [soloNodes]를 주면(노선 단독 보기) 그 노선의 노드가 든 환승역 점·승강장·연결선만 남기고, 간접 환승선(walk)은 끈다(walkLayer에서 [walk] 참).
+/// 단독 보기의 이름([names]와 [soloNodes]를 함께 주면, [hubSoloNameLayer])은 폐역 이름의 z13 문턱 없이 [soloStationLabelMinZoom]부터다.
+/// 단독 보기에서 다른 노선의 환승역 점과 주황 도보 연결이 남던 것 (赤羽線 지도의 王子·板橋 근처, 5회차 2026-11-26)
+List<Object> transferFilter({required bool showClosed, int? year, Set<String>? soloNodes, Set<String>? hubs, bool walk = false, bool names = false}) => [
+      'all',
+      scFilter(showClosed: showClosed, year: year),
+      if (!showClosed) ['==', ['get', 'closed'], 0],
+      if (year != null) ...yearFilter(year),
+      if (names && soloNodes == null) _closedNameZoom,
+      if (hubs != null)
+        if (walk || hubs.isEmpty)
+          ['==', ['get', 'closed'], -1]
+        else
+          ['match', ['get', 'sh'], hubs.toList()..sort(), true, false],
+      if (soloNodes != null)
+        if (walk || soloNodes.isEmpty)
+          ['==', ['get', 'closed'], -1]
+        else
+          [
+            'any',
+            for (final n in soloNodes) ['in', ',$n,', ['concat', ',', ['coalesce', ['get', 'nodes'], ''], ',']],
+          ],
+    ];
+
+/// 「곧 탈 구간」 점선의 필터. 폐선 여부(`closed`)를 묻지 않는다: 예정 구간은 그날 다니는 선로다.
+List<Object> plannedFilter(Set<int> edges) => edges.isEmpty ? ['==', ['get', 'n'], -1] : _matchInts('n', edges);
+
+/// 지도에 그릴 예정 구간과 그 갈래 (DESIGN §5.5).
+///
+/// 탄 구간이 늘 이긴다: 예정 구간에서 탄 구간을 뺀다(`rail`·`rail-osm` 두 파일을 가로질러도 같은 정수 키다).
+/// 갈래는 예정 기록의 노선으로 가리고, 오늘 폐선으로 가려진 것은 JR 외(파랑)로 둔다.
+/// 해 보기·「승차만 보기」에서는 그리지 않고, 단독 보기에서는 그 노선의 구간만 남긴다.
+({Set<int> jr, Set<int> other}) plannedPaint(
+  Network network, {
+  required Set<int> planned,
+  required Set<int> ridden,
+  required Map<int, Set<String>> plannedLines,
+  required String today,
+  Set<int>? soloEdges,
+  bool hidden = false,
+}) {
+  if (hidden || planned.isEmpty) return (jr: const {}, other: const {});
+  var only = planned.difference(ridden);
+  if (soloEdges != null) only = only.intersection(soloEdges);
+  if (only.isEmpty) return (jr: const {}, other: const {});
+  final tones = riddenEdgeTones(network, only, day: today, riddenLines: plannedLines);
+  return (jr: tones.jr, other: {...tones.other, ...tones.closed});
+}
+
+/// 안 탄 선까지 그리는 층의 필터. [only]를 주면 그 구간만 남긴다 (노선 단독 보기).
+List<Object> railFilter({required bool closed, Set<int>? only, int? year}) => [
+      'all',
+      ['==', ['get', 'closed'], if (closed) 1 else 0],
+      if (year != null) ...yearFilter(year),
+      if (only != null)
+        if (only.isEmpty) ['==', ['get', 'n'], -1] else _matchInts('n', only),
+    ];
+
+/// 역 점. [ridden]을 주면 그 역 묶음만 남긴다. 승차만 볼 때 빈 땅에 역이 떠 있으면 안 된다.
+List<Object> stationFilter({required bool closed, Set<int>? ridden, int? year}) => [
+      'all',
+      // 환승역 배치에 들어간 역은 통합 노드·승강장 노드가 대신 그린다 (§7.5)
+      ['!', ['has', 'sh']],
+      ['==', ['get', 'closed'], if (closed) 1 else 0],
+      if (year != null) ...yearFilter(year),
+      if (ridden != null)
+        if (ridden.isEmpty) ['==', ['get', 'g'], -1] else _matchInts('g', ridden),
+    ];
+
+/// 위치 미확인 표식. 비면 아무것도 고르지 않는다.
+List<Object> markerFilter(Set<int> ids) =>
+    ids.isEmpty ? ['==', ['get', 'm'], -1] : _matchInts('m', ids);
+
+/// 폐역 이름은 z13부터다 (DESIGN §7.2). 환승역 이름도 같다.
+const _closedNameZoom = ['any', ['!=', ['get', 'closed'], 1], ['>=', ['zoom'], 13]];
+
+/// 역 이름. 폐선을 끄면 폐역 이름도 함께 지운다.
+/// [solo]면(노선 단독 보기의 [stationSoloNameLayer]) 일반역 z12·폐역 z13 문턱 없이 층의 [soloStationLabelMinZoom]부터 단다 (10-2회차 A2)
+List<Object> stationNameFilter({required bool showClosed, Set<int>? ridden, int? year, bool solo = false}) => [
+      'all',
+      ['!', ['has', 'sh']],
+      if (year != null) ...yearFilter(year),
+      if (!solo) _closedNameZoom,
+      if (!solo) ['any', ['==', ['get', 'closed'], 1], ['==', ['get', 'hub'], 1], ['>=', ['zoom'], 12]],
+      if (!showClosed) ['==', ['get', 'closed'], 0],
+      if (ridden != null)
+        if (ridden.isEmpty) ['==', ['get', 'g'], -1] else _matchInts('g', ridden),
+    ];
+
+/// 아무것도 고르지 않는 필터. 단독 보기 전용 층을 단독 보기 밖에서 비운다
+const noneFilter = ['==', ['get', 'closed'], -1];
+
+/// 열쇠 [key]의 값이 [values]에 드는 점. 문자열 열쇠다.
+List<Object> _matchStrings(String key, Set<String> values) => ['match', ['get', key], values.toList()..sort(), true, false];
+
+/// 탄 점 층 하나의 필터. [live]는 지금 역(`closed` 0) 가운데, [closed]는 폐역(`closed` 1) 가운데 칠할 열쇠다.
+/// 둘 다 비면 아무것도 고르지 않는다. 일반 역 층은 환승역 배치에 든 역(`sh`)을 뺀다 (§7.5).
+/// 폐선 섞인 환승역의 두 벌(`sc`)은 그 화면의 한 벌만 칠한다. 두 자리에 겹쳐 칠하지 않는다 ([scFilter])
+List<Object> _paintFilter<K>(Set<K> live, Set<K> closed, List<Object> Function(Set<K>) match, {required bool showClosed, bool station = false}) {
+  final parts = [
+    if (live.isNotEmpty) ['all', ['==', ['get', 'closed'], 0], match(live)],
+    if (closed.isNotEmpty) ['all', ['==', ['get', 'closed'], 1], match(closed)],
+  ];
+  return [
+    'all',
+    if (station) ['!', ['has', 'sh']] else scFilter(showClosed: showClosed),
+    if (parts.isEmpty) ['==', ['get', 'closed'], -1] else if (parts.length == 1) parts.single else ['any', ...parts],
+  ];
+}
+
+/// 탄 점 층마다의 필터. 열쇠는 꼬리(`-osm`) 없는 층 이름이다 (DESIGN §5.3·§7.2).
+///
+/// - 점 자체가 폐역이면 갈래와 상관없이 폐선 층(빨강)이다. 폐선을 끄면 그리지 않는다.
+/// - 지금 역은 칠의 갈래대로 JR(녹색)·그 밖(파랑) 원, 둘 다면 반반 표식이다. 승강장 노드는 반반이 없다.
+/// - 지금 역인데 폐선만 탔으면 폐선을 켰을 때만 빨강이고, 끄면 칠하지 않는다.
+Map<String, List<Object>> markFilters(StationPaints paints, {required bool showClosed}) {
+  final out = <String, List<Object>>{};
+  void place<K>(String base, String? Function(String code)? split, Map<K, MarkPaint> map, List<Object> Function(Set<K>) match, {bool station = false}) {
+    final live = {for (final id in markLayers(base)) id: <K>{}};
+    final shut = {for (final state in markStates) state: <K>{}};
+    final halves = {for (final code in splitCodes) code: <K>{}};
+    for (final MapEntry(key: key, value: paint) in map.entries) {
+      shut[paint.state]!.add(key);
+      if (paint.closedOnly) {
+        if (showClosed) live[markLayer(base, paint.state, 'closed')]!.add(key);
+      } else if (paint.split && split != null) {
+        halves[splitCode(paint)]!.add(key);
+      } else {
+        live[markLayer(base, paint.state, paint.jr != null ? 'jr' : 'other')]!.add(key);
+      }
+    }
+    for (final state in markStates) {
+      for (final tone in markTones) {
+        final id = markLayer(base, state, tone);
+        out[id] = _paintFilter(live[id]!, tone == 'closed' && showClosed ? shut[state]! : <K>{}, match, showClosed: showClosed, station: station);
+      }
+    }
+    if (split != null) {
+      for (final code in splitCodes) {
+        out[split(code)!] = _paintFilter(halves[code]!, <K>{}, match, showClosed: showClosed, station: station);
+      }
+    }
+  }
+
+  place<int>(stationMarkBase, stationSplitLayer, paints.groups, (values) => _matchInts('g', values), station: true);
+  place<String>(hubMarkBase, hubSplitLayer, paints.hubs, (values) => _matchStrings('sh', values));
+  place<String>(platformMarkBase, null, paints.platforms, (values) => _matchStrings('node', values));
+  return out;
+}

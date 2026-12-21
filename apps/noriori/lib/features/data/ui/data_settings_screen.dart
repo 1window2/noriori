@@ -32,10 +32,17 @@ class DataSettingsScreen extends ConsumerWidget {
   Future<void> _export(BuildContext context, WidgetRef ref, ExportKind kind) async {
     final messenger = ScaffoldMessenger.of(context);
     final t = context.t.data;
+    final plannedText = context.t.planned;
     try {
       await ref.read(exportBusyProvider.notifier).run(kind, () async {
         final done = await ref.read(exportCommandsProvider).export(kind);
-        if (done.fellBack) showNotice(messenger, t.exportedUtf8(name: done.name));
+        final planned = done.plannedSkipped > 0 ? plannedText.exportSkipped(n: done.plannedSkipped) : null;
+        if (done.fellBack) {
+          showNotice(messenger, [t.exportedUtf8(name: done.name), ?planned].join(' · '));
+        } else if (planned != null) {
+          // 노리츠부시는 들어온 행을 모두 탄 기록으로 센다. 호환판에서 뺀 예정 기록의 수를 알린다 (DESIGN §10.3)
+          showNotice(messenger, planned);
+        }
       });
     } on Object catch (error) {
       logFailure('내보내기 실패', error);

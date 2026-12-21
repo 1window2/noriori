@@ -16,19 +16,23 @@ import '../../../app/widgets/summary_actions.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
+import '../controller/record_session_controller.dart' show DraftFailed, DraftReady, DraftUnridable;
 import '../controller/service_session_controller.dart';
 import 'complete_card.dart';
 import 'line_stem.dart';
-import 'ride_ticket.dart';
 import 'session_date.dart';
 import 'session_lines.dart' show SideColumn, StationAside, askLap, sideColumnOf, spokenKm;
 import 'session_save_bar.dart' show LapCounter;
 
 /// 운행 계통 입력. 한 줄 노선도에서 고르고 공식 노선별 분해를 보여 준 뒤 저장한다 (DESIGN §8).
+///
+/// [edit]를 주면 기록 수정의 「계통으로 다시 고르기」다. 부른 쪽이 `serviceSessionProvider`를 제 ProviderScope로 덮어 연다.
+/// 저장된 구간을 미리 고르고, 단추는 「적용」이며 고른 구간([DraftReady], 운행 계통 유지)을 돌려주며 닫는다.
 class ServiceSessionScreen extends ConsumerStatefulWidget {
-  const ServiceSessionScreen({super.key, required this.serviceId});
+  const ServiceSessionScreen({super.key, required this.serviceId, this.edit});
 
   final String serviceId;
+  final ServiceEditSeed? edit;
 
   @override
   ConsumerState<ServiceSessionScreen> createState() => _ServiceSessionScreenState();
@@ -47,7 +51,11 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
     super.initState();
     Future.microtask(() async {
       // 이 판에 없는 운행 계통이면(낡은 링크) 빈 화면에 머물지 않고 돌아간다
-      final found = await ref.read(serviceSessionProvider.notifier).open(widget.serviceId);
+      final controller = ref.read(serviceSessionProvider.notifier);
+      final found = await switch (widget.edit) {
+        final seed? => controller.openForEdit(widget.serviceId, seed),
+        null => controller.open(widget.serviceId),
+      };
       if (!found && mounted) context.pop();
     });
   }
@@ -55,7 +63,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
   Future<void> _editDate(String? current) async {
     final result = await showDialog<DateAnswer>(
       context: context,
-      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider)),
+      builder: (context) => SessionDateDialog(current: current, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider), allowFuture: true),
     );
     if (result == null) return;
     // 고른 구간을 그날 탈 수 없으면 날짜를 바꾸지 않고 경고한다 (DESIGN §8.0.1 탑승일)
@@ -95,15 +103,24 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
       showNotice(messenger, t.failed);
       return;
     }
-    final saved = outcome;
-    if (saved.ticket.completed && mounted) await showCompleteCard(context, saved.ticket);
+    await showSavedRide(context, messenger, outcome.ticket, outcome.change, commands);
     if (!mounted) return;
-    showRideTicket(
-      context,
-      saved.ticket,
-      onUndo: () => commands.undo(saved.change),
-    );
     router.pop();
+  }
+
+  /// 기록 수정의 「적용」. 저장하지 않고 고른 구간을 돌려주며 닫는다.
+  Future<void> _commit() async {
+    final outcome = await ref.read(serviceSessionProvider.notifier).draft();
+    if (!mounted) return;
+    switch (outcome) {
+      case DraftReady():
+        Navigator.of(context).pop(outcome);
+      case DraftUnridable():
+        await showUnridable(context, context.t.session.unridableSave);
+      case DraftFailed():
+        showNotice(noticeMessenger, context.t.session.noPath);
+      default:
+    }
   }
 
   @override
@@ -118,13 +135,23 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
     final today = ref.watch(todayProvider);
     // 기준일보다 이른 날짜는 입력해도 날짜 모름이다 (DESIGN §4.6)
     final known = raw != null && ref.watch(networkProvider).rideDate(DateSpan.parse(raw)) != null;
-    final dateChip = !known ? session.dateUnknown : (raw == today ? session.today : dateText(context.t, raw));
+    final planned = isPlannedInput(raw, today);
+    final dateChip = !known
+        ? session.dateUnknown
+        : raw == today
+            ? session.today
+            // 앞날은 「예정 · 2027.5.1」이다 (DESIGN §5.5)
+            : planned
+                ? '${context.t.planned.badge} · ${dateText(context.t, raw)}'
+                : dateText(context.t, raw);
     final ways = state.ways;
     final summary = state.summary;
     final stops = state.stops;
-    final marks = ref.watch(stationMarksProvider);
     final network = ref.watch(networkProvider);
-    final ridden = ref.watch(riddenEdgesProvider).value ?? const <int>{};
+    // 기록 수정이면 고치는 기록은 이미 탄 칸·탄 역으로 칠하지 않는다
+    final editing = widget.edit?.editingRideId;
+    final marks = editing == null ? ref.watch(stationMarksProvider) : ref.watch(stationMarksExcludingProvider(editing));
+    final ridden = (editing == null ? ref.watch(riddenEdgesProvider) : ref.watch(riddenEdgesExcludingProvider(editing))).value ?? const <int>{};
     // 이미 탄 칸: 그 칸이 지나는 구간을 모두 탔다. 줄기 칸의 칠하기는 역 선택기와 같은 차례다 (DESIGN §8.0.1)
     bool riddenGap(int gap) {
       final edges = gap < state.gapEdges.length ? state.gapEdges[gap] : const <int>{};
@@ -236,6 +263,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
                         style: text.bodySmall,
                       ),
                     SummaryActions(
+                      actionSpacing: 4,
                       summary: Text(
                             switch ((state.from, state.to, state.meters)) {
                               (null, _, _) => session.pickFrom,
@@ -254,10 +282,12 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
                           ),
                       actions: [
                         if (state.from != null)
-                          TextButton(onPressed: controller.clear, child: Text(session.cancel)),
+                          TextButton(style: SummaryActions.compactText, onPressed: controller.clear, child: Text(session.cancel)),
                         FilledButton(
-                          onPressed: state.legs == null || writing ? null : () => guarded(_save, failed: t.failed),
-                          child: Text(t.save),
+                          onPressed: state.legs == null || writing
+                              ? null
+                              : () => guarded(widget.edit == null ? _save : _commit, failed: t.failed),
+                          child: Text(widget.edit != null ? context.t.editRide.apply : planned ? context.t.planned.save : t.save),
                         ),
                       ],
                     ),

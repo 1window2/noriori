@@ -14,19 +14,91 @@ final rideProvider = FutureProvider.autoDispose.family<Ride?, String>(
   (ref, id) => ref.watch(sessionProvider).records.ride(RideId(id)),
 );
 
-/// 기록 경로 위의 표시 역과 이름. `여기서 갈아탐`을 고른다.
-final rideStopsProvider = FutureProvider.autoDispose.family<Map<String, String>, String>((ref, id) async {
-  final ride = await ref.watch(rideProvider(id).future);
-  if (ride == null) return const {};
+/// 기록 수정 화면의 고치는 중인 구간과 탑승일. 값으로 같아야 한다: 화면이 그릴 때마다 새 기록을 만들어도 같은 열쇠다.
+typedef DraftStopsKey = (String? dateInput, String legsKey);
+
+/// 구간 하나를 열쇠 글로 적는 칸 구분. ID에 나오지 않는 글자다.
+const _field = '\u0001';
+const _leg = '\u0002';
+
+/// [legs]의 열쇠 글. 계통·두 끝·방향·경로 답을 적는다. 이름은 넣지 않는다(펼치기에 들지 않는다).
+String draftLegsKey(List<RideLeg> legs) => [
+      for (final leg in legs)
+        [
+          leg.lineId.value,
+          leg.routeId.value,
+          leg.fromNode.value,
+          leg.toNode.value,
+          leg.direction ?? '',
+          leg.resolveAsOf ?? '',
+          leg.resolveUnknown ? '1' : '',
+        ].join(_field),
+    ].join(_leg);
+
+List<RideLeg> _legsOf(String key) => [
+      if (key.isNotEmpty)
+        for (final (seq, raw) in key.split(_leg).indexed)
+          switch (raw.split(_field)) {
+            [final line, final route, final from, final to, final direction, final asOf, final unknown] => RideLeg(
+                seq: seq,
+                lineId: LineId(line),
+                routeId: RouteId(route),
+                fromNode: NodeId(from),
+                toNode: NodeId(to),
+                direction: direction.isEmpty ? null : direction,
+                resolveAsOf: asOf.isEmpty ? null : asOf,
+                resolveUnknown: unknown.isNotEmpty,
+                lineLabel: '',
+                fromLabel: '',
+                toLabel: '',
+              ),
+            _ => throw FormatException('구간 열쇠', raw),
+          },
+    ];
+
+/// 고치는 중인 구간 위의 표시 역과 그날 이름. `여기서 갈아탐`을 고른다. 구간이나 탑승일을 바꾸면 다시 구한다.
+final draftStopsProvider = FutureProvider.autoDispose.family<Map<String, String>, DraftStopsKey>((ref, key) async {
+  final (dateInput, legsKey) = key;
   final network = ref.watch(networkProvider);
+  final draft = Ride.draft(legs: _legsOf(legsKey), dateInput: dateInput);
   final nodes = [
-    for (final expansion in RideInterpreter(network).expansions(ride))
+    for (final expansion in RideInterpreter(network).expansions(draft))
       for (final node in expansion.nodes)
         if (network.isShown(node)) node,
   ];
   if (nodes.length < 3) return const {};
   final inside = nodes.sublist(1, nodes.length - 1);
-  return ref.watch(packReaderProvider).nodeNames(inside);
+  final day = network.rideDayOf(dateInput);
+  return ref.watch(packReaderProvider).nodeNames(inside, date: day);
+});
+
+/// 고치는 중인 기록의 한 끝: 그 끝 구간의 노선·계통과 역.
+typedef DraftEnd = ({String lineId, String routeId, String node});
+
+/// 고치는 중인 기록의 두 끝(첫 구간의 출발, 끝 구간의 도착). 글만 담아 같은 값이면 같은 열쇠다.
+typedef DraftEndsKey = ({String? dateInput, DraftEnd from, DraftEnd to});
+
+/// [first]의 출발과 [last]의 도착을 열쇠로 적는다.
+DraftEndsKey draftEndsKey(String? dateInput, RideLeg first, RideLeg last) => (
+      dateInput: dateInput,
+      from: (lineId: first.lineId.value, routeId: first.routeId.value, node: first.fromNode.value),
+      to: (lineId: last.lineId.value, routeId: last.routeId.value, node: last.toNode.value),
+    );
+
+/// 고치는 중인 기록의 두 끝 역의 지금 언어·그날 이름. 기록 수정의 구간 카드가 쓴다.
+/// 저장된 이름표(`fromLabel`·`toLabel`)는 적을 때의 언어라, 언어를 바꾸면 카드만 옛 언어로 남았다(v1.0.4 시뮬레이터 시험 2026-12-21).
+/// 이름이 없는 역(판이 ID를 그대로 돌려준 것)은 null이라 저장된 이름표를 쓰게 둔다.
+final draftEndNamesProvider = FutureProvider.autoDispose.family<({String? from, String? to}), DraftEndsKey>((ref, key) async {
+  final network = ref.watch(networkProvider);
+  final day = network.rideDayOf(key.dateInput);
+  final reader = ref.watch(packReaderProvider);
+  Future<String?> name(DraftEnd end) async {
+    final picked = (await reader.nodeNames([end.node], lineId: end.lineId, routeId: end.routeId, date: day))[end.node];
+    return picked == null || picked == end.node ? null : picked;
+  }
+
+  final (from, to) = await (name(key.from), name(key.to)).wait;
+  return (from: from, to: to);
 });
 
 /// 위치 미확인 표식의 양 끝 역 이름과 그 구간을 지난 기록 수 (DESIGN §7.3).
@@ -41,6 +113,24 @@ final markerFactsProvider = FutureProvider.autoDispose.family<(Map<String, Strin
 final stationNameProvider = Provider<Future<String?> Function(String node)>(
   (ref) => (node) async => (await ref.read(packReaderProvider).nodeNames([node]))[node],
 );
+
+/// 운행 계통의 지금 언어 이름. 기록 수정 화면의 구간 카드가 쓴다.
+final serviceNameProvider = FutureProvider.autoDispose.family<String?, String>(
+  (ref, id) async => (await ref.watch(packReaderProvider).serviceNames([id]))[id],
+);
+
+/// 여러 역의 [date] 기준 이름을 읽는 길. 화면은 저장소 객체를 직접 부르지 않는다 (ARCHITECTURE §2.2).
+final nodeNamesOnProvider = Provider<Future<Map<String, String>> Function(Iterable<String> nodes, {String? date})>(
+  (ref) => (nodes, {date}) => ref.read(packReaderProvider).nodeNames(nodes, date: date),
+);
+
+/// 기록이 지나는 역의 탑승일 이름. 나누기 화면의 줄과 조각의 이름표가 쓴다.
+final rideNodeNamesProvider = FutureProvider.autoDispose.family<Map<String, String>, Ride>((ref, ride) {
+  final network = ref.watch(networkProvider);
+  final day = network.rideDayOf(ride.dateInput);
+  final nodes = {for (final expansion in RideInterpreter(network).expansions(ride)) ...expansion.nodes};
+  return ref.watch(packReaderProvider).nodeNames(nodes, date: day);
+});
 
 final recordCommandsProvider = Provider<RecordCommands>(
   (ref) => RecordCommands(ref.watch(sessionProvider).records, ref.watch(nowProvider)),
@@ -99,6 +189,18 @@ final class RecordCommands {
       ),
     );
   }
+
+  /// 이 기기에서 새 방문을 남긴다. 방문 ID는 [deviceId]를 받은 뒤의 지금 시각으로 만든다. 지도 시트와 노선 상세가 쓴다.
+  Future<Change> addVisitNow({required String node, required String label, required Future<String> deviceId}) async =>
+      addVisit(node: node, label: label, deviceId: await deviceId, id: newUuid(_now()));
+
+  /// [editVisits]와 같고 방문 ID는 [deviceId]를 받은 뒤의 지금 시각으로 만든다. 환승역 토글이 쓴다.
+  Future<Change?> editVisitsNow({
+    required Iterable<VisitId> remove,
+    ({String node, String label, RailTone? tone})? add,
+    required Future<String> deviceId,
+  }) async =>
+      editVisits(remove: remove, add: add, deviceId: await deviceId, id: newUuid(_now()));
 
   /// 방문 여러 건을 지우고 하나를 남기는 편집을 한 변경으로 저장한다. 환승역 토글이 쓴다.
   /// 되돌리기 한 번으로 지운 방문이 돌아오고 남긴 방문은 삭제 표시가 된다. 바꿀 것이 없으면 null이다.
@@ -161,6 +263,10 @@ final class RecordCommands {
   /// 고친 기록을 저장한다. 재해석은 저장과 같은 함수다.
   Future<Change> save(Ride before, Ride after) =>
       _records.apply(Change(before: [before], after: [after]));
+
+  /// 기록 나누기. 원래 기록과 조각을 한 변경으로 쓴다. 되돌리기 한 번이면 나누기 전 기록 하나로 돌아온다 (DESIGN §8.2).
+  Future<Change> split(Ride before, List<Ride> pieces) =>
+      _records.apply(Change(before: [before], after: pieces));
 
   /// 되돌리기는 새 변경이다. 그 사이 나간 백업을 이긴다.
   Future<void> undo(Change change) => _records.apply(change.undo(now: _now()));

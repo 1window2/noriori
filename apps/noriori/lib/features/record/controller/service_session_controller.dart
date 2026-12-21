@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
-import 'record_session_controller.dart' show RideTicketData;
+import 'record_session_controller.dart' show DraftBusy, DraftFailed, DraftOutcome, DraftReady, DraftUnridable, RideTicketData;
 
 /// 운행 계통 입력의 상태. 한 줄 노선도에서 두 역을 고른다 (DESIGN §8).
 final class ServiceSessionState {
@@ -113,6 +113,17 @@ final class ServiceSessionState {
   bool passes(String node) => path.any((stop) => stop.node == node);
 }
 
+/// 기록 수정이 운행 계통 입력을 여는 값. 저장된 구간과 기록 수정 화면의 탑승일이다 (ARCHITECTURE §2.3 `/record/:rideId`).
+final class ServiceEditSeed {
+  const ServiceEditSeed({required this.legs, required this.dateInput, this.editingRideId});
+
+  final List<RideLeg> legs;
+  final String? dateInput;
+
+  /// 고치는 기록. 이미 탄 칸을 칠할 때 이 기록은 뺀다.
+  final RideId? editingRideId;
+}
+
 sealed class ServiceOutcome {
   const ServiceOutcome();
 }
@@ -177,6 +188,122 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     );
     _applyDate();
     return true;
+  }
+
+  /// 기록 수정으로 연다. 탑승일은 기록 수정 화면의 값 그대로이고, 저장된 구간이 되도록 두 역·고리 방향·바퀴 수를 다시 고른다.
+  /// 이 판에 없는 운행 계통이면 거짓이다. 그날 판으로 저장된 구간을 다시 만들 수 없으면 고르지 않고 연다(처음부터 고른다).
+  Future<bool> openForEdit(String serviceId, ServiceEditSeed seed) async {
+    final service = _network.data.services.where((s) => s.id == serviceId).firstOrNull;
+    if (service == null) return false;
+    final run = ++_opens;
+    final reader = ref.read(packReaderProvider);
+    final title = (await reader.serviceNames([serviceId]))[serviceId] ?? serviceId;
+    if (!ref.mounted || run != _opens) return true;
+    final raw = seed.dateInput;
+    final day = raw == null ? null : _network.rideDate(DateSpan.parse(raw));
+    final (names, aside) = await (_namesOn(service, day), _asideOn(service, day)).wait;
+    if (!ref.mounted || run != _opens) return true;
+    state = ServiceSessionState(
+      service: service,
+      title: title,
+      dateInput: raw,
+      names: names,
+      japanese: aside.japanese,
+      readings: aside.readings,
+    );
+    _applyDate();
+    _restore(seed.legs);
+    return true;
+  }
+
+  /// 저장된 구간을 다시 만드는 두 역을 찾아 고른다. 끝 역은 다음 부분이 시작하는 같은 역의 다른 노드([ServiceStop.onward])일 수 있고,
+  /// 고리는 두 방향과 바퀴 수를 맞춰 본다. 방향까지 같은 것이 먼저이고, 없으면 계통·두 끝만 같은 것이다.
+  void _restore(List<RideLeg> stored) {
+    if (stored.isEmpty || state.stops.isEmpty) return;
+    bool at(ServiceStop stop, NodeId node) => stop.node == node.value || stop.onward == node.value;
+    final froms = [for (final stop in state.stops) if (at(stop, stored.first.fromNode)) stop];
+    final tos = [for (final stop in state.stops) if (at(stop, stored.last.toNode)) stop];
+    final closed = state.service!.closed;
+    for (final strict in const [true, false]) {
+      String key(RideLeg leg) => '${leg.routeId.value}|${leg.fromNode.value}|${leg.toNode.value}|${strict ? leg.direction : ''}';
+      final want = [for (final leg in stored) key(leg)];
+      for (final from in froms) {
+        for (final to in tos) {
+          final lap = from.node == to.node;
+          if (lap && !closed) continue;
+          for (final up in closed ? const [true, false] : const [true]) {
+            final once = _legs(from, lap ? from : to, up);
+            if (once == null || once.isEmpty || want.length % once.length != 0) continue;
+            final laps = want.length ~/ once.length;
+            if (laps > 1 && !lap) continue;
+            final got = [for (final leg in once) key(leg)];
+            var same = true;
+            for (var i = 0; i < want.length && same; i++) {
+              same = want[i] == got[i % got.length];
+            }
+            if (!same) continue;
+            _pick(from, lap ? from : to, closed ? up : null, clampLaps(laps));
+            return;
+          }
+        }
+      }
+    }
+    _restoreByEdges(stored);
+  }
+
+  /// 계통·두 끝으로 맞지 않으면(판이 바뀌어 구간의 계통·노드가 달라진 기록) 지나는 구간 집합으로 맞춘다.
+  /// 두 끝은 같은 역 묶음이면 되고, 펼친 구간 집합이 같아야 한다. 맞는 후보가 둘 이상이면 고르지 않는다(처음부터 고른다)
+  void _restoreByEdges(List<RideLeg> stored) {
+    final interpreter = RideInterpreter(_network);
+    Set<int> edgesOf(List<RideLeg> legs) => {
+          for (final hit in interpreter.ride(Ride.draft(legs: legs, dateInput: state.dateInput)).edges) hit.edge,
+        };
+    final want = edgesOf(stored);
+    if (want.isEmpty) return;
+    final groups = _network.data.nodeGroups;
+    String group(String node) => groups[node] ?? node;
+    bool near(ServiceStop stop, NodeId node) =>
+        group(stop.node) == group(node.value) || (stop.onward != null && group(stop.onward!) == group(node.value));
+    final froms = [for (final stop in state.stops) if (near(stop, stored.first.fromNode)) stop];
+    final tos = [for (final stop in state.stops) if (near(stop, stored.last.toNode)) stop];
+    final closed = state.service!.closed;
+    final found = <({ServiceStop from, ServiceStop to, bool? up, int laps})>[];
+    for (final from in froms) {
+      for (final to in tos) {
+        final lap = from.node == to.node;
+        if (lap && !closed) continue;
+        for (final up in closed ? const [true, false] : const [true]) {
+          final once = _legs(from, lap ? from : to, up);
+          if (once == null || once.isEmpty) continue;
+          final got = edgesOf(once);
+          if (got.length != want.length || !got.containsAll(want)) continue;
+          final laps = lap && stored.length % once.length == 0 ? stored.length ~/ once.length : 1;
+          found.add((from: from, to: lap ? from : to, up: closed ? up : null, laps: clampLaps(laps)));
+        }
+      }
+    }
+    if (found.length != 1) return;
+    final only = found.single;
+    _pick(only.from, only.to, only.up, only.laps);
+  }
+
+  /// 기록 수정의 「적용」. 저장하지 않고 고른 구간을 돌려준다. 운행 계통은 그대로 둔다([DraftReady.preserveService]).
+  Future<DraftOutcome> draft() async {
+    // 날짜를 막 바꿨으면 그날 이름으로 이름표를 다시 구울 때까지 기다린다
+    await renamed;
+    if (!ref.mounted) return const DraftBusy();
+    final legs = state.legs;
+    if (legs == null || legs.isEmpty) return const DraftFailed(null);
+    if (_unridable()) return const DraftUnridable();
+    return DraftReady(
+      legs: legs,
+      fromAlighted: true,
+      toAlighted: true,
+      dateInput: state.dateInput,
+      meters: state.meters ?? 0,
+      kmEstimated: kmEstimated,
+      preserveService: true,
+    );
   }
 
   /// 그날의 역 이름. 날짜를 바꾸면 판이 바뀔 수 있어 모든 판의 역을 함께 읽는다
@@ -290,7 +417,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
   Set<int>? _reachableFrom(ServiceStop from) {
     final network = _network;
     final routes = {for (final stop in state.all) if (stop.route.isNotEmpty) stop.route};
-    final directional = routes.any((route) => network.hasOneWay(route) || network.data.stopDirections.any((row) => row.routeId == route));
+    final directional = routes.any(network.isDirectional);
     if (!directional) return null;
     final resolver = RouteResolver(network);
     final date = _date;
@@ -544,7 +671,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     final ride = _splitter.ride(
       service,
       legs,
-      id: RideId(uuidV7(millis: now, randomBytes: secureRandomBytes())),
+      id: RideId(newUuid(now)),
       dateInput: dateInput,
       datasetVersion: session.pack.edition,
       deviceId: await ref.read(deviceIdProvider.future),
@@ -567,6 +694,8 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       carryover: ref.read(carryoverProvider),
     );
     final change = await session.records.apply(Change(before: const [], after: [ride]));
+    // 예정 기록은 완주율이 오르지 않는다 (DESIGN §5.5)
+    final daysLeft = plannedDaysLeft(dateInput, ref.read(todayProvider));
     return ServiceSaved(
       change,
       ticket: RideTicketData(
@@ -576,10 +705,11 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         dateInput: demoted ? null : dateInput,
         meters: meters,
         kmEstimated: estimated,
-        before: preview.before,
-        after: preview.after,
+        before: daysLeft == null ? preview.before : null,
+        after: daysLeft == null ? preview.after : null,
         newMeters: preview.newMeters,
-        allTime: preview.allTime,
+        allTime: daysLeft == null && preview.allTime,
+        daysLeft: daysLeft,
       ),
     );
   }

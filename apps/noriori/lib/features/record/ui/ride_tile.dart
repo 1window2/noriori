@@ -7,6 +7,7 @@ import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
+import 'session_date.dart' show plannedLabel;
 
 /// 기록 목록과 여정 화면의 한 줄 (DESIGN §8.2 안 B).
 ///
@@ -56,10 +57,12 @@ class RideTile extends ConsumerWidget {
     final raw = ride.shownDate;
     // 끝 역 점은 그 끝 노선의 갈래 색이다. JR 초록·JR 외 파랑, 노선을 모르면 탄 선의 기본 파랑 (DESIGN §8.0)
     final day = raw == null ? null : DateSpan.parse(raw);
+    // 예정 기록(「곧 탈 구간」)은 「예정 · D-n」을 앞에 달고 끝 역 점은 점선 색의 빈 점이다 (DESIGN §5.5)
+    final planned = plannedLabel(context, ride.dateInput, ref.watch(todayProvider));
     Color? toneColor(String? lineId) => switch (lineEndTone(network, lineId, date: day)) {
-          RailTone.jr => tokens.lineRiddenJr,
-          RailTone.other => tokens.lineRiddenOther,
-          null => null,
+          RailTone.jr => planned != null ? tokens.linePlannedJr : tokens.lineRiddenJr,
+          RailTone.other => planned != null ? tokens.linePlanned : tokens.lineRiddenOther,
+          null => planned != null ? tokens.linePlanned : null,
         };
     final fromColor = toneColor(ride.lineId);
     final toColor = toneColor(ride.toLineId ?? ride.lineId);
@@ -95,21 +98,21 @@ class RideTile extends ConsumerWidget {
               children: [
                 // 점은 뜻으로 읽는다(「신주쿠 승차, 도쿄 하차」). 검은 원으로 읽히지 않게 그림은 읽기에서 뺀다
                 Semantics(
-                  label: '$from, $to',
+                  label: [?planned, from, to].join(', '),
                   child: ExcludeSemantics(
                     child: Text.rich(
                       TextSpan(
                         children: [
                           WidgetSpan(
                             alignment: PlaceholderAlignment.middle,
-                            child: EndDot(filled: ride.fromAlighted, color: fromColor),
+                            child: EndDot(filled: planned == null && ride.fromAlighted, color: fromColor),
                           ),
                           const WidgetSpan(child: SizedBox(width: 4)),
                           TextSpan(text: ride.fromLabel),
                           const TextSpan(text: ' → '),
                           WidgetSpan(
                             alignment: PlaceholderAlignment.middle,
-                            child: EndDot(filled: ride.toAlighted, color: toColor),
+                            child: EndDot(filled: planned == null && ride.toAlighted, color: toColor),
                           ),
                           const WidgetSpan(child: SizedBox(width: 4)),
                           TextSpan(text: ride.toLabel),
@@ -122,13 +125,30 @@ class RideTile extends ConsumerWidget {
                     ),
                   ),
                 ),
-                Text(
-                  meta,
-                  style: text.bodySmall?.copyWith(fontFeatures: tabularFigures),
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                ),
+                if (planned == null)
+                  Text(
+                    meta,
+                    style: text.bodySmall?.copyWith(fontFeatures: tabularFigures),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                  )
+                else
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: '$planned · ',
+                          style: TextStyle(color: tokens.linePlanned, fontWeight: FontWeight.w700),
+                        ),
+                        TextSpan(text: meta),
+                      ],
+                    ),
+                    style: text.bodySmall?.copyWith(fontFeatures: tabularFigures),
+                    maxLines: 1,
+                    softWrap: false,
+                    overflow: TextOverflow.ellipsis,
+                  ),
               ],
             ),
           ),

@@ -1,6 +1,7 @@
 import '../date/date_span.dart';
 import '../date/period.dart';
 import '../limits.dart';
+import 'display_lines.dart';
 import 'display_rules.dart';
 import 'network.dart';
 import 'network_data.dart';
@@ -236,7 +237,7 @@ final class LinePiece {
   LinePiece joined(LinePiece other) => LinePiece(
         from: from < other.from ? from : other.from,
         to: to > other.to ? to : other.to,
-        until: until == null || other.until == null ? null : (until!.compareTo(other.until!) >= 0 ? until : other.until),
+        until: until == null || other.until == null ? null : later(until!, other.until!),
       );
 }
 
@@ -247,7 +248,6 @@ final class _R {
 
   SelectorRow row;
   final String route;
-  bool dropLinks = false;
   String get node => row.node;
 }
 
@@ -320,11 +320,11 @@ final class _Stitch {
 
   /// 구간만 속한 계통은 그 구간의 행만 이 노선의 조각이다
   late final Map<String, LinePiece> pieces = LineStitcher.piecesOn(s.network, lineId, date);
-  final _pieceCache = <String, RouteRows?>{};
+  final _pieceCache = <(String, RouteRows), RouteRows?>{};
   RouteRows? _piece(String r, RouteRows? rr) {
     final p = pieces[r];
     if (p == null || rr == null) return rr;
-    return _pieceCache.putIfAbsent('$r\u0000${identityHashCode(rr)}', () {
+    return _pieceCache.putIfAbsent((r, rr), () {
       final a = rr.rows.indexWhere((x) => p.has(x.seq)), b = rr.rows.lastIndexWhere((x) => p.has(x.seq));
       if (a < 0) return null;
       List<T> cut<T>(List<T> g) => g.sublist(a < g.length ? a : g.length, b < g.length ? b : g.length);
@@ -358,13 +358,13 @@ final class _Stitch {
       if (m.memberOf == lineId && m.fromNode == null && m.until != null)
         for (final r in s.network.routesOfLine(m.lineId)) r: m.until!,
   };
-  final _memberCache = <String, RouteRows?>{};
+  final _memberCache = <(String, RouteRows), RouteRows?>{};
   RouteRows? _member(String r, RouteRows? rr) {
     final until = _until[r];
     if (until == null || rr == null) return rr;
     // 구간만 속했던 계통의 역·칸은 나뉜 뒤에도 이어져 폐지 해를 자르지 않는다
     final piece = pieces.containsKey(r);
-    return _memberCache.putIfAbsent('$r\u0000${identityHashCode(rr)}', () {
+    return _memberCache.putIfAbsent((r, rr), () {
       final keep = <int>[for (var k = 0; k < rr.rows.length; k++) if ((rr.rows[k].openYear ?? '0000').compareTo(until) < 0) k];
       List<T> gaps<T>(List<T> g) => [for (var i = 0; i + 1 < keep.length; i++) if (keep[i] < g.length) g[keep[i]]];
       return RouteRows(
@@ -444,12 +444,12 @@ final class _Stitch {
   String periodOld(List<_R> rs) {
     final cy = [for (final r in rs) ?yearOf(r.row.closeYear)];
     if (cy.length != rs.length || cy.isEmpty) return '';
-    return '~${cy.reduce((a, b) => a.compareTo(b) > 0 ? a : b)}';
+    return '~${cy.reduce(later)}';
   }
 
   String periodNew(List<_R> rs) {
     final oy = [for (final r in rs) ?yearOf(r.row.openYear)];
-    return oy.isEmpty ? '' : '${oy.reduce((a, b) => a.compareTo(b) < 0 ? a : b)}~';
+    return oy.isEmpty ? '' : '${oy.reduce(earlier)}~';
   }
 
   /// 옛 선형(old)을 갈아 끼운 본선 선형(path: 갈라지는 역 … 다시 만나는 역)이 그 노선의 길이 된 해.
@@ -469,7 +469,7 @@ final class _Stitch {
             if (!l.suspended && (c == null || l.period.toHi.compareTo(c) > 0)) l.period.fromLo,
         ]..sort();
         if (from.isEmpty) return periodAfter(old, rs);
-        if (built == null || from.first.compareTo(built) > 0) built = from.first;
+        built = built == null ? from.first : later(built, from.first);
       }
     }
     final y = built == null ? null : yearOf(built);
@@ -481,9 +481,9 @@ final class _Stitch {
   String periodAfter(List<_R> old, List<_R> rs) {
     final cy = [for (final x in old) ?yearOf(x.row.closeYear)];
     final oy = [for (final r in rs) ?yearOf(r.row.openYear)];
-    final c = cy.isEmpty ? null : cy.reduce((a, b) => a.compareTo(b) < 0 ? a : b);
-    final o = oy.isEmpty ? null : oy.reduce((a, b) => a.compareTo(b) < 0 ? a : b);
-    final y = c == null ? o : o == null || c.compareTo(o) >= 0 ? c : o;
+    final c = cy.isEmpty ? null : cy.reduce(earlier);
+    final o = oy.isEmpty ? null : oy.reduce(earlier);
+    final y = c == null ? o : o == null ? c : later(c, o);
     return y == null ? '' : '$y~';
   }
 
@@ -838,7 +838,7 @@ final class _Stitch {
   }
 
   /// 이관 사슬 앞 노선의 옛 선형 계통. 끊긴 자리를 잇는 후보로만 쓴다
-  late final List<String> earlier = date == null ? const <String>[] : s.earlierOf(lineId);
+  late final List<String> earlierRoutes = date == null ? const <String>[] : s.earlierOf(lineId);
 
   /// 끊긴 자리 잇기 (10회차 W6-D). 날짜를 고른 줄에 그날 탈 수 없는 칸이 이어진 묶음이 있고 그 위나 아래에 탈 수 있는 칸이 남았는데,
   /// 같은 노선 계통(그날 조각, 이관 사슬 앞 노선의 옛 선형 포함)의 그날 열린 칸이 묶음 위·아래 토막의 역을 이으면 그 길이 그날의 줄이다.
@@ -892,7 +892,7 @@ final class _Stitch {
     final mine = {for (final x in items) x.route};
     final day = net.rideDate(date);
     final adj = <String, List<(String, String)>>{};
-    for (final r in {...lineRoutes, ...earlier}) {
+    for (final r in {...lineRoutes, ...earlierRoutes}) {
       if (exclude.contains(r) || s.claimed.contains(r) || s.extra.contains(r) || rows(r) == null) continue;
       // 접힌 줄로 쓴 계통은 그 접힌 줄을 거두고 쓴다. 다른 계통과 한 접힌 줄이면 쓰지 않는다
       if (!mine.contains(r) && folds.any((f) => f.rows.any((x) => x.route == r) && f.rows.any((x) => x.route != r))) continue;

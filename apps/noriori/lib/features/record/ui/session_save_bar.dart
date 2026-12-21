@@ -13,9 +13,8 @@ import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
 import 'complete_card.dart';
-import 'ride_ticket.dart';
 import 'session_date.dart' show showUnridable;
-import 'session_lines.dart' show handDate;
+import 'session_lines.dart' show explainOneWay, handDate;
 import '../../../app/widgets/notice_snack.dart';
 
 /// 이설 질문의 답. 바깥을 눌러 닫으면 답이 아니라 취소다.
@@ -25,90 +24,116 @@ final class _RelocationAnswer {
   final RelocationOption? option;
 }
 
+/// 저장 때 묻는 답. 방향이나 이설 시기 하나다.
+typedef _PathAnswer = ({String? direction, String? asOf, bool unknown});
+
 /// 선택 요약과 기록하기 단추 하나.
+///
+/// [onCommit]을 주면 기록 수정의 선택기다: 단추는 「적용」이고 저장하지 않고 판정한 구간을 넘긴다.
+/// 방향·이설 질문은 저장과 같고, 승차권·완주 카드와 기록 탭 이동은 없다.
 class SessionSaveBar extends ConsumerStatefulWidget {
-  const SessionSaveBar({super.key, required this.state, required this.returnBack});
+  const SessionSaveBar({super.key, required this.state, required this.returnBack, this.onCommit});
 
   final RecordSessionState state;
   final bool returnBack;
+  final ValueChanged<DraftReady>? onCommit;
 
   @override
   ConsumerState<SessionSaveBar> createState() => _SessionSaveBarState();
 }
 
 class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWrite {
+  /// 경로가 둘이면 탄 쪽을 묻는다. 닫으면 null이다.
+  Future<_PathAnswer?> _askDirection(int upMeters, int downMeters) async {
+    final t = context.t;
+    final direction = await showDialog<String>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(t.session.chooseDirection),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, seqUp),
+            child: Text(t.session.directionKm(km: kmLabel(upMeters))),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, seqDown),
+            child: Text(t.session.directionKm(km: kmLabel(downMeters))),
+          ),
+        ],
+      ),
+    );
+    return direction == null ? null : (direction: direction, asOf: null, unknown: false);
+  }
+
+  /// 이설 구간이면 어느 시기의 선로였는지 묻는다. 바깥을 눌러 닫으면 답이 아니라 취소(null)다.
+  Future<_PathAnswer?> _askRelocation(List<RelocationOption> options) async {
+    final t = context.t;
+    final answer = await showDialog<_RelocationAnswer>(
+      context: context,
+      builder: (context) => SimpleDialog(
+        title: Text(t.session.chooseRelocation),
+        children: [
+          for (final option in options)
+            SimpleDialogOption(
+              onPressed: () => Navigator.pop(context, _RelocationAnswer(option)),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 2,
+                children: [
+                  Text(relocationLabel(context, options, option)),
+                  // 길마다 존속 기간을 작게 적는다 (사용자 요청 2026-11-08)
+                  Text(
+                    relocationSpan(options, option),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.tokens.textMuted),
+                  ),
+                ],
+              ),
+            ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(context, const _RelocationAnswer(null)),
+            child: Text(t.session.dontKnow),
+          ),
+        ],
+      ),
+    );
+    if (answer == null) return null;
+    final option = answer.option;
+    return option == null ? (direction: null, asOf: null, unknown: true) : (direction: null, asOf: option.asOf, unknown: false);
+  }
+
+  /// 판정이 방향이나 이설 시기를 되물었으면 답을 받아 [retry]로 다시 판정한다. 묻지 않았으면 [outcome] 그대로다.
+  /// 답하지 않고 닫았거나 그사이 화면이 사라졌으면 null이다. 저장과 기록 수정의 「적용」이 같이 쓴다.
+  Future<T?> _answerFor<T extends Object>(T outcome, Future<T> Function(_PathAnswer answer) retry) async {
+    final asked = switch (outcome) {
+      SaveAskDirection(:final upMeters, :final downMeters) ||
+      DraftAskDirection(:final upMeters, :final downMeters) =>
+        _askDirection(upMeters, downMeters),
+      SaveAskRelocation(:final options) || DraftAskRelocation(:final options) => _askRelocation(options),
+      _ => null,
+    };
+    if (asked == null) return outcome;
+    final answer = await asked;
+    if (answer == null || !mounted) return null;
+    return retry(answer);
+  }
+
   Future<void> _save() async {
     final controller = ref.read(recordSessionProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final t = context.t;
-    var outcome = await controller.save();
+    final first = await controller.save();
     if (!mounted) return;
-    if (outcome case SaveAskDirection(:final upMeters, :final downMeters)) {
-      final direction = await showDialog<String>(
-        context: context,
-        builder: (context) => SimpleDialog(
-          title: Text(t.session.chooseDirection),
-          children: [
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, seqUp),
-              child: Text(t.session.directionKm(km: kmLabel(upMeters))),
-            ),
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, seqDown),
-              child: Text(t.session.directionKm(km: kmLabel(downMeters))),
-            ),
-          ],
-        ),
-      );
-      if (direction == null) return;
-      outcome = await controller.save(direction: direction);
-    } else if (outcome case SaveAskRelocation(:final options)) {
-      final answer = await showDialog<_RelocationAnswer>(
-        context: context,
-        builder: (context) => SimpleDialog(
-          title: Text(t.session.chooseRelocation),
-          children: [
-            for (final option in options)
-              SimpleDialogOption(
-                onPressed: () => Navigator.pop(context, _RelocationAnswer(option)),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: 2,
-                  children: [
-                    Text(relocationLabel(context, options, option)),
-                    // 길마다 존속 기간을 작게 적는다 (사용자 요청 2026-11-08)
-                    Text(
-                      relocationSpan(options, option),
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.tokens.textMuted),
-                    ),
-                  ],
-                ),
-              ),
-            SimpleDialogOption(
-              onPressed: () => Navigator.pop(context, const _RelocationAnswer(null)),
-              child: Text(t.session.dontKnow),
-            ),
-          ],
-        ),
-      );
-      if (answer == null) return;
-      final option = answer.option;
-      outcome = option == null
-          ? await controller.save(resolveUnknown: true)
-          : await controller.save(asOf: option.asOf);
-    }
-    if (!mounted) return;
+    final outcome = await _answerFor(
+      first,
+      (answer) => controller.save(direction: answer.direction, asOf: answer.asOf, resolveUnknown: answer.unknown),
+    );
+    if (outcome == null || !mounted) return;
     switch (outcome) {
       case SaveDone(:final change, :final ticket):
         final commands = ref.read(recordCommandsProvider);
-        if (ticket.completed) await showCompleteCard(context, ticket);
+        await showSavedRide(context, messenger, ticket, change, commands);
         if (!mounted) return;
-        showRideTicket(
-          context,
-          ticket,
-          onUndo: () => commands.undo(change),
-        );
         if (widget.returnBack) {
           router.pop();
         } else {
@@ -117,6 +142,29 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
       case SaveUnridable():
         await showUnridable(context, t.session.unridableSave);
       case SaveFailed():
+        showNotice(messenger, t.session.noPath);
+      default:
+    }
+  }
+
+  /// 기록 수정의 「적용」. 저장하지 않고 판정한 구간을 넘긴다.
+  Future<void> _commit(ValueChanged<DraftReady> commit) async {
+    final controller = ref.read(recordSessionProvider.notifier);
+    final messenger = ScaffoldMessenger.of(context);
+    final t = context.t;
+    final first = await controller.draft();
+    if (!mounted) return;
+    final outcome = await _answerFor(
+      first,
+      (answer) => controller.draft(direction: answer.direction, asOf: answer.asOf, resolveUnknown: answer.unknown),
+    );
+    if (outcome == null || !mounted) return;
+    switch (outcome) {
+      case DraftReady():
+        commit(outcome);
+      case DraftUnridable():
+        await showUnridable(context, t.session.unridableSave);
+      case DraftFailed():
         showNotice(messenger, t.session.noPath);
       default:
     }
@@ -148,15 +196,20 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
     final ride = state.ridePreview;
     final before = ride?.before;
     final after = ride?.after;
+    // 예정 기록(「곧 탈 구간」)은 완주율이 오르지 않는다: 오르는 값 대신 「타면 새 구간」이다 (DESIGN §5.5)
+    final planned = isPlannedInput(state.dateInput, ref.watch(todayProvider));
     final detail = ride == null
         ? null
         : [
+            if (planned) context.t.planned.badge,
             t.stops(n: state.pickedStops),
-            if (ride.newMeters > 0)
+            if (planned)
+              ride.newMeters > 0 ? context.t.planned.newKm(km: kmLabel(ride.newMeters)) : context.t.planned.noNew
+            else if (ride.newMeters > 0)
               t.fresh(km: kmLabel(ride.newMeters))
             else if (ride.counted)
               t.noFresh,
-            if (before != null && after != null && ride.newMeters > 0)
+            if (!planned && before != null && after != null && ride.newMeters > 0)
               t.change(before: percentLabel(before), after: percentLabel(after)),
           ].join(' · ');
     final unsure = state.rows.any((row) => row.state == StopState.maybe && state.isPicked(row.seq));
@@ -197,6 +250,7 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
                 ),
               if (state.isLap) LapCounter(laps: state.laps, onChanged: controller.setLaps),
               SummaryActions(
+                actionSpacing: 4,
                 summary: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
@@ -217,11 +271,32 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
                       ],
                     ),
                 actions: [
+                  // 출발·도착 맞바꾸기. 새 기록과 기록 수정에서 같다. 받지 않으면(한 방향 운행·정차) 단추 옆에 말풍선으로 까닭을 알린다
+                  if (state.canSwap)
+                    Builder(
+                      builder: (context) => IconButton(
+                        visualDensity: VisualDensity.compact,
+                        tooltip: t.swapEndpoints,
+                        icon: const Icon(Icons.swap_horiz),
+                        onPressed: writing ? null : () => explainOneWay(context, ref, controller.swap()),
+                      ),
+                    ),
                   if (from != null)
-                    TextButton(onPressed: controller.clearPicks, child: Text(t.cancel)),
+                    TextButton(style: SummaryActions.compactText, onPressed: controller.clearPicks, child: Text(t.cancel)),
                   FilledButton(
-                    onPressed: ready && !writing ? () => guarded(_save, failed: t.saveFailed) : null,
-                    child: Text(t.save),
+                    onPressed: !ready || writing
+                        ? null
+                        : switch (widget.onCommit) {
+                            final commit? => () => guarded(() => _commit(commit), failed: t.saveFailed),
+                            null => () => guarded(_save, failed: t.saveFailed),
+                          },
+                    child: Text(
+                      widget.onCommit != null
+                          ? context.t.editRide.apply
+                          : planned
+                              ? context.t.planned.save
+                              : t.save,
+                    ),
                   ),
                 ],
               ),

@@ -14,6 +14,7 @@ import sys,os,json,glob,hashlib,shutil,sqlite3,subprocess,zipfile
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import sign_manifest
+from common import file_sha256 as sha
 def run(*a,**k):
     r=subprocess.run(a,capture_output=True,text=True,**k)
     if r.returncode:raise SystemExit(f'실패: {" ".join(a)}\n{(r.stderr or r.stdout)[-600:]}')
@@ -22,11 +23,6 @@ def run(*a,**k):
 REPO='1window2/noriori'
 WORKFLOW=f'{REPO}/.github/workflows/release.yml'
 def repo():return REPO
-def sha(p):
-    h=hashlib.sha256()
-    with open(p,'rb') as f:
-        for b in iter(lambda:f.read(1<<20),b''):h.update(b)
-    return h.hexdigest()
 def tables(db):
     c=sqlite3.connect(f'file:{db}?mode=ro',uri=True);out={}
     # FTS5 숨은 표(*_data·*_idx·*_docsize·*_config)는 SQLite 판과 병합 시점에 따라 바이트가 달라 내용 비교에서 뺀다. 검색 내용은 *_content가 담는다

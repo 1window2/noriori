@@ -1,0 +1,9 @@
+Fixes for reopening the app from AltStore or SideStore, and clearer error screens.
+
+FIXED
+• Reopening noriori from AltStore or SideStore no longer shows an error screen, and keeps your place
+• Empty or failed screens now show a clear message with a Retry button
+• Search errors show the standard error screen
+• Includes the 1.0.0 hotfixes: data pack updates, old-route branches, branch-line scrolling and recent searches
+
+Data edition 2026-12-18

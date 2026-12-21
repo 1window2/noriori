@@ -78,18 +78,18 @@ for part in (('packages','noriori_core','lib'),('packages','noriori_store','lib'
 # 남은 것은 「그날 유효한가·잇닿는가·겹치는가」가 아닌 비교다: 정렬, 가장 이른·늦은 날 고르기, 하루와 하루의 앞뒤
 CMP={
  'packages/noriori_core/lib/src/backup/backup_codec.dart':(1,'백업 파일 이름 정렬'),
- 'packages/noriori_core/lib/src/date/date_rules.dart':(3,'기준일과의 앞뒤 2, 탑승일이 오늘 뒤인지 1'),
+ 'packages/noriori_core/lib/src/date/date_rules.dart':(8,'기준일과의 앞뒤 2, 탑승일이 오늘·1년 뒤인지 2, 예정인지 1, 지난 예정(그날이 왔는가·그 전에 저장했는가·확인한 날 뒤인가) 3'),
  'packages/noriori_core/lib/src/date/date_span.dart':(1,'범위 원문이 거꾸로인지'),
- 'packages/noriori_core/lib/src/importing/csv_export.dart':(3,'가장 이른·늦은 날 고르기 2, 순번 정렬 1'),
+ 'packages/noriori_core/lib/src/importing/csv_export.dart':(1,'순번 정렬'),
  'packages/noriori_core/lib/src/importing/csv_import.dart':(2,'후보 계통 정렬(본선 먼저, ID)'),
- 'packages/noriori_core/lib/src/network/display_rules.dart':(49,'화면 날과 연결 끝의 앞뒤(끝났는가·아직 없는가), 토막 가운데 가장 늦게 끝난 것 고르기와 그 정렬, 범위 끝 안에서 시작한 다른 종류 연결(_oneOnDay), 엇갈린 토막(_onePerLine), 운행 토막(하루 원문)과의 겹침, 순번·km·등급 정렬'),
- 'packages/noriori_core/lib/src/network/line_stitch.dart':(13,'해 글자(개업·폐지 해)끼리의 앞뒤와 가장 이른·늦은 해, 구간이 속한 끝 날 가운데 늦은 것, 새 선로가 생긴 날'),
+ 'packages/noriori_core/lib/src/network/display_rules.dart':(48,'화면 날과 연결 끝의 앞뒤(끝났는가·아직 없는가), 토막 가운데 가장 늦게 끝난 것 고르기와 그 정렬, 범위 끝 안에서 시작한 다른 종류 연결(_oneOnDay), 엇갈린 토막(_onePerLine), 운행 토막(하루 원문)과의 겹침, 순번·km·등급 정렬'),
+ 'packages/noriori_core/lib/src/network/line_stitch.dart':(6,'해 글자(개업·폐지 해)와 속한 기간이 끝난 해의 앞뒤 3, 옛 선형이 닫힌 뒤까지 열린 칸 1, 역마다 가장 이른 개업 해 2'),
  'packages/noriori_core/lib/src/network/line_diagram.dart':(1,'뒤 노선 안내: 넘긴 구간이 가장 긴 노선 고르기(거리 정렬)'),
  'packages/noriori_core/lib/src/network/map_tone.dart':(1,'환승역 대표 승강장 노드의 노드 ID 사전순 정렬'),
  'packages/noriori_core/lib/src/network/network.dart':(15,'정렬(본선 먼저, 노드 쌍, 노선 순서·ID) 4, 가장 늦은 끝 고르기 3, 기간의 처음·끝 행 고르기(attrAtEnd) 4, 열린 끝인지 1, 비시즌 행이 만들어진 범위의 끝과의 앞뒤 2, 단위마다 가장 늦게 시작한 소속 행(latestOwners) 1'),
  'packages/noriori_core/lib/src/network/network_news.dart':(6,'소식 정렬 3, 이어지는 영업 기간 잇기(범위 끝을 상한·하한 쌍으로 듦) 2, 오늘까지의 소식만 1'),
- 'packages/noriori_core/lib/src/network/ride_interpreter.dart':(4,'유효 날짜 범위의 끝(가장 이른 끝 고르기) 3, 가장 늦은 끝 1'),
- 'packages/noriori_core/lib/src/network/route_resolver.dart':(6,'기준일보다 이른 이설 날짜 빼기 1, 경로의 칸이 함께 있던 날(가장 늦은 시작·가장 이른 끝) 5'),
+ 'packages/noriori_core/lib/src/network/ride_interpreter.dart':(3,'유효 날짜 범위의 끝(가장 이른 끝 고르기) 3'),
+ 'packages/noriori_core/lib/src/network/route_resolver.dart':(2,'기준일보다 이른 이설 날짜 빼기 1, 경로의 칸이 함께 있던 날이 있는지(가장 늦은 시작이 가장 이른 끝보다 이른가) 1'),
  'packages/noriori_core/lib/src/network/selector.dart':(10,'끝난 연결의 이름 날 1, 가장 늦게 끝난·가장 먼저 시작한 기간 고르기 4, 이관일과의 앞뒤 2, 그날 뒤에 시작하는 칸의 첫 개업 3'),
  'packages/noriori_core/lib/src/network/tapped_lines.dart':(2,'누른 선의 노선 정렬'),
  'packages/noriori_core/lib/src/pack/pack_choice.dart':(2,'판 이름(날짜·고침 번호) 순서'),
@@ -100,7 +100,7 @@ CMP={
  'packages/noriori_core/lib/src/score/scorer.dart':(1,'기록의 유효 날짜가 그해 말까지인지'),
  'packages/noriori_store/lib/src/pack/pack_folder.dart':(1,'폴더 이름 정렬'),
  'packages/noriori_store/lib/src/pack/pack_unzip.dart':(1,'묶음 항목을 파일 안 자리(로컬 머리 오프셋) 순서로 정렬'),
- 'packages/noriori_store/lib/src/pack/pack_reader.dart':(4,'臨·仮 표식이 끝난 뒤에도 서는 기간이 있는지 1, 고른 날이 이설일 전인지 1, 통합 찾기 이름 행 기간 정렬(_byPeriod) 2'),
+ 'packages/noriori_store/lib/src/pack/pack_reader.dart':(3,'臨·仮 표식이 끝난 뒤에도 서는 기간이 있는지 1, 통합 찾기 이름 행 기간 정렬(byPeriodOrder와 같은 차례) 2'),
 }
 CMP_DIRS=(('packages','noriori_core','lib'),('packages','noriori_store','lib','src','pack'))
 for part in CMP_DIRS:

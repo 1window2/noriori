@@ -38,7 +38,7 @@ final class JourneyCommands {
     final now = _ref.read(nowProvider)();
     final resolver = RouteResolver(network);
     final day = date == null ? null : DateSpan.parse(date);
-    String id() => uuidV7(millis: now, randomBytes: secureRandomBytes());
+    String id() => newUuid(now);
     final trip = Trip(tripId: TripId(id()), title: title, createdAt: now, updatedAt: now, deviceId: device);
     final rides = [
       for (final leg in journey.legs)

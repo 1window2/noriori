@@ -140,6 +140,43 @@ void main() {
       expect(undone.after.single.updatedAt, greaterThan(edit.after.single.updatedAt));
     });
 
+    test('구간을 고친 기록은 같은 ID에서 구간·캐시가 바뀌고 여정이 남으며, 되돌리면 원래 구간이 돌아온다', () async {
+      await store.apply(insert(const Trip(tripId: TripId('t'), title: '여정', createdAt: 1, updatedAt: 0, deviceId: 'd')));
+      final first = await store.apply(insert(sampleRide('r').inTrip(const TripId('t'))));
+      expect((await store.ride(const RideId('r')))!.tripId, const TripId('t'));
+      final before = first.after.single as Ride;
+      final edited = before.edited(
+        dateInput: '2020-01-01',
+        times: null,
+        trainName: before.trainName,
+        carNo: null,
+        note: null,
+        fromAlighted: false,
+        toAlighted: true,
+        legs: const [
+          RideLeg(seq: 0, lineId: LineId('l_b'), routeId: RouteId('r_b'), fromNode: NodeId('n_c'), toNode: NodeId('n_d'), lineLabel: 'B線', fromLabel: 'C', toLabel: 'D'),
+          RideLeg(seq: 1, lineId: LineId('l_b'), routeId: RouteId('r_b'), fromNode: NodeId('n_d'), toNode: NodeId('n_e'), lineLabel: 'B線', fromLabel: 'D', toLabel: 'E'),
+        ],
+      );
+      clock = 2000;
+      final edit = await store.apply(Change(before: [before], after: [edited]));
+      final saved = (await store.ride(const RideId('r')))!;
+      expect(saved.legs.map((leg) => leg.routeId), [const RouteId('r_b'), const RouteId('r_b')]);
+      expect(saved.tripId, const TripId('t'));
+      expect(saved.fromAlighted, isFalse);
+      expect((await db.select(db.rideCacheTable).getSingle()).km10, 2);
+      expect(await db.select(db.rideEdgeTable).get(), hasLength(2));
+      expect((await store.allRides()).where((ride) => !ride.isDeleted), hasLength(1));
+      clock = 3000;
+      await store.apply(edit.undo(now: clock));
+      final back = (await store.ride(const RideId('r')))!;
+      expect(back.legs.single.routeId, const RouteId('r_a'));
+      expect(back.tripId, const TripId('t'));
+      expect(back.fromAlighted, isTrue);
+      expect((await db.select(db.rideCacheTable).getSingle()).km10, 1);
+      expect(await db.select(db.rideEdgeTable).get(), hasLength(1));
+    });
+
     test('새 행은 삭제 표시가 되고 지워지지 않는다', () async {
       final saved = await store.apply(insert(sampleRide('r')));
       await store.apply(saved.undo(now: clock));
@@ -190,7 +227,7 @@ void main() {
   test('확인 필요 합계는 살아 있는 ok 아닌 기록의 건수와 남은 거리다', () async {
     final pending = RecordStore(db, interpreter: _Pending(), now: () => clock);
     final queries = RecordQueries(db);
-    expect(await queries.watchReview().first, (rides: 0, meters: 0));
+    expect(await queries.watchReview(today: '2100-01-01').first, (rides: 0, meters: 0));
     final saved = await pending.apply(
       Change(
         before: const [],
@@ -202,14 +239,14 @@ void main() {
         ],
       ),
     );
-    expect(await queries.watchReview().first, (rides: 3, meters: 6500));
+    expect(await queries.watchReview(today: '2100-01-01').first, (rides: 3, meters: 6500));
     // 지운 기록은 빠지고, 답해서 ok가 된 기록도 빠진다
     final gone = saved.after.firstWhere((row) => row.id == 'gone');
     await pending.apply(Change(before: [gone], after: [gone.withDeletedAt(clock), sampleRide('b')]));
-    expect(await queries.watchReview().first, (rides: 1, meters: 1200));
+    expect(await queries.watchReview(today: '2100-01-01').first, (rides: 1, meters: 1200));
     // 재해석도 같은 값을 다시 싣는다
     expect(await CacheRebuild(db, pending).runIfStale(edition: 'e2', appBuild: 2), isTrue);
-    expect(await queries.watchReview().first, (rides: 1, meters: 1200));
+    expect(await queries.watchReview(today: '2100-01-01').first, (rides: 1, meters: 1200));
   });
 
   test('기록 목록은 탄 역의 노선과 내린 역의 노선을 따로 준다', () async {
@@ -254,11 +291,11 @@ void main() {
       final queries = RecordQueries(db);
       await store.apply(insert(sampleRide('연대')));
       await range('1980-01-01', '1989-12-31', date: '198X-XX-XX');
-      expect(await queries.watchRiddenEdgeYears().first, isEmpty);
-      expect(await queries.lastRideYears(carryover: true), isEmpty);
+      expect(await queries.watchRiddenEdgeYears(today: '2100-01-01').first, isEmpty);
+      expect(await queries.lastRideYears(carryover: true, today: '2100-01-01'), isEmpty);
       await range('2015-01-01', '2015-12-31', date: '2015-XX-XX');
-      expect((await queries.watchRiddenEdgeYears().first).values, [2015]);
-      expect((await queries.lastRideYears(carryover: true)).values, [2015]);
+      expect((await queries.watchRiddenEdgeYears(today: '2100-01-01').first).values, [2015]);
+      expect((await queries.lastRideYears(carryover: true, today: '2100-01-01')).values, [2015]);
     });
 
     test('유효 범위가 한 해로 좁혀진 연대 기록은 그 해로 센다', () async {
@@ -266,8 +303,8 @@ void main() {
       await store.apply(insert(sampleRide('연대')));
       // 1980년 6월에 폐지된 구간을 「1980년대」에 탔다
       await range('1980-01-01', '1980-05-31', date: '198X-XX-XX');
-      expect((await queries.watchRiddenEdgeYears().first).values, [1980]);
-      expect((await queries.lastRideYears(carryover: false)).values, [1980]);
+      expect((await queries.watchRiddenEdgeYears(today: '2100-01-01').first).values, [1980]);
+      expect((await queries.lastRideYears(carryover: false, today: '2100-01-01')).values, [1980]);
     });
 
     test('날짜 모름과 해석하지 못한 기록은 들지 않는다', () async {
@@ -275,19 +312,19 @@ void main() {
       await store.apply(insert(sampleRide('모름')));
       // 날짜 모름: 상한(등록일)만 있다
       await range(null, '2026-12-04');
-      expect(await queries.watchRiddenEdgeYears().first, isEmpty);
+      expect(await queries.watchRiddenEdgeYears(today: '2100-01-01').first, isEmpty);
       await range(null, null);
-      expect(await queries.lastRideYears(carryover: true), isEmpty);
+      expect(await queries.lastRideYears(carryover: true, today: '2100-01-01'), isEmpty);
     });
 
     test('원문 날짜의 꼴이 무엇이든 죽지 않는다', () async {
       final queries = RecordQueries(db);
       await store.apply(insert(sampleRide('범위')));
       await range('2015-03-01', '2015-04-30', date: '[2015-03-01..2015-04-30]');
-      expect((await queries.watchRiddenEdgeYears().first).values, [2015]);
-      expect((await queries.lastRideYears(carryover: true)).values, [2015]);
+      expect((await queries.watchRiddenEdgeYears(today: '2100-01-01').first).values, [2015]);
+      expect((await queries.lastRideYears(carryover: true, today: '2100-01-01')).values, [2015]);
       await range('2015-03-01', '2016-04-30', date: '[2015-03-01..2016-04-30]');
-      expect(await queries.watchRiddenEdgeYears().first, isEmpty);
+      expect(await queries.watchRiddenEdgeYears(today: '2100-01-01').first, isEmpty);
     });
 
     test('여러 기록 가운데 처음 해와 마지막 해를 고른다', () async {
@@ -301,8 +338,8 @@ void main() {
         await db.customStatement('UPDATE ride_cache SET effective_lo = ?, effective_hi = ? WHERE ride_id = ?', [lo, hi, id]);
       }
       db.markTablesUpdated([db.rideCacheTable]);
-      expect((await queries.watchRiddenEdgeYears().first).values.toSet(), {2009});
-      expect((await queries.lastRideYears(carryover: true)).values.toSet(), {2021});
+      expect((await queries.watchRiddenEdgeYears(today: '2100-01-01').first).values.toSet(), {2009});
+      expect((await queries.lastRideYears(carryover: true, today: '2100-01-01')).values.toSet(), {2021});
     });
   });
 }

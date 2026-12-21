@@ -114,7 +114,7 @@ noriori/
 | 화면 | `features/*/ui` (기능 폴더 바로 아래 파일 포함) | 그리기, 입력 전달 | SQL, 규칙 판단, 저장소 import |
 | 컨트롤러 | `features/*/controller` | 화면 상태를 불변 객체로 관리, 여러 단계 묶기 | 위젯 참조 |
 | 플랫폼 어댑터 | `features/*/platform` | 폴더 선택, 파일 고르기 같은 채널 호출 | 화면 상태 소유 |
-| 앱 | `app/` | 라우터, 공용 provider(`session_providers.dart`), 테마, 시작 절차 | |
+| 앱 | `app/` | 라우터, 공용 provider(`session_providers.dart`, `settings_providers.dart`), 테마, 시작 절차 | |
 | 공용 위젯 | `app/widgets` | 여러 기능이 쓰는 위젯 | 기능, 저장소 import |
 | core | `noriori_core` | 입력 값을 받아 결과를 돌려주는 순수 함수 | I/O, 비동기 |
 | store | `noriori_store` | 쿼리와 트랜잭션 | 규칙 판단 |
@@ -148,7 +148,7 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 | `/record` | 노선별 목록과 탑승 기록(휴지통 삭제, 실시간 검색·필터·정렬), 여정, 역 방문, 여러 개 선택 삭제 | 하단 탭. (+)는 검색 |
 | `/record/browse/:era/:category`, `.../:operator` | 분류 → 회사 → 노선. 각 줄에 진행률 막대 | 탭 안 (DESIGN §8.0) |
 | `/record/session` | 역 선택기. 시작점은 `recordSessionProvider`에 먼저 넣고 엶. `?back=1`이면 끝낸 뒤 부른 화면으로 돌아감. 운행 계통은 `/service/:id` | 전체 화면 |
-| `/record/:rideId` | 기록 수정, 재해석 답변 | `needs_input`, `partial` |
+| `/record/:rideId` | 기록 수정, 재해석 답변. 맨 위 구간 카드를 누르면 역 선택기(`RecordSessionScreen(edit:)`)로 출발·도착역과 노선을 다시 고름(「적용」은 저장하지 않고 `DraftReady`를 돌려줌). 선택기는 고치는 기록(`EditRouteSeed.editingRideId`)을 탄 구간·머리 진행률·저장 미리 보기에서 뺌(`riddenEdgesExcludingProvider`·`unitHitsExcludingProvider`). 노선을 찾지 못한 가져오기 기록은 노선 검색(고르기 전용)부터. 한 선택기 줄에 드는 운행 계통 기록은 역 선택기로 고치고(바꾸면 운행 계통을 지움), 여러 노선에 걸친 운행 계통 기록은 계통 입력(`ServiceSessionScreen(edit:)`, 저장된 구간을 다시 골라 열고 「적용」은 운행 계통을 남기는 `DraftReady`)으로 다시 고름. 판에 없는 운행 계통·여러 노선 기록은 잠김. 구간 카드 아래 「기록 나누기」는 전체 화면 `RecordSplitScreen`(§3.4 `splitRide`), 저장하지 않은 고친 것이 있으면 막힘. 고친 것이 있으면 닫기 전에 물음 (DESIGN §2.8 J, §8.2) | `needs_input`, `partial` |
 | `/rides?line=…`, `/rides?station=…` (`&title=…`) | 한 노선·한 역(환승역 ID `sh_…`도 됨)을 지난 탑승 기록. 기록 탭의 목록을 그대로 쓰고 앱 바에 필터·정렬·검색 (DESIGN §8.0) | 노선 상세, 역 시트, 승하차 안내의 「기록 보기」에서 진입 |
 | `/search` | 노선·운행 계통·역 통합 검색 | 지도·기록에서 진입 |
 | `/journey` | 여러 노선 한 번에 기록 | 전체 화면 |
@@ -169,6 +169,7 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 - 루트 provider는 `sessionProvider`(`AppSession`)이고 값은 시작 때 고른 데이터 팩과 연결입니다. 선로망은 `networkProvider`(`Network`)입니다. **한 세션 안에서는 바뀌지 않습니다** (§3.6). 그래서 화면에는 팩 교체를 처리하는 코드가 없습니다.
 - 사용자 기록은 drift `watch`로 흐르되, 지도·통계 쪽은 묶어서 한 번만 다시 계산합니다.
 - **입력 상태는 `recordSessionProvider`(`RecordSessionController`, `RecordSessionState`) 하나가 소유합니다.** 분기 줄을 탭해 다른 노선으로 넘어가도 살아 있어야 하고(DESIGN §8), 5초 되돌리기도 앞 노선 선택을 복원해야 합니다. 화면별 `autoDispose` 상태로는 담을 수 없습니다.
+- 기록 수정의 역 선택기는 `recordSessionProvider`를 제 `ProviderScope`로 덮은 범위에서 엽니다. 그래서 기록 탭의 입력 상태(고르던 역·노선)를 건드리지 않습니다. 이 범위의 화면은 범위 밖 라우트(노선 상세)로 나가지 않고, 노선 변경은 고르기 전용 검색으로 탑승일을 이어 엽니다. 판정은 저장과 같은 `draft()`이고, 기록 수정 화면이 돌려받은 구간으로 같은 기록을 고칩니다.
 - 세션 안의 선택은 `from(route, seq, node)`, `to(route, seq, node)`입니다. 계통 칩을 바꿔도 출발역을 유지하고, 운행 계통 입력이면 `serviceId`를 듭니다.
 - 선택기의 전환(계통·날짜 바꾸기, 분기로 넘어가기)은 한 번에 하나입니다. 줄을 다시 읽는 동안과 저장하는 동안(`busy`)에는 역 누르기·다음 전환·저장을 받지 않습니다. 노선 열기만 앞선 전환을 밀어내고, 밀려난 전환은 뒤처리(고른 역 옮기기)를 하지 않습니다 (9회차 2026-12-03).
 - 설정은 `setting` 테이블이 원본이고 provider는 그 캐시입니다.
@@ -214,7 +215,7 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 
 ### 2.7 디자인 시스템
 
-`app/theme/tokens.dart` 하나에 DESIGN §7.1의 색 토큰을 둡니다. 지도 스타일(`features/map/map_style.dart`)도 이 토큰에서 만듭니다. 행 높이는 글자 크기의 함수이고 최소 48dp입니다. 화면 낭독 문구는 각 화면이 `Semantics`로 붙입니다. 문구 규칙을 core 한 곳(`A11yLabel`)에 모으는 일은 미구현입니다.
+`app/theme/tokens.dart` 하나에 DESIGN §7.1의 색 토큰을 둡니다. 지도 스타일(`features/map/map_style.dart`, `map_layer_ids.dart`, `map_filters.dart`)도 이 토큰에서 만듭니다. 행 높이는 글자 크기의 함수이고 최소 48dp입니다. 화면 낭독 문구는 각 화면이 `Semantics`로 붙입니다. 문구 규칙을 core 한 곳(`A11yLabel`)에 모으는 일은 미구현입니다.
 
 ## 3. 로컬 코어
 
@@ -321,8 +322,13 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 **구간 끄기는 기록을 고치는 것입니다.** 별도 개체가 없습니다.
 - `cutSection(ride, network, offUnits)`은 기록의 경로에서 그 집계 단위를 뺀 조각을 돌려주는 순수 함수입니다. 조각마다 legs를 다시 나눕니다. 범위 지정도 같은 함수이고, 기록이 그 구간을 두 번 지나면 두 곳 모두 잘립니다. 조각을 다시 펼쳐 경로나 날짜가 달라지면 기록을 건드리지 않고 멈춥니다.
 - 조각이 하나면 그 기록을 고칩니다. 둘이면 앞 조각이 원래 ID를 갖고 뒤 조각은 새 ID를 받습니다. 조각이 없으면 삭제 표시입니다.
-- 조각끼리 다른 것은 `id`, `updated_at`, legs, 잘린 끝 표시뿐입니다. `created_at`, `import_source`를 포함한 나머지 열은 전부 복사합니다. `transfer_nodes`는 그 조각의 경로 안에 있는 것만 남깁니다.
-- 잘려서 생긴 끝은 승하차가 아니라 통과입니다. 끈 구간에 닿은 쪽의 끝이 곧 잘린 끝입니다.
+- 조각을 만드는 규칙은 기록 나누기(`splitRide`)와 하나입니다(`ride_cut.dart`의 `_partition`). 조각끼리 다른 것은 `id`, `updated_at`, `created_at`, legs, 끊은 끝 표시, `transfer_nodes`, `service_id`, `import_raw`입니다. 여정·날짜·시각·열차·차번·메모·`import_source`·판은 전부 복사합니다.
+  - `created_at`: 같은 JST 날 안에서 경로 차례로 1ms씩 다릅니다(조각 i는 `c + i`, 그러면 날을 넘으면 `c − (n − 1 − i)`). 날짜 없는 기록의 유효 범위 상한(등록일)이 바뀌지 않고, 기록 목록이 탄 차례로 섭니다.
+  - `import_raw`: 버립니다(`import_source`는 둠). 원문은 나누기 전 한 줄이라 조각마다 남기면 원문 내보내기가 그 줄을 되풀이합니다.
+  - `service_id`: 한 노선만 남는 조각은 지우고, 두 노선 이상이면 둡니다.
+  - `transfer_nodes`: 끊은 역은 끝이 되므로 빼고, 나머지는 그 역이 안쪽 역인 조각에만 남깁니다(끝 역이 두 조각에 겹치지 않음).
+- 끊어서 생긴 끝은 구간 끄기에서는 통과입니다. 기록 나누기는 「나눈 역에서 내림」을 따릅니다. 어느 쪽이든 끊은 역이 갈아탄 역이었으면 내린 끝이고, 그날 그 계통이 서지 않는 노드는 늘 통과입니다. 내린 끝 때문에 조각의 날짜가 달라지면 그 끝을 통과로 다시 해 봅니다.
+- **기록 나누기**(`splitRide(ride, network, cutAt:, alightAtCuts:)`)는 기록을 고른 역들에서 나눕니다. `cutAt`은 펼친 경로의 칸 번호(`splittableStops`의 `SplitStop.index`)라 고리·여러 바퀴·올가미에서 같은 역도 자리마다 다릅니다. 같은 역의 다른 노드로 이어지는 경계(`onward`)는 한 자리입니다. 숨은 노드와 이 기록 방향 열차가 서지 않는 역(`CutBlock.noStop`)에서는 나누지 않습니다. 첫 조각이 원래 ID, 나머지는 새 ID(UUIDv7, 1ms씩 늘림)입니다. 조각마다 탑승일의 이름으로 이름표를 적습니다. 원래 기록과 조각을 `Change(before: [ride], after: pieces)` 하나로 쓰므로 되돌리기 한 번이면 나누기 전 기록 하나로 돌아오고 새 조각은 삭제 표시입니다. 화면의 미리 보기는 `previewSplit`입니다.
 - 그 구간을 덮는 기록이 여럿이면 전부 고치고 영향 건수를 표시합니다. "덮는 기록"은 화면의 집계 단위 기준이고 `ride_edge`로 찾습니다.
 - 끈 구간 자체도 같은 규칙으로 복사한 **삭제 표시된 조각**으로 남습니다. `삭제한 기록`에서 되살릴 수 있습니다.
 - 켜기는 그 구간과 정확히 같은 삭제 조각이 있으면 가장 최근 하나만 되살리고, 없으면 그 구간만 있는 날짜 없는 새 기록을 만듭니다.
@@ -348,6 +354,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | 분기 기간 | `route_link`의 기간을 씀 |
 | 계통 칩 | 본선은 `본선`, 나머지는 `route` 이름(양 끝 역). `alias`는 CSV 변환 전용 |
 | 오늘 | 기기 시간대가 아니라 JST (DESIGN §2.2) |
+| 예정 기록 | 저장 열이 없습니다. `date_input`의 하한이 오늘보다 뒤면 예정(DESIGN §5.5). 탄 기록을 세는 `RecordQueries`의 모든 쿼리는 `required String today`를 받아 한 조건(`_riddenClause`, `ride_id NOT IN (예정 기록)`)으로 빼고 `ride` 표도 지켜봅니다. 앱은 `todayProvider`를 지켜봐 자정이 지나면 다시 구독하므로 그날이 온 예정은 저절로 탄 기록이 됩니다. 지난 예정의 확인은 설정 `planned.ack_through`(백업 대상, 병합은 늦은 날) 하나입니다 |
 | ID 정정 | 1.0.0부터. 1.0.0 전 시험판 사이에는 두지 않음 (DESIGN §2.10, 사용자 결정 2026-12-01) |
 | 역 방문 | `visit`은 노드와 `date_input`을 저장하고 묶음과 날짜는 파생. 묶음 ID는 판마다 바뀔 수 있음 |
 | 역 이전 | 노드 기준(선로 위 km가 바뀌면 옛·새 노드 + `data/overrides/moved.json`, 높이만 바뀌면 노드 하나)은 DESIGN §2.2 「역 위치 이동」이 유일한 기준입니다 (사용자 결정, 2026-11-04). 새 판에서 역이 나뉘어 기록의 노드가 그날의 자리와 달라지면 그 기록은 날짜 모름이 됨. 1.0.0 전에는 맞추지 않음 (사용자 결정 2026-12-01) |
@@ -567,7 +574,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | `Flutter` (`flutter.yml`) | `Data` 잡 뒤 (`CI`·`Release`) | 같은 실행의 팩으로 생성 코드 diff(drift, slang), `flutter analyze`, core·store·앱 시험 |
 | `Android` (`android.yml`) | `Data` 잡 뒤 (`CI`) | 같은 실행의 팩으로 릴리스 빌드. 디버그 서명 APK를 3일 보관 |
 | `iOS` (`ios.yml`) | `Data` 잡 뒤 (`CI`) | 같은 실행의 팩으로 서명 없이 릴리스 빌드. 서명 안 된 IPA를 3일 보관 |
-| `Release` (`release.yml`) | `v1.2.3` 태그 | 다음 순서로 돎:<br>1. 먼저 검사한다. 태그와 pubspec 버전이 같은지, 빌드 번호가 앞선 릴리스의 IPA보다 큰지, 직전 태그 뒤 `data/source`·`data/overrides`·`data/sources.json`이 바뀌었는데 `edition`이 그대로가 아닌지(팩에 들지 않는 근거 글 `data/overrides/provenance`는 뺌).<br>2. `Data`로 팩을 만들고 `Flutter` 시험을 통과한 뒤에만 서명 없는 IPA(`noriori-<버전>-b<빌드>.ipa`)와 데이터 팩(`noriori-pack-<판>.zip`, 따로 `manifest.json`)을 빌드 증명(attestation)과 함께 GitHub Releases에 올림. 매니페스트 서명(`manifest.json.sig`)은 올린 뒤 로컬에서 붙임(§4.5). 같은 태그로 다시 돌면 앞서 붙인 서명을 지우므로 다시 서명함.<br>3. 모든 릴리스의 IPA로 AltStore·SideStore 소스(`tools/altstore_source.py`, 정보는 `distribution/altstore/meta.json`)를 만들어 그 릴리스에 `altstore.json`으로 붙임. 시험판(pre-release)은 소스에 넣지 않고 이 단계를 건너뜀(`latest/download`도 시험판을 가리키지 않음).<br>소스 주소는 `releases/latest/download/altstore.json` 하나로 고정 |
+| `Release` (`release.yml`) | `v1.2.3` 태그 | 다음 순서로 돎:<br>1. 먼저 검사한다. 태그와 pubspec 버전이 같은지, 빌드 번호가 앞선 릴리스의 IPA보다 큰지, 직전 태그 뒤 `data/source`·`data/overrides`·`data/sources.json`이 바뀌었는데 `edition`이 그대로가 아닌지(팩에 들지 않는 근거 글 `data/overrides/provenance`는 뺌).<br>2. `Data`로 팩을 만들고 `Flutter` 시험을 통과한 뒤에만 서명 없는 IPA(`noriori-<버전>-b<빌드>.ipa`)와 데이터 팩(`noriori-pack-<판>.zip`, 따로 `manifest.json`)을 빌드 증명(attestation)과 함께 GitHub Releases에 올림. 매니페스트 서명(`manifest.json.sig`)은 올린 뒤 로컬에서 붙임(§4.5). 같은 태그로 다시 돌면 앞서 붙인 서명을 지우므로 다시 서명함.<br>3. 모든 릴리스의 IPA로 AltStore·SideStore 소스(`tools/altstore_source.py`, 정보는 `distribution/altstore/meta.json`)를 만들어 그 릴리스에 `altstore.json`으로 붙임. 글은 모두 영어이고 저장소 파일에서 옴: 앱 설명 `description.txt`, 판마다의 새 소식 `notes/<버전>.txt`(Markdown 없이 대문자 머리와 `•` 글머리, 그 판의 노트가 없으면 1단계 검사에서 멈춤). 아이콘·머리 그림(3:2)·스크린숏(`screenshots/iphone/`, 요즘 iPhone 세로 9:19.5)은 그 판의 태그에 고정한 `raw.githubusercontent.com` 주소이고 크기는 PNG에서 읽음. 권한은 `Info.plist`의 `NS…UsageDescription`에서 만들고 entitlements는 비움(서명 없는 IPA). 판마다 GitHub 자산 digest를 `sha256`으로 넣음. 형식 점검은 `tools/test_altstore_source.py`·`--check`. 시험판(pre-release)은 소스에 넣지 않고 이 단계를 건너뜀(`latest/download`도 시험판을 가리키지 않음).<br>소스 주소는 `releases/latest/download/altstore.json` 하나로 고정 |
 
 README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 배지). `flutter.yml`·`android.yml`·`ios.yml`은 `CI`가 부르는 재사용 워크플로라 따로 실행 기록이 없으므로, 배지는 워크플로 상태가 아니라 main 마지막 커밋의 작업 결과(check-runs, 작업 이름 `flutter / flutter` 등)를 읽습니다. 모든 커밋에서 CI를 돌리므로(`[skip ci]` 쓰지 않음) main 마지막 커밋에는 늘 결과가 있습니다. `Data`는 배지 없이 돕니다. 정식 서명 키는 CI에 두지 않습니다 (§4.5).
 

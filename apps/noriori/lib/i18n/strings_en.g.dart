@@ -53,6 +53,7 @@ class TranslationsEn with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$ticket$en ticket = _Translations$ticket$en._(_root);
 	@override late final _Translations$sources$en sources = _Translations$sources$en._(_root);
 	@override late final _Translations$editRide$en editRide = _Translations$editRide$en._(_root);
+	@override late final _Translations$split$en split = _Translations$split$en._(_root);
 	@override late final _Translations$lineDetail$en lineDetail = _Translations$lineDetail$en._(_root);
 	@override late final _Translations$service$en service = _Translations$service$en._(_root);
 	@override late final _Translations$deleted$en deleted = _Translations$deleted$en._(_root);
@@ -116,6 +117,7 @@ class TranslationsEn with BaseTranslations<AppLocale, Translations> implements T
 	];
 	@override late final _Translations$date$en date = _Translations$date$en._(_root);
 	@override late final _Translations$pack$en pack = _Translations$pack$en._(_root);
+	@override late final _Translations$planned$en planned = _Translations$planned$en._(_root);
 }
 
 // Path: app
@@ -204,7 +206,6 @@ class _Translations$map$en implements Translations$map$ko {
 	@override String get firstRideHint => 'Pick a line and tap 2 stations';
 	@override String left({required Object km}) => '${km} km to go';
 	@override String get continueTitle => 'Continue riding';
-	@override String get onlyRidden => 'Ridden only';
 	@override String get sheetHandle => 'Show all lines in progress';
 	@override String get year => 'Year';
 	@override String get yearHint => 'Only sections ridden by that year';
@@ -548,6 +549,7 @@ class _Translations$session$en implements Translations$session$ko {
 	@override String spokenSince({required Object year}) => 'In service from ${year}';
 	@override String get spokenNotOpen => 'Not open yet';
 	@override String spokenBranchNoEnd({required Object line}) => '${line}, branch';
+	@override String get swapEndpoints => 'Swap ends';
 }
 
 // Path: data
@@ -644,7 +646,6 @@ class _Translations$importing$en implements Translations$importing$ko {
 		one: '${count} row with no matching line',
 		other: '${count} rows with no matching line',
 	);
-	@override String get missedHint => 'Kept as rides, not counted toward completion';
 	@override String broken({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: '${count} row unreadable',
 		other: '${count} rows unreadable',
@@ -722,6 +723,7 @@ class _Translations$ticket$en implements Translations$ticket$ko {
 	// Translations
 	@override String get completeStamp => '完乗';
 	@override String get rideStamp => '乗車';
+	@override String get plannedStamp => '予定';
 	@override String get undo => 'Undo';
 	@override String get noDate => 'Date unknown';
 	@override String get allTime => 'All time';
@@ -776,6 +778,59 @@ class _Translations$editRide$en implements Translations$editRide$ko {
 	@override String get delete => 'Delete';
 	@override String get unridable => 'Closed, not yet open, suspended or not stopping. No changes made';
 	@override String get failed => 'Couldn\'t save. No changes made';
+	@override String get route => 'Route';
+	@override String get routeEdit => 'Change route';
+	@override String get changed => 'Changed';
+	@override String get reset => 'Revert';
+	@override String get apply => 'Apply';
+	@override String get changeLine => 'Change line';
+	@override String get reselectTo => 'Pick arrival station again';
+	@override String get needsCheck => 'Needs check';
+	@override String get multiLineLocked => 'Multi-line ride · Route locked';
+	@override String get serviceLocked => 'Through-service ride · Route locked';
+	@override String get unridableHere => 'Not rideable on this date';
+	@override String get discardTitle => 'Unsaved changes';
+	@override String get discardBody => 'Leaving discards your changes';
+	@override String get discard => 'Discard';
+	@override String get keepEditing => 'Keep editing';
+	@override String get split => 'Split ride';
+	@override String get saveBeforeSplit => 'Save first';
+	@override String get serviceRepick => 'Repick by service';
+}
+
+// Path: split
+class _Translations$split$en implements Translations$split$ko {
+	_Translations$split$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Split ride';
+	@override String pieces({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} ride',
+		other: '${n} rides',
+	);
+	@override String alightedAdded({required Object n}) => 'Got off +${n}';
+	@override String get copied => 'Notes, train and other fields copied to every ride';
+	@override String get lineBoundaries => 'Line changes';
+	@override String get transfers => 'Transfers';
+	@override String hiddenSkipped({required Object n}) => '${n} junctions excluded';
+	@override String get alightAtCuts => 'Got off at split stations';
+	@override String apply({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Split into ${n}',
+		other: 'Split into ${n}',
+	);
+	@override String done({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Split into ${n} ride',
+		other: 'Split into ${n} rides',
+	);
+	@override String occurrence({required Object n}) => 'visit ${n}';
+	@override String get cutHere => 'Split here';
+	@override String get cutOn => 'Split';
+	@override String get pickHint => 'Pick stations to split at';
+	@override String get whyNoStop => 'Trains this way don\'t stop here';
+	@override String get whyChangesPath => 'Splitting would change the route';
+	@override String get failed => 'Couldn\'t split';
 }
 
 // Path: lineDetail
@@ -1144,6 +1199,39 @@ class _Translations$pack$en implements Translations$pack$ko {
 	@override String get retry => 'Try again';
 	@override String get recheck => 'Check again';
 	@override String get details => 'Details';
+}
+
+// Path: planned
+class _Translations$planned$en implements Translations$planned$ko {
+	_Translations$planned$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get badge => 'Planned';
+	@override String daysLeft({required Object n}) => 'D-${n}';
+	@override String get legend => 'Upcoming';
+	@override String get dateNote => 'Counts as ridden from 0:00 JST that day';
+	@override String get exactDay => 'Planned rides need an exact day';
+	@override String get tooFar => 'Up to 1 year ahead';
+	@override String get save => 'Save plan';
+	@override String get added => 'Plan added';
+	@override String get ticket => 'Upcoming ticket';
+	@override String newKm({required Object km}) => 'New when ridden: ${km} km';
+	@override String get noNew => 'No new sections';
+	@override String get becomes => 'Planned rides stay out of stats';
+	@override String bannerTitle({required Object n}) => 'Past plans: ${n}';
+	@override String get bannerBody => 'Keep if ridden; edit or delete if not';
+	@override String get keep => 'Keep';
+	@override String tripKm({required Object ridden, required Object planned}) => '${ridden} km (+${planned} km planned)';
+	@override String summary({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Upcoming: ${n} ride · ${km} km',
+		other: 'Upcoming: ${n} rides · ${km} km',
+	);
+	@override String exportSkipped({required Object n}) => '${n} planned excluded';
+	@override String get section => 'Rides';
+	@override String get ridden => 'Ridden';
+	@override String plus({required Object n}) => '+${n} planned';
 }
 
 // Path: map.chip
@@ -1521,7 +1609,6 @@ extension on TranslationsEn {
 			'map.firstRideHint' => 'Pick a line and tap 2 stations',
 			'map.left' => ({required Object km}) => '${km} km to go',
 			'map.continueTitle' => 'Continue riding',
-			'map.onlyRidden' => 'Ridden only',
 			'map.sheetHandle' => 'Show all lines in progress',
 			'map.year' => 'Year',
 			'map.yearHint' => 'Only sections ridden by that year',
@@ -1821,6 +1908,7 @@ extension on TranslationsEn {
 			'session.spokenSince' => ({required Object year}) => 'In service from ${year}',
 			'session.spokenNotOpen' => 'Not open yet',
 			'session.spokenBranchNoEnd' => ({required Object line}) => '${line}, branch',
+			'session.swapEndpoints' => 'Swap ends',
 			'data.osBackupLarge' => 'Over 20 MB: may not fit in Android cloud backup. Choose a backup folder',
 			'data.title' => 'Backup and restore',
 			'data.folder' => 'Backup folder',
@@ -1912,7 +2000,6 @@ extension on TranslationsEn {
 			'importing.existing' => 'Already in your rides',
 			'importing.deleted' => 'Also restore deleted rides',
 			'importing.missed' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} row with no matching line', other: '${count} rows with no matching line', ), 
-			'importing.missedHint' => 'Kept as rides, not counted toward completion',
 			'importing.broken' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} row unreadable', other: '${count} rows unreadable', ), 
 			'importing.brokenHint' => 'Malformed, not imported',
 			'importing.kmDiffers' => ({required num n, required Object count}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${count} row differs in distance', other: '${count} rows differ in distance', ), 
@@ -1963,6 +2050,7 @@ extension on TranslationsEn {
 			'importing.manualMissing' => 'Import row not found',
 			'ticket.completeStamp' => '完乗',
 			'ticket.rideStamp' => '乗車',
+			'ticket.plannedStamp' => '予定',
 			'ticket.undo' => 'Undo',
 			'ticket.noDate' => 'Date unknown',
 			'ticket.allTime' => 'All time',
@@ -2029,6 +2117,41 @@ extension on TranslationsEn {
 			'editRide.delete' => 'Delete',
 			'editRide.unridable' => 'Closed, not yet open, suspended or not stopping. No changes made',
 			'editRide.failed' => 'Couldn\'t save. No changes made',
+			'editRide.route' => 'Route',
+			'editRide.routeEdit' => 'Change route',
+			'editRide.changed' => 'Changed',
+			'editRide.reset' => 'Revert',
+			'editRide.apply' => 'Apply',
+			'editRide.changeLine' => 'Change line',
+			'editRide.reselectTo' => 'Pick arrival station again',
+			'editRide.needsCheck' => 'Needs check',
+			'editRide.multiLineLocked' => 'Multi-line ride · Route locked',
+			'editRide.serviceLocked' => 'Through-service ride · Route locked',
+			'editRide.unridableHere' => 'Not rideable on this date',
+			'editRide.discardTitle' => 'Unsaved changes',
+			'editRide.discardBody' => 'Leaving discards your changes',
+			'editRide.discard' => 'Discard',
+			'editRide.keepEditing' => 'Keep editing',
+			'editRide.split' => 'Split ride',
+			'editRide.saveBeforeSplit' => 'Save first',
+			'editRide.serviceRepick' => 'Repick by service',
+			'split.title' => 'Split ride',
+			'split.pieces' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride', other: '${n} rides', ), 
+			'split.alightedAdded' => ({required Object n}) => 'Got off +${n}',
+			'split.copied' => 'Notes, train and other fields copied to every ride',
+			'split.lineBoundaries' => 'Line changes',
+			'split.transfers' => 'Transfers',
+			'split.hiddenSkipped' => ({required Object n}) => '${n} junctions excluded',
+			'split.alightAtCuts' => 'Got off at split stations',
+			'split.apply' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Split into ${n}', other: 'Split into ${n}', ), 
+			'split.done' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Split into ${n} ride', other: 'Split into ${n} rides', ), 
+			'split.occurrence' => ({required Object n}) => 'visit ${n}',
+			'split.cutHere' => 'Split here',
+			'split.cutOn' => 'Split',
+			'split.pickHint' => 'Pick stations to split at',
+			'split.whyNoStop' => 'Trains this way don\'t stop here',
+			'split.whyChangesPath' => 'Splitting would change the route',
+			'split.failed' => 'Couldn\'t split',
 			'lineDetail.soloMap' => 'Show only this line on the map',
 			'lineDetail.current' => 'Current',
 			'lineDetail.allTime' => 'All time',
@@ -2276,6 +2399,27 @@ extension on TranslationsEn {
 			'pack.retry' => 'Try again',
 			'pack.recheck' => 'Check again',
 			'pack.details' => 'Details',
+			'planned.badge' => 'Planned',
+			'planned.daysLeft' => ({required Object n}) => 'D-${n}',
+			'planned.legend' => 'Upcoming',
+			'planned.dateNote' => 'Counts as ridden from 0:00 JST that day',
+			'planned.exactDay' => 'Planned rides need an exact day',
+			'planned.tooFar' => 'Up to 1 year ahead',
+			'planned.save' => 'Save plan',
+			'planned.added' => 'Plan added',
+			'planned.ticket' => 'Upcoming ticket',
+			'planned.newKm' => ({required Object km}) => 'New when ridden: ${km} km',
+			'planned.noNew' => 'No new sections',
+			'planned.becomes' => 'Planned rides stay out of stats',
+			'planned.bannerTitle' => ({required Object n}) => 'Past plans: ${n}',
+			'planned.bannerBody' => 'Keep if ridden; edit or delete if not',
+			'planned.keep' => 'Keep',
+			'planned.tripKm' => ({required Object ridden, required Object planned}) => '${ridden} km (+${planned} km planned)',
+			'planned.summary' => ({required num n, required Object km}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Upcoming: ${n} ride · ${km} km', other: 'Upcoming: ${n} rides · ${km} km', ), 
+			'planned.exportSkipped' => ({required Object n}) => '${n} planned excluded',
+			'planned.section' => 'Rides',
+			'planned.ridden' => 'Ridden',
+			'planned.plus' => ({required Object n}) => '+${n} planned',
 			_ => null,
 		};
 	}

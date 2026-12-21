@@ -1,0 +1,40 @@
+Record how much of Japan's railway network you have ridden. Pick the stretch you rode and it is painted on the map, with completion rates by line, operator and prefecture.
+
+FEATURES
+
+Every Line Since 1950
+• Every passenger line in Japan open on or after 1 January 1950
+• JR and the former JNR, private railways, subways, trams, monorails, AGT and cable cars
+• Lines that have since closed can still be recorded
+
+Rides on the Right Day
+• Give each ride a date
+• Stations, distances, transfers and through services follow the network as it was that day
+• Log upcoming rides ahead, shown as dashed lines on the map
+
+Offline Map & Line Diagrams
+• The map and line diagrams work without a connection
+• JR and other operators are drawn in different colours
+• Light and dark themes
+
+Stats & Collection
+• Completion by line, operator, prefecture and year
+• See which lines are almost complete
+• Find unridden sections near you
+
+Private by Design
+• Records stay on your device, with automatic backups to a folder you choose
+• No account, no ads, no tracking
+• Location is only used to find nearby unridden sections and never leaves the device
+
+Noritsubushi Import
+• Import the CSV exported from Noritsubushi, with duplicate checks and manual matching
+• Export in the same format
+
+Signed Data Updates
+• Update the railway data pack from Settings
+• Only packs signed with the project's Ed25519 keys are accepted
+
+In English, Japanese and Korean. In Japanese, kanji station names show their reading in hiragana.
+
+Source code, data sources and licences: https://github.com/1window2/noriori

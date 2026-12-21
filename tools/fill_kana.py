@@ -1,9 +1,11 @@
 # -*- coding: utf-8 -*-
 # 이름이 비어 있는 역·노선·회사와 열람 전용 역의 읽기를 모은다
 import json,re,sys
-sys.path.insert(0,'tools')
+from pathlib import Path
+ROOT=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT/'tools'))
 from lib import *
-g=json.load(open('data/candidates/gen_report.json',encoding='utf-8'))
+g=json.load(open(ROOT/'data'/'candidates'/'gen_report.json',encoding='utf-8'))
 W=[]
 for et,i,n in g['pending']:
     if et=='node':
@@ -18,5 +20,5 @@ for a in load('archive'):
 seen=set();U=[]
 for w in W:
     if w[0] not in seen:seen.add(w[0]);U.append(w)
-json.dump(U,open('data/candidates/kana_want.json','w',encoding='utf-8'),ensure_ascii=False)
+json.dump(U,open(ROOT/'data'/'candidates'/'kana_want.json','w',encoding='utf-8'),ensure_ascii=False)
 print(len(U))

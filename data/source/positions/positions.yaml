@@ -9566,7 +9566,7 @@
 - {"node": "n_bunsen", "lat": 43.514419, "lon": 143.719367, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_kawakami", "lat": 43.546622, "lon": 143.72105, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_sho_toshibetsu", "lat": 43.588172, "lon": 143.679472, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_sempoku", "lat": 43.6248, "lon": 143.60374, "quality": "approx", "checked": "2026-11-20", "source": "n02"}
+- {"node": "n_sempoku", "lat": 43.6187219, "lon": 143.6243873, "quality": "approx", "checked": "2026-12-21", "source": "hand", "why": "釧北(池北線 신호장→仮乗降場) 자리: 공식 km 小利別→釧北 6.0(『停車場一覧』昭和9年12月15日現在 NDL 1212697 コマ101 「小利別 6.3 93.5 … 釧北信號場 せんぽく 6.0 99.5 … 置戶 9.9 109.4」) + ja.wikipedia 「釧北仮乗降場」 좌표 43°37′7.9″N 143°37′28.3″E(1977 공중사진 캡션 「丁度カーブの中間に信号場が設けられた」). 옛 선로를 따라 잰 小利別→위키 점 6,049 m(공식 6.0 km와 49 m 차). 앞 N02 점은 小利別에서 7,994 m로 置戸 쪽 약 1.95 km 밀려 있었음. 그린 선 위 투영점, 정밀도 ±50 m(25 m 기준 미달, 틀린 점을 바로잡는 값) (Wave 1 2026-12-20) / 앞 값 43.6248,143.60374"}
 - {"node": "n_oketo", "lat": 43.677008, "lon": 143.589783, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_toyozumi", "lat": 43.701361, "lon": 143.630661, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_sakaino", "lat": 43.714242, "lon": 143.660128, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
@@ -11027,7 +11027,7 @@
 - {"node": "n_enhoro", "lat": 43.009139, "lon": 142.043583, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_minami_oyubari", "lat": 43.022611, "lon": 142.082306, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_shuparoko", "lat": 43.03375, "lon": 142.099889, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_nojomae", "lat": 43.04687, "lon": 142.09658, "quality": "approx", "source": "n05", "checked": "2026-11-08", "why": "農場前(大夕張鉄道) N05 역 점, 수집 EB03_11425005"}
+- {"node": "n_nojomae", "lat": 43.0346349, "lon": 142.0996361, "quality": "approx", "checked": "2026-12-21", "source": "hand", "why": "農場前(大夕張鉄道) 자리: 공식 km シューパロ湖–農場前 0.1(합 3.4)과 ja.wikipedia 「シューパロ湖駅は若干南大夕張駅方に寄ったほぼ同位置」에 따라 옛 선로 위 シューパロ湖에서 0.1 km 지점(옛 선로 シューパロ湖→明石町 3,392 m, 공식 합 3.4 km와 맞음). 앞 N05 점은 약 1.48 km 북쪽으로 밀려 있었음. 정밀도 ±100 m(25 m 기준 미달, 틀린 점을 바로잡는 값) (Wave 1 2026-12-20) / 앞 값 43.04687,142.09658"}
 - {"node": "n_akashicho", "lat": 43.062139, "lon": 142.101917, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_chitosemachi_oyubari", "lat": 43.073778, "lon": 142.104444, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_oyubari", "lat": 43.08134, "lon": 142.10207, "quality": "precise", "source": "hand", "checked": "2026-12-16"}
@@ -11049,7 +11049,7 @@
 - {"node": "n_ebishima_rumoi", "lat": 43.851296, "lon": 141.88144, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_hondorijokojo", "lat": 43.867041, "lon": 141.89781, "quality": "approx", "checked": "2026-12-17", "source": "n05"}
 - {"node": "n_horoshin", "lat": 43.8825, "lon": 141.916861, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_fukuroji", "lat": 43.907019, "lon": 141.92117, "quality": "approx", "checked": "2026-11-20", "source": "interpolated"}
+- {"node": "n_fukuroji", "lat": 43.905726, "lon": 141.9208691, "quality": "approx", "checked": "2026-11-20", "source": "interpolated"}
 - {"node": "n_shinuryu", "lat": 43.937667, "lon": 141.926556, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_takarasawa", "lat": null, "lon": null, "quality": "none", "checked": "2026-12-17", "source": "nopos", "why": "좌표 철회(12회차 2차 동결 독립 감사 1회차 F1, 2026-12-17): 25 m 이내 비-OSM 근거 없음. 닿는 칸(留萌鉄道 新雨竜–宝沢乗降場–太刀別)이 OSM 선형뿐이라 보간 좌표 43.9486,141.938778의 근거가 없었음. N05-24 EB03_11426006 留萌鉄道 「宝沢」(1952–1962) 점 43.946737,141.935132는 「駅位置推定」 표지이고 이웃 역까지 직선 1221 m·742 m ↔ 영업 km 1.6·0.4로 어긋남. 지도에 점을 그리지 않음(docs/research/audit9-open.csv E 자리). 좌표 없음, OSM 미사용"}
 - {"node": "n_tachibetsu", "lat": 43.951333, "lon": 141.941833, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
@@ -12826,7 +12826,7 @@
 - {"node": "n_kitaaiba", "lat": 35.379999, "lon": 136.03423, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_omiimazu", "lat": 35.401991, "lon": 136.030642, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
 - {"node": "n_tomikawa_saru", "lat": 42.516865, "lon": 142.020855, "quality": "approx", "checked": "2026-11-20", "source": "station_database"}
-- {"node": "n_higashisarufuto", "lat": 42.52224, "lon": 142.0298, "quality": "approx", "checked": "2026-11-20", "source": "interpolated"}
+- {"node": "n_higashisarufuto", "lat": 42.5216631, "lon": 142.0294833, "quality": "approx", "checked": "2026-11-20", "source": "interpolated"}
 - {"node": "n_shiunkotsu", "lat": 42.551973, "lon": 142.067489, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_saruba", "lat": 42.56286, "lon": 142.090115, "quality": "approx", "checked": "2026-11-20", "source": "n05"}
 - {"node": "n_nina", "lat": 42.57477, "lon": 142.113319, "quality": "approx", "checked": "2026-11-20", "source": "n05"}

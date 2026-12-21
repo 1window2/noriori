@@ -8,7 +8,7 @@ export 'package:noriori_store/noriori_store.dart' show TripSummary;
 
 /// 여정 목록. 기록이 하나도 없는 여정은 보이지 않는다.
 final tripListProvider = StreamProvider<List<TripSummary>>(
-  (ref) => ref.watch(recordQueriesProvider).watchTrips(),
+  (ref) => ref.watch(recordQueriesProvider).watchTrips(today: ref.watch(todayProvider)),
 );
 
 final tripCommandsProvider = Provider<TripCommands>(TripCommands.new);
@@ -31,7 +31,7 @@ final class TripCommands {
   Future<Change> make(String title, Iterable<RideId> ids) async {
     final now = _now;
     final trip = Trip(
-      tripId: TripId(uuidV7(millis: now, randomBytes: secureRandomBytes())),
+      tripId: TripId(newUuid(now)),
       title: title,
       createdAt: now,
       updatedAt: now,

@@ -6,7 +6,10 @@ An app for recording how much of Japan's railway network you have ridden. Pick t
 
 - Covers every passenger line in Japan that was open on or after 1 January 1950, including lines that have since closed: JR and the former JNR, private railways, subways, trams, monorails, AGT, cable cars, and the few guideway bus, trolleybus and maglev lines run as railways. Lines and stations that closed before 1950 are shown for reference only and cannot be recorded.
 - Rides can be dated. Stations, distances, transfers and through services follow the network as it was on that day, so a ride on a line that has since closed or been renamed is recorded as it was.
-- The map and line diagrams work offline. Pick a map style; JR (and the former JNR) and other operators are drawn in different colours.
+- Saved rides can be edited: change the departure and arrival stations, swap them with one tap, pick the through service again, or split one ride into several at any station along the route.
+- Upcoming rides can be logged up to 1 year ahead. They show as dashed lines on the map, stay out of completion rates, and count as ridden from 0:00 JST on the day of travel.
+- The ride list can be searched by line, station or stations passed through, filtered and sorted; deleted rides can be undone for 5 seconds and are kept for 30 days.
+- The map and line diagrams work offline. Pick a map style; JR (and the former JNR) and other operators are drawn in different colours, and neighbouring countries' land is drawn in a soft contrasting tone.
 - Records stay on your device and are backed up automatically to a folder you choose. No account, no ads.
 - Imports the CSV exported from Noritsubushi, with duplicate candidates, manual matching of unmatched rows and bulk change to alighted, and exports in the same format.
 - The data pack can be updated online from Settings. Only packs signed with the project's Ed25519 keys are accepted (see [Verifying data packs](#verifying-data-packs)).
@@ -23,17 +26,17 @@ An app for recording how much of Japan's railway network you have ridden. Pick t
   https://github.com/1window2/noriori/releases/latest/download/altstore.json
   ```
 
-  In AltStore or SideStore, open `Sources`, tap `+` and paste this address. To get the IPA directly, use `noriori-<version>-b<build>.ipa` from Releases. Pre-release builds (0.x) are not listed in the source.
+  In AltStore or SideStore, open `Sources`, tap `+` and paste this address. The source lists the app with its description, screenshots and release notes in English. To get the IPA directly, use `noriori-<version>-b<build>.ipa` from Releases. Pre-release builds (0.x) are not listed in the source.
 
 ## Data
 
 Line composition and ownership follow official sources (the MLIT railway handbook 鉄道要覧 and legal records). Track geometry comes from the National Land Numerical Information datasets (N02, N05) and OpenStreetMap. Current sections across Japan follow the railway centre lines of the GSI optimised vector tiles (国土地理院最適化ベクトルタイル, used under the GSI terms of use, PDL 1.0), and a few sections are traced from GSI vector tiles and aerial photos. Station lists, dates, distances and readings are cross-checked against company histories, official statistics, the National Diet Library's digitised collections and Wikipedia. A fact is used only when 1 primary source or 2 independent secondary sources support it, and the source is kept with every corrected row. The only exception is readings found only in the railforum station lists, which are used and marked as resting on a single source. Dates are actual service dates. When only a range is known, the range is stored as is.
 
-The current edition is `2026-12-19` (reference date 2026-11-20, 27,319.7 km of current route). The database and its public IDs are frozen: two consecutive independent full audits found no errors, and IDs are locked across editions (`data/ids.lock`, with redirects for merged or renamed entities). Sources and licences per file are in [data/NOTICE.md](data/NOTICE.md).
+The current edition is `2026-12-21` (reference date 2026-11-20, 27,319.7 km of current route). 9,983 of the 10,029 current sections (99.5%) are drawn from the GSI railway centre lines. The database and its public IDs are frozen: two consecutive independent full audits found no errors, and IDs are locked across editions (`data/ids.lock`, with redirects for merged or renamed entities). Sources and licences per file are in [data/NOTICE.md](data/NOTICE.md).
 
 ## Help wanted
 
-Some facts could not be confirmed from any public source, so they are stored as ranges or estimates, or left blank: old stop readings that rest on a single source, dates and existence of 1940s–60s tram stops, wartime closures, old through services and junction curves, line names under earlier operators, and a few official English names and distances. The full list (939 rows) is [docs/research/audit9-open.csv](docs/research/audit9-open.csv).
+Some facts could not be confirmed from any public source, so they are stored as ranges or estimates, or left blank: old stop readings that rest on a single source, dates and existence of 1940s–60s tram stops, wartime closures, old through services and junction curves, line names under earlier operators, and a few official English names and distances. The full list is [docs/research/audit9-open.csv](docs/research/audit9-open.csv): 894 rows, 65 about current lines and 829 about past ones. 403 of them (29 current, 374 past) are dates known only as a span of years (bundle `Q`).
 
 If you have material that settles any row (company histories, timetables, 官報 or official notices, old route maps, station sign photos), please open an [issue](https://github.com/1window2/noriori/issues) or a [discussion](https://github.com/1window2/noriori/discussions). The title, year and page alone help a lot.
 

@@ -4,9 +4,10 @@
 import sqlite3,json,os,re,math,collections,datetime,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 B=sys.argv[1] if len(sys.argv)>1 else os.path.join(ROOT,'build')
-m=sqlite3.connect(os.path.join(B,'master.sqlite'));n=sqlite3.connect(os.path.join(B,'names.sqlite'))
-m.row_factory=sqlite3.Row
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+from common import decode_polyline,open_ro
+m=open_ro(os.path.join(B,'master.sqlite'));n=open_ro(os.path.join(B,'names.sqlite'))
+m.row_factory=sqlite3.Row
 from lib import AS_OF,lohi,znorm as znorm_
 from rules import FLOOR,ovr as OVR,ivl,may,must,dlo,dhi,SYSCLS,turn_limit,variants,STOP_TAIL,MARK_TAIL,dist_m,NEAR,junction_not,covers
 TODAY=AS_OF;BASE=FLOOR;ON='ongoing'
@@ -1453,24 +1454,10 @@ for k,v in byg.items():
             if (frozenset((l1,l2)),k) not in PRK:rows.append((ln(l1),ln(l2),e1,e2,nn(E[e1][0]),nn(E[e1][1])))
 # 같은 역 쌍만으로는 병주가 아니다(지하철·지상 별선). 이중 집계 위험은 아래 선형 겹침 검사가 잡는다
 put('K09a 같은 역 쌍을 잇는 다른 노선 칸에 병주 판정 없음',rows,30,lvl='warn')
-def dec(s):
-    """구글 polyline(1e-5)을 (위도, 경도) 목록으로"""
-    out=[];i=0;la=lo_=0
-    while i<len(s):
-        for c in (0,1):
-            sh=r_=0
-            while True:
-                b=ord(s[i])-63;i+=1;r_|=(b&0x1f)<<sh;sh+=5
-                if b<0x20:break
-            d=~(r_>>1) if r_&1 else r_>>1
-            if c==0:la+=d
-            else:lo_+=d
-        out.append((la/1e5,lo_/1e5))
-    return out
 SHP=dict(m.execute('select edge_id,polyline from edge_shape').fetchall())
 _DC={}
 def DEC(e):
-    if e not in _DC:_DC[e]=dec(SHP[e])
+    if e not in _DC:_DC[e]=decode_polyline(SHP[e])
     return _DC[e]
 def segd(p,a,b):
     """점 p와 선분 ab의 거리(km, 평면 근사)"""

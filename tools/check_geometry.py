@@ -5,13 +5,14 @@
 import sys,os,re,json,math,sqlite3,collections
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from lib import *
+from common import decode_polyline,open_ro
 GAP_LINE=.02   # 같은 노선의 이웃 끝 간격 (km)
 GAP_ANY=.3     # 다른 노선까지 포함한 이웃 끝 간격 (km)
 END=.3         # 끝점과 역의 거리 (km)
 PLAT=.8        # 끝을 그 노선의 N02 승강장에 맞춘 구간은 공유 노드 좌표와 이만큼 떨어질 수 있다 (km)
 TRACK=.3       # 역과 자기 구간 선로의 거리 (km)
 SPIKE=.05      # 되돌아가는 꺾임으로 볼 다리 길이 (km)
-m=sqlite3.connect(os.path.join(BUILD,'master.sqlite'))
+m=open_ro(os.path.join(BUILD,'master.sqlite'))
 cur={r[0] for r in m.execute("select distinct edge_id from edge_attr where valid_to='ongoing'")}
 # 나뉜 역(station_split)의 같은 km 점 칸은 컴파일이 두 노드 좌표 직선으로 만드는 0 km 칸이라 원본(data/source)에 없다 (11회차 S1)
 if m.execute("select 1 from sqlite_master where type='table' and name='station_split'").fetchone():
@@ -114,18 +115,6 @@ F['license']+=[(r[0],'좌표 출처가 OSM') for r in m.execute("select node_id 
 # 타일이 없으면(tippecanoe 없음) 재지 않고 알린다
 TILE_EXTRA=.75    # 두 끝 이음(0.35 km씩)과 여유 (km)
 TILE_RATIO=.05
-def _poly(s):
-    out=[];i=0;la=lo=0
-    while i<len(s):
-        v=[]
-        for _ in range(2):
-            r=sh=0
-            while True:
-                b=ord(s[i])-63;i+=1;r|=(b&0x1f)<<sh;sh+=5
-                if b<0x20:break
-            v.append(~(r>>1) if r&1 else r>>1)
-        la+=v[0];lo+=v[1];out.append((lo/1e5,la/1e5))
-    return out
 TILES={}
 TPC=collections.defaultdict(list)    # 칸 번호 -> z14 타일 조각(경위도)
 TEND=collections.defaultdict(list)   # 칸 번호 -> 조각 끝 [(경위도, 타일 안쪽인가)]
@@ -203,7 +192,7 @@ if os.path.exists(_tf[0]):
                         # 조각 끝이 타일 안쪽이면 선의 참 끝이다(타일 경계 끝은 이웃 타일 조각으로 이어짐)
                         for j_,q_ in ((0,pc_[0]),(-1,pc_[-1])):TEND[pr_['n']].append((ll_[j_],0<q_[0]<ext_ and 0<q_[1]<ext_))
         r_.close()
-    _shape={e_:_poly(s_) for e_,s_ in m.execute('select edge_id,polyline from edge_shape')}
+    _shape={e_:decode_polyline(s_,order='lonlat') for e_,s_ in m.execute('select edge_id,polyline from edge_shape')}
     for e_,n_,k_ in m.execute("select e.id,e.n,k.m from edge e left join edge_km k on k.edge_id=e.id where e.id in (select edge_id from edge_attr where valid_to='ongoing') order by e.n"):
         if not k_:continue
         if n_ in TILES:TILE_KM[e_]=round(TILES[n_],3)
@@ -638,20 +627,7 @@ for e in sorted(edges):
 # 닿는 칸에 배포 선형이 하나도 없으면(OSM 선형만이거나 선형 없음) 보간 좌표가 25 m 안인지 비-OSM 근거로 볼 수 없으므로 실패로 센다(12회차 2차 동결 독립 감사 1회차 F1:
 # 濁池 127 m·本通乗降場 120 m 등 8곳). 고치는 길은 비-OSM 1차 근거(N05·N02·地理院) 좌표로 바꾸거나, 근거가 없으면 좌표를 비우고 audit9-open.csv E 자리에 올리는 것이다(OSM 좌표·선형 복사 금지)
 INTERP=.025
-def _dec(s_):
-    i_=0;la_=lo_=0;o_=[]
-    while i_<len(s_):
-        for k_ in (0,1):
-            sh_=r_=0
-            while True:
-                b_=ord(s_[i_])-63;i_+=1;r_|=(b_&0x1f)<<sh_;sh_+=5
-                if b_<0x20:break
-            v_=~(r_>>1) if r_&1 else r_>>1
-            if k_==0:la_+=v_
-            else:lo_+=v_
-        o_.append((lo_/1e5,la_/1e5))
-    return o_
-_SH={e_:_dec(p_) for e_,p_ in m.execute('select edge_id,polyline from edge_shape')}
+_SH={e_:decode_polyline(p_,order='lonlat') for e_,p_ in m.execute('select edge_id,polyline from edge_shape')}
 _ADJ=collections.defaultdict(list)
 for e_,a_,b_ in m.execute('select id,from_node,to_node from edge'):_ADJ[a_].append(e_);_ADJ[b_].append(e_)
 for n_,la_,lo_ in m.execute("select node_id,lat,lon from node_position where source='interpolated' and lat is not null"):

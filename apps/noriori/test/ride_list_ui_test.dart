@@ -657,7 +657,7 @@ void main() {
       }
 
       bool on() => tester.widget<SwitchListTile>(find.byType(SwitchListTile)).value;
-      Future<int> saved() async => (await tester.runAsync(() => RecordQueries(db).watchVisits().first))!.length;
+      Future<int> saved() async => (await tester.runAsync(() => RecordQueries(db).watchVisits(today: '2100-01-01').first))!.length;
 
       await tester.tap(find.text('열기'));
       await tester.pumpAndSettle();

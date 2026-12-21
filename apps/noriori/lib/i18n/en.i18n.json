@@ -51,7 +51,6 @@
     "firstRideHint": "Pick a line and tap 2 stations",
     "left": "$km km to go",
     "continueTitle": "Continue riding",
-    "onlyRidden": "Ridden only",
     "sheetHandle": "Show all lines in progress",
     "year": "Year",
     "yearHint": "Only sections ridden by that year",
@@ -406,7 +405,8 @@
     "spokenLaneNext": "$line, continues to $next",
     "spokenSince": "In service from $year",
     "spokenNotOpen": "Not open yet",
-    "spokenBranchNoEnd": "$line, branch"
+    "spokenBranchNoEnd": "$line, branch",
+    "swapEndpoints": "Swap ends"
   },
   "data": {
     "osBackupLarge": "Over 20 MB: may not fit in Android cloud backup. Choose a backup folder",
@@ -518,7 +518,6 @@
       "one": "$count row with no matching line",
       "other": "$count rows with no matching line"
     },
-    "missedHint": "Kept as rides, not counted toward completion",
     "broken": {
       "one": "$count row unreadable",
       "other": "$count rows unreadable"
@@ -589,6 +588,7 @@
   "ticket": {
     "completeStamp": "完乗",
     "rideStamp": "乗車",
+    "plannedStamp": "予定",
     "undo": "Undo",
     "noDate": "Date unknown",
     "allTime": "All time",
@@ -684,7 +684,53 @@
     "save": "Save",
     "delete": "Delete",
     "unridable": "Closed, not yet open, suspended or not stopping. No changes made",
-    "failed": "Couldn't save. No changes made"
+    "failed": "Couldn't save. No changes made",
+    "route": "Route",
+    "routeEdit": "Change route",
+    "changed": "Changed",
+    "reset": "Revert",
+    "apply": "Apply",
+    "changeLine": "Change line",
+    "reselectTo": "Pick arrival station again",
+    "needsCheck": "Needs check",
+    "multiLineLocked": "Multi-line ride · Route locked",
+    "serviceLocked": "Through-service ride · Route locked",
+    "unridableHere": "Not rideable on this date",
+    "discardTitle": "Unsaved changes",
+    "discardBody": "Leaving discards your changes",
+    "discard": "Discard",
+    "keepEditing": "Keep editing",
+    "split": "Split ride",
+    "saveBeforeSplit": "Save first",
+    "serviceRepick": "Repick by service"
+  },
+  "split": {
+    "title": "Split ride",
+    "pieces": {
+      "one": "$n ride",
+      "other": "$n rides"
+    },
+    "alightedAdded": "Got off +$n",
+    "copied": "Notes, train and other fields copied to every ride",
+    "lineBoundaries": "Line changes",
+    "transfers": "Transfers",
+    "hiddenSkipped": "$n junctions excluded",
+    "alightAtCuts": "Got off at split stations",
+    "apply": {
+      "one": "Split into $n",
+      "other": "Split into $n"
+    },
+    "done": {
+      "one": "Split into $n ride",
+      "other": "Split into $n rides"
+    },
+    "occurrence": "visit $n",
+    "cutHere": "Split here",
+    "cutOn": "Split",
+    "pickHint": "Pick stations to split at",
+    "whyNoStop": "Trains this way don't stop here",
+    "whyChangesPath": "Splitting would change the route",
+    "failed": "Couldn't split"
   },
   "lineDetail": {
     "soloMap": "Show only this line on the map",
@@ -1004,5 +1050,31 @@
     "retry": "Try again",
     "recheck": "Check again",
     "details": "Details"
+  },
+  "planned": {
+    "badge": "Planned",
+    "daysLeft": "D-$n",
+    "legend": "Upcoming",
+    "dateNote": "Counts as ridden from 0:00 JST that day",
+    "exactDay": "Planned rides need an exact day",
+    "tooFar": "Up to 1 year ahead",
+    "save": "Save plan",
+    "added": "Plan added",
+    "ticket": "Upcoming ticket",
+    "newKm": "New when ridden: $km km",
+    "noNew": "No new sections",
+    "becomes": "Planned rides stay out of stats",
+    "bannerTitle": "Past plans: $n",
+    "bannerBody": "Keep if ridden; edit or delete if not",
+    "keep": "Keep",
+    "tripKm": "$ridden km (+$planned km planned)",
+    "summary": {
+      "one": "Upcoming: $n ride · $km km",
+      "other": "Upcoming: $n rides · $km km"
+    },
+    "exportSkipped": "$n planned excluded",
+    "section": "Rides",
+    "ridden": "Ridden",
+    "plus": "+$n planned"
   }
 }

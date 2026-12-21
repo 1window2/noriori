@@ -12,10 +12,13 @@ enum ExportKind { compat, full }
 
 /// 내보낸 결과. CP932에 없는 글자가 있으면 UTF-8로 저장했다고 알린다.
 final class ExportDone {
-  const ExportDone({required this.name, required this.fellBack});
+  const ExportDone({required this.name, required this.fellBack, this.plannedSkipped = 0});
 
   final String name;
   final bool fellBack;
+
+  /// 호환판에서 뺀 예정 기록의 수. 노리츠부시는 모든 행을 탄 기록으로 센다.
+  final int plannedSkipped;
 }
 
 final exportCommandsProvider = Provider<ExportCommands>(ExportCommands.new);
@@ -52,14 +55,16 @@ final class ExportCommands {
     final names = await _ref.read(packReaderProvider).exportNames();
     final contents = await session.records.snapshot();
     final exporter = CsvExporter(_ref.read(networkProvider), names);
+    final today = _ref.read(todayProvider);
     final bytes = switch (kind) {
-      ExportKind.compat => compatBytes(exporter.compat(contents.rides)),
+      ExportKind.compat => compatBytes(exporter.compat(contents.rides, today: today)),
       ExportKind.full => fullBytes(exporter.full(contents)),
     };
-    final day = _ref.read(todayProvider).replaceAll('-', '');
+    final skipped = kind == ExportKind.compat ? plannedCount(contents.rides, today: today) : 0;
+    final day = today.replaceAll('-', '');
     final name = 'noriori-${kind.name}-$day.csv';
     await _ref.read(fileShareProvider).share(name, Uint8List.fromList(bytes.bytes));
-    return ExportDone(name: name, fellBack: bytes.fellBack);
+    return ExportDone(name: name, fellBack: bytes.fellBack, plannedSkipped: skipped);
   }
 
   /// 자동 백업과 같은 파일을 지금 만들어 보낸다 (ARCHITECTURE §3.7).
