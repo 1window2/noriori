@@ -19,6 +19,7 @@ import 'package:noriori/features/data/controller/news_controller.dart';
 import 'package:noriori/features/record/controller/journey_controller.dart';
 import 'package:noriori/features/record/controller/line_detail_controller.dart';
 import 'package:noriori/features/record/controller/line_search_controller.dart';
+import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/controller/record_session_controller.dart';
 import 'package:noriori/features/record/controller/service_session_controller.dart';
 import 'package:noriori/features/record/ui/complete_card.dart';
@@ -825,13 +826,16 @@ void main() {
     final container = rig.container();
     addTearDown(container.dispose);
     await container.read(deviceIdProvider.future);
-    final change = await container.read(journeyCommandsProvider).save(journey!, title: '한 번에', date: '2026-11-02');
+    final alight = List.filled(journey!.legs.length - 1, true);
+    final change = await container.read(journeyCommandsProvider).save(journey, title: '한 번에', date: '2026-11-02', alight: alight);
     expect(change, isNotNull);
     final rides = change!.after.whereType<Ride>().toList();
-    expect(rides, hasLength(journey.legs.length));
+    // 이어진 같은 노선 구간은 한 기록이다(v1.0.5 설계 §12.2)
+    final parts = journeyParts(journey.legs, alight);
+    expect(rides, hasLength(parts.length));
     for (final (i, ride) in rides.indexed) {
       expect([ride.journeyId, ride.journeySeq], [rides.first.rideId, i]);
-      expect(ride.legs.single.fromNode.value, journey.legs[i].from);
+      expect([for (final leg in ride.legs) leg.fromNode.value], [for (final leg in parts[i].legs) leg.from]);
       expect(interpreter.unridable(ride), isFalse);
       // 저장한 행에도 그대로 있다
       final saved = (await rig.session.records.ride(ride.rideId))!;
@@ -844,6 +848,156 @@ void main() {
       for (final row in change.after) row.withDeletedAt(99999999),
     ]));
     expect((await rig.session.records.trip(trip.tripId))!.isDeleted, isTrue);
+  });
+
+  group('한 번에 기록 경계 (v1.0.5 설계 §3·§12)', () {
+    // 같은 판·같은 기록 저장소를 다른 시험과 나눠 쓰므로 남긴 기록을 지운다
+    tearDown(() async {
+      final all = await rig.session.records.snapshot();
+      final live = <UserRecord>[
+        for (final ride in all.rides) if (!ride.isDeleted) ride,
+        for (final trip in all.trips) if (!trip.isDeleted) trip,
+      ];
+      if (live.isEmpty) return;
+      await rig.session.records.apply(Change(before: live, after: [for (final row in live) row.withDeletedAt(9999999)]));
+    });
+
+    Map<String, NodeRole> roles(Ride ride) => {for (final hit in RideInterpreter(rig.network).ride(ride).nodes) hit.node.value: hit.role};
+
+    Future<BoundaryState> boundary(ProviderContainer container, Journey journey, int index) async {
+      final a = journey.legs[index];
+      final b = journey.legs[index + 1];
+      final sub = container.listen(boundaryCallProvider((journey: journey, index: index)), (_, _) {});
+      addTearDown(sub.close);
+      if (sub.read().loading) {
+        await container.read(boundaryLinksProvider((a: a.routeId, b: b.routeId, carry: journey.day == null)).future);
+      }
+      return sub.read();
+    }
+
+    test('小倉→下関: 門司는 직통 근거(C), 토글 처음 켜짐·「직통 가능」. 끄고 저장하면 앞 기록 도착·뒤 기록 출발이 통과 짝이다', skip: _skip, () async {
+      final journey = findJourney(rig.network, 'n_kokura', 'n_shimonoseki', date: DateSpan.parse('2026-11-02'), today: '2026-11-02')!;
+      expect([for (final leg in journey.legs) leg.lineId], ['l_kagoshima_main_line', 'l_sanyo_main_line']);
+      final container = rig.container();
+      addTearDown(container.dispose);
+      await container.read(deviceIdProvider.future);
+      final state = await boundary(container, journey, 0);
+      expect(state.call?.kind, BoundaryKind.through);
+      expect([state.call!.toggle, state.call!.defaultAlighted, state.call!.through], [true, true, true]);
+      final change = await container.read(journeyCommandsProvider).save(journey, title: '小倉→下関', date: '2026-11-02', alight: [false]);
+      final rides = change!.after.whereType<Ride>().toList();
+      expect(rides, hasLength(2));
+      expect([rides[0].fromAlighted, rides[0].toAlighted, rides[1].fromAlighted, rides[1].toAlighted], [true, false, false, true]);
+      expect([for (final ride in rides) (ride.journeyId, ride.journeySeq)], [(rides[0].rideId, 0), (rides[0].rideId, 1)]);
+      expect(roles(rides[0])['n_moji'], NodeRole.passed);
+      expect(roles(rides[1])['n_moji'], NodeRole.passed);
+
+      // 기록 수정: 앞 기록의 도착을 다시 승하차로 바꾸면 이웃(뒤 기록)의 출발도 함께 바뀐다. 한 변경이다
+      final commands = container.read(recordCommandsProvider);
+      final before = (await rig.session.records.ride(rides[0].rideId))!;
+      final after = before.edited(
+        dateInput: before.dateInput,
+        times: null,
+        trainName: null,
+        carNo: null,
+        note: null,
+        fromAlighted: true,
+        toAlighted: true,
+      );
+      final edit = await commands.save(before, after);
+      expect(edit.after.whereType<Ride>().map((r) => r.rideId).toSet(), {rides[0].rideId, rides[1].rideId});
+      expect((await rig.session.records.ride(rides[1].rideId))!.fromAlighted, isTrue);
+      // 되돌리면 둘 다 돌아온다
+      await commands.undo(edit);
+      expect((await rig.session.records.ride(rides[0].rideId))!.toAlighted, isFalse);
+      expect((await rig.session.records.ride(rides[1].rideId))!.fromAlighted, isFalse);
+
+      // 나누기 조각처럼 門司에서 출발한 같은 묶음 기록이 둘이면 이웃을 바꾸지 않는다
+      final piece = (await rig.session.records.ride(rides[1].rideId))!;
+      await rig.session.records.apply(Change(before: const [], after: [
+        piece.piece(id: const RideId('piece-copy'), legs: piece.legs, transferNodes: const [], fromAlighted: false, toAlighted: true, updatedAt: 1, deletedAt: null),
+      ]));
+      final again = (await rig.session.records.ride(rides[0].rideId))!;
+      final lone = await commands.save(again, again.edited(dateInput: again.dateInput, times: null, trainName: null, carNo: null, note: null, fromAlighted: true, toAlighted: true));
+      expect(lone.after.whereType<Ride>().map((r) => r.rideId), [rides[0].rideId]);
+      expect((await rig.session.records.ride(rides[1].rideId))!.fromAlighted, isFalse);
+    });
+
+    test('名鉄 名古屋本線→犬山線: 枇杷島分岐点은 연결을 읽지 않고 통과 고정(P), 저장하면 통과다', skip: _skip, () async {
+      final journey = findJourney(rig.network, 'n_meitetsu_nagoya', 'n_iwakura_meitetsu', date: DateSpan.parse('2026-11-02'), today: '2026-11-02')!;
+      expect(journey.legs.first.to, 'n_biwajima_junction');
+      final container = rig.container();
+      addTearDown(container.dispose);
+      await container.read(deviceIdProvider.future);
+      final state = container.read(boundaryCallProvider((journey: journey, index: 0)));
+      expect(state.loading, isFalse);
+      expect(state.call?.kind, BoundaryKind.passed);
+      final change = await container.read(journeyCommandsProvider).save(journey, title: '名古屋→岩倉', date: '2026-11-02', alight: [state.call!.defaultAlighted]);
+      final rides = change!.after.whereType<Ride>().toList();
+      expect([rides[0].toAlighted, rides[1].fromAlighted], [false, false]);
+      expect(roles(rides[0])['n_biwajima_junction'], NodeRole.passed);
+      // 1.0.4처럼 분기점 끝을 「내림」으로 저장한 기록도 해석은 통과다
+      final old = rides[0].piece(id: rides[0].rideId, legs: rides[0].legs, transferNodes: const [], fromAlighted: true, toAlighted: true, updatedAt: 1, deletedAt: null);
+      expect(roles(old)['n_biwajima_junction'], NodeRole.passed);
+      expect(RideInterpreter(rig.network).endStops(old), (from: true, to: false));
+    });
+
+    test('「양 끝 승하차로」는 구조상 서지 않는 끝(분기점)만 꺼진 기록을 바꾸지도 세지도 않는다', skip: _skip, () async {
+      final container = rig.container();
+      addTearDown(container.dispose);
+      RideLeg leg(String route, String line, String from, String to) => RideLeg(
+            seq: 0,
+            lineId: LineId(line),
+            routeId: RouteId(route),
+            fromNode: NodeId(from),
+            toNode: NodeId(to),
+            lineLabel: line,
+            fromLabel: from,
+            toLabel: to,
+          );
+      Ride ride(String id, RideLeg leg) => Ride(
+            rideId: RideId(id),
+            legs: [leg],
+            datasetVersion: rig.session.pack.edition,
+            createdAt: 1000,
+            updatedAt: 1000,
+            deviceId: 'd',
+            dateInput: '2026-11-02',
+            toAlighted: false,
+            importSource: 'csv:a.csv',
+          );
+      final junction = ride('alight-junction', leg('r_nagoya_main_line', 'l_nagoya_main_line', 'n_meitetsu_nagoya', 'n_biwajima_junction'));
+      final station = ride('alight-station', leg('r_inuyama_line', 'l_inuyama_line', 'n_biwajima_junction', 'n_iwakura_meitetsu'));
+      await rig.session.records.apply(Change(before: const [], after: [junction, station]));
+      final change = await container.read(deletedCommandsProvider).filesAlight([junction, station]);
+      expect(change!.after.whereType<Ride>().map((r) => r.rideId), ['alight-station']);
+      final fixed = change.after.whereType<Ride>().single;
+      // 출발 끝(분기점)은 그대로 두고 도착 끝만 켠다
+      expect([fixed.fromAlighted, fixed.toAlighted], [true, true]);
+      expect(await container.read(deletedCommandsProvider).filesAlight([junction]), isNull);
+    });
+
+    test('같은 노선의 계통 변경(山陽本線 本線→和田岬線)은 한 기록의 두 구간이고, 켜면 兵庫가 갈아탄 역이다', skip: _skip, () async {
+      final journey = findJourney(rig.network, 'n_kobe', 'n_wadamisaki', date: DateSpan.parse('2026-11-02'), today: '2026-11-02')!;
+      expect([for (final leg in journey.legs) leg.routeId], ['r_sanyo_main_line', 'r_sanyo_main_line_hyogo_wadamisaki']);
+      expect(journey.legs.first.to, 'n_hyogo');
+      final container = rig.container();
+      addTearDown(container.dispose);
+      await container.read(deviceIdProvider.future);
+      final state = await boundary(container, journey, 0);
+      expect(state.call!.toggle, isTrue);
+      expect(state.call!.defaultAlighted, isTrue);
+      for (final alight in [true, false]) {
+        final change = await container.read(journeyCommandsProvider).save(journey, title: '神戸→和田岬', date: '2026-11-02', alight: [alight]);
+        final ride = change!.after.whereType<Ride>().single;
+        expect([for (final leg in ride.legs) (leg.seq, leg.routeId.value)], [(0, 'r_sanyo_main_line'), (1, 'r_sanyo_main_line_hyogo_wadamisaki')]);
+        expect([ride.fromAlighted, ride.toAlighted], [true, true]);
+        expect([for (final node in ride.transferNodes) node.value], alight ? ['n_hyogo'] : isEmpty);
+        expect(roles(ride)['n_hyogo'], alight ? NodeRole.alighted : NodeRole.passed);
+        expect((ride.journeyId, ride.journeySeq), (ride.rideId, 0));
+        expect(RideInterpreter(rig.network).unridable(ride), isFalse);
+      }
+    });
   });
 
   test('두 역을 노선을 넘어 잇고 구간마다 재해석된다', skip: _skip, () {

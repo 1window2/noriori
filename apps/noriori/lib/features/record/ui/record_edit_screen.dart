@@ -525,6 +525,8 @@ class _FormState extends ConsumerState<_Form> {
     _lastStops = stops;
     // 날짜나 구간을 바꿔 그날 탈 수 없으면 카드가 빨갛다. 저장은 막지 않는다: 누르면 이유를 알린다
     final unridable = (draft.dateInput != ride.dateInput || changed) && RideInterpreter(network).unridable(draft);
+    // 두 끝이 구조상 설 수 있는 노드인가. 승하차 스위치와 구간 카드의 점이 쓴다
+    final ends = RideInterpreter(network).endStops(draft);
     final editable = canEditRoute(network, ride);
     final byService = canRepickService(network, ride);
     final splits = _splitsOf(network, ride);
@@ -565,6 +567,7 @@ class _FormState extends ConsumerState<_Form> {
                 today: ref.watch(todayProvider),
                 changed: changed,
                 unridable: unridable,
+                ends: ends,
                 editable: editable || byService,
                 byService: byService,
                 onTap: _saving || !(editable || byService) ? null : (editable ? _editRoute : _editService),
@@ -630,17 +633,21 @@ class _FormState extends ConsumerState<_Form> {
                 ),
               ),
               const SizedBox(height: 8),
+              // 구조상 서지 않는 끝(분기점·신호장)은 내릴 수 없다. 스위치를 끄고 「통과」로 보인다. 저장값은 건드리지 않는다
+              // (해석이 통과로 읽는다, DESIGN §2.8 해석 규칙)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(t.fromAlighted),
-                value: _fromAlighted,
-                onChanged: (value) => setState(() => _fromAlighted = value),
+                subtitle: ends.from ? null : Text(context.t.journey.boundaryPassed),
+                value: ends.from && _fromAlighted,
+                onChanged: ends.from ? (value) => setState(() => _fromAlighted = value) : null,
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(t.toAlighted),
-                value: _toAlighted,
-                onChanged: (value) => setState(() => _toAlighted = value),
+                subtitle: ends.to ? null : Text(context.t.journey.boundaryPassed),
+                value: ends.to && _toAlighted,
+                onChanged: ends.to ? (value) => setState(() => _toAlighted = value) : null,
               ),
               if (stops.isNotEmpty)
                 ExpansionTile(
@@ -698,11 +705,15 @@ class _RouteCard extends ConsumerWidget {
     required this.editable,
     required this.onTap,
     required this.today,
+    this.ends = (from: true, to: true),
     this.byService = false,
   });
 
   /// 오늘(JST). 예정 기록(「곧 탈 구간」)의 「예정 · D-n」을 정한다.
   final String today;
+
+  /// 두 끝이 구조상 설 수 있는 노드인가. 서지 않는 끝은 깃발이 켜져 있어도 통과 점이다 (DESIGN §2.8 해석 규칙).
+  final ({bool from, bool to}) ends;
 
   /// 누르면 역 선택기가 아니라 운행 계통 입력 화면으로 다시 고른다.
   final bool byService;
@@ -790,8 +801,10 @@ class _RouteCard extends ConsumerWidget {
         : ref.watch(draftEndNamesProvider(draftEndsKey(raw, first, last))).value;
     final fromName = ends?.from ?? first?.fromLabel ?? '';
     final toName = ends?.to ?? last?.toLabel ?? '';
-    final fromSpoken = draft.fromAlighted ? t.record.boarded(name: fromName) : t.record.passedAt(name: fromName);
-    final toSpoken = draft.toAlighted ? t.record.gotOff(name: toName) : t.record.passedAt(name: toName);
+    final fromAlighted = draft.fromAlighted && this.ends.from;
+    final toAlighted = draft.toAlighted && this.ends.to;
+    final fromSpoken = fromAlighted ? t.record.boarded(name: fromName) : t.record.passedAt(name: fromName);
+    final toSpoken = toAlighted ? t.record.gotOff(name: toName) : t.record.passedAt(name: toName);
     final lock = !editable ? (stored.serviceId != null ? t.editRide.serviceLocked : t.editRide.multiLineLocked) : null;
     // 예정 기록(「곧 탈 구간」, DESIGN §5.5). 지난 날의 기록을 앞날로 바꾸는 중이면 통계에서 빠진다고 알린다
     final plannedText = plannedLabel(context, raw, today);
@@ -816,14 +829,14 @@ class _RouteCard extends ConsumerWidget {
                 if (first != null) ...[
                   WidgetSpan(
                     alignment: PlaceholderAlignment.middle,
-                    child: EndDot(filled: draft.fromAlighted, color: tone(first.lineId)),
+                    child: EndDot(filled: fromAlighted, color: tone(first.lineId)),
                   ),
                   const WidgetSpan(child: SizedBox(width: 4)),
                   TextSpan(text: fromName),
                   const TextSpan(text: ' → '),
                   WidgetSpan(
                     alignment: PlaceholderAlignment.middle,
-                    child: EndDot(filled: draft.toAlighted, color: tone(last?.lineId ?? first.lineId)),
+                    child: EndDot(filled: toAlighted, color: tone(last?.lineId ?? first.lineId)),
                   ),
                   const WidgetSpan(child: SizedBox(width: 4)),
                   TextSpan(text: toName),

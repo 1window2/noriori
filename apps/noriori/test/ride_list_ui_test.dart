@@ -631,6 +631,59 @@ void main() {
     });
   });
 
+  group('고르기 머리 줄', () {
+    for (final locale in AppLocale.values) {
+      testWidgets('320폭·글자 2.0배에서도 취소·건수·모두·삭제가 넘치지 않고 단추가 화면 안에 있다 (${locale.languageCode})', (tester) async {
+        await _pump(tester, _listHome(), overrides: _rides([_a, _b, _c]), width: 320, scale: 2.0, locale: locale);
+        await tester.longPress(_row('신주쿠'));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final t = locale.buildSync().record;
+        for (final label in [t.pickAll, t.delete]) {
+          final rect = tester.getRect(find.text(label));
+          expect(rect.right, lessThanOrEqualTo(320), reason: label);
+          expect(rect.left, greaterThanOrEqualTo(0), reason: label);
+        }
+        // 모두 고르기가 그대로 듣는다
+        await tester.tap(find.text(t.pickAll));
+        await tester.pumpAndSettle();
+        expect(find.text(t.picked(count: 3)), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('넓은 폭·보통 글자에서는 한 줄이다', (tester) async {
+      await _pump(tester, _listHome(), overrides: _rides([_a, _b]), width: 412);
+      await tester.longPress(_row('신주쿠'));
+      await tester.pumpAndSettle();
+      final t = AppLocale.ko.buildSync().record;
+      expect((tester.getCenter(find.text(t.pickAll)).dy - tester.getCenter(find.text(t.picked(count: 1))).dy).abs(), lessThan(2));
+    });
+  });
+
+  group('끝 역할', () {
+    testWidgets('해석이 통과로 읽은 끝(분기점)은 깃발이 켜져 있어도 빈 점·「통과」다. 역할을 모르면 깃발이다', (tester) async {
+      const junction = RideSummary(
+        rideId: RideId('j'),
+        status: ResolveStatus.ok,
+        lineLabel: '나고야 본선',
+        fromLabel: '메이테쓰나고야',
+        toLabel: '비와지마 분기점',
+        lineId: 'l_pv',
+        fromAlighted: true,
+        toAlighted: true,
+        fromRole: NodeRole.alighted,
+        toRole: NodeRole.passed,
+      );
+      final handle = tester.ensureSemantics();
+      await _pump(tester, const Scaffold(body: Column(children: [RideTile(ride: junction), RideTile(ride: _b)])));
+      final t = AppLocale.ko.buildSync().record;
+      expect([for (final dot in tester.widgetList<EndDot>(find.byType(EndDot))) dot.filled], [true, false, true, true]);
+      expect(find.bySemanticsLabel('${t.boarded(name: '메이테쓰나고야')}, ${t.passedAt(name: '비와지마 분기점')}'), findsOneWidget);
+      handle.dispose();
+    });
+  });
+
   group('노선·역 기준 목록', () {
     testWidgets('/rides?line=과 /rides?station=은 그 기록만 보이고, 역 기준은 역할(승하차·통과)을 적는다', (tester) async {
       LocaleSettings.setLocaleSync(AppLocale.ko);

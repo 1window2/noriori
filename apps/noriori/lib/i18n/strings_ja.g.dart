@@ -543,6 +543,7 @@ class _Translations$session$ja implements Translations$session$ko {
 	@override String get spokenNotOpen => '開業前';
 	@override String spokenBranchNoEnd({required Object line}) => '${line}、分岐';
 	@override String get swapEndpoints => '乗車・降車を入れ替え';
+	@override String get lastTrainDay => '終電基準で前日';
 }
 
 // Path: data
@@ -1015,6 +1016,11 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String saved({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '記録${n}件を保存',
 	);
+	@override String get boundaryAlight => '降りて乗り換え';
+	@override String get boundaryThrough => '直通あり';
+	@override String get boundaryPassed => '通過';
+	@override String get boundaryTransfer => '乗り換え';
+	@override String get boundaryLoading => '確認中';
 }
 
 // Path: years
@@ -1877,6 +1883,7 @@ extension on TranslationsJa {
 			'session.spokenNotOpen' => '開業前',
 			'session.spokenBranchNoEnd' => ({required Object line}) => '${line}、分岐',
 			'session.swapEndpoints' => '乗車・降車を入れ替え',
+			'session.lastTrainDay' => '終電基準で前日',
 			'data.osBackupLarge' => '記録ファイル20MB超・Androidのクラウドバックアップ対象外の可能性・バックアップフォルダの選択が必要',
 			'data.title' => 'バックアップと復元',
 			'data.folder' => 'バックアップフォルダ',
@@ -2044,9 +2051,9 @@ extension on TranslationsJa {
 			'sources.stationDatabase.use' => '駅一覧と座標',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
 			'sources.wikipedia.name' => '日本語版ウィキペディア',
-			'sources.wikipedia.use' => '路線図、接続、廃線履歴、読み',
 			_ => null,
 		} ?? switch (path) {
+			'sources.wikipedia.use' => '路線図、接続、廃線履歴、読み',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => '英語名、一部の駅座標',
@@ -2223,6 +2230,11 @@ extension on TranslationsJa {
 			'journey.none' => 'つながる経路なし',
 			'journey.stationHint' => '駅名',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を保存', ), 
+			'journey.boundaryAlight' => '降りて乗り換え',
+			'journey.boundaryThrough' => '直通あり',
+			'journey.boundaryPassed' => '通過',
+			'journey.boundaryTransfer' => '乗り換え',
+			'journey.boundaryLoading' => '確認中',
 			'years.title' => '年別',
 			'years.activity' => 'アクティビティ',
 			'years.distance' => '距離',

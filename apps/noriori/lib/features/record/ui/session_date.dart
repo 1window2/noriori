@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
+import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
@@ -266,6 +268,28 @@ String? plannedLabel(BuildContext context, String? dateInput, String today) {
   if (days == null) return null;
   final t = context.t.planned;
   return '${t.badge} · ${t.daysLeft(n: days)}';
+}
+
+/// 기본 탑승일이 막차 기준으로 전날일 때의 안내 한 줄 (DESIGN §8.0). 고른 날짜([dateInput])가 기본 탑승일이고
+/// 그 값이 오늘(JST 자정 기준)과 다를 때만 보인다. 그 밖에는 자리를 차지하지 않는다.
+class LastTrainDayNote extends ConsumerWidget {
+  const LastTrainDayNote({super.key, required this.dateInput, this.padding = const EdgeInsets.fromLTRB(24, 4, 24, 8)});
+
+  final String? dateInput;
+  final EdgeInsetsGeometry padding;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final shown = ref.watch(rideDefaultDateProvider);
+    if (dateInput == null || dateInput != shown || shown == ref.watch(todayProvider)) return const SizedBox.shrink();
+    return Padding(
+      padding: padding,
+      child: Text(
+        context.t.session.lastTrainDay,
+        style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.tokens.textMuted),
+      ),
+    );
+  }
 }
 
 /// 그날 그 구간을 탈 수 없다는 경고. 저장이나 날짜 변경을 받지 않았음을 [body]로 알린다 (DESIGN §2.8 J).

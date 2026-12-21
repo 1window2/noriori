@@ -234,6 +234,14 @@ final class RecordStore {
     return row == null ? null : rideFromRow(row, await _legsOf(id));
   }
 
+  /// 한 번에 기록 묶음 [journey]의 살아 있는 기록. 기록 수정이 이웃 기록의 승하차 짝을 맞출 때 쓴다 (DESIGN §6.1).
+  Future<List<Ride>> ridesInJourney(RideId journey) async {
+    final rows = await (_db.select(_db.rideTable)
+          ..where((t) => t.journeyId.equals(journey.value) & t.deletedAt.isNull()))
+        .get();
+    return [for (final row in rows) rideFromRow(row, await _legsOf(row.id))];
+  }
+
   Future<Trip?> trip(TripId id) async {
     final row = await (_db.select(_db.tripTable)..where((t) => t.id.equals(id)))
         .getSingleOrNull();

@@ -399,7 +399,8 @@
     "spokenSince": "$year年から営業",
     "spokenNotOpen": "開業前",
     "spokenBranchNoEnd": "$line、分岐",
-    "swapEndpoints": "乗車・降車を入れ替え"
+    "swapEndpoints": "乗車・降車を入れ替え",
+    "lastTrainDay": "終電基準で前日"
   },
   "data": {
     "osBackupLarge": "記録ファイル20MB超・Androidのクラウドバックアップ対象外の可能性・バックアップフォルダの選択が必要",
@@ -851,7 +852,12 @@
     "stationHint": "駅名",
     "saved": {
       "other": "記録$n件を保存"
-    }
+    },
+    "boundaryAlight": "降りて乗り換え",
+    "boundaryThrough": "直通あり",
+    "boundaryPassed": "通過",
+    "boundaryTransfer": "乗り換え",
+    "boundaryLoading": "確認中"
   },
   "years": {
     "title": "年別",

@@ -382,7 +382,8 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     bool dateUnknown = false,
   }) async {
     final route = routeId ?? _mainRoute(lineId);
-    final today = ref.read(todayProvider);
+    // 기본 탑승일은 04:00에 바뀐다(막차 기준, DESIGN §8.0)
+    final today = ref.read(rideDefaultDateProvider);
     _trail.clear();
     final opened = SelectorBuilder(_network).build(route, DateSpan.parse(today));
     final current = opened.any((row) => row.selectable);

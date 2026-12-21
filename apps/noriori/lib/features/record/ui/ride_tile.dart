@@ -84,8 +84,9 @@ class RideTile extends ConsumerWidget {
       },
       ?_badge(context),
     ].join(' · ');
-    final from = ride.fromAlighted ? t.boarded(name: ride.fromLabel) : t.passedAt(name: ride.fromLabel);
-    final to = ride.toAlighted ? t.gotOff(name: ride.toLabel) : t.passedAt(name: ride.toLabel);
+    // 끝 점·글은 해석한 역할로 그린다(구조상 서지 않는 끝은 통과). 캐시 전이면 깃발이다 (DESIGN §2.8 해석 규칙)
+    final from = ride.fromShownAlighted ? t.boarded(name: ride.fromLabel) : t.passedAt(name: ride.fromLabel);
+    final to = ride.toShownAlighted ? t.gotOff(name: ride.toLabel) : t.passedAt(name: ride.toLabel);
     final title = text.titleMedium;
     return Padding(
       padding: EdgeInsets.fromLTRB(24, 12, onDelete == null ? 24 : 4, 12),
@@ -105,14 +106,14 @@ class RideTile extends ConsumerWidget {
                         children: [
                           WidgetSpan(
                             alignment: PlaceholderAlignment.middle,
-                            child: EndDot(filled: planned == null && ride.fromAlighted, color: fromColor),
+                            child: EndDot(filled: planned == null && ride.fromShownAlighted, color: fromColor),
                           ),
                           const WidgetSpan(child: SizedBox(width: 4)),
                           TextSpan(text: ride.fromLabel),
                           const TextSpan(text: ' → '),
                           WidgetSpan(
                             alignment: PlaceholderAlignment.middle,
-                            child: EndDot(filled: planned == null && ride.toAlighted, color: toColor),
+                            child: EndDot(filled: planned == null && ride.toShownAlighted, color: toColor),
                           ),
                           const WidgetSpan(child: SizedBox(width: 4)),
                           TextSpan(text: ride.toLabel),

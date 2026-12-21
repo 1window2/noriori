@@ -194,6 +194,8 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
       ),
       body: Column(
         children: [
+          // 새 기록의 기본 탑승일이 막차 기준 전날이면 한 줄로 알린다. 기록 수정은 저장된 날짜라 알리지 않는다 (DESIGN §8.0)
+          if (widget.edit == null) LastTrainDayNote(dateInput: raw, padding: const EdgeInsets.fromLTRB(16, 8, 16, 0)),
           if (state.open.isEmpty && stops.isNotEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),

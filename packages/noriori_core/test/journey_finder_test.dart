@@ -66,6 +66,28 @@ void main() {
     expect(journey!.meters, 1000);
   });
 
+  test('Journey.day: 입력한 날, 날짜 모름이면 오늘, 오늘 길이 없으면 모든 날(null)', () {
+    expect(findJourney(_network(), 'p', 'q', date: day('1990-05-05'), today: '2026-12-04')!.day, day('1990-05-05'));
+    expect(findJourney(_network(), 'q', 'p', today: '2026-12-04')!.day, day('2026-12-04'));
+    // 1990년에 없어진 선로는 오늘 망에 없어 모든 날로 넓혀 찾는다
+    final closed = Network(
+      NetworkData(
+        routes: const [NetRoute(id: 'old', lineId: 'l9', role: 'main', fromNode: 's', toNode: 't', closed: false)],
+        edges: const [NetEdge(id: 'st', n: 9, from: 's', to: 't', meters: 1000)],
+        routeEdges: const [NetRouteEdge(routeId: 'old', seq: 0, edgeId: 'st')],
+        stops: [_stop('old', 0, 's'), _stop('old', 1, 't')],
+        attrs: [_attr('st', 'l9')],
+        lives: const [NetLife(edgeId: 'st', suspended: false, period: _before2000)],
+        units: const [],
+        publicNodes: const {'s', 't'},
+        nodeGroups: const {},
+      ),
+    );
+    final wide = findJourney(closed, 's', 't', today: '2026-12-04');
+    expect(routes(wide), ['old']);
+    expect(wide!.day, isNull);
+  });
+
   test('날짜를 모르면 오늘의 망에서 찾는다', () {
     expect(routes(findJourney(_network(), 'q', 'p', today: '2026-12-04')), ['one']);
     expect(routes(findJourney(_network(), 'q', 'p', today: '1999-12-31')), ['alt']);

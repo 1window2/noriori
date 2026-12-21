@@ -580,6 +580,8 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
         body: Column(
           children: [
             const _DisplayBar(),
+            // 새 기록의 기본 탑승일이 막차 기준 전날이면 한 줄로 알린다. 기록 수정은 저장된 날짜라 알리지 않는다 (DESIGN §8.0)
+            if (!widget.editing) LastTrainDayNote(dateInput: raw, padding: const EdgeInsets.fromLTRB(24, 8, 24, 0)),
             if (choices.length > 1)
               FilterPillRow(
                 pills: [

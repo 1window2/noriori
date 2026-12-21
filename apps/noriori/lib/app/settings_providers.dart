@@ -159,3 +159,22 @@ final todayProvider = Provider<String>((ref) {
   ref.onDispose(midnight.cancel);
   return jstDate(now);
 });
+
+/// 기록의 하루가 바뀌는 시각(JST). 막차가 자정을 넘어도 그 밤의 기록은 전날이다 (DESIGN §8.0).
+const rideDayStartHours = 4;
+
+/// 새 기록의 기본 탑승일. JST 04:00에 하루가 바뀐다(00:00~03:59는 전날). 노선별 막차 시각은 쓰지 않는다 (DESIGN §8.0).
+/// 역 선택기·운행 계통·한 번에 기록의 기본값만 쓴다. 예정 판정·날짜 대화상자의 「오늘」은 [todayProvider](자정)다.
+///
+/// 오늘([todayProvider])에서 출발한다: 지금 시각의 JST 날짜가 오늘과 같을 때만 04:00 경계로 하루 당긴다. 오늘을 따로 정한 곳
+/// (시험)에서도 기본 탑승일이 그 오늘과 어긋나지 않는다.
+final rideDefaultDateProvider = Provider<String>((ref) {
+  final today = ref.watch(todayProvider);
+  final now = ref.watch(nowProvider)();
+  if (jstDate(now) != today) return today;
+  final shifted = now - rideDayStartHours * Duration.millisecondsPerHour;
+  // 다음 04:00에 다시 계산한다. 자정에는 오늘이 바뀌어 저절로 다시 계산된다
+  final next = Timer(Duration(milliseconds: millisToNextJstDay(shifted)), ref.invalidateSelf);
+  ref.onDispose(next.cancel);
+  return jstDate(shifted);
+});

@@ -18,14 +18,43 @@ final class JourneyLeg {
   final String from;
   final String to;
   final int meters;
+
+  @override
+  bool operator ==(Object other) =>
+      other is JourneyLeg &&
+      other.lineId == lineId &&
+      other.routeId == routeId &&
+      other.from == from &&
+      other.to == to &&
+      other.meters == meters;
+
+  @override
+  int get hashCode => Object.hash(lineId, routeId, from, to, meters);
 }
 
 final class Journey {
-  const Journey(this.legs);
+  const Journey(this.legs, {this.day});
 
   final List<JourneyLeg> legs;
 
+  /// 길을 찾은 망의 날. 입력한 날(정규화한 탑승일), 날짜 모름이면 오늘, 오늘 길이 없어 모든 날로 넓혔으면 null이다.
+  /// 경계 판정(`judgeBoundary`)이 같은 날로 정차·연결을 본다 (v1.0.5 설계 §3.2).
+  final DateSpan? day;
+
   int get meters => legs.fold(0, (sum, leg) => sum + leg.meters);
+
+  /// 같은 구간·같은 날이면 같은 경로다. 화면이 경로를 열쇠로 경계 판정을 기억한다.
+  @override
+  bool operator ==(Object other) {
+    if (other is! Journey || other.day != day || other.legs.length != legs.length) return false;
+    for (var i = 0; i < legs.length; i++) {
+      if (other.legs[i] != legs[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hash(day, Object.hashAll(legs));
 }
 
 /// 갈아타기 한 번을 이만큼의 거리로 친다. 조금 돌더라도 환승이 적은 길을 고른다.
@@ -226,5 +255,5 @@ Journey? _search(Network network, String from, String to, DateSpan? day, DateSpa
       ),
     );
   }
-  return legs.isEmpty ? null : Journey(legs);
+  return legs.isEmpty ? null : Journey(legs, day: day);
 }

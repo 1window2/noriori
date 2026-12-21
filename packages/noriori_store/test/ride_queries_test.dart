@@ -36,9 +36,10 @@ final class _NodeInterpreter implements RecordInterpreter {
           role: ride.fromAlighted ? NodeRole.alighted : NodeRole.passed,
         ),
         const NodeHit(node: NodeId('n_mid'), role: NodeRole.passed),
+        // 메모가 `분기점`이면 도착 끝은 구조상 서지 않는 노드라 깃발이 켜져 있어도 지나감이다
         NodeHit(
           node: ride.legs.last.toNode,
-          role: ride.toAlighted ? NodeRole.alighted : NodeRole.passed,
+          role: ride.toAlighted && ride.note != '분기점' ? NodeRole.alighted : NodeRole.passed,
         ),
       ],
     );
@@ -144,6 +145,28 @@ void main() {
     expect(csv.transferCount, 0);
     expect(csv.lineIds, {'l_b'});
     expect(csv.named(line: '새 이름').importSource, 'noritsubushi');
+  });
+
+  test('기록 목록의 끝 역할(fromRole·toRole)은 ride_node와 같고, 화면의 끝은 깃발과 역할을 함께 본다', () async {
+    await put([
+      _ride('plain'),
+      _ride('junction', note: '분기점'),
+      _ride('off', fromAlighted: false),
+    ]);
+    final rides = {for (final ride in await queries.watchRides().first) ride.rideId.value: ride};
+    final cached = <String, Map<String, String>>{};
+    for (final row in await db.select(db.rideNodeTable).get()) {
+      (cached[row.rideId] ??= {})[row.node] = row.role;
+    }
+    for (final ride in rides.values) {
+      expect(ride.fromRole?.wire, cached[ride.rideId.value]![ride.fromNode], reason: ride.rideId);
+      expect(ride.toRole?.wire, cached[ride.rideId.value]![ride.toNode], reason: ride.rideId);
+    }
+    expect((rides['plain']!.fromShownAlighted, rides['plain']!.toShownAlighted), (true, true));
+    expect((rides['junction']!.toAlighted, rides['junction']!.toShownAlighted), (true, false));
+    expect((rides['off']!.fromShownAlighted, rides['off']!.toShownAlighted), (false, true));
+    // 역할을 모르면(캐시 전) 깃발이다
+    expect(const RideSummary(rideId: RideId('x'), status: ResolveStatus.ok, lineLabel: '', fromLabel: '', toLabel: '', fromAlighted: true).fromShownAlighted, isTrue);
   });
 
   test('노선별 기록은 직통으로 지난 노선과 해석하지 못한 기록의 입력 노선까지 든다', () async {

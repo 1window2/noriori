@@ -28,6 +28,8 @@ final class RideSummary {
     this.lineIds = const {},
     this.journeyId,
     this.journeySeq,
+    this.fromRole,
+    this.toRole,
   });
 
   final RideId rideId;
@@ -68,6 +70,15 @@ final class RideSummary {
   /// 탄 역·내린 역에서 승하차했다(`ride.from_alighted`·`to_alighted`).
   final bool fromAlighted;
   final bool toAlighted;
+
+  /// 탄 역·내린 역의 해석한 역할(`ride_node`). 캐시가 없거나 저장된 ID가 이 판에서 옮겨졌으면 null이다.
+  /// 구조상 서지 않는 끝(분기점·신호장)은 깃발이 켜져 있어도 통과다 (DESIGN §2.8 해석 규칙).
+  final NodeRole? fromRole;
+  final NodeRole? toRole;
+
+  /// 화면의 끝 점·글. 깃발이 꺼졌거나 해석이 통과로 읽었으면 통과다. 역할을 모르면 깃발이다.
+  bool get fromShownAlighted => fromAlighted && fromRole != NodeRole.passed;
+  bool get toShownAlighted => toAlighted && toRole != NodeRole.passed;
 
   /// 여기서 갈아탐으로 찍은 역 수(`ride.transfer_nodes`의 길이).
   final int transferCount;
@@ -117,6 +128,8 @@ final class RideSummary {
         lineIds: lineIds,
         journeyId: journeyId,
         journeySeq: journeySeq,
+        fromRole: fromRole,
+        toRole: toRole,
       );
 }
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/widgets/lead_trail_row.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
@@ -138,22 +139,34 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
         if (picking)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Row(
-              children: [
-                IconButton(
-                  tooltip: context.t.session.cancel,
-                  icon: const Icon(Icons.close),
-                  onPressed: () => setState(_picked.clear),
-                ),
-                Expanded(child: Text(t.picked(count: _picked.length))),
-                TextButton(
-                  onPressed: () => setState(() {
-                    _picked.addAll(list.map((ride) => ride.rideId));
-                  }),
-                  child: Text(t.pickAll),
-                ),
-                FilledButton(onPressed: _deletePicked, child: Text(t.delete)),
-              ],
+            // 취소·건수 묶음과 단추 묶음이 한 줄에 들지 않으면(좁은 폭·큰 글자) 단추 묶음을 다음 줄 끝으로 내리고,
+            // 단추 둘도 들지 않으면 다시 나눈다. 글자 수가 다른 세 언어에 같은 규칙이다
+            child: LeadTrailRow(
+              lead: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: context.t.session.cancel,
+                    icon: const Icon(Icons.close),
+                    onPressed: () => setState(_picked.clear),
+                  ),
+                  Flexible(child: Text(t.picked(count: _picked.length))),
+                ],
+              ),
+              trail: Wrap(
+                alignment: WrapAlignment.end,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 4,
+                children: [
+                  TextButton(
+                    onPressed: () => setState(() {
+                      _picked.addAll(list.map((ride) => ride.rideId));
+                    }),
+                    child: Text(t.pickAll),
+                  ),
+                  FilledButton(onPressed: _deletePicked, child: Text(t.delete)),
+                ],
+              ),
             ),
           ),
         Expanded(

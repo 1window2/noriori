@@ -455,17 +455,9 @@ bool _presentOn(Network network, String route, String node, DateSpan? day) {
 }
 
 /// 끊는 역에서 내릴 수 있는가. 그날 그 계통이 서는 역이어야 한다(분기점·신호장·그날 서지 않는 역은 통과다).
-bool _alightable(Network network, _Hop arrive, _Hop depart, DateSpan? day) {
-  bool stopsAt(String route, String node) {
-    if (!network.isShown(node)) return false;
-    return network.stops(route).any((stop) =>
-        stop.node == node &&
-        stop.isStop &&
-        (day == null || (stateOfPeriod(day, stop.period).possible && !inStopGap(day, stop))));
-  }
-
-  return stopsAt(arrive.route, arrive.to) || stopsAt(depart.route, depart.from);
-}
+/// 한 번에 기록의 경계 판정과 같은 정차 판정([Network.stopsOn])을 쓴다. 나누기는 어느 한쪽만 서도 끊는다(OR).
+bool _alightable(Network network, _Hop arrive, _Hop depart, DateSpan? day) =>
+    network.stopsOn(arrive.route, arrive.to, day) || network.stopsOn(depart.route, depart.from, day);
 
 bool _sameEdges(Network network, RideDerived derived, List<_Hop> run) {
   final got = [for (final hit in derived.edges) hit.edge]..sort();

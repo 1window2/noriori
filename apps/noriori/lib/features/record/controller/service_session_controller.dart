@@ -170,8 +170,9 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     if (service == null) return false;
     final run = ++_opens;
     final reader = ref.read(packReaderProvider);
-    // 기본 날짜는 노선과 같다: 오늘 운행하는 계통이면 오늘, 끝난 계통이면 날짜 모름 (長野新幹線)
-    final today = ref.read(todayProvider);
+    // 기본 날짜는 노선과 같다: 오늘 운행하는 계통이면 오늘, 끝난 계통이면 날짜 모름 (長野新幹線).
+    // 오늘은 04:00에 바뀐다(막차 기준, DESIGN §8.0)
+    final today = ref.read(rideDefaultDateProvider);
     final current = _splitter.edition(service, _network.rideDate(DateSpan.parse(today))) != null;
     final title = (await reader.serviceNames([serviceId]))[serviceId] ?? serviceId;
     if (!ref.mounted || run != _opens) return true;

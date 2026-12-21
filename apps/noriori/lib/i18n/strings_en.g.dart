@@ -554,6 +554,7 @@ class _Translations$session$en implements Translations$session$ko {
 	@override String get spokenNotOpen => 'Not open yet';
 	@override String spokenBranchNoEnd({required Object line}) => '${line}, branch';
 	@override String get swapEndpoints => 'Swap ends';
+	@override String get lastTrainDay => 'Previous day (last train)';
 }
 
 // Path: data
@@ -1049,6 +1050,11 @@ class _Translations$journey$en implements Translations$journey$ko {
 		one: 'Saved ${n} ride',
 		other: 'Saved ${n} rides',
 	);
+	@override String get boundaryAlight => 'Changed trains';
+	@override String get boundaryThrough => 'Through service';
+	@override String get boundaryPassed => 'Passed';
+	@override String get boundaryTransfer => 'Transfer';
+	@override String get boundaryLoading => 'Checking';
 }
 
 // Path: years
@@ -1914,6 +1920,7 @@ extension on TranslationsEn {
 			'session.spokenNotOpen' => 'Not open yet',
 			'session.spokenBranchNoEnd' => ({required Object line}) => '${line}, branch',
 			'session.swapEndpoints' => 'Swap ends',
+			'session.lastTrainDay' => 'Previous day (last train)',
 			'data.osBackupLarge' => 'Over 20 MB: may not fit in Android cloud backup. Choose a backup folder',
 			'data.title' => 'Backup and restore',
 			'data.folder' => 'Backup folder',
@@ -2081,9 +2088,9 @@ extension on TranslationsEn {
 			'sources.stationDatabase.use' => 'Station list and coordinates',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
 			'sources.wikipedia.name' => 'Japanese Wikipedia',
-			'sources.wikipedia.use' => 'Line diagrams, connections, closure history, Japanese readings',
 			_ => null,
 		} ?? switch (path) {
+			'sources.wikipedia.use' => 'Line diagrams, connections, closure history, Japanese readings',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => 'English names, some station coordinates',
@@ -2260,6 +2267,11 @@ extension on TranslationsEn {
 			'journey.none' => 'No connecting route',
 			'journey.stationHint' => 'Station name',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Saved ${n} ride', other: 'Saved ${n} rides', ), 
+			'journey.boundaryAlight' => 'Changed trains',
+			'journey.boundaryThrough' => 'Through service',
+			'journey.boundaryPassed' => 'Passed',
+			'journey.boundaryTransfer' => 'Transfer',
+			'journey.boundaryLoading' => 'Checking',
 			'years.title' => 'By year',
 			'years.activity' => 'Activity',
 			'years.distance' => 'Distance',

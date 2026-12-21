@@ -1162,6 +1162,9 @@ class Translations$session$ko {
 
 	/// ko: '출발·도착 바꾸기'
 	String get swapEndpoints => '출발·도착 바꾸기';
+
+	/// ko: '막차 기준 전날'
+	String get lastTrainDay => '막차 기준 전날';
 }
 
 // Path: data
@@ -2187,6 +2190,21 @@ class Translations$journey$ko {
 	String saved({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
 		other: '기록 ${n}건 저장',
 	);
+
+	/// ko: '내려서 환승'
+	String get boundaryAlight => '내려서 환승';
+
+	/// ko: '직통 가능'
+	String get boundaryThrough => '직통 가능';
+
+	/// ko: '통과'
+	String get boundaryPassed => '통과';
+
+	/// ko: '환승'
+	String get boundaryTransfer => '환승';
+
+	/// ko: '확인 중'
+	String get boundaryLoading => '확인 중';
 }
 
 // Path: years
@@ -3448,6 +3466,7 @@ extension on Translations {
 			'session.spokenNotOpen' => '아직 개업 전',
 			'session.spokenBranchNoEnd' => ({required Object line}) => '${line}, 분기',
 			'session.swapEndpoints' => '출발·도착 바꾸기',
+			'session.lastTrainDay' => '막차 기준 전날',
 			'data.osBackupLarge' => '기록 파일 20MB 초과 · Android 클라우드 백업에서 제외될 수 있음 · 백업 폴더 선택 필요',
 			'data.title' => '백업과 복원',
 			'data.folder' => '백업 폴더',
@@ -3615,9 +3634,9 @@ extension on Translations {
 			'sources.stationDatabase.use' => '역 목록과 좌표',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
 			'sources.wikipedia.name' => '일본어 위키백과',
-			'sources.wikipedia.use' => '노선도, 연결, 폐선 이력, 일본어 읽는 법',
 			_ => null,
 		} ?? switch (path) {
+			'sources.wikipedia.use' => '노선도, 연결, 폐선 이력, 일본어 읽는 법',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
 			'sources.wikidata.name' => 'Wikidata',
 			'sources.wikidata.use' => '영어 이름, 일부 역 좌표',
@@ -3794,6 +3813,11 @@ extension on Translations {
 			'journey.none' => '이어지는 경로 없음',
 			'journey.stationHint' => '역 이름',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 저장', ), 
+			'journey.boundaryAlight' => '내려서 환승',
+			'journey.boundaryThrough' => '직통 가능',
+			'journey.boundaryPassed' => '통과',
+			'journey.boundaryTransfer' => '환승',
+			'journey.boundaryLoading' => '확인 중',
 			'years.title' => '연도별',
 			'years.activity' => '활동',
 			'years.distance' => '거리',

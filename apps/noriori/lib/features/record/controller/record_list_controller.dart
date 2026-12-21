@@ -133,15 +133,18 @@ final rideNodeNamesProvider = FutureProvider.autoDispose.family<Map<String, Stri
 });
 
 final recordCommandsProvider = Provider<RecordCommands>(
-  (ref) => RecordCommands(ref.watch(sessionProvider).records, ref.watch(nowProvider)),
+  (ref) => RecordCommands(ref.watch(sessionProvider).records, ref.watch(nowProvider), network: ref.watch(networkProvider)),
 );
 
 /// 기록을 바꾸는 명령. 모든 변경은 `RecordStore.apply`를 지난다.
 final class RecordCommands {
-  const RecordCommands(this._records, this._now);
+  const RecordCommands(this._records, this._now, {this.network});
 
   final RecordStore _records;
   final int Function() _now;
+
+  /// 한 번에 기록 이웃 짝을 찾을 때 역 묶음을 읽는다. 없으면 짝을 맞추지 않는다.
+  final Network? network;
 
   /// 되돌릴 수 있도록 저장된 변경을 돌려준다.
   Future<Change?> delete(RideId id) async {
@@ -261,8 +264,50 @@ final class RecordCommands {
   }
 
   /// 고친 기록을 저장한다. 재해석은 저장과 같은 함수다.
-  Future<Change> save(Ride before, Ride after) =>
-      _records.apply(Change(before: [before], after: [after]));
+  ///
+  /// 한 번에 기록 묶음의 기록이고 끝의 승하차를 바꿨으면, 그 끝에서 맞닿은 이웃 기록이 정확히 하나일 때 이웃의 반대쪽
+  /// 승하차도 같은 값으로 바꿔 한 변경으로 저장한다(되돌리기 한 번에 함께 돌아온다). 이웃이 없거나 둘 이상(나누기 조각)이면
+  /// 이 기록만 저장한다 (DESIGN §6.1, v1.0.5 설계 §3.6).
+  Future<Change> save(Ride before, Ride after) async {
+    final journey = after.journeyId;
+    final network = this.network;
+    final toChanged = after.toAlighted != before.toAlighted;
+    final fromChanged = after.fromAlighted != before.fromAlighted;
+    if (journey == null || network == null || (!toChanged && !fromChanged)) {
+      return _records.apply(Change(before: [before], after: [after]));
+    }
+    final siblings = await _records.ridesInJourney(journey);
+    String groupOf(String node) {
+      final id = network.resolveId(node).id;
+      return network.data.nodeGroups[id] ?? id;
+    }
+
+    final pairs = <(Ride, Ride)>[];
+    void pair(bool toEnd, bool value) {
+      final neighbor = journeyNeighbor(after, siblings, toEnd: toEnd, groupOf: groupOf);
+      if (neighbor == null || pairs.any((p) => p.$1.rideId == neighbor.rideId)) return;
+      final now = _now();
+      pairs.add((
+        neighbor,
+        neighbor.piece(
+          id: neighbor.rideId,
+          legs: neighbor.legs,
+          transferNodes: neighbor.transferNodes,
+          fromAlighted: toEnd ? value : neighbor.fromAlighted,
+          toAlighted: toEnd ? neighbor.toAlighted : value,
+          updatedAt: now,
+          deletedAt: neighbor.deletedAt,
+        ),
+      ));
+    }
+
+    if (toChanged) pair(true, after.toAlighted);
+    if (fromChanged) pair(false, after.fromAlighted);
+    return _records.apply(Change(
+      before: [before, for (final (old, _) in pairs) old],
+      after: [after, for (final (_, changed) in pairs) changed],
+    ));
+  }
 
   /// 기록 나누기. 원래 기록과 조각을 한 변경으로 쓴다. 되돌리기 한 번이면 나누기 전 기록 하나로 돌아온다 (DESIGN §8.2).
   Future<Change> split(Ride before, List<Ride> pieces) =>

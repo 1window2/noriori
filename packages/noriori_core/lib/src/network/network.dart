@@ -232,6 +232,46 @@ final class Network {
     return null;
   }
 
+  /// [route] 열차가 [day]에 [node]에 서서 승객이 타고 내릴 수 있는가. 표시 역이고, 정차 행이 그날 기간 안이며 정차 공백이 아니어야 한다.
+  /// 날짜를 모르면(null) 정차한 적이 있으면 선다. 범위 날짜는 그 안 어느 날이든 서면 선다.
+  ///
+  /// [direction]은 정차 판정용 계통 순서 방향(`seq_up`·`seq_down`)이다. route_link의 `side`(`up`·`down`) 이름과 다르다 (v1.0.5 설계 §11.1).
+  /// [direction]과 [departing]을 둘 다 주면 한 방향 정차(`stop_direction`)가 그 방향·그 쪽 승하차를 막는지도 본다.
+  bool stopsOn(String route, String node, DateSpan? day, {bool? departing, String? direction}) {
+    if (!isShown(node)) return false;
+    final stops = this.stops(route).any((stop) =>
+        stop.node == node &&
+        stop.isStop &&
+        (day == null || (stateOfPeriod(day, stop.period).possible && !inStopGap(day, stop))));
+    if (!stops) return false;
+    if (direction == null || departing == null) return true;
+    return !(stopDirectionOf(route, node, day)?.refuses(direction, departing: departing) ?? false);
+  }
+
+  /// [route]에서 [node]의 순번. [day]의 기간이 맞는 행만 본다(같은 노드가 시대마다 순번이 다를 수 있다). 날짜를 모르면 모든 행이다.
+  /// 한 계통에 같은 노드가 둘 이상이면(고리) [near]에 가장 가까운 것이다. 그날 행이 없으면 null이다.
+  int? seqAt(String route, String node, DateSpan? day, {int? near}) {
+    int? best;
+    for (final stop in stops(route)) {
+      if (stop.node != node) continue;
+      if (day != null && !stateOfPeriod(day, stop.period).possible) continue;
+      if (best == null) {
+        best = stop.seq;
+        if (near == null) return best;
+      } else if (near != null && (stop.seq - near).abs() < (best - near).abs()) {
+        best = stop.seq;
+      }
+    }
+    return best;
+  }
+
+  /// [routes] 가운데 하나라도 [node]에 정차 행(`is_stop`)이 있는가. 기간은 보지 않는다(구조 판정, DESIGN §2.8 해석 규칙).
+  bool hasStopRow(Iterable<String> routes, String node) =>
+      routes.any((route) => stops(route).any((stop) => stop.node == node && stop.isStop));
+
+  /// [routes] 가운데 하나라도 [node]의 행(정차하지 않는 행 포함)이 있는가.
+  bool hasRow(Iterable<String> routes, String node) => routes.any((route) => stops(route).any((stop) => stop.node == node));
+
   final NetworkData data;
 
   /// 기준일. 팩이 정한다 (DESIGN §4.6).

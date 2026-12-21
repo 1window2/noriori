@@ -93,6 +93,7 @@ CMP={
  'packages/noriori_core/lib/src/network/selector.dart':(10,'끝난 연결의 이름 날 1, 가장 늦게 끝난·가장 먼저 시작한 기간 고르기 4, 이관일과의 앞뒤 2, 그날 뒤에 시작하는 칸의 첫 개업 3'),
  'packages/noriori_core/lib/src/network/tapped_lines.dart':(2,'누른 선의 노선 정렬'),
  'packages/noriori_core/lib/src/pack/pack_choice.dart':(2,'판 이름(날짜·고침 번호) 순서'),
+ 'packages/noriori_core/lib/src/records/journey_fill.dart':(4,'채움 후보·사슬 시작점 정렬(만든 시각, 기록 ID)'),
  'packages/noriori_core/lib/src/score/activity.dart':(3,'폐지 해·노선 ID 정렬'),
  'packages/noriori_core/lib/src/score/browse_tree.dart':(3,'남은 거리·노선 순서 정렬 2, 가장 늦게 끝난 소속 행 1'),
  'packages/noriori_core/lib/src/score/collection.dart':(5,'완주율·순서·거리 정렬'),

@@ -45,6 +45,8 @@ final class RecordQueries {
         SELECT r.id, r.date_input, r.service_id, r.trip_id, c.date, c.km10, c.resolve_status, c.effective_hi,
                r.created_at, r.updated_at, r.import_source, r.from_alighted, r.to_alighted,
                r.journey_id, r.journey_seq,
+               (SELECT min(n.role) FROM ride_node n WHERE n.ride_id = r.id AND n.node = first.from_node) AS from_role,
+               (SELECT min(n.role) FROM ride_node n WHERE n.ride_id = r.id AND n.node = last.to_node) AS to_role,
                json_array_length(r.transfer_nodes) AS transfer_count,
                (SELECT group_concat(u.line_id, ',') FROM (
                   SELECT k.line_id FROM ride_leg_cache k WHERE k.ride_id = r.id
@@ -65,7 +67,7 @@ final class RecordQueries {
         WHERE r.deleted_at IS NULL
         ORDER BY shown IS NULL, shown DESC, r.created_at DESC
         ''',
-        readsFrom: {_db.rideTable, _db.rideCacheTable, _db.rideLegTable, _db.rideLegCacheTable},
+        readsFrom: {_db.rideTable, _db.rideCacheTable, _db.rideLegTable, _db.rideLegCacheTable, _db.rideNodeTable},
       ).watch().map((rows) => [
             for (final row in rows)
               RideSummary(
@@ -105,6 +107,8 @@ final class RecordQueries {
                   null => null,
                 },
                 journeySeq: row.readNullable<int>('journey_seq'),
+                fromRole: _role(row.readNullable<String>('from_role')),
+                toRole: _role(row.readNullable<String>('to_role')),
               ),
           ]);
 
@@ -493,4 +497,6 @@ final class RecordQueries {
 
   ResolveStatus _status(String wire) =>
       ResolveStatus.values.firstWhere((s) => s.wire == wire, orElse: () => ResolveStatus.error);
+
+  NodeRole? _role(String? wire) => wire == null ? null : NodeRole.values.where((r) => r.wire == wire).firstOrNull;
 }

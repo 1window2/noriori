@@ -399,7 +399,8 @@
     "spokenSince": "$year년부터 영업",
     "spokenNotOpen": "아직 개업 전",
     "spokenBranchNoEnd": "$line, 분기",
-    "swapEndpoints": "출발·도착 바꾸기"
+    "swapEndpoints": "출발·도착 바꾸기",
+    "lastTrainDay": "막차 기준 전날"
   },
   "data": {
     "osBackupLarge": "기록 파일 20MB 초과 · Android 클라우드 백업에서 제외될 수 있음 · 백업 폴더 선택 필요",
@@ -851,7 +852,12 @@
     "stationHint": "역 이름",
     "saved": {
       "other": "기록 $n건 저장"
-    }
+    },
+    "boundaryAlight": "내려서 환승",
+    "boundaryThrough": "직통 가능",
+    "boundaryPassed": "통과",
+    "boundaryTransfer": "환승",
+    "boundaryLoading": "확인 중"
   },
   "years": {
     "title": "연도별",
