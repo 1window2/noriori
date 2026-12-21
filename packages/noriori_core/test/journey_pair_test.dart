@@ -17,7 +17,9 @@ RideLeg _rideLeg(String from, String to) => RideLeg(
       toLabel: to,
     );
 
-Ride _ride(String id, String from, String to, {String? journey = 'j', int? deletedAt}) => Ride(
+Ride _ride(String id, String from, String to,
+        {String? journey = 'j', int? deletedAt, bool fromAlighted = true, bool toAlighted = true}) =>
+    Ride(
       rideId: RideId(id),
       legs: [_rideLeg(from, to)],
       datasetVersion: 'v',
@@ -27,6 +29,8 @@ Ride _ride(String id, String from, String to, {String? journey = 'j', int? delet
       deletedAt: deletedAt,
       journeyId: journey == null ? null : RideId(journey),
       journeySeq: 0,
+      fromAlighted: fromAlighted,
+      toAlighted: toAlighted,
     );
 
 void main() {
@@ -97,6 +101,40 @@ void main() {
       expect(journeyNeighbor(after, [_ride('b', 'x', 'q', journey: 'other')], toEnd: true, groupOf: group), isNull);
       expect(journeyNeighbor(after, [_ride('b', 'x', 'q', deletedAt: 5)], toEnd: true, groupOf: group), isNull);
       expect(journeyNeighbor(_ride('a', 'p', 'x', journey: null), [_ride('b', 'x', 'q')], toEnd: true, groupOf: group), isNull);
+    });
+  });
+
+  group('journeyNeighborEdits', () {
+    String group(String node) => node;
+
+    test('바꾼 끝마다 이웃의 반대쪽 끝을 같은 값으로 바꾼다', () {
+      final before = _ride('a', 'p', 'x');
+      final after = _ride('a', 'p', 'x', toAlighted: false);
+      final next = _ride('b', 'x', 'q');
+      final edits = journeyNeighborEdits(before, after, [after, next], groupOf: group, now: 9);
+      expect(edits, hasLength(1));
+      final (old, changed) = edits.single;
+      expect(old, same(next));
+      expect((changed.fromAlighted, changed.toAlighted, changed.updatedAt), (false, true, 9));
+    });
+
+    test('같은 이웃이 두 끝에 모두 걸리면(처음과 끝이 같은 역) 두 변경을 한 기록에 모은다', () {
+      // p→x, x→p 두 기록 묶음: a의 도착은 b의 출발, a의 출발은 b의 도착과 맞닿는다
+      final before = _ride('a', 'p', 'x');
+      final after = _ride('a', 'p', 'x', fromAlighted: false, toAlighted: false);
+      final other = _ride('b', 'x', 'p');
+      final edits = journeyNeighborEdits(before, after, [after, other], groupOf: group, now: 9);
+      expect(edits, hasLength(1), reason: '같은 기록을 두 번 쓰지 않는다');
+      final (old, changed) = edits.single;
+      expect(old, same(other));
+      expect((changed.fromAlighted, changed.toAlighted), (false, false), reason: '둘째 끝 변경도 버리지 않는다');
+    });
+
+    test('끝을 바꾸지 않았거나 이웃이 없으면 빈 목록', () {
+      final ride = _ride('a', 'p', 'x');
+      expect(journeyNeighborEdits(ride, ride, [ride, _ride('b', 'x', 'q')], groupOf: group, now: 9), isEmpty);
+      final after = _ride('a', 'p', 'x', toAlighted: false);
+      expect(journeyNeighborEdits(ride, after, [after], groupOf: group, now: 9), isEmpty);
     });
   });
 }

@@ -69,6 +69,9 @@ void main() {
   test('Journey.day: 입력한 날, 날짜 모름이면 오늘, 오늘 길이 없으면 모든 날(null)', () {
     expect(findJourney(_network(), 'p', 'q', date: day('1990-05-05'), today: '2026-12-04')!.day, day('1990-05-05'));
     expect(findJourney(_network(), 'q', 'p', today: '2026-12-04')!.day, day('2026-12-04'));
+    // 입력한 날로 찾았는지(경계의 정차를 그날로 볼지)
+    expect(findJourney(_network(), 'p', 'q', date: day('1990-05-05'), today: '2026-12-04')!.dated, isTrue);
+    expect(findJourney(_network(), 'q', 'p', today: '2026-12-04')!.dated, isFalse);
     // 1990년에 없어진 선로는 오늘 망에 없어 모든 날로 넓혀 찾는다
     final closed = Network(
       NetworkData(
@@ -86,6 +89,7 @@ void main() {
     final wide = findJourney(closed, 's', 't', today: '2026-12-04');
     expect(routes(wide), ['old']);
     expect(wide!.day, isNull);
+    expect(wide.dated, isFalse);
   });
 
   test('날짜를 모르면 오늘의 망에서 찾는다', () {

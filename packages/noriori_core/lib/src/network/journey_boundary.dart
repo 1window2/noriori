@@ -67,13 +67,17 @@ final class BoundaryCall {
 bool _possible(DateSpan? day, NetPeriod period) => day == null || stateOfPeriod(day, period).possible;
 
 /// 선로 연결 없이 정할 수 있는 판정(P·S). 없으면 null이다. 화면은 연결을 읽는 동안 이것만으로 경계를 보인다.
-BoundaryCall? judgeBoundaryEarly(Network net, JourneyLeg a, JourneyLeg b, {required DateSpan? day}) {
+///
+/// [dated]가 거짓이면(날짜 모름, [Journey.dated]) [day]는 길을 찾은 망의 날일 뿐이다. 통과 고정의 정차는 날짜 없이
+/// 구조로 본다. 오늘의 정차 공백으로 통과를 잠그지 않는다 (v1.0.5 설계 §13.4).
+BoundaryCall? judgeBoundaryEarly(Network net, JourneyLeg a, JourneyLeg b, {required DateSpan? day, bool dated = true}) {
   final x = a.to;
   final y = b.from;
+  final stopDay = dated ? day : null;
   if (x == y) {
     final (:arrive, :depart) = _stopWays(net, a, b, day);
-    if (!net.stopsOn(a.routeId, x, day, departing: false, direction: arrive) ||
-        !net.stopsOn(b.routeId, y, day, departing: true, direction: depart)) {
+    if (!net.stopsOn(a.routeId, x, stopDay, departing: false, direction: arrive) ||
+        !net.stopsOn(b.routeId, y, stopDay, departing: true, direction: depart)) {
       return const BoundaryCall(BoundaryKind.passed);
     }
   }
@@ -82,7 +86,7 @@ BoundaryCall? judgeBoundaryEarly(Network net, JourneyLeg a, JourneyLeg b, {requi
 }
 
 /// 경계 판정 (v1.0.5 설계 §3.3). [linksA]·[linksB]는 두 계통의 선로 연결(`PackReader.routeLinks`)이다.
-/// 날짜 모름(null)이면 승계 표 연결까지 넣어 읽는다(구멍 6).
+/// 날짜 모름(null)이면 승계 표 연결까지 넣어 읽는다(구멍 6). [dated]는 [judgeBoundaryEarly]와 같다.
 BoundaryCall judgeBoundary(
   Network net,
   JourneyLeg a,
@@ -90,8 +94,9 @@ BoundaryCall judgeBoundary(
   required List<SelectorLink> linksA,
   required List<SelectorLink> linksB,
   required DateSpan? day,
+  bool dated = true,
 }) {
-  final early = judgeBoundaryEarly(net, a, b, day: day);
+  final early = judgeBoundaryEarly(net, a, b, day: day, dated: dated);
   if (early != null) return early;
   final x = a.to;
   final y = b.from;
@@ -171,9 +176,12 @@ List<String> _path(Network net, JourneyLeg leg, DateSpan? day) {
 }
 
 /// 앞 구간이 경계로 들어올 때·뒤 구간이 경계를 떠날 때 순번이 커지는가. 그날 순번을 모르면 null이다.
+///
+/// 고리 계통(같은 노드가 두 번 나옴, 닫힌 고리의 이음매)에서는 경계 노드의 순번이 둘이다. 바로 앞·뒤 이웃 노드의
+/// 순번에 가까운 쪽을 경계 순번으로 고른다. 첫 행만 읽으면 방향이 뒤집힌다.
 ({bool? up, bool? down}) _ups(Network net, JourneyLeg a, JourneyLeg b, DateSpan? day, List<String> pathA, List<String> pathB) {
-  final sx = net.seqAt(a.routeId, a.to, day);
-  final sy = net.seqAt(b.routeId, b.from, day);
+  final sx = net.seqAt(a.routeId, a.to, day, near: net.seqAt(a.routeId, pathA[pathA.length - 2], day));
+  final sy = net.seqAt(b.routeId, b.from, day, near: net.seqAt(b.routeId, pathB[1], day));
   final before = sx == null ? null : net.seqAt(a.routeId, pathA[pathA.length - 2], day, near: sx);
   final after = sy == null ? null : net.seqAt(b.routeId, pathB[1], day, near: sy);
   return (

@@ -4,7 +4,8 @@ import 'retention.dart';
 //
 // 1.0.4까지의 「여러 노선 한 번에 기록」은 노선마다 한 기록을 같은 시각(`created_at`)에 저장했다. 묶음 칸이 생긴 뒤
 // 그 기록들을 다시 한 묶음으로 잇는다. 같은 기기에서 ±[fillWindowMs] 안에 만든 기록은 한 번에 기록과 그 나누기 조각
-// 말고는 생기지 않는다. 그 안에서 역이 끊김 없이 이어지는 사슬 하나가 설 때만 묶는다.
+// 말고는 생기지 않는다. 그 안에서 역이 끊김 없이 이어지는 사슬 하나가 서고, 사슬에 든 시각의 같은 시각 형제가
+// 모두 사슬에 들 때만 묶는다 (같은 글 §13.3).
 
 /// 채움 후보 한 행. 저장소가 `ride`와 첫·끝 구간에서 읽는다.
 final class FillCandidate {
@@ -78,6 +79,14 @@ List<JourneyFill> planJourneyFill(
           (row.deletedAt == null || row.deletedAt! > cutoff))
         _Row(row, groupOf(row.fromNode), groupOf(row.toNode)),
   ];
+  // 같은 (기기, 만든 시각) 형제 수. 구간 수·가져옴·운행 계통과 상관없이 모든 기록을 센다(되살릴 수 없는 휴지통 기록만 뺀다).
+  // 형제 하나라도 사슬 밖이면(여러 구간 기록 등) 반쪽 묶음이 되므로 묶지 않는다
+  final siblings = <(String, int), int>{};
+  for (final row in rows) {
+    if (row.deletedAt != null && row.deletedAt! <= cutoff) continue;
+    final key = (row.deviceId, row.createdAt);
+    siblings[key] = (siblings[key] ?? 0) + 1;
+  }
   final byDevice = <String, List<_Row>>{};
   for (final row in pool) {
     (byDevice[row.source.deviceId] ??= []).add(row);
@@ -101,6 +110,11 @@ List<JourneyFill> planJourneyFill(
         ];
         final chain = _chain(near, seed.must);
         if (chain == null || chain.length < 2) continue;
+        final inChain = <int, int>{};
+        for (final row in chain) {
+          inChain[row.source.createdAt] = (inChain[row.source.createdAt] ?? 0) + 1;
+        }
+        if (inChain.entries.any((e) => siblings[(device, e.key)] != e.value)) continue;
         final ids = {for (final row in chain) ?row.journeyId};
         // 한 기록만 낀 씨앗은 이미 있는 묶음에 끼울 때만 묶는다. 묶음이 서로 다르면 어느 쪽인지 모른다
         if (ids.length > 1 || (!seed.sameTime && ids.isEmpty)) continue;

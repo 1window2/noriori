@@ -33,7 +33,7 @@ final class JourneyLeg {
 }
 
 final class Journey {
-  const Journey(this.legs, {this.day});
+  const Journey(this.legs, {this.day, this.dated = false});
 
   final List<JourneyLeg> legs;
 
@@ -41,12 +41,16 @@ final class Journey {
   /// 경계 판정(`judgeBoundary`)이 같은 날로 정차·연결을 본다 (v1.0.5 설계 §3.2).
   final DateSpan? day;
 
+  /// [day]가 입력한 날인가. 날짜 모름이면 거짓이다. 그때 오늘은 길을 찾을 망일 뿐이라 경계의 정차는 구조로 본다
+  /// (v1.0.5 설계 §13.4).
+  final bool dated;
+
   int get meters => legs.fold(0, (sum, leg) => sum + leg.meters);
 
   /// 같은 구간·같은 날이면 같은 경로다. 화면이 경로를 열쇠로 경계 판정을 기억한다.
   @override
   bool operator ==(Object other) {
-    if (other is! Journey || other.day != day || other.legs.length != legs.length) return false;
+    if (other is! Journey || other.day != day || other.dated != dated || other.legs.length != legs.length) return false;
     for (var i = 0; i < legs.length; i++) {
       if (other.legs[i] != legs[i]) return false;
     }
@@ -54,7 +58,7 @@ final class Journey {
   }
 
   @override
-  int get hashCode => Object.hash(day, Object.hashAll(legs));
+  int get hashCode => Object.hash(day, dated, Object.hashAll(legs));
 }
 
 /// 갈아타기 한 번을 이만큼의 거리로 친다. 조금 돌더라도 환승이 적은 길을 고른다.
@@ -255,5 +259,5 @@ Journey? _search(Network network, String from, String to, DateSpan? day, DateSpa
       ),
     );
   }
-  return legs.isEmpty ? null : Journey(legs, day: day);
+  return legs.isEmpty ? null : Journey(legs, day: day, dated: network.rideDate(date) != null);
 }

@@ -36,12 +36,13 @@ final boundaryCallProvider = Provider.autoDispose.family<BoundaryState, ({Journe
   final a = key.journey.legs[key.index];
   final b = key.journey.legs[key.index + 1];
   final day = key.journey.day;
-  final early = judgeBoundaryEarly(network, a, b, day: day);
+  final dated = key.journey.dated;
+  final early = judgeBoundaryEarly(network, a, b, day: day, dated: dated);
   if (early != null) return (call: early, loading: false);
   final links = ref.watch(boundaryLinksProvider((a: a.routeId, b: b.routeId, carry: day == null)));
   return switch (links) {
     AsyncData(value: (final linksA, final linksB)) =>
-      (call: judgeBoundary(network, a, b, linksA: linksA, linksB: linksB, day: day), loading: false),
+      (call: judgeBoundary(network, a, b, linksA: linksA, linksB: linksB, day: day, dated: dated), loading: false),
     AsyncError() => (call: const BoundaryCall(BoundaryKind.unknown), loading: false),
     _ => (call: null, loading: true),
   };

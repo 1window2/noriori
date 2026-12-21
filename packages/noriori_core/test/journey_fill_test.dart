@@ -155,6 +155,26 @@ void main() {
     expect(_plan([_row('r1', 'a', 'b'), _row('r2', 'b', 'c', device: 'e')]), isEmpty);
   });
 
+  test('같은 시각 형제 하나라도 사슬에 들지 못하면(여러 구간 기록 포함) 반쪽 묶음을 만들지 않는다', () {
+    // 여러 구간 기록은 후보가 아니어도 형제로는 센다
+    final merged = [_row('r1', 'a', 'b'), _row('r2', 'b', 'c'), _row('r3', 'c', 'd', legs: 2)];
+    expect(_plan(merged), isEmpty);
+    // 이어지지 않는 같은 시각 형제
+    final stray = [_row('r1', 'a', 'b'), _row('r2', 'b', 'c'), _row('odd', 'x', 'y')];
+    expect(_plan(stray), isEmpty);
+    // 가져온 기록·운행 계통 기록도 같은 시각 형제다
+    expect(_plan([_row('r1', 'a', 'b'), _row('r2', 'b', 'c'), _row('s', 'c', 'd', service: 's')]), isEmpty);
+    // 조각 시각(+1ms)의 형제도 사슬 밖이면 묶지 않는다
+    final piece = [_row('r1', 'a', 'b'), _row('r2', 'b', 'x'), _row('r2b', 'x', 'c', at: _t + 1), _row('r9', 'p', 'q', at: _t + 1)];
+    expect(_plan(piece), isEmpty);
+    // 되살릴 수 없는 휴지통 형제는 세지 않는다
+    final gone = [_row('r1', 'a', 'b'), _row('r2', 'b', 'c'), _row('old', 'x', 'y', deleted: _now - 40 * _day)];
+    final fills = _plan(gone);
+    expect(_byRide(fills), {'r1': ('r1', 0), 'r2': ('r1', 1)});
+    expect(_plan(_applied(gone, fills)), isEmpty, reason: '두 번 돌려도 바꿀 것이 없다');
+    expect(_plan(gone.reversed.toList()).toSet(), fills.toSet(), reason: '차례와 상관없이 같은 답이다');
+  });
+
   test('1.0.5에서 저장한 묶음(모두 값이 있음)은 씨앗이 아니다. 나눈 조각의 같은 차례도 그대로 둔다', () {
     final rows = [
       _row('a', 'p', 'q', journey: 'a', seq: 0),

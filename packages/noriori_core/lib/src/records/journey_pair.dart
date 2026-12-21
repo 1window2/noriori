@@ -66,3 +66,44 @@ Ride? journeyNeighbor(Ride after, Iterable<Ride> siblings, {required bool toEnd,
   ];
   return found.length == 1 ? found.single : null;
 }
+
+/// 기록 수정에서 끝의 승하차를 바꿨을 때 함께 바꿀 이웃 기록들 (v1.0.5 설계 §3.6·§13.2). [before]→[after]에서 바뀐 끝마다
+/// [journeyNeighbor]로 이웃을 찾아, 도착 끝을 바꿨으면 이웃의 출발 끝을, 출발 끝을 바꿨으면 이웃의 도착 끝을 같은 값으로 둔다.
+///
+/// 같은 이웃이 두 끝 모두에 걸리면(두 기록 묶음의 처음과 끝이 같은 역) 두 변경을 모아 그 이웃 하나로 만든다.
+/// 돌려주는 짝은 (고치기 전, 고친 뒤)이고 고친 뒤의 `updated_at`은 [now]다.
+List<(Ride, Ride)> journeyNeighborEdits(
+  Ride before,
+  Ride after,
+  Iterable<Ride> siblings, {
+  required String Function(String node) groupOf,
+  required int now,
+}) {
+  final found = <String, ({Ride ride, bool? from, bool? to})>{};
+  void add(bool toEnd) {
+    final neighbor = journeyNeighbor(after, siblings, toEnd: toEnd, groupOf: groupOf);
+    if (neighbor == null) return;
+    final old = found[neighbor.rideId] ?? (ride: neighbor, from: null, to: null);
+    found[neighbor.rideId] = toEnd
+        ? (ride: old.ride, from: after.toAlighted, to: old.to)
+        : (ride: old.ride, from: old.from, to: after.fromAlighted);
+  }
+
+  if (after.toAlighted != before.toAlighted) add(true);
+  if (after.fromAlighted != before.fromAlighted) add(false);
+  return [
+    for (final (:ride, :from, :to) in found.values)
+      (
+        ride,
+        ride.piece(
+          id: ride.rideId,
+          legs: ride.legs,
+          transferNodes: ride.transferNodes,
+          fromAlighted: from ?? ride.fromAlighted,
+          toAlighted: to ?? ride.toAlighted,
+          updatedAt: now,
+          deletedAt: ride.deletedAt,
+        ),
+      ),
+  ];
+}

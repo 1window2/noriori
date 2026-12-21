@@ -7,7 +7,8 @@ const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', t
 
 /// 계통 하나를 노드 차례대로 만든다. [nonStop]의 노드는 정차하지 않는 행(분기점)이다.
 ({NetRoute route, List<NetEdge> edges, List<NetRouteEdge> routeEdges, List<NetStop> stops, List<NetAttr> attrs})
-    _line(String id, String line, List<String> nodes, {Set<String> nonStop = const {}, required int n0}) {
+    _line(String id, String line, List<String> nodes,
+        {Set<String> nonStop = const {}, Map<String, List<NetPeriod>> gaps = const {}, required int n0}) {
   final edges = [
     for (var i = 0; i + 1 < nodes.length; i++)
       NetEdge(id: '$id-$i', n: n0 + i, from: nodes[i], to: nodes[i + 1], meters: 1000),
@@ -18,7 +19,15 @@ const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', t
     routeEdges: [for (final (i, e) in edges.indexed) NetRouteEdge(routeId: id, seq: i, edgeId: e.id)],
     stops: [
       for (final (i, node) in nodes.indexed)
-        NetStop(routeId: id, seq: i, node: node, kmCum: i.toDouble(), isStop: !nonStop.contains(node), isEndPoint: nonStop.contains(node), period: _ongoing),
+        NetStop(
+            routeId: id,
+            seq: i,
+            node: node,
+            kmCum: i.toDouble(),
+            isStop: !nonStop.contains(node),
+            isEndPoint: nonStop.contains(node),
+            period: _ongoing,
+            gaps: gaps[node] ?? const []),
     ],
     attrs: [
       for (final e in edges)
@@ -28,17 +37,32 @@ const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', t
 }
 
 /// r1(l1): a – x – c, r2(l2): x – q – r, r3(l3): y – z(x와 같은 역 묶음), r4(l4): j(분기점) – k, r5(l5): j – m
+/// [xGaps]는 r1의 x 정차 공백이다.
 Network _network({
   List<NetService> services = const [],
   List<NetStopDirection> stopDirections = const [],
+  List<NetPeriod> xGaps = const [],
+}) =>
+    _build([
+      _line('r1', 'l1', ['a', 'x', 'c'], gaps: {'x': xGaps}, n0: 1),
+      _line('r2', 'l2', ['x', 'q', 'r'], n0: 10),
+      _line('r3', 'l3', ['y', 'z'], n0: 20),
+      _line('r4', 'l4', ['h', 'j', 'k'], nonStop: {'j'}, n0: 30),
+      _line('r5', 'l5', ['j', 'm'], nonStop: {'j'}, n0: 40),
+    ], nodeGroups: const {'x': 'g-x', 'y': 'g-x'}, services: services, stopDirections: stopDirections);
+
+/// 닫힌 고리 loop(ll): s – t – u – s(이음매 s가 순번 0·3), 곁가지 r9(l9): s – w
+Network _loopNetwork({List<NetStopDirection> stopDirections = const []}) => _build([
+      _line('loop', 'll', ['s', 't', 'u', 's'], n0: 50),
+      _line('r9', 'l9', ['s', 'w'], n0: 60),
+    ], stopDirections: stopDirections);
+
+Network _build(
+  List<({NetRoute route, List<NetEdge> edges, List<NetRouteEdge> routeEdges, List<NetStop> stops, List<NetAttr> attrs})> parts, {
+  Map<String, String> nodeGroups = const {},
+  List<NetService> services = const [],
+  List<NetStopDirection> stopDirections = const [],
 }) {
-  final parts = [
-    _line('r1', 'l1', ['a', 'x', 'c'], n0: 1),
-    _line('r2', 'l2', ['x', 'q', 'r'], n0: 10),
-    _line('r3', 'l3', ['y', 'z'], n0: 20),
-    _line('r4', 'l4', ['h', 'j', 'k'], nonStop: {'j'}, n0: 30),
-    _line('r5', 'l5', ['j', 'm'], nonStop: {'j'}, n0: 40),
-  ];
   final edges = [for (final p in parts) ...p.edges];
   return Network(NetworkData(
     routes: [for (final p in parts) p.route],
@@ -48,8 +72,8 @@ Network _network({
     attrs: [for (final p in parts) ...p.attrs],
     lives: [for (final e in edges) NetLife(edgeId: e.id, suspended: false, period: _ongoing)],
     units: const [],
-    publicNodes: const {'a', 'x', 'c', 'q', 'r', 'y', 'z', 'h', 'j', 'k', 'm'},
-    nodeGroups: const {'x': 'g-x', 'y': 'g-x'},
+    publicNodes: {for (final p in parts) ...p.stops.map((stop) => stop.node)},
+    nodeGroups: nodeGroups,
     services: services,
     stopDirections: stopDirections,
   ));
@@ -203,6 +227,62 @@ void main() {
     test('서지 않는 방향으로 들어오면 통과 고정', () {
       final call = judge(_network(stopDirections: oneWay), _leg('l1', 'r1', 'c', 'x'), _leg('l2', 'r2', 'x', 'r'));
       expect(call.kind, BoundaryKind.passed);
+    });
+  });
+
+  group('고리 계통 방향(설계 §13.1)', () {
+    // 이음매 s는 순번 0과 3이다. u→s는 순번이 커지며 들어오고(3), t→s는 작아지며 들어온다(0)
+    final oneWay = [const NetStopDirection(routeId: 'loop', node: 's', direction: seqUp, period: _ongoing)];
+
+    test('이음매로 들어오는 방향은 이웃 노드 순번에 가까운 쪽으로 읽는다(정차 방향)', () {
+      final net = _loopNetwork(stopDirections: oneWay);
+      final b = _leg('l9', 'r9', 's', 'w');
+      expect(judge(net, _leg('ll', 'loop', 'u', 's'), b).kind, isNot(BoundaryKind.passed));
+      expect(judge(net, _leg('ll', 'loop', 't', 's'), b).kind, BoundaryKind.passed);
+    });
+
+    test('이음매로 들어오는 방향은 이웃 노드 순번에 가까운 쪽으로 읽는다(분기 자리)', () {
+      final net = _loopNetwork();
+      final b = _leg('l9', 'r9', 's', 'w');
+      // 순번 3 자리의 연결은 순번이 커지는 쪽(down)으로 나아가는 열차가 탄다
+      final links = [_link(3, 'continue', 'l9', side: 'down', next: 'w')];
+      expect(judge(net, _leg('ll', 'loop', 'u', 's'), b, linksA: links).kind, BoundaryKind.through);
+      expect(judge(net, _leg('ll', 'loop', 't', 's'), b, linksA: links).kind, BoundaryKind.reversal);
+    });
+
+    test('이음매를 떠나는 방향도 이웃 노드 순번으로 읽는다', () {
+      final net = _loopNetwork();
+      final a = _leg('l9', 'r9', 'w', 's');
+      // 고리 쪽 연결: 앞 노선(l9)은 뒤 구간이 떠나는 쪽의 반대에 붙는다
+      final links = [_link(0, 'branch', 'l9', side: 'up', next: 'w')];
+      // s(0)→t(1)은 순번이 커지는 쪽이라 반대쪽 up에 붙은 연결과 맞는다
+      expect(judge(net, a, _leg('ll', 'loop', 's', 't'), linksB: links).kind, BoundaryKind.through);
+      // s(3)→u(2)는 작아지는 쪽이다. 첫 행(0)으로 읽으면 커지는 쪽으로 뒤집혀 직통이 된다
+      expect(judge(net, a, _leg('ll', 'loop', 's', 'u'), linksB: links).kind, BoundaryKind.reversal);
+    });
+  });
+
+  group('날짜 모름의 통과 고정(설계 §13.4)', () {
+    // x는 오늘을 포함해 지금까지 서지 않는다
+    final gap = [
+      const NetPeriod.fromRow(fromLo: '2026-01-01', fromHi: '2026-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate),
+    ];
+    final a = _leg('l1', 'r1', 'a', 'x');
+    final b = _leg('l2', 'r2', 'x', 'r');
+
+    test('입력한 날이 정차 공백이면 통과 고정', () {
+      final net = _network(xGaps: gap);
+      expect(judgeBoundaryEarly(net, a, b, day: day)?.kind, BoundaryKind.passed);
+      expect(judge(net, a, b).kind, BoundaryKind.passed);
+    });
+
+    test('날짜 모름이면 오늘(길을 찾은 망의 날)의 정차 공백으로 잠그지 않는다', () {
+      final net = _network(xGaps: gap);
+      expect(judgeBoundaryEarly(net, a, b, day: day, dated: false), isNull);
+      expect(judgeBoundary(net, a, b, linksA: const [], linksB: const [], day: day, dated: false).kind, BoundaryKind.unknown);
+      // 구조상 서지 않는 분기점은 날짜 모름이어도 통과 고정이다
+      expect(judgeBoundaryEarly(net, _leg('l4', 'r4', 'h', 'j'), _leg('l5', 'r5', 'j', 'm'), day: day, dated: false)?.kind,
+          BoundaryKind.passed);
     });
   });
 
