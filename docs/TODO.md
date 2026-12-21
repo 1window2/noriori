@@ -4,7 +4,7 @@
 
 ## 현황
 
-- **`v1.0.4`** (브랜치 `v1.0.4`, 머지 전, 앱 `1.0.4+12`, 판 `2026-12-21`, 기준일 `2026-11-20`): 기록 수정에서 출발·도착 역 바꾸기와 ⇄ 맞바꾸기(기록 화면에도), 직통 운행 계통 다시 고르기, 기록 나누기(경로 위 아무 역에서 여러 조각으로), 예정 기록(1년 앞까지, 지도 점선 층·예정 승차권, 분모 밖, 탑승일 0시 JST부터 탄 것으로·지난 예정은 유지·수정·삭제를 물음), 주변국 땅 대비 조정, 영어 AltStore·SideStore 소스(설명·스크린샷 5장·판마다 노트, `tools/altstore_source.py`). 데이터는 옛 노선·역 조사 Wave 1~3으로 남은 지적 45행 닫힘(지운 46행, 묶음 행 1 더함)·37행 `db_now` 좁힘, 선형은 현행 칸 RailCL 9,978→9,983(현행 10,029칸 중 99.5%), N05 선형 105.4 km를 RailCL·N02·OSM으로 바꿈. 공개 ID는 `ids.lock` 규칙대로.
+- **`v1.0.4`** (브랜치 `v1.0.4`, 머지 전, 앱 `1.0.4+12`, 판 `2026-12-21`, 기준일 `2026-11-20`): 기록 수정에서 출발·도착 역 바꾸기와 ⇄ 맞바꾸기(기록 화면에도), 직통 운행 계통 다시 고르기, 기록 나누기(경로 위 아무 역에서 여러 조각으로), 예정 기록(1년 앞까지, 지도 점선 층·예정 승차권, 분모 밖, 탑승일 0시 JST부터 탄 것으로·지난 예정은 유지·수정·삭제를 물음), 주변국 땅 대비 조정, 영어 AltStore·SideStore 소스(설명·스크린샷 5장·판마다 노트, `tools/altstore_source.py`). 데이터는 옛 노선·역 조사 Wave 1~3으로 남은 지적 45행 닫힘(지운 46행, 묶음 행 1 더함)·37행 `db_now` 좁힘, 선형은 현행 칸 RailCL 9,978→9,983(현행 10,029칸 중 99.5%), N05 선형 105.4 km를 RailCL·N02·OSM으로 바꿈. 공개 ID는 `ids.lock` 규칙대로. 머지 전 코드 정리로 core/store/app 대형 파일 분리(`display_lines.dart`, `record_summaries.dart`, `import_duplicates.dart`, `settings_providers.dart`, `record_session_types.dart`, `session_text.dart`/`session_line_tiles.dart`, `map_layer_ids.dart`/`map_filters.dart`, `edit_route_rules.dart`)·`line_stitch` 캐시 키 수정·CMP 허용치 축소·`tools/common.py` 공통화까지 반영.
 - **`v1.0.1`~`v1.0.3`** 출시 (#22~#24): SideStore 재실행 가드·오류 화면(1.0.1), 환승역 점·연결선 고침과 14회차 UI 다듬기(1.0.2, 판 `2026-12-19`), 기록 목록 검색·필터·정렬·휴지통, 환승역 JR·JR 외 방문 토글, 새 아이콘, 주변국 땅·이동 범위(1.0.3, 판 `2026-12-20`).
 - **`v1.0.0`** 정식 출시 (13회차 #20·핫픽스 #21, 판 `2026-12-18`).
 - **13회차** 완료 (`audit13`): iOS 시뮬레이터·Android 에뮬레이터 전수 시험, 환승역 탭 우선순위·3단 라벨 배치(원 자리 차단 + `symbol-sort-key` + 4방향 앵커)·팝업 헤더/접근성, 폐선 승차권 역대 기준·닫기·자동 닫힘, 남은 구간 `normal` 분모 정합성·지연 분리, 통계 연도 기준 일관성(`yearRiddenNodes`)·숨은 탭 재빌드 방지(`ActiveTabBuilder`), 스낵바–FAB 비겹침, 기록 수정 AppBar 저장·키보드 UX, 검색 쿼리 통합·한국어 어두 청음/탁음 검색(Android profile 36~45 ms 달성), 시작 언어 미러·초기 깜빡임 제거, `NoWidowText` 접근성 정비. 「선로망 변환 격리 이동」은 실측 결과(<0.5 s, 최대 단일 작업 <130 ms) 불필요로 종결.
@@ -23,6 +23,7 @@
 
 - 실기기 최종 확인: 에뮬레이터 환경 한계로 실측하지 못한 항목(실기기 콜드 스타트·네이티브 지도 60fps·VoiceOver/TalkBack 비활성 역 두 번 탭 안내). 고칠 것이 나오면 `1.0.x`로 낸다.
 - P1 팩 내려받기를 실제 공개 릴리스로 받아 보는 시험 1회(`releases/latest/download/manifest.json`).
+- 후속 구조 리팩터링(Tier 2): `SaveOutcome`/`DraftOutcome` 통합, `RecordEditScreen` 계산의 Notifier 이동, `DisplayRules` 본체 분할·가변 상태 정리, 연결·방향 문자열 enum화, `tools/` 판 관문 공용화(`dround`/`hira` 정리 — 다음 데이터 판과 함께).
 
 ## 보안 (사용자만 정할 수 있는 것)
 

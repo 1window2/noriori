@@ -114,7 +114,7 @@ noriori/
 | 화면 | `features/*/ui` (기능 폴더 바로 아래 파일 포함) | 그리기, 입력 전달 | SQL, 규칙 판단, 저장소 import |
 | 컨트롤러 | `features/*/controller` | 화면 상태를 불변 객체로 관리, 여러 단계 묶기 | 위젯 참조 |
 | 플랫폼 어댑터 | `features/*/platform` | 폴더 선택, 파일 고르기 같은 채널 호출 | 화면 상태 소유 |
-| 앱 | `app/` | 라우터, 공용 provider(`session_providers.dart`), 테마, 시작 절차 | |
+| 앱 | `app/` | 라우터, 공용 provider(`session_providers.dart`, `settings_providers.dart`), 테마, 시작 절차 | |
 | 공용 위젯 | `app/widgets` | 여러 기능이 쓰는 위젯 | 기능, 저장소 import |
 | core | `noriori_core` | 입력 값을 받아 결과를 돌려주는 순수 함수 | I/O, 비동기 |
 | store | `noriori_store` | 쿼리와 트랜잭션 | 규칙 판단 |
@@ -215,7 +215,7 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 
 ### 2.7 디자인 시스템
 
-`app/theme/tokens.dart` 하나에 DESIGN §7.1의 색 토큰을 둡니다. 지도 스타일(`features/map/map_style.dart`)도 이 토큰에서 만듭니다. 행 높이는 글자 크기의 함수이고 최소 48dp입니다. 화면 낭독 문구는 각 화면이 `Semantics`로 붙입니다. 문구 규칙을 core 한 곳(`A11yLabel`)에 모으는 일은 미구현입니다.
+`app/theme/tokens.dart` 하나에 DESIGN §7.1의 색 토큰을 둡니다. 지도 스타일(`features/map/map_style.dart`, `map_layer_ids.dart`, `map_filters.dart`)도 이 토큰에서 만듭니다. 행 높이는 글자 크기의 함수이고 최소 48dp입니다. 화면 낭독 문구는 각 화면이 `Semantics`로 붙입니다. 문구 규칙을 core 한 곳(`A11yLabel`)에 모으는 일은 미구현입니다.
 
 ## 3. 로컬 코어
 
