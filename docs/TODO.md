@@ -35,6 +35,6 @@
 ## 공개 판마다
 
 - 출시 직전에 연구 원자료의 중복·잘못된 자료를 정리한다(서로 대립하는 「중간」 이상 근거는 참고로 남겨도 됨).
-- 공개 판(태그)마다 매니페스트 서명과 팩 업로드는 `tools/release_pack.sh <태그> --upload`, 서명 팩을 넣은 정식 서명 APK는 `--into-app`으로 로컬에서 만들어 같은 릴리스에 올린다(ARCHITECTURE §4.4·§4.5). 저장소는 공개라 모든 커밋이 CI를 돈다.
+- 공개 판(태그)마다 `Release` 워크플로가 정식 서명 APK·매니페스트 서명(`manifest.json.sig`)까지 올린다(GitHub Environment `release` 비밀값, 2026-12-21). 실행 로그에 서명 건너뜀 알림이 있으면 그때만 `tools/release_pack.sh <태그> --upload`(매니페스트)와 `--into-app`(정식 APK)으로 로컬에서 만들어 같은 릴리스에 올린다(ARCHITECTURE §4.4·§4.5). 저장소는 공개라 모든 커밋이 CI를 돈다.
 - 데이터를 고친 판은 `edition`을 올리고 `ids.lock`·redirect 규칙을 지킨다(위 「데이터」).
 - 동결 뒤에만 꺼내는 UI 아이디어(지도의 도로 레이어 겹치기 등).

@@ -1,12 +1,12 @@
 name: Release
-# v1.2.3 태그를 올리면 서명 없는 IPA를 GitHub Releases에 올리고 AltStore·SideStore 소스(altstore.json)를 다시 만든다
+# v1.2.3 태그를 올리면 서명 없는 IPA, 정식 서명 APK, 데이터 팩·매니페스트(서명 포함)를 GitHub Releases에 올리고 AltStore·SideStore 소스(altstore.json)를 다시 만든다
 # 소스 주소: https://github.com/1window2/noriori/releases/latest/download/altstore.json
-# 정식 서명 APK는 키를 CI에 두지 않으므로 로컬에서 만들어 같은 릴리스에 올린다 (ARCHITECTURE §4.5)
+# 서명 비밀값(APK 키스토어, 매니페스트 ed25519 개인 키)은 GitHub Environment `release`에만 두고, 남의 빌드 코드를 돌리지 않는 publish 잡만 읽는다 (2026-12-21, ARCHITECTURE §4.5)
 on:
   push:
     tags: ['v*.*.*']
 
-# 쓰기 권한은 올리는 작업(publish)에만 준다. 빌드 작업은 남의 코드(액션, pub 패키지, tippecanoe)를 돌리므로 읽기만 (보안 점검 2026-12-03)
+# 쓰기 권한과 서명 비밀값은 올리는 작업(publish)에만 준다. 빌드 작업은 남의 코드(액션, pub 패키지, Gradle 플러그인, tippecanoe)를 돌리므로 읽기만, 비밀값 없음 (보안 점검 2026-12-03, 2026-12-21)
 permissions:
   contents: read
 
@@ -88,11 +88,48 @@ jobs:
           path: apps/noriori/build/ios/iphoneos/noriori-*.ipa
           retention-days: 3
 
-  # IPA와 데이터 팩을 올린다. 둘 다 이 실행이 만든 것이라는 빌드 증명(attestation)을 붙인다.
-  # 팩 매니페스트 서명(manifest.json.sig)은 개인 키를 CI에 두지 않으므로 올린 뒤 로컬에서 붙인다(tools/release_pack.sh, ARCHITECTURE §4.5)
-  publish:
-    needs: [check, ios]
+  # 서명 없는 릴리스 APK만 만든다. Gradle·Flutter·pub 패키지(남의 코드)를 돌리므로 비밀값을 주지 않는다. 서명은 publish 잡이 apksigner로 한다
+  android:
+    needs: [check, flutter]
     runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: noriori-data
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version: 3.47.1
+          channel: stable
+      # maplibre_gl이 Java 21을 요구한다
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: flutter pub get --enforce-lockfile
+      # AGP는 build/app/outputs/apk/release/app-release-unsigned.apk를 만들고, Flutter 플러그인이 그것을 flutter-apk/app-release.apk로 복사한다(이름만 그렇고 서명 없음)
+      - name: 릴리스 빌드 (서명 없음)
+        working-directory: apps/noriori
+        env:
+          NORIORI_UNSIGNED_RELEASE: '1'
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: noriori-unsigned-apk
+          path: apps/noriori/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 3
+
+  # IPA, 서명한 APK, 데이터 팩·매니페스트(서명)를 올린다. 모두 이 실행이 만든 것이라는 빌드 증명(attestation)을 붙인다.
+  # 서명 비밀값은 태그로만 들어오는 Environment `release`에 있다. 이 잡은 남의 빌드 코드를 돌리지 않고 zipalign·apksigner·openssl만 쓴다.
+  # 비밀값이 비어 있으면 그 서명만 건너뛴다. 그때 매니페스트 서명은 로컬 tools/release_pack.sh로 붙인다(ARCHITECTURE §4.5)
+  publish:
+    needs: [check, ios, android]
+    runs-on: ubuntu-24.04
+    environment: release
     permissions:
       contents: write
       id-token: write
@@ -106,6 +143,10 @@ jobs:
           name: noriori-ipa
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
+          name: noriori-unsigned-apk
+          path: unsigned-apk
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
           name: noriori-data
           path: data-artifact
       # 앱에 넣은 것과 같은 팩을 하나로 묶는다. manifest.json은 서명 대상이라 따로도 올린다
@@ -114,24 +155,68 @@ jobs:
           ed=$(python3 -c 'import json;print(json.load(open("data-artifact/apps/noriori/assets/pack/manifest.json"))["edition"])')
           (cd data-artifact/apps/noriori/assets/pack && rm -f manifest.json.sig && zip -qrX "$GITHUB_WORKSPACE/noriori-pack-$ed.zip" .)
           cp data-artifact/apps/noriori/assets/pack/manifest.json manifest.json
+      # 서명 대상은 manifest.json 바이트 그대로다. sign_manifest.py가 서명한 뒤 data/keys의 공개 키로 맞는지 보고, 안 맞으면 서명을 지우고 실패한다
+      - name: 매니페스트 서명
+        env:
+          MANIFEST_ED25519_KEY: ${{ secrets.MANIFEST_ED25519_KEY }}
+        run: |
+          rm -f manifest.json.sig
+          if [ -z "$MANIFEST_ED25519_KEY" ]; then
+            echo "::notice::MANIFEST_ED25519_KEY 미설정 — manifest.json.sig 생성 건너뜀 (로컬 tools/release_pack.sh로 붙인다)"
+            exit 0
+          fi
+          key=$(mktemp); chmod 600 "$key"; trap 'rm -f "$key"' EXIT
+          printf '%s\n' "$MANIFEST_ED25519_KEY" > "$key"
+          python3 -I tools/sign_manifest.py sign "$key" .
+          test -s manifest.json.sig
+      # Gradle·Flutter 없이 SDK 빌드 도구만 쓴다. zipalign으로 4바이트·네이티브 라이브러리 페이지 정렬을 맞춘 뒤 apksigner로 서명하고 확인한다
+      - name: APK 서명
+        env:
+          ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          APK_NAME: noriori-${{ needs.check.outputs.version }}-b${{ needs.check.outputs.build }}.apk
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_B64" ]; then
+            echo "::notice::ANDROID_KEYSTORE_B64 미설정 — APK 서명·업로드 건너뜀 (로컬에서 서명해 올린다)"
+            exit 0
+          fi
+          ks=$(mktemp); aligned=$(mktemp --suffix=.apk); chmod 600 "$ks"; trap 'rm -f "$ks" "$aligned"' EXIT
+          printf '%s' "$ANDROID_KEYSTORE_B64" | base64 -d > "$ks"
+          bt=$(ls -1d "${ANDROID_HOME:-$ANDROID_SDK_ROOT}"/build-tools/* | sort -V | tail -1)
+          "$bt/zipalign" -f -p 4 unsigned-apk/app-release.apk "$aligned"
+          "$bt/apksigner" sign --ks "$ks" --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_STORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --v4-signing-enabled false --out "$APK_NAME" "$aligned"
+          "$bt/apksigner" verify --verbose "$APK_NAME"
+      # 비밀값이 빠져 만들지 않은 파일이 있어도 빌드 증명이 실패하지 않도록, 실제로 만든 파일만 모은다
+      - name: 올릴 파일
+        id: assets
+        run: |
+          shopt -s nullglob
+          files=(noriori-*.ipa noriori-*.apk noriori-pack-*.zip manifest.json)
+          [ -f manifest.json.sig ] && files+=(manifest.json.sig)
+          { echo 'paths<<EOF'; printf '%s\n' "${files[@]}"; echo 'EOF'; } >> "$GITHUB_OUTPUT"
+          printf '%s\n' "${files[@]}" > release-assets.txt
+          cat release-assets.txt
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
-          subject-path: |
-            noriori-*.ipa
-            noriori-pack-*.zip
-            manifest.json
-      - name: 릴리스에 IPA·팩 올리기
+          subject-path: ${{ steps.assets.outputs.paths }}
+      - name: 릴리스에 올리기
         env:
           GH_TOKEN: ${{ github.token }}
+          TITLE: noriori ${{ needs.check.outputs.version }}
         run: |
+          mapfile -t files < release-assets.txt
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
-            # 다시 돌린 실행은 팩·매니페스트를 새로 올리므로 앞서 붙인 서명은 맞지 않는다. 지우고 tools/release_pack.sh로 다시 서명한다
-            gh release delete-asset "$GITHUB_REF_NAME" manifest.json.sig -y 2>/dev/null || true
-            gh release upload "$GITHUB_REF_NAME" noriori-*.ipa noriori-pack-*.zip manifest.json --clobber
+            # 다시 돌린 실행은 팩·매니페스트를 새로 올린다. 이번에 서명을 만들지 못했으면 앞서 붙인 서명은 맞지 않으므로 지우고 tools/release_pack.sh로 다시 서명한다
+            if [ ! -f manifest.json.sig ]; then
+              gh release delete-asset "$GITHUB_REF_NAME" manifest.json.sig -y 2>/dev/null || true
+            fi
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber
           else
             # 0.x 태그는 시험판(pre-release)이다
             pre=(); case "$GITHUB_REF_NAME" in v0.*) pre=(--prerelease);; esac
-            gh release create "$GITHUB_REF_NAME" noriori-*.ipa noriori-pack-*.zip manifest.json --title "noriori ${{ needs.check.outputs.version }}" --generate-notes "${pre[@]}"
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" --title "$TITLE" --generate-notes "${pre[@]}"
           fi
       # 모든 릴리스의 IPA로 소스를 다시 만들어 이번 릴리스에 붙인다. latest/download 주소가 늘 최신 소스를 가리킨다
       - name: AltStore·SideStore 소스
