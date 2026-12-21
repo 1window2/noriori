@@ -12455,16 +12455,6 @@ null
 "basis": "그날 이름 西ノ宮–西宮駅前(「ノ」만 다른 표기)"
 },
 {
-"id": "N-09",
-"round": 3,
-"cause": null,
-"cat": "missing_transfer",
-"kind": "hub",
-"a": "n_keisei_ueno",
-"b": "n_uenokoen",
-"basis": "그날 이름: 京成上野는 1953년까지 上野公園"
-},
-{
 "id": "M9-001",
 "round": 3,
 "cause": "K28",
@@ -15914,15 +15904,6 @@ null
 "cause": "S2"
 },
 {
-"id": "a4-kinki_1-05",
-"kind": "hub",
-"a": "n_kameyama_bantan",
-"b": "n_kameyama_sanyo",
-"basis": "「電鉄」 구별 머리를 뗀 같은 이름(電鉄亀山–亀山) (11회차 S2 2026-11-16)",
-"round": 3,
-"cause": "S2"
-},
-{
 "id": "a4-chubu_2-003",
 "kind": "nolink",
 "node": "n_anamizu",
@@ -17392,7 +17373,6 @@ null
 {"id": "r8-r9-455", "round": 8, "cause": null, "kind": "edgekm", "a": "n_kogane_joshi_old", "b": "n_kogane_joshi", "km": 0.3},
 {"id": "r8-r9-456", "round": 8, "cause": null, "kind": "edgekm", "a": "n_chusetsu_old", "b": "n_chusetsu", "km": 0.4},
 {"id": "r8-r9-457", "round": 8, "cause": null, "kind": "link", "route": "r_uji_line", "node": "n_chushojima", "other_line": "l_keihan_main_line", "link_kind": "continue", "day": "1980-06-01", "next": "n_fushimi_momoyama", "basis": "三条 쪽 직통(되돌아감)"},
-{"id": "r8-r9-458", "round": 8, "cause": null, "kind": "hub", "a": "n_koga_kagoshima_main", "b": "n_nishitetsu_koga", "basis": "회사 머리 목록 하나(西鉄)"},
 {"id": "r8-r9-459", "round": 8, "cause": null, "kind": "hub", "a": "n_kyoto", "b": "n_kyotoekihachijoguchi", "basis": "출구 이름 꼬리 규칙"},
 {"id": "r8-r9-460", "round": 8, "cause": null, "kind": "absent", "node": "n_asahimachi_omuta", "basis": "기준일 전에 끝나 열람 전용이 된 역의 노드"},
 {"id": "r8-r13-mv-yoshitomi_sanin_main_old", "round": 8, "cause": null, "kind": "moved", "old": "n_yoshitomi_sanin_main_old", "new": "n_yoshitomi_sanin_main", "date": "1989-03-11"},
@@ -19330,15 +19310,6 @@ null
 "node": "n_naebo",
 "ja": "苗穂",
 "basis": "11회차 1·2회 독립 전수 점검(2026-12-15) I1 苗穂: 지도 역 묶음 대표 점이 옛 환승역(hub_member)에 든 옛 노드 n_naebo_old(苗穂（旧）, 지금 노드에서 323 m)로 뽑혀 오늘 지도 z14 역 점의 node·이름표가 옛 것이었음. 대표 정렬 키를 지금 노드 → 환승역 → 사업자 순서 → ID로 고침(gen_tiles), 영구 감사 station_rep(check_geometry)"
-},
-{
-"id": "r11-hf-walk-korakuenmae",
-"round": 11,
-"cause": "r11-hf-W1",
-"kind": "walkend",
-"a": "g_korakuen_ryobi",
-"b": "g_korakuenmae",
-"basis": "11회차 핫픽스(2026-12-15) W1: 간접환승 선 g_korakuen_ryobi–g_korakuenmae 끝이 판 .29 z14에서 g_korakuenmae 표식(OSM 선 위 역 점, rail-osm)과 24.1 m 어긋남. gen_tiles가 ODbL 분리로 OSM 선 위 역 점 대신 노드 좌표를 쓰던 것: 끝이 OSM 선 위 역 점인 선은 그 점 그대로 rail-osm walk 층에 씀"
 },
 {
 "id": "r11-hf-walk-aga_ekimae",
