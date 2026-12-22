@@ -144,7 +144,7 @@ void main() {
     });
 
     test('진한 막대는 고른 경로와 정확히 같다: 한 역은 한 노드, 막대는 그 노드에서 시작해 끝나고, 남의 노드를 지나지 않는다', () {
-      // 되돌아가는 갈래(大宮→千葉), 고리(赤羽→船橋), 피할 수 없는 교차(上野→千葉·赤羽→水戸·大宮→名古屋)
+      // 되돌아가는 갈래(大宮→千葉), 고리(赤羽→船橋), 피할 수 없는 교차(上野→千葉·大宮→名古屋), 걸어서 갈아타는 역이 든 그림(赤羽→水戸)
       const trips = {
         ('n_yokohama', 'n_omiya'): 0,
         ('n_shinjuku', 'n_tokyo'): 0,
@@ -152,7 +152,7 @@ void main() {
         ('n_omiya', 'n_chiba'): 0,
         ('n_akabane', 'n_funabashi'): 0,
         ('n_tokyo', 'n_hakata'): 0,
-        ('n_akabane', 'n_mito'): 1,
+        ('n_akabane', 'n_mito'): 0,
         ('n_omiya', 'n_nagoya'): 1,
       };
       var loops = 0;

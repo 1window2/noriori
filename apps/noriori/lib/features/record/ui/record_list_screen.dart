@@ -99,7 +99,9 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
 
   /// [gone]을 지우면 남은 하위가 끊기는 묶음이 있는가. 그때 되돌리기 알림 문구가 「가운데 기록 삭제」다.
   bool _breaksJourney(List<RideListUnit> units, Set<RideId> gone) {
-    final groupOf = stationGroupOf(ref.read(networkProvider));
+    final network = ref.read(networkProvider);
+    final groupOf = stationGroupOf(network);
+    final walks = stationWalkOf(network);
     for (final unit in units) {
       if (unit is! JourneyUnit) continue;
       final left = [for (final ride in unit.journey.members) if (!gone.contains(ride.rideId)) ride];
@@ -107,7 +109,7 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
       final shape = journeyShape([
         for (final ride in left)
           (seq: ride.journeySeq, createdAt: ride.createdAtMs, from: ride.fromNode, to: ride.toNode, fromAlighted: ride.fromAlighted, toAlighted: ride.toAlighted),
-      ], groupOf);
+      ], groupOf, walks: walks);
       if (shape.kind == JourneyShapeKind.gap && unit.journey.shape.kind != JourneyShapeKind.gap) return true;
     }
     return false;

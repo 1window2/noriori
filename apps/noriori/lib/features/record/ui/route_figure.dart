@@ -11,6 +11,7 @@ import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/journey_display.dart';
 import 'line_mark.dart';
+import 'walk_text.dart';
 
 // 「경로 그림」: 후보 목록을 돕는 보조 그림 (1.1.0 후보 표시, docs/research/v1.1.0-candidate-display.md·v1.1.0-display-impl.md §2).
 // - 세로 그림: 출발 위·도착 아래, 노드(역 캡슐) 사이에 갈래를 세로로 놓는다. 지금 경로의 갈래만 진하고 나머지는 흐리다(220 ms).
@@ -155,7 +156,8 @@ class RouteFigure extends StatelessWidget {
               ));
               continue;
             }
-            final name = display.nameOf(junction.node);
+            final name = display.junctionName(junction, current);
+            final title = junction.via ? '${context.t.journey.via} · $name' : name;
             // 흐릴 때는 테두리·글자 색만 바탕 쪽으로 섞는다(바탕은 늘 불투명해 선이 비치지 않는다)
             final ink = lit ? tokens.text : Color.lerp(tokens.paper, tokens.text, figureNodeDim)!;
             children.add(Positioned.fromRect(
@@ -184,7 +186,7 @@ class RouteFigure extends StatelessWidget {
                       fontWeight: junction.end || junction.via ? FontWeight.w700 : FontWeight.w600,
                       color: junction.via ? tokens.paper : ink,
                     ),
-                    child: Text(junction.via ? '${context.t.journey.via} · $name' : name),
+                    child: WalkText(title, color: junction.via ? null : Color.lerp(tokens.paper, tokens.walkTransfer, lit ? 1 : figureNodeDim)),
                   ),
                 ),
               ),
@@ -214,8 +216,8 @@ class RouteFigure extends StatelessWidget {
     if (run == null) {
       return Align(
         alignment: label.left ? Alignment.centerRight : Alignment.centerLeft,
-        child: Text(label.stop!,
-            maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: end, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+        child: WalkText(label.stop!,
+            color: tokens.walkTransfer, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: end, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
       );
     }
     return Column(
@@ -484,7 +486,9 @@ final class FigureGeometry {
       return b.up || b.loop ? runs.reversed.toList() : runs;
     }
 
-    String stopAt(RouteBranch b, List<FigureRun> stack, int i) => display.nameOf(b.up || b.loop ? stack[i - 1].from : stack[i].from);
+    // 갈래 안에서 갈아타는 자리의 이름(타는 차례로 읽는다)
+    String stopAt(RouteBranch b, List<FigureRun> stack, int i) =>
+        b.up || b.loop ? display.changeName(stack[i].to, stack[i - 1].from) : display.changeName(stack[i - 1].to, stack[i].from);
     final measured = <(String, bool), double>{};
     double nameW(String value) => measured[(value, true)] ??= textWidth(context, value, figureNameStyle(context)).ceilToDouble() + 1;
     double smallW(String value) => measured[(value, false)] ??= textWidth(context, value, text.bodySmall).ceilToDouble() + 1;
@@ -611,9 +615,10 @@ final class FigureGeometry {
             right = math.min(right, maxRight);
             // 그리는 굵기로 잰다(얇게 재면 자리가 있어도 이름이 줄어든다)
             final weight = junction.end || junction.via ? FontWeight.w700 : FontWeight.w600;
-            final name = display.nameOf(junction.node);
-            final need = textWidth(context, junction.via ? '${context.t.journey.via} · $name' : name, style?.copyWith(fontWeight: weight))
-                    .ceilToDouble() +
+            final bold = style?.copyWith(fontWeight: weight);
+            final need = [
+                  for (final name in display.junctionNames(junction)) textWidth(context, junction.via ? '${context.t.journey.via} · $name' : name, bold),
+                ].reduce(math.max).ceilToDouble() +
                 24;
             // 모자라면 양쪽으로 고르게, 막힌 쪽은 다른 쪽으로 넓힌다
             var short = need - (right - left);

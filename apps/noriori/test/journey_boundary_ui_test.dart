@@ -167,7 +167,7 @@ void main() {
     expect(find.text(t.boundaryTransfer), findsOneWidget);
     expect(find.text(t.walkTransfer), findsOneWidget);
     // 다른 노드로 갈아탄 경계는 두 역 이름을 잇는다
-    expect(find.text('${_names['y1']} → ${_names['y2']}'), findsOneWidget);
+    expect(find.text('${_names['y1']} ⇢ ${_names['y2']}'), findsOneWidget);
     expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, t.save)).onPressed, isNotNull);
     expect(tester.takeException(), isNull);
   });
@@ -176,7 +176,7 @@ void main() {
     await _pump(tester, names: {..._names, 'y2': _names['y1']!});
     // 경계 줄은 이름 하나, 「이름 → 같은 이름」은 없다 (구간 줄의 「앞 → 뒤」는 따로다)
     expect(find.text(_names['y1']!), findsOneWidget);
-    expect(find.text('${_names['y1']} → ${_names['y1']}'), findsNothing);
+    expect(find.text('${_names['y1']} ⇢ ${_names['y1']}'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

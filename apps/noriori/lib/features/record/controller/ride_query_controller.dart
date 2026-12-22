@@ -180,10 +180,11 @@ final rideListResultProvider = Provider.autoDispose.family<AsyncValue<RideListRe
     return only.hasError ? AsyncValue.error(only.error!, only.stackTrace ?? StackTrace.empty) : const AsyncValue.loading();
   }
   final groupOf = stationGroupOf(network);
+  final walks = stationWalkOf(network);
   return all.whenData((rides) {
     final within = only?.value;
     final arranged = arrangeRides(rides, query,
-        tonesOf: (ride) => rideTones(network, ride), index: index, today: today, within: within, groupOf: groupOf);
+        tonesOf: (ride) => rideTones(network, ride), index: index, today: today, within: within, groupOf: groupOf, walks: walks);
     return RideListResult(
       rides: arranged.rides,
       units: arranged.units,

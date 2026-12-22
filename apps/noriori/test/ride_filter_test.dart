@@ -340,6 +340,18 @@ void main() {
           isEmpty);
     });
 
+    test('연결 역: 걸어서 갈아탄 두 역도 한 연결 역이고, 묶음은 확인 필요가 아니다', () {
+      const index = RideSearchIndex(nodeNames: {'x': ['산노미야']});
+      final pair = [_ride('w1', fromNode: 'a', toNode: 'x', journey: 'w', seq: 0), _ride('w2', fromNode: 'y', toNode: 'z', journey: 'w', seq: 1)];
+      bool walks(String a, String b) => {a, b}.containsAll(const {'x', 'y'});
+      JourneyUnit unit({StationWalk? by}) =>
+          arrangeRides(pair, const RideQuery(text: '산노미야'), tonesOf: _none, index: index, walks: by).units.single as JourneyUnit;
+      expect(unit(by: walks).journey.shape, JourneyShape.ok);
+      expect(unit(by: walks).matched, {const RideId('w1'), const RideId('w2')});
+      expect(unit().matched, {const RideId('w1')});
+      expect(unit().journey.shape.kind, JourneyShapeKind.gap);
+    });
+
     test('거르기만이면 접힌 채 k/n, 노선·역 자리는 저절로 펼침', () {
       Set<RailTone> tones(RideSummary ride) => ride.rideId.value == 'j2' ? {RailTone.other} : {RailTone.jr};
       final filtered = arrangeRides(rides, const RideQuery(filter: RideFilter(nonJr: false)), tonesOf: tones);

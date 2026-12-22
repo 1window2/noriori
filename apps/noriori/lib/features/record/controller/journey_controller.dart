@@ -236,11 +236,12 @@ final class JourneyCommands {
     // 날짜 칸을 열어 같은 날을 다시 고른 것은 바꾼 것이 아니다
     if (dateTouched && members.every((ride) => ride.dateInput == date)) dateTouched = false;
     String? serviceAt(int i) => i < services.length ? services[i] : null;
+    if (dateTouched && _walkClosed(network, journey, date)) return const JourneyEditUnridable();
     if (stored) {
       final relabel = _ref.read(rideLegLabelsProvider);
       final groupOf = stationGroupOf(network);
       // 사용자가 비운 자리의 두 끝은 갈아탄 경계가 아니다. 화면의 경계 값(걸어서 환승)을 받지 않고 저장된 승하차 그대로 둔다
-      bool emptied(int m) => emptiedBetween(members[m], members[m + 1], groupOf);
+      bool emptied(int m) => emptiedBetween(members[m], members[m + 1], groupOf, walks: stationWalkOf(network));
       final before = <Ride>[];
       final after = <Ride>[];
       var k = 0;
@@ -604,3 +605,15 @@ final rideLegLabelsProvider =
     return _shownLabels(asks, await reader.legLabels(asks, day: network.rideDayOf(date)));
   };
 });
+
+/// [date]에는 걸어서 갈아탈 수 없는 두 역 사이를 걷는 경로인가. 날짜를 바꿀 때만 본다: 고를 때 있던 쌍은 자료가 고쳐져도 그대로 둔다.
+bool _walkClosed(Network network, Journey journey, String? date) {
+  final day = network.rideDate(date == null ? null : DateSpan.parse(date));
+  for (var b = 0; b + 1 < journey.legs.length; b++) {
+    final x = journey.legs[b].to;
+    final y = journey.legs[b + 1].from;
+    // 어느 날에도 걷는 쌍이 아니면 걸은 것이 아니라 사이의 구간을 뺀 여정이다
+    if (network.walkable(x, y, null) && !network.walkable(x, y, day)) return true;
+  }
+  return false;
+}

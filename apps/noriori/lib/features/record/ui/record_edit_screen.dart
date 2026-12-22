@@ -652,7 +652,7 @@ class _FormState extends ConsumerState<_Form> {
     _members = journeyId == null ? const [] : ref.watch(journeyMembersProvider(journeyId.value)).value ?? const [];
     final member = _member;
     final at = _at;
-    final shape = member ? rideJourneyShape(_members, stationGroupOf(network)) : JourneyShape.ok;
+    final shape = member ? rideJourneyShape(_members, stationGroupOf(network), walks: stationWalkOf(network)) : JourneyShape.ok;
     // 안쪽 끝이 이웃과 다른 노드(걸어서 환승)면 그 끝은 켠 채 잠근다(환승)
     bool walked(bool toEnd) {
       if (!member || ride.legs.isEmpty) return false;

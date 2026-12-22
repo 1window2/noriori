@@ -128,7 +128,7 @@ class _ChainBuilder {
     final style = _stopStyle(k);
     final dot = scaler.scale(11);
     final walk = stop.mark == StopMark.walk;
-    final label = walk ? '${stop.name} ⇢${stop.walkName == null ? '' : ' ${stop.walkName}'}' : stop.name;
+    final label = walk ? '${stop.name} $walkArrow${stop.walkName == null ? '' : ' ${stop.walkName}'}' : stop.name;
     final w = dot + 3 + _textWidth(label, style) + _textWidth(tail, _sepStyle);
     return ChainUnit(
       w,
@@ -139,7 +139,7 @@ class _ChainBuilder {
           child: Text.rich(TextSpan(children: [
             if (walk) ...[
               TextSpan(text: stop.name, style: style),
-              TextSpan(text: ' ⇢', style: style.copyWith(color: tokens.walkTransfer)),
+              TextSpan(text: ' $walkArrow', style: style.copyWith(color: tokens.walkTransfer)),
               if (stop.walkName != null) TextSpan(text: ' ${stop.walkName}', style: style),
             ] else
               TextSpan(text: label, style: style),

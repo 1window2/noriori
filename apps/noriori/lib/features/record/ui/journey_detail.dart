@@ -9,6 +9,7 @@ import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import 'line_mark.dart';
+import 'walk_text.dart';
 
 // 고른 경로의 상세: 역마다 한 줄 세로 노선도 (docs/research/v1.1.0-route-display-design.md §4, candidate-list §3.6,
 // candidate-display §6). 줄기는 「이번에 기록될 구간」이라 기록 파랑 하나이고 노선 색은 칠하지 않는다.
@@ -273,7 +274,8 @@ class JourneyStationRow extends StatelessWidget {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(name,
+                                WalkText(name,
+                                    color: tokens.walkTransfer,
                                     style: passed
                                         ? text.bodyMedium?.copyWith(color: tokens.textMuted)
                                         : text.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:noriori_core/noriori_core.dart';
@@ -110,9 +111,58 @@ void main() {
     Future<BoundaryCall> on(String date) async => judgeBoundary(network, a, b,
         linksA: await reader.routeLinks(a.routeId), linksB: await reader.routeLinks(b.routeId), day: DateSpan.parse(date));
     expect((await on('1990-06-01')).kind, BoundaryKind.walk);
+    expect(network.walkable('n_unuma', 'n_shin_unuma', DateSpan.parse('1990-06-01')), isFalse);
+    expect(network.walkable('n_unuma', 'n_shin_unuma', DateSpan.parse('2002-06-01')), isTrue);
     final walk = await on('2002-06-01');
     expect(walk.kind, BoundaryKind.walk);
     expect([walk.toggle, walk.defaultAlighted], [false, true]);
+  }, skip: skip);
+
+  test('걷는 쌍과 시간은 자료의 환승 행과 역 좌표에서 온다: 三ノ宮–三宮 1분', () {
+    expect(network.walkable('n_sannomiya', 'n_sannomiya_kobe_city', DateSpan.parse('2026-12-22')), isTrue);
+    expect(network.walkMinutes('n_sannomiya', 'n_sannomiya_kobe_city'), 1);
+    expect(network.walkMinutes('n_sannomiya', 'n_tokyo'), isNull);
+    // 옛 정류장 金沢駅前은 좌표가 없다. 쌍은 그대로 걷고 시간만 모른다
+    expect(network.walkable('n_kanazawa', 'n_kanazawa_ekimae', DateSpan.parse('1960-06-01')), isTrue);
+    expect(network.walkMinutes('n_kanazawa', 'n_kanazawa_ekimae'), 0);
+  }, skip: skip);
+
+  test('회사가 환승으로 안내하는 두 역만 걷는다. 가까워도 안내가 없으면 걷지 않는다', () {
+    for (final (x, y, guided) in const [
+      ('n_gifu', 'n_meitetsu_gifu', true), // 岐阜–名鉄岐阜
+      ('n_fukushima_hanshin', 'n_shin_fukushima', true), // 福島(阪神)–新福島
+      ('n_fukushima_osaka_loop', 'n_shin_fukushima', false), // 福島(大阪環状線)–新福島
+      ('n_fushimi_momoyama', 'n_momoyamagoryo_mae', false), // 伏見桃山–桃山御陵前
+      ('n_suma', 'n_sanyo_suma', false), // 須磨–山陽須磨
+    ]) {
+      expect(network.data.publicNodes, containsAll([x, y]));
+      expect(network.walkable(x, y, DateSpan.parse('2026-12-22')), guided, reason: '$x–$y');
+      if (!guided) expect(network.walkable(x, y, null), isFalse, reason: '$x–$y 모든 날');
+    }
+  }, skip: skip);
+
+  test('걷는 쌍은 모두 회사 안내나 문서의 근거가 있거나 한 역이 나뉘고 옮긴 두 자리이고, 살펴보고 뺀 쌍(transfer-pairs-out.csv)은 하나도 걷지 않는다', () async {
+    final walks = {
+      for (final walk in network.data.walks)
+        if (!walk.track && !network.sameStation(walk.from, walk.to)) (walk.from, walk.to),
+    };
+    expect(walks.length, greaterThan(500));
+    // 나뉜 역(近鉄丹波橋–丹波橋)과 옮긴 역(仙台의 옛 仙石線 자리)은 근거 행을 따로 두지 않는다 (DESIGN 「환승 쌍」)
+    const kinds = {'official', 'hand', 'split', 'moved'};
+    final backed = {
+      for (final row in await db.customSelect('SELECT node_a, node_b, basis FROM master.hub_pair').get())
+        if ((jsonDecode(row.read('basis')) as List).any(kinds.contains)) ...{
+          (row.read<String>('node_a'), row.read<String>('node_b')),
+          (row.read<String>('node_b'), row.read<String>('node_a')),
+        },
+    };
+    expect(walks.difference(backed), isEmpty);
+    final out = [
+      for (final line in File('../../docs/research/transfer-pairs-out.csv').readAsLinesSync().skip(1))
+        if (line.split(',') case [final a, final b, ...]) (a, b),
+    ];
+    expect(out.length, greaterThan(200));
+    expect([for (final (a, b) in out) if (network.walkable(a, b, null)) '$a–$b'], isEmpty);
   }, skip: skip);
 
   // 다른 두 노선이 직통하지만 전 구간의 공식 이름이 없어 계통으로 두지 않는다. 한 번에 기록으로 두 노선을 잇고 경계를 통과로 둘 수 있다

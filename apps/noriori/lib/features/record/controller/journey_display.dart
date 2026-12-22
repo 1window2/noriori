@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
@@ -158,6 +160,39 @@ List<DisplaySegment> displaySegments(
   return out;
 }
 
+/// 노드 [a]에서 내려 [b]에서 다시 타는 경계에 적을 둘째 이름. 같은 역이면 이름이 다를 때만 적고, 걸어서 갈아타는 다른 역이면 이름이 같아도
+/// 적는다(「산노미야 ⇢ 산노미야」). 적지 않으면 null이다.
+String? walkNameOf(Network network, String a, String b, {required String? name, required String? walk}) =>
+    a == b || walk == null || (walk == name && network.sameStation(a, b)) ? null : walk;
+
+/// 걸어서 갈아타는 표시. 후보 목록·경로 그림·상세가 함께 쓴다.
+const walkArrow = '⇢';
+
+String _changeName(Network network, Map<String, String> names, String a, String b) =>
+    network.sameStation(a, b) ? nameIn(names, a) : '${nameIn(names, a)} $walkArrow ${nameIn(names, b)}';
+
+/// 접점의 이름. 갈래 열 [path]가 여기를 지나면 그 경로가 쓰는 역(걸으면 둘 다)이고, 지나지 않으면 여기서 쓰는 역을 모두 적는다. 모든 후보가
+/// 같은 두 역을 같은 쪽으로 걸으면 그 이름이다.
+String _junctionName(Network network, RouteTree tree, Map<String, String> names, RouteJunction junction, List<int>? path) {
+  if (junction.places.length < 2) return nameIn(names, junction.node);
+  String? passed(List<int> path) {
+    final passes = tree.passesAt(junction, path);
+    if (passes.isEmpty) return null;
+    if (passes.length == 1) return _changeName(network, names, passes.single.from, passes.single.to);
+    return {for (final pass in passes) ...[nameIn(names, pass.from), nameIn(names, pass.to)]}.join(' · ');
+  }
+
+  if (path != null && passed(path) != null) return passed(path)!;
+  final all = {for (final path in tree.paths) ?passed(path)};
+  return all.length == 1 ? all.single : {for (final node in junction.places) nameIn(names, node)}.join(' · ');
+}
+
+Set<String> _junctionNames(Network network, RouteTree tree, Map<String, String> names, RouteJunction junction) => {
+      _junctionName(network, tree, names, junction, null),
+      if (junction.places.length > 1)
+        for (final path in tree.paths) _junctionName(network, tree, names, junction, path),
+    };
+
 /// 경계의 사슬 꼴. 판정은 경로 구간 경계의 처음 값을 그대로 쓴다(목록과 상세 처음 스위치 값이 같게).
 /// [walk]는 두 구간이 다른 노드에서 만나는가다. 판정이 없을 때만 본다: 다른 노드라도 선로가 이어지면(新藤原 会津鬼怒川線→鬼怒川線) 도보가 아니다.
 StopMark stopMarkOf(BoundaryCall? call, {required bool walk}) {
@@ -170,6 +205,7 @@ StopMark stopMarkOf(BoundaryCall? call, {required bool walk}) {
 
 /// 표시 구간 사이 경계.
 List<ChainStop> chainStops(
+  Network network,
   Journey journey,
   List<DisplaySegment> segments,
   List<BoundaryCall> calls,
@@ -187,7 +223,7 @@ List<ChainStop> chainStops(
         return ChainStop(
           node: legs[b].to,
           name: name,
-          walkName: walkName == null || walkName == name ? null : walkName,
+          walkName: walkNameOf(network, legs[b].to, legs[b + 1].from, name: name, walk: walkName),
           mark: stopMarkOf(call, walk: walk),
           via: journey.viaAt(b) != null || call?.kind == BoundaryKind.via,
         );
@@ -308,7 +344,7 @@ ChoiceView _viewOf(
     labels: labels,
     marks: marks,
     segments: segments,
-    stops: chainStops(journey, segments, calls, labels),
+    stops: chainStops(network, journey, segments, calls, labels),
     combined: combined,
     estimated: estimated,
     steps: steps,
@@ -591,6 +627,18 @@ final class JourneyDisplay {
 
   String nameOf(String node) => nameIn(names, node);
 
+  /// 노드 [a]에서 내려 [b]에서 다시 타는 자리의 이름. 걸어서 갈아타는 다른 역이면 둘 다 적는다.
+  String changeName(String a, String b) => _changeName(network, names, a, b);
+
+  /// 접점 [junction]의 이름([_junctionName]). [current]는 지금 경로다.
+  String junctionName(RouteJunction junction, int? current) => _junctionName(network, tree, names, junction, pathOf(current));
+
+  /// [junctionName]이 가질 수 있는 이름 모두. 그림이 이 폭을 비워, 경로를 바꿔도 자리가 그대로다.
+  Set<String> junctionNames(RouteJunction junction) => {
+        ..._junctionNames(network, tree, names, junction),
+        if (storedPath != null) junctionName(junction, storedIndex),
+      };
+
   /// 경로 [journey]가 몇 번 후보인가(없으면 −1).
   int indexOf(Journey journey) => choices.indexWhere((c) => c.journey.pathKey == journey.pathKey);
 
@@ -653,7 +701,7 @@ final class JourneyDisplay {
         to: run.to,
         meters: run.meters,
       );
-      if (agreed && out.isNotEmpty && out.last.key == piece.key) {
+      if (agreed && out.isNotEmpty && out.last.key == piece.key && network.sameStation(out.last.to, piece.from)) {
         final prev = out.removeLast();
         out.add(prev.joined(piece));
       } else {
@@ -771,7 +819,7 @@ final journeyDisplayProvider = FutureProvider.autoDispose.family<JourneyDisplay?
   final shape = draw();
   final nodes = {
     for (final band in shape.bands)
-      for (final junction in band) junction.node,
+      for (final junction in band) ...[junction.node, ...junction.places],
   };
   final wanted = <String>{
     ...nodes,
@@ -780,7 +828,11 @@ final journeyDisplayProvider = FutureProvider.autoDispose.family<JourneyDisplay?
     if (choices.length > 1) ..._ownStations(network, choices),
   };
   final names = wanted.isEmpty ? const <String, String>{} : await nodeNames(wanted, date: query.span?.hi);
-  final tree = draw({for (final node in nodes) node: figureNameLanes(nameIn(names, node))});
+  final tree = draw({
+    for (final band in shape.bands)
+      for (final junction in band)
+        junction.node: _junctionNames(network, shape, names, junction).map(figureNameLanes).reduce(math.max),
+  });
   _tellApart(network, choices, names, book.routes);
   final first = answer.choices.first;
   return JourneyDisplay(

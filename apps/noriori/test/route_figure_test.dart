@@ -382,7 +382,7 @@ void main() {
     }
   });
 
-  // 되돌아가는 갈래(大宮→千葉), 고리(赤羽→船橋), 교차(赤羽→水戸·大宮→名古屋), 갈래 많은 도심
+  // 되돌아가는 갈래(大宮→千葉), 고리(赤羽→船橋), 교차(大宮→名古屋), 갈래 많은 도심, 걸어서 갈아타는 노드와 고리(神戸→門司·西千葉→井野·猿投→木尾)
   const trips = [
     ('n_yokohama', 'n_omiya'),
     ('n_shinjuku', 'n_tokyo'),
@@ -392,6 +392,9 @@ void main() {
     ('n_akabane', 'n_funabashi'),
     ('n_akabane', 'n_mito'),
     ('n_funabashi', 'n_urawa'),
+    ('n_kobe', 'n_moji'),
+    ('n_nishi_chiba', 'n_ino_yamaman'),
+    ('n_sanage', 'n_konno'),
   ];
   for (final locale in AppLocale.values) {
     testWidgets('그림의 자리: 막대는 남의 노드를 지나지 않고, 고른 이름은 다 보이며 두 줄 안이다 (${locale.languageCode})', skip: skip != null, (tester) async {
@@ -488,7 +491,7 @@ void main() {
           ('n_tokyo', 'n_tsurumi'), // 品鶴線 쪽
           ('n_osaka', 'n_shin_osaka'), // 사이에 역이 없는 梅田貨物線
           ('n_edogawa', 'n_kagohara'), // 尾久·埼京線 쪽
-          ('n_deyashiki', 'n_tennoji'), // 고리의 두 방향
+          ('n_amagasaki', 'n_tennoji'), // 고리의 두 방향
           ('n_yokohama', 'n_omiya'), // 갈리는 후보뿐이면 붙이지 않는다
         ])))!;
     late BuildContext context;
@@ -503,7 +506,7 @@ void main() {
       for (final choice in display.choices) {
         (twins[choice.reading] ??= []).add(choice);
       }
-      expect(twins.values.any((list) => list.length > 1), i < 4);
+      expect(twins.values.any((list) => list.length > 1), i < 4, reason: '$i ${display.choices.map(shown).toList()}');
       for (final list in twins.values) {
         if (list.length == 1) expect(list.single.notes, isEmpty);
       }
@@ -513,6 +516,30 @@ void main() {
     expect(displays.first.choices[1].notes[0]?.via, isTrue);
     expect(displays.first.choices[1].diff, contains(0));
     expect(displays[1].choices[1].notes[0]?.via, isFalse);
+  });
+
+  testWidgets('다른 역까지 걸어서 갈아타면 목록·그림에 두 역 이름을 모두 적고, 고른 경로가 쓰는 역으로 노드 이름이 바뀐다', skip: skip != null, (tester) async {
+    final displays = (await tester.runAsync(() => _packDisplays(const [('n_kobe', 'n_moji'), ('n_nishi_chiba', 'n_ino_yamaman')])))!;
+    final kobe = displays.first;
+    final walk = kobe.choices.first.stops.firstWhere((s) => s.mark == StopMark.walk);
+    // 三ノ宮와 三宮는 한국어 이름이 같다. 그래도 둘 다 적는다
+    expect((walk.name, walk.walkName), ('산노미야', '산노미야'));
+    var walked = 0;
+    for (final display in displays) {
+      for (final junction in display.tree.bands.expand((band) => band).where((j) => j.places.length > 1)) {
+        final all = display.junctionNames(junction);
+        for (var c = 0; c < display.choices.length; c++) {
+          final name = display.junctionName(junction, c);
+          expect(all, contains(name));
+          final passes = display.tree.passesAt(junction, display.tree.paths[c]);
+          if (passes.length != 1) continue;
+          final cross = !display.network.sameStation(passes.single.from, passes.single.to);
+          expect(name.contains(walkArrow), cross);
+          if (cross) walked++;
+        }
+      }
+    }
+    expect(walked, greaterThan(0));
   });
 
   testWidgets('같은 역의 다른 노드라도 선로가 이어지면 목록에서 도보로 그리지 않는다(新藤原), 이어지지 않으면 도보다(日暮里)', skip: skip != null, (tester) async {

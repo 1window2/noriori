@@ -85,7 +85,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
 
   /// 연 때의 묶음 모양(§7.2). 겹치면(overlap) 한 줄로 펼 수 없어 저장된 경로를 쓰지 않고, 후보를 고를 때까지 저장을 막는다.
   late final JourneyShape _shape =
-      widget.edit == null ? JourneyShape.ok : rideJourneyShape(widget.edit!.members, stationGroupOf(ref.read(networkProvider)));
+      widget.edit == null
+          ? JourneyShape.ok
+          : rideJourneyShape(widget.edit!.members, stationGroupOf(ref.read(networkProvider)), walks: stationWalkOf(ref.read(networkProvider)));
 
   bool get _overlapped => _shape.kind == JourneyShapeKind.overlap;
 
@@ -893,7 +895,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                   if (i + 1 < legs.length)
                     JourneyStationRow(
                       key: ValueKey('journey-boundary-$i'),
-                      name: _boundaryName(leg, legs[i + 1], labels, i),
+                      name: _boundaryName(network, leg, legs[i + 1], labels, i),
                       role: StationRole.boundary,
                       call: states[i].call,
                       loading: states[i].loading,
@@ -1093,12 +1095,14 @@ class _HeaderStrip extends StatelessWidget {
 bool _estimated(Network network, Journey journey) => journey.legs.any(
     (leg) => network.kmEstimatedBetween(leg.lineId, leg.from, leg.to, date: journey.dated ? journey.day : null));
 
-/// 경계 줄 이름. 다른 노드라도 이름이 같으면(같은 역의 다른 회사·다른 승강장 노드) 한 번만 적는다.
-String _boundaryName(JourneyLeg a, JourneyLeg b, List<({String line, String from, String to})>? labels, int i) {
+/// 경계 줄 이름. 다른 노드라도 이름이 같으면(같은 역의 다른 회사·다른 승강장 노드) 한 번만 적는다. 걸어서 갈아타는 다른 역이면 두 역이다
+/// (후보 목록과 같은 꼴).
+String _boundaryName(Network network, JourneyLeg a, JourneyLeg b, List<({String line, String from, String to})>? labels, int i) {
   if (labels == null || i + 1 >= labels.length) return '';
   final x = labels[i].to;
   final y = labels[i + 1].from;
-  return a.to == b.from || x == y ? x : '$x → $y';
+  final walk = walkNameOf(network, a.to, b.from, name: x, walk: y);
+  return walk == null ? x : '$x $walkArrow $walk';
 }
 
 /// 경로 줄의 요약: 고른 후보의 첫 표시 이름(계통을 고르면 계통 이름, 구간이 둘 이상이면 「외 n」)과 km. [estimated]면 km에 `?`를 단다.
