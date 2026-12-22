@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
-import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
@@ -21,6 +20,8 @@ import '../controller/journey_controller.dart';
 import '../controller/journey_display.dart';
 import '../controller/line_search_controller.dart';
 import '../controller/record_list_controller.dart' show nodeNamesOnProvider, recordCommandsProvider;
+import '../controller/record_session_controller.dart' show RideTicketData;
+import 'complete_card.dart';
 import 'journey_choice_sheet.dart';
 import 'journey_choice_tile.dart';
 import 'journey_detail.dart';
@@ -233,7 +234,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final network = ref.read(networkProvider);
     final taken = [?_from, ?_to, for (final (i, via) in _via.indexed) if (!(replace && i == _via.length - 1)) via];
     if (taken.any((station) => network.sameStation(station.node, picked.node))) {
-      messenger.showSnackBar(SnackBar(content: Text(same)));
+      showNotice(messenger, same);
       return;
     }
     setState(() {
@@ -347,7 +348,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     Navigator.of(context).pop();
   }
 
-  Future<void> _save(Journey journey, List<bool> alight, List<String?> services, {WayBack? back}) async {
+  Future<void> _save(Journey journey, List<bool> alight, List<String?> services, {String? name, WayBack? back}) async {
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final t = context.t;
@@ -360,13 +361,47 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       if (mounted) await showUnridable(context, t.session.unridableSave);
       return;
     }
+    final rides = change.after.whereType<Ride>().toList();
+    // 앞날이면 노선 선택기와 같이 「예정 추가」와 곧 탈 승차권이다. 되돌리기는 승차권에 있다 (DESIGN §5.5)
+    final daysLeft = plannedDaysLeft(_date, ref.read(todayProvider));
+    if (daysLeft != null && mounted) {
+      final ticket = _plannedTicket(journey, rides, name: name ?? nameOr(labels.first.line, journey.legs.first.lineId), labels: labels, daysLeft: daysLeft, roundTrip: back != null);
+      await showSavedRide(context, messenger, ticket, change, ref.read(recordCommandsProvider));
+      if (mounted) router.go('/record');
+      return;
+    }
     if (mounted) router.go('/record');
-    final count = change.after.whereType<Ride>().length;
+    final count = rides.length;
     showUndoSnack(
       messenger,
       message: back == null ? t.journey.saved(n: count) : t.journey.savedRoundTrip(n: count),
       undoLabel: t.record.undo,
       onUndo: () => commands.undo(change),
+    );
+  }
+
+  /// 앞날로 저장한 경로의 곧 탈 승차권. 여러 노선이면 「첫 노선 외 n」이고 왕복이면 두 길을 더한 km다.
+  RideTicketData _plannedTicket(Journey journey, List<Ride> rides,
+      {required String name, required List<({String line, String from, String to})> labels, required int daysLeft, required bool roundTrip}) {
+    final network = ref.read(networkProvider);
+    final interpreter = RideInterpreter(network);
+    final preview = previewRide(
+      network,
+      lineIds: {for (final ride in rides) for (final leg in ride.legs) leg.lineId.value}.toList(),
+      expansions: [for (final ride in rides) ...interpreter.expansions(ride)],
+      hits: ref.read(unitHitsProvider).value ?? const {},
+      today: ref.read(todayProvider),
+      carryover: ref.read(carryoverProvider),
+    );
+    return RideTicketData(
+      lineName: roundTrip ? '$name · ${context.t.journey.roundTrip}' : name,
+      fromName: labels.first.from,
+      toName: labels.last.to,
+      dateInput: _date,
+      meters: journey.meters * (roundTrip ? 2 : 1),
+      kmEstimated: _estimated(network, journey),
+      newMeters: preview.newMeters,
+      daysLeft: daysLeft,
     );
   }
 
@@ -542,12 +577,15 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     });
     if (service != null && result.also.isNotEmpty) {
       final ranges = [for (final r in result.also) t.span(a: labels[r.from].from, b: labels[r.to].to)].join(t.listSep);
-      messenger.showSnackBar(SnackBar(content: Text(t.serviceBundled(range: ranges, name: nameIn(serviceNames, service)))));
+      showNotice(messenger, t.serviceBundled(range: ranges, name: nameIn(serviceNames, service)));
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final today = ref.watch(todayProvider);
+    // 곧 탈 승차권의 「타면 새 구간」이 이 값을 읽는다
+    ref.listen(unitHitsProvider, (_, _) {});
     final t = context.t.journey;
     final text = Theme.of(context).textTheme;
     final tokens = context.tokens;
@@ -670,12 +708,14 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
             if (editStored && _shape.kind == JourneyShapeKind.pairMismatch) t.pairNote,
             if (edit.hasPieces && !editStored) t.splitMerged,
             if (droppedService) t.serviceCleared,
+            // 탄 기록을 앞날로 옮기면 통계에서 빠진다고 알린다(기록 하나의 수정과 같다)
+            if (isPlannedInput(date, today) && edit.members.any((ride) => !isPlannedInput(ride.dateInput, today))) context.t.planned.becomes,
           ];
     if (editStored && segments != null) _storedText = _summaryText(context.t, segments, stored, estimated: _estimated(network, stored));
     final saveRoute = journey;
     void onSave() => guarded(
           () => edit == null
-              ? _save(saveRoute!, alight, saved, back: _roundTrip ? wayBack : null)
+              ? _save(saveRoute!, alight, saved, name: _routeName(context.t, segments), back: _roundTrip ? wayBack : null)
               : _saveEdit(saveRoute!, alight, saved, stored: editStored),
           failed: context.t.session.saveFailed,
         );
@@ -752,7 +792,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
               ),
             _PickRow(
               label: context.t.session.dateTitle,
-              value: date == null ? context.t.session.dateUnknown : dateText(context.t, date),
+              value: date == null ? context.t.session.dateUnknown : rideDateText(context, date, today),
               placeholder: context.t.session.dateUnknown,
               onTap: _editDate,
             ),
@@ -973,7 +1013,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                         FilledButton(
                           key: const ValueKey('journey-save'),
                           onPressed: canSave ? onSave : null,
-                          child: Text(t.save),
+                          child: Text(saveLabel(context, date, today)),
                         ),
                       ],
                     ),
@@ -1105,6 +1145,11 @@ String _boundaryName(Network network, JourneyLeg a, JourneyLeg b, List<({String 
   final walk = walkNameOf(network, a.to, b.from, name: x, walk: y);
   return walk == null ? x : '$x $walkArrow $walk';
 }
+
+/// 경로의 노선 자리: 첫 표시 이름과, 구간이 둘 이상이면 「외 n」.
+String? _routeName(Translations t, List<DisplaySegment>? segments) => segments == null || segments.isEmpty
+    ? null
+    : [segments.first.name, if (segments.length > 1) t.journey.linesMore(n: segments.length - 1)].join(' ');
 
 /// 경로 줄의 요약: 고른 후보의 첫 표시 이름(계통을 고르면 계통 이름, 구간이 둘 이상이면 「외 n」)과 km. [estimated]면 km에 `?`를 단다.
 String _summaryText(Translations t, List<DisplaySegment>? segments, Journey journey, {bool estimated = false}) {

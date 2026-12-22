@@ -886,7 +886,6 @@ class _Translations$service$ja implements Translations$service$ko {
 	// Translations
 	@override String get kind => '運転系統';
 	@override String get none => 'この日は運行していない運転系統';
-	@override String get save => '記録する';
 	@override String get failed => '記録できない区間・日付の確認が必要';
 }
 
@@ -1059,7 +1058,6 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String get from => '出発';
 	@override String get to => '到着';
 	@override String get choose => '選ぶ';
-	@override String get save => '記録する';
 	@override String get none => 'つながる経路なし';
 	@override String get stationHint => '駅名';
 	@override String saved({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
@@ -2326,7 +2324,6 @@ extension on TranslationsJa {
 			'lineDetail.missing' => '路線なし',
 			'service.kind' => '運転系統',
 			'service.none' => 'この日は運行していない運転系統',
-			'service.save' => '記録する',
 			'service.failed' => '記録できない区間・日付の確認が必要',
 			'confirmDelete.ride' => '記録を削除',
 			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を削除', ), 
@@ -2405,7 +2402,6 @@ extension on TranslationsJa {
 			'journey.from' => '出発',
 			'journey.to' => '到着',
 			'journey.choose' => '選ぶ',
-			'journey.save' => '記録する',
 			'journey.none' => 'つながる経路なし',
 			'journey.stationHint' => '駅名',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を保存', ), 

@@ -913,7 +913,6 @@ class _Translations$service$en implements Translations$service$ko {
 	// Translations
 	@override String get kind => 'Service';
 	@override String get none => 'Not running on this date';
-	@override String get save => 'Save ride';
 	@override String get failed => 'Can\'t be logged. Check the date';
 }
 
@@ -1097,7 +1096,6 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String get from => 'From';
 	@override String get to => 'To';
 	@override String get choose => 'Choose';
-	@override String get save => 'Log';
 	@override String get none => 'No connecting route';
 	@override String get stationHint => 'Station name';
 	@override String saved({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -2375,7 +2373,6 @@ extension on TranslationsEn {
 			'lineDetail.missing' => 'Line not found',
 			'service.kind' => 'Service',
 			'service.none' => 'Not running on this date',
-			'service.save' => 'Save ride',
 			'service.failed' => 'Can\'t be logged. Check the date',
 			'confirmDelete.ride' => 'Delete ride?',
 			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Delete ${n} ride?', other: 'Delete ${n} rides?', ), 
@@ -2454,7 +2451,6 @@ extension on TranslationsEn {
 			'journey.from' => 'From',
 			'journey.to' => 'To',
 			'journey.choose' => 'Choose',
-			'journey.save' => 'Log',
 			'journey.none' => 'No connecting route',
 			'journey.stationHint' => 'Station name',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Saved ${n} ride', other: 'Saved ${n} rides', ), 

@@ -168,7 +168,7 @@ void main() {
     expect(find.text(t.walkTransfer), findsOneWidget);
     // 다른 노드로 갈아탄 경계는 두 역 이름을 잇는다
     expect(find.text('${_names['y1']} ⇢ ${_names['y2']}'), findsOneWidget);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, t.save)).onPressed, isNotNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, AppLocale.ko.buildSync().session.save)).onPressed, isNotNull);
     expect(tester.takeException(), isNull);
   });
 
@@ -187,11 +187,11 @@ void main() {
     expect(find.text(t.boundaryPassed), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp(t.boundaryLoading)), findsNWidgets(3));
     expect(find.byType(Switch), findsNothing);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, t.save)).onPressed, isNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, AppLocale.ko.buildSync().session.save)).onPressed, isNull);
     pending.complete((const <SelectorLink>[], const <SelectorLink>[]));
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel(RegExp(t.boundaryLoading)), findsNothing);
-    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, t.save)).onPressed, isNotNull);
+    expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, AppLocale.ko.buildSync().session.save)).onPressed, isNotNull);
   });
 
   testWidgets('읽기에 실패한 경계는 근거 없음(U): 스위치, 처음 켜짐, 「직통 가능」 없음', (tester) async {

@@ -1953,9 +1953,6 @@ class Translations$service$ko {
 	/// ko: '해당일 운행하지 않은 운행 계통'
 	String get none => '해당일 운행하지 않은 운행 계통';
 
-	/// ko: '기록하기'
-	String get save => '기록하기';
-
 	/// ko: '기록할 수 없는 구간 · 날짜 확인 필요'
 	String get failed => '기록할 수 없는 구간 · 날짜 확인 필요';
 }
@@ -2283,9 +2280,6 @@ class Translations$journey$ko {
 
 	/// ko: '고르기'
 	String get choose => '고르기';
-
-	/// ko: '기록하기'
-	String get save => '기록하기';
 
 	/// ko: '이어지는 경로 없음'
 	String get none => '이어지는 경로 없음';
@@ -4141,7 +4135,6 @@ extension on Translations {
 			'lineDetail.missing' => '노선 없음',
 			'service.kind' => '운행 계통',
 			'service.none' => '해당일 운행하지 않은 운행 계통',
-			'service.save' => '기록하기',
 			'service.failed' => '기록할 수 없는 구간 · 날짜 확인 필요',
 			'confirmDelete.ride' => '기록 삭제',
 			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 삭제', ), 
@@ -4220,7 +4213,6 @@ extension on Translations {
 			'journey.from' => '출발',
 			'journey.to' => '도착',
 			'journey.choose' => '고르기',
-			'journey.save' => '기록하기',
 			'journey.none' => '이어지는 경로 없음',
 			'journey.stationHint' => '역 이름',
 			'journey.saved' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 저장', ), 

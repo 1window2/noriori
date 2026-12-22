@@ -14,7 +14,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import '../controller/record_session_controller.dart';
 import 'complete_card.dart';
-import 'session_date.dart' show showUnridable;
+import 'session_date.dart' show saveLabel, showUnridable;
 import 'session_lines.dart' show explainOneWay, handDate;
 import '../../../app/widgets/notice_snack.dart';
 
@@ -294,9 +294,7 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
                     child: Text(
                       widget.onCommit != null
                           ? context.t.editRide.apply
-                          : planned
-                              ? context.t.planned.save
-                              : t.save,
+                          : saveLabel(context, state.dateInput, ref.watch(todayProvider)),
                     ),
                   ),
                 ],

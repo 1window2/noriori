@@ -7,7 +7,6 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/shown_name.dart';
 import '../../../app/widgets/marquee_text.dart';
-import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
@@ -138,15 +137,11 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
     ref.listen(unitHitsProvider, (_, _) {});
     // 기준일보다 이른 날짜는 입력해도 날짜 모름이다 (DESIGN §4.6)
     final known = raw != null && ref.watch(networkProvider).rideDate(DateSpan.parse(raw)) != null;
-    final planned = isPlannedInput(raw, today);
     final dateChip = !known
         ? session.dateUnknown
         : raw == today
             ? session.today
-            // 앞날은 「예정 · 2027.5.1」이다 (DESIGN §5.5)
-            : planned
-                ? '${context.t.planned.badge} · ${dateText(context.t, raw)}'
-                : dateText(context.t, raw);
+            : rideDateText(context, raw, today);
     final ways = state.ways;
     final summary = state.summary;
     final stops = state.stops;
@@ -292,7 +287,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
                           onPressed: state.legs == null || writing
                               ? null
                               : () => guarded(widget.edit == null ? _save : _commit, failed: t.failed),
-                          child: Text(widget.edit != null ? context.t.editRide.apply : planned ? context.t.planned.save : t.save),
+                          child: Text(widget.edit != null ? context.t.editRide.apply : saveLabel(context, raw, today)),
                         ),
                       ],
                     ),

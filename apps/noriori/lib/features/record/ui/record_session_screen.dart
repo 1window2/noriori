@@ -324,10 +324,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
         ? t.dateUnknown
         : (raw == today
               ? t.today
-              // 앞날은 「예정 · 2027.5.1」이다 (DESIGN §5.5)
-              : isPlannedInput(raw, today)
-                  ? '${context.t.planned.badge} · ${dateText(context.t, raw)}'
-                  : dateText(context.t, raw));
+              : rideDateText(context, raw, today));
     // 물음표는 사용자가 적은 날짜 자체가 범위(해·달·연대)일 때만 붙인다 (DESIGN §5.4). 역의 개업·폐지일이 불확실해 생기는
     // 「있었는지 모르는 역」(StopState.maybe)은 그 역 줄이 알린다. 그것으로 날짜 칩에 물음표를 달면 정확한 하루를 적어도
     // 「?」가 붙어 날짜가 틀린 것처럼 보였다 (10-2회차 B1)

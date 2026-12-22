@@ -20,6 +20,7 @@ import 'package:noriori/features/record/controller/record_list_controller.dart' 
 import 'package:noriori/features/record/controller/ride_filter.dart';
 import 'package:noriori/features/record/ui/journey_choice_tile.dart';
 import 'package:noriori/features/record/ui/journey_screen.dart';
+import 'package:noriori/features/record/ui/ride_ticket.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
@@ -459,6 +460,69 @@ void main() {
       await expectLater(commands.save(journey, title: '가', date: _today, alight: [true], back: wrong), throwsStateError);
       expect(await rig.dump(), isEmpty);
     });
+
+for (final (round, count) in [(false, 2), (true, 4)]) {
+      testWidgets('화면: 앞날이면${round ? ' 왕복도' : ''} 단추가 「예정 저장」이고, 저장하면 「예정 추가」와 곧 탈 승차권 하나가 뜬다', skip: _skip != null, (tester) async {
+        LocaleSettings.setLocaleSync(AppLocale.ko);
+        tester.view.physicalSize = const Size(390, 1600);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        Future<void> settle() async {
+          for (var i = 0; i < 25; i++) {
+            await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+            await tester.pump(const Duration(milliseconds: 40));
+          }
+        }
+
+        final t = AppLocale.ko.buildSync();
+        final router = GoRouter(initialLocation: '/journey', routes: [
+          GoRoute(
+            path: '/journey',
+            builder: (context, state) =>
+                const JourneyScreen(initialFrom: (node: 'n_yokohama', name: '요코하마'), initialTo: (node: 'n_omiya', name: '오미야')),
+          ),
+          GoRoute(path: '/record', builder: (context, state) => const Scaffold(body: Text('목록'))),
+        ]);
+        // 앱의 라우터처럼 화면을 옮기면 자리 잡은 승차권을 닫는다. 저장이 옮긴 뒤에도 승차권은 남아 있어야 한다
+        watchRideTicketRoutes(router);
+        await tester.pumpWidget(ProviderScope(
+          overrides: rig.overrides,
+          child: _app(const SizedBox(), locale: AppLocale.ko, router: router),
+        ));
+        await settle();
+        final save = find.byKey(const ValueKey('journey-save'));
+        String label() => tester.widget<Text>(find.descendant(of: save, matching: find.byType(Text))).data!;
+        expect(label(), t.session.save);
+        // 사흘 뒤로 바꾼다
+        final future = DateTime.parse(_today).add(const Duration(days: 3)).toIso8601String().substring(0, 10);
+        await tester.tap(find.text(t.session.dateTitle));
+        await settle();
+        await tester.enterText(find.byType(TextField), future);
+        await tester.tap(find.widgetWithText(FilledButton, t.session.apply));
+        await settle();
+        expect(label(), t.planned.save);
+        expect(find.textContaining('${t.planned.badge} · '), findsOneWidget);
+        if (round) {
+          await tester.tap(find.byKey(_box));
+          await settle();
+        }
+        await tester.tap(save);
+        await settle();
+        expect(find.text('목록'), findsOneWidget);
+        expect(find.text(t.planned.added), findsOneWidget);
+        expect(find.byType(RideTicket), findsOneWidget);
+        expect(find.textContaining('D-3'), findsWidgets);
+        expect(find.text(t.journey.saved(n: count)), findsNothing);
+        Future<Iterable<Ride>> live() async =>
+            (await tester.runAsync(() async => (await rig.session.records.snapshot()).rides.where((ride) => !ride.isDeleted)))!;
+        expect([for (final ride in await live()) ride.dateInput], List.filled(count, future));
+        await tester.tap(find.text(t.record.undo));
+        await settle();
+        expect(await live(), isEmpty);
+        await tester.pumpWidget(const SizedBox());
+        await settle();
+      });
+    }
 
     testWidgets('화면: 켜고 「기록하기」를 누르면 둘 다 저장되고 알림 하나, 되돌리기 한 번에 둘 다 없어진다', skip: _skip != null, (tester) async {
       LocaleSettings.setLocaleSync(AppLocale.ko);

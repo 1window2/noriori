@@ -771,7 +771,6 @@
   "service": {
     "kind": "運転系統",
     "none": "この日は運行していない運転系統",
-    "save": "記録する",
     "failed": "記録できない区間・日付の確認が必要"
   },
   "confirmDelete": {
@@ -888,7 +887,6 @@
     "from": "出発",
     "to": "到着",
     "choose": "選ぶ",
-    "save": "記録する",
     "none": "つながる経路なし",
     "stationHint": "駅名",
     "saved": {

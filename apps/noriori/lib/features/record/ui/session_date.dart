@@ -262,6 +262,16 @@ class PlannedPill extends StatelessWidget {
   }
 }
 
+/// 새 기록의 저장 단추 글. 앞날이면 「예정 저장」, 아니면 「기록하기」다 (DESIGN §5.5). 노선 선택기·운행 계통 입력·여러 노선 한 번에 기록이 같이 쓴다.
+String saveLabel(BuildContext context, String? dateInput, String today) =>
+    isPlannedInput(dateInput, today) ? context.t.planned.save : context.t.session.save;
+
+/// 고른 탑승일의 글. 앞날이면 「예정 · 2027.5.1」이다 (DESIGN §5.5).
+String rideDateText(BuildContext context, String dateInput, String today) {
+  final day = dateText(context.t, dateInput);
+  return isPlannedInput(dateInput, today) ? '${context.t.planned.badge} · $day' : day;
+}
+
 /// 예정 기록의 짧은 이름: 「예정 · D-3」. 오늘이 그날이거나 지났으면 null이다.
 String? plannedLabel(BuildContext context, String? dateInput, String today) {
   final days = plannedDaysLeft(dateInput, today);
