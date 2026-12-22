@@ -2491,23 +2491,25 @@
    "gauge": 762,
    "system": "rail",
    "valid_from": null,
-   "valid_to": "1951-11-25",
+   "valid_to": "1951-12-25",
    "evidence": [
-    "ja.wikipedia 同和鉱業花岡線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=108597698 「軌間 1067 mm / 全線非電化」(medium)",
-    "鉄道省監督局『地方鉄道及軌道一覧 昭和12年4月1日現在』(NDL インターネット公開, pid 1186026) コマ19 https://dl.ndl.go.jp/pid/1186026/1/19 「小坂鐵道 大館、花岡 蒸氣 0.762」(high)"
-   ],
+ "ja.wikipedia 同和鉱業花岡線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=108597698 「軌間 1067 mm / 全線非電化」(medium)",
+ "鉄道省監督局『地方鉄道及軌道一覧 昭和12年4月1日現在』(NDL インターネット公開, pid 1186026) コマ19 https://dl.ndl.go.jp/pid/1186026/1/19 「小坂鐵道 大館、花岡 蒸氣 0.762」(high)",
+ "運輸省鉄道監督局 『私鉄要覧』 昭和33年度版(1958) NDL pid 2455719 コマ33 https://dl.ndl.go.jp/pid/2455719 「花岡線軌間拡張 昭26. 12.25」(high)"
+],
    "why": ""
   },
   {
    "line": "l_hanaoka_line",
    "gauge": 1067,
    "system": "rail",
-   "valid_from": "1951-11-25",
+   "valid_from": "1951-12-25",
    "valid_to": "1985-04-01",
    "evidence": [
-    "ja.wikipedia 同和鉱業花岡線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=108597698 「軌間 1067 mm / 全線非電化」(medium)",
-    "鉄道省監督局『地方鉄道及軌道一覧 昭和12年4月1日現在』(NDL インターネット公開, pid 1186026) コマ19 https://dl.ndl.go.jp/pid/1186026/1/19 「小坂鐵道 大館、花岡 蒸氣 0.762」(high)"
-   ],
+ "ja.wikipedia 同和鉱業花岡線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=108597698 「軌間 1067 mm / 全線非電化」(medium)",
+ "鉄道省監督局『地方鉄道及軌道一覧 昭和12年4月1日現在』(NDL インターネット公開, pid 1186026) コマ19 https://dl.ndl.go.jp/pid/1186026/1/19 「小坂鐵道 大館、花岡 蒸氣 0.762」(high)",
+ "運輸省鉄道監督局 『私鉄要覧』 昭和33年度版(1958) NDL pid 2455719 コマ33 https://dl.ndl.go.jp/pid/2455719 「花岡線軌間拡張 昭26. 12.25」(high)"
+],
    "why": ""
   },
   {
@@ -8654,7 +8656,7 @@
    "gauge": 1067,
    "system": "rail",
    "valid_from": null,
-   "valid_to": "[1953-04-02..1954-04-01]",
+   "valid_to": "[1954-10-28..1955-12-31]",
    "evidence": [
     "ja.wikipedia 武蔵野競技場線 (노선 문서) https://ja.wikipedia.org/w/index.php?oldid=110170574 「軌間 1067 mm / 直流1,500 V 架空電車線方式」(medium)"
    ],

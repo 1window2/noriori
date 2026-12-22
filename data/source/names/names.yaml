@@ -45641,6 +45641,12 @@
 - {"entity_type": "line", "id": "l_sotetsu_shin_yokohama_line", "lang": "ko", "text": "소테츠 신요코하마선", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_ginza_line", "lang": "ja", "text": "銀座線", "kana": "とうきょうめとろぎんざせん", "source": "noritsubushi"}
 - {"entity_type": "line", "id": "l_ginza_line", "lang": "ko", "text": "도쿄메트로 긴자선", "source": "namuwiki", "checked": "2026-11-20"}
+- {"entity_type": "line", "id": "l_ginza_line", "lang": "ja", "text": "帝都高速度交通営団", "kana": "ていとこうそくどこうつうえいだん", "source": "line_history", "valid_from": "1941-09-01", "valid_to": "1953-12-01"}
+- {"entity_type": "line", "id": "l_ginza_line", "lang": "ko", "text": "제도고속도교통영단", "source": "line_history", "valid_from": "1941-09-01", "valid_to": "1953-12-01"}
+- {"entity_type": "line", "id": "l_ginza_line", "lang": "en", "text": "Teito Rapid Transit Authority", "source": "line_history", "valid_from": "1941-09-01", "valid_to": "1953-12-01"}
+- {"entity_type": "line", "id": "l_ginza_line", "lang": "ja", "text": "営団銀座線", "kana": "えいだんぎんざせん", "source": "line_history", "valid_from": "1953-12-01", "valid_to": "2004-04-01"}
+- {"entity_type": "line", "id": "l_ginza_line", "lang": "ko", "text": "에이단 긴자선", "source": "line_history", "valid_from": "1953-12-01", "valid_to": "2004-04-01"}
+- {"entity_type": "line", "id": "l_ginza_line", "lang": "en", "text": "Eidan Ginza Line", "source": "line_history", "valid_from": "1953-12-01", "valid_to": "2004-04-01"}
 - {"entity_type": "line", "id": "l_marunouchi_line", "lang": "ja", "text": "丸ノ内線", "kana": "とうきょうめとろまるのうちせん", "source": "noritsubushi"}
 - {"entity_type": "line", "id": "l_marunouchi_line", "lang": "ko", "text": "도쿄메트로 마루노우치선", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_marunouchi_line_honancho_branch", "lang": "ja", "text": "丸ノ内線方南町支線", "kana": "まるのうちせんほうなんちょうしせん", "source": "noritsubushi"}
@@ -45883,8 +45889,14 @@
 - {"entity_type": "line", "id": "l_hokushin_line", "lang": "ko", "text": "고베 시영 지하철 호쿠신선", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_fukuoka_subway_airport_line", "lang": "ja", "text": "空港線", "kana": "ふくおかしちかてつくうこうせん", "source": "noritsubushi"}
 - {"entity_type": "line", "id": "l_fukuoka_subway_airport_line", "lang": "ko", "text": "후쿠오카시 지하철 공항선", "source": "namuwiki", "checked": "2026-11-20"}
+- {"entity_type": "line", "id": "l_fukuoka_subway_airport_line", "lang": "ja", "text": "福岡市地下鉄1号線", "kana": "ふくおかしちかてついちごうせん", "source": "line_history", "valid_from": "1981-07-26", "valid_to": "1993-03-03"}
+- {"entity_type": "line", "id": "l_fukuoka_subway_airport_line", "lang": "ko", "text": "후쿠오카시 지하철 1호선", "source": "line_history", "valid_from": "1981-07-26", "valid_to": "1993-03-03"}
+- {"entity_type": "line", "id": "l_fukuoka_subway_airport_line", "lang": "en", "text": "Fukuoka City Subway Line 1", "source": "line_history", "valid_from": "1981-07-26", "valid_to": "1993-03-03"}
 - {"entity_type": "line", "id": "l_hakozaki_line", "lang": "ja", "text": "箱崎線", "kana": "ふくおかしちかてつはこざきせん", "source": "noritsubushi"}
 - {"entity_type": "line", "id": "l_hakozaki_line", "lang": "ko", "text": "후쿠오카시 지하철 하코자키선", "source": "namuwiki", "checked": "2026-11-20"}
+- {"entity_type": "line", "id": "l_hakozaki_line", "lang": "ja", "text": "福岡市地下鉄2号線", "kana": "ふくおかしちかてつにごうせん", "source": "line_history", "valid_from": "1982-04-20", "valid_to": "1993-03-03"}
+- {"entity_type": "line", "id": "l_hakozaki_line", "lang": "ko", "text": "후쿠오카시 지하철 2호선", "source": "line_history", "valid_from": "1982-04-20", "valid_to": "1993-03-03"}
+- {"entity_type": "line", "id": "l_hakozaki_line", "lang": "en", "text": "Fukuoka City Subway Line 2", "source": "line_history", "valid_from": "1982-04-20", "valid_to": "1993-03-03"}
 - {"entity_type": "line", "id": "l_nanakuma_line", "lang": "ja", "text": "七隈線", "kana": "ふくおかしちかてつななくません", "source": "noritsubushi"}
 - {"entity_type": "line", "id": "l_nanakuma_line", "lang": "ko", "text": "후쿠오카시 지하철 나나쿠마선", "source": "namuwiki", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_trunk_line", "lang": "ja", "text": "幹線", "kana": "かんせん", "source": "noritsubushi"}
@@ -46094,7 +46106,7 @@
 - {"entity_type": "line", "id": "l_gomen_line", "lang": "ja", "text": "後免線", "kana": "とさでんこうつうごめんせん", "source": "noritsubushi"}
 - {"entity_type": "line", "id": "l_gomen_line", "lang": "ko", "text": "토사덴 교통 고멘선", "source": "hand", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_sambashi_line", "lang": "ja", "text": "桟橋線", "kana": "とさでんこうつうさんばしせん", "source": "noritsubushi"}
-- {"entity_type": "line", "id": "l_sambashi_line", "lang": "ko", "text": "토사덴 교통 잔교선", "source": "hand", "checked": "2026-11-20"}
+- {"entity_type": "line", "id": "l_sambashi_line", "lang": "ko", "text": "토사덴 교통 산바시선", "source": "namuwiki", "checked": "2026-12-22"}
 - {"entity_type": "line", "id": "l_nakamura_line_tosa_kuroshio", "lang": "ja", "text": "中村線", "kana": "なかむらせん", "source": "noritsubushi"}
 - {"entity_type": "line", "id": "l_nakamura_line_tosa_kuroshio", "lang": "ko", "text": "토사쿠로시오 철도 나카무라선", "source": "rule", "checked": "2026-11-20"}
 - {"entity_type": "line", "id": "l_sukumo_line", "lang": "ja", "text": "宿毛線", "kana": "とさくろしおてつどうすくもせん", "source": "noritsubushi"}
@@ -57555,9 +57567,9 @@
 - {"entity_type": "line", "id": "l_keikyu_main_line", "lang": "ja", "text": "東急湘南線", "kana": "とうきゅうしょうなんせん", "source": "line_history", "valid_from": "1943-06-01", "valid_to": "1948-06-01"}
 - {"entity_type": "line", "id": "l_keikyu_main_line", "lang": "ko", "text": "도큐 쇼난선", "source": "line_history", "valid_from": "1943-06-01", "valid_to": "1948-06-01"}
 - {"entity_type": "line", "id": "l_keikyu_main_line", "lang": "en", "text": "Tokyu Shonan Line", "source": "line_history", "valid_from": "1943-06-01", "valid_to": "1948-06-01"}
-- {"entity_type": "line", "id": "l_keikyu_main_line", "lang": "ja", "text": "京急湘南線", "kana": "けいきゅうしょうなんせん", "source": "line_history", "valid_from": "1948-06-01", "valid_to": "[1963-12-01..1966-03-31]"}
-- {"entity_type": "line", "id": "l_keikyu_main_line", "lang": "ko", "text": "케이큐 쇼난선", "source": "line_history", "valid_from": "1948-06-01", "valid_to": "[1963-12-01..1966-03-31]"}
-- {"entity_type": "line", "id": "l_keikyu_main_line", "lang": "en", "text": "Keikyu Shonan Line", "source": "line_history", "valid_from": "1948-06-01", "valid_to": "[1963-12-01..1966-03-31]"}
+- {"entity_type": "line", "id": "l_keikyu_main_line", "lang": "ja", "text": "京急湘南線", "kana": "けいきゅうしょうなんせん", "source": "line_history", "valid_from": "1948-06-01", "valid_to": "[1962-03-21..1963-03-20]"}
+- {"entity_type": "line", "id": "l_keikyu_main_line", "lang": "ko", "text": "케이큐 쇼난선", "source": "line_history", "valid_from": "1948-06-01", "valid_to": "[1962-03-21..1963-03-20]"}
+- {"entity_type": "line", "id": "l_keikyu_main_line", "lang": "en", "text": "Keikyu Shonan Line", "source": "line_history", "valid_from": "1948-06-01", "valid_to": "[1962-03-21..1963-03-20]"}
 - {"entity_type": "line", "id": "l_maya_cable_line", "lang": "ja", "text": "六甲摩耶鉄道", "kana": "ろっこうまやてつどう", "source": "line_history", "valid_from": "1975-10-29", "valid_to": "[1989-04-01..1990-03-31]"}
 - {"entity_type": "line", "id": "l_maya_cable_line", "lang": "ko", "text": "롯코 마야 철도", "source": "line_history", "valid_from": "1975-10-29", "valid_to": "[1989-04-01..1990-03-31]"}
 - {"entity_type": "line", "id": "l_maya_cable_line", "lang": "en", "text": "Rokko Maya Railway", "source": "line_history", "valid_from": "1975-10-29", "valid_to": "[1989-04-01..1990-03-31]"}
