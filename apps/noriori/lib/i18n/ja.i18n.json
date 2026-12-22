@@ -180,7 +180,9 @@
     "stationRides": "この駅を通った記録 · $n件",
     "showRides": "記録を見る",
     "visitDelete": "削除: $name",
-    "journeyVia": "$n路線経由",
+    "journeyVia": {
+      "other": "$n路線経由"
+    },
     "journeyMatched": "$k/$n区間",
     "journeyCheck": "要確認",
     "journeyEdit": "乗り継ぎ記録を編集: $from→$to",
@@ -716,7 +718,9 @@
     "copied": "メモ・列車などの項目は全ての記録に複製",
     "lineBoundaries": "路線の境界",
     "transfers": "乗換駅",
-    "hiddenSkipped": "分岐点$nか所を除外",
+    "hiddenSkipped": {
+      "other": "分岐点$nか所を除外"
+    },
     "alightAtCuts": "分割駅で降車",
     "apply": {
       "other": "$n件に分割"
@@ -986,7 +990,9 @@
     "storedRestore": "保存した経路に戻す",
     "datesDiffer": "記録ごとに日付が異なる・日付を直すと統一",
     "serviceCleared": "その日に無い運転系統・未指定に変更",
-    "memoLoss": "メモのある記録$n件を削除・ゴミ箱に30日保管",
+    "memoLoss": {
+      "other": "メモのある記録$n件を削除・ゴミ箱に30日保管"
+    },
     "memoMoved": "メモが移る記録",
     "editConfirm": "保存前の確認",
     "editDelete": "乗り継ぎ記録を削除",

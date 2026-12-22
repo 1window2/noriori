@@ -569,8 +569,10 @@ class Translations$record$ko {
 	/// ko: '삭제: $name'
 	String visitDelete({required Object name}) => '삭제: ${name}';
 
-	/// ko: '$n개 노선 경유'
-	String journeyVia({required Object n}) => '${n}개 노선 경유';
+	/// ko: '(other) {$n개 노선 경유}'
+	String journeyVia({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '${n}개 노선 경유',
+	);
 
 	/// ko: '$k/$n 구간'
 	String journeyMatched({required Object k, required Object n}) => '${k}/${n} 구간';
@@ -1802,8 +1804,10 @@ class Translations$split$ko {
 	/// ko: '갈아탄 역'
 	String get transfers => '갈아탄 역';
 
-	/// ko: '분기점 $n곳 제외'
-	String hiddenSkipped({required Object n}) => '분기점 ${n}곳 제외';
+	/// ko: '(other) {분기점 $n곳 제외}'
+	String hiddenSkipped({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '분기점 ${n}곳 제외',
+	);
 
 	/// ko: '나눈 역에서 내림'
 	String get alightAtCuts => '나눈 역에서 내림';
@@ -2558,8 +2562,10 @@ class Translations$journey$ko {
 	/// ko: '그날 없는 운행 계통 · 정하지 않음으로 변경'
 	String get serviceCleared => '그날 없는 운행 계통 · 정하지 않음으로 변경';
 
-	/// ko: '메모가 있는 기록 $n건 삭제 · 휴지통에 30일 보관'
-	String memoLoss({required Object n}) => '메모가 있는 기록 ${n}건 삭제 · 휴지통에 30일 보관';
+	/// ko: '(other) {메모가 있는 기록 $n건 삭제 · 휴지통에 30일 보관}'
+	String memoLoss({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '메모가 있는 기록 ${n}건 삭제 · 휴지통에 30일 보관',
+	);
 
 	/// ko: '메모가 옮겨지는 기록'
 	String get memoMoved => '메모가 옮겨지는 기록';
@@ -3655,7 +3661,7 @@ extension on Translations {
 			'record.stationRides' => ({required Object n}) => '이 역을 지난 기록 · ${n}건',
 			'record.showRides' => '기록 보기',
 			'record.visitDelete' => ({required Object name}) => '삭제: ${name}',
-			'record.journeyVia' => ({required Object n}) => '${n}개 노선 경유',
+			'record.journeyVia' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}개 노선 경유', ), 
 			'record.journeyMatched' => ({required Object k, required Object n}) => '${k}/${n} 구간',
 			'record.journeyCheck' => '확인 필요',
 			'record.journeyEdit' => ({required Object from, required Object to}) => '이어 탄 기록 수정: ${from}→${to}',
@@ -4097,7 +4103,7 @@ extension on Translations {
 			'split.copied' => '메모·열차 등 나머지 항목은 모든 조각에 복사됨',
 			'split.lineBoundaries' => '노선 경계',
 			'split.transfers' => '갈아탄 역',
-			'split.hiddenSkipped' => ({required Object n}) => '분기점 ${n}곳 제외',
+			'split.hiddenSkipped' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '분기점 ${n}곳 제외', ), 
 			'split.alightAtCuts' => '나눈 역에서 내림',
 			'split.apply' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}개로 나누기', ), 
 			'split.done' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}개로 나눔', ), 
@@ -4305,7 +4311,7 @@ extension on Translations {
 			'journey.storedRestore' => '저장된 경로로',
 			'journey.datesDiffer' => '기록마다 날짜 다름 · 날짜를 고치면 하나로 맞춤',
 			'journey.serviceCleared' => '그날 없는 운행 계통 · 정하지 않음으로 변경',
-			'journey.memoLoss' => ({required Object n}) => '메모가 있는 기록 ${n}건 삭제 · 휴지통에 30일 보관',
+			'journey.memoLoss' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '메모가 있는 기록 ${n}건 삭제 · 휴지통에 30일 보관', ), 
 			'journey.memoMoved' => '메모가 옮겨지는 기록',
 			'journey.editConfirm' => '저장 전 확인',
 			'journey.editDelete' => '이어 탄 기록 삭제',

@@ -309,7 +309,9 @@ class _Translations$record$ja implements Translations$record$ko {
 	@override String stationRides({required Object n}) => 'この駅を通った記録 · ${n}件';
 	@override String get showRides => '記録を見る';
 	@override String visitDelete({required Object name}) => '削除: ${name}';
-	@override String journeyVia({required Object n}) => '${n}路線経由';
+	@override String journeyVia({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '${n}路線経由',
+	);
 	@override String journeyMatched({required Object k, required Object n}) => '${k}/${n}区間';
 	@override String get journeyCheck => '要確認';
 	@override String journeyEdit({required Object from, required Object to}) => '乗り継ぎ記録を編集: ${from}→${to}';
@@ -817,7 +819,9 @@ class _Translations$split$ja implements Translations$split$ko {
 	@override String get copied => 'メモ・列車などの項目は全ての記録に複製';
 	@override String get lineBoundaries => '路線の境界';
 	@override String get transfers => '乗換駅';
-	@override String hiddenSkipped({required Object n}) => '分岐点${n}か所を除外';
+	@override String hiddenSkipped({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '分岐点${n}か所を除外',
+	);
 	@override String get alightAtCuts => '分割駅で降車';
 	@override String apply({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '${n}件に分割',
@@ -1157,7 +1161,9 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String get storedRestore => '保存した経路に戻す';
 	@override String get datesDiffer => '記録ごとに日付が異なる・日付を直すと統一';
 	@override String get serviceCleared => 'その日に無い運転系統・未指定に変更';
-	@override String memoLoss({required Object n}) => 'メモのある記録${n}件を削除・ゴミ箱に30日保管';
+	@override String memoLoss({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: 'メモのある記録${n}件を削除・ゴミ箱に30日保管',
+	);
 	@override String get memoMoved => 'メモが移る記録';
 	@override String get editConfirm => '保存前の確認';
 	@override String get editDelete => '乗り継ぎ記録を削除';
@@ -1838,7 +1844,7 @@ extension on TranslationsJa {
 			'record.stationRides' => ({required Object n}) => 'この駅を通った記録 · ${n}件',
 			'record.showRides' => '記録を見る',
 			'record.visitDelete' => ({required Object name}) => '削除: ${name}',
-			'record.journeyVia' => ({required Object n}) => '${n}路線経由',
+			'record.journeyVia' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}路線経由', ), 
 			'record.journeyMatched' => ({required Object k, required Object n}) => '${k}/${n}区間',
 			'record.journeyCheck' => '要確認',
 			'record.journeyEdit' => ({required Object from, required Object to}) => '乗り継ぎ記録を編集: ${from}→${to}',
@@ -2280,7 +2286,7 @@ extension on TranslationsJa {
 			'split.copied' => 'メモ・列車などの項目は全ての記録に複製',
 			'split.lineBoundaries' => '路線の境界',
 			'split.transfers' => '乗換駅',
-			'split.hiddenSkipped' => ({required Object n}) => '分岐点${n}か所を除外',
+			'split.hiddenSkipped' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '分岐点${n}か所を除外', ), 
 			'split.alightAtCuts' => '分割駅で降車',
 			'split.apply' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}件に分割', ), 
 			'split.done' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録を${n}件に分割', ), 
@@ -2488,7 +2494,7 @@ extension on TranslationsJa {
 			'journey.storedRestore' => '保存した経路に戻す',
 			'journey.datesDiffer' => '記録ごとに日付が異なる・日付を直すと統一',
 			'journey.serviceCleared' => 'その日に無い運転系統・未指定に変更',
-			'journey.memoLoss' => ({required Object n}) => 'メモのある記録${n}件を削除・ゴミ箱に30日保管',
+			'journey.memoLoss' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: 'メモのある記録${n}件を削除・ゴミ箱に30日保管', ), 
 			'journey.memoMoved' => 'メモが移る記録',
 			'journey.editConfirm' => '保存前の確認',
 			'journey.editDelete' => '乗り継ぎ記録を削除',

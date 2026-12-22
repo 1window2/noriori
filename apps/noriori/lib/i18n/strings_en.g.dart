@@ -311,7 +311,10 @@ class _Translations$record$en implements Translations$record$ko {
 	@override String stationRides({required Object n}) => 'Rides through this station · ${n}';
 	@override String get showRides => 'View rides';
 	@override String visitDelete({required Object name}) => 'Delete: ${name}';
-	@override String journeyVia({required Object n}) => 'via ${n} line(s)';
+	@override String journeyVia({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'via ${n} line',
+		other: 'via ${n} lines',
+	);
 	@override String journeyMatched({required Object k, required Object n}) => '${k}/${n} legs';
 	@override String get journeyCheck => 'Needs review';
 	@override String journeyEdit({required Object from, required Object to}) => 'Edit connected rides: ${from}→${to}';
@@ -839,7 +842,10 @@ class _Translations$split$en implements Translations$split$ko {
 	@override String get copied => 'Notes, train and other fields copied to every ride';
 	@override String get lineBoundaries => 'Line changes';
 	@override String get transfers => 'Transfers';
-	@override String hiddenSkipped({required Object n}) => '${n} junctions excluded';
+	@override String hiddenSkipped({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} junction excluded',
+		other: '${n} junctions excluded',
+	);
 	@override String get alightAtCuts => 'Got off at split stations';
 	@override String apply({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'Split into ${n}',
@@ -1200,7 +1206,10 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String get storedRestore => 'Back to saved route';
 	@override String get datesDiffer => 'Dates differ · editing sets one date';
 	@override String get serviceCleared => 'Service not running that day · cleared';
-	@override String memoLoss({required Object n}) => '${n} rides with notes will be deleted · kept in trash 30 days';
+	@override String memoLoss({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: '${n} ride with notes will be deleted · kept in trash 30 days',
+		other: '${n} rides with notes will be deleted · kept in trash 30 days',
+	);
 	@override String get memoMoved => 'Notes move to a changed ride';
 	@override String get editConfirm => 'Before saving';
 	@override String get editDelete => 'Delete connected rides';
@@ -1884,7 +1893,7 @@ extension on TranslationsEn {
 			'record.stationRides' => ({required Object n}) => 'Rides through this station · ${n}',
 			'record.showRides' => 'View rides',
 			'record.visitDelete' => ({required Object name}) => 'Delete: ${name}',
-			'record.journeyVia' => ({required Object n}) => 'via ${n} line(s)',
+			'record.journeyVia' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'via ${n} line', other: 'via ${n} lines', ), 
 			'record.journeyMatched' => ({required Object k, required Object n}) => '${k}/${n} legs',
 			'record.journeyCheck' => 'Needs review',
 			'record.journeyEdit' => ({required Object from, required Object to}) => 'Edit connected rides: ${from}→${to}',
@@ -2326,7 +2335,7 @@ extension on TranslationsEn {
 			'split.copied' => 'Notes, train and other fields copied to every ride',
 			'split.lineBoundaries' => 'Line changes',
 			'split.transfers' => 'Transfers',
-			'split.hiddenSkipped' => ({required Object n}) => '${n} junctions excluded',
+			'split.hiddenSkipped' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} junction excluded', other: '${n} junctions excluded', ), 
 			'split.alightAtCuts' => 'Got off at split stations',
 			'split.apply' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Split into ${n}', other: 'Split into ${n}', ), 
 			'split.done' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Split into ${n} ride', other: 'Split into ${n} rides', ), 
@@ -2534,7 +2543,7 @@ extension on TranslationsEn {
 			'journey.storedRestore' => 'Back to saved route',
 			'journey.datesDiffer' => 'Dates differ · editing sets one date',
 			'journey.serviceCleared' => 'Service not running that day · cleared',
-			'journey.memoLoss' => ({required Object n}) => '${n} rides with notes will be deleted · kept in trash 30 days',
+			'journey.memoLoss' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride with notes will be deleted · kept in trash 30 days', other: '${n} rides with notes will be deleted · kept in trash 30 days', ), 
 			'journey.memoMoved' => 'Notes move to a changed ride',
 			'journey.editConfirm' => 'Before saving',
 			'journey.editDelete' => 'Delete connected rides',
