@@ -324,22 +324,24 @@ void main() {
       }
 
       expect((AppTokens.light.mapLinePlannedJr, AppTokens.light.mapLinePlanned), (const Color(0xFF62B180), const Color(0xFF75A3E9)));
-      expect((AppTokens.dark.mapLinePlannedJr, AppTokens.dark.mapLinePlanned), (const Color(0xFF27784A), const Color(0xFF3E6AA4)));
+      expect((AppTokens.dark.mapLinePlannedJr, AppTokens.dark.mapLinePlanned), (const Color(0xFF2C9155), const Color(0xFF4981C8)));
       // 지도 밖(목록·승차권·배너·날짜 대화상자)의 예정 색은 그대로다
       expect((AppTokens.light.linePlannedJr, AppTokens.light.linePlanned), (const Color(0xFF4C9C6C), const Color(0xFF6A88E0)));
       expect((AppTokens.dark.linePlannedJr, AppTokens.dark.linePlanned), (const Color(0xFF308E55), const Color(0xFF3A7AF0)));
-      for (final tokens in [AppTokens.light, AppTokens.dark]) {
+      // 땅 쪽으로 섞는 몫과 탄 선과의 ΔE 아래 끝. 다크는 미승 회색이 밝아 덜 섞는다 (사용자 결정 2026-12-22)
+      for (final (tokens, faded, apart) in [(AppTokens.light, .4, 25), (AppTokens.dark, .24, 16)]) {
         for (final (planned, ridden) in [(tokens.mapLinePlannedJr, tokens.lineRiddenJr), (tokens.mapLinePlanned, tokens.lineRiddenOther)]) {
-          // 탄 선 색을 땅 쪽으로 40% 섞은 불투명 색이다(채널마다 반올림 1 이내)
+          // 탄 선 색을 땅 쪽으로 섞은 불투명 색이다(채널마다 반올림 1 이내)
           for (final (p, r, l) in [(planned.r, ridden.r, tokens.land.r), (planned.g, ridden.g, tokens.land.g), (planned.b, ridden.b, tokens.land.b)]) {
-            expect(((p - (r * 0.6 + l * 0.4)) * 255).abs(), lessThanOrEqualTo(1));
+            expect(((p - (r * (1 - faded) + l * faded)) * 255).abs(), lessThanOrEqualTo(1));
           }
           expect(planned.a, 1);
           // 땅 위에서 보이고(라이트 2.27 이상), 탄 선보다는 덜 진하다
           expect(contrast(planned, tokens.land), greaterThanOrEqualTo(2.2));
           expect(contrast(planned, tokens.land), lessThan(contrast(ridden, tokens.land)));
           // 탄 선과 구별된다. 같은 갈래라 아주 멀지는 않다
-          expect(de(planned, ridden), inInclusiveRange(25, 45));
+          expect(contrast(planned, ridden), greaterThanOrEqualTo(1.5));
+          expect(de(planned, ridden), inInclusiveRange(apart, 45));
           // 미승 선(먹)·폐선 빨강·도보 주황과 헷갈리지 않는다
           expect(de(planned, tokens.lineUnridden), greaterThanOrEqualTo(33));
           expect(de(planned, tokens.lineClosedRidden), greaterThanOrEqualTo(60));
@@ -347,6 +349,11 @@ void main() {
         }
         // JR 녹색과 그 밖 파랑은 곧 탈 선끼리도 갈린다
         expect(de(tokens.mapLinePlannedJr, tokens.mapLinePlanned), greaterThanOrEqualTo(60));
+      }
+      // 다크: 미승 회색에 크게 뒤지지 않는다. 40%를 섞던 때는 1.7이라 전국 배율에서 가라앉았다
+      for (final planned in [AppTokens.dark.mapLinePlannedJr, AppTokens.dark.mapLinePlanned]) {
+        expect(contrast(planned, AppTokens.dark.land), greaterThanOrEqualTo(4.4));
+        expect(contrast(planned, AppTokens.dark.lineUnridden), lessThan(1.3));
       }
     });
 
