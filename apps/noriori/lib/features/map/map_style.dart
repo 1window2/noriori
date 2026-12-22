@@ -14,6 +14,12 @@ export 'map_layer_ids.dart';
 /// 역 이름표가 보이기 시작하는 배율. 단독 보기를 맞출 때 이 배율 아래면 이름표 폭을 셈하지 않는다 (F5 2026-12-07)
 const stationLabelMinZoom = 9.5;
 
+/// 폐역 이름이 보이기 시작하는 배율 (DESIGN §7.2)
+const closedNameMinZoom = 13.0;
+
+/// 승차 선을 따라 놓는 투명 아이콘의 한 변이자 간격 ([rideBlockerLayer])
+const rideBlockerSize = 9.0;
+
 /// 노선 단독 보기의 역 이름표가 보이기 시작하는 배율. 단독 보기는 그 노선의 역만 남아 겹칠 것이 적으므로 멀리서도 이름을 단다.
 /// 전국 지도의 규칙(환승역 z9.5, 일반역 z12, 폐역 z13, DESIGN §7.2)은 그대로이고 단독 보기 전용 층만 이 배율을 쓴다.
 /// 벡터 타일의 `station`은 z8(환승)/z10(일반), `hubnode`는 z8부터만 들어가므로 z5~z10 미만은 실행 시 GeoJSON([soloLabelsSource])으로 채우고
@@ -470,13 +476,42 @@ List<Map<String, Object>> _stationMarks(String source, String suffix, AppTokens 
           opacity: _stationFade,
           dark: isDarkMapTokens(tokens),
         ),
-        _stationNameLayer(source, '$stationNameLayer$suffix', stationLabelMinZoom, stationNameFilter(showClosed: true), tokens),
+        _stationNameLayer(source, '$stationNameLayer$suffix', stationLabelMinZoom, stationNameFilter(showClosed: true, closed: false), tokens),
         // 단독 보기의 타일 이름 층. z10 미만은 GeoJSON([soloStationLabelLayer])이 맡고 z10부터 여기서 이어받는다 (10-2회차 A2)
         _stationNameLayer(source, '$stationSoloNameLayer$suffix', soloTileMinZoom, noneFilter, tokens),
     ];
 
-/// 역 이름 층 하나. 일반 층과 단독 보기 층이 배율·필터만 다르고 같은 꼴이다
-Map<String, Object> _stationNameLayer(String source, String id, double minzoom, List<Object> filter, AppTokens tokens) =>
+/// 폐역 이름과 승차 선 자리 차단 층. 지금 역 이름([_stationMarks])보다 아래에 두어 지도 엔진이 자리를 잡는 차례가
+/// 지금 역 이름 > 승차 선 > 폐역 이름이 되게 한다. 폐역 이름은 곧 탈 선·탄 선에 겹치면 역 점의 다른 쪽으로 비키고, 네 쪽이 다 막히면 숨는다
+List<Map<String, Object>> _closedNames(List<(String, String)> files, AppTokens tokens) => [
+      for (final (source, suffix) in files)
+        _stationNameLayer(source, '$stationClosedNameLayer$suffix', closedNameMinZoom,
+            stationNameFilter(showClosed: true, closed: true), tokens, dodge: true),
+      for (final (source, suffix) in files)
+        for (final line in rideLineLayers) _rideBlocker(source, '${rideBlockerLayer(line)}$suffix'),
+    ];
+
+/// 승차 선 하나를 따라 투명 아이콘을 촘촘히 놓는다. 아이콘은 가장 굵은 승차 선보다 조금 넓다
+Map<String, Object> _rideBlocker(String source, String id) => {
+      'id': id,
+      'type': 'symbol',
+      'source': source,
+      'source-layer': 'edge',
+      'minzoom': closedNameMinZoom,
+      'filter': plannedFilter(const {}),
+      'layout': const {
+        'symbol-placement': 'line',
+        'symbol-spacing': rideBlockerSize,
+        'icon-image': hubBlockerImage,
+        'icon-size': rideBlockerSize / (2 * (hubNodeMaxRadius + hubNodeStroke)),
+        'icon-allow-overlap': true,
+        'icon-ignore-placement': false,
+        'icon-padding': 0,
+      },
+    };
+
+/// 역 이름 층 하나. 일반 층과 단독 보기 층이 배율·필터만 다르고 같은 꼴이다. [dodge]면 아래가 막혔을 때 오른쪽·왼쪽·위로 비킨다
+Map<String, Object> _stationNameLayer(String source, String id, double minzoom, List<Object> filter, AppTokens tokens, {bool dodge = false}) =>
         {
           'id': id,
           'type': 'symbol',
@@ -492,8 +527,13 @@ Map<String, Object> _stationNameLayer(String source, String id, double minzoom, 
             ],
             'text-font': ['Noto Sans Regular'],
             'text-size': 11,
-            'text-offset': [0, 0.9],
-            'text-anchor': 'top',
+            if (dodge) ...{
+              'text-variable-anchor': ['top', 'right', 'left', 'bottom'],
+              'text-radial-offset': 0.9,
+            } else ...{
+              'text-offset': [0, 0.9],
+              'text-anchor': 'top',
+            },
             // 이름이 겹치면 지금 역 이름이 먼저 자리를 잡는다. 폐역(都電 岩本町)이 현행 역(都営 岩本町)의 이름을 가리지 않게 (11회차 시뮬레이터 시험)
             'symbol-sort-key': ['get', 'closed'],
           },
@@ -1001,6 +1041,7 @@ String railStyle({
         // 위치 미확인 구간은 짧게 사라지는 꼬리만 남긴다 (DESIGN §7.3)
         ..._markers('rail', '', tokens),
         if (osmTiles != null) ..._markers('rail-osm', osmSuffix, tokens),
+        ..._closedNames([('rail', ''), if (osmTiles != null) ('rail-osm', osmSuffix)], tokens),
         ..._stationMarks('rail', '', tokens),
         if (osmTiles != null) ..._stationMarks('rail-osm', osmSuffix, tokens),
         ..._hubNames(tokens),

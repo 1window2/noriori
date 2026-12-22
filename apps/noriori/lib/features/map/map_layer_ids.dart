@@ -28,6 +28,12 @@ const plannedJrLayer = 'rail-planned-jr';
 /// 아래에서 위로.
 const plannedLayers = [plannedOtherLayer, plannedJrLayer];
 
+/// 사용자의 승차(곧 탈·탄 선)를 그리는 층.
+const rideLineLayers = [...plannedLayers, riddenClosedLayer, ...riddenCurrentLayers];
+
+/// 승차 선 [line]의 자리를 폐역 이름에서 지키는 투명 아이콘 층. 그 선과 늘 같은 필터를 받는다
+String rideBlockerLayer(String line) => '$line-blocker';
+
 /// OSM 파일의 같은 층. 선로가 두 파일로 나뉘어도 칠하기와 표시는 한 벌이다.
 const osmSuffix = '-osm';
 const markerLayer = 'marker';
@@ -36,6 +42,9 @@ const markerImage = 'tail';
 const markerRiddenImage = 'tail-ridden';
 const stationLayer = 'station';
 const stationNameLayer = 'station-name';
+
+/// 폐역 이름 층. 탄 선·곧 탈 선을 비켜야 하므로 [rideBlockerLayer]보다 나중에 자리를 잡게 지금 역 이름과 나눈다
+const stationClosedNameLayer = 'station-closed-name';
 
 /// 노선 단독 보기의 저배율(z5~z10 미만) 역 점·이름 GeoJSON 출처와 층.
 /// 벡터 타일에 역 점이 없는 z5~z9 구간에서도 긴 노선(東海道本線 등)의 양 끝 역과 주요 역 이름을 보여 준다 (10-2회차 A2).

@@ -93,6 +93,34 @@ void main() {
         expect(at(hubSoloCircleBlockerLayer), lessThan(at(soloStationDotLayer)));
       });
 
+      test('${osm ? 'rail-osm 있음' : 'rail만'}: 폐역 이름은 지금 역 이름과 승차 선 다음에 자리를 잡고, 승차 선에 겹치면 옆으로 비킨다', () {
+        final suffixes = ['', if (osm) osmSuffix];
+        // 엔진은 위 층부터 자리를 잡는다: 지금 역 이름 > 승차 선 > 폐역 이름
+        final blockers = [for (final line in rideLineLayers) for (final suffix in suffixes) '${rideBlockerLayer(line)}$suffix'];
+        for (final suffix in suffixes) {
+          for (final id in blockers) {
+            expect(at(id), greaterThan(at('$stationClosedNameLayer$suffix')), reason: id);
+            expect(at(id), lessThan(at('$stationNameLayer$suffix')), reason: id);
+          }
+          expect(jsonEncode(layer('$stationClosedNameLayer$suffix')['filter']), contains('["==",["get","closed"],1]'));
+          expect(jsonEncode(layer('$stationNameLayer$suffix')['filter']), contains('["==",["get","closed"],0]'));
+        }
+        for (final id in blockers) {
+          final blocker = layer(id);
+          final layout = blocker['layout']! as Map;
+          expect(blocker['source-layer'], 'edge');
+          expect(blocker['minzoom'], closedNameMinZoom);
+          expect(layout['symbol-placement'], 'line');
+          expect(layout['icon-image'], hubBlockerImage);
+          expect(layout['icon-allow-overlap'], isTrue);
+          expect(layout['icon-ignore-placement'], isFalse);
+        }
+        // 비킬 자리가 있으면 처음 자리는 예전과 같은 아래다
+        final name = layer(stationClosedNameLayer)['layout']! as Map;
+        expect((name['text-variable-anchor'] as List).first, 'top');
+        expect(name['text-radial-offset'], ((layer(stationNameLayer)['layout']! as Map)['text-offset'] as List).last);
+      });
+
       test('${osm ? 'rail-osm 있음' : 'rail만'}: 차단 층은 글자 없는 투명 아이콘이고 원과 같은 것을 고른다', () {
         final hub = layer(hubNodeLayer);
         final plain = layer(hubCircleBlockerLayer);

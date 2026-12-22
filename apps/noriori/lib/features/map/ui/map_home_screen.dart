@@ -33,16 +33,16 @@ final class _FilterPaint implements MapPaintPort {
   const _FilterPaint(this._setFilter, this._suffixes);
 
   /// 층의 필터를 바꾼다. 화면이 달라진 식만 보내도록 감싼 것을 준다.
-  final Future<void> Function(String layer, Object filter) _setFilter;
+  final Future<void> Function(String line, String suffix, Object filter) _setFilter;
   final List<String> _suffixes;
 
   /// 층마다 그 층에 있는 구간만 보낸다. 식이 작을수록 저장 뒤 칠하기가 빠르다 (ARCHITECTURE §2.6).
   @override
   Future<void> paint(RiddenEdgeTones tones) async {
     for (final suffix in _suffixes) {
-      await _setFilter('$riddenOtherLayer$suffix', riddenFilter(tones.other, closed: false));
-      await _setFilter('$riddenJrLayer$suffix', riddenFilter(tones.jr, closed: false));
-      await _setFilter('$riddenClosedLayer$suffix', riddenFilter(tones.closed, closed: true));
+      await _setFilter(riddenOtherLayer, suffix, riddenFilter(tones.other, closed: false));
+      await _setFilter(riddenJrLayer, suffix, riddenFilter(tones.jr, closed: false));
+      await _setFilter(riddenClosedLayer, suffix, riddenFilter(tones.closed, closed: true));
     }
   }
 }
@@ -291,6 +291,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
   Future<void> _setFilter(MapLibreMapController map, String layer, Object filter) =>
       _sent.filter(layer, filter, () => map.setFilter(layer, filter));
 
+  /// 승차 선의 필터. 폐역 이름이 비킬 자리([rideBlockerLayer])도 같은 선을 고른다
+  Future<void> _setRideFilter(MapLibreMapController map, String line, String suffix, Object filter) async {
+    await _setFilter(map, '$line$suffix', filter);
+    await _setFilter(map, '${rideBlockerLayer(line)}$suffix', filter);
+  }
+
   Future<void> _setVisible(MapLibreMapController map, String layer, bool on) =>
       _sent.visible(layer, on, () => map.setLayerVisibility(layer, on));
 
@@ -347,11 +353,13 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await _setVisible(map, '$railSoloLayer$suffix', solo != null && !_onlyRidden);
       await _setVisible(map, '$railClosedLayer$suffix', showClosed && !_onlyRidden);
       await _setVisible(map, '$riddenClosedLayer$suffix', showClosed);
+      await _setVisible(map, '${rideBlockerLayer(riddenClosedLayer)}$suffix', showClosed);
       await _setVisible(map, '$stationClosedLayer$suffix', showClosed);
-      await _setFilter(map, '$plannedOtherLayer$suffix', plannedFilter(planned.other));
-      await _setFilter(map, '$plannedJrLayer$suffix', plannedFilter(planned.jr));
+      await _setRideFilter(map, plannedOtherLayer, suffix, plannedFilter(planned.other));
+      await _setRideFilter(map, plannedJrLayer, suffix, plannedFilter(planned.jr));
       // 단독 보기는 이름을 멀리서도 다는 따로 된 층이다. 전국 지도의 층(DESIGN §7.2 배율)은 단독 보기에서 끈다 (10-2회차 A2)
       await _setVisible(map, '$stationNameLayer$suffix', _showNames && solo == null);
+      await _setVisible(map, '$stationClosedNameLayer$suffix', _showNames && showClosed && solo == null);
       await _setVisible(map, '$stationSoloNameLayer$suffix', _showNames && solo != null);
     }
     // 간접 환승선은 rail-osm에도 같은 층이 있다(끝이 OSM 선 위 역 점인 선)
@@ -424,7 +432,12 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
       await _setFilter(
         map,
         '$stationNameLayer$suffix',
-        stationNameFilter(showClosed: showClosed, ridden: ridden, year: year),
+        stationNameFilter(showClosed: showClosed, ridden: ridden, year: year, closed: false),
+      );
+      await _setFilter(
+        map,
+        '$stationClosedNameLayer$suffix',
+        stationNameFilter(showClosed: showClosed, ridden: ridden, year: year, closed: true),
       );
       await _setFilter(
         map,
@@ -926,7 +939,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
               // 새 스타일의 층은 처음 값이다. 보낸 값을 잊고 모두 다시 보낸다
               _sent.clear();
               final map = _map!;
-              _painter = _FilterPaint((layer, filter) => _setFilter(map, layer, filter), _suffixes);
+              _painter = _FilterPaint((line, suffix, filter) => _setRideFilter(map, line, suffix, filter), _suffixes);
               // 지도가 새로 만들어졌으면 이미 맡겨진 역부터 보인다
               final pending = _pendingFocus ?? (_fitted ? null : ref.read(mapFocusProvider)?.node);
               _pendingFocus = null;
