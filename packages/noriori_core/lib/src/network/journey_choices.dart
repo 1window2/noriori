@@ -184,7 +184,7 @@ double estimatedMinutes(Network network, Journey journey) {
     if (fast && (i == 0 || !shinkansen.contains(journey.legs[i - 1].lineId))) boards++;
     minutes += leg.meters / 1000 / _kmhOf(network, leg.lineId) * 60;
   }
-  return minutes + structuralTransfers(network, journey) * transferMinutes + boards * shinkansenBoardMinutes;
+  return minutes + rankingTransfers(network, journey) * transferMinutes + boards * shinkansenBoardMinutes;
 }
 
 /// 노선 종별 속도. 종별을 모르는 노선(손으로 만든 선로망)은 재래선으로 본다.
@@ -529,7 +529,7 @@ List<({String route, Set<String> edges, int meters})> _runsOf(Network network, J
 /// 첫 후보를 기준으로 한 거르기·고르기.
 final class _Pick {
   _Pick(this.network, this.first)
-      : t0 = structuralTransfers(network, first),
+      : t0 = rankingTransfers(network, first),
         cap = first.cost + _capOf(first.cost),
         trunkCap = first.cost + _trunkCapOf(first.cost);
 
@@ -575,7 +575,7 @@ final class _Pick {
     return fast <= slow * preferShare && slow - fast >= preferMinutes;
   }
 
-  int transfersOf(Journey journey) => _transfers.putIfAbsent(journey.pathKey, () => structuralTransfers(network, journey));
+  int transfersOf(Journey journey) => _transfers.putIfAbsent(journey.pathKey, () => rankingTransfers(network, journey));
 
   /// 자동 후보로 둘 만한가: 역 묶음을 두 번 지나지 않고, 거리 상한 안이고, 환승이 max(첫 후보 + 1, 3) 이하다.
   bool sane(Journey journey) {
@@ -804,9 +804,10 @@ String? _forkNode(Network network, Journey a, Journey b) {
   return pool.isEmpty ? null : pool[pool.length ~/ 2];
 }
 
-/// 구조 환승 수 T (설계 §1.5): 경계 가운데 같은 노선 계통 바꿈(같은 노드)·이관 이음매·운행계통 이음·통과 고정(P)·경유 쪼갬(V)이
-/// 아닌 것의 수. 후보 생성·거르기·자리 보장에만 쓴다.
-int structuralTransfers(Network network, Journey journey) {
+/// 순위에 쓰는 환승 수 T (설계 §1.5의 구조 환승): 경계 가운데 같은 노선 계통 바꿈(같은 노드)·이관 이음매·운행계통 이음·통과 고정(P)·경유 쪼갬(V)이
+/// 아닌 것의 수. 앉은 채 지나는 경계는 세지 않는다. 후보 생성·거르기·차례에만 쓰고 화면에 내지 않는다: 화면의 「환승 n회」는
+/// 「내려서 환승함」이 켜진 경계 수라 이 수와 다를 수 있다.
+int rankingTransfers(Network network, Journey journey) {
   var count = 0;
   for (var i = 0; i + 1 < journey.legs.length; i++) {
     final a = journey.legs[i];

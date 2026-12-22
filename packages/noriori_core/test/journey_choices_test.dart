@@ -81,7 +81,7 @@ void main() {
   List<List<String>> others(JourneyChoices found) => [for (final choice in found.others) _routes(choice.journey)];
 
   group('첫 후보·동률 키 (§1.2)', () {
-    // 같은 거리·같은 환승 둘: a1→b1(m에서 갈아탐)과 x1→y1(운행계통이 m에서 한 열차로 적음)
+    // 같은 거리·같은 환승 둘: a1→b1(m에서 환승)과 x1→y1(운행계통이 m에서 한 열차로 적음)
     Network tie() => _net([
           _r('a1', 'la', ['a', 'm'], [5000]),
           _r('b1', 'lb', ['m', 'z'], [5000]),
@@ -215,7 +215,7 @@ void main() {
       expect(split.transferNodes, ['c']);
     });
 
-    test('「여기서 갈아탐」이면 그 경유 노드에서만 같은 계통을 다시 탄다. V 처음 값은 켜짐이다', () {
+    test('「여기서 환승」이면 그 경유 노드에서만 같은 계통을 다시 탄다. V 처음 값은 켜짐이다', () {
       final network = line();
       final journey = choices(network, 'a', 'd', date: day, via: ['c'], viaChange: [true]).first as Journey;
       expect([for (final leg in journey.legs) (leg.from, leg.to)], [('a', 'c'), ('c', 'd')]);
@@ -262,7 +262,7 @@ void main() {
       expect([for (final part in parts) part.legs.length], [1, 2, 1]);
     });
 
-    test('계통 가운데의 경유역에서는 내려서 되짚을 수 있고 갈아탐 무게가 붙는다. 경유가 아닌 가운데에서는 되짚지 않는다', () {
+    test('계통 가운데의 경유역에서는 내려서 되짚을 수 있고 환승 무게가 붙는다. 경유가 아닌 가운데에서는 되짚지 않는다', () {
       final network = _net([
         _r('r1', 'l1', ['a', 'b', 't', 'u'], [2000, 1000, 1000]),
         _r('r2', 'l2', ['b', 'c'], [2000]),

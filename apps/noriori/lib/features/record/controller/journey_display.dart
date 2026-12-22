@@ -42,7 +42,7 @@ enum StopMark {
   /// 내려서 환승이 처음 값이지만 직통 근거(S·C·R)가 있다.
   through,
 
-  /// 다른 역으로 걸어서 갈아탐.
+  /// 다른 역으로 걸어서 환승.
   walk,
 
   /// 경유역(V)에서 내리지 않음(처음 값 꺼짐). 이름만 흐리게 둔다.
@@ -107,6 +107,10 @@ final class DisplaySegment {
   /// 1번 대비 열쇠 「역 묶음|계통 또는 노선|역 묶음|칸 열」. 이름과 두 끝이 같아도 다른 선로로 가면 다른 구간이다.
   final String key;
 }
+
+/// 화면의 「환승 n회」를 지금 스위치 값 [alight]로 센 것: 표시 구간 사이에서 내리는 경계 수. 한 계통 안의 경계는 세지 않는다.
+int shownTransfersOf(List<DisplaySegment> segments, List<bool> alight) =>
+    segments.take(segments.length - 1).where((s) => s.last < alight.length && alight[s.last]).length;
 
 /// 표시 구간으로 묶는다. 계통이 정해진 구간은 같은 run끼리, 법적 노선 구간은 같은 노선을 이어 탄 것끼리 묶는다.
 List<DisplaySegment> displaySegments(
@@ -458,8 +462,11 @@ final class ChoiceView {
 
   int get meters => journey.meters;
 
-  /// 처음 값이 「내림」인 표시 구간 경계 수와 그 가운데 직통 근거가 있는 수.
-  int get alights => stops.where((s) => s.mark == StopMark.alight || s.mark == StopMark.through || s.mark == StopMark.walk).length;
+  /// 화면의 「환승 n회」: 처음 값이 「내려서 환승함」인 표시 구간 경계 수. 지금 스위치 값으로는 [shownTransfersOf]다.
+  /// 순위에 쓰는 수([rankingTransfers])와 다르다.
+  int get shownTransfers => stops.where((s) => s.mark == StopMark.alight || s.mark == StopMark.through || s.mark == StopMark.walk).length;
+
+  /// 그 가운데 직통 근거가 있는 수.
   int get throughs => stops.where((s) => s.mark == StopMark.through).length;
 }
 
@@ -496,7 +503,7 @@ final class JourneyDisplay {
   final Journey? first;
   final RouteTree tree;
 
-  /// 노드의 그날 이름(그림 노드·갈래 안 갈아탐·사슬 경계).
+  /// 노드의 그날 이름(그림 노드·갈래 안 환승·사슬 경계).
   final Map<String, String> names;
 
   /// 법적 노선의 그날 이름.

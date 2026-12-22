@@ -141,7 +141,7 @@
     "sourceNoritsubushi": "乗りつぶし",
     "sourceImported": "インポート",
     "transfers": {
-      "other": "乗換 $n"
+      "other": "乗換$n回"
     },
     "roleAlighted": "乗降",
     "rolePassed": "通過",
@@ -671,7 +671,7 @@
   },
   "editRide": {
     "saved": "修正済",
-    "transfers": "ここで乗り換えた",
+    "transfers": "乗り換えた駅",
     "transfersHint": "通過駅のうち乗り換えた駅を選択",
     "title": "記録の編集",
     "missing": "記録なし",

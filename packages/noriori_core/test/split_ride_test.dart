@@ -175,12 +175,12 @@ void main() {
       expect([for (final r in done.after) (r.fromAlighted, r.toAlighted)], [(true, false), (false, true)]);
     });
 
-    test('갈아탄 역: 끊는 역은 빠지고 내린 끝이 되며, 나머지는 안쪽 역인 조각에만 남는다', () {
+    test('환승한 역: 끊는 역은 빠지고 내린 끝이 되며, 나머지는 안쪽 역인 조각에만 남는다', () {
       final target = ride([leg(0, 'rl', 'l', 'a', 'd')], transfers: ['b', 'c']);
       final [front, back] = (split(network, target, {1}) as CutDone).after;
       expect(front.transferNodes, isEmpty);
       expect(back.transferNodes, [const NodeId('c')]);
-      expect((front.toAlighted, back.fromAlighted), (true, true), reason: '갈아탄 역은 내림을 꺼도 내린 끝이다');
+      expect((front.toAlighted, back.fromAlighted), (true, true), reason: '환승한 역은 내림을 꺼도 내린 끝이다');
     });
 
     test('같은 역의 다른 노드 경계에서 나누면 앞은 닿은 노드, 뒤는 떠난 노드에서 시작한다', () {
@@ -275,7 +275,7 @@ void main() {
     final target = ride([leg(0, 'rl', 'l', 'a', 'd')], date: '2020-01-02', transfers: ['c']);
     final preview = previewSplit(target, network, cutAt: {1, 3}, alightAtCuts: true);
     expect([for (final p in preview.pieces) (p.from, p.to, p.meters)], [('a', 'b', 1000), ('b', 'c', 5000), ('c', 'd', 4000)]);
-    expect(preview.addedAlighted, 1, reason: '갈아탄 역 c는 원래 내린 역이다');
+    expect(preview.addedAlighted, 1, reason: '환승한 역 c는 원래 내린 역이다');
     expect(previewSplit(target, network, cutAt: {2}, alightAtCuts: false).block, CutBlock.hiddenNode);
   });
 }

@@ -18,7 +18,7 @@ import 'package:noriori_store/noriori_store.dart';
 
 const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
-/// a –r1(l1)– m –r2(l2)– z 가 첫 후보(갈아탐 한 번), a –r3(l3)– q –r3– z 가 다른 후보.
+/// a –r1(l1)– m –r2(l2)– z 가 첫 후보(환승 한 번), a –r3(l3)– q –r3– z 가 다른 후보.
 Network _network() {
   const routes = [
     ('r1', 'l1', ['a', 'm'], [2000]),
@@ -133,7 +133,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(t.routesTitle), findsOneWidget);
     expect(find.byType(JourneyChoiceTile), findsNWidgets(2));
-    // 첫 후보는 갈아탐 한 번, 다른 후보는 갈아탐 없음
+    // 첫 후보는 환승 한 번, 다른 후보는 환승 없음
     Finder inTile(String text) => find.descendant(of: find.byType(JourneyChoiceTile), matching: find.textContaining(text));
     expect(inTile(t.changes(n: 1)), findsOneWidget);
     expect(inTile(t.changesNone), findsOneWidget);
@@ -145,7 +145,7 @@ void main() {
     expect(find.textContaining('Kagoshima Main Line (extended name)'), findsNothing);
   });
 
-  testWidgets('경유가 한 계통 가운데면 V 경계 줄: 「내림」 처음 꺼짐과 「경유」, 「여기서 갈아탐」을 켜면 켜짐', (tester) async {
+  testWidgets('경유가 한 계통 가운데면 V 경계 줄: 「내림」 처음 꺼짐과 「경유」, 「여기서 환승」을 켜면 켜짐', (tester) async {
     await _pump(tester, via: [(node: 'q', name: _names['q']!)]);
     final t = AppLocale.ko.buildSync().journey;
     // 경유 줄 이름표, 경계 줄의 「경유」(ko는 같은 글)
@@ -153,7 +153,7 @@ void main() {
     expect(find.text(t.viaChange), findsOneWidget);
     expect(find.text(noWidow(t.boundaryStop)), findsOneWidget);
     expect(find.text(t.boundaryVia), findsNWidgets(t.via == t.boundaryVia ? 2 : 1));
-    // 위가 경유 줄의 「여기서 갈아탐」, 아래가 V 경계의 「내림」
+    // 위가 경유 줄의 「여기서 환승」, 아래가 V 경계의 「내림」
     final switches = find.byType(Switch);
     expect(tester.widget<Switch>(switches.at(0)).value, isFalse);
     expect(tester.widget<Switch>(switches.at(1)).value, isFalse);

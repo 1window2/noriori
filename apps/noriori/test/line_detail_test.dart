@@ -1064,7 +1064,7 @@ void main() {
       expect(await container.read(deletedCommandsProvider).filesAlight([junction]), isNull);
     });
 
-    test('같은 노선의 계통 변경(山陽本線 本線→和田岬線)은 한 기록의 두 구간이고, 켜면 兵庫가 갈아탄 역이다', skip: _skip, () async {
+    test('같은 노선의 계통 변경(山陽本線 本線→和田岬線)은 한 기록의 두 구간이고, 켜면 兵庫가 환승한 역이다', skip: _skip, () async {
       final journey = findJourney(rig.network, 'n_kobe', 'n_wadamisaki', date: DateSpan.parse('2026-11-02'), today: '2026-11-02')!;
       expect([for (final leg in journey.legs) leg.routeId], ['r_sanyo_main_line', 'r_sanyo_main_line_hyogo_wadamisaki']);
       expect(journey.legs.first.to, 'n_hyogo');

@@ -23,20 +23,20 @@ final class JourneyPart {
   /// 구간 [index]의 표시용 운행 계통.
   String? serviceAt(int index) => index < services.length ? services[index] : null;
 
-  /// 묶음 안 경계에서 내려서 갈아탄 역.
+  /// 묶음 안 경계에서 내려서 환승한 역.
   final List<String> transferNodes;
   final bool fromAlighted;
   final bool toAlighted;
 }
 
 /// 경로의 구간을 기록으로 나눈다. 이어진(같은 노드에서 맞닿은) 같은 노선 구간은 한 기록의 여러 구간으로 합치고,
-/// 그 사이 경계가 「내려서 환승」이면 그 역을 갈아탄 역으로 넣는다. 노선이 바뀌는 경계는 앞 기록의 도착·뒤 기록의 출발
+/// 그 사이 경계가 「내려서 환승」이면 그 역을 환승한 역으로 넣는다. 노선이 바뀌는 경계는 앞 기록의 도착·뒤 기록의 출발
 /// 승하차 짝이다. 맨 처음과 맨 끝은 승하차다.
 ///
 /// [alight]는 경계마다의 「내려서 환승」이고 길이는 구간 수 − 1이다.
 ///
 /// [viaSplits]는 경유에서 같은 계통을 쪼갠 경계([Journey.viaSplits])다. 그 경계의 「내림」이 꺼졌고 붙일 수 있으면
-/// ([ViaSplit.glue]) 두 구간을 한 구간으로 붙인다. 붙일 수 없으면(되짚기·고리 긴 쪽) 두 구간 그대로 갈아탄 역 없이 둔다
+/// ([ViaSplit.glue]) 두 구간을 한 구간으로 붙인다. 붙일 수 없으면(되짚기·고리 긴 쪽) 두 구간 그대로 환승한 역 없이 둔다
 /// (v1.1.0 경로 후보 설계 §2.4·§10-1).
 ///
 /// [services]는 구간마다 사용자가 고른 표시용 운행 계통이다(v1.1.0-candidate-display.md §6.3). 기록의 구간으로 그대로 옮기고, 붙인

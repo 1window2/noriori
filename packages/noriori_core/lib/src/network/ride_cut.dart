@@ -170,7 +170,7 @@ final class SplitStop {
   /// 앞뒤 칸의 그날 노선이 다르다.
   final bool isLineBoundary;
 
-  /// 기록의 갈아탄 역이다.
+  /// 기록의 환승한 역이다.
   final bool isTransfer;
 
   bool get canCut => block == null;
@@ -240,7 +240,7 @@ SplitCandidates splittableStops(Ride ride, Network network) {
 /// 기록을 [cutAt]의 역들에서 나눈다 (ARCHITECTURE §3.4 `splitRide`, DESIGN §8.2 기록 나누기).
 ///
 /// [cutAt]은 [SplitStop.index]다. 첫 조각이 원래 ID를 갖고 나머지는 [newId]를 차례로 받는다. [alightAtCuts]면 나눈 역에서
-/// 내린 것으로 적는다(서지 않는 노드는 늘 통과다). 나누기 전 갈아탄 역이던 곳은 끄든 켜든 내린 역이다.
+/// 내린 것으로 적는다(서지 않는 노드는 늘 통과다). 나누기 전 환승한 역이던 곳은 끄든 켜든 내린 역이다.
 /// 조각을 다시 펼쳐 경로나 날짜가 달라지면 기록을 건드리지 않고 [CutBlocked]다. [kin]은 [cutSection]과 같다.
 CutOutcome splitRide(
   Ride ride,
@@ -299,7 +299,7 @@ final class SplitPreview {
 
   final List<SplitPiece> pieces;
 
-  /// 나눈 역에서 내린 것으로 새로 적는 역의 수(원래 갈아탄 역은 세지 않는다).
+  /// 나눈 역에서 내린 것으로 새로 적는 역의 수(원래 환승한 역은 세지 않는다).
   final int addedAlighted;
   final CutBlock? block;
 }
@@ -362,7 +362,7 @@ SplitPreview previewSplit(Ride ride, Network network, {required Set<int> cutAt, 
 /// - 가져온 원문(`import_raw`)은 버리고 출처(`import_source`)는 둔다. 원문은 나누기 전 한 줄이다.
 /// - `created_at`은 같은 JST 날 안에서 경로 차례로 커지고 이미 있는 조각([kin])과 겹치지 않는다([pieceTimes]).
 /// - 한 노선만 남는 조각은 운행 계통을 지운다. 두 노선 이상이면 둔다.
-/// - 갈아탄 역은 그 역이 안쪽 역인 조각에만 남긴다. 끊는 역은 끝이 되므로 빼고, 대신 그 끝을 내린 것으로 적는다.
+/// - 환승한 역은 그 역이 안쪽 역인 조각에만 남긴다. 끊는 역은 끝이 되므로 빼고, 대신 그 끝을 내린 것으로 적는다.
 /// - 끊는 역은 [alightAtCuts]면 내린 역, 아니면 통과다. 그날 서지 않는 노드는 늘 통과다.
 /// - 조각을 다시 펼쳐 칸과 날짜가 같아야 한다. 내린 끝 때문에 날짜가 달라지는 조각은 그 끝을 통과로 다시 해 본다.
 CutOutcome _partition(

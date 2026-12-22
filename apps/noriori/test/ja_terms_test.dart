@@ -15,4 +15,18 @@ void main() {
       }
     }
   });
+
+  test('갈아타는 일은 언어마다 한 말로 쓴다', () {
+    // 이 말을 쓰지 않는다 → 이 말을 쓴다
+    final unified = {
+      'ko': (RegExp('갈아[타탄탈탐탔]'), '환승'),
+      'en': (RegExp(r'\bchang\w+ (?:trains?|here)\b|"\$n changes?"|"No change"', caseSensitive: false), 'ransfer'),
+      'ja': (RegExp('乗りか|のりか|乗継'), '乗換'),
+    };
+    for (final MapEntry(key: language, value: (other, term)) in unified.entries) {
+      final lines = File('lib/i18n/$language.i18n.json').readAsLinesSync();
+      expect([for (final line in lines) if (other.hasMatch(line)) line.trim()], isEmpty, reason: '$language: 「$term」으로 쓴다');
+      expect(lines.any((line) => line.contains(term)), isTrue, reason: '$language에 「$term」이 없음: 시험이 헛돈다');
+    }
+  });
 }

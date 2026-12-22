@@ -76,7 +76,7 @@ class _FormState extends ConsumerState<_Form> {
   late bool _fromAlighted = widget.ride.fromAlighted;
   late bool _toAlighted = widget.ride.toAlighted;
 
-  /// 고른 갈아탄 역. 구간을 바꿔 그 역을 지나지 않게 되어도 지우지 않는다: 원래대로 돌리면 다시 보인다. 저장은 지나는 역만이다
+  /// 고른 환승한 역. 구간을 바꿔 그 역을 지나지 않게 되어도 지우지 않는다: 원래대로 돌리면 다시 보인다. 저장은 지나는 역만이다
   late final _transfers = {for (final node in widget.ride.transferNodes) node.value};
   final _answers = <String, _Answer>{};
 
@@ -107,7 +107,7 @@ class _FormState extends ConsumerState<_Form> {
   /// 가운데 하위(첫·끝이 아님). 구간 카드가 잠긴다.
   bool get _middle => _member && _at > 0 && _at < _members.length - 1;
 
-  /// 마지막으로 읽은 지나는 역. 구간·날짜를 바꿔 다시 읽는 동안 갈아탄 역 칸이 사라졌다 나타나지 않게 한다
+  /// 마지막으로 읽은 지나는 역. 구간·날짜를 바꿔 다시 읽는 동안 환승한 역 칸이 사라졌다 나타나지 않게 한다
   Map<String, String> _lastStops = const {};
 
   @override
@@ -418,7 +418,7 @@ class _FormState extends ConsumerState<_Form> {
     });
   }
 
-  /// `원래대로`. 구간과 두 끝의 승하차를 저장된 값으로 돌린다. 고른 갈아탄 역은 그대로다.
+  /// `원래대로`. 구간과 두 끝의 승하차를 저장된 값으로 돌린다. 고른 환승한 역은 그대로다.
   void _reset() => setState(() {
         _legs = widget.ride.legs;
         _keepService = false;
@@ -517,7 +517,7 @@ class _FormState extends ConsumerState<_Form> {
       final legs = changed && date != _pickedDate ? await _relabel(_legs, date) : _legs;
       if (!mounted) return;
       final plain = _build(date, legs: legs);
-      // 갈아탄 역은 고친 구간이 지나는 역만 남긴다
+      // 환승한 역은 고친 구간이 지나는 역만 남긴다
       Map<String, String>? stops;
       try {
         stops = await ref.read(draftStopsProvider((plain.dateInput, draftLegsKey(plain.legs))).future);
@@ -652,7 +652,7 @@ class _FormState extends ConsumerState<_Form> {
     final member = _member;
     final at = _at;
     final shape = member ? rideJourneyShape(_members, stationGroupOf(network)) : JourneyShape.ok;
-    // 안쪽 끝이 이웃과 다른 노드(걸어서 갈아탐)면 그 끝은 켠 채 잠근다(환승)
+    // 안쪽 끝이 이웃과 다른 노드(걸어서 환승)면 그 끝은 켠 채 잠근다(환승)
     bool walked(bool toEnd) {
       if (!member || ride.legs.isEmpty) return false;
       final neighbor = toEnd ? (at + 1 < _members.length ? _members[at + 1] : null) : (at > 0 ? _members[at - 1] : null);

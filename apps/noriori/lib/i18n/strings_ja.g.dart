@@ -270,7 +270,7 @@ class _Translations$record$ja implements Translations$record$ko {
 	@override String get sourceNoritsubushi => '乗りつぶし';
 	@override String get sourceImported => 'インポート';
 	@override String transfers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
-		other: '乗換 ${n}',
+		other: '乗換${n}回',
 	);
 	@override String get roleAlighted => '乗降';
 	@override String get rolePassed => '通過';
@@ -765,7 +765,7 @@ class _Translations$editRide$ja implements Translations$editRide$ko {
 
 	// Translations
 	@override String get saved => '修正済';
-	@override String get transfers => 'ここで乗り換えた';
+	@override String get transfers => '乗り換えた駅';
 	@override String get transfersHint => '通過駅のうち乗り換えた駅を選択';
 	@override String get title => '記録の編集';
 	@override String get missing => '記録なし';
@@ -1809,7 +1809,7 @@ extension on TranslationsJa {
 			'record.passedAt' => ({required Object name}) => '${name} 通過',
 			'record.sourceNoritsubushi' => '乗りつぶし',
 			'record.sourceImported' => 'インポート',
-			'record.transfers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '乗換 ${n}', ), 
+			'record.transfers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '乗換${n}回', ), 
 			'record.roleAlighted' => '乗降',
 			'record.rolePassed' => '通過',
 			'record.connectedRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '乗り継ぎ記録 ${n}件', ), 
@@ -2244,7 +2244,7 @@ extension on TranslationsJa {
 			'sources.noto.use' => '地図の駅名の文字',
 			'sources.noto.terms' => 'SIL OFL 1.1。全文はオープンソースライセンス画面',
 			'editRide.saved' => '修正済',
-			'editRide.transfers' => 'ここで乗り換えた',
+			'editRide.transfers' => '乗り換えた駅',
 			'editRide.transfersHint' => '通過駅のうち乗り換えた駅を選択',
 			'editRide.title' => '記録の編集',
 			'editRide.missing' => '記録なし',

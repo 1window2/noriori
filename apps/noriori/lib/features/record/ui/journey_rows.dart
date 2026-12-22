@@ -399,7 +399,7 @@ Color? _toneColor(BuildContext context, Network network, String? lineId, DateSpa
 }
 
 /// 묶음이 아닌 일반 기록의 상자. 접힌 묶음 줄과 폭·여백·모서리·테두리·글 열이 같고, 바탕을 채우지 않아 화면 바탕이 그대로 보인다.
-/// 겹친 카드 끝·펼침 화살표·연필은 없다. 둘째 줄은 `노선 · 거리 · 날짜 · 출처 · 갈아탐 · 역할 · 상태`이고
+/// 겹친 카드 끝·펼침 화살표·연필은 없다. 둘째 줄은 `노선 · 거리 · 날짜 · 출처 · 환승 · 역할 · 상태`이고
 /// 넘칠 때만 나눈다([_RideMeta]).
 class RideCard extends ConsumerWidget {
   const RideCard({
@@ -681,7 +681,7 @@ class JourneyLinesLine extends StatelessWidget {
 }
 
 /// 펼친 묶음의 하위 줄 (§2.2). 왼쪽 40dp 들여쓰기에 세로 안내선과 점, 첫 줄은 `● 출발 → ● 도착`, 둘째 줄은
-/// `노선 · 거리 · [갈아탐] · [역할] · [상태]`이고 날짜는 묶음 날짜와 다를 때만 적는다. 끝은 휴지통 없이 ›(누르면 기록 수정)이다.
+/// `노선 · 거리 · [환승] · [역할] · [상태]`이고 날짜는 묶음 날짜와 다를 때만 적는다. 끝은 휴지통 없이 ›(누르면 기록 수정)이다.
 class JourneyChildRow extends ConsumerWidget {
   const JourneyChildRow({
     super.key,

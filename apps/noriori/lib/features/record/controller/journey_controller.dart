@@ -126,7 +126,7 @@ final class JourneyCommands {
   /// 그날 탈 수 없는 노선이 하나라도 있으면 저장하지 않고 null을 준다 (DESIGN §2.8 J).
   ///
   /// [alight]는 경계마다의 「내려서 환승」이고 길이는 구간 수 − 1이다. 이어진 같은 노선 구간은 한 기록의 여러 구간으로 합치고
-  /// 그 사이 켜진 경계는 갈아탄 역(`transfer_nodes`)이 된다. 노선이 바뀌는 경계는 앞 기록의 도착·뒤 기록의 출발 승하차 짝이다
+  /// 그 사이 켜진 경계는 환승한 역(`transfer_nodes`)이 된다. 노선이 바뀌는 경계는 앞 기록의 도착·뒤 기록의 출발 승하차 짝이다
   /// (v1.1.0 설계 §12.2).
   ///
   /// [services]는 구간마다 사용자가 고른 표시용 운행 계통이다(고르지 않았으면 null, 「정하지 않음」 = 법적 노선 그대로).
@@ -207,7 +207,7 @@ final class JourneyCommands {
   ///
   /// [stored]면 저장된 경로 그대로다(구조 보존): 하위 수·ID 그대로 값만 쓴다. 날짜는 [dateTouched]일 때만 모든 하위에 쓰고 그날
   /// 이름표로 다시 붙인다. 기록 사이 경계는 앞 기록 도착·뒤 기록 출발 승하차를 둘 다 그 값으로(짝 어긋남도 고쳐짐), 기록 안 경계는
-  /// 갈아탄 역으로, 계통은 구간의 표시용 계통으로 쓴다. 옛 자료(같은 노선이 두 기록)도 합치지 않는다.
+  /// 환승한 역으로, 계통은 구간의 표시용 계통으로 쓴다. 옛 자료(같은 노선이 두 기록)도 합치지 않는다.
   ///
   /// 아니면 재구성이다: 새 경로를 노선마다 나눈 조각과 옛 하위를 [planJourneyEdit]로 짝지어, 짝은 ID·만든 시각·기기·여정·메모를 지키고
   /// 구간만 새 값, 짝 없는 옛 하위는 휴지통, 짝 없는 조각은 새 기록이다. 메모·답이 있는 옛 하위가 지워지거나 겹침이 절반이 안 되는
@@ -239,7 +239,7 @@ final class JourneyCommands {
     if (stored) {
       final relabel = _ref.read(rideLegLabelsProvider);
       final groupOf = stationGroupOf(network);
-      // 사용자가 비운 자리의 두 끝은 갈아탄 경계가 아니다. 화면의 경계 값(걸어서 갈아탐)을 받지 않고 저장된 승하차 그대로 둔다
+      // 사용자가 비운 자리의 두 끝은 갈아탄 경계가 아니다. 화면의 경계 값(걸어서 환승)을 받지 않고 저장된 승하차 그대로 둔다
       bool emptied(int m) => emptiedBetween(members[m], members[m + 1], groupOf);
       final before = <Ride>[];
       final after = <Ride>[];
@@ -249,7 +249,7 @@ final class JourneyCommands {
         final base = k;
         k += count;
         final legBounds = {for (var j = 0; j + 1 < count; j++) ride.legs[j].toNode.value: base + j};
-        // 구간 경계에 있지 않은 갈아탄 역(구간 안에서 고른 역)은 그대로 두고, 구간 경계의 갈아탄 역만 경계 값으로 쓴다
+        // 구간 경계에 있지 않은 환승한 역(구간 안에서 고른 역)은 그대로 두고, 구간 경계의 환승한 역만 경계 값으로 쓴다
         final transfers = [
           for (final node in ride.transferNodes)
             if (!legBounds.containsKey(node.value)) node,

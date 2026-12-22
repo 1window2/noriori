@@ -59,7 +59,7 @@ final class ViaSplit {
   /// 길찾기가 노선망을 보고 정한다. 저장·이름 날이 같은 값을 쓴다.
   final bool glue;
 
-  /// 그 경유에서 「여기서 갈아탐」을 켰다. V 경계 스위치의 처음 값이다.
+  /// 그 경유에서 「여기서 환승」을 켰다. V 경계 스위치의 처음 값이다.
   final bool change;
 
   @override
@@ -135,7 +135,7 @@ final class Journey extends JourneyResult {
   /// 경유역에서 같은 계통을 쪼갠 경계들(V). 경계 번호 차례다.
   final List<ViaSplit> viaSplits;
 
-  /// 운행계통 이음을 환승으로 세지 않는 비용(칸 거리 + 갈아탐 3000 m, `C_alt`). 후보 정렬·거르기가 쓴다. 같음 판정에 넣지 않는다.
+  /// 운행계통 이음을 환승으로 세지 않는 비용(칸 거리 + 환승 3000 m, `C_alt`). 후보 정렬·거르기가 쓴다. 같음 판정에 넣지 않는다.
   final int cost;
 
   /// 구간마다 지난 칸 ID(차례대로). 후보의 「칸 열」이다. 같음 판정에 넣지 않는다(구간이 정하면 칸도 정해진다).
@@ -233,7 +233,7 @@ final class JourneyMiss extends JourneyResult {
 
 /// 찾기 한 번이 길 위에 쌓는 값. 비교 키([_Cost])는 찾기 종류마다 이것으로 만든다.
 ///
-/// - [weighted]: 그 찾기의 거리 비용(첫 후보·alt는 칸 거리 + 갈아탐, trunk는 新幹線 칸이 0)
+/// - [weighted]: 그 찾기의 거리 비용(첫 후보·alt는 칸 거리 + 환승, trunk는 新幹線 칸이 0)
 /// - [real]: 칸의 실제 거리 합
 /// - [stale]: 범위 끝에 자기 노선이 갖지 않는 칸 수
 /// - [joins]: 운행계통 이음 수의 음수(많을수록 앞)
@@ -274,7 +274,7 @@ final class _Step {
   /// 지난 경유역 수(경유 층).
   final int layer;
 
-  /// 이 상태로 타고 온 칸. 갈아탐·다시 타기·출발이면 null이다. 비교 키가 아니다.
+  /// 이 상태로 타고 온 칸. 환승·다시 타기·출발이면 null이다. 비교 키가 아니다.
   final String? edge;
 
   int compareTo(_Step other) {
@@ -346,8 +346,8 @@ Journey? findJourney(Network network, String from, String to, {DateSpan? date, r
 /// - 날짜 모름: 오늘 망 → 두 끝 역이 함께 선 마지막 날의 망 → 모든 날의 망. 앞의 둘은 운휴 칸도 지난다.
 /// - 기준일 이전 원문: 오늘 대신 기준일 망부터 찾는다. 저장은 날짜 모름이다.
 ///
-/// [via]는 차례대로 지날 경유역(역 묶음으로 본다), [viaChange]는 경유마다 「여기서 갈아탐」이다. 켜면 그 역에서 내리거나
-/// 갈아타는 길만 찾고, 같은 계통을 그 역에서 다시 타는 것도 갈아탐으로 친다 (v1.1.0 경로 후보 설계 §2.2).
+/// [via]는 차례대로 지날 경유역(역 묶음으로 본다), [viaChange]는 경유마다 「여기서 환승」이다. 켜면 그 역에서 내리거나
+/// 갈아타는 길만 찾고, 같은 계통을 그 역에서 다시 타는 것도 환승으로 친다 (v1.1.0 경로 후보 설계 §2.2).
 ///
 /// 짜임: 그날 망([_Graph], 날마다 한 번 만들고 기억), 그날 노드 상태([_Rules]), 한 망 찾기([_search])로 나눈다.
 /// 경로 후보([JourneyChoiceRun])는 같은 망·같은 규칙 위에 뺀 칸·비용 종류만 바꿔 찾는다.
@@ -740,10 +740,10 @@ bool _better(_Cost cost, _Cost? held) => held == null || _order(cost, held) < 0;
 
 /// 찾기의 비용 종류 (v1.1.0 경로 후보 설계 §1.2).
 enum _CostKind {
-  /// 첫 후보: (거리 + 갈아탐, 묵은 칸, −운행계통 이음, 新幹線 칸). 이음 수는 정확히 같은 비용의 동률만 가른다.
+  /// 첫 후보: (거리 + 환승, 묵은 칸, −운행계통 이음, 新幹線 칸). 이음 수는 정확히 같은 비용의 동률만 가른다.
   first,
 
-  /// 다른 후보: 운행계통 이음의 갈아탐 무게만 0. 이음 수 키는 늘 0이다(무게 0인 비용에서 음수 키는 동률 깨기를 흔든다).
+  /// 다른 후보: 운행계통 이음의 환승 무게만 0. 이음 수 키는 늘 0이다(무게 0인 비용에서 음수 키는 동률 깨기를 흔든다).
   alt,
 
   /// 新幹線 줄기 뿌리: 新幹線 칸 무게 0, 동률은 실제 거리. 라벨마다 `C_alt`를 들고 상한을 넘으면 버린다.
@@ -786,7 +786,7 @@ final class _Ask {
   /// 경유 역 묶음의 노드 집합, 차례대로.
   final List<Set<String>> via;
 
-  /// 경유마다 「여기서 갈아탐」.
+  /// 경유마다 「여기서 환승」.
   final List<bool> viaChange;
 
   /// trunk 가지치기 상한(`C_alt`).
@@ -809,7 +809,7 @@ _Cost _costOf(_CostKind kind, _Tally t) => switch (kind) {
 /// 찾은 길과 그 비용(찾기 종류의 거리 비용), 지난 운휴·비시즌 칸 수.
 typedef _Found = ({Journey journey, int weighted, int suspended});
 
-/// 되짚기 한 걸음: 앞 상태와, 이 상태로 온 움직임의 칸(칸을 타지 않은 갈아탐·다시 타기면 null)·이음매.
+/// 되짚기 한 걸음: 앞 상태와, 이 상태로 온 움직임의 칸(칸을 타지 않은 환승·다시 타기면 null)·이음매.
 typedef _Back = ({String node, String route, bool fresh, int layer, SeamInfo? seam, String? edge});
 
 /// 한 망에서 찾는다. [day]가 null이면 모든 날의 망이다. [allowSuspended]면 운휴·비시즌 칸도 지난다.
@@ -838,7 +838,7 @@ _Found? _search(
   String key(String node, String route, int layer) => '$node\u0000$route\u0000$layer';
   String state(String node, String route, bool fresh, int layer) => '$node\u0000$route\u0000${fresh ? 1 : 0}\u0000$layer';
   bool usable(int suspended) => allowSuspended || suspended == 0;
-  // 경유 층 오름: 지금 층의 경유 묶음에 들었고, 「여기서 갈아탐」이면 갈아탈(내릴) 때만 오른다
+  // 경유 층 오름: 지금 층의 경유 묶음에 들었고, 「여기서 환승」이면 갈아탈(내릴) 때만 오른다
   int up(int layer, String node, {required bool changing}) {
     while (layer < via.length && via[layer].contains(node) && (changing || !viaChange[layer])) {
       layer++;
@@ -904,7 +904,7 @@ _Found? _search(
       if (only != null && !only.contains(_onlyKey(hop.edge, hop.routeId))) continue;
       if (again && !rules.leaves(step.routeId, step.node, hop.node)) continue;
       // 타고 온 칸을 바로 되짚기: 그 계통이 끝나는 막다른 곳이면 열차가 돌아 나가 무게가 없다. 계통 가운데면 내려서 반대 방향을
-      // 다시 타는 것이라 막 지난 경유역에서만 되고 갈아탐 무게가 붙는다. 그래야 닫힌 계통에서 경유역까지 갔다 무게 없이
+      // 다시 타는 것이라 막 지난 경유역에서만 되고 환승 무게가 붙는다. 그래야 닫힌 계통에서 경유역까지 갔다 무게 없이
       // 되돌아오는 길이 반대쪽으로 도는 길을 이기지 않는다
       final turn = hop.edge == step.edge && hops.where((other) => other.routeId == step.routeId).length > 1;
       if (turn && !passed) continue;
@@ -944,7 +944,7 @@ _Found? _search(
         edge: seam.edge,
       );
     }
-    // 경유역에서 「여기서 갈아탐」이면 같은 계통을 그 역에서 다시 탈 수 있다(途中下車). 경유 노드에서만이고,
+    // 경유역에서 「여기서 환승」이면 같은 계통을 그 역에서 다시 탈 수 있다(途中下車). 경유 노드에서만이고,
     // 한 방향 정차가 그 방향 승하차를 막지 않아야 한다(V 판정의 통과 고정과 같은 규칙, 설계 §10-2)
     final layer = step.layer;
     if (layer < via.length &&

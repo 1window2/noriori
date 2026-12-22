@@ -43,7 +43,7 @@ void main() {
       expect([for (final p in parts) p.transferNodes], [isEmpty, isEmpty, isEmpty]);
     });
 
-    test('이어진 같은 노선 계통 변경은 한 기록의 여러 구간이고, 켜진 경계는 갈아탄 역', () {
+    test('이어진 같은 노선 계통 변경은 한 기록의 여러 구간이고, 켜진 경계는 환승한 역', () {
       final legs = [_leg('l1', 'main', 'a', 'x'), _leg('l1', 'branch', 'x', 'b'), _leg('l2', 'r2', 'b', 'c')];
       final on = journeyParts(legs, [true, false]);
       expect(on, hasLength(2));
@@ -51,7 +51,7 @@ void main() {
       expect(on.first.transferNodes, ['x']);
       expect((on.first.fromAlighted, on.first.toAlighted), (true, false));
       expect((on.last.fromAlighted, on.last.toAlighted), (false, true));
-      // 꺼진 경계는 갈아탄 역이 아니다(같은 열차로 지났다)
+      // 꺼진 경계는 환승한 역이 아니다(같은 열차로 지났다)
       expect(journeyParts(legs, [false, false]).first.transferNodes, isEmpty);
     });
 

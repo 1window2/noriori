@@ -224,7 +224,7 @@ void main() {
     expect((back.fromAlighted, back.toAlighted), (false, true));
   });
 
-  test('갈아탄 역은 그 조각의 경로 안에 있을 때만 남는다', () {
+  test('환승한 역은 그 조각의 경로 안에 있을 때만 남는다', () {
     final done = cut(
       network,
       ride([leg(0, 'rl', 'l', 'a', 'b'), leg(1, 'rl', 'l', 'b', 'd')], transfers: ['b']),

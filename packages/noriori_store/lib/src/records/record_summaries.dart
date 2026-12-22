@@ -84,7 +84,7 @@ final class RideSummary {
   bool get fromShownAlighted => fromAlighted && fromRole != NodeRole.passed;
   bool get toShownAlighted => toAlighted && toRole != NodeRole.passed;
 
-  /// 여기서 갈아탐으로 찍은 역 수(`ride.transfer_nodes`의 길이).
+  /// 여기서 환승으로 찍은 역 수(`ride.transfer_nodes`의 길이).
   final int transferCount;
 
   /// 이 기록이 지난 노선. 해석한 탑승 구간(`ride_leg_cache`, 직통으로 지난 노선까지)과 입력한 구간(`ride_leg`)의 노선이다.

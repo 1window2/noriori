@@ -80,7 +80,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   /// 날짜마다 되살린 저장된 경로.
   final _storedOn = <String?, Journey>{};
 
-  /// 저장된 경로의 경계 값(기록 사이는 앞 기록 도착 또는 뒤 기록 출발, 기록 안은 갈아탄 역). 사용자 값이 앞선다.
+  /// 저장된 경로의 경계 값(기록 사이는 앞 기록 도착 또는 뒤 기록 출발, 기록 안은 환승한 역). 사용자 값이 앞선다.
   final _storedAlight = <_BoundaryKey, bool>{};
 
   /// 연 때의 묶음 모양(§7.2). 겹치면(overlap) 한 줄로 펼 수 없어 저장된 경로를 쓰지 않고, 후보를 고를 때까지 저장을 막는다.
@@ -99,7 +99,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
 
   Journey _stored(String? date) => _storedOn.putIfAbsent(date, () => storedJourney(ref.read(networkProvider), widget.edit!.legs, date: date));
 
-  /// 경유역(넣은 차례)과 경유마다의 「여기서 갈아탐」 (v1.1.0 경로 후보 설계 §2)
+  /// 경유역(넣은 차례)과 경유마다의 「여기서 환승」 (v1.1.0 경로 후보 설계 §2)
   late final _via = <_Station>[...widget.initialVia];
   late final _viaChange = [for (final _ in widget.initialVia) false];
 
@@ -1058,10 +1058,9 @@ class _EditConfirmDialog extends StatelessWidget {
   }
 }
 
-/// 상세 머리의 「노선 n · 환승 n회」. 목록 타일과 같은 셈이다: 노선은 표시 구간 수, 환승은 표시 구간 사이에서 내리는 경계 수(지금 스위치 값).
-/// 한 계통 안의 경계는 목록처럼 세지 않는다.
+/// 상세 머리의 「노선 n · 환승 n회」. 목록 타일과 같은 셈이다: 노선은 표시 구간 수, 환승은 지금 스위치 값의 [shownTransfersOf]다.
 String _countText(Translations$journey$ko t, List<DisplaySegment> segments, List<bool> alight) {
-  final changes = segments.take(segments.length - 1).where((s) => s.last < alight.length && alight[s.last]).length;
+  final changes = shownTransfersOf(segments, alight);
   return [t.linesCount(n: segments.length), if (changes == 0) t.changesNone else t.changes(n: changes)].join(' · ');
 }
 
@@ -1261,7 +1260,7 @@ class _PickRow extends StatelessWidget {
   }
 }
 
-/// 경유 줄 (경로 후보 설계 §3.1). 역 이름(폭 40%까지), 「여기서 갈아탐」 작은 스위치, 빼기 단추. 큰 글자·좁은 폭에서는 스위치와
+/// 경유 줄 (경로 후보 설계 §3.1). 역 이름(폭 40%까지), 「여기서 환승」 작은 스위치, 빼기 단추. 큰 글자·좁은 폭에서는 스위치와
 /// 그 이름이 다음 줄로 내려간다.
 class _ViaRow extends StatelessWidget {
   const _ViaRow({required this.label, required this.name, required this.change, required this.onChange, required this.onRemove});

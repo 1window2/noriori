@@ -11,7 +11,7 @@ import 'package:noriori_store/noriori_store.dart';
 // isolate는 팩을 읽기 전용으로 따로 열어 자기 선로망을 만든다(메인의 선로망을 복사해 보내지 않음).
 // 같은 isolate 그룹이라 결과 객체는 그대로 넘어온다.
 
-/// 한 번에 기록의 질의. 경유와 「여기서 갈아탐」까지 같아야 같은 질의다.
+/// 한 번에 기록의 질의. 경유와 「여기서 환승」까지 같아야 같은 질의다.
 final class JourneyQuery {
   JourneyQuery({
     required this.from,

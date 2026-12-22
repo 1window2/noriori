@@ -91,7 +91,7 @@ void main() {
     ];
   }
 
-  /// 구간·승하차·갈아탄 역만 남긴 모양. 손으로 고른 반대 길과 견준다.
+  /// 구간·승하차·환승한 역만 남긴 모양. 손으로 고른 반대 길과 견준다.
   List<Object> shape(List<Ride> list) => [
         for (final ride in list)
           [

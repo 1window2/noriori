@@ -10,7 +10,7 @@ import 'route_figure_layout.dart';
 // - 갈래 = 같은 후보 묶음이 함께 지나는 칸의 사슬. 노드에서 노드까지다.
 // - 접점 = 후보들이 같은 칸을 같은 노선으로 함께 타기 시작하거나 그만두는 역. 역을 스치기만 하면(新幹線 통과 등) 접점이 아니다.
 // - 접점에 닿는 계통이 그날 모두 그 역 묶음에 서야 「노드」(역 캡슐)다. 아니면 이름 없는 합류로만 그리고 조합을 잇지 않는다.
-// - 갈래 안에서 갈아타는 역이 다른 갈래의 갈아탐 역이나 접점과 같으면 거기도 접점이다(한 역은 한 번만 그린다).
+// - 갈래 안에서 갈아타는 역이 다른 갈래의 환승 역이나 접점과 같으면 거기도 접점이다(한 역은 한 번만 그린다).
 // - 경유역은 늘 노드이고 한 띠에 모은다(경유 사이 구간마다 층을 따로 센다).
 // - 양 끝 노드·층이 같고 모두 [bundleMeters] 이하인 갈래는 한 레인에 묶는다(도심 병주).
 // - 고르기는 늘 완성된 후보 하나(또는 선택 없음)다. 갈래를 누르면 그 갈래를 품고 지금 경로와 가장 많이 겹치는 경로로 간다.
@@ -79,7 +79,7 @@ List<RouteStep> routeStepsOf(Network network, Journey journey) {
   return out;
 }
 
-/// 갈래 안의 한 계통 묶음. 묶음 사이 역이 갈래 안 갈아탐(작은 점·이름)이다.
+/// 갈래 안의 한 계통 묶음. 묶음 사이 역이 갈래 안 환승(작은 점·이름)이다.
 final class RouteRun {
   const RouteRun({required this.lineId, required this.routeId, required this.from, required this.to, required this.meters});
 

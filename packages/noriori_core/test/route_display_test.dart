@@ -113,7 +113,7 @@ int _fewest(RouteTree tree) {
 /// 노드 뒤로 지나는 막대 없음, 캡슐·막대 겹침 없음, 줄일 수 있는 교차 없음.
 void _expectDrawn(RouteTree tree, {String? reason}) {
   final all = [for (final band in tree.bands) ...band];
-  // 역은 노드든 갈래 안 갈아탐(작은 고리)이든 한 번만 그린다
+  // 역은 노드든 갈래 안 환승(작은 고리)이든 한 번만 그린다
   final rings = [
     for (final b in tree.branches)
       for (var i = 0; i + 1 < b.steps.length; i++)
@@ -266,7 +266,7 @@ void main() {
       expect(why(apart, ['p2_0', 'p2_1', 'q2_0', 'q2_1']), ComboFailure.gap);
       expect(why(diamond(), ['q2_0', 'q2_1', 'p2_0', 'p2_1']), ComboFailure.gap, reason: '차례가 틀림');
       expect(why(diamond(suspended: {'q2'}), ['p2_0', 'p2_1', 'q2_0', 'q2_1']), ComboFailure.closed);
-      // p2는 m을 지나되 서지 않는다(m 너머 k까지 감). q2는 같은 역의 다른 노드 m2에서 떠난다(걸어 갈아탐)
+      // p2는 m을 지나되 서지 않는다(m 너머 k까지 감). q2는 같은 역의 다른 노드 m2에서 떠난다(걸어 환승)
       final pass = _net([
         _r('p1', 'lp1', ['a', 'm'], [10000]),
         _r('p2', 'lp2', ['a', 'n', 'm', 'k'], [6000, 6000, 6000]),
@@ -654,6 +654,9 @@ void main() {
       // 경계를 「내려서 환승」으로 켜도 이름은 그대로다(v1.1.0-candidate-display.md §9-2)
       final down = legMarks(network, journey, calls, alighted: [true, true], marks: marks);
       expect([for (final m in down) m.serviceId], ['c', 'c', 'c']);
+      // 순위에 쓰는 환승 수는 앉은 채 지나는 이음을 세지 않는다. 「내려서 환승함」의 처음 값은 켜짐이라 화면의 수와 다르다
+      expect(rankingTransfers(network, journey), 0);
+      expect([for (final c in calls) c.defaultAlighted], [true, true]);
       // 넓은 계통 표식이 없으면 둘이 덮어 법적 노선
       final plain = legMarks(network, journey, calls);
       expect([for (final m in plain) m.serviceId], [null, null, null]);

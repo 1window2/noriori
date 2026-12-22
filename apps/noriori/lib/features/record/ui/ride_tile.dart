@@ -14,7 +14,7 @@ import 'session_date.dart' show plannedLabel;
 ///
 /// 첫 줄은 `● 탄 역 → ● 내린 역`이다. 꽉 찬 점은 그 역에서 승하차, 빈 점은 지나감이다. 점 색은 그 끝 노선의 갈래로
 /// JR이면 초록, JR 외이면 파랑이다. 긴 이름은 흐르지 않고 말줄임한다.
-/// 둘째 줄은 `노선 · 거리 · 날짜 · 출처 · 갈아탐 · 상태`다.
+/// 둘째 줄은 `노선 · 거리 · 날짜 · 출처 · 환승 · 상태`다.
 class RideTile extends ConsumerWidget {
   const RideTile({super.key, required this.ride});
 

@@ -286,7 +286,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('노선 경계·갈아탄 역 칩은 한 번에 고르고 다시 누르면 푼다. 내림을 끄면 새로 내린 역이 없다', (tester) async {
+  testWidgets('노선 경계·환승한 역 칩은 한 번에 고르고 다시 누르면 푼다. 내림을 끄면 새로 내린 역이 없다', (tester) async {
     _phone(tester);
     final rig = await _open(tester, _ride(transfers: ['c']));
     await tester.pumpWidget(_app(rig, home: RecordSplitScreen(ride: _ride(transfers: ['c']))));
@@ -300,7 +300,7 @@ void main() {
     await tester.tap(find.widgetWithText(FilterPill, t.split.transfers));
     await _settle(tester, 5);
     expect(find.text(t.split.pieces(n: 3)), findsOneWidget);
-    // 갈아탄 역 다는 원래 내린 역이라 세지 않는다
+    // 환승한 역 다는 원래 내린 역이라 세지 않는다
     expect(find.text(t.split.alightedAdded(n: 1)), findsOneWidget);
     await tester.tap(find.text(t.split.alightAtCuts));
     await _settle(tester, 5);

@@ -68,7 +68,7 @@ final class RideInterpreter implements RecordInterpreter {
     final legs = <LegDerived>[];
     final edges = <EdgeHit>[];
     final nodes = <String, NodeRole>{};
-    // 갈아탄 역도 이 판의 ID로 옮겨 견준다(펼친 경로의 노드는 옮겨 읽은 ID다)
+    // 환승한 역도 이 판의 ID로 옮겨 견준다(펼친 경로의 노드는 옮겨 읽은 ID다)
     final transfers = {for (final node in ride.transferNodes) _id(node)};
     // 탑승 거리는 유효 날짜 범위의 끝 날 km다. 날짜 모름이면 지금 km다 (DESIGN §2.8 C)
     final kmDay = dated == null ? null : DateSpan.parse(hi);

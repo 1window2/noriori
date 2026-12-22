@@ -787,8 +787,8 @@ class _Translations$editRide$en implements Translations$editRide$ko {
 
 	// Translations
 	@override String get saved => 'Saved';
-	@override String get transfers => 'Changed trains here';
-	@override String get transfersHint => 'Pick the stations where you changed';
+	@override String get transfers => 'Transfer stations';
+	@override String get transfersHint => 'Pick the stations where you transferred';
 	@override String get title => 'Edit ride';
 	@override String get missing => 'Ride not found';
 	@override String get date => 'Ride date';
@@ -1113,7 +1113,7 @@ class _Translations$journey$en implements Translations$journey$ko {
 		one: 'Saved round trip · ${n} ride',
 		other: 'Saved round trip · ${n} rides',
 	);
-	@override String get boundaryAlight => 'Changed trains';
+	@override String get boundaryAlight => 'Transferred';
 	@override String get boundaryThrough => 'Through service';
 	@override String get boundaryPassed => 'Passed';
 	@override String get boundaryTransfer => 'Transfer';
@@ -1135,17 +1135,17 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String get routesLoading => 'Finding other routes';
 	@override String routeOf({required Object i, required Object n}) => '${i}/${n}';
 	@override String changes({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
-		one: '${n} change',
-		other: '${n} changes',
+		one: '${n} transfer',
+		other: '${n} transfers',
 	);
-	@override String get changesNone => 'No change';
+	@override String get changesNone => 'No transfers';
 	@override String throughCount({required Object n}) => '${n} through';
 	@override String viaLabel({required Object name}) => 'via ${name}';
 	@override String get via => 'Via';
 	@override String viaN({required Object n}) => 'Via ${n}';
 	@override String get viaAdd => 'Add via station';
 	@override String get viaRemove => 'Remove via station';
-	@override String get viaChange => 'Changed here';
+	@override String get viaChange => 'Transfer here';
 	@override String get viaSame => 'Same as another stop';
 	@override String get viaNone => 'No route via these stations';
 	@override String get boundaryStop => 'Got off';
@@ -2293,8 +2293,8 @@ extension on TranslationsEn {
 			'sources.noto.use' => 'Station name lettering on the map',
 			'sources.noto.terms' => 'SIL OFL 1.1. Full text in Open source licenses',
 			'editRide.saved' => 'Saved',
-			'editRide.transfers' => 'Changed trains here',
-			'editRide.transfersHint' => 'Pick the stations where you changed',
+			'editRide.transfers' => 'Transfer stations',
+			'editRide.transfersHint' => 'Pick the stations where you transferred',
 			'editRide.title' => 'Edit ride',
 			'editRide.missing' => 'Ride not found',
 			'editRide.date' => 'Ride date',
@@ -2466,7 +2466,7 @@ extension on TranslationsEn {
 			'journey.wayBackStop' => ({required Object name}) => 'No return on this route · ${name}: one direction only',
 			'journey.wayBackOther' => 'No return on this route',
 			'journey.savedRoundTrip' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Saved round trip · ${n} ride', other: 'Saved round trip · ${n} rides', ), 
-			'journey.boundaryAlight' => 'Changed trains',
+			'journey.boundaryAlight' => 'Transferred',
 			'journey.boundaryThrough' => 'Through service',
 			'journey.boundaryPassed' => 'Passed',
 			'journey.boundaryTransfer' => 'Transfer',
@@ -2487,15 +2487,15 @@ extension on TranslationsEn {
 			'journey.routesTitle' => 'Routes',
 			'journey.routesLoading' => 'Finding other routes',
 			'journey.routeOf' => ({required Object i, required Object n}) => '${i}/${n}',
-			'journey.changes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} change', other: '${n} changes', ), 
-			'journey.changesNone' => 'No change',
+			'journey.changes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} transfer', other: '${n} transfers', ), 
+			'journey.changesNone' => 'No transfers',
 			'journey.throughCount' => ({required Object n}) => '${n} through',
 			'journey.viaLabel' => ({required Object name}) => 'via ${name}',
 			'journey.via' => 'Via',
 			'journey.viaN' => ({required Object n}) => 'Via ${n}',
 			'journey.viaAdd' => 'Add via station',
 			'journey.viaRemove' => 'Remove via station',
-			'journey.viaChange' => 'Changed here',
+			'journey.viaChange' => 'Transfer here',
 			'journey.viaSame' => 'Same as another stop',
 			'journey.viaNone' => 'No route via these stations',
 			'journey.boundaryStop' => 'Got off',

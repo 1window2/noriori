@@ -365,7 +365,7 @@ class _BarPainter extends CustomPainter {
         ..restore();
     }
     if (gaps.isNotEmpty) canvas.restore();
-    // 갈래 안 갈아탐: 작은 고리
+    // 갈래 안 환승: 작은 고리
     for (final y in bar.cuts) {
       final at = Offset(bar.cutX, y);
       canvas
@@ -384,7 +384,7 @@ class _BarPainter extends CustomPainter {
   bool shouldRepaint(_BarPainter old) => true;
 }
 
-/// 이름표 한 칸: 계통 묶음([run]) 또는 묶음 사이 갈아탐 역([stop]).
+/// 이름표 한 칸: 계통 묶음([run]) 또는 묶음 사이 환승 역([stop]).
 final class FigureLabel {
   const FigureLabel({required this.rect, required this.left, this.run, this.tone = 0, this.stop});
 
@@ -417,7 +417,7 @@ final class FigureGeometry {
   final double height;
   final double capsule;
 
-  /// 이름 한 줄의 높이와 갈아탐 역 칸의 높이.
+  /// 이름 한 줄의 높이와 환승 역 칸의 높이.
   final double lineH;
   final double tickH;
 

@@ -164,7 +164,7 @@ void main() {
     }
   }, skip: skip);
 
-  test('東京→(上野, 갈아탐)→大宮: 東北本線 두 구간, 上野 V 처음 켜짐', () async {
+  test('東京→(上野, 환승)→大宮: 東北本線 두 구간, 上野 V 처음 켜짐', () async {
     final journey = first(find('n_tokyo', 'n_omiya', via: ['n_ueno'], viaChange: [true]));
     expect(routes(journey), ['r_tohoku_main_line', 'r_tohoku_main_line']);
     expect(journey.legs.first.to, 'n_ueno');

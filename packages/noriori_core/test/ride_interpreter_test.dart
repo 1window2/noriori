@@ -88,7 +88,7 @@ void main() {
     expect(interpreter.endStops(ride), (from: false, to: true));
   });
 
-  test('분기점을 갈아탄 역(transfer_nodes)으로 적어도 통과다', () {
+  test('분기점을 환승한 역(transfer_nodes)으로 적어도 통과다', () {
     final ride = _ride([_leg(0, 'l1', 'main', 'h', 'j'), _leg(1, 'l2', 'branch', 'j', 'm')], transfers: ['j']);
     expect(roles(ride)['j'], NodeRole.passed);
   });

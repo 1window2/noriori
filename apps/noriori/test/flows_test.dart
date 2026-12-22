@@ -1215,11 +1215,11 @@ void main() {
       expect(back.legs.map((leg) => (leg.fromNode, leg.toNode)), ride.legs.map((leg) => (leg.fromNode, leg.toNode)));
     });
 
-    testWidgets('원래대로는 구간을 돌리고 고른 갈아탄 역을 다시 보이며, 고친 것이 있으면 닫기 전에 묻는다', skip: _skip != null, (tester) async {
+    testWidgets('원래대로는 구간을 돌리고 고른 환승한 역을 다시 보이며, 고친 것이 있으면 닫기 전에 묻는다', skip: _skip != null, (tester) async {
       _phone(tester);
       final (container, ride) = await saved(tester, rig.line('야마노테선'), a: 1, b: 6);
       await edit(tester, container, ride);
-      // 갈아탄 역 하나를 고른다
+      // 환승한 역 하나를 고른다
       await tester.tap(find.text(t.editRide.transfers));
       await _frames(tester, 30);
       final boxes = find.byType(CheckboxListTile);
@@ -1247,7 +1247,7 @@ void main() {
       await _frames(tester, 10);
       expect(find.text(t.editRide.changed), findsNothing);
       expect(tester.widget<CheckboxListTile>(find.widgetWithText(CheckboxListTile, stopName)).value, isTrue);
-      // 고친 것(갈아탄 역)이 남아 있어 닫기 전에 묻는다. 앱 바의 뒤로 단추도 그대로다
+      // 고친 것(환승한 역)이 남아 있어 닫기 전에 묻는다. 앱 바의 뒤로 단추도 그대로다
       expect(find.byType(BackButton), findsOneWidget);
       await tester.binding.handlePopRoute();
       await _frames(tester, 10);

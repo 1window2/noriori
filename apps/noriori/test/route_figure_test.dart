@@ -22,7 +22,7 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
-// 경로 그림의 흐린 노드: 한 경로를 골라 다른 갈래가 흐려지는 동안과 뒤에도 역 캡슐과 갈아탐 고리 안에 노선 색이 비치지 않는다
+// 경로 그림의 흐린 노드: 한 경로를 골라 다른 갈래가 흐려지는 동안과 뒤에도 역 캡슐과 환승 고리 안에 노선 색이 비치지 않는다
 // (사용자 지적 2026-12-22). 화면을 그려 캡슐 안 화소가 바탕색과 글자색 사이에만 있는지 본다.
 
 const _always = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
@@ -183,7 +183,7 @@ double _off(List<double> c, List<double> a, List<double> b) {
 
 List<double> _rgb(Color c) => [c.r * 255, c.g * 255, c.b * 255];
 
-/// 역 캡슐과 갈래 안 갈아탐 고리마다, 안쪽 화소가 바탕색–글자색 사이에서 가장 많이 벗어난 정도. 노선 색이 비치면 커진다.
+/// 역 캡슐과 갈래 안 환승 고리마다, 안쪽 화소가 바탕색–글자색 사이에서 가장 많이 벗어난 정도. 노선 색이 비치면 커진다.
 Future<Map<String, double>> _bleed(WidgetTester tester) async {
   final tokens = tester.element(find.byType(RouteFigure)).tokens;
   final paper = _rgb(tokens.paper);
@@ -202,7 +202,7 @@ Future<Map<String, double>> _bleed(WidgetTester tester) async {
     });
     shapes[name] = margin.deflateRect(outer);
   }
-  // 갈래 안 갈아탐 고리는 막대와 함께 그린다. 자리는 그림과 같은 배치 값에서 얻는다
+  // 갈래 안 환승 고리는 막대와 함께 그린다. 자리는 그림과 같은 배치 값에서 얻는다
   final figure = tester.widget<RouteFigure>(find.byType(RouteFigure));
   final box = tester.getRect(find.byType(RouteFigure)).shift(-origin);
   final geo = FigureGeometry.build(tester.element(find.byType(RouteFigure)), figure.display, figure.current, box.width);
@@ -297,7 +297,7 @@ Future<List<JourneyDisplay>> _packDisplays(List<(String, String)> trips, {String
 
 void main() {
   for (final brightness in Brightness.values) {
-    testWidgets('흐려지는 동안과 뒤에도 역 캡슐·갈아탐 고리 안에 노선 색이 비치지 않는다 (${brightness.name})', (tester) async {
+    testWidgets('흐려지는 동안과 뒤에도 역 캡슐·환승 고리 안에 노선 색이 비치지 않는다 (${brightness.name})', (tester) async {
       final display = (await tester.runAsync(_display))!;
       // 닿지 않는 노드와 갈래 안 고리가 있는 그림이다
       final b = display.tree.bands.expand((band) => band).where((j) => j.node == 'b').single;

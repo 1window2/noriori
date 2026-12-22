@@ -693,8 +693,8 @@
   },
   "editRide": {
     "saved": "Saved",
-    "transfers": "Changed trains here",
-    "transfersHint": "Pick the stations where you changed",
+    "transfers": "Transfer stations",
+    "transfersHint": "Pick the stations where you transferred",
     "title": "Edit ride",
     "missing": "Ride not found",
     "date": "Ride date",
@@ -942,7 +942,7 @@
       "one": "Saved round trip · $n ride",
       "other": "Saved round trip · $n rides"
     },
-    "boundaryAlight": "Changed trains",
+    "boundaryAlight": "Transferred",
     "boundaryThrough": "Through service",
     "boundaryPassed": "Passed",
     "boundaryTransfer": "Transfer",
@@ -964,17 +964,17 @@
     "routesLoading": "Finding other routes",
     "routeOf": "$i/$n",
     "changes": {
-      "one": "$n change",
-      "other": "$n changes"
+      "one": "$n transfer",
+      "other": "$n transfers"
     },
-    "changesNone": "No change",
+    "changesNone": "No transfers",
     "throughCount": "$n through",
     "viaLabel": "via $name",
     "via": "Via",
     "viaN": "Via $n",
     "viaAdd": "Add via station",
     "viaRemove": "Remove via station",
-    "viaChange": "Changed here",
+    "viaChange": "Transfer here",
     "viaSame": "Same as another stop",
     "viaNone": "No route via these stations",
     "boundaryStop": "Got off",

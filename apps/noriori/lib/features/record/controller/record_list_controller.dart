@@ -64,7 +64,7 @@ List<RideLeg> _legsOf(String key) => [
           },
     ];
 
-/// 고치는 중인 구간 위의 표시 역과 그날 이름. `여기서 갈아탐`을 고른다. 구간이나 탑승일을 바꾸면 다시 구한다.
+/// 고치는 중인 구간 위의 표시 역과 그날 이름. `여기서 환승`을 고른다. 구간이나 탑승일을 바꾸면 다시 구한다.
 final draftStopsProvider = FutureProvider.autoDispose.family<Map<String, String>, DraftStopsKey>((ref, key) async {
   final (dateInput, legsKey) = key;
   final network = ref.watch(networkProvider);

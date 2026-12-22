@@ -457,9 +457,9 @@ class Translations$record$ko {
 	/// ko: '가져옴'
 	String get sourceImported => '가져옴';
 
-	/// ko: '(other) {갈아탐 $n}'
+	/// ko: '(other) {환승 $n회}'
 	String transfers({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
-		other: '갈아탐 ${n}',
+		other: '환승 ${n}회',
 	);
 
 	/// ko: '승하차'
@@ -1664,11 +1664,11 @@ class Translations$editRide$ko {
 	/// ko: '수정됨'
 	String get saved => '수정됨';
 
-	/// ko: '갈아탄 역'
-	String get transfers => '갈아탄 역';
+	/// ko: '환승한 역'
+	String get transfers => '환승한 역';
 
-	/// ko: '지나간 역 중 갈아탄 역 선택'
-	String get transfersHint => '지나간 역 중 갈아탄 역 선택';
+	/// ko: '지나간 역 중 환승한 역 선택'
+	String get transfersHint => '지나간 역 중 환승한 역 선택';
 
 	/// ko: '기록 수정'
 	String get title => '기록 수정';
@@ -1804,8 +1804,8 @@ class Translations$split$ko {
 	/// ko: '노선 경계'
 	String get lineBoundaries => '노선 경계';
 
-	/// ko: '갈아탄 역'
-	String get transfers => '갈아탄 역';
+	/// ko: '환승한 역'
+	String get transfers => '환승한 역';
 
 	/// ko: '(other) {분기점 $n곳 제외}'
 	String hiddenSkipped({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
@@ -2407,8 +2407,8 @@ class Translations$journey$ko {
 	/// ko: '경유역 빼기'
 	String get viaRemove => '경유역 빼기';
 
-	/// ko: '여기서 갈아탐'
-	String get viaChange => '여기서 갈아탐';
+	/// ko: '여기서 환승'
+	String get viaChange => '여기서 환승';
 
 	/// ko: '출발·도착·경유와 같은 역'
 	String get viaSame => '출발·도착·경유와 같은 역';
@@ -3628,7 +3628,7 @@ extension on Translations {
 			'record.passedAt' => ({required Object name}) => '${name} 통과',
 			'record.sourceNoritsubushi' => '노리츠부시',
 			'record.sourceImported' => '가져옴',
-			'record.transfers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '갈아탐 ${n}', ), 
+			'record.transfers' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '환승 ${n}회', ), 
 			'record.roleAlighted' => '승하차',
 			'record.rolePassed' => '통과',
 			'record.connectedRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '이어 탄 기록 ${n}건', ), 
@@ -4063,8 +4063,8 @@ extension on Translations {
 			'sources.noto.use' => '지도의 역 이름 글자',
 			'sources.noto.terms' => 'SIL OFL 1.1. 전문은 오픈소스 라이선스 화면',
 			'editRide.saved' => '수정됨',
-			'editRide.transfers' => '갈아탄 역',
-			'editRide.transfersHint' => '지나간 역 중 갈아탄 역 선택',
+			'editRide.transfers' => '환승한 역',
+			'editRide.transfersHint' => '지나간 역 중 환승한 역 선택',
 			'editRide.title' => '기록 수정',
 			'editRide.missing' => '기록 없음',
 			'editRide.date' => '탑승일',
@@ -4106,7 +4106,7 @@ extension on Translations {
 			'split.alightedAdded' => ({required Object n}) => '내린 역 +${n}',
 			'split.copied' => '메모·열차 등 나머지 항목은 모든 조각에 복사됨',
 			'split.lineBoundaries' => '노선 경계',
-			'split.transfers' => '갈아탄 역',
+			'split.transfers' => '환승한 역',
 			'split.hiddenSkipped' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '분기점 ${n}곳 제외', ), 
 			'split.alightAtCuts' => '나눈 역에서 내림',
 			'split.apply' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '${n}개로 나누기', ), 
@@ -4265,7 +4265,7 @@ extension on Translations {
 			'journey.viaN' => ({required Object n}) => '경유 ${n}',
 			'journey.viaAdd' => '경유역 추가',
 			'journey.viaRemove' => '경유역 빼기',
-			'journey.viaChange' => '여기서 갈아탐',
+			'journey.viaChange' => '여기서 환승',
 			'journey.viaSame' => '출발·도착·경유와 같은 역',
 			'journey.viaNone' => '경유역을 지나는 경로 없음',
 			'journey.boundaryStop' => '내림',

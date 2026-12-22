@@ -149,7 +149,7 @@ double _top(Finder finder) => finder.evaluate().isEmpty ? double.infinity : (fin
 void main() {
   group('안 B 두 줄', () {
     for (final locale in AppLocale.values) {
-      testWidgets('●/○ 점, 둘째 줄의 거리·날짜·출처·갈아탐·역할, 휴지통 (${locale.languageCode})', (tester) async {
+      testWidgets('●/○ 점, 둘째 줄의 거리·날짜·출처·환승·역할, 휴지통 (${locale.languageCode})', (tester) async {
         final handle = tester.ensureSemantics();
         final t = locale.buildSync().record;
         var deleted = 0;
@@ -172,7 +172,7 @@ void main() {
           find.bySemanticsLabel(RegExp('^${RegExp.escape('${t.boarded(name: '신주쿠')}, ${t.passedAt(name: '하라주쿠')}, 야마노테선 · ')}')),
           findsOneWidget,
         );
-        // 둘째 줄: 노선 · 거리 · 날짜 · 출처 · 갈아탐 · 역할. 거리는 오른쪽 끝이 아니라 노선 바로 뒤다
+        // 둘째 줄: 노선 · 거리 · 날짜 · 출처 · 환승 · 역할. 거리는 오른쪽 끝이 아니라 노선 바로 뒤다
         final meta = find.textContaining('야마노테선 · ${t.km(km: '366.0')} · ');
         expect(meta, findsOneWidget);
         final metaText = tester.widget<Text>(meta).textSpan!.toPlainText();

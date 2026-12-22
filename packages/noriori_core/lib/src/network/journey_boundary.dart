@@ -40,7 +40,7 @@ final class BoundaryCall {
 
   final BoundaryKind kind;
 
-  /// V 경계의 경유에서 「여기서 갈아탐」을 켰다. V 스위치의 처음 값이다.
+  /// V 경계의 경유에서 「여기서 환승」을 켰다. V 스위치의 처음 값이다.
   final bool viaChange;
 
   /// 이관 이음매로 이어 달린 경계면 그 정보([Journey.seams]). 판정(`kind`)은 그대로 두고 기본값과 글만 바꾼다 (v1.1.0 그날 설계 §3).
@@ -59,7 +59,7 @@ final class BoundaryCall {
       };
 
   /// 처음 값. 자동 고정(P·W·X)이 먼저다: 통과 고정만 꺼짐이고 환승 고정은 켜짐이다.
-  /// 스위치가 뜨는 경계는 이관 이음매면 꺼짐(이후 직통, 사용자 결정 2026-12-21), V면 그 경유의 「여기서 갈아탐」(처음 꺼짐,
+  /// 스위치가 뜨는 경계는 이관 이음매면 꺼짐(이후 직통, 사용자 결정 2026-12-21), V면 그 경유의 「여기서 환승」(처음 꺼짐,
   /// 사용자 결정 2026-12-21), 그 밖은 켜짐이다 (v1.1.0 설계 §12.1, 경로 후보 설계 §2.3).
   bool get defaultAlighted {
     if (!toggle) return kind != BoundaryKind.passed;

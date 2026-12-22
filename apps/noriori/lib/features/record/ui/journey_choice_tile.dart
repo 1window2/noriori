@@ -357,7 +357,7 @@ class JourneyChoiceTile extends StatelessWidget {
     final delta = second ? kmDeltaText(choice.meters - base.meters) : null;
     final note = [
       t.linesCount(n: choice.segments.length),
-      if (choice.alights == 0) t.changesNone else t.changes(n: choice.alights),
+      if (choice.shownTransfers == 0) t.changesNone else t.changes(n: choice.shownTransfers),
       if (choice.throughs > 0) t.throughCount(n: choice.throughs),
     ].join(' · ');
     final shape = choiceStrip(context, choice, emphasis: second);

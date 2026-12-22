@@ -142,7 +142,7 @@ void main() {
     expect(of([ride('a', [...legs, leg('lz', 'rz', 'y', 'z')])]), isEmpty);
   });
 
-  test('저장된 「내려서 환승함」: 기록 안은 갈아탄 역, 하위 사이는 어느 한쪽이라도 내렸으면 내린 것', () {
+  test('저장된 「내려서 환승함」: 기록 안은 환승한 역, 하위 사이는 어느 한쪽이라도 내렸으면 내린 것', () {
     final legs = [leg('lt', 'rt', 'o', 't'), leg('lk', 'rk', 't', 'y')];
     expect(storedAlights([ride('a', legs)]), [false]);
     expect(storedAlights([ride('a', legs, transfers: ['t'])]), [true]);
