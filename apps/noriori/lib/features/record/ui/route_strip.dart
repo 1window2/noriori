@@ -72,6 +72,7 @@ class _StripPainter extends CustomPainter {
       starts.add(x);
       final piece = pieces[i];
       canvas.drawRect(Rect.fromLTWH(x, 0, widths[i] + (i + 1 < n && cutAt(i) == StripCut.through ? 0.5 : 0), height),
+          // 35%는 까닭이 기록에 없다
           Paint()..color = piece.strong ? piece.color : piece.color.withValues(alpha: 0.35));
       x += widths[i];
       if (i + 1 < n && cutAt(i) != StripCut.through) x += gap;

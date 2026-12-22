@@ -27,7 +27,8 @@ final class ChainUnit {
   final Widget child;
 }
 
-/// 줄 예산. 넘으면 1번 대비 → 압축 차례로 줄여 본다.
+/// 줄 예산. 넘으면 1번 대비 → 압축 차례로 줄여 본다. 폭·글자 크기·언어마다 잰 줄 수 표가 바탕이다
+/// (v1.1.0-candidate-list.md §2.2).
 const chainBudget = 4;
 
 /// 압축은 이만큼 줄을 아낄 때만 쓴다(역 이름이 길이를 정하는 도심 경로에서 노선 이름만 잃는 것을 막음).
@@ -385,6 +386,7 @@ class JourneyChoiceTile extends StatelessWidget {
               onTap: onTap,
               child: Container(
                 decoration: BoxDecoration(
+                  // 6%는 까닭이 기록에 없다
                   color: selected ? tokens.lineRidden.withValues(alpha: 0.06) : null,
                   border: highlighted ? Border(left: BorderSide(color: accent, width: 3)) : null,
                 ),

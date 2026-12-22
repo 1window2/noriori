@@ -56,7 +56,7 @@ python3 -I tools/status.py
 | 파일 | 단계 | 내용 |
 |---|---|---|
 | `edge_dates.json`, `stop_dates.json`, `stop_suspended.json`, `stop_direction.json`, `one_way.json`, `seasons.json` | 컴파일 | 구간 시작일, 역 기간, 끝 없는 정차 중단, 한 방향 정차·운행, 계절 운행 |
-| `hub_join.json`, `hub_not.json`, `hub_split.json` | 컴파일 | 환승 쌍과 같은 역 묶음의 손 판정 |
+| `hub_official.json`, `hub_join.json`, `hub_not.json`, `hub_split.json` | 컴파일 | 사업자 공식 환승 안내가 있는 쌍, 환승 쌍과 같은 역 묶음의 손 판정 |
 | `junction_side.json`, `extend.json`, `tram_systems.json`, `parallel_runs.json`, `bus_through.json` | 컴파일 | 분기 방향, 끝 이어짐 방면, 노면전차 계통표, 병주 판정, 버스 구간 |
 | `km_confirmed.json`, `km_era.json`, `km_era_hand.json`, `km_era_period.json` | 컴파일 | 확정 km(「?」를 뗌), 노선별 시대 km(생성 표·손 행), 기간 km |
 | `kana_fix.json`, `archive_lines.json`, `archive_node.json`, `service_aliases.json`, `noritsubushi_map.json` | 컴파일 | 읽기 고침(계통 읽기는 컴파일이 끝 노드 읽기를 이어 만들고, 이름 토막이나 읽기가 그와 다른 계통만 route 행으로 둠), 열람 전용 노선, 열람 전용 역과 기존 노드 잇기, 운행 계통 별칭, 노리츠부시 대응표 |

@@ -602,9 +602,9 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 
 **판 릴리스 절차** (로컬. 앱 릴리스는 태그를 올리면 `Release`가 IPA·정식 서명 APK·데이터 팩·매니페스트 서명·소스를 올립니다)
 1. 내용이 바뀌면 `data/overrides/as_of.json`의 `edition`을 올립니다 (§4.5). 태그 때 `Release`가 직전 태그와 비교해 다시 확인합니다.
-2. `bash tools/all.sh`를 `data/imports`가 있는 상태로 돌립니다. 원천 스냅샷이 `data/sources.lock`과 다르면 생성 앞에서 멈춥니다. 컴파일 검사 오류, `verify.py`, `check_geometry.py`, `check_ids.py`(ID 잠금, §4.2), `appsim.py` 시나리오 FAIL, `invariants.py` 위반 중 하나라도 있으면 멈춥니다. 마지막에 `tools/audit_db.py`(설계 규칙), `tools/audit_ext.py`(원자료 대조, `data/imports`가 있을 때), `tools/dev/regression/run.py`(전수 대조 지적 회귀 대조)가 돌고 지금은 단계별 건수만 보입니다. `NORIORI_AUDIT_STRICT=1`이면 오류(err) 항목, 건수 기준선보다 늘어난 항목, 남은 회귀 사례가 있을 때 멈춥니다.
+2. `bash tools/all.sh`를 `data/imports`가 있는 상태로 돌립니다. 원천 스냅샷과 `data/sources.lock`의 대조는 생성을 돌릴 때(`NORIORI_SEED_FORCE=1`)만 합니다. 컴파일 검사 오류, `verify.py`, `check_geometry.py`, `check_ids.py`(ID 잠금, §4.2), `appsim.py` 시나리오 FAIL, `invariants.py` 위반 중 하나라도 있으면 멈춥니다. 마지막에 `tools/audit_db.py`(설계 규칙), `tools/audit_ext.py`(원자료 대조, `data/imports`가 있을 때), `tools/dev/regression/run.py`(전수 대조 지적 회귀 대조)가 돌고 지금은 단계별 건수만 보입니다. `NORIORI_AUDIT_STRICT=1`이면 오류(err) 항목, 건수 기준선보다 늘어난 항목, 남은 회귀 사례가 있을 때 멈춥니다.
 3. 판 사이 재해석 시험(`packages/noriori_store/test/cross_edition_test.dart`, 로컬 CI의 store 시험, §7 재해석 행). 쿼리 계획 검사는 기록 DB 색인만 있고(`cold_start_test.dart`) 팩 쿼리는 미구현.
-4. `bash tools/sync_pack.sh`. `check_edition.py`가 앱 자산의 이전 manifest와 비교해, 내용이 바뀌었는데 판이 같으면 멈춥니다. 이전 팩이 없는 깨끗한 체크아웃(CI)에서는 비교할 대상이 없어 검사하지 않습니다.
+4. `bash tools/sync_pack.sh`. `check_edition.py`가 앱 자산의 이전 manifest와 비교해, 내용이 바뀌었는데 판이 같으면 멈춥니다. 이전 팩이 없는 깨끗한 체크아웃(CI)에서는 비교할 대상이 없어 검사하지 않습니다. 자료만 고친 판도 바뀐 화면을 앞 판의 화면과 대조하고, 의도한 변화만 남았을 때 냅니다(2026-12-21, 검사 없음).
 5. 병합 뒤 `gh release create v1.0.0 --target main --notes-file <파일>`로 릴리스와 태그를 함께 만들고(태그만 올려도 됨: `v0.*`은 시험판, 그 밖은 정식으로 만들어짐) 서명 전에 `git fetch --tags`를 합니다. 시험판은 `altstore.json`을 만들지 않으므로 나중에 정식으로 바꾸면 워크플로를 다시 돌리고 다시 서명합니다. 태그를 올리면 `Release`가 IPA, 정식 서명 APK, 데이터 팩(`noriori-pack-<판>.zip`, `manifest.json`, `manifest.json.sig`)을 빌드 증명(attestation)과 함께 릴리스에 올립니다(§4.5). Environment `release`의 서명 비밀값이 비어 그 실행이 서명을 건너뛰었거나 CI를 쓸 수 없을 때만, 그 태그를 체크아웃해 `tools/all.sh`를 돌린 이 기기에서 `NORIORI_MANIFEST_KEY=<개인 키 경로> bash tools/release_pack.sh <태그> --upload`로 매니페스트에 서명해 올리고, 정식 APK는 `--into-app`으로 릴리스 팩과 서명을 앱 자산에 넣은 뒤 로컬에서 만듭니다(수동·오프라인 대안).
 
 ### 4.5 배포
@@ -740,7 +740,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 | 3 | 판 사이 재해석 시험 | 있음(12회차): `packages/noriori_store/test/cross_edition_test.dart` (§7 재해석 행) | 전 노선 × 여러 날짜의 합성 기록을 실제 팩 2개(옛 판·새 판)에서 펼쳐 뜻이 같은지 견주는 Dart 시험. 판 릴리스 절차(§4.4)에서 돎 |
 | 4 | manifest 최소 앱 빌드 | 있음(10회차): `manifest.json`·`pack_meta`의 `min_app_build`, 앱은 자기 빌드보다 큰 값의 팩을 고르지 않고 자산 팩으로 돌아감(§3.6, §4.3). 매니페스트 안이라 서명 대상 | 내려받기(P1)에서 받지 않고 앱 갱신 안내(`StartNeedsAppUpdate` 경로) |
 
-함께 볼 것: `user.sqlite` 이관 단계(`schemaSteps`)는 1 → 2(외래 키, 2026-12-04) 한 번 쓰였고, 스키마 1의 표 정의를 시험(`user_schema_test.dart`)에 못 박아 「옛 스키마 파일로 올리기」의 기준으로 씁니다. 동결 판의 스키마도 같은 꼴로 남깁니다. 동결 절차(시드 동결 5단계)는 §4.2입니다.
+함께 볼 것: `user.sqlite` 이관 단계(`schemaSteps`)는 §3.8의 단계대로 쓰이고 있고, 스키마 1의 표 정의를 시험(`user_schema_test.dart`)에 못 박아 「옛 스키마 파일로 올리기」의 기준으로 씁니다. 동결 판의 스키마도 같은 꼴로 남깁니다. 동결 절차(시드 동결 5단계)는 §4.2입니다.
 
 ## 8. 구현 순서
 

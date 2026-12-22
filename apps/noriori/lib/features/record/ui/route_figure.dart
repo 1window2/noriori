@@ -25,10 +25,10 @@ import 'line_mark.dart';
 // - 갈래 둘레(레인 폭 전체)를 넉넉히 누를 수 있다.
 // - 가로 미니 그림: 같은 배치를 눕힌 띠. 시트 머리·상세 경로 줄 아래의 입구다.
 
-/// 좁은 화면에서 레인이 줄 수 있는 폭(글자 배율 1). 이보다 좁아지면 그림을 옆으로 넘긴다.
+/// 좁은 화면에서 레인이 줄 수 있는 폭(글자 배율 1). 이보다 좁아지면 그림을 옆으로 넘긴다. 수의 까닭은 기록에 없다.
 const figureLaneFloor = 56.0;
 
-/// 흐린 갈래의 불투명도와 전환 시간 (v1.1.0-candidate-display.md §3).
+/// 흐린 갈래의 불투명도와 전환 시간 (v1.1.0-candidate-display.md §3). 수의 까닭은 기록에 없다.
 const figureDim = 0.26;
 
 /// 흐린 노드의 테두리·글자가 글자색에 가까운 정도(0이면 바탕색).
@@ -445,6 +445,7 @@ final class FigureGeometry {
     var width = math.max(maxWidth, floor);
     var laneW = width / lanes;
     double xOf(double lane) => lane * laneW + 18;
+    // 한 묶음 안의 막대 간격은 9 dp다. 수의 까닭은 기록에 없다
     double barX(RouteBranch b, double lane) => xOf(lane) + b.bundleIndex * 9;
     final last = <int, int>{};
     for (final b in tree.branches) {

@@ -153,7 +153,7 @@ def date_key(d):
 # ---- 선로 방식 묶음 (compile·감사가 함께 읽는다, DESIGN §2.9). 철도·지하철·노면전차는 같은 바퀴·레일 방식이라 궤간이 같으면 이어질 수 있다
 SYSCLS={'rail':'rail','subway':'rail','tram':'rail','third_rail':'third_rail','agt':'agt','monorail':'monorail','maglev':'maglev','linear':'linear','cable':'cable','rubber_guided':'rubber_guided','guideway_bus':'guideway_bus','trolley':'trolley','bus':'bus'}
 def turn_limit(type_a,type_b):
-    """이어짐으로 보는 가장 작은 선형 각(도). 노면전차끼리는 길모퉁이에서 꺾여 이어지므로 되돌아가는 각만 뺀다 (compile sharp_c·gen_wiki sharp가 이 함수를 부른다)"""
+    """이어짐으로 보는 가장 작은 선형 각(도). 노면전차끼리는 길모퉁이에서 꺾여 이어지므로 되돌아가는 각만 뺀다. 75와 30의 측정 근거는 기록에 없다 (compile sharp_c·gen_wiki sharp가 이 함수를 부른다)"""
     return 30 if type_a==type_b=='tram' else 75
 
 # ---- 이름. 글자만 다른 같은 이름(이체자)과 역 꼬리

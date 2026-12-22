@@ -275,7 +275,7 @@ Iterable<({String lineId, String name})> seenLines(List<LegMark> marks, List<({S
 double figureNameLanes(String name) =>
     (28 + name.runes.fold(0.0, (sum, rune) => sum + (rune >= 0x1100 ? 14.2 : 8.2))) / figureLaneWidth;
 
-/// 그림 칸의 레인 폭(글자 배율 1).
+/// 그림 칸의 레인 폭(글자 배율 1). 390 dp 폭 폰에서 후보 5개 그림(레인 5개)이 옆으로 넘기지 않고 들어가는 폭이다.
 const figureLaneWidth = 70.0;
 
 ChoiceView _viewOf(

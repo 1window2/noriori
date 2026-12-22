@@ -187,7 +187,7 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
       _seen = pick.reveal;
       _wantReveal = true;
     }
-    // 알림은 6초 뒤 저절로 사라진다
+    // 알림은 6초 뒤 저절로 사라진다(수의 까닭은 기록에 없다)
     if (!identical(pick.notice, _timed)) {
       _timed = pick.notice;
       _timer?.cancel();
@@ -337,6 +337,7 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
           ),
           Divider(height: 1, color: tokens.hairline),
           ConstrainedBox(
+            // 390×844 화면에서 그림 아래에 타일 2~3개가 보이는 높이다
             constraints: BoxConstraints(maxHeight: height * 0.42),
             child: SingleChildScrollView(
               key: const ValueKey('choice-figure-scroll'),

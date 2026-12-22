@@ -66,6 +66,7 @@ class JourneyCard extends StatelessWidget {
         painter: _PiecePainter(
           piece,
           fill: tokens.paper,
+          // 12%와 45%는 까닭이 기록에 없다
           tint: highlight ? tokens.lineRidden.withValues(alpha: .12) : null,
           // 조각이 이어지는 자리에서 테두리가 겹친다. 반투명이면 그 자리만 진해지므로 섞은 불투명 색을 쓴다
           edge: Color.alphaBlend(tokens.textMuted.withValues(alpha: .45), tokens.paper),
