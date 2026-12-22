@@ -108,8 +108,12 @@ class OtherRoutesChip extends StatelessWidget {
               children: [
                 Icon(Icons.call_split, size: size, color: accent),
                 Flexible(
-                  child: Text(context.t.journey.otherRoutes(n: count),
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(color: accent)),
+                  // 좁은 폭에서 낱말 가운데(「다른 경/로 1」)로 접지 않고 한 줄에 들도록 줄인다
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(context.t.journey.otherRoutes(n: count),
+                        maxLines: 1, softWrap: false, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: accent)),
+                  ),
                 ),
                 Icon(Icons.chevron_right, size: size, color: tokens.textMuted),
               ],
