@@ -102,7 +102,7 @@ M=[
  ('통과 고정은 같은 노드만',CORE+'network/journey_boundary.dart',"  if (x == y) {\n    final (:arrive, :depart)","  if (true) {\n    final (:arrive, :depart)"),
  ('경계 기본값은 켜짐',CORE+'network/journey_boundary.dart',"    if (kind == BoundaryKind.via) return viaChange;\n    return true;\n","    if (kind == BoundaryKind.via) return viaChange;\n    return !through;\n"),
  ('경유 경계 처음 값은 여기서 환승',CORE+'network/journey_boundary.dart',"    if (kind == BoundaryKind.via) return viaChange;\n","    if (kind == BoundaryKind.via) return true;\n"),
- ('같은 계통 다시 타기는 경유 노드에서만',CORE+'network/journey_finder.dart',"        via[layer].contains(step.node) &&\n",""),
+ ('같은 계통 다시 타기는 경유 노드에서만',CORE+'network/journey_finder.dart',"viaChange[layer] && via[layer].contains(place.node) && rules.arrives","viaChange[layer] && rules.arrives"),
  ('갈아타지 않는 경유는 지나며 층을 올림',CORE+'network/journey_finder.dart',"(changing || !viaChange[layer])","(changing)"),
  ('경유역 되짚기는 환승 무게',CORE+'network/journey_finder.dart',"        turn\n            ? (","        false\n            ? ("),
  ('계통 가운데 되짚기는 막 지난 경유역에서만',CORE+'network/journey_finder.dart',"      if (turn && !passed) continue;\n","      if (turn) continue;\n"),
@@ -129,7 +129,7 @@ M=[
  ('길찾기는 그날 주인 노선만',CORE+'network/journey_finder.dart',"      final state = network.edgeOwned(route, hop.edge, day);\n      final suspended","      final state = network.edgeUsable(route, hop.edge, day);\n      final suspended"),
  ('이음매는 앞날 사슬로 소급하지 않음',CORE+'network/journey_finder.dart',"          if (!handed(h1.edge) || !handed(h2.edge)) continue;\n",""),
  ('막 탄 자리에서 다시 갈아타지 않음',CORE+'network/journey_finder.dart',"    if (step.fresh) continue;\n",""),
- ('쉬는 노드에서 갈아타지 않음',CORE+'network/journey_finder.dart',"x != y ? stands(a, x) && stands(b, y) : !idle(a, x) && !idle(b, x);","true;"),
+ ('쉬는 노드에서 갈아타지 않음',CORE+'network/journey_finder.dart',"!identical(a.place, b.place) ? stands(a) && stands(b) : !idle(a) && !idle(b);","true;"),
  ('날짜 모름 ①½은 함께 선 마지막 날',CORE+'network/journey_finder.dart',"    if (half != null) return half.journey;\n",""),
  ('화면 노선은 구간 한정 소속',CORE+'network/ride_interpreter.dart',"shownLineId: shown == leg.lineId ? null : LineId(shown),","shownLineId: null,"),
  ('요약 이름 날은 목록과 같음',CORE+'records/journey_pair.dart',"final day = derived.effectiveHi ?? (journey.dated ? journey.day?.hi : null);","final day = journey.dated ? journey.day?.hi : null;"),
@@ -196,7 +196,7 @@ M=[
  ('전체 수정 짝: 닿지 않으면 짝이 아님',CORE+'records/journey_edit.dart',"    if (shared == 0 && !{a.from, a.to}.any({b.from, b.to}.contains)) return null;\n",""),
  ('전체 수정 짝: 절반이 안 겹치면 메모 확인',CORE+'records/journey_edit.dart',"scores[o][k]! - 1 < journeyMoveRatio","scores[o][k]! < journeyMoveRatio"),
  ('채움: 사슬 밖 살아 있는 구성원이 있으면 끼우지 않음',CORE+'records/journey_fill.dart',"((fixedLive[journey] ?? 0) > 0 ||","(false ||"),
- ('되살린 경로: 이관 이음매',CORE+'network/stored_journey.dart',"        if (s.routeId == c.routeId && s.edge == edges[b + 1].first) {","        if (false) {"),
+ ('되살린 경로: 이관 이음매',CORE+'network/stored_journey.dart',"        if (s.to.routeId == c.routeId && s.edge == edges[b + 1].first) {","        if (false) {"),
  ('되살린 경로: 같은 계통 이음은 경유 쪼갬',CORE+'network/stored_journey.dart',"    if (a.routeId == c.routeId && a.to == c.from && a.direction == c.direction) {","    if (false) {"),
 ]
 # 규칙을 깨뜨린 코드는 끝나지 않을 수 있다(동기 코드가 맴돌면 시험 러너의 제한 시간도 끊지 못한다). 꾸러미마다 제한 시간을 두고, 넘으면 그 프로세스 묶음을

@@ -35,8 +35,8 @@ Journey storedJourney(Network network, List<RideLeg> legs, {String? date, bool s
     final c = out[b + 1];
     SeamInfo? seam;
     if (graph != null && a.to == c.from && edges[b + 1].isNotEmpty) {
-      for (final s in graph.seams['${a.to}\u0000${a.routeId}'] ?? const <_Seam>[]) {
-        if (s.routeId == c.routeId && s.edge == edges[b + 1].first) {
+      for (final s in graph.seatAt(a.to, a.routeId)?.seams ?? const <_Seam>[]) {
+        if (s.to.routeId == c.routeId && s.edge == edges[b + 1].first) {
           seam = s.info;
           break;
         }
