@@ -15,7 +15,7 @@ typedef JourneyMemberEnds = ({int? seq, int createdAt, String? from, String? to,
 enum JourneyShapeKind {
   ok,
 
-  /// 이웃한 두 하위가 같은 역(역 묶음)에서 이어지지 않는다(가운데 기록을 지움 등).
+  /// 이웃한 두 하위가 같은 역(역 묶음)에서도, 걸어서 갈아타는 두 역에서도 이어지지 않는다(가운데 기록을 지움 등).
   gap,
 
   /// 같은 차례(seq)에 서로 이어지지 않는 하위가 둘 이상이다(두 기기의 재구성이 한 묶음에 모임 등).
@@ -57,13 +57,15 @@ final class JourneyShape {
 
 /// 묶음 차례(seq, 만든 시각, ID)로 세운 하위 [ordered]의 모양. 여럿이 깨졌으면 겹침 → 끊김 → 짝 어긋남 차례로 가장 앞의 것이다.
 ///
-/// [groupOf]는 역 묶음이다. 걸어서 갈아탄 경계(같은 역 묶음의 다른 노드)와 고리 여정(출발 = 도착)은 그대로 이어진 것이다.
+/// [groupOf]는 역 묶음, [walks]는 역 묶음이 다른 두 역을 걸어서 갈아탈 수 있는가다([stationWalkOf]). 걸어서 갈아탄 경계(같은 역 묶음의
+/// 다른 노드, 三ノ宮→三宮)와 고리 여정(출발 = 도착)은 그대로 이어진 것이다. 걷는 경계는 차례가 다른 두 하위 사이에만 있다: 같은 차례의
+/// 조각은 나누기가 만들어 늘 같은 역에서 맞닿으므로, 걸어갈 수 있어도 겹침이다.
 /// 역을 모르는 하위(판에서 옮겨진 ID 등)의 경계는 판정하지 않는다. 결정적이라 기기마다 같은 답이다.
 ///
 /// 끊긴 자리 가운데 사용자가 비운 자리는 저장된 값으로 가른다: 두 하위 사이의 차례가 빠졌거나(가운데 기록 삭제), 같은 차례의 두
 /// 하위가 한 기록을 나눈 조각이다(만든 시각이 [cutKinMs] 안에서 서로 다름, `pieceTimes`). 차례가 바로 이어지는데 역이 다르면 병합이
 /// 어긋나게 한 것이다. [strict]면 같은 차례의 조각도 이어지지 않으면 겹침으로 본다(휴지통에서 되살릴 때 묶음에 넣을지 가림).
-JourneyShape journeyShape(List<JourneyMemberEnds> ordered, String Function(String node) groupOf, {bool strict = false}) {
+JourneyShape journeyShape(List<JourneyMemberEnds> ordered, String Function(String node) groupOf, {StationWalk? walks, bool strict = false}) {
   JourneyShape? gap;
   JourneyShape? emptied;
   JourneyShape? mismatch;
@@ -73,12 +75,12 @@ JourneyShape journeyShape(List<JourneyMemberEnds> ordered, String Function(Strin
     final x = a.to;
     final y = c.from;
     if (x == null || y == null) continue;
-    final joined = groupOf(x) == groupOf(y);
+    final split = (a.seq ?? 0) == (c.seq ?? 0);
+    final joined = groupOf(x) == groupOf(y) || (!split && (walks?.call(x, y) ?? false));
     if (!joined) {
-      final sameSeq = (a.seq ?? 0) == (c.seq ?? 0);
-      if (_emptied(a.seq, a.createdAt, c.seq, c.createdAt) && !(strict && sameSeq)) {
+      if (_emptied(a.seq, a.createdAt, c.seq, c.createdAt) && !(strict && split)) {
         emptied ??= JourneyShape.emptied(b);
-      } else if (sameSeq) {
+      } else if (split) {
         return JourneyShape(JourneyShapeKind.overlap, b);
       } else {
         gap ??= JourneyShape(JourneyShapeKind.gap, b);
@@ -99,12 +101,16 @@ bool _emptied(int? seqA, int createdA, int? seqB, int createdB) {
   return skipped > 1 || (skipped == 0 && apart > 0 && apart <= cutKinMs);
 }
 
-/// 이웃한 두 하위 [a]·[b] 사이가 사용자가 비운 자리인가. 그 두 끝은 갈아탄 경계가 아니라 서로 다른 값을 가질 수 있다.
-bool emptiedBetween(Ride a, Ride b, String Function(String node) groupOf) =>
-    a.legs.isNotEmpty &&
-    b.legs.isNotEmpty &&
-    groupOf(a.legs.last.toNode.value) != groupOf(b.legs.first.fromNode.value) &&
-    _emptied(a.journeySeq, a.createdAt, b.journeySeq, b.createdAt);
+/// 이웃한 두 하위 [a]·[b] 사이가 사용자가 비운 자리인가. 그 두 끝은 갈아탄 경계가 아니라 서로 다른 값을 가질 수 있다. [walks]로 걸어서
+/// 갈아타는 두 역은 이어진 경계다([journeyShape]와 같은 판정).
+bool emptiedBetween(Ride a, Ride b, String Function(String node) groupOf, {StationWalk? walks}) {
+  if (a.legs.isEmpty || b.legs.isEmpty) return false;
+  final x = a.legs.last.toNode.value;
+  final y = b.legs.first.fromNode.value;
+  final split = (a.journeySeq ?? 0) == (b.journeySeq ?? 0);
+  if (groupOf(x) == groupOf(y) || (!split && (walks?.call(x, y) ?? false))) return false;
+  return _emptied(a.journeySeq, a.createdAt, b.journeySeq, b.createdAt);
+}
 
 /// 묶음 차례: `journey_seq`, 만든 시각, ID. 목록의 묶음 안 차례와 같다.
 int compareJourneyMembers(Ride a, Ride b) {
@@ -120,8 +126,16 @@ String Function(String node) stationGroupOf(Network network) => (node) {
       return network.data.nodeGroups[id] ?? id;
     };
 
+/// 두 역(저장된 노드 ID)을 걸어서 갈아탈 수 있는가.
+typedef StationWalk = bool Function(String x, String y);
+
+/// 저장된 기록의 걸어서 갈아탄 두 역. 날짜는 보지 않는다: 길을 고를 때 그날 있는 쌍만 썼고, 그 뒤 판에서 쌍의 기간이 고쳐져도 이미 남긴
+/// 기록이 「확인 필요」가 되지 않는다.
+StationWalk stationWalkOf(Network network) =>
+    (x, y) => network.walkable(network.resolveId(x).id, network.resolveId(y).id, null);
+
 /// 저장된 하위(묶음 차례로 세운 기록)의 묶음 모양.
-JourneyShape rideJourneyShape(List<Ride> ordered, String Function(String node) groupOf, {bool strict = false}) => journeyShape([
+JourneyShape rideJourneyShape(List<Ride> ordered, String Function(String node) groupOf, {StationWalk? walks, bool strict = false}) => journeyShape([
       for (final ride in ordered)
         (
           seq: ride.journeySeq,
@@ -131,4 +145,4 @@ JourneyShape rideJourneyShape(List<Ride> ordered, String Function(String node) g
           fromAlighted: ride.fromAlighted,
           toAlighted: ride.toAlighted,
         ),
-    ], groupOf, strict: strict);
+    ], groupOf, walks: walks, strict: strict);

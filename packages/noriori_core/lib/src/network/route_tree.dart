@@ -11,6 +11,7 @@ import 'route_figure_layout.dart';
 // - 접점 = 후보들이 같은 칸을 같은 노선으로 함께 타기 시작하거나 그만두는 역. 역을 스치기만 하면(新幹線 통과 등) 접점이 아니다.
 // - 접점에 닿는 계통이 그날 모두 그 역 묶음에 서야 「노드」(역 캡슐)다. 아니면 이름 없는 합류로만 그리고 조합을 잇지 않는다.
 // - 갈래 안에서 갈아타는 역이 다른 갈래의 환승 역이나 접점과 같으면 거기도 접점이다(한 역은 한 번만 그린다).
+// - 걸어서 갈아타는 두 역(역 묶음이 다름, 三ノ宮→三宮)은 한 자리다. 접점 하나·고리 하나로 그리고 이름을 둘 다 적는다([RouteTree.passesAt]).
 // - 경유역은 늘 노드이고 한 띠에 모은다(경유 사이 구간마다 층을 따로 센다).
 // - 양 끝 노드·층이 같고 모두 [bundleMeters] 이하인 갈래는 한 레인에 묶는다(도심 병주).
 // - 고르기는 늘 완성된 후보 하나(또는 선택 없음)다. 갈래를 누르면 그 갈래를 품고 지금 경로와 가장 많이 겹치는 경로로 간다.
@@ -178,6 +179,9 @@ final class RouteJunction {
     required this.lowers,
     required this.lo,
     required this.hi,
+    this.arrives = const {},
+    this.leaves = const {},
+    this.places = const [],
   });
 
   final String group;
@@ -197,6 +201,13 @@ final class RouteJunction {
   /// 위에서 닿는 갈래와 아래에서 닿는 갈래(고리는 아래).
   final Set<int> uppers;
   final Set<int> lowers;
+
+  /// 타는 방향으로 여기서 끝나는 갈래와 시작하는 갈래.
+  final Set<int> arrives;
+  final Set<int> leaves;
+
+  /// 걸어서 갈아타는 역까지 이 접점에 든 역마다의 노드(역 묶음마다 하나). 걷지 않는 접점이면 하나다.
+  final List<String> places;
 
   /// 닿는 자리의 양 끝(레인 단위). 그림은 이 범위와 양옆 여백을 캡슐로 덮고, 닿지 않는 갈래는 그 밖으로 지난다.
   final double lo;
@@ -271,6 +282,16 @@ final class RouteTree {
       ];
 
   int get candidateCount => paths.length;
+
+  /// 갈래 열 [path]가 접점 [junction]을 지날 때마다의 내린 노드와 다시 탄 노드. 지나지 않으면 비어 있고, 출발·도착이면 두 노드가 같다.
+  /// 떠난 자리로 돌아오는 고리가 있으면 둘이다.
+  List<({String from, String to})> passesAt(RouteJunction junction, List<int> path) => [
+        if (path.isNotEmpty && junction.leaves.contains(path.first))
+          (from: branches[path.first].fromNode, to: branches[path.first].fromNode),
+        for (final (i, b) in path.indexed)
+          if (junction.arrives.contains(b))
+            (from: branches[b].toNode, to: i + 1 < path.length ? branches[path[i + 1]].fromNode : branches[b].toNode),
+      ];
 
   int _overlap(List<int> path, Set<int> current) => path.where(current.contains).fold(0, (sum, b) => sum + branches[b].meters);
 
@@ -405,6 +426,8 @@ RouteTree buildRouteTree(
   final order = <String>[];
   // 경유역에 처음 닿는 칸(후보마다 경유 차례대로). 거기서 갈래를 끊어 경유를 노드로 만든다
   final viaKeys = <String>{};
+  // 후보가 걸어서 갈아탄 두 역 묶음
+  final walked = <(String, String)>{};
   for (final (c, seq) in seqs.indexed) {
     var prev = start;
     var k = 0;
@@ -416,10 +439,16 @@ RouteTree buildRouteTree(
       (candsOf[step.key] ??= {}).add(c);
       (succ[prev] ??= {}).add(step.key);
       (pred[step.key] ??= {}).add(prev);
+      // 경유역으로 걸어 들어가 거기서 타면 걷기 앞 칸이 경유에 닿는 칸이다
+      if (k < viaGroups.length && step.fromGroup == viaGroups[k] && prev != start && stepOf[prev]!.toGroup != step.fromGroup) {
+        viaKeys.add(prev);
+        k++;
+      }
       if (k < viaGroups.length && step.toGroup == viaGroups[k] && step.fromGroup != viaGroups[k]) {
         viaKeys.add(step.key);
         k++;
       }
+      if (prev != start && stepOf[prev]!.toGroup != step.fromGroup) walked.add((stepOf[prev]!.toGroup, step.fromGroup));
       prev = step.key;
     }
     (succ[prev] ??= {}).add(finish);
@@ -468,13 +497,27 @@ RouteTree buildRouteTree(
 
   // 한 역은 한 번만 그린다: 갈래 안에서 계통이 바뀌는 역(작은 고리)이 다른 갈래의 고리나 접점과 같은 역이면, 거기서 갈래를 끊어 모두 한
   // 접점으로 모은다. 지나거나 서기만 하는 갈래는 끊지 않는다(그 역을 비켜 지난다)
+  // 걸어서 갈아탄 두 역은 한 자리로 센다. 그 둘을 열차로 잇는 다른 후보가 있으면 떠난 자리로 돌아오는 고리가 된다
+  final placeOf = <String, String>{};
+  String place(String group) {
+    var at = group;
+    while (placeOf[at] != null) {
+      at = placeOf[at]!;
+    }
+    return at;
+  }
+
+  for (final (a, b) in walked) {
+    final x = place(a), y = place(b);
+    if (x != y) placeOf[y] = x;
+  }
   for (var again = true; again;) {
     chainUp();
     again = false;
     final drawn = <String, int>{};
     final changes = <String, List<String>>{};
     for (final chain in chains) {
-      final ends = {stepOf[chain.first]!.fromGroup, stepOf[chain.last]!.toGroup};
+      final ends = {place(stepOf[chain.first]!.fromGroup), place(stepOf[chain.last]!.toGroup)};
       for (final g in ends) {
         drawn[g] = math.max(drawn[g] ?? 0, 1);
       }
@@ -483,8 +526,9 @@ RouteTree buildRouteTree(
       for (var i = 0; i + 1 < chain.length; i++) {
         final step = stepOf[chain[i]]!;
         if (step.routeId == stepOf[chain[i + 1]]!.routeId) continue;
-        drawn[step.toGroup] = (drawn[step.toGroup] ?? 0) + 1;
-        (changes[step.toGroup] ??= []).add(chain[i]);
+        final at = place(step.toGroup);
+        drawn[at] = (drawn[at] ?? 0) + 1;
+        (changes[at] ??= []).add(chain[i]);
       }
     }
     for (final MapEntry(key: g, value: keys) in changes.entries) {
@@ -583,7 +627,7 @@ RouteTree buildRouteTree(
     final isEnd = ports.contains(endPort);
     final viaEnd = ports.where((p) => p < 2 * n && p.isOdd && endsAtVia(p ~/ 2)).firstOrNull;
     final real = ports.where((p) => p < 2 * n);
-    final g = group(nodeAt(ports.first));
+    final g = place(group(nodeAt(ports.first)));
     final key = viaEnd != null
         ? 'via ${section[viaEnd ~/ 2]}'
         : '$g@${isStart ? 0 : (isEnd ? lastSection : section[real.first ~/ 2])}';
@@ -597,6 +641,7 @@ RouteTree buildRouteTree(
       ..stops |= isStart || isEnd || viaEnd != null || real.every((p) => halts[p]);
     for (final p in ports) {
       knotOf[p] = at;
+      knot.places.putIfAbsent(group(nodeAt(p)), () => nodeAt(p));
       if (p >= 2 * n) continue;
       (p.isEven ? knot.leaves : knot.arrives).add(p ~/ 2);
     }
@@ -720,6 +765,11 @@ RouteTree buildRouteTree(
   // 갈래 그래프의 출발→도착 경로(조합)
   final combos = <List<int>>[];
   final been = <int>{startKnot};
+  // 갈아타는 두 노드: 같은 역이거나 그날 걸어서 갈아탈 수 있다
+  bool meets(int here, int next) {
+    final a = nodeAt(2 * here + 1), b = nodeAt(2 * next);
+    return network.sameStation(a, b) || network.walkable(a, b, day);
+  }
   void walk(int here, List<int> path) {
     if (combos.length >= routeComboLimit) return;
     // 노드에서는 그날 서는 갈래가 그 노드에서 서며 떠나는 어느 갈래로도 이어진다(지나온 노드로는 돌아가지 않음). 그 밖은 실제 후보가
@@ -731,7 +781,7 @@ RouteTree buildRouteTree(
             ...succs[here],
             if (knot!.stops && (knot.via || knot.end || halts[2 * here + 1]))
               for (final y in knot.leaves)
-                if ((knot.via || knot.end || halts[2 * y]) && !been.contains(tailOf(y))) y,
+                if ((knot.via || knot.end || halts[2 * y]) && !been.contains(tailOf(y)) && meets(here, y)) y,
           }.toList()
       ..sort();
     for (final y in next) {
@@ -781,6 +831,9 @@ RouteTree buildRouteTree(
       lowers: Set.unmodifiable({for (final b in touching) if (branches[b].top == knot.band) b}),
       lo: placed.lo[k],
       hi: placed.hi[k],
+      arrives: Set.unmodifiable(knot.arrives),
+      leaves: Set.unmodifiable(knot.leaves),
+      places: List.unmodifiable(knot.places.values),
     ));
   }
   return RouteTree._(
@@ -808,4 +861,7 @@ final class _Knot {
   /// 여기서 끝나는 갈래와 시작하는 갈래(타는 방향).
   final arrives = <int>{};
   final leaves = <int>{};
+
+  /// 역 묶음 → 처음 닿은 노드.
+  final places = <String, String>{};
 }

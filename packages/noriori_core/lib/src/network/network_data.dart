@@ -294,6 +294,7 @@ final class NetworkData {
     this.kmPeriods = const [],
     this.carryoverStops = const {},
     this.redirects = const [],
+    this.walks = const [],
     this.floorDate = defaultFloorDate,
     this.asOf,
   });
@@ -362,6 +363,25 @@ final class NetworkData {
 
   /// 동결 뒤 은퇴한 공개·기록 ID의 redirect (`id_redirect`, DESIGN §2.10). 기록을 해석할 때만 적용하고 저장된 원본은 고치지 않는다.
   final List<NetRedirect> redirects;
+
+  /// 역 묶음이 다른 두 역을 걸어서 갈아타는 쌍(`route_link` transfer의 상대 역, 三ノ宮–三宮)과, 같은 쌍의 선로가 이어진 기간. 한 쌍이
+  /// 여러 행일 수 있다.
+  final List<NetWalk> walks;
+}
+
+/// 이름이 다른 두 역의 연결 한 행과 그 기간. 어느 쪽 노선에 적혔든 한 쌍이고, 두 방향 모두 읽는다([Network.walkable]).
+final class NetWalk {
+  const NetWalk({required this.from, required this.to, required this.period, this.meters, this.track = false});
+
+  final String from;
+  final String to;
+  final NetPeriod period;
+
+  /// 두 역 좌표의 직선거리(m). 좌표가 없는 역이 끼면 null이다. 쌍은 회사 안내로 정하므로 거리를 몰라도 걷는다.
+  final int? meters;
+
+  /// 걷는 환승이 아니라 선로가 이어진 기간이다(`route_link` continue·branch, 1990년 鵜沼–新鵜沼). 그동안은 걷지 않고 그 선로를 탄다.
+  final bool track;
 }
 
 /// redirect 종류 (DESIGN §2.10 「redirect 규칙」).

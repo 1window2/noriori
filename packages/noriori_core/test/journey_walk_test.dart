@@ -1,0 +1,292 @@
+import 'package:noriori_core/noriori_core.dart';
+import 'package:test/test.dart';
+
+// 이름이 다른 두 역을 걸어서 갈아타기 (docs/research/v1.1.0-walk-transfer-design.md).
+
+const _always = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+const _today = '2026-12-22';
+
+NetPeriod _from(String from, [String to = DateSpan.maxDate]) => NetPeriod.fromRow(fromLo: from, fromHi: from, toLo: to, toHi: to);
+
+typedef _Line = ({String id, String line, List<String> nodes, List<int> meters});
+
+_Line _r(String id, String line, List<String> nodes, List<int> meters) => (id: id, line: line, nodes: nodes, meters: meters);
+
+Network _net(
+  List<_Line> routes, {
+  List<NetWalk> walks = const [],
+  Map<String, String> groups = const {},
+  Set<(String, String)> passOnly = const {},
+}) {
+  final edges = <NetEdge>[];
+  final routeEdges = <NetRouteEdge>[];
+  final stops = <NetStop>[];
+  final attrs = <NetAttr>[];
+  final lives = <NetLife>[];
+  for (final route in routes) {
+    for (var k = 0; k + 1 < route.nodes.length; k++) {
+      final id = '${route.id}_$k';
+      edges.add(NetEdge(id: id, n: edges.length + 1, from: route.nodes[k], to: route.nodes[k + 1], meters: route.meters[k]));
+      routeEdges.add(NetRouteEdge(routeId: route.id, seq: k, edgeId: id));
+      attrs.add(NetAttr(edgeId: id, lineId: route.line, operatorId: 'o', lineageId: 'lg-${route.line}', carryoverGroup: 'c', period: _always));
+      lives.add(NetLife(edgeId: id, suspended: false, period: _always));
+    }
+    for (final (seq, node) in route.nodes.indexed) {
+      stops.add(NetStop(
+          routeId: route.id, seq: seq, node: node, kmCum: null, isStop: !passOnly.contains((route.id, node)), period: _always));
+    }
+  }
+  return Network(NetworkData(
+    routes: [
+      for (final route in routes)
+        NetRoute(
+            id: route.id, lineId: route.line, role: 'main', fromNode: route.nodes.first, toNode: route.nodes.last, closed: false),
+    ],
+    edges: edges,
+    routeEdges: routeEdges,
+    stops: stops,
+    attrs: attrs,
+    lives: lives,
+    units: const [],
+    publicNodes: {for (final route in routes) ...route.nodes},
+    nodeGroups: groups,
+    walks: walks,
+  ));
+}
+
+List<String> _way(Journey journey) => [for (final leg in journey.legs) '${leg.from}-${leg.routeId}-${leg.to}'];
+
+void main() {
+  final day = DateSpan.parse(_today);
+  // a ─ s ─ x(三ノ宮) ─ b 와 y(三宮) ─ m ─ z. x와 y는 이름이 다른 두 역이고 걸어서 갈아탄다
+  const jr = (id: 'jr', line: 'ljr', nodes: ['a', 's', 'x', 'b'], meters: [9000, 1000, 7000]);
+  const metro = (id: 'me', line: 'lme', nodes: ['y', 'm', 'z'], meters: [2000, 3000]);
+  final xy = NetWalk(from: 'x', to: 'y', meters: 170, period: _from('2000-01-01'));
+
+  Journey? find(Network network, String from, String to, {DateSpan? on, List<String> via = const []}) =>
+      switch (planJourney(network, from, to, date: on ?? day, today: _today, via: via)) { final Journey j => j, _ => null };
+
+  group('찾기', () {
+    test('자료의 쌍이 있으면 걸어서 갈아타고, 없으면 길이 없다. 걷는 사이는 km가 늘지 않고 환승 한 번이다', () {
+      expect(find(_net([jr, metro]), 'a', 'z'), isNull);
+      final journey = find(_net([jr, metro], walks: [xy]), 'a', 'z')!;
+      expect(_way(journey), ['a-jr-x', 'y-me-z']);
+      expect(journey.meters, 15000);
+      expect(rankingTransfers(_net([jr, metro], walks: [xy]), journey), 1);
+    });
+
+    test('한쪽 노선에만 적힌 쌍도 두 방향으로 걷는다', () {
+      expect(_way(find(_net([jr, metro], walks: [xy]), 'z', 'a')!), ['z-me-y', 'x-jr-a']);
+    });
+
+    test('쌍의 기간 밖이면 걷지 않는다', () {
+      final network = _net([jr, metro], walks: [xy]);
+      expect(find(network, 'a', 'z', on: DateSpan.parse('1990-06-01')), isNull);
+      expect(find(network, 'a', 'z', on: DateSpan.parse('2000-01-01')), isNotNull);
+      expect(network.walkable('y', 'x', null), isTrue);
+    });
+
+    test('거리를 모르는 쌍도 걷는다. 시간은 환승 한 번만 센다', () {
+      final network = _net([jr, metro], walks: [const NetWalk(from: 'x', to: 'y', period: _always)]);
+      final journey = find(network, 'a', 'z')!;
+      expect(_way(journey), ['a-jr-x', 'y-me-z']);
+      expect(network.walkMinutes('x', 'y'), 0);
+      expect(estimatedMinutes(network, journey), 15 / railKmh * 60 + transferMinutes);
+    });
+
+    test('두 역의 선로가 이어진 동안은 걷지 않는다', () {
+      final network = _net([jr, metro], walks: [xy, NetWalk(from: 'x', to: 'y', meters: 170, period: _from('2005-01-01', '2010-01-01'), track: true)]);
+      expect(find(network, 'a', 'z', on: DateSpan.parse('2007-01-01')), isNull);
+      expect(find(network, 'a', 'z', on: DateSpan.parse('2010-01-01')), isNotNull);
+      expect(_net([jr, metro], walks: [const NetWalk(from: 'x', to: 'y', meters: 170, period: _always, track: true)]).walkable('x', 'y', null), isFalse,
+          reason: '선로만 이어진 쌍은 걷는 쌍이 아니다');
+    });
+
+    test('그날 서지 않는 역에서는 걷지 않는다', () {
+      expect(find(_net([jr, metro], walks: [xy], passOnly: {('jr', 'x')}), 'a', 'z'), isNull);
+    });
+
+    test('출발역에서 걸어 나가지 않고 도착역으로 걸어 들어가지 않는다', () {
+      final network = _net([jr, metro], walks: [xy]);
+      expect(find(network, 'x', 'z'), isNull);
+      expect(find(network, 'a', 'y'), isNull);
+    });
+
+    test('도착역에 걸어갈 수 있는 역이 곁에 있어도 그 노선으로 가는 길은 그대로 찾는다', () {
+      final far = _r('f', 'lf', ['a', 'm'], [30000]);
+      expect(_way(find(_net([jr, metro, far], walks: [xy]), 'a', 'y')!), ['a-f-m', 'm-me-y']);
+    });
+
+    test('출발역에서 바로 걸어갈 수 있는 역으로 나중에 걸어 들어가지 않는다. 도착역 쪽도 같다', () {
+      final walks = [xy, const NetWalk(from: 's', to: 'y', meters: 170, period: _always)];
+      expect(find(_net([jr, metro], walks: walks), 's', 'z'), isNull);
+      expect(find(_net([jr, metro], walks: walks), 'z', 's'), isNull);
+      expect(_way(find(_net([jr, metro], walks: walks), 'a', 'z')!), ['a-jr-s', 'y-me-z'], reason: '다른 출발역이면 가까운 쪽에서 걷는다');
+    });
+
+    test('같은 역에서 갈아타는 길이 조금만 더 길면 걷지 않는다', () {
+      final near = _r('n', 'ln', ['b', 'm'], [500]);
+      expect(_way(find(_net([(id: 'jr', line: 'ljr', nodes: ['a', 'x', 'b'], meters: [9000, 1500]), metro, near], walks: [xy]), 'a', 'm')!),
+          ['a-jr-b', 'b-n-m']);
+    });
+
+    test('걸어 들어간 역이 경유역이면 경유를 지난 것이고, 두 역을 차례로 경유로 둘 수 있다', () {
+      final network = _net([jr, metro], walks: [xy]);
+      for (final via in [['x'], ['y'], ['x', 'y'], ['y', 'm']]) {
+        final journey = find(network, 'a', 'z', via: via);
+        expect(journey, isNotNull, reason: '$via');
+        expect((journey!.legs.first.to, journey.legs[1].from), ('x', 'y'), reason: '$via');
+      }
+      expect(find(network, 'a', 'z', via: ['y', 'x']), isNull);
+    });
+  });
+
+  group('경계·저장', () {
+    final network = _net([jr, metro], walks: [xy]);
+    final journey = find(network, 'a', 'z')!;
+
+    test('늘 걷기(W): 스위치 없이 내림이고 직통이 아니다. 선로 연결이 적혀 있어도 같다', () {
+      final early = judgeBoundaryEarly(network, journey.legs[0], journey.legs[1], day: day)!;
+      expect((early.kind, early.toggle, early.defaultAlighted, early.through), (BoundaryKind.walk, false, true, false));
+    });
+
+    test('두 기록으로 나뉘고 걷는 두 역 모두 승하차다', () {
+      final parts = journeyParts(journey.legs, [true]);
+      expect([for (final p in parts) (p.fromAlighted, p.toAlighted)], [(true, true), (true, true)]);
+      expect(parts.first.legs.single.to, 'x');
+      expect(parts.last.legs.single.from, 'y');
+    });
+
+    test('왕복: 같은 두 역을 거꾸로 걷는다', () {
+      final back = planWayBack(network, journey, date: _today, alight: [true]);
+      expect(back.exact, isTrue);
+      expect(_way(back.journey), ['z-me-y', 'x-jr-a']);
+    });
+
+    test('묶음 모양: 걷는 쌍은 이어진 것이다. 쌍의 기간은 보지 않고, 나누기 조각(같은 차례)에는 쓰지 않는다', () {
+      JourneyMemberEnds m(String from, String to, int seq) => (seq: seq, createdAt: 0, from: from, to: to, fromAlighted: true, toAlighted: true);
+      final walks = stationWalkOf(network);
+      final groupOf = stationGroupOf(network);
+      expect(journeyShape([m('a', 'x', 0), m('y', 'z', 1)], groupOf, walks: walks), JourneyShape.ok);
+      expect(journeyShape([m('a', 's', 0), m('y', 'z', 1)], groupOf, walks: walks), const JourneyShape(JourneyShapeKind.gap, 0));
+      expect(journeyShape([m('a', 'x', 0), m('y', 'z', 0)], groupOf, walks: walks), const JourneyShape(JourneyShapeKind.overlap, 0));
+    });
+
+    test('비운 자리 판정도 같다: 걷는 두 역 사이는 비운 자리가 아니다', () {
+      Ride ride(int seq, String line, String from, String to) => Ride(
+            rideId: RideId('$seq'),
+            legs: [
+              RideLeg(
+                  seq: 0, lineId: LineId('l$line'), routeId: RouteId(line), fromNode: NodeId(from), toNode: NodeId(to),
+                  lineLabel: line, fromLabel: from, toLabel: to),
+            ],
+            datasetVersion: 'e',
+            createdAt: 1,
+            updatedAt: 1,
+            deviceId: 'd',
+            journeyId: const RideId('j'),
+            journeySeq: seq,
+          );
+      final groupOf = stationGroupOf(network);
+      final walks = stationWalkOf(network);
+      // 가운데 차례(1)가 빠졌다
+      expect(emptiedBetween(ride(0, 'jr', 'a', 'x'), ride(2, 'me', 'y', 'z'), groupOf, walks: walks), isFalse);
+      expect(emptiedBetween(ride(0, 'jr', 'a', 's'), ride(2, 'me', 'y', 'z'), groupOf, walks: walks), isTrue);
+    });
+
+    test('옛 기록 채움은 걷는 쌍을 잇지 않는다', () {
+      // 한 번에 저장한 기록: ID와 여정의 시각이 같다
+      String id(int n) => uuidV7(millis: 1000, randomBytes: List.filled(10, n));
+      FillCandidate row(int n, String from, String to) => FillCandidate(
+          rideId: id(n), deviceId: 'd', createdAt: 1000, legCount: 1, fromNode: from, toNode: to, tripId: id(9), alighted: true);
+      expect(planJourneyFill([row(1, 'a', 'x'), row(2, 'y', 'z')], stationGroupOf(network), now: 2000), isEmpty);
+      expect(planJourneyFill([row(1, 'a', 'x'), row(2, 'x', 'b')], stationGroupOf(network), now: 2000), hasLength(2));
+    });
+  });
+
+  group('조합·경로 그림', () {
+    // 두 후보가 x⇢y로 걷고 앞쪽만 다르다. 셋째는 다른 길이다
+    final network = _net([
+      jr,
+      metro,
+      _r('p', 'lp', ['a', 'q', 'x'], [6000, 9000]),
+      _r('w', 'lw', ['a', 'z'], [21000]),
+    ], walks: [xy]);
+    Journey path(List<String> edges) {
+      final all = planJourneyChoices(network, 'a', 'z', date: day, today: _today).all;
+      return all.map((c) => c.journey).firstWhere((j) => j.edges.expand((e) => e).join(',') == edges.join(','));
+    }
+
+    final a = path(['jr_0', 'jr_1', 'me_0', 'me_1']);
+    final b = path(['p_0', 'p_1', 'me_0', 'me_1']);
+    final c = path(['w_0']);
+
+    test('걷는 후보의 칸 열은 조합 검증을 그대로 통과한다. 쌍이 없으면 끊긴 칸 열이다', () {
+      for (final journey in [a, b]) {
+        expect(planJourneyCombo(network, 'a', 'z', journeySteps(journey), first: a, date: day)?.pathKey, journey.pathKey);
+      }
+      final bare = _net([jr, metro, _r('w', 'lw', ['a', 'z'], [21000])]);
+      final check = verifyJourneyCombo(bare, 'a', 'z', journeySteps(a), first: c, date: day);
+      expect(check.failure, ComboFailure.gap);
+    });
+
+    test('걸은 두 역은 노드 하나이고, 경로마다 내린 역과 다시 탄 역을 안다', () {
+      final tree = buildRouteTree(network, [a, b, c], from: 'a', to: 'z', day: day);
+      final knots = [for (final band in tree.bands) for (final j in band) if (j.places.length > 1) j];
+      expect(knots, hasLength(1));
+      expect(knots.single.places.toSet(), {'x', 'y'});
+      expect(knots.single.stops, isTrue);
+      expect(tree.passesAt(knots.single, tree.paths[0]), [(from: 'x', to: 'y')]);
+      expect(tree.passesAt(knots.single, tree.paths[1]), [(from: 'x', to: 'y')]);
+      expect(tree.passesAt(knots.single, tree.paths[2]), isEmpty);
+      expect(tree.intrusions, isEmpty);
+    });
+
+    test('한 후보만 걸으면 막대 위 고리다', () {
+      final tree = buildRouteTree(network, [a, c], from: 'a', to: 'z', day: day);
+      expect([for (final band in tree.bands) ...band], hasLength(2));
+      final runs = tree.branches[tree.paths[0].single].runs;
+      expect((runs[0].to, runs[1].from), ('x', 'y'));
+    });
+
+    Journey made(Network on, List<(String, List<String>, String, String)> legs) => Journey(
+          [for (final (r, _, f, t) in legs) JourneyLeg(lineId: on.routes[r]!.lineId, routeId: r, from: f, to: t, meters: 0)],
+          day: day,
+          edges: [for (final (_, e, _, _) in legs) e],
+        );
+
+    test('두 역을 열차로 잇는 다른 후보는 그 자리로 돌아오는 고리다', () {
+      final link = _net([
+        jr,
+        metro,
+        _r('k', 'lk', ['x', 'y'], [900]),
+      ], walks: [xy]);
+      final tree = buildRouteTree(link, [
+        made(link, [('jr', ['jr_0', 'jr_1'], 'a', 'x'), ('me', ['me_0', 'me_1'], 'y', 'z')]),
+        made(link, [('jr', ['jr_0', 'jr_1'], 'a', 'x'), ('k', ['k_0'], 'x', 'y'), ('me', ['me_0', 'me_1'], 'y', 'z')]),
+      ], from: 'a', to: 'z', day: day);
+      final loop = tree.branches.singleWhere((b) => b.loop);
+      expect((loop.fromNode, loop.toNode), ('x', 'y'));
+      final knot = [for (final band in tree.bands) for (final j in band) if (j.places.length > 1) j].single;
+      expect(tree.passesAt(knot, tree.paths[1]), [(from: 'x', to: 'x'), (from: 'y', to: 'y')]);
+    });
+
+    test('세 역이 한 노드라도 조합은 걸을 수 있는 쌍만 건넌다', () {
+      // x⇢y와 y⇢v는 걷지만 x–v는 안내가 없다. 세 역은 한 노드가 된다
+      final three = _net([
+        jr,
+        metro,
+        _r('p', 'lp', ['a', 'q', 'y'], [6000, 9000]),
+        _r('v', 'lv', ['v', 'z'], [6000]),
+      ], walks: [xy, const NetWalk(from: 'y', to: 'v', meters: 170, period: _always)]);
+      final tree = buildRouteTree(three, [
+        made(three, [('jr', ['jr_0', 'jr_1'], 'a', 'x'), ('me', ['me_0', 'me_1'], 'y', 'z')]),
+        made(three, [('p', ['p_0', 'p_1'], 'a', 'y'), ('v', ['v_0'], 'v', 'z')]),
+      ], from: 'a', to: 'z', day: day);
+      final knot = [for (final band in tree.bands) for (final j in band) if (j.places.length > 1) j].single;
+      expect(knot.places.toSet(), {'x', 'y', 'v'});
+      final passes = {for (final combo in tree.combos) tree.passesAt(knot, combo).single};
+      expect(passes, {(from: 'x', to: 'y'), (from: 'y', to: 'v'), (from: 'y', to: 'y')});
+    });
+  });
+}

@@ -1,3 +1,5 @@
+import 'dart:collection';
+
 import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../date/period.dart';
@@ -19,6 +21,10 @@ enum Usable {
   /// 경로를 찾을 때 지나갈 수 있다. 애매한 구간도 지난다.
   bool get ridable => this == ok || this == maybe;
 }
+
+/// 다른 역까지 걷는 빠르기. 부동산 광고 규약(不動産の表示に関する公正競争規約 施行規則)의 「道路距離80メートルにつき1分間」, 1분 미만은 올림과 같다.
+/// 거리는 두 역 좌표의 직선거리다. 도는 길과 개찰구·계단은 환승 한 번의 시간에 든다.
+const walkMetersPerMinute = 80;
 
 /// 계통 안의 구간 하나. 순번은 역 순번과 다를 수 있어 그래프로 다룬다 (ARCHITECTURE §3.5).
 final class RouteHop {
@@ -473,6 +479,39 @@ final class Network {
     final groups = data.nodeGroups;
     return a == b || (groups[a] != null && groups[a] == groups[b]);
   }
+
+  /// 역 묶음이 다른 두 노드를 걸어서 갈아탈 수 있는가. 자료의 환승 쌍([NetworkData.walks])만 보고 거리로 지어내지 않는다.
+  /// [day]가 null이면 어느 날이든 그 쌍이 있었으면 참이다. 그날 두 역을 잇는 선로가 있으면(1990년 鵜沼–新鵜沼) 걷지 않고 그 선로를 탄다.
+  bool walkable(String a, String b, DateSpan? day) {
+    final rows = _walks[a]?[b];
+    if (rows == null) return false;
+    if (day == null) return true;
+    return rows.any((row) => !row.track && stateOfPeriod(day, row.period).possible) &&
+        !rows.any((row) => row.track && stateOfPeriod(day, row.period) == PeriodState.yes);
+  }
+
+  /// 걷는 쌍([walkable])의 걷는 시간(분). 걷는 쌍이 아니면 null이다. 거리를 모르는 쌍은 0이라 환승 한 번만 센다.
+  int? walkMinutes(String a, String b) => switch (_walks[a]?[b]) { null => null, final rows => ((rows.first.meters ?? 0) / walkMetersPerMinute).ceil() };
+
+  /// [node]에서 그날 걸어서 갈아탈 수 있는 다른 역 묶음의 노드. ID 차례다.
+  List<String> walksFrom(String node, DateSpan? day) => [
+        for (final other in _walks[node]?.keys ?? const <String>[])
+          if (walkable(node, other, day)) other,
+      ];
+
+  /// 노드 → 상대 노드 → 행. 걷는 쌍만 열쇠에 있다. 한쪽 노선에만 적힌 쌍도 두 방향으로 읽는다.
+  late final Map<String, Map<String, List<NetWalk>>> _walks = () {
+    final out = <String, Map<String, List<NetWalk>>>{};
+    for (final walk in data.walks) {
+      if (sameStation(walk.from, walk.to)) continue;
+      ((out[walk.from] ??= SplayTreeMap())[walk.to] ??= []).add(walk);
+      ((out[walk.to] ??= SplayTreeMap())[walk.from] ??= []).add(walk);
+    }
+    for (final far in out.values) {
+      far.removeWhere((_, rows) => rows.every((row) => row.track));
+    }
+    return out;
+  }();
 
   /// 그 역의 모든 node. 묶음이 없으면 자기 하나다 (DESIGN §2.8 B). 역 기준 기록 목록이 쓴다.
   Set<String> stationNodes(String node) {

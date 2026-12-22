@@ -514,6 +514,9 @@ final class _Place {
 
   /// 같은 역 묶음의 노드(자신도 든다).
   late final List<_Place> here;
+
+  /// 그날 걸어서 갈아탈 수 있는 다른 역의 노드([Network.walksFrom])와 걷는 무게.
+  late final List<({_Place place, int meters})> near;
 }
 
 /// 그날 망. 그날 노선 자신이 가진 칸으로 지나는 계통의 자리와, 자리마다 다음 칸·이관 이음 칸이다.
@@ -619,7 +622,11 @@ _Graph _build(Network network, DateSpan? day) {
   for (final (i, place) in places.values.toList().indexed) {
     place
       ..index = i
-      ..here = [for (final node in network.stationNodes(place.node)) ?places[node]];
+      ..here = [for (final node in network.stationNodes(place.node)) ?places[node]]
+      ..near = [
+        for (final node in network.walksFrom(place.node, day))
+          if (places[node] case final far?) (place: far, meters: _walkMeters(network.walkMinutes(place.node, node)!)),
+      ];
   }
   return graph;
 }
@@ -772,6 +779,10 @@ final class _Rules {
 /// 않는다(DESIGN §6.1).
 const _transferMeters = 3000;
 
+/// 다른 역까지 [minutes]분 걷는 환승에 더하는 거리. 걷는 시간([Network.walkMinutes])을 재래선 거리로 바꾼 값이라, 같은 역에서
+/// 갈아타는 길보다 그만큼 짧을 때만 걷는다.
+int _walkMeters(int minutes) => minutes * railKmh * 1000 ~/ 60;
+
 /// 추정 시간에 맞춘 新幹線 줄기 찾기([_CostKind.timedTrunk])의 환승 한 번. 추정 시간([estimatedMinutes])의 환승 시간을 재래선 거리로
 /// 바꾼 값이다(10분 = 8.3 km).
 const _timedTransferMeters = transferMinutes * railKmh * 1000 ~/ 60;
@@ -892,6 +903,10 @@ _Found? _search(
   List<_Place> station(String node) => [for (final n in network.stationNodes(node)) ?graph.places[n]];
   final starts = station(from);
   final goal = station(to).toSet();
+  // 출발역·도착역에서 걸어갈 수 있는 역. 거기로 갈아타러 돌아가면 처음부터 걸었을 길이다(神戸三宮→元町→三ノ宮⇢三宮)
+  Set<_Place> around(Iterable<_Place> places) => {for (final place in places) for (final far in place.near) far.place};
+  final nearStart = around(starts);
+  final nearGoal = around(goal);
   // 상태 번호: (경유 층, 자리, 막 탔는지)
   final span = graph.seats.length * 2;
   int state(_Seat seat, bool fresh, int layer) => layer * span + seat.index * 2 + (fresh ? 1 : 0);
@@ -1043,8 +1058,7 @@ _Found? _search(
     if (!many && !before.any((b) => b.route == seat.routeId) && rules.stands(seat)) before.add((route: seat.routeId, alt: t.alt));
     if (many && seat.joins.isEmpty) continue;
     final changed = up(layer, place, changing: true);
-    // 같은 역의 다른 계통으로 갈아탄다
-    for (final at in place.here) {
+    void board(_Place at, int far, int onward) {
       for (final to in at.boards) {
         if (to.routeId == seat.routeId) continue;
         // 같은 노드의 운행계통 이음은 다른 후보 찾기(alt·줄기)에서 무게가 없다
@@ -1055,18 +1069,31 @@ _Found? _search(
         go(
           to,
           (
-            weighted: t.weighted + (free ? 0 : change),
+            weighted: t.weighted + (free ? 0 : change) + far,
             real: t.real,
             stale: t.stale,
             joins: t.joins - (join && kind == _CostKind.first ? 1 : 0),
             shink: t.shink,
-            alt: t.alt + (join ? 0 : _transferMeters),
+            alt: t.alt + (join ? 0 : _transferMeters) + far,
           ),
           0,
-          changed,
+          onward,
           fresh: true,
         );
       }
+    }
+
+    // 같은 역의 다른 계통으로 갈아탄다
+    for (final at in place.here) {
+      board(at, 0, changed);
+    }
+    for (final (place: far, :meters) in place.near) {
+      // 걸어 들어간 역이 다음 경유역이면 거기서 타므로 경유를 지난 것이다
+      final onward = up(changed, far, changing: true);
+      // 도착역으로 걸어 들어가지 않는다: 걷기만 한 구간은 기록할 것이 없고, 막 탄 자리로 남아 그 노선으로 오는 길까지 막는다
+      if (onward == via.length && (goal.contains(far) || nearGoal.contains(place))) continue;
+      if (layer == 0 && nearStart.contains(far)) continue;
+      board(far, meters, onward);
     }
   }
   if (arrived == null) return null;

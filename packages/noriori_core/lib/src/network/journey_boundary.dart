@@ -99,7 +99,7 @@ final class BoundaryCall {
 /// 고정(P·W·X)은 기간 전체에서 확실할 때만 일어난다.
 bool _possible(DateSpan? day, NetPeriod period) => day == null || stateOfPeriod(day, period).possible;
 
-/// 선로 연결 없이 정할 수 있는 판정(P·S). 없으면 null이다. 화면은 연결을 읽는 동안 이것만으로 경계를 보인다.
+/// 선로 연결 없이 정할 수 있는 판정(역 묶음이 다른 W·P·S). 없으면 null이다. 화면은 연결을 읽는 동안 이것만으로 경계를 보인다.
 ///
 /// [dated]가 거짓이면(날짜 모름, [Journey.dated]) [day]는 길을 찾은 망의 날일 뿐이다. 통과 고정의 정차는 날짜 없이
 /// 구조로 본다. 오늘의 정차 공백으로 통과를 잠그지 않는다 (v1.1.0 설계 §13.4).
@@ -113,6 +113,9 @@ BoundaryCall? judgeBoundaryEarly(Network net, JourneyLeg a, JourneyLeg b,
   final y = b.from;
   final stopDay = dated ? day : null;
   final service = _inService(net, a, b, day);
+  // 다른 역까지 걸어서 환승(三ノ宮→三宮). 두 역 사이는 타지 않았으므로 그날 직통 선로가 있었어도 환승이다(그 열차는 연락선 구간으로 탄다).
+  // 운행 계통 표가 두 역을 한 열차로 적으면(伊予鉄道 6系統 西堀端→本町一丁目) 걷지 않았다
+  if (!service.possible && !net.sameStation(x, y)) return const BoundaryCall(BoundaryKind.walk);
   if (x == y) {
     final (:arrive, :depart) = _stopWays(net, a, b, day);
     if (!net.stopsOn(a.routeId, x, stopDay, departing: false, direction: arrive) ||

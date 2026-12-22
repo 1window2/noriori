@@ -172,18 +172,20 @@ JourneyDefault planJourneyDefault(
   return JourneyDefault(first: first, trunk: trunk, promoted: trunk != null && pick.prefers(trunk));
 }
 
-/// 추정 시간(분). 구간 거리 ÷ 종별 속도 + 구조 환승 × [transferMinutes] + 新幹線 승차 묶음 × [shinkansenBoardMinutes].
-/// 기본 후보 비교 문턱에 쓴다.
+/// 추정 시간(분). 구간 거리 ÷ 종별 속도 + 구조 환승 × [transferMinutes] + 다른 역까지 걷는 시간([Network.walkMinutes]) + 新幹線 승차 묶음 ×
+/// [shinkansenBoardMinutes]. 기본 후보 비교 문턱에 쓴다.
 double estimatedMinutes(Network network, Journey journey) {
   final shinkansen = network.data.shinkansenLines;
   var minutes = 0.0;
   var boards = 0;
+  var walked = 0;
   for (final (i, leg) in journey.legs.indexed) {
     final fast = shinkansen.contains(leg.lineId);
+    if (i > 0) walked += network.walkMinutes(journey.legs[i - 1].to, leg.from) ?? 0;
     if (fast && (i == 0 || !shinkansen.contains(journey.legs[i - 1].lineId))) boards++;
     minutes += leg.meters / 1000 / _kmhOf(network, leg.lineId) * 60;
   }
-  return minutes + rankingTransfers(network, journey) * transferMinutes + boards * shinkansenBoardMinutes;
+  return minutes + rankingTransfers(network, journey) * transferMinutes + walked + boards * shinkansenBoardMinutes;
 }
 
 /// 노선 종별 속도. 종별을 모르는 노선(손으로 만든 선로망)은 재래선으로 본다.
@@ -457,7 +459,19 @@ _ComboWalk _walkCombo(Network network, String from, String to, List<ComboStep> s
     } else if (group(edge.to) == group(at)) {
       (onto, next) = (edge.to, edge.from);
     } else {
-      return gap(at);
+      // 걸어서 갈아타는 다른 역에서 탄다. 출발역에서는 걷지 않는다(길찾기와 같은 규칙)
+      bool near(String node) => k > 0 && network.walkable(at, node, day);
+      // 두 끝 모두 걸어갈 수 있으면 다음 칸과 맞닿는 쪽으로 나간다
+      final after = k + 1 < steps.length ? network.edges[steps[k + 1].edge] : null;
+      bool leads(String node) => after == null ? group(node) == group(to) : [after.from, after.to].any((n) => group(n) == group(node));
+      if (near(edge.from) && (!near(edge.to) || leads(edge.to))) {
+        (onto, next) = (edge.from, edge.to);
+      } else if (near(edge.to)) {
+        (onto, next) = (edge.to, edge.from);
+      } else {
+        return gap(at);
+      }
+      walk.add(group(onto));
     }
     if (k > 0 && steps[k - 1].routeId != step.routeId) {
       turns.add((node: at, onto: onto, before: steps[k - 1].routeId, after: step.routeId));
@@ -837,7 +851,8 @@ int rankingTransfers(Network network, Journey journey) {
     final b = journey.legs[i + 1];
     if (journey.viaAt(i) != null || journey.seamAt(i) != null) continue;
     if (a.to == b.from && a.lineId == b.lineId) continue;
-    if (judgeBoundaryEarly(network, a, b, day: journey.day, dated: journey.dated) != null) continue;
+    final early = judgeBoundaryEarly(network, a, b, day: journey.day, dated: journey.dated);
+    if (early != null && early.kind != BoundaryKind.walk) continue;
     count++;
   }
   return count;

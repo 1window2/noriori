@@ -103,13 +103,13 @@ void main() {
     expect((await calls(journey)).single.kind, BoundaryKind.through);
   }, skip: skip);
 
-  test('鵜沼: 高山本線→名鉄犬山線(新鵜沼, 다른 노드)은 1990년 직통(C, other_node), 2002년 도보 환승(W)', () async {
+  test('鵜沼: 高山本線→名鉄犬山線(新鵜沼, 다른 역)은 늘 도보 환승(W). 직통하던 1990년에는 걷지 않고 연락선을 탄다', () async {
     String line(String route) => network.routes[route]!.lineId;
     final a = JourneyLeg(lineId: line('r_takayama_main_line'), routeId: 'r_takayama_main_line', from: 'n_gifu', to: 'n_unuma', meters: 0);
     final b = JourneyLeg(lineId: line('r_inuyama_line'), routeId: 'r_inuyama_line', from: 'n_shin_unuma', to: 'n_inuyama', meters: 0);
     Future<BoundaryCall> on(String date) async => judgeBoundary(network, a, b,
         linksA: await reader.routeLinks(a.routeId), linksB: await reader.routeLinks(b.routeId), day: DateSpan.parse(date));
-    expect((await on('1990-06-01')).kind, BoundaryKind.through);
+    expect((await on('1990-06-01')).kind, BoundaryKind.walk);
     final walk = await on('2002-06-01');
     expect(walk.kind, BoundaryKind.walk);
     expect([walk.toggle, walk.defaultAlighted], [false, true]);
