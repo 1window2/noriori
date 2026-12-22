@@ -90,10 +90,12 @@ void main() {
       expect(marks.line('l_narita_line'), isNull);
     }, skip: skip);
 
-    test('운행 계통 색 (上野東京ライン, 京浜東北線)', () {
-      expect(marks.service('s_ueno_tokyo')!.color, 0x800080);
-      expect(marks.service('s_keihin_tohoku')!.color, 0x00BFFF);
+    test('운행 계통 색·기호 (上野東京ライン, 京浜東北線 JK, 넓은 계통 中央東線)', () {
+      expect(marks.service('s_ueno_tokyo')!.color, 0x91278F);
+      expect(marks.service('s_keihin_tohoku')!.color, 0x00B2E5);
+      expect(marks.service('s_keihin_tohoku')!.code, 'JK');
       expect(marks.wide('s_keihin_tohoku'), isFalse);
+      expect(marks.wide('s_chuo_east'), isTrue);
     }, skip: skip);
   });
 }

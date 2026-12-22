@@ -8,7 +8,7 @@
 # 노선 → 문서: 노선 행의 궤간 근거(data/source/lines gauge[].source 「ja.wikipedia 문서 (노선 문서)」). 표시 이름으로는 맞추지 않는다
 # (根岸線·赤羽線처럼 같은 이름의 다른 노선 문서에 붙음). 운행 계통 → 문서: 정의 행 kana_source의 jawiki 「문서」.
 # 받는 항목: P31이 철도 노선·운행 계통 계열(LINE_TYPES)인 것만. 사업자 항목(函館市企業局交通部)은 버린다. 색이 둘 이상인 항목도 버린다.
-# 손 행(by가 wikidata가 아닌 행: 회사 공식 자료 등)은 그대로 두고, 같은 열쇠의 Wikidata 행을 만들지 않는다(손 행이 이김).
+# 손 행(by가 wikidata가 아닌 행: 회사 공식 자료 등)은 그대로 두고, 같은 노선·구간 열쇠의 Wikidata 행을 만들지 않는다(손 행이 이김, 기간과 관계없이).
 # 외부 요청의 User-Agent에는 연락처를 넣지 않는다
 import json,os,re,sys,glob,collections,datetime,urllib.parse,urllib.request
 ROOT=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..')
@@ -97,7 +97,8 @@ def gen(write):
     snapdoc=json.load(open(SNAP,encoding='utf-8'));snap=snapdoc['rows'];fetched=snapdoc['fetched']
     old=json.load(open(OUT,encoding='utf-8'))['rows'] if os.path.exists(OUT) else []
     hand=[r for r in old if r.get('by')!='wikidata']
-    key=lambda r:(r['line'],r.get('route'),r.get('from'),r.get('to'),r.get('valid_from'))
+    # 손 행은 같은 노선·구간의 Wikidata 행을 기간과 관계없이 막는다(기간을 나눈 손 행과 열린 Wikidata 행이 겹치지 않게)
+    key=lambda r:(r['line'],r.get('route'),r.get('from'),r.get('to'))
     taken={key(r) for r in hand}
     lt=line_titles();why=collections.Counter();rows=[]
     for lid,t in sorted(lt.items()):
@@ -110,7 +111,8 @@ def gen(write):
     print('노선 문서',len(lt),'Wikidata 색',len(rows),'손 행',len(hand),'빠짐',dict(why))
     sv=json.load(open(SVC,encoding='utf-8'));st=service_titles(sv);fill=0;sw=collections.Counter()
     for s in sv:
-        if s.get('color') or s['id'] not in st:continue
+        # 색 근거 칸만 있고 색이 빈 계통은 일부러 비운 것(넓은 계통 中央東線 등)이라 채우지 않는다
+        if s.get('color') or s.get('color_src') or s['id'] not in st:continue
         r,bad=pick(snap,st[s['id']])
         if bad:sw[bad]+=1;continue
         s['color']='#'+r['hex'][0];s['color_src']=src_of(r,fetched,st[s['id']]);fill+=1

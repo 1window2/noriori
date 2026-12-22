@@ -137,15 +137,18 @@ void main() {
       expect([for (final m in down) m.serviceId], everyElement('s_chuo_rapid'));
     });
 
-    test('東北新幹線 福島→仙台는 秋田新幹線으로 불리지 않고 고를 거리로 남는다', () {
-      final journey = find('n_fukushima_ou_main', 'n_sendai_senseki')
+    test('東北新幹線 仙台→盛岡은 秋田新幹線으로 불리지 않고 고를 거리로 남는다. 福島에 서지 않는 지금은 福島→仙台에서 고를 거리도 아니다', () {
+      Journey shinkansen(String from, String to) => find(from, to)
           .all
           .map((choice) => choice.journey)
           .firstWhere((j) => lines(j).join(',') == 'l_tohoku_shinkansen');
-      final shown = legMarks(network, journey, const [], marks: wide).single;
+      final shown = legMarks(network, shinkansen('n_sendai_senseki', 'n_morioka'), const [], marks: wide).single;
       expect(shown.serviceId, isNot('s_akita_shinkansen'));
       expect(shown.source, LegMarkSource.legal);
       expect(shown.options, contains('s_akita_shinkansen'));
+      final fukushima = legMarks(network, shinkansen('n_fukushima_ou_main', 'n_sendai_senseki'), const [], marks: wide).single;
+      expect(fukushima.serviceId, isNot('s_akita_shinkansen'));
+      expect(fukushima.options, isNot(contains('s_akita_shinkansen')), reason: '지금 판의 秋田新幹線은 福島에 서지 않는다');
     });
 
     test('東京→上野 東北本線: 계통이 겹쳐 법적 노선, 고르면 이웃 묶기 범위가 나온다', () async {
@@ -158,6 +161,46 @@ void main() {
       expect({for (final o in options) o.serviceId}, shown.options.toSet());
       final picked = pickLegService(network, journey, const [], leg: 0, serviceId: 's_keihin_tohoku', alighted: const []);
       expect(legMarks(network, journey, const [], picks: picked.picks, marks: wide).single.serviceId, 's_keihin_tohoku');
+    });
+
+    // 정차 조건(2026-12-22): 탄 역·내린 역에 서지 않는 계통은 덮어도 권하지도 이름 붙이지도 않는다
+    test('五反田→恵比寿: 五反田를 지나치는 埼京線·湘南新宿ライン은 고를 거리가 아니다', () {
+      final journey = find('n_gotanda', 'n_ebisu').all.first.journey;
+      expect(lines(journey), ['l_yamanote_line']);
+      final shown = legMarks(network, journey, const [], marks: wide).single;
+      expect(shown.options, isNot(contains('s_saikyo')));
+      expect(shown.options, isNot(contains('s_shonan_shinjuku')));
+      final options = {for (final o in serviceOptions(network, journey, const [], leg: 0, alighted: const [], marks: wide)) o.serviceId};
+      expect(options, isNot(anyOf(contains('s_saikyo'), contains('s_shonan_shinjuku'))));
+      expect(options, shown.options.toSet());
+      // 고른 적이 있어도(옛 기록) 서지 않는 계통은 산 표시가 아니다
+      final stale = legMarks(network, journey, const [], picks: const ['s_saikyo'], marks: wide).single;
+      expect(stale.source, isNot(LegMarkSource.picked));
+    });
+
+    test('東京→上野: 山手線·京浜東北線을 권한다', () {
+      final journey = find('n_tokyo', 'n_ueno').all.map((choice) => choice.journey).firstWhere((j) => lines(j).join(',') == 'l_tohoku_main_line');
+      final options = {for (final o in serviceOptions(network, journey, const [], leg: 0, alighted: const [], marks: wide)) o.serviceId};
+      expect(options, containsAll(['s_yamanote_loop', 's_keihin_tohoku']));
+    });
+
+    test('新宿→東京: 기본 경계 그대로 中央線快速으로 저절로 불린다', () async {
+      final journey = find('n_shinjuku', 'n_tokyo')
+          .all
+          .map((choice) => choice.journey)
+          .firstWhere((j) => j.legs.every((leg) => const {'l_yamanote_line', 'l_chuo_main_line', 'l_tohoku_main_line'}.contains(leg.lineId)));
+      final judged = await calls(journey);
+      final shown = legMarks(network, journey, judged, marks: wide);
+      expect([for (final m in shown) m.serviceId], everyElement('s_chuo_rapid'), reason: lines(journey).join(','));
+      expect([for (final m in shown) m.source], everyElement(LegMarkSource.auto));
+    });
+
+    test('정차역 목록 없는 계통 판 수(덮음으로 대신 판정)', () {
+      final count = servicesWithoutStops(network);
+      // 자료 보강의 크기를 적어 둔다. 늘어나면 정차 조건이 덜 걸러 낸다
+      expect(count, greaterThanOrEqualTo(0));
+      // ignore: avoid_print
+      print('정차역 목록 없는 계통 판: $count');
     });
 
     test('고리 계통: 大阪環状線 구간(大阪→京橋, 天王寺 넘어 鶴橋→大阪)을 大阪環状線 계통이 덮는다', () {

@@ -125,14 +125,6 @@
    "https://ja.wikipedia.org/w/index.php?title=上野東京ライン&oldid=110893206"
   ]
  },
- "中央線快速": {
-  "service": "s_chuo_rapid",
-  "ko": "츄오선 쾌속",
-  "why": "中央快速線의 JR 안내 이름(위키 문서 제목).",
-  "src": [
-   "https://ja.wikipedia.org/w/index.php?title=中央線快速&oldid=111482985"
-  ]
- },
  "中央・総武線各駅停車": {
   "service": "s_chuo_sobu_local",
   "ko": "츄오·소부선 각역정차",
@@ -443,6 +435,287 @@
   "why": "近江鉄道 八日市線 八日市–近江八幡 전체의 애칭(2013-03-16 本線 애칭과 함께로 보이나 八日市線 문서엔 날짜 없음). 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=近江鉄道八日市線&oldid=108616013"
+  ]
+ },
+ "南海線": {
+  "line_id": "l_nankai_main_line",
+  "ko": "난카이선",
+  "en": "Nankai Line",
+  "kana": "なんかいせん",
+  "kana_source": "jawiki「南海本線」revid 111799311: 「南海本線自体を指して…通称南海線（なんかいせん）と呼称」(읽기는 南海本線 なんかいほんせん에서 本을 뺀 꼴, 문서에 「なんかいせん」 직접 표기는 없음)",
+  "why": "南海線: 법적 노선 전체의 애칭·안내 이름(수집 행 s_nankai_line, 南海電気鉄道).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=南海本線&oldid=111799311",
+   "https://www.nankai.co.jp/traffic/railmap.html (2026-12-22 열람, 노선 목록 「南海線」「高野線」「高野線(汐見橋〜岸里玉出)」「高野山ケーブルカー」)"
+  ]
+ },
+ "高野山ケーブル": {
+  "line_id": "l_koyasan_cable",
+  "ko": "고야산 케이블",
+  "en": "Koyasan Cable Car",
+  "kana": "こうやさんけーぶる",
+  "kana_source": "jawiki「南海鋼索線」revid 110185739: 通称は「高野山ケーブル」(읽기 직접 표기 없음, 高野山 こうやさん)",
+  "why": "高野山ケーブル: 법적 노선 전체의 애칭·안내 이름(수집 행 s_koyasan_cable, 南海電気鉄道).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=南海鋼索線&oldid=110185739",
+   "https://www.nankai.co.jp/traffic/railmap.html (2026-12-22 열람, 노선 목록 「南海線」「高野線」「高野線(汐見橋〜岸里玉出)」「高野山ケーブルカー」)"
+  ]
+ },
+ "石清水八幡宮参道ケーブル": {
+  "line_id": "l_iwashimizu_hachimangu_sando_cable",
+  "ko": "이와시미즈하치만구 산도 케이블",
+  "en": "Iwashimizu-hachimangu Sando Cable",
+  "kana": "いわしみずはちまんぐうさんどうけーぶる",
+  "kana_source": "jawiki「京阪鋼索線」revid 110143646: 「石清水八幡宮参道ケーブル」(읽기 직접 표기 없음; 石清水八幡宮 いわしみずはちまんぐう)",
+  "why": "石清水八幡宮参道ケーブル: 법적 노선 전체의 애칭·안내 이름(수집 행 s_iwashimizu_cable, 京阪電気鉄道).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=京阪鋼索線&oldid=110143646"
+  ]
+ },
+ "叡山ケーブル": {
+  "line_id": "l_eizan_cable",
+  "ko": "에이잔 케이블",
+  "en": "Eizan Cable",
+  "kana": "えいざんけーぶる",
+  "kana_source": "jawiki「京福電気鉄道鋼索線」revid 108629635: 通称は叡山ケーブル（えいざんケーブル）",
+  "why": "叡山ケーブル: 법적 노선 전체의 애칭·안내 이름(수집 행 s_eizan_cable, 京福電気鉄道).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=京福電気鉄道鋼索線&oldid=108629635"
+  ]
+ },
+ "生駒ケーブル": {
+  "line_id": "l_ikoma_cable_line",
+  "ko": "이코마 케이블",
+  "en": "Ikoma Cable Line",
+  "kana": "いこまけーぶる",
+  "kana_source": "jawiki「近鉄生駒鋼索線」revid 112018338: 生駒ケーブル（いこまケーブル）とも呼ばれる",
+  "why": "生駒ケーブル: 법적 노선 전체의 애칭·안내 이름(수집 행 s_ikoma_cable, 近畿日本鉄道).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=近鉄生駒鋼索線&oldid=112018338"
+  ]
+ },
+ "西信貴ケーブル": {
+  "line_id": "l_nishi_shigi_cable_line",
+  "ko": "니시시기 케이블",
+  "en": "Nishi-Shigi Cable Line",
+  "kana": "にししぎけーぶる",
+  "kana_source": "jawiki「近鉄西信貴鋼索線」revid 111580551: 西信貴ケーブルとも呼ばれる (読み: 西信貴鋼索線 にししぎこうさくせん)",
+  "why": "西信貴ケーブル: 법적 노선 전체의 애칭·안내 이름(수집 행 s_nishi_shigi_cable, 近畿日本鉄道).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=近鉄西信貴鋼索線&oldid=111580551"
+  ]
+ },
+ "北大阪急行線": {
+  "line_id": "l_namboku_line_kita_osaka_kyuko",
+  "ko": "기타오사카 급행선",
+  "en": "Kita-Osaka Kyuko Line",
+  "kana": "きたおおさかきゅうこうせん",
+  "kana_source": "jawiki「北大阪急行電鉄南北線」revid 111622054: 「旅客案内において正式な路線名称で案内されることはほとんどなく、一般的に「北大阪急行線」あるいは「北急線」の呼称」(읽기 직접 표기 없음)",
+  "why": "北大阪急行線: 법적 노선 전체의 애칭·안내 이름(수집 행 s_kitakyu, 北大阪急行電鉄).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=北大阪急行電鉄南北線&oldid=111622054"
+  ],
+  "since": "1970-02-24"
+ },
+ "彩都線": {
+  "line_id": "l_saito_line",
+  "ko": "사이토선",
+  "en": "Saito Line",
+  "kana": "さいとせん",
+  "kana_source": "jawiki「大阪モノレール彩都線」revid 110412974: 彩都線（さいとせん）…正式な路線名は国際文化公園都市モノレール線…旅客案内上は使用されていない",
+  "why": "彩都線: 법적 노선 전체의 애칭·안내 이름(수집 행 s_saito_line, 大阪モノレール).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=大阪モノレール彩都線&oldid=110412974"
+  ],
+  "since": "1998-10-01"
+ },
+ "ニュートラム": {
+  "line_id": "l_nanko_port_town_line",
+  "ko": "뉴트램",
+  "en": "New Tram",
+  "kana": "にゅーとらむ",
+  "kana_source": "jawiki「Osaka Metro南港ポートタウン線」revid 109696988: 正式名称は大阪市中量軌道南港ポートタウン線で、愛称はニュートラム",
+  "why": "ニュートラム: 법적 노선 전체의 애칭·안내 이름(수집 행 s_newtram, 大阪市高速電気軌道).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=Osaka_Metro南港ポートタウン線&oldid=109696988"
+  ],
+  "since": "1981-03-16"
+ },
+ "夢かもめ": {
+  "line_id": "l_kaigan_line",
+  "ko": "유메카모메",
+  "en": "Yume-Kamome",
+  "kana": "ゆめかもめ",
+  "kana_source": "jawiki「神戸市営地下鉄海岸線」revid 112141006: 愛称は夢かもめ",
+  "why": "夢かもめ: 법적 노선 전체의 애칭·안내 이름(수집 행 s_kobe_kaigan_yumekamome, 神戸市交通局).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=神戸市営地下鉄海岸線&oldid=112141006"
+  ],
+  "since": "2001-07-07"
+ },
+ "あおなみ線": {
+  "line_id": "l_aonami_line",
+  "ko": "아오나미선",
+  "en": "Aonami Line",
+  "kana": "あおなみせん",
+  "kana_source": "jawiki「名古屋臨海高速鉄道あおなみ線」revid 110783849: あおなみ線（あおなみせん）",
+  "why": "あおなみ線: 법적 노선 전체의 애칭·안내 이름(수집 행 s_aonami, 名古屋臨海高速鉄道).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=名古屋臨海高速鉄道あおなみ線&oldid=110783849"
+  ],
+  "since": "2004-10-06"
+ },
+ "天浜線": {
+  "line_id": "l_tenryu_hamanako_line",
+  "ko": "덴하마선",
+  "en": "Tenhama Line",
+  "kana": "てんはません",
+  "kana_source": "jawiki「天竜浜名湖鉄道天竜浜名湖線」revid 112090634: 略称は天浜線（てんはません）",
+  "why": "天浜線: 법적 노선 전체의 애칭·안내 이름(수집 행 s_tenhama, 天竜浜名湖鉄道).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=天竜浜名湖鉄道天竜浜名湖線&oldid=112090634"
+  ],
+  "since": "1987-03-15"
+ },
+ "南アルプスあぷとライン": {
+  "line_id": "l_ikawa_line",
+  "ko": "미나미알프스 아푸토 라인",
+  "en": "Minami Alps Abt Line",
+  "kana": "みなみあるぷすあぷとらいん",
+  "kana_source": "jawiki「大井川鐵道井川線」revid 110204189: 南アルプスあぷとラインの愛称",
+  "why": "南アルプスあぷとライン: 법적 노선 전체의 애칭·안내 이름(수집 행 s_apt_line, 大井川鐵道).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=大井川鐵道井川線&oldid=110204189"
+  ],
+  "since": "1999-08-01"
+ },
+ "多摩モノレール": {
+  "line_id": "l_tama_toshi_monorail_line",
+  "ko": "다마 모노레일",
+  "en": "Tama Monorail",
+  "kana": "たまものれーる",
+  "kana_source": "표기 그대로(多摩=たま)",
+  "why": "多摩モノレール: 법적 노선 전체의 애칭·안내 이름(수집 행 s_tama_monorail, 多摩都市モノレール).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=多摩都市モノレール線&oldid=112114737"
+  ],
+  "since": "1998-11-27"
+ },
+ "箱根登山電車": {
+  "line_id": "l_hakone_tozan_train",
+  "ko": "하코네 등산 전차",
+  "en": "Hakone Tozan Railway",
+  "kana": "はこねとざんでんしゃ",
+  "kana_source": "jawiki「小田急箱根鉄道線」revid 112011499: 「箱根登山電車」（はこねとざんでんしゃ）",
+  "why": "箱根登山電車: 법적 노선 전체의 애칭·안내 이름(수집 행 s_hakone_tozan_train, 小田急箱根).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=小田急箱根鉄道線&oldid=112011499",
+   "https://www.hakonenavi.jp/transportation/routemap/",
+   "https://www.odakyu-hakone.jp/ (2026-12-22 열람) 메뉴 「箱根登山電車 箱根登山ケーブルカー 箱根ロープウェイ 箱根海賊船」; https://www.odakyu.jp/program/info/data.info/8052_1284200_.pdf 小田急電鉄 등 2013-12-24 第13-G26号 「箱根登山線（電車・ケーブルカー）」「箱根登山電車、箱根登山ケーブルカー、箱根ロープウェイ、箱根海賊船ナンバリング一覧」"
+  ]
+ },
+ "箱根登山ケーブルカー": {
+  "line_id": "l_hakone_tozan_cable_car",
+  "ko": "하코네 등산 케이블카",
+  "en": "Hakone Tozan Cablecar",
+  "kana": "はこねとざんけーぶるかー",
+  "kana_source": "jawiki「小田急箱根鋼索線」revid 112008660: 「箱根登山ケーブルカー」（はこねとざんケーブルカー）",
+  "why": "箱根登山ケーブルカー: 법적 노선 전체의 애칭·안내 이름(수집 행 s_hakone_tozan_cable, 小田急箱根).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=小田急箱根鋼索線&oldid=112008660",
+   "https://www.odakyu-hakone.jp/ (2026-12-22 열람) 메뉴 「箱根登山電車 箱根登山ケーブルカー 箱根ロープウェイ 箱根海賊船」; https://www.odakyu.jp/program/info/data.info/8052_1284200_.pdf 小田急電鉄 등 2013-12-24 第13-G26号 「箱根登山線（電車・ケーブルカー）」「箱根登山電車、箱根登山ケーブルカー、箱根ロープウェイ、箱根海賊船ナンバリング一覧」"
+  ]
+ },
+ "ライトライン": {
+  "line_id": "l_utsunomiya_haga_light_rail_line",
+  "ko": "라이트라인",
+  "en": "Lightline",
+  "kana": "らいとらいん",
+  "kana_source": "표기 그대로",
+  "why": "ライトライン: 법적 노선 전체의 애칭·안내 이름(수집 행 s_utsunomiya_lightline, 宇都宮ライトレール).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=宇都宮ライトレール宇都宮芳賀ライトレール線&oldid=111851706",
+   "https://www.city.utsunomiya.lg.jp/_res/projects/default_project/_page_/001/033/201/01.pdf p.38 宇都宮市 2023-09-28 「愛称「ライトライン（LIGHTLINE）」の使用対象範囲拡大について」「車両愛称…「ライトライン」を、路線や事業などの一体的な愛称として」 표: 路線名称「宇都宮芳賀ライトレール線」 これまで ― → 今後 ライトライン",
+   "https://www.shimotsuke.co.jp/articles/-/796470"
+  ],
+  "since": "2023-09-28"
+ },
+ "上野動物園モノレール": {
+  "line_id": "l_ueno_zoo_monorail_line",
+  "ko": "우에노 동물원 모노레일",
+  "en": "Ueno Zoo Monorail",
+  "kana": "うえのどうぶつえんものれーる",
+  "kana_source": "표기 그대로",
+  "why": "上野動物園モノレール: 법적 노선 전체의 애칭·안내 이름(수집 행 s_ueno_zoo_monorail, 東京都交通局).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=東京都交通局上野懸垂線&oldid=112000011"
+  ],
+  "since": "1957-12-17"
+ },
+ "アストラムライン": {
+  "line_id": "l_astram_line",
+  "ko": "아스트럼 라인",
+  "en": "Astram Line",
+  "kana": "あすとらむらいん",
+  "kana_source": "https://ja.wikipedia.org/w/index.php?title=広島高速交通広島新交通1号線&oldid=111808227 「アストラムライン (Astram line) の愛称」(가타카나라 그대로 히라가나)",
+  "why": "アストラムライン: 법적 노선 전체의 애칭·안내 이름(수집 행 s_astram, 広島高速交通).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=広島高速交通広島新交通1号線&oldid=111808227",
+   "https://www.astramline.co.jp/"
+  ],
+  "since": "1994-08-20"
+ },
+ "ゆいレール": {
+  "line_id": "l_okinawa_urban_monorail_line",
+  "ko": "유이레일",
+  "en": "Yui Rail",
+  "kana": "ゆいれーる",
+  "kana_source": "https://ja.wikipedia.org/w/index.php?title=沖縄都市モノレール線&oldid=112201806 「愛称は「ゆいレール」」(히라가나·가타카나 그대로)",
+  "why": "ゆいレール: 법적 노선 전체의 애칭·안내 이름(수집 행 s_yui_rail, 沖縄都市モノレール).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=沖縄都市モノレール線&oldid=112201806"
+  ],
+  "since": "2003-08-10"
+ },
+ "ごめん・なはり線": {
+  "line_id": "l_asa_line",
+  "ko": "고멘·나하리선",
+  "en": "Gomen-Nahari Line",
+  "kana": "ごめん・なはりせん",
+  "kana_source": "https://ja.wikipedia.org/w/index.php?title=土佐くろしお鉄道ごめん・なはり線&oldid=111944106 「ごめん・なはり線（ごめん・なはりせん）」",
+  "why": "ごめん・なはり線: 법적 노선 전체의 애칭·안내 이름(수집 행 s_gomen_nahari, 土佐くろしお鉄道).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=土佐くろしお鉄道ごめん・なはり線&oldid=111944106",
+   "https://www.tosakuro.com/"
+  ],
+  "since": "2002-07-01"
+ },
+ "スカイレールみどり坂線": {
+  "line_id": "l_seno_line",
+  "ko": "스카이레일 미도리자카선",
+  "en": "Skyrail Midorizaka Line",
+  "kana": "すかいれーるみどりざかせん",
+  "kana_source": "일반 읽기(みどり坂 みどりざか), 출처 인용 없음",
+  "why": "スカイレールみどり坂線: 법적 노선 전체의 애칭·안내 이름(수집 행 s_skyrail_midorizaka, スカイレールサービス).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=広島短距離交通瀬野線&oldid=109574762"
+  ],
+  "since": "1998-08-28"
+ },
+ "中央快速線": {
+  "service": "s_chuo_rapid",
+  "ko": "츄오 쾌속선",
+  "why": "中央線快速의 옛 표기(통칭). 공식 표기는 中央線快速(JR東日本 2016-04-06 보도자료 別紙1).",
+  "src": [
+   "https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf"
+  ]
+ },
+ "総武快速線": {
+  "service": "s_sobu_rapid",
+  "ko": "소부 쾌속선",
+  "why": "総武線快速의 옛 표기(통칭). 공식 표기는 総武線快速(JR東日本 2016-04-06 보도자료 別紙1).",
+  "src": [
+   "https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf"
   ]
  }
 }

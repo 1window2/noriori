@@ -1580,6 +1580,131 @@
 - {"entity_type": "service", "id": "s_okayama_seikibashi", "lang": "en", "text": "Seikibashi Line (Okayama-Ekimae~Seikibashi)", "source": "hand"}
 - {"entity_type": "service", "id": "s_sapporo_streetcar", "lang": "en", "text": "Sapporo Streetcar", "source": "hand"}
 - {"entity_type": "service", "id": "s_tosaden_sambashi", "lang": "en", "text": "Tosaden Kotsu Sambashi Line (Kochi-Ekimae)", "source": "hand"}
+- {"entity_type": "service", "id": "s_joetsu_shinkansen_gala", "lang": "en", "text": "Joetsu Shinkansen (Echigo-Yuzawa~GALA Yuzawa)", "source": "hand"}
+- {"entity_type": "service", "id": "s_nankai_rinkan_sunline", "lang": "en", "text": "Rinkan Sun Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_koya_hana", "lang": "en", "text": "Koya Flower Railway", "source": "hand"}
+- {"entity_type": "service", "id": "s_fujikoshi_kamidaki", "lang": "en", "text": "Fujikoshi-Kamidaki Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_1", "lang": "en", "text": "Toyama City Tram Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_2", "lang": "en", "text": "Toyama City Tram Route 2", "source": "hand"}
+- {"entity_type": "service", "id": "s_toyama_tram_3", "lang": "en", "text": "Toyama City Tram Route 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_mekama", "lang": "en", "text": "Tokyu Mekama Line", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_1", "lang": "en", "text": "Hiroden Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_2", "lang": "en", "text": "Hiroden Route 2", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_3", "lang": "en", "text": "Hiroden Route 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_5", "lang": "en", "text": "Hiroden Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_6", "lang": "en", "text": "Hiroden Route 6", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_7", "lang": "en", "text": "Hiroden Route 7", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_8", "lang": "en", "text": "Hiroden Route 8", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_9", "lang": "en", "text": "Hiroden Route 9", "source": "hand"}
+- {"entity_type": "service", "id": "s_hiroden_loop", "lang": "en", "text": "Hiroden Loop Route", "source": "hand"}
+- {"entity_type": "service", "id": "s_iyotetsu_1", "lang": "en", "text": "Iyotetsu Route 1 (Loop Line)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iyotetsu_2", "lang": "en", "text": "Iyotetsu Route 2 (Loop Line)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iyotetsu_3", "lang": "en", "text": "Iyotetsu Route 3 (Matsuyama-shi Station Line)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iyotetsu_5", "lang": "en", "text": "Iyotetsu Route 5 (JR Matsuyama Station Line)", "source": "hand"}
+- {"entity_type": "service", "id": "s_iyotetsu_6", "lang": "en", "text": "Iyotetsu Route 6 (Honmachi Line)", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_1", "lang": "en", "text": "Toden Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_2", "lang": "en", "text": "Toden Route 2", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_3", "lang": "en", "text": "Toden Route 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_4", "lang": "en", "text": "Toden Route 4", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_5", "lang": "en", "text": "Toden Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_6", "lang": "en", "text": "Toden Route 6", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_7", "lang": "en", "text": "Toden Route 7", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_8", "lang": "en", "text": "Toden Route 8", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_9", "lang": "en", "text": "Toden Route 9", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_10", "lang": "en", "text": "Toden Route 10", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_11", "lang": "en", "text": "Toden Route 11", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_12", "lang": "en", "text": "Toden Route 12", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_13", "lang": "en", "text": "Toden Route 13", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_14", "lang": "en", "text": "Toden Route 14", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_15", "lang": "en", "text": "Toden Route 15", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_16", "lang": "en", "text": "Toden Route 16", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_17", "lang": "en", "text": "Toden Route 17", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_18", "lang": "en", "text": "Toden Route 18", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_19", "lang": "en", "text": "Toden Route 19", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_20", "lang": "en", "text": "Toden Route 20", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_21", "lang": "en", "text": "Toden Route 21", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_22", "lang": "en", "text": "Toden Route 22", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_23", "lang": "en", "text": "Toden Route 23", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_24", "lang": "en", "text": "Toden Route 24", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_25", "lang": "en", "text": "Toden Route 25", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_26", "lang": "en", "text": "Toden Route 26", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_27", "lang": "en", "text": "Toden Route 27", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_28", "lang": "en", "text": "Toden Route 28", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_29", "lang": "en", "text": "Toden Route 29", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_30", "lang": "en", "text": "Toden Route 30", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_31", "lang": "en", "text": "Toden Route 31", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_32", "lang": "en", "text": "Toden Route 32", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_33", "lang": "en", "text": "Toden Route 33", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_34", "lang": "en", "text": "Toden Route 34", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_35", "lang": "en", "text": "Toden Route 35", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_36", "lang": "en", "text": "Toden Route 36", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_37", "lang": "en", "text": "Toden Route 37", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_38", "lang": "en", "text": "Toden Route 38", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_39", "lang": "en", "text": "Toden Route 39", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_40", "lang": "en", "text": "Toden Route 40", "source": "hand"}
+- {"entity_type": "service", "id": "s_toden_41", "lang": "en", "text": "Toden Route 41", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_1", "lang": "en", "text": "Kyoto City Tram Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_2", "lang": "en", "text": "Kyoto City Tram Route 2", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_4", "lang": "en", "text": "Kyoto City Tram Route 4", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_5", "lang": "en", "text": "Kyoto City Tram Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_6", "lang": "en", "text": "Kyoto City Tram Route 6", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_7", "lang": "en", "text": "Kyoto City Tram Route 7", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_8", "lang": "en", "text": "Kyoto City Tram Route 8", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_9", "lang": "en", "text": "Kyoto City Tram Route 9", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_10", "lang": "en", "text": "Kyoto City Tram Route 10", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_11", "lang": "en", "text": "Kyoto City Tram Route 11", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_12", "lang": "en", "text": "Kyoto City Tram Route 12", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_13", "lang": "en", "text": "Kyoto City Tram Route 13", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_14", "lang": "en", "text": "Kyoto City Tram Route 14", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_15", "lang": "en", "text": "Kyoto City Tram Route 15", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_17", "lang": "en", "text": "Kyoto City Tram Route 17", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_18", "lang": "en", "text": "Kyoto City Tram Route 18", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_19", "lang": "en", "text": "Kyoto City Tram Route 19", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_20", "lang": "en", "text": "Kyoto City Tram Route 20", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_21", "lang": "en", "text": "Kyoto City Tram Route 21", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_22", "lang": "en", "text": "Kyoto City Tram Route 22", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_2", "lang": "en", "text": "Nagoya City Tram Route 2", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_3", "lang": "en", "text": "Nagoya City Tram Route 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_11", "lang": "en", "text": "Nagoya City Tram Route 11", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_12", "lang": "en", "text": "Nagoya City Tram Route 12", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_13", "lang": "en", "text": "Nagoya City Tram Route 13", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_18", "lang": "en", "text": "Nagoya City Tram Route 18", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_20", "lang": "en", "text": "Nagoya City Tram Route 20", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_21", "lang": "en", "text": "Nagoya City Tram Route 21", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_22", "lang": "en", "text": "Nagoya City Tram Route 22", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_30", "lang": "en", "text": "Nagoya City Tram Route 30", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_33", "lang": "en", "text": "Nagoya City Tram Route 33", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_34", "lang": "en", "text": "Nagoya City Tram Route 34", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_35", "lang": "en", "text": "Nagoya City Tram Route 35", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_51", "lang": "en", "text": "Nagoya City Tram Route 51", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_60", "lang": "en", "text": "Nagoya City Tram Route 60", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_61", "lang": "en", "text": "Nagoya City Tram Route 61", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_63", "lang": "en", "text": "Nagoya City Tram Route 63", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_70", "lang": "en", "text": "Nagoya City Tram Route 70", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_80", "lang": "en", "text": "Nagoya City Tram Route 80", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_81", "lang": "en", "text": "Nagoya City Tram Route 81", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagoya_city_tram_82", "lang": "en", "text": "Nagoya City Tram Route 82", "source": "hand"}
+- {"entity_type": "service", "id": "s_sapporo_tram_1", "lang": "en", "text": "Sapporo City Tram Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_1", "lang": "en", "text": "Nishitetsu Fukuoka City Line Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_5", "lang": "en", "text": "Nishitetsu Fukuoka City Line Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_8", "lang": "en", "text": "Nishitetsu Fukuoka City Line Route 8", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_10", "lang": "en", "text": "Nishitetsu Fukuoka City Line Route 10", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_16", "lang": "en", "text": "Nishitetsu Fukuoka City Line Route 16", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_20", "lang": "en", "text": "Nishitetsu Fukuoka City Line Route 20", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishitetsu_fukuoka_tram_25", "lang": "en", "text": "Nishitetsu Fukuoka City Line Route 25", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakodate_tram_3_old", "lang": "en", "text": "Hakodate City Tram Route 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_kagoshima_tram_3_old", "lang": "en", "text": "Kagoshima City Tram Route 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_ako_okayama_tenwa", "lang": "en", "text": "Akō Line (Okayama~Tenwa)", "source": "hand"}
+- {"entity_type": "service", "id": "s_hakubi_okayama_yonago", "lang": "en", "text": "Hakubi Line (Okayama~Yonago)", "source": "hand"}
+- {"entity_type": "service", "id": "s_inbi_tottori_tsuyama", "lang": "en", "text": "Imbi Line (Tottori~Tsuyama)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kabe_hiroshima_aki_kameyama", "lang": "en", "text": "Kabe Line (Hiroshima~Aki-Kameyama)", "source": "hand"}
+- {"entity_type": "service", "id": "s_geibi_hiroshima_niimi", "lang": "en", "text": "Geibi Line (Hiroshima~Niimi)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kure_hiroshima_mihara", "lang": "en", "text": "Kure Line (Hiroshima~Mihara)", "source": "hand"}
+- {"entity_type": "service", "id": "s_hitahikosan_kokura_tagawa_gotoji", "lang": "en", "text": "Hitahikosan Line (Kokura~Tagawagotōji)", "source": "hand"}
+- {"entity_type": "service", "id": "s_chikuhi_meinohama_nishi_karatsu", "lang": "en", "text": "Chikuhi Line (Meinohama~Nishi-Karatsu)", "source": "hand"}
+- {"entity_type": "service", "id": "s_yosan_matsuyama_uwajima", "lang": "en", "text": "Yosan Line (Matsuyama~Uwajima)", "source": "hand"}
+- {"entity_type": "service", "id": "s_yodo_wakai_uwajima", "lang": "en", "text": "Yodo Line (Wakai~Uwajima)", "source": "hand"}
+- {"entity_type": "service", "id": "s_wadamisaki", "lang": "en", "text": "Wadamisaki Line", "source": "hand"}
 - {"entity_type": "route", "id": "r_hakodate_main_line", "lang": "en", "text": "Hakodate~Asahikawa", "source": "rule"}
 - {"entity_type": "route", "id": "r_hakodate_main_line_sunagawa_kami_sunagawa", "lang": "en", "text": "Sunagawa~Kami-Sunagawa", "source": "rule"}
 - {"entity_type": "route", "id": "r_hakodate_main_line_bibai_minami_bibai", "lang": "en", "text": "Bibai~Minami-Bibai", "source": "rule"}

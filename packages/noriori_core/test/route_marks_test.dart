@@ -31,6 +31,23 @@ void main() {
       expect(ended.line('l_y', day: '1965-01-01')!.color, 1);
     });
 
+    test('기호·꼴은 그날 행이 맞을 때만: 맞는 행이 없어 떨어지면 색만', () {
+      // 1990년 개업 노선에 2018년부터 기호가 붙음(앞 기간 행 없음). 1985년 날짜는 어느 행에도 맞지 않는다
+      final late = RouteMarks(lines: [
+        RouteMark(owner: 'l_k', period: span('2018-03-17', DateSpan.maxDate), color: 0x00B2E5, code: 'JK', shape: '{"frame":"rounded"}'),
+      ]);
+      final old = late.line('l_k', day: '1985-01-01')!;
+      expect(old.color, 0x00B2E5);
+      expect(old.code, isNull);
+      expect(old.shape, isNull);
+      expect(late.line('l_k', day: '2020-01-01')!.code, 'JK');
+      expect(late.line('l_k')!.code, 'JK', reason: '날짜를 모르면 열린 기간 행 그대로');
+      // 색 없이 기호만 있는 행은 떨어지면 아무것도 남지 않는다
+      final codeOnly = RouteMarks(services: [RouteMark(owner: 's_k', period: span('2016-03-26', DateSpan.maxDate), code: 'JU')]);
+      expect(codeOnly.service('s_k', day: '2000-01-01'), isNull);
+      expect(codeOnly.service('s_k', day: '2017-01-01')!.code, 'JU');
+    });
+
     test('확실한 행이 아마인 행보다 먼저', () {
       final fuzzy = RouteMark(owner: 'l_z', period: span('1960-01-01', '1970-12-31', toLo: '1970-01-01'), color: 1);
       final sure = RouteMark(owner: 'l_z', period: span('1970-06-01', DateSpan.maxDate), color: 2);
@@ -75,6 +92,32 @@ void main() {
 
     test('노선 전체 행 고르기는 구간 행을 보지 않는다', () {
       expect(marks.line('l_t'), whole);
+    });
+
+    test('날짜가 있으면 그날 맞는 구간 행만, 기호 도입 전은 노선 전체 행', () {
+      // 宇都宮線 JU처럼 계통 전체는 색만, 東京–大宮 구간 행에만 기호(2016-03-26부터)
+      const plain = RouteMark(owner: 's_u', color: 0xF68B1E);
+      final ju = RouteMark(owner: 's_u', routeId: 'r_u', fromNode: 'n_tokyo', toNode: 'n_omiya', period: span('2016-03-26', DateSpan.maxDate), color: 0xF68B1E, code: 'JU');
+      final u = RouteMarks(services: [plain, ju], seqs: {
+        'r_u': {'n_tokyo': [0], 'n_akabane': [5], 'n_omiya': [10], 'n_utsunomiya': [30]},
+      });
+      expect(u.serviceOver('s_u', routeId: 'r_u', from: 'n_akabane', to: 'n_omiya', day: '2010-01-01'), [plain]);
+      expect(u.serviceOver('s_u', routeId: 'r_u', from: 'n_akabane', to: 'n_omiya', day: '2020-01-01'), [ju]);
+      expect(u.serviceOver('s_u', routeId: 'r_u', from: 'n_akabane', to: 'n_omiya'), [ju]);
+      expect(u.serviceOver('s_u', routeId: 'r_u', from: 'n_akabane', to: 'n_utsunomiya', day: '2020-01-01'), [ju, plain]);
+    });
+
+    test('노선 전체 행 없이 구간 행뿐이면 기호 도입 전은 구간 행의 색만', () {
+      // 三河線처럼 知立–猿投 구간 행(MY)만 있고 그 시작이 기호 도입일
+      final my = RouteMark(owner: 'l_m', routeId: 'r_m', fromNode: 'n_chiryu', toNode: 'n_sanage', period: span('2016-03-31', DateSpan.maxDate), color: 0x9AAB43, code: 'MY', shape: '{"frame":"rounded"}');
+      final m = RouteMarks(lines: [my], seqs: {
+        'r_m': {'n_chiryu': [0], 'n_toyota': [5], 'n_sanage': [8]},
+      });
+      final old = m.lineOver('l_m', routeId: 'r_m', from: 'n_chiryu', to: 'n_toyota', day: '2000-01-01').single;
+      expect(old.color, 0x9AAB43);
+      expect(old.code, isNull);
+      expect(old.shape, isNull);
+      expect(m.lineOver('l_m', routeId: 'r_m', from: 'n_chiryu', to: 'n_toyota', day: '2020-01-01'), [my]);
     });
 
     test('고리 계통은 가장 짧은 범위', () {
