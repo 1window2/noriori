@@ -4,6 +4,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/widgets/nav_tile.dart';
 import '../../../app/date_text.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/deleted_controller.dart';
@@ -36,7 +37,7 @@ class DeletedScreen extends ConsumerWidget {
     final t = context.t.deleted;
     final records = ref.watch(deletedRecordsProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
+      appBar: AppBar(title: AppBarTitle(t.title)),
       body: switch (records) {
         AsyncValue(hasValue: true, value: final list?) when list.isEmpty => Center(
             child: Padding(

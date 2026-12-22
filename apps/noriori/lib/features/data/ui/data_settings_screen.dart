@@ -11,6 +11,7 @@ import 'deleted_screen.dart';
 import 'format.dart';
 import 'merge_preview_dialog.dart';
 import '../../../app/log.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/notice_snack.dart';
 
 /// 백업 파일 내보내기를 가리키는 표. CSV 2종은 [ExportKind]로 가린다.
@@ -76,7 +77,7 @@ class DataSettingsScreen extends ConsumerWidget {
     Widget? spinner(Object what) =>
         exporting == what ? const SizedBox.square(dimension: 20, child: CircularProgressIndicator()) : null;
     return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
+      appBar: AppBar(title: AppBarTitle(t.title)),
       body: ListView(
         children: [
           ListTile(

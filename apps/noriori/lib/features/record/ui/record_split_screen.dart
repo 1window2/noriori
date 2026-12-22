@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/log.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tap_semantics.dart';
@@ -160,7 +161,7 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
       _Row(node: last.toNode.value, meters: _candidates.meters, end: true),
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
+      appBar: AppBar(title: AppBarTitle(t.title)),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

@@ -8,6 +8,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../i18n/strings.g.dart';
 
@@ -44,7 +45,7 @@ class _ActivityScreenState extends ConsumerState<ActivityScreen> {
     final summaries = ref.watch(rideSummariesProvider).value ?? const [];
     final network = ref.watch(networkProvider);
     return Scaffold(
-      appBar: AppBar(title: Text(t.activity)),
+      appBar: AppBar(title: AppBarTitle(t.activity)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [

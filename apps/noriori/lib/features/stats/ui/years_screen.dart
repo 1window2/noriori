@@ -4,6 +4,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
@@ -55,7 +56,7 @@ class _YearsScreenState extends ConsumerState<YearsScreen> {
     final top = stats.isEmpty ? 1 : stats.map(_value).reduce((a, b) => a > b ? a : b);
     final busiest = stats.isEmpty ? null : stats.reduce((a, b) => b.km10 > a.km10 ? b : a);
     return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
+      appBar: AppBar(title: AppBarTitle(t.title)),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [

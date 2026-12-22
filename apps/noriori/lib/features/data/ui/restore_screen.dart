@@ -10,6 +10,7 @@ import 'merge_preview_dialog.dart';
 import '../platform/channel_file_pick.dart';
 import '../../../app/widgets/nav_tile.dart';
 import '../../../app/log.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/notice_snack.dart';
 
 /// 복원. 병합만 있으므로 파일을 잘못 골라도 새 기록이 사라지지 않는다.
@@ -136,7 +137,7 @@ class _RestoreScreenState extends ConsumerState<RestoreScreen> {
     final finish = widget.onFinish;
     final writable = folder != null && folder.granted;
     return Scaffold(
-      appBar: AppBar(title: Text(t.restore)),
+      appBar: AppBar(title: AppBarTitle(t.restore)),
       body: ListView(
         children: [
           Padding(padding: const EdgeInsets.symmetric(horizontal: pageGutter, vertical: 16), child: Text(t.restoreHint)),

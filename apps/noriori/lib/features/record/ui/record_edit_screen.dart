@@ -29,6 +29,7 @@ import 'ride_tile.dart' show EndDot;
 import 'session_date.dart' show DateAnswer, PlannedPill, SessionDateDialog, plannedLabel, rideDateRefusal, showUnridable;
 import 'session_save_bar.dart' show relocationLabel;
 import '../../../app/log.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/notice_snack.dart';
 
 export '../controller/edit_route_rules.dart' show canEditRoute, canRepickService;
@@ -46,7 +47,7 @@ class RecordEditScreen extends ConsumerWidget {
     // 기록을 찾으면 폼이 저장 단추가 든 앱 바와 함께 제 Scaffold를 그린다
     if (ride case AsyncValue(hasValue: true, value: final found?)) return _Form(ride: found);
     return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
+      appBar: AppBar(title: AppBarTitle(t.title)),
       body: switch (ride) {
         AsyncValue(hasValue: true) => Center(child: Text(t.missing)),
         AsyncValue(hasError: true, :final error) => LoadError(error, onRetry: () => ref.invalidate(rideProvider(rideId))),
@@ -682,7 +683,7 @@ class _FormState extends ConsumerState<_Form> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(t.title),
+          title: AppBarTitle(t.title),
           actions: [
             TextButton(onPressed: _saving ? null : _save, child: Text(t.save)),
             const SizedBox(width: 8),

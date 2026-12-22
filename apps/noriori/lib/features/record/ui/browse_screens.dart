@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/pills.dart';
@@ -182,7 +183,7 @@ class OperatorListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final names = ref.watch(nameBookProvider).operators;
     return Scaffold(
-      appBar: AppBar(title: Text(_categoryName(context, category))),
+      appBar: AppBar(title: AppBarTitle(_categoryName(context, category))),
       body: _TreeBuilder(
         era: era,
         builder: (context, tree) => ListView(

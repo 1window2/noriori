@@ -45,3 +45,18 @@ import 'long_word.dart';
   final grown = kToolbarHeight + manyHeight - oneHeight;
   return (lines: lines, toolbarHeight: grown < kToolbarHeight ? kToolbarHeight : grown, style: style);
 }
+
+/// 정해진 화면 제목. 줄을 바꾸거나 자르지 않고, 좁은 폭·큰 글자에서 넘칠 때만 한 줄에 들도록 줄인다(「Log several lines at on…」).
+/// 노선·여정처럼 길이가 정해지지 않은 이름에는 [fitAppBarTitle]을 쓴다
+class AppBarTitle extends StatelessWidget {
+  const AppBarTitle(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => FittedBox(
+        fit: BoxFit.scaleDown,
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(text, maxLines: 1, softWrap: false),
+      );
+}

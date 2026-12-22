@@ -11,6 +11,7 @@ import '../../../app/widgets/pills.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/remaining_controller.dart';
 import '../../../app/log.dart';
+import '../../../app/widgets/app_bar_title.dart';
 
 enum _View { shortest, near, operators }
 
@@ -177,7 +178,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
   Widget build(BuildContext context) {
     final t = context.t.remaining;
     return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
+      appBar: AppBar(title: AppBarTitle(t.title)),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

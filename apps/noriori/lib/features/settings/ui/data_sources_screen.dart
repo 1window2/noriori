@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../i18n/strings.g.dart';
 
 /// 데이터 출처. 라이선스가 요구하는 표기이기도 하다 (DESIGN §13).
@@ -11,7 +12,7 @@ class DataSourcesScreen extends StatelessWidget {
     final t = context.t.sources;
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
+      appBar: AppBar(title: AppBarTitle(t.title)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
         children: [

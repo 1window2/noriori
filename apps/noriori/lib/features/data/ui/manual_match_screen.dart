@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/widgets/nav_tile.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/import_controller.dart';
@@ -79,7 +80,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
     final t = context.t.importing;
     final ready = ref.watch(importControllerProvider);
     if (ready is! ImportReady || widget.index >= ready.plan.rows.length) {
-      return Scaffold(appBar: AppBar(title: Text(t.manualTitle)), body: LoadError.missing(t.manualMissing));
+      return Scaffold(appBar: AppBar(title: AppBarTitle(t.manualTitle)), body: LoadError.missing(t.manualMissing));
     }
     final row = ready.original.rows[widget.index];
     final network = ref.watch(networkProvider);
@@ -109,7 +110,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
       _ => _stops(context, row.row, network, names),
     };
     return Scaffold(
-      appBar: AppBar(title: Text(t.manualTitle)),
+      appBar: AppBar(title: AppBarTitle(t.manualTitle)),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

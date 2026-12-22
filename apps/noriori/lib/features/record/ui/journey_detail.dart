@@ -356,7 +356,7 @@ class JourneyLegBand extends StatelessWidget {
                         Flexible(
                           child: Text.rich(TextSpan(children: [
                             TextSpan(text: name, style: text.bodyMedium?.copyWith(color: tokens.text)),
-                            TextSpan(text: ' · $km', style: text.bodySmall?.copyWith(color: tokens.textMuted, fontFeatures: tabularFigures)),
+                            TextSpan(text: ' · ${noWidow(km)}', style: text.bodySmall?.copyWith(color: tokens.textMuted, fontFeatures: tabularFigures)),
                           ])),
                         ),
                       ],

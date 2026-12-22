@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/meter.dart';
 import '../../../app/widgets/pills.dart';
@@ -31,7 +32,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
     final network = ref.watch(networkProvider);
     final book = ref.watch(nameBookProvider);
     final current = ref.watch(scoreTableProvider(const BasisCurrent())).value;
-    if (current == null) return Scaffold(appBar: AppBar(title: Text(t.title)));
+    if (current == null) return Scaffold(appBar: AppBar(title: AppBarTitle(t.title)));
     final prefs = ref.watch(prefScoresProvider(const BasisCurrent()));
     // 배지는 현행 완주만이고 한 번 얻으면 남는다 (DESIGN §3.3)
     final held = ref.watch(heldBadgesProvider).value ?? const <String>{};
@@ -70,7 +71,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
         ],
     };
     return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
+      appBar: AppBar(title: AppBarTitle(t.title)),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

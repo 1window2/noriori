@@ -8,8 +8,10 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/guarded_write.dart';
+import '../../../app/widgets/long_word.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/undo_snack.dart';
@@ -683,7 +685,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(edit == null ? t.title : t.editTitle),
+          title: AppBarTitle(edit == null ? t.title : t.editTitle),
           actions: [
             if (edit != null) ...[
               TextButton(key: const ValueKey('journey-edit-save'), onPressed: canSave ? onSave : null, child: Text(t.editSave)),
@@ -696,7 +698,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
             if (edit == null)
               Padding(
                 padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-                child: Text(t.hint, style: text.bodySmall),
+                child: NoWidowText(t.hint, style: text.bodySmall),
               ),
             _PickRow(label: t.from, value: from?.name, placeholder: t.choose, onTap: () => _pick(true)),
             for (final (i, via) in _via.indexed)
@@ -1003,7 +1005,7 @@ class _JourneyEditScreenState extends ConsumerState<JourneyEditScreen> {
     final t = context.t;
     if (opened case AsyncValue(hasValue: true, value: final seed?)) return JourneyScreen(edit: _seed = seed);
     return Scaffold(
-      appBar: AppBar(title: Text(t.journey.editTitle)),
+      appBar: AppBar(title: AppBarTitle(t.journey.editTitle)),
       body: switch (opened) {
         AsyncValue(hasValue: true) => Center(child: Text(t.editRide.missing)),
         AsyncValue(hasError: true, :final error) => Center(child: Text('$error')),
@@ -1222,12 +1224,16 @@ class _PickRow extends StatelessWidget {
               ConstrainedBox(constraints: BoxConstraints(maxWidth: box.maxWidth * .6), child: option),
               const SizedBox(width: 4),
               Expanded(
-                child: Text(
-                  value ?? placeholder,
-                  maxLines: 2,
-                  textAlign: TextAlign.end,
-                  overflow: TextOverflow.ellipsis,
-                  style: text.bodyMedium?.copyWith(color: value == null ? tokens.textMuted : tokens.text),
+                child: LayoutBuilder(
+                  builder: (context, room) => NoWidowText(
+                    value ?? placeholder,
+                    maxLines: 2,
+                    textAlign: TextAlign.end,
+                    overflow: TextOverflow.ellipsis,
+                    // 긴 로마자 낱말은 낱말 가운데서 끊지 않게 줄인다(「Shimonosek/i」)
+                    style: fitLongWord(context, value ?? placeholder,
+                        text.bodyMedium?.copyWith(color: value == null ? tokens.textMuted : tokens.text), room.maxWidth),
+                  ),
                 ),
               ),
               const SizedBox(width: 4),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/nav_tile.dart';
 import '../../../i18n/strings.g.dart';
@@ -15,7 +16,7 @@ class VisitsScreen extends ConsumerWidget {
     final t = context.t.visits;
     final text = Theme.of(context).textTheme;
     return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
+      appBar: AppBar(title: AppBarTitle(t.title)),
       body: switch (ref.watch(visitsDataProvider)) {
         AsyncValue(hasValue: true, value: final data?) when data.total == 0 => Center(child: Text(t.empty)),
         AsyncValue(hasValue: true, value: final data?) => ListView(

@@ -4,6 +4,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/nav_tile.dart';
 import '../../../i18n/strings.g.dart';
@@ -136,7 +137,7 @@ class NewsHistoryScreen extends ConsumerWidget {
           ],
         ];
     return Scaffold(
-      appBar: AppBar(title: Text(t.history)),
+      appBar: AppBar(title: AppBarTitle(t.history)),
       body: switch (ref.watch(newsHistoryProvider)) {
         AsyncValue(hasValue: true, value: final data?) => ListView(
             padding: const EdgeInsets.only(bottom: 24),

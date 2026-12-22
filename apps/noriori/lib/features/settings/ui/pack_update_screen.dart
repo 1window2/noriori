@@ -4,6 +4,7 @@ import 'package:noriori_core/noriori_core.dart' show countLabel;
 
 import '../../../app/widgets/nav_tile.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/pack_update_controller.dart';
@@ -20,7 +21,7 @@ class PackUpdateScreen extends ConsumerWidget {
     final step = ref.watch(packUpdateControllerProvider);
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(context.t.settings.dataEdition)),
+      appBar: AppBar(title: AppBarTitle(context.t.settings.dataEdition)),
       body: ListView(
         padding: const EdgeInsets.symmetric(vertical: 8),
         children: [

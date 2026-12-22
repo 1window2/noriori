@@ -9,6 +9,8 @@ import '../controller/import_controller.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import 'manual_match_screen.dart';
 import 'merge_preview_dialog.dart';
+
+import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/notice_snack.dart';
 
 /// 노리츠부시 CSV 가져오기. 확인을 누르기 전에는 아무것도 쓰지 않는다.
@@ -20,7 +22,7 @@ class ImportScreen extends ConsumerWidget {
     final step = ref.watch(importControllerProvider);
     final t = context.t.importing;
     return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
+      appBar: AppBar(title: AppBarTitle(t.title)),
       body: switch (step) {
         ImportBusy() => const Center(child: CircularProgressIndicator()),
         ImportIdle(reverted: true) => _Pick(message: context.t.data.reverted),
