@@ -221,3 +221,11 @@ python3 -I tools/osm_fetch.py railbed                            # OSM 폐선 �
 5. `gen_geometry.py`가 옮긴 값. 보간 좌표와 지금 서지 않는 옛 역은 N02 선로 위 km 지점으로, 역 이전(`overrides/moved.json`)의 옛 역은 이전 전 N02 판의 승강장으로 옮깁니다.
 
 공개 ID는 영어 이름입니다 (ARCHITECTURE §4.2). 표는 추적 파일 `ids/id_map.json`이고, 열쇠(내부 키)는 원천 개체의 변하지 않는 열쇠입니다: 노드는 묶음 대표 열쇠(`s<station_database 번호>:<계열>`, `x<계열>:<원천 표 이름>` 등), 노선은 `<계열>|<노선 이름>`, 계통은 `<노선 열쇠>|main` 또는 `|<첫 부품 번호>`, 사업자는 `o_<회사 코드>`, 열람 전용(`archive`)은 생성기의 원천 열쇠(`a_`+해시). 읽기는 열쇠에 들지 않아 읽기를 고쳐도 ID가 바뀌지 않습니다. 지금 빌드에 나오지 않는 옛 공개 ID는 `retired`에 두어 다시 주지 않습니다. 새 노선을 넣어 표에 없는 항목이 생기면 `gen_source.py`(열람 전용은 `gen_extra.py`)가 멈춥니다. 그때는 `NORIORI_SEED_FORCE=1 NORIORI_NEW_IDS=1 bash tools/all.sh`로 임시 ID를 내고, `python3 -I tools/new_ids.py`로 영어 이름 ID를 `ids/id_map.json`에 더한 뒤 `bash tools/all.sh`를 다시 돌립니다. 판 사이 ID 잠금은 아래 「ID 잠금과 redirect」입니다. 계통별 표 km 대조는 `candidates/n_routes.json`이 있을 때만 `compile.py`가 합니다.
+
+## About the data (English)
+
+Line composition and ownership follow official sources: the MLIT railway handbook 鉄道要覧 and legal records. Current sections follow the railway centre lines of the GSI optimised vector tiles (国土地理院最適化ベクトルタイル, PDL 1.0), and a few are traced from GSI vector tiles and aerial photos. Other track shapes come from the National Land Numerical Information datasets N02 and N05 and from OpenStreetMap. Station lists, dates, distances and readings are cross-checked against company histories, official statistics, the National Diet Library's digitised collections and Wikipedia.
+
+A fact is used only when 1 primary source or 2 independent secondary sources support it, and the source is kept with every corrected row. The one exception is readings found only in the railforum station lists: they are used and marked as resting on a single source. Dates are actual service dates. When only a range is known, the range is stored as is.
+
+The database was frozen after 2 consecutive independent full audits found no errors. Public IDs are locked across editions in `data/ids.lock`, with redirects for merged or renamed entries. Current totals are in [docs/db-status.md](../docs/db-status.md), open questions in [docs/research/audit9-open.csv](../docs/research/audit9-open.csv), and sources and licences per file in [NOTICE.md](NOTICE.md).

@@ -10,7 +10,7 @@ Every Line Since 1950
 Rides on the Right Day
 • Give each ride a date
 • Stations, distances, transfers and through services follow the network as it was that day
-• Log upcoming rides ahead, shown as dashed lines on the map
+• Log upcoming rides ahead, shown as faded lines on the map
 
 Offline Map & Line Diagrams
 • The map and line diagrams work without a connection
