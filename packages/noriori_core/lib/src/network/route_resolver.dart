@@ -277,10 +277,12 @@ final class RouteResolver {
         );
       }
     }
-    // 한 방향 순환에서 운행 반대 방향을 골랐으면 길이 하나만 남아도 받지 않는다 (DESIGN §8 한 방향 운행)
+    // 한 방향 순환에서 운행 반대 방향을 골랐으면 길이 하나만 남아도 받지 않는다 (DESIGN §8 한 방향 운행).
+    // 방향은 고리를 도는 쪽이라, 고리에 들지 않고 줄기만 지나는 길(ポートアイランド線 三宮–中公園)은 적힌 방향과 견주지 않는다
     if (route.closed &&
         (direction == seqUp || direction == seqDown) &&
         network.hasOneWay(routeId) &&
+        _onRing(routeId, groups[keys.first]!.first) &&
         _direction(routeId, groups[keys.first]!.first) != direction) {
       return Expansion(status: ResolveStatus.invalid, date: day, reason: ExpandReason.oneWay);
     }
@@ -553,6 +555,12 @@ final class RouteResolver {
       path.add(back[at]!);
     }
     return path.reversed.toList();
+  }
+
+  /// 길이 닫힌 계통의 고리를 한 칸이라도 지나는가. 올가미의 줄기만 지나면 false다.
+  bool _onRing(String routeId, List<_Hop> path) {
+    final ring = ringNodes(routeId);
+    return path.any((h) => ring.contains(h.from) && ring.contains(h.to));
   }
 
   /// 올가미는 고리 위의 첫 구간으로 판정한다.

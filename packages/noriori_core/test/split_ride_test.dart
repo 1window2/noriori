@@ -57,6 +57,29 @@ Network onward({bool a2Stops = true, bool a2Closed = false}) {
   );
 }
 
+/// 올가미: 줄기 a-b, 한 방향 고리 b→c→d→b (神戸 ポートアイランド線, ユーカリが丘線 꼴).
+Network lasso() {
+  const edges = {'ab': ('a', 'b', 31), 'bc': ('b', 'c', 32), 'cd': ('c', 'd', 33), 'db': ('d', 'b', 34)};
+  return Network(
+    NetworkData(
+      routes: const [NetRoute(id: 'rl', lineId: 'L', role: 'main', fromNode: 'a', toNode: 'b', closed: true)],
+      edges: [
+        for (final MapEntry(:key, :value) in edges.entries) NetEdge(id: key, n: value.$3, from: value.$1, to: value.$2, meters: 1000),
+      ],
+      routeEdges: [for (final (at, id) in edges.keys.indexed) NetRouteEdge(routeId: 'rl', seq: at + 1, edgeId: id)],
+      stops: [for (final (at, node) in const ['a', 'b', 'c', 'd', 'b'].indexed) stop('rl', at + 1, node)],
+      oneWays: [
+        for (final id in const ['bc', 'cd', 'db']) NetOneWay(routeId: 'rl', edgeId: id, from: edges[id]!.$1, to: edges[id]!.$2, period: ongoing),
+      ],
+      attrs: [for (final id in edges.keys) attr(id, 'L')],
+      lives: [for (final id in edges.keys) NetLife(edgeId: id, suspended: false, period: ongoing)],
+      units: [for (final MapEntry(:key, :value) in edges.entries) unit(value.$3, key, 'L', 1000)],
+      publicNodes: const {'a', 'b', 'c', 'd'},
+      nodeGroups: const {},
+    ),
+  );
+}
+
 CutOutcome split(Network network, Ride target, Set<int> at, {bool alight = false}) {
   var next = 0;
   return splitRide(
@@ -75,6 +98,36 @@ CutOutcome split(Network network, Ride target, Set<int> at, {bool alight = false
 Set<int> edgesOf(Network network, Ride r) => {for (final hit in RideInterpreter(network).ride(r).edges) hit.edge};
 
 void main() {
+  group('올가미 노선의 줄기 조각', () {
+    // 고리를 seqUp으로 돌고 줄기로 나오면(d→b→a) 줄기 b→a의 역 차례는 거꾸로다. 고리의 방향을 줄기 조각과 견주면 나눌 수 없었다
+    test('고리에서 줄기로 나오는 기록을 갈림 역에서 나눈다', () {
+      final network = lasso();
+      final target = ride([leg(0, 'rl', 'L', 'd', 'a', direction: seqUp)]);
+      expect(RideInterpreter(network).ride(target).edges.map((e) => e.edge), [34, 31]);
+      final outcome = split(network, target, {1});
+      expect(outcome, isA<CutDone>());
+      final after = (outcome as CutDone).after;
+      expect(after.map(ends), [('d', 'b'), ('b', 'a')]);
+      expect(after.map((r) => edgesOf(network, r)), [{34}, {31}]);
+    });
+
+    test('줄기만 지나는 구간은 적힌 방향이 어느 쪽이든 펼친다', () {
+      final resolver = RouteResolver(lasso());
+      for (final direction in const [null, seqUp, seqDown]) {
+        for (final (from, to) in const [('a', 'b'), ('b', 'a')]) {
+          final got = resolver.record('rl', from, to, direction: direction);
+          expect((got.status, got.edges.join(' ')), (ResolveStatus.ok, 'ab'), reason: '$from→$to $direction');
+        }
+      }
+    });
+
+    test('고리를 지나는 구간은 여전히 다니는 방향만 받는다', () {
+      final resolver = RouteResolver(lasso());
+      expect(resolver.record('rl', 'a', 'c', direction: seqUp).edges, ['ab', 'bc']);
+      expect(resolver.record('rl', 'a', 'c', direction: seqDown).status, ResolveStatus.invalid);
+    });
+  });
+
   final network = sample();
 
   group('후보 역', () {

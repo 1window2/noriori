@@ -756,6 +756,11 @@ class App:
     def seq_of(self, route_id, node):
         return [s["seq"] for s in self._stops[route_id] if s["node_id"] == node]
 
+    def on_ring(self, route_id, path):
+        """길이 닫힌 계통의 고리를 한 칸이라도 지나는가. 줄기만 지나면 방향을 견주지 않는다 (앱 RouteResolver._onRing과 같음)"""
+        ring = self.ring_nodes(route_id)
+        return any(n in ring and m in ring for n, _, m in path)
+
     def ring_nodes(self, route_id):
         """계통 그래프의 2-core(고리). 꼬리(올가미의 放射部)를 떼어 낸다."""
         if route_id in self._rings:
@@ -901,6 +906,7 @@ class App:
                             options=[round(sum(self.km[e] for _, e, _ in groups[np][0]), 1) for np in node_paths])
         closed = self.routes[route_id]["closed"]
         if closed and direction in ("seq_up", "seq_down") and route_id in self._one_way_routes \
+                and self.on_ring(route_id, groups[node_paths[0]][0]) \
                 and self.path_direction(route_id, groups[node_paths[0]][0]) != direction:
             return dict(status="invalid", edges=[], km=None, d=d, reason="one-way")
         chosen = groups[node_paths[0]]
