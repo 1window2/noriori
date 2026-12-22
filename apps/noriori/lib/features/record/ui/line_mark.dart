@@ -211,6 +211,7 @@ class MoreMark extends StatelessWidget {
     final painter = TextPainter(
       text: TextSpan(text: '+$count', style: TextStyle(fontFamily: appFontFamily, fontSize: side * 0.5, height: 1, fontWeight: FontWeight.w600)),
       textDirection: TextDirection.ltr,
+      locale: Localizations.maybeLocaleOf(context),
     )..layout();
     final w = painter.width + 6 + 2;
     painter.dispose();

@@ -9,6 +9,7 @@ import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_bar_title.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/pills.dart';
 import '../../../i18n/strings.g.dart';
 
@@ -170,16 +171,7 @@ class _YearGridState extends State<_YearGrid> {
     final weeks = week(count - 1) + 1;
     // 왼쪽 요일 열(월·수·금). 가장 넓은 글자에 맞춘 폭이고 옆으로 넘겨도 제자리에 있다 (14회차)
     final weekdays = t.years.weekHead;
-    final scaler = MediaQuery.textScalerOf(context);
-    final dayColumn = weekdays
-            .map((label) => (TextPainter(
-                  text: TextSpan(text: label, style: labelStyle),
-                  textDirection: Directionality.of(context),
-                  textScaler: scaler,
-                  maxLines: 1,
-                )..layout())
-                .width)
-            .fold(0.0, math.max) +
+    final dayColumn = weekdays.map((label) => textWidth(context, label, labelStyle)).fold(0.0, math.max) +
         6;
     return LayoutBuilder(
       builder: (context, box) {
