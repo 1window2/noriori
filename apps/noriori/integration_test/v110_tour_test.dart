@@ -798,13 +798,21 @@ void main() {
         router.go('/record');
         await _pumpFor(tester, const Duration(milliseconds: 800));
       }
-      // 4k. 묶음 삭제와 되돌리기 알림. 4l. 가운데 기록만 지워 끊긴 묶음의 「확인 필요」
+      // 4k. 묶음 삭제와 되돌리기 알림. 4l. 가운데 기록만 지워 끊긴 묶음(「확인 필요」 없음)
       if (_want('4k')) {
         await showRides(const RideSort());
         await tester.tap(head(Icons.delete_outline));
         await _pumpFor(tester, const Duration(milliseconds: 500));
-        await _shot(tester, '${lang}_04k_group_deleted', before: const Duration(milliseconds: 300));
-        await tester.tap(find.byType(SnackBarAction).first);
+        // 지우기 전에 한 번 묻는다
+        final ok = byKey('confirm-delete');
+        _check('$lang 4k 삭제 확인 창', ok.evaluate().isNotEmpty);
+        await _shot(tester, '${lang}_04k1_group_delete_asked', before: const Duration(milliseconds: 300));
+        await tester.tap(ok);
+        await _pumpFor(tester, const Duration(milliseconds: 500));
+        final undo = find.byType(SnackBarAction);
+        _check('$lang 4k 삭제 알림의 되돌리기', undo.evaluate().isNotEmpty);
+        await _shot(tester, '${lang}_04k2_group_deleted', before: const Duration(milliseconds: 300));
+        if (undo.evaluate().isNotEmpty) await tester.tap(undo.first);
         await _pumpFor(tester, const Duration(milliseconds: 800));
       }
       if (_want('4l') && tripleGroup.isNotEmpty) {
@@ -813,6 +821,7 @@ void main() {
           final cut = await container.read(recordCommandsProvider).deleteAll([members[1].rideId]);
           await showRides(const RideSort());
           await _pumpFor(tester, const Duration(milliseconds: 600));
+          _check('$lang 4l 스스로 지운 자리는 확인 필요가 아님', find.textContaining(t.record.journeyCheck).evaluate().isEmpty);
           await _shot(tester, '${lang}_04l_group_gap');
           if (cut != null) await container.read(recordCommandsProvider).undo(cut);
         } else {
