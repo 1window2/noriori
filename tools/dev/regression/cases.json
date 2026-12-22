@@ -20032,6 +20032,10 @@ null
 {"id": "v110-tr-no-yotsuya_tokyo_metro-yotsuyamitsuke", "round": 15, "cause": "v110-transfer", "kind": "nohub", "a": "n_yotsuya_tokyo_metro", "b": "n_yotsuyamitsuke", "basis": "四ツ谷–四谷見附: 문서 근거 없음 (2026-12-23)"},
 {"id": "v110-tr-no-yoyogi_hachiman-yoyogi_koen", "round": 15, "cause": "v110-transfer", "kind": "nohub", "a": "n_yoyogi_hachiman", "b": "n_yoyogi_koen", "basis": "代々木八幡–代々木公園: 공식 안내 없음 (2026-12-23)"},
 {"id": "v110-tr-tenjin", "round": 15, "cause": "v110-transfer", "kind": "hubperiod", "a": "n_tenjin", "b": "n_tenjin_minami", "basis": "天神–天神南는 개찰 밖 환승 특례가 있던 때만 (2026-12-23)", "from": "2005-02-03", "to": "2023-03-27"},
-{"id": "v110-tr-imaikecho", "round": 15, "cause": "v110-transfer", "kind": "hubperiod", "a": "n_haginochaya", "b": "n_imaikecho", "basis": "萩ノ茶屋–今池町는 天下茶屋–今池町 폐지 뒤만 (2026-12-23)", "from": "1984-11-18", "to": "1993-04-01"}
+{"id": "v110-tr-imaikecho", "round": 15, "cause": "v110-transfer", "kind": "hubperiod", "a": "n_haginochaya", "b": "n_imaikecho", "basis": "萩ノ茶屋–今池町는 天下茶屋–今池町 폐지 뒤만 (2026-12-23)", "from": "1984-11-18", "to": "1993-04-01"},
+{"id": "v110-tr-otai-kami_otai_meitetsu", "round": 15, "cause": "v110-transfer", "kind": "hub", "a": "n_otai", "b": "n_kami_otai_meitetsu", "basis": "小田井–上小田井: 東海交通事業 城北線 小田井 안내: 「乗り換え案内 名鉄犬山線・名古屋市営地下鉄鶴舞線上小田井駅（約450m）」 (2026-12-23)"},
+{"id": "v110-tr-otai-kami_otai_nagoya_city", "round": 15, "cause": "v110-transfer", "kind": "hub", "a": "n_otai", "b": "n_kami_otai_nagoya_city", "basis": "小田井–上小田井: 東海交通事業 城北線 小田井 안내: 「乗り換え案内 名鉄犬山線・名古屋市営地下鉄鶴舞線上小田井駅（約450m）」 (2026-12-23)"},
+{"id": "v110-tr-tokyo-otemachi_tokyo_metro", "round": 15, "cause": "v110-transfer", "kind": "hub", "a": "n_tokyo", "b": "n_otemachi_tokyo_metro", "basis": "東京–大手町: JR東日本 「JR線と連絡会社線との乗り換え駅」(2020-03-14 현재): 「東京・大手町 (東西線各駅)」. 표가 東西線만 적어 다른 노선의 大手町는 잇지 않음. 574 m, 노드 확인 (환승 쌍 대조 2026-12-23) (2026-12-23)"},
+{"id": "v110-tr-otemachi-tozai-only", "round": 15, "cause": "v110-transfer", "kind": "hublines", "a": "n_tokyo", "b": "n_otemachi_tokyo_metro", "basis": "東京–大手町는 東西線만 (2026-12-23)", "lines": ["l_tozai_line_tokyo_metro"]}
 ]
 }

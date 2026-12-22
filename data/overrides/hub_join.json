@@ -540,5 +540,6 @@
 {"node": "n_tomakomai_oji", "with": "n_tomakomai", "group": false, "why": "王子軽便鉄道(5회차 2026-11-24): 山線 苫小牧–国鉄 苫小牧 약 0.39 km. 「国鉄（当時）苫小牧駅の駅裏室蘭寄りにあった」, 노선도 HUB 기호, 1937-03-27 国鉄苫小牧駅構内에 積み替え용 専用線(ja.wikipedia 王子軽便鉄道 oldid=110434726). 다른 시설이라 group 아님 / 문서: 노선 문서가 바로 앞·옆 역으로만 그림. 환승이라는 문장은 없음 (위키백과(기존 기록): 王子軽便鉄道(5회차 2026-11-24): 山線 苫小牧–国鉄 苫小牧 약 0.39 km. 「国鉄（当時）苫小牧駅の駅裏室蘭寄りにあった」, 노선도 HUB 기호, 1937-03-27 国鉄苫小牧駅構内에 積み替え용 専用線(ja.wikipedia 王子軽便oldid=1104347) (환승 쌍 대조 2026-12-23)"},
 {"node": "n_kanazawa_ekimae", "with": "n_kanazawa", "group": false, "why": "ja.wikipedia 北陸鉄道金沢市内線 oldid=110887244 노선도에서 이어 그림. 国鉄 金沢駅 앞 광장의 정류장(시가도 1952–1964, 공중사진 1962). 다른 시설이라 group 아님"},
 {"node": "n_higashi_kanazawa_ekimae", "with": "n_higashi_kanazawa", "group": false, "why": "ja.wikipedia 北陸鉄道金沢市内線 oldid=110887244 노선도에서 이어 그림. 국철 東金沢駅 앞 종점(공중사진 1962: 선로 끝이 역 앞). 다른 시설이라 group 아님"},
-{"node": "n_heisakaguchi", "with": "n_mikawa_heisaka", "group": false, "why": "平坂口駅 문서에 三河平坂駅까지 도보 연락 (위키백과) (환승 쌍 대조 2026-12-23)"}
+{"node": "n_heisakaguchi", "with": "n_mikawa_heisaka", "group": false, "why": "平坂口駅 문서에 三河平坂駅까지 도보 연락 (위키백과) (환승 쌍 대조 2026-12-23)"},
+{"node": "n_tokyo", "with": "n_otemachi_tokyo_metro", "group": false, "node_checked": true, "lines": ["l_tozai_line_tokyo_metro"], "why": "JR東日本 「JR線と連絡会社線との乗り換え駅」(2020-03-14 현재): 「東京・大手町 (東西線各駅)」. 표가 東西線만 적어 다른 노선의 大手町는 잇지 않음. 574 m, 노드 확인 (환승 쌍 대조 2026-12-23)"}
 ]

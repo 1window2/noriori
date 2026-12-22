@@ -2753,5 +2753,15 @@
 "node": "n_zushi",
 "with": "n_zushihayama",
 "why": "逗子・葉山 안내: 乗り換えJR横須賀線、JR湘南新宿ライン (https://www.keikyu.co.jp/ride/kakueki/) (환승 쌍 대조 2026-12-23)"
+},
+{
+"node": "n_otai",
+"with": "n_kami_otai_meitetsu",
+"why": "東海交通事業 城北線 小田井 안내: 「乗り換え案内 名鉄犬山線・名古屋市営地下鉄鶴舞線上小田井駅（約450m）」 (https://www.tkj-i.co.jp/johoku-line/timetable/) (환승 쌍 대조 2026-12-23)"
+},
+{
+"node": "n_otai",
+"with": "n_kami_otai_nagoya_city",
+"why": "東海交通事業 城北線 小田井 안내: 「乗り換え案内 名鉄犬山線・名古屋市営地下鉄鶴舞線上小田井駅（約450m）」 (https://www.tkj-i.co.jp/johoku-line/timetable/) (환승 쌍 대조 2026-12-23)"
 }
 ]
