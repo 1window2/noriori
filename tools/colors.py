@@ -48,6 +48,13 @@ def check(x,kind):
         elif f=='wide' and (kind!='service' or v not in (True,1)):bad='wide는 계통의 true(1)만'
         out.append((f,v,s.strip() if isinstance(s,str) else s,bad))
     return out
+def badge_bad(x,kind):
+    """badge 칸(역 찾기 줄에 다는 구간 행)의 문제. 없으면 None. 노선의 구간 행이고 색이나 기호가 있을 때만 받는다"""
+    v=x.get('badge')
+    if v is None or v is False:return None
+    if v is not True:return 'badge는 true만'
+    if kind!='line' or not (x.get('route') and x.get('from') and x.get('to')):return 'badge는 노선의 구간 행만'
+    return None if given(x,'color') or given(x,'code') else 'badge 행에 색도 기호도 없음'
 def hex_of(v):
     """보정 행의 색 → DB의 hex(대문자 RRGGBB)"""
     return v.lstrip('#').upper()

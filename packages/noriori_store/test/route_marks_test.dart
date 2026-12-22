@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-/// 팩의 식별 색 표(`line_color`·`service_color`, 스키마 6)를 읽는 쪽. 구간 열 NULL은 노선 전체, hex는 정수 색,
+/// 팩의 식별 색 표(`line_color`·`service_color`, 스키마 6·7)를 읽는 쪽. 구간 열 NULL은 노선 전체, hex는 정수 색,
 /// 구간 행은 그 계통의 순번으로 칸 단위로 고른다 (docs/research/v1.1.0-route-display-design.md §6.4·§7.1).
 void main() {
   late Directory scratch;
@@ -30,7 +30,7 @@ void main() {
           ...period6('1900-01-01'),
         });
       }
-      void line(Map<String, Object?> row) => putRow(db, 'line_color', row);
+      void line(Map<String, Object?> row) => putRow(db, 'line_color', {'badge': 0, ...row});
       line({'line_id': 'l_a', ...period6(null, '2018-03-17'), 'hex': '0072BC'});
       line({'line_id': 'l_a', ...period6('2018-03-17'), 'hex': '0073BC', 'code': 'A', 'shape': '{"frame":"square","style":"fill"}'});
       line({'line_id': 'l_a', 'route_id': 'r_a', 'from_node': 'n_b', 'to_node': 'n_c', ...period6(null), 'hex': 'F15A22', 'code': 'B'});

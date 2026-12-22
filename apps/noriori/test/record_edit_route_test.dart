@@ -290,7 +290,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('판에 없는 운행 계통 기록과 여러 노선 기록은 카드가 잠기고 까닭을 적는다', (tester) async {
+  testWidgets('판에 없는 운행 계통 기록은 여러 노선 기록과 같이 카드가 잠기고 법적 노선 이름과 까닭을 적는다', (tester) async {
     tester.view.physicalSize = const Size(390, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -304,7 +304,8 @@ void main() {
     await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')], service: const ServiceId('s'))));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.chevron_right), findsNothing);
-    expect(find.text(t.editRide.serviceLocked), findsOneWidget);
+    expect(find.text(t.editRide.serviceLocked), findsNothing);
+    expect(find.text(t.editRide.multiLineLocked), findsOneWidget);
     // 판에 없는 계통의 ID는 보이지 않고, 달린 노선을 적는다
     expect(find.textContaining('노선 엘 → 노선 케이'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());

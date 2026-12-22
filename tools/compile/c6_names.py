@@ -811,6 +811,7 @@ if ovr('en_official.json') is not None:   # 추적하는 보정 파일: 없으�
         if nd_ in pub:
             for t_ in v_.get("forms") or ():sadd("node",nd_,_enr.norm_official(t_))
 # 운행 계통 별칭 (data/overrides/service_aliases.json). 공식 노선 하나 전체의 애칭은 그 노선으로, 운행 계통의 애칭은 그 계통으로 찾는다.
+# 노선의 한 구간에 붙은 애칭(sections)은 계통이 아니라 구간 찾는 말이다: 법적 노선을 찾아 주고 그 구간을 부제로 보인다
 # 대상은 노선 ja 이름이나 ID다. 못 찾거나 여럿이면 오류다
 _sa=os.path.join(ROOT,'data','overrides','service_aliases.json')
 if ovr('service_aliases.json') is not None:   # 추적하는 보정 파일: 없으면 여기서 멈춘다 (9회차 B2-06)
@@ -821,7 +822,24 @@ if ovr('service_aliases.json') is not None:   # 추적하는 보정 파일: 없�
             if not x.get('valid_to') or x.get('valid_to')=='ongoing':_lja_now[x['text']].add(x['id'])
     _sja={x['text']:x['id'] for x in names if x['entity_type']=='service' and x['lang']=='ja'}
     _sid={s['id'] for s in services}
-    for text_,v_ in json.load(open(_sa,encoding='utf-8')).items():
+    _saj=json.load(open(_sa,encoding='utf-8'))
+    for text_,v_ in _saj.items():
+        # alias_of는 같은 대상을 가리키는 다른 표기다(옛 한국어 표기 등). 글은 이 행의 것, 대상은 그 행의 것이다. 한 번만 따라간다
+        tg_=v_
+        if v_.get('alias_of'):
+            tg_=_saj.get(v_['alias_of'])
+            if tg_ is None or tg_.get('alias_of'):err('service_alias_target',(text_,'alias_of',v_['alias_of']));continue
+        # 구간 찾는 말: 대상 노선과 구간은 master의 alias_section(c5)이고, 글은 찾기 색인과 별칭 표에만 넣는다. 화면에 보이는 이름이 아니다
+        if tg_.get('sections'):
+            for t_,g_ in ((text_,None),(v_.get('ko'),'ko'),(v_.get('en'),'en')):
+                if not t_:continue
+                sadd('alias_section',tg_['id'],t_);_nick('alias_section',tg_['id'],t_,g_)
+                # 영어 표기의 ん(n·m) 꼴은 이름과 같은 규칙으로 넣는다
+                for s_ in ((re.sub(r'm(?=[bpm])','n',t_),re.sub(r'n(?=[bpm])','m',t_)) if g_=='en' else ()):
+                    if s_!=t_:sadd('alias_section',tg_['id'],s_)
+            sadd('alias_section',tg_['id'],v_.get('kana'))
+            continue
+        v_=dict(tg_,**{k_:v_[k_] for k_ in ('kana','ko','en') if k_ in v_}) if tg_ is not v_ else v_
         # 가리키는 키는 service, route(그 계통의 노선으로 감), line_id, line(이름이나 ID) 순으로 본다
         if v_.get('service'):
             kind_='service';c_={v_['service']} if v_['service'] in _sid else ({_sja[v_['service']]} if v_['service'] in _sja else set())

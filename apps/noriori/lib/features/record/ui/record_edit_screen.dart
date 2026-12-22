@@ -1058,7 +1058,7 @@ class _RouteCard extends ConsumerWidget {
     final toAlighted = draft.toAlighted && this.ends.to;
     final fromSpoken = fromAlighted ? t.record.boarded(name: fromName) : t.record.passedAt(name: fromName);
     final toSpoken = toAlighted ? t.record.gotOff(name: toName) : t.record.passedAt(name: toName);
-    final lock = locked ?? (!editable ? (stored.serviceId != null ? t.editRide.serviceLocked : t.editRide.multiLineLocked) : null);
+    final lock = locked ?? (!editable ? (network.data.services.any((s) => s.id == stored.serviceId?.value) ? t.editRide.serviceLocked : t.editRide.multiLineLocked) : null);
     // 예정 기록(「곧 탈 구간」, DESIGN §5.5). 지난 날의 기록을 앞날로 바꾸는 중이면 통계에서 빠진다고 알린다
     final plannedText = plannedLabel(context, raw, today);
     final becomesPlanned = plannedText != null && !isPlannedInput(stored.dateInput, today);

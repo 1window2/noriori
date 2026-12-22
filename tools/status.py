@@ -193,7 +193,7 @@ out+=f"""
 
 파일마다 읽는 곳과 뜻은 [data/README.md](../data/README.md)에 있습니다. 한자로 추정한 읽기(`kana_est.json`, 한글 이름 출처 `estimated`)는 {est}건, 운행 계통은 {one('select count(*) from service')}개입니다.
 
-## 경로 표시 식별 색·노선 기호 (팩 스키마 6)
+## 경로 표시 식별 색·노선 기호 (팩 스키마 6·7)
 
 {_colors_md()}
 ## 알려진 한계

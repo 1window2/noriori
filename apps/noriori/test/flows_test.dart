@@ -96,7 +96,7 @@ Future<_Rig> _open({RecordInterpreter Function(RecordInterpreter)? interpreter})
   final outcome = await ColdStart(
     paths: StorePaths(dir),
     assets: _FileAssets(),
-    appBuild: 8,
+    appBuild: 13,
     connect: openDirect,
     interpreter: (db) async {
       final network = Network(await NetworkReader(db).read());

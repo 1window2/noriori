@@ -8,9 +8,9 @@
 import os,re,sys,collections
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 팩 스키마 판. 매니페스트·pack_meta·Dart 상수가 모두 이 값이다. 표·열이 바뀌면 올린다
-PACK_SCHEMA=6
+PACK_SCHEMA=7
 # 이 판의 팩을 읽을 수 있는 가장 낮은 앱 빌드 번호(pubspec의 + 뒤). 팩 스키마 판을 올리면 그 판을 읽는 첫 앱 빌드로 올린다
-MIN_APP_BUILD=8
+MIN_APP_BUILD=13
 DART=os.path.join(ROOT,'packages','noriori_store','lib','src','pack','pack_contract.g.dart')
 _TYPE={'T':'TEXT','I':'INTEGER','R':'REAL','D':'TEXT'}
 Col=collections.namedtuple('Col','name type notnull pk ref read derived')
@@ -134,10 +134,14 @@ T('track_link','master','at_node:T!>node line_a:T!>line line_b:T!>line kind:T! v
 T('line_period','master','line_id:T!>line from_node:T>node to_node:T>node kind:T! name_ja:T! kana:T operator_id:T>operator member_line_id:T>line valid_from:T valid_to:T! source:T!',pack=True,period=True)
 # 경로 표시의 식별 색·노선 기호·기호 꼴 (docs/research/v1.1.0-route-display-design.md §7.1, 스키마 6). 구간 열(route_id·from_node·to_node)이 NULL이면 노선(계통) 전체,
 # 아니면 그 계통 위 두 노드 사이다(line_gauge·line_period와 같은 꼴. 참조 검사가 계통·노드를 보고, 키의 같은 값 검사는 컴파일 t()가 NULL끼리도 본다). hex는 대문자 RRGGBB,
-# shape는 꼴 어휘 JSON(없으면 공통 배지), wide는 노선 총칭인 넓은 계통(1). src는 근거 글이라 팩에 넣지 않는다
-T('line_color','master','line_id:T!>line route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! hex:T code:T shape:T src:T!-',pack=True,period=True,pk=('line_id','route_id','from_node','to_node','valid_from_lo'))
+# shape는 꼴 어휘 JSON(없으면 공통 배지), wide는 노선 총칭인 넓은 계통(1). src는 근거 글이라 팩에 넣지 않는다.
+# line_color.badge는 역 찾기 줄에 운행 계통 배지와 나란히 다는 구간 행(1, 스키마 7): 구간 애칭처럼 계통이 아닌 안내 구간의 기호·색이다
+T('line_color','master','line_id:T!>line route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! hex:T code:T shape:T badge:I! src:T!-',pack=True,period=True,pk=('line_id','route_id','from_node','to_node','valid_from_lo'))
 T('service_color','master','service_id:T!>service route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! hex:T code:T shape:T wide:I! src:T!-',pack=True,period=True,pk=('service_id','route_id','from_node','to_node','valid_from_lo'))
 T('line_gauge','master','line_id:T!>line from_node:T>node to_node:T>node gauge:I system:T! valid_from:T valid_to:T! source:T!',period=True)
+# 구간 찾는 말(스키마 7, DESIGN §2.7 「운행 계통」): 노선의 한 구간에 붙은 애칭이 가리키는 법적 노선과 그 구간. 애칭이 노선 여럿에 걸치면 seq마다 한 행이다.
+# 글은 이름 DB의 alias·search(entity_type alias_section)에만 있고 화면에 보이지 않는다. 원본은 data/overrides/service_aliases.json의 sections
+T('alias_section','master','id:T! seq:I! line_id:T!>line route_id:T!>route from_node:T!>node to_node:T!>node',pack=True,pk=('id','seq'))
 # -- names.sqlite (앱 팩에 통째로 들어간다)
 T('name','names','entity_type:T! entity_id:T!>@entity_type lang:T! text:T! kana:T source:T! reading_source:T source_title:T checked:T line_id:T>line valid_from:T valid_to:T',pack=True,period=True,base=('entity_type','entity_id','lang','line_id'),index=['entity_type,entity_id'])
 T('stop_mark','names','node_id:T!>node line_id:T!>line kind:T! valid_from:T! valid_to:T!',pack=True,period=True)
@@ -150,8 +154,8 @@ T('search','names','text:T entity_type:T entity_id:T',pack=True,fts='fts5(text,e
 for _db in ('master','names'):T('pack_contract',_db,'table_name:T! column_name:T! type:T! required:I!',pack=True,pk=('table_name','column_name'))
 # 뷰. 앱은 node 대신 node_public만 읽는다(한 번이라도 정차역이었던 노드)
 VIEWS={'master':{'node_public':('node','select * from node where id in (select node_id from route_stop where is_stop=1)')}}
-# entity_type 값 → 가리키는 표(이름 DB의 entity_id). archive는 열람 전용 역과 노선 둘 다다
-ENTITY={'node':('node',),'line':('line',),'route':('route',),'operator':('operator',),'service':('service',),'archive':('archive_stop','archive_line')}
+# entity_type 값 → 가리키는 표(이름 DB의 entity_id). archive는 열람 전용 역과 노선 둘 다고, alias_section은 구간 찾는 말이다(alias·search에만 있음)
+ENTITY={'node':('node',),'line':('line',),'route':('route',),'operator':('operator',),'service':('service',),'archive':('archive_stop','archive_line'),'alias_section':('alias_section',)}
 
 def contract_rows(db):
     """pack_contract 행: 그 팩 파일에 든 (표, 열, 타입, 앱이 읽는가). 뷰는 바탕 표의 열 그대로다"""

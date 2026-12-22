@@ -217,7 +217,7 @@ void main() {
       session = (await ColdStart(
         paths: StorePaths(dir),
         assets: _FileAssets(),
-        appBuild: 8,
+        appBuild: 13,
         connect: openDirect,
         interpreter: (db) async {
           network = Network(await NetworkReader(db).read());

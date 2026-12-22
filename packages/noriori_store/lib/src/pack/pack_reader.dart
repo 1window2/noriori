@@ -48,6 +48,7 @@ final class SearchHit {
     this.names = const {},
     this.floor = defaultFloorDate,
     this.languages = PackReader.koreanFirst,
+    this.section,
   });
 
   /// `line`, `node`, `service`, `archive`.
@@ -64,6 +65,10 @@ final class SearchHit {
   /// 지금 노선 한정 이름으로만 맞았을 때 그 노선들(西浜町의 浜町アーケード → 螢茶屋支線).
   final Set<String> matchedLines;
 
+  /// 노선 한 구간의 애칭(구간 찾는 말)으로만 맞은 노선이면 그 구간의 두 끝 역. 화면은 부제에 이 구간을 적는다.
+  /// 애칭은 화면에 보이지 않으므로 [matchedText]가 늘 null이다 (DESIGN §2.7 「운행 계통」)
+  final ({String from, String to})? section;
+
   /// 옛 이름으로만 맞았는가.
   bool get matchedOld => match == SearchMatchKind.old;
 
@@ -78,6 +83,9 @@ final class SearchHit {
   String? name({String? lineId}) =>
       languages.map((lang) => pickName(names[lang] ?? const [], lineId: lineId, floor: floor)).nonNulls.firstOrNull;
 }
+
+/// 구간 찾는 말의 대상 하나: 노선 한 구간과 그 구간의 애칭들(모든 언어·표기). 애칭은 찾기에만 쓰고 화면에 보이지 않는다.
+typedef LineSection = ({String lineId, String from, String to, Set<String> nodes, List<String> texts});
 
 /// 판이 바뀌지 않는 세션 동안 메모리에 두는 이름. 역 이름은 필요할 때 읽는다.
 final class NameBook {
@@ -250,6 +258,13 @@ final class PackReader {
       for (final key in keys) {
         (kind[key] ??= {}).add(row.read('entity_id'));
       }
+    }
+    // 구간 찾는 말(愛ある伊予灘線)은 그 구간의 법적 노선으로 받는다. 노선 여럿에 걸치면 모두 후보다
+    for (final row in await _db
+        .customSelect('SELECT a.text, s.line_id FROM names.alias a JOIN master.alias_section s ON s.id = a.entity_id '
+            "WHERE a.entity_type = 'alias_section' ORDER BY s.id, s.seq")
+        .get()) {
+      ((byKind['line'] ??= {})[importKey(row.read('text'))] ??= {}).add(row.read('line_id'));
     }
     for (final MapEntry(key: id, value: name) in (await nodeExportNames(_db)).entries) {
       for (final key in importIndexKeys(name)) {
@@ -445,14 +460,14 @@ final class PackReader {
     };
   }
 
-  /// 경로 표시의 식별 색·노선 기호·기호 꼴 (팩 `line_color`·`service_color`, 스키마 6). 두 표를 한 번 읽어 DB마다 들고 있다.
+  /// 경로 표시의 식별 색·노선 기호·기호 꼴 (팩 `line_color`·`service_color`, 스키마 6·7). 두 표를 한 번 읽어 DB마다 들고 있다.
   /// 구간 열이 NULL이면 노선(계통) 전체 행이다. 구간 행이 가리키는 계통의 노드 순번도 함께 읽어 [RouteMarks.lineOver]·[RouteMarks.serviceOver]가 칸 단위로 고른다.
   Future<RouteMarks> routeMarks() async => _marks[_db] ??= await _readMarks();
 
   Future<RouteMarks> _readMarks() async {
-    Future<List<RouteMark>> read(String table, String owner, String wide) async => [
+    Future<List<RouteMark>> read(String table, String owner, {String wide = '0', String badge = '0'}) async => [
           for (final row in await _db
-              .customSelect('SELECT $owner AS owner, route_id, from_node, to_node, $periodColumns, hex, code, shape, $wide AS wide '
+              .customSelect('SELECT $owner AS owner, route_id, from_node, to_node, $periodColumns, hex, code, shape, $wide AS wide, $badge AS badge '
                   'FROM master.$table $byPeriodOrder')
               .get())
             RouteMark(
@@ -468,10 +483,11 @@ final class PackReader {
               code: row.read('code'),
               shape: row.read('shape'),
               wide: row.read<int>('wide') == 1,
+              badge: row.read<int>('badge') == 1,
             ),
         ];
-    final lines = await read('line_color', 'line_id', '0');
-    final services = await read('service_color', 'service_id', 'wide');
+    final lines = await read('line_color', 'line_id', badge: 'badge');
+    final services = await read('service_color', 'service_id', wide: 'wide');
     final routes = {for (final row in [...lines, ...services]) ?row.routeId};
     final seqs = <String, Map<String, List<int>>>{};
     if (routes.isNotEmpty) {
@@ -810,6 +826,8 @@ final class PackReader {
   /// 상한([limit])은 순위를 매긴 뒤에 자른다: 길이로 먼저 자르면 맞는 이름이 잘려 나간다.
   /// 후보는 색인 글로 먼저 매긴 위 [narrow]개(기본 약 100개)부터 이름 행을 읽는다. 이름 행·노선 한정 이름·별칭은 한 문장으로 읽고,
   /// 읽은 이름 행을 결과에 실어 화면이 이름을 다시 읽지 않게 한다 (13회차 찾기 50 ms).
+  /// 구간 찾는 말(노선 한 구간의 애칭)로 맞으면 결과는 그 법적 노선이고 [SearchHit.section]에 구간을 싣는다. 순위는 별칭과 같다.
+  /// 노선이 제 이름이나 별칭으로도 맞으면 구간을 싣지 않고, 한 노선에 여러 구간이 맞으면 가장 잘 맞은 구간 하나다.
   Future<List<SearchHit>> search(String text, {int limit = 60, int narrow = 100}) async {
     final query = searchQuery(text);
     if (query == null) return const [];
@@ -847,7 +865,8 @@ final class PackReader {
     final candidates = [
       for (final (i, row) in rows.indexed)
         (
-          i: i,
+          // 구간 찾는 말 하나가 노선 여럿으로 갈릴 때 그 사이에 차례를 끼울 자리를 둔다
+          i: i * _sectionSlots,
           kind: row.read<String>('entity_type'),
           id: row.read<String>('entity_id'),
           size: row.read<int>('size'),
@@ -868,37 +887,129 @@ final class PackReader {
     final order = [for (final candidate in candidates) (first(candidate.indexed), 0, candidate.size, candidate.i, candidate)]
       ..sort(_byRank);
     final ranked = <(int, int, int, int, SearchHit)>[];
+    final sections = <(int, int, int, int, SearchHit)>[];
+    (int, int, SearchHit)? score(({List<String> indexed, String kind, String id, int size, int i}) candidate, _SearchRead read) {
+      final key = (candidate.kind, candidate.id);
+      (int, int, SearchHit)? by(SearchMatcher by) => _scoreHit(
+            by,
+            kind: candidate.kind,
+            id: candidate.id,
+            names: read.names[key] ?? const [],
+            aliases: read.aliases[key] ?? const [],
+            indexed: candidate.indexed,
+            typed: typed,
+            nameRows: read.rows[key] ?? const {},
+            floor: floor,
+          );
+      return by(matcher) ??
+          switch (initials.isEmpty ? null : by(initials)) {
+            (final rank, final fit, final hit) => (_initialRank(rank), fit, hit),
+            null => null,
+          };
+    }
+
     var done = 0;
     while (done < order.length) {
       final part = order.sublist(done, done + narrow > order.length ? order.length : done + narrow);
       done += part.length;
       final read = await _searchRows([for (final (_, _, _, _, candidate) in part) (candidate.kind, candidate.id)]);
       for (final (_, _, _, _, candidate) in part) {
-        final key = (candidate.kind, candidate.id);
-        (int, int, SearchHit)? score(SearchMatcher by) => _scoreHit(
-              by,
-              kind: candidate.kind,
-              id: candidate.id,
-              names: read.names[key] ?? const [],
-              aliases: read.aliases[key] ?? const [],
-              indexed: candidate.indexed,
-              typed: typed,
-              nameRows: read.rows[key] ?? const {},
-              floor: floor,
-            );
-        final hit = score(matcher) ??
-            switch (initials.isEmpty ? null : score(initials)) {
-              (final rank, final fit, final hit) => (_initialRank(rank), fit, hit),
-              null => null,
-            };
-        if (hit != null) ranked.add((hit.$1, hit.$2, candidate.size, candidate.i, hit.$3));
+        final hit = score(candidate, read);
+        if (hit != null) {
+          (candidate.kind == 'alias_section' ? sections : ranked).add((hit.$1, hit.$2, candidate.size, candidate.i, hit.$3));
+        }
       }
       ranked.sort(_byRank);
       if (done >= order.length || ranked.length < limit) continue;
       // 상한의 마지막 후보가 아직 읽지 않은 첫 후보보다 (순위, 맞음새, 길이, 차례)로 앞서면 끝낸다
       if (_byRank(ranked[limit - 1], order[done]) < 0) break;
     }
+    if (sections.isNotEmpty) {
+      // 구간 찾는 말 → 그 법적 노선. 노선이 제 이름·별칭으로 맞았는지는 아직 읽지 않은 후보까지 본다
+      final targets = await _sectionTargets({for (final (_, _, _, _, hit) in sections) hit.id});
+      final lineIds = {for (final list in targets.values) for (final target in list) target.lineId};
+      final own = {for (final (rank, _, _, _, hit) in ranked) if (hit.kind == 'line') hit.id: rank};
+      final read = await _searchRows([for (final id in lineIds) ('line', id)]);
+      final indexed = {for (final candidate in candidates) if (candidate.kind == 'line') candidate.id: candidate};
+      for (final id in lineIds) {
+        if (own.containsKey(id)) continue;
+        final found = score(indexed[id] ?? (i: 0, kind: 'line', id: id, size: 0, indexed: const []), read);
+        if (found != null) own[id] = found.$1;
+      }
+      sections.sort(_byRank);
+      final taken = <String>{};
+      for (final (rank, fit, size, i, section) in sections) {
+        for (final (seq, target) in (targets[section.id] ?? const <_SectionTarget>[]).indexed) {
+          final line = target.lineId;
+          // 첫소리를 바꾼 꼴로만 맞은 이름은 검색어 그대로 맞은 애칭보다 뒤다
+          final mine = own[line];
+          if (mine != null && (mine < _initialRank(0) || rank >= _initialRank(0))) continue;
+          if (!taken.add(line)) continue;
+          ranked
+            ..removeWhere((item) => item.$5.kind == 'line' && item.$5.id == line)
+            ..add((
+              rank,
+              fit,
+              size,
+              i + seq,
+              SearchHit(
+                kind: 'line',
+                id: line,
+                match: SearchMatchKind.alias,
+                names: read.rows[('line', line)] ?? const {},
+                floor: floor,
+                languages: languages,
+                section: (from: target.from, to: target.to),
+              ),
+            ));
+        }
+      }
+      ranked.sort(_byRank);
+    }
     return [for (final (_, _, _, _, hit) in ranked.take(limit)) hit];
+  }
+
+  /// 구간 찾는 말 하나가 가질 수 있는 대상 노선의 자리 수(찾기 순위의 차례 칸).
+  static const _sectionSlots = 16;
+
+  /// 구간 찾는 말마다 대상 노선과 구간(팩 `alias_section`, 차례대로).
+  Future<Map<String, List<_SectionTarget>>> _sectionTargets(Set<String> ids) async {
+    final out = <String, List<_SectionTarget>>{};
+    for (final row in await _db.customSelect(
+      'SELECT id, line_id, from_node, to_node FROM master.alias_section WHERE id IN (${sqlMarks(ids.length)}) ORDER BY id, seq',
+      variables: [for (final id in ids) Variable.withString(id)],
+    ).get()) {
+      (out[row.read<String>('id')] ??= []).add((lineId: row.read('line_id'), from: row.read('from_node'), to: row.read('to_node')));
+    }
+    return out;
+  }
+
+  /// [lineIds]에 걸린 구간 찾는 말의 구간과 그 글(모든 언어·다른 표기). 기록 목록의 실시간 찾기가 그 구간을 탄 기록을 찾는 데 쓴다.
+  Future<List<LineSection>> lineSections(Iterable<String> lineIds) async {
+    final want = lineIds.toSet();
+    final texts = <String, List<String>>{};
+    for (final row in await _db.customSelect("SELECT entity_id, text FROM names.alias WHERE entity_type = 'alias_section' ORDER BY rowid").get()) {
+      (texts[row.read<String>('entity_id')] ??= []).add(row.read('text'));
+    }
+    final nodes = <(String, int), Set<String>>{};
+    final targets = <(String, int), ({String lineId, String from, String to})>{};
+    for (final row in await _db.customSelect(
+      'SELECT s.id, s.seq, s.line_id, s.from_node, s.to_node, r.node_id FROM master.alias_section s '
+      'JOIN master.route_stop a ON a.route_id = s.route_id AND a.node_id = s.from_node '
+      'JOIN master.route_stop b ON b.route_id = s.route_id AND b.node_id = s.to_node '
+      'JOIN master.route_stop r ON r.route_id = s.route_id AND r.seq BETWEEN min(a.seq, b.seq) AND max(a.seq, b.seq) '
+      'ORDER BY s.id, s.seq, r.seq',
+    ).get()) {
+      final lineId = row.read<String>('line_id');
+      if (!want.contains(lineId)) continue;
+      final key = (row.read<String>('id'), row.read<int>('seq'));
+      targets[key] = (lineId: lineId, from: row.read('from_node'), to: row.read('to_node'));
+      (nodes[key] ??= {}).add(row.read('node_id'));
+    }
+    return [
+      for (final MapEntry(key: key, value: target) in targets.entries)
+        (lineId: target.lineId, from: target.from, to: target.to, nodes: nodes[key]!, texts: texts[key.$1] ?? const []),
+    ];
   }
 
   /// [kind](`node`·`line`·`service`) 항목마다 이름이 될 수 있는 모든 글: 모든 언어의 이름·읽기, 노선·계통 한정 이름, 옛 이름, 별칭.
@@ -1065,12 +1176,7 @@ final class PackReader {
   /// 찾기 후보의 이름 행(노선 한정·계통 한정 포함)과 별칭 행을 한 문장으로 읽는다. 같은 ID가 여러 종류에 있을 수 있어 (종류, ID)로 묶는다.
   /// [names]·[aliases]는 순위를 매기는 행이고(표의 행 차례), [rows]는 이름을 고르는 기본 이름 행이다([_nameRows]와 같은 기간 차례).
   /// 이름 표는 (종류, ID) 색인으로 찾는다: ID만으로 찾으면 이름 표 전체를 훑는다
-  Future<
-      ({
-        Map<(String, String), List<_SearchName>> names,
-        Map<(String, String), List<({String lang, String text, bool old})>> aliases,
-        Map<(String, String), Map<String, List<NameRow>>> rows,
-      })> _searchRows(List<(String, String)> keys) async {
+  Future<_SearchRead> _searchRows(List<(String, String)> keys) async {
     final names = <(String, String), List<_SearchName>>{};
     final aliases = <(String, String), List<({String lang, String text, bool old})>>{};
     final periodRows = <(String, String), List<(String, String, String, int, NameRow)>>{};
@@ -1413,6 +1519,16 @@ final class PackReader {
     return hi == DateSpan.maxDate ? '?' : yearLabel(row.read('valid_to_lo'), hi);
   }
 }
+
+/// 찾기 후보의 이름 행·별칭 행·기본 이름 행 ([PackReader._searchRows]).
+typedef _SearchRead = ({
+  Map<(String, String), List<_SearchName>> names,
+  Map<(String, String), List<({String lang, String text, bool old})>> aliases,
+  Map<(String, String), Map<String, List<NameRow>>> rows,
+});
+
+/// 구간 찾는 말의 대상 노선과 구간 하나.
+typedef _SectionTarget = ({String lineId, String from, String to});
 
 /// 찾기 후보의 이름 행 하나.
 final class _SearchName {

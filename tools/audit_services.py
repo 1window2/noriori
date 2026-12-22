@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 운행 계통·노선 기호의 무결성 감사 (K260~K269). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_color.json)만 읽고 모든 계통·모든 기호 행을 본다.
+# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_color.json)만 읽고 모든 계통·모든 기호 행을 본다.
 # tools/audit_db.py가 부른다. 혼자 돌리면(python3 -I tools/audit_services.py [빌드 폴더]) 항목마다 건수와 표본을 찍는다.
 # 예외는 data/overrides/service_audit_ok.json의 행 하나씩(check·id·key·why)이고, 걸리지 않게 된 예외 행은 K269가 알린다. 조용히 건너뛰지 않는다.
 import collections,datetime,json,os,re,sys,unicodedata
@@ -438,6 +438,41 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
         for i in sorted(set(src)^set(ed)):R['K267'].append((i,'','정의와 DB의 계통이 다름'))
     return R
 def es_all(es):return es
+def sections(m,n,aliases):
+    """구간 찾는 말(service_aliases.json의 sections 행, DESIGN §2.7)의 감사 K270. 애칭은 찾기에만 쓰는 글이라 화면에 보일 수 있는 자리 어디에도 있으면 안 된다"""
+    R=collections.defaultdict(list);texts=collections.defaultdict(set);main={}
+    for t,v in aliases.items():
+        if not isinstance(v,dict):continue
+        s_=v if v.get('sections') else aliases.get(v.get('alias_of')) or {}
+        if not s_.get('sections'):continue
+        if s_ is v:main[t]=v
+        for x in (t,v.get('ko'),v.get('en')):
+            if x:texts[x].add(s_['id'])
+    for t,v in main.items():
+        for f in('ko','en','kana','kana_source','why','src'):
+            if not v.get(f):R['K270b'].append((v['id'],f,'빈 칸'))
+    # 화면에 나올 수 있는 글: 두 DB의 모든 글 열. 찾기 색인과 구간 찾는 말의 별칭 행만 뺀다(포함도 봄: 「요산선(사랑이 있는 이요나다선)」 같은 꼴)
+    q=lambda x:'"'+x.replace('"','""')+'"'
+    flat=lambda x:re.sub(r'\s','',x);want={flat(t):(t,sorted(i)[0]) for t,i in texts.items()}
+    pat=re.compile('|'.join(re.escape(x) for x in sorted(want,key=len,reverse=True))) if want else None
+    for db,what in((m,'master'),(n,'names')):
+        for (t,) in db.execute("select name from sqlite_master where type='table' and name not like 'sqlite_%' and name not like 'search%' order by 1").fetchall():
+            for c in db.execute(f'pragma table_info({q(t)})').fetchall():
+                # src·source·note·why 따위 근거 글은 팩에 넣지 않는다
+                if (c[2] or '').upper() not in('TEXT','') or c[1] in('src','source','note','why','basis','name_source','reading_source','source_title'):continue
+                cond=" and entity_type<>'alias_section'" if what=='names' and t=='alias' else ''
+                for (x,) in db.execute(f'select distinct {q(c[1])} from {q(t)} where typeof({q(c[1])})=\'text\'{cond}'):
+                    h=pat and re.search(pat,flat(x))
+                    if h:R['K270a'].append((want[h[0]][1],f'{what}.{t}.{c[1]}','애칭이 화면에 보일 수 있는 글에 남음',x))
+    for i,l,x in n.execute("select entity_id,lang,text from name where entity_type='alias_section'"):R['K270a'].append((i,l,'구간 찾는 말에 이름 행이 있음',x))
+    got=collections.defaultdict(set)
+    for i,l in m.execute('select id,line_id from alias_section'):got[i].add(l)
+    ids={v['id']:{s_['line_id'] for s_ in v['sections']} for v in main.values()}
+    for i in sorted(set(got)|set(ids)):
+        if got.get(i)!=ids.get(i):R['K270c'].append((i,'정의와 DB의 대상 노선이 다름',sorted(got.get(i,())),sorted(ids.get(i,()))))
+    found={i for (i,) in n.execute("select distinct entity_id from search where entity_type='alias_section'")}
+    for i in sorted(set(ids)-found):R['K270c'].append((i,'찾기 색인에 없음'))
+    return R
 TITLES=collections.OrderedDict([
  ('K260a','운행 계통 판의 정차역이 2곳 미만이거나 차례가 선로와 다름'),
  ('K260b','운행 계통 판의 정차역이 판 기간의 어느 날 서지 않음(판을 나눌 것)'),
@@ -462,6 +497,7 @@ TITLES=collections.OrderedDict([
  ('K266a','운행 계통 값에 근거나 근거 수준이 없음'),('K266b','운행 계통 근거를 찾아갈 수 없음(URL도 책 이름도 없음)'),('K266c','판의 까닭 글과 값이 어긋남'),('K266d','판의 정확한 날에 근거가 없음'),
  ('K266e','노선 색·기호 행의 근거 수준이 없음'),('K266f','노선 기호 근거를 찾아갈 수 없음'),
  ('K267','운행 계통 ID가 잠금·정의와 다름'),
+ ('K270a','구간 애칭(찾는 말)이 화면에 보일 수 있는 이름·글에 남음'),('K270b','구간 찾는 말의 이름 3개 언어·읽기·근거 가운데 빈 것'),('K270c','구간 찾는 말의 대상 노선이 정의와 다르거나 색인에 없음'),
  ('K268a','문서 판의 고친 날을 모름(data/overrides/source_revisions.json)'),('K268b','문서를 고친 날을 확실한 날로 씀'),('K268c','기준일 뒤의 날을 씀'),
 ])
 WARN={'K265d'};INFO={'K260i'}
@@ -469,7 +505,7 @@ def run(m,n,OVR,as_of,lock):
     """(열쇠, 제목, 단계, 남은 행) 목록. 예외를 뺀 뒤이고, 쓰이지 않은 예외는 K269다"""
     S=Services(m,n,OVR('services.json'),OVR('line_color.json')['rows'],OVR('moved.json'),as_of)
     revs=OVR('source_revisions.json')['rows'];ok=OVR('service_audit_ok.json')['rows']
-    R=checks(S,revs,OVR('badge_policy.json'),lock);used=set();out=[]
+    R=checks(S,revs,OVR('badge_policy.json'),lock);R.update(sections(m,n,OVR('service_aliases.json')));used=set();out=[]
     allow={(x['check'],x['id'],str(x.get('key',''))):k for k,x in enumerate(ok)}
     bad=[(x.get('id'),x.get('check'),'까닭 없음') for x in ok if not str(x.get('why') or '').strip()]
     for k,t in TITLES.items():

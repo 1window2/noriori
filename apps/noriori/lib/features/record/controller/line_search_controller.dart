@@ -20,10 +20,30 @@ final class SearchRow {
     this.kind,
     this.id,
     this.dim = false,
+    this.plainSubtitle,
   });
 
   final String title;
   final String subtitle;
+
+  /// 부제가 찾은 말에 따라 달라진 줄(구간 애칭으로 찾은 노선)의 평소 부제. 최근 검색은 이것으로 적는다([plain]).
+  final String? plainSubtitle;
+
+  /// 찾은 말과 상관없는 평소의 줄. 최근 검색에 이 꼴로 남는다.
+  SearchRow get plain => plainSubtitle == null
+      ? this
+      : SearchRow(
+          title: title,
+          subtitle: plainSubtitle!,
+          lineId: lineId,
+          routeId: routeId,
+          fromNode: fromNode,
+          focusNode: focusNode,
+          serviceId: serviceId,
+          kind: kind,
+          id: id,
+          dim: dim,
+        );
   final String lineId;
   final String? routeId;
   final String? fromNode;
@@ -133,7 +153,7 @@ Future<List<SearchRow>> searchRowsFor(
     return null;
   }
 
-  // 운행 계통의 끝 역 이름과 열람 전용 항목의 자리는 함께 읽는다. 없으면 묻지 않는다
+  // 운행 계통·구간의 끝 역 이름과 열람 전용 항목의 자리는 함께 읽는다. 없으면 묻지 않는다
   final endNodes = [
     for (final hit in hits)
       if (hit.kind == 'service')
@@ -141,6 +161,8 @@ Future<List<SearchRow>> searchRowsFor(
           item.parts.first.from,
           item.parts.last.to,
         ],
+    // 구간 애칭으로 찾은 노선의 구간
+    for (final hit in hits) if (hit.section case final section?) ...[section.from, section.to],
   ];
   final (ends, places) = await (
     endNodes.isEmpty ? Future.value(const <String, String>{}) : reader.nodeNames(endNodes),
@@ -153,14 +175,16 @@ Future<List<SearchRow>> searchRowsFor(
     switch (hit.kind) {
       case 'line':
         final title = nameIn(book.lines, hit.id);
+        final operators = [for (final id in network.operatorsOn(hit.id, today)) ?book.operators[id]].join(' · ');
+        // 구간 애칭으로 찾았으면 애칭 대신 그 구간을 적는다. 누르면 평소처럼 노선 전체가 열린다 (DESIGN §2.7 「운행 계통」)
+        final span = switch (hit.section) {
+          final section? => '${nameIn(ends, section.from)}–${nameIn(ends, section.to)}',
+          null => null,
+        };
         rows.add(SearchRow(
           title: title,
-          subtitle: _withReason(
-            [for (final id in network.operatorsOn(hit.id, today)) ?book.operators[id]].join(' · '),
-            hit,
-            title,
-            matcher,
-          ),
+          subtitle: span == null ? _withReason(operators, hit, title, matcher) : [if (operators.isNotEmpty) operators, span].join(' · '),
+          plainSubtitle: span == null ? null : operators,
           lineId: hit.id,
           kind: hit.kind,
           id: hit.id,
@@ -272,6 +296,7 @@ typedef StationBadge = ({String id, String? code, String? shape, int? color});
 /// 검색 역 줄(역 · 법적 노선)에 다는 운행 계통 기호 (1.1.0 검색 배지 설계). 지금 노선 줄은 오늘 그 역에 서는 계통,
 /// 흐린 줄(지금 서지 않는 노선)은 그 노선이 그 역에서 마지막으로 영업한 날의 계통이다. 기호·색 행이 없는 계통은 뺀다
 /// (회색 칩은 뜻이 없음). 차례는 [stationServices]: 노선과 이름이 같은 계통, 그 노선에서 서는 역이 많은 계통 순이다.
+/// 그 뒤에 노선의 안내 구간 기호([RouteMarks.badgesAt], 予讃線 向井原–伊予大洲 S)를 단다. 계통이 이미 낸 것과 같은 기호·색은 되풀이하지 않는다.
 ///
 /// 법적 노선 이름 그대로 안내하는 노선(京葉線, 新幹線 등)은 운행 계통 행이 없다. 그래서 노선과 이름이 같은 계통이 줄에 없고
 /// 노선 기호가 있거나, 新幹線이거나, 줄에 보일 계통이 하나도 없으면 노선 자체의 기호를 맨 앞에 단다. 같은 기호·색의 계통이 이미
@@ -289,6 +314,11 @@ final stationBadgesProvider =
     for (final id in services)
       if (marks.service(id, day: day) case final row?) badge(id, row),
   ];
+  // 안내 구간 기호도 그 역의 기호다. 노선 자체의 기호가 필요한지 보기 전에 넣는다
+  for (final row in marks.badgesAt(key.lineId, network.stationNodes(key.node), day: day)) {
+    if (badges.any((badge) => badge.code == row.code && badge.color == row.color)) continue;
+    badges.add(badge('${row.owner}:${row.fromNode}', row));
+  }
   if (!badges.any((b) => sameNamed.exact[b.id] == key.lineId)) {
     final own = marks.line(key.lineId, day: day);
     if (own != null &&

@@ -174,7 +174,7 @@
   ]
  },
  "フルーツライン左沢線": {
-  "service": "s_fruit_line",
+  "alias_of": "フルーツライン",
   "ko": "프루츠 라인 아테라자와선",
   "why": "시판 시각표 표기.",
   "src": [
@@ -871,18 +871,18 @@
   ]
  },
  "左沢線": {
-  "service": "s_fruit_line",
+  "line_id": "l_aterazawa_line",
   "ko": "아테라자와선",
-  "why": "법적 노선 이름이자 이 계통(山形–左沢)의 공식 노선도 이름.",
+  "why": "법적 노선 이름.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=左沢線&oldid=111532459",
    "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691"
   ]
  },
  "男鹿線": {
-  "service": "s_oga_namahage",
+  "line_id": "l_oga_line",
   "ko": "오가선",
-  "why": "법적 노선 이름이자 이 계통(秋田–男鹿)의 공식 노선도 이름.",
+  "why": "법적 노선 이름.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=男鹿線&oldid=111472987",
    "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691"
@@ -911,7 +911,7 @@
   ]
  },
  "프루츠 라인": {
-  "service": "s_fruit_line",
+  "alias_of": "フルーツライン",
   "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「아테라자와선」 https://namu.wiki/w/%EC%95%84%ED%85%8C%EB%9D%BC%EC%9E%90%EC%99%80%EC%84%A0 (2026-12-22 열람)",
   "src": [
    "https://namu.wiki/w/%EC%95%84%ED%85%8C%EB%9D%BC%EC%9E%90%EC%99%80%EC%84%A0"
@@ -953,7 +953,7 @@
   ]
  },
  "에비노고겐선": {
-  "service": "s_ebino_kogen",
+  "alias_of": "えびの高原線",
   "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「히사츠선」 https://namu.wiki/w/%ED%9E%88%EC%82%AC%EC%B8%A0%EC%84%A0 (2026-12-22 열람)",
   "src": [
    "https://namu.wiki/w/%ED%9E%88%EC%82%AC%EC%B8%A0%EC%84%A0"
@@ -967,7 +967,7 @@
   ]
  },
  "아이아루 이요나다선": {
-  "service": "s_ai_iyonada",
+  "alias_of": "愛ある伊予灘線",
   "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「요산선」 https://namu.wiki/w/%EC%9A%94%EC%82%B0%EC%84%A0 (2026-12-22 열람)",
   "src": [
    "https://namu.wiki/w/%EC%9A%94%EC%82%B0%EC%84%A0"
@@ -995,14 +995,14 @@
   ]
  },
  "히코네·다가타이샤선": {
-  "service": "s_ohmi_hikone_taga",
+  "alias_of": "彦根・多賀大社線",
   "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「오미 철도 본선」 https://namu.wiki/w/%EC%98%A4%EB%AF%B8%20%EC%B2%A0%EB%8F%84%20%EB%B3%B8%EC%84%A0 (2026-12-22 열람)",
   "src": [
    "https://namu.wiki/w/%EC%98%A4%EB%AF%B8%20%EC%B2%A0%EB%8F%84%20%EB%B3%B8%EC%84%A0"
   ]
  },
  "고토오미지선": {
-  "service": "s_ohmi_koto_omiji",
+  "alias_of": "湖東近江路線",
   "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「오미 철도 본선」 https://namu.wiki/w/%EC%98%A4%EB%AF%B8%20%EC%B2%A0%EB%8F%84%20%EB%B3%B8%EC%84%A0 (2026-12-22 열람)",
   "src": [
    "https://namu.wiki/w/%EC%98%A4%EB%AF%B8%20%EC%B2%A0%EB%8F%84%20%EB%B3%B8%EC%84%A0"
@@ -1272,6 +1272,366 @@
   "why": "앞 판까지 쓰던 영어 표기. 이름은 법적 노선·운영사의 영어와 같게 맞추고 이 꼴은 찾기에 남김.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=万葉線&oldid=111306973"
+  ]
+ },
+ "東京アドベンチャーライン": {
+  "id": "sa_tokyo_adventure",
+  "sections": [
+   {
+    "line_id": "l_ome_line",
+    "route": "r_ome_line",
+    "from": "n_ome",
+    "to": "n_okutama"
+   }
+  ],
+  "ko": "도쿄 어드벤처 라인",
+  "en": "Tokyo Adventure Line",
+  "kana": "とうきょうあどべんちゃーらいん",
+  "kana_source": "jawiki「青梅線」revid 112011064 애칭 「東京アドベンチャーライン」(가나 표기에 읽기 없음): 東京（とうきょう）+가타카나 그대로",
+  "since": "2018-09-14",
+  "why": "青梅線 青梅–奥多摩의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): 회사 시각표·역 안내와 Yahoo!路線情報의 열차 줄은 「青梅線」.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=青梅線&oldid=111440078",
+   "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691",
+   "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「ＪＲ青梅線 奥多摩行」"
+  ]
+ },
+ "山形線": {
+  "id": "sa_yamagata_line",
+  "sections": [
+   {
+    "line_id": "l_ou_main_line",
+    "route": "r_ou_main_line",
+    "from": "n_fukushima_ou_main",
+    "to": "n_shinjo_ou_main"
+   }
+  ],
+  "ko": "야마가타선",
+  "en": "Yamagata Line",
+  "kana": "やまがたせん",
+  "kana_source": "jawiki「山形線」revid 111463087: 山形線（やまがたせん）",
+  "since": "1992-07-01",
+  "why": "奥羽本線 福島–新庄의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): 회사 운행 정보는 「奥羽本線（山形線）」, Yahoo!路線情報의 열차 줄은 「奥羽本線」.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=奥羽本線&oldid=111473148",
+   "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691",
+   "https://web.archive.org/web/20241106200419/https://www.jreast.co.jp/press/2024/sendai/20241031_s01.pdf",
+   "https://ja.wikipedia.org/w/index.php?title=大沢駅_(山形県)&oldid=111981596",
+   "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「ＪＲ奥羽本線 米沢行」"
+  ]
+ },
+ "森と水とロマンの鉄道": {
+  "id": "sa_mori_mizu_roman",
+  "sections": [
+   {
+    "line_id": "l_banetsu_west_line",
+    "route": "r_banetsu_west_line",
+    "from": "n_aizu_wakamatsu",
+    "to": "n_niitsu"
+   }
+  ],
+  "ko": "숲과 물과 로망의 철도",
+  "en": "Mori to Mizu to Roman no Tetsudo",
+  "kana": "もりとみずとろまんのてつどう",
+  "kana_source": "jawiki「磐越西線」revid 112101641 애칭 「森と水とロマンの鉄道」(읽기 표기 없음): 森（もり）と水（みず）とロマンの鉄道（てつどう）",
+  "since": "[1987-04-01..1999-04-29]",
+  "why": "磐越西線 会津若松–新津의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): Yahoo!路線情報의 열차 줄은 「磐越西線」.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=磐越西線&oldid=111454759",
+   "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691",
+   "https://stationname.com/ 「磐越西線」",
+   "https://transit.yahoo.co.jp/search/result?from=野沢&to=津川 (2026-12-22 열람) 「ＪＲ磐越西線」"
+  ]
+ },
+ "うみねこレール八戸市内線": {
+  "id": "sa_umineko_rail",
+  "sections": [
+   {
+    "line_id": "l_hachinohe_line",
+    "route": "r_hachinohe_line",
+    "from": "n_hachinohe",
+    "to": "n_same"
+   }
+  ],
+  "ko": "우미네코레일 하치노헤 시내선",
+  "en": "Umineko Rail Hachinohe City Line",
+  "kana": "うみねこれーるはちのへしないせん",
+  "kana_source": "jawiki「八戸線」revid 111465986 애칭 「うみねこレール八戸市内線」(읽기 표기 없음): 八戸（はちのへ, jawiki「八戸線」 첫 문장 はちのへせん）+市内線（しないせん）",
+  "since": "[1987-04-01..2026-11-20]",
+  "why": "八戸線 八戸–鮫의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): Yahoo!路線情報의 열차 줄은 「八戸線」.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=八戸線&oldid=111465986",
+   "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691",
+   "https://transit.yahoo.co.jp/search/result?from=八戸&to=鮫 (2026-12-22 열람) 「ＪＲ八戸線」"
+  ]
+ },
+ "男鹿なまはげライン": {
+  "id": "sa_oga_namahage",
+  "sections": [
+   {
+    "line_id": "l_oga_line",
+    "route": "r_oga_line",
+    "from": "n_oiwake_oga",
+    "to": "n_oga_oga"
+   }
+  ],
+  "ko": "오가나마하게 라인",
+  "en": "Oga Namahage Line",
+  "kana": "おがなまはげらいん",
+  "kana_source": "jawiki「男鹿線」revid 111472987 애칭 「男鹿なまはげライン」(읽기 표기 없음): 男鹿（おが, jawiki「男鹿線」 첫 문장 おがせん）+가나 그대로",
+  "since": "2004-10-16",
+  "why": "男鹿線 追分–男鹿의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): 회사 역 안내와 Yahoo!路線情報의 열차 줄은 「男鹿線」. 이웃 노선(奥羽本線)에 들어가는 부분은 대상이 아님.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=男鹿線&oldid=111472987",
+   "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691",
+   "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「ＪＲ男鹿線 男鹿行」"
+  ]
+ },
+ "フルーツライン": {
+  "id": "sa_fruit_line",
+  "sections": [
+   {
+    "line_id": "l_aterazawa_line",
+    "route": "r_aterazawa_line",
+    "from": "n_kita_yamagata",
+    "to": "n_aterazawa"
+   }
+  ],
+  "ko": "프루트라인",
+  "en": "Fruit Line",
+  "kana": "ふるーつらいん",
+  "kana_source": "애칭 「フルーツライン」(JR東日本 左沢線 愛称, jawiki「左沢線」): 가타카나 그대로를 히라가나로",
+  "since": "1990-03-10",
+  "why": "左沢線 北山形–左沢의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): Yahoo!路線情報의 열차 줄은 「左沢線」. 이웃 노선(奥羽本線)에 들어가는 부분은 대상이 아님.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=左沢線&oldid=111532459",
+   "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691",
+   "『山形新聞』 1990-01-20",
+   "https://stationname.com/ 「左沢線」",
+   "https://transit.yahoo.co.jp/search/result?from=山形&to=左沢 (2026-12-22 열람) 「ＪＲ左沢線」"
+  ]
+ },
+ "海の中道線": {
+  "id": "sa_uminonakamichi",
+  "sections": [
+   {
+    "line_id": "l_kashii_line",
+    "route": "r_kashii_line",
+    "from": "n_saitozaki",
+    "to": "n_kashii"
+   }
+  ],
+  "ko": "우미노나카미치선",
+  "en": "Uminonakamichi Line",
+  "kana": "うみのなかみちせん",
+  "kana_source": "jawiki「香椎線」revid 111001445: 「海の中道線」（うみのなかみちせん）",
+  "since": "[1989-03-15..1989-12-31]",
+  "why": "香椎線 西戸崎–香椎의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): 회사 노선도는 「香椎線（海の中道線）」, Yahoo!路線情報의 열차 줄은 「香椎線」.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=香椎線&oldid=111001445",
+   "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「ＪＲ香椎線 西戸崎行」"
+  ]
+ },
+ "えびの高原線": {
+  "id": "sa_ebino_kogen",
+  "sections": [
+   {
+    "line_id": "l_hisatsu_line",
+    "route": "r_hisatsu_line",
+    "from": "n_yatsushiro",
+    "to": "n_yoshimatsu"
+   },
+   {
+    "line_id": "l_kitto_line",
+    "route": "r_kitto_line",
+    "from": "n_yoshimatsu",
+    "to": "n_miyakonojo"
+   }
+  ],
+  "ko": "에비노코겐선",
+  "en": "Ebino Kogen Line",
+  "kana": "えびのこうげんせん",
+  "kana_source": "jawiki「えびの高原線」revid 99540856: えびの高原線（えびのこうげんせん）",
+  "since": "[1987-04-01..1989-08-01]",
+  "why": "肥薩線 八代–吉松 + 吉都線 吉松–都城의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): 회사 노선도는 「吉都線（えびの高原線）」, Yahoo!路線情報의 열차 줄은 「吉都線」.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=肥薩線&oldid=111006182",
+   "https://ja.wikipedia.org/w/index.php?title=吉都線&oldid=111001666",
+   "https://ja.wikipedia.org/w/index.php?title=えびの高原線&oldid=99540856",
+   "『JR気動車客車情報 89年版』(ジェー・アール・アール, 1989-08-01)",
+   "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「ＪＲ吉都線 都城行」"
+  ]
+ },
+ "愛ある伊予灘線": {
+  "id": "sa_ai_iyonada",
+  "sections": [
+   {
+    "line_id": "l_yosan_line",
+    "route": "r_yosan_line",
+    "from": "n_mukaibara",
+    "to": "n_iyo_ozu"
+   }
+  ],
+  "ko": "사랑이 있는 이요나다선",
+  "en": "Aiaru Iyonada Line",
+  "kana": "あいあるいよなだせん",
+  "kana_source": "jawiki「予讃線」revid 111002174 애칭 「愛ある伊予灘線」(읽기 표기 없음): 愛（あい）ある伊予灘（いよなだ）線",
+  "since": "2014-03-15",
+  "why": "予讃線 向井原–伊予大洲의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): 회사 역 시각표와 Yahoo!路線情報의 열차 줄은 「予讃線」.",
+  "src": [
+   "https://www.jr-shikoku.co.jp/01_trainbus/st_number/index.shtm",
+   "https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf",
+   "https://ja.wikipedia.org/w/index.php?title=予讃線&oldid=112235503",
+   "https://www.jr-shikoku.co.jp/global/en/trainbus/st_number.html",
+   "https://www.tetsudo.com/news/928/",
+   "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「ＪＲ予讃線 伊予大洲行」"
+  ]
+ },
+ "花咲線": {
+  "id": "sa_hanasaki",
+  "sections": [
+   {
+    "line_id": "l_nemuro_main_line",
+    "route": "r_nemuro_main_line",
+    "from": "n_kushiro_nemuro_main",
+    "to": "n_nemuro"
+   }
+  ],
+  "ko": "하나사키선",
+  "en": "Hanasaki Line",
+  "kana": "はなさきせん",
+  "kana_source": "jawiki「根室本線」revid 111795994: 「花咲線」（はなさきせん）",
+  "since": "1991-07-01",
+  "why": "根室本線 釧路–根室의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): 회사 운행 정보는 「根室線（花咲線）」, Yahoo!路線情報의 열차 줄은 「根室本線」.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=根室本線&oldid=110395326",
+   "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「ＪＲ根室本線 根室行」"
+  ]
+ },
+ "彦根・多賀大社線": {
+  "id": "sa_ohmi_hikone_taga",
+  "sections": [
+   {
+    "line_id": "l_ohmi_main_line",
+    "route": "r_ohmi_main_line",
+    "from": "n_maibara_ohmi",
+    "to": "n_takamiya_ohmi"
+   },
+   {
+    "line_id": "l_taga_line",
+    "route": "r_taga_line",
+    "from": "n_takamiya_ohmi",
+    "to": "n_taga_taisha_mae"
+   }
+  ],
+  "ko": "히코네·타가타이샤선",
+  "en": "Hikone-Tagataisha Line",
+  "kana": "ひこね・たがたいしゃせん",
+  "kana_source": "jawiki「彦根・多賀大社線」revid 79368406: 彦根・多賀大社線（ひこね・たがたいしゃせん）",
+  "since": "2013-03-16",
+  "why": "本線 米原–高宮 + 多賀線 高宮–多賀大社前의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): 회사 역 목록은 本線·多賀線, Yahoo!路線情報의 열차 줄은 「近江鉄道本線」.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=近江鉄道本線&oldid=111078982",
+   "https://web.archive.org/web/20220622081233/https://www.ohmitetudo.co.jp/railway/notice/nickname/",
+   "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「近江鉄道本線 多賀大社前行」"
+  ]
+ },
+ "湖東近江路線": {
+  "id": "sa_ohmi_koto_omiji",
+  "sections": [
+   {
+    "line_id": "l_ohmi_main_line",
+    "route": "r_ohmi_main_line",
+    "from": "n_takamiya_ohmi",
+    "to": "n_yokaichi"
+   }
+  ],
+  "ko": "코토오미지선",
+  "en": "Koto Omiji Line",
+  "kana": "ことうおうみじせん",
+  "kana_source": "jawiki「近江鉄道本線」revid 111771648 애칭 「湖東近江路線」(읽기 표기 없음): 湖東（ことう）近江路（おうみじ）線. 近江（おうみ）는 kana_fix operator:o_ohmi_railway おうみてつどう",
+  "since": "2013-03-16",
+  "why": "本線 高宮–八日市의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): 회사 역 목록은 本線, Yahoo!路線情報의 열차 줄은 「近江鉄道本線」.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=近江鉄道本線&oldid=111078982",
+   "https://web.archive.org/web/20220622081233/https://www.ohmitetudo.co.jp/railway/notice/nickname/",
+   "https://transit.yahoo.co.jp/search/result?from=高宮&to=八日市 (2026-12-22 열람) 「近江鉄道本線」"
+  ]
+ },
+ "水口・蒲生野線": {
+  "id": "sa_ohmi_minakuchi_gamono",
+  "sections": [
+   {
+    "line_id": "l_ohmi_main_line",
+    "route": "r_ohmi_main_line",
+    "from": "n_yokaichi",
+    "to": "n_kibukawa_ohmi"
+   }
+  ],
+  "ko": "미나쿠치·가모노선",
+  "en": "Minakuchi-Gamono Line",
+  "kana": "みなくち・がもうのせん",
+  "kana_source": "jawiki「近江鉄道本線」revid 111771648 애칭 「水口・蒲生野線」(읽기 표기 없음): 水口（みなくち）・蒲生野（がもうの）線",
+  "since": "2013-03-16",
+  "why": "本線 八日市–貴生川의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): 회사 역 목록은 本線, Yahoo!路線情報의 열차 줄은 「近江鉄道本線」.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=近江鉄道本線&oldid=111078982",
+   "https://web.archive.org/web/20220622081233/https://www.ohmitetudo.co.jp/railway/notice/nickname/",
+   "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「近江鉄道本線 貴生川行」"
+  ]
+ },
+ "こうや花鉄道": {
+  "id": "sa_koya_hana",
+  "sections": [
+   {
+    "line_id": "l_koya_line",
+    "route": "r_koya_line",
+    "from": "n_hashimoto_nankai",
+    "to": "n_gokurakubashi"
+   }
+  ],
+  "ko": "고야 하나 철도",
+  "en": "Koya Flower Railway",
+  "kana": "こうやはなてつどう",
+  "kana_source": "jawiki「南海鋼索線」revid 110185739: 「こうや花鉄道」(가나 그대로)",
+  "since": "[2007-10-01..2008-08-29]",
+  "why": "高野線 橋本–極楽橋의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): 회사 노선도에 이 이름이 없고 Yahoo!路線情報의 열차 줄은 「南海高野線」.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=南海高野線&oldid=111835359",
+   "https://ja.wikipedia.org/w/index.php?title=南海鋼索線&oldid=110185739",
+   "https://www.nankai.co.jp/library/company/news/pdf/080829.pdf",
+   "https://stationname.com/ 「高野線」",
+   "https://www.nankai.co.jp/node/2316",
+   "https://transit.yahoo.co.jp/search/result?from=橋本&to=極楽橋 (2026-12-22 열람) 「南海高野線」"
+  ]
+ },
+ "四万十くろしおライン": {
+  "id": "sa_shimanto_kuroshio",
+  "sections": [
+   {
+    "line_id": "l_nakamura_line_tosa_kuroshio",
+    "route": "r_nakamura_line_tosa_kuroshio",
+    "from": "n_kubokawa",
+    "to": "n_nakamura"
+   },
+   {
+    "line_id": "l_sukumo_line",
+    "route": "r_sukumo_line",
+    "from": "n_nakamura",
+    "to": "n_sukumo"
+   }
+  ],
+  "ko": "시만토 쿠로시오 라인",
+  "en": "Shimanto Kuroshio Line",
+  "kana": "しまんとくろしおらいん",
+  "kana_source": "jawiki「土佐くろしお鉄道中村線」revid 110024806 「しまんとくろしおライン」",
+  "since": "[2016-03-01..2016-03-31]",
+  "why": "中村線 窪川–中村 + 宿毛線 中村–宿毛의 애칭. 운행 계통이 아니라 구간 찾는 말(2026-12-22 사용자 결정): 회사 시각표는 「中村・宿毛線（四万十くろしおライン）」으로 괄호 안에만 적음.",
+  "src": [
+   "https://www.tosakuro.com/schedules-and-stations (2026-12-22 열람)",
+   "https://ja.wikipedia.org/w/index.php?title=土佐くろしお鉄道中村線&oldid=110024806",
+   "https://ja.wikipedia.org/w/index.php?title=土佐くろしお鉄道宿毛線&oldid=106071342",
+   "https://www.tosakuro.com/_files/ugd/06d37b_5b7d816c4ef545e3a3a3fcbfcfce7063.pdf"
   ]
  }
 }

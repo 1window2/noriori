@@ -149,6 +149,54 @@ void main() {
     });
   });
 
+  group('안내 구간 행(badge)', () {
+    final marks = RouteMarks(
+      lines: [
+        const RouteMark(owner: 'l_x', color: 1),
+        RouteMark(owner: 'l_x', routeId: 'r', fromNode: 'b', toNode: 'd', period: span('2006-03-01', DateSpan.maxDate), color: 2, code: 'S', badge: true),
+        const RouteMark(owner: 'l_x', routeId: 'r', fromNode: 'd', toNode: 'e', color: 3, badge: true),
+      ],
+      seqs: const {
+        'r': {'a': [0], 'b': [1], 'c': [2], 'd': [3], 'e': [4]},
+      },
+    );
+    List<int?> at(String node, [String day = '2020-01-01']) => [for (final row in marks.badgesAt('l_x', [node], day: day)) row.color];
+    List<(int?, String?)> over(String from, String to) =>
+        [for (final row in marks.lineOver('l_x', routeId: 'r', from: from, to: to, day: '2020-01-01')) (row.color, row.code)];
+
+    test('구간 안의 역에만, 양 끝을 넣어 단다', () {
+      expect([for (final node in ['a', 'b', 'c', 'd', 'e']) at(node)], [<int>[], [2], [2], [2, 3], [3]]);
+      expect(at('c', '2006-02-28'), isEmpty);
+      expect(marks.badgesAt('l_y', ['b'], day: '2020-01-01'), isEmpty);
+    });
+
+    test('색은 다른 구간 행처럼 그 칸의 색이고, 기호는 탄 구간이 통째로 안에 들 때만', () {
+      expect(over('b', 'd'), [(2, 'S')]);
+      expect(over('d', 'b'), [(2, 'S')]);
+      expect(over('a', 'c'), [(1, null), (2, null)]);
+      expect(over('c', 'e'), [(2, null), (3, null)]);
+      expect(over('d', 'e'), [(3, null)]);
+      expect(over('a', 'b'), [(1, null)]);
+    });
+
+    test('기호가 없는 안내 구간은 노선 전체의 기호를 그대로 단다 (近江鉄道 OR)', () {
+      final marks = RouteMarks(
+        lines: const [
+          RouteMark(owner: 'l_x', code: 'OR'),
+          RouteMark(owner: 'l_x', routeId: 'r', fromNode: 'a', toNode: 'b', color: 2, badge: true),
+        ],
+        seqs: const {
+          'r': {'a': [0], 'b': [1], 'c': [2]},
+        },
+      );
+      List<(int?, String?)> over(String from, String to) =>
+          [for (final row in marks.lineOver('l_x', routeId: 'r', from: from, to: to, day: '2020-01-01')) (row.color, row.code)];
+      expect(over('a', 'b'), [(2, 'OR')]);
+      expect(over('a', 'c'), [(2, 'OR'), (null, 'OR')]);
+      expect([for (final row in marks.badgesAt('l_x', ['a'], day: '2020-01-01')) (row.color, row.code)], [(2, null)]);
+    });
+  });
+
   test('운행 계통 행과 넓은 계통 표식', () {
     final marks = RouteMarks(services: [
       const RouteMark(owner: 's_chuo_rapid', color: 0xF15A22, code: 'JC'),

@@ -130,6 +130,7 @@ final rideSearchIndexProvider = FutureProvider.autoDispose<RideSearchIndex>((ref
     lineNames: await reader.nameTexts('line', lines),
     services: services,
     serviceNames: await reader.nameTexts('service', services.values.expand((ids) => ids)),
+    sections: await reader.lineSections(lines),
   );
 });
 

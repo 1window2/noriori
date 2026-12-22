@@ -160,8 +160,9 @@ final class RecentSearchController extends Notifier<List<RecentSearch>> {
     }
   }
 
-  /// 찾기 결과를 열었다. 맨 위로 올리고 10개까지 남긴다
-  Future<void> record(SearchRow row) async {
+  /// 찾기 결과를 열었다. 맨 위로 올리고 10개까지 남긴다. 구간 애칭으로 찾은 노선은 평소의 노선 줄로 남는다
+  Future<void> record(SearchRow opened) async {
+    final row = opened.plain;
     final source = _source;
     final key = RecentSearchKey.of(row);
     if (source == null || key == null) return;

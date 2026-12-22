@@ -1,5 +1,5 @@
 import 'package:noriori_core/noriori_core.dart';
-import 'package:noriori_store/noriori_store.dart' show RideNodeIndex, RideSummary;
+import 'package:noriori_store/noriori_store.dart' show LineSection, RideNodeIndex, RideSummary;
 
 /// 탑승 기록 목록의 찾기·거르기·정렬 (DESIGN §8.2). 화면과 저장소를 모르는 순수 함수다.
 
@@ -127,6 +127,7 @@ final class RideSearchIndex {
     this.lineNames = const {},
     this.services = const {},
     this.serviceNames = const {},
+    this.sections = const [],
   });
 
   /// 기록마다 탄 역·내린 역·구간 안의 역.
@@ -143,6 +144,9 @@ final class RideSearchIndex {
 
   /// 운행 계통마다 모든 언어의 이름·읽기·옛 이름·별칭.
   final Map<String, List<String>> serviceNames;
+
+  /// 기록에 나온 노선의 구간 애칭(찾는 말). 그 구간을 탄 기록이 맞는다.
+  final List<LineSection> sections;
 }
 
 /// 검색어에 맞은 역·노선·운행 계통. 검색어 하나에 한 번 만들어 기록마다 견준다.
@@ -162,6 +166,7 @@ final class RideTextHits {
       for (final MapEntry(key: service, value: names) in index.serviceNames.entries)
         if (names.any(matcher.matches)) service,
     };
+    sections = [for (final section in index.sections) if (section.texts.any(matcher.matches)) section];
   }
 
   final SearchMatcher matcher;
@@ -169,6 +174,7 @@ final class RideTextHits {
   late final Set<String> nodes;
   late final Set<String> lines;
   late final Set<String> services;
+  late final List<LineSection> sections;
 
   /// 역 하나(노드 [node], 저장 이름표 [label])가 검색어에 맞는가. 연결 역 강조가 쓴다.
   bool nodeMatches(String? node, String label) => matcher.matches(label) || (node != null && nodes.contains(node));
@@ -189,6 +195,8 @@ final class RideTextHits {
     if (ride.lineIds.any(lines.contains)) return true;
     if (_index.services[ride.rideId]?.any(services.contains) ?? false) return true;
     final at = _index.nodes[ride.rideId];
+    // 구간 애칭: 그 노선을 지났고 그 구간의 역을 둘 넘게 지났으면 그 구간을 탄 것이다(끝 역 하나만 닿은 기록은 아님)
+    if (at != null && sections.any((s) => ride.lineIds.contains(s.lineId) && at.all.where(s.nodes.contains).length > 1)) return true;
     if (filter.matchFrom && (matcher.matches(ride.fromLabel) || nodes.contains(at?.fromNode ?? ride.fromNode))) return true;
     if (filter.matchTo && (matcher.matches(ride.toLabel) || nodes.contains(at?.toNode ?? ride.toNode))) return true;
     if (filter.matchVia && at != null) {

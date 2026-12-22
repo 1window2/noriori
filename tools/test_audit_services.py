@@ -11,7 +11,7 @@ def ovr(f):
     with open(os.path.join(A.ROOT,'data','overrides',f),encoding='utf-8') as h:return json.load(h)
 def mem(name):
     out=sqlite3.connect(':memory:');src=open_ro(os.path.join(B,name));src.backup(out);src.close();return out
-FILES=('services.json','line_color.json','moved.json','source_revisions.json','service_audit_ok.json','badge_policy.json')
+FILES=('services.json','line_color.json','moved.json','source_revisions.json','service_audit_ok.json','badge_policy.json','service_aliases.json')
 class Audit(unittest.TestCase):
     @classmethod
     def setUpClass(c):
@@ -119,6 +119,19 @@ class Audit(unittest.TestCase):
         def unknown(o,_):s.row(o,s.now)['editions'][0]['src']=['https://ja.wikipedia.org/w/index.php?title=x&oldid=999999999']
         def late(o,_):s.row(o,s.now)['editions'][0]['from']=f'[..{A.day(AS_OF,5)}]'
         s.hit('K268b',s.now,edit=cite);s.hit('K268a',s.now,edit=unknown);s.hit('K268c',s.now,edit=late)
+    def test_section_words(s):
+        # 구간 애칭이 이름 표·별칭 표·master의 글 열에 남으면 건다. 띄어쓰기만 다르거나 다른 글에 섞여 있어도 건다
+        word,v=next((k,x) for k,x in s.o0['service_aliases.json'].items() if isinstance(x,dict) and x.get('sections'));i=v['id'];line=v['sections'][0]['line_id']
+        s.hit('K270a',i,nsql=[("update name set text=? where entity_type='line' and entity_id=? and lang='ja'",word,line)])
+        s.hit('K270a',i,nsql=[("update name set text=? where entity_type='line' and entity_id=? and lang='ko'",f"노선 ({v['ko'].replace(' ','')})",line)])
+        s.hit('K270a',i,nsql=[("update alias set entity_type='line' where entity_id=?",i)])
+        s.hit('K270a',i,sql=[('update line_period set name_ja=? where rowid=(select min(rowid) from line_period)',word)])
+        def bare(o,_):o['service_aliases.json'][word].pop('kana')
+        def other(o,_):o['service_aliases.json'][word]['sections'][0]['line_id']='l_yamanote_line'
+        s.hit('K270b',i,edit=bare);s.hit('K270c',i,edit=other);s.hit('K270c',i,nsql=[("delete from search where entity_id=?",i)])
+        # 옛 표기(alias_of)도 같은 규칙이다
+        old=next(k for k,x in s.o0['service_aliases.json'].items() if isinstance(x,dict) and x.get('alias_of'))
+        got=s.run_(nsql=[("update name set text=? where entity_type='line' and entity_id=? and lang='ja'",old,line)]);s.assertTrue(got['K270a'])
     def test_unused_exception(s):
         def extra(o,_):o['service_audit_ok.json']['rows'].append({'check':'K260a','id':s.now,'key':'0','why':'시험'})
         def bare(o,_):o['service_audit_ok.json']['rows'][0]['why']=''

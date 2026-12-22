@@ -294,7 +294,8 @@ _color_drop=collections.Counter()
 def _mark(owner_,kind_,x_,base_=None):
     """보정 행(노선 행·계통 칸·marks 원소) 하나 → (구간 3열, 기간 2열, hex, code, shape, wide, src) 또는 None.
     base_는 계통 행의 머리 칸(marks 원소가 적지 않은 wide를 물려받는다)"""
-    sec_=(x_.get('route') or None,x_.get('from') or None,x_.get('to') or None)
+    sec_=(x_.get('route') or None,x_.get('from') or None,x_.get('to') or None);bb_=_colors.badge_bad(x_,kind_)
+    if bb_:err('color_field_bad',(kind_,owner_,'badge',x_.get('badge'),bb_));return None
     if any(sec_) and not all(sec_):err('color_section_partial',(kind_,owner_,sec_));return None
     if sec_[0]:
         if sec_[0] not in _RLINE:err('color_section_route',(kind_,owner_,sec_[0]));return None
@@ -331,10 +332,10 @@ _lc=[]
 for x_ in ovr('line_color.json')['rows']:
     if x_.get('line') not in lines:err('line_color_line',x_.get('line'));continue
     m_=_mark(x_['line'],'line',x_)
-    if m_:_lc.append((x_['line'],)+m_)
+    if m_:_lc.append((x_['line'],)+m_+(int(bool(x_.get('badge'))),))
 _no_overlap('line',_lc)
-t('line_color',['line_id','route_id','from_node','to_node','valid_from','valid_to','hex','code','shape','src'],
-  [(o_,)+sec_+per_+(h_,c_,s_,src_) for o_,sec_,per_,h_,c_,s_,w_,src_ in _lc])
+t('line_color',['line_id','route_id','from_node','to_node','valid_from','valid_to','hex','code','shape','badge','src'],
+  [(o_,)+sec_+per_+(h_,c_,s_,b_,src_) for o_,sec_,per_,h_,c_,s_,w_,src_,b_ in _lc])
 _sc=[];_svid={r_[0] for r_ in db.execute('select id from service')}
 for s0_ in ovr('services.json'):
     # 정의에는 있는데 컴파일한 계통(data/source/services)에 없으면 색이 소리 없이 빠진다. 계통부터 시드에 넣는다
@@ -354,6 +355,25 @@ _scout=[r_[0] for r_ in _sc if not _svlive(r_)];_sc=[r_ for r_ in _sc if _svlive
 _no_overlap('service',_sc)
 t('service_color',['service_id','route_id','from_node','to_node','valid_from','valid_to','hex','code','shape','wide','src'],
   [(o_,)+sec_+per_+(h_,c_,s_,w_,src_) for o_,sec_,per_,h_,c_,s_,w_,src_ in _sc])
+# ---- 구간 찾는 말 (팩 스키마 7, DESIGN §2.7 「운행 계통」) ----
+# data/overrides/service_aliases.json에서 sections를 가진 행: 노선의 한 구간에 붙은 애칭. 계통이 아니라 찾는 말이라 대상 노선과 구간만 master에 두고 글은 이름 DB가 가진다
+_as=[];_asid={}
+_rseq={}
+for r_ in db.execute('select route_id,seq,node_id from route_stop'):_rseq.setdefault(r_[0],{}).setdefault(r_[2],r_[1])
+for text_,v_ in ovr('service_aliases.json').items():
+    if 'sections' not in v_:continue
+    i_=v_.get('id')
+    if not re.fullmatch(r'sa_[a-z0-9]+(_[a-z0-9]+)*',i_ or ''):err('alias_section_id',(text_,i_));continue
+    if i_ in _asid:err('alias_section_id',(text_,i_,'같은 ID',_asid[i_]));continue
+    _asid[i_]=text_;ls_=[x_.get('line_id') for x_ in v_['sections']]
+    if not ls_ or len(set(ls_))!=len(ls_):err('alias_section_target',(text_,'대상 노선이 없거나 겹침',ls_));continue
+    for k_,x_ in enumerate(v_['sections']):
+        q_=_rseq.get(x_.get('route'),{})
+        if x_.get('line_id') not in lines or _RLINE.get(x_.get('route'))!=x_.get('line_id'):err('alias_section_target',(text_,x_.get('line_id'),x_.get('route')));continue
+        if x_.get('from')==x_.get('to') or x_.get('from') not in q_ or x_.get('to') not in q_:err('alias_section_node',(text_,x_.get('route'),x_.get('from'),x_.get('to')));continue
+        _as.append((i_,k_,x_['line_id'],x_['route'],x_['from'],x_['to']))
+t('alias_section',['id','seq','line_id','route_id','from_node','to_node'],_as)
+print('구간 찾는 말',len(_asid),'대상 구간',len(_as))
 print('식별 색 행: 노선',len(_lc),'계통',len(_sc),'계통 기간 밖이라 뺀 행',len(_scout),'꼴 막음 운영사',sorted(_NOSHAPE),'꺼진 출처로 뺀 칸',dict(_color_drop))
 _finish_db()
 db.commit();db.close()

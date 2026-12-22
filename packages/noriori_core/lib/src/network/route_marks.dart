@@ -1,6 +1,6 @@
 import '../date/period.dart';
 
-/// 경로 표시의 식별 색·노선 기호 한 행 (팩 `line_color`·`service_color`, 팩 스키마 6,
+/// 경로 표시의 식별 색·노선 기호 한 행 (팩 `line_color`·`service_color`, 팩 스키마 6·7,
 /// docs/research/v1.1.0-route-display-design.md §5.4·§6.4·§7.1).
 ///
 /// [routeId]가 없으면 노선(계통) 전체 행, 있으면 그 계통 위 [fromNode]–[toNode] 사이 구간 행이다.
@@ -15,6 +15,7 @@ final class RouteMark {
     this.code,
     this.shape,
     this.wide = false,
+    this.badge = false,
   });
 
   /// 노선 ID 또는 운행 계통 ID.
@@ -37,6 +38,10 @@ final class RouteMark {
   /// 노선 총칭인 넓은 계통(中央東線 등). 구간 계통 이름·기호를 고를 때 뺀다 (공통 설계 §2.7).
   final bool wide;
 
+  /// 역 찾기 줄에 운행 계통 기호와 나란히 다는 노선 구간 행인가(팩 `line_color.badge`, 스키마 7). 계통이 아닌 안내 구간의
+  /// 기호·색이다(予讃線 向井原–伊予大洲 S). 고르는 규칙은 [RouteMarks.lineOver]·[RouteMarks.badgesAt]에 있다.
+  final bool badge;
+
   /// 구간 행인가.
   bool get isSection => routeId != null;
 
@@ -51,10 +56,11 @@ final class RouteMark {
       other.color == color &&
       other.code == code &&
       other.shape == shape &&
-      other.wide == wide;
+      other.wide == wide &&
+      other.badge == badge;
 
   @override
-  int get hashCode => Object.hash(owner, routeId, fromNode, toNode, period, color, code, shape, wide);
+  int get hashCode => Object.hash(owner, routeId, fromNode, toNode, period, color, code, shape, wide, badge);
 
   @override
   String toString() => 'RouteMark($owner${isSection ? ' $routeId $fromNode–$toNode' : ''} $period'
@@ -71,6 +77,8 @@ final class RouteMark {
 /// - 구간을 주면 그 구간의 칸(이웃한 두 순번)마다 그 칸을 덮는 구간 행이 노선 전체 행보다 먼저다. 날짜를 주었으면 그날 맞는 구간 행만
 ///   보고, 없으면 노선 전체 행으로, 그것도 없으면(구간 행뿐인 三河線·成田線) 구간 행의 색만 쓴다. 구간 전체에 걸친 서로 다른 행을
 ///   구간 순서대로 돌려준다(하나면 그 기호·색으로 정해진 것, 여럿이면 화면이 칩만 그림).
+/// - 안내 구간 행([RouteMark.badge])의 색은 다른 구간 행과 똑같이 그 칸의 색이다. 기호는 구간 전체를 덮을 때만 남긴다: 일부만 지나는
+///   구간에 그 기호가 붙지 않게 한다. 남길 기호가 없으면 노선 전체 행의 기호(近江鉄道 OR)를 그대로 쓴다. 역 하나에 다는 것은 [badgesAt]이다.
 final class RouteMarks {
   RouteMarks({
     Iterable<RouteMark> lines = const [],
@@ -147,6 +155,20 @@ final class RouteMarks {
     return (colors.length == 1 ? colors.single : null) ?? service(serviceId, day: day)?.color;
   }
 
+  /// 노선 [lineId]의 안내 구간 행([RouteMark.badge]) 가운데 [day]에 맞고 역 [nodes] 하나라도 그 구간에 드는 것. 행의 차례 그대로다.
+  /// 그날인지 확실하지 않은 행은 색만 남는다.
+  List<RouteMark> badgesAt(String lineId, Iterable<String> nodes, {required String day}) {
+    final sections = <(String, String, String), List<RouteMark>>{};
+    for (final row in _lines[lineId] ?? const <RouteMark>[]) {
+      if (row.badge && row.isSection) (sections[(row.routeId!, row.fromNode!, row.toNode!)] ??= []).add(row);
+    }
+    return [
+      for (final MapEntry(key: (route, from, to), value: rows) in sections.entries)
+        if (_span(route, from, to) case (final lo, final hi)?)
+          if (nodes.any((node) => seqs[route]?[node]?.any((at) => lo <= at && at <= hi) ?? false)) ?_dated(rows, day),
+    ];
+  }
+
   /// 넓은 계통인가(어느 행이든 표식이 있으면).
   bool wide(String serviceId) => _services[serviceId]?.any((row) => row.wide) ?? false;
 
@@ -186,7 +208,15 @@ final class RouteMarks {
     if (row.code == null && row.shape == null) return row;
     if (row.color == null && !row.wide) return null;
     return RouteMark(
-        owner: row.owner, routeId: row.routeId, fromNode: row.fromNode, toNode: row.toNode, period: row.period, color: row.color, wide: row.wide);
+        owner: row.owner, routeId: row.routeId, fromNode: row.fromNode, toNode: row.toNode, period: row.period, color: row.color, wide: row.wide, badge: row.badge);
+  }
+
+  /// 탄 구간에 걸친 안내 구간 행의 모습: 색은 제 색, 기호는 구간 전체를 덮으면([all]) 제 기호, 아니면 노선 전체 행 [whole]의 기호다.
+  static RouteMark _guide(RouteMark row, RouteMark? whole, {required bool all}) {
+    if (!row.badge || (all && row.code != null)) return row;
+    return RouteMark(
+        owner: row.owner, routeId: row.routeId, fromNode: row.fromNode, toNode: row.toNode, period: row.period, //
+        color: row.color ?? whole?.color, code: whole?.code, shape: whole?.shape, wide: row.wide, badge: true);
   }
 
   /// 노드 둘의 순번 범위(작은 쪽, 큰 쪽). 고리 계통에서 한 노드가 여러 번 서면 가장 짧은 범위다. 못 찾으면 null.
@@ -218,7 +248,8 @@ final class RouteMarks {
       if (span != null)
         for (final row in rows)
           if (row.routeId == routeId)
-            if (_span(routeId, row.fromNode!, row.toNode!) case final range?) (row: row, lo: range.$1, hi: range.$2),
+            if (_span(routeId, row.fromNode!, row.toNode!) case final range?)
+              (row: _guide(row, whole, all: range.$1 <= span.$1 && span.$2 <= range.$2), lo: range.$1, hi: range.$2),
     ];
     if (span == null || sections.isEmpty) return [whole];
     final out = <RouteMark?>[];

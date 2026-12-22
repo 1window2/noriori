@@ -19803,8 +19803,6 @@ null
 {"id": "v110-svc-koya_1932", "round": 15, "cause": "v110-service-stops", "kind": "svcend", "service": "s_nankai_koya", "day": "1932-04-28", "node": "n_gokurakubashi", "basis": "高野線은 1932-04-28부터 極楽橋까지 직통(회사 연표)"},
 {"id": "v110-svc-phoenix_fukui", "round": 15, "cause": "v110-service-stops", "kind": "svcstop", "service": "s_phoenix_tawaramachi", "day": "2026-11-20", "node": "n_fukui_fukui", "basis": "2023-10-14부터 낮 직통 열차가 福井駅을 거침(회사 발표)"},
 {"id": "v110-svc-phoenix_nakatsuno", "round": 15, "cause": "v110-service-stops", "kind": "svcpass", "service": "s_phoenix_tawaramachi", "day": "2026-11-20", "node": "n_nakatsuno", "basis": "직통 열차는 中角을 지나침(회사 시각표)"},
-{"id": "v110-svc-yamagata_osawa", "round": 15, "cause": "v110-service-stops", "kind": "svcpass", "service": "s_yamagata_line", "day": "2026-11-20", "node": "n_osawa_ou_main", "basis": "2024-12-01부터 모든 열차가 大沢을 지나침(회사 발표)"},
-{"id": "v110-svc-yamagata_osawa_before", "round": 15, "cause": "v110-service-stops", "kind": "svcstop", "service": "s_yamagata_line", "day": "2021-03-12", "node": "n_osawa_ou_main", "basis": "2024-11-30까지는 大沢에 섬"},
 {"id": "v110-svc-hakubi_nunohara", "round": 15, "cause": "v110-service-stops", "kind": "svcpass", "service": "s_hakubi_okayama_yonago", "day": "2026-11-20", "node": "n_nunohara", "basis": "布原에는 芸備線 열차만 섬(회사 구간 시각표)"},
 {"id": "v110-svc-toyama_3_nishicho", "round": 15, "cause": "v110-service-stops", "kind": "svcpass", "service": "s_toyama_tram_3", "day": "2026-11-20", "node": "n_nishicho", "basis": "고리 열차는 西町에 서지 않음(회사 시각표)"},
 {"id": "v110-svc-toyama_6_nishicho", "round": 15, "cause": "v110-service-stops", "kind": "svcpass", "service": "s_toyama_tram_6", "day": "2026-11-20", "node": "n_nishicho", "basis": "고리 열차는 西町에 서지 않음(회사 시각표)"},

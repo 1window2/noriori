@@ -1,6 +1,96 @@
 {
 "설명": "동결(1.0.0) 뒤 은퇴한 공개·기록 ID의 redirect (DESIGN §2.10 「redirect 규칙」, ARCHITECTURE §4.2·§7.3 #2). 행: old(은퇴한 ID), kind(node·line·route·service·operator·archive), mode(redirect 1:1 정정 · split 1:N 분리, new는 차례 있는 목록 · tombstone 대상 없는 삭제, new 없음), new, why(근거). 컴파일이 팩 표 id_redirect로 싣고, 앱은 기록을 읽을 때만 적용한다(저장된 원본 ID는 고치지 않음). 사슬은 앱이 끝까지 따라가고 순환·끝 대상 없음은 tools/check_ids.py와 컴파일이 막는다. 행을 더한 뒤 python3 -I tools/check_ids.py --lock으로 옛 ID를 data/ids.lock의 은퇴 목록에 옮긴다. 동결 전(v0.x) 개명 기록은 id_rename.json(팩에 싣지 않음)",
 "rows": [
-{"old": "s_keihan_main", "kind": "service", "mode": "tombstone", "new": [], "why": "京阪本線과 鴨東線 두 노선의 이름을 이은 계통. 전 구간의 공식 이름이 없어 뺌. 기록은 저장된 두 노선 구간으로 읽는다"}
+{
+"old": "s_keihan_main",
+"kind": "service",
+"mode": "tombstone",
+"new": [],
+"why": "京阪本線과 鴨東線 두 노선의 이름을 이은 계통. 전 구간의 공식 이름이 없어 뺌. 기록은 저장된 두 노선 구간으로 읽는다"
+},
+{
+"old": "s_tokyo_adventure",
+"kind": "service",
+"mode": "tombstone",
+"why": "東京アドベンチャーライン: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_tokyo_adventure"
+},
+{
+"old": "s_yamagata_line",
+"kind": "service",
+"mode": "tombstone",
+"why": "山形線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_yamagata_line"
+},
+{
+"old": "s_mori_mizu_roman",
+"kind": "service",
+"mode": "tombstone",
+"why": "森と水とロマンの鉄道: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_mori_mizu_roman"
+},
+{
+"old": "s_umineko_rail",
+"kind": "service",
+"mode": "tombstone",
+"why": "うみねこレール八戸市内線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_umineko_rail"
+},
+{
+"old": "s_oga_namahage",
+"kind": "service",
+"mode": "tombstone",
+"why": "男鹿なまはげライン: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_oga_namahage"
+},
+{
+"old": "s_fruit_line",
+"kind": "service",
+"mode": "tombstone",
+"why": "フルーツライン: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_fruit_line"
+},
+{
+"old": "s_uminonakamichi",
+"kind": "service",
+"mode": "tombstone",
+"why": "海の中道線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_uminonakamichi"
+},
+{
+"old": "s_ebino_kogen",
+"kind": "service",
+"mode": "tombstone",
+"why": "えびの高原線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_ebino_kogen"
+},
+{
+"old": "s_ai_iyonada",
+"kind": "service",
+"mode": "tombstone",
+"why": "愛ある伊予灘線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_ai_iyonada"
+},
+{
+"old": "s_hanasaki",
+"kind": "service",
+"mode": "tombstone",
+"why": "花咲線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_hanasaki"
+},
+{
+"old": "s_ohmi_hikone_taga",
+"kind": "service",
+"mode": "tombstone",
+"why": "彦根・多賀大社線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_ohmi_hikone_taga"
+},
+{
+"old": "s_ohmi_koto_omiji",
+"kind": "service",
+"mode": "tombstone",
+"why": "湖東近江路線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_ohmi_koto_omiji"
+},
+{
+"old": "s_ohmi_minakuchi_gamono",
+"kind": "service",
+"mode": "tombstone",
+"why": "水口・蒲生野線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_ohmi_minakuchi_gamono"
+},
+{
+"old": "s_koya_hana",
+"kind": "service",
+"mode": "tombstone",
+"why": "こうや花鉄道: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_koya_hana"
+}
 ]
 }
