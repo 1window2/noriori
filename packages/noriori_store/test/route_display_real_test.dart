@@ -71,6 +71,35 @@ void main() {
       expect((picked.preferred as Journey).pathKey, preferred.pathKey, reason: '화면 isolate의 기본 후보 = 목록 1번');
     });
 
+    test('끝을 재래선으로 가도, 新幹線이 짧거나 돌아가도 30분 이상 빠르면 新幹線 줄기가 1번', () {
+      for (final (from, to, line) in [
+        ('n_yokohama', 'n_fukushima_ou_main', 'l_tohoku_shinkansen'),
+        ('n_nagoya', 'n_kanazawa', 'l_tokaido_shinkansen'),
+        ('n_kyoto', 'n_gifu', 'l_tokaido_shinkansen'),
+        // 新潟을 大宮으로 돌아가는 길: 거리는 첫 후보의 2배에 가깝다
+        ('n_sendai_senseki', 'n_niigata', 'l_joetsu_shinkansen'),
+      ]) {
+        final found = find(from, to);
+        expect(found.promoted, isTrue, reason: '$from→$to');
+        expect(lines(found.preferred!), contains(line), reason: '$from→$to');
+        expect(estimatedMinutes(network, found.first as Journey) - estimatedMinutes(network, found.preferred!), greaterThanOrEqualTo(30));
+        final picked = planJourneyDefault(network, from, to, date: day, today: today);
+        expect((picked.preferred as Journey).pathKey, found.preferred!.pathKey, reason: '화면 isolate의 기본 후보 = 목록 1번');
+      }
+    });
+
+    test('100 km 미만이거나 단축이 30분보다 짧으면 그대로', () {
+      // 東京→小田原은 83.9 km라 추정으로 30분 넘게 빨라도 재래선이 1번이다
+      final near = find('n_tokyo', 'n_odawara').first as Journey;
+      expect(near.meters, lessThan(preferMinMeters));
+      expect(planJourneyDefault(network, 'n_tokyo', 'n_odawara', date: day, today: today).promoted, isFalse);
+      final slight = planJourneyDefault(network, 'n_kyoto', 'n_wakayama', date: day, today: today);
+      expect((slight.first as Journey).meters, greaterThanOrEqualTo(preferMinMeters));
+      expect(shinkansenMeters(slight.trunk!), greaterThan(0));
+      expect(estimatedMinutes(network, slight.first as Journey) - estimatedMinutes(network, slight.trunk!), inExclusiveRange(0, 30));
+      expect(slight.promoted, isFalse);
+    });
+
     test('新宿→東京·東京→大宮(도심·100 km 미만)은 그대로', () {
       for (final (from, to) in [('n_shinjuku', 'n_tokyo'), ('n_tokyo', 'n_omiya'), ('n_hakata', 'n_kokura')]) {
         final found = find(from, to);

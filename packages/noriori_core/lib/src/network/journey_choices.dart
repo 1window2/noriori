@@ -41,20 +41,17 @@ const viaSplitDefault = false;
 /// 첫 후보의 실제 거리가 이 이상일 때만 新幹線 줄기를 1번으로 올려 본다(사용자 결정: 100 km).
 const preferMinMeters = 100000;
 
-/// 줄기의 추정 시간이 첫 후보의 이 비율 이하여야 올린다(40% 이상 단축). 추정이 거칠어 큰 차이만 보려고
-/// 넓게 잡은 값이다. 사용자가 정한 것은 100 km뿐이다.
-const preferShare = 0.6;
-
-/// 줄기가 첫 후보보다 추정으로 이만큼(분) 이상 빨라야 올린다. [preferShare]와 같은 까닭으로 넓게 잡았다.
+/// 줄기가 첫 후보보다 추정으로 이만큼(분) 이상 빨라야 올린다. 단축 비율과 돌아가는 거리는 보지 않는다. 비율(40%)을 두면 横浜→福島처럼
+/// 끝을 재래선으로 가는 길이 100분을 줄이고도 2번에 남고, 거리 상한을 두면 仙台→新潟(大宮 경유)처럼 돌아가도 빠른 길이 빠진다.
 const preferMinutes = 30;
 
-/// 新幹線 줄기 뿌리 찾기와 줄기 자리 판정의 거리 상한: 첫 후보 `C_alt`에 max([capMeters], `C_alt` × 이 비율)을 더한다.
+/// 1번으로 올리지 않는 新幹線 줄기의 거리 상한(뿌리 찾기와 줄기 자리): 첫 후보 `C_alt`에 max([capMeters], `C_alt` × 이 비율)을 더한다.
 /// 다른 후보의 상한([capMax] 머리)과 달리 머리가 없다. 장거리에서 東京·大阪를 돌아가는 新幹線 줄기도 후보가 된다. 머리를 두면
 /// 장거리 59쌍 가운데 15쌍에 줄기 후보가 없었다.
 const trunkCapShare = 0.5;
 
-/// 추정 시간의 종별 속도(km/h). 시각표가 없어 두 후보의 큰 차이만 보는 근사다. 출처가 있는 값이 아니고 탐색 무게도
-/// 아니다.
+/// 추정 시간의 종별 속도(km/h). 시각표가 없어 두 후보의 큰 차이만 보는 근사다. 출처가 있는 값이 아니다. 100 km 이상의
+/// 新幹線 줄기 찾기도 이 값을 무게로 쓰고, 첫 후보를 비롯한 다른 찾기의 무게는 아니다.
 const shinkansenKmh = 200;
 const railKmh = 50;
 const transitKmh = 30;
@@ -147,11 +144,13 @@ final class JourneyDefault {
 /// 기본 후보를 고른다 (v1.1.0-service-display.md §1.3 D 규칙, 문턱 100 km는 사용자 결정 2026-12-22).
 ///
 /// 탐색·후보 생성은 그대로 두고, 첫 후보와 新幹線 줄기 후보 둘만 비교한다. 다음을 모두 만족하면 줄기가 1번이다.
-/// 1. 줄기 자리 조건: 新幹線 거리 ≥ [trunkShare], 구조 환승 ≤ 첫 후보 + 1, 역 묶음 두 번 없음, 줄기 상한([trunkCapShare]) 안.
-/// 2. 첫 후보 실제 거리 ≥ [preferMinMeters].
-/// 3. 추정 시간 `est(줄기) ≤ [preferShare] × est(첫 후보)`이고 그 차이 ≥ [preferMinutes]분.
+/// 1. 첫 후보 실제 거리 ≥ [preferMinMeters].
+/// 2. 줄기의 추정 시간이 첫 후보보다 [preferMinutes]분 이상 짧음.
+/// 3. 줄기가 新幹線을 타고 같은 역 묶음을 두 번 지나지 않음.
 ///
-/// 찾기는 [planJourney] 한 번 + (조건 2를 넘고 그날 망일 때만) 줄기 찾기 한 번이다. [JourneyChoiceRun]이 같은 찾기·판정을
+/// 거리·新幹線 비중·환승 수는 따로 보지 않는다. 돌아가는 거리와 환승·승차 시간은 추정에 들어 있다.
+///
+/// 찾기는 [planJourney] 한 번 + (조건 1을 넘고 그날 망일 때만) 줄기 찾기 한 번이다. [JourneyChoiceRun]이 같은 찾기·판정을
 /// 쓰므로 목록의 1번과 같다.
 JourneyDefault planJourneyDefault(
   Network network,
@@ -168,13 +167,13 @@ JourneyDefault planJourneyDefault(
   final trunk = _search(network, from, to, first.day, date,
           dated: first.dated,
           allowSuspended: !first.dated,
-          ask: _Ask.of(network, via, viaChange).copy(kind: _CostKind.trunk, cap: pick.trunkCap))
+          ask: _Ask.of(network, via, viaChange).copy(kind: pick.trunkKind, cap: pick.trunkCap))
       ?.journey;
   return JourneyDefault(first: first, trunk: trunk, promoted: trunk != null && pick.prefers(trunk));
 }
 
 /// 추정 시간(분). 구간 거리 ÷ 종별 속도 + 구조 환승 × [transferMinutes] + 新幹線 승차 묶음 × [shinkansenBoardMinutes].
-/// 기본 후보 비교 문턱에만 쓴다.
+/// 기본 후보 비교 문턱에 쓴다.
 double estimatedMinutes(Network network, Journey journey) {
   final shinkansen = network.data.shinkansenLines;
   var minutes = 0.0;
@@ -265,7 +264,7 @@ final class JourneyChoiceRun {
     final budget = choiceBudget(_viaCount);
     final alt = find(_ask.copy(kind: _CostKind.alt));
     yield null;
-    final trunk = find(_ask.copy(kind: _CostKind.trunk, cap: pick.trunkCap));
+    final trunk = find(_ask.copy(kind: pick.trunkKind, cap: pick.trunkCap));
     yield null;
     final found = <Journey>[];
     final queue = <(Journey, Set<String>)>[];
@@ -545,6 +544,9 @@ final class _Pick {
   /// 新幹線 줄기의 거리 상한(`C_alt`, 머리 없음).
   final int trunkCap;
 
+  /// 줄기 뿌리 찾기의 종류. 올릴 수 없는 거리면 줄기는 다른 후보를 넓히는 씨앗일 뿐이라 新幹線을 가장 많이 타는 길 그대로 둔다.
+  _CostKind get trunkKind => first.meters < preferMinMeters ? _CostKind.trunk : _CostKind.timedTrunk;
+
   final _transfers = <String, int>{};
 
   static int _capOf(int c0) {
@@ -569,10 +571,9 @@ final class _Pick {
 
   /// 줄기를 1번으로 올리는가 ([planJourneyDefault]).
   bool prefers(Journey trunk) {
-    if (first.meters < preferMinMeters || trunk.pathKey == first.pathKey || !trunkSlot(trunk)) return false;
-    final slow = estimatedMinutes(network, first);
-    final fast = estimatedMinutes(network, trunk);
-    return fast <= slow * preferShare && slow - fast >= preferMinutes;
+    if (first.meters < preferMinMeters || trunk.pathKey == first.pathKey) return false;
+    if (_shinkansenMeters(trunk) == 0 || _revisits(network, trunk)) return false;
+    return estimatedMinutes(network, first) - estimatedMinutes(network, trunk) >= preferMinutes;
   }
 
   int transfersOf(Journey journey) => _transfers.putIfAbsent(journey.pathKey, () => rankingTransfers(network, journey));
@@ -620,9 +621,9 @@ final class _Pick {
     bool has(Journey journey) => kept.any((choice) => choice.journey.pathKey == journey.pathKey);
     // 자리 보장(근소한 변형 거르기 없음): alt, 新幹線 줄기, 환승이 더 적은 길
     if (alt != null && !has(alt)) kept.add(JourneyChoice(alt, ChoiceSlot.alt));
-    if (trunk != null && !has(trunk) && trunkSlot(trunk)) kept.add(JourneyChoice(trunk, ChoiceSlot.trunk));
-    // 기본 후보 고르기: 줄기를 1번으로 올리면 「갈림 역」 거르기에서도 빼지 않는다(화면 isolate의 기본 후보와 같아야 한다)
+    // 기본 후보 고르기: 줄기를 1번으로 올리면 늘 목록에 있고, 「갈림 역」 거르기에서도 빼지 않는다(화면 isolate의 기본 후보와 같아야 한다)
     final promote = trunk != null && prefers(trunk) ? trunk.pathKey : null;
+    if (trunk != null && !has(trunk) && (promote != null || trunkSlot(trunk))) kept.add(JourneyChoice(trunk, ChoiceSlot.trunk));
     final sorted = [...found]..sort(_byCost);
     final fewer = [...sorted]..sort((x, y) {
         final by = transfersOf(x) - transfersOf(y);

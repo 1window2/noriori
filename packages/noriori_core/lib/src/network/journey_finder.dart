@@ -728,6 +728,10 @@ final class _Rules {
 /// 않는다(DESIGN §6.1).
 const _transferMeters = 3000;
 
+/// 추정 시간에 맞춘 新幹線 줄기 찾기([_CostKind.timedTrunk])의 환승 한 번. 추정 시간([estimatedMinutes])의 환승 시간을 재래선 거리로
+/// 바꾼 값이다(10분 = 8.3 km).
+const _timedTransferMeters = transferMinutes * railKmh * 1000 ~/ 60;
+
 /// 경로 단위로 누적되는 비교 키 (§2.4). 앞에서부터 사전식으로 본다. 네 칸의 뜻은 찾기 종류마다 다르다([_costOf]).
 typedef _Cost = (int, int, int, int);
 
@@ -752,6 +756,11 @@ enum _CostKind {
 
   /// 新幹線 줄기 뿌리: 新幹線 칸 무게 0, 동률은 실제 거리. 라벨마다 `C_alt`를 들고 상한을 넘으면 버린다.
   trunk,
+
+  /// 1번으로 올릴 수 있는 거리([preferMinMeters] 이상)의 줄기 뿌리: 칸 거리를 종별 속도([_kmhOf])로 재래선 거리에 맞추고(新幹線 1 km는
+  /// 재래선 1/4 km), 환승은 [_timedTransferMeters]다. 거리 상한이 없다. 新幹線 무게를 0으로 두면 상한 없이는 거꾸로 돌아가서라도
+  /// 新幹線만 탄다(大阪→福井를 東京으로 돈다).
+  timedTrunk,
 }
 
 /// 찾기 조건. 기본값이면 경유 없는 첫 후보 찾기다.
@@ -807,7 +816,7 @@ String _onlyKey(String edge, String route) => '$edge\u0000$route';
 _Cost _costOf(_CostKind kind, _Tally t) => switch (kind) {
   _CostKind.first => (t.weighted, t.stale, t.joins, t.shink),
   _CostKind.alt => (t.weighted, t.stale, 0, t.shink),
-  _CostKind.trunk => (t.weighted, t.real, t.stale, 0),
+  _CostKind.trunk || _CostKind.timedTrunk => (t.weighted, t.real, t.stale, 0),
 };
 
 /// 찾은 길과 그 비용(찾기 종류의 거리 비용), 지난 운휴·비시즌 칸 수.
@@ -836,6 +845,7 @@ _Found? _search(
   final via = ask.via;
   final viaChange = ask.viaChange;
   final cap = kind == _CostKind.trunk ? ask.cap : null;
+  final change = kind == _CostKind.timedTrunk ? _timedTransferMeters : _transferMeters;
   final only = ask.only;
   List<String> sameStation(String node) => graph.members[groups[node]] ?? [node];
   final goal = sameStation(to).toSet();
@@ -854,6 +864,8 @@ _Found? _search(
   final back = <String, _Back>{};
   final heap = _Heap();
   final boarded = <String>{};
+  final speeds = <String, int>{};
+  int kmhOf(String route) => speeds[route] ??= _kmhOf(network, network.routes[route]!.lineId);
   int rankOf(String route) => network.lineRankOf(network.routes[route]!.lineId);
   for (final node in sameStation(from)) {
     final layer = up(0, node, changing: true);
@@ -889,7 +901,12 @@ _Found? _search(
     }
 
     _Tally ride(int meters, int stale, int shink, String route) => (
-      weighted: t.weighted + (kind == _CostKind.trunk && shink > 0 ? 0 : meters),
+      weighted: t.weighted +
+          switch (kind) {
+            _CostKind.timedTrunk => meters * railKmh ~/ kmhOf(route),
+            _CostKind.trunk when shink > 0 => 0,
+            _ => meters,
+          },
       real: t.real + meters,
       stale: t.stale + stale,
       joins: t.joins,
@@ -918,7 +935,7 @@ _Found? _search(
         hop.routeId,
         turn
             ? (
-                weighted: rode.weighted + _transferMeters,
+                weighted: rode.weighted + change,
                 real: rode.real,
                 stale: rode.stale,
                 joins: rode.joins,
@@ -959,7 +976,7 @@ _Found? _search(
         step.node,
         step.routeId,
         (
-          weighted: t.weighted + _transferMeters,
+          weighted: t.weighted + change,
           real: t.real,
           stale: t.stale,
           joins: t.joins,
@@ -971,7 +988,7 @@ _Found? _search(
         fresh: true,
       );
     }
-    // 같은 역의 다른 계통으로 갈아탄다. 같은 노드의 운행계통 이음은 다른 후보 찾기(alt·trunk)에서 무게가 없다
+    // 같은 역의 다른 계통으로 갈아탄다. 같은 노드의 운행계통 이음은 다른 후보 찾기(alt·줄기)에서 무게가 없다
     final changed = up(layer, step.node, changing: true);
     for (final node in sameStation(step.node)) {
       for (final hop in next[node] ?? const <_Hop>[]) {
@@ -982,7 +999,7 @@ _Found? _search(
           node,
           hop.routeId,
           (
-            weighted: t.weighted + (free ? 0 : _transferMeters),
+            weighted: t.weighted + (free ? 0 : change),
             real: t.real,
             stale: t.stale,
             joins: t.joins - (join && kind == _CostKind.first ? 1 : 0),
