@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270, K272~K274). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_color.json)만 읽고 모든 계통·모든 기호 행을 본다.
+# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270, K272~K274, K276). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_color.json)만 읽고 모든 계통·모든 기호 행을 본다.
 # tools/audit_db.py가 부른다. 혼자 돌리면(python3 -I tools/audit_services.py [빌드 폴더]) 항목마다 건수와 표본을 찍는다.
 # 예외는 data/overrides/service_audit_ok.json의 행 하나씩(check·id·key·why)이고, 걸리지 않게 된 예외 행은 K269가 알린다. 조용히 건너뛰지 않는다.
 import collections,datetime,json,os,re,sys,unicodedata
@@ -42,6 +42,7 @@ class Services:
         s.redge=collections.defaultdict(list)
         for r,e in q('select route_id,edge_id from route_edge order by route_id,seq'):s.redge[r].append(e)
         s.line_of=dict(q('select id,line_id from route'))
+        s.role=dict(q('select id,role from route'))
         s.rclosed={r for r, in q('select id from route where closed=1')}
         s.halt=collections.defaultdict(list)
         for r,n_,a,b,c,d in q('select route_id,node_id,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi from route_stop where is_stop=1'):s.halt[r,n_].append((a,b,c,d))
@@ -345,6 +346,18 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
                     paper=fill if style=='fill' else 'FFFFFF'
                     if ink=='line':ink=c[7]
                     if ink and paper and re.fullmatch('[0-9A-Fa-f]{6}',str(ink)) and contrast(str(ink),paper)<1.5:R['K264d'].append((i,c[8],ink,paper,round(contrast(str(ink),paper),2)))
+    # 노선 전체의 기호 행은 같은 때 그 노선의 가지(본선과 다른 선로)까지 덮는다. 운영사 노선도는 가지를 기호 없이 그리기도 하므로(阪和線 東羽衣), 가지마다 제 구간 행이 있거나 같은 기호라는 근거(예외 행)가 있어야 한다
+    kin=collections.defaultdict(list)
+    for r,l in S.line_of.items():kin[l].append(r)
+    for l,cs in lc.items():
+        for r in sorted(kin[l]):
+            if S.role[r]=='main':continue
+            alone=set(S.redge[r])-{e for q in kin[l] if q!=r for e in S.redge[q]}
+            for c in cs:
+                if c[0] is not None or not c[8]:continue
+                live=[(max(a,c[4]),min(b,c[5])) for e in alone for l2,o,a,b in S.oper[e] if l2==l and max(a,c[4])<min(b,c[5])]
+                if not live or any(d[0]==r and d[3]<=min(a for a,_ in live) and d[6]>=max(b for _,b in live) for d in cs):continue
+                R['K276'].append((l,r,c[8],min(a for a,_ in live),max(b for _,b in live)))
     # 같은 칸에서 계통과 노선이 같은 기호를 다른 색으로 갖는 꼴. 회사 하나가 한 기호를 노선마다 다른 색으로 쓰므로(南海 NK, 阪急 HK), 지나는 노선 가운데 하나라도 계통 색과 같으면 어긋남이 아니다
     for i,cs in own.items():
         mine=[x for x in flat if x[0]==i]
@@ -600,6 +613,7 @@ TITLES=collections.OrderedDict([
  ('K273a','다니는 운행 계통에 이름의 단계·근거(회사 목록의 종류·적힌 글자·본 날)가 없음(docs/rules/service-name.md)'),('K273b','운행 계통의 보이는 이름이 회사 목록에 적힌 글자와 다름'),('K273c','구간 항목(3단계)의 이름·이어 달림·둘째 항목·범위가 규칙과 다름'),('K273d','이웃 노선까지 가는 계통(2나)이 한 노선 안이거나 그 노선의 이름이 아님'),
  ('K273e','노선이나 다른 계통과 글자까지 같은 계통 이름'),('K273f','검색어로만 두는 말이 계통 이름으로도 보임'),('K273g','이어 적은 노선 이름(A・B線)이 한 항목이라는 기록이 없음'),('K273h','정식 노선 전 구간과 같은 이름 계통(노선의 별칭으로 둘 것)'),
  ('K274','계통이 간 방면의 이어짐이 없음(노선의 끝 역에서 지나가는 노선으로 나간 쪽)'),
+ ('K276','노선 전체의 기호 행이 근거 없이 가지까지 덮음(가지의 구간 행이나 같은 기호라는 근거가 필요)'),
  ('K268a','문서 판의 고친 날을 모름(data/overrides/source_revisions.json)'),('K268b','문서를 고친 날을 확실한 날로 씀'),('K268c','기준일 뒤의 날을 씀'),
 ])
 WARN={'K265d'};INFO={'K260i'}

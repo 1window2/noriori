@@ -1,5 +1,5 @@
 {
- "설명": "운행 계통 감사(tools/audit_services.py K260~K268, K273)가 걸어도 값이 맞는 행. 감사 하나·계통 하나마다 한 행이고 why가 까닭이다. 걸리지 않게 된 행과 까닭 없는 행은 K269가 오류로 알린다. 걸리는 것을 줄이려고 넣지 않는다: 먼저 값을 고치고, 값이 맞을 때만 넣는다",
+ "설명": "운행 계통 감사(tools/audit_services.py K260~K268, K273, K276)가 걸어도 값이 맞는 행. 감사 하나·계통 하나마다 한 행이고 why가 까닭이다. 걸리지 않게 된 행과 까닭 없는 행은 K269가 오류로 알린다. 걸리는 것을 줄이려고 넣지 않는다: 먼저 값을 고치고, 값이 맞을 때만 넣는다",
  "rows": [
   {"check": "K260d", "id": "s_kyoto_city_tram_18", "key": "0", "why": "「京都市電 系統の歴史」 資料編의 경유지: 塩小路高倉에서 京都駅前에 들어갔다 되돌아 나와 勧進橋으로 감. 근거: https://kansyuhou55tt.seesaa.net/article/a37053639.html , https://ja.wikipedia.org/w/index.php?title=京都市電&oldid=112092887"},
   {"check": "K260d", "id": "s_kyoto_city_tram_18", "key": "1", "why": "「京都市電 系統の歴史」 資料編의 경유지: 塩小路高倉에서 京都駅前에 들어갔다 되돌아 나와 勧進橋으로 감. 근거: https://kansyuhou55tt.seesaa.net/article/a37053639.html , https://ja.wikipedia.org/w/index.php?title=京都市電&oldid=112092887"},
@@ -166,6 +166,19 @@
   {"check": "K273b", "id": "s_iyotetsu_3", "key": "", "why": "회사 노선도의 노선 목록은 이 항목을 이름과 번호 「松山市駅線 3」로 적음. 「3号線」은 이 번호에 線을 붙여 적은 꼴이고 이름이 괄호 안에 함께 보임. 같은 이름 環状線이 둘이라 번호를 앞에 둠. 근거: https://www.iyotetsu.co.jp/rosen/map/"},
   {"check": "K273b", "id": "s_iyotetsu_5", "key": "", "why": "회사 노선도의 노선 목록은 이 항목을 이름과 번호 「ＪＲ松山駅前線 5」로 적음. 「5号線」은 이 번호에 線을 붙여 적은 꼴이고 이름이 괄호 안에 함께 보임. 같은 이름 環状線이 둘이라 번호를 앞에 둠. 근거: https://www.iyotetsu.co.jp/rosen/map/"},
   {"check": "K273b", "id": "s_iyotetsu_6", "key": "", "why": "회사 노선도의 노선 목록은 이 항목을 이름과 번호 「本町線 6」로 적음. 「6号線」은 이 번호에 線을 붙여 적은 꼴이고 이름이 괄호 안에 함께 보임. 같은 이름 環状線이 둘이라 번호를 앞에 둠. 근거: https://www.iyotetsu.co.jp/rosen/map/"},
-  {"check": "K273b", "id": "s_tosaden_sambashi", "key": "", "why": "회사 노선도의 主要運転系統図에 高知駅前–桟橋通五丁目 계통은 있으나 노선 이름은 회사 안내 어디에서도 읽지 못함. 읽지 못한 것을 까닭으로 이미 있는 계통을 빼지 않으며, 보이는 이름은 정식 노선 桟橋線. 근거: http://www.tosaden.co.jp/train/pdf/routemap.pdf"}
+  {"check": "K273b", "id": "s_tosaden_sambashi", "key": "", "why": "회사 노선도의 主要運転系統図에 高知駅前–桟橋通五丁目 계통은 있으나 노선 이름은 회사 안내 어디에서도 읽지 못함. 읽지 못한 것을 까닭으로 이미 있는 계통을 빼지 않으며, 보이는 이름은 정식 노선 桟橋線. 근거: http://www.tosaden.co.jp/train/pdf/routemap.pdf"},
+  {"check": "K276", "id": "l_fukubu_line", "key": "r_fukubu_line_fukui_joshi_daimyomachi_tawaramachi", "why": "福井鉄道 노선도 https://fukutetsu.jp/train/img/route.jpg (2026-12-22 열람): 福井駅 F22, 仁愛女子高校 F23, 田原町 F24"},
+  {"check": "K276", "id": "l_keio_line", "key": "r_keio_line_shinsen_shinjuku_sasazuka", "why": "京王 노선 안내 https://www.keio.co.jp/assets/pdf/train/station/rosenzu.pdf (2026-12-22 열람): 新線新宿 KO 01, 初台 KO 02, 幡ヶ谷 KO 03"},
+  {"check": "K276", "id": "l_koizumi_line", "key": "r_koizumi_line_ota_higashi_koizumi", "why": "東武 노선도 https://www.tobu.co.jp/pdf/guide/tobumap.pdf (2026-12-23 열람): 竜舞 TI 47, 小泉線의 한 색"},
+  {"check": "K276", "id": "l_kikuchi_line", "key": "r_kikuchi_line_kumamoto_kosen_mae_miyoshi", "why": "熊本電鉄 노선도 https://www.kumamotodentetsu.co.jp/train/station/img/rosenzu.jpg (2026-12-22 열람): 熊本高専前 KD 17, 再春医療センター前 KD 18, 御代志 KD 19. 옛 노선도 같은 역을 지남"},
+  {"check": "K276", "id": "l_hiroden_main_line", "key": "r_hiroden_main_line_hiroshima_matobacho", "why": "広島駅–的場町의 정류장 번호는 本線 M 01부터: https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692"},
+  {"check": "K276", "id": "l_musashino_line", "key": "r_musashino_south_line", "why": "JR東日本 「東京近郊路線図」 https://www.jreast.co.jp/map/pdf/map_tokyo.pdf (2026-03-14 현재, 2026-12-23 확대해서 봄): 주황 선은 府中本町에서 끝나고 鶴見–府中本町의 선은 없음. 武蔵小杉–新川崎에 나란한 선은 湘南新宿ライン(빨강), 横須賀線·総武線快速(파랑), 埼京線·相鉄線直通(초록, 羽沢横浜国大 쪽)이고 府中本町로 이어지지 않음. 이 선로에 다른 기호나 색을 준 근거가 없어 노선 전체의 JM을 따름(지도가 JM이라고 보여 주는 것은 아님)"},
+  {"check": "K276", "id": "l_musashino_line", "key": "r_kunitachi_branch_line", "why": "JR東日本 「東京近郊路線図」 https://www.jreast.co.jp/map/pdf/map_tokyo.pdf (2026-03-14 현재, 2026-12-23 확대해서 봄): 新小平 다음은 西国分寺뿐이고 新小平–国立를 잇는 선은 없음. 이 선로에 다른 기호나 색을 준 근거가 없어 노선 전체의 JM을 따름(지도가 JM이라고 보여 주는 것은 아님)"},
+  {"check": "K276", "id": "l_musashino_line", "key": "r_omiya_branch_line", "why": "JR東日本 「東京近郊路線図」 https://www.jreast.co.jp/map/pdf/map_tokyo.pdf (2026-03-14 현재, 2026-12-23 확대해서 봄): 西浦和 다음은 武蔵浦和뿐이고 西浦和–与野·大宮를 잇는 선은 없음. 西浦和 옆을 大宮로 지나는 초록과 흰색 띠는 신칸센. 이 선로에 다른 기호나 색을 준 근거가 없어 노선 전체의 JM을 따름(지도가 JM이라고 보여 주는 것은 아님)"},
+  {"check": "K276", "id": "l_musashino_line", "key": "r_nishiurawa_branch_line", "why": "JR東日本 「東京近郊路線図」 https://www.jreast.co.jp/map/pdf/map_tokyo.pdf (2026-03-14 현재, 2026-12-23 확대해서 봄): 武蔵浦和에서 武蔵野線의 주황과 埼京線의 초록이 엇갈릴 뿐이고 武蔵浦和–与野를 잇는 선은 없음. 与野에는 京浜東北線의 역 표시만 있음. 이 선로에 다른 기호나 색을 준 근거가 없어 노선 전체의 JM을 따름(지도가 JM이라고 보여 주는 것은 아님)"},
+  {"check": "K276", "id": "l_musashino_line", "key": "r_mabashi_branch_line", "why": "JR東日本 「東京近郊路線図」 https://www.jreast.co.jp/map/pdf/map_tokyo.pdf (2026-03-14 현재, 2026-12-23 확대해서 봄): 南流山 다음은 新松戸뿐이고 南流山–馬橋를 잇는 선은 없음. 馬橋에는 常磐線各駅停車(회색)의 역 표시만 있음. 이 선로에 다른 기호나 색을 준 근거가 없어 노선 전체의 JM을 따름(지도가 JM이라고 보여 주는 것은 아님)"},
+  {"check": "K276", "id": "l_musashino_line", "key": "r_kita_kogane_branch_line", "why": "JR東日本 「東京近郊路線図」 https://www.jreast.co.jp/map/pdf/map_tokyo.pdf (2026-03-14 현재, 2026-12-23 확대해서 봄): 南流山 다음은 新松戸뿐이고 南流山–北小金을 잇는 선은 없음. 北小金에는 常磐線各駅停車(회색)의 역 표시만 있음. 이 선로에 다른 기호나 색을 준 근거가 없어 노선 전체의 JM을 따름(지도가 JM이라고 보여 주는 것은 아님)"},
+  {"check": "K276", "id": "l_minami_line", "key": "r_minami_line_matobacho", "why": "옛 정류장 번호 的場町 H3, 段原一丁目 H4 (1996-10부터 2025-08-03 휴지까지): https://ja.wikipedia.org/w/index.php?title=段原一丁目停留場&oldid=111993813 , https://ja.wikipedia.org/w/index.php?title=的場町停留場&oldid=110394041"},
+  {"check": "K276", "id": "l_port_island_line", "key": "r_port_island_line_shimin_hiroba_kobe_airport", "why": "神戸新交通 역 안내 https://www.knt-liner.co.jp/station/ (2026-12-22 열람): 医療センター P07, 計算科学センター P08, 神戸空港 P09"}
  ]
 }

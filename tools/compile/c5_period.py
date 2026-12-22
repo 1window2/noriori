@@ -290,20 +290,22 @@ _NOSHAPE={o_ for o_,x_ in _BP.items() if x_.get('allow_shape') is False}
 # 노선 기호 그림(규칙 tools/emblems.py): 행·파일의 문제는 여기서 멈춘다. 줄(대상·기호 글자) → (기호, 확실히 쓰이기 시작한 날, 끝나기 시작하는 날)
 _EM=ovr('emblems.json')['rows']
 for x_ in _emb.problems(_EM,_BP):err('emblem_bad',x_)
-_EUSE={}
+_EUSE={};_ESKIP=set()   # 그림이 붙지 않는 구간 (대상·기호 글자·구간)
 for x_ in _EM:
     if x_['operator'] not in ops:err('emblem_operator',(x_['id'],x_['operator']))
     for u_ in x_.get('uses') or []:
         _,a_,b_,_=per4(u_['from'],u_.get('to') or 'ongoing')
         for o_ in u_['of']:_EUSE[(o_,x_['code'])]=(x_['id'],a_,b_)
+        _ESKIP|={(o_,x_['code'],(s_['route'],s_['from'],s_['to'])) for o_ in u_['of'] for s_ in u_.get('except') or []}
 t('emblem',['id','code','show','official','vector','aspect','circle','rim','clear','min_dp','src'],
   [(x_['id'],x_['code'],v_['show'],(x_.get('official') or {}).get('file'),v_['vector'],float(v_['aspect']),v_['circle'],v_['rim'],float(v_['clear']),float(v_['min_dp']),_emb.source(x_,_BP))
    for x_ in _EM for v_ in [_emb.effective(x_,_BP)]])
-_eused=set()
+_eused=set();_eskipped=set()
 def _with_emblem(owner_,m_):
     """줄 하나 → 기호 그림을 단 줄들. 기호 글자가 확실한 날 가운데 그 그림이 확실히 쓰이던 날에만 단다. 그림이 글자보다 늦게(일찍) 시작(끝)하면 줄을 그날로 나눈다"""
     sec_,(f_,u_),h_,c_,s_,w_,src_=m_
     if c_ is None or (owner_,c_) not in _EUSE:return [m_[:5]+(None,)+m_[5:]]
+    if (owner_,c_,sec_) in _ESKIP:_eskipped.add((owner_,c_,sec_));return [m_[:5]+(None,)+m_[5:]]
     e_,a_,b_=_EUSE[(owner_,c_)];_eused.add((owner_,c_))
     lo_,sure_,end_,hi_=per4(f_,u_)
     if hi_<=a_ or lo_>=b_:return [m_[:5]+(None,)+m_[5:]]
@@ -403,6 +405,7 @@ print('구간 찾는 말',len(_asid),'대상 구간',len(_as))
 print('식별 색 행: 노선',len(_lc),'계통',len(_sc),'계통 기간 밖이라 뺀 행',len(_scout),'꼴 막음 운영사',sorted(_NOSHAPE),'꺼진 출처로 뺀 칸',dict(_color_drop))
 # 기호를 쓴다고 적은 대상에 같은 기호 글자의 줄이 없으면(노선 ID 잘못 등) 그림이 소리 없이 빠진다
 for k_ in sorted(set(_EUSE)-_eused):err('emblem_use_no_row',k_+(_EUSE[k_][0],))
+for k_ in sorted(_ESKIP-_eskipped):err('emblem_except_no_row',k_)
 print('노선 기호 그림:',len(_EM),'쓰는 대상',len(_eused),'그림이 붙은 행',sum(r_[6] is not None for r_ in _lc+_sc))
 _finish_db()
 db.commit();db.close()

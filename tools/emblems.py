@@ -369,6 +369,8 @@ def problems(rows,pol,svgs=None):
         for u in r.get('uses') or []:
             if not u.get('of') or not u.get('from'):bad.append((i,'uses에는 of·from'));continue
             if any(x>as_of for k in ('from','to') for x in re.findall(r'\d{4}-\d\d-\d\d',str(u.get(k) or ''))):bad.append((i,f'uses에 기준일({as_of}) 뒤의 날: 그 뒤에 본 것은 기준일로 적고 본 날은 src에'))
+            for s in u.get('except') or []:
+                if not all(str(s.get(k) or '').strip() for k in ('route','from','to','why')):bad.append((i,'except(그림이 붙지 않는 구간)에는 route·from·to·why'))
             for o in u['of']:
                 if (o,r['code']) in used:bad.append((i,f'{o} {r["code"]}를 {used[(o,r["code"])]}도 씀'))
                 used[(o,r['code'])]=i

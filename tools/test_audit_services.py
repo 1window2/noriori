@@ -176,6 +176,11 @@ class Audit(unittest.TestCase):
     def test_direction(s):
         # 삼각 분기의 한쪽 이어짐이 빠진 꼴: 4系統이 橋場町에서 尾張町 쪽으로 간 이어짐을 지운다. 반대쪽만 남아도 걸려야 한다
         s.hit('K274','s_kanazawa_tram_4',sql=[("delete from route_link where route_id='r_kanazawashinai_line_hashibacho_higashi_kanazawa' and kind='continue' and next_stop_node='n_owaricho'",)])
+    def test_branch_symbol(s):
+        # 가지의 구간 행을 지우면 노선 전체의 기호가 가지까지 덮는다(阪和線 R와 東羽衣). 근거를 적은 예외를 지워도 건다
+        s.hit('K276','l_hanwa_line',sql=[("delete from line_color where line_id='l_hanwa_line' and route_id is not null",)])
+        def bare(o,_):o['service_audit_ok.json']['rows']=[x for x in o['service_audit_ok.json']['rows'] if x['check']!='K276']
+        s.hit('K276','l_koizumi_line',edit=bare)
     def test_unused_exception(s):
         def extra(o,_):o['service_audit_ok.json']['rows'].append({'check':'K260a','id':s.now,'key':'0','why':'시험'})
         def bare(o,_):o['service_audit_ok.json']['rows'][0]['why']=''

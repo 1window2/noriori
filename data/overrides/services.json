@@ -8711,6 +8711,24 @@
     "color": "#1678C7",
     "color_src": "기호 그림(jr_west_okayama_M)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색)",
     "valid_to": "2016-03-26"
+   },
+   {
+    "route": "r_honshi_bisan_line",
+    "from": "n_kojima",
+    "to": "n_utazu",
+    "valid_from": "2016-03-26",
+    "color": "#1678C7",
+    "color_src": "기호 그림(jr_west_okayama_M)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색). 이 구간에 기호 M가 없는 근거: 岡山·福山 보도자료 표 그림 https://www.westjr.co.jp/press/article/items/150917_00_linecolor.jpg 「M 瀬戸大橋線（岡山-児島）」; JR四国 노선도 https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf (2025-05-01, 2026-12-23 열람)는 児島–宇多津에 기호를 적지 않고 宇多津–高松은 予讃線 Y",
+    "why": "M의 구간은 岡山–児島"
+   },
+   {
+    "route": "r_yosan_line",
+    "from": "n_utazu",
+    "to": "n_takamatsu_kotoku",
+    "valid_from": "2016-03-26",
+    "color": "#1678C7",
+    "color_src": "기호 그림(jr_west_okayama_M)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색). 이 구간에 기호 M가 없는 근거: 岡山·福山 보도자료 표 그림 https://www.westjr.co.jp/press/article/items/150917_00_linecolor.jpg 「M 瀬戸大橋線（岡山-児島）」; JR四国 노선도 https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf (2025-05-01, 2026-12-23 열람)는 児島–宇多津에 기호를 적지 않고 宇多津–高松은 予讃線 Y",
+    "why": "M의 구간은 岡山–児島"
    }
   ],
   "_level": "high",
@@ -9068,6 +9086,15 @@
     "color": "#F9A70D",
     "color_src": "기호 그림(jr_kyushu_JC)의 색: 공식 벡터 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #FAAF18(위키 색)",
     "valid_to": "2018-09-30"
+   },
+   {
+    "route": "r_kagoshima_main_line",
+    "from": "n_kurosaki",
+    "to": "n_orio",
+    "valid_from": "2018-09-30",
+    "color": "#F9A70D",
+    "color_src": "기호 그림(jr_kyushu_JC)의 색: 공식 벡터 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #FAAF18(위키 색). 이 구간에 기호 JC가 없는 근거: JR九州 역 번호 노선도 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf (2022-09, 2026-12-23 열람): JC는 博多 JC 01부터 折尾 JC 26까지이고, 陣原·黒崎는 鹿児島本線 JA 20·JA 21뿐",
+    "why": "JC의 구간은 博多–折尾"
    }
   ],
   "_level": "high",
@@ -10562,7 +10589,27 @@
    "read": "2026-12-23",
    "through": "안 달림: 1985년 분단 뒤 이 구간만 왕복 jawiki 南海高野線 oldid 111835359",
    "other": "高野線(難波부터)"
-  }
+  },
+  "marks": [
+   {
+    "route": "r_koya_line",
+    "from": "n_shiomibashi",
+    "to": "n_kishinosato_tamade",
+    "valid_from": "2012-04-01",
+    "color": "#3A8D70",
+    "color_src": "기호 그림(nankai_NK_koya)의 색: 공식 벡터 https://www.nankai.co.jp/sites/default/files/imce/pdf/lib/traffic/railmap/pdf/routemap_koyaline_260401.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #04873E(전 근거)",
+    "code": "NK",
+    "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 「2012年4月1日の和歌山大学前駅開業、ダイヤ改正と同時」 ; 泉北 공식 http://www.semboku.jp/news/dt_257.html (보관본) (medium; 기호 시작 2012-04-01) ; 역 번호 NK06-1~NK06-5: https://www.nankai.co.jp/sites/default/files/imce/pdf/lib/traffic/railmap/pdf/routemap_koyaline_260401.pdf 1쪽 (2026-04-01 현재, 2026-12-23 열람)",
+    "shape": {
+     "frame": "circle",
+     "style": "fill",
+     "ink": "FFFFFF",
+     "fill": "687072"
+    },
+    "shape_src": "高野線 노선도 https://www.nankai.co.jp/sites/default/files/imce/pdf/lib/traffic/railmap/pdf/routemap_koyaline_260401.pdf 1쪽 (2026-04-01 현재, 2026-12-23 열람): 汐見橋–西天下茶屋의 번호판은 회색(벡터의 색 687072)이고 高野線의 초록이 아님. 高師浜線·多奈川線·加太線·和歌山港線과 같은 꼴 (high)",
+    "why": "汐見橋 쪽은 高野線 이름을 쓰지만 번호판이 따로임"
+   }
+  ]
  },
  {
   "id": "s_tokyu_meguro",
