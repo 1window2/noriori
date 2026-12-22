@@ -9,6 +9,7 @@ import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/journey_controller.dart';
@@ -342,6 +343,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     );
   }
 
+  /// 쓰는 중인 저장된 경로의 표시(그림이 갈래를 밝히는 데 쓴다). 그릴 때마다 고친다.
+  ({Journey journey, List<BoundaryCall> calls, List<LegMark> marks, List<({String line, String from, String to})> labels})? _storedShown;
+
   /// 시트 「저장된 경로」 타일의 요약. 그릴 때마다 지금 이름으로 고친다.
   String _storedText = '';
 
@@ -357,6 +361,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
         pick: _route,
         viaFull: _via.length >= maxVia,
         onBranch: (display, branch) => _tapBranch(query, display, branch),
+        apply: _applied,
         stored: _route.storedKey == null ? null : _storedText,
       ),
     );
@@ -368,16 +373,39 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     if (picked == viaPickResult) await _addVia(replace: _via.length >= maxVia);
   }
 
+  /// 경계 [i]의 「내려서 환승」: 사용자 값 > 계통 고르기가 묶은 값 > 저장된 값 > 처음 값.
+  bool _alightOf(List<JourneyLeg> legs, int i, BoundaryCall call) {
+    if (!call.toggle) return call.defaultAlighted;
+    final key = _keyOf(legs[i], legs[i + 1]);
+    return _alight[key] ?? _bound[key] ?? _storedAlight[key] ?? call.defaultAlighted;
+  }
+
+  /// 고른 계통·경계 값과 저장된 경로를 반영한 표시. 목록·그림·미니 그림이 상세와 같은 이름·기호·색을 쓴다.
+  JourneyDisplay _applied(JourneyDisplay display) {
+    final network = ref.read(networkProvider);
+    return display.applied({
+      for (final choice in display.choices)
+        if (_services[choice.journey.pathKey] ?? const <String?>[] case final picks
+            when picks.any((s) => s != null) || _alight.isNotEmpty || _bound.isNotEmpty || _storedAlight.isNotEmpty)
+          choice.journey.pathKey: legMarks(network, choice.journey, choice.calls,
+              alighted: [for (final (i, call) in choice.calls.indexed) _alightOf(choice.journey.legs, i, call)],
+              picks: picks,
+              marks: display.routeMarks,
+              sameNamed: display.sameNamed),
+    }, stored: _route.stored ? _storedShown : null);
+  }
+
   /// 경로 그림의 갈래를 눌렀다 (v1.1.0-candidate-display.md §3·§5).
   Future<void> _tapBranch(JourneyQuery query, JourneyDisplay display, int branch) async {
     if (_route.pending) return;
     final t = context.t.journey;
     final current = _route.currentIn(display);
+    final path = display.pathOf(_route.figureIn(display));
     String rangesOf(int? before, int after) => [
-          for (final r in display.tree.changedRanges(before, after, tapped: branch))
+          for (final r in display.tree.changedRanges(before, after, tapped: branch, path: path))
             t.span(a: display.nameOf(r.from), b: display.nameOf(r.to)),
         ].join(t.listSep);
-    switch (display.tree.tap(current, branch)) {
+    switch (display.tree.tap(current, branch, path: path)) {
       case RouteTapClear():
         _route.clear();
       case RouteTapCandidate(:final candidate):
@@ -390,15 +418,25 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
         _route.setPending(true);
         final answer = await ref.read(comboVerifierProvider)(query, steps, first);
         if (!mounted) return;
-        _route.setPending(false);
         final journey = answer?.check.journey;
         if (answer != null && journey != null) {
           ref.read(journeyCombosProvider(query).notifier).add((journey: journey, calls: answer.calls));
-          // 목록 끝에 붙는다(이미 있던 칸 열이면 그 자리)
+          // 목록 끝에 붙는다(이미 있던 칸 열이면 그 자리). 목록이 다시 온 뒤에 고른다: 먼저 고르면 그 칸 열이 아직 목록에 없어
+          // 1번이 잠깐 고른 것으로 보이고 저장된다
           final at = display.indexOf(journey);
+          JourneyDisplay? grown;
+          try {
+            grown = await ref.read(journeyDisplayProvider(query).future);
+          } on Object {
+            grown = null;
+          }
+          if (!mounted) return;
+          _route.setPending(false);
+          if (grown == null || grown.indexOf(journey) < 0) return;
           _route.choose(journey.pathKey, reveal: true);
           _route.show(RouteNotice(t.comboAdded(n: (at < 0 ? display.choices.length : at) + 1)));
         } else {
+          _route.setPending(false);
           final ranges = rangesOf(current, fallback);
           _route.choose(display.choices[fallback].journey.pathKey, reveal: true);
           _route.show(RouteNotice(t.comboFallback(n: fallback + 1), ranges.isEmpty ? null : t.alsoChanged(ranges: ranges)));
@@ -500,13 +538,13 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       _route.resetForQuery();
       _route.cleared = unpicked;
     }
-    // 경유가 없으면 첫 후보는 UI isolate에서 바로 찾는다. 경유가 있으면 첫 후보도 작업 isolate에서 온다
+    // 경유가 없으면 기본 후보(목록 1번)는 UI isolate에서 바로 찾는다. 경유가 있으면 기본 후보도 작업 isolate에서 온다
     final direct = query == null || query.via.isNotEmpty ? null : ref.watch(journeyProvider((from: query.from, to: query.to, date: date)));
     final answer = query == null ? null : ref.watch(journeyChoicesProvider(query)).value;
-    final display = query == null ? null : ref.watch(journeyDisplayProvider(query)).value;
-    final result = direct ?? answer?.choices.first;
+    final read = query == null ? null : ref.watch(journeyDisplayProvider(query)).value;
+    final result = direct?.preferred ?? answer?.choices.preferred ?? answer?.choices.first;
     final first = result is Journey ? result : null;
-    final listed = display != null && display.choices.isNotEmpty;
+    final listed = read != null && read.choices.isNotEmpty;
     // 전체 수정: 저장된 경로를 쓰는 동안은 그것이 고른 경로다(엔진 후보는 다른 길을 고를 때만, §4.3)
     final edit = widget.edit;
     final stored = edit == null ? null : _stored(date);
@@ -518,13 +556,13 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       _services[stored.pathKey] ??= _services[before] ?? [for (final leg in edit!.legs) leg.shownServiceId];
     }
     // 고른 후보: 표시가 오면 기억한 칸 열(선택 해제면 null), 오기 전에는 첫 후보
-    final current = listed ? _route.currentIn(display) : null;
+    final current = listed ? _route.currentIn(read) : null;
     final cleared = !editStored && (listed ? current == null : _route.cleared);
-    // 1번은 바로 찾은 첫 후보와 같은 경로다(목록이 오기 전과 뒤에 같은 객체를 써 판정을 다시 읽지 않게)
+    // 1번은 바로 찾은 기본 후보와 같은 경로다(목록이 오기 전과 뒤에 같은 객체를 써 판정을 다시 읽지 않게)
     final journey = editStored
         ? stored
         : (listed
-            ? (current == null ? null : (current == 0 && first != null ? first : display.choices[current].journey))
+            ? (current == null ? null : (current == 0 && first != null ? first : read.choices[current].journey))
             : (cleared ? null : first));
     // 기억한 선택이 첫 후보가 아니면 목록이 올 때까지 저장하지 않는다(고른 적 없는 길이 저장되지 않게, 설계 §3.1)
     final waiting = !editStored && !listed && _route.chosen != null && _route.chosen != first?.pathKey;
@@ -547,7 +585,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     bool valueOf(int i) {
       final call = states[i].call;
       if (call == null) return true;
-      return call.toggle ? (_alight[keys[i]] ?? _bound[keys[i]] ?? _storedAlight[keys[i]] ?? call.defaultAlighted) : call.defaultAlighted;
+      return _alightOf(legs, i, call);
     }
 
     final loading = states.any((state) => state.loading);
@@ -563,12 +601,23 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final marks = calls == null || journey == null
         ? null
         : legMarks(network, journey, calls, alighted: alight, picks: picks, marks: routeMarks, sameNamed: sameNamed);
-    final segments = marks == null || labels == null ? null : displaySegments(network, journey!, marks, labels, serviceNames: serviceNames);
+    _storedShown = !editStored || calls == null || marks == null || labels == null
+        ? null
+        : (journey: stored, calls: calls, marks: marks, labels: labels);
+    final display = read == null ? null : _applied(read);
+    // 법적 노선 이름은 목록·그림과 같은 규칙이다
+    final routeNames = display?.routeNames ?? const <String, String>{};
+    String legalOf(int i) => display?.naming.of(labels![i].line, routeNames[legs[i].routeId]) ?? labels![i].line;
+    final segments = marks == null || labels == null
+        ? null
+        : displaySegments(network, journey!, marks, labels, serviceNames: serviceNames, naming: display?.naming, routeNames: routeNames);
     // 저장하는 계통은 사용자가 고른 것만이다(자동 직통 계통은 표시만)
     final saved = marks == null ? const <String?>[] : [for (final m in marks) m.source == LegMarkSource.picked ? m.serviceId : null];
-    final many = listed && display.choices.length > 1;
+    // 운휴·우회 안내는 질의의 첫 후보 것이다(新幹線 줄기를 1번으로 올려도 같다)
+    final detour = switch (direct?.first ?? answer?.choices.first) { Journey(:final detour) => detour, _ => const <String>[] };
+    final many = display != null && display.choices.length > 1;
     final figure = many && display.tree.branches.isNotEmpty;
-    final forks = listed && current != null && many ? display.forksOf(current) : ForkMarks.none;
+    final forks = many && current != null ? display.forksOf(current) : ForkMarks.none;
     void openForks(Set<int> others) => _openChoices(query!, expand: true, highlight: others);
     final blocked = cleared || _route.pending;
     final canSave = journey != null && !writing && !loading && !waiting && !blocked && calls != null;
@@ -585,7 +634,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
             if (edit.hasPieces && !editStored) t.splitMerged,
             if (droppedService) t.serviceCleared,
           ];
-    if (editStored && segments != null) _storedText = '${_summaryText(context.t, segments, stored)} · ${kmLabelOf(stored.meters, estimated: _estimated(network, stored))} km';
+    if (editStored && segments != null) _storedText = _summaryText(context.t, segments, stored, estimated: _estimated(network, stored));
     final saveRoute = journey;
     void onSave() => guarded(
           () => edit == null
@@ -659,18 +708,18 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                 ),
               ),
             if ((first != null || editStored) && (journey != null || cleared)) ...[
-              // 운휴·우회 안내는 질의 단위로 한 번이다(첫 후보의 것)
-              if (!editStored && first != null && first.detour.isNotEmpty)
+              // 운휴·우회 안내는 질의 단위로 한 번이다
+              if (!editStored && detour.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-                  child: Text(t.detour(lines: lineNames(first.detour)), style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+                  child: Text(t.detour(lines: lineNames(detour)), style: text.bodySmall?.copyWith(color: tokens.textMuted)),
                 ),
               _ChoiceRow(
                 label: t.route,
                 summary: cleared
                     ? t.noRoute
-                    : (editStored ? '${t.storedRoute} · ' : '') + _summaryText(context.t, segments, (journey ?? first)!),
-                count: listed ? display.choices.length : (editStored && query == null ? 0 : null),
+                    : (editStored ? '${t.storedRoute} · ' : '') + _summaryText(context.t, segments, (journey ?? first)!, estimated: _estimated(network, (journey ?? first)!)),
+                count: display != null && listed ? display.choices.length : (editStored && query == null ? 0 : null),
                 index: current,
                 muted: cleared,
                 onTap: many || (edit != null && listed) ? () => _openChoices(query!) : null,
@@ -716,7 +765,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                   child: FigureEntry(
                     key: const ValueKey('journey-figure-entry'),
                     display: display,
-                    current: current,
+                    current: _route.figureIn(display),
                     names: false,
                     onTap: () => _openChoices(query!, expand: true),
                   ),
@@ -750,8 +799,8 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                   if (marks != null && labels != null && i < labels.length)
                     JourneyLegBand(
                       mark: marks[i],
-                      name: marks[i].serviceId != null ? (serviceNames[marks[i].serviceId] ?? marks[i].serviceId!) : labels[i].line,
-                      legal: labels[i].line,
+                      name: marks[i].serviceId != null ? (serviceNames[marks[i].serviceId] ?? marks[i].serviceId!) : legalOf(i),
+                      legal: legalOf(i),
                       km: '${kmLabelOf(leg.meters, estimated: network.kmEstimatedBetween(leg.lineId, leg.from, leg.to, date: journey.dated ? journey.day : null))} km',
                       options: marks[i].options.length,
                       onPick: marks[i].pickable && !_route.pending
@@ -971,11 +1020,12 @@ String _boundaryName(JourneyLeg a, JourneyLeg b, List<({String line, String from
   return a.to == b.from || x == y ? x : '$x → $y';
 }
 
-/// 경로 줄의 요약: 고른 후보의 첫 표시 이름(계통을 고르면 계통 이름, 구간이 둘 이상이면 「외 n」)과 km.
-String _summaryText(Translations t, List<DisplaySegment>? segments, Journey journey) {
-  if (segments == null || segments.isEmpty) return '${kmLabel(journey.meters)} km';
+/// 경로 줄의 요약: 고른 후보의 첫 표시 이름(계통을 고르면 계통 이름, 구간이 둘 이상이면 「외 n」)과 km. [estimated]면 km에 `?`를 단다.
+String _summaryText(Translations t, List<DisplaySegment>? segments, Journey journey, {bool estimated = false}) {
+  final km = '${kmLabelOf(journey.meters, estimated: estimated)} km';
+  if (segments == null || segments.isEmpty) return km;
   final more = segments.length > 1 ? ' ${t.journey.linesMore(n: segments.length - 1)}' : '';
-  return '${segments.first.name}$more · ${kmLabel(journey.meters)} km';
+  return '${segments.first.name}$more · $km';
 }
 
 /// 길이 없을 때의 안내 (v1.1.0 그날 설계 §2.5). 운휴 칸을 지나면 길이 나오면 그 노선, 끝 역에 그날 서는 노선이 없으면
@@ -1134,13 +1184,7 @@ class _ChoiceRow extends StatelessWidget {
       key: const ValueKey('journey-route-row'),
       contentPadding: const EdgeInsets.fromLTRB(24, 0, 16, 0),
       title: LayoutBuilder(builder: (context, box) {
-        final painter = TextPainter(
-          text: TextSpan(text: label, style: DefaultTextStyle.of(context).style),
-          textDirection: Directionality.of(context),
-          textScaler: MediaQuery.textScalerOf(context),
-        )..layout();
-        final roomy = painter.width < box.maxWidth / 2;
-        painter.dispose();
+        final roomy = textWidth(context, label, DefaultTextStyle.of(context).style) < box.maxWidth / 2;
         return Row(
           spacing: 12,
           children: [
@@ -1282,9 +1326,11 @@ class LineNamesText extends StatelessWidget {
         final direction = Directionality.of(context);
         bool fits(String text) {
           final painter = TextPainter(
-            text: TextSpan(text: text, style: style ?? DefaultTextStyle.of(context).style),
+            text: TextSpan(text: text, style: drawnStyle(context, style ?? DefaultTextStyle.of(context).style)),
             textDirection: direction,
             textScaler: scaler,
+            // 글자 언어를 넣어야 화면과 같은 글꼴로 잰다
+            locale: Localizations.maybeLocaleOf(context),
             maxLines: maxLines,
           )..layout(maxWidth: constraints.maxWidth);
           final over = painter.didExceedMaxLines;

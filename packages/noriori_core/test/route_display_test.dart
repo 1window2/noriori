@@ -1,4 +1,7 @@
+import 'dart:math' as math;
+
 import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_core/src/network/route_figure_layout.dart';
 import 'package:test/test.dart';
 
 // 1.1.0 후보 표시: 新幹線 승격(기본 후보 고르기), 조합 경로 검증, 경로 그림 모델, 구간 표시(legMarks)·계통 고르기,
@@ -84,6 +87,76 @@ List<BoundaryCall> _early(Network network, Journey journey) => [
                 day: journey.day, dated: journey.dated, seam: journey.seamAt(i), via: journey.viaAt(i)) ??
             const BoundaryCall(BoundaryKind.unknown),
     ];
+
+/// 그려진 띠 나누기에서 가장 적은 교차 수.
+int _fewest(RouteTree tree) {
+  final knots = [for (final (row, band) in tree.bands.indexed) for (final j in band) (band: row, junction: j)];
+  int at(int row, int id) =>
+      knots.indexWhere((k) => k.band == row && (k.junction.uppers.contains(id) || k.junction.lowers.contains(id)));
+  return fewestCrossings(
+    candidates: tree.paths.length,
+    knots: [for (final k in knots) (band: k.band, width: 0.0)],
+    bars: [
+      for (final b in tree.branches)
+        (
+          upper: at(b.top, b.id),
+          lower: at(b.bottom, b.id),
+          candidates: b.candidates,
+          lead: b.bundle == null ? b.id : tree.branches.firstWhere((o) => o.bundle == b.bundle && o.bundleIndex == 0).id,
+          count: b.bundle == null ? 1 : tree.branches.where((o) => o.bundle == b.bundle).length,
+        ),
+    ],
+  );
+}
+
+/// 그림의 불변식 (v1.1.0-display-impl.md §2.2): 역 하나에 노드 하나, 후보마다 갈래가 노드에서 노드로 빈틈없이 이어짐, 닿지 않는
+/// 노드 뒤로 지나는 막대 없음, 캡슐·막대 겹침 없음, 줄일 수 있는 교차 없음.
+void _expectDrawn(RouteTree tree, {String? reason}) {
+  final all = [for (final band in tree.bands) ...band];
+  // 역은 노드든 갈래 안 갈아탐(작은 고리)이든 한 번만 그린다
+  final rings = [
+    for (final b in tree.branches)
+      for (var i = 0; i + 1 < b.steps.length; i++)
+        if (b.steps[i].routeId != b.steps[i + 1].routeId) b.steps[i].toGroup,
+  ];
+  final drawn = [...all.map((j) => j.group), ...rings];
+  expect(drawn.toSet().length, drawn.length, reason: '같은 역이 두 번 $reason');
+  expect(tree.intrusions, isEmpty, reason: '노드 침범 $reason');
+  expect(tree.crossings.length, lessThanOrEqualTo(_fewest(tree)), reason: '줄일 수 있는 교차 $reason');
+  RouteJunction touch(int band, int id) => tree.bands[band].singleWhere((j) => j.uppers.contains(id) || j.lowers.contains(id));
+  for (final path in tree.paths) {
+    RouteJunction? at;
+    for (final id in path) {
+      final b = tree.branches[id];
+      final head = touch(b.up ? b.bottom : b.top, id);
+      final tail = touch(b.up ? b.top : b.bottom, id);
+      if (at == null) {
+        expect(head, same(tree.bands.first.single), reason: '$reason');
+      } else {
+        expect(head, same(at), reason: '막대가 이어지는 노드에서 시작하지 않음 $reason');
+      }
+      expect(head.group, b.steps.first.fromGroup, reason: '$reason');
+      expect(tail.group, b.steps.last.toGroup, reason: '$reason');
+      at = tail;
+    }
+    expect(at, same(tree.bands.last.single), reason: '$reason');
+  }
+  for (final band in tree.bands) {
+    for (var i = 0; i + 1 < band.length; i++) {
+      expect(band[i + 1].lo - band[i].hi, greaterThanOrEqualTo(2 * nodeClearLanes - 1e-6), reason: '캡슐 겹침 $reason');
+    }
+  }
+  for (var r = 1; r <= tree.rows; r++) {
+    final xs = [
+      for (final b in tree.branches)
+        if (b.bundleIndex == 0)
+          if (b.loop) ...(b.top + 1 == r ? b.rowX : const <double>[]) else if (b.top < r && r <= b.bottom) b.rowX[r - b.top - 1],
+    ]..sort();
+    for (var i = 0; i + 1 < xs.length; i++) {
+      expect(xs[i + 1] - xs[i], greaterThanOrEqualTo(figureLoopGap - 1e-6), reason: '막대 겹침 $reason');
+    }
+  }
+}
 
 void main() {
   final day = DateSpan.parse(_today);
@@ -281,13 +354,14 @@ void main() {
       expect(m.stops, isTrue);
       expect(m.uppers, {id('p1'), id('p2')});
       expect(m.lowers, {id('q1'), id('q2')});
-      // 지나지 않는 갈래 x1은 m 캡슐을 침범하지 않는다(캡슐은 닿는 레인 범위만, x1은 그 밖으로 비켜 감)
+      // 지나지 않는 갈래 x1은 m 캡슐 밖으로 지난다
       expect(tree.intrusions, isEmpty);
       final x1 = tree.branches[id('x1')];
-      expect(x1.x <= m.lo - nodeClearLanes || x1.x >= m.hi + nodeClearLanes, isTrue, reason: 'x1 ${x1.x}, m ${m.lo}~${m.hi}');
+      expect(x1.bandX, hasLength(3));
+      expect(x1.bandX[1] <= m.lo - nodeClearLanes || x1.bandX[1] >= m.hi + nodeClearLanes, isTrue, reason: 'x1 ${x1.bandX}, m ${m.lo}~${m.hi}');
       // 출발·도착 노드도 닿는 레인 범위만큼 넓다
       for (final end in [tree.bands.first.single, tree.bands.last.single]) {
-        final xs = [for (final b in {...end.uppers, ...end.lowers}) tree.branches[b].x];
+        final xs = [for (final b in end.uppers) tree.branches[b].bandX.last, for (final b in end.lowers) tree.branches[b].bandX.first];
         expect([end.lo, end.hi], [xs.reduce((a, c) => a < c ? a : c), xs.reduce((a, c) => a > c ? a : c)]);
         expect(end.hi - end.lo, greaterThan(0));
       }
@@ -323,13 +397,15 @@ void main() {
       final added = buildRouteTree(network, [...journeys, verified], from: 'a', to: 'z', day: day);
       expect(added.candidateOf(added.paths.last), 4);
       expect(added.intrusions, isEmpty);
+      // 네 갈래가 모두 m에서 만나도 교차하지 않는다
+      expect(added.crossings, isEmpty);
       // 같은 입력이면 같은 그림
       final again = buildRouteTree(network, journeys, from: 'a', to: 'z', day: day);
       expect([for (final b in again.branches) b.x], [for (final b in tree.branches) b.x]);
     });
 
-    test('노드는 닿는 레인 범위만 덮고, 그 역을 지나기만 하는 갈래만 캡슐을 가로지를 수 있다', () {
-      // 1번이 가운데 레인이 되기 쉬운 배치: 1번 x1이 m 노드를 지나지 않는다. 다섯 후보 모두 침범 없이 놓인다
+    test('닿지 않는 갈래는 그 역을 지나는 갈래라도 노드 밖으로 지난다', () {
+      // 다섯 후보 모두 m에서 만나고 1번 x1만 m을 지나지 않는다
       final network = net();
       final journeys = [
         path(network, ['x1_0', 'x1_1']),
@@ -338,12 +414,16 @@ void main() {
         path(network, ['p2_0', 'p2_1', 'q1_0']),
         path(network, ['p2_0', 'p2_1', 'q2_0', 'q2_1']),
       ];
-      final tree = buildRouteTree(network, journeys, from: 'a', to: 'z', day: day);
-      expect(tree.intrusions, isEmpty);
-      final m = [for (final band in tree.bands) ...band].where((j) => j.group == 'm').single;
-      final x1 = tree.branches.firstWhere((b) => b.steps.first.routeId == 'x1');
-      expect(x1.x <= m.lo - nodeClearLanes || x1.x >= m.hi + nodeClearLanes, isTrue);
-      // 그 역 묶음을 지나기만 하는 갈래(w가 m과 같은 역)는 침범으로 세지 않는다
+      void clear(RouteTree tree) {
+        expect(tree.intrusions, isEmpty);
+        final m = [for (final band in tree.bands) ...band].where((j) => j.node == 'm').single;
+        final x1 = tree.branches.firstWhere((b) => b.steps.first.routeId == 'x1');
+        expect({...m.uppers, ...m.lowers}, isNot(contains(x1.id)));
+        expect(x1.bandX[1] <= m.lo - nodeClearLanes || x1.bandX[1] >= m.hi + nodeClearLanes, isTrue);
+      }
+
+      clear(buildRouteTree(network, journeys, from: 'a', to: 'z', day: day));
+      // x1의 가운데 역 w가 m과 같은 역 묶음이다(新幹線이 지나기만 하는 역)
       final through = _net([
         _r('p1', 'lp1', ['a', 'm'], [10000]),
         _r('p2', 'lp2', ['a', 'n', 'm'], [6000, 6000]),
@@ -351,12 +431,116 @@ void main() {
         _r('q2', 'lq2', ['m', 'o', 'z'], [6000, 6000]),
         _r('x1', 'lx1', ['a', 'w', 'z'], [15000, 15000]),
       ], groups: const {'w': 'g_m', 'm': 'g_m'});
-      final passing = buildRouteTree(through, [
+      clear(buildRouteTree(through, [
         path(through, ['p1_0', 'q1_0']),
         path(through, ['x1_0', 'x1_1']),
         path(through, ['p1_0', 'q2_0', 'q2_1']),
-      ], from: 'a', to: 'z', day: day);
-      expect(passing.intrusions, isEmpty);
+      ], from: 'a', to: 'z', day: day));
+    });
+
+    group('노드가 많은 그림', () {
+      // 역 둘마다 양쪽으로 달리는 계통 하나(칸 하나)인 망. 경로는 역 차례로 쓴다
+      const stations = ['a', 'k', 'l', 'm', 'n', 'p', 'q', 'z'];
+      final network = _net([
+        for (final x in stations)
+          for (final y in stations)
+            if (x != y) _r('$x$y', 'l$x$y', [x, y], [10000]),
+      ]);
+      RouteTree draw(List<String> trips, {Map<String, double> widths = const {}}) => buildRouteTree(
+          network,
+          [
+            for (final trip in trips)
+              path(network, [for (var i = 0; i + 1 < trip.length; i++) '${trip.substring(i, i + 2)}_0']),
+          ],
+          from: 'a',
+          to: 'z',
+          day: day,
+          nodeWidths: widths);
+
+      test('역 하나는 노드 하나이고, 막대는 닿는 노드에서 닿는 노드까지다', () {
+        // k에 둘째 후보가 m을 거쳐 닿는다: k는 m보다 아래 띠의 한 노드이고 kz 막대는 거기서 시작한다
+        final tree = draw(['akz', 'amkz', 'amz']);
+        _expectDrawn(tree);
+        final k = [for (final band in tree.bands) ...band].where((j) => j.node == 'k').single;
+        expect(k.uppers.length, 2);
+        final kz = tree.branches.firstWhere((b) => b.steps.first.routeId == 'kz');
+        final m = tree.bands.indexWhere((band) => band.any((j) => j.node == 'm'));
+        expect(kz.top, greaterThan(m));
+        expect(k.lowers, {kz.id});
+      });
+
+      test('후보마다 역 차례가 거꾸로면 거스르는 갈래를 위로 달리게 한다', () {
+        final tree = draw(['akmz', 'amkz', 'akz', 'amz']);
+        _expectDrawn(tree);
+        final up = tree.branches.where((b) => b.up).single;
+        expect((up.fromNode, up.toNode), ('m', 'k'));
+        expect(up.top, lessThan(up.bottom));
+      });
+
+      test('두 갈래가 저마다 같은 역에서 갈아타면 그 역은 노드 하나다', () {
+        final tree = draw(['alkmz', 'apkqz']);
+        _expectDrawn(tree);
+        final k = [for (final band in tree.bands) ...band].where((j) => j.node == 'k').single;
+        expect((k.uppers.length, k.lowers.length), (2, 2));
+        // 그 역에서 갈아타 섞은 길도 조합이다
+        expect(tree.combos, hasLength(4));
+        // 한 갈래만 갈아타는 역은 갈래 안 고리로 남는다
+        expect([for (final band in draw(['alkmz', 'apnqz']).bands) band.length], [1, 1]);
+      });
+
+      test('같은 역으로 돌아오는 갈래는 그 노드의 고리다', () {
+        final tree = draw(['akz', 'aklmkz', 'akmz']);
+        _expectDrawn(tree);
+        final loop = draw(['akz', 'aklkz']);
+        _expectDrawn(loop);
+        final round = loop.branches.where((b) => b.loop).single;
+        expect(round.steps.map((s) => s.routeId), ['kl', 'lk']);
+        final k = [for (final band in loop.bands) ...band].where((j) => j.node == 'k').single;
+        expect(k.lowers, contains(round.id));
+        expect(k.uppers, isNot(contains(round.id)));
+        expect(round.rowX.last - round.rowX.first, greaterThanOrEqualTo(figureLoopGap - 1e-9));
+      });
+
+      test('평면에 그릴 수 있으면 교차가 없고, 없으면 최소 하나만 남는다', () {
+        for (final trips in [
+          ['aknpz', 'amnqz', 'alpz', 'aknqz', 'akqz'],
+          ['akpz', 'amlz', 'amlpz', 'aklpz', 'alpz'],
+        ]) {
+          _expectDrawn(draw(trips));
+        }
+        // k·m·a와 p·q·z가 서로 모두 이어진 K3,3
+        final knotted = draw(['akpz', 'akqz', 'ampz', 'amqz', 'akz', 'amz', 'apz', 'aqz']);
+        _expectDrawn(knotted);
+        expect(knotted.crossings, isNotEmpty);
+      });
+
+      test('이름이 긴 노드에는 자리를 비운다', () {
+        // k와 m이 같은 띠에 나란하고, 이름 폭 2.4가 두 캡슐에 다 들어간다
+        const trips = ['akz', 'aklz', 'amz', 'amnz'];
+        double room(RouteTree tree) {
+          final [a, b] = tree.bands[1];
+          expect({a.node, b.node}, {'k', 'm'});
+          return b.hi - a.lo;
+        }
+
+        final narrow = draw(trips);
+        final wide = draw(trips, widths: const {'k': 2.4, 'm': 2.4});
+        _expectDrawn(wide);
+        expect(room(wide), greaterThan(room(narrow) + 0.3));
+        expect(wide.lanes, lessThanOrEqualTo(figureLaneGoal + 1e-9));
+      });
+
+      test('무작위 후보 묶음 400개', () {
+        final random = math.Random(20261222);
+        for (var n = 0; n < 400; n++) {
+          final trips = <String>{};
+          while (trips.length < 3 + n % 4) {
+            final middle = stations.sublist(1, stations.length - 1).toList()..shuffle(random);
+            trips.add('a${middle.take(1 + random.nextInt(4)).join()}z');
+          }
+          _expectDrawn(draw(trips.toList()), reason: '$trips');
+        }
+      });
     });
 
     test('서지 않는 접점은 노드가 아니고, 실제 후보가 이은 갈래끼리만 잇는다', () {
@@ -376,6 +560,24 @@ void main() {
       expect(m.stops, isFalse);
       // p2+q2 조합은 없다
       expect(tree.combos.length, 3);
+    });
+
+    test('노드에 모인 갈래라도 거기 서지 않는 계통으로는 갈아타지 못한다', () {
+      // q2는 m을 지나기만 한다(p2에서 그대로 이어 달림). p1·q1·p2는 m에 선다
+      final network = _net([
+        _r('p1', 'lp1', ['a', 'm'], [10000]),
+        _r('q1', 'lq1', ['m', 'z'], [10000]),
+        _r('p2', 'lp2', ['a', 'n', 'm'], [6000, 6000]),
+        _r('q2', 'lq2', ['k', 'm', 'o', 'z'], [6000, 6000, 6000]),
+      ], passOnly: {('q2', 'm')});
+      final tree = buildRouteTree(network, [
+        path(network, ['p1_0', 'q1_0']),
+        path(network, ['p2_0', 'p2_1', 'q2_1', 'q2_2']),
+      ], from: 'a', to: 'z', day: day);
+      final m = [for (final band in tree.bands) ...band].where((j) => j.group == 'm').single;
+      expect(m.stops, isTrue);
+      String routes(List<int> combo) => combo.map((id) => tree.branches[id].steps.first.routeId).join('+');
+      expect(tree.combos.map(routes).toSet(), {'p1+q1', 'p2+q2', 'p2+q1'});
     });
 
     test('짧은 병주는 한 레인에 묶고, 긴 병주는 따로 둔다', () {

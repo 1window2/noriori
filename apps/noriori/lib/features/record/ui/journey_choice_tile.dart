@@ -4,6 +4,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/journey_display.dart';
 import 'line_mark.dart';
@@ -46,13 +47,7 @@ class _ChainBuilder {
   late final bool second = choice.index > 0;
   late final bool cjk = Localizations.localeOf(context).languageCode == 'ja';
 
-  double _textWidth(String s, TextStyle style) {
-    if (s.isEmpty) return 0;
-    final painter = TextPainter(text: TextSpan(text: s, style: style), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
-    final w = painter.width;
-    painter.dispose();
-    return w;
-  }
+  double _textWidth(String s, TextStyle style) => s.isEmpty ? 0 : textWidth(context, s, style);
 
   TextStyle get _sepStyle => text.bodyMedium!.copyWith(color: tokens.textMuted);
 

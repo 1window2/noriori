@@ -189,6 +189,19 @@ String parenText(String inner, String? languageCode) => inner.isEmpty
 TextStyle? drawnStyle(BuildContext context, TextStyle? style) =>
     MediaQuery.boldTextOf(context) ? (style ?? const TextStyle()).merge(const TextStyle(fontWeight: FontWeight.bold)) : style;
 
+/// 화면과 같은 글꼴·배율로 [width] 안에 접었을 때의 줄 수
+int textLines(BuildContext context, String text, TextStyle? style, double width) {
+  final painter = TextPainter(
+    text: TextSpan(text: text, style: drawnStyle(context, style)),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+    locale: Localizations.maybeLocaleOf(context),
+  )..layout(maxWidth: width);
+  final lines = painter.computeLineMetrics().length;
+  painter.dispose();
+  return lines < 1 ? 1 : lines;
+}
+
 /// 화면과 같은 글꼴·배율로 잰 한 줄 글의 폭
 double textWidth(BuildContext context, String text, TextStyle? style) {
   final painter = TextPainter(

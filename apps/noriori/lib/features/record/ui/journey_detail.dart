@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import 'line_mark.dart';
 
@@ -87,7 +90,7 @@ class OtherRoutesChip extends StatelessWidget {
     final accent = Theme.of(context).colorScheme.primary;
     final size = MediaQuery.textScalerOf(context).scale(13);
     return Padding(
-      padding: const EdgeInsets.only(top: 2),
+      padding: const EdgeInsets.only(top: 4, bottom: 2),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
@@ -156,6 +159,8 @@ class JourneyStationRow extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final small = text.labelSmall?.copyWith(color: tokens.textMuted);
+    final width = MediaQuery.sizeOf(context).width;
+    var sideMax = width * .5;
     StemDot dot;
     Widget? side;
     String? note;
@@ -194,6 +199,11 @@ class JourneyStationRow extends StatelessWidget {
           dot = value ? StemDot.filled : StemDot.ring;
           // 이름표는 고정, 아래 작은 줄만 상태: 켜짐 + 직통 근거면 「직통 가능」, 꺼짐이면 「같은 열차로 직통」
           final String? state = via ? null : (value ? (call.through && seam == null ? t.boundaryThrough : null) : t.boundaryStayed);
+          final label = via ? t.boundaryStop : t.boundaryAlight;
+          final labelStyle = text.bodySmall?.copyWith(color: tokens.text);
+          // 이름표가 한 줄에 다 들어가면 절반을 조금 넘어도 준다(끝 글자만 다음 줄로 떨어지지 않게)
+          final need = math.max(textWidth(context, label, labelStyle), state == null ? 0.0 : textWidth(context, state, small)).ceilToDouble() + 68;
+          if (need <= width * .6) sideMax = math.max(sideMax, need);
           side = Row(
             mainAxisSize: MainAxisSize.min,
             spacing: 6,
@@ -203,8 +213,8 @@ class JourneyStationRow extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text(via ? t.boundaryStop : t.boundaryAlight, textAlign: TextAlign.end, style: text.bodySmall?.copyWith(color: tokens.text)),
-                    if (state != null) Text(state, textAlign: TextAlign.end, style: small),
+                    NoWidowText(label, textAlign: TextAlign.end, style: labelStyle),
+                    if (state != null) NoWidowText(state, textAlign: TextAlign.end, style: small),
                   ],
                 ),
               ),
@@ -262,7 +272,7 @@ class JourneyStationRow extends StatelessWidget {
                       ),
                     ),
                     ConstrainedBox(
-                      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * .5),
+                      constraints: BoxConstraints(maxWidth: sideMax),
                       child: side,
                     ),
                   ],

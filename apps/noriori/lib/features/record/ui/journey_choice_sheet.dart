@@ -71,6 +71,10 @@ final class RoutePick extends ChangeNotifier {
     return at < 0 ? 0 : at;
   }
 
+  /// 그림에서 밝힐 경로: 고른 후보, 또는 어느 후보와도 다른 저장된 경로([JourneyDisplay.storedIndex]).
+  int? figureIn(JourneyDisplay display) =>
+      currentIn(display) ?? (stored && !cleared && display.stored != null ? JourneyDisplay.storedIndex : null);
+
   void choose(String key, {bool reveal = false}) {
     chosen = key;
     stored = storedKey != null && key == storedKey;
@@ -134,6 +138,7 @@ class JourneyChoiceSheet extends ConsumerStatefulWidget {
     required this.pick,
     required this.onBranch,
     required this.viaFull,
+    required this.apply,
     this.stored,
   });
 
@@ -142,6 +147,9 @@ class JourneyChoiceSheet extends ConsumerStatefulWidget {
 
   final JourneyQuery query;
   final RoutePick pick;
+
+  /// 고른 계통과 저장된 경로를 표시에 반영한다(상세와 같은 이름·기호·색).
+  final JourneyDisplay Function(JourneyDisplay display) apply;
   final void Function(JourneyDisplay display, int branch) onBranch;
 
   /// 경유가 이미 가득(3곳)이라 「경유역 바꾸기」다.
@@ -155,6 +163,9 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
   final _lines = <int>{};
   final _tileKeys = <int, GlobalKey>{};
   late int _seen = widget.pick.reveal;
+
+  /// 고른 후보를 보이라는 요청이 남았다. 새로 붙은 조합 후보는 목록이 다시 온 뒤에야 자리가 생긴다.
+  bool _wantReveal = false;
   RouteNotice? _timed;
   Timer? _timer;
 
@@ -174,9 +185,7 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
     if (!mounted) return;
     if (pick.reveal != _seen) {
       _seen = pick.reveal;
-      final display = ref.read(journeyDisplayProvider(widget.query)).value;
-      final at = display == null ? null : pick.currentIn(display);
-      if (at != null) _revealSoon(at);
+      _wantReveal = true;
     }
     // 알림은 6초 뒤 저절로 사라진다
     if (!identical(pick.notice, _timed)) {
@@ -210,7 +219,8 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final display = ref.watch(journeyDisplayProvider(widget.query)).value;
+    final read = ref.watch(journeyDisplayProvider(widget.query)).value;
+    final display = read == null ? null : widget.apply(read);
     final t = context.t.journey;
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
@@ -221,13 +231,18 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
     }
     final pending = pick.pending;
     final current = pick.currentIn(display);
+    final shown = pick.figureIn(display);
+    if (_wantReveal && current != null && display.choices[current].journey.pathKey == pick.chosen) {
+      _wantReveal = false;
+      _revealSoon(current);
+    }
     final expanded = pick.expanded;
     final many = display.choices.length > 1 && display.tree.branches.isNotEmpty;
     // 펼침에서는 고르기만 하고 「완료」로 닫는다
     final stay = expanded && many;
     final figure = IgnorePointer(
       ignoring: pending,
-      child: RouteFigure(display: display, current: current, onBranch: (branch) => widget.onBranch(display, branch)),
+      child: RouteFigure(display: display, current: shown, onBranch: (branch) => widget.onBranch(display, branch)),
     );
     final tiles = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -310,7 +325,10 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
                     Expanded(
                       child: Text(t.figure, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.labelLarge?.copyWith(color: tokens.textMuted)),
                     ),
-                    Flexible(child: Text(t.figureCollapse, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.labelLarge?.copyWith(color: accent))),
+                    Expanded(
+                      child: Text(t.figureCollapse,
+                          maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: text.labelLarge?.copyWith(color: accent)),
+                    ),
                     Icon(Icons.expand_less, size: 20, color: accent),
                   ],
                 ),
@@ -332,7 +350,7 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
     final mini = FigureEntry(
       key: const ValueKey('choice-mini'),
       display: display,
-      current: current,
+      current: shown,
       label: t.figureExpand,
       onTap: () => pick.setExpanded(true),
     );

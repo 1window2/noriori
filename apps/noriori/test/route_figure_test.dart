@@ -1,0 +1,558 @@
+import 'dart:io';
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart' show FontLoader;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:noriori/app/session_providers.dart';
+import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/widgets/text_rules.dart';
+import 'package:noriori/features/record/controller/journey_controller.dart';
+import 'package:noriori/features/record/controller/journey_display.dart';
+import 'package:noriori/features/record/controller/journey_worker.dart' show computeChoices, journeyCalls;
+import 'package:noriori/features/record/controller/record_list_controller.dart' show nodeNamesOnProvider;
+import 'package:noriori/features/record/ui/line_mark.dart';
+import 'package:noriori/features/record/ui/route_figure.dart';
+import 'package:noriori/i18n/strings.g.dart';
+import 'package:noriori_core/noriori_core.dart';
+import 'package:noriori_store/noriori_store.dart';
+
+// 경로 그림의 흐린 노드: 한 경로를 골라 다른 갈래가 흐려지는 동안과 뒤에도 역 캡슐과 갈아탐 고리 안에 노선 색이 비치지 않는다
+// (사용자 지적 2026-12-22). 화면을 그려 캡슐 안 화소가 바탕색과 글자색 사이에만 있는지 본다.
+
+const _always = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
+
+/// a–b는 l1·l2, b–z는 l3·l4이고, l5·l6은 g에서 갈아타며 b를 거치지 않는다(고르면 b가 닿지 않는 노드로 흐려진다).
+const _routes = [
+  ('r1', 'l1', ['a', 'c', 'b'], [2000, 2000]),
+  ('r2', 'l2', ['a', 'd', 'b'], [2500, 2500]),
+  ('r3', 'l3', ['b', 'e', 'z'], [2000, 2000]),
+  ('r4', 'l4', ['b', 'f', 'z'], [3000, 3000]),
+  ('r5', 'l5', ['a', 'h', 'g'], [2500, 2500]),
+  ('r6', 'l6', ['g', 'i', 'z'], [2500, 2500]),
+];
+
+/// 바탕·글자와 헷갈리지 않는 짙은 노선 색.
+const _colors = {'l1': 0xE60012, 'l2': 0x00A0E9, 'l3': 0x00A650, 'l4': 0xF39800, 'l5': 0x9B26B6, 'l6': 0xE4007F};
+
+Network _network() {
+  final edges = <NetEdge>[];
+  final routeEdges = <NetRouteEdge>[];
+  final attrs = <NetAttr>[];
+  for (final (id, line, nodes, meters) in _routes) {
+    for (var k = 0; k + 1 < nodes.length; k++) {
+      edges.add(NetEdge(id: '${id}_$k', n: edges.length + 1, from: nodes[k], to: nodes[k + 1], meters: meters[k]));
+      routeEdges.add(NetRouteEdge(routeId: id, seq: k, edgeId: '${id}_$k'));
+      attrs.add(NetAttr(edgeId: '${id}_$k', lineId: line, operatorId: 'o', lineageId: 'g-$line', carryoverGroup: 'c', period: _always));
+    }
+  }
+  return Network(NetworkData(
+    routes: [
+      for (final (id, line, nodes, _) in _routes)
+        NetRoute(id: id, lineId: line, role: 'main', fromNode: nodes.first, toNode: nodes.last, closed: false),
+    ],
+    edges: edges,
+    routeEdges: routeEdges,
+    stops: [
+      for (final (id, _, nodes, _) in _routes)
+        for (final (seq, node) in nodes.indexed) NetStop(routeId: id, seq: seq, node: node, kmCum: null, isStop: true, period: _always),
+    ],
+    attrs: attrs,
+    lives: [for (final edge in edges) NetLife(edgeId: edge.id, suspended: false, period: _always)],
+    units: const [],
+    publicNodes: {for (final (_, _, nodes, _) in _routes) ...nodes},
+    nodeGroups: const {},
+  ));
+}
+
+Journey _pair(Journey like, int x, int y) => Journey(
+      [
+        for (final i in [x, y])
+          JourneyLeg(
+            lineId: _routes[i].$2,
+            routeId: _routes[i].$1,
+            from: _routes[i].$3.first,
+            to: _routes[i].$3.last,
+            meters: _routes[i].$4.fold(0, (a, b) => a + b),
+          ),
+      ],
+      day: like.day,
+      dated: like.dated,
+      edges: [
+        for (final i in [x, y]) [for (var k = 0; k + 1 < _routes[i].$3.length; k++) '${_routes[i].$1}_$k'],
+      ],
+    );
+
+/// 손으로 만든 선로망의 표시 자료. [via]면 b가 경유역이다.
+Future<JourneyDisplay> _display({List<String> via = const []}) async {
+  final network = _network();
+  final first = planJourney(network, 'a', 'z', today: '2026-12-22') as Journey;
+  final journeys = [_pair(first, 0, 2), _pair(first, 1, 2), _pair(first, 0, 3), if (via.isEmpty) _pair(first, 4, 5)];
+  final calls = [for (final j in journeys) await journeyCalls(network, (route, carry) async => const <SelectorLink>[], j)];
+  final container = ProviderContainer(overrides: [
+    networkProvider.overrideWithValue(network),
+    todayProvider.overrideWithValue('2026-12-22'),
+    nameBookProvider.overrideWithValue(const NameBook(lines: {}, routes: {}, operators: {})),
+    legLabelsProvider.overrideWith((ref, journey) async => [for (final leg in journey.legs) (line: 'Long line name ${leg.lineId}', from: leg.from, to: leg.to)]),
+    journeyChoicesProvider.overrideWith((ref, query) async => ChoicesAnswer(
+          JourneyChoices(first: journeys.first, others: [for (final j in journeys.skip(1)) JourneyChoice(j, ChoiceSlot.sibling)]),
+          calls,
+        )),
+    routeMarksProvider.overrideWith(
+        (ref) async => RouteMarks(lines: [for (final MapEntry(:key, :value) in _colors.entries) RouteMark(owner: key, color: value)])),
+    sameNamedProvider.overrideWith((ref) async => const <String, String>{}),
+    serviceNamesProvider.overrideWith((ref) async => const <String, String>{}),
+    nodeNamesOnProvider.overrideWithValue((nodes, {date}) async => {for (final n in nodes) n: 'Station $n'}),
+  ]);
+  addTearDown(container.dispose);
+  final provider = journeyDisplayProvider(JourneyQuery(from: 'a', to: 'z', via: via));
+  container.listen(provider, (_, _) {});
+  final display = await container.read(provider.future);
+  return display!;
+}
+
+final _paint = GlobalKey();
+
+/// 고른 후보를 밖에서 바꾸는 그림 하나. 바탕은 시트와 같은 색이다.
+Future<ValueNotifier<int?>> _pump(WidgetTester tester, JourneyDisplay display, Brightness brightness, {double width = 352}) async {
+  LocaleSettings.setLocaleSync(AppLocale.ko);
+  tester.view.physicalSize = Size(width, 4000);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final current = ValueNotifier<int?>(null);
+  addTearDown(current.dispose);
+  await tester.pumpWidget(TranslationProvider(
+    child: MaterialApp(
+      theme: appTheme(brightness),
+      home: Builder(
+        builder: (context) => Material(
+          color: Theme.of(context).bottomSheetTheme.backgroundColor,
+          child: SingleChildScrollView(
+            child: RepaintBoundary(
+              key: _paint,
+              child: ColoredBox(
+                color: Theme.of(context).bottomSheetTheme.backgroundColor!,
+                child: ValueListenableBuilder(
+                  valueListenable: current,
+                  builder: (context, value, _) => RouteFigure(display: display, current: value, onBranch: (_) {}),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  ));
+  await tester.pumpAndSettle();
+  return current;
+}
+
+const _ratio = 2.0;
+
+/// 그림을 화소로 읽는다.
+Future<({ByteData bytes, int width, int height})> _pixels(WidgetTester tester) async => (await tester.runAsync(() async {
+      final boundary = _paint.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final image = await boundary.toImage(pixelRatio: _ratio);
+      final bytes = (await image.toByteData(format: ui.ImageByteFormat.rawStraightRgba))!;
+      final out = (bytes: bytes, width: image.width, height: image.height);
+      image.dispose();
+      return out;
+    }))!;
+
+/// 색 [c]가 [a]–[b] 사이(두 색을 섞은 것)에서 벗어난 정도(0~255 눈금).
+double _off(List<double> c, List<double> a, List<double> b) {
+  var dot = 0.0;
+  var len = 0.0;
+  for (var i = 0; i < 3; i++) {
+    dot += (c[i] - a[i]) * (b[i] - a[i]);
+    len += (b[i] - a[i]) * (b[i] - a[i]);
+  }
+  final t = len == 0 ? 0.0 : (dot / len).clamp(0.0, 1.0);
+  var sum = 0.0;
+  for (var i = 0; i < 3; i++) {
+    final d = c[i] - (a[i] + (b[i] - a[i]) * t);
+    sum += d * d;
+  }
+  return math.sqrt(sum);
+}
+
+List<double> _rgb(Color c) => [c.r * 255, c.g * 255, c.b * 255];
+
+/// 역 캡슐과 갈래 안 갈아탐 고리마다, 안쪽 화소가 바탕색–글자색 사이에서 가장 많이 벗어난 정도. 노선 색이 비치면 커진다.
+Future<Map<String, double>> _bleed(WidgetTester tester) async {
+  final tokens = tester.element(find.byType(RouteFigure)).tokens;
+  final paper = _rgb(tokens.paper);
+  final ink = _rgb(tokens.text);
+  final (:bytes, :width, :height) = await _pixels(tester);
+  final origin = tester.getTopLeft(find.byKey(_paint));
+  final shapes = <String, Rect>{};
+  for (final node in find.byType(AnimatedContainer).evaluate()) {
+    final box = node.widget as AnimatedContainer;
+    final outer = tester.getRect(find.byElementPredicate((e) => e == node)).shift(-origin);
+    final margin = (box.margin! as EdgeInsets);
+    var name = '';
+    node.visitAncestorElements((e) {
+      if (e.widget.key case ValueKey<String>(:final value) when value.startsWith('figure-node-')) name = value;
+      return name.isEmpty;
+    });
+    shapes[name] = margin.deflateRect(outer);
+  }
+  // 갈래 안 갈아탐 고리는 막대와 함께 그린다. 자리는 그림과 같은 배치 값에서 얻는다
+  final figure = tester.widget<RouteFigure>(find.byType(RouteFigure));
+  final box = tester.getRect(find.byType(RouteFigure)).shift(-origin);
+  final geo = FigureGeometry.build(tester.element(find.byType(RouteFigure)), figure.display, figure.current, box.width);
+  for (final MapEntry(:key, value: bar) in geo.bars.entries) {
+    for (final (i, y) in bar.cuts.indexed) {
+      shapes['ring-$key-$i'] = Rect.fromCircle(center: box.topLeft + Offset(bar.cutX, y), radius: 4.5);
+    }
+  }
+  final out = <String, double>{};
+  for (final MapEntry(key: name, value: rect) in shapes.entries) {
+    final r = rect.height / 2;
+    var worst = 0.0;
+    for (var y = (rect.top * _ratio).ceil(); y < rect.bottom * _ratio && y < height; y++) {
+      for (var x = (rect.left * _ratio).ceil(); x < rect.right * _ratio && x < width; x++) {
+        final p = Offset((x + 0.5) / _ratio, (y + 0.5) / _ratio);
+        // 가장자리 1px은 밖과 섞이므로 뺀다
+        final c = Offset(p.dx.clamp(rect.left + r, math.max(rect.left + r, rect.right - r)), rect.center.dy);
+        if ((p - c).distance > r - 1) continue;
+        final at = (y * width + x) * 4;
+        worst = math.max(worst, _off([for (var k = 0; k < 3; k++) bytes.getUint8(at + k).toDouble()], paper, ink));
+      }
+    }
+    out[name] = worst;
+  }
+  return out;
+}
+
+/// 색 계산의 반올림만 허용한다. 0.26으로 흐린 노선 색이 0.35 투명한 캡슐 밑으로 비치면 14~18이다.
+const _tolerance = 6.0;
+
+Future<void> _expectSolid(WidgetTester tester, JourneyDisplay display, Brightness brightness, {double width = 352}) async {
+  final current = await _pump(tester, display, brightness, width: width);
+  Future<void> look(String when) async {
+    final bleed = await _bleed(tester);
+    expect(bleed, isNotEmpty);
+    expect({for (final MapEntry(:key, :value) in bleed.entries) if (value > _tolerance) key: value}, isEmpty,
+        reason: '$brightness $when: 노드 안에 노선 색이 비침');
+  }
+
+  await look('고르지 않음');
+  // 후보마다: 앞 후보에서 바뀌는 220 ms 동안과 다 바뀐 뒤
+  for (final to in [for (var i = 0; i < display.choices.length; i++) i, null]) {
+    final from = current.value;
+    current.value = to;
+    await tester.pump();
+    for (final ms in [40, 70, 60]) {
+      await tester.pump(Duration(milliseconds: ms));
+      await look('$from → $to 바뀌는 중');
+    }
+    await tester.pumpAndSettle();
+    await look('$from → $to');
+  }
+}
+
+/// 앱의 글꼴을 올린다. 시험 글꼴은 글자마다 정사각형이라 폭을 재는 시험에 뜻이 없다.
+Future<void> _realFont(WidgetTester tester) => tester.runAsync(() async {
+      final fonts = FontLoader('Pretendard');
+      for (final weight in const ['Regular', 'Medium', 'Bold']) {
+        fonts.addFont(File('assets/fonts/Pretendard-$weight.otf').readAsBytes().then((bytes) => ByteData.view(bytes.buffer)));
+      }
+      await fonts.load();
+    });
+
+/// 실제 판의 표시 자료.
+Future<List<JourneyDisplay>> _packDisplays(List<(String, String)> trips, {String language = 'ko'}) async {
+  final db = UserDb(openDirect(File(':memory:'),
+      pack: PackDatabases(master: File('assets/pack/master.sqlite').absolute.path, names: File('assets/pack/names.sqlite').absolute.path)));
+  addTearDown(db.close);
+  final network = Network(await NetworkReader(db).read());
+  final reader = PackReader(db, languages: [language, 'ja']);
+  final serviceNames = await reader.serviceNames([for (final s in network.data.services) s.id]);
+  final container = ProviderContainer(overrides: [
+    networkProvider.overrideWithValue(network),
+    todayProvider.overrideWithValue('2026-12-22'),
+    nameBookProvider.overrideWithValue(await reader.nameBook()),
+    packReaderProvider.overrideWithValue(reader),
+    journeyChoicesProvider.overrideWith(
+        (ref, query) => computeChoices(network, (route, carry) => reader.routeLinks(route, carryover: carry), query, today: '2026-12-22')),
+    sameNamedProvider.overrideWith((ref) async => const <String, String>{}),
+    serviceNamesProvider.overrideWith((ref) async => serviceNames),
+  ]);
+  addTearDown(container.dispose);
+  final out = <JourneyDisplay>[];
+  for (final (from, to) in trips) {
+    final provider = journeyDisplayProvider(JourneyQuery(from: from, to: to, date: '2026-12-22'));
+    container.listen(provider, (_, _) {});
+    final display = await container.read(provider.future);
+    out.add(display!);
+  }
+  return out;
+}
+
+void main() {
+  for (final brightness in Brightness.values) {
+    testWidgets('흐려지는 동안과 뒤에도 역 캡슐·갈아탐 고리 안에 노선 색이 비치지 않는다 (${brightness.name})', (tester) async {
+      final display = (await tester.runAsync(_display))!;
+      // 닿지 않는 노드와 갈래 안 고리가 있는 그림이다
+      final b = display.tree.bands.expand((band) => band).where((j) => j.node == 'b').single;
+      expect({...b.uppers, ...b.lowers}.intersection(display.tree.paths[3].toSet()), isEmpty);
+      expect([for (final branch in display.tree.branches) display.runsOf(branch.id).length], contains(2));
+      await _expectSolid(tester, display, brightness);
+    });
+
+    testWidgets('경유역 캡슐(${brightness.name})', (tester) async {
+      final display = (await tester.runAsync(() => _display(via: const ['b'])))!;
+      expect(display.tree.bands.expand((band) => band).where((j) => j.via), isNotEmpty);
+      await _expectSolid(tester, display, brightness);
+    });
+  }
+
+  testWidgets('흐린 노드는 테두리·글자만 흐리고 바탕은 불투명한 시트 바탕색이다', (tester) async {
+    final display = (await tester.runAsync(_display))!;
+    final current = await _pump(tester, display, Brightness.light);
+    current.value = 3;
+    await tester.pumpAndSettle();
+    final context = tester.element(find.byType(RouteFigure));
+    final tokens = context.tokens;
+    expect(Theme.of(context).bottomSheetTheme.backgroundColor, tokens.paper);
+    Color ink(String node) {
+      final key = find.byKey(ValueKey('figure-node-${[
+        for (final (i, band) in display.tree.bands.indexed)
+          for (final junction in band)
+            if (junction.node == node) '$i-${junction.group}',
+      ].single}'));
+      expect(find.ancestor(of: key, matching: find.byType(AnimatedOpacity)), findsNothing);
+      expect(find.descendant(of: key, matching: find.byType(AnimatedOpacity)), findsNothing);
+      final box = tester.widget<AnimatedContainer>(find.descendant(of: key, matching: find.byType(AnimatedContainer)));
+      final decoration = box.decoration! as BoxDecoration;
+      expect(decoration.color, tokens.paper);
+      expect(decoration.color!.a, 1);
+      return (decoration.border! as Border).top.color;
+    }
+
+    expect(ink('a'), tokens.text);
+    expect(ink('b'), Color.lerp(tokens.paper, tokens.text, figureNodeDim));
+    expect(ink('b').a, 1);
+  });
+
+  testWidgets('진한 이름표와 겹치는 흐린 이름표는 감추고, 고르지 않으면 모두 보인다', (tester) async {
+    final display = (await tester.runAsync(_display))!;
+    final current = await _pump(tester, display, Brightness.light);
+    int hidden() => tester.widgetList<AnimatedOpacity>(find.byType(AnimatedOpacity)).where((w) => w.opacity == 0).length;
+    expect(hidden(), 0);
+    current.value = 0;
+    await tester.pumpAndSettle();
+    expect(hidden(), greaterThan(0));
+    // 남은 흐린 글자는 진한 글자와 겹치지 않는다
+    List<Rect> texts(bool lit) => [
+          for (final b in display.tree.branches)
+            if (display.tree.paths[0].contains(b.id) == lit)
+              for (final e in find.descendant(of: find.byKey(ValueKey('figure-label-${b.id}')), matching: find.byType(Text)).evaluate())
+                if (!find
+                    .ancestor(of: find.byElementPredicate((x) => x == e), matching: find.byType(AnimatedOpacity))
+                    .evaluate()
+                    .any((o) => (o.widget as AnimatedOpacity).opacity == 0))
+                  tester.getRect(find.byElementPredicate((x) => x == e)),
+        ];
+    final bold = texts(true);
+    expect(bold, isNotEmpty);
+    for (final rect in texts(false)) {
+      expect(bold.where((b) => b.overlaps(rect)), isEmpty, reason: '$rect');
+    }
+    current.value = null;
+    await tester.pumpAndSettle();
+    expect(hidden(), 0);
+  });
+
+  final skip = File('assets/pack/master.sqlite').existsSync() ? null : '팩이 없다';
+  testWidgets('실제 판의 갈래 많은 그림에서도 노드 안에 노선 색이 비치지 않는다', skip: skip != null, (tester) async {
+    final displays = (await tester.runAsync(() => _packDisplays(const [('n_yokohama', 'n_omiya'), ('n_shinjuku', 'n_tokyo')])))!;
+    for (final display in displays) {
+      expect(display.tree.branches.length, greaterThan(3));
+      await _expectSolid(tester, display, Brightness.light);
+    }
+  });
+
+  // 되돌아가는 갈래(大宮→千葉), 고리(赤羽→船橋), 교차(赤羽→水戸·大宮→名古屋), 갈래 많은 도심
+  const trips = [
+    ('n_yokohama', 'n_omiya'),
+    ('n_shinjuku', 'n_tokyo'),
+    ('n_ueno', 'n_chiba'),
+    ('n_omiya', 'n_nagoya'),
+    ('n_omiya', 'n_chiba'),
+    ('n_akabane', 'n_funabashi'),
+    ('n_akabane', 'n_mito'),
+    ('n_funabashi', 'n_urawa'),
+  ];
+  for (final locale in AppLocale.values) {
+    testWidgets('그림의 자리: 막대는 남의 노드를 지나지 않고, 고른 이름은 다 보이며 두 줄 안이다 (${locale.languageCode})', skip: skip != null, (tester) async {
+      LocaleSettings.setLocaleSync(locale);
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+      // 폭은 실제 글꼴로 재야 뜻이 있다(시험 글꼴은 글자마다 정사각형)
+      await _realFont(tester);
+      final displays = (await tester.runAsync(() => _packDisplays(trips, language: locale.languageCode)))!;
+      for (final (width, scale) in const [(366.0, 1.0), (292.0, 1.0), (292.0, 1.3), (292.0, 2.0)]) {
+        late BuildContext context;
+        await tester.pumpWidget(MaterialApp(
+          theme: appTheme(Brightness.light),
+          home: MediaQuery(
+            data: MediaQueryData(size: Size(width, 800), textScaler: TextScaler.linear(scale)),
+            child: Builder(builder: (c) {
+              context = c;
+              return const SizedBox();
+            }),
+          ),
+        ));
+        for (final (i, display) in displays.indexed) {
+          final tree = display.tree;
+          final height = FigureGeometry.build(context, display, null, width).height;
+          for (final current in [null, for (var c = 0; c < display.choices.length; c++) c]) {
+            final why = '${trips[i]} ${current ?? '-'} $width×$scale';
+            final geo = FigureGeometry.build(context, display, current, width);
+            expect(geo.height, height, reason: '$why: 고를 때 그림 높이가 흔들리지 않는다');
+            List<Offset> dots(int branch) => [
+                  for (final metric in geo.bars[branch]!.path.computeMetrics())
+                    for (var x = 0.0; x < metric.length; x += 3) metric.getTangentForOffset(x)!.position,
+                ];
+            // 한 역은 캡슐 하나이고, 닿지 않는 막대가 뒤로 지나지 않는다
+            final stations = [for (final band in tree.bands) for (final j in band) if (!j.via) j.group];
+            expect(stations.toSet().length, stations.length, reason: why);
+            for (final MapEntry(key: (b, j), value: rect) in geo.nodes.entries) {
+              final junction = tree.bands[b][j];
+              final style = Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: junction.end ? FontWeight.w700 : FontWeight.w600);
+              if (junction.stops) {
+                expect(textWidth(context, display.nameOf(junction.node), style), lessThanOrEqualTo(rect.width - 20), reason: '$why 역 이름이 잘림');
+              }
+              final capsule = Rect.fromCenter(center: rect.center, width: rect.width, height: geo.capsule).inflate(figureBarDim / 2);
+              for (final branch in tree.branches) {
+                if (junction.uppers.contains(branch.id) || junction.lowers.contains(branch.id)) continue;
+                expect(dots(branch.id).where(capsule.contains), isEmpty, reason: '$why ${display.nameOf(junction.node)} 뒤로 ${branch.id}');
+              }
+            }
+            // 고른 경로의 이름표
+            final lit = display.pathOf(current) ?? const <int>[];
+            final labels = [for (final id in lit) for (final label in geo.labels[id]!) (id: id, label: label)];
+            for (final (:id, :label) in labels) {
+              final name = label.run?.name ?? label.stop!;
+              expect(label.rect.left, greaterThanOrEqualTo(-.5), reason: '$why $name');
+              expect(label.rect.right, lessThanOrEqualTo(geo.width + .5), reason: '$why $name');
+              for (final other in labels) {
+                if (other.id != id) expect(label.rect.deflate(.5).overlaps(other.label.rect), isFalse, reason: '$why $name');
+              }
+              for (final other in lit) {
+                if (other != id) expect(dots(other).where(label.rect.contains), isEmpty, reason: '$why $name');
+              }
+              if (label.run case final run?) {
+                final mark = LineMark.widthOf(context, code: run.code, shape: run.shape, size: 16) + 5;
+                final lines = textLines(context, noWidow(name), figureNameStyle(context), label.rect.width - mark);
+                expect(lines, lessThanOrEqualTo(2), reason: '$why $name');
+                expect(label.rect.height, greaterThanOrEqualTo((20 * lines + 18) * scale - .5), reason: '$why $name: 줄이 잘리지 않는다');
+              }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  testWidgets('구간 이름과 기호는 같은 것이다: 법적 노선 이름에는 노선 것만, 계통 이름에는 계통 것만. 고른 계통은 그림·타일 색에도 든다', skip: skip != null, (tester) async {
+    final displays = (await tester.runAsync(() => _packDisplays([...trips, ('n_tokyo', 'n_ueno')])))!;
+    void expectSame(JourneyDisplay display) {
+      for (final choice in display.choices) {
+        for (final segment in choice.segments) {
+          final mark = segment.mark;
+          final day = choice.journey.day;
+          if (mark.serviceId case final service?) {
+            expect(segment.name, display.serviceNames[service]);
+            continue;
+          }
+          final edges = choice.journey.edges[segment.first];
+          expect(mark.code, mark.legalCode, reason: segment.name);
+          expect(mark.color, mark.legalColor, reason: segment.name);
+          expect(display.network.edges[edges.first], isNotNull);
+          expect(day, isNotNull);
+        }
+      }
+    }
+
+    for (final display in displays) {
+      expectSame(display);
+    }
+    // 東京→上野에서 京浜東北線을 고르면 갈래·타일의 색이 그 계통 색이다
+    final display = displays.last;
+    final choice = display.choices.firstWhere((c) => c.journey.legs.every((leg) => leg.lineId == 'l_tohoku_main_line'));
+    final picked = legMarks(display.network, choice.journey, choice.calls,
+        alighted: [for (final _ in choice.calls) false],
+        picks: [for (final _ in choice.journey.legs) 's_keihin_tohoku'],
+        marks: display.routeMarks,
+        sameNamed: display.sameNamed);
+    expect(picked.map((m) => m.serviceId), everyElement('s_keihin_tohoku'));
+    final applied = display.applied({choice.journey.pathKey: picked});
+    expectSame(applied);
+    final color = picked.first.color;
+    expect(color, isNot(choice.marks.first.color));
+    final after = applied.choices[choice.index];
+    expect(after.segments.map((s) => s.mark.color), everyElement(color));
+    for (final id in applied.tree.paths[choice.index]) {
+      final runs = applied.runsOf(id, current: choice.index);
+      expect(runs.map((run) => run.color), everyElement(color));
+      expect(runs.map((run) => run.name), everyElement(display.serviceNames['s_keihin_tohoku']));
+    }
+  });
+
+  testWidgets('화면보다 넓은 그림은 고른 경로의 막대와 이름이 보이게 옆으로 옮긴다', skip: skip != null, (tester) async {
+    await _realFont(tester);
+    final displays = (await tester.runAsync(() => _packDisplays(const [('n_omiya', 'n_nagoya'), ('n_omiya', 'n_chiba')])))!;
+    tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    for (final (display, width) in [(displays.first, 292.0), (displays.last, 292.0), (displays.first, 160.0)]) {
+      final current = await _pump(tester, display, Brightness.light, width: width);
+      final sideways = find.descendant(of: find.byKey(const ValueKey('figure-h')), matching: find.byType(Scrollable));
+      expect(sideways, findsOneWidget);
+    expect(sideways, findsOneWidget);
+      double offset() => tester.state<ScrollableState>(sideways).position.pixels;
+      var moved = 0, whole = 0;
+      for (final c in [for (var i = 0; i < display.choices.length; i++) i, 0]) {
+        final before = offset();
+        current.value = c;
+        await tester.pumpAndSettle();
+        if (offset() != before) moved++;
+        final geo = FigureGeometry.build(tester.element(find.byType(RouteFigure)), display, c, width);
+        final spans = [
+          for (final id in display.pathOf(c)!)
+            [geo.bars[id]!.path.getBounds(), for (final label in geo.labels[id]!) label.rect].reduce((a, b) => a.expandToInclude(b)),
+        ];
+        final all = spans.reduce((a, b) => a.expandToInclude(b));
+        final fits = all.width + 16 <= width;
+        if (fits) whole++;
+        final seen = fits ? all : spans.first;
+        expect(seen.left, greaterThanOrEqualTo(offset() - 0.5), reason: '후보 $c');
+        if (seen.width <= width) expect(seen.right, lessThanOrEqualTo(offset() + width + 0.5), reason: '후보 $c');
+      }
+      expect(moved, greaterThan(0));
+      if (width > 200) expect(whole, greaterThan(0));
+      // 손으로 넘긴 자리는 고른 경로가 그대로면 건드리지 않는다
+      final now = offset();
+      await tester.drag(find.byKey(const ValueKey('figure-h')), Offset(now > 20 ? 40 : -40, 0), warnIfMissed: false);
+      await tester.pumpAndSettle();
+      final dragged = offset();
+      expect(dragged, isNot(now));
+      await tester.pumpWidget(tester.widget(find.byType(TranslationProvider)));
+      await tester.pumpAndSettle();
+      expect(offset(), dragged);
+    }
+  });
+
+  test('노선 이름: 짧은 이름을 쓰고, 같은 이름의 다른 노선이 한 화면에 함께 있을 때만 계통을 덧붙인다', () {
+    final alone = LineNaming(const [(lineId: 'l1', name: '도호쿠 본선'), (lineId: 'l1', name: '도호쿠 본선'), (lineId: 'l2', name: '조반선')]);
+    expect(alone.of('도호쿠 본선', '도쿄~아오모리'), '도호쿠 본선');
+    final twins = LineNaming(const [(lineId: 'l1', name: '미나토선'), (lineId: 'l2', name: '미나토선')]);
+    expect(twins.of('미나토선', '항구~시내'), '미나토선(항구~시내)');
+    expect(twins.of('미나토선', null), '미나토선');
+  });
+}

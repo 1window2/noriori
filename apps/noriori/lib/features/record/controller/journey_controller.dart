@@ -8,10 +8,11 @@ import 'record_list_controller.dart' show journeyMembersProvider;
 
 export 'journey_worker.dart' show ChoicesAnswer, JourneyQuery, LinksOf;
 
-/// 고른 두 역의 첫 후보(경유 없음). 날짜가 바뀌면 다시 찾는다. 길이 없으면 까닭([JourneyMiss])이다.
-/// 경유가 있으면 첫 후보도 작업 isolate([journeyChoicesProvider])에서 온다.
+/// 고른 두 역의 기본 후보(경유 없음). 날짜가 바뀌면 다시 찾는다. 길이 없으면 까닭([JourneyMiss])이다.
+/// 작업 isolate의 목록 1번과 같은 판정이라(新幹線 줄기를 1번으로 올리는 것까지) 화면을 연 첫 경로·목록 1번·저장되는 경로가 같다.
+/// 경유가 있으면 기본 후보도 작업 isolate([journeyChoicesProvider])에서 온다.
 final journeyProvider = Provider.autoDispose
-    .family<JourneyResult, ({String from, String to, String? date})>((ref, pick) => planJourney(
+    .family<JourneyDefault, ({String from, String to, String? date})>((ref, pick) => planJourneyDefault(
           ref.watch(networkProvider),
           pick.from,
           pick.to,

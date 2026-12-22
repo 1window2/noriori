@@ -114,6 +114,44 @@ void main() {
       expect(passed, greaterThan(0));
     });
 
+    test('진한 막대는 고른 경로와 정확히 같다: 한 역은 한 노드, 막대는 그 노드에서 시작해 끝나고, 남의 노드를 지나지 않는다', () {
+      // 되돌아가는 갈래(大宮→千葉), 고리(赤羽→船橋), 피할 수 없는 교차(上野→千葉·赤羽→水戸·大宮→名古屋)
+      const trips = {
+        ('n_yokohama', 'n_omiya'): 0,
+        ('n_shinjuku', 'n_tokyo'): 0,
+        ('n_ueno', 'n_chiba'): 1,
+        ('n_omiya', 'n_chiba'): 0,
+        ('n_akabane', 'n_funabashi'): 0,
+        ('n_tokyo', 'n_hakata'): 0,
+        ('n_akabane', 'n_mito'): 1,
+        ('n_omiya', 'n_nagoya'): 1,
+      };
+      var loops = 0;
+      for (final MapEntry(key: (from, to), value: crossed) in trips.entries) {
+        final found = find(from, to);
+        final journeys = [for (final choice in found.all) choice.journey];
+        final tree = buildRouteTree(network, journeys, from: from, to: to, day: (found.first as Journey).day);
+        final nodes = [for (final band in tree.bands) ...band];
+        expect(nodes.map((j) => j.group).toSet().length, nodes.length, reason: '$from→$to 같은 역이 두 노드');
+        expect(tree.intrusions, isEmpty, reason: '$from→$to');
+        expect(tree.crossings.length, crossed, reason: '$from→$to');
+        RouteJunction at(int band, int id) => tree.bands[band].singleWhere((j) => j.uppers.contains(id) || j.lowers.contains(id));
+        for (final (c, path) in tree.paths.indexed) {
+          final branches = [for (final id in path) tree.branches[id]];
+          loops += branches.where((b) => b.loop).length;
+          // 막대들의 칸을 이으면 고른 경로의 칸 열이다(모자라지도 남지도 않음)
+          expect([for (final b in branches) for (final step in b.steps) step.edge], [for (final step in journeySteps(journeys[c])) step.edge], reason: '$from→$to 후보 ${c + 1}');
+          var here = tree.bands.first.single;
+          for (final b in branches) {
+            expect(at(b.up ? b.bottom : b.top, b.id), same(here), reason: '$from→$to 막대가 이어지는 노드에서 시작하지 않음');
+            here = at(b.up ? b.top : b.bottom, b.id);
+          }
+          expect(here, same(tree.bands.last.single));
+        }
+      }
+      expect(loops, greaterThan(0));
+    });
+
     test('이어지지 않는 칸 열은 실패한다', () {
       final found = find('n_yokohama', 'n_omiya');
       final first = found.first as Journey;

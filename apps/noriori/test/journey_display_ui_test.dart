@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/record/controller/journey_controller.dart';
 import 'package:noriori/features/record/controller/journey_display.dart';
 import 'package:noriori/features/record/controller/journey_worker.dart' show ComboAnswer, journeyCalls;
@@ -14,6 +16,7 @@ import 'package:noriori/features/record/controller/record_list_controller.dart' 
 import 'package:noriori/features/record/ui/journey_choice_tile.dart';
 import 'package:noriori/features/record/ui/journey_detail.dart';
 import 'package:noriori/features/record/ui/journey_screen.dart';
+import 'package:noriori/features/record/ui/route_figure.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
@@ -121,6 +124,9 @@ Future<void> _pump(
   double height = 2400,
   double scale = 1.0,
   bool single = false,
+  bool settle = true,
+  Future<Map<String, String>> Function(Iterable<String> nodes)? namesOf,
+  Future<ChoicesAnswer?>? choices,
   JourneyEditSeed? edit,
   List<Override> overrides = const [],
 }) async {
@@ -143,7 +149,7 @@ Future<void> _pump(
       boundaryLinksProvider.overrideWith((ref, key) async => (const <SelectorLink>[], const <SelectorLink>[])),
       journeyWorkerProvider.overrideWith((ref) async => null),
       journeyLinksProvider.overrideWithValue((route, carry) async => const <SelectorLink>[]),
-      journeyChoicesProvider.overrideWith((ref, query) async => ChoicesAnswer(
+      journeyChoicesProvider.overrideWith((ref, query) async => choices != null ? await choices : ChoicesAnswer(
             JourneyChoices(first: setup.first, others: [
               if (!single) ...[JourneyChoice(setup.second, ChoiceSlot.alt), JourneyChoice(setup.third, ChoiceSlot.sibling)],
             ]),
@@ -152,7 +158,8 @@ Future<void> _pump(
       routeMarksProvider.overrideWith((ref) async => RouteMarks.empty),
       sameNamedProvider.overrideWith((ref) async => const <String, String>{}),
       serviceNamesProvider.overrideWith((ref) async => const <String, String>{}),
-      nodeNamesOnProvider.overrideWithValue((nodes, {date}) async => {for (final n in nodes) n: _names[n] ?? n}),
+      nodeNamesOnProvider.overrideWithValue(
+          (nodes, {date}) async => namesOf != null ? await namesOf(nodes) : {for (final n in nodes) n: _names[n] ?? n}),
       ...overrides,
     ],
     child: TranslationProvider(
@@ -171,7 +178,13 @@ Future<void> _pump(
       ),
     ),
   ));
-  await tester.pumpAndSettle();
+  if (settle) {
+    await tester.pumpAndSettle();
+  } else {
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+  }
 }
 
 /// 노선 [line]을 지나는 갈래.
@@ -293,6 +306,87 @@ void main() {
     expect(_saveButton(tester).onPressed, isNotNull);
   });
 
+  testWidgets('조합을 더해 목록을 다시 읽는 동안 1번이 고른 것처럼 보이지 않고, 목록이 오면 새 후보가 화면에 보인다', (tester) async {
+    final setup = await _setup();
+    final combo = _pair(setup.first, 1, 3);
+    final comboCalls = await _calls(setup.network, combo);
+    final gate = Completer<void>();
+    var added = false;
+    // 낮은 화면: 펼친 그림 아래 목록 끝의 새 후보는 끌어 올려야 보인다
+    await _pump(tester, setup, height: 640, overrides: [
+      comboVerifierProvider.overrideWithValue((query, steps, first) async => ComboAnswer(ComboCheck.ok(combo), comboCalls)),
+    ], namesOf: (nodes) async {
+      // 조합을 더한 뒤의 다시 읽기만 붙잡아 둔다
+      if (added) await gate.future;
+      return {for (final n in nodes) n: _names[n] ?? n};
+    });
+    await _openExpanded(tester);
+    await tester.ensureVisible(find.byKey(const ValueKey('choice-tile-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('choice-tile-1')));
+    await tester.pumpAndSettle();
+    final l4 = _branchOf(setup.network, [setup.first, setup.second, setup.third], 'l4');
+    await tester.ensureVisible(find.byKey(ValueKey('figure-hit-$l4')));
+    await tester.pumpAndSettle();
+    added = true;
+    await tester.tap(find.byKey(ValueKey('figure-hit-$l4')));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(_selected(tester, 0), isFalse, reason: '1번이 잠깐 골라지면 안 된다');
+      expect(_selected(tester, 1), isTrue);
+    }
+    expect(find.byKey(const ValueKey('choice-pending')), findsOneWidget, reason: '목록이 올 때까지 완료·저장이 막힌다');
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('choice-pending')), findsNothing);
+    expect(_selected(tester, 3), isTrue);
+    final tile = tester.getRect(find.byKey(const ValueKey('choice-tile-3')));
+    expect(tile.top, greaterThanOrEqualTo(0));
+    expect(tile.top, lessThan(640 - 40), reason: '새 후보가 화면 안에 있다');
+  });
+
+  testWidgets('화면을 연 첫 경로가 목록 1번이다: 목록이 오기 전에도 승격된 新幹線을 보이고 우회 안내는 첫 후보 기준이다', (tester) async {
+    NetEdge edge(String id, int n, int meters) => NetEdge(id: id, n: n, from: 'a', to: 'z', meters: meters);
+    final network = Network(NetworkData(
+      routes: [
+        for (final (r, l) in const [('r1', 'l1'), ('r2', 'l2')]) NetRoute(id: r, lineId: l, role: 'main', fromNode: 'a', toNode: 'z', closed: false),
+      ],
+      edges: [edge('r1_0', 1, 300000), edge('r2_0', 2, 310000)],
+      routeEdges: const [NetRouteEdge(routeId: 'r1', seq: 0, edgeId: 'r1_0'), NetRouteEdge(routeId: 'r2', seq: 0, edgeId: 'r2_0')],
+      stops: [
+        for (final r in const ['r1', 'r2'])
+          for (final (seq, node) in const ['a', 'z'].indexed) NetStop(routeId: r, seq: seq, node: node, kmCum: null, isStop: true, period: _ongoing),
+      ],
+      attrs: [
+        for (final (r, l) in const [('r1', 'l1'), ('r2', 'l2')])
+          NetAttr(edgeId: '${r}_0', lineId: l, operatorId: 'o', lineageId: 'g$l', carryoverGroup: 'c', period: _ongoing),
+      ],
+      lives: [for (final r in const ['r1', 'r2']) NetLife(edgeId: '${r}_0', suspended: false, period: _ongoing)],
+      units: const [],
+      publicNodes: const {'a', 'z'},
+      nodeGroups: const {},
+      shinkansenLines: const {'l2'},
+    ));
+    final day = DateSpan.parse('2026-12-21');
+    final chosen = planJourneyDefault(network, 'a', 'z', date: day, today: '2026-12-21');
+    final list = planJourneyChoices(network, 'a', 'z', date: day, today: '2026-12-21');
+    expect(chosen.promoted, isTrue);
+    final wait = Completer<ChoicesAnswer?>();
+    final first = chosen.first as Journey;
+    await _pump(tester, (network: network, first: first, second: first, third: first), choices: wait.future, settle: false);
+    final container = ProviderScope.containerOf(tester.element(find.byType(JourneyScreen)));
+    final direct = container.read(journeyProvider((from: 'a', to: 'z', date: '2026-12-21')));
+    expect((direct.preferred as Journey).pathKey, list.preferred!.pathKey);
+    expect(direct.first, first);
+    expect(find.textContaining(_book.lines['l2']!), findsWidgets);
+    expect(find.textContaining(_book.lines['l1']!), findsNothing);
+    // 목록이 와도 그대로다
+    wait.complete(ChoicesAnswer(list, const [[], []]));
+    await tester.pumpAndSettle();
+    expect(find.text(AppLocale.ko.buildSync().journey.routeOf(i: 1, n: 2)), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('journey-route-row')), matching: find.textContaining(_book.lines['l2']!)), findsWidgets);
+  });
+
   testWidgets('조합이 검증을 통과하지 못하면 그 갈래를 품은 후보로 가고, 함께 바뀐 구간을 알린다(되돌리기 없음)', (tester) async {
     final setup = await _setup();
     await _pump(tester, setup, overrides: [
@@ -342,6 +436,23 @@ void main() {
   });
 
   for (final locale in AppLocale.values) {
+    testWidgets('내림 스위치의 이름표: 끝 한 글자만 다음 줄로 떨어지지 않는다 (${locale.languageCode})', (tester) async {
+      final setup = await _setup();
+      for (final (width, scale) in const [(320.0, 1.0), (320.0, 1.3), (390.0, 1.3), (320.0, 2.0), (390.0, 2.0)]) {
+        await _pump(tester, setup, locale: locale, width: width, scale: scale);
+        final label = find.text(noWidow(locale.buildSync().journey.boundaryAlight)).first;
+        final text = tester.renderObject<RenderParagraph>(find.descendant(of: label, matching: find.byType(RichText)));
+        final plain = text.text.toPlainText();
+        expect(tester.takeException(), isNull);
+        if (locale == AppLocale.en) continue; // 영어는 낱말 단위로 바꾼다
+        final last = text.getBoxesForSelection(TextSelection(baseOffset: plain.length - 1, extentOffset: plain.length)).single;
+        final before = text.getBoxesForSelection(TextSelection(baseOffset: plain.length - 3, extentOffset: plain.length - 2)).single;
+        expect(before.top, last.top, reason: '$width×$scale');
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
     testWidgets('320폭·글자 2.0배: 상세·펼친 시트·조합 알림이 넘치지 않는다 (${locale.languageCode})', (tester) async {
       final setup = await _setup();
       await _pump(tester, setup, locale: locale, width: 320, height: 1600, scale: 2.0, overrides: [
@@ -551,6 +662,52 @@ void main() {
       expect(find.text(t.routeOf(i: 1, n: 3)), findsOneWidget);
     });
 
+    testWidgets('「저장된 경로」 타일은 거리를 한 번만 적고, 추정 거리면 물음표를 남긴다', (tester) async {
+      final setup = await _setup();
+      final t = AppLocale.ko.buildSync();
+      for (final estimated in [false, true]) {
+        final data = setup.network.data;
+        final network = Network(NetworkData(
+          routes: data.routes,
+          edges: data.edges,
+          routeEdges: data.routeEdges,
+          stops: [
+            for (final s in data.stops)
+              NetStop(
+                  routeId: s.routeId, seq: s.seq, node: s.node, kmCum: null, isStop: true, period: _ongoing, kmEstimated: estimated && s.node == 'a'),
+          ],
+          attrs: data.attrs,
+          lives: data.lives,
+          units: const [],
+          publicNodes: data.publicNodes,
+          nodeGroups: data.nodeGroups,
+        ));
+        await _pump(tester, (network: network, first: setup.first, second: setup.second, third: setup.third), edit: seedOf(plain()));
+        await openSheet(tester);
+        final summary = (tester.widget<ListTile>(find.byKey(const ValueKey('choice-stored'))).subtitle! as Text).data!;
+        final km = kmLabelOf(8000, estimated: estimated);
+        expect(km.contains('?'), estimated);
+        expect(t.record.km(km: km).allMatches(summary).length, 1, reason: summary);
+        expect('km'.allMatches(summary).length, 1, reason: summary);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('출발·도착은 저장된 이름표가 아니라 지금 언어의 이름이고, 그것만으로는 고친 것이 아니다', (tester) async {
+      final setup = await _setup();
+      final members = plain();
+      await _pump(tester, setup,
+          edit: JourneyEditSeed(key: 'j', members: members, labels: const {
+            'j': [(line: '노선 하나', from: '코쿠라 새 이름', to: '모지코')],
+            'k': [(line: '노선 둘', from: '모지코', to: '요네자와 새 이름')],
+          }));
+      expect(find.text('코쿠라 새 이름'), findsWidgets);
+      expect(find.text('요네자와 새 이름'), findsWidgets);
+      expect(reset, findsNothing);
+      // 닫을 때도 묻지 않는다
+      expect(tester.widget<PopScope<Object?>>(find.byWidgetPredicate((w) => w is PopScope).first).canPop, isTrue);
+    });
+
     testWidgets('저장된 경로가 후보에 없어도 기준이다: 고른 후보 없이 저장할 수 있다', (tester) async {
       final setup = await _setup();
       await _pump(tester, setup, edit: seedOf([member('j', 0, 1, 'a', 'b'), member('k', 1, 3, 'b', 'z')]));
@@ -561,6 +718,16 @@ void main() {
       for (var i = 0; i < 3; i++) {
         expect(_selected(tester, i), isFalse);
       }
+      // 저장된 경로(l2+l4)는 후보의 갈래로 이을 수 있으므로 그림에서 그 갈래가 진하다
+      final mini = tester.widget<MiniRouteMap>(find.byType(MiniRouteMap).last);
+      final path = mini.display.pathOf(mini.current)!;
+      expect([for (final id in path) mini.display.tree.branches[id].steps.first.lineId], ['l2', 'l4']);
+      // 그 경로의 갈래를 다시 누르면 선택이 풀린다
+      await tester.tap(find.byKey(const ValueKey('choice-mini')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey('figure-hit-${path.first}')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('choice-none')), findsOneWidget);
     });
 
     testWidgets('F1·F3: 날짜 모름과 출발 = 도착인 고리 여정도 거절 없이 열린다', (tester) async {

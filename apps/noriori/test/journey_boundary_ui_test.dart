@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/date_text.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/record/controller/journey_controller.dart';
 import 'package:noriori/features/record/controller/journey_display.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
@@ -159,8 +160,8 @@ void main() {
     final t = AppLocale.ko.buildSync().journey;
     expect(find.byType(Switch), findsOneWidget);
     expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
-    expect(find.text(t.boundaryAlight), findsOneWidget);
-    expect(find.text(t.boundaryThrough), findsOneWidget);
+    expect(find.text(noWidow(t.boundaryAlight)), findsOneWidget);
+    expect(find.text(noWidow(t.boundaryThrough)), findsOneWidget);
     expect(find.text(t.boundaryPassed), findsOneWidget);
     // 환승 고정 하나, 도보 환승은 주황 점선 줄기와 「도보 환승」 (1.1.0 세로 상세)
     expect(find.text(t.boundaryTransfer), findsOneWidget);
@@ -198,7 +199,7 @@ void main() {
     final t = AppLocale.ko.buildSync().journey;
     // x·y1→y2·w 셋이 U다(도보도 연결이 없어 판정할 수 없다). 분기점은 연결 없이 통과다
     expect(find.byType(Switch), findsNWidgets(3));
-    expect(find.text(t.boundaryThrough), findsNothing);
+    expect(find.text(noWidow(t.boundaryThrough)), findsNothing);
     expect(find.text(t.boundaryPassed), findsOneWidget);
   });
 
@@ -229,11 +230,12 @@ void main() {
   Override seamAt(String? raw, {List<String> detour = const []}) => journeyProvider.overrideWith((ref, pick) {
         final found = planJourney(_network(), pick.from, pick.to,
             date: pick.date == null ? null : DateSpan.parse(pick.date!), today: '2026-12-19') as Journey;
-        return Journey(found.legs,
-            day: found.day,
-            dated: found.dated,
-            seams: [SeamInfo(raw), for (var i = 2; i < found.legs.length; i++) null],
-            detour: detour);
+        return JourneyDefault(
+            first: Journey(found.legs,
+                day: found.day,
+                dated: found.dated,
+                seams: [SeamInfo(raw), for (var i = 2; i < found.legs.length; i++) null],
+                detour: detour));
       });
 
   for (final locale in AppLocale.values) {
@@ -242,7 +244,7 @@ void main() {
       final t = locale.buildSync();
       expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
       expect(find.text(t.journey.seamThrough(date: dateText(t, '1997-10-01'))), findsOneWidget);
-      expect(find.text(t.journey.boundaryThrough), findsNothing);
+      expect(find.text(noWidow(t.journey.boundaryThrough)), findsNothing);
       expect(find.text(t.journey.detour(lines: _book.lines['l3']!)), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -256,7 +258,8 @@ void main() {
   for (final locale in AppLocale.values) {
     testWidgets('길 없음: 까닭(그날 운휴 노선)을 적고 320폭·2.0배에서 넘치지 않는다 (${locale.languageCode})', (tester) async {
       await _pump(tester, locale: locale, width: 320, scale: 2.0, overrides: [
-        journeyProvider.overrideWith((ref, pick) => const JourneyMiss(from: JourneyMissReason.suspended, suspendedLines: ['l1', 'l2'])),
+        journeyProvider.overrideWith((ref, pick) =>
+            const JourneyDefault(first: JourneyMiss(from: JourneyMissReason.suspended, suspendedLines: ['l1', 'l2']))),
       ]);
       final t = locale.buildSync().journey;
       expect(find.text(t.suspendedMiss(lines: '${_book.lines['l1']} · ${_book.lines['l2']}')), findsOneWidget);

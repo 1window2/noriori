@@ -65,6 +65,22 @@ final class ChainStop {
   final bool via;
 }
 
+/// 법적 노선 이름의 한 규칙: 경로 표시(후보 목록·그림·상세·고르기)는 모두 짧은 그날 이름을 쓰고, 한 화면에 이름이 같은 다른 노선이
+/// 함께 나올 때만 「노선(계통)」으로 가른다.
+final class LineNaming {
+  LineNaming(Iterable<({String lineId, String name})> seen) {
+    for (final (:lineId, :name) in seen) {
+      (_owners[name] ??= {}).add(lineId);
+    }
+  }
+
+  final _owners = <String, Set<String>>{};
+
+  /// 그날 이름이 [name]인 노선. [route]는 지나는 계통의 이름이다.
+  String of(String name, String? route) =>
+      route == null || (_owners[name]?.length ?? 0) < 2 ? name : '$name($route)';
+}
+
 /// 표시 구간: 경로 구간 [first]..[last](끝 포함)를 이름 하나로 보인다.
 final class DisplaySegment {
   const DisplaySegment({
@@ -79,7 +95,7 @@ final class DisplaySegment {
   final int first;
   final int last;
 
-  /// 계통 이름 또는 법적 노선 이름(같은 노선을 다른 후보와 계통으로 갈라야 하면 「노선(계통)」).
+  /// 계통 이름 또는 법적 노선 이름([LineNaming]).
   final String name;
 
   /// 첫 구간의 표시(색·기호·계통).
@@ -97,7 +113,8 @@ List<DisplaySegment> displaySegments(
   List<LegMark> marks,
   List<({String line, String from, String to})> labels, {
   Map<String, String> serviceNames = const {},
-  List<String?> legalNames = const [],
+  LineNaming? naming,
+  Map<String, String> routeNames = const {},
 }) {
   final legs = journey.legs;
   String group(String node) => network.data.nodeGroups[node] ?? node;
@@ -117,11 +134,11 @@ List<DisplaySegment> displaySegments(
     }
     final mark = marks[i];
     final service = mark.serviceId;
-    final legal = i < legalNames.length ? legalNames[i] : null;
+    final legal = i < labels.length ? labels[i].line : legs[i].lineId;
     out.add(DisplaySegment(
       first: i,
       last: k,
-      name: service != null ? (serviceNames[service] ?? service) : (legal ?? (i < labels.length ? labels[i].line : legs[i].lineId)),
+      name: service != null ? (serviceNames[service] ?? service) : (naming?.of(legal, routeNames[legs[i].routeId]) ?? legal),
       mark: mark,
       meters: [for (var j = i; j <= k; j++) legs[j].meters].fold(0, (sum, m) => sum + m),
       key: '${group(legs[i].from)}|${service ?? legs[i].lineId}|${group(legs[k].to)}',
@@ -244,6 +261,62 @@ final class ForkMarks {
   final Map<int, Set<int>> atLeg;
 }
 
+/// 경로 하나가 화면에 내는 법적 노선 이름들.
+Iterable<({String lineId, String name})> seenLines(List<LegMark> marks, List<({String line, String from, String to})> labels) => [
+      for (final (i, mark) in marks.indexed)
+        if (i < labels.length) (lineId: mark.shownLineId, name: labels[i].line),
+    ];
+
+/// 노드 이름이 다 들어가는 캡슐 폭(레인 단위, [figureLaneWidth] 기준). 글자 배율은 레인 폭과 함께 커져 상쇄된다. 배치가 자리를
+/// 비우는 데만 쓰고, 그릴 폭은 화면이 다시 잰다.
+double figureNameLanes(String name) =>
+    (28 + name.runes.fold(0.0, (sum, rune) => sum + (rune >= 0x1100 ? 14.2 : 8.2))) / figureLaneWidth;
+
+/// 그림 칸의 레인 폭(글자 배율 1).
+const figureLaneWidth = 70.0;
+
+ChoiceView _viewOf(
+  Network network, {
+  required int index,
+  required Journey journey,
+  required List<BoundaryCall> calls,
+  required List<({String line, String from, String to})> labels,
+  required List<LegMark> marks,
+  required bool combined,
+  required bool estimated,
+  required List<RouteStepKey> steps,
+  required Map<String, String> serviceNames,
+  required LineNaming naming,
+  required Map<String, String> routeNames,
+}) {
+  final segments = displaySegments(network, journey, marks, labels, serviceNames: serviceNames, naming: naming, routeNames: routeNames);
+  return ChoiceView(
+    index: index,
+    journey: journey,
+    calls: calls,
+    labels: labels,
+    marks: marks,
+    segments: segments,
+    stops: chainStops(journey, segments, calls, labels),
+    combined: combined,
+    estimated: estimated,
+    steps: steps,
+  );
+}
+
+/// 2번부터 1번과 견준 결과를 채운다.
+List<ChoiceView> _compared(List<ChoiceView> choices) {
+  if (choices.isEmpty) return choices;
+  final base = [for (final s in choices.first.segments) s.key];
+  for (final choice in choices.skip(1)) {
+    final cmp = compareToFirst(base, [for (final s in choice.segments) s.key], choice.stops);
+    choice
+      ..diff = cmp.diff
+      ..same = cmp.same;
+  }
+  return choices;
+}
+
 /// 후보 하나의 표시 자료.
 final class ChoiceView {
   ChoiceView({
@@ -264,7 +337,7 @@ final class ChoiceView {
   final List<BoundaryCall> calls;
   final List<({String line, String from, String to})> labels;
 
-  /// 처음 값(고른 계통 없음, 경계 처음 값)의 구간 표시.
+  /// 구간 표시. 처음에는 처음 값(고른 계통 없음, 경계 처음 값)이고 [JourneyDisplay.applied]가 고른 계통을 반영한다.
   final List<LegMark> marks;
   final List<DisplaySegment> segments;
   final List<ChainStop> stops;
@@ -304,10 +377,21 @@ final class JourneyDisplay {
     required this.routeMarks,
     required this.sameNamed,
     required this.network,
+    required this.naming,
+    this.routeNames = const {},
+    this.stored,
+    this.storedPath,
   });
+
+  /// [current] 자리에 오는, 후보가 아닌 저장된 경로.
+  static const storedIndex = -1;
 
   final JourneyQuery query;
   final List<ChoiceView> choices;
+
+  /// 전체 수정의 저장된 경로가 어느 후보와도 칸 열이 다를 때 그 표시와, 그림의 갈래를 이어 그 경로가 되면 그 갈래 열.
+  final ChoiceView? stored;
+  final List<int>? storedPath;
 
   /// 질의의 첫 후보(조합 검증의 날·상한 기준). 길이 없으면 null.
   final Journey? first;
@@ -322,6 +406,80 @@ final class JourneyDisplay {
   final RouteMarks routeMarks;
   final Map<String, String> sameNamed;
   final Network network;
+
+  /// 법적 노선 이름 규칙과 계통의 그날 이름.
+  final LineNaming naming;
+  final Map<String, String> routeNames;
+
+  /// 경로 [current](후보 번호 또는 [storedIndex])가 그림에서 지나는 갈래. 고른 것이 없으면 null이다.
+  List<int>? pathOf(int? current) => switch (current) {
+        null => null,
+        storedIndex => storedPath,
+        final c => c < tree.paths.length ? tree.paths[c] : null,
+      };
+
+  ChoiceView viewOf(int current) => current == storedIndex ? stored! : choices[current];
+
+  /// 고른 계통·경계를 반영한 표시. [marks]는 칸 열([Journey.pathKey])마다의 구간 표시이고, [stored]는 저장된 경로다. 목록·그림·미니
+  /// 그림·상세가 이 하나를 쓰므로 고른 계통의 이름·기호·색이 어디서나 같다.
+  JourneyDisplay applied(
+    Map<String, List<LegMark>> marks, {
+    ({Journey journey, List<BoundaryCall> calls, List<LegMark> marks, List<({String line, String from, String to})> labels})? stored,
+  }) {
+    final other = stored != null && indexOf(stored.journey) < 0 ? stored : null;
+    if (other == null && !choices.any((c) => marks.containsKey(c.journey.pathKey))) return this;
+    final naming = other == null
+        ? this.naming
+        : LineNaming([
+            for (final c in choices) ...seenLines(c.marks, c.labels),
+            ...seenLines(other.marks, other.labels),
+          ]);
+    ChoiceView view(ChoiceView c, List<LegMark> marks) => _viewOf(
+          network,
+          index: c.index,
+          journey: c.journey,
+          calls: c.calls,
+          labels: c.labels,
+          marks: marks,
+          combined: c.combined,
+          estimated: c.estimated,
+          steps: c.steps,
+          serviceNames: serviceNames,
+          naming: naming,
+          routeNames: routeNames,
+        );
+    return JourneyDisplay(
+      query: query,
+      choices: _compared([for (final c in choices) view(c, marks[c.journey.pathKey] ?? c.marks)]),
+      first: first,
+      tree: tree,
+      names: names,
+      lines: lines,
+      serviceNames: serviceNames,
+      routeMarks: routeMarks,
+      sameNamed: sameNamed,
+      network: network,
+      naming: naming,
+      routeNames: routeNames,
+      stored: other == null
+          ? null
+          : _viewOf(
+              network,
+              index: storedIndex,
+              journey: other.journey,
+              calls: other.calls,
+              labels: other.labels,
+              marks: other.marks,
+              combined: false,
+              estimated: false,
+              steps: const [],
+              serviceNames: serviceNames,
+              naming: naming,
+              routeNames: routeNames,
+            ),
+      storedPath: other == null ? null : tree.pathOf(routeStepsOf(network, other.journey)),
+    );
+  }
 
   String nameOf(String node) => names[node] ?? node;
 
@@ -357,52 +515,35 @@ final class JourneyDisplay {
     return ForkMarks(rows, atLeg);
   }
 
-  /// 갈래 [branch]의 계통 묶음 표시. [lit]이면 [current] 후보의 표시(목록 이름과 같게), 아니면 그 갈래를 지나는 후보가 모두 같은
-  /// 계통이면 그 계통, 아니면 법적 노선이다. 이어진 같은 계통 묶음은 하나로 합친다.
+  /// 갈래 [branch]의 계통 묶음 표시(타는 차례). [current]가 이 갈래를 지나면 그 경로의 표시(목록·상세 이름과 같게), 아니면 그 갈래를
+  /// 지나는 후보가 모두 같은 계통이면 그 계통, 아니면 법적 노선이다. 이름과 기호·색은 늘 같은 것의 것이다. 이어진 같은 계통 묶음은
+  /// 하나로 합친다.
   List<FigureRun> runsOf(int branch, {int? current}) {
     final b = tree.branches[branch];
-    final lit = current != null && b.candidates.contains(current);
-    final owners = lit ? [current] : (b.candidates.toList()..sort());
+    final lit = pathOf(current)?.contains(branch) ?? false;
+    final owners = lit ? [viewOf(current!)] : [for (final c in b.candidates.toList()..sort()) choices[c]];
     final out = <FigureRun>[];
     for (final run in b.runs) {
-      ({LegMark mark, String line})? markIn(int c) {
-        final choice = choices[c];
-        final leg = _legOf(choice, run);
-        if (leg == null) return null;
-        return (mark: choice.marks[leg], line: leg < choice.labels.length ? choice.labels[leg].line : (lines[run.lineId] ?? run.lineId));
-      }
-
-      final seen = [for (final c in owners) ?markIn(c)];
-      final head = seen.isEmpty ? null : seen.first;
+      final seen = [
+        for (final owner in owners)
+          if (_legOf(owner, run) case final leg?) (mark: owner.marks[leg], line: owner.labels.elementAtOrNull(leg)?.line),
+      ];
+      final head = seen.firstOrNull;
       final service = head?.mark.serviceId;
       final agreed = service != null && seen.every((m) => m.mark.serviceId == service);
-      final FigureRun piece;
-      if (agreed) {
-        piece = FigureRun(
-          key: 's:$service',
-          name: serviceNames[service] ?? service,
-          color: head!.mark.color,
-          code: head.mark.code,
-          shape: head.mark.shape,
-          from: run.from,
-          to: run.to,
-          meters: run.meters,
-        );
-      } else {
-        final legal = head?.mark.serviceId == null ? head?.mark : null;
-        final lineRow = routeMarks.line(run.lineId, day: query.span?.hi);
-        piece = FigureRun(
-          key: 'l:${run.lineId}:${run.routeId}',
-          name: head?.line ?? (lines[run.lineId] ?? run.lineId),
-          color: legal?.color ?? lineRow?.color,
-          code: legal?.code,
-          shape: legal?.shape,
-          from: run.from,
-          to: run.to,
-          meters: run.meters,
-        );
-      }
-      if (out.isNotEmpty && out.last.key == piece.key && piece.key.startsWith('s:')) {
+      final piece = FigureRun(
+        key: agreed ? 's:$service' : 'l:${run.lineId}:${run.routeId}',
+        name: agreed
+            ? (serviceNames[service] ?? service)
+            : naming.of(head?.line ?? lines[run.lineId] ?? run.lineId, routeNames[run.routeId]),
+        color: agreed ? head!.mark.color : head?.mark.legalColor ?? routeMarks.line(run.lineId, day: query.span?.hi)?.color,
+        code: agreed ? head!.mark.code : head?.mark.legalCode,
+        shape: agreed ? head!.mark.shape : head?.mark.legalShape,
+        from: run.from,
+        to: run.to,
+        meters: run.meters,
+      );
+      if (agreed && out.isNotEmpty && out.last.key == piece.key) {
         final prev = out.removeLast();
         out.add(prev.joined(piece));
       } else {
@@ -488,58 +629,45 @@ final journeyDisplayProvider = FutureProvider.autoDispose.family<JourneyDisplay?
   final journeys = [for (final c in listed) c.journey, for (final c in combos) c.journey];
   final calls = [...answer.calls, for (final c in combos) c.calls];
   final labels = [for (final journey in journeys) await ref.watch(legLabelsProvider(journey).future)];
-  // 같은 노선 열·같은 역 묶음인 후보는 계통 이름으로 가른다(기존 요약 규칙 H4)
   final summaries = summarizeChoices(network, journeys, calls, viaLabels: answer.choices.viaLabels);
-  final choices = <ChoiceView>[];
-  for (final (c, journey) in journeys.indexed) {
-    final legMarksOf = legMarks(network, journey, calls[c], marks: marks, sameNamed: sameNamed);
-    final legal = List<String?>.filled(journey.legs.length, null);
-    var at = 0;
-    for (final leg in summaries[c].legs) {
-      while (at < journey.legs.length && journey.legs[at].from != leg.from) {
-        at++;
-      }
-      if (at >= journey.legs.length) break;
-      if (leg.showRoute) {
-        final base = at < labels[c].length ? labels[c][at].line : (book.lines[leg.shownLineId] ?? leg.lineId);
-        legal[at] = '$base(${leg.routeIds.map((r) => book.routes[r] ?? r).join(' · ')})';
-      }
-      at++;
-    }
-    final segments = displaySegments(network, journey, legMarksOf, labels[c], serviceNames: serviceNames, legalNames: legal);
-    choices.add(ChoiceView(
-      index: c,
-      journey: journey,
-      calls: calls[c],
-      labels: labels[c],
-      marks: legMarksOf,
-      segments: segments,
-      stops: chainStops(journey, segments, calls[c], labels[c]),
-      combined: c >= listed.length,
-      estimated: summaries[c].estimated,
-      steps: routeStepKeys(network, journey),
-    ));
-  }
-  if (choices.isNotEmpty) {
-    final base = [for (final s in choices.first.segments) s.key];
-    for (final choice in choices.skip(1)) {
-      final cmp = compareToFirst(base, [for (final s in choice.segments) s.key], choice.stops);
-      choice
-        ..diff = cmp.diff
-        ..same = cmp.same;
-    }
-  }
+  final marksOf = [
+    for (final (c, journey) in journeys.indexed) legMarks(network, journey, calls[c], marks: marks, sameNamed: sameNamed),
+  ];
+  final naming = LineNaming([for (var c = 0; c < journeys.length; c++) ...seenLines(marksOf[c], labels[c])]);
+  final choices = _compared([
+    for (final (c, journey) in journeys.indexed)
+      _viewOf(
+        network,
+        index: c,
+        journey: journey,
+        calls: calls[c],
+        labels: labels[c],
+        marks: marksOf[c],
+        combined: c >= listed.length,
+        estimated: summaries[c].estimated,
+        steps: routeStepKeys(network, journey),
+        serviceNames: serviceNames,
+        naming: naming,
+        routeNames: book.routes,
+      ),
+  ]);
   final day = journeys.isEmpty ? null : journeys.first.day;
-  final tree = journeys.length < 2
+  RouteTree draw([Map<String, double> widths = const {}]) => journeys.length < 2
       ? RouteTree.empty
-      : buildRouteTree(network, journeys, from: query.from, to: query.to, via: query.via, day: day);
-  final wanted = <String>{
-    for (final band in tree.bands)
+      : buildRouteTree(network, journeys, from: query.from, to: query.to, via: query.via, day: day, nodeWidths: widths);
+  // 갈래와 노드를 먼저 정하고, 노드 이름이 다 들어가게 자리를 다시 푼다
+  final shape = draw();
+  final nodes = {
+    for (final band in shape.bands)
       for (final junction in band) junction.node,
-    for (final branch in tree.branches)
+  };
+  final wanted = <String>{
+    ...nodes,
+    for (final branch in shape.branches)
       for (final run in branch.runs) ...[run.from, run.to],
   };
   final names = wanted.isEmpty ? const <String, String>{} : await nodeNames(wanted, date: query.span?.hi);
+  final tree = draw({for (final node in nodes) node: figureNameLanes(names[node] ?? node)});
   final first = answer.choices.first;
   return JourneyDisplay(
     query: query,
@@ -552,6 +680,8 @@ final journeyDisplayProvider = FutureProvider.autoDispose.family<JourneyDisplay?
     routeMarks: marks,
     sameNamed: sameNamed,
     network: network,
+    naming: naming,
+    routeNames: book.routes,
   );
 });
 

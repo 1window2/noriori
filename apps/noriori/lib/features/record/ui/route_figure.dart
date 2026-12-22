@@ -1,31 +1,49 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/theme/tokens.dart';
+import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/journey_display.dart';
 import 'line_mark.dart';
 
 // 「경로 그림」: 후보 목록을 돕는 보조 그림 (1.1.0 후보 표시, docs/research/v1.1.0-candidate-display.md·v1.1.0-display-impl.md §2).
 // - 세로 그림: 출발 위·도착 아래, 노드(역 캡슐) 사이에 갈래를 세로로 놓는다. 지금 경로의 갈래만 진하고 나머지는 흐리다(220 ms).
-// - 노드는 맨 위 층이고 누름을 먹는다(아무것도 고르지 않음). 캡슐은 그 역에 닿는 갈래의 레인만 덮고, 닿지 않는 갈래의 레인 앞에서
-//   멈춘다(선이 노드를 뚫지 않게). 출발·도착은 지나는 갈래가 없어 이름만큼 넓어도 된다.
-// - 흐린 갈래의 선은 진한 갈래의 이름표 뒤로 지난다(바탕 가림 없음, 사용자 지적 2026-12-22).
+// - 막대는 닿는 노드에서 시작해 닿는 노드에서 끝나고, 닿지 않는 노드는 캡슐 사이 빈자리로 굽어 지난다(자리는 core의 배치가 정함).
+//   막대끼리 피할 수 없이 만나면 아래 막대를 만나는 자리에서 끊어 교차로 보인다. 지금 경로의 막대는 늘 위다.
+// - 노드는 맨 위 층이고 누름을 먹는다(아무것도 고르지 않음). 캡슐은 닿는 갈래를 덮고 이름만큼 넓어지되, 지나는 갈래와 옆 캡슐
+//   앞에서 멈춘다. 흐린 노드도 바탕은 불투명하다(사용자 지적 2026-12-22).
+// - 진한 갈래의 이름은 줄이지 않는다: 막대 오른쪽에 다 들어가면 오른쪽, 아니면 왼쪽, 양쪽 다 모자라면 넓은 쪽에서 줄을 바꾼다. 줄 수는
+//   어느 후보를 골라도 같게 미리 잡아, 고를 때 그림 높이가 흔들리지 않는다.
+// - 흐린 갈래의 선은 진한 갈래의 이름표 뒤로 지난다(바탕 가림 없음, 사용자 지적 2026-12-22). 진한 이름표와 겹치는 흐린 이름표는
+//   글자끼리 섞이므로 감춘다.
 // - 갈래 둘레(레인 폭 전체)를 넉넉히 누를 수 있다.
 // - 가로 미니 그림: 같은 배치를 눕힌 띠. 시트 머리·상세 경로 줄 아래의 입구다.
 
-/// 그림 칸의 레인 폭(글자 배율 1). 그림 칸(약 350dp)에 후보 5개(레인 5.0)까지 든다 (v1.1.0-candidate-display.md §2.2).
-const figureLaneWidth = 70.0;
+/// 좁은 화면에서 레인이 줄 수 있는 폭(글자 배율 1). 이보다 좁아지면 그림을 옆으로 넘긴다.
+const figureLaneFloor = 56.0;
 
 /// 흐린 갈래의 불투명도와 전환 시간 (v1.1.0-candidate-display.md §3).
 const figureDim = 0.26;
+
+/// 흐린 노드의 테두리·글자가 글자색에 가까운 정도(0이면 바탕색).
+const figureNodeDim = 0.35;
 const figureFade = Duration(milliseconds: 220);
 
-/// 세로 경로 그림. [current]는 지금 고른 후보(없으면 null: 모든 갈래 원래 밝기). 갈래를 누르면 [onBranch]다.
+/// 진한 막대와 흐린 막대의 굵기.
+const figureBar = 7.0;
+const figureBarDim = 5.0;
+
+/// 교차에서 위 막대 양옆으로 비우는 폭.
+const _crossGap = 3.5;
+
+/// 세로 경로 그림. [current]는 지금 고른 경로(후보 번호 또는 [JourneyDisplay.storedIndex], 없으면 null: 모든 갈래 원래 밝기).
+/// 갈래를 누르면 [onBranch]다.
 class RouteFigure extends StatelessWidget {
   const RouteFigure({super.key, required this.display, required this.current, required this.onBranch});
 
@@ -37,11 +55,10 @@ class RouteFigure extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
         final tree = display.tree;
         if (tree.branches.isEmpty) return const SizedBox.shrink();
-        final current = this.current;
-        final runs = [for (final b in tree.branches) display.runsOf(b.id, current: current)];
-        final geo = _FigureGeo.build(context, display, runs, box.maxWidth);
-        final none = current == null;
-        final on = none ? <int>{} : tree.paths[current].toSet();
+        final path = display.pathOf(current);
+        final geo = FigureGeometry.build(context, display, current, box.maxWidth);
+        final none = path == null;
+        final on = path?.toSet() ?? const <int>{};
         final tokens = context.tokens;
         final text = Theme.of(context).textTheme;
         final children = <Widget>[];
@@ -49,6 +66,7 @@ class RouteFigure extends StatelessWidget {
         // 1) 갈래 선(흐린 것 먼저, 진한 것 위)
         for (final branch in order) {
           final lit = none || on.contains(branch.id);
+          final bold = on.contains(branch.id);
           children.add(Positioned.fill(
             key: ValueKey('figure-bar-${branch.id}'),
             child: IgnorePointer(
@@ -56,12 +74,29 @@ class RouteFigure extends StatelessWidget {
                 duration: figureFade,
                 curve: Curves.easeOut,
                 opacity: lit ? 1 : figureDim,
-                child: Stack(children: _bars(context, geo, branch, runs[branch.id], on.contains(branch.id))),
+                child: CustomPaint(
+                  painter: _BarPainter(
+                    bar: geo.bars[branch.id]!,
+                    colors: [
+                      for (final (i, run) in geo.stacks[branch.id]!.indexed) colorOfHex(run.color) ?? routeNeutral(context, i),
+                    ],
+                    width: bold ? figureBar : figureBarDim,
+                    gaps: [
+                      for (final cross in geo.crossings)
+                        if (cross.a == branch.id || cross.b == branch.id)
+                          if (cross.a == branch.id ? cross.b : cross.a case final other)
+                            if (order.indexWhere((b) => b.id == other) > order.indexOf(branch))
+                              (at: cross.at, over: geo.bars[other]!.path, width: (on.contains(other) ? figureBar : figureBarDim) + 2 * _crossGap),
+                    ],
+                    tokens: tokens,
+                  ),
+                ),
               ),
             ),
           ));
         }
         // 2) 이름표(흐린 것 먼저). 바탕을 깔지 않아 흐린 선이 글자 뒤로 지난다
+        final bold = [for (final id in on) for (final label in geo.labels[id]!) label.rect];
         for (final branch in order) {
           final lit = none || on.contains(branch.id);
           children.add(Positioned.fill(
@@ -71,26 +106,39 @@ class RouteFigure extends StatelessWidget {
                 duration: figureFade,
                 curve: Curves.easeOut,
                 opacity: lit ? 1 : figureDim,
-                child: Stack(children: _labels(context, geo, branch, runs[branch.id], on.contains(branch.id))),
+                child: Stack(children: [
+                  for (final (i, label) in geo.labels[branch.id]!.indexed)
+                    Positioned.fromRect(
+                      rect: label.rect,
+                      child: AnimatedOpacity(
+                        duration: figureFade,
+                        curve: Curves.easeOut,
+                        opacity: !lit && bold.any((rect) => rect.overlaps(label.rect)) ? 0 : 1,
+                        child: _label(context, geo, label, i, on.contains(branch.id)),
+                      ),
+                    ),
+                ]),
               ),
             ),
           ));
         }
-        // 3) 갈래 누름 자리: 레인 폭 전체(노드 띠 안쪽은 뺌)
+        // 3) 갈래 누름 자리: 줄마다 옆 막대까지. 첫 줄(이름표가 서는 줄)의 열쇠가 갈래의 열쇠다
         for (final branch in tree.branches) {
-          children.add(Positioned.fromRect(
-            rect: geo.hit[branch.id]!,
-            child: GestureDetector(
-              key: ValueKey('figure-hit-${branch.id}'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () => onBranch(branch.id),
-            ),
-          ));
+          for (final (i, rect) in geo.hits[branch.id]!.indexed) {
+            children.add(Positioned.fromRect(
+              rect: rect,
+              child: GestureDetector(
+                key: ValueKey(i == 0 ? 'figure-hit-${branch.id}' : 'figure-hit-${branch.id}-$i'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onBranch(branch.id),
+              ),
+            ));
+          }
         }
         // 4) 노드: 맨 위 층. 누름을 먹고 아무것도 고르지 않는다
         for (final (b, band) in tree.bands.indexed) {
           for (final (j, junction) in band.indexed) {
-            final rect = geo.node[(b, j)]!;
+            final rect = geo.nodes[(b, j)]!;
             final touching = {...junction.uppers, ...junction.lowers};
             final lit = none || touching.any(on.contains) || junction.end || junction.via;
             if (!junction.stops) {
@@ -108,33 +156,35 @@ class RouteFigure extends StatelessWidget {
               continue;
             }
             final name = display.nameOf(junction.node);
+            // 흐릴 때는 테두리·글자 색만 바탕 쪽으로 섞는다(바탕은 늘 불투명해 선이 비치지 않는다)
+            final ink = lit ? tokens.text : Color.lerp(tokens.paper, tokens.text, figureNodeDim)!;
             children.add(Positioned.fromRect(
               rect: rect,
               child: GestureDetector(
                 key: ValueKey('figure-node-$b-${junction.group}'),
                 behavior: HitTestBehavior.opaque,
                 onTap: () {},
-                child: AnimatedOpacity(
+                child: AnimatedContainer(
                   duration: figureFade,
-                  opacity: lit ? 1 : 0.35,
-                  child: Container(
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    margin: EdgeInsets.symmetric(vertical: (rect.height - geo.capsule) / 2),
-                    decoration: BoxDecoration(
-                      color: junction.via ? tokens.text : tokens.paper,
-                      borderRadius: BorderRadius.circular(geo.capsule / 2),
-                      border: Border.all(color: tokens.text, width: junction.end ? 2.5 : 2),
+                  curve: Curves.easeOut,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  margin: EdgeInsets.symmetric(vertical: (rect.height - geo.capsule) / 2),
+                  decoration: BoxDecoration(
+                    color: junction.via ? tokens.text : tokens.paper,
+                    borderRadius: BorderRadius.circular(geo.capsule / 2),
+                    border: Border.all(color: ink, width: junction.end ? 2.5 : 2),
+                  ),
+                  child: AnimatedDefaultTextStyle(
+                    duration: figureFade,
+                    curve: Curves.easeOut,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: (text.labelLarge ?? const TextStyle()).copyWith(
+                      fontWeight: junction.end || junction.via ? FontWeight.w700 : FontWeight.w600,
+                      color: junction.via ? tokens.paper : ink,
                     ),
-                    child: Text(
-                      junction.via ? '${context.t.journey.via} · $name' : name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.labelLarge?.copyWith(
-                        fontWeight: junction.end || junction.via ? FontWeight.w700 : FontWeight.w600,
-                        color: junction.via ? tokens.paper : tokens.text,
-                      ),
-                    ),
+                    child: Text(junction.via ? '${context.t.journey.via} · $name' : name),
                   ),
                 ),
               ),
@@ -143,256 +193,593 @@ class RouteFigure extends StatelessWidget {
         }
         final figure = SizedBox(width: geo.width, height: geo.height, child: Stack(clipBehavior: Clip.none, children: children));
         return geo.width > box.maxWidth + 0.5
-            ? SingleChildScrollView(key: const ValueKey('figure-h'), scrollDirection: Axis.horizontal, child: figure)
+            ? _Sideways(
+                view: box.maxWidth,
+                width: geo.width,
+                current: current,
+                spans: [
+                  for (final id in path ?? const <int>[])
+                    [geo.bars[id]!.path.getBounds(), for (final label in geo.labels[id]!) label.rect].reduce((a, b) => a.expandToInclude(b)),
+                ],
+                child: figure,
+              )
             : figure;
       });
 
-  List<Widget> _bars(BuildContext context, _FigureGeo geo, RouteBranch branch, List<FigureRun> runs, bool lit) {
-    final tokens = context.tokens;
-    final x = geo.barX[branch.id]!;
-    final (top, bottom) = geo.span[branch.id]!;
-    final cuts = geo.cuts(branch.id, runs.length);
-    final width = lit ? 7.0 : 5.0;
-    final out = <Widget>[];
-    for (var i = 0; i < runs.length; i++) {
-      final y0 = i == 0 ? top : cuts[i - 1];
-      final y1 = i == runs.length - 1 ? bottom : cuts[i];
-      out.add(Positioned(
-        left: x - width / 2,
-        top: y0,
-        width: width,
-        height: math.max(0, y1 - y0),
-        child: ColoredBox(color: colorOfHex(runs[i].color) ?? routeNeutral(context, i)),
-      ));
-    }
-    // 갈래 안 갈아탐: 작은 고리
-    for (final y in cuts) {
-      out.add(Positioned(
-        left: x - 5.5,
-        top: y - 5.5,
-        width: 11,
-        height: 11,
-        child: DecoratedBox(
-          decoration: BoxDecoration(shape: BoxShape.circle, color: tokens.paper, border: Border.all(color: tokens.text, width: 2)),
-        ),
-      ));
-    }
-    return out;
-  }
-
-  List<Widget> _labels(BuildContext context, _FigureGeo geo, RouteBranch branch, List<FigureRun> runs, bool lit) {
+  Widget _label(BuildContext context, FigureGeometry geo, FigureLabel label, int i, bool lit) {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
-    final t = context.t.journey;
-    final left = geo.labelX[branch.id]!;
-    final labelTop = geo.labelTop[branch.id]!;
-    final cuts = geo.cuts(branch.id, runs.length);
-    // 진한 갈래 이름표는 옆 레인 위로 넓힌다(바탕은 깔지 않는다)
-    final width = lit ? math.min(geo.width - left - 4, geo.labelW * 3 + 40) : geo.labelW;
-    final out = <Widget>[];
-    for (var i = 1; i < runs.length; i++) {
-      final y = cuts[i - 1];
-      out.add(Positioned(
-        left: left,
-        top: y - geo.tickH / 2,
-        width: width,
-        height: geo.tickH,
-        child: Align(
-          alignment: Alignment.centerLeft,
-          child: Text(display.nameOf(runs[i].from),
-              maxLines: 1, overflow: TextOverflow.ellipsis, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
-        ),
-      ));
+    final run = label.run;
+    final end = label.left ? TextAlign.end : TextAlign.start;
+    if (run == null) {
+      return Align(
+        alignment: label.left ? Alignment.centerRight : Alignment.centerLeft,
+        child: Text(label.stop!,
+            maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: end, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+      );
     }
-    for (var i = 0; i < runs.length; i++) {
-      final y = labelTop + i * (geo.runH + geo.tickH);
-      final run = runs[i];
-      out.add(Positioned(
-        left: left,
-        top: y,
-        width: width,
-        height: geo.runH,
-        child: Align(
-          alignment: Alignment.topLeft,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  LineMark(code: run.code, shape: run.shape, color: run.color, size: 16, neutral: i),
-                  if (lit) ...[
-                    const SizedBox(width: 5),
-                    Flexible(
-                      child: Text(run.name,
-                          maxLines: 1, overflow: TextOverflow.ellipsis, style: text.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
-                    ),
-                  ],
-                ],
-              ),
-              Text('${kmLabel(run.meters)} km', maxLines: 1, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+    return Column(
+      crossAxisAlignment: label.left ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: geo.lineH,
+              child: Center(widthFactor: 1, child: LineMark(code: run.code, shape: run.shape, color: run.color, size: 16, neutral: label.tone)),
+            ),
+            if (lit) ...[
+              const SizedBox(width: _markGap),
+              Flexible(child: NoWidowText(run.name, textAlign: end, style: figureNameStyle(context))),
             ],
-          ),
+          ],
         ),
-      ));
-    }
-    if (runs.isEmpty) out.add(Positioned(left: left, top: labelTop, child: Text(t.figure, style: text.bodySmall)));
-    return out;
+        Text('${kmLabel(run.meters)} km', maxLines: 1, softWrap: false, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+      ],
+    );
   }
 }
 
-/// 그림 배치 값.
-final class _FigureGeo {
-  _FigureGeo({
-    required this.width,
-    required this.height,
-    required this.capsule,
-    required this.runH,
-    required this.tickH,
-    required this.labelW,
-  });
+/// 화면보다 넓은 그림을 옆으로 넘겨 본다. 고른 경로가 바뀌면 그 막대와 이름표([spans], 위에서 아래 차례)가 보이게 옮긴다. 다 들어가지
+/// 않으면 위에서부터 들어가는 만큼이다. 이미 보이면 움직이지 않고, 사용자가 넘긴 자리도 고른 경로가 그대로면 건드리지 않는다.
+class _Sideways extends StatefulWidget {
+  const _Sideways({required this.view, required this.width, required this.current, required this.spans, required this.child});
+
+  final double view;
+  final double width;
+  final int? current;
+  final List<Rect> spans;
+  final Widget child;
+
+  @override
+  State<_Sideways> createState() => _SidewaysState();
+}
+
+class _SidewaysState extends State<_Sideways> {
+  static const _edge = 8.0;
+  late final _scroll = ScrollController(initialScrollOffset: _target(0));
+
+  /// 지금 자리 [now]에서 고른 경로가 보이는 가장 가까운 자리.
+  double _target(double now) {
+    if (widget.spans.isEmpty) return now;
+    var left = widget.spans.first.left, right = widget.spans.first.right;
+    for (final span in widget.spans.skip(1)) {
+      final l = math.min(left, span.left), r = math.max(right, span.right);
+      if (r - l + 2 * _edge > widget.view) break;
+      left = l;
+      right = r;
+    }
+    // 한 막대와 이름표만으로도 화면보다 넓으면 왼쪽 끝을 맞춘다
+    final to = math.min(left - _edge, math.max(now, right + _edge - widget.view));
+    return to.clamp(0.0, math.max(0.0, widget.width - widget.view));
+  }
+
+  @override
+  void didUpdateWidget(_Sideways old) {
+    super.didUpdateWidget(old);
+    if (old.current == widget.current && old.view == widget.view && old.width == widget.width) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients) return;
+      final to = _target(_scroll.offset);
+      if ((to - _scroll.offset).abs() > 0.5) _scroll.animateTo(to, duration: figureFade, curve: Curves.easeOut);
+    });
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+        key: const ValueKey('figure-h'),
+        controller: _scroll,
+        scrollDirection: Axis.horizontal,
+        child: widget.child,
+      );
+}
+
+/// 낱말 단위로 끊는 글(한글·가나·한자가 없음).
+final _spaced = RegExp(r'^[^\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7A3]*$');
+
+/// 진한 갈래 이름의 글꼴.
+TextStyle? figureNameStyle(BuildContext context) => Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600);
+
+/// 기호와 이름 사이.
+const _markGap = 5.0;
+
+/// 막대와 이름표 사이.
+const _labelGap = 7.0;
+
+/// 막대 하나의 선과 계통 묶음. 묶음은 위에서 아래 차례이고 [cuts]는 묶음 사이 높이다. 고리는 내려가는 막대([lead])를 첫 묶음 색으로
+/// 따로 긋는다.
+final class FigureBarShape {
+  const FigureBarShape({required this.path, required this.cuts, required this.cutX, this.lead});
+
+  final Path path;
+  final Path? lead;
+  final List<double> cuts;
+  final double cutX;
+}
+
+class _BarPainter extends CustomPainter {
+  _BarPainter({required this.bar, required this.colors, required this.width, required this.gaps, required this.tokens});
+
+  final FigureBarShape bar;
+  final List<Color> colors;
+  final double width;
+
+  /// 위로 지나는 막대와 만나는 자리. 그 막대 둘레를 비운다.
+  final List<({Offset at, Path over, double width})> gaps;
+  final AppTokens tokens;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    Paint stroke(Color color) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..color = color;
+    final whole = Offset.zero & size;
+    if (gaps.isNotEmpty) canvas.saveLayer(whole.inflate(20), Paint());
+    if (bar.lead case final lead?) canvas.drawPath(lead, stroke(colors.last));
+    for (final (i, color) in colors.indexed) {
+      canvas
+        ..save()
+        ..clipRect(Rect.fromLTRB(-20, i == 0 ? -20 : bar.cuts[i - 1], size.width + 20, i == colors.length - 1 ? size.height + 20 : bar.cuts[i]))
+        ..drawPath(bar.path, stroke(color))
+        ..restore();
+    }
+    for (final gap in gaps) {
+      canvas
+        ..save()
+        ..clipRect(Rect.fromCircle(center: gap.at, radius: 18))
+        ..drawPath(
+            gap.over,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = gap.width
+              ..blendMode = BlendMode.clear)
+        ..restore();
+    }
+    if (gaps.isNotEmpty) canvas.restore();
+    // 갈래 안 갈아탐: 작은 고리
+    for (final y in bar.cuts) {
+      final at = Offset(bar.cutX, y);
+      canvas
+        ..drawCircle(at, 5.5, Paint()..color = tokens.paper)
+        ..drawCircle(
+            at,
+            4.5,
+            Paint()
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 2
+              ..color = tokens.text);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_BarPainter old) => true;
+}
+
+/// 이름표 한 칸: 계통 묶음([run]) 또는 묶음 사이 갈아탐 역([stop]).
+final class FigureLabel {
+  const FigureLabel({required this.rect, required this.left, this.run, this.tone = 0, this.stop});
+
+  final Rect rect;
+
+  /// 막대 왼쪽에 선다(오른쪽 맞춤).
+  final bool left;
+  final FigureRun? run;
+
+  /// 색이 없을 때의 중립 톤.
+  final int tone;
+  final String? stop;
+}
+
+/// 두 띠 사이 굽이의 곡선: 양 끝이 세로인 한 곡선이라 좌우 차례가 그대로인 두 막대는 만나지 않는다.
+void _bend(Path path, Offset from, Offset to) {
+  final mid = (from.dy + to.dy) / 2;
+  path.cubicTo(from.dx, mid, to.dx, mid, to.dx, to.dy);
+}
+
+/// 갈래 이름표의 모양: 서는 쪽, 폭, 칸마다의 높이.
+typedef _Plan = ({bool left, double width, List<double> heights});
+
+/// 세로 그림의 배치 값.
+final class FigureGeometry {
+  FigureGeometry._(
+      {required this.width, required this.height, required this.capsule, required this.lineH, required this.tickH});
 
   final double width;
   final double height;
   final double capsule;
-  final double runH;
+
+  /// 이름 한 줄의 높이와 갈아탐 역 칸의 높이.
+  final double lineH;
   final double tickH;
-  final double labelW;
-  final barX = <int, double>{};
-  final labelX = <int, double>{};
-  final labelTop = <int, double>{};
-  final span = <int, (double, double)>{};
-  final hit = <int, Rect>{};
-  final node = <(int, int), Rect>{};
 
-  /// 갈래 [branch]의 계통 묶음 경계 높이([count] − 1개).
-  List<double> cuts(int branch, int count) => [
-        for (var i = 1; i < count; i++) labelTop[branch]! + i * (runH + tickH) - tickH / 2,
-      ];
+  /// 갈래마다의 막대, 위에서 아래 차례의 계통 묶음, 이름표, 줄마다의 누름 자리.
+  final bars = <int, FigureBarShape>{};
+  final stacks = <int, List<FigureRun>>{};
+  final labels = <int, List<FigureLabel>>{};
+  final hits = <int, List<Rect>>{};
 
-  static _FigureGeo build(BuildContext context, JourneyDisplay display, List<List<FigureRun>> runs, double maxWidth) {
+  /// 노드마다 캡슐이 서는 띠 칸(폭은 캡슐 폭).
+  final nodes = <(int, int), Rect>{};
+  final crossings = <({int a, int b, Offset at})>[];
+
+  static FigureGeometry build(BuildContext context, JourneyDisplay display, int? current, double maxWidth) {
     final tree = display.tree;
+    final text = Theme.of(context).textTheme;
     final s = MediaQuery.textScalerOf(context).scale(1);
     final bandH = 40 * s;
-    final capsule = 28 * s;
-    final runH = 40 * s;
     final tickH = 22 * s;
-    // 흐린 갈래는 기호·km만, 진한(지금 경로) 갈래만 이름까지 쓰고 옆 레인 위로 넓힌다. 그래서 레인은 좁게 둔다
-    final laneMin = figureLaneWidth * s;
+    final lineH = 20 * s;
+    // 이름 한 줄 + km
+    final runH = 40 * s;
     final lanes = math.max(1.0, tree.lanes);
-    final width = math.max(maxWidth, lanes * laneMin);
-    final laneW = width / lanes;
-    double labelH(RouteBranch b) {
-      final n = math.max(1, runs[b.id].length);
-      return n * runH + (n - 1) * tickH + 8;
+    final floor = lanes * figureLaneFloor * s;
+    var width = math.max(maxWidth, floor);
+    var laneW = width / lanes;
+    double xOf(double lane) => lane * laneW + 18;
+    double barX(RouteBranch b, double lane) => xOf(lane) + b.bundleIndex * 9;
+    final last = <int, int>{};
+    for (final b in tree.branches) {
+      if (b.bundle case final id?) last[id] = math.max(last[id] ?? 0, b.bundleIndex);
+    }
+    // 이름표가 막대에서 떨어져 시작하는 자리(묶음은 마지막 막대 오른쪽)
+    double rightOf(RouteBranch b) => xOf(b.x) + (b.bundle == null ? 0 : last[b.bundle]!) * 9 + _labelGap;
+    double leftOf(RouteBranch b) => xOf(b.rowX.first) - _labelGap;
+    // 줄마다 지나는 막대 자리
+    List<double> rowBars(RouteBranch b, int r) => b.loop
+        ? (b.top + 1 == r ? [for (final x in b.rowX) barX(b, x)] : const [])
+        : (b.top < r && r <= b.bottom ? [barX(b, b.rowX[r - b.top - 1])] : const []);
+    // 타는 차례를 위에서 아래 차례로
+    List<FigureRun> stackOf(RouteBranch b, int? current) {
+      final runs = display.runsOf(b.id, current: current);
+      return b.up || b.loop ? runs.reversed.toList() : runs;
     }
 
-    final rowH = List<double>.filled(tree.rows + 2, 0);
-    for (var r = 1; r <= tree.rows; r++) {
-      var most = 28 * s;
-      final bundles = <int, double>{};
-      for (final b in tree.branches.where((b) => b.layer == r)) {
-        if (b.bundle != null) {
-          bundles[b.bundle!] = (bundles[b.bundle!] ?? 0) + labelH(b);
-        } else {
-          most = math.max(most, labelH(b));
+    String stopAt(RouteBranch b, List<FigureRun> stack, int i) => display.nameOf(b.up || b.loop ? stack[i - 1].from : stack[i].from);
+    final measured = <(String, bool), double>{};
+    double nameW(String value) => measured[(value, true)] ??= textWidth(context, value, figureNameStyle(context)).ceilToDouble() + 1;
+    double smallW(String value) => measured[(value, false)] ??= textWidth(context, value, text.bodySmall).ceilToDouble() + 1;
+    double markW(FigureRun run) => LineMark.widthOf(context, code: run.code, shape: run.shape, size: 16) + _markGap;
+
+    // 낱말 가운데서 끊기지 않는 폭(글자마다 끊기는 한국어·일본어는 낱말이 없다)
+    double wordW(String name) =>
+        _spaced.hasMatch(name) ? [for (final word in name.split(' ')) nameW(word)].fold(0.0, math.max) : 0;
+    double smallest(RouteBranch b, List<FigureRun> stack) => [
+          for (final run in stack) smallW('${kmLabel(run.meters)} km'),
+          for (var i = 1; i < stack.length; i++) smallW(stopAt(b, stack, i)),
+        ].fold(0.0, math.max);
+
+    // 진한 갈래의 이름표. 같은 줄에 진한 막대가 둘 이상이면(되돌아가는 경로) 서는 쪽을 함께 정하고, 마주 보면 사이를 나눠 쓴다.
+    // 줄 바꿈이 가장 적은 쪽, 같으면 오른쪽이다
+    var tight = false;
+    Map<int, _Plan> litPlans(int? c, List<int> path) {
+      final out = <int, _Plan>{};
+      final rows = <int, List<RouteBranch>>{};
+      for (final id in path) {
+        final b = tree.branches[id];
+        (rows[b.top + 1] ??= []).add(b);
+      }
+      for (final MapEntry(key: row, value: group) in rows.entries) {
+        group.sort((a, b) => leftOf(a).compareTo(leftOf(b)));
+        final stacks = [for (final b in group) stackOf(b, c)];
+        final needs = [
+          for (final (i, b) in group.indexed)
+            [for (final run in stacks[i]) markW(run) + nameW(run.name)].fold(smallest(b, stacks[i]), math.max),
+        ];
+        List<_Plan>? best;
+        var least = double.infinity;
+        for (var sides = 0; sides < 1 << group.length; sides++) {
+          bool left(int i) => sides & (1 << i) != 0;
+          final plans = <_Plan>[];
+          var cost = 0.0;
+          for (final (i, b) in group.indexed) {
+            final own = rowBars(b, row);
+            // 같은 경로의 다른 막대는 이름표가 넘지 않는다
+            final others = [
+              for (final id in path)
+                if (id != b.id) ...rowBars(tree.branches[id], row),
+            ];
+            double room;
+            if (left(i)) {
+              room = leftOf(b) - others.where((x) => x < own.first).fold(4.0, (most, x) => math.max(most, x + 8));
+            } else {
+              room = others.where((x) => x > own.last).fold(width - 4, (most, x) => math.min(most, x - 8)) - rightOf(b);
+            }
+            // 마주 보는 이름표와 사이를 나눔: 둘 다 들어가면 그대로, 아니면 필요한 폭에 비례
+            final facing = left(i) ? (i > 0 && !left(i - 1) ? i - 1 : null) : (i + 1 < group.length && left(i + 1) ? i + 1 : null);
+            if (facing != null) {
+              final (l, r) = facing < i ? (facing, i) : (i, facing);
+              final between = leftOf(group[r]) - rightOf(group[l]) - 6;
+              if (needs[l] + needs[r] > between) room = math.min(room, between * needs[i] / (needs[l] + needs[r]));
+            }
+            final floor = [48.0 * s, smallest(b, stacks[i]), for (final run in stacks[i]) markW(run) + wordW(run.name)].reduce(math.max);
+            if (room < floor) cost += 1000 + floor - room;
+            final most = math.min(needs[i], math.max(floor, math.min(room, maxWidth - 8)));
+            final lines = [for (final run in stacks[i]) textLines(context, noWidow(run.name), figureNameStyle(context), most - markW(run))];
+            cost += lines.fold(0, (sum, n) => sum + n - 1) * 10 + (left(i) ? 1 : 0);
+            if (lines.any((n) => n > 2)) cost += 1000;
+            plans.add((left: left(i), width: most, heights: [for (final n in lines) runH + (n - 1) * lineH]));
+          }
+          if (cost < least) {
+            least = cost;
+            best = plans;
+          }
+        }
+        if (least >= 1000) tight = true;
+        for (final (i, b) in group.indexed) {
+          out[b.id] = best![i];
         }
       }
-      for (final h in bundles.values) {
-        most = math.max(most, h);
+      return out;
+    }
+
+    final lit = <int?, Map<int, _Plan>>{};
+    _Plan plan(RouteBranch b, List<FigureRun> stack, int? c) {
+      final path = display.pathOf(c);
+      if (path != null && path.contains(b.id)) return (lit[c] ??= litPlans(c, path))[b.id]!;
+      return (left: false, width: math.max(laneW - 28, smallest(b, stack)), heights: [for (final _ in stack) runH]);
+    }
+
+    // 노드 캡슐: 닿는 막대를 덮고 이름만큼 넓힌다. 이 띠를 지나는 갈래와 옆 캡슐 앞에서 멈춘다
+    final style = text.labelLarge;
+    Map<(int, int), (double, double)> capsules() {
+      final out = <(int, int), (double, double)>{};
+      for (final (b, band) in tree.bands.indexed) {
+        final passing = [
+          for (final other in tree.branches)
+            if (other.top < b && b < other.bottom) barX(other, other.bandX[b - other.top]),
+        ];
+        final ends = [
+          for (final junction in band)
+            () {
+              final xs = [
+                for (final id in {...junction.uppers, ...junction.lowers})
+                  if (tree.branches[id] case final x)
+                    for (final lane in x.loop ? x.bandX : [junction.lowers.contains(id) ? x.bandX.first : x.bandX.last]) barX(x, lane),
+              ];
+              return (lo: xs.reduce(math.min), hi: xs.reduce(math.max));
+            }(),
+        ];
+        for (final (j, junction) in band.indexed) {
+          final (:lo, :hi) = ends[j];
+          var left = lo - 14;
+          var right = hi + 14;
+          if (junction.via && passing.isEmpty && band.length == 1) {
+            left = 4;
+            right = width - 4;
+          } else if (junction.stops) {
+            final minLeft = [
+              2.0,
+              for (final x in passing) if (x < lo) x + 9,
+              if (j > 0) (ends[j - 1].hi + lo) / 2 + 3,
+            ].reduce(math.max);
+            final maxRight = [
+              width - 2,
+              for (final x in passing) if (x > hi) x - 9,
+              if (j + 1 < band.length) (hi + ends[j + 1].lo) / 2 - 3,
+            ].reduce(math.min);
+            left = math.max(left, minLeft);
+            right = math.min(right, maxRight);
+            // 그리는 굵기로 잰다(얇게 재면 자리가 있어도 이름이 줄어든다)
+            final weight = junction.end || junction.via ? FontWeight.w700 : FontWeight.w600;
+            final name = display.nameOf(junction.node);
+            final need = textWidth(context, junction.via ? '${context.t.journey.via} · $name' : name, style?.copyWith(fontWeight: weight))
+                    .ceilToDouble() +
+                24;
+            // 모자라면 양쪽으로 고르게, 막힌 쪽은 다른 쪽으로 넓힌다
+            var short = need - (right - left);
+            if (short > 0) {
+              final growL = math.min(short / 2, left - minLeft);
+              left -= growL;
+              short -= growL;
+              final growR = math.min(short, maxRight - right);
+              right += growR;
+              short -= growR;
+              final more = math.min(short, left - minLeft);
+              left -= more;
+              if (short - more > 0.5) tight = true;
+            }
+          }
+          out[(b, j)] = (left, math.max(left + 28 * s, right));
+        }
       }
-      rowH[r] = most;
+      return out;
+    }
+
+    // 역 이름이 캡슐에 다 들어가고, 어느 경로를 골라도 진한 이름이 두 줄 안에 다른 진한 막대를 넘지 않고 서게 그림을 넓힌다(넘치면
+    // 옆으로 넘겨 본다)
+    final choices = [
+      for (var c = 0; c < tree.paths.length; c++) c,
+      if (display.storedPath != null) JourneyDisplay.storedIndex,
+    ];
+    for (var widen = 0; widen < 8; widen++) {
+      tight = false;
+      for (final c in choices) {
+        lit[c] = litPlans(c, display.pathOf(c)!);
+      }
+      capsules();
+      if (!tight) break;
+      width *= 1.1;
+      laneW = width / lanes;
+      lit.clear();
+    }
+
+    double blockOf(_Plan plan) => plan.heights.fold(0.0, (sum, h) => sum + h) + (plan.heights.length - 1) * tickH + 8;
+    // 줄 높이: 지금 고른 것과 상관없이, 어느 경로를 골라도 그 줄의 이름표가 다 들어가게
+    final block = <int, double>{
+      for (final b in tree.branches)
+        b.id: [
+          null,
+          for (final c in b.candidates) c,
+          if (display.storedPath?.contains(b.id) ?? false) JourneyDisplay.storedIndex,
+        ].map((c) => blockOf(plan(b, stackOf(b, c), c))).fold(0.0, math.max),
+    };
+    final rowH = List<double>.filled(tree.rows + 2, 28 * s);
+    for (var r = 1; r <= tree.rows; r++) {
+      final bundles = <int, double>{};
+      for (final b in tree.branches.where((b) => b.top + 1 == r)) {
+        if (b.bundle case final id?) {
+          bundles[id] = (bundles[id] ?? 0) + block[b.id]!;
+        } else {
+          rowH[r] = math.max(rowH[r], block[b.id]! + (b.loop ? 14 * s : 0));
+        }
+      }
+      rowH[r] = bundles.values.fold(rowH[r], math.max);
+    }
+    // 굽이 칸: 굽는 막대가 있는 띠의 위(줄 → 띠)와 아래(띠 → 줄)에만 둔다. 많이 옮길수록 높다
+    double zone(Iterable<double> shifts) {
+      final most = shifts.fold(0.0, math.max);
+      return most < 0.02 ? 0 : (14 + 12 * most).clamp(16, 44) * s;
+    }
+
+    final above = List<double>.filled(tree.rows + 1, 0);
+    final below = List<double>.filled(tree.rows + 1, 0);
+    for (var b = 0; b <= tree.rows; b++) {
+      above[b] = zone([
+        for (final x in tree.branches)
+          if (!x.loop && x.top < b && b <= x.bottom) (x.rowX[b - x.top - 1] - x.bandX[b - x.top]).abs(),
+      ]);
+      below[b] = zone([
+        for (final x in tree.branches)
+          if (!x.loop && x.top <= b && b < x.bottom) (x.bandX[b - x.top] - x.rowX[b - x.top]).abs(),
+      ]);
     }
     final bandTop = List<double>.filled(tree.rows + 1, 0);
     final rowTop = List<double>.filled(tree.rows + 2, 0);
     var y = 0.0;
     for (var b = 0; b <= tree.rows; b++) {
+      y += above[b];
       bandTop[b] = y;
-      y += bandH;
+      y += bandH + below[b];
       if (b < tree.rows) {
         rowTop[b + 1] = y;
         y += rowH[b + 1];
       }
     }
-    final geo = _FigureGeo(width: width, height: y, capsule: capsule, runH: runH, tickH: tickH, labelW: laneW - 28);
-    final startBand = <int, int>{};
+    final geo = FigureGeometry._(width: width, height: y, capsule: 28 * s, lineH: lineH, tickH: tickH);
+    double centerOf(int band) => bandTop[band] + bandH / 2;
+
     final bundleTop = <int, double>{};
-    double xOf(double lane) => lane * laneW + 18;
-    // 묶음(같은 두 노드 사이 나란한 갈래)의 막대 수. 이름표는 묶음의 마지막 막대 오른쪽에서 시작한다(막대가 글자를 가리지 않게)
-    final bundleBars = <int, int>{};
     for (final b in tree.branches) {
-      if (b.bundle case final id?) bundleBars[id] = math.max(bundleBars[id] ?? 0, b.bundleIndex + 1);
-    }
-    for (final b in tree.branches) {
-      final x = xOf(b.x) + b.bundleIndex * 9;
-      geo.barX[b.id] = x;
-      geo.labelX[b.id] = xOf(b.x) + ((b.bundle == null ? 1 : bundleBars[b.bundle]!) - 1) * 9 + 7;
-      // 층을 건너뛰는 이음(앞 갈래가 더 위 띠에서 끝남)은 이 갈래 막대를 그 띠까지 늘려 잇는다
-      final from = b.preds.map((p) => p < 0 ? 0 : tree.branches[p].last).fold(b.layer - 1, math.min);
-      startBand[b.id] = from;
-      final top = bandTop[from] + bandH / 2;
-      final bottom = bandTop[b.last] + bandH / 2;
-      geo.span[b.id] = (top, bottom);
-      var lt = rowTop[b.layer] + 4;
-      if (b.bundle != null) {
-        lt += bundleTop[b.bundle!] ?? 0;
-        bundleTop[b.bundle!] = (bundleTop[b.bundle!] ?? 0) + labelH(b);
+      final stack = geo.stacks[b.id] = stackOf(b, current);
+      final shape = plan(b, stack, current);
+      // 이름표
+      var at = rowTop[b.top + 1] + 4;
+      if (b.bundle case final id?) {
+        at += bundleTop[id] ?? 0;
+        bundleTop[id] = (bundleTop[id] ?? 0) + block[b.id]!;
       }
-      geo.labelTop[b.id] = lt;
-      // 누름 자리: 레인 폭 전체, 노드 띠 안쪽은 뺀다. 묶음은 제 이름표 높이만
-      final left = b.x * laneW + 2;
-      geo.hit[b.id] = b.bundle != null
-          ? Rect.fromLTWH(left, lt - 4, laneW - 4, labelH(b))
-          : Rect.fromLTRB(left, top + bandH / 2, left + laneW - 4, math.max(top + bandH / 2 + 1, bottom - bandH / 2));
-    }
-    // 노드 캡슐: 닿는 갈래의 막대를 덮고, 닿지 않고 이 띠를 지나는 갈래의 막대 앞에서 멈춘다. 이름이 모자라면 그 안에서만 넓힌다
-    final style = Theme.of(context).textTheme.labelLarge;
-    final intruding = {for (final i in tree.intrusions) (i.band, i.junction, i.branch)};
-    for (final (b, band) in tree.bands.indexed) {
-      for (final (j, junction) in band.indexed) {
-        final touching = {...junction.uppers, ...junction.lowers};
-        final xs = [for (final id in touching) geo.barX[id]!];
-        var left = (xs.isEmpty ? xOf(junction.lo) : xs.reduce(math.min)) - 14;
-        var right = (xs.isEmpty ? xOf(junction.hi) : xs.reduce(math.max)) + 14;
-        if (junction.via) {
-          left = 4;
-          right = width - 4;
-        } else if (junction.stops) {
-          // 이 띠를 세로로 지나는 다른 갈래(침범으로 남은 것은 뺌)
-          final passing = [
-            for (final other in tree.branches)
-              if (!touching.contains(other.id) && startBand[other.id]! < b && b < other.last && !intruding.contains((b, j, other.id)))
-                geo.barX[other.id]!,
-          ];
-          final xl = xs.isEmpty ? left : xs.reduce(math.min);
-          final xr = xs.isEmpty ? right : xs.reduce(math.max);
-          final minLeft = [for (final x in passing) if (x < xl) x + 6].fold(2.0, math.max);
-          final maxRight = [for (final x in passing) if (x > xr) x - 6].fold(width - 2, math.min);
-          left = math.max(left, minLeft);
-          right = math.min(right, maxRight);
-          final painter = TextPainter(
-            text: TextSpan(text: display.nameOf(junction.node), style: style),
-            textDirection: TextDirection.ltr,
-            textScaler: MediaQuery.textScalerOf(context),
-            maxLines: 1,
-          )..layout();
-          final need = painter.width + 24;
-          painter.dispose();
-          // 모자라면 양쪽으로 고르게, 막힌 쪽은 다른 쪽으로 넓힌다
-          var short = need - (right - left);
-          if (short > 0) {
-            final growL = math.min(short / 2, left - minLeft);
-            left -= growL;
-            short -= growL;
-            final growR = math.min(short, maxRight - right);
-            right += growR;
-            short -= growR;
-            left -= math.min(short, left - minLeft);
-          }
+      final x = shape.left ? leftOf(b) - shape.width : rightOf(b);
+      final cuts = <double>[];
+      final rows = <FigureLabel>[];
+      var top = at;
+      for (final (i, run) in stack.indexed) {
+        if (i > 0) {
+          cuts.add(top + tickH / 2);
+          rows.add(FigureLabel(rect: Rect.fromLTWH(x, top, shape.width, tickH), left: shape.left, stop: stopAt(b, stack, i)));
+          top += tickH;
         }
-        geo.node[(b, j)] = Rect.fromLTRB(left, bandTop[b], math.max(left + 2 * capsule / 2, right), bandTop[b] + bandH);
+        rows.add(FigureLabel(rect: Rect.fromLTWH(x, top, shape.width, shape.heights[i]), left: shape.left, run: run, tone: i));
+        top += shape.heights[i];
       }
+      geo.labels[b.id] = rows;
+      // 막대: 닿는 노드의 한가운데에서 시작해 닿는 노드의 한가운데에서 끝난다
+      final path = Path();
+      if (b.loop) {
+        final [down, back] = [for (final lane in b.rowX) barX(b, lane)];
+        final turn = rowTop[b.top + 1] + rowH[b.top + 1] - 4 * s - (back - down) / 2;
+        final r = Radius.circular((back - down) / 2);
+        geo.bars[b.id] = FigureBarShape(
+          lead: Path()
+            ..moveTo(down, centerOf(b.top))
+            ..lineTo(down, turn)
+            ..arcToPoint(Offset(back, turn), radius: r, clockwise: false),
+          path: path
+            ..moveTo(back, centerOf(b.top))
+            ..lineTo(back, turn),
+          cuts: cuts,
+          cutX: back,
+        );
+      } else {
+        path.moveTo(barX(b, b.bandX.first), centerOf(b.top));
+        for (var r = b.top + 1; r <= b.bottom; r++) {
+          final row = barX(b, b.rowX[r - b.top - 1]);
+          final before = barX(b, b.bandX[r - b.top - 1]);
+          final after = barX(b, b.bandX[r - b.top]);
+          final y0 = bandTop[r - 1] + bandH;
+          final y1 = rowTop[r] + rowH[r];
+          path.lineTo(before, y0);
+          if (below[r - 1] > 0) _bend(path, Offset(before, y0), Offset(row, rowTop[r]));
+          path.lineTo(row, y1);
+          if (above[r] > 0) _bend(path, Offset(row, y1), Offset(after, bandTop[r]));
+        }
+        path.lineTo(barX(b, b.bandX.last), centerOf(b.bottom));
+        geo.bars[b.id] = FigureBarShape(path: path, cuts: cuts, cutX: barX(b, b.rowX.first));
+      }
+      // 누름 자리: 줄마다 레인 폭, 옆 막대 앞까지. 묶음의 첫 줄은 제 이름표 높이만
+      geo.hits[b.id] = [
+        for (var r = b.top + 1; r <= math.max(b.bottom, b.top + 1); r++)
+          () {
+            final own = rowBars(b, r);
+            final next = [
+              for (final other in tree.branches)
+                if (other.id != b.id && (b.bundle == null || other.bundle != b.bundle))
+                  for (final x in rowBars(other, r)) if (x > own.last) x,
+            ].fold(double.infinity, math.min);
+            final left = own.first - b.bundleIndex * 9 - 16;
+            final right = math.max(own.last + 12, math.min(own.last - b.bundleIndex * 9 + laneW - 20, next - 16));
+            return b.bundle != null && r == b.top + 1
+                ? Rect.fromLTRB(left, at - 4, right, at - 4 + block[b.id]!)
+                : Rect.fromLTRB(left, rowTop[r], right, rowTop[r] + rowH[r]);
+          }(),
+      ];
+    }
+    // 교차: 같은 곡선으로 굽으므로 두 막대의 간격이 0이 되는 높이가 하나다
+    for (final cross in tree.crossings) {
+      final (a, b) = (tree.branches[cross.a], tree.branches[cross.b]);
+      final a0 = barX(a, a.rowX[cross.band - a.top - 1]), a1 = barX(a, a.bandX[cross.band - a.top]);
+      final b0 = barX(b, b.rowX[cross.band - b.top - 1]), b1 = barX(b, b.bandX[cross.band - b.top]);
+      final f = ((b0 - a0) / ((a1 - a0) - (b1 - b0))).clamp(0.0, 1.0);
+      var lo = 0.0, hi = 1.0;
+      for (var i = 0; i < 24; i++) {
+        final t = (lo + hi) / 2;
+        3 * t * t - 2 * t * t * t < f ? lo = t : hi = t;
+      }
+      final t = (lo + hi) / 2;
+      // 세로 조절점이 모두 가운데 높이인 3차 곡선의 높이
+      final v = 1.5 * t * (1 - t) * (1 - t) + 1.5 * t * t * (1 - t) + t * t * t;
+      geo.crossings.add((a: cross.a, b: cross.b, at: Offset(a0 + (a1 - a0) * f, bandTop[cross.band] - above[cross.band] * (1 - v))));
+    }
+    for (final MapEntry(key: (b, j), value: (left, right)) in capsules().entries) {
+      geo.nodes[(b, j)] = Rect.fromLTRB(left, bandTop[b], right, bandTop[b] + bandH);
     }
     return geo;
   }
@@ -415,16 +802,16 @@ class MiniRouteMap extends StatefulWidget {
 
 class _MiniRouteMapState extends State<MiniRouteMap> with SingleTickerProviderStateMixin {
   late final AnimationController _anim = AnimationController(vsync: this, duration: figureFade, value: 1);
-  int? _from;
+  List<int>? _from;
 
   @override
   void didUpdateWidget(MiniRouteMap old) {
     super.didUpdateWidget(old);
     if (old.display.tree != widget.display.tree) {
-      _from = widget.current;
+      _from = widget.display.pathOf(widget.current);
       _anim.value = 1;
-    } else if (old.current != widget.current) {
-      _from = old.current;
+    } else if (!listEquals(old.display.pathOf(old.current), widget.display.pathOf(widget.current))) {
+      _from = old.display.pathOf(old.current);
       _anim.forward(from: 0);
     }
   }
@@ -442,16 +829,18 @@ class _MiniRouteMapState extends State<MiniRouteMap> with SingleTickerProviderSt
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final current = widget.current;
+    final path = display.pathOf(current);
     final colors = [
       for (final b in tree.branches)
         () {
-          final runs = display.runsOf(b.id, current: current);
+          final travel = display.runsOf(b.id, current: current);
+          final runs = b.up ? travel.reversed.toList() : travel;
           return (
             pieces: [for (final (i, run) in runs.indexed) (meters: run.meters, color: colorOfHex(run.color) ?? routeNeutral(context, i))],
           );
         }(),
     ];
-    final height = math.max(26.0, (tree.lanes - 1) * 9 + 16);
+    final height = math.max(26.0, (tree.lanes - 1) * 12 + 16);
     final small = text.labelSmall?.copyWith(color: tokens.textMuted);
     final legs = display.choices.isEmpty ? const <JourneyLeg>[] : display.choices.first.journey.legs;
     return ExcludeSemantics(
@@ -468,8 +857,8 @@ class _MiniRouteMapState extends State<MiniRouteMap> with SingleTickerProviderSt
                 painter: _MiniPainter(
                   tree: tree,
                   pieces: [for (final c in colors) c.pieces],
-                  from: _from ?? current,
-                  to: current,
+                  from: _from,
+                  to: path,
                   t: Curves.easeOut.transform(_anim.value),
                   tokens: tokens,
                 ),
@@ -501,13 +890,13 @@ class _MiniPainter extends CustomPainter {
 
   final RouteTree tree;
   final List<List<({int meters, Color color})>> pieces;
-  final int? from;
-  final int? to;
+  /// 앞 경로와 지금 경로의 갈래(고른 것이 없으면 null).
+  final List<int>? from;
+  final List<int>? to;
   final double t;
   final AppTokens tokens;
 
-  double _weight(int? cand, int branch) =>
-      cand == null || cand >= tree.paths.length ? 0 : (tree.paths[cand].contains(branch) ? 1 : 0);
+  double _weight(List<int>? path, int branch) => path != null && path.contains(branch) ? 1 : 0;
 
   double _lit(int branch) => _weight(from, branch) + (_weight(to, branch) - _weight(from, branch)) * t;
 
@@ -519,38 +908,46 @@ class _MiniPainter extends CustomPainter {
     double bx(int b) => padX + b * (size.width - 2 * padX) / rows;
     final lanes = tree.lanes;
     final gap = lanes <= 1 ? 0.0 : (size.height - 2 * padY) / (lanes - 1);
-    double ly(RouteBranch b) => (lanes <= 1 ? size.height / 2 : padY + b.x * gap) + b.bundleIndex * 2.5;
-    // 접점 높이: 닿는 갈래 레인의 가운데
-    final jy = <(int, int), double>{};
-    for (final (b, band) in tree.bands.indexed) {
-      for (final (j, junction) in band.indexed) {
-        final ys = [for (final id in {...junction.uppers, ...junction.lowers}) ly(tree.branches[id])];
-        jy[(b, j)] = ys.isEmpty ? size.height / 2 : (ys.reduce(math.min) + ys.reduce(math.max)) / 2;
-      }
-    }
-    double? junctionY(int band, int branch, {required bool lower}) {
-      if (band < 0 || band >= tree.bands.length) return null;
-      for (final (j, junction) in tree.bands[band].indexed) {
-        if ((lower ? junction.lowers : junction.uppers).contains(branch)) return jy[(band, j)];
-      }
-      return null;
-    }
-
-    final paths = <int, (Path, double, double, double)>{};
+    double ly(double lane) => lanes <= 1 ? size.height / 2 : padY + lane * gap;
+    // 접점 높이: 닿는 자리의 가운데. 닿는 막대는 그 점으로 모이고, 닿지 않는 막대는 세로 그림과 같은 쪽으로 비켜 지난다
+    double jy(RouteJunction junction) => ly((junction.lo + junction.hi) / 2);
+    double endOf(RouteBranch b, int band) =>
+        jy(tree.bands[band].firstWhere((j) => (band == b.top ? j.lowers : j.uppers).contains(b.id)));
+    // 굽이 길이: 띠마다 모든 막대가 같아야 차례가 지켜진다
+    final d = math.min(12.0, (bx(1) - bx(0)) / 3);
+    final paths = <int, Path>{};
     for (final b in tree.branches) {
-      final startBand = b.preds.map((p) => p < 0 ? 0 : tree.branches[p].last).fold(b.layer - 1, math.min);
-      final y1 = ly(b);
-      final y0 = junctionY(startBand, b.id, lower: true) ?? y1;
-      final y3 = junctionY(b.last, b.id, lower: false) ?? y1;
-      final x0 = bx(startBand);
-      final x3 = bx(b.last);
-      final d = math.min(12.0, (x3 - x0) / 3);
-      final path = Path()
-        ..moveTo(x0, y0)
-        ..cubicTo(x0 + d * 0.6, y0, x0 + d * 0.4, y1, x0 + d, y1)
-        ..lineTo(x3 - d, y1)
-        ..cubicTo(x3 - d * 0.4, y1, x3 - d * 0.6, y3, x3, y3);
-      paths[b.id] = (path, x0, x3, y1);
+      final off = b.bundleIndex * 2.5;
+      final path = Path();
+      final x0 = bx(b.top);
+      if (b.loop) {
+        final [near, far] = [for (final lane in b.rowX) ly(lane)];
+        final y0 = endOf(b, b.top);
+        final turn = x0 + (bx(1) - bx(0)) * 0.6;
+        path
+          ..moveTo(x0, y0)
+          ..cubicTo(x0 + d * 0.5, y0, x0 + d * 0.5, near, x0 + d, near)
+          ..lineTo(turn, near)
+          ..arcToPoint(Offset(turn, far), radius: Radius.circular((far - near).abs() / 2))
+          ..lineTo(x0 + d, far)
+          ..cubicTo(x0 + d * 0.5, far, x0 + d * 0.5, y0, x0, y0);
+        paths[b.id] = path;
+        continue;
+      }
+      var at = endOf(b, b.top);
+      path.moveTo(x0, at);
+      for (var r = b.top + 1; r <= b.bottom; r++) {
+        final row = ly(b.rowX[r - b.top - 1]) + off;
+        final next = r == b.bottom ? endOf(b, r) : ly(b.bandX[r - b.top]) + off;
+        final from = bx(r - 1);
+        final to = bx(r);
+        path
+          ..cubicTo(from + d * 0.5, at, from + d * 0.5, row, from + d, row)
+          ..lineTo(to - d, row)
+          ..cubicTo(to - d * 0.5, row, to - d * 0.5, next, to, next);
+        at = next;
+      }
+      paths[b.id] = path;
     }
     final none = to == null && from == null;
     // 1) 흐린 회색 바탕(고른 것이 없으면 모두 보통 회색)
@@ -558,7 +955,7 @@ class _MiniPainter extends CustomPainter {
       final lit = _lit(b.id);
       if (lit >= 0.999) continue;
       canvas.drawPath(
-        paths[b.id]!.$1,
+        paths[b.id]!,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = none ? 2.6 : 2
@@ -566,36 +963,37 @@ class _MiniPainter extends CustomPainter {
           ..color = tokens.textMuted.withValues(alpha: (none ? 0.8 : 0.4) * (1 - lit)),
       );
     }
-    // 2) 지금 경로: 계통 묶음마다 노선 색, km 비례로 가로를 나눈다
+    // 2) 지금 경로: 계통 묶음마다 노선 색, km 비례로 선의 길이를 나눈다
     final order = [...tree.branches]..sort((a, b) => _lit(a.id).compareTo(_lit(b.id)));
     for (final b in order) {
       final lit = _lit(b.id);
       if (lit <= 0.001) continue;
-      final (path, x0, x3, y1) = paths[b.id]!;
+      final metric = paths[b.id]!.computeMetrics().first;
       final list = pieces[b.id];
       final total = math.max(1, list.fold(0, (sum, p) => sum + p.meters));
-      var at = x0;
+      // 묶음 사이 고리는 선 위에 서고, 양 끝 노드와 서로에게서 떨어진다(짧은 묶음도 보이게)
+      final apart = math.min(9.0, metric.length / (list.length + 1));
       final cuts = <double>[];
+      var sum = 0;
+      for (final (i, piece) in list.take(list.length - 1).indexed) {
+        sum += piece.meters;
+        cuts.add((metric.length * sum / total).clamp((cuts.lastOrNull ?? 0) + apart, metric.length - apart * (list.length - 1 - i)));
+      }
       for (final (i, piece) in list.indexed) {
-        final next = i == list.length - 1 ? x3 + 4 : at + (x3 - x0) * piece.meters / total;
-        canvas.save();
-        canvas.clipRect(Rect.fromLTRB(i == 0 ? x0 - 4 : at, -10, next, size.height + 10));
         canvas.drawPath(
-          path,
+          metric.extractPath(i == 0 ? 0 : cuts[i - 1], i == list.length - 1 ? metric.length : cuts[i]),
           Paint()
             ..style = PaintingStyle.stroke
             ..strokeWidth = 2 + 2.5 * lit
             ..strokeCap = StrokeCap.round
             ..color = piece.color.withValues(alpha: lit),
         );
-        canvas.restore();
-        if (i > 0) cuts.add(at);
-        at = next;
       }
-      for (final x in cuts) {
-        canvas.drawCircle(Offset(x, y1), 2.4, Paint()..color = tokens.paper.withValues(alpha: lit));
+      for (final cut in cuts) {
+        final at = metric.getTangentForOffset(cut)!.position;
+        canvas.drawCircle(at, 2.4, Paint()..color = tokens.paper.withValues(alpha: lit));
         canvas.drawCircle(
-          Offset(x, y1),
+          at,
           2.4,
           Paint()
             ..style = PaintingStyle.stroke
@@ -606,13 +1004,14 @@ class _MiniPainter extends CustomPainter {
     }
     // 3) 노드: 출발·도착은 꽉 찬 점, 경유는 마름모, 합류·갈림은 흰 고리. 노드 아닌 합류는 점 없음
     for (final (b, band) in tree.bands.indexed) {
-      for (final (j, junction) in band.indexed) {
+      for (final junction in band) {
         if (!junction.stops) continue;
-        final c = Offset(bx(b), jy[(b, j)]!);
+        final c = Offset(bx(b), jy(junction));
         final lit = junction.end || junction.via || none
             ? 1.0
             : {...junction.uppers, ...junction.lowers}.map(_lit).fold(0.0, math.max) * 0.65 + 0.35;
-        final ink = tokens.text.withValues(alpha: lit);
+        // 고리 테두리 밑으로 선이 비치지 않게 불투명한 섞은 색을 쓴다
+        final ink = Color.lerp(tokens.paper, tokens.text, lit)!;
         if (junction.end) {
           canvas.drawCircle(c, 4.5, Paint()..color = ink);
         } else if (junction.via) {
@@ -687,7 +1086,10 @@ class FigureEntry extends StatelessWidget {
                       child: Text(t.figure, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.labelLarge?.copyWith(color: tokens.textMuted)),
                     ),
                     if (label != null)
-                      Flexible(child: Text(label!, maxLines: 1, overflow: TextOverflow.ellipsis, style: text.labelLarge?.copyWith(color: accent))),
+                      Expanded(
+                        child: Text(label!,
+                            maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.end, style: text.labelLarge?.copyWith(color: accent)),
+                      ),
                     Icon(label != null ? Icons.expand_more : Icons.open_in_full,
                         size: label != null ? 20 : 16, color: label != null ? accent : tokens.textMuted),
                   ],

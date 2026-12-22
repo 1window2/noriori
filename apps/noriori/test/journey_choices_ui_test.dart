@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
+import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/record/controller/journey_controller.dart';
 import 'package:noriori/features/record/controller/journey_display.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart' show nodeNamesOnProvider;
@@ -149,7 +150,7 @@ void main() {
     // 경유 줄 이름표, 경계 줄의 「경유」(ko는 같은 글)
     expect(find.text(t.via), findsWidgets);
     expect(find.text(t.viaChange), findsOneWidget);
-    expect(find.text(t.boundaryStop), findsOneWidget);
+    expect(find.text(noWidow(t.boundaryStop)), findsOneWidget);
     expect(find.text(t.boundaryVia), findsNWidgets(t.via == t.boundaryVia ? 2 : 1));
     // 위가 경유 줄의 「여기서 갈아탐」, 아래가 V 경계의 「내림」
     final switches = find.byType(Switch);
