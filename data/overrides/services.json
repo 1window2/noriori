@@ -39377,8 +39377,7 @@
   ],
   "_level": "high",
   "_unverified": [
-   "이 구간을 따로 안내하기 시작한 날을 모름(시작은 범위로 적음)",
-   "기호 P의 동쪽 끝: 역 번호는 狩留家까지이고 노선도의 색 선은 그 너머로 이어짐(공식 広島エリア 노선도). 三次 동쪽은 확인하지 못해 붙이지 않음"
+   "이 구간을 따로 안내하기 시작한 날을 모름(시작은 범위로 적음)"
   ],
   "naming": {
    "step": "3",
@@ -39458,7 +39457,57 @@
    "read": "2026-12-23",
    "through": "안 달림: 회사 구간 시각표의 始発·終着과 열차 번호로 확인(2026-12-22 하루치)",
    "other": "芸備線(三次～広島)"
-  }
+  },
+  "marks": [
+   {
+    "route": "r_hakubi_line",
+    "from": "n_niimi",
+    "to": "n_bitchu_kojiro",
+    "valid_from": "[2016-03-26..2020-09-01]",
+    "color": "#8B72C0",
+    "color_src": "공식 広島エリア路線図 https://www.jr-odekake.net/station/pdf/cnh.pdf 의 芸備線 선 색(벡터 값, 2026-12-22 열람) (high)",
+    "code": "P",
+    "code_src": "岡山エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf (2026-03-14 현재, 2026-12-23 열람): 芸備線의 P와 보라 선이 新見에서 備中神代를 지나 지도 끝까지. 広島エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_hiroshima.pdf (2022-03-12 현재, 2026-12-23 열람): 広島에서 塩町 너머 지도 끝까지. 시작: 2020-09-01 현재 역 번호 노선도 https://web.archive.org/web/20201130071549/https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf에 이미 같은 꼴이고, 2016-03-26 작성한 岡山 노선도 https://web.archive.org/web/20160411194510/http://www.jr-odekake.net/eki/pdf/oka.pdf는 회색 (high; 기호 시작 [2016-03-26..2020-09-01] 가운데 하루)",
+    "shape": {
+     "frame": "square",
+     "style": "fill",
+     "ink": "FFFFFF"
+    },
+    "shape_src": "공식 広島エリア 역번호 노선도 PDF(ubn_hiroshima.pdf, 2022-03-12 현재): 색 정사각형 안 흰 글자"
+   },
+   {
+    "route": "r_geibi_line",
+    "from": "n_bitchu_kojiro",
+    "to": "n_bingo_ochiai",
+    "valid_from": "[2016-03-26..2020-09-01]",
+    "color": "#8B72C0",
+    "color_src": "공식 広島エリア路線図 https://www.jr-odekake.net/station/pdf/cnh.pdf 의 芸備線 선 색(벡터 값, 2026-12-22 열람) (high)",
+    "code": "P",
+    "code_src": "岡山エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf (2026-03-14 현재, 2026-12-23 열람): 芸備線의 P와 보라 선이 新見에서 備中神代를 지나 지도 끝까지. 広島エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_hiroshima.pdf (2022-03-12 현재, 2026-12-23 열람): 広島에서 塩町 너머 지도 끝까지. 시작: 2020-09-01 현재 역 번호 노선도 https://web.archive.org/web/20201130071549/https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf에 이미 같은 꼴이고, 2016-03-26 작성한 岡山 노선도 https://web.archive.org/web/20160411194510/http://www.jr-odekake.net/eki/pdf/oka.pdf는 회색 (high; 기호 시작 [2016-03-26..2020-09-01] 가운데 하루)",
+    "shape": {
+     "frame": "square",
+     "style": "fill",
+     "ink": "FFFFFF"
+    },
+    "shape_src": "공식 広島エリア 역번호 노선도 PDF(ubn_hiroshima.pdf, 2022-03-12 현재): 색 정사각형 안 흰 글자"
+   },
+   {
+    "route": "r_geibi_line",
+    "from": "n_bingo_ochiai",
+    "to": "n_miyoshi",
+    "valid_from": "[2015-03-14..2016-03-26]",
+    "color": "#8B72C0",
+    "color_src": "공식 広島エリア路線図 https://www.jr-odekake.net/station/pdf/cnh.pdf 의 芸備線 선 색(벡터 값, 2026-12-22 열람) (high)",
+    "code": "P",
+    "code_src": "広島エリア 노선도 https://www.jr-odekake.net/station/pdf/cnh.pdf (2023-04-01부터, 2026-12-23 열람): 芸備線의 P와 보라 선이 広島에서 備後落合까지. 시작: 2016-03-26 작성한 같은 노선도 https://web.archive.org/web/20170220232757/http://www.jr-odekake.net/eki/pdf/cnh.pdf에 이미 같은 꼴이고, 2015-03-14 작성한 노선도 https://web.archive.org/web/20160326145210/http://www.jr-odekake.net/eki/pdf/cnh.pdf는 狩留家에서 지도가 끝남 (high; 기호 시작 [2015-03-14..2016-03-26] 가운데 하루)",
+    "shape": {
+     "frame": "square",
+     "style": "fill",
+     "ink": "FFFFFF"
+    },
+    "shape_src": "공식 広島エリア 역번호 노선도 PDF(ubn_hiroshima.pdf, 2022-03-12 현재): 색 정사각형 안 흰 글자"
+   }
+  ]
  },
  {
   "id": "s_kishin_himeji_tsuyama",
