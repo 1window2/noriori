@@ -299,6 +299,7 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | `storedJourney` (`stored_journey.dart`) | 저장된 구간 열, 날짜 → 경로(`Journey`). 조합 검증 없이 되살리고, 저장 → 되살림의 칸 열(`pathKey`)이 같음 | §6.1 |
 | `planJourneyEdit` (`records/journey_edit.dart`) | 옛 하위와 새 조각(노선 열·칸·두 끝) → 차례를 지키는 최대 점수 짝, 지울 하위, 메모가 옮겨지는 조각 | §6.1 |
 | `journeyShape` (`records/journey_shape.dart`) | 묶음 차례의 두 끝 → 온전함·겹침·끊김·짝 어긋남과 그 자리 | §6.1 |
+| `rideServices`, `rideGroups` (`records/ride_services.dart`) | 저장된 기록, 식별 색·기호(`RouteMarks`) → 기록마다 그 이름으로 찾을 운행 계통. 검색어가 있는 동안만 묶음마다 끊어 구함 | §6.1 |
 | `buildRouteTree` (`route_tree.dart`) | 후보 경로들 → 경로 그림(갈래·노드·레인·조합, 누름 → 해제·후보·조합, 대체 후보, 함께 바뀐 구간). 배치는 노드 침범 최소가 1순위 | §6, 구현 설계 §2 |
 | `legMarks`, `serviceOptions`, `pickLegService` (`leg_marks.dart`) | 경로, 경계 판정, 고른 계통, 식별 색·기호(`RouteMarks`) → 구간마다 보이는 이름(고른 계통 > 직통 줄 전체를 덮고 두 끝에 서는 넓지 않은 계통 하나 > 법적 노선)·색·기호, 고를 계통과 이웃 묶기 | §6 |
 | `yearlyStats`, `dailyActivity`, `closedRides`, `remainingSections` | 탄 기록 → 연도별, 활동, 폐선 컬렉션, 남은 구간 | §6 |

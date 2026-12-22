@@ -164,6 +164,8 @@ M=[
  ('왕복은 똑같이 펼쳐질 때만',CORE+'records/journey_way_back.dart',"  return differs ? other : null;","  return null;"),
  ('왕복은 돌아오는 방향의 한 방향 칸을 막음',CORE+'records/journey_way_back.dart',"      if (path.reason == ExpandReason.oneWay) return (block: WayBackBlock.oneWay, node: null);\n",""),
  ('왕복은 고리의 도는 방향을 바꿈',CORE+'records/journey_way_back.dart',"{ seqUp => seqDown, seqDown => seqUp, final other => other }","{ final other => other }"),
+ ('계통으로 찾기: 구간에 고른 계통도',CORE+'records/ride_services.dart',"?ride.serviceId?.value, for (final leg in ride.legs) ?leg.shownServiceId","?ride.serviceId?.value"),
+ ('계통으로 찾기: 노선과 이름이 같은 계통은 스스로 붙지 않음',CORE+'records/ride_services.dart'," when !sameNamed.containsKey(serviceId)",""),
  ('묶음 모양: 같은 차례만 겹침',CORE+'records/journey_shape.dart',"      if ((a.seq ?? 0) == (c.seq ?? 0)) return JourneyShape(JourneyShapeKind.overlap, b);\n",""),
  ('묶음 모양: 나누기 조각은 겹침이 아님',CORE+'records/journey_shape.dart',"    final joined = groupOf(x) == groupOf(y);","    final joined = groupOf(x) == groupOf(y) && a.seq != c.seq;"),
  ('묶음 모양: 끊김이 짝 어긋남보다 먼저',CORE+'records/journey_shape.dart',"  return gap ?? mismatch ?? JourneyShape.ok;","  return mismatch ?? gap ?? JourneyShape.ok;"),

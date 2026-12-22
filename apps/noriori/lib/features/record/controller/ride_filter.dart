@@ -119,9 +119,15 @@ final class RideQuery {
       );
 }
 
-/// 내 기록에 나온 역·노선의 모든 이름 (실시간 찾기의 색인). 판의 찾기(상한 60건)를 거치지 않고 앱 안에서 견준다.
+/// 내 기록에 나온 역·노선·운행 계통의 모든 이름 (실시간 찾기의 색인). 판의 찾기(상한 60건)를 거치지 않고 앱 안에서 견준다.
 final class RideSearchIndex {
-  const RideSearchIndex({this.nodes = const {}, this.nodeNames = const {}, this.lineNames = const {}});
+  const RideSearchIndex({
+    this.nodes = const {},
+    this.nodeNames = const {},
+    this.lineNames = const {},
+    this.services = const {},
+    this.serviceNames = const {},
+  });
 
   /// 기록마다 탄 역·내린 역·구간 안의 역.
   final Map<RideId, RideNodeIndex> nodes;
@@ -131,9 +137,15 @@ final class RideSearchIndex {
 
   /// 노선마다 모든 언어의 이름·옛 이름·별칭.
   final Map<String, List<String>> lineNames;
+
+  /// 기록마다 그 기록이 탄 것으로 보이는 운행 계통([rideServices]).
+  final Map<RideId, Set<String>> services;
+
+  /// 운행 계통마다 모든 언어의 이름·읽기·옛 이름·별칭.
+  final Map<String, List<String>> serviceNames;
 }
 
-/// 검색어에 맞은 역과 노선. 검색어 하나에 한 번 만들어 기록마다 견준다.
+/// 검색어에 맞은 역·노선·운행 계통. 검색어 하나에 한 번 만들어 기록마다 견준다.
 final class RideTextHits {
   RideTextHits(String text, RideSearchIndex index)
       : matcher = SearchMatcher(text.trim()),
@@ -146,12 +158,17 @@ final class RideTextHits {
       for (final MapEntry(key: line, value: names) in index.lineNames.entries)
         if (names.any(matcher.matches)) line,
     };
+    services = {
+      for (final MapEntry(key: service, value: names) in index.serviceNames.entries)
+        if (names.any(matcher.matches)) service,
+    };
   }
 
   final SearchMatcher matcher;
   final RideSearchIndex _index;
   late final Set<String> nodes;
   late final Set<String> lines;
+  late final Set<String> services;
 
   /// 역 하나(노드 [node], 저장 이름표 [label])가 검색어에 맞는가. 연결 역 강조가 쓴다.
   bool nodeMatches(String? node, String label) => matcher.matches(label) || (node != null && nodes.contains(node));
@@ -170,6 +187,7 @@ final class RideTextHits {
     if (matcher.matches(ride.lineLabel)) return true;
     if (ride.serviceName case final name? when matcher.matches(name)) return true;
     if (ride.lineIds.any(lines.contains)) return true;
+    if (_index.services[ride.rideId]?.any(services.contains) ?? false) return true;
     final at = _index.nodes[ride.rideId];
     if (filter.matchFrom && (matcher.matches(ride.fromLabel) || nodes.contains(at?.fromNode ?? ride.fromNode))) return true;
     if (filter.matchTo && (matcher.matches(ride.toLabel) || nodes.contains(at?.toNode ?? ride.toNode))) return true;

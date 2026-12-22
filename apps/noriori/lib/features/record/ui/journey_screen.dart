@@ -148,18 +148,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       // 저장된 경계 값과 계통
       final stored = _stored(_date);
       final legs = stored.legs;
-      var k = 0;
-      for (final (m, ride) in edit.members.indexed) {
-        for (var j = 0; j < ride.legs.length; j++, k++) {
-          if (k + 1 >= legs.length) break;
-          final key = _keyOf(legs[k], legs[k + 1]);
-          if (j + 1 < ride.legs.length) {
-            _storedAlight[key] = ride.transferNodes.contains(ride.legs[j].toNode);
-          } else if (m + 1 < edit.members.length) {
-            // 짝이 어긋났으면(§7.2) 어느 한쪽이라도 내렸으면 내린 것으로 연다. 저장하면 두 끝을 같은 값으로 쓴다
-            _storedAlight[key] = ride.toAlighted || edit.members[m + 1].fromAlighted;
-          }
-        }
+      // 짝이 어긋났으면(§7.2) 내린 것으로 연다. 저장하면 두 끝을 같은 값으로 쓴다
+      for (final (k, alighted) in storedAlights(edit.members).indexed) {
+        _storedAlight[_keyOf(legs[k], legs[k + 1])] = alighted;
       }
       _services[stored.pathKey] = [for (final leg in edit.legs) leg.shownServiceId];
       // 저장된 경로가 기준이다(엔진 검증 없음). 겹쳤으면 고르지 않은 상태로 연다

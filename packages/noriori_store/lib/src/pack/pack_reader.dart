@@ -901,7 +901,7 @@ final class PackReader {
     return [for (final (_, _, _, _, hit) in ranked.take(limit)) hit];
   }
 
-  /// [kind](`node`·`line`) 항목마다 이름이 될 수 있는 모든 글: 모든 언어의 이름·읽기, 노선·계통 한정 이름, 옛 이름, 별칭.
+  /// [kind](`node`·`line`·`service`) 항목마다 이름이 될 수 있는 모든 글: 모든 언어의 이름·읽기, 노선·계통 한정 이름, 옛 이름, 별칭.
   /// 기록 목록의 실시간 찾기가 내 기록에 나온 항목만 한 번 읽어 앱 안에서 견준다([search]의 상한을 피한다).
   Future<Map<String, List<String>>> nameTexts(String kind, Iterable<String> ids) async {
     final all = ids.toSet().toList();

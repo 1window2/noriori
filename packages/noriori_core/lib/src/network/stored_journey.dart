@@ -8,7 +8,8 @@ part of 'journey_finder.dart';
 // 저장 전 경로와 같다.
 
 /// 기록 구간 [legs](묶음 차례로 모든 하위의 구간을 한 줄로 편 것)의 경로. [date]는 탑승일 원문이다(모르면 null).
-Journey storedJourney(Network network, List<RideLeg> legs, {String? date}) {
+/// [seams]가 거짓이면 이음매를 찾지 않는다: 그날의 망을 세우는 일이 커서, 날이 저마다 다른 기록을 한꺼번에 볼 때 쓴다.
+Journey storedJourney(Network network, List<RideLeg> legs, {String? date, bool seams = true}) {
   final day = network.rideDate(date == null ? null : DateSpan.parse(date));
   final resolver = RouteResolver(network);
   final out = <JourneyLeg>[];
@@ -26,9 +27,9 @@ Journey storedJourney(Network network, List<RideLeg> legs, {String? date}) {
     ));
     edges.add(x.edges);
   }
-  final seams = <SeamInfo?>[];
+  final found = <SeamInfo?>[];
   final splits = <ViaSplit>[];
-  final graph = day == null ? null : _graphOf(network, day);
+  final graph = day == null || !seams ? null : _graphOf(network, day);
   for (var b = 0; b + 1 < out.length; b++) {
     final a = out[b];
     final c = out[b + 1];
@@ -41,7 +42,7 @@ Journey storedJourney(Network network, List<RideLeg> legs, {String? date}) {
         }
       }
     }
-    seams.add(seam);
+    found.add(seam);
     if (a.routeId == c.routeId && a.to == c.from && a.direction == c.direction) {
       splits.add(ViaSplit(b, change: false, glue: _glues(network, resolver, a, c, edges[b], edges[b + 1], day)));
     }
@@ -50,7 +51,7 @@ Journey storedJourney(Network network, List<RideLeg> legs, {String? date}) {
     out,
     day: day,
     dated: day != null,
-    seams: seams.any((seam) => seam != null) ? seams : const [],
+    seams: found.any((seam) => seam != null) ? found : const [],
     viaSplits: splits,
     cost: out.fold(0, (sum, leg) => sum + leg.meters),
     edges: edges,

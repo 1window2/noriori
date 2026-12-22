@@ -3,6 +3,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart' show RideNodeIndex, RideSummary;
 
 import '../../../app/session_providers.dart';
+import 'journey_display.dart' show routeMarksProvider, sameNamedProvider;
 import 'ride_filter.dart';
 import '../../../app/shown_name.dart';
 
@@ -84,8 +85,33 @@ final rideNodeIndexProvider = StreamProvider.autoDispose<Map<RideId, RideNodeInd
   (ref) => ref.watch(recordQueriesProvider).watchAllRideNodes(),
 );
 
-/// 실시간 찾기의 색인. 내 기록에 나온 표시 역과 노선만 이름을 읽는다(신호장·분기점은 뺀다).
+/// 기록마다 탄 것으로 보이는 운행 계통([rideServices]). 검색어가 있는 동안만 읽는다. 기록이 바뀌면 다시 읽는다.
+final rideServicesProvider = FutureProvider.autoDispose<Map<RideId, Set<String>>>((ref) async {
+  // 기록이 바뀔 때마다 목록이 새로 온다
+  await ref.watch(rideSummariesProvider.future);
+  final network = ref.watch(networkProvider);
+  final (marks, sameNamed, rides) = await (
+    ref.watch(routeMarksProvider.future),
+    ref.watch(sameNamedProvider.future),
+    ref.watch(sessionProvider).records.allRides(),
+  ).wait;
+  final out = <RideId, Set<String>>{};
+  // 날이 저마다 다르면 묶음마다 그날 계통을 펼친다. 기록이 많아도 화면이 멎지 않게 끊어 간다
+  final slice = Stopwatch()..start();
+  for (final group in rideGroups(rides.where((ride) => !ride.isDeleted))) {
+    out.addAll(rideServices(network, group, marks: marks, sameNamed: sameNamed));
+    if (slice.elapsedMilliseconds < 8) continue;
+    await Future<void>.delayed(Duration.zero);
+    if (!ref.mounted) return out;
+    slice.reset();
+  }
+  return out;
+});
+
+/// 실시간 찾기의 색인. 운행 계통을 정하는 동안에는 역과 노선으로만 찾고, 정해지면 더한다.
+/// 내 기록에 나온 표시 역·노선·운행 계통만 이름을 읽는다(신호장·분기점은 뺀다).
 final rideSearchIndexProvider = FutureProvider.autoDispose<RideSearchIndex>((ref) async {
+  final services = ref.watch(rideServicesProvider).value ?? const <RideId, Set<String>>{};
   final nodes = await ref.watch(rideNodeIndexProvider.future);
   final rides = await ref.watch(rideSummariesProvider.future);
   final network = ref.watch(networkProvider);
@@ -102,6 +128,8 @@ final rideSearchIndexProvider = FutureProvider.autoDispose<RideSearchIndex>((ref
     nodes: nodes,
     nodeNames: await reader.nameTexts('node', shown),
     lineNames: await reader.nameTexts('line', lines),
+    services: services,
+    serviceNames: await reader.nameTexts('service', services.values.expand((ids) => ids)),
   );
 });
 

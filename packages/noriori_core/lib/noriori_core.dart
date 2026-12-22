@@ -42,6 +42,7 @@ export 'src/network/station_state.dart';
 export 'src/network/tapped_lines.dart';
 export 'src/pack/pack_choice.dart';
 export 'src/records/ride_changes.dart';
+export 'src/records/ride_services.dart';
 export 'src/records/change.dart';
 export 'src/records/derived.dart';
 export 'src/records/journey_edit.dart';

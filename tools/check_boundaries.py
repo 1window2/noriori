@@ -102,6 +102,7 @@ CMP={
  'packages/noriori_core/lib/src/pack/pack_choice.dart':(2,'판 이름(날짜·고침 번호) 순서'),
  'packages/noriori_core/lib/src/records/journey_fill.dart':(4,'채움 후보·사슬 시작점 정렬(만든 시각, 기록 ID)'),
  'packages/noriori_core/lib/src/records/journey_shape.dart':(3,'이어 탄 기록 하위의 묶음 차례 정렬(seq, 만든 시각, 기록 ID)'),
+ 'packages/noriori_core/lib/src/records/ride_services.dart':(1,'이어 볼 묶음을 탑승일 원문 차례로 세움(같은 날을 모으는 정렬)'),
  'packages/noriori_core/lib/src/score/activity.dart':(3,'폐지 해·노선 ID 정렬'),
  'packages/noriori_core/lib/src/score/browse_tree.dart':(3,'남은 거리·노선 순서 정렬 2, 가장 늦게 끝난 소속 행 1'),
  'packages/noriori_core/lib/src/score/collection.dart':(5,'완주율·순서·거리 정렬'),
