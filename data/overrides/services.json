@@ -24349,9 +24349,11 @@
    "list": "역·시각표 노선 목록",
    "printed": "筑肥線",
    "src": [
-    "https://www.jrkyushu-timetable.jp/jr-k_time/r_tikuhi.html"
+    "https://www.jrkyushu-timetable.jp/jr-k_time/r_tikuhi.html",
+    "https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-22",
+   "through": "이어 달림: 노선별 역 시각표 목록은 唐津까지 싣지만, 회사 역 번호 노선도가 筑肥線의 번호(JK)를 唐津線의 西唐津(JK21)까지 잇고 筑肥線 역의 시각표가 「唐津・西唐津方面」으로 적음(2026-12-23 봄). 西唐津의 시각표 목록은 唐津線만 적음"
   }
  },
  {
