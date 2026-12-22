@@ -545,7 +545,7 @@ void main() {
           overrides: _rides(const [_a, _b, _c]),
           locale: locale,
           width: 320,
-          scale: 1.3,
+          scale: maxTextScale,
         );
         expect(tester.takeException(), isNull);
         await tester.tap(find.byTooltip(t.filterButton));
@@ -603,7 +603,7 @@ void main() {
     Finder child(String from) => find.descendant(of: find.byType(JourneyChildRow), matching: _row(from));
 
     for (final locale in AppLocale.values) {
-      for (final (width, scale) in [(320.0, 1.4), (360.0, 1.0)]) {
+      for (final (width, scale) in [(320.0, maxTextScale), (360.0, 1.0)]) {
         testWidgets('접힌 묶음 줄 하나, 둘째 줄의 km·날짜는 늘 보이고 누르면 펼침·접힘 (${locale.languageCode} $width×$scale)', (tester) async {
           final handle = tester.ensureSemantics();
           final t = locale.buildSync();
@@ -1087,7 +1087,7 @@ void main() {
 
     testWidgets('고르기: 머리를 길게 누르면 묶음째, 하위 하나만 고르면 머리는 「일부」, 거리 정렬에서도 묶음이 선다', (tester) async {
       final t = AppLocale.ko.buildSync().record;
-      await _pump(tester, _listHome(), overrides: _rides([...bundle, _b]), width: 320, scale: 1.3);
+      await _pump(tester, _listHome(), overrides: _rides([...bundle, _b]), width: 320, scale: maxTextScale);
       await tester.longPress(head());
       await tester.pumpAndSettle();
       expect(find.text(t.picked(count: 4)), findsOneWidget);
@@ -1115,8 +1115,8 @@ void main() {
 
   group('고르기 머리 줄', () {
     for (final locale in AppLocale.values) {
-      testWidgets('320폭·글자 2.0배에서도 취소·건수·모두·삭제가 넘치지 않고 단추가 화면 안에 있다 (${locale.languageCode})', (tester) async {
-        await _pump(tester, _listHome(), overrides: _rides([_a, _b, _c]), width: 320, scale: 2.0, locale: locale);
+      testWidgets('320폭·가장 큰 글자에서도 취소·건수·모두·삭제가 넘치지 않고 단추가 화면 안에 있다 (${locale.languageCode})', (tester) async {
+        await _pump(tester, _listHome(), overrides: _rides([_a, _b, _c]), width: 320, scale: maxTextScale, locale: locale);
         await tester.longPress(_row('신주쿠'));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);

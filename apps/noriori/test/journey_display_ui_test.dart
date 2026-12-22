@@ -438,7 +438,7 @@ void main() {
   for (final locale in AppLocale.values) {
     testWidgets('내림 스위치의 이름표: 끝 한 글자만 다음 줄로 떨어지지 않는다 (${locale.languageCode})', (tester) async {
       final setup = await _setup();
-      for (final (width, scale) in const [(320.0, 1.0), (320.0, 1.3), (390.0, 1.3), (320.0, 2.0), (390.0, 2.0)]) {
+      for (final (width, scale) in const [(320.0, 1.0), (320.0, maxTextScale), (390.0, maxTextScale)]) {
         await _pump(tester, setup, locale: locale, width: width, scale: scale);
         final label = find.text(noWidow(locale.buildSync().journey.boundaryAlight)).first;
         final text = tester.renderObject<RenderParagraph>(find.descendant(of: label, matching: find.byType(RichText)));
@@ -453,9 +453,9 @@ void main() {
       }
     });
 
-    testWidgets('320폭·글자 2.0배: 상세·펼친 시트·조합 알림이 넘치지 않는다 (${locale.languageCode})', (tester) async {
+    testWidgets('320폭·가장 큰 글자: 상세·펼친 시트·조합 알림이 넘치지 않는다 (${locale.languageCode})', (tester) async {
       final setup = await _setup();
-      await _pump(tester, setup, locale: locale, width: 320, height: 1600, scale: 2.0, overrides: [
+      await _pump(tester, setup, locale: locale, width: 320, height: 1600, scale: maxTextScale, overrides: [
         comboVerifierProvider.overrideWithValue((query, steps, first) async => const ComboAnswer(ComboCheck.failed(ComboFailure.undated), [])),
       ]);
       expect(tester.takeException(), isNull);
@@ -551,8 +551,8 @@ void main() {
     });
 
     for (final locale in AppLocale.values) {
-      testWidgets('320폭·글자 2.0배에서 넘치지 않는다 (${locale.languageCode})', (tester) async {
-        await pumpSheet(tester, locale: locale, width: 320, scale: 2.0);
+      testWidgets('320폭·가장 큰 글자에서 넘치지 않는다 (${locale.languageCode})', (tester) async {
+        await pumpSheet(tester, locale: locale, width: 320, scale: maxTextScale);
         expect(tester.takeException(), isNull);
       });
     }
@@ -612,7 +612,7 @@ void main() {
     for (final locale in AppLocale.values) {
       testWidgets('저장된 경로로 열린다: 빨간 카드 없이 바로 저장할 수 있고 좁은 폭·큰 글자에서 넘치지 않는다 (${locale.languageCode})', (tester) async {
         final setup = await _setup();
-        await _pump(tester, setup, edit: seedOf(plain()), locale: locale, width: 320, scale: 1.4);
+        await _pump(tester, setup, edit: seedOf(plain()), locale: locale, width: 320, scale: maxTextScale);
         final t = locale.buildSync().journey;
         expect(tester.takeException(), isNull);
         expect(find.text(t.editTitle), findsOneWidget);

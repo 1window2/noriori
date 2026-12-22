@@ -396,7 +396,7 @@ void main() {
       // 폭은 실제 글꼴로 재야 뜻이 있다(시험 글꼴은 글자마다 정사각형)
       await _realFont(tester);
       final displays = (await tester.runAsync(() => _packDisplays(trips, language: locale.languageCode)))!;
-      for (final (width, scale) in const [(366.0, 1.0), (292.0, 1.0), (292.0, 1.3), (292.0, 2.0)]) {
+      for (final (width, scale) in const [(366.0, 1.0), (292.0, 1.0), (292.0, maxTextScale)]) {
         late BuildContext context;
         await tester.pumpWidget(MaterialApp(
           theme: appTheme(Brightness.light),
@@ -508,7 +508,7 @@ void main() {
   testWidgets('화면보다 넓은 그림은 고른 경로의 막대와 이름이 보이게 옆으로 옮긴다', skip: skip != null, (tester) async {
     await _realFont(tester);
     final displays = (await tester.runAsync(() => _packDisplays(const [('n_omiya', 'n_nagoya'), ('n_omiya', 'n_chiba')])))!;
-    tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+    tester.platformDispatcher.textScaleFactorTestValue = maxTextScale;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     for (final (display, width) in [(displays.first, 292.0), (displays.last, 292.0), (displays.first, 160.0)]) {
       final current = await _pump(tester, display, Brightness.light, width: width);

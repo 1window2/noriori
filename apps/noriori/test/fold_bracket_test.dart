@@ -32,7 +32,7 @@ Future<BuildContext> _context(WidgetTester tester, double scale) async {
 
 void main() {
   testWidgets('역 줄의 원 높이는 줄 종류마다 줄 가운데다', (tester) async {
-    for (final scale in [1.0, 1.4]) {
+    for (final scale in [1.0, maxTextScale]) {
       final context = await _context(tester, scale);
       ({double height, double top, double centerY, bool big}) of(StopLine line, {bool temporary = false}) =>
           stopRowGeometry(context, line, temporary: temporary);
@@ -40,16 +40,18 @@ void main() {
       expect((of(_stop(_row(1, selectable: false))).centerY, of(_stop(_row(1, selectable: false))).big), (20, false), reason: '폐역 ($scale)');
       // 보이기만 하는 행은 고를 수 없어도 영업 역 크기다
       expect((of(_stop(_row(1, selectable: false, viewOnly: true))).centerY, of(_stop(_row(1, selectable: false, viewOnly: true))).big), (24, true), reason: '보이기만 하는 행 ($scale)');
-      // 작은 줄(32)은 큰 글자에서 글자가 줄보다 높아져 위 여백 2에서 시작한다. 원은 첫 줄 가운데다
-      expect(of(_stop(_row(1), small: true)).centerY, closeTo(scale == 1.0 ? 16 : 2 + 16 * 1.3 * scale / 2, 0.001), reason: '작은 줄 ($scale)');
+      // 작은 줄(32)도 글자가 줄보다 높아지지 않는다
+      expect(of(_stop(_row(1), small: true)).centerY, closeTo(16, 0.001), reason: '작은 줄 ($scale)');
       // 임시 운행만 있는 계통의 운행일 아닌 날: 영업 역 크기의 흐린 원
       expect((of(_stop(_row(1, selectable: false)), temporary: true).centerY, of(_stop(_row(1, selectable: false)), temporary: true).big), (24, true), reason: '임시 ($scale)');
     }
   });
 
-  testWidgets('접힌 줄 머리의 원은 한 줄이면 24이고 글자가 커지면 첫 줄 가운데로 내려간다', (tester) async {
-    expect(foldHeadCenterY(await _context(tester, 1.0)), 24);
-    expect(foldHeadCenterY(await _context(tester, 1.4)), closeTo(14 * 1.3 * 1.4 / 2 + 12, 0.001));
+  testWidgets('접힌 줄 머리의 원은 24이고, 가장 큰 글자에서도 첫 줄 가운데가 그보다 낮지 않다', (tester) async {
+    expect(foldHeadCenterY, 24);
+    final context = await _context(tester, maxTextScale);
+    final style = Theme.of(context).textTheme.bodyMedium!;
+    expect(MediaQuery.textScalerOf(context).scale(style.fontSize! * style.height!) / 2 + 12, lessThanOrEqualTo(foldHeadCenterY));
   });
 
   test('괄호 갈고리의 높이와 물러서는 거리는 줄을 그리는 쪽에서 받은 값이다', () {

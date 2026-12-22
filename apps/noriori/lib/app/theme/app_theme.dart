@@ -26,9 +26,9 @@ SystemUiOverlayStyle overlayStyle(Brightness brightness) => SystemUiOverlayStyle
       statusBarIconBrightness: brightness == Brightness.light ? Brightness.dark : Brightness.light,
     );
 
-/// 시스템 글자 크기(일반·접근성 단계)를 따르되 이 배율을 넘지 않는다. 그보다 크면 선택 화면 머리글이 「S…」로 잘리고
-/// 역 이름이 글자 단위로 끊겨 읽을 수 없게 된다 (사용자 결정 2026-11-24, 세 언어·단계별 시뮬레이터 시험으로 정한 값)
-const double maxTextScale = 1.4;
+/// 시스템 글자 크기(일반·접근성 단계)를 따르되 이 배율을 넘지 않는다. 화면은 기본 크기를 중심으로 짜고, 이보다 큰 글자만을 위한
+/// 배치는 따로 두지 않는다 (사용자 결정 2026-12-22, 1.4에서 낮춤). 넘침 시험은 이 값으로 본다.
+const double maxTextScale = 1.2;
 
 /// 글자 배율 상한을 건다. 작게 쓰는 설정은 그대로 둔다
 Widget withTextScaleCap(BuildContext context, Widget child) {

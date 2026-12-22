@@ -1965,7 +1965,7 @@ void main() {
 
     testWidgets('끝 역 이름은 칸 반을 다 써 오른쪽 끝에 붙고, 접힌 이어짐 단추는 역 이름 왼쪽 끝에 맞으며 km는 첫 줄에 남는다', skip: _skip != null, (tester) async {
       // 좁은 폭·큰 글자로 이어짐 단추가 다음 줄로 접히게 한다
-      tester.platformDispatcher.textScaleFactorTestValue = 1.6;
+      tester.platformDispatcher.textScaleFactorTestValue = maxTextScale;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await show(tester);
       tester.view.physicalSize = const Size(320 * 3, 2532);
@@ -2169,10 +2169,10 @@ void main() {
   // 영어는 글이 길어 넘치기 쉽다. 세 언어 모두 좁은 폰·큰 글자로 본다 (사용자 지시 2026-11-12)
   for (final (width, scale, locale) in const [
     (390.0, 1.0, AppLocale.ko),
-    (360.0, 1.4, AppLocale.ko),
+    (360.0, maxTextScale, AppLocale.ko),
     (390.0, 1.0, AppLocale.en),
-    (360.0, 1.4, AppLocale.en),
-    (360.0, 1.4, AppLocale.ja),
+    (360.0, maxTextScale, AppLocale.en),
+    (360.0, maxTextScale, AppLocale.ja),
   ]) {
     testWidgets('전수: 모든 노선의 노선 상세를 끝까지 내려도 그리기 오류와 ID 노출이 없다 (폭 $width, 글자 $scale배, ${locale.languageCode})',
         skip: _skip != null || full != null, (tester) async {

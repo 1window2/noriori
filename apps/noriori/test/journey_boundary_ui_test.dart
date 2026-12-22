@@ -219,8 +219,8 @@ void main() {
   });
 
   for (final locale in AppLocale.values) {
-    testWidgets('320폭·글자 2.0배에서 경계 줄이 넘치지 않는다 (${locale.languageCode})', (tester) async {
-      await _pump(tester, locale: locale, width: 320, scale: 2.0);
+    testWidgets('320폭·가장 큰 글자에서 경계 줄이 넘치지 않는다 (${locale.languageCode})', (tester) async {
+      await _pump(tester, locale: locale, width: 320, scale: maxTextScale);
       expect(find.byType(Switch), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
@@ -239,8 +239,8 @@ void main() {
       });
 
   for (final locale in AppLocale.values) {
-    testWidgets('이음매 경계: 스위치 처음 꺼짐, 「{날짜} 이관 · 이후 직통」, 320폭·2.0배에서 넘치지 않음 (${locale.languageCode})', (tester) async {
-      await _pump(tester, locale: locale, width: 320, scale: 2.0, overrides: [seamAt('1997-10-01', detour: const ['l3'])]);
+    testWidgets('이음매 경계: 스위치 처음 꺼짐, 「{날짜} 이관 · 이후 직통」, 320폭·가장 큰 글자에서 넘치지 않음 (${locale.languageCode})', (tester) async {
+      await _pump(tester, locale: locale, width: 320, scale: maxTextScale, overrides: [seamAt('1997-10-01', detour: const ['l3'])]);
       final t = locale.buildSync();
       expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
       expect(find.text(t.journey.seamThrough(date: dateText(t, '1997-10-01'))), findsOneWidget);
@@ -256,8 +256,8 @@ void main() {
   });
 
   for (final locale in AppLocale.values) {
-    testWidgets('길 없음: 까닭(그날 운휴 노선)을 적고 320폭·2.0배에서 넘치지 않는다 (${locale.languageCode})', (tester) async {
-      await _pump(tester, locale: locale, width: 320, scale: 2.0, overrides: [
+    testWidgets('길 없음: 까닭(그날 운휴 노선)을 적고 320폭·가장 큰 글자에서 넘치지 않는다 (${locale.languageCode})', (tester) async {
+      await _pump(tester, locale: locale, width: 320, scale: maxTextScale, overrides: [
         journeyProvider.overrideWith((ref, pick) =>
             const JourneyDefault(first: JourneyMiss(from: JourneyMissReason.suspended, suspendedLines: ['l1', 'l2']))),
       ]);
@@ -277,7 +277,7 @@ void main() {
       final t = locale.buildSync().journey;
       await tester.pumpWidget(MaterialApp(
         home: MediaQuery(
-          data: const MediaQueryData(size: Size(320, 800), textScaler: TextScaler.linear(2.0)),
+          data: const MediaQueryData(size: Size(320, 800), textScaler: TextScaler.linear(maxTextScale)),
           child: Scaffold(
             body: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -409,7 +409,7 @@ void main() {
                 supportedLocales: AppLocaleUtils.supportedLocales,
                 localizationsDelegates: GlobalMaterialLocalizations.delegates,
                 builder: (context, child) => MediaQuery(
-                  data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(2.0)),
+                  data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(maxTextScale)),
                   child: child!,
                 ),
                 home: const JourneyScreen(),

@@ -182,8 +182,8 @@ void main() {
 
     for (final locale in AppLocale.values) {
       for (final count in const [0, 2, 5]) {
-        testWidgets('1.4배 글자 ${locale.languageCode} 기록 $count건: 넘침 없음', (tester) async {
-          await pump(tester, () async => rowsOf(count), size: const Size(360, 740), ratio: 1, scale: 1.4, locale: locale);
+        testWidgets('가장 큰 글자 ${locale.languageCode} 기록 $count건: 넘침 없음', (tester) async {
+          await pump(tester, () async => rowsOf(count), size: const Size(360, 740), ratio: 1, scale: maxTextScale, locale: locale);
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           // 지도에 알린 높이는 접힌 패널의 실제 높이다

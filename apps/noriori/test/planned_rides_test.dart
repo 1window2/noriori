@@ -153,7 +153,7 @@ Future<void> _pump(WidgetTester tester, Widget home, {List<Override> overrides =
   await tester.pump();
 }
 
-const _sizes = [(width: 320.0, scale: 1.0), (width: 360.0, scale: 2.0)];
+const _sizes = [(width: 320.0, scale: 1.0), (width: 360.0, scale: maxTextScale)];
 
 void main() {
   group('실제 판', () {
@@ -402,7 +402,7 @@ void main() {
           ],
           locale: locale,
           width: 320,
-          scale: 2,
+          scale: maxTextScale,
         );
         await tester.pump();
         expect(tester.takeException(), isNull);
@@ -425,7 +425,7 @@ void main() {
         );
         expect(data.planned, isTrue);
         expect(data.completed, isFalse);
-        await _pump(tester, RideTicket(data: data, onUndo: () {}), locale: locale, width: 320, scale: 1.3);
+        await _pump(tester, RideTicket(data: data, onUndo: () {}), locale: locale, width: 320, scale: maxTextScale);
         expect(tester.takeException(), isNull);
         expect(find.text('${t.planned.ticket} · ${t.planned.daysLeft(n: 3)}'), findsOneWidget);
         expect(find.text(t.planned.newKm(km: '17.0')), findsOneWidget);
@@ -448,7 +448,7 @@ void main() {
           ],
           locale: locale,
           width: 320,
-          scale: 2,
+          scale: maxTextScale,
         );
         await tester.pump();
         expect(tester.takeException(), isNull);

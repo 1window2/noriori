@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -90,7 +89,6 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
   Widget build(BuildContext context) {
     final t = context.t.search;
     final results = _text.trim().isEmpty ? null : ref.watch(lineSearchProvider(_text.trim()));
-    final scaler = MediaQuery.textScalerOf(context);
     final theme = Theme.of(context);
     final picking = widget.onPick != null;
     // 고르기 전용이면 운행 계통 줄은 뺀다. 기록 수정은 노선의 역을 고른다
@@ -100,8 +98,6 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
     ];
     return Scaffold(
       appBar: AppBar(
-        // 큰 글자에서 입력 글이 위아래로 잘리지 않게 높인다 (10-2회차 B6)
-        toolbarHeight: math.max(kToolbarHeight, scaler.scale(16) * 1.4 + 24),
         title: TextField(
           controller: _field,
           autofocus: true,

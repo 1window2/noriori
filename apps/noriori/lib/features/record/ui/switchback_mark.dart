@@ -73,7 +73,7 @@ class SwitchbackMarkPainter extends CustomPainter {
   bool shouldRepaint(SwitchbackMarkPainter old) => old.color != color;
 }
 
-/// 누를 수 있는 스위치백 표식. 눌림 영역은 44 이상이고, 누르면 한 방향 정차 말풍선과 같은 꼴로 [message]를 띄운다.
+/// 누를 수 있는 스위치백 표식. 눌림 영역은 44이고, 누르면 한 방향 정차 말풍선과 같은 꼴로 [message]를 띄운다.
 class SwitchbackMark extends StatelessWidget {
   const SwitchbackMark({super.key, required this.color, required this.message, required this.spoken});
 
@@ -86,16 +86,15 @@ class SwitchbackMark extends StatelessWidget {
   /// 글자 배율에 맞춘 표식 한 변.
   static double sideOf(BuildContext context) => MediaQuery.textScalerOf(context).scale(SwitchbackMarkPainter.side);
 
-  /// 눌림 영역 한 변.
-  static double hitOf(BuildContext context) => sideOf(context) < 44 ? 44 : sideOf(context);
+  /// 눌림 영역 한 변. 글자 배율 상한에서도 표식보다 크다.
+  static const double hit = 44;
 
   @override
   Widget build(BuildContext context) {
     final side = sideOf(context);
-    final hit = hitOf(context);
     void onTap() {
       final box = context.findRenderObject() as RenderBox?;
-      final x = box == null || !box.attached ? null : box.localToGlobal(Offset(hit / 2, 0)).dx;
+      final x = box == null || !box.attached ? null : box.localToGlobal(const Offset(hit / 2, 0)).dx;
       OneWayBubble.show(context, title: message, detail: null, action: null, onAction: () {}, anchorX: x);
     }
 

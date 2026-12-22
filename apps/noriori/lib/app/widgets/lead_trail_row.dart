@@ -8,27 +8,40 @@ import 'package:flutter/widgets.dart';
 /// 끝 묶음을 [Wrap]으로 주면 그 안의 단추도 들지 않을 때 줄을 바꾼다. 어느 언어·글자 배율에서도 가로로 넘치지 않는다.
 ///
 /// 한 줄일 때 앞 묶음은 끝 묶음을 뺀 폭을 받는다(그 안에서 줄을 바꾸거나 줄인다). 앞 묶음의 제 폭이 그 폭을 넘을 때만 내린다.
+/// 앞 묶음이 줄을 바꾸는 긴 글이면 [minLead]를 준다: 제 폭이 넘쳐도 그만큼 남으면 한 줄에 둔다.
 class LeadTrailRow extends MultiChildRenderObjectWidget {
-  LeadTrailRow({super.key, required Widget lead, required Widget trail}) : super(children: [lead, trail]);
+  LeadTrailRow({super.key, required Widget lead, required Widget trail, this.minLead = double.infinity}) : super(children: [lead, trail]);
+
+  /// 한 줄일 때 앞 묶음에 남아야 하는 폭. 앞 묶음의 제 폭이 더 좁으면 제 폭이다.
+  final double minLead;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderLeadTrail(Directionality.of(context));
+  RenderObject createRenderObject(BuildContext context) => _RenderLeadTrail(Directionality.of(context), minLead);
 
   @override
   void updateRenderObject(BuildContext context, RenderObject renderObject) =>
-      (renderObject as _RenderLeadTrail).textDirection = Directionality.of(context);
+      (renderObject as _RenderLeadTrail)
+        ..textDirection = Directionality.of(context)
+        ..minLead = minLead;
 }
 
 class _LeadTrailData extends ContainerBoxParentData<RenderBox> {}
 
 class _RenderLeadTrail extends RenderBox
     with ContainerRenderObjectMixin<RenderBox, _LeadTrailData>, RenderBoxContainerDefaultsMixin<RenderBox, _LeadTrailData> {
-  _RenderLeadTrail(this._textDirection);
+  _RenderLeadTrail(this._textDirection, this._minLead);
 
   TextDirection _textDirection;
   set textDirection(TextDirection value) {
     if (value == _textDirection) return;
     _textDirection = value;
+    markNeedsLayout();
+  }
+
+  double _minLead;
+  set minLead(double value) {
+    if (value == _minLead) return;
+    _minLead = value;
     markNeedsLayout();
   }
 
@@ -40,9 +53,9 @@ class _RenderLeadTrail extends RenderBox
     if (child.parentData is! _LeadTrailData) child.parentData = _LeadTrailData();
   }
 
-  /// 한 줄에 드는가. 앞 묶음의 제 폭(줄 바꿈 없이)과 끝 묶음의 제 폭을 더해 본다.
+  /// 한 줄에 드는가. 앞 묶음의 제 폭(줄 바꿈 없이, [_minLead]까지만)과 끝 묶음의 제 폭을 더해 본다.
   bool _oneLine(double width) =>
-      _lead.getMaxIntrinsicWidth(double.infinity) + _trail.getMaxIntrinsicWidth(double.infinity) <= width;
+      math.min(_minLead, _lead.getMaxIntrinsicWidth(double.infinity)) + _trail.getMaxIntrinsicWidth(double.infinity) <= width;
 
   @override
   double computeMinIntrinsicWidth(double height) =>

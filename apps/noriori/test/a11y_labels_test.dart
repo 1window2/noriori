@@ -16,7 +16,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
 // 색·모양으로만 전하던 상태를 읽는 글에도 싣는다 (9회차 점검 A20, 4차 점검 R4B-17).
-// 세 언어, 좁은 폭(320), 큰 글자(1.4배)로 본다.
+// 세 언어, 좁은 폭(320), 가장 큰 글자로 본다.
 
 final _emptyNetwork = Network(
   const NetworkData(routes: [], edges: [], routeEdges: [], stops: [], attrs: [], lives: [], units: [], publicNodes: {}, nodeGroups: {}),
@@ -35,7 +35,7 @@ Future<void> _pump(WidgetTester tester, AppLocale locale, Widget home, List<Over
           theme: appTheme(Brightness.light),
           locale: Locale(locale.languageCode),
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.4)),
+            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(maxTextScale)),
             child: child!,
           ),
           home: home,

@@ -7,7 +7,7 @@ import 'package:noriori/features/data/ui/blocked_start_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_store/noriori_store.dart';
 
-// 막힌 시작 화면 (9회차 점검 B06). 세 언어, 좁은 폭(320), 큰 글자(1.4배)로 넘침까지 본다.
+// 막힌 시작 화면 (9회차 점검 B06). 세 언어, 좁은 폭(320), 가장 큰 글자로 넘침까지 본다.
 
 const _raw = "SqliteException(1): while preparing statement, no such column: valid_from_lo, SQL logic error (code 1)\n"
     '  Causing statement: SELECT * FROM master.edge_life, parameters: /data/user/0/app/files/datasets/2026-12-04.4/master.sqlite';
@@ -23,7 +23,7 @@ Future<void> _pump(WidgetTester tester, AppLocale locale, Widget home) async {
         theme: appTheme(Brightness.light),
         locale: Locale(locale.languageCode),
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.4)),
+          data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(maxTextScale)),
           child: child!,
         ),
         home: home,

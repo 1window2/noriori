@@ -71,7 +71,7 @@ void main() {
                 theme: appTheme(Brightness.light),
                 locale: Locale(locale.languageCode),
                 builder: (context, child) => MediaQuery(
-                  data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.4)),
+                  data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(maxTextScale)),
                   child: child!,
                 ),
                 home: const DeletedScreen(),

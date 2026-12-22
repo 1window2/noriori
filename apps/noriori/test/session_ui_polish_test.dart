@@ -92,7 +92,7 @@ Future<ProviderContainer> _screen(
   AppLocale locale,
   String lineId, {
   double width = 360,
-  double scale = 1.4,
+  double scale = maxTextScale,
   String? date,
   String? focusNode,
   bool bold = false,
@@ -341,8 +341,8 @@ void main() {
   });
 
   group('B6 노선·역 검색 입력 칸', () {
-    testWidgets('큰 글자에서 머리가 높아지고, 지우기 단추가 글을 비운다', (tester) async {
-      tester.platformDispatcher.textScaleFactorTestValue = 2.0;
+    testWidgets('가장 큰 글자에서도 입력 칸이 머리 안에 들고, 지우기 단추가 글을 비운다', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = maxTextScale;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       LocaleSettings.setLocaleSync(AppLocale.ko);
       final asked = <String>[];
@@ -357,7 +357,7 @@ void main() {
       ));
       await tester.pump();
       final bar = tester.getSize(find.byType(AppBar)).height;
-      expect(bar, greaterThanOrEqualTo(16 * 2.0 * 1.4 + 24));
+      expect(bar, kToolbarHeight);
       expect(tester.getSize(find.byType(TextField)).height, lessThanOrEqualTo(bar));
       final decoration = tester.widget<TextField>(find.byType(TextField)).decoration!;
       expect(decoration.isDense, isTrue);
@@ -442,7 +442,7 @@ void main() {
     });
 
     // 13회차 실기기: iPhone 굵은 텍스트에서 「JR 홋카이도 · 443.8 k…」로 km가 잘렸다. 잰 폭 칸(SizedBox)을 없애고 km는 제 폭대로 둔다
-    for (final (width, scale) in const [(360.0, 1.0), (360.0, 1.4), (430.0, 1.0), (640.0, 1.0)]) {
+    for (final (width, scale) in const [(360.0, 1.0), (360.0, maxTextScale), (430.0, 1.0), (640.0, 1.0)]) {
       testWidgets('13회차 굵은 텍스트에서도 회사 줄 km는 말줄임·잘림 없이 다 보이고 회사 이름만 흐른다 ($width × $scale)', skip: _skip != null, (tester) async {
         for (final locale in AppLocale.values) {
           await _screen(tester, rig, locale, _lineNamed(rig, '根室本線'), width: width, scale: scale, bold: true);
@@ -495,15 +495,13 @@ void main() {
       }
     });
 
-    testWidgets('B6 역 찾기: 큰 글자에서 머리가 높아지고 날짜 칩을 감추며 지우기 단추가 글을 비운다', skip: _skip != null, (tester) async {
+    testWidgets('B6 역 찾기: 가장 큰 글자에서도 입력 칸이 머리 안에 들고 날짜 칩을 감추며 지우기 단추가 글을 비운다', skip: _skip != null, (tester) async {
       final t = AppLocale.ko.buildSync().session;
-      // 2배 글자는 역 줄(열람 전용 역 줄)이 이미 넘쳐 1.6배로 본다
-      await _screen(tester, rig, AppLocale.ko, _lineNamed(rig, '東海道本線'), scale: 1.6);
+      await _screen(tester, rig, AppLocale.ko, _lineNamed(rig, '東海道本線'), scale: maxTextScale);
       await tester.tap(find.byTooltip(t.findStop));
       await _frames(tester, 5);
       final bar = tester.getSize(find.byType(AppBar)).height;
-      expect(bar, greaterThanOrEqualTo(16 * 1.6 * 1.4 + 24));
-      expect(bar, greaterThan(kToolbarHeight));
+      expect(bar, kToolbarHeight);
       expect(tester.getSize(find.byType(TextField)).height, lessThanOrEqualTo(bar));
       expect(find.byType(SessionDateChip), findsNothing);
       // 입력 칸이 뒤로 단추에 붙지 않는다

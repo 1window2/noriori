@@ -9,7 +9,6 @@ import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/theme/tokens.dart';
 import 'package:noriori/app/widgets/line_strip_bar.dart';
 import 'package:noriori/app/widgets/meter.dart';
-import 'package:noriori/app/widgets/summary_actions.dart';
 import 'package:noriori/features/data/controller/deleted_controller.dart';
 import 'package:noriori/features/data/ui/blocked_start_screen.dart';
 import 'package:noriori/features/data/ui/deleted_screen.dart';
@@ -573,7 +572,7 @@ void main() {
 
     // 9회차 4차 점검 R4B-09
     testWidgets('큰 글자에서도 달 이름 줄이 첫 요일 줄과 겹치지 않는다', (tester) async {
-      tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+      tester.platformDispatcher.textScaleFactorTestValue = maxTextScale;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await open(tester, [ride('a', '2026-11-01')]);
       // 2026-11-01은 일요일이라 맨 윗줄 칸이다
@@ -638,33 +637,6 @@ void main() {
     final kanagawa = tester.getTopLeft(find.text('가나가와'));
     expect(tokyo.dy, lessThan(kanagawa.dy));
     expect(find.text('도도부현을 모르는 역 1곳'), findsOneWidget);
-  });
-
-  testWidgets('글자를 키우면 요약이 안에서 스크롤하고 버튼은 화면에 남는다', (tester) async {
-    tester.view.physicalSize = const Size(360, 733);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MediaQuery(
-        data: const MediaQueryData(size: Size(360, 733), textScaler: TextScaler.linear(2)),
-        child: MaterialApp(
-          home: Scaffold(
-            body: Column(
-              children: [
-                const Expanded(child: SizedBox.expand(key: ValueKey('list'))),
-                SummaryActions(
-                  summary: Text('아주 긴 요약 ' * 40),
-                  actions: [FilledButton(onPressed: () {}, child: const Text('저장'))],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-    expect(tester.takeException(), isNull);
-    expect(tester.getBottomLeft(find.text('저장')).dy, lessThanOrEqualTo(733));
-    expect(tester.getSize(find.byKey(const ValueKey('list'))).height, greaterThan(300));
   });
 
   testWidgets('승차권 글자에 기본 밑줄이 붙지 않는다', (tester) async {

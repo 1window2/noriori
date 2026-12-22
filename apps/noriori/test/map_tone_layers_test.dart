@@ -40,7 +40,7 @@ Future<void> _pumpLegend(
   bool heat = false,
   int? year,
   double width = 320,
-  double scale = 1.4,
+  double scale = maxTextScale,
   Brightness brightness = Brightness.light,
 }) async {
   tester.view.physicalSize = Size(width, 640);
@@ -345,7 +345,7 @@ void main() {
 
   group('범례', () {
     for (final locale in AppLocale.values) {
-      testWidgets('${locale.languageCode}: 320dp·1.4배 글자에서 넘치지 않고 네 묶음이 다 보인다', (tester) async {
+      testWidgets('${locale.languageCode}: 320dp·가장 큰 글자에서 넘치지 않고 네 묶음이 다 보인다', (tester) async {
         await _pumpLegend(tester, locale: locale, showClosed: true, heat: true, year: 1990);
         expect(tester.takeException(), isNull);
         final t = locale.translations.map;

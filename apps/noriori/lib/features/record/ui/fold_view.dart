@@ -1,5 +1,4 @@
 import 'dart:collection';
-import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -583,7 +582,7 @@ class FoldHeadTile extends ConsumerWidget {
       if (f.period.isNotEmpty) f.period,
       '${state.nameOf(near.node)} › ${state.nameOf(far.node)}',
     ].join('  ');
-    final centerY = foldHeadCenterY(context);
+    final centerY = foldHeadCenterY;
     final stem = foldHeadStem(line, f.up ? prev : next, layout, temporary: state.isTemporary);
     Color tone(bool gone) => gone ? tokens.selectorGone : tokens.lineUnridden;
     void onTap() => layout?.toggle(line);
@@ -733,10 +732,9 @@ class FoldBracketOverlay extends CustomPainter {
   bool shouldRepaint(FoldBracketOverlay old) => true;
 }
 
-/// 접힌 줄 머리의 원 높이. 줄이 한 줄이면 가운데다. 글이 접혀 줄이 높아져도 원은 첫 줄에 선다.
-/// 머리 타일과 괄호 갈고리([foldBrackets])가 함께 쓴다.
-double foldHeadCenterY(BuildContext context) =>
-    math.max(24.0, MediaQuery.textScalerOf(context).scale((Theme.of(context).textTheme.bodyMedium?.fontSize ?? 14) * 1.3) / 2 + 12);
+/// 접힌 줄 머리의 원 높이. 줄이 한 줄이면 가운데다. 글이 접혀 줄이 높아져도 원은 첫 줄에 선다(글자 배율 상한에서도 첫 줄
+/// 가운데가 이보다 낮지 않다). 머리 타일과 괄호 갈고리([foldBrackets])가 함께 쓴다.
+const double foldHeadCenterY = 24;
 
 /// 접힌 선형마다 괄호 토막을 목록 줄에 나눈다. 괄호 끝이 붙는 역이면 머리 줄, 돌아오는 역이면 그 본선 역 줄에서 끝난다.
 ///

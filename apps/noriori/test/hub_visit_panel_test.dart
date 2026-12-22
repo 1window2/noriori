@@ -122,7 +122,7 @@ void main() {
 
   group('JR·JR 외 환승역', () {
     for (final locale in AppLocale.values) {
-      for (final scale in const [1.0, 1.3, 2.0]) {
+      for (final scale in const [1.0, maxTextScale]) {
         testWidgets('${locale.languageCode} × $scale: 토글이 카드를 넓히지 않고 넘치지 않는다', (tester) async {
           final overrides = [hubVisitProvider(_hub).overrideWithValue(_state(toned: const {RailTone.jr, RailTone.other}))];
           await _pump(tester, _picker(), locale: locale, scale: scale, overrides: overrides);

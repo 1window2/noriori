@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori/app/session_providers.dart';
+import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/record/controller/line_search_controller.dart';
 import 'package:noriori/features/record/controller/recent_search_controller.dart';
@@ -228,7 +229,7 @@ void main() {
           child: MaterialApp.router(
             routerConfig: router,
             builder: (context, child) => MediaQuery(
-              data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.3)),
+              data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(maxTextScale)),
               child: child!,
             ),
           ),
@@ -256,7 +257,7 @@ void main() {
     }
 
     for (final locale in AppLocale.values) {
-      testWidgets('${locale.languageCode}: 열면 남고, 지도 단추는 남기지 않으며, 지우기는 되돌릴 수 있다 (320dp·글자 1.3배)', (tester) async {
+      testWidgets('${locale.languageCode}: 열면 남고, 지도 단추는 남기지 않으며, 지우기는 되돌릴 수 있다 (320dp·가장 큰 글자)', (tester) async {
         final (container, source, router) = await pump(tester, locale);
         final t = locale.buildSync();
         expect(find.text(t.journey.title), findsOneWidget);

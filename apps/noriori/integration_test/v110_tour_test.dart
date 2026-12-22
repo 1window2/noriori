@@ -586,7 +586,7 @@ void main() {
         await _pumpFor(tester, const Duration(seconds: 1));
       }
 
-      /// 폭 320dp·큰 글자(시스템 2.0, 앱 상한 1.4)로 [body]를 돈다. 화소는 그대로 두고 배율만 바꾼다
+      /// 폭 320dp·큰 글자(시스템 2.0, 앱 상한 1.2)로 [body]를 돈다. 화소는 그대로 두고 배율만 바꾼다
       Future<void> narrow(Future<void> Function() body) async {
         tester.view.devicePixelRatio = tester.view.physicalSize.width / 320;
         tester.platformDispatcher.textScaleFactorTestValue = 2.0;
@@ -898,7 +898,7 @@ void main() {
         await _pumpFor(tester, const Duration(milliseconds: 600));
       }
 
-      // 11. 큰 글자(시스템 2.0, 앱 상한이 1.4로 자른다): 1번 화면과 4번 목록(고르기 머리 줄 포함)
+      // 11. 큰 글자(시스템 2.0, 앱 상한이 1.2로 자른다): 1번 화면과 4번 목록(고르기 머리 줄 포함)
       if (_want('11')) {
         tester.platformDispatcher.textScaleFactorTestValue = 2.0;
         await _pumpFor(tester, const Duration(milliseconds: 800));

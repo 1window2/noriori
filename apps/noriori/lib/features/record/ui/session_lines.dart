@@ -1108,7 +1108,7 @@ class _OneWayChip extends StatelessWidget {
 /// 역 줄의 줄 높이와 원 자리 (DESIGN §8.1). 역 줄 타일과 접힌 선형의 괄호 갈고리가 이 값 하나를 쓴다.
 /// 갈고리 쪽에 높이를 따로 적어 두면 줄 종류(보이기만 하는 행, 작은 줄, 임시 운행 계통의 흐린 줄)가 늘 때 어긋난다 (9회차 4차 점검 R4B-10).
 ///
-/// 이름 글자는 어느 줄이나 titleMedium 크기다([closedNameStyle]). 원은 줄이 한 줄이면 가운데이고, 글자가 커 줄이 높아지면 첫 줄 가운데다.
+/// 이름 글자는 어느 줄이나 titleMedium 크기다([closedNameStyle]). 원은 줄이 한 줄이면 가운데이고, 이름이 줄을 바꿔도 첫 줄 가운데다.
 /// [big]은 큰 원(영업 역 크기)인가다. 기록할 수 없는 폐역의 작은 원은 아니다.
 ({double height, double top, double centerY, bool big}) stopRowGeometry(BuildContext context, StopLine line, {required bool temporary}) {
   final row = line.row;
@@ -1117,7 +1117,7 @@ class _OneWayChip extends StatelessWidget {
   final height = line.small ? 32.0 : (small ? 40.0 : 48.0);
   final style = Theme.of(context).textTheme.titleMedium;
   final lineHeight = MediaQuery.textScalerOf(context).scale((style?.fontSize ?? 16) * (style?.height ?? 1.3));
-  final top = ((height - lineHeight) / 2).clamp(2.0, 24.0);
+  final top = (height - lineHeight) / 2;
   return (height: height, top: top, centerY: top + lineHeight / 2, big: !small);
 }
 

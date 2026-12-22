@@ -327,7 +327,7 @@ void main() {
       addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
       final ride = _ride(transfers: ['c']);
       final rig = await _open(tester, ride);
-      await tester.pumpWidget(_app(rig, home: RecordSplitScreen(ride: ride), locale: locale, scale: 2));
+      await tester.pumpWidget(_app(rig, home: RecordSplitScreen(ride: ride), locale: locale, scale: maxTextScale));
       await _settle(tester);
       final tl = locale.buildSync();
       for (final chip in [tl.split.lineBoundaries, tl.split.transfers]) {
@@ -341,7 +341,7 @@ void main() {
       expect(find.text(tl.split.pieces(n: 3)), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(_app(rig, home: const RecordEditScreen(rideId: 'r1'), locale: locale, scale: 2));
+      await tester.pumpWidget(_app(rig, home: const RecordEditScreen(rideId: 'r1'), locale: locale, scale: maxTextScale));
       await _settle(tester);
       expect(find.text(tl.editRide.split), findsOneWidget);
       expect(tester.takeException(), isNull);

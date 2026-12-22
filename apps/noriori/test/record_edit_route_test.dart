@@ -337,7 +337,7 @@ void main() {
         LocaleSettings.setLocaleSync(locale);
         addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
         final t = locale.buildSync();
-        await tester.pumpWidget(_app(members[1], members: members, locale: locale, scale: 1.4));
+        await tester.pumpWidget(_app(members[1], members: members, locale: locale, scale: maxTextScale));
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull);
         expect(find.text(t.editRide.journeyHeader(i: 2, n: 3)), findsOneWidget);
@@ -483,11 +483,11 @@ void main() {
       final long = [
         _leg(0, 'l', 'o', 'a', 'e', fromLabel: '아주 긴 이름의 출발역 히가시나카노', toLabel: '아주 긴 이름의 도착역 니시후나바시'),
       ];
-      await tester.pumpWidget(_app(_ride(long), locale: locale, scale: 2));
+      await tester.pumpWidget(_app(_ride(long), locale: locale, scale: maxTextScale));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox());
-      await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')], id: 'r3'), locale: locale, scale: 2));
+      await tester.pumpWidget(_app(_ride([_leg(0, 'l', 'o', 'a', 'e'), _leg(1, 'k', 'k1', 'e', 'f')], id: 'r3'), locale: locale, scale: maxTextScale));
       await tester.pumpAndSettle();
       expect(find.text(locale.buildSync().editRide.multiLineLocked), findsOneWidget);
       expect(tester.takeException(), isNull);

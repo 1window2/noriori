@@ -103,7 +103,7 @@ void main() {
     });
 
     for (final locale in AppLocale.values) {
-      for (final (width, scale) in [(320.0, 1.4), (360.0, 1.0)]) {
+      for (final (width, scale) in [(320.0, maxTextScale), (360.0, 1.0)]) {
         testWidgets('${locale.languageCode} 폭 $width 글자 $scale배: 칩 이름이 말줄임 없이 다 보인다', (tester) async {
           await _pump(
             tester,

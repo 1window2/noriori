@@ -27,7 +27,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
 // 병합 미리보기·되돌리기·격리 복구·보관 기간의 화면 (docs/research/audit9-2-app-retention-design.md §6).
-// 세 언어, 좁은 폭(320), 큰 글자(1.4배)로 넘침까지 본다.
+// 세 언어, 좁은 폭(320), 가장 큰 글자로 넘침까지 본다.
 final _skip = File('assets/pack/manifest.json').existsSync() ? null : '팩이 없다';
 
 final class _FileAssets implements PackAssets {
@@ -202,7 +202,7 @@ Future<void> _pump(WidgetTester tester, AppLocale locale, Widget home, List<Over
           theme: appTheme(Brightness.light),
           locale: Locale(locale.languageCode),
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.4)),
+            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(maxTextScale)),
             child: child!,
           ),
           home: home,

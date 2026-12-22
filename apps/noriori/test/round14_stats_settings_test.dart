@@ -18,7 +18,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
 // 14회차 Batch B: 남은 구간(곧 완주 노선 머리·위치 설정 단추), 가 본 역(승하차·방문 나눔), 설정 제목 줄.
-// 세 언어, 좁은 폭(320), 큰 글자(1.4배)로 본다.
+// 세 언어, 좁은 폭(320), 가장 큰 글자로 본다.
 
 Future<void> _pump(WidgetTester tester, AppLocale locale, Widget home, List<Override> overrides) async {
   tester.view.physicalSize = const Size(320, 640);
@@ -33,7 +33,7 @@ Future<void> _pump(WidgetTester tester, AppLocale locale, Widget home, List<Over
           theme: appTheme(Brightness.light),
           locale: Locale(locale.languageCode),
           builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.4)),
+            data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(maxTextScale)),
             child: child!,
           ),
           home: home,

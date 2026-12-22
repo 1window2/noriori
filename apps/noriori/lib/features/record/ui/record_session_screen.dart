@@ -379,7 +379,7 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
             shown,
             lines,
             (kind) => noticeTone(kind, tokens).bracket,
-            headY: foldHeadCenterY(context),
+            headY: foldHeadCenterY,
             stopNode: (line) {
               final geometry = stopRowGeometry(context, line, temporary: state.isTemporary);
               return (centerY: geometry.centerY, big: geometry.big);
@@ -431,12 +431,10 @@ class _RecordSessionScreenState extends ConsumerState<RecordSessionScreen> {
     // 큰 글자에서는 늘 두 줄 머리글이다(단추 둘 위, 날짜 칩 아래). 제목 폭에 따라 노선마다 한 줄·두 줄을 오가면 칩 자리가 화면마다 달랐다 (10-2회차 B1)
     final stack = measured;
     final chipHeight = scaler.scale((text.labelMedium?.fontSize ?? 12) * 1.5) + 12;
-    // 찾는 동안은 입력 칸 한 줄이다. 큰 글자에서 입력 글이 위아래로 잘리지 않게 높인다 (10-2회차 B6)
-    final toolbarHeight = query != null
-        ? math.max(kToolbarHeight, scaler.scale(16) * 1.4 + 24)
-        : !measured
-            ? null
-            : [kToolbarHeight, titleSize.height + metaSize.height + 16, if (stack) 40 + chipHeight + 12].reduce((a, b) => a > b ? a : b);
+    // 찾는 동안은 입력 칸 한 줄이라 기본 높이다
+    final toolbarHeight = !measured
+        ? null
+        : [kToolbarHeight, titleSize.height + metaSize.height + 16, if (stack) 40 + chipHeight + 12].reduce((a, b) => a > b ? a : b);
     final dateChipWidget = SessionDateChip(label: chipLabel, onTap: () => _editDate(controller, raw));
     return PopScope(
       // 분기로 넘어왔으면 뒤로 가기는 직전 노선이다
@@ -704,7 +702,7 @@ class _DisplayBar extends ConsumerWidget {
               onChanged: change == null ? null : (next) => change(next ?? false),
               visualDensity: VisualDensity.compact,
             ),
-            // 큰 글자(1.4배)·좁은 폭에서 한 줄을 넘으면 줄을 바꾼다
+            // 큰 글자·좁은 폭에서 한 줄을 넘으면 줄을 바꾼다
             Flexible(
               child: Text(
                 label,

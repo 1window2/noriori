@@ -249,7 +249,7 @@ class _EndTile extends ConsumerWidget {
     if (mark == null) return tile;
     // 표식 오른쪽 끝은 이어짐 선에서 6 떨어진다. 눌림 영역은 표식과 같은 중심이다
     final dash = trunk == null ? SelectorRuler.trunkX : SelectorRuler.stemX;
-    final hit = SwitchbackMark.hitOf(context);
+    const hit = SwitchbackMark.hit;
     final center = dash - 6 - SwitchbackMark.sideOf(context) / 2;
     return Stack(
       clipBehavior: Clip.none,

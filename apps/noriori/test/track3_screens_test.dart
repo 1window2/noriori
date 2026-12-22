@@ -24,7 +24,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
 // 12회차 Track 3: CSV 확인 화면의 구역·수동 선택, 시작 예외의 기록 내보내기, 데이터 내려받기 화면.
-// 세 언어를 좁은 폭(320)·큰 글자(1.4배)로 그려 넘침까지 본다.
+// 세 언어를 좁은 폭(320)·가장 큰 글자로 그려 넘침까지 본다.
 
 const _ongoing = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: DateSpan.maxDate, toHi: DateSpan.maxDate);
 
@@ -122,7 +122,7 @@ void _narrow(WidgetTester tester, {double width = 320, double height = 640}) {
 
 Widget _scaled(Widget child) => Builder(
       builder: (context) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(1.4)),
+        data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(maxTextScale)),
         child: child,
       ),
     );
@@ -404,7 +404,7 @@ void main() {
       testWidgets('좁은 폭·큰 글자에서 넘치지 않는다 (${locale.languageCode})', (tester) async {
         LocaleSettings.setLocaleSync(locale);
         _narrow(tester);
-        await tester.pumpWidget(_routerApp(_importOverrides(ImportReady('a-very-long-file-name-for-import.csv', _plan())), scale: 1.4));
+        await tester.pumpWidget(_routerApp(_importOverrides(ImportReady('a-very-long-file-name-for-import.csv', _plan())), scale: maxTextScale));
         await tester.pumpAndSettle();
         await tester.drag(find.byType(CustomScrollView), const Offset(0, -2000));
         await tester.pumpAndSettle();
@@ -665,7 +665,7 @@ void main() {
         ]) {
           await tester.pumpWidget(const SizedBox());
           await tester.pumpWidget(
-            _plainApp(const PackUpdateScreen(), overrides: overrides(_FakeDownloader(root, answer: answer)), scale: 1.4),
+            _plainApp(const PackUpdateScreen(), overrides: overrides(_FakeDownloader(root, answer: answer)), scale: maxTextScale),
           );
           await tester.tap(find.byType(FilledButton));
           await tester.pumpAndSettle();
