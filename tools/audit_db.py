@@ -3933,6 +3933,33 @@ from lib import AS_OF as _asof260
 _lock260=json.load(open(os.path.join(ROOT,'data','ids.lock'),encoding='utf-8'))['ids']['service']
 for k_,t_,l_,rows_ in _asv.run(m,n,OVR,_asof260,_lock260):put(k_+' '+t_,rows_,30,l_)
 
+# K254 노선 기호 그림 (팩 emblem 표, docs/research/v1.1.0-line-emblems.md, 규칙 tools/emblems.py). 행·파일(없는 파일, 모르는 이름, 운영사 파일의 해시)과 생성 파일,
+# 팩의 표시 값이 보정·방침과 같은가. 줄에 붙은 그림은 있는 기호이고, 같은 기호 글자이고, 그 대상이 쓰는 기호이고, 그 줄의 확실한 날이 모두 그림이 확실히 쓰이던 날 안인가
+import emblems as _em254
+_rw254=OVR('emblems.json')['rows'];_pl254={x_['operator']:x_ for x_ in OVR('badge_policy.json')['rows']};_by254={x_['id']:x_ for x_ in _rw254}
+rows=[x_ for x_ in _em254.problems(_rw254,_pl254)]
+for p_,b_ in _em254.outputs(_rw254).items():
+    if not os.path.isfile(p_) or open(p_,'rb').read()!=b_:rows.append((os.path.basename(p_),'생성 파일이 원본과 다름(tools/emblems.py --write)'))
+put('K254a 노선 기호 그림의 행·파일 문제(없는 파일, 해시 다름, 근거 없음 등)',rows,30)
+rows=[];_db254={r_[0]:r_[1:] for r_ in m.execute('select id,code,show,official,vector,aspect,circle,rim,clear,min_dp from emblem')}
+for i_,x_ in _by254.items():
+    v_=_em254.effective(x_,_pl254);w_=(x_['code'],v_['show'],(x_.get('official') or {}).get('file'),v_['vector'],v_['aspect'],v_['circle'],v_['rim'],v_['clear'],v_['min_dp'])
+    if _db254.get(i_)!=w_:rows.append((i_,_db254.get(i_),w_))
+rows+=[(i_,'보정에 없는 기호') for i_ in _db254 if i_ not in _by254]
+put('K254b 팩 emblem 표가 보정·방침과 다름',rows,30)
+rows=[]
+for t_,o_ in (('line_color','line_id'),('service_color','service_id')):
+    for r_ in m.execute(f'select {o_},code,emblem,valid_from_hi,valid_to_lo from {t_} where emblem is not null'):
+        x_=_by254.get(r_[2])
+        if not x_:rows.append((r_[0],r_[2],'모르는 기호'));continue
+        us_=[u_ for u_ in x_.get('uses') or [] if r_[0] in u_['of']]
+        if x_['code']!=r_[1] or not us_:rows.append((r_[0],r_[2],'이 대상·글자의 기호가 아님'));continue
+        a_=min(lohi(u_['from'])[1] for u_ in us_);b_=max(lohi(u_.get('to') or 'ongoing')[0] for u_ in us_)
+        if r_[3]<a_ or r_[4]>b_:rows.append((r_[0],r_[2],f'그림이 쓰이기 전이나 뒤의 줄 {r_[3]}~{r_[4]} (그림 {a_}~{b_})'))
+put('K254c 노선·계통 줄의 기호 그림이 모르는 것이거나 그 대상의 것이 아니거나 쓰이던 기간 밖',rows,30)
+# 한 기호는 같은 날 한 색: 그림의 대표 색(emblems.json color)과 노선·계통 줄의 색이 같다. 회사 공통 색처럼 정말 다른 기호는 행의 own_color에 까닭이 있다
+rows=_em254.color_faults(_rw254,_pl254,[r_ for t_,o_ in (('line_color','line_id'),('service_color','service_id')) for r_ in m.execute(f'select {o_},code,hex from {t_} where code is not null')])
+put('K254d 기호 그림의 색과 노선·계통 색이 다름(다른 까닭이면 emblems.json own_color)',rows,30)
 NODATA_KEY='I129'
 put(NODATA_KEY+' 판정 자료 없음(보고서·로컬 생성물이 없어 건너뛴 검사)',NODATA,20,'warn')
 NOID=[x for x in NOID if not x[0].startswith(NODATA_KEY+' ')]

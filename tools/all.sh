@@ -9,6 +9,9 @@ cd "$(dirname "$0")/.."
 # 보정 파일 열쇠 겹침(뒤 값이 앞 값을 소리 없이 덮음)을 먼저 막는다
 python3 -I tools/check_override_keys.py
 python3 -I tools/check_names.py
+# 노선 기호 그림: 없는 파일, 모르는 이름, 운영사 파일의 해시, 벡터 묶음·만든이 표기가 원본과 같은가 (docs/research/v1.1.0-line-emblems.md)
+python3 -I tools/emblems.py --check
+python3 -I tools/test_emblems.py 2>&1 | tail -1
 # 스키마 선언(tools/schema.py)에서 만드는 Dart 파일과 DESIGN의 표 목록이 선언과 같은지 본다. 다르면 여기서 멈춘다 (10회차 A06)
 python3 -I tools/schema.py --check
 if [ "$NORIORI_SEED_FORCE" = 1 ] && [ -z "$NORIORI_SKIP_GEN" ]; then

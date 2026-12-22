@@ -8,7 +8,7 @@
 import os,re,sys,collections
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # 팩 스키마 판. 매니페스트·pack_meta·Dart 상수가 모두 이 값이다. 표·열이 바뀌면 올린다
-PACK_SCHEMA=7
+PACK_SCHEMA=8
 # 이 판의 팩을 읽을 수 있는 가장 낮은 앱 빌드 번호(pubspec의 + 뒤). 팩 스키마 판을 올리면 그 판을 읽는 첫 앱 빌드로 올린다
 MIN_APP_BUILD=13
 DART=os.path.join(ROOT,'packages','noriori_store','lib','src','pack','pack_contract.g.dart')
@@ -136,8 +136,11 @@ T('line_period','master','line_id:T!>line from_node:T>node to_node:T>node kind:T
 # 아니면 그 계통 위 두 노드 사이다(line_gauge·line_period와 같은 꼴. 참조 검사가 계통·노드를 보고, 키의 같은 값 검사는 컴파일 t()가 NULL끼리도 본다). hex는 대문자 RRGGBB,
 # shape는 꼴 어휘 JSON(없으면 공통 배지), wide는 노선 총칭인 넓은 계통(1). src는 근거 글이라 팩에 넣지 않는다.
 # line_color.badge는 역 찾기 줄에 운행 계통 배지와 나란히 다는 구간 행(1, 스키마 7): 구간 애칭처럼 계통이 아닌 안내 구간의 기호·색이다
-T('line_color','master','line_id:T!>line route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! hex:T code:T shape:T badge:I! src:T!-',pack=True,period=True,pk=('line_id','route_id','from_node','to_node','valid_from_lo'))
-T('service_color','master','service_id:T!>service route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! hex:T code:T shape:T wide:I! src:T!-',pack=True,period=True,pk=('service_id','route_id','from_node','to_node','valid_from_lo'))
+T('line_color','master','line_id:T!>line route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! hex:T code:T shape:T emblem:T>emblem badge:I! src:T!-',pack=True,period=True,pk=('line_id','route_id','from_node','to_node','valid_from_lo'))
+T('service_color','master','service_id:T!>service route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! hex:T code:T shape:T emblem:T>emblem wide:I! src:T!-',pack=True,period=True,pk=('service_id','route_id','from_node','to_node','valid_from_lo'))
+# 노선 기호 그림 (docs/research/v1.1.0-line-emblems.md, 규칙 tools/emblems.py). show는 official·vector·common_badge 가운데 방침까지 셈한 값, official·vector는 앱 자산의 이름,
+# circle은 운영사 파일에서 기호의 바깥 원(가운데 x,y,반지름. 파일의 화소), rim은 둥근 기호의 둘레에 두르는 흰 원의 폭(반지름의 배수, 0이면 없음), clear는 비워 둘 둘레(기호 높이의 배수), min_dp는 가장 작은 기호 높이. 두 표의 emblem은 그 기호가 확실히 쓰이던 기간의 행에만 있다
+T('emblem','master','id:T* code:T! show:T! official:T vector:T aspect:R! circle:T rim:R! clear:R! min_dp:R! src:T!-',pack=True)
 T('line_gauge','master','line_id:T!>line from_node:T>node to_node:T>node gauge:I system:T! valid_from:T valid_to:T! source:T!',period=True)
 # 구간 찾는 말(스키마 7, DESIGN §2.7 「운행 계통」): 노선의 한 구간에 붙은 애칭이 가리키는 법적 노선과 그 구간. 애칭이 노선 여럿에 걸치면 seq마다 한 행이다.
 # 글은 이름 DB의 alias·search(entity_type alias_section)에만 있고 화면에 보이지 않는다. 원본은 data/overrides/service_aliases.json의 sections

@@ -139,12 +139,14 @@ def _colors_md():
     t_=sum(cur_.values()) or 1;k_=sum(v_ for l_,v_ in cur_.items() if l_ in col_)
     by_=dict(m.execute("select case when src like '%wikidata%' then 'wikidata' else 'hand' end,count(*) from line_color group by 1"))
     sv_=m.execute("select count(*),sum(hex is not null),sum(code is not null),sum(shape is not null),sum(wide) from service_color where route_id is null").fetchone()
+    em_=dict(m.execute('select show,count(*) from emblem group by 1'))
     return f"""| 항목 | 값 |
 |---|---|
 | 현행 노선 가운데 노선 색 있음 | {sum(1 for l_ in cur_ if l_ in col_)} / {len(cur_)} (현행 km {km(k_)} / {km(t_)}, {100*k_/t_:.1f}%) |
 | 노선 색 행 (Wikidata P465 근사 / 손·공식) | {by_.get('wikidata',0)} / {by_.get('hand',0)} (구간 행 {one("select count(*) from line_color where route_id is not null")}) |
 | 노선 기호 행 / 꼴 행 | {one('select count(*) from line_color where code is not null')} / {one('select count(*) from line_color where shape is not null')} |
 | 운행 계통 행: 색 / 기호 / 꼴 / 넓은 계통 | {sv_[1] or 0} / {sv_[2] or 0} / {sv_[3] or 0} / {sv_[4] or 0} (계통 {one('select count(*) from service')}개 중 행 {sv_[0]}) |
+| 노선 기호 그림: 운영사 파일 / 벡터 / 공통 배지 | {em_.get('official',0)} / {em_.get('vector',0)} / {em_.get('common_badge',0)} (그림이 붙은 노선 행 {one('select count(*) from line_color where emblem is not null')}, 계통 행 {one('select count(*) from service_color where emblem is not null')}) |
 """
 # 현행 칸(edge_attr 영업 중, 운휴 포함)의 구성과 지금 그리는 선의 출처. 출처는 원본 선형(data/source/geometry)의 source이고,
 # 컴파일이 분기점을 끼워 나눈 칸(edge_insert)은 나누기 전 칸의 선형을 잘라 쓰므로 그 칸의 출처로 센다 (11회차 1차 전수 점검 보완 2)

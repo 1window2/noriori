@@ -111,6 +111,8 @@ ROWS={
  'services.json':lambda d:((s['id']+'/'+str(e.get('from')),e,ev(e)) for s in d for e in s['editions']),
  # 식별 색 행: 근거는 값 있는 칸의 *_src(color_src·code_src·shape_src). 칸별 근거 검사는 tools/colors.py(컴파일·감사 K251)
  'line_color.json':lambda d:(('|'.join(str(x.get(k) or '') for k in ('line','route','from','to','valid_from')),x,' '.join(x[k] for k in ('color_src','code_src','shape_src') if x.get(k)) or None) for x in d['rows']),
+ # 노선 기호 그림: 근거는 행의 src(규칙 tools/emblems.py)
+ 'emblems.json':lambda d:((x['id'],x,x.get('src')) for x in d['rows']),
  'renames_n05.json':lambda d:((n+'|'+r[0],r,str(r[3]) if len(r)>3 and str(r[3]).startswith('E') else None) for n,v in d.items() if not n.startswith('_') for r in v),
 }
 # 그 밖의 (가): 행이 사전·목록 꼴이고 근거 칸이 다 차 있는 파일. 일반 규칙(사전 행은 근거 칸, 목록 행은 근거 글)으로 본다

@@ -178,14 +178,14 @@ void main() {
       const day = '2026-12-01';
       RouteMark badge(String node) => marks.badgesAt('l_yosan_line', [node], day: day).single;
       for (final node in ['n_mukaibara', 'n_shimonada', 'n_iyo_ozu']) {
-        expect((badge(node).code, badge(node).color), ('S', 0x95A1C9), reason: node);
+        expect((badge(node).code, badge(node).color), ('S', 0x9BA7DC), reason: node);
       }
       expect(marks.badgesAt('l_yosan_line', ['n_matsuyama'], day: day), isEmpty);
       List<(String?, int?)> over(String from, String to, [String? on = day]) => [
             for (final row in marks.lineOver('l_yosan_line', routeId: 'r_yosan_line', from: from, to: to, day: on)) (row.code, row.color),
           ];
-      expect(over('n_mukaibara', 'n_shimonada'), [('S', 0x95A1C9)]);
-      expect(over('n_matsuyama', 'n_yawatahama'), [(null, 0xFBAF18), (null, 0x95A1C9)]);
+      expect(over('n_mukaibara', 'n_shimonada'), [('S', 0x9BA7DC)]);
+      expect(over('n_matsuyama', 'n_yawatahama'), [(null, 0xFBAF18), (null, 0x9BA7DC)]);
       expect(over('n_mukaibara', 'n_shimonada', '2006-02-28'), [(null, 0xFBAF18)]);
       // 기호가 노선 전체에 있는 近江鉄道는 안내 구간의 색에 그 기호를 그대로 단다
       expect([

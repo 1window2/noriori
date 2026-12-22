@@ -105,10 +105,10 @@ void main() {
       expect((code('l_enoshima_line_shonan_monorail', '2020-01-01'), code('l_enoshima_line_shonan_monorail', '2026-12-14')), (null, 'SMR'));
     }, skip: skip);
 
-    test('기호 바탕이 노선 색과 다르면 둘 다 둔다 (南海本線: 노선 0077CE, 배지 596460)', () {
-      final nankai = marks.line('l_nankai_main_line', day: '2026-12-01')!;
-      expect((nankai.color, nankai.code), (0x0077CE, 'NK'));
-      expect(nankai.shape, contains('"fill":"596460"'));
+    test('기호 바탕이 노선 색과 다르면 둘 다 둔다 (道南いさりび鉄道線: 노선 EEAA15, 배지 1734B4)', () {
+      final isaribi = marks.line('l_donan_isaribi_railway_line', day: '2026-12-01')!;
+      expect((isaribi.color, isaribi.code), (0xEEAA15, 'sh'));
+      expect(isaribi.shape, contains('"fill":"1734B4"'));
     }, skip: skip);
 
     test('기호가 일부 구간뿐인 계통은 그 구간에서만 기호 (予土線 窪川–宇和島, 번호는 若井부터)', () {
@@ -118,7 +118,7 @@ void main() {
 
     test('운행 계통 색·기호 (上野東京ライン, 京浜東北線 JK, 넓은 계통 中央東線)', () {
       expect(marks.service('s_ueno_tokyo')!.color, 0x91278F);
-      expect(marks.service('s_keihin_tohoku')!.color, 0x00B2E5);
+      expect(marks.service('s_keihin_tohoku')!.color, 0x00A7E3);
       expect(marks.service('s_keihin_tohoku')!.code, 'JK');
       expect(marks.wide('s_keihin_tohoku'), isFalse);
       expect(marks.wide('s_chuo_east'), isTrue);

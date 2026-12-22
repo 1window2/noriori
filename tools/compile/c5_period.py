@@ -275,7 +275,7 @@ t('line_gauge',['line_id','from_node','to_node','gauge','system','valid_from','v
 # 노선은 data/overrides/line_color.json의 행, 운행 계통은 data/overrides/services.json 행의 같은 이름 칸(color·code·shape·wide와 근거 *_src)과 marks(구간·기간 행)다.
 # 칸마다 값이 있으면 근거(*_src)가 있어야 한다. 꺼진 출처(data/sources.json의 wikidata)를 근거로 한 칸은 뺀다. 운영사가 노선 기호 꼴을 막으면(badge_policy.json)
 # 그 운영사 노선과 그 노선을 지나는 계통 행의 꼴을 비운다(앱은 공통 배지로 그림)
-import colors as _colors
+import colors as _colors,emblems as _emb
 _RLINE={r_[0]:r_[1] for r_ in db.execute('select id,line_id from route')}
 _RNODES=collections.defaultdict(set)
 for r_ in db.execute('select route_id,node_id from route_stop'):_RNODES[r_[0]].add(r_[1])
@@ -287,6 +287,32 @@ _BP={x_['operator']:x_ for x_ in ovr('badge_policy.json')['rows']}
 for o_ in _BP:
     if o_ not in ops:err('badge_policy_operator',o_)
 _NOSHAPE={o_ for o_,x_ in _BP.items() if x_.get('allow_shape') is False}
+# 노선 기호 그림(규칙 tools/emblems.py): 행·파일의 문제는 여기서 멈춘다. 줄(대상·기호 글자) → (기호, 확실히 쓰이기 시작한 날, 끝나기 시작하는 날)
+_EM=ovr('emblems.json')['rows']
+for x_ in _emb.problems(_EM,_BP):err('emblem_bad',x_)
+_EUSE={}
+for x_ in _EM:
+    if x_['operator'] not in ops:err('emblem_operator',(x_['id'],x_['operator']))
+    for u_ in x_.get('uses') or []:
+        _,a_,b_,_=per4(u_['from'],u_.get('to') or 'ongoing')
+        for o_ in u_['of']:_EUSE[(o_,x_['code'])]=(x_['id'],a_,b_)
+t('emblem',['id','code','show','official','vector','aspect','circle','rim','clear','min_dp','src'],
+  [(x_['id'],x_['code'],v_['show'],(x_.get('official') or {}).get('file'),v_['vector'],float(v_['aspect']),v_['circle'],v_['rim'],float(v_['clear']),float(v_['min_dp']),_emb.source(x_,_BP))
+   for x_ in _EM for v_ in [_emb.effective(x_,_BP)]])
+_eused=set()
+def _with_emblem(owner_,m_):
+    """줄 하나 → 기호 그림을 단 줄들. 기호 글자가 확실한 날 가운데 그 그림이 확실히 쓰이던 날에만 단다. 그림이 글자보다 늦게(일찍) 시작(끝)하면 줄을 그날로 나눈다"""
+    sec_,(f_,u_),h_,c_,s_,w_,src_=m_
+    if c_ is None or (owner_,c_) not in _EUSE:return [m_[:5]+(None,)+m_[5:]]
+    e_,a_,b_=_EUSE[(owner_,c_)];_eused.add((owner_,c_))
+    lo_,sure_,end_,hi_=per4(f_,u_)
+    if hi_<=a_ or lo_>=b_:return [m_[:5]+(None,)+m_[5:]]
+    out_=[]
+    if sure_<a_:out_.append((sec_,(f_,a_),h_,c_,s_,None,w_,src_));f_=a_
+    tail_=None
+    if end_>b_:tail_=(sec_,(b_,u_),h_,c_,s_,None,w_,src_);u_=b_
+    out_.append((sec_,(f_,u_),h_,c_,s_,e_,w_,src_))
+    return out_+([tail_] if tail_ else [])
 def _blocked(lines_,lo_,hi_):
     """그 기간에 그 노선들 칸을 맡은 운영사 가운데 노선 기호 꼴을 막은 곳이 있는가"""
     return any(o_ in _NOSHAPE and f_<hi_ and lo_<u_ for l_ in lines_ for o_,f_,u_ in _LOPS.get(l_,()))
@@ -332,10 +358,10 @@ _lc=[]
 for x_ in ovr('line_color.json')['rows']:
     if x_.get('line') not in lines:err('line_color_line',x_.get('line'));continue
     m_=_mark(x_['line'],'line',x_)
-    if m_:_lc.append((x_['line'],)+m_+(int(bool(x_.get('badge'))),))
+    if m_:_lc+=[(x_['line'],)+y_+(int(bool(x_.get('badge'))),) for y_ in _with_emblem(x_['line'],m_)]
 _no_overlap('line',_lc)
-t('line_color',['line_id','route_id','from_node','to_node','valid_from','valid_to','hex','code','shape','badge','src'],
-  [(o_,)+sec_+per_+(h_,c_,s_,b_,src_) for o_,sec_,per_,h_,c_,s_,w_,src_,b_ in _lc])
+t('line_color',['line_id','route_id','from_node','to_node','valid_from','valid_to','hex','code','shape','emblem','badge','src'],
+  [(o_,)+sec_+per_+(h_,c_,s_,e_,b_,src_) for o_,sec_,per_,h_,c_,s_,e_,w_,src_,b_ in _lc])
 _sc=[];_svid={r_[0] for r_ in db.execute('select id from service')}
 for s0_ in ovr('services.json'):
     # 정의에는 있는데 컴파일한 계통(data/source/services)에 없으면 색이 소리 없이 빠진다. 계통부터 시드에 넣는다
@@ -343,18 +369,18 @@ for s0_ in ovr('services.json'):
         if any(_colors.given(x_,f_) for x_ in [s0_]+list(s0_.get('marks') or []) for f_ in _colors.FIELDS):err('color_service_unknown',s0_['id'])
         continue
     m_=_mark(s0_['id'],'service',s0_)
-    if m_:_sc.append((s0_['id'],)+m_)
+    if m_:_sc+=[(s0_['id'],)+y_ for y_ in _with_emblem(s0_['id'],m_)]
     for x_ in s0_.get('marks') or []:
         m_=_mark(s0_['id'],'service',x_,base_=s0_)
-        if m_:_sc.append((s0_['id'],)+m_)
+        if m_:_sc+=[(s0_['id'],)+y_ for y_ in _with_emblem(s0_['id'],m_)]
 # 기호를 도입하기 전의 색 행이 계통이 생기기 전이나 끝난 뒤에만 걸치면 쓰일 날이 없다. 정의는 두고 DB에는 넣지 않는다(tools/audit_services.py K264b)
 _svspan={i_:(a_,b_) for i_,a_,b_ in db.execute('select id,valid_from_lo,valid_to_hi from service')}
 def _svlive(r_):
     lo_,_,_,hi_=per4(*r_[2]);a_,b_=_svspan[r_[0]];return a_<hi_ and lo_<b_
 _scout=[r_[0] for r_ in _sc if not _svlive(r_)];_sc=[r_ for r_ in _sc if _svlive(r_)]
 _no_overlap('service',_sc)
-t('service_color',['service_id','route_id','from_node','to_node','valid_from','valid_to','hex','code','shape','wide','src'],
-  [(o_,)+sec_+per_+(h_,c_,s_,w_,src_) for o_,sec_,per_,h_,c_,s_,w_,src_ in _sc])
+t('service_color',['service_id','route_id','from_node','to_node','valid_from','valid_to','hex','code','shape','emblem','wide','src'],
+  [(o_,)+sec_+per_+(h_,c_,s_,e_,w_,src_) for o_,sec_,per_,h_,c_,s_,e_,w_,src_ in _sc])
 # ---- 구간 찾는 말 (팩 스키마 7, DESIGN §2.7 「운행 계통」) ----
 # data/overrides/service_aliases.json에서 sections를 가진 행: 노선의 한 구간에 붙은 애칭. 계통이 아니라 찾는 말이라 대상 노선과 구간만 master에 두고 글은 이름 DB가 가진다
 _as=[];_asid={}
@@ -375,5 +401,8 @@ for text_,v_ in ovr('service_aliases.json').items():
 t('alias_section',['id','seq','line_id','route_id','from_node','to_node'],_as)
 print('구간 찾는 말',len(_asid),'대상 구간',len(_as))
 print('식별 색 행: 노선',len(_lc),'계통',len(_sc),'계통 기간 밖이라 뺀 행',len(_scout),'꼴 막음 운영사',sorted(_NOSHAPE),'꺼진 출처로 뺀 칸',dict(_color_drop))
+# 기호를 쓴다고 적은 대상에 같은 기호 글자의 줄이 없으면(노선 ID 잘못 등) 그림이 소리 없이 빠진다
+for k_ in sorted(set(_EUSE)-_eused):err('emblem_use_no_row',k_+(_EUSE[k_][0],))
+print('노선 기호 그림:',len(_EM),'쓰는 대상',len(_eused),'그림이 붙은 행',sum(r_[6] is not None for r_ in _lc+_sc))
 _finish_db()
 db.commit();db.close()

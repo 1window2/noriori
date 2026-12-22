@@ -172,7 +172,7 @@ void main() {
       return made.read(stationBadgesProvider((node: node, lineId: 'l_yosan_line', dim: false)).future);
     }
 
-    expect([for (final badge in await badges('n_shimonada')) (badge.code, badge.color)], [('S', 0x95A1C9)]);
+    expect([for (final badge in await badges('n_shimonada')) (badge.code, badge.color)], [('S', 0x9BA7DC)]);
     expect([for (final badge in await badges('n_matsuyama')) badge.code], isNot(contains('S')));
   }, skip: _skip);
 
