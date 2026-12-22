@@ -369,7 +369,7 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
         # JR 노선을 지나지 않는 계통은 회사를 적는다
         ops_=[S.opname.get(o,o) for e in ed[i] for x in S.edges(e,S.sure(e)[0]) or () for l,o,a_,b_ in S.oper[x] if a_<=S.sure(e)[0]<b_]
         if s_ and not s_.get('operator') and ops_ and not any(re.match('JR|日本国有鉄道|.*旅客鉄道$',o) for o in ops_):R['K265a'].append((i,'operator','회사가 비었음',ops_[0]))
-        if s_.get('_unverified'):R['K265d'].append((i,'',str(s_['_unverified'])[:80]))
+        for k_,u_ in unverified(s_.get('_unverified')).items():R['K265d'].append((i,k_,u_[0][:60]))
         for l in('ko','en'):tri[l,t[l]].add(t['ja'])
         tri['ja',t['ja']].add((t['ko'],t['en']))
         # 괄호 안의 양 끝은 판의 끝 역과 역 이름에서 셈한 글이어야 한다(규칙은 tools/service_ends.py 머리글). 팩의 이름과 정의의 이름이 같은지도 본다
@@ -479,6 +479,13 @@ def directions(S):
                     if k in done or any(g in (None,y[0]) and f<=d<t and (nx in out or way(y[0],y[1],nx)&side) for g,nx,f,t in lk[x[0],S.st(x[2]),S.line_of[y[0]]]):continue
                     done.add(k);R['K274'].append((i,x[0],S.ja('node',x[2]),y[0],S.ja('node',w[1][1]),d))
     return R
+def unverified(us):
+    """확인 못 했다는 표시를 종류(이름·색·기호·날·그 밖)로 가른다. 기준선이 계통과 종류로 행을 들고 있어, 다 푼 계통의 자리에 새 모름이 들어와도 드러난다"""
+    out={}
+    for u in us or ():
+        k='이름' if re.search(r'나무위키|\bko\b|\ben\b|영어|영문|호칭|안내 이름|이름은|표기\(|애칭',u) else '색·기호' if re.search(r'색|hex|기호|배지|code|그림',u) else '날' if re.search(r'날|시작|끝|폐지|기간|도입|첫|시대|년',u) else '그 밖'
+        out.setdefault(k,[]).append(u)
+    return out
 def tram_form(w):
     """번호나 글자로 부르는 계통 이름의 한국어·영어 꼴(docs/rules/service-name.md). 일본어의 끝말이 정한다. 어긋난 (언어, 글)을 낸다"""
     h=re.search(r'(補?)([一二三四五六七八九]|\d+|[A-Z])(号系統|系統|号線)(?:（(.)）)?$',w.get('ja') or '')

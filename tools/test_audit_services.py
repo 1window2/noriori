@@ -135,6 +135,19 @@ class Audit(unittest.TestCase):
             s.assertEqual(tram_form(dict(ja=ja,ko=ko,en=en)),[],ja)
         s.hit('K265g','s_kagoshima_1',edit=lambda o,_:s.row(o,'s_kagoshima_1').update(ko='가고시마 시영 전차 제1계통'))
         s.hit('K265g','s_kumamoto_a',edit=lambda o,_:s.row(o,'s_kumamoto_a').update(en='Kumamoto City Tram A Route'))
+    def test_open_rows(s):
+        # 하나를 풀고 다른 하나가 새로 생기면 건수가 같아도 기준선이 알아챈다
+        import baseline,contextlib,io,tempfile
+        from audit_services import unverified
+        s.assertEqual(sorted(unverified(['시작일','en: 회사가 쓰는 영어 꼴을 찾지 못함','라인 컬러 hex'])),['날','색·기호','이름'])
+        old=baseline.PATH
+        with tempfile.TemporaryDirectory() as d,contextlib.redirect_stdout(io.StringIO()):
+            try:
+                baseline.PATH=os.path.join(d,'b.json')
+                baseline._write({'audit_db':{'K265d':[1,'t']},'audit_db_rows':{'K265d s_a 날':'x'}})
+                f=lambda r:baseline.check('audit_db',{'K265d':(1,'t')},True,rows={'K265d':r})
+                s.assertFalse(f({'s_a 날':'x'}));s.assertTrue(f({'s_b 날':'x'}))
+            finally:baseline.PATH=old
     def test_sources(s):
         def no_why(o,_):s.row(o,s.now)['editions'][0]['why']=''
         def no_url(o,_):s.row(o,s.now)['editions'][0]['src']=['어느 회사 연표']

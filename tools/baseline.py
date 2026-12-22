@@ -8,7 +8,9 @@
 import json,os
 PATH=os.path.join(os.path.dirname(os.path.abspath(__file__)),'dev','audit_warn_baseline.json')
 HEAD='건수 기준선. 항목이 이 수보다 늘면 엄격 빌드가 멈춘다(tools/baseline.py). 다시 적기: NORIORI_AUDIT_REBASE=1로 그 도구(audit_db.py·audit_ext.py·verify.py)를 돌린다'
-SECTIONS=('audit_db','audit_ext','verify')
+SECTIONS=('audit_db','audit_db_rows','audit_ext','verify')
+# 건수뿐 아니라 행까지 견주는 항목. 하나를 풀고 다른 하나가 새로 생기면 건수로는 보이지 않는다. 행 열쇠는 「ID 종류」이고 갈래 「…_rows」에 한 줄씩 적는다
+ROWS=('K265d',)
 def load():
     return json.load(open(PATH,encoding='utf-8')) if os.path.exists(PATH) else {}
 def _write(d):
@@ -22,22 +24,29 @@ def _write(d):
     out.append('}')
     with open(PATH+'.tmp','w',encoding='utf-8') as o:o.write('\n'.join(out)+'\n')
     os.replace(PATH+'.tmp',PATH)
-def check(section,now,strict,label=None,skipped=()):
+def check(section,now,strict,label=None,skipped=(),rows=None):
     """now: {열쇠: (건수, 제목)}. 기준선보다 늘어난 항목을 돌려준다(없으면 빈 사전). NORIORI_AUDIT_REBASE=1이면 이 갈래를 지금 값으로 다시 적는다.
     건수 0인 항목은 적지 않는다(없는 항목 = 0). skipped는 로컬 자료가 없어 이번에 재지 못한 열쇠다: 견주지 않고, 다시 적을 때 앞 값을 그대로 둔다.
-    엄격 빌드에서 멈추는 일은 부른 쪽이 한다"""
+    rows는 {열쇠: {행 열쇠: 글}}: 기준선에 없던 행이 있으면 건수가 늘지 않아도 늘어난 항목이다. 엄격 빌드에서 멈추는 일은 부른 쪽이 한다"""
     assert section in SECTIONS,section
     label=label or section
     now={k:(int(n),t) for k,(n,t) in now.items() if n and k not in skipped}
     d=load()
     if os.environ.get('NORIORI_AUDIT_REBASE')=='1':
-        d[section]=dict({k:v for k,v in d.get(section,{}).items() if k in skipped},**{k:[n,t] for k,(n,t) in now.items()});_write(d)
+        d[section]=dict({k:v for k,v in d.get(section,{}).items() if k in skipped},**{k:[n,t] for k,(n,t) in now.items()})
+        if rows is not None:d[section+'_rows']={f'{k} {r}':x for k,v in rows.items() for r,x in v.items()}
+        _write(d)
         print(f'{label} 기준선을 다시 적음',len(now),'항목',sum(n for n,_ in now.values()),'건')
         return {}
     if section not in d:raise SystemExit(f'기준선 파일에 {section} 갈래가 없습니다({os.path.relpath(PATH)}). NORIORI_AUDIT_REBASE=1로 한 번 적으세요')
     b0={k:v[0] for k,v in d[section].items() if k not in skipped}
     up={k+' '+t:(b0.get(k,0),n) for k,(n,t) in now.items() if n>b0.get(k,0)}
     dn={k+' '+d[section][k][1]:(n0,now.get(k,(0,))[0]) for k,n0 in b0.items() if now.get(k,(0,))[0]<n0}
+    b1=d.get(section+'_rows',{})
+    for k,v in (rows or {}).items():
+        new=sorted(r for r in v if f'{k} {r}' not in b1);gone=sorted(r for r in b1 if r.startswith(k+' ') and r[len(k)+1:] not in v)
+        if new:up[f'{k} 기준선에 없던 행']=(len(new),new[:20])
+        if gone:dn[f'{k} 풀린 행']=(len(gone),gone[:20])
     if dn:print(f'{label} 기준선보다 줄어든 항목',len(dn),json.dumps(dn,ensure_ascii=False)[:600])
     if up:print(('[실패] ' if strict else '')+f'{label} 건수가 기준선보다 늘어난 항목',len(up),json.dumps(up,ensure_ascii=False)[:1200])
     return up

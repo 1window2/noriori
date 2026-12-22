@@ -39,11 +39,12 @@ def _key(k):
     code,_,title=k.partition(' ')
     if not KEY.fullmatch(code) or not title or code in R:raise SystemExit(f'감사 항목 열쇠가 없거나 겹칩니다: {k[:60]}')
     return code,title
+import baseline
 def put(k,rows,lim=12,lvl='err'):
     code,title=_key(k);rows=list(rows);ids=set()
     for r in rows:_ids(r,ids)
     if rows and not ids and lvl in ('err','warn'):NOID.append((code+' '+title[:40],len(rows)))
-    R[code]=dict(title=title,n=len(rows),lvl=lvl,sample=[(tuple(r) if isinstance(r,(sqlite3.Row,tuple,list)) else r) for r in rows[:lim]],ids=sorted(ids))
+    R[code]=dict(title=title,n=len(rows),lvl=lvl,**({'rows':{f'{r[0]} {r[1]}':str(r[2]) for r in rows}} if code in baseline.ROWS else {}),sample=[(tuple(r) if isinstance(r,(sqlite3.Row,tuple,list)) else r) for r in rows[:lim]],ids=sorted(ids))
 def info(k,sample,**kw):
     """건수 없이 값만 남기는 정보 항목"""
     code,title=_key(k);R[code]=dict(title=title,n=0,sample=sample,**kw)
@@ -4031,7 +4032,6 @@ STRICT=os.environ.get('NORIORI_AUDIT_STRICT')=='1'
 # 경고 기준선 (9회차 B2-19, 9-2회차 사용자 결정 3-10, 2026-12-04). 경고 항목의 건수를 기준선 파일(tools/baseline.py)에 두고, 어느 항목이든 그보다 늘면 엄격 빌드가 멈춘다.
 # 늘어난 것이 맞는 변화면 까닭을 확인한 뒤 NORIORI_AUDIT_REBASE=1로 다시 적는다. 줄어든 항목은 알리기만 한다(기준선을 내려 적을 것).
 # 「판정 자료 없음」은 로컬 자료가 있고 없음에 따라 달라 세지 않는다
-import baseline
-_up=baseline.check('audit_db',{k:(n,R[k]['title']) for k,n in warn.items() if k!=NODATA_KEY},STRICT,'audit_db 경고')
+_up=baseline.check('audit_db',{k:(n,R[k]['title']) for k,n in warn.items() if k!=NODATA_KEY},STRICT,'audit_db 경고',rows={k:R[k].get('rows',{}) for k in baseline.ROWS if k in R})
 print(f"audit_db 오류 {len(err)}항목 {sum(err.values())}건, 경고 {len(warn)}항목 {sum(warn.values())}건"+(f", 기준선보다 늘어난 경고 {len(_up)}항목" if _up else '')+f" ({'엄격' if STRICT else '보고만'})")
 if STRICT and (err or _up):sys.exit(1)

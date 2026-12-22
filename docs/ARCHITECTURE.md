@@ -597,7 +597,7 @@ README에는 Flutter, Android, iOS 배지가 있습니다(shields.io 아이콘 �
 
 **보정 행 적용 확인** (10회차 DB-13). 컴파일 단계에서 읽는 보정 가운데 행이 가리키는 역·노선·계통이 없으면 소리 없이 넘어가던 4종은 생성 중 컴파일이 아니면 오류다: `junction_side_dead`(junction_side.json의 역·노선 쌍), `moved_dead`(moved.json의 옛·새 노드), `node_identity_dead`(node_identity.json의 노드), `extend_dead`(extend.json의 계통). 손으로 고르는 개발 도구 둘은 점검 모드가 있다: `tools/dev/platforms.py --period`(승강장 점의 N05 기간이 그 노드의 정차 기간과 안 겹치는 행, `--write`면 그 행만 같은 N05 노선·사업자의 겹치는 기간 점으로. 전수 재생성은 손 행을 덮어 쓰지 않음, AF-A5), `tools/dev/kanji_readings.py --check`(한자 읽기 표가 지금 이름에서 다시 배운 표와 같은지, N13).
 
-**건수 기준선** (`tools/baseline.py`, `tools/dev/audit_warn_baseline.json`). 「지금은 받아들인 건수」를 갈래 셋으로 적어 두고 어느 항목이든 늘면 엄격 빌드가 멈춥니다: `audit_db` 경고, `audit_ext` 경고·보고(로컬 원자료가 있을 때), `verify` 어긋남 수(현행 역 이름 차이, 위키 km 어긋난 쌍 등 10항목. 원천이 없는 체크아웃은 잴 수 있는 것만). 늘어난 것이 맞는 변화면 까닭을 확인하고 `NORIORI_AUDIT_REBASE=1`로 그 도구를 돌려 그 갈래만 다시 적습니다. 감사 항목의 열쇠는 제목 머리의 짧은 번호(`K01a`, `X43b`, `I036`, `E12`)이고 회귀 사례의 `checks`와 기준선이 이 번호를 씁니다. 번호는 `audit_db.py`와 `audit_ext.py`를 통틀어 하나입니다.
+**건수 기준선** (`tools/baseline.py`, `tools/dev/audit_warn_baseline.json`). K265d(운행 계통의 확인 못 한 표시)는 건수와 함께 행(계통 ID와 종류: 이름·색·기호·날·그 밖)도 적어, 하나를 풀고 다른 하나가 생겨도 드러납니다. 「지금은 받아들인 건수」를 갈래 셋으로 적어 두고 어느 항목이든 늘면 엄격 빌드가 멈춥니다: `audit_db` 경고, `audit_ext` 경고·보고(로컬 원자료가 있을 때), `verify` 어긋남 수(현행 역 이름 차이, 위키 km 어긋난 쌍 등 10항목. 원천이 없는 체크아웃은 잴 수 있는 것만). 늘어난 것이 맞는 변화면 까닭을 확인하고 `NORIORI_AUDIT_REBASE=1`로 그 도구를 돌려 그 갈래만 다시 적습니다. 감사 항목의 열쇠는 제목 머리의 짧은 번호(`K01a`, `X43b`, `I036`, `E12`)이고 회귀 사례의 `checks`와 기준선이 이 번호를 씁니다. 번호는 `audit_db.py`와 `audit_ext.py`를 통틀어 하나입니다.
 
 **변이 시험** (`python3 -I tools/mutate_dart.py`). 규칙 91개를 하나씩 깨뜨려 core·store 시험이 실패하는지 봅니다. 규칙마다 시험 전체를 돌려 약 20분이 걸리므로 CI에는 원본 문자열 대조(`--check`)만 넣고 본 실행은 로컬에서 합니다. 고치지 않은 코드에서 시험이 실패하면 돌지 않습니다.
 
