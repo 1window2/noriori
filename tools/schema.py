@@ -138,6 +138,12 @@ T('line_period','master','line_id:T!>line from_node:T>node to_node:T>node kind:T
 # line_color.badge는 역 찾기 줄에 운행 계통 배지와 나란히 다는 구간 행(1, 스키마 7): 구간 애칭처럼 계통이 아닌 안내 구간의 기호·색이다
 T('line_color','master','line_id:T!>line route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! hex:T code:T shape:T emblem:T>emblem badge:I! src:T!-',pack=True,period=True,pk=('line_id','route_id','from_node','to_node','valid_from_lo'))
 T('service_color','master','service_id:T!>service route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! hex:T code:T shape:T emblem:T>emblem wide:I! src:T!-',pack=True,period=True,pk=('service_id','route_id','from_node','to_node','valid_from_lo'))
+# 노선 색의 결과 (docs/rules/line-colour.md, 셈 tools/color_table.py). line_hue는 노선에 속한 모든 칸과 날짜를 빈틈과 겹침 없이 덮는다: 회색도 hex가 NULL인 한 줄이고,
+# 줄이 없는 자리는 빌드 오류다. kind는 line(제 색)·article(문서의 색 칸)·single_service(모든 역에 서는 하나뿐인 계통)·company·none·pinned, start_known 0은 「시작 모름」.
+# service_hue는 계통의 제 색이다. 없는 계통은 달리는 구간의 line_hue를 쓴다. line_own_hue는 색이 여럿인 노선에서 노선 전체에 준 제 색(작은 칩)이다
+T('line_hue','master','line_id:T!>line route_id:T!>route from_node:T!>node to_node:T!>node valid_from:T valid_to:T! hex:T kind:T! start_known:I! src:T!',period=True,pk=('route_id','from_node','to_node','valid_from_lo'))
+T('service_hue','master','service_id:T!>service valid_from:T valid_to:T! hex:T! start_known:I! src:T!',period=True,pk=('service_id','valid_from_lo'))
+T('line_own_hue','master','line_id:T!>line valid_from:T valid_to:T! hex:T!',period=True,pk=('line_id','valid_from_lo'))
 # 노선 기호 그림 (docs/research/v1.1.0-line-emblems.md, 규칙 tools/emblems.py). show는 official·vector·common_badge 가운데 방침까지 셈한 값, official·vector는 앱 자산의 이름,
 # circle은 운영사 파일에서 기호의 바깥 원(가운데 x,y,반지름. 파일의 화소), rim은 둥근 기호의 둘레에 두르는 흰 원의 폭(반지름의 배수, 0이면 없음), clear는 비워 둘 둘레(기호 높이의 배수), min_dp는 가장 작은 기호 높이. 두 표의 emblem은 그 기호가 확실히 쓰이던 기간의 행에만 있다
 T('emblem','master','id:T* code:T! show:T! official:T vector:T aspect:R! circle:T rim:R! clear:R! min_dp:R! src:T!-',pack=True)

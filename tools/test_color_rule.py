@@ -1,0 +1,81 @@
+# -*- coding: utf-8 -*-
+# 노선 색 규칙(docs/rules/line-colour.md, tools/color_rule.py·color_table.py)의 시험. 지어낸 노선 하나로 단계마다 본다. DB는 읽지 않는다
+import sqlite3,sys,os
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import color_rule as cr,color_table as ct,colors
+DAY='2020-01-01';FAILED=[]
+def eq(got,want,what):
+    if got!=want:FAILED.append((what,got,want))
+def fact(about,color=None,who='operator',conf='high',**k):
+    x=dict(about=about,who=who,confidence=conf,src='자료',read_on='2026-12-23',**{('from' if a=='from_' else a):b for a,b in k.items()})
+    if about!='service':x.setdefault('line','L')
+    if color:x['color']='#'+color
+    return x
+part=lambda a,b:dict(route='R',from_='n%d'%a,to='n%d'%b)
+# 노선 L, 계통 R: 역 n0..n6, 칸 0..5. 회사 A(1987-04-01까지)와 B. 운행 계통 s_all은 모든 역, s_fast는 n0·n3·n6에 선다
+def net(tram=False):
+    d=sqlite3.connect(':memory:');E='9999-12-31';q=d.execute
+    for s in ('line(id,type,rule_class)','route(id,line_id)','route_stop(route_id,seq,node_id,is_stop,valid_from_lo,valid_to_hi)','route_edge(route_id,seq,edge_id)','edge_life(edge_id,valid_from_lo,valid_to_hi,status)',
+              'edge_attr(edge_id,line_id,operator_id,valid_from_lo,valid_to_hi)','service_part(service_id,edition,seq,route_id,from_node,to_node)','service_stop(service_id,edition,node_id)','service_edition(service_id,edition,valid_from_lo,valid_to_hi,all_stops)'):q('create table '+s)
+    q('insert into line values (?,?,?)',('L','tram' if tram else 'rail','normal'));q('insert into route values (?,?)',('R','L'))
+    for i in range(7):q('insert into route_stop values (?,?,?,1,?,?)',('R',i,'n%d'%i,'1900-01-01',E))
+    for i in range(6):
+        q('insert into route_edge values (?,?,?)',('R',i,'e%d'%i));q('insert into edge_life values (?,?,?,?)',('e%d'%i,'1900-01-01',E,'open'))
+        q('insert into edge_attr values (?,?,?,?,?)',('e%d'%i,'L','A','1900-01-01','1987-04-01'));q('insert into edge_attr values (?,?,?,?,?)',('e%d'%i,'L','B','1987-04-01',E))
+    for s,every in (('s_all',1),('s_fast',0)):
+        q('insert into service_edition values (?,0,?,?,?)',(s,'2000-01-01',E,every));q('insert into service_part values (?,0,0,?,?,?)',(s,'R','n0','n6'))
+    for n in ('n0','n3','n6'):q('insert into service_stop values (?,0,?)',('s_fast',n))
+    return ct.Net(d)
+def table(rows,names=(),company=(),tram=False):return ct.Table(net(tram),dict(rows=rows,names=list(names)),dict(rows=list(company)),'1950-01-01')
+def at(t,i,day=DAY):
+    got=[(h,k) for _,r,a,b,f,u,h,k,*_ in t.hues if t.net.span(r,a,b)[0]<=i<t.net.span(r,a,b)[1] and (f or '0000')<=day<('9999-12-31' if u=='ongoing' else u)]
+    return got[0] if len(got)==1 else got
+firm=lambda op,c,**k:dict(operator=op,color='#'+c,basis='mark',mark_colors=1,own_file=True,confidence='high',src='자료',read_on='2026-12-23',**k)
+name=lambda n,a,b,**k:dict(name=n,line='L',route='R',**{'from':'n%d'%a,'to':'n%d'%b},basis='구간 이름',src='자료',**k)
+RED,BLUE,GREEN,GOLD='AA0000','0000AA','00AA00','AAAA00'
+# 1단계: 구간 > 구간 이름 > 노선 전체
+t=table([fact('line',RED),fact('stretch',BLUE,**part(0,2)),fact('stretch_name',GREEN,name='X',**part(1,4))],[name('X',1,4)])
+eq([at(t,i)[0] for i in range(6)],[BLUE,BLUE,GREEN,GREEN,RED,RED],'구간, 구간 이름, 노선 전체의 차례');eq(t.unruled(),[],'모든 칸에 한 줄')
+eq(t.own,[('L',None,'ongoing',RED)],'노선 전체의 색은 색이 여럿인 노선에만')
+eq(table([fact('line',RED)]).own,[],'색이 하나인 노선에는 노선 전체의 색 줄이 없음')
+# 회사 자료 > 목록 > 문서의 칸
+eq(at(table([fact('stretch',BLUE,who='list',**part(0,6)),fact('line',RED)]),0),(RED,'line'),'회사의 노선 색이 목록의 구간 색보다 앞')
+eq(at(table([fact('line',RED,who='article',conf='low')]),0),(RED,'article'),'문서의 칸만 있으면 그 색')
+eq(at(table([fact('line',RED,who='article',conf='low'),fact('stretch',BLUE,**part(4,6))]),0),(None,'none'),'한 구간이라도 더 나은 자료가 있으면 문서의 칸을 쓰지 않음')
+# 회사가 색을 주지 않음
+no=lambda **k:fact('uncoloured',map_colors_others=True,**k)
+eq(at(table([no(),fact('line',RED,who='list')],company=[firm('B',GOLD)]),0),(GOLD,'company'),'회사 지도에서 색이 없으면 목록을 건너뜀')
+t=table([no(**part(4,6)),fact('line',RED)],company=[firm('B',GOLD)]);eq([at(t,3)[0],at(t,4)[0]],[RED,GOLD],'구간에 색이 없다는 말이 노선 전체의 색을 이김')
+eq(at(table([dict(no(),map_colors_others=False),fact('line',RED,who='list')]),0),(RED,'line'),'아무 노선에도 색을 주지 않는 지도는 말하지 않음')
+eq(at(table([dict(no(**part(0,6)),inside_map=False),fact('line',RED)]),0),(RED,'line'),'지도 구역 밖은 말하지 않음')
+# 묶은 색, 지나가는 계통
+eq(at(table([fact('shared',RED)]),0),(None,'none'),'여러 노선을 묶은 색은 쓰지 않음')
+eq(at(table([fact('service',RED,service='s_fast',line='L',**part(0,6))]),0),(None,'none'),'빠른 계통의 색은 노선 색이 아님')
+s=[fact('service',RED,service='s_fast',line='L',**part(0,6)),fact('service',BLUE,service='s_all',line='L',**part(0,6))]
+eq(at(table(s),0),(BLUE,'single_service'),'모든 역에 서는 하나뿐인 계통');eq(at(table(s,tram=True),0),(None,'none'),'노면전차의 번호는 노선을 물들이지 않음')
+eq(at(table(s),0,'1999-12-31'),(None,'none'),'계통이 없던 날')
+eq(at(table([fact('line',RED,who='list'),fact('stretch',GREEN,**part(0,5)),no(**part(5,6)),*s]),5),(None,'none'),'중간역이 없는 구간에는 하나뿐인 계통의 색을 쓰지 않음')
+# 날짜
+t=table([fact('line',RED)],company=[firm('A',GREEN),firm('B',GOLD)]);eq(at(t,0,'1960-01-01'),(RED,'line'),'시작을 모르는 제 색은 회사가 바뀌어도 이어짐')
+eq([x[8] for x in t.hues],[0],'시작 모름을 남김')
+t=table([],company=[firm('B',GOLD)]);eq([at(t,0,'1987-03-31'),at(t,0,'1987-04-01')],[(None,'none'),(GOLD,'company')],'회사 색은 그 회사와 날짜에만')
+eq(at(table([],company=[firm('B',GOLD,in_use='not_shown')]),0),(None,'none'),'그때 쓰이지 않은 회사 색')
+t=table([fact('line',RED,valid_to='2000-01-01'),fact('line',BLUE)]);eq([at(t,0,'1990-01-01')[0],at(t,0)[0]],[RED,BLUE],'옛 색이 끝난 날부터 새 색')
+t=table([fact('stretch_name',GREEN,name='X',**part(0,3))],[name('X',0,3,valid_from='1990-01-01',valid_to='2010-01-01')]);eq([at(t,0,d)[0] for d in ('1960-01-01','2000-01-01','2015-01-01')],[GREEN,GREEN,None],'이름이 생기기 전은 이어지고 없어진 뒤는 아님')
+t=table([fact('stretch_name',GREEN,name='X',**part(0,3))],[name('X',0,3,valid_from='1990-01-01',name_from='1970-01-01')]);eq([at(t,0,d)[0] for d in ('1960-01-01','1980-01-01')],[GREEN,None],'이름이 다른 구간에만 있던 때는 아님')
+# 같은 자리에 둘
+eq(at(table([fact('line',RED,conf='medium'),fact('line',BLUE)]),0),(BLUE,'line'),'확실도가 높은 쪽')
+eq(at(table([fact('line',RED,doc_date='2010-01-01'),fact('line',BLUE,doc_date='2020')]),0),(BLUE,'line'),'나중 문서')
+t=table([fact('line',RED),fact('line',BLUE)]);eq(at(t,0),(None,'none'),'그래도 둘이면 정하지 않음');eq(bool(t.unruled()),True,'정하지 못한 두 색은 오류')
+eq(at(table([fact('stretch_name',RED,name='X',doc_date='2020',**part(0,6)),fact('stretch_name',BLUE,name='Y',doc_date='2010',**part(0,6))],[name('X',0,6),name('Y',0,6)]),0),(None,'none'),'다른 이름 둘은 날짜로 고르지 않음')
+xy=[fact('stretch_name',RED,name='X',**part(0,6)),fact('stretch_name',BLUE,name='Y',**part(0,6)),no(),fact('line',GREEN,who='list')]
+eq(at(table(xy,[name('X',0,6),name('Y',0,6)]),0),(None,'none'),'이름 둘이 남아도 회사가 노선에 색을 주지 않았으면 목록을 쓰지 않음')
+# 지도 끝, 지정, 계통
+t=table([fact('stretch',BLUE,past_map_edge=True,**part(0,3)),fact('line',RED,who='list',conf='medium')]);eq([at(t,i)[0] for i in (0,5)],[BLUE,BLUE],'지도 끝을 넘어 한 색인 범위까지')
+eq(at(table([dict(fact('pinned',GREEN),why='까닭',decided_on='2026-12-23'),fact('line',RED)]),0),(GREEN,'pinned'),'지정이 모든 단계보다 앞')
+t=table([fact('service',RED,service='s_fast')]);eq([(x[0],x[3]) for x in t.services],[('s_fast',RED)],'색을 적지 않은 계통에는 줄이 없음(달리는 구간의 색)')
+# 칸 검사
+bad=lambda x:bool(colors.fact_bad(x));eq([bad(fact('line',RED)),bad(dict(fact('line',RED),src='')),bad(fact('line',RED,valid_from='2000-01-01')),bad(fact('pinned',RED)),bad(fact('uncoloured'))],[False,True,True,True,True],'사실 줄의 칸 검사')
+eq([bool(colors.company_bad(firm('B',RED))),bool(colors.company_bad(dict(firm('B',RED),mark_colors=2))),bool(colors.company_bad(dict(firm('B',RED),own_file=False)))],[False,True,True],'색이 2개인 표식이나 남의 파일은 회사 색이 아님')
+for x in FAILED:print('[실패]',*x)
+print('노선 색 규칙 시험: 실패',len(FAILED));sys.exit(1 if FAILED else 0)

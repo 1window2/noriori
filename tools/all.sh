@@ -76,6 +76,8 @@ check check_geometry python3 -I tools/check_geometry.py
 check check_ids python3 -I tools/check_ids.py
 check test_check_ids python3 -I tools/test_check_ids.py
 # 운행 계통 감사(K260~K269)가 정말 걸리는지: 완성 DB의 사본을 규칙마다 하나씩 망가뜨려 본다
+# 노선 색 규칙(docs/rules/line-colour.md)의 단계마다 지어낸 노선으로 본다
+check test_color_rule python3 -I tools/test_color_rule.py
 check test_audit_services python3 -I tools/test_audit_services.py
 # AltStore·SideStore 소스(영어 노트·태그 고정 그림 주소·PNG 크기·Info.plist 권한)가 두 앱의 형식에 맞는가
 check test_altstore_source python3 -I tools/test_altstore_source.py

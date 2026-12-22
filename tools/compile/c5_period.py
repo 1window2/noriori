@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# compile 구획 5: 재설계 표(pack_meta·기간 표·hub_pair·track_link), 사업자 시대 이름, line_period·line_gauge, master 커밋
+# compile 구획 5: 재설계 표(pack_meta·기간 표·hub_pair·track_link), 사업자 시대 이름, line_period·line_gauge
 import sys,os,json,sqlite3,collections,heapq,re,math
 from lib import *
 from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL,join_operator
@@ -16,9 +16,9 @@ from compile.c2_hubs import (
 from compile.c3_links import (
     junctions,
 )
-# 구획 4(c4_write)에서 받는 이름 8개
+# 구획 4(c4_write)에서 받는 이름 7개
 from compile.c4_write import (
-    _ATTR_OF,_finish_db,_jvalid,by_route,db,links,names,t,
+    _ATTR_OF,_jvalid,by_route,db,links,names,t,
 )
 # 앞 구획이 고리·조건 안에서만 묶는 이름: 묶였으면 받고, 아니면 이 구획에도 없다(한 이름 공간이던 때와 같다)
 from compile import take_bound as _take_bound
@@ -412,5 +412,3 @@ print('식별 색 행: 노선',len(_lc),'계통',len(_sc),'계통 기간 밖이�
 for k_ in sorted(set(_EUSE)-_eused):err('emblem_use_no_row',k_+(_EUSE[k_][0],))
 for k_ in sorted(_ESKIP-_eskipped):err('emblem_except_no_row',k_)
 print('노선 기호 그림:',len(_EM),'쓰는 대상',len(_eused),'그림이 붙은 행',sum(r_[6] is not None for r_ in _lc+_sc))
-_finish_db()
-db.commit();db.close()
