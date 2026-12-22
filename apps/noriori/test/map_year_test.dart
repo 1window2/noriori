@@ -33,9 +33,6 @@ class _FakeMap extends MapLibrePlatform {
   @override
   Future<void> setFilter(String layerId, dynamic filter) async => filters[layerId] = filter;
 
-  @override
-  void dispose() {}
-
   /// 그 밖의 부름은 모두 아무 일도 하지 않는다.
   @override
   dynamic noSuchMethod(Invocation invocation) => switch (invocation.memberName) {

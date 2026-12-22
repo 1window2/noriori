@@ -2,10 +2,13 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/app/theme/tokens.dart';
 import 'package:noriori/app/widgets/pills.dart';
+import 'package:noriori/features/data/controller/backup_controller.dart';
+import 'package:noriori/features/data/ui/backup_notice_bar.dart';
 import 'package:noriori/features/map/map_style.dart';
 import 'package:noriori/features/map/ui/map_home_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
@@ -133,6 +136,38 @@ void main() {
           }
         });
       }
+    }
+  });
+
+  group('백업 안내', () {
+    for (final width in [320.0, 390.0]) {
+      testWidgets('폭 $width: 위 카드와 카드 사이의 틈만큼 떨어지고, 안내가 없으면 자리가 없다', (tester) async {
+        Future<void> pump(BackupNotice? notice) => _pump(
+              tester,
+              ProviderScope(
+                key: ValueKey(notice),
+                overrides: [backupNoticeProvider.overrideWithValue(notice)],
+                child: const Align(
+                  alignment: Alignment.topLeft,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [MapHeatLegend(), MapHeatLegend(), BackupNoticeBar()],
+                  ),
+                ),
+              ),
+              width: width,
+            );
+        Rect card(Finder of, Type surface) => tester.getRect(find.descendant(of: of, matching: find.byType(surface)).first);
+        await pump(BackupNotice.noFolder);
+        final first = card(find.byType(MapHeatLegend).first, DecoratedBox);
+        final second = card(find.byType(MapHeatLegend).last, DecoratedBox);
+        final gap = second.top - first.bottom;
+        expect(gap, greaterThan(0));
+        expect(card(find.byType(BackupNoticeBar), Material).top - second.bottom, gap);
+        await pump(null);
+        expect(tester.getSize(find.byType(BackupNoticeBar)).height, 0);
+      });
     }
   });
 
