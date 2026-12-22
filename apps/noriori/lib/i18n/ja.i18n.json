@@ -928,7 +928,6 @@
     },
     "changesNone": "乗換なし",
     "throughCount": "直通あり$n",
-    "viaLabel": "$name経由",
     "via": "経由",
     "viaN": "経由$n",
     "viaAdd": "経由駅を追加",
@@ -967,7 +966,6 @@
     "serviceBundled": "${range}も${name}に",
     "noneHint": "経路未選択・経路をタップ",
     "noRoute": "経路未選択",
-    "chooseRoute": "経路を選択",
     "otherRoutes": "他の経路$n",
     "sameAsFirst": {
       "other": "1と同じ・${n}路線"
@@ -984,7 +982,6 @@
     "stopBoard": "乗車",
     "stopExit": "降車",
     "walkTransfer": "徒歩連絡",
-    "viaChip": "経由$i・$name",
     "editTitle": "乗り継ぎ記録を編集",
     "editSave": "保存",
     "storedRoute": "保存した経路",

@@ -1140,7 +1140,6 @@ class _Translations$journey$en implements Translations$journey$ko {
 	);
 	@override String get changesNone => 'No transfers';
 	@override String throughCount({required Object n}) => '${n} through';
-	@override String viaLabel({required Object name}) => 'via ${name}';
 	@override String get via => 'Via';
 	@override String viaN({required Object n}) => 'Via ${n}';
 	@override String get viaAdd => 'Add via station';
@@ -1181,7 +1180,6 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String serviceBundled({required Object range, required Object name}) => '${range} also set to ${name}';
 	@override String get noneHint => 'No route chosen · Tap a route';
 	@override String get noRoute => 'No route chosen';
-	@override String get chooseRoute => 'Choose a route';
 	@override String otherRoutes({required Object n}) => 'Other routes ${n}';
 	@override String sameAsFirst({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
 		one: 'Same as 1 · ${n} line',
@@ -1200,7 +1198,6 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String get stopBoard => 'Board';
 	@override String get stopExit => 'Exit';
 	@override String get walkTransfer => 'Walk';
-	@override String viaChip({required Object i, required Object name}) => 'Via ${i} · ${name}';
 	@override String get editTitle => 'Edit connected rides';
 	@override String get editSave => 'Save';
 	@override String get storedRoute => 'Saved route';
@@ -2490,7 +2487,6 @@ extension on TranslationsEn {
 			'journey.changes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} transfer', other: '${n} transfers', ), 
 			'journey.changesNone' => 'No transfers',
 			'journey.throughCount' => ({required Object n}) => '${n} through',
-			'journey.viaLabel' => ({required Object name}) => 'via ${name}',
 			'journey.via' => 'Via',
 			'journey.viaN' => ({required Object n}) => 'Via ${n}',
 			'journey.viaAdd' => 'Add via station',
@@ -2525,7 +2521,6 @@ extension on TranslationsEn {
 			'journey.serviceBundled' => ({required Object range, required Object name}) => '${range} also set to ${name}',
 			'journey.noneHint' => 'No route chosen · Tap a route',
 			'journey.noRoute' => 'No route chosen',
-			'journey.chooseRoute' => 'Choose a route',
 			'journey.otherRoutes' => ({required Object n}) => 'Other routes ${n}',
 			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Same as 1 · ${n} line', other: 'Same as 1 · ${n} lines', ), 
 			'journey.linesShow' => 'Show lines',
@@ -2538,7 +2533,6 @@ extension on TranslationsEn {
 			'journey.stopBoard' => 'Board',
 			'journey.stopExit' => 'Exit',
 			'journey.walkTransfer' => 'Walk',
-			'journey.viaChip' => ({required Object i, required Object name}) => 'Via ${i} · ${name}',
 			'journey.editTitle' => 'Edit connected rides',
 			'journey.editSave' => 'Save',
 			'journey.storedRoute' => 'Saved route',

@@ -2392,9 +2392,6 @@ class Translations$journey$ko {
 	/// ko: '직통 가능 $n'
 	String throughCount({required Object n}) => '직통 가능 ${n}';
 
-	/// ko: '$name 경유'
-	String viaLabel({required Object name}) => '${name} 경유';
-
 	/// ko: '경유'
 	String get via => '경유';
 
@@ -2501,9 +2498,6 @@ class Translations$journey$ko {
 	/// ko: '경로 미선택'
 	String get noRoute => '경로 미선택';
 
-	/// ko: '경로 고르기'
-	String get chooseRoute => '경로 고르기';
-
 	/// ko: '다른 경로 $n'
 	String otherRoutes({required Object n}) => '다른 경로 ${n}';
 
@@ -2543,9 +2537,6 @@ class Translations$journey$ko {
 
 	/// ko: '도보 환승'
 	String get walkTransfer => '도보 환승';
-
-	/// ko: '경유 $i · $name'
-	String viaChip({required Object i, required Object name}) => '경유 ${i} · ${name}';
 
 	/// ko: '이어 탄 기록 수정'
 	String get editTitle => '이어 탄 기록 수정';
@@ -4260,7 +4251,6 @@ extension on Translations {
 			'journey.changes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '환승 ${n}회', ), 
 			'journey.changesNone' => '환승 없음',
 			'journey.throughCount' => ({required Object n}) => '직통 가능 ${n}',
-			'journey.viaLabel' => ({required Object name}) => '${name} 경유',
 			'journey.via' => '경유',
 			'journey.viaN' => ({required Object n}) => '경유 ${n}',
 			'journey.viaAdd' => '경유역 추가',
@@ -4295,7 +4285,6 @@ extension on Translations {
 			'journey.serviceBundled' => ({required Object range, required Object name}) => '${range} 구간도 함께 ${name}',
 			'journey.noneHint' => '경로 미선택 · 경로를 누르면 선택',
 			'journey.noRoute' => '경로 미선택',
-			'journey.chooseRoute' => '경로 고르기',
 			'journey.otherRoutes' => ({required Object n}) => '다른 경로 ${n}',
 			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '1번과 같음 · 노선 ${n}', ), 
 			'journey.linesShow' => '노선 이름 보기',
@@ -4308,7 +4297,6 @@ extension on Translations {
 			'journey.stopBoard' => '승차',
 			'journey.stopExit' => '하차',
 			'journey.walkTransfer' => '도보 환승',
-			'journey.viaChip' => ({required Object i, required Object name}) => '경유 ${i} · ${name}',
 			'journey.editTitle' => '이어 탄 기록 수정',
 			'journey.editSave' => '저장',
 			'journey.storedRoute' => '저장된 경로',

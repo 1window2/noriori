@@ -969,7 +969,6 @@
     },
     "changesNone": "No transfers",
     "throughCount": "$n through",
-    "viaLabel": "via $name",
     "via": "Via",
     "viaN": "Via $n",
     "viaAdd": "Add via station",
@@ -1010,7 +1009,6 @@
     "serviceBundled": "$range also set to $name",
     "noneHint": "No route chosen · Tap a route",
     "noRoute": "No route chosen",
-    "chooseRoute": "Choose a route",
     "otherRoutes": "Other routes $n",
     "sameAsFirst": {
       "one": "Same as 1 · $n line",
@@ -1029,7 +1027,6 @@
     "stopBoard": "Board",
     "stopExit": "Exit",
     "walkTransfer": "Walk",
-    "viaChip": "Via $i · $name",
     "editTitle": "Edit connected rides",
     "editSave": "Save",
     "storedRoute": "Saved route",

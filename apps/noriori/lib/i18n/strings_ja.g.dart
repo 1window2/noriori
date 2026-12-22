@@ -1099,7 +1099,6 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	);
 	@override String get changesNone => '乗換なし';
 	@override String throughCount({required Object n}) => '直通あり${n}';
-	@override String viaLabel({required Object name}) => '${name}経由';
 	@override String get via => '経由';
 	@override String viaN({required Object n}) => '経由${n}';
 	@override String get viaAdd => '経由駅を追加';
@@ -1138,7 +1137,6 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String serviceBundled({required Object range, required Object name}) => '${range}も${name}に';
 	@override String get noneHint => '経路未選択・経路をタップ';
 	@override String get noRoute => '経路未選択';
-	@override String get chooseRoute => '経路を選択';
 	@override String otherRoutes({required Object n}) => '他の経路${n}';
 	@override String sameAsFirst({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '1と同じ・${n}路線',
@@ -1155,7 +1153,6 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String get stopBoard => '乗車';
 	@override String get stopExit => '降車';
 	@override String get walkTransfer => '徒歩連絡';
-	@override String viaChip({required Object i, required Object name}) => '経由${i}・${name}';
 	@override String get editTitle => '乗り継ぎ記録を編集';
 	@override String get editSave => '保存';
 	@override String get storedRoute => '保存した経路';
@@ -2441,7 +2438,6 @@ extension on TranslationsJa {
 			'journey.changes' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '乗換${n}回', ), 
 			'journey.changesNone' => '乗換なし',
 			'journey.throughCount' => ({required Object n}) => '直通あり${n}',
-			'journey.viaLabel' => ({required Object name}) => '${name}経由',
 			'journey.via' => '経由',
 			'journey.viaN' => ({required Object n}) => '経由${n}',
 			'journey.viaAdd' => '経由駅を追加',
@@ -2476,7 +2472,6 @@ extension on TranslationsJa {
 			'journey.serviceBundled' => ({required Object range, required Object name}) => '${range}も${name}に',
 			'journey.noneHint' => '経路未選択・経路をタップ',
 			'journey.noRoute' => '経路未選択',
-			'journey.chooseRoute' => '経路を選択',
 			'journey.otherRoutes' => ({required Object n}) => '他の経路${n}',
 			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '1と同じ・${n}路線', ), 
 			'journey.linesShow' => '路線名を表示',
@@ -2489,7 +2484,6 @@ extension on TranslationsJa {
 			'journey.stopBoard' => '乗車',
 			'journey.stopExit' => '降車',
 			'journey.walkTransfer' => '徒歩連絡',
-			'journey.viaChip' => ({required Object i, required Object name}) => '経由${i}・${name}',
 			'journey.editTitle' => '乗り継ぎ記録を編集',
 			'journey.editSave' => '保存',
 			'journey.storedRoute' => '保存した経路',

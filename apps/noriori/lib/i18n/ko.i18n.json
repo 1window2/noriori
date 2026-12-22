@@ -928,7 +928,6 @@
     },
     "changesNone": "환승 없음",
     "throughCount": "직통 가능 $n",
-    "viaLabel": "$name 경유",
     "via": "경유",
     "viaN": "경유 $n",
     "viaAdd": "경유역 추가",
@@ -967,7 +966,6 @@
     "serviceBundled": "$range 구간도 함께 $name",
     "noneHint": "경로 미선택 · 경로를 누르면 선택",
     "noRoute": "경로 미선택",
-    "chooseRoute": "경로 고르기",
     "otherRoutes": "다른 경로 $n",
     "sameAsFirst": {
       "other": "1번과 같음 · 노선 $n"
@@ -984,7 +982,6 @@
     "stopBoard": "승차",
     "stopExit": "하차",
     "walkTransfer": "도보 환승",
-    "viaChip": "경유 $i · $name",
     "editTitle": "이어 탄 기록 수정",
     "editSave": "저장",
     "storedRoute": "저장된 경로",
