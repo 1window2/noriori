@@ -358,7 +358,7 @@ void main() {
         _ride('b', journey: 'a', seq: 1, fromNode: 'x', toNode: 'y'),
       ];
       final j = arrangeRides(broken, const RideQuery(), tonesOf: _none).units.single as JourneyUnit;
-      expect(j.journey.shape.kind, JourneyShapeKind.gap);
+      expect((j.journey.shape.kind, j.journey.shape.needsReview), (JourneyShapeKind.gap, true));
     });
 
     test('여정 화면 차례: 묶음은 첫 기록 자리에 서고 안은 출발 노선부터', () {

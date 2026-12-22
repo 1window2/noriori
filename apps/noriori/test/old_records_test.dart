@@ -73,6 +73,10 @@ void main() {
       // 노선 상세에서 한 번에 켬
       'mojiko>sendai_hisatsu_orange', 'sendai_hisatsu_orange>kagoshima',
     });
+    // 1.0.4는 이 기록 모두를 온전한 기록으로 보였다. 올렸다고 「확인 필요」가 새로 붙지 않는다
+    expect(list, hasLength(37));
+    expect([for (final ride in list) if (ride.status != ResolveStatus.ok) ride.rideId], isEmpty);
+    expect([for (final unit in units) if (unit case JourneyUnit(:final journey) when journey.shape.needsReview) journey.key], isEmpty);
     expect(await rig.session.records.fillOldJourneys((node) => journeyGroupOf(rig.network, node)), 0);
   });
 

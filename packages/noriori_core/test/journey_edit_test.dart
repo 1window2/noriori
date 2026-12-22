@@ -65,8 +65,8 @@ Network _net(
   ));
 }
 
-JourneyMemberEnds _m(String from, String to, {int? seq, bool fromAlighted = true, bool toAlighted = true}) =>
-    (seq: seq, from: from, to: to, fromAlighted: fromAlighted, toAlighted: toAlighted);
+JourneyMemberEnds _m(String from, String to, {int? seq, int at = 0, bool fromAlighted = true, bool toAlighted = true}) =>
+    (seq: seq, createdAt: at, from: from, to: to, fromAlighted: fromAlighted, toAlighted: toAlighted);
 
 EditSide _side(List<String> lines, Map<String, int> edges, String from, String to) =>
     EditSide(lines: lines, edges: edges, from: from, to: to);
@@ -102,8 +102,28 @@ void main() {
       expect(journeyShape(mixed.sublist(0, 3), same), const JourneyShape(JourneyShapeKind.gap, 1));
     });
 
+    test('사용자가 비운 자리만 있는 끊김은 확인할 것이 아니다', () {
+      // 가운데 기록 삭제: 차례가 빠졌다
+      expect(journeyShape([_m('a', 'b', seq: 0), _m('c', 'd', seq: 2)], same), const JourneyShape.emptied(0));
+      // 가운데 구간 끄기: 한 기록을 나눈 조각이라 만든 시각이 가깝고 다르다
+      final cut = [_m('a', 'b', seq: 1, at: 100), _m('c', 'd', seq: 1, at: 111)];
+      expect(journeyShape(cut, same), const JourneyShape.emptied(0));
+      expect(journeyShape(cut, same, strict: true).kind, JourneyShapeKind.overlap);
+      expect(const JourneyShape.emptied(0).needsReview, isFalse);
+      // 나눈 조각이 아닌 두 기록이 같은 차례다: 함께 저장했거나 다른 때 만들었다
+      for (final at in [100, 5000]) {
+        expect(journeyShape([_m('a', 'b', seq: 1, at: 100), _m('c', 'd', seq: 1, at: at)], same).kind, JourneyShapeKind.overlap);
+      }
+      // 어긋난 자리가 하나라도 함께 있으면 확인할 것이다
+      final gap = [_m('a', 'b', seq: 0), _m('c', 'd', seq: 2), _m('x', 'y', seq: 3)];
+      expect(journeyShape(gap, same), const JourneyShape(JourneyShapeKind.gap, 1));
+      final pair = [_m('a', 'b', seq: 0), _m('c', 'd', seq: 2, toAlighted: false), _m('d', 'e', seq: 3)];
+      expect(journeyShape(pair, same), const JourneyShape(JourneyShapeKind.gap, 0));
+      expect(journeyShape(pair, same).needsReview, isTrue);
+    });
+
     test('역을 모르는 경계는 판정하지 않는다', () {
-      expect(journeyShape([(seq: 0, from: 'a', to: null, fromAlighted: true, toAlighted: true), _m('z', 'c', seq: 1)], same),
+      expect(journeyShape([(seq: 0, createdAt: 0, from: 'a', to: null, fromAlighted: true, toAlighted: true), _m('z', 'c', seq: 1)], same),
           JourneyShape.ok);
     });
   });

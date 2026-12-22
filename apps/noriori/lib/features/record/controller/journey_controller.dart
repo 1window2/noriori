@@ -231,6 +231,9 @@ final class JourneyCommands {
     String? serviceAt(int i) => i < services.length ? services[i] : null;
     if (stored) {
       final relabel = _ref.read(rideLegLabelsProvider);
+      final groupOf = stationGroupOf(network);
+      // 사용자가 비운 자리의 두 끝은 갈아탄 경계가 아니다. 화면의 경계 값(걸어서 갈아탐)을 받지 않고 저장된 승하차 그대로 둔다
+      bool emptied(int m) => emptiedBetween(members[m], members[m + 1], groupOf);
       final before = <Ride>[];
       final after = <Ride>[];
       var k = 0;
@@ -246,8 +249,8 @@ final class JourneyCommands {
           for (final MapEntry(key: node, value: b) in legBounds.entries)
             if (b < alight.length && alight[b]) NodeId(node),
         ];
-        final fromAlighted = m == 0 ? ride.fromAlighted : (base - 1 < alight.length ? alight[base - 1] : ride.fromAlighted);
-        final toAlighted = m == members.length - 1 ? ride.toAlighted : (k - 1 < alight.length ? alight[k - 1] : ride.toAlighted);
+        final fromAlighted = m == 0 || emptied(m - 1) ? ride.fromAlighted : (base - 1 < alight.length ? alight[base - 1] : ride.fromAlighted);
+        final toAlighted = m == members.length - 1 || emptied(m) ? ride.toAlighted : (k - 1 < alight.length ? alight[k - 1] : ride.toAlighted);
         final dateInput = dateTouched ? date : ride.dateInput;
         var changed = ride.edited(
           dateInput: dateInput,

@@ -51,8 +51,8 @@ final class DeletedCommands {
       final live = await records.ridesInJourney(record.journeyId!);
       if (live.isNotEmpty) {
         final groupOf = stationGroupOf(_ref.read(networkProvider));
-        final before = rideJourneyShape([...live]..sort(compareJourneyMembers), groupOf);
-        final after = rideJourneyShape([...live, record]..sort(compareJourneyMembers), groupOf);
+        final before = rideJourneyShape([...live]..sort(compareJourneyMembers), groupOf, strict: true);
+        final after = rideJourneyShape([...live, record]..sort(compareJourneyMembers), groupOf, strict: true);
         if (after.kind == JourneyShapeKind.overlap && before.kind != JourneyShapeKind.overlap) {
           restored = record.inJourney(null, null);
           outside = true;

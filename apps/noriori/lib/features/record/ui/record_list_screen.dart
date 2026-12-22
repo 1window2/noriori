@@ -107,7 +107,7 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> with Guarde
       if (left.length == unit.journey.members.length || left.length < 2) continue;
       final shape = journeyShape([
         for (final ride in left)
-          (seq: ride.journeySeq, from: ride.fromNode, to: ride.toNode, fromAlighted: ride.fromAlighted, toAlighted: ride.toAlighted),
+          (seq: ride.journeySeq, createdAt: ride.createdAtMs, from: ride.fromNode, to: ride.toNode, fromAlighted: ride.fromAlighted, toAlighted: ride.toAlighted),
       ], groupOf);
       if (shape.kind == JourneyShapeKind.gap && unit.journey.shape.kind != JourneyShapeKind.gap) return true;
     }

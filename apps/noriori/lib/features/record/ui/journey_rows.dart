@@ -509,7 +509,7 @@ class JourneyHead extends ConsumerWidget {
     Color? tone(String? lineId) => _toneColor(context, network, lineId, day, planned: planned != null);
     final km10 = journey.km10;
     final estimated = journey.kmPartial || journey.members.any((ride) => _estimated(network, ride));
-    final status = _badge(context, journey.status) ?? (journey.shape.isOk ? null : t.journeyCheck);
+    final status = _badge(context, journey.status) ?? (journey.shape.needsReview ? t.journeyCheck : null);
     final fixed = [
       if (km10 != null) t.km(km: kmLabelOf(km10 * 100, estimated: estimated)),
       journeyDateText(context, journey),

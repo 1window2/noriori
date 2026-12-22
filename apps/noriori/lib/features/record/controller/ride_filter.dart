@@ -445,7 +445,7 @@ ArrangedRides arrangeRides(
       bucket,
       shape: journeyShape([
         for (final ride in bucket)
-          (seq: ride.journeySeq, from: ride.fromNode, to: ride.toNode, fromAlighted: ride.fromAlighted, toAlighted: ride.toAlighted),
+          (seq: ride.journeySeq, createdAt: ride.createdAtMs, from: ride.fromNode, to: ride.toNode, fromAlighted: ride.fromAlighted, toAlighted: ride.toAlighted),
       ], group),
     );
     final some = matched.length < bucket.length;

@@ -700,7 +700,7 @@ class _FormState extends ConsumerState<_Form> {
                 _JourneyHeader(
                   index: at,
                   count: _members.length,
-                  check: !shape.isOk,
+                  check: shape.needsReview,
                   // 이 화면과 바꿔 연다: 전체 수정이 이 기록의 구간·날짜를 바꾸거나 지울 수 있어, 낡은 값을 든 화면을 뒤에 남기지 않는다.
                   // 고친 것이 있으면 먼저 저장한다(기록 나누기와 같음)
                   onOpen: _saving || dirty
