@@ -14,7 +14,8 @@ typedef _Line = ({String id, String line, List<String> nodes, List<int> meters})
 
 _Line _r(String id, String line, List<String> nodes, List<int> meters) => (id: id, line: line, nodes: nodes, meters: meters);
 
-/// 계통마다 칸을 따로 만드는 시험 망. [passOnly]는 서지 않고 지나는 (계통, 노드), [suspended]는 운휴 중인 계통이다.
+/// 계통마다 칸을 따로 만드는 시험 망. [passOnly]는 서지 않고 지나는 (계통, 노드), [suspended]는 운휴 중인 계통,
+/// [stopPeriods]는 그 역에 서던 기간이다.
 Network _net(
   List<_Line> routes, {
   Set<String> shinkansen = const {},
@@ -23,6 +24,7 @@ Network _net(
   List<NetService> services = const [],
   Set<(String, String)> passOnly = const {},
   Set<String> suspended = const {},
+  Map<(String, String), NetPeriod> stopPeriods = const {},
 }) {
   final edges = <NetEdge>[];
   final routeEdges = <NetRouteEdge>[];
@@ -39,7 +41,8 @@ Network _net(
     }
     for (final (seq, node) in route.nodes.indexed) {
       stops.add(NetStop(
-          routeId: route.id, seq: seq, node: node, kmCum: null, isStop: !passOnly.contains((route.id, node)), period: _always));
+          routeId: route.id, seq: seq, node: node, kmCum: null, isStop: !passOnly.contains((route.id, node)),
+          period: stopPeriods[(route.id, node)] ?? _always));
     }
   }
   return Network(NetworkData(
@@ -237,6 +240,24 @@ void main() {
       final picked = planJourneyDefault(network, 'a', 'z', date: day, today: _today);
       expect(_routes(picked.trunk!), ['rs', 'rk']);
       expect(picked.promoted, isTrue);
+    });
+
+    test('한 노선을 곧장 타고 옛 자리와 새 자리를 잇달아 지나면 같은 역 두 번이 아니다', () {
+      const gone = NetPeriod.fromRow(fromLo: '1900-01-01', fromHi: '1900-01-01', toLo: '1962-07-15', toHi: '1962-07-15');
+      // 옛 자리가 그날 서는 역이면(고리 등) 두 번이다
+      for (final moved in [{('l', 'old'): gone}, const <(String, String), NetPeriod>{}]) {
+        final network = _net([
+          _r('r', 'lr', ['a', 'z'], [180000]),
+          _r('f', 'lf', ['a', 'u'], [180000]),
+          _r('l', 'll', ['u', 'old', 'k', 'new', 'z'], [1000, 1000, 1000, 1000]),
+        ], shinkansen: {'lf'}, groups: {'old': 'g', 'new': 'g'}, stopPeriods: moved);
+        expect(planJourneyDefault(network, 'a', 'z', date: day, today: _today).promoted, moved.isNotEmpty);
+        final all = planJourneyChoices(network, 'a', 'z', date: day, today: _today).all;
+        final trunk = all.where((c) => c.journey.legs.length > 1).firstOrNull?.journey;
+        expect(trunk != null, moved.isNotEmpty);
+        if (trunk == null) continue;
+        expect(planJourneyCombo(network, 'a', 'z', journeySteps(trunk), first: all[1].journey, date: day)?.pathKey, trunk.pathKey);
+      }
     });
 
     test('종별 속도: 지하철은 30 km/h, 종별을 모르면 재래선', () {

@@ -389,7 +389,7 @@ ComboCheck verifyJourneyCombo(
   if (day == null) return const ComboCheck.failed(ComboFailure.undated);
   if (steps.isEmpty) return const ComboCheck.failed(ComboFailure.gap);
   // 이어짐은 찾기 전에 본다(칸 열이 끊기거나 차례가 틀리면 엔진이 허용 칸 안 다른 차례로 길을 내기 때문)
-  final walk = _walkCombo(network, from, to, steps);
+  final walk = _walkCombo(network, from, to, steps, day);
   if (walk.failure != null) return ComboCheck.failed(walk.failure!, walk.at);
   final shape = _comboShape(network, walk.groups, via);
   if (shape != null) return shape;
@@ -440,10 +440,11 @@ bool _sameList(List<String> a, List<String> b) {
 typedef _ComboWalk = ({ComboFailure? failure, String? at, List<String> groups, List<({String node, String onto, String before, String after})> turns});
 
 /// 칸 열을 출발부터 걸어 본다: 이어지지 않으면 [ComboFailure.gap], 아니면 지난 역 묶음 차례와 계통이 바뀌는 자리.
-_ComboWalk _walkCombo(Network network, String from, String to, List<ComboStep> steps) {
+_ComboWalk _walkCombo(Network network, String from, String to, List<ComboStep> steps, DateSpan day) {
   String group(String node) => _group(network, node);
   var at = from;
   final walk = <String>[group(from)];
+  _OneRide? ride;
   final turns = <({String node, String onto, String before, String after})>[];
   _ComboWalk gap(String node) => (failure: ComboFailure.gap, at: node, groups: walk, turns: turns);
   for (final (k, step) in steps.indexed) {
@@ -462,7 +463,8 @@ _ComboWalk _walkCombo(Network network, String from, String to, List<ComboStep> s
       turns.add((node: at, onto: onto, before: steps[k - 1].routeId, after: step.routeId));
     }
     at = next;
-    if (walk.last != group(at)) walk.add(group(at));
+    if (ride?.route != step.routeId) ride = _OneRide(network, step.routeId, day)..again(group(onto), onto);
+    if (!ride!.again(group(at), at) && walk.last != group(at)) walk.add(group(at));
   }
   if (group(at) != group(to)) return gap(at);
   return (failure: null, at: null, groups: walk, turns: turns);
@@ -760,14 +762,34 @@ List<List<String>> _legNodes(Network network, Journey journey) => [
         }(),
     ];
 
-/// 역 묶음을 두 번 지나는가. 잇닿은 같은 묶음은 하나로 보고, 경유역 바로 앞뒤 되짚기(A→경유→A)는 세지 않는다.
+/// 한 계통을 타고 가며 지난 역 묶음. 역이 자리를 옮긴 노선을 곧장 타면 옛 자리와 새 자리가 같은 묶음으로 두 번 나온다(信越本線 松井田).
+/// 둘 가운데 하나가 그날 서는 역이 아니면 되돌아온 것이 아니다. 고리를 돌아 같은 역에 다시 온 것은 둘 다 그날 선다.
+final class _OneRide {
+  _OneRide(this.network, this.route, this.day);
+
+  final Network network;
+  final String route;
+  final DateSpan? day;
+  final _nodes = <String, String>{};
+
+  /// 이미 지난 [group]의 옛 자리·새 자리다.
+  bool again(String group, String node) {
+    final before = _nodes[group];
+    _nodes[group] = node;
+    return before != null && before != node && (network.passesOn(route, before, day) || network.passesOn(route, node, day));
+  }
+}
+
+/// 역 묶음을 두 번 지나는가. 잇닿은 같은 묶음은 하나로 보고, 경유역 바로 앞뒤 되짚기(A→경유→A)는 세지 않는다. 한 구간 안에서
+/// 옛 자리와 새 자리를 지난 것도 하나다([_OneRide]).
 bool _revisits(Network network, Journey journey) {
   final groups = <String>[];
   final vias = <int>[];
   for (final (i, nodes) in _legNodes(network, journey).indexed) {
+    final ride = _OneRide(network, journey.legs[i].routeId, journey.day);
     for (final node in nodes) {
       final group = _group(network, node);
-      if (groups.isEmpty || groups.last != group) groups.add(group);
+      if (!ride.again(group, node) && (groups.isEmpty || groups.last != group)) groups.add(group);
     }
     if (journey.viaAt(i) != null) vias.add(groups.length - 1);
   }

@@ -76,6 +76,8 @@ void main() {
         ('n_kyoto', 'n_gifu', 'l_tokaido_shinkansen'),
         // 新潟을 大宮으로 돌아가는 길: 거리는 첫 후보의 2배에 가깝다
         ('n_sendai_senseki', 'n_niigata', 'l_joetsu_shinkansen'),
+        // 信越本線은 松井田의 옛 자리와 새 자리를 잇달아 지난다
+        ('n_yokokawa', 'n_shiroishi_zao', 'l_tohoku_shinkansen'),
       ]) {
         final found = find(from, to);
         expect(found.promoted, isTrue, reason: '$from→$to');
