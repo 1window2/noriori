@@ -719,6 +719,46 @@ void main() {
       expect(await bundle(), [(k(1), 0), (k(1), 1), (k(1), 2)]);
     });
 
+    test('스키마 3의 스냅샷으로 되돌리면 채운 묶음 칸만 다른 기록은 다시 쓰지 않고, 달라진 하위는 돌아와 다시 묶인다', () async {
+      final db = await open('journey-revert');
+      var clock = 9000;
+      final store = RecordStore(db, interpreter: StubInterpreter(), now: () => clock);
+      final snapshot = BackupFile.decode(backup3(updatedAt: 6000), upgradeTo: userSchemaVersion).contents;
+      final folder = LocalBackupFolder(Directory(p.join(scratch.path, 'folder')));
+      final restore = BackupRestore(folder: folder, records: store, afterWrite: () => store.fillOldJourneys((node) => node));
+      await store.merge(snapshot);
+      await store.fillOldJourneys((node) => node);
+      Future<Map<String, (String?, int?, int, String?)>> rows() async => {
+            for (final ride in await store.allRides())
+              ride.id: (ride.journeyId?.value, ride.journeySeq, ride.updatedAt, ride.note),
+          };
+      final filled = await rows();
+      expect(filled[k(2)], (k(1), 1, 6000, null));
+
+      final preview = await store.previewRevert(snapshot);
+      expect((preview.total, preview.asksFirst), (0, false));
+      await restore.revertTo(snapshot);
+      expect(await rows(), filled, reason: '시각까지 그대로다. 다른 기기에서 그 뒤에 고친 값을 이기지 않는다');
+
+      clock = 9500;
+      final middle = (await store.ride(RideId(k(2))))!;
+      await store.apply(Change(before: [middle], after: [
+        middle.edited(
+          dateInput: middle.dateInput,
+          times: null,
+          trainName: null,
+          carNo: null,
+          note: '고친 메모',
+          fromAlighted: true,
+          toAlighted: true,
+        ),
+      ]));
+      clock = 9900;
+      expect((await store.previewRevert(snapshot)).changed, 1);
+      await restore.revertTo(snapshot);
+      expect(await rows(), {...filled, k(2): (k(1), 1, 9900, null)});
+    });
+
     test('지금 쓰는 백업에는 photo 표가 없고 다시 읽힌다', () async {
       final db = await open('new-backup');
       final store = RecordStore(db, interpreter: StubInterpreter(), now: () => 1000);
