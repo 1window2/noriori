@@ -12,6 +12,7 @@ import 'package:noriori/app/widgets/text_rules.dart';
 import 'package:noriori/features/record/controller/journey_controller.dart';
 import 'package:noriori/features/record/controller/journey_display.dart';
 import 'package:noriori/features/record/controller/journey_worker.dart' show ComboAnswer, journeyCalls;
+import 'package:noriori/features/record/controller/line_search_controller.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart' show nodeNamesOnProvider;
 import 'package:noriori/features/record/ui/journey_choice_tile.dart';
 import 'package:noriori/features/record/ui/journey_detail.dart';
@@ -129,6 +130,7 @@ Future<void> _pump(
   Future<Map<String, String>> Function(Iterable<String> nodes)? namesOf,
   Future<ChoicesAnswer?>? choices,
   JourneyEditSeed? edit,
+  List<({String node, String name})> via = const [],
   List<Override> overrides = const [],
 }) async {
   LocaleSettings.setLocaleSync(locale);
@@ -175,7 +177,7 @@ Future<void> _pump(
         ),
         home: edit != null
             ? JourneyScreen(edit: edit)
-            : JourneyScreen(initialFrom: (node: 'a', name: _names['a']!), initialTo: (node: 'z', name: _names['z']!)),
+            : JourneyScreen(initialFrom: (node: 'a', name: _names['a']!), initialTo: (node: 'z', name: _names['z']!), initialVia: via),
       ),
     ),
   ));
@@ -434,6 +436,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(counts(), '${t.linesCount(n: 2)} · ${t.changesNone}');
     expect(strip().cuts, [StripCut.through]);
+  });
+
+  testWidgets('시트의 「원하는 경로가 없으면 경유역 추가」를 누르면 시트가 닫히고 경유역 고르기가 열린다', (tester) async {
+    final setup = await _setup();
+    await _pump(tester, setup);
+    final t = AppLocale.ko.buildSync().journey;
+    await tester.tap(find.byKey(const ValueKey('journey-route-row')));
+    await tester.pumpAndSettle();
+    final via = find.byKey(const ValueKey('choice-via'));
+    expect(find.descendant(of: via, matching: find.text(t.viaHint)), findsOneWidget);
+    await tester.tap(via);
+    await tester.pumpAndSettle();
+    expect(find.text(t.routesTitle), findsNothing);
+    expect(find.widgetWithText(TextField, t.stationHint), findsOneWidget);
+  });
+
+  testWidgets('경유역이 가득(3곳)이면 같은 자리가 「경유역 바꾸기」이고, 고른 역이 마지막 경유역을 갈아 낀다', (tester) async {
+    final setup = await _setup();
+    await _pump(tester, setup, via: [for (final n in ['c', 'b', 'e']) (node: n, name: _names[n]!)], overrides: [
+      lineSearchProvider.overrideWith((ref, text) async => [const SearchRow(title: 'F station', subtitle: '', lineId: 'l4', fromNode: 'f')]),
+    ]);
+    final t = AppLocale.ko.buildSync().journey;
+    expect(find.text(t.viaAdd), findsNothing);
+    await tester.tap(find.byKey(const ValueKey('journey-route-row')));
+    await tester.pumpAndSettle();
+    final via = find.byKey(const ValueKey('choice-via'));
+    expect(find.descendant(of: via, matching: find.text(t.viaFull)), findsOneWidget);
+    expect(find.text(t.viaHint), findsNothing);
+    await tester.tap(via);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, t.stationHint), 'f');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('F station'));
+    await tester.pumpAndSettle();
+    expect(find.text(t.viaN(n: 3)), findsOneWidget);
+    expect(find.text('F station'), findsOneWidget);
+    expect(find.text(_names['e']!), findsNothing);
   });
 
   testWidgets('후보가 하나면 화살표·그림 입구·다른 경로 칩이 없다(처음 쓰는 사용자 단순화)', (tester) async {
