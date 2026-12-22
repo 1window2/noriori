@@ -17,7 +17,7 @@ String _describe(BuildContext context, WidgetRef ref, NewsItem item, NewsData da
   final station = nameIn(data.names, item.node);
   final km = kmLabel(item.meters);
   // 다 탔던 노선이 연장되면 남은 거리가 새 구간과 같다
-  final score = ref.read(scoreTableProvider(const BasisCurrent())).value?.byLine[item.lineId];
+  final score = ref.watch(scoreTableProvider(const BasisCurrent())).value?.byLine[item.lineId];
   final reopened = score != null && score.started && score.remainingMeters == item.meters;
   return switch (item.kind) {
     NewsKind.lineOpened when reopened => t.lineReopened(line: line, km: km),

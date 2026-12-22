@@ -134,6 +134,8 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
     final text = Theme.of(context).textTheme;
     final raw = state.dateInput;
     final today = ref.watch(todayProvider);
+    // 저장이 오르는 완주율을 이 값으로 미리 센다. 듣지 않으면 읽을 때 비어 있거나 지난 값일 수 있다
+    ref.listen(unitHitsProvider, (_, _) {});
     // 기준일보다 이른 날짜는 입력해도 날짜 모름이다 (DESIGN §4.6)
     final known = raw != null && ref.watch(networkProvider).rideDate(DateSpan.parse(raw)) != null;
     final planned = isPlannedInput(raw, today);
