@@ -102,12 +102,11 @@ for s in stops:
 for v in by_route.values():v.sort(key=lambda s:s['seq'])
 # 환승 쌍 (재설계 통합 int_identity 규칙, redesign §2 결정 6). 후보는 환승 묶음 안의 쌍과 나눈 노드–원 노드 묶음의 쌍이다.
 # ① 두 역이 함께 선 기간이 있고 ② 같은 노선(이웃 역 포함)을 함께 갖지 않고 ③ hub_not 행이 아니며 ④ 근거가 하나 있을 때만 환승이다.
-# 근거: 같은 group, 공식 환승 표(hub_official), 손 표(hub_join·hub_pairs·위키 노선도 wikipedia.yaml), 역 문서 乗換 칸(500 m 안), 150 m 안.
-# 같은 이름·역앞 이름만으로는 근거가 아니다(2026-12-21). 300 m 근접만으로는 근거가 아니다 (spec H1).
+# 근거: 같은 group, 나뉜 역·이전한 역의 두 자리, 공식 환승 표(hub_official), 손 표(hub_join·hub_pairs). 표의 행은 저마다 근거 글이 있다.
+# 이름·거리·역 문서 乗換 칸·위키 노선도만으로는 근거가 아니다(2026-12-21, 2026-12-23). 살펴보고 뺀 쌍은 docs/research/transfer-pairs-out.csv에 있다.
 # hub는 채택 쌍의 연결 성분으로 다시 만들고 쌍이 없는 노드는 hub에서 뺀다
 import unicodedata
 HTAB={k_:v_.get('값',v_) for k_,v_ in ovr('hand_tables.json')['tables'].items()}
-_HUBEV=json.load(open(os.path.join(SRC,'hubs','hub_evidence.json'),encoding='utf-8'))
 JA={x['id']:x['text'] for x in names if x['entity_type']=='node' and x['lang']=='ja' and not x.get('valid_to') and not x.get('valid_from') and not x.get('line')}
 # 손 환승 쌍 (data/overrides/hub_pairs.json). 노드 ID 쌍이고 늘 후보다. 채택 쌍이 안 되는 행은 오류 (2회차 종합 K06)
 _HPX=ovr('hub_pairs.json')
@@ -119,7 +118,7 @@ for i_,p_ in enumerate(_HPX):
     HUBX_ID[frozenset(p_)]=i_
 HJ={frozenset((x['node'],x['with'])) for x in ovr('hub_join.json')}
 # 공식 환승 쌍 (data/overrides/hub_official.json): 사업자가 환승을 안내하는 두 역. 행마다 근거(why). 같은 이름·역앞 이름 자동 규칙을 없애며
-# 그 규칙으로 들어오던 쌍을 하나씩 대조해 옮겼다(2026-12-21). 근거 등급은 문서·150 m와 같은 직접 환승(손 표 간접 환승보다 앞). 채택되지 않는 행은 오류
+# 그 규칙으로 들어오던 쌍을 하나씩 대조해 옮겼다(2026-12-21). 근거 등급은 직접 환승(손 표 간접 환승보다 앞). 채택되지 않는 행은 오류
 _HOF=ovr('hub_official.json')
 HUBOFF={}
 for i_,x_ in enumerate(_HOF):
@@ -143,11 +142,6 @@ def hub_not(a,b):
 # 같은 역 묶음 규칙(③ 환승 아님 표)으로 가른 쌍은 그 행이 쓰인 것이다
 for _g,_a,_b,_w in GROUP_SPLIT:
     if _w=='hub_not':hub_not(_a,_b)
-# 역 문서 乗換 칸 근거. 생성기가 문서 근거 쌍을 xf로 따로 적으면 그것을 쓴다. 지금 evid에는 「공통 노선 없이 아주 가까운」 근접 쌍이 섞여 있어,
-# xf가 없으면 두 역 다 문서가 없는 evid 쌍(근접으로만 들어간 것)을 뺀다. 문서가 있는 역의 근접 쌍(150~250 m)은 남는 근사다
-_EVID={frozenset(p_) for p_ in _HUBEV['evid']}
-_DOCN=set(_HUBEV.get('doc',[]))
-_DOC={frozenset(p_) for p_ in _HUBEV['xf']} if 'xf' in _HUBEV else {f_ for f_ in _EVID if f_&_DOCN}
 def _xn(t):
     t=unicodedata.normalize('NFKC',t or '')
     for a_,b_ in (('ヶ','ケ'),('ヵ','ケ'),('之','ノ'),('﨑','崎'),('髙','高'),('澤','沢'),('濱','浜')):t=t.replace(a_,b_)
@@ -248,20 +242,15 @@ def hub_rule(a,b,src):
         if hub_not(a,b) or not _together(a,b) or not any(_ov2(x,y) for x in _sspan[a] for y in _sspan[b] if routes[x['route_id']]['line']!=routes[y['route_id']]['line']):return None
         return 'moved'
     if not _together(a,b) or f_ in _adjp or _nl[a]&_nl[b] or hub_not(a,b):return None
-    d_=_dm(a,b)
     # 같은 group은 같은 역이다. 다만 400 m 넘게 떨어진 다른 사업자 노드는 이름만 같은 다른 역일 수 있어(都電 両国–JR 両国 537 m) 다른 근거를 본다 (K07).
     # 거리는 두 좌표가 모두 정밀할 때만 근거다. 대략 좌표(노면전차 정류장의 N05 근사)의 거리로는 같은 역 묶음을 깨지 않는다 (2회차 종합 K06: 赤羽·大曽根·丹波橋)
     # 두 역이 다 다른 이전 쌍의 옛 자리이고 사업자가 다르면(京急 (初代)羽田空港–모노레일 옛 羽田, 둘 다 지금 天空橋 묶음) 옮기기 전 묶음이 같을 때만 같은 역이다
     _og=a in _mvto and b in _mvto and not _ops_of(a)&_ops_of(b) and _GRP_PRE.get(a)!=_GRP_PRE.get(b)
     if nodes[a].get('group')==nodes[b].get('group') and not _og and (not _far(a,b) or _ops_of(a)&_ops_of(b)):return 'same_group'
     if f_ in HUBOFF:return 'official'
-    if f_ in HJ or f_ in HUBX_ID or 'hand' in src or 'wikipedia' in src:return 'hand'
-    # 같은 이름·역앞 이름(500 m 안)만으로는 환승 근거가 아니다. 이름이 같아도 사업자가 환승을 안내하지 않는 역이 있다
-    # (阪急 中津–御堂筋線 中津 약 390 m, 京阪 関目–谷町線 関目高殿). 환승은 사업자 공식 환승 안내 기준이며, 이름 근거로 들어오던 쌍은
-    # 하나씩 대조해 공식 환승 표(hub_official.json, 행마다 근거)로 옮겼다 (2026-12-21 사용자 결정)
-    # 역 문서 乗換 칸 근거는 500 m 안만 (사용자 판단 U01: 本川越–川越 773 m·阪急嵐山–嵐電嵯峨 680 m는 뗌. 그보다 먼 공식 환승은 손 표로)
-    if f_ in _DOC and d_<=NEAR['name']:return 'doc'
-    if d_<=NEAR['near']:return 'near_150'
+    if f_ in HJ or f_ in HUBX_ID:return 'hand'
+    # 표에 없으면 환승이 아니다. 이름·거리·역 문서 乗換 칸으로 저절로 들어오던 쌍은 하나씩 대조해 표(행마다 근거)로 옮기거나 뺐다
+    # (阪急 中津–御堂筋線 中津 약 390 m, JR 山崎–阪急 大山崎 244 m는 사업자 안내가 없음, 2026-12-21·2026-12-23 사용자 결정)
     return None
 _cand={}
 for h in hubs:

@@ -5,22 +5,15 @@
 ["n_oshiage_tokyo_metro","n_tokyo_skytree"],
 ["n_takefu","n_takefu_shin"],
 ["n_awaji","n_jr_awaji"],
-["n_keisei_ueno","n_ueno_okachimachi"],
 ["n_rokujizo","n_rokujizo_kyoto_city"],
 ["n_rokujizo","n_rokujizo_keihan"],
 ["n_tawaramoto","n_nishi_tawaramoto"],
-["n_ginza","n_hibiya_toei"],
-["n_ginza","n_yurakucho"],
-["n_ginza","n_yurakucho_tokyo_metro"],
 ["n_nishitetsu_fukuoka","n_tenjin_minami"],
-["n_hondori_hiroden","n_kencho_mae_hiroshima_rapid_transit"],
 ["n_maebashi","n_maebashi_ekimae"],
 ["n_kanayama_chuo_main","n_kanayamabashi_atsuta"],
 ["n_tokyoekimarunouchikitaguchi", "n_tokyo"],
 ["n_nagamachishishomae", "n_nagamachi_sennan"],
 ["n_hanamaki", "n_chuohanamaki"],
 ["n_dentetsu_toyama", "n_toyamaeki_toyama_chiho"],
-["n_dentetsu_toyama", "n_toyamaekikita"],
-["n_shin_karuizawa","n_karuizawa"],
-["n_keihin_zushi","n_zushi"]
+["n_shin_karuizawa","n_karuizawa"]
 ]

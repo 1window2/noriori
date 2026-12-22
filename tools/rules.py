@@ -228,8 +228,8 @@ def edge_insert_geo(geo,pos,ends):
         a,b=split_coords(g['coords'],i,p)
         out[old]=dict(g,coords=a);out[new]=dict(g,edge=new,coords=b)
     return out
-# 같은 역·환승 문턱(m). same_group: 다른 사업자인데 이름만 같은 묶음, name: 이름·역 문서 근거 환승, near: 근거 없이 가까움 (compile hub_rule·_far가 이 값을 읽는다)
-NEAR={'same_group':400,'name':500,'near':150}
+# 같은 역·환승 문턱(m). same_group: 다른 사업자인데 이름만 같은 묶음, name: 환승 후보로 보는 거리·노드를 확인할 거리(환승의 근거는 아님) (compile hub_rule·_far, audit K205가 이 값을 읽는다)
+NEAR={'same_group':400,'name':500}
 
 # ---- 선로 연결 없음 판정 (hand_tables JUNCTION_NOT·NOCONT)
 def junction_not(tables,group=lambda x:x):

@@ -30,22 +30,10 @@
 "why": "富山港線 富山駅北(2006~2020)–富山 118m (재평가 ST4-17, 위키 富山地方鉄道富山軌道線 109684687) / 문서: 노선 문서의 노선도가 두 역을 환승 기호나 같은 줄로 이음 (위키백과) (환승 쌍 대조 2026-12-23)"
 },
 {
-"node": "n_hirokojifushimi",
-"with": "n_fushimi_nagoya_city",
-"group": false,
-"why": "名古屋市電 広小路伏見–地下鉄 伏見 113m (재평가 ST4-17)"
-},
-{
 "node": "n_otsubashi",
 "with": "n_otsumachi_seto",
 "group": false,
 "why": "名古屋市電 大津橋–瀬戸線 大津町 57m (재평가 ST4-17) / 문서: 市電 大津町線 문서가 大津橋를 瀬戸線과 市電의 환승 지점으로 적음 (위키백과) (환승 쌍 대조 2026-12-23)"
-},
-{
-"node": "n_keiunbashi",
-"with": "n_horikawa_seto",
-"group": false,
-"why": "名古屋市電 景雲橋–瀬戸線 堀川 71m (재평가 ST4-17)"
 },
 {
 "node": "n_tsugaruimabetsu",
@@ -94,18 +82,6 @@
 "with": "n_hobara_kaketa",
 "why": "S2 same_station 0m: 福島交通飯坂東線: 「長岡分岐点 - 保原間4.5 km（保原線）」「保原 - 掛田間6.3 km（掛田線）」「保原 - 梁川間6.6 km（梁川線）」; N05 保原線·梁川線·掛田線 保原 점이 같은 좌표(37.821061,140.552694); 保原駅(阿武隈急行): 「伊達市保原町の市街地からは少し離れて",
 "group": true
-},
-{
-"node": "n_nishitetsu_kashii",
-"with": "n_kashii",
-"group": false,
-"why": "c4m:n_kashii|n_nishitetsu_kashii: 西鉄香椎–JR 香椎 252 m, 같은 이름(香椎)·동시 영업(1924~). 이름이 달라 group 아님"
-},
-{
-"node": "n_amusement_park",
-"with": "n_tamako",
-"group": false,
-"why": "c4m:n_amusement_park|n_tamako: 山口線 遊園地前–多摩湖線 多摩湖 272 m, 두 역 모두 西武遊園地라는 이름 시기가 있음·동시 영업(1961~1984). 다른 역 시설이라 group 아님"
 },
 {
 "node": "n_sakaemachi_ekimae",
@@ -189,41 +165,6 @@
 "why": "半蔵門線 水天宮前–日比谷線 人形町: 공식 乗換駅(문서 근거 xf). hub_split이 人形町를 都電 쪽으로 나누며 빠졌음(재설계 검증 2026-11-08) / 공식 안내: 人形町–水天宮前 (日比谷線과 半蔵門線) (東京メトロ 改札外乗換 목록(보관 판, のりかえ時間の注意事項)) (환승 쌍 대조 2026-12-23)"
 },
 {
-"node": "n_kashiba",
-"with": "n_kintetsu_shimoda",
-"why": "JR 香芝–近鉄下田 243 m: 걸어서 갈아타는 이웃 역(역 문서 乗換 칸은 비었지만 도보 연락으로 알려짐). 사용자 부재 중 추천안으로 유지(재설계 검증 2026-11-08)"
-},
-{
-"node": "n_yamazaki",
-"with": "n_oyamazaki",
-"why": "JR 山崎–阪急 大山崎 244 m: 걸어서 갈아타는 이웃 역(역 문서 乗換 칸은 비었지만 도보 연락으로 알려짐). 사용자 부재 중 추천안으로 유지(재설계 검증 2026-11-08)"
-},
-{
-"node": "n_chiba_chuo",
-"with": "n_yoshikawa_koen",
-"why": "京成 千葉中央–千葉モノレール 葭川公園 249 m: 걸어서 갈아타는 이웃 역(역 문서 乗換 칸은 비었지만 도보 연락으로 알려짐). 사용자 부재 중 추천안으로 유지(재설계 검증 2026-11-08)"
-},
-{
-"node": "n_ichishi",
-"with": "n_kawai_takaoka",
-"why": "JR 一志–近鉄 川合高岡 179 m: 걸어서 갈아타는 이웃 역(역 문서 乗換 칸은 비었지만 도보 연락으로 알려짐). 사용자 부재 중 추천안으로 유지(재설계 검증 2026-11-08)"
-},
-{
-"node": "n_funao_hankai",
-"with": "n_suwanomori",
-"why": "阪堺 船尾–南海 諏訪ノ森 244 m: 걸어서 갈아타는 이웃 역(역 문서 乗換 칸은 비었지만 도보 연락으로 알려짐). 사용자 부재 중 추천안으로 유지(재설계 검증 2026-11-08)"
-},
-{
-"node": "n_shimoiida",
-"with": "n_yumegaoka",
-"why": "横浜市営 下飯田–相鉄 ゆめが丘 233 m: 걸어서 갈아타는 이웃 역(역 문서 乗換 칸은 비었지만 도보 연락으로 알려짐). 사용자 부재 중 추천안으로 유지(재설계 검증 2026-11-08)"
-},
-{
-"node": "n_korimoto",
-"with": "n_junshingakuenmae",
-"why": "JR 郡元–鹿児島市電 純心学園前 156 m: 걸어서 갈아타는 이웃 역(역 문서 乗換 칸은 비었지만 도보 연락으로 알려짐). 사용자 부재 중 추천안으로 유지(재설계 검증 2026-11-08)"
-},
-{
 "node": "n_aburasaka",
 "with": "n_nara",
 "group": false,
@@ -254,28 +195,6 @@
 "why": "간접환승(徒歩連絡) B등급: 電鉄兵庫(山陽電気鉄道本線)–兵庫(山陽本線) 115 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=107687471 / 문서: 山陽電気문서가 兵庫駅을 国鉄과의 연락역으로 적음 (위키백과) (환승 쌍 대조 2026-12-23)"
 },
 {
-"node": "n_ebie_hanshin",
-"with": "n_nodahanshin",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 海老江(北大阪線)–野田阪神(Osaka Metro千日前線) 183 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111063097 https://ja.wikipedia.org/w/index.php?oldid=110840089"
-},
-{
-"node": "n_fujisakidai",
-"with": "n_tsudanuma",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 藤崎台(京成松戸線)–津田沼(総武本線) 554 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111686800 https://ja.wikipedia.org/w/index.php?oldid=111602176"
-},
-{"node": "n_funabashi", "with": "n_higashi_kaijin", "group": false, "node_checked": true,
-"why": "간접환승(徒歩連絡) B등급: 船橋(総武本線)–東海神(東葉高速鉄道東葉高速線) 596 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111547435 노드 확인(JR 船橋–東葉高速 東海神, 11회차 T1 K205)"},
-{"node": "n_funabashi_tobu", "with": "n_higashi_kaijin", "group": false, "node_checked": true,
-"why": "간접환승(徒歩連絡) B등급: 船橋(東武野田線)–東海神(東葉高速鉄道東葉高速線) 596 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111547435 https://ja.wikipedia.org/w/index.php?oldid=109673788 노드 확인(東武 船橋–東葉高速 東海神, 11회차 T1 K205)"},
-{
-"node": "n_fushimi_inari",
-"with": "n_inari_inari",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 伏見稲荷(京阪本線)–稲荷(京都市電稲荷線) 278 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111135974"
-},
-{
 "node": "n_gion_shijo",
 "with": "n_shijokawaramachishinkyogoku",
 "group": false,
@@ -286,12 +205,6 @@
 "with": "n_keio_hachioji_old",
 "group": false,
 "why": "간접환승(徒歩連絡) B등급: 八王子(中央本線 / 八高線 / 横浜線)–東八王子(京王線) 504 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111059835 / 문서: 京王八王子駅(옛 東八王子) 환승 칸에 八王子駅 (위키백과) (환승 쌍 대조 2026-12-23)"
-},
-{
-"node": "n_haginochaya",
-"with": "n_imaike_hankai",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 萩ノ茶屋(南海本線)–今池(阪堺電気軌道阪堺線) 307 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=107049234"
 },
 {
 "node": "n_hamamatsu",
@@ -310,12 +223,6 @@
 "with": "n_kainan",
 "group": false,
 "why": "간접환승(徒歩連絡) B등급: 日方(野上電気鉄道)–海南(紀勢本線) 268 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111634617 https://ja.wikipedia.org/w/index.php?oldid=111617181 / 문서: 野上電気역 표 접속 칸에 海南駅, 日方駅 문서에 연락 통로 (위키백과) (환승 쌍 대조 2026-12-23)"
-},
-{
-"node": "n_hon_chiba",
-"with": "n_kencho_mae_chiba_urban_monorail",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 本千葉(外房線)–県庁前(千葉都市モノレール1号線) 326 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111579215"
 },
 {
 "node": "n_jr_fujinomori",
@@ -380,8 +287,6 @@
 "group": false,
 "why": "간접환승(徒歩連絡) B등급: 小松(北陸鉄道小松線)–新小松(尾小屋鉄道線) 232 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=106808862 / 문서: 北陸小松線 역 표 접속 칸에 尾小屋新小松駅 (위키백과) (환승 쌍 대조 2026-12-23)"
 },
-{"node": "n_kotoden_yashima", "with": "n_yashima", "group": false, "node_checked": true,
-"why": "간접환승(徒歩連絡) B등급: 琴電屋島(高松琴平電気鉄道志度線)–屋島(高徳線) 632 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=108130797 노드 확인(琴電 志度線 琴電屋島–JR 高徳線 屋島, 11회차 T1 K205)"},
 {
 "node": "n_kurobe_dam",
 "with": "n_kurobeko",
@@ -458,70 +363,16 @@
 "why": "간접환승(徒歩連絡) B등급: 大阪上本町(近鉄大阪線・近鉄難波線)–上本町六丁目(上本町下味原町線・九条高津線・大阪市電上本町線) 281 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=97241625 / 문서: 大阪市電 노선 표의 접속 칸에 近鉄 大阪上本町駅 (위키백과) (환승 쌍 대조 2026-12-23)"
 },
 {
-"node": "n_sekime_seiiku",
-"with": "n_sekime_takadono",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 関目成育(Osaka Metro今里筋線)–関目高殿(Osaka Metro谷町線) 252 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=110229801"
-},
-{
 "node": "n_shin_tsudanuma_old",
 "with": "n_tsudanuma",
 "group": false,
 "why": "간접환승(徒歩連絡) B등급: 新津田沼（旧）(京成松戸線)–津田沼(総武本線) 240 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111686800 https://ja.wikipedia.org/w/index.php?oldid=111602176 / 문서: 新津田沼駅 환승 칸에 津田沼駅. 옛 자리의 같은 역에 대한 서술은 아님 (위키백과) (환승 쌍 대조 2026-12-23)"
 },
 {
-"node": "n_shinjuku",
-"with": "n_shinjuku_sanchome_toei",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 新宿(中央本線 / 山手線)–新宿三丁目(都営地下鉄新宿線) 419 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111566871 https://ja.wikipedia.org/w/index.php?oldid=111624881"
-},
-{
-"node": "n_shinjuku",
-"with": "n_shinjuku_sanchome_tokyo_metro",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 新宿(中央本線 / 山手線)–新宿三丁目(東京メトロ副都心線 / 東京メトロ丸ノ内線) 419 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111566871 https://ja.wikipedia.org/w/index.php?oldid=111624881"
-},
-{
-"node": "n_shinjuku_keio",
-"with": "n_shinjuku_sanchome_tokyo_metro",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 新宿(京王線)–新宿三丁目(東京メトロ副都心線 / 東京メトロ丸ノ内線) 419 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111566871 https://ja.wikipedia.org/w/index.php?oldid=111624881"
-},
-{
-"node": "n_shinjuku_odakyu",
-"with": "n_shinjuku_sanchome_toei",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 新宿(小田急小田原線)–新宿三丁目(都営地下鉄新宿線) 419 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111566871 https://ja.wikipedia.org/w/index.php?oldid=111624881"
-},
-{
-"node": "n_shinjuku_odakyu",
-"with": "n_shinjuku_sanchome_tokyo_metro",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 新宿(小田急小田原線)–新宿三丁目(東京メトロ副都心線 / 東京メトロ丸ノ内線) 419 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=111566871 https://ja.wikipedia.org/w/index.php?oldid=111624881"
-},
-{
 "node": "n_tezukayama",
 "with": "n_tezukayama_3_chome",
 "group": false,
 "why": "간접환승(徒歩連絡) A등급: 帝塚山(南海高野線)–帝塚山三丁目(阪堺電気軌道上町線) 288 m. 근거 https://www.nankai.co.jp/traffic/station/tezukayama.html https://ja.wikipedia.org/w/index.php?oldid=108891290 / 공식 안내: 南海 帝塚山 환승 안내에 阪堺(上町線) (https://www.nankai.co.jp/traffic/station/tezukayama.html) (환승 쌍 대조 2026-12-23)"
-},
-{
-"node": "n_daimon_toden",
-"with": "n_hamamatsucho",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 大門(金杉線)–浜松町(東海道本線) 247 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=110661672"
-},
-{
-"node": "n_daimon_toden",
-"with": "n_monorail_hamamatsucho",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 大門(金杉線)–モノレール浜松町(東京モノレール羽田空港線) 184 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=110661672"
-},
-{
-"node": "n_mita_toden",
-"with": "n_tamachi",
-"group": false,
-"why": "간접환승(徒歩連絡) B등급: 三田(都電三田線)–田町(東海道本線) 284 m. 근거 https://ja.wikipedia.org/w/index.php?oldid=110959523 https://ja.wikipedia.org/w/index.php?oldid=111606795"
 },
 {
 "node": "n_kita_gate_aichi_expo",
@@ -564,12 +415,6 @@
 "with": "n_bakurocho",
 "group": false,
 "why": "馬喰横山–馬喰町 143m 지하 통로 공식 환승(東日本橋 185m도 같은 hub) (감사2 kanto_3-03) / 공식 안내: 양쪽 모두 馬喰横山–馬喰町을 접속으로 적음 (都営 공개 자료·JR東日本 「JR線と連絡会社線との乗り換え駅」(2020-03-14 현재,) (환승 쌍 대조 2026-12-23)"
-},
-{
-"node": "n_ginza_4_chome",
-"with": "n_ginza",
-"group": false,
-"why": "都電 銀座四丁目 정류장은 지하철 銀座역 위 162m (감사2 kanto_3-10)"
 },
 {
 "node": "n_nodahanshindenshamae",
@@ -690,8 +535,6 @@
 "node_checked": true,
 "why": "간접환승(徒歩連絡) 사업자 공식: 西武鉄道 「本川越駅」 https://www.seiburailway.jp/railway/station/hon-kawagoe/ 「他社乗換路線 JR埼京線 JR川越線 東武東上線」, 774 m. 노드 확인(JR 川越. 東武東上線은 더 가까운 川越市 쌍이 있어 東武 川越 hub_not은 둠). 사용자 판단 U01의 hub_not 행(本川越–JR 川越) 뺌 (11회차 T1 2026-11-17) / 공식 안내: 西武 本川越 안내가 JR·東武 川越駅을 환승으로 적음 (https://www.seiburailway.jp/railway/station/) (환승 쌍 대조 2026-12-23)"
 },
-{"node": "n_hieizan_sakamoto", "with": "n_sakamoto_hieizanguchi", "group": false, "node_checked": true,
-"why": "기존 채택 쌍(묶음 손 근거) K205 확인: JR 湖西線 比叡山坂本–京阪 石山坂本線 坂本比叡山口 637 m, 노드 확인(두 역 모두 그 이름의 유일 노드) (11회차 T1 2026-11-17)"},
 {"node": "n_tomakomai_oji", "with": "n_tomakomai", "group": false, "why": "王子軽便鉄道(5회차 2026-11-24): 山線 苫小牧–国鉄 苫小牧 약 0.39 km. 「国鉄（当時）苫小牧駅の駅裏室蘭寄りにあった」, 노선도 HUB 기호, 1937-03-27 国鉄苫小牧駅構内에 積み替え용 専用線(ja.wikipedia 王子軽便鉄道 oldid=110434726). 다른 시설이라 group 아님 / 문서: 노선 문서가 바로 앞·옆 역으로만 그림. 환승이라는 문장은 없음 (위키백과(기존 기록): 王子軽便鉄道(5회차 2026-11-24): 山線 苫小牧–国鉄 苫小牧 약 0.39 km. 「国鉄（当時）苫小牧駅の駅裏室蘭寄りにあった」, 노선도 HUB 기호, 1937-03-27 国鉄苫小牧駅構内에 積み替え용 専用線(ja.wikipedia 王子軽便oldid=1104347) (환승 쌍 대조 2026-12-23)"},
 {"node": "n_kanazawa_ekimae", "with": "n_kanazawa", "group": false, "why": "ja.wikipedia 北陸鉄道金沢市内線 oldid=110887244 노선도에서 이어 그림. 国鉄 金沢駅 앞 광장의 정류장(시가도 1952–1964, 공중사진 1962). 다른 시설이라 group 아님"},
 {"node": "n_higashi_kanazawa_ekimae", "with": "n_higashi_kanazawa", "group": false, "why": "ja.wikipedia 北陸鉄道金沢市内線 oldid=110887244 노선도에서 이어 그림. 국철 東金沢駅 앞 종점(공중사진 1962: 선로 끝이 역 앞). 다른 시설이라 group 아님"},

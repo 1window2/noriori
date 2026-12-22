@@ -466,7 +466,7 @@ def cover(cand,s,per_route=False):
             if cur is not None and _lo(cur)<_lo(t,True):out.append((c[0],c[1],(cur,t)))
             done.append((pd,es_))
     return out
-_BRANK={'same_group':1,'moved':2,'doc':2,'official':2,'near_150':2,'hand':3}
+_BRANK={'same_group':1,'moved':2,'official':2,'hand':3}
 def _brank(n,m):
     if m==n:return 0
     w_=HUBPAIR.get(frozenset((n,m)))

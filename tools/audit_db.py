@@ -1509,6 +1509,27 @@ for a_,b_ in OVR('hub_pairs.json'):
     if not any(cowork(p,q) for p in A_ for q in B_):continue
     if not any(frozenset((p,q)) in HP for p in A_ for q in B_):rows.append(('hub_pairs',a_,b_))
 put('K06b hub_join·hub_pairs·hub_official 행이 환승 쌍이 안 됨',rows,30)
+# K275 환승 쌍의 근거 (2026-12-23 사용자 결정: 사업자 공식 안내, 지난 쌍은 문서). 같은 역 묶음·나뉜 역·이전한 역의 두 자리가 아닌 쌍은 표에 근거 글이 있는 행이 있어야 하고,
+# 살펴보고 뺀 쌍(docs/research/transfer-pairs-out.csv)은 환승 쌍에도 표에도 없어야 한다
+import csv as _csv275
+HOUT={frozenset((r_['node_a'],r_['node_b'])):r_['까닭'] for r_ in _csv275.DictReader(open(os.path.join(ROOT,'docs','research','transfer-pairs-out.csv'),encoding='utf-8'))}
+_hpv=OVR('provenance/hub_pairs.json')
+_hrow={frozenset((x_['node'],x_['with'])):x_.get('why') for f_ in('hub_official.json','hub_join.json') for x_ in OVR(f_)}
+_hrow.update({frozenset(p_):_hpv.get('|'.join(p_)) for p_ in OVR('hub_pairs.json')})
+rows=[]
+for f_,v_ in HP.items():
+    a_,b_=sorted(f_)
+    for h_,_,_,bs_ in v_:
+        k_=json.loads(bs_)[0]
+        if k_=='same_group' and GRP.get(a_) and GRP.get(a_)==GRP.get(b_) or k_ in('split','moved'):continue
+        if not (_hrow.get(f_) or '').strip():rows.append(('근거 행 없음',nn(a_),nn(b_),a_,b_,k_))
+for f_,w_ in HOUT.items():
+    a_,b_=sorted(f_)
+    if f_ in HP:rows.append(('뺀 쌍이 남음',nn(a_),nn(b_),a_,b_))
+    if f_ in _hrow:rows.append(('뺀 쌍이 표에 있음',nn(a_),nn(b_),a_,b_))
+    if not w_.strip():rows.append(('뺀 까닭 없음',nn(a_),nn(b_),a_,b_))
+    if a_ not in GRP or b_ not in GRP:rows.append(('없는 역',a_,b_))
+put('K275 환승 쌍에 근거 행이 없음, 또는 뺀 쌍이 남음',rows,30)
 HM=collections.defaultdict(set)
 for h_,x in m.execute('select hub_id,node_id from hub_member'):HM[h_].add(x)
 put('K06c hub 이름의 노드가 그 hub에 없음',[(h_,'n_'+h_[4:]) for h_ in HM if ('n_'+h_[4:]) in GRP and ('n_'+h_[4:]) not in HM[h_]],30)
@@ -1531,9 +1552,9 @@ for i in PUB:
     near=near_nodes(i,.5)
     if mt:
         for j in near:
-            if strip_old(bj(j)) in(mt.group(1),mt.group(1)+'駅') and NLINES[i]!=NLINES[j] and frozenset((i,j)) not in HP and frozenset((i,j)) not in HUBNOT and cowork(i,j):rows.append((nn(i),i,nn(j),j,round(hav(pos[i],pos[j])*1000)))
+            if strip_old(bj(j)) in(mt.group(1),mt.group(1)+'駅') and NLINES[i]!=NLINES[j] and frozenset((i,j)) not in HOUT and frozenset((i,j)) not in HP and frozenset((i,j)) not in HUBNOT and cowork(i,j):rows.append((nn(i),i,nn(j),j,round(hav(pos[i],pos[j])*1000)))
     for j in near:
-        if j<i and hav(pos[i],pos[j])<=.2 and NLINES[i]!=NLINES[j] and not NLINES[i]&NLINES[j] and frozenset((i,j)) not in HP and frozenset((i,j)) not in HUBNOT and frozenset((i,j)) not in MOVED and cowork(i,j):rows2.append((nn(i),i,nn(j),j,round(hav(pos[i],pos[j])*1000)))
+        if j<i and hav(pos[i],pos[j])<=.2 and NLINES[i]!=NLINES[j] and not NLINES[i]&NLINES[j] and frozenset((i,j)) not in HOUT and frozenset((i,j)) not in HP and frozenset((i,j)) not in HUBNOT and frozenset((i,j)) not in MOVED and cowork(i,j):rows2.append((nn(i),i,nn(j),j,round(hav(pos[i],pos[j])*1000)))
 put('K06d 「X駅前」 정류장이 500m 안 X역과 환승 쌍 없음',rows,30,lvl='warn')
 put('K06e 200m 안 다른 노선 역이 함께 영업하는데 환승 쌍 없음',sorted(rows2,key=lambda x:x[4]),40,lvl='warn')
 rows=[]
@@ -1564,11 +1585,7 @@ for gid,v in GR.items():
             if d>.6:rows.append((gid,nn(a),a,nn(b),b,round(d*1000)))
 put('K07b group 안 먼 쌍, 추정 좌표 포함(600m 초과, 확인 목록)',sorted(set(rows),key=lambda x:-x[5]),30,lvl='warn')
 put('I126 쓰이지 않는 예외 행(invariant_exceptions group_far)',[sorted(f_) for f_ in GFAR_OK-_gfar_used])
-rows=[]
-for f,v in HP.items():
-    a,b=sorted(f)
-    if any('"doc"' in (x[3] or '') for x in v) and a in pos and b in pos and hav(pos[a],pos[b])>.5:rows.append((v[0][0],nn(a),nn(b),round(hav(pos[a],pos[b])*1000)))
-put('K07c 역 문서 근거 환승 쌍이 500m 넘음(U01 확인 목록)',sorted(rows,key=lambda x:-x[3]),30,lvl='warn')
+# K07c(역 문서 근거 쌍의 거리)는 그 근거를 없애며 뺌(2026-12-23). 먼 쌍은 K205가 본다
 rows=[];rows2=[]
 for i in PUB:
     for j in near_nodes(i,.1):

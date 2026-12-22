@@ -80,7 +80,7 @@ for s_ in stops:
         _rsp.append((s_['route_id'],s_['seq'],s_['node_id'],'stop',f_,u_))
 t('route_stop_period',['route_id','seq','node_id','kind','valid_from','valid_to'],_rsp)
 # 환승 쌍: 위 규칙으로 채택한 쌍(HUBPAIR)과 두 역이 함께 서던 기간. 채택 쌍은 함께 선 기간이 있으므로 overlap=1.
-# basis는 채택 근거(same_group, hand, same_name, ekimae, doc, near_150) 뒤에 원 묶음 출처
+# basis는 채택 근거(same_group, split, moved, official, hand) 뒤에 원 묶음 출처
 _hof={m:h['id'] for h in hubs for m in h['nodes']}
 _hp=[]
 for f_,(why_,src_) in sorted(HUBPAIR.items(),key=lambda kv:sorted(kv[0])):
