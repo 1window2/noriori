@@ -1,8 +1,8 @@
 import 'package:noriori_core/noriori_core.dart';
 import 'package:test/test.dart';
 
-/// 노드의 순번([seqs])대로 칸을 이은 망.
-Network _network(Map<String, Map<String, List<int>>> seqs, Map<String, String> lines) {
+/// 노드의 순번([seqs])대로 칸을 이은 망. [periods]는 계통의 칸이 살아 있던 기간(없으면 늘).
+Network _network(Map<String, Map<String, List<int>>> seqs, Map<String, String> lines, {Map<String, NetPeriod> periods = const {}}) {
   final edges = <NetEdge>[];
   final routeEdges = <NetRouteEdge>[];
   for (final MapEntry(key: route, value: at) in seqs.entries) {
@@ -18,7 +18,9 @@ Network _network(Map<String, Map<String, List<int>>> seqs, Map<String, String> l
     routeEdges: routeEdges,
     stops: const [],
     attrs: const [],
-    lives: [for (final edge in edges) NetLife(edgeId: edge.id, suspended: false, period: NetPeriod.always)],
+    lives: [
+      for (final re in routeEdges) NetLife(edgeId: re.edgeId, suspended: false, period: periods[re.routeId] ?? NetPeriod.always),
+    ],
     units: const [],
     publicNodes: const {},
     nodeGroups: const {},
@@ -33,6 +35,8 @@ void main() {
   const seqs = {
     'r': {'a': [0], 'b': [1], 'c': [2], 'd': [3]},
     'r_branch': {'b': [0], 'e': [1]},
+    // 없어진 가지
+    'r_gone': {'c': [0], 'f': [1]},
     // 처음 역에 다시 서는 고리
     'r_ring': {'x': [0, 3], 'y': [1], 'z': [2]},
   };
@@ -43,6 +47,7 @@ void main() {
       LineHue(lineId: 'l', routeId: 'r', from: 'a', to: 'b', period: now, color: 1),
       LineHue(lineId: 'l', routeId: 'r', from: 'b', to: 'd', period: now, color: 2),
       const LineHue(lineId: 'l', routeId: 'r_branch', from: 'b', to: 'e', color: 3),
+      const LineHue(lineId: 'l', routeId: 'r_gone', from: 'c', to: 'f', color: 10),
       const LineHue(lineId: 'l_ring', routeId: 'r_ring', from: 'x', to: 'y', color: 4),
       const LineHue(lineId: 'l_ring', routeId: 'r_ring', from: 'y', to: 'z', color: 4),
       const LineHue(lineId: 'l_ring', routeId: 'r_ring', from: 'z', to: 'x', color: 5),
@@ -68,11 +73,12 @@ void main() {
   });
 
   test('역의 칩: 닿은 칸이 한 색이면 그 색, 여럿이면 노선 전체의 제 색, 없으면 첫 칸. 구간을 주면 그 안만', () {
-    final network = _network(seqs, const {'r': 'l', 'r_branch': 'l', 'r_ring': 'l_ring'});
+    final network = _network(seqs, const {'r': 'l', 'r_branch': 'l', 'r_gone': 'l', 'r_ring': 'l_ring'}, periods: {'r_gone': old});
     int? at(String line, String node, {String? day, ({String routeId, String from, String to})? section}) =>
         stationHue(network, hues, line, [node], day: day, section: section);
     expect(at('l', 'a'), 1);
-    expect(at('l', 'c'), 2);
+    expect(at('l', 'c'), 2, reason: '없어진 가지는 세지 않음');
+    expect(at('l', 'f', day: '2000-01-01'), 10, reason: '살아 있는 칸이 없으면 닿은 칸 모두');
     expect(at('l', 'b'), 9);
     expect(at('l', 'b', section: (routeId: 'r', from: 'b', to: 'd')), 2);
     expect(at('l_ring', 'x'), 4, reason: '첫 순번의 칸이 먼저');

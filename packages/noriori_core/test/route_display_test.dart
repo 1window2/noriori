@@ -880,6 +880,13 @@ void main() {
         expect(show('q', 'r').stretches.hues, [(meters: 3000, color: 0x1AB3C3)]);
       });
 
+      test('저장한 기록에서 펼친 칸이 계통 차례여도 토막은 타는 차례다', () {
+        final ride = planJourney(network, 's', 'o', date: day, today: _today) as Journey;
+        final kept = Journey(ride.legs, day: ride.day, dated: ride.dated, edges: [for (final leg in ride.edges) leg.reversed.toList()]);
+        final mark = legMarks(network, kept, const [], marks: RouteMarks(hues: _hues(network, parts: parts))).single;
+        expect(mark.stretches.hues, show('s', 'o').stretches.hues);
+      });
+
       test('칩: 색이 하나면 그 색, 여럿이면 노선 전체의 제 색, 없으면 타는 역 쪽 첫 토막의 색', () {
         expect(show('q', 'r', wholes: const {'lt': 0x111111}).color, 0x1AB3C3);
         expect(show('o', 'r', wholes: const {'lt': 0x111111}).color, 0x111111);
