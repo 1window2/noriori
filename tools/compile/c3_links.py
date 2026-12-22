@@ -4,10 +4,10 @@ import sys,os,json,sqlite3,collections,heapq,re,math
 from lib import *
 from rules import FLOOR,ovr,dist_m,plane,NEAR,SYSCLS,turn_limit,Traced,trace_dump,line_display,STOP_TAIL
 import schema
-# 구획 1(c1_overrides)에서 받는 이름 30개
+# 구획 1(c1_overrides)에서 받는 이름 32개
 from compile.c1_overrides import (
-    SPLIT,SPLIT_OF,TODAY,WARN,_LEAD_BY,_LEAD_EIV,_LEAD_TAKE,_RA,_lo,_n,_nopatch,_pos,_reindex,adj,attr,cur,edges,err,junctions,life,lines,load_geo,
-    names,nodes,other,route_edges,route_rank,routes,stop_gaps,stops,
+    SPLIT,SPLIT_OF,TODAY,WARN,_LEAD_BY,_LEAD_EIV,_LEAD_TAKE,_RA,_lo,_n,_nopatch,_pos,_reindex,adj,aliases,attr,cur,edges,err,junctions,life,lines,load_geo,
+    names,nodes,other,route_edges,route_rank,routes,services,stop_gaps,stops,
 )
 # 구획 2(c2_hubs)에서 받는 이름 15개
 from compile.c2_hubs import (
@@ -1679,6 +1679,78 @@ for l_ in links:
     for f_,t_ in rest_:_out.append(dict(l_,valid_from=f_,valid_to=t_))
 links=_out
 print('끝 이어짐이 대신한 옛 연결',_sup)
+# ── 운행 계통이 간 방면 ──
+# 계통(route)이 끝나는 역을 상대 계통이 지나가면 위에서는 들어온 방향에서 가장 곧은 한쪽만 잇는다. 두 방향으로 곡선이 있던 삼각 분기(香林坊·水道町)에서는 다른 쪽으로 간 열차가 있다.
+# 운행 계통의 판이 그 쪽으로 간 것을 보이면 그 방면의 이어짐도 판의 기간만큼 낸다. 이미 있는 쪽은 그대로 둔다. 근거 표가 방면을 적은 쌍(_toward)은 위에서 이미 그 방면으로 냈다.
+# 기간은 판들의 합집합과 두 행을 고를 수 있고 두 칸이 영업한 날이고, 판이 시점만 아는 범위면 이어짐도 같은 범위다(계통과 같은 뜻이라 아래 ②'에서 빼지 않는다)
+from compile.service_nodes import service_nodes
+_svn=service_nodes(names,aliases,nodes,routes,by_route,lambda *a:None,TODAY)
+_vdir=collections.defaultdict(list);_vhalt=set()
+for sv_ in services:
+    for e_ in sv_['editions']:
+        v_=e_.get('valid') or [None,'ongoing'];pt_=_svn.ends(sv_['id'],dict(e_,valid=v_))
+        for p_,q_ in zip(pt_,pt_[1:]):
+            if not p_ or not q_ or p_[0]==q_[0]:continue
+            for x_,y_ in ((p_,q_),((q_[0],q_[2],q_[1]),(p_[0],p_[2],p_[1]))):
+                _vdir[(*x_,*y_)].append((v_[0],v_[1] or 'ongoing'))
+                if e_.get('stops_ja') is None or any(r_[0]==x_[2] for w_ in e_['stops_ja'] for r_ in _svn.name.get(w_,())):_vhalt.add((*x_,*y_))
+_vds=collections.defaultdict(list);_vdh=set()
+def _way(rid,a,b):
+    """계통 rid의 역 a에서 b 쪽이 행 순서로 아래쪽(1)인가 위쪽(-1)인가. 닫힌 순환은 말할 수 없다(0)"""
+    ks_=[next((k for k,y_ in enumerate(by_route[rid]) if y_['node_id']==x_),None) for x_ in (a,b)]
+    return 0 if None in ks_ or ks_[0]==ks_[1] or routes[rid].get('closed') else 1 if ks_[1]>ks_[0] else -1
+for (rx_,a_,X,ry_,m,b_),iv_ in sorted(_vdir.items()):
+    # 끝나는 계통에서는 들어온 쪽, 지나가는 계통에서는 나가는 쪽
+    in_,st2_=_way(rx_,X,a_),_way(ry_,m,b_)
+    if in_ and st2_:
+        _vds[(rx_,X,in_,ry_,m,st2_)]+=iv_
+        if (rx_,a_,X,ry_,m,b_) in _vhalt:_vdh.add((rx_,X,in_,ry_,m,st2_))
+_xt4=0
+def _to(l_):
+    """이어짐 행 l_이 실제로 닿는 상대 계통. 계통을 적지 않은 행(상대 노선에 계통이 여럿)은 그 행을 만든 상대 역 행의 계통이다(新大阪: 東海道本線과 梅田貨物線)"""
+    return l_.get('other_route_id') or (l_.get('_o') or (None,))[0]
+def _next_side(l_,rid2,o):
+    """이어짐 행 l_의 다음 역이 계통 rid2의 행 o에서 어느 쪽인가(1 아래쪽·-1 위쪽). 옛 선형을 얹은 노선 단위 보기로 찾고(好摩 → 滝沢（旧）), 없으면 None"""
+    L_=VR.get(rid2) or by_route[rid2];i_=VIDX.get((rid2,o['seq']));k_=next((k for k,y_ in enumerate(L_) if y_['node_id']==l_.get('next_stop_node')),None)
+    return None if k_ is None or i_ is None or k_==i_ else 1 if k_>i_ else -1
+for (rid,X,in_,rid2,m,st2_),iv_ in sorted(_vds.items()):
+    A_,B_=routes[rid]['line'],routes[rid2]['line'];o=next(y_ for y_ in by_route[rid2] if y_['node_id']==m)
+    for h,inw,eiv_ in _END.get(rid,()):
+        if h['node_id']!=X or inw!=in_:continue
+        base=_ivx(_ivx(_ivx(_ivu(iv_),_selivs(h)),_selivs(o)),eiv_)
+        base=_ivx(_ivx(base,_alive(rid,h['seq'],True)),_alive(rid2,o['seq'],True))
+        base=[(f_,t_) for f_,t_ in _cut_end(rid2,o,base) if _lo(f_)<_lo(t_,True) and not(t_ not in (None,'ongoing') and (lohi(t_)[1] or '9999')<=FLOOR)]
+        # 상대 계통이 그 역에서 끝나는 날은 갈 방면이 하나뿐이다
+        base=[pd_ for pd_ in base if not _oend(rid2,o,_rep_day(pd_))]
+        have=[(l_['valid_from'],l_['valid_to']) for l_ in links if l_['route_id']==rid and l_['seq']==h['seq'] and l_['kind']=='continue' and l_['other_line_id']==B_ and rid2 in (_to(l_),_HOSTOF.get(_to(l_))) and _next_side(l_,rid2,o)==st2_]
+        # 그 방면의 이어짐이 근거 행으로 이미 있으면, 계통의 시작을 범위로만 아는 앞 토막은 더하지 않고 확실한 날만 더한다(渡辺通一丁目)
+        new_=_minus(base,have)
+        if have:new_=_sure(new_)
+        for pd0 in new_:
+            for pd,(nx2,la2) in split_by_day(rid2,pd0,lambda d,st2_=st2_,o=o,rid2=rid2:walk(rid2,o['seq'],st2_,False,d,True)):
+                if not nx2:continue
+                n0_=len(links);add_link(h,B_,rid2,'continue',None,group_near_e(X,m),nx2,la2,None,'end_through',pd,o)
+                for l_ in links[n0_:]:
+                    l_['_svdir']=True;_xt4+=1;WARN['service_dir'].append((rid,X,rid2,nx2,pd[0],pd[1]))
+                    # 그 방면으로 간 계통이 모두 서지 않고 지나간 역에서는 방향을 바꿀 수 없다. 꺾인 각이 날카로워도 스위치백 표식을 달지 않는다(田端 湘南新宿ライン)
+                    if (rid,X,in_,rid2,m,st2_) not in _vdh:l_['_norev']=True
+        # 지나가는 쪽 화면: 그 방면에서 와서 이 계통으로 갈라짐. 위에서 낸 날의 짝이다(이미 있던 쪽은 스위치백일 수 있어 생성기 판정 그대로 둔다. 여객이 그 역에서 끝나 이어짐으로 적힌 곳(新大阪 梅田貨物線)도 이미 있는 것이다).
+        # 같은 노선 안의 갈래는 위 생성기가 지나가는 쪽에도 적은 곳(福井城址大名町)만이다. 나머지는 끝나는 쪽에만 있다
+        if A_==B_ and not any(l_['route_id']==rid2 and l_['seq']==o['seq'] and l_['kind']=='branch' and _to(l_)==rid for l_ in links):continue
+        sd_='up' if st2_==1 else 'down'
+        have=[(l_['valid_from'],l_['valid_to']) for l_ in links if l_['route_id']==rid2 and l_['seq']==o['seq'] and l_['kind'] in ('branch','continue') and l_['other_line_id']==A_ and _to(l_)==rid and l_.get('side') in (None,sd_)]
+        for pd0 in _minus(new_,have):
+            for pd,(nx,la) in split_by_day(rid,pd0,lambda d,h=h,rid=rid,inw=inw:walk(rid,h['seq'],inw,False,d,True)):
+                if not nx:continue
+                n0_=len(links);add_link(o,A_,rid,'branch',sd_,group_near_e(m,X),nx,la,None,'end_through',pd,h)
+                for l_ in links[n0_:]:l_['_svdir']=True;_xt4+=1;WARN['service_dir'].append((rid2,m,rid,sd_,pd[0],pd[1]))
+# 위 생성기처럼 선로로 이은 기간을 뺀 앞뒤 토막만 환승이다(沢上町 熱田線–八熊東線 1951–1954)
+_svl=collections.defaultdict(list)
+for l_ in links:
+    if l_.get('_svdir'):_svl[(l_['route_id'],l_['seq'],l_['other_line_id'],_to(l_))].append((l_['valid_from'],l_['valid_to']))
+links=[dict(l_,valid_from=f_,valid_to=t_) if (f_,t_)!=(l_['valid_from'],l_['valid_to']) else l_ for l_ in links
+       for f_,t_ in (_minus([(l_['valid_from'],l_['valid_to'])],_svl.get((l_['route_id'],l_['seq'],l_['other_line_id'],_to(l_)),())) if l_['kind']=='transfer' else [(l_['valid_from'],l_['valid_to'])])]
+print('운행 계통이 간 방면',_xt4)
 # ② 1950-01-01 전에 끝난 연결 행은 기록할 날이 없다 (3회차 hokkaido_1-015)
 _pre=[l_ for l_ in links if l_['valid_to'] not in (None,'ongoing') and (lohi(l_['valid_to'])[1] or '9999')<=FLOOR]
 links=[l_ for l_ in links if not(l_['valid_to'] not in (None,'ongoing') and (lohi(l_['valid_to'])[1] or '9999')<=FLOOR)]
@@ -1722,7 +1794,7 @@ def _window(l_):
 # 다만 다음 역이 바뀌는 날로 나뉜 앞 토막(같은 계통·자리·상대 노선의 행이 그 끝 날에 바로 이어짐)은 연결 자체가 그 뒤로 이어지므로 빼지 않는다.
 # 시작은 범위 그대로 두고 아래(c4) 규칙이 범위 상한을 행 끝으로 자른다. 빼면 두 화면의 시작 범위가 달라졌다(桜川二丁目 九条高津線 쪽 [1953-11-20..]·西道頓堀天王寺線 쪽 [1950-05-15..], r8f-D-033, 11회차)
 _nxt_seg={(l_['route_id'],l_['seq'],l_['other_line_id'],str(l_['valid_from'])) for l_ in links if l_['kind'] in ('branch','continue')}
-_unc=[l_ for l_ in links if l_['kind'] in ('branch','continue') and _vstart(l_) and not _window(l_) and l_['valid_to'] not in (None,'ongoing') and (lohi(l_['valid_to'])[0] or '9999')<=(lohi(_vstart(l_))[1] or '0000')
+_unc=[l_ for l_ in links if l_['kind'] in ('branch','continue') and not l_.get('_svdir') and _vstart(l_) and not _window(l_) and l_['valid_to'] not in (None,'ongoing') and (lohi(l_['valid_to'])[0] or '9999')<=(lohi(_vstart(l_))[1] or '0000')
       and (l_['route_id'],l_['seq'],l_['other_line_id'],str(l_['valid_to'])) not in _nxt_seg]
 links=[l_ for l_ in links if not any(l_ is u_ for u_ in _unc)]
 WARN['link_uncertain_start'].extend((l_['route_id'],l_['seq'],l_['other_line_id'],l_['valid_from'],l_['valid_to']) for l_ in _unc)

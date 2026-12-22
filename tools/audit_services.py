@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270, K272, K273). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_color.json)만 읽고 모든 계통·모든 기호 행을 본다.
+# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270, K272~K274). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_color.json)만 읽고 모든 계통·모든 기호 행을 본다.
 # tools/audit_db.py가 부른다. 혼자 돌리면(python3 -I tools/audit_services.py [빌드 폴더]) 항목마다 건수와 표본을 찍는다.
 # 예외는 data/overrides/service_audit_ok.json의 행 하나씩(check·id·key·why)이고, 걸리지 않게 된 예외 행은 K269가 알린다. 조용히 건너뛰지 않는다.
 import collections,datetime,json,os,re,sys,unicodedata
@@ -462,6 +462,32 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
         if len(said[i])!=len(ed[i]):R['K267'].append((i,'','정의와 DB의 판 수가 다름',len(said[i]),len(ed[i])))
     return R
 def es_all(es):return es
+def directions(S):
+    """K274 계통의 판이 이웃한 두 부분에서 한 노선(route)의 끝 역으로 들어와 그 역을 지나가는 노선으로 나가면, 나간 쪽의 이어짐이 그날 있어야 한다.
+    쪽은 노선의 역 차례로 본다. 이어짐의 다음 역은 그날의 정차역이라 판이 적은 역과 이름이 다를 수 있고(天王寺 1961-1964: 今宮),
+    그쪽에 그날 서는 역이 없으면 노선 끝에서 만나는 다음 노선의 역이다(菊井町 1951: 那古野町 너머 名古屋駅前). 그날 서지 않는 접점(駒ヶ嶺 1952년 앞)에는 이어짐 행이 없으므로 보지 않는다"""
+    R={'K274':[]};seq=collections.defaultdict(list);lk=collections.defaultdict(list);at=collections.defaultdict(set);done=set()
+    for r,q,n_ in [tuple(x) for x in S.m.execute('select route_id,seq,node_id from route_stop order by route_id,seq')]:seq[r].append((q,n_));at[n_].add(r)
+    for r,n_,o,g,nx,f,t in [tuple(x) for x in S.m.execute("select l.route_id,s.node_id,l.other_line_id,l.other_route_id,l.next_stop_node,l.valid_from_lo,l.valid_to_hi from route_link l join route_stop s on s.route_id=l.route_id and s.seq=l.seq where l.kind in ('continue','branch')")]:lk[r,S.st(n_),o].append((g,nx,f,t))
+    def one(r,x):return sum(any(S.st(y)==S.st(x) for y in S.ends[e]) for e in S.redge[r])==1
+    def way(r,x,y):
+        a=[q for q,n_ in seq[r] if S.st(n_)==S.st(x)];b=[q for q,n_ in seq[r] if n_==y]
+        if a and not b:
+            b=[q for q,n_ in (seq[r][0],seq[r][-1]) if at[n_]&at[y]]
+        return {1 if q>p else -1 for p in a for q in b if p!=q}
+    for i,es in S.ed.items():
+        for e in es:
+            a,b=S.sure(e);d=a if a<b else e['fh'] if e['fh']<END else e['tl']
+            for p,q in zip(e['parts'],e['parts'][1:]):
+                for x,y in ((p,q),((q[0],q[2],q[1]),(p[0],p[2],p[1]))):
+                    if S.st(x[2])!=S.st(y[1]) or not one(x[0],x[2]) or one(y[0],y[1]):continue
+                    if not any(f<=d<t for f,_,_,t in S.halt.get((x[0],x[2]),())):continue
+                    w=S.walk(y,d,False)
+                    if not w or len(w[1])<2:continue
+                    out=set(w[1][1:]);side=way(y[0],y[1],y[2]);k=(i,x[0],x[2],y[0],y[2])
+                    if k in done or any(g in (None,y[0]) and f<=d<t and (nx in out or way(y[0],y[1],nx)&side) for g,nx,f,t in lk[x[0],S.st(x[2]),S.line_of[y[0]]]):continue
+                    done.add(k);R['K274'].append((i,x[0],S.ja('node',x[2]),y[0],S.ja('node',w[1][1]),d))
+    return R
 def sections(m,n,aliases):
     """구간 찾는 말(service_aliases.json의 sections 행, DESIGN §2.7)의 감사 K270. 애칭은 찾기에만 쓰는 글이라 화면에 보일 수 있는 자리 어디에도 있으면 안 된다"""
     R=collections.defaultdict(list);texts=collections.defaultdict(set);main={}
@@ -573,6 +599,7 @@ TITLES=collections.OrderedDict([
  ('K272a','운행 계통 색의 근거가 말뿐임(같은 근거에 색 이름을 옮긴 값이 있음)'),('K272b','한 근거의 계통 색을 일부만 씀'),('K272c','쓰지 않는 색(color_unused)에 값·근거·까닭 가운데 빈 것'),
  ('K273a','다니는 운행 계통에 이름의 단계·근거(회사 목록의 종류·적힌 글자·본 날)가 없음(docs/rules/service-name.md)'),('K273b','운행 계통의 보이는 이름이 회사 목록에 적힌 글자와 다름'),('K273c','구간 항목(3단계)의 이름·이어 달림·둘째 항목·범위가 규칙과 다름'),('K273d','이웃 노선까지 가는 계통(2나)이 한 노선 안이거나 그 노선의 이름이 아님'),
  ('K273e','노선이나 다른 계통과 글자까지 같은 계통 이름'),('K273f','검색어로만 두는 말이 계통 이름으로도 보임'),('K273g','이어 적은 노선 이름(A・B線)이 한 항목이라는 기록이 없음'),('K273h','정식 노선 전 구간과 같은 이름 계통(노선의 별칭으로 둘 것)'),
+ ('K274','계통이 간 방면의 이어짐이 없음(노선의 끝 역에서 지나가는 노선으로 나간 쪽)'),
  ('K268a','문서 판의 고친 날을 모름(data/overrides/source_revisions.json)'),('K268b','문서를 고친 날을 확실한 날로 씀'),('K268c','기준일 뒤의 날을 씀'),
 ])
 WARN={'K265d'};INFO={'K260i'}
@@ -580,7 +607,7 @@ def run(m,n,OVR,as_of,lock):
     """(열쇠, 제목, 단계, 남은 행) 목록. 예외를 뺀 뒤이고, 쓰이지 않은 예외는 K269다"""
     S=Services(m,n,OVR('services.json'),OVR('line_color.json')['rows'],OVR('moved.json'),as_of)
     revs=OVR('source_revisions.json')['rows'];ok=OVR('service_audit_ok.json')['rows']
-    R=checks(S,revs,OVR('badge_policy.json'),lock);R.update(sections(m,n,OVR('service_aliases.json')));R.update(naming(S,OVR('service_aliases.json')));used=set();out=[]
+    R=checks(S,revs,OVR('badge_policy.json'),lock);R.update(sections(m,n,OVR('service_aliases.json')));R.update(naming(S,OVR('service_aliases.json')));R.update(directions(S));used=set();out=[]
     allow={(x['check'],x['id'],str(x.get('key',''))):k for k,x in enumerate(ok)}
     bad=[(x.get('id'),x.get('check'),'까닭 없음') for x in ok if not str(x.get('why') or '').strip()]
     for k,t in TITLES.items():

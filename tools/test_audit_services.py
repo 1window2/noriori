@@ -173,6 +173,9 @@ class Audit(unittest.TestCase):
         s.assertNotIn('s_wadamisaki',[r[0] for r in s.run_(edit=lone)['K273h']])
         r=s.m0.execute("select r.id,min(t.seq),max(t.seq) from route r join route_stop t on t.route_id=r.id where r.line_id='l_sakurajima_line'").fetchone();end=lambda q:s.m0.execute('select node_id from route_stop where route_id=? and seq=?',(r[0],q)).fetchone()[0]
         s.hit('K273h','s_wadamisaki',edit=lone,sql=[('update service_part set route_id=?,from_node=?,to_node=? where service_id=?',r[0],end(r[1]),end(r[2]),'s_wadamisaki')])
+    def test_direction(s):
+        # 삼각 분기의 한쪽 이어짐이 빠진 꼴: 4系統이 橋場町에서 尾張町 쪽으로 간 이어짐을 지운다. 반대쪽만 남아도 걸려야 한다
+        s.hit('K274','s_kanazawa_tram_4',sql=[("delete from route_link where route_id='r_kanazawashinai_line_hashibacho_higashi_kanazawa' and kind='continue' and next_stop_node='n_owaricho'",)])
     def test_unused_exception(s):
         def extra(o,_):o['service_audit_ok.json']['rows'].append({'check':'K260a','id':s.now,'key':'0','why':'시험'})
         def bare(o,_):o['service_audit_ok.json']['rows'][0]['why']=''
