@@ -134,6 +134,12 @@ ThemeData appTheme(Brightness brightness) {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       ),
     ),
+    // 꺼진 스위치의 테와 손잡이는 구분선 색(outline)이 아니라 흐린 글자색이다. 구분선 색은 종이 바탕에 묻혀 스위치가 없는 듯 보였다.
+    // 막힌 스위치와 켜진 스위치는 기본 규칙(null) 그대로다
+    switchTheme: SwitchThemeData(
+      thumbColor: _switchOff(t.textClosed),
+      trackOutlineColor: _switchOff(t.textClosed),
+    ),
     dialogTheme: DialogThemeData(backgroundColor: t.paper),
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: t.paper),
     listTileTheme: ListTileThemeData(
@@ -148,6 +154,11 @@ ThemeData appTheme(Brightness brightness) {
     ),
   );
 }
+
+/// 누를 수 있고 꺼진 스위치에만 [color]를 준다.
+WidgetStateProperty<Color?> _switchOff(Color color) => WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected) || states.contains(WidgetState.disabled) ? null : color,
+    );
 
 extension AppThemeTokens on BuildContext {
   AppTokens get tokens => Theme.of(this).extension<AppTokens>()!;
