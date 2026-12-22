@@ -5,7 +5,8 @@
   },
   "common": {
     "jr": "JR",
-    "nonJr": "Non-JR"
+    "nonJr": "Non-JR",
+    "unnamed": "No name"
   },
   "tabs": {
     "map": "Map",

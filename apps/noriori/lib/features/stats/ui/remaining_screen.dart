@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/location.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/widgets/line_strip_bar.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/pills.dart';
@@ -98,8 +99,8 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
     final book = ref.read(nameBookProvider);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-      title: Text(book.lines[section.lineId] ?? section.lineId),
-      subtitle: Text('${names[section.from] ?? section.from} – ${names[section.to] ?? section.to}'),
+      title: Text(nameIn(book.lines, section.lineId)),
+      subtitle: Text('${nameIn(names, section.from)} – ${nameIn(names, section.to)}'),
       trailing: Text(trailing ?? '${kmLabel(section.meters)} km'),
       onTap: () => _showOnMap(section.lineId),
     );
@@ -109,7 +110,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
   Widget _sectionTile(Map<String, String> names, RemainingSection section) => ListTile(
         contentPadding: const EdgeInsetsDirectional.only(start: _sectionIndent, end: 24),
         dense: true,
-        title: Text('${names[section.from] ?? section.from} – ${names[section.to] ?? section.to}'),
+        title: Text('${nameIn(names, section.from)} – ${nameIn(names, section.to)}'),
         trailing: Text('${kmLabel(section.meters)} km'),
         onTap: () => _showOnMap(section.lineId),
       );
@@ -130,7 +131,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
         return [
           for (final (line, sections) in rows) ...[
             _LineHead(
-              name: book.lines[line.lineId] ?? line.lineId,
+              name: nameIn(book.lines, line.lineId),
               line: line,
               strip: data.strips[line.lineId],
               onTap: () => _showOnMap(line.lineId),
@@ -166,7 +167,7 @@ class _RemainingScreenState extends ConsumerState<RemainingScreen> {
           for (final (operator, sections) in data.groups) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 4),
-              child: Text(book.operators[operator] ?? operator, style: text.titleSmall),
+              child: Text(nameIn(book.operators, operator), style: text.titleSmall),
             ),
             for (final section in sections) _tile(data.names, section),
           ],

@@ -39,6 +39,7 @@ import '../features/stats/ui/years_screen.dart';
 import '../i18n/strings.g.dart';
 import 'log.dart';
 import 'session_providers.dart';
+import 'shown_name.dart';
 import 'theme/app_theme.dart';
 
 /// 하단 탭은 탭별로 스택을 유지한다 (ARCHITECTURE §2.3). 입력은 탭 위의 전체 화면이다.
@@ -132,11 +133,11 @@ GoRouter _buildRouter(Widget map) => GoRouter(
 /// 역(승강장 노드·통합 노드)을 눌러 연 팝업의 「이 역을 지난 기록」이 셀 역과 기록 목록 제목 (DESIGN §7.5). 선로를 눌렀으면 null이다.
 ///
 /// 기록 목록은 보통 노드도 환승역 전체로 넓혀 세므로 통합 노드인지와 상관없이 첫 노드를 쓴다.
-/// 승강장 노드는 이름을 들고 오지 않아 [nameOf]로 읽고, 그것도 없으면 노드 ID다.
+/// 승강장 노드는 이름을 들고 오지 않아 [nameOf]로 읽고, 그것도 없으면 「이름 없음」이다.
 Future<({String station, String title})?> featureStation(MapFeature feature, Future<String?> Function(String node) nameOf) async {
   final station = feature.nodes.firstOrNull;
   if (station == null) return null;
-  return (station: station, title: feature.name ?? await nameOf(station) ?? station);
+  return (station: station, title: nameOr(feature.name ?? await nameOf(station), station));
 }
 
 /// 지도와 기록을 앱이 잇는다. 기능끼리는 서로를 모른다.
@@ -151,7 +152,7 @@ class _Map extends ConsumerWidget {
       await showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        builder: (context) => StationSheet(node: node, name: name ?? node),
+        builder: (context) => StationSheet(node: node, name: nameOr(name, node)),
       );
       return;
     }

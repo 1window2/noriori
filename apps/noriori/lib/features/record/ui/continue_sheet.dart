@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/line_strip_bar.dart';
@@ -251,7 +252,7 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
             for (final row in rows)
               _LineCard(
                 row: row,
-                name: book.lines[row.line.lineId] ?? row.line.lineId,
+                name: nameIn(book.lines, row.line.lineId),
                 onTap: () => _go(row.line.lineId),
               ),
           ],
@@ -266,7 +267,7 @@ class _ContinueSheetState extends ConsumerState<ContinueSheet> with GuardedWrite
     final book = ref.watch(nameBookProvider);
     LineTile tile(LineRow row) => LineTile(
           row: row,
-          title: book.lines[row.line.lineId] ?? row.line.lineId,
+          title: nameIn(book.lines, row.line.lineId),
           onTap: () => _go(row.line.lineId),
         );
     return _panel(

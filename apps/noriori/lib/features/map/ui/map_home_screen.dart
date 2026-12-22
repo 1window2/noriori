@@ -9,6 +9,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/log.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/pills.dart';
@@ -990,7 +991,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
                 ),
                 if (ref.watch(soloLineIdProvider) case final solo?)
                   FilterPill(
-                    label: ref.watch(nameBookProvider).lines[solo] ?? solo,
+                    label: nameIn(ref.watch(nameBookProvider).lines, solo),
                     tail: '· ${t.soloOff}',
                     selected: true,
                     elevated: true,

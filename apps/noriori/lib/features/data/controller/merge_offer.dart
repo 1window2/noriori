@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 
 export 'package:noriori_core/noriori_core.dart' show DiffField, MergeEffect, MergePreview;
 export 'package:noriori_store/noriori_store.dart' show QuarantineCopy, Salvaged, SnapshotEntry;
@@ -97,11 +98,8 @@ Future<List<PreviewRow>> namePreviewRows(Ref ref, MergePreview preview) async {
     if (diff.effect == MergeEffect.changed) ask(diff.after);
   }
   final answers = (await ref.read(packReaderProvider).nodeNamesFor(asks)).iterator;
-  // 이름 행이 없는 ID는 ID가 그대로 돌아온다. 그때는 저장된 이름이다
-  String node(String id, String stored) {
-    final name = (answers..moveNext()).current[id];
-    return name == null || name == id ? stored : name;
-  }
+  // 이름 행이 없는 ID는 저장된 이름이다
+  String node(String id, String stored) => (answers..moveNext()).current[id] ?? savedName(stored, id);
 
   final today = ref.read(nameBookProvider);
   final books = {null as String?: today};
@@ -111,7 +109,7 @@ Future<List<PreviewRow>> namePreviewRows(Ref ref, MergePreview preview) async {
     final day = _day(ride.dateInput);
     final lines = (books[day] ??= today.on(day)).lines;
     return (
-      line: {for (final leg in legs) lines[leg.lineId.value] ?? leg.lineLabel}.join(' · '),
+      line: {for (final leg in legs) lines[leg.lineId.value] ?? leg.shownLine}.join(' · '),
       from: node(legs.first.fromNode.value, legs.first.fromLabel),
       to: node(legs.last.toNode.value, legs.last.toLabel),
     );

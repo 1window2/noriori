@@ -4,6 +4,7 @@ import 'package:noriori_store/noriori_store.dart';
 
 import '../../../app/log.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import 'journey_worker.dart';
 import 'record_list_controller.dart' show journeyMembersProvider;
 
@@ -37,8 +38,14 @@ final legLabelsProvider =
         return LegAsk(id: line.id, shown: line.shown, routeId: leg.routeId, from: leg.from, to: leg.to, day: days[i]);
       }(),
   ];
-  return ref.watch(packReaderProvider).legLabels(asks);
+  return ref.watch(packReaderProvider).legLabels(asks).then((labels) => _shownLabels(asks, labels));
 });
+
+/// 이름이 없는 자리를 채운 이름표.
+List<({String line, String from, String to})> _shownLabels(List<LegAsk> asks, List<({String? line, String? from, String? to})> labels) => [
+      for (final (i, ask) in asks.indexed)
+        (line: nameOr(labels[i].line, ask.shown), from: nameOr(labels[i].from, ask.from), to: nameOr(labels[i].to, ask.to)),
+    ];
 
 /// 경계 앞뒤 두 계통의 선로 연결(route_link). 날짜 모름 경로([Journey.day]가 null)는 승계 표 연결까지 읽는다 (v1.1.0 설계 §3.2).
 final boundaryLinksProvider = FutureProvider.autoDispose
@@ -518,7 +525,7 @@ final class JourneyEditSeed {
   ({String line, String from, String to}) namesOf(Ride ride) {
     final named = labels[ride.rideId.value];
     return named == null || named.isEmpty
-        ? (line: ride.legs.first.lineLabel, from: ride.legs.first.fromLabel, to: ride.legs.last.toLabel)
+        ? (line: ride.legs.first.shownLine, from: ride.legs.first.shownFrom, to: ride.legs.last.shownTo)
         : (line: named.first.line, from: named.first.from, to: named.last.to);
   }
 
@@ -584,15 +591,16 @@ final rideLegLabelsProvider =
     Provider<Future<List<({String line, String from, String to})>> Function(List<RideLeg> legs, String? date)>((ref) {
   final network = ref.watch(networkProvider);
   final reader = ref.watch(packReaderProvider);
-  return (legs, date) {
+  return (legs, date) async {
     final span = date == null ? null : network.rideDate(DateSpan.parse(date));
     final expansions = RideInterpreter(network).expansions(Ride.draft(legs: legs, dateInput: date));
-    return reader.legLabels([
+    final asks = [
       for (final (i, leg) in legs.indexed)
         () {
           final line = legLineOf(network, expansions[i], leg.routeId.value, span);
           return LegAsk(id: line.id, shown: line.shown, routeId: leg.routeId.value, from: leg.fromNode.value, to: leg.toNode.value);
         }(),
-    ], day: network.rideDayOf(date));
+    ];
+    return _shownLabels(asks, await reader.legLabels(asks, day: network.rideDayOf(date)));
   };
 });

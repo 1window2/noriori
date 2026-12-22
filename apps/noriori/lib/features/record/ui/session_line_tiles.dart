@@ -30,8 +30,8 @@ class _BranchTile extends ConsumerWidget {
     final link = item.link;
     final archive = line.archive;
     final name = archive != null
-        ? state.archiveNames[archive.id] ?? archive.id
-        : book.lines[link.otherLineId] ?? link.otherLineId ?? '';
+        ? nameIn(state.archiveNames, archive.id)
+        : nameIn(book.lines, link.otherLineId);
     final next = link.nextStop == null ? null : state.linkNameOf(link, link.nextStop!);
     final last = link.terminal == null ? null : state.linkNameOf(link, link.terminal!);
     final arrow = next == null ? null : (last == null || last == next ? next : '$next › $last');
@@ -162,7 +162,7 @@ class _EndTile extends ConsumerWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final first = line.items.first.link;
-    final name = book.lines[first.otherLineId] ?? first.otherLineId ?? '';
+    final name = nameIn(book.lines, first.otherLineId);
     final nexts = {
       for (final item in line.items)
         if (item.link.nextStop != null) state.linkNameOf(item.link, item.link.nextStop!),
@@ -275,7 +275,7 @@ class _EndTile extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: NoWidowText(
-                        '${lineNames[old.otherLineId] ?? old.otherLineId ?? ''}  ${linkYearTail(context, old, gone: true) ?? ''}',
+                        '${nameIn(lineNames, old.otherLineId)}  ${linkYearTail(context, old, gone: true) ?? ''}',
                         style: text.bodyMedium?.copyWith(fontSize: 13, color: tokens.textClosed),
                       ),
                     ),
@@ -335,7 +335,7 @@ class _ArchiveTile extends ConsumerWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final stop = line.stop;
-    final name = state.archiveNames[stop.id] ?? stop.id;
+    final name = nameIn(state.archiveNames, stop.id);
     final aside = state.archiveAside[stop.id];
     final year = untilYearText(context, stop.closedYear);
     final now = state.archiveNow[stop.id];
@@ -468,8 +468,8 @@ class _NoticeTile extends ConsumerWidget {
     final title = switch (line.kind) {
       // 이관 날짜가 없으면 날짜 자리를 비운 문장(「부터 ○○선」)이 아니라 노선 이름만 적는다
       NoticeKind.hand => (line.on ?? '').isEmpty
-          ? book.lines[lineId] ?? lineId ?? ''
-          : t.handSince(date: handDateText(context.t, line.on!), line: book.lines[lineId] ?? lineId ?? ''),
+          ? nameIn(book.lines, lineId)
+          : t.handSince(date: handDateText(context.t, line.on!), line: nameIn(book.lines, lineId)),
       // 지도에 선형이 없는 폐지 구간이면 함께 적는다 (DESIGN §8.0.1, §7.3)
       NoticeKind.closed => () {
           final note = closedNote(context, year), parts = _unlocated(ref);

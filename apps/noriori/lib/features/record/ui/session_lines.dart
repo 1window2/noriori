@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/long_word.dart';
@@ -462,7 +463,7 @@ class _StopTile extends ConsumerWidget {
       if (km != null) spokenKm(context, km),
       status.spoken,
       if (mark != StationMark.none) t.spokenRidden,
-      if (saved != null) t.savedAs(line: book.lines[saved] ?? saved),
+      if (saved != null) t.savedAs(line: nameIn(book.lines, saved)),
       if (state.movedNotes[row.node] case final moved?) t.movedTo(year: moved.year, name: koDirectional(context, moved.name)),
       if (count > 0) t.spokenTransfer(n: count),
       if (returns == null) ..._transferSpoken(context, line, name, state, book.lines, rules),
@@ -674,7 +675,7 @@ class _StopTile extends ConsumerWidget {
                 }),
                 if (saved != null)
                   NoWidowText(
-                    t.savedAs(line: book.lines[saved] ?? saved),
+                    t.savedAs(line: nameIn(book.lines, saved)),
                     style: text.bodySmall,
                   ),
                 // 이름까지 바뀐 옛 자리는 역명 바로 아래·환승 목록 위에 「~년 ~로 이전」 (사용자 결정 2026-11-18)
@@ -720,11 +721,11 @@ String? _itemTail(BuildContext context, DisplayLink item, RecordSessionState sta
 (String, List<String>) _laneEndNames(BuildContext context, LaneEnd end, RecordSessionState state, Map<String, String> lines, String stop) {
   final link = end.item.link;
   final station = _linkStation(link, state, stop);
-  final name = lines[link.otherLineId] ?? link.otherLineId ?? '';
+  final name = nameIn(lines, link.otherLineId);
   return (
     _Entry(name, station, null, gone: false, lineId: link.otherLineId, language: Localizations.maybeLocaleOf(context)?.languageCode).text,
     // 그날 이름이 같은 노선으로 이어지면(2000년까지의 目蒲線: 지금의 目黒線과 多摩川線) 이름을 한 번만 적는다
-    [for (final next in end.nexts) lines[next.otherLineId] ?? next.otherLineId ?? '']..removeWhere((next) => next == name),
+    [for (final next in end.nexts) nameIn(lines, next.otherLineId)]..removeWhere((next) => next == name),
   );
 }
 
@@ -914,7 +915,7 @@ List<_Entry> _entriesOf(
     if (item.before.isNotEmpty) continue;
     final link = item.link;
     final station = _linkStation(link, state, stop);
-    final name = lines[link.otherLineId] ?? link.otherLineId ?? '';
+    final name = nameIn(lines, link.otherLineId);
     final tail = tails ? _itemTail(context, item, state) : null;
     final gone = item.gone && !state.isTemporary;
     // 그날 이름이 같은 노선(1988년까지 면허 보유자가 한 회사이던 神戸高速鉄道東西線의 세 노선)은 한 번만 적는다
@@ -968,7 +969,7 @@ class _Transfers extends StatelessWidget {
   /// 다른 이름 역이면 괄호로 적는다 (DESIGN §8.1).
   String _station(BuildContext context, SelectorLink link) => parenthesized(context, _linkStation(link, state, stop));
 
-  String _lineName(String? id) => lines[id] ?? id ?? '';
+  String _lineName(String? id) => nameIn(lines, id);
 
   InlineSpan _span(List<_Entry> entries, BuildContext context) {
     final tokens = context.tokens;

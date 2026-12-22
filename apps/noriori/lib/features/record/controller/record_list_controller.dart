@@ -95,15 +95,13 @@ DraftEndsKey draftEndsKey(String? dateInput, RideLeg first, RideLeg last) => (
 
 /// 고치는 중인 기록의 두 끝 역의 지금 언어·그날 이름. 기록 수정의 구간 카드가 쓴다.
 /// 저장된 이름표(`fromLabel`·`toLabel`)는 적을 때의 언어라, 언어를 바꾸면 카드만 옛 언어로 남았다(v1.0.4 시뮬레이터 시험 2026-12-21).
-/// 이름이 없는 역(판이 ID를 그대로 돌려준 것)은 null이라 저장된 이름표를 쓰게 둔다.
+/// 이름이 없는 역은 null이라 저장된 이름표를 쓰게 둔다.
 final draftEndNamesProvider = FutureProvider.autoDispose.family<({String? from, String? to}), DraftEndsKey>((ref, key) async {
   final network = ref.watch(networkProvider);
   final day = network.rideDayOf(key.dateInput);
   final reader = ref.watch(packReaderProvider);
-  Future<String?> name(DraftEnd end) async {
-    final picked = (await reader.nodeNames([end.node], lineId: end.lineId, routeId: end.routeId, date: day))[end.node];
-    return picked == null || picked == end.node ? null : picked;
-  }
+  Future<String?> name(DraftEnd end) async =>
+      (await reader.nodeNames([end.node], lineId: end.lineId, routeId: end.routeId, date: day))[end.node];
 
   final (from, to) = await (name(key.from), name(key.to)).wait;
   return (from: from, to: to);

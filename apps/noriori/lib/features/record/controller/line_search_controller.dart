@@ -3,6 +3,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../i18n/strings.g.dart';
 import 'journey_display.dart' show routeMarksProvider, sameNamedProvider;
 
@@ -119,7 +120,7 @@ Future<List<SearchRow>> searchRowsFor(
   }
   // 역·운행 계통·열람 전용 항목의 이름은 찾을 때 읽은 이름 행에서 고른다(DB를 다시 읽지 않는다, 13회차)
   final nodeHits = {for (final hit in hits) if (hit.kind == 'node') hit.id: hit};
-  final stationTitle = <(String, String), String>{
+  final stationTitle = <(String, String), String?>{
     for (final MapEntry(key: lineId, value: nodes) in byLine.entries)
       for (final node in nodes) (node, lineId): nodeHits[node]!.name(lineId: lineId),
   };
@@ -151,7 +152,7 @@ Future<List<SearchRow>> searchRowsFor(
   for (final hit in hits) {
     switch (hit.kind) {
       case 'line':
-        final title = book.lines[hit.id] ?? hit.id;
+        final title = nameIn(book.lines, hit.id);
         rows.add(SearchRow(
           title: title,
           subtitle: _withReason(
@@ -165,7 +166,7 @@ Future<List<SearchRow>> searchRowsFor(
           id: hit.id,
         ));
       case 'service':
-        final name = services[hit.id] ?? hit.id;
+        final name = nameOr(services[hit.id], hit.id);
         // 고리는 처음과 끝이 같아 구간을 적지 않는다
         final span = switch (service(hit.id)) {
           final item? when item.parts.isNotEmpty && !item.closed =>
@@ -194,10 +195,10 @@ Future<List<SearchRow>> searchRowsFor(
         for (final routeId in routeIds) {
           final route = network.routes[routeId]!;
           if (!seen.add(route.lineId)) continue;
-          final title = archiveNames[hit.id] ?? hit.id;
+          final title = nameOr(archiveNames[hit.id], hit.id);
           rows.add(SearchRow(
             title: title,
-            subtitle: _withReason('${book.lines[route.lineId] ?? route.lineId} · ${t.search.archive}', hit, title, matcher),
+            subtitle: _withReason('${nameIn(book.lines, route.lineId)} · ${t.search.archive}', hit, title, matcher),
             lineId: route.lineId,
             routeId: routeId,
             focusNode: node,
@@ -211,7 +212,7 @@ Future<List<SearchRow>> searchRowsFor(
         int rankOf((String, String, String) line) => kinds[line.$1]?.kind.index ?? StationLineKind.values.length;
         final lines = [
           for (final (lineId, routeId) in stationLines[hit.id] ?? const <(String, String)>[])
-            (lineId, routeId, stationTitle[(hit.id, lineId)] ?? hit.id),
+            (lineId, routeId, nameOr(stationTitle[(hit.id, lineId)], hit.id)),
         ]..sort((a, b) {
             final kind = rankOf(a).compareTo(rankOf(b));
             return kind != 0 ? kind : network.lineRankOf(a.$1).compareTo(network.lineRankOf(b.$1));
@@ -226,7 +227,7 @@ Future<List<SearchRow>> searchRowsFor(
             StationLineKind.closed => t.mapSheet.closed,
             _ => null,
           };
-          final name = book.lines[lineId] ?? lineId;
+          final name = nameIn(book.lines, lineId);
           rows.add(SearchRow(
             title: title,
             subtitle: _withReason(note == null ? name : '$name · $note', hit, title, matcher),

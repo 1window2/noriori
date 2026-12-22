@@ -6,6 +6,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/load_error.dart';
@@ -462,11 +463,11 @@ class _FormState extends ConsumerState<_Form> {
           final row = over.length == 1 ? over.single : (over.isEmpty ? marks.service(o.serviceId, day: at) : null);
           return (
             id: o.serviceId,
-            name: serviceNames[o.serviceId] ?? o.serviceId,
+            name: nameIn(serviceNames, o.serviceId),
             code: row?.code,
             shape: row?.code == null ? null : row?.shape,
             color: row?.color ?? (over.isEmpty ? null : over.first.color),
-            span: t.span(a: names[o.first] ?? o.first, b: names[o.last] ?? o.last),
+            span: t.span(a: nameIn(names, o.first), b: nameIn(names, o.last)),
             passes: o.passes,
             also: null,
           );
@@ -476,8 +477,8 @@ class _FormState extends ConsumerState<_Form> {
       context: context,
       isScrollControlled: true,
       builder: (context) => ServicePickSheet(
-        title: t.span(a: leg.fromLabel, b: leg.toLabel),
-        legal: leg.lineLabel,
+        title: t.span(a: leg.shownFrom, b: leg.shownTo),
+        legal: leg.shownLine,
         current: leg.shownServiceId,
         rows: rows,
       ),
@@ -565,7 +566,7 @@ class _FormState extends ConsumerState<_Form> {
         : ref.read(draftEndNamesProvider(draftEndsKey(ride.dateInput, ride.legs.first, ride.legs.last))).value;
     if (!await confirmDelete(context, title: all.confirmDelete.ride, lines: [
       [
-        if (ride.legs.isNotEmpty) '${ends?.from ?? ride.legs.first.fromLabel} → ${ends?.to ?? ride.legs.last.toLabel}',
+        if (ride.legs.isNotEmpty) '${ends?.from ?? ride.legs.first.shownFrom} → ${ends?.to ?? ride.legs.last.shownTo}',
         ride.dateInput == null ? all.record.dateUnknown : dateText(all, ride.dateInput!),
       ].join(' · '),
       all.deleted.keep(days: restoreDays),
@@ -926,12 +927,12 @@ class _ShownServiceRows extends ConsumerWidget {
               enabled: onTap != null,
               onTap: onTap == null ? null : () => onTap!(i),
               leading: LineMark(code: mark.code, shape: mark.shape, color: mark.color),
-              title: Text(picked == null ? '${t.pickService} · ${t.servicesCount(n: mark.options.length)}' : (names[picked] ?? picked),
+              title: Text(picked == null ? '${t.pickService} · ${t.servicesCount(n: mark.options.length)}' : nameIn(names, picked),
                   style: picked == null ? text.bodyMedium?.copyWith(color: accent) : null),
               subtitle: Text(
                 [
-                  if (rows.length > 1 || legs.length > 1) t.span(a: legs[i].fromLabel, b: legs[i].toLabel),
-                  if (picked != null) t.recordedAs(line: legs[i].lineLabel) else t.serviceNote,
+                  if (rows.length > 1 || legs.length > 1) t.span(a: legs[i].shownFrom, b: legs[i].shownTo),
+                  if (picked != null) t.recordedAs(line: legs[i].shownLine) else t.serviceNote,
                 ].join(' · '),
                 style: text.bodySmall?.copyWith(color: tokens.textMuted),
               ),
@@ -1016,7 +1017,7 @@ class _RouteCard extends ConsumerWidget {
           for (final leg in e.legs) book.lines[leg.lineId] ?? '',
     ];
     final lineNames = unknown || expanded.isEmpty || expanded.contains('')
-        ? distinct([for (final leg in legs) leg.lineLabel])
+        ? distinct([for (final leg in legs) leg.shownLine])
         : distinct(expanded);
     final serviceId = draft.serviceId;
     final serviceName = serviceId == null ? null : ref.watch(serviceNameProvider(serviceId.value)).value;
@@ -1051,8 +1052,8 @@ class _RouteCard extends ConsumerWidget {
     final ends = first == null || last == null || unknown
         ? null
         : ref.watch(draftEndNamesProvider(draftEndsKey(raw, first, last))).value;
-    final fromName = ends?.from ?? first?.fromLabel ?? '';
-    final toName = ends?.to ?? last?.toLabel ?? '';
+    final fromName = ends?.from ?? first?.shownFrom ?? '';
+    final toName = ends?.to ?? last?.shownTo ?? '';
     final fromAlighted = draft.fromAlighted && this.ends.from;
     final toAlighted = draft.toAlighted && this.ends.to;
     final fromSpoken = fromAlighted ? t.record.boarded(name: fromName) : t.record.passedAt(name: fromName);
@@ -1190,7 +1191,7 @@ class _RouteCard extends ConsumerWidget {
 String _legKey(RideLeg leg) => '${leg.routeId.value}|${leg.fromNode.value}|${leg.toNode.value}';
 
 /// `노선 · 출발 → 도착`.
-String _legTitle(RideLeg leg) => '${leg.lineLabel} · ${leg.fromLabel} → ${leg.toLabel}';
+String _legTitle(RideLeg leg) => '${leg.shownLine} · ${leg.shownFrom} → ${leg.shownTo}';
 
 /// 경로 질문의 답 하나.
 final class _Answer {

@@ -5,6 +5,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
 import 'record_session_controller.dart' show DraftBusy, DraftFailed, DraftOutcome, DraftReady, DraftUnridable, RideTicketData;
+import '../../../app/shown_name.dart';
 
 /// 운행 계통 입력의 상태. 한 줄 노선도에서 두 역을 고른다 (DESIGN §8).
 final class ServiceSessionState {
@@ -81,7 +82,7 @@ final class ServiceSessionState {
   final List<ServiceLegSummary> summary;
   final int? meters;
 
-  String nameOf(String node) => names[node] ?? node;
+  String nameOf(String node) => nameIn(names, node);
 
   bool get isLap => from != null && from?.node == to?.node;
 
@@ -174,7 +175,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     // 오늘은 04:00에 바뀐다(막차 기준, DESIGN §8.0)
     final today = ref.read(rideDefaultDateProvider);
     final current = _splitter.edition(service, _network.rideDate(DateSpan.parse(today))) != null;
-    final title = (await reader.serviceNames([serviceId]))[serviceId] ?? serviceId;
+    final title = nameOr((await reader.serviceNames([serviceId]))[serviceId], serviceId);
     if (!ref.mounted || run != _opens) return true;
     final day = current ? _network.rideDate(DateSpan.parse(today)) : null;
     final (names, aside) = await (_namesOn(service, day), _asideOn(service, day)).wait;
@@ -198,7 +199,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
     if (service == null) return false;
     final run = ++_opens;
     final reader = ref.read(packReaderProvider);
-    final title = (await reader.serviceNames([serviceId]))[serviceId] ?? serviceId;
+    final title = nameOr((await reader.serviceNames([serviceId]))[serviceId], serviceId);
     if (!ref.mounted || run != _opens) return true;
     final raw = seed.dateInput;
     final day = raw == null ? null : _network.rideDate(DateSpan.parse(raw));
@@ -596,7 +597,7 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
         to,
         date: _date,
         up: up,
-        lineName: (id) => state.lines[id] ?? id,
+        lineName: (id) => nameIn(state.lines, id),
         nodeName: state.nameOf,
       );
 
@@ -701,8 +702,8 @@ final class ServiceSessionController extends Notifier<ServiceSessionState> {
       change,
       ticket: RideTicketData(
         lineName: title,
-        fromName: ride.legs.first.fromLabel,
-        toName: ride.legs.last.toLabel,
+        fromName: ride.legs.first.shownFrom,
+        toName: ride.legs.last.shownTo,
         dateInput: demoted ? null : dateInput,
         meters: meters,
         kmEstimated: estimated,

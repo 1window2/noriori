@@ -9,6 +9,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/guarded_write.dart';
@@ -246,7 +247,7 @@ class StationSheet extends ConsumerWidget {
                 StationLineKind.closed => t.closed,
               };
               return ListTile(
-                title: Text(book.lines[line.lineId] ?? line.lineId, style: dim ? TextStyle(color: closed) : null),
+                title: Text(nameIn(book.lines, line.lineId), style: dim ? TextStyle(color: closed) : null),
                 subtitle: note == null ? null : Text(note, style: dim ? TextStyle(color: closed) : null),
                 trailing: const Icon(Icons.chevron_right),
                 onTap: () => _record(
@@ -304,7 +305,7 @@ class MarkerSheet extends ConsumerWidget {
     final facts = ref.watch(markerFactsProvider(marker)).value;
     final names = facts?.$1 ?? const <String, String>{};
     final year = marker.abolished?.substring(0, 4);
-    final line = ref.watch(nameBookProvider).lines[marker.lineId] ?? marker.lineId;
+    final line = nameIn(ref.watch(nameBookProvider).lines, marker.lineId);
     // 끝 역의 km가 추정값이면 구간 길이도 보이지 않는다 (DESIGN §4.5)
     final network = ref.watch(networkProvider);
     final estimated = network.kmEstimatedBetween(marker.lineId, marker.anchorNode, marker.toNode);
@@ -368,7 +369,7 @@ class LineSheet extends ConsumerWidget {
         children: [
           for (final lineId in lineIds)
             ListTile(
-              title: Text(book.lines[lineId] ?? lineId),
+              title: Text(nameIn(book.lines, lineId)),
               subtitle: scores?[lineId] == null
                   ? null
                   : Text(
@@ -376,13 +377,13 @@ class LineSheet extends ConsumerWidget {
                       '${kmLabel(scores[lineId]!.denMeters)} km · ${percentLabel(scores[lineId]!)}',
                     ),
               trailing: IconButton(
-                tooltip: context.t.mapSheet.lineInfo(line: book.lines[lineId] ?? lineId),
+                tooltip: context.t.mapSheet.lineInfo(line: nameIn(book.lines, lineId)),
                 icon: const Icon(Icons.info_outline),
                 onPressed: () => _showLine(context, lineId),
               ),
               onTap: () => _record(context, ref, lineId: lineId),
             ),
-          if (station case final station?) StationRidesTile(station: station, title: stationName ?? station),
+          if (station case final station?) StationRidesTile(station: station, title: nameOr(stationName, station)),
           if (hub case final hub?) HubVisitPanel(key: keep, hub: hub),
         ],
       ),
@@ -426,7 +427,7 @@ Future<void> showLinePicker(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (station != null) StationRidesTile(station: station, title: stationName ?? station, dense: true),
+                  if (station != null) StationRidesTile(station: station, title: nameOr(stationName, station), dense: true),
                   if (hub != null) HubVisitPanel(hub: hub),
                 ],
               ),
@@ -508,7 +509,7 @@ class LinePicker extends StatelessWidget {
                       ),
                     for (final line in lines)
                       _PickerRow(
-                        name: names[line.lineId] ?? line.lineId,
+                        name: nameIn(names, line.lineId),
                         note: switch (line.kind) {
                           TappedLineKind.current => null,
                           TappedLineKind.partlyClosed => t.partlyClosed,
@@ -589,7 +590,7 @@ class HubVisitPanel extends ConsumerWidget {
       final label = add == null ? null : await stationName(add.node);
       return commands.editVisitsNow(
         remove: [for (final id in edit.remove) VisitId(id)],
-        add: add == null ? null : (node: add.node, label: label ?? add.node, tone: add.tone),
+        add: add == null ? null : (node: add.node, label: nameOr(label, add.node), tone: add.tone),
         deviceId: deviceId,
       );
     });
@@ -849,7 +850,7 @@ class VisitListView extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final commands = ref.read(recordCommandsProvider);
     if (!await confirmDelete(context, title: context.t.confirmDelete.visit, lines: [
-      '${visit.label} · ${_visitDate(context, visit)}',
+      '${savedName(visit.label, visit.node)} · ${_visitDate(context, visit)}',
       context.t.deleted.keep(days: restoreDays),
     ])) {
       return;
@@ -906,10 +907,10 @@ class VisitListView extends ConsumerWidget {
               key: ValueKey(visit.visitId),
               contentPadding: const EdgeInsets.only(left: 16, right: 4),
               title: switch (visit.tone) {
-                null => Text(visit.label),
+                null => Text(savedName(visit.label, visit.node)),
                 final tone => Row(
                     children: [
-                      Flexible(child: Text(visit.label, overflow: TextOverflow.ellipsis)),
+                      Flexible(child: Text(savedName(visit.label, visit.node), overflow: TextOverflow.ellipsis)),
                       const SizedBox(width: 8),
                       _ToneTag(tone: tone),
                     ],
@@ -918,7 +919,7 @@ class VisitListView extends ConsumerWidget {
               onTap: () => _editDate(context, ref, visit),
               subtitle: Text(_visitDate(context, visit)),
               trailing: IconButton(
-                tooltip: context.t.record.visitDelete(name: visit.label),
+                tooltip: context.t.record.visitDelete(name: savedName(visit.label, visit.node)),
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
                 icon: Icon(Icons.delete_outline, color: context.tokens.textMuted),
                 onPressed: () => _delete(context, ref, visit),

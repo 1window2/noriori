@@ -7,6 +7,7 @@ import 'package:noriori_store/noriori_store.dart';
 
 import '../../../app/session_providers.dart';
 import 'record_session_types.dart';
+import '../../../app/shown_name.dart';
 
 export 'record_session_types.dart';
 
@@ -303,7 +304,7 @@ final class RecordSessionState {
     return at >= 0 && at + 1 < visible.length && _between(seq) && _between(visible[at + 1].seq);
   }
 
-  String nameOf(String node) => names[node] ?? node;
+  String nameOf(String node) => nameIn(names, node);
 
   /// 연결 줄의 상대 역 이름. 끝난 연결이면 그 연결이 끝난 날 전날, 상대 노선의 이름이다 (4회차 kyushu_2-007)
   String linkNameOf(SelectorLink link, String node) {
@@ -840,7 +841,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
     final aside = await asideRead;
     final movedNotes = await movedRead;
     final archiveNames = {...plainNames, ...linkLabels};
-    final archiveNow = {for (final MapEntry(key: id, value: node) in nowNodes.entries) id: nowNames[node] ?? node};
+    final archiveNow = {for (final MapEntry(key: id, value: node) in nowNodes.entries) id: nameOr(nowNames[node], node)};
     // 다른 언어판은 현지 이름과 다른 일본어 이름만 곁에 단다. 일본어판은 읽기다
     final archiveAside = japaneseUi
         ? aside
@@ -1215,9 +1216,9 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
               ? _resolver.record(leg.routeId, leg.from!, leg.to!, date: date).direction
               : null,
           // 이어받은 노선 구간은 그 노선 이름이다
-          lineLabel: book.lines[leg.lineId == lineId ? shown : leg.lineId] ?? leg.lineId,
-          fromLabel: names[leg.from] ?? leg.from!,
-          toLabel: names[leg.to] ?? leg.to!,
+          lineLabel: nameOr(book.lines[leg.lineId == lineId ? shown : leg.lineId], leg.lineId),
+          fromLabel: nameOr(names[leg.from], leg.from!),
+          toLabel: nameOr(names[leg.to], leg.to!),
         ),
     ];
   }
@@ -1301,7 +1302,7 @@ final class RecordSessionController extends Notifier<RecordSessionState> {
                 resolveAsOf: asOf,
                 resolveUnknown: resolveUnknown,
                 // 기록에는 그날의 노선 이름을 남긴다 (DESIGN §8). 이관 구간 안만 탔으면 이어받은 노선이다
-                lineLabel: ref.read(nameBookOnProvider(state.day)).lines[_labelLine(result, route)] ?? lineId,
+                lineLabel: nameOr(ref.read(nameBookOnProvider(state.day)).lines[_labelLine(result, route)], lineId),
                 fromLabel: state.nameOf(from.node),
                 toLabel: state.nameOf(to.node),
               ),

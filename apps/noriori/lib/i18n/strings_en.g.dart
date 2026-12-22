@@ -141,6 +141,7 @@ class _Translations$common$en implements Translations$common$ko {
 	// Translations
 	@override String get jr => 'JR';
 	@override String get nonJr => 'Non-JR';
+	@override String get unnamed => 'No name';
 }
 
 // Path: tabs
@@ -1743,6 +1744,7 @@ extension on TranslationsEn {
 			'app.loadFailed' => 'Couldn\'t load. Reopen the app',
 			'common.jr' => 'JR',
 			'common.nonJr' => 'Non-JR',
+			'common.unnamed' => 'No name',
 			'tabs.map' => 'Map',
 			'tabs.record' => 'Log',
 			'tabs.stats' => 'Stats',
@@ -2250,9 +2252,9 @@ extension on TranslationsEn {
 			'sources.n02.use' => 'Track geometry, station coordinate corrections',
 			'sources.n02.terms' => 'MLIT. CC BY 4.0 for editions from 2020; earlier editions under the 国土数値情報 terms of use. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
-			'sources.n05.use' => 'Track geometry of closed sections missing from N02 and OpenStreetMap',
 			_ => null,
 		} ?? switch (path) {
+			'sources.n05.use' => 'Track geometry of closed sections missing from N02 and OpenStreetMap',
 			'sources.n05.terms' => 'MLIT. 国土数値情報 terms of use (non-commercial). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => 'National Land Numerical Information: Administrative Zones (N03)',
 			'sources.n03.use' => 'Outline of Japan, prefecture borders, per-prefecture distance of sections crossing them, and the shape of some islands in the background',

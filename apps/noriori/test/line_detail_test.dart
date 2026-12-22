@@ -5,7 +5,6 @@ import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -35,6 +34,8 @@ import 'package:noriori/features/stats/controller/remaining_controller.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
+
+import 'shown_id.dart';
 
 // 실제 판으로 구간 끄기와 노선 상세를 돈다. 팩은 tools/sync_pack.sh로 넣는다.
 final _skip = File('assets/pack/manifest.json').existsSync() ? null : '팩이 없다';
@@ -2437,7 +2438,6 @@ void main() {
       tester.platformDispatcher.textScaleFactorTestValue = scale;
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      final idLike = RegExp(r'\b[nrlega]_[a-z0-9_]{3,}\b');
       final failures = <String>[];
       var screens = 0;
       final only = Platform.environment['FULL_RENDER_LINE'];
@@ -2448,12 +2448,7 @@ void main() {
         await _frames(tester, 12);
         Object? error = tester.takeException();
         String? leaked;
-        void look() {
-          for (final paragraph in tester.allRenderObjects.whereType<RenderParagraph>()) {
-            final match = idLike.firstMatch(paragraph.text.toPlainText());
-            if (match != null) leaked ??= match.group(0);
-          }
-        }
+        void look() => leaked ??= missingName(tester);
         look();
         final list = find.byType(Scrollable);
         for (var step = 0; error == null && list.evaluate().isNotEmpty && step < 150; step++) {
@@ -2466,7 +2461,7 @@ void main() {
         }
         screens++;
         if (error != null) failures.add('$lineId: ${'$error'.split('\n').first}');
-        if (leaked != null) failures.add('$lineId: 화면에 ID $leaked');
+        if (leaked != null) failures.add('$lineId: 화면에 ID나 이름 없음 $leaked');
         await tester.pumpWidget(const SizedBox());
         container.dispose();
       }

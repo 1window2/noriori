@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 
 /// 노선 상세의 세로 노선도. 탄 단위가 바뀌면 다시 그린다.
 /// 1950년 전에 끝난 역은 기록 화면의 「옛 역·노선도 표시」를 따른다 (DisplayRules.visible과 같은 조건, 10-2회차 D4)
@@ -141,7 +142,7 @@ final class SectionCommands {
         network,
         offUnits: units,
         carryover: _ref.read(carryoverProvider),
-        nameOf: (node) => names[node] ?? node,
+        nameOf: (node) => nameIn(names, node),
         newId: _id,
         now: now,
         kin: kin,
@@ -201,9 +202,9 @@ final class SectionCommands {
         network,
         section,
         id: RideId(_id()),
-        lineLabel: book.lines[lineId] ?? lineId,
-        fromLabel: names[section.from] ?? section.from,
-        toLabel: names[section.to] ?? section.to,
+        lineLabel: nameOr(book.lines[lineId], lineId),
+        fromLabel: nameOr(names[section.from], section.from),
+        toLabel: nameOr(names[section.to], section.to),
         datasetVersion: session.pack.edition,
         deviceId: deviceId,
         now: now,

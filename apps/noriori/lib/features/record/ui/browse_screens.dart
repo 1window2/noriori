@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
@@ -192,7 +193,7 @@ class OperatorListScreen extends ConsumerWidget {
                 in tree.category(category)?.operators ??
                     const <BrowseOperator>[])
               ProgressTile(
-                title: names[item.operatorId] ?? item.operatorId,
+                title: nameIn(names, item.operatorId),
                 score: item.score,
                 onTap: () => context.go(
                   '/record/browse/${era.name}/$category/${item.operatorId}',
@@ -279,7 +280,7 @@ class _LineListScreenState extends ConsumerState<LineListScreen> {
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(book.operators[widget.operatorId] ?? widget.operatorId),
+            Text(nameIn(book.operators, widget.operatorId)),
             if (score != null)
               Text(
                 t.lineSub(
@@ -324,7 +325,7 @@ class _LineListScreenState extends ConsumerState<LineListScreen> {
                     final row = shown[index];
                     return LineTile(
                       row: row,
-                      title: book.lines[row.line.lineId] ?? row.line.lineId,
+                      title: nameIn(book.lines, row.line.lineId),
                       onTap: () => _open(row.line.lineId),
                     );
                   },

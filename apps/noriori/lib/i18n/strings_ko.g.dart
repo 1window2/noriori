@@ -152,6 +152,9 @@ class Translations$common$ko {
 
 	/// ko: 'JR 외'
 	String get nonJr => 'JR 외';
+
+	/// ko: '이름 없음'
+	String get unnamed => '이름 없음';
 }
 
 // Path: tabs
@@ -3511,6 +3514,7 @@ extension on Translations {
 			'app.loadFailed' => '불러오기 실패 · 앱 다시 열기 필요',
 			'common.jr' => 'JR',
 			'common.nonJr' => 'JR 외',
+			'common.unnamed' => '이름 없음',
 			'tabs.map' => '지도',
 			'tabs.record' => '기록',
 			'tabs.stats' => '통계',
@@ -4018,9 +4022,9 @@ extension on Translations {
 			'sources.n02.use' => '선로 모양, 역 좌표 교정',
 			'sources.n02.terms' => '국토교통성. 2020년 이후 판 CC BY 4.0, 그 전 판은 国土数値情報 이용 조건. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
-			'sources.n05.use' => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양',
 			_ => null,
 		} ?? switch (path) {
+			'sources.n05.use' => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양',
 			'sources.n05.terms' => '국토교통성. 国土数値情報 이용 조건 (비상업). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => '국토수치정보 행정구역 (N03)',
 			'sources.n03.use' => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리, 배경 일부 섬의 모양',

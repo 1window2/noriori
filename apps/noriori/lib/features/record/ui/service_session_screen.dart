@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/shown_name.dart';
 import '../../../app/widgets/marquee_text.dart';
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
@@ -260,7 +261,7 @@ class _ServiceSessionScreenState extends ConsumerState<ServiceSessionScreen> wit
                       Text(
                         [
                           for (final row in summary)
-                            '${state.lines[row.lineId] ?? row.lineId} ${(row.km10 / 10).toStringAsFixed(1)}km',
+                            '${nameIn(state.lines, row.lineId)} ${(row.km10 / 10).toStringAsFixed(1)}km',
                         ].join(' · '),
                         style: text.bodySmall,
                       ),

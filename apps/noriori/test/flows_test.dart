@@ -33,6 +33,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'shown_id.dart';
+
 // 실제 판으로 화면 흐름을 돈다. 팩은 tools/sync_pack.sh로 넣는다.
 final _skip = File('assets/pack/manifest.json').existsSync() ? null : '팩이 없다';
 
@@ -140,16 +142,6 @@ Future<void> _frames(WidgetTester tester, [int count = 20]) async {
   for (var i = 0; i < count; i++) {
     await tester.pump(const Duration(milliseconds: 16));
   }
-}
-
-/// 화면 글자에 새어 나온 내부 ID(`n_…`, `r_…`, `l_…` 등). 이름 행이 없으면 ID가 그대로 나온다
-final _idLike = RegExp(r'\b[nrlega]_[a-z0-9_]{3,}\b');
-String? _leakedId(WidgetTester tester) {
-  for (final paragraph in tester.allRenderObjects.whereType<RenderParagraph>()) {
-    final match = _idLike.firstMatch(paragraph.text.toPlainText());
-    if (match != null) return match.group(0);
-  }
-  return null;
 }
 
 void _phone(WidgetTester tester) {
@@ -1756,7 +1748,7 @@ void main() {
           unawaited(router.push<void>('/record/session?back=1'));
           await _frames(tester, 12);
           Object? error = tester.takeException();
-          var leaked = _leakedId(tester);
+          var leaked = missingName(tester);
           final list = find.byType(ListView);
           for (var step = 0; error == null && list.evaluate().isNotEmpty && step < 200; step++) {
             final scrollable = tester.state<ScrollableState>(
@@ -1766,7 +1758,7 @@ void main() {
             await tester.drag(list.last, const Offset(0, -600), warnIfMissed: false);
             await _frames(tester, 4);
             error = tester.takeException();
-            leaked ??= _leakedId(tester);
+            leaked ??= missingName(tester);
             steps++;
           }
           screens++;
@@ -1776,7 +1768,7 @@ void main() {
             print('$routeId 행 $rows, 내림 $steps, 보이는 줄 ${find.byType(ListView).evaluate().length}');
           }
           if (error != null) failures.add('$routeId ${unknown ? '날짜 모름' : '오늘'}: ${'$error'.split('\n').first}');
-          if (leaked != null) failures.add('$routeId ${unknown ? '날짜 모름' : '오늘'}: 화면에 ID $leaked');
+          if (leaked != null) failures.add('$routeId ${unknown ? '날짜 모름' : '오늘'}: 화면에 ID나 이름 없음 $leaked');
           await tester.pumpWidget(const SizedBox());
           container.dispose();
         }
@@ -1828,7 +1820,7 @@ void main() {
             );
             await _frames(tester, 6);
             Object? error = tester.takeException();
-            var leaked = _leakedId(tester);
+            var leaked = missingName(tester);
             final list = find.byType(Scrollable);
             for (var step = 0; error == null && list.evaluate().isNotEmpty && step < 100; step++) {
               final scrollable = tester.state<ScrollableState>(list.first);
@@ -1836,7 +1828,7 @@ void main() {
               await tester.drag(list.first, const Offset(0, -600), warnIfMissed: false);
               await _frames(tester, 3);
               error = tester.takeException();
-              leaked ??= _leakedId(tester);
+              leaked ??= missingName(tester);
             }
             if (error != null && failures.isEmpty) {
               // 넘친 가로 줄의 글자를 찾아 적는다
@@ -1856,7 +1848,7 @@ void main() {
               }
             }
             if (error != null) failures.add('${era.name} ${category.category} ${operator.operatorId}: ${'$error'.split('\n').first}');
-            if (leaked != null) failures.add('${era.name} ${category.category} ${operator.operatorId}: 화면에 ID $leaked');
+            if (leaked != null) failures.add('${era.name} ${category.category} ${operator.operatorId}: 화면에 ID나 이름 없음 $leaked');
             await tester.pumpWidget(const SizedBox());
             container.dispose();
           }

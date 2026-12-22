@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/app_bar_title.dart';
@@ -205,7 +206,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     final marks = ref.watch(stationMarksProvider);
     final network = ref.watch(networkProvider);
     // 두 줄 제목의 둘째 줄이 「선」 한 글자만 남지 않게 묶는다(「나고야 시영 지하철 메이죠/선」, F4 2026-12-07). 잴 때도 같은 글이다
-    final title = noWidow(book.lines[widget.lineId] ?? widget.lineId);
+    final title = noWidow(nameIn(book.lines, widget.lineId));
     // 읽는 중·실패·없는 노선을 빈 화면으로 두지 않는다. 노선도는 탄 단위(unitHitsProvider)에서 나오므로 재시도는 그것을 다시 읽는다
     final LineDiagram diagram;
     switch (diagramValue) {
@@ -248,7 +249,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
           PopupMenuButton<void>(
             itemBuilder: (context) => [
               PopupMenuItem(
-                onTap: () => _clear(diagram, book.lines[widget.lineId] ?? widget.lineId),
+                onTap: () => _clear(diagram, nameIn(book.lines, widget.lineId)),
                 child: Text(t.clear),
               ),
             ],
@@ -309,7 +310,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
                   below: at == route.sections.length ? null : route.sections[at],
                   name: names[stop.node] ?? '',
                   mark: marks.of(network, stop.node),
-                  onNode: () => _toggleVisit(stop, names[stop.node] ?? stop.node),
+                  onNode: () => _toggleVisit(stop, nameIn(names, stop.node)),
                   onRoute: (id) => setState(() => _routeId = id),
                 );
               },
@@ -470,7 +471,7 @@ class _LineRidesLink extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final name = ref.watch(nameBookProvider).lines[lineId] ?? lineId;
+    final name = nameIn(ref.watch(nameBookProvider).lines, lineId);
     return ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 16),
       title: Text([
@@ -492,7 +493,7 @@ class _SuccessorLink extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final text = Theme.of(context).textTheme;
-    final name = ref.watch(nameBookProvider).lines[lineId] ?? lineId;
+    final name = nameIn(ref.watch(nameBookProvider).lines, lineId);
     return Wrap(
       spacing: 8,
       crossAxisAlignment: WrapCrossAlignment.center,

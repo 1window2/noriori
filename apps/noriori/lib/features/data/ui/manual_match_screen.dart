@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/shown_name.dart';
 import '../../../app/widgets/nav_tile.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/widgets/app_bar_title.dart';
@@ -85,7 +86,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
     final row = ready.original.rows[widget.index];
     final network = ref.watch(networkProvider);
     final routeNames = ref.watch(importRouteNamesProvider(_day(row.row)));
-    String routeName(String id) => routeNames[id] ?? id;
+    String routeName(String id) => nameIn(routeNames, id);
     final matcher = _matcher();
     final routeId = _routeId;
     final names = routeId == null ? const <String, String>{} : ref.watch(importStopNamesProvider((routeId, _day(row.row)))).value ?? const {};
@@ -98,8 +99,8 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
         step: _step,
         labels: [
           routeId == null ? t.stepLine : routeName(routeId),
-          _from == null ? t.stepFrom : (names[_from] ?? _from!),
-          _to == null ? t.stepTo : (names[_to] ?? _to!),
+          _from == null ? t.stepFrom : nameIn(names, _from),
+          _to == null ? t.stepTo : nameIn(names, _to),
         ],
         onTap: _back,
       ),
@@ -138,7 +139,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
           _Bar(
             summary: _from == null
                 ? t.manualNone
-                : '${names[_from] ?? _from} → ${_to == null ? '…' : names[_to] ?? _to}'
+                : '${nameIn(names, _from)} → ${_to == null ? '…' : nameIn(names, _to)}'
                     '${result is RowMatched ? ' · ${kmLabel(result.meters)} km' : ''}',
             blocked: result is RowMissed ? t.manualNoPath : null,
             onConfirm: result is RowMatched ? () => context.pop(result) : null,
@@ -244,7 +245,7 @@ class _ManualMatchScreenState extends ConsumerState<ManualMatchScreen> {
           final node = stop.node;
           final chosen = node == _from || node == _to;
           return ListTile(
-            title: Text(names[node] ?? node),
+            title: Text(nameIn(names, node)),
             subtitle: stop.kmCum == null ? null : Text('${stop.kmCum!.toStringAsFixed(1)} km'),
             trailing: chosen ? const Icon(Icons.check) : null,
             selected: chosen,

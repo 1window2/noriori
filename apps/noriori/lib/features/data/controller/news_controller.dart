@@ -3,6 +3,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 
 const _seenKey = 'news_seen';
 const _reportKey = 'news_report_seen';
@@ -33,7 +34,7 @@ Future<NewsData> _named(Ref ref, List<NewsItem> items, List<RideChange> changes,
     if (node == null || names.containsKey(node)) continue;
     final day = item.kind == NewsKind.stationClosed && DateTime.tryParse(item.date) != null ? dayBefore(item.date) : item.date;
     final got = await reader.nodeNames([node], lineId: item.lineId, date: day);
-    names[node] = got[node] ?? (await reader.nodeNames([node]))[node] ?? node;
+    names[node] = nameOr(got[node] ?? (await reader.nodeNames([node]))[node], node);
   }
   return NewsData(items: items, changes: changes, names: names, capped: capped);
 }

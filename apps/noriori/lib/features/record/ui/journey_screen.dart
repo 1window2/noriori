@@ -7,6 +7,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/confirm_delete.dart';
@@ -508,11 +509,11 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
           final reach = o.reachFrom < leg || o.reachTo > leg;
           return (
             id: o.serviceId,
-            name: serviceNames[o.serviceId] ?? o.serviceId,
+            name: nameIn(serviceNames, o.serviceId),
             code: row?.code,
             shape: row?.code == null ? null : row?.shape,
             color: row?.color ?? (over.isEmpty ? null : over.first.color),
-            span: t.span(a: names[o.first] ?? o.first, b: names[o.last] ?? o.last),
+            span: t.span(a: nameIn(names, o.first), b: nameIn(names, o.last)),
             passes: o.passes,
             also: reach && o.reachFrom < labels.length && o.reachTo < labels.length
                 ? t.span(a: labels[o.reachFrom].from, b: labels[o.reachTo].to)
@@ -546,7 +547,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     });
     if (service != null && result.also.isNotEmpty) {
       final ranges = [for (final r in result.also) t.span(a: labels[r.from].from, b: labels[r.to].to)].join(t.listSep);
-      messenger.showSnackBar(SnackBar(content: Text(t.serviceBundled(range: ranges, name: serviceNames[service] ?? service))));
+      messenger.showSnackBar(SnackBar(content: Text(t.serviceBundled(range: ranges, name: nameIn(serviceNames, service)))));
     }
   }
 
@@ -601,7 +602,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final labels = journey == null ? null : ref.watch(legLabelsProvider(journey)).value;
     // 운휴·우회 안내의 노선 이름은 입력한 날 이름이다
     final dayBook = ref.watch(nameBookOnProvider(date == null ? null : DateSpan.parse(date).hi));
-    String lineNames(List<String> lines) => lines.map((line) => dayBook.lines[line] ?? line).join(' · ');
+    String lineNames(List<String> lines) => lines.map((line) => nameIn(dayBook.lines, line)).join(' · ');
     // 경계마다의 판정과 스위치 값. 읽는 중인 경계가 있으면 저장하지 않는다
     final legs = journey?.legs ?? const <JourneyLeg>[];
     final states = [
@@ -884,7 +885,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                   if (marks != null && labels != null && i < labels.length)
                     JourneyLegBand(
                       mark: marks[i],
-                      name: '${shownLineName(service: serviceNames[marks[i].serviceId] ?? marks[i].serviceId, line: legalOf(i)).name}'
+                      name: '${shownLineName(service: serviceNames[marks[i].serviceId], line: legalOf(i)).name}'
                           '${choiceNoteText(context, notes[i])}',
                       legal: legalOf(i),
                       km: '${kmLabelOf(leg.meters, estimated: network.kmEstimatedBetween(leg.lineId, leg.from, leg.to, date: journey.dated ? journey.day : null))} km',
@@ -1435,7 +1436,7 @@ class _StationPickerState extends ConsumerState<_StationPicker> {
       final node = row.fromNode;
       if (node == null || !seen.add(groups[node] ?? node)) continue;
       final lines = stationLinesOn(network, node, day);
-      String name(StationLine line) => book.lines[line.lineId] ?? line.lineId;
+      String name(StationLine line) => nameIn(book.lines, line.lineId);
       final stops = [for (final line in lines) if (line.kind == StationLineKind.stops) name(line)];
       final suspended = [for (final line in lines) if (line.kind == StationLineKind.suspended) line];
       if (stops.isNotEmpty) {

@@ -1467,7 +1467,7 @@ void main() {
       Future<String?> nameOf(String node) async => {'n_shibuya': '시부야'}[node];
       expect(await featureStation(const MapFeature.platform(['n_shibuya', 'n_other']), nameOf), (station: 'n_shibuya', title: '시부야'));
       expect(await featureStation(const MapFeature.platform(['n_shibuya'], hub: true, name: '시부야역'), nameOf), (station: 'n_shibuya', title: '시부야역'));
-      expect(await featureStation(const MapFeature.platform(['n_x']), nameOf), (station: 'n_x', title: 'n_x'));
+      expect(await featureStation(const MapFeature.platform(['n_x']), nameOf), (station: 'n_x', title: '이름 없음'));
       expect(await featureStation(const MapFeature.edges([1, 2]), nameOf), isNull);
     });
   });

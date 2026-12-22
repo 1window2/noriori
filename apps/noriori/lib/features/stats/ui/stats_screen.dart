@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/active_tab.dart';
 import '../../../app/widgets/line_strip_bar.dart';
@@ -279,7 +280,7 @@ class _Body extends StatelessWidget {
           Text(t.nearly, style: text.titleSmall),
           const SizedBox(height: 8),
           for (final line in nearly)
-            _NearlyRow(name: book.lines[line.lineId] ?? line.lineId, line: line, strip: lineStrip(network, line)),
+            _NearlyRow(name: nameIn(book.lines, line.lineId), line: line, strip: lineStrip(network, line)),
         ],
         const SizedBox(height: 20),
         Row(
@@ -431,7 +432,7 @@ class _Section extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          names[row.id] ?? row.id,
+                          nameIn(names, row.id),
                           style: text.bodyMedium,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

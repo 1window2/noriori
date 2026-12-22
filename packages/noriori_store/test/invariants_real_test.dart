@@ -303,11 +303,11 @@ void main() {
           }
         }
       }
-      // 이름: 어느 날이든 그 역의 이름이 있다(ID가 그대로 나오지 않는다)
+      // 이름: 어느 날이든 그 역의 이름이 있다(이름이 없으면 답에 없다)
       final named = await reader.nodeNamesFor(asks);
       for (final (i, got) in named.indexed) {
-        for (final MapEntry(key: node, value: name) in got.entries) {
-          if (name == node || name.isEmpty) bad.add('$routeId ${dates[i] ?? '모름'} $node: 이름이 없다');
+        for (final node in asks[i].ids) {
+          if ((got[node] ?? '').isEmpty) bad.add('$routeId ${dates[i] ?? '모름'} $node: 이름이 없다');
         }
       }
     }

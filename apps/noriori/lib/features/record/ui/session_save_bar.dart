@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/pills.dart';
@@ -261,7 +262,7 @@ class _SessionSaveBarState extends ConsumerState<SessionSaveBar> with GuardedWri
                           NoWidowText(
                             [
                               for (final part in state.split)
-                                '${ref.watch(nameBookOnProvider(state.day)).lines[part.lineId] ?? part.lineId} ${kmLabel(part.meters)} km',
+                                '${nameIn(ref.watch(nameBookOnProvider(state.day)).lines, part.lineId)} ${kmLabel(part.meters)} km',
                             ].join(' · '),
                             style: text.bodySmall,
                           ),

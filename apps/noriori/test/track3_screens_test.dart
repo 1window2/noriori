@@ -111,6 +111,8 @@ List<Override> _importOverrides(ImportReady ready, {Network? network}) => [
       importControllerProvider.overrideWith(() => _Fixed(ready)),
       networkProvider.overrideWithValue(network ?? _network()),
       initialNameBooksProvider.overrideWithValue(const {AppLocale.ko: _book, AppLocale.ja: _book, AppLocale.en: _book}),
+      // 시험 망의 역은 ID와 같은 글자가 이름이다
+      importStopNamesProvider.overrideWith((ref, key) async => const {'a': 'a', 'b': 'b', 'c': 'c'}),
     ];
 
 /// 좁은 폭과 큰 글자. 넘치면 시험이 실패한다.

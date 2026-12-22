@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
@@ -42,7 +43,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
       _Group.lines => [
           for (final item in collectionItems(current.byLine, held: {for (final key in current.byLine.keys) if (held.contains(lineBadge(key))) key}))
             _Cell(
-              name: book.lines[item.key] ?? item.key,
+              name: nameIn(book.lines, item.key),
               score: item.score,
               complete: item.complete,
               onTap: () => context.push('/line/${item.key}'),
@@ -50,7 +51,7 @@ class _CollectionScreenState extends ConsumerState<CollectionScreen> {
         ],
       _Group.operators => [
           for (final item in collectionItems(current.byOperator, held: {for (final key in current.byOperator.keys) if (held.contains(operatorBadge(key))) key}))
-            _Cell(name: book.operators[item.key] ?? item.key, score: item.score, complete: item.complete),
+            _Cell(name: nameIn(book.operators, item.key), score: item.score, complete: item.complete),
         ],
       _Group.prefs => [
           for (final item in collectionItems(prefs, held: {for (final key in prefs.keys) if (held.contains(prefBadge(key))) key}))
@@ -150,10 +151,10 @@ class _ClosedList extends ConsumerWidget {
             for (final ride in rides)
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-                title: Text(book.lines[ride.lineId] ?? ride.lineId),
+                title: Text(nameIn(book.lines, ride.lineId)),
                 subtitle: Text(
                   [
-                    '${names[ride.from] ?? ride.from} – ${names[ride.to] ?? ride.to}',
+                    '${nameIn(names, ride.from)} – ${nameIn(names, ride.to)}',
                     // 해를 모르면 「?년 폐지」가 아니라 모른다고 적는다. 연대만 알면 `196?` 그대로다
                     if (ride.closeUnknown)
                       t.closedUnknown

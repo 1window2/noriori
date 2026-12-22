@@ -4,6 +4,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/nav_tile.dart';
@@ -12,8 +13,8 @@ import '../controller/news_controller.dart';
 
 String _describe(BuildContext context, WidgetRef ref, NewsItem item, NewsData data) {
   final t = context.t.news;
-  final line = ref.read(nameBookProvider).lines[item.lineId] ?? item.lineId;
-  final station = data.names[item.node] ?? item.node ?? '';
+  final line = nameIn(ref.read(nameBookProvider).lines, item.lineId);
+  final station = nameIn(data.names, item.node);
   final km = kmLabel(item.meters);
   // 다 탔던 노선이 연장되면 남은 거리가 새 구간과 같다
   final score = ref.read(scoreTableProvider(const BasisCurrent())).value?.byLine[item.lineId];

@@ -209,7 +209,7 @@ void main() {
             return LegAsk(id: line.id, shown: line.shown, routeId: leg.routeId, from: leg.from, to: leg.to, day: days[i]);
           }(),
       ]);
-      return [for (final label in labels) label.line];
+      return [for (final label in labels) label.line ?? ''];
     }
 
     test('赤羽線 1970 = 山手線(노선 전체 소속), 只見線 1960·1965 = 会津線(구간 한정 소속 합집합), 浅草線 1970 = 都営地下鉄1号線', () async {

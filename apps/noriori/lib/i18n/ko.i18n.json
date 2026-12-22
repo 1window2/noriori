@@ -5,7 +5,8 @@
   },
   "common": {
     "jr": "JR",
-    "nonJr": "JR 외"
+    "nonJr": "JR 외",
+    "unnamed": "이름 없음"
   },
   "tabs": {
     "map": "지도",

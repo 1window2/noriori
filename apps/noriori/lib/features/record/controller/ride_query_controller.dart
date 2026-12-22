@@ -4,6 +4,7 @@ import 'package:noriori_store/noriori_store.dart' show RideNodeIndex, RideSummar
 
 import '../../../app/session_providers.dart';
 import 'ride_filter.dart';
+import '../../../app/shown_name.dart';
 
 export 'ride_filter.dart';
 
@@ -202,11 +203,11 @@ final class JourneyExpandController extends Notifier<JourneyExpand> {
 
 /// `/rides` 화면의 제목. 주소에 제목이 없으면 노선·역의 지금 언어 이름이다.
 final rideScopeTitleProvider = FutureProvider.autoDispose.family<String, RideScope>((ref, scope) async {
-  if (scope.lineId case final lineId?) return ref.watch(nameBookProvider).lines[lineId] ?? lineId;
+  if (scope.lineId case final lineId?) return nameIn(ref.watch(nameBookProvider).lines, lineId);
   final station = scope.station;
   if (station == null) return '';
   final node = station.startsWith('sh_') ? station.substring(3) : station;
-  return (await ref.watch(packReaderProvider).nodeNames([node]))[node] ?? node;
+  return nameOr((await ref.watch(packReaderProvider).nodeNames([node]))[node], node);
 });
 
 /// 한 노선·한 역의 기록 목록 주소(`/rides?line=…`·`/rides?station=…`). [title]은 앱 바 제목이다.

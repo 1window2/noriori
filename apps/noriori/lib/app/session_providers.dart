@@ -9,6 +9,7 @@ import 'package:noriori_store/noriori_store.dart';
 import '../i18n/strings.g.dart';
 import 'new_uuid.dart';
 import 'settings_providers.dart';
+import 'shown_name.dart';
 
 export 'new_uuid.dart';
 export 'settings_providers.dart';
@@ -118,7 +119,9 @@ final recordQueriesProvider = Provider<RecordQueries>(
 /// 기록 목록. 표시 이름까지 붙인 값이다.
 final rideSummariesProvider = StreamProvider<List<RideSummary>>((ref) {
   final reader = ref.watch(packReaderProvider);
-  return ref.watch(recordQueriesProvider).watchRides().asyncMap(reader.currentNames);
+  return ref.watch(recordQueriesProvider).watchRides().asyncMap((rides) async => [
+        for (final ride in await reader.currentNames(rides)) shownRide(ride),
+      ]);
 });
 
 /// 통계가 쓰는 기록. 하루까지 아는 기록만 캘린더에 찍는다.

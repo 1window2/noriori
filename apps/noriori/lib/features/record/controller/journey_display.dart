@@ -6,6 +6,7 @@ import '../../../app/session_providers.dart';
 import 'journey_controller.dart';
 import 'journey_worker.dart' show ComboAnswer, computeCombo;
 import 'record_list_controller.dart' show nodeNamesOnProvider;
+import '../../../app/shown_name.dart';
 
 // 한 번에 기록의 후보 표시 자료 (1.1.0 후보 표시 「목록 + 보조 경로 그림」, docs/research/v1.1.0-candidate-display.md·
 // v1.1.0-candidate-list.md·v1.1.0-display-impl.md). 화면(시트·타일·경로 그림·상세)은 이 모델만 그린다.
@@ -135,12 +136,12 @@ List<DisplaySegment> displaySegments(
     }
     final mark = marks[i];
     final service = mark.serviceId;
-    final legal = i < labels.length ? labels[i].line : legs[i].lineId;
+    final legal = i < labels.length ? labels[i].line : '';
     out.add(DisplaySegment(
       first: i,
       last: k,
       name: shownLineName(
-        service: service == null ? null : serviceNames[service] ?? service,
+        service: serviceNames[service],
         line: naming?.of(legal, routeNames[legs[i].routeId]) ?? legal,
       ).name,
       mark: mark,
@@ -581,7 +582,7 @@ final class JourneyDisplay {
     );
   }
 
-  String nameOf(String node) => names[node] ?? node;
+  String nameOf(String node) => nameIn(names, node);
 
   /// 경로 [journey]가 몇 번 후보인가(없으면 −1).
   int indexOf(Journey journey) => choices.indexWhere((c) => c.journey.pathKey == journey.pathKey);
@@ -634,8 +635,8 @@ final class JourneyDisplay {
       final piece = FigureRun(
         key: agreed ? 's:$service' : 'l:${run.lineId}:${run.routeId}',
         name: shownLineName(
-          service: agreed ? serviceNames[service] ?? service : null,
-          line: naming.of(head?.line ?? lines[run.lineId] ?? run.lineId, routeNames[run.routeId]),
+          service: agreed ? serviceNames[service] : null,
+          line: naming.of(head?.line ?? nameIn(lines, run.lineId), routeNames[run.routeId]),
         ).name,
         color: agreed ? head!.mark.color : head?.mark.legalColor ?? routeMarks.line(run.lineId, day: query.span?.hi)?.color,
         code: agreed ? head!.mark.code : head?.mark.legalCode,
@@ -769,7 +770,7 @@ final journeyDisplayProvider = FutureProvider.autoDispose.family<JourneyDisplay?
     if (choices.length > 1) ..._ownStations(network, choices),
   };
   final names = wanted.isEmpty ? const <String, String>{} : await nodeNames(wanted, date: query.span?.hi);
-  final tree = draw({for (final node in nodes) node: figureNameLanes(names[node] ?? node)});
+  final tree = draw({for (final node in nodes) node: figureNameLanes(nameIn(names, node))});
   _tellApart(network, choices, names, book.routes);
   final first = answer.choices.first;
   return JourneyDisplay(

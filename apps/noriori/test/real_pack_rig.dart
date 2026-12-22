@@ -30,7 +30,7 @@ final class RealPack {
   final Directory dir;
   final AppSession session;
   final Network network;
-  final NameBook book;
+  NameBook book;
 
   /// 앱과 시험이 함께 보는 시계(UTC 밀리초).
   static int now = DateTime.utc(2026, 12, 21, 3).millisecondsSinceEpoch;
@@ -62,6 +62,19 @@ final class RealPack {
         todayProvider.overrideWithValue('2026-12-21'),
         nowProvider.overrideWithValue(() => now),
       ];
+
+  /// 이름 표에서 [where]에 맞는 행을 지운 판으로 바꾼다. 이름이 없는 항목의 화면을 시험한다.
+  Future<void> dropNames(String where) async {
+    final copy = File('${dir.path}/names-dropped.sqlite');
+    File(session.pack.databases.names).copySync(copy.path);
+    final db = session.db;
+    await db.customStatement("ATTACH DATABASE '${copy.path}' AS edit");
+    await db.customStatement('DELETE FROM edit.name WHERE $where');
+    await db.customStatement('DETACH DATABASE edit');
+    await db.customStatement('DETACH DATABASE names');
+    await db.customStatement("ATTACH DATABASE '${copy.path}' AS names");
+    book = await PackReader(db).nameBook();
+  }
 
   ProviderContainer container() => ProviderContainer(overrides: overrides);
 

@@ -74,9 +74,9 @@ final class SearchHit {
   final String floor;
   final List<String> languages;
 
-  /// 날짜 모름 화면의 이름. [lineId]를 주면 그 노선 한정 이름이 먼저다([PackReader.nodeNamesFor]와 같다). 이름 행이 없으면 ID다
-  String name({String? lineId}) =>
-      languages.map((lang) => pickName(names[lang] ?? const [], lineId: lineId, floor: floor)).nonNulls.firstOrNull ?? id;
+  /// 날짜 모름 화면의 이름. [lineId]를 주면 그 노선 한정 이름이 먼저다([PackReader.nodeNamesFor]와 같다). 이름 행이 없으면 null이다
+  String? name({String? lineId}) =>
+      languages.map((lang) => pickName(names[lang] ?? const [], lineId: lineId, floor: floor)).nonNulls.firstOrNull;
 }
 
 /// 판이 바뀌지 않는 세션 동안 메모리에 두는 이름. 역 이름은 필요할 때 읽는다.
@@ -210,7 +210,7 @@ final class PackReader {
     }
     Map<String, String> pick(String kind) => {
           for (final MapEntry(:key, :value) in (byKind[kind] ?? const {}).entries)
-            key: _first(value) ?? key,
+            key: ?_first(value),
         };
     final changed = await _db.customSelect(
       "SELECT DISTINCT entity_id FROM names.name WHERE entity_type = 'line' AND line_id IS NULL "
@@ -485,13 +485,13 @@ final class PackReader {
     return RouteMarks(lines: lines, services: services, seqs: seqs);
   }
 
-  /// 운행 계통의 화면 이름.
+  /// 운행 계통의 화면 이름. 이름이 없는 ID는 답에 없다(이 읽기의 이름표가 모두 그렇다): 이름 대신 ID를 주지 않는다.
   Future<Map<String, String>> serviceNames(Iterable<String> ids) async {
     final list = ids.toSet().toList();
     final grouped = await _nameRows('service', list);
     final floor = await _floor();
     return {
-      for (final id in list) id: _pick(grouped[id], languages, floor: floor) ?? id,
+      for (final id in list) id: ?_pick(grouped[id], languages, floor: floor),
     };
   }
 
@@ -511,20 +511,20 @@ final class PackReader {
     final floor = await _floor();
     return {
       for (final id in list)
-        id: langs
-                .map((lang) =>
-                    pickName(routed[id]?[lang] ?? const [], lineId: lineId, date: date, floor: floor) ??
-                    pickName(grouped[id]?[lang] ?? const [], lineId: lineId, date: date, floor: floor))
-                .nonNulls
-                .firstOrNull ??
-            id,
+        id: ?langs
+            .map((lang) =>
+                pickName(routed[id]?[lang] ?? const [], lineId: lineId, date: date, floor: floor) ??
+                pickName(grouped[id]?[lang] ?? const [], lineId: lineId, date: date, floor: floor))
+            .nonNulls
+            .firstOrNull,
     };
   }
 
   /// 구간들의 그날 이름표 (v1.1.0 그날 설계 §4.3). 노선은 그날 이름 책의 화면 노선([LegAsk.shown]) 이름이고,
   /// 역은 [nodeNames]의 규칙(계통 한정 > 노선 한정([LegAsk.id]) > 기간)으로 고른다. [day]가 null이면 지금 이름이다.
   /// 한 번에 기록 요약·경계 줄과 저장 이름표, 기록 수정의 이름표가 같은 이름을 쓴다.
-  Future<List<({String line, String from, String to})>> legLabels(List<LegAsk> asks, {String? day}) async {
+  /// 이름이 없으면 null이다.
+  Future<List<({String? line, String? from, String? to})>> legLabels(List<LegAsk> asks, {String? day}) async {
     final base = await _cachedBook();
     final books = <String?, NameBook>{};
     final nodes = await _nameRows('node', {for (final ask in asks) ...[ask.from, ask.to]}.toList());
@@ -536,19 +536,18 @@ final class PackReader {
       }.toList());
     }
     final floor = await _floor();
-    String node(LegAsk ask, String id) =>
+    String? node(LegAsk ask, String id) =>
         languages
             .map((lang) =>
                 pickName(routed[ask.routeId]?[id]?[lang] ?? const [], lineId: ask.id, date: ask.day ?? day, floor: floor) ??
                 pickName(nodes[id]?[lang] ?? const [], lineId: ask.id, date: ask.day ?? day, floor: floor))
             .nonNulls
-            .firstOrNull ??
-        id;
+            .firstOrNull;
     return [
       for (final ask in asks)
         () {
           final book = books[ask.day ?? day] ??= base.on(ask.day ?? day);
-          return (line: book.lines[ask.shown] ?? book.lines[ask.id] ?? ask.shown, from: node(ask, ask.from), to: node(ask, ask.to));
+          return (line: book.lines[ask.shown] ?? book.lines[ask.id], from: node(ask, ask.from), to: node(ask, ask.to));
         }(),
     ];
   }
@@ -567,11 +566,10 @@ final class PackReader {
       for (final ask in asks)
         {
           for (final id in ask.ids.toSet())
-            id: languages
-                    .map((lang) => pickName(grouped[id]?[lang] ?? const [], lineId: ask.lineId, date: ask.date, floor: floor))
-                    .nonNulls
-                    .firstOrNull ??
-                id,
+            id: ?languages
+                .map((lang) => pickName(grouped[id]?[lang] ?? const [], lineId: ask.lineId, date: ask.date, floor: floor))
+                .nonNulls
+                .firstOrNull,
         },
     ];
   }
@@ -624,9 +622,9 @@ final class PackReader {
     final japanese = <String, String>{};
     final readings = <String, String>{};
     for (final id in list) {
-      names[id] = languages.map((lang) => row(id, lang)?.text).nonNulls.firstOrNull ?? id;
+      if (languages.map((lang) => row(id, lang)?.text).nonNulls.firstOrNull case final name?) names[id] = name;
       final ja = row(id, 'ja');
-      japanese[id] = ja?.text ?? id;
+      if (ja != null) japanese[id] = ja.text;
       if (_reading(ja) case final reading?) readings[id] = reading;
     }
     return (names: names, japanese: japanese, readings: readings);
@@ -1250,7 +1248,7 @@ final class PackReader {
     return {
       for (final MapEntry(key: old, value: m) in moves.entries)
         if (oldJa[old] case final o?)
-          if (shown(m, const ['ja']) ?? m.node case final n when core(o) != core(n) && m.year != '?')
+          if (shown(m, const ['ja']) case final n? when core(o) != core(n) && m.year != '?')
             old: (name: shown(m, languages) ?? n, year: m.year),
     };
   }
@@ -1406,7 +1404,7 @@ final class PackReader {
     final list = ids.toSet().toList();
     final grouped = await _nameRows('archive', list);
     final floor = await _floor();
-    return {for (final id in list) id: _pick(grouped[id], languages ?? this.languages, floor: floor) ?? id};
+    return {for (final id in list) id: ?_pick(grouped[id], languages ?? this.languages, floor: floor)};
   }
 
   /// 열람 전용 항목이 없어진 해. 해를 하나로 말할 수 없으면 `?`다.

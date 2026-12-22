@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../platform/channel_file_pick.dart';
 import 'backup_controller.dart';
 import 'import_worker.dart';
@@ -132,7 +133,7 @@ final importRouteNamesProvider = Provider.autoDispose.family<Map<String, String>
   return {
     for (final MapEntry(key: id, value: route) in network.routes.entries)
       id: () {
-        final line = book.lines[route.lineId] ?? route.lineId;
+        final line = nameIn(book.lines, route.lineId);
         final own = book.routes[id];
         return own == null || own == line ? line : '$line $own';
       }(),
@@ -393,9 +394,9 @@ class ImportController extends Notifier<ImportStep> {
                   toNode: leg.toNode,
                   direction: leg.direction,
                   resolveAsOf: leg.resolveAsOf,
-                  lineLabel: lines[leg.lineId.value] ?? leg.lineId.value,
-                  fromLabel: names[leg.fromNode.value] ?? leg.fromNode.value,
-                  toLabel: names[leg.toNode.value] ?? leg.toNode.value,
+                  lineLabel: nameOr(lines[leg.lineId.value], leg.lineId.value),
+                  fromLabel: nameOr(names[leg.fromNode.value], leg.fromNode.value),
+                  toLabel: nameOr(names[leg.toNode.value], leg.toNode.value),
                 );
               }(),
           ];

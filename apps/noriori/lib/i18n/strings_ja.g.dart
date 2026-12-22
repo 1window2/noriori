@@ -141,6 +141,7 @@ class _Translations$common$ja implements Translations$common$ko {
 	// Translations
 	@override String get jr => 'JR';
 	@override String get nonJr => 'JR以外';
+	@override String get unnamed => '名称なし';
 }
 
 // Path: tabs
@@ -1694,6 +1695,7 @@ extension on TranslationsJa {
 			'app.loadFailed' => '読み込み失敗・アプリの再起動が必要',
 			'common.jr' => 'JR',
 			'common.nonJr' => 'JR以外',
+			'common.unnamed' => '名称なし',
 			'tabs.map' => '地図',
 			'tabs.record' => '記録',
 			'tabs.stats' => '統計',
@@ -2201,9 +2203,9 @@ extension on TranslationsJa {
 			'sources.n02.use' => '線路形状、駅座標の補正',
 			'sources.n02.terms' => '国土交通省。2020年以降の版はCC BY 4.0、それ以前の版は国土数値情報の利用条件。「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
-			'sources.n05.use' => 'N02とOpenStreetMapにない廃止区間の線路形状',
 			_ => null,
 		} ?? switch (path) {
+			'sources.n05.use' => 'N02とOpenStreetMapにない廃止区間の線路形状',
 			'sources.n05.terms' => '国土交通省。国土数値情報の利用条件（非商用）。「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => '国土数値情報 行政区域データ (N03)',
 			'sources.n03.use' => '日本の輪郭と都道府県境、県境をまたぐ区間の都道府県別キロ、背景の一部の島の形',

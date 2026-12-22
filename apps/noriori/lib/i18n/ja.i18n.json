@@ -5,7 +5,8 @@
   },
   "common": {
     "jr": "JR",
-    "nonJr": "JR以外"
+    "nonJr": "JR以外",
+    "unnamed": "名称なし"
   },
   "tabs": {
     "map": "地図",

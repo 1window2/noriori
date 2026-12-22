@@ -4,6 +4,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/log.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/shown_name.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/app_bar_title.dart';
 import '../../../app/widgets/notice_snack.dart';
@@ -47,12 +48,12 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
     return _network.rideDayOf(widget.ride.dateInput);
   }
 
-  /// 탑승일의 역 이름. 읽기 전에는 저장된 이름표와 노드 ID다.
+  /// 탑승일의 역 이름. 읽기 전에는 저장된 이름표나 빈 글이다.
   String _nameOf(Map<String, String> names, String node) {
     final legs = widget.ride.legs;
-    if (node == legs.first.fromNode.value) return names[node] ?? legs.first.fromLabel;
-    if (node == legs.last.toNode.value) return names[node] ?? legs.last.toLabel;
-    return names[node] ?? node;
+    if (node == legs.first.fromNode.value) return names[node] ?? legs.first.shownFrom;
+    if (node == legs.last.toNode.value) return names[node] ?? legs.last.shownTo;
+    return nameIn(names, node);
   }
 
   SplitPreview get _preview {
@@ -111,8 +112,8 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
         _network,
         cutAt: _cuts,
         alightAtCuts: _alight,
-        nameOf: (node) => names[node] ?? node,
-        lineNameOf: (line) => book.lines[line] ?? line,
+        nameOf: (node) => nameIn(names, node),
+        lineNameOf: (line) => nameIn(book.lines, line),
         newId: () => newUuid(now + ++next),
         now: now,
         kin: kin,

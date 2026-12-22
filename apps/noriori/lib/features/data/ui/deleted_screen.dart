@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/shown_name.dart';
 import '../../../app/widgets/nav_tile.dart';
 import '../../../app/date_text.dart';
 import '../../../app/widgets/app_bar_title.dart';
@@ -70,14 +71,14 @@ class DeletedScreen extends ConsumerWidget {
               final record = list[index - 1];
               final (title, parts) = switch (record) {
                 Ride(:final legs, :final dateInput) => (
-                    legs.isEmpty ? '' : legs.first.lineLabel,
+                    legs.isEmpty ? '' : legs.first.shownLine,
                     [
-                      if (legs.isNotEmpty) '${legs.first.fromLabel} → ${legs.last.toLabel}',
+                      if (legs.isNotEmpty) '${legs.first.shownFrom} → ${legs.last.shownTo}',
                       if (dateInput != null) dateText(context.t, dateInput),
                     ],
                   ),
-                Visit(:final nodeLabel, :final dateInput) => (
-                    nodeLabel,
+                Visit(:final nodeId, :final nodeLabel, :final dateInput) => (
+                    savedName(nodeLabel, nodeId.value),
                     [context.t.record.view.visits, if (dateInput != null) dateText(context.t, dateInput)],
                   ),
                 _ => ('', const <String>[]),
