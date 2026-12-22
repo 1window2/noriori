@@ -81,9 +81,17 @@ void main() {
   final b = _leg('l2', 'r2', 'j2', 'd');
   final maybeDay = DateSpan.parse('1955-05-01');
   final sureDay = DateSpan.parse('1962-05-01');
+  // l1은 a–j가 한 색이다
+  LineHues hues([int? service]) => LineHues(
+        lines: const [LineHue(lineId: 'l1', routeId: 'r1', from: 'a', to: 'j', color: 0x111111)],
+        services: [if (service != null) OwnHue('s', service)],
+        seqs: const {
+          'r1': {'a': [0], 'b': [1], 'k': [2], 'j': [3]},
+        },
+      );
   final marks = RouteMarks(
-    lines: const [RouteMark(owner: 'l1', color: 0x111111)],
-    services: const [RouteMark(owner: 's', color: 0x00ff00, code: 'S')],
+    services: const [RouteMark(owner: 's', code: 'S')],
+    hues: hues(0x00ff00),
   );
 
   Journey ride(DateSpan? day, [List<JourneyLeg>? legs]) => Journey(legs ?? [a, b], day: day, dated: day != null, edges: const []);
@@ -192,10 +200,10 @@ void main() {
     });
 
     test('제 기호나 색이 있으면 남긴다. 노선과 같은 색뿐이면 뺀다', () {
-      RouteMarks rows(RouteMark s) => RouteMarks(lines: const [RouteMark(owner: 'l1', color: 0x111111)], services: [s]);
-      expect(offered(ride(sureDay, [a]), marks: rows(const RouteMark(owner: 's', code: 'S'))), ['s']);
-      expect(offered(ride(sureDay, [a]), marks: rows(const RouteMark(owner: 's', color: 0x00ff00))), ['s']);
-      expect(offered(ride(sureDay, [a]), marks: rows(const RouteMark(owner: 's', color: 0x111111))), isEmpty);
+      RouteMarks rows({String? code, int? color}) => RouteMarks(services: [if (code != null) RouteMark(owner: 's', code: code)], hues: hues(color));
+      expect(offered(ride(sureDay, [a]), marks: rows(code: 'S')), ['s']);
+      expect(offered(ride(sureDay, [a]), marks: rows(color: 0x00ff00)), ['s']);
+      expect(offered(ride(sureDay, [a]), marks: rows(color: 0x111111)), isEmpty);
     });
   });
 
@@ -215,7 +223,7 @@ void main() {
       expect([for (final m in shown) m.options], everyElement(['s']));
       expect([for (final m in shown) m.pickable], everyElement(isTrue));
       final option = serviceOptions(network, journey, calls, leg: 0, alighted: const [true], marks: marks).single;
-      expect((option.serviceId, option.maybe, option.reachFrom, option.reachTo), ('s', true, 0, 1));
+      expect((option.serviceId, option.maybe, option.reachFrom, option.reachTo, option.color), ('s', true, 0, 1, 0x00ff00));
     });
 
     test('고르면 고른 계통으로 두 구간이 함께 보인다', () {

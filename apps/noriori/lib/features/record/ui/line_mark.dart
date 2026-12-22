@@ -419,6 +419,3 @@ class MoreMark extends StatelessWidget {
     );
   }
 }
-
-/// 노선 색, 없으면 [i]번째 중립 색.
-Color colorOfHexOr(BuildContext context, int? color, int i) => colorOfHex(color) ?? routeNeutral(context, i);

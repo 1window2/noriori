@@ -10,6 +10,7 @@ import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/journey_display.dart';
+import 'hue_fade.dart';
 import 'line_mark.dart';
 import 'walk_text.dart';
 
@@ -80,9 +81,11 @@ class RouteFigure extends StatelessWidget {
                 child: CustomPaint(
                   painter: _BarPainter(
                     bar: geo.bars[branch.id]!,
-                    colors: [
-                      for (final (i, run) in geo.stacks[branch.id]!.indexed) colorOfHex(run.color) ?? routeNeutral(context, i),
+                    hues: [
+                      for (final (i, run) in geo.stacks[branch.id]!.indexed)
+                        hueBands(branch.up || branch.loop ? run.hues.reversed : run.hues, routeNeutral(context, i)),
                     ],
+                    inset: geo.capsule / 2,
                     width: bold ? figureBar : figureBarDim,
                     gaps: [
                       for (final cross in geo.crossings)
@@ -326,10 +329,16 @@ final class FigureBarShape {
 }
 
 class _BarPainter extends CustomPainter {
-  _BarPainter({required this.bar, required this.colors, required this.width, required this.gaps, required this.tokens});
+  _BarPainter(
+      {required this.bar, required this.hues, required this.inset, required this.width, required this.gaps, required this.tokens});
 
   final FigureBarShape bar;
-  final List<Color> colors;
+
+  /// 묶음마다의 색 토막(위에서 아래).
+  final List<List<HueBand>> hues;
+
+  /// 막대의 두 끝에서 노드 캡슐이 덮는 길이. 짧은 토막이 그 뒤에 숨지 않게 색 자리를 그 안에서 나눈다.
+  final double inset;
   final double width;
 
   /// 위로 지나는 막대와 만나는 자리. 그 막대 둘레를 비운다.
@@ -338,18 +347,20 @@ class _BarPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    Paint stroke(Color color) => Paint()
+    Paint stroke(Paint paint) => paint
       ..style = PaintingStyle.stroke
-      ..strokeWidth = width
-      ..color = color;
+      ..strokeWidth = width;
+    final bounds = bar.path.getBounds();
     final whole = Offset.zero & size;
     if (gaps.isNotEmpty) canvas.saveLayer(whole.inflate(20), Paint());
-    if (bar.lead case final lead?) canvas.drawPath(lead, stroke(colors.last));
-    for (final (i, color) in colors.indexed) {
+    if (bar.lead case final lead?) canvas.drawPath(lead, stroke(Paint()..color = hues.last.last.color));
+    for (final (i, run) in hues.indexed) {
+      final top = i == 0 ? bounds.top + inset : bar.cuts[i - 1];
+      final bottom = i == hues.length - 1 ? bounds.bottom - (bar.lead == null ? inset : 0) : bar.cuts[i];
       canvas
         ..save()
-        ..clipRect(Rect.fromLTRB(-20, i == 0 ? -20 : bar.cuts[i - 1], size.width + 20, i == colors.length - 1 ? size.height + 20 : bar.cuts[i]))
-        ..drawPath(bar.path, stroke(color))
+        ..clipRect(Rect.fromLTRB(-20, i == 0 ? -20 : bar.cuts[i - 1], size.width + 20, i == hues.length - 1 ? size.height + 20 : bar.cuts[i]))
+        ..drawPath(bar.path, stroke(huePaint(run, Offset(0, top), Offset(0, bottom), fade: 2 * hueFade)))
         ..restore();
     }
     for (final gap in gaps) {
@@ -1150,7 +1161,10 @@ class _MiniRouteMapState extends State<MiniRouteMap> with SingleTickerProviderSt
           final travel = display.runsOf(b.id, current: current);
           final runs = b.up ? travel.reversed.toList() : travel;
           return (
-            pieces: [for (final (i, run) in runs.indexed) (meters: run.meters, color: colorOfHex(run.color) ?? routeNeutral(context, i))],
+            pieces: [
+              for (final (i, run) in runs.indexed)
+                (meters: run.meters, hues: hueBands(b.up ? run.hues.reversed : run.hues, routeNeutral(context, i))),
+            ],
           );
         }(),
     ];
@@ -1203,7 +1217,8 @@ class _MiniPainter extends CustomPainter {
   _MiniPainter({required this.tree, required this.pieces, required this.from, required this.to, required this.t, required this.tokens});
 
   final RouteTree tree;
-  final List<List<({int meters, Color color})>> pieces;
+  final List<List<({int meters, List<HueBand> hues})>> pieces;
+
   /// 앞 경로와 지금 경로의 갈래(고른 것이 없으면 null).
   final List<int>? from;
   final List<int>? to;
@@ -1294,14 +1309,28 @@ class _MiniPainter extends CustomPainter {
         cuts.add((metric.length * sum / total).clamp((cuts.lastOrNull ?? 0) + apart, metric.length - apart * (list.length - 1 - i)));
       }
       for (final (i, piece) in list.indexed) {
-        canvas.drawPath(
-          metric.extractPath(i == 0 ? 0 : cuts[i - 1], i == list.length - 1 ? metric.length : cuts[i]),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 2 + 2.5 * lit
-            ..strokeCap = StrokeCap.round
-            ..color = piece.color.withValues(alpha: lit),
-        );
+        final from = i == 0 ? 0.0 : cuts[i - 1];
+        final to = i == list.length - 1 ? metric.length : cuts[i];
+        void draw(double a, double b, Color color, StrokeCap cap) => canvas.drawPath(
+              metric.extractPath(a, b),
+              Paint()
+                ..style = PaintingStyle.stroke
+                ..strokeWidth = 2 + 2.5 * lit
+                ..strokeCap = cap
+                ..color = color.withValues(alpha: lit),
+            );
+        if (piece.hues.length == 1) {
+          draw(from, to, piece.hues.single.color, StrokeCap.round);
+          continue;
+        }
+        // 색이 바뀌는 묶음: 선이 굽으므로 길이를 따라 잘게 나눠 칠한다. 두 끝의 점·고리가 덮는 길이는 색 자리에서 뺀다
+        const covered = 5.0;
+        final stops = hueStops(piece.hues, math.max(1, to - from - 2 * covered));
+        for (var k = 0; k + 1 < stops.length; k++) {
+          final a = k == 0 ? from : from + covered + stops[k].at;
+          final b = k + 2 == stops.length ? to : from + covered + stops[k + 1].at;
+          if (b > a) draw(a, math.min(to, b + (k + 2 == stops.length ? 0 : 0.4)), stops[k].color, StrokeCap.butt);
+        }
       }
       for (final cut in cuts) {
         final at = metric.getTangentForOffset(cut)!.position;

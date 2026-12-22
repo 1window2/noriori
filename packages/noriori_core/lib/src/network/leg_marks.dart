@@ -5,6 +5,7 @@ import 'journey_boundary.dart';
 import 'journey_finder.dart';
 import 'leg_line.dart';
 import 'line_emblem.dart';
+import 'line_hues.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'route_marks.dart';
@@ -91,6 +92,24 @@ enum LegMarkSource {
   legal,
 }
 
+/// 구간 안에서 색이 같은 한 토막(타는 차례). 색만이다: 이름·기호·환승의 뜻이 없다.
+final class LegStretch {
+  const LegStretch({required this.from, required this.to, required this.edges, required this.meters, this.color});
+
+  final String from;
+  final String to;
+
+  /// 토막의 칸(타는 차례).
+  final List<String> edges;
+  final int meters;
+
+  /// `0xRRGGBB`. 없으면 중립 색이다.
+  final int? color;
+
+  @override
+  String toString() => 'LegStretch($from–$to $meters m #${color?.toRadixString(16)})';
+}
+
 /// 구간 하나의 화면 표시.
 final class LegMark {
   const LegMark({
@@ -102,11 +121,13 @@ final class LegMark {
     this.code,
     this.shape,
     this.emblem,
-    this.color,
     this.legalCode,
     this.legalShape,
     this.legalEmblem,
-    this.legalColor,
+    this.stretches = const [],
+    this.whole,
+    this.legalStretches = const [],
+    this.legalWhole,
     this.options = const [],
   });
 
@@ -130,20 +151,33 @@ final class LegMark {
   /// 기호 그림. 법적 노선 이름이 보이는 구간에는 그 노선 자신의 그림만, 계통의 그림은 그 계통 이름과만 함께 보인다.
   final LineEmblem? emblem;
 
-  /// 칩·띠 색(0xRRGGBB): 배지 행 색 > 보이는 계통 색 > 법적 노선 색. 없으면 null(중립 색).
-  final int? color;
+  /// 띠의 색 토막(타는 차례, 하나 이상). 보이는 계통에 제 색이 있으면 그 색 하나, 아니면 달리는 구간마다 노선 색이다
+  /// (docs/rules/line-colour.md). 이름·기호·환승과는 상관이 없다.
+  final List<LegStretch> stretches;
+
+  /// 노선 전체에 준 제 색. 띠의 색이 여럿일 때 칩에 쓴다. 계통의 제 색으로 보이는 구간에는 없다.
+  final int? whole;
+
+  /// 칩 색(`0xRRGGBB`, [chipHue]). 없으면 null(중립 색). 글자 배지의 바탕도 꼴이 정한 색이 없으면 이 색이다.
+  int? get color => chipHue(stretches.hues, whole);
 
   /// 법적 노선 이름으로 보일 때의 기호·꼴·색. 계통이 갈리는 갈래(경로 그림)가 쓴다.
   final String? legalCode;
   final String? legalShape;
   final LineEmblem? legalEmblem;
-  final int? legalColor;
+  final List<LegStretch> legalStretches;
+  final int? legalWhole;
 
   /// 이 구간에서 고를 수 있는 운행 계통(넓지 않고, 법적 노선과 이름이 같지 않은 계통). ID 차례다.
   final List<String> options;
 
   /// 상세의 구간 줄을 눌러 계통을 고를 수 있다. 자동 직통 줄은 고를 것이 없다.
   bool get pickable => options.isNotEmpty && source != LegMarkSource.auto;
+}
+
+extension LegStretchHues on List<LegStretch> {
+  /// 토막의 길이와 색만.
+  List<HueSpan> get hues => [for (final s in this) (meters: s.meters, color: s.color)];
 }
 
 /// 구간마다 화면 표시를 정한다 (v1.1.0-service-display.md §4). [calls]는 경계 판정(길이 = 구간 수 − 1), [alighted]는 경계마다 지금의
@@ -180,7 +214,7 @@ List<LegMark> legMarks(
       [
         for (final s in covers[i])
           if (sameNamed.exact[s] != legs[i].lineId &&
-              !_repeatsLine(journey, sameNamed, rows, s, i, _reachOf(network, journey, joins, cover, s, i, picks), at) &&
+              !_repeatsLine(network, journey, sameNamed, rows, s, i, _reachOf(network, journey, joins, cover, s, i, picks), at) &&
               (_boards(network, journey, cover, s, _reachOf(network, journey, joins, cover, s, i, picks), alightAt).isNotEmpty ||
                   _boards(network, journey, cover, s, (i, i), alightAt).isNotEmpty))
             s,
@@ -265,8 +299,8 @@ List<LegMark> legMarks(
                 network, resolver.record(leg.routeId, leg.from, leg.to, date: journey.dated ? on : null, direction: leg.direction),
                 leg.routeId, journey.dated ? on : null)
             .shown;
-        final lineRows = rows.lineOver(shownLine, routeId: leg.routeId, from: leg.from, to: leg.to, day: at);
-        final lineColor = lineRows.length == 1 ? lineRows.single.color : rows.line(shownLine, day: at)?.color;
+        final lineStretches = _stretchesOf(network, rows.hues, leg, legEdges[j], at);
+        final lineWhole = rows.hues.whole(shownLine, day: at);
         // 법적 노선 자신의 기호: 노선 행과, 이름이 같아 노선 자체로 보는 계통 행
         final own = rows.badgeOver(
             lineId: shownLine,
@@ -275,10 +309,10 @@ List<LegMark> legMarks(
             from: leg.from,
             to: leg.to,
             day: at);
-        final ownColor = own?.color ?? lineColor;
         final service = shown[j];
         if (service != null) {
           final badge = rows.badgeOver(serviceIds: [service], routeId: leg.routeId, from: leg.from, to: leg.to, day: at);
+          final hue = rows.hues.service(service, day: at);
           return LegMark(
             run: run[j],
             source: source[j],
@@ -288,13 +322,18 @@ List<LegMark> legMarks(
             code: badge?.code,
             shape: badge?.shape,
             emblem: badge?.emblem,
-            color: badge?.color ??
-                rows.serviceColorOver(service, routeId: leg.routeId, from: leg.from, to: leg.to, day: at) ??
-                lineColor,
+            stretches: hue == null
+                ? lineStretches
+                : [
+                    LegStretch(
+                        from: leg.from, to: leg.to, edges: [for (final s in lineStretches) ...s.edges], meters: leg.meters, color: hue),
+                  ],
+            whole: hue == null ? lineWhole : null,
             legalCode: own?.code,
             legalShape: own?.shape,
             legalEmblem: own?.emblem,
-            legalColor: ownColor,
+            legalStretches: lineStretches,
+            legalWhole: lineWhole,
             options: options[j],
           );
         }
@@ -306,15 +345,41 @@ List<LegMark> legMarks(
           code: own?.code,
           shape: own?.shape,
           emblem: own?.emblem,
-          color: ownColor,
+          stretches: lineStretches,
+          whole: lineWhole,
           legalCode: own?.code,
           legalShape: own?.shape,
           legalEmblem: own?.emblem,
-          legalColor: ownColor,
+          legalStretches: lineStretches,
+          legalWhole: lineWhole,
           options: options[j],
         );
       }(),
   ];
+}
+
+/// 구간의 노선 색 토막. 칸마다 색을 읽고 이웃한 같은 색을 잇는다. 칸을 모르면 색 없는 한 토막이다.
+List<LegStretch> _stretchesOf(Network network, LineHues hues, JourneyLeg leg, List<String> edges, String? day) {
+  if (edges.isEmpty) return [LegStretch(from: leg.from, to: leg.to, edges: const [], meters: leg.meters)];
+  // 저장 기록에서 펼친 칸은 계통 차례일 수 있다. 타는 차례로 맞춘다
+  final first = network.edges[edges.first]!;
+  final ordered = first.from == leg.from || first.to == leg.from ? edges : edges.reversed.toList();
+  final seqs = {for (final hop in network.hops(leg.routeId)) hop.edge: hop.seq};
+  final out = <LegStretch>[];
+  var at = leg.from;
+  for (final id in ordered) {
+    final edge = network.edges[id]!;
+    final next = edge.from == at ? edge.to : edge.from;
+    final color = switch (seqs[id]) { final seq? => hues.cell(leg.routeId, seq, day: day), null => null };
+    if (out.isNotEmpty && out.last.color == color) {
+      final prev = out.removeLast();
+      out.add(LegStretch(from: prev.from, to: next, edges: [...prev.edges, id], meters: prev.meters + edge.meters, color: color));
+    } else {
+      out.add(LegStretch(from: at, to: next, edges: [id], meters: edge.meters, color: color));
+    }
+    at = next;
+  }
+  return out;
 }
 
 /// 겹치는 구간에서 고를 수 있는 계통 하나 (v1.1.0-candidate-display.md §6.2).
@@ -328,6 +393,7 @@ final class ServiceOption {
     required this.reachTo,
     this.maybe = false,
     this.unsettled = false,
+    this.color,
   });
 
   final String serviceId;
@@ -349,6 +415,9 @@ final class ServiceOption {
   /// 화면이 「운행 시기 불확실」을 함께 적는다. [maybe]여도, 지금도 다니고 시작의 하한이 없는 판을 민영화 뒤이자 그 경로의 선로가 지금 꼴이 된 뒤에
   /// 탔으면 적지 않는다: 자료가 시작을 말하지 않을 뿐 다니지 않았다고 볼 까닭이 없다. 자동 이름·배지·색은 [maybe]만 본다.
   final bool unsettled;
+
+  /// 칩 색(`0xRRGGBB`): 계통의 제 색, 없으면 구간의 노선 색.
+  final int? color;
 }
 
 /// 국철이 나뉜 날. 이 앞의 운행 계통은 지금과 다르게 짜였을 수 있다.
@@ -365,7 +434,7 @@ bool _unsettled(_Cover cover, String service, List<NetPeriod> periods, DateSpan?
 
 /// 계통 [service]를 골라도 법적 노선과 달라지는 것이 없는가: 구간 괄호를 뗀 이름이 같고, 묶일 구간 [reach]가 모두 그 노선이고,
 /// 계통의 색·기호가 없거나 노선과 같다. 그런 계통은 고를 거리에서 뺀다.
-bool _repeatsLine(Journey journey, SameNames names, RouteMarks marks, String service, int leg, (int, int) reach, String? day) {
+bool _repeatsLine(Network network, Journey journey, SameNames names, RouteMarks marks, String service, int leg, (int, int) reach, String? day) {
   final line = names.bare[service];
   if (line == null) return false;
   final (lo, hi) = reach;
@@ -373,8 +442,10 @@ bool _repeatsLine(Journey journey, SameNames names, RouteMarks marks, String ser
   final mine = journey.legs[leg];
   final own = marks.serviceOver(service, routeId: mine.routeId, from: mine.from, to: mine.to, day: day);
   final legal = marks.lineOver(line, routeId: mine.routeId, from: mine.from, to: mine.to, day: day);
-  return own.every((row) =>
-      (row.code == null || legal.any((l) => l.code == row.code)) && (row.color == null || legal.any((l) => l.color == row.color)));
+  if (own.any((row) => row.code != null && !legal.any((l) => l.code == row.code))) return false;
+  final hue = marks.hues.service(service, day: day);
+  return hue == null ||
+      _stretchesOf(network, marks.hues, mine, _edgesOf(network, journey, leg), day).any((stretch) => stretch.color == hue);
 }
 
 /// 구간 [leg]에서 고를 수 있는 계통과 그 범위. 차례: 이웃 구간까지 이어짐(넓은 범위 먼저) → 서지 않는 역 적음 → 계통 ID.
@@ -395,12 +466,14 @@ List<ServiceOption> serviceOptions(
   final cover = _Cover.of(network, on);
   final edges = _edgesOf(network, journey, leg);
   final mine = journey.legs[leg];
+  final hues = (marks ?? RouteMarks.empty).hues;
+  final lineHue = chipHue(_stretchesOf(network, hues, mine, edges, on?.hi).hues, hues.whole(mine.lineId, day: on?.hi));
   bool alightAt(int b) => b < alighted.length ? alighted[b] : (b < calls.length && calls[b].defaultAlighted);
   final options = [
     for (final s in cover.covering(mine.routeId, edges, marks ?? RouteMarks.empty))
       if (sameNamed.exact[s] != mine.lineId)
         if (_fit(network, journey, cover, s, leg, _reach(network, journey, calls, cover, s, leg, picks, alighted, touched), alightAt)
-            case final reach? when !_repeatsLine(journey, sameNamed, marks ?? RouteMarks.empty, s, leg, reach, on?.hi))
+            case final reach? when !_repeatsLine(network, journey, sameNamed, marks ?? RouteMarks.empty, s, leg, reach, on?.hi))
         () {
           final (lo, hi) = reach;
           final stops = cover.stops(s, mine.routeId, edges);
@@ -415,6 +488,7 @@ List<ServiceOption> serviceOptions(
             reachTo: hi,
             maybe: maybe,
             unsettled: maybe && _unsettled(cover, s, periods, on),
+            color: hues.service(s, day: on?.hi) ?? lineHue,
           );
         }(),
   ];

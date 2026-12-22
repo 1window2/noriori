@@ -9,6 +9,7 @@ import '../../../app/theme/tokens.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/journey_display.dart';
+import 'hue_fade.dart';
 import 'line_mark.dart';
 import 'route_strip.dart';
 
@@ -95,7 +96,7 @@ class _ChainBuilder {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (i == 0) ...[LineMark(code: mark.code, shape: mark.shape, emblem: mark.emblem, color: mark.color, neutral: k), SizedBox(width: beside)],
+                if (i == 0) ...[LineMark(code: mark.code, shape: mark.shape, emblem: mark.emblem, color: segment.color, neutral: k), SizedBox(width: beside)],
                 Flexible(
                   child: Text.rich(TextSpan(children: [
                     TextSpan(text: body, style: style),
@@ -111,7 +112,7 @@ class _ChainBuilder {
 
   /// 색 눈금(압축 꼴에서 노선 이름 대신). 띠의 조각과 차례가 같다.
   ChainUnit _tick(int k, String tail) {
-    final color = colorOfHex(choice.segments[k].mark.color) ?? routeNeutral(context, k);
+    final color = colorOfHex(choice.segments[k].color) ?? routeNeutral(context, k);
     final h = scaler.scale(14);
     return ChainUnit(
       5 + 3 + _textWidth(tail, _sepStyle),
@@ -311,7 +312,7 @@ class _StopDotPainter extends CustomPainter {
   var neutral = 0;
   final pieces = [
     for (final (k, segment) in choice.segments.indexed)
-      StripPiece(segment.meters, colorOfHex(segment.mark.color) ?? routeNeutral(context, neutral++),
+      StripPiece(hueBands(segment.hues, routeNeutral(context, segment.hues.any((h) => h.color == null) ? neutral++ : neutral)),
           strong: !emphasis || choice.diff.contains(k)),
   ];
   final cuts = [

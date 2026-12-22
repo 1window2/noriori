@@ -484,7 +484,7 @@ final class PackReader {
     };
     Future<List<RouteMark>> read(String table, String owner, {String wide = '0', String badge = '0'}) async => [
           for (final row in await _db
-              .customSelect('SELECT $owner AS owner, route_id, from_node, to_node, $periodColumns, hex, code, shape, emblem, $wide AS wide, $badge AS badge '
+              .customSelect('SELECT $owner AS owner, route_id, from_node, to_node, $periodColumns, code, shape, emblem, $wide AS wide, $badge AS badge '
                   'FROM master.$table $byPeriodOrder')
               .get())
             RouteMark(
@@ -493,10 +493,6 @@ final class PackReader {
               fromNode: row.read('from_node'),
               toNode: row.read('to_node'),
               period: periodOfRow(row),
-              color: switch (row.read<String?>('hex')) {
-                final hex? => int.parse(hex, radix: 16),
-                null => null,
-              },
               code: row.read('code'),
               shape: row.read('shape'),
               emblem: emblems[row.read<String?>('emblem')],
@@ -506,17 +502,40 @@ final class PackReader {
         ];
     final lines = await read('line_color', 'line_id', badge: 'badge');
     final services = await read('service_color', 'service_id', wide: 'wide');
-    final routes = {for (final row in [...lines, ...services]) ?row.routeId};
+    int? color(QueryRow row) => switch (row.read<String?>('hex')) {
+          final hex? => int.parse(hex, radix: 16),
+          null => null,
+        };
+    final hues = [
+      for (final row in await _db
+          .customSelect('SELECT line_id, route_id, from_node, to_node, $periodColumns, hex FROM master.line_hue $byPeriodOrder')
+          .get())
+        LineHue(
+          lineId: row.read('line_id'),
+          routeId: row.read('route_id'),
+          from: row.read('from_node'),
+          to: row.read('to_node'),
+          period: periodOfRow(row),
+          color: color(row),
+        ),
+    ];
+    Future<List<OwnHue>> own(String table, String owner) async => [
+          for (final row in await _db.customSelect('SELECT $owner AS owner, $periodColumns, hex FROM master.$table $byPeriodOrder').get())
+            OwnHue(row.read('owner'), color(row)!, period: periodOfRow(row)),
+        ];
+    final serviceHues = await own('service_hue', 'service_id');
+    final wholeHues = await own('line_own_hue', 'line_id');
+    // 노선 색은 거의 모든 계통에 있다
     final seqs = <String, Map<String, List<int>>>{};
-    if (routes.isNotEmpty) {
-      for (final row in await _db.customSelect(
-        'SELECT route_id, seq, node_id FROM master.route_stop WHERE route_id IN (${sqlMarks(routes.length)}) ORDER BY route_id, seq',
-        variables: [for (final id in routes) Variable.withString(id)],
-      ).get()) {
-        ((seqs[row.read<String>('route_id')] ??= {})[row.read<String>('node_id')] ??= []).add(row.read<int>('seq'));
-      }
+    for (final row in await _db.customSelect('SELECT DISTINCT route_id, seq, node_id FROM master.route_stop ORDER BY route_id, seq').get()) {
+      ((seqs[row.read<String>('route_id')] ??= {})[row.read<String>('node_id')] ??= []).add(row.read<int>('seq'));
     }
-    return RouteMarks(lines: lines, services: services, seqs: seqs);
+    return RouteMarks(
+      lines: lines,
+      services: services,
+      seqs: seqs,
+      hues: LineHues(lines: hues, services: serviceHues, wholes: wholeHues, seqs: seqs),
+    );
   }
 
   /// 운행 계통의 화면 이름. 이름이 없는 ID는 답에 없다(이 읽기의 이름표가 모두 그렇다): 이름 대신 ID를 주지 않는다. 판에서 뺀 계통(京阪本線・鴨東線)의 옛 기록에 그대로 보이기 때문이다.

@@ -71,6 +71,24 @@ Network _net(
   ));
 }
 
+/// 시험 망의 노선 색: 노선마다 한 색([lines]) 뒤에 구간 줄 [parts], 계통의 제 색, 노선 전체의 제 색.
+LineHues _hues(Network network, {Map<String, int> lines = const {}, List<LineHue> parts = const [], Map<String, int> services = const {}, Map<String, int> wholes = const {}}) {
+  final seqs = <String, Map<String, List<int>>>{};
+  for (final stop in network.data.stops) {
+    ((seqs[stop.routeId] ??= {})[stop.node] ??= []).add(stop.seq);
+  }
+  return LineHues(
+    seqs: seqs,
+    lines: [
+      for (final route in network.data.routes)
+        if (lines[route.lineId] case final color?) LineHue(lineId: route.lineId, routeId: route.id, from: route.fromNode, to: route.toNode, color: color),
+      ...parts,
+    ],
+    services: [for (final MapEntry(:key, :value) in services.entries) OwnHue(key, value)],
+    wholes: [for (final MapEntry(:key, :value) in wholes.entries) OwnHue(key, value)],
+  );
+}
+
 NetService _service(String id, List<(String, String, String)> parts, {Set<String>? stops}) => NetService(
       id: id,
       closed: false,
@@ -682,12 +700,10 @@ void main() {
         ]);
     final marks = RouteMarks(services: const [
       RouteMark(owner: 'e', wide: true),
-      RouteMark(owner: 'c', code: 'JC', color: 0xF15A22),
-      RouteMark(owner: 'kt', code: 'JK', color: 0x00B2E5),
-      RouteMark(owner: 'ym', code: 'JY', color: 0x9ACD32),
-    ], lines: const [
-      RouteMark(owner: 'lt', color: 0x3CB371),
-    ]);
+      RouteMark(owner: 'c', code: 'JC'),
+      RouteMark(owner: 'kt', code: 'JK'),
+      RouteMark(owner: 'ym', code: 'JY'),
+    ], hues: _hues(tokyo(), lines: const {'lt': 0x3CB371}, services: const {'c': 0xF15A22, 'kt': 0x00B2E5, 'ym': 0x9ACD32}));
 
     test('직통 줄 전체를 넓지 않은 계통 하나만 덮으면 그 계통 이름·색·기호(토글과 무관)', () {
       final network = tokyo();
@@ -722,7 +738,7 @@ void main() {
         _service('akita', [('rts', 't', 'm'), ('rta', 'm', 'a')]),
       ], shinkansen: {'lts'});
       final journey = planJourney(network, 'f', 's', date: day, today: _today) as Journey;
-      final shown = legMarks(network, journey, const [], marks: RouteMarks(lines: const [RouteMark(owner: 'lts', color: 0x008000)]));
+      final shown = legMarks(network, journey, const [], marks: RouteMarks(hues: _hues(network, lines: const {'lts': 0x008000})));
       expect(shown.single.serviceId, isNull);
       expect(shown.single.source, LegMarkSource.legal);
       expect(shown.single.color, 0x008000);
@@ -747,7 +763,7 @@ void main() {
       expect(picked.pickable, isTrue, reason: '바꾸기');
       final stale = legMarks(network, journey, const [], picks: const ['ym'], marks: marks).single;
       expect(stale.source, LegMarkSource.legal);
-      expect([picked.legalCode, picked.legalColor], [null, 0x3CB371], reason: '법적 노선으로 보일 때의 것은 따로 든다');
+      expect([picked.legalCode, chipHue(picked.legalStretches.hues, picked.legalWhole)], [null, 0x3CB371], reason: '법적 노선으로 보일 때의 것은 따로 든다');
       // 덮는 계통이 하나뿐이라도 노선 이름에는 노선의 색 칩만이다
       final near = planJourney(network, 'u', 'k', date: day, today: _today) as Journey;
       final one = legMarks(network, near, const [], marks: marks).single;
@@ -799,56 +815,88 @@ void main() {
       const seqs = {
         'rt': {'o': [0], 'p': [1], 'q': [2], 'r': [3], 's': [4]},
       };
-      RouteMark part(String owner, String from, String to, {String? code = 'CA', int color = 0xF77321}) =>
-          RouteMark(owner: owner, routeId: 'rt', fromNode: from, toNode: to, color: color, code: code);
-      const whole = RouteMark(owner: 'lt', color: 0x0072BC);
+      RouteMark part(String owner, String from, String to, {String? code = 'CA'}) =>
+          RouteMark(owner: owner, routeId: 'rt', fromNode: from, toNode: to, code: code);
       LegMark show(String from, String to, {List<RouteMark> lines = const [], List<RouteMark> services = const [], String? pick}) => legMarks(
               network, planJourney(network, from, to, date: day, today: _today) as Journey, const [],
               picks: [pick], marks: RouteMarks(lines: lines, services: services, seqs: seqs))
           .single;
 
-      test('법적 노선: 전체를 덮으면 기호, 앞·뒤·가운데가 비면 색 칩만', () {
-        (String?, int?) of(String from, String to, List<RouteMark> lines) {
-          final mark = show(from, to, lines: [whole, ...lines]);
-          return (mark.code, mark.color);
-        }
+      test('법적 노선: 전체를 덮으면 기호, 앞·뒤·가운데가 비면 칩만', () {
+        String? of(String from, String to, List<RouteMark> lines) => show(from, to, lines: lines).code;
 
         final tail = [part('lt', 'p', 's')];
-        expect(of('p', 's', tail), ('CA', 0xF77321));
-        expect(of('q', 'r', tail), ('CA', 0xF77321));
-        expect(of('o', 's', tail), (null, 0x0072BC), reason: '앞이 빔');
-        expect(of('s', 'o', tail), (null, 0x0072BC), reason: '거꾸로 타도 같다');
-        expect(of('o', 's', [part('lt', 'o', 'r')]), (null, 0x0072BC), reason: '뒤가 빔');
+        expect(of('p', 's', tail), 'CA');
+        expect(of('q', 'r', tail), 'CA');
+        expect(of('o', 's', tail), isNull, reason: '앞이 빔');
+        expect(of('s', 'o', tail), isNull, reason: '거꾸로 타도 같다');
+        expect(of('o', 's', [part('lt', 'o', 'r')]), isNull, reason: '뒤가 빔');
         // 둘로 나뉜 행이 함께 덮으면 기호, 가운데 한 칸이 비면 없음
-        expect(of('o', 's', [part('lt', 'o', 'q'), part('lt', 'q', 's')]), ('CA', 0xF77321));
-        expect(of('o', 's', [part('lt', 'o', 'q'), part('lt', 'r', 's')]), (null, 0x0072BC), reason: '가운데가 빔');
-        // 같은 기호라도 색이 갈리면 노선 색
-        expect(of('o', 's', [part('lt', 'o', 'q'), part('lt', 'q', 's', color: 0x111111)]), ('CA', 0x0072BC));
-        // 노선 전체 행이 없고 구간 행뿐이어도 빈 칸이 있으면 기호가 없다
-        expect(show('o', 's', lines: tail).code, isNull);
+        expect(of('o', 's', [part('lt', 'o', 'q'), part('lt', 'q', 's')]), 'CA');
+        expect(of('o', 's', [part('lt', 'o', 'q'), part('lt', 'r', 's')]), isNull, reason: '가운데가 빔');
       });
 
       test('이름이 같아 노선 자체로 보는 계통의 기호는 그 노선의 것이다', () {
         LegMark of(Map<String, String> exact) => legMarks(
                 network, planJourney(network, 'o', 's', date: day, today: _today) as Journey, const [],
-                marks: RouteMarks(lines: const [whole], services: [part('v', 'o', 's')], seqs: seqs), sameNamed: SameNames(exact: exact))
+                marks: RouteMarks(services: [part('v', 'o', 's')], seqs: seqs), sameNamed: SameNames(exact: exact))
             .single;
         final same = of(const {'v': 'lt'});
-        expect([same.code, same.legalCode, same.legalColor], ['CA', 'CA', 0xF77321]);
+        expect([same.code, same.legalCode], ['CA', 'CA']);
         final other = of(const {});
-        expect([other.serviceId, other.code, other.color, other.legalCode], [null, null, 0x0072BC, null]);
+        expect([other.serviceId, other.code, other.legalCode], [null, null, null]);
       });
 
-      test('고른 계통: 일부만 덮는 기호·색은 구간의 것이 아니다', () {
-        const v = RouteMark(owner: 'v', color: 0x3CB371);
-        LegMark picked(List<RouteMark> services) => show('o', 's', lines: [whole], services: services, pick: 'v');
-        final full = picked([v, part('v', 'o', 's')]);
-        expect([full.source, full.code, full.color], [LegMarkSource.picked, 'CA', 0xF77321]);
-        final half = picked([v, part('v', 'q', 's')]);
-        expect([half.source, half.code, half.color], [LegMarkSource.picked, null, 0x3CB371]);
-        // 계통 전체 행이 없으면 법적 노선 색
-        final bare = picked([part('v', 'q', 's')]);
-        expect([bare.code, bare.color], [null, 0x0072BC]);
+      test('고른 계통: 일부만 덮는 기호는 구간의 것이 아니다', () {
+        LegMark picked(List<RouteMark> services) => show('o', 's', services: services, pick: 'v');
+        final full = picked([part('v', 'o', 's')]);
+        expect([full.source, full.code], [LegMarkSource.picked, 'CA']);
+        final half = picked([part('v', 'q', 's')]);
+        expect([half.source, half.code], [LegMarkSource.picked, null]);
+      });
+    });
+
+    group('구간 안에서 바뀌는 색', () {
+      // 紀勢本線 꼴: o–p(회사 색), p–r(구간의 색), r–s(색 없음)
+      final network = _net([
+        _r('rt', 'lt', ['o', 'p', 'q', 'r', 's'], [1000, 2000, 3000, 4000]),
+      ], services: [
+        _service('v', [('rt', 'o', 's')]),
+      ]);
+      const parts = [
+        LineHue(lineId: 'lt', routeId: 'rt', from: 'o', to: 'p', color: 0xF77321),
+        LineHue(lineId: 'lt', routeId: 'rt', from: 'p', to: 'r', color: 0x1AB3C3),
+        LineHue(lineId: 'lt', routeId: 'rt', from: 'r', to: 's'),
+      ];
+      LegMark show(String from, String to, {Map<String, int> services = const {}, Map<String, int> wholes = const {}, String? pick}) => legMarks(
+              network, planJourney(network, from, to, date: day, today: _today) as Journey, const [],
+              picks: [pick], marks: RouteMarks(hues: _hues(network, parts: parts, services: services, wholes: wholes)))
+          .single;
+
+      test('타는 차례의 토막과 길이. 거꾸로 타면 거꾸로다', () {
+        expect(show('o', 's').stretches.hues, [(meters: 1000, color: 0xF77321), (meters: 5000, color: 0x1AB3C3), (meters: 4000, color: null)]);
+        expect(show('s', 'o').stretches.hues, [(meters: 4000, color: null), (meters: 5000, color: 0x1AB3C3), (meters: 1000, color: 0xF77321)]);
+        expect([for (final s in show('o', 's').stretches) '${s.from} ${s.to} ${s.edges.join(' ')}'], ['o p rt_0', 'p r rt_1 rt_2', 'r s rt_3']);
+        expect(show('q', 'r').stretches.hues, [(meters: 3000, color: 0x1AB3C3)]);
+      });
+
+      test('칩: 색이 하나면 그 색, 여럿이면 노선 전체의 제 색, 없으면 타는 역 쪽 첫 토막의 색', () {
+        expect(show('q', 'r', wholes: const {'lt': 0x111111}).color, 0x1AB3C3);
+        expect(show('o', 'r', wholes: const {'lt': 0x111111}).color, 0x111111);
+        expect(show('o', 'r').color, 0xF77321);
+        expect(show('r', 'o').color, 0x1AB3C3);
+        expect(show('s', 'o').color, isNull, reason: '첫 토막이 회색');
+      });
+
+      test('고른 계통에 제 색이 있으면 띠가 그 한 색이고, 없으면 달리는 구간의 노선 색이다', () {
+        final own = show('o', 's', services: const {'v': 0x3CB371}, wholes: const {'lt': 0x111111}, pick: 'v');
+        expect([own.stretches.hues, own.color], [
+          [(meters: 10000, color: 0x3CB371)],
+          0x3CB371,
+        ]);
+        expect(own.legalStretches.hues, show('o', 's').stretches.hues);
+        final plain = show('o', 's', pick: 'v');
+        expect([plain.serviceId, plain.stretches.hues], ['v', show('o', 's').stretches.hues]);
       });
     });
 

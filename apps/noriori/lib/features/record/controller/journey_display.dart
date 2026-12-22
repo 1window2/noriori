@@ -93,6 +93,7 @@ final class DisplaySegment {
     required this.name,
     required this.mark,
     required this.meters,
+    required this.hues,
     required this.key,
   });
 
@@ -102,9 +103,15 @@ final class DisplaySegment {
   /// 계통 이름 또는 법적 노선 이름([LineNaming]).
   final String name;
 
-  /// 첫 구간의 표시(색·기호·계통).
+  /// 첫 구간의 표시(기호·계통).
   final LegMark mark;
   final int meters;
+
+  /// 띠의 색 토막(타는 차례, 하나 이상). 이름·기호는 [mark] 그대로이고 색만 갈린다.
+  final List<HueSpan> hues;
+
+  /// 이름 앞 칩의 색([chipHue]).
+  int? get color => chipHue(hues, mark.whole);
 
   /// 1번 대비 열쇠 「역 묶음|계통 또는 노선|역 묶음|칸 열」. 이름과 두 끝이 같아도 다른 선로로 가면 다른 구간이다.
   final String key;
@@ -152,6 +159,7 @@ List<DisplaySegment> displaySegments(
       ).name,
       mark: mark,
       meters: [for (var j = i; j <= k; j++) legs[j].meters].fold(0, (sum, m) => sum + m),
+      hues: joinHues([for (var j = i; j <= k; j++) ...marks[j].stretches.hues]),
       key: '${group(legs[i].from)}|${service ?? legs[i].lineId}|${group(legs[k].to)}|'
           '${[for (var j = i; j <= k && j < journey.edges.length; j++) ...journey.edges[j]].join(',')}',
     ));
@@ -687,13 +695,16 @@ final class JourneyDisplay {
       final head = seen.firstOrNull;
       final service = head?.mark.serviceId;
       final agreed = service != null && seen.every((m) => m.mark.serviceId == service);
+      final hues = _hueOf(agreed ? head!.mark.stretches : head?.mark.legalStretches ?? const [], run);
+      final whole = agreed ? head!.mark.whole : head?.mark.legalWhole;
       final piece = FigureRun(
         key: agreed ? 's:$service' : 'l:${run.lineId}:${run.routeId}',
         name: shownLineName(
           service: agreed ? serviceNames[service] : null,
           line: naming.of(head?.line ?? nameIn(lines, run.lineId), routeNames[run.routeId]),
         ).name,
-        color: agreed ? head!.mark.color : head?.mark.legalColor ?? routeMarks.line(run.lineId, day: query.span?.hi)?.color,
+        hues: hues,
+        whole: whole,
         code: agreed ? head!.mark.code : head?.mark.legalCode,
         shape: agreed ? head!.mark.shape : head?.mark.legalShape,
         emblem: agreed ? head!.mark.emblem : head?.mark.legalEmblem,
@@ -709,6 +720,23 @@ final class JourneyDisplay {
       }
     }
     return out;
+  }
+
+  /// 구간의 색 토막 [stretches]에서 갈래의 묶음 [run]이 지나는 부분.
+  List<HueSpan> _hueOf(List<LegStretch> stretches, RouteRun run) {
+    final out = <HueSpan>[];
+    var inside = false;
+    for (final stretch in stretches) {
+      var at = stretch.from;
+      for (final id in stretch.edges) {
+        final edge = network.edges[id]!;
+        if (at == run.from) inside = true;
+        if (inside) out.add((meters: edge.meters, color: stretch.color));
+        at = edge.from == at ? edge.to : edge.from;
+        if (inside && at == run.to) return joinHues(out);
+      }
+    }
+    return [(meters: run.meters, color: chipHue(stretches.hues, null))];
   }
 
   int? _legOf(ChoiceView choice, RouteRun run) {
@@ -734,7 +762,8 @@ final class FigureRun {
     required this.from,
     required this.to,
     required this.meters,
-    this.color,
+    required this.hues,
+    this.whole,
     this.code,
     this.shape,
     this.emblem,
@@ -745,13 +774,22 @@ final class FigureRun {
   final String from;
   final String to;
   final int meters;
-  final int? color;
+
+  /// 막대의 색 토막(타는 차례, 하나 이상).
+  final List<HueSpan> hues;
+
+  /// 노선 전체에 준 제 색([LegMark.whole]).
+  final int? whole;
+
+  /// 이름 앞 칩의 색([chipHue]).
+  int? get color => chipHue(hues, whole);
   final String? code;
   final String? shape;
   final LineEmblem? emblem;
 
   FigureRun joined(FigureRun next) =>
-      FigureRun(key: key, name: name, from: from, to: next.to, meters: meters + next.meters, color: color, code: code, shape: shape, emblem: emblem);
+      FigureRun(
+          key: key, name: name, from: from, to: next.to, meters: meters + next.meters, hues: joinHues([...hues, ...next.hues]), whole: whole, code: code, shape: shape, emblem: emblem);
 }
 
 /// 경로 그림에서 이어 더한 조합 경로(경계 판정 포함).

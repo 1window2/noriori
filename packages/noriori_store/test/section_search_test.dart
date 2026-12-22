@@ -173,13 +173,13 @@ void main() {
       expect(alive.intersection(gone.toSet()), isEmpty);
     }, skip: skip);
 
-    test('구간 기호: 予讃線 向井原–伊予大洲(伊予長浜 경유)은 S, 松山–宇和島의 나머지는 U, 둘에 걸친 구간은 기호 없이 구간 색만 더해진다', () async {
+    test('구간 기호: 予讃線 向井原–伊予大洲(伊予長浜 경유)은 S, 松山–宇和島의 나머지는 U, 둘에 걸친 구간은 기호가 없다', () async {
       final marks = await reader.routeMarks();
       const day = '2026-12-01';
-      Set<(String?, int?)> badges(String node) => {for (final row in marks.badgesAt('l_yosan_line', [node], day: day)) (row.code, row.color)};
+      Set<String?> badges(String node) => {for (final row in marks.badgesAt('l_yosan_line', [node], day: day)) row.code};
       // 갈라지고 만나는 두 역은 번호가 둘(向井原 U·S)이라 기호도 둘이다
-      const u = ('U', 0xF9A70D);
-      const s = ('S', 0x9BA7DC);
+      const u = 'U';
+      const s = 'S';
       expect({for (final node in ['n_matsuyama', 'n_mukaibara', 'n_shimonada', 'n_iyo_ozu', 'n_uwajima']) node: badges(node)}, {
         'n_matsuyama': {u},
         'n_mukaibara': {u, s},
@@ -187,16 +187,16 @@ void main() {
         'n_iyo_ozu': {u, s},
         'n_uwajima': {u},
       });
-      List<(String?, int?)> over(String from, String to, [String? on = day]) => [
-            for (final row in marks.lineOver('l_yosan_line', routeId: 'r_yosan_line', from: from, to: to, day: on)) (row.code, row.color),
+      List<String?> over(String from, String to, [String? on = day]) => [
+            for (final row in marks.lineOver('l_yosan_line', routeId: 'r_yosan_line', from: from, to: to, day: on)) row.code,
           ];
-      expect(over('n_mukaibara', 'n_shimonada'), [('S', 0x9BA7DC)]);
-      expect(over('n_matsuyama', 'n_yawatahama'), [(null, 0xF9A70D), (null, 0x9BA7DC), (null, 0xF9A70D)]);
-      expect(over('n_mukaibara', 'n_shimonada', '2006-02-28'), [(null, 0xFBAF18)]);
-      // 기호가 노선 전체에 있는 近江鉄道는 안내 구간의 색에 그 기호를 그대로 단다
+      expect(over('n_mukaibara', 'n_shimonada'), ['S']);
+      expect(over('n_matsuyama', 'n_yawatahama'), [null, null, null]);
+      expect(over('n_mukaibara', 'n_shimonada', '2006-02-28').nonNulls, isEmpty);
+      // 기호가 노선 전체에 있는 近江鉄道는 안내 구간에도 그 기호를 그대로 단다
       expect([
-        for (final row in marks.lineOver('l_ohmi_main_line', routeId: 'r_ohmi_main_line', from: 'n_maibara_ohmi', to: 'n_yokaichi', day: day)) (row.code, row.color),
-      ], [('OR', 0xFF0000), ('OR', 0x0070C0)]);
+        for (final row in marks.lineOver('l_ohmi_main_line', routeId: 'r_ohmi_main_line', from: 'n_maibara_ohmi', to: 'n_yokaichi', day: day)) row.code,
+      ], ['OR', 'OR']);
     }, skip: skip);
   });
 }

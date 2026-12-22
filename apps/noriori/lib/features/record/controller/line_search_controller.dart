@@ -308,21 +308,26 @@ final stationBadgesProvider =
   final String? day = key.dim ? stationLineLastDay(network, key.node, key.lineId) : ref.watch(todayProvider);
   if (day == null) return const [];
   final services = stationServices(network, key.node, key.lineId, day: DateSpan.parse(day), marks: marks, sameNamed: sameNamed);
-  StationBadge badge(String id, RouteMark row) =>
-      (id: id, code: row.code, shape: row.code == null ? null : row.shape, emblem: row.code == null ? null : row.emblem, color: row.color);
+  final nodes = network.stationNodes(key.node);
+  final lineHue = stationHue(network, marks.hues, key.lineId, nodes, day: day);
+  StationBadge badge(String id, RouteMark? row, int? color) =>
+      (id: id, code: row?.code, shape: row?.code == null ? null : row?.shape, emblem: row?.code == null ? null : row?.emblem, color: color);
   final badges = [
     for (final id in services)
-      if (marks.service(id, day: day) case final row?) badge(id, row),
+      if ((row: marks.service(id, day: day), hue: marks.hues.service(id, day: day)) case (:final row, :final hue)
+          when row?.code != null || hue != null)
+        badge(id, row, hue ?? lineHue),
   ];
   Object mark(StationBadge b) => b.emblem?.id ?? (b.code == null ? b.id : (b.code, b.shape, b.color));
   // 안내 구간 기호도 그 역의 기호다. 노선 자체의 기호가 필요한지 보기 전에 넣는다
-  for (final row in marks.badgesAt(key.lineId, network.stationNodes(key.node), day: day)) {
-    badges.add(badge('${row.owner}:${row.fromNode}', row));
+  for (final row in marks.badgesAt(key.lineId, nodes, day: day)) {
+    badges.add(badge('${row.owner}:${row.fromNode}', row,
+        stationHue(network, marks.hues, key.lineId, nodes, day: day, section: (routeId: row.routeId!, from: row.fromNode!, to: row.toNode!))));
   }
   final own = marks.line(key.lineId, day: day);
   final named = badges.any((b) => sameNamed.exact[b.id] == key.lineId);
-  if (own != null && (own.code != null || (!named && own.color != null && (network.data.shinkansenLines.contains(key.lineId) || badges.isEmpty)))) {
-    final first = badge(key.lineId, own);
+  if (own?.code != null || (!named && lineHue != null && (network.data.shinkansenLines.contains(key.lineId) || badges.isEmpty))) {
+    final first = badge(key.lineId, own, lineHue);
     final twin = badges.indexWhere((b) => mark(b) == mark(first));
     badges.insert(0, twin < 0 ? first : badges.removeAt(twin));
   }

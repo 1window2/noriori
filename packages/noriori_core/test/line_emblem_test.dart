@@ -18,7 +18,7 @@ void main() {
 
   test('쓰이기 전 날과 들인 날이 확실하지 않은 날에는 그림이 없다', () {
     final marks = RouteMarks(lines: [
-      RouteMark(owner: 'l', period: from('2016-03-14', '2016-03-31'), color: 7, code: 'A', emblem: own),
+      RouteMark(owner: 'l', period: from('2016-03-14', '2016-03-31'), code: 'A', emblem: own),
     ]);
     expect(marks.line('l', day: '2016-03-01')?.emblem, isNull, reason: '앞');
     expect(marks.line('l', day: '2016-03-20')?.emblem, isNull, reason: '아마');
@@ -50,8 +50,8 @@ void main() {
     final journey = planJourney(network, 'a', 'b', date: day, today: today) as Journey;
     LegMark mark(RouteMarks marks, {List<String?> picks = const [], SameNames sameNamed = SameNames.none}) =>
         legMarks(network, journey, const [], picks: picks, marks: marks, sameNamed: sameNamed).single;
-    const line = RouteMark(owner: 'l', color: 1, code: 'L', emblem: own);
-    const service = RouteMark(owner: 's', color: 2, code: 'S', emblem: theirs);
+    const line = RouteMark(owner: 'l', code: 'L', emblem: own);
+    const service = RouteMark(owner: 's', code: 'S', emblem: theirs);
 
     test('법적 노선 이름이면 그 노선의 그림', () {
       final shown = mark(RouteMarks(lines: const [line], services: const [service]));
@@ -59,7 +59,7 @@ void main() {
     });
 
     test('노선에 기호가 없으면 계통의 그림을 노선 이름에 붙이지 않는다', () {
-      final shown = mark(RouteMarks(lines: const [RouteMark(owner: 'l', color: 1)], services: const [service]));
+      final shown = mark(RouteMarks(lines: const [RouteMark(owner: 'l')], services: const [service]));
       expect(shown.serviceId, isNull);
       expect(shown.emblem, isNull);
     });

@@ -94,7 +94,7 @@ void main() {
   });
 
   test('넓은 계통(노선 총칭)은 배지가 되지 않는다', () {
-    final marks = RouteMarks(services: const [RouteMark(owner: 'loc', color: 0x123456, wide: true), RouteMark(owner: 's', code: 'S')]);
+    final marks = RouteMarks(services: const [RouteMark(owner: 'loc', wide: true), RouteMark(owner: 's', code: 'S')]);
     expect(stationServices(_network(), 'c', 'l1', day: day, marks: marks), ['s']);
   });
 

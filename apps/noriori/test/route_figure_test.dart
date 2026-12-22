@@ -40,6 +40,14 @@ const _routes = [
 /// 바탕·글자와 헷갈리지 않는 짙은 노선 색.
 const _colors = {'l1': 0xE60012, 'l2': 0x00A0E9, 'l3': 0x00A650, 'l4': 0xF39800, 'l5': 0x9B26B6, 'l6': 0xE4007F};
 
+final _hues = LineHues(
+  lines: [for (final (id, line, nodes, _) in _routes) LineHue(lineId: line, routeId: id, from: nodes.first, to: nodes.last, color: _colors[line])],
+  seqs: {
+    for (final (id, _, nodes, _) in _routes)
+      id: {for (final (seq, node) in nodes.indexed) node: [seq]},
+  },
+);
+
 Network _network() {
   final edges = <NetEdge>[];
   final routeEdges = <NetRouteEdge>[];
@@ -103,8 +111,7 @@ Future<JourneyDisplay> _display({List<String> via = const []}) async {
           JourneyChoices(first: journeys.first, others: [for (final j in journeys.skip(1)) JourneyChoice(j, ChoiceSlot.sibling)]),
           calls,
         )),
-    routeMarksProvider.overrideWith(
-        (ref) async => RouteMarks(lines: [for (final MapEntry(:key, :value) in _colors.entries) RouteMark(owner: key, color: value)])),
+    routeMarksProvider.overrideWith((ref) async => RouteMarks(hues: _hues)),
     sameNamedProvider.overrideWith((ref) async => SameNames.none),
     serviceNamesProvider.overrideWith((ref) async => const <String, String>{}),
     nodeNamesOnProvider.overrideWithValue((nodes, {date}) async => {for (final n in nodes) n: 'Station $n'}),
@@ -572,7 +579,7 @@ void main() {
           }
           final edges = choice.journey.edges[segment.first];
           expect(mark.code, mark.legalCode, reason: segment.name);
-          expect(mark.color, mark.legalColor, reason: segment.name);
+          expect(mark.stretches.hues, mark.legalStretches.hues, reason: segment.name);
           expect(display.network.edges[edges.first], isNotNull);
           expect(day, isNotNull);
         }
@@ -602,6 +609,25 @@ void main() {
       expect(runs.map((run) => run.color), everyElement(color));
       expect(runs.map((run) => run.name), everyElement(display.serviceNames['s_keihin_tohoku']));
     }
+  });
+
+  testWidgets('구간 안에서 바뀌는 노선 색: 이름·기호는 하나이고 띠와 막대의 색만 바뀐다 (紀勢本線 新宮)', skip: skip != null, (tester) async {
+    final displays = (await tester.runAsync(() => _packDisplays([('n_shirahama', 'n_nagoya'), ('n_shingu', 'n_wakayama')])))!;
+    final display = displays.first;
+    final choice = display.choices.firstWhere((c) => c.journey.legs.length == 2);
+    final kisei = choice.segments.first;
+    final teal = kisei.hues.first.color;
+    expect([kisei.mark.serviceId, kisei.mark.code, kisei.hues.length, kisei.color], [null, null, 2, teal], reason: '전체의 색이 없어 칩은 타는 역 쪽');
+    expect(kisei.hues.last.color, isNot(teal));
+    expect(kisei.hues.fold(0, (sum, h) => sum + h.meters), kisei.meters);
+    expect(choice.stops, hasLength(1), reason: '바뀌는 역은 사슬에 없다');
+    // 그림: 그 경로의 갈래를 이으면 띠와 같은 차례다
+    final runs = [for (final id in display.tree.paths[choice.index]) ...display.runsOf(id, current: choice.index)];
+    expect(joinHues([for (final run in runs) if (run.key.startsWith('l:l_kisei_main_line')) ...run.hues]), kisei.hues);
+    // 그 색으로 안내되는 토막만 타면 띠가 한 색이고 칩도 같다
+    final inside = displays.last.choices.single.segments.single;
+    expect([inside.hues.length, inside.hues.single.color, inside.color, inside.mark.code], [1, teal, teal, null]);
+    await _expectSolid(tester, display, Brightness.light);
   });
 
   for (final locale in AppLocale.values) {

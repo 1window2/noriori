@@ -24,6 +24,7 @@ import '../controller/record_list_controller.dart' show nodeNamesOnProvider, rec
 import 'journey_choice_sheet.dart';
 import 'journey_choice_tile.dart';
 import 'journey_detail.dart';
+import 'hue_fade.dart';
 import 'line_mark.dart';
 import 'route_figure.dart';
 import 'route_strip.dart';
@@ -506,7 +507,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
             code: row?.code,
             shape: row?.code == null ? null : row?.shape,
             emblem: row?.code == null ? null : row?.emblem,
-            color: row?.color ?? (over.isEmpty ? null : over.first.color),
+            color: o.color,
             span: [t.span(a: nameIn(names, o.first), b: nameIn(names, o.last)), if (o.unsettled) t.serviceMaybe].join(' · '),
             passes: o.passes,
             also: reach && o.reachFrom < labels.length && o.reachTo < labels.length
@@ -1079,7 +1080,7 @@ class _HeaderStrip extends StatelessWidget {
   Widget build(BuildContext context) => RouteStrip(
         height: 8,
         pieces: [
-          for (final (k, s) in segments.indexed) StripPiece(s.meters, colorOfHexOr(context, s.mark.color, k)),
+          for (final (k, s) in segments.indexed) StripPiece(hueBands(s.hues, routeNeutral(context, k))),
         ],
         cuts: [
           for (final s in segments.take(segments.length - 1))

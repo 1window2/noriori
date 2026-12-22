@@ -49,26 +49,51 @@ final _network = Network(NetworkData(
 
 final _marks = RouteMarks(
   lines: [
-    const RouteMark(owner: 'l_code', color: 0xC9242F, code: 'JE'),
-    const RouteMark(owner: 'l_twin', color: 0x80C241, code: 'JY'),
-    const RouteMark(owner: 'l_plain', color: 0x0072BC),
-    const RouteMark(owner: 'l_shin', color: 0x008803),
-    const RouteMark(owner: 'l_none', color: 0x777777),
-    const RouteMark(owner: 'l_same', color: 0xF15A22, code: 'JC'),
-    RouteMark(owner: 'l_other', color: 0xED1C24, code: 'S', emblem: _emblem('one_S')),
-    RouteMark(owner: 'l_shared', color: 0xED1C24, code: 'S', emblem: _emblem('one_S')),
-    const RouteMark(owner: 'l_ended', color: 0x111111, code: 'OLD', period: _before),
-    const RouteMark(owner: 'l_ended', color: 0x222222, code: 'NEW', period: _after),
+    const RouteMark(owner: 'l_code', code: 'JE'),
+    const RouteMark(owner: 'l_twin', code: 'JY'),
+    const RouteMark(owner: 'l_same', code: 'JC'),
+    RouteMark(owner: 'l_other', code: 'S', emblem: _emblem('one_S')),
+    RouteMark(owner: 'l_shared', code: 'S', emblem: _emblem('one_S')),
+    const RouteMark(owner: 'l_ended', code: 'OLD', period: _before),
+    const RouteMark(owner: 'l_ended', code: 'NEW', period: _after),
   ],
   services: [
-    const RouteMark(owner: 's_code', color: 0x00B2E5, code: 'JK'),
-    const RouteMark(owner: 's_twin', color: 0x80C241, code: 'JY'),
-    const RouteMark(owner: 's_plain', color: 0xF68B1E),
-    const RouteMark(owner: 's_shin', color: 0xE6007E),
-    const RouteMark(owner: 's_same', color: 0xF15A22, code: 'JC'),
-    RouteMark(owner: 's_other', color: 0xED1C24, code: 'S', emblem: _emblem('two_S')),
-    RouteMark(owner: 's_shared', color: 0xED1C24, code: 'S', emblem: _emblem('one_S')),
+    const RouteMark(owner: 's_code', code: 'JK'),
+    const RouteMark(owner: 's_twin', code: 'JY'),
+    const RouteMark(owner: 's_same', code: 'JC'),
+    RouteMark(owner: 's_other', code: 'S', emblem: _emblem('two_S')),
+    RouteMark(owner: 's_shared', code: 'S', emblem: _emblem('one_S')),
   ],
+  hues: LineHues(
+    lines: [
+      for (final (line, color, period) in const [
+        ('l_code', 0xC9242F, _always),
+        ('l_twin', 0x80C241, _always),
+        ('l_plain', 0x0072BC, _always),
+        ('l_shin', 0x008803, _always),
+        ('l_none', 0x777777, _always),
+        ('l_same', 0xF15A22, _always),
+        ('l_other', 0xED1C24, _always),
+        ('l_shared', 0xED1C24, _always),
+        ('l_ended', 0x111111, _before),
+        ('l_ended', 0x222222, _after),
+      ])
+        LineHue(lineId: line, routeId: 'r_$line', from: 'x', to: 'e_$line', color: color, period: period),
+    ],
+    services: const [
+      OwnHue('s_code', 0x00B2E5),
+      OwnHue('s_twin', 0x80C241),
+      OwnHue('s_plain', 0xF68B1E),
+      OwnHue('s_shin', 0xE6007E),
+      OwnHue('s_same', 0xF15A22),
+      OwnHue('s_other', 0xED1C24),
+      OwnHue('s_shared', 0xED1C24),
+    ],
+    seqs: {
+      for (final line in _lines)
+        'r_$line': {'x': const [0], 'e_$line': const [1]},
+    },
+  ),
 );
 
 void main() {
@@ -101,7 +126,7 @@ void main() {
     expect(await ids('l_shin'), ['l_shin', 's_shin']);
   });
 
-  test('보일 계통이 없으면 색만 있는 노선도 그 색 칩을 단다. 색 행이 없으면 아무것도 없다', () async {
+  test('보일 계통이 없으면 색만 있는 노선도 그 색 칩을 단다. 색을 모르면 아무것도 없다', () async {
     final found = await badges('l_none');
     expect([for (final b in found) (b.id, b.code, b.color)], [('l_none', null, 0x777777)]);
     expect(await ids('l_unknown'), isEmpty);
