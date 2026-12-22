@@ -29,6 +29,7 @@ import 'package:noriori/features/record/ui/line_detail_screen.dart';
 import 'package:noriori/features/record/ui/line_stem.dart';
 import 'package:noriori/features/record/ui/service_session_screen.dart';
 import 'package:noriori/features/data/controller/deleted_controller.dart';
+import 'package:noriori/features/data/ui/deleted_screen.dart';
 import 'package:noriori/features/record/controller/trip_controller.dart';
 import 'package:noriori/features/stats/controller/remaining_controller.dart';
 import 'package:noriori/i18n/strings.g.dart';
@@ -591,6 +592,90 @@ void main() {
     ).get();
     expect(rig.network.closedEdges, {for (final row in rows) row.read<int>('n')});
   });
+
+  for (final locale in AppLocale.values) {
+    testWidgets('되살린 기록이 묶음과 겹치면 묶음 밖으로 되살렸다고 알린다 (좁은 폭, 큰 글자, ${locale.languageCode})', skip: _skip != null, (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      LocaleSettings.setLocaleSync(locale);
+      addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+      final now = DateTime.now().millisecondsSinceEpoch;
+      Ride ride(String id, String from, String to, {String? group, int? seq, int? deletedAt}) => Ride(
+            rideId: RideId('outside-${locale.languageCode}-$id'),
+            legs: [
+              RideLeg(
+                seq: 0,
+                lineId: LineId(rig.network.routes['r_yamanote_line']!.lineId),
+                routeId: const RouteId('r_yamanote_line'),
+                fromNode: NodeId(from),
+                toNode: NodeId(to),
+                lineLabel: '노선 $id ${locale.languageCode}',
+                fromLabel: '출발 $id',
+                toLabel: '도착 $id',
+              ),
+            ],
+            datasetVersion: 'e',
+            createdAt: now,
+            updatedAt: now,
+            deviceId: 'd',
+            deletedAt: deletedAt,
+            journeyId: group == null ? null : RideId('outside-${locale.languageCode}-$group'),
+            journeySeq: seq,
+          );
+      // 전체 수정으로 다시 짠 하위와, 그 전에 지운 같은 차례의 옛 하위(겹침). 셋째는 묶음이 아닌 보통 기록이다
+      final rides = [
+        ride('a', 'n_shinagawa', 'n_shinjuku', group: 'a', seq: 0),
+        ride('b', 'n_shibuya', 'n_shinjuku', group: 'a', seq: 0, deletedAt: now),
+        ride('c', 'n_shibuya', 'n_shinjuku', deletedAt: now),
+      ];
+      await tester.runAsync(() => rig.session.records.apply(Change(before: const [], after: rides)));
+      final t = locale.buildSync().deleted;
+      for (final (index, message) in [(1, t.restoredOutside), (2, t.restored)]) {
+        final container = rig.container();
+        addTearDown(container.dispose);
+        // 목록은 실제 시간에서 먼저 읽어 둔다. 시험의 가짜 시간에서 시작한 DB 읽기는 끝나지 않는다
+        await tester.runAsync(() {
+          container.listen(deletedRecordsProvider, (_, _) {});
+          return container.read(deletedRecordsProvider.future);
+        });
+        await tester.pumpWidget(TranslationProvider(
+          child: UncontrolledProviderScope(
+            container: container,
+            child: MaterialApp(
+              key: ValueKey(index),
+              theme: appTheme(Brightness.light),
+              locale: Locale(locale.languageCode),
+              supportedLocales: AppLocaleUtils.supportedLocales,
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(textScaler: const TextScaler.linear(maxTextScale)),
+                child: child!,
+              ),
+              home: const DeletedScreen(),
+            ),
+          ),
+        ));
+        await _frames(tester);
+        final row = find.ancestor(of: find.text('노선 ${index == 1 ? 'b' : 'c'} ${locale.languageCode}'), matching: find.byType(ListTile));
+        await tester.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
+        await tester.tap(find.descendant(of: row, matching: find.text(t.restore)));
+        for (var i = 0; i < 20 && find.byType(SnackBar).evaluate().isEmpty; i++) {
+          await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+          await _frames(tester, 3);
+        }
+        expect(find.text(message), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox());
+      }
+      await tester.runAsync(() async {
+        final back = [for (final ride in rides) (await rig.session.records.ride(ride.rideId))!];
+        expect([for (final ride in back) ride.isDeleted], everyElement(isFalse));
+        expect([for (final ride in back) ride.journeyId], [isNotNull, isNull, isNull]);
+        await rig.session.records.apply(Change(before: back, after: [for (final ride in back) ride.withDeletedAt(now + 1)]));
+      });
+    });
+  }
 
   testWidgets('여정은 고른 기록을 묶고 풀어도 기록은 남으며 되돌릴 수 있다', (tester) async {
     final container = rig.container();
