@@ -530,6 +530,8 @@ Map<String, Object> _stationNameLayer(String source, String id, double minzoom, 
             if (dodge) ...{
               'text-variable-anchor': ['top', 'right', 'left', 'bottom'],
               'text-radial-offset': 0.9,
+              // 비킬 자리가 늘어난 만큼 폐역 이름이 빽빽해지지 않게 서로 더 띄운다
+              'text-padding': 4,
             } else ...{
               'text-offset': [0, 0.9],
               'text-anchor': 'top',
