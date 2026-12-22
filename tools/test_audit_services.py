@@ -49,6 +49,8 @@ class Audit(unittest.TestCase):
         # 고리인 판이 하나 있어도 고리가 아닌 판은 본다
         def edit(o,lock):o['service_audit_ok.json']['rows']=[x for x in o['service_audit_ok.json']['rows'] if (x['check'],x['id'])!=('K260d','s_kyoto_city_tram_22')]
         got=s.run_(edit=edit);s.assertEqual([r[1] for r in got['K260d'] if r[0]=='s_kyoto_city_tram_22'],['2','3'])
+    def test_public_address(s):
+        for bad in('maps/line.pdf','?page_id=1','https://example.co.jp/ (노선도)'):s.hit('K273a','s_shiomibashi',edit=lambda o,_:s.row(o,'s_shiomibashi')['naming'].update(src=[bad]))
     def test_operator(s):
         s.hit('K265a','s_shiomibashi',edit=lambda o,_:s.row(o,'s_shiomibashi').pop('operator'))
     def test_reason_address(s):

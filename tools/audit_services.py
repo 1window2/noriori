@@ -541,6 +541,10 @@ def naming(S,aliases):
         g=x.get('naming') or {};step=g.get('step')
         for f in('step','kind','printed','src','read'):
             if not g.get(f):R['K273a'].append((i,f,'빈 칸'))
+        # 근거는 누구나 열 수 있는 주소여야 한다. 내려받은 파일의 길이나 설명을 붙인 주소는 찾아갈 수 없다
+        for f in('src','name_src','plain_src'):
+            for u in (g.get(f) if isinstance(g.get(f),list) else [g[f]] if g.get(f) else []):
+                if not re.fullmatch(r'https?://[^\s/]+\.[^\s/]+(/\S*)?',str(u)):R['K273a'].append((i,f,'공개 주소가 아님',u))
         if step not in('2가','2나','3'):R['K273a'].append((i,'step','단계가 아님',step));continue
         if any(k not in(1,2,3) for k in g.get('kind') or ()):R['K273a'].append((i,'kind','근거 종류가 아님',g['kind']))
         b=bare(x['ja']);own=b

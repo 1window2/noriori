@@ -4201,7 +4201,7 @@
     "https://web.archive.org/web/20261216144550/https://timetables.jreast.co.jp/timetable/list0866.html"
    ],
    "read": "2026-12-23",
-   "name_src": "2019-03-28 두 회사 공동 보도자료"
+   "name_src": "https://web.archive.org/web/20200727143834/https://www.jreast.co.jp/press/2018/20190326.pdf"
   }
  },
  {
@@ -8842,7 +8842,7 @@
    "list": "노선도",
    "printed": "福北ゆたか線 / 筑豊本線(福北ゆたか線)",
    "src": [
-    "https://www.jrkyushu.co.jp/railway/routemap/ (駅ナンバリング路線図 2022-09)",
+    "https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf",
     "https://www.jrkyushu.co.jp/railway/routemap/routemap2601.pdf"
    ],
    "read": "2026-12-23"
@@ -8926,7 +8926,7 @@
    "list": "노선도",
    "printed": "若松線 / 筑豊本線(若松線)",
    "src": [
-    "https://www.jrkyushu.co.jp/railway/routemap/ (駅ナンバリング路線図 2022-09)",
+    "https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf",
     "https://www.jrkyushu.co.jp/railway/routemap/routemap2601.pdf"
    ],
    "read": "2026-12-23"
@@ -8985,7 +8985,7 @@
    "list": "노선도",
    "printed": "原田線 / 筑豊本線(原田線)",
    "src": [
-    "https://www.jrkyushu.co.jp/railway/routemap/ (駅ナンバリング路線図 2022-09)",
+    "https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf",
     "https://www.jrkyushu.co.jp/railway/routemap/routemap2601.pdf"
    ],
    "read": "2026-12-23"
@@ -9661,9 +9661,10 @@
    "list": "노선도",
    "printed": "東武スカイツリーライン(노선도)",
    "src": [
-    "https://www.tobu.co.jp/ 노선도 PDF(maps/tobu.pdf)"
+    "https://www.tobu.co.jp/pdf/guide/tobumap.pdf",
+    "https://www.tobu.co.jp/railway/guide/line/isesaki_line.html"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -11411,7 +11412,7 @@
    "list": "역·시각표 노선 목록",
    "printed": "1号系統",
    "src": [
-    "https://www.naga-den.com/"
+    "https://www.naga-den.com/pages/9/"
    ],
    "read": "2026-12-22",
    "prefix": "長崎電気軌道"
@@ -11477,7 +11478,7 @@
    "list": "역·시각표 노선 목록",
    "printed": "3号系統",
    "src": [
-    "https://www.naga-den.com/"
+    "https://www.naga-den.com/pages/9/"
    ],
    "read": "2026-12-22",
    "prefix": "長崎電気軌道"
@@ -11580,7 +11581,7 @@
    "list": "역·시각표 노선 목록",
    "printed": "5号系統",
    "src": [
-    "https://www.naga-den.com/"
+    "https://www.naga-den.com/pages/9/"
    ],
    "read": "2026-12-22",
    "prefix": "長崎電気軌道"
@@ -12161,7 +12162,7 @@
    "list": "노선도",
    "printed": "2系統",
    "src": [
-    "https://www.city.hakodate.hokkaido.jp/tram/ (路線図 그림)"
+    "https://www.city.hakodate.hokkaido.jp/tram/"
    ],
    "read": "2026-12-23",
    "prefix": "函館市電"
@@ -12346,7 +12347,7 @@
    "list": "노선도",
    "printed": "5系統",
    "src": [
-    "https://www.city.hakodate.hokkaido.jp/tram/ (路線図 그림)"
+    "https://www.city.hakodate.hokkaido.jp/tram/"
    ],
    "read": "2026-12-23",
    "prefix": "函館市電"
@@ -12469,7 +12470,7 @@
    "list": "역·시각표 노선 목록",
    "printed": "札幌市電",
    "src": [
-    "https://www.stsp.or.jp/"
+    "https://www.stsp.or.jp/business/streetcar/map/"
    ],
    "read": "2026-12-23"
   }
@@ -12516,7 +12517,7 @@
    "list": "역 검색 노선 목록",
    "printed": "上越新幹線(2)",
    "src": [
-    "https://web.archive.org/web/20260716202521/https://www.jreast.co.jp/estation/ (路線一覧 74_2)"
+    "https://web.archive.org/web/20260716201842/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=74=2=%E4%B8%8A%E8%B6%8A%E6%96%B0%E5%B9%B9%E7%B7%9A(2)&SearchCategoryCd=7"
    ],
    "read": "2026-12-23"
   }
@@ -12625,8 +12626,8 @@
    "printed": "시각표·역 목록·노선도 모두 「不二越・上滝線」 1항목",
    "src": [
     "https://www.chitetsu.co.jp/?page_id=1264",
-    "?page_id=12997",
-    "/wp-content/themes/custom2/img/train/train_map_03.jpg"
+    "https://www.chitetsu.co.jp/?page_id=12997",
+    "https://www.chitetsu.co.jp/wp-content/themes/custom2/img/train/train_map_03.jpg"
    ],
    "read": "2026-12-23",
    "one_entry": "시각표·역 목록·노선도 모두 1항목"
@@ -24337,9 +24338,9 @@
    "list": "역·시각표 노선 목록",
    "printed": "予土線",
    "src": [
-    "https://www.jr-shikoku.co.jp (駅情報 路線から探す)"
+    "https://www.jr-shikoku.co.jp/01_trainbus/jikoku/index.html"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -35493,9 +35494,10 @@
    "list": "역 검색 노선 목록",
    "printed": "吾妻線",
    "src": [
-    "JR東日本 路線一覧 1_1(web.archive.org, services/round3_jr/raw/jre_rosen/index.tsv)"
+    "https://timetables.jreast.co.jp/timetable/list0934.html",
+    "https://web.archive.org/web/20260716201649/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=1=1=%E5%90%BE%E5%A6%BB%E7%B7%9A&SearchCategoryCd=7"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -35541,9 +35543,10 @@
    "list": "역 검색 노선 목록",
    "printed": "両毛線",
    "src": [
-    "JR東日本 路線一覧 72_1(web.archive.org, services/round3_jr/raw/jre_rosen/index.tsv)"
+    "https://timetables.jreast.co.jp/timetable/list0934.html",
+    "https://web.archive.org/web/20260721125453/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=72=1=%E4%B8%A1%E6%AF%9B%E7%B7%9A&SearchCategoryCd=7"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -35592,9 +35595,10 @@
    "list": "역 검색 노선 목록",
    "printed": "仙山線",
    "src": [
-    "JR東日本 路線一覧 37_1(web.archive.org, services/round3_jr/raw/jre_rosen/index.tsv)"
+    "https://timetables.jreast.co.jp/timetable/list1600.html",
+    "https://web.archive.org/web/20260905115342/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=37=1=%E4%BB%99%E5%B1%B1%E7%B7%9A&SearchCategoryCd=6"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -35643,9 +35647,10 @@
    "list": "역 검색 노선 목록",
    "printed": "水郡線(1)",
    "src": [
-    "JR東日本 路線一覧 36_1(web.archive.org, services/round3_jr/raw/jre_rosen/index.tsv)"
+    "https://timetables.jreast.co.jp/timetable/list0675.html",
+    "https://web.archive.org/web/20260721130133/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=36=1=%E6%B0%B4%E9%83%A1%E7%B7%9A(1)&SearchCategoryCd=7"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -35693,9 +35698,10 @@
    "list": "역 검색 노선 목록",
    "printed": "五能線",
    "src": [
-    "JR東日本 路線一覧 28_1(web.archive.org, services/round3_jr/raw/jre_rosen/index.tsv)"
+    "https://timetables.jreast.co.jp/timetable/list1344.html",
+    "https://web.archive.org/web/20260721131355/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=28=1=%E4%BA%94%E8%83%BD%E7%B7%9A&SearchCategoryCd=7"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -35746,7 +35752,7 @@
    "list": "역 검색 노선 목록",
    "printed": "鹿島線",
    "src": [
-    "JR東日本 路線一覧 18_1(web.archive.org, services/round3_jr/raw/jre_rosen/index.tsv)"
+    "https://web.archive.org/web/20260716203721/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=18=1=%E9%B9%BF%E5%B3%B6%E7%B7%9A&SearchCategoryCd=7"
    ],
    "read": "2026-12-22"
   }
@@ -35796,9 +35802,10 @@
    "list": "역 검색 노선 목록",
    "printed": "八高線",
    "src": [
-    "JR東日本 路線一覧 57_1(web.archive.org, services/round3_jr/raw/jre_rosen/index.tsv)"
+    "https://timetables.jreast.co.jp/timetable/list0934.html",
+    "https://web.archive.org/web/20260721041448/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=57=1=%E5%85%AB%E9%AB%98%E7%B7%9A&SearchCategoryCd=1"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -35846,9 +35853,10 @@
    "list": "역 검색 노선 목록",
    "printed": "上越線",
    "src": [
-    "JR東日本 路線一覧 32_1(web.archive.org, services/round3_jr/raw/jre_rosen/index.tsv)"
+    "https://timetables.jreast.co.jp/timetable/list1085.html",
+    "https://web.archive.org/web/20260721125210/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=32=1=%E4%B8%8A%E8%B6%8A%E7%B7%9A&SearchCategoryCd=7"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -35905,9 +35913,10 @@
    "list": "역 검색 노선 목록",
    "printed": "成田線",
    "src": [
-    "JR東日本 路線一覧 52_1(web.archive.org, services/round3_jr/raw/jre_rosen/index.tsv)"
+    "https://timetables.jreast.co.jp/timetable/list0989.html",
+    "https://web.archive.org/web/20260810101255/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=52=1=%E6%88%90%E7%94%B0%E7%B7%9A&SearchCategoryCd=6"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -35957,9 +35966,10 @@
    "list": "역 검색 노선 목록",
    "printed": "篠ノ井線",
    "src": [
-    "JR東日本 路線一覧 31_1(web.archive.org, services/round3_jr/raw/jre_rosen/index.tsv)"
+    "https://timetables.jreast.co.jp/timetable/list1105.html",
+    "https://web.archive.org/web/20260511094147/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=31=1=%E7%AF%A0%E3%83%8E%E4%BA%95%E7%B7%9A&SearchCategoryCd=1"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -36031,9 +36041,10 @@
    "list": "역 검색 노선 목록",
    "printed": "飯山線",
    "src": [
-    "JR東日本 路線一覧 4_1(web.archive.org, services/round3_jr/raw/jre_rosen/index.tsv)"
+    "https://timetables.jreast.co.jp/timetable/list1105.html",
+    "https://web.archive.org/web/20260817080816/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=4=1=%E9%A3%AF%E5%B1%B1%E7%B7%9A&SearchCategoryCd=6"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -36105,9 +36116,10 @@
    "list": "역 검색 노선 목록",
    "printed": "花輪線",
    "src": [
-    "JR東日本 路線一覧 59_1(web.archive.org, services/round3_jr/raw/jre_rosen/index.tsv)"
+    "https://timetables.jreast.co.jp/timetable/list1565.html",
+    "https://web.archive.org/web/20260716201910/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=59=1=%E8%8A%B1%E8%BC%AA%E7%B7%9A&SearchCategoryCd=7"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -36156,9 +36168,10 @@
    "list": "역 검색 노선 목록",
    "printed": "烏山線",
    "src": [
-    "JR東日本 路線一覧 20_1(web.archive.org, services/round3_jr/raw/jre_rosen/index.tsv)"
+    "https://timetables.jreast.co.jp/timetable/list0248.html",
+    "https://web.archive.org/web/20260721141258/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=20=1=%E7%83%8F%E5%B1%B1%E7%B7%9A&SearchCategoryCd=7"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -36250,7 +36263,7 @@
    "list": "역 검색 노선 목록",
    "printed": "陸羽西線",
    "src": [
-    "JR東日本 路線一覧 70_1(web.archive.org, services/round3_jr/raw/jre_rosen/index.tsv)"
+    "https://web.archive.org/web/20260716203027/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=70=1=%E9%99%B8%E7%BE%BD%E8%A5%BF%E7%B7%9A&SearchCategoryCd=7"
    ],
    "read": "2026-12-22"
   }
@@ -36325,7 +36338,7 @@
    "list": "역 검색 노선 목록",
    "printed": "気仙沼線",
    "src": [
-    "JR東日本 路線一覧 26_1(web.archive.org, services/round3_jr/raw/jre_rosen/index.tsv)"
+    "https://web.archive.org/web/20260721140826/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=26=1=%E6%B0%97%E4%BB%99%E6%B2%BC%E7%B7%9A&SearchCategoryCd=7"
    ],
    "read": "2026-12-22"
   }
@@ -37142,7 +37155,8 @@
    "list": "노선도",
    "printed": "山陽本線 (JA, 小倉 JA51–下関 JA53)",
    "src": [
-    "https://www.jrkyushu.co.jp/railway/routemap/ (駅ナンバリング路線図 2022-09)"
+    "https://www.jrkyushu-timetable.jp/cgi-bin/jr-k_time/tt_dep.cgi?c=28155",
+    "https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf"
    ],
    "read": "2026-12-23"
   }
@@ -37197,11 +37211,11 @@
     1
    ],
    "list": "역·시각표 노선 목록",
-   "printed": "徳島線",
+   "printed": "徳島線(徳島 - 阿波池田)",
    "src": [
-    "https://www.jr-shikoku.co.jp (駅情報 路線から探す)"
+    "https://train.jr-shikoku.co.jp/index.html"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -37252,9 +37266,10 @@
    "list": "역 시각표의 노선 제목",
    "printed": "長尾線時刻表【高松築港…】",
    "src": [
-    "https://www.kotoden.co.jp/ 시각표 PDF(maps/kotoden_nagao.pdf)"
+    "https://www.kotoden.co.jp/publichtm/kotoden/new/2022/timetable20230318/img/nagao20230318.pdf",
+    "https://www.kotoden.co.jp/publichtm/kotoden/time/"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -37305,11 +37320,11 @@
     1
    ],
    "list": "역·시각표 노선 목록",
-   "printed": "三岐線",
+   "printed": "三岐線時刻表",
    "src": [
-    "https://www.sangirail.co.jp/"
+    "https://www.sangirail.co.jp/sjikoku/"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
@@ -37408,9 +37423,9 @@
    "list": "역·시각표 노선 목록",
    "printed": "三国芦原線",
    "src": [
-    "https://www.echizen-tetudo.co.jp/"
+    "https://www.echizen-tetudo.co.jp/route/"
    ],
-   "read": "2026-12-22"
+   "read": "2026-12-23"
   }
  },
  {
