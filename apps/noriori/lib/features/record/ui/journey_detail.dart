@@ -84,6 +84,12 @@ class OtherRoutesChip extends StatelessWidget {
   final int count;
   final VoidCallback onTap;
 
+  /// 글을 줄이지 않은 칩의 폭: 두 아이콘(13)·사이(4×2)·안쪽 여백(8 + 6)·테두리와 반올림 몫.
+  static double widthOf(BuildContext context, int count) =>
+      textWidth(context, context.t.journey.otherRoutes(n: count), Theme.of(context).textTheme.labelSmall) +
+      MediaQuery.textScalerOf(context).scale(13) * 2 +
+      8 + 14 + 4;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
@@ -234,6 +240,10 @@ class JourneyStationRow extends StatelessWidget {
         }
     }
     final passed = dot == StemDot.none;
+    // 역 이름 칸은 칩이 다 들어갈 폭을 남긴다. 모자라면 오른쪽 스위치 이름이 줄을 바꾼다(스위치와 두 글자가 들어갈 폭은 지킨다)
+    if (forks > 0 && onFork != null) {
+      sideMax = math.min(sideMax, math.max(width * .3, width - stemWidth - 8 - 16 - OtherRoutesChip.widthOf(context, forks)));
+    }
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
