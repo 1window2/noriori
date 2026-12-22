@@ -539,7 +539,6 @@
  "group:g_keikyu_tomioka": "역 이전(moved.json 1955-12-01, 옛 자리 노드는 wiki_insert_moves.json): 京急富岡 옛 노드 n_keikyu_tomioka_old와 새 노드를 한 묶음으로 합쳐 새 노드 쪽 묶음이 빔. 지금 묶음 g_keikyu_tomioka_old (g_tamako 등과 같은 꼴) (W3 E1 2026-11-12)",
  "group:g_ogoso": "역 이전(moved.json 1959-05-01, 옛 자리 노드는 wiki_insert_moves.json): 内部線 小古曽 옛 노드 n_ogoso_old와 새 노드를 한 묶음으로 합쳐 새 노드 쪽 묶음이 빔. 지금 묶음 g_ogoso_old (g_tamako 등과 같은 꼴) (W3 E1 2026-11-12)",
  "group:g_tsuzumigataki": "역 이전(moved.json 1969-05-25, 옛 자리 노드는 wiki_insert_moves.json): 妙見線 鼓滝 옛 노드 n_tsuzumigataki_old와 새 노드를 한 묶음으로 합쳐 새 노드 쪽 묶음이 빔. 지금 묶음 g_tsuzumigataki_old (g_tamako 등과 같은 꼴) (W3 E1 2026-11-12)",
- "archive_stop:a_higashihino": "八王子線 東日野(日永–西日野, 0.6 km)를 기록 역으로 넣어(wiki_insert_stations n_higashihino, 정차 끝 [1944-07-01..1952-12-31]) 같은 자리·기간의 열람 전용 역 행이 자리·기간 판정(gen_extra _known)으로 빠짐 (W3 E1 2026-11-12)",
  "hub:hub_shinkawa_toyohashi": "豊橋 柳生橋支線 옛 기점 구간 神明–大手橋–中柴(1925~1953-10-17, n05_fix 이음 행)을 넣어 神明이 柳生橋支線 역이 되면서 같은 노선 쌍(神明–新川)이 환승 쌍에서 빠지고, 생성 묶음 이름이 새 노드 大手橋 기준(hub_otebashi_toyohashi)이 됨. 新川 두 노드(東田本線·柳生橋支線) 환승은 그 묶음에 그대로 (W4 F2 2026-11-12)",
  "archive_stop:a_hahara": "읽기 정정으로 열람 전용 역 ID가 바뀜: 母原 (새 ID a_mohara). 근거는 kana_evidence.json(R5 추정 읽기 근거 조사 2026-11-12). 열람 전용이라 기록이 가리키지 않음",
  "archive_stop:a_honkodaira": "읽기 정정으로 열람 전용 역 ID가 바뀜: 本小平 (새 ID a_motokodaira). 근거는 kana_evidence.json(R5 추정 읽기 근거 조사 2026-11-12). 열람 전용이라 기록이 가리키지 않음",
@@ -849,5 +848,6 @@
 "operator:o_dream_kaihatsu": "쓰이지 않는 사업자(사용자 결정 3-3, 9-2회차 2026-12-04): 원천 사건이 적은 사업자를 보정이 실제 사업자로 바꿔 어느 칸·노선 이력에도 쓰이지 않음(ドリーム開発 → ドリーム交通(o_dream_kotsu)). 컴파일이 쓰이지 않는 사업자를 내지 않음",
 "operator:o_keifuku_electric_railroad_fukui": "쓰이지 않는 사업자(사용자 결정 3-3, 9-2회차 2026-12-04): 원천 사건이 적은 사업자를 보정이 실제 사업자로 바꿔 어느 칸·노선 이력에도 쓰이지 않음(京福電気鉄道(福井) → 京福電気鉄道(o_keifuku_electric_railroad)). 컴파일이 쓰이지 않는 사업자를 내지 않음",
 "operator:o_oyubari_railway": "쓰이지 않는 사업자(사용자 결정 3-3, 9-2회차 2026-12-04): 원천 사건이 적은 사업자를 보정이 실제 사업자로 바꿔 어느 칸·노선 이력에도 쓰이지 않음(大夕張鉄道 → 三菱鉱業·三菱大夕張炭礦·三菱石炭鉱業). 컴파일이 쓰이지 않는 사업자를 내지 않음",
- "node:n_sumiyoshi_nagasaki_tram_nagasaki_tram_main": "같은 역 두 노드 합침(hand_tables SAME_NODE, 8회차 D37, 10회차 2026-12-05): 長崎電気軌道 本線 住吉는 赤迫支線 住吉와 같은 정류장이라 n_sumiyoshi_nagasaki_tram_akasako_branch 한 노드. 옛 ID는 id_rename.json merge 행"
+ "node:n_sumiyoshi_nagasaki_tram_nagasaki_tram_main": "같은 역 두 노드 합침(hand_tables SAME_NODE, 8회차 D37, 10회차 2026-12-05): 長崎電気軌道 本線 住吉는 赤迫支線 住吉와 같은 정류장이라 n_sumiyoshi_nagasaki_tram_akasako_branch 한 노드. 옛 ID는 id_rename.json merge 행",
+ "node:n_shimizubashi": "정차 끝이 1944-07-01로 정해져(三重交通 『20年のあゆみ』 1964 NDL 2504083) 1950년 앞에 끝난 역이라 기록 역에서 빠지고 열람 전용 a_shimizubashi가 됨 (12회차 뒤 데이터 보정 2026-12-22)"
 }
