@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -20,6 +21,8 @@ final class EmblemArt {
   final double width;
   final List<_Stroke> _strokes;
   ui.Picture? _picture;
+  ui.Picture? _rim;
+  double? _rimWidth;
 
   double get aspect => width / _unit;
 
@@ -30,6 +33,83 @@ final class EmblemArt {
       ..scale(size.width / width, size.height / _unit)
       ..drawPicture(_picture ??= _record())
       ..restore();
+  }
+
+  /// 윤곽 밖으로 [width](그림 높이의 배수)만큼 나온 흰 띠를 그린다. [paint] 앞에 부르면 그림이 안쪽을 덮어 띠만 남는다.
+  void paintRim(Canvas canvas, Size size, double width) {
+    if (_rimWidth != width) {
+      _rimWidth = width;
+      _rim = _recordRim(width * _unit);
+    }
+    canvas
+      ..save()
+      ..scale(size.width / this.width, size.height / _unit)
+      ..drawPicture(_rim!)
+      ..restore();
+  }
+
+  /// 바깥 윤곽을 이루는 붓질만 흰색으로 굵게 칠한다. 모서리는 원래 꼴(네모는 뾰족하게)을 따르고, 40도쯤보다 날카로운 끝만 자른다.
+  ui.Picture _recordRim(double width) {
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    const white = Color(0xFFFFFFFF);
+    void band(Path path, double reach, {bool round = false}) => canvas.drawPath(
+        path,
+        Paint()
+          ..color = white
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = (reach + width) * 2
+          ..strokeJoin = round ? StrokeJoin.round : StrokeJoin.miter
+          ..strokeMiterLimit = 3);
+    final outer = _outline.$1;
+    // 여러 조각이 맞붙은 윤곽(名古屋市의 고리와 원판)은 하나로 합친다. 따로 굵게 하면 맞붙은 자리의 모서리가 밖으로 튀어나온다
+    var whole = Path();
+    for (final s in outer) {
+      if (s.fill != null) {
+        canvas.drawPath(s.path, Paint()..color = white);
+        whole = Path.combine(PathOperation.union, whole, s.path);
+      }
+      if (s.stroke != null) band(s.path, s.reach, round: s.round);
+    }
+    band(whole, 0);
+    return recorder.endRecording();
+  }
+
+  /// 바깥 윤곽에 드러난 색들.
+  Set<Color> get edgeColors => _outline.$2;
+
+  late final (List<_Stroke>, Set<Color>) _outline = _trace();
+
+  /// 붓질마다 가장자리를 따라가며, 조금 밖이 비어 있는 점만 바깥 윤곽으로 세고 조금 안쪽의 맨 위 색을 적는다. 틀 안에는 빈자리가 없다(시험이 지킨다).
+  (List<_Stroke>, Set<Color>) _trace() {
+    const near = _unit * 0.01;
+    final outer = <_Stroke>[];
+    final colors = <Color>{};
+    for (final s in _strokes) {
+      var seen = false;
+      for (final (at, way) in s.points) {
+        final normal = Offset(-way.dy, way.dx);
+        for (final side in const [1.0, -1.0]) {
+          final edge = at + normal * side * s.reach;
+          if (_colorAt(edge + normal * side * near) != null) continue;
+          final color = _colorAt(edge - normal * side * near);
+          if (color == null) continue;
+          seen = true;
+          colors.add(color);
+        }
+      }
+      if (seen) outer.add(s);
+    }
+    return (outer, colors);
+  }
+
+  /// 그 점에 보이는 색. 비어 있으면 null이다.
+  Color? _colorAt(Offset at) {
+    for (final s in _strokes.reversed) {
+      if (s.stroke case final stroke? when s.near(at)) return stroke;
+      if (s.fill case final fill? when s.path.contains(at)) return fill;
+    }
+    return null;
   }
 
   ui.Picture _record() {
@@ -59,6 +139,23 @@ final class _Stroke {
   final Color? stroke;
   final double width;
   final bool round;
+
+  /// 선이 경로 밖으로 나오는 폭.
+  double get reach => stroke == null ? 0 : width / 2;
+
+  /// 경로를 따라 고르게 놓은 점과 진행 방향.
+  late final points = [
+    for (final m in path.computeMetrics())
+      for (var i = 0, n = math.max(8, (m.length / _step).ceil()); i < n; i++)
+        if (m.getTangentForOffset(m.length * (i + 0.5) / n) case final t?) (t.position, t.vector),
+  ];
+  static const _step = _unit * 0.02;
+
+  /// 선이 덮는 점인가.
+  bool near(Offset at) => points.any((p) {
+        final d = at - p.$1;
+        return (d.dx * p.$2.dy - d.dy * p.$2.dx).abs() <= reach && (d.dx * p.$2.dx + d.dy * p.$2.dy).abs() <= _step;
+      });
 }
 
 /// 벡터 묶음. 앱에 하나([EmblemArts.instance])이고, 읽는 동안은 [ready]가 거짓이다.

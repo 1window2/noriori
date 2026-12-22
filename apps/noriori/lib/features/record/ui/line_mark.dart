@@ -46,6 +46,19 @@ Color? edgeFor(Color fill, AppTokens tokens) {
   return tokens.text;
 }
 
+/// 어두운 화면에서 기호 둘레에 두르는 흰 띠의 폭(기호 높이 절반의 배수). 東京メトロ 지침의 흰 원(팩의 `rim`)과 같은 굵기다.
+const emblemRim = 0.054;
+
+/// 기호 둘레에 두를 흰 띠의 폭(기호 높이 절반의 배수, 0이면 없음). 모든 기호의 띠를 여기 한 곳에서 정한다.
+///
+/// 운영사 지침이 정한 폭([LineEmblem.rim])이 있으면 두 화면 모두 그 값이고, 밝은 화면에는 더 두르지 않는다.
+/// 어두운 화면에서는 모든 기호에 두른다. 바탕에 묻히는 색에만 두르면 같은 회사의 기호가 한 목록에서 있고 없고로 갈려 고르지 않다.
+/// 바깥이 이미 흰 기호([art]의 윤곽이 모두 흰색)는 제 흰 테가 그 몫을 한다.
+double emblemRimOf(LineEmblem emblem, EmblemArt? art, Brightness brightness) {
+  if (emblem.rim > 0 || brightness == Brightness.light || art == null) return emblem.rim;
+  return art.edgeColors.every((color) => contrastOf(color, Colors.white) < 1.1) ? 0 : emblemRim;
+}
+
 /// 배지 바탕 위 글자: 흑·백 가운데 대비가 큰 쪽(4.5 이상이 되는 쪽).
 Color inkOn(Color fill) => contrastOf(Colors.black, fill) >= contrastOf(Colors.white, fill) ? Colors.black : Colors.white;
 
@@ -195,11 +208,12 @@ class LineMark extends StatelessWidget {
   /// 그림 배지. 기호의 윤곽 밖은 비어 있어 바탕이 그대로 보인다. 부모가 흐리게 하면 기호 전체가 한 장으로 흐려진다.
   Widget _emblem(BuildContext context, LineEmblem emblem, double side) {
     final size = Size(side * emblem.aspect, side);
+    double rimOf(EmblemArt? art) => emblemRimOf(emblem, art, Theme.of(context).brightness);
     Widget vector() => ListenableBuilder(
           listenable: EmblemArts.instance.ready,
           builder: (context, _) {
             final art = EmblemArts.instance[emblem.vector];
-            if (art != null) return CustomPaint(size: size, painter: _EmblemPainter(art, emblem.rim));
+            if (art != null) return CustomPaint(size: size, painter: _EmblemPainter(art, rimOf(art), circle: emblem.rim > 0));
             if (!EmblemArts.instance.ready.value) {
               EmblemArts.instance.load();
               return SizedBox.fromSize(size: size);
@@ -209,7 +223,7 @@ class LineMark extends StatelessWidget {
           },
         );
     if (emblem case LineEmblem(show: EmblemShow.official, :final official?, :final circle?)) {
-      return _Photo(asset: 'assets/emblems/official/$official', circle: circle, rim: emblem.rim, side: side, otherwise: vector);
+      return _Photo(asset: 'assets/emblems/official/$official', circle: circle, rim: rimOf(EmblemArts.instance[emblem.vector]), side: side, otherwise: vector);
     }
     return vector();
   }
@@ -282,20 +296,24 @@ class LineMark extends StatelessWidget {
 }
 
 class _EmblemPainter extends CustomPainter {
-  const _EmblemPainter(this.art, this.rim);
+  const _EmblemPainter(this.art, this.rim, {required this.circle});
 
   final EmblemArt art;
   final double rim;
 
+  /// 띠가 원인가(운영사 지침). 아니면 기호의 윤곽을 따른다.
+  final bool circle;
+
   @override
   void paint(Canvas canvas, Size size) {
-    // 자리는 기호까지이고 흰 원은 그 밖으로 나온다
-    if (rim > 0) canvas.drawCircle(size.center(Offset.zero), size.height / 2 * (1 + rim), Paint()..color = const Color(0xFFFFFFFF));
+    // 자리는 기호까지이고 흰 띠는 그 밖으로 나온다
+    if (rim > 0 && !circle) art.paintRim(canvas, size, rim / 2);
+    if (rim > 0 && circle) canvas.drawCircle(size.center(Offset.zero), size.height / 2 * (1 + rim), Paint()..color = const Color(0xFFFFFFFF));
     art.paint(canvas, size);
   }
 
   @override
-  bool shouldRepaint(_EmblemPainter old) => old.art != art || old.rim != rim;
+  bool shouldRepaint(_EmblemPainter old) => old.art != art || old.rim != rim || old.circle != circle;
 }
 
 /// 운영사 파일의 기호. 바깥 원 밖은 투명하다. 자리의 크기는 고리까지이고(다른 기호와 높이·왼쪽 끝이 같음) 둘레 흰 원은 그 밖으로 나온다. 파일을 읽을 수 없으면 [otherwise]다.

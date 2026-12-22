@@ -347,6 +347,123 @@ void main() {
     }
   });
 
+  testWidgets('어두운 화면의 흰 띠: 모든 기호에 하나의 규칙, 밝은 화면·지침의 값·바깥이 흰 기호는 그대로', (tester) async {
+    await load(tester);
+    final none = <String>[];
+    for (final r in drawn) {
+      final emblem = of(r['id'] as String);
+      final art = EmblemArts.instance[emblem.vector]!;
+      expect(emblemRimOf(emblem, art, Brightness.light), 0, reason: emblem.id);
+      if (emblemRimOf(emblem, art, Brightness.dark) == 0) {
+        none.add(emblem.id);
+        expect(r['edge'], isNotNull, reason: '${emblem.id}: 흰 바깥은 자료에 출처가 있다');
+      } else {
+        expect(emblemRimOf(emblem, art, Brightness.dark), emblemRim, reason: emblem.id);
+      }
+      final own = of(r['id'] as String, rim: 0.08);
+      for (final brightness in Brightness.values) {
+        expect(emblemRimOf(own, art, brightness), 0.08, reason: '${emblem.id}: 지침의 값');
+      }
+    }
+    expect(none, containsAll(['entetsu_ET', 'sotetsu_SO']));
+    expect(none.length, lessThan(10));
+    expect(policy['o_tokyo_metro']!['rim'], emblemRim, reason: '東京メトロ의 흰 원과 같은 굵기');
+  });
+
+  testWidgets('흰 띠는 실제 윤곽을 따라 그림 밖에만 있고, 그 밖은 투명하고, 그림은 그대로다', (tester) async {
+    await load(tester);
+    // 띠 폭을 재기 좋게 크게 그린다
+    const h = 200.0, pad = 20, wide = h * emblemRim / 2;
+    for (final r in drawn) {
+      final art = EmblemArts.instance[r['vector'] as String]!;
+      final size = Size(h * art.aspect, h);
+      final w = size.width.ceil() + 2 * pad, tall = h.toInt() + 2 * pad;
+      Future<Uint8List> draw({required bool rim}) => raster(tester, w, tall, (canvas) {
+            canvas.translate(pad.toDouble(), pad.toDouble());
+            if (rim) art.paintRim(canvas, size, emblemRim / 2);
+            art.paint(canvas, size);
+          });
+      final bare = await draw(rim: false), ringed = await draw(rim: true);
+      bool solid(int x, int y) => x >= 0 && y >= 0 && x < w && y < tall && bare[(y * w + x) * 4 + 3] >= 128;
+      // 뾰족한 모서리의 띠는 대각선으로 더 나간다(40도에서 폭의 3배)
+      const reach = wide * 3 + 1.5;
+      final bad = <String>[];
+      for (var y = 0; y < tall; y++) {
+        for (var x = 0; x < w; x++) {
+          final i = (y * w + x) * 4;
+          if (bare[i + 3] == 255) {
+            for (var k = 0; k < 4; k++) {
+              if ((bare[i + k] - ringed[i + k]).abs() > 4) bad.add('그림이 바뀜 ($x,$y) ${bare[i + k]} ${ringed[i + k]}');
+            }
+            continue;
+          }
+          if (bare[i + 3] > 0) continue;
+          final alpha = ringed[i + 3];
+          final window = alpha > 0 ? reach.ceil() : wide.ceil();
+          var away = double.infinity;
+          for (var dy = -window; dy <= window; dy++) {
+            for (var dx = -window; dx <= window; dx++) {
+              if (solid(x + dx, y + dy)) away = math.min(away, math.sqrt(dx * dx + dy * dy));
+            }
+          }
+          if (away > reach && alpha > 0) bad.add('띠가 멀리 나감 ($x,$y)');
+          if (away <= wide - 1.5 && alpha < 200) bad.add('띠가 끊김 ($x,$y)');
+          if (alpha == 255 && (ringed[i] < 250 || ringed[i + 1] < 250 || ringed[i + 2] < 250)) bad.add('띠가 희지 않음 ($x,$y)');
+        }
+      }
+      expect(bad, isEmpty, reason: '${r['id']}');
+    }
+  });
+
+  testWidgets('여러 조각이 맞붙은 둥근 기호의 띠도 매끈한 원이다', (tester) async {
+    await load(tester);
+    const side = 400, h = 360.0;
+    final parts = [for (final r in drawn) if ('${r['vector']}'.startsWith('o_nagoya/')) r];
+    expect(parts, isNotEmpty);
+    for (final r in parts) {
+      final art = EmblemArts.instance[r['vector'] as String]!;
+      final px = await raster(tester, side, side, (canvas) {
+        canvas.translate(20, 20);
+        art.paintRim(canvas, const Size(h, h), emblemRim / 2);
+        art.paint(canvas, const Size(h, h));
+      });
+      final radii = <double>[];
+      for (var degree = 0.0; degree < 360; degree += 0.25) {
+        final way = Offset.fromDirection(degree * math.pi / 180);
+        var far = 199.0;
+        while (far > 0) {
+          final p = const Offset(side / 2, side / 2) + way * far;
+          if (px[(p.dy.floor() * side + p.dx.floor()) * 4 + 3] >= 128) break;
+          far -= 0.25;
+        }
+        radii.add(far);
+      }
+      expect(radii.reduce(math.max) - radii.reduce(math.min), lessThan(2), reason: '${r['id']}');
+    }
+  });
+
+  testWidgets('어두운 화면의 흰 띠: 자리는 그대로이고, 밝은 화면에는 없고, 흐리면 함께 흐려진다', (tester) async {
+    final mark = LineMark(code: 'P', emblem: of('jr_west_P'), color: 1);
+    Future<List<int>> beside(Brightness brightness, {double opacity = 1}) async {
+      final key = await pump(tester, mark, brightness: brightness, opacity: opacity);
+      final size = tester.getSize(find.byType(LineMark));
+      expect(size.height, closeTo(18, 0.01));
+      expect(size.width, closeTo(18 * (data['jr_west_P']!['aspect'] as num), 0.01));
+      final px = await pixels(tester, key);
+      // 둘레 4dp, 화소 3배: 왼쪽 끝 바로 밖의 화소
+      final at = ((4 + 9) * 3 * (18 + 8) * 3 + 4 * 3 - 1) * 4;
+      return px.sublist(at, at + 3);
+    }
+
+    List<int> ground(AppTokens tokens) => [for (final v in [tokens.paper.r, tokens.paper.g, tokens.paper.b]) (v * 255).round()];
+    expect(await beside(Brightness.dark), everyElement(greaterThan(240)));
+    expect(await beside(Brightness.light), ground(AppTokens.light));
+    final faded = await beside(Brightness.dark, opacity: 0.45);
+    for (final (i, v) in ground(AppTokens.dark).indexed) {
+      expect(faded[i], closeTo(255 * 0.45 + v * 0.55, 8));
+    }
+  });
+
   testWidgets('기호 둘레에 판·테·여백을 두지 않는다: 위젯의 네모는 기호 그림의 크기다', (tester) async {
     for (final brightness in Brightness.values) {
       for (final r in drawn) {
