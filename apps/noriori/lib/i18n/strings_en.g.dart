@@ -1182,6 +1182,7 @@ class _Translations$journey$en implements Translations$journey$ko {
 	);
 	@override String get linesShow => 'Show lines';
 	@override String get linesHide => 'Hide lines';
+	@override String viaStation({required Object name}) => 'via ${name}';
 	@override String get viaHint => 'Not here? Add a via station';
 	@override String get viaFull => 'Change via stations';
 	@override String linesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
@@ -2518,6 +2519,7 @@ extension on TranslationsEn {
 			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Same as 1 · ${n} line', other: 'Same as 1 · ${n} lines', ), 
 			'journey.linesShow' => 'Show lines',
 			'journey.linesHide' => 'Hide lines',
+			'journey.viaStation' => ({required Object name}) => 'via ${name}',
 			'journey.viaHint' => 'Not here? Add a via station',
 			'journey.viaFull' => 'Change via stations',
 			'journey.linesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} line', other: '${n} lines', ), 

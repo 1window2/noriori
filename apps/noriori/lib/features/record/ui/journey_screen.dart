@@ -21,6 +21,7 @@ import '../controller/journey_display.dart';
 import '../controller/line_search_controller.dart';
 import '../controller/record_list_controller.dart' show nodeNamesOnProvider, recordCommandsProvider;
 import 'journey_choice_sheet.dart';
+import 'journey_choice_tile.dart';
 import 'journey_detail.dart';
 import 'line_mark.dart';
 import 'route_figure.dart';
@@ -639,6 +640,10 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     // 법적 노선 이름은 목록·그림과 같은 규칙이다
     final routeNames = display?.routeNames ?? const <String, String>{};
     String legalOf(int i) => display?.naming.of(labels![i].line, routeNames[legs[i].routeId]) ?? labels![i].line;
+    // 똑같이 읽히는 다른 후보와 가르는 말. 목록과 같은 말을 그 구간 이름 뒤에 단다
+    final notes = display == null || journey == null
+        ? const <int, ChoiceNote>{}
+        : {for (final c in display.choices) if (c.journey.pathKey == journey.pathKey) for (final note in c.notes.values) note.leg: note};
     final segments = marks == null || labels == null
         ? null
         : displaySegments(network, journey!, marks, labels, serviceNames: serviceNames, naming: display?.naming, routeNames: routeNames);
@@ -879,7 +884,8 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                   if (marks != null && labels != null && i < labels.length)
                     JourneyLegBand(
                       mark: marks[i],
-                      name: marks[i].serviceId != null ? (serviceNames[marks[i].serviceId] ?? marks[i].serviceId!) : legalOf(i),
+                      name: '${marks[i].serviceId != null ? (serviceNames[marks[i].serviceId] ?? marks[i].serviceId!) : legalOf(i)}'
+                          '${choiceNoteText(context, notes[i])}',
                       legal: legalOf(i),
                       km: '${kmLabelOf(leg.meters, estimated: network.kmEstimatedBetween(leg.lineId, leg.from, leg.to, date: journey.dated ? journey.day : null))} km',
                       options: marks[i].options.length,

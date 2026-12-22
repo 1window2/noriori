@@ -1011,6 +1011,7 @@
     },
     "linesShow": "Show lines",
     "linesHide": "Hide lines",
+    "viaStation": "via $name",
     "viaHint": "Not here? Add a via station",
     "viaFull": "Change via stations",
     "linesCount": {

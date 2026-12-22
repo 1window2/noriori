@@ -2511,6 +2511,9 @@ class Translations$journey$ko {
 	/// ko: '노선 이름 접기'
 	String get linesHide => '노선 이름 접기';
 
+	/// ko: '$name 경유'
+	String viaStation({required Object name}) => '${name} 경유';
+
 	/// ko: '원하는 경로가 없으면 경유역 추가'
 	String get viaHint => '원하는 경로가 없으면 경유역 추가';
 
@@ -4287,6 +4290,7 @@ extension on Translations {
 			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '1번과 같음 · 노선 ${n}', ), 
 			'journey.linesShow' => '노선 이름 보기',
 			'journey.linesHide' => '노선 이름 접기',
+			'journey.viaStation' => ({required Object name}) => '${name} 경유',
 			'journey.viaHint' => '원하는 경로가 없으면 경유역 추가',
 			'journey.viaFull' => '경유역 바꾸기',
 			'journey.linesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '노선 ${n}', ), 

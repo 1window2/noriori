@@ -15,6 +15,7 @@ import 'package:noriori/features/record/controller/journey_controller.dart';
 import 'package:noriori/features/record/controller/journey_display.dart';
 import 'package:noriori/features/record/controller/journey_worker.dart' show computeChoices, journeyCalls;
 import 'package:noriori/features/record/controller/record_list_controller.dart' show nodeNamesOnProvider;
+import 'package:noriori/features/record/ui/journey_choice_tile.dart';
 import 'package:noriori/features/record/ui/line_mark.dart';
 import 'package:noriori/features/record/ui/route_figure.dart';
 import 'package:noriori/i18n/strings.g.dart';
@@ -459,6 +460,38 @@ void main() {
       }
     });
   }
+
+  testWidgets('노선 이름과 갈아타는 역이 똑같은 후보는 그 후보만 서는 역이나 계통 이름으로 갈린다', skip: skip != null, (tester) async {
+    final displays = (await tester.runAsync(() => _packDisplays(language: 'ja', const [
+          ('n_tokyo', 'n_tsurumi'), // 品鶴線 쪽
+          ('n_osaka', 'n_shin_osaka'), // 사이에 역이 없는 梅田貨物線
+          ('n_edogawa', 'n_kagohara'), // 尾久·埼京線 쪽
+          ('n_deyashiki', 'n_tennoji'), // 고리의 두 방향
+          ('n_yokohama', 'n_omiya'), // 갈리는 후보뿐이면 붙이지 않는다
+        ])))!;
+    late BuildContext context;
+    await tester.pumpWidget(TranslationProvider(child: MaterialApp(home: Builder(builder: (c) {
+      context = c;
+      return const SizedBox();
+    }))));
+    String shown(ChoiceView c) => '${c.reading}|${[for (final k in c.segments.indexed) choiceNoteText(context, c.notes[k.$1])].join('|')}';
+    for (final (i, display) in displays.indexed) {
+      expect(display.choices.map(shown).toSet(), hasLength(display.choices.length));
+      final twins = <String, List<ChoiceView>>{};
+      for (final choice in display.choices) {
+        (twins[choice.reading] ??= []).add(choice);
+      }
+      expect(twins.values.any((list) => list.length > 1), i < 4);
+      for (final list in twins.values) {
+        if (list.length == 1) expect(list.single.notes, isEmpty);
+      }
+    }
+    // 1번은 이름 그대로이고, 다른 칸을 지나는 후보는 1번과 다른 구간이다
+    expect(displays.first.choices.first.notes, isEmpty);
+    expect(displays.first.choices[1].notes[0]?.via, isTrue);
+    expect(displays.first.choices[1].diff, contains(0));
+    expect(displays[1].choices[1].notes[0]?.via, isFalse);
+  });
 
   testWidgets('구간 이름과 기호는 같은 것이다: 법적 노선 이름에는 노선 것만, 계통 이름에는 계통 것만. 고른 계통은 그림·타일 색에도 든다', skip: skip != null, (tester) async {
     final displays = (await tester.runAsync(() => _packDisplays([...trips, ('n_tokyo', 'n_ueno')])))!;

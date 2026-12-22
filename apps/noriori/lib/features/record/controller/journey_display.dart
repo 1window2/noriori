@@ -12,7 +12,8 @@ import 'record_list_controller.dart' show nodeNamesOnProvider;
 //
 // - 표시 구간: 같은 계통 묶음(직통 줄·고른 계통, core `legMarks`의 run) 또는 이어 탄 같은 법적 노선. 후보 타일의 「환승역 사슬」과
 //   띠, 상세 머리 띠가 같은 구간을 쓴다.
-// - 1번 대비: 표시 구간 열쇠(역 묶음|계통 또는 노선|역 묶음)의 가장 긴 공통 부분 열로 짝짓고, 짝이 2구간 이상 이어지면 접는다.
+// - 가르는 말: 이름과 갈아타는 역이 모두 같은 후보는 뒤 후보의 노선 이름 뒤에 그 후보만 서는 역이나 계통 이름을 붙인다.
+// - 1번 대비: 표시 구간 열쇠(역 묶음|계통 또는 노선|역 묶음|칸 열)의 가장 긴 공통 부분 열로 짝짓고, 짝이 2구간 이상 이어지면 접는다.
 // - 갈림: 고른 후보가 다른 후보의 칸에서 벗어나는 첫 칸의 출발 역(상세의 「다른 경로 n」).
 
 /// 팩의 노선·계통 색·기호 표. 표가 빈 팩이면 빈 것이다.
@@ -102,7 +103,7 @@ final class DisplaySegment {
   final LegMark mark;
   final int meters;
 
-  /// 1번 대비 열쇠 「역 묶음|계통 또는 노선|역 묶음」.
+  /// 1번 대비 열쇠 「역 묶음|계통 또는 노선|역 묶음|칸 열」. 이름과 두 끝이 같아도 다른 선로로 가면 다른 구간이다.
   final String key;
 }
 
@@ -141,7 +142,8 @@ List<DisplaySegment> displaySegments(
       name: service != null ? (serviceNames[service] ?? service) : (naming?.of(legal, routeNames[legs[i].routeId]) ?? legal),
       mark: mark,
       meters: [for (var j = i; j <= k; j++) legs[j].meters].fold(0, (sum, m) => sum + m),
-      key: '${group(legs[i].from)}|${service ?? legs[i].lineId}|${group(legs[k].to)}',
+      key: '${group(legs[i].from)}|${service ?? legs[i].lineId}|${group(legs[k].to)}|'
+          '${[for (var j = i; j <= k && j < journey.edges.length; j++) ...journey.edges[j]].join(',')}',
     ));
     i = k + 1;
   }
@@ -317,6 +319,87 @@ List<ChoiceView> _compared(List<ChoiceView> choices) {
   return choices;
 }
 
+/// 이름이 같은 후보를 가르는 말. [via]면 그 후보만 서는 역(「무사시코스기 경유」), 아니면 계통의 그날 이름(「도쿄~고베」)이다.
+/// [leg]는 그 역·계통이 있는 구간(법적 노선 구간) 번호다.
+typedef ChoiceNote = ({String name, bool via, int leg});
+
+/// 노선 이름과 갈아타는 역까지 똑같이 읽히는 후보들에 가르는 말을 붙인다. 앞 후보는 이름 그대로 두고 뒤 후보부터 붙인다:
+/// 1. 그 후보만 서는 역이 있으면, 그런 역이 있는 첫 표시 구간에 그 역들의 가운데 역.
+/// 2. 뒤 후보에 그런 역이 없으면 앞 후보에 붙인다.
+/// 3. 어느 쪽에도 없으면(大阪→新大阪의 東海道本線과 梅田貨物線) 계통이 다른 첫 구간에 계통 이름.
+void _tellApart(Network network, List<ChoiceView> choices, Map<String, String> names, Map<String, String> routeNames) {
+  String group(String node) => network.data.nodeGroups[node] ?? node;
+  for (final choice in choices) {
+    choice.notes = const {};
+  }
+  final same = <String, List<ChoiceView>>{};
+  for (final choice in choices) {
+    (same[choice.reading] ??= []).add(choice);
+  }
+  for (final twins in same.values.where((list) => list.length > 1)) {
+    ({int segment, ChoiceNote note})? station(ChoiceView choice) {
+      final passed = {
+        for (final twin in twins)
+          if (!identical(twin, choice))
+            for (final step in twin.steps) group(step.from),
+      };
+      final ends = {group(choice.journey.legs.first.from), group(choice.journey.legs.last.to)};
+      for (final (k, segment) in choice.segments.indexed) {
+        final own = [
+          for (final step in choice.steps)
+            if (step.leg >= segment.first && step.leg <= segment.last)
+              if (!passed.contains(group(step.from)) && !ends.contains(group(step.from)) && names.containsKey(step.from))
+                if (network.stopsOn(choice.journey.legs[step.leg].routeId, step.from, choice.journey.day)) step,
+        ];
+        if (own.isEmpty) continue;
+        final middle = own[own.length ~/ 2];
+        return (segment: k, note: (name: names[middle.from]!, via: true, leg: middle.leg));
+      }
+      return null;
+    }
+
+    ({int segment, ChoiceNote note})? route(ChoiceView choice) {
+      final others = {for (final twin in twins) if (!identical(twin, choice)) for (final leg in twin.journey.legs) leg.routeId};
+      for (final (k, segment) in choice.segments.indexed) {
+        for (var i = segment.first; i <= segment.last; i++) {
+          final id = choice.journey.legs[i].routeId;
+          if (routeNames[id] case final name? when !others.contains(id)) return (segment: k, note: (name: name, via: false, leg: i));
+        }
+      }
+      return null;
+    }
+
+    void put(ChoiceView choice, ({int segment, ChoiceNote note})? found) {
+      if (found != null) choice.notes = {found.segment: found.note};
+    }
+
+    final later = twins.skip(1).toList();
+    for (final choice in later) {
+      put(choice, station(choice));
+    }
+    if (later.any((c) => c.notes.isEmpty)) put(twins.first, station(twins.first));
+    final bare = twins.where((c) => c.notes.isEmpty).toList();
+    if (bare.length < 2) continue;
+    for (final choice in bare.skip(1)) {
+      put(choice, route(choice));
+    }
+  }
+}
+
+/// 후보마다 다른 후보 모두가 지나지는 않는 정차역. 이름이 같은 후보를 가르는 말([_tellApart])에 쓸 이름을 미리 읽는다.
+Set<String> _ownStations(Network network, List<ChoiceView> choices) {
+  final passes = <String, int>{};
+  for (final choice in choices) {
+    for (final node in {for (final step in choice.steps) step.from}) {
+      passes[node] = (passes[node] ?? 0) + 1;
+    }
+  }
+  return {
+    for (final MapEntry(key: node, value: count) in passes.entries)
+      if (count < choices.length && network.isShown(node)) node,
+  };
+}
+
 /// 후보 하나의 표시 자료.
 final class ChoiceView {
   ChoiceView({
@@ -356,6 +439,17 @@ final class ChoiceView {
 
   /// 1번과 같아 접을 수 있는 표시 구간 묶음.
   Map<int, int> same = const {};
+
+  /// 똑같이 읽히는 다른 후보와 가르는 말. 표시 구간 번호가 열쇠다([_tellApart]).
+  Map<int, ChoiceNote> notes = const {};
+
+  /// 목록에서 읽히는 글(노선 이름과 갈아타는 역). 가르는 말은 넣지 않는다.
+  String get reading => [
+        for (final (k, segment) in segments.indexed) ...[
+          segment.name,
+          if (k < stops.length && stops[k].mark != StopMark.stay) '${stops[k].name}→${stops[k].walkName ?? ''}',
+        ],
+      ].join('\n');
 
   int get meters => journey.meters;
 
@@ -448,9 +542,11 @@ final class JourneyDisplay {
           naming: naming,
           routeNames: routeNames,
         );
+    final views = _compared([for (final c in choices) view(c, marks[c.journey.pathKey] ?? c.marks)]);
+    _tellApart(network, views, names, routeNames);
     return JourneyDisplay(
       query: query,
-      choices: _compared([for (final c in choices) view(c, marks[c.journey.pathKey] ?? c.marks)]),
+      choices: views,
       first: first,
       tree: tree,
       names: names,
@@ -665,9 +761,11 @@ final journeyDisplayProvider = FutureProvider.autoDispose.family<JourneyDisplay?
     ...nodes,
     for (final branch in shape.branches)
       for (final run in branch.runs) ...[run.from, run.to],
+    if (choices.length > 1) ..._ownStations(network, choices),
   };
   final names = wanted.isEmpty ? const <String, String>{} : await nodeNames(wanted, date: query.span?.hi);
   final tree = draw({for (final node in nodes) node: figureNameLanes(names[node] ?? node)});
+  _tellApart(network, choices, names, book.routes);
   final first = answer.choices.first;
   return JourneyDisplay(
     query: query,

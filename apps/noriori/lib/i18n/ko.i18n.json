@@ -969,6 +969,7 @@
     },
     "linesShow": "노선 이름 보기",
     "linesHide": "노선 이름 접기",
+    "viaStation": "$name 경유",
     "viaHint": "원하는 경로가 없으면 경유역 추가",
     "viaFull": "경유역 바꾸기",
     "linesCount": {

@@ -1140,6 +1140,7 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	);
 	@override String get linesShow => '路線名を表示';
 	@override String get linesHide => '路線名を隠す';
+	@override String viaStation({required Object name}) => '${name}経由';
 	@override String get viaHint => '目的の経路がなければ経由駅を追加';
 	@override String get viaFull => '経由駅を変更';
 	@override String linesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
@@ -2472,6 +2473,7 @@ extension on TranslationsJa {
 			'journey.sameAsFirst' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '1と同じ・${n}路線', ), 
 			'journey.linesShow' => '路線名を表示',
 			'journey.linesHide' => '路線名を隠す',
+			'journey.viaStation' => ({required Object name}) => '${name}経由',
 			'journey.viaHint' => '目的の経路がなければ経由駅を追加',
 			'journey.viaFull' => '経由駅を変更',
 			'journey.linesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}路線', ), 

@@ -33,6 +33,12 @@ const chainBudget = 4;
 /// 압축은 이만큼 줄을 아낄 때만 쓴다(역 이름이 길이를 정하는 도심 경로에서 노선 이름만 잃는 것을 막음).
 const compactSaving = 2;
 
+/// 이름이 같은 후보를 가르는 말(「(무사시코스기 경유)」). 없으면 빈 글이다.
+String choiceNoteText(BuildContext context, ChoiceNote? note) {
+  if (note == null) return '';
+  return parenthesized(context, note.via ? context.t.journey.viaStation(name: note.name) : note.name);
+}
+
 class _ChainBuilder {
   _ChainBuilder(this.context, this.choice, this.form);
 
@@ -69,7 +75,8 @@ class _ChainBuilder {
   /// 노선 한 구간: 첫 낱말에 배지(또는 색 칩), 끝 낱말에 뒤 구분자. 일본어는 한 덩어리.
   List<ChainUnit> _line(int k, String tail) {
     final segment = choice.segments[k];
-    final words = cjk ? [segment.name] : segment.name.split(' ');
+    final name = '${segment.name}${choiceNoteText(context, choice.notes[k])}';
+    final words = cjk ? [name] : name.split(' ');
     final style = _lineStyle(k);
     final mark = segment.mark;
     final markW = LineMark.widthOf(context, code: mark.code, shape: mark.shape) + 4;
@@ -176,7 +183,7 @@ class _ChainBuilder {
       final last = k == n - 1;
       final stop = last || k >= choice.stops.length ? null : choice.stops[k];
       final stay = stop != null && stop.mark == StopMark.stay;
-      final keep = !compact || (second && choice.diff.contains(k));
+      final keep = !compact || (second && choice.diff.contains(k)) || choice.notes.containsKey(k);
       final tail = last ? '' : (stay ? ' · ' : (compact && !keep ? '' : gap));
       if (keep) {
         out.addAll(_line(k, tail));
@@ -354,7 +361,10 @@ class JourneyChoiceTile extends StatelessWidget {
     ].join(' · ');
     final shape = choiceStrip(context, choice, emphasis: second);
     final names = [
-      for (final (k, segment) in choice.segments.indexed) ...[segment.name, if (k < choice.stops.length) choice.stops[k].name],
+      for (final (k, segment) in choice.segments.indexed) ...[
+        '${segment.name}${choiceNoteText(context, choice.notes[k])}',
+        if (k < choice.stops.length) choice.stops[k].name,
+      ],
     ].join(', ');
     return LayoutBuilder(builder: (context, box) {
       // 글 폭 = 타일 폭 − 왼쪽 16 − 라디오 24 − 틈 12 − 오른쪽 20

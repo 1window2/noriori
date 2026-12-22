@@ -969,6 +969,7 @@
     },
     "linesShow": "路線名を表示",
     "linesHide": "路線名を隠す",
+    "viaStation": "${name}経由",
     "viaHint": "目的の経路がなければ経由駅を追加",
     "viaFull": "経由駅を変更",
     "linesCount": {
