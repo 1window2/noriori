@@ -302,9 +302,15 @@ final class RecordCommands {
     ));
   }
 
+  /// [ride]를 나눌 때 만든 시각을 비켜야 할 기록. `splitRide`의 `kin`에 준다.
+  Future<List<Ride>> cutKin(Ride ride) => _records.cutKin(ride);
+
   /// 기록 나누기. 원래 기록과 조각을 한 변경으로 쓴다. 되돌리기 한 번이면 나누기 전 기록 하나로 돌아온다 (DESIGN §8.2).
-  Future<Change> split(Ride before, List<Ride> pieces) =>
-      _records.apply(Change(before: [before], after: pieces));
+  /// 조각 사이에 만든 시각이 모자라 옮긴 이웃 조각도 같은 변경이다.
+  Future<Change> split(CutDone cut) => _records.apply(Change(
+        before: [cut.before, for (final row in cut.moved) row.before],
+        after: [...cut.after, for (final row in cut.moved) row.after],
+      ));
 
   /// 되돌리기는 새 변경이다. 그 사이 나간 백업을 이긴다.
   Future<void> undo(Change change) => _records.apply(change.undo(now: _now()));

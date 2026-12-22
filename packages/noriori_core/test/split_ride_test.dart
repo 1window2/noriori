@@ -146,7 +146,7 @@ void main() {
       final done = split(network, ride([leg(0, 'rl', 'l', 'a', 'd')], date: '2020-01-02'), {1, 3}) as CutDone;
       expect([for (final r in done.after) r.rideId.value], ['ride', 's-0', 's-1']);
       expect([for (final r in done.after) ends(r)], [('a', 'b'), ('b', 'c'), ('c', 'd')]);
-      expect([for (final r in done.after) r.createdAt], [100, 101, 102]);
+      expect([for (final r in done.after) r.createdAt], [100, 111, 122]);
       for (final piece in done.after) {
         expect(piece.isDeleted, isFalse);
         expect(piece.importRaw, isNull);
@@ -247,7 +247,7 @@ void main() {
         deviceId: base.deviceId,
       );
       final pieces = (split(network, late, {1, 3}) as CutDone).after;
-      expect([for (final r in pieces) r.createdAt], [c - 2, c - 1, c]);
+      expect([for (final r in pieces) r.createdAt], [c - 22, c - 11, c]);
       expect({for (final r in pieces) jstDate(r.createdAt)}, {jstDate(c)});
     });
 

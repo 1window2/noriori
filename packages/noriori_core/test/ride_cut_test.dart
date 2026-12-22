@@ -206,7 +206,7 @@ void main() {
     final done = cut(network, ride([leg(0, 'rl', 'l', 'a', 'd')], date: '2020-01-02'), {2, 3}) as CutDone;
     final [front, off, back] = done.after;
     // 조각은 같은 JST 날 안에서 경로 차례로 1ms씩 다르다. 가져온 원문은 버리고 출처는 둔다
-    expect([for (final piece in done.after) piece.createdAt], [100, 101, 102]);
+    expect([for (final piece in done.after) piece.createdAt], [100, 111, 122]);
     for (final piece in done.after) {
       expect(piece.dateInput, '2020-01-02');
       expect(piece.tripId?.value, 'trip');

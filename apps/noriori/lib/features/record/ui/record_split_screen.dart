@@ -97,7 +97,9 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
     try {
       final ride = widget.ride;
       final day = _day;
+      final commands = ref.read(recordCommandsProvider);
       final names = await ref.read(rideNodeNamesProvider(ride).future);
+      final kin = await commands.cutKin(ride);
       if (!mounted) return;
       final book = ref.read(nameBookOnProvider(day));
       final now = ref.read(nowProvider)();
@@ -112,14 +114,14 @@ class _RecordSplitScreenState extends ConsumerState<RecordSplitScreen> {
         lineNameOf: (line) => book.lines[line] ?? line,
         newId: () => newUuid(now + ++next),
         now: now,
+        kin: kin,
       );
       if (outcome is! CutDone) {
         showNotice(messenger, outcome is CutBlocked ? _why(outcome.reason) : t.split.failed, noWidow: true);
         if (mounted) setState(() => _saving = false);
         return;
       }
-      final commands = ref.read(recordCommandsProvider);
-      final change = await commands.split(outcome.before, outcome.after);
+      final change = await commands.split(outcome);
       navigator.pop(true);
       showUndoSnack(
         messenger,

@@ -86,24 +86,25 @@ final class SectionCommands {
 
   /// 덮는 기록을 전부 자른다. 하나라도 막히면 아무것도 고치지 않는다. [only]가 있으면 그 기록만 자른다.
   Future<SectionEdit> turnOff(String lineId, Iterable<DiagramSection> sections, {Set<RideId>? only}) async {
-    final (:before, :after, trimmed: _, :stopped) = await _cut(lineId, sections, only: only);
+    final (:before, :after, :cut, trimmed: _, :stopped) = await _cut(lineId, sections, only: only);
     if (stopped != null) return stopped;
     final change = await _ref.read(sessionProvider).records.apply(Change(before: before, after: after));
-    return SectionOff(change, before.length);
+    return SectionOff(change, cut.length);
   }
 
   /// [turnOff]가 무엇을 고칠지 미리 본다.
   Future<SectionOffPreview> previewOff(String lineId, Iterable<DiagramSection> sections) async {
     final cut = await _cut(lineId, sections);
-    return SectionOffPreview(rides: {for (final ride in cut.before) ride.rideId}, trimmed: cut.trimmed, stopped: cut.stopped);
+    return SectionOffPreview(rides: cut.cut, trimmed: cut.trimmed, stopped: cut.stopped);
   }
 
-  Future<({List<Ride> before, List<Ride> after, int trimmed, SectionEdit? stopped})> _cut(
+  /// [cut]은 자르거나 지우는 기록이다. 바뀌는 행에는 만든 시각만 옮긴 이웃 조각([CutDone.moved])도 들어 더 많을 수 있다.
+  Future<({List<Ride> before, List<Ride> after, Set<RideId> cut, int trimmed, SectionEdit? stopped})> _cut(
     String lineId,
     Iterable<DiagramSection> sections, {
     Set<RideId>? only,
   }) async {
-    const nothing = (before: <Ride>[], after: <Ride>[], trimmed: 0, stopped: SectionUntouched());
+    const nothing = (before: <Ride>[], after: <Ride>[], cut: <RideId>{}, trimmed: 0, stopped: SectionUntouched());
     final session = _ref.read(sessionProvider);
     final network = _ref.read(networkProvider);
     final units = {
@@ -122,10 +123,19 @@ final class SectionCommands {
     };
     final names = await _ref.read(packReaderProvider).nodeNames(nodes, lineId: lineId);
     final now = _ref.read(nowProvider)();
-    final before = <Ride>[];
-    final after = <Ride>[];
+    final before = <RideId, Ride>{};
+    final after = <RideId, Ride>{};
+    final cut = <RideId>{};
     var trimmed = 0;
-    for (final ride in rides) {
+    for (final was in rides) {
+      // 앞에서 나눈 기록이 이 기록의 만든 시각을 옮겼거나 그 이웃 조각일 수 있다. 지금까지 바꾼 값 위에서 자른다
+      final ride = after[was.rideId] ?? was;
+      final kin = [
+        for (final row in await session.records.cutKin(ride))
+          if (!after.containsKey(row.rideId)) row,
+        for (final row in after.values)
+          if (isCutKin(ride, row)) row,
+      ];
       final outcome = cutSection(
         ride,
         network,
@@ -134,20 +144,29 @@ final class SectionCommands {
         nameOf: (node) => names[node] ?? node,
         newId: _id,
         now: now,
+        kin: kin,
       );
       switch (outcome) {
         case CutMissed():
           break;
         case CutBlocked(:final reason):
-          return (before: const <Ride>[], after: const <Ride>[], trimmed: 0, stopped: SectionRefused(reason));
-        case CutDone(before: final old, after: final pieces):
-          before.add(old);
-          after.addAll(pieces);
+          return (before: const <Ride>[], after: const <Ride>[], cut: const <RideId>{}, trimmed: 0, stopped: SectionRefused(reason));
+        case CutDone(after: final pieces, :final moved):
+          cut.add(was.rideId);
+          before.putIfAbsent(was.rideId, () => was);
+          for (final piece in pieces) {
+            after[piece.rideId] = piece;
+          }
+          for (final row in moved) {
+            // 이번에 새로 만든 조각은 바꾸기 전 값이 없다
+            if (!after.containsKey(row.before.rideId)) before[row.before.rideId] = row.before;
+            after[row.before.rideId] = row.after;
+          }
           if (pieces.any((piece) => !piece.isDeleted)) trimmed++;
       }
     }
-    if (before.isEmpty) return nothing;
-    return (before: before, after: after, trimmed: trimmed, stopped: null);
+    if (cut.isEmpty) return nothing;
+    return (before: [...before.values], after: [...after.values], cut: cut, trimmed: trimmed, stopped: null);
   }
 
   /// 안 탄 구간을 켠다. 이어진 구간마다 삭제 조각을 되살리거나 날짜 없는 기록을 만든다.

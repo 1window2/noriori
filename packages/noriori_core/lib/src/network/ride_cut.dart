@@ -1,9 +1,9 @@
-import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../date/period.dart';
 import '../score/km_estimate.dart';
 import '../ids.dart';
 import '../records/derived.dart';
+import '../records/piece_times.dart';
 import '../records/record.dart';
 import 'leg_line.dart';
 import 'network.dart';
@@ -40,10 +40,13 @@ final class CutBlocked extends CutOutcome {
 
 /// [before]를 [after]로 바꾸면 끝난다. 남는 조각이 없으면 원래 기록의 삭제 표시 하나다.
 final class CutDone extends CutOutcome {
-  const CutDone(this.before, this.after);
+  const CutDone(this.before, this.after, {this.moved = const []});
 
   final Ride before;
   final List<Ride> after;
+
+  /// 만든 시각만 옮긴 이웃 조각. 조각 사이에 남은 시각이 없을 때만 있다([pieceTimes]). 한 변경에 함께 쓴다.
+  final List<({Ride before, Ride after})> moved;
 }
 
 /// 펼친 경로의 한 칸. [at]은 기록 전체에서의 칸 번호다(같은 칸을 두 번 지나는 고리·올가미도 자리로 가른다).
@@ -91,6 +94,7 @@ typedef _Walked = ({List<_Hop> hops, List<Expansion> expansions});
 /// 기록에서 [offUnits]에 든 구간을 잘라 낸다 (ARCHITECTURE §3.4 `cutSection`).
 ///
 /// 남는 조각의 맨 앞이 원래 ID를 갖고, 끈 구간은 삭제 표시 조각으로 남는다. 조각을 만드는 규칙은 기록 나누기([splitRide])와 같다(`_partition`).
+/// [kin]은 만든 시각을 비켜야 할 기록이다([isCutKin]). 저장하는 쪽은 꼭 준다.
 CutOutcome cutSection(
   Ride ride,
   Network network, {
@@ -99,6 +103,7 @@ CutOutcome cutSection(
   required String Function(String node) nameOf,
   required String Function() newId,
   required int now,
+  List<Ride> kin = const [],
 }) {
   final interpreter = RideInterpreter(network);
   final (walked, failed) = _walk(ride, network, interpreter, off: (leg, edge) {
@@ -127,6 +132,7 @@ CutOutcome cutSection(
     nameOf: nameOf,
     newId: newId,
     now: now,
+    kin: kin,
   );
 }
 
@@ -235,7 +241,7 @@ SplitCandidates splittableStops(Ride ride, Network network) {
 ///
 /// [cutAt]은 [SplitStop.index]다. 첫 조각이 원래 ID를 갖고 나머지는 [newId]를 차례로 받는다. [alightAtCuts]면 나눈 역에서
 /// 내린 것으로 적는다(서지 않는 노드는 늘 통과다). 나누기 전 갈아탄 역이던 곳은 끄든 켜든 내린 역이다.
-/// 조각을 다시 펼쳐 경로나 날짜가 달라지면 기록을 건드리지 않고 [CutBlocked]다.
+/// 조각을 다시 펼쳐 경로나 날짜가 달라지면 기록을 건드리지 않고 [CutBlocked]다. [kin]은 [cutSection]과 같다.
 CutOutcome splitRide(
   Ride ride,
   Network network, {
@@ -244,6 +250,7 @@ CutOutcome splitRide(
   required String Function(String node) nameOf,
   required String Function() newId,
   required int now,
+  List<Ride> kin = const [],
   String Function(String lineId)? lineNameOf,
 }) {
   final interpreter = RideInterpreter(network);
@@ -270,6 +277,7 @@ CutOutcome splitRide(
     lineNameOf: lineNameOf,
     newId: newId,
     now: now,
+    kin: kin,
   );
 }
 
@@ -352,7 +360,7 @@ SplitPreview previewSplit(Ride ride, Network network, {required Set<int> cutAt, 
 ///
 /// - 맨 앞의 남는 조각이 원래 ID, 나머지는 새 ID다. 끈 조각([deleted])은 삭제 표시다.
 /// - 가져온 원문(`import_raw`)은 버리고 출처(`import_source`)는 둔다. 원문은 나누기 전 한 줄이다.
-/// - `created_at`은 같은 JST 날 안에서 경로 차례로 1ms씩 다르다. 날짜 없는 기록의 유효 범위 상한(등록일)을 지킨다.
+/// - `created_at`은 같은 JST 날 안에서 경로 차례로 커지고 이미 있는 조각([kin])과 겹치지 않는다([pieceTimes]).
 /// - 한 노선만 남는 조각은 운행 계통을 지운다. 두 노선 이상이면 둔다.
 /// - 갈아탄 역은 그 역이 안쪽 역인 조각에만 남긴다. 끊는 역은 끝이 되므로 빼고, 대신 그 끝을 내린 것으로 적는다.
 /// - 끊는 역은 [alightAtCuts]면 내린 역, 아니면 통과다. 그날 서지 않는 노드는 늘 통과다.
@@ -368,6 +376,7 @@ CutOutcome _partition(
   required String Function(String node) nameOf,
   required String Function() newId,
   required int now,
+  required List<Ride> kin,
   String Function(String lineId)? lineNameOf,
 }) {
   final expansions = walked.expansions;
@@ -390,8 +399,7 @@ CutOutcome _partition(
   }
   final before = interpreter.ride(ride);
   final n = runs.length;
-  final created = ride.createdAt;
-  final sameDay = jstDate(created + n - 1) == jstDate(created);
+  final times = pieceTimes(ride, n, kin: kin);
   // ID는 한 번만 받는다. 다시 만들어도 같은 조각은 같은 ID다
   var keptFirst = false;
   final ids = <RideId>[];
@@ -421,7 +429,7 @@ CutOutcome _partition(
         toAlighted: at == n - 1 ? ride.toAlighted : alight[at],
         updatedAt: now,
         deletedAt: off ? now : null,
-        createdAt: sameDay ? created + at : created - (n - 1 - at),
+        createdAt: times.pieces[at],
         dropService: {for (final leg in legs) leg.lineId}.length < 2,
         dropImportRaw: true,
       );
@@ -432,7 +440,12 @@ CutOutcome _partition(
       if (!same) failed.add(at);
       after.add(piece);
     }
-    if (failed.isEmpty) return CutDone(ride, after);
+    if (failed.isEmpty) {
+      return CutDone(ride, after, moved: [
+        for (final row in kin)
+          if (times.moved[row.rideId] case final to?) (before: row, after: row.madeAt(to)),
+      ]);
+    }
     var eased = false;
     for (final at in failed) {
       for (final k in [at - 1, at]) {

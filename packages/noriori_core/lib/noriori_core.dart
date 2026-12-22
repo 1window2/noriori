@@ -50,6 +50,7 @@ export 'src/records/journey_shape.dart';
 export 'src/records/journey_way_back.dart';
 export 'src/records/merge.dart';
 export 'src/records/merge_preview.dart';
+export 'src/records/piece_times.dart';
 export 'src/records/retention.dart';
 export 'src/records/record.dart';
 export 'src/records/uuid.dart';

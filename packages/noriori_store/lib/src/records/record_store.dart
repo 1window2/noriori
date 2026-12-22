@@ -245,6 +245,22 @@ final class RecordStore {
     return [for (final row in rows) rideFromRow(row, await _legsOf(row.id))];
   }
 
+  /// [ride]를 나눌 때 만든 시각을 비켜야 할 기록([isCutKin]). 휴지통의 조각도 든다. 구간 끄기와 기록 나누기가 조각의 차례를 정할 때 쓴다.
+  Future<List<Ride>> cutKin(Ride ride) async {
+    final journey = ride.journeyId?.value;
+    final rows = await (_db.select(_db.rideTable)
+          ..where((t) =>
+              t.createdAt.isBetweenValues(ride.createdAt - cutKinMs, ride.createdAt + cutKinMs) &
+              (journey == null
+                  ? t.journeyId.isNull() & t.createdAt.equals(ride.createdAt).not()
+                  : t.journeyId.equals(journey))))
+        .get();
+    return [
+      for (final row in rows)
+        if (rideFromRow(row, const []) case final bare when isCutKin(ride, bare)) rideFromRow(row, await _legsOf(row.id)),
+    ];
+  }
+
   Future<Trip?> trip(TripId id) async {
     final row = await (_db.select(_db.tripTable)..where((t) => t.id.equals(id)))
         .getSingleOrNull();
