@@ -868,7 +868,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                           key: const ValueKey('journey-counts'),
                           style: text.bodySmall?.copyWith(color: tokens.textMuted),
                         ),
-                        _HeaderStrip(segments: segments, journey: journey, alight: alight),
+                        _HeaderStrip(segments: segments, journey: journey, calls: calls!, alight: alight),
                       ],
                     ],
                   ),
@@ -1074,10 +1074,11 @@ String _countText(Translations$journey$ko t, List<DisplaySegment> segments, List
 
 /// 상세 머리 띠: 지금 값의 표시 구간(내림 = 틈, 직통 = 금, 도보 = 점). 한 계통 안에서 내리면 그 자리도 끊는다.
 class _HeaderStrip extends StatelessWidget {
-  const _HeaderStrip({required this.segments, required this.journey, required this.alight});
+  const _HeaderStrip({required this.segments, required this.journey, required this.calls, required this.alight});
 
   final List<DisplaySegment> segments;
   final Journey journey;
+  final List<BoundaryCall> calls;
   final List<bool> alight;
 
   @override
@@ -1095,7 +1096,7 @@ class _HeaderStrip extends StatelessWidget {
         pieces.add(StripPiece(meters, color));
         meters = 0;
         if (b + 1 < legs.length) {
-          cuts.add(legs[b].to != legs[b + 1].from ? StripCut.walk : (alighted ? StripCut.alight : StripCut.through));
+          cuts.add(calls[b].kind == BoundaryKind.walk ? StripCut.walk : (alighted ? StripCut.alight : StripCut.through));
         }
       }
     }

@@ -151,9 +151,10 @@ List<DisplaySegment> displaySegments(
 }
 
 /// 경계의 사슬 꼴. 판정은 경로 구간 경계의 처음 값을 그대로 쓴다(목록과 상세 처음 스위치 값이 같게).
+/// [walk]는 두 구간이 다른 노드에서 만나는가다. 판정이 없을 때만 본다: 다른 노드라도 선로가 이어지면(新藤原 会津鬼怒川線→鬼怒川線) 도보가 아니다.
 StopMark stopMarkOf(BoundaryCall? call, {required bool walk}) {
-  if (walk || call?.kind == BoundaryKind.walk) return StopMark.walk;
-  if (call == null) return StopMark.alight;
+  if (call == null) return walk ? StopMark.walk : StopMark.alight;
+  if (call.kind == BoundaryKind.walk) return StopMark.walk;
   if (call.kind == BoundaryKind.via) return call.defaultAlighted ? StopMark.alight : StopMark.via;
   if (!call.defaultAlighted) return StopMark.stay;
   return call.through ? StopMark.through : StopMark.alight;

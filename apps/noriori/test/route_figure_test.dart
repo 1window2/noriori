@@ -493,6 +493,12 @@ void main() {
     expect(displays[1].choices[1].notes[0]?.via, isFalse);
   });
 
+  testWidgets('같은 역의 다른 노드라도 선로가 이어지면 목록에서 도보로 그리지 않는다(新藤原), 이어지지 않으면 도보다(日暮里)', skip: skip != null, (tester) async {
+    final displays = (await tester.runAsync(() => _packDisplays(const [('n_yunishigawa_onsen', 'n_kinugawa_onsen'), ('n_edogawa', 'n_kagohara')])))!;
+    expect(displays.first.choices.first.stops.single.mark, StopMark.through);
+    expect(displays.last.choices.first.stops.first.mark, StopMark.walk);
+  });
+
   testWidgets('구간 이름과 기호는 같은 것이다: 법적 노선 이름에는 노선 것만, 계통 이름에는 계통 것만. 고른 계통은 그림·타일 색에도 든다', skip: skip != null, (tester) async {
     final displays = (await tester.runAsync(() => _packDisplays([...trips, ('n_tokyo', 'n_ueno')])))!;
     void expectSame(JourneyDisplay display) {
