@@ -51,10 +51,8 @@ void main() {
                   seam: journey.seamAt(i)),
       ];
 
-  // 넓은 계통 표식(service_color.wide)은 데이터 판이 채우므로 여기서는 셋을 가짜 행으로 둔다
+  // 넓은 계통 표식(service_color.wide)은 데이터 판이 채우므로 여기서는 가짜 행으로 둔다
   final wide = RouteMarks(services: const [
-    RouteMark(owner: 's_chuo_east', wide: true),
-    RouteMark(owner: 's_chuo_west', wide: true),
     RouteMark(owner: 's_joban', wide: true),
   ]);
 

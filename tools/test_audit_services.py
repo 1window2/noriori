@@ -153,6 +153,26 @@ class Audit(unittest.TestCase):
         for src in('https://example.co.jp/map.pdf (high)','https://ja.wikipedia.org/w/index.php?title=日本の鉄道ラインカラー一覧&oldid=1 (medium)'):s.assertEqual(s.run_(edit=pair('#008000',src))['K272a'],[])
         def bare(o,_):s.row(o,i)['color_unused']['why']=''
         s.hit('K272c',i,edit=bare)
+    def test_naming(s):
+        # 이름 규칙 K273(docs/rules/service-name.md). 단계마다 지금 다니는 계통 하나를 골라 기록이나 이름을 하나씩 망가뜨린다
+        now=[x for x in s.o0['services.json'] if x.get('naming')];by=lambda f:next(x['id'] for x in now if f(x))
+        n3=by(lambda x:x['naming']['step']=='3' and not x['naming'].get('prefix'));n2=by(lambda x:x['naming']['step']=='2나' and '・' not in x['ja'] and '（' in x['ja'])
+        def put(i,f,v):return lambda o,_:s.row(o,i)['naming'].__setitem__(f,v)
+        def cut(i,f):return lambda o,_:s.row(o,i)['naming'].pop(f)
+        def ja(i,f):
+            def g(o,_):x=s.row(o,i);x['ja']=f(x['ja'])
+            return g
+        rows=[('K273a',n3,cut(n3,'read')),('K273a',n3,put(n3,'kind',[4])),('K273b',n3,put(n3,'printed','다른 노선')),('K273c',n3,cut(n3,'through')),('K273c',n3,cut(n3,'other')),('K273c',n3,ja(n3,lambda v:v.split('（')[0])),
+              ('K273e',n3,ja(n3,lambda v:v.split('（')[0])),('K273d',n2,ja(n2,lambda v:'없는線（A–B）')),('K273e','s_takasaki',cut('s_takasaki','plain')),('K273g','s_shimanto_kuroshio',cut('s_shimanto_kuroshio','one_entry'))]
+        def word(o,_):o['service_aliases.json'][s.row(o,n3)['ja']]={'service':n3}
+        def lone(o,_):x=s.row(o,'s_wadamisaki');x['ja']='和田岬線';x['naming']['step']='2가'
+        rows+=[('K273f',n3,word)]
+        for k,i,e in rows:
+            with s.subTest(k=k,i=i):s.hit(k,i,edit=e)
+        # 구간 하나만 덮는 이름 있는 계통은 K273h가 아니다. 정식 노선의 전 구간이면 건다
+        s.assertNotIn('s_wadamisaki',[r[0] for r in s.run_(edit=lone)['K273h']])
+        r=s.m0.execute("select r.id,min(t.seq),max(t.seq) from route r join route_stop t on t.route_id=r.id where r.line_id='l_sakurajima_line'").fetchone();end=lambda q:s.m0.execute('select node_id from route_stop where route_id=? and seq=?',(r[0],q)).fetchone()[0]
+        s.hit('K273h','s_wadamisaki',edit=lone,sql=[('update service_part set route_id=?,from_node=?,to_node=? where service_id=?',r[0],end(r[1]),end(r[2]),'s_wadamisaki')])
     def test_unused_exception(s):
         def extra(o,_):o['service_audit_ok.json']['rows'].append({'check':'K260a','id':s.now,'key':'0','why':'시험'})
         def bare(o,_):o['service_audit_ok.json']['rows'][0]['why']=''

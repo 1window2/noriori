@@ -125,18 +125,10 @@
    "https://ja.wikipedia.org/w/index.php?title=上野東京ライン&oldid=110893206"
   ]
  },
- "中央・総武線各駅停車": {
-  "service": "s_chuo_sobu_local",
-  "ko": "츄오·소부선 각역정차",
-  "why": "中央・総武緩行線의 JR 안내 이름.",
-  "src": [
-   "https://ja.wikipedia.org/w/index.php?title=中央・総武緩行線&oldid=111482954"
-  ]
- },
  "中央緩行線": {
   "service": "s_chuo_sobu_local",
   "ko": "츄오 완행선",
-  "why": "中央・総武緩行線의 中央本線 쪽 이름(JR東日本 노선표).",
+  "why": "中央・総武線各駅停車의 中央本線 쪽 이름(JR東日本 노선표).",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691"
   ]
@@ -144,7 +136,7 @@
  "総武緩行線": {
   "service": "s_chuo_sobu_local",
   "ko": "소부 완행선",
-  "why": "中央・総武緩行線의 総武本線 쪽 이름(JR東日本 노선표).",
+  "why": "中央・総武線各駅停車의 総武本線 쪽 이름(JR東日本 노선표).",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691"
   ]
@@ -974,7 +966,7 @@
   ]
  },
  "긴테쓰 나라선": {
-  "service": "s_kintetsu_nara",
+  "line_id": "l_nara_line_kintetsu",
   "why": "앞 판까지 쓰던 한국어 표기. 찾기에만 남김. 지금 표기: 나무위키 「킨테츠 나라선」 https://namu.wiki/w/%ED%82%A8%ED%85%8C%EC%B8%A0%20%EB%82%98%EB%9D%BC%EC%84%A0 (2026-12-22 열람)",
   "src": [
    "https://namu.wiki/w/%ED%82%A8%ED%85%8C%EC%B8%A0%20%EB%82%98%EB%9D%BC%EC%84%A0"
@@ -1632,6 +1624,191 @@
    "https://ja.wikipedia.org/w/index.php?title=土佐くろしお鉄道中村線&oldid=110024806",
    "https://ja.wikipedia.org/w/index.php?title=土佐くろしお鉄道宿毛線&oldid=106071342",
    "https://www.tosakuro.com/_files/ugd/06d37b_5b7d816c4ef545e3a3a3fcbfcfce7063.pdf"
+  ]
+ },
+ "中央東線": {
+  "id": "sa_chuo_east",
+  "sections": [
+   {
+    "line_id": "l_chuo_main_line",
+    "route": "r_chuo_main_line",
+    "from": "n_shinjuku",
+    "to": "n_shiojiri"
+   }
+  ],
+  "ko": "츄오토선",
+  "en": "Chuo East Line",
+  "kana": "ちゅうおうとうせん",
+  "kana_source": "jawiki「中央本線」revid 112011513: 中央東線（ちゅうおうとうせん）",
+  "why": "中央本線 新宿–塩尻를 가리키는 찾는 말. 회사 목록에서 이 이름을 찾지 못함. 이웃 노선에 들어가는 東京–神田과 따로 있는 神田–代々木는 구간 글에 적지 않음(docs/rules/service-name.md).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691",
+   "https://ja.wikipedia.org/w/index.php?title=中央本線&oldid=111456828",
+   "https://web.archive.org/web/20260824150901/https://timetables.jreast.co.jp/index.html"
+  ]
+ },
+ "中央西線": {
+  "id": "sa_chuo_west",
+  "sections": [
+   {
+    "line_id": "l_chuo_main_line",
+    "route": "r_chuo_main_line",
+    "from": "n_shiojiri",
+    "to": "n_nagoya"
+   }
+  ],
+  "ko": "츄오사이선",
+  "en": "Chuo West Line",
+  "kana": "ちゅうおうさいせん",
+  "kana_source": "jawiki「中央本線」revid 112011513: 中央西線（ちゅうおうさいせん）",
+  "why": "中央本線 塩尻–名古屋를 가리키는 찾는 말. 회사는 中央線을 한 줄로 싣고 맡은 구간을 적음(회사 경계)(docs/rules/service-name.md).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=中央本線&oldid=111456828",
+   "https://ja.wikipedia.org/w/index.php?title=中央線 (名古屋地区)&oldid=111126611",
+   "https://railway.jr-central.co.jp/time-schedule/srch/_pdf/data/202603/chuo_Kiso-fukushima_E_e_ud.pdf",
+   "https://railway.jr-central.co.jp/time-schedule/srch/_pdf/data/202603/chuo_Nagoya_A_w_d.pdf",
+   "https://namu.wiki/w/츄오 본선",
+   "https://traininfo.jr-central.co.jp/zairaisen/data/hp_senku_master_ja.json"
+  ]
+ },
+ "長崎電気軌道2号系統": {
+  "id": "sa_nagasaki_2",
+  "sections": [
+   {
+    "line_id": "l_akasako_branch_line",
+    "route": "r_akasako_branch_line",
+    "from": "n_akasako",
+    "to": "n_sumiyoshi_nagasaki_tram_akasako_branch"
+   },
+   {
+    "line_id": "l_nagasaki_tram_main_line",
+    "route": "r_nagasaki_tram_main_line",
+    "from": "n_sumiyoshi_nagasaki_tram_akasako_branch",
+    "to": "n_nishihamanomachi"
+   },
+   {
+    "line_id": "l_hotarujaya_branch_line",
+    "route": "r_hotarujaya_branch_line",
+    "from": "n_nishihamanomachi",
+    "to": "n_hotarujaya"
+   }
+  ],
+  "ko": "나가사키 전기궤도 2호계통",
+  "en": "Nagasaki Electric Tramway Line 2",
+  "kana": "ながさきでんききどう2ごうけいとう",
+  "kana_source": "jawiki「長崎電気軌道2号系統」revid 111916484 첫 문장 「2号系統」（2ごうけいとう）+사업자 읽기 kana_fix operator:o_nagasaki_electric_tramway ながさきでんききどう",
+  "since": "[1960-05-08..2002-01-02]",
+  "why": "長崎電気軌道赤迫支線 赤迫–住吉 + 長崎電気軌道本線 住吉–西浜町 + 長崎電気軌道蛍茶屋支線 西浜町–蛍茶屋를 가리키는 찾는 말. 회사가 이 번호를 쓰는지 확인하지 못함(docs/rules/service-name.md).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=長崎電気軌道&oldid=111462805",
+   "https://web.archive.org/web/20020102113642/http://www.naga-den.com:80/jikoku/jikoku.html",
+   "https://ja.wikipedia.org/w/index.php?title=長崎電気軌道2号系統&oldid=111916484",
+   "https://www.naga-den.com/"
+  ]
+ },
+ "予讃線（松山–宇和島）": {
+  "id": "sa_yosan_matsuyama_uwajima",
+  "sections": [
+   {
+    "line_id": "l_yosan_line",
+    "route": "r_yosan_line",
+    "from": "n_matsuyama",
+    "to": "n_uwajima"
+   },
+   {
+    "line_id": "l_uchiko_line",
+    "route": "r_uchiko_line",
+    "from": "n_uchiko",
+    "to": "n_niiya"
+   }
+  ],
+  "ko": "요산선 (마츠야마–우와지마)",
+  "en": "Yosan Line (Matsuyama–Uwajima)",
+  "kana": "よさんせん",
+  "kana_source": "팩 names.sqlite 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "since": "2006-03-01",
+  "why": "予讃線 松山–宇和島 + 内子線 内子–新谷를 가리키는 찾는 말. 회사 노선도의 이름은 두 노선을 이어 적은 것(docs/rules/service-name.md).",
+  "src": [
+   "https://www.jr-shikoku.co.jp/01_trainbus/st_number/index.shtm",
+   "https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf",
+   "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692",
+   "https://www.jr-shikoku.co.jp/ 路線図 2025.5.1"
+  ]
+ },
+ "羽衣線": {
+  "id": "sa_hagoromo",
+  "sections": [
+   {
+    "line_id": "l_hanwa_line",
+    "route": "r_hanwa_line_otori_higashi_hagoromo",
+    "from": "n_otori",
+    "to": "n_higashi_hagoromo"
+   }
+  ],
+  "ko": "하고로모선",
+  "en": "Hagoromo Line",
+  "kana": "はごろもせん",
+  "kana_source": "jawiki「阪和線」revid 111868489 통칭 「羽衣線」: 東羽衣（ひがしはごろも） 역 읽기의 羽衣（はごろも）+線",
+  "since": "[..1973-08-30]",
+  "why": "阪和線 鳳–東羽衣를 가리키는 찾는 말. 회사 목록에 단독으로 적힌 곳이 없음(docs/rules/service-name.md).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=阪和線&oldid=111223278",
+   "https://www.train-guide.westjr.co.jp/api/v3/area_kinki_master.json",
+   "『交通新聞』 1973-08-30",
+   "https://ja.wikipedia.org/w/index.php?title=阪和線&oldid=111868489",
+   "https://timetable.jr-odekake.net/line-timetable/2284"
+  ]
+ },
+ "汐見橋線": {
+  "id": "sa_shiomibashi",
+  "sections": [
+   {
+    "line_id": "l_koya_line",
+    "route": "r_koya_line",
+    "from": "n_shiomibashi",
+    "to": "n_kishinosato_tamade"
+   }
+  ],
+  "ko": "시오미바시선",
+  "en": "Shiomibashi Line",
+  "kana": "しおみばしせん",
+  "kana_source": "jawiki「南海高野線」revid 111835359: 汐見橋線（しおみばしせん）",
+  "since": "1985-06-16",
+  "why": "南海高野線 汐見橋–岸里玉出를 가리키는 찾는 말. 회사 노선도의 항목은 「高野線(汐見橋〜岸里玉出)」, 2024-12-10 회사 글은 이 이름을 「通称」이라 적음(docs/rules/service-name.md).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=南海高野線&oldid=110646583",
+   "https://ja.wikipedia.org/w/index.php?title=南海高野線&oldid=111835359",
+   "https://www.nankai.co.jp/traffic/railmap.html"
+  ]
+ },
+ "和田岬線": {
+  "id": "sa_wadamisaki",
+  "sections": [
+   {
+    "line_id": "l_sanyo_main_line",
+    "route": "r_sanyo_main_line_hyogo_wadamisaki",
+    "from": "n_hyogo",
+    "to": "n_wadamisaki"
+   }
+  ],
+  "ko": "와다미사키선",
+  "en": "Wadamisaki Line",
+  "kana": "わだみさきせん",
+  "kana_source": "jawiki「アーバンネットワーク」oldid 112134441 표 「和田岬線」; 역 읽기 和田岬（わだみさき）+線",
+  "why": "山陽本線 兵庫–和田岬를 가리키는 찾는 말. 회사 시각표의 제목은 「山陽本線（和田岬線）」으로 괄호 안에만 적음(docs/rules/service-name.md).",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=アーバンネットワーク&oldid=112134441",
+   "https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf",
+   "https://ja.wikipedia.org/w/index.php?title=和田岬線&oldid=111773313",
+   "https://timetable.jr-odekake.net/cgi-bin/mydia_sp.cgi?MD=3&FN=0&EID=0610601"
+  ]
+ },
+ "中央・総武緩行線": {
+  "service": "s_chuo_sobu_local",
+  "ko": "츄오·소부 완행선",
+  "why": "회사 시각표의 노선 제목은 「中央・総武線各駅停車」이고 이 이름은 회사 목록에 없음.",
+  "src": [
+   "https://ja.wikipedia.org/w/index.php?title=中央・総武緩行線&oldid=111482954"
   ]
  }
 }

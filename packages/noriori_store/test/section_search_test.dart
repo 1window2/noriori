@@ -167,25 +167,31 @@ void main() {
         for (final row in await db.customSelect("SELECT old_id FROM master.id_redirect WHERE kind = 'service' AND mode = 'tombstone' AND new_id IS NULL").get())
           row.read<String>('old_id'),
       ];
-      expect(gone, containsAll(['s_ai_iyonada', 's_hanasaki', 's_ebino_kogen']));
+      expect(gone, containsAll(['s_ai_iyonada', 's_chuo_east', 's_ebino_kogen', 's_ako_aioi_okayama']));
       expect(await reader.serviceNames(gone), isEmpty);
       final alive = {for (final row in await db.customSelect('SELECT id FROM master.service').get()) row.read<String>('id')};
       expect(alive.intersection(gone.toSet()), isEmpty);
     }, skip: skip);
 
-    test('S 구간: 予讃線 向井原–伊予大洲의 역과 그 안의 구간은 S, 걸친 구간은 S 없이 구간 색만 더해진다', () async {
+    test('구간 기호: 予讃線 向井原–伊予大洲(伊予長浜 경유)은 S, 松山–宇和島의 나머지는 U, 둘에 걸친 구간은 기호 없이 구간 색만 더해진다', () async {
       final marks = await reader.routeMarks();
       const day = '2026-12-01';
-      RouteMark badge(String node) => marks.badgesAt('l_yosan_line', [node], day: day).single;
-      for (final node in ['n_mukaibara', 'n_shimonada', 'n_iyo_ozu']) {
-        expect((badge(node).code, badge(node).color), ('S', 0x9BA7DC), reason: node);
-      }
-      expect(marks.badgesAt('l_yosan_line', ['n_matsuyama'], day: day), isEmpty);
+      Set<(String?, int?)> badges(String node) => {for (final row in marks.badgesAt('l_yosan_line', [node], day: day)) (row.code, row.color)};
+      // 갈라지고 만나는 두 역은 번호가 둘(向井原 U·S)이라 기호도 둘이다
+      const u = ('U', 0xF9A70D);
+      const s = ('S', 0x9BA7DC);
+      expect({for (final node in ['n_matsuyama', 'n_mukaibara', 'n_shimonada', 'n_iyo_ozu', 'n_uwajima']) node: badges(node)}, {
+        'n_matsuyama': {u},
+        'n_mukaibara': {u, s},
+        'n_shimonada': {s},
+        'n_iyo_ozu': {u, s},
+        'n_uwajima': {u},
+      });
       List<(String?, int?)> over(String from, String to, [String? on = day]) => [
             for (final row in marks.lineOver('l_yosan_line', routeId: 'r_yosan_line', from: from, to: to, day: on)) (row.code, row.color),
           ];
       expect(over('n_mukaibara', 'n_shimonada'), [('S', 0x9BA7DC)]);
-      expect(over('n_matsuyama', 'n_yawatahama'), [(null, 0xFBAF18), (null, 0x9BA7DC)]);
+      expect(over('n_matsuyama', 'n_yawatahama'), [(null, 0xF9A70D), (null, 0x9BA7DC), (null, 0xF9A70D)]);
       expect(over('n_mukaibara', 'n_shimonada', '2006-02-28'), [(null, 0xFBAF18)]);
       // 기호가 노선 전체에 있는 近江鉄道는 안내 구간의 색에 그 기호를 그대로 단다
       expect([

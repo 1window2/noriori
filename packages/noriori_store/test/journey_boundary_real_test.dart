@@ -294,7 +294,7 @@ void main() {
     expect(junctions, greaterThan(400));
     expect(wrong, isEmpty);
     // 예외가 조용히 늘지 않게 적어 둔다
-    expect(joined, {'s_chuo_west n_tadachi'});
+    expect(joined, isEmpty);
     expect(turned, {
       's_toyama_tram_2 n_toyamaeki_toyama_chiho', 's_toyama_tram_3 n_toyamaeki_toyama_chiho', 's_toyama_tram_6 n_iwasehama', //
       // 京都駅前에 들렀다 되돌아 나온 1963년 앞 京都市電 18系統, 弘明寺를 돌아 나온 横浜市電 1·12系統, 五稜郭駅前·函館ドック前에서 되돌아 돈 函館市電

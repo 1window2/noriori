@@ -15,12 +15,6 @@
 "why": "東京アドベンチャーライン: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_tokyo_adventure"
 },
 {
-"old": "s_yamagata_line",
-"kind": "service",
-"mode": "tombstone",
-"why": "山形線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_yamagata_line"
-},
-{
 "old": "s_mori_mizu_roman",
 "kind": "service",
 "mode": "tombstone",
@@ -63,12 +57,6 @@
 "why": "愛ある伊予灘線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_ai_iyonada"
 },
 {
-"old": "s_hanasaki",
-"kind": "service",
-"mode": "tombstone",
-"why": "花咲線: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_hanasaki"
-},
-{
 "old": "s_ohmi_hikone_taga",
 "kind": "service",
 "mode": "tombstone",
@@ -91,6 +79,60 @@
 "kind": "service",
 "mode": "tombstone",
 "why": "こうや花鉄道: 노선 한 구간의 애칭이라 운행 계통에서 뺌(2026-12-22 사용자 결정). 찾는 말은 sa_koya_hana"
+},
+{
+"old": "s_chuo_east",
+"kind": "service",
+"mode": "tombstone",
+"why": "中央東線: 회사의 노선 목록에 따로 한 항목으로 없어 운행 계통에서 뺌(docs/rules/service-name.md). 찾는 말은 sa_chuo_east"
+},
+{
+"old": "s_chuo_west",
+"kind": "service",
+"mode": "tombstone",
+"why": "中央西線: 회사의 노선 목록에 따로 한 항목으로 없어 운행 계통에서 뺌(docs/rules/service-name.md). 찾는 말은 sa_chuo_west"
+},
+{
+"old": "s_kintetsu_nara",
+"kind": "service",
+"mode": "tombstone",
+"why": "近鉄奈良線: 회사의 노선 목록에 따로 한 항목으로 없어 운행 계통에서 뺌(docs/rules/service-name.md). 정식 노선 奈良線의 화면 이름과 같은 말이라 노선으로 찾음"
+},
+{
+"old": "s_nagasaki_2",
+"kind": "service",
+"mode": "tombstone",
+"why": "長崎電気軌道2号系統: 회사의 노선 목록에 따로 한 항목으로 없어 운행 계통에서 뺌(docs/rules/service-name.md). 찾는 말은 sa_nagasaki_2"
+},
+{
+"old": "s_yosan_matsuyama_uwajima",
+"kind": "service",
+"mode": "tombstone",
+"why": "予讃線（松山–宇和島）: 회사의 노선 목록에 따로 한 항목으로 없어 운행 계통에서 뺌(docs/rules/service-name.md). 찾는 말은 sa_yosan_matsuyama_uwajima"
+},
+{
+"old": "s_ako_aioi_okayama",
+"kind": "service",
+"mode": "tombstone",
+"why": "赤穂線（相生–岡山）: 회사의 노선 목록에 따로 한 항목으로 없어 운행 계통에서 뺌(docs/rules/service-name.md). 구간 계통 s_ako_aioi_banshu_ako·s_ako_banshu_ako_okayama로 나뉨"
+},
+{
+"old": "s_geibi_hiroshima_niimi",
+"kind": "service",
+"mode": "tombstone",
+"why": "芸備線（広島–新見）: 회사의 노선 목록에 따로 한 항목으로 없어 운행 계통에서 뺌(docs/rules/service-name.md). 구간 계통 s_geibi_miyoshi_hiroshima·s_geibi_niimi_miyoshi로 나뉨"
+},
+{
+"old": "s_fukuen_fukuyama_miyoshi",
+"kind": "service",
+"mode": "tombstone",
+"why": "福塩線（福山–三次）: 회사의 노선 목록에 따로 한 항목으로 없어 운행 계통에서 뺌(docs/rules/service-name.md). 구간 계통 s_fukuen_fukuyama_fuchu·s_fukuen_fuchu_miyoshi로 나뉨"
+},
+{
+"old": "s_tobu_isesaki_north",
+"kind": "service",
+"mode": "tombstone",
+"why": "伊勢崎線（東武動物公園–伊勢崎）: 회사의 노선 목록에 따로 한 항목으로 없어 운행 계통에서 뺌(docs/rules/service-name.md). 이름이 정식 노선과 같고 東武動物公園에서 이어 달림"
 }
 ]
 }

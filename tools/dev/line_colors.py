@@ -111,7 +111,7 @@ def gen(write):
     print('노선 문서',len(lt),'Wikidata 색',len(rows),'손 행',len(hand),'빠짐',dict(why))
     sv=json.load(open(SVC,encoding='utf-8'));st=service_titles(sv);fill=0;sw=collections.Counter()
     for s in sv:
-        # 색 근거 칸만 있고 색이 빈 계통은 일부러 비운 것(넓은 계통 中央東線 등)이라 채우지 않는다
+        # 색 근거 칸만 있고 색이 빈 계통은 일부러 비운 것(넓은 계통 常磐線 등)이라 채우지 않는다
         if s.get('color') or s.get('color_src') or s['id'] not in st:continue
         r,bad=pick(snap,st[s['id']])
         if bad:sw[bad]+=1;continue

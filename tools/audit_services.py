@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270, K272). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_color.json)만 읽고 모든 계통·모든 기호 행을 본다.
+# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270, K272, K273). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_color.json)만 읽고 모든 계통·모든 기호 행을 본다.
 # tools/audit_db.py가 부른다. 혼자 돌리면(python3 -I tools/audit_services.py [빌드 폴더]) 항목마다 건수와 표본을 찍는다.
 # 예외는 data/overrides/service_audit_ok.json의 행 하나씩(check·id·key·why)이고, 걸리지 않게 된 예외 행은 K269가 알린다. 조용히 건너뛰지 않는다.
 import collections,datetime,json,os,re,sys,unicodedata
@@ -484,7 +484,8 @@ def sections(m,n,aliases):
             for c in db.execute(f'pragma table_info({q(t)})').fetchall():
                 # src·source·note·why 따위 근거 글은 팩에 넣지 않는다
                 if (c[2] or '').upper() not in('TEXT','') or c[1] in('src','source','note','why','basis','name_source','reading_source','source_title'):continue
-                cond=" and entity_type<>'alias_section'" if what=='names' and t=='alias' else ''
+                # 기록 가져오기·내보내기의 대응표(noritsubushi)는 상대 앱의 노선 이름이라 화면에 나오지 않는다
+                cond=" and entity_type<>'alias_section' and kind<>'noritsubushi'" if what=='names' and t=='alias' else ''
                 for (x,) in db.execute(f'select distinct {q(c[1])} from {q(t)} where typeof({q(c[1])})=\'text\'{cond}'):
                     h=pat and re.search(pat,flat(x))
                     if h:R['K270a'].append((want[h[0]][1],f'{what}.{t}.{c[1]}','애칭이 화면에 보일 수 있는 글에 남음',x))
@@ -496,6 +497,53 @@ def sections(m,n,aliases):
         if got.get(i)!=ids.get(i):R['K270c'].append((i,'정의와 DB의 대상 노선이 다름',sorted(got.get(i,())),sorted(ids.get(i,()))))
     found={i for (i,) in n.execute("select distinct entity_id from search where entity_type='alias_section'")}
     for i in sorted(set(ids)-found):R['K270c'].append((i,'찾기 색인에 없음'))
+    return R
+def naming(S,aliases):
+    """운행 계통의 수록과 이름(docs/rules/service-name.md)의 감사 K273. 지금 다니는 계통마다 정의의 naming 칸(회사 목록에 적힌 항목)이 있고 규칙과 맞아야 한다"""
+    R=collections.defaultdict(list)
+    from lib import lohi
+    norm=lambda x:re.sub(r'[（(\[［〔]','＜',re.sub(r'[）)\]］〕]','＞',re.sub(r'\s','',unicodedata.normalize('NFKC',x or '')))).replace('～','–').replace('〜','–').replace('~','–')
+    bare=lambda x:re.sub(r'（[^（）]*[–～][^（）]*）$','',x)
+    # 회사 이름을 떼거나 「本線」을 「線」으로 줄인 것은 같은 이름이다
+    same=lambda b,legal:any(legal==w or legal.endswith(w) for w in (lambda v:(v,v[:-1]+'本線' if v.endswith('線') and not v.endswith('本線') else v))(b.replace(' ','')))
+    legal={i:v[0][0] for (t,i,l),v in S.names.items() if t=='line' and l=='ja'};texts=set(legal.values())
+    at=lambda e:next(((l,o) for l,o,a,b in S.oper[e] if a<=S.as_of<b),(None,None))
+    held=collections.defaultdict(set)
+    for e in S.life:
+        if S.life_on(e,S.as_of):held[at(e)].add(e)
+    now={x['id']:x for x in S.src if any(lohi(e.get('to'))[1] is None or e.get('to')=='ongoing' for e in x['editions'])}
+    shown=collections.Counter(x['ja'] for x in now.values());words={t:v for t,v in aliases.items() if isinstance(v,dict) and (v.get('service') or v.get('sections') or v.get('alias_of'))}
+    for i,x in now.items():
+        g=x.get('naming') or {};step=g.get('step')
+        for f in('step','kind','printed','src','read'):
+            if not g.get(f):R['K273a'].append((i,f,'빈 칸'))
+        if step not in('2가','2나','3'):R['K273a'].append((i,'step','단계가 아님',step));continue
+        if any(k not in(1,2,3) for k in g.get('kind') or ()):R['K273a'].append((i,'kind','근거 종류가 아님',g['kind']))
+        b=bare(x['ja']);own=b
+        if g.get('prefix'):
+            own=b[len(g['prefix']):]
+            if not b.startswith(g['prefix']):R['K273b'].append((i,'prefix','이름이 회사 이름으로 시작하지 않음',g['prefix']))
+        w=norm(g.get('printed'))
+        # 이름의 근거가 공동 보도자료면(name_src) 목록의 글자와 다를 수 있다
+        if not g.get('name_src') and not any(norm(v) in w for v in (own,own[:-2]+'線' if own.endswith('本線') else own)):R['K273b'].append((i,'','보이는 이름이 적힌 글자와 다름',x['ja'],g.get('printed')))
+        es=[e for e in S.edges(S.ed[i][-1],S.as_of) or ()] if S.ed.get(i) and S.ed[i][-1]['tl']>=END else []
+        if not es:continue
+        on=collections.defaultdict(set)
+        for e in es:on[at(e)].add(e)
+        lines={l for l,_ in on}
+        if step=='3':
+            mine=[k for k in on if same(b,legal.get(k[0],''))]
+            if b==x['ja'] or not mine:R['K273c'].append((i,'ja','「정식 노선 이름（A–B）」이 아님',x['ja']))
+            for f in('through','other'):
+                if not g.get(f):R['K273c'].append((i,f,'이어 달림을 확인한 기록이나 같은 노선의 둘째 항목이 없음'))
+            for k in mine:
+                if on[k]>=held[k]:R['K273c'].append((i,'whole','회사가 맡은 구간 전체라 구간 항목이 아님',legal[k[0]]))
+        if step=='2나' and (len(lines)<2 or not any(same(b,legal.get(l,'')) for l in lines)):R['K273d'].append((i,'','정식 노선이 1개뿐이거나 지나는 노선의 이름이 아님',x['ja'],sorted(legal.get(l,'') for l in lines)))
+        if step=='2가' and not re.search(r'[0-9A-Z]+(系統|号線)',x['ja']) and len(on)==1 and all(v>=set().union(*(h for k,h in held.items() if k[0] in lines)) for v in on.values()):R['K273h'].append((i,'','정식 노선 1개의 전 구간. 노선의 별칭으로 둘 것',x['ja']))
+        if (x['ja'] in texts or shown[x['ja']]>1) and not (g.get('plain')=='순환' and S.svc[i][0] or g.get('plain')=='총칭' and g.get('plain_src') or g.get('prefix')):R['K273e'].append((i,'','같은 글자의 이름이 있는데 양 끝도 까닭(순환·총칭·회사 이름)도 없음',x['ja']))
+        q=x['ja'][:-1].split('・') if x['ja'].endswith('線') else []
+        if len(q)>1 and all(any(same(v+'線',t) for t in texts) for v in q) and not g.get('one_entry'):R['K273g'].append((i,'','이어 적은 이름인데 읽은 목록마다 1항목이라는 기록(one_entry)이 없음',x['ja']))
+        if x['ja'] in words:R['K273f'].append((i,x['ja'],'검색어로 둔 이름이 보이는 이름으로도 쓰임'))
     return R
 TITLES=collections.OrderedDict([
  ('K260a','운행 계통 판의 정차역이 2곳 미만이거나 차례가 선로와 다름'),
@@ -523,6 +571,8 @@ TITLES=collections.OrderedDict([
  ('K267','운행 계통 ID나 판이 잠금·정의와 다름'),
  ('K270a','구간 애칭(찾는 말)이 화면에 보일 수 있는 이름·글에 남음'),('K270b','구간 찾는 말의 이름 3개 언어·읽기·근거 가운데 빈 것'),('K270c','구간 찾는 말의 대상 노선이 정의와 다르거나 색인에 없음'),
  ('K272a','운행 계통 색의 근거가 말뿐임(같은 근거에 색 이름을 옮긴 값이 있음)'),('K272b','한 근거의 계통 색을 일부만 씀'),('K272c','쓰지 않는 색(color_unused)에 값·근거·까닭 가운데 빈 것'),
+ ('K273a','다니는 운행 계통에 이름의 단계·근거(회사 목록의 종류·적힌 글자·본 날)가 없음(docs/rules/service-name.md)'),('K273b','운행 계통의 보이는 이름이 회사 목록에 적힌 글자와 다름'),('K273c','구간 항목(3단계)의 이름·이어 달림·둘째 항목·범위가 규칙과 다름'),('K273d','이웃 노선까지 가는 계통(2나)이 한 노선 안이거나 그 노선의 이름이 아님'),
+ ('K273e','노선이나 다른 계통과 글자까지 같은 계통 이름'),('K273f','검색어로만 두는 말이 계통 이름으로도 보임'),('K273g','이어 적은 노선 이름(A・B線)이 한 항목이라는 기록이 없음'),('K273h','정식 노선 전 구간과 같은 이름 계통(노선의 별칭으로 둘 것)'),
  ('K268a','문서 판의 고친 날을 모름(data/overrides/source_revisions.json)'),('K268b','문서를 고친 날을 확실한 날로 씀'),('K268c','기준일 뒤의 날을 씀'),
 ])
 WARN={'K265d'};INFO={'K260i'}
@@ -530,7 +580,7 @@ def run(m,n,OVR,as_of,lock):
     """(열쇠, 제목, 단계, 남은 행) 목록. 예외를 뺀 뒤이고, 쓰이지 않은 예외는 K269다"""
     S=Services(m,n,OVR('services.json'),OVR('line_color.json')['rows'],OVR('moved.json'),as_of)
     revs=OVR('source_revisions.json')['rows'];ok=OVR('service_audit_ok.json')['rows']
-    R=checks(S,revs,OVR('badge_policy.json'),lock);R.update(sections(m,n,OVR('service_aliases.json')));used=set();out=[]
+    R=checks(S,revs,OVR('badge_policy.json'),lock);R.update(sections(m,n,OVR('service_aliases.json')));R.update(naming(S,OVR('service_aliases.json')));used=set();out=[]
     allow={(x['check'],x['id'],str(x.get('key',''))):k for k,x in enumerate(ok)}
     bad=[(x.get('id'),x.get('check'),'까닭 없음') for x in ok if not str(x.get('why') or '').strip()]
     for k,t in TITLES.items():

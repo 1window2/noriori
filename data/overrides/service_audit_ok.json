@@ -1,5 +1,5 @@
 {
- "설명": "운행 계통 감사(tools/audit_services.py K260~K268)가 걸어도 값이 맞는 행. 감사 하나·계통 하나마다 한 행이고 why가 까닭이다. 걸리지 않게 된 행과 까닭 없는 행은 K269가 오류로 알린다. 걸리는 것을 줄이려고 넣지 않는다: 먼저 값을 고치고, 값이 맞을 때만 넣는다",
+ "설명": "운행 계통 감사(tools/audit_services.py K260~K268, K273)가 걸어도 값이 맞는 행. 감사 하나·계통 하나마다 한 행이고 why가 까닭이다. 걸리지 않게 된 행과 까닭 없는 행은 K269가 오류로 알린다. 걸리는 것을 줄이려고 넣지 않는다: 먼저 값을 고치고, 값이 맞을 때만 넣는다",
  "rows": [
   {"check": "K260d", "id": "s_kyoto_city_tram_18", "key": "0", "why": "「京都市電 系統の歴史」 資料編의 경유지: 塩小路高倉에서 京都駅前에 들어갔다 되돌아 나와 勧進橋으로 감. 근거: https://kansyuhou55tt.seesaa.net/article/a37053639.html , https://ja.wikipedia.org/w/index.php?title=京都市電&oldid=112092887"},
   {"check": "K260d", "id": "s_kyoto_city_tram_18", "key": "1", "why": "「京都市電 系統の歴史」 資料編의 경유지: 塩小路高倉에서 京都駅前에 들어갔다 되돌아 나와 勧進橋으로 감. 근거: https://kansyuhou55tt.seesaa.net/article/a37053639.html , https://ja.wikipedia.org/w/index.php?title=京都市電&oldid=112092887"},
@@ -160,6 +160,12 @@
   {"check": "K263a", "id": "s_sendai_tram_3", "key": "s_sendai_tram_4", "why": "「杜の都の路面電車」의 1962년 6월 계통 목록: 3系統은 동쪽, 4系統은 서쪽을 먼저 돎. 근거: https://ja.wikipedia.org/w/index.php?title=仙台市電&oldid=111123306 , https://www.kotsu.city.sendai.jp/wp-content/uploads/2026/05/資料編.pdf"},
   {"check": "K263a", "id": "s_yokohama_city_tram_1", "key": "s_yokohama_city_tram_12", "why": "1960-05 공식 계통도: 같은 구간을 도는 두 방향에 번호를 따로 매김. 근거: https://ja.wikipedia.org/w/index.php?title=横浜市電&oldid=112077143 , https://commons.wikimedia.org/w/index.php?title=File:Yokohama_municipal_Tram_Map.png&oldid=1264029438"},
   {"check": "K263a", "id": "s_yokohama_city_tram_16", "key": "s_yokohama_city_tram_18", "why": "1960-05 공식 계통도: 같은 고리의 두 방향에 번호를 따로 매김(6·8系統의 자계통). 근거: https://web.archive.org/web/20220504130138/http://sasa9.la.coocan.jp/tram/yokohama/history/route/yokohama_route.js , https://ja.wikipedia.org/w/index.php?title=横浜市電&oldid=112077143"},
-  {"check": "K263a", "id": "s_yokohama_city_tram_23", "key": "s_yokohama_city_tram_26", "why": "横浜市電 運転系統図（戦後版）의 계통 표: 같은 고리의 두 방향에 번호를 따로 매김. 근거: https://ja.wikipedia.org/w/index.php?title=横浜市電&oldid=112077143 , https://commons.wikimedia.org/w/index.php?title=File:Yokohama_municipal_Tram_Map.png&oldid=1264029438"}
+  {"check": "K263a", "id": "s_yokohama_city_tram_23", "key": "s_yokohama_city_tram_26", "why": "横浜市電 運転系統図（戦後版）의 계통 표: 같은 고리의 두 방향에 번호를 따로 매김. 근거: https://ja.wikipedia.org/w/index.php?title=横浜市電&oldid=112077143 , https://commons.wikimedia.org/w/index.php?title=File:Yokohama_municipal_Tram_Map.png&oldid=1264029438"},
+  {"check": "K273b", "id": "s_iyotetsu_1", "key": "", "why": "회사 노선도의 노선 목록은 이 항목을 이름과 번호 「環状線 1」로 적음. 「1号線」은 이 번호에 線을 붙여 적은 꼴이고 이름이 괄호 안에 함께 보임. 같은 이름 環状線이 둘이라 번호를 앞에 둠. 근거: https://www.iyotetsu.co.jp/rosen/map/"},
+  {"check": "K273b", "id": "s_iyotetsu_2", "key": "", "why": "회사 노선도의 노선 목록은 이 항목을 이름과 번호 「環状線 2」로 적음. 「2号線」은 이 번호에 線을 붙여 적은 꼴이고 이름이 괄호 안에 함께 보임. 같은 이름 環状線이 둘이라 번호를 앞에 둠. 근거: https://www.iyotetsu.co.jp/rosen/map/"},
+  {"check": "K273b", "id": "s_iyotetsu_3", "key": "", "why": "회사 노선도의 노선 목록은 이 항목을 이름과 번호 「松山市駅線 3」로 적음. 「3号線」은 이 번호에 線을 붙여 적은 꼴이고 이름이 괄호 안에 함께 보임. 같은 이름 環状線이 둘이라 번호를 앞에 둠. 근거: https://www.iyotetsu.co.jp/rosen/map/"},
+  {"check": "K273b", "id": "s_iyotetsu_5", "key": "", "why": "회사 노선도의 노선 목록은 이 항목을 이름과 번호 「ＪＲ松山駅前線 5」로 적음. 「5号線」은 이 번호에 線을 붙여 적은 꼴이고 이름이 괄호 안에 함께 보임. 같은 이름 環状線이 둘이라 번호를 앞에 둠. 근거: https://www.iyotetsu.co.jp/rosen/map/"},
+  {"check": "K273b", "id": "s_iyotetsu_6", "key": "", "why": "회사 노선도의 노선 목록은 이 항목을 이름과 번호 「本町線 6」로 적음. 「6号線」은 이 번호에 線을 붙여 적은 꼴이고 이름이 괄호 안에 함께 보임. 같은 이름 環状線이 둘이라 번호를 앞에 둠. 근거: https://www.iyotetsu.co.jp/rosen/map/"},
+  {"check": "K273b", "id": "s_tosaden_sambashi", "key": "", "why": "회사 노선도의 主要運転系統図에 高知駅前–桟橋通五丁目 계통은 있으나 노선 이름은 회사 안내 어디에서도 읽지 못함. 읽지 못한 것을 까닭으로 이미 있는 계통을 빼지 않으며, 보이는 이름은 정식 노선 桟橋線. 근거: http://www.tosaden.co.jp/train/pdf/routemap.pdf"}
  ]
 }
