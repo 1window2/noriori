@@ -13563,6 +13563,40 @@
      "https://ja.wikipedia.org/w/index.php?title=熊本市交通局&oldid=112217565",
      "https://www.kotsu-kumamoto.jp/common/UploadFileDsp.aspx?c_id=60&id=1&sub_id=8&flid=4221"
     ]
+   },
+   {
+    "from": "2011-03-01",
+    "to": "ongoing",
+    "parts": [
+     [
+      "田崎線",
+      "田崎橋",
+      "熊本駅前",
+      "r_tasaki_line"
+     ],
+     [
+      "幹線",
+      "熊本駅前",
+      "水道町",
+      "r_trunk_line"
+     ],
+     [
+      "水前寺線",
+      "水道町",
+      "水前寺公園",
+      "r_suizenji_line"
+     ],
+     [
+      "健軍線",
+      "水前寺公園",
+      "健軍町",
+      "r_kengun_line"
+     ]
+    ],
+    "why": "A系統(통칭 Aライン). 2011-03-01 「2系統」을 「A系統」으로 개칭하고 라인 컬러(赤) 제정. 전 정류장 정차.",
+    "src": [
+     "https://ja.wikipedia.org/w/index.php?title=熊本市交通局&oldid=112217565"
+    ]
    }
   ],
   "name_history": [

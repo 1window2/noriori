@@ -250,6 +250,11 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
             if y['fl']<x['tl'] or y['fh']<x['th']:R['K261a'].append((i,str(y['k']),x['tl'],x['th'],y['fl'],y['fh']))
             elif x['th']<y['fl']:R['K261b'].append((i,str(y['k']),x['th'],y['fl']))
         if es and (S.svc[i][1:3]!=(es[0]['fl'],es[0]['fh']) or S.svc[i][3:5]!=(es[-1]['tl'],es[-1]['th'])):R['K261c'].append((i,'',S.svc[i],es[0]['fl'],es[-1]['th']))
+        # 이름은 그 이름으로 다닌 날이 있어야 한다. 지금 이름이 생긴 날에 계통이 끝나 있으면 그 뒤의 판이 빠진 것이다
+        nh=[(h.get('ja'),lohi(h.get('from'))[0] or '',lohi(h.get('to'))[1] or END) for h in src.get(i,{}).get('name_history') or []]
+        since=max([t_ for x,_,t_ in nh if x!=src.get(i,{}).get('ja') and t_<END]+[''])
+        for x,f_,t_ in nh+[(src.get(i,{}).get('ja'),since,END)]:
+            if es and not (f_<es[-1]['th'] and es[0]['fl']<t_):R['K265e'].append((i,x,'이 이름이던 날에 다니는 판이 없음',f_,t_,es[0]['fl'],es[-1]['th']))
         for e in es:
             if e['tl']>=END:continue
             if e['th']<=FLOOR:continue
@@ -452,6 +457,9 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
             if b_ and x[2:].startswith(b_+'_') and '_'+x[2:]+'_' in i+'_':R['K267'].append((i,x,'계통 ID에 역 ID의 구분 접미사가 들어감'))
     if set(src)!=set(ed):
         for i in sorted(set(src)^set(ed)):R['K267'].append((i,'','정의와 DB의 계통이 다름'))
+    # 정의를 고치고 원본(services.yaml)을 다시 만들지 않으면 판이 어긋난다
+    for i in sorted(set(src)&set(ed)):
+        if len(said[i])!=len(ed[i]):R['K267'].append((i,'','정의와 DB의 판 수가 다름',len(said[i]),len(ed[i])))
     return R
 def es_all(es):return es
 def sections(m,n,aliases):
@@ -509,10 +517,10 @@ TITLES=collections.OrderedDict([
  ('K262c','시작이 빈 계통이 기록 기준일 앞부터 다닌 근거가 없음(모르는 시작은 [..D]로)'),
  ('K263a','같은 때 선로와 정차역이 같은 계통이 둘'),('K263b','같은 운영사에 같은 때 이름이 같은 계통이 둘'),('K263c','이름·기호·색이 따로 없이 법적 노선 전체와 같은 계통'),
  ('K264a','같은 날 기호가 둘'),('K264b','기호·색 행의 기간이 도입 전·계통 기간 밖·기준일 뒤'),('K264c','같은 구간에서 계통과 노선의 같은 기호가 다른 색'),('K264d','기호 글자와 바탕이 구별되지 않음'),
- ('K265a','운행 계통 이름 3개 언어·읽기 가운데 빈 것'),('K265b','운행 계통 이름의 괄호 역이 역 이름과 다름'),('K265c','세 언어 이름의 짝이 어긋남(한 언어만 같거나 다름)'),('K265d','운행 계통 이름·값에 확인 못 한 표시가 남음'),
+ ('K265a','운행 계통 이름 3개 언어·읽기 가운데 빈 것'),('K265b','운행 계통 이름의 괄호 역이 역 이름과 다름'),('K265c','세 언어 이름의 짝이 어긋남(한 언어만 같거나 다름)'),('K265d','운행 계통 이름·값에 확인 못 한 표시가 남음'),('K265e','운행 계통의 이름(지금·옛)이 쓰이던 날에 다니는 판이 없음(이름을 바꾼 뒤의 판이 빠짐)'),
  ('K266a','운행 계통 값에 근거나 근거 수준이 없음'),('K266b','운행 계통 근거를 찾아갈 수 없음(URL도 책 이름도 없음)'),('K266c','판의 까닭 글과 값이 어긋남'),('K266d','판의 정확한 날에 근거가 없음'),
  ('K266e','노선 색·기호 행의 근거 수준이 없음'),('K266f','노선 기호 근거를 찾아갈 수 없음'),
- ('K267','운행 계통 ID가 잠금·정의와 다름'),
+ ('K267','운행 계통 ID나 판이 잠금·정의와 다름'),
  ('K270a','구간 애칭(찾는 말)이 화면에 보일 수 있는 이름·글에 남음'),('K270b','구간 찾는 말의 이름 3개 언어·읽기·근거 가운데 빈 것'),('K270c','구간 찾는 말의 대상 노선이 정의와 다르거나 색인에 없음'),
  ('K272a','운행 계통 색의 근거가 말뿐임(같은 근거에 색 이름을 옮긴 값이 있음)'),('K272b','한 근거의 계통 색을 일부만 씀'),('K272c','쓰지 않는 색(color_unused)에 값·근거·까닭 가운데 빈 것'),
  ('K268a','문서 판의 고친 날을 모름(data/overrides/source_revisions.json)'),('K268b','문서를 고친 날을 확실한 날로 씀'),('K268c','기준일 뒤의 날을 씀'),

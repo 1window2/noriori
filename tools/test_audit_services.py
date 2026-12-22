@@ -41,6 +41,13 @@ class Audit(unittest.TestCase):
     def test_stop_not_served(s):
         n_,r=s.m0.execute('select s.node_id,p.route_id from service_stop s join service_part p on p.service_id=s.service_id and p.edition=s.edition where s.service_id=? order by s.seq limit 1 offset 2',(s.now,)).fetchone()
         s.hit('K260b',s.now,sql=[('update route_stop set is_stop=0 where node_id=?',n_)])
+    def test_name_without_day(s):
+        # 이름을 바꾼 날에 계통이 끝나 버린 꼴: 지금 이름으로 다닌 날이 없다(熊本市電A系統 2011-03-01)
+        q="select max(edition) from service_edition where service_id='s_kumamoto_a'"
+        s.hit('K265e','s_kumamoto_a',sql=[(f"delete from {t} where service_id='s_kumamoto_a' and edition=({q})",) for t in ('service_part','service_edition')])
+    def test_edition_missing(s):
+        # 정의에는 있는 판이 DB에 없는 꼴(원본을 다시 만들지 않음)
+        i=s.many;s.hit('K267',i,edit=lambda o,lock:s.row(o,i)['editions'].pop())
     def test_track_closed(s):
         s.hit('K260c',s.now,sql=[("update edge_life set valid_from_lo='2026-11-01',valid_from_hi='2026-11-01' where edge_id in (select e.edge_id from route_edge e join service_part p on p.route_id=e.route_id where p.service_id=?)",s.now)])
     def test_part_gap(s):
