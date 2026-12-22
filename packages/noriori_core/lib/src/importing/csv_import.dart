@@ -202,6 +202,8 @@ final class CsvMatcher {
     if (best != null) return best.match;
     final service = _service(row);
     if (service != null) return service;
+    final joined = _joined(row, [for (final (route, rank) in routes) if (rank == 0) route]);
+    if (joined != null) return joined;
     if (routes.isEmpty && _servicesOf(row.line).isEmpty) return const RowMissed(MissReason.line);
     final onRoute = routes.any((r) => _nodesOn(r.$1, row.from).isNotEmpty && _nodesOn(r.$1, row.to).isNotEmpty);
     return RowMissed(known || onRoute ? MissReason.path : MissReason.station);
@@ -332,6 +334,62 @@ final class CsvMatcher {
       }
     }
     return best;
+  }
+
+  /// 노리츠부시의 한 노선명이 공식 계통 둘을 가리키는 행(とさでん 桟橋線 高知駅前～桟橋通五丁目 = 駅前線 + 桟橋線)은
+  /// 두 계통이 함께 서는 역에서 나눈 한 기록으로 넣는다 (DESIGN §10.2 노리츠부시 대응표). 나눌 역이 여럿이면 파일의 거리에 가까운 쪽이다
+  RowMatched? _joined(CsvRide row, List<String> routes) {
+    // 구간마다의 거리는 파일에 없다. 합으로만 견준다
+    final part = CsvRide(company: row.company, line: row.line, from: row.from, to: row.to, meters: null, dateInput: row.dateInput, comment: null, raw: row.raw);
+    RowMatched? leg(String route, String from, String to, bool loose) {
+      _Way? best;
+      for (final way in _ways(route, from, to, part, 0, loose: loose)) {
+        if (way.match.fromNode != from) continue;
+        if (best == null || _Way.compare(way, best) < 0) best = way;
+      }
+      return best == null || best.lost ? null : best.match;
+    }
+
+    RowMatched? found;
+    for (final a in routes) {
+      final near = {for (final stop in network.stops(a)) stop.node};
+      for (final b in routes.where((b) => b != a)) {
+        final meet = near.intersection({for (final stop in network.stops(b)) stop.node});
+        for (final (from, x) in _nodesOn(a, row.from)) {
+          for (final (to, y) in _nodesOn(b, row.to)) {
+            for (final via in meet.difference({from, to})) {
+              final first = leg(a, from, via, x);
+              final second = leg(b, via, to, y);
+              if (first == null || second == null || first.legs.isNotEmpty || second.legs.isNotEmpty) continue;
+              final meters = first.meters + second.meters;
+              if (found != null && _gap(meters, row.meters) >= _gap(found.meters, row.meters)) continue;
+              found = RowMatched(
+                lineId: first.lineId,
+                routeId: a,
+                fromNode: from,
+                toNode: to,
+                meters: meters,
+                legs: [
+                  for (final (seq, half) in [first, second].indexed)
+                    RideLeg(
+                      seq: seq,
+                      lineId: LineId(half.lineId),
+                      routeId: RouteId(half.routeId),
+                      fromNode: NodeId(half.fromNode),
+                      toNode: NodeId(half.toNode),
+                      direction: half.direction,
+                      lineLabel: half.lineId,
+                      fromLabel: half.fromNode,
+                      toLabel: half.toNode,
+                    ),
+                ],
+              );
+            }
+          }
+        }
+      }
+    }
+    return found;
   }
 
   int _loopMeters(List<ServiceStop> stops, ServiceStop from, ServiceStop to, bool up) {

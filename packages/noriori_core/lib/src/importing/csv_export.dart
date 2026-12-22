@@ -148,11 +148,12 @@ final class _Piece {
   final String toLabel;
 
   /// 다음 구간이 이어지는 한 행인가. 되돌아간 구간은 합치지 않는다.
-  bool continues(_Piece next, {required bool service}) =>
+  /// [named]는 노리츠부시가 두 계통을 한 노선명으로 적는다는 뜻이다(桟橋線 = 駅前線 + 桟橋線).
+  bool continues(_Piece next, {required bool service, required bool named}) =>
       edges.isNotEmpty &&
       next.edges.isNotEmpty &&
       day == next.day &&
-      (service || (to == next.from && company == next.company && line == next.line && route == next.route)) &&
+      (service || (to == next.from && company == next.company && (named || line == next.line && route == next.route))) &&
       !next.edges.any(edges.contains);
 
   _Piece join(_Piece next) => _Piece(company, line, route, from, next.to, meters + next.meters, day, [...edges, ...next.edges], fromLabel, next.toLabel,
@@ -190,6 +191,10 @@ final class CsvExporter {
     if (known == null) return label.isEmpty ? lineId : label;
     return known.replaceAll(RegExp(' ?（'), ' (').replaceAll('）', ')');
   }
+
+  /// 다른 노선의 두 구간을 노리츠부시가 같은 노선명으로 적는가 (대응표, DESIGN §10.2)
+  bool _oneName(_Piece a, _Piece b) =>
+      a.line != b.line && switch (_nameOf(a.line, a.route, a.from, a.to)) { final name? => name == _nameOf(b.line, b.route, b.from, b.to), null => false };
 
   String? _nameOf(String lineId, String routeId, String from, String to) {
     // 계통의 노선이 아닌 조각(이관 뒤 옛 계통 위의 새 노선 구간)은 계통 이름(江差線)이 아니라 그 노선 이름이다 (그날 설계 §4.4)
@@ -338,7 +343,7 @@ final class CsvExporter {
     }
     final out = <_Piece>[];
     for (final piece in pieces) {
-      if (out.isNotEmpty && out.last.continues(piece, service: service != null)) {
+      if (out.isNotEmpty && out.last.continues(piece, service: service != null, named: _oneName(out.last, piece))) {
         out.add(out.removeLast().join(piece));
       } else {
         out.add(piece);
