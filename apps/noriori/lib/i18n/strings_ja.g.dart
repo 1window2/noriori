@@ -786,7 +786,7 @@ class _Translations$editRide$ja implements Translations$editRide$ko {
 	@override String get reselectTo => '降車駅を再選択';
 	@override String get needsCheck => '要確認';
 	@override String get multiLineLocked => '複数路線の記録・区間変更不可';
-	@override String get serviceLocked => '運行系統の記録・区間変更不可';
+	@override String get serviceLocked => '運転系統の記録・区間変更不可';
 	@override String get unridableHere => 'この日は乗車不可の区間';
 	@override String get discardTitle => '未保存の変更';
 	@override String get discardBody => '移動すると変更を破棄';
@@ -794,7 +794,7 @@ class _Translations$editRide$ja implements Translations$editRide$ko {
 	@override String get keepEditing => '編集を続ける';
 	@override String get split => '記録を分割';
 	@override String get saveBeforeSplit => '保存後に可能';
-	@override String get serviceRepick => '運行系統から選び直し';
+	@override String get serviceRepick => '運転系統から選び直し';
 	@override String journeyHeader({required Object i, required Object n}) => '乗り継ぎ記録 ${i}/${n}';
 	@override String get journeyOpen => 'まとめて編集';
 	@override String get journeyLocked => '乗り継ぎ記録の区間・まとめて編集で変更';
@@ -1118,12 +1118,12 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String get listSep => '、';
 	@override String recordedAs({required Object line}) => '記録路線 ${line}';
 	@override String get autoService => '直通系統';
-	@override String get pickService => '運行系統を選択';
+	@override String get pickService => '運転系統を選択';
 	@override String get changeService => '変更';
 	@override String servicesCount({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '系統${n}',
 	);
-	@override String get serviceTitle => 'この区間の運行系統';
+	@override String get serviceTitle => 'この区間の運転系統';
 	@override String get serviceNote => '表示のみ・記録路線はそのまま';
 	@override String serviceNone({required Object line}) => '指定なし・${line}';
 	@override String servicePasses({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
@@ -1155,7 +1155,7 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String get storedRoute => '保存した経路';
 	@override String get storedRestore => '保存した経路に戻す';
 	@override String get datesDiffer => '記録ごとに日付が異なる・日付を直すと統一';
-	@override String get serviceCleared => 'その日に無い運行系統・未指定に変更';
+	@override String get serviceCleared => 'その日に無い運転系統・未指定に変更';
 	@override String memoLoss({required Object n}) => 'メモのある記録${n}件を削除・ゴミ箱に30日保管';
 	@override String get memoMoved => 'メモが移る記録';
 	@override String get editConfirm => '保存前の確認';
@@ -2259,7 +2259,7 @@ extension on TranslationsJa {
 			'editRide.reselectTo' => '降車駅を再選択',
 			'editRide.needsCheck' => '要確認',
 			'editRide.multiLineLocked' => '複数路線の記録・区間変更不可',
-			'editRide.serviceLocked' => '運行系統の記録・区間変更不可',
+			'editRide.serviceLocked' => '運転系統の記録・区間変更不可',
 			'editRide.unridableHere' => 'この日は乗車不可の区間',
 			'editRide.discardTitle' => '未保存の変更',
 			'editRide.discardBody' => '移動すると変更を破棄',
@@ -2267,7 +2267,7 @@ extension on TranslationsJa {
 			'editRide.keepEditing' => '編集を続ける',
 			'editRide.split' => '記録を分割',
 			'editRide.saveBeforeSplit' => '保存後に可能',
-			'editRide.serviceRepick' => '運行系統から選び直し',
+			'editRide.serviceRepick' => '運転系統から選び直し',
 			'editRide.journeyHeader' => ({required Object i, required Object n}) => '乗り継ぎ記録 ${i}/${n}',
 			'editRide.journeyOpen' => 'まとめて編集',
 			'editRide.journeyLocked' => '乗り継ぎ記録の区間・まとめて編集で変更',
@@ -2456,10 +2456,10 @@ extension on TranslationsJa {
 			'journey.listSep' => '、',
 			'journey.recordedAs' => ({required Object line}) => '記録路線 ${line}',
 			'journey.autoService' => '直通系統',
-			'journey.pickService' => '運行系統を選択',
+			'journey.pickService' => '運転系統を選択',
 			'journey.changeService' => '変更',
 			'journey.servicesCount' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '系統${n}', ), 
-			'journey.serviceTitle' => 'この区間の運行系統',
+			'journey.serviceTitle' => 'この区間の運転系統',
 			'journey.serviceNote' => '表示のみ・記録路線はそのまま',
 			'journey.serviceNone' => ({required Object line}) => '指定なし・${line}',
 			'journey.servicePasses' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: 'この区間${n}駅通過', ), 
@@ -2485,7 +2485,7 @@ extension on TranslationsJa {
 			'journey.storedRoute' => '保存した経路',
 			'journey.storedRestore' => '保存した経路に戻す',
 			'journey.datesDiffer' => '記録ごとに日付が異なる・日付を直すと統一',
-			'journey.serviceCleared' => 'その日に無い運行系統・未指定に変更',
+			'journey.serviceCleared' => 'その日に無い運転系統・未指定に変更',
 			'journey.memoLoss' => ({required Object n}) => 'メモのある記録${n}件を削除・ゴミ箱に30日保管',
 			'journey.memoMoved' => 'メモが移る記録',
 			'journey.editConfirm' => '保存前の確認',
