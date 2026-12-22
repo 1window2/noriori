@@ -37,7 +37,7 @@ The current edition is `2026-12-23.11` (reference date 2026-11-20, 27,319.7 km o
 
 ## Help wanted
 
-Some facts could not be confirmed from any public source, so they are stored as ranges or estimates, or left blank: old stop readings that rest on a single source, dates and existence of 1940s–60s tram stops, wartime closures, old through services and junction curves, line names under earlier operators, and a few official English names and distances. The full list is [docs/research/audit9-open.csv](docs/research/audit9-open.csv): 1,111 rows, 152 about current lines and services and 959 about past ones. 578 of them (115 current, 463 past) are dates known only as a span of years (bundle `Q`).
+Some facts could not be confirmed from any public source, so they are stored as ranges or estimates, or left blank: old stop readings that rest on a single source, dates and existence of 1940s–60s tram stops, wartime closures, old through services and junction curves, line names under earlier operators, and a few official English names and distances. The full list is [docs/research/audit9-open.csv](docs/research/audit9-open.csv): 1,110 rows, 151 about current lines and services and 959 about past ones. 577 of them (114 current, 463 past) are dates known only as a span of years (bundle `Q`).
 
 If you have material that settles any row (company histories, timetables, 官報 or official notices, old route maps, station sign photos), please open an [issue](https://github.com/1window2/noriori/issues) or a [discussion](https://github.com/1window2/noriori/discussions). The title, year and page alone help a lot.
 

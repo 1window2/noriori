@@ -57671,9 +57671,9 @@
 - {"entity_type": "service", "id": "s_yamatoji", "lang": "ko", "text": "야마토지선", "source": "hand"}
 - {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "ja", "text": "湖西線（京都–敦賀）", "kana": "こせいせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "ko", "text": "코세이선 (교토–츠루가)", "source": "hand"}
-- {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "ja", "text": "湖西線（京都–近江塩津）", "kana": "こせいせん", "source": "hand", "valid_from": "1974-07-20", "valid_to": "[2006-10-21..2025-09-15]"}
-- {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "ko", "text": "코세이선 (교토–오미시오츠)", "source": "hand", "valid_from": "1974-07-20", "valid_to": "[2006-10-21..2025-09-15]"}
-- {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "en", "text": "Kosei Line (Kyōto~Ōmi-Shiotsu)", "source": "hand", "valid_from": "1974-07-20", "valid_to": "[2006-10-21..2025-09-15]"}
+- {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "ja", "text": "湖西線（京都–近江塩津）", "kana": "こせいせん", "source": "hand", "valid_from": "1974-07-20", "valid_to": "2006-10-21"}
+- {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "ko", "text": "코세이선 (교토–오미시오츠)", "source": "hand", "valid_from": "1974-07-20", "valid_to": "2006-10-21"}
+- {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "en", "text": "Kosei Line (Kyōto~Ōmi-Shiotsu)", "source": "hand", "valid_from": "1974-07-20", "valid_to": "2006-10-21"}
 - {"entity_type": "service", "id": "s_nara_line_nara", "lang": "ja", "text": "奈良線（京都–奈良）", "kana": "ならせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_nara_line_nara", "lang": "ko", "text": "나라선 (교토–나라)", "source": "hand"}
 - {"entity_type": "service", "id": "s_osaka_higashi_osaka", "lang": "ja", "text": "おおさか東線", "kana": "おおさかひがしせん", "source": "hand"}

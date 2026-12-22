@@ -50,6 +50,16 @@ void main() {
               via: journey.viaAt(i)),
       ];
 
+  test('湖西線: 敦賀까지 늘어난 날(2006-10-21) 앞뒤 어느 날에도 山科–堅田에서 이 계통이 다닌 것이 확실하다', () {
+    for (final date in ['2006-10-20', '2006-10-21', '2016-06-01', '2025-01-01']) {
+      final journey = ride('n_yamashina', 'n_katata', date);
+      final option = serviceOptions(network, journey, const [], leg: 0, alighted: const [])
+          .where((o) => o.serviceId == 's_kosei_kyoto')
+          .single;
+      expect(option.maybe, isFalse, reason: date);
+    }
+  }, skip: skip);
+
   test('大阪市電 1系統(1955): 고를 거리에 나오고, 저절로 이름 붙지 않으며 역 배지도 없다', () async {
     final journey = ride('n_nigiwaibashi', 'n_daikokucho_osaka_city', '1955-05-01');
     final leg = journey.legs.single;
