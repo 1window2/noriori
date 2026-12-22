@@ -13,11 +13,6 @@ EVEN='（[^（）]*[–～][^（）]*）$'
 def day(s,k):
     if s<'0001-01-02' or s>='9999':return s
     return (datetime.date.fromisoformat(s)+datetime.timedelta(days=k)).isoformat()
-def flatname(t):
-    """이름 비교용 글: 임시역·옛 역 표식과 띄어쓰기·장음 기호를 뺀다"""
-    t=re.sub(r'\s*[(（](구|旧|old)( \d{4})?[)）]$|^\(임\)','',t or '')
-    t=''.join(c for c in unicodedata.normalize('NFD',t) if not unicodedata.combining(c)).lower()
-    return re.sub(r'[\s\-‐()（）]','',t)
 def level(s):
     """근거 글의 수준. 적혀 있으면 그것, 없으면 출처의 종류로 정한다: 사업자·관청의 공식 자료 high, 위키백과 medium, 위키데이터 low (audit_db K266)"""
     s=str(s or '');m=re.search(r'high|medium|low',s)
@@ -166,6 +161,7 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
     R=collections.defaultdict(list)
     from lib import lohi
     from service_limits import limits,window
+    from service_ends import has_ends,differs as end_diff
     said={i:sorted(x['editions'],key=lambda e:lohi(e.get('from'))[0] or '') for i,x in src.items()}
     def why(i,e):
         v=said.get(i) or [];return str(v[e['k']].get('why') or '') if e['k']<len(v) else ''
@@ -376,16 +372,11 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
         if s_.get('_unverified'):R['K265d'].append((i,'',str(s_['_unverified'])[:80]))
         for l in('ko','en'):tri[l,t[l]].add(t['ja'])
         tri['ja',t['ja']].add((t['ko'],t['en']))
-        br=re.search(r'（([^（）]*)）$',t['ja'] or '')
-        parts_=re.split('[–～]',br[1]) if br else []
-        if len(parts_)>1:
-            nodes={x for e in es_all(ed[i]) for x in e['stops']+[y for p in e['parts'] for y in p[1:]]}
-            for w in parts_:
-                hit=[x for x in nodes if any(re.sub('（旧[^）]*）$','',q[0])==w for q in S.names.get(('node',x,'ja'),()))]
-                if not hit:R['K265b'].append((i,w,'괄호 역 이름이 그 계통의 역 이름이 아님'));continue
-                for l,sep in(('ko','ko'),('en','en')):
-                    ok={q[0] for x in hit for q in S.names.get(('node',x,l),())}
-                    if ok and not any(flatname(o) in flatname(t[l]) for o in ok):R['K265b'].append((i,w+'/'+l,'괄호 역 이름이 역 표기와 다름',t[l],sorted(ok)[:3]))
+        # 괄호 안의 양 끝은 판의 끝 역과 역 이름에서 셈한 글이어야 한다(규칙은 tools/service_ends.py 머리글). 팩의 이름과 정의의 이름이 같은지도 본다
+        if s_ and has_ends(t['ja'] or s_.get('ja')):
+            for f,x,y in end_diff(S,i,s_):R['K265b'].append((i,f,x,y))
+        for l in t:
+            if s_ and s_.get(l) and (t[l] or '').replace('~','–')!=s_[l]:R['K265b'].append((i,l+'/pack',t[l],s_[l]))
     for (l,t),v in tri.items():
         if len(v)>1:
             ids=sorted(i for i in ed if S.name(i,l)==t);R['K265c'].append((ids[0],l,t,ids[1:4]))
@@ -593,7 +584,7 @@ TITLES=collections.OrderedDict([
  ('K262c','시작이 빈 계통이 기록 기준일 앞부터 다닌 근거가 없음(모르는 시작은 [..D]로)'),
  ('K263a','같은 때 선로와 정차역이 같은 계통이 둘'),('K263b','같은 운영사에 같은 때 이름이 같은 계통이 둘'),('K263c','이름·기호·제 색이 따로 없이 법적 노선 전체와 같은 계통'),
  ('K264a','같은 날 기호가 둘'),('K264b','기호 행의 기간이 도입 전·계통 기간 밖·기준일 뒤'),('K264d','기호 글자와 바탕이 구별되지 않음'),
- ('K265a','운행 계통 이름 3개 언어·읽기 가운데 빈 것'),('K265b','운행 계통 이름의 괄호 역이 역 이름과 다름'),('K265c','세 언어 이름의 짝이 어긋남(한 언어만 같거나 다름)'),('K265d','운행 계통 이름·값에 확인 못 한 표시가 남음'),('K265e','운행 계통의 이름(지금·옛)이 쓰이던 날에 다니는 판이 없음(이름을 바꾼 뒤의 판이 빠짐)'),
+ ('K265a','운행 계통 이름 3개 언어·읽기 가운데 빈 것'),('K265b','운행 계통 이름의 양 끝이 판의 끝 역·역 이름에서 셈한 것과 다르거나 팩의 이름이 정의와 다름'),('K265c','세 언어 이름의 짝이 어긋남(한 언어만 같거나 다름)'),('K265d','운행 계통 이름·값에 확인 못 한 표시가 남음'),('K265e','운행 계통의 이름(지금·옛)이 쓰이던 날에 다니는 판이 없음(이름을 바꾼 뒤의 판이 빠짐)'),
  ('K266a','운행 계통 값에 근거나 근거 수준이 없음'),('K266b','운행 계통 근거를 찾아갈 수 없음(URL도 책 이름도 없음)'),('K266c','판의 까닭 글과 값이 어긋남'),('K266d','판의 정확한 날에 근거가 없음'),
  ('K266e','노선 기호 행의 근거 수준이 없음'),('K266f','노선 기호 근거를 찾아갈 수 없음'),
  ('K267','운행 계통 ID나 판이 잠금·정의와 다름'),

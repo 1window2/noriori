@@ -125,6 +125,10 @@ class Audit(unittest.TestCase):
     def test_names(s):
         s.hit('K265a',s.now,nsql=[("delete from name where entity_type='service' and entity_id=? and lang='ko'",s.now)])
         i=next(x['id'] for x in s.o0['services.json'] if '–' in x['ja']);s.hit('K265b',i,nsql=[("update name set text='없는 선 (어디–저기)' where entity_type='service' and entity_id=? and lang='ko'",i)])
+    def test_ends(s):
+        # 괄호 안을 손으로 적은 꼴(대소문자·붙임표), 앞 판의 이름이 빠진 꼴
+        s.hit('K265b','s_kosei_kyoto',edit=lambda o,_:s.row(o,'s_kosei_kyoto').update(en='Kosei Line (Kyoto–Omi-shiotsu)'))
+        s.hit('K265b','s_kure_hiroshima_mihara',edit=lambda o,_:s.row(o,'s_kure_hiroshima_mihara').pop('name_history'))
     def test_sources(s):
         def no_why(o,_):s.row(o,s.now)['editions'][0]['why']=''
         def no_url(o,_):s.row(o,s.now)['editions'][0]['src']=['어느 회사 연표']

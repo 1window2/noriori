@@ -7986,7 +7986,7 @@
   "id": "s_kosei_kyoto",
   "ja": "湖西線（京都–近江塩津）",
   "ko": "코세이선 (교토–오미시오츠)",
-  "en": "Kosei Line (Kyoto–Omi-Shiotsu)",
+  "en": "Kosei Line (Kyōto–Ōmi-Shiotsu)",
   "kana": "こせいせん",
   "kana_source": "jawiki「湖西線」revid 111985107: 湖西線（こせいせん）. 표시 이름의 괄호는 구간 구별이라 읽지 않음(京都丹後鉄道（WILLER TRAINS）와 같은 꼴)",
   "editions": [
@@ -8109,7 +8109,7 @@
   "id": "s_nara_line_nara",
   "ja": "奈良線（京都–奈良）",
   "ko": "나라선 (교토–나라)",
-  "en": "Nara Line (Kyoto–Nara)",
+  "en": "Nara Line (Kyōto–Nara)",
   "kana": "ならせん",
   "kana_source": "jawiki「奈良線」revid 112090302: 奈良線（ならせん）. 표시 이름의 괄호는 구간 구별이라 읽지 않음(京都丹後鉄道（WILLER TRAINS）와 같은 꼴)",
   "editions": [
@@ -8686,7 +8686,7 @@
   "id": "s_hagoromo",
   "ja": "阪和線（鳳–東羽衣）",
   "ko": "한와선 (오토리–히가시하고로모)",
-  "en": "Hanwa Line (Otori–Higashi-Hagoromo)",
+  "en": "Hanwa Line (Ōtori–Higashi-Hagoromo)",
   "kana": "はんわせん",
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
@@ -9599,7 +9599,7 @@
   "id": "s_tobu_skytree_oshiage",
   "ja": "東武スカイツリーライン（押上–東武動物公園）",
   "ko": "도부 스카이트리 라인 (오시아게–도부도부츠코엔)",
-  "en": "Tobu Skytree Line (Oshiage–Tobu-Dobutsu-Koen)",
+  "en": "Tobu Skytree Line (Oshiage–Tobu-dobutsu-koen)",
   "kana": "とうぶすかいつりーらいん",
   "kana_source": "jawiki「東武伊勢崎線」revid 111771167: 「東武スカイツリーライン」（とうぶスカイツリーライン）. 표시 이름의 괄호는 구간 구별이라 읽지 않음",
   "editions": [
@@ -10283,7 +10283,17 @@
     "why": "汐見橋 쪽은 高野線 이름을 쓰지만 번호판이 따로임"
    }
   ],
-  "operator": "南海電気鉄道"
+  "operator": "南海電気鉄道",
+  "name_history": [
+   {
+    "ja": "高野線（汐見橋–岸ノ里）",
+    "ko": "난카이 고야선 (시오미바시–키시노사토)",
+    "en": "Koya Line (Shiomibashi–Kishinosato)",
+    "from": "1985-06-16",
+    "to": "1993-04-18",
+    "kana": "こうやせん"
+   }
+  ]
  },
  {
   "id": "s_tokyu_meguro",
@@ -23983,7 +23993,17 @@
     "https://timetable.jr-odekake.net/cgi-bin/mydia_sp.cgi?MD=3&FN=0&EID=0800613"
    ],
    "read": "2026-12-22"
-  }
+  },
+  "name_history": [
+   {
+    "ja": "可部線（広島–可部）",
+    "ko": "카베선 (히로시마–카베)",
+    "en": "Kabe Line (Hiroshima–Kabe)",
+    "from": "2015-03-14",
+    "to": "2017-03-04",
+    "kana": "かべせん"
+   }
+  ]
  },
  {
   "id": "s_kure_hiroshima_mihara",
@@ -24070,7 +24090,17 @@
     "https://timetable.jr-odekake.net/cgi-bin/mydia_sp.cgi?MD=3&FN=0&EID=0800613"
    ],
    "read": "2026-12-22"
-  }
+  },
+  "name_history": [
+   {
+    "ja": "呉線（広島–広）",
+    "ko": "쿠레선 (히로시마–히로)",
+    "en": "Kure Line (Hiroshima–Hiro)",
+    "from": "2015-03-14",
+    "to": "2016-03-26",
+    "kana": "くれせん"
+   }
+  ]
  },
  {
   "id": "s_hitahikosan_kokura_soeda",
@@ -24190,7 +24220,17 @@
     "https://www.jrkyushu-timetable.jp/jr-k_time/r_hitahiko.html"
    ],
    "read": "2026-12-22"
-  }
+  },
+  "name_history": [
+   {
+    "ja": "日田彦山線（小倉–日田）",
+    "ko": "히타히코산선 (고쿠라–히타)",
+    "en": "Hitahikosan Line (Kokura–Hita)",
+    "from": "[1960-04-01..2004-10-28]",
+    "to": "2017-07-06",
+    "kana": "ひたひこさんせん"
+   }
+  ]
  },
  {
   "id": "s_chikuhi_meinohama_nishi_karatsu",
@@ -24347,7 +24387,7 @@
   "id": "s_wadamisaki",
   "ja": "山陽本線（兵庫–和田岬）",
   "ko": "산요 본선 (효고–와다미사키)",
-  "en": "San'yo Main Line (Hyogo–Wadamisaki)",
+  "en": "San'yo Main Line (Hyōgo–Wadamisaki)",
   "kana": "さんようほんせん",
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
@@ -24392,7 +24432,7 @@
   "id": "s_osaka_loop_nonoji",
   "ja": "大阪環状線（桜島–西九条）",
   "ko": "오사카 순환선 (사쿠라지마–니시쿠조)",
-  "en": "Osaka Loop Line (Sakurajima–Nishikujo)",
+  "en": "Osaka Loop Line (Sakurajima–Nishikujō)",
   "kana": "おおさかかんじょうせん",
   "kana_source": "jawiki「大阪環状線」oldid 111466819 첫 문장",
   "editions": [
@@ -35708,7 +35748,7 @@
   "id": "s_kashima_sawara_kashima_jingu",
   "ja": "鹿島線（佐原–鹿島神宮）",
   "ko": "카시마선 (사와라–카시마진구)",
-  "en": "Kashima Line (Sawara–Kashima-Jingu)",
+  "en": "Kashima Line (Sawara–Kashimajingu)",
   "kana": "かしません",
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
@@ -36341,7 +36381,17 @@
     "https://web.archive.org/web/20260721140826/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=26=1=%E6%B0%97%E4%BB%99%E6%B2%BC%E7%B7%9A&SearchCategoryCd=7"
    ],
    "read": "2026-12-22"
-  }
+  },
+  "name_history": [
+   {
+    "ja": "気仙沼線（小牛田–気仙沼）",
+    "ko": "케센누마선 (코고타–케센누마)",
+    "en": "Kesennuma Line (Kogota–Kesennuma)",
+    "from": "[1977-12-11..2002-11-26]",
+    "to": "2011-03-12",
+    "kana": "けせんぬません"
+   }
+  ]
  },
  {
   "id": "s_mino_akasaka",
@@ -37426,13 +37476,31 @@
     "https://www.echizen-tetudo.co.jp/route/"
    ],
    "read": "2026-12-23"
-  }
+  },
+  "name_history": [
+   {
+    "ja": "三国芦原線（福井–三国港）",
+    "ko": "케이후쿠 전기철도 미쿠니아와라선 (후쿠이–미쿠니미나토)",
+    "en": "Mikuni Awara Line (Fukui–Mikuniminato)",
+    "from": null,
+    "to": "2001-06-25",
+    "kana": "みくにあわらせん"
+   },
+   {
+    "ja": "三国芦原線（福井–西長田）",
+    "ko": "에치젠 철도 미쿠니아와라선 (후쿠이–니시나가타)",
+    "en": "Mikuni Awara Line (Fukui–Nishinagata)",
+    "from": "2003-07-20",
+    "to": "2003-08-10",
+    "kana": "みくにあわらせん"
+   }
+  ]
  },
  {
   "id": "s_meitetsu_mikawa_chiryu_sanage",
   "ja": "三河線（知立–猿投）",
   "ko": "메이테츠 미카와선 (치류–사나게)",
-  "en": "Mikawa Line (Chiryu–Sanage)",
+  "en": "Mikawa Line (Chiryū–Sanage)",
   "kana": "みかわせん",
   "kana_source": "jawiki「名鉄三河線」revid 112105587: 北側を山線（やません）…南側を海線（うみせん）と通称 (괄호 안 구간 표기는 읽기 없이 공식 표기 그대로). 괄호는 구간 구별이라 읽지 않음",
   "editions": [
@@ -37502,13 +37570,23 @@
    "read": "2026-12-23",
    "through": "안 달림: 知立에서 두 구간이 따로 다니고 직통 없음 jawiki 名鉄三河線 oldid 112105587",
    "other": "三河線（知立–碧南）"
-  }
+  },
+  "name_history": [
+   {
+    "ja": "三河線（知立–西中金）",
+    "ko": "메이테츠 미카와선 (치류–니시나카가네)",
+    "en": "Mikawa Line (Chiryū–Nishi Nakagane)",
+    "from": "[1959-04-01..1959-12-31]",
+    "to": "2004-04-01",
+    "kana": "みかわせん"
+   }
+  ]
  },
  {
   "id": "s_meitetsu_mikawa_chiryu_hekinan",
   "ja": "三河線（知立–碧南）",
   "ko": "메이테츠 미카와선 (치류–헤키난)",
-  "en": "Mikawa Line (Chiryu–Hekinan)",
+  "en": "Mikawa Line (Chiryū–Hekinan)",
   "kana": "みかわせん",
   "kana_source": "jawiki「名鉄三河線」revid 112105587: 南側を海線（うみせん）と通称 (괄호 안 구간 표기는 읽기 없이 공식 표기 그대로). 괄호는 구간 구별이라 읽지 않음",
   "editions": [
@@ -37577,13 +37655,31 @@
    "read": "2026-12-23",
    "through": "안 달림: 知立에서 두 구간이 따로 다니고 직통 없음 jawiki 名鉄三河線 oldid 112105587",
    "other": "三河線（知立–猿投）"
-  }
+  },
+  "name_history": [
+   {
+    "ja": "三河線（知立–三河吉田）",
+    "ko": "메이테츠 미카와선 (치류–미카와요시다)",
+    "en": "Mikawa Line (Chiryū–Mikawa-Yoshida)",
+    "from": "[1959-04-01..1959-12-31]",
+    "to": "1960-11-01",
+    "kana": "みかわせん"
+   },
+   {
+    "ja": "三河線（知立–吉良吉田）",
+    "ko": "메이테츠 미카와선 (치류–키라요시다)",
+    "en": "Mikawa Line (Chiryū–Kira Yoshida)",
+    "from": "1960-11-01",
+    "to": "2004-04-01",
+    "kana": "みかわせん"
+   }
+  ]
  },
  {
   "id": "s_oarai_kashima_mito_kashima_jingu",
   "ja": "大洗鹿島線（水戸–鹿島神宮）",
   "ko": "카시마 임해철도 오아라이카시마선 (미토–카시마진구)",
-  "en": "Oarai Kashima Line (Mito–Kashima-Jingu)",
+  "en": "Oarai Kashima Line (Mito–Kashimajingu)",
   "kana": "おおあらいかしません",
   "kana_source": "DB 노선 읽기에서 회사 이름을 뺌. 괄호는 구간 구별이라 읽지 않음",
   "operator": "鹿島臨海鉄道",
@@ -37687,7 +37783,7 @@
   "id": "s_ako_aioi_banshu_ako",
   "ja": "赤穂線（相生–播州赤穂）",
   "ko": "아코선 (아이오이–반슈아코)",
-  "en": "Ako Line (Aioi–Banshu-Ako)",
+  "en": "Ako Line (Aioi–Banshū-Akō)",
   "kana": "あこうせん",
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
@@ -37749,7 +37845,7 @@
   "id": "s_ako_banshu_ako_okayama",
   "ja": "赤穂線（播州赤穂–岡山）",
   "ko": "아코선 (반슈아코–오카야마)",
-  "en": "Ako Line (Banshu-Ako–Okayama)",
+  "en": "Ako Line (Banshū-Akō–Okayama)",
   "kana": "あこうせん",
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
@@ -37970,7 +38066,7 @@
   "id": "s_fukuen_fukuyama_fuchu",
   "ja": "福塩線（福山–府中）",
   "ko": "후쿠엔선 (후쿠야마–후추)",
-  "en": "Fukuen Line (Fukuyama–Fuchu)",
+  "en": "Fukuen Line (Fukuyama–Fuchū)",
   "kana": "ふくえんせん",
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
@@ -38033,7 +38129,7 @@
   "id": "s_fukuen_fuchu_miyoshi",
   "ja": "福塩線（府中–三次）",
   "ko": "후쿠엔선 (후추–미요시)",
-  "en": "Fukuen Line (Fuchu–Miyoshi)",
+  "en": "Fukuen Line (Fuchū–Miyoshi)",
   "kana": "ふくえんせん",
   "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
