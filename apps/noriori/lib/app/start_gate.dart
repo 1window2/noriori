@@ -5,7 +5,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:go_router/go_router.dart';
-import 'package:noriori_core/noriori_core.dart' show jstDate;
 import 'package:noriori_store/noriori_store.dart';
 
 import '../features/data/controller/backup_controller.dart';
@@ -13,6 +12,7 @@ import '../features/data/ui/blocked_start_screen.dart';
 import '../features/data/ui/restore_screen.dart';
 import '../i18n/strings.g.dart';
 import 'bootstrap.dart';
+import 'day_on_resume.dart';
 import 'debug_open.dart';
 import 'file_share.dart';
 import 'log.dart';
@@ -265,7 +265,7 @@ class _SessionAppState extends State<_SessionApp> {
   }
 }
 
-/// 앱이 백그라운드로 갈 때 체크포인트와 자동 백업을 한다.
+/// 앱이 백그라운드로 갈 때 체크포인트와 자동 백업을 한다. 돌아올 때 날짜를 다시 세는 일은 [DayOnResume]이 한다.
 class _Lifecycle extends ConsumerStatefulWidget {
   const _Lifecycle({required this.child, required this.router});
 
@@ -283,7 +283,7 @@ class _LifecycleState extends ConsumerState<_Lifecycle> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onPause: _paused, onResume: _resumed);
+    _lifecycle = AppLifecycleListener(onPause: _paused);
     WidgetsBinding.instance.addPostFrameCallback((_) => debugOpen(ref, widget.router));
     ref.read(backupControllerProvider);
     WidgetsBinding.instance.addPostFrameCallback(
@@ -293,12 +293,6 @@ class _LifecycleState extends ConsumerState<_Lifecycle> {
     WidgetsBinding.instance.addPostFrameCallback(
       (_) => ref.read(retentionProvider.future).then<void>((_) {}, onError: (Object error) => logFailure('삭제한 기록 정리 실패', error)),
     );
-  }
-
-  /// 잠든 동안에는 타이머가 돌지 않는다. 돌아오면 날짜부터 맞춘다.
-  void _resumed() {
-    final now = jstDate(ref.read(nowProvider)());
-    if (now != ref.read(todayProvider)) ref.invalidate(todayProvider);
   }
 
   Future<void> _paused() async {
@@ -313,5 +307,5 @@ class _LifecycleState extends ConsumerState<_Lifecycle> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) => DayOnResume(child: widget.child);
 }
