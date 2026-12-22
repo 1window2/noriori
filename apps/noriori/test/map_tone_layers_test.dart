@@ -393,7 +393,8 @@ void main() {
           ),
         ),
       );
-      expect(tester.getSize(find.byType(MapLegendButton)), const Size(44, 44));
+      final target = tester.getSize(find.byType(MapLegendButton));
+      expect(target.width >= 44 && target.height >= 44, isTrue);
       final disc = tester.widget<DecoratedBox>(
         find.descendant(of: find.byType(MapLegendButton), matching: find.byType(DecoratedBox)).first,
       );
@@ -407,6 +408,62 @@ void main() {
       expect(tester.widget<BottomSheet>(find.byType(BottomSheet)).showDragHandle, isNot(true));
       semantics.dispose();
     });
+
+    for (final (platform, info) in [(TargetPlatform.iOS, MapInfoMark.ios), (TargetPlatform.android, MapInfoMark.android)]) {
+      testWidgets('범례 원은 출처(i) 원과 크기·세로 축이 같고 틈은 8~10dp, 누름 자리는 (i)를 가리지 않는다 (${platform.name})', (tester) async {
+        for (final width in [320.0, 390.0, 1024.0]) {
+          tester.view.physicalSize = Size(width, 800);
+          tester.view.devicePixelRatio = 1;
+          addTearDown(tester.view.reset);
+          final taps = <String>[];
+          // 시트 위 끝이 y=600인 지도. (i)는 지도 엔진이 그리므로 잰 원을 그 자리에 둔다
+          const sheet = 200.0;
+          await tester.pumpWidget(TranslationProvider(
+            child: MaterialApp(
+              theme: appTheme(Brightness.light).copyWith(platform: platform),
+              home: Stack(children: [
+                Positioned.fill(child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: () => taps.add('map'))),
+                Positioned(
+                  left: info.center.dx - info.size / 2,
+                  bottom: sheet + info.center.dy - info.size / 2,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => taps.add('info'),
+                    child: SizedBox.square(key: const ValueKey('info'), dimension: info.size),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  bottom: sheet + MapLegendButton.bottomOf(platform),
+                  child: MapLegendButton(visible: true, onPressed: () => taps.add('legend')),
+                ),
+              ]),
+            ),
+          ));
+          final mark = tester.getRect(find.byKey(const ValueKey('info')));
+          final disc = tester.getRect(find.descendant(of: find.byType(MapLegendButton), matching: find.byType(DecoratedBox)).first);
+          expect(disc.width, moreOrLessEquals(mark.width, epsilon: .01));
+          expect(disc.height, moreOrLessEquals(disc.width, epsilon: .01));
+          expect(disc.center.dx, moreOrLessEquals(mark.center.dx, epsilon: .01));
+          expect(mark.top - disc.bottom, inInclusiveRange(8, 10));
+          final target = tester.getRect(find.byType(MapLegendButton));
+          expect(target.overlaps(mark), isFalse);
+          expect(target.left, 0);
+          for (final (at, who) in [
+            (disc.center, 'legend'),
+            (Offset(disc.center.dx, disc.bottom + 2), 'legend'),
+            (Offset(disc.center.dx, disc.bottom + 7), 'legend'),
+            (Offset(disc.center.dx, disc.top - 12), 'legend'),
+            (Offset(mark.center.dx, mark.top + 1), 'info'),
+            (mark.center, 'info'),
+          ]) {
+            taps.clear();
+            await tester.tapAt(at);
+            expect(taps, [who], reason: '$width $at');
+          }
+        }
+      });
+    }
 
     testWidgets('범례 단추를 숨기면 누를 수 없고 읽히지 않는다', (tester) async {
       var taps = 0;

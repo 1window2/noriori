@@ -909,6 +909,7 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
             tiltGesturesEnabled: false,
             compassEnabled: false,
             attributionButtonPosition: AttributionButtonPosition.bottomLeft,
+            // 여백을 바꾸면 범례 단추의 자리([MapInfoMark])도 다시 잰다
             attributionButtonMargins: math.Point(10, widget.sheetHeight + 10),
             attributionButtonColor: tokens.textMuted,
             trackCameraPosition: true,
@@ -1021,10 +1022,10 @@ class _MapHomeScreenState extends ConsumerState<MapHomeScreen> {
             ],
           ),
         ),
-        // 범례 단추. 왼쪽 아래 지도 출처(i, 중심 x≈22) 바로 위에 중심을 맞춘다. 시트가 지도의 반을 덮으면 서서히 숨는다 (DESIGN §7.2)
+        // 범례 단추. 왼쪽 아래 지도 출처(i) 바로 위에 크기와 세로 축을 맞춘다([MapInfoMark]). 시트가 지도의 반을 덮으면 서서히 숨는다 (DESIGN §7.2)
         Positioned(
           left: 0,
-          bottom: widget.sheetHeight + 42,
+          bottom: widget.sheetHeight + MapLegendButton.bottomOf(Theme.of(context).platform),
           child: MapLegendAnchor(
             visible: legendButtonVisible(sheetHeight: widget.sheetHeight, mapHeight: constraints.maxHeight),
             showClosed: showClosed,
