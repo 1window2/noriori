@@ -23,6 +23,8 @@ import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import 'wait_until.dart';
+
 // 12회차 Track 3: CSV 확인 화면의 구역·수동 선택, 시작 예외의 기록 내보내기, 데이터 내려받기 화면.
 // 세 언어를 좁은 폭(320)·가장 큰 글자로 그려 넘침까지 본다.
 
@@ -192,27 +194,32 @@ final class _Share implements FileShare {
 
 /// 확인과 받기를 바꿔 끼운 내려받기.
 final class _FakeDownloader extends PackDownloader {
-  _FakeDownloader(Directory root, {required this.answer, this.result = const PackInstalled('2027-01-01')})
+  _FakeDownloader(Directory root, {required this.answer, this.result = const PackInstalled('2027-01-01'), this.untilCancel = false})
       : super(support: root, datasets: root, fetch: (_) async => const Stream.empty(), appBuild: 1);
 
   final PackCheck answer;
   final PackDownload result;
-  bool aborted = false;
+
+  /// 취소할 때까지 받는 중으로 남는다
+  final bool untilCancel;
+  final _cancel = Completer<void>();
+  bool get aborted => _cancel.isCompleted;
+
+  /// 받기가 끝났다(완료·취소·실패)
+  bool finished = false;
 
   @override
   Future<PackCheck> check({required String currentEdition}) async => answer;
 
   @override
-  void abort() => aborted = true;
+  void abort() => _cancel.complete();
 
   @override
   Future<PackDownload> download(PackAvailable offer, {void Function(int received, int total)? onProgress}) async {
     onProgress?.call(0, offer.totalBytes);
     onProgress?.call(offer.totalBytes ~/ 2, offer.totalBytes);
-    // 취소를 기다린다
-    for (var i = 0; i < 5 && !aborted; i++) {
-      await Future<void>.delayed(const Duration(milliseconds: 10));
-    }
+    await (untilCancel ? _cancel.future : Future<void>.delayed(const Duration(milliseconds: 10)));
+    finished = true;
     if (aborted) return const PackCancelled();
     onProgress?.call(offer.totalBytes, offer.totalBytes);
     return result;
@@ -568,10 +575,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('새 데이터 2027-01-01'), findsOneWidget);
       expect(find.text('내려받기 크기 30.0 MB'), findsOneWidget);
-      await tester.runAsync(() async {
-        await tester.tap(find.text('내려받기'));
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-      });
+      await tester.runAsync(() => tester.tap(find.text('내려받기')));
+      await waitUntil(tester, () => downloader.finished);
       await tester.pumpAndSettle();
       expect(find.text('새 데이터 준비 완료 · 2027-01-01'), findsOneWidget);
       await tester.tap(find.text('지금 적용'));
@@ -579,7 +584,7 @@ void main() {
     });
 
     testWidgets('받는 중에 취소하면 취소를 알리고 다시 확인할 수 있다', (tester) async {
-      final downloader = _FakeDownloader(root, answer: _offer());
+      final downloader = _FakeDownloader(root, answer: _offer(), untilCancel: true);
       await tester.pumpWidget(_plainApp(const PackUpdateScreen(), overrides: overrides(downloader)));
       await tester.tap(find.text('새 데이터 확인'));
       await tester.pumpAndSettle();
@@ -588,8 +593,8 @@ void main() {
         await tester.pump();
         expect(find.textContaining('내려받는 중'), findsOneWidget);
         await tester.tap(find.text('취소'));
-        await Future<void>.delayed(const Duration(milliseconds: 100));
       });
+      await waitUntil(tester, () => downloader.finished);
       await tester.pumpAndSettle();
       expect(downloader.aborted, isTrue);
       expect(find.text('내려받기 취소함'), findsOneWidget);
@@ -639,10 +644,8 @@ void main() {
       await tester.pumpWidget(_plainApp(const PackUpdateScreen(), overrides: overrides(downloader)));
       await tester.tap(find.text('새 데이터 확인'));
       await tester.pumpAndSettle();
-      await tester.runAsync(() async {
-        await tester.tap(find.text('내려받기'));
-        await Future<void>.delayed(const Duration(milliseconds: 200));
-      });
+      await tester.runAsync(() => tester.tap(find.text('내려받기')));
+      await waitUntil(tester, () => downloader.finished);
       await tester.pumpAndSettle();
       expect(find.text('내려받기 실패 · 사용 중인 데이터는 그대로'), findsOneWidget);
       expect(find.textContaining('해시'), findsNothing);
@@ -655,6 +658,7 @@ void main() {
       testWidgets('좁은 폭·큰 글자에서 모든 상태가 넘치지 않는다 (${locale.languageCode})', (tester) async {
         LocaleSettings.setLocaleSync(locale);
         _narrow(tester);
+        late _FakeDownloader downloader;
         for (final answer in <PackCheck>[
           const PackUpToDate('x'),
           const PackRefused(PackRefusal.format, 'FormatException: 판 이름의 꼴이 맞지 않다 FormatException: 판 이름의 꼴이 맞지 않다'),
@@ -665,17 +669,14 @@ void main() {
           // 마지막은 받을 수 있는 판: 이어서 받기까지 그린다
           _offer(),
         ]) {
+          downloader = _FakeDownloader(root, answer: answer);
           await tester.pumpWidget(const SizedBox());
-          await tester.pumpWidget(
-            _plainApp(const PackUpdateScreen(), overrides: overrides(_FakeDownloader(root, answer: answer)), scale: maxTextScale),
-          );
+          await tester.pumpWidget(_plainApp(const PackUpdateScreen(), overrides: overrides(downloader), scale: maxTextScale));
           await tester.tap(find.byType(FilledButton));
           await tester.pumpAndSettle();
         }
-        await tester.runAsync(() async {
-          await tester.tap(find.byType(FilledButton));
-          await Future<void>.delayed(const Duration(milliseconds: 200));
-        });
+        await tester.runAsync(() => tester.tap(find.byType(FilledButton)));
+        await waitUntil(tester, () => downloader.finished);
         await tester.pumpAndSettle();
       });
     }

@@ -67,11 +67,12 @@ void main() {
     late List<Future<void>> ends;
     late Completer<void> spawned;
 
-    ProviderContainer container({PackDatabases? pack}) {
+    ProviderContainer container({PackDatabases? pack, Future<void>? hold}) {
       final rigged = ProviderContainer(overrides: [
         ...rig.overrides,
         journeyWorkerStartProvider.overrideWithValue((databases) async {
           final worker = await JourneyWorker.start(pack ?? databases);
+          await hold;
           ends.add(gone(worker.isolate)..ignore());
           if (!spawned.isCompleted) spawned.complete();
           return worker;
@@ -87,12 +88,14 @@ void main() {
     });
 
     test('준비되기 전에 화면을 떠나도 isolate가 남지 않는다', skip: noPack, () async {
-      final screen = container();
+      final hold = Completer<void>();
+      final screen = container(hold: hold.future);
       final sub = screen.listen(journeyWorkerProvider, (_, _) {});
-      await Future<void>.delayed(const Duration(milliseconds: 20));
+      await screen.pump();
       sub.close();
       await screen.pump();
       expect(ends, isEmpty, reason: '아직 띄우는 중에 떠났다');
+      hold.complete();
       await spawned.future;
       await ends.single;
     });

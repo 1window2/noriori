@@ -36,6 +36,7 @@ import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
 import 'shown_id.dart';
+import 'wait_until.dart';
 
 // 실제 판으로 구간 끄기와 노선 상세를 돈다. 팩은 tools/sync_pack.sh로 넣는다.
 final _skip = File('assets/pack/manifest.json').existsSync() ? null : '팩이 없다';
@@ -832,8 +833,8 @@ void main() {
     await tester.runAsync(() async {
       await tester.tap(find.text('공유하기'));
       await tester.pump();
-      await Future<void>.delayed(const Duration(milliseconds: 300));
     });
+    await waitUntil(tester, () => shared.bytes.isNotEmpty);
     expect(shared.name, endsWith('.png'));
     expect(shared.bytes.take(4), [0x89, 0x50, 0x4E, 0x47]);
     await tester.tap(find.text('닫기'));
