@@ -374,7 +374,7 @@ void main() {
       RideQuery only({required bool ridden, required bool planned}) =>
           RideQuery(filter: RideFilter(ridden: ridden, planned: planned));
       Set<String> ids(RideQuery query) => {
-            for (final ride in applyRideQuery([planned, ridden], query, tonesOf: (_) => const {}, today: '2026-12-21')) ride.rideId.value,
+            for (final ride in arrangeRides([planned, ridden], query, tonesOf: (_) => const {}, today: '2026-12-21').rides) ride.rideId.value,
           };
       expect(ids(const RideQuery()), {'p', 'r'});
       expect(ids(only(ridden: false, planned: true)), {'p'});
@@ -382,7 +382,7 @@ void main() {
       expect(const RideFilter(planned: false).narrows, isTrue);
       // 그날이 오면 탄 기록이다
       expect({
-        for (final ride in applyRideQuery([planned], only(ridden: true, planned: false), tonesOf: (_) => const {}, today: '2026-12-24')) ride.rideId.value,
+        for (final ride in arrangeRides([planned], only(ridden: true, planned: false), tonesOf: (_) => const {}, today: '2026-12-24').rides) ride.rideId.value,
       }, {'p'});
     });
 

@@ -48,6 +48,10 @@ List<String> _ids(Iterable<RideSummary> rides) => [for (final ride in rides) rid
 
 Set<RailTone> _none(RideSummary ride) => const {};
 
+/// 목록 화면과 같은 길([arrangeRides])로 [rides]를 세운 차례.
+List<RideSummary> _sorted(List<RideSummary> rides, RideSort sort) =>
+    arrangeRides(rides, RideQuery(sort: sort), tonesOf: _none).rides;
+
 void main() {
   group('정렬', () {
     final rides = [
@@ -58,20 +62,20 @@ void main() {
     ];
 
     test('탑승일자: 내림·오름 모두 날짜 모름은 맨 아래', () {
-      expect(_ids(sortRides(rides, const RideSort())), ['c', 'a', 'd', 'b']);
-      expect(_ids(sortRides(rides, const RideSort(descending: false))), ['d', 'a', 'c', 'b']);
+      expect(_ids(_sorted(rides, const RideSort())), ['c', 'a', 'd', 'b']);
+      expect(_ids(_sorted(rides, const RideSort(descending: false))), ['d', 'a', 'c', 'b']);
     });
 
     test('거리: 내림·오름 모두 거리 없음은 맨 아래', () {
-      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.distance))), ['b', 'a', 'd', 'c']);
-      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.distance, descending: false))), ['d', 'a', 'b', 'c']);
+      expect(_ids(_sorted(rides, const RideSort(key: RideSortKey.distance))), ['b', 'a', 'd', 'c']);
+      expect(_ids(_sorted(rides, const RideSort(key: RideSortKey.distance, descending: false))), ['d', 'a', 'b', 'c']);
     });
 
     test('추가일자·수정일자: 방향대로', () {
-      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.added))), ['b', 'd', 'a', 'c']);
-      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.added, descending: false))), ['c', 'a', 'd', 'b']);
-      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.updated))), ['c', 'a', 'd', 'b']);
-      expect(_ids(sortRides(rides, const RideSort(key: RideSortKey.updated, descending: false))), ['b', 'd', 'a', 'c']);
+      expect(_ids(_sorted(rides, const RideSort(key: RideSortKey.added))), ['b', 'd', 'a', 'c']);
+      expect(_ids(_sorted(rides, const RideSort(key: RideSortKey.added, descending: false))), ['c', 'a', 'd', 'b']);
+      expect(_ids(_sorted(rides, const RideSort(key: RideSortKey.updated))), ['c', 'a', 'd', 'b']);
+      expect(_ids(_sorted(rides, const RideSort(key: RideSortKey.updated, descending: false))), ['b', 'd', 'a', 'c']);
     });
 
     test('같은 값은 탑승일자 → 추가일자 → 수정일자 → 거리 → ID 차례로 가른다', () {
@@ -85,18 +89,18 @@ void main() {
         _ride('t', date: null, km10: 10, created: 9, updated: 9),
       ];
       // 거리가 모두 같은 줄 안: 탑승일자 내림 → 추가일자 → 수정일자 → 거리 → ID
-      final byDistance = sortRides(
+      final byDistance = _sorted(
         [for (final ride in tied) if (ride.km10 == 10) ride],
         const RideSort(key: RideSortKey.distance),
       );
       expect(_ids(byDistance), ['u', 'v', 'w', 'y', 'z', 't']);
       // 탑승일자가 같으면 추가 → 수정 → 거리(내림) → ID
-      expect(_ids(sortRides(tied, const RideSort())), ['u', 'v', 'w', 'x', 'y', 'z', 't']);
+      expect(_ids(_sorted(tied, const RideSort())), ['u', 'v', 'w', 'x', 'y', 'z', 't']);
       // 입력 차례를 바꿔도 결과는 같다
       for (var i = 0; i < 5; i++) {
         final shuffled = [...tied]..shuffle();
-        expect(_ids(sortRides(shuffled, const RideSort())), ['u', 'v', 'w', 'x', 'y', 'z', 't']);
-        expect(_ids(sortRides(shuffled, const RideSort(key: RideSortKey.added))), _ids(sortRides(tied, const RideSort(key: RideSortKey.added))));
+        expect(_ids(_sorted(shuffled, const RideSort())), ['u', 'v', 'w', 'x', 'y', 'z', 't']);
+        expect(_ids(_sorted(shuffled, const RideSort(key: RideSortKey.added))), _ids(_sorted(tied, const RideSort(key: RideSortKey.added))));
       }
     });
 
@@ -141,7 +145,7 @@ void main() {
       },
     );
     List<String> find(String text, [RideFilter filter = const RideFilter()]) =>
-        _ids(applyRideQuery(rides, RideQuery(text: text, filter: filter), tonesOf: _none, index: index));
+        _ids(arrangeRides(rides, RideQuery(text: text, filter: filter), tonesOf: _none, index: index).rides);
 
     test('탄 역·내린 역·구간 안의 역을 모두 본다(다른 언어 이름·읽기 포함)', () {
       expect(find('新宿'), unorderedEquals(['a', 'b']));
@@ -198,7 +202,7 @@ void main() {
               _ => <RailTone>{},
             },
         };
-    List<String> keep(RideFilter filter) => _ids(applyRideQuery(rides, RideQuery(filter: filter), tonesOf: tones))..sort();
+    List<String> keep(RideFilter filter) => _ids(arrangeRides(rides, RideQuery(filter: filter), tonesOf: tones).rides)..sort();
 
     test('JR·JR 외. 직통으로 둘 다 지난 기록은 양쪽에 든다', () {
       expect(keep(const RideFilter()), hasLength(5));

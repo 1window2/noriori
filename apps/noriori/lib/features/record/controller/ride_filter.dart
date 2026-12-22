@@ -193,33 +193,6 @@ bool ridePasses(RideSummary ride, RideFilter filter, Set<RailTone> tones, {Strin
   return (filter.jr && tones.contains(RailTone.jr)) || (filter.nonJr && tones.contains(RailTone.other));
 }
 
-/// 거르고 찾은 뒤 정렬한 목록.
-List<RideSummary> applyRideQuery(
-  List<RideSummary> rides,
-  RideQuery query, {
-  required Set<RailTone> Function(RideSummary ride) tonesOf,
-  RideSearchIndex index = const RideSearchIndex(),
-  String? today,
-}) {
-  final text = query.text.trim();
-  final hits = text.isEmpty ? null : RideTextHits(text, index);
-  final kept = [
-    for (final ride in rides)
-      if (ridePasses(ride, query.filter, tonesOf(ride), today: today) && (hits == null || hits.matches(ride, query.filter))) ride,
-  ];
-  return sortRides(kept, query.sort);
-}
-
-/// 정렬한다. 탑승일자를 모르는 기록과 거리가 없는 기록은 그 기준으로 정렬할 때 방향과 상관없이 늘 맨 아래다.
-///
-/// 같은 값이면 정해진 차례로 가른다: 탑승일자 내림차순(모름은 아래) → 추가일자 내림차순 → 수정일자 내림차순 →
-/// 거리 내림차순(없음은 아래) → 기록 ID 오름차순. 그래서 같은 목록은 늘 같은 차례다.
-List<RideSummary> sortRides(Iterable<RideSummary> rides, RideSort sort) {
-  final keyed = [for (final ride in rides) (ride: ride, key: _SortKey.ofRide(ride))];
-  keyed.sort((a, b) => _SortKey.compare(a.key, b.key, sort));
-  return [for (final item in keyed) item.ride];
-}
-
 /// 단위 하나의 정렬 값. 기록이면 그 값, 이어 탄 기록 묶음이면 묶음 줄 값이다 (v1.1.0-journey-list-design §1.3).
 final class _SortKey {
   const _SortKey({required this.date, required this.km10, required this.created, required this.updated, required this.id});
@@ -242,6 +215,10 @@ final class _SortKey {
   final int updated;
   final String id;
 
+  /// 탑승일자를 모르는 단위와 거리가 없는 단위는 그 기준으로 정렬할 때 방향과 상관없이 늘 맨 아래다.
+  ///
+  /// 같은 값이면 정해진 차례로 가른다: 탑승일자 내림차순(모름은 아래) → 추가일자 내림차순 → 수정일자 내림차순 →
+  /// 거리 내림차순(없음은 아래) → ID 오름차순. 그래서 같은 목록은 늘 같은 차례다.
   static int compare(_SortKey a, _SortKey b, RideSort sort) {
     int first() {
       final order = switch (sort.key) {
