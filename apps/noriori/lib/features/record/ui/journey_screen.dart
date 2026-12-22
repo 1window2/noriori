@@ -868,7 +868,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                           key: const ValueKey('journey-counts'),
                           style: text.bodySmall?.copyWith(color: tokens.textMuted),
                         ),
-                        _HeaderStrip(segments: segments, journey: journey, calls: calls!, alight: alight),
+                        _HeaderStrip(segments: segments, calls: calls!, alight: alight),
                       ],
                     ],
                   ),
@@ -1066,42 +1066,35 @@ class _EditConfirmDialog extends StatelessWidget {
   }
 }
 
-/// 상세 머리의 「노선 n · 환승 n회」. 노선은 표시 구간 수, 환승은 지금 스위치 값으로 내리는 경계 수라 아래 스위치·기록될 내용과 늘 맞다.
+/// 상세 머리의 「노선 n · 환승 n회」. 목록 타일과 같은 셈이다: 노선은 표시 구간 수, 환승은 표시 구간 사이에서 내리는 경계 수(지금 스위치 값).
+/// 한 계통 안의 경계는 목록처럼 세지 않는다.
 String _countText(Translations$journey$ko t, List<DisplaySegment> segments, List<bool> alight) {
-  final changes = alight.where((v) => v).length;
+  final changes = segments.take(segments.length - 1).where((s) => s.last < alight.length && alight[s.last]).length;
   return [t.linesCount(n: segments.length), if (changes == 0) t.changesNone else t.changes(n: changes)].join(' · ');
 }
 
-/// 상세 머리 띠: 지금 값의 표시 구간(내림 = 틈, 직통 = 금, 도보 = 점). 한 계통 안에서 내리면 그 자리도 끊는다.
+/// 상세 머리 띠: 지금 값의 표시 구간(내림 = 틈, 직통 = 금, 도보 = 점). 표시 구간이 하나여도 목록처럼 한 줄로 그린다.
 class _HeaderStrip extends StatelessWidget {
-  const _HeaderStrip({required this.segments, required this.journey, required this.calls, required this.alight});
+  const _HeaderStrip({required this.segments, required this.calls, required this.alight});
 
   final List<DisplaySegment> segments;
-  final Journey journey;
   final List<BoundaryCall> calls;
   final List<bool> alight;
 
   @override
-  Widget build(BuildContext context) {
-    final legs = journey.legs;
-    final pieces = <StripPiece>[];
-    final cuts = <StripCut>[];
-    for (final (k, s) in segments.indexed) {
-      final color = colorOfHexOr(context, s.mark.color, k);
-      var meters = 0;
-      for (var b = s.first; b <= s.last; b++) {
-        meters += legs[b].meters;
-        final alighted = b < alight.length && alight[b];
-        if (b < s.last && !alighted) continue;
-        pieces.add(StripPiece(meters, color));
-        meters = 0;
-        if (b + 1 < legs.length) {
-          cuts.add(calls[b].kind == BoundaryKind.walk ? StripCut.walk : (alighted ? StripCut.alight : StripCut.through));
-        }
-      }
-    }
-    return RouteStrip(height: 8, pieces: pieces, cuts: cuts);
-  }
+  Widget build(BuildContext context) => RouteStrip(
+        height: 8,
+        pieces: [
+          for (final (k, s) in segments.indexed) StripPiece(s.meters, colorOfHexOr(context, s.mark.color, k)),
+        ],
+        cuts: [
+          for (final s in segments.take(segments.length - 1))
+            if (calls[s.last].kind == BoundaryKind.walk)
+              StripCut.walk
+            else
+              s.last < alight.length && alight[s.last] ? StripCut.alight : StripCut.through,
+        ],
+      );
 }
 
 /// km가 추정인 구간이 있다.
