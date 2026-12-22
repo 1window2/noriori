@@ -448,6 +448,7 @@ void main() {
     final splitter = ServiceSplitter(network);
     final interpreter = RideInterpreter(network);
     final bad = <String>[];
+    final sided = <(String, String)>{};
     var ok = 0;
     var asked = 0;
     for (final service in network.data.services) {
@@ -490,6 +491,15 @@ void main() {
                 asked++;
                 continue;
               }
+              // 한 방향 열차만 서는 역(富山軌道線 中町은 富山駅 쪽만)에서 반대쪽으로 타고 내릴 수 없는 것은 맞다. 그 짝의 되돌아오는 쪽은 펼쳐져야 한다
+              final refused = legs?.any((l) =>
+                      RouteResolver(network).record(l.routeId.value, l.fromNode.value, l.toNode.value, direction: l.direction).reason ==
+                      ExpandReason.stopDirection) ??
+                  false;
+              if (refused) {
+                sided.add((stops[a].node, stops[b].node));
+                continue;
+              }
               if (bad.length < 12) bad.add('${service.id} ${stops[a].node}~${stops[b].node} $status');
               continue;
             }
@@ -500,8 +510,9 @@ void main() {
       }
     }
     // ignore: avoid_print
-    print('운행 계통: 일치 $ok, 길 질문 $asked, 실패 ${bad.length} $bad');
+    print('운행 계통: 일치 $ok, 길 질문 $asked, 한 방향 정차 ${sided.length}, 실패 ${bad.length} $bad');
     expect(bad, isEmpty);
+    expect(sided.where((pair) => sided.contains((pair.$2, pair.$1))), isEmpty);
   });
 
   test('츄오 쾌속선 도쿄~신주쿠는 명세의 세 노선으로 나뉜다', skip: _skip, () {
