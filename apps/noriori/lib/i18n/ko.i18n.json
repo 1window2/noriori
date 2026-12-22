@@ -263,6 +263,7 @@
     "formerly": "옛 이름 $name",
     "recent": "최근 검색",
     "clearRecent": "검색 기록 지우기",
+    "clearRecentConfirm": "전체 삭제",
     "recentCleared": "검색 기록 지움",
     "removeRecent": "검색 기록에서 삭제",
     "recentRemoved": "검색 기록에서 삭제함",

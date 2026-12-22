@@ -408,6 +408,7 @@ class _Translations$search$ja implements Translations$search$ko {
 	@override String formerly({required Object name}) => '旧 ${name}';
 	@override String get recent => '最近の検索';
 	@override String get clearRecent => '履歴を消去';
+	@override String get clearRecentConfirm => 'すべて削除';
 	@override String get recentCleared => '履歴を消去済み';
 	@override String get removeRecent => '履歴から削除';
 	@override String get recentRemoved => '履歴から削除済み';
@@ -1898,6 +1899,7 @@ extension on TranslationsJa {
 			'search.formerly' => ({required Object name}) => '旧 ${name}',
 			'search.recent' => '最近の検索',
 			'search.clearRecent' => '履歴を消去',
+			'search.clearRecentConfirm' => 'すべて削除',
 			'search.recentCleared' => '履歴を消去済み',
 			'search.removeRecent' => '履歴から削除',
 			'search.recentRemoved' => '履歴から削除済み',
@@ -2188,9 +2190,9 @@ extension on TranslationsJa {
 			'sources.n02.terms' => '国土交通省。2020年以降の版はCC BY 4.0、それ以前の版は国土数値情報の利用条件。「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
 			'sources.n05.use' => 'N02とOpenStreetMapにない廃止区間の線路形状',
-			'sources.n05.terms' => '国土交通省。国土数値情報の利用条件（非商用）。「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			_ => null,
 		} ?? switch (path) {
+			'sources.n05.terms' => '国土交通省。国土数値情報の利用条件（非商用）。「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => '国土数値情報 行政区域データ (N03)',
 			'sources.n03.use' => '日本の輪郭と都道府県境、県境をまたぐ区間の都道府県別キロ、背景の一部の島の形',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',

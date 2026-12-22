@@ -795,6 +795,9 @@ class Translations$search$ko {
 	/// ko: '검색 기록 지우기'
 	String get clearRecent => '검색 기록 지우기';
 
+	/// ko: '전체 삭제'
+	String get clearRecentConfirm => '전체 삭제';
+
 	/// ko: '검색 기록 지움'
 	String get recentCleared => '검색 기록 지움';
 
@@ -3705,6 +3708,7 @@ extension on Translations {
 			'search.formerly' => ({required Object name}) => '옛 이름 ${name}',
 			'search.recent' => '최근 검색',
 			'search.clearRecent' => '검색 기록 지우기',
+			'search.clearRecentConfirm' => '전체 삭제',
 			'search.recentCleared' => '검색 기록 지움',
 			'search.removeRecent' => '검색 기록에서 삭제',
 			'search.recentRemoved' => '검색 기록에서 삭제함',
@@ -3995,9 +3999,9 @@ extension on Translations {
 			'sources.n02.terms' => '국토교통성. 2020년 이후 판 CC BY 4.0, 그 전 판은 国土数値情報 이용 조건. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
 			'sources.n05.use' => 'N02와 OpenStreetMap에 없는 폐선 구간의 선로 모양',
-			'sources.n05.terms' => '국토교통성. 国土数値情報 이용 조건 (비상업). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			_ => null,
 		} ?? switch (path) {
+			'sources.n05.terms' => '국토교통성. 国土数値情報 이용 조건 (비상업). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => '국토수치정보 행정구역 (N03)',
 			'sources.n03.use' => '일본 윤곽과 도도부현 경계, 경계를 넘는 구간의 도도부현별 거리, 배경 일부 섬의 모양',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',

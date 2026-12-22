@@ -414,6 +414,7 @@ class _Translations$search$en implements Translations$search$ko {
 	@override String formerly({required Object name}) => 'formerly ${name}';
 	@override String get recent => 'Recent';
 	@override String get clearRecent => 'Clear history';
+	@override String get clearRecentConfirm => 'Clear all';
 	@override String get recentCleared => 'History cleared';
 	@override String get removeRecent => 'Remove from history';
 	@override String get recentRemoved => 'Removed from history';
@@ -1943,6 +1944,7 @@ extension on TranslationsEn {
 			'search.formerly' => ({required Object name}) => 'formerly ${name}',
 			'search.recent' => 'Recent',
 			'search.clearRecent' => 'Clear history',
+			'search.clearRecentConfirm' => 'Clear all',
 			'search.recentCleared' => 'History cleared',
 			'search.removeRecent' => 'Remove from history',
 			'search.recentRemoved' => 'Removed from history',
@@ -2233,9 +2235,9 @@ extension on TranslationsEn {
 			'sources.n02.terms' => 'MLIT. CC BY 4.0 for editions from 2020; earlier editions under the 国土数値情報 terms of use. 「国土数値情報（鉄道データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
 			'sources.n05.use' => 'Track geometry of closed sections missing from N02 and OpenStreetMap',
-			'sources.n05.terms' => 'MLIT. 国土数値情報 terms of use (non-commercial). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			_ => null,
 		} ?? switch (path) {
+			'sources.n05.terms' => 'MLIT. 国土数値情報 terms of use (non-commercial). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
 			'sources.n03.name' => 'National Land Numerical Information: Administrative Zones (N03)',
 			'sources.n03.use' => 'Outline of Japan, prefecture borders, per-prefecture distance of sections crossing them, and the shape of some islands in the background',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',

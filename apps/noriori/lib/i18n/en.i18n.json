@@ -269,6 +269,7 @@
     "formerly": "formerly $name",
     "recent": "Recent",
     "clearRecent": "Clear history",
+    "clearRecentConfirm": "Clear all",
     "recentCleared": "History cleared",
     "removeRecent": "Remove from history",
     "recentRemoved": "Removed from history",

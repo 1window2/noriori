@@ -263,6 +263,7 @@
     "formerly": "旧 $name",
     "recent": "最近の検索",
     "clearRecent": "履歴を消去",
+    "clearRecentConfirm": "すべて削除",
     "recentCleared": "履歴を消去済み",
     "removeRecent": "履歴から削除",
     "recentRemoved": "履歴から削除済み",

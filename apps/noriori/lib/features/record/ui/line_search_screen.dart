@@ -9,6 +9,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/text_rules.dart';
+import '../../../app/widgets/two_step_clear.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/line_search_controller.dart';
@@ -35,6 +36,9 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
   /// 검색 입력 칸. 지우기 단추가 쓴다
   final _field = TextEditingController();
 
+  /// 최근 검색을 모두 비우는 휴지통. 다른 일을 하면 묻던 것을 거둔다
+  final _clear = GlobalKey<TwoStepClearState>();
+
   @override
   void dispose() {
     _field.dispose();
@@ -42,6 +46,7 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
   }
 
   Future<void> _open(SearchRow row) {
+    _clear.currentState?.cancel();
     if (widget.onPick case final pick?) {
       pick(row);
       return Future.value();
@@ -70,6 +75,7 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
       }, failed: context.t.session.saveFailed);
 
   void _remove(RecentSearch item) {
+    _clear.currentState?.cancel();
     final messenger = ScaffoldMessenger.of(context);
     final t = context.t;
     final recent = ref.read(recentSearchProvider.notifier);
@@ -120,7 +126,10 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
                     },
                   ),
           ),
-          onChanged: (value) => setState(() => _text = value),
+          onChanged: (value) {
+            _clear.currentState?.cancel();
+            setState(() => _text = value);
+          },
         ),
       ),
       body: switch (results) {
@@ -132,51 +141,56 @@ class _LineSearchScreenState extends ConsumerState<LineSearchScreen> with Guarde
                   leading: const Icon(Icons.alt_route),
                   title: Text(context.t.journey.title),
                   subtitle: Text(context.t.journey.hint),
-                  onTap: () => context.push('/journey'),
+                  onTap: () {
+                    _clear.currentState?.cancel();
+                    context.push('/journey');
+                  },
                 ),
               if (recent.isEmpty)
                 Expanded(child: _Message(t.prompt))
               else ...[
                 const Divider(height: 1),
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 16, end: 4),
+                  padding: const EdgeInsetsDirectional.only(start: 24, end: 12),
                   child: Row(
                     children: [
+                      Icon(Icons.history, size: 20, color: theme.colorScheme.onSurfaceVariant),
+                      const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           t.recent,
                           style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
                         ),
                       ),
-                      IconButton(
-                        tooltip: t.clearRecent,
-                        style: _fullTarget,
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: _clearRecent,
-                      ),
+                      TwoStepClear(key: _clear, label: t.clearRecent, confirmLabel: t.clearRecentConfirm, onClear: _clearRecent),
                     ],
                   ),
                 ),
                 Expanded(
-                  child: ListView.builder(
-                    itemCount: recent.length,
-                    itemBuilder: (context, index) {
-                      final item = recent[index];
-                      return _ResultTile(
-                        key: ValueKey(item.key),
-                        row: item.row,
-                        showMap: !picking,
-                        leading: Icon(Icons.history, size: 20, color: theme.colorScheme.onSurfaceVariant),
-                        remove: IconButton(
-                          tooltip: t.removeRecent,
-                          iconSize: 18,
-                          style: _fullTarget,
-                          icon: const Icon(Icons.close),
-                          onPressed: () => _remove(item),
-                        ),
-                        onTap: () => _open(item.row),
-                      );
+                  child: NotificationListener<ScrollStartNotification>(
+                    onNotification: (_) {
+                      _clear.currentState?.cancel();
+                      return false;
                     },
+                    child: ListView.builder(
+                      itemCount: recent.length,
+                      itemBuilder: (context, index) {
+                        final item = recent[index];
+                        return _ResultTile(
+                          key: ValueKey(item.key),
+                          row: item.row,
+                          showMap: !picking,
+                          remove: IconButton(
+                            tooltip: t.removeRecent,
+                            iconSize: 18,
+                            style: _fullTarget,
+                            icon: const Icon(Icons.close),
+                            onPressed: () => _remove(item),
+                          ),
+                          onTap: () => _open(item.row),
+                        );
+                      },
+                    ),
                   ),
                 ),
               ],
@@ -207,16 +221,15 @@ final _fullTarget = IconButton.styleFrom(minimumSize: const Size.square(48), tap
 
 /// 찾기 결과와 최근 검색이 같이 쓰는 한 줄. 역(열람 전용 역은 그 자리)은 지도 단추가 붙는다.
 class _ResultTile extends ConsumerWidget {
-  const _ResultTile({super.key, required this.row, required this.onTap, this.leading, this.remove, this.showMap = true});
+  const _ResultTile({super.key, required this.row, required this.onTap, this.remove, this.showMap = true});
 
   final SearchRow row;
 
   /// 지도 단추를 단다. 고르기 전용 검색에서는 달지 않는다(지도로 가면 고르던 화면을 떠난다).
   final bool showMap;
   final VoidCallback onTap;
-  final Widget? leading;
 
-  /// 최근 검색의 지우기 단추.
+  /// 최근 검색의 지우기 단추. 있으면 줄 끝 여백을 머리줄과 같게 해 ×가 휴지통과 한 세로줄에 선다.
   final Widget? remove;
 
   @override
@@ -242,7 +255,7 @@ class _ResultTile extends ConsumerWidget {
     // 지금 서지 않는 노선의 역 줄은 흐리게 적는다 (v1.1.0 그날 설계 §5.3)
     final dim = row.dim ? TextStyle(color: context.tokens.textClosed) : null;
     return ListTile(
-      leading: leading,
+      contentPadding: remove == null ? null : const EdgeInsetsDirectional.only(start: 24, end: 12),
       title: NoWidowText(row.title, style: dim),
       subtitle: NoWidowText(
         row.serviceId == null ? row.subtitle : [t.service.kind, if (row.subtitle.isNotEmpty) row.subtitle].join(' · '),
