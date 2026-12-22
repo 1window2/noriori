@@ -138,7 +138,7 @@ class _LineDetailScreenState extends ConsumerState<LineDetailScreen> with Guarde
     ];
     if (visits.isNotEmpty) {
       final change = await commands.deleteVisits(visits.map((v) => v.visitId));
-      if (mounted) _say(t.visitRemoved, undo: change);
+      if (mounted && change != null) _say(t.visitRemoved, undo: change);
       return;
     }
     if ((ref.read(alightedNodesProvider).value ?? const {}).any(same)) {

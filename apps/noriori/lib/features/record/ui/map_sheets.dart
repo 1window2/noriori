@@ -52,12 +52,12 @@ void _showLine(BuildContext context, String lineId) {
 }
 
 /// 「승하차 기록으로 표시된 역」 안내와 그 역을 지난 기록으로 가는 「기록 보기」 (DESIGN §8.2).
-/// 안내가 시트·카드에 가리지 않게 떠 있는 시트·카드를 먼저 닫는다. 라우터가 없는 자리(시험 화면)에서는 안내만 띄운다.
+/// 갈 곳을 알리는 안내라 떠 있는 시트·카드를 먼저 닫는다(시트·카드는 탭 안의 내비게이터에 뜬다). 라우터가 없는 자리(시험 화면)에서는 안내만 띄운다.
 void showVisitByRide(BuildContext context, {required String station, String? title}) {
   final router = GoRouter.maybeOf(context);
   final messenger = ScaffoldMessenger.of(context);
   final t = context.t;
-  Navigator.of(context, rootNavigator: true).popUntil((route) => route is! PopupRoute);
+  Navigator.of(context).popUntil((route) => route is! PopupRoute);
   showNotice(
     messenger,
     t.lineDetail.visitByRide,
@@ -72,15 +72,76 @@ void showVisitByRide(BuildContext context, {required String station, String? tit
 
 /// 방문 토글을 저장 중인 역·환승역. 시트·카드가 열린 채라 저장이 끝나기 전에 또 누를 수 있는데,
 /// 그때의 화면 상태는 아직 옛것이라 같은 방문을 두 번 남기게 된다. 끝날 때까지 거듭 누름을 무시한다.
-final _visitsInFlight = <String>{};
+final _visitsInFlight = <String, Completer<void>>{};
 
 Future<void> _guardVisit(String key, Future<void> Function() save) async {
-  if (!_visitsInFlight.add(key)) return;
+  if (_visitsInFlight.containsKey(key)) return;
+  final done = _visitsInFlight[key] = Completer<void>();
   try {
     await save();
   } finally {
     _visitsInFlight.remove(key);
+    done.complete();
   }
+}
+
+/// 되돌릴 수 있는 방문 끄기 하나. 알림이 떠 있는 동안만 산다.
+final class _VisitOff {
+  _VisitOff(this.change, this.tone);
+
+  final Change change;
+
+  /// 끈 갈래. null이면 역 전체 스위치다.
+  final RailTone? tone;
+
+  /// 알림이 뜬 채 같은 스위치를 다시 켜서 생긴 방문. 되돌리면 옛 방문과 겹치므로 함께 지운다.
+  final again = <VisitId>[];
+}
+
+final _visitOffs = <String, _VisitOff>{};
+
+/// 방문 스위치를 저장한다. 끈 방문은 되돌리기를 띄우고, 켤 때는 띄우지 않는다 (DESIGN §8.2).
+///
+/// 시트·카드는 연 채 저장하고, 닫거나 다른 역을 연 뒤에도 되돌릴 수 있게 필요한 것은 먼저 다 읽어 둔다.
+Future<void> _saveVisits(
+  BuildContext context,
+  WidgetRef ref,
+  String key, {
+  required bool on,
+  RailTone? tone,
+  required Future<Change?> Function(RecordCommands commands) save,
+}) {
+  final messenger = ScaffoldMessenger.of(context);
+  final t = context.t.lineDetail;
+  final commands = ref.read(recordCommandsProvider);
+  final before = _visitOffs[key];
+  return _guardVisit(key, () async {
+    final change = await save(commands);
+    if (change == null) return;
+    if (on) {
+      if (before != null && before.tone == tone) before.again.addAll([for (final visit in change.after.whereType<Visit>()) visit.visitId]);
+      return;
+    }
+    if (!messenger.mounted) return;
+    final off = _visitOffs[key] = _VisitOff(change, tone);
+    final snack = showUndoSnack(
+      messenger,
+      message: t.visitRemoved,
+      undoLabel: t.undo,
+      onUndo: () => unawaited(_undoVisits(commands, key, off)),
+    );
+    unawaited(snack.closed.then((_) {
+      if (identical(_visitOffs[key], off)) _visitOffs.remove(key);
+    }));
+  });
+}
+
+/// 끈 방문을 되살린다. 같은 역의 저장이 끝나기를 기다린 뒤 한 변경으로 쓴다.
+Future<void> _undoVisits(RecordCommands commands, String key, _VisitOff off) async {
+  for (var saving = _visitsInFlight[key]; saving != null; saving = _visitsInFlight[key]) {
+    await saving.future;
+  }
+  await _guardVisit(key, () => commands.undoVisits(off.change, again: off.again));
 }
 
 /// 「이 역을 지난 기록 · n건」 (DESIGN §7.5). 역 시트·노선 시트·노선 고르기 카드가 함께 쓴다.
@@ -133,20 +194,20 @@ class StationSheet extends ConsumerWidget {
   final String node;
   final String name;
 
-  /// 시트는 열어 둔 채 저장한다. 스위치가 곧 바뀌고 지도 점도 그 자리에서 갱신되며, 다시 누르면 되돌아가므로
-  /// 되돌리기 안내를 띄우지 않는다 (DESIGN §8.2). 저장이 끝나기 전의 거듭 누름은 무시한다.
-  Future<void> _toggleVisit(WidgetRef ref, List<VisitSummary> visits) {
-    if (_visitsInFlight.contains(node)) return Future.value();
-    // 저장 중에 시트가 닫혀도 되게 필요한 것은 먼저 다 읽어 둔다
-    final commands = ref.read(recordCommandsProvider);
+  /// 시트는 열어 둔 채 저장한다. 스위치가 곧 바뀌고 지도 점도 그 자리에서 갱신된다. 끄면 날짜까지 지워지므로 되돌리기를
+  /// 띄운다 (DESIGN §8.2). 저장이 끝나기 전의 거듭 누름은 무시한다.
+  Future<void> _toggleVisit(BuildContext context, WidgetRef ref, List<VisitSummary> visits) {
+    if (_visitsInFlight.containsKey(node)) return Future.value();
     final deviceId = ref.read(deviceIdProvider.future);
-    return _guardVisit(node, () async {
-      if (visits.isNotEmpty) {
-        await commands.deleteVisits(visits.map((visit) => visit.visitId));
-        return;
-      }
-      await commands.addVisitNow(node: node, label: name, deviceId: deviceId);
-    });
+    return _saveVisits(
+      context,
+      ref,
+      node,
+      on: visits.isEmpty,
+      save: (commands) => visits.isEmpty
+          ? commands.addVisitNow(node: node, label: name, deviceId: deviceId)
+          : commands.deleteVisits(visits.map((visit) => visit.visitId)),
+    );
   }
 
   @override
@@ -167,8 +228,8 @@ class StationSheet extends ConsumerWidget {
     final lines = stationLinesOn(network, node, DateSpan.parse(ref.watch(todayProvider)));
     final state = context.t.session.state;
     final closed = context.tokens.textClosed;
-    return SafeArea(
-      child: ListView(
+    return _NoticeAwareSheet(
+      builder: (context, keep) => ListView(
         shrinkWrap: true,
         padding: const EdgeInsets.symmetric(vertical: 16),
         children: [
@@ -201,11 +262,12 @@ class StationSheet extends ConsumerWidget {
             }(),
           StationRidesTile(station: node, title: name),
           SwitchListTile(
+            key: keep,
             title: Text(t.visited),
             subtitle: Text(t.visitedHint),
             value: visits.isNotEmpty || alighted,
             onChanged: (_) {
-              if (visits.isNotEmpty || !alighted) return unawaited(_toggleVisit(ref, visits));
+              if (visits.isNotEmpty || !alighted) return unawaited(_toggleVisit(context, ref, visits));
               showVisitByRide(context, station: node, title: name);
             },
           ),
@@ -213,6 +275,21 @@ class StationSheet extends ConsumerWidget {
       ),
     );
   }
+}
+
+/// 맨 아래에 방문 스위치가 있는 시트의 틀. 알림(되돌리기)은 시트 아래 끝에 겹쳐 뜨므로 그 높이만큼 시트를 키워 스위치를 가리지
+/// 않는다. 시트가 이미 화면을 채웠으면 목록이 줄고, `keep`을 단 스위치가 보이게 민다.
+class _NoticeAwareSheet extends StatelessWidget {
+  const _NoticeAwareSheet({required this.builder});
+
+  final Widget Function(BuildContext context, Key keep) builder;
+
+  @override
+  Widget build(BuildContext context) => SafeArea(
+        child: NoticeInset(
+          builder: (context, inset, keep) => Padding(padding: EdgeInsets.only(bottom: inset), child: builder(context, keep)),
+        ),
+      );
 }
 
 /// 위치 미확인 표식의 시트 (DESIGN §7.3).
@@ -285,8 +362,8 @@ class LineSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final book = ref.watch(nameBookProvider);
     final scores = ref.watch(scoreTableProvider(const BasisCurrent())).value?.byLine;
-    return SafeArea(
-      child: ListView(
+    return _NoticeAwareSheet(
+      builder: (context, keep) => ListView(
         shrinkWrap: true,
         padding: const EdgeInsets.symmetric(vertical: 16),
         children: [
@@ -307,7 +384,7 @@ class LineSheet extends ConsumerWidget {
               onTap: () => _record(context, ref, lineId: lineId),
             ),
           if (station case final station?) StationRidesTile(station: station, title: stationName ?? station),
-          if (hub case final hub?) HubVisitPanel(hub: hub),
+          if (hub case final hub?) HubVisitPanel(key: keep, hub: hub),
         ],
       ),
     );
@@ -328,6 +405,8 @@ Future<void> showLinePicker(
   final names = ref.read(nameBookProvider).lines;
   return showGeneralDialog<void>(
     context: context,
+    // 시트처럼 탭 안에 띄운다. 맨 위 내비게이터에 띄우면 셸의 알림(되돌리기)이 카드의 막 아래에 깔려 눌리지 않는다
+    useRootNavigator: false,
     barrierDismissible: true,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: Colors.transparent,
@@ -394,63 +473,66 @@ class LinePicker extends StatelessWidget {
     final tokens = context.tokens;
     final text = Theme.of(context).textTheme;
     final t = context.t.mapSheet;
-    return CustomSingleChildLayout(
-      delegate: _PickerLayout(at: at, padding: MediaQuery.paddingOf(context)),
-      child: Semantics(
-        scopesRoute: true,
-        namesRoute: true,
-        explicitChildNodes: true,
-        label: switch (title) {
-          final station? => t.stationPickerLabel(station: station),
-          null => t.pickerLabel,
-        },
-        child: Material(
-          color: tokens.paper,
-          surfaceTintColor: Colors.transparent,
-          elevation: 6,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: tokens.hairline),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: IntrinsicWidth(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(vertical: 4),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (title case final station?)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(_PickerRow.inset, 8, _PickerRow.inset, 4),
-                      child: ExcludeSemantics(
-                        child: Text(station, style: text.titleSmall?.copyWith(color: tokens.text)),
+    return NoticeInset(
+      builder: (context, inset, keep) => CustomSingleChildLayout(
+        delegate: _PickerLayout(at: at, padding: MediaQuery.paddingOf(context), notice: inset),
+        child: Semantics(
+          scopesRoute: true,
+          namesRoute: true,
+          explicitChildNodes: true,
+          label: switch (title) {
+            final station? => t.stationPickerLabel(station: station),
+            null => t.pickerLabel,
+          },
+          child: Material(
+            color: tokens.paper,
+            surfaceTintColor: Colors.transparent,
+            elevation: 6,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: tokens.hairline),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: IntrinsicWidth(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (title case final station?)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(_PickerRow.inset, 8, _PickerRow.inset, 4),
+                        child: ExcludeSemantics(
+                          child: Text(station, style: text.titleSmall?.copyWith(color: tokens.text)),
+                        ),
                       ),
-                    ),
-                  for (final line in lines)
-                    _PickerRow(
-                      name: names[line.lineId] ?? line.lineId,
-                      note: switch (line.kind) {
-                        TappedLineKind.current => null,
-                        TappedLineKind.partlyClosed => t.partlyClosed,
-                        TappedLineKind.closed => t.closed,
-                      },
-                      color: line.kind == TappedLineKind.current ? tokens.text : tokens.textClosed,
-                      infoColor: line.kind == TappedLineKind.current ? tokens.textMuted : tokens.textClosed,
-                      style: text.bodyLarge,
-                      noteStyle: text.bodySmall,
-                      onTap: () => onPick(line.lineId),
-                      onInfo: () => onInfo(line.lineId),
-                    ),
-                  // 아래 줄(이 역을 지난 기록·가 봤음 스위치)의 글자도 노선 줄과 같은 자리에서 시작한다. 앱 기본(24dp)이 아니라 카드 안쪽 여백이다
-                  if (footer case final footer?)
-                    _NoIntrinsicWidth(
-                      child: ListTileTheme.merge(
-                        contentPadding: const EdgeInsets.symmetric(horizontal: _PickerRow.inset),
-                        child: footer,
+                    for (final line in lines)
+                      _PickerRow(
+                        name: names[line.lineId] ?? line.lineId,
+                        note: switch (line.kind) {
+                          TappedLineKind.current => null,
+                          TappedLineKind.partlyClosed => t.partlyClosed,
+                          TappedLineKind.closed => t.closed,
+                        },
+                        color: line.kind == TappedLineKind.current ? tokens.text : tokens.textClosed,
+                        infoColor: line.kind == TappedLineKind.current ? tokens.textMuted : tokens.textClosed,
+                        style: text.bodyLarge,
+                        noteStyle: text.bodySmall,
+                        onTap: () => onPick(line.lineId),
+                        onInfo: () => onInfo(line.lineId),
                       ),
-                    ),
-                ],
+                    // 아래 줄(이 역을 지난 기록·가 봤음 스위치)의 글자도 노선 줄과 같은 자리에서 시작한다. 앱 기본(24dp)이 아니라 카드 안쪽 여백이다
+                    if (footer case final footer?)
+                      _NoIntrinsicWidth(
+                        child: ListTileTheme.merge(
+                          key: keep,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: _PickerRow.inset),
+                          child: footer,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -496,19 +578,17 @@ class HubVisitPanel extends ConsumerWidget {
     showVisitByRide(context, station: hub);
   }
 
-  /// 카드(시트)는 열어 둔 채 저장한다. 토글이 곧 바뀌고 지도 점도 그 자리에서 갱신되며, 다시 누르면
-  /// 되돌아가므로 되돌리기 안내를 띄우지 않는다 (DESIGN §8.2).
-  Future<void> _toggle(WidgetRef ref, HubVisitState state, RailTone? tone, bool on) {
+  /// 카드(시트)는 열어 둔 채 저장한다. 토글이 곧 바뀌고 지도 점도 그 자리에서 갱신된다. 끄면 날짜까지 지워지므로
+  /// 되돌리기를 띄운다 (DESIGN §8.2).
+  Future<void> _toggle(BuildContext context, WidgetRef ref, HubVisitState state, RailTone? tone, bool on) {
     final edit = hubVisitToggle(state, tone: tone, on: on);
-    if (edit.isEmpty || _visitsInFlight.contains(hub)) return Future.value();
-    // 저장 중에 카드가 닫혀도 되게 필요한 것은 먼저 다 읽어 둔다
-    final commands = ref.read(recordCommandsProvider);
+    if (edit.isEmpty || _visitsInFlight.containsKey(hub)) return Future.value();
     final stationName = ref.read(stationNameProvider);
     final deviceId = ref.read(deviceIdProvider.future);
-    return _guardVisit(hub, () async {
+    return _saveVisits(context, ref, hub, on: on, tone: tone, save: (commands) async {
       final add = edit.add;
       final label = add == null ? null : await stationName(add.node);
-      await commands.editVisitsNow(
+      return commands.editVisitsNow(
         remove: [for (final id in edit.remove) VisitId(id)],
         add: add == null ? null : (node: add.node, label: label ?? add.node, tone: add.tone),
         deviceId: deviceId,
@@ -538,8 +618,8 @@ class HubVisitPanel extends ConsumerWidget {
             value: state.anyOn,
             activeTrackColor: tone == null ? null : colorOf(tone),
             onChanged: (_) {
-              if (state.visits.isNotEmpty) return unawaited(_toggle(ref, state, null, false));
-              if (state.locked.isEmpty) return unawaited(_toggle(ref, state, null, true));
+              if (state.visits.isNotEmpty) return unawaited(_toggle(context, ref, state, null, false));
+              if (state.locked.isEmpty) return unawaited(_toggle(context, ref, state, null, true));
               _locked(context, null);
             },
           ),
@@ -575,7 +655,7 @@ class HubVisitPanel extends ConsumerWidget {
                         locked: state.locked.contains(tone),
                         onTap: () {
                           if (state.locked.contains(tone)) return _locked(context, tone);
-                          unawaited(_toggle(ref, state, tone, !state.visitedAs(tone)));
+                          unawaited(_toggle(context, ref, state, tone, !state.visitedAs(tone)));
                         },
                       ),
                     ),
@@ -720,10 +800,13 @@ class _PickerRow extends StatelessWidget {
 
 /// 카드를 누른 자리 바로 아래에 둔다. 아래가 모자라면 위로 올리고, 화면 가장자리에서 16dp 띄운다.
 final class _PickerLayout extends SingleChildLayoutDelegate {
-  const _PickerLayout({required this.at, required this.padding});
+  const _PickerLayout({required this.at, required this.padding, this.notice = 0});
 
   final Offset at;
   final EdgeInsets padding;
+
+  /// 아래에 떠 있는 알림의 높이. 카드가 겹칠 때만 그 위로 올라가고, 위아래를 바꾸어 뛰지는 않는다.
+  final double notice;
 
   static const _margin = 16.0;
   static const _gap = 12.0;
@@ -734,7 +817,7 @@ final class _PickerLayout extends SingleChildLayoutDelegate {
   BoxConstraints getConstraintsForChild(BoxConstraints constraints) {
     final size = constraints.biggest;
     final width = (size.width - _margin * 2).clamp(0.0, _maxWidth).toDouble();
-    final height = math.max(0.0, size.height - padding.vertical - _margin * 2);
+    final height = math.max(0.0, size.height - padding.vertical - notice - _margin * 2);
     return BoxConstraints(minWidth: math.min(_minWidth, width), maxWidth: width, maxHeight: height);
   }
 
@@ -748,11 +831,11 @@ final class _PickerLayout extends SingleChildLayoutDelegate {
     final below = at.dy + _gap;
     final above = at.dy - _gap - childSize.height;
     final y = below <= bottom ? below : above >= top ? above : bottom;
-    return Offset(left, math.max(top, y));
+    return Offset(left, math.max(top, math.min(y, bottom - notice)));
   }
 
   @override
-  bool shouldRelayout(_PickerLayout old) => old.at != at || old.padding != padding;
+  bool shouldRelayout(_PickerLayout old) => old.at != at || old.padding != padding || old.notice != notice;
 }
 
 /// 역 방문 목록 (DESIGN §5.2). 기록 탭의 셋째 목록이다.

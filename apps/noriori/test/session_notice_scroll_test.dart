@@ -176,8 +176,8 @@ SnackBar? _snack(WidgetTester tester) {
 }
 
 String? _text(SnackBar? bar) => switch (bar?.content) {
-      NoWidowText(:final text) => text,
-      Text(:final data) => data,
+      NoticeBox(child: NoWidowText(:final text)) => text,
+      NoticeBox(child: Text(:final data)) => data,
       _ => null,
     };
 

@@ -209,7 +209,7 @@ void main() {
     expect(find.byType(Divider), findsOneWidget);
   });
 
-  testWidgets('토글은 시트를 연 채 곧 바뀌고 되돌리기를 띄우지 않는다. 잠긴 갈래는 안내를 띄운다', (tester) async {
+  testWidgets('토글은 시트를 연 채 곧 바뀌고 끌 때만 되돌리기를 띄운다. 잠긴 갈래는 안내를 띄운다', (tester) async {
     final dir = Directory.systemTemp.createTempSync('hub-toggle');
     final db = UserDb(openDirect(File('${dir.path}/user.sqlite')));
     final store = RecordStore(db, interpreter: RideInterpreter(_network), now: () => 5000);
@@ -260,17 +260,17 @@ void main() {
     await settle();
     expect(find.byType(LineSheet), findsOneWidget, reason: '시트를 닫지 않는다');
     expect(find.byIcon(Icons.check), findsOneWidget, reason: 'JR 토글이 곧 켜진다');
-    expect(find.byType(SnackBar), findsNothing, reason: '되돌리기를 띄우지 않는다');
+    expect(find.byType(SnackBar), findsNothing, reason: '켤 때는 되돌리기를 띄우지 않는다');
     expect(find.text(t.visitAdded), findsNothing);
     final saved = (await tester.runAsync(() => RecordQueries(db).watchVisits(today: '2100-01-01').first))!;
     expect([for (final v in saved) (v.node, v.tone)], [('x1', RailTone.jr)]);
 
-    // 다시 누르면 그 자리에서 되돌아간다
+    // 다시 누르면 그 자리에서 꺼지고 되돌리기가 뜬다
     await tester.tap(find.text('JR'));
     await settle();
     expect(find.byType(LineSheet), findsOneWidget);
     expect(find.byIcon(Icons.check), findsNothing);
-    expect(find.byType(SnackBar), findsNothing);
+    expect(find.text(t.visitRemoved), findsOneWidget);
     expect((await tester.runAsync(() => RecordQueries(db).watchVisits(today: '2100-01-01').first))!, isEmpty);
 
     // 승하차로 잠긴 갈래는 시트를 닫고 안내를 띄운다

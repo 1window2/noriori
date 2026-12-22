@@ -1227,7 +1227,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('역 시트: 「이 역에 가 봤음」은 시트를 연 채 곧 바뀌고 되돌리기를 띄우지 않는다', (tester) async {
+    testWidgets('역 시트: 「이 역에 가 봤음」은 시트를 연 채 곧 바뀌고 끌 때만 되돌리기를 띄운다', (tester) async {
       LocaleSettings.setLocaleSync(AppLocale.ko);
       final dir = Directory.systemTemp.createTempSync('station-toggle');
       final db = UserDb(openDirect(File('${dir.path}/user.sqlite')));
@@ -1277,14 +1277,14 @@ void main() {
       await settle();
       expect(find.byType(StationSheet), findsOneWidget, reason: '시트를 닫지 않는다');
       expect(on(), isTrue);
-      expect(find.byType(SnackBar), findsNothing, reason: '되돌리기를 띄우지 않는다');
+      expect(find.byType(SnackBar), findsNothing, reason: '켤 때는 되돌리기를 띄우지 않는다');
       expect(await saved(), 1);
       // 다시 누르면 그 자리에서 꺼진다
       await tester.tap(find.byType(Switch));
       await settle();
       expect(find.byType(StationSheet), findsOneWidget);
       expect(on(), isFalse);
-      expect(find.byType(SnackBar), findsNothing);
+      expect(find.text(AppLocale.ko.buildSync().lineDetail.visitRemoved), findsOneWidget);
       expect(await saved(), 0);
       await tester.pumpAndSettle(const Duration(seconds: 6));
       await tester.pumpWidget(const SizedBox());

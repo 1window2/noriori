@@ -215,17 +215,16 @@ final class RecordCommands {
       editVisits(remove: remove, add: add, deviceId: await deviceId, id: newUuid(_now()));
 
   /// 방문 여러 건을 지우고 하나를 남기는 편집을 한 변경으로 저장한다. 환승역 토글이 쓴다.
-  /// 되돌리기 한 번으로 지운 방문이 돌아오고 남긴 방문은 삭제 표시가 된다. 바꿀 것이 없으면 null이다.
+  /// 되돌리기 한 번으로 지운 방문이 돌아오고 남긴 방문은 삭제 표시가 된다. 바꿀 것이 없으면(이미 지워진 방문뿐이면) null이다.
   Future<Change?> editVisits({
     required Iterable<VisitId> remove,
     ({String node, String label, RailTone? tone})? add,
     required String deviceId,
     required String id,
   }) async {
-    final gone = [
-      for (final visitId in remove) ?await _records.visit(visitId),
-    ];
-    if (gone.isEmpty && add == null) return null;
+    final gone = await _liveVisits(remove);
+    // 지울 방문이 있었는데 이미 다 지워졌으면 앞의 누름이 끝낸 일이다. 남길 방문만 또 만들지 않는다
+    if (gone.isEmpty && (add == null || remove.isNotEmpty)) return null;
     final now = _now();
     return _records.apply(
       Change(
@@ -255,11 +254,15 @@ final class RecordCommands {
     return _records.apply(Change(before: [visit], after: [visit.withDeletedAt(_now())]));
   }
 
-  /// 한 역의 방문을 모두 지운다.
+  /// 살아 있는 방문만. 이미 지운 것을 또 지우면 그 변경의 되돌리기가 지워진 방문을 되살리지 못한다.
+  Future<List<Visit>> _liveVisits(Iterable<VisitId> ids) async => [
+        for (final id in ids)
+          if (await _records.visit(id) case final visit? when !visit.isDeleted) visit,
+      ];
+
+  /// 한 역의 방문을 모두 지운다. 이미 다 지워졌으면 null이다.
   Future<Change?> deleteVisits(Iterable<VisitId> ids) async {
-    final visits = [
-      for (final id in ids) ?await _records.visit(id),
-    ];
+    final visits = await _liveVisits(ids);
     if (visits.isEmpty) return null;
     final at = _now();
     return _records.apply(Change(before: visits, after: [for (final visit in visits) visit.withDeletedAt(at)]));
@@ -305,4 +308,15 @@ final class RecordCommands {
 
   /// 되돌리기는 새 변경이다. 그 사이 나간 백업을 이긴다.
   Future<void> undo(Change change) => _records.apply(change.undo(now: _now()));
+
+  /// 방문 끄기를 되돌린다. 끈 뒤 같은 스위치를 다시 켜서 생긴 방문([again])은 같은 변경에서 지운다. 돌아온 방문과 겹치지 않게.
+  Future<void> undoVisits(Change change, {Iterable<VisitId> again = const []}) async {
+    final extra = await _liveVisits(again);
+    final now = _now();
+    final back = change.undo(now: now);
+    await _records.apply(Change(
+      before: [...back.before, ...extra],
+      after: [...back.after, for (final visit in extra) visit.withDeletedAt(now)],
+    ));
+  }
 }

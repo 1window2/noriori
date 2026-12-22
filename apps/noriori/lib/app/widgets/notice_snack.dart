@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'text_rules.dart';
@@ -24,10 +26,99 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showNotice(
     ..removeCurrentSnackBar();
   return messenger.showSnackBar(
     SnackBar(
-      content: noWidow ? NoWidowText(text) : Text(text),
+      content: NoticeBox(child: noWidow ? NoWidowText(text) : Text(text)),
       duration: duration ?? noticeDuration(text, action: action != null),
       persist: false,
       action: action,
     ),
   );
+}
+
+/// 지금 떠 있는 알림의 높이. 없으면 0이다. 알림은 화면 맨 아래에 겹쳐 뜨므로, 아래 끝에 누를 것이 있는 시트·카드가
+/// 이만큼 비켜선다([NoticeInset]).
+final ValueNotifier<double> noticeHeight = ValueNotifier(0);
+
+/// 알림 하나가 화면 전환 중에 두 자리에 그려질 수 있어 자리마다 적는다.
+final _noticeBoxes = <_NoticeBoxState, double>{};
+
+/// 알림의 글을 싸서 알림 전체의 높이를 [noticeHeight]에 알린다. 글자 크기와 줄 수에 따라 높이가 달라 그린 뒤에 잰다.
+class NoticeBox extends StatefulWidget {
+  const NoticeBox({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  State<NoticeBox> createState() => _NoticeBoxState();
+}
+
+class _NoticeBoxState extends State<NoticeBox> {
+  static void _tell() => noticeHeight.value = _noticeBoxes.values.fold(0, (a, b) => a > b ? a : b);
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // 글자 크기나 폭이 바뀌면 다시 잰다
+    MediaQuery.maybeOf(context);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      var height = 0.0;
+      context.visitAncestorElements((element) {
+        if (element.widget is SnackBar) return false;
+        // 알림 바로 안쪽의 판. 나타나는 동안 잘려 보여도 이 판은 처음부터 제 높이다
+        // 다른 화면에 덮인 알림은 놓이지 않아 크기가 없다
+        if (element.widget is Material) {
+          final box = element.renderObject! as RenderBox;
+          if (box.hasSize) height = box.size.height;
+        }
+        return true;
+      });
+      _noticeBoxes[this] = height;
+      _tell();
+    });
+  }
+
+  @override
+  void dispose() {
+    _noticeBoxes.remove(this);
+    // 위젯 나무가 잠긴 때라 그린 뒤에 알린다
+    WidgetsBinding.instance.addPostFrameCallback((_) => _tell());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+/// 알림이 떠 있는 동안 [builder]의 `inset`이 알림 높이만큼 부드럽게 자란다. `keep`을 단 위젯은 다 자란 뒤에도 보이게 밀어 올린다.
+class NoticeInset extends StatefulWidget {
+  const NoticeInset({super.key, required this.builder});
+
+  final Widget Function(BuildContext context, double inset, Key keep) builder;
+
+  @override
+  State<NoticeInset> createState() => _NoticeInsetState();
+}
+
+class _NoticeInsetState extends State<NoticeInset> {
+  final _keep = GlobalKey();
+
+  void _reveal(double height) {
+    final kept = _keep.currentContext;
+    if (height == 0 || kept == null || Scrollable.maybeOf(kept) == null) return;
+    unawaited(Scrollable.ensureVisible(kept, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd));
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<double>(
+        valueListenable: noticeHeight,
+        builder: (context, height, _) => TweenAnimationBuilder<double>(
+          tween: Tween(end: height),
+          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 180),
+          curve: Curves.easeOut,
+          onEnd: () => WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted) _reveal(height);
+          }),
+          builder: (context, inset, _) => widget.builder(context, inset, _keep),
+        ),
+      );
 }
