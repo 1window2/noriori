@@ -17,6 +17,7 @@ import 'package:noriori/features/record/ui/journey_choice_tile.dart';
 import 'package:noriori/features/record/ui/journey_detail.dart';
 import 'package:noriori/features/record/ui/journey_screen.dart';
 import 'package:noriori/features/record/ui/route_figure.dart';
+import 'package:noriori/features/record/ui/route_strip.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
@@ -419,6 +420,20 @@ void main() {
     final tile = tester.widget<JourneyChoiceTile>(
         find.descendant(of: find.byKey(const ValueKey('choice-tile-1')), matching: find.byType(JourneyChoiceTile)));
     expect(tile.highlighted, isTrue);
+  });
+
+  testWidgets('상세 머리는 노선 수와 환승 수를 적고, 환승 수와 띠의 끊김은 스위치 값을 따른다', (tester) async {
+    final setup = await _setup();
+    await _pump(tester, setup);
+    final t = AppLocale.ko.buildSync().journey;
+    String counts() => tester.widget<Text>(find.byKey(const ValueKey('journey-counts'))).data!;
+    RouteStrip strip() => tester.widget<RouteStrip>(find.byType(RouteStrip));
+    expect(counts(), '${t.linesCount(n: 2)} · ${t.changes(n: 1)}');
+    expect(strip().cuts, [StripCut.alight]);
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(counts(), '${t.linesCount(n: 2)} · ${t.changesNone}');
+    expect(strip().cuts, [StripCut.through]);
   });
 
   testWidgets('후보가 하나면 화살표·그림 입구·다른 경로 칩이 없다(처음 쓰는 사용자 단순화)', (tester) async {

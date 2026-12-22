@@ -90,21 +90,21 @@ class OtherRoutesChip extends StatelessWidget {
     final accent = Theme.of(context).colorScheme.primary;
     final size = MediaQuery.textScalerOf(context).scale(13);
     return Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 2),
+      padding: const EdgeInsets.only(top: 6, bottom: 4),
       child: Material(
         type: MaterialType.transparency,
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
           child: Ink(
-            padding: const EdgeInsets.fromLTRB(6, 2, 4, 2),
+            padding: const EdgeInsets.fromLTRB(8, 3, 6, 3),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: accent.withValues(alpha: 0.5)),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              spacing: 2,
+              spacing: 4,
               children: [
                 Icon(Icons.call_split, size: size, color: accent),
                 Flexible(

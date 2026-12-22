@@ -134,8 +134,9 @@ void main() {
     expect(find.text(t.routesTitle), findsOneWidget);
     expect(find.byType(JourneyChoiceTile), findsNWidgets(2));
     // 첫 후보는 갈아탐 한 번, 다른 후보는 갈아탐 없음
-    expect(find.textContaining(t.changes(n: 1)), findsOneWidget);
-    expect(find.textContaining(t.changesNone), findsOneWidget);
+    Finder inTile(String text) => find.descendant(of: find.byType(JourneyChoiceTile), matching: find.textContaining(text));
+    expect(inTile(t.changes(n: 1)), findsOneWidget);
+    expect(inTile(t.changesNone), findsOneWidget);
     await tester.tap(find.byType(JourneyChoiceTile).at(1));
     await tester.pumpAndSettle();
     expect(find.text(t.routeOf(i: 2, n: 2)), findsOneWidget);

@@ -855,7 +855,14 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                             ),
                         ],
                       ),
-                      if (segments != null && segments.length > 1) _HeaderStrip(segments: segments, journey: journey, alight: alight),
+                      if (segments != null) ...[
+                        Text(
+                          _countText(t, segments, alight),
+                          key: const ValueKey('journey-counts'),
+                          style: text.bodySmall?.copyWith(color: tokens.textMuted),
+                        ),
+                        _HeaderStrip(segments: segments, journey: journey, alight: alight),
+                      ],
                     ],
                   ),
                 ),
@@ -1051,7 +1058,13 @@ class _EditConfirmDialog extends StatelessWidget {
   }
 }
 
-/// 상세 머리 띠: 지금 값의 표시 구간(내림 = 틈, 직통 = 금, 도보 = 점).
+/// 상세 머리의 「노선 n · 환승 n회」. 노선은 표시 구간 수, 환승은 지금 스위치 값으로 내리는 경계 수라 아래 스위치·기록될 내용과 늘 맞다.
+String _countText(Translations$journey$ko t, List<DisplaySegment> segments, List<bool> alight) {
+  final changes = alight.where((v) => v).length;
+  return [t.linesCount(n: segments.length), if (changes == 0) t.changesNone else t.changes(n: changes)].join(' · ');
+}
+
+/// 상세 머리 띠: 지금 값의 표시 구간(내림 = 틈, 직통 = 금, 도보 = 점). 한 계통 안에서 내리면 그 자리도 끊는다.
 class _HeaderStrip extends StatelessWidget {
   const _HeaderStrip({required this.segments, required this.journey, required this.alight});
 
@@ -1062,20 +1075,23 @@ class _HeaderStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final legs = journey.legs;
-    return RouteStrip(
-      height: 8,
-      pieces: [
-        for (final (k, s) in segments.indexed) StripPiece(s.meters, colorOfHexOr(context, s.mark.color, k)),
-      ],
-      cuts: [
-        for (var k = 0; k + 1 < segments.length; k++)
-          () {
-            final b = segments[k].last;
-            if (legs[b].to != legs[b + 1].from) return StripCut.walk;
-            return b < alight.length && alight[b] ? StripCut.alight : StripCut.through;
-          }(),
-      ],
-    );
+    final pieces = <StripPiece>[];
+    final cuts = <StripCut>[];
+    for (final (k, s) in segments.indexed) {
+      final color = colorOfHexOr(context, s.mark.color, k);
+      var meters = 0;
+      for (var b = s.first; b <= s.last; b++) {
+        meters += legs[b].meters;
+        final alighted = b < alight.length && alight[b];
+        if (b < s.last && !alighted) continue;
+        pieces.add(StripPiece(meters, color));
+        meters = 0;
+        if (b + 1 < legs.length) {
+          cuts.add(legs[b].to != legs[b + 1].from ? StripCut.walk : (alighted ? StripCut.alight : StripCut.through));
+        }
+      }
+    }
+    return RouteStrip(height: 8, pieces: pieces, cuts: cuts);
   }
 }
 
