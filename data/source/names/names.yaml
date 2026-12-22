@@ -57753,8 +57753,6 @@
 - {"entity_type": "service", "id": "s_okayama_seikibashi", "lang": "ko", "text": "세이키바시선 (오카야마에키마에–세이키바시)", "source": "hand"}
 - {"entity_type": "service", "id": "s_sapporo_streetcar", "lang": "ja", "text": "札幌市電", "kana": "さっぽろしでん", "source": "hand"}
 - {"entity_type": "service", "id": "s_sapporo_streetcar", "lang": "ko", "text": "삿포로 시영 전차", "source": "hand"}
-- {"entity_type": "service", "id": "s_tosaden_sambashi", "lang": "ja", "text": "とさでん交通 桟橋線", "kana": "とさでんこうつう さんばしせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_tosaden_sambashi", "lang": "ko", "text": "토사덴 교통 산바시선", "source": "hand"}
 - {"entity_type": "service", "id": "s_joetsu_shinkansen_gala", "lang": "ja", "text": "上越新幹線（越後湯沢–ガーラ湯沢）", "kana": "じょうえつしんかんせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_joetsu_shinkansen_gala", "lang": "ko", "text": "조에츠 신칸센 (에치고유자와–갈라유자와)", "source": "hand"}
 - {"entity_type": "service", "id": "s_nankai_rinkan_sunline", "lang": "ja", "text": "りんかんサンライン", "kana": "りんかんさんらいん", "source": "hand"}
@@ -57767,8 +57765,6 @@
 - {"entity_type": "service", "id": "s_toyama_tram_2", "lang": "ko", "text": "도야마 시내전차 2계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_toyama_tram_3", "lang": "ja", "text": "富山市内電車3系統", "kana": "とやましないでんしゃ3けいとう", "source": "hand"}
 - {"entity_type": "service", "id": "s_toyama_tram_3", "lang": "ko", "text": "도야마 시내전차 3계통", "source": "hand"}
-- {"entity_type": "service", "id": "s_mekama", "lang": "ja", "text": "東急目蒲線", "kana": "とうきゅうめかません", "source": "hand"}
-- {"entity_type": "service", "id": "s_mekama", "lang": "ko", "text": "도큐 메카마선", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_1", "lang": "ja", "text": "広島電鉄1号線", "kana": "ひろしまでんてつ1ごうせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_1", "lang": "ko", "text": "히로시마 전철 제1계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_2", "lang": "ja", "text": "広島電鉄2号線", "kana": "ひろしまでんてつ2ごうせん", "source": "hand"}
@@ -57919,6 +57915,10 @@
 - {"entity_type": "service", "id": "s_kyoto_city_tram_21", "lang": "ko", "text": "교토 시영 전차 21호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_22", "lang": "ja", "text": "京都市電22号系統", "kana": "きょうとしでん22ごうけいとう", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_22", "lang": "ko", "text": "교토 시영 전차 22호 계통", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_22a", "lang": "ja", "text": "京都市電22号系統（甲）", "kana": "きょうとしでん22ごうけいとう こう", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_22a", "lang": "ko", "text": "교토 시영 전차 22호 계통 (갑)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_22b", "lang": "ja", "text": "京都市電22号系統（乙）", "kana": "きょうとしでん22ごうけいとう おつ", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_22b", "lang": "ko", "text": "교토 시영 전차 22호 계통 (을)", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_3", "lang": "ja", "text": "京都市電3号系統", "kana": "きょうとしでん3ごうけいとう", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_3", "lang": "ko", "text": "교토 시영 전차 3호 계통", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_16", "lang": "ja", "text": "京都市電16号系統", "kana": "きょうとしでん16ごうけいとう", "source": "hand"}

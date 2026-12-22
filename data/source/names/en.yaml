@@ -1561,14 +1561,12 @@
 - {"entity_type": "service", "id": "s_hakodate_5", "lang": "en", "text": "Hakodate City Tram Route 5", "source": "hand"}
 - {"entity_type": "service", "id": "s_okayama_seikibashi", "lang": "en", "text": "Seikibashi Line (Okayama-Ekimae~Seikibashi)", "source": "hand"}
 - {"entity_type": "service", "id": "s_sapporo_streetcar", "lang": "en", "text": "Sapporo Streetcar", "source": "hand"}
-- {"entity_type": "service", "id": "s_tosaden_sambashi", "lang": "en", "text": "Tosaden Kotsu Sambashi Line (Kochi-Ekimae)", "source": "hand"}
 - {"entity_type": "service", "id": "s_joetsu_shinkansen_gala", "lang": "en", "text": "Joetsu Shinkansen (Echigo-Yuzawa~GALA Yuzawa)", "source": "hand"}
 - {"entity_type": "service", "id": "s_nankai_rinkan_sunline", "lang": "en", "text": "Rinkan Sun Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_fujikoshi_kamidaki", "lang": "en", "text": "Fujikoshi-Kamidaki Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_toyama_tram_1", "lang": "en", "text": "Toyama City Tram Route 1", "source": "hand"}
 - {"entity_type": "service", "id": "s_toyama_tram_2", "lang": "en", "text": "Toyama City Tram Route 2", "source": "hand"}
 - {"entity_type": "service", "id": "s_toyama_tram_3", "lang": "en", "text": "Toyama City Tram Route 3", "source": "hand"}
-- {"entity_type": "service", "id": "s_mekama", "lang": "en", "text": "Tokyu Mekama Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_1", "lang": "en", "text": "Hiroden Line 1", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_2", "lang": "en", "text": "Hiroden Line 2", "source": "hand"}
 - {"entity_type": "service", "id": "s_hiroden_3", "lang": "en", "text": "Hiroden Line 3", "source": "hand"}
@@ -1644,6 +1642,8 @@
 - {"entity_type": "service", "id": "s_kyoto_city_tram_20", "lang": "en", "text": "Kyoto City Tram Route 20", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_21", "lang": "en", "text": "Kyoto City Tram Route 21", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_22", "lang": "en", "text": "Kyoto City Tram Route 22", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_22a", "lang": "en", "text": "Kyoto City Tram Route 22 (A)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kyoto_city_tram_22b", "lang": "en", "text": "Kyoto City Tram Route 22 (B)", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_3", "lang": "en", "text": "Kyoto City Tram Route 3", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_16", "lang": "en", "text": "Kyoto City Tram Route 16", "source": "hand"}
 - {"entity_type": "service", "id": "s_kyoto_city_tram_aux1", "lang": "en", "text": "Kyoto City Tram Auxiliary Route 1", "source": "hand"}

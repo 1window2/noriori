@@ -133,6 +133,18 @@
 "kind": "service",
 "mode": "tombstone",
 "why": "伊勢崎線（東武動物公園–伊勢崎）: 회사의 노선 목록에 따로 한 항목으로 없어 운행 계통에서 뺌(docs/rules/service-name.md). 이름이 정식 노선과 같고 東武動物公園에서 이어 달림"
+},
+{
+"old": "s_tosaden_sambashi",
+"kind": "service",
+"mode": "tombstone",
+"why": "とさでん交通 桟橋線: 회사 노선도의 계통 그림에 노선 이름이 없어(1단계) 운행 계통에서 뺌(docs/rules/service-name.md). 옛 기록은 정식 노선 駅前線·桟橋線으로 보임"
+},
+{
+"old": "s_mekama",
+"kind": "service",
+"mode": "tombstone",
+"why": "東急目蒲線: 이름의 기간(1923-11-01~2000-08-06)이 정식 노선 두 곳(目黒線, 東急多摩川線)에 적힌 옛 이름과 같아 정식 이름으로 이미 보임. 4단계라 운행 계통에서 뺌(docs/rules/service-name.md)"
 }
 ]
 }

@@ -41,6 +41,21 @@ class Audit(unittest.TestCase):
     def test_stop_not_served(s):
         n_,r=s.m0.execute('select s.node_id,p.route_id from service_stop s join service_part p on p.service_id=s.service_id and p.edition=s.edition where s.service_id=? order by s.seq limit 1 offset 2',(s.now,)).fetchone()
         s.hit('K260b',s.now,sql=[('update route_stop set is_stop=0 where node_id=?',n_)])
+    def test_stop_off_the_way(s):
+        # 지나가지 않는 부분의 노선에만 서던 역(今宮 1997-03-08 앞: 関西本線에만)을 정차역으로 적은 꼴
+        q="insert into service_stop(service_id,edition,seq,node_id) select service_id,edition,99,'n_imamiya' from service_edition where service_id='s_osaka_loop' and edition=0"
+        s.hit('K260b','s_osaka_loop',sql=[(q,)])
+    def test_same_cell_twice(s):
+        # 고리인 판이 하나 있어도 고리가 아닌 판은 본다
+        def edit(o,lock):o['service_audit_ok.json']['rows']=[x for x in o['service_audit_ok.json']['rows'] if (x['check'],x['id'])!=('K260d','s_kyoto_city_tram_22')]
+        got=s.run_(edit=edit);s.assertEqual([r[1] for r in got['K260d'] if r[0]=='s_kyoto_city_tram_22'],['2','3'])
+    def test_operator(s):
+        s.hit('K265a','s_shiomibashi',edit=lambda o,_:s.row(o,'s_shiomibashi').pop('operator'))
+    def test_reason_address(s):
+        # 예외의 까닭이 다른 계통의 쪽을 든 꼴
+        def edit(o,_):
+            r=next(x for x in o['service_audit_ok.json']['rows'] if x['id']=='s_kyoto_city_tram_13');r['why']=r['why'].replace('a37043402','a37062415')
+        s.hit('K269','s_kyoto_city_tram_13',edit=edit)
     def test_name_without_day(s):
         # 이름을 바꾼 날에 계통이 끝나 버린 꼴: 지금 이름으로 다닌 날이 없다(熊本市電A系統 2011-03-01)
         q="select max(edition) from service_edition where service_id='s_kumamoto_a'"

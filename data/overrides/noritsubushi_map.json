@@ -18,8 +18,8 @@
    "why": "통칭"
   },
   "桟橋線": {
-   "service": "s_tosaden_sambashi",
-   "why": "노리츠부시 桟橋線 高知駅前～桟橋通五丁目 = 駅前線 + 桟橋線"
+   "route": "r_ekimae_line",
+   "why": "노리츠부시 桟橋線 高知駅前～桟橋通五丁目 = 駅前線 + 桟橋線. 桟橋線 계통은 제 이름으로 맞으므로 駅前線에만 이 이름을 더하고, 두 계통에 걸친 행은 はりまや橋에서 나눔"
   },
   "半蔵門線直通": {
    "route": "r_isesaki_line_oshiage_hikifune",

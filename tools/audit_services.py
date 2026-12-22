@@ -71,6 +71,7 @@ class Services:
         s.oper=collections.defaultdict(list)
         for e,l,o,a,b in q('select edge_id,line_id,operator_id,valid_from_lo,valid_to_hi from edge_attr'):s.oper[e].append((l,o,a,b))
         s._w={}
+        s.opname={i:t for i,t in n.execute("select entity_id,text from name where entity_type='operator' and lang='ja'")}
     def ja(s,t,i):
         v=s.names.get((t,i,'ja'));return v[0][0] if v else i
     def life_on(s,e,d):
@@ -196,7 +197,8 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
                 if not e['all']:
                     for x in e['stops']:
                         g=S.st(x)
-                        if g not in on and g not in bad_stop and not any(S.st(y)==g and any(a<=d<t for r in {p[0] for p in pts} for a,b,c,t in S.halt.get((r,y),())) for y in e['stops']):bad_stop[g]=(x,d)
+                        # 옮긴 역은 지나가는 부분의 노선에서 그날 연 자리면 된다. 지나가지 않는 부분의 노선에만 열려 있던 역(今宮: 関西本線에만)은 서지 않은 것이다
+                        if g not in on and g not in bad_stop and not any(S.st(y)==g and any(a<=d<t for r in {p[0] for p,w in zip(pts,ws) if g in map(S.st,w[1])} for a,b,c,t in S.halt.get((r,y),())) for y in e['stops']):bad_stop[g]=(x,d)
                     at=-1;last=None
                     for g in stops:
                         k=next((j for j in range(at+1,len(seq)) if seq[j]==g),None)
@@ -213,7 +215,7 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
             e['_miss']=dict(miss);e['_st']=set(stops)
             for g,(x,d) in bad_stop.items():R['K260b'].append((i,key+'/'+x,S.ja('node',x),d))
             if order:R['K260a'].append((i,key,'정차역 차례가 선로 차례와 다름'))
-            if rep and not closed:R['K260d'].append((i,key,'같은 칸을 두 번 지남',sorted(rep)[:4]))
+            if rep and not (e['k']<len(said.get(i) or ()) and said[i][e['k']].get('closed')):R['K260d'].append((i,key,'같은 칸을 두 번 지남',sorted(rep)[:4]))
             if way:R['K260f'].append((i,key,'한 방향 선로를 거스름'))
             # 다른 역에는 다 서는 계통이 판 도중에 새로 생긴 역에만 서지 않는 꼴
             late={g:d for g,d in miss.items() if d>base}
@@ -368,6 +370,9 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
         for l in t:
             if not t[l]:R['K265a'].append((i,l,'이름 없음'))
         if not s_.get('kana') or not s_.get('kana_source'):R['K265a'].append((i,'kana','읽기 또는 그 근거 없음'))
+        # JR 노선을 지나지 않는 계통은 회사를 적는다
+        ops_=[S.opname.get(o,o) for e in ed[i] for x in S.edges(e,S.sure(e)[0]) or () for l,o,a_,b_ in S.oper[x] if a_<=S.sure(e)[0]<b_]
+        if s_ and not s_.get('operator') and ops_ and not any(re.match('JR|日本国有鉄道|.*旅客鉄道$',o) for o in ops_):R['K265a'].append((i,'operator','회사가 비었음',ops_[0]))
         if s_.get('_unverified'):R['K265d'].append((i,'',str(s_['_unverified'])[:80]))
         for l in('ko','en'):tri[l,t[l]].add(t['ja'])
         tri['ja',t['ja']].add((t['ko'],t['en']))
@@ -611,6 +616,9 @@ def run(m,n,OVR,as_of,lock):
             if h is None:rows.append(r)
             else:used.add(h)
         out.append((k,t,'warn' if k in WARN else 'info' if k in INFO else 'err',rows))
+    # 예외의 까닭이 드는 주소는 그 계통의 자료로도 적혀 있어야 한다. 다른 계통의 쪽을 잘못 든 것을 막는다
+    own={x['id']:json.dumps(x,ensure_ascii=False) for x in S.src}
+    bad+=[(x['id'],x['check'],x.get('key',''),'까닭의 주소가 그 계통의 자료에 없음',u) for x in ok if x['id'] in own for u in re.findall(r'https?://[^\s,」）]+',x.get('why') or '') if u not in own[x['id']]]
     bad+=[(x['id'],x['check'],x.get('key',''),'걸리지 않는 예외') for k,x in enumerate(ok) if k not in used]
     out.append(('K269','운행 계통 감사 예외 행이 쓰이지 않거나 까닭이 없음(service_audit_ok.json)','err',bad))
     return out
