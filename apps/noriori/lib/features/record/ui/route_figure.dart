@@ -27,8 +27,9 @@ import 'walk_text.dart';
 // - 갈래 둘레(레인 폭 전체)를 넉넉히 누를 수 있다.
 // - 가로 미니 그림: 같은 배치를 눕힌 띠. 시트 머리·상세 경로 줄 아래의 입구다.
 
-/// 좁은 화면에서 레인이 줄 수 있는 폭(글자 배율 1). 이보다 좁아지면 그림을 옆으로 넘긴다. 수의 까닭은 기록에 없다.
-const figureLaneFloor = 56.0;
+/// 좁은 화면에서 레인이 줄 수 있는 폭. 이보다 좁아지면 그림을 옆으로 넘긴다. 손가락으로 누르는 자리의 가장 좁은 폭이라 글자 배율과
+/// 상관없다. 더 넓게 잡으면 큰 글자에서 한 경로의 막대가 한 화면에 들지 않는다.
+const figureLaneFloor = 44.0;
 
 /// 흐린 갈래의 불투명도와 전환 시간 (v1.1.0-candidate-display.md §3). 수의 까닭은 기록에 없다.
 const figureDim = 0.26;
@@ -156,8 +157,8 @@ class RouteFigure extends StatelessWidget {
               ));
               continue;
             }
-            final name = display.junctionName(junction, current);
-            final title = junction.via ? '${context.t.journey.via} · $name' : name;
+            final tall = geo.tall.contains((b, j));
+            final title = _titleOf(context, junction, display.junctionName(junction, current), tall: tall);
             // 흐릴 때는 테두리·글자 색만 바탕 쪽으로 섞는다(바탕은 늘 불투명해 선이 비치지 않는다)
             final ink = lit ? tokens.text : Color.lerp(tokens.paper, tokens.text, figureNodeDim)!;
             children.add(Positioned.fromRect(
@@ -171,7 +172,7 @@ class RouteFigure extends StatelessWidget {
                   curve: Curves.easeOut,
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  margin: EdgeInsets.symmetric(vertical: (rect.height - geo.capsule) / 2),
+                  margin: EdgeInsets.symmetric(vertical: (rect.height - geo.capsuleOf((b, j))) / 2),
                   decoration: BoxDecoration(
                     color: junction.via ? tokens.text : tokens.paper,
                     borderRadius: BorderRadius.circular(geo.capsule / 2),
@@ -180,7 +181,8 @@ class RouteFigure extends StatelessWidget {
                   child: AnimatedDefaultTextStyle(
                     duration: figureFade,
                     curve: Curves.easeOut,
-                    maxLines: 1,
+                    maxLines: tall ? 2 : 1,
+                    textAlign: tall ? TextAlign.center : null,
                     overflow: TextOverflow.ellipsis,
                     style: (text.labelLarge ?? const TextStyle()).copyWith(
                       fontWeight: junction.end || junction.via ? FontWeight.w700 : FontWeight.w600,
@@ -195,16 +197,7 @@ class RouteFigure extends StatelessWidget {
         }
         final figure = SizedBox(width: geo.width, height: geo.height, child: Stack(clipBehavior: Clip.none, children: children));
         return geo.width > box.maxWidth + 0.5
-            ? _Sideways(
-                view: box.maxWidth,
-                width: geo.width,
-                current: current,
-                spans: [
-                  for (final id in path ?? const <int>[])
-                    [geo.bars[id]!.path.getBounds(), for (final label in geo.labels[id]!) label.rect].reduce((a, b) => a.expandToInclude(b)),
-                ],
-                child: figure,
-              )
+            ? _Sideways(view: box.maxWidth, current: current, start: geo.start, child: figure)
             : figure;
       });
 
@@ -245,15 +238,16 @@ class RouteFigure extends StatelessWidget {
   }
 }
 
-/// 화면보다 넓은 그림을 옆으로 넘겨 본다. 고른 경로가 바뀌면 그 막대와 이름표([spans], 위에서 아래 차례)가 보이게 옮긴다. 다 들어가지
-/// 않으면 위에서부터 들어가는 만큼이다. 이미 보이면 움직이지 않고, 사용자가 넘긴 자리도 고른 경로가 그대로면 건드리지 않는다.
+/// 화면보다 넓은 그림을 옆으로 넘겨 본다. 처음과 고른 경로가 바뀔 때 그 경로의 자리([start], [FigureGeometry.start])로 옮긴다. 사용자가
+/// 넘긴 자리는 고른 경로가 그대로면 건드리지 않는다.
 class _Sideways extends StatefulWidget {
-  const _Sideways({required this.view, required this.width, required this.current, required this.spans, required this.child});
+  const _Sideways({required this.view, required this.current, required this.start, required this.child});
 
   final double view;
-  final double width;
   final int? current;
-  final List<Rect> spans;
+
+  /// 고른 경로가 없으면 null이다(움직이지 않는다).
+  final double? start;
   final Widget child;
 
   @override
@@ -261,32 +255,16 @@ class _Sideways extends StatefulWidget {
 }
 
 class _SidewaysState extends State<_Sideways> {
-  static const _edge = 8.0;
-  late final _scroll = ScrollController(initialScrollOffset: _target(0));
-
-  /// 지금 자리 [now]에서 고른 경로가 보이는 가장 가까운 자리.
-  double _target(double now) {
-    if (widget.spans.isEmpty) return now;
-    var left = widget.spans.first.left, right = widget.spans.first.right;
-    for (final span in widget.spans.skip(1)) {
-      final l = math.min(left, span.left), r = math.max(right, span.right);
-      if (r - l + 2 * _edge > widget.view) break;
-      left = l;
-      right = r;
-    }
-    // 한 막대와 이름표만으로도 화면보다 넓으면 왼쪽 끝을 맞춘다
-    final to = math.min(left - _edge, math.max(now, right + _edge - widget.view));
-    return to.clamp(0.0, math.max(0.0, widget.width - widget.view));
-  }
+  late final _scroll = ScrollController(initialScrollOffset: widget.start ?? 0);
 
   @override
   void didUpdateWidget(_Sideways old) {
     super.didUpdateWidget(old);
-    if (old.current == widget.current && old.view == widget.view && old.width == widget.width) return;
+    if (old.current == widget.current && old.view == widget.view && old.start == widget.start) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted || !_scroll.hasClients) return;
-      final to = _target(_scroll.offset);
-      if ((to - _scroll.offset).abs() > 0.5) _scroll.animateTo(to, duration: figureFade, curve: Curves.easeOut);
+      final to = widget.start;
+      if (to != null && (to - _scroll.offset).abs() > 0.5) _scroll.animateTo(to, duration: figureFade, curve: Curves.easeOut);
     });
   }
 
@@ -305,8 +283,18 @@ class _SidewaysState extends State<_Sideways> {
       );
 }
 
+/// 역 캡슐에 적는 글. [tall]이면 두 줄로 나눈다: 걸어서 갈아타는 두 역이면 화살표 뒤에서 끊는다.
+String _titleOf(BuildContext context, RouteJunction junction, String name, {bool tall = false}) {
+  final title = junction.via ? '${context.t.journey.via} · $name' : name;
+  return !tall ? title : (title.contains('$walkArrow ') ? title.replaceFirst('$walkArrow ', '$walkArrow\n') : noWidow(title));
+}
+
 /// 낱말 단위로 끊는 글(한글·가나·한자가 없음).
 final _spaced = RegExp(r'^[^\u3040-\u30FF\u3400-\u9FFF\uAC00-\uD7A3]*$');
+
+/// [noWidow]로 묶은 이름에서 줄이 나뉘지 않는 토막. 빈칸과 이음표 뒤에서 나뉜다. 글자마다 끊기는 글이면 비어 있다.
+List<String> _words(String name) =>
+    _spaced.hasMatch(name) ? [for (final word in noWidow(name).split(RegExp('(?<=[ -])'))) word.trimRight()] : const [];
 
 /// 진한 갈래 이름의 글꼴.
 TextStyle? figureNameStyle(BuildContext context) => Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600);
@@ -427,6 +415,17 @@ void _bend(Path path, Offset from, Offset to) {
   path.cubicTo(from.dx, mid, to.dx, mid, to.dx, to.dy);
 }
 
+/// 그림의 폭과 두 줄로 적는 노드, 경로마다의 이름표 모양, 처음 보이는 왼쪽 끝.
+typedef _Layout = ({double width, Set<(int, int)> tall, Map<int, Map<int, _Plan>> plans, Map<int, double> starts});
+
+final _layouts = Expando<Map<(double, double, Locale?), _Layout>>('figure layouts');
+
+/// 이름을 놓을 자리의 나쁨: 넘겨 보아도 읽을 수 없는 이름(잘리거나 다른 것과 겹침) 하나, 처음 화면 안에 다 보이지 않는 이름 하나, 두 줄을
+/// 넘는 이름 하나. 줄 바꿈 하나는 10이다.
+const _broken = 10000.0;
+const _unseen = 1000.0;
+const _tall = 300.0;
+
 /// 갈래 이름표의 모양: 서는 쪽, 폭, 칸마다의 높이.
 typedef _Plan = ({bool left, double width, List<double> heights});
 
@@ -451,19 +450,28 @@ final class FigureGeometry {
 
   /// 노드마다 캡슐이 서는 띠 칸(폭은 캡슐 폭).
   final nodes = <(int, int), Rect>{};
+
+  /// 그림이 화면보다 넓을 때 고른 경로를 보이는 왼쪽 끝. 고른 경로의 이름은 모두 여기서 화면 폭 안에 들게 놓는다. 화면에 들어가거나 고른
+  /// 경로가 없으면 null이다.
+  double? start;
+
+  /// 지금 이름을 두 줄로 적는 노드.
+  final tall = <(int, int)>{};
+
   final crossings = <({int a, int b, Offset at})>[];
+
+  double capsuleOf((int, int) at) => tall.contains(at) ? capsule + lineH : capsule;
 
   static FigureGeometry build(BuildContext context, JourneyDisplay display, int? current, double maxWidth) {
     final tree = display.tree;
     final text = Theme.of(context).textTheme;
     final s = MediaQuery.textScalerOf(context).scale(1);
-    final bandH = 40 * s;
     final tickH = 22 * s;
     final lineH = 20 * s;
     // 이름 한 줄 + km
     final runH = 40 * s;
     final lanes = math.max(1.0, tree.lanes);
-    final floor = lanes * figureLaneFloor * s;
+    final floor = lanes * figureLaneFloor;
     var width = math.max(maxWidth, floor);
     var laneW = width / lanes;
     double xOf(double lane) => lane * laneW + 18;
@@ -481,10 +489,11 @@ final class FigureGeometry {
         ? (b.top + 1 == r ? [for (final x in b.rowX) barX(b, x)] : const [])
         : (b.top < r && r <= b.bottom ? [barX(b, b.rowX[r - b.top - 1])] : const []);
     // 타는 차례를 위에서 아래 차례로
-    List<FigureRun> stackOf(RouteBranch b, int? current) {
-      final runs = display.runsOf(b.id, current: current);
-      return b.up || b.loop ? runs.reversed.toList() : runs;
-    }
+    final stacked = <(int, int?), List<FigureRun>>{};
+    List<FigureRun> stackOf(RouteBranch b, int? current) => stacked[(b.id, current)] ??= () {
+          final runs = display.runsOf(b.id, current: current);
+          return b.up || b.loop ? runs.reversed.toList() : runs;
+        }();
 
     // 갈래 안에서 갈아타는 자리의 이름(타는 차례로 읽는다)
     String stopAt(RouteBranch b, List<FigureRun> stack, int i) =>
@@ -492,20 +501,35 @@ final class FigureGeometry {
     final measured = <(String, bool), double>{};
     double nameW(String value) => measured[(value, true)] ??= textWidth(context, value, figureNameStyle(context)).ceilToDouble() + 1;
     double smallW(String value) => measured[(value, false)] ??= textWidth(context, value, text.bodySmall).ceilToDouble() + 1;
-    double markW(FigureRun run) => LineMark.widthOf(context, code: run.code, shape: run.shape, emblem: run.emblem) + LineMark.gapBeside(context, run.emblem, _markGap);
+    final marked = <FigureRun, double>{};
+    double markW(FigureRun run) => marked[run] ??= LineMark.widthOf(context, code: run.code, shape: run.shape, emblem: run.emblem) + LineMark.gapBeside(context, run.emblem, _markGap);
 
-    // 낱말 가운데서 끊기지 않는 폭(글자마다 끊기는 한국어·일본어는 낱말이 없다)
-    double wordW(String name) =>
-        _spaced.hasMatch(name) ? [for (final word in name.split(' ')) nameW(word)].fold(0.0, math.max) : 0;
+    // 낱말 가운데서 끊기지 않는 폭(글자마다 끊기는 한국어·일본어는 낱말이 없다). 마지막 두 낱말은 [noWidow]가 붙인다
+    double wordW(String name) => [for (final word in _words(name)) nameW(word)].fold(0.0, math.max);
     double smallest(RouteBranch b, List<FigureRun> stack) => [
           for (final run in stack) smallW('${kmLabel(run.meters)} km'),
           for (var i = 1; i < stack.length; i++) smallW(stopAt(b, stack, i)),
         ].fold(0.0, math.max);
 
     // 진한 갈래의 이름표. 같은 줄에 진한 막대가 둘 이상이면(되돌아가는 경로) 서는 쪽을 함께 정하고, 마주 보면 사이를 나눠 쓴다.
-    // 줄 바꿈이 가장 적은 쪽, 같으면 오른쪽이다
-    var tight = false;
-    Map<int, _Plan> litPlans(int? c, List<int> path) {
+    // 줄 바꿈이 가장 적은 쪽, 같으면 오른쪽이다.
+    // 폭이 넓을수록 줄 수는 늘지 않으므로, 잰 두 폭 사이의 줄 수가 같으면 다시 재지 않는다
+    final counted = <String, Map<double, int>>{};
+    int linesOf(String name, double width) {
+      if (nameW(name) <= width) return 1;
+      final known = counted[name] ??= {};
+      var (most, least) = (1 << 30, 0);
+      for (final MapEntry(key: at, value: lines) in known.entries) {
+        if (at <= width) most = math.min(most, lines);
+        if (at >= width) least = math.max(least, lines);
+      }
+      return most == least ? most : known[width] = textLines(context, noWidow(name), figureNameStyle(context), width);
+    }
+
+    // [from]은 화면의 왼쪽 끝이다. 이름표는 그 화면 안에 놓는다. 둘째 값은 자리의 나쁨이다: 들어가지 않는 이름이 [_unseen]씩, 두 줄을
+    // 넘는 이름이 [_tall]씩
+    (Map<int, _Plan>, double) litPlans(int? c, List<int> path, double from) {
+      var total = 0.0;
       final out = <int, _Plan>{};
       final rows = <int, List<RouteBranch>>{};
       for (final id in path) {
@@ -532,25 +556,37 @@ final class FigureGeometry {
               for (final id in path)
                 if (id != b.id) ...rowBars(tree.branches[id], row),
             ];
-            double room;
+            // 화면 안의 폭과, 넘겨 보면 쓸 수 있는 폭(그림 끝과 다른 진한 막대까지)
+            double room, whole;
             if (left(i)) {
-              room = leftOf(b) - others.where((x) => x < own.first).fold(4.0, (most, x) => math.max(most, x + 8));
+              final wall = others.where((x) => x < own.first).fold(4.0, (most, x) => math.max(most, x + 8));
+              whole = leftOf(b) - wall;
+              room = leftOf(b) - math.max(wall, from + 4);
             } else {
-              room = others.where((x) => x > own.last).fold(width - 4, (most, x) => math.min(most, x - 8)) - rightOf(b);
+              final wall = others.where((x) => x > own.last).fold(width - 4, (most, x) => math.min(most, x - 8));
+              whole = wall - rightOf(b);
+              room = math.min(wall, from + maxWidth - 4) - rightOf(b);
             }
             // 마주 보는 이름표와 사이를 나눔: 둘 다 들어가면 그대로, 아니면 필요한 폭에 비례
             final facing = left(i) ? (i > 0 && !left(i - 1) ? i - 1 : null) : (i + 1 < group.length && left(i + 1) ? i + 1 : null);
             if (facing != null) {
               final (l, r) = facing < i ? (facing, i) : (i, facing);
               final between = leftOf(group[r]) - rightOf(group[l]) - 6;
-              if (needs[l] + needs[r] > between) room = math.min(room, between * needs[i] / (needs[l] + needs[r]));
+              if (needs[l] + needs[r] > between) {
+                final share = between * needs[i] / (needs[l] + needs[r]);
+                room = math.min(room, share);
+                whole = math.min(whole, share);
+              }
             }
             final floor = [48.0 * s, smallest(b, stacks[i]), for (final run in stacks[i]) markW(run) + wordW(run.name)].reduce(math.max);
-            if (room < floor) cost += 1000 + floor - room;
+            // 잰 폭에는 1의 여유가 들어 있다
+            if (room < floor - 1) cost += _unseen + floor - room;
+            // 그림 밖이나 다른 진한 막대 위로 나간 이름은 넘겨 보아도 읽을 수 없다
+            if (whole < floor - 1) cost += _broken;
             final most = math.min(needs[i], math.max(floor, math.min(room, maxWidth - 8)));
-            final lines = [for (final run in stacks[i]) textLines(context, noWidow(run.name), figureNameStyle(context), most - markW(run))];
+            final lines = [for (final run in stacks[i]) linesOf(run.name, most - markW(run))];
             cost += lines.fold(0, (sum, n) => sum + n - 1) * 10 + (left(i) ? 1 : 0);
-            if (lines.any((n) => n > 2)) cost += 1000;
+            if (lines.any((n) => n > 2)) cost += _tall;
             plans.add((left: left(i), width: most, heights: [for (final n in lines) runH + (n - 1) * lineH]));
           }
           if (cost < least) {
@@ -558,24 +594,43 @@ final class FigureGeometry {
             best = plans;
           }
         }
-        if (least >= 1000) tight = true;
+        total += least;
         for (final (i, b) in group.indexed) {
           out[b.id] = best![i];
         }
       }
-      return out;
+      return (out, total);
     }
 
-    final lit = <int?, Map<int, _Plan>>{};
+    late final Map<int, Map<int, _Plan>> lit;
     _Plan plan(RouteBranch b, List<FigureRun> stack, int? c) {
       final path = display.pathOf(c);
-      if (path != null && path.contains(b.id)) return (lit[c] ??= litPlans(c, path))[b.id]!;
+      if (path != null && path.contains(b.id)) return lit[c]![b.id]!;
       return (left: false, width: math.max(laneW - 28, smallest(b, stack)), heights: [for (final _ in stack) runH]);
     }
 
-    // 노드 캡슐: 닿는 막대를 덮고 이름만큼 넓힌다. 이 띠를 지나는 갈래와 옆 캡슐 앞에서 멈춘다
     final style = text.labelLarge;
-    Map<(int, int), (double, double)> capsules() {
+    // 그리는 굵기로 잰다(얇게 재면 자리가 있어도 이름이 줄어든다)
+    final titled = <(RouteJunction, String, bool), double>{};
+    double titleW(RouteJunction junction, String name, {required bool tall}) => titled[(junction, name, tall)] ??= () {
+          final weighted = style?.copyWith(fontWeight: junction.end || junction.via ? FontWeight.w700 : FontWeight.w600);
+          final title = _titleOf(context, junction, name, tall: tall);
+          final parts = title.split('\n');
+          final full = parts.map((part) => textWidth(context, part, weighted)).reduce(math.max);
+          if (!tall || parts.length > 1) return full;
+          // 낱말보다 좁으면 낱말 가운데서 끊긴다
+          var width = [full / 2, for (final word in _words(name)) textWidth(context, word, weighted)].reduce(math.max);
+          while (width < full && textLines(context, title, weighted, width) > 2) {
+            width += 6;
+          }
+          return math.min(width, full);
+        }();
+
+    // 노드 캡슐: 닿는 막대를 덮고 이름만큼 넓힌다. 이 띠를 지나는 갈래와 옆 캡슐 앞에서 멈춘다.
+    // [tall]의 노드는 두 줄로 잰다. 이름이 들어가지 않는 노드는 [clipped]에 든다
+    final clipped = <(int, int)>{};
+    Map<(int, int), (double, double)> capsules(Set<(int, int)> tall) {
+      clipped.clear();
       final out = <(int, int), (double, double)>{};
       for (final (b, band) in tree.bands.indexed) {
         final passing = [
@@ -613,13 +668,7 @@ final class FigureGeometry {
             ].reduce(math.min);
             left = math.max(left, minLeft);
             right = math.min(right, maxRight);
-            // 그리는 굵기로 잰다(얇게 재면 자리가 있어도 이름이 줄어든다)
-            final weight = junction.end || junction.via ? FontWeight.w700 : FontWeight.w600;
-            final bold = style?.copyWith(fontWeight: weight);
-            final need = [
-                  for (final name in display.junctionNames(junction)) textWidth(context, junction.via ? '${context.t.journey.via} · $name' : name, bold),
-                ].reduce(math.max).ceilToDouble() +
-                24;
+            final need = [for (final name in display.junctionNames(junction)) titleW(junction, name, tall: tall.contains((b, j)))].reduce(math.max).ceilToDouble() + 24;
             // 모자라면 양쪽으로 고르게, 막힌 쪽은 다른 쪽으로 넓힌다
             var short = need - (right - left);
             if (short > 0) {
@@ -631,7 +680,7 @@ final class FigureGeometry {
               short -= growR;
               final more = math.min(short, left - minLeft);
               left -= more;
-              if (short - more > 0.5) tight = true;
+              if (short - more > 0.5) clipped.add((b, j));
             }
           }
           out[(b, j)] = (left, math.max(left + 28 * s, right));
@@ -640,24 +689,90 @@ final class FigureGeometry {
       return out;
     }
 
-    // 역 이름이 캡슐에 다 들어가고, 어느 경로를 골라도 진한 이름이 두 줄 안에 다른 진한 막대를 넘지 않고 서게 그림을 넓힌다(넘치면
-    // 옆으로 넘겨 본다)
+    // 경로마다 화면 하나를 정하고 그 경로의 이름을 모두 그 안에 놓는다. 이름표는 그 안에서 줄을 바꾼다.
+    // 어느 경로를 골라도 이름이 두 줄 안에 다른 진한 막대를 넘지 않고 다 보일 때까지, 먼저 들어가지 않는 역 이름을 두 줄로 적고 그다음
+    // 그림을 넓힌다(넘치면 옆으로 넘겨 본다). 끝내 안 되면 가장 나은 것이다
     final choices = [
       for (var c = 0; c < tree.paths.length; c++) c,
       if (display.storedPath != null) JourneyDisplay.storedIndex,
     ];
-    for (var widen = 0; widen < 8; widen++) {
-      tight = false;
-      for (final c in choices) {
-        lit[c] = litPlans(c, display.pathOf(c)!);
+    _Layout fit() {
+      _Layout? best;
+      var bestCost = double.infinity;
+      for (var widen = 0; widen <= 8; widen++) {
+        var good = false;
+        for (var tall = <(int, int)>{};;) {
+          final boxes = capsules(tall);
+          final _Layout now = (width: width, tall: tall, plans: {}, starts: {});
+          // 다음에 두 줄로 적어 볼 노드
+          final cut = {...clipped};
+          var cost = widen * 5.0 + tall.length * 5.0 + clipped.length * _broken;
+          good = clipped.isEmpty;
+          for (final c in choices) {
+            final path = display.pathOf(c)!;
+            // 이 경로가 닿는 노드: 캡슐과 이름 폭의 반(캡슐 끝까지의 여백을 더함)
+            final named = [
+              for (final (b, band) in tree.bands.indexed)
+                for (final (j, junction) in band.indexed)
+                  if (junction.stops && {...junction.uppers, ...junction.lowers}.any(path.contains))
+                    (
+                      at: (b, j),
+                      box: boxes[(b, j)]!,
+                      half: titleW(junction, display.junctionName(junction, c), tall: tall.contains((b, j))) / 2 + 10,
+                    ),
+            ];
+            // 이름표가 서는 막대가 모두 드는 화면만 본다. 그런 화면이 없으면 모두 본다
+            final bars = [for (final id in path) ...rowBars(tree.branches[id], tree.branches[id].top + 1)];
+            final last = math.max(0.0, width - maxWidth);
+            var from = (bars.reduce(math.max) + 4 - maxWidth).clamp(0.0, last);
+            var stop = (bars.reduce(math.min) - 4).clamp(0.0, last);
+            if (from > stop) (from, stop) = (0, last);
+            var least = double.infinity;
+            var unseen = const <(int, int)>[];
+            for (;; from = math.min(from + 16, stop)) {
+              var (plan, own) = litPlans(c, path, from);
+              final hidden = <(int, int)>[];
+              for (final (:at, box: (left, right), :half) in named) {
+                final center = (left + right) / 2;
+                final over = [left - center, center - right, from - center, center - from - maxWidth].reduce(math.max) + half;
+                if (over > 0.5) {
+                  own += _unseen + over;
+                  hidden.add(at);
+                }
+              }
+              if (own < least) {
+                least = own;
+                unseen = hidden;
+                now.plans[c] = plan;
+                now.starts[c] = from;
+              }
+              if (from >= stop) break;
+            }
+            cost += least;
+            cut.addAll(unseen);
+            if (least >= _tall) good = false;
+          }
+          if (cost < bestCost) {
+            bestCost = cost;
+            best = now;
+          }
+          if (good || tall.containsAll(cut)) break;
+          tall = {...tall, ...cut};
+        }
+        if (good) break;
+        width *= 1.1;
+        laneW = width / lanes;
       }
-      capsules();
-      if (!tight) break;
-      width *= 1.1;
-      laneW = width / lanes;
-      lit.clear();
+      return best!;
     }
 
+    // 고른 경로와 상관없는 값이라 한 번만 찾는다
+    final layout = (_layouts[display] ??= {})[(maxWidth, s, Localizations.maybeLocaleOf(context))] ??= fit();
+    lit = layout.plans;
+    width = layout.width;
+    laneW = width / lanes;
+
+    double bandH(int band) => (40 + (layout.tall.any((at) => at.$1 == band) ? 20 : 0)) * s;
     double blockOf(_Plan plan) => plan.heights.fold(0.0, (sum, h) => sum + h) + (plan.heights.length - 1) * tickH + 8;
     // 줄 높이: 지금 고른 것과 상관없이, 어느 경로를 골라도 그 줄의 이름표가 다 들어가게
     final block = <int, double>{
@@ -704,14 +819,14 @@ final class FigureGeometry {
     for (var b = 0; b <= tree.rows; b++) {
       y += above[b];
       bandTop[b] = y;
-      y += bandH + below[b];
+      y += bandH(b) + below[b];
       if (b < tree.rows) {
         rowTop[b + 1] = y;
         y += rowH[b + 1];
       }
     }
     final geo = FigureGeometry._(width: width, height: y, capsule: 28 * s, lineH: lineH, tickH: tickH);
-    double centerOf(int band) => bandTop[band] + bandH / 2;
+    double centerOf(int band) => bandTop[band] + bandH(band) / 2;
 
     // 이름표가 시작하는 높이. 묶음은 차례로 쌓는다
     final labelTop = <int, double>{};
@@ -923,7 +1038,7 @@ final class FigureGeometry {
           final row = barX(b, b.rowX[r - b.top - 1]);
           final before = barX(b, b.bandX[r - b.top - 1]);
           final after = barX(b, b.bandX[r - b.top]);
-          final y0 = bandTop[r - 1] + bandH;
+          final y0 = bandTop[r - 1] + bandH(r - 1);
           final y1 = rowTop[r] + rowH[r];
           path.lineTo(before, y0);
           if (below[r - 1] > 0) _bend(path, Offset(before, y0), Offset(row, rowTop[r]));
@@ -967,8 +1082,18 @@ final class FigureGeometry {
       final v = 1.5 * t * (1 - t) * (1 - t) + 1.5 * t * t * (1 - t) + t * t * t;
       geo.crossings.add((a: cross.a, b: cross.b, at: Offset(a0 + (a1 - a0) * f, bandTop[cross.band] - above[cross.band] * (1 - v))));
     }
-    for (final MapEntry(key: (b, j), value: (left, right)) in capsules().entries) {
-      geo.nodes[(b, j)] = Rect.fromLTRB(left, bandTop[b], right, bandTop[b] + bandH);
+    for (final MapEntry(key: (b, j), value: (left, right)) in capsules(layout.tall).entries) {
+      geo.nodes[(b, j)] = Rect.fromLTRB(left, bandTop[b], right, bandTop[b] + bandH(b));
+    }
+    if (width > maxWidth + 0.5) geo.start = layout.starts[current];
+    // 지금 적는 이름이 한 줄로 화면 안에 들어가면 캡슐도 한 줄 높이다(띠의 높이는 경로를 바꿔도 그대로다)
+    for (final at in layout.tall) {
+      final junction = tree.bands[at.$1][at.$2];
+      final box = geo.nodes[at]!;
+      final half = titleW(junction, display.junctionName(junction, current), tall: false) / 2 + 10;
+      final from = geo.start;
+      final cut = from != null && (box.center.dx - half < from || box.center.dx + half > from + maxWidth);
+      if (2 * half > box.width || cut) geo.tall.add(at);
     }
     return geo;
   }

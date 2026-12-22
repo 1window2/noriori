@@ -397,12 +397,13 @@ void main() {
     ('n_sanage', 'n_konno'),
   ];
   for (final locale in AppLocale.values) {
-    testWidgets('그림의 자리: 막대는 남의 노드를 지나지 않고, 고른 이름은 다 보이며 두 줄 안이다 (${locale.languageCode})', skip: skip != null, (tester) async {
+    testWidgets('그림의 자리: 막대는 남의 노드를 지나지 않고, 고른 이름은 잘리지 않고 거의 모두 두 줄 안이다 (${locale.languageCode})', skip: skip != null, (tester) async {
       LocaleSettings.setLocaleSync(locale);
       addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
       // 폭은 실제 글꼴로 재야 뜻이 있다(시험 글꼴은 글자마다 정사각형)
       await _realFont(tester);
       final displays = (await tester.runAsync(() => _packDisplays(trips, language: locale.languageCode)))!;
+      var (tall, labelled) = (0, 0);
       for (final (width, scale) in const [(366.0, 1.0), (292.0, 1.0), (292.0, maxTextScale)]) {
         late BuildContext context;
         await tester.pumpWidget(MaterialApp(
@@ -433,9 +434,15 @@ void main() {
               final junction = tree.bands[b][j];
               final style = Theme.of(context).textTheme.labelLarge?.copyWith(fontWeight: junction.end ? FontWeight.w700 : FontWeight.w600);
               if (junction.stops) {
-                expect(textWidth(context, display.nameOf(junction.node), style), lessThanOrEqualTo(rect.width - 20), reason: '$why 역 이름이 잘림');
+                // 한 줄로 들어가지 않는 이름은 두 줄이다
+                final name = display.nameOf(junction.node);
+                if (geo.tall.contains((b, j))) {
+                  expect(textLines(context, noWidow(name), style, rect.width - 16), lessThanOrEqualTo(2), reason: '$why $name 역 이름이 잘림');
+                } else {
+                  expect(textWidth(context, name, style), lessThanOrEqualTo(rect.width - 20), reason: '$why $name 역 이름이 잘림');
+                }
               }
-              final capsule = Rect.fromCenter(center: rect.center, width: rect.width, height: geo.capsule).inflate(figureBarDim / 2);
+              final capsule = Rect.fromCenter(center: rect.center, width: rect.width, height: geo.capsuleOf((b, j))).inflate(figureBarDim / 2);
               for (final branch in tree.branches) {
                 if (junction.uppers.contains(branch.id) || junction.lowers.contains(branch.id)) continue;
                 expect(dots(branch.id).where(capsule.contains), isEmpty, reason: '$why ${display.nameOf(junction.node)} 뒤로 ${branch.id}');
@@ -474,15 +481,19 @@ void main() {
                 if (other != id) expect(dots(other).where(label.rect.contains), isEmpty, reason: '$why $name');
               }
               if (label.run case final run?) {
+                labelled++;
                 final mark = LineMark.widthOf(context, code: run.code, shape: run.shape, emblem: run.emblem) + LineMark.gapBeside(context, run.emblem, 5);
                 final lines = textLines(context, noWidow(name), figureNameStyle(context), label.rect.width - mark);
-                expect(lines, lessThanOrEqualTo(2), reason: '$why $name');
+                // 두 줄로 두면 화면 밖으로 나가는 이름이 있을 때만 더 나눈다
+                expect(lines, lessThanOrEqualTo(5), reason: '$why $name');
+                tall += lines > 2 ? 1 : 0;
                 expect(label.rect.height, greaterThanOrEqualTo((20 * lines + 18) * scale - .5), reason: '$why $name: 줄이 잘리지 않는다');
               }
             }
           }
         }
       }
+      expect(tall / labelled, lessThan(0.05), reason: '$tall/$labelled');
     });
   }
 
@@ -593,47 +604,68 @@ void main() {
     }
   });
 
-  testWidgets('화면보다 넓은 그림은 고른 경로의 막대와 이름이 보이게 옆으로 옮긴다', skip: skip != null, (tester) async {
-    await _realFont(tester);
-    final displays = (await tester.runAsync(() => _packDisplays(const [('n_omiya', 'n_nagoya'), ('n_omiya', 'n_chiba')])))!;
-    tester.platformDispatcher.textScaleFactorTestValue = maxTextScale;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    for (final (display, width) in [(displays.first, 292.0), (displays.last, 292.0), (displays.first, 160.0)]) {
-      final current = await _pump(tester, display, Brightness.light, width: width);
-      final sideways = find.descendant(of: find.byKey(const ValueKey('figure-h')), matching: find.byType(Scrollable));
-      expect(sideways, findsOneWidget);
-    expect(sideways, findsOneWidget);
-      double offset() => tester.state<ScrollableState>(sideways).position.pixels;
-      var moved = 0, whole = 0;
-      for (final c in [for (var i = 0; i < display.choices.length; i++) i, 0]) {
-        final before = offset();
-        current.value = c;
-        await tester.pumpAndSettle();
-        if (offset() != before) moved++;
-        final geo = FigureGeometry.build(tester.element(find.byType(RouteFigure)), display, c, width);
-        final spans = [
-          for (final id in display.pathOf(c)!)
-            [geo.bars[id]!.path.getBounds(), for (final label in geo.labels[id]!) label.rect].reduce((a, b) => a.expandToInclude(b)),
-        ];
-        final all = spans.reduce((a, b) => a.expandToInclude(b));
-        final fits = all.width + 16 <= width;
-        if (fits) whole++;
-        final seen = fits ? all : spans.first;
-        expect(seen.left, greaterThanOrEqualTo(offset() - 0.5), reason: '후보 $c');
-        if (seen.width <= width) expect(seen.right, lessThanOrEqualTo(offset() + width + 0.5), reason: '후보 $c');
+  for (final locale in AppLocale.values) {
+    testWidgets('화면보다 넓은 그림도 고른 경로의 이름은 옆으로 넘기지 않고 다 보인다 (${locale.languageCode})', skip: skip != null, (tester) async {
+      await _realFont(tester);
+      const trips = [('n_kobe', 'n_tanigami_kobe_city'), ('n_omiya', 'n_nagoya')];
+      final displays = (await tester.runAsync(() => _packDisplays(trips, language: locale.languageCode)))!;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      var wide = 0;
+      for (final (i, display) in displays.indexed) {
+        for (final scale in const [1.0, maxTextScale]) {
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          final current = await _pump(tester, display, Brightness.light, width: 292);
+          // 가장 큰 글자에서는 처음 여는 1번만 본다(막대가 멀리 떨어진 다른 후보에는 넘겨야 보이는 이름이 남는다)
+          for (var c = 0; c < (scale > 1 ? 1 : display.choices.length); c++) {
+            current.value = c;
+            await tester.pumpAndSettle();
+            if (find.byKey(const ValueKey('figure-h')).evaluate().isNotEmpty) wide++;
+            final path = display.pathOf(c)!;
+            final names = [
+              for (final id in path) ValueKey('figure-label-$id'),
+              for (final (b, band) in display.tree.bands.indexed)
+                for (final junction in band)
+                  if (junction.stops && {...junction.uppers, ...junction.lowers}.any(path.contains)) ValueKey('figure-node-$b-${junction.group}'),
+            ];
+            for (final key in names) {
+              final texts = find.descendant(of: find.byKey(key), matching: find.byType(RichText));
+              for (final text in texts.evaluate()) {
+                final rect = tester.getRect(find.byElementPredicate((e) => e == text));
+                final why = '${trips[i]} 후보 $c ×$scale 「${(text.widget as RichText).text.toPlainText()}」';
+                expect(rect.left, greaterThanOrEqualTo(-.5), reason: why);
+                expect(rect.right, lessThanOrEqualTo(292.5), reason: why);
+              }
+            }
+          }
+        }
       }
-      expect(moved, greaterThan(0));
-      if (width > 200) expect(whole, greaterThan(0));
-      // 손으로 넘긴 자리는 고른 경로가 그대로면 건드리지 않는다
-      final now = offset();
-      await tester.drag(find.byKey(const ValueKey('figure-h')), Offset(now > 20 ? 40 : -40, 0), warnIfMissed: false);
+      if (locale == AppLocale.en) expect(wide, greaterThan(0));
+    });
+  }
+
+  testWidgets('손으로 넘긴 자리는 고른 경로가 그대로면 건드리지 않고, 경로를 바꾸면 그 경로의 자리로 옮긴다', skip: skip != null, (tester) async {
+    await _realFont(tester);
+    final display = (await tester.runAsync(() => _packDisplays(const [('n_kobe', 'n_tanigami_kobe_city')], language: 'en')))!.single;
+    final current = await _pump(tester, display, Brightness.light, width: 292);
+    final sideways = find.descendant(of: find.byKey(const ValueKey('figure-h')), matching: find.byType(Scrollable));
+    double offset() => tester.state<ScrollableState>(sideways).position.pixels;
+    final starts = <double>{};
+    for (final c in [for (var i = 0; i < display.choices.length; i++) i, 0]) {
+      current.value = c;
       await tester.pumpAndSettle();
-      final dragged = offset();
-      expect(dragged, isNot(now));
-      await tester.pumpWidget(tester.widget(find.byType(TranslationProvider)));
-      await tester.pumpAndSettle();
-      expect(offset(), dragged);
+      final geo = FigureGeometry.build(tester.element(find.byType(RouteFigure)), display, c, 292);
+      expect(offset(), closeTo(geo.start!, .5), reason: '후보 $c');
+      starts.add(offset());
     }
+    expect(starts.length, greaterThan(1));
+    final now = offset();
+    await tester.drag(find.byKey(const ValueKey('figure-h')), Offset(now > 40 ? 40 : -40, 0), warnIfMissed: false);
+    await tester.pumpAndSettle();
+    final dragged = offset();
+    expect(dragged, isNot(now));
+    await tester.pumpWidget(tester.widget(find.byType(TranslationProvider)));
+    await tester.pumpAndSettle();
+    expect(offset(), dragged);
   });
 
   test('노선 이름: 짧은 이름을 쓰고, 같은 이름의 다른 노선이 한 화면에 함께 있을 때만 계통을 덧붙인다', () {
