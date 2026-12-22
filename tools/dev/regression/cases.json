@@ -20061,6 +20061,14 @@ null
 {"id": "v110-svc-s-chuolocal", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_chuo_sobu_local", "text": "中央線各駅停車", "basis": "운행 계통 첫 독립 점검(2026-12-23): 줄인 꼴·장음 기호 없는 꼴 「中央線各駅停車」로 계통이 찾힘"},
 {"id": "v110-svc-s-nagasaki1", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_nagasaki_1", "text": "長崎1号系統", "basis": "운행 계통 첫 독립 점검(2026-12-23): 줄인 꼴·장음 기호 없는 꼴 「長崎1号系統」로 계통이 찾힘"},
 {"id": "v110-svc-s-hiroden-namu", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_hiroden_1", "text": "히로시마 전철 제1계통", "basis": "운행 계통 첫 독립 점검(2026-12-23): 줄인 꼴·장음 기호 없는 꼴 「히로시마 전철 제1계통」로 계통이 찾힘"},
-{"id": "v110-svc-s-sanin", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_sanin_masuda_shimonoseki", "text": "山陰線（益田", "basis": "운행 계통 첫 독립 점검(2026-12-23): 줄인 꼴·장음 기호 없는 꼴 「山陰線（益田」로 계통이 찾힘"}
+{"id": "v110-svc-s-sanin", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_sanin_masuda_shimonoseki", "text": "山陰線（益田", "basis": "운행 계통 첫 독립 점검(2026-12-23): 줄인 꼴·장음 기호 없는 꼴 「山陰線（益田」로 계통이 찾힘"},
+{"id": "v110-svc-n-aterazawa", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_aterazawa_yamagata_aterazawa", "text": "左沢線（山形", "basis": "운행 계통 첫 독립 점검(2026-12-23): 「左沢線（山形…」 계통이 찾힘(docs/rules/service-name.md)"},
+{"id": "v110-svc-n-hokuhoku", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_hokuhoku_echigo_yuzawa_naoetsu", "text": "ほくほく線（越後湯沢", "basis": "운행 계통 첫 독립 점검(2026-12-23): 「ほくほく線（越後湯沢…」 계통이 찾힘(docs/rules/service-name.md)"},
+{"id": "v110-svc-n-musashino", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_musashino_fuchuhommachi_tokyo", "text": "武蔵野線（府中本町–東京", "basis": "운행 계통 첫 독립 점검(2026-12-23): 「武蔵野線（府中本町–東京…」 계통이 찾힘(docs/rules/service-name.md)"},
+{"id": "v110-svc-n-kada", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_kada_wakayamashi_kada", "text": "加太線（和歌山市", "basis": "운행 계통 첫 독립 점검(2026-12-23): 「加太線（和歌山市…」 계통이 찾힘(docs/rules/service-name.md)"},
+{"id": "v110-svc-n-yodo", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_yodo_kubokawa_uwajima", "text": "予土線（若井", "basis": "운행 계통 첫 독립 점검(2026-12-23): 「予土線（若井…」 계통이 찾힘(docs/rules/service-name.md)"},
+{"id": "v110-svc-n-kosei", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_kosei_kyoto", "text": "湖西線（京都–敦賀", "basis": "운행 계통 첫 독립 점검(2026-12-23): 「湖西線（京都–敦賀…」 계통이 찾힘(docs/rules/service-name.md)"},
+{"id": "v110-svc-n-22a", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_kyoto_city_tram_22a", "text": "京都市電22号系統（甲", "basis": "운행 계통 첫 독립 점검(2026-12-23): 「京都市電22号系統（甲…」 계통이 찾힘(docs/rules/service-name.md)"},
+{"id": "v110-svc-n-22b", "round": 15, "cause": "v110-services", "kind": "search", "service": "s_kyoto_city_tram_22b", "text": "京都市電22号系統（乙", "basis": "운행 계통 첫 독립 점검(2026-12-23): 「京都市電22号系統（乙…」 계통이 찾힘(docs/rules/service-name.md)"}
 ]
 }

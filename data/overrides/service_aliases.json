@@ -14,7 +14,8 @@
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=陸羽東線&oldid=111464846",
    "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691"
-  ]
+  ],
+  "through": "2나 아님: JR東日本 노선별 역 목록의 陸羽東線에 정식 노선 밖의 역이 없음(2026-12-23 봄)"
  },
  "奥の細道最上川ライン": {
   "line": "陸羽西線",
@@ -32,7 +33,8 @@
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=釜石線&oldid=111465812",
    "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691"
-  ]
+  ],
+  "through": "2나 아님: JR東日本 노선별 역 목록의 釜石線에 정식 노선 밖의 역이 없음(2026-12-23 봄)"
  },
  "ドラゴンレール大船渡線": {
   "line": "大船渡線",
@@ -41,7 +43,8 @@
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=大船渡線&oldid=111465764",
    "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691"
-  ]
+  ],
+  "through": "2나 아님: JR東日本 노선별 역 목록의 大船渡線에 정식 노선 밖의 철도 역이(BRT 구간의 盛만 있음) 없음(2026-12-23 봄)"
  },
  "十和田八幡平四季彩ライン": {
   "line": "花輪線",
@@ -59,7 +62,8 @@
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=大湊線&oldid=111466007",
    "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691"
-  ]
+  ],
+  "through": "2나 아님: JR東日本 노선별 역 목록의 大湊線에 정식 노선 밖의 역이 없음(2026-12-23 봄)"
  },
  "ゆうゆうあぶくまライン": {
   "line": "磐越東線",
@@ -68,7 +72,8 @@
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=磐越東線&oldid=111569532",
    "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691"
-  ]
+  ],
+  "through": "2나 아님: JR東日本 노선별 역 목록의 磐越東線에 정식 노선 밖의 역이 없음(2026-12-23 봄)"
  },
  "八ヶ岳高原線": {
   "line": "小海線",
@@ -77,7 +82,8 @@
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=小海線&oldid=111617669",
    "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691"
-  ]
+  ],
+  "through": "2나 아님: JR東日本 노선별 역 목록의 小海線에 정식 노선 밖의 역이 없음(2026-12-23 봄)"
  },
  "利府線": {
   "line": "東北本線",
@@ -87,7 +93,8 @@
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691",
    "https://ja.wikipedia.org/w/index.php?title=仙石東北ライン&oldid=110809385"
-  ]
+  ],
+  "through": "2나 아님: JR東日本 노선별 역 목록의 東北本線(2) 岩切–利府에 정식 노선 밖의 역이 없음(2026-12-23 봄)"
  },
  "南武支線": {
   "line": "南武線",
@@ -97,7 +104,8 @@
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=南武線&oldid=111552537",
    "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691"
-  ]
+  ],
+  "through": "2나 아님: JR東日本 노선별 역 목록의 南武線(2) 尻手–浜川崎에 정식 노선 밖의 역이 없음(2026-12-23 봄)"
  },
  "浜川崎支線": {
   "line": "南武線",
@@ -107,7 +115,8 @@
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=南武線&oldid=111552537",
    "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691"
-  ]
+  ],
+  "through": "2나 아님: JR東日本 노선별 역 목록의 南武線(2) 尻手–浜川崎에 정식 노선 밖의 역이 없음(2026-12-23 봄)"
  },
  "京浜東北・根岸線": {
   "service": "s_keihin_tohoku",
@@ -191,7 +200,8 @@
   "why": "桜島線 西九条–桜島 전체의 애칭(2001-03-01 유니버설시티역 개업 때 제정). 「旅客案内において正式路線名の「桜島線」と案内されることはほとんどない」. 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=桜島線&oldid=111682718"
-  ]
+  ],
+  "through": "2나 아님: JR西日本 운행 정보의 노선 구간이 「JRゆめ咲線 西九条〜桜島」로 정식 桜島線과 같음(2026-12-23 봄)"
  },
  "万葉まほろば線": {
   "line": "桜井線",
@@ -201,7 +211,8 @@
   "why": "桜井線 奈良–高田 전체의 애칭(2010-03-13). 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=桜井線&oldid=110989680"
-  ]
+  ],
+  "through": "2나 아님: JR西日本 운행 정보의 노선 구간이 「万葉まほろば線 奈良〜高田」로 정식 桜井線과 같음(2026-12-23 봄)"
  },
  "学研都市線": {
   "line": "片町線",
@@ -212,7 +223,8 @@
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=片町線&oldid=111446646",
    "https://ja.wikipedia.org/w/index.php?title=アーバンネットワーク&oldid=110083266"
-  ]
+  ],
+  "through": "2나 아님: JR西日本 운행 정보의 노선 구간이 「学研都市線 木津〜京橋」로 정식 片町線과 같음(2026-12-23 봄). 이어 다니는 JR東西線은 따로 실음"
  },
  "宇野みなと線": {
   "line": "宇野線",
@@ -222,7 +234,8 @@
   "why": "「宇野みなと線という愛称が2016年3月26日から使用」(岡山–宇野 전체). 岡山–茶屋町은 瀬戸大橋線과 겹침. 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=宇野線&oldid=111378845"
-  ]
+  ],
+  "through": "2나 아님: JR西日本 운행 정보의 노선 구간이 「宇野みなと線 茶屋町～宇野」로 정식 宇野線 안(2026-12-23 봄)"
  },
  "桃太郎線": {
   "line": "吉備線",
@@ -232,7 +245,8 @@
   "why": "吉備線 岡山–総社 전체의 애칭(2016-03-26). 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=吉備線&oldid=110986845"
-  ]
+  ],
+  "through": "2나 아님: 정기 열차가 정식 吉備線 岡山–総社만 다님"
  },
  "ゆふ高原線": {
   "line": "久大本線",
@@ -241,7 +255,8 @@
   "why": "久大本線 전체의 애칭(1989-03-15 발표). 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=久大本線&oldid=109478242"
-  ]
+  ],
+  "through": "2나 아님: JR九州 노선별 역 시각표 목록(https://www.jrkyushu-timetable.jp/jr-k_time/r_kyudai.html)의 久大本線에 정식 노선 밖의 역이 없음(2026-12-23 봄)"
  },
  "阿蘇高原線": {
   "line": "豊肥本線",
@@ -250,7 +265,8 @@
   "why": "豊肥本線 전체의 애칭(1989-03-15 발표). 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=豊肥本線&oldid=111300140"
-  ]
+  ],
+  "through": "2나 아님: JR九州 노선별 역 시각표 목록(https://www.jrkyushu-timetable.jp/jr-k_time/r_houhi.html)의 豊肥本線에 정식 노선 밖의 역이 없음(2026-12-23 봄)"
  },
  "あまくさみすみ線": {
   "line": "三角線",
@@ -270,7 +286,8 @@
   "why": "牟岐線 전체의 애칭(2002-07-01 사용 시작). 2020년까지는 阿佐海岸鉄道 阿佐東線에도 쓰였음. 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=牟岐線&oldid=111002477"
-  ]
+  ],
+  "through": "2나 아님: JR四国 시각표의 노선 목록에서 牟岐線은 정식 노선의 역만 실음(2026-12-23 봄)"
  },
  "よしの川ブルーライン": {
   "line": "徳島線",
@@ -318,7 +335,8 @@
   "why": "京成成田空港線 京成高砂–成田空港 전체의 통칭(2010-07-17 개업). DB 계통 이름 「成田空港線 (成田スカイアクセス)」에도 들어 있음. 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=京成成田空港線&oldid=111165141"
-  ]
+  ],
+  "through": "2나 아님: 京成 노선 목록이 이어 다니는 구간을 本線·押上線으로 따로 실음(2026-12-23 봄)"
  },
  "東武東上線": {
   "line": "東武東上本線",
@@ -327,7 +345,8 @@
   "why": "東上本線 池袋–寄居 전체의 통칭(infobox 「通称=東武東上線、東上線」). 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=東武東上本線&oldid=111367697"
-  ]
+  ],
+  "through": "2나 아님: 東武 노선 목록의 東上線이 池袋–寄居로 정식 노선과 같음(2026-12-23 봄)"
  },
  "東上線": {
   "line": "東武東上本線",
@@ -336,7 +355,8 @@
   "why": "위와 같음. 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=東武東上本線&oldid=111367697"
-  ]
+  ],
+  "through": "2나 아님: 東武 노선 목록의 東上線이 池袋–寄居로 정식 노선과 같음(2026-12-23 봄)"
  },
  "東京さくらトラム": {
   "line": "都電荒川線",
@@ -408,7 +428,8 @@
   "why": "近江鉄道 八日市線 八日市–近江八幡 전체의 애칭(2013-03-16 本線 애칭과 함께로 보이나 八日市線 문서엔 날짜 없음). 공식 노선 전체와 범위가 같은 애칭이라 계통이 아니라 검색 별칭.",
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=近江鉄道八日市線&oldid=108616013"
-  ]
+  ],
+  "through": "2나 아님: 近江鉄道 역 목록이 八日市線과 本線을 따로 실음(2026-12-23 봄)"
  },
  "南海線": {
   "line_id": "l_nankai_main_line",
@@ -420,7 +441,8 @@
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=南海本線&oldid=111799311",
    "https://www.nankai.co.jp/traffic/railmap.html (2026-12-22 열람, 노선 목록 「南海線」「高野線」「高野線(汐見橋〜岸里玉出)」「高野山ケーブルカー」)"
-  ]
+  ],
+  "through": "2나 아님: 南海 노선별 역 목록의 南海線이 정식 南海本線과 같고 이어 다니는 空港線 등은 따로 실음(2026-12-23 봄)"
  },
  "高野山ケーブル": {
   "line_id": "l_koyasan_cable",
@@ -488,7 +510,8 @@
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=北大阪急行電鉄南北線&oldid=111622054"
   ],
-  "since": "1970-02-24"
+  "since": "1970-02-24",
+  "through": "2나 아님: 이어 다니는 御堂筋線은 Osaka Metro의 이름으로 적음(2026-12-23 봄)"
  },
  "彩都線": {
   "line_id": "l_saito_line",
@@ -500,7 +523,8 @@
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=大阪モノレール彩都線&oldid=110412974"
   ],
-  "since": "1998-10-01"
+  "since": "1998-10-01",
+  "through": "2나 아님: 大阪モノレール 역 목록의 彩都線에 정식 노선 밖의 역이 없음(2026-12-23 봄)"
  },
  "ニュートラム": {
   "line_id": "l_nanko_port_town_line",
@@ -548,7 +572,8 @@
   "src": [
    "https://ja.wikipedia.org/w/index.php?title=天竜浜名湖鉄道天竜浜名湖線&oldid=112090634"
   ],
-  "since": "1987-03-15"
+  "since": "1987-03-15",
+  "through": "2나 아님: 天竜浜名湖鉄道 역 목록이 掛川–新所原로 정식 노선과 같음(2026-12-23 봄)"
  },
  "南アルプスあぷとライン": {
   "line_id": "l_ikawa_line",
@@ -585,7 +610,8 @@
    "https://ja.wikipedia.org/w/index.php?title=小田急箱根鉄道線&oldid=112011499",
    "https://www.hakonenavi.jp/transportation/routemap/",
    "https://www.odakyu-hakone.jp/ (2026-12-22 열람) 메뉴 「箱根登山電車 箱根登山ケーブルカー 箱根ロープウェイ 箱根海賊船」; https://www.odakyu.jp/program/info/data.info/8052_1284200_.pdf 小田急電鉄 등 2013-12-24 第13-G26号 「箱根登山線（電車・ケーブルカー）」「箱根登山電車、箱根登山ケーブルカー、箱根ロープウェイ、箱根海賊船ナンバリング一覧」"
-  ]
+  ],
+  "through": "2나 아님: 이어 다니는 小田急線은 따로 실음(2026-12-23 봄)"
  },
  "箱根登山ケーブルカー": {
   "line_id": "l_hakone_tozan_cable_car",
@@ -661,7 +687,8 @@
    "https://ja.wikipedia.org/w/index.php?title=土佐くろしお鉄道ごめん・なはり線&oldid=111944106",
    "https://www.tosakuro.com/"
   ],
-  "since": "2002-07-01"
+  "since": "2002-07-01",
+  "through": "2나 아님: 土佐くろしお鉄道 시각표가 後免 너머를 「JR線」 칸으로 따로 적음(2026-12-23 봄)"
  },
  "スカイレールみどり坂線": {
   "line_id": "l_seno_line",
@@ -699,7 +726,8 @@
   "src": [
    "https://www.s-rail.co.jp/",
    "https://ja.wikipedia.org/w/index.php?title=埼玉高速鉄道線&oldid=110706009"
-  ]
+  ],
+  "through": "2나 아님: 埼玉高速鉄道 역 목록이 赤羽岩淵–浦和美園로 정식 노선과 같음(2026-12-23 봄)"
  },
  "スマイルレール秋田内陸線": {
   "line": "秋田内陸縦貫鉄道秋田内陸線",
@@ -1205,7 +1233,8 @@
    "https://ja.wikipedia.org/w/index.php?title=青梅線&oldid=111440078",
    "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691",
    "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「ＪＲ青梅線 奥多摩行」"
-  ]
+  ],
+  "through": "2나 아님: JR東日本 노선별 역 목록의 青梅線에 정식 노선 밖의 역이 없음(2026-12-23 봄). 立川 너머 中央線 직통은 「中央線」으로 적음"
  },
  "山形線": {
   "id": "sa_yamagata_line",
@@ -1274,7 +1303,8 @@
    "https://ja.wikipedia.org/w/index.php?title=八戸線&oldid=111465986",
    "https://ja.wikipedia.org/w/index.php?title=東日本旅客鉄道&oldid=111600691",
    "https://transit.yahoo.co.jp/search/result?from=八戸&to=鮫 (2026-12-22 열람) 「ＪＲ八戸線」"
-  ]
+  ],
+  "through": "2나 아님: JR東日本 노선별 역 목록의 八戸線에 정식 노선 밖의 역이 없음(2026-12-23 봄)"
  },
  "男鹿なまはげライン": {
   "id": "sa_oga_namahage",
@@ -1371,7 +1401,8 @@
    "https://ja.wikipedia.org/w/index.php?title=えびの高原線&oldid=99540856",
    "『JR気動車客車情報 89年版』(ジェー・アール・アール, 1989-08-01)",
    "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「ＪＲ吉都線 都城行」"
-  ]
+  ],
+  "through": "2나 아님: JR九州 노선별 역 시각표 목록(https://www.jrkyushu-timetable.jp/jr-k_time/r_hisatu.html, r_kitto.html)의 肥薩線과 吉都線에 정식 노선 밖의 역이 없음(2026-12-23 봄)"
  },
  "愛ある伊予灘線": {
   "id": "sa_ai_iyonada",
@@ -1396,7 +1427,8 @@
    "https://www.jr-shikoku.co.jp/global/en/trainbus/st_number.html",
    "https://www.tetsudo.com/news/928/",
    "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「ＪＲ予讃線 伊予大洲行」"
-  ]
+  ],
+  "through": "2나 아님: JR四国 시각표의 노선 목록에서 予讃線은 정식 노선의 역만 싣고 이어 다니는 内子線을 따로 실음(2026-12-23 봄)"
  },
  "花咲線": {
   "id": "sa_hanasaki",
@@ -1445,7 +1477,8 @@
    "https://ja.wikipedia.org/w/index.php?title=近江鉄道本線&oldid=111078982",
    "https://web.archive.org/web/20220622081233/https://www.ohmitetudo.co.jp/railway/notice/nickname/",
    "https://transit.yahoo.co.jp/ (2026-12-22 열람) 「近江鉄道本線 多賀大社前行」"
-  ]
+  ],
+  "through": "2나 아님: 近江鉄道 역 목록이 本線과 多賀線을 따로 실음(2026-12-23 봄)"
  },
  "湖東近江路線": {
   "id": "sa_ohmi_koto_omiji",
@@ -1543,7 +1576,8 @@
    "https://ja.wikipedia.org/w/index.php?title=土佐くろしお鉄道中村線&oldid=110024806",
    "https://ja.wikipedia.org/w/index.php?title=土佐くろしお鉄道宿毛線&oldid=106071342",
    "https://www.tosakuro.com/_files/ugd/06d37b_5b7d816c4ef545e3a3a3fcbfcfce7063.pdf"
-  ]
+  ],
+  "through": "두 노선의 이름으로는 2나 아님: 회사가 中村・宿毛線 1항목으로 실어 2가로 넣음(s_shimanto_kuroshio)"
  },
  "中央東線": {
   "id": "sa_chuo_east",
@@ -1623,7 +1657,8 @@
    "https://web.archive.org/web/20020102113642/http://www.naga-den.com:80/jikoku/jikoku.html",
    "https://ja.wikipedia.org/w/index.php?title=長崎電気軌道2号系統&oldid=111916484",
    "https://www.naga-den.com/"
-  ]
+  ],
+  "through": "2나의 물음이 아님: 번호로 부르는 계통이라 2가로 봄(까닭은 why)"
  },
  "予讃線（松山–宇和島）": {
   "id": "sa_yosan_matsuyama_uwajima",
@@ -1652,7 +1687,8 @@
    "https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf",
    "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692",
    "https://www.jr-shikoku.co.jp/ 路線図 2025.5.1"
-  ]
+  ],
+  "through": "2나 아님: JR四国 시각표의 노선 목록이 予讃線과 内子線을 따로 실음(2026-12-23 봄)"
  },
  "羽衣線": {
   "id": "sa_hagoromo",
@@ -1756,7 +1792,8 @@
    "https://www.keifuku.co.jp/",
    "https://ja.wikipedia.org/w/index.php?title=京福電気鉄道嵐山本線&oldid=107213873",
    "https://ja.wikipedia.org/w/index.php?title=京福電気鉄道北野線&oldid=107746920"
-  ]
+  ],
+  "through": "2나 아님: 회사 노선도가 嵐山本線과 北野線을 따로 싣고 정기 열차는 帷子ノ辻에서 갈라짐(2026-12-23 봄)"
  },
  "叡電": {
   "line_ids": [
@@ -1771,7 +1808,8 @@
   "src": [
    "https://eizandensha.co.jp/",
    "https://ja.wikipedia.org/w/index.php?title=叡山電鉄&oldid=111488715"
-  ]
+  ],
+  "through": "2나 아님: 회사 노선 안내가 鞍馬線을 宝ケ池–鞍馬로 적고 出町柳–宝ケ池는 叡山本線(2026-12-23 봄)"
  },
  "叡山電車": {
   "line_ids": [
@@ -1786,7 +1824,8 @@
   "src": [
    "https://eizandensha.co.jp/",
    "https://ja.wikipedia.org/w/index.php?title=叡山電鉄&oldid=111488715"
-  ]
+  ],
+  "through": "2나 아님: 회사 노선 안내가 鞍馬線을 宝ケ池–鞍馬로 적고 出町柳–宝ケ池는 叡山本線(2026-12-23 봄)"
  },
  "千葉モノレール": {
   "line_ids": [
@@ -1801,7 +1840,8 @@
   "src": [
    "https://chiba-monorail.co.jp/",
    "https://ja.wikipedia.org/w/index.php?title=千葉都市モノレール&oldid=112127984"
-  ]
+  ],
+  "through": "2나 아님: 회사가 1号線과 2号線의 역을 정식 노선대로 실음(2026-12-23 봄)"
  },
  "宇都宮ライトレール": {
   "line_id": "l_utsunomiya_haga_light_rail_line",
@@ -1826,7 +1866,8 @@
   "why": "회사 열차별 시각표의 항목 「有馬・三田線上り」. 有馬口에서 갈라지는 두 노선을 묶은 항목이라 계통이 아님(docs/rules/service-name.md).",
   "src": [
    "https://www.shintetsu.co.jp/railway/schedule/"
-  ]
+  ],
+  "through": "2나 아님: 有馬線이나 三田線만의 이름으로 전체를 적은 목록이 없음(묶음 항목뿐)(2026-12-23 봄)"
  },
  "高浜・横河原線": {
   "line_ids": [
@@ -1840,7 +1881,8 @@
   "why": "회사 노선도의 노선 목록 항목 「高浜・横河原線」. 회사가 두 노선을 따로도 실어 계통이 아님(docs/rules/service-name.md).",
   "src": [
    "https://web.archive.org/web/20250723234706/https://www.iyotetsu.co.jp/rosen/map/"
-  ]
+  ],
+  "through": "2나 아님: 高浜線과 横河原線의 역 목록이 정식 노선과 같음(2026-12-23 봄)"
  },
  "内部・八王子線": {
   "line_ids": [
@@ -1854,7 +1896,8 @@
   "why": "회사 운임표의 이름 「内部・八王子線」. 日永에서 갈라지는 두 노선을 묶은 말이라 계통이 아님(docs/rules/service-name.md).",
   "src": [
    "https://yar.co.jp/route/"
-  ]
+  ],
+  "through": "2나 아님: 八王子線의 이름으로 四日市까지 적은 목록이 없음(「あすなろう四日市→西日野・内部」로만 적음)(2026-12-23 봄)"
  },
  "常磐・成田線": {
   "line_ids": [

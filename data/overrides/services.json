@@ -7984,9 +7984,9 @@
  },
  {
   "id": "s_kosei_kyoto",
-  "ja": "湖西線（京都–近江塩津）",
-  "ko": "코세이선 (교토–오미시오츠)",
-  "en": "Kosei Line (Kyōto–Ōmi-Shiotsu)",
+  "ja": "湖西線（京都–敦賀）",
+  "ko": "코세이선 (교토–츠루가)",
+  "en": "Kosei Line (Kyōto–Tsuruga)",
   "kana": "こせいせん",
   "kana_source": "jawiki「湖西線」revid 111985107: 湖西線（こせいせん）. 표시 이름의 괄호는 구간 구별이라 읽지 않음(京都丹後鉄道（WILLER TRAINS）와 같은 꼴)",
   "editions": [
@@ -8037,7 +8037,7 @@
    },
    {
     "from": "1988-12-04",
-    "to": "ongoing",
+    "to": "[2006-10-21..2025-09-15]",
     "parts": [
      [
       "東海道本線",
@@ -8080,6 +8080,62 @@
     "src": [
      "https://ja.wikipedia.org/w/index.php?title=アーバンネットワーク&oldid=110083266"
     ]
+   },
+   {
+    "from": "[2006-10-21..2025-09-15]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "東海道本線",
+      "京都",
+      "山科",
+      "r_tokaido_main_line"
+     ],
+     [
+      "湖西線",
+      "山科",
+      "近江塩津",
+      "r_kosei_line"
+     ],
+     [
+      "北陸本線",
+      "近江塩津",
+      "敦賀",
+      "r_hokuriku_main_line"
+     ]
+    ],
+    "stops": [
+     "京都",
+     "山科",
+     "大津京",
+     "唐崎",
+     "比叡山坂本",
+     "おごと温泉",
+     "堅田",
+     "小野",
+     "和邇",
+     "蓬莱",
+     "志賀",
+     "比良",
+     "近江舞子",
+     "北小松",
+     "近江高島",
+     "安曇川",
+     "新旭",
+     "近江今津",
+     "近江中庄",
+     "マキノ",
+     "永原",
+     "近江塩津",
+     "新疋田",
+     "敦賀"
+    ],
+    "why": "JR西日本 역 시각표 敦賀駅 목록에 「湖西線 近江塩津・近江今津・京都方面」이 있음. 열차가 京都–敦賀를 이어 다님. 법적 구간은 山科–近江塩津. 시작 [2006-10-21..2025-09-15]: 앞 끝은 敦賀까지 직류로 바뀌어 湖西線의 新快速·快速이 敦賀까지 늘어난 날(위키 연표), 뒤 끝은 敦賀駅 목록이 보관된 날. 정확한 날은 모름. 각역 정차.",
+    "src": [
+     "https://timetable.jr-odekake.net/cgi-bin/mydia_sp.cgi?MD=3&FN=0&EID=0541413",
+     "https://web.archive.org/web/20250915152753/https://timetable.jr-odekake.net/cgi-bin/mydia_sp.cgi?MD=3&FN=0&EID=0541413",
+     "https://ja.wikipedia.org/w/index.php?title=湖西線&oldid=111985107"
+    ]
    }
   ],
   "code": "B",
@@ -8100,10 +8156,21 @@
    "list": "역 시각표의 노선 제목",
    "printed": "湖西線",
    "src": [
-    "https://timetable.jr-odekake.net/cgi-bin/mydia_sp.cgi?MD=3&FN=0&EID=0610116"
+    "https://timetable.jr-odekake.net/cgi-bin/mydia_sp.cgi?MD=3&FN=0&EID=0610116",
+    "https://timetable.jr-odekake.net/cgi-bin/mydia_sp.cgi?MD=3&FN=0&EID=0541413"
    ],
    "read": "2026-12-22"
-  }
+  },
+  "name_history": [
+   {
+    "ja": "湖西線（京都–近江塩津）",
+    "ko": "코세이선 (교토–오미시오츠)",
+    "en": "Kosei Line (Kyōto–Ōmi-Shiotsu)",
+    "from": "1974-07-20",
+    "to": "[2006-10-21..2025-09-15]",
+    "kana": "こせいせん"
+   }
+  ]
  },
  {
   "id": "s_nara_line_nara",
@@ -24289,9 +24356,9 @@
  },
  {
   "id": "s_yodo_kubokawa_uwajima",
-  "ja": "予土線（窪川–宇和島）",
-  "ko": "요도선 (쿠보카와–우와지마)",
-  "en": "Yodo Line (Kubokawa–Uwajima)",
+  "ja": "予土線（若井–宇和島）",
+  "ko": "요도선 (와카이–우와지마)",
+  "en": "Yodo Line (Wakai–Uwajima)",
   "kana": "よどせん",
   "kana_source": "팩 names.sqlite 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
   "editions": [
@@ -24299,12 +24366,6 @@
     "from": "[1974-03-01..2006-03-01]",
     "to": "ongoing",
     "parts": [
-     [
-      "中村線",
-      "窪川",
-      "若井",
-      "r_nakamura_line_tosa_kuroshio"
-     ],
      [
       "予土線",
       "若井",
@@ -24318,8 +24379,10 @@
       "r_yosan_line"
      ]
     ],
-    "why": "공식 역 번호 G가 宇和島 G47까지. 전 열차 窪川·宇和島 직통(위키). 법적 구간은 若井–北宇和島. 역 번호 구간: JR四国 역번호 2006-03-01 本四備讃線 빼고 전선 도입(JR 최초, jawiki 駅ナンバリング). G = 予土線 若井(G27)–北宇和島(G46)와 열차가 들어가는 予讃線 北宇和島–宇和島(G47)(위키 「北宇和島駅 - 宇和島駅間は正式には予讃線であるが、列車は宇和島駅まで乗り入れる」). 노선 전체 애칭 しまんとグリーンライン은 service_aliases.json에 있음. 여러 노선에 걸쳐 계통 행. 앞 끝은 江川崎–若井 개업으로 전 구간이 이어지고 予土線이 된 1974-03-01, 뒤 끝은 이 구간으로 역 번호를 붙인 날. 정확한 날은 모름.",
+    "why": "회사 시각표의 노선 목록(路線から探す)이 予土線에 若井 쪽부터 宇和島까지 싣고, 역 번호 G도 若井 G27–宇和島 G47. 窪川駅 시각표의 노선 그림은 窪川–若井을 「中村・宿毛線」으로, 予土線은 若井부터 그림. 열차는 窪川까지 가지만 회사가 그 구간을 이웃 노선 이름으로 적어 계통에 넣지 않음. 법적 끝은 北宇和島이고 전 열차가 宇和島까지 다님. 앞 끝은 江川崎–若井 개업으로 전 구간이 이어지고 予土線이 된 1974-03-01, 뒤 끝은 이 구간으로 역 번호를 붙인 날. 정확한 날은 모름.",
     "src": [
+     "https://www.jr-shikoku.co.jp/01_trainbus/jikoku/index.html",
+     "https://www.jr-shikoku.co.jp/01_trainbus/jikoku/pdf/kubokawa.pdf",
      "https://www.jr-shikoku.co.jp/01_trainbus/st_number/index.shtm",
      "https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf",
      "https://ja.wikipedia.org/w/index.php?title=予土線&oldid=112134218",
@@ -24331,8 +24394,7 @@
   "_level": "high",
   "_unverified": [
    "2006 도입 때 색이 지금(공식 CSS·2025 노선도)과 같은지 확인 못 함",
-   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)",
-   "공식 번호 G의 기점은 若井 G27. 窪川은 위키 근거만"
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
   ],
   "note": "수집 행 id s_jrs_yodo",
   "marks": [
@@ -39242,6 +39304,1192 @@
    "read": "2026-12-23",
    "through": "안 달림: 釧路를 넘는 직통은 「かつて」만 jawiki 根室本線 oldid 111795994",
    "other": "根室線 [滝川～富良野間]"
+  }
+ },
+ {
+  "id": "s_aterazawa_yamagata_aterazawa",
+  "ja": "左沢線（山形–左沢）",
+  "ko": "아테라자와선 (야마가타–아테라자와)",
+  "en": "Aterazawa Line (Yamagata–Aterazawa)",
+  "kana": "あてらざわせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[..2002-09-06]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "奥羽本線",
+      "山形",
+      "北山形",
+      "r_ou_main_line"
+     ],
+     [
+      "左沢線",
+      "北山形",
+      "左沢",
+      "r_aterazawa_line"
+     ]
+    ],
+    "why": "JR東日本 역 시각표 山形駅 목록에 「左沢線」이 있고 회사 노선 목록이 이 노선에 山形을 넣음. 모든 열차가 山形까지 다님. 법적 기점은 北山形. 2002-09-06 보관된 공식 역 안내 목록이 이 노선에 山形 역을 넣음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "src": [
+     "https://timetables.jreast.co.jp/timetable/list1600.html",
+     "https://web.archive.org/web/20260721134202/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=3=1=%E5%B7%A6%E6%B2%A2%E7%B7%9A&SearchCategoryCd=7",
+     "https://web.archive.org/web/20020906075233/http://www2.jreast.co.jp:80/estation/b_free.asp?CURRENT=-1&EnsenCD=3&EnsenKu=1&PRVREC=0&PPRVREC=0",
+     "https://ja.wikipedia.org/w/index.php?title=左沢線&oldid=111532459"
+    ]
+   }
+  ],
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "역 검색 노선 목록",
+   "printed": "左沢線",
+   "src": [
+    "https://timetables.jreast.co.jp/timetable/list1600.html",
+    "https://web.archive.org/web/20260721134202/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=3=1=%E5%B7%A6%E6%B2%A2%E7%B7%9A&SearchCategoryCd=7"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_oga_akita_oga",
+  "ja": "男鹿線（秋田–男鹿）",
+  "ko": "오가선 (아키타–오가)",
+  "en": "Oga Line (Akita–Oga)",
+  "kana": "おがせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[..2004-05-11]",
+    "to": "2018-07-01",
+    "parts": [
+     [
+      "奥羽本線",
+      "秋田",
+      "追分",
+      "r_ou_main_line"
+     ],
+     [
+      "男鹿線",
+      "追分",
+      "男鹿（旧）",
+      "r_oga_line"
+     ]
+    ],
+    "why": "JR東日本 역 시각표 秋田駅 목록에 「男鹿線」이 있고 회사 노선 목록이 이 노선에 秋田을 넣음. 모든 열차가 秋田까지 다님. 법적 기점은 追分. 2004-05-11 보관된 공식 시각표 秋田駅 목록에 「男鹿線」. 끝 2018-07-01: 男鹿역이 옮겨진 날. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "src": [
+     "https://timetables.jreast.co.jp/timetable/list0039.html",
+     "https://web.archive.org/web/20260716204457/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=17=1=%E7%94%B7%E9%B9%BF%E7%B7%9A&SearchCategoryCd=7",
+     "https://web.archive.org/web/20040511192338/http://www.jreast-timetable.jp/timetable/list0039.html",
+     "https://ja.wikipedia.org/w/index.php?title=男鹿線&oldid=111472987"
+    ]
+   },
+   {
+    "from": "2018-07-01",
+    "to": "ongoing",
+    "parts": [
+     [
+      "奥羽本線",
+      "秋田",
+      "追分",
+      "r_ou_main_line"
+     ],
+     [
+      "男鹿線",
+      "追分",
+      "男鹿",
+      "r_oga_line"
+     ]
+    ],
+    "why": "JR東日本 역 시각표 秋田駅 목록에 「男鹿線」이 있고 회사 노선 목록이 이 노선에 秋田을 넣음. 모든 열차가 秋田까지 다님. 법적 기점은 追分. 시작 2018-07-01: 男鹿역이 옮겨진 날(男鹿線 문서 연표).",
+    "src": [
+     "https://timetables.jreast.co.jp/timetable/list0039.html",
+     "https://web.archive.org/web/20260716204457/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=17=1=%E7%94%B7%E9%B9%BF%E7%B7%9A&SearchCategoryCd=7",
+     "https://web.archive.org/web/20040511192338/http://www.jreast-timetable.jp/timetable/list0039.html",
+     "https://ja.wikipedia.org/w/index.php?title=男鹿線&oldid=111472987"
+    ]
+   }
+  ],
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "역 검색 노선 목록",
+   "printed": "男鹿線",
+   "src": [
+    "https://timetables.jreast.co.jp/timetable/list0039.html",
+    "https://web.archive.org/web/20260716204457/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=17=1=%E7%94%B7%E9%B9%BF%E7%B7%9A&SearchCategoryCd=7"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_mito_mito_oyama",
+  "ja": "水戸線（小山–水戸）",
+  "ko": "미토선 (오야마–미토)",
+  "en": "Mito Line (Oyama–Mito)",
+  "kana": "みとせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[..2004-06-19]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "水戸線",
+      "小山",
+      "友部",
+      "r_mito_line"
+     ],
+     [
+      "常磐線",
+      "友部",
+      "水戸",
+      "r_joban_line"
+     ]
+    ],
+    "why": "JR東日本 역 시각표 水戸駅 목록에 「水戸線」이 있고 회사 노선 목록이 이 노선에 赤塚·水戸를 넣음. 열차 일부가 水戸까지 이어 다님. 법적 끝은 友部. 2004-06-19 보관된 공식 시각표 水戸駅 목록에 「水戸線」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "src": [
+     "https://timetables.jreast.co.jp/timetable/list1471.html",
+     "https://web.archive.org/web/20260818230648/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=62=1=%E6%B0%B4%E6%88%B8%E7%B7%9A&SearchCategoryCd=4",
+     "https://web.archive.org/web/20040619000351/http://www.jreast-timetable.jp/timetable/list1471.html",
+     "https://ja.wikipedia.org/w/index.php?title=水戸線&oldid=111741973"
+    ]
+   }
+  ],
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "역 검색 노선 목록",
+   "printed": "水戸線 下館・小山方面",
+   "src": [
+    "https://timetables.jreast.co.jp/timetable/list1471.html",
+    "https://web.archive.org/web/20260818230648/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=62=1=%E6%B0%B4%E6%88%B8%E7%B7%9A&SearchCategoryCd=4"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_yokohama_yokohama_hachioji",
+  "ja": "横浜線（横浜–八王子）",
+  "ko": "요코하마선 (요코하마–하치오지)",
+  "en": "Yokohama Line (Yokohama–Hachioji)",
+  "kana": "よこはません",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[..2004-05-05]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "東海道本線",
+      "横浜",
+      "東神奈川",
+      "r_tokaido_main_line"
+     ],
+     [
+      "横浜線",
+      "東神奈川",
+      "八王子",
+      "r_yokohama_line"
+     ]
+    ],
+    "why": "JR東日本 역 시각표 横浜駅 목록에 「横浜線」이 있음. 열차 일부가 根岸線 桜木町까지 가지만 桜木町駅 목록은 「京浜東北線・根岸線」뿐이라 끝은 横浜. 법적 기점은 東神奈川. 2004-05-05 보관된 공식 시각표 横浜駅 목록에 「横浜線」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "src": [
+     "https://timetables.jreast.co.jp/timetable/list1638.html",
+     "https://web.archive.org/web/20040505212749/http://www.jreast-timetable.jp/timetable/list1638.html",
+     "https://ja.wikipedia.org/w/index.php?title=横浜線&oldid=111730805"
+    ]
+   }
+  ],
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "valid_from": "2016-08-20",
+  "code": "JH",
+  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JH」 横浜線 東神奈川~八王子; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 2016-08-20, 좁게 읽음)",
+  "shape": {
+   "frame": "rounded",
+   "style": "ring",
+   "ring": 0.14,
+   "ink": "000000"
+  },
+  "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "역 시각표의 노선 제목",
+   "printed": "横浜線",
+   "src": [
+    "https://timetables.jreast.co.jp/timetable/list1638.html"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_itsukaichi_tachikawa_musashi_itsukaichi",
+  "ja": "五日市線（立川–武蔵五日市）",
+  "ko": "이츠카이치선 (타치카와–무사시이츠카이치)",
+  "en": "Itsukaichi Line (Tachikawa–Musashi-Itsukaichi)",
+  "kana": "いつかいちせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[..2002-09-06]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "青梅線",
+      "立川",
+      "拝島",
+      "r_ome_line"
+     ],
+     [
+      "五日市線",
+      "拝島",
+      "武蔵五日市",
+      "r_itsukaichi_line"
+     ]
+    ],
+    "why": "JR東日本 노선 목록이 이 노선에 立川–拝島 사이의 역을 넣음. 열차 일부가 立川까지 이어 다님. 법적 기점은 拝島. 2002-09-06 보관된 공식 역 안내 목록이 이 노선에 立川부터 넣음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "src": [
+     "https://web.archive.org/web/20260818230536/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=6=1=%E4%BA%94%E6%97%A5%E5%B8%82%E7%B7%9A&SearchCategoryCd=1",
+     "https://timetables.jreast.co.jp/timetable/list0958.html",
+     "https://web.archive.org/web/20020906075120/http://www2.jreast.co.jp:80/estation/b_free.asp?CURRENT=-1&EnsenCD=6&EnsenKu=1&PRVREC=0&PPRVREC=0",
+     "https://ja.wikipedia.org/w/index.php?title=五日市線&oldid=111995998"
+    ]
+   }
+  ],
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "valid_from": "2016-08-20",
+  "code": "JC",
+  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JC」 中央線快速・青梅線・五日市線(五日市線 JC81~86); 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 2016-08-20, 좁게 읽음)",
+  "shape": {
+   "frame": "rounded",
+   "style": "ring",
+   "ring": 0.14,
+   "ink": "000000"
+  },
+  "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "역 검색 노선 목록",
+   "printed": "五日市線",
+   "src": [
+    "https://web.archive.org/web/20260818230536/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=6=1=%E4%BA%94%E6%97%A5%E5%B8%82%E7%B7%9A&SearchCategoryCd=1"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_musashino_fuchuhommachi_tokyo",
+  "ja": "武蔵野線（府中本町–東京）",
+  "ko": "무사시노선 (후추혼마치–도쿄)",
+  "en": "Musashino Line (Fuchuhommachi–Tokyo)",
+  "kana": "むさしのせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[..2004-04-21]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "武蔵野線",
+      "府中本町",
+      "西船橋",
+      "r_musashino_line"
+     ],
+     [
+      "京葉線",
+      "西船橋",
+      "市川塩浜",
+      "r_keiyo_line_ichikawashiohama_minami_funabashi"
+     ],
+     [
+      "京葉線",
+      "市川塩浜",
+      "東京",
+      "r_keiyo_line"
+     ]
+    ],
+    "why": "JR東日本 노선 목록이 이 노선에 京葉線의 市川塩浜–東京까지 넣고, 두 갈래(東京, 海浜幕張)라 계통도 둘. 열차가 京葉線으로 이어 다님. 법적 끝은 西船橋. 2004-04-21 보관된 공식 시각표 東京駅 목록에 「京葉線・武蔵野線 海浜幕張・蘇我・府中本町方面」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "src": [
+     "https://web.archive.org/web/20260721050318/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=63=1=%E6%AD%A6%E8%94%B5%E9%87%8E%E7%B7%9A&SearchCategoryCd=4",
+     "https://timetables.jreast.co.jp/timetable/list1039.html",
+     "https://web.archive.org/web/20040421032617/http://www.jreast-timetable.jp/timetable/list1039.html",
+     "https://ja.wikipedia.org/w/index.php?title=武蔵野線&oldid=111740883"
+    ]
+   }
+  ],
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)",
+   "2013-03-16 앞의 東京 직통은 京葉線 안에서 쾌속이라 지나는 역이 있음(葛西臨海公園 등, 정차역 목록은 확인 못 해 비움)"
+  ],
+  "valid_from": "2016-08-20",
+  "code": "JM",
+  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JM」 武蔵野線 西船橋~府中本町; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 2016-08-20, 좁게 읽음)",
+  "shape": {
+   "frame": "rounded",
+   "style": "ring",
+   "ring": 0.14,
+   "ink": "000000"
+  },
+  "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "역 검색 노선 목록",
+   "printed": "武蔵野線",
+   "src": [
+    "https://web.archive.org/web/20260721050318/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=63=1=%E6%AD%A6%E8%94%B5%E9%87%8E%E7%B7%9A&SearchCategoryCd=4"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_musashino_fuchuhommachi_kaihimmakuhari",
+  "ja": "武蔵野線（府中本町–海浜幕張）",
+  "ko": "무사시노선 (후추혼마치–카이힌마쿠하리)",
+  "en": "Musashino Line (Fuchuhommachi–Kaihimmakuhari)",
+  "kana": "むさしのせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[..2004-06-27]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "武蔵野線",
+      "府中本町",
+      "西船橋",
+      "r_musashino_line"
+     ],
+     [
+      "京葉線",
+      "西船橋",
+      "南船橋",
+      "r_keiyo_line_ichikawashiohama_minami_funabashi"
+     ],
+     [
+      "京葉線",
+      "南船橋",
+      "海浜幕張",
+      "r_keiyo_line"
+     ]
+    ],
+    "why": "JR東日本 노선 목록이 이 노선에 京葉線의 南船橋·新習志野·海浜幕張까지 넣고, 南船橋駅 목록에 「武蔵野線」이 있음. 두 갈래(東京, 海浜幕張)라 계통도 둘. 법적 끝은 西船橋. 2004-06-27 보관된 공식 시각표 南船橋駅 목록에 「武蔵野線 西船橋・府中本町方面」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "src": [
+     "https://web.archive.org/web/20260721050318/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=63=1=%E6%AD%A6%E8%94%B5%E9%87%8E%E7%B7%9A&SearchCategoryCd=4",
+     "https://timetables.jreast.co.jp/timetable/list1500.html",
+     "https://web.archive.org/web/20040627015540/http://www.jreast-timetable.jp/timetable/list1500.html",
+     "https://ja.wikipedia.org/w/index.php?title=武蔵野線&oldid=111740883"
+    ]
+   }
+  ],
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)",
+   "2004년의 목록은 南船橋까지만 보임(끝 海浜幕張은 지금 목록)",
+   "많은 열차가 南船橋에서 돌아감"
+  ],
+  "valid_from": "2016-08-20",
+  "code": "JM",
+  "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JM」 武蔵野線 西船橋~府中本町; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 2016-08-20, 좁게 읽음)",
+  "shape": {
+   "frame": "rounded",
+   "style": "ring",
+   "ring": 0.14,
+   "ink": "000000"
+  },
+  "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "역 검색 노선 목록",
+   "printed": "武蔵野線",
+   "src": [
+    "https://timetables.jreast.co.jp/timetable/list1500.html",
+    "https://web.archive.org/web/20260721050318/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=63=1=%E6%AD%A6%E8%94%B5%E9%87%8E%E7%B7%9A&SearchCategoryCd=4"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_banetsu_west_koriyama_niigata",
+  "ja": "磐越西線（郡山–新潟）",
+  "ko": "반에츠사이선 (코리야마–니가타)",
+  "en": "Ban'etsu West Line (Koriyama–Niigata)",
+  "kana": "ばんえつさいせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[..2002-06-12]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "磐越西線",
+      "郡山",
+      "新津",
+      "r_banetsu_west_line"
+     ],
+     [
+      "信越本線",
+      "新津",
+      "新潟",
+      "r_shinetsu_main_line"
+     ]
+    ],
+    "why": "JR東日本 노선 목록이 이 노선에 新潟까지 넣음. 열차 일부가 新潟까지 이어 다님. 법적 끝은 新津. 2002-06-12 보관된 공식 역 안내 목록도 이 노선에 亀田·越後石山·新潟까지 넣음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "src": [
+     "https://web.archive.org/web/20260716191844/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=60=1=%E7%A3%90%E8%B6%8A%E8%A5%BF%E7%B7%9A&SearchCategoryCd=7",
+     "https://web.archive.org/web/20020612181630/http://www2.jreast.co.jp:80/estation/b_free.asp?CURRENT=-1&EnsenCD=60&EnsenKu=1&PRVREC=0&PPRVREC=0",
+     "https://timetables.jreast.co.jp/timetable/list1137.html",
+     "https://ja.wikipedia.org/w/index.php?title=磐越西線&oldid=112233554"
+    ]
+   }
+  ],
+  "_level": "medium",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)",
+   "新潟駅 시각표의 목록에는 信越本線만 있음(회사 노선 목록은 新潟까지 실음)"
+  ],
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "역 검색 노선 목록",
+   "printed": "磐越西線",
+   "src": [
+    "https://web.archive.org/web/20260716191844/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=60=1=%E7%A3%90%E8%B6%8A%E8%A5%BF%E7%B7%9A&SearchCategoryCd=7"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_chuo_tachikawa_matsumoto",
+  "ja": "中央本線（立川–松本）",
+  "ko": "츄오 본선 (타치카와–마츠모토)",
+  "en": "Chuo Main Line (Tachikawa–Matsumoto)",
+  "kana": "ちゅうおうほんせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[..2004-06-05]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "中央本線",
+      "立川",
+      "塩尻",
+      "r_chuo_main_line"
+     ],
+     [
+      "篠ノ井線",
+      "塩尻",
+      "松本",
+      "r_shinonoi_line"
+     ]
+    ],
+    "why": "JR東日本 노선 목록의 「中央本線」이 立川부터 松本까지이고, 松本駅 목록에 「中央本線 塩尻・甲府方面」이 있음(東京–高尾는 따로 中央線快速). 보통열차가 篠ノ井線 松本까지 이어 다님. 2004-06-05 보관된 공식 시각표 松本駅 목록에 「中央本線」. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "src": [
+     "https://timetables.jreast.co.jp/timetable/list1444.html",
+     "https://web.archive.org/web/20260716205029/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=46=1=%E4%B8%AD%E5%A4%AE%E6%9C%AC%E7%B7%9A&SearchCategoryCd=7",
+     "https://web.archive.org/web/20040605013830/http://www.jreast-timetable.jp/timetable/list1444.html",
+     "https://ja.wikipedia.org/w/index.php?title=中央本線&oldid=112011513"
+    ]
+   }
+  ],
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "marks": [
+   {
+    "route": "r_chuo_main_line",
+    "from": "n_kobuchizawa",
+    "to": "n_shiojiri",
+    "valid_from": "[2025-02-01..2026-03-14]",
+    "code": "CO",
+    "code_src": "JR東日本 八王子支社 2020-03-23 https://web.archive.org/web/20210125055611/https://www.jreast.co.jp/hachioji/info/20200323/20200323_info001.pdf (「記号は中央本線のCOを使用」「路線カラー（青色）」); 長野支社 2024-12-13 https://web.archive.org/web/20241213055515/https://www.jreast.co.jp/press/2024/nagano/20241213_na02.pdf (기호 시작 [2025-02-01..2026-03-14] 가운데 하루: 長野支社 확대 발표의 시작 달부터 공식 노선도 2026.3.14까지)",
+    "shape": {
+     "frame": "rounded",
+     "style": "ring",
+     "ring": 0.14,
+     "ink": "000000"
+    },
+    "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림"
+   },
+   {
+    "route": "r_chuo_main_line",
+    "from": "n_otsuki",
+    "to": "n_kobuchizawa",
+    "valid_from": "[2019-03-29..2020-03-23]",
+    "code": "CO",
+    "code_src": "JR東日本 八王子支社 2020-03-23 https://web.archive.org/web/20210125055611/https://www.jreast.co.jp/hachioji/info/20200323/20200323_info001.pdf (「記号は中央本線のCOを使用」「路線カラー（青色）」); 長野支社 2024-12-13 https://web.archive.org/web/20241213055515/https://www.jreast.co.jp/press/2024/nagano/20241213_na02.pdf (기호 시작 [2019-03-29..2020-03-23] 가운데 하루)",
+    "shape": {
+     "frame": "rounded",
+     "style": "ring",
+     "ring": 0.14,
+     "ink": "000000"
+    },
+    "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림"
+   },
+   {
+    "route": "r_chuo_main_line",
+    "from": "n_takao",
+    "to": "n_otsuki",
+    "valid_from": "[2019-01-23..2019-03-13]",
+    "code": "JC",
+    "code_src": "JR東日本 八王子支社 2019-03-29 「中央本線 相模湖～大月駅間へ「駅ナンバリング」を拡大」 https://web.archive.org/web/20201214060351/https://www.jreast.co.jp/hachioji/info/20190329/20190329_info001.pdf (「記号は中央本線のJCを使用」, 導入時期 2019-01-23~2019-03-13) (기호 시작 [2019-01-23..2019-03-13] 가운데 하루)",
+    "shape": {
+     "frame": "rounded",
+     "style": "ring",
+     "ring": 0.14,
+     "ink": "000000"
+    },
+    "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림"
+   }
+  ],
+  "note": "岡谷–塩尻의 辰野 경유는 법적 지선 그대로.",
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "역 검색 노선 목록",
+   "printed": "中央本線 塩尻・甲府方面",
+   "src": [
+    "https://timetables.jreast.co.jp/timetable/list1444.html",
+    "https://web.archive.org/web/20260716205029/https://www.jreast.co.jp/estation/facility_result.aspx?mode=2&rosen=46=1=%E4%B8%AD%E5%A4%AE%E6%9C%AC%E7%B7%9A&SearchCategoryCd=7"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_sekisho_chitose_shintoku",
+  "ja": "石勝線（千歳–新得）",
+  "ko": "세키쇼선 (치토세–신토쿠)",
+  "en": "Sekisho Line (Chitose–Shintoku)",
+  "kana": "せきしょうせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[..2019-03-18]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "千歳線",
+      "千歳",
+      "南千歳",
+      "r_chitose_line"
+     ],
+     [
+      "石勝線",
+      "南千歳",
+      "新得",
+      "r_sekisho_line"
+     ]
+    ],
+    "why": "JR北海道 역 시각표 목록의 千歳駅에 「石勝線：追分・新夕張」이 있음. 모든 보통열차가 千歳까지 다님. 법적 기점은 南千歳. 2019-03-18 보관된 같은 목록에도 있음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "src": [
+     "https://web.archive.org/web/20190318022138/http://www.jrhokkaido.co.jp/network/station/csv/timetable.csv",
+     "https://www.jrhokkaido.co.jp/network/station/station.html",
+     "https://ja.wikipedia.org/w/index.php?title=石勝線&oldid=110939982"
+    ]
+   }
+  ],
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "valid_from": "2007-10-01",
+  "code": "K",
+  "code_src": "JR北海道 보도자료 2007-09-12 「駅番号表示(駅ナンバリング)を実施します」 https://www.jrhokkaido.co.jp/press/2007/070912-3.pdf(보관본 https://web.archive.org/web/2007id_/http://www.jrhokkaido.co.jp/press/2007/070912-3.pdf) 記号一覧表 「K」; 2026-04-01 현재 영문 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf (기호 시작 2007-10-01, 좁게 읽음)",
+  "shape": {
+   "frame": "rounded",
+   "style": "fill",
+   "ink": "FFFFFF"
+  },
+  "shape_src": "JR北海道 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf(2026-04-01 현재) 범례 「Line Color / Station Number」: 구간색 캡슐(둥근 끝) 안 기호+번호, 주요역은 색 바탕 흰 글자·그밖은 흰 바탕 색 테두리 / 꼴 어휘에 캡슐이 없어 frame rounded·style fill로 둠(주요역 꼴)",
+  "note": "新夕張 너머는 특급만 다님. 회사가 구간을 나누지 않아 끝은 노선의 끝. 夕張 지선은 법적 지선 그대로.",
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "역·시각표 노선 목록",
+   "printed": "石勝線：追分・新夕張",
+   "src": [
+    "https://www.jrhokkaido.co.jp/network/station/station.html"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_nippo_kokura_kagoshima_chuo",
+  "ja": "日豊本線（小倉–鹿児島中央）",
+  "ko": "닛포 본선 (고쿠라–가고시마츄오)",
+  "en": "Nippo Main Line (Kokura–Kagoshima-Chūō)",
+  "kana": "にっぽうほんせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[..2004-10-27]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "日豊本線",
+      "小倉",
+      "鹿児島",
+      "r_nippo_main_line"
+     ],
+     [
+      "鹿児島本線",
+      "鹿児島",
+      "鹿児島中央",
+      "r_kagoshima_main_line_sendai_kagoshima"
+     ]
+    ],
+    "why": "JR九州 노선별 역 시각표 목록의 日豊本線이 鹿児島中央까지이고 鹿児島中央駅 목록에 「日豊本線」이 있음. 보통열차가 鹿児島中央까지 이어 다님. 법적 끝은 鹿児島. 2004-10-27 보관된 같은 목록도 鹿児島中央까지. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "src": [
+     "https://www.jrkyushu-timetable.jp/jr-k_time/r_nippou.html",
+     "https://www.jrkyushu-timetable.jp/cgi-bin/jr-k_time/tt_dep.cgi?c=29007",
+     "https://web.archive.org/web/20041027031555/http://www.jrkyushu-timetable.jp:80/jr-k_time/r_nippou.html",
+     "https://web.archive.org/web/20041112215935/http://www.jrkyushu-timetable.jp:80/cgi-bin/jr-k_time/tt_dep.cgi?c=29007",
+     "https://ja.wikipedia.org/w/index.php?title=日豊本線&oldid=112252201"
+    ]
+   }
+  ],
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "marks": [
+   {
+    "route": "r_nippo_main_line",
+    "from": "n_kokura",
+    "to": "n_yukuhashi",
+    "valid_from": "2018-09-30",
+    "code": "JF",
+    "code_src": "JR九州 보도자료 2018-09-28 「北部九州エリア157駅に「駅ナンバリング」を導入します」 http://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2018/09/28/Newsrelease-ekinumbering.pdf(보관본 https://web.archive.org/web/20180928060817/http://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2018/09/28/Newsrelease-ekinumbering.pdf) 별지1 「JF」; 2022-09 현재 역번호 노선도 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf (기호 시작 2018-09-30, 좁게 읽음)",
+    "shape": {
+     "frame": "rounded",
+     "style": "fill",
+     "ink": "FFFFFF"
+    },
+    "shape_src": "JR九州 역번호 노선도 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf: 노선색 모서리 둥근 사각형 안 기호(JC·JH는 검은 글자, 그밖은 흰 글자), 번호는 흰 칸"
+   }
+  ],
+  "note": "열차는 구간마다 갈라져 다니지만 회사가 나누지 않아 1개의 계통.",
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "역·시각표 노선 목록",
+   "printed": "日豊本線",
+   "src": [
+    "https://www.jrkyushu-timetable.jp/jr-k_time/r_nippou.html",
+    "https://www.jrkyushu-timetable.jp/cgi-bin/jr-k_time/tt_dep.cgi?c=29007"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_nichinan_miyazaki_shibushi",
+  "ja": "日南線（宮崎–志布志）",
+  "ko": "니치난선 (미야자키–시부시)",
+  "en": "Nichinan Line (Miyazaki–Shibushi)",
+  "kana": "にちなんせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[2018-10-16..2019-02-19]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "日豊本線",
+      "宮崎",
+      "南宮崎",
+      "r_nippo_main_line"
+     ],
+     [
+      "日南線",
+      "南宮崎",
+      "志布志",
+      "r_nichinan_line"
+     ]
+    ],
+    "why": "JR九州 역 시각표 宮崎駅 목록에 「日南線」이 있음. 보통열차가 宮崎까지 이어 다님. 법적 기점은 南宮崎. 시작 [2018-10-16..2019-02-19]: 보관된 宮崎駅 목록이 2018-10-16에는 日豊本線뿐이고 2019-02-19에는 「日南線」도 있음. 정확한 날은 모름.",
+    "src": [
+     "https://www.jrkyushu-timetable.jp/cgi-bin/jr-k_time/tt_dep.cgi?c=28903",
+     "https://web.archive.org/web/20181016015509/http://www.jrkyushu-timetable.jp/cgi-bin/jr-k_time/tt_dep.cgi?c=28903",
+     "https://web.archive.org/web/20190219231419/http://www.jrkyushu-timetable.jp/cgi-bin/jr-k_time/tt_dep.cgi?c=28903",
+     "https://ja.wikipedia.org/w/index.php?title=日南線&oldid=111131181"
+    ]
+   }
+  ],
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "note": "노선별 역 목록(r_nitinan.html)은 南宮崎부터.",
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "역 시각표의 노선 제목",
+   "printed": "日南線 宮崎空港／青島・油津・志布志方面",
+   "src": [
+    "https://www.jrkyushu-timetable.jp/cgi-bin/jr-k_time/tt_dep.cgi?c=28903"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_kada_wakayamashi_kada",
+  "ja": "加太線（和歌山市–加太）",
+  "ko": "난카이 카다선 (와카야마시–카다)",
+  "en": "Kada Line (Wakayamashi–Kada)",
+  "kana": "かだせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[..2026-04-24]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "南海本線",
+      "和歌山市",
+      "紀ノ川",
+      "r_nankai_main_line"
+     ],
+     [
+      "加太線",
+      "紀ノ川",
+      "加太",
+      "r_kada_line"
+     ]
+    ],
+    "why": "회사 누리집의 노선별 역 목록 「加太線」이 和歌山市·紀ノ川부터. 모든 열차가 和歌山市까지 다님. 법적 기점은 紀ノ川. 2026-04-24 보관된 같은 목록도 和歌山市부터(2026-03-02의 것에는 이 목록이 없음). 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "src": [
+     "https://www.nankai.co.jp/traffic/railmap.html",
+     "https://web.archive.org/web/20260424120844/https://www.nankai.co.jp/traffic/railmap.html",
+     "https://ja.wikipedia.org/w/index.php?title=南海加太線&oldid=110697328"
+    ]
+   }
+  ],
+  "operator": "南海電気鉄道",
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)",
+   "같은 쪽의 노선도 칸은 東松江부터 적음"
+  ],
+  "valid_from": "2012-04-01",
+  "code": "NK",
+  "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 「2012年4月1日の和歌山大学前駅開業、ダイヤ改正と同時」 ; 泉北 공식 http://www.semboku.jp/news/dt_257.html (보관본) (medium; 기호 시작 2012-04-01)",
+  "shape": {
+   "frame": "circle",
+   "style": "fill",
+   "ink": "FFFFFF",
+   "fill": "596460"
+  },
+  "shape_src": "역 표지 사진 https://commons.wikimedia.org/wiki/File:Signboard_with_Station_Number_at_Nankai_Shin-Imamiya_Station.jpg (2015-08-28, 판독): 짙은 회색 타원에 흰 NK(노선 색이 아님, 타원은 원으로 적음) / 바탕색은 같은 사진의 화소를 배지 안 흰 글자로 맞춘 어림값(low)",
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "역·시각표 노선 목록",
+   "printed": "加太線",
+   "src": [
+    "https://www.nankai.co.jp/traffic/railmap.html"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_nishikigawa_iwakuni_nishikicho",
+  "ja": "錦川清流線（岩国–錦町）",
+  "ko": "니시키가와 철도 니시키가와세이류선 (이와쿠니–니시키초)",
+  "en": "Nishikigawa Seiryu Line (Iwakuni–Nishiki-Chō)",
+  "kana": "にしきがわせいりゅうせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[1987-07-25..2019-04-27]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "岩徳線",
+      "岩国",
+      "川西",
+      "r_gantoku_line"
+     ],
+     [
+      "錦川清流線",
+      "川西",
+      "錦町",
+      "r_nishikigawa_seiryu_line"
+     ]
+    ],
+    "why": "회사 시각표의 제목이 「清流線 下り時刻表 【岩国→錦町】」이고 岩国–川西를 따로 적지 않음. 모든 열차가 岩国까지 다님. 법적 기점은 川西. 시작 [1987-07-25..2019-04-27]: 앞 끝은 회사가 노선을 넘겨받은 날, 뒤 끝은 같은 시각표가 보관된 날. 정확한 날은 모름.",
+    "src": [
+     "https://nishikigawa.com/time-table/",
+     "https://web.archive.org/web/20190427201331/http://nishikigawa.com:80/time-table/",
+     "https://ja.wikipedia.org/w/index.php?title=錦川鉄道錦川清流線&oldid=108908369"
+    ]
+   }
+  ],
+  "operator": "錦川鉄道",
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "회사 시각표의 제목",
+   "printed": "錦川清流線(같은 쪽의 시각표 제목은 「清流線 下り時刻表 【岩国→錦町】」)",
+   "src": [
+    "https://nishikigawa.com/time-table/"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_hokuhoku_echigo_yuzawa_naoetsu",
+  "ja": "ほくほく線（越後湯沢–直江津）",
+  "ko": "호쿠에츠 급행 호쿠호쿠선 (에치고유자와–나오에츠)",
+  "en": "Hokuhoku Line (Echigo-Yuzawa–Naoetsu)",
+  "kana": "ほくほくせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[1997-03-22..2015-03-15]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "上越線",
+      "越後湯沢",
+      "六日町",
+      "r_joetsu_line"
+     ],
+     [
+      "ほくほく線",
+      "六日町",
+      "犀潟",
+      "r_hokuhoku_line"
+     ],
+     [
+      "信越本線",
+      "犀潟",
+      "直江津",
+      "r_shinetsu_main_line"
+     ]
+    ],
+    "why": "회사의 「ほくほく線時刻表」가 直江津–越後湯沢를 한 표로 싣고 이어 다니는 구간을 따로 이름 붙이지 않음. 1997-03-22 개업 때부터 이어 다님(위키). 법적 구간은 六日町–犀潟. 시작 [1997-03-22..2015-03-15]: 앞 끝은 개업일, 뒤 끝은 같은 표가 보관된 날. 정확한 날은 모름.",
+    "src": [
+     "https://www.hokuhoku.co.jp/jikoku.html",
+     "https://web.archive.org/web/20150315074032/http://hokuhoku.co.jp/img/jikoku/jikoku.jpg",
+     "https://ja.wikipedia.org/w/index.php?title=北越急行ほくほく線&oldid=110742027"
+    ]
+   }
+  ],
+  "operator": "北越急行",
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)",
+   "六日町·犀潟에서 돌아가는 열차도 있음"
+  ],
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "회사 시각표의 제목",
+   "printed": "ほくほく線時刻表",
+   "src": [
+    "https://www.hokuhoku.co.jp/jikoku.html"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_tateyama_dentetsu_toyama_tateyama",
+  "ja": "立山線（電鉄富山–立山）",
+  "ko": "도야마 지방철도 타테야마선 (덴테츠토야마–타테야마)",
+  "en": "Tateyama Line (Dentetsu-Toyama–Tateyama)",
+  "kana": "たてやません",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[1970-07-01..2026-07-04]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "本線",
+      "電鉄富山",
+      "寺田",
+      "r_toyama_chiho_main_line"
+     ],
+     [
+      "立山線",
+      "寺田",
+      "立山",
+      "r_tateyama_line"
+     ]
+    ],
+    "why": "회사 노선별 시각표의 제목이 「立山線下り（電鉄富山→五百石→岩峅寺→立山）」. 거의 모든 열차가 電鉄富山 발착. 법적 기점은 寺田. 시작 [1970-07-01..2026-07-04]: 앞 끝은 立山이 지금 이름이 된 날, 뒤 끝은 이 시각표 쪽이 보관된 날. 정확한 날은 모름.",
+    "src": [
+     "https://www.chitetsu.co.jp/?page_id=1264&mode=3&daycriterion=1&code=4",
+     "https://web.archive.org/web/20260704025814/https://www.chitetsu.co.jp/?page_id=1264&mode=3&daycriterion=1&code=4",
+     "https://ja.wikipedia.org/w/index.php?title=富山地方鉄道立山線&oldid=110229035"
+    ]
+   }
+  ],
+  "operator": "富山地方鉄道",
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "valid_from": "2019-03-16",
+  "code": "T",
+  "code_src": "공식 https://www.chitetsu.co.jp/?p=40240 ; 번호 일람표 https://web.archive.org/web/20190218111249/https://www.chitetsu.co.jp/wp-content/uploads/2019/02/b75b83d0bb346182c0e35ef3b15d7c86.jpg (high; 기호 시작 2019-03-16)",
+  "shape": {
+   "frame": "rounded",
+   "style": "ring",
+   "ring": 0.14,
+   "ink": "line"
+  },
+  "shape_src": "공식 https://www.chitetsu.co.jp/?p=40240 (鉄道 平成31年3月16日, 軌道 平成31年2月9日부터 順次) 본문: 「角丸四角形」으로 감싸고 노선별 색. 실물 그림은 못 봐 글자 색은 일람표(색 글자)를 따름",
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "회사 노선별 시각표의 제목",
+   "printed": "立山線下り（電鉄富山→五百石→岩峅寺→立山）",
+   "src": [
+    "https://www.chitetsu.co.jp/?page_id=1264&mode=3&daycriterion=1&code=4"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_meitetsu_toyota_toyotashi_akaike",
+  "ja": "豊田線（豊田市–赤池）",
+  "ko": "메이테츠 토요타선 (토요타시–아카이케)",
+  "en": "Toyota Line (Toyotashi–Akaike)",
+  "kana": "とよたせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[1979-07-29..2014-03-19]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "三河線",
+      "豊田市",
+      "梅坪",
+      "r_mikawa_line"
+     ],
+     [
+      "豊田線",
+      "梅坪",
+      "赤池",
+      "r_toyota_line"
+     ]
+    ],
+    "why": "名鉄의 노선별 역 목록 「豊田線」이 豊田市부터 赤池까지. 모든 열차가 三河線 豊田市까지 다님. 법적 기점은 梅坪. 赤池 너머는 지하철 鶴舞線. 2014-03-19 보관된 같은 목록도 같음. 앞 끝은 이렇게 이어 다니기 시작한 날(위키 연표). 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "src": [
+     "https://www.meitetsu.co.jp/train/station_info/line06/index.html",
+     "https://web.archive.org/web/20140319103256/http://www.meitetsu.co.jp/train/station_info/line05/index.html",
+     "https://ja.wikipedia.org/w/index.php?title=名鉄豊田線&oldid=112072071"
+    ]
+   }
+  ],
+  "operator": "名古屋鉄道",
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "valid_from": "[2016-03-14..2016-03-31]",
+  "code": "TT",
+  "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (공식 release160314numbering.pdf는 접속 거부) ; 기호는 공식 노선 안내도 mt_rosenzu.pdf (2024-03-16) (medium; 기호 시작 [2016-03-14..2016-03-31] 가운데 하루)",
+  "shape": {
+   "frame": "rounded",
+   "style": "fill",
+   "ink": "FFFFFF"
+  },
+  "shape_src": "공식 노선 안내도 mt_rosenzu.pdf (2024-03-16) : 색 둥근 네모 위쪽에 흰 기호, 아래 흰 칸에 검은 번호",
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "노선별 역 목록",
+   "printed": "豊田線",
+   "src": [
+    "https://www.meitetsu.co.jp/train/station_info/line06/index.html"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_meitetsu_inuyama_nagoya_shin_unuma",
+  "ja": "犬山線（名鉄名古屋–新鵜沼）",
+  "ko": "메이테츠 이누야마선 (메이테츠나고야–신우누마)",
+  "en": "Inuyama Line (Meitetsu Nagoya–Shin Unuma)",
+  "kana": "いぬやません",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[..2014-03-19]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "名古屋本線",
+      "名鉄名古屋",
+      "枇杷島分岐点",
+      "r_nagoya_main_line"
+     ],
+     [
+      "犬山線",
+      "枇杷島分岐点",
+      "新鵜沼",
+      "r_inuyama_line"
+     ]
+    ],
+    "why": "名鉄의 노선별 역 목록 「犬山線」이 名鉄名古屋부터 新鵜沼까지. 열차가 名古屋本線 名鉄名古屋까지 이어 다님. 법적 기점은 枇杷島分岐点. 2014-03-19 보관된 같은 목록도 같음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "src": [
+     "https://www.meitetsu.co.jp/train/station_info/line12/index.html",
+     "https://web.archive.org/web/20140319103829/http://www.meitetsu.co.jp/train/station_info/line11/index.html",
+     "https://ja.wikipedia.org/w/index.php?title=名鉄犬山線&oldid=112155430"
+    ]
+   }
+  ],
+  "operator": "名古屋鉄道",
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "valid_from": "[2016-03-14..2016-03-31]",
+  "code": "IY",
+  "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (공식 release160314numbering.pdf는 접속 거부) ; 기호는 공식 노선 안내도 mt_rosenzu.pdf (2024-03-16) (medium; 기호 시작 [2016-03-14..2016-03-31] 가운데 하루)",
+  "shape": {
+   "frame": "rounded",
+   "style": "fill",
+   "ink": "FFFFFF"
+  },
+  "shape_src": "공식 노선 안내도 mt_rosenzu.pdf (2024-03-16) : 색 둥근 네모 위쪽에 흰 기호, 아래 흰 칸에 검은 번호",
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "노선별 역 목록",
+   "printed": "犬山線",
+   "src": [
+    "https://www.meitetsu.co.jp/train/station_info/line12/index.html"
+   ],
+   "read": "2026-12-23"
+  }
+ },
+ {
+  "id": "s_meitetsu_kakamigahara_gifu_inuyama",
+  "ja": "各務原線（名鉄岐阜–犬山）",
+  "ko": "메이테츠 카카미가하라선 (메이테츠기후–이누야마)",
+  "en": "Kakamigahara Line (Meitetsu Gifu–Inuyama)",
+  "kana": "かかみがはらせん",
+  "kana_source": "DB 노선 읽기. 괄호는 구간 구별이라 읽지 않음",
+  "editions": [
+   {
+    "from": "[..2014-03-19]",
+    "to": "ongoing",
+    "parts": [
+     [
+      "各務原線",
+      "名鉄岐阜",
+      "新鵜沼",
+      "r_kakamigahara_line"
+     ],
+     [
+      "犬山線",
+      "新鵜沼",
+      "犬山",
+      "r_inuyama_line"
+     ]
+    ],
+    "why": "名鉄의 노선별 역 목록 「各務原線」이 犬山부터 名鉄岐阜까지. 열차가 犬山線 犬山까지 이어 다님. 법적 끝은 新鵜沼. 2014-03-19 보관된 같은 목록도 같음. 시작일은 모르고, 이날 안내에 쓰인 것까지 확인해 범위로 적음.",
+    "src": [
+     "https://www.meitetsu.co.jp/train/station_info/line15/index.html",
+     "https://web.archive.org/web/20140319120126/http://www.meitetsu.co.jp/train/station_info/line12/index.html",
+     "https://ja.wikipedia.org/w/index.php?title=名鉄各務原線&oldid=111435319"
+    ]
+   }
+  ],
+  "operator": "名古屋鉄道",
+  "_level": "high",
+  "_unverified": [
+   "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
+  ],
+  "valid_from": "[2016-03-14..2016-03-31]",
+  "code": "KG",
+  "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (공식 release160314numbering.pdf는 접속 거부) ; 기호는 공식 노선 안내도 mt_rosenzu.pdf (2024-03-16) (medium; 기호 시작 [2016-03-14..2016-03-31] 가운데 하루)",
+  "shape": {
+   "frame": "rounded",
+   "style": "fill",
+   "ink": "FFFFFF"
+  },
+  "shape_src": "공식 노선 안내도 mt_rosenzu.pdf (2024-03-16) : 색 둥근 네모 위쪽에 흰 기호, 아래 흰 칸에 검은 번호",
+  "naming": {
+   "step": "2나",
+   "kind": [
+    1
+   ],
+   "list": "노선별 역 목록",
+   "printed": "各務原線",
+   "src": [
+    "https://www.meitetsu.co.jp/train/station_info/line15/index.html"
+   ],
+   "read": "2026-12-23"
   }
  }
 ]

@@ -57669,8 +57669,11 @@
 - {"entity_type": "service", "id": "s_sagano", "lang": "ko", "text": "사가노선", "source": "hand"}
 - {"entity_type": "service", "id": "s_yamatoji", "lang": "ja", "text": "大和路線", "kana": "やまとじせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_yamatoji", "lang": "ko", "text": "야마토지선", "source": "hand"}
-- {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "ja", "text": "湖西線（京都–近江塩津）", "kana": "こせいせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "ko", "text": "코세이선 (교토–오미시오츠)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "ja", "text": "湖西線（京都–敦賀）", "kana": "こせいせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "ko", "text": "코세이선 (교토–츠루가)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "ja", "text": "湖西線（京都–近江塩津）", "kana": "こせいせん", "source": "hand", "valid_from": "1974-07-20", "valid_to": "[2006-10-21..2025-09-15]"}
+- {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "ko", "text": "코세이선 (교토–오미시오츠)", "source": "hand", "valid_from": "1974-07-20", "valid_to": "[2006-10-21..2025-09-15]"}
+- {"entity_type": "service", "id": "s_kosei_kyoto", "lang": "en", "text": "Kosei Line (Kyōto~Ōmi-Shiotsu)", "source": "hand", "valid_from": "1974-07-20", "valid_to": "[2006-10-21..2025-09-15]"}
 - {"entity_type": "service", "id": "s_nara_line_nara", "lang": "ja", "text": "奈良線（京都–奈良）", "kana": "ならせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_nara_line_nara", "lang": "ko", "text": "나라선 (교토–나라)", "source": "hand"}
 - {"entity_type": "service", "id": "s_osaka_higashi_osaka", "lang": "ja", "text": "おおさか東線", "kana": "おおさかひがしせん", "source": "hand"}
@@ -58031,8 +58034,8 @@
 - {"entity_type": "service", "id": "s_hitahikosan_kokura_soeda", "lang": "en", "text": "Hitahikosan Line (Kokura~Hita)", "source": "hand", "valid_from": "[1960-04-01..2004-10-28]", "valid_to": "2017-07-06"}
 - {"entity_type": "service", "id": "s_chikuhi_meinohama_nishi_karatsu", "lang": "ja", "text": "筑肥線（姪浜–西唐津）", "kana": "ちくひせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_chikuhi_meinohama_nishi_karatsu", "lang": "ko", "text": "치쿠히선 (메이노하마–니시카라츠)", "source": "hand"}
-- {"entity_type": "service", "id": "s_yodo_kubokawa_uwajima", "lang": "ja", "text": "予土線（窪川–宇和島）", "kana": "よどせん", "source": "hand"}
-- {"entity_type": "service", "id": "s_yodo_kubokawa_uwajima", "lang": "ko", "text": "요도선 (쿠보카와–우와지마)", "source": "hand"}
+- {"entity_type": "service", "id": "s_yodo_kubokawa_uwajima", "lang": "ja", "text": "予土線（若井–宇和島）", "kana": "よどせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_yodo_kubokawa_uwajima", "lang": "ko", "text": "요도선 (와카이–우와지마)", "source": "hand"}
 - {"entity_type": "service", "id": "s_wadamisaki", "lang": "ja", "text": "山陽本線（兵庫–和田岬）", "kana": "さんようほんせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_wadamisaki", "lang": "ko", "text": "산요 본선 (효고–와다미사키)", "source": "hand"}
 - {"entity_type": "service", "id": "s_osaka_loop_nonoji", "lang": "ja", "text": "大阪環状線（桜島–西九条）", "kana": "おおさかかんじょうせん", "source": "hand"}
@@ -58407,3 +58410,41 @@
 - {"entity_type": "service", "id": "s_yamagata_line", "lang": "ko", "text": "오우 본선 (후쿠시마–신조)", "source": "hand"}
 - {"entity_type": "service", "id": "s_hanasaki", "lang": "ja", "text": "根室本線（釧路–根室）", "kana": "ねむろほんせん", "source": "hand"}
 - {"entity_type": "service", "id": "s_hanasaki", "lang": "ko", "text": "네무로 본선 (쿠시로–네무로)", "source": "hand"}
+- {"entity_type": "service", "id": "s_aterazawa_yamagata_aterazawa", "lang": "ja", "text": "左沢線（山形–左沢）", "kana": "あてらざわせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_aterazawa_yamagata_aterazawa", "lang": "ko", "text": "아테라자와선 (야마가타–아테라자와)", "source": "hand"}
+- {"entity_type": "service", "id": "s_oga_akita_oga", "lang": "ja", "text": "男鹿線（秋田–男鹿）", "kana": "おがせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_oga_akita_oga", "lang": "ko", "text": "오가선 (아키타–오가)", "source": "hand"}
+- {"entity_type": "service", "id": "s_mito_mito_oyama", "lang": "ja", "text": "水戸線（小山–水戸）", "kana": "みとせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_mito_mito_oyama", "lang": "ko", "text": "미토선 (오야마–미토)", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_yokohama_hachioji", "lang": "ja", "text": "横浜線（横浜–八王子）", "kana": "よこはません", "source": "hand"}
+- {"entity_type": "service", "id": "s_yokohama_yokohama_hachioji", "lang": "ko", "text": "요코하마선 (요코하마–하치오지)", "source": "hand"}
+- {"entity_type": "service", "id": "s_itsukaichi_tachikawa_musashi_itsukaichi", "lang": "ja", "text": "五日市線（立川–武蔵五日市）", "kana": "いつかいちせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_itsukaichi_tachikawa_musashi_itsukaichi", "lang": "ko", "text": "이츠카이치선 (타치카와–무사시이츠카이치)", "source": "hand"}
+- {"entity_type": "service", "id": "s_musashino_fuchuhommachi_tokyo", "lang": "ja", "text": "武蔵野線（府中本町–東京）", "kana": "むさしのせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_musashino_fuchuhommachi_tokyo", "lang": "ko", "text": "무사시노선 (후추혼마치–도쿄)", "source": "hand"}
+- {"entity_type": "service", "id": "s_musashino_fuchuhommachi_kaihimmakuhari", "lang": "ja", "text": "武蔵野線（府中本町–海浜幕張）", "kana": "むさしのせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_musashino_fuchuhommachi_kaihimmakuhari", "lang": "ko", "text": "무사시노선 (후추혼마치–카이힌마쿠하리)", "source": "hand"}
+- {"entity_type": "service", "id": "s_banetsu_west_koriyama_niigata", "lang": "ja", "text": "磐越西線（郡山–新潟）", "kana": "ばんえつさいせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_banetsu_west_koriyama_niigata", "lang": "ko", "text": "반에츠사이선 (코리야마–니가타)", "source": "hand"}
+- {"entity_type": "service", "id": "s_chuo_tachikawa_matsumoto", "lang": "ja", "text": "中央本線（立川–松本）", "kana": "ちゅうおうほんせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_chuo_tachikawa_matsumoto", "lang": "ko", "text": "츄오 본선 (타치카와–마츠모토)", "source": "hand"}
+- {"entity_type": "service", "id": "s_sekisho_chitose_shintoku", "lang": "ja", "text": "石勝線（千歳–新得）", "kana": "せきしょうせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_sekisho_chitose_shintoku", "lang": "ko", "text": "세키쇼선 (치토세–신토쿠)", "source": "hand"}
+- {"entity_type": "service", "id": "s_nippo_kokura_kagoshima_chuo", "lang": "ja", "text": "日豊本線（小倉–鹿児島中央）", "kana": "にっぽうほんせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_nippo_kokura_kagoshima_chuo", "lang": "ko", "text": "닛포 본선 (고쿠라–가고시마츄오)", "source": "hand"}
+- {"entity_type": "service", "id": "s_nichinan_miyazaki_shibushi", "lang": "ja", "text": "日南線（宮崎–志布志）", "kana": "にちなんせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_nichinan_miyazaki_shibushi", "lang": "ko", "text": "니치난선 (미야자키–시부시)", "source": "hand"}
+- {"entity_type": "service", "id": "s_kada_wakayamashi_kada", "lang": "ja", "text": "加太線（和歌山市–加太）", "kana": "かだせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_kada_wakayamashi_kada", "lang": "ko", "text": "난카이 카다선 (와카야마시–카다)", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishikigawa_iwakuni_nishikicho", "lang": "ja", "text": "錦川清流線（岩国–錦町）", "kana": "にしきがわせいりゅうせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_nishikigawa_iwakuni_nishikicho", "lang": "ko", "text": "니시키가와 철도 니시키가와세이류선 (이와쿠니–니시키초)", "source": "hand"}
+- {"entity_type": "service", "id": "s_hokuhoku_echigo_yuzawa_naoetsu", "lang": "ja", "text": "ほくほく線（越後湯沢–直江津）", "kana": "ほくほくせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_hokuhoku_echigo_yuzawa_naoetsu", "lang": "ko", "text": "호쿠에츠 급행 호쿠호쿠선 (에치고유자와–나오에츠)", "source": "hand"}
+- {"entity_type": "service", "id": "s_tateyama_dentetsu_toyama_tateyama", "lang": "ja", "text": "立山線（電鉄富山–立山）", "kana": "たてやません", "source": "hand"}
+- {"entity_type": "service", "id": "s_tateyama_dentetsu_toyama_tateyama", "lang": "ko", "text": "도야마 지방철도 타테야마선 (덴테츠토야마–타테야마)", "source": "hand"}
+- {"entity_type": "service", "id": "s_meitetsu_toyota_toyotashi_akaike", "lang": "ja", "text": "豊田線（豊田市–赤池）", "kana": "とよたせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_meitetsu_toyota_toyotashi_akaike", "lang": "ko", "text": "메이테츠 토요타선 (토요타시–아카이케)", "source": "hand"}
+- {"entity_type": "service", "id": "s_meitetsu_inuyama_nagoya_shin_unuma", "lang": "ja", "text": "犬山線（名鉄名古屋–新鵜沼）", "kana": "いぬやません", "source": "hand"}
+- {"entity_type": "service", "id": "s_meitetsu_inuyama_nagoya_shin_unuma", "lang": "ko", "text": "메이테츠 이누야마선 (메이테츠나고야–신우누마)", "source": "hand"}
+- {"entity_type": "service", "id": "s_meitetsu_kakamigahara_gifu_inuyama", "lang": "ja", "text": "各務原線（名鉄岐阜–犬山）", "kana": "かかみがはらせん", "source": "hand"}
+- {"entity_type": "service", "id": "s_meitetsu_kakamigahara_gifu_inuyama", "lang": "ko", "text": "메이테츠 카카미가하라선 (메이테츠기후–이누야마)", "source": "hand"}

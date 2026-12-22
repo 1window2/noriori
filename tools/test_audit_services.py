@@ -135,6 +135,11 @@ class Audit(unittest.TestCase):
             s.assertEqual(tram_form(dict(ja=ja,ko=ko,en=en)),[],ja)
         s.hit('K265g','s_kagoshima_1',edit=lambda o,_:s.row(o,'s_kagoshima_1').update(ko='가고시마 시영 전차 제1계통'))
         s.hit('K265g','s_kumamoto_a',edit=lambda o,_:s.row(o,'s_kumamoto_a').update(en='Kumamoto City Tram A Route'))
+    def test_ask_again(s):
+        # 정식 이름의 계통을 지우고 애칭만 검색어로 남기면 2나를 다시 묻는다. 물어본 결과를 적은 노선은 묻지 않는다
+        def gone(o,lock):o['services.json'][:]=[x for x in o['services.json'] if x['id']!='s_aterazawa_yamagata_aterazawa'];lock.remove('s_aterazawa_yamagata_aterazawa')
+        s.hit('K273i','l_aterazawa_line',edit=gone)
+        s.hit('K273i','l_koumi_line',edit=lambda o,_:o['service_aliases.json']['八ヶ岳高原線'].pop('through'))
     def test_open_rows(s):
         # 하나를 풀고 다른 하나가 새로 생기면 건수가 같아도 기준선이 알아챈다
         import baseline,contextlib,io,tempfile

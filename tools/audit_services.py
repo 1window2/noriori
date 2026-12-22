@@ -580,6 +580,22 @@ def naming(S,aliases):
         q=x['ja'][:-1].split('・') if x['ja'].endswith('線') else []
         if len(q)>1 and all(any(same(v+'線',t) for t in texts) for v in q) and not g.get('one_entry'):R['K273g'].append((i,'','이어 적은 이름인데 읽은 목록마다 1항목이라는 기록(one_entry)이 없음',x['ja']))
         if x['ja'] in words:R['K273f'].append((i,x['ja'],'검색어로 둔 이름이 보이는 이름으로도 쓰임'))
+    # 노선의 애칭을 검색어로만 두면 그 노선은 2나를 다시 물어야 한다: 열차가 이웃 노선까지 이어 다니는 노선인데 정식 이름의 계통도, 물어본 결과(through)도 없으면 빠뜨린 것이다
+    held_=collections.defaultdict(set)
+    for l,o in held:held_[l].add(o)
+    on_=collections.defaultdict(set)
+    for r,o in S.m.execute("select l.route_id,l.other_line_id from route_link l join route_stop s on s.route_id=l.route_id and s.seq=l.seq where l.kind='continue' and l.valid_to='ongoing' and s.valid_to='ongoing'"):
+        a=S.line_of[r]
+        if a!=o and a in held_ and o in held_:on_[a].add(o)
+    byname=collections.defaultdict(set)
+    for (t,i,l),v in S.names.items():
+        if t=='line' and l=='ja' and i in held_:byname[v[0][0]].add(i)
+    named=[bare(x['ja']) for x in now.values()]
+    for t,v in aliases.items():
+        if not isinstance(v,dict) or v.get('alias_of') or v.get('service') or re.search('[가-힣]',t):continue
+        ls={s_['line_id'] for s_ in v['sections']} if v.get('sections') else set(v.get('line_ids') or ()) or ({S.line_of[v['route']]} if v.get('route') in S.line_of else {v['line_id']} if v.get('line_id') else byname.get(v.get('line'),{v.get('line')}))
+        for l in sorted(x for x in ls if x):
+            if l in on_ and not v.get('through') and not any(same(b,legal.get(l,'')) for b in named):R['K273i'].append((l,t,'애칭을 검색어로 두었는데 2나(이어 다니고 회사가 전체를 그 이름으로 부름)를 물어본 결과가 없음',legal.get(l)))
     return R
 TITLES=collections.OrderedDict([
  ('K260a','운행 계통 판의 정차역이 2곳 미만이거나 차례가 선로와 다름'),
@@ -609,7 +625,7 @@ TITLES=collections.OrderedDict([
  ('K270a','구간 애칭(찾는 말)이 화면에 보일 수 있는 이름·글에 남음'),('K270b','구간 찾는 말의 이름 3개 언어·읽기·근거 가운데 빈 것'),('K270c','구간 찾는 말의 대상 노선이 정의와 다르거나 색인에 없음'),
  ('K272','운행 계통 색의 근거가 말뿐임(색 이름을 옮긴 값)'),
  ('K273a','다니는 운행 계통에 이름의 단계·근거(회사 목록의 종류·적힌 글자·본 날)가 없음(docs/rules/service-name.md)'),('K273b','운행 계통의 보이는 이름이 회사 목록에 적힌 글자와 다름'),('K273c','구간 항목(3단계)의 이름·이어 달림·둘째 항목·범위가 규칙과 다름'),('K273d','이웃 노선까지 가는 계통(2나)이 한 노선 안이거나 그 노선의 이름이 아님'),
- ('K273e','노선이나 다른 계통과 글자까지 같은 계통 이름'),('K273f','검색어로만 두는 말이 계통 이름으로도 보임'),('K273g','이어 적은 노선 이름(A・B線)이 한 항목이라는 기록이 없음'),('K273h','정식 노선 전 구간과 같은 이름 계통(노선의 별칭으로 둘 것)'),
+ ('K273e','노선이나 다른 계통과 글자까지 같은 계통 이름'),('K273f','검색어로만 두는 말이 계통 이름으로도 보임'),('K273g','이어 적은 노선 이름(A・B線)이 한 항목이라는 기록이 없음'),('K273h','정식 노선 전 구간과 같은 이름 계통(노선의 별칭으로 둘 것)'),('K273i','애칭을 검색어로만 둔 노선에 2나를 물어본 결과(through)나 정식 이름의 계통이 없음'),
  ('K274','계통이 간 방면의 이어짐이 없음(노선의 끝 역에서 지나가는 노선으로 나간 쪽)'),
  ('K276','노선 전체의 기호 행이 근거 없이 가지까지 덮음(가지의 구간 행이나 같은 기호라는 근거가 필요)'),
  ('K268a','문서 판의 고친 날을 모름(data/overrides/source_revisions.json)'),('K268b','문서를 고친 날을 확실한 날로 씀'),('K268c','기준일 뒤의 날을 씀'),
