@@ -69,7 +69,7 @@ python3 -I tools/status.py
 | `old_hand.json`, `old_history.json`, `n05_fix.json`, `wiki_insert.json`, `wiki_insert_moves.json`, `wiki_insert_reviewed.json`, `wiki_insert_stations.json`, `archive_fix.json` | 생성 | 옛 폐선의 노선·구간 이력, N05 손 대조, 끼워 넣는 옛 역과 옛 자리, 열람 전용 역 |
 | `closed_geometry.json`, `osm_manual.json`, `edge_keys.json` | 생성 | 폐선 경로, OSM 손 선형, 번호 옮김 열쇠 |
 | `map_join.json`, `geometry_exceptions.json`, `invariant_exceptions.json`, `missing_reviewed.json`, `same_stop_confirmed.json`, `removed.json` | 타일·검사 | 지도 선 끝 잇기, 선형·도달성 검사 예외, 빠진 역 판정, 한 정류장 확인, 지운 실체의 사유 |
-| `service_audit_ok.json`, `source_revisions.json` | 검사 | 운행 계통 감사(`tools/audit_services.py`, K260~K270)가 걸어도 값이 맞는 행과 그 까닭, 계통·기호 근거로 쓴 위키 판(oldid)의 편집 시각. 편집 시각을 시작·끝 날짜로 쓴 행을 감사가 찾는다 |
+| `service_audit_ok.json`, `source_revisions.json` | 검사 | 운행 계통 감사(`tools/audit_services.py`, K260~K270, K272)가 걸어도 값이 맞는 행과 그 까닭, 계통·기호 근거로 쓴 위키 판(oldid)의 편집 시각. 편집 시각을 시작·끝 날짜로 쓴 행을 감사가 찾는다 |
 | `freight_hidden.json`, `kana_evidence.json` | 도구·기록 | 화물 전용 구간(`tools/dev/freight_hidden.py`가 펼친 행은 시드 동결 때 `source/`에 흡수됨), 읽기의 근거 기록(읽기 행이 있는 열쇠만. 읽기 행이 없어진 근거는 `docs/research/kana-evidence-archive.json`) |
 | `geometry/`, `positions/`, `platforms/` | 둘 다 | 조사한 선형, 좌표, 승강장 자리 |
 | `provenance/` | 검사 | 보정 행의 근거 글(곁 파일 `<파일 이름>`: 행 열쇠 → 근거 글), 곁 근거를 적을 때의 행 값 지문 `_stamps.json`, 근거 미상 기준 목록 `_baseline.json`. 컴파일·생성은 읽지 않음 |

@@ -132,6 +132,20 @@ class Audit(unittest.TestCase):
         # 옛 표기(alias_of)도 같은 규칙이다
         old=next(k for k,x in s.o0['service_aliases.json'].items() if isinstance(x,dict) and x.get('alias_of'))
         got=s.run_(nsql=[("update name set text=? where entity_type='line' and entity_id=? and lang='ja'",old,line)]);s.assertTrue(got['K270a'])
+    def test_colour_evidence(s):
+        # 한 근거의 색은 함께 쓰거나 함께 쓰지 않는다. 京都市電·大阪市電은 표의 색이 말뿐이라 모두 쓰지 않는다
+        off=[x['id'] for x in s.o0['services.json'] if x.get('color_unused') and not x.get('color')];i,j=off[-2:];wiki='위키백과 oldid 1 (medium)'
+        def back(o,_):x=s.row(o,i);x['color'],x['color_src']=x['color_unused']['value'],x['color_unused']['src'];del x['color_unused']
+        got=s.run_(edit=back);s.assertIn(i,[r[0] for k in('K272a','K272b') for r in got[k]])
+        def pair(h,src):
+            def f(o,_):
+                for q,c in((i,h),(j,'#123456')):x=s.row(o,q);x.pop('color_unused');x['color'],x['color_src']=c,src
+            return f
+        s.assertEqual({r[0] for r in s.run_(edit=pair('#008000',wiki))['K272a']},{i,j})
+        # 색 이름과 같은 값이라도 회사가 낸 값이거나 값마다 근거가 달린 표의 값이면 그대로 둔다
+        for src in('https://example.co.jp/map.pdf (high)','https://ja.wikipedia.org/w/index.php?title=日本の鉄道ラインカラー一覧&oldid=1 (medium)'):s.assertEqual(s.run_(edit=pair('#008000',src))['K272a'],[])
+        def bare(o,_):s.row(o,i)['color_unused']['why']=''
+        s.hit('K272c',i,edit=bare)
     def test_unused_exception(s):
         def extra(o,_):o['service_audit_ok.json']['rows'].append({'check':'K260a','id':s.now,'key':'0','why':'시험'})
         def bare(o,_):o['service_audit_ok.json']['rows'][0]['why']=''

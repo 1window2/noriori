@@ -1,8 +1,10 @@
 # -*- coding: utf-8 -*-
-# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_color.json)만 읽고 모든 계통·모든 기호 행을 본다.
+# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270, K272). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_color.json)만 읽고 모든 계통·모든 기호 행을 본다.
 # tools/audit_db.py가 부른다. 혼자 돌리면(python3 -I tools/audit_services.py [빌드 폴더]) 항목마다 건수와 표본을 찍는다.
 # 예외는 data/overrides/service_audit_ok.json의 행 하나씩(check·id·key·why)이고, 걸리지 않게 된 예외 행은 K269가 알린다. 조용히 건너뛰지 않는다.
 import collections,datetime,json,os,re,sys,unicodedata
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+import colors as _colors
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if __name__=='__main__':sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 FLOOR='1950-01-01'   # 기록 기준일(tools/rules.py FLOOR). 그 앞의 날은 기록할 수 없어 보지 않는다
@@ -408,6 +410,20 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
                 if any(v in (revs or {}).get(q,{}).get('dates',()) for q in o_):continue
                 if v in struct(i):continue
                 R['K266d'].append((i,k+'/'+f,'정확한 날의 근거가 없음(까닭 글·인용한 문서 판·선로와 역의 날)',v))
+    # ---- 운행 계통 색: 한 근거의 값은 근거의 힘을 나눠 가진다. 그 가운데 색 이름을 옮긴 값이 있으면 근거가 말뿐인 것이라 모두 쓰지 않는다
+    cs=collections.defaultdict(list)
+    for x in S.src:
+        for c in [x]+list(x.get('marks') or []):
+            if c.get('color') and _colors.unpublished(str(c.get('color_src'))):cs[_colors.evidence(str(c.get('color_src')),x['ja'])].append((x['id'],c['color'],True))
+            u=c.get('color_unused')
+            if u is None:continue
+            if not (isinstance(u,dict) and all(str(u.get(k) or '').strip() for k in('value','src','why'))):R['K272c'].append((x['id'],'color_unused','value·src·why가 다 있어야 함'));continue
+            if _colors.unpublished(str(u['src'])):cs[_colors.evidence(str(u['src']),x['ja'])].append((x['id'],u['value'],False))
+    for e_,v in cs.items():
+        named=[i for i,h,on in v if on and _colors.hex_of(h) in _colors.NAMED]
+        for i,h,on in v:
+            if on and named:R['K272a'].append((i,'color','색 이름을 옮긴 값이 든 근거',e_,h))
+            elif on and not all(z[2] for z in v):R['K272b'].append((i,'color','같은 근거의 다른 값은 쓰지 않음',e_,h))
     for x in S.colors:
         for f in('color','code','shape'):
             if x.get(f) is None:continue
@@ -498,6 +514,7 @@ TITLES=collections.OrderedDict([
  ('K266e','노선 색·기호 행의 근거 수준이 없음'),('K266f','노선 기호 근거를 찾아갈 수 없음'),
  ('K267','운행 계통 ID가 잠금·정의와 다름'),
  ('K270a','구간 애칭(찾는 말)이 화면에 보일 수 있는 이름·글에 남음'),('K270b','구간 찾는 말의 이름 3개 언어·읽기·근거 가운데 빈 것'),('K270c','구간 찾는 말의 대상 노선이 정의와 다르거나 색인에 없음'),
+ ('K272a','운행 계통 색의 근거가 말뿐임(같은 근거에 색 이름을 옮긴 값이 있음)'),('K272b','한 근거의 계통 색을 일부만 씀'),('K272c','쓰지 않는 색(color_unused)에 값·근거·까닭 가운데 빈 것'),
  ('K268a','문서 판의 고친 날을 모름(data/overrides/source_revisions.json)'),('K268b','문서를 고친 날을 확실한 날로 씀'),('K268c','기준일 뒤의 날을 씀'),
 ])
 WARN={'K265d'};INFO={'K260i'}
