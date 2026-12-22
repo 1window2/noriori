@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
 import 'package:noriori/features/record/controller/record_list_controller.dart';
+import 'package:noriori/features/record/controller/record_session_types.dart';
 import 'package:noriori/features/record/ui/record_edit_screen.dart';
 import 'package:noriori/i18n/strings.g.dart';
 import 'package:noriori_core/noriori_core.dart';
@@ -367,6 +368,40 @@ void main() {
         expect(find.byIcon(Icons.chevron_right), findsWidgets);
       }
     });
+
+    // 선택기의 결과를 흉내 낸다. 선택기 자체는 실제 판으로 flows_test가 본다
+    Future<void> pick(WidgetTester tester, List<RideLeg> legs, {String? date = '2020-05-01'}) async {
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator).last);
+      await tester.tap(find.textContaining('노선 엘'));
+      navigator.pop(DraftReady(legs: legs, fromAlighted: true, toAlighted: true, dateInput: date, meters: 1000, kmEstimated: false));
+      await tester.pumpAndSettle();
+    }
+
+    for (final locale in AppLocale.values) {
+      testWidgets('첫·끝 하위는 바깥 끝만 바뀐다: 안쪽 끝이나 날짜가 바뀐 결과는 까닭을 알리고 받지 않는다 (${locale.languageCode})', (tester) async {
+        LocaleSettings.setLocaleSync(locale);
+        addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+        final t = locale.buildSync().editRide;
+        await tester.pumpWidget(_app(members[0], members: members, locale: locale));
+        await tester.pumpAndSettle();
+        // 첫 하위(a→c): 안쪽 끝은 도착 c다
+        await pick(tester, [_leg(0, 'l', 'o', 'a', 'd')]);
+        expect(find.text(t.journeyInnerEnd), findsOneWidget);
+        expect(find.text(t.reset), findsNothing);
+        ScaffoldMessenger.of(tester.element(find.byType(RecordEditScreen))).removeCurrentSnackBar();
+        await tester.pumpAndSettle();
+        // 날짜 칸 아래에도 같은 안내가 늘 있어, 알림이 하나 더 뜬다
+        await pick(tester, [_leg(0, 'l', 'o', 'b', 'c')], date: '2021-05-05');
+        expect(find.text(t.journeyDate), findsNWidgets(2));
+        expect(find.text(t.reset), findsNothing);
+        ScaffoldMessenger.of(tester.element(find.byType(RecordEditScreen))).removeCurrentSnackBar();
+        await tester.pumpAndSettle();
+        // 바깥 끝(출발)만 바뀌면 받는다
+        await pick(tester, [_leg(0, 'l', 'o', 'b', 'c')]);
+        expect(find.text(t.journeyInnerEnd), findsNothing);
+        expect(find.text(t.reset), findsOneWidget);
+      });
+    }
 
     testWidgets('전체 수정은 이 화면과 바꿔 열고(뒤에 낡은 화면이 남지 않음), 고친 값이 있으면 막힌다', (tester) async {
       tester.view.physicalSize = const Size(390, 1600);
