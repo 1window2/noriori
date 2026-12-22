@@ -1,15 +1,19 @@
 # -*- coding: utf-8 -*-
-# 식별 색·노선 기호·기호 꼴 칸의 규칙 하나 (팩 line_color·service_color, docs/research/v1.1.0-route-display-design.md §5.4·§7.1).
-# 보정 행(data/overrides/line_color.json 행, services.json 계통 행과 그 marks 원소)의 칸 color·code·shape·wide와 근거 *_src를 본다.
-# 컴파일(tools/compile/c5_period.py), 감사(tools/audit_db.py), 수집 결과 미리 보기(tools/dev/line_colors.py --check)가 같은 규칙을 쓴다
+# 노선 기호·기호 꼴 칸의 규칙(팩 line_mark·service_mark)과, 색 사실·회사 색 파일의 낱말 규칙(docs/rules/line-colour.md) 하나.
+# 기호는 보정 행(data/overrides/line_mark.json 행, services.json 계통 행과 그 marks 원소)의 칸 code·no_code·shape·wide와 근거 *_src를 본다. 이 행들에는 색을 적지 않는다(STRAY).
+# 컴파일(tools/compile/c5_period.py)과 감사(tools/audit_db.py)가 같은 규칙을 쓴다
 import json,re
-FIELDS=('color','code','shape','wide')
+FIELDS=('code','no_code','shape','wide')
+# 기호 행에 있으면 안 되는 칸. 색은 색 사실(color_facts.json)에서만 셈한다
+STRAY=('color','color_src','color_unused','own_color','hex')
+def stray(x):
+    """기호 행에 다시 생긴 색 칸"""
+    return [k for k in STRAY if k in x]
 # 꼴 어휘(설계 §5.4). 새 꼴(육각형 등)은 앱 그리기 코드가 먼저다(설계 §15-2). 여기에 없는 값은 받지 않는다
 # fill은 기호 바탕(ring이면 테두리)의 색이 노선 색과 다를 때 그 색이다(南海 NK는 노선마다 색이 달라도 기호는 모두 짙은 회색). 적지 않으면 노선 색
 SHAPE_KEYS=('frame','style','ring','ink','band','fill','aspect')
 SHAPE_ENUM={'frame':('circle','square','rounded','none'),'style':('ring','fill','band')}
 HEX6=re.compile(r'[0-9A-F]{6}')
-_IN_HEX=re.compile(r'#?[0-9A-Fa-f]{6}')
 CODE_MAX=4
 # CSS 색 이름의 hex. 값이 여기 들면 말로만 적힌 색(「赤」「green」)을 옮긴 값일 수 있다(감사 K272)
 NAMED=frozenset('''000000 000080 00008B 0000CD 0000FF 006400 008000 008080 008B8B 00BFFF 00CED1 00FA9A 00FF00 00FF7F 00FFFF 191970
@@ -26,11 +30,6 @@ CITED_TABLES=('日本の鉄道ラインカラー一覧',)
 def unpublished(src):
     """회사가 낸 자료도, 값마다 근거가 달린 표도 아닌가(위키백과·위키데이터의 값). 이런 값만 감사 K272가 근거의 힘을 본다"""
     return bool(re.search(r'wikidata|wikipedia|jawiki|위키백과|oldid',src)) and not any(t in src for t in CITED_TABLES)
-def evidence(src,name):
-    """색 근거 글 → 근거 하나를 가리키는 열쇠. 문서 판(oldid)이면 그 판, 위키데이터면 한 사업의 항목들(이름에서 系統 번호를 뗀 것), 아니면 주소"""
-    if 'wikidata' in src:return 'wikidata '+re.sub(r'[0-9A-Z]+号?系統$','',name)
-    m=re.search(r'(?:oldid|revid)[=: ]*(\d{6,})',src) or re.search(r'https?://\S+',src)
-    return m[0] if m else src
 def shape_clean(s):
     """값이 null인 꼴 열쇠는 적지 않은 것과 같다"""
     return {k:v for k,v in s.items() if v is not None} if isinstance(s,dict) else s
@@ -53,7 +52,7 @@ def shape_text(s):
 def given(x,f):
     """칸에 값이 있는가. 빈 값과 wide=false·0(대부분의 계통)은 칸이 없는 것과 같다"""
     v=x.get(f)
-    if f=='wide':return v is not None and v is not False and v!=0
+    if f in ('wide','no_code'):return v is not None and v is not False and v!=0
     return not (v is None or v=='')
 def check(x,kind):
     """행 x의 칸마다 (칸, 값, 근거, 문제). 문제가 None이면 받는 칸이다. kind는 'line' 또는 'service'"""
@@ -62,22 +61,19 @@ def check(x,kind):
         if not given(x,f):continue
         v=x[f];s=x.get(f+'_src');bad=None
         if not (isinstance(s,str) and s.strip()):bad='근거 없음'
-        elif f=='color' and not (isinstance(v,str) and _IN_HEX.fullmatch(v)):bad='색 꼴(#RRGGBB)'
         elif f=='code' and not (isinstance(v,str) and 0<len(v)<=CODE_MAX and v==v.strip()):bad=f'기호 글자(1~{CODE_MAX}자)'
+        elif f=='no_code' and (v is not True or given(x,'code') or not (x.get('route') and x.get('from') and x.get('to'))):bad='no_code는 기호가 없는 구간 행의 true만'
         elif f=='shape' and not shape_ok(v):bad='꼴 어휘 밖'
         elif f=='wide' and (kind!='service' or v not in (True,1)):bad='wide는 계통의 true(1)만'
         out.append((f,v,s.strip() if isinstance(s,str) else s,bad))
     return out
 def badge_bad(x,kind):
-    """badge 칸(역 찾기 줄에 다는 구간 행)의 문제. 없으면 None. 노선의 구간 행이고 색이나 기호가 있을 때만 받는다"""
+    """badge 칸(역 찾기 줄에 다는 구간 행)의 문제. 없으면 None. 노선의 구간 행만 받고, 기호가 없으면(노선 색 칩을 닮) 안내 구간이라는 근거 badge_src가 있어야 한다"""
     v=x.get('badge')
     if v is None or v is False:return None
     if v is not True:return 'badge는 true만'
     if kind!='line' or not (x.get('route') and x.get('from') and x.get('to')):return 'badge는 노선의 구간 행만'
-    return None if given(x,'color') or given(x,'code') else 'badge 행에 색도 기호도 없음'
-def hex_of(v):
-    """보정 행의 색 → DB의 hex(대문자 RRGGBB)"""
-    return v.lstrip('#').upper()
+    return None if given(x,'code') or str(x.get('badge_src') or '').strip() else '기호 없는 안내 구간에 badge_src 없음'
 # ---- 색 사실(data/overrides/color_facts.json)과 회사 색(company_colors.json)의 칸. 뜻과 규칙은 docs/rules/line-colour.md, 셈은 tools/colorpy
 from lib import lohi as _lohi
 WHO=('operator','list','article','picture')        # 말한 이: 회사 자료, 노선 색 목록, 문서의 색 칸, 사진(계통판)

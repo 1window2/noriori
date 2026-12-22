@@ -77,5 +77,10 @@ t=table([fact('service',RED,service='s_fast')]);eq([(x[0],x[3]) for x in t.servi
 # 칸 검사
 bad=lambda x:bool(colors.fact_bad(x));eq([bad(fact('line',RED)),bad(dict(fact('line',RED),src='')),bad(fact('line',RED,valid_from='2000-01-01')),bad(fact('pinned',RED)),bad(fact('uncoloured'))],[False,True,True,True,True],'사실 줄의 칸 검사')
 eq([bool(colors.company_bad(firm('B',RED))),bool(colors.company_bad(dict(firm('B',RED),mark_colors=2))),bool(colors.company_bad(dict(firm('B',RED),own_file=False)))],[False,True,True],'색이 2개인 표식이나 남의 파일은 회사 색이 아님')
+# 기호 행에는 색이 없다: 색 칸이 다시 생기면 컴파일이 멈춘다(tools/colors.py STRAY). 기호를 쓰지 않는 구간과 기호 없는 안내 구간에는 근거가 있어야 한다
+eq([colors.stray({'line':'l_a',k:'#112233'}) for k in ('code','color','color_src','color_unused','own_color')],[[],['color'],['color_src'],['color_unused'],['own_color']],'기호 행의 색 칸')
+sec=dict(route='r_a',to='n_b',no_code=True,no_code_src='노선도 (high)');sec['from']='n_a';mbad=lambda x:any(b for *_,b in colors.check(x,'line'))
+eq([mbad(sec),mbad(dict(sec,code='A',code_src='노선도 (high)')),mbad(dict(sec,no_code_src='')),mbad(dict(no_code=True,no_code_src='노선도 (high)'))],[False,True,True,True],'기호를 쓰지 않는 구간')
+guide=dict(sec,badge=True);eq([bool(colors.badge_bad(x,k)) for x,k in ((guide,'line'),(dict(guide,badge_src='애칭 줄'),'line'),(dict(guide,code='S'),'line'),(dict(guide,code='S'),'service'))],[True,False,False,True],'안내 구간')
 for x in FAILED:print('[실패]',*x)
 print('노선 색 규칙 시험: 실패',len(FAILED));sys.exit(1 if FAILED else 0)

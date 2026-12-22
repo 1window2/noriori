@@ -27,12 +27,12 @@ def load(p):
         p,q=sorted((Q[r][a],Q[r][b]));return {e for e,x,y in E[r] if p<=x and y<=q}
     out=collections.defaultdict(list)
     q='route_id,from_node,to_node,valid_from_hi,valid_to_lo,emblem from {} where emblem is not null'
-    for o,r,a,b,x,y,g in m.execute('select line_id,'+q.format('line_color')):
+    for o,r,a,b,x,y,g in m.execute('select line_id,'+q.format('line_mark')):
         for r_ in ([r] if r else L[o]):
             for e in edges(r_,a,b):out[e,g,o].append((x,y))
     parts=collections.defaultdict(list)
     for i,x,y,r,a,b in m.execute('select p.service_id,e.valid_from_hi,e.valid_to_lo,p.route_id,p.from_node,p.to_node from service_part p join service_edition e on e.service_id=p.service_id and e.edition=p.edition'):parts[i].append((x,y,r,edges(r,a,b)))
-    for o,r,a,b,x,y,g in m.execute('select service_id,'+q.format('service_color')):
+    for o,r,a,b,x,y,g in m.execute('select service_id,'+q.format('service_mark')):
         for p,q_,r_,es in parts[o]:
             if r and r!=r_ or max(x,p)>=min(y,q_):continue
             for e in es&edges(r_,a,b) if r else es:out[e,g,o].append((max(x,p),min(y,q_)))

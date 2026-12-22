@@ -193,7 +193,7 @@ for name in _names:
         if ("'"+k+"'") not in _code and ('"'+k+'"') not in _code:_uf.add(f'{name}:{pa+"." if pa else ""}{k}')
 _bad['읽는 코드가 없는 새 칸(도구가 읽게 하거나 메모면 _로 시작하는 이름·note 칸으로)']+=sorted(_uf-_base_uf)
 _bad['기준 목록(_baseline.json)의 낡은 행(근거가 생겼거나 행이 없어짐: 목록에서 지울 것)']+=[('_unread_fields',k) for k in sorted(_base_uf-_uf)]
-_bad['곁 파일의 떠도는 행(보정 파일에 없는 열쇠)']+=[(os.path.basename(f),'보정 파일이 없음') for f in sorted(glob.glob(os.path.join(_PD,'*.json'))) if os.path.basename(f) not in _names+['_baseline.json','_stamps.json']]
+_bad['곁 파일의 떠도는 행(보정 파일에 없는 열쇠)']+=[(os.path.basename(f),'보정 파일이 없음') for f in sorted(glob.glob(os.path.join(_PD,'*.json'))) if os.path.basename(f) not in _names+['_baseline.json','_stamps.json','_color_before.json']]   # _color_before: 셈하기 전 색의 보관본
 _bad={k:list(dict.fromkeys(v)) for k,v in _bad.items() if v}
 if _bad:
     for k,v in _bad.items():

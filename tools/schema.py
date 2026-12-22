@@ -132,12 +132,13 @@ T('route_stop_period','master','route_id:T!>route seq:I! node_id:T!>node kind:T!
 T('hub_pair','master','hub_id:T!>hub node_a:T!>node node_b:T!>node valid_from:T! valid_to:T! overlap:I! basis:T!',period=True)
 T('track_link','master','at_node:T!>node line_a:T!>line line_b:T!>line kind:T! valid_from:T! valid_to:T! source:T',period=True)
 T('line_period','master','line_id:T!>line from_node:T>node to_node:T>node kind:T! name_ja:T! kana:T operator_id:T>operator member_line_id:T>line valid_from:T valid_to:T! source:T!',pack=True,period=True)
-# 경로 표시의 식별 색·노선 기호·기호 꼴 (docs/research/v1.1.0-route-display-design.md §7.1, 스키마 6). 구간 열(route_id·from_node·to_node)이 NULL이면 노선(계통) 전체,
-# 아니면 그 계통 위 두 노드 사이다(line_gauge·line_period와 같은 꼴. 참조 검사가 계통·노드를 보고, 키의 같은 값 검사는 컴파일 t()가 NULL끼리도 본다). hex는 대문자 RRGGBB,
+# 노선 기호·기호 꼴 (DESIGN §2.7 「노선 기호」). 구간 열(route_id·from_node·to_node)이 NULL이면 노선(계통) 전체,
+# 아니면 그 계통 위 두 노드 사이다(line_gauge·line_period와 같은 꼴. 참조 검사가 계통·노드를 보고, 키의 같은 값 검사는 컴파일 t()가 NULL끼리도 본다). code가 NULL인 노선 구간 행은 그 구간에
+# 노선 전체의 기호를 쓰지 않는다는 뜻이다(기호 없는 안내 구간 badge는 노선 색 칩만 닮). 색은 여기 없고 아래 line_hue다.
 # shape는 꼴 어휘 JSON(없으면 공통 배지), wide는 노선 총칭인 넓은 계통(1). src는 근거 글이라 팩에 넣지 않는다.
-# line_color.badge는 역 찾기 줄에 운행 계통 배지와 나란히 다는 구간 행(1, 스키마 7): 구간 애칭처럼 계통이 아닌 안내 구간의 기호·색이다
-T('line_color','master','line_id:T!>line route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! hex:T code:T shape:T emblem:T>emblem badge:I! src:T!-',pack=True,period=True,pk=('line_id','route_id','from_node','to_node','valid_from_lo'))
-T('service_color','master','service_id:T!>service route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! hex:T code:T shape:T emblem:T>emblem wide:I! src:T!-',pack=True,period=True,pk=('service_id','route_id','from_node','to_node','valid_from_lo'))
+# line_mark.badge는 역 찾기 줄에 운행 계통 배지와 나란히 다는 구간 행(1, 스키마 7): 구간 애칭처럼 계통이 아닌 안내 구간의 기호다
+T('line_mark','master','line_id:T!>line route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! code:T shape:T emblem:T>emblem badge:I! src:T!-',pack=True,period=True,pk=('line_id','route_id','from_node','to_node','valid_from_lo'))
+T('service_mark','master','service_id:T!>service route_id:T>route from_node:T>node to_node:T>node valid_from:T valid_to:T! code:T shape:T emblem:T>emblem wide:I! src:T!-',pack=True,period=True,pk=('service_id','route_id','from_node','to_node','valid_from_lo'))
 # 노선 색의 결과 (docs/rules/line-colour.md, 셈 tools/color_table.py). line_hue는 노선에 속한 모든 칸과 날짜를 빈틈과 겹침 없이 덮는다: 회색도 hex가 NULL인 한 줄이고,
 # 줄이 없는 자리는 빌드 오류다. kind는 line(제 색)·article(문서의 색 칸)·single_service(모든 역에 서는 하나뿐인 계통)·company·none·pinned, start_known 0은 「시작 모름」.
 # service_hue는 계통의 제 색이다. 없는 계통은 달리는 구간의 line_hue를 쓴다. line_own_hue는 색이 여럿인 노선에서 노선 전체에 준 제 색(작은 칩)이다

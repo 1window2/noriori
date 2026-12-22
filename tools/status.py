@@ -131,22 +131,28 @@ out+=f"""
 """
 for s_,c_,k_ in m.execute('select geometry_source,count(*),sum(km) from edge e join edge_km k on k.edge_id=e.id group by 1 order by 2 desc'):out+=f'| {GSRC.get(s_,s_)} | {c_} | {km(k_)} |\n'
 def _colors_md():
-    """현행 노선 가운데 식별 색이 있는 노선 수와 km 몫, 행 수 (docs/research/v1.1.0-route-display-design.md §8.1). 표가 없는 옛 판이면 빈 글"""
-    if 'line_color' not in TABLES:return '이 판에는 식별 색 표가 없습니다.\n'
-    cur_=dict(m.execute("select a.line_id,sum(k.km) from edge_attr a join edge_km k on k.edge_id=a.edge_id join edge_life l on l.edge_id=a.edge_id "
-                        "where a.valid_to='ongoing' and l.valid_to='ongoing' and l.status='open' and a.denominator_class!='hidden' group by a.line_id"))
-    col_={r_[0] for r_ in m.execute("select line_id from line_color where route_id is null")}
-    t_=sum(cur_.values()) or 1;k_=sum(v_ for l_,v_ in cur_.items() if l_ in col_)
-    by_=dict(m.execute("select case when src like '%wikidata%' then 'wikidata' else 'hand' end,count(*) from line_color group by 1"))
-    sv_=m.execute("select count(*),sum(hex is not null),sum(code is not null),sum(shape is not null),sum(wide) from service_color where route_id is null").fetchone()
+    """오늘의 노선 색이 어느 갈래에서 왔는지(km)와 기호 행 수. 규칙은 docs/rules/line-colour.md"""
+    if 'line_hue' not in TABLES:return '이 판에는 노선 색 표가 없습니다.\n'
+    import color_table
+    net_=color_table.Net(m);kinds_={}
+    for r_,a_,b_,k_ in m.execute("select route_id,from_node,to_node,kind from line_hue where valid_to='ongoing'"):
+        for i_ in range(*net_.span(r_,a_,b_)):kinds_[(r_,i_)]=k_
+    # 두 계통이 함께 지나는 칸은 한 번만 센다(먼저 나온 계통의 갈래)
+    at_={e_:kinds_.get((r_,i_)) for r_ in sorted(net_.edge,reverse=True) for i_,e_ in net_.edge[r_].items()}
+    by_=collections.Counter()
+    for e_,k_ in m.execute("select a.edge_id,k.km from edge_attr a join edge_km k on k.edge_id=a.edge_id join edge_life l on l.edge_id=a.edge_id "
+                           "where a.valid_to='ongoing' and l.valid_to='ongoing' and l.status='open' and a.denominator_class!='hidden' group by a.edge_id"):by_[at_.get(e_)]+=k_ or 0
+    t_=sum(by_.values()) or 1;KIND={'line':'노선의 제 색','article':'문서의 색 칸','single_service':'모든 역에 서는 하나뿐인 계통','company':'회사 색','pinned':'지정','none':'회색(색 없음)',None:'결과 없음'}
+    sv_=m.execute("select count(*),sum(code is not null),sum(shape is not null),sum(wide) from service_mark where route_id is null").fetchone()
     em_=dict(m.execute('select show,count(*) from emblem group by 1'))
-    return f"""| 항목 | 값 |
+    out='| 노선 색의 갈래 (오늘, 현행 km) | km | 몫 |\n|---|---|---|\n'+''.join(f'| {KIND[k_]} | {km(by_[k_])} | {100*by_[k_]/t_:.1f}% |\n' for k_ in KIND if by_[k_])
+    return out+f"""
+| 항목 | 값 |
 |---|---|
-| 현행 노선 가운데 노선 색 있음 | {sum(1 for l_ in cur_ if l_ in col_)} / {len(cur_)} (현행 km {km(k_)} / {km(t_)}, {100*k_/t_:.1f}%) |
-| 노선 색 행 (Wikidata P465 근사 / 손·공식) | {by_.get('wikidata',0)} / {by_.get('hand',0)} (구간 행 {one("select count(*) from line_color where route_id is not null")}) |
-| 노선 기호 행 / 꼴 행 | {one('select count(*) from line_color where code is not null')} / {one('select count(*) from line_color where shape is not null')} |
-| 운행 계통 행: 색 / 기호 / 꼴 / 넓은 계통 | {sv_[1] or 0} / {sv_[2] or 0} / {sv_[3] or 0} / {sv_[4] or 0} (계통 {one('select count(*) from service')}개 중 행 {sv_[0]}) |
-| 노선 기호 그림: 운영사 파일 / 벡터 / 공통 배지 | {em_.get('official',0)} / {em_.get('vector',0)} / {em_.get('common_badge',0)} (그림이 붙은 노선 행 {one('select count(*) from line_color where emblem is not null')}, 계통 행 {one('select count(*) from service_color where emblem is not null')}) |
+| 색 결과 줄: 노선 구간·기간 / 계통의 제 색 / 노선 전체의 색 | {one('select count(*) from line_hue')} / {one('select count(*) from service_hue')} / {one('select count(*) from line_own_hue')} |
+| 노선 기호 행 / 꼴 행 / 구간 행 | {one('select count(*) from line_mark where code is not null')} / {one('select count(*) from line_mark where shape is not null')} / {one('select count(*) from line_mark where route_id is not null')} |
+| 운행 계통 행: 기호 / 꼴 / 넓은 계통 | {sv_[1] or 0} / {sv_[2] or 0} / {sv_[3] or 0} (계통 {one('select count(*) from service')}개) |
+| 노선 기호 그림: 운영사 파일 / 벡터 / 공통 배지 | {em_.get('official',0)} / {em_.get('vector',0)} / {em_.get('common_badge',0)} (그림이 붙은 노선 행 {one('select count(*) from line_mark where emblem is not null')}, 계통 행 {one('select count(*) from service_mark where emblem is not null')}) |
 """
 # 현행 칸(edge_attr 영업 중, 운휴 포함)의 구성과 지금 그리는 선의 출처. 출처는 원본 선형(data/source/geometry)의 source이고,
 # 컴파일이 분기점을 끼워 나눈 칸(edge_insert)은 나누기 전 칸의 선형을 잘라 쓰므로 그 칸의 출처로 센다 (11회차 1차 전수 점검 보완 2)
@@ -195,7 +201,7 @@ out+=f"""
 
 파일마다 읽는 곳과 뜻은 [data/README.md](../data/README.md)에 있습니다. 한자로 추정한 읽기(`kana_est.json`, 한글 이름 출처 `estimated`)는 {est}건, 운행 계통은 {one('select count(*) from service')}개입니다.
 
-## 경로 표시 식별 색·노선 기호 (팩 스키마 6·7)
+## 노선 색·노선 기호 (docs/rules/line-colour.md)
 
 {_colors_md()}
 ## 알려진 한계

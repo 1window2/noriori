@@ -85,8 +85,8 @@ for t,c in _tags.items():
         if k in SOURCES and not SOURCES[k]['on']:_leak[k]+=c
 for k in ('namuwiki','wikidata'):
     if not SOURCES[k]['on']:_leak[k]+=n.execute("select count(*) from name where source like ?",(f'%{k}%',)).fetchone()[0]
-# 경로 표시의 식별 색 행(근거 글 src)도 꺼진 출처를 근거로 한 칸이 남으면 안 된다 (컴파일이 그 칸을 뺀다)
-if not SOURCES['wikidata']['on']:_leak['wikidata']+=sum(m.execute(f"select count(*) from {t} where src like '%wikidata%'").fetchone()[0] for t in ('line_color','service_color'))
+# 노선 기호와 노선 색 행(근거 글 src)도 꺼진 출처를 근거로 한 칸이 남으면 안 된다 (컴파일이 그 칸을 뺀다)
+if not SOURCES['wikidata']['on']:_leak['wikidata']+=sum(m.execute(f"select count(*) from {t} where src like '%wikidata%'").fetchone()[0] for t in ('line_mark','service_mark','line_hue','service_hue'))
 _leak={k:_leak.get(k,0) for k,v in SOURCES.items() if not v['on']}
 R['꺼진 출처']=_leak
 json.dump(R,open(os.path.join(BUILD,'verify.json'),'w',encoding='utf-8'),ensure_ascii=False,indent=1)

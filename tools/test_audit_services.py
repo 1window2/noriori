@@ -11,7 +11,7 @@ def ovr(f):
     with open(os.path.join(A.ROOT,'data','overrides',f),encoding='utf-8') as h:return json.load(h)
 def mem(name):
     out=sqlite3.connect(':memory:');src=open_ro(os.path.join(B,name));src.backup(out);src.close();return out
-FILES=('services.json','line_color.json','moved.json','source_revisions.json','service_audit_ok.json','badge_policy.json','service_aliases.json')
+FILES=('services.json','line_mark.json','moved.json','source_revisions.json','service_audit_ok.json','badge_policy.json','service_aliases.json')
 class Audit(unittest.TestCase):
     @classmethod
     def setUpClass(c):
@@ -22,7 +22,7 @@ class Audit(unittest.TestCase):
         c.now=q("select service_id from service_edition where valid_to_lo>='9999' and all_stops=0 and valid_from_lo=valid_from_hi and valid_from_lo>'1990' group by service_id having count(*)=1 order by 1")
         c.now=[i for i in c.now if c.m0.execute('select count(*) from service_edition where service_id=?',(i,)).fetchone()[0]==1 and c.m0.execute('select closed from service where id=?',(i,)).fetchone()[0]==0][0]
         c.many=q("select service_id from service_edition group by service_id having count(*)>2 and max(all_stops)=0 order by 1")[0]
-        c.coded=q("select service_id from service_color where code is not null and route_id is null and valid_to_hi>='9999' and valid_from_lo=valid_from_hi and valid_from_lo>'1990' order by 1")[0]
+        c.coded=q("select service_id from service_mark where code is not null and route_id is null and valid_to_hi>='9999' and valid_from_lo=valid_from_hi and valid_from_lo>'1990' order by 1")[0]
     def run_(s,sql=(),nsql=(),edit=None):
         m,n=sqlite3.connect(':memory:'),sqlite3.connect(':memory:');s.m0.backup(m);s.n0.backup(n)
         for q,*a in sql:assert m.execute(q,a).rowcount>0,q
@@ -98,11 +98,13 @@ class Audit(unittest.TestCase):
         s.assertIn((i,new),[(r[0],r[1]) for r in got['K263a']]);s.assertIn(new,[r[0] for r in got['K267']]);s.assertIn(new,[r[0] for r in got['K265a']])
     def test_code(s):
         d=A.day(AS_OF,20)
-        s.hit('K264b',s.coded,sql=[('update service_color set valid_from_lo=?,valid_from_hi=? where service_id=? and code is not null',d,d,s.coded)])
-        c=[r[1] for r in s.m0.execute('pragma table_info(service_color)')]
-        s.hit('K264a',s.coded,sql=[(f"insert into service_color select {','.join('?' if x=='code' else x for x in c)} from service_color where service_id=? and code is not null",'ZZ',s.coded)])
+        s.hit('K264b',s.coded,sql=[('update service_mark set valid_from_lo=?,valid_from_hi=? where service_id=? and code is not null',d,d,s.coded)])
+        c=[r[1] for r in s.m0.execute('pragma table_info(service_mark)')]
+        s.hit('K264a',s.coded,sql=[(f"insert into service_mark select {','.join('?' if x=='code' else x for x in c)} from service_mark where service_id=? and code is not null",'ZZ',s.coded)])
     def test_code_contrast(s):
-        s.hit('K264d',s.coded,sql=[('update service_color set hex=?,shape=? where service_id=? and code is not null','FFEE00',json.dumps({'frame':'circle','style':'fill','ink':'FFFFFF'}),s.coded)])
+        s.hit('K264d',s.coded,sql=[('update service_mark set shape=? where service_id=? and code is not null',json.dumps({'frame':'circle','style':'fill','ink':'FFFFFF','fill':'FFEE00'}),s.coded)])
+        # 바탕을 적지 않은 꼴은 셈한 노선 색을 바탕으로 본다
+        s.hit('K264d',s.coded,sql=[('update service_mark set shape=? where service_id=? and code is not null',json.dumps({'frame':'circle','style':'fill','ink':'FFFFFF'}),s.coded),('delete from service_hue where service_id=?',s.coded),("insert into service_hue(service_id,valid_from_lo,valid_from_hi,valid_to,valid_to_lo,valid_to_hi,hex,start_known,src) values(?,'0001-01-01','0001-01-01','ongoing','9999-12-31','9999-12-31','FFEE00',0,'x')",s.coded)])
     def test_names(s):
         s.hit('K265a',s.now,nsql=[("delete from name where entity_type='service' and entity_id=? and lang='ko'",s.now)])
         i=next(x['id'] for x in s.o0['services.json'] if '–' in x['ja']);s.hit('K265b',i,nsql=[("update name set text='없는 선 (어디–저기)' where entity_type='service' and entity_id=? and lang='ko'",i)])
@@ -114,8 +116,8 @@ class Audit(unittest.TestCase):
         def level(o,_):s.row(o,s.now).pop('_level')
         s.hit('K266a',s.now,edit=no_why);s.hit('K266a',s.now,edit=level);s.hit('K266b',s.now,edit=no_url);s.hit('K266c',s.now,edit=null);s.hit('K266d',s.now,edit=date)
     def test_line_sources(s):
-        x=next(r for r in s.o0['line_color.json']['rows'] if r.get('code'));k=s.o0['line_color.json']['rows'].index(x)
-        def bare(o,_):o['line_color.json']['rows'][k]['code_src']='들은 말'
+        x=next(r for r in s.o0['line_mark.json']['rows'] if r.get('code'));k=s.o0['line_mark.json']['rows'].index(x)
+        def bare(o,_):o['line_mark.json']['rows'][k]['code_src']='들은 말'
         s.hit('K266e',x['line'],edit=bare);s.hit('K266f',x['line'],edit=bare)
     def test_lock(s):
         def gone(o,lock):lock.remove(s.now)
@@ -140,19 +142,11 @@ class Audit(unittest.TestCase):
         old=next(k for k,x in s.o0['service_aliases.json'].items() if isinstance(x,dict) and x.get('alias_of'))
         got=s.run_(nsql=[("update name set text=? where entity_type='line' and entity_id=? and lang='ja'",old,line)]);s.assertTrue(got['K270a'])
     def test_colour_evidence(s):
-        # 한 근거의 색은 함께 쓰거나 함께 쓰지 않는다. 京都市電·大阪市電은 표의 색이 말뿐이라 모두 쓰지 않는다
-        off=[x['id'] for x in s.o0['services.json'] if x.get('color_unused') and not x.get('color')];i,j=off[-2:];wiki='위키백과 oldid 1 (medium)'
-        def back(o,_):x=s.row(o,i);x['color'],x['color_src']=x['color_unused']['value'],x['color_unused']['src'];del x['color_unused']
-        got=s.run_(edit=back);s.assertIn(i,[r[0] for k in('K272a','K272b') for r in got[k]])
-        def pair(h,src):
-            def f(o,_):
-                for q,c in((i,h),(j,'#123456')):x=s.row(o,q);x.pop('color_unused');x['color'],x['color_src']=c,src
-            return f
-        s.assertEqual({r[0] for r in s.run_(edit=pair('#008000',wiki))['K272a']},{i,j})
-        # 색 이름과 같은 값이라도 회사가 낸 값이거나 값마다 근거가 달린 표의 값이면 그대로 둔다
-        for src in('https://example.co.jp/map.pdf (high)','https://ja.wikipedia.org/w/index.php?title=日本の鉄道ラインカラー一覧&oldid=1 (medium)'):s.assertEqual(s.run_(edit=pair('#008000',src))['K272a'],[])
-        def bare(o,_):s.row(o,i)['color_unused']['why']=''
-        s.hit('K272c',i,edit=bare)
+        # 문서가 색을 말로만 적어 색 이름의 값(008000)으로 옮긴 것은 쓰지 않는다. 회사가 낸 값이거나 값마다 근거가 달린 표의 값이면 그대로 둔다
+        i=s.m0.execute('select service_id from service_hue order by 1').fetchone()[0]
+        put=lambda src:[('update service_hue set hex=?,src=? where service_id=?','008000',src,i)]
+        s.hit('K272',i,sql=put('위키백과 oldid 1 (medium)'))
+        for src in('https://example.co.jp/map.pdf (high)','https://ja.wikipedia.org/w/index.php?title=日本の鉄道ラインカラー一覧&oldid=1 (medium)'):s.assertEqual(s.run_(sql=put(src))['K272'],[])
     def test_naming(s):
         # 이름 규칙 K273(docs/rules/service-name.md). 단계마다 지금 다니는 계통 하나를 골라 기록이나 이름을 하나씩 망가뜨린다
         now=[x for x in s.o0['services.json'] if x.get('naming')];by=lambda f:next(x['id'] for x in now if f(x))
@@ -178,7 +172,7 @@ class Audit(unittest.TestCase):
         s.hit('K274','s_kanazawa_tram_4',sql=[("delete from route_link where route_id='r_kanazawashinai_line_hashibacho_higashi_kanazawa' and kind='continue' and next_stop_node='n_owaricho'",)])
     def test_branch_symbol(s):
         # 가지의 구간 행을 지우면 노선 전체의 기호가 가지까지 덮는다(阪和線 R와 東羽衣). 근거를 적은 예외를 지워도 건다
-        s.hit('K276','l_hanwa_line',sql=[("delete from line_color where line_id='l_hanwa_line' and route_id is not null",)])
+        s.hit('K276','l_hanwa_line',sql=[("delete from line_mark where line_id='l_hanwa_line' and route_id is not null",)])
         def bare(o,_):o['service_audit_ok.json']['rows']=[x for x in o['service_audit_ok.json']['rows'] if x['check']!='K276']
         s.hit('K276','l_koizumi_line',edit=bare)
     def test_unused_exception(s):

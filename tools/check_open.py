@@ -21,7 +21,7 @@ m=sqlite3.connect(f"file:{os.path.join(BUILD,'master.sqlite')}?mode=ro",uri=True
 n=sqlite3.connect(f"file:{os.path.join(BUILD,'names.sqlite')}?mode=ro",uri=True)
 FLOOR='1950-01-01'
 # 표 → 개체 칸. 표가 새로 생기면 여기에 없어 실패한다(빠뜨리지 않게)
-ENT={'line_color':'line_id','service_color':'service_id','name':'entity_id','name_route':'entity_id','stop_mark':'node_id','stop_mark_route':'node_id','route_stop':'node_id','route_stop_period':'node_id',
+ENT={'line_mark':'line_id','service_mark':'service_id','name':'entity_id','name_route':'entity_id','stop_mark':'node_id','stop_mark_route':'node_id','route_stop':'node_id','route_stop_period':'node_id',
      'route_stop_select':'node_id','route_stop_gap':'node_id','route_stop_carryover':'node_id','junction':'node_id','edge_life':'edge_id','edge_km_period':'edge_id',
      'edge_attr':'edge_id','edge_one_way':'edge_id','season_off':'edge_id','line_period':'line_id','line_gauge':'line_id','line_dup':'node_id','archive_stop':'id',
      'archive_line':'id','archive_node_link':'archive_id','route_link':'route_id','route_link_reverse':'route_id','route_link_carryover':'route_id',
@@ -31,7 +31,7 @@ ENT={'line_color':'line_id','service_color':'service_id','name':'entity_id','nam
 # 다른 표의 기간을 옮겨 적은 파생 표
 DERIVED={'route_link','route_link_reverse','route_link_carryover','route_parallel','route_stop_select','route_stop_gap','route_stop_carryover','denominator_unit',
          'edge_attr','closed_section','map_marker','stop_mark','stop_mark_route','name_route','archive_node_link','hub_pair','line_hue','service_hue','line_own_hue'}
-TL={'line_color':'노선 식별 색','service_color':'계통 식별 색','name':'이름','route_stop':'정차','route_stop_period':'정차 기간','junction':'분기','edge_life':'구간','edge_km_period':'km 기간','line_period':'노선 기간',
+TL={'line_mark':'노선 기호','service_mark':'계통 기호','name':'이름','route_stop':'정차','route_stop_period':'정차 기간','junction':'분기','edge_life':'구간','edge_km_period':'km 기간','line_period':'노선 기간',
     'line_gauge':'궤간','archive_stop':'열람 전용 역','archive_line':'열람 전용 노선','track_link':'선로 연결','stop_direction':'편방향 정차','season_off':'계절 운휴',
     'node_move':'이설','station_split':'나뉜 역','service':'계통','service_edition':'계통 판','route_temp_window':'임시 영업','edge_one_way':'한 방향','line_dup':'겹친 노선',
     'bus_section':'대행 버스','route':'계통','route_link':'직통·이음','route_link_reverse':'직통·이음(역방향)','route_link_carryover':'직통·이음(이관)',

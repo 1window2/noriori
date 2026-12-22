@@ -170,7 +170,7 @@ final class LegAsk {
 /// DB마다 언어 차례별 이름 책. 세션 안에서 팩은 바뀌지 않는다(판을 바꾸면 DB가 다시 열림).
 final _books = Expando<Map<String, NameBook>>('name books');
 
-/// DB마다 식별 색·노선 기호 표. 팩을 붙인 뒤 처음 물을 때 한 번 읽는다.
+/// DB마다 노선 색·노선 기호 표. 팩을 붙인 뒤 처음 물을 때 한 번 읽는다.
 final _marks = Expando<RouteMarks>('route marks');
 
 /// 데이터 팩을 읽는 쿼리. 앱 코드는 `node`가 아니라 `node_public`을 읽는다
@@ -460,7 +460,7 @@ final class PackReader {
     };
   }
 
-  /// 경로 표시의 식별 색·노선 기호·기호 꼴·기호 그림 (팩 `line_color`·`service_color`·`emblem`, 스키마 6~8). 두 표를 한 번 읽어 DB마다 들고 있다.
+  /// 노선 기호·기호 꼴·기호 그림과 노선 색 (팩 `line_mark`·`service_mark`·`emblem`과 `line_hue`·`service_hue`·`line_own_hue`). 표들을 한 번 읽어 DB마다 들고 있다.
   /// 구간 열이 NULL이면 노선(계통) 전체 행이다. 구간 행이 가리키는 계통의 노드 순번도 함께 읽어 [RouteMarks.lineOver]·[RouteMarks.serviceOver]가 칸 단위로 고른다.
   Future<RouteMarks> routeMarks() async => _marks[_db] ??= await _readMarks();
 
@@ -500,8 +500,8 @@ final class PackReader {
               badge: row.read<int>('badge') == 1,
             ),
         ];
-    final lines = await read('line_color', 'line_id', badge: 'badge');
-    final services = await read('service_color', 'service_id', wide: 'wide');
+    final lines = await read('line_mark', 'line_id', badge: 'badge');
+    final services = await read('service_mark', 'service_id', wide: 'wide');
     int? color(QueryRow row) => switch (row.read<String?>('hex')) {
           final hex? => int.parse(hex, radix: 16),
           null => null,

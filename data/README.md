@@ -60,8 +60,8 @@ python3 -I tools/status.py
 | `junction_side.json`, `extend.json`, `tram_systems.json`, `parallel_runs.json`, `bus_through.json` | 컴파일 | 분기 방향, 끝 이어짐 방면, 노면전차 계통표, 병주 판정, 버스 구간 |
 | `km_confirmed.json`, `km_era.json`, `km_era_hand.json`, `km_era_period.json` | 컴파일 | 확정 km(「?」를 뗌), 노선별 시대 km(생성 표·손 행), 기간 km |
 | `kana_fix.json`, `archive_lines.json`, `archive_node.json`, `service_aliases.json`, `noritsubushi_map.json` | 컴파일 | 읽기 고침(계통 읽기는 컴파일이 끝 노드 읽기를 이어 만들고, 이름 토막이나 읽기가 그와 다른 계통만 route 행으로 둠), 열람 전용 노선, 열람 전용 역과 기존 노드 잇기, 찾기 별칭(노선·운행 계통, 노선 한 구간의 애칭은 `sections`, 같은 대상의 다른 표기는 `alias_of`), 노리츠부시 대응표 |
-| `color_facts.json`, `company_colors.json` | 컴파일 | 노선 색의 사실(누가, 무엇에 대해, 언제 말한 색인지 한 줄씩. `names`는 구간을 부르는 공식 이름)과 회사 색. 칸의 뜻과 색을 고르는 규칙은 `docs/rules/line-colour.md` 하나에만 있음. 칸 검사는 `tools/colors.py` |
-| `line_color.json`, `badge_policy.json` | 컴파일 | 경로 표시의 노선 식별 색·노선 기호·기호 꼴(행마다 `color`·`code`·`shape`와 근거 `*_src`, 구간 행은 `route`·`from`·`to`, 역 찾기 줄에도 다는 안내 구간 행은 `badge: true`, 기간 `valid_from`·`valid_to`. `by: wikidata` 행은 `tools/dev/line_colors.py`가 사본 `source/colors/wikidata_p465.json`으로 다시 만들고 손 행이 이김), 운영사별 노선 기호 꼴 허용(조항 근거)과 기호 그림의 가장 높은 갈래·옆 간격·둘레 흰 원·고른 꼴. 운행 계통의 같은 칸은 `services.json` 행(컴파일이 직접 읽음, DESIGN §2 「식별 색·노선 기호」) |
+| `color_facts.json`, `company_colors.json` | 컴파일 | 노선 색의 사실(누가, 무엇에 대해, 언제 말한 색인지 한 줄씩. `names`는 구간을 부르는 공식 이름)과 회사 색. 칸의 뜻과 색을 고르는 규칙은 `docs/rules/line-colour.md` 하나에만 있음. 칸 검사는 `tools/colors.py`. 셈하기 전에 손으로 적혀 있던 색은 `provenance/_color_before.json`(읽는 코드 없음), 문서의 색 칸을 모은 Wikidata 사본은 `data/source/colors/wikidata_p465.json`(근거 보관용, 빌드는 읽지 않음) |
+| `line_mark.json`, `badge_policy.json` | 컴파일 | 노선 기호와 기호 꼴(행마다 `code`·`shape`와 근거 `*_src`, 구간 행은 `route`·`from`·`to`, 노선 전체의 기호를 쓰지 않는 구간은 `no_code: true`, 역 찾기 줄에도 다는 안내 구간 행은 `badge: true`, 기간 `valid_from`·`valid_to`). 색은 적지 않음(색 칸이 있으면 컴파일이 멈춤). 운영사별 노선 기호 꼴 허용(조항 근거)과 기호 그림의 가장 높은 갈래·옆 간격·둘레 흰 원·고른 꼴. 운행 계통의 같은 칸은 `services.json` 행(컴파일이 직접 읽음, DESIGN §2.7 「노선 기호」) |
 | `emblems.json` | 컴파일 | 노선 기호 그림(엠블럼) 한 줄에 하나: 보이는 갈래 `show`, 운영사 파일·벡터 이름, 너비 비율, 오릴 원, 흰 바깥의 출처, 근거 `src`, 본뜬 사진의 만든이 `credit`, 쓰는 노선·계통과 기간 `uses`(기준일 뒤에 본 것은 `[..기준일]`로 적고 본 날은 `src`에). 그림은 앱 자산 `apps/noriori/assets/emblems/`에 있고 규칙·생성은 `tools/emblems.py`(고친 뒤 `--write`). 갈래·그림을 바꾸는 데 앱 코드는 필요 없음 (docs/research/v1.1.0-line-emblems.md) |
 | `as_of.json`, `hand_tables.json`, `suspended.json` | 둘 다 | 기준일과 판과 기록 기준일(`floor_date`), 손 표 묶음(`THROUGH`·`JUNCTION_NOT`·`NOCONT`·`RENAME`·`LINETYPE` 등), 불통 기간 표(컴파일이 suspend·resume 사건으로 펼침. 생성기는 노선 ID만 읽음) |
 | `moved.json`, `split_period.json`, `node_split.json`, `node_identity.json`, `node_fix.json`, `edge_insert.json`, `stop_status.json`, `hub_pairs.json`, `line_gauge.json` | 둘 다 | 역 이전, 나뉜 역, 같은 이름의 다른 시설, 끝 노드의 정체, 노드 값, 칸에 끼우는 노드, 仮·臨 기간, 환승 쌍, 궤간 |
@@ -182,7 +182,6 @@ bash tools/sync_pack.sh
 python3 -I tools/wiki_fetch.py <제목 목록> data/imports/wiki      # 노선 문서
 python3 -I tools/wiki_station.py                                 # 역 문서
 python3 -I tools/wd_fetch.py data/imports/wikidata/stations.json # Wikidata
-python3 -I tools/dev/line_colors.py --fetch                      # Wikidata P465 색 사본(source/colors/wikidata_p465.json, CC0라 저장소에 둠). 뒤에 --write로 색 행을 다시 만듦
 python3 -I tools/fill_kana.py                                    # 읽기가 빈 항목 목록
 python3 -I tools/wiki_kana.py data/candidates/kana_want.json data/imports/wiki/kana.json
 python3 -I tools/osm_fetch.py                                    # OSM 선로. Overpass를 1도 칸씩 천천히 부른다

@@ -16,7 +16,6 @@
 | `apply_km_research.py` | 조사로 확정한 역 km를 칸 km 보정 행으로 바꿈 |
 | `km_era.py` | 국철·JR 시대 km 표(`data/overrides/km_era.json`) 다시 만듦 |
 | `freight_hidden.py` | 화물 전용 구간 표를 컴파일 단계 보정 행으로 펼침 |
-| `line_colors.py` | 노선·운행 계통 식별 색의 Wikidata 사본 받기(`--fetch`), 사본으로 `data/overrides/line_color.json`의 `by: wikidata` 행 다시 만들기와 `services.json`의 빈 색 채우기(`--write`), 수집 결과 파일의 색·기호·꼴 칸 미리 검사(`--check`) |
 | `kanji_readings.py` | 한자별 읽기 표(`data/overrides/kanji_readings.json`) 다시 만듦 |
 | `platforms.py` | 환승역 승강장 자리(`data/overrides/platforms/n05.yaml`)를 N05에서 고름 |
 | `n05_closed.py`, `n05_fill.py` | 선 없는 폐선 구간의 경로를 N05와 대조·보충 |

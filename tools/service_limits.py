@@ -71,7 +71,7 @@ def main():
     from audit_services import Services,ROOT
     from common import open_ro
     P=os.path.join(ROOT,'data','overrides','services.json');o=lambda f:json.load(open(os.path.join(ROOT,'data','overrides',f),encoding='utf-8'))
-    src=o('services.json');b=os.path.join(ROOT,'build');S=Services(open_ro(os.path.join(b,'master.sqlite')),open_ro(os.path.join(b,'names.sqlite')),src,o('line_color.json'),o('moved.json'),o('as_of.json')['as_of'])
+    src=o('services.json');b=os.path.join(ROOT,'build');S=Services(open_ro(os.path.join(b,'master.sqlite')),open_ro(os.path.join(b,'names.sqlite')),src,o('line_mark.json'),o('moved.json'),o('as_of.json')['as_of'])
     n=bad=0
     for r in src:
         eds=order(r['editions'])

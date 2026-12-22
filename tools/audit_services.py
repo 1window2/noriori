@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270, K272~K274, K276). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_color.json)만 읽고 모든 계통·모든 기호 행을 본다.
+# 운행 계통·노선 기호·구간 찾는 말의 무결성 감사 (K260~K270, K272~K274, K276). 완성된 DB(build/master.sqlite·names.sqlite)와 정의(services.json·line_mark.json)만 읽고 모든 계통·모든 기호 행을 본다.
 # tools/audit_db.py가 부른다. 혼자 돌리면(python3 -I tools/audit_services.py [빌드 폴더]) 항목마다 건수와 표본을 찍는다.
 # 예외는 data/overrides/service_audit_ok.json의 행 하나씩(check·id·key·why)이고, 걸리지 않게 된 예외 행은 K269가 알린다. 조용히 건너뛰지 않는다.
 import collections,datetime,json,os,re,sys,unicodedata
@@ -33,8 +33,8 @@ def contrast(a,b):
     x,y=sorted((_lum(a),_lum(b)));return (y+.05)/(x+.05)
 class Services:
     """계통 판마다 그날의 선로를 펼쳐 두는 읽기 전용 모형"""
-    def __init__(s,m,n,services,colors,moved,as_of):
-        s.m,s.n,s.src,s.colors,s.as_of=m,n,services,colors,as_of
+    def __init__(s,m,n,services,marks,moved,as_of):
+        s.m,s.n,s.src,s.marks,s.as_of=m,n,services,marks,as_of
         q=lambda x:[tuple(r) for r in m.execute(x)]
         s.life=collections.defaultdict(list)
         for e,a,b,c,d,st in q('select edge_id,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi,status from edge_life'):s.life[e].append((a,b,c,d,st))
@@ -319,33 +319,36 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
     for r,l in S.line_of.items():
         for e in S.redge[r]:whole[l].add(e)
     own=collections.defaultdict(list)
-    for r in S.m.execute('select service_id,route_id,from_node,to_node,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi,hex,code,shape,wide from service_color'):own[r[0]].append(tuple(r)[1:])
+    for r in S.m.execute('select service_id,route_id,from_node,to_node,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi,code,shape,wide from service_mark'):own[r[0]].append(tuple(r)[1:])
+    # 제 색: 계통은 service_hue, 노선은 구간마다의 line_hue(시작, 끝, 색)
+    hue=collections.defaultdict(set)
+    for q in('select service_id,valid_from_lo,valid_to_hi,hex from service_hue','select line_id,valid_from_lo,valid_to_hi,hex from line_hue where hex is not null'):
+        for i,a,b,h in S.m.execute(q):hue[i].add((a,b,h))
     bare=lambda t:re.sub(EVEN,'',t or '')
     for x in flat:
         lines={l for e_ in x[4] for l,o,a,b in S.oper[e_] if a<=x[2]<b}
         for l in lines:
             live={e_ for e_ in {e_ for e_,v in S.oper.items() if False} or whole[l] if S.life_on(e_,x[2])=='open' and any(l2==l and a<=x[2]<b for l2,o,a,b in S.oper[e_])}
-            if live and live==set(x[4]) and bare(S.name(x[0]))==bare(S.ja('line',l)) and not any(c[7] or c[8] for c in own[x[0]]):R['K263c'].append((x[0],l,x[2]))
-    # ---- 기호·색
+            if live and live==set(x[4]) and bare(S.name(x[0]))==bare(S.ja('line',l)) and not any(c[7] for c in own[x[0]]) and x[0] not in hue:R['K263c'].append((x[0],l,x[2]))
+    # ---- 기호
     lc=collections.defaultdict(list)
-    for r in S.m.execute('select line_id,route_id,from_node,to_node,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi,hex,code,shape from line_color'):lc[r[0]].append(tuple(r)[1:])
+    for r in S.m.execute('select line_id,route_id,from_node,to_node,valid_from_lo,valid_from_hi,valid_to_lo,valid_to_hi,code,shape from line_mark'):lc[r[0]].append(tuple(r)[1:])
     for t_,rows in (('계통',own),('노선',lc)):
         for i,cs in rows.items():
-            wh=[c for c in cs if c[0] is None and c[8]]
+            wh=[c for c in cs if c[0] is None and c[7]]
             for k,x in enumerate(wh):
                 for y in wh[k+1:]:
-                    if x[8]!=y[8] and x[4]<y[5] and y[4]<x[5]:R['K264a'].append((i,x[8]+'/'+y[8],max(x[3],y[3])))
+                    if x[7]!=y[7] and x[4]<y[5] and y[4]<x[5]:R['K264a'].append((i,x[7]+'/'+y[7],max(x[3],y[3])))
             for c in cs:
-                if c[8] and c[3]>S.as_of:R['K264b'].append((i,c[8],'기준일 뒤 시작',c[3]))
-                if c[8] and c[6]>=END and c[4]>S.as_of:R['K264b'].append((i,c[8],'시작의 늦은 쪽이 기준일 뒤',c[4]))
-                if c[8] and c[3]<'1950-01-01' and c[4]>='9999':R['K264b'].append((i,c[8],'기호가 생긴 날 근거 없음',c[3]))
-                if t_=='계통' and (c[6]<=S.svc[i][1] or S.svc[i][4]<=c[3]):R['K264b'].append((i,c[8] or c[7],'계통 기간 밖의 색·기호 행',c[3],c[6]))
-                if c[8]:
-                    sh=json.loads(c[9]) if c[9] else {}
-                    fill=(sh.get('fill') or c[7] or '').upper();ink=sh.get('ink');style=sh.get('style')
-                    paper=fill if style=='fill' else 'FFFFFF'
-                    if ink=='line':ink=c[7]
-                    if ink and paper and re.fullmatch('[0-9A-Fa-f]{6}',str(ink)) and contrast(str(ink),paper)<1.5:R['K264d'].append((i,c[8],ink,paper,round(contrast(str(ink),paper),2)))
+                if c[7] and c[3]>S.as_of:R['K264b'].append((i,c[7],'기준일 뒤 시작',c[3]))
+                if c[7] and c[6]>=END and c[4]>S.as_of:R['K264b'].append((i,c[7],'시작의 늦은 쪽이 기준일 뒤',c[4]))
+                if c[7] and c[3]<'1950-01-01' and c[4]>='9999':R['K264b'].append((i,c[7],'기호가 생긴 날 근거 없음',c[3]))
+                if t_=='계통' and (c[6]<=S.svc[i][1] or S.svc[i][4]<=c[3]):R['K264b'].append((i,c[7] or '','계통 기간 밖의 기호 행',c[3],c[6]))
+                if c[7] and c[8]:
+                    sh=json.loads(c[8]);style=sh.get('style');fill=sh.get('fill')
+                    for h in [fill.upper()] if fill else sorted({h for a,b,h in hue[i] if a<c[6] and c[3]<b}):
+                        ink=h if sh.get('ink')=='line' else sh.get('ink');paper=h if style=='fill' else 'FFFFFF'
+                        if ink and re.fullmatch('[0-9A-Fa-f]{6}',str(ink)) and contrast(str(ink),paper)<1.5:R['K264d'].append((i,c[7],ink,paper,round(contrast(str(ink),paper),2)))
     # 노선 전체의 기호 행은 같은 때 그 노선의 가지(본선과 다른 선로)까지 덮는다. 운영사 노선도는 가지를 기호 없이 그리기도 하므로(阪和線 東羽衣), 가지마다 제 구간 행이 있거나 같은 기호라는 근거(예외 행)가 있어야 한다
     kin=collections.defaultdict(list)
     for r,l in S.line_of.items():kin[l].append(r)
@@ -354,22 +357,10 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
             if S.role[r]=='main':continue
             alone=set(S.redge[r])-{e for q in kin[l] if q!=r for e in S.redge[q]}
             for c in cs:
-                if c[0] is not None or not c[8]:continue
+                if c[0] is not None or not c[7]:continue
                 live=[(max(a,c[4]),min(b,c[5])) for e in alone for l2,o,a,b in S.oper[e] if l2==l and max(a,c[4])<min(b,c[5])]
                 if not live or any(d[0]==r and d[3]<=min(a for a,_ in live) and d[6]>=max(b for _,b in live) for d in cs):continue
-                R['K276'].append((l,r,c[8],min(a for a,_ in live),max(b for _,b in live)))
-    # 같은 칸에서 계통과 노선이 같은 기호를 다른 색으로 갖는 꼴. 회사 하나가 한 기호를 노선마다 다른 색으로 쓰므로(南海 NK, 阪急 HK), 지나는 노선 가운데 하나라도 계통 색과 같으면 어긋남이 아니다
-    for i,cs in own.items():
-        mine=[x for x in flat if x[0]==i]
-        for c in cs:
-            if not (c[8] and c[7]):continue
-            near={}
-            for x in mine:
-                for l in {l for e_ in x[4] for l,o,a,b in S.oper[e_] if a<=x[2]<b}:
-                    for d_ in lc.get(l,()):
-                        if d_[8]==c[8] and d_[7] and max(d_[4],c[4],x[2])<min(d_[5],c[5],x[3]):near.setdefault(l,set()).add(d_[7])
-            if near and not any(c[7] in v for v in near.values()):
-                for l,v in sorted(near.items()):R['K264c'].append((i,l+'/'+c[8],c[7],*sorted(v)))
+                R['K276'].append((l,r,c[7],min(a for a,_ in live),max(b for _,b in live)))
     # ---- 이름
     tri=collections.defaultdict(set)
     for i in ed:
@@ -404,7 +395,7 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
     for x in S.src:
         i=x['id']
         if not LV.search(str(x.get('_level') or '')):R['K266a'].append((i,'_level','근거 수준 없음'))
-        for f in('color','code','shape'):
+        for f in('code','no_code','shape'):
             for c in [x]+list(x.get('marks') or []):
                 if c.get(f) is None:continue
                 s_=str(c.get(f+'_src') or '')
@@ -428,22 +419,11 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
                 if any(v in (revs or {}).get(q,{}).get('dates',()) for q in o_):continue
                 if v in struct(i):continue
                 R['K266d'].append((i,k+'/'+f,'정확한 날의 근거가 없음(까닭 글·인용한 문서 판·선로와 역의 날)',v))
-    # ---- 운행 계통 색: 한 근거의 값은 근거의 힘을 나눠 가진다. 그 가운데 색 이름을 옮긴 값이 있으면 근거가 말뿐인 것이라 모두 쓰지 않는다
-    cs=collections.defaultdict(list)
-    for x in S.src:
-        for c in [x]+list(x.get('marks') or []):
-            if c.get('color') and _colors.unpublished(str(c.get('color_src'))):cs[_colors.evidence(str(c.get('color_src')),x['ja'])].append((x['id'],c['color'],True))
-            u=c.get('color_unused')
-            if u is None:continue
-            if not (isinstance(u,dict) and all(str(u.get(k) or '').strip() for k in('value','src','why'))):R['K272c'].append((x['id'],'color_unused','value·src·why가 다 있어야 함'));continue
-            if _colors.unpublished(str(u['src'])):cs[_colors.evidence(str(u['src']),x['ja'])].append((x['id'],u['value'],False))
-    for e_,v in cs.items():
-        named=[i for i,h,on in v if on and _colors.hex_of(h) in _colors.NAMED]
-        for i,h,on in v:
-            if on and named:R['K272a'].append((i,'color','색 이름을 옮긴 값이 든 근거',e_,h))
-            elif on and not all(z[2] for z in v):R['K272b'].append((i,'color','같은 근거의 다른 값은 쓰지 않음',e_,h))
-    for x in S.colors:
-        for f in('color','code','shape'):
+    # ---- 운행 계통 색: 근거가 색을 말로만 적어(「赤」) CSS 색 이름의 값으로 옮긴 색은 쓰지 않는다. 회사가 낸 값이나 값마다 근거가 달린 표의 값이면 색 이름과 같아도 그 값이다
+    for i,h,s_ in S.m.execute('select service_id,hex,src from service_hue'):
+        if h in _colors.NAMED and _colors.unpublished(s_):R['K272'].append((i,h,s_[:80]))
+    for x in S.marks:
+        for f in('code','no_code','shape'):
             if x.get(f) is None:continue
             s_=str(x.get(f+'_src') or '');k='|'.join(str(x.get(q) or '') for q in('route','from','valid_from'))+'/'+f
             if not level(s_):R['K266e'].append((x['line'],k,'노선 행 근거에 수준 없음',s_[:60]))
@@ -452,8 +432,8 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
     def bounds(v):
         v=str(v or '');z=re.findall(r'\d{4}-\d\d-\d\d',v);return z
     rows=[(x['id'],str(e.get('from')),e.get('from'),e.get('to'),' '.join(e.get('src') or [])+' '+str(e.get('why') or '')) for x in S.src for e in x['editions']]
-    rows+=[(x['id'],'기호',x.get('valid_from'),x.get('valid_to'),str(x.get('code_src'))+str(x.get('color_src'))) for x in S.src]
-    rows+=[(x['line'],'|'.join(str(x.get(q) or '') for q in('code','route','from')),x.get('valid_from'),x.get('valid_to'),str(x.get('code_src'))+' '+str(x.get('color_src'))) for x in S.colors]
+    rows+=[(x['id'],'기호',x.get('valid_from'),x.get('valid_to'),str(x.get('code_src'))) for x in S.src]
+    rows+=[(x['line'],'|'.join(str(x.get(q) or '') for q in('code','route','from')),x.get('valid_from'),x.get('valid_to'),str(x.get('code_src'))) for x in S.marks]
     for i,k,f,t,s_ in rows:
         ids=set(re.findall(r'(?:oldid|revid)[=: ]*(\d{6,})',s_))
         for o in ids:
@@ -602,14 +582,14 @@ TITLES=collections.OrderedDict([
  ('K261g','계통 판의 바깥 한계가 선로에서 셈한 값과 다름(시점만 아는 계통은 seen으로 적고 tools/service_limits.py가 채움)'),
  ('K262a','다니는 계통의 시작이 기준일 뒤'),('K262b','다니는 계통에 기준일에 열려 있지 않은 구간이 있음'),
  ('K262c','시작이 빈 계통이 기록 기준일 앞부터 다닌 근거가 없음(모르는 시작은 [..D]로)'),
- ('K263a','같은 때 선로와 정차역이 같은 계통이 둘'),('K263b','같은 운영사에 같은 때 이름이 같은 계통이 둘'),('K263c','이름·기호·색이 따로 없이 법적 노선 전체와 같은 계통'),
- ('K264a','같은 날 기호가 둘'),('K264b','기호·색 행의 기간이 도입 전·계통 기간 밖·기준일 뒤'),('K264c','같은 구간에서 계통과 노선의 같은 기호가 다른 색'),('K264d','기호 글자와 바탕이 구별되지 않음'),
+ ('K263a','같은 때 선로와 정차역이 같은 계통이 둘'),('K263b','같은 운영사에 같은 때 이름이 같은 계통이 둘'),('K263c','이름·기호·제 색이 따로 없이 법적 노선 전체와 같은 계통'),
+ ('K264a','같은 날 기호가 둘'),('K264b','기호 행의 기간이 도입 전·계통 기간 밖·기준일 뒤'),('K264d','기호 글자와 바탕이 구별되지 않음'),
  ('K265a','운행 계통 이름 3개 언어·읽기 가운데 빈 것'),('K265b','운행 계통 이름의 괄호 역이 역 이름과 다름'),('K265c','세 언어 이름의 짝이 어긋남(한 언어만 같거나 다름)'),('K265d','운행 계통 이름·값에 확인 못 한 표시가 남음'),('K265e','운행 계통의 이름(지금·옛)이 쓰이던 날에 다니는 판이 없음(이름을 바꾼 뒤의 판이 빠짐)'),
  ('K266a','운행 계통 값에 근거나 근거 수준이 없음'),('K266b','운행 계통 근거를 찾아갈 수 없음(URL도 책 이름도 없음)'),('K266c','판의 까닭 글과 값이 어긋남'),('K266d','판의 정확한 날에 근거가 없음'),
- ('K266e','노선 색·기호 행의 근거 수준이 없음'),('K266f','노선 기호 근거를 찾아갈 수 없음'),
+ ('K266e','노선 기호 행의 근거 수준이 없음'),('K266f','노선 기호 근거를 찾아갈 수 없음'),
  ('K267','운행 계통 ID나 판이 잠금·정의와 다름'),
  ('K270a','구간 애칭(찾는 말)이 화면에 보일 수 있는 이름·글에 남음'),('K270b','구간 찾는 말의 이름 3개 언어·읽기·근거 가운데 빈 것'),('K270c','구간 찾는 말의 대상 노선이 정의와 다르거나 색인에 없음'),
- ('K272a','운행 계통 색의 근거가 말뿐임(같은 근거에 색 이름을 옮긴 값이 있음)'),('K272b','한 근거의 계통 색을 일부만 씀'),('K272c','쓰지 않는 색(color_unused)에 값·근거·까닭 가운데 빈 것'),
+ ('K272','운행 계통 색의 근거가 말뿐임(색 이름을 옮긴 값)'),
  ('K273a','다니는 운행 계통에 이름의 단계·근거(회사 목록의 종류·적힌 글자·본 날)가 없음(docs/rules/service-name.md)'),('K273b','운행 계통의 보이는 이름이 회사 목록에 적힌 글자와 다름'),('K273c','구간 항목(3단계)의 이름·이어 달림·둘째 항목·범위가 규칙과 다름'),('K273d','이웃 노선까지 가는 계통(2나)이 한 노선 안이거나 그 노선의 이름이 아님'),
  ('K273e','노선이나 다른 계통과 글자까지 같은 계통 이름'),('K273f','검색어로만 두는 말이 계통 이름으로도 보임'),('K273g','이어 적은 노선 이름(A・B線)이 한 항목이라는 기록이 없음'),('K273h','정식 노선 전 구간과 같은 이름 계통(노선의 별칭으로 둘 것)'),
  ('K274','계통이 간 방면의 이어짐이 없음(노선의 끝 역에서 지나가는 노선으로 나간 쪽)'),
@@ -619,7 +599,7 @@ TITLES=collections.OrderedDict([
 WARN={'K265d'};INFO={'K260i'}
 def run(m,n,OVR,as_of,lock):
     """(열쇠, 제목, 단계, 남은 행) 목록. 예외를 뺀 뒤이고, 쓰이지 않은 예외는 K269다"""
-    S=Services(m,n,OVR('services.json'),OVR('line_color.json')['rows'],OVR('moved.json'),as_of)
+    S=Services(m,n,OVR('services.json'),OVR('line_mark.json')['rows'],OVR('moved.json'),as_of)
     revs=OVR('source_revisions.json')['rows'];ok=OVR('service_audit_ok.json')['rows']
     R=checks(S,revs,OVR('badge_policy.json'),lock);R.update(sections(m,n,OVR('service_aliases.json')));R.update(naming(S,OVR('service_aliases.json')));R.update(directions(S));used=set();out=[]
     allow={(x['check'],x['id'],str(x.get('key',''))):k for k,x in enumerate(ok)}

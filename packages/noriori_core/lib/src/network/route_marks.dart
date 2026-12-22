@@ -2,7 +2,7 @@ import '../date/period.dart';
 import 'line_emblem.dart';
 import 'line_hues.dart';
 
-/// 경로 표시의 노선 기호 한 행 (팩 `line_color`·`service_color`, docs/research/v1.1.0-route-display-design.md §5.4·§6.4·§7.1).
+/// 경로 표시의 노선 기호 한 행 (팩 `line_mark`·`service_mark`, DESIGN §2.7 「노선 기호」).
 /// 색은 여기 없고 [LineHues]에 있다.
 ///
 /// [routeId]가 없으면 노선(계통) 전체 행, 있으면 그 계통 위 [fromNode]–[toNode] 사이 구간 행이다.
@@ -40,7 +40,7 @@ final class RouteMark {
   /// 노선 총칭인 넓은 계통(常磐線 등). 구간 계통 이름·기호를 고를 때 뺀다 (공통 설계 §2.7).
   final bool wide;
 
-  /// 역 찾기 줄에 운행 계통 기호와 나란히 다는 노선 구간 행인가(팩 `line_color.badge`, 스키마 7). 계통이 아닌 안내 구간의
+  /// 역 찾기 줄에 운행 계통 기호와 나란히 다는 노선 구간 행인가(팩 `line_mark.badge`, 스키마 7). 계통이 아닌 안내 구간의
   /// 기호다(予讃線 向井原–伊予大洲 S). 고르는 규칙은 [RouteMarks.lineOver]·[RouteMarks.badgesAt]에 있다.
   final bool badge;
 

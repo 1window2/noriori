@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 
 import 'support.dart';
 
-/// 팩의 기호 표(`line_color`·`service_color`)와 색 표(`line_hue`·`service_hue`·`line_own_hue`)를 읽는 쪽. 기호 행의 구간 열 NULL은 노선 전체이고,
+/// 팩의 기호 표(`line_mark`·`service_mark`)와 색 표(`line_hue`·`service_hue`·`line_own_hue`)를 읽는 쪽. 기호 행의 구간 열 NULL은 노선 전체이고,
 /// 구간 행은 그 계통의 순번으로 칸 단위로 고른다 (docs/research/v1.1.0-route-display-design.md §6.4·§7.1).
 void main() {
   late Directory scratch;
@@ -30,12 +30,12 @@ void main() {
           ...period6('1900-01-01'),
         });
       }
-      void line(Map<String, Object?> row) => putRow(db, 'line_color', {'badge': 0, ...row});
+      void line(Map<String, Object?> row) => putRow(db, 'line_mark', {'badge': 0, ...row});
       line({'line_id': 'l_a', ...period6(null, '2018-03-17')});
       line({'line_id': 'l_a', ...period6('2018-03-17'), 'code': 'A', 'shape': '{"frame":"square","style":"fill"}'});
       line({'line_id': 'l_a', 'route_id': 'r_a', 'from_node': 'n_b', 'to_node': 'n_c', ...period6(null), 'code': 'B'});
-      putRow(db, 'service_color', {'service_id': 's_wide', ...period6(null), 'wide': 1});
-      putRow(db, 'service_color', {'service_id': 's_a', ...period6(null), 'code': 'JK', 'wide': 0});
+      putRow(db, 'service_mark', {'service_id': 's_wide', ...period6(null), 'wide': 1});
+      putRow(db, 'service_mark', {'service_id': 's_a', ...period6(null), 'code': 'JK', 'wide': 0});
       void hue(String from, String to, String? color, Map<String, Object?> period) => putRow(db, 'line_hue',
           {'line_id': 'l_a', 'route_id': 'r_a', 'from_node': from, 'to_node': to, 'hex': color, ...period});
       hue('n_a', 'n_c', null, period6(null, '2018-03-17'));

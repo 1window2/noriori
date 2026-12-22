@@ -24,7 +24,7 @@ The main third-party data in the pack:
 - GSI optimised vector tiles, railway centre lines (GSI terms of use, Public Data License 1.0)
 - OpenStreetMap (ODbL 1.0, only in rail-osm.pmtiles)
 - Natural Earth (public domain, neighbouring land in base.pmtiles). Made with Natural Earth
-- station_database and Japanese Wikipedia (CC BY-SA 4.0), Wikidata (CC0 1.0; also the approximate line and service colours used in route display, snapshot in data/source/colors/wikidata_p465.json)
+- station_database and Japanese Wikipedia (CC BY-SA 4.0), Wikidata (CC0 1.0; also the approximate colours of lines with no colour in operator documents, snapshot in data/source/colors/wikidata_p465.json)
 Licenses of code dependencies are shown in the app under Settings > Open source licenses.
 
 Pretendard

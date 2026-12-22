@@ -21,7 +21,7 @@ CREDITS=os.path.join(ART,'credits.txt')
 NOTICE=os.path.join(ROOT,'NOTICE')
 SHOW=('common_badge','vector','official')     # 낮은 것부터
 LAYOUT=('printed','derived','number_removed','numbered','commons','numberless','sample_00')
-KEYS={'id','operator','code','show','official','vector','numbered','aspect','layout','clear','rim','min_dp','edge','shape','confidence','src','credit','note','uses','variants','variant','color','own_color'}
+KEYS={'id','operator','code','show','official','vector','numbered','aspect','layout','clear','rim','min_dp','edge','shape','confidence','src','credit','note','uses','variants','variant'}
 VARIANT_KEYS={'name','vector','aspect','layout','src','min_dp','credit','rim'}
 # 표시 기본값. 운영사 값은 badge_policy.json, 기호 값은 emblems.json이 이긴다. 치수는 기호 높이에 대한 배수, min_dp는 기호 높이(dp)
 DEFAULT={'clear':0.0,'min_dp':16}
@@ -207,19 +207,6 @@ def effective_show(row,pol):
     """행의 show를 운영사 방침의 상한으로 낮춘 갈래"""
     p=pol.get(row['operator']) or {};cap='common_badge' if p.get('allow_shape') is False else p.get('emblem')
     return cap if cap and rank(cap)<rank(row['show']) else row['show']
-def color_faults(rows,pol,marks):
-    """같은 날 한 기호가 두 색으로 보이는 자리 [(기호 ID, 대상, 색, 까닭)]. marks: [(대상 ID, 기호 글자, 색 또는 None)] = 그림이 붙은 노선·계통의 행.
-    기호 그림의 대표 색과 노선(계통)의 색은 같아야 한다. 회사 공통 색처럼 정말 다르면 행의 own_color에 까닭을 적는다(그런데 모두 같으면 그 까닭이 낡은 것)"""
-    at={(o,r['code']):r for r in rows if effective_show(r,pol)!='common_badge' for u in r.get('uses') or [] for o in u['of']}
-    out=[];own={r['id']:0 for r in rows if r.get('own_color') and r.get('uses')};seen=set()
-    for o,c,h in marks:
-        r=at.get((o,c))
-        if r is None or not h:continue
-        seen.add(r['id']);h='#'+h.lstrip('#').upper()     # 팩의 색에는 #이 없다
-        if h==r['color']:continue
-        if r['id'] in own:own[r['id']]+=1
-        else:out.append((r['id'],o,h,f'기호 그림의 색 {r["color"]}와 다름'))
-    return out+[(i,None,None,'own_color가 있는데 노선 색이 모두 기호 색과 같음') for i,n in own.items() if not n and i in seen]
 def effective(row,pol):
     """행과 운영사 방침을 합친 표시 값: show, 고른 꼴의 vector·aspect·layout, circle·rim·clear·min_dp"""
     p=pol.get(row['operator']) or {};row=chosen(row,pol)
@@ -318,11 +305,6 @@ def problems(rows,pol,svgs=None):
         if not r.get('code'):bad.append((i,'code 없음'))
         if 'edge' in r and not (isinstance(r['edge'],str) and r['edge'].strip()):bad.append((i,'edge는 흰 바깥의 출처 글'))
         if 'shape' in r and not (isinstance(r['shape'],str) and r['shape'].strip()):bad.append((i,'shape는 윤곽 점검의 예외로 두는 까닭'))
-        # 기호의 대표 색(color)은 노선 색과 같아야 한다(감사 K254d). 다르면 까닭을 own_color에 적는다
-        hexed=isinstance(r.get('color'),str) and bool(re.fullmatch(r'#[0-9A-F]{6}',r['color']))
-        if 'color' in r and not hexed:bad.append((i,'color는 #RRGGBB(대문자)'))
-        if r.get('uses') and effective_show(r,pol)!='common_badge' and not hexed:bad.append((i,'화면에 쓰는 기호에는 대표 색 color'))
-        if 'own_color' in r and not (isinstance(r['own_color'],str) and r['own_color'].strip() and hexed):bad.append((i,'own_color는 기호 색이 노선 색과 다른 까닭의 글이고 color와 함께'))
         for x in r.get('variants') or []:
             k=x.get('name')
             style(f'{i}.{k}',x)
@@ -332,7 +314,6 @@ def problems(rows,pol,svgs=None):
             elif not num(x.get('aspect')) or abs(svg_aspect(svgs[x['vector']])-x['aspect'])>0.002*x['aspect']:bad.append((i,f'{k}의 aspect가 그림과 다름'))
         if r.get('variants') and r.get('variant') not in [x.get('name') for x in r['variants']]:bad.append((i,f'variant {r.get("variant")}'));continue
         full=r;r=chosen(r,pol)
-        if hexed and r.get('vector') in svgs and r['color'] not in svgs[r['vector']].upper():bad.append((i,f'color {r["color"]}가 고른 그림 {r["vector"]}에 없음'))
         if r.get('layout') not in LAYOUT:bad.append((i,f'layout {r.get("layout")}'))
         style(i,r)
         art=None

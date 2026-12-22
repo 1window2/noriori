@@ -36,8 +36,6 @@
     ]
    }
   ],
-  "color": "#91278F",
-  "color_src": "jawiki 日本の鉄道ラインカラー一覧 oldid 111206322 표 「上野東京ライン 紫 #91278F」, 공식 노선도 2026.3.14 범례 37 렌더 #8D198F",
   "_level": "high",
   "naming": {
    "step": "2가",
@@ -295,8 +293,6 @@
     ]
    }
   ],
-  "color": "#DE0515",
-  "color_src": "기호 그림(jr_east_JS)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_js.svg (2026-12-22 열람) (high). 바꾸기 전 #E31F26(위키 색)",
   "code": "JS",
   "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JS」 湘南新宿ライン 逗子~大宮(久里浜 기점 번호); 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
   "shape": {
@@ -307,13 +303,6 @@
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
   "valid_from": "[2016-08-20..2016-09-30]",
-  "marks": [
-   {
-    "color": "#DE0515",
-    "color_src": "기호 그림(jr_east_JS)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_js.svg (2026-12-22 열람) (high). 바꾸기 전 #E31F26(위키 색)",
-    "valid_to": "[2016-08-20..2016-09-30]"
-   }
-  ],
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -972,8 +961,6 @@
     ]
    }
   ],
-  "color": "#00A7E3",
-  "color_src": "기호 그림(jr_east_JK)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jk.svg (2026-12-22 열람) (high). 바꾸기 전 #00B2E5(위키 색)",
   "code": "JK",
   "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JK」 京浜東北線・根岸線 大船~大宮; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
   "shape": {
@@ -984,13 +971,6 @@
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
   "valid_from": "[2016-08-20..2016-09-30]",
-  "marks": [
-   {
-    "color": "#00A7E3",
-    "color_src": "기호 그림(jr_east_JK)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jk.svg (2026-12-22 열람) (high). 바꾸기 전 #00B2E5(위키 색)",
-    "valid_to": "[2016-08-20..2016-09-30]"
-   }
-  ],
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -1201,8 +1181,6 @@
     ]
    }
   ],
-  "color": "#85C023",
-  "color_src": "기호 그림(jr_east_JY)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jy.svg (2026-12-22 열람) (high). 바꾸기 전 #9ACD32(위키 색)",
   "code": "JY",
   "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JY」 東京~有楽町(東京 JY01, 반시계 일주 JY30); 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
   "shape": {
@@ -1213,13 +1191,6 @@
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
   "valid_from": "[2016-08-20..2016-09-30]",
-  "marks": [
-   {
-    "color": "#85C023",
-    "color_src": "기호 그림(jr_east_JY)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jy.svg (2026-12-22 열람) (high). 바꾸기 전 #9ACD32(위키 색)",
-    "valid_to": "[2016-08-20..2016-09-30]"
-   }
-  ],
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -1424,8 +1395,6 @@
     ]
    }
   ],
-  "color": "#EB5C01",
-  "color_src": "기호 그림(jr_east_JC)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jc.svg (2026-12-22 열람) (high). 바꾸기 전 #F15A22(위키 색)",
   "code": "JC",
   "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JC」 中央線快速・青梅線・五日市線 東京~高尾; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
   "shape": {
@@ -1436,13 +1405,6 @@
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
   "valid_from": "[2016-08-20..2016-09-30]",
-  "marks": [
-   {
-    "color": "#EB5C01",
-    "color_src": "기호 그림(jr_east_JC)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jc.svg (2026-12-22 열람) (high). 바꾸기 전 #F15A22(위키 색)",
-    "valid_to": "[2016-08-20..2016-09-30]"
-   }
-  ],
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -2002,8 +1964,6 @@
     ]
    }
   ],
-  "color": "#FFE500",
-  "color_src": "기호 그림(jr_east_JB)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jb.svg (2026-12-22 열람) (high). 바꾸기 전 #FFD400(위키 색)",
   "code": "JB",
   "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JB」 中央線・総武線各駅停車 三鷹~千葉; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
   "shape": {
@@ -2014,13 +1974,6 @@
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
   "valid_from": "[2016-08-20..2016-09-30]",
-  "marks": [
-   {
-    "color": "#FFE500",
-    "color_src": "기호 그림(jr_east_JB)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jb.svg (2026-12-22 열람) (high). 바꾸기 전 #FFD400(위키 색)",
-    "valid_to": "[2016-08-20..2016-09-30]"
-   }
-  ],
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -2231,8 +2184,6 @@
     ]
    }
   ],
-  "color": "#00AC84",
-  "color_src": "기호 그림(jr_east_JA)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_ja.svg (2026-12-22 열람) (high). 바꾸기 전 #00AC9A(위키 색)",
   "code": "JA",
   "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JA」 埼京線 大崎~大宮; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
   "shape": {
@@ -2243,13 +2194,6 @@
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
   "valid_from": "[2016-08-20..2016-09-30]",
-  "marks": [
-   {
-    "color": "#00AC84",
-    "color_src": "기호 그림(jr_east_JA)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_ja.svg (2026-12-22 열람) (high). 바꾸기 전 #00AC9A(위키 색)",
-    "valid_to": "[2016-08-20..2016-09-30]"
-   }
-  ],
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -2522,8 +2466,6 @@
     ]
    }
   ],
-  "color": "#0074BE",
-  "color_src": "기호 그림(jr_east_JO)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jo.svg (2026-12-22 열람) (high). 바꾸기 전 #0067C0(위키 색)",
   "code": "JO",
   "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JO」 横須賀線・総武線快速 久里浜~千葉; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
   "shape": {
@@ -2534,13 +2476,6 @@
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
   "valid_from": "[2016-08-20..2016-09-30]",
-  "marks": [
-   {
-    "color": "#0074BE",
-    "color_src": "기호 그림(jr_east_JO)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jo.svg (2026-12-22 열람) (high). 바꾸기 전 #0067C0(위키 색)",
-    "valid_to": "[2016-08-20..2016-09-30]"
-   }
-  ],
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -2637,8 +2572,6 @@
     ]
    }
   ],
-  "color": "#00C18A",
-  "color_src": "기호 그림(jr_east_JJ)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jj.svg (2026-12-22 열람) (high). 바꾸기 전 #00B261(위키 색)",
   "code": "JJ",
   "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JJ」 常磐線快速 上野~取手; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
   "shape": {
@@ -2649,13 +2582,6 @@
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
   "valid_from": "[2016-08-20..2016-09-30]",
-  "marks": [
-   {
-    "color": "#00C18A",
-    "color_src": "기호 그림(jr_east_JJ)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jj.svg (2026-12-22 열람) (high). 바꾸기 전 #00B261(위키 색)",
-    "valid_to": "[2016-08-20..2016-09-30]"
-   }
-  ],
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -2761,8 +2687,6 @@
     ]
    }
   ],
-  "color": "#F36221",
-  "color_src": "jawiki 日本の鉄道ラインカラー一覧 oldid 111206322 「JR東日本の新幹線 発車標 6方面 識別色」 표의 山形新幹線(つばさ) #F36221(東京·上野·大宮 등 발차 안내판과 E5·E6·E7·E8 등 풀컬러 LED 행선 표시에 쓰는 방면 색). 같은 문서 「ラインカラー」 표 값은 #EE7B28(オレンジ). 회사 공식 hex 공개 없음, 공식 東京近郊路線図(2026-03-14, 보관본 jreast_map_tokyo_wayback20261117.pdf)는 신칸센을 모두 같은 초록 무늬로 그려 계통별 색 없음",
   "_level": "medium",
   "_unverified": [
    "공식 색 hex(회사 미공개)",
@@ -2880,8 +2804,6 @@
     ]
    }
   ],
-  "color": "#ED4399",
-  "color_src": "jawiki 日本の鉄道ラインカラー一覧 oldid 111206322 「JR東日本の新幹線 発車標 6方面 識別色」 표의 秋田新幹線(こまち) #ED4399(東京·上野·大宮 등 발차 안내판과 E5·E6·E7·E8 등 풀컬러 LED 행선 표시에 쓰는 방면 색). 같은 문서 「ラインカラー」 표 값은 #ED4399(ピンク, 識別色과 같음). 회사 공식 hex 공개 없음, 공식 東京近郊路線図(2026-03-14, 보관본 jreast_map_tokyo_wayback20261117.pdf)는 신칸센을 모두 같은 초록 무늬로 그려 계통별 색 없음",
   "_level": "medium",
   "_unverified": [
    "공식 색 hex(회사 미공개)"
@@ -3097,24 +3019,12 @@
     ]
    }
   ],
-  "color": "#FF9845",
-  "color_src": "기호 그림(jr_east_JU)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_ju.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)",
   "marks": [
    {
     "route": "r_tohoku_main_line",
     "from": "n_tokyo",
     "to": "n_nippori",
-    "valid_to": "2016-09-30",
-    "color": "#FF9845",
-    "color_src": "기호 그림(jr_east_JU)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_ju.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)"
-   },
-   {
-    "route": "r_tohoku_main_line",
-    "from": "n_tokyo",
-    "to": "n_nippori",
     "valid_from": "2016-09-30",
-    "color": "#FF9845",
-    "color_src": "기호 그림(jr_east_JU)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_ju.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)",
     "code": "JU",
     "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JU」 宇都宮線(東北線)・高崎線 東京~大宮(尾久 JU03 경유); 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (번호 구간 東京–日暮里, 기호 시작 좁게 읽음)",
     "shape": {
@@ -3129,17 +3039,7 @@
     "route": "r_tohoku_main_line_nippori_akabane",
     "from": "n_nippori",
     "to": "n_akabane",
-    "valid_to": "2016-09-30",
-    "color": "#FF9845",
-    "color_src": "기호 그림(jr_east_JU)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_ju.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)"
-   },
-   {
-    "route": "r_tohoku_main_line_nippori_akabane",
-    "from": "n_nippori",
-    "to": "n_akabane",
     "valid_from": "2016-09-30",
-    "color": "#FF9845",
-    "color_src": "기호 그림(jr_east_JU)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_ju.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)",
     "code": "JU",
     "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JU」 宇都宮線(東北線)・高崎線 東京~大宮(尾久 JU03 경유); 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (번호 구간 日暮里–赤羽, 기호 시작 좁게 읽음)",
     "shape": {
@@ -3154,17 +3054,7 @@
     "route": "r_tohoku_main_line",
     "from": "n_akabane",
     "to": "n_omiya",
-    "valid_to": "2016-09-30",
-    "color": "#FF9845",
-    "color_src": "기호 그림(jr_east_JU)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_ju.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)"
-   },
-   {
-    "route": "r_tohoku_main_line",
-    "from": "n_akabane",
-    "to": "n_omiya",
     "valid_from": "2016-09-30",
-    "color": "#FF9845",
-    "color_src": "기호 그림(jr_east_JU)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_ju.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)",
     "code": "JU",
     "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JU」 宇都宮線(東北線)・高崎線 東京~大宮(尾久 JU03 경유); 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (번호 구간 赤羽–大宮, 기호 시작 좁게 읽음)",
     "shape": {
@@ -3627,24 +3517,12 @@
     ]
    }
   ],
-  "color": "#FF9845",
-  "color_src": "기호 그림(jr_east_JU)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_ju.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)",
   "marks": [
    {
     "route": "r_tohoku_main_line",
     "from": "n_tokyo",
     "to": "n_nippori",
-    "valid_to": "2016-09-30",
-    "color": "#FF9845",
-    "color_src": "기호 그림(jr_east_JU)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_ju.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)"
-   },
-   {
-    "route": "r_tohoku_main_line",
-    "from": "n_tokyo",
-    "to": "n_nippori",
     "valid_from": "2016-09-30",
-    "color": "#FF9845",
-    "color_src": "기호 그림(jr_east_JU)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_ju.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)",
     "code": "JU",
     "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JU」 宇都宮線(東北線)・高崎線 東京~大宮; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (번호 구간 東京–日暮里, 기호 시작 좁게 읽음)",
     "shape": {
@@ -3659,17 +3537,7 @@
     "route": "r_tohoku_main_line_nippori_akabane",
     "from": "n_nippori",
     "to": "n_akabane",
-    "valid_to": "2016-09-30",
-    "color": "#FF9845",
-    "color_src": "기호 그림(jr_east_JU)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_ju.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)"
-   },
-   {
-    "route": "r_tohoku_main_line_nippori_akabane",
-    "from": "n_nippori",
-    "to": "n_akabane",
     "valid_from": "2016-09-30",
-    "color": "#FF9845",
-    "color_src": "기호 그림(jr_east_JU)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_ju.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)",
     "code": "JU",
     "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JU」 宇都宮線(東北線)・高崎線 東京~大宮; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (번호 구간 日暮里–赤羽, 기호 시작 좁게 읽음)",
     "shape": {
@@ -3684,17 +3552,7 @@
     "route": "r_tohoku_main_line",
     "from": "n_akabane",
     "to": "n_omiya",
-    "valid_to": "2016-09-30",
-    "color": "#FF9845",
-    "color_src": "기호 그림(jr_east_JU)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_ju.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)"
-   },
-   {
-    "route": "r_tohoku_main_line",
-    "from": "n_akabane",
-    "to": "n_omiya",
     "valid_from": "2016-09-30",
-    "color": "#FF9845",
-    "color_src": "기호 그림(jr_east_JU)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_ju.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)",
     "code": "JU",
     "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JU」 宇都宮線(東北線)・高崎線 東京~大宮; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (번호 구간 赤羽–大宮, 기호 시작 좁게 읽음)",
     "shape": {
@@ -3813,24 +3671,12 @@
     ]
    }
   ],
-  "color": "#FF9845",
-  "color_src": "기호 그림(jr_east_JT)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jt.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)",
   "marks": [
    {
     "route": "r_tokaido_main_line",
     "from": "n_tokyo",
     "to": "n_ofuna",
-    "valid_to": "2016-09-30",
-    "color": "#FF9845",
-    "color_src": "기호 그림(jr_east_JT)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jt.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)"
-   },
-   {
-    "route": "r_tokaido_main_line",
-    "from": "n_tokyo",
-    "to": "n_ofuna",
     "valid_from": "2016-09-30",
-    "color": "#FF9845",
-    "color_src": "기호 그림(jr_east_JT)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jt.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)",
     "code": "JT",
     "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JT」 東海道線 東京~大船; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터); 藤沢~熱海 JT08~21은 横浜支社 2018-11-22 https://www.jreast.co.jp/press/2018/yokohama/181122_y02.pdf (번호 구간 東京–大船, 기호 시작 좁게 읽음)",
     "shape": {
@@ -3845,17 +3691,7 @@
     "route": "r_tokaido_main_line",
     "from": "n_ofuna",
     "to": "n_atami",
-    "valid_to": "2018-11-30",
-    "color": "#FF9845",
-    "color_src": "기호 그림(jr_east_JT)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jt.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)"
-   },
-   {
-    "route": "r_tokaido_main_line",
-    "from": "n_ofuna",
-    "to": "n_atami",
     "valid_from": "2018-11-30",
-    "color": "#FF9845",
-    "color_src": "기호 그림(jr_east_JT)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jt.svg (2026-12-22 열람) (high). 바꾸기 전 #F68B1E(위키 색)",
     "code": "JT",
     "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JT」 東海道線 東京~大船; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터); 藤沢~熱海 JT08~21은 横浜支社 2018-11-22 https://www.jreast.co.jp/press/2018/yokohama/181122_y02.pdf (번호 구간 大船–熱海, 기호 시작 좁게 읽음)",
     "shape": {
@@ -3949,8 +3785,6 @@
     ]
    }
   ],
-  "color": "#0074BE",
-  "color_src": "기호 그림(jr_east_JO)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jo.svg (2026-12-22 열람) (high). 바꾸기 전 #0067C0(위키 색)",
   "code": "JO",
   "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JO」 横須賀線・総武線快速 久里浜~千葉; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터); 千葉 너머 JO29~37은 千葉支社 2018-01-26 https://web.archive.org/web/20180127004443/http://www.jreast.co.jp/chiba/news/pdf/pre1801_number.pdf (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
   "shape": {
@@ -3961,13 +3795,6 @@
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
   "valid_from": "[2016-08-20..2016-09-30]",
-  "marks": [
-   {
-    "color": "#0074BE",
-    "color_src": "기호 그림(jr_east_JO)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jo.svg (2026-12-22 열람) (high). 바꾸기 전 #0067C0(위키 색)",
-    "valid_to": "[2016-08-20..2016-09-30]"
-   }
-  ],
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -4089,8 +3916,6 @@
     ]
    }
   ],
-  "color": "#9E9E9F",
-  "color_src": "기호 그림(jr_east_JL)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jl.svg (2026-12-22 열람) (high). 바꾸기 전 #939598(위키 색)",
   "code": "JL",
   "code_src": "JR東日本 보도자료 2016-04-06 「首都圏エリアへ「駅ナンバリング」を導入します」 https://web.archive.org/web/20160406060044/http://www.jreast.co.jp/press/2016/20160402.pdf 別紙1 「対象路線と路線記号一覧」(노선 이름·구간)·別紙2 역 번호표 「JL」 常磐線各駅停車 綾瀬~取手; 첫 도입 JR東日本 東京支社 2016-08-04 「「駅ナンバリング」の導入を開始します」 https://web.archive.org/web/20160820122416/http://www.jreast.co.jp/press/2016/tokyo/20160804_t01.pdf (2016-08-20 目黒부터) (기호 시작 [2016-08-20..2016-09-30] 가운데 하루)",
   "shape": {
@@ -4101,13 +3926,6 @@
   },
   "shape_src": "보도자료 2016-04-06 別紙1 기호 그림(PDF 3쪽 렌더 판독): 흰 바탕 둥근 모서리 정사각형에 노선색 굵은 테두리, 안에 검은 2글자 기호(속 빈 꼴). 역 번호는 기호 아래 2자리 / 꼴 어휘: frame rounded·style ring·ink 000000(흰 바탕 노선색 테두리 검은 글자), ring 0.14는 어림",
   "valid_from": "[2016-08-20..2016-09-30]",
-  "marks": [
-   {
-    "color": "#9E9E9F",
-    "color_src": "기호 그림(jr_east_JL)의 색: 공식 벡터 https://traininfo.jreast.co.jp/train_info/img/ico_rosen_jl.svg (2026-12-22 열람) (high). 바꾸기 전 #939598(위키 색)",
-    "valid_to": "[2016-08-20..2016-09-30]"
-   }
-  ],
   "_level": "high",
   "_unverified": [
    "기호 노선별 첫 도입일 확인 못 함: 2016-08-20(目黒)가 JR東 첫날, 2016-09말까지 東京都区内 전역·吉祥寺·三鷹·舞浜(jawiki 駅ナンバリング oldid 112151692) → 범위로 둠"
@@ -4298,8 +4116,6 @@
     ]
    }
   ],
-  "color": "#73C11D",
-  "color_src": "https://web.archive.org/web/20230320115740/https://www.jreast.co.jp/map/pdf/minamitohoku.pdf 「南東北路線図」(2023-02-01) 범례 띠 색을 그림에서 읽음 (high)",
   "_level": "medium",
   "_unverified": [],
   "note": "女川까지 가는 열차는 하루 1왕복. 石巻 동쪽은 역 안내가 石巻線이라 이름이 다를 수 있음.",
@@ -4370,8 +4186,6 @@
     ]
    }
   ],
-  "color": "#00AC9A",
-  "color_src": "jawiki 日本の鉄道ラインカラー一覧 oldid 111206322 표 「埼京線・川越線・相鉄線直通列車 JA ビリジアングリーン」, 공식 노선도 2026.3.14 범례 19 「埼京線・川越線・りんかい線・相鉄線直通」 렌더 #33B887",
   "_level": "high",
   "note": "별칭 「相鉄線直通」. 일부 열차는 埼京線으로 池袋·川越 방면 직통.",
   "_unverified": [],
@@ -6130,8 +5944,6 @@
     ]
    }
   ],
-  "color": "#3333FF",
-  "color_src": "jawiki 日本の鉄道ラインカラー一覧 oldid 111206322 표 「常磐線 青」 #3333FF, 공식 노선도 2026.3.14 범례 21 「常磐線」 렌더 #2B78C6",
   "wide": true,
   "wide_src": "JR東日本 노선 총칭: 「常磐線は東北本線（東京–日暮里、岩沼–仙台）との総称」(jawiki 東日本旅客鉄道 oldid 112197174 노선표 주석). 東京(上野)–仙台를 한 열차가 정기로 다 달리는 계통이 아니라 노선 묶음 이름 (medium)",
   "_level": "high",
@@ -6217,8 +6029,6 @@
     ]
    }
   ],
-  "color": "#00B2E5",
-  "color_src": "JR東日本 千葉支社 「総武・房総路線図」(2017-11 판, https://web.archive.org/web/20261113234129/https://www.jreast.co.jp/chiba/images/raininfo/soubu.pdf) 4번 「内房線」 하늘색 선이 千葉–蘇我–安房鴨川, hex는 jawiki 日本の鉄道ラインカラー一覧 oldid 111206322 「内房線 水色 #00b2e5」(출전 같은 노선도). 2026 東京近郊 노선도 범례 25는 다른 색(올리브) — 매체마다 다름",
   "_level": "high",
   "note": "표시 이름이 공식 노선 内房線(蘇我–安房鴨川)과 같음.",
   "naming": {
@@ -6382,8 +6192,6 @@
     ]
    }
   ],
-  "color": "#F58D79",
-  "color_src": "jawiki 日本の鉄道ラインカラー一覧 oldid 111206322 「JR東日本の新幹線 発車標 6方面 識別色」 표의 上越新幹線(とき·たにがわ) #F58D79(朱鷺色)(東京·上野·大宮 등 발차 안내판과 E5·E6·E7·E8 등 풀컬러 LED 행선 표시에 쓰는 방면 색). 같은 문서 「ラインカラー」 표 값은 #008000(東北新幹線과 같은 JR東日本 코퍼레이트 그린). 회사 공식 hex 공개 없음, 공식 東京近郊路線図(2026-03-14, 보관본 jreast_map_tokyo_wayback20261117.pdf)는 신칸센을 모두 같은 초록 무늬로 그려 계통별 색 없음",
   "_level": "medium",
   "_unverified": [
    "공식 색 hex(회사 미공개)",
@@ -6518,8 +6326,6 @@
     ]
    }
   ],
-  "color": "#6A3D98",
-  "color_src": "jawiki 日本の鉄道ラインカラー一覧 oldid 111206322 「JR東日本の新幹線 発車標 6方面 識別色」 표의 北陸新幹線(かがやき·はくたか·あさま·つるぎ) #6A3D98(竜胆)(東京·上野·大宮 등 발차 안내판과 E5·E6·E7·E8 등 풀컬러 LED 행선 표시에 쓰는 방면 색). 같은 문서 「ラインカラー」 표 값은 JR東日本 구간 #008000, JR西日本 구간 #0072BA(東海道·山陽과 같은 파랑). 회사 공식 hex 공개 없음, 공식 東京近郊路線図(2026-03-14, 보관본 jreast_map_tokyo_wayback20261117.pdf)는 신칸센을 모두 같은 초록 무늬로 그려 계통별 색 없음",
   "_level": "medium",
   "_unverified": [
    "공식 색 hex(회사 미공개)",
@@ -6656,8 +6462,7 @@
    "당시 발차 안내판 방면 색",
    "「長野行新幹線」→「長野新幹線」 바뀐 날: 「1998年6月号の時刻表から」라 달 단위만(기존 name_history 범위 그대로)"
   ],
-  "note": "끝난 계통. FORMAT의 closed는 순환 표시라 false 유지, 끝남은 마지막 판 to(2015-03-14)로 표현. 이후 날짜는 s_hokuriku_shinkansen.",
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  "note": "끝난 계통. FORMAT의 closed는 순환 표시라 false 유지, 끝남은 마지막 판 to(2015-03-14)로 표현. 이후 날짜는 s_hokuriku_shinkansen."
  },
  {
   "id": "s_jr_kyoto",
@@ -6814,8 +6619,6 @@
     ]
    }
   ],
-  "color": "#1678C7",
-  "color_src": "기호 그림(jr_west_A)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색)",
   "code": "A",
   "code_src": "공식 近畿エリア 노선도 PDF https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf 범례(2026-03-14 현재) 「A」; 도입 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06), 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング oldid 112151692) (기호 시작 2015-03-14, 좁게 읽음)",
   "shape": {
@@ -6825,13 +6628,6 @@
   },
   "shape_src": "공식 近畿エリア 노선도 PDF(ubn_en.pdf, 2026-03-14 현재) 범례: 색 정사각형 안 흰 글자, 왼쪽 위 작은 「JR」",
   "valid_from": "2015-03-14",
-  "marks": [
-   {
-    "color": "#1678C7",
-    "color_src": "기호 그림(jr_west_A)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색)",
-    "valid_to": "2015-03-14"
-   }
-  ],
   "_level": "high",
   "naming": {
    "step": "2가",
@@ -7231,8 +7027,6 @@
     ]
    }
   ],
-  "color": "#1678C7",
-  "color_src": "기호 그림(jr_west_A)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색)",
   "code": "A",
   "code_src": "공식 近畿エリア 노선도 PDF https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf 범례(2026-03-14 현재) 「A」; 도입 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06), 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング oldid 112151692) (기호 시작 2015-03-14, 좁게 읽음)",
   "shape": {
@@ -7242,13 +7036,6 @@
   },
   "shape_src": "공식 近畿エリア 노선도 PDF(ubn_en.pdf, 2026-03-14 현재) 범례: 색 정사각형 안 흰 글자, 왼쪽 위 작은 「JR」",
   "valid_from": "2015-03-14",
-  "marks": [
-   {
-    "color": "#1678C7",
-    "color_src": "기호 그림(jr_west_A)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색)",
-    "valid_to": "2015-03-14"
-   }
-  ],
   "_level": "high",
   "naming": {
    "step": "2가",
@@ -7444,8 +7231,6 @@
     ]
    }
   ],
-  "color": "#1678C7",
-  "color_src": "기호 그림(jr_west_A)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색)",
   "code": "A",
   "code_src": "공식 近畿エリア 노선도 PDF https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf 범례(2026-03-14 현재) 「A」; 도입 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06), 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング oldid 112151692) (기호 시작 2015-03-14, 좁게 읽음)",
   "shape": {
@@ -7455,13 +7240,6 @@
   },
   "shape_src": "공식 近畿エリア 노선도 PDF(ubn_en.pdf, 2026-03-14 현재) 범례: 색 정사각형 안 흰 글자, 왼쪽 위 작은 「JR」",
   "valid_from": "2015-03-14",
-  "marks": [
-   {
-    "color": "#1678C7",
-    "color_src": "기호 그림(jr_west_A)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색)",
-    "valid_to": "2015-03-14"
-   }
-  ],
   "_level": "high",
   "naming": {
    "step": "2가",
@@ -7614,8 +7392,6 @@
     ]
    }
   ],
-  "color": "#EE244A",
-  "color_src": "기호 그림(jr_west_O)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #E80000(위키 색)",
   "code": "O",
   "code_src": "공식 近畿エリア 노선도 PDF https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf 범례(2026-03-14 현재) 「O」; 도입 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06), 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング oldid 112151692) (기호 시작 2015-03-14, 좁게 읽음)",
   "shape": {
@@ -7625,13 +7401,6 @@
   },
   "shape_src": "공식 近畿エリア 노선도 PDF(ubn_en.pdf, 2026-03-14 현재) 범례: 색 정사각형 안 흰 글자, 왼쪽 위 작은 「JR」",
   "valid_from": "2015-03-14",
-  "marks": [
-   {
-    "color": "#EE244A",
-    "color_src": "기호 그림(jr_west_O)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #E80000(위키 색)",
-    "valid_to": "2015-03-14"
-   }
-  ],
   "_level": "high",
   "naming": {
    "step": "2나",
@@ -7706,8 +7475,6 @@
     ]
    }
   ],
-  "color": "#FABC09",
-  "color_src": "기호 그림(jr_west_G)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #FFCC00(위키 색)",
   "code": "G",
   "code_src": "공식 近畿エリア 노선도 PDF https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf 범례(2026-03-14 현재) 「G」; 도입 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06), 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング oldid 112151692) (기호 시작 2015-03-14, 좁게 읽음)",
   "shape": {
@@ -7717,13 +7484,6 @@
   },
   "shape_src": "공식 近畿エリア 노선도 PDF(ubn_en.pdf, 2026-03-14 현재) 범례: 색 정사각형 안 흰 글자, 왼쪽 위 작은 「JR」",
   "valid_from": "2015-03-14",
-  "marks": [
-   {
-    "color": "#FABC09",
-    "color_src": "기호 그림(jr_west_G)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #FFCC00(위키 색)",
-    "valid_to": "2015-03-14"
-   }
-  ],
   "_level": "high",
   "_unverified": [],
   "ko_source": "나무위키 「후쿠치야마선」 https://namu.wiki/w/%ED%9B%84%EC%BF%A0%EC%B9%98%EC%95%BC%EB%A7%88%EC%84%A0 (2026-12-22 열람)",
@@ -8001,8 +7761,6 @@
     ]
    }
   ],
-  "color": "#767FC8",
-  "color_src": "기호 그림(jr_west_E)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #878DDC(위키 색)",
   "code": "E",
   "code_src": "공식 近畿エリア 노선도 PDF https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf 범례(2026-03-14 현재) 「E」; 도입 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06), 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング oldid 112151692) (기호 시작 2015-03-14, 좁게 읽음)",
   "shape": {
@@ -8012,13 +7770,6 @@
   },
   "shape_src": "공식 近畿エリア 노선도 PDF(ubn_en.pdf, 2026-03-14 현재) 범례: 색 정사각형 안 흰 글자, 왼쪽 위 작은 「JR」",
   "valid_from": "2015-03-14",
-  "marks": [
-   {
-    "color": "#767FC8",
-    "color_src": "기호 그림(jr_west_E)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #878DDC(위키 색)",
-    "valid_to": "2015-03-14"
-   }
-  ],
   "_level": "high",
   "naming": {
    "step": "2가",
@@ -8166,8 +7917,6 @@
     ]
    }
   ],
-  "color": "#21B270",
-  "color_src": "기호 그림(jr_west_Q)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #00B17B(위키 색)",
   "code": "Q",
   "code_src": "공식 近畿エリア 노선도 PDF https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf 범례(2026-03-14 현재) 「Q」; 도입 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06), 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング oldid 112151692) (기호 시작 2015-03-14, 좁게 읽음)",
   "shape": {
@@ -8177,13 +7926,6 @@
   },
   "shape_src": "공식 近畿エリア 노선도 PDF(ubn_en.pdf, 2026-03-14 현재) 범례: 색 정사각형 안 흰 글자, 왼쪽 위 작은 「JR」",
   "valid_from": "2015-03-14",
-  "marks": [
-   {
-    "color": "#21B270",
-    "color_src": "기호 그림(jr_west_Q)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #00B17B(위키 색)",
-    "valid_to": "2015-03-14"
-   }
-  ],
   "_level": "high",
   "naming": {
    "step": "2가",
@@ -8298,8 +8040,6 @@
     ]
    }
   ],
-  "color": "#1AB5E8",
-  "color_src": "기호 그림(jr_west_B)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #00ACD1(위키 색)",
   "code": "B",
   "code_src": "공식 近畿エリア 노선도 PDF https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf 범례(2026-03-14 현재) 「B」; 도입 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06), 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング oldid 112151692) (기호 시작 2015-03-14, 좁게 읽음)",
   "shape": {
@@ -8309,13 +8049,6 @@
   },
   "shape_src": "공식 近畿エリア 노선도 PDF(ubn_en.pdf, 2026-03-14 현재) 범례: 색 정사각형 안 흰 글자, 왼쪽 위 작은 「JR」",
   "valid_from": "2015-03-14",
-  "marks": [
-   {
-    "color": "#1AB5E8",
-    "color_src": "기호 그림(jr_west_B)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #00ACD1(위키 색)",
-    "valid_to": "2015-03-14"
-   }
-  ],
   "_level": "high",
   "naming": {
    "step": "2나",
@@ -8471,8 +8204,6 @@
     ]
    }
   ],
-  "color": "#B57322",
-  "color_src": "기호 그림(jr_west_D)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #AA731C(위키 색)",
   "code": "D",
   "code_src": "공식 近畿エリア 노선도 PDF https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf 범례(2026-03-14 현재) 「D」; 도입 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06), 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング oldid 112151692) (기호 시작 2015-03-14, 좁게 읽음)",
   "shape": {
@@ -8482,13 +8213,6 @@
   },
   "shape_src": "공식 近畿エリア 노선도 PDF(ubn_en.pdf, 2026-03-14 현재) 범례: 색 정사각형 안 흰 글자, 왼쪽 위 작은 「JR」",
   "valid_from": "2015-03-14",
-  "marks": [
-   {
-    "color": "#B57322",
-    "color_src": "기호 그림(jr_west_D)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #AA731C(위키 색)",
-    "valid_to": "2015-03-14"
-   }
-  ],
   "_level": "high",
   "naming": {
    "step": "2나",
@@ -8551,8 +8275,6 @@
     ]
    }
   ],
-  "color": "#477397",
-  "color_src": "기호 그림(jr_west_F)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #347293(위키 색)",
   "code": "F",
   "code_src": "공식 近畿エリア 노선도 PDF https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf 범례(2026-03-14 현재) 「F」; 도입 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06), 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング oldid 112151692) (기호 시작 2015-03-14, 좁게 읽음)",
   "shape": {
@@ -8562,13 +8284,6 @@
   },
   "shape_src": "공식 近畿エリア 노선도 PDF(ubn_en.pdf, 2026-03-14 현재) 범례: 색 정사각형 안 흰 글자, 왼쪽 위 작은 「JR」",
   "valid_from": "2015-03-14",
-  "marks": [
-   {
-    "color": "#477397",
-    "color_src": "기호 그림(jr_west_F)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #347293(위키 색)",
-    "valid_to": "2015-03-14"
-   }
-  ],
   "_level": "high",
   "ko_source": "나무위키 「오사카 히가시선」 https://namu.wiki/w/%EC%98%A4%EC%82%AC%EC%B9%B4%20%ED%9E%88%EA%B0%80%EC%8B%9C%EC%84%A0 (2026-12-22 열람)",
   "naming": {
@@ -8695,8 +8410,6 @@
     ]
    }
   ],
-  "color": "#1678C7",
-  "color_src": "기호 그림(jr_west_okayama_M)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색)",
   "code": "M",
   "code_src": "岡山・福山 보도자료 https://www.westjr.co.jp/press/article/2015/09/page_7661.html 표 그림 https://www.westjr.co.jp/press/article/items/150917_00_linecolor.jpg(「M 瀬戸大橋線（岡山-児島）青色」), 사용 시작 https://www.westjr.co.jp/press/article/2016/01/page_8222.html(2016-03-26); 2026 역번호 노선도 https://www.westjr.co.jp/global/en/howto/howtosign/ubn_okayama.pdf (기호 시작 2016-03-26, 좁게 읽음)",
   "shape": {
@@ -8708,27 +8421,22 @@
   "valid_from": "2016-03-26",
   "marks": [
    {
-    "color": "#1678C7",
-    "color_src": "기호 그림(jr_west_okayama_M)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색)",
-    "valid_to": "2016-03-26"
-   },
-   {
     "route": "r_honshi_bisan_line",
     "from": "n_kojima",
     "to": "n_utazu",
     "valid_from": "2016-03-26",
-    "color": "#1678C7",
-    "color_src": "기호 그림(jr_west_okayama_M)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색). 이 구간에 기호 M가 없는 근거: 岡山·福山 보도자료 표 그림 https://www.westjr.co.jp/press/article/items/150917_00_linecolor.jpg 「M 瀬戸大橋線（岡山-児島）」; JR四国 노선도 https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf (2025-05-01, 2026-12-23 열람)는 児島–宇多津에 기호를 적지 않고 宇多津–高松은 予讃線 Y",
-    "why": "M의 구간은 岡山–児島"
+    "why": "M의 구간은 岡山–児島",
+    "no_code": true,
+    "no_code_src": "岡山·福山 보도자료 표 그림 https://www.westjr.co.jp/press/article/items/150917_00_linecolor.jpg 「M 瀬戸大橋線（岡山-児島）」; JR四国 노선도 https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf (2025-05-01, 2026-12-23 열람)는 児島–宇多津에 기호를 적지 않고 宇多津–高松은 予讃線 Y (high)"
    },
    {
     "route": "r_yosan_line",
     "from": "n_utazu",
     "to": "n_takamatsu_kotoku",
     "valid_from": "2016-03-26",
-    "color": "#1678C7",
-    "color_src": "기호 그림(jr_west_okayama_M)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색). 이 구간에 기호 M가 없는 근거: 岡山·福山 보도자료 표 그림 https://www.westjr.co.jp/press/article/items/150917_00_linecolor.jpg 「M 瀬戸大橋線（岡山-児島）」; JR四国 노선도 https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf (2025-05-01, 2026-12-23 열람)는 児島–宇多津에 기호를 적지 않고 宇多津–高松은 予讃線 Y",
-    "why": "M의 구간은 岡山–児島"
+    "why": "M의 구간은 岡山–児島",
+    "no_code": true,
+    "no_code_src": "岡山·福山 보도자료 표 그림 https://www.westjr.co.jp/press/article/items/150917_00_linecolor.jpg 「M 瀬戸大橋線（岡山-児島）」; JR四国 노선도 https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf (2025-05-01, 2026-12-23 열람)는 児島–宇多津에 기호를 적지 않고 宇多津–高松은 予讃線 Y (high)"
    }
   ],
   "_level": "high",
@@ -8907,8 +8615,6 @@
     ]
    }
   ],
-  "color": "#1AB3C3",
-  "color_src": "기호 그림(jr_west_W)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #00A6B4(위키 색)",
   "code": "W",
   "code_src": "공식 近畿エリア 노선도 PDF https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf 범례(2026-03-14 현재) 「W」; 도입 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06), 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング oldid 112151692) (기호 시작 2015-03-14, 좁게 읽음)",
   "shape": {
@@ -8918,13 +8624,6 @@
   },
   "shape_src": "공식 近畿エリア 노선도 PDF(ubn_en.pdf, 2026-03-14 현재) 범례: 색 정사각형 안 흰 글자, 왼쪽 위 작은 「JR」",
   "valid_from": "2015-03-14",
-  "marks": [
-   {
-    "color": "#1AB3C3",
-    "color_src": "기호 그림(jr_west_W)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #00A6B4(위키 색)",
-    "valid_to": "2015-03-14"
-   }
-  ],
   "_level": "high",
   "_unverified": [],
   "ko_source": "나무위키 「키세이 본선」 https://namu.wiki/w/%ED%82%A4%EC%84%B8%EC%9D%B4%20%EB%B3%B8%EC%84%A0 (2026-12-22 열람)",
@@ -8975,7 +8674,6 @@
    }
   ],
   "_level": "high",
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)",
   "_unverified": [
    "이 구간을 따로 안내하기 시작한 날을 모름(시작은 범위로 적음)"
   ],
@@ -9070,8 +8768,6 @@
     ]
    }
   ],
-  "color": "#F9A70D",
-  "color_src": "기호 그림(jr_kyushu_JC)의 색: 공식 벡터 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #FAAF18(위키 색)",
   "code": "JC",
   "code_src": "JR九州 보도자료 2018-09-28 「北部九州エリア157駅に「駅ナンバリング」を導入します」 http://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2018/09/28/Newsrelease-ekinumbering.pdf(보관본 https://web.archive.org/web/20180928060817/http://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2018/09/28/Newsrelease-ekinumbering.pdf) 별지1 「JC」; 2022-09 현재 역번호 노선도 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf (기호 시작 2018-09-30, 좁게 읽음)",
   "shape": {
@@ -9083,18 +8779,13 @@
   "valid_from": "2018-09-30",
   "marks": [
    {
-    "color": "#F9A70D",
-    "color_src": "기호 그림(jr_kyushu_JC)의 색: 공식 벡터 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #FAAF18(위키 색)",
-    "valid_to": "2018-09-30"
-   },
-   {
     "route": "r_kagoshima_main_line",
     "from": "n_kurosaki",
     "to": "n_orio",
     "valid_from": "2018-09-30",
-    "color": "#F9A70D",
-    "color_src": "기호 그림(jr_kyushu_JC)의 색: 공식 벡터 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #FAAF18(위키 색). 이 구간에 기호 JC가 없는 근거: JR九州 역 번호 노선도 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf (2022-09, 2026-12-23 열람): JC는 博多 JC 01부터 折尾 JC 26까지이고, 陣原·黒崎는 鹿児島本線 JA 20·JA 21뿐",
-    "why": "JC의 구간은 博多–折尾"
+    "why": "JC의 구간은 博多–折尾",
+    "no_code": true,
+    "no_code_src": "JR九州 역 번호 노선도 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf (2022-09, 2026-12-23 열람): JC는 博多 JC 01부터 折尾 JC 26까지이고, 陣原·黒崎는 鹿児島本線 JA 20·JA 21뿐 (high)"
    }
   ],
   "_level": "high",
@@ -9171,8 +8862,6 @@
     ]
    }
   ],
-  "color": "#0994DC",
-  "color_src": "기호 그림(jr_kyushu_JE)의 색: 공식 벡터 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0095D9(위키 색)",
   "code": "JE",
   "code_src": "JR九州 보도자료 2018-09-28 「北部九州エリア157駅に「駅ナンバリング」を導入します」 http://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2018/09/28/Newsrelease-ekinumbering.pdf(보관본 https://web.archive.org/web/20180928060817/http://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2018/09/28/Newsrelease-ekinumbering.pdf) 별지1 「JE」; 2022-09 현재 역번호 노선도 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf (기호 시작 2018-09-30, 좁게 읽음)",
   "shape": {
@@ -9182,13 +8871,6 @@
   },
   "shape_src": "JR九州 역번호 노선도 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf: 노선색 모서리 둥근 사각형 안 기호(JC·JH는 검은 글자, 그밖은 흰 글자), 번호는 흰 칸",
   "valid_from": "2018-09-30",
-  "marks": [
-   {
-    "color": "#0994DC",
-    "color_src": "기호 그림(jr_kyushu_JE)의 색: 공식 벡터 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0095D9(위키 색)",
-    "valid_to": "2018-09-30"
-   }
-  ],
   "_level": "high",
   "_unverified": [
    "기호 사용 시작: 2018-09-30부터 「順次」라 노선별 실제 첫날 확인 못 함"
@@ -9240,8 +8922,6 @@
     ]
    }
   ],
-  "color": "#40BA4E",
-  "color_src": "기호 그림(jr_kyushu_JG)의 색: 공식 벡터 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #36B558(위키 색)",
   "code": "JG",
   "code_src": "JR九州 보도자료 2018-09-28 「北部九州エリア157駅に「駅ナンバリング」を導入します」 http://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2018/09/28/Newsrelease-ekinumbering.pdf(보관본 https://web.archive.org/web/20180928060817/http://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2018/09/28/Newsrelease-ekinumbering.pdf) 별지1 「JG」; 2022-09 현재 역번호 노선도 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf (기호 시작 2018-09-30, 좁게 읽음)",
   "shape": {
@@ -9251,13 +8931,6 @@
   },
   "shape_src": "JR九州 역번호 노선도 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf: 노선색 모서리 둥근 사각형 안 기호(JC·JH는 검은 글자, 그밖은 흰 글자), 번호는 흰 칸",
   "valid_from": "2018-09-30",
-  "marks": [
-   {
-    "color": "#40BA4E",
-    "color_src": "기호 그림(jr_kyushu_JG)의 색: 공식 벡터 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #36B558(위키 색)",
-    "valid_to": "2018-09-30"
-   }
-  ],
   "_level": "high",
   "_unverified": [
    "기호 사용 시작: 2018-09-30부터 「順次」라 노선별 실제 첫날 확인 못 함"
@@ -9324,7 +8997,6 @@
   ],
   "_level": "medium",
   "_unverified": [],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)",
   "ko_source": "나무위키 「미야자키 공항선」 https://namu.wiki/w/%EB%AF%B8%EC%95%BC%EC%9E%90%ED%82%A4%20%EA%B3%B5%ED%95%AD%EC%84%A0 (2026-12-22 열람)",
   "naming": {
    "step": "2나",
@@ -9382,7 +9054,6 @@
   "_unverified": [
    "확인 못 함: ko는 기존 행 값 유지(나무위키 재확인 못 함)"
   ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)",
   "naming": {
    "step": "2가",
    "kind": [
@@ -9442,7 +9113,6 @@
   "_unverified": [
    "확인 못 함: ko는 기존 행 값 유지(나무위키 재확인 못 함)"
   ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)",
   "naming": {
    "step": "2가",
    "kind": [
@@ -9767,18 +9437,9 @@
     ]
    }
   ],
-  "color": "#2BA83C",
-  "color_src": "기호 그림(hankyu_HK_kyoto)의 색: 공식 그림(래스터) https://www.hankyu.co.jp/station/pdf/map_station.pdf 1쪽 (2026-12-22 열람) (medium). 바꾸기 전 #2A9B50(위키 색)",
   "code": "HK",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=阪急京都本線&oldid=111982073 「駅ナンバリングで使われる路線記号はHK」(HK-61 南方 등, 京都線 계통은 大阪梅田 HK-01·十三 HK-03 공유) (medium) / 도입일: https://ja.wikipedia.org/w/index.php?title=阪急京都本線&oldid=111982073 「駅番号は西山天王山駅が開業する2013年12月21日から」 (medium) (기호 시작 2013-12-21, 좁게 읽음)",
   "valid_from": "2013-12-21",
-  "marks": [
-   {
-    "color": "#2BA83C",
-    "color_src": "기호 그림(hankyu_HK_kyoto)의 색: 공식 그림(래스터) https://www.hankyu.co.jp/station/pdf/map_station.pdf 1쪽 (2026-12-22 열람) (medium). 바꾸기 전 #2A9B50(위키 색)",
-    "valid_to": "2013-12-21"
-   }
-  ],
   "operator": "阪急電鉄",
   "_level": "high",
   "_unverified": [
@@ -9790,7 +9451,7 @@
    "ring": 0.14,
    "ink": "line"
   },
-  "shape_src": "같은 회사 같은 기호의 노선 행(line_color.json) 꼴을 이어 씀: 공식 노선도 https://www.hankyu.co.jp/station/pdf/map_station.pdf (판독): 선 색 고리, 흰 바탕, 선 색 글자",
+  "shape_src": "같은 회사 같은 기호의 노선 행(line_mark.json) 꼴을 이어 씀: 공식 노선도 https://www.hankyu.co.jp/station/pdf/map_station.pdf (판독): 선 색 고리, 흰 바탕, 선 색 글자",
   "ko_source": "나무위키 「한큐 교토 본선」 https://namu.wiki/w/%ED%95%9C%ED%81%90%20%EA%B5%90%ED%86%A0%20%EB%B3%B8%EC%84%A0 (2026-12-22 열람)",
   "naming": {
    "step": "2나",
@@ -9863,18 +9524,9 @@
     ]
    }
   ],
-  "color": "#0068B6",
-  "color_src": "기호 그림(tobu_TS)의 색: 공식 벡터 https://www.tobu.co.jp/pdf/guide/tobuStation.pdf 「停車駅ご案内」(2026-12)의 역 번호 표지. 亀戸線 역명판(2019-01-28 小村井·東あずま·亀戸水神, 2022-12-03 小村井)도 파랑. 노선망 그림 https://www.tobu.co.jp/pdf/guide/tobumap.pdf 의 지선별 색은 그 그림의 구분색 (2026-12-22 열람) (high). 바꾸기 전 #0033CC(전 근거)",
   "code": "TS",
   "code_src": "https://www.tobu.co.jp/file/pdf/017af1e69f2ac63a8b2dea3d14de7a49/120209_1.pdf (web.archive.org 사본) 東武鉄道 2012-02-09 「伊勢崎線 浅草・押上 ⇔ 東武動物公園間に路線愛称名を導入」 별지 「ＴＳ･･･伊勢崎線 浅草・押上～東武動物公園間（東武スカイツリーライン）、亀戸線、大師線」 (high) (기호 시작 2012-03-17, 좁게 읽음)",
   "valid_from": "2012-03-17",
-  "marks": [
-   {
-    "color": "#0068B6",
-    "color_src": "기호 그림(tobu_TS)의 색: 공식 벡터 https://www.tobu.co.jp/pdf/guide/tobuStation.pdf 「停車駅ご案内」(2026-12)의 역 번호 표지. 亀戸線 역명판(2019-01-28 小村井·東あずま·亀戸水神, 2022-12-03 小村井)도 파랑. 노선망 그림 https://www.tobu.co.jp/pdf/guide/tobumap.pdf 의 지선별 색은 그 그림의 구분색 (2026-12-22 열람) (high). 바꾸기 전 #0033CC(전 근거)",
-    "valid_to": "2012-03-17"
-   }
-  ],
   "operator": "東武鉄道",
   "_level": "high",
   "_unverified": [
@@ -9887,7 +9539,7 @@
    "ring": 0.14,
    "ink": "000000"
   },
-  "shape_src": "같은 회사 같은 기호의 노선 행(line_color.json) 꼴을 이어 씀: 공식 https://www.tobu.co.jp/file/pdf/017af1e69f2ac63a8b2dea3d14de7a49/120209_1.pdf (보관본, 2012-02-09, 「実施期日 2012年3月17日」) 역명표 그림(とうきょうスカイツリー TS02): 선 색 테 둥근 네모, 흰 바탕, 검은 글자",
+  "shape_src": "같은 회사 같은 기호의 노선 행(line_mark.json) 꼴을 이어 씀: 공식 https://www.tobu.co.jp/file/pdf/017af1e69f2ac63a8b2dea3d14de7a49/120209_1.pdf (보관본, 2012-02-09, 「実施期日 2012年3月17日」) 역명표 그림(とうきょうスカイツリー TS02): 선 색 테 둥근 네모, 흰 바탕, 검은 글자",
   "naming": {
    "step": "2가",
    "kind": [
@@ -9951,18 +9603,9 @@
     ]
    }
   ],
-  "color": "#0068B6",
-  "color_src": "기호 그림(tobu_TS)의 색: 공식 벡터 https://www.tobu.co.jp/pdf/guide/tobuStation.pdf 「停車駅ご案内」(2026-12)의 역 번호 표지. 亀戸線 역명판(2019-01-28 小村井·東あずま·亀戸水神, 2022-12-03 小村井)도 파랑. 노선망 그림 https://www.tobu.co.jp/pdf/guide/tobumap.pdf 의 지선별 색은 그 그림의 구분색 (2026-12-22 열람) (high). 바꾸기 전 #0033CC(전 근거)",
   "code": "TS",
   "code_src": "https://www.tobu.co.jp/file/pdf/017af1e69f2ac63a8b2dea3d14de7a49/120209_1.pdf (web.archive.org 사본) 東武鉄道 2012-02-09 「伊勢崎線 浅草・押上 ⇔ 東武動物公園間に路線愛称名を導入」 별지 「ＴＳ･･･伊勢崎線 浅草・押上～東武動物公園間（東武スカイツリーライン）、亀戸線、大師線」 (high) (기호 시작 2012-03-17, 좁게 읽음)",
   "valid_from": "2012-03-17",
-  "marks": [
-   {
-    "color": "#0068B6",
-    "color_src": "기호 그림(tobu_TS)의 색: 공식 벡터 https://www.tobu.co.jp/pdf/guide/tobuStation.pdf 「停車駅ご案内」(2026-12)의 역 번호 표지. 亀戸線 역명판(2019-01-28 小村井·東あずま·亀戸水神, 2022-12-03 小村井)도 파랑. 노선망 그림 https://www.tobu.co.jp/pdf/guide/tobumap.pdf 의 지선별 색은 그 그림의 구분색 (2026-12-22 열람) (high). 바꾸기 전 #0033CC(전 근거)",
-    "valid_to": "2012-03-17"
-   }
-  ],
   "operator": "東武鉄道",
   "_level": "high",
   "_unverified": [
@@ -10508,18 +10151,9 @@
     ]
    }
   ],
-  "color": "#3A8D70",
-  "color_src": "기호 그림(nankai_NK_koya)의 색: 공식 벡터 https://www.nankai.co.jp/sites/default/files/imce/pdf/lib/traffic/railmap/pdf/routemap_koyaline_260401.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #04873E(위키 색)",
   "code": "NK",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=南海高野線&oldid=111835359 infobox 路線記号 NK (NK51 帝塚山 등) (medium) / 도입일: https://ja.wikipedia.org/w/index.php?title=阪堺電気軌道&oldid=112012208 「2012年（平成24年）3月 全停留場に順次駅ナンバリングを導入（南海各線・泉北高速鉄道も同時導入）」 (medium) (기호 시작 [2012-03-01..2012-03-31] 가운데 하루)",
   "valid_from": "[2012-03-01..2012-03-31]",
-  "marks": [
-   {
-    "color": "#3A8D70",
-    "color_src": "기호 그림(nankai_NK_koya)의 색: 공식 벡터 https://www.nankai.co.jp/sites/default/files/imce/pdf/lib/traffic/railmap/pdf/routemap_koyaline_260401.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #04873E(위키 색)",
-    "valid_to": "[2012-03-01..2012-03-31]"
-   }
-  ],
   "operator": "南海電気鉄道",
   "_level": "high",
   "_unverified": [
@@ -10573,8 +10207,6 @@
     ]
    }
   ],
-  "color": "#009A41",
-  "color_src": "wikidata Q71986 P465 (jawiki 「南海高野線」, 사본 2026-12-22) (low)",
   "_level": "medium",
   "naming": {
    "step": "3",
@@ -10596,8 +10228,6 @@
     "from": "n_shiomibashi",
     "to": "n_kishinosato_tamade",
     "valid_from": "2012-04-01",
-    "color": "#3A8D70",
-    "color_src": "기호 그림(nankai_NK_koya)의 색: 공식 벡터 https://www.nankai.co.jp/sites/default/files/imce/pdf/lib/traffic/railmap/pdf/routemap_koyaline_260401.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #04873E(전 근거)",
     "code": "NK",
     "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 「2012年4月1日の和歌山大学前駅開業、ダイヤ改正と同時」 ; 泉北 공식 http://www.semboku.jp/news/dt_257.html (보관본) (medium; 기호 시작 2012-04-01) ; 역 번호 NK06-1~NK06-5: https://www.nankai.co.jp/sites/default/files/imce/pdf/lib/traffic/railmap/pdf/routemap_koyaline_260401.pdf 1쪽 (2026-04-01 현재, 2026-12-23 열람)",
     "shape": {
@@ -10694,18 +10324,9 @@
     ]
    }
   ],
-  "color": "#009CD3",
-  "color_src": "https://www.tokyu.co.jp/company/news/pdf/120126-1.pdf 東京急行電鉄 2012-01-26 「東急線全駅で駅ナンバリングを導入します」 2쪽 「東急線 駅ナンバリング一覧」 MG 기호 채움 벡터색 sc 0 .612 .827 → #009CD3 (MG 13역+머리 = 14회 사용) (high, 2012 기준)",
   "code": "MG",
   "code_src": "https://www.tokyu.co.jp/company/news/pdf/120126-1.pdf 東京急行電鉄 2012-01-26 「東急線全駅で駅ナンバリングを導入します」 「目黒線・・・・・MG」「２０１２年２月上旬から路線・駅ごとに順次導入」 (high) (기호 시작 [2012-02-01..2012-02-10] 가운데 하루)",
   "valid_from": "[2012-02-01..2012-02-10]",
-  "marks": [
-   {
-    "color": "#009CD3",
-    "color_src": "https://www.tokyu.co.jp/company/news/pdf/120126-1.pdf 東京急行電鉄 2012-01-26 「東急線全駅で駅ナンバリングを導入します」 2쪽 「東急線 駅ナンバリング一覧」 MG 기호 채움 벡터색 sc 0 .612 .827 → #009CD3 (MG 13역+머리 = 14회 사용) (high, 2012 기준)",
-    "valid_to": "[2012-02-01..2012-02-10]"
-   }
-  ],
   "operator": "東急電鉄",
   "_level": "high",
   "_unverified": [
@@ -10716,7 +10337,7 @@
    "style": "fill",
    "ink": "FFFFFF"
   },
-  "shape_src": "같은 회사 같은 기호의 노선 행(line_color.json) 꼴을 이어 씀: 공식 https://www.tokyu.co.jp/ 발표 120126-1.pdf (2012-01-26, 「2012年2月上旬から路線・駅ごとに順次導入」) 그림 예1·예2: 선 색 둥근 네모에 흰 글자",
+  "shape_src": "같은 회사 같은 기호의 노선 행(line_mark.json) 꼴을 이어 씀: 공식 https://www.tokyu.co.jp/ 발표 120126-1.pdf (2012-01-26, 「2012年2月上旬から路線・駅ごとに順次導入」) 그림 예1·예2: 선 색 둥근 네모에 흰 글자",
   "naming": {
    "step": "2나",
    "kind": [
@@ -10782,18 +10403,9 @@
     ]
    }
   ],
-  "color": "#F18C43",
-  "color_src": "https://www.tokyu.co.jp/company/news/pdf/120126-1.pdf 東京急行電鉄 2012-01-26 「東急線全駅で駅ナンバリングを導入します」 1쪽 【例2】 OM 기호·2쪽 일람 채움 벡터색 #F18C43 (OM 16역+머리 = 17회) (high, 2012 기준)",
   "code": "OM",
   "code_src": "https://www.tokyu.co.jp/company/news/pdf/120126-1.pdf 東京急行電鉄 2012-01-26 「東急線全駅で駅ナンバリングを導入します」 「大井町線・・・・OM」 (high) (기호 시작 [2012-02-01..2012-02-10] 가운데 하루)",
   "valid_from": "[2012-02-01..2012-02-10]",
-  "marks": [
-   {
-    "color": "#F18C43",
-    "color_src": "https://www.tokyu.co.jp/company/news/pdf/120126-1.pdf 東京急行電鉄 2012-01-26 「東急線全駅で駅ナンバリングを導入します」 1쪽 【例2】 OM 기호·2쪽 일람 채움 벡터색 #F18C43 (OM 16역+머리 = 17회) (high, 2012 기준)",
-    "valid_to": "[2012-02-01..2012-02-10]"
-   }
-  ],
   "operator": "東急電鉄",
   "_level": "high",
   "_unverified": [
@@ -10805,7 +10417,7 @@
    "style": "fill",
    "ink": "FFFFFF"
   },
-  "shape_src": "같은 회사 같은 기호의 노선 행(line_color.json) 꼴을 이어 씀: 공식 https://www.tokyu.co.jp/ 발표 120126-1.pdf (2012-01-26, 「2012年2月上旬から路線・駅ごとに順次導入」) 그림 예1·예2: 선 색 둥근 네모에 흰 글자",
+  "shape_src": "같은 회사 같은 기호의 노선 행(line_mark.json) 꼴을 이어 씀: 공식 https://www.tokyu.co.jp/ 발표 120126-1.pdf (2012-01-26, 「2012年2月上旬から路線・駅ごとに順次導入」) 그림 예1·예2: 선 색 둥근 네모에 흰 글자",
   "naming": {
    "step": "2나",
    "kind": [
@@ -10871,18 +10483,9 @@
     ]
    }
   ],
-  "color": "#9C3605",
-  "color_src": "기호 그림(tokyo_metro_F)의 색: 공식 벡터 https://www.tokyometro.jp/support/trademark/pdf/guideline.pdf 8쪽 (2026-12-22 열람) (high). 바꾸기 전 #9C5E31(전 근거)",
   "code": "F",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=東京メトロ副都心線&oldid=111784628 infobox 路線記号 F (medium) (기호 시작 2008-06-14, 좁게 읽음)",
   "valid_from": "2008-06-14",
-  "marks": [
-   {
-    "color": "#9C3605",
-    "color_src": "기호 그림(tokyo_metro_F)의 색: 공식 벡터 https://www.tokyometro.jp/support/trademark/pdf/guideline.pdf 8쪽 (2026-12-22 열람) (high). 바꾸기 전 #9C5E31(전 근거)",
-    "valid_to": "2008-06-14"
-   }
-  ],
   "operator": "東京地下鉄",
   "_level": "high",
   "shape": {
@@ -10891,7 +10494,7 @@
    "ring": 0.23,
    "ink": "000000"
   },
-  "shape_src": "같은 회사 같은 기호의 노선 행(line_color.json) 꼴을 이어 씀: 東京メトロ 공식 「路線記号」 그림 파일 https://www.tokyometro.jp/support/trademark/index.html (2026-12-22 열람): 노선 색 굵은 원 테두리, 흰 속, 검은 글자. 테두리 두께는 그림에서 잰 비율 0.23 (high)",
+  "shape_src": "같은 회사 같은 기호의 노선 행(line_mark.json) 꼴을 이어 씀: 東京メトロ 공식 「路線記号」 그림 파일 https://www.tokyometro.jp/support/trademark/index.html (2026-12-22 열람): 노선 색 굵은 원 테두리, 흰 속, 검은 글자. 테두리 두께는 그림에서 잰 비율 0.23 (high)",
   "_unverified": [],
   "ko_source": "나무위키 「도쿄메트로 후쿠토신선」 https://namu.wiki/w/%EB%8F%84%EC%BF%84%EB%A9%94%ED%8A%B8%EB%A1%9C%20%ED%9B%84%EC%BF%A0%ED%86%A0%EC%8B%A0%EC%84%A0 (2026-12-22 열람)",
   "naming": {
@@ -10940,8 +10543,6 @@
     ]
    }
   ],
-  "color": "#0071BE",
-  "color_src": "기호 그림(yokohama_B)의 색: 공식 벡터 https://cdn.sotetsu.co.jp/media/2023/train/stations/download/route-map-download-230318detail.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #093F86(위키 색)",
   "code": "B",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=横浜市営地下鉄ブルーライン&oldid=112115534 infobox 路線記号 B (medium) / 시작: https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 2008-03-30)",
   "operator": "横浜市交通局",
@@ -10951,13 +10552,6 @@
    "code B 도입일(2002 숫자 번호, B 기호는 2008로 보이나 문장 확인 못 함)"
   ],
   "valid_from": "2008-03-30",
-  "marks": [
-   {
-    "valid_to": "2008-03-30",
-    "color": "#0071BE",
-    "color_src": "기호 그림(yokohama_B)의 색: 공식 벡터 https://cdn.sotetsu.co.jp/media/2023/train/stations/download/route-map-download-230318detail.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #093F86(위키 색)"
-   }
-  ],
   "ko_source": "나무위키 「요코하마 시영 지하철 블루라인」 https://namu.wiki/w/%EC%9A%94%EC%BD%94%ED%95%98%EB%A7%88%20%EC%8B%9C%EC%98%81%20%EC%A7%80%ED%95%98%EC%B2%A0%20%EB%B8%94%EB%A3%A8%EB%9D%BC%EC%9D%B8 (2026-12-22 열람)",
   "naming": {
    "step": "2가",
@@ -11115,8 +10709,6 @@
     ]
    }
   ],
-  "color": "#00AE8E",
-  "color_src": "https://ja.wikipedia.org/w/index.php?title=日本の鉄道ラインカラー一覧&oldid=111206322 (medium; 같은 노선 행의 값에 맞춤)",
   "code": "S",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=神戸市営地下鉄西神・山手線&oldid=111504974 infobox 路線記号 S (medium) / 시작: https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 2004-09-01)",
   "operator": "神戸市交通局",
@@ -11129,13 +10721,6 @@
   },
   "shape_src": "역 표지 사진 https://commons.wikimedia.org/wiki/File:Shin-Nagata_Station_Sign_(Seishin-Yamate_Line).jpg (2014-10-08, 판독): 초록 네모에 흰 글자",
   "valid_from": "2004-09-01",
-  "marks": [
-   {
-    "valid_to": "2004-09-01",
-    "color": "#00AE8E",
-    "color_src": "https://ja.wikipedia.org/w/index.php?title=日本の鉄道ラインカラー一覧&oldid=111206322 (medium; 같은 노선 행의 값에 맞춤)"
-   }
-  ],
   "ko_source": "나무위키 「고베 시영 지하철 세이신·야마테선」 https://namu.wiki/w/%EA%B3%A0%EB%B2%A0%20%EC%8B%9C%EC%98%81%20%EC%A7%80%ED%95%98%EC%B2%A0%20%EC%84%B8%EC%9D%B4%EC%8B%A0%C2%B7%EC%95%BC%EB%A7%88%ED%85%8C%EC%84%A0 (2026-12-22 열람)",
   "naming": {
    "step": "2가",
@@ -11187,8 +10772,6 @@
     ]
    }
   ],
-  "color": "#A67DB5",
-  "color_src": "https://www.kotsu.city.nagoya.jp/rp/assets/img/subway/ico_line_meiko.svg (2026-12-22 열람) 고리 fill=\"#a67db5\" (high; 名城線과 같은 색, 글자 E). 참고 Wikidata Q1045061 P465 8F76D6",
   "code": "E",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=名古屋市営地下鉄名港線&oldid=110696245 (路線記号 E) (medium) / 시작: https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 「2004年10月6日に全線全駅で導入」 (medium; 기호 시작 2004-10-06)",
   "shape": {
@@ -11202,13 +10785,6 @@
   "_level": "high",
   "_unverified": [],
   "valid_from": "2004-10-06",
-  "marks": [
-   {
-    "valid_to": "2004-10-06",
-    "color": "#A67DB5",
-    "color_src": "https://www.kotsu.city.nagoya.jp/rp/assets/img/subway/ico_line_meiko.svg (2026-12-22 열람) 고리 fill=\"#a67db5\" (high; 名城線과 같은 색, 글자 E). 참고 Wikidata Q1045061 P465 8F76D6"
-   }
-  ],
   "ko_source": "나무위키 「나고야 시영 지하철 메이코선」 https://namu.wiki/w/%EB%82%98%EA%B3%A0%EC%95%BC%20%EC%8B%9C%EC%98%81%20%EC%A7%80%ED%95%98%EC%B2%A0%20%EB%A9%94%EC%9D%B4%EC%BD%94%EC%84%A0 (2026-12-22 열람)",
   "naming": {
    "step": "2가",
@@ -11379,8 +10955,6 @@
     ]
    }
   ],
-  "color": "#A67DB5",
-  "color_src": "https://www.kotsu.city.nagoya.jp/rp/assets/img/subway/ico_line_meijo.svg (2026-12-22 열람) 고리 fill=\"#a67db5\" (high). 참고 Wikidata Q906775 P465 8F76D6",
   "code": "M",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=名古屋市営地下鉄名城線&oldid=111699519 (路線記号 M) (medium) / 시작: https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 「2004年10月6日に全線全駅で導入」 (medium; 기호 시작 2004-10-06)",
   "shape": {
@@ -11397,13 +10971,6 @@
    "확인 못 함: 2号線 1965-10-15~1969-04-30 「2号線」 시기 안내 이름은 계통 행으로 만들지 않음(notes DB 보강 후보)"
   ],
   "valid_from": "2004-10-06",
-  "marks": [
-   {
-    "valid_to": "2004-10-06",
-    "color": "#A67DB5",
-    "color_src": "https://www.kotsu.city.nagoya.jp/rp/assets/img/subway/ico_line_meijo.svg (2026-12-22 열람) 고리 fill=\"#a67db5\" (high). 참고 Wikidata Q906775 P465 8F76D6"
-   }
-  ],
   "ko_source": "나무위키 「나고야 시영 지하철 메이죠선」 https://namu.wiki/w/%EB%82%98%EA%B3%A0%EC%95%BC%20%EC%8B%9C%EC%98%81%20%EC%A7%80%ED%95%98%EC%B2%A0%20%EB%A9%94%EC%9D%B4%EC%A3%A0%EC%84%A0 (2026-12-22 열람)",
   "naming": {
    "step": "2나",
@@ -11449,18 +11016,9 @@
     ]
    }
   ],
-  "color": "#C60D7F",
-  "color_src": "기호 그림(keio_KO)의 색: 공식 벡터 https://www.keio.co.jp/assets/pdf/train/station/rosenzu.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #C60076(전 근거)",
   "code": "KO",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=京王新線&oldid=112052982 infobox 路線記号 KO (medium) / 도입일: https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 「京王電鉄（2013年2月）…2013年2月22日から導入」(京王 보도 nr130118_numbering.pdf 인용, 원문은 web.archive 429로 못 받음) (medium) (기호 시작 2013-02-22, 좁게 읽음)",
   "valid_from": "2013-02-22",
-  "marks": [
-   {
-    "color": "#C60D7F",
-    "color_src": "기호 그림(keio_KO)의 색: 공식 벡터 https://www.keio.co.jp/assets/pdf/train/station/rosenzu.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #C60076(전 근거)",
-    "valid_to": "2013-02-22"
-   }
-  ],
   "operator": "京王電鉄",
   "_level": "medium",
   "_unverified": [
@@ -11471,7 +11029,7 @@
    "style": "fill",
    "ink": "FFFFFF"
   },
-  "shape_src": "같은 회사 같은 기호의 노선 행(line_color.json) 꼴을 이어 씀: 공식 역 안내 https://www.keio.co.jp/train/station/ 번호 이미지 keio_01.png(판독): 자홍 원의 위쪽 띠에 흰 KO, 아래는 흰 바탕 검은 번호. 기호만 쓰는 배지라 채움으로 적음",
+  "shape_src": "같은 회사 같은 기호의 노선 행(line_mark.json) 꼴을 이어 씀: 공식 역 안내 https://www.keio.co.jp/train/station/ 번호 이미지 keio_01.png(판독): 자홍 원의 위쪽 띠에 흰 KO, 아래는 흰 바탕 검은 번호. 기호만 쓰는 배지라 채움으로 적음",
   "ko_source": "나무위키 「케이오 신선」 https://namu.wiki/w/%EC%BC%80%EC%9D%B4%EC%98%A4%20%EC%8B%A0%EC%84%A0 (2026-12-22 열람)",
   "naming": {
    "step": "2가",
@@ -11518,18 +11076,9 @@
     ]
    }
   ],
-  "color": "#0033DD",
-  "color_src": "https://ja.wikipedia.org/w/index.php?title=富士山麓電気鉄道富士急行線&oldid=111485365 infobox 路線色 #0033dd (low)",
   "code": "FJ",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=富士山麓電気鉄道富士急行線&oldid=111485365 「駅ナンバリングを構成する路線記号はFJ」 (medium) / 도입일: https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 「2011年7月1日、富士吉田駅の富士山駅への改称とともに本格的に導入されたが、それ以前から一部駅で導入」 (medium) (기호 시작 2011-07-01, 좁게 읽음)",
   "valid_from": "2011-07-01",
-  "marks": [
-   {
-    "color": "#0033DD",
-    "color_src": "https://ja.wikipedia.org/w/index.php?title=富士山麓電気鉄道富士急行線&oldid=111485365 infobox 路線色 #0033dd (low)",
-    "valid_to": "2011-07-01"
-   }
-  ],
   "operator": "富士山麓電気鉄道",
   "_level": "medium",
   "_unverified": [
@@ -11753,11 +11302,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#FF0000",
-   "src": "https://www.wikidata.org/wiki/Q1582213 P465 FF0000 (low)",
-   "why": "근거가 색 이름을 옮긴 값뿐임(회사가 낸 값을 찾지 못함)"
-  },
   "operator": "万葉線",
   "_level": "medium",
   "_unverified": [
@@ -11808,13 +11352,6 @@
     ]
    }
   ],
-  "color": "#0079C3",
-  "color_src": "長崎電気軌道 노선도(JPEG, 2026-02-18) https://www.naga-den.com/files/libs/6803/202602180007124280.jpg 범례의 1系統 표본 (2026-12-23 열람) (high)",
-  "color_unused": {
-   "value": "#0000FF",
-   "src": "https://www.wikidata.org/wiki/Q20780422 P465 0000FF 「長崎電気軌道1号系統」 (low); 위키 색 이름(青·白·赤·黄·緑)과 맞음",
-   "why": "회사가 낸 값이 있어 바꿈"
-  },
   "code": "1",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=長崎電気軌道&oldid=111462805 「2012年には…新たに運転系統別に色分けしたリングで囲んだもの」, 계통 번호 1 (medium)",
   "operator": "長崎電気軌道",
@@ -11881,13 +11418,6 @@
     ]
    }
   ],
-  "color": "#E60013",
-  "color_src": "長崎電気軌道 노선도(JPEG, 2026-02-18) https://www.naga-den.com/files/libs/6803/202602180007124280.jpg 범례의 3系統 표본 (2026-12-23 열람) (high)",
-  "color_unused": {
-   "value": "#FF0000",
-   "src": "https://www.wikidata.org/wiki/Q11652924 P465 FF0000 「長崎電気軌道3号系統」 (low); 위키 색 이름(青·白·赤·黄·緑)과 맞음",
-   "why": "회사가 낸 값이 있어 바꿈"
-  },
   "code": "3",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=長崎電気軌道&oldid=111462805 「2012年には…新たに運転系統別に色分けしたリングで囲んだもの」, 계통 번호 3 (medium)",
   "operator": "長崎電気軌道",
@@ -11942,11 +11472,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#FFFF00",
-   "src": "https://www.wikidata.org/wiki/Q11652923 P465 FFFF00 「長崎電気軌道4号系統」 (low); 위키 색 이름(青·白·赤·黄·緑)과 맞음",
-   "why": "근거가 색을 말로만 적음: 黄"
-  },
   "code": "4",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=長崎電気軌道&oldid=111462805 「2012年には…新たに運転系統別に色分けしたリングで囲んだもの」, 계통 번호 4 (medium)",
   "operator": "長崎電気軌道",
@@ -11995,13 +11520,6 @@
     ]
    }
   ],
-  "color": "#6FB92C",
-  "color_src": "長崎電気軌道 노선도(JPEG, 2026-02-18) https://www.naga-den.com/files/libs/6803/202602180007124280.jpg 범례의 5系統 표본 (2026-12-23 열람) (high)",
-  "color_unused": {
-   "value": "#008000",
-   "src": "https://www.wikidata.org/wiki/Q11652927 P465 008000 「長崎電気軌道5号系統」 (low); 위키 색 이름(青·白·赤·黄·緑)과 맞음",
-   "why": "회사가 낸 값이 있어 바꿈"
-  },
   "code": "5",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=長崎電気軌道&oldid=111462805 「2012年には…新たに運転系統別に色分けしたリングで囲んだもの」, 계통 번호 5 (medium)",
   "operator": "長崎電気軌道",
@@ -12141,21 +11659,9 @@
     "kana": "くまもとしでん2けいとう"
    }
   ],
-  "color_unused": {
-   "value": "#DB7093",
-   "src": "https://www.wikidata.org/wiki/Q48759284 P465 DB7093 「熊本市電A系統」 (low); 2011-03-01 제정 라인 컬러는 「赤」(위키) — 값은 분홍빛이라 신뢰 낮음",
-   "why": "근거가 색을 말로만 적음: 赤(2011-03-01 제정 라인 컬러)"
-  },
   "code": "A",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=熊本市交通局&oldid=112217565 「A系統（元の2系統）は、田崎橋を1番…B系統（元の3系統）は、上熊本をB1番」 (medium) / 계통 이름 A·B와 정류장 번호 같은 날 시작: https://ja.wikipedia.org/w/index.php?title=熊本市交通局&oldid=112217565 「3月1日 - 市電の運行系統の名称変更と色分け、一部の電停名称変更、停留場ナンバリングを実施」 (medium) (기호 시작 2011-03-01, 좁게 읽음)",
   "valid_from": "2011-03-01",
-  "marks": [
-   {
-    "color": "#232927",
-    "color_src": "https://www.kotsu-kumamoto.jp/common/UploadFileDsp.aspx?c_id=60&id=1&sub_id=8&flid=4221 p.36 1960년 가을 電車運転系統図의 계통 표에서 검정. 값은 그림에서 읽음 (medium)",
-    "valid_to": "2011-03-01"
-   }
-  ],
   "operator": "熊本市交通局",
   "_level": "medium",
   "_unverified": [
@@ -12266,23 +11772,9 @@
     "kana": "くまもとしでん3けいとう"
    }
   ],
-  "color": "#005BAC",
-  "color_src": "熊本市交通局 오픈데이터 https://api.gtfs-data.jp/v2/organizations/kumamoto-shiden/feeds/kumamotoshiden/files/feed.zip routes.txt의 B系統 route_color (2026-12-23 열람) (high)",
-  "color_unused": {
-   "value": "#1E90FF",
-   "src": "https://www.wikidata.org/wiki/Q48759291 P465 1E90FF 「熊本市電B系統」 (low); 제정 색 「青」(위키)",
-   "why": "회사가 낸 값이 있어 바꿈"
-  },
   "code": "B",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=熊本市交通局&oldid=112217565 「A系統（元の2系統）は、田崎橋を1番…B系統（元の3系統）は、上熊本をB1番」 (medium) / 계통 이름 A·B와 정류장 번호 같은 날 시작: https://ja.wikipedia.org/w/index.php?title=熊本市交通局&oldid=112217565 「3月1日 - 市電の運行系統の名称変更と色分け、一部の電停名称変更、停留場ナンバリングを実施」 (medium) (기호 시작 2011-03-01, 좁게 읽음)",
   "valid_from": "2011-03-01",
-  "marks": [
-   {
-    "color": "#F8B294",
-    "color_src": "https://www.kotsu-kumamoto.jp/common/UploadFileDsp.aspx?c_id=60&id=1&sub_id=8&flid=4221 p.36 1960년 가을 電車運転系統図의 계통 표에서 분홍. 값은 그림에서 읽음 (medium)",
-    "valid_to": "2011-03-01"
-   }
-  ],
   "operator": "熊本市交通局",
   "_level": "medium",
   "_unverified": [
@@ -12336,11 +11828,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#00008B",
-   "src": "https://www.wikidata.org/wiki/Q11676681 P465 00008B 「鹿児島市電1系統」 (low)",
-   "why": "근거가 색 이름을 옮긴 값뿐임(회사가 낸 값을 찾지 못함)"
-  },
   "code": "1",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=鹿児島市交通局&oldid=112172290 계통 번호 「1系統」 (medium)",
   "operator": "鹿児島市交通局",
@@ -12468,11 +11955,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#FF0000",
-   "src": "https://www.wikidata.org/wiki/Q11676682 P465 FF0000 「鹿児島市電2系統」 (low)",
-   "why": "근거가 색 이름을 옮긴 값뿐임(회사가 낸 값을 찾지 못함)"
-  },
   "code": "2",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=鹿児島市交通局&oldid=112172290 계통 번호 「2系統」 (medium)",
   "operator": "鹿児島市交通局",
@@ -12610,8 +12092,6 @@
     ]
    }
   ],
-  "color": "#E70013",
-  "color_src": "https://www.wikidata.org/wiki/Q123336434 P465 E70013 「函館市電2系統」 (low)",
   "code": "2",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=函館市企業局交通部&oldid=111937091 「2系統」 — 차량·안내의 계통 번호 (medium). 운전 계통 기호 Y(종점 머리글자, 2011년 무렵부터 정류장 번호 앞에 붙음, 겹침 구간 「DY」)는 정류장 번호용 기호라 배지 값으로 쓰지 않음",
   "operator": "函館市企業局交通部",
@@ -12624,8 +12104,6 @@
   "valid_from": "1988-05-16",
   "marks": [
    {
-    "color": "#DA9185",
-    "color_src": "函館市交通局 電車運転系統図 昭和38年頃 https://wakouji.sakura.ne.jp/hakodate/tram5/hako3/2019_01/1963_s38_rosen_keitou.jpg 의 색 풀이 「赤色 松風町・函館駅前経由」. 값은 복제 그림에서 읽음 (medium)",
     "code": "2",
     "code_src": "https://wakouji.sakura.ne.jp/hakodate/tram5/hako3/2019_01/1963_s38_rosen_keitou.jpg 의 계통 번호 2 (high)",
     "valid_to": "1988-05-16"
@@ -12799,8 +12277,6 @@
     ]
    }
   ],
-  "color": "#01378D",
-  "color_src": "https://www.wikidata.org/wiki/Q123336516 P465 01378D 「函館市電5系統」 (low)",
   "code": "5",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=函館市企業局交通部&oldid=111937091 「5系統」 — 차량·안내의 계통 번호 (medium). 운전 계통 기호 D(종점 머리글자, 2011년 무렵부터 정류장 번호 앞에 붙음, 겹침 구간 「DY」)는 정류장 번호용 기호라 배지 값으로 쓰지 않음",
   "operator": "函館市企業局交通部",
@@ -12813,8 +12289,6 @@
   "valid_from": "1993-04-01",
   "marks": [
    {
-    "color": "#DA9185",
-    "color_src": "函館市交通局 電車運転系統図 昭和38年頃 https://wakouji.sakura.ne.jp/hakodate/tram5/hako3/2019_01/1963_s38_rosen_keitou.jpg 의 색 풀이 「赤色 松風町・函館駅前経由」. 값은 복제 그림에서 읽음 (medium)",
     "code": "5",
     "code_src": "https://wakouji.sakura.ne.jp/hakodate/tram5/hako3/2019_01/1963_s38_rosen_keitou.jpg 의 계통 번호 5 (high)",
     "valid_to": "1993-04-01"
@@ -12868,8 +12342,6 @@
     ]
    }
   ],
-  "color": "#07502B",
-  "color_src": "https://www.wikidata.org/wiki/Q11472773 P465 07502B 「岡山電気軌道清輝橋線」 (low); 법적 清輝橋線 문서 값(계통은 岡山駅前–清輝橋)",
   "code": "S",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=岡山電気軌道東山本線&oldid=111632129 「岡山駅前 - 柳川間は東山本線と清輝橋線の番号が付与」(H02/S02 꼴) (medium) / 시작: https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 [2017-05-01..2017-05-31] 가운데 하루)",
   "operator": "岡山電気軌道",
@@ -12878,13 +12350,6 @@
    "시작일"
   ],
   "valid_from": "[2017-05-01..2017-05-31]",
-  "marks": [
-   {
-    "valid_to": "[2017-05-01..2017-05-31]",
-    "color": "#07502B",
-    "color_src": "https://www.wikidata.org/wiki/Q11472773 P465 07502B 「岡山電気軌道清輝橋線」 (low); 법적 清輝橋線 문서 값(계통은 岡山駅前–清輝橋)"
-   }
-  ],
   "ko_source": "나무위키 「오카야마 전기궤도 세이키바시선」 https://namu.wiki/w/%EC%98%A4%EC%B9%B4%EC%95%BC%EB%A7%88%20%EC%A0%84%EA%B8%B0%EA%B6%A4%EB%8F%84%20%EC%84%B8%EC%9D%B4%ED%82%A4%EB%B0%94%EC%8B%9C%EC%84%A0 (2026-12-22 열람)",
   "naming": {
    "step": "2나",
@@ -12944,8 +12409,6 @@
     ]
    }
   ],
-  "color": "#7ECC00",
-  "color_src": "https://www.wikidata.org/wiki/Q1077726 P465 7ECC00 「札幌市電」 (low)",
   "code": "SC",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=札幌市電&oldid=111804737 「SCは路面電車の「Street Car」に由来」(2015-04-01부터 정류장 번호) (medium) / 시작: https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 2015-04-01)",
   "operator": "札幌市交通事業振興公社",
@@ -12954,13 +12417,6 @@
    "운영 주체: 위키 본문에 札幌市交通事業振興公社 언급은 있으나 운영 시작일은 확인 못 함"
   ],
   "valid_from": "2015-04-01",
-  "marks": [
-   {
-    "valid_to": "2015-04-01",
-    "color": "#7ECC00",
-    "color_src": "https://www.wikidata.org/wiki/Q1077726 P465 7ECC00 「札幌市電」 (low)"
-   }
-  ],
   "ko_source": "나무위키 「삿포로 시영 전차」 https://namu.wiki/w/%EC%82%BF%ED%8F%AC%EB%A1%9C%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8 (2026-12-22 열람)",
   "naming": {
    "step": "2가",
@@ -13013,7 +12469,6 @@
    "1928-02-16에 高知駅前 직통이 시작됐는지(駅前線 개업일과 관계)",
    "en: 회사가 쓰는 영어 꼴을 찾지 못해 우리가 옮겨 적음"
   ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)",
   "ko_source": "나무위키 「토사덴 교통 산바시선」 https://namu.wiki/w/%ED%86%A0%EC%82%AC%EB%8D%B4%20%EA%B5%90%ED%86%B5%20%EC%82%B0%EB%B0%94%EC%8B%9C%EC%84%A0 (2026-12-22 열람)",
   "naming": {
    "step": "2나",
@@ -13057,8 +12512,6 @@
     ]
    }
   ],
-  "color": "#F58D79",
-  "color_src": "jawiki 日本の鉄道ラインカラー一覧 oldid 111206322 「JR東日本の新幹線 発車標 6方面 識別色」 표의 上越新幹線(とき·たにがわ) #F58D79(朱鷺色)(東京·上野·大宮 등 발차 안내판과 E5·E6·E7·E8 등 풀컬러 LED 행선 표시에 쓰는 방면 색). 같은 문서 「ラインカラー」 표 값은 #008000. 회사 공식 hex 공개 없음, 공식 東京近郊路線図(2026-03-14, 보관본 jreast_map_tokyo_wayback20261117.pdf)는 신칸센을 모두 같은 초록 무늬로 그려 계통별 색 없음",
   "_level": "high",
   "_unverified": [
    "ガーラ湯沢 행 열차의 시대별 정차역(행 stops 생략)",
@@ -13116,8 +12569,7 @@
    "확인 못 함: 1995-09-01 실제 시작(위키는 「1995年9月1日のダイヤ改正時から使用したい」 계획 문장)",
    "확인 못 함: ko는 나무위키 제목(접속 차단 403)으로 확인 못 하고 일본어 발음 표기로 둠",
    "확인 못 함: 애칭이 끝난 정확한 날(2008년 중 ~ 2009-03-20 「事実上廃止」)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_fujikoshi_kamidaki",
@@ -13165,7 +12617,6 @@
    "확인 못 함: 이름 사용 시작일",
    "확인 못 함: 공식 색"
   ],
-  "color_src": "기호 그림(toyama_chiho_T_fujikoshi)의 색: 운영사 노선도 https://www.chitetsu.co.jp/wp-content/themes/custom2/img/train/train_map_03.jpg 의 不二越·上滝線 색. 역명판 사진은 꼴과 색조의 근거로만 씀 (2026-12-22 열람) (medium). 바꾸기 전 #ED6D34(위키 색)",
   "shape": {
    "frame": "rounded",
    "style": "ring",
@@ -13173,15 +12624,7 @@
    "ink": "line"
   },
   "shape_src": "공식 https://www.chitetsu.co.jp/?p=40240 (鉄道 平成31年3月16日, 軌道 平成31年2月9日부터 順次) 본문: 「角丸四角形」으로 감싸고 노선별 색. 실물 그림은 못 봐 글자 색은 일람표(색 글자)를 따름",
-  "color": "#EC6E34",
   "valid_from": "2019-03-16",
-  "marks": [
-   {
-    "valid_to": "2019-03-16",
-    "color": "#EC6E34",
-    "color_src": "기호 그림(toyama_chiho_T_fujikoshi)의 색: 운영사 노선도 https://www.chitetsu.co.jp/wp-content/themes/custom2/img/train/train_map_03.jpg 의 不二越·上滝線 색. 역명판 사진은 꼴과 색조의 근거로만 씀 (2026-12-22 열람) (medium). 바꾸기 전 #ED6D34(위키 색)"
-   }
-  ],
   "ko_source": "나무위키 「도야마 지방철도 카미다키선」 https://namu.wiki/w/%EB%8F%84%EC%95%BC%EB%A7%88%20%EC%A7%80%EB%B0%A9%EC%B2%A0%EB%8F%84%20%EC%B9%B4%EB%AF%B8%EB%8B%A4%ED%82%A4%EC%84%A0 (2026-12-22 열람)",
   "naming": {
    "step": "2가",
@@ -13291,13 +12734,6 @@
     ]
    }
   ],
-  "color": "#40AF36",
-  "color_src": "富山地方鉄道 시내전차 안내도(JPEG, 채널마다 ±8) https://www.chitetsu.co.jp/wp-content/themes/custom2/img/citytrain/shiden-map.jpg 범례의 1系統 표본 (2026-12-23 열람) (medium)",
-  "color_unused": {
-   "value": "#8BC320",
-   "src": "https://www.wikidata.org/wiki/Q113483183 P465 「富山軌道線1系統」 (low)",
-   "why": "회사가 낸 값이 있어 바꿈"
-  },
   "code": "1",
   "code_src": "https://www.chitetsu.co.jp/ 메뉴 「1系統」 (high)",
   "operator": "富山地方鉄道",
@@ -13440,13 +12876,6 @@
     ]
    }
   ],
-  "color": "#ED8200",
-  "color_src": "富山地方鉄道 시내전차 안내도(JPEG, 채널마다 ±8) https://www.chitetsu.co.jp/wp-content/themes/custom2/img/citytrain/shiden-map.jpg 범례의 2系統 표본 (2026-12-23 열람) (medium)",
-  "color_unused": {
-   "value": "#EE9503",
-   "src": "https://www.wikidata.org/wiki/Q113483184 P465 「富山軌道線2系統」 (low)",
-   "why": "회사가 낸 값이 있어 바꿈"
-  },
   "code": "2",
   "code_src": "https://www.chitetsu.co.jp/ 메뉴 「2系統」 (high)",
   "operator": "富山地方鉄道",
@@ -13700,13 +13129,6 @@
     ]
    }
   ],
-  "color": "#02A6ED",
-  "color_src": "富山地方鉄道 시내전차 안내도(JPEG, 채널마다 ±8) https://www.chitetsu.co.jp/wp-content/themes/custom2/img/citytrain/shiden-map.jpg 범례의 3系統 표본 (2026-12-23 열람) (medium)",
-  "color_unused": {
-   "value": "#2AA4E3",
-   "src": "https://www.wikidata.org/wiki/Q113483185 P465 「富山軌道線3系統」 (low)",
-   "why": "회사가 낸 값이 있어 바꿈"
-  },
   "code": "3",
   "code_src": "https://www.chitetsu.co.jp/ 메뉴 「3系統」 (high)",
   "operator": "富山地方鉄道",
@@ -13777,8 +13199,7 @@
   "_unverified": [
    "1923-11-01~1942 회사명(目黒蒲田電鉄) 시기 이름 「東急目蒲線」 접두는 맞지 않음 — DB 이름 규칙 따름",
    "색 #009cd2는 위키 infobox(目黒線과 같은 값)라 넣지 않음"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_hiroden_1",
@@ -13842,8 +13263,6 @@
     ]
    }
   ],
-  "color": "#009CDE",
-  "color_src": "https://www.hiroden.co.jp/css/style-page.css 「.line1box { /* 1号線水色 */ background-color: #009CDE」 (high) ; 색이 바뀐 날: https://www.hiroden.co.jp/topics/2025/pdf/0704-melody/0704-melody .pdf 「路線カラーを変更」(2025-08-03) (high)",
   "code": "1",
   "code_src": "https://www.hiroden.co.jp/train/route-guide/route-all.html 운행 계통 표 「<span class=\"line1box\">1</span>」 (high)",
   "shape": {
@@ -13862,8 +13281,6 @@
   "marks": [
    {
     "valid_to": "2025-08-03",
-    "color": "#EB5C01",
-    "color_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 벡터 색(2016-04-04 개정 노선도, high). 이 색을 쓰기 시작한 날은 모르고, 2006-02-08 보관 노선도도 같은 계열",
     "code": "1",
     "code_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 계통 번호 (high)"
    }
@@ -13966,8 +13383,6 @@
     ]
    }
   ],
-  "color": "#DC3513",
-  "color_src": "https://www.hiroden.co.jp/css/style-page.css 「.line2box { /* 2号線レッド */ background-color: #DC3513」 (high) ; 색이 바뀐 날: https://www.hiroden.co.jp/topics/2025/pdf/0704-melody/0704-melody .pdf 「路線カラーを変更」(2025-08-03) (high)",
   "code": "2",
   "code_src": "https://www.hiroden.co.jp/train/route-guide/route-all.html 운행 계통 표 「<span class=\"line2box\">2</span>」 (high)",
   "shape": {
@@ -13987,8 +13402,6 @@
   "marks": [
    {
     "valid_to": "2025-08-03",
-    "color": "#E6001B",
-    "color_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 벡터 색(2016-04-04 개정 노선도, high). 이 색을 쓰기 시작한 날은 모르고, 2006-02-08 보관 노선도도 같은 계열",
     "code": "2",
     "code_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 계통 번호 (high)"
    }
@@ -14063,8 +13476,6 @@
     ]
    }
   ],
-  "color": "#303AB2",
-  "color_src": "https://www.hiroden.co.jp/css/style-page.css 「.line3box { /* 3号線ネイビー */ background-color: #303AB2」 (high) ; 색이 바뀐 날: https://www.hiroden.co.jp/topics/2025/pdf/0704-melody/0704-melody .pdf 「路線カラーを変更」(2025-08-03) (high)",
   "code": "3",
   "code_src": "https://www.hiroden.co.jp/train/route-guide/route-all.html 운행 계통 표 「<span class=\"line3box\">3</span>」 (high)",
   "shape": {
@@ -14084,8 +13495,6 @@
   "marks": [
    {
     "valid_to": "2025-08-03",
-    "color": "#1D4B9F",
-    "color_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 벡터 색(2016-04-04 개정 노선도, high). 이 색을 쓰기 시작한 날은 모르고, 2006-02-08 보관 노선도도 같은 계열",
     "code": "3",
     "code_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 계통 번호 (high)"
    }
@@ -14180,8 +13589,6 @@
     ]
    }
   ],
-  "color": "#64A70B",
-  "color_src": "https://www.hiroden.co.jp/css/style-page.css 「.line5box { /* 5号線グリーン */ background-color: #64A70B」 (high) ; 색이 바뀐 날: https://www.hiroden.co.jp/topics/2025/pdf/0704-melody/0704-melody .pdf 「路線カラーを変更」(2025-08-03) (high)",
   "code": "5",
   "code_src": "https://www.hiroden.co.jp/train/route-guide/route-all.html 운행 계통 표 「<span class=\"line5box\">5</span>」 (high)",
   "shape": {
@@ -14200,8 +13607,6 @@
   "marks": [
    {
     "valid_to": "2025-08-03",
-    "color": "#45B145",
-    "color_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 벡터 색(2016-04-04 개정 노선도, high). 이 색을 쓰기 시작한 날은 모르고, 2006-02-08 보관 노선도도 같은 계열",
     "code": "5",
     "code_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 계통 번호 (high)"
    }
@@ -14284,8 +13689,6 @@
     ]
    }
   ],
-  "color": "#D69A2D",
-  "color_src": "https://www.hiroden.co.jp/css/style-page.css 「.line6box { /* 6号線イエロー */ background-color: #D69A2D」 (high) ; 색이 바뀐 날: https://www.hiroden.co.jp/topics/2025/pdf/0704-melody/0704-melody .pdf 「路線カラーを変更」(2025-08-03) (high)",
   "code": "6",
   "code_src": "https://www.hiroden.co.jp/train/route-guide/route-all.html 운행 계통 표 「<span class=\"line6box\">6</span>」 (high)",
   "shape": {
@@ -14304,8 +13707,6 @@
   "marks": [
    {
     "valid_to": "2025-08-03",
-    "color": "#FFE000",
-    "color_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 벡터 색(2016-04-04 개정 노선도, high). 이 색을 쓰기 시작한 날은 모르고, 2006-02-08 보관 노선도도 같은 계열",
     "code": "6",
     "code_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 계통 번호 (high)"
    }
@@ -14419,8 +13820,6 @@
     ]
    }
   ],
-  "color": "#228848",
-  "color_src": "https://www.hiroden.co.jp/css/style-page.css 「.line7box { /* 7号線ダークグリーン */ background-color: #228848」 (high) ; 색이 바뀐 날: https://www.hiroden.co.jp/topics/2025/pdf/0704-melody/0704-melody .pdf 「路線カラーを変更」(2025-08-03) (high)",
   "code": "7",
   "code_src": "https://www.hiroden.co.jp/train/route-guide/route-all.html 운행 계통 표 「<span class=\"line7box\">7</span>」 (high)",
   "shape": {
@@ -14440,8 +13839,6 @@
   "marks": [
    {
     "valid_to": "2025-08-03",
-    "color": "#527348",
-    "color_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 벡터 색(2016-04-04 개정 노선도, high). 이 색을 쓰기 시작한 날은 모르고, 2006-02-08 보관 노선도도 같은 계열",
     "code": "7",
     "code_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 계통 번호 (high)"
    }
@@ -14502,8 +13899,6 @@
     ]
    }
   ],
-  "color": "#E56DB1",
-  "color_src": "https://www.hiroden.co.jp/css/style-page.css 「.line8box { /* 8号線ピンク */ background-color: #E56DB1」 (high) ; 색이 바뀐 날: https://www.hiroden.co.jp/topics/2025/pdf/0704-melody/0704-melody .pdf 「路線カラーを変更」(2025-08-03) (high)",
   "code": "8",
   "code_src": "https://www.hiroden.co.jp/train/route-guide/route-all.html 운행 계통 표 「<span class=\"line8box\">8</span>」 (high)",
   "shape": {
@@ -14522,8 +13917,6 @@
   "marks": [
    {
     "valid_to": "2025-08-03",
-    "color": "#E06EA6",
-    "color_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 벡터 색(2016-04-04 개정 노선도, high). 이 색을 쓰기 시작한 날은 모르고, 2006-02-08 보관 노선도도 같은 계열",
     "code": "8",
     "code_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 계통 번호 (high)"
    }
@@ -14571,8 +13964,6 @@
     ]
    }
   ],
-  "color": "#75787B",
-  "color_src": "https://www.hiroden.co.jp/css/style-page.css 「.line9box { /* 9号線グレー */ background-color: #75787B」 (high) ; 색이 바뀐 날: https://www.hiroden.co.jp/topics/2025/pdf/0704-melody/0704-melody .pdf 「路線カラーを変更」(2025-08-03) (high)",
   "code": "9",
   "code_src": "https://www.hiroden.co.jp/train/route-guide/route-all.html 운행 계통 표 「<span class=\"line9box\">9</span>」 (high)",
   "shape": {
@@ -14592,8 +13983,6 @@
   "marks": [
    {
     "valid_to": "2025-08-03",
-    "color": "#848168",
-    "color_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 벡터 색(2016-04-04 개정 노선도, high). 이 색을 쓰기 시작한 날은 모르고, 2006-02-08 보관 노선도도 같은 계열",
     "code": "9",
     "code_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 계통 번호 (high)"
    }
@@ -14666,8 +14055,6 @@
     ]
    }
   ],
-  "color": "#8031A7",
-  "color_src": "https://www.hiroden.co.jp/css/style-page.css 「.line4box, .lineLbox { /* L号線バイオレット */ background-color: #8031A7」 (high)",
   "code": "L",
   "code_src": "https://www.hiroden.co.jp/train/route-guide/route-all.html 운행 계통 표 「<span class=\"lineLbox\">L</span>」 (high)",
   "shape": {
@@ -14761,8 +14148,6 @@
     ]
    }
   ],
-  "color": "#008F4D",
-  "color_src": "https://www.wikidata.org/wiki/Q140305924 P465 008F4D 「伊予鉄道市内1系統(環状線)」 (low)",
   "code": "1",
   "code_src": "https://www.iyotetsu.co.jp/rosen/map/ 「<span class=\"rosen_no\">1</span>」+계통 이름 「環状線」 (high)",
   "operator": "伊予鉄道",
@@ -14852,8 +14237,6 @@
     ]
    }
   ],
-  "color": "#F9A51B",
-  "color_src": "https://www.wikidata.org/wiki/Q142589680 P465 F9A51B 「伊予鉄道市内2系統(環状線)」 (low)",
   "code": "2",
   "code_src": "https://www.iyotetsu.co.jp/rosen/map/ 「<span class=\"rosen_no\">2</span>」+계통 이름 「環状線」 (high)",
   "operator": "伊予鉄道",
@@ -14911,8 +14294,6 @@
     ]
    }
   ],
-  "color": "#E60012",
-  "color_src": "https://www.wikidata.org/wiki/Q140305936 P465 E60012 「伊予鉄道松山市駅線」 (low)",
   "code": "3",
   "code_src": "https://www.iyotetsu.co.jp/rosen/map/ 「<span class=\"rosen_no\">3</span>」+계통 이름 「松山市駅線」 (high)",
   "operator": "伊予鉄道",
@@ -14970,8 +14351,6 @@
     ]
    }
   ],
-  "color": "#036EB8",
-  "color_src": "https://www.wikidata.org/wiki/Q140305943 P465 036EB8 「伊予鉄道JR松山駅前線」 (low)",
   "code": "5",
   "code_src": "https://www.iyotetsu.co.jp/rosen/map/ 「<span class=\"rosen_no\">5</span>」+계통 이름 「JR松山駅前線」 (high)",
   "operator": "伊予鉄道",
@@ -15078,7 +14457,6 @@
    "「○系統」→「○号線」 호칭 바뀐 날 확인 못 함",
    "확인 못 함: 道後温泉 발착 6号線의 시작일"
   ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)",
   "ko_source": "나무위키 「이요 철도 마츠야마 시내선」 https://namu.wiki/w/%EC%9D%B4%EC%9A%94%20%EC%B2%A0%EB%8F%84%20%EB%A7%88%EC%B8%A0%EC%95%BC%EB%A7%88%20%EC%8B%9C%EB%82%B4%EC%84%A0 (2026-12-22 열람)",
   "naming": {
    "step": "2가",
@@ -15144,8 +14522,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_2",
@@ -15203,8 +14580,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_3",
@@ -15268,8 +14644,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_4",
@@ -15333,8 +14708,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_5",
@@ -15398,8 +14772,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_6",
@@ -15451,8 +14824,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_7",
@@ -15544,8 +14916,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_8",
@@ -15621,8 +14992,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_9",
@@ -15778,8 +15148,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1948-07-10..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_10",
@@ -15889,8 +15258,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_11",
@@ -15942,8 +15310,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1949-04-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_12",
@@ -16047,8 +15414,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1952-04-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_13",
@@ -16134,8 +15500,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1958-04-25..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_14",
@@ -16175,8 +15540,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1956-06-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_15",
@@ -16240,8 +15604,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1949-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_16",
@@ -16305,8 +15668,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1949-11-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_17",
@@ -16404,8 +15766,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_18",
@@ -16461,8 +15822,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_19",
@@ -16532,8 +15892,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_20",
@@ -16585,8 +15944,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_21",
@@ -16654,8 +16012,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_22",
@@ -16741,8 +16098,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_23",
@@ -16788,8 +16144,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1958-04-25..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_24",
@@ -16835,8 +16190,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1958-04-25..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_25",
@@ -16916,8 +16270,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_26",
@@ -16950,8 +16303,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1952-05-19] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_27",
@@ -17008,8 +16360,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_28",
@@ -17127,8 +16478,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1958-05-29..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_29",
@@ -17186,8 +16536,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_30",
@@ -17239,8 +16588,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1950-12-25..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_31",
@@ -17342,8 +16690,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1948-05-21..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_32",
@@ -17377,8 +16724,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_33",
@@ -17418,8 +16764,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_34",
@@ -17459,8 +16804,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_35",
@@ -17552,8 +16896,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "끝 [1952-05-01..1952-05-31] 가운데 정확한 날 모름",
    "시작 [1952-05-01..1952-05-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_36",
@@ -17599,8 +16942,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1958-05-29..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_37",
@@ -17664,8 +17006,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1949-02-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_38",
@@ -17758,8 +17099,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1945-12-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_39",
@@ -17811,8 +17151,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1952-05-01..1962-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_40",
@@ -17858,8 +17197,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1953-01-01..1953-12-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toden_41",
@@ -17897,8 +17235,7 @@
   "_level": "high",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_kyoto_city_tram_1",
@@ -17952,11 +17289,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#ED1A3D",
-   "src": "위키백과 京都市電 oldid 112092887의 차고별 색 #ED1A3D. 「京都市電 系統の歴史」 資料編: 1953년 11월부터 계통판 바탕색이 壬生 빨강·烏丸 초록·九条 남색 (medium)",
-   "why": "근거가 색을 말로만 적음: 壬生 차고 빨강"
-  },
   "operator": "京都市交通局",
   "_level": "high",
   "_unverified": [
@@ -18103,8 +17435,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_kyoto_city_tram_4",
@@ -18194,11 +17525,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#008000",
-   "src": "위키백과 京都市電 oldid 112092887의 차고별 색 #008000. 「京都市電 系統の歴史」 資料編: 1953년 11월부터 계통판 바탕색이 壬生 빨강·烏丸 초록·九条 남색 (medium)",
-   "why": "근거가 색을 말로만 적음: 烏丸 차고 초록"
-  },
   "operator": "京都市交通局",
   "_level": "medium",
   "_unverified": [
@@ -18405,11 +17731,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#008000",
-   "src": "위키백과 京都市電 oldid 112092887의 차고별 색 #008000. 「京都市電 系統の歴史」 資料編: 1953년 11월부터 계통판 바탕색이 壬生 빨강·烏丸 초록·九条 남색 (medium)",
-   "why": "근거가 색을 말로만 적음: 烏丸 차고 초록"
-  },
   "operator": "京都市交通局",
   "_level": "high",
   "_unverified": [
@@ -18539,11 +17860,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#008000",
-   "src": "위키백과 京都市電 oldid 112092887의 차고별 색 #008000. 「京都市電 系統の歴史」 資料編: 1953년 11월부터 계통판 바탕색이 壬生 빨강·烏丸 초록·九条 남색 (medium)",
-   "why": "근거가 색을 말로만 적음: 烏丸 차고 초록"
-  },
   "operator": "京都市交通局",
   "_level": "high",
   "_unverified": [
@@ -18603,11 +17919,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#233B6C",
-   "src": "위키백과 京都市電 oldid 112092887의 차고별 색 #233B6C. 「京都市電 系統の歴史」 資料編: 1953년 11월부터 계통판 바탕색이 壬生 빨강·烏丸 초록·九条 남색 (medium)",
-   "why": "근거가 색을 말로만 적음: 九条 차고 남색"
-  },
   "operator": "京都市交通局",
   "_level": "high",
   "_unverified": [
@@ -18666,11 +17977,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#233B6C",
-   "src": "위키백과 京都市電 oldid 112092887의 차고별 색 #233B6C. 「京都市電 系統の歴史」 資料編: 1953년 11월부터 계통판 바탕색이 壬生 빨강·烏丸 초록·九条 남색 (medium)",
-   "why": "근거가 색을 말로만 적음: 九条 차고 남색"
-  },
   "operator": "京都市交通局",
   "_level": "high",
   "_unverified": [
@@ -18710,11 +18016,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#233B6C",
-   "src": "위키백과 京都市電 oldid 112092887의 차고별 색 #233B6C. 「京都市電 系統の歴史」 資料編: 1953년 11월부터 계통판 바탕색이 壬生 빨강·烏丸 초록·九条 남색 (medium)",
-   "why": "근거가 색을 말로만 적음: 九条 차고 남색"
-  },
   "operator": "京都市交通局",
   "_level": "high",
   "_unverified": [
@@ -18793,8 +18094,7 @@
   "_level": "high",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_kyoto_city_tram_11",
@@ -18892,11 +18192,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#ED1A3D",
-   "src": "위키백과 京都市電 oldid 112092887의 차고별 색 #ED1A3D. 「京都市電 系統の歴史」 資料編: 1953년 11월부터 계통판 바탕색이 壬生 빨강·烏丸 초록·九条 남색 (medium)",
-   "why": "근거가 색을 말로만 적음: 壬生 차고 빨강"
-  },
   "operator": "京都市交通局",
   "_level": "medium",
   "_unverified": [
@@ -19052,8 +18347,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_kyoto_city_tram_13",
@@ -19122,8 +18416,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_kyoto_city_tram_14",
@@ -19188,11 +18481,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#008000",
-   "src": "위키백과 京都市電 oldid 112092887의 차고별 색 #008000. 「京都市電 系統の歴史」 資料編: 1953년 11월부터 계통판 바탕색이 壬生 빨강·烏丸 초록·九条 남색 (medium)",
-   "why": "근거가 색을 말로만 적음: 烏丸 차고 초록"
-  },
   "operator": "京都市交通局",
   "_level": "medium",
   "_unverified": [
@@ -19369,11 +18657,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#008000",
-   "src": "위키백과 京都市電 oldid 112092887의 차고별 색 #008000. 「京都市電 系統の歴史」 資料編: 1953년 11월부터 계통판 바탕색이 壬生 빨강·烏丸 초록·九条 남색 (medium)",
-   "why": "근거가 색을 말로만 적음: 烏丸 차고 초록"
-  },
   "operator": "京都市交通局",
   "_level": "medium",
   "_unverified": [
@@ -19514,11 +18797,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#233B6C",
-   "src": "위키백과 京都市電 oldid 112092887의 차고별 색 #233B6C. 「京都市電 系統の歴史」 資料編: 1953년 11월부터 계통판 바탕색이 壬生 빨강·烏丸 초록·九条 남색 (medium)",
-   "why": "근거가 색을 말로만 적음: 九条 차고 남색"
-  },
   "operator": "京都市交通局",
   "_level": "medium",
   "_unverified": [
@@ -19615,11 +18893,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#233B6C",
-   "src": "위키백과 京都市電 oldid 112092887의 차고별 색 #233B6C. 「京都市電 系統の歴史」 資料編: 1953년 11월부터 계통판 바탕색이 壬生 빨강·烏丸 초록·九条 남색 (medium)",
-   "why": "근거가 색을 말로만 적음: 九条 차고 남색"
-  },
   "operator": "京都市交通局",
   "_level": "medium",
   "_unverified": [
@@ -19665,11 +18938,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#233B6C",
-   "src": "위키백과 京都市電 oldid 112092887의 차고별 색 #233B6C. 「京都市電 系統の歴史」 資料編: 1953년 11월부터 계통판 바탕색이 壬生 빨강·烏丸 초록·九条 남색 (medium)",
-   "why": "근거가 색을 말로만 적음: 九条 차고 남색"
-  },
   "operator": "京都市交通局",
   "_level": "medium",
   "_unverified": [
@@ -19820,11 +19088,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#ED1A3D",
-   "src": "위키백과 京都市電 oldid 112092887의 차고별 색 #ED1A3D. 「京都市電 系統の歴史」 資料編: 1953년 11월부터 계통판 바탕색이 壬生 빨강·烏丸 초록·九条 남색 (medium)",
-   "why": "근거가 색을 말로만 적음: 壬生 차고 빨강"
-  },
   "operator": "京都市交通局",
   "_level": "medium",
   "_unverified": [
@@ -19934,11 +19197,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#ED1A3D",
-   "src": "위키백과 京都市電 oldid 112092887의 차고별 색 #ED1A3D. 「京都市電 系統の歴史」 資料編: 1953년 11월부터 계통판 바탕색이 壬生 빨강·烏丸 초록·九条 남색 (medium)",
-   "why": "근거가 색을 말로만 적음: 壬生 차고 빨강"
-  },
   "operator": "京都市交通局",
   "_level": "high",
   "_unverified": [
@@ -20270,8 +19528,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_kyoto_city_tram_3",
@@ -20604,8 +19861,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "끝 [1946-07-02..1952-12-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 근거 있는 계통 색을 찾지 못함"
+  ]
  },
  {
   "id": "s_kyoto_city_tram_aux2",
@@ -20660,8 +19916,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 근거 있는 계통 색을 찾지 못함"
+  ]
  },
  {
   "id": "s_kyoto_city_tram_aux3",
@@ -20698,8 +19953,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 근거 있는 계통 색을 찾지 못함"
+  ]
  },
  {
   "id": "s_kyoto_city_tram_aux4",
@@ -20736,8 +19990,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 근거 있는 계통 색을 찾지 못함"
+  ]
  },
  {
   "id": "s_kyoto_city_tram_aux5",
@@ -20774,8 +20027,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 근거 있는 계통 색을 찾지 못함"
+  ]
  },
  {
   "id": "s_kyoto_city_tram_aux6",
@@ -20818,8 +20070,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 근거 있는 계통 색을 찾지 못함"
+  ]
  },
  {
   "id": "s_kyoto_city_tram_aux7",
@@ -20862,8 +20113,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 근거 있는 계통 색을 찾지 못함"
+  ]
  },
  {
   "id": "s_kyoto_city_tram_aux8",
@@ -20907,8 +20157,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1946-07-01..1948-03-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 근거 있는 계통 색을 찾지 못함"
+  ]
  },
  {
   "id": "s_kyoto_city_tram_aux9",
@@ -20951,8 +20200,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 근거 있는 계통 색을 찾지 못함"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_2",
@@ -21160,8 +20408,7 @@
    "시작 [1956-07-15..1956-08-31] 가운데 정확한 날 모름",
    "끝 [1956-09-01..1957-08-31] 가운데 정확한 날 모름",
    "시작 [1956-09-01..1957-08-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_3",
@@ -21254,8 +20501,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_11",
@@ -21487,8 +20733,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "끝 [1956-09-01..1957-08-31] 가운데 정확한 날 모름",
    "시작 [1956-09-01..1957-08-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_12",
@@ -21556,8 +20801,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_13",
@@ -21684,8 +20928,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "끝 [1952-04-01..1956-08-31] 가운데 정확한 날 모름",
    "시작 [1952-04-01..1956-08-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_18",
@@ -21753,8 +20996,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1960-02-01..1961-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_20",
@@ -21879,8 +21121,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "끝 [1957-09-01..1958-08-31] 가운데 정확한 날 모름",
    "시작 [1957-09-01..1958-08-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_21",
@@ -22006,8 +21247,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_22",
@@ -22145,8 +21385,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "끝 [1952-04-01..1956-08-31] 가운데 정확한 날 모름",
    "시작 [1952-04-01..1956-08-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_30",
@@ -22345,8 +21584,7 @@
    "시작 [1952-04-01..1956-08-31] 가운데 정확한 날 모름",
    "끝 [1959-11-01..1961-04-01] 가운데 정확한 날 모름",
    "시작 [1959-11-01..1961-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_33",
@@ -22467,8 +21705,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "끝 [1952-05-03..1956-08-31] 가운데 정확한 날 모름",
    "시작 [1952-05-03..1956-08-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_34",
@@ -22646,8 +21883,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "끝 [1960-02-01..1961-04-01] 가운데 정확한 날 모름",
    "시작 [1960-02-01..1961-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_35",
@@ -22852,8 +22088,7 @@
    "시작 [1952-04-01..1956-08-31] 가운데 정확한 날 모름",
    "끝 [1959-11-01..1961-04-01] 가운데 정확한 날 모름",
    "시작 [1959-11-01..1961-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_51",
@@ -23200,8 +22435,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_60",
@@ -23315,8 +22549,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_61",
@@ -23485,8 +22718,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_63",
@@ -23550,8 +22782,7 @@
    "시작 [1953-08-14..1956-08-31] 가운데 정확한 날 모름",
    "끝 [1956-09-01..1957-08-31] 가운데 정확한 날 모름",
    "시작 [1956-09-01..1957-08-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_70",
@@ -23634,8 +22865,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_80",
@@ -23709,8 +22939,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1960-04-01..1961-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_81",
@@ -23784,8 +23013,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1960-04-01..1961-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_82",
@@ -23835,8 +23063,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1960-04-01..1961-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sapporo_tram_1",
@@ -23877,8 +23104,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1925-08-07..1959-12-31] 가운데 정확한 날 모름",
    "끝 [1972-03-28..1973-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nishitetsu_fukuoka_tram_1",
@@ -23913,8 +23139,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1932-03-25..1973-01-03] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nishitetsu_fukuoka_tram_5",
@@ -23960,8 +23185,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1954-03-05..1973-01-03] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nishitetsu_fukuoka_tram_8",
@@ -24032,8 +23256,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1971-01-01..1973-01-03] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nishitetsu_fukuoka_tram_10",
@@ -24091,8 +23314,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1971-01-01..1973-01-03] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nishitetsu_fukuoka_tram_16",
@@ -24150,8 +23372,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1964-07-01..1968-04-26] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nishitetsu_fukuoka_tram_20",
@@ -24197,8 +23418,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1927-03-26..1973-01-03] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nishitetsu_fukuoka_tram_25",
@@ -24250,8 +23470,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1954-03-05..1968-04-26] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nishitetsu_fukuoka_tram_15",
@@ -24361,8 +23580,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "이름: 회사가 번호나 이름을 붙인 자료가 없어 우리가 붙임"
-  ],
-  "color_src": "색 없음: 근거 있는 계통 색을 찾지 못함"
+  ]
  },
  {
   "id": "s_hakodate_tram_3_old",
@@ -24498,8 +23716,6 @@
    "끝 [1973-10-01..1973-10-31] 가운데 정확한 날 모름",
    "시작 [1973-10-01..1973-10-31] 가운데 정확한 날 모름"
   ],
-  "color_src": "函館市交通局 電車運転系統図 昭和38年頃 https://wakouji.sakura.ne.jp/hakodate/tram5/hako3/2019_01/1963_s38_rosen_keitou.jpg 의 색 풀이 「緑色 宮前町・亀田町経由」. 값은 복제 그림에서 읽음 (medium)",
-  "color": "#71B480",
   "ko_source": "나무위키 「하코다테 시영 전차」 https://namu.wiki/w/%ED%95%98%EC%BD%94%EB%8B%A4%ED%85%8C%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8 (2026-12-22 열람)"
  },
  {
@@ -24547,8 +23763,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1975-03-01..1975-03-31] 가운데 정확한 날 모름",
    "ko: 나무위키 글에 이 계통이 없어 같은 도시 계통의 꼴을 따름(유추)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_hakubi_okayama_yonago",
@@ -24632,8 +23847,6 @@
     ]
    }
   ],
-  "color": "#429544",
-  "color_src": "기호 그림(jr_west_okayama_V)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #35934A(위키 색)",
   "code": "V",
   "code_src": "岡山・福山 보도자료 https://www.westjr.co.jp/press/article/2015/09/page_7661.html(2015-09-17) 표 그림 https://www.westjr.co.jp/press/article/items/150917_00_linecolor.jpg 「V 伯備線（岡山-新見）」, 사용 시작 https://www.westjr.co.jp/press/article/2016/01/page_8222.html(2016-03-26); 2026-03-14 현재 노선도 https://www.westjr.co.jp/global/en/howto/howtosign/ubn_okayama.pdf; 山陰 보도자료 https://www.westjr.co.jp/press/article/2016/02/page_8251.html 그림 https://www.westjr.co.jp/press/article/items/160204_00_line.jpg 「V：伯備線」 (기호 시작 2016-03-26, 좁게 읽음)",
   "shape": {
@@ -24643,13 +23856,6 @@
   },
   "shape_src": "공식 岡山エリア 역번호 노선도 PDF(ubn_okayama.pdf, 2026-03-14 현재): 색 정사각형 안 흰 글자",
   "valid_from": "2016-03-26",
-  "marks": [
-   {
-    "color": "#429544",
-    "color_src": "기호 그림(jr_west_okayama_V)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #35934A(위키 색)",
-    "valid_to": "2016-03-26"
-   }
-  ],
   "_level": "high",
   "_unverified": [
    "山陰 구역 V 사용 시작일 확인 못 함(2016-02-04 발표, 「今年度以降順次」)"
@@ -24703,8 +23909,6 @@
     ]
    }
   ],
-  "color": "#B57322",
-  "color_src": "기호 그림(jr_west_okayama_B)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #BA7C32(위키 색)",
   "code": "B",
   "code_src": "山陰(米子支社) 보도자료 https://www.westjr.co.jp/press/article/2016/02/page_8251.html(2016-02-04) 그림 https://www.westjr.co.jp/press/article/items/160204_00_line.jpg 「B：因美線」; 노선도 https://www.jr-odekake.net/station/pdf/san.pdf(2022-03) (기호 시작 [2016-02-04..2016-03-26] 가운데 하루: 발표일부터 기호를 넣은 노선도의 작성일까지) ; https://web.archive.org/web/20160411194512/http://www.jr-odekake.net:80/eki/pdf/san.pdf",
   "shape": {
@@ -24719,13 +23923,6 @@
   ],
   "note": "수집 행 id s_jrw_imbi_b",
   "valid_from": "[2016-02-04..2016-03-26]",
-  "marks": [
-   {
-    "valid_to": "[2016-02-04..2016-03-26]",
-    "color": "#B57322",
-    "color_src": "기호 그림(jr_west_okayama_B)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #BA7C32(위키 색)"
-   }
-  ],
   "naming": {
    "step": "2나",
    "kind": [
@@ -24799,8 +23996,6 @@
     ]
    }
   ],
-  "color": "#1AB3C3",
-  "color_src": "기호 그림(jr_west_hiroshima_B)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_hiroshima.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #00A68F(위키 색)",
   "code": "B",
   "code_src": "広島 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06) 그림(items/140708_01_linesign.jpg) 「B 可部線 Kabe Line (Blue)」; 2022-03-12 현재 노선도 https://www.westjr.co.jp/global/en/howto/howtosign/ubn_hiroshima.pdf; 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング) (기호 시작 2015-03-14, 좁게 읽음)",
   "shape": {
@@ -24810,13 +24005,6 @@
   },
   "shape_src": "공식 広島エリア 역번호 노선도 PDF(ubn_hiroshima.pdf, 2022-03-12 현재): 색 정사각형 안 흰 글자",
   "valid_from": "2015-03-14",
-  "marks": [
-   {
-    "color": "#1AB3C3",
-    "color_src": "기호 그림(jr_west_hiroshima_B)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_hiroshima.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #00A68F(위키 색)",
-    "valid_to": "2015-03-14"
-   }
-  ],
   "_level": "medium",
   "_unverified": [
    "확인 못 함: 기호 앞 시대의 広島 발착 운행(열차 직통은 전부터임)"
@@ -24895,8 +24083,6 @@
     ]
    }
   ],
-  "color": "#EA8610",
-  "color_src": "기호 그림(jr_west_hiroshima_Y)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_hiroshima.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #D38B0D(위키 색)",
   "code": "Y",
   "code_src": "広島 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06) 그림(items/140708_01_linesign.jpg) 「Y 呉線 Kure Line (Yellow)」; 2022-03-12 현재 노선도 https://www.westjr.co.jp/global/en/howto/howtosign/ubn_hiroshima.pdf; 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング) (기호 시작 2015-03-14, 좁게 읽음)",
   "shape": {
@@ -24906,13 +24092,6 @@
   },
   "shape_src": "공식 広島エリア 역번호 노선도 PDF(ubn_hiroshima.pdf, 2022-03-12 현재): 색 정사각형 안 흰 글자",
   "valid_from": "2015-03-14",
-  "marks": [
-   {
-    "color": "#EA8610",
-    "color_src": "기호 그림(jr_west_hiroshima_Y)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_hiroshima.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #D38B0D(위키 색)",
-    "valid_to": "2015-03-14"
-   }
-  ],
   "_level": "medium",
   "_unverified": [
    "확인 못 함: 기호 앞 시대의 広島 발착 운행(열차 직통은 전부터임)"
@@ -25014,8 +24193,6 @@
     "from": "n_kokura",
     "to": "n_jono",
     "valid_from": "2018-09-30",
-    "color": "#B56424",
-    "color_src": "기호 그림(jr_kyushu_JI)의 색: 공식 벡터 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #B96F30(위키 색)",
     "code": "JI",
     "code_src": "JR九州 보도자료 2018-09-28 「北部九州エリア157駅に「駅ナンバリング」を導入します」 http://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2018/09/28/Newsrelease-ekinumbering.pdf(보관본 https://web.archive.org/web/20180928060817/http://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2018/09/28/Newsrelease-ekinumbering.pdf) 별지1 「JI」; 2022-09 현재 역번호 노선도 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf (기호 시작 2018-09-30, 좁게 읽음)",
     "shape": {
@@ -25030,8 +24207,6 @@
     "from": "n_jono",
     "to": "n_tagawa_gotoji",
     "valid_from": "2018-09-30",
-    "color": "#B56424",
-    "color_src": "기호 그림(jr_kyushu_JI)의 색: 공식 벡터 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #B96F30(위키 색)",
     "code": "JI",
     "code_src": "JR九州 보도자료 2018-09-28 「北部九州エリア157駅に「駅ナンバリング」を導入します」 http://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2018/09/28/Newsrelease-ekinumbering.pdf(보관본 https://web.archive.org/web/20180928060817/http://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2018/09/28/Newsrelease-ekinumbering.pdf) 별지1 「JI」; 2022-09 현재 역번호 노선도 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf (기호 시작 2018-09-30, 좁게 읽음)",
     "shape": {
@@ -25088,8 +24263,6 @@
     ]
    }
   ],
-  "color": "#8C2B99",
-  "color_src": "기호 그림(jr_kyushu_JK)의 색: 공식 벡터 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #8F3E97(위키 색)",
   "code": "JK",
   "code_src": "JR九州 보도자료 2018-09-28 「北部九州エリア157駅に「駅ナンバリング」を導入します」 http://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2018/09/28/Newsrelease-ekinumbering.pdf(보관본 https://web.archive.org/web/20180928060817/http://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2018/09/28/Newsrelease-ekinumbering.pdf) 별지1 「JK」; 2022-09 현재 역번호 노선도 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf (기호 시작 2018-09-30, 좁게 읽음)",
   "shape": {
@@ -25099,13 +24272,6 @@
   },
   "shape_src": "JR九州 역번호 노선도 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf: 노선색 모서리 둥근 사각형 안 기호(JC·JH는 검은 글자, 그밖은 흰 글자), 번호는 흰 칸",
   "valid_from": "2018-09-30",
-  "marks": [
-   {
-    "color": "#8C2B99",
-    "color_src": "기호 그림(jr_kyushu_JK)의 색: 공식 벡터 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #8F3E97(위키 색)",
-    "valid_to": "2018-09-30"
-   }
-  ],
   "_level": "high",
   "_unverified": [
    "기호 사용 시작: 2018-09-30부터 「順次」라 노선별 실제 첫날 확인 못 함"
@@ -25178,8 +24344,6 @@
     "from": "n_wakai",
     "to": "n_kita_uwajima",
     "valid_from": "2006-03-01",
-    "color": "#149257",
-    "color_src": "기호 그림(jr_shikoku_G)의 색: 공식 벡터 https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #008C5F(전 근거)",
     "code": "G",
     "code_src": "JR四国 공식 「駅ナンバリング」 페이지 https://www.jr-shikoku.co.jp/01_trainbus/st_number/index.shtm 路線区分と記号 「予土線『しまんとグリーンライン』 G」; 2025-05-01 현재 노선도 https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf (기호 시작 2006-03-01, 좁게 읽음)",
     "shape": {
@@ -25194,8 +24358,6 @@
     "from": "n_kita_uwajima",
     "to": "n_uwajima",
     "valid_from": "2006-03-01",
-    "color": "#149257",
-    "color_src": "기호 그림(jr_shikoku_G)의 색: 공식 벡터 https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #008C5F(전 근거)",
     "code": "G",
     "code_src": "JR四国 공식 「駅ナンバリング」 페이지 https://www.jr-shikoku.co.jp/01_trainbus/st_number/index.shtm 路線区分と記号 「予土線『しまんとグリーンライン』 G」; 2025-05-01 현재 노선도 https://www.jr-shikoku.co.jp/01_trainbus/st_number/map.pdf (기호 시작 2006-03-01, 좁게 읽음)",
     "shape": {
@@ -25249,7 +24411,6 @@
   ],
   "_level": "medium",
   "note": "수집 행 id s_jrw_wadamisaki",
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)",
   "naming": {
    "step": "3",
    "kind": [
@@ -25312,8 +24473,7 @@
   "_unverified": [
    "정차역(1961 개업 역 중 今宮 環状線 홈 유무 확인 못 함)",
    "모든 열차가 桜島 발착이었는지(위키는 운전 형태만 서술)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_toyama_tram_4",
@@ -25420,13 +24580,6 @@
     ]
    }
   ],
-  "color": "#0D6818",
-  "color_src": "富山地方鉄道 시내전차 안내도(JPEG, 채널마다 ±8) https://www.chitetsu.co.jp/wp-content/themes/custom2/img/citytrain/shiden-map.jpg 범례의 4系統 표본 (2026-12-23 열람) (medium)",
-  "color_unused": {
-   "value": "#02903C",
-   "src": "https://www.wikidata.org/wiki/Q113483186 P465 「富山軌道線4系統」 (low)",
-   "why": "회사가 낸 값이 있어 바꿈"
-  },
   "code": "4",
   "code_src": "https://www.chitetsu.co.jp/ 메뉴 「4系統」 (high)",
   "operator": "富山地方鉄道",
@@ -25546,13 +24699,6 @@
     ]
    }
   ],
-  "color": "#C60103",
-  "color_src": "富山地方鉄道 시내전차 안내도(JPEG, 채널마다 ±8) https://www.chitetsu.co.jp/wp-content/themes/custom2/img/citytrain/shiden-map.jpg 범례의 5系統 표본 (2026-12-23 열람) (medium)",
-  "color_unused": {
-   "value": "#EE0030",
-   "src": "https://www.wikidata.org/wiki/Q113483187 P465 「富山軌道線5系統」 (low)",
-   "why": "회사가 낸 값이 있어 바꿈"
-  },
   "code": "5",
   "code_src": "https://www.chitetsu.co.jp/ 메뉴 「5系統」 (high)",
   "operator": "富山地方鉄道",
@@ -25840,13 +24986,6 @@
     ]
    }
   ],
-  "color": "#026896",
-  "color_src": "富山地方鉄道 시내전차 안내도(JPEG, 채널마다 ±8) https://www.chitetsu.co.jp/wp-content/themes/custom2/img/citytrain/shiden-map.jpg 범례의 6系統 표본 (2026-12-23 열람) (medium)",
-  "color_unused": {
-   "value": "#046CB3",
-   "src": "https://www.wikidata.org/wiki/Q113483188 P465 「富山軌道線6系統」 (low)",
-   "why": "회사가 낸 값이 있어 바꿈"
-  },
   "code": "6",
   "code_src": "https://www.chitetsu.co.jp/ 메뉴 「6系統」 (high)",
   "operator": "富山地方鉄道",
@@ -26117,7 +25256,6 @@
    "확인 못 함: 공식 색·기호",
    "확인 못 함: ko는 나무위키 제목(접속 차단 403)으로 확인 못 하고 일본어 발음 표기로 둠"
   ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)",
   "note": "이름은 2012년 10월부터 공동 승차권에 쓰였고, 열차는 2016-03-27부터. 2026-04-01부터 2027-02-28까지 저녁 열차를 늘려 시험 운행.",
   "naming": {
    "step": "2가",
@@ -26174,8 +25312,6 @@
    "快速 정차역",
    "ko 나무위키 표제"
   ],
-  "color_src": "https://web.archive.org/web/20230320115740/https://www.jreast.co.jp/map/pdf/minamitohoku.pdf 「南東北路線図」(2023-02-01) 범례 띠 색을 그림에서 읽음 (medium)",
-  "color": "#969696",
   "naming": {
    "step": "2가",
    "kind": [
@@ -26264,11 +25400,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#DF0029",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #DF0029. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -26333,11 +25464,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#DF0029",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #DF0029. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -26634,11 +25760,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#DF0029",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #DF0029. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -26716,11 +25837,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#8B52A1",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #8B52A1. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -26781,11 +25897,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#8B52A1",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #8B52A1. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -26845,11 +25956,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#8B52A1",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #8B52A1. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -26906,11 +26012,6 @@
     }
    }
   ],
-  "color_unused": {
-   "value": "#8B52A1",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #8B52A1. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -26963,11 +26064,6 @@
     "seen": "1959-XX-XX"
    }
   ],
-  "color_unused": {
-   "value": "#8B52A1",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #8B52A1. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -27051,11 +26147,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#000000",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #000000. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -27132,11 +26223,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#000000",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #000000. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -27213,11 +26299,6 @@
     }
    }
   ],
-  "color_unused": {
-   "value": "#000000",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #000000. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "low",
   "_unverified": [
@@ -27276,11 +26357,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#000000",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #000000. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -27351,11 +26427,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#DF0029",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #DF0029. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -27415,11 +26486,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#000000",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #000000. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -27531,11 +26597,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#008000",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #008000. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -27596,11 +26657,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#008000",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #008000. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -27706,11 +26762,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#008000",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #008000. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -27816,11 +26867,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#008000",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #008000. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -27902,11 +26948,6 @@
     }
    }
   ],
-  "color_unused": {
-   "value": "#008000",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #008000. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "low",
   "_unverified": [
@@ -27965,11 +27006,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#BA8448",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #BA8448. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -28034,11 +27070,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#BA8448",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #BA8448. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -28181,11 +27212,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#BA8448",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #BA8448. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -28245,11 +27271,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#BA8448",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #BA8448. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -28297,11 +27318,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#8B52A1",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #8B52A1. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -28384,11 +27400,6 @@
     }
    }
   ],
-  "color_unused": {
-   "value": "#008000",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #008000. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "low",
   "_unverified": [
@@ -28429,11 +27440,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#0000FF",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #0000FF. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -28487,11 +27493,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#0000FF",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #0000FF. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -28538,11 +27539,6 @@
     ]
    }
   ],
-  "color_unused": {
-   "value": "#0000FF",
-   "src": "위키백과 大阪市電 oldid 111485449 1959년 운전 계통 목록의 차고별 색 #0000FF. 같은 차고의 계통은 색이 같다 (medium)",
-   "why": "근거 표의 차고별 색 네모에 출처가 없음"
-  },
   "operator": "大阪市交通局",
   "_level": "medium",
   "_unverified": [
@@ -28662,8 +27658,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_10",
@@ -28754,8 +27749,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "끝 [1955-10-01..1956-08-31] 가운데 정확한 날 모름",
    "시작 [1955-10-01..1956-08-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_31",
@@ -28970,8 +27964,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "끝 [1952-04-01..1954-07-01] 가운데 정확한 날 모름",
    "시작 [1954-07-01..1956-08-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_50",
@@ -29086,8 +28079,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "끝 [1952-04-01..1956-08-31] 가운데 정확한 날 모름",
    "시작 [1952-04-01..1956-08-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_52",
@@ -29336,8 +28328,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "끝 [1952-04-01..1957-08-31] 가운데 정확한 날 모름",
    "시작 [1956-09-15..1957-08-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_62",
@@ -29422,8 +28413,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_nagoya_city_tram_5",
@@ -29886,8 +28876,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1930-12-28..1949-02-28] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_yokohama_city_tram_2",
@@ -30054,9 +29043,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1928-07-12..1949-02-28] 가운데 정확한 날 모름"
-  ],
-  "color_src": "공식 「電車運転系統図」(35.5.作製) 표의 노선색 견본을 픽셀로 표본(인쇄·스캔 색이라 어림) https://commons.wikimedia.org/w/index.php?title=File:Yokohama_municipal_Tram_Map.png&oldid=1264029438",
-  "color": "#E00331"
+  ]
  },
  {
   "id": "s_yokohama_city_tram_3",
@@ -30200,9 +29187,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1929-06-11..1949-02-28] 가운데 정확한 날 모름"
-  ],
-  "color_src": "공식 「電車運転系統図」(35.5.作製) 표의 노선색 견본을 픽셀로 표본(인쇄·스캔 색이라 어림) https://commons.wikimedia.org/w/index.php?title=File:Yokohama_municipal_Tram_Map.png&oldid=1264029438",
-  "color": "#C3AD81"
+  ]
  },
  {
   "id": "s_yokohama_city_tram_4",
@@ -30387,9 +29372,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1930-12-28..1949-02-28] 가운데 정확한 날 모름"
-  ],
-  "color_src": "공식 「電車運転系統図」(35.5.作製) 표의 노선색 견본을 픽셀로 표본(인쇄·스캔 색이라 어림) https://commons.wikimedia.org/w/index.php?title=File:Yokohama_municipal_Tram_Map.png&oldid=1264029438 / 4·5·6系統은 모두 짙은 남색 계열이라 서로 구별이 작음",
-  "color": "#485A6D"
+  ]
  },
  {
   "id": "s_yokohama_city_tram_5",
@@ -30510,9 +29493,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1930-06-25..1949-02-28] 가운데 정확한 날 모름"
-  ],
-  "color_src": "공식 「電車運転系統図」(35.5.作製) 표의 노선색 견본을 픽셀로 표본(인쇄·스캔 색이라 어림) https://commons.wikimedia.org/w/index.php?title=File:Yokohama_municipal_Tram_Map.png&oldid=1264029438 / 4·5·6系統은 모두 짙은 남색 계열이라 서로 구별이 작음",
-  "color": "#4A5B6D"
+  ]
  },
  {
   "id": "s_yokohama_city_tram_6",
@@ -30696,9 +29677,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1929-07-10..1949-02-28] 가운데 정확한 날 모름"
-  ],
-  "color_src": "공식 「電車運転系統図」(35.5.作製) 표의 노선색 견본을 픽셀로 표본(인쇄·스캔 색이라 어림) https://commons.wikimedia.org/w/index.php?title=File:Yokohama_municipal_Tram_Map.png&oldid=1264029438 / 4·5·6系統은 모두 짙은 남색 계열이라 서로 구별이 작음",
-  "color": "#495A69"
+  ]
  },
  {
   "id": "s_yokohama_city_tram_7",
@@ -30890,9 +29869,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1948-11-10..1949-02-28] 가운데 정확한 날 모름"
-  ],
-  "color_src": "공식 「電車運転系統図」(35.5.作製) 표의 노선색 견본을 픽셀로 표본(인쇄·스캔 색이라 어림) https://commons.wikimedia.org/w/index.php?title=File:Yokohama_municipal_Tram_Map.png&oldid=1264029438",
-  "color": "#3E232B"
+  ]
  },
  {
   "id": "s_yokohama_city_tram_8",
@@ -31071,9 +30048,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1928-12-03..1949-02-28] 가운데 정확한 날 모름"
-  ],
-  "color_src": "공식 「電車運転系統図」(35.5.作製) 표의 노선색 견본을 픽셀로 표본(인쇄·스캔 색이라 어림) https://commons.wikimedia.org/w/index.php?title=File:Yokohama_municipal_Tram_Map.png&oldid=1264029438",
-  "color": "#E9083D"
+  ]
  },
  {
   "id": "s_yokohama_city_tram_9",
@@ -31159,9 +30134,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1930-10-01..1949-02-28] 가운데 정확한 날 모름"
-  ],
-  "color_src": "공식 「電車運転系統図」(35.5.作製) 표의 노선색 견본을 픽셀로 표본(인쇄·스캔 색이라 어림) https://commons.wikimedia.org/w/index.php?title=File:Yokohama_municipal_Tram_Map.png&oldid=1264029438",
-  "color": "#AABA76"
+  ]
  },
  {
   "id": "s_yokohama_city_tram_10",
@@ -31229,9 +30202,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1928-12-03..1949-02-28] 가운데 정확한 날 모름"
-  ],
-  "color_src": "공식 「電車運転系統図」(35.5.作製) 표의 노선색 견본을 픽셀로 표본(인쇄·스캔 색이라 어림) https://commons.wikimedia.org/w/index.php?title=File:Yokohama_municipal_Tram_Map.png&oldid=1264029438",
-  "color": "#A6D9D0"
+  ]
  },
  {
   "id": "s_yokohama_city_tram_11",
@@ -31383,9 +30354,7 @@
    "시작 [1939-07-01..1949-02-28] 가운데 정확한 날 모름",
    "끝 [1949-03-01..1951-02-28] 가운데 정확한 날 모름",
    "시작 [1949-03-01..1951-02-28] 가운데 정확한 날 모름"
-  ],
-  "color_src": "공식 「電車運転系統図」(35.5.作製) 표의 노선색 견본을 픽셀로 표본(인쇄·스캔 색이라 어림) https://commons.wikimedia.org/w/index.php?title=File:Yokohama_municipal_Tram_Map.png&oldid=1264029438",
-  "color": "#FAE147"
+  ]
  },
  {
   "id": "s_yokohama_city_tram_12",
@@ -31588,8 +30557,7 @@
   "_level": "high",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_yokohama_city_tram_13",
@@ -31814,9 +30782,7 @@
   "_level": "medium",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "공식 「電車運転系統図」(35.5.作製) 표의 노선색 견본을 픽셀로 표본(인쇄·스캔 색이라 어림) https://commons.wikimedia.org/w/index.php?title=File:Yokohama_municipal_Tram_Map.png&oldid=1264029438",
-  "color": "#B0AAA5"
+  ]
  },
  {
   "id": "s_kobe_city_tram_1",
@@ -31913,9 +30879,7 @@
    "폐지일은 DB 구간 폐지일로 유도 — 1962년 이후 계통 개편 확인 못 함",
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "경유지는 공식 계통도 노선 그림과 같음, 정류장 단위 대조는 하지 않음"
-  ],
-  "color_src": "神戸市交通局 계통도(1962-07) 「系統色別」 칸의 색 줄을 픽셀로 표본(작은 JPEG 스캔이라 어림) http://www1.ttcn.ne.jp/~mmjuku/s37rosenzu.jpg",
-  "color": "#2D6CBC"
+  ]
  },
  {
   "id": "s_kobe_city_tram_2",
@@ -32012,9 +30976,7 @@
    "폐지일은 DB 구간 폐지일로 유도 — 1962년 이후 계통 개편 확인 못 함",
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "경유지는 공식 계통도 노선 그림과 같음, 정류장 단위 대조는 하지 않음"
-  ],
-  "color_src": "神戸市交通局 계통도(1962-07) 「系統色別」 칸의 색 줄을 픽셀로 표본(작은 JPEG 스캔이라 어림) http://www1.ttcn.ne.jp/~mmjuku/s37rosenzu.jpg",
-  "color": "#3675B1"
+  ]
  },
  {
   "id": "s_kobe_city_tram_3",
@@ -32093,9 +31055,7 @@
    "폐지일은 DB 구간 폐지일로 유도 — 1962년 이후 계통 개편 확인 못 함",
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "경유지는 공식 계통도 노선 그림과 같음, 정류장 단위 대조는 하지 않음"
-  ],
-  "color_src": "神戸市交通局 계통도(1962-07) 「系統色別」 칸의 색 줄을 픽셀로 표본(작은 JPEG 스캔이라 어림) http://www1.ttcn.ne.jp/~mmjuku/s37rosenzu.jpg",
-  "color": "#C56249"
+  ]
  },
  {
   "id": "s_kobe_city_tram_4",
@@ -32174,9 +31134,7 @@
    "폐지일은 DB 구간 폐지일로 유도 — 1962년 이후 계통 개편 확인 못 함",
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "경유지는 공식 계통도 노선 그림과 같음, 정류장 단위 대조는 하지 않음"
-  ],
-  "color_src": "神戸市交通局 계통도(1962-07) 「系統色別」 칸의 색 줄을 픽셀로 표본(작은 JPEG 스캔이라 어림) http://www1.ttcn.ne.jp/~mmjuku/s37rosenzu.jpg",
-  "color": "#C25A41"
+  ]
  },
  {
   "id": "s_kobe_city_tram_5",
@@ -32279,9 +31237,7 @@
    "폐지일은 DB 구간 폐지일로 유도 — 1962년 이후 계통 개편 확인 못 함",
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "경유지는 공식 계통도 노선 그림과 같음, 정류장 단위 대조는 하지 않음"
-  ],
-  "color_src": "神戸市交通局 계통도(1962-07) 「系統色別」 칸의 색 줄을 픽셀로 표본(작은 JPEG 스캔이라 어림) http://www1.ttcn.ne.jp/~mmjuku/s37rosenzu.jpg",
-  "color": "#497848"
+  ]
  },
  {
   "id": "s_kobe_city_tram_6",
@@ -32329,9 +31285,7 @@
    "폐지일은 DB 구간 폐지일로 유도 — 1962년 이후 계통 개편 확인 못 함",
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "경유지는 공식 계통도 노선 그림과 같음, 정류장 단위 대조는 하지 않음"
-  ],
-  "color_src": "神戸市交通局 계통도(1962-07) 「系統色別」 칸의 색 줄을 픽셀로 표본(작은 JPEG 스캔이라 어림) http://www1.ttcn.ne.jp/~mmjuku/s37rosenzu.jpg",
-  "color": "#3C74B4"
+  ]
  },
  {
   "id": "s_kobe_city_tram_7",
@@ -32434,9 +31388,7 @@
    "폐지일은 DB 구간 폐지일로 유도 — 1962년 이후 계통 개편 확인 못 함",
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "경유지는 공식 계통도 노선 그림과 같음, 정류장 단위 대조는 하지 않음"
-  ],
-  "color_src": "神戸市交通局 계통도(1962-07) 「系統色別」 칸의 색 줄을 픽셀로 표본(작은 JPEG 스캔이라 어림) http://www1.ttcn.ne.jp/~mmjuku/s37rosenzu.jpg",
-  "color": "#457254"
+  ]
  },
  {
   "id": "s_kobe_city_tram_8",
@@ -32489,9 +31441,7 @@
    "계통 시작일 확인 못 함",
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "경유지는 공식 계통도 노선 그림과 같음, 정류장 단위 대조는 하지 않음"
-  ],
-  "color_src": "神戸市交通局 계통도(1962-07) 「系統色別」 칸의 색 줄을 픽셀로 표본(작은 JPEG 스캔이라 어림) http://www1.ttcn.ne.jp/~mmjuku/s37rosenzu.jpg",
-  "color": "#C6D56A"
+  ]
  },
  {
   "id": "s_kobe_city_tram_9",
@@ -32557,9 +31507,7 @@
    "폐지일은 DB 구간 폐지일로 유도 — 1962년 이후 계통 개편 확인 못 함",
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "경유지는 공식 계통도 노선 그림과 같음, 정류장 단위 대조는 하지 않음"
-  ],
-  "color_src": "神戸市交通局 계통도(1962-07) 「系統色別」 칸의 색 줄을 픽셀로 표본(작은 JPEG 스캔이라 어림) http://www1.ttcn.ne.jp/~mmjuku/s37rosenzu.jpg",
-  "color": "#E0A75A"
+  ]
  },
  {
   "id": "s_kobe_city_tram_10",
@@ -32613,9 +31561,7 @@
    "폐지일은 DB 구간 폐지일로 유도 — 1962년 이후 계통 개편 확인 못 함",
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "경유지는 공식 계통도 노선 그림과 같음, 정류장 단위 대조는 하지 않음"
-  ],
-  "color_src": "神戸市交通局 계통도(1962-07) 「系統色別」 칸의 색 줄을 픽셀로 표본(작은 JPEG 스캔이라 어림) http://www1.ttcn.ne.jp/~mmjuku/s37rosenzu.jpg",
-  "color": "#3C6E3B"
+  ]
  },
  {
   "id": "s_kobe_city_tram_11",
@@ -32662,9 +31608,7 @@
    "폐지일은 DB 구간 폐지일로 유도 — 1962년 이후 계통 개편 확인 못 함",
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "경유지는 공식 계통도 노선 그림과 같음, 정류장 단위 대조는 하지 않음"
-  ],
-  "color_src": "神戸市交通局 계통도(1962-07) 「系統色別」 칸의 색 줄을 픽셀로 표본(작은 JPEG 스캔이라 어림) http://www1.ttcn.ne.jp/~mmjuku/s37rosenzu.jpg",
-  "color": "#191813"
+  ]
  },
  {
   "id": "s_kobe_city_tram_12",
@@ -32773,9 +31717,7 @@
    "폐지일은 DB 구간 폐지일로 유도 — 1962년 이후 계통 개편 확인 못 함",
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "경유지는 공식 계통도 노선 그림과 같음, 정류장 단위 대조는 하지 않음"
-  ],
-  "color_src": "神戸市交通局 계통도(1962-07) 「系統色別」 칸의 색 줄을 픽셀로 표본(작은 JPEG 스캔이라 어림) http://www1.ttcn.ne.jp/~mmjuku/s37rosenzu.jpg",
-  "color": "#274275"
+  ]
  },
  {
   "id": "s_kobe_city_tram_13",
@@ -32884,9 +31826,7 @@
    "폐지일은 DB 구간 폐지일로 유도 — 1962년 이후 계통 개편 확인 못 함",
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "경유지는 공식 계통도 노선 그림과 같음, 정류장 단위 대조는 하지 않음"
-  ],
-  "color_src": "神戸市交通局 계통도(1962-07) 「系統色別」 칸의 색 줄을 픽셀로 표본(작은 JPEG 스캔이라 어림) http://www1.ttcn.ne.jp/~mmjuku/s37rosenzu.jpg",
-  "color": "#2B3F79"
+  ]
  },
  {
   "id": "s_kobe_city_tram_14",
@@ -32946,9 +31886,7 @@
    "폐지일은 DB 구간 폐지일로 유도 — 1962년 이후 계통 개편 확인 못 함",
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "경유지는 공식 계통도 노선 그림과 같음, 정류장 단위 대조는 하지 않음"
-  ],
-  "color_src": "神戸市交通局 계통도(1962-07) 「系統色別」 칸의 색 줄을 픽셀로 표본(작은 JPEG 스캔이라 어림) http://www1.ttcn.ne.jp/~mmjuku/s37rosenzu.jpg",
-  "color": "#D29E57"
+  ]
  },
  {
   "id": "s_kobe_city_tram_15",
@@ -33014,9 +31952,7 @@
    "폐지일은 DB 구간 폐지일로 유도 — 1962년 이후 계통 개편 확인 못 함",
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "경유지는 공식 계통도 노선 그림과 같음, 정류장 단위 대조는 하지 않음"
-  ],
-  "color_src": "神戸市交通局 계통도(1962-07) 「系統色別」 칸의 색 줄을 픽셀로 표본(작은 JPEG 스캔이라 어림) http://www1.ttcn.ne.jp/~mmjuku/s37rosenzu.jpg",
-  "color": "#1F211F"
+  ]
  },
  {
   "id": "s_sapporo_tram_2",
@@ -33138,8 +32074,7 @@
    "끝 [1972-03-28..1973-04-01] 가운데 정확한 날 모름",
    "시작 [1972-03-28..1973-04-01] 가운데 정확한 날 모름",
    "끝 [1991-03-01..1991-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sapporo_tram_3",
@@ -33235,8 +32170,7 @@
    "끝 [1957-01-02..1965-05-01] 가운데 정확한 날 모름",
    "시작 [1966-10-01..1970-08-31] 가운데 정확한 날 모름",
    "끝 [1970-09-01..1971-10-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sapporo_tram_4",
@@ -33314,8 +32248,7 @@
    "끝 [1957-01-02..1970-08-31] 가운데 정확한 날 모름",
    "시작 [1957-01-02..1970-08-31] 가운데 정확한 날 모름",
    "끝 [1970-09-01..1971-10-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sapporo_tram_5",
@@ -33367,8 +32300,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1929-10-24..1959-12-31] 가운데 정확한 날 모름",
    "끝 [1957-01-02..1960-06-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sapporo_tram_6",
@@ -33419,8 +32351,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1931-11-20..1959-12-31] 가운데 정확한 날 모름",
    "끝 [1957-01-02..1970-08-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sapporo_tram_7",
@@ -33461,8 +32392,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1964-12-01..1970-08-31] 가운데 정확한 날 모름",
    "끝 [1970-09-01..1971-12-16] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sapporo_tram_8",
@@ -33526,8 +32456,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1959-01-01..1970-08-31] 가운데 정확한 날 모름",
    "끝 [1970-09-01..1973-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sapporo_tram_12",
@@ -33578,8 +32507,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1952-09-28..1959-12-31] 가운데 정확한 날 모름",
    "끝 [1957-01-02..1970-08-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sendai_tram_1",
@@ -33638,8 +32566,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1953-04-01..1962-06-30] 가운데 정확한 날 모름",
    "끝 [1974-11-01..1976-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sendai_tram_2",
@@ -33686,8 +32613,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1953-04-01..1962-06-30] 가운데 정확한 날 모름",
    "끝 [1974-11-01..1976-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sendai_tram_3",
@@ -33753,8 +32679,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1953-04-01..1962-06-30] 가운데 정확한 날 모름",
    "끝 [1962-07-01..1969-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sendai_tram_4",
@@ -33820,8 +32745,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1953-04-01..1962-06-30] 가운데 정확한 날 모름",
    "끝 [1962-07-01..1969-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sendai_tram_5",
@@ -33879,8 +32803,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1953-04-01..1962-06-30] 가운데 정확한 날 모름",
    "끝 [1974-11-01..1976-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sendai_tram_6",
@@ -33926,8 +32849,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1953-04-01..1962-06-30] 가운데 정확한 날 모름",
    "끝 [1974-11-01..1976-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sendai_tram_7",
@@ -33986,8 +32908,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1953-04-01..1962-06-30] 가운데 정확한 날 모름",
    "끝 [1962-07-01..1974-11-30] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sendai_tram_8",
@@ -34034,8 +32955,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1953-04-01..1962-06-30] 가운데 정확한 날 모름",
    "끝 [1962-07-01..1974-11-30] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sendai_tram_9",
@@ -34119,8 +33039,7 @@
    "끝 [1962-07-01..1967-11-07] 가운데 정확한 날 모름",
    "시작 [1962-07-01..1967-11-07] 가운데 정확한 날 모름",
    "끝 [1974-11-01..1976-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sendai_tram_10",
@@ -34210,8 +33129,7 @@
    "끝 [1962-07-01..1967-11-07] 가운데 정확한 날 모름",
    "시작 [1962-07-01..1967-11-07] 가운데 정확한 날 모름",
    "끝 [1974-11-01..1976-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sendai_tram_11",
@@ -34293,8 +33211,7 @@
    "끝 [1962-07-01..1974-11-01] 가운데 정확한 날 모름",
    "시작 [1962-07-01..1974-11-01] 가운데 정확한 날 모름",
    "끝 [1974-11-01..1976-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sendai_tram_12",
@@ -34346,8 +33263,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1953-04-01..1962-06-30] 가운데 정확한 날 모름",
    "끝 [1974-11-01..1976-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sendai_tram_13",
@@ -34406,8 +33322,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1953-04-01..1962-06-30] 가운데 정확한 날 모름",
    "끝 [1962-07-01..1974-11-30] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sendai_tram_14",
@@ -34454,8 +33369,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1953-04-01..1962-06-30] 가운데 정확한 날 모름",
    "끝 [1962-07-01..1974-11-30] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sendai_tram_15",
@@ -34520,8 +33434,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1953-04-01..1962-06-30] 가운데 정확한 날 모름",
    "끝 [1962-07-01..1969-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_sendai_tram_17",
@@ -34586,8 +33499,7 @@
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "시작 [1953-04-01..1962-06-30] 가운데 정확한 날 모름",
    "끝 [1962-07-01..1969-04-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)"
+  ]
  },
  {
   "id": "s_hakodate_tram_1_old",
@@ -34815,8 +33727,6 @@
    "시작 [1973-10-01..1973-10-31] 가운데 정확한 날 모름",
    "끝 [1976-12-01..1976-12-31] 가운데 정확한 날 모름"
   ],
-  "color_src": "函館市交通局 電車運転系統図 昭和38年頃 https://wakouji.sakura.ne.jp/hakodate/tram5/hako3/2019_01/1963_s38_rosen_keitou.jpg 의 색 풀이 「黒色 松風町・栄町経由」. 값은 복제 그림에서 읽음 (medium)",
-  "color": "#485A59",
   "ko_source": "나무위키 「하코다테 시영 전차」 https://namu.wiki/w/%ED%95%98%EC%BD%94%EB%8B%A4%ED%85%8C%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8 (2026-12-22 열람)"
  },
  {
@@ -34968,8 +33878,6 @@
    "시작 [1973-10-01..1973-10-31] 가운데 정확한 날 모름",
    "끝 [1976-12-01..1976-12-31] 가운데 정확한 날 모름"
   ],
-  "color_src": "函館市交通局 電車運転系統図 昭和38年頃 https://wakouji.sakura.ne.jp/hakodate/tram5/hako3/2019_01/1963_s38_rosen_keitou.jpg 의 색 풀이 「緑色 宮前町・亀田町経由」. 값은 복제 그림에서 읽음 (medium)",
-  "color": "#71B480",
   "ko_source": "나무위키 「하코다테 시영 전차」 https://namu.wiki/w/%ED%95%98%EC%BD%94%EB%8B%A4%ED%85%8C%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8 (2026-12-22 열람)"
  },
  {
@@ -35117,13 +34025,6 @@
    "시작 [1973-10-01..1973-10-31] 가운데 정확한 날 모름",
    "끝 [1976-12-01..1978-11-01] 가운데 정확한 날 모름",
    "ko: 나무위키 글에 이 계통이 없어 같은 도시 계통의 꼴을 따름(유추)"
-  ],
-  "marks": [
-   {
-    "color": "#DA9185",
-    "color_src": "函館市交通局 電車運転系統図 昭和38年頃 https://wakouji.sakura.ne.jp/hakodate/tram5/hako3/2019_01/1963_s38_rosen_keitou.jpg 의 색 풀이 「赤色 松風町・函館駅前経由」. 값은 복제 그림에서 읽음 (medium)",
-    "valid_to": "[1969-04-01..1969-04-30]"
-   }
   ]
  },
  {
@@ -35266,13 +34167,6 @@
    "끝 [1973-10-01..1973-10-31] 가운데 정확한 날 모름",
    "시작 [1976-12-01..1976-12-31] 가운데 정확한 날 모름",
    "ko: 나무위키 글에 이 계통이 없어 같은 도시 계통의 꼴을 따름(유추)"
-  ],
-  "marks": [
-   {
-    "color": "#71B480",
-    "color_src": "函館市交通局 電車運転系統図 昭和38年頃 https://wakouji.sakura.ne.jp/hakodate/tram5/hako3/2019_01/1963_s38_rosen_keitou.jpg 의 색 풀이 「緑色 宮前町・亀田町経由」. 값은 복제 그림에서 읽음 (medium)",
-    "valid_to": "[1969-04-01..1969-04-30]"
-   }
   ]
  },
  {
@@ -35395,9 +34289,7 @@
    "끝 [1973-10-01..1973-10-31] 가운데 정확한 날 모름",
    "시작 [1973-10-01..1973-10-31] 가운데 정확한 날 모름",
    "끝 [1976-12-01..1978-11-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "函館市交通局 電車運転系統図 昭和38年頃 https://wakouji.sakura.ne.jp/hakodate/tram5/hako3/2019_01/1963_s38_rosen_keitou.jpg 의 색 풀이 「赤色 松風町・函館駅前経由」. 값은 복제 그림에서 읽음 (medium)",
-  "color": "#DA9185"
+  ]
  },
  {
   "id": "s_hakodate_tram_7_old",
@@ -35444,9 +34336,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "끝 [1973-10-01..1973-10-31] 가운데 정확한 날 모름"
-  ],
-  "color_src": "函館市交通局 電車運転系統図 昭和38年頃 https://wakouji.sakura.ne.jp/hakodate/tram5/hako3/2019_01/1963_s38_rosen_keitou.jpg 의 색 풀이 「緑色 宮前町・亀田町経由」. 값은 복제 그림에서 읽음 (medium)",
-  "color": "#71B480"
+  ]
  },
  {
   "id": "s_hakodate_tram_9_old",
@@ -35491,9 +34381,7 @@
   "_level": "high",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "函館市交通局 電車運転系統図 昭和38年頃 https://wakouji.sakura.ne.jp/hakodate/tram5/hako3/2019_01/1963_s38_rosen_keitou.jpg 의 색 풀이 「赤色 松風町・函館駅前経由」. 값은 복제 그림에서 읽음 (medium)",
-  "color": "#DA9185"
+  ]
  },
  {
   "id": "s_hakodate_tram_11_old",
@@ -35546,9 +34434,7 @@
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)",
    "끝 [1973-10-01..1978-11-01] 가운데 정확한 날 모름"
-  ],
-  "color_src": "函館市交通局 電車運転系統図 昭和38年頃 https://wakouji.sakura.ne.jp/hakodate/tram5/hako3/2019_01/1963_s38_rosen_keitou.jpg 의 색 풀이 「黒色 松風町・栄町経由」. 값은 복제 그림에서 읽음 (medium)",
-  "color": "#485A59"
+  ]
  },
  {
   "id": "s_hakodate_tram_12_old",
@@ -35581,9 +34467,7 @@
   "_level": "high",
   "_unverified": [
    "나무위키 개별 문서 없음(ko는 규칙 표기)"
-  ],
-  "color_src": "函館市交通局 電車運転系統図 昭和38年頃 https://wakouji.sakura.ne.jp/hakodate/tram5/hako3/2019_01/1963_s38_rosen_keitou.jpg 의 색 풀이 「緑色 宮前町・亀田町経由」. 값은 복제 그림에서 읽음 (medium)",
-  "color": "#71B480"
+  ]
  },
  {
   "id": "s_kumamoto_tram_1_old",
@@ -35629,8 +34513,6 @@
    "넣지 않은 판(근거 낮음) [1928-12-26..1959-12-23]~1959-12-24: 번호가 그때도 같았는지 적은 자료 없음",
    "시작 [1959-12-24..1960-11-30] 가운데 정확한 날 모름"
   ],
-  "color_src": "https://www.kotsu-kumamoto.jp/common/UploadFileDsp.aspx?c_id=60&id=1&sub_id=8&flid=4221 p.36 1960년 가을 電車運転系統図의 계통 표에서 빨강. 값은 그림에서 읽음 (medium)",
-  "color": "#E2342B",
   "ko_source": "나무위키 「구마모토 시영 전차/폐지 노선 및 운행계통」 https://namu.wiki/w/%EA%B5%AC%EB%A7%88%EB%AA%A8%ED%86%A0%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8/%ED%8F%90%EC%A7%80%20%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)"
  },
  {
@@ -35711,8 +34593,6 @@
    "끝 [1954-10-02..1960-11-30] 가운데 정확한 날 모름",
    "시작 [1954-10-02..1960-11-30] 가운데 정확한 날 모름"
   ],
-  "color_src": "https://www.kotsu-kumamoto.jp/common/UploadFileDsp.aspx?c_id=60&id=1&sub_id=8&flid=4221 p.36 1960년 가을 電車運転系統図의 계통 표에서 파랑. 값은 그림에서 읽음 (medium)",
-  "color": "#39A5B4",
   "ko_source": "나무위키 「구마모토 시영 전차/폐지 노선 및 운행계통」 https://namu.wiki/w/%EA%B5%AC%EB%A7%88%EB%AA%A8%ED%86%A0%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8/%ED%8F%90%EC%A7%80%20%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)"
  },
  {
@@ -35795,8 +34675,6 @@
    "끝 [1960-09-01..1967-03-01] 가운데 정확한 날 모름",
    "시작 [1967-03-01..1967-03-31] 가운데 정확한 날 모름"
   ],
-  "color_src": "https://www.kotsu-kumamoto.jp/common/UploadFileDsp.aspx?c_id=60&id=1&sub_id=8&flid=4221 p.36 1960년 가을 電車運転系統図의 계통 표에서 옅은 파랑. 값은 그림에서 읽음 (medium)",
-  "color": "#B3DAD5",
   "ko_source": "나무위키 「구마모토 시영 전차/폐지 노선 및 운행계통」 https://namu.wiki/w/%EA%B5%AC%EB%A7%88%EB%AA%A8%ED%86%A0%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8/%ED%8F%90%EC%A7%80%20%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)"
  },
  {
@@ -35873,8 +34751,6 @@
    "끝 [1960-09-01..1969-03-31] 가운데 정확한 날 모름",
    "시작 [1960-09-01..1969-03-31] 가운데 정확한 날 모름"
   ],
-  "color_src": "https://www.kotsu-kumamoto.jp/common/UploadFileDsp.aspx?c_id=60&id=1&sub_id=8&flid=4221 p.36 1960년 가을 電車運転系統図의 계통 표에서 옅은 연두. 값은 그림에서 읽음 (medium)",
-  "color": "#D8E1A0",
   "ko_source": "나무위키 「구마모토 시영 전차/폐지 노선 및 운행계통」 https://namu.wiki/w/%EA%B5%AC%EB%A7%88%EB%AA%A8%ED%86%A0%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8/%ED%8F%90%EC%A7%80%20%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)"
  },
  {
@@ -35915,8 +34791,6 @@
    "끝은 노선 폐지일과 계통 목록을 맞춘 추론",
    "시작 [1959-04-01..1960-11-30] 가운데 정확한 날 모름"
   ],
-  "color_src": "https://www.kotsu-kumamoto.jp/common/UploadFileDsp.aspx?c_id=60&id=1&sub_id=8&flid=4221 p.36 1960년 가을 電車運転系統図의 계통 표에서 초록. 값은 그림에서 읽음 (medium)",
-  "color": "#8EBB45",
   "ko_source": "나무위키 「구마모토 시영 전차/폐지 노선 및 운행계통」 https://namu.wiki/w/%EA%B5%AC%EB%A7%88%EB%AA%A8%ED%86%A0%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8/%ED%8F%90%EC%A7%80%20%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)"
  },
  {
@@ -35963,7 +34837,6 @@
   "_unverified": [
    "7号系統 신설일 확인 못 함"
   ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)",
   "ko_source": "나무위키 「나가사키 전기궤도/노선 및 운행계통」 https://namu.wiki/w/%EB%82%98%EA%B0%80%EC%82%AC%ED%82%A4%20%EC%A0%84%EA%B8%B0%EA%B6%A4%EB%8F%84/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)"
  },
  {
@@ -36747,8 +35620,6 @@
   "_unverified": [
    "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
   ],
-  "color": "#4DC94A",
-  "color_src": "https://web.archive.org/web/20230320115740/https://www.jreast.co.jp/map/pdf/minamitohoku.pdf 仙山線 띠 색을 그림에서 읽음(공식 hex 공개 없음) (medium)",
   "naming": {
    "step": "2나",
    "kind": [
@@ -36800,8 +35671,6 @@
   "_unverified": [
    "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
   ],
-  "color": "#378640",
-  "color_src": "https://web.archive.org/web/20230320115740/https://www.jreast.co.jp/map/pdf/minamitohoku.pdf 水郡線 띠 색을 그림에서 읽음 (medium)",
   "naming": {
    "step": "2나",
    "kind": [
@@ -37063,7 +35932,7 @@
    "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)",
    "銚子 쪽 끝은 위키 근거만(공식 목록 쪽에는 설비 있는 역만 나와 確認 못 함)"
   ],
-  "note": "成田–成田空港, 我孫子–成田는 법적 지선 그대로. 千葉–成田空港 JO 기호 행은 line_color에 佐倉부터만 있음. 같은 회사의 노선별 역 목록과 노선망도는 법적 노선의 구간으로도 적음.",
+  "note": "成田–成田空港, 我孫子–成田는 법적 지선 그대로. 千葉–成田空港 JO 기호 행은 line_mark에 佐倉부터만 있음. 같은 회사의 노선별 역 목록과 노선망도는 법적 노선의 구간으로도 적음.",
   "naming": {
    "step": "2나",
    "kind": [
@@ -37408,8 +36277,6 @@
    "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)",
    "절반쯤은 余目 되돌이(위키: 酒田 직통 4왕복, 선내 5왕복)"
   ],
-  "color": "#69D485",
-  "color_src": "https://web.archive.org/web/20230320115740/https://www.jreast.co.jp/map/pdf/minamitohoku.pdf 陸羽西線 띠 색을 그림에서 읽음 (medium)",
   "note": "같은 회사의 노선별 역 목록과 노선망도는 법적 노선의 구간으로도 적음.",
   "naming": {
    "step": "2나",
@@ -37486,8 +36353,6 @@
    "小牛田 직통은 절반쯤(위키)",
    "2011 날짜는 DB 구간 기간에서 가져옴"
   ],
-  "color": "#4641A4",
-  "color_src": "https://web.archive.org/web/20230320115740/https://www.jreast.co.jp/map/pdf/minamitohoku.pdf 気仙沼線 띠 색을 그림에서 읽음 (medium)",
   "naming": {
    "step": "2나",
    "kind": [
@@ -37535,8 +36400,6 @@
    "ko는 음역",
    "en: 회사가 쓰는 영어 꼴을 찾지 못해 우리가 옮겨 적음"
   ],
-  "color": "#F6861F",
-  "color_src": "기호 그림(jr_central_CA)의 색: 공식 벡터 https://railway.jr-central.co.jp/route-map/_pdf/numbering.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #F47920(위키 색)",
   "code": "CA",
   "code_src": "JR東海 보도자료 2017-12-13 「在来線駅に駅ナンバリングを導入します」 https://jr-central.co.jp/news/release/_pdf/000035928.pdf 별지 「CA 東海道本線」; 2025-10 현재 노선도 https://railway.jr-central.co.jp/route-map/_pdf/numbering.pdf (기호 시작 [2018-03-01..2018-03-31] 가운데 하루)",
   "shape": {
@@ -37546,13 +36409,6 @@
   },
   "shape_src": "JR東海 보도자료 별지·노선도 https://railway.jr-central.co.jp/route-map/_pdf/numbering.pdf: 노선색 정사각형 안 흰 2글자 기호, 번호는 검은 칸",
   "valid_from": "[2018-03-01..2018-03-31]",
-  "marks": [
-   {
-    "valid_to": "[2018-03-01..2018-03-31]",
-    "color": "#F6861F",
-    "color_src": "기호 그림(jr_central_CA)의 색: 공식 벡터 https://railway.jr-central.co.jp/route-map/_pdf/numbering.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #F47920(위키 색)"
-   }
-  ],
   "naming": {
    "step": "2가",
    "kind": [
@@ -37604,8 +36460,6 @@
   "_unverified": [
    "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
   ],
-  "color": "#00A766",
-  "color_src": "공식 広島エリア路線図 https://www.jr-odekake.net/station/pdf/cnh.pdf 의 岩徳線 선 색(벡터 값, 2026-12-22 열람) (high)",
   "naming": {
    "step": "2나",
    "kind": [
@@ -37657,8 +36511,6 @@
   "_unverified": [
    "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
   ],
-  "color": "#6353AE",
-  "color_src": "공식 広島エリア路線図 https://www.jr-odekake.net/station/pdf/cnh.pdf 의 小野田線 선 색(벡터 값, 2026-12-22 열람) (high)",
   "naming": {
    "step": "2나",
    "kind": [
@@ -37880,8 +36732,6 @@
   ],
   "_level": "high",
   "note": "ko는 JR北海道 공식 한국어(운행 정보 master). 넣으면 별칭 「学園都市線」은 이 계통으로 옮김.",
-  "color": "#167947",
-  "color_src": "공식 2026-04-01 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf 렌더 표본(학원도시선 선 최다 표본 #167947, 근사). 2007 보도자료 지도 벡터 CMYK 100/30/100/0(렌더 #108449)와 같은 짙은 초록. jawiki https://ja.wikipedia.org/w/index.php?title=北海道旅客鉄道の駅ナンバリング・区間カラー&oldid=111003715 표 색 #00A54F는 공식 CMYK·노선도와 어긋나 쓰지 않음",
   "code": "G",
   "code_src": "JR北海道 보도자료 2007-09-12 「駅番号表示(駅ナンバリング)を実施します」 https://www.jrhokkaido.co.jp/press/2007/070912-3.pdf(보관본 https://web.archive.org/web/2007id_/http://www.jrhokkaido.co.jp/press/2007/070912-3.pdf) 記号一覧表 「G」; 2026-04-01 현재 영문 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf (기호 시작 2007-10-01, 좁게 읽음)",
   "shape": {
@@ -37891,13 +36741,6 @@
   },
   "shape_src": "JR北海道 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf(2026-04-01 현재) 범례 「Line Color / Station Number」: 구간색 캡슐(둥근 끝) 안 기호+번호, 주요역은 색 바탕 흰 글자·그밖은 흰 바탕 색 테두리 / 꼴 어휘에 캡슐이 없어 frame rounded·style fill로 둠(주요역 꼴)",
   "valid_from": "2007-10-01",
-  "marks": [
-   {
-    "valid_to": "2007-10-01",
-    "color": "#167947",
-    "color_src": "공식 2026-04-01 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf 렌더 표본(학원도시선 선 최다 표본 #167947, 근사). 2007 보도자료 지도 벡터 CMYK 100/30/100/0(렌더 #108449)와 같은 짙은 초록. jawiki https://ja.wikipedia.org/w/index.php?title=北海道旅客鉄道の駅ナンバリング・区間カラー&oldid=111003715 표 색 #00A54F는 공식 CMYK·노선도와 어긋나 쓰지 않음"
-   }
-  ],
   "naming": {
    "step": "2가",
    "kind": [
@@ -37987,8 +36830,6 @@
   "_level": "medium",
   "_unverified": [],
   "note": "南千歳–新千歳空港 갈래(AP)는 한 줄 계통에 못 넣어 법적 지선 그대로 둠.",
-  "color": "#176FC0",
-  "color_src": "기호 그림(jr_hokkaido_H)의 색: 공식 벡터 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색)",
   "code": "H",
   "code_src": "JR北海道 보도자료 2007-09-12 「駅番号表示(駅ナンバリング)を実施します」 https://www.jrhokkaido.co.jp/press/2007/070912-3.pdf(보관본 https://web.archive.org/web/2007id_/http://www.jrhokkaido.co.jp/press/2007/070912-3.pdf) 記号一覧表 「H」; 2026-04-01 현재 영문 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf (기호 시작 2007-10-01, 좁게 읽음)",
   "shape": {
@@ -37998,13 +36839,6 @@
   },
   "shape_src": "JR北海道 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf(2026-04-01 현재) 범례 「Line Color / Station Number」: 구간색 캡슐(둥근 끝) 안 기호+번호, 주요역은 색 바탕 흰 글자·그밖은 흰 바탕 색 테두리 / 꼴 어휘에 캡슐이 없어 frame rounded·style fill로 둠(주요역 꼴)",
   "valid_from": "2007-10-01",
-  "marks": [
-   {
-    "valid_to": "2007-10-01",
-    "color": "#176FC0",
-    "color_src": "기호 그림(jr_hokkaido_H)의 색: 공식 벡터 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색)"
-   }
-  ],
   "naming": {
    "step": "2나",
    "kind": [
@@ -38056,8 +36890,6 @@
   "_unverified": [
    "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
   ],
-  "color": "#F68712",
-  "color_src": "기호 그림(jr_hokkaido_A)의 색: 공식 벡터 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #F7931D(위키 색)",
   "code": "A",
   "code_src": "JR北海道 보도자료 2007-09-12 「駅番号表示(駅ナンバリング)を実施します」 https://www.jrhokkaido.co.jp/press/2007/070912-3.pdf(보관본 https://web.archive.org/web/2007id_/http://www.jrhokkaido.co.jp/press/2007/070912-3.pdf) 記号一覧表 「A」; 2026-04-01 현재 영문 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf (기호 시작 2007-10-01, 좁게 읽음)",
   "shape": {
@@ -38067,13 +36899,6 @@
   },
   "shape_src": "JR北海道 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf(2026-04-01 현재) 범례 「Line Color / Station Number」: 구간색 캡슐(둥근 끝) 안 기호+번호, 주요역은 색 바탕 흰 글자·그밖은 흰 바탕 색 테두리 / 꼴 어휘에 캡슐이 없어 frame rounded·style fill로 둠(주요역 꼴)",
   "valid_from": "2007-10-01",
-  "marks": [
-   {
-    "valid_to": "2007-10-01",
-    "color": "#F68712",
-    "color_src": "기호 그림(jr_hokkaido_A)의 색: 공식 벡터 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #F7931D(위키 색)"
-   }
-  ],
   "naming": {
    "step": "2나",
    "kind": [
@@ -38125,8 +36950,6 @@
   "_unverified": [
    "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)"
   ],
-  "color": "#F24DAE",
-  "color_src": "기호 그림(jr_hokkaido_B)의 색: 공식 벡터 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #EF59A1(위키 색)",
   "code": "B",
   "code_src": "JR北海道 보도자료 2007-09-12 「駅番号表示(駅ナンバリング)を実施します」 https://www.jrhokkaido.co.jp/press/2007/070912-3.pdf(보관본 https://web.archive.org/web/2007id_/http://www.jrhokkaido.co.jp/press/2007/070912-3.pdf) 記号一覧表 「B」; 2026-04-01 현재 영문 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf (기호 시작 2007-10-01, 좁게 읽음)",
   "shape": {
@@ -38136,13 +36959,6 @@
   },
   "shape_src": "JR北海道 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf(2026-04-01 현재) 범례 「Line Color / Station Number」: 구간색 캡슐(둥근 끝) 안 기호+번호, 주요역은 색 바탕 흰 글자·그밖은 흰 바탕 색 테두리 / 꼴 어휘에 캡슐이 없어 frame rounded·style fill로 둠(주요역 꼴)",
   "valid_from": "2007-10-01",
-  "marks": [
-   {
-    "valid_to": "2007-10-01",
-    "color": "#F24DAE",
-    "color_src": "기호 그림(jr_hokkaido_B)의 색: 공식 벡터 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #EF59A1(위키 색)"
-   }
-  ],
   "naming": {
    "step": "2나",
    "kind": [
@@ -38345,8 +37161,6 @@
    "안내 범위가 이 구간으로 정해진 날을 적은 자료를 찾지 못함(시작은 범위로 적음)",
    "小倉–門司도 같은 기호 JA지만 번호 체계가 둘"
   ],
-  "color": "#EF2A44",
-  "color_src": "기호 그림(jr_kyushu_JA)의 색: 공식 벡터 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #EE3D49(위키 색)",
   "code": "JA",
   "code_src": "JR九州 보도자료 2018-09-28 「北部九州エリア157駅に「駅ナンバリング」を導入します」 http://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2018/09/28/Newsrelease-ekinumbering.pdf(보관본 https://web.archive.org/web/20180928060817/http://www.jrkyushu.co.jp/news/__icsFiles/afieldfile/2018/09/28/Newsrelease-ekinumbering.pdf) 별지1 「JA」; 2022-09 현재 역번호 노선도 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf (기호 시작 2018-09-30, 좁게 읽음)",
   "shape": {
@@ -38356,13 +37170,6 @@
   },
   "shape_src": "JR九州 역번호 노선도 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf: 노선색 모서리 둥근 사각형 안 기호(JC·JH는 검은 글자, 그밖은 흰 글자), 번호는 흰 칸",
   "valid_from": "2018-09-30",
-  "marks": [
-   {
-    "valid_to": "2018-09-30",
-    "color": "#EF2A44",
-    "color_src": "기호 그림(jr_kyushu_JA)의 색: 공식 벡터 https://www.jrkyushu.co.jp/railway/routemap/rootmap_num.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #EE3D49(위키 색)"
-   }
-  ],
   "naming": {
    "step": "2나",
    "kind": [
@@ -38467,8 +37274,6 @@
    }
   ],
   "operator": "高松琴平電気鉄道",
-  "color": "#009B6B",
-  "color_src": "공식 노선도 009.jpg의 長尾線 획을 화소로 읽음(JPG라 근삿값) (medium)",
   "_level": "high",
   "_unverified": [
    "역 번호 기호와 공식 en 표기",
@@ -38527,18 +37332,9 @@
    "1970-06-25~1985-03-13(富田 발착 병행기)의 안내 범위",
    "확인 못 함: ko는 나무위키 제목(403 차단) 대신 DB 노선 이름의 기존 표기를 따름"
   ],
-  "color": "#009900",
-  "color_src": "https://ja.wikipedia.org/w/index.php?title=日本の鉄道ラインカラー一覧&oldid=111206322",
   "code": "S",
   "code_src": "공식 사보 https://sangirail.co.jp/files/ecotrans/eco030-3.pdf (2024-06月末 기준: 「三岐線は「S」北勢線は「H」に分類」) ; https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 [2024-06-01..2024-06-30] 가운데 하루)",
   "valid_from": "[2024-06-01..2024-06-30]",
-  "marks": [
-   {
-    "valid_to": "[2024-06-01..2024-06-30]",
-    "color": "#009900",
-    "color_src": "https://ja.wikipedia.org/w/index.php?title=日本の鉄道ラインカラー一覧&oldid=111206322"
-   }
-  ],
   "naming": {
    "step": "2나",
    "kind": [
@@ -38637,18 +37433,9 @@
    "이 범위를 안내 이름으로 쓰기 시작한 날(2026년 시각표로 현행만 확인)",
    "확인 못 함: ko는 나무위키 제목(403 차단) 대신 DB 노선 이름의 기존 표기를 따름"
   ],
-  "color": "#004097",
-  "color_src": "https://ja.wikipedia.org/w/index.php?title=日本の鉄道ラインカラー一覧&oldid=111206322",
   "code": "E",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 2017-03-25)",
   "valid_from": "2017-03-25",
-  "marks": [
-   {
-    "valid_to": "2017-03-25",
-    "color": "#004097",
-    "color_src": "https://ja.wikipedia.org/w/index.php?title=日本の鉄道ラインカラー一覧&oldid=111206322"
-   }
-  ],
   "naming": {
    "step": "2나",
    "kind": [
@@ -38714,8 +37501,6 @@
    "확인 못 함: ko는 나무위키 제목(접속 차단 403)으로 확인 못 하고 일본어 발음 표기로 둠",
    "확인 못 함: 이 구간 표기(「三河線（知立～…）」)를 쓰기 시작한 날 — 2004-04-01 末端 폐지 뒤로 보이나 근거 없음"
   ],
-  "color": "#8FAE30",
-  "color_src": "기호 그림(meitetsu_MY)의 색: 공식 벡터 https://www.meitetsu.co.jp/train/station_info/rosenzu.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #9AAB43(위키 색)",
   "code": "MY",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 ; 공식 노선 안내도 mt_rosenzu.pdf (2024-03-16) / https://www.meitetsu.co.jp/train/station_info/rosenzu.pdf (2026-12-22 열람) 「【三河線】」 역 이름 옆 기호 MY(猿投–三河知立)·MU(重原–碧南) (high) (medium; 기호 시작 [2016-03-14..2016-03-31] 가운데 하루)",
   "shape": {
@@ -38725,13 +37510,6 @@
   },
   "shape_src": "공식 노선 안내도 mt_rosenzu.pdf (2024-03-16) : 색 둥근 네모 위쪽에 흰 기호, 아래 흰 칸에 검은 번호",
   "valid_from": "[2016-03-14..2016-03-31]",
-  "marks": [
-   {
-    "valid_to": "[2016-03-14..2016-03-31]",
-    "color": "#8FAE30",
-    "color_src": "기호 그림(meitetsu_MY)의 색: 공식 벡터 https://www.meitetsu.co.jp/train/station_info/rosenzu.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #9AAB43(위키 색)"
-   }
-  ],
   "naming": {
    "step": "3",
    "kind": [
@@ -38798,8 +37576,6 @@
    "확인 못 함: ko는 나무위키 제목(접속 차단 403)으로 확인 못 하고 일본어 발음 표기로 둠",
    "확인 못 함: 이 구간 표기(「三河線（知立～…）」)를 쓰기 시작한 날 — 2004-04-01 末端 폐지 뒤로 보이나 근거 없음"
   ],
-  "color": "#604BA9",
-  "color_src": "기호 그림(meitetsu_MU)의 색: 공식 벡터 https://www.meitetsu.co.jp/train/station_info/rosenzu.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #6558A5(위키 색)",
   "code": "MU",
   "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 ; 공식 노선 안내도 mt_rosenzu.pdf (2024-03-16) / https://www.meitetsu.co.jp/train/station_info/rosenzu.pdf (2026-12-22 열람) 「【三河線】」 역 이름 옆 기호 MY(猿投–三河知立)·MU(重原–碧南) (high) (medium; 기호 시작 [2016-03-14..2016-03-31] 가운데 하루)",
   "shape": {
@@ -38809,13 +37585,6 @@
   },
   "shape_src": "공식 노선 안내도 mt_rosenzu.pdf (2024-03-16) : 색 둥근 네모 위쪽에 흰 기호, 아래 흰 칸에 검은 번호",
   "valid_from": "[2016-03-14..2016-03-31]",
-  "marks": [
-   {
-    "valid_to": "[2016-03-14..2016-03-31]",
-    "color": "#604BA9",
-    "color_src": "기호 그림(meitetsu_MU)의 색: 공식 벡터 https://www.meitetsu.co.jp/train/station_info/rosenzu.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #6558A5(위키 색)"
-   }
-  ],
   "naming": {
    "step": "3",
    "kind": [
@@ -38985,14 +37754,12 @@
     "from": "n_aioi",
     "to": "n_banshu_ako",
     "valid_from": "2015-03-14",
-    "color": "#1678C7",
     "code": "A",
     "shape": {
      "frame": "square",
      "style": "fill",
      "ink": "FFFFFF"
     },
-    "color_src": "기호 그림(jr_west_A)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색)",
     "code_src": "공식 近畿エリア 노선도 PDF https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf 범례(2026-03-14 현재) 「A」; 도입 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06), 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング oldid 112151692) (기호 시작 2015-03-14, 좁게 읽음)",
     "shape_src": "공식 近畿エリア 노선도 PDF(ubn_en.pdf, 2026-03-14 현재) 범례: 색 정사각형 안 흰 글자, 왼쪽 위 작은 「JR」"
    }
@@ -39056,8 +37823,6 @@
     "from": "n_tenwa",
     "to": "n_higashi_okayama",
     "valid_from": "2016-03-26",
-    "color": "#EE244A",
-    "color_src": "기호 그림(jr_west_okayama_N)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #F16369(위키 색)",
     "code": "N",
     "code_src": "岡山・福山 보도자료 https://www.westjr.co.jp/press/article/2015/09/page_7661.html(2015-09-17) 표 그림 https://www.westjr.co.jp/press/article/items/150917_00_linecolor.jpg 「N 赤穂線（岡山-寒河）」, 사용 시작 https://www.westjr.co.jp/press/article/2016/01/page_8222.html(2016-03-26); 2026-03-14 현재 노선도 https://www.westjr.co.jp/global/en/howto/howtosign/ubn_okayama.pdf (기호 시작 2016-03-26, 좁게 읽음)",
     "shape": {
@@ -39072,8 +37837,6 @@
     "from": "n_higashi_okayama",
     "to": "n_okayama",
     "valid_from": "2016-03-26",
-    "color": "#EE244A",
-    "color_src": "기호 그림(jr_west_okayama_N)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #F16369(위키 색)",
     "code": "N",
     "code_src": "岡山・福山 보도자료 https://www.westjr.co.jp/press/article/2015/09/page_7661.html(2015-09-17) 표 그림 https://www.westjr.co.jp/press/article/items/150917_00_linecolor.jpg 「N 赤穂線（岡山-寒河）」, 사용 시작 https://www.westjr.co.jp/press/article/2016/01/page_8222.html(2016-03-26); 2026-03-14 현재 노선도 https://www.westjr.co.jp/global/en/howto/howtosign/ubn_okayama.pdf (기호 시작 2016-03-26, 좁게 읽음)",
     "shape": {
@@ -39135,14 +37898,12 @@
     "from": "n_hakodate",
     "to": "n_oshamambe",
     "valid_from": "2007-10-01",
-    "color": "#176FC0",
     "code": "H",
     "shape": {
      "frame": "rounded",
      "style": "fill",
      "ink": "FFFFFF"
     },
-    "color_src": "기호 그림(jr_hokkaido_H)의 색: 공식 벡터 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #0072BC(위키 색)",
     "code_src": "JR北海道 보도자료 2007-09-12 「駅番号表示(駅ナンバリング)を実施します」 https://www.jrhokkaido.co.jp/press/2007/070912-3.pdf(보관본 https://web.archive.org/web/2007id_/http://www.jrhokkaido.co.jp/press/2007/070912-3.pdf) 記号一覧表 「H」; 2026-04-01 현재 영문 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf (기호 시작 2007-10-01, 좁게 읽음)",
     "shape_src": "JR北海道 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf(2026-04-01 현재) 범례 「Line Color / Station Number」: 구간색 캡슐(둥근 끝) 안 기호+번호, 주요역은 색 바탕 흰 글자·그밖은 흰 바탕 색 테두리 / 꼴 어휘에 캡슐이 없어 frame rounded·style fill로 둠(주요역 꼴)"
    }
@@ -39199,14 +37960,12 @@
     "from": "n_takikawa",
     "to": "n_furano",
     "valid_from": "2024-04-01",
-    "color": "#F9A672",
     "code": "T",
     "shape": {
      "frame": "rounded",
      "style": "fill",
      "ink": "FFFFFF"
     },
-    "color_src": "공식 2026-04-01 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf 렌더 표본 #F9A672(연한 주황, 근사). 2007 보도자료 지도는 벡터 CMYK 0/50/25/0(분홍, jawiki https://ja.wikipedia.org/w/index.php?title=北海道旅客鉄道の駅ナンバリング・区間カラー&oldid=111003715 #F6989D) — 색이 바뀜",
     "code_src": "JR北海道 보도자료 2007-09-12 「駅番号表示(駅ナンバリング)を実施します」 https://www.jrhokkaido.co.jp/press/2007/070912-3.pdf(보관본 https://web.archive.org/web/2007id_/http://www.jrhokkaido.co.jp/press/2007/070912-3.pdf) 記号一覧表 「T」; 2026-04-01 현재 영문 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf (기호 시작 2007-10-01, 좁게 읽음)",
     "shape_src": "JR北海道 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf(2026-04-01 현재) 범례 「Line Color / Station Number」: 구간색 캡슐(둥근 끝) 안 기호+번호, 주요역은 색 바탕 흰 글자·그밖은 흰 바탕 색 테두리 / 꼴 어휘에 캡슐이 없어 frame rounded·style fill로 둠(주요역 꼴)"
    },
@@ -39216,14 +37975,12 @@
     "to": "n_furano",
     "valid_from": "2007-10-01",
     "valid_to": "2024-04-01",
-    "color": "#F9A672",
     "code": "T",
     "shape": {
      "frame": "rounded",
      "style": "fill",
      "ink": "FFFFFF"
     },
-    "color_src": "공식 2026-04-01 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf 렌더 표본 #F9A672(연한 주황, 근사). 2007 보도자료 지도는 벡터 CMYK 0/50/25/0(분홍, jawiki https://ja.wikipedia.org/w/index.php?title=北海道旅客鉄道の駅ナンバリング・区間カラー&oldid=111003715 #F6989D) — 색이 바뀜",
     "code_src": "JR北海道 보도자료 2007-09-12 「駅番号表示(駅ナンバリング)を実施します」 https://www.jrhokkaido.co.jp/press/2007/070912-3.pdf(보관본 https://web.archive.org/web/2007id_/http://www.jrhokkaido.co.jp/press/2007/070912-3.pdf) 記号一覧表 「T」; 2026-04-01 현재 영문 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf (기호 시작 2007-10-01, 좁게 읽음)",
     "shape_src": "JR北海道 노선도 https://www.jrhokkaido.co.jp/global/pdf/route_map.pdf(2026-04-01 현재) 범례 「Line Color / Station Number」: 구간색 캡슐(둥근 끝) 안 기호+번호, 주요역은 색 바탕 흰 글자·그밖은 흰 바탕 색 테두리 / 꼴 어휘에 캡슐이 없어 frame rounded·style fill로 둠(주요역 꼴)"
    }
@@ -39281,14 +38038,12 @@
     "from": "n_fukuyama",
     "to": "n_fuchu",
     "valid_from": "2016-03-26",
-    "color": "#4D3E9F",
     "code": "Z",
     "shape": {
      "frame": "square",
      "style": "fill",
      "ink": "FFFFFF"
     },
-    "color_src": "기호 그림(jr_west_hiroshima_Z)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber_hiroshima.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #49479E(위키 색)",
     "code_src": "岡山・福山 보도자료 https://www.westjr.co.jp/press/article/2015/09/page_7661.html(2015-09-17) 표 그림 https://www.westjr.co.jp/press/article/items/150917_00_linecolor.jpg 「Z 福塩線（福山-府中）」, 사용 시작 https://www.westjr.co.jp/press/article/2016/01/page_8222.html(2016-03-26); 2026-03-14 현재 노선도 https://www.westjr.co.jp/global/en/howto/howtosign/ubn_okayama.pdf (기호 시작 2016-03-26, 좁게 읽음)",
     "shape_src": "공식 岡山エリア 역번호 노선도 PDF(ubn_okayama.pdf, 2026-03-14 현재): 색 정사각형 안 흰 글자"
    }
@@ -39394,14 +38149,12 @@
    "through": "안 달림: 회사 구간 시각표의 始発·終着과 열차 번호로 확인(2026-12-22 하루치)",
    "other": "芸備線(三次～新見)"
   },
-  "color": "#8B72C0",
   "code": "P",
   "shape": {
    "frame": "square",
    "style": "fill",
    "ink": "FFFFFF"
   },
-  "color_src": "공식 広島エリア路線図 https://www.jr-odekake.net/station/pdf/cnh.pdf 의 芸備線 선 색(벡터 값, 2026-12-22 열람) (high)",
   "code_src": "広島 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06) 그림(items/140708_01_linesign.jpg) 「P 芸備線 Geibi Line (Purple)」; 2022-03-12 현재 노선도 https://www.westjr.co.jp/global/en/howto/howtosign/ubn_hiroshima.pdf; 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング) (기호 시작 2015-03-14, 좁게 읽음)",
   "shape_src": "공식 広島エリア 역번호 노선도 PDF(ubn_hiroshima.pdf, 2022-03-12 현재): 색 정사각형 안 흰 글자",
   "valid_from": "2015-03-14"
@@ -39464,8 +38217,6 @@
     "from": "n_niimi",
     "to": "n_bitchu_kojiro",
     "valid_from": "[2016-03-26..2020-09-01]",
-    "color": "#8B72C0",
-    "color_src": "공식 広島エリア路線図 https://www.jr-odekake.net/station/pdf/cnh.pdf 의 芸備線 선 색(벡터 값, 2026-12-22 열람) (high)",
     "code": "P",
     "code_src": "岡山エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf (2026-03-14 현재, 2026-12-23 열람): 芸備線의 P와 보라 선이 新見에서 備中神代를 지나 지도 끝까지. 広島エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_hiroshima.pdf (2022-03-12 현재, 2026-12-23 열람): 広島에서 塩町 너머 지도 끝까지. 시작: 2020-09-01 현재 역 번호 노선도 https://web.archive.org/web/20201130071549/https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf에 이미 같은 꼴이고, 2016-03-26 작성한 岡山 노선도 https://web.archive.org/web/20160411194510/http://www.jr-odekake.net/eki/pdf/oka.pdf는 회색 (high; 기호 시작 [2016-03-26..2020-09-01] 가운데 하루)",
     "shape": {
@@ -39480,8 +38231,6 @@
     "from": "n_bitchu_kojiro",
     "to": "n_bingo_ochiai",
     "valid_from": "[2016-03-26..2020-09-01]",
-    "color": "#8B72C0",
-    "color_src": "공식 広島エリア路線図 https://www.jr-odekake.net/station/pdf/cnh.pdf 의 芸備線 선 색(벡터 값, 2026-12-22 열람) (high)",
     "code": "P",
     "code_src": "岡山エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf (2026-03-14 현재, 2026-12-23 열람): 芸備線의 P와 보라 선이 新見에서 備中神代를 지나 지도 끝까지. 広島エリア 역 번호 노선도 https://www.jr-odekake.net/station/pdf/stationnumber_hiroshima.pdf (2022-03-12 현재, 2026-12-23 열람): 広島에서 塩町 너머 지도 끝까지. 시작: 2020-09-01 현재 역 번호 노선도 https://web.archive.org/web/20201130071549/https://www.jr-odekake.net/station/pdf/stationnumber_okayama.pdf에 이미 같은 꼴이고, 2016-03-26 작성한 岡山 노선도 https://web.archive.org/web/20160411194510/http://www.jr-odekake.net/eki/pdf/oka.pdf는 회색 (high; 기호 시작 [2016-03-26..2020-09-01] 가운데 하루)",
     "shape": {
@@ -39496,8 +38245,6 @@
     "from": "n_bingo_ochiai",
     "to": "n_miyoshi",
     "valid_from": "[2015-03-14..2016-03-26]",
-    "color": "#8B72C0",
-    "color_src": "공식 広島エリア路線図 https://www.jr-odekake.net/station/pdf/cnh.pdf 의 芸備線 선 색(벡터 값, 2026-12-22 열람) (high)",
     "code": "P",
     "code_src": "広島エリア 노선도 https://www.jr-odekake.net/station/pdf/cnh.pdf (2023-04-01부터, 2026-12-23 열람): 芸備線의 P와 보라 선이 広島에서 備後落合까지. 시작: 2016-03-26 작성한 같은 노선도 https://web.archive.org/web/20170220232757/http://www.jr-odekake.net/eki/pdf/cnh.pdf에 이미 같은 꼴이고, 2015-03-14 작성한 노선도 https://web.archive.org/web/20160326145210/http://www.jr-odekake.net/eki/pdf/cnh.pdf는 狩留家에서 지도가 끝남 (high; 기호 시작 [2015-03-14..2016-03-26] 가운데 하루)",
     "shape": {
@@ -39562,14 +38309,12 @@
     "to": "n_kozuki",
     "valid_from": "2015-03-14",
     "valid_to": "2016-03-26",
-    "color": "#EF3828",
     "code": "K",
     "shape": {
      "frame": "square",
      "style": "fill",
      "ink": "FFFFFF"
     },
-    "color_src": "기호 그림(jr_west_K)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #FF593E(위키 색)",
     "code_src": "공식 近畿エリア 노선도 PDF https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf 범례(2026-03-14 현재) 「K」; 도입 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06), 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング oldid 112151692) (기호 시작 2015-03-14, 좁게 읽음)",
     "shape_src": "공식 近畿エリア 노선도 PDF(ubn_en.pdf, 2026-03-14 현재) 범례: 색 정사각형 안 흰 글자, 왼쪽 위 작은 「JR」"
    },
@@ -39578,14 +38323,12 @@
     "from": "n_himeji",
     "to": "n_tsuyama",
     "valid_from": "2016-03-26",
-    "color": "#EF3828",
     "code": "K",
     "shape": {
      "frame": "square",
      "style": "fill",
      "ink": "FFFFFF"
     },
-    "color_src": "기호 그림(jr_west_K)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #FF593E(위키 색)",
     "code_src": "공식 近畿エリア 노선도 PDF https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf 범례(2026-03-14 현재) 「K」; 도입 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06), 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング oldid 112151692) (기호 시작 2015-03-14, 좁게 읽음)",
     "shape_src": "공식 近畿エリア 노선도 PDF(ubn_en.pdf, 2026-03-14 현재) 범례: 색 정사각형 안 흰 글자, 왼쪽 위 작은 「JR」"
    }
@@ -39643,14 +38386,12 @@
     "from": "n_tsuyama",
     "to": "n_niimi",
     "valid_from": "2016-03-26",
-    "color": "#EF3828",
     "code": "K",
     "shape": {
      "frame": "square",
      "style": "fill",
      "ink": "FFFFFF"
     },
-    "color_src": "기호 그림(jr_west_K)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #FF593E(위키 색)",
     "code_src": "공식 近畿エリア 노선도 PDF https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf 범례(2026-03-14 현재) 「K」; 도입 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06), 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング oldid 112151692) (기호 시작 2015-03-14, 좁게 읽음)",
     "shape_src": "공식 近畿エリア 노선도 PDF(ubn_en.pdf, 2026-03-14 현재) 범례: 색 정사각형 안 흰 글자, 왼쪽 위 작은 「JR」"
    }
@@ -39708,14 +38449,12 @@
     "from": "n_tottori",
     "to": "n_yonago",
     "valid_from": "[2016-02-04..2016-03-26]",
-    "color": "#9ACE3F",
     "code": "A",
     "shape": {
      "frame": "square",
      "style": "fill",
      "ink": "FFFFFF"
     },
-    "color_src": "기호 그림(jr_west_sanin_A)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/san.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #B2D33E(위키 색)",
     "code_src": "山陰(米子支社) 보도자료 https://www.westjr.co.jp/press/article/2016/02/page_8251.html(2016-02-04) 그림 https://www.westjr.co.jp/press/article/items/160204_00_line.jpg 「A：山陰線（米子〜城崎温泉）」; 노선도 https://www.jr-odekake.net/station/pdf/san.pdf(2022-03) (high; 기호 시작 [2016-02-04..2016-03-26] 가운데 하루: 발표일부터 기호를 넣은 노선도 https://web.archive.org/web/20160411194512/http://www.jr-odekake.net:80/eki/pdf/san.pdf 의 작성일까지)",
     "shape_src": "공식 山陰エリア 노선도 PDF(san.pdf, 2022-03): 색 정사각형 안 흰 글자"
    },
@@ -39724,14 +38463,12 @@
     "from": "n_yonago",
     "to": "n_masuda",
     "valid_from": "[2016-02-04..2016-03-26]",
-    "color": "#EA4E2E",
     "code": "D",
     "shape": {
      "frame": "square",
      "style": "fill",
      "ink": "FFFFFF"
     },
-    "color_src": "기호 그림(jr_west_sanin_D)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/san.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #F26122(위키 색)",
     "code_src": "山陰(米子支社) 보도자료 https://www.westjr.co.jp/press/article/2016/02/page_8251.html(2016-02-04) 그림 https://www.westjr.co.jp/press/article/items/160204_00_line.jpg 「D：山陰線（安来〜益田）」; 노선도 https://www.jr-odekake.net/station/pdf/san.pdf(2022-03) (high; 기호 시작 [2016-02-04..2016-03-26] 가운데 하루: 발표일부터 기호를 넣은 노선도 https://web.archive.org/web/20160411194512/http://www.jr-odekake.net:80/eki/pdf/san.pdf 의 작성일까지)",
     "shape_src": "공식 山陰エリア 노선도 PDF(san.pdf, 2022-03): 색 정사각형 안 흰 글자"
    }
@@ -39844,14 +38581,12 @@
     "from": "n_kameyama_kansai_main",
     "to": "n_kamo_kansai_main",
     "valid_from": "2015-03-14",
-    "color": "#4D3E9F",
     "code": "V",
     "shape": {
      "frame": "square",
      "style": "fill",
      "ink": "FFFFFF"
     },
-    "color_src": "기호 그림(jr_west_V)의 색: 공식 벡터 https://www.jr-odekake.net/station/pdf/stationnumber.pdf 1쪽 (2026-12-22 열람) (high). 바꾸기 전 #5726B7(위키 색)",
     "code_src": "공식 近畿エリア 노선도 PDF https://www.westjr.co.jp/global/en/timetable/pdf/ubn_en.pdf 범례(2026-03-14 현재) 「V」; 도입 보도자료 https://www.westjr.co.jp/press/article/2014/08/page_5993.html(2014-08-06), 공식 노선도 반영 2015-03-14(jawiki 駅ナンバリング oldid 112151692) (기호 시작 2015-03-14, 좁게 읽음)",
     "shape_src": "공식 近畿エリア 노선도 PDF(ubn_en.pdf, 2026-03-14 현재) 범례: 색 정사각형 안 흰 글자, 왼쪽 위 작은 「JR」"
    }
@@ -39968,7 +38703,6 @@
     "from": "n_shinkaichi_kobe",
     "to": "n_minatogawa",
     "valid_from": "2014-04-01",
-    "color": "#B4001E",
     "code": "KB",
     "shape": {
      "frame": "circle",
@@ -39976,7 +38710,6 @@
      "ring": 0.14,
      "ink": "line"
     },
-    "color_src": "기호 그림(kobe_dentetsu_KB)의 색: 운영사 https://www.shintetsu.co.jp/ 의 역 번호 표지 테(스타일시트의 --c-main). 역명판 사진은 꼴과 색조의 근거로만 씀 (2026-12-22 열람) (medium). 바꾸기 전 #B22D00(위키 색)",
     "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 2014-04-01)",
     "shape_src": "역 표지 사진 https://commons.wikimedia.org/wiki/File:Arimaguchi_Station_Sign.jpg (2014-10-08, 판독): 빨간 고리, 흰 바탕, 빨간 글자"
    },
@@ -39985,7 +38718,6 @@
     "from": "n_minatogawa",
     "to": "n_suzurandai",
     "valid_from": "2014-04-01",
-    "color": "#B4001E",
     "code": "KB",
     "shape": {
      "frame": "circle",
@@ -39993,7 +38725,6 @@
      "ring": 0.14,
      "ink": "line"
     },
-    "color_src": "기호 그림(kobe_dentetsu_KB)의 색: 운영사 https://www.shintetsu.co.jp/ 의 역 번호 표지 테(스타일시트의 --c-main). 역명판 사진은 꼴과 색조의 근거로만 씀 (2026-12-22 열람) (medium). 바꾸기 전 #B22D00(위키 색)",
     "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 2014-04-01)",
     "shape_src": "역 표지 사진 https://commons.wikimedia.org/wiki/File:Arimaguchi_Station_Sign.jpg (2014-10-08, 판독): 빨간 고리, 흰 바탕, 빨간 글자"
    },
@@ -40002,7 +38733,6 @@
     "from": "n_suzurandai",
     "to": "n_ao_kobe",
     "valid_from": "2014-04-01",
-    "color": "#B4001E",
     "code": "KB",
     "shape": {
      "frame": "circle",
@@ -40010,7 +38740,6 @@
      "ring": 0.14,
      "ink": "line"
     },
-    "color_src": "기호 그림(kobe_dentetsu_KB)의 색: 운영사 https://www.shintetsu.co.jp/ 의 역 번호 표지 테(스타일시트의 --c-main). 역명판 사진은 꼴과 색조의 근거로만 씀 (2026-12-22 열람) (medium). 바꾸기 전 #B22D00(위키 색)",
     "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 2014-04-01)",
     "shape_src": "역 표지 사진 https://commons.wikimedia.org/wiki/File:Arimaguchi_Station_Sign.jpg (2014-10-08, 판독): 빨간 고리, 흰 바탕, 빨간 글자"
    }
@@ -40072,7 +38801,6 @@
     "from": "n_woody_town_chuo",
     "to": "n_yokoyama_kobe",
     "valid_from": "2014-04-01",
-    "color": "#B4001E",
     "code": "KB",
     "shape": {
      "frame": "circle",
@@ -40080,7 +38808,6 @@
      "ring": 0.14,
      "ink": "line"
     },
-    "color_src": "기호 그림(kobe_dentetsu_KB)의 색: 운영사 https://www.shintetsu.co.jp/ 의 역 번호 표지 테(스타일시트의 --c-main). 역명판 사진은 꼴과 색조의 근거로만 씀 (2026-12-22 열람) (medium). 바꾸기 전 #B22D00(위키 색)",
     "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 2014-04-01)",
     "shape_src": "역 표지 사진 https://commons.wikimedia.org/wiki/File:Arimaguchi_Station_Sign.jpg (2014-10-08, 판독): 빨간 고리, 흰 바탕, 빨간 글자"
    },
@@ -40089,7 +38816,6 @@
     "from": "n_yokoyama_kobe",
     "to": "n_sanda_kobe",
     "valid_from": "2014-04-01",
-    "color": "#B4001E",
     "code": "KB",
     "shape": {
      "frame": "circle",
@@ -40097,7 +38823,6 @@
      "ring": 0.14,
      "ink": "line"
     },
-    "color_src": "기호 그림(kobe_dentetsu_KB)의 색: 운영사 https://www.shintetsu.co.jp/ 의 역 번호 표지 테(스타일시트의 --c-main). 역명판 사진은 꼴과 색조의 근거로만 씀 (2026-12-22 열람) (medium). 바꾸기 전 #B22D00(위키 색)",
     "code_src": "https://ja.wikipedia.org/w/index.php?title=駅ナンバリング&oldid=112151692 (medium; 기호 시작 2014-04-01)",
     "shape_src": "역 표지 사진 https://commons.wikimedia.org/wiki/File:Arimaguchi_Station_Sign.jpg (2014-10-08, 판독): 빨간 고리, 흰 바탕, 빨간 글자"
    }
@@ -40332,8 +39057,6 @@
     ]
    }
   ],
-  "color": "#FF7E1C",
-  "color_src": "https://web.archive.org/web/20230320115740/https://www.jreast.co.jp/map/pdf/minamitohoku.pdf 「南東北路線図」(2023-02-01) 범례 띠 색을 그림에서 읽음 (high)",
   "_level": "medium",
   "_unverified": [
    "이 구간을 따로 안내하기 시작한 날을 모름(시작은 범위로 적음)"
@@ -40439,7 +39162,6 @@
    "이 구간을 따로 안내하기 시작한 날을 모름(시작은 범위로 적음)",
    "노선 기호 없음(역번호 대상 밖). 2026 노선도에 짙지 않은 초록 선(렌더 표본 #2BA543)으로 따로 그려지나 区間カラー 체계(보도자료 記号一覧表)에 없어 color는 비움"
   ],
-  "color_src": "색 없음: 2026-12-22 수집에서 근거 있는 계통 색을 찾지 못함(읽기 근거 문서가 상위 노선 문서라 그 Wikidata 색은 계통 색이 아님, 채우지 않음)",
   "naming": {
    "step": "3",
    "kind": [

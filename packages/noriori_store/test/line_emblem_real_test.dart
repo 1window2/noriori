@@ -43,7 +43,7 @@ void main() {
   }, skip: skip);
 
   test('그림이 붙은 행에는 기호가 있다', () async {
-    final rows = await db.customSelect('SELECT count(*) AS n FROM master.line_color WHERE emblem IS NOT NULL AND code IS NULL').getSingle();
+    final rows = await db.customSelect('SELECT count(*) AS n FROM master.line_mark WHERE emblem IS NOT NULL AND code IS NULL').getSingle();
     expect(rows.read<int>('n'), 0);
   }, skip: skip);
 }
