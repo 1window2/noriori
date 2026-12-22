@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:isolate';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
@@ -130,6 +131,11 @@ final class JourneyWorker {
   JourneyWorker._(this._isolate, this._requests, this._replies);
 
   final Isolate _isolate;
+
+  /// 시험이 isolate가 정말 끝났는지 본다.
+  @visibleForTesting
+  Isolate get isolate => _isolate;
+
   final SendPort _requests;
   final ReceivePort _replies;
   final _waiting = <int, Completer<ChoicesAnswer?>>{};
@@ -138,16 +144,27 @@ final class JourneyWorker {
   var _comboId = 0;
   var _closed = false;
 
-  /// 팩을 읽기 전용으로 여는 isolate를 띄운다. 선로망을 다 읽은 뒤에 돌아온다.
+  /// 팩을 읽기 전용으로 여는 isolate를 띄운다. 선로망을 다 읽은 뒤에 돌아온다. 그 전에 isolate가 죽으면(팩을 열 수 없음 등)
+  /// 기다리지 않고 던진다.
   static Future<JourneyWorker> start(PackDatabases pack) async {
     final hello = ReceivePort();
-    final isolate = await Isolate.spawn(_main, (hello.sendPort, pack), debugName: 'journey');
-    final replies = ReceivePort();
-    final requests = await hello.first as SendPort;
-    hello.close();
-    final worker = JourneyWorker._(isolate, requests, replies);
-    replies.listen(worker._take);
-    return worker;
+    try {
+      final isolate = await Isolate.spawn(_main, (hello.sendPort, pack),
+          debugName: 'journey', onError: hello.sendPort, onExit: hello.sendPort);
+      switch (await hello.first) {
+        case final SendPort requests:
+          final replies = ReceivePort();
+          final worker = JourneyWorker._(isolate, requests, replies);
+          replies.listen(worker._take);
+          return worker;
+        case [final Object error, final Object? stack]:
+          throw RemoteError('$error', '${stack ?? ''}');
+        default:
+          throw StateError('작업 isolate가 준비되기 전에 끝났다');
+      }
+    } finally {
+      hello.close();
+    }
   }
 
   void _take(Object? message) {

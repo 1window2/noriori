@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
 
+import '../../../app/log.dart';
 import '../../../app/session_providers.dart';
 import 'journey_worker.dart';
 import 'record_list_controller.dart' show journeyMembersProvider;
@@ -73,17 +74,24 @@ final boundaryCallProvider = Provider.autoDispose.family<BoundaryState, ({Journe
   };
 });
 
+/// 작업 isolate를 띄우는 함수. 시험이 띄운 isolate를 지켜본다.
+final journeyWorkerStartProvider = Provider<Future<JourneyWorker> Function(PackDatabases)>((ref) => JourneyWorker.start);
+
 /// 작업 isolate. 한 번에 기록 화면이 보는 동안만 살아 있고, 화면을 닫으면 끈다. 데이터판이 바뀌면(세션이 바뀜) 다시 띄운다.
 /// 띄우지 못하면(시험처럼 팩 파일이 없을 때) null이고, 후보는 UI isolate에서 같은 함수로 찾는다.
 final journeyWorkerProvider = FutureProvider.autoDispose<JourneyWorker?>((ref) async {
   JourneyWorker? worker;
   ref.onDispose(() => worker?.close());
   try {
-    worker = await JourneyWorker.start(ref.watch(sessionProvider).pack.databases);
-  } on Object {
+    worker = await ref.watch(journeyWorkerStartProvider)(ref.watch(sessionProvider).pack.databases);
+  } on Object catch (error) {
+    logFailure('경로 후보 작업 isolate를 띄우지 못함', error);
     return null;
   }
-  return worker;
+  if (ref.mounted) return worker;
+  // 띄우는 동안 화면을 떠났다. 위의 onDispose는 이미 돌아 닫을 것이 없었다
+  worker.close();
+  return null;
 });
 
 /// 계통의 선로 연결을 읽는 함수. 작업 isolate를 못 띄웠을 때 UI isolate에서 후보의 경계를 판정한다.

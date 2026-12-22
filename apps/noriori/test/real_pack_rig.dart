@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori_core/noriori_core.dart';
 import 'package:noriori_store/noriori_store.dart';
@@ -53,14 +54,16 @@ final class RealPack {
     return RealPack._(folder, (outcome as StartReady).session, network, book);
   }
 
-  ProviderContainer container() => ProviderContainer(overrides: [
+  List<Override> get overrides => [
         sessionProvider.overrideWithValue(session),
         networkProvider.overrideWithValue(network),
         nameBookProvider.overrideWithValue(book),
         editionProvider.overrideWithValue(session.pack.edition),
         todayProvider.overrideWithValue('2026-12-21'),
         nowProvider.overrideWithValue(() => now),
-      ]);
+      ];
+
+  ProviderContainer container() => ProviderContainer(overrides: overrides);
 
   Future<void> close() async {
     await session.close();
