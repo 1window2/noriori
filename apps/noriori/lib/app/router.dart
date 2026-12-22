@@ -41,6 +41,7 @@ import 'log.dart';
 import 'session_providers.dart';
 import 'shown_name.dart';
 import 'theme/app_theme.dart';
+import 'widgets/notice_snack.dart';
 
 /// 하단 탭은 탭별로 스택을 유지한다 (ARCHITECTURE §2.3). 입력은 탭 위의 전체 화면이다.
 GoRouter buildRouter({
@@ -54,6 +55,8 @@ GoRouter buildRouter({
 
 GoRouter _buildRouter(Widget map) => GoRouter(
       initialLocation: '/map',
+      // 탭 안의 내비게이터에 여는 시트도 이 하나로 듣는다(go_router가 셸의 가지에도 알린다)
+      observers: [NoticeCloser()],
       // 모르는 주소(SideStore·AltStore가 앱을 열며 보내는 `sidestore-app.noriori.<팀>:///` 등)는 오류 화면을 띄우지 않는다.
       // 앱이 이미 화면을 갖고 있으면 지금 탭·스택·진행 중 입력을 그대로 두고, 첫 화면도 정하기 전이면 지도로 간다
       onException: (context, state, router) {

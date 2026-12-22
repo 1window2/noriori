@@ -24,7 +24,13 @@ String previewCounts(Translations t, MergePreview preview) {
 
 /// 병합(되돌리기) 전에 달라지는 기록을 보여 주고 확인을 받는다. 확인하면 true다.
 Future<bool> confirmMerge(BuildContext context, MergeOffer offer) async =>
-    await showDialog<bool>(context: context, builder: (context) => MergePreviewDialog(offer: offer)) ?? false;
+    // 화면을 다 쓰는 창이라 안전 영역도 창이 채운다. 비워 두면 맨 아래 띠로 뒤 화면이 비친다. 안쪽 여백은 창의 머리글과 단추 줄이 둔다
+    await showDialog<bool>(
+      context: context,
+      useSafeArea: false,
+      builder: (context) => MergePreviewDialog(offer: offer),
+    ) ??
+    false;
 
 /// 미리보기 → 확인 → 병합(되돌리기) → 결과 한 줄 (docs/research/audit9-2-app-retention-design.md §3.1, §3.2).
 ///

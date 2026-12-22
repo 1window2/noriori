@@ -19,6 +19,7 @@ import 'log.dart';
 import 'session_providers.dart';
 import 'theme/app_theme.dart';
 import 'router.dart';
+import 'widgets/notice_snack.dart';
 
 /// 시작 결과가 나온 뒤에야 앱 본체를 만든다. 그래서 본체는 항상 고른 팩이 있는 상태다.
 class StartGate extends StatefulWidget {
@@ -195,6 +196,7 @@ class _Bare extends StatelessWidget {
         supportedLocales: AppLocaleUtils.supportedLocales,
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         builder: (context, child) => withTextScaleCap(context, child ?? const SizedBox.shrink()),
+        navigatorObservers: [NoticeCloser()],
         home: child,
       );
 }

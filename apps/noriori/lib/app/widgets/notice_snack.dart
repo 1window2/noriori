@@ -21,10 +21,8 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showNotice(
   Duration? duration,
   bool noWidow = false,
 }) {
-  messenger
-    ..clearSnackBars()
-    ..removeCurrentSnackBar();
-  return messenger.showSnackBar(
+  _closeOn(messenger);
+  final shown = messenger.showSnackBar(
     SnackBar(
       content: NoticeBox(child: noWidow ? NoWidowText(text) : Text(text)),
       duration: duration ?? noticeDuration(text, action: action != null),
@@ -32,6 +30,40 @@ ScaffoldFeatureController<SnackBar, SnackBarClosedReason> showNotice(
       action: action,
     ),
   );
+  _noticed[messenger] = shown;
+  unawaited(shown.closed.then((_) {
+    if (identical(_noticed[messenger], shown)) _noticed.remove(messenger);
+  }));
+  return shown;
+}
+
+/// 알림이 떠 있는 자리들. 역 선택기처럼 제 자리([ScaffoldMessenger])를 따로 가진 화면도 있다.
+final _noticed = <ScaffoldMessengerState, ScaffoldFeatureController<SnackBar, SnackBarClosedReason>>{};
+
+void _closeOn(ScaffoldMessengerState messenger) => messenger
+  ..clearSnackBars()
+  ..removeCurrentSnackBar();
+
+/// 알림에 자리를 비켜 주는 창. [NoticeInset]이 제가 든 창을 적는다.
+final _roomy = Expando<bool>();
+
+/// 시트나 대화상자가 열리면 떠 있던 알림을 걷는다. 앞 동작의 알림이 새 창의 목록과 단추를 덮고, 뜻이 다른 「되돌리기」가
+/// 둘 보이던 것 (DESIGN §8.2). 알림만큼 비켜서는 창([NoticeInset]을 든 역 시트·환승역 카드 등)은 덮이는 것이 없어 알림을 남긴다.
+/// 창이 열린 뒤에 뜨는 알림도 그대로다. 앱의 내비게이터가 하나씩 단다.
+class NoticeCloser extends NavigatorObserver {
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is! ModalBottomSheetRoute && route is! RawDialogRoute) return;
+    final before = {..._noticed};
+    if (before.isEmpty) return;
+    // 창이 비켜서는지는 처음 그린 뒤에 안다. 그사이 새로 뜬 알림은 걷지 않는다
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (_roomy[route] ?? false) return;
+      for (final MapEntry(key: messenger, value: shown) in before.entries) {
+        if (messenger.mounted && identical(_noticed[messenger], shown)) _closeOn(messenger);
+      }
+    });
+  }
 }
 
 /// 지금 떠 있는 알림의 높이. 없으면 0이다. 알림은 화면 맨 아래에 겹쳐 뜨므로, 아래 끝에 누를 것이 있는 시트·카드가
@@ -101,6 +133,12 @@ class NoticeInset extends StatefulWidget {
 
 class _NoticeInsetState extends State<NoticeInset> {
   final _keep = GlobalKey();
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.of(context) case final route?) _roomy[route] = true;
+  }
 
   void _reveal(double height) {
     final kept = _keep.currentContext;
