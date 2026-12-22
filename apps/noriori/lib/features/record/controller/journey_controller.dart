@@ -273,6 +273,7 @@ final class JourneyCommands {
   /// 구간만 새 값, 짝 없는 옛 하위는 휴지통, 짝 없는 조각은 새 기록이다. 메모·답이 있는 옛 하위가 지워지거나 겹침이 절반이 안 되는
   /// 짝이 있으면 [confirmed] 전에는 저장하지 않고 확인 목록을 준다. 살아 있는 하위는 차례를 0부터 다시 매기고 묶음 ID는 그대로다.
   ///
+  /// 연 뒤에 하위가 바뀌었으면(5초 안의 되돌리기 등) 저장하지 않고 [JourneyEditStale]이다.
   /// 날짜나 경로를 바꿨는데 탈 수 없는 하위가 생기면 저장하지 않는다. 둘 다 변경 하나라 되돌리기 한 번으로 돌아온다.
   Future<JourneyEditOutcome> saveEdit(
     JourneyEditSeed seed,
@@ -289,6 +290,9 @@ final class JourneyCommands {
     final interpreter = RideInterpreter(network);
     final now = _ref.read(nowProvider)();
     final members = seed.members;
+    // 연 뒤에 바뀐 하위를 연 때의 값으로 덮지 않는다. 확인 창을 거친 두 번째 부름도 다시 본다
+    final live = {for (final ride in await session.records.ridesInJourney(RideId(seed.key))) ride.rideId: ride.updatedAt};
+    if (live.length != members.length || members.any((ride) => live[ride.rideId] != ride.updatedAt)) return const JourneyEditStale();
     // 날짜 칸을 열어 같은 날을 다시 고른 것은 바꾼 것이 아니다
     if (dateTouched && members.every((ride) => ride.dateInput == date)) dateTouched = false;
     String? serviceAt(int i) => i < services.length ? services[i] : null;
@@ -623,6 +627,11 @@ final class JourneyEditUnchanged extends JourneyEditOutcome {
 /// 날짜·경로를 바꿨는데 탈 수 없는 하위가 생겼다. 저장하지 않았다.
 final class JourneyEditUnridable extends JourneyEditOutcome {
   const JourneyEditUnridable();
+}
+
+/// 연 뒤에 하위가 바뀌었다(앞선 수정을 되돌림, 병합 등). 연 때의 값으로 쓰면 그 변경을 덮으므로 저장하지 않았다.
+final class JourneyEditStale extends JourneyEditOutcome {
+  const JourneyEditStale();
 }
 
 /// 재구성이 메모·답이 있는 하위를 지우거나([lost]) 메모를 다른 구간으로 옮긴다([moved]). 확인 뒤 다시 부른다.

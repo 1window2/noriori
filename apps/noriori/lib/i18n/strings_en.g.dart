@@ -1204,6 +1204,7 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String get editConfirm => 'Before saving';
 	@override String get editDelete => 'Delete connected rides';
 	@override String get editSaved => 'Connected rides updated';
+	@override String get editStale => 'Rides changed meanwhile · reopen to edit';
 	@override String get overlapHint => 'Needs review · pick a route to tidy up';
 	@override String get splitMerged => 'Split rides merge into one per line';
 	@override String get gapNote => 'Gap in the route · pick a route to connect';
@@ -2536,6 +2537,7 @@ extension on TranslationsEn {
 			'journey.editConfirm' => 'Before saving',
 			'journey.editDelete' => 'Delete connected rides',
 			'journey.editSaved' => 'Connected rides updated',
+			'journey.editStale' => 'Rides changed meanwhile · reopen to edit',
 			'journey.overlapHint' => 'Needs review · pick a route to tidy up',
 			'journey.splitMerged' => 'Split rides merge into one per line',
 			'journey.gapNote' => 'Gap in the route · pick a route to connect',

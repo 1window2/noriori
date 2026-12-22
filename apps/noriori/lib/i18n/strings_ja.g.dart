@@ -1161,6 +1161,7 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String get editConfirm => '保存前の確認';
 	@override String get editDelete => '乗り継ぎ記録を削除';
 	@override String get editSaved => '乗り継ぎ記録を更新';
+	@override String get editStale => '途中で変わった記録・開き直して編集';
 	@override String get overlapHint => '要確認・経路を選ぶと整理';
 	@override String get splitMerged => '分割した記録は路線ごとに1件にまとまる';
 	@override String get gapNote => '途切れた区間・経路を選ぶとつながる';
@@ -2490,6 +2491,7 @@ extension on TranslationsJa {
 			'journey.editConfirm' => '保存前の確認',
 			'journey.editDelete' => '乗り継ぎ記録を削除',
 			'journey.editSaved' => '乗り継ぎ記録を更新',
+			'journey.editStale' => '途中で変わった記録・開き直して編集',
 			'journey.overlapHint' => '要確認・経路を選ぶと整理',
 			'journey.splitMerged' => '分割した記録は路線ごとに1件にまとまる',
 			'journey.gapNote' => '途切れた区間・経路を選ぶとつながる',

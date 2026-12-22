@@ -990,6 +990,7 @@
     "editConfirm": "保存前の確認",
     "editDelete": "乗り継ぎ記録を削除",
     "editSaved": "乗り継ぎ記録を更新",
+    "editStale": "途中で変わった記録・開き直して編集",
     "overlapHint": "要確認・経路を選ぶと整理",
     "splitMerged": "分割した記録は路線ごとに1件にまとまる",
     "gapNote": "途切れた区間・経路を選ぶとつながる",

@@ -1074,12 +1074,13 @@ void main() {
       await commands.undo(change);
       expect(values(await rig.rides()), before);
       // 바꾼 것이 없으면 저장하지 않는다
-      final same = JourneyEditSeed(key: seed.key, members: after);
       await rig.session.records.apply(change);
+      final again = await live(RideId(seed.key));
+      final same = JourneyEditSeed(key: seed.key, members: again);
       expect(await commands.saveEdit(same, stored, stored: true, date: seed.date, dateTouched: false, alight: [false]), isA<JourneyEditUnchanged>());
       // 화면이 보이는 지금 언어의 이름은 고친 것이 아니다: 저장된 이름표와 달라도 바뀐 것이 없고 이름표를 다시 쓰지 않는다
-      final renamed = JourneyEditSeed(key: seed.key, members: after, labels: {
-        for (final ride in after) ride.rideId.value: [for (final _ in ride.legs) (line: '다른 말 노선', from: '다른 말 출발', to: '다른 말 도착')],
+      final renamed = JourneyEditSeed(key: seed.key, members: again, labels: {
+        for (final ride in again) ride.rideId.value: [for (final _ in ride.legs) (line: '다른 말 노선', from: '다른 말 출발', to: '다른 말 도착')],
       });
       expect(renamed.namesOf(after.first), (line: '다른 말 노선', from: '다른 말 출발', to: '다른 말 도착'));
       expect(await commands.saveEdit(renamed, stored, stored: true, date: seed.date, dateTouched: false, alight: [false]),

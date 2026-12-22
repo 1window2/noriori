@@ -11,6 +11,7 @@ import '../../../app/theme/app_theme.dart';
 import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/text_rules.dart';
+import '../../../app/widgets/notice_snack.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
 import '../controller/journey_controller.dart';
@@ -285,6 +286,8 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     switch (outcome) {
       case JourneyEditUnridable():
         await showUnridable(context, t.session.unridableSave);
+      case JourneyEditStale():
+        showNotice(messenger, t.journey.editStale);
       case JourneyEditConfirm():
         return;
       case JourneyEditUnchanged():
