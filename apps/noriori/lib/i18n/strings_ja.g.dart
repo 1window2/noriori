@@ -56,6 +56,7 @@ class TranslationsJa with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$split$ja split = _Translations$split$ja._(_root);
 	@override late final _Translations$lineDetail$ja lineDetail = _Translations$lineDetail$ja._(_root);
 	@override late final _Translations$service$ja service = _Translations$service$ja._(_root);
+	@override late final _Translations$confirmDelete$ja confirmDelete = _Translations$confirmDelete$ja._(_root);
 	@override late final _Translations$deleted$ja deleted = _Translations$deleted$ja._(_root);
 	@override late final _Translations$complete$ja complete = _Translations$complete$ja._(_root);
 	@override late final _Translations$collection$ja collection = _Translations$collection$ja._(_root);
@@ -883,6 +884,25 @@ class _Translations$service$ja implements Translations$service$ko {
 	@override String get failed => '記録できない区間・日付の確認が必要';
 }
 
+// Path: confirmDelete
+class _Translations$confirmDelete$ja implements Translations$confirmDelete$ko {
+	_Translations$confirmDelete$ja._(this._root);
+
+	final TranslationsJa _root; // ignore: unused_field
+
+	// Translations
+	@override String get ride => '記録を削除';
+	@override String rides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '記録${n}件を削除',
+	);
+	@override String get journey => '乗り継ぎ記録を削除';
+	@override String get trip => '旅程と記録を削除';
+	@override String get visit => '駅訪問を削除';
+	@override String tripRides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
+		other: '記録${n}件も削除',
+	);
+}
+
 // Path: deleted
 class _Translations$deleted$ja implements Translations$deleted$ko {
 	_Translations$deleted$ja._(this._root);
@@ -1206,7 +1226,6 @@ class _Translations$trip$ja implements Translations$trip$ko {
 		other: '${n}件',
 	);
 	@override String get delete => '旅程と記録を削除';
-	@override String get deleteHint => '旅程の記録も削除・5秒以内は元に戻す操作が可能';
 	@override String get deleted => '旅程と記録を削除済';
 	@override String get missing => '旅程なし';
 }
@@ -2295,6 +2314,12 @@ extension on TranslationsJa {
 			'service.none' => 'この日は運行していない運転系統',
 			'service.save' => '記録する',
 			'service.failed' => '記録できない区間・日付の確認が必要',
+			'confirmDelete.ride' => '記録を削除',
+			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を削除', ), 
+			'confirmDelete.journey' => '乗り継ぎ記録を削除',
+			'confirmDelete.trip' => '旅程と記録を削除',
+			'confirmDelete.visit' => '駅訪問を削除',
+			'confirmDelete.tripRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件も削除', ), 
 			'deleted.fileOldest' => '以前に取り込んだ記録',
 			'deleted.title' => '削除した記録',
 			'deleted.empty' => '削除した記録なし',
@@ -2501,7 +2526,6 @@ extension on TranslationsJa {
 			'trip.emptyHint' => '乗車記録を長押しして旅程に統合',
 			'trip.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '${n}件', ), 
 			'trip.delete' => '旅程と記録を削除',
-			'trip.deleteHint' => '旅程の記録も削除・5秒以内は元に戻す操作が可能',
 			'trip.deleted' => '旅程と記録を削除済',
 			'trip.missing' => '旅程なし',
 			'mapSheet.beyond' => 'この駅の先の廃止区間',

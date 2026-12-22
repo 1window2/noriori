@@ -10,6 +10,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
@@ -758,10 +759,20 @@ final class _PickerLayout extends SingleChildLayoutDelegate {
 class VisitListView extends ConsumerWidget {
   const VisitListView({super.key});
 
+  static String _visitDate(BuildContext context, VisitSummary visit) =>
+      visit.date == null ? context.t.record.dateUnknown : dateText(context.t, visit.dateInput!);
+
   Future<void> _delete(BuildContext context, WidgetRef ref, VisitSummary visit) async {
     final t = context.t.lineDetail;
     final messenger = ScaffoldMessenger.of(context);
     final commands = ref.read(recordCommandsProvider);
+    if (!await confirmDelete(context, title: context.t.confirmDelete.visit, lines: [
+      '${visit.label} · ${_visitDate(context, visit)}',
+      context.t.deleted.keep(days: restoreDays),
+    ])) {
+      return;
+    }
+    if (!context.mounted) return;
     final change = await commands.deleteVisit(visit.visitId);
     if (change == null) return;
     showUndoSnack(
@@ -818,11 +829,7 @@ class VisitListView extends ConsumerWidget {
                   ),
               },
               onTap: () => _editDate(context, ref, visit),
-              subtitle: Text(
-                visit.date == null
-                    ? context.t.record.dateUnknown
-                    : dateText(context.t, visit.dateInput!),
-              ),
+              subtitle: Text(_visitDate(context, visit)),
               trailing: IconButton(
                 tooltip: context.t.record.visitDelete(name: visit.label),
                 constraints: const BoxConstraints(minWidth: 48, minHeight: 48),

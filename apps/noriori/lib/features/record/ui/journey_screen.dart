@@ -8,6 +8,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/guarded_write.dart';
 import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/undo_snack.dart';
@@ -296,13 +297,21 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     }
   }
 
-  /// 이어 탄 기록 삭제. 묻지 않고 되돌리기 알림이다 (§5.4).
+  /// 이어 탄 기록 삭제. 한 번 묻고 지운다 (§5.4).
   Future<void> _deleteEdit() async {
     final messenger = ScaffoldMessenger.of(context);
     final navigator = Navigator.of(context);
     final t = context.t.record;
     final commands = ref.read(recordCommandsProvider);
-    final members = widget.edit!.members;
+    final edit = widget.edit!;
+    final members = edit.members;
+    if (!await confirmDelete(context, title: context.t.confirmDelete.journey, lines: [
+      '${edit.namesOf(members.first).from} → ${edit.namesOf(members.last).to} · ${context.t.trip.rides(n: members.length)}',
+      context.t.deleted.keep(days: restoreDays),
+    ])) {
+      return;
+    }
+    if (!mounted) return;
     final change = await commands.deleteAll([for (final ride in members) ride.rideId]);
     if (!mounted) return;
     setState(() => _touched = false);
@@ -892,7 +901,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    // 지우기는 되돌릴 수 있어도 위험한 동작이라 경고 색이다. 묻지 않고 되돌리기 알림
+                    // 지우기는 되돌릴 수 있어도 위험한 동작이라 경고 색이다
                     child: TextButton(
                       key: const ValueKey('journey-edit-delete'),
                       style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),

@@ -7,6 +7,7 @@ import 'package:noriori_core/noriori_core.dart';
 import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
 import '../../../app/theme/app_theme.dart';
+import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/tap_semantics.dart';
 import '../../../app/widgets/undo_snack.dart';
@@ -556,6 +557,21 @@ class _FormState extends ConsumerState<_Form> {
   }
 
   Future<void> _delete() async {
+    final all = context.t;
+    final ride = widget.ride;
+    final ends = ride.legs.isEmpty
+        ? null
+        : ref.read(draftEndNamesProvider(draftEndsKey(ride.dateInput, ride.legs.first, ride.legs.last))).value;
+    if (!await confirmDelete(context, title: all.confirmDelete.ride, lines: [
+      [
+        if (ride.legs.isNotEmpty) '${ends?.from ?? ride.legs.first.fromLabel} → ${ends?.to ?? ride.legs.last.toLabel}',
+        ride.dateInput == null ? all.record.dateUnknown : dateText(all, ride.dateInput!),
+      ].join(' · '),
+      all.deleted.keep(days: restoreDays),
+    ])) {
+      return;
+    }
+    if (!mounted) return;
     setState(() => _saving = true);
     final router = GoRouter.of(context);
     final messenger = ScaffoldMessenger.of(context);

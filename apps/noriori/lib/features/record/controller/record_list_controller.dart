@@ -154,17 +154,18 @@ final class RecordCommands {
   /// 한 번에 기록 이웃 짝을 찾을 때 역 묶음을 읽는다. 없으면 짝을 맞추지 않는다.
   final Network? network;
 
-  /// 되돌릴 수 있도록 저장된 변경을 돌려준다.
+  /// 되돌릴 수 있도록 저장된 변경을 돌려준다. 묻는 사이 이미 지워졌으면 null이다(다시 지우면 삭제함의 기간이 새로 시작한다).
   Future<Change?> delete(RideId id) async {
     final ride = await _records.ride(id);
-    if (ride == null) return null;
+    if (ride == null || ride.isDeleted) return null;
     return _records.apply(Change(before: [ride], after: [ride.withDeletedAt(_now())]));
   }
 
   /// 여러 기록을 한 변경으로 지운다. 되돌리기 한 번으로 모두 돌아온다 (DESIGN §8.2).
   Future<Change?> deleteAll(Iterable<RideId> ids) async {
     final rides = [
-      for (final id in ids) ?await _records.ride(id),
+      for (final id in ids)
+        if (await _records.ride(id) case final ride? when !ride.isDeleted) ride,
     ];
     if (rides.isEmpty) return null;
     final at = _now();
@@ -250,7 +251,7 @@ final class RecordCommands {
   /// 역 방문을 지운다.
   Future<Change?> deleteVisit(VisitId id) async {
     final visit = await _records.visit(id);
-    if (visit == null) return null;
+    if (visit == null || visit.isDeleted) return null;
     return _records.apply(Change(before: [visit], after: [visit.withDeletedAt(_now())]));
   }
 

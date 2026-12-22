@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/date_text.dart';
+import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
@@ -139,17 +140,31 @@ class TripDetailScreen extends ConsumerWidget {
     final router = GoRouter.of(context);
     final t = context.t;
     final commands = ref.read(tripCommandsProvider);
-    final change = withRides
-        ? await commands.deleteWithRides(trip.tripId)
-        : await commands.dissolve(trip.tripId);
+    final Change? change;
+    if (withRides) {
+      // 보여 준 건수의 기록만 지운다. 창이 떠 있는 동안 들어온 기록은 여정에서 풀려 남는다
+      final rides = await commands.ridesOf(trip.tripId);
+      if (!context.mounted) return;
+      if (!await confirmDelete(context, title: t.confirmDelete.trip, lines: [
+        '${trip.title} · ${t.confirmDelete.tripRides(n: rides.length)}',
+        t.deleted.keep(days: restoreDays),
+      ])) {
+        return;
+      }
+      if (!context.mounted) return;
+      change = await commands.deleteWithRides(trip.tripId, only: rides.toSet());
+    } else {
+      change = await commands.dissolve(trip.tripId);
+    }
     if (context.mounted) router.pop();
-    if (change == null) return;
-    showUndoSnack(
-      messenger,
-      message: withRides ? t.trip.deleted : t.trip.dissolved,
-      undoLabel: t.record.undo,
-      onUndo: () => commands.undo(change),
-    );
+    if (change case final done?) {
+      showUndoSnack(
+        messenger,
+        message: withRides ? t.trip.deleted : t.trip.dissolved,
+        undoLabel: t.record.undo,
+        onUndo: () => commands.undo(done),
+      );
+    }
   }
 
   @override
@@ -203,7 +218,6 @@ class TripDetailScreen extends ConsumerWidget {
           ),
           ListTile(
             title: Text(t.delete),
-            subtitle: Text(t.deleteHint),
             onTap: () => _end(context, ref, trip, withRides: true),
           ),
         ],

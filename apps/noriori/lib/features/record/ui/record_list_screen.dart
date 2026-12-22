@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/date_text.dart';
 import '../../../app/session_providers.dart';
+import '../../../app/widgets/confirm_delete.dart';
 import '../../../app/widgets/lead_trail_row.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/undo_snack.dart';
@@ -19,11 +21,11 @@ import 'trip_screens.dart';
 import '../../../app/widgets/notice_snack.dart';
 import 'record_layout.dart';
 
-/// 탑승 기록 목록 (DESIGN §8.2). 줄 끝의 휴지통으로 지우고 5초 안에 되돌린다(지운 기록은 30일 동안 삭제함에 남는다).
+/// 탑승 기록 목록 (DESIGN §8.2). 줄 끝의 휴지통은 한 번 묻고 지우며 5초 안에 되돌린다(지운 기록은 30일 동안 삭제함에 남는다).
 /// 길게 눌러 여러 개를 고르면 한꺼번에 지우거나 여정으로 묶는다. 밀어서 지우기는 없다.
 ///
 /// 이어 탄 기록(한 번에 기록)은 묶음 줄 하나로 접혀 서고, 누르면 하위 줄이 펼쳐진다. 묶음 줄의 연필이 전체 수정, 휴지통이 묶음째
-/// 삭제다(묻지 않고 되돌리기 알림) (docs/research/v1.1.0-journey-list-design.md §2).
+/// 삭제다 (docs/research/v1.1.0-journey-list-design.md §2).
 ///
 /// [scope]가 목록의 자리다. 기록 탭 첫 화면, 한 노선의 기록, 한 역을 지난 기록(`/rides`)이 같은 화면을 쓴다.
 class RecordListScreen extends ConsumerStatefulWidget {
@@ -46,24 +48,45 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
 
   Future<void> _delete(RideSummary ride) async {
     final messenger = ScaffoldMessenger.of(context);
+    final t = context.t;
+    final date = ride.shownDate;
+    if (!await confirmDelete(context, title: t.confirmDelete.ride, lines: [
+      '${ride.fromLabel} → ${ride.toLabel} · ${date == null ? t.record.dateUnknown : dateText(t, date)}',
+      t.deleted.keep(days: restoreDays),
+    ])) {
+      return;
+    }
+    if (!mounted) return;
     final change = await ref.read(recordCommandsProvider).delete(ride.rideId);
     if (change != null && mounted) _offerUndo(messenger, change);
   }
 
   Future<void> _deletePicked(List<RideListUnit> units) async {
     final messenger = ScaffoldMessenger.of(context);
-    final gap = _breaksJourney(units, _picked);
-    final change = await ref.read(recordCommandsProvider).deleteAll(_picked);
+    final t = context.t;
+    final gone = {..._picked};
+    if (!await confirmDelete(context, title: t.confirmDelete.rides(n: gone.length), lines: [t.deleted.keep(days: restoreDays)])) return;
+    if (!mounted) return;
+    final gap = _breaksJourney(units, gone);
+    final change = await ref.read(recordCommandsProvider).deleteAll(gone);
     if (!mounted) return;
     setState(_picked.clear);
     if (change != null) _offerUndo(messenger, change, message: gap ? context.t.record.journeyGapDeleted : null);
   }
 
-  /// 묶음째 지운다. 묻지 않고 되돌리기 알림이다 (§5.4).
+  /// 묶음째 지운다. 누른 때의 하위만 지운다 (§5.4).
   Future<void> _deleteJourney(JourneyUnit unit) async {
     final messenger = ScaffoldMessenger.of(context);
     final members = unit.journey.members;
-    final message = context.t.record.journeyDeleted(n: members.length);
+    final t = context.t;
+    final message = t.record.journeyDeleted(n: members.length);
+    if (!await confirmDelete(context, title: t.confirmDelete.journey, lines: [
+      '${members.first.fromLabel} → ${members.last.toLabel} · ${t.trip.rides(n: members.length)}',
+      t.deleted.keep(days: restoreDays),
+    ])) {
+      return;
+    }
+    if (!mounted) return;
     final change = await ref.read(recordCommandsProvider).deleteAll([for (final ride in members) ride.rideId]);
     if (change != null && mounted) _offerUndo(messenger, change, message: message);
   }

@@ -330,6 +330,9 @@ void main() {
       expect(find.byIcon(Icons.delete_outline), findsNWidgets(2));
 
       await tester.tap(find.byTooltip('삭제: 가→나'));
+      await tester.pumpAndSettle();
+      expect(await deleted(), isFalse, reason: '먼저 묻는다');
+      await tester.tap(find.byKey(const ValueKey('confirm-delete')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump();
       expect(await deleted(), isTrue);
@@ -369,6 +372,8 @@ void main() {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump();
       await tester.tap(find.byTooltip('삭제: 신주쿠'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('confirm-delete')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 750));
@@ -805,7 +810,7 @@ void main() {
       expect(find.textContaining(t.journeyMatched(k: 2, n: 3)), findsOneWidget);
     });
 
-    testWidgets('연필은 전체 수정 주소로, 휴지통은 묶음째 지우고 묻지 않고 되돌리기 알림', (tester) async {
+    testWidgets('연필은 전체 수정 주소로, 휴지통은 한 번 묻고 묶음째 지운 뒤 되돌리기 알림', (tester) async {
       LocaleSettings.setLocaleSync(AppLocale.ko);
       final t = AppLocale.ko.buildSync().record;
       final dir = Directory.systemTemp.createTempSync('journey-trash');
@@ -860,9 +865,11 @@ void main() {
       router.pop();
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip(t.journeyDelete(from: '가', to: '다')));
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('confirm-delete')));
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
       await tester.pump();
-      expect(find.byType(AlertDialog), findsNothing, reason: '묻지 않는다');
       final all = (await tester.runAsync(store.allRides))!;
       expect(all.every((r) => r.isDeleted), isTrue);
       await tester.pump(const Duration(milliseconds: 750));

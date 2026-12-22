@@ -768,6 +768,18 @@
     "save": "記録する",
     "failed": "記録できない区間・日付の確認が必要"
   },
+  "confirmDelete": {
+    "ride": "記録を削除",
+    "rides": {
+      "other": "記録$n件を削除"
+    },
+    "journey": "乗り継ぎ記録を削除",
+    "trip": "旅程と記録を削除",
+    "visit": "駅訪問を削除",
+    "tripRides": {
+      "other": "記録$n件も削除"
+    }
+  },
   "deleted": {
     "fileOldest": "以前に取り込んだ記録",
     "title": "削除した記録",
@@ -1029,7 +1041,6 @@
       "other": "$n件"
     },
     "delete": "旅程と記録を削除",
-    "deleteHint": "旅程の記録も削除・5秒以内は元に戻す操作が可能",
     "deleted": "旅程と記録を削除済",
     "missing": "旅程なし"
   },

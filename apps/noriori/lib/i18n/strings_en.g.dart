@@ -56,6 +56,7 @@ class TranslationsEn with BaseTranslations<AppLocale, Translations> implements T
 	@override late final _Translations$split$en split = _Translations$split$en._(_root);
 	@override late final _Translations$lineDetail$en lineDetail = _Translations$lineDetail$en._(_root);
 	@override late final _Translations$service$en service = _Translations$service$en._(_root);
+	@override late final _Translations$confirmDelete$en confirmDelete = _Translations$confirmDelete$en._(_root);
 	@override late final _Translations$deleted$en deleted = _Translations$deleted$en._(_root);
 	@override late final _Translations$complete$en complete = _Translations$complete$en._(_root);
 	@override late final _Translations$collection$en collection = _Translations$collection$en._(_root);
@@ -908,6 +909,27 @@ class _Translations$service$en implements Translations$service$ko {
 	@override String get failed => 'Can\'t be logged. Check the date';
 }
 
+// Path: confirmDelete
+class _Translations$confirmDelete$en implements Translations$confirmDelete$ko {
+	_Translations$confirmDelete$en._(this._root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get ride => 'Delete ride?';
+	@override String rides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Delete ${n} ride?',
+		other: 'Delete ${n} rides?',
+	);
+	@override String get journey => 'Delete connected rides?';
+	@override String get trip => 'Delete trip and rides?';
+	@override String get visit => 'Delete visit?';
+	@override String tripRides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n,
+		one: 'Also deletes ${n} ride',
+		other: 'Also deletes ${n} rides',
+	);
+}
+
 // Path: deleted
 class _Translations$deleted$en implements Translations$deleted$ko {
 	_Translations$deleted$en._(this._root);
@@ -1248,7 +1270,6 @@ class _Translations$trip$en implements Translations$trip$ko {
 		other: '${n} rides',
 	);
 	@override String get delete => 'Delete trip and rides';
-	@override String get deleteHint => 'Also deletes its rides. Undo within 5 seconds';
 	@override String get deleted => 'Trip and rides deleted';
 	@override String get missing => 'Trip not found';
 }
@@ -2338,6 +2359,12 @@ extension on TranslationsEn {
 			'service.none' => 'Not running on this date',
 			'service.save' => 'Save ride',
 			'service.failed' => 'Can\'t be logged. Check the date',
+			'confirmDelete.ride' => 'Delete ride?',
+			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Delete ${n} ride?', other: 'Delete ${n} rides?', ), 
+			'confirmDelete.journey' => 'Delete connected rides?',
+			'confirmDelete.trip' => 'Delete trip and rides?',
+			'confirmDelete.visit' => 'Delete visit?',
+			'confirmDelete.tripRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Also deletes ${n} ride', other: 'Also deletes ${n} rides', ), 
 			'deleted.fileOldest' => 'Earlier imports',
 			'deleted.title' => 'Deleted rides',
 			'deleted.empty' => 'No deleted rides',
@@ -2544,7 +2571,6 @@ extension on TranslationsEn {
 			'trip.emptyHint' => 'Long-press rides to group them into a trip',
 			'trip.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride', other: '${n} rides', ), 
 			'trip.delete' => 'Delete trip and rides',
-			'trip.deleteHint' => 'Also deletes its rides. Undo within 5 seconds',
 			'trip.deleted' => 'Trip and rides deleted',
 			'trip.missing' => 'Trip not found',
 			'mapSheet.beyond' => 'Closed section beyond this station',

@@ -793,6 +793,20 @@
     "save": "Save ride",
     "failed": "Can't be logged. Check the date"
   },
+  "confirmDelete": {
+    "ride": "Delete ride?",
+    "rides": {
+      "one": "Delete $n ride?",
+      "other": "Delete $n rides?"
+    },
+    "journey": "Delete connected rides?",
+    "trip": "Delete trip and rides?",
+    "visit": "Delete visit?",
+    "tripRides": {
+      "one": "Also deletes $n ride",
+      "other": "Also deletes $n rides"
+    }
+  },
   "deleted": {
     "fileOldest": "Earlier imports",
     "title": "Deleted rides",
@@ -1071,7 +1085,6 @@
       "other": "$n rides"
     },
     "delete": "Delete trip and rides",
-    "deleteHint": "Also deletes its rides. Undo within 5 seconds",
     "deleted": "Trip and rides deleted",
     "missing": "Trip not found"
   },

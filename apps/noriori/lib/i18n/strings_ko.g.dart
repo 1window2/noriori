@@ -59,6 +59,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$split$ko split = Translations$split$ko._(_root);
 	late final Translations$lineDetail$ko lineDetail = Translations$lineDetail$ko._(_root);
 	late final Translations$service$ko service = Translations$service$ko._(_root);
+	late final Translations$confirmDelete$ko confirmDelete = Translations$confirmDelete$ko._(_root);
 	late final Translations$deleted$ko deleted = Translations$deleted$ko._(_root);
 	late final Translations$complete$ko complete = Translations$complete$ko._(_root);
 	late final Translations$collection$ko collection = Translations$collection$ko._(_root);
@@ -1949,6 +1950,37 @@ class Translations$service$ko {
 	String get failed => '기록할 수 없는 구간 · 날짜 확인 필요';
 }
 
+// Path: confirmDelete
+class Translations$confirmDelete$ko {
+	Translations$confirmDelete$ko._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// ko: '기록 삭제'
+	String get ride => '기록 삭제';
+
+	/// ko: '(other) {기록 $n건 삭제}'
+	String rides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '기록 ${n}건 삭제',
+	);
+
+	/// ko: '이어 탄 기록 삭제'
+	String get journey => '이어 탄 기록 삭제';
+
+	/// ko: '여정과 기록 삭제'
+	String get trip => '여정과 기록 삭제';
+
+	/// ko: '역 방문 삭제'
+	String get visit => '역 방문 삭제';
+
+	/// ko: '(other) {기록 $n건도 삭제}'
+	String tripRides({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n,
+		other: '기록 ${n}건도 삭제',
+	);
+}
+
 // Path: deleted
 class Translations$deleted$ko {
 	Translations$deleted$ko._(this._root);
@@ -2655,9 +2687,6 @@ class Translations$trip$ko {
 
 	/// ko: '여정과 기록 삭제'
 	String get delete => '여정과 기록 삭제';
-
-	/// ko: '여정의 기록도 삭제 · 5초 안에 되돌리기 가능'
-	String get deleteHint => '여정의 기록도 삭제 · 5초 안에 되돌리기 가능';
 
 	/// ko: '여정과 기록 삭제됨'
 	String get deleted => '여정과 기록 삭제됨';
@@ -4092,6 +4121,12 @@ extension on Translations {
 			'service.none' => '해당일 운행하지 않은 운행 계통',
 			'service.save' => '기록하기',
 			'service.failed' => '기록할 수 없는 구간 · 날짜 확인 필요',
+			'confirmDelete.ride' => '기록 삭제',
+			'confirmDelete.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건 삭제', ), 
+			'confirmDelete.journey' => '이어 탄 기록 삭제',
+			'confirmDelete.trip' => '여정과 기록 삭제',
+			'confirmDelete.visit' => '역 방문 삭제',
+			'confirmDelete.tripRides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건도 삭제', ), 
 			'deleted.fileOldest' => '예전에 가져온 기록',
 			'deleted.title' => '삭제한 기록',
 			'deleted.empty' => '삭제한 기록 없음',
@@ -4298,7 +4333,6 @@ extension on Translations {
 			'trip.emptyHint' => '탑승 기록을 길게 눌러 여정으로 묶기',
 			'trip.rides' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ko'))(n, other: '기록 ${n}건', ), 
 			'trip.delete' => '여정과 기록 삭제',
-			'trip.deleteHint' => '여정의 기록도 삭제 · 5초 안에 되돌리기 가능',
 			'trip.deleted' => '여정과 기록 삭제됨',
 			'trip.missing' => '여정 없음',
 			'mapSheet.beyond' => '이 역 너머 폐지 구간',
