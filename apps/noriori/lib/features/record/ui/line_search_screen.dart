@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,6 +13,7 @@ import '../../../app/widgets/text_rules.dart';
 import '../../../app/widgets/two_step_clear.dart';
 import '../../../app/widgets/undo_snack.dart';
 import '../../../i18n/strings.g.dart';
+import '../controller/journey_display.dart' show serviceNamesProvider;
 import '../controller/line_search_controller.dart';
 import '../controller/recent_search_controller.dart';
 import '../controller/record_session_controller.dart';
@@ -271,7 +273,7 @@ class _ResultTile extends ConsumerWidget {
   }
 }
 
-/// 역 줄의 운행 계통 기호: 3개까지, 넘으면 같은 크기의 중립 「+n」. 좁은 폭·큰 글자에서는 줄 폭의 30% 안에 드는 만큼만 보이고
+/// 역 줄의 기호(노선 자신의 것 먼저, 다음은 운행 계통): 3개까지, 넘으면 같은 크기의 중립 「+n」. 좁은 폭·큰 글자에서는 줄 폭의 30% 안에 드는 만큼만 보이고
 /// 나머지를 「+n」에 센다. 흐린 줄은 기호도 흐리게 둔다. 읽는 동안·계통이 없으면 아무것도 그리지 않는다.
 class _StationBadges extends ConsumerWidget {
   const _StationBadges({required this.node, required this.lineId, required this.dim});
@@ -287,14 +289,17 @@ class _StationBadges extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final badges = ref.watch(stationBadgesProvider((node: node, lineId: lineId, dim: dim))).value ?? const <StationBadge>[];
     if (badges.isEmpty) return const SizedBox.shrink();
+    final names = ref.watch(serviceNamesProvider).value ?? const <String, String>{};
     const gap = 4.0;
     final room = MediaQuery.sizeOf(context).width * 0.3;
     final more = MoreMark.widthOf(context, count: badges.length);
+    // [i]번째 기호와 다음 기호(또는 「+n」) 사이
+    double between(int i) => [badges[i], ?badges.elementAtOrNull(i + 1)].map((b) => LineMark.gapBeside(context, b.emblem, gap)).reduce(math.max);
     final shown = <StationBadge>[];
     var used = 0.0;
     for (final (i, badge) in badges.indexed) {
       if (shown.length == most) break;
-      final w = LineMark.widthOf(context, code: badge.code, shape: badge.shape) + gap;
+      final w = LineMark.widthOf(context, code: badge.code, shape: badge.shape, emblem: badge.emblem) + between(i);
       // 뒤에 더 있으면 「+n」 자리를 남긴다
       final tail = i + 1 < badges.length ? more + gap : 0;
       if (shown.isNotEmpty && used + w + tail > room) break;
@@ -304,18 +309,18 @@ class _StationBadges extends ConsumerWidget {
     final rest = badges.length - shown.length;
     return Opacity(
       opacity: dim ? 0.45 : 1,
-      child: ExcludeSemantics(
-        child: Padding(
-          padding: const EdgeInsets.only(right: 4),
-          child: Row(
-            key: ValueKey('station-badges-$node-$lineId'),
-            mainAxisSize: MainAxisSize.min,
-            spacing: gap,
-            children: [
-              for (final badge in shown) LineMark(code: badge.code, shape: badge.shape, color: badge.color),
-              if (rest > 0) MoreMark(count: rest),
+      child: Padding(
+        padding: const EdgeInsets.only(right: 4),
+        child: Row(
+          key: ValueKey('station-badges-$node-$lineId'),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (final (i, badge) in shown.indexed) ...[
+              LineMark(code: badge.code, shape: badge.shape, emblem: badge.emblem, color: badge.color, name: names[badge.id]),
+              if (i + 1 < shown.length || rest > 0) SizedBox(width: between(i)),
             ],
-          ),
+            if (rest > 0) MoreMark(count: rest),
+          ],
         ),
       ),
     );

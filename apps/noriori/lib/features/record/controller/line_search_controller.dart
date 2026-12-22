@@ -291,16 +291,16 @@ String _withSpan(String name, String? from, String? to) {
 }
 
 /// 역 줄의 기호 하나(배지 또는 색 칩). [id]는 운행 계통이나, 법적 노선 자체의 기호면 그 노선이다.
-typedef StationBadge = ({String id, String? code, String? shape, int? color});
+typedef StationBadge = ({String id, String? code, String? shape, LineEmblem? emblem, int? color});
 
 /// 검색 역 줄(역 · 법적 노선)에 다는 운행 계통 기호 (1.1.0 검색 배지 설계). 지금 노선 줄은 오늘 그 역에 서는 계통,
 /// 흐린 줄(지금 서지 않는 노선)은 그 노선이 그 역에서 마지막으로 영업한 날의 계통이다. 기호·색 행이 없는 계통은 뺀다
 /// (회색 칩은 뜻이 없음). 차례는 [stationServices]: 노선과 이름이 같은 계통, 그 노선에서 서는 역이 많은 계통 순이다.
 /// 그 뒤에 노선의 안내 구간 기호([RouteMarks.badgesAt], 予讃線 向井原–伊予大洲 S)를 단다. 계통이 이미 낸 것과 같은 기호·색은 되풀이하지 않는다.
 ///
-/// 법적 노선 이름 그대로 안내하는 노선(京葉線, 新幹線 등)은 운행 계통 행이 없다. 그래서 노선과 이름이 같은 계통이 줄에 없고
-/// 노선 기호가 있거나, 新幹線이거나, 줄에 보일 계통이 하나도 없으면 노선 자체의 기호를 맨 앞에 단다. 같은 기호·색의 계통이 이미
-/// 있으면(青梅線의 직통 열차 JC 등) 겹쳐 달지 않는다.
+/// 맨 앞은 늘 그 줄의 노선 자신의 기호다(阪急宝塚本線 줄은 주황 HK, 그다음이 같은 역에 서는 京都線의 초록 HK). 노선 기호가 없으면
+/// 新幹線이거나 줄에 보일 계통이 하나도 없을 때만 노선 색 칩을 단다. 같은 기호는 한 번만 단다. 같은 기호인지는 기호 그림의 ID로 보고
+/// (글자가 같아도 색이 다르면 다른 기호), 그림이 없으면 글자·꼴·색이 모두 같을 때다. 노선과 같은 기호의 계통이 있으면 그 계통을 앞으로 옮긴다.
 final stationBadgesProvider =
     FutureProvider.autoDispose.family<List<StationBadge>, ({String node, String lineId, bool dim})>((ref, key) async {
   final network = ref.watch(networkProvider);
@@ -309,24 +309,26 @@ final stationBadgesProvider =
   if (day == null) return const [];
   final services = stationServices(network, key.node, key.lineId, day: DateSpan.parse(day), marks: marks, sameNamed: sameNamed);
   StationBadge badge(String id, RouteMark row) =>
-      (id: id, code: row.code, shape: row.code == null ? null : row.shape, color: row.color);
+      (id: id, code: row.code, shape: row.code == null ? null : row.shape, emblem: row.code == null ? null : row.emblem, color: row.color);
   final badges = [
     for (final id in services)
       if (marks.service(id, day: day) case final row?) badge(id, row),
   ];
+  Object mark(StationBadge b) => b.emblem?.id ?? (b.code == null ? b.id : (b.code, b.shape, b.color));
   // 안내 구간 기호도 그 역의 기호다. 노선 자체의 기호가 필요한지 보기 전에 넣는다
   for (final row in marks.badgesAt(key.lineId, network.stationNodes(key.node), day: day)) {
-    if (badges.any((badge) => badge.code == row.code && badge.color == row.color)) continue;
     badges.add(badge('${row.owner}:${row.fromNode}', row));
   }
-  if (!badges.any((b) => sameNamed.exact[b.id] == key.lineId)) {
-    final own = marks.line(key.lineId, day: day);
-    if (own != null &&
-        (own.code != null || own.color != null) &&
-        (own.code != null || network.data.shinkansenLines.contains(key.lineId) || badges.isEmpty) &&
-        !(own.code != null && badges.any((b) => b.code == own.code && b.color == own.color))) {
-      badges.insert(0, badge(key.lineId, own));
-    }
+  final own = marks.line(key.lineId, day: day);
+  final named = badges.any((b) => sameNamed.exact[b.id] == key.lineId);
+  if (own != null && (own.code != null || (!named && own.color != null && (network.data.shinkansenLines.contains(key.lineId) || badges.isEmpty)))) {
+    final first = badge(key.lineId, own);
+    final twin = badges.indexWhere((b) => mark(b) == mark(first));
+    badges.insert(0, twin < 0 ? first : badges.removeAt(twin));
   }
-  return badges;
+  final seen = <Object>{};
+  return [
+    for (final b in badges)
+      if (seen.add(mark(b))) b,
+  ];
 });

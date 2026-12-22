@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
@@ -6,11 +8,15 @@ import 'app/session_providers.dart';
 import 'app/start_gate.dart';
 import 'app/theme/app_theme.dart';
 import 'app/widgets/load_error.dart';
+import 'features/record/ui/emblem_art.dart';
 import 'i18n/strings.g.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerFontLicense();
+  registerEmblemLicense();
+  // 노선 기호 벡터 묶음은 첫 화면을 기다리게 하지 않고 뒤에서 읽어 둔다
+  unawaited(EmblemArts.instance.load());
   // 저장한 언어(거울 파일)가 있으면 첫 화면(「준비하는 중」)부터 그 언어다. 없으면(처음 켬) 기기 언어다
   LocaleSettings.setLocaleSync(
     await readLanguageMirror() ?? deviceLanguage(WidgetsBinding.instance.platformDispatcher.locale.languageCode),

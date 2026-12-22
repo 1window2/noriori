@@ -341,14 +341,17 @@ void main() {
     expect(ink('b').a, 1);
   });
 
-  testWidgets('진한 이름표와 겹치는 흐린 이름표는 감추고, 고르지 않으면 모두 보인다', (tester) async {
+  testWidgets('흐린 이름표는 진한 이름표와 겹치지 않는 자리로 옮기고, 고르지 않으면 모두 보인다', (tester) async {
+    // 폭은 실제 글꼴로 재야 뜻이 있다(시험 글꼴은 글자마다 정사각형)
+    await _realFont(tester);
     final display = (await tester.runAsync(_display))!;
     final current = await _pump(tester, display, Brightness.light);
     int hidden() => tester.widgetList<AnimatedOpacity>(find.byType(AnimatedOpacity)).where((w) => w.opacity == 0).length;
     expect(hidden(), 0);
     current.value = 0;
     await tester.pumpAndSettle();
-    expect(hidden(), greaterThan(0));
+    // 자리가 있으면 감추지 않고 옮긴다
+    expect(hidden(), 0);
     // 남은 흐린 글자는 진한 글자와 겹치지 않는다
     List<Rect> texts(bool lit) => [
           for (final b in display.tree.branches)
@@ -435,6 +438,25 @@ void main() {
                 expect(dots(branch.id).where(capsule.contains), isEmpty, reason: '$why ${display.nameOf(junction.node)} 뒤로 ${branch.id}');
               }
             }
+            // 흐린 갈래의 기호는 진한 이름·기호, 다른 흐린 이름표, 화면 끝과 닿지 않는다
+            final onPath = display.pathOf(current) ?? const <int>[];
+            final faded = [
+              for (final branch in tree.branches)
+                if (!onPath.contains(branch.id)) for (final label in geo.labels[branch.id]!) if (!label.hidden) (branch.id, label),
+            ];
+            final bold = [for (final id in onPath) for (final label in geo.labels[id]!) ...label.ink];
+            for (final (id, label) in faded) {
+              if (label.run == null) continue;
+              final mark = label.ink.first;
+              expect(mark.left >= 0 && mark.right <= geo.width, isTrue, reason: '$why 흐린 기호가 그림 밖');
+              // 제 갈래의 이름표끼리는 줄 간격대로 위아래로 붙는다
+              for (final (other, o) in faded) {
+                if (other == id && !identical(o, label)) expect(o.ink.any((r) => r.deflate(.1).overlaps(mark)), isFalse, reason: '$why ${label.run!.name}');
+              }
+              for (final other in [...bold, for (final (other, o) in faded) if (other != id) ...o.ink]) {
+                expect(other.inflate(figureMarkRoom / 2 * scale - 0.1).overlaps(mark), isFalse, reason: '$why ${label.run!.name} 기호 $mark ↔ $other');
+              }
+            }
             // 고른 경로의 이름표
             final lit = display.pathOf(current) ?? const <int>[];
             final labels = [for (final id in lit) for (final label in geo.labels[id]!) (id: id, label: label)];
@@ -449,7 +471,7 @@ void main() {
                 if (other != id) expect(dots(other).where(label.rect.contains), isEmpty, reason: '$why $name');
               }
               if (label.run case final run?) {
-                final mark = LineMark.widthOf(context, code: run.code, shape: run.shape, size: 16) + 5;
+                final mark = LineMark.widthOf(context, code: run.code, shape: run.shape, emblem: run.emblem) + LineMark.gapBeside(context, run.emblem, 5);
                 final lines = textLines(context, noWidow(name), figureNameStyle(context), label.rect.width - mark);
                 expect(lines, lessThanOrEqualTo(2), reason: '$why $name');
                 expect(label.rect.height, greaterThanOrEqualTo((20 * lines + 18) * scale - .5), reason: '$why $name: 줄이 잘리지 않는다');

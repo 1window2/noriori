@@ -466,6 +466,7 @@ class _FormState extends ConsumerState<_Form> {
             name: nameIn(serviceNames, o.serviceId),
             code: row?.code,
             shape: row?.code == null ? null : row?.shape,
+            emblem: row?.code == null ? null : row?.emblem,
             color: row?.color ?? (over.isEmpty ? null : over.first.color),
             span: [t.span(a: nameIn(names, o.first), b: nameIn(names, o.last)), if (o.unsettled) t.serviceMaybe].join(' · '),
             passes: o.passes,
@@ -926,7 +927,7 @@ class _ShownServiceRows extends ConsumerWidget {
               contentPadding: EdgeInsets.zero,
               enabled: onTap != null,
               onTap: onTap == null ? null : () => onTap!(i),
-              leading: LineMark(code: mark.code, shape: mark.shape, color: mark.color),
+              leading: LineMark(code: mark.code, shape: mark.shape, emblem: mark.emblem, color: mark.color),
               title: Text(picked == null ? '${t.pickService} · ${t.servicesCount(n: mark.options.length)}' : nameIn(names, picked),
                   style: picked == null ? text.bodyMedium?.copyWith(color: accent) : null),
               subtitle: Text(

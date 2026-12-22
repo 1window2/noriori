@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:noriori_core/noriori_core.dart';
 
@@ -80,7 +82,8 @@ class _ChainBuilder {
     final words = cjk ? [name] : name.split(' ');
     final style = _lineStyle(k);
     final mark = segment.mark;
-    final markW = LineMark.widthOf(context, code: mark.code, shape: mark.shape) + 4;
+    final beside = LineMark.gapBeside(context, mark.emblem, 4);
+    final markW = LineMark.widthOf(context, code: mark.code, shape: mark.shape, emblem: mark.emblem) + beside;
     return [
       for (final (i, word) in words.indexed)
         () {
@@ -92,7 +95,7 @@ class _ChainBuilder {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (i == 0) ...[LineMark(code: mark.code, shape: mark.shape, color: mark.color, neutral: k), const SizedBox(width: 4)],
+                if (i == 0) ...[LineMark(code: mark.code, shape: mark.shape, emblem: mark.emblem, color: mark.color, neutral: k), SizedBox(width: beside)],
                 Flexible(
                   child: Text.rich(TextSpan(children: [
                     TextSpan(text: body, style: style),
@@ -187,6 +190,12 @@ class _ChainBuilder {
       final keep = !compact || (second && choice.diff.contains(k)) || choice.notes.containsKey(k);
       final tail = last ? '' : (stay ? ' · ' : (compact && !keep ? '' : gap));
       if (keep) {
+        // 앞 구분자와 기호 사이. 줄의 첫 덩어리가 되면 필요 없는 자리라 앞 덩어리의 끝에 둔다
+        final before = LineMark.gapBeside(context, choice.segments[k].mark.emblem, 0) - _textWidth(' ', _sepStyle);
+        if (out.isNotEmpty && before > 0) {
+          final prev = out.removeLast();
+          out.add(ChainUnit(prev.width + before, Padding(padding: EdgeInsets.only(right: before), child: prev.child)));
+        }
         out.addAll(_line(k, tail));
       } else {
         out.add(_tick(k, tail));
@@ -245,7 +254,8 @@ class ChainView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
-        runSpacing: 2,
+        // 줄마다 기호가 서므로 위아래 기호 사이도 옆만큼 뗀다
+        runSpacing: [for (final segment in choice.segments) LineMark.gapBeside(context, segment.mark.emblem, 4)].fold(4, math.max),
         children: [for (final unit in _ChainBuilder(context, choice, form).build()) unit.child],
       );
 }

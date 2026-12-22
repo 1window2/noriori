@@ -1,12 +1,16 @@
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:noriori_core/noriori_core.dart';
 
 import '../../../app/theme/app_theme.dart';
 import '../../../app/theme/tokens.dart';
+import 'emblem_art.dart';
 
 // 경로 표시의 노선 기호 배지·색 칩 (docs/research/v1.1.0-route-display-design.md §5.4·§6.6, DESIGN §7.1 둘째 예외).
+// 기호는 운영사 파일 → 직접 그린 벡터 → 공통 글자 배지 차례이고, 어느 것인지는 팩의 값([LineEmblem])이 정한다 (v1.1.0-line-emblems.md).
 // 노선 식별 색은 경로 표시(후보 띠·타일·경로 그림·상세 구간 칩·배지·찾기 줄 배지)에만 쓴다.
 
 /// 경로 중립 두 톤(라이트·다크). 색이 없는 구간을 번갈아 칠한다. 둘 다 카드와 3:1을 넘는다 (설계 §6.6).
@@ -98,47 +102,121 @@ Color? _hex(String? value) {
   return v == null ? null : Color(0xFF000000 | v);
 }
 
+/// 배지(그림·글자)의 높이. 찾기 줄·후보 타일·경로 그림·상세·계통 고르기·기록 편집이 모두 이 값 하나를 쓴다.
+const lineMarkSize = 18.0;
+
+/// 글자 배율을 반영한 배지 높이. 배율의 한도는 앱 전체의 것(maxTextScale)이고, 글자만 따로 키우지 않고 그림을 통째로 키운다.
+double lineMarkHeight(BuildContext context, [double size = lineMarkSize]) => MediaQuery.textScalerOf(context).scale(size);
+
 /// 노선 기호 배지 또는 색 칩. [code]가 없으면 8×8 색 칩(색이 없으면 중립 [neutral]번째 톤)이다.
 /// 배지는 본문 글자 높이를 따라 커진다(글자 배율 반영). 칩은 크기가 고정이다.
+///
+/// [emblem]이 있으면 그 그림이다. 그림의 가장 작은 높이보다 작게 그려야 하면(좁은 자리 [maxWidth] 포함) 읽히지 않는 그림 대신 색 칩이다.
 class LineMark extends StatelessWidget {
-  const LineMark({super.key, this.code, this.shape, this.color, this.size = 18, this.neutral = 0});
+  const LineMark({super.key, this.code, this.shape, this.emblem, this.color, this.size = lineMarkSize, this.neutral = 0, this.name, this.maxWidth});
 
   final String? code;
   final String? shape;
+  final LineEmblem? emblem;
 
   /// `0xRRGGBB`.
   final int? color;
   final double size;
   final int neutral;
 
+  /// 화면 읽기에서 기호 글자 뒤에 붙일 노선 이름. 곁에 이름 글이 있어 한 덩이로 읽히는 자리에서는 적지 않는다(이름을 두 번 읽지 않게).
+  final String? name;
+
+  /// 자리의 최대 너비. 넓은 배지는 비율을 지켜 여기에 맞게 작아진다.
+  final double? maxWidth;
+
   /// 칩 한 변.
   static const chip = 8.0;
 
+  /// 그림을 쓰는가. 자리가 좁아 가장 작은 높이에 못 미치면 [_chips]다.
+  static bool _draws(LineEmblem? emblem) => emblem != null && emblem.show != EmblemShow.common;
+
+  /// 기호와 옆의 이름·기호 사이에 둘 간격. 보통은 [gap]이고, 둘레를 더 비우라고 정한 기호면 그만큼(기호 밖에 두르는 흰 원이 있으면 그 원부터)이다. 줄의 맨 앞은 바탕이 이미 비어 있어
+  /// 간격을 두지 않는다(기호의 왼쪽 끝이 아래 글자와 맞는다).
+  static double gapBeside(BuildContext context, LineEmblem? emblem, double gap, {double size = lineMarkSize}) =>
+      _draws(emblem) ? math.max(gap, (emblem!.clear + emblem.rim / 2) * lineMarkHeight(context, size)) : gap;
+
+  static double _aspectOf(String code, String? shape) => BadgeShape.parse(shape)?.aspect ?? (code.length >= 3 ? 1.3 : 1.0);
+
+  /// 기호 높이. 자리에 맞춘 그림이 가장 작은 높이에 못 미치면 null(색 칩)이다.
+  static double? _side(BuildContext context, String code, String? shape, LineEmblem? emblem, double size, double? maxWidth) {
+    var side = lineMarkHeight(context, size);
+    final ratio = _draws(emblem) ? emblem!.aspect : _aspectOf(code, shape);
+    if (maxWidth != null && side * ratio > maxWidth) side = maxWidth / ratio;
+    return _draws(emblem) && side < emblem!.minSize - 0.01 ? null : side;
+  }
+
   /// 그릴 너비(글자 배율 반영).
-  static double widthOf(BuildContext context, {String? code, String? shape, double size = 18}) {
+  static double widthOf(BuildContext context,
+      {String? code, String? shape, LineEmblem? emblem, double size = lineMarkSize, double? maxWidth}) {
     if (code == null || code.isEmpty) return chip;
-    final side = MediaQuery.textScalerOf(context).scale(size);
-    return side * (BadgeShape.parse(shape)?.aspect ?? (code.length >= 3 ? 1.3 : 1.0));
+    final side = _side(context, code, shape, emblem, size, maxWidth);
+    if (side == null) return chip;
+    return side * (_draws(emblem) ? emblem!.aspect : _aspectOf(code, shape));
   }
 
   @override
   Widget build(BuildContext context) {
+    final code = this.code;
+    if (code == null || code.isEmpty) return _chip(context);
+    final emblem = this.emblem;
+    final side = _side(context, code, shape, emblem, size, maxWidth);
+    return Semantics(
+      label: [code, ?name].join(' '),
+      child: ExcludeSemantics(
+        child: side == null
+            ? _chip(context)
+            : _draws(emblem)
+                ? _emblem(context, emblem!, side)
+                : _badge(context, code, side),
+      ),
+    );
+  }
+
+  Widget _chip(BuildContext context) {
+    final fill = colorOfHex(color) ?? routeNeutral(context, neutral);
+    final edge = edgeFor(fill, context.tokens);
+    return Container(
+      width: chip,
+      height: chip,
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(2),
+        border: edge == null ? null : Border.all(color: edge),
+      ),
+    );
+  }
+
+  /// 그림 배지. 기호의 윤곽 밖은 비어 있어 바탕이 그대로 보인다. 부모가 흐리게 하면 기호 전체가 한 장으로 흐려진다.
+  Widget _emblem(BuildContext context, LineEmblem emblem, double side) {
+    final size = Size(side * emblem.aspect, side);
+    Widget vector() => ListenableBuilder(
+          listenable: EmblemArts.instance.ready,
+          builder: (context, _) {
+            final art = EmblemArts.instance[emblem.vector];
+            if (art != null) return CustomPaint(size: size, painter: _EmblemPainter(art, emblem.rim));
+            if (!EmblemArts.instance.ready.value) {
+              EmblemArts.instance.load();
+              return SizedBox.fromSize(size: size);
+            }
+            // 팩이 가리키는 그림이 이 앱에 없다(앱보다 새 팩): 공통 글자 배지
+            return SizedBox.fromSize(size: size, child: FittedBox(child: _badge(context, code!, side)));
+          },
+        );
+    if (emblem case LineEmblem(show: EmblemShow.official, :final official?, :final circle?)) {
+      return _Photo(asset: 'assets/emblems/official/$official', circle: circle, rim: emblem.rim, side: side, otherwise: vector);
+    }
+    return vector();
+  }
+
+  Widget _badge(BuildContext context, String code, double side) {
     final tokens = context.tokens;
     final fill = colorOfHex(color) ?? routeNeutral(context, neutral);
-    final code = this.code;
-    if (code == null || code.isEmpty) {
-      final edge = edgeFor(fill, tokens);
-      return Container(
-        width: chip,
-        height: chip,
-        decoration: BoxDecoration(
-          color: fill,
-          borderRadius: BorderRadius.circular(2),
-          border: edge == null ? null : Border.all(color: edge),
-        ),
-      );
-    }
-    final side = MediaQuery.textScalerOf(context).scale(size);
     final shape = BadgeShape.parse(this.shape);
     final ground = _hex(shape?.fill) ?? fill;
     final width = side * (shape?.aspect ?? (code.length >= 3 ? 1.3 : 1.0));
@@ -203,16 +281,94 @@ class LineMark extends StatelessWidget {
   }
 }
 
+class _EmblemPainter extends CustomPainter {
+  const _EmblemPainter(this.art, this.rim);
+
+  final EmblemArt art;
+  final double rim;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // 자리는 기호까지이고 흰 원은 그 밖으로 나온다
+    if (rim > 0) canvas.drawCircle(size.center(Offset.zero), size.height / 2 * (1 + rim), Paint()..color = const Color(0xFFFFFFFF));
+    art.paint(canvas, size);
+  }
+
+  @override
+  bool shouldRepaint(_EmblemPainter old) => old.art != art || old.rim != rim;
+}
+
+/// 운영사 파일의 기호. 바깥 원 밖은 투명하다. 자리의 크기는 고리까지이고(다른 기호와 높이·왼쪽 끝이 같음) 둘레 흰 원은 그 밖으로 나온다. 파일을 읽을 수 없으면 [otherwise]다.
+class _Photo extends StatefulWidget {
+  const _Photo({required this.asset, required this.circle, required this.rim, required this.side, required this.otherwise});
+
+  final String asset;
+  final EmblemCircle circle;
+  final double rim;
+  final double side;
+  final Widget Function() otherwise;
+
+  @override
+  State<_Photo> createState() => _PhotoState();
+}
+
+class _PhotoState extends State<_Photo> {
+  ui.Image? _image;
+  var _failed = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _load();
+  }
+
+  @override
+  void didUpdateWidget(_Photo old) {
+    super.didUpdateWidget(old);
+    if (old.asset != widget.asset || old.side != widget.side || old.circle != widget.circle || old.rim != widget.rim) _load();
+  }
+
+  /// 둘레 흰 원까지 그리는 크기.
+  double get _drawn => widget.side * (1 + widget.rim);
+
+  void _load() {
+    final asset = widget.asset;
+    final pixels = (_drawn * MediaQuery.devicePixelRatioOf(context)).round();
+    _image = EmblemPhotos.instance.ready(asset, pixels, widget.circle, widget.rim);
+    _failed = false;
+    if (_image != null) return;
+    EmblemPhotos.instance.load(asset, pixels, widget.circle, widget.rim).then((image) {
+      if (!mounted || asset != widget.asset) return;
+      setState(() {
+        _image = image;
+        _failed = image == null;
+      });
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => _failed
+      ? widget.otherwise()
+      : SizedBox.square(
+          dimension: widget.side,
+          child: OverflowBox(
+            maxWidth: _drawn,
+            maxHeight: _drawn,
+            child: RawImage(image: _image, width: _drawn, height: _drawn, fit: BoxFit.fill, filterQuality: FilterQuality.low),
+          ),
+        );
+}
+
 /// 「+n」: 배지와 같은 높이·모서리의 중립 칩(낮은 대비 회색 테두리·바탕). 따로 누름이 없다.
 class MoreMark extends StatelessWidget {
-  const MoreMark({super.key, required this.count, this.size = 18});
+  const MoreMark({super.key, required this.count, this.size = lineMarkSize});
 
   final int count;
   final double size;
 
   /// 「+[count]」 칩의 폭(자리 셈용). 기호가 [count]개 이상일 수 있어 가장 큰 수의 폭으로 센다.
-  static double widthOf(BuildContext context, {required int count, double size = 18}) {
-    final side = MediaQuery.textScalerOf(context).scale(size);
+  static double widthOf(BuildContext context, {required int count, double size = lineMarkSize}) {
+    final side = lineMarkHeight(context, size);
     final painter = TextPainter(
       text: TextSpan(text: '+$count', style: TextStyle(fontFamily: appFontFamily, fontSize: side * 0.5, height: 1, fontWeight: FontWeight.w600)),
       textDirection: TextDirection.ltr,
@@ -226,7 +382,7 @@ class MoreMark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
-    final side = MediaQuery.textScalerOf(context).scale(size);
+    final side = lineMarkHeight(context, size);
     return Container(
       height: side,
       constraints: BoxConstraints(minWidth: side),

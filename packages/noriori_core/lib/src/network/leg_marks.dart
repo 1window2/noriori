@@ -4,6 +4,7 @@ import '../date/period.dart';
 import 'journey_boundary.dart';
 import 'journey_finder.dart';
 import 'leg_line.dart';
+import 'line_emblem.dart';
 import 'network.dart';
 import 'network_data.dart';
 import 'route_marks.dart';
@@ -22,7 +23,8 @@ import 'service_splitter.dart';
 // 3. 법적 노선(그날 표시 노선). 그날 계통 자료가 없으면 여기로 온다(표식 없음).
 // 색·기호는 보이는 이름과 같은 것의 것이다: 계통 이름이면 그 계통 행, 법적 노선 이름이면 그 노선 행(이름이 같은 계통은 그 노선으로
 // 봄)만 본다. 구간 전체를 덮는 기호가 하나일 때만 배지이고, 배지가 정해지면 칩·띠 색도 배지 색이다(사용자 결정 2026-12-22).
-// 노선을 덮는 다른 계통의 기호를 노선 이름에 붙이지 않는다(東海道本線에 JS, 東北本線에 JA·JK).
+// 노선을 덮는 다른 계통의 기호를 노선 이름에 붙이지 않는다(東海道本線에 JS, 東北本線에 JA·JK). 기호 그림(emblem)도 같다: 노선 이름에는 그 노선의
+// 그림만, 계통의 그림은 그 계통 이름과만 함께 보인다(v1.1.0-line-emblems.md §2).
 // 색·기호 자료는 팩 스키마 6의 두 표를 store가 읽어 넘긴 [RouteMarks]다. 계통이 구간을 덮는지는 칸 단위로 본다(계통 판의 부분을
 // 그날 펼친 칸이 구간의 칸을 모두 품음).
 //
@@ -99,9 +101,11 @@ final class LegMark {
     this.serviceId,
     this.code,
     this.shape,
+    this.emblem,
     this.color,
     this.legalCode,
     this.legalShape,
+    this.legalEmblem,
     this.legalColor,
     this.options = const [],
   });
@@ -123,12 +127,16 @@ final class LegMark {
   final String? code;
   final String? shape;
 
+  /// 기호 그림. 법적 노선 이름이 보이는 구간에는 그 노선 자신의 그림만, 계통의 그림은 그 계통 이름과만 함께 보인다.
+  final LineEmblem? emblem;
+
   /// 칩·띠 색(0xRRGGBB): 배지 행 색 > 보이는 계통 색 > 법적 노선 색. 없으면 null(중립 색).
   final int? color;
 
   /// 법적 노선 이름으로 보일 때의 기호·꼴·색. 계통이 갈리는 갈래(경로 그림)가 쓴다.
   final String? legalCode;
   final String? legalShape;
+  final LineEmblem? legalEmblem;
   final int? legalColor;
 
   /// 이 구간에서 고를 수 있는 운행 계통(넓지 않고, 법적 노선과 이름이 같지 않은 계통). ID 차례다.
@@ -279,11 +287,13 @@ List<LegMark> legMarks(
             shownLineId: shownLine,
             code: badge?.code,
             shape: badge?.shape,
+            emblem: badge?.emblem,
             color: badge?.color ??
                 rows.serviceColorOver(service, routeId: leg.routeId, from: leg.from, to: leg.to, day: at) ??
                 lineColor,
             legalCode: own?.code,
             legalShape: own?.shape,
+            legalEmblem: own?.emblem,
             legalColor: ownColor,
             options: options[j],
           );
@@ -295,9 +305,11 @@ List<LegMark> legMarks(
           shownLineId: shownLine,
           code: own?.code,
           shape: own?.shape,
+          emblem: own?.emblem,
           color: ownColor,
           legalCode: own?.code,
           legalShape: own?.shape,
+          legalEmblem: own?.emblem,
           legalColor: ownColor,
           options: options[j],
         );

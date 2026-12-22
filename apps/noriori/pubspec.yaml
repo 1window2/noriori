@@ -37,6 +37,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/pack/
+    - assets/emblems/
+    - assets/emblems/official/o_tokyo_metro/
     - assets/fonts/LICENSE-Pretendard.txt
     - assets/fonts/LICENSE-Noto.txt
   fonts:

@@ -460,14 +460,31 @@ final class PackReader {
     };
   }
 
-  /// 경로 표시의 식별 색·노선 기호·기호 꼴 (팩 `line_color`·`service_color`, 스키마 6·7). 두 표를 한 번 읽어 DB마다 들고 있다.
+  /// 경로 표시의 식별 색·노선 기호·기호 꼴·기호 그림 (팩 `line_color`·`service_color`·`emblem`, 스키마 6~8). 두 표를 한 번 읽어 DB마다 들고 있다.
   /// 구간 열이 NULL이면 노선(계통) 전체 행이다. 구간 행이 가리키는 계통의 노드 순번도 함께 읽어 [RouteMarks.lineOver]·[RouteMarks.serviceOver]가 칸 단위로 고른다.
   Future<RouteMarks> routeMarks() async => _marks[_db] ??= await _readMarks();
 
   Future<RouteMarks> _readMarks() async {
+    final emblems = {
+      for (final row in await _db.customSelect('SELECT id, show, official, vector, aspect, circle, rim, clear, min_dp FROM master.emblem').get())
+        row.read<String>('id'): LineEmblem(
+          id: row.read('id'),
+          show: EmblemShow.parse(row.read('show')),
+          official: row.read('official'),
+          vector: row.read('vector'),
+          aspect: row.read('aspect'),
+          circle: switch (row.read<String?>('circle')?.split(',').map(double.parse).toList()) {
+            [final x, final y, final radius] => (x: x, y: y, radius: radius),
+            _ => null,
+          },
+          rim: row.read('rim'),
+          clear: row.read('clear'),
+          minSize: row.read('min_dp'),
+        ),
+    };
     Future<List<RouteMark>> read(String table, String owner, {String wide = '0', String badge = '0'}) async => [
           for (final row in await _db
-              .customSelect('SELECT $owner AS owner, route_id, from_node, to_node, $periodColumns, hex, code, shape, $wide AS wide, $badge AS badge '
+              .customSelect('SELECT $owner AS owner, route_id, from_node, to_node, $periodColumns, hex, code, shape, emblem, $wide AS wide, $badge AS badge '
                   'FROM master.$table $byPeriodOrder')
               .get())
             RouteMark(
@@ -482,6 +499,7 @@ final class PackReader {
               },
               code: row.read('code'),
               shape: row.read('shape'),
+              emblem: emblems[row.read<String?>('emblem')],
               wide: row.read<int>('wide') == 1,
               badge: row.read<int>('badge') == 1,
             ),

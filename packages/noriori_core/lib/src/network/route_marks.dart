@@ -1,4 +1,5 @@
 import '../date/period.dart';
+import 'line_emblem.dart';
 
 /// 경로 표시의 식별 색·노선 기호 한 행 (팩 `line_color`·`service_color`, 팩 스키마 6·7,
 /// docs/research/v1.1.0-route-display-design.md §5.4·§6.4·§7.1).
@@ -14,6 +15,7 @@ final class RouteMark {
     this.color,
     this.code,
     this.shape,
+    this.emblem,
     this.wide = false,
     this.badge = false,
   });
@@ -34,6 +36,9 @@ final class RouteMark {
   /// 기호 꼴(꼴 어휘 JSON 글: frame·style·ring·ink·band·fill·aspect). null이면 공통 배지다.
   /// 노선 기호 꼴을 막은 운영사의 행은 팩에서 이미 비어 있다 (`data/overrides/badge_policy.json`).
   final String? shape;
+
+  /// 이 행의 기간에 쓰던 노선 기호 그림. 없으면 [code]·[shape]로 그리는 글자 배지다. 그림이 쓰이기 전의 행에는 없다.
+  final LineEmblem? emblem;
 
   /// 노선 총칭인 넓은 계통(中央東線 등). 구간 계통 이름·기호를 고를 때 뺀다 (공통 설계 §2.7).
   final bool wide;
@@ -56,15 +61,16 @@ final class RouteMark {
       other.color == color &&
       other.code == code &&
       other.shape == shape &&
+      other.emblem == emblem &&
       other.wide == wide &&
       other.badge == badge;
 
   @override
-  int get hashCode => Object.hash(owner, routeId, fromNode, toNode, period, color, code, shape, wide, badge);
+  int get hashCode => Object.hash(owner, routeId, fromNode, toNode, period, color, code, shape, emblem, wide, badge);
 
   @override
   String toString() => 'RouteMark($owner${isSection ? ' $routeId $fromNode–$toNode' : ''} $period'
-      '${color == null ? '' : ' #${color!.toRadixString(16).padLeft(6, '0')}'}${code == null ? '' : ' $code'})';
+      '${color == null ? '' : ' #${color!.toRadixString(16).padLeft(6, '0')}'}${code == null ? '' : ' $code'}${emblem == null ? '' : ' $emblem'})';
 }
 
 /// 팩의 두 표를 한 번 읽어 쥔 것. 그날 기준·구간 단위로 행을 고른다.
@@ -72,7 +78,7 @@ final class RouteMark {
 /// 고르는 규칙 (설계 §6.4, 공통 설계 §3.3)
 /// - 그날([day])에 맞는 기간 행을 고르고(확실한 행이 아마인 행보다 먼저), 맞는 행이 없거나 날짜를 모르면 열린 기간 행,
 ///   그것도 없으면 가장 늦게 시작한 행이다. 색은 식별 보조라 그날 행이 없어도 지금 행으로 칠한다.
-/// - 기호·꼴은 그날 행이 맞을 때만 쓴다. 날짜를 주었는데 맞는 행이 없어 다른 기간 행으로 떨어지면 색만 남기고 기호·꼴을 지운다
+/// - 기호·꼴·그림은 그날 행이 맞을 때만 쓴다. 날짜를 주었는데 맞는 행이 없어 다른 기간 행으로 떨어지면 색만 남기고 기호·꼴·그림을 지운다
 ///   (기호 도입 전 날짜에 지금 기호가 새지 않게). 날짜를 모르면 열린 기간 행을 그대로 쓴다.
 /// - 구간을 주면 그 구간의 칸(이웃한 두 순번)마다 그 칸을 덮는 구간 행이 노선 전체 행보다 먼저다. 날짜를 주었으면 그날 맞는 구간 행만
 ///   보고, 없으면 노선 전체 행으로, 그것도 없으면(구간 행뿐인 三河線·成田線) 구간 행의 색만 쓴다. 구간 전체에 걸친 서로 다른 행을
@@ -122,8 +128,8 @@ final class RouteMarks {
 
   /// 구간 전체를 덮는 하나의 기호. 노선 [lineId]와 계통 [serviceIds]의 행을 함께 본다. 구간에 걸친 기호가 하나뿐이고 그 기호의
   /// 행들이 구간의 모든 칸을 덮을 때만 있다. 일부만 덮으면(東京→米原의 CA는 熱海부터) 구간의 기호가 아니다.
-  /// 색은 그 행들의 색이 하나일 때만 준다.
-  ({String code, String? shape, int? color})? badgeOver({
+  /// 색과 기호 그림은 그 행들의 값이 하나일 때만 준다(그림이 없는 행이 섞이면 글자 배지).
+  ({String code, String? shape, LineEmblem? emblem, int? color})? badgeOver({
     String? lineId,
     Iterable<String> serviceIds = const [],
     required String routeId,
@@ -146,7 +152,13 @@ final class RouteMarks {
     final rows = [for (final cells in layers) for (final row in cells) if (row?.code == code) row!];
     final shapes = {for (final row in rows) ?row.shape};
     final colors = {for (final row in rows) ?row.color};
-    return (code: code, shape: shapes.firstOrNull, color: colors.length == 1 ? colors.single : null);
+    final emblems = {for (final row in rows) row.emblem};
+    return (
+      code: code,
+      shape: shapes.firstOrNull,
+      emblem: emblems.length == 1 ? emblems.single : null,
+      color: colors.length == 1 ? colors.single : null,
+    );
   }
 
   /// 구간 전체를 덮는 운행 계통의 색. 칸마다 색이 다르거나 빈 칸이 있으면 계통 전체 행의 색이다.
@@ -203,7 +215,7 @@ final class RouteMarks {
     return day == null ? fallback : _colorOnly(fallback);
   }
 
-  /// 기호·꼴을 지운 행. 색도 넓은 계통 표식도 없으면 null.
+  /// 기호·꼴·그림을 지운 행. 색도 넓은 계통 표식도 없으면 null.
   static RouteMark? _colorOnly(RouteMark row) {
     if (row.code == null && row.shape == null) return row;
     if (row.color == null && !row.wide) return null;

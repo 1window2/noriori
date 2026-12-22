@@ -565,6 +565,7 @@ void main() {
                           name: 'Very Long Through Service Name $i',
                           code: i.isEven ? 'J$i' : null,
                           shape: null,
+                          emblem: null,
                           color: 0x00AA55 + i,
                           span: t.span(a: _names['a']!, b: _names['z']!),
                           passes: 3 + i,

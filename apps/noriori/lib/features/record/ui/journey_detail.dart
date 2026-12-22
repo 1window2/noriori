@@ -363,17 +363,19 @@ class JourneyLegBand extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Row(
-                      spacing: 8,
-                      children: [
-                        LineMark(code: mark.code, shape: mark.shape, color: mark.color),
-                        Flexible(
-                          child: Text.rich(TextSpan(children: [
-                            TextSpan(text: name, style: text.bodyMedium?.copyWith(color: tokens.text)),
-                            TextSpan(text: ' · ${noWidow(km)}', style: text.bodySmall?.copyWith(color: tokens.textMuted, fontFeatures: tabularFigures)),
-                          ])),
-                        ),
-                      ],
+                    MergeSemantics(
+                      child: Row(
+                        spacing: 8,
+                        children: [
+                          LineMark(code: mark.code, shape: mark.shape, emblem: mark.emblem, color: mark.color),
+                          Flexible(
+                            child: Text.rich(TextSpan(children: [
+                              TextSpan(text: name, style: text.bodyMedium?.copyWith(color: tokens.text)),
+                              TextSpan(text: ' · ${noWidow(km)}', style: text.bodySmall?.copyWith(color: tokens.textMuted, fontFeatures: tabularFigures)),
+                            ])),
+                          ),
+                        ],
+                      ),
                     ),
                     if (service && recorded != null) Padding(padding: const EdgeInsets.only(left: 2), child: Text(recorded, style: small)),
                     if (onPick != null)
@@ -408,7 +410,7 @@ class JourneyLegBand extends StatelessWidget {
 }
 
 /// 운행 계통 고르기 시트의 한 줄.
-typedef ServiceRow = ({String id, String name, String? code, String? shape, int? color, String span, int passes, String? also});
+typedef ServiceRow = ({String id, String name, String? code, String? shape, LineEmblem? emblem, int? color, String span, int passes, String? also});
 
 /// 겹치는 구간의 운행 계통 고르기 (v1.1.0-candidate-display.md §6.2). 맨 위 「정하지 않음 · 법적 노선」(고정, 고르면 기록 노선 그대로), 아래는 이 구간을 달리는
 /// 계통: 기호·이름, 계통 전체 범위, 이 구간 통과 역 수, 이웃 구간까지 이어지는지. 계통이 많으면 시트가 화면 70%까지 늘고 제목 아래만 스크롤한다.
@@ -450,7 +452,7 @@ class ServicePickSheet extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     spacing: 2,
                     children: [
-                      Row(spacing: 8, children: [mark, Flexible(child: Text(label, style: text.bodyLarge))]),
+                      MergeSemantics(child: Row(spacing: 8, children: [mark, Flexible(child: Text(label, style: text.bodyLarge))])),
                       for (final note in notes) Text(note, style: small),
                     ],
                   ),
@@ -483,7 +485,7 @@ class ServicePickSheet extends StatelessWidget {
                   for (final r in rows)
                     row(
                       r.id,
-                      LineMark(code: r.code, shape: r.shape, color: r.color),
+                      LineMark(code: r.code, shape: r.shape, emblem: r.emblem, color: r.color),
                       r.name,
                       [r.span, if (r.passes > 0) t.servicePasses(n: r.passes), if (r.also != null) t.serviceAlso(range: r.also!)],
                     ),

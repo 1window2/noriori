@@ -648,6 +648,7 @@ final class JourneyDisplay {
         color: agreed ? head!.mark.color : head?.mark.legalColor ?? routeMarks.line(run.lineId, day: query.span?.hi)?.color,
         code: agreed ? head!.mark.code : head?.mark.legalCode,
         shape: agreed ? head!.mark.shape : head?.mark.legalShape,
+        emblem: agreed ? head!.mark.emblem : head?.mark.legalEmblem,
         from: run.from,
         to: run.to,
         meters: run.meters,
@@ -688,6 +689,7 @@ final class FigureRun {
     this.color,
     this.code,
     this.shape,
+    this.emblem,
   });
 
   final String key;
@@ -698,9 +700,10 @@ final class FigureRun {
   final int? color;
   final String? code;
   final String? shape;
+  final LineEmblem? emblem;
 
   FigureRun joined(FigureRun next) =>
-      FigureRun(key: key, name: name, from: from, to: next.to, meters: meters + next.meters, color: color, code: code, shape: shape);
+      FigureRun(key: key, name: name, from: from, to: next.to, meters: meters + next.meters, color: color, code: code, shape: shape, emblem: emblem);
 }
 
 /// 경로 그림에서 이어 더한 조합 경로(경계 판정 포함).

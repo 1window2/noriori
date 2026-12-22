@@ -20,8 +20,9 @@ import 'line_mark.dart';
 //   앞에서 멈춘다. 흐린 노드도 바탕은 불투명하다(사용자 지적 2026-12-22).
 // - 진한 갈래의 이름은 줄이지 않는다: 막대 오른쪽에 다 들어가면 오른쪽, 아니면 왼쪽, 양쪽 다 모자라면 넓은 쪽에서 줄을 바꾼다. 줄 수는
 //   어느 후보를 골라도 같게 미리 잡아, 고를 때 그림 높이가 흔들리지 않는다.
-// - 흐린 갈래의 선은 진한 갈래의 이름표 뒤로 지난다(바탕 가림 없음, 사용자 지적 2026-12-22). 진한 이름표와 겹치는 흐린 이름표는
-//   글자끼리 섞이므로 감춘다.
+// - 흐린 갈래의 선은 진한 갈래의 이름표 뒤로 지난다(바탕 가림 없음, 사용자 지적 2026-12-22). 기호는 다른 이름·기호와 닿지 않는다:
+//   흐린 갈래의 기호는 제 막대를 따라 빈자리로 옮긴다. 어느 후보를 골라도 비는 자리가 있으면 거기라, 고를 때 흐린 기호가 옮겨 다니지
+//   않는다. 자리가 없으면 거리를 빼고 기호만, 그래도 없으면 감춘다.
 // - 갈래 둘레(레인 폭 전체)를 넉넉히 누를 수 있다.
 // - 가로 미니 그림: 같은 배치를 눕힌 띠. 시트 머리·상세 경로 줄 아래의 입구다.
 
@@ -96,7 +97,6 @@ class RouteFigure extends StatelessWidget {
           ));
         }
         // 2) 이름표(흐린 것 먼저). 바탕을 깔지 않아 흐린 선이 글자 뒤로 지난다
-        final bold = [for (final id in on) for (final label in geo.labels[id]!) label.rect];
         for (final branch in order) {
           final lit = none || on.contains(branch.id);
           children.add(Positioned.fill(
@@ -113,7 +113,7 @@ class RouteFigure extends StatelessWidget {
                       child: AnimatedOpacity(
                         duration: figureFade,
                         curve: Curves.easeOut,
-                        opacity: !lit && bold.any((rect) => rect.overlaps(label.rect)) ? 0 : 1,
+                        opacity: label.hidden ? 0 : 1,
                         child: _label(context, geo, label, i, on.contains(branch.id)),
                       ),
                     ),
@@ -228,15 +228,16 @@ class RouteFigure extends StatelessWidget {
           children: [
             SizedBox(
               height: geo.lineH,
-              child: Center(widthFactor: 1, child: LineMark(code: run.code, shape: run.shape, color: run.color, size: 16, neutral: label.tone)),
+              child: Center(widthFactor: 1, child: LineMark(code: run.code, shape: run.shape, emblem: run.emblem, color: run.color, neutral: label.tone)),
             ),
             if (lit) ...[
-              const SizedBox(width: _markGap),
+              SizedBox(width: LineMark.gapBeside(context, run.emblem, _markGap)),
               Flexible(child: NoWidowText(run.name, textAlign: end, style: figureNameStyle(context))),
             ],
           ],
         ),
-        Text('${kmLabel(run.meters)} km', maxLines: 1, softWrap: false, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+        if (label.km)
+          Text('${kmLabel(run.meters)} km', maxLines: 1, softWrap: false, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
       ],
     );
   }
@@ -314,6 +315,15 @@ const _markGap = 5.0;
 /// 막대와 이름표 사이.
 const _labelGap = 7.0;
 
+/// 흐린 기호를 다른 이름·기호에서 떼는 거리(글자 배율 1). 자리가 없으면 반까지 줄인다.
+const figureMarkRoom = 6.0;
+
+/// 이미 차지한 자리와 그것이 기호인가.
+typedef _Taken = (Rect, bool);
+
+/// 이름표 하나의 자리들([FigureLabel.ink]). 첫째가 기호다.
+List<_Taken> _marked(List<Rect> ink) => [for (final (i, rect) in ink.indexed) (rect, i == 0)];
+
 /// 막대 하나의 선과 계통 묶음. 묶음은 위에서 아래 차례이고 [cuts]는 묶음 사이 높이다. 고리는 내려가는 막대([lead])를 첫 묶음 색으로
 /// 따로 긋는다.
 final class FigureBarShape {
@@ -386,7 +396,8 @@ class _BarPainter extends CustomPainter {
 
 /// 이름표 한 칸: 계통 묶음([run]) 또는 묶음 사이 환승 역([stop]).
 final class FigureLabel {
-  const FigureLabel({required this.rect, required this.left, this.run, this.tone = 0, this.stop});
+  const FigureLabel(
+      {required this.rect, required this.left, required this.ink, this.run, this.tone = 0, this.stop, this.km = true, this.hidden = false});
 
   final Rect rect;
 
@@ -397,6 +408,15 @@ final class FigureLabel {
   /// 색이 없을 때의 중립 톤.
   final int tone;
   final String? stop;
+
+  /// 실제로 차지하는 자리: 기호, 이름(진한 갈래만), 거리의 차례. 갈아탐 역은 이름 하나다.
+  final List<Rect> ink;
+
+  /// 거리도 적는가.
+  final bool km;
+
+  /// 닿지 않는 자리가 없어 감춘다.
+  final bool hidden;
 }
 
 /// 두 띠 사이 굽이의 곡선: 양 끝이 세로인 한 곡선이라 좌우 차례가 그대로인 두 막대는 만나지 않는다.
@@ -468,7 +488,7 @@ final class FigureGeometry {
     final measured = <(String, bool), double>{};
     double nameW(String value) => measured[(value, true)] ??= textWidth(context, value, figureNameStyle(context)).ceilToDouble() + 1;
     double smallW(String value) => measured[(value, false)] ??= textWidth(context, value, text.bodySmall).ceilToDouble() + 1;
-    double markW(FigureRun run) => LineMark.widthOf(context, code: run.code, shape: run.shape, size: 16) + _markGap;
+    double markW(FigureRun run) => LineMark.widthOf(context, code: run.code, shape: run.shape, emblem: run.emblem) + LineMark.gapBeside(context, run.emblem, _markGap);
 
     // 낱말 가운데서 끊기지 않는 폭(글자마다 끊기는 한국어·일본어는 낱말이 없다)
     double wordW(String name) =>
@@ -688,30 +708,193 @@ final class FigureGeometry {
     final geo = FigureGeometry._(width: width, height: y, capsule: 28 * s, lineH: lineH, tickH: tickH);
     double centerOf(int band) => bandTop[band] + bandH / 2;
 
+    // 이름표가 시작하는 높이. 묶음은 차례로 쌓는다
+    final labelTop = <int, double>{};
     final bundleTop = <int, double>{};
     for (final b in tree.branches) {
-      final stack = geo.stacks[b.id] = stackOf(b, current);
-      final shape = plan(b, stack, current);
-      // 이름표
       var at = rowTop[b.top + 1] + 4;
       if (b.bundle case final id?) {
         at += bundleTop[id] ?? 0;
         bundleTop[id] = (bundleTop[id] ?? 0) + block[b.id]!;
       }
+      labelTop[b.id] = at;
+    }
+    final markH = lineMarkHeight(context);
+    // 계통 묶음 이름표가 차지하는 자리. [x]는 막대 쪽 끝이고, [lit]이면 이름 줄까지다
+    List<Rect> inkOf(FigureRun run, double x, double top, {required bool left, bool lit = false, double width = 0, double? height, bool km = true}) {
+      final w = LineMark.widthOf(context, code: run.code, shape: run.shape, emblem: run.emblem);
+      final h = run.code == null ? LineMark.chip : markH;
+      final whole = lit ? math.min(width, markW(run) + nameW(run.name)) : w;
+      final from = left ? x - whole : x;
+      final names = lit ? height! - runH + lineH : lineH;
+      final small = smallW('${kmLabel(run.meters)} km');
+      return [
+        Rect.fromLTWH(from, top + (lineH - h) / 2, w, h),
+        if (lit) Rect.fromLTWH(from + markW(run), top, whole - markW(run), names),
+        if (km) Rect.fromLTWH(left ? x - small : x, top + names, small, runH - lineH),
+      ];
+    }
+
+    Rect stopInk(RouteBranch b, List<FigureRun> stack, int i, double x, double top, bool left) {
+      final w = smallW(stopAt(b, stack, i));
+      return Rect.fromLTWH(left ? x - w : x, top, w, tickH);
+    }
+
+    // 후보마다 진한 이름표가 차지하는 자리(흐린 이름표가 피할 곳)
+    List<_Taken> boldInk(int c) => [
+          for (final id in display.pathOf(c)!)
+            ...() {
+              final b = tree.branches[id];
+              final stack = stackOf(b, c);
+              final shape = plan(b, stack, c);
+              final x = shape.left ? leftOf(b) : rightOf(b);
+              var top = labelTop[id]!;
+              final out = <_Taken>[];
+              for (final (i, run) in stack.indexed) {
+                if (i > 0) {
+                  out.add((stopInk(b, stack, i, x, top, shape.left), false));
+                  top += tickH;
+                }
+                out.addAll(_marked(inkOf(run, x, top, left: shape.left, lit: true, width: shape.width, height: shape.heights[i])));
+                top += shape.heights[i];
+              }
+              return out;
+            }(),
+        ];
+    final bold = {for (final c in choices) c: boldInk(c)};
+    final now = current == null ? const <_Taken>[] : bold[current] ?? boldInk(current);
+    final on = display.pathOf(current)?.toSet() ?? const <int>{};
+    // 갈아탐 역의 이름은 제 고리 옆에 있어야 하므로 움직이지 않는다: 묶음 사이마다의 높이
+    List<double> topsOf(RouteBranch b, List<FigureRun> stack) => [for (var i = 0; i < stack.length; i++) labelTop[b.id]! + i * (runH + tickH)];
+    List<Rect> stopsOf(RouteBranch b, List<FigureRun> stack) => [
+          for (final (i, top) in topsOf(b, stack).indexed)
+            if (i > 0) stopInk(b, stack, i, rightOf(b), top - tickH, false),
+        ];
+    // 기호와 다른 것 사이는 [room], 글자끼리는 2만큼 뗀다
+    bool clear(_Taken own, Iterable<_Taken> others, double room) =>
+        others.every((other) => !other.$1.inflate((own.$2 || other.$2 ? room : 2) - 0.01).overlaps(own.$1));
+    bool free(List<Rect> ink, Iterable<_Taken> others, double room) => _marked(ink).every((own) => clear(own, others, room));
+
+    // 흐린 이름표가 이미 차지한 자리. 움직이지 않는 역 이름이 먼저다
+    final taken = <(int, _Taken)>[
+      for (final b in tree.branches)
+        if (!on.contains(b.id))
+          for (final ink in stopsOf(b, stackOf(b, current)))
+            if (clear((ink, false), now, figureMarkRoom / 2 * s)) (b.id, (ink, false)),
+    ];
+
+    // 흐린 갈래의 이름표. 계통 묶음마다 제 색이 칠해진 막대 구간 안에서 원래 자리에 가까운 곳부터 막대의 오른쪽과 왼쪽을 본다. 먼저 이
+    // 갈래가 흐려지는 모든 후보의 진한 이름표를 피하는 자리(고를 때 움직이지 않음), 없으면 지금 고른 후보의 것만 피하는 자리다
+    List<FigureLabel> fadedLabels(RouteBranch b, List<FigureRun> stack) {
+      final any = [
+        for (final c in choices)
+          if (!display.pathOf(c)!.contains(b.id)) ...bold[c]!,
+      ];
+      final tops = topsOf(b, stack);
+      // 색이 바뀌는 곳은 갈아탐 역의 고리라, 묶음의 색은 역 이름 줄의 가운데 가까이까지 이어진다
+      final ring = tickH / 2 - 5 * s;
+      final stops = stopsOf(b, stack);
+      final others = [for (final (id, ink) in taken) if (id != b.id) ink];
+      final mine = [for (final (id, ink) in taken) if (id == b.id) ink.$1];
+      final placed = <_Taken>[];
+      final out = <FigureLabel>[];
+      for (final (i, run) in stack.indexed) {
+        if (i > 0) {
+          final ink = stops[i - 1];
+          out.add(FigureLabel(rect: ink, left: false, stop: stopAt(b, stack, i), ink: [ink], hidden: !clear((ink, false), now, figureMarkRoom / 2 * s)));
+        }
+        final last = i == stack.length - 1;
+        // (줄, 위, 아래): 이 묶음의 색이 칠해진 구간. 마지막 묶음은 아래 줄까지 이어진다
+        final spans = <(int, double, double)>[
+          (
+            b.top + 1,
+            i > 0 ? tops[i] - ring : (b.bundle == null ? rowTop[b.top + 1] : tops[i]),
+            !last ? tops[i] + runH + ring : (b.bundle == null ? rowTop[b.top + 1] + rowH[b.top + 1] : tops[i] + runH),
+          ),
+          if (last && !b.loop)
+            for (var r = b.top + 2; r <= b.bottom; r++) (r, rowTop[r], rowTop[r] + rowH[r]),
+        ];
+        double end(int r, bool left) {
+          final shift = b.loop ? 0.0 : barX(b, b.rowX[r - b.top - 1]) - barX(b, b.rowX.first);
+          return (left ? leftOf(b) : rightOf(b)) + shift;
+        }
+
+        final spots = <(int, double, bool, double)>[
+          (b.top + 1, spans.first.$3, false, tops[i]),
+          for (final (r, from, to) in spans)
+            for (var top = from + 2; top + lineH / 2 <= to; top += 3 * s)
+              for (final side in const [false, true]) (r, to, side, top),
+        ];
+        double far((int, double, bool, double) spot) => (spot.$4 - tops[i]).abs() + (spot.$3 ? 2 * s : 0);
+        spots.sort((p, q) => far(p).compareTo(far(q)));
+        FigureLabel? pick(List<_Taken> avoid, {required bool km, required bool overBars, double room = figureMarkRoom}) {
+          for (final (r, floor, side, top) in spots) {
+            final ink = inkOf(run, end(r, side), top, left: side, km: km);
+            if (ink.any((rect) => rect.left < 2 || rect.right > width - 2 || rect.bottom > floor + 0.5)) continue;
+            if (!free(ink, avoid, room * s) || !free(ink, others, room * s)) continue;
+            // 제 갈래의 이름표끼리는 줄 간격대로 위아래로 붙는다
+            if (ink.any((own) => mine.any((other) => other.deflate(0.01).overlaps(own)))) continue;
+            final crossed = !overBars &&
+                [
+                  for (final other in tree.branches)
+                    if (other.id != b.id && (b.bundle == null || other.bundle != b.bundle)) ...rowBars(other, r),
+                ].any((bar) => ink.any((rect) => rect.left - 5 < bar && bar < rect.right + 5));
+            if (crossed) continue;
+            final box = ink.reduce((a, c) => a.expandToInclude(c));
+            return FigureLabel(
+                rect: Rect.fromLTRB(box.left, top, box.right, top + (km ? runH : lineH)), left: side, run: run, tone: i, ink: ink, km: km);
+          }
+          return null;
+        }
+
+        final spot = pick(any, km: true, overBars: false) ??
+            pick(now, km: true, overBars: false) ??
+            pick(now, km: false, overBars: false) ??
+            pick(now, km: true, overBars: true) ??
+            pick(now, km: false, overBars: true) ??
+            // 좁은 그림에서는 반만 떼고라도 보인다
+            pick(now, km: false, overBars: true, room: figureMarkRoom / 2);
+        if (spot != null) {
+          out.add(spot);
+        } else {
+          final ink = inkOf(run, rightOf(b), tops[i], left: false);
+          final box = ink.reduce((a, c) => a.expandToInclude(c));
+          out.add(FigureLabel(rect: Rect.fromLTRB(box.left, tops[i], box.right, tops[i] + runH), left: false, run: run, tone: i, ink: ink, hidden: true));
+        }
+        if (!out.last.hidden) {
+          mine.addAll(out.last.ink);
+          placed.addAll(_marked(out.last.ink));
+        }
+      }
+      taken.addAll([for (final ink in placed) (b.id, ink)]);
+      return out;
+    }
+
+    for (final b in tree.branches) {
+      final stack = geo.stacks[b.id] = stackOf(b, current);
+      final shape = plan(b, stack, current);
+      // 이름표
+      final at = labelTop[b.id]!;
       final x = shape.left ? leftOf(b) - shape.width : rightOf(b);
+      final edge = shape.left ? leftOf(b) : rightOf(b);
       final cuts = <double>[];
       final rows = <FigureLabel>[];
       var top = at;
       for (final (i, run) in stack.indexed) {
         if (i > 0) {
           cuts.add(top + tickH / 2);
-          rows.add(FigureLabel(rect: Rect.fromLTWH(x, top, shape.width, tickH), left: shape.left, stop: stopAt(b, stack, i)));
+          rows.add(FigureLabel(rect: Rect.fromLTWH(x, top, shape.width, tickH), left: shape.left, stop: stopAt(b, stack, i), ink: [stopInk(b, stack, i, edge, top, shape.left)]));
           top += tickH;
         }
-        rows.add(FigureLabel(rect: Rect.fromLTWH(x, top, shape.width, shape.heights[i]), left: shape.left, run: run, tone: i));
+        rows.add(FigureLabel(
+            rect: Rect.fromLTWH(x, top, shape.width, shape.heights[i]),
+            left: shape.left,
+            run: run,
+            tone: i,
+            ink: inkOf(run, edge, top, left: shape.left, lit: true, width: shape.width, height: shape.heights[i])));
         top += shape.heights[i];
       }
-      geo.labels[b.id] = rows;
+      geo.labels[b.id] = on.contains(b.id) ? rows : fadedLabels(b, stack);
       // 막대: 닿는 노드의 한가운데에서 시작해 닿는 노드의 한가운데에서 끝난다
       final path = Path();
       if (b.loop) {
