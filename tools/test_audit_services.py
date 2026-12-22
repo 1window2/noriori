@@ -129,6 +129,12 @@ class Audit(unittest.TestCase):
         # 괄호 안을 손으로 적은 꼴(대소문자·붙임표), 앞 판의 이름이 빠진 꼴
         s.hit('K265b','s_kosei_kyoto',edit=lambda o,_:s.row(o,'s_kosei_kyoto').update(en='Kosei Line (Kyoto–Omi-shiotsu)'))
         s.hit('K265b','s_kure_hiroshima_mihara',edit=lambda o,_:s.row(o,'s_kure_hiroshima_mihara').pop('name_history'))
+    def test_tram_form(s):
+        from audit_services import tram_form
+        for ja,ko,en in(('京都市電22号系統（甲）','교토 시영 전차 22호 계통 (갑)','Kyoto City Tram Route 22 (A)'),('京都市電補七系統','교토 시영 전차 보7계통','Kyoto City Tram Auxiliary Route 7'),('広島電鉄9号線','히로시마 전철 9호선','Hiroden Line 9'),('都電12系統','도덴 12계통','Toden Route 12')):
+            s.assertEqual(tram_form(dict(ja=ja,ko=ko,en=en)),[],ja)
+        s.hit('K265g','s_kagoshima_1',edit=lambda o,_:s.row(o,'s_kagoshima_1').update(ko='가고시마 시영 전차 제1계통'))
+        s.hit('K265g','s_kumamoto_a',edit=lambda o,_:s.row(o,'s_kumamoto_a').update(en='Kumamoto City Tram A Route'))
     def test_sources(s):
         def no_why(o,_):s.row(o,s.now)['editions'][0]['why']=''
         def no_url(o,_):s.row(o,s.now)['editions'][0]['src']=['어느 회사 연표']

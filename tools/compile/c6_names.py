@@ -810,6 +810,12 @@ if ovr('en_official.json') is not None:   # 추적하는 보정 파일: 없으�
     for nd_,v_ in _eoj['rows'].items():
         if nd_ in pub:
             for t_ in v_.get("forms") or ():sadd("node",nd_,_enr.norm_official(t_))
+# 노면전차 계통은 회사 이름을 뺀 도시 이름+번호로도 찾는다(長崎電気軌道1号系統 → 長崎1号系統)
+def _city(t_):
+    v_=re.sub(r'^(\w{2,3}?)(?:市電|電鉄|電気軌道|市内電車|市内線)(?=[^線]*(?:系統|号線)(?:（.）)?$)',r'\1',t_)
+    return v_ if v_!=t_ else None
+for x in names:
+    if x['entity_type']=='service' and x['lang']=='ja':sadd('service',x['id'],_city(x['text']))
 # 운행 계통 별칭 (data/overrides/service_aliases.json). 공식 노선 하나 전체의 애칭은 그 노선으로, 운행 계통의 애칭은 그 계통으로 찾는다.
 # 노선의 한 구간에 붙은 애칭(sections)은 계통이 아니라 구간 찾는 말이다: 법적 노선을 찾아 주고 그 구간을 부제로 보인다
 # 대상은 노선 ja 이름이나 ID다. 못 찾거나 여럿이면 오류다
@@ -837,11 +843,14 @@ if ovr('service_aliases.json') is not None:   # 추적하는 보정 파일: 없�
                 # 영어 표기의 ん(n·m) 꼴은 이름과 같은 규칙으로 넣는다
                 for s_ in ((re.sub(r'm(?=[bpm])','n',t_),re.sub(r'n(?=[bpm])','m',t_)) if g_=='en' else ()):
                     if s_!=t_:sadd('alias_section',tg_['id'],s_)
-            sadd('alias_section',tg_['id'],v_.get('kana'))
+            sadd('alias_section',tg_['id'],v_.get('kana'));sadd('alias_section',tg_['id'],_city(text_));sadd('alias_section',tg_['id'],(v_.get('en') or '').translate(_MAC))
             continue
         v_=dict(tg_,**{k_:v_[k_] for k_ in ('kana','ko','en') if k_ in v_}) if tg_ is not v_ else v_
-        # 가리키는 키는 service, route(그 계통의 노선으로 감), line_id, line(이름이나 ID) 순으로 본다
-        if v_.get('service'):
+        # 가리키는 키는 line_ids(노선 여럿을 함께 부르는 말: 嵐電, 有馬・三田線), service, route(그 계통의 노선으로 감), line_id, line(이름이나 ID) 순으로 본다
+        many_=1
+        if v_.get('line_ids'):
+            kind_='line';c_={l_ for l_ in v_['line_ids'] if l_ in lines};many_=max(2,len(v_['line_ids']))
+        elif v_.get('service'):
             kind_='service';c_={v_['service']} if v_['service'] in _sid else ({_sja[v_['service']]} if v_['service'] in _sja else set())
         elif v_.get('route'):
             kind_='line';c_={routes[v_['route']]['line']} if v_['route'] in routes else set()
@@ -849,9 +858,27 @@ if ovr('service_aliases.json') is not None:   # 추적하는 보정 파일: 없�
             kind_='line';c_={v_['line_id']} if v_['line_id'] in lines else set()
         else:
             kind_='line';c_={v_.get('line')} if v_.get('line') in lines else (_lja_now.get(v_.get('line')) or _lja.get(v_.get('line'),set()))
-        if len(c_)!=1:err('service_alias_target',(text_,v_.get('service') or v_.get('route') or v_.get('line_id') or v_.get('line'),sorted(c_)));continue
-        for t_ in (text_,v_.get('kana'),v_.get('ko'),v_.get('en')):sadd(kind_,next(iter(c_)),t_)
-        for t_,g_ in ((text_,'ko' if re.search(r'[가-힣]',text_) else 'ja'),(v_.get('ko'),'ko'),(v_.get('en'),'en')):_nick(kind_,next(iter(c_)),t_,g_)
+        if len(c_)!=many_:err('service_alias_target',(text_,v_.get('line_ids') or v_.get('service') or v_.get('route') or v_.get('line_id') or v_.get('line'),sorted(c_)));continue
+        for x_ in sorted(c_):
+            for t_ in (text_,v_.get('kana'),v_.get('ko'),v_.get('en')):sadd(kind_,x_,t_)
+            for t_,g_ in ((text_,'ko' if re.search(r'[가-힣]',text_) else 'ja'),(v_.get('ko'),'ko'),(v_.get('en'),'en')):_nick(kind_,x_,t_,g_)
+# 회사와 승객이 줄여 쓰는 노선 이름으로도 찾는다. 노선과 운행 계통의 이름 모두에 거는 규칙이고 화면에는 원래 이름이 뜬다
+# - 本線 → 線(函館本線 → 函館線, 山陰本線（益田–下関） → 山陰線（益田–下関）). 읽기가 ほんせん인 것만이다: 石山坂本線·田原本線·千本線은 本線이 아니다
+# - 「…営地下鉄」의 地下鉄을 뺀 꼴(都営地下鉄浅草線 → 都営浅草線)
+# - 영어 이름의 장음 기호를 뗀 꼴(Kosei Line (Kyōto–Tsuruga) → Kyoto)
+_hons={(x['entity_type'],x['id']) for x in names if x['entity_type'] in('line','service') and x['lang']=='ja' and re.search(r'本線(?=$|（)',x['text']) and (x.get('kana') or '').endswith('ほんせん')}
+_SHORT={'ja':((r'(?<=.)(?<!線)本線(?=$|（)','線'),),'ko':((r'(?<=\S)\s?본선(?=$| \()','선'),),'en':((r' Main Line\b',' Line'),)}
+_SUB={'ja':((r'営地下鉄','営'),),'ko':((r'(영|도에이) 지하철',r'\1'),),'en':((r'\bSubway ',''),)}
+_toei={(x['entity_type'],x['id']) for x in names if x['entity_type'] in('line','service') and x['lang']=='ja' and '営地下鉄' in x['text']}
+for x in names:
+    if x['entity_type'] not in('line','service'):continue
+    k_=(x['entity_type'],x['id']);l_=x['lang']
+    for ok_,rs_ in((k_ in _hons,_SHORT),(k_ in _toei,_SUB)):
+        for p_,r_ in(rs_.get(l_,()) if ok_ else ()):
+            v_=re.sub(p_,r_,x['text'])
+            if v_!=x['text']:sadd(*k_,v_)
+            if l_=='ja' and rs_ is _SHORT and (x.get('kana') or '').endswith('ほんせん'):sadd(*k_,x['kana'][:-4]+'せん')
+    if l_=='en':sadd(*k_,x['text'].translate(_MAC))
 # 운행 계통의 한국어 이름 「…시영 전차」는 줄여 부르는 「…시전」으로도 찾는다
 for x in names:
     if x['entity_type']=='service' and x['lang']=='ko' and '시영 전차' in x['text']:sadd('service',x['id'],x['text'].replace('시영 전차','시전'))

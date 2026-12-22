@@ -1549,12 +1549,12 @@
 - {"entity_type": "service", "id": "s_keio_new", "lang": "en", "text": "Keio New Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_fujikyu", "lang": "en", "text": "Fujikyu Railway Line", "source": "hand"}
 - {"entity_type": "service", "id": "s_manyosen", "lang": "en", "text": "Manyosen Line", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagasaki_1", "lang": "en", "text": "Nagasaki Electric Tramway Line 1", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagasaki_3", "lang": "en", "text": "Nagasaki Electric Tramway Line 3", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagasaki_4", "lang": "en", "text": "Nagasaki Electric Tramway Line 4", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagasaki_5", "lang": "en", "text": "Nagasaki Electric Tramway Line 5", "source": "hand"}
-- {"entity_type": "service", "id": "s_kumamoto_a", "lang": "en", "text": "Kumamoto City Tram A Route", "source": "hand"}
-- {"entity_type": "service", "id": "s_kumamoto_b", "lang": "en", "text": "Kumamoto City Tram B Route", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_1", "lang": "en", "text": "Nagasaki Electric Tramway Route 1", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_3", "lang": "en", "text": "Nagasaki Electric Tramway Route 3", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_4", "lang": "en", "text": "Nagasaki Electric Tramway Route 4", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_5", "lang": "en", "text": "Nagasaki Electric Tramway Route 5", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_a", "lang": "en", "text": "Kumamoto City Tram Route A", "source": "hand"}
+- {"entity_type": "service", "id": "s_kumamoto_b", "lang": "en", "text": "Kumamoto City Tram Route B", "source": "hand"}
 - {"entity_type": "service", "id": "s_kagoshima_1", "lang": "en", "text": "Kagoshima City Tram Route 1", "source": "hand"}
 - {"entity_type": "service", "id": "s_kagoshima_2", "lang": "en", "text": "Kagoshima City Tram Route 2", "source": "hand"}
 - {"entity_type": "service", "id": "s_hakodate_2", "lang": "en", "text": "Hakodate City Tram Route 2", "source": "hand"}
@@ -1808,7 +1808,7 @@
 - {"entity_type": "service", "id": "s_kumamoto_tram_5_old", "lang": "en", "text": "Kumamoto City Tram Route 5", "source": "hand"}
 - {"entity_type": "service", "id": "s_kumamoto_tram_6_old", "lang": "en", "text": "Kumamoto City Tram Route 6", "source": "hand"}
 - {"entity_type": "service", "id": "s_kumamoto_tram_7_old", "lang": "en", "text": "Kumamoto City Tram Route 7", "source": "hand"}
-- {"entity_type": "service", "id": "s_nagasaki_7_old", "lang": "en", "text": "Nagasaki Electric Tramway Line 7", "source": "hand"}
+- {"entity_type": "service", "id": "s_nagasaki_7_old", "lang": "en", "text": "Nagasaki Electric Tramway Route 7", "source": "hand"}
 - {"entity_type": "service", "id": "s_yokohama_city_tram_16", "lang": "en", "text": "Yokohama City Tram Route 16", "source": "hand"}
 - {"entity_type": "service", "id": "s_yokohama_city_tram_18", "lang": "en", "text": "Yokohama City Tram Route 18", "source": "hand"}
 - {"entity_type": "service", "id": "s_yokohama_city_tram_23", "lang": "en", "text": "Yokohama City Tram Route 23", "source": "hand"}

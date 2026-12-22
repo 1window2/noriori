@@ -377,6 +377,8 @@ def checks(S,revs=None,policy=None,lock=None,openlist=None):
             for f,x,y in end_diff(S,i,s_):R['K265b'].append((i,f,x,y))
         for l in t:
             if s_ and s_.get(l) and (t[l] or '').replace('~','–')!=s_[l]:R['K265b'].append((i,l+'/pack',t[l],s_[l]))
+        for w in [s_]+(s_.get('name_history') or []):
+            for l,x in tram_form(w):R['K265g'].append((i,l,w['ja'],x))
     for (l,t),v in tri.items():
         if len(v)>1:
             ids=sorted(i for i in ed if S.name(i,l)==t);R['K265c'].append((ids[0],l,t,ids[1:4]))
@@ -477,6 +479,14 @@ def directions(S):
                     if k in done or any(g in (None,y[0]) and f<=d<t and (nx in out or way(y[0],y[1],nx)&side) for g,nx,f,t in lk[x[0],S.st(x[2]),S.line_of[y[0]]]):continue
                     done.add(k);R['K274'].append((i,x[0],S.ja('node',x[2]),y[0],S.ja('node',w[1][1]),d))
     return R
+def tram_form(w):
+    """번호나 글자로 부르는 계통 이름의 한국어·영어 꼴(docs/rules/service-name.md). 일본어의 끝말이 정한다. 어긋난 (언어, 글)을 낸다"""
+    h=re.search(r'(補?)([一二三四五六七八九]|\d+|[A-Z])(号系統|系統|号線)(?:（(.)）)?$',w.get('ja') or '')
+    if not h:return []
+    n='一二三四五六七八九'.find(h[2])+1 or h[2];k=h[3]
+    ko=(' 보' if h[1] else ' ')+str(n)+{'系統':'계통','号系統':'호 계통','号線':'호선'}[k]+({'甲':' (갑)','乙':' (을)'}[h[4]] if h[4] else '')
+    en=(' Auxiliary' if h[1] else '')+(' Line ' if k=='号線' else ' Route ')+str(n)+({'甲':' (A)','乙':' (B)'}[h[4]] if h[4] else '')
+    return [(l,w.get(l)) for l,e in (('ko',ko),('en',en)) if not (w.get(l) or '').endswith(e) or re.search(r'제\d',w.get(l) or '')]
 def sections(m,n,aliases):
     """구간 찾는 말(service_aliases.json의 sections 행, DESIGN §2.7)의 감사 K270. 애칭은 찾기에만 쓰는 글이라 화면에 보일 수 있는 자리 어디에도 있으면 안 된다"""
     R=collections.defaultdict(list);texts=collections.defaultdict(set);main={}
@@ -585,6 +595,7 @@ TITLES=collections.OrderedDict([
  ('K263a','같은 때 선로와 정차역이 같은 계통이 둘'),('K263b','같은 운영사에 같은 때 이름이 같은 계통이 둘'),('K263c','이름·기호·제 색이 따로 없이 법적 노선 전체와 같은 계통'),
  ('K264a','같은 날 기호가 둘'),('K264b','기호 행의 기간이 도입 전·계통 기간 밖·기준일 뒤'),('K264d','기호 글자와 바탕이 구별되지 않음'),
  ('K265a','운행 계통 이름 3개 언어·읽기 가운데 빈 것'),('K265b','운행 계통 이름의 양 끝이 판의 끝 역·역 이름에서 셈한 것과 다르거나 팩의 이름이 정의와 다름'),('K265c','세 언어 이름의 짝이 어긋남(한 언어만 같거나 다름)'),('K265d','운행 계통 이름·값에 확인 못 한 표시가 남음'),('K265e','운행 계통의 이름(지금·옛)이 쓰이던 날에 다니는 판이 없음(이름을 바꾼 뒤의 판이 빠짐)'),
+ ('K265g','번호나 글자로 부르는 계통 이름의 한국어·영어 꼴이 규칙과 다름(docs/rules/service-name.md)'),
  ('K266a','운행 계통 값에 근거나 근거 수준이 없음'),('K266b','운행 계통 근거를 찾아갈 수 없음(URL도 책 이름도 없음)'),('K266c','판의 까닭 글과 값이 어긋남'),('K266d','판의 정확한 날에 근거가 없음'),
  ('K266e','노선 기호 행의 근거 수준이 없음'),('K266f','노선 기호 근거를 찾아갈 수 없음'),
  ('K267','운행 계통 ID나 판이 잠금·정의와 다름'),

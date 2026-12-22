@@ -11377,8 +11377,8 @@
  {
   "id": "s_nagasaki_1",
   "ja": "長崎電気軌道1号系統",
-  "ko": "나가사키 전기궤도 1호계통",
-  "en": "Nagasaki Electric Tramway Line 1",
+  "ko": "나가사키 전기궤도 1호 계통",
+  "en": "Nagasaki Electric Tramway Route 1",
   "kana": "ながさきでんききどう1ごうけいとう",
   "kana_source": "jawiki「長崎電気軌道1号系統」revid 108079199 첫 문장 「1号系統」（1ごうけいとう）+사업자 읽기 kana_fix operator:o_nagasaki_electric_tramway ながさきでんききどう",
   "editions": [
@@ -11413,7 +11413,7 @@
   "_unverified": [
    "시작일"
   ],
-  "ko_source": "나무위키 「나가사키 전기궤도/노선 및 운행계통」 https://namu.wiki/w/%EB%82%98%EA%B0%80%EC%82%AC%ED%82%A4%20%EC%A0%84%EA%B8%B0%EA%B6%A4%EB%8F%84/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "ko_source": "나무위키 「나가사키 전기궤도/노선 및 운행계통」 https://namu.wiki/w/%EB%82%98%EA%B0%80%EC%82%AC%ED%82%A4%20%EC%A0%84%EA%B8%B0%EA%B6%A4%EB%8F%84/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람). 계통 번호의 꼴은 모든 도시에 같게 씀(docs/rules/service-name.md)",
   "naming": {
    "step": "2가",
    "kind": [
@@ -11431,8 +11431,8 @@
  {
   "id": "s_nagasaki_3",
   "ja": "長崎電気軌道3号系統",
-  "ko": "나가사키 전기궤도 3호계통",
-  "en": "Nagasaki Electric Tramway Line 3",
+  "ko": "나가사키 전기궤도 3호 계통",
+  "en": "Nagasaki Electric Tramway Route 3",
   "kana": "ながさきでんききどう3ごうけいとう",
   "kana_source": "jawiki「長崎電気軌道3号系統」revid 108079209 첫 문장 「3号系統」（3ごうけいとう）+사업자 읽기 kana_fix operator:o_nagasaki_electric_tramway ながさきでんききどう. 3号系統 문서 첫 문장은 「3けいとう」라 다른 系統 문서 꼴(ごうけいとう)을 따름",
   "editions": [
@@ -11479,7 +11479,7 @@
   "_unverified": [
    "시작일"
   ],
-  "ko_source": "나무위키 「나가사키 전기궤도/노선 및 운행계통」 https://namu.wiki/w/%EB%82%98%EA%B0%80%EC%82%AC%ED%82%A4%20%EC%A0%84%EA%B8%B0%EA%B6%A4%EB%8F%84/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "ko_source": "나무위키 「나가사키 전기궤도/노선 및 운행계통」 https://namu.wiki/w/%EB%82%98%EA%B0%80%EC%82%AC%ED%82%A4%20%EC%A0%84%EA%B8%B0%EA%B6%A4%EB%8F%84/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람). 계통 번호의 꼴은 모든 도시에 같게 씀(docs/rules/service-name.md)",
   "naming": {
    "step": "2가",
    "kind": [
@@ -11497,8 +11497,8 @@
  {
   "id": "s_nagasaki_4",
   "ja": "長崎電気軌道4号系統",
-  "ko": "나가사키 전기궤도 4호계통",
-  "en": "Nagasaki Electric Tramway Line 4",
+  "ko": "나가사키 전기궤도 4호 계통",
+  "en": "Nagasaki Electric Tramway Route 4",
   "kana": "ながさきでんききどう4ごうけいとう",
   "kana_source": "jawiki「長崎電気軌道4号系統」revid 108284338 첫 문장 「4号系統」（4ごうけいとう）+사업자 읽기 kana_fix operator:o_nagasaki_electric_tramway ながさきでんききどう",
   "editions": [
@@ -11534,13 +11534,13 @@
    "시작일"
   ],
   "status": "2026-02-18부터 휴지",
-  "ko_source": "나무위키 「나가사키 전기궤도/노선 및 운행계통」 https://namu.wiki/w/%EB%82%98%EA%B0%80%EC%82%AC%ED%82%A4%20%EC%A0%84%EA%B8%B0%EA%B6%A4%EB%8F%84/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)"
+  "ko_source": "나무위키 「나가사키 전기궤도/노선 및 운행계통」 https://namu.wiki/w/%EB%82%98%EA%B0%80%EC%82%AC%ED%82%A4%20%EC%A0%84%EA%B8%B0%EA%B6%A4%EB%8F%84/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람). 계통 번호의 꼴은 모든 도시에 같게 씀(docs/rules/service-name.md)"
  },
  {
   "id": "s_nagasaki_5",
   "ja": "長崎電気軌道5号系統",
-  "ko": "나가사키 전기궤도 5호계통",
-  "en": "Nagasaki Electric Tramway Line 5",
+  "ko": "나가사키 전기궤도 5호 계통",
+  "en": "Nagasaki Electric Tramway Route 5",
   "kana": "ながさきでんききどう5ごうけいとう",
   "kana_source": "jawiki「長崎電気軌道5号系統」revid 105257196 첫 문장 「5号系統」（5ごうけいとう）+사업자 읽기 kana_fix operator:o_nagasaki_electric_tramway ながさきでんききどう",
   "editions": [
@@ -11582,7 +11582,7 @@
    "시작일",
    "入江町 정류장 현황(DB 현행 정차역에 없음)"
   ],
-  "ko_source": "나무위키 「나가사키 전기궤도/노선 및 운행계통」 https://namu.wiki/w/%EB%82%98%EA%B0%80%EC%82%AC%ED%82%A4%20%EC%A0%84%EA%B8%B0%EA%B6%A4%EB%8F%84/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "ko_source": "나무위키 「나가사키 전기궤도/노선 및 운행계통」 https://namu.wiki/w/%EB%82%98%EA%B0%80%EC%82%AC%ED%82%A4%20%EC%A0%84%EA%B8%B0%EA%B6%A4%EB%8F%84/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람). 계통 번호의 꼴은 모든 도시에 같게 씀(docs/rules/service-name.md)",
   "naming": {
    "step": "2가",
    "kind": [
@@ -11601,7 +11601,7 @@
   "id": "s_kumamoto_a",
   "ja": "熊本市電A系統",
   "ko": "구마모토 시영 전차 A계통",
-  "en": "Kumamoto City Tram A Route",
+  "en": "Kumamoto City Tram Route A",
   "kana": "くまもとしでんAけいとう",
   "kana_source": "jawiki「熊本市電A系統」revid 104407787 첫 문장 （くまもとしでんAけいとう）",
   "editions": [
@@ -11743,7 +11743,7 @@
   "id": "s_kumamoto_b",
   "ja": "熊本市電B系統",
   "ko": "구마모토 시영 전차 B계통",
-  "en": "Kumamoto City Tram B Route",
+  "en": "Kumamoto City Tram Route B",
   "kana": "くまもとしでんBけいとう",
   "kana_source": "jawiki「熊本市電B系統」revid 104407724 첫 문장 （くまもとしでんBけいとう）",
   "editions": [
@@ -11854,7 +11854,7 @@
  {
   "id": "s_kagoshima_1",
   "ja": "鹿児島市電1系統",
-  "ko": "가고시마 시영 전차 제1계통",
+  "ko": "가고시마 시영 전차 1계통",
   "en": "Kagoshima City Tram Route 1",
   "kana": "かごしましでん1けいとう",
   "kana_source": "jawiki「鹿児島市電1系統」revid 109768521 첫 문장 （かごしましでん1けいとう）",
@@ -11889,7 +11889,7 @@
   "_unverified": [
    "시작일"
   ],
-  "ko_source": "나무위키 「가고시마 시영 전차」 https://namu.wiki/w/%EA%B0%80%EA%B3%A0%EC%8B%9C%EB%A7%88%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8 (2026-12-22 열람)",
+  "ko_source": "나무위키 「가고시마 시영 전차」 https://namu.wiki/w/%EA%B0%80%EA%B3%A0%EC%8B%9C%EB%A7%88%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8 (2026-12-22 열람). 계통 번호의 꼴은 모든 도시에 같게 씀(docs/rules/service-name.md)",
   "naming": {
    "step": "2가",
    "kind": [
@@ -11907,7 +11907,7 @@
  {
   "id": "s_kagoshima_2",
   "ja": "鹿児島市電2系統",
-  "ko": "가고시마 시영 전차 제2계통",
+  "ko": "가고시마 시영 전차 2계통",
   "en": "Kagoshima City Tram Route 2",
   "kana": "かごしましでん2けいとう",
   "kana_source": "jawiki「鹿児島市電2系統」revid 109909111 첫 문장 （かごしましでん2けいとう）",
@@ -12016,7 +12016,7 @@
   "_unverified": [
    "시작 [1975-03-01..1975-03-31] 가운데 정확한 날 모름"
   ],
-  "ko_source": "나무위키 「가고시마 시영 전차」 https://namu.wiki/w/%EA%B0%80%EA%B3%A0%EC%8B%9C%EB%A7%88%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8 (2026-12-22 열람)",
+  "ko_source": "나무위키 「가고시마 시영 전차」 https://namu.wiki/w/%EA%B0%80%EA%B3%A0%EC%8B%9C%EB%A7%88%20%EC%8B%9C%EC%98%81%20%EC%A0%84%EC%B0%A8 (2026-12-22 열람). 계통 번호의 꼴은 모든 도시에 같게 씀(docs/rules/service-name.md)",
   "naming": {
    "step": "2가",
    "kind": [
@@ -13161,7 +13161,7 @@
  {
   "id": "s_hiroden_1",
   "ja": "広島電鉄1号線",
-  "ko": "히로시마 전철 제1계통",
+  "ko": "히로시마 전철 1호선",
   "en": "Hiroden Line 1",
   "kana": "ひろしまでんてつ1ごうせん",
   "kana_source": "jawiki「広島電鉄」oldid 112135139 첫 문장 「広島電鉄株式会社（ひろしまでんてつ」+「号線」(ごうせん) 일반 읽기, 숫자는 그대로",
@@ -13242,7 +13242,7 @@
     "code_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 계통 번호 (high)"
    }
   ],
-  "ko_source": "나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "ko_source": "나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람). 계통 번호의 꼴은 모든 도시에 같게 씀(docs/rules/service-name.md)",
   "naming": {
    "step": "2가",
    "kind": [
@@ -13260,7 +13260,7 @@
  {
   "id": "s_hiroden_2",
   "ja": "広島電鉄2号線",
-  "ko": "히로시마 전철 제2계통",
+  "ko": "히로시마 전철 2호선",
   "en": "Hiroden Line 2",
   "kana": "ひろしまでんてつ2ごうせん",
   "kana_source": "jawiki「広島電鉄」oldid 112135139 첫 문장 「広島電鉄株式会社（ひろしまでんてつ」+「号線」(ごうせん) 일반 읽기, 숫자는 그대로",
@@ -13363,7 +13363,7 @@
     "code_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 계통 번호 (high)"
    }
   ],
-  "ko_source": "나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "ko_source": "나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람). 계통 번호의 꼴은 모든 도시에 같게 씀(docs/rules/service-name.md)",
   "naming": {
    "step": "2가",
    "kind": [
@@ -13381,7 +13381,7 @@
  {
   "id": "s_hiroden_3",
   "ja": "広島電鉄3号線",
-  "ko": "히로시마 전철 제3계통",
+  "ko": "히로시마 전철 3호선",
   "en": "Hiroden Line 3",
   "kana": "ひろしまでんてつ3ごうせん",
   "kana_source": "jawiki「広島電鉄」oldid 112135139 첫 문장 「広島電鉄株式会社（ひろしまでんてつ」+「号線」(ごうせん) 일반 읽기, 숫자는 그대로",
@@ -13456,7 +13456,7 @@
     "code_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 계통 번호 (high)"
    }
   ],
-  "ko_source": "나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "ko_source": "나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람). 계통 번호의 꼴은 모든 도시에 같게 씀(docs/rules/service-name.md)",
   "naming": {
    "step": "2가",
    "kind": [
@@ -13474,7 +13474,7 @@
  {
   "id": "s_hiroden_5",
   "ja": "広島電鉄5号線",
-  "ko": "히로시마 전철 제5계통",
+  "ko": "히로시마 전철 5호선",
   "en": "Hiroden Line 5",
   "kana": "ひろしまでんてつ5ごうせん",
   "kana_source": "jawiki「広島電鉄」oldid 112135139 첫 문장 「広島電鉄株式会社（ひろしまでんてつ」+「号線」(ごうせん) 일반 읽기, 숫자는 그대로",
@@ -13568,7 +13568,7 @@
     "code_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 계통 번호 (high)"
    }
   ],
-  "ko_source": "나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "ko_source": "나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람). 계통 번호의 꼴은 모든 도시에 같게 씀(docs/rules/service-name.md)",
   "naming": {
    "step": "2가",
    "kind": [
@@ -13586,7 +13586,7 @@
  {
   "id": "s_hiroden_6",
   "ja": "広島電鉄6号線",
-  "ko": "히로시마 전철 제6계통",
+  "ko": "히로시마 전철 6호선",
   "en": "Hiroden Line 6",
   "kana": "ひろしまでんてつ6ごうせん",
   "kana_source": "jawiki「広島電鉄」oldid 112135139 첫 문장 「広島電鉄株式会社（ひろしまでんてつ」+「号線」(ごうせん) 일반 읽기, 숫자는 그대로",
@@ -13668,7 +13668,7 @@
     "code_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 계통 번호 (high)"
    }
   ],
-  "ko_source": "나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "ko_source": "나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람). 계통 번호의 꼴은 모든 도시에 같게 씀(docs/rules/service-name.md)",
   "naming": {
    "step": "2가",
    "kind": [
@@ -13686,7 +13686,7 @@
  {
   "id": "s_hiroden_7",
   "ja": "広島電鉄7号線",
-  "ko": "히로시마 전철 제7계통",
+  "ko": "히로시마 전철 7호선",
   "en": "Hiroden Line 7",
   "kana": "ひろしまでんてつ7ごうせん",
   "kana_source": "jawiki「広島電鉄」oldid 112135139 첫 문장 「広島電鉄株式会社（ひろしまでんてつ」+「号線」(ごうせん) 일반 읽기, 숫자는 그대로",
@@ -13800,7 +13800,7 @@
     "code_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 계통 번호 (high)"
    }
   ],
-  "ko_source": "나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "ko_source": "나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람). 계통 번호의 꼴은 모든 도시에 같게 씀(docs/rules/service-name.md)",
   "naming": {
    "step": "2가",
    "kind": [
@@ -13818,7 +13818,7 @@
  {
   "id": "s_hiroden_8",
   "ja": "広島電鉄8号線",
-  "ko": "히로시마 전철 제8계통",
+  "ko": "히로시마 전철 8호선",
   "en": "Hiroden Line 8",
   "kana": "ひろしまでんてつ8ごうせん",
   "kana_source": "jawiki「広島電鉄」oldid 112135139 첫 문장 「広島電鉄株式会社（ひろしまでんてつ」+「号線」(ごうせん) 일반 읽기, 숫자는 그대로",
@@ -13878,7 +13878,7 @@
     "code_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 계통 번호 (high)"
    }
   ],
-  "ko_source": "나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "ko_source": "나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람). 계통 번호의 꼴은 모든 도시에 같게 씀(docs/rules/service-name.md)",
   "naming": {
    "step": "2가",
    "kind": [
@@ -13896,7 +13896,7 @@
  {
   "id": "s_hiroden_9",
   "ja": "広島電鉄9号線",
-  "ko": "히로시마 전철 제9계통",
+  "ko": "히로시마 전철 9호선",
   "en": "Hiroden Line 9",
   "kana": "ひろしまでんてつ9ごうせん",
   "kana_source": "jawiki「広島電鉄」oldid 112135139 첫 문장 「広島電鉄株式会社（ひろしまでんてつ」+「号線」(ごうせん) 일반 읽기, 숫자는 그대로",
@@ -13944,7 +13944,7 @@
     "code_src": "https://web.archive.org/web/20160417205128/http://www.hiroden.co.jp:80/train/route-guide/pdf/map-english.pdf 범례의 계통 번호 (high)"
    }
   ],
-  "ko_source": "나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)",
+  "ko_source": "나무위키 「히로시마 전철/노선 및 운행계통」 https://namu.wiki/w/%ED%9E%88%EB%A1%9C%EC%8B%9C%EB%A7%88%20%EC%A0%84%EC%B2%A0/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람). 계통 번호의 꼴은 모든 도시에 같게 씀(docs/rules/service-name.md)",
   "naming": {
    "step": "2가",
    "kind": [
@@ -19794,7 +19794,7 @@
  {
   "id": "s_kyoto_city_tram_aux1",
   "ja": "京都市電補一系統",
-  "ko": "교토 시영 전차 보1 계통",
+  "ko": "교토 시영 전차 보1계통",
   "en": "Kyoto City Tram Auxiliary Route 1",
   "kana": "きょうとしでんほいちけいとう",
   "kana_source": "jawiki「京都市電」revid 112092887 첫 문장 「京都市電（きょうとしでん）」+補一系統(ほ·けいとう 일반 읽기, 별도 출처 없음)",
@@ -19838,7 +19838,7 @@
  {
   "id": "s_kyoto_city_tram_aux2",
   "ja": "京都市電補二系統",
-  "ko": "교토 시영 전차 보2 계통",
+  "ko": "교토 시영 전차 보2계통",
   "en": "Kyoto City Tram Auxiliary Route 2",
   "kana": "きょうとしでんほにけいとう",
   "kana_source": "jawiki「京都市電」revid 112092887 첫 문장 「京都市電（きょうとしでん）」+補二系統(ほ·けいとう 일반 읽기, 별도 출처 없음)",
@@ -19893,7 +19893,7 @@
  {
   "id": "s_kyoto_city_tram_aux3",
   "ja": "京都市電補三系統",
-  "ko": "교토 시영 전차 보3 계통",
+  "ko": "교토 시영 전차 보3계통",
   "en": "Kyoto City Tram Auxiliary Route 3",
   "kana": "きょうとしでんほさんけいとう",
   "kana_source": "jawiki「京都市電」revid 112092887 첫 문장 「京都市電（きょうとしでん）」+補三系統(ほ·けいとう 일반 읽기, 별도 출처 없음)",
@@ -19930,7 +19930,7 @@
  {
   "id": "s_kyoto_city_tram_aux4",
   "ja": "京都市電補四系統",
-  "ko": "교토 시영 전차 보4 계통",
+  "ko": "교토 시영 전차 보4계통",
   "en": "Kyoto City Tram Auxiliary Route 4",
   "kana": "きょうとしでんほよんけいとう",
   "kana_source": "jawiki「京都市電」revid 112092887 첫 문장 「京都市電（きょうとしでん）」+補四系統(ほ·けいとう 일반 읽기, 별도 출처 없음)",
@@ -19967,7 +19967,7 @@
  {
   "id": "s_kyoto_city_tram_aux5",
   "ja": "京都市電補五系統",
-  "ko": "교토 시영 전차 보5 계통",
+  "ko": "교토 시영 전차 보5계통",
   "en": "Kyoto City Tram Auxiliary Route 5",
   "kana": "きょうとしでんほごけいとう",
   "kana_source": "jawiki「京都市電」revid 112092887 첫 문장 「京都市電（きょうとしでん）」+補五系統(ほ·けいとう 일반 읽기, 별도 출처 없음)",
@@ -20004,7 +20004,7 @@
  {
   "id": "s_kyoto_city_tram_aux6",
   "ja": "京都市電補六系統",
-  "ko": "교토 시영 전차 보6 계통",
+  "ko": "교토 시영 전차 보6계통",
   "en": "Kyoto City Tram Auxiliary Route 6",
   "kana": "きょうとしでんほろくけいとう",
   "kana_source": "jawiki「京都市電」revid 112092887 첫 문장 「京都市電（きょうとしでん）」+補六系統(ほ·けいとう 일반 읽기, 별도 출처 없음)",
@@ -20047,7 +20047,7 @@
  {
   "id": "s_kyoto_city_tram_aux7",
   "ja": "京都市電補七系統",
-  "ko": "교토 시영 전차 보7 계통",
+  "ko": "교토 시영 전차 보7계통",
   "en": "Kyoto City Tram Auxiliary Route 7",
   "kana": "きょうとしでんほななけいとう",
   "kana_source": "jawiki「京都市電」revid 112092887 첫 문장 「京都市電（きょうとしでん）」+補七系統(ほ·けいとう 일반 읽기, 별도 출처 없음)",
@@ -20090,7 +20090,7 @@
  {
   "id": "s_kyoto_city_tram_aux8",
   "ja": "京都市電補八系統",
-  "ko": "교토 시영 전차 보8 계통",
+  "ko": "교토 시영 전차 보8계통",
   "en": "Kyoto City Tram Auxiliary Route 8",
   "kana": "きょうとしでんほはちけいとう",
   "kana_source": "jawiki「京都市電」revid 112092887 첫 문장 「京都市電（きょうとしでん）」+補八系統(ほ·けいとう 일반 읽기, 별도 출처 없음)",
@@ -20134,7 +20134,7 @@
  {
   "id": "s_kyoto_city_tram_aux9",
   "ja": "京都市電補九系統",
-  "ko": "교토 시영 전차 보9 계통",
+  "ko": "교토 시영 전차 보9계통",
   "en": "Kyoto City Tram Auxiliary Route 9",
   "kana": "きょうとしでんほきゅうけいとう",
   "kana_source": "jawiki「京都市電」revid 112092887 첫 문장 「京都市電（きょうとしでん）」+補九系統(ほ·けいとう 일반 읽기, 별도 출처 없음)",
@@ -23693,7 +23693,7 @@
  {
   "id": "s_kagoshima_tram_3_old",
   "ja": "鹿児島市電3系統",
-  "ko": "가고시마 시영 전차 제3계통",
+  "ko": "가고시마 시영 전차 3계통",
   "en": "Kagoshima City Tram Route 3",
   "kana": "かごしましでん3けいとう",
   "kana_source": "jawiki「鹿児島市交通局」(鹿児島市電 넘겨주기) revid 112172290, 鹿児島市電(かごしましでん)+3系統",
@@ -34799,8 +34799,8 @@
  {
   "id": "s_nagasaki_7_old",
   "ja": "長崎電気軌道7号系統",
-  "ko": "나가사키 전기궤도 7호계통",
-  "en": "Nagasaki Electric Tramway Line 7",
+  "ko": "나가사키 전기궤도 7호 계통",
+  "en": "Nagasaki Electric Tramway Route 7",
   "kana": "ながさきでんききどう7ごうけいとう",
   "kana_source": "jawiki「長崎電気軌道」revid 111462805 첫 문장 「長崎電気軌道（ながさきでんききどう）」+7号系統(ごうけいとう)",
   "editions": [
@@ -34840,7 +34840,7 @@
   "_unverified": [
    "7号系統 신설일 확인 못 함"
   ],
-  "ko_source": "나무위키 「나가사키 전기궤도/노선 및 운행계통」 https://namu.wiki/w/%EB%82%98%EA%B0%80%EC%82%AC%ED%82%A4%20%EC%A0%84%EA%B8%B0%EA%B6%A4%EB%8F%84/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람)"
+  "ko_source": "나무위키 「나가사키 전기궤도/노선 및 운행계통」 https://namu.wiki/w/%EB%82%98%EA%B0%80%EC%82%AC%ED%82%A4%20%EC%A0%84%EA%B8%B0%EA%B6%A4%EB%8F%84/%EB%85%B8%EC%84%A0%20%EB%B0%8F%20%EC%9A%B4%ED%96%89%EA%B3%84%ED%86%B5 (2026-12-22 열람). 계통 번호의 꼴은 모든 도시에 같게 씀(docs/rules/service-name.md)"
  },
  {
   "id": "s_yokohama_city_tram_16",
