@@ -8,7 +8,7 @@ sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from common import decode_polyline,open_ro
 m=open_ro(os.path.join(B,'master.sqlite'));n=open_ro(os.path.join(B,'names.sqlite'))
 m.row_factory=sqlite3.Row
-from lib import AS_OF,lohi,znorm as znorm_
+from lib import AS_OF,lohi,rows_by,znorm as znorm_
 from rules import FLOOR,ovr as OVR,ivl,may,must,dlo,dhi,SYSCLS,turn_limit,variants,STOP_TAIL,MARK_TAIL,dist_m,NEAR,junction_not,covers
 TODAY=AS_OF;BASE=FLOOR;ON='ongoing'
 R=collections.OrderedDict()
@@ -506,13 +506,14 @@ _SJSPL={(l_,x_['node']):x_['new_id'] for x_ in json.load(open(os.path.join(ROOT,
 def _sj_alive(v,Ls,d):
     """그 칸이 날 d에 노선 Ls 소속인가(옛·새 선형이 함께 있는 구간에서 그날 칸만 고르게)"""
     return any(a_['line_id'] in Ls and (lohi(a_['valid_from'])[0] or '0000')<=d<((lohi(a_['valid_to'])[1] or '9999') if a_['valid_to'] not in (None,'ongoing') else '9999') for a_ in v)
+_SJE=rows_by((x for v in attr.values() for x in v),lambda x:x['line_id'])   # 노선 → 그 노선이었던 적이 있는 칸의 소속 행
 for z in _SJ:
     d0=z['from'];d1=z.get('to')
     if d1 and real(d0) and real(d1) and (datetime.date.fromisoformat(d1)-datetime.date.fromisoformat(d0)).days<30 and not z.get('short_ok'):continue
     Ls={z['line'],z.get('resume_line')}-{None}
     # 계통 전용 칸 행은 그 계통의 칸만 본다(같은 두 역 사이 본선 칸으로 돌지 않게)
     _d0=lohi(d0)[0] or d0;_dp=(datetime.date.fromisoformat(_d0)-datetime.timedelta(days=1)).isoformat() if real(_d0) else _d0
-    pool=set(redge.get(z['route'],())) if z.get('route') else ({e for e,v in attr.items() if _sj_alive(v,Ls,_d0) or _sj_alive(v,Ls,_dp)} or {e for e,v in attr.items() if any(a_['line_id'] in Ls for a_ in v)})
+    pool=set(redge.get(z['route'],())) if z.get('route') else ({e for e in {x['edge_id'] for l_ in Ls for x in _SJE.get(l_,())} if _sj_alive(attr[e],Ls,_d0) or _sj_alive(attr[e],Ls,_dp)} or {x['edge_id'] for l_ in Ls for x in _SJE.get(l_,())})
     # 계통을 적지 않은 행은 컴파일처럼 계통 전용 칸(옛 선형·지선 계통)을 빼고 먼저 찾고, 못 찾을 때만 넣는다
     def _adj(ps):
         ad_=collections.defaultdict(list)
@@ -985,7 +986,7 @@ for rid,s in rstop.items():
 rows.sort(reverse=True);put('I115 영업km가 직선거리보다 지나치게 긺',rows,40)
 put('I116 쓰이지 않는 예외 행(invariant_exceptions km_long)',[(r_,sorted(f_)) for r_,f_ in LONG_OK-_long_used])
 # ---- 정차·표시
-put('I117 공개 노드인데 위치 행 없음',[i for i in PUB if i not in {r[0] for r in m.execute('select node_id from node_position')}])
+put('I117 공개 노드인데 위치 행 없음',(lambda have:[i for i in PUB if i not in have])({r[0] for r in m.execute('select node_id from node_position')}))
 rows=[]
 for r in m.execute('select * from route_link'):
     if r['kind'] not in('transfer','branch','continue'):rows.append(r['kind'])

@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # 완성된 DB를 원자료와 전수 대조한다. 파이프라인의 판정 코드는 쓰지 않는다(노선도 HTML 해석 tools/wparse.py와 data/source 읽기만 빌린다). 결과: build/audit_ext.json
-import sqlite3,json,os,re,math,collections,csv,zipfile,unicodedata,sys
+import sqlite3,json,os,re,math,collections,csv,functools,zipfile,unicodedata,sys
 ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'tools'))
 from rules import FLOOR,ovr as OVR,ivl,variants,turn_limit,fuzzy_date,FUZZY_TAIL,dist_m
@@ -62,6 +62,7 @@ def info(k,sample,**kw):
 def counts(*ks):
     """항목 열쇠들의 건수(진행 줄에 찍는 용도)"""
     return {k:R[k]['n'] for k in ks}
+@functools.lru_cache(maxsize=None)
 def nz(s):
     s=unicodedata.normalize('NFKC',s or '')
     s=re.sub(r'[〈<(（].*?[〉>)）]','',s).replace('【旧】','').strip('*[] ')
