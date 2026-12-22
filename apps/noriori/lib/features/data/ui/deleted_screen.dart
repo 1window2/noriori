@@ -17,11 +17,11 @@ class DeletedScreen extends ConsumerWidget {
     final t = context.t.deleted;
     final messenger = ScaffoldMessenger.of(context);
     final commands = ref.read(deletedCommandsProvider);
-    final change = await commands.restore(record);
+    final (:change, :outside) = await commands.restoreChecked(record);
     ref.invalidate(deletedRecordsProvider);
     showUndoSnack(
       messenger,
-      message: t.restored,
+      message: outside ? t.restoredOutside : t.restored,
       undoLabel: context.mounted ? context.t.record.undo : '',
       onUndo: () => commands.undo(change),
     );

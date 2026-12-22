@@ -23,6 +23,12 @@ import 'service_splitter.dart';
 // 정해지면 칩·띠 색도 배지 색(사용자 결정 2026-12-22). 아니면 법적 노선 색.
 // 색·기호 자료는 팩 스키마 6의 두 표를 store가 읽어 넘긴 [RouteMarks]다. 계통이 구간을 덮는지는 칸 단위로 본다(계통 판의 부분을
 // 그날 펼친 칸이 구간의 칸을 모두 품음).
+//
+// 정차 조건(2026-12-22): 선로를 덮는 것만으로는 그 계통을 탔다고 할 수 없다. 계통을 권하거나 이름으로 붙이는 「탄 구간」의
+// 탄 역과 내린 역에 그날 그 계통이 서야 한다(五反田→恵比寿에 五反田를 지나치는 埼京線·湘南新宿ライン을 내지 않음). 탄 구간은
+// 계통이 이어 달리는 구간 묶음이고, 그 양 끝 가운데 「내려서 환승함」이 꺼진 경계(같은 열차로 직통)는 지나가기만 하면 된다.
+// 묶음 안 경계는 S·V 이음이라 지나가기만 하면 된다(이름은 토글과 무관하다는 v1.1.0-candidate-display.md §9-2와 같음). 정차역 목록이 없는 판은 모든 역에
+// 선다고 본다([NetServiceEdition.halts], 수는 [servicesWithoutStops]).
 
 /// 법적 노선과 이름이 같은 계통을 찾는다. 계통이 지나는 노선 가운데 이름(한 언어, 보통 ja)이 같은 것이다.
 Map<String, String> sameNamedServices(
@@ -118,20 +124,37 @@ List<LegMark> legMarks(
   final cover = _Cover.of(network, on);
   final legEdges = [for (var i = 0; i < legs.length; i++) _edgesOf(network, journey, i)];
   final covers = [for (var i = 0; i < legs.length; i++) cover.covering(legs[i].routeId, legEdges[i], rows)];
+  bool joins(int b) => b < calls.length && (calls[b].kind == BoundaryKind.service || calls[b].kind == BoundaryKind.via);
+  bool alightAt(int b) => alighted != null && b < alighted.length ? alighted[b] : (b < calls.length && calls[b].defaultAlighted);
+  // 고를 수 있는 계통: 덮고, 이 구간에서 고르면 묶일 범위의 두 끝에 선다
   final options = [
     for (var i = 0; i < legs.length; i++)
-      [for (final s in covers[i]) if (sameNamed[s] != legs[i].lineId) s]..sort(),
+      [
+        for (final s in covers[i])
+          if (sameNamed[s] != legs[i].lineId &&
+              (_boards(network, journey, cover, s, _reachOf(network, journey, joins, cover, s, i, picks), alightAt) ||
+                  _boards(network, journey, cover, s, (i, i), alightAt)))
+            s,
+      ]..sort(),
   ];
-  // 고른 계통: 그 계통이 그 구간을 덮을 때만 산다(판이 바뀌어 없어진 계통은 고르지 않은 것으로 본다)
+  // 고른 계통: 그 계통이 그 구간을 덮고, 그 구간이 든 고른 묶음의 두 끝에 설 때만 산다(판이 바뀌어 없어진 계통은 고르지 않은 것)
+  final raw = [for (var i = 0; i < legs.length; i++) i < picks.length ? picks[i] : null];
   final picked = [
     for (var i = 0; i < legs.length; i++)
       () {
-        final s = i < picks.length ? picks[i] : null;
-        return s != null && cover.covers(s, legs[i].routeId, legEdges[i]) ? s : null;
+        final s = raw[i];
+        if (s == null || !cover.covers(s, legs[i].routeId, legEdges[i])) return null;
+        var lo = i;
+        var hi = i;
+        while (lo > 0 && raw[lo - 1] == s && joins(lo - 1) && !alightAt(lo - 1)) {
+          lo--;
+        }
+        while (hi + 1 < legs.length && raw[hi + 1] == s && joins(hi) && !alightAt(hi)) {
+          hi++;
+        }
+        return _boards(network, journey, cover, s, (lo, hi), alightAt) ? s : null;
       }(),
   ];
-  bool joins(int b) => b < calls.length && (calls[b].kind == BoundaryKind.service || calls[b].kind == BoundaryKind.via);
-  bool alightAt(int b) => alighted != null && b < alighted.length ? alighted[b] : (b < calls.length && calls[b].defaultAlighted);
   final run = List.filled(legs.length, 0);
   final shown = List<String?>.filled(legs.length, null);
   final source = List.filled(legs.length, LegMarkSource.legal);
@@ -166,7 +189,10 @@ List<LegMark> legMarks(
       if (!own.any((s) => sameNamed[s] == line)) own.add('\u0000$line');
       common = common == null ? own : common.intersection(own);
     }
-    final only = common!.length == 1 && !common.single.startsWith('\u0000') ? common.single : null;
+    // 계통은 묶음의 두 끝(탄 역·내린 역)에 서야 한다. 법적 노선 자체는 늘 선다
+    final (lo, hi) = (i, k);
+    common!.removeWhere((s) => !s.startsWith('\u0000') && !_boards(network, journey, cover, s, (lo, hi), alightAt));
+    final only = common.length == 1 && !common.single.startsWith('\u0000') ? common.single : null;
     if (only != null) {
       for (var j = i; j <= k; j++) {
         run[j] = next;
@@ -272,11 +298,14 @@ List<ServiceOption> serviceOptions(
   final cover = _Cover.of(network, on);
   final edges = _edgesOf(network, journey, leg);
   final mine = journey.legs[leg];
+  bool alightAt(int b) => b < alighted.length ? alighted[b] : (b < calls.length && calls[b].defaultAlighted);
   final options = [
     for (final s in cover.covering(mine.routeId, edges, marks ?? RouteMarks.empty))
       if (sameNamed[s] != mine.lineId)
+        if (_fit(network, journey, cover, s, leg, _reach(network, journey, calls, cover, s, leg, picks, alighted, touched), alightAt)
+            case final reach?)
         () {
-          final (lo, hi) = _reach(network, journey, calls, cover, s, leg, picks, alighted, touched);
+          final (lo, hi) = reach;
           final stops = cover.stops(s);
           return ServiceOption(
             serviceId: s,
@@ -357,7 +386,10 @@ ServicePick pickLegService(
   }
   if (serviceId == null) return ServicePick(picks: out, boundaries: boundaries, also: const []);
   out[leg] = serviceId;
-  final (lo, hi) = _reach(network, journey, calls, cover, serviceId, leg, out, now, touched);
+  bool alightAt(int b) => b < now.length ? now[b] : (b < calls.length && calls[b].defaultAlighted);
+  final (lo, hi) = _fit(network, journey, cover, serviceId, leg, _reach(network, journey, calls, cover, serviceId, leg, out, now, touched),
+          alightAt) ??
+      (leg, leg);
   for (var i = lo; i <= hi; i++) {
     out[i] = serviceId;
   }
@@ -394,6 +426,50 @@ ServicePick pickLegService(
   }
   return (lo, hi);
 }
+
+/// [legMarks]가 구간 [leg]의 고를 거리를 셀 때의 묶일 범위. 사용자가 직접 켠 경계를 모르므로 S·V 이음 전부를 넘는다
+/// ([serviceOptions]는 [_reach]로 사용자가 켠 경계에서 멈춘다).
+(int, int) _reachOf(
+    Network network, Journey journey, bool Function(int b) joins, _Cover cover, String service, int leg, List<String?> picks) {
+  final legs = journey.legs;
+  bool free(int i) => i >= picks.length || picks[i] == null || i == leg;
+  bool covered(int i) => cover.covers(service, legs[i].routeId, _edgesOf(network, journey, i));
+  var lo = leg;
+  var hi = leg;
+  while (lo > 0 && joins(lo - 1) && free(lo - 1) && covered(lo - 1)) {
+    lo--;
+  }
+  while (hi + 1 < legs.length && joins(hi) && free(hi + 1) && covered(hi + 1)) {
+    hi++;
+  }
+  return (lo, hi);
+}
+
+/// 계통 [service]를 구간 묶음 [range](양 끝 포함)에서 탔다고 할 수 있는가: 묶음의 탄 역과 내린 역에 그날 그 계통이 선다.
+/// 그 끝이 「내려서 환승함」이 꺼진 경계(같은 열차로 직통)면 지나가기만 하면 된다. 경로의 맨 처음·맨 끝은 늘 서야 한다.
+bool _boards(Network network, Journey journey, _Cover cover, String service, (int, int) range, bool Function(int b) alightAt) {
+  final legs = journey.legs;
+  final (lo, hi) = range;
+  final boardFree = lo > 0 && !alightAt(lo - 1);
+  final alightFree = hi + 1 < legs.length && !alightAt(hi);
+  return (boardFree || cover.halts(service, legs[lo].from)) && (alightFree || cover.halts(service, legs[hi].to));
+}
+
+/// 계통 [service]를 구간 [leg]에서 고를 때 실제로 묶을 범위. 묶일 범위 [reach] 전체의 두 끝에 서면 그 범위, 아니면 그 구간 하나의
+/// 두 끝에 서면 그 구간만, 둘 다 아니면 null(고를 수 없음)이다.
+(int, int)? _fit(Network network, Journey journey, _Cover cover, String service, int leg, (int, int) reach, bool Function(int b) alightAt) {
+  if (_boards(network, journey, cover, service, reach, alightAt)) return reach;
+  if (reach != (leg, leg) && _boards(network, journey, cover, service, (leg, leg), alightAt)) return (leg, leg);
+  return null;
+}
+
+/// 정차역 목록이 없는 계통 판의 수. 그런 판은 모든 역에 선다고 보고(덮음만으로 판정) 정차 조건이 걸러 내지 못한다.
+/// 자료 보강의 크기를 시험이 적어 둔다.
+int servicesWithoutStops(Network network) => [
+      for (final service in network.data.services)
+        for (final edition in service.editions)
+          if (edition.stops == null) edition,
+    ].length;
 
 /// 구간이 지나는 칸. 후보 경로는 칸 열을 들고, 저장 기록에서 만든 경로는 펼쳐 얻는다.
 List<String> _edgesOf(Network network, Journey journey, int i) {
@@ -489,6 +565,14 @@ final class _Cover {
       for (final s in _byRoute[routeId] ?? const <String>[])
         if (!marks.wide(s) && covers(s, routeId, edges)) s,
     ]..sort();
+  }
+
+  /// 그날 판이 역 [node](같은 역 묶음의 노드 포함)에 서는가. 그날 판이 없으면 아니다. 정차역 목록이 없는 판은 모든 역에 선다.
+  bool halts(String service, String node) {
+    final edition = _edition(service);
+    if (edition == null) return false;
+    if (edition.stops == null) return true;
+    return edition.halts(node) || network.stationNodes(node).any(edition.halts);
   }
 
   List<ServiceStop> stops(String service) => _stops.putIfAbsent(service, () {

@@ -255,7 +255,7 @@ final class Ride extends UserRecord {
   final List<RideLeg> legs;
 
   /// 여러 노선 한 번에 기록의 묶음. 그때 만든 첫 기록의 ID다. 따로 남긴 기록은 null이다 (DESIGN §6.1).
-  /// 여정(`tripId`)과 달리 화면에서 묶거나 풀지 않고, 목록이 한 묶음으로 괄호를 그리는 근거만 된다.
+  /// 여정(`tripId`)과 달리 화면에서 묶거나 풀지 않고, 목록이 묶음 줄 하나로 접고 전체 수정이 함께 고치는 근거다.
   final RideId? journeyId;
 
   /// 묶음 안 차례(출발 노선 0부터). 나눈 조각은 원래 값을 물려받아 같은 값이 둘 이상일 수 있다.

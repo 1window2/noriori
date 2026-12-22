@@ -67,6 +67,11 @@ GoRouter _buildRouter(Widget map) => GoRouter(
             returnBack: state.uri.queryParameters['back'] == '1',
           ),
         ),
+        // 이어 탄 기록 전체 수정 (v1.1.0-journey-list-design §4.1). 열쇠는 묶음 ID다
+        GoRoute(
+          path: '/record/journey/:journeyKey',
+          builder: (context, state) => JourneyEditScreen(journeyKey: state.pathParameters['journeyKey']!),
+        ),
         GoRoute(
           path: '/record/:rideId',
           builder: (context, state) => RecordEditScreen(rideId: state.pathParameters['rideId']!),

@@ -93,6 +93,17 @@ class _FormState extends ConsumerState<_Form> {
 
   late final _fields = [_date, _times, _train, _car, _note];
 
+  /// 이어 탄 기록 묶음의 살아 있는 하위(묶음 차례). 이 기록이 그 하위면 하위 규칙(§5.2)이 얹힌다. 그릴 때마다 새로 읽는다.
+  List<Ride> _members = const [];
+
+  /// 묶음 안에서 이 기록의 자리. 하위가 아니면 -1이다.
+  int get _at => _members.length < 2 ? -1 : _members.indexWhere((ride) => ride.rideId == widget.ride.rideId);
+
+  bool get _member => _at >= 0;
+
+  /// 가운데 하위(첫·끝이 아님). 구간 카드가 잠긴다.
+  bool get _middle => _member && _at > 0 && _at < _members.length - 1;
+
   /// 마지막으로 읽은 지나는 역. 구간·날짜를 바꿔 다시 읽는 동안 갈아탄 역 칸이 사라졌다 나타나지 않게 한다
   Map<String, String> _lastStops = const {};
 
@@ -289,7 +300,15 @@ class _FormState extends ConsumerState<_Form> {
       );
 
   /// 구간 카드를 눌렀다. 노선을 모르는 기록은 노선부터 고른다.
+  ///
+  /// 이어 탄 기록의 하위면(§5.2): 가운데 하위는 잠겨 선택기를 열지 않고, 첫·끝 하위는 바깥 끝만 바꾼다. 결과의 안쪽 끝 역 묶음이
+  /// 그대로이고 날짜가 그대로일 때만 받는다(W2: 날짜는 묶음 전체의 것).
   Future<void> _editRoute() async {
+    final notices = ScaffoldMessenger.of(context);
+    if (_middle) {
+      showNotice(notices, context.t.editRide.journeyLocked);
+      return;
+    }
     final network = ref.read(networkProvider);
     final date = _draftDate;
     final DraftReady? result;
@@ -306,7 +325,31 @@ class _FormState extends ConsumerState<_Form> {
       result = await _openPicker(editSeedOf(network, _legs, date, widget.ride.rideId));
     }
     if (result == null || !mounted) return;
+    if (_member) {
+      final t = context.t.editRide;
+      if (result.dateInput != date) {
+        showNotice(notices, t.journeyDate);
+        return;
+      }
+      final groupOf = stationGroupOf(network);
+      final keep = _innerEnds(result.legs);
+      if (keep.any((same) => !same(groupOf))) {
+        showNotice(notices, t.journeyInnerEnd);
+        return;
+      }
+    }
     _apply(result);
+  }
+
+  /// 하위의 안쪽 끝(첫 하위면 도착, 끝 하위면 출발, 둘 다면 둘)이 [legs]에서도 같은 역 묶음인지 보는 검사들.
+  List<bool Function(String Function(String) groupOf)> _innerEnds(List<RideLeg> legs) {
+    final at = _at;
+    final stored = widget.ride.legs;
+    if (at < 0 || stored.isEmpty || legs.isEmpty) return const [];
+    return [
+      if (at < _members.length - 1) (groupOf) => groupOf(legs.last.toNode.value) == groupOf(stored.last.toNode.value),
+      if (at > 0) (groupOf) => groupOf(legs.first.fromNode.value) == groupOf(stored.first.fromNode.value),
+    ];
   }
 
   /// 여러 노선에 걸친 운행 계통 기록을 계통 입력 화면으로 다시 고른다. 기록 탭의 입력 상태를 건드리지 않게 제 범위로 덮어 연다.
@@ -518,6 +561,7 @@ class _FormState extends ConsumerState<_Form> {
     final messenger = ScaffoldMessenger.of(context);
     final t = context.t.record;
     final commands = ref.read(recordCommandsProvider);
+    final gap = _middle;
     final Change? change;
     try {
       change = await commands.delete(widget.ride.rideId);
@@ -534,7 +578,8 @@ class _FormState extends ConsumerState<_Form> {
     if (change case final done?) {
       showUndoSnack(
         messenger,
-        message: t.deleted,
+        // 가운데 하위를 지우면 묶음이 끊긴다. 묶음은 끊긴 채 하나로 남고 되살리면 다시 이어진다 (§5.4)
+        message: gap ? t.journeyGapDeleted : t.deleted,
         undoLabel: t.undo,
         onUndo: () => commands.undo(done),
       );
@@ -584,6 +629,25 @@ class _FormState extends ConsumerState<_Form> {
     final ends = RideInterpreter(network).endStops(draft);
     final editable = canEditRoute(network, ride);
     final byService = canRepickService(network, ride);
+    final journeyId = ride.journeyId;
+    _members = journeyId == null ? const [] : ref.watch(journeyMembersProvider(journeyId.value)).value ?? const [];
+    final member = _member;
+    final at = _at;
+    final shape = member ? rideJourneyShape(_members, stationGroupOf(network)) : JourneyShape.ok;
+    // 안쪽 끝이 이웃과 다른 노드(걸어서 갈아탐)면 그 끝은 켠 채 잠근다(환승)
+    bool walked(bool toEnd) {
+      if (!member || ride.legs.isEmpty) return false;
+      final neighbor = toEnd ? (at + 1 < _members.length ? _members[at + 1] : null) : (at > 0 ? _members[at - 1] : null);
+      if (neighbor == null || neighbor.legs.isEmpty) return false;
+      final mine = toEnd ? ride.legs.last.toNode : ride.legs.first.fromNode;
+      final theirs = toEnd ? neighbor.legs.first.fromNode : neighbor.legs.last.toNode;
+      return mine != theirs;
+    }
+
+    final walkFrom = walked(false);
+    final walkTo = walked(true);
+    // 묶음 날짜(첫 하위의 날짜)와 이 기록의 날짜가 다르면(옛 자료) 경고 색으로 알린다
+    final otherDate = member && _members.any((other) => other.dateInput != ride.dateInput);
     final splits = _splitsOf(network, ride);
     final dirty = _dirty;
     Widget field(TextEditingController controller, String label,
@@ -616,6 +680,17 @@ class _FormState extends ConsumerState<_Form> {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: const EdgeInsets.all(24),
             children: [
+              if (member)
+                _JourneyHeader(
+                  index: at,
+                  count: _members.length,
+                  check: !shape.isOk,
+                  // 이 화면과 바꿔 연다: 전체 수정이 이 기록의 구간·날짜를 바꾸거나 지울 수 있어, 낡은 값을 든 화면을 뒤에 남기지 않는다.
+                  // 고친 것이 있으면 먼저 저장한다(기록 나누기와 같음)
+                  onOpen: _saving || dirty
+                      ? null
+                      : () => context.pushReplacement('/record/journey/${Uri.encodeComponent(journeyId!.value)}'),
+                ),
               _RouteCard(
                 draft: draft,
                 stored: ride,
@@ -626,9 +701,10 @@ class _FormState extends ConsumerState<_Form> {
                 editable: editable || byService,
                 byService: byService,
                 onTap: _saving || !(editable || byService) ? null : (editable ? _editRoute : _editService),
+                locked: _middle ? t.journeyLocked : null,
               ),
               // 겹치는 구간(고를 운행 계통이 있음)의 표시용 계통. 한 노선 기록만이다: 여정은 한 번에 기록 화면, 계통 기록은 계통 입력이 맡는다
-              if (editable && ride.journeyId == null && ride.serviceId == null && !needsNewLine(network, _legs))
+              if (editable && ride.serviceId == null && !needsNewLine(network, _legs))
                 _ShownServiceRows(legs: _legs, date: draftDate, onTap: _saving ? null : _pickShown),
               if (changed || splits)
                 Wrap(
@@ -678,34 +754,52 @@ class _FormState extends ConsumerState<_Form> {
               ],
               // 날짜는 숫자·붙임표만 친다. 한글 자판 대신 숫자 자판을 띄운다
               // 적는 꼴(하루·달·해)을 칸 안에 보이고, 오른쪽 달력 단추는 탑승 기록 화면과 같은 날짜 대화상자를 연다(하루·달·해·날짜 모름)
-              field(
-                _date,
-                t.date,
-                error: _badDate ? rideDateRefusal(context, _date.text, today: ref.watch(todayProvider), allowFuture: true) : null,
-                keyboard: TextInputType.datetime,
-                hint: session.dateHint,
-                suffix: IconButton(
-                  tooltip: session.dateTitle,
-                  icon: const Icon(Icons.calendar_today_outlined),
-                  onPressed: _saving ? null : _pickDate,
+              // 이어 탄 기록의 하위는 날짜가 묶음 전체의 것이라 읽기 전용이다(달력 없음). 바꾸려면 전체 수정 (§5.2)
+              if (member)
+                TextField(
+                  controller: _date,
+                  readOnly: true,
+                  enableInteractiveSelection: false,
+                  decoration: InputDecoration(
+                    labelText: t.date,
+                    hintText: session.dateUnknown,
+                    helperText: t.journeyDate,
+                    helperStyle: otherDate ? TextStyle(color: tokens.noticeSuspended.title) : null,
+                  ),
+                )
+              else
+                field(
+                  _date,
+                  t.date,
+                  error: _badDate ? rideDateRefusal(context, _date.text, today: ref.watch(todayProvider), allowFuture: true) : null,
+                  keyboard: TextInputType.datetime,
+                  hint: session.dateHint,
+                  suffix: IconButton(
+                    tooltip: session.dateTitle,
+                    icon: const Icon(Icons.calendar_today_outlined),
+                    onPressed: _saving ? null : _pickDate,
+                  ),
                 ),
-              ),
               const SizedBox(height: 8),
               // 구조상 서지 않는 끝(분기점·신호장)은 내릴 수 없다. 스위치를 끄고 「통과」로 보인다. 저장값은 건드리지 않는다
               // (해석이 통과로 읽는다, DESIGN §2.8 해석 규칙)
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(t.fromAlighted),
-                subtitle: ends.from ? null : Text(context.t.journey.boundaryPassed),
-                value: ends.from && _fromAlighted,
-                onChanged: ends.from ? (value) => setState(() => _fromAlighted = value) : null,
+                subtitle: !ends.from
+                    ? Text(context.t.journey.boundaryPassed)
+                    : (walkFrom ? Text(context.t.journey.boundaryTransfer) : null),
+                value: ends.from && (_fromAlighted || walkFrom),
+                onChanged: ends.from && !walkFrom ? (value) => setState(() => _fromAlighted = value) : null,
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: Text(t.toAlighted),
-                subtitle: ends.to ? null : Text(context.t.journey.boundaryPassed),
-                value: ends.to && _toAlighted,
-                onChanged: ends.to ? (value) => setState(() => _toAlighted = value) : null,
+                subtitle: !ends.to
+                    ? Text(context.t.journey.boundaryPassed)
+                    : (walkTo ? Text(context.t.journey.boundaryTransfer) : null),
+                value: ends.to && (_toAlighted || walkTo),
+                onChanged: ends.to && !walkTo ? (value) => setState(() => _toAlighted = value) : null,
               ),
               if (stops.isNotEmpty)
                 ExpansionTile(
@@ -845,7 +939,11 @@ class _RouteCard extends ConsumerWidget {
     required this.today,
     this.ends = (from: true, to: true),
     this.byService = false,
+    this.locked,
   });
+
+  /// 이어 탄 기록의 가운데 하위라 잠겼으면 그 까닭(§5.2). 누르면 선택기 대신 까닭을 알린다.
+  final String? locked;
 
   /// 오늘(JST). 예정 기록(「곧 탈 구간」)의 「예정 · D-n」을 정한다.
   final String today;
@@ -943,7 +1041,7 @@ class _RouteCard extends ConsumerWidget {
     final toAlighted = draft.toAlighted && this.ends.to;
     final fromSpoken = fromAlighted ? t.record.boarded(name: fromName) : t.record.passedAt(name: fromName);
     final toSpoken = toAlighted ? t.record.gotOff(name: toName) : t.record.passedAt(name: toName);
-    final lock = !editable ? (stored.serviceId != null ? t.editRide.serviceLocked : t.editRide.multiLineLocked) : null;
+    final lock = locked ?? (!editable ? (stored.serviceId != null ? t.editRide.serviceLocked : t.editRide.multiLineLocked) : null);
     // 예정 기록(「곧 탈 구간」, DESIGN §5.5). 지난 날의 기록을 앞날로 바꾸는 중이면 통계에서 빠진다고 알린다
     final plannedText = plannedLabel(context, raw, today);
     final becomesPlanned = plannedText != null && !isPlannedInput(stored.dateInput, today);
@@ -1104,4 +1202,40 @@ final class _Question {
   final List<_Answer> answers;
   final bool byDirection;
   final List<RelocationOption> options;
+}
+
+/// 이어 탄 기록 하위의 머리 줄 (§5.2): 「이어 탄 기록 2/3」과 「전체 수정 ›」. 묶음이 깨졌으면 「확인 필요」도.
+class _JourneyHeader extends StatelessWidget {
+  const _JourneyHeader({required this.index, required this.count, required this.check, required this.onOpen});
+
+  final int index;
+  final int count;
+  final bool check;
+  final VoidCallback? onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t.editRide;
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        children: [
+          Text(t.journeyHeader(i: index + 1, n: count), style: text.titleSmall),
+          if (check) Text(context.t.record.journeyCheck, style: text.bodySmall?.copyWith(color: tokens.noticeSuspended.title)),
+          TextButton(
+            key: const ValueKey('edit-journey-open'),
+            onPressed: onOpen,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [Text(t.journeyOpen), const Icon(Icons.chevron_right, size: 18)],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

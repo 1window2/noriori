@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:noriori/app/date_text.dart';
 import 'package:noriori/app/router.dart';
 import 'package:noriori/app/session_providers.dart';
 import 'package:noriori/app/theme/app_theme.dart';
@@ -14,7 +15,7 @@ import 'package:noriori/app/widgets/tab_title.dart';
 import 'package:noriori/features/map/ui/map_home_screen.dart' show MapFeature;
 import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/controller/ride_query_controller.dart';
-import 'package:noriori/features/record/ui/journey_bracket.dart';
+import 'package:noriori/features/record/ui/journey_rows.dart';
 import 'package:noriori/features/record/ui/map_sheets.dart';
 import 'package:noriori/features/record/ui/record_list_screen.dart';
 import 'package:noriori/features/record/ui/ride_query_bar.dart';
@@ -564,77 +565,288 @@ void main() {
     }
   });
 
-  group('한 번에 기록 괄호', () {
-    RideSummary part(String id, int seq, String from, String to) => RideSummary(
+  group('이어 탄 기록 묶음 줄 (v1.1.0-journey-list-design §2·§3)', () {
+    RideSummary part(String id, int seq, String line, String from, String to, {String date = '2024-05-01', int created = 40}) =>
+        RideSummary(
           rideId: RideId(id),
           status: ResolveStatus.ok,
-          lineLabel: 'Very long line name for the narrow layout check',
+          lineLabel: line,
           fromLabel: from,
           toLabel: to,
+          fromNode: 'n_$from',
+          toNode: 'n_$to',
           lineId: 'l_jr',
-          date: '2024-05-01',
-          dateInput: '2024-05-01',
+          date: date,
+          dateInput: date,
           km10: 1234,
-          createdAtMs: 40,
-          updatedAtMs: 40,
-          fromAlighted: seq == 0,
-          toAlighted: seq == 2,
+          createdAtMs: created,
+          updatedAtMs: created,
+          fromAlighted: true,
+          toAlighted: true,
           lineIds: const {'l_jr'},
           journeyId: const RideId('j1'),
           journeySeq: seq,
         );
-    // 목록 차례와 묶음 차례가 다르게 넣는다
-    final bundle = [part('j3', 2, '다', '라'), part('j1', 0, '가', '나'), part('j2', 1, '나', '다')];
+    // 목록 차례와 묶음 차례가 다르게 넣는다. 노선 넷(가운데 둘은 「2개 노선 경유」)
+    final bundle = [
+      part('j4', 3, 'Fourth Line With A Long Name', '라', '마'),
+      part('j1', 0, 'First Line With A Long Name', '가', '나'),
+      part('j3', 2, 'Third Line', '다', '라'),
+      part('j2', 1, 'Second Line', '나', '다'),
+    ];
+    Finder head() => find.byType(JourneyHead);
+    Finder child(String from) => find.descendant(of: find.byType(JourneyChildRow), matching: _row(from));
 
     for (final locale in AppLocale.values) {
-      testWidgets('묶음은 출발 노선부터 괄호로 잇고 좁은 폭·큰 글자에서도 넘치지 않는다 (${locale.languageCode})', (tester) async {
-        final handle = tester.ensureSemantics();
-        final t = locale.buildSync().record;
-        await _pump(tester, _listHome(), overrides: _rides([...bundle, _b]), locale: locale, width: 320, scale: 2.0);
-        expect(tester.takeException(), isNull);
-        final brackets = tester.widgetList<JourneyBracket>(find.byType(JourneyBracket)).toList();
-        expect(brackets.map((b) => b.part), [BracketPart.first, BracketPart.middle, BracketPart.last]);
-        expect(_top(_row('가')), lessThan(_top(_row('나'))));
-        expect(_top(_row('나')), lessThan(_top(_row('다'))));
-        // 괄호는 줄 왼쪽 여백(24dp) 안이고 줄의 폭을 바꾸지 않는다
-        for (final rect in [for (final e in find.byType(JourneyBracket).evaluate()) tester.getRect(find.byWidget(e.widget))]) {
-          expect(rect.left, JourneyBracket.left);
-          expect(rect.right, lessThanOrEqualTo(24));
+      for (final (width, scale) in [(320.0, 1.4), (360.0, 1.0)]) {
+        testWidgets('접힌 묶음 줄 하나, 둘째 줄의 km·날짜는 늘 보이고 누르면 펼침·접힘 (${locale.languageCode} $width×$scale)', (tester) async {
+          final handle = tester.ensureSemantics();
+          final t = locale.buildSync();
+          await _pump(tester, _listHome(), overrides: _rides([...bundle, _b]), locale: locale, width: width, scale: scale);
+          expect(tester.takeException(), isNull);
+          expect(head(), findsOneWidget);
+          expect(find.byType(JourneyChildRow), findsNothing, reason: '기본 접힘');
+          expect(_row('가'), findsOneWidget, reason: '묶음 줄 첫 줄은 출발 → 도착');
+          expect(find.textContaining('마'), findsWidgets);
+          // 노선 열: 「A · 2개 노선 경유 · Z」, 고정부: km·날짜
+          expect(find.textContaining(t.record.journeyVia(n: 2)), findsOneWidget);
+          final fixed = find.descendant(of: head(), matching: find.textContaining(t.record.km(km: kmLabel(493600))));
+          expect(fixed, findsOneWidget);
+          final rect = tester.getRect(fixed);
+          expect(rect.right, lessThanOrEqualTo(width - journeyCardInset), reason: 'km·날짜가 잘리지 않는다');
+          final fixedText = tester.widget<Text>(fixed).data!;
+          expect(fixedText, contains(dateText(t, '2024-05-01')));
+          expect(tester.getSize(fixed).width, greaterThan(0));
+          // 화면 읽기: 건수 먼저, 펼치기 힌트
+          expect(find.bySemanticsLabel(RegExp('^${RegExp.escape(t.record.connectedRides(n: 4))}')), findsOneWidget);
+          // 펼치면 하위 넷이 묶음 차례로, 끝에 발
+          await tester.tap(head());
+          await tester.pumpAndSettle();
+          expect(find.byType(JourneyChildRow), findsNWidgets(4));
+          expect(find.byType(JourneyFoot), findsOneWidget);
+          expect(_top(child('가')), lessThan(_top(child('나'))));
+          expect(_top(child('나')), lessThan(_top(child('다'))));
+          expect(_top(child('다')), lessThan(_top(child('라'))));
+          expect(_top(find.byType(JourneyFoot)), lessThan(_top(_row('시부야'))), reason: '덩어리 끝 다음이 일반 줄');
+          expect(find.byIcon(Icons.chevron_right), findsNWidgets(4), reason: '하위 줄은 휴지통 대신 ›');
+          expect(find.bySemanticsLabel(RegExp(RegExp.escape(t.record.journeyPart(n: 4, i: 2)))), findsOneWidget);
+          expect(tester.takeException(), isNull);
+          await tester.tap(find.descendant(of: head(), matching: find.byIcon(Icons.expand_more)));
+          await tester.pumpAndSettle();
+          expect(find.byType(JourneyChildRow), findsNothing);
+          handle.dispose();
+        });
+      }
+    }
+
+    final cases = <(String, List<RideSummary>, List<String>)>[
+      ('하나', [part('j1', 0, '같은선', '가', '나'), part('j2', 1, '같은선', '나', '다')], ['같은선']),
+      ('둘', [part('j1', 0, '앞선', '가', '나'), part('j2', 1, '뒷선', '나', '다')], ['앞선', ' · ', '뒷선']),
+      (
+        '셋',
+        [part('j1', 0, '앞선', '가', '나'), part('j2', 1, '가운데선', '나', '다'), part('j3', 2, '뒷선', '다', '라')],
+        ['앞선', ' · 1개 노선 경유 · ', '뒷선'],
+      ),
+      (
+        '떨어진 같은 노선은 둘로 셈(山手→中央→山手)',
+        [part('j1', 0, '야마노테', '가', '나'), part('j2', 1, '주오', '나', '다'), part('j3', 2, '야마노테', '다', '라')],
+        ['야마노테', ' · 1개 노선 경유 · '],
+      ),
+    ];
+    for (final (name, rides, words) in cases) {
+      testWidgets('노선 열 문구: $name (W4)', (tester) async {
+        await _pump(tester, _listHome(), overrides: _rides(rides));
+        for (final word in words) {
+          expect(find.descendant(of: head(), matching: find.text(word)), findsWidgets, reason: word);
         }
-        final tiles = [for (final e in find.byType(RideTile).evaluate()) tester.getRect(find.byWidget(e.widget))];
-        expect(tiles.map((r) => r.width).toSet(), hasLength(1), reason: '묶인 줄과 혼자인 줄의 폭이 같다');
-        // 묶음 안 구분선은 괄호 자리를 비운다
-        final dividers = tester.widgetList<Divider>(find.byType(Divider)).toList();
-        expect(dividers.where((d) => d.indent == 16), hasLength(2));
-        // 화면 읽기는 묶음 첫 줄에서 건수를 먼저 읽는다
-        expect(find.bySemanticsLabel(RegExp('^${RegExp.escape(t.connectedRides(n: 3))}')), findsOneWidget);
-        handle.dispose();
+        if (rides.length == 2 && words.length == 1) expect(find.text(' · '), findsNothing);
       });
     }
 
-    testWidgets('고르는 동안 괄호는 체크박스 왼쪽에 있고, 거리 정렬에서는 풀린다', (tester) async {
-      // 고르기 머리 줄은 다른 좁은 폭 시험과 같은 1.3배로 본다
-      await _pump(tester, _listHome(), overrides: _rides([...bundle, _b]), width: 320, scale: 1.3);
-      await tester.longPress(_row('가'));
+    testWidgets('검색이 일부 하위에만 맞으면 저절로 펼치고 맞은 하위를 강조, 접으면 이 검색 동안 접힌 채', (tester) async {
+      final handle = tester.ensureSemantics();
+      final t = AppLocale.ko.buildSync().record;
+      await _pump(tester, _listHome(), overrides: _rides([...bundle, _b]));
+      final container = ProviderScope.containerOf(tester.element(find.byType(RecordListScreen)));
+      container.read(rideQueryProvider(RideScope.home).notifier).setText('Third');
       await tester.pumpAndSettle();
+      expect(find.byType(JourneyChildRow), findsNWidgets(4), reason: '맥락을 위해 하위 모두');
+      expect(find.bySemanticsLabel(RegExp('^${RegExp.escape(t.searchHit)}')), findsOneWidget);
+      final hit = tester.widget<JourneyChildRow>(find.ancestor(of: child('다'), matching: find.byType(JourneyChildRow)));
+      expect(hit.highlight, isTrue);
+      expect(_row('시부야'), findsNothing, reason: '맞지 않은 일반 줄은 숨김');
+      // 접으면 같은 검색 동안 접힌 채, 검색어를 바꾸면 다시 저절로
+      await tester.tap(head());
+      await tester.pumpAndSettle();
+      expect(find.byType(JourneyChildRow), findsNothing);
+      container.read(rideQueryProvider(RideScope.home).notifier).setText('Thir');
+      await tester.pumpAndSettle();
+      expect(find.byType(JourneyChildRow), findsNWidgets(4));
+      // 모두 맞으면 접힌 채
+      container.read(rideQueryProvider(RideScope.home).notifier).setText('Line');
+      await tester.pumpAndSettle();
+      expect(find.byType(JourneyChildRow), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('F13: 긴 묶음은 보이는 줄만 만들고, 강조 하위가 화면 밖이면 그 줄로 옮긴다', (tester) async {
+      final names = [for (var i = 0; i <= 20; i++) '역$i'];
+      final long = [for (var i = 0; i < 20; i++) part('p$i', i, i == 18 ? 'Target Line' : '노선$i', names[i], names[i + 1])];
+      await _pump(tester, _listHome(), overrides: _rides([...long, _b]));
+      final container = ProviderScope.containerOf(tester.element(find.byType(RecordListScreen)));
+      final query = container.read(rideQueryProvider(RideScope.home).notifier);
+      await tester.tap(head());
+      await tester.pumpAndSettle();
+      expect(find.byType(JourneyChildRow).evaluate().length, lessThan(20), reason: '보이는 줄만');
+      await tester.tap(head());
+      await tester.pumpAndSettle();
+      query.setText('Target');
+      await tester.pumpAndSettle();
+      final hit = find.byWidgetPredicate((w) => w is JourneyChildRow && w.highlight);
+      expect(hit, findsOneWidget);
+      final view = tester.getRect(find.byType(ListView).first);
+      expect(tester.getRect(hit).top, greaterThanOrEqualTo(view.top));
+      expect(tester.getRect(hit).bottom, lessThanOrEqualTo(view.bottom));
       expect(tester.takeException(), isNull);
-      final box = tester.getRect(find.byType(Checkbox).first);
-      final bracket = tester.getRect(find.byType(JourneyBracket).first);
-      expect(bracket.right, lessThanOrEqualTo(box.center.dx - 9), reason: '체크 상자의 그림(가운데 18dp)보다 왼쪽');
-      // 가로 표시 끝(괄호 칸 오른쪽)과 체크 상자 그림 사이가 붙지 않는다
-      expect(box.center.dx - 9 - bracket.right, greaterThanOrEqualTo(8));
-      // 괄호가 있는 줄과 없는 줄의 체크 상자·기록 줄 자리가 같다 (괄호는 폭을 늘리지 않는다)
-      final boxes = [for (final e in find.byType(Checkbox).evaluate()) tester.getRect(find.byWidget(e.widget)).left];
-      expect(boxes.toSet(), hasLength(1));
-      final tiles = [for (final e in find.byType(RideTile).evaluate()) tester.getRect(find.byWidget(e.widget))];
-      expect(tiles.map((r) => (r.left, r.width)).toSet(), hasLength(1));
+    });
+
+    testWidgets('연결 역에 맞으면 경계 양쪽 하위를 강조한다', (tester) async {
+      await _pump(tester, _listHome(), overrides: _rides([...bundle, _b]));
+      final container = ProviderScope.containerOf(tester.element(find.byType(RecordListScreen)));
+      container.read(rideQueryProvider(RideScope.home).notifier).setText('다');
+      await tester.pumpAndSettle();
+      final lit = [
+        for (final e in find.byType(JourneyChildRow).evaluate())
+          if ((e.widget as JourneyChildRow).highlight) (e.widget as JourneyChildRow).index,
+      ];
+      expect(lit, [1, 2], reason: '나→다, 다→라');
+    });
+
+    testWidgets('거르기만이면 접힌 채 「k/n 구간」', (tester) async {
+      final t = AppLocale.ko.buildSync().record;
+      final mixed = [part('j1', 0, 'A', '가', '나'), part('j2', 1, 'B', '나', '다'), part('j3', 2, 'C', '다', '라')];
+      final privateLeg = RideSummary(
+        rideId: mixed[1].rideId,
+        status: ResolveStatus.ok,
+        lineLabel: 'B',
+        fromLabel: '나',
+        toLabel: '다',
+        fromNode: 'n_나',
+        toNode: 'n_다',
+        lineId: 'l_pv',
+        date: '2024-05-01',
+        dateInput: '2024-05-01',
+        km10: 1234,
+        createdAtMs: 40,
+        updatedAtMs: 40,
+        fromAlighted: true,
+        toAlighted: true,
+        lineIds: const {'l_pv'},
+        journeyId: const RideId('j1'),
+        journeySeq: 1,
+      );
+      await _pump(tester, _listHome(), overrides: _rides([mixed[0], privateLeg, mixed[2]]));
+      final container = ProviderScope.containerOf(tester.element(find.byType(RecordListScreen)));
+      container.read(rideQueryProvider(RideScope.home).notifier).setFilter(const RideFilter(nonJr: false));
+      await tester.pumpAndSettle();
+      expect(find.byType(JourneyChildRow), findsNothing);
+      expect(find.textContaining(t.journeyMatched(k: 2, n: 3)), findsOneWidget);
+    });
+
+    testWidgets('연필은 전체 수정 주소로, 휴지통은 묶음째 지우고 묻지 않고 되돌리기 알림', (tester) async {
+      LocaleSettings.setLocaleSync(AppLocale.ko);
+      final t = AppLocale.ko.buildSync().record;
+      final dir = Directory.systemTemp.createTempSync('journey-trash');
+      final db = UserDb(openDirect(File('${dir.path}/user.sqlite')));
+      final store = RecordStore(db, interpreter: RideInterpreter(_network), now: () => 5000);
+      Ride ride(String id, int seq, String from, String to) => Ride(
+            rideId: RideId(id),
+            legs: [
+              RideLeg(
+                seq: 0,
+                lineId: const LineId('l_jr'),
+                routeId: const RouteId('r'),
+                fromNode: NodeId('n_$from'),
+                toNode: NodeId('n_$to'),
+                lineLabel: 'L',
+                fromLabel: from,
+                toLabel: to,
+              ),
+            ],
+            datasetVersion: 'e',
+            createdAt: 1,
+            updatedAt: 1,
+            deviceId: 'd',
+            journeyId: const RideId('j1'),
+            journeySeq: seq,
+          );
+      await tester.runAsync(() => store.apply(Change(before: const [], after: [ride('j1', 0, '가', '나'), ride('j2', 1, '나', '다')])));
+      final router = GoRouter(routes: [
+        GoRoute(path: '/', builder: (context, state) => _listHome()),
+        GoRoute(path: '/record/journey/:key', builder: (context, state) => Text('edit ${state.pathParameters['key']}')),
+      ]);
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          networkProvider.overrideWithValue(_network),
+          ..._rides([part('j1', 0, 'A', '가', '나'), part('j2', 1, 'B', '나', '다')]),
+          recordCommandsProvider.overrideWithValue(RecordCommands(store, () => 6000)),
+        ],
+        child: TranslationProvider(
+          child: MaterialApp.router(
+            theme: appTheme(Brightness.light),
+            locale: AppLocale.ko.flutterLocale,
+            supportedLocales: AppLocaleUtils.supportedLocales,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            routerConfig: router,
+          ),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(t.journeyEdit(from: '가', to: '다')));
+      await tester.pumpAndSettle();
+      expect(find.text('edit j1'), findsOneWidget);
+      router.pop();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(t.journeyDelete(from: '가', to: '다')));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      await tester.pump();
+      expect(find.byType(AlertDialog), findsNothing, reason: '묻지 않는다');
+      final all = (await tester.runAsync(store.allRides))!;
+      expect(all.every((r) => r.isDeleted), isTrue);
+      await tester.pump(const Duration(milliseconds: 750));
+      expect(find.text(t.journeyDeleted(n: 2)), findsOneWidget);
+      await tester.tap(find.text(t.undo));
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
+      expect((await tester.runAsync(store.allRides))!.every((r) => !r.isDeleted), isTrue);
+      await tester.runAsync(db.close);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('고르기: 머리를 길게 누르면 묶음째, 하위 하나만 고르면 머리는 「일부」, 거리 정렬에서도 묶음이 선다', (tester) async {
+      final t = AppLocale.ko.buildSync().record;
+      await _pump(tester, _listHome(), overrides: _rides([...bundle, _b]), width: 320, scale: 1.3);
+      await tester.longPress(head());
+      await tester.pumpAndSettle();
+      expect(find.text(t.picked(count: 4)), findsOneWidget);
+      expect(tester.widget<Checkbox>(find.descendant(of: head(), matching: find.byType(Checkbox))).value, isTrue);
+      expect(find.byTooltip(t.journeyDelete(from: '가', to: '마')), findsNothing, reason: '고르는 동안 연필·휴지통 숨김');
+      // 머리 누름 = 고르기(모두 풀기)
+      await tester.tap(head());
+      await tester.pumpAndSettle();
+      expect(find.byType(Checkbox), findsNothing, reason: '다 풀리면 고르기 끝');
+      // 펼친 뒤 하위 하나만
+      await tester.tap(head());
+      await tester.pumpAndSettle();
+      await tester.longPress(child('나'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Checkbox>(find.descendant(of: head(), matching: find.byType(Checkbox))).value, isNull);
+      expect(tester.takeException(), isNull);
       await tester.tap(find.byTooltip('취소'));
       await tester.pumpAndSettle();
       final container = ProviderScope.containerOf(tester.element(find.byType(RecordListScreen)));
       container.read(rideQueryProvider(RideScope.home).notifier).setSort(const RideSort(key: RideSortKey.distance));
       await tester.pumpAndSettle();
-      expect(find.byType(JourneyBracket), findsNothing);
-      expect(tester.takeException(), isNull);
+      expect(head(), findsOneWidget, reason: '거리 정렬에서도 묶음');
     });
   });
 

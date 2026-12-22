@@ -153,6 +153,17 @@ final class RideTextHits {
   late final Set<String> nodes;
   late final Set<String> lines;
 
+  /// 역 하나(노드 [node], 저장 이름표 [label])가 검색어에 맞는가. 연결 역 강조가 쓴다.
+  bool nodeMatches(String? node, String label) => matcher.matches(label) || (node != null && nodes.contains(node));
+
+  /// 기록 [ride]의 도착 역(또는 [toEnd]가 거짓이면 출발 역)이 검색어에 맞는가.
+  bool endMatches(RideSummary ride, {required bool toEnd}) {
+    final at = _index.nodes[ride.rideId];
+    return toEnd
+        ? nodeMatches(at?.toNode ?? ride.toNode, ride.toLabel)
+        : nodeMatches(at?.fromNode ?? ride.fromNode, ride.fromLabel);
+  }
+
   /// 기록 하나가 검색어에 맞는가. 노선·운행 계통 이름은 늘 보고, 역은 [filter]가 고른 범위만 본다.
   /// 이름을 다시 읽지 못한(판에 없는) 기록은 저장 당시 라벨로 견준다.
   bool matches(RideSummary ride, RideFilter filter) {
@@ -204,28 +215,55 @@ List<RideSummary> applyRideQuery(
 /// 같은 값이면 정해진 차례로 가른다: 탑승일자 내림차순(모름은 아래) → 추가일자 내림차순 → 수정일자 내림차순 →
 /// 거리 내림차순(없음은 아래) → 기록 ID 오름차순. 그래서 같은 목록은 늘 같은 차례다.
 List<RideSummary> sortRides(Iterable<RideSummary> rides, RideSort sort) {
-  int first(RideSummary a, RideSummary b) {
-    final order = switch (sort.key) {
-      RideSortKey.rideDate => _nullsLast(a.shownDate, b.shownDate, descending: sort.descending),
-      RideSortKey.distance => _nullsLast(a.km10, b.km10, descending: sort.descending),
-      RideSortKey.added => a.createdAtMs.compareTo(b.createdAtMs),
-      RideSortKey.updated => a.updatedAtMs.compareTo(b.updatedAtMs),
-    };
-    // 모름·없음은 [_nullsLast]가 이미 방향을 넣었다
-    return switch (sort.key) {
-      RideSortKey.rideDate || RideSortKey.distance => order,
-      _ => sort.descending ? -order : order,
-    };
-  }
+  final keyed = [for (final ride in rides) (ride: ride, key: _SortKey.ofRide(ride))];
+  keyed.sort((a, b) => _SortKey.compare(a.key, b.key, sort));
+  return [for (final item in keyed) item.ride];
+}
 
-  int chain(RideSummary a, RideSummary b) {
+/// 단위 하나의 정렬 값. 기록이면 그 값, 이어 탄 기록 묶음이면 묶음 줄 값이다 (v1.1.0-journey-list-design §1.3).
+final class _SortKey {
+  const _SortKey({required this.date, required this.km10, required this.created, required this.updated, required this.id});
+
+  _SortKey.ofRide(RideSummary ride)
+      : this(date: ride.shownDate, km10: ride.km10, created: ride.createdAtMs, updated: ride.updatedAtMs, id: ride.rideId.value);
+
+  _SortKey.ofJourney(RideJourney journey)
+      : this(
+          date: journey.sortDate,
+          km10: journey.km10,
+          created: journey.createdAtMs,
+          updated: journey.updatedAtMs,
+          id: journey.key.value,
+        );
+
+  final String? date;
+  final int? km10;
+  final int created;
+  final int updated;
+  final String id;
+
+  static int compare(_SortKey a, _SortKey b, RideSort sort) {
+    int first() {
+      final order = switch (sort.key) {
+        RideSortKey.rideDate => _nullsLast(a.date, b.date, descending: sort.descending),
+        RideSortKey.distance => _nullsLast(a.km10, b.km10, descending: sort.descending),
+        RideSortKey.added => a.created.compareTo(b.created),
+        RideSortKey.updated => a.updated.compareTo(b.updated),
+      };
+      // 모름·없음은 [_nullsLast]가 이미 방향을 넣었다
+      return switch (sort.key) {
+        RideSortKey.rideDate || RideSortKey.distance => order,
+        _ => sort.descending ? -order : order,
+      };
+    }
+
     final steps = <int Function()>[
-      () => first(a, b),
-      () => _nullsLast(a.shownDate, b.shownDate, descending: true),
-      () => b.createdAtMs.compareTo(a.createdAtMs),
-      () => b.updatedAtMs.compareTo(a.updatedAtMs),
+      first,
+      () => _nullsLast(a.date, b.date, descending: true),
+      () => b.created.compareTo(a.created),
+      () => b.updated.compareTo(a.updated),
       () => _nullsLast(a.km10, b.km10, descending: true),
-      () => a.rideId.value.compareTo(b.rideId.value),
+      () => a.id.compareTo(b.id),
     ];
     for (final step in steps) {
       final order = step();
@@ -233,8 +271,6 @@ List<RideSummary> sortRides(Iterable<RideSummary> rides, RideSort sort) {
     }
     return 0;
   }
-
-  return rides.toList()..sort(chain);
 }
 
 /// 값이 없는 쪽이 방향과 상관없이 뒤다.
@@ -244,41 +280,228 @@ int _nullsLast(Comparable<dynamic>? a, Comparable<dynamic>? b, {required bool de
   return descending ? -order : order;
 }
 
-/// 목록 한 줄이 한 번에 기록 괄호의 어디에 있는가 (DESIGN §6.1).
-enum BracketPart { none, first, middle, last }
+/// 이어 탄 기록 묶음의 열쇠(`journey_id`). 기록 ID와 같은 집합에 넣지 않는다 (v1.1.0-journey-list-design §2.3).
+/// 전체 수정으로 하위 ID가 바뀌어도 묶음 ID는 그대로라 펼침이 남는다.
+extension type const JourneyKey(String value) {}
 
-/// 목록 한 줄: 기록과 괄호 자리.
-typedef RideRow = ({RideSummary ride, BracketPart part});
+/// 상태가 나쁜 차례. 묶음 줄은 하위 가운데 가장 나쁜 것을 보인다.
+int _statusRank(ResolveStatus status) => switch (status) {
+      ResolveStatus.ok => 0,
+      ResolveStatus.partial => 1,
+      ResolveStatus.needsInput => 2,
+      ResolveStatus.unknownRef => 3,
+      ResolveStatus.invalid => 4,
+      ResolveStatus.error => 5,
+    };
 
-/// 정렬한 목록에서 한 번에 기록 묶음을 붙여 세운다 (docs/research/v1.1.0-design.md §4.3).
-///
-/// 탑승일자·추가일자 정렬에서만 묶는다. 거리·수정일자 정렬은 묶음이 흩어지는 것이 정렬의 뜻이라 묶지 않는다.
-/// 묶음은 첫 기록이 선 자리에 서고, 오름·내림은 묶음 사이 차례에만 듣는다. 묶음 안은 늘 출발 노선 → 도착 노선
-/// (`journeySeq`, 만든 시각, ID)이다. 탑승일자 정렬에서는 날짜를 따로 고친 기록이 묶음에서 빠져 자기 날짜에 선다.
-/// 거르기·검색 뒤 남은 것끼리 묶으므로 하나만 남으면 괄호가 없다.
-List<RideRow> groupRides(List<RideSummary> sorted, RideSort sort) {
-  if (sort.key != RideSortKey.rideDate && sort.key != RideSortKey.added) {
-    return [for (final ride in sorted) (ride: ride, part: BracketPart.none)];
+/// 이어 탄 기록 묶음 하나: 같은 `journey_id`에서 살아 있는 기록 2건 이상과 묶음 줄 값 (v1.1.0-journey-list-design §1.2).
+/// 값은 늘 묶음 전체다(검색·거르기·자리와 상관없이).
+final class RideJourney {
+  RideJourney(this.key, List<RideSummary> members, {this.shape = JourneyShape.ok})
+      : members = List.unmodifiable(members),
+        assert(members.length >= 2);
+
+  final JourneyKey key;
+
+  /// 묶음 차례(`journey_seq`, 만든 시각, ID)로 선 하위.
+  final List<RideSummary> members;
+
+  /// 묶음 모양(§7.2). ok가 아니면 묶음 줄에 「확인 필요」.
+  final JourneyShape shape;
+
+  RideSummary get first => members.first;
+  RideSummary get last => members.last;
+
+  /// 하위 차례의 노선 이름에서 이웃한 같은 노선을 접은 열. 山手線→中央線→山手線은 셋이다.
+  late final List<String> lines = () {
+    final out = <String>[];
+    for (final ride in members) {
+      final name = ride.serviceName ?? ride.lineLabel;
+      if (out.isEmpty || out.last != name) out.add(name);
+    }
+    return out;
+  }();
+
+  /// 하위 거리의 합(km × 10). 모두 모르면 null이다.
+  late final int? km10 = members.every((ride) => ride.km10 == null)
+      ? null
+      : members.fold<int>(0, (sum, ride) => sum + (ride.km10 ?? 0));
+
+  /// 거리를 모르는 하위가 섞였다. 아는 것의 합에 「?」를 붙인다.
+  bool get kmPartial => km10 != null && members.any((ride) => ride.km10 == null);
+
+  /// 날짜가 가장 이른·늦은 하위의 날짜 원문(하위 `shownDate`를 펼친 lo 최소·hi 최대). 모두 모르면 null이다.
+  late final String? dateFrom = _dateEnd(lo: true);
+  late final String? dateTo = _dateEnd(lo: false);
+
+  /// 하위마다 날짜가 같다(모르는 하위 없음).
+  bool get sameDate => members.every((ride) => ride.shownDate != null && ride.shownDate == first.shownDate);
+
+  /// 날짜를 모르는 하위가 섞였다(전부 모름은 아님).
+  bool get dateMixed => dateFrom != null && members.any((ride) => ride.shownDate == null);
+
+  /// 정렬 값: lo가 가장 이른 하위의 날짜 원문. 모두 모르면 null(맨 아래)이다.
+  String? get sortDate => dateFrom;
+
+  /// 예정 기록인지 볼 날짜 원문(가장 이른 하위의 입력).
+  String? get dateInput {
+    for (final ride in members) {
+      if (ride.shownDate == dateFrom) return ride.dateInput;
+    }
+    return first.dateInput;
   }
-  Object? key(RideSummary ride) => switch (ride.journeyId) {
-        null => null,
-        final id => sort.key == RideSortKey.rideDate ? (id, ride.dateInput) : id,
+
+  late final int createdAtMs = members.map((ride) => ride.createdAtMs).reduce((a, b) => a < b ? a : b);
+  late final int updatedAtMs = members.map((ride) => ride.updatedAtMs).reduce((a, b) => a > b ? a : b);
+
+  /// 하위 가운데 가장 나쁜 상태.
+  late final ResolveStatus status =
+      members.map((ride) => ride.status).reduce((a, b) => _statusRank(a) >= _statusRank(b) ? a : b);
+
+  String? _dateEnd({required bool lo}) {
+    String? best;
+    String? bestKey;
+    for (final ride in members) {
+      final raw = ride.shownDate;
+      if (raw == null) continue;
+      final DateSpan span;
+      try {
+        span = DateSpan.parse(raw);
+      } on FormatException {
+        continue;
+      }
+      final key = lo ? span.lo : span.hi;
+      if (bestKey == null || (lo ? key.compareTo(bestKey) < 0 : key.compareTo(bestKey) > 0)) {
+        best = raw;
+        bestKey = key;
+      }
+    }
+    return best;
+  }
+}
+
+/// 목록 한 단위: 기록 하나이거나 이어 탄 기록 묶음 하나 (v1.1.0-journey-list-design §1.1).
+sealed class RideListUnit {
+  const RideListUnit();
+}
+
+final class SingleUnit extends RideListUnit {
+  const SingleUnit(this.ride);
+
+  final RideSummary ride;
+}
+
+/// 이어 탄 기록 묶음 단위. [matched]는 검색·거르기·자리에 맞은 하위, [highlight]는 펼쳤을 때 강조할 하위다.
+/// [autoExpand]면 사용자가 접지 않은 한 펼쳐 보이고(검색어·노선/역 자리가 일부에만 맞음), [partial]이면 거르기만으로 일부만 맞아
+/// 접힌 줄에 「k/n 구간」을 단다 (§3.1).
+final class JourneyUnit extends RideListUnit {
+  const JourneyUnit(
+    this.journey, {
+    required this.matched,
+    this.highlight = const {},
+    this.autoExpand = false,
+    this.partial = false,
+  });
+
+  final RideJourney journey;
+  final Set<RideId> matched;
+  final Set<RideId> highlight;
+  final bool autoExpand;
+  final bool partial;
+
+  JourneyKey get key => journey.key;
+}
+
+/// 거르고 찾은 뒤 단위로 세운 목록. [rides]는 맞은 기록(단위 차례, 묶음 안은 묶음 차례)이다. 「모두 선택」과 빈 목록 판정이 쓴다.
+typedef ArrangedRides = ({List<RideListUnit> units, List<RideSummary> rides});
+
+/// 목록을 단위로 세운다 (v1.1.0-journey-list-design §1·§3).
+///
+/// 1. [all](자리 밖 형제까지, 살아 있는 모든 기록)을 묶음으로 모은다. 살아 있는 형제가 없는 묶음 기록은 기록 하나다.
+/// 2. 기록마다 거르기·검색어·자리([within], null이면 자리 없음)에 맞는지 본다. 하나도 맞지 않은 단위는 숨긴다.
+/// 3. 검색어나 자리가 묶음의 일부에만 맞으면 저절로 펼치고 맞은 하위를 강조한다. 검색어에 맞은 역이 두 하위의 경계(앞 하위 도착
+///    역 묶음 = 뒤 하위 출발 역 묶음)면 두 하위 모두 맞은 것으로 본다(두 하위가 다른 거르기를 지날 때만). 거르기만으로 일부만 맞으면
+///    접힌 채 「k/n 구간」이다.
+/// 4. 단위를 정렬한다. 묶음은 묶음 줄 값으로 선다.
+///
+/// [groupOf]는 역 묶음이다. 묶음 모양 판정(§7.2)과 연결 역 강조가 쓴다.
+ArrangedRides arrangeRides(
+  List<RideSummary> all,
+  RideQuery query, {
+  required Set<RailTone> Function(RideSummary ride) tonesOf,
+  RideSearchIndex index = const RideSearchIndex(),
+  String? today,
+  Set<RideId>? within,
+  String Function(String node)? groupOf,
+}) {
+  final group = groupOf ?? (node) => node;
+  final text = query.text.trim();
+  final hits = text.isEmpty ? null : RideTextHits(text, index);
+  final filter = query.filter;
+  bool passes(RideSummary ride) => ridePasses(ride, filter, tonesOf(ride), today: today) && (within == null || within.contains(ride.rideId));
+  bool hit(RideSummary ride) => passes(ride) && (hits == null || hits.matches(ride, filter));
+  final units = <RideListUnit>[];
+  for (final bucket in _buckets(all, (ride) => ride.journeyId)) {
+    if (bucket.length < 2) {
+      if (hit(bucket.single)) units.add(SingleUnit(bucket.single));
+      continue;
+    }
+    final matched = {for (final ride in bucket) if (hit(ride)) ride.rideId};
+    // 연결 역: 검색어에 맞은 역이 두 하위의 경계면 두 하위 모두
+    if (hits != null && (filter.matchFrom || filter.matchTo)) {
+      for (var b = 0; b + 1 < bucket.length; b++) {
+        final a = bucket[b];
+        final c = bucket[b + 1];
+        final x = a.toNode;
+        final y = c.fromNode;
+        if (x == null || y == null || group(x) != group(y)) continue;
+        if (!hits.endMatches(a, toEnd: true) && !hits.endMatches(c, toEnd: false)) continue;
+        if (!passes(a) || !passes(c)) continue;
+        matched
+          ..add(a.rideId)
+          ..add(c.rideId);
+      }
+    }
+    if (matched.isEmpty) continue;
+    final journey = RideJourney(
+      JourneyKey(bucket.first.journeyId!.value),
+      bucket,
+      shape: journeyShape([
+        for (final ride in bucket)
+          (seq: ride.journeySeq, from: ride.fromNode, to: ride.toNode, fromAlighted: ride.fromAlighted, toAlighted: ride.toAlighted),
+      ], group),
+    );
+    final some = matched.length < bucket.length;
+    final narrow = hits != null || within != null;
+    units.add(JourneyUnit(
+      journey,
+      matched: matched,
+      highlight: some ? matched : const {},
+      autoExpand: some && narrow,
+      partial: some && !narrow,
+    ));
+  }
+  _SortKey keyOf(RideListUnit unit) => switch (unit) {
+        SingleUnit(:final ride) => _SortKey.ofRide(ride),
+        JourneyUnit(:final journey) => _SortKey.ofJourney(journey),
       };
-  return [
-    for (final bucket in _buckets(sorted, key))
-      if (bucket.length < 2)
-        (ride: bucket.single, part: BracketPart.none)
-      else
-        for (final (i, ride) in bucket.indexed)
-          (
-            ride: ride,
-            part: i == 0 ? BracketPart.first : (i == bucket.length - 1 ? BracketPart.last : BracketPart.middle),
-          ),
-  ];
+  final keyed = [for (final unit in units) (unit: unit, key: keyOf(unit))];
+  keyed.sort((a, b) => _SortKey.compare(a.key, b.key, query.sort));
+  final sorted = [for (final item in keyed) item.unit];
+  return (
+    units: sorted,
+    rides: [
+      for (final unit in sorted)
+        ...switch (unit) {
+          SingleUnit(:final ride) => [ride],
+          JourneyUnit(:final journey, :final matched) => [for (final ride in journey.members) if (matched.contains(ride.rideId)) ride],
+        },
+    ],
+  );
 }
 
 /// 한 번에 기록 묶음 안의 기록을 출발 노선부터 세운다. 묶음은 첫 기록이 선 자리에 선다. 여정 화면이 쓴다
-/// (여정 안은 이미 한 묶음이라 괄호는 그리지 않는다).
+/// (여정 안은 이미 한 묶음이라 묶음 줄은 그리지 않는다).
 List<RideSummary> orderJourneys(List<RideSummary> rides) => [
       for (final bucket in _buckets(rides, (ride) => ride.journeyId)) ...bucket,
     ];

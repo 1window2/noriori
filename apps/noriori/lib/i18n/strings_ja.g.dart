@@ -308,6 +308,18 @@ class _Translations$record$ja implements Translations$record$ko {
 	@override String stationRides({required Object n}) => 'この駅を通った記録 · ${n}件';
 	@override String get showRides => '記録を見る';
 	@override String visitDelete({required Object name}) => '削除: ${name}';
+	@override String journeyVia({required Object n}) => '${n}路線経由';
+	@override String journeyMatched({required Object k, required Object n}) => '${k}/${n}区間';
+	@override String get journeyCheck => '要確認';
+	@override String journeyEdit({required Object from, required Object to}) => '乗り継ぎ記録を編集: ${from}→${to}';
+	@override String journeyDelete({required Object from, required Object to}) => '乗り継ぎ記録を削除: ${from}→${to}';
+	@override String journeyDeleted({required Object n}) => '乗り継ぎ記録${n}件を削除';
+	@override String get journeyGapDeleted => '中間の記録を削除・乗り継ぎが途切れた';
+	@override String journeyPart({required Object n, required Object i}) => '${n}件中${i}件目';
+	@override String get journeyDateSome => '一部不明';
+	@override String get searchHit => '検索結果';
+	@override String get expand => '展開';
+	@override String get collapse => '折りたたむ';
 }
 
 // Path: stats
@@ -781,6 +793,11 @@ class _Translations$editRide$ja implements Translations$editRide$ko {
 	@override String get split => '記録を分割';
 	@override String get saveBeforeSplit => '保存後に可能';
 	@override String get serviceRepick => '運行系統から選び直し';
+	@override String journeyHeader({required Object i, required Object n}) => '乗り継ぎ記録 ${i}/${n}';
+	@override String get journeyOpen => 'まとめて編集';
+	@override String get journeyLocked => '乗り継ぎ記録の区間・まとめて編集で変更';
+	@override String get journeyInnerEnd => '内側の端はまとめて編集で変更';
+	@override String get journeyDate => '乗り継ぎ記録全体の日付';
 }
 
 // Path: split
@@ -892,6 +909,7 @@ class _Translations$deleted$ja implements Translations$deleted$ko {
 	@override String fileDeleted({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n,
 		other: '記録${n}件を削除済',
 	);
+	@override String get restoredOutside => 'まとまりの外に復元';
 }
 
 // Path: complete
@@ -1099,6 +1117,21 @@ class _Translations$journey$ja implements Translations$journey$ko {
 	@override String get stopExit => '降車';
 	@override String get walkTransfer => '徒歩連絡';
 	@override String viaChip({required Object i, required Object name}) => '経由${i}・${name}';
+	@override String get editTitle => '乗り継ぎ記録を編集';
+	@override String get editSave => '保存';
+	@override String get storedRoute => '保存した経路';
+	@override String get storedRestore => '保存した経路に戻す';
+	@override String get datesDiffer => '記録ごとに日付が異なる・日付を直すと統一';
+	@override String get serviceCleared => 'その日に無い運行系統・未指定に変更';
+	@override String memoLoss({required Object n}) => 'メモのある記録${n}件を削除・ゴミ箱に30日保管';
+	@override String get memoMoved => 'メモが移る記録';
+	@override String get editConfirm => '保存前の確認';
+	@override String get editDelete => '乗り継ぎ記録を削除';
+	@override String get editSaved => '乗り継ぎ記録を更新';
+	@override String get overlapHint => '要確認・経路を選ぶと整理';
+	@override String get splitMerged => '分割した記録は路線ごとに1件にまとまる';
+	@override String get gapNote => '途切れた区間・経路を選ぶとつながる';
+	@override String get pairNote => '乗降が記録ごとに異なる・保存すると統一';
 }
 
 // Path: years
@@ -1771,6 +1804,18 @@ extension on TranslationsJa {
 			'record.stationRides' => ({required Object n}) => 'この駅を通った記録 · ${n}件',
 			'record.showRides' => '記録を見る',
 			'record.visitDelete' => ({required Object name}) => '削除: ${name}',
+			'record.journeyVia' => ({required Object n}) => '${n}路線経由',
+			'record.journeyMatched' => ({required Object k, required Object n}) => '${k}/${n}区間',
+			'record.journeyCheck' => '要確認',
+			'record.journeyEdit' => ({required Object from, required Object to}) => '乗り継ぎ記録を編集: ${from}→${to}',
+			'record.journeyDelete' => ({required Object from, required Object to}) => '乗り継ぎ記録を削除: ${from}→${to}',
+			'record.journeyDeleted' => ({required Object n}) => '乗り継ぎ記録${n}件を削除',
+			'record.journeyGapDeleted' => '中間の記録を削除・乗り継ぎが途切れた',
+			'record.journeyPart' => ({required Object n, required Object i}) => '${n}件中${i}件目',
+			'record.journeyDateSome' => '一部不明',
+			'record.searchHit' => '検索結果',
+			'record.expand' => '展開',
+			'record.collapse' => '折りたたむ',
 			'stats.decade' => ({required Object year}) => '${year}年代',
 			'stats.totalRidden' => ({required Object km}) => '累計乗車距離 ${km} km',
 			'stats.empty' => '記録を追加すると完乗率を表示',
@@ -2117,6 +2162,8 @@ extension on TranslationsJa {
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
 			'sources.n05.use' => 'N02とOpenStreetMapにない廃止区間の線路形状',
 			'sources.n05.terms' => '国土交通省。国土数値情報の利用条件（非商用）。「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
+			_ => null,
+		} ?? switch (path) {
 			'sources.n03.name' => '国土数値情報 行政区域データ (N03)',
 			'sources.n03.use' => '日本の輪郭と都道府県境、県境をまたぐ区間の都道府県別キロ、背景の一部の島の形',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
@@ -2129,8 +2176,6 @@ extension on TranslationsJa {
 			'sources.stationDatabase.name' => 'station_database',
 			'sources.stationDatabase.use' => '駅一覧と座標',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
-			_ => null,
-		} ?? switch (path) {
 			'sources.wikipedia.name' => '日本語版ウィキペディア',
 			'sources.wikipedia.use' => '路線図、接続、廃線履歴、読み',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
@@ -2189,6 +2234,11 @@ extension on TranslationsJa {
 			'editRide.split' => '記録を分割',
 			'editRide.saveBeforeSplit' => '保存後に可能',
 			'editRide.serviceRepick' => '運行系統から選び直し',
+			'editRide.journeyHeader' => ({required Object i, required Object n}) => '乗り継ぎ記録 ${i}/${n}',
+			'editRide.journeyOpen' => 'まとめて編集',
+			'editRide.journeyLocked' => '乗り継ぎ記録の区間・まとめて編集で変更',
+			'editRide.journeyInnerEnd' => '内側の端はまとめて編集で変更',
+			'editRide.journeyDate' => '乗り継ぎ記録全体の日付',
 			'split.title' => '記録を分割',
 			'split.pieces' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件', ), 
 			'split.alightedAdded' => ({required Object n}) => '降車駅 +${n}',
@@ -2250,6 +2300,7 @@ extension on TranslationsJa {
 			'deleted.fileDeleteConfirm' => '削除',
 			'deleted.fileDeleteCancel' => 'キャンセル',
 			'deleted.fileDeleted' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ja'))(n, other: '記録${n}件を削除済', ), 
+			'deleted.restoredOutside' => 'まとまりの外に復元',
 			'complete.credit' => 'norioriで記録',
 			'complete.share' => '共有する',
 			'complete.close' => '閉じる',
@@ -2381,6 +2432,21 @@ extension on TranslationsJa {
 			'journey.stopExit' => '降車',
 			'journey.walkTransfer' => '徒歩連絡',
 			'journey.viaChip' => ({required Object i, required Object name}) => '経由${i}・${name}',
+			'journey.editTitle' => '乗り継ぎ記録を編集',
+			'journey.editSave' => '保存',
+			'journey.storedRoute' => '保存した経路',
+			'journey.storedRestore' => '保存した経路に戻す',
+			'journey.datesDiffer' => '記録ごとに日付が異なる・日付を直すと統一',
+			'journey.serviceCleared' => 'その日に無い運行系統・未指定に変更',
+			'journey.memoLoss' => ({required Object n}) => 'メモのある記録${n}件を削除・ゴミ箱に30日保管',
+			'journey.memoMoved' => 'メモが移る記録',
+			'journey.editConfirm' => '保存前の確認',
+			'journey.editDelete' => '乗り継ぎ記録を削除',
+			'journey.editSaved' => '乗り継ぎ記録を更新',
+			'journey.overlapHint' => '要確認・経路を選ぶと整理',
+			'journey.splitMerged' => '分割した記録は路線ごとに1件にまとまる',
+			'journey.gapNote' => '途切れた区間・経路を選ぶとつながる',
+			'journey.pairNote' => '乗降が記録ごとに異なる・保存すると統一',
 			'years.title' => '年別',
 			'years.activity' => 'アクティビティ',
 			'years.distance' => '距離',

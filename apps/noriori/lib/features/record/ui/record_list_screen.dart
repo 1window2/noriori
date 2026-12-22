@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show RenderAbstractViewport;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:noriori_core/noriori_core.dart';
 
+import '../../../app/session_providers.dart';
 import '../../../app/widgets/lead_trail_row.dart';
 import '../../../app/widgets/load_error.dart';
 import '../../../app/widgets/undo_snack.dart';
@@ -10,7 +12,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/record_list_controller.dart';
 import '../controller/ride_query_controller.dart';
 import '../controller/trip_controller.dart';
-import 'journey_bracket.dart';
+import 'journey_rows.dart';
 import 'planned_banner.dart';
 import 'ride_query_bar.dart';
 import 'ride_tile.dart';
@@ -20,6 +22,9 @@ import 'record_layout.dart';
 
 /// 탑승 기록 목록 (DESIGN §8.2). 줄 끝의 휴지통으로 지우고 5초 안에 되돌린다(지운 기록은 30일 동안 삭제함에 남는다).
 /// 길게 눌러 여러 개를 고르면 한꺼번에 지우거나 여정으로 묶는다. 밀어서 지우기는 없다.
+///
+/// 이어 탄 기록(한 번에 기록)은 묶음 줄 하나로 접혀 서고, 누르면 하위 줄이 펼쳐진다. 묶음 줄의 연필이 전체 수정, 휴지통이 묶음째
+/// 삭제다(묻지 않고 되돌리기 알림) (docs/research/v1.1.0-journey-list-design.md §2).
 ///
 /// [scope]가 목록의 자리다. 기록 탭 첫 화면, 한 노선의 기록, 한 역을 지난 기록(`/rides`)이 같은 화면을 쓴다.
 class RecordListScreen extends ConsumerStatefulWidget {
@@ -34,10 +39,10 @@ class RecordListScreen extends ConsumerStatefulWidget {
 class _RecordListScreenState extends ConsumerState<RecordListScreen> {
   final _picked = <RideId>{};
 
-  void _offerUndo(ScaffoldMessengerState messenger, Change change) {
+  void _offerUndo(ScaffoldMessengerState messenger, Change change, {String? message}) {
     final t = context.t.record;
     final commands = ref.read(recordCommandsProvider);
-    showNotice(messenger, t.deleted, action: SnackBarAction(label: t.undo, onPressed: () => commands.undo(change)));
+    showNotice(messenger, message ?? t.deleted, action: SnackBarAction(label: t.undo, onPressed: () => commands.undo(change)));
   }
 
   Future<void> _delete(RideSummary ride) async {
@@ -46,12 +51,38 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
     if (change != null && mounted) _offerUndo(messenger, change);
   }
 
-  Future<void> _deletePicked() async {
+  Future<void> _deletePicked(List<RideListUnit> units) async {
     final messenger = ScaffoldMessenger.of(context);
+    final gap = _breaksJourney(units, _picked);
     final change = await ref.read(recordCommandsProvider).deleteAll(_picked);
     if (!mounted) return;
     setState(_picked.clear);
-    if (change != null) _offerUndo(messenger, change);
+    if (change != null) _offerUndo(messenger, change, message: gap ? context.t.record.journeyGapDeleted : null);
+  }
+
+  /// 묶음째 지운다. 묻지 않고 되돌리기 알림이다 (§5.4).
+  Future<void> _deleteJourney(JourneyUnit unit) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final members = unit.journey.members;
+    final message = context.t.record.journeyDeleted(n: members.length);
+    final change = await ref.read(recordCommandsProvider).deleteAll([for (final ride in members) ride.rideId]);
+    if (change != null && mounted) _offerUndo(messenger, change, message: message);
+  }
+
+  /// [gone]을 지우면 남은 하위가 끊기는 묶음이 있는가. 그때 되돌리기 알림 문구가 「가운데 기록 삭제」다.
+  bool _breaksJourney(List<RideListUnit> units, Set<RideId> gone) {
+    final groupOf = stationGroupOf(ref.read(networkProvider));
+    for (final unit in units) {
+      if (unit is! JourneyUnit) continue;
+      final left = [for (final ride in unit.journey.members) if (!gone.contains(ride.rideId)) ride];
+      if (left.length == unit.journey.members.length || left.length < 2) continue;
+      final shape = journeyShape([
+        for (final ride in left)
+          (seq: ride.journeySeq, from: ride.fromNode, to: ride.toNode, fromAlighted: ride.fromAlighted, toAlighted: ride.toAlighted),
+      ], groupOf);
+      if (shape.kind == JourneyShapeKind.gap && unit.journey.shape.kind != JourneyShapeKind.gap) return true;
+    }
+    return false;
   }
 
   /// 저장할 때 묻지 않고 나중에 고른 기록을 묶는다 (DESIGN §6.1).
@@ -75,6 +106,71 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
   void _flip(RideId id) => setState(() {
         if (!_picked.remove(id)) _picked.add(id);
       });
+
+  /// 묶음의 보이는(맞은) 하위를 모두 고르거나 모두 푼다.
+  void _flipJourney(JourneyUnit unit) => setState(() {
+        final ids = [for (final ride in unit.journey.members) if (unit.matched.contains(ride.rideId)) ride.rideId];
+        if (ids.every(_picked.contains)) {
+          _picked.removeAll(ids);
+        } else {
+          _picked.addAll(ids);
+        }
+      });
+
+  /// 묶음 머리 체크 상자 값: 모두·일부(null)·없음.
+  bool? _journeyPicked(JourneyUnit unit) {
+    final ids = [for (final ride in unit.journey.members) if (unit.matched.contains(ride.rideId)) ride.rideId];
+    final count = ids.where(_picked.contains).length;
+    return count == 0 ? false : (count == ids.length ? true : null);
+  }
+
+  /// 저절로 펼친 묶음의 첫 강조 줄이 화면 밖이면 그 줄로 한 번 옮긴다(검색어·거르기가 바뀔 때 한 번, 사용자가 옮긴 뒤에는 안 함).
+  final _firstHit = GlobalKey();
+  final _listKey = GlobalKey();
+  String? _scrolledFor;
+
+  /// 목록의 스크롤 자리. 목록에 제 컨트롤러를 주면 화면의 기본 스크롤(iOS 상태 막대를 눌러 맨 위로)에서 빠지므로 목록에서 읽는다.
+  ScrollPosition? get _position {
+    ScrollableState? found;
+    void visit(Element element) {
+      if (found != null) return;
+      if (element is StatefulElement && element.state is ScrollableState) {
+        found = element.state as ScrollableState;
+      } else {
+        element.visitChildElements(visit);
+      }
+    }
+
+    _listKey.currentContext?.visitChildElements(visit);
+    return found?.position;
+  }
+
+  void _revealFirstHit(String query) {
+    if (_scrolledFor == query) return;
+    _scrolledFor = query;
+    WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(query, 12));
+  }
+
+  /// 목록은 보이는 줄만 만들므로 강조 줄이 아직 없으면 한 화면씩 내려가며 찾는다. [left]는 남은 화면 수다.
+  void _reveal(String query, int left) {
+    if (!mounted || _scrolledFor != query) return;
+    final position = _position;
+    if (position == null || !position.hasContentDimensions) return;
+    final target = _firstHit.currentContext;
+    if (target == null) {
+      if (left == 0 || position.pixels >= position.maxScrollExtent) return;
+      position.jumpTo((position.pixels + position.viewportDimension).clamp(0, position.maxScrollExtent));
+      WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(query, left - 1));
+      return;
+    }
+    final box = target.findRenderObject()! as RenderBox;
+    final reveal = RenderAbstractViewport.of(box);
+    final top = reveal.getOffsetToReveal(box, 0).offset;
+    final bottom = reveal.getOffsetToReveal(box, 1).offset;
+    // 이미 다 보이면 그대로 둔다
+    if (position.pixels <= top && position.pixels >= bottom) return;
+    Scrollable.ensureVisible(target, alignment: .3, duration: const Duration(milliseconds: 200));
+  }
 
   /// 셸의 「+」 단추가 있는 기록 탭 첫 화면만 마지막 줄 아래를 띄운다.
   double get _bottom => _picked.isNotEmpty ? 16 : (widget.scope == RideScope.home ? fabClearance : 24);
@@ -121,19 +217,33 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
     );
   }
 
-  /// [first]에서 시작하는 묶음의 줄 수.
-  static int _bundleSize(List<RideRow> rows, int first) {
-    var last = first;
-    while (last < rows.length - 1 && rows[last].part != BracketPart.last) {
-      last++;
-    }
-    return last - first + 1;
-  }
-
   Widget _list(RideListResult found, bool picking) {
     final t = context.t.record;
     final list = found.rides;
-    final rows = found.rows;
+    final expand = ref.watch(journeyExpandProvider(widget.scope));
+    final query = ref.watch(rideQueryProvider(widget.scope));
+    final items = <_Item>[];
+    for (final unit in found.units) {
+      switch (unit) {
+        case SingleUnit():
+          items.add((kind: _Kind.single, unit: unit, child: -1));
+        case JourneyUnit(:final journey):
+          final open = JourneyExpandController.isOpen(expand, unit);
+          items.add((kind: _Kind.head, unit: unit, child: open ? 1 : 0));
+          if (open) {
+            for (var i = 0; i < journey.members.length; i++) {
+              items.add((kind: _Kind.child, unit: unit, child: i));
+            }
+            items.add((kind: _Kind.foot, unit: unit, child: -1));
+          }
+      }
+    }
+    // 저절로 펼친 첫 묶음의 첫 강조 하위. 그 앞에 맞은 다른 줄이 있으면 옮기지 않는다: 이미 찾은 것이 보이는데 그것을 지나쳐 버린다
+    var firstHit = -1;
+    if (found.units.firstOrNull case final JourneyUnit unit when unit.autoExpand && JourneyExpandController.isOpen(expand, unit)) {
+      firstHit = 1 + unit.journey.members.indexWhere((ride) => unit.highlight.contains(ride.rideId));
+    }
+    if (firstHit >= 0) _revealFirstHit('${query.text}\u0000${query.filter.hashCode}');
     return Column(
       children: [
         if (picking)
@@ -164,66 +274,37 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
                     }),
                     child: Text(t.pickAll),
                   ),
-                  FilledButton(onPressed: _deletePicked, child: Text(t.delete)),
+                  FilledButton(onPressed: () => _deletePicked(found.units), child: Text(t.delete)),
                 ],
               ),
             ),
           ),
         Expanded(
-          child: ListView.separated(
-            padding: EdgeInsets.only(bottom: _bottom),
-            itemCount: rows.length,
-            // 한 번에 기록 묶음 안의 구분선은 괄호 자리를 비워 세로선을 끊지 않는다 (DESIGN §6.1)
-            separatorBuilder: (context, index) => switch (rows[index].part) {
-              BracketPart.first || BracketPart.middle => const Divider(height: 1, indent: 16),
-              _ => const Divider(height: 1),
-            },
+          child: ListView.builder(
+            key: _listKey,
+            padding: EdgeInsets.only(top: items.isNotEmpty && items.first.kind == _Kind.head ? journeyGap : 0, bottom: _bottom),
+            itemCount: items.length,
             itemBuilder: (context, index) {
-              final (:ride, :part) = rows[index];
-              // 화면 읽기에 누를 수 있는 줄(버튼)로 읽힌다. 고르기 칸·길게 누르기 동작은 그대로 남긴다 (13회차 재검증)
-              return Semantics(
-                key: ValueKey(ride.rideId),
-                container: true,
-                button: true,
-                // 묶음 첫 줄은 묶음의 건수를 먼저 읽는다
-                label: part == BracketPart.first ? t.connectedRides(n: _bundleSize(rows, index)) : null,
-                child: Stack(
-                  children: [
-                    InkWell(
-                      onTap: picking ? () => _flip(ride.rideId) : () => context.push('/record/${ride.rideId.value}'),
-                      onLongPress: () => _flip(ride.rideId),
-                      child: Row(
-                        children: [
-                          if (picking)
-                            // 괄호 가로 표시와 체크 상자 사이를 띄운다. 괄호가 없는 줄도 같이 밀어 줄마다 폭이 같다
-                            Padding(
-                              padding: const EdgeInsets.only(left: JourneyBracket.pickInset),
-                              child: Checkbox(
-                                value: _picked.contains(ride.rideId),
-                                onChanged: (_) => _flip(ride.rideId),
-                              ),
-                            ),
-                          Expanded(
-                            child: RideTile(
-                              ride: ride,
-                              stationRole: found.roles[ride.rideId],
-                              // 고르는 동안에는 줄마다의 휴지통을 숨긴다. 위 줄의 「삭제」가 한꺼번에 지운다
-                              onDelete: picking ? null : () => _delete(ride),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (part != BracketPart.none)
-                      Positioned(
-                        left: JourneyBracket.left,
-                        top: 0,
-                        bottom: 0,
-                        width: JourneyBracket.width,
-                        child: JourneyBracket(part: part),
-                      ),
-                  ],
-                ),
+              final item = items[index];
+              final next = index + 1 < items.length ? items[index + 1].kind : null;
+              final row = _row(found, item, picking, index == firstHit ? _firstHit : null);
+              // 구분: 일반 줄끼리는 전폭 구분선, 덩어리(접힌 머리·발)와 그 앞뒤는 선 없이 간격 8dp (§2.2)
+              final after = switch ((item.kind, next)) {
+                (_Kind.single, _Kind.single) => const Divider(height: 1),
+                (_Kind.single, _Kind.head) => const SizedBox(height: journeyGap),
+                (_Kind.head, _) when item.child == 0 && next != null => const SizedBox(height: journeyGap),
+                (_Kind.foot, final _?) => const SizedBox(height: journeyGap),
+                _ => null,
+              };
+              final key = switch (item.kind) {
+                _Kind.single => ValueKey(('r', (item.unit as SingleUnit).ride.rideId.value)),
+                _Kind.head => ValueKey(('j', (item.unit as JourneyUnit).key.value)),
+                _Kind.child => ValueKey(('r', (item.unit as JourneyUnit).journey.members[item.child].rideId.value)),
+                _Kind.foot => ValueKey(('jf', (item.unit as JourneyUnit).key.value)),
+              };
+              return KeyedSubtree(
+                key: key,
+                child: after == null ? row : Column(mainAxisSize: MainAxisSize.min, children: [row, after]),
               );
             },
           ),
@@ -240,7 +321,77 @@ class _RecordListScreenState extends ConsumerState<RecordListScreen> {
       ],
     );
   }
+
+  Widget _row(RideListResult found, _Item item, bool picking, Key? hitKey) {
+    switch (item.kind) {
+      case _Kind.single:
+        final ride = (item.unit as SingleUnit).ride;
+        // 화면 읽기에 누를 수 있는 줄(버튼)로 읽힌다. 고르기 칸·길게 누르기 동작은 그대로 남긴다 (13회차 재검증)
+        return Semantics(
+          container: true,
+          button: true,
+          child: InkWell(
+            onTap: picking ? () => _flip(ride.rideId) : () => context.push('/record/${ride.rideId.value}'),
+            onLongPress: () => _flip(ride.rideId),
+            child: Row(
+              children: [
+                if (picking)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: Checkbox(
+                      value: _picked.contains(ride.rideId),
+                      onChanged: (_) => _flip(ride.rideId),
+                    ),
+                  ),
+                Expanded(
+                  child: RideTile(
+                    ride: ride,
+                    stationRole: found.roles[ride.rideId],
+                    // 고르는 동안에는 줄마다의 휴지통을 숨긴다. 위 줄의 「삭제」가 한꺼번에 지운다
+                    onDelete: picking ? null : () => _delete(ride),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      case _Kind.head:
+        final unit = item.unit as JourneyUnit;
+        return JourneyHead(
+          unit: unit,
+          open: item.child == 1,
+          onTap: () => ref.read(journeyExpandProvider(widget.scope).notifier).toggle(unit),
+          onLongPress: () => _flipJourney(unit),
+          onEdit: () => context.push('/record/journey/${Uri.encodeComponent(unit.key.value)}'),
+          onDelete: () => _deleteJourney(unit),
+          picking: picking,
+          picked: _journeyPicked(unit),
+          onPick: () => _flipJourney(unit),
+        );
+      case _Kind.child:
+        final unit = item.unit as JourneyUnit;
+        final ride = unit.journey.members[item.child];
+        return JourneyChildRow(
+          key: hitKey,
+          unit: unit,
+          index: item.child,
+          highlight: unit.highlight.contains(ride.rideId),
+          stationRole: found.roles[ride.rideId],
+          onTap: () => context.push('/record/${ride.rideId.value}'),
+          onLongPress: () => _flip(ride.rideId),
+          picked: picking ? _picked.contains(ride.rideId) : null,
+          onPick: () => _flip(ride.rideId),
+        );
+      case _Kind.foot:
+        return const JourneyFoot();
+    }
+  }
 }
+
+enum _Kind { single, head, child, foot }
+
+/// 목록 항목 하나. [child]는 하위 줄이면 묶음 안 번호, 머리면 펼침(1)·접힘(0)이다.
+typedef _Item = ({_Kind kind, RideListUnit unit, int child});
 
 /// 한 노선이나 한 역의 탑승 기록 (`/rides?line=…`·`/rides?station=…`). 앱 바에 같은 [필터] [정렬] [검색]을 단다.
 class FilteredRidesScreen extends ConsumerWidget {

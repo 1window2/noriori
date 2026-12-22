@@ -215,4 +215,30 @@ void main() {
       's2': ('s1', 1),
     });
   });
+
+  test('§7.3: 재구성 새 기록 하나를 묶음 밖으로 되살려도 다시 묶지 않는다(다른 구성원이 사슬 밖)', () {
+    // J의 옛 하위 o1(오래전, 다른 기기)과 재구성이 같은 시각에 만든 n1·n2. n1만 묶음 밖(journey null)으로 되살렸다
+    final rows = [
+      _row('o1', 'a', 'b', at: _t - 5 * _day, device: 'e', journey: 'J', seq: 0),
+      _row('n1', 'b', 'c', at: _t, journey: null),
+      _row('n2', 'c', 'd', at: _t, journey: 'J', seq: 2),
+    ];
+    expect(_plan(rows), isEmpty);
+    // 여러 구간 기록(채움 대상 밖)이 J의 구성원이어도 같다
+    final multi = [
+      _row('o1', 'a', 'b', at: _t - 5 * _day, journey: 'J', seq: 0, legs: 2),
+      _row('n1', 'b', 'c', at: _t, journey: null),
+      _row('n2', 'c', 'd', at: _t, journey: 'J', seq: 2),
+    ];
+    expect(_plan(multi), isEmpty);
+  });
+
+  test('§7.3: 1.0.4 나누기 조각 하나를 되살리면 여전히 묶는다(구성원 모두 같은 창 안)', () {
+    final rows = [
+      _row('r1', 'a', 'b', journey: 'r1', seq: 0),
+      _row('r2', 'b', 'x', at: _t + 1, journey: null),
+      _row('r2b', 'x', 'c', at: _t + 2, journey: 'r1', seq: 1),
+    ];
+    expect(_byRide(_plan(rows)), {'r2': ('r1', 1), 'r2b': ('r1', 2)});
+  });
 }

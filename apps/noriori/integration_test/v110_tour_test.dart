@@ -20,6 +20,7 @@ import 'package:noriori/features/record/controller/record_list_controller.dart';
 import 'package:noriori/features/record/controller/ride_query_controller.dart';
 import 'package:noriori/features/record/ui/journey_choice_tile.dart';
 import 'package:noriori/features/record/ui/journey_detail.dart' show JourneyLegBand;
+import 'package:noriori/features/record/ui/journey_rows.dart';
 import 'package:noriori/features/record/ui/journey_screen.dart';
 import 'package:noriori/features/record/ui/line_search_screen.dart';
 import 'package:noriori/features/record/ui/map_sheets.dart';
@@ -31,7 +32,7 @@ import 'package:noriori_core/noriori_core.dart';
 
 /// v1.1.0 기능을 세 언어로 차례로 띄워 찍는다 (docs/research/v1.1.0-design.md §10 회귀·화면).
 ///
-/// 한 번에 기록 경계 줄, 기록 목록 괄호(탑승일자 내림·오름, 거리), 기록 수정의 끝 역 스위치, 지도의 곧 탈 구간(축소·확대·어두움),
+/// 한 번에 기록 경계 줄, 기록 목록의 이어 탄 기록 묶음(접힘·펼침·검색 펼침·전체 수정, 탑승일자 내림·오름, 거리), 기록 수정의 끝 역 스위치, 지도의 곧 탈 구간(축소·확대·어두움),
 /// 범례, 환승역 팝업의 「이 역을 지난 기록」, 中津(阪急) 시트, 큰 글자. `tools/dev/tour.sh`가 `TOUR_SHOT:` 줄마다 갈무리한다.
 ///
 /// 시험 기록은 앱의 실제 명령(JourneyCommands.save)으로 만들고 끝에 되돌린다. 되돌리기는 삭제 표시를 남기므로
@@ -326,11 +327,14 @@ void main() {
       }
     }
 
+    /// 목록의 첫 층 줄: 이어 탄 기록의 묶음 줄이거나 홀로 선 기록 줄
+    final rideUnits = find.byWidgetPredicate((w) => w is JourneyHead || w is RideTile);
+
     Future<void> showRides(RideSort sort) async {
       router.go('/record');
       container.read(recordViewProvider.notifier).set(RecordView.rides);
       container.read(rideQueryProvider(RideScope.home).notifier).setSort(sort);
-      await _wait(tester, () => find.byType(RideTile).evaluate().isNotEmpty);
+      await _wait(tester, () => rideUnits.evaluate().isNotEmpty);
     }
 
     for (final lang in _langs) {
@@ -378,7 +382,7 @@ void main() {
       // d. 1.1.0 후보 표시 (docs/research/v1.1.0-display-impl.md §4). d6·d10·d11(저장 왕복·백업·스키마 5)은 아래 저장 대조와
       // store 시험이 맡는다
       const tokyo = 'n_tokyo', hakata = 'n_hakata', shinjuku = 'n_shinjuku', yokohama = 'n_yokohama', omiya = 'n_omiya';
-      const fukushima = 'n_fukushima_ou_main', sendai = 'n_sendai_senseki', ueno = 'n_ueno';
+      const sendai = 'n_sendai_senseki', morioka = 'n_morioka', ueno = 'n_ueno';
 
       // d1. 東京→博多: 1번이 新幹線 줄기(첫 후보는 2번)
       if (_want('d1')) {
@@ -492,17 +496,17 @@ void main() {
         }
       }
 
-      // d8. 福島→仙台: 東北新幹線 구간이 秋田新幹線으로 불리지 않고, 구간을 눌러 秋田新幹線을 고를 수 있다
+      // d8. 仙台→盛岡: 東北新幹線 구간이 秋田新幹線으로 불리지 않고, 구간을 눌러 秋田新幹線을 고를 수 있다(두 역 모두 서는 구간이라야 한다)
       if (_want('d8')) {
-        await openJourney(fukushima, sendai);
-        final display = await displayOf(fukushima, sendai);
+        await openJourney(sendai, morioka);
+        final display = await displayOf(sendai, morioka);
         final names = container.read(serviceNamesProvider).value ?? const <String, String>{};
         final akita = RegExp('Akita|秋田|아키타');
         final shown = display?.choices.firstOrNull?.segments.map((s) => s.name).join('/') ?? '';
         final options = display?.choices.firstOrNull?.marks.expand((m) => m.options).map((id) => names[id] ?? id).toList() ?? const <String>[];
         _check('$lang d8 秋田新幹線으로 불리지 않음', !akita.hasMatch(shown), shown);
         _check('$lang d8 秋田新幹線을 고를 수 있음', options.any(akita.hasMatch), options.join('/'));
-        await _shot(tester, '${lang}_d8a_fukushima_sendai');
+        await _shot(tester, '${lang}_d8a_sendai_morioka');
         final band = find.byWidgetPredicate((w) => w is JourneyLegBand && w.onPick != null);
         if (band.evaluate().isNotEmpty) {
           await tester.ensureVisible(band.first);
@@ -561,9 +565,10 @@ void main() {
         await _pumpFor(tester, const Duration(milliseconds: 600));
       }
 
-      // 4. 기록 목록(탑승일자 내림·오름): 「[」 괄호 묶음. c는 고르기 모드(괄호 가로 표시와 체크 상자 사이)
+      // 4. 기록 목록(탑승일자 내림·오름): 이어 탄 기록은 묶음 줄 하나로 접힌다. c는 고르기 모드, d는 펼침, e는 검색 저절로 펼침, f는 연필(전체 수정)
       if (_want('4a')) {
         await showRides(const RideSort());
+        _check('$lang 4a 묶음이 접혀 있음', find.byType(JourneyHead).evaluate().isNotEmpty && find.byType(JourneyChildRow).evaluate().isEmpty);
         await _shot(tester, '${lang}_04a_list_ridedate_desc');
       }
       if (_want('4b')) {
@@ -572,7 +577,7 @@ void main() {
       }
       if (_want('4c')) {
         await showRides(const RideSort());
-        await tester.longPress(find.byType(RideTile).first);
+        await tester.longPress(rideUnits.first);
         await _pumpFor(tester, const Duration(milliseconds: 600));
         _check('$lang 4c 고르기 모드', find.byType(Checkbox).evaluate().isNotEmpty);
         await _shot(tester, '${lang}_04c_list_picking');
@@ -580,7 +585,42 @@ void main() {
         await _pumpFor(tester, const Duration(milliseconds: 600));
       }
 
-      // 5. 거리 정렬: 괄호 풀림
+      if (_want('4d')) {
+        await showRides(const RideSort());
+        await tester.tap(find.byType(JourneyHead).first);
+        await _pumpFor(tester, const Duration(milliseconds: 600));
+        _check('$lang 4d 펼치면 하위와 꼬리', find.byType(JourneyChildRow).evaluate().length >= 2 && find.byType(JourneyFoot).evaluate().isNotEmpty);
+        await _shot(tester, '${lang}_04d_list_expanded');
+        await tester.tap(find.byType(JourneyHead).first);
+        await _pumpFor(tester, const Duration(milliseconds: 600));
+      }
+      if (_want('4e')) {
+        await showRides(const RideSort());
+        final query = container.read(rideQueryProvider(RideScope.home).notifier);
+        query.setText(await container.read(stationNameProvider)(kokura) ?? kokura);
+        await _wait(tester, () => find.byType(JourneyChildRow).evaluate().isNotEmpty);
+        final hits = tester.widgetList<JourneyChildRow>(find.byType(JourneyChildRow)).where((w) => w.highlight).length;
+        _check('$lang 4e 맞은 하위 강조', hits > 0, '$hits줄');
+        await _shot(tester, '${lang}_04e_list_search_expanded');
+        query.setText('');
+        await _pumpFor(tester, const Duration(milliseconds: 600));
+      }
+      if (_want('4f')) {
+        await showRides(const RideSort());
+        await tester.tap(find.descendant(of: find.byType(JourneyHead).first, matching: find.byIcon(Icons.edit_outlined)));
+        await _wait(tester, () => find.byKey(const ValueKey('journey-edit-save')).evaluate().isNotEmpty);
+        await _pumpFor(tester, const Duration(seconds: 1));
+        _check('$lang 4f 저장된 경로로 열림', find.byKey(const ValueKey('journey-edit-refused')).evaluate().isEmpty);
+        await _shot(tester, '${lang}_04f_journey_edit');
+        await openSheet();
+        _check('$lang 4f 시트 첫 자리가 저장된 경로', byKey('choice-stored').evaluate().isNotEmpty);
+        await _shot(tester, '${lang}_04g_journey_edit_sheet');
+        await closeSheet();
+        router.pop();
+        await _pumpFor(tester, const Duration(milliseconds: 600));
+      }
+
+      // 5. 거리 정렬: 묶음 줄 그대로, 값은 묶음 합계
       if (_want('5')) {
         await showRides(const RideSort(key: RideSortKey.distance));
         await _shot(tester, '${lang}_05_list_distance');
@@ -607,7 +647,7 @@ void main() {
         await _shot(tester, '${lang}_11a_bigtext_journey');
         await closeJourney();
         await showRides(const RideSort());
-        await tester.longPress(find.byType(RideTile).first);
+        await tester.longPress(rideUnits.first);
         await _pumpFor(tester, const Duration(milliseconds: 600));
         _check('$lang 11 고르기 모드', find.byType(Checkbox).evaluate().isNotEmpty);
         await _shot(tester, '${lang}_11b_bigtext_list_picking');

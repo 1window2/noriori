@@ -14,6 +14,14 @@ final rideProvider = FutureProvider.autoDispose.family<Ride?, String>(
   (ref, id) => ref.watch(sessionProvider).records.ride(RideId(id)),
 );
 
+/// 이어 탄 기록 묶음의 살아 있는 하위(묶음 차례: seq, 만든 시각, ID). 기록 수정의 하위 규칙과 전체 수정이 쓴다
+/// (v1.1.0-journey-list-design §4·§5). 기록이 바뀌면 다시 읽는다.
+final journeyMembersProvider = FutureProvider.autoDispose.family<List<Ride>, String>((ref, journeyId) async {
+  ref.watch(lastChangeProvider);
+  final rides = await ref.watch(sessionProvider).records.ridesInJourney(RideId(journeyId));
+  return rides..sort(compareJourneyMembers);
+});
+
 /// 기록 수정 화면의 고치는 중인 구간과 탑승일. 값으로 같아야 한다: 화면이 그릴 때마다 새 기록을 만들어도 같은 열쇠다.
 typedef DraftStopsKey = (String? dateInput, String legsKey);
 

@@ -87,6 +87,16 @@ List<JourneyFill> planJourneyFill(
     final key = (row.deviceId, row.createdAt);
     siblings[key] = (siblings[key] ?? 0) + 1;
   }
+  // 채움 대상이 아닌 살아 있는 기록(다른 기기·여러 구간·운행 계통·가져옴)의 묶음. 이미 묶인 묶음에 끼울 때 그 묶음의 살아 있는
+  // 구성원이 모두 사슬에 들어야 한다(§7.3): 전체 수정의 재구성이 같은 시각에 만든 새 기록 하나를 묶음 밖으로 되살리면, 그 기록과
+  // 같은 시각의 형제가 사슬을 세워 다시 묶여 겹침이 돌아온다
+  final pooled = {for (final row in pool) row.source.rideId};
+  final fixedLive = <String, int>{};
+  for (final row in rows) {
+    if (row.deletedAt != null || pooled.contains(row.rideId)) continue;
+    final journey = row.journeyId;
+    if (journey != null) fixedLive[journey] = (fixedLive[journey] ?? 0) + 1;
+  }
   final byDevice = <String, List<_Row>>{};
   for (final row in pool) {
     (byDevice[row.source.deviceId] ??= []).add(row);
@@ -119,8 +129,13 @@ List<JourneyFill> planJourneyFill(
         // 한 기록만 낀 씨앗은 이미 있는 묶음에 끼울 때만 묶는다. 묶음이 서로 다르면 어느 쪽인지 모른다
         if (ids.length > 1 || (!seed.sameTime && ids.isEmpty)) continue;
         final journey = ids.isEmpty ? chain.first.source.rideId : ids.single;
-        // 이미 묶인 형제가 사슬 밖에도 있으면 차례를 다시 매길 수 없다
-        if (ids.isNotEmpty && rows.any((row) => row.journeyId == journey && !chain.contains(row))) continue;
+        // 이미 묶인 형제가 사슬 밖에도 있으면 차례를 다시 매길 수 없다. 기기·채움 대상과 상관없이 그 묶음의 살아 있는 구성원
+        // 전부가 사슬 안이어야 하고, 이 바퀴까지 바뀐 값으로 센다 (v1.1.0-journey-list-design §7.3)
+        if (ids.isNotEmpty &&
+            ((fixedLive[journey] ?? 0) > 0 ||
+                pool.any((row) => row.journeyId == journey && !chain.contains(row)))) {
+          continue;
+        }
         for (final (i, row) in chain.indexed) {
           if (row.journeyId != journey || row.journeySeq != i) {
             row

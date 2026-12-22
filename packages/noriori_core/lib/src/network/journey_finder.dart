@@ -2,6 +2,7 @@ import '../date/date_rules.dart';
 import '../date/date_span.dart';
 import '../date/period.dart';
 import '../records/derived.dart';
+import '../records/record.dart';
 import 'journey_boundary.dart';
 import 'leg_line.dart';
 import 'network.dart';
@@ -9,6 +10,7 @@ import 'network_data.dart';
 import 'route_resolver.dart';
 
 part 'journey_choices.dart';
+part 'stored_journey.dart';
 
 /// 경로의 한 구간. 한 계통 위를 달린다.
 final class JourneyLeg {

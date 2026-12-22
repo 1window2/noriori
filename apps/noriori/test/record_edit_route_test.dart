@@ -83,14 +83,23 @@ Ride _ride(List<RideLeg> legs, {String id = 'r1', String? date = '2020-05-XX', S
       serviceId: service,
     );
 
-Widget _app(Ride ride, {AppLocale locale = AppLocale.ko, double scale = 1, Future<({String? from, String? to})> Function(DraftEndsKey key)? ends}) {
+Widget _app(
+  Ride ride, {
+  AppLocale locale = AppLocale.ko,
+  double scale = 1,
+  Future<({String? from, String? to})> Function(DraftEndsKey key)? ends,
+  List<Ride>? members,
+}) {
   final router = GoRouter(
     initialLocation: '/edit',
     routes: [
       GoRoute(
         path: '/',
         builder: (context, state) => const Scaffold(body: Text('처음')),
-        routes: [GoRoute(path: 'edit', builder: (context, state) => RecordEditScreen(rideId: ride.rideId.value))],
+        routes: [
+          GoRoute(path: 'edit', builder: (context, state) => RecordEditScreen(rideId: ride.rideId.value)),
+          GoRoute(path: 'record/journey/:key', builder: (context, state) => Scaffold(body: Text('전체 ${state.pathParameters['key']}'))),
+        ],
       ),
     ],
   );
@@ -102,6 +111,7 @@ Widget _app(Ride ride, {AppLocale locale = AppLocale.ko, double scale = 1, Futur
       rideProvider(ride.rideId.value).overrideWith((ref) async => ride),
       // 지나는 역 이름은 판에서 읽는다. 판이 없는 시험이라 비운다
       draftStopsProvider.overrideWith((ref, key) async => const <String, String>{}),
+      if (members != null) journeyMembersProvider(members.first.journeyId!.value).overrideWith((ref) async => members),
       if (ends != null) draftEndNamesProvider.overrideWith((ref, key) => ends(key)),
     ],
     child: TranslationProvider(
@@ -302,6 +312,96 @@ void main() {
     // 여러 노선은 「A → B」로 적는다
     expect(find.textContaining('노선 엘 → 노선 케이'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  group('이어 탄 기록의 하위 (v1.1.0-journey-list-design §5)', () {
+    Ride member(int seq, String line, String route, String from, String to, {String? date = '2020-05-01'}) => Ride(
+          rideId: RideId('m$seq'),
+          legs: [_leg(0, line, route, from, to)],
+          datasetVersion: 'x',
+          createdAt: 1,
+          updatedAt: 1,
+          deviceId: 'd',
+          dateInput: date,
+          journeyId: const RideId('m0'),
+          journeySeq: seq,
+        );
+    final members = [member(0, 'l', 'o', 'a', 'c'), member(1, 'l', 'o', 'c', 'e'), member(2, 'k', 'k1', 'e', 'f')];
+    TextField dateOf(WidgetTester tester, Translations t) => tester.widget(find.widgetWithText(TextField, t.editRide.date));
+
+    for (final locale in AppLocale.values) {
+      testWidgets('머리 「i/n」·전체 수정, 날짜 읽기 전용: 좁은 폭·큰 글자에서 넘치지 않는다 (${locale.languageCode})', (tester) async {
+        tester.view.physicalSize = const Size(320, 1800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        LocaleSettings.setLocaleSync(locale);
+        addTearDown(() => LocaleSettings.setLocaleSync(AppLocale.ko));
+        final t = locale.buildSync();
+        await tester.pumpWidget(_app(members[1], members: members, locale: locale, scale: 1.4));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.text(t.editRide.journeyHeader(i: 2, n: 3)), findsOneWidget);
+        expect(find.text(t.editRide.journeyLocked), findsOneWidget);
+        expect(dateOf(tester, t).readOnly, isTrue);
+        expect(find.byIcon(Icons.calendar_today_outlined), findsNothing);
+        expect(find.text(t.editRide.journeyDate), findsOneWidget);
+      });
+    }
+
+    testWidgets('가운데 하위의 구간 카드는 까닭만 알린다. 첫·끝 하위는 잠긴 글이 없다', (tester) async {
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final t = AppLocale.ko.buildSync();
+      await tester.pumpWidget(_app(members[1], members: members));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('노선 엘'));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.byType(RecordEditScreen), findsOneWidget, reason: '선택기를 열지 않는다');
+      for (final i in [0, 2]) {
+        await tester.pumpWidget(const SizedBox());
+        await tester.pumpWidget(_app(members[i], members: members));
+        await tester.pumpAndSettle();
+        expect(find.text(t.editRide.journeyLocked), findsNothing, reason: '$i');
+        expect(find.byIcon(Icons.chevron_right), findsWidgets);
+      }
+    });
+
+    testWidgets('전체 수정은 이 화면과 바꿔 열고(뒤에 낡은 화면이 남지 않음), 고친 값이 있으면 막힌다', (tester) async {
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final t = AppLocale.ko.buildSync();
+      await tester.pumpWidget(_app(members[0], members: members));
+      await tester.pumpAndSettle();
+      final open = find.byKey(const ValueKey('edit-journey-open'));
+      final note = find.widgetWithText(TextField, t.editRide.note);
+      await tester.enterText(note, '메모');
+      await tester.pumpAndSettle();
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+      expect(find.byType(RecordEditScreen), findsOneWidget);
+      await tester.enterText(note, '');
+      await tester.pumpAndSettle();
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+      expect(find.text('전체 m0'), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.text('처음'), findsOneWidget);
+    });
+
+    testWidgets('홀로 남은 묶음 기록은 보통 기록이다: 머리가 없고 날짜를 고칠 수 있다', (tester) async {
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final t = AppLocale.ko.buildSync();
+      await tester.pumpWidget(_app(members[1], members: [members[1]]));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('edit-journey-open')), findsNothing);
+      expect(dateOf(tester, t).readOnly, isFalse);
+    });
   });
 
   testWidgets('노선을 찾지 못한 기록은 확인 필요로 보이고 누를 수 있다', (tester) async {

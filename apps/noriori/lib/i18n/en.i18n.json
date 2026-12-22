@@ -181,7 +181,19 @@
     "lineRides": "Rides on this line · $n",
     "stationRides": "Rides through this station · $n",
     "showRides": "View rides",
-    "visitDelete": "Delete: $name"
+    "visitDelete": "Delete: $name",
+    "journeyVia": "via $n line(s)",
+    "journeyMatched": "$k/$n legs",
+    "journeyCheck": "Needs review",
+    "journeyEdit": "Edit connected rides: $from→$to",
+    "journeyDelete": "Delete connected rides: $from→$to",
+    "journeyDeleted": "$n connected rides deleted",
+    "journeyGapDeleted": "Middle ride deleted · connection broken",
+    "journeyPart": "$i of $n",
+    "journeyDateSome": "some unknown",
+    "searchHit": "Search match",
+    "expand": "Expand",
+    "collapse": "Collapse"
   },
   "stats": {
     "totalRidden": "Total distance ridden: $km km",
@@ -708,7 +720,12 @@
     "keepEditing": "Keep editing",
     "split": "Split ride",
     "saveBeforeSplit": "Save first",
-    "serviceRepick": "Repick by service"
+    "serviceRepick": "Repick by service",
+    "journeyHeader": "Connected ride $i/$n",
+    "journeyOpen": "Edit all",
+    "journeyLocked": "Part of connected rides · change in Edit all",
+    "journeyInnerEnd": "Inner end: change in Edit all",
+    "journeyDate": "Date of all connected rides"
   },
   "split": {
     "title": "Split ride",
@@ -798,7 +815,8 @@
     "fileDeleted": {
       "one": "Deleted $n ride",
       "other": "Deleted $n rides"
-    }
+    },
+    "restoredOutside": "Restored as a separate ride"
   },
   "complete": {
     "credit": "Logged with noriori",
@@ -974,7 +992,22 @@
     "stopBoard": "Board",
     "stopExit": "Exit",
     "walkTransfer": "Walk",
-    "viaChip": "Via $i · $name"
+    "viaChip": "Via $i · $name",
+    "editTitle": "Edit connected rides",
+    "editSave": "Save",
+    "storedRoute": "Saved route",
+    "storedRestore": "Back to saved route",
+    "datesDiffer": "Dates differ · editing sets one date",
+    "serviceCleared": "Service not running that day · cleared",
+    "memoLoss": "$n rides with notes will be deleted · kept in trash 30 days",
+    "memoMoved": "Notes move to a changed ride",
+    "editConfirm": "Before saving",
+    "editDelete": "Delete connected rides",
+    "editSaved": "Connected rides updated",
+    "overlapHint": "Needs review · pick a route to tidy up",
+    "splitMerged": "Split rides merge into one per line",
+    "gapNote": "Gap in the route · pick a route to connect",
+    "pairNote": "Boarding differs between rides · saving matches them"
   },
   "years": {
     "title": "By year",

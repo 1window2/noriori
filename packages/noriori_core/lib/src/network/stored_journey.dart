@@ -1,0 +1,58 @@
+part of 'journey_finder.dart';
+
+// 저장된 이어 탄 기록을 경로([Journey])로 되살린다 (docs/research/v1.1.0-journey-list-design.md §4.3·최종 점검 B2).
+//
+// 전체 수정은 저장된 경로를 기준으로 연다. 저장된 경로는 조합 엔진을 거치지 않는다: 날짜 모름·경유 우회·고리 여정이 정상
+// 기록인데 조합 검증은 그것들을 떨어뜨린다. 칸·거리는 기록과 같은 [RouteResolver.record]로, 이음매는 그날 망의 이관 이음([_seamsOf])
+// 에서, 경유 쪼갬은 저장된 구간(같은 계통·같은 방향으로 맞닿은 두 구간)에서 유도한다. 그래서 저장 → 되살림의 칸 열(pathKey)이
+// 저장 전 경로와 같다.
+
+/// 기록 구간 [legs](묶음 차례로 모든 하위의 구간을 한 줄로 편 것)의 경로. [date]는 탑승일 원문이다(모르면 null).
+Journey storedJourney(Network network, List<RideLeg> legs, {String? date}) {
+  final day = network.rideDate(date == null ? null : DateSpan.parse(date));
+  final resolver = RouteResolver(network);
+  final out = <JourneyLeg>[];
+  final edges = <List<String>>[];
+  for (final leg in legs) {
+    final route = leg.routeId.value;
+    final x = resolver.record(route, leg.fromNode.value, leg.toNode.value, date: day, direction: leg.direction);
+    out.add(JourneyLeg(
+      lineId: leg.lineId.value,
+      routeId: route,
+      from: leg.fromNode.value,
+      to: leg.toNode.value,
+      meters: x.meters ?? 0,
+      direction: leg.direction ?? (x.direction?.isEmpty ?? true ? null : x.direction),
+    ));
+    edges.add(x.edges);
+  }
+  final seams = <SeamInfo?>[];
+  final splits = <ViaSplit>[];
+  final graph = day == null ? null : _graphOf(network, day);
+  for (var b = 0; b + 1 < out.length; b++) {
+    final a = out[b];
+    final c = out[b + 1];
+    SeamInfo? seam;
+    if (graph != null && a.to == c.from && edges[b + 1].isNotEmpty) {
+      for (final s in graph.seams['${a.to}\u0000${a.routeId}'] ?? const <_Seam>[]) {
+        if (s.routeId == c.routeId && s.edge == edges[b + 1].first) {
+          seam = s.info;
+          break;
+        }
+      }
+    }
+    seams.add(seam);
+    if (a.routeId == c.routeId && a.to == c.from && a.direction == c.direction) {
+      splits.add(ViaSplit(b, change: false, glue: _glues(network, resolver, a, c, edges[b], edges[b + 1], day)));
+    }
+  }
+  return Journey(
+    out,
+    day: day,
+    dated: day != null,
+    seams: seams.any((seam) => seam != null) ? seams : const [],
+    viaSplits: splits,
+    cost: out.fold(0, (sum, leg) => sum + leg.meters),
+    edges: edges,
+  );
+}

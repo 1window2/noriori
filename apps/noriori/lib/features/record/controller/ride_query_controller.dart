@@ -115,18 +115,19 @@ Set<RailTone> rideTones(Network network, RideSummary ride) {
 
 /// 목록에 보일 기록. [total]은 거르기 전 그 자리의 건수, [roles]는 역 기준 목록에서 기록마다 그 역의 역할이다.
 ///
-/// [rides]는 거르고 정렬한 차례, [rows]는 그것을 한 번에 기록 묶음으로 붙여 세운 화면의 줄이다([groupRides]).
+/// [units]는 화면의 단위(기록 하나·이어 탄 기록 묶음 하나)를 정렬한 차례, [rides]는 거르기·검색·자리에 맞은 기록이다
+/// (v1.1.0-journey-list-design §1·§3, [arrangeRides]).
 final class RideListResult {
-  RideListResult({required this.rides, required this.total, this.roles = const {}, List<RideRow>? rows})
-      : rows = rows ?? [for (final ride in rides) (ride: ride, part: BracketPart.none)];
+  RideListResult({required this.rides, required this.total, this.roles = const {}, List<RideListUnit>? units})
+      : units = units ?? [for (final ride in rides) SingleUnit(ride)];
 
   final List<RideSummary> rides;
-  final List<RideRow> rows;
+  final List<RideListUnit> units;
   final int total;
   final Map<RideId, NodeRole> roles;
 }
 
-/// 자리([RideScope])로 고르고, 찾고 거른 뒤 정렬한 기록.
+/// 자리([RideScope])로 고르고, 찾고 거른 뒤 단위로 세운 기록. 묶음 줄 값은 자리 밖 형제까지 묶음 전체다.
 final rideListResultProvider = Provider.autoDispose.family<AsyncValue<RideListResult>, RideScope>((ref, scope) {
   final all = ref.watch(rideSummariesProvider);
   final query = ref.watch(rideQueryProvider(scope));
@@ -148,18 +149,56 @@ final rideListResultProvider = Provider.autoDispose.family<AsyncValue<RideListRe
   if (only != null && !only.hasValue) {
     return only.hasError ? AsyncValue.error(only.error!, only.stackTrace ?? StackTrace.empty) : const AsyncValue.loading();
   }
+  final groupOf = stationGroupOf(network);
   return all.whenData((rides) {
     final within = only?.value;
-    final scoped = within == null ? rides : [for (final ride in rides) if (within.contains(ride.rideId)) ride];
-    final sorted = applyRideQuery(scoped, query, tonesOf: (ride) => rideTones(network, ride), index: index, today: today);
+    final arranged = arrangeRides(rides, query,
+        tonesOf: (ride) => rideTones(network, ride), index: index, today: today, within: within, groupOf: groupOf);
     return RideListResult(
-      rides: sorted,
-      rows: groupRides(sorted, query.sort),
-      total: scoped.length,
+      rides: arranged.rides,
+      units: arranged.units,
+      total: within == null ? rides.length : rides.where((ride) => within.contains(ride.rideId)).length,
       roles: roles,
     );
   });
 });
+
+/// 자리마다 사용자가 펼친 묶음과, 지금 검색에서 사용자가 접은(저절로 펼침을 거둔) 묶음 (v1.1.0-journey-list-design §2.3).
+/// 메모리에만 두고 기본은 접힘이다. 검색어·거르기·자리가 바뀌면 「이 검색에서 접은 것」을 비운다.
+typedef JourneyExpand = ({Set<JourneyKey> open, Set<JourneyKey> folded});
+
+final journeyExpandProvider = NotifierProvider.autoDispose.family<JourneyExpandController, JourneyExpand, RideScope>(
+  JourneyExpandController.new,
+);
+
+final class JourneyExpandController extends Notifier<JourneyExpand> {
+  JourneyExpandController(this.scope);
+
+  final RideScope scope;
+
+  @override
+  JourneyExpand build() {
+    // 기록 탭 첫 화면의 펼침은 탭을 오가도 남는다
+    if (scope == RideScope.home) ref.keepAlive();
+    ref.listen(rideQueryProvider(scope).select((query) => (query.text.trim(), query.filter)), (_, _) {
+      if (state.folded.isNotEmpty) state = (open: state.open, folded: const {});
+    });
+    return (open: const {}, folded: const {});
+  }
+
+  /// 화면의 펼침: 사용자가 펼친 것 ∪ 저절로 펼친 것 − 이 검색에서 사용자가 접은 것.
+  static bool isOpen(JourneyExpand state, JourneyUnit unit) =>
+      state.open.contains(unit.key) || (unit.autoExpand && !state.folded.contains(unit.key));
+
+  /// 묶음 줄을 눌렀다. 펼쳐 있으면 접고, 접혀 있으면 펼친다.
+  void toggle(JourneyUnit unit) {
+    if (isOpen(state, unit)) {
+      state = (open: {...state.open}..remove(unit.key), folded: unit.autoExpand ? {...state.folded, unit.key} : state.folded);
+    } else {
+      state = (open: {...state.open, unit.key}, folded: {...state.folded}..remove(unit.key));
+    }
+  }
+}
 
 /// `/rides` 화면의 제목. 주소에 제목이 없으면 노선·역의 지금 언어 이름이다.
 final rideScopeTitleProvider = FutureProvider.autoDispose.family<String, RideScope>((ref, scope) async {

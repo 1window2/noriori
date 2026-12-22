@@ -194,31 +194,7 @@ final class JourneyCommands {
     final device = await _ref.read(deviceIdProvider.future);
     final now = _ref.read(nowProvider)();
     String id() => newUuid(now);
-    // 이름표는 구간마다다. 경유 쪼갬을 붙인 구간은 앞 구간의 노선·출발 이름과 뒤 구간의 도착 이름이다
-    ({String line, String from, String to}) labelOf(JourneyLeg leg) {
-      final own = journey.legs.indexWhere((one) => identical(one, leg));
-      if (own >= 0) return labels[own];
-      final start = journey.legs.indexWhere((one) => one.routeId == leg.routeId && one.from == leg.from);
-      final end = journey.legs.lastIndexWhere((one) => one.routeId == leg.routeId && one.to == leg.to);
-      return (line: labels[start].line, from: labels[start].from, to: labels[end].to);
-    }
-
-    RideLeg legOf(int seq, JourneyLeg leg, String? service) {
-      final label = labelOf(leg);
-      return RideLeg(
-        seq: seq,
-        lineId: LineId(leg.lineId),
-        routeId: RouteId(leg.routeId),
-        fromNode: NodeId(leg.from),
-        toNode: NodeId(leg.to),
-        // 고리의 긴 쪽 후보도 그 방향 그대로 저장한다 (경로 후보 설계 §4)
-        direction: leg.direction,
-        lineLabel: label.line,
-        fromLabel: label.from,
-        toLabel: label.to,
-        shownServiceId: service,
-      );
-    }
+    RideLeg legOf(int seq, JourneyLeg leg, String? service) => _rideLegOf(journey, labels, seq, leg, service);
 
     final trip = Trip(tripId: TripId(id()), title: title, createdAt: now, updatedAt: now, deviceId: device);
     final made = [
@@ -247,6 +223,355 @@ final class JourneyCommands {
 
   Future<void> undo(Change change) =>
       _ref.read(sessionProvider).records.apply(change.undo(now: _ref.read(nowProvider)()));
+
+  /// 이어 탄 기록 전체 수정을 저장한다 (docs/research/v1.1.0-journey-list-design.md §4.5·§4.6).
+  ///
+  /// [stored]면 저장된 경로 그대로다(구조 보존): 하위 수·ID 그대로 값만 쓴다. 날짜는 [dateTouched]일 때만 모든 하위에 쓰고 그날
+  /// 이름표로 다시 붙인다. 기록 사이 경계는 앞 기록 도착·뒤 기록 출발 승하차를 둘 다 그 값으로(짝 어긋남도 고쳐짐), 기록 안 경계는
+  /// 갈아탄 역으로, 계통은 구간의 표시용 계통으로 쓴다. 옛 자료(같은 노선이 두 기록)도 합치지 않는다.
+  ///
+  /// 아니면 재구성이다: 새 경로를 노선마다 나눈 조각과 옛 하위를 [planJourneyEdit]로 짝지어, 짝은 ID·만든 시각·기기·여정·메모를 지키고
+  /// 구간만 새 값, 짝 없는 옛 하위는 휴지통, 짝 없는 조각은 새 기록이다. 메모·답이 있는 옛 하위가 지워지거나 겹침이 절반이 안 되는
+  /// 짝이 있으면 [confirmed] 전에는 저장하지 않고 확인 목록을 준다. 살아 있는 하위는 차례를 0부터 다시 매기고 묶음 ID는 그대로다.
+  ///
+  /// 날짜나 경로를 바꿨는데 탈 수 없는 하위가 생기면 저장하지 않는다. 둘 다 변경 하나라 되돌리기 한 번으로 돌아온다.
+  Future<JourneyEditOutcome> saveEdit(
+    JourneyEditSeed seed,
+    Journey journey, {
+    required bool stored,
+    required String? date,
+    required bool dateTouched,
+    required List<bool> alight,
+    List<String?> services = const [],
+    bool confirmed = false,
+  }) async {
+    final session = _ref.read(sessionProvider);
+    final network = _ref.read(networkProvider);
+    final interpreter = RideInterpreter(network);
+    final now = _ref.read(nowProvider)();
+    final members = seed.members;
+    // 날짜 칸을 열어 같은 날을 다시 고른 것은 바꾼 것이 아니다
+    if (dateTouched && members.every((ride) => ride.dateInput == date)) dateTouched = false;
+    String? serviceAt(int i) => i < services.length ? services[i] : null;
+    if (stored) {
+      final relabel = _ref.read(rideLegLabelsProvider);
+      final before = <Ride>[];
+      final after = <Ride>[];
+      var k = 0;
+      for (final (m, ride) in members.indexed) {
+        final count = ride.legs.length;
+        final base = k;
+        k += count;
+        final legBounds = {for (var j = 0; j + 1 < count; j++) ride.legs[j].toNode.value: base + j};
+        // 구간 경계에 있지 않은 갈아탄 역(구간 안에서 고른 역)은 그대로 두고, 구간 경계의 갈아탄 역만 경계 값으로 쓴다
+        final transfers = [
+          for (final node in ride.transferNodes)
+            if (!legBounds.containsKey(node.value)) node,
+          for (final MapEntry(key: node, value: b) in legBounds.entries)
+            if (b < alight.length && alight[b]) NodeId(node),
+        ];
+        final fromAlighted = m == 0 ? ride.fromAlighted : (base - 1 < alight.length ? alight[base - 1] : ride.fromAlighted);
+        final toAlighted = m == members.length - 1 ? ride.toAlighted : (k - 1 < alight.length ? alight[k - 1] : ride.toAlighted);
+        final dateInput = dateTouched ? date : ride.dateInput;
+        var changed = ride.edited(
+          dateInput: dateInput,
+          times: ride.times,
+          trainName: ride.trainName,
+          carNo: ride.carNo,
+          note: ride.note,
+          fromAlighted: fromAlighted,
+          toAlighted: toAlighted,
+          transferNodes: transfers,
+        );
+        var legs = [for (final (j, leg) in changed.legs.indexed) leg.withShownService(serviceAt(base + j))];
+        if (dateTouched && dateInput != ride.dateInput) {
+          final labels = await relabel(legs, dateInput);
+          legs = [
+            for (final (j, leg) in legs.indexed)
+              leg.labeled(lineLabel: labels[j].line, fromLabel: labels[j].from, toLabel: labels[j].to),
+          ];
+        }
+        changed = changed.piece(
+          id: ride.rideId,
+          legs: legs,
+          transferNodes: changed.transferNodes,
+          fromAlighted: fromAlighted,
+          toAlighted: toAlighted,
+          updatedAt: ride.updatedAt,
+          deletedAt: ride.deletedAt,
+        );
+        if (dateTouched && interpreter.unridable(changed)) return const JourneyEditUnridable();
+        if (_sameRide(ride, changed)) continue;
+        before.add(ride);
+        after.add(changed);
+      }
+      if (after.isEmpty) return const JourneyEditUnchanged();
+      return JourneyEditSaved(await session.records.apply(Change(before: before, after: after)));
+    }
+
+    // 재구성
+    final labels = await _ref.read(legLabelsProvider(journey).future);
+    final device = await _ref.read(deviceIdProvider.future);
+    final parts = journeyParts(journey.legs, alight,
+        viaSplits: journey.viaSplits, services: services.any((s) => s != null) ? services : const []);
+    final groupOf = stationGroupOf(network);
+    final day = network.rideDate(date == null ? null : DateSpan.parse(date));
+    final resolver = RouteResolver(network);
+    EditSide sideOf(List<({String line, String route, String from, String to, String? direction})> legs) {
+      final edges = <String, int>{};
+      for (final leg in legs) {
+        for (final edge in resolver.record(leg.route, leg.from, leg.to, date: day, direction: leg.direction).edges) {
+          edges[edge] = network.edges[edge]?.meters ?? 0;
+        }
+      }
+      return EditSide(
+        lines: [for (final leg in legs) leg.line],
+        edges: edges,
+        from: groupOf(legs.first.from),
+        to: groupOf(legs.last.to),
+      );
+    }
+
+    final oldSides = [
+      for (final ride in members)
+        sideOf([
+          for (final leg in ride.legs)
+            (line: leg.lineId.value, route: leg.routeId.value, from: leg.fromNode.value, to: leg.toNode.value, direction: leg.direction),
+        ]),
+    ];
+    final newSides = [
+      for (final part in parts)
+        sideOf([
+          for (final leg in part.legs) (line: leg.lineId, route: leg.routeId, from: leg.from, to: leg.to, direction: leg.direction),
+        ]),
+    ];
+    final plan = planJourneyEdit(oldSides, newSides);
+    bool keeps(Ride ride) =>
+        ride.note != null ||
+        ride.times != null ||
+        ride.trainName != null ||
+        ride.carNo != null ||
+        ride.legs.any((leg) => leg.resolveAsOf != null || leg.resolveUnknown);
+    final dropped = [for (final i in plan.dropped) members[i]];
+    final moved = [for (final j in plan.moved) members[plan.matchOf[j]!]].where(keeps).toList();
+    final lost = dropped.where(keeps).toList();
+    if (!confirmed && (lost.isNotEmpty || moved.isNotEmpty)) return JourneyEditConfirm(lost: lost, moved: moved);
+    final firstOld = members.first;
+    final lastOld = members.last;
+    final made = <Ride>[];
+    TripId? lastTrip;
+    for (final (j, part) in parts.indexed) {
+      final matched = plan.matchOf[j];
+      final old = matched == null ? null : members[matched];
+      final dateInput = old != null && !dateTouched ? old.dateInput : date;
+      final keepAnswers = old != null && dateInput == old.dateInput;
+      final legs = [
+        for (final (seq, leg) in part.legs.indexed)
+          () {
+            final made = _rideLegOf(journey, labels, seq, leg, part.serviceAt(seq));
+            if (!keepAnswers) return made;
+            // 경로 답은 같은 구간(계통·두 끝·방향)이 그대로이고 날짜도 그대로일 때만 지킨다
+            for (final was in old.legs) {
+              if (was.routeId == made.routeId && was.fromNode == made.fromNode && was.toNode == made.toNode && was.direction == made.direction) {
+                return RideLeg(
+                  seq: made.seq,
+                  lineId: made.lineId,
+                  routeId: made.routeId,
+                  fromNode: made.fromNode,
+                  toNode: made.toNode,
+                  direction: made.direction,
+                  resolveAsOf: was.resolveAsOf,
+                  resolveUnknown: was.resolveUnknown,
+                  lineLabel: made.lineLabel,
+                  fromLabel: made.fromLabel,
+                  toLabel: made.toLabel,
+                  shownServiceId: made.shownServiceId,
+                );
+              }
+            }
+            return made;
+          }(),
+      ];
+      // 맨 처음·맨 끝은 그 역이 그대로면 옛 승하차를 지킨다(이 화면에는 끝 스위치가 없다)
+      final fromAlighted = j == 0 && legs.first.fromNode == firstOld.legs.first.fromNode ? firstOld.fromAlighted : part.fromAlighted;
+      final toAlighted =
+          j == parts.length - 1 && legs.last.toNode == lastOld.legs.last.toNode ? lastOld.toAlighted : part.toAlighted;
+      final transfers = [for (final node in part.transferNodes) NodeId(node)];
+      final Ride ride;
+      if (old != null) {
+        ride = Ride(
+          rideId: old.rideId,
+          legs: legs,
+          datasetVersion: session.pack.edition,
+          createdAt: old.createdAt,
+          updatedAt: old.updatedAt,
+          deviceId: old.deviceId,
+          tripId: old.tripId,
+          dateInput: dateInput,
+          times: old.times,
+          trainName: old.trainName,
+          carNo: old.carNo,
+          note: old.note,
+          transferNodes: transfers,
+          fromAlighted: fromAlighted,
+          toAlighted: toAlighted,
+          importSource: old.importSource,
+          journeyId: RideId(seed.key),
+          journeySeq: j,
+        );
+        lastTrip = old.tripId;
+      } else {
+        ride = Ride(
+          rideId: RideId(newUuid(now)),
+          legs: legs,
+          datasetVersion: session.pack.edition,
+          createdAt: now,
+          updatedAt: now,
+          deviceId: device,
+          // 여정은 바로 앞 하위의 것(없으면 뒤, 없으면 없음)
+          tripId: lastTrip ?? _nextTrip(plan.matchOf, members, j),
+          dateInput: dateInput,
+          transferNodes: transfers,
+          fromAlighted: fromAlighted,
+          toAlighted: toAlighted,
+          journeyId: RideId(seed.key),
+          journeySeq: j,
+        );
+      }
+      made.add(ride);
+    }
+    if (made.any(interpreter.unridable)) return const JourneyEditUnridable();
+    return JourneyEditSaved(await session.records.apply(Change(
+      before: [
+        for (final (i, ride) in members.indexed)
+          if (plan.matchOf.contains(i) || plan.dropped.contains(i)) ride,
+      ],
+      after: [
+        ...made,
+        for (final ride in dropped) ride.withDeletedAt(now),
+      ],
+    )));
+  }
+}
+
+/// 탑승일만 [date]로 바꾼 기록(날짜가 바뀌면 경로 답은 지워진다). 그날 탈 수 있는지 볼 때 쓴다.
+Ride rideOnDate(Ride ride, String? date) => ride.edited(
+      dateInput: date,
+      times: ride.times,
+      trainName: ride.trainName,
+      carNo: ride.carNo,
+      note: ride.note,
+      fromAlighted: ride.fromAlighted,
+      toAlighted: ride.toAlighted,
+    );
+
+/// 짝 없는 새 조각의 여정: 뒤쪽 첫 짝의 여정.
+TripId? _nextTrip(List<int?> matchOf, List<Ride> members, int from) {
+  for (var j = from + 1; j < matchOf.length; j++) {
+    final o = matchOf[j];
+    if (o != null) return members[o].tripId;
+  }
+  return null;
+}
+
+/// 저장할 값이 같은 기록인가(시각·판 빼고). 구조 보존 저장이 바뀌지 않은 하위를 건너뛴다.
+bool _sameRide(Ride a, Ride b) {
+  if (a.dateInput != b.dateInput ||
+      a.fromAlighted != b.fromAlighted ||
+      a.toAlighted != b.toAlighted ||
+      a.legs.length != b.legs.length ||
+      {for (final n in a.transferNodes) n.value}.length != {for (final n in b.transferNodes) n.value}.length ||
+      !{for (final n in a.transferNodes) n.value}.containsAll({for (final n in b.transferNodes) n.value})) {
+    return false;
+  }
+  for (var i = 0; i < a.legs.length; i++) {
+    final x = a.legs[i];
+    final y = b.legs[i];
+    if (x.shownServiceId != y.shownServiceId ||
+        x.lineLabel != y.lineLabel ||
+        x.fromLabel != y.fromLabel ||
+        x.toLabel != y.toLabel ||
+        x.resolveAsOf != y.resolveAsOf ||
+        x.resolveUnknown != y.resolveUnknown) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/// 경로 구간 [leg]의 기록 구간. 이름표는 구간마다다: 경유 쪼갬을 붙인 구간은 앞 구간의 노선·출발 이름과 뒤 구간의 도착 이름이다.
+RideLeg _rideLegOf(Journey journey, List<({String line, String from, String to})> labels, int seq, JourneyLeg leg, String? service) {
+  ({String line, String from, String to}) labelOf() {
+    final own = journey.legs.indexWhere((one) => identical(one, leg));
+    if (own >= 0) return labels[own];
+    final start = journey.legs.indexWhere((one) => one.routeId == leg.routeId && one.from == leg.from);
+    final end = journey.legs.lastIndexWhere((one) => one.routeId == leg.routeId && one.to == leg.to);
+    return (line: labels[start].line, from: labels[start].from, to: labels[end].to);
+  }
+
+  final label = labelOf();
+  return RideLeg(
+    seq: seq,
+    lineId: LineId(leg.lineId),
+    routeId: RouteId(leg.routeId),
+    fromNode: NodeId(leg.from),
+    toNode: NodeId(leg.to),
+    // 고리의 긴 쪽 후보도 그 방향 그대로 저장한다 (경로 후보 설계 §4)
+    direction: leg.direction,
+    lineLabel: label.line,
+    fromLabel: label.from,
+    toLabel: label.to,
+    shownServiceId: service,
+  );
+}
+
+/// 전체 수정을 여는 값: 묶음 열쇠와 연 때의 살아 있는 하위(묶음 차례) (v1.1.0-journey-list-design §4.1).
+final class JourneyEditSeed {
+  const JourneyEditSeed({required this.key, required this.members});
+
+  final String key;
+  final List<Ride> members;
+
+  /// 모든 하위의 구간을 묶음 차례로 한 줄로 편 것(저장된 경로).
+  List<RideLeg> get legs => [for (final ride in members) ...ride.legs];
+
+  /// 하위 날짜가 모두 같은가.
+  bool get sameDate => members.every((ride) => ride.dateInput == members.first.dateInput);
+
+  /// 처음 날짜 칸: 모두 같으면 그 값, 다르면 첫 하위의 날짜.
+  String? get date => members.first.dateInput;
+
+  /// 나누기 조각(같은 차례의 하위 둘 이상)이 들었다. 재구성하면 노선마다 한 건으로 합쳐진다.
+  bool get hasPieces => {for (final ride in members) ride.journeySeq}.length < members.length;
+}
+
+/// 전체 수정 저장의 결과.
+sealed class JourneyEditOutcome {
+  const JourneyEditOutcome();
+}
+
+final class JourneyEditSaved extends JourneyEditOutcome {
+  const JourneyEditSaved(this.change);
+
+  final Change change;
+}
+
+/// 바꾼 것이 없다.
+final class JourneyEditUnchanged extends JourneyEditOutcome {
+  const JourneyEditUnchanged();
+}
+
+/// 날짜·경로를 바꿨는데 탈 수 없는 하위가 생겼다. 저장하지 않았다.
+final class JourneyEditUnridable extends JourneyEditOutcome {
+  const JourneyEditUnridable();
+}
+
+/// 재구성이 메모·답이 있는 하위를 지우거나([lost]) 메모를 다른 구간으로 옮긴다([moved]). 확인 뒤 다시 부른다.
+final class JourneyEditConfirm extends JourneyEditOutcome {
+  const JourneyEditConfirm({required this.lost, required this.moved});
+
+  final List<Ride> lost;
+  final List<Ride> moved;
 }
 
 /// 기록 구간을 그 탑승일 이름표로 다시 붙이는 함수. 구간마다 그날 펼친 노선(이관 뒤면 그날 주인, 구간 한정 소속이면 그 소속)의

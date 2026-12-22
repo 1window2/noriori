@@ -36,6 +36,13 @@ final class RoutePick extends ChangeNotifier {
   /// 그림에서 지금 경로의 갈래를 다시 눌러 선택을 풀었다. 저장을 막는다.
   bool cleared = false;
 
+  /// 이어 탄 기록 전체 수정에서 저장된 경로의 칸 열. 전체 수정이 아니거나 저장된 경로를 한 줄로 펼 수 없으면 null이다
+  /// (docs/research/v1.1.0-journey-list-design.md §4.3).
+  String? storedKey;
+
+  /// 저장된 경로를 쓰는 중이다. 칸 열이 같은 후보를 골라도 저장된 경로다(번호만 그 후보 것).
+  bool stored = false;
+
   /// 시트의 그림 펼침. 기록 화면 동안 기억한다.
   bool expanded = false;
 
@@ -50,9 +57,14 @@ final class RoutePick extends ChangeNotifier {
   /// 그림에서 고른 후보를 목록에 보이게 하라는 신호.
   int reveal = 0;
 
-  /// 지금 고른 후보 번호. 선택 해제면 null, 기억한 칸 열이 목록에 없으면 1번이다.
+  /// 지금 고른 후보 번호. 선택 해제면 null, 기억한 칸 열이 목록에 없으면 1번이다. 저장된 경로를 쓰는 중이면 칸 열이 같은 후보이고,
+  /// 없으면 null이다.
   int? currentIn(JourneyDisplay display) {
     if (cleared) return null;
+    if (stored) {
+      final at = display.choices.indexWhere((c) => c.journey.pathKey == storedKey);
+      return at < 0 ? null : at;
+    }
     final key = chosen;
     if (key == null) return 0;
     final at = display.choices.indexWhere((c) => c.journey.pathKey == key);
@@ -61,14 +73,25 @@ final class RoutePick extends ChangeNotifier {
 
   void choose(String key, {bool reveal = false}) {
     chosen = key;
+    stored = storedKey != null && key == storedKey;
     cleared = false;
     notice = null;
     if (reveal) this.reveal++;
     notifyListeners();
   }
 
+  /// 저장된 경로로 돌아간다.
+  void useStored() {
+    chosen = null;
+    stored = storedKey != null;
+    cleared = !stored;
+    notice = null;
+    notifyListeners();
+  }
+
   void clear() {
     cleared = true;
+    stored = false;
     notice = null;
     notifyListeners();
   }
@@ -85,7 +108,6 @@ final class RoutePick extends ChangeNotifier {
   }
 
   void show(RouteNotice? value) {
-    debugPrint('SHOW ${value?.title} ${StackTrace.current.toString().split('\n').take(3).join('|')}');
     notice = value;
     notifyListeners();
   }
@@ -106,7 +128,17 @@ final class RoutePick extends ChangeNotifier {
 
 /// 후보 시트. [onBranch]는 그림 갈래 누름(화면이 고르기·조합 검증을 맡는다)이다.
 class JourneyChoiceSheet extends ConsumerStatefulWidget {
-  const JourneyChoiceSheet({super.key, required this.query, required this.pick, required this.onBranch, required this.viaFull});
+  const JourneyChoiceSheet({
+    super.key,
+    required this.query,
+    required this.pick,
+    required this.onBranch,
+    required this.viaFull,
+    this.stored,
+  });
+
+  /// 전체 수정이면 맨 위에 붙박는 「저장된 경로」 타일의 요약(노선 · km). 아니면 null이다.
+  final String? stored;
 
   final JourneyQuery query;
   final RoutePick pick;
@@ -200,25 +232,36 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
     final tiles = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        if (widget.stored case final summary?)
+          _StoredTile(
+            summary: summary,
+            selected: pick.stored,
+            onTap: () {
+              pick.useStored();
+              if (!stay) Navigator.pop(context);
+            },
+          ),
+        // 저장된 경로와 칸 열이 같은 후보는 위 타일이 맡는다
         for (final choice in display.choices)
-          KeyedSubtree(
-            key: ValueKey('choice-tile-${choice.index}'),
-            child: KeyedSubtree(
-              key: _keyOf(choice.index),
-              child: JourneyChoiceTile(
-                choice: choice,
-                base: display.choices.first,
-                selected: choice.index == current,
-                highlighted: pick.highlight.contains(choice.index),
-                expanded: _lines.contains(choice.index),
-                onTap: () {
-                  pick.choose(choice.journey.pathKey);
-                  if (!stay) Navigator.pop(context);
-                },
-                onExpand: () => setState(() => _lines.contains(choice.index) ? _lines.remove(choice.index) : _lines.add(choice.index)),
+          if (pick.storedKey == null || choice.journey.pathKey != pick.storedKey)
+            KeyedSubtree(
+              key: ValueKey('choice-tile-${choice.index}'),
+              child: KeyedSubtree(
+                key: _keyOf(choice.index),
+                child: JourneyChoiceTile(
+                  choice: choice,
+                  base: display.choices.first,
+                  selected: choice.index == current,
+                  highlighted: pick.highlight.contains(choice.index),
+                  expanded: _lines.contains(choice.index),
+                  onTap: () {
+                    pick.choose(choice.journey.pathKey);
+                    if (!stay) Navigator.pop(context);
+                  },
+                  onExpand: () => setState(() => _lines.contains(choice.index) ? _lines.remove(choice.index) : _lines.add(choice.index)),
+                ),
               ),
             ),
-          ),
       ],
     );
     Widget? status;
@@ -234,7 +277,7 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
           Expanded(child: Text(t.comboChecking, style: text.bodySmall?.copyWith(color: tokens.textMuted))),
         ],
       );
-    } else if (current == null) {
+    } else if (current == null && !pick.stored) {
       status = Row(
         key: const ValueKey('choice-none'),
         spacing: 8,
@@ -367,6 +410,34 @@ class _JourneyChoiceSheetState extends ConsumerState<JourneyChoiceSheet> {
               Positioned(left: 12, right: 12, bottom: 12, child: NoticeCard(notice: notice, onClose: () => pick.show(null))),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// 「저장된 경로」 타일. 후보 목록의 늘 첫 자리다 (v1.1.0-journey-list-design §4.3).
+class _StoredTile extends StatelessWidget {
+  const _StoredTile({required this.summary, required this.selected, required this.onTap});
+
+  final String summary;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    final text = Theme.of(context).textTheme;
+    final accent = Theme.of(context).colorScheme.primary;
+    return DecoratedBox(
+      decoration: BoxDecoration(border: Border(bottom: BorderSide(color: tokens.hairline))),
+      child: ListTile(
+        key: const ValueKey('choice-stored'),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+        selected: selected,
+        title: Text(context.t.journey.storedRoute, style: text.titleSmall),
+        subtitle: Text(summary, style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+        trailing: selected ? Icon(Icons.check, color: accent) : null,
+        onTap: onTap,
       ),
     );
   }

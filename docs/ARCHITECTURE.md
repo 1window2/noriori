@@ -152,6 +152,7 @@ core는 저장소 인터페이스를 부르지 않습니다. store가 값을 읽
 | `/rides?line=…`, `/rides?station=…` (`&title=…`) | 한 노선·한 역(환승역 ID `sh_…`도 됨)을 지난 탑승 기록. 기록 탭의 목록을 그대로 쓰고 앱 바에 필터·정렬·검색 (DESIGN §8.0) | 노선 상세, 역 시트, 승하차 안내의 「기록 보기」에서 진입 |
 | `/search` | 노선·운행 계통·역 통합 검색 | 지도·기록에서 진입 |
 | `/journey` | 여러 노선 한 번에 기록 | 전체 화면 |
+| `/record/journey/:journeyKey` | 이어 탄 기록 전체 수정(`JourneyEditScreen`, 한 번에 기록 화면을 저장된 경로로 엶). 열 때의 하위를 화면이 들고 있어 저장·삭제로 목록이 바뀌어도 화면이 바뀌지 않음 (DESIGN §6.1) | 목록 묶음 줄의 연필, 하위 기록 수정의 「전체 수정」 |
 | `/trip/:id` | 여정 하나. 묶인 기록, 이름 바꾸기, 풀기 | 전체 화면 |
 | `/stats` | 완주율, 사업자·노선·도도부현 | 하단 탭 |
 | `/stats/collection`, `/stats/remaining`, `/stats/years`, `/stats/activity`, `/stats/visits` | 수집, 남은 구간, 연도별, 활동, 방문 역 | 탭 안 |
@@ -294,8 +295,11 @@ class Change { List<UserRecord> before, after; Change undo({now}); } // 되돌�
 | `findJourney` | 출발, 도착, 날짜 → 여러 노선 경로 | §6 |
 | `planJourneyDefault`, `planJourneyChoices` (`journey_choices.dart`) | 출발, 도착, 날짜 → 기본 후보(첫 후보가 100 km 이상이고 新幹線 줄기가 추정 시간 40%·30분 넘게 빠르면 줄기를 1번으로 올림)·후보 목록 | §6 |
 | `verifyJourneyCombo` (`journey_choices.dart`) | 경로 그림에서 이은 칸 열 → 검증한 경로 또는 실패 사유(`ComboFailure`). 저장 해석으로 다시 펼친 칸이 같아야 통과 | §6, 구현 설계 `v1.1.0-display-impl.md` §1 |
+| `storedJourney` (`stored_journey.dart`) | 저장된 구간 열, 날짜 → 경로(`Journey`). 조합 검증 없이 되살리고, 저장 → 되살림의 칸 열(`pathKey`)이 같음 | §6.1 |
+| `planJourneyEdit` (`records/journey_edit.dart`) | 옛 하위와 새 조각(노선 열·칸·두 끝) → 차례를 지키는 최대 점수 짝, 지울 하위, 메모가 옮겨지는 조각 | §6.1 |
+| `journeyShape` (`records/journey_shape.dart`) | 묶음 차례의 두 끝 → 온전함·겹침·끊김·짝 어긋남과 그 자리 | §6.1 |
 | `buildRouteTree` (`route_tree.dart`) | 후보 경로들 → 경로 그림(갈래·노드·레인·조합, 누름 → 해제·후보·조합, 대체 후보, 함께 바뀐 구간). 배치는 노드 침범 최소가 1순위 | §6, 구현 설계 §2 |
-| `legMarks`, `serviceOptions`, `pickLegService` (`leg_marks.dart`) | 경로, 경계 판정, 고른 계통, 식별 색·기호(`RouteMarks`) → 구간마다 보이는 이름(고른 계통 > 직통 줄 전체를 덮는 넓지 않은 계통 하나 > 법적 노선)·색·기호, 고를 계통과 이웃 묶기 | §6 |
+| `legMarks`, `serviceOptions`, `pickLegService` (`leg_marks.dart`) | 경로, 경계 판정, 고른 계통, 식별 색·기호(`RouteMarks`) → 구간마다 보이는 이름(고른 계통 > 직통 줄 전체를 덮고 두 끝에 서는 넓지 않은 계통 하나 > 법적 노선)·색·기호, 고를 계통과 이웃 묶기 | §6 |
 | `yearlyStats`, `dailyActivity`, `closedRides`, `remainingSections` | 탄 기록 → 연도별, 활동, 폐선 컬렉션, 남은 구간 | §6 |
 | `networkNews` | 판 → 노선·역 신설과 폐지 소식 | §6 |
 | `parseNoritsubushiCsv`, `CsvMatcher`, `planImport`, `importedRide`, `CsvExporter` | 노리츠부시 CSV 읽기, 맞추기, 계획, 기록 만들기, 내보내기 | §10 |

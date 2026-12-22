@@ -563,6 +563,61 @@ void main() {
       expect([for (final o in options) (o.serviceId, o.passes, o.first, o.last)], [('local', 0, 'u', 't'), ('rapid', 2, 'u', 't')]);
     });
 
+    test('정차 조건: 탄 역·내린 역에 서지 않는 계통은 권하지도 이름 붙이지도 않는다. 직통 경계는 지나가기만 하면 된다', () {
+      // u—p—q—t 한 계통(rt)과 t—w 다른 계통(rw). rapid는 u·t·w에만 서고 local은 모두 선다. rapid만 t 너머 w까지 간다
+      final network = _net([
+        _r('rt', 'lt', ['u', 'p', 'q', 't'], [1000, 1000, 1000]),
+        _r('rw', 'lw', ['t', 'w'], [1000]),
+      ], services: [
+        _service('rapid', [('rt', 'u', 't'), ('rw', 't', 'w')], stops: {'u', 't', 'w'}),
+        _service('local', [('rt', 'u', 't')]),
+      ]);
+      // p→t: rapid는 p에 서지 않는다
+      final fromP = planJourney(network, 'p', 't', date: day, today: _today) as Journey;
+      expect(legMarks(network, fromP, const []).single.options, ['local']);
+      expect([for (final o in serviceOptions(network, fromP, const [], leg: 0, alighted: const [])) o.serviceId], ['local']);
+      expect(legMarks(network, fromP, const [], picks: const ['rapid']).single.source, LegMarkSource.legal, reason: '옛 고름도 산 표시가 아니다');
+      // u→t: 둘 다 선다
+      final fromU = planJourney(network, 'u', 't', date: day, today: _today) as Journey;
+      expect(legMarks(network, fromU, const []).single.options, ['local', 'rapid']);
+      // p→w: p에서 rt를 타고 t에서 rw로. 경계 t가 직통(내리지 않음)이면 rapid가 지나가기만 해도 되지만 탄 역 p에는 서야 한다
+      final across = planJourney(network, 'p', 'w', date: day, today: _today) as Journey;
+      final calls = _early(network, across);
+      expect([for (final m in legMarks(network, across, calls, alighted: const [false])) m.options], [
+        ['local'],
+        ['rapid'],
+      ]);
+      // q→w를 rapid로 고른 경우와 같은 꼴: q에 서지 않으므로 묶음째 거른다
+      expect(legMarks(network, across, calls, alighted: const [false], picks: const ['rapid', 'rapid']).first.source,
+          LegMarkSource.legal);
+      // 자동 이름: u→w 직통 줄 전체를 덮는 계통은 rapid 하나이고 두 끝(u·w)에 선다. p→w는 탄 역 p에 서지 않아 이름이 없다
+      final whole = planJourney(network, 'u', 'w', date: day, today: _today) as Journey;
+      expect([for (final m in legMarks(network, whole, _early(network, whole))) m.serviceId], everyElement('rapid'));
+      expect([for (final m in legMarks(network, across, calls)) m.serviceId], everyElement(isNull), reason: '탄 역 p에 서지 않는다');
+      expect(servicesWithoutStops(network), 1);
+    });
+
+    test('정차 조건: 내리지 않은 경계의 역은 서지 않아도 되고, 내린 경계면 서야 한다', () {
+      // through는 u–t를 지나지만 u에만 선다. t 너머는 제 자료에 없어 그 구간 하나만 묶는다
+      final network = _net([
+        _r('rt', 'lt', ['u', 'p', 't'], [1000, 1000]),
+        _r('rw', 'lw', ['t', 'w'], [1000]),
+      ], services: [
+        _service('through', [('rt', 'u', 't')], stops: {'u'}),
+        _service('back', [('rw', 't', 'w')], stops: {'w'}),
+      ]);
+      final whole = planJourney(network, 'u', 'w', date: day, today: _today) as Journey;
+      final calls = _early(network, whole);
+      List<List<String>> options(bool alight) => [for (final m in legMarks(network, whole, calls, alighted: [alight])) m.options];
+      expect(options(false), [
+        ['through'],
+        ['back'],
+      ]);
+      expect(options(true), [isEmpty, isEmpty]);
+      expect([for (final o in serviceOptions(network, whole, calls, leg: 0, alighted: const [false])) o.serviceId], ['through']);
+      expect(serviceOptions(network, whole, calls, leg: 0, alighted: const [true]), isEmpty);
+    });
+
     test('법적 노선과 이름이 같은 계통 찾기', () {
       final network = tokyo();
       final found = sameNamedServices(network,

@@ -121,6 +121,7 @@ Future<void> _pump(
   double height = 2400,
   double scale = 1.0,
   bool single = false,
+  JourneyEditSeed? edit,
   List<Override> overrides = const [],
 }) async {
   LocaleSettings.setLocaleSync(locale);
@@ -164,7 +165,9 @@ Future<void> _pump(
           data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
           child: child!,
         ),
-        home: JourneyScreen(initialFrom: (node: 'a', name: _names['a']!), initialTo: (node: 'z', name: _names['z']!)),
+        home: edit != null
+            ? JourneyScreen(edit: edit)
+            : JourneyScreen(initialFrom: (node: 'a', name: _names['a']!), initialTo: (node: 'z', name: _names['z']!)),
       ),
     ),
   ));
@@ -450,5 +453,181 @@ void main() {
     expect(chainLines([unit(60), unit(60)], 100), 2);
     expect(chainLines([unit(250)], 100), 3);
     expect(chainLines(const [], 100), 1);
+  });
+
+  group('이어 탄 기록 전체 수정 화면 (v1.1.0-journey-list-design §4)', () {
+    /// 하위 하나: 계통 [i]의 [from]→[to].
+    Ride member(String id, int seq, int i, String from, String to,
+        {String? date = '2026-12-20', bool fromAlighted = true, bool toAlighted = true, String? service}) {
+      final (route, line, _, _) = _routes[i];
+      return Ride(
+        rideId: RideId(id),
+        legs: [
+          RideLeg(
+            seq: 0,
+            lineId: LineId(line),
+            routeId: RouteId(route),
+            fromNode: NodeId(from),
+            toNode: NodeId(to),
+            lineLabel: _book.lines[line]!,
+            fromLabel: _names[from]!,
+            toLabel: _names[to]!,
+            shownServiceId: service,
+          ),
+        ],
+        datasetVersion: 'e',
+        createdAt: 1,
+        updatedAt: 1,
+        deviceId: 'd',
+        dateInput: date,
+        fromAlighted: fromAlighted,
+        toAlighted: toAlighted,
+        journeyId: const RideId('j'),
+        journeySeq: seq,
+      );
+    }
+
+    JourneyEditSeed seedOf(List<Ride> members) => JourneyEditSeed(key: 'j', members: members);
+    List<Ride> plain({String? date = '2026-12-20'}) => [member('j', 0, 0, 'a', 'b', date: date), member('k', 1, 2, 'b', 'z', date: date)];
+    VoidCallback? saveOf(WidgetTester tester) => tester.widget<TextButton>(find.byKey(const ValueKey('journey-edit-save'))).onPressed;
+    final reset = find.byKey(const ValueKey('journey-edit-reset'));
+
+    Future<void> openSheet(WidgetTester tester) async {
+      await tester.ensureVisible(find.byKey(const ValueKey('journey-route-row')));
+      await tester.tap(find.byKey(const ValueKey('journey-route-row')));
+      await tester.pumpAndSettle();
+    }
+
+    for (final locale in AppLocale.values) {
+      testWidgets('저장된 경로로 열린다: 빨간 카드 없이 바로 저장할 수 있고 좁은 폭·큰 글자에서 넘치지 않는다 (${locale.languageCode})', (tester) async {
+        final setup = await _setup();
+        await _pump(tester, setup, edit: seedOf(plain()), locale: locale, width: 320, scale: 1.4);
+        final t = locale.buildSync().journey;
+        expect(tester.takeException(), isNull);
+        expect(find.text(t.editTitle), findsOneWidget);
+        expect(saveOf(tester), isNotNull);
+        expect(find.byKey(const ValueKey('journey-save')), findsNothing, reason: '「기록하기」는 없다');
+        expect(find.byKey(const ValueKey('journey-edit-refused')), findsNothing);
+        expect(reset, findsNothing, reason: '아직 고친 것이 없다');
+        await openSheet(tester);
+        expect(find.text(t.storedRoute), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        await tester.tap(find.byKey(const ValueKey('choice-tile-1')));
+        await tester.pumpAndSettle();
+        expect(reset, findsOneWidget);
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('시트 첫 자리는 「저장된 경로」(칸 열이 같은 후보를 합침). 다른 후보 → 저장된 경로로 → 같은 후보를 다시 고를 수 있다', (tester) async {
+      final setup = await _setup();
+      await _pump(tester, setup, edit: seedOf(plain()));
+      final t = AppLocale.ko.buildSync().journey;
+      expect(find.text(t.routeOf(i: 1, n: 3)), findsOneWidget, reason: '번호는 같은 후보 것');
+      await openSheet(tester);
+      final stored = find.byKey(const ValueKey('choice-stored'));
+      expect(tester.widget<ListTile>(stored).selected, isTrue);
+      expect(find.byKey(const ValueKey('choice-tile-0')), findsNothing);
+      expect(find.byKey(const ValueKey('choice-none')), findsNothing);
+      for (var round = 0; round < 2; round++) {
+        if (round > 0) await openSheet(tester);
+        await tester.tap(find.byKey(const ValueKey('choice-tile-1')));
+        await tester.pumpAndSettle();
+        expect(find.text(t.routeOf(i: 2, n: 3)), findsOneWidget, reason: '$round번째');
+        expect(saveOf(tester), isNotNull);
+        await tester.tap(reset);
+        await tester.pumpAndSettle();
+        expect(find.text(t.routeOf(i: 1, n: 3)), findsOneWidget);
+        expect(reset, findsNothing);
+      }
+      // 시트에서 저장된 경로로 돌아가는 길
+      await openSheet(tester);
+      await tester.tap(find.byKey(const ValueKey('choice-tile-2')));
+      await tester.pumpAndSettle();
+      await openSheet(tester);
+      expect(tester.widget<ListTile>(stored).selected, isFalse);
+      await tester.tap(stored);
+      await tester.pumpAndSettle();
+      expect(find.text(t.routeOf(i: 1, n: 3)), findsOneWidget);
+    });
+
+    testWidgets('저장된 경로가 후보에 없어도 기준이다: 고른 후보 없이 저장할 수 있다', (tester) async {
+      final setup = await _setup();
+      await _pump(tester, setup, edit: seedOf([member('j', 0, 1, 'a', 'b'), member('k', 1, 3, 'b', 'z')]));
+      expect(saveOf(tester), isNotNull);
+      expect(find.byType(JourneyStationRow), findsWidgets);
+      await openSheet(tester);
+      expect(tester.widget<ListTile>(find.byKey(const ValueKey('choice-stored'))).selected, isTrue);
+      for (var i = 0; i < 3; i++) {
+        expect(_selected(tester, i), isFalse);
+      }
+    });
+
+    testWidgets('F1·F3: 날짜 모름과 출발 = 도착인 고리 여정도 거절 없이 열린다', (tester) async {
+      final setup = await _setup();
+      for (final members in [
+        plain(date: null),
+        [member('j', 0, 0, 'a', 'b'), member('k', 1, 1, 'b', 'a')],
+      ]) {
+        await _pump(tester, setup, edit: seedOf(members));
+        expect(tester.takeException(), isNull);
+        expect(saveOf(tester), isNotNull);
+        expect(find.byKey(const ValueKey('journey-edit-refused')), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('겹친 묶음은 고르지 않은 채 저장을 막고, 후보를 고르면 풀린다. 끊김·짝 어긋남은 안내만 하고 저장된다', (tester) async {
+      final setup = await _setup();
+      final t = AppLocale.ko.buildSync().journey;
+      await _pump(tester, setup, edit: seedOf([member('j', 0, 0, 'a', 'b'), member('k', 1, 2, 'b', 'z'), member('m', 1, 3, 'b', 'z')]));
+      expect(find.text(t.overlapHint), findsOneWidget);
+      expect(saveOf(tester), isNull);
+      await openSheet(tester);
+      expect(find.byKey(const ValueKey('choice-stored')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('choice-tile-0')));
+      await tester.pumpAndSettle();
+      expect(saveOf(tester), isNotNull);
+      await tester.pumpWidget(const SizedBox());
+
+      await _pump(tester, setup, edit: seedOf([member('j', 0, 0, 'a', 'c'), member('k', 1, 2, 'b', 'z')]));
+      expect(tester.takeException(), isNull);
+      expect(find.text(t.gapNote), findsOneWidget);
+      expect(saveOf(tester), isNotNull);
+      await tester.pumpWidget(const SizedBox());
+
+      await _pump(tester, setup, edit: seedOf([member('j', 0, 0, 'a', 'b', toAlighted: false), member('k', 1, 2, 'b', 'z')]));
+      expect(find.text(t.pairNote), findsOneWidget);
+      expect(saveOf(tester), isNotNull);
+    });
+
+    testWidgets('날짜가 다르면 알리고, 덮지 않는 계통은 「정하지 않음」으로 바뀐다고 알린다 (F8·F14)', (tester) async {
+      final setup = await _setup();
+      final t = AppLocale.ko.buildSync().journey;
+      await _pump(tester, setup,
+          edit: seedOf([member('j', 0, 0, 'a', 'b', service: 's_gone'), member('k', 1, 2, 'b', 'z', date: '2026-12-19')]));
+      expect(find.text(t.datesDiffer), findsOneWidget);
+      expect(find.text(t.serviceCleared), findsOneWidget);
+    });
+
+    testWidgets('경계를 바꾸면 고친 것이다: 닫을 때 묻고, 「저장된 경로로」가 경계까지 되돌린다', (tester) async {
+      final setup = await _setup();
+      await _pump(tester, setup, edit: seedOf(plain()));
+      final toggle = find.byType(Switch);
+      expect(tester.widget<Switch>(toggle).value, isTrue);
+      await tester.ensureVisible(toggle);
+      await tester.tap(toggle);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(toggle).value, isFalse);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      final t = AppLocale.ko.buildSync().editRide;
+      expect(find.text(t.discardTitle), findsOneWidget);
+      await tester.tap(find.text(t.keepEditing));
+      await tester.pumpAndSettle();
+      await tester.tap(reset);
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(toggle).value, isTrue);
+    });
   });
 }

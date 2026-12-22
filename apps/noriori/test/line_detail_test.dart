@@ -1000,6 +1000,230 @@ void main() {
     });
   });
 
+  group('이어 탄 기록 전체 수정·되살리기 (v1.1.0-journey-list-design §4·§7.3)', () {
+    const today = '2026-11-02';
+    tearDown(() async {
+      final all = await rig.session.records.snapshot();
+      final live = <UserRecord>[
+        for (final ride in all.rides) if (!ride.isDeleted) ride,
+        for (final trip in all.trips) if (!trip.isDeleted) trip,
+      ];
+      if (live.isEmpty) return;
+      await rig.session.records.apply(Change(before: live, after: [for (final row in live) row.withDeletedAt(9999999)]));
+    });
+
+    Journey find(String from, String to, {String day = today}) =>
+        findJourney(rig.network, from, to, date: DateSpan.parse(day), today: today)!;
+
+    String Function(String) groupOf() => stationGroupOf(rig.network);
+
+    Future<List<Ride>> live(RideId journey) async =>
+        (await rig.session.records.ridesInJourney(journey)).toList()..sort(compareJourneyMembers);
+
+    /// 경로를 저장하고 기록마다 메모를 붙인 묶음. 수정 화면이 여는 값과 같다.
+    Future<(JourneyCommands, JourneyEditSeed)> saved(ProviderContainer container, Journey journey, {String? date = today, bool notes = true}) async {
+      await container.read(deviceIdProvider.future);
+      final commands = container.read(journeyCommandsProvider);
+      final change = await commands.save(journey, title: '묶음', date: date, alight: List.filled(journey.legs.length - 1, true));
+      final rides = change!.after.whereType<Ride>().toList();
+      final key = rides.first.journeyId!;
+      if (notes) {
+        await rig.session.records.apply(Change(before: rides, after: [
+          for (final (i, ride) in rides.indexed)
+            ride.edited(dateInput: ride.dateInput, times: '09:0$i', trainName: null, carNo: null, note: '메모$i', fromAlighted: ride.fromAlighted, toAlighted: ride.toAlighted),
+        ]));
+      }
+      return (commands, JourneyEditSeed(key: key.value, members: await live(key)));
+    }
+
+    /// 저장된 모든 기록의 값(삭제 표시 포함). 되돌리기 왕복을 견준다.
+    String values(Iterable<Ride> rides) => ([
+          for (final r in rides)
+            if (!r.isDeleted)
+              [
+                r.rideId.value, r.journeyId?.value, r.journeySeq, r.tripId?.value, r.dateInput, r.note, r.times, r.fromAlighted, r.toAlighted,
+                [for (final n in r.transferNodes) n.value],
+                [for (final l in r.legs) [l.routeId.value, l.fromNode.value, l.toNode.value, l.direction, l.shownServiceId, l.lineLabel, l.fromLabel, l.toLabel]],
+              ].toString(),
+        ]..sort())
+            .join('\n');
+
+    test('구조 보존: 경계만 바꾸면 ID·수·메모·날짜 그대로, 두 끝이 같은 값. 변경 하나로 되돌아온다', skip: _skip, () async {
+      final container = rig.container();
+      addTearDown(container.dispose);
+      final (commands, first) = await saved(container, find('n_kokura', 'n_shimonoseki'));
+      // F8: 하위 날짜가 다른 옛 자료. 짝도 어긋났다(F4)
+      final second = first.members[1];
+      await rig.session.records.apply(Change(before: [second], after: [
+        second.edited(dateInput: '2026-11-01', times: second.times, trainName: null, carNo: null, note: second.note, fromAlighted: false, toAlighted: true),
+      ]));
+      final seed = JourneyEditSeed(key: first.key, members: await live(RideId(first.key)));
+      expect(seed.sameDate, isFalse);
+      expect(rideJourneyShape(seed.members, groupOf()).kind, JourneyShapeKind.pairMismatch);
+      final before = values(await rig.rides());
+      final stored = storedJourney(rig.network, seed.legs, date: seed.date);
+      final outcome = await commands.saveEdit(seed, stored, stored: true, date: seed.date, dateTouched: false, alight: [false]);
+      final change = (outcome as JourneyEditSaved).change;
+      final after = await live(RideId(seed.key));
+      expect([for (final r in after) r.rideId], [for (final r in seed.members) r.rideId]);
+      expect([for (final r in after) r.note], ['메모0', '메모1']);
+      expect([for (final r in after) r.dateInput], [today, '2026-11-01'], reason: '날짜를 건드리지 않으면 하위마다 그대로');
+      expect([after[0].toAlighted, after[1].fromAlighted], [false, false]);
+      expect(rideJourneyShape(after, groupOf()), JourneyShape.ok, reason: '짝 어긋남이 고쳐진다');
+      await commands.undo(change);
+      expect(values(await rig.rides()), before);
+      // 바꾼 것이 없으면 저장하지 않는다
+      final same = JourneyEditSeed(key: seed.key, members: after);
+      await rig.session.records.apply(change);
+      expect(await commands.saveEdit(same, stored, stored: true, date: seed.date, dateTouched: false, alight: [false]), isA<JourneyEditUnchanged>());
+    });
+
+    test('날짜를 고치면 모든 하위에 쓰고, 그날 탈 수 없으면 거절. 경계만이면 탈 수 없는 기록도 저장된다 (F8·F15)', skip: _skip, () async {
+      final container = rig.container();
+      addTearDown(container.dispose);
+      final (commands, seed) = await saved(
+          container,
+          planJourneyChoices(rig.network, 'n_tokyo', 'n_hakata', date: DateSpan.parse(today), today: today)
+              .all
+              .map((c) => c.journey)
+              .firstWhere((j) => j.legs.map((l) => l.lineId).join(',') == 'l_tokaido_shinkansen,l_sanyo_shinkansen'));
+      final stored = storedJourney(rig.network, seed.legs, date: '2020-05-05');
+      expect(await commands.saveEdit(seed, stored, stored: true, date: '2020-05-05', dateTouched: true, alight: [true]), isA<JourneyEditSaved>());
+      expect({for (final r in await live(RideId(seed.key))) r.dateInput}, {'2020-05-05'});
+      // 두 新幹線이 열리기 전
+      final early = JourneyEditSeed(key: seed.key, members: await live(RideId(seed.key)));
+      final before = values(await rig.rides());
+      final refused = await commands.saveEdit(early, storedJourney(rig.network, early.legs, date: '1960-05-05'),
+          stored: true, date: '1960-05-05', dateTouched: true, alight: [true]);
+      expect(refused, isA<JourneyEditUnridable>());
+      expect(values(await rig.rides()), before, reason: '아무것도 쓰지 않는다');
+      // 지금 판에서 탈 수 없게 된 기록이라도 경계만 고친 저장은 된다
+      await rig.session.records.apply(Change(before: early.members, after: [for (final r in early.members) rideOnDate(r, '1960-05-05')]));
+      final broken = JourneyEditSeed(key: seed.key, members: await live(RideId(seed.key)));
+      expect(broken.members.every(RideInterpreter(rig.network).unridable), isTrue);
+      final kept = await commands.saveEdit(broken, storedJourney(rig.network, broken.legs, date: '1960-05-05'),
+          stored: true, date: '1960-05-05', dateTouched: false, alight: [false]);
+      expect(kept, isA<JourneyEditSaved>());
+      // 날짜 칸에서 같은 날을 다시 고른 것은 바꾼 것이 아니다
+      final again = JourneyEditSeed(key: seed.key, members: await live(RideId(seed.key)));
+      expect(
+          await commands.saveEdit(again, storedJourney(rig.network, again.legs, date: '1960-05-05'),
+              stored: true, date: '1960-05-05', dateTouched: true, alight: [true]),
+          isA<JourneyEditSaved>());
+    });
+
+    test('재구성: 도착만 늘리면 같은 하위(ID·메모)에 새 구간, 묻지 않는다', skip: _skip, () async {
+      final container = rig.container();
+      addTearDown(container.dispose);
+      final (commands, seed) = await saved(container, find('n_kokura', 'n_shimonoseki'));
+      final next = find('n_kokura', 'n_ozuki');
+      expect([for (final l in next.legs) l.lineId], ['l_kagoshima_main_line', 'l_sanyo_main_line']);
+      final before = values(await rig.rides());
+      final outcome = await commands.saveEdit(seed, next, stored: false, date: today, dateTouched: false, alight: [true]);
+      // 山陽本線 하위는 門司→下関(6 km)에서 門司→小月로 늘어 겹침이 절반이 안 되면 메모가 옮겨진다고 묻는다
+      final JourneyEditSaved done;
+      if (outcome is JourneyEditConfirm) {
+        expect(outcome.lost, isEmpty);
+        expect([for (final r in outcome.moved) r.rideId], [seed.members[1].rideId]);
+        expect(values(await rig.rides()), before, reason: '확인 전에는 쓰지 않는다');
+        done = await commands.saveEdit(seed, next, stored: false, date: today, dateTouched: false, alight: [true], confirmed: true) as JourneyEditSaved;
+      } else {
+        done = outcome as JourneyEditSaved;
+      }
+      final after = await live(RideId(seed.key));
+      expect([for (final r in after) r.rideId], [for (final r in seed.members) r.rideId]);
+      expect([for (final r in after) (r.note, r.times, r.createdAt)], [for (final r in seed.members) (r.note, r.times, r.createdAt)]);
+      expect(after.last.legs.last.toNode.value, 'n_ozuki');
+      await commands.undo(done.change);
+      expect(values(await rig.rides()), before);
+    });
+
+    test('재구성: 다른 노선으로 돌아가면 짝 없는 옛 하위는 휴지통(메모가 있으면 확인), 새 조각은 새 기록, 되살리면 묶음 밖', skip: _skip, () async {
+      final container = rig.container();
+      addTearDown(container.dispose);
+      final choices = planJourneyChoices(rig.network, 'n_yokohama', 'n_omiya', date: DateSpan.parse(today), today: today).all;
+      List<String> linesOf(Journey j) => [for (final part in journeyParts(j.legs, List.filled(j.legs.length - 1, true), viaSplits: j.viaSplits)) part.legs.first.lineId];
+      final base = choices.first.journey;
+      final other = choices.map((c) => c.journey).firstWhere((j) {
+        final a = linesOf(base);
+        final b = linesOf(j);
+        return a.length >= 2 && b.length >= 2 && a.toSet().difference(b.toSet()).isNotEmpty && b.toSet().difference(a.toSet()).isNotEmpty;
+      });
+      final (commands, seed) = await saved(container, base);
+      final before = values(await rig.rides());
+      final alight = List.filled(other.legs.length - 1, true);
+      final ask = await commands.saveEdit(seed, other, stored: false, date: today, dateTouched: false, alight: alight);
+      expect(ask, isA<JourneyEditConfirm>());
+      final lost = (ask as JourneyEditConfirm).lost;
+      expect(lost, isNotEmpty);
+      final done = await commands.saveEdit(seed, other, stored: false, date: today, dateTouched: false, alight: alight, confirmed: true) as JourneyEditSaved;
+      final after = await live(RideId(seed.key));
+      expect([for (final r in after) r.journeySeq], [for (var i = 0; i < after.length; i++) i]);
+      expect(rideJourneyShape(after, groupOf()), JourneyShape.ok);
+      expect(storedJourney(rig.network, [for (final r in after) ...r.legs], date: today).pathKey, other.pathKey);
+      expect(after.map((r) => r.tripId).toSet(), {seed.members.first.tripId}, reason: '새 기록도 같은 여정');
+      final oldIds = {for (final r in seed.members) r.rideId};
+      for (final r in after) {
+        if (oldIds.contains(r.rideId)) {
+          expect(r.note, seed.members.firstWhere((o) => o.rideId == r.rideId).note);
+        } else {
+          expect(r.note, isNull);
+        }
+      }
+      final gone = (await rig.session.records.ride(lost.first.rideId))!;
+      expect(gone.isDeleted, isTrue);
+      expect(gone.note, isNotNull, reason: '메모는 휴지통에 남는다');
+
+      // 옛 하위를 되살리면 다시 짠 묶음과 겹쳐 묶음 밖으로 간다(W3: 지금 살아 있는 구성원으로 본다). 채움도 다시 묶지 않는다
+      final restore = await container.read(deletedCommandsProvider).restoreChecked(gone);
+      expect(restore.outside, isTrue);
+      final back = (await rig.session.records.ride(gone.rideId))!;
+      expect([back.isDeleted, back.journeyId, back.journeySeq, back.note], [false, null, null, gone.note]);
+      expect([for (final r in await live(RideId(seed.key))) r.rideId], [for (final r in after) r.rideId]);
+      expect(planJourneyFill(await rig.session.records.journeyCandidates(), groupOf(), now: DateTime.now().millisecondsSinceEpoch), isEmpty);
+      await container.read(deletedCommandsProvider).undo(restore.change);
+      expect((await rig.session.records.ride(gone.rideId))!.journeyId, isNotNull, reason: '되돌리기는 묶음 칸까지');
+
+      await commands.undo(done.change);
+      expect(values(await rig.rides()), before, reason: '되돌리기 한 번에 새 기록은 지워지고 옛 하위가 돌아온다');
+    });
+
+    test('가운데 하위를 지웠다 되살리면 묶음 안으로 돌아와 이어진다', skip: _skip, () async {
+      final container = rig.container();
+      addTearDown(container.dispose);
+      final journey = planJourneyChoices(rig.network, 'n_yokohama', 'n_omiya', date: DateSpan.parse(today), today: today)
+          .all
+          .map((c) => c.journey)
+          .firstWhere((j) => journeyParts(j.legs, List.filled(j.legs.length - 1, true), viaSplits: j.viaSplits).length >= 3);
+      final (_, seed) = await saved(container, journey, notes: false);
+      await container.read(recordCommandsProvider).delete(seed.members[1].rideId);
+      expect(rideJourneyShape(await live(RideId(seed.key)), groupOf()).kind, JourneyShapeKind.gap);
+      final restore = await container.read(deletedCommandsProvider).restoreChecked((await rig.session.records.ride(seed.members[1].rideId))!);
+      expect(restore.outside, isFalse);
+      expect(rideJourneyShape(await live(RideId(seed.key)), groupOf()), JourneyShape.ok);
+    });
+
+    test('저장된 경로 되살리기: 실제 판의 후보 경로는 저장 → 되살림의 칸 열이 같다 (B2)', skip: _skip, () async {
+      final container = rig.container();
+      addTearDown(container.dispose);
+      var seen = 0;
+      for (final (from, to) in const [
+        ('n_yokohama', 'n_omiya'),
+        ('n_shinjuku', 'n_tokyo'),
+        ('n_kokura', 'n_shimonoseki'),
+        ('n_meitetsu_nagoya', 'n_iwakura_meitetsu'),
+        ('n_osaka', 'n_kobe'),
+      ]) {
+        for (final choice in planJourneyChoices(rig.network, from, to, date: DateSpan.parse(today), today: today).all) {
+          final (_, seed) = await saved(container, choice.journey, notes: false);
+          expect(storedJourney(rig.network, seed.legs, date: today).pathKey, choice.journey.pathKey, reason: '$from→$to');
+          seen++;
+        }
+      }
+      expect(seen, greaterThan(8));
+    });
+  });
+
   test('두 역을 노선을 넘어 잇고 구간마다 재해석된다', skip: _skip, () {
     final network = rig.network;
     final day = DateSpan.parse('2026-11-02');

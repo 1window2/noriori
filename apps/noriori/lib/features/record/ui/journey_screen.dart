@@ -14,7 +14,7 @@ import '../../../i18n/strings.g.dart';
 import '../controller/journey_controller.dart';
 import '../controller/journey_display.dart';
 import '../controller/line_search_controller.dart';
-import '../controller/record_list_controller.dart' show nodeNamesOnProvider;
+import '../controller/record_list_controller.dart' show journeyMembersProvider, nodeNamesOnProvider, recordCommandsProvider;
 import 'journey_choice_sheet.dart';
 import 'journey_detail.dart';
 import 'line_mark.dart';
@@ -30,13 +30,20 @@ typedef _Station = ({String node, String name});
 /// - 입력 아래 「경로」 줄(첫 노선 이름 · km, `i/n ›`)과, 갈림이 있으면 경로 그림 입구(미니 띠). 후보가 하나면 화살표·입구·시트가 없다.
 /// - 상세는 역마다 한 줄 세로 노선도이고, 「기록하기」는 화면 아래에 붙박는다.
 /// - 경로 그림에서 지금 경로의 갈래를 다시 누르면 선택 해제(「경로 미선택」), 후보 밖 조합은 검증하는 동안 저장을 막는다.
+///
+/// [edit]를 주면 이어 탄 기록 전체 수정이다 (docs/research/v1.1.0-journey-list-design.md §4). 저장된 경로를 기준으로 열고(엔진 검증을
+/// 거치지 않음), 출발·도착·경유를 바꾸거나 다른 후보를 고르면 그 경로로 다시 짠다. 날짜는 칸을 고쳤을 때만 모든 하위에 쓴다.
 class JourneyScreen extends ConsumerStatefulWidget {
   const JourneyScreen({
     super.key,
+    this.edit,
     @visibleForTesting this.initialFrom,
     @visibleForTesting this.initialTo,
     @visibleForTesting this.initialVia = const [],
   });
+
+  /// 전체 수정으로 열었으면 그 묶음.
+  final JourneyEditSeed? edit;
 
   /// 처음부터 고른 출발역·도착역·경유역. 시험이 역 찾기 대화상자를 거치지 않고 경로 화면을 연다.
   final ({String node, String name})? initialFrom;
@@ -48,15 +55,49 @@ class JourneyScreen extends ConsumerStatefulWidget {
 }
 
 class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite {
-  late _Station? _from = widget.initialFrom;
-  late _Station? _to = widget.initialTo;
+  late _Station? _from = widget.edit == null
+      ? widget.initialFrom
+      : (node: widget.edit!.members.first.legs.first.fromNode.value, name: widget.edit!.members.first.legs.first.fromLabel);
+  late _Station? _to = widget.edit == null
+      ? widget.initialTo
+      : (node: widget.edit!.members.last.legs.last.toNode.value, name: widget.edit!.members.last.legs.last.toLabel);
+
+  // ── 전체 수정 (§4) ──
+
+  /// 날짜 칸을 고쳤다. 고쳤을 때만 모든 하위에 날짜를 쓴다(v1.1.0-journey-list-design.md §4.5).
+  bool _dateTouched = false;
+
+  /// 사용자가 무엇이든 바꿨다. 닫을 때 묻는다.
+  bool _touched = false;
+
+  /// 날짜마다 되살린 저장된 경로.
+  final _storedOn = <String?, Journey>{};
+
+  /// 저장된 경로의 경계 값(기록 사이는 앞 기록 도착 또는 뒤 기록 출발, 기록 안은 갈아탄 역). 사용자 값이 앞선다.
+  final _storedAlight = <_BoundaryKey, bool>{};
+
+  /// 연 때의 묶음 모양(§7.2). 겹치면(overlap) 한 줄로 펼 수 없어 저장된 경로를 쓰지 않고, 후보를 고를 때까지 저장을 막는다.
+  late final JourneyShape _shape =
+      widget.edit == null ? JourneyShape.ok : rideJourneyShape(widget.edit!.members, stationGroupOf(ref.read(networkProvider)));
+
+  bool get _overlapped => _shape.kind == JourneyShapeKind.overlap;
+
+  /// 날짜마다 저장된 경로를 그날 탈 수 없는가(날짜를 바꿨을 때만 본다, §4.4).
+  final _refusedOn = <String?, bool>{};
+
+  bool _refused(String? date) => _refusedOn.putIfAbsent(date, () {
+        final interpreter = RideInterpreter(ref.read(networkProvider));
+        return widget.edit!.members.any((ride) => ride.dateInput != date && interpreter.unridable(rideOnDate(ride, date)));
+      });
+
+  Journey _stored(String? date) => _storedOn.putIfAbsent(date, () => storedJourney(ref.read(networkProvider), widget.edit!.legs, date: date));
 
   /// 경유역(넣은 차례)과 경유마다의 「여기서 갈아탐」 (v1.1.0 경로 후보 설계 §2)
   late final _via = <_Station>[...widget.initialVia];
   late final _viaChange = [for (final _ in widget.initialVia) false];
 
-  /// 기본 탑승일은 04:00에 바뀐다(막차 기준, DESIGN §8.0)
-  late String? _date = ref.read(rideDefaultDateProvider);
+  /// 기본 탑승일은 04:00에 바뀐다(막차 기준, DESIGN §8.0). 전체 수정은 하위 날짜(다르면 첫 하위의 날짜)다
+  late String? _date = widget.edit == null ? ref.read(rideDefaultDateProvider) : widget.edit!.date;
 
   /// 사용자가 바꾼 경계 스위치. 열쇠는 (앞 구간 끝, 뒤 구간 처음, 앞 계통, 뒤 계통)이다. 질의가 바뀌어 경로가 다시 나오면
   /// 고른 후보에 있는 열쇠만 이어 쓰고 나머지는 버린다. 후보를 바꿀 때는 지우지 않는다 (v1.1.0 설계 §3.4, 경로 후보 설계 §3.4)
@@ -81,10 +122,54 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
   void initState() {
     super.initState();
     _route.addListener(_routeChanged);
+    final edit = widget.edit;
+    if (edit != null) {
+      // 저장된 경계 값과 계통
+      final stored = _stored(_date);
+      final legs = stored.legs;
+      var k = 0;
+      for (final (m, ride) in edit.members.indexed) {
+        for (var j = 0; j < ride.legs.length; j++, k++) {
+          if (k + 1 >= legs.length) break;
+          final key = _keyOf(legs[k], legs[k + 1]);
+          if (j + 1 < ride.legs.length) {
+            _storedAlight[key] = ride.transferNodes.contains(ride.legs[j].toNode);
+          } else if (m + 1 < edit.members.length) {
+            // 짝이 어긋났으면(§7.2) 어느 한쪽이라도 내렸으면 내린 것으로 연다. 저장하면 두 끝을 같은 값으로 쓴다
+            _storedAlight[key] = ride.toAlighted || edit.members[m + 1].fromAlighted;
+          }
+        }
+      }
+      _services[stored.pathKey] = [for (final leg in edit.legs) leg.shownServiceId];
+      // 저장된 경로가 기준이다(엔진 검증 없음). 겹쳤으면 고르지 않은 상태로 연다
+      if (!_overlapped) _route.storedKey = stored.pathKey;
+      _route.useStored();
+    }
   }
 
   void _routeChanged() {
+    // 전체 수정에서 다른 후보를 고르면(또는 선택을 풀면) 고친 것이다
+    if (widget.edit != null && !_route.stored && (_route.chosen != null || !_overlapped)) _touched = true;
     if (mounted) setState(() {});
+  }
+
+  /// 「저장된 경로로」: 출발·도착·경유·날짜·경계·계통을 연 때 값으로 돌린다.
+  void _resetStored() {
+    _route.useStored();
+    setState(() {
+        final edit = widget.edit!;
+        _from = (node: edit.members.first.legs.first.fromNode.value, name: edit.members.first.legs.first.fromLabel);
+        _to = (node: edit.members.last.legs.last.toNode.value, name: edit.members.last.legs.last.toLabel);
+        _via.clear();
+        _viaChange.clear();
+        _date = edit.date;
+        _dateTouched = false;
+        _alight.clear();
+        _bound.clear();
+        // 저장된 계통은 그릴 때 다시 읽는다
+        _services.clear();
+        _touched = false;
+      });
   }
 
   @override
@@ -93,6 +178,12 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       ..removeListener(_routeChanged)
       ..dispose();
     super.dispose();
+  }
+
+  /// 출발·도착·경유를 바꿨다. 저장된 경로를 떠나 새 질의의 후보로 간다.
+  void _leaveStored() {
+    _touched = true;
+    _route.stored = false;
   }
 
   Future<_Station?> _ask() => showDialog<_Station>(
@@ -106,6 +197,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     if (picked == null) return;
     final network = ref.read(networkProvider);
     setState(() {
+      _leaveStored();
       start ? _from = picked : _to = picked;
       // 출발·도착을 바꿔 경유와 겹치면 그 경유를 지운다
       for (var i = _via.length - 1; i >= 0; i--) {
@@ -130,6 +222,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       return;
     }
     setState(() {
+      _leaveStored();
       if (replace && _via.isNotEmpty) {
         _via[_via.length - 1] = picked;
       } else {
@@ -144,7 +237,87 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
       context: context,
       builder: (context) => SessionDateDialog(current: _date, today: ref.read(todayProvider), firstYear: ref.read(floorYearProvider), allowFuture: true),
     );
-    if (result != null) setState(() => _date = result.value);
+    if (result != null) {
+      setState(() {
+        _date = result.value;
+        _dateTouched = true;
+        _touched = true;
+      });
+    }
+  }
+
+  /// 전체 수정 저장 (§4.5·§4.6). 재구성이 메모를 지우거나 옮기면 한 번 묻는다.
+  Future<void> _saveEdit(Journey journey, List<bool> alight, List<String?> services, {required bool stored}) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final t = context.t;
+    final commands = ref.read(journeyCommandsProvider);
+    final edit = widget.edit!;
+    Future<JourneyEditOutcome> run({bool confirmed = false}) => commands.saveEdit(edit, journey,
+        stored: stored, date: _date, dateTouched: _dateTouched, alight: alight, services: services, confirmed: confirmed);
+    var outcome = await run();
+    if (outcome case JourneyEditConfirm(:final lost, :final moved)) {
+      if (!mounted) return;
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => _EditConfirmDialog(lost: lost, moved: moved),
+      );
+      if (ok != true || !mounted) return;
+      outcome = await run(confirmed: true);
+    }
+    if (!mounted) return;
+    switch (outcome) {
+      case JourneyEditUnridable():
+        await showUnridable(context, t.session.unridableSave);
+      case JourneyEditConfirm():
+        return;
+      case JourneyEditUnchanged():
+        setState(() => _touched = false);
+        navigator.pop();
+      case JourneyEditSaved(:final change):
+        setState(() => _touched = false);
+        navigator.pop();
+        showUndoSnack(messenger, message: t.journey.editSaved, undoLabel: t.record.undo, onUndo: () => commands.undo(change));
+    }
+  }
+
+  /// 이어 탄 기록 삭제. 묻지 않고 되돌리기 알림이다 (§5.4).
+  Future<void> _deleteEdit() async {
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final t = context.t.record;
+    final commands = ref.read(recordCommandsProvider);
+    final members = widget.edit!.members;
+    final change = await commands.deleteAll([for (final ride in members) ride.rideId]);
+    if (!mounted) return;
+    setState(() => _touched = false);
+    navigator.pop();
+    if (change != null) {
+      showUndoSnack(messenger, message: t.journeyDeleted(n: members.length), undoLabel: t.undo, onUndo: () => commands.undo(change));
+    }
+  }
+
+  /// 고친 것이 있는데 닫으려 하면 묻는다.
+  Future<void> _confirmDiscard() async {
+    final t = context.t.editRide;
+    final discard = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(t.discardTitle),
+        content: Text(t.discardBody),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.keepEditing)),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(t.discard),
+          ),
+        ],
+      ),
+    );
+    if (discard != true || !mounted) return;
+    setState(() => _touched = false);
+    Navigator.of(context).pop();
   }
 
   Future<void> _save(Journey journey, List<bool> alight, List<String?> services) async {
@@ -169,6 +342,9 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     );
   }
 
+  /// 시트 「저장된 경로」 타일의 요약. 그릴 때마다 지금 이름으로 고친다.
+  String _storedText = '';
+
   /// 후보 시트를 연다. [expand]면 경로 그림을 펼친 채로, [highlight]는 강조할 후보(「다른 경로 n」).
   Future<void> _openChoices(JourneyQuery query, {bool expand = false, Set<int> highlight = const {}}) async {
     if (expand) _route.expanded = true;
@@ -181,6 +357,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
         pick: _route,
         viaFull: _via.length >= maxVia,
         onBranch: (display, branch) => _tapBranch(query, display, branch),
+        stored: _route.storedKey == null ? null : _storedText,
       ),
     );
     if (!mounted) return;
@@ -289,6 +466,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
         leg: leg, serviceId: service, picks: picks, alighted: alight, touched: touched, day: day);
     final legs = journey.legs;
     setState(() {
+      _touched = true;
       _services[journey.pathKey] = result.picks;
       for (final MapEntry(key: b, value: v) in result.boundaries.entries) {
         if (b + 1 >= legs.length) continue;
@@ -317,7 +495,10 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
         : JourneyQuery(from: from.node, to: to.node, date: date, via: [for (final via in _via) via.node], viaChange: _viaChange);
     if (query != _shown) {
       _shown = query;
+      // 겹친 묶음(§7.2)은 사용자가 후보를 고를 때까지 고르지 않은 채다
+      final unpicked = widget.edit != null && _overlapped && _route.cleared;
       _route.resetForQuery();
+      _route.cleared = unpicked;
     }
     // 경유가 없으면 첫 후보는 UI isolate에서 바로 찾는다. 경유가 있으면 첫 후보도 작업 isolate에서 온다
     final direct = query == null || query.via.isNotEmpty ? null : ref.watch(journeyProvider((from: query.from, to: query.to, date: date)));
@@ -326,13 +507,27 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     final result = direct ?? answer?.choices.first;
     final first = result is Journey ? result : null;
     final listed = display != null && display.choices.isNotEmpty;
+    // 전체 수정: 저장된 경로를 쓰는 동안은 그것이 고른 경로다(엔진 후보는 다른 길을 고를 때만, §4.3)
+    final edit = widget.edit;
+    final stored = edit == null ? null : _stored(date);
+    final editStored = stored != null && _route.stored;
+    if (stored != null) {
+      // 날짜를 바꾸면 칸 열이 달라질 수 있다(옮긴 선로 등). 고른 계통은 이어 쓴다
+      final before = _route.storedKey;
+      if (!_overlapped) _route.storedKey = stored.pathKey;
+      _services[stored.pathKey] ??= _services[before] ?? [for (final leg in edit!.legs) leg.shownServiceId];
+    }
     // 고른 후보: 표시가 오면 기억한 칸 열(선택 해제면 null), 오기 전에는 첫 후보
     final current = listed ? _route.currentIn(display) : null;
-    final cleared = listed && current == null;
+    final cleared = !editStored && (listed ? current == null : _route.cleared);
     // 1번은 바로 찾은 첫 후보와 같은 경로다(목록이 오기 전과 뒤에 같은 객체를 써 판정을 다시 읽지 않게)
-    final journey = listed ? (current == null ? null : (current == 0 && first != null ? first : display.choices[current].journey)) : first;
+    final journey = editStored
+        ? stored
+        : (listed
+            ? (current == null ? null : (current == 0 && first != null ? first : display.choices[current].journey))
+            : (cleared ? null : first));
     // 기억한 선택이 첫 후보가 아니면 목록이 올 때까지 저장하지 않는다(고른 적 없는 길이 저장되지 않게, 설계 §3.1)
-    final waiting = !listed && _route.chosen != null && _route.chosen != first?.pathKey;
+    final waiting = !editStored && !listed && _route.chosen != null && _route.chosen != first?.pathKey;
     final labels = journey == null ? null : ref.watch(legLabelsProvider(journey)).value;
     // 운휴·우회 안내의 노선 이름은 입력한 날 이름이다
     final dayBook = ref.watch(nameBookOnProvider(date == null ? null : DateSpan.parse(date).hi));
@@ -352,7 +547,7 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     bool valueOf(int i) {
       final call = states[i].call;
       if (call == null) return true;
-      return call.toggle ? (_alight[keys[i]] ?? _bound[keys[i]] ?? call.defaultAlighted) : call.defaultAlighted;
+      return call.toggle ? (_alight[keys[i]] ?? _bound[keys[i]] ?? _storedAlight[keys[i]] ?? call.defaultAlighted) : call.defaultAlighted;
     }
 
     final loading = states.any((state) => state.loading);
@@ -377,178 +572,359 @@ class _JourneyScreenState extends ConsumerState<JourneyScreen> with GuardedWrite
     void openForks(Set<int> others) => _openChoices(query!, expand: true, highlight: others);
     final blocked = cleared || _route.pending;
     final canSave = journey != null && !writing && !loading && !waiting && !blocked && calls != null;
-    return Scaffold(
-      appBar: AppBar(title: Text(t.title)),
-      body: ListView(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
-            child: Text(t.hint, style: text.bodySmall),
-          ),
-          _PickRow(label: t.from, value: from?.name, placeholder: t.choose, onTap: () => _pick(true)),
-          for (final (i, via) in _via.indexed)
-            _ViaRow(
-              label: _via.length > 1 ? t.viaN(n: i + 1) : t.via,
-              name: via.name,
-              change: _viaChange[i],
-              onChange: (value) => setState(() => _viaChange[i] = value),
-              onRemove: () => setState(() {
-                _via.removeAt(i);
-                _viaChange.removeAt(i);
-              }),
-            ),
-          if (from != null && to != null && _via.length < maxVia)
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              leading: const Icon(Icons.add),
-              title: Text(t.viaAdd),
-              onTap: _addVia,
-            ),
-          _PickRow(label: t.to, value: to?.name, placeholder: t.choose, onTap: () => _pick(false)),
-          _PickRow(
-            label: context.t.session.dateTitle,
-            value: date == null ? context.t.session.dateUnknown : dateText(context.t, date),
-            placeholder: context.t.session.dateUnknown,
-            onTap: _editDate,
-          ),
-          LastTrainDayNote(dateInput: date, padding: const EdgeInsets.fromLTRB(24, 0, 24, 8)),
-          const Divider(height: 1),
-          if (query != null && result == null)
-            // 경유가 있어 첫 후보도 작업 isolate에서 오는 동안
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: Center(
-                child: Semantics(
-                  label: t.routesLoading,
-                  child: const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2)),
-                ),
-              ),
-            ),
-          if (first != null && (journey != null || cleared)) ...[
-            // 운휴·우회 안내는 질의 단위로 한 번이다(첫 후보의 것)
-            if (first.detour.isNotEmpty)
+    // 전체 수정의 안내 줄
+    final droppedService = marks != null && picks.indexed.any((e) => e.$2 != null && e.$1 < marks.length && marks[e.$1].source != LegMarkSource.picked);
+    final refused = editStored && _dateTouched && _refused(date);
+    final editNotes = edit == null
+        ? const <String>[]
+        : [
+            if (!edit.sameDate && !_dateTouched) t.datesDiffer,
+            if (_overlapped && cleared) t.overlapHint,
+            if (editStored && _shape.kind == JourneyShapeKind.gap) t.gapNote,
+            if (editStored && _shape.kind == JourneyShapeKind.pairMismatch) t.pairNote,
+            if (edit.hasPieces && !editStored) t.splitMerged,
+            if (droppedService) t.serviceCleared,
+          ];
+    if (editStored && segments != null) _storedText = '${_summaryText(context.t, segments, stored)} · ${kmLabelOf(stored.meters, estimated: _estimated(network, stored))} km';
+    final saveRoute = journey;
+    void onSave() => guarded(
+          () => edit == null
+              ? _save(saveRoute!, alight, saved)
+              : _saveEdit(saveRoute!, alight, saved, stored: editStored),
+          failed: context.t.session.saveFailed,
+        );
+    return PopScope(
+      canPop: edit == null || !_touched,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _confirmDiscard();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          title: Text(edit == null ? t.title : t.editTitle),
+          actions: [
+            if (edit != null) ...[
+              TextButton(key: const ValueKey('journey-edit-save'), onPressed: canSave ? onSave : null, child: Text(t.editSave)),
+              const SizedBox(width: 8),
+            ],
+          ],
+        ),
+        body: ListView(
+          children: [
+            if (edit == null)
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
-                child: Text(t.detour(lines: lineNames(first.detour)), style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+                padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+                child: Text(t.hint, style: text.bodySmall),
               ),
-            _ChoiceRow(
-              label: t.route,
-              summary: cleared ? t.noRoute : _summaryText(context.t, segments, journey ?? first),
-              count: listed ? display.choices.length : null,
-              index: current,
-              muted: cleared,
-              onTap: many ? () => _openChoices(query!) : null,
+            _PickRow(label: t.from, value: from?.name, placeholder: t.choose, onTap: () => _pick(true)),
+            for (final (i, via) in _via.indexed)
+              _ViaRow(
+                label: _via.length > 1 ? t.viaN(n: i + 1) : t.via,
+                name: via.name,
+                change: _viaChange[i],
+                onChange: (value) => setState(() {
+                  _leaveStored();
+                  _viaChange[i] = value;
+                }),
+                onRemove: () => setState(() {
+                  _leaveStored();
+                  _via.removeAt(i);
+                  _viaChange.removeAt(i);
+                }),
+              ),
+            if (from != null && to != null && _via.length < maxVia)
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                leading: const Icon(Icons.add),
+                title: Text(t.viaAdd),
+                onTap: _addVia,
+              ),
+            _PickRow(label: t.to, value: to?.name, placeholder: t.choose, onTap: () => _pick(false)),
+            _PickRow(
+              label: context.t.session.dateTitle,
+              value: date == null ? context.t.session.dateUnknown : dateText(context.t, date),
+              placeholder: context.t.session.dateUnknown,
+              onTap: _editDate,
             ),
-            if (figure)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-                child: FigureEntry(
-                  key: const ValueKey('journey-figure-entry'),
-                  display: display,
-                  current: current,
-                  names: false,
-                  onTap: () => _openChoices(query!, expand: true),
-                ),
-              ),
+            LastTrainDayNote(dateInput: date, padding: const EdgeInsets.fromLTRB(24, 0, 24, 8)),
             const Divider(height: 1),
-            if (cleared)
+            if (query != null && result == null)
+              // 경유가 있어 첫 후보도 작업 isolate에서 오는 동안
               Padding(
                 padding: const EdgeInsets.all(24),
-                child: Text(t.noneHint, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: tokens.textMuted)),
-              )
-            else if (journey != null) ...[
-              Padding(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: 8,
-                  children: [
-                    Text('${kmLabelOf(journey.meters, estimated: _estimated(network, journey))} km', style: text.titleLarge),
-                    if (segments != null && segments.length > 1) _HeaderStrip(segments: segments, journey: journey, alight: alight),
-                  ],
-                ),
-              ),
-              // 역마다 한 줄. 구간 띠는 역 사이(같은 노선 계통 변경 경계도 줄로 둔다, v1.1.0 설계 §12.2)
-              JourneyStationRow(
-                name: labels?.first.from ?? '',
-                role: StationRole.board,
-                forks: forks.atRow[0]?.length ?? 0,
-                onFork: forks.atRow[0] == null ? null : () => openForks(forks.atRow[0]!),
-              ),
-              for (final (i, leg) in legs.indexed) ...[
-                if (marks != null && labels != null && i < labels.length)
-                  JourneyLegBand(
-                    mark: marks[i],
-                    name: marks[i].serviceId != null ? (serviceNames[marks[i].serviceId] ?? marks[i].serviceId!) : labels[i].line,
-                    legal: labels[i].line,
-                    km: '${kmLabelOf(leg.meters, estimated: network.kmEstimatedBetween(leg.lineId, leg.from, leg.to, date: journey.dated ? journey.day : null))} km',
-                    options: marks[i].options.length,
-                    onPick: marks[i].pickable && !_route.pending
-                        ? () => _openService(journey, i, calls!, alight, picks, touched, labels)
-                        : null,
-                    forks: forks.atLeg[i]?.length ?? 0,
-                    onFork: forks.atLeg[i] == null ? null : () => openForks(forks.atLeg[i]!),
-                  )
-                else
-                  const SizedBox(height: 30),
-                if (i + 1 < legs.length)
-                  JourneyStationRow(
-                    key: ValueKey('journey-boundary-$i'),
-                    name: _boundaryName(leg, legs[i + 1], labels, i),
-                    role: StationRole.boundary,
-                    call: states[i].call,
-                    loading: states[i].loading,
-                    value: valueOf(i),
-                    onChanged: (value) => setState(() => _alight[keys[i]] = value),
-                    forks: forks.atRow[i + 1]?.length ?? 0,
-                    onFork: forks.atRow[i + 1] == null ? null : () => openForks(forks.atRow[i + 1]!),
+                child: Center(
+                  child: Semantics(
+                    label: t.routesLoading,
+                    child: const SizedBox.square(dimension: 24, child: CircularProgressIndicator(strokeWidth: 2)),
                   ),
-              ],
-              JourneyStationRow(name: labels?.last.to ?? '', role: StationRole.exit),
-              const SizedBox(height: 24),
-            ],
-          ] else if (result case final JourneyMiss miss)
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: Center(child: Text(_missText(context.t, miss, lineNames), textAlign: TextAlign.center)),
-            ),
-        ],
-      ),
-      // 「기록하기」는 붙박이. 막힌 까닭(선택 해제·조합 확인 중)을 단추 위에 적는다
-      bottomNavigationBar: first == null
-          ? null
-          : SafeArea(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surface,
-                  border: Border(top: BorderSide(color: tokens.hairline)),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 4,
+              ),
+            if ((first != null || editStored) && (journey != null || cleared)) ...[
+              // 운휴·우회 안내는 질의 단위로 한 번이다(첫 후보의 것)
+              if (!editStored && first != null && first.detour.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
+                  child: Text(t.detour(lines: lineNames(first.detour)), style: text.bodySmall?.copyWith(color: tokens.textMuted)),
+                ),
+              _ChoiceRow(
+                label: t.route,
+                summary: cleared
+                    ? t.noRoute
+                    : (editStored ? '${t.storedRoute} · ' : '') + _summaryText(context.t, segments, (journey ?? first)!),
+                count: listed ? display.choices.length : (editStored && query == null ? 0 : null),
+                index: current,
+                muted: cleared,
+                onTap: many || (edit != null && listed) ? () => _openChoices(query!) : null,
+              ),
+              if (refused)
+                Padding(
+                  key: const ValueKey('journey-edit-refused'),
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: Theme.of(context).colorScheme.error),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: Text(context.t.editRide.unridableHere,
+                          style: text.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.error)),
+                    ),
+                  ),
+                ),
+              if (edit != null && (editNotes.isNotEmpty || _touched))
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 0, 16, 8),
+                  child: Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
                     children: [
-                      if (blocked)
-                        Text(
-                          _route.pending ? t.comboChecking : t.noRoute,
-                          key: const ValueKey('journey-save-blocked'),
-                          textAlign: TextAlign.center,
-                          style: text.bodySmall?.copyWith(color: tokens.textMuted),
+                      for (final note in editNotes)
+                        Text(note, style: text.bodySmall?.copyWith(color: tokens.noticeSuspended.title)),
+                      if (_touched)
+                        TextButton.icon(
+                          key: const ValueKey('journey-edit-reset'),
+                          onPressed: _resetStored,
+                          icon: const Icon(Icons.undo, size: 18),
+                          label: Text(t.storedRestore),
                         ),
-                      FilledButton(
-                        key: const ValueKey('journey-save'),
-                        onPressed: canSave
-                            ? () => guarded(() => _save(journey, alight, saved), failed: context.t.session.saveFailed)
-                            : null,
-                        child: Text(t.save),
-                      ),
                     ],
                   ),
                 ),
+              if (figure)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                  child: FigureEntry(
+                    key: const ValueKey('journey-figure-entry'),
+                    display: display,
+                    current: current,
+                    names: false,
+                    onTap: () => _openChoices(query!, expand: true),
+                  ),
+                ),
+              const Divider(height: 1),
+              if (cleared)
+                Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Text(t.noneHint, textAlign: TextAlign.center, style: text.bodyMedium?.copyWith(color: tokens.textMuted)),
+                )
+              else if (journey != null) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 16, 24, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 8,
+                    children: [
+                      Text('${kmLabelOf(journey.meters, estimated: _estimated(network, journey))} km', style: text.titleLarge),
+                      if (segments != null && segments.length > 1) _HeaderStrip(segments: segments, journey: journey, alight: alight),
+                    ],
+                  ),
+                ),
+                // 역마다 한 줄. 구간 띠는 역 사이(같은 노선 계통 변경 경계도 줄로 둔다, v1.1.0 설계 §12.2)
+                JourneyStationRow(
+                  name: labels?.first.from ?? '',
+                  role: StationRole.board,
+                  forks: forks.atRow[0]?.length ?? 0,
+                  onFork: forks.atRow[0] == null ? null : () => openForks(forks.atRow[0]!),
+                ),
+                for (final (i, leg) in legs.indexed) ...[
+                  if (marks != null && labels != null && i < labels.length)
+                    JourneyLegBand(
+                      mark: marks[i],
+                      name: marks[i].serviceId != null ? (serviceNames[marks[i].serviceId] ?? marks[i].serviceId!) : labels[i].line,
+                      legal: labels[i].line,
+                      km: '${kmLabelOf(leg.meters, estimated: network.kmEstimatedBetween(leg.lineId, leg.from, leg.to, date: journey.dated ? journey.day : null))} km',
+                      options: marks[i].options.length,
+                      onPick: marks[i].pickable && !_route.pending
+                          ? () => _openService(journey, i, calls!, alight, picks, touched, labels)
+                          : null,
+                      forks: forks.atLeg[i]?.length ?? 0,
+                      onFork: forks.atLeg[i] == null ? null : () => openForks(forks.atLeg[i]!),
+                    )
+                  else
+                    const SizedBox(height: 30),
+                  if (i + 1 < legs.length)
+                    JourneyStationRow(
+                      key: ValueKey('journey-boundary-$i'),
+                      name: _boundaryName(leg, legs[i + 1], labels, i),
+                      role: StationRole.boundary,
+                      call: states[i].call,
+                      loading: states[i].loading,
+                      value: valueOf(i),
+                      onChanged: (value) => setState(() {
+                        _alight[keys[i]] = value;
+                        _touched = true;
+                      }),
+                      forks: forks.atRow[i + 1]?.length ?? 0,
+                      onFork: forks.atRow[i + 1] == null ? null : () => openForks(forks.atRow[i + 1]!),
+                    ),
+                ],
+                JourneyStationRow(name: labels?.last.to ?? '', role: StationRole.exit),
+                const SizedBox(height: 24),
+              ],
+              if (edit != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    // 지우기는 되돌릴 수 있어도 위험한 동작이라 경고 색이다. 묻지 않고 되돌리기 알림
+                    child: TextButton(
+                      key: const ValueKey('journey-edit-delete'),
+                      style: TextButton.styleFrom(foregroundColor: Theme.of(context).colorScheme.error),
+                      onPressed: writing ? null : _deleteEdit,
+                      child: Text(t.editDelete),
+                    ),
+                  ),
+                ),
+            ] else if (result case final JourneyMiss miss)
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: Center(child: Text(_missText(context.t, miss, lineNames), textAlign: TextAlign.center)),
               ),
-            ),
+          ],
+        ),
+        // 「기록하기」는 붙박이. 막힌 까닭(선택 해제·조합 확인 중)을 단추 위에 적는다
+        bottomNavigationBar: edit != null
+            ? (blocked
+                ? SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+                      child: Text(
+                        _route.pending ? t.comboChecking : t.noRoute,
+                        key: const ValueKey('journey-save-blocked'),
+                        textAlign: TextAlign.center,
+                        style: text.bodySmall?.copyWith(color: tokens.textMuted),
+                      ),
+                    ),
+                  )
+                : null)
+            : first == null
+            ? null
+            : SafeArea(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    border: Border(top: BorderSide(color: tokens.hairline)),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: 4,
+                      children: [
+                        if (blocked)
+                          Text(
+                            _route.pending ? t.comboChecking : t.noRoute,
+                            key: const ValueKey('journey-save-blocked'),
+                            textAlign: TextAlign.center,
+                            style: text.bodySmall?.copyWith(color: tokens.textMuted),
+                          ),
+                        FilledButton(
+                          key: const ValueKey('journey-save'),
+                          onPressed: canSave ? onSave : null,
+                          child: Text(t.save),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+/// 이어 탄 기록 전체 수정 화면(`/record/journey/:journeyKey`). 살아 있는 하위를 읽어 한 번에 기록 화면을 수정 모드로 연다.
+/// 하위가 둘 미만이면(이미 지워짐 등) 「기록 없음」이다.
+class JourneyEditScreen extends ConsumerStatefulWidget {
+  const JourneyEditScreen({super.key, required this.journeyKey});
+
+  final String journeyKey;
+
+  @override
+  ConsumerState<JourneyEditScreen> createState() => _JourneyEditScreenState();
+}
+
+class _JourneyEditScreenState extends ConsumerState<JourneyEditScreen> {
+  /// 연 때의 하위. 한 번만 연다: 저장·삭제 뒤 하위가 다시 읽혀(둘 미만이 되기도 함) 닫는 중인 화면을 갈아 끼우지 않는다.
+  JourneyEditSeed? _seed;
+
+  @override
+  Widget build(BuildContext context) {
+    if (_seed case final seed?) return JourneyScreen(edit: seed);
+    final members = ref.watch(journeyMembersProvider(widget.journeyKey));
+    final t = context.t;
+    if (members case AsyncValue(hasValue: true, value: final found?) when found.length >= 2) {
+      return JourneyScreen(edit: _seed = JourneyEditSeed(key: widget.journeyKey, members: found));
+    }
+    return Scaffold(
+      appBar: AppBar(title: Text(t.journey.editTitle)),
+      body: switch (members) {
+        AsyncValue(hasValue: true) => Center(child: Text(t.editRide.missing)),
+        AsyncValue(hasError: true, :final error) => Center(child: Text('$error')),
+        _ => const Center(child: CircularProgressIndicator()),
+      },
+    );
+  }
+}
+
+/// 재구성 저장 전 확인 (§4.5): 지워질 하위 가운데 메모·답이 있는 것과, 메모가 다른 구간으로 옮겨지는 하위.
+class _EditConfirmDialog extends StatelessWidget {
+  const _EditConfirmDialog({required this.lost, required this.moved});
+
+  final List<Ride> lost;
+  final List<Ride> moved;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.t;
+    final text = Theme.of(context).textTheme;
+    String line(Ride ride) =>
+        '${ride.legs.first.lineLabel} · ${t.journey.span(a: ride.legs.first.fromLabel, b: ride.legs.last.toLabel)}';
+    return AlertDialog(
+      title: Text(t.journey.editConfirm),
+      content: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 4,
+          children: [
+            if (lost.isNotEmpty) ...[
+              Text(t.journey.memoLoss(n: lost.length), style: text.titleSmall),
+              for (final ride in lost) Text(line(ride), style: text.bodySmall),
+            ],
+            if (moved.isNotEmpty) ...[
+              if (lost.isNotEmpty) const SizedBox(height: 8),
+              Text(t.journey.memoMoved, style: text.titleSmall),
+              for (final ride in moved) Text(line(ride), style: text.bodySmall),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context, false), child: Text(t.editRide.keepEditing)),
+        TextButton(onPressed: () => Navigator.pop(context, true), child: Text(t.journey.editSave)),
+      ],
     );
   }
 }

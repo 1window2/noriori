@@ -310,6 +310,18 @@ class _Translations$record$en implements Translations$record$ko {
 	@override String stationRides({required Object n}) => 'Rides through this station · ${n}';
 	@override String get showRides => 'View rides';
 	@override String visitDelete({required Object name}) => 'Delete: ${name}';
+	@override String journeyVia({required Object n}) => 'via ${n} line(s)';
+	@override String journeyMatched({required Object k, required Object n}) => '${k}/${n} legs';
+	@override String get journeyCheck => 'Needs review';
+	@override String journeyEdit({required Object from, required Object to}) => 'Edit connected rides: ${from}→${to}';
+	@override String journeyDelete({required Object from, required Object to}) => 'Delete connected rides: ${from}→${to}';
+	@override String journeyDeleted({required Object n}) => '${n} connected rides deleted';
+	@override String get journeyGapDeleted => 'Middle ride deleted · connection broken';
+	@override String journeyPart({required Object i, required Object n}) => '${i} of ${n}';
+	@override String get journeyDateSome => 'some unknown';
+	@override String get searchHit => 'Search match';
+	@override String get expand => 'Expand';
+	@override String get collapse => 'Collapse';
 }
 
 // Path: stats
@@ -802,6 +814,11 @@ class _Translations$editRide$en implements Translations$editRide$ko {
 	@override String get split => 'Split ride';
 	@override String get saveBeforeSplit => 'Save first';
 	@override String get serviceRepick => 'Repick by service';
+	@override String journeyHeader({required Object i, required Object n}) => 'Connected ride ${i}/${n}';
+	@override String get journeyOpen => 'Edit all';
+	@override String get journeyLocked => 'Part of connected rides · change in Edit all';
+	@override String get journeyInnerEnd => 'Inner end: change in Edit all';
+	@override String get journeyDate => 'Date of all connected rides';
 }
 
 // Path: split
@@ -920,6 +937,7 @@ class _Translations$deleted$en implements Translations$deleted$ko {
 		one: 'Deleted ${n} ride',
 		other: 'Deleted ${n} rides',
 	);
+	@override String get restoredOutside => 'Restored as a separate ride';
 }
 
 // Path: complete
@@ -1138,6 +1156,21 @@ class _Translations$journey$en implements Translations$journey$ko {
 	@override String get stopExit => 'Exit';
 	@override String get walkTransfer => 'Walk';
 	@override String viaChip({required Object i, required Object name}) => 'Via ${i} · ${name}';
+	@override String get editTitle => 'Edit connected rides';
+	@override String get editSave => 'Save';
+	@override String get storedRoute => 'Saved route';
+	@override String get storedRestore => 'Back to saved route';
+	@override String get datesDiffer => 'Dates differ · editing sets one date';
+	@override String get serviceCleared => 'Service not running that day · cleared';
+	@override String memoLoss({required Object n}) => '${n} rides with notes will be deleted · kept in trash 30 days';
+	@override String get memoMoved => 'Notes move to a changed ride';
+	@override String get editConfirm => 'Before saving';
+	@override String get editDelete => 'Delete connected rides';
+	@override String get editSaved => 'Connected rides updated';
+	@override String get overlapHint => 'Needs review · pick a route to tidy up';
+	@override String get splitMerged => 'Split rides merge into one per line';
+	@override String get gapNote => 'Gap in the route · pick a route to connect';
+	@override String get pairNote => 'Boarding differs between rides · saving matches them';
 }
 
 // Path: years
@@ -1813,6 +1846,18 @@ extension on TranslationsEn {
 			'record.stationRides' => ({required Object n}) => 'Rides through this station · ${n}',
 			'record.showRides' => 'View rides',
 			'record.visitDelete' => ({required Object name}) => 'Delete: ${name}',
+			'record.journeyVia' => ({required Object n}) => 'via ${n} line(s)',
+			'record.journeyMatched' => ({required Object k, required Object n}) => '${k}/${n} legs',
+			'record.journeyCheck' => 'Needs review',
+			'record.journeyEdit' => ({required Object from, required Object to}) => 'Edit connected rides: ${from}→${to}',
+			'record.journeyDelete' => ({required Object from, required Object to}) => 'Delete connected rides: ${from}→${to}',
+			'record.journeyDeleted' => ({required Object n}) => '${n} connected rides deleted',
+			'record.journeyGapDeleted' => 'Middle ride deleted · connection broken',
+			'record.journeyPart' => ({required Object i, required Object n}) => '${i} of ${n}',
+			'record.journeyDateSome' => 'some unknown',
+			'record.searchHit' => 'Search match',
+			'record.expand' => 'Expand',
+			'record.collapse' => 'Collapse',
 			'stats.totalRidden' => ({required Object km}) => 'Total distance ridden: ${km} km',
 			'stats.empty' => 'Add a ride to see your completion rate',
 			'stats.current' => 'Current',
@@ -2159,6 +2204,8 @@ extension on TranslationsEn {
 			'sources.n05.name' => '国土数値情報 鉄道時系列データ (N05)',
 			'sources.n05.use' => 'Track geometry of closed sections missing from N02 and OpenStreetMap',
 			'sources.n05.terms' => 'MLIT. 国土数値情報 terms of use (non-commercial). 「国土数値情報（鉄道時系列データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
+			_ => null,
+		} ?? switch (path) {
 			'sources.n03.name' => 'National Land Numerical Information: Administrative Zones (N03)',
 			'sources.n03.use' => 'Outline of Japan, prefecture borders, per-prefecture distance of sections crossing them, and the shape of some islands in the background',
 			'sources.n03.terms' => '「国土数値情報（行政区域データ）」（国土交通省）を加工して作成。このデータは国土交通省が作成したものではありません。',
@@ -2171,8 +2218,6 @@ extension on TranslationsEn {
 			'sources.stationDatabase.name' => 'station_database',
 			'sources.stationDatabase.use' => 'Station list and coordinates',
 			'sources.stationDatabase.terms' => 'Seo-4d696b75. CC BY-SA 4.0',
-			_ => null,
-		} ?? switch (path) {
 			'sources.wikipedia.name' => 'Japanese Wikipedia',
 			'sources.wikipedia.use' => 'Line diagrams, connections, closure history, Japanese readings',
 			'sources.wikipedia.terms' => 'CC BY-SA 4.0',
@@ -2231,6 +2276,11 @@ extension on TranslationsEn {
 			'editRide.split' => 'Split ride',
 			'editRide.saveBeforeSplit' => 'Save first',
 			'editRide.serviceRepick' => 'Repick by service',
+			'editRide.journeyHeader' => ({required Object i, required Object n}) => 'Connected ride ${i}/${n}',
+			'editRide.journeyOpen' => 'Edit all',
+			'editRide.journeyLocked' => 'Part of connected rides · change in Edit all',
+			'editRide.journeyInnerEnd' => 'Inner end: change in Edit all',
+			'editRide.journeyDate' => 'Date of all connected rides',
 			'split.title' => 'Split ride',
 			'split.pieces' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: '${n} ride', other: '${n} rides', ), 
 			'split.alightedAdded' => ({required Object n}) => 'Got off +${n}',
@@ -2292,6 +2342,7 @@ extension on TranslationsEn {
 			'deleted.fileDeleteConfirm' => 'Delete',
 			'deleted.fileDeleteCancel' => 'Cancel',
 			'deleted.fileDeleted' => ({required num n}) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('en'))(n, one: 'Deleted ${n} ride', other: 'Deleted ${n} rides', ), 
+			'deleted.restoredOutside' => 'Restored as a separate ride',
 			'complete.credit' => 'Logged with noriori',
 			'complete.share' => 'Share',
 			'complete.close' => 'Close',
@@ -2423,6 +2474,21 @@ extension on TranslationsEn {
 			'journey.stopExit' => 'Exit',
 			'journey.walkTransfer' => 'Walk',
 			'journey.viaChip' => ({required Object i, required Object name}) => 'Via ${i} · ${name}',
+			'journey.editTitle' => 'Edit connected rides',
+			'journey.editSave' => 'Save',
+			'journey.storedRoute' => 'Saved route',
+			'journey.storedRestore' => 'Back to saved route',
+			'journey.datesDiffer' => 'Dates differ · editing sets one date',
+			'journey.serviceCleared' => 'Service not running that day · cleared',
+			'journey.memoLoss' => ({required Object n}) => '${n} rides with notes will be deleted · kept in trash 30 days',
+			'journey.memoMoved' => 'Notes move to a changed ride',
+			'journey.editConfirm' => 'Before saving',
+			'journey.editDelete' => 'Delete connected rides',
+			'journey.editSaved' => 'Connected rides updated',
+			'journey.overlapHint' => 'Needs review · pick a route to tidy up',
+			'journey.splitMerged' => 'Split rides merge into one per line',
+			'journey.gapNote' => 'Gap in the route · pick a route to connect',
+			'journey.pairNote' => 'Boarding differs between rides · saving matches them',
 			'years.title' => 'By year',
 			'years.activity' => 'Activity',
 			'years.distance' => 'Distance',
